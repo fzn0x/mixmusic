@@ -376,12 +376,14 @@ func pulses(st player.State) bool { return st.Buffering || st.Waiting && st.Will
 // progress shows where the track is, and seeks once the user lets go. A
 // live stream shows that it is, in place of a time and a length, and has
 // no seeking; nor has a track that loads, as it can't be paused either,
-// but on a phone, a tablet or a TV, a drag the load came in the middle of
-// seeks once it sounds (holdSeek, seekWaits).
+// but on a phone or a tablet, a drag the load came in the middle of seeks
+// once it sounds (holdSeek, seekFrame). Of the seek bars that show
+// at once, as the player bar's under the now playing sheet's, or beside
+// the Now playing page's, the one pressed holds the seek (ownSeek).
 func (s *shell) progress(c *ui.Context) {
 	k := &s.lk
 	if s.st.Live {
-		s.seeking, s.seekLoad = false, ""
+		s.seeking, s.seekBy, s.seekLoad = false, nil, ""
 		ui.Row(c).Direction(ui.LeftToRight).Gap(8).FillWidth().MaxWidth(640).Children(func() {
 			ui.Text(c, k.sentence(locales.PlayerLive())).FontSize(k.captionSize()).TextColor(k.accent).Width(44).TextAlign(ui.End)
 			edge := 1.0
@@ -404,49 +406,91 @@ func (s *shell) progress(c *ui.Context) {
 			FontFeatures("tnum").Width(44).TextAlign(ui.End)
 		seek := s.seekSlider(c, &s.seekTo, max(dur.Seconds(), 1)).Grow(1).MinWidth(0).KeepFocus().
 			Label(locales.PlayerSeek())
-		held := holdSeek(seek, &s.seekPin, !ok, s.st.Loading)
-		grabbed := s.dragLoop(c, seek, held, dur, s.seekTo)
-		waits := s.seekWaits(cur, ok, held, grabbed)
-		if ok && !held && !grabbed && !waits && (s.seeking || seek.Changed()) {
+		g := holdSeek(seek, &s.seekPin, !ok, s.st.Loading)
+		switch {
+		case s.ownSeek(c, g.h, g.held):
+			grabbed := s.dragLoop(c, seek, g.held, dur, s.seekTo)
+			if g.held {
+				s.seeking = true
+			} else {
+				s.letGoSeek(cur, ok, grabbed)
+			}
+		case s.seekBy == nil && ok && seek.Changed():
+			// The keys' steps, on a bar no press holds.
 			s.p.Seek(time.Duration(s.seekTo * float64(time.Second)))
 		}
-		s.seeking = held || waits
 		ui.Text(c, clockLength(dur)).FontSize(k.captionSize()).TextColor(k.muted).FontFeatures("tnum").Width(44)
 	})
 }
 
-// seekWaits reports whether the seek bar, let go of on a phone, a tablet
-// or a TV while the track that plays, cur if ok, loads again, holds where
-// the finger let go until the track sounds, to seek there then: the player
-// moves no track that loads (#1222). held tells that a finger drags the
-// bar, and grabbed that it let go of a handle of the loop. Another track,
-// or the track failing, drops the seek.
-func (s *shell) seekWaits(cur player.Item, ok, held, grabbed bool) bool {
-	switch {
-	case held || grabbed || !onPhone || !ok:
-		s.seekLoad = ""
-		return false
-	case s.seeking && s.st.Loading && s.seekLoad == "":
-		s.seekLoad = cur.UID
+// ownSeek reports whether the seek bar of h, which a finger or the pointer
+// holds while held, holds the seek, and only then may set s.seeking and
+// seek: the bars that show at once share it. A press takes it from any
+// other bar, and from a seek that waited for the track to load (seekFrame);
+// the bar that held it keeps it to the frame it lets go in.
+func (s *shell) ownSeek(c *ui.Context, h *seekHold, held bool) bool {
+	if held && s.seekBy != h {
+		s.seekBy, s.seekLoad, s.seeking = h, "", false
 	}
-	switch {
-	case s.seekLoad == "":
+	if s.seekBy != h {
 		return false
-	case cur.UID != s.seekLoad || s.st.Error != "":
-		// Nothing for the bar to seek.
+	}
+	s.seekWin, s.seekSeen = c, true
+	return true
+}
+
+// letGoSeek ends the seek of the bar that held it, let go of in this frame:
+// it seeks where the bar was let go, unless ended says the loop's handle
+// took the release. Let go on a phone or a tablet while the track loads,
+// the bar holds where it was let go until the track sounds (seekFrame):
+// the player moves no track that loads.
+func (s *shell) letGoSeek(cur player.Item, ok, ended bool) {
+	s.seekBy, s.seeking = nil, false
+	switch {
+	case ended || !ok:
+	case onPhone && s.st.Loading:
+		s.seeking, s.seekLoad = true, cur.UID
+	default:
+		s.p.Seek(time.Duration(s.seekTo * float64(time.Second)))
+	}
+}
+
+// seekFrame keeps the seek between the frames of a window: a seek let go
+// of while the track loaded seeks once it sounds, unless another track
+// plays, or it failed; a seek whose bar the window c built no more in its last pass, as the sheet
+// closed under the finger, ends without seeking. Each window calls it as
+// its view starts.
+func (s *shell) seekFrame(c *ui.Context) {
+	if s.seekLoad == "" {
+		if s.seekBy != nil && s.seekWin == c {
+			if !s.seekSeen {
+				s.seekBy, s.seeking = nil, false
+			}
+			s.seekSeen = false
+		}
+		return
+	}
+	cur, ok := s.st.Current()
+	switch {
+	case !ok || cur.UID != s.seekLoad || s.st.Error != "" || s.st.Live:
 		s.seekLoad, s.seeking = "", false
-		return false
-	case s.st.Loading:
-		return true
+	case !s.st.Loading:
+		s.seekLoad, s.seeking = "", false
+		s.p.Seek(time.Duration(s.seekTo * float64(time.Second)))
 	}
-	// It sounds: s.seeking still set, the bar seeks.
-	s.seekLoad = ""
-	return false
+}
+
+// seekGrip is what a seek bar tells of the press on it in a frame
+// (holdSeek): h, its own, which ownSeek knows it by, and whether a finger
+// or the pointer drags it (held).
+type seekGrip struct {
+	h    *seekHold
+	held bool
 }
 
 // holdSeek disables seek bar sl while no track plays (none) or the track
-// loads, and reports whether the pointer or a finger drags it. On a phone,
-// a tablet or a TV, the finger that drags it keeps it:
+// loads, and tells of the press on it. On a phone or a tablet, the finger
+// that drags it keeps it:
 //
 //   - Past the slop, a finger drags the innermost Draggable along its way,
 //     and a slider is none, so the now playing sheet's pages took the finger
@@ -463,37 +507,42 @@ func (s *shell) seekWaits(cur player.Item, ok, held, grabbed bool) bool {
 //     off: disabled, the bar let go of the finger (#1222). A finger that
 //     went down while the track loaded drags nothing until it sounds, as a
 //     track that loads doesn't move.
-func holdSeek(sl ui.Element, pin *ui.Point, none, loading bool) bool {
-	dx, dy, held := sl.Dragged()
-	if !onPhone {
-		sl.Disabled(none || loading)
-		return held
-	}
+//
+// TVs, which onPhone covers, have no finger: their remote's arrows step
+// the bar, as a computer's keys do.
+func holdSeek(sl ui.Element, pin *ui.Point, none, loading bool) seekGrip {
+	dx, dy, pressed := sl.Dragged()
 	h := ui.Local(sl, "hold", func() seekHold { return seekHold{} })
-	switch {
-	case !held:
+	g := seekGrip{h: h}
+	if !pressed {
 		*h = seekHold{}
-	case !none && !loading:
+	}
+	if !onPhone {
+		g.held = pressed
+		sl.Disabled(none || loading)
+		return g
+	}
+	if pressed && !none && !loading {
 		h.live = true
 	}
-	held = held && h.live
-	if held && !h.across {
+	g.held = pressed && h.live
+	if g.held && !h.across {
 		h.x, h.y = h.x+dx, h.y+dy
 		h.across = h.x*h.x+h.y*h.y >= touchSlop*touchSlop && abs32(h.x) > abs32(h.y)
 	}
-	sl.Disabled(none || loading && !held)
+	sl.Disabled(none || loading && !g.held)
 	*pin = ui.Point{}
 	axis := ui.Horizontal
-	if held && h.across {
+	if g.held && h.across {
 		axis |= ui.Vertical
 	}
 	sl.Draggable(pin, ui.DraggableOptions{Axis: axis, Bounds: &ui.Rect{}, Rigid: true})
-	return held
+	return g
 }
 
-// seekHold is what a seek bar keeps of the finger pressing it (holdSeek):
-// whether the bar took presses since it went down, and how far it went
-// until it went across.
+// seekHold is what a seek bar keeps of the press on it (holdSeek): on a
+// phone or a tablet, whether the bar took presses since it went down, and
+// how far the finger went until it went across.
 type seekHold struct {
 	live   bool
 	x, y   float32

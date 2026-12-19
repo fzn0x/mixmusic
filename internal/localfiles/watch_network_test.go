@@ -162,6 +162,16 @@ func fastProbe(t *testing.T, d time.Duration, stat func(string) error) {
 	t.Cleanup(func() { probeFor, probeStat = f, s })
 }
 
+// receive waits for what ch sends, failing the test after ten seconds.
+func receive(t *testing.T, what string, ch <-chan struct{}) {
+	t.Helper()
+	select {
+	case <-ch:
+	case <-time.After(10 * time.Second):
+		t.Fatalf("%s didn't happen", what)
+	}
+}
+
 // TestWatchNetworkStuck scans no folder on a network drive that doesn't
 // answer a look, as a server gone quiet behind a hard NFS mount, and looks
 // at it once until that look returns: the index's work stays free, so a
@@ -230,4 +240,55 @@ func TestWatchNetworkStuck(t *testing.T) {
 	// It's scanned once it answers.
 	unstick()
 	waitFor(t, "a scan once it answers", func() bool { return len(n.asked()) > 0 }, func() any { return looks.Load() })
+}
+
+// TestWatchNetworkLongScan lets a timed scan that takes longer than its
+// timer end: the ticks meanwhile ask for no scan after it, and the next
+// tick scans the folder again.
+func TestWatchNetworkLongScan(t *testing.T) {
+	ti, here, network := twoFolders(t)
+	fastProbe(t, time.Second, func(string) error { return nil })
+	walking, release := make(chan struct{}), make(chan struct{})
+	var once sync.Once
+	var walks atomic.Int32
+	ti.walk = func(root string, fn fs.WalkDirFunc) error {
+		if root == network {
+			walks.Add(1)
+			once.Do(func() {
+				close(walking)
+				<-release
+			})
+		}
+		return WalkRoot(root, fn)
+	}
+	asked := make(chan struct{}, 100)
+	watch := func(folder string, tell Changes) (func(), error) {
+		if folder == network {
+			return nil, ErrNetworkDrive
+		}
+		return func() {}, nil
+	}
+	folders := []string{here, network}
+	w := NewWatcher(ti.Index, WatcherOptions{Watch: watch, RescanNetwork: func(some []string) {
+		// It returns at once while a scan runs.
+		ti.ScanSome(context.Background(), folders, some)
+		asked <- struct{}{}
+	}})
+	t.Cleanup(w.Close)
+	var released sync.Once
+	t.Cleanup(func() { released.Do(func() { close(release) }) })
+	w.Set(folders)
+	waitFor(t, "the network drive unwatched", func() bool { return w.OnNetwork(network) }, func() any { return w.Unwatched(network) })
+	w.Every(200 * time.Millisecond)
+	receive(t, "the timed scan", walking)
+	// Two ticks pass while it scans.
+	receive(t, "a tick while it scans", asked)
+	receive(t, "another tick while it scans", asked)
+	released.Do(func() { close(release) })
+	// Right after a tick, the scan ends long before the next.
+	waitFor(t, "the end of the scan", func() bool { return !ti.Status().Scanning }, func() any { return walks.Load() })
+	if got := walks.Load(); got != 1 {
+		t.Errorf("the network drive walked %d times by the scan's end, want 1", got)
+	}
+	waitFor(t, "the next timed scan", func() bool { return walks.Load() >= 2 }, func() any { return walks.Load() })
 }

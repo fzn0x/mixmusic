@@ -20,6 +20,8 @@ const (
 	noClipPlugin  = `export default (api) => { api.clips.addSource({ id: "none", clip: () => null }) }`
 	clipPlugin    = `export default (api) => { api.clips.addSource({ id: "loops", clip: async (track) => ({ file: "clips/loop.mp4" }) }) }`
 	failingPlugin = `export default (api) => { api.clips.addSource({ id: "broken", clip: () => { throw new Error("its service moved") } }) }`
+	// albumPlugin gives albums' clips only.
+	albumsPlugin = `export default (api) => { api.clips.addSource({ id: "albums", album: () => null }) }`
 )
 
 // installPlugin writes a plugin of the shell's app, named after its id,
@@ -138,17 +140,17 @@ func TestSongClipsRow(t *testing.T) {
 	s, tt, _ := songClipShell(t)
 	tt.SetSize(1280, 5000)
 	show(s, tt, "/settings/playback")
-	if tt.HasText("Show songs' clips") {
+	if tt.HasText("Show songs' and albums' clips") {
 		t.Error("the row shows with no plugin that gives clips")
 	}
 	runPlugins(t, s, "loops", "nothing")
-	until(t, s, tt, "the row", func() bool { return tt.HasText("Show songs' clips") })
+	until(t, s, tt, "the row", func() bool { return tt.HasText("Show songs' and albums' clips") })
 	// Each plugin starts on its own, in no order: the row shows with the
 	// first one's source, and names both once the other's came.
 	until(t, s, tt, "the other plugin's source", func() bool { return len(s.plugins.ClipSources()) == 2 })
 	tt.Frame()
 	moving, _ := tt.Find("Show moving covers")
-	row, _ := tt.Find("Show songs' clips")
+	row, _ := tt.Find("Show songs' and albums' clips")
 	if row.Y <= moving.Y {
 		t.Errorf("the row is at %v, Show moving covers at %v", row, moving)
 	}
@@ -157,8 +159,8 @@ func TestSongClipsRow(t *testing.T) {
 	}
 	// Settings › Playback grows with each setting it gains: the switch is
 	// scrolled to, not looked for in a window tall enough.
-	reveal(tt, "Show songs' clips")
-	sw, ok := tt.AccessByRole(ui.RoleSwitch, "Show songs' clips")
+	reveal(tt, "Show songs' and albums' clips")
+	sw, ok := tt.AccessByRole(ui.RoleSwitch, "Show songs' and albums' clips")
 	if !ok || !sw.Checked || sw.Disabled {
 		t.Fatalf("the switch is %+v", sw)
 	}
@@ -172,7 +174,7 @@ func TestSongClipsRow(t *testing.T) {
 	}
 	s.refresh()
 	tt.Frame()
-	if sw, _ := tt.AccessByRole(ui.RoleSwitch, "Show songs' clips"); !sw.Disabled {
+	if sw, _ := tt.AccessByRole(ui.RoleSwitch, "Show songs' and albums' clips"); !sw.Disabled {
 		t.Errorf("with moving covers off, the switch is %+v", sw)
 	}
 
@@ -186,4 +188,25 @@ func TestSongClipsRow(t *testing.T) {
 	until(t, s, tt, "the failure", func() bool {
 		return tt.HasText("Broken can't give clips now: Error: its service moved. MixMusic asks it again once the plugin or MixMusic starts again.")
 	})
+}
+
+// TestAlbumClipsRow shows the switch of plugins' clips for a plugin that
+// gives albums' clips alone, naming it, and finds the sleeve's clip again
+// once it starts.
+func TestAlbumClipsRow(t *testing.T) {
+	s, tt, _ := songClipShell(t)
+	installPlugin(t, s, "albums", albumsPlugin, nil)
+	tt.SetSize(1280, 5000)
+	show(s, tt, "/settings/playback")
+	if tt.HasText("Show songs' and albums' clips") {
+		t.Error("the row shows with no plugin that gives clips")
+	}
+	runPlugins(t, s, "albums")
+	until(t, s, tt, "the row", func() bool { return tt.HasText("Show songs' and albums' clips") })
+	if !tt.HasText("Plugins that give them: Albums.") {
+		t.Errorf("the row doesn't name the plugin: %q", tt.Texts())
+	}
+	if !s.svc.Player.HasClips() || s.svc.Player.ClipSources() != "album:albums@1.0.0/albums" {
+		t.Errorf("clips %v of %q", s.svc.Player.HasClips(), s.svc.Player.ClipSources())
+	}
 }

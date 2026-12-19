@@ -12,8 +12,8 @@ import (
 func init() { addSettings(movingRows, 20, (*shell).songClipsRow) }
 
 // songClipsRow lets the plugins that give songs' own clips, as Spotify's
-// Canvas, loop them in place of the cover, in Settings › Playback ›
-// Moving covers (#635). It names those plugins and what they're given, or
+// Canvas, and albums' (#927), loop them in place of the cover, in Settings
+// › Playback › Moving covers (#635). It names those plugins and what they're given, or
 // why MixMusic stopped asking one, and shows only while a plugin gives
 // clips; greyed while moving covers don't show.
 func (s *shell) songClipsRow(c *ui.Context) {

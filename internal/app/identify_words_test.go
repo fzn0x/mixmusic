@@ -23,7 +23,7 @@ func TestIdentifyMicrophoneErrorsNameTheDevice(t *testing.T) {
 		t.Errorf("a computer says %q", got)
 	}
 	onPhone = true
-	if got := IdentifyErrorText(none, settings.IdentifyMicrophone); got != locales.IdentifyErrorNoMicrophoneDevice() || strings.Contains(got, "another source") {
+	if got := IdentifyErrorText(none, settings.IdentifyMicrophone); got != locales.IdentifyErrorNoMicrophoneDevice() || strings.Contains(got, "another source") || !strings.Contains(got, "Plug one in") {
 		t.Errorf("a phone says %q", got)
 	}
 	if got := IdentifyErrorText(refused, settings.IdentifyMicrophone); strings.Contains(got, "phone's") {

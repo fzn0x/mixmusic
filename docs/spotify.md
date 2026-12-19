@@ -20,14 +20,16 @@ In [Settings › Accounts](accounts.md#spotify), choose **Web session (`sp_dc`)*
 
 #### On a phone or a tablet
 
-A phone or a tablet can't read the `sp_dc` cookie from Spotify's sign-in page, nor from a browser, and its browser can't copy the cookie to paste, so none of the four ways shows there. It signs in with the web session of MixMusic on your computer instead, once the two are paired by [remote control](remote-control.md#from-a-phone-or-a-tablet), as [YouTube Music's sign-in](accounts.md#on-a-phone-or-a-tablet) does:
+A phone, a tablet or an Android TV signs in by **Open Spotify sign-in** too: Spotify's page opens inside MixMusic, and MixMusic reads the `sp_dc` cookie from it once you're in. On Android the page is a plain web view of MixMusic's own, as [YouTube Music's sign-in page](accounts.md#the-sign-in-window) is there. MixMusic keeps the session encrypted, then has the page forget its own copy, which the system's web view keeps unencrypted, with Apple's or Facebook's if you continued with one. Signing out forgets it too, whichever way you signed in. A phone has no browser to sign in through or import from, and its browser can't copy the cookie to paste, so the other three ways don't show there.
+
+If Spotify's page offers to continue with Google and Google refuses it inside an app, sign in with your email or a code Spotify sends instead, or from your computer: a phone can also sign in with the web session of MixMusic on your computer, once the two are paired by [remote control](remote-control.md#from-a-phone-or-a-tablet), as [YouTube Music's sign-in](accounts.md#on-a-phone-or-a-tablet) does:
 
 1. Sign in to Spotify on the computer by **Web session (`sp_dc`)**, any way above, and turn remote control on there. A computer signed in by a Client ID has no web session to give.
 2. Pair the phone with the computer, under **More › Remote control**.
 3. On the phone, in Settings › Accounts › Spotify, choose **Sign in from** the computer.
 4. The computer asks whether the phone may have its Spotify sign-in: **Allow** it there. It waits two minutes for you.
 
-The computer hands the phone its `sp_dc`, encrypted, to the phone paired alone, and the phone signs in with it as with one pasted, as the same Spotify account. A phone without a computer signs in by its own Client ID, as [below](#developer-api-optional): that way needs no cookie, and its sign-in page opens inside MixMusic. The Spotify section of Settings › Accounts says so at its top on a phone, above both ways. Signing in on the phone's own Spotify page comes once the system allows it.
+The computer hands the phone its `sp_dc`, encrypted, to the phone paired alone, and the phone signs in with it as with one pasted, as the same Spotify account. A phone can also sign in by its own Client ID, as [below](#developer-api-optional): its sign-in page opens inside MixMusic.
 
 ### Developer API (optional)
 

@@ -91,29 +91,15 @@ func (s *shell) spotifyAccount(c *ui.Context, sp app.SpotifyAccount) {
 			}
 		}, locales.AccountSettingsSpotifyMethodWords())
 		busy := strings.HasPrefix(s.signingIn, "spotify")
-		if onPhone {
-			// Why a phone signs in from a computer or by a Client ID, first:
-			// before the ways, and the Client ID's fields (#1212).
-			s.hint(c, locales.AccountSettingsSpotifyPhoneWhy())
-		}
-		if (s.spotifyMethod == 0 || s.find.on()) && onPhone {
-			// A phone's web view reads no cookies, so its own sign-in window
-			// never got the web session, and it has no browser to sign in
-			// through or import from: a computer's web session comes in their
-			// place (#1041). Nor can its browser copy an sp_dc to paste:
-			// without a computer, a phone signs in by its Client ID (#1217).
-			if s.spotifyWebProblem != "" {
-				s.found(c, locales.AccountSettingsSpotifyDidntSignIn(), s.spotifyWebProblem, func() {
-					s.alert(c, locales.AccountSettingsSpotifyDidntSignIn(), s.spotifyWebProblem, nil).Margin(12, 0)
-				})
-			}
-			s.spotifyComputerSignIn(c, busy)
-		} else if s.spotifyMethod == 0 || s.find.on() {
-			s.found(c, locales.AccountSettingsSpotifyWebSignInTitle(), locales.AccountSettingsSpotifyWebForm()+" "+s.spotifyWebProblem, func() {
+		if s.spotifyMethod == 0 || s.find.on() {
+			// A phone, a tablet or a TV signs in on a page of MixMusic, not in
+			// a window (#1401).
+			webTitle := deviceWords(locales.AccountSettingsSpotifyWebSignInTitle, locales.AccountSettingsSpotifyWindowTitle)
+			s.found(c, webTitle, locales.AccountSettingsSpotifyWebForm()+" "+s.spotifyWebProblem, func() {
 				if s.spotifyWebProblem != "" {
 					s.alert(c, locales.AccountSettingsSpotifyDidntSignIn(), s.spotifyWebProblem, nil).Margin(12, 0)
 				}
-				s.rowOf(c, locales.AccountSettingsSpotifyWebSignInTitle(), locales.AccountSettingsSpotifyWebHint(), func() {
+				s.rowOf(c, webTitle, locales.AccountSettingsSpotifyWebHint(), func() {
 					label := locales.AccountSettingsSpotifyWebButton()
 					if s.signingIn == "spotify-web" {
 						label = deviceWords(locales.AccountSettingsWaitingWindow, locales.AccountSettingsWaitingWindowDevice)
@@ -130,8 +116,16 @@ func (s *shell) spotifyAccount(c *ui.Context, sp app.SpotifyAccount) {
 					}
 				})
 			})
-			s.spotifyBrowserSignIn(c, busy)
-			s.spotifyCookieSignIn(c, busy)
+			if onPhone {
+				// A phone, a tablet or a TV has no browser to sign in through
+				// or import from, nor can its browser copy an sp_dc to paste:
+				// a computer's web session comes in their place (#1041). Its
+				// window's cookies MixMusic reads itself (#1251).
+				s.spotifyComputerSignIn(c, busy)
+			} else {
+				s.spotifyBrowserSignIn(c, busy)
+				s.spotifyCookieSignIn(c, busy)
+			}
 		}
 		if s.spotifyMethod == 1 || s.find.on() {
 			// The form shows whole, as its button needs its field.

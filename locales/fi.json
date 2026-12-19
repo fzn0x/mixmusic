@@ -124,7 +124,6 @@
   "accountSettingsSpotifyPasteSPDCDesc": "Kopioi sivustolla open.spotify.com selaimesi kehittäjätyökaluista sp_dc-evästeesi arvo (tai Cookie-otsake, jossa on sp_dc=…) ja liitä se tähän.",
   "accountSettingsSpotifyPasteSPDCLabel": "Spotifyn sp_dc-eväste",
   "accountSettingsSpotifyPasteSPDCTitle": "Liitä sp_dc-evästeesi",
-  "accountSettingsSpotifyPhoneWhy": "Helpoin tapa kirjautua Spotifyhin tällä laitteella on tietokoneelta: yhdistä sellainen kohdassa Etäohjaus ja kirjaudu sen kautta. Muuten käytä omaa Client ID-tunnistettasi. Kirjautuminen itse tällä laitteella tulee, kun järjestelmä sallii sen.",
   "accountSettingsSpotifyRedirect": "Lisää tämä uudelleenohjauksen URI siihen: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify hylkäsi kirjautumisen",
   "accountSettingsSpotifySignIn": "Kirjaudu Spotifyyn",

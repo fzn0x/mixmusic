@@ -15,6 +15,7 @@ import (
 	"github.com/egoist/mygo"
 
 	"github.com/fzn0x/mixmusic/internal/browser"
+	"github.com/fzn0x/mixmusic/internal/phonenet"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/spotify"
 	"github.com/fzn0x/mixmusic/internal/tools"
@@ -22,6 +23,10 @@ import (
 )
 
 const spotifyWebLoginURL = "https://accounts.spotify.com/login?continue=https%3A%2F%2Faccounts.spotify.com%2Fstatus"
+
+// spotifyStatusURL is the page Spotify's sign-in goes on to once the user
+// is in: spotifyWebLoginURL's continue.
+const spotifyStatusURL = "https://accounts.spotify.com/status"
 
 func spotifyDomain(domain []byte, sub bool) bool {
 	d := strings.TrimPrefix(strings.ToLower(string(domain)), ".")
@@ -136,6 +141,9 @@ func (a *App) spotifySignInSPDC(ctx context.Context, spDC, spKey, spT string) (A
 	if err := a.tokens.Save(tok); err != nil {
 		return AccountsStatus{}, err
 	}
+	// A phone keeps no other copy, whichever way it signed in, as from a
+	// computer after its window's sign-in failed on the network.
+	forgetPhoneSpotifyWindow()
 	if a.settings != nil && a.settings.Get().SpotifyPlayback == settings.SpotifyPlaybackHere {
 		if err := a.settings.Update(func(set *settings.Settings) error {
 			set.SpotifyPlayback = settings.SpotifyPlaybackMatch
@@ -149,19 +157,27 @@ func (a *App) spotifySignInSPDC(ctx context.Context, spDC, spKey, spT string) (A
 	return a.spotifySignedIn(ctx)
 }
 
+// spotifySession is the web session of Spotify a sign-in window holds.
+type spotifySession struct {
+	spDC, spKey, spT string
+}
+
 // SpotifyWebLogin opens an embedded window to Spotify's login page and captures
-// the sp_dc cookie once the user finishes signing in.
+// the sp_dc cookie once the user finishes signing in. Android opens the
+// page in a plain web view of its own (spotifyPageLogin).
 func (s *Accounts) SpotifyWebLogin(ctx context.Context) (AccountsStatus, error) {
 	if err := needWebView(webViewSpotifySignIn); err != nil {
 		return AccountsStatus{}, err
 	}
 	ctx, cancel := context.WithTimeout(ctx, loginTimeout)
 	defer cancel()
-
-	type spSession struct {
-		spDC, spKey, spT string
+	if onPhone {
+		if page, err := newSignInPage(); err == nil {
+			return s.spotifyPageLogin(ctx, page)
+		}
 	}
-	done := make(chan spSession, 1)
+
+	done := make(chan spotifySession, 1)
 	closed := make(chan struct{})
 	win := mygo.NewWindow(mygo.WindowOptions{
 		Title:  locales.AccountSettingsSpotifyWindowTitle(),
@@ -175,7 +191,7 @@ func (s *Accounts) SpotifyWebLogin(ctx context.Context) (AccountsStatus, error) 
 		dc, key, spt := spotifyWindowSession()
 		if dc != "" {
 			select {
-			case done <- spSession{dc, key, spt}:
+			case done <- spotifySession{dc, key, spt}:
 			default:
 			}
 		}
@@ -187,14 +203,13 @@ func (s *Accounts) SpotifyWebLogin(ctx context.Context) (AccountsStatus, error) 
 	ticker := time.NewTicker(time.Second)
 	defer ticker.Stop()
 
-	var sess spSession
 	for {
 		select {
-		case sess = <-done:
-			return s.a.spotifySignInSPDC(ctx, sess.spDC, sess.spKey, sess.spT)
+		case sess := <-done:
+			return s.spotifyWindowSignIn(ctx, sess)
 		case <-closed:
 			return AccountsStatus{}, worded("the Spotify sign-in window closed before signing in",
-				locales.AccountSettingsSpotifyWindowClosed(), nil)
+				spotifyWindowClosedWords(), nil)
 		case <-ctx.Done():
 			return AccountsStatus{}, worded("signing in to Spotify took too long; try again",
 				locales.AccountSettingsSpotifyTooLong(), nil)
@@ -204,7 +219,92 @@ func (s *Accounts) SpotifyWebLogin(ctx context.Context) (AccountsStatus, error) 
 	}
 }
 
+// spotifyCookiesEvery is how often a phone's sign-in page has its cookies
+// read. A variable for tests.
+var spotifyCookiesEvery = time.Second
+
+// spotifyPageLogin is SpotifyWebLogin in page, a plain web view of
+// Android's own, as YouTube Music's sign-in is there (#1398). The web view's
+// cookies are read each second, as the window's are: the page Spotify ends
+// on may put a language in its address, so no page is waited for. The page
+// closes once sp_dc is there (#1251).
+func (s *Accounts) spotifyPageLogin(ctx context.Context, page phonenet.SignInPage) (AccountsStatus, error) {
+	pageCtx, closePage := context.WithCancel(ctx)
+	defer closePage()
+	type opened struct {
+		signed bool
+		err    error
+	}
+	ended := make(chan opened, 1)
+	go func() {
+		signed, err := page.Open(pageCtx, spotifyWebLoginURL, spotifyStatusURL)
+		ended <- opened{signed, err}
+	}()
+	ticker := time.NewTicker(spotifyCookiesEvery)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ticker.C:
+			if dc, key, spt := spotifyWindowSession(); dc != "" {
+				closePage()
+				<-ended
+				return s.spotifyWindowSignIn(ctx, spotifySession{dc, key, spt})
+			}
+		case o := <-ended:
+			dc, key, spt, err := phoneSpotifySession()
+			if dc != "" {
+				return s.spotifyWindowSignIn(ctx, spotifySession{dc, key, spt})
+			}
+			switch {
+			case ctx.Err() != nil:
+				return AccountsStatus{}, worded("signing in to Spotify took too long; try again",
+					locales.AccountSettingsSpotifyTooLong(), nil)
+			case o.err != nil:
+				return AccountsStatus{}, o.err
+			case err != nil:
+				// The page may have signed in: its cookies couldn't be read.
+				return AccountsStatus{}, err
+			default:
+				// Left, or at Spotify's page signed out.
+				return AccountsStatus{}, worded("the Spotify sign-in page closed before signing in",
+					spotifyWindowClosedWords(), nil)
+			}
+		}
+	}
+}
+
+// spotifyWindowClosedWords says the sign-in closed early as a page on a
+// phone, a tablet or a TV, whose window is MyGo's on iPhone and iPad, and
+// as a window on a computer (#1401).
+func spotifyWindowClosedWords() string {
+	if onPhone {
+		return locales.AccountSettingsSpotifyWindowClosedDevice()
+	}
+	return locales.AccountSettingsSpotifyWindowClosed()
+}
+
+// spotifyWindowSignIn signs in with the web session the sign-in window
+// holds. Signed in, a phone forgets the window's own once MixMusic keeps
+// its copy (spotifySignInSPDC). It forgets it too once Spotify refused it.
+// A sign-in that failed otherwise, as on the network, leaves it, so that
+// trying again needs no password.
+func (s *Accounts) spotifyWindowSignIn(ctx context.Context, sess spotifySession) (AccountsStatus, error) {
+	status, err := s.a.spotifySignInSPDC(ctx, sess.spDC, sess.spKey, sess.spT)
+	if errors.Is(err, spotify.ErrInvalidSPDC) {
+		forgetPhoneSpotifyWindow()
+	}
+	return status, err
+}
+
+// spotifyWindowSession returns the web session of Spotify that the sign-in
+// window's cookies hold: on a phone, a tablet or a TV, those its web views
+// keep, which MixMusic reads itself (#1251), as mygo.Cookies reads none
+// there (egoist/mygo#2108).
 func spotifyWindowSession() (spDC, spKey, spT string) {
+	if onPhone {
+		spDC, spKey, spT, _ = phoneSpotifySession()
+		return spDC, spKey, spT
+	}
 	var all []*http.Cookie
 	for _, filter := range []mygo.CookieFilter{
 		{URL: "https://open.spotify.com/"},
@@ -224,7 +324,59 @@ func spotifyWindowSession() (spDC, spKey, spT string) {
 	return spotifyCookiesFromList(all, time.Now())
 }
 
+// phoneSpotifySession is spotifyWindowSession on a phone, a tablet or a TV:
+// the cookies a request to open.spotify.com sends, as sp_dc and the rest
+// are of .spotify.com, or why the store couldn't say.
+func phoneSpotifySession() (spDC, spKey, spT string, err error) {
+	wc, err := newWebCookies()
+	if err != nil {
+		return "", "", "", err
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), webCookiesWait)
+	defer cancel()
+	header, err := wc.Header(ctx, "https://open.spotify.com/")
+	if err != nil || !strings.Contains(header, "=") {
+		return "", "", "", err
+	}
+	spDC, spKey, spT = parseSPDC(header)
+	return spDC, spKey, spT, nil
+}
+
+// spotifyOrigins are the origins whose cookies hold the Spotify session a
+// phone's sign-in window signed in to, and the sessions of Apple and
+// Facebook that Spotify's page signs in with: a phone, a tablet or a TV
+// forgets theirs alone, as the cookies of the other sign-ins share its
+// store. Google refuses its sign-in in an app's web view.
+var spotifyOrigins = []string{
+	"https://accounts.spotify.com", "https://open.spotify.com", "https://www.spotify.com", "https://spotify.com",
+	"https://appleid.apple.com", "https://www.facebook.com",
+}
+
+// forgetPhoneSpotifyWindow forgets, on a phone, a tablet or a TV, the
+// Spotify session its sign-in window signed in to (#1251): MixMusic's own copy is encrypted,
+// the web view's cookie store isn't, and Android's backup takes it.
+// Forgetting it signs nothing out.
+func forgetPhoneSpotifyWindow() {
+	if onPhone {
+		clearSpotifyWindowCookies()
+	}
+}
+
+// clearSpotifyWindowCookies forgets the Spotify session of the sign-in
+// window: on a phone, a tablet or a TV, of its web views' cookie store.
 func clearSpotifyWindowCookies() {
+	if onPhone {
+		wc, err := newWebCookies()
+		if err == nil {
+			ctx, cancel := context.WithTimeout(context.Background(), webCookiesWait)
+			defer cancel()
+			err = wc.Forget(ctx, spotifyOrigins)
+		}
+		if err != nil {
+			log.Printf("mixmusic: the sign-in window keeps a Spotify session: %v", err)
+		}
+		return
+	}
 	for _, domain := range []string{"spotify.com", "accounts.spotify.com"} {
 		list, err := mygo.Cookies.List(mygo.CookieFilter{Domain: domain})
 		if err != nil {

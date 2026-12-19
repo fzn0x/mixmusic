@@ -200,9 +200,10 @@ func TestRemoteSignInDialogSpotify(t *testing.T) {
 }
 
 // TestPhoneSpotifyComputerSignIn signs a phone in to Spotify with the web
-// session of a computer it controls, paired (#1041), in place of the
-// sign-in window, whose session a phone can't read, a browser's, and an
-// sp_dc pasted, which a phone's browser can't copy (#1217).
+// session of a computer it controls, paired (#1041), in place of a
+// browser's and an sp_dc pasted, which a phone's browser can't copy
+// (#1217). The sign-in window comes first, as its session MixMusic reads
+// itself (#1251).
 func TestPhoneSpotifyComputerSignIn(t *testing.T) {
 	defer func(was bool) { onPhone = was }(onPhone)
 	onPhone = true
@@ -215,8 +216,15 @@ func TestPhoneSpotifyComputerSignIn(t *testing.T) {
 	if !ok {
 		t.Fatalf("a phone doesn't offer a computer's Spotify sign-in: %q", tt.Texts())
 	}
+	if web, ok := tt.Find(locales.AccountSettingsSpotifyWebButton()); !ok || web.Y > desc.Y {
+		t.Errorf("the sign-in window's button (%v at %v) isn't above the computer's sign-in at %v", ok, web.Y, desc.Y)
+	}
+	// It signs in on a page of MixMusic, not in a window (#1401).
+	if tt.HasText(locales.AccountSettingsSpotifyWebSignInTitle()) || !tt.HasText(locales.AccountSettingsSpotifyWindowTitle()) {
+		t.Errorf("a phone's sign-in in the window isn't titled %q: %q", locales.AccountSettingsSpotifyWindowTitle(), tt.Texts())
+	}
 	// Nor the import of a browser's sp_dc (#1210), nor a pasted one (#1217).
-	for _, gone := range []string{locales.AccountSettingsSpotifyWebButton(), locales.AccountSettingsSpotifyBrowserTitle(),
+	for _, gone := range []string{locales.AccountSettingsSpotifyBrowserTitle(),
 		locales.AccountSettingsSpotifyImportDesc(), locales.AccountSettingsSpotifyImportButton(), locales.AccountSettingsSpotifyPasteSPDCTitle()} {
 		if tt.HasText(gone) {
 			t.Errorf("a phone shows %q", gone)
@@ -245,38 +253,5 @@ func TestPhoneSpotifyComputerSignIn(t *testing.T) {
 	}
 	if !slices.Equal(f.spotifyAsked, []string{"d1"}) || len(f.asked) != 0 || s.signingIn != "" {
 		t.Errorf("signed in to Spotify from %q, YouTube Music from %q, still waiting %q", f.spotifyAsked, f.asked, s.signingIn)
-	}
-}
-
-// TestSpotifyPhoneWhy tells a phone, above its ways to sign in to Spotify,
-// and above the Client ID's fields, why it signs in from a computer or by
-// a Client ID of its own (#1212): and a computer is told nothing of it.
-func TestSpotifyPhoneWhy(t *testing.T) {
-	defer func(was bool) { onPhone = was }(onPhone)
-	for _, phone := range []bool{true, false} {
-		onPhone = phone
-		f := &fakeSignIns{result: make(chan error, 1), paired: []app.PairedComputer{{ID: "d1", Name: "Desktop", Controlled: true}}}
-		s := signInsShell(t, f)
-		s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{}}
-		tt := testerOf(t, s, 390, 4000)
-		show(s, tt, "/settings/accounts")
-		why, shown := tt.Find(locales.AccountSettingsSpotifyPhoneWhy())
-		if shown != phone {
-			t.Fatalf("phone %v: the hint shows %v: %q", phone, shown, tt.Texts())
-		}
-		if !phone {
-			continue
-		}
-		if computer, ok := tt.Find(locales.AccountSettingsSpotifyComputerDesc()); !ok || computer.Y < why.Y {
-			t.Errorf("the hint at %v isn't above the computer's sign-in at %v (%v)", why.Y, computer.Y, ok)
-		}
-		// The Client ID's way shows it too, above its fields.
-		s.spotifyMethod, s.spotifyMethodPicked = 1, true
-		tt.Frame()
-		why, shown = tt.Find(locales.AccountSettingsSpotifyPhoneWhy())
-		id, ok := tt.Find(locales.AccountsClientID())
-		if !shown || !ok || id.Y < why.Y {
-			t.Errorf("the hint (%v at %v) isn't above the Client ID (%v at %v)", shown, why.Y, ok, id.Y)
-		}
 	}
 }

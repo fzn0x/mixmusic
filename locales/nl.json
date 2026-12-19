@@ -124,7 +124,6 @@
   "accountSettingsSpotifyPasteSPDCDesc": "Kopieer in de ontwikkelaarstools van je browser op open.spotify.com de waarde van je sp_dc-cookie (of een Cookie-header met sp_dc=…) en plak die hier.",
   "accountSettingsSpotifyPasteSPDCLabel": "sp_dc-cookie van Spotify",
   "accountSettingsSpotifyPasteSPDCTitle": "Je sp_dc-cookie plakken",
-  "accountSettingsSpotifyPhoneWhy": "De makkelijkste manier om op dit apparaat in te loggen bij Spotify is vanaf een computer: koppel er een bij Afstandsbediening en log in vanaf die computer. Anders gebruik je een eigen Client-ID. Inloggen op het apparaat zelf komt zodra het systeem dat toestaat.",
   "accountSettingsSpotifyRedirect": "Voeg deze redirect-URI eraan toe: {uri} {copy}",
   "accountSettingsSpotifyRefused": "Spotify heeft het inloggen geweigerd",
   "accountSettingsSpotifySignIn": "Inloggen bij Spotify",

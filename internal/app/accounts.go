@@ -227,6 +227,9 @@ func (s *Accounts) SpotifyLogin(ctx context.Context) (AccountsStatus, error) {
 	if err := s.a.tokens.Save(t); err != nil {
 		return AccountsStatus{}, err
 	}
+	// A phone's window of Spotify's sign-in leaves Spotify's session in its
+	// web view's cookies, which MixMusic, signed in, has no use for.
+	forgetPhoneSpotifyWindow()
 	if w := mygo.CallerWindow(ctx); w != nil {
 		w.Show() // back from the browser
 	}
@@ -265,7 +268,10 @@ func (a *App) signOutSpotify() error {
 	a.spotifyMe, a.profileErrs.spotify = nil, nil
 	a.mu.Unlock()
 	err := a.tokens.Clear()
-	if wasWeb {
+	// A phone's window of a Client ID's sign-in leaves Spotify's session in
+	// its web views' cookies too, as one signed in before 0.5.15 does: the
+	// next sign-in in the window would take it, not ask (#1251).
+	if wasWeb || onPhone {
 		clearSpotifyWindowCookies()
 	}
 	notify()

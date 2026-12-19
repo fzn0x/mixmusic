@@ -479,16 +479,19 @@ func TestPhoneDiscordProbe(t *testing.T) {
 	}
 }
 
-// TestTVTellsDiscordNothing makes no client in the TV build, which has no
-// Discord app, module or not (#1151).
+// TestTVTellsDiscordNothing makes no client in the TV build, as the app's
+// options say it, which has no Discord app, module or not (#1151).
 func TestTVTellsDiscordNothing(t *testing.T) {
 	f := &fakePhoneDiscord{}
 	onPhoneWithDiscord(t, f)
+	a := newQuietApp(t, func(o *Options) { o.TVApp = true })
 	track := statusYouTube
-	p := &presence{tv: true}
-	p.update(phoneDesktop(nil), NowPlaying{Track: &track, Playing: true})
-	waitPresence(t, p)
-	if p.client != nil || len(f.got()) != 0 {
+	a.presence.update(phoneDesktop(nil), NowPlaying{Track: &track, Playing: true})
+	waitPresence(t, &a.presence)
+	a.presence.mu.Lock()
+	client := a.presence.client
+	a.presence.mu.Unlock()
+	if client != nil || len(f.got()) != 0 {
 		t.Errorf("a TV made a client and called the module %q", f.got())
 	}
 }

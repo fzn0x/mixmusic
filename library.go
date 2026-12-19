@@ -21,7 +21,7 @@ type librarySection struct {
 
 // librarySections are the library's pivots, in their own order.
 var librarySections = []librarySection{
-	{"liked", locales.LibraryLiked}, {"mixes", locales.LibraryMixes}, {"tags", locales.LibraryTagsTab}, {"podcasts", locales.LibraryPodcasts}, {"artists", locales.LibraryArtists}, {"downloads", locales.RailDownloads},
+	{"liked", locales.LibraryLiked}, {"mixes", locales.LibraryMixes}, {"tags", locales.LibraryTagsTab}, {"podcasts", locales.LibraryPodcasts}, {"radio", locales.RadioTitle}, {"artists", locales.LibraryArtists}, {"downloads", locales.RailDownloads},
 	{"computer", onThisDevice}, {"history", locales.LibraryHistory}, {"identified", locales.LibraryIdentified},
 	{"disliked", locales.LibraryDisliked}, {"spotify", func() string { return "Spotify" }}, {"youtube", func() string { return "YouTube Music" }},
 	{"server", locales.MusicServer},
@@ -43,7 +43,7 @@ func (s *shell) libraryPage(c *ui.Context, r *ui.Route) {
 	applies := func(id string) bool {
 		return (id != "spotify" || accounts.Spotify.SignedIn) && (id != "youtube" || accounts.YouTube.SignedIn) &&
 			(id != "server" || accounts.Server.SignedIn) && (id != "disliked" || len(disliked) > 0) && (id != "tags" || len(tags) > 0) &&
-			(id != "identified" || len(identified) > 0)
+			(id != "identified" || len(identified) > 0) && (id != "radio" || len(s.svc.Radio.Stations()) > 0 || tab == "radio")
 	}
 	if s.tabs.editing {
 		s.pageScroll(c, func() {
@@ -81,6 +81,8 @@ func (s *shell) libraryPage(c *ui.Context, r *ui.Route) {
 				counts[i] = len(tags)
 			case "podcasts":
 				counts[i] = len(s.svc.Collection.Podcasts())
+			case "radio":
+				counts[i] = len(s.svc.Radio.Stations())
 			case "artists":
 				counts[i] = len(s.svc.Collection.FollowedArtists())
 			case "downloads":
@@ -109,6 +111,8 @@ func (s *shell) libraryPage(c *ui.Context, r *ui.Route) {
 				s.tagsLibrary(c)
 			case "podcasts":
 				s.podcastLibrary(c)
+			case "radio":
+				s.radioLibrary(c)
 			case "artists":
 				s.artistLibrary(c)
 			case "downloads":

@@ -92,6 +92,9 @@ func (s playerServices) TasteSkipped(t media.Track) {
 // AutoRadio is the songs autoplay adds after seed: its radio's, ranked by
 // the profile, or after a track of the user's own, songs of theirs.
 func (s playerServices) AutoRadio(ctx context.Context, seed media.Track, queued []media.Track) ([]media.Track, error) {
+	if seed.Source == media.SourceRadio {
+		return nil, nil // a station plays on: no songs follow it (#924)
+	}
 	if media.Owned(seed.Source) {
 		return (&Catalog{s.a}).ownSongs(seed, queued), nil
 	}

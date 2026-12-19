@@ -121,3 +121,44 @@ a track again at a time; the engine's decoders read a file's length from
 its end, so a transcode plays once it came whole. Casting a server's
 tracks, Listen with friends, and the server's own playlists edited from
 MixMusic.
+
+## Radio
+
+Internet radio (#924) is a source that asks no service and needs no
+sign-in, so it isn't one of the sources above: its items are of
+`media.SourceRadio`, their IDs `radio:` and a station's UUID in Radio
+Browser's directory, or `u.` and the address of a stream in base64
+(`media.StationOf`), and `media.Owned` counts them, so autoplay, taste
+and matching leave them alone.
+
+- **`internal/radio`** reads a station's stream. `Open` follows a .pls or
+  M3U file to its stream, asks with `Icy-MetaData: 1` and a User-Agent
+  naming MixMusic, and reads an answer that starts "ICY 200 OK", which
+  net/http can't, over a connection of its own. `icy.go` takes the blocks
+  of metadata out of the audio, every `icy-metaint` bytes, and reads their
+  `StreamTitle`; each title is told once the reader reaches the audio it
+  came with. A `Stream` keeps a few seconds ahead of the engine and a
+  window behind it, so that the engine can read the headers again, and
+  after a drop connects again with a back-off of 1 s doubling to 30 s,
+  10 tries, telling its state; a 401, 403, 404 or 410 ends it at once. It
+  records where each connection's bytes start (`Restarts`), and no read
+  crosses one.
+- **`internal/audio/radio.go`** makes a track of it (`audio.Radio`): Ogg,
+  or the first MP3 or ADTS frame past bytes that are none. Each
+  connection is a `segment` the decoder reads as a stream of its own, and
+  the `chained` track opens the next one at its end.
+- **`internal/radiobrowser`** is a client of the directory: its servers by
+  DNS (`all.api.radio-browser.info`, then a reverse lookup, only names of
+  `.api.radio-browser.info`), `stations/search`, `url/{uuid}` as a station
+  starts, and the lists of countries, languages, tags and codecs. It keeps
+  none of its data: its documentation states no licence for it.
+- **`internal/app/radio.go`** prepares a station (`prepareRadio`: the
+  directory's address, else the saved one), opens it for the engine at
+  `/radio/<native in base64>` (`openRadio`), turns what is on air into the
+  title of the track the player shows (`media.Station.OnAir`, through
+  `Player.Retagged`), and tells the user of a drop and its return. Radio's
+  tracks are never recorded as plays, liked, or downloaded, and
+  `scrobbles.go` sends a song on air only while Scrobble radio is on.
+- **The library** keeps the saved stations (`library.Data.Stations`), pins
+  them as marks of kind `station`, merges them in a restore, and the
+  backup's Library part carries them.

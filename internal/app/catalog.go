@@ -479,7 +479,7 @@ func (c *Catalog) videoLength(ctx context.Context, video media.Track) time.Durat
 // keeping their answers in asked.
 func (c *Catalog) onlineLyrics(ctx context.Context, track media.Track, asked *lyricsAsked) (lyrics.Lyrics, error) {
 	set := c.a.settings.Get().Lyrics
-	kept := track.ID + " " + c.a.lyricsSetup(set)
+	kept := lyricsID(track) + " " + c.a.lyricsSetup(set)
 	if l, ok := c.a.lyricsMemo.get(kept); ok {
 		return l, nil
 	}
@@ -618,7 +618,8 @@ func lyricsQuery(t media.Track) lyrics.Query {
 	if len(t.Artists) > 0 {
 		q.Artist = t.Artists[0].Name
 	}
-	if t.Album != nil {
+	// A station's album is the station: no album's name.
+	if t.Album != nil && t.Source != media.SourceRadio {
 		q.Album = t.Album.Name
 	}
 	if t.Source == media.SourceSpotify {

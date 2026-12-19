@@ -323,6 +323,11 @@ func (s *shell) mixTiles(c *ui.Context) {
 				})
 			})
 		}
+		// Radio ends them, where a computer's rail has no room for it
+		// (radio.go).
+		if query == "" && len(chosen) == 0 {
+			s.radioTile(c)
+		}
 	})
 	switch {
 	case query != "" && len(shown) == 0:

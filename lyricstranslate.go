@@ -400,7 +400,7 @@ func translationInto(ly lyrics.Lyrics, to string, translate bool) string {
 // translationKey is the key translation fetches the translation of a
 // track's lyrics into the language into under.
 func translationKey(t media.Track, into string) string {
-	return "lyrics-translation:" + t.ID + ":" + into
+	return "lyrics-translation:" + lyricsTrackKey(t) + ":" + into
 }
 
 // lyricsSwitches shows the choices above the lyrics ly of t, in the

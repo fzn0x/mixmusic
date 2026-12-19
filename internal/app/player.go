@@ -78,6 +78,9 @@ type Player struct{ a *App }
 // through Spotify plays from its download, or the offline cache, instead,
 // or can't play: no Spotify device would play it.
 func (p *Player) Prepare(ctx context.Context, track media.Track) (PlaybackSource, error) {
+	if track.Source == media.SourceRadio {
+		return p.a.prepareRadio(ctx, track)
+	}
 	if track.Source == media.SourceFile {
 		return p.a.prepareFile(track)
 	}
@@ -133,6 +136,9 @@ func (p *Player) Prepare(ctx context.Context, track media.Track) (PlaybackSource
 // in its original (trackKey): its address is the audio key of the track
 // that plays.
 func (p *Player) PrepareStream(ctx context.Context, track media.Track) (PlaybackSource, error) {
+	if track.Source == media.SourceRadio {
+		return p.a.prepareRadio(ctx, track)
+	}
 	if track.Source == media.SourceFile {
 		return p.a.prepareFile(track)
 	}

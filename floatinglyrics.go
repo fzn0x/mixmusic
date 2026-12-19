@@ -264,7 +264,7 @@ func (f *floating) lines(c *ui.Context, t media.Track, credit bool) {
 		f.chapter(c, t)
 		return
 	}
-	l := fetch(s, "lyrics:"+t.ID, func(ctx context.Context) (lyrics.Lyrics, error) { return s.svc.Catalog.Lyrics(ctx, t) })
+	l := fetch(s, lyricsKey(t), func(ctx context.Context) (lyrics.Lyrics, error) { return s.svc.Catalog.Lyrics(ctx, t) })
 	switch {
 	case !l.done:
 		f.untimed(c, t, locales.LyricsLooking())

@@ -345,6 +345,8 @@ type App struct {
 	controls controls
 	// sung follows the line sung now for the media controls (sungline.go).
 	sung *sungTracker
+	// radio is what plays of internet radio (radio.go).
+	radio radioState
 	// goPlayer is the player, once the main window opened, and queue its
 	// queue as kept between runs.
 	goPlayer atomic.Pointer[player.Player]

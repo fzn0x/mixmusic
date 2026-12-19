@@ -470,3 +470,34 @@ func TestBounds(t *testing.T) {
 		t.Errorf("JSON of nothing reads %v", err)
 	}
 }
+
+// TestAnImportLeavesRadioStationsOut has MixMusic's own CSV, JSON and M3U8
+// of a list that holds a radio station read back without the station,
+// whose stream is no song, and the songs of the list as they were (#924).
+func TestAnImportLeavesRadioStationsOut(t *testing.T) {
+	lists := []ExportList{{Name: "Mix", Rows: []Row{
+		{Title: "So What", Artists: []string{"Miles Davis"}, Service: "YouTube Music", MixMusicID: "yt:abcdefghijk", URL: "https://music.youtube.com/watch?v=abcdefghijk"},
+		{Title: "Jazz FM", Service: ServiceRadio, MixMusicID: "radio:960e57c5-0601-11e8-ae97-52543be04c81", URL: "http://jazz.example/live"},
+	}}}
+	for name, f := range map[string]Format{"csv": FormatCSV, "m3u8": FormatM3U8, "json": FormatJSON} {
+		t.Run(name, func(t *testing.T) {
+			var b bytes.Buffer
+			if err := Write(&b, f, lists); err != nil {
+				t.Fatal(err)
+			}
+			src, err := ReadText("mix", b.String())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if src.Count() != 1 || src.Lists[0].Entries[0].Title != "So What" {
+				t.Errorf("read %+v, want only the song", src.Lists)
+			}
+		})
+	}
+	// A list of nothing but stations holds no song.
+	var b bytes.Buffer
+	WriteCSV(&b, []ExportList{{Name: "Radio", Rows: lists[0].Rows[1:]}})
+	if _, err := ReadText("radio", b.String()); err == nil {
+		t.Error("a list of stations imported as songs")
+	}
+}

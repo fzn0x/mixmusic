@@ -33,6 +33,9 @@ const maxLRC = 1 << 20
 // cache, else they come from the sources of lyrics that are on, and are
 // kept (keptOrOnline, lyricskept.go).
 func (c *Catalog) Lyrics(ctx context.Context, track media.Track) (lyrics.Lyrics, error) {
+	if track.Source == media.SourceRadio {
+		return c.radioLyrics(ctx, track)
+	}
 	if l, ok, err := c.pickedLyrics(ctx, track); ok {
 		return c.keptPick(track, l, err)
 	}

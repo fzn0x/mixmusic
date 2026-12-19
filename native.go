@@ -574,6 +574,8 @@ type shell struct {
 
 	// podcasts is what the podcasts' pages keep between frames.
 	podcasts podcastPages
+	// radio is what the Radio page keeps between frames (radio.go).
+	radio radioPages
 
 	// computer is what Library › On this computer keeps between frames.
 	computer computerPage

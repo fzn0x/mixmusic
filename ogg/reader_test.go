@@ -236,3 +236,45 @@ func FuzzReader(f *testing.F) {
 		read()
 	})
 }
+
+// TestChainAt tells where a stream chained after the first starts, once the
+// first ended, whether its serial is another's or the same, and that
+// the end of a file is no chain: its offset is the size. A seek forgets
+// it.
+func TestChainAt(t *testing.T) {
+	for _, f := range fixtures {
+		t.Run(f.name, func(t *testing.T) {
+			b := readFixture(t, f.name)
+			r, err := NewReader(bytes.NewReader(append(append([]byte{}, b...), b...)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			for range f.headers - 1 {
+				if _, err := r.ReadPacket(); err != nil {
+					t.Fatal(err)
+				}
+			}
+			r.StartAudio()
+			if _, ok := r.ChainAt(); ok {
+				t.Error("a chain before the end")
+			}
+			for {
+				if _, err := r.ReadPacket(); err != nil {
+					if err != io.EOF {
+						t.Fatal(err)
+					}
+					break
+				}
+			}
+			if at, ok := r.ChainAt(); !ok || at != int64(len(b)) {
+				t.Errorf("ChainAt = %d, %v, want %d", at, ok, len(b))
+			}
+			if _, err := r.SeekGranule(0); err != nil {
+				t.Fatal(err)
+			}
+			if _, ok := r.ChainAt(); ok {
+				t.Error("a seek left the chain known")
+			}
+		})
+	}
+}

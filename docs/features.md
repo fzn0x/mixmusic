@@ -137,6 +137,18 @@ Shows and episodes of YouTube Music and Spotify, kept apart from songs.
 - **[Episodes play without crossfade](podcasts.md#where-you-left-off).** Plays episodes one after another without a crossfade, and a queue that ends on one stops instead of starting a radio. *Built in* · since 0.5.9
 - **[Episodes stay out of stats](podcasts.md#not-counted).** Leaves podcast episodes out of scrobbles and stats, and keeps them in the history. *Built in* · since 0.5.9
 
+## Internet radio
+
+Streams of Icecast and Shoutcast stations, and Radio Browser's directory of them.
+
+- **[Open a stream address](radio.md#open-a-stream-address).** Plays the stream at an http or https address, or a .pls or .m3u file that names one. *Command palette, Radio* · since 0.5.15
+- **[Find stations](radio.md#find-stations).** Searches Radio Browser, a free community directory that needs no key, by name, country, language, tag and codec, and lists the most played to begin with. *Radio* · since 0.5.15
+- **[Play radio in the engine](radio.md#what-plays).** Plays MP3, Ogg Vorbis, Ogg Opus, and AAC and HE-AAC streams, with the equalizer, the visualizer and crossfade; no seeking or speed. *Built in* · since 0.5.15
+- **[What's on air](radio.md#whats-on-air).** Shows the title a station sends as the title of the player, and finds its lyrics. *Built in* · since 0.5.15
+- **[Scrobble radio](radio.md#scrobbling).** Sends the songs a station says are on air, as Artist - Title, to Last.fm, ListenBrainz and Libre.fm; off at first. *Radio* · since 0.5.15
+- **[Your stations](radio.md#your-stations).** Saves stations to Library › Radio, pins them in the sidebar, and carries them in backups and exports. *Library › Radio* · since 0.5.15
+- **[Reconnect](radio.md#when-a-station-drops).** Connects again to a station that drops, with a growing wait, and says so. *Built in* · since 0.5.15
+
 ## Your library
 
 What you keep in MixMusic and on your services, and what you did with it.

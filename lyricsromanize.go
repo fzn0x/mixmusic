@@ -73,7 +73,9 @@ type romanizedLines struct {
 
 // romanizedKey is the key fetch keeps the romanization of a track's
 // lyrics in the language lang under.
-func romanizedKey(t media.Track, lang string) string { return "lyrics-romanized:" + t.ID + ":" + lang }
+func romanizedKey(t media.Track, lang string) string {
+	return "lyrics-romanized:" + lyricsTrackKey(t) + ":" + lang
+}
 
 // lyricsRomanized returns the lines of lyrics romanized on the computer
 // as the language lang, made once, beside the main thread; nil until they

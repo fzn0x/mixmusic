@@ -63,6 +63,10 @@ type Accounts struct {
 	// LibrefmLoves sends the user's likes to Libre.fm as loves, and their
 	// unlikes as unloves, once they connected it.
 	LibrefmLoves bool `json:"librefmLoves"`
+	// ScrobbleRadio sends the songs a radio station says are on air to the
+	// scrobbling services (#924). Off at first: a station's words are its
+	// own, and only "Artist - Title" counts.
+	ScrobbleRadio bool `json:"scrobbleRadio"`
 	// YouTubeHistory adds what the user plays to their history on YouTube
 	// Music, once they signed in, for its recommendations, and where they
 	// left episodes, which YouTube Music resumes them from.

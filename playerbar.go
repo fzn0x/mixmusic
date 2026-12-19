@@ -154,6 +154,9 @@ func (s *shell) artistsLine(t media.Track) string {
 
 // likeButton likes a track, or no longer.
 func (s *shell) likeButton(c *ui.Context, key string, t media.Track, size float32) {
+	if t.Source == media.SourceRadio {
+		return // a station is no song to like (#924)
+	}
 	on := s.a.IsLiked(t.ID)
 	label := locales.PlayerLike()
 	if on {
@@ -166,6 +169,9 @@ func (s *shell) likeButton(c *ui.Context, key string, t media.Track, size float3
 
 // dislikeButton dislikes a track, or no longer.
 func (s *shell) dislikeButton(c *ui.Context, key string, t media.Track, size float32) {
+	if t.Source == media.SourceRadio {
+		return
+	}
 	on := s.a.IsDisliked(t.ID)
 	label := locales.PlayerDislike()
 	if on {
@@ -207,6 +213,9 @@ func (s *shell) ratingButton(c *ui.Context, key, name, label string, on bool, si
 // Spotify track asks Spotify. Liking a disliked track takes the dislike
 // back, which the player hears of at once.
 func (s *shell) setLiked(t media.Track, on bool) {
+	if t.Source == media.SourceRadio {
+		return // a station is no song to like (#924)
+	}
 	// A phone's tick, as the heart fills or empties (#910).
 	if on {
 		tick(feelLight)
@@ -251,6 +260,9 @@ func (s *shell) restoreLiked(t media.Track) {
 // takes it back, likes the track again if it was liked, and goes back to
 // it where it was if it played.
 func (s *shell) setDisliked(t media.Track, on bool) {
+	if t.Source == media.SourceRadio {
+		return
+	}
 	s.p.Disliked(t.ID, on)
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)

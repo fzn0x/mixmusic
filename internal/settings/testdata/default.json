@@ -288,6 +288,7 @@
   "listenbrainzLoves": false,
   "librefmScrobbling": true,
   "librefmLoves": false,
+  "scrobbleRadio": false,
   "youtubeHistory": true,
   "private": {
     "on": false,

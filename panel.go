@@ -513,7 +513,7 @@ func (s *shell) lyricsWith(c *ui.Context, o lyricsOptions) {
 		}
 		return
 	}
-	l := fetch(s, "lyrics:"+t.ID, func(ctx context.Context) (lyrics.Lyrics, error) { return s.svc.Catalog.Lyrics(ctx, t) })
+	l := fetch(s, lyricsKey(t), func(ctx context.Context) (lyrics.Lyrics, error) { return s.svc.Catalog.Lyrics(ctx, t) })
 	switch {
 	case !l.done:
 		s.lyricsEmpty(c, o, locales.LyricsLooking())
@@ -526,7 +526,7 @@ func (s *shell) lyricsWith(c *ui.Context, o lyricsOptions) {
 		if o.stage == nil {
 			ui.Row(c).Padding(0, 24, 8).GapX(16).GapY(8).Wrap().AlignItems(ui.Center).Children(func() {
 				if !errors.Is(l.err, lyrics.ErrNotFound) && s.button(c, "lyrics-retry-"+where, locales.WidgetsTryAgain(), false).Clicked() {
-					s.forget("lyrics:" + t.ID)
+					s.forget(lyricsKey(t))
 				}
 				s.lyricsSourceButton(c, t, nil, where)
 			})
@@ -540,8 +540,8 @@ func (s *shell) lyricsWith(c *ui.Context, o lyricsOptions) {
 		return
 	}
 	ly := l.value
-	if ls.track != t.ID {
-		ls.track, ls.panel.scrolled, ls.page.scrolled, ls.stage.scrolled = t.ID, -1, -1, -1
+	if ls.track != lyricsTrackKey(t) {
+		ls.track, ls.panel.scrolled, ls.page.scrolled, ls.stage.scrolled = lyricsTrackKey(t), -1, -1, -1
 		ls.full.scrolled = -1
 	}
 	synced := ly.Synced && !s.set.LyricsPlain
@@ -831,6 +831,10 @@ func (s *shell) trackMenu(m *ui.Menu, t media.Track) { s.trackMenuAt(m, t, -1) }
 // of another track when queued is -1: in the queue, Play plays that entry,
 // and the entry can be taken out, but the current one.
 func (s *shell) trackMenuAt(m *ui.Menu, t media.Track, queued int) {
+	if t.Source == media.SourceRadio {
+		s.radioTrackMenu(m, t, queued)
+		return
+	}
 	one := []media.Track{t}
 	switch {
 	case queued >= 0:

@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 )
@@ -188,10 +189,41 @@ func Read(path string, data []byte) (Source, error) {
 	if err != nil {
 		return src, err
 	}
+	src.Lists = withoutStations(src.Lists)
 	if src.Count() == 0 && len(src.Tables) == 0 {
 		return src, ErrNoEntries
 	}
 	return src, nil
+}
+
+// ServiceRadio is the service MixMusic's own files name for a radio
+// station, whose stream is no song: an import leaves it out, and a backup
+// brings stations back (#924).
+const ServiceRadio = "Radio"
+
+// withoutStations is lists without the radio stations of MixMusic's own
+// files, and the lists left empty.
+func withoutStations(lists []List) []List {
+	var out []List
+	for _, l := range lists {
+		n := len(l.Entries)
+		l.Entries = slices.DeleteFunc(l.Entries, func(e Entry) bool { return strings.EqualFold(e.Service, ServiceRadio) })
+		if len(l.Entries) > 0 || n == 0 {
+			out = append(out, l)
+		}
+	}
+	return out
+}
+
+// dropStations leaves the radio stations of MixMusic's own files out of
+// src, and tells ErrNoEntries when nothing else was left of what it held.
+func dropStations(src Source, err error) (Source, error) {
+	had := src.Count()
+	src.Lists = withoutStations(src.Lists)
+	if err == nil && had > 0 && src.Count() == 0 && len(src.Tables) == 0 {
+		err = ErrNoEntries
+	}
+	return src, err
 }
 
 // ReadText reads the lists of text the user pasted, named name: what it
@@ -206,7 +238,7 @@ func ReadText(name, text string) (Source, error) {
 	if err == nil && src.Count() == 0 && len(src.Tables) == 0 {
 		err = ErrNoEntries
 	}
-	return src, err
+	return dropStations(src, err)
 }
 
 // readAny reads text that no extension tells: M3U, Apple's XML, JSON, a table whose

@@ -86,11 +86,15 @@ var remoteNav = navItem{"remote", locales.RemoteTitle, "devices", remoteComputer
 // Settings (#1288); the phone's own layout has it in More (morePages).
 func (s *shell) navShown() []navItem {
 	remote := onPhone && !s.phoneWindow()
-	shown := make([]navItem, 0, len(nav)+1)
+	shown := make([]navItem, 0, len(nav)+2)
 	for _, n := range nav {
 		switch {
 		case n.id == "explore" && !s.set.YouTubeMusicOn:
 			continue
+		case n.id == "stats" && onPhone:
+			// A computer's rail has no room for more: Radio is there
+			// from Library, and the command palette (#924).
+			shown = append(shown, radioNav)
 		case n.id == "settings" && remote:
 			shown = append(shown, remoteNav)
 		}

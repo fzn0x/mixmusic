@@ -53,7 +53,7 @@ AppImage or archive copy's.
   what you save applies at once.
 - `library.json`: your liked and disliked songs, your mixes, the last
   1,000 tracks you played, which the history reads, your
-  last 20 searches, the shows you follow, the artists you follow
+  last 20 searches, the shows you follow, the [radio stations](radio.md#your-stations) you saved, the artists you follow
   in MixMusic, the [artists you blocked](playing-music.md#blocking-an-artist), what you [pinned and hid](library.md#pin-to-top), your
   [folders](library.md#folders) of mixes and playlists, and your
   [tags](library.md#tags) and what each is on, by ID.
@@ -263,6 +263,8 @@ Where the credential store can't keep a secret:
 
 | Feature | Goes to | What it sends |
 |---|---|---|
+| [Internet radio](radio.md): finding stations, only on the Radio page | Radio Browser's servers (`<name>.api.radio-browser.info`), found by a DNS lookup of `all.api.radio-browser.info`, or, with a proxy or DNS over HTTPS chosen, or when the lookup fails, by its page `https://all.api.radio-browser.info/json/servers` | the words you search by, with a User-Agent that names MixMusic and its version, and the station's ID when you start a station of the directory, which counts the play there. Nothing is kept of its answers, and no account or cookie goes. Showing its results also loads each station's logo from the host that station names, as covers load, which keeps them in the cache |
+| [Internet radio](radio.md): playing a station | the station's own server, wherever its stream is | what any player sends: the request for the stream with MixMusic's User-Agent and `Icy-MetaData: 1`, and your IP address. A station sees you listen, as its operator's server does. Nothing of your accounts, and no cookie |
 | Browsing YouTube Music: search, home, explore, pages | YouTube Music (`music.youtube.com`) | what you search and open, with a visitor ID YouTube gave (cleared when you sign in or out, switch accounts or channels, or turn YouTube Music off), and the country of [Settings › Accounts › YouTube Music](accounts.md#the-country-of-its-content), your computer's region at first; signed in, your session's cookies |
 | Searching YouTube itself, with the YouTube choice of search | YouTube (`www.youtube.com`) | what you search, as a visitor with no account: no cookies and no visitor ID |
 | Your YouTube Music library, once you sign in | YouTube Music | the likes, dislikes, saves, playlists and follows you make |

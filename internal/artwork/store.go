@@ -437,6 +437,10 @@ func (s *Store) fetch(rawURL string, stale *file) ([]byte, error) {
 	return data, nil
 }
 
+// maxPixels is the most pixels of an image the store takes: some 16
+// million, a 4000×4000 picture.
+const maxPixels = 16 << 20
+
 // get asks the host for the image. It returns the header to keep it with,
 // nil when it is not to be kept.
 func (s *Store) get(rawURL string, stale *file) ([]byte, *header, error) {
@@ -490,6 +494,15 @@ func (s *Store) get(rawURL string, stale *file) ([]byte, *header, error) {
 	}
 	if len(data) > maxSize {
 		return nil, nil, &Error{Host: host, Err: fmt.Errorf("larger than %d MB", maxSize>>20)}
+	}
+	// The header's size first: decoding allocates what it tells, which a
+	// few bytes of a hostile host, as a station's logo, may make gigabytes.
+	cfg, _, err := image.DecodeConfig(bytes.NewReader(data))
+	if err != nil {
+		return nil, nil, &Error{Host: host, Err: fmt.Errorf("not an image (%s)", res.Header.Get("Content-Type"))}
+	}
+	if cfg.Width <= 0 || cfg.Height <= 0 || int64(cfg.Width)*int64(cfg.Height) > maxPixels {
+		return nil, nil, &Error{Host: host, Err: fmt.Errorf("an image of %d×%d pixels, more than %d million", cfg.Width, cfg.Height, maxPixels>>20)}
 	}
 	if _, _, err := image.Decode(bytes.NewReader(data)); err != nil {
 		return nil, nil, &Error{Host: host, Err: fmt.Errorf("not an image (%s)", res.Header.Get("Content-Type"))}

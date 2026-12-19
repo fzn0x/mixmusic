@@ -3,9 +3,11 @@ package audio
 import (
 	"bytes"
 	_ "embed"
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"io"
+	"strings"
 	"time"
 
 	"github.com/fzn0x/mixmusic/ogg"
@@ -22,7 +24,13 @@ var VorbisLicense string
 
 // openOgg returns the track of an Ogg file: Opus, or Vorbis. Its errors
 // are worded for the player.
-func openOgg(src io.ReadSeeker) (track, timing, error) {
+func openOgg(src io.ReadSeeker) (track, timing, error) { return openOggAs(src, false, nil) }
+
+// openOggAs is openOgg of the first stream of a radio station when live
+// is set: it has no end to find, so no length, and announce is told the
+// title its comments give, which a station of Ogg streams sends in place of
+// ICY metadata.
+func openOggAs(src io.ReadSeeker, live bool, announce func(string)) (track, timing, error) {
 	r, err := ogg.NewReader(src)
 	if err != nil {
 		return nil, timing{}, readError(err)
@@ -33,9 +41,9 @@ func openOgg(src io.ReadSeeker) (track, timing, error) {
 	}
 	switch {
 	case bytes.HasPrefix(head.Data, []byte("OpusHead")):
-		return openOggOpus(r, head.Data)
+		return openOggOpus(r, head.Data, live, announce)
 	case bytes.HasPrefix(head.Data, []byte("\x01vorbis")):
-		return openVorbis(r, head.Data)
+		return openVorbis(r, head.Data, live, announce)
 	}
 	return nil, timing{}, fmt.Errorf("%w (an Ogg file of another codec)", errUnsupported)
 }
@@ -58,25 +66,31 @@ type oggOpusTrack struct {
 }
 
 // openOggOpus returns the Opus track of r, whose OpusHead is head.
-func openOggOpus(r *ogg.Reader, head []byte) (track, timing, error) {
+func openOggOpus(r *ogg.Reader, head []byte, live bool, announce func(string)) (track, timing, error) {
 	h, err := parseOpusHead(head)
 	if err != nil {
 		return nil, timing{}, err
 	}
-	if tags, err := r.ReadPacket(); err != nil || !bytes.HasPrefix(tags.Data, []byte("OpusTags")) {
+	tags, err := r.ReadPacket()
+	if err != nil || !bytes.HasPrefix(tags.Data, []byte("OpusTags")) {
 		return nil, timing{}, fmt.Errorf("%w (%v: no OpusTags)", errUnsupported, ogg.ErrFormat)
 	}
+	if announce != nil {
+		announce(commentTitle(tags.Data[len("OpusTags"):]))
+	}
 	r.StartAudio()
-	last, err := r.LastGranule()
-	if err != nil {
-		return nil, timing{}, readError(err)
+	var last int64
+	if !live {
+		if last, err = r.LastGranule(); err != nil {
+			return nil, timing{}, readError(err)
+		}
 	}
 	dec, err := opus.NewDecoder(Rate, 2)
 	if err != nil {
 		return nil, timing{}, errDecode
 	}
 	dec.SetGain(h.gain)
-	tm := timing{delay: time.Duration(h.preSkip) * time.Second / Rate, preRoll: 80 * time.Millisecond}
+	tm := timing{delay: time.Duration(h.preSkip) * time.Second / Rate, preRoll: 80 * time.Millisecond, live: live}
 	if last > 0 {
 		tm.total = duration(last)
 	}
@@ -89,6 +103,9 @@ func (t *oggOpusTrack) retune(rate int) (err error) {
 }
 
 func (t *oggOpusTrack) channels() int { return 2 }
+
+// chainAt tells where the stream chained after this one starts (radio.go).
+func (t *oggOpusTrack) chainAt() (int64, bool) { return t.r.ChainAt() }
 
 func (t *oggOpusTrack) seek(at time.Duration) error {
 	start, err := t.r.SeekGranule(frames(at))
@@ -159,24 +176,30 @@ var vorbisOrders = map[int][]int{
 
 // openVorbis returns the Vorbis track of r, whose identification header
 // is head.
-func openVorbis(r *ogg.Reader, head []byte) (track, timing, error) {
+func openVorbis(r *ogg.Reader, head []byte, live bool, announce func(string)) (track, timing, error) {
 	c := &vorbisCodec{r: r, at: -1}
 	if err := c.guard(func() error { return c.dec.ReadHeader(head) }); err != nil {
 		return nil, timing{}, err
 	}
-	for range 2 {
+	for i := range 2 {
 		p, err := r.ReadPacket()
 		if err != nil {
 			return nil, timing{}, readError(err)
+		}
+		if i == 0 && announce != nil && len(p.Data) > len("\x03vorbis") {
+			announce(commentTitle(p.Data[len("\x03vorbis"):]))
 		}
 		if err := c.guard(func() error { return c.dec.ReadHeader(p.Data) }); err != nil {
 			return nil, timing{}, err
 		}
 	}
 	r.StartAudio()
-	last, err := r.LastGranule()
-	if err != nil {
-		return nil, timing{}, readError(err)
+	var last int64
+	if !live {
+		var err error
+		if last, err = r.LastGranule(); err != nil {
+			return nil, timing{}, readError(err)
+		}
 	}
 	rate, ch := c.dec.SampleRate(), c.dec.Channels()
 	if rate <= 0 || ch < 1 || ch > 8 {
@@ -188,7 +211,7 @@ func openVorbis(r *ogg.Reader, head []byte) (track, timing, error) {
 	if last > 0 {
 		total = time.Duration(last) * time.Second / time.Duration(rate)
 	}
-	return newPCMTrack(c, rate, ch, timing{total: total})
+	return newPCMTrack(c, rate, ch, timing{total: total, live: live})
 }
 
 // guard runs fn, which runs the Vorbis decoder: its errors, and its
@@ -204,6 +227,9 @@ func (c *vorbisCodec) guard(fn func() error) (err error) {
 	}
 	return nil
 }
+
+// chainAt tells where the stream chained after this one starts (radio.go).
+func (c *vorbisCodec) chainAt() (int64, bool) { return c.r.ChainAt() }
 
 // seek moves to the packet after the last that ends at or before frame f.
 // A packet's audio overlaps the one before it, which a seek doesn't have:
@@ -306,3 +332,63 @@ func reorder(pcm []float32, ch int, order []int) {
 		copy(pcm[i:i+ch], frame[:ch])
 	}
 }
+
+// commentTitle reads what a station of Ogg streams says is on air of the
+// comments of a stream's header, after its signature: the vendor's string,
+// then the count of comments, each a length and a KEY=value. It is the
+// ARTIST and the TITLE as "Artist - Title", the TITLE alone, or "".
+func commentTitle(b []byte) string {
+	next := func() ([]byte, bool) {
+		if len(b) < 4 {
+			return nil, false
+		}
+		n := int(binary.LittleEndian.Uint32(b))
+		if n < 0 || n > len(b)-4 {
+			return nil, false
+		}
+		v := b[4 : 4+n]
+		b = b[4+n:]
+		return v, true
+	}
+	if _, ok := next(); !ok { // the vendor
+		return ""
+	}
+	if len(b) < 4 {
+		return ""
+	}
+	count := int(binary.LittleEndian.Uint32(b))
+	b = b[4:]
+	var artist, title string
+	for range min(count, 256) {
+		c, ok := next()
+		if !ok {
+			break
+		}
+		key, value, found := strings.Cut(string(c), "=")
+		if !found {
+			continue
+		}
+		switch strings.ToUpper(key) {
+		case "ARTIST":
+			if artist == "" {
+				artist = strings.TrimSpace(value)
+			}
+		case "TITLE":
+			if title == "" {
+				title = strings.TrimSpace(value)
+			}
+		}
+	}
+	text := title
+	if artist != "" && title != "" {
+		text = artist + " - " + title
+	}
+	// A station's words show in the player: of a bounded length.
+	if r := []rune(text); len(r) > maxComment {
+		return string(r[:maxComment])
+	}
+	return text
+}
+
+// maxComment bounds the title a stream's comments give, in characters.
+const maxComment = 300

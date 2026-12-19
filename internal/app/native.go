@@ -144,6 +144,9 @@ func (a *App) openNative(ctx context.Context, rawURL string, interrupted func() 
 		}
 		return a.proxy.OpenLive(ctx, videoID, interrupted)
 	}
+	if native, ok := radioOf(u.Path); ok {
+		return a.openRadio(ctx, native, interrupted)
+	}
 	if native, ok := strings.CutPrefix(u.Path, "/file/"); ok {
 		return a.openFile(native)
 	}

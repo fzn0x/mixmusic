@@ -51,6 +51,9 @@ func (i *Imports) Library() []ExportList {
 			out = append(out, ExportList{Name: whole.Title, Tracks: whole.Tracks})
 		}
 	}
+	if stations := a.stationList(); len(stations.Tracks) > 0 {
+		out = append(out, stations)
+	}
 	return out
 }
 
@@ -75,6 +78,9 @@ func (a *App) exportRow(t media.Track) playlistio.Row {
 	case media.SourceSpotify:
 		r.Service = "Spotify"
 		r.URL = "https://open.spotify.com/track/" + url.PathEscape(native)
+	case media.SourceRadio:
+		// Its URL is the stream's, as Radio.ExportList sets it.
+		r.Service = "Radio"
 	case media.SourceFile:
 		r.Service = "File"
 		path, ok := "", false

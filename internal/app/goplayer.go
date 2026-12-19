@@ -115,7 +115,7 @@ func (a *App) commandGoPlayer(p *player.Player, cmd PlayerCommand) {
 	case CommandRepeat:
 		p.CycleRepeat()
 	case CommandLike:
-		if cur, ok := p.State().Current(); ok {
+		if cur, ok := p.State().Current(); ok && cur.Track.Source != media.SourceRadio {
 			liked := a.IsLiked(cur.Track.ID)
 			if !liked && a.IsDisliked(cur.Track.ID) {
 				// The like takes the dislike back.
@@ -130,7 +130,7 @@ func (a *App) commandGoPlayer(p *player.Player, cmd PlayerCommand) {
 			})
 		}
 	case CommandDislike:
-		if cur, ok := p.State().Current(); ok {
+		if cur, ok := p.State().Current(); ok && cur.Track.Source != media.SourceRadio {
 			a.dislikeGoPlayer(p, cur.Track, !a.IsDisliked(cur.Track.ID))
 		}
 	case CommandPlayTrack:
@@ -428,6 +428,7 @@ type Services struct {
 	System      *System
 	Downloads   *Downloads
 	LocalFiles  *LocalFiles
+	Radio       *Radio
 }
 
 // Services returns the app's services.
@@ -442,6 +443,7 @@ func (a *App) Services() Services {
 		System:      &System{a},
 		Downloads:   &Downloads{a},
 		LocalFiles:  &LocalFiles{a},
+		Radio:       &Radio{a},
 	}
 }
 

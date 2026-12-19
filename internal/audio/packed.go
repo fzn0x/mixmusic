@@ -35,10 +35,15 @@ const (
 // stream has no length, and no time to seek to. A frame of another config,
 // as after a discontinuity, decodes anew, at its rate.
 type packedTrack struct {
-	r   *bufio.Reader
-	cfg aac.Config
-	dec *aac.Decoder
-	rs  *resample.Converter
+	r *bufio.Reader
+	// hdr is the config the frames' headers tell, cfg the config the
+	// decoder is of: the same, but for a radio station's stream (probe),
+	// whose first frame may tell SBR and parametric stereo that its
+	// headers don't: HE-AAC.
+	hdr, cfg aac.Config
+	probe    bool
+	dec      *aac.Decoder
+	rs       *resample.Converter
 	// h is the header of the frame read last, and frame its raw data
 	// block.
 	h     aac.ADTSHeader
@@ -57,9 +62,13 @@ type packedTrack struct {
 
 // openPacked returns the AAC-LC track of HLS packed audio, which starts
 // with an ID3 tag or an ADTS frame. Its errors are worded for the player.
-func openPacked(src io.Reader) (track, timing, error) {
+func openPacked(src io.Reader) (track, timing, error) { return openPackedAs(src, false) }
+
+// openPackedAs is openPacked of a stream that may be HE-AAC, as a radio
+// station's: probe has the first frame tell it, as a .aac file's does.
+func openPackedAs(src io.Reader, probe bool) (track, timing, error) {
 	// A frame is of 8191 bytes at most, which Peek takes whole.
-	t := &packedTrack{r: bufio.NewReaderSize(src, 16<<10), pcm: make([]float32, 2*aac.FrameLength), to: Rate}
+	t := &packedTrack{r: bufio.NewReaderSize(src, 16<<10), pcm: make([]float32, 2*aac.MaxFrameLength), to: Rate, probe: probe}
 	h, err := t.header()
 	if err == io.EOF {
 		err = fmt.Errorf("%w: no ADTS frame", aac.ErrFormat)
@@ -67,30 +76,48 @@ func openPacked(src io.Reader) (track, timing, error) {
 	if err != nil {
 		return nil, timing{}, readError(err)
 	}
-	if err := t.configure(h.Config); err != nil {
+	var first []byte
+	if probe {
+		if b, _ := t.r.Peek(h.Length); len(b) == h.Length {
+			first = b[h.HeaderLength:]
+		}
+	}
+	if err := t.configure(h.Config, first); err != nil {
 		return nil, timing{}, err
 	}
 	return t, timing{live: true}, nil
 }
 
-// configure makes the decoder and the converter of a stream of cfg.
-func (t *packedTrack) configure(cfg aac.Config) error {
-	if err := (aac.ADTSHeader{Config: cfg, Blocks: 1}).Decodable(); err != nil {
+// configure makes the decoder and the converter of a stream whose frames'
+// headers tell hdr, and whose first frame is frame, when it is probed.
+func (t *packedTrack) configure(hdr aac.Config, frame []byte) error {
+	if err := (aac.ADTSHeader{Config: hdr, Blocks: 1}).Decodable(); err != nil {
 		return fmt.Errorf("%w (%v)", errUnsupported, err)
 	}
+	cfg := hdr
+	if t.probe && len(frame) > 0 {
+		cfg = aac.ProbeConfig(hdr, frame)
+	}
+	t.hdr = hdr
+	return t.build(cfg)
+}
+
+// build makes the decoder and the converter of a stream of cfg.
+func (t *packedTrack) build(cfg aac.Config) error {
 	dec, err := aac.NewDecoder(cfg)
 	if err != nil {
 		return fmt.Errorf("%w (%v)", errUnsupported, err)
 	}
-	// Decode writes stereo, a mono stream's in both channels.
-	rs, err := resample.New(cfg.SampleRate, t.to, 2)
+	// Decode writes stereo, a mono stream's in both channels, at the
+	// decoder's rate: twice the config's with SBR.
+	rs, err := resample.New(dec.SampleRate(), t.to, 2)
 	if err != nil {
 		return fmt.Errorf("%w (%v)", errUnsupported, err)
 	}
 	t.cfg, t.dec, t.rs = cfg, dec, rs
 	// The converter gives the frames of the input it holds back with those
 	// of a frame, or at the end.
-	t.out = make([]float32, 2*(rs.MaxOutput(aac.FrameLength)+rs.Latency()))
+	t.out = make([]float32, 2*(rs.MaxOutput(dec.FrameLength())+rs.Latency()))
 	return nil
 }
 
@@ -184,15 +211,18 @@ func (t *packedTrack) decode() (decoded, error) {
 	// A stream of another config, as after a discontinuity, follows what
 	// the converter held back of the one before.
 	var tail []float32
-	if t.h.Config != t.cfg {
+	if t.h.Config != t.hdr {
 		tail = append(tail, t.end()...)
-		if err := t.configure(t.h.Config); err != nil {
+		if err := t.configure(t.h.Config, t.frame); err != nil {
 			return decoded{}, err
 		}
 	}
+	// A radio station's stream may start in the middle of a frame, so that
+	// the bytes it makes a frame of are others': the decoder fails on one
+	// as it may on a damaged frame, which is dropped.
 	n, err := t.dec.Decode(t.frame, t.pcm)
 	switch {
-	case errors.Is(err, errors.ErrUnsupported):
+	case errors.Is(err, errors.ErrUnsupported) && !t.probe:
 		return decoded{}, fmt.Errorf("%w (%v)", errUnsupported, err)
 	case err != nil:
 		if t.bad++; t.bad > maxBadFrames {
@@ -215,7 +245,7 @@ func (t *packedTrack) decode() (decoded, error) {
 // retune has the stream's converter convert to rate.
 func (t *packedTrack) retune(rate int) error {
 	t.to = rate
-	return t.configure(t.cfg)
+	return t.build(t.cfg)
 }
 
 func (t *packedTrack) end() []float32 {

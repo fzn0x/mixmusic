@@ -196,6 +196,12 @@ func (s *shell) page(c *ui.Context, r *ui.Route) {
 	case r.Match("/podcast/{id}"):
 		s.podcastPage(c, r.Param("id"))
 		s.titleByHead(r)
+	case r.Match(radioPagePath):
+		r.Title(locales.RadioTitle())
+		s.radioPage(c)
+	case r.Match("/station/{id}"):
+		s.stationPage(c, r.Param("id"))
+		s.titleByHead(r)
 	case r.Match("/library/{tab...}") && oneSection(r.Param("tab")):
 		r.Title(locales.RailLibrary())
 		s.libraryPage(c, r)

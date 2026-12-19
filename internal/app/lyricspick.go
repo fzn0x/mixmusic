@@ -256,7 +256,7 @@ func (m *memo[T]) getOr(key string, fresh func() T) T {
 // askedKey is the key of what the sources answered for a track, as set
 // asks them: the lookup's.
 func (a *App) askedKey(track media.Track, set settings.Lyrics) string {
-	return track.ID + " " + a.lyricsSetup(set)
+	return lyricsID(track) + " " + a.lyricsSetup(set)
 }
 
 // askedOf returns what the sources answered for a track, as set asks

@@ -202,7 +202,7 @@ func (s *shell) setLyricsSources(order []settings.LyricsSource) {
 // of an episode, looked up again, as the sources of lyrics changed.
 func (s *shell) lyricsAgain() {
 	if cur, ok := s.st.Current(); ok {
-		s.forget("lyrics:" + cur.Track.ID)
+		s.forget(lyricsKey(cur.Track))
 		s.forget("transcript:" + cur.Track.ID)
 	}
 }

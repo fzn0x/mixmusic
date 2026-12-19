@@ -208,6 +208,9 @@ func lyricsPickedName(ch app.LyricsChoices, ly *lyrics.Lyrics) string {
 // the choice, which opens the menu of the sources. ly are the lyrics that
 // show, nil for none, which Edit lyrics… starts from.
 func (s *shell) lyricsSourceButton(c *ui.Context, t media.Track, ly *lyrics.Lyrics, where string) {
+	if t.Source == media.SourceRadio {
+		return // the lyrics of a song on air are looked up, not chosen (#924)
+	}
 	k := &s.lk
 	name := lyricsPickedName(s.svc.Catalog.LyricsChoices(t), ly)
 	ui.Row(c).Gap(8).AlignItems(ui.Center).Shrink(0).Children(func() {

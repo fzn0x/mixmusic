@@ -47692,6 +47692,412 @@ func (msgs Messages) QueuesUntitled() string {
 	return Catalog.Format(msgs.locale, "queuesUntitled", nil)
 }
 
+// RadioAbout says "Play the streams of Icecast and Shoutcast stations, and find stations in Radio Browser, a free directory its communit…"
+// in the language the app shows.
+//
+// The intro of the Radio page, which opens a stream's address and searches
+// the directory of stations.
+func RadioAbout() string { return In(i18n.Locale()).RadioAbout() }
+
+// RadioAbout says "Play the streams of Icecast and Shoutcast stations, and find stations in Radio Browser, a free directory its communit…"
+// in the language of msgs.
+//
+// The intro of the Radio page, which opens a stream's address and searches
+// the directory of stations.
+func (msgs Messages) RadioAbout() string {
+	return Catalog.Format(msgs.locale, "radioAbout", nil)
+}
+
+// RadioAddressLabel says "Address of a stream, a .pls or an .m3u file"
+// in the language the app shows.
+//
+// The label and placeholder of the field of the Radio page where the user
+// types or pastes the address of a radio stream.
+func RadioAddressLabel() string { return In(i18n.Locale()).RadioAddressLabel() }
+
+// RadioAddressLabel says "Address of a stream, a .pls or an .m3u file"
+// in the language of msgs.
+//
+// The label and placeholder of the field of the Radio page where the user
+// types or pastes the address of a radio stream.
+func (msgs Messages) RadioAddressLabel() string {
+	return Catalog.Format(msgs.locale, "radioAddressLabel", nil)
+}
+
+// RadioBack says "{name} is back on air."
+// in the language the app shows.
+//
+// A notice once a radio station that was lost plays again. {name} is the
+// station's name.
+func RadioBack(name string) string { return In(i18n.Locale()).RadioBack(name) }
+
+// RadioBack says "{name} is back on air."
+// in the language of msgs.
+//
+// A notice once a radio station that was lost plays again. {name} is the
+// station's name.
+func (msgs Messages) RadioBack(name string) string {
+	return Catalog.Format(msgs.locale, "radioBack", map[string]any{"name": name})
+}
+
+// RadioBadAddress says "That isn't the web address of a stream. It starts with http:// or https://."
+// in the language the app shows.
+//
+// A notice when the address typed on the Radio page isn't one of the web.
+func RadioBadAddress() string { return In(i18n.Locale()).RadioBadAddress() }
+
+// RadioBadAddress says "That isn't the web address of a stream. It starts with http:// or https://."
+// in the language of msgs.
+//
+// A notice when the address typed on the Radio page isn't one of the web.
+func (msgs Messages) RadioBadAddress() string {
+	return Catalog.Format(msgs.locale, "radioBadAddress", nil)
+}
+
+// RadioDirectoryDown says "Can't reach Radio Browser."
+// in the language the app shows.
+//
+// Shown where the Radio page's search found no answer. Radio Browser is the
+// free directory of radio stations.
+func RadioDirectoryDown() string { return In(i18n.Locale()).RadioDirectoryDown() }
+
+// RadioDirectoryDown says "Can't reach Radio Browser."
+// in the language of msgs.
+//
+// Shown where the Radio page's search found no answer. Radio Browser is the
+// free directory of radio stations.
+func (msgs Messages) RadioDirectoryDown() string {
+	return Catalog.Format(msgs.locale, "radioDirectoryDown", nil)
+}
+
+// RadioFieldCodec says "Codec"
+// in the language the app shows.
+//
+// Placeholder of a field of the Radio page's search: the codec of the
+// stream, as MP3 or AAC.
+func RadioFieldCodec() string { return In(i18n.Locale()).RadioFieldCodec() }
+
+// RadioFieldCodec says "Codec"
+// in the language of msgs.
+//
+// Placeholder of a field of the Radio page's search: the codec of the
+// stream, as MP3 or AAC.
+func (msgs Messages) RadioFieldCodec() string {
+	return Catalog.Format(msgs.locale, "radioFieldCodec", nil)
+}
+
+// RadioFieldCountry says "Country"
+// in the language the app shows.
+//
+// Placeholder of a field of the Radio page's search: the country of the
+// station.
+func RadioFieldCountry() string { return In(i18n.Locale()).RadioFieldCountry() }
+
+// RadioFieldCountry says "Country"
+// in the language of msgs.
+//
+// Placeholder of a field of the Radio page's search: the country of the
+// station.
+func (msgs Messages) RadioFieldCountry() string {
+	return Catalog.Format(msgs.locale, "radioFieldCountry", nil)
+}
+
+// RadioFieldLanguage says "Language"
+// in the language the app shows.
+//
+// Placeholder of a field of the Radio page's search: the language a station
+// speaks.
+func RadioFieldLanguage() string { return In(i18n.Locale()).RadioFieldLanguage() }
+
+// RadioFieldLanguage says "Language"
+// in the language of msgs.
+//
+// Placeholder of a field of the Radio page's search: the language a station
+// speaks.
+func (msgs Messages) RadioFieldLanguage() string {
+	return Catalog.Format(msgs.locale, "radioFieldLanguage", nil)
+}
+
+// RadioFieldName says "Name"
+// in the language the app shows.
+//
+// Placeholder of a field of the Radio page's search: words of the station's
+// name.
+func RadioFieldName() string { return In(i18n.Locale()).RadioFieldName() }
+
+// RadioFieldName says "Name"
+// in the language of msgs.
+//
+// Placeholder of a field of the Radio page's search: words of the station's
+// name.
+func (msgs Messages) RadioFieldName() string {
+	return Catalog.Format(msgs.locale, "radioFieldName", nil)
+}
+
+// RadioFieldTag says "Tag"
+// in the language the app shows.
+//
+// Placeholder of a field of the Radio page's search: a tag of the station,
+// as jazz or news.
+func RadioFieldTag() string { return In(i18n.Locale()).RadioFieldTag() }
+
+// RadioFieldTag says "Tag"
+// in the language of msgs.
+//
+// Placeholder of a field of the Radio page's search: a tag of the station,
+// as jazz or news.
+func (msgs Messages) RadioFieldTag() string {
+	return Catalog.Format(msgs.locale, "radioFieldTag", nil)
+}
+
+// RadioFound says "Stations found"
+// in the language the app shows.
+//
+// The title of the list of the stations a search of the Radio page found.
+func RadioFound() string { return In(i18n.Locale()).RadioFound() }
+
+// RadioFound says "Stations found"
+// in the language of msgs.
+//
+// The title of the list of the stations a search of the Radio page found.
+func (msgs Messages) RadioFound() string {
+	return Catalog.Format(msgs.locale, "radioFound", nil)
+}
+
+// RadioNoMatch says "No station matches. Try fewer words."
+// in the language the app shows.
+//
+// Shown when a search of the Radio page found no station.
+func RadioNoMatch() string { return In(i18n.Locale()).RadioNoMatch() }
+
+// RadioNoMatch says "No station matches. Try fewer words."
+// in the language of msgs.
+//
+// Shown when a search of the Radio page found no station.
+func (msgs Messages) RadioNoMatch() string {
+	return Catalog.Format(msgs.locale, "radioNoMatch", nil)
+}
+
+// RadioNotAStream says "That address isn't an audio stream MixMusic plays: MP3, Ogg Vorbis or Opus, or AAC."
+// in the language the app shows.
+//
+// Why an address can't play as radio: it answers with a page, or a kind of
+// stream MixMusic doesn't play.
+func RadioNotAStream() string { return In(i18n.Locale()).RadioNotAStream() }
+
+// RadioNotAStream says "That address isn't an audio stream MixMusic plays: MP3, Ogg Vorbis or Opus, or AAC."
+// in the language of msgs.
+//
+// Why an address can't play as radio: it answers with a page, or a kind of
+// stream MixMusic doesn't play.
+func (msgs Messages) RadioNotAStream() string {
+	return Catalog.Format(msgs.locale, "radioNotAStream", nil)
+}
+
+// RadioNothingSaved says "No stations saved"
+// in the language the app shows.
+//
+// Library › Radio when the user saved no station.
+func RadioNothingSaved() string { return In(i18n.Locale()).RadioNothingSaved() }
+
+// RadioNothingSaved says "No stations saved"
+// in the language of msgs.
+//
+// Library › Radio when the user saved no station.
+func (msgs Messages) RadioNothingSaved() string {
+	return Catalog.Format(msgs.locale, "radioNothingSaved", nil)
+}
+
+// RadioNothingSavedHint says "Find stations on the Radio page, or open the address of a stream, and save the ones you like."
+// in the language the app shows.
+//
+// Library › Radio when the user saved no station: where to find some.
+func RadioNothingSavedHint() string { return In(i18n.Locale()).RadioNothingSavedHint() }
+
+// RadioNothingSavedHint says "Find stations on the Radio page, or open the address of a stream, and save the ones you like."
+// in the language of msgs.
+//
+// Library › Radio when the user saved no station: where to find some.
+func (msgs Messages) RadioNothingSavedHint() string {
+	return Catalog.Format(msgs.locale, "radioNothingSavedHint", nil)
+}
+
+// RadioOnAir says "On air: {song}"
+// in the language the app shows.
+//
+// A line of a radio station's page while it plays: what the station says is
+// on air, as Artist - Title. {song} is that.
+func RadioOnAir(song string) string { return In(i18n.Locale()).RadioOnAir(song) }
+
+// RadioOnAir says "On air: {song}"
+// in the language of msgs.
+//
+// A line of a radio station's page while it plays: what the station says is
+// on air, as Artist - Title. {song} is that.
+func (msgs Messages) RadioOnAir(song string) string {
+	return Catalog.Format(msgs.locale, "radioOnAir", map[string]any{"song": song})
+}
+
+// RadioOpenAddress says "Open a stream address…"
+// in the language the app shows.
+//
+// A command of the command palette: it opens the Radio page with the cursor
+// in the field for the address of a radio stream.
+func RadioOpenAddress() string { return In(i18n.Locale()).RadioOpenAddress() }
+
+// RadioOpenAddress says "Open a stream address…"
+// in the language of msgs.
+//
+// A command of the command palette: it opens the Radio page with the cursor
+// in the field for the address of a radio stream.
+func (msgs Messages) RadioOpenAddress() string {
+	return Catalog.Format(msgs.locale, "radioOpenAddress", nil)
+}
+
+// RadioPopular says "Popular stations"
+// in the language the app shows.
+//
+// The title of the list of the most played stations of Radio Browser, which
+// the Radio page shows before the user searches.
+func RadioPopular() string { return In(i18n.Locale()).RadioPopular() }
+
+// RadioPopular says "Popular stations"
+// in the language of msgs.
+//
+// The title of the list of the most played stations of Radio Browser, which
+// the Radio page shows before the user searches.
+func (msgs Messages) RadioPopular() string {
+	return Catalog.Format(msgs.locale, "radioPopular", nil)
+}
+
+// RadioReconnecting says "Lost {name}. Connecting again…"
+// in the language the app shows.
+//
+// A notice when the stream of a radio station dropped, and MixMusic tries
+// again, with a growing wait. {name} is the station's name.
+func RadioReconnecting(name string) string { return In(i18n.Locale()).RadioReconnecting(name) }
+
+// RadioReconnecting says "Lost {name}. Connecting again…"
+// in the language of msgs.
+//
+// A notice when the stream of a radio station dropped, and MixMusic tries
+// again, with a growing wait. {name} is the station's name.
+func (msgs Messages) RadioReconnecting(name string) string {
+	return Catalog.Format(msgs.locale, "radioReconnecting", map[string]any{"name": name})
+}
+
+// RadioRemove says "Remove from Library"
+// in the language the app shows.
+//
+// A menu item and a button of a radio station: it takes the station out of
+// Library › Radio.
+func RadioRemove() string { return In(i18n.Locale()).RadioRemove() }
+
+// RadioRemove says "Remove from Library"
+// in the language of msgs.
+//
+// A menu item and a button of a radio station: it takes the station out of
+// Library › Radio.
+func (msgs Messages) RadioRemove() string {
+	return Catalog.Format(msgs.locale, "radioRemove", nil)
+}
+
+// RadioSave says "Save to Library"
+// in the language the app shows.
+//
+// A menu item and a button of a radio station: it keeps the station in
+// Library › Radio.
+func RadioSave() string { return In(i18n.Locale()).RadioSave() }
+
+// RadioSave says "Save to Library"
+// in the language of msgs.
+//
+// A menu item and a button of a radio station: it keeps the station in
+// Library › Radio.
+func (msgs Messages) RadioSave() string {
+	return Catalog.Format(msgs.locale, "radioSave", nil)
+}
+
+// RadioScrobbleAbout says "Send the songs a station says are on air, written as Artist - Title, to the services you connected. Off until you tur…"
+// in the language the app shows.
+//
+// The line under the Scrobble radio switch of the Radio page.
+func RadioScrobbleAbout() string { return In(i18n.Locale()).RadioScrobbleAbout() }
+
+// RadioScrobbleAbout says "Send the songs a station says are on air, written as Artist - Title, to the services you connected. Off until you tur…"
+// in the language of msgs.
+//
+// The line under the Scrobble radio switch of the Radio page.
+func (msgs Messages) RadioScrobbleAbout() string {
+	return Catalog.Format(msgs.locale, "radioScrobbleAbout", nil)
+}
+
+// RadioScrobbleSwitch says "Scrobble radio"
+// in the language the app shows.
+//
+// A switch of the Radio page: the songs a radio station says are on air go
+// to Last.fm, ListenBrainz and Libre.fm, like the songs of other sources.
+func RadioScrobbleSwitch() string { return In(i18n.Locale()).RadioScrobbleSwitch() }
+
+// RadioScrobbleSwitch says "Scrobble radio"
+// in the language of msgs.
+//
+// A switch of the Radio page: the songs a radio station says are on air go
+// to Last.fm, ListenBrainz and Libre.fm, like the songs of other sources.
+func (msgs Messages) RadioScrobbleSwitch() string {
+	return Catalog.Format(msgs.locale, "radioScrobbleSwitch", nil)
+}
+
+// RadioSearch says "Search stations"
+// in the language the app shows.
+//
+// A button of the Radio page that searches the directory of radio stations
+// by the words typed in its fields, and of Library › Radio, which opens
+// that page.
+func RadioSearch() string { return In(i18n.Locale()).RadioSearch() }
+
+// RadioSearch says "Search stations"
+// in the language of msgs.
+//
+// A button of the Radio page that searches the directory of radio stations
+// by the words typed in its fields, and of Library › Radio, which opens
+// that page.
+func (msgs Messages) RadioSearch() string {
+	return Catalog.Format(msgs.locale, "radioSearch", nil)
+}
+
+// RadioTitle says "Radio"
+// in the language the app shows.
+//
+// The name of internet radio: the page, the Library tab, the command and
+// the source of its tracks.
+func RadioTitle() string { return In(i18n.Locale()).RadioTitle() }
+
+// RadioTitle says "Radio"
+// in the language of msgs.
+//
+// The name of internet radio: the page, the Library tab, the command and
+// the source of its tracks.
+func (msgs Messages) RadioTitle() string {
+	return Catalog.Format(msgs.locale, "radioTitle", nil)
+}
+
+// RadioUnreachable says "Can't reach {name}."
+// in the language the app shows.
+//
+// Why a radio station can't play: its server doesn't answer. {name} is the
+// station's name.
+func RadioUnreachable(name string) string { return In(i18n.Locale()).RadioUnreachable(name) }
+
+// RadioUnreachable says "Can't reach {name}."
+// in the language of msgs.
+//
+// Why a radio station can't play: its server doesn't answer. {name} is the
+// station's name.
+func (msgs Messages) RadioUnreachable(name string) string {
+	return Catalog.Format(msgs.locale, "radioUnreachable", map[string]any{"name": name})
+}
+
 // RailCollapse says "Collapse the sidebar"
 // in the language the app shows.
 func RailCollapse() string { return In(i18n.Locale()).RailCollapse() }

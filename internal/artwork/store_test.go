@@ -5,8 +5,10 @@ import (
 	"context"
 	"crypto/tls"
 	"crypto/x509"
+	"encoding/binary"
 	"errors"
 	"fmt"
+	"hash/crc32"
 	"image"
 	"image/color"
 	"image/png"
@@ -383,6 +385,9 @@ func TestStoreErrors(t *testing.T) {
 			w.Write([]byte("<html>"))
 		case "/huge":
 			w.Write(make([]byte, 9<<20))
+		case "/bomb":
+			w.Header().Set("Content-Type", "image/png")
+			w.Write(pngOfSize(40000, 40000))
 		}
 	})
 	s, _, _ := testStore(t, t.TempDir(), 1<<20, h.srv)
@@ -398,6 +403,7 @@ func TestStoreErrors(t *testing.T) {
 		{"/cut", 0, true, 0, ""},
 		{"/page", 0, false, 0, "not an image (text/html)"},
 		{"/huge", 0, false, 0, "larger than 8 MB"},
+		{"/bomb", 0, false, 0, "40000×40000 pixels"},
 	} {
 		_, err := s.Bytes(context.Background(), h.srv.URL+c.path)
 		var e *Error
@@ -606,4 +612,22 @@ func TestStoreDropsSilentConnections(t *testing.T) {
 			t.Fatal("covers still time out on the silent connection")
 		}
 	}
+}
+
+// pngOfSize is the start of a PNG of w×h pixels: its signature and header,
+// and nothing of its pixels, which a decoder would still allocate room for.
+func pngOfSize(w, h uint32) []byte {
+	b := []byte("\x89PNG\r\n\x1a\n")
+	ihdr := binary.BigEndian.AppendUint32(nil, w)
+	ihdr = binary.BigEndian.AppendUint32(ihdr, h)
+	ihdr = append(ihdr, 8, 6, 0, 0, 0) // 8 bits, RGBA
+	chunk := func(kind string, data []byte) {
+		b = binary.BigEndian.AppendUint32(b, uint32(len(data)))
+		b = append(b, kind...)
+		b = append(b, data...)
+		b = binary.BigEndian.AppendUint32(b, crc32.ChecksumIEEE(append([]byte(kind), data...)))
+	}
+	chunk("IHDR", ihdr)
+	chunk("IEND", nil)
+	return b
 }

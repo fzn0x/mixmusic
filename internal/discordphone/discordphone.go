@@ -27,7 +27,9 @@ import (
 // Presence is the user's Discord status, which the Social SDK sets
 // through the Discord app on the device: on Android from Social SDK 1.10,
 // with no sign-in of MixMusic's, while the Discord app is installed and
-// signed in. Make it once, and keep it while a status shows.
+// signed in. Make it once, and keep it while a status shows. NewPresence
+// makes it at once, connecting to nothing: a phone's Settings ask for one
+// as they draw, to know whether the build has the module, and close it.
 //
 //mygo:native
 type Presence interface {

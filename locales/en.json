@@ -4076,11 +4076,11 @@
   },
   "computerShareGone": "The server has no folder at its address now",
   "@computerShareGone": {
-    "description": "Why a network folder of music, a WebDAV or Nextcloud folder, can't be read, in Settings › Playback › Music on this computer, followed by computerSettingsProblem's sentence: the server answers, but the folder isn't there."
+    "description": "Why a network folder of music, a WebDAV or Nextcloud folder, can't be read, in Settings › Playback › Music on this computer, followed by computerSettingsProblem's sentence: the server answers, but the folder isn't there. Also the line of a track of it in the queue, greyed, and why it doesn't play, as a toast."
   },
   "computerShareRefused": "It refused the user name or the password",
   "@computerShareRefused": {
-    "description": "Why a network folder of music, a WebDAV or Nextcloud folder, can't be read, in Settings › Playback › Music on this computer, followed by computerSettingsProblem's sentence: its server refused the sign-in. It is the folder's server that refused."
+    "description": "Why a network folder of music, a WebDAV or Nextcloud folder, can't be read, in Settings › Playback › Music on this computer, as {problem} of computerShareRefusedProblem; also the line of a track of it in the queue, greyed, and why it doesn't play, as a toast: its server refused the sign-in. It is the folder's server that refused."
   },
   "computerShareRefusedProblem": "{problem}. Its tracks show greyed until you change its password or rescan.",
   "@computerShareRefusedProblem": {
@@ -6692,7 +6692,7 @@
   },
   "errorShareCertificate": "{host}'s certificate isn't one this computer trusts",
   "@errorShareCertificate": {
-    "description": "Why adding a network folder of music, of a WebDAV or Nextcloud server, failed, as a toast: the server's https certificate isn't trusted by the system, as a self-signed one. {host} is the server's address.",
+    "description": "Why adding a network folder of music, of a WebDAV or Nextcloud server, failed, as a toast: the server's https certificate isn't trusted by the system, as a self-signed one. {host} is the server's address. It is also why a network folder of music, a WebDAV or Nextcloud folder, can't be read: in Settings › Playback › Music on this computer, as {problem} of computerSettingsProblem, its first letter capitalised, and as the line of a track of it in the queue, greyed, and why it doesn't play, as a toast.",
     "placeholders": {
       "host": {
         "type": "String",
@@ -6716,7 +6716,7 @@
   },
   "errorShareRedirect": "{host} sent MixMusic to another address, which it doesn't follow with your password",
   "@errorShareRedirect": {
-    "description": "Why adding or reading a network folder of music failed, as a toast: the server redirected to another server, or from https to plain http, where MixMusic won't send the password. {host} is the server's address.",
+    "description": "Why adding or reading a network folder of music failed, as a toast: the server redirected to another server, or from https to plain http, where MixMusic won't send the password. {host} is the server's address. It is also why a network folder of music, a WebDAV or Nextcloud folder, can't be read: in Settings › Playback › Music on this computer, as {problem} of computerSettingsProblem, its first letter capitalised, and as the line of a track of it in the queue, greyed, and why it doesn't play, as a toast.",
     "placeholders": {
       "host": {
         "type": "String",
@@ -17910,7 +17910,7 @@
   },
   "serverErrorPlain": "plain http is for a server on your local network alone, as your password would travel unencrypted: use the server's https address",
   "@serverErrorPlain": {
-    "description": "Why testing or signing in to a music server failed, as a toast: an address of plain http outside the local network."
+    "description": "Why testing or signing in to a music server, or adding a network folder of music, failed, as a toast: an address of plain http outside the local network. It is also why a network folder of music, a WebDAV or Nextcloud folder, can't be read, when its address of plain http leads outside the local network: in Settings › Playback › Music on this computer, as {problem} of computerSettingsProblem, its first letter capitalised, and as the line of a track of it in the queue, greyed, and why it doesn't play, as a toast."
   },
   "serverErrorRefused": "{name} refused it: {why}",
   "@serverErrorRefused": {

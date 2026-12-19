@@ -13072,7 +13072,8 @@ func (msgs Messages) ComputerShareChangePasswordLabel(share string) string {
 // Why a network folder of music, a WebDAV or Nextcloud folder, can't be
 // read, in Settings › Playback › Music on this computer, followed by
 // computerSettingsProblem's sentence: the server answers, but the folder
-// isn't there.
+// isn't there. Also the line of a track of it in the queue, greyed, and why
+// it doesn't play, as a toast.
 func ComputerShareGone() string { return In(i18n.Locale()).ComputerShareGone() }
 
 // ComputerShareGone says "The server has no folder at its address now"
@@ -13081,7 +13082,8 @@ func ComputerShareGone() string { return In(i18n.Locale()).ComputerShareGone() }
 // Why a network folder of music, a WebDAV or Nextcloud folder, can't be
 // read, in Settings › Playback › Music on this computer, followed by
 // computerSettingsProblem's sentence: the server answers, but the folder
-// isn't there.
+// isn't there. Also the line of a track of it in the queue, greyed, and why
+// it doesn't play, as a toast.
 func (msgs Messages) ComputerShareGone() string {
 	return Catalog.Format(msgs.locale, "computerShareGone", nil)
 }
@@ -13090,18 +13092,20 @@ func (msgs Messages) ComputerShareGone() string {
 // in the language the app shows.
 //
 // Why a network folder of music, a WebDAV or Nextcloud folder, can't be
-// read, in Settings › Playback › Music on this computer, followed by
-// computerSettingsProblem's sentence: its server refused the sign-in. It is
-// the folder's server that refused.
+// read, in Settings › Playback › Music on this computer, as {problem}
+// of computerShareRefusedProblem; also the line of a track of it in the
+// queue, greyed, and why it doesn't play, as a toast: its server refused
+// the sign-in. It is the folder's server that refused.
 func ComputerShareRefused() string { return In(i18n.Locale()).ComputerShareRefused() }
 
 // ComputerShareRefused says "It refused the user name or the password"
 // in the language of msgs.
 //
 // Why a network folder of music, a WebDAV or Nextcloud folder, can't be
-// read, in Settings › Playback › Music on this computer, followed by
-// computerSettingsProblem's sentence: its server refused the sign-in. It is
-// the folder's server that refused.
+// read, in Settings › Playback › Music on this computer, as {problem}
+// of computerShareRefusedProblem; also the line of a track of it in the
+// queue, greyed, and why it doesn't play, as a toast: its server refused
+// the sign-in. It is the folder's server that refused.
 func (msgs Messages) ComputerShareRefused() string {
 	return Catalog.Format(msgs.locale, "computerShareRefused", nil)
 }
@@ -21155,7 +21159,12 @@ func (msgs Messages) ErrorProxyStatus(proxy string, status string) string {
 //
 // Why adding a network folder of music, of a WebDAV or Nextcloud server,
 // failed, as a toast: the server's https certificate isn't trusted by the
-// system, as a self-signed one. {host} is the server's address.
+// system, as a self-signed one. {host} is the server's address. It is also
+// why a network folder of music, a WebDAV or Nextcloud folder, can't be
+// read: in Settings › Playback › Music on this computer, as {problem}
+// of computerSettingsProblem, its first letter capitalised, and as the line
+// of a track of it in the queue, greyed, and why it doesn't play, as a
+// toast.
 func ErrorShareCertificate(host string) string { return In(i18n.Locale()).ErrorShareCertificate(host) }
 
 // ErrorShareCertificate says "{host}'s certificate isn't one this computer trusts"
@@ -21163,7 +21172,12 @@ func ErrorShareCertificate(host string) string { return In(i18n.Locale()).ErrorS
 //
 // Why adding a network folder of music, of a WebDAV or Nextcloud server,
 // failed, as a toast: the server's https certificate isn't trusted by the
-// system, as a self-signed one. {host} is the server's address.
+// system, as a self-signed one. {host} is the server's address. It is also
+// why a network folder of music, a WebDAV or Nextcloud folder, can't be
+// read: in Settings › Playback › Music on this computer, as {problem}
+// of computerSettingsProblem, its first letter capitalised, and as the line
+// of a track of it in the queue, greyed, and why it doesn't play, as a
+// toast.
 func (msgs Messages) ErrorShareCertificate(host string) string {
 	return Catalog.Format(msgs.locale, "errorShareCertificate", map[string]any{"host": host})
 }
@@ -21207,7 +21221,12 @@ func (msgs Messages) ErrorShareNotWebDAV(host string) string {
 //
 // Why adding or reading a network folder of music failed, as a toast: the
 // server redirected to another server, or from https to plain http, where
-// MixMusic won't send the password. {host} is the server's address.
+// MixMusic won't send the password. {host} is the server's address. It is
+// also why a network folder of music, a WebDAV or Nextcloud folder, can't
+// be read: in Settings › Playback › Music on this computer, as
+// {problem} of computerSettingsProblem, its first letter capitalised, and
+// as the line of a track of it in the queue, greyed, and why it doesn't
+// play, as a toast.
 func ErrorShareRedirect(host string) string { return In(i18n.Locale()).ErrorShareRedirect(host) }
 
 // ErrorShareRedirect says "{host} sent MixMusic to another address, which it doesn't follow with your password"
@@ -21215,7 +21234,12 @@ func ErrorShareRedirect(host string) string { return In(i18n.Locale()).ErrorShar
 //
 // Why adding or reading a network folder of music failed, as a toast: the
 // server redirected to another server, or from https to plain http, where
-// MixMusic won't send the password. {host} is the server's address.
+// MixMusic won't send the password. {host} is the server's address. It is
+// also why a network folder of music, a WebDAV or Nextcloud folder, can't
+// be read: in Settings › Playback › Music on this computer, as
+// {problem} of computerSettingsProblem, its first letter capitalised, and
+// as the line of a track of it in the queue, greyed, and why it doesn't
+// play, as a toast.
 func (msgs Messages) ErrorShareRedirect(host string) string {
 	return Catalog.Format(msgs.locale, "errorShareRedirect", map[string]any{"host": host})
 }
@@ -54449,15 +54473,27 @@ func (msgs Messages) ServerErrorPassword(name string) string {
 // ServerErrorPlain says "plain http is for a server on your local network alone, as your password would travel unencrypted: use the server's h…"
 // in the language the app shows.
 //
-// Why testing or signing in to a music server failed, as a toast: an
-// address of plain http outside the local network.
+// Why testing or signing in to a music server, or adding a network folder
+// of music, failed, as a toast: an address of plain http outside the local
+// network. It is also why a network folder of music, a WebDAV or Nextcloud
+// folder, can't be read, when its address of plain http leads outside the
+// local network: in Settings › Playback › Music on this computer, as
+// {problem} of computerSettingsProblem, its first letter capitalised, and
+// as the line of a track of it in the queue, greyed, and why it doesn't
+// play, as a toast.
 func ServerErrorPlain() string { return In(i18n.Locale()).ServerErrorPlain() }
 
 // ServerErrorPlain says "plain http is for a server on your local network alone, as your password would travel unencrypted: use the server's h…"
 // in the language of msgs.
 //
-// Why testing or signing in to a music server failed, as a toast: an
-// address of plain http outside the local network.
+// Why testing or signing in to a music server, or adding a network folder
+// of music, failed, as a toast: an address of plain http outside the local
+// network. It is also why a network folder of music, a WebDAV or Nextcloud
+// folder, can't be read, when its address of plain http leads outside the
+// local network: in Settings › Playback › Music on this computer, as
+// {problem} of computerSettingsProblem, its first letter capitalised, and
+// as the line of a track of it in the queue, greyed, and why it doesn't
+// play, as a toast.
 func (msgs Messages) ServerErrorPlain() string {
 	return Catalog.Format(msgs.locale, "serverErrorPlain", nil)
 }

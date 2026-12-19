@@ -61,11 +61,18 @@ func breakStream(t *testing.T, s *shell, tt *ui.Tester) *player.Source {
 }
 
 // soundAgain waits for the stream that broke off from was to be found
-// again, as the player tries it after a second, and has it sound.
+// again, as the player tries it after a second, and has it sound. As an
+// engine does, it first tells the time it opens the stream at, less what
+// its output holds, with a frame between.
 func soundAgain(t *testing.T, s *shell, tt *ui.Tester, was *player.Source) {
 	t.Helper()
 	s.settle(t, func(st player.State) bool { return st.Source != nil && st.Source != was })
-	s.p.Time(s.p.State().Position+500*time.Millisecond, 0)
+	at := s.p.State().Position
+	s.p.Time(at-40*time.Millisecond, 0)
+	s.settle(t, func(st player.State) bool { return st.Position == at-40*time.Millisecond })
+	tt.Frame()
+	s.drain()
+	s.p.Time(at+500*time.Millisecond, 0)
 	s.settle(t, func(st player.State) bool { return !st.Loading })
 	for range 3 {
 		tt.Frame()
@@ -300,10 +307,13 @@ func TestPhoneSeekEndsWithTheSheet(t *testing.T) {
 }
 
 // TestPhoneSeekWaitDropsOnPrevious drops the seek that waited for the
-// track to load once Previous starts it over: the track went to where the
-// bar was let go of as it sounded.
+// track to load once Previous starts it over, half a minute in: the track
+// went to where the bar was let go of as it sounded.
 func TestPhoneSeekWaitDropsOnPrevious(t *testing.T) {
 	s, tt, bar := seekSheet(t, 393, 873, false, quietTrack)
+	s.p.Time(30*time.Second, 0)
+	s.settle(t, func(st player.State) bool { return st.Position == 30*time.Second })
+	tt.Frame()
 	x, y := bar.X+bar.W/2, bar.Y+bar.H/2
 	dragAcross(tt, x, y)
 	breakStream(t, s, tt)
@@ -326,6 +336,34 @@ func TestPhoneSeekWaitDropsOnPrevious(t *testing.T) {
 	}
 	if got := s.p.State().Position; got > 5*time.Second {
 		t.Errorf("Previous started the track over, and the seek let go of before took it to %v", got)
+	}
+}
+
+// TestPhoneSeekWaitDropsWhenLate drops the seek that waited for the track
+// to load once it sounded and played on without frames, as with the phone
+// locked: the first frame back took the track to where the bar had been let
+// go of, minutes before.
+func TestPhoneSeekWaitDropsWhenLate(t *testing.T) {
+	s, tt, bar := seekSheet(t, 393, 873, false, quietTrack)
+	x, y := bar.X+bar.W/2, bar.Y+bar.H/2
+	dragAcross(tt, x, y)
+	was := breakStream(t, s, tt)
+	tt.FingerUp(x+48, y)
+	tt.Frame()
+	s.drain()
+	held := s.seekTo
+	// No frame from here: the stream comes back, sounds and plays on.
+	s.settle(t, func(st player.State) bool { return st.Source != nil && st.Source != was })
+	s.p.Time(s.p.State().Position+500*time.Millisecond, 0)
+	s.settle(t, func(st player.State) bool { return !st.Loading })
+	s.p.Time(3*time.Minute, 0)
+	s.settle(t, func(st player.State) bool { return st.Position == 3*time.Minute })
+	tt.Frame()
+	s.drain()
+	tt.Frame()
+	s.drain()
+	if got := s.p.State().Position; got < 3*time.Minute || s.seeking {
+		t.Errorf("three minutes in, the first frame took the track to %v (let go at %.1f s), the bar held %v", got, held, s.seeking)
 	}
 }
 

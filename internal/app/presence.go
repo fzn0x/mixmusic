@@ -146,6 +146,17 @@ func (p *presence) update(d settings.Desktop, np NowPlaying) {
 	}()
 }
 
+// woke tells Discord what plays at the next report again, as MixMusic comes
+// back to the foreground: a phone's client calls its module, which it left
+// alone a while after the Discord app was missing (#1151).
+func (p *presence) woke() {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if c, ok := p.client.(*phonePresence); ok {
+		c.woke()
+	}
+}
+
 // presenceLook is what Settings › Desktop chooses that the presence shows,
 // and what it found of the track that the report doesn't tell, which, once
 // it changes, shows what plays again.

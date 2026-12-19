@@ -419,6 +419,36 @@ func TestPhonePresenceMakeFails(t *testing.T) {
 	}
 }
 
+// TestPhonePresenceWakes calls the module at the next report once MixMusic
+// comes back to the foreground, where it would have waited a minute after
+// the Discord app was missing: it may have been installed meanwhile (#1151).
+func TestPhonePresenceWakes(t *testing.T) {
+	f := &fakePhoneDiscord{err: discordphone.ErrNoDiscord}
+	onPhoneWithDiscord(t, f)
+	now := time.Now()
+	phoneNow = func() time.Time { return now }
+	track := statusYouTube
+	p := &presence{}
+	report := func(i int) {
+		p.update(phoneDesktop(nil), NowPlaying{Track: &track, Playing: true, PositionMs: 60_000 + 1000*i})
+		waitPresence(t, p)
+	}
+	report(0)
+	report(1)
+	f.mu.Lock()
+	f.err = nil
+	f.mu.Unlock()
+	report(2)
+	if got := f.got(); !reflect.DeepEqual(got, []string{"set"}) {
+		t.Fatalf("within the minute, the module was called %q", got)
+	}
+	p.woke()
+	report(3)
+	if got := f.got(); !reflect.DeepEqual(got, []string{"set", "set"}) {
+		t.Errorf("back in the foreground, the module was called %q", got)
+	}
+}
+
 // TestPhoneDiscordProbe counts a module that fails to make its Presence
 // otherwise than as unsupported as there, which each call makes again, and
 // closes the Presence the probe made (#1151).

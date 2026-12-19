@@ -215,6 +215,15 @@ func (c *phonePresence) quiet() {
 	c.quietUntil = phoneNow().Add(phoneDiscordRetry)
 }
 
+// woke has the client call the module at the next report, as MixMusic
+// comes back to the foreground: the user may have installed or signed in to
+// the Discord app meanwhile.
+func (c *phonePresence) woke() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.quietUntil = time.Time{}
+}
+
 // PhoneStatusName names a phone's status that has no name of its own,
 // whatever its application: the SDK names it "Game" otherwise, where a
 // computer's Discord shows the application's name. The preview of the

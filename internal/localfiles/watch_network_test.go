@@ -242,6 +242,30 @@ func TestWatchNetworkStuck(t *testing.T) {
 	waitFor(t, "a scan once it answers", func() bool { return len(n.asked()) > 0 }, func() any { return looks.Load() })
 }
 
+// TestWatchNetworkLate scans a folder on a network drive whose look
+// answers after probeFor each time, as a server waking slowly after it
+// idled between the ticks: once it answers, it's scanned then.
+func TestWatchNetworkLate(t *testing.T) {
+	ti := newIndex(t)
+	network := filepath.Join(ti.dir, "network")
+	ti.write(t, "network/1.mp3", "Low Water|Ada Field", time.Hour)
+	ti.scan(t, network)
+	fastProbe(t, 30*time.Millisecond, func(string) error {
+		time.Sleep(90 * time.Millisecond)
+		return nil
+	})
+	n := &networkScans{}
+	w := NewWatcher(ti.Index, WatcherOptions{Watch: newFakeWatch(ErrNetworkDrive).watch, RescanNetwork: n.scan, Offline: n.offline})
+	t.Cleanup(w.Close)
+	w.Set([]string{network})
+	waitFor(t, "the network drive unwatched", func() bool { return w.OnNetwork(network) }, func() any { return w.Unwatched(network) })
+	w.Every(20 * time.Millisecond)
+	waitFor(t, "a scan once the look answers", func() bool { return len(n.asked()) > 0 }, func() any { return n.checked.Load() })
+	if got, want := n.asked()[0], []string{network}; !reflect.DeepEqual(got, want) {
+		t.Errorf("scanned %q, want %q", got, want)
+	}
+}
+
 // TestWatchNetworkLongScan lets a timed scan that takes longer than its
 // timer end: the ticks meanwhile ask for no scan after it, and the next
 // tick scans the folder again.

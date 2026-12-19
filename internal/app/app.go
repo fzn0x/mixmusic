@@ -69,6 +69,10 @@ type Options struct {
 	// of the system, from the first scan on, not only once the app started:
 	// tests set it.
 	WatchMusic localfiles.WatchFolder
+	// ShareSecrets, when set, keeps the passwords of the network shares
+	// of the music folders in place of the system's credential store:
+	// tests set it (networkshares.go).
+	ShareSecrets SecretKeeper
 	// Builtin holds the add-ons MixMusic ships with.
 	Builtin fs.FS
 	// TrayIcon is the PNG of the tray icon.

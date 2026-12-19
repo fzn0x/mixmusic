@@ -44,11 +44,9 @@ const shareSecret = "network-share-"
 type shareState struct {
 	mu    sync.Mutex
 	conns map[string]*shareConn
-	// keep stands in for the credential store, resolve for the system's
-	// resolver, which tells whether an address of plain http is on the
-	// local network, and transport makes the requests: tests give their
-	// own.
-	keep      keeper
+	// resolve stands in for the system's resolver, which tells whether
+	// an address of plain http is on the local network, and transport
+	// makes the requests: tests give their own.
 	resolve   listenbrainz.Resolver
 	transport http.RoundTripper
 }
@@ -62,8 +60,8 @@ type sharePassword struct {
 func (a *App) shareStore(id string) jsonSecret[sharePassword] {
 	name := shareSecret + id
 	s := newSecretStore(a.opts.DataDir, name, name+".json", name+".dpapi")
-	if a.shares.keep != nil {
-		s.keep = a.shares.keep
+	if a.opts.ShareSecrets != nil {
+		s.keep = a.opts.ShareSecrets
 	}
 	return jsonSecret[sharePassword]{s}
 }

@@ -89,7 +89,7 @@ func shareApp(t *testing.T) (*App, *fakeKeeper) {
 	t.Helper()
 	a, _ := localApp(t)
 	keep := newKeeper()
-	a.shares.keep = keep
+	a.opts.ShareSecrets = keep
 	a.shares.resolve = func(context.Context, string) ([]netip.Addr, error) {
 		return []netip.Addr{netip.MustParseAddr("93.184.215.14")}, nil
 	}

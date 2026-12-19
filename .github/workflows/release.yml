@@ -70,6 +70,24 @@ jobs:
           if [ -d .github/releases ] && { [ "$DRY_RUN" != true ] || [ -f ".github/releases/$TAG.md" ]; }; then
             bash .github/scripts/release-page.sh check "$TAG"
           fi
+      # MixMusic's Discord application, which the builds link in
+      # (.github/scripts/discordapp.sh): the source holds no ID of it, as
+      # Discord's Developer Terms ask. A release without it would show
+      # nothing on Discord until each user pasted an application's ID. A
+      # tag from before the script has the ID in its source.
+      - name: MixMusic's Discord application
+        env:
+          DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}
+        run: |
+          if [ -n "$DISCORD_APP_ID" ] || [ ! -f .github/scripts/discordapp.sh ]; then
+            exit 0
+          fi
+          if [ "$DRY_RUN" = true ]; then
+            echo "::notice::No DISCORD_APP_ID secret: the apps show what plays on Discord only as an application the user pastes"
+            exit 0
+          fi
+          echo "No DISCORD_APP_ID secret: its apps would show nothing on Discord until each user pastes an application's ID (CONTRIBUTING.md, Signing and Homebrew)" >&2
+          exit 1
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
@@ -239,6 +257,8 @@ jobs:
         env:
           # Signs the update files; without it the build skips them.
           MYGO_UPDATER_PRIVATE_KEY: ${{ secrets.MYGO_UPDATER_PRIVATE_KEY }}
+          # MixMusic's Discord application, linked in (discordapp.sh).
+          DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}
           # Opens the code signing certificate, when it has a password.
           MYGO_WINDOWS_CERTIFICATE_PASSWORD: ${{ matrix.name == 'Windows' && secrets.WINDOWS_CERTIFICATE_PASSWORD || '' }}
         # A build per platform, each Linux one asking for the system's loader.
@@ -414,6 +434,9 @@ jobs:
           MYGO_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || env.MYGO_ANDROID_KEYSTORE_PASSWORD }}
           # The key's own password, when it has one apart from the keystore's.
           MYGO_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          # MixMusic's Discord application, linked in (discordapp.sh), for
+          # the phones' status once they show one (#1151).
+          DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}
         # Each build writes build/android/mixmusic-<version>.apk: -platform
         # android builds every ABI into it, android/<arch> one.
         run: |

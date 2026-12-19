@@ -19,6 +19,8 @@
 set -euo pipefail
 
 . "$(dirname "$0")/packedlocales.sh"
+# MixMusic's Discord application, where DISCORD_APP_ID names it.
+. "$(dirname "$0")/discordapp.sh"
 
 if [ -n "${APPLE_TOOLS:-}" ]; then
 	PATH="$APPLE_TOOLS:$PATH"

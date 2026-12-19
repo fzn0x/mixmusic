@@ -9,6 +9,8 @@
 set -uo pipefail
 
 . "$(dirname "$0")/packedlocales.sh" || exit 1
+# MixMusic's Discord application, where DISCORD_APP_ID names it.
+. "$(dirname "$0")/discordapp.sh" || exit 1
 
 for wait in 0 60 120 240 300 300 300 300 300 300 300; do
 	sleep "$wait"

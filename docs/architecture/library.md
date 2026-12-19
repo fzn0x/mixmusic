@@ -115,7 +115,20 @@
   them now. The files of this computer keep their own index
   (`localfiles.Index.Search`), searched live. A track costs about 450
   bytes (`TestMemoryOfALargeLibrary`: 22 MB for 50,000), and a search of
-  50,000 takes about 1 ms (`BenchmarkSearch50000`).
+  50,000 takes about 1 ms (`BenchmarkSearch50000`). Recently added
+  sorts by `media.Track.Added`, Unix milliseconds, 0 for unknown (#1249):
+  `Library.SetLiked` and `LikeAll` stamp a like, the downloads' snapshot
+  stamps each track with its entry's `Added` (the time it was asked for),
+  and Spotify's Web API gives `added_at` of a saved song. YouTube Music's
+  lists and Spotify's web-session lists give no time, so their songs stay
+  undated; a song liked or downloaded in MixMusic is dated by that. A part
+  keeps each member's time (a mix's, none), a song in several parts counts
+  from the earliest, and the undated come after the dated by their place in
+  their lists, as before. `library.json` has no version: the field is
+  `omitempty`, so a library kept earlier opens with no times, and an
+  earlier MixMusic ignores them. A restore keeps the earlier of the times
+  of a song liked on both sides (`earlierAdded`), a known time over none;
+  the downloads' folders merge likewise.
 - **`internal/localfiles`** keeps the index of the music on the user's
   computer, `local-files.json`: the music files of the folders the
   settings name (`musicFolders`), of the 19 extensions of `kinds.go`'s

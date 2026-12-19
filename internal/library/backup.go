@@ -21,7 +21,8 @@ type Added struct {
 // MergeData returns the library here with what file, a backup's, adds to
 // it, and counts what it added. Likes, dislikes, mixes and follows are
 // joined; a mix both hold keeps the copy changed last. A track liked or
-// disliked here stays so, whatever file says of it. The history is merged
+// disliked here stays so, whatever file says of it, but for the time it was
+// liked, the earlier of the two. The history is merged
 // by time, the latest first, each play once, and kept to its last 1,000
 // plays; the searches are here's, then file's, up to 20.
 func MergeData(here, file Data) (Data, Added) {

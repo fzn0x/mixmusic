@@ -689,6 +689,33 @@ func (c *Cache) Clear() error {
 	return errors.Join(errs...)
 }
 
+// Remove deletes any cached audio files for key that are not protected by an
+// external owner, and invalidates the snapshot when a file is removed.
+func (c *Cache) Remove(key string) {
+	if key == "" {
+		return
+	}
+	c.mu.Lock()
+	dir, protected := c.dir, c.protected
+	c.mu.Unlock()
+	if dir == "" {
+		return
+	}
+	removed := false
+	for _, ext := range extensions {
+		name := key + ext
+		if protected != nil && protected(dir, name) {
+			continue
+		}
+		if os.Remove(filepath.Join(dir, name)) == nil {
+			removed = true
+		}
+	}
+	if removed {
+		c.Invalidate()
+	}
+}
+
 type cachedFile struct {
 	path    string
 	size    int64

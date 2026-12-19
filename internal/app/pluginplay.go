@@ -154,6 +154,16 @@ func (a *App) pluginNoCache(source media.Source, native string) bool {
 	return ok && !f.none && f.stream.NoCache
 }
 
+// evictPluginCache removes any cached audio and offline-tracks record for the
+// track native of source.
+func (a *App) evictPluginCache(source media.Source, native string) {
+	key := pluginCacheKey(source, native)
+	if a.cache != nil {
+		a.cache.Remove(key)
+	}
+	a.deleteRecord(key)
+}
+
 // pluginOffline reports whether t, of a plugin's source, plays without the
 // network from the offline cache.
 func (a *App) pluginOffline(t media.Track) bool {
@@ -204,6 +214,10 @@ func (a *App) preparePluginTrack(ctx context.Context, track media.Track) (Playba
 		return PlaybackSource{}, a.offlineErr(ctx, a.pluginSourceErr(track.Source, err))
 	}
 	a.musicPlugins.keep(track, native, st, false)
+	if st.NoCache {
+		src.NoCache = true
+		a.evictPluginCache(track.Source, native)
+	}
 	return src, nil
 }
 
@@ -243,7 +257,9 @@ func (a *App) openPluginTrack(ctx context.Context, source media.Source, native s
 	}
 	key := pluginCacheKey(source, native)
 	opts := sources.Options{Interrupted: interrupted}
-	if !f.stream.NoCache {
+	if f.stream.NoCache {
+		a.evictPluginCache(source, native)
+	} else {
 		opts.Keep = func(data []byte, mime string) {
 			if a.cache != nil && mime != "" {
 				a.cache.Put(key, mime, data)

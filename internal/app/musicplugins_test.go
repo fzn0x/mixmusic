@@ -441,3 +441,108 @@ func TestMusicSourceHLSNoCache(t *testing.T) {
 		t.Errorf("the engine failed: %v", events.errors)
 	}
 }
+
+// TestMusicSourceNoCacheEvictsAndSurvivesForget verifies that NoCache evicts
+// pre-existing cache entries and offline-tracks records, filters cachedTracks
+// while known NoCache, and prevents noteCached from writing a record even
+// after m.found is cleared.
+func TestMusicSourceNoCacheEvictsAndSurvivesForget(t *testing.T) {
+	wav := pcmWAV(500 * time.Millisecond)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "audio/wav")
+		w.Write(wav)
+	}))
+	t.Cleanup(srv.Close)
+
+	a := newQuietApp(t, nil)
+	st := a.settings.Get()
+	if st.CacheSizeMB == 0 {
+		st.CacheSizeMB = 512
+		if err := a.settings.Set(st); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if a.cache == nil {
+		t.Fatal("expected app cache to be initialized")
+	}
+	var asked atomic.Int32
+	a.AddMusicSource(archiveSource(&asked, func(id string) (sources.Stream, error) {
+		return sources.Stream{URL: srv.URL + "/" + id + ".wav", Format: "wav", NoCache: true}, nil
+	}))
+	p := &Player{a}
+	ctx := context.Background()
+
+	// Seed a stale cache file + offline-tracks record for evict1.
+	evict1 := archiveTrack("evict1", "Evict One")
+	key1 := pluginCacheKey(archive, "evict1")
+	if !a.cache.Put(key1, "audio/wav", wav) {
+		t.Fatal("failed to seed cache")
+	}
+	a.recordCached(key1, evict1)
+
+	// Mark evict1 as NoCache in m.found before eviction runs: cachedTracks must hide it.
+	a.musicPlugins.keep(evict1, "evict1", sources.Stream{URL: srv.URL + "/evict1.wav", Format: "wav", NoCache: true}, false)
+	for _, tr := range a.cachedTracks() {
+		if tr.ID == evict1.ID {
+			t.Errorf("cachedTracks listed NoCache track %s", tr.ID)
+		}
+	}
+
+	// Prepare calls Stream (because pluginNoCache skips the cached shortcut) and evicts cache + record.
+	src, err := p.Prepare(ctx, evict1)
+	if err != nil || src.Cached || !src.NoCache {
+		t.Fatalf("Prepare = %+v, %v; want !Cached and NoCache", src, err)
+	}
+	// Clear m.found to simulate eviction / reload / restart.
+	a.musicPlugins.mu.Lock()
+	a.musicPlugins.forget(archive)
+	a.musicPlugins.mu.Unlock()
+
+	// noteCached uses src.NoCache and must not recreate the record even after m.found is cleared.
+	a.noteCached(evict1, src, nil)
+	a.keptOffline.noting.Wait()
+
+	if _, _, ok := a.cache.Find(key1); ok {
+		t.Error("cache file survived NoCache eviction")
+	}
+	if _, ok := a.record(key1); ok {
+		t.Error("offline-tracks record survived NoCache eviction or was recreated by noteCached")
+	}
+	for _, tr := range a.cachedTracks() {
+		if tr.ID == evict1.ID {
+			t.Errorf("cachedTracks listed evicted track %s after forget", tr.ID)
+		}
+	}
+	if a.pluginOffline(evict1) {
+		t.Error("evict1 still reported offline after forget")
+	}
+	if src2, err := p.Prepare(ctx, evict1); err != nil || src2.Cached {
+		t.Fatalf("Prepare after forget = %+v, %v; want !Cached", src2, err)
+	}
+
+	// Also verify openPluginTrack evicts a stale cache entry directly.
+	evict2 := archiveTrack("evict2", "Evict Two")
+	key2 := pluginCacheKey(archive, "evict2")
+	if !a.cache.Put(key2, "audio/wav", wav) {
+		t.Fatal("failed to seed cache for evict2")
+	}
+	a.recordCached(key2, evict2)
+	a.musicPlugins.keep(evict2, "evict2", sources.Stream{URL: srv.URL + "/evict2.wav", Format: "wav", NoCache: true}, false)
+	rawSrc, err := a.openPluginTrack(ctx, archive, "evict2", func() bool { return false })
+	if err != nil {
+		t.Fatalf("openPluginTrack: %v", err)
+	}
+	if _, err := io.ReadAll(rawSrc); err != nil {
+		t.Fatalf("ReadAll: %v", err)
+	}
+	rawSrc.Close()
+	a.musicPlugins.mu.Lock()
+	a.musicPlugins.forget(archive)
+	a.musicPlugins.mu.Unlock()
+	if _, _, ok := a.cache.Find(key2); ok {
+		t.Error("cache file for evict2 survived openPluginTrack NoCache eviction")
+	}
+	if _, ok := a.record(key2); ok {
+		t.Error("offline-tracks record for evict2 survived openPluginTrack NoCache eviction")
+	}
+}

@@ -175,13 +175,40 @@ func TestPluginPasswordInput(t *testing.T) {
     name: "auth",
     title: "Auth",
     render(view) {
-      view.set(api.ui.input({
-        placeholder: "Secret",
-        password: true,
-        onSubmit(text) {
-          api.ui.toast("got:" + text);
-        },
-      }));
+      let mode = "pw";
+      const draw = () => {
+        if (mode === "hidden") {
+          view.set(api.ui.button("show pw", () => { mode = "pw"; draw(); }));
+          return;
+        }
+        if (mode === "plain") {
+          view.set(
+            api.ui.input({ placeholder: "Plain", password: false, onSubmit(t) { api.ui.toast("plain:" + t); } }),
+            api.ui.button("use pw", () => { mode = "pw"; draw(); }),
+          );
+          return;
+        }
+        if (mode === "nohandler") {
+          view.set(
+            api.ui.input({ placeholder: "Secret" , password: true }),
+            api.ui.button("hide", () => { mode = "hidden"; draw(); }),
+          );
+          return;
+        }
+        view.set(
+          api.ui.input({
+            placeholder: "Secret",
+            password: true,
+            onSubmit(text) {
+              api.ui.toast("got:" + text);
+            },
+          }),
+          api.ui.button("hide", () => { mode = "hidden"; draw(); }),
+          api.ui.button("use plain", () => { mode = "plain"; draw(); }),
+          api.ui.button("no handler", () => { mode = "nohandler"; draw(); }),
+        );
+      };
+      draw();
     },
   });
 }`
@@ -213,17 +240,72 @@ func TestPluginPasswordInput(t *testing.T) {
 	if got := *s.pluginInputs["plugin-page-0:pw"]; got != "top-secret" {
 		t.Fatalf("draft before submit = %q, want top-secret", got)
 	}
+	if tt.HasText("top-secret") {
+		t.Error("password input displayed plaintext secret before submit")
+	}
 	tt.Key(0, ui.KeyEnter)
 	until(t, s, tt, "the submit toast", func() bool { return tt.HasText("got:top-secret") })
 	if got := *s.pluginInputs["plugin-page-0:pw"]; got != "" {
 		t.Errorf("password draft after submit = %q, want empty", got)
 	}
 
-	// Leaving the page unmounts the view and drops its stored input drafts.
+	// Password input without onSubmit still clears draft on Enter.
+	click(t, s, tt, "no handler")
+	until(t, s, tt, "no-handler mode", func() bool { return !tt.HasText("no handler") })
+	click(t, s, tt, "Secret")
+	tt.Type("ephemeral")
+	tt.Frame()
+	if got := *s.pluginInputs["plugin-page-0:pw"]; got != "ephemeral" {
+		t.Fatalf("no-handler draft = %q, want ephemeral", got)
+	}
+	tt.Key(0, ui.KeyEnter)
+	tt.Frame()
+	if got := *s.pluginInputs["plugin-page-0:pw"]; got != "" {
+		t.Errorf("no-handler password draft after Enter = %q, want empty", got)
+	}
+
+	// Removing the input while the view stays mounted drops unsubmitted drafts.
+	click(t, s, tt, "Secret")
+	tt.Type("unsubmitted")
+	tt.Frame()
+	if got := *s.pluginInputs["plugin-page-0:pw"]; got != "unsubmitted" {
+		t.Fatalf("unsubmitted draft = %q, want unsubmitted", got)
+	}
+	click(t, s, tt, "hide")
+	until(t, s, tt, "input removed while mounted", func() bool { return tt.HasText("show pw") && len(s.pluginInputs) == 0 })
+	click(t, s, tt, "show pw")
+	until(t, s, tt, "password input shown again", func() bool { return tt.HasText("hide") && len(s.pluginInputs) == 1 })
+	if got := *s.pluginInputs["plugin-page-0:pw"]; got != "" {
+		t.Errorf("re-added password input kept old draft %q", got)
+	}
+
+	// Switching between password and plain input at the same index isolates drafts.
+	click(t, s, tt, "Secret")
 	tt.Type("leftover")
 	tt.Frame()
+	if got := *s.pluginInputs["plugin-page-0:pw"]; got != "leftover" {
+		t.Fatalf("pw draft = %q, want leftover", got)
+	}
+	click(t, s, tt, "use plain")
+	until(t, s, tt, "plain input shown", func() bool { return tt.HasText("use pw") && len(s.pluginInputs) == 1 })
+	if _, ok := s.pluginInputs["plugin-page-0:pw"]; ok {
+		t.Error("stale :pw draft stayed after switching to plain input")
+	}
+	if _, ok := s.pluginInputs["plugin-page-0"]; !ok {
+		t.Error("plain input did not use plugin-page-0 key")
+	}
+	click(t, s, tt, "use pw")
+	until(t, s, tt, "pw input shown again", func() bool { return tt.HasText("use plain") && len(s.pluginInputs) == 1 })
+	click(t, s, tt, "Secret")
+	tt.Type("leftover")
+	tt.Frame()
+	if got := *s.pluginInputs["plugin-page-0:pw"]; got != "leftover" {
+		t.Fatalf("draft before unmount = %q, want leftover", got)
+	}
+
+	// Leaving the page unmounts the view and drops its stored input drafts.
 	show(s, tt, "/")
 	until(t, s, tt, "input drafts to clear", func() bool {
-		return len(s.mountedViews) == 0 && len(s.pluginInputs) == 0 && len(s.pluginInputViews) == 0
+		return len(s.mountedViews) == 0 && len(s.pluginInputs) == 0 && len(s.seenPluginInputs) == 0
 	})
 }

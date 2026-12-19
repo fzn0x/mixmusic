@@ -111,7 +111,7 @@
   keeps it current each frame (`keepLibrary`) from the library's version,
   the downloads' version and `loadStamp`, which counts the answers of the
   loads; each list is looked at again only when its stamp (a load's answer
-  or a hash of its track IDs) changed. Nothing reads the network but Read
+  or a hash of its track IDs and times added) changed. Nothing reads the network but Read
   them now. The files of this computer keep their own index
   (`localfiles.Index.Search`), searched live. A track costs about 450
   bytes (`TestMemoryOfALargeLibrary`: 22 MB for 50,000), and a search of
@@ -121,16 +121,22 @@
   stamps each track with its entry's `Added` (the time it was asked for),
   and Spotify's Web API (signed in with a Client ID) gives `added_at` of a
   saved song; the music files of this computer give the time their file
-  came (`Index.Search` stamps it), which `libraryFind` merges among the
-  library's songs. MixMusic reads no time from YouTube Music's lists or
-  from Spotify's web-session (`sp_dc`) lists, so their songs stay undated; a song liked or downloaded in MixMusic is dated by that. A part
+  was first found (`Index.SearchNewest` stamps it, and picks the newest
+  matches, not the first by album), which `libraryFind` merges among the
+  library's songs. MixMusic reads no time from YouTube Music's lists, from
+  Spotify's web-session (`sp_dc`) lists, from a music server's starred
+  songs or from the tracks of the playlists and albums of any service, so
+  those songs stay undated; a song liked or downloaded in MixMusic is
+  dated by that. A part
   keeps each member's time (a mix's, none), a song in several parts counts
   from the earliest, and the undated come after the dated by their place in
   their lists, as before. `library.json` has no version: the field is
   `omitempty`, so a library kept earlier opens with no times, and an
-  earlier MixMusic ignores them. A restore keeps the earlier of the times
-  of a song liked on both sides (`earlierAdded`), a known time over none;
-  the downloads' folders merge likewise.
+  earlier MixMusic ignores them. A restore keeps the time of a song liked
+  here, the backup's only where here has none (`MergeData`), so an old
+  backup doesn't take a re-liked song back; a restore's downloads keep the
+  time they were first asked for (`AddRestored`), and the downloads'
+  folders merge keeping the earlier.
 - **`internal/localfiles`** keeps the index of the music on the user's
   computer, `local-files.json`: the music files of the folders the
   settings name (`musicFolders`), of the 19 extensions of `kinds.go`'s

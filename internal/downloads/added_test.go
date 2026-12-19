@@ -62,7 +62,10 @@ func TestRestoredDownloadsKeepTheirTime(t *testing.T) {
 	fresh := open(t, t.TempDir(), Options{Fetcher: &fetcher{}})
 	fresh.AddRestored(l.Tracks, "best")
 	fresh.AddCollectionRestored(Collection{ID: "playlist:p", Kind: "playlist"}, l.Collections[0].Items, "best")
-	fresh.Add([]media.Track{yt("ccccccccccc", "Three")}, "best")
+	// A track that carries a time but isn't restored takes the moment.
+	three := yt("ccccccccccc", "Three")
+	three.Added = old.UnixMilli()
+	fresh.Add([]media.Track{three}, "best")
 	fresh.mu.Lock()
 	defer fresh.mu.Unlock()
 	for id, e := range fresh.idx.Tracks {

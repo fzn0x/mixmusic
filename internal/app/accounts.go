@@ -227,6 +227,9 @@ func (s *Accounts) SpotifyLogin(ctx context.Context) (AccountsStatus, error) {
 	if err := s.a.tokens.Save(t); err != nil {
 		return AccountsStatus{}, err
 	}
+	// A phone's window of Spotify's sign-in leaves Spotify's session in its
+	// web view's cookies, which MixMusic, signed in, has no use for.
+	forgetPhoneSpotifyWindow()
 	if w := mygo.CallerWindow(ctx); w != nil {
 		w.Show() // back from the browser
 	}

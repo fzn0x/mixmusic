@@ -1,6 +1,8 @@
 package localfiles
 
 import (
+	"context"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -148,4 +150,84 @@ func TestWatchNetworkBack(t *testing.T) {
 	}
 	waitFor(t, "a scan of the folder back", func() bool { return rescans.Load() > 0 && w.OnNetwork(ti.dir) },
 		func() any { return []any{rescans.Load(), w.Unwatched(ti.dir)} })
+}
+
+// fastProbe has the look at a folder on a network drive before its timed
+// scan wait at most d, and look as stat does, until the test's end: its
+// watcher closes before they're set back, as it's made after.
+func fastProbe(t *testing.T, d time.Duration, stat func(string) error) {
+	t.Helper()
+	f, s := probeFor, probeStat
+	probeFor, probeStat = d, stat
+	t.Cleanup(func() { probeFor, probeStat = f, s })
+}
+
+// TestWatchNetworkStuck scans no folder on a network drive that doesn't
+// answer a look, as a server gone quiet behind a hard NFS mount, and looks
+// at it once until that look returns: the index's work stays free, so a
+// change the watch of another folder tells lands meanwhile.
+func TestWatchNetworkStuck(t *testing.T) {
+	fastWatch(t, 20*time.Millisecond, time.Second)
+	ti := newIndex(t)
+	here, network := filepath.Join(ti.dir, "here"), filepath.Join(ti.dir, "network")
+	ti.write(t, "here/1.mp3", "Slow Tide|Orin Vale", time.Hour)
+	ti.write(t, "network/1.mp3", "Low Water|Ada Field", time.Hour)
+	ti.scan(t, here, network)
+	stuck := make(chan struct{})
+	var looks atomic.Int32
+	fastProbe(t, 50*time.Millisecond, func(path string) error {
+		if path == network {
+			looks.Add(1)
+			<-stuck
+		}
+		return nil
+	})
+	// A scan of the network drive would hold the index's work while its
+	// walk doesn't return, as one of a server gone quiet does.
+	ti.walk = func(root string, fn fs.WalkDirFunc) error {
+		if root == network {
+			<-stuck
+		}
+		return WalkRoot(root, fn)
+	}
+	var mu sync.Mutex
+	var tellHere Changes
+	watch := func(folder string, tell Changes) (func(), error) {
+		if folder == network {
+			return nil, ErrNetworkDrive
+		}
+		mu.Lock()
+		tellHere = tell
+		mu.Unlock()
+		return func() {}, nil
+	}
+	n := &networkScans{}
+	folders := []string{here, network}
+	w := NewWatcher(ti.Index, WatcherOptions{Watch: watch, Offline: n.offline, RescanNetwork: func(some []string) {
+		n.scan(some)
+		go ti.ScanSome(context.Background(), folders, some)
+	}})
+	t.Cleanup(w.Close)
+	var once sync.Once
+	unstick := func() { once.Do(func() { close(stuck) }) }
+	t.Cleanup(unstick)
+	w.Set(folders)
+	waitFor(t, "the folders watched", func() bool { return w.watching(here) && w.OnNetwork(network) }, func() any { return w.Unwatched(network) })
+	w.Every(20 * time.Millisecond)
+	waitFor(t, "a look at the network drive", func() bool { return looks.Load() > 0 }, func() any { return n.checked.Load() })
+	// Some ticks pass while the look doesn't return.
+	time.Sleep(200 * time.Millisecond)
+	if got := looks.Load(); got != 1 || len(n.asked()) > 0 {
+		t.Errorf("a folder that doesn't answer: looked at %d times, scans %q", got, n.asked())
+	}
+	added := ti.write(t, "here/2.mp3", "Spring Rain|Orin Vale", time.Hour)
+	mu.Lock()
+	tell := tellHere
+	mu.Unlock()
+	tell.Moved(added)
+	waitFor(t, "the change of the folder watched", func() bool { return slices.Contains(heldTitles(ti.Index), "Spring Rain") },
+		func() any { return heldTitles(ti.Index) })
+	// It's scanned once it answers.
+	unstick()
+	waitFor(t, "a scan once it answers", func() bool { return len(n.asked()) > 0 }, func() any { return looks.Load() })
 }

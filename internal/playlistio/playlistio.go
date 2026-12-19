@@ -212,6 +212,17 @@ func withoutStations(lists []List) []List {
 	return out
 }
 
+// dropStations leaves the radio stations of MixMusic's own files out of
+// src, and tells ErrNoEntries when nothing else was left of what it held.
+func dropStations(src Source, err error) (Source, error) {
+	had := src.Count()
+	src.Lists = withoutStations(src.Lists)
+	if err == nil && had > 0 && src.Count() == 0 && len(src.Tables) == 0 {
+		err = ErrNoEntries
+	}
+	return src, err
+}
+
 // ReadText reads the lists of text the user pasted, named name: what it
 // holds tells how to read it.
 func ReadText(name, text string) (Source, error) {
@@ -221,11 +232,10 @@ func ReadText(name, text string) (Source, error) {
 	src := Source{Name: name}
 	var err error
 	src.Lists, src.Tables, err = readAny(name, "", strings.TrimPrefix(text, "\ufeff"))
-	src.Lists = withoutStations(src.Lists)
 	if err == nil && src.Count() == 0 && len(src.Tables) == 0 {
 		err = ErrNoEntries
 	}
-	return src, err
+	return dropStations(src, err)
 }
 
 // readAny reads text that no extension tells: M3U, JSON, a table whose

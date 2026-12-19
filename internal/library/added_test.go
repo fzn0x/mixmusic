@@ -62,15 +62,15 @@ func containsKey(b []byte, key string) bool {
 	return ok
 }
 
-// TestMergeKeepsTheEarlierTime: a song liked on both computers keeps the
-// earlier time, a time beats none, and a song only the backup holds comes
-// with its own.
-func TestMergeKeepsTheEarlierTime(t *testing.T) {
+// TestMergeKeepsTheTimeHere: a song liked on both computers keeps the time
+// it was liked here, the backup's only where it has none, and a song only
+// the backup holds comes with its own.
+func TestMergeKeepsTheTimeHere(t *testing.T) {
 	tr := func(id string, added int64) media.Track { return media.Track{ID: id, Title: id, Added: added} }
 	here := Data{Liked: []media.Track{tr("a", 200), tr("b", 0), tr("c", 50)}}
 	file := Data{Liked: []media.Track{tr("a", 100), tr("b", 70), tr("c", 0), tr("d", 30)}}
 	got, added := MergeData(here, file)
-	want := map[string]int64{"a": 100, "b": 70, "c": 50, "d": 30}
+	want := map[string]int64{"a": 200, "b": 70, "c": 50, "d": 30}
 	if added.Liked != 1 || len(got.Liked) != 4 {
 		t.Fatalf("added %d, liked %d", added.Liked, len(got.Liked))
 	}
@@ -79,7 +79,27 @@ func TestMergeKeepsTheEarlierTime(t *testing.T) {
 			t.Errorf("%s: time %d, want %d", x.ID, x.Added, want[x.ID])
 		}
 	}
-	if here.Liked[0].Added != 200 {
+	if here.Liked[1].Added != 0 {
 		t.Error("the merge changed the library here's own list")
+	}
+}
+
+// TestRetargetKeepsTheTimeOfALike: linking a file to a song gives the like
+// the song's track, and the time it was liked stays.
+func TestRetargetKeepsTheTimeOfALike(t *testing.T) {
+	l := open(t)
+	at := time.Date(2026, 12, 19, 10, 0, 0, 0, time.UTC)
+	l.now = func() time.Time { return at }
+	file := tr("file:ZmxhYw", media.SourceFile, "Ada Field")
+	song := tr("file:song:ZmxhYw", media.SourceFile, "Ada Field")
+	if err := l.SetLiked(file, true); err != nil {
+		t.Fatal(err)
+	}
+	if err := l.Retarget(map[string]media.Track{file.ID: song}); err != nil {
+		t.Fatal(err)
+	}
+	got := l.Liked()
+	if len(got) != 1 || got[0].ID != song.ID || got[0].Added != at.UnixMilli() {
+		t.Errorf("liked = %+v, want the song liked at %d", got, at.UnixMilli())
 	}
 }

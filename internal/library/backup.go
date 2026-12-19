@@ -21,8 +21,8 @@ type Added struct {
 // MergeData returns the library here with what file, a backup's, adds to
 // it, and counts what it added. Likes, dislikes, mixes and follows are
 // joined; a mix both hold keeps the copy changed last. A track liked or
-// disliked here stays so, whatever file says of it, but for the time it was
-// liked, the earlier of the two. The history is merged
+// disliked here stays so, whatever file says of it, and keeps its time of
+// liking (media.Track.Added), the backup's only where here has none. The history is merged
 // by time, the latest first, each play once, and kept to its last 1,000
 // plays; the searches are here's, then file's, up to 20.
 func MergeData(here, file Data) (Data, Added) {
@@ -44,17 +44,16 @@ func MergeData(here, file Data) (Data, Added) {
 	for _, t := range here.Disliked {
 		rated[t.ID] = true
 	}
-	// A song liked in both keeps the earlier time: it has been in the
-	// library since the first of the two likes, on whichever computer.
-	// A time beats none, which is what a like kept before the times were
-	// recorded has.
+	// A song liked here keeps the time it was liked here, which a later
+	// like on this computer made, and takes the backup's when it has none:
+	// restoring an old backup must not take a song back to its old time.
 	fileAdded := make(map[string]int64, len(file.Liked))
 	for _, t := range file.Liked {
 		fileAdded[t.ID] = t.Added
 	}
 	for i, t := range out.Liked {
-		if at, ok := fileAdded[t.ID]; ok {
-			out.Liked[i].Added = earlierAdded(t.Added, at)
+		if at, ok := fileAdded[t.ID]; ok && t.Added == 0 {
+			out.Liked[i].Added = at
 		}
 	}
 	for _, t := range file.Liked {
@@ -115,18 +114,6 @@ func MergeData(here, file Data) (Data, Added) {
 		}
 	}
 	return out, a
-}
-
-// earlierAdded is the earlier of two times a song was added, in Unix
-// milliseconds, 0 being unknown: a known time beats an unknown one.
-func earlierAdded(a, b int64) int64 {
-	switch {
-	case a == 0:
-		return b
-	case b == 0:
-		return a
-	}
-	return min(a, b)
 }
 
 // mergeHistory merges two histories, each the latest play first: by time,

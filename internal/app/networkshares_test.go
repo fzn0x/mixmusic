@@ -445,3 +445,31 @@ func TestNetworkShareBack(t *testing.T) {
 	waitLocal(t, "the share scanned again", func() bool { return l.ShareProblem(gulls.ID) == "" && !l.Missing(gulls.ID) },
 		func() any { return l.ShareProblem(gulls.ID) })
 }
+
+// TestNetworkShareReset forgets the password of a share the settings no
+// longer name, as when they're reset.
+func TestNetworkShareReset(t *testing.T) {
+	srv := newShareServer(t, false)
+	srv.put(t, "music/03 Gulls at Noon.flac", testFLAC(t))
+	a, keep := shareApp(t)
+	a.startLocalFiles()
+	addShare(t, a, srv.URL+"/dav/music", "03 Gulls at Noon")
+	id := a.settings.Get().NetworkShares[0].ID
+	if _, err := (&Preferences{a}).Reset(); err != nil {
+		t.Fatal(err)
+	}
+	waitLocal(t, "the password forgotten", func() bool {
+		keep.mu.Lock()
+		defer keep.mu.Unlock()
+		_, ok := keep.kept[shareSecret+id]
+		return !ok
+	}, func() any { return keep.kept })
+	if err := (&LocalFiles{a}).SetSharePassword(shareCtx(t), id, "sesame"); err == nil {
+		t.Error("a password was kept for a share taken out")
+	}
+	keep.mu.Lock()
+	defer keep.mu.Unlock()
+	if _, ok := keep.kept[shareSecret+id]; ok {
+		t.Error("the password of a share taken out is kept again")
+	}
+}

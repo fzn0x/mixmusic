@@ -282,7 +282,8 @@ func shareRoots(shares []settings.NetworkShare) []string {
 
 // followShares has the index read the shares the settings s name: a
 // share's connection stays while its address and user do, and one no
-// longer named goes. Phones read none.
+// longer named goes, with its password, beside the caller: as it's taken
+// out, or the settings are reset. Phones read none.
 func (a *App) followShares(s settings.Settings) {
 	if a.localFiles == nil || a.readsPhone() {
 		return
@@ -298,8 +299,17 @@ func (a *App) followShares(s settings.Settings) {
 		}
 		next[n.ID] = c
 	}
+	var gone []string
+	for id := range a.shares.conns {
+		if next[id] == nil {
+			gone = append(gone, id)
+		}
+	}
 	a.shares.conns = next
 	a.shares.mu.Unlock()
+	for _, id := range gone {
+		go (&LocalFiles{a}).ForgetShare(id)
+	}
 	if same {
 		return
 	}
@@ -461,10 +471,17 @@ func (l *LocalFiles) SetSharePassword(ctx context.Context, id, password string) 
 	if _, err := dav.Stat(ctx, ""); err != nil {
 		return shareWords(u.Host, err)
 	}
+	// Kept only while the share is still the settings', as one taken out
+	// meanwhile leaves no password behind.
+	a.shares.mu.Lock()
+	if a.shares.conns[id] != c {
+		a.shares.mu.Unlock()
+		return errors.New("the network folder was taken out")
+	}
 	if err := a.shareStore(id).Save(sharePassword{password}); err != nil {
+		a.shares.mu.Unlock()
 		return err
 	}
-	a.shares.mu.Lock()
 	conns := make(map[string]*shareConn, len(a.shares.conns))
 	for k, v := range a.shares.conns {
 		conns[k] = v

@@ -58,7 +58,11 @@ func (s *shell) shareRows(c *ui.Context, st localfiles.Status) {
 				s.listenbrainzDraft(sharePasswordFor).text = n.ID
 				s.listenbrainzDraft(shareNewPassword).text = ""
 			}
-			if s.button(c, "computer-share-remove-"+count(i), locales.ComputerSettingsRemove(), false).Label(locales.ComputerSettingsRemoveLabel(name)).Clicked() {
+			// Not while its password is checked, which would keep it for a
+			// folder taken out.
+			busy := s.listenbrainzDraft(shareBusyKey).text == n.ID
+			if s.button(c, "computer-share-remove-"+count(i), locales.ComputerSettingsRemove(), false).Disabled(busy).
+				Label(locales.ComputerSettingsRemoveLabel(name)).Clicked() {
 				s.removeShare(n)
 			}
 		}, name, "webdav", "nextcloud", "nas", "network", "share")
@@ -195,14 +199,13 @@ func (s *shell) setSharePassword(n settings.NetworkShare, password string) {
 }
 
 // removeShare takes the network folder n out of the library, after
-// asking, and forgets its password: its files stay on the server.
+// asking: the app forgets its password once the settings no longer name
+// it, and its files stay on the server.
 func (s *shell) removeShare(n settings.NetworkShare) {
 	s.ask(locales.ComputerRemoveFolderTitle(), locales.ComputerRemoveFolderQuestion(n.Name()),
 		locales.LibraryRemove(), func() {
 			s.set.NetworkShares = slices.DeleteFunc(slices.Clone(s.set.NetworkShares), func(o settings.NetworkShare) bool { return o.ID == n.ID })
 			s.save()
-			// The credential store, beside the main thread.
-			go s.svc.LocalFiles.ForgetShare(n.ID)
 		})
 }
 

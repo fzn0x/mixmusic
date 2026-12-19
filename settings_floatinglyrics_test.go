@@ -111,6 +111,9 @@ func TestFloatingLyricsAbout(t *testing.T) {
 	if got := floatingLyricsAbout("linux", func(string) string { return "" }); strings.Contains(got, "layer shell") {
 		t.Errorf("elsewhere the description is %q, which names the layer shell", got)
 	}
+	if got := floatingLyricsAbout("darwin", func(string) string { return "" }); !strings.Contains(got, "menu bar") || strings.Contains(got, "tray") {
+		t.Errorf("on macOS the description is %q, which doesn't say menu bar", got)
+	}
 }
 
 // TestDiscordAbout adds the Flatpak's limit to the Discord switch's

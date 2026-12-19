@@ -62,10 +62,14 @@ func (s *shell) floatingLyricsRows(c *ui.Context) {
 }
 
 // floatingLyricsAbout describes the switch: on GNOME under Wayland it
-// adds that other windows can cover the strip.
+// adds that other windows can cover the strip, and on macOS it says menu
+// bar, where the icon is, not tray (#1291).
 func floatingLyricsAbout(goos string, getenv func(string) string) string {
 	if noLayerShell(goos, getenv) {
 		return locales.FloatingLyricsAboutGnome()
+	}
+	if goos == "darwin" {
+		return locales.FloatingLyricsAboutMenuBar()
 	}
 	return locales.FloatingLyricsAbout()
 }

@@ -57,12 +57,16 @@ func (s *shell) networkGroup(c *ui.Context) {
 // proxy.
 const windowsProxySettings = "ms-settings:network-proxy"
 
+// openSystemSettings opens a page of Windows' settings, which openExternal
+// doesn't: it opens web pages only. Tests replace it.
+var openSystemSettings = func(s *shell, uri string) error { return s.svc.System.OpenSystemSettings(uri) }
+
 // openProxySettings opens the settings of the proxy MixMusic connects
 // through (#660): Windows' proxy page while MixMusic follows Windows'
 // settings, else the group Network of Settings › Desktop.
 func (s *shell) openProxySettings() {
 	if runtime.GOOS == "windows" && sysproxy.Systems() {
-		s.openExternal(windowsProxySettings)
+		go func() { s.opened(openSystemSettings(s, windowsProxySettings)) }()
 		return
 	}
 	s.find.reveal = locales.NetworkTitle()

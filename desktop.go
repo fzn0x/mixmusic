@@ -3,6 +3,7 @@ package main
 import (
 	"cmp"
 	"context"
+	"errors"
 	"runtime"
 	"time"
 
@@ -14,11 +15,14 @@ import (
 
 func init() { addSettings("desktop", 10, (*shell).desktopSettings) }
 
-// trayShown tells whether the desktop shows the tray icon, and trayOS is
-// the system it is on: tests set both.
+// trayShown tells whether closing the window can hide it in a tray: the
+// desktop shows tray icons (trayHostShown) and MixMusic added its icon,
+// which a missing tray library prevents (#1291). trayOS is the system it
+// is on. Tests set them.
 var (
-	trayShown = app.TrayHostPresent
-	trayOS    = runtime.GOOS
+	trayHostShown = app.TrayHostPresent
+	trayShown     = func(s *shell, changed func()) bool { return trayHostShown(changed) && s.svc.System.HasTray() }
+	trayOS        = runtime.GOOS
 )
 
 // desktopRows are the rows of Settings › On the desktop that register
@@ -37,7 +41,7 @@ func (s *shell) desktopSettings(c *ui.Context) {
 		// The bus answers beside the frame, which it redraws once the
 		// answer changes. Where nothing shows the tray icon, closing
 		// quits and the row has nothing to switch (#1294, #1291).
-		if trayShown(c.Services().Invalidate) {
+		if trayShown(s, c.Services().Invalidate) {
 			title, about := locales.DesktopSettingsTrayTitle(), locales.DesktopSettingsTrayAbout()
 			if trayOS == "darwin" {
 				// The icon is in the menu bar there, not a tray.
@@ -296,6 +300,9 @@ func newVersionDoes(u app.UpdateStatus) string {
 		return locales.UpdatesAsks()
 	case u.Kind == "flathub":
 		return locales.UpdatesFlathub()
+	case u.Kind == "nix" || u.Kind == "pacman":
+		// Their updates come with the system's, not as a download.
+		return ""
 	case !u.Enabled:
 		return locales.UpdatesOffers()
 	}
@@ -408,7 +415,8 @@ func (s *shell) releaseRow(c *ui.Context, u app.UpdateStatus) {
 		// A TV has no browser to open the download: the address and its
 		// code are for another device (#1291).
 		if rel.Download != "" && onTVBuild() {
-			s.sideloadAddress(c, rel.Download)
+			// Found as the row is, or it shows in every search.
+			s.found(c, locales.UpdatesOut(rel.Version), words+" address qr code sideload", func() { s.sideloadAddress(c, rel.Download) })
 		}
 	default:
 		s.row(c, locales.UpdatesNewest(), "", again, words)
@@ -429,23 +437,39 @@ func (s *shell) openExternal(address string) {
 // opened tells the user where opening an address failed, from any
 // goroutine.
 func (s *shell) opened(err error) {
-	if err != nil {
-		s.update(func() { s.notes = append(s.notes, noticeOf(err)) })
+	if err == nil {
+		return
 	}
+	n := noticeOf(err)
+	// In the interface's language, without the system's own words, which
+	// name the address (#1291).
+	switch {
+	case errors.Is(err, app.ErrNotWebPage):
+		n.Message = locales.ShellOpenNotWebPage()
+	case errors.Is(err, app.ErrNoWebApp):
+		n.Message = deviceWords(locales.ShellOpenNoAppComputer, locales.ShellOpenNoAppDevice)
+	}
+	s.update(func() { s.notes = append(s.notes, n) })
 }
 
 // sideloadAddress shows the address of a release's file and its QR code,
 // which a phone's or a computer's camera and browser take to the TV.
 func (s *shell) sideloadAddress(c *ui.Context, address string) {
 	k := &s.lk
-	if s.tvQRFor != address {
-		s.tvQRFor, s.tvQR = address, qrSVG(address)
+	// One code per address, as About and the offer's dialog show it.
+	qr, ok := s.tvQR[address]
+	if !ok {
+		if s.tvQR == nil {
+			s.tvQR = map[string]*ui.SVG{}
+		}
+		qr = qrSVG(address)
+		s.tvQR[address] = qr
 	}
 	ui.Row(c.Key("sideload")).Gap(18).AlignItems(ui.Center).Padding(8, 0).Children(func() {
-		if s.tvQR != nil {
+		if qr != nil {
 			// The code stays dark on light, as cameras read it, in any theme.
 			ui.Box(c).Size(184, 184).Padding(8).Radius(k.radiusSm).Background(ui.RGBA(255, 255, 255, 1)).Shrink(0).Children(func() {
-				ui.Image(c, s.tvQR).Size(168, 168).Label(address)
+				ui.Image(c, qr).Size(168, 168).Label(address)
 			})
 		}
 		ui.Text(c, address).FontSize(k.smallSize()).Grow(1).MinWidth(0).Selectable()

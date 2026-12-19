@@ -284,6 +284,13 @@ func TestSettingsFindNothingElse(t *testing.T) {
 			s.loads["devices"] = &loaded[[]spotify.Device]{done: true}
 			s.licenseOpen = 0
 		}},
+		{"the TV build with a new version out", func(s *shell) {
+			was := onTVBuild
+			t.Cleanup(func() { onTVBuild = was })
+			onTVBuild = func() bool { return true }
+			s.loads["release"] = &loaded[app.Release]{done: true, value: app.Release{Version: "9.9.9", Newer: true,
+				Download: "https://github.com/fzn0x/mixmusic/releases/download/v9.9.9/mixmusic-9.9.9-android-tv-arm64-v8a.apk", File: "mixmusic-9.9.9-android-tv-arm64-v8a.apk"}}
+		}},
 		{"looking for the tools", func(s *shell) { s.loads["tools"] = &loaded[tools.Status]{} }},
 		{"colours from matugen", func(s *shell) { s.set.ColorSource = settings.ColorsMatugen }},
 		{"colours from a file of one's own", func(s *shell) {

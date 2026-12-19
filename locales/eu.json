@@ -2938,6 +2938,8 @@
   "ownFileMenu": "Erreproduzitu nire fitxategia…",
   "ownFileNoMatch": "Ordenagailu honetako ezein fitxategik ez dator bat horrekin.",
   "ownFileNoMatchDevice": "Gailu honetako ezein fitxategik ez dator bat horrekin.",
+  "ownFileNotMusic": "Ez da ordenagailu honetako musikaren fitxategi bat.",
+  "ownFileNotMusicDevice": "Ez da gailu honetako musikaren fitxategi bat.",
   "ownFileStandInNote": "{title} ezin izan da bere jariotik erreproduzitu, beraz horren ordez ordenagailu honetako zure fitxategi bat erreproduzitzen da.",
   "ownFileStandInNoteDevice": "{title} ezin izan da bere jariotik erreproduzitu, beraz horren ordez gailu honetako zure fitxategi bat erreproduzitzen da.",
   "ownFileTitle": "{title}-(r)en zure fitxategi propioa",

@@ -2938,6 +2938,8 @@
   "ownFileMenu": "내 파일 재생…",
   "ownFileNoMatch": "이 컴퓨터에 일치하는 파일이 없습니다.",
   "ownFileNoMatchDevice": "이 기기에 일치하는 파일이 없습니다.",
+  "ownFileNotMusic": "이 컴퓨터에 있는 음악의 파일이 아닙니다.",
+  "ownFileNotMusicDevice": "이 기기에 있는 음악의 파일이 아닙니다.",
   "ownFileStandInNote": "{title}을(를) 스트림에서 재생할 수 없어서 대신 이 컴퓨터에 있는 내 파일이 재생됩니다.",
   "ownFileStandInNoteDevice": "{title}을(를) 스트림에서 재생할 수 없어서 대신 이 기기에 있는 내 파일이 재생됩니다.",
   "ownFileTitle": "{title}의 내 파일",

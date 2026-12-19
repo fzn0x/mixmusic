@@ -2938,6 +2938,8 @@
   "ownFileMenu": "Oʻz faylimni ijro etish…",
   "ownFileNoMatch": "Shu kompyuterdagi hech bir fayl bunga mos kelmaydi.",
   "ownFileNoMatchDevice": "Shu qurilmadagi hech bir fayl bunga mos kelmaydi.",
+  "ownFileNotMusic": "Bu shu kompyuterdagi musiqa fayli emas.",
+  "ownFileNotMusicDevice": "Bu shu qurilmadagi musiqa fayli emas.",
   "ownFileStandInNote": "{title} oqimidan ijro etib boʻlmadi, shuning uchun uning oʻrniga shu kompyuterdagi faylingiz ijro etiladi.",
   "ownFileStandInNoteDevice": "{title} oqimidan ijro etib boʻlmadi, shuning uchun uning oʻrniga shu qurilmadagi faylingiz ijro etiladi.",
   "ownFileTitle": "{title} uchun oʻz faylingiz",

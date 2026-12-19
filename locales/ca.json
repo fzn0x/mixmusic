@@ -2938,6 +2938,8 @@
   "ownFileMenu": "Reprodueix el meu fitxer…",
   "ownFileNoMatch": "Cap fitxer d’aquest ordinador coincideix amb això.",
   "ownFileNoMatchDevice": "Cap fitxer d’aquest dispositiu coincideix amb això.",
+  "ownFileNotMusic": "No és un fitxer de la música d’aquest ordinador.",
+  "ownFileNotMusicDevice": "No és un fitxer de la música d’aquest dispositiu.",
   "ownFileStandInNote": "{title} no s’ha pogut reproduir des del seu flux, així que es reprodueix un fitxer teu d’aquest ordinador.",
   "ownFileStandInNoteDevice": "{title} no s’ha pogut reproduir des del seu flux, així que es reprodueix un fitxer teu d’aquest dispositiu.",
   "ownFileTitle": "el teu fitxer de {title}",

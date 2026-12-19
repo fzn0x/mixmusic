@@ -2938,6 +2938,8 @@
   "ownFileMenu": "Groti mano failą…",
   "ownFileNoMatch": "Šiame kompiuteryje nėra failo, atitinkančio tai.",
   "ownFileNoMatchDevice": "Šiame įrenginyje nėra failo, atitinkančio tai.",
+  "ownFileNotMusic": "Tai ne šio kompiuterio muzikos failas.",
+  "ownFileNotMusicDevice": "Tai ne šio įrenginio muzikos failas.",
   "ownFileStandInNote": "Dainos {title} nepavyko paleisti iš jos srauto, todėl groja jūsų failas šiame kompiuteryje.",
   "ownFileStandInNoteDevice": "Dainos {title} nepavyko paleisti iš jos srauto, todėl groja jūsų failas šiame įrenginyje.",
   "ownFileTitle": "jūsų failas dainai {title}",

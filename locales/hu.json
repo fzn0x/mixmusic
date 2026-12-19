@@ -2938,6 +2938,8 @@
   "ownFileMenu": "Saját fájl lejátszása…",
   "ownFileNoMatch": "A számítógép egyik fájlja sem felel meg ennek.",
   "ownFileNoMatchDevice": "Az eszköz egyik fájlja sem felel meg ennek.",
+  "ownFileNotMusic": "Ez nem egy fájl az ezen a számítógépen lévő zenéből.",
+  "ownFileNotMusicDevice": "Ez nem egy fájl az ezen az eszközön lévő zenéből.",
   "ownFileStandInNote": "A(z) {title} nem játszódott le a streamből, ezért helyette a számítógépen lévő egyik fájl játszódik le.",
   "ownFileStandInNoteDevice": "A(z) {title} nem játszódott le a streamből, ezért helyette ezen az eszközön lévő egyik fájl játszódik le.",
   "ownFileTitle": "{title} saját fájlja",

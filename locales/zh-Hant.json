@@ -2938,6 +2938,8 @@
   "ownFileMenu": "播放我自己的檔案…",
   "ownFileNoMatch": "這部電腦上沒有符合的檔案。",
   "ownFileNoMatchDevice": "這部裝置上沒有符合的檔案。",
+  "ownFileNotMusic": "這不是這部電腦上音樂中的檔案。",
+  "ownFileNotMusicDevice": "這不是這部裝置上音樂中的檔案。",
   "ownFileStandInNote": "{title} 無法從其串流播放，因此改為播放你在這部電腦上的一個檔案。",
   "ownFileStandInNoteDevice": "{title} 無法從其串流播放，因此改為播放你在這部裝置上的一個檔案。",
   "ownFileTitle": "{title} 的自有檔案",

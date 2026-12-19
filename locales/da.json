@@ -2938,6 +2938,8 @@
   "ownFileMenu": "Afspil min egen fil…",
   "ownFileNoMatch": "Ingen fil på denne computer passer til det.",
   "ownFileNoMatchDevice": "Ingen fil på denne enhed passer til det.",
+  "ownFileNotMusic": "Det er ikke en fil fra musikken på denne computer.",
+  "ownFileNotMusicDevice": "Det er ikke en fil fra musikken på denne enhed.",
   "ownFileStandInNote": "{title} kunne ikke afspilles fra sin stream, så en fil af dig på denne computer afspilles i stedet.",
   "ownFileStandInNoteDevice": "{title} kunne ikke afspilles fra sin stream, så en fil af dig på denne enhed afspilles i stedet.",
   "ownFileTitle": "din egen fil af {title}",

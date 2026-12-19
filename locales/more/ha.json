@@ -2937,6 +2937,8 @@
   "ownFileMenu": "Kunna fayil ɗina na kaina…",
   "ownFileNoMatch": "Babu fayil a wannan kwamfuta da ya yi daidai da haka.",
   "ownFileNoMatchDevice": "Babu fayil a wannan naʼura da ya yi daidai da haka.",
+  "ownFileNotMusic": "Wannan ba fayil ne na waƙoƙin da ke kan wannan kwamfuta ba.",
+  "ownFileNotMusicDevice": "Wannan ba fayil ne na waƙoƙin da ke kan wannan naʼura ba.",
   "ownFileStandInNote": "Ba a iya kunna {title} daga sautinta na intanet ba, don haka ana kunna wani fayil naka da ke wannan kwamfuta a maimakonta.",
   "ownFileStandInNoteDevice": "Ba a iya kunna {title} daga sautinta na intanet ba, don haka ana kunna wani fayil naka da ke wannan naʼura a maimakonta.",
   "ownFileTitle": "fayil ɗinka na kanka na {title}",

@@ -2938,6 +2938,8 @@
   "ownFileMenu": "Reproducir o meu propio ficheiro…",
   "ownFileNoMatch": "Ningún ficheiro deste ordenador coincide con iso.",
   "ownFileNoMatchDevice": "Ningún ficheiro deste dispositivo coincide con iso.",
+  "ownFileNotMusic": "Non é un ficheiro da música deste ordenador.",
+  "ownFileNotMusicDevice": "Non é un ficheiro da música deste dispositivo.",
   "ownFileStandInNote": "{title} non se puido reproducir desde o seu fluxo, así que se reproduce no seu lugar un ficheiro teu deste ordenador.",
   "ownFileStandInNoteDevice": "{title} non se puido reproducir desde o seu fluxo, así que se reproduce no seu lugar un ficheiro teu deste dispositivo.",
   "ownFileTitle": "o teu propio ficheiro de {title}",

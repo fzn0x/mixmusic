@@ -2938,6 +2938,8 @@
   "ownFileMenu": "Redă fișierul meu…",
   "ownFileNoMatch": "Niciun fișier de pe acest computer nu se potrivește.",
   "ownFileNoMatchDevice": "Niciun fișier de pe acest dispozitiv nu se potrivește.",
+  "ownFileNotMusic": "Nu este un fișier din muzica de pe acest computer.",
+  "ownFileNotMusicDevice": "Nu este un fișier din muzica de pe acest dispozitiv.",
   "ownFileStandInNote": "{title} nu a putut fi redată din fluxul ei, așa că se redă un fișier al tău de pe acest computer.",
   "ownFileStandInNoteDevice": "{title} nu a putut fi redată din fluxul ei, așa că se redă un fișier al tău de pe acest dispozitiv.",
   "ownFileTitle": "propriul tău fișier pentru {title}",

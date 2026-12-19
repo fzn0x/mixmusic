@@ -2938,6 +2938,8 @@
   "ownFileMenu": "Lire mon propre fichier…",
   "ownFileNoMatch": "Aucun fichier de cet ordinateur ne correspond.",
   "ownFileNoMatchDevice": "Aucun fichier de cet appareil ne correspond.",
+  "ownFileNotMusic": "Ce n’est pas un fichier de la musique de cet ordinateur.",
+  "ownFileNotMusicDevice": "Ce n’est pas un fichier de la musique de cet appareil.",
   "ownFileStandInNote": "{title} n’a pas pu être lu depuis son flux, donc un fichier à vous sur cet ordinateur est lu à la place.",
   "ownFileStandInNoteDevice": "{title} n’a pas pu être lu depuis son flux, donc un fichier à vous sur cet appareil est lu à la place.",
   "ownFileTitle": "votre propre fichier de {title}",

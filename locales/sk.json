@@ -2938,6 +2938,8 @@
   "ownFileMenu": "Prehrať môj vlastný súbor…",
   "ownFileNoMatch": "Žiadny súbor v tomto počítači tomu nezodpovedá.",
   "ownFileNoMatchDevice": "Žiadny súbor v tomto zariadení tomu nezodpovedá.",
+  "ownFileNotMusic": "Nie je to súbor z hudby v tomto počítači.",
+  "ownFileNotMusicDevice": "Nie je to súbor z hudby v tomto zariadení.",
   "ownFileStandInNote": "Skladbu {title} sa nepodarilo prehrať z jej streamu, preto sa prehráva váš súbor v tomto počítači.",
   "ownFileStandInNoteDevice": "Skladbu {title} sa nepodarilo prehrať z jej streamu, preto sa prehráva váš súbor v tomto zariadení.",
   "ownFileTitle": "váš vlastný súbor skladby {title}",

@@ -2937,6 +2937,8 @@
   "ownFileMenu": "Öz faylımı çal…",
   "ownFileNoMatch": "Bu kompüterdə buna uyğun fayl yoxdur.",
   "ownFileNoMatchDevice": "Bu cihazda buna uyğun fayl yoxdur.",
+  "ownFileNotMusic": "Bu, bu kompüterdəki musiqinin faylı deyil.",
+  "ownFileNotMusicDevice": "Bu, bu cihazdakı musiqinin faylı deyil.",
   "ownFileStandInNote": "{title} yayımından çalına bilmədi, ona görə əvəzinə bu kompüterdəki faylınız çalınır.",
   "ownFileStandInNoteDevice": "{title} yayımından çalına bilmədi, ona görə əvəzinə bu cihazdakı faylınız çalınır.",
   "ownFileTitle": "{title} üçün öz faylınız",

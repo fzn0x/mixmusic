@@ -2938,6 +2938,8 @@
   "ownFileMenu": "Predvajaj mojo datoteko…",
   "ownFileNoMatch": "Nobena datoteka v tem računalniku se ne ujema s tem.",
   "ownFileNoMatchDevice": "Nobena datoteka v tej napravi se ne ujema s tem.",
+  "ownFileNotMusic": "To ni datoteka iz glasbe v tem računalniku.",
+  "ownFileNotMusicDevice": "To ni datoteka iz glasbe v tej napravi.",
   "ownFileStandInNote": "Skladbe {title} ni bilo mogoče predvajati iz njenega toka, zato se namesto nje predvaja vaša datoteka v tem računalniku.",
   "ownFileStandInNoteDevice": "Skladbe {title} ni bilo mogoče predvajati iz njenega toka, zato se namesto nje predvaja vaša datoteka v tej napravi.",
   "ownFileTitle": "vaša datoteka skladbe {title}",

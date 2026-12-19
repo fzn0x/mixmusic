@@ -2938,6 +2938,8 @@
   "ownFileMenu": "Eigene Datei abspielen…",
   "ownFileNoMatch": "Keine Datei dieses Computers passt dazu.",
   "ownFileNoMatchDevice": "Keine Datei dieses Geräts passt dazu.",
+  "ownFileNotMusic": "Das ist keine Datei aus der Musik auf diesem Computer.",
+  "ownFileNotMusicDevice": "Das ist keine Datei aus der Musik auf diesem Gerät.",
   "ownFileStandInNote": "{title} konnte nicht vom Stream abgespielt werden, daher wird stattdessen eine Datei von dir auf diesem Computer abgespielt.",
   "ownFileStandInNoteDevice": "{title} konnte nicht vom Stream abgespielt werden, daher wird stattdessen eine Datei von dir auf diesem Gerät abgespielt.",
   "ownFileTitle": "deine eigene Datei von {title}",

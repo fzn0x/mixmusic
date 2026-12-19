@@ -2938,6 +2938,8 @@
   "ownFileMenu": "Reproducir mi propio archivo…",
   "ownFileNoMatch": "Ningún archivo de este equipo coincide con eso.",
   "ownFileNoMatchDevice": "Ningún archivo de este dispositivo coincide con eso.",
+  "ownFileNotMusic": "No es un archivo de la música de este equipo.",
+  "ownFileNotMusicDevice": "No es un archivo de la música de este dispositivo.",
   "ownFileStandInNote": "{title} no se pudo reproducir desde su transmisión, así que se reproduce en su lugar un archivo tuyo de este equipo.",
   "ownFileStandInNoteDevice": "{title} no se pudo reproducir desde su transmisión, así que se reproduce en su lugar un archivo tuyo de este dispositivo.",
   "ownFileTitle": "tu propio archivo de {title}",

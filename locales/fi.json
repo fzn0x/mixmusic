@@ -2938,6 +2938,8 @@
   "ownFileMenu": "Toista oma tiedostoni…",
   "ownFileNoMatch": "Mikään tämän tietokoneen tiedosto ei vastaa hakua.",
   "ownFileNoMatchDevice": "Mikään tämän laitteen tiedosto ei vastaa hakua.",
+  "ownFileNotMusic": "Se ei ole tämän tietokoneen musiikin tiedosto.",
+  "ownFileNotMusicDevice": "Se ei ole tämän laitteen musiikin tiedosto.",
   "ownFileStandInNote": "Kappaletta {title} ei voitu toistaa suoratoistona, joten sen sijaan soi tiedostosi tällä tietokoneella.",
   "ownFileStandInNoteDevice": "Kappaletta {title} ei voitu toistaa suoratoistona, joten sen sijaan soi tiedostosi tällä laitteella.",
   "ownFileTitle": "oma tiedostosi: {title}",

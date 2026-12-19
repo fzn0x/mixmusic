@@ -2938,6 +2938,8 @@
   "ownFileMenu": "Mijn eigen bestand afspelen…",
   "ownFileNoMatch": "Geen bestand op deze computer komt hiermee overeen.",
   "ownFileNoMatchDevice": "Geen bestand op dit apparaat komt hiermee overeen.",
+  "ownFileNotMusic": "Het is geen bestand van de muziek op deze computer.",
+  "ownFileNotMusicDevice": "Het is geen bestand van de muziek op dit apparaat.",
   "ownFileStandInNote": "{title} kon niet vanuit de stream worden afgespeeld, dus een bestand van jou op deze computer wordt in plaats daarvan afgespeeld.",
   "ownFileStandInNoteDevice": "{title} kon niet vanuit de stream worden afgespeeld, dus een bestand van jou op dit apparaat wordt in plaats daarvan afgespeeld.",
   "ownFileTitle": "je eigen bestand van {title}",

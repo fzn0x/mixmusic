@@ -2938,6 +2938,8 @@
   "ownFileMenu": "Mängi minu enda fail…",
   "ownFileNoMatch": "Ükski selle arvuti fail ei sobi sellega.",
   "ownFileNoMatchDevice": "Ükski selle seadme fail ei sobi sellega.",
+  "ownFileNotMusic": "See pole selle arvuti muusika fail.",
+  "ownFileNotMusicDevice": "See pole selle seadme muusika fail.",
   "ownFileStandInNote": "{title} ei saanud oma voost mängida, seega mängitakse selle asemel sinu fail sellest arvutist.",
   "ownFileStandInNoteDevice": "{title} ei saanud oma voost mängida, seega mängitakse selle asemel sinu fail sellest seadmest.",
   "ownFileTitle": "sinu enda fail loole {title}",

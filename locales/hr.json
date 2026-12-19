@@ -2938,6 +2938,8 @@
   "ownFileMenu": "Reproduciraj moju vlastitu datoteku…",
   "ownFileNoMatch": "Nijedna datoteka s ovog računala ne odgovara tome.",
   "ownFileNoMatchDevice": "Nijedna datoteka s ovog uređaja ne odgovara tome.",
+  "ownFileNotMusic": "To nije datoteka iz glazbe na ovom računalu.",
+  "ownFileNotMusicDevice": "To nije datoteka iz glazbe na ovom uređaju.",
   "ownFileStandInNote": "{title} nije se mogla reproducirati iz streama, pa se umjesto nje reproducira vaša datoteka na ovom računalu.",
   "ownFileStandInNoteDevice": "{title} nije se mogla reproducirati iz streama, pa se umjesto nje reproducira vaša datoteka na ovom uređaju.",
   "ownFileTitle": "vaša vlastita datoteka pjesme {title}",

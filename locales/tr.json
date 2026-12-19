@@ -2938,6 +2938,8 @@
   "ownFileMenu": "Kendi dosyamı çal…",
   "ownFileNoMatch": "Bu bilgisayardaki hiçbir dosya buna uymuyor.",
   "ownFileNoMatchDevice": "Bu cihazdaki hiçbir dosya buna uymuyor.",
+  "ownFileNotMusic": "Bu, bu bilgisayardaki müziğin bir dosyası değil.",
+  "ownFileNotMusicDevice": "Bu, bu cihazdaki müziğin bir dosyası değil.",
   "ownFileStandInNote": "{title} akışından çalınamadı, bu yüzden onun yerine bu bilgisayardaki dosyanız çalıyor.",
   "ownFileStandInNoteDevice": "{title} akışından çalınamadı, bu yüzden onun yerine bu cihazdaki dosyanız çalıyor.",
   "ownFileTitle": "{title} için kendi dosyanız",

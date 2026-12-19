@@ -2937,6 +2937,8 @@
   "ownFileMenu": "I-play ang sarili kong file…",
   "ownFileNoMatch": "Walang file sa computer na ito na tumutugma doon.",
   "ownFileNoMatchDevice": "Walang file sa device na ito na tumutugma doon.",
+  "ownFileNotMusic": "Hindi ito file ng musika sa computer na ito.",
+  "ownFileNotMusicDevice": "Hindi ito file ng musika sa device na ito.",
   "ownFileStandInNote": "Hindi na-play ang {title} mula sa stream nito, kaya isang file mo sa computer na ito ang ipe-play bilang kapalit.",
   "ownFileStandInNoteDevice": "Hindi na-play ang {title} mula sa stream nito, kaya isang file mo sa device na ito ang ipe-play bilang kapalit.",
   "ownFileTitle": "sarili mong file ng {title}",

@@ -2938,6 +2938,8 @@
   "ownFileMenu": "پخش فایل خودم…",
   "ownFileNoMatch": "هیچ فایلی از این رایانه با آن جور نیست.",
   "ownFileNoMatchDevice": "هیچ فایلی از این دستگاه با آن جور نیست.",
+  "ownFileNotMusic": "این فایلی از موسیقی روی این رایانه نیست.",
+  "ownFileNotMusicDevice": "این فایلی از موسیقی روی این دستگاه نیست.",
   "ownFileStandInNote": "{title} از جریان خود پخش نشد، پس به‌جای آن فایلی از شما در این رایانه پخش می‌شود.",
   "ownFileStandInNoteDevice": "{title} از جریان خود پخش نشد، پس به‌جای آن فایلی از شما در این دستگاه پخش می‌شود.",
   "ownFileTitle": "فایل خودتان از {title}",

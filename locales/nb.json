@@ -2938,6 +2938,8 @@
   "ownFileMenu": "Spill min egen fil…",
   "ownFileNoMatch": "Ingen fil på denne datamaskinen samsvarer med det.",
   "ownFileNoMatchDevice": "Ingen fil på denne enheten samsvarer med det.",
+  "ownFileNotMusic": "Det er ikke en fil fra musikken på denne datamaskinen.",
+  "ownFileNotMusicDevice": "Det er ikke en fil fra musikken på denne enheten.",
   "ownFileStandInNote": "{title} kunne ikke spilles fra strømmen, så en fil av deg på denne datamaskinen spilles i stedet.",
   "ownFileStandInNoteDevice": "{title} kunne ikke spilles fra strømmen, så en fil av deg på denne enheten spilles i stedet.",
   "ownFileTitle": "din egen fil av {title}",

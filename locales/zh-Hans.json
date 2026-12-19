@@ -2940,6 +2940,8 @@
   "ownFileMenu": "播放我自己的文件…",
   "ownFileNoMatch": "这台电脑上没有与之匹配的文件。",
   "ownFileNoMatchDevice": "这台设备上没有与之匹配的文件。",
+  "ownFileNotMusic": "这不是这台电脑上音乐中的文件。",
+  "ownFileNotMusicDevice": "这不是这台设备上音乐中的文件。",
   "ownFileStandInNote": "{title} 无法从其音频流播放，因此改为播放你在这台电脑上的一个文件。",
   "ownFileStandInNoteDevice": "{title} 无法从其音频流播放，因此改为播放你在这台设备上的一个文件。",
   "ownFileTitle": "{title} 的自有文件",

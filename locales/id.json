@@ -2938,6 +2938,8 @@
   "ownFileMenu": "Putar file saya sendiri…",
   "ownFileNoMatch": "Tidak ada file di komputer ini yang cocok.",
   "ownFileNoMatchDevice": "Tidak ada file di perangkat ini yang cocok.",
+  "ownFileNotMusic": "Ini bukan file dari musik di komputer ini.",
+  "ownFileNotMusicDevice": "Ini bukan file dari musik di perangkat ini.",
   "ownFileStandInNote": "{title} tidak dapat diputar dari stream-nya, jadi file milik Anda di komputer ini diputar sebagai gantinya.",
   "ownFileStandInNoteDevice": "{title} tidak dapat diputar dari stream-nya, jadi file milik Anda di perangkat ini diputar sebagai gantinya.",
   "ownFileTitle": "file Anda sendiri untuk {title}",

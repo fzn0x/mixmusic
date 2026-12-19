@@ -2938,6 +2938,8 @@
   "ownFileMenu": "Atskaņot manu failu…",
   "ownFileNoMatch": "Šajā datorā nav faila, kas atbilstu tam.",
   "ownFileNoMatchDevice": "Šajā ierīcē nav faila, kas atbilstu tam.",
+  "ownFileNotMusic": "Tas nav šī datora mūzikas fails.",
+  "ownFileNotMusicDevice": "Tas nav šīs ierīces mūzikas fails.",
   "ownFileStandInNote": "Dziesmu {title} neizdevās atskaņot no tās straumes, tāpēc skan tavs fails šajā datorā.",
   "ownFileStandInNoteDevice": "Dziesmu {title} neizdevās atskaņot no tās straumes, tāpēc skan tavs fails šajā ierīcē.",
   "ownFileTitle": "tavs fails dziesmai {title}",

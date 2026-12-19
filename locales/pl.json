@@ -2938,6 +2938,8 @@
   "ownFileMenu": "Odtwórz mój własny plik…",
   "ownFileNoMatch": "Żaden plik na tym komputerze do tego nie pasuje.",
   "ownFileNoMatchDevice": "Żaden plik na tym urządzeniu do tego nie pasuje.",
+  "ownFileNotMusic": "To nie jest plik z muzyki na tym komputerze.",
+  "ownFileNotMusicDevice": "To nie jest plik z muzyki na tym urządzeniu.",
   "ownFileStandInNote": "Piosenki {title} nie udało się odtworzyć z jej strumienia, więc odtwarzany jest Twój plik na tym komputerze.",
   "ownFileStandInNoteDevice": "Piosenki {title} nie udało się odtworzyć z jej strumienia, więc odtwarzany jest Twój plik na tym urządzeniu.",
   "ownFileTitle": "twój własny plik: {title}",

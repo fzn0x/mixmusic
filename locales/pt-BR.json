@@ -2938,6 +2938,8 @@
   "ownFileMenu": "Tocar meu próprio arquivo…",
   "ownFileNoMatch": "Nenhum arquivo deste computador corresponde a isso.",
   "ownFileNoMatchDevice": "Nenhum arquivo deste dispositivo corresponde a isso.",
+  "ownFileNotMusic": "Não é um arquivo das músicas deste computador.",
+  "ownFileNotMusicDevice": "Não é um arquivo das músicas deste dispositivo.",
   "ownFileStandInNote": "{title} não pôde tocar pelo stream, então um arquivo seu neste computador toca no lugar.",
   "ownFileStandInNoteDevice": "{title} não pôde tocar pelo stream, então um arquivo seu neste dispositivo toca no lugar.",
   "ownFileTitle": "seu próprio arquivo de {title}",

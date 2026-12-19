@@ -2938,6 +2938,8 @@
   "ownFileMenu": "Phát tệp của riêng tôi…",
   "ownFileNoMatch": "Không có tệp nào trên máy tính này khớp với nội dung đó.",
   "ownFileNoMatchDevice": "Không có tệp nào trên thiết bị này khớp với nội dung đó.",
+  "ownFileNotMusic": "Đây không phải là một tệp nhạc trên máy tính này.",
+  "ownFileNotMusicDevice": "Đây không phải là một tệp nhạc trên thiết bị này.",
   "ownFileStandInNote": "Không phát được {title} từ luồng phát của nó, nên một tệp của bạn trên máy tính này được phát thay thế.",
   "ownFileStandInNoteDevice": "Không phát được {title} từ luồng phát của nó, nên một tệp của bạn trên thiết bị này được phát thay thế.",
   "ownFileTitle": "tệp riêng của bạn cho {title}",

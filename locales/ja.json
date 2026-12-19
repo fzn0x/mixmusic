@@ -2938,6 +2938,8 @@
   "ownFileMenu": "自分のファイルを再生…",
   "ownFileNoMatch": "このコンピューターに一致するファイルはありません。",
   "ownFileNoMatchDevice": "このデバイスに一致するファイルはありません。",
+  "ownFileNotMusic": "このコンピューター上の音楽のファイルではありません。",
+  "ownFileNotMusicDevice": "このデバイス上の音楽のファイルではありません。",
   "ownFileStandInNote": "{title}をストリームから再生できなかったため、代わりにこのコンピューターにあるあなたのファイルを再生します。",
   "ownFileStandInNoteDevice": "{title}をストリームから再生できなかったため、代わりにこのデバイスにあるあなたのファイルを再生します。",
   "ownFileTitle": "{title}の自分のファイル",

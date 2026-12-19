@@ -2938,6 +2938,8 @@
   "ownFileMenu": "Reproduzir o meu próprio ficheiro…",
   "ownFileNoMatch": "Nenhum ficheiro deste computador corresponde a isso.",
   "ownFileNoMatchDevice": "Nenhum ficheiro deste dispositivo corresponde a isso.",
+  "ownFileNotMusic": "Não é um ficheiro das músicas deste computador.",
+  "ownFileNotMusicDevice": "Não é um ficheiro das músicas deste dispositivo.",
   "ownFileStandInNote": "Não foi possível reproduzir {title} a partir da transmissão, por isso é reproduzido um ficheiro seu neste computador.",
   "ownFileStandInNoteDevice": "Não foi possível reproduzir {title} a partir da transmissão, por isso é reproduzido um ficheiro seu neste dispositivo.",
   "ownFileTitle": "o seu próprio ficheiro de {title}",

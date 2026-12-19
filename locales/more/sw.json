@@ -2937,6 +2937,8 @@
   "ownFileMenu": "Cheza faili yangu mwenyewe…",
   "ownFileNoMatch": "Hakuna faili ya kompyuta hii inayolingana na hiyo.",
   "ownFileNoMatchDevice": "Hakuna faili ya kifaa hiki inayolingana na hiyo.",
+  "ownFileNotMusic": "Hili si faili la muziki ulio kwenye kompyuta hii.",
+  "ownFileNotMusicDevice": "Hili si faili la muziki ulio kwenye kifaa hiki.",
   "ownFileStandInNote": "{title} haikuweza kuchezwa kutoka kwenye mtiririko wake, kwa hivyo faili yako kwenye kompyuta hii inachezwa badala yake.",
   "ownFileStandInNoteDevice": "{title} haikuweza kuchezwa kutoka kwenye mtiririko wake, kwa hivyo faili yako kwenye kifaa hiki inachezwa badala yake.",
   "ownFileTitle": "faili yako mwenyewe ya {title}",

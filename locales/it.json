@@ -2938,6 +2938,8 @@
   "ownFileMenu": "Riproduci il mio file…",
   "ownFileNoMatch": "Nessun file di questo computer corrisponde.",
   "ownFileNoMatchDevice": "Nessun file di questo dispositivo corrisponde.",
+  "ownFileNotMusic": "Non è un file della musica su questo computer.",
+  "ownFileNotMusicDevice": "Non è un file della musica su questo dispositivo.",
   "ownFileStandInNote": "{title} non è stato riprodotto dal suo stream, quindi al suo posto viene riprodotto un tuo file di questo computer.",
   "ownFileStandInNoteDevice": "{title} non è stato riprodotto dal suo stream, quindi al suo posto viene riprodotto un tuo file di questo dispositivo.",
   "ownFileTitle": "il tuo file di {title}",

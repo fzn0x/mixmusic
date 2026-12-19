@@ -2938,6 +2938,8 @@
   "ownFileMenu": "השמעת הקובץ שלי…",
   "ownFileNoMatch": "אין קובץ במחשב הזה שמתאים לזה.",
   "ownFileNoMatchDevice": "אין קובץ במכשיר הזה שמתאים לזה.",
+  "ownFileNotMusic": "זה לא קובץ מהמוזיקה במחשב הזה.",
+  "ownFileNotMusicDevice": "זה לא קובץ מהמוזיקה במכשיר הזה.",
   "ownFileStandInNote": "לא ניתן היה להשמיע את {title} מהזרם שלו, ולכן קובץ שלך שבמחשב הזה מושמע במקומו.",
   "ownFileStandInNoteDevice": "לא ניתן היה להשמיע את {title} מהזרם שלו, ולכן קובץ שלך שבמכשיר הזה מושמע במקומו.",
   "ownFileTitle": "הקובץ שלך של {title}",

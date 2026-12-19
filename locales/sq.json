@@ -2938,6 +2938,8 @@
   "ownFileMenu": "Luaj skedarin tim…",
   "ownFileNoMatch": "Asnjë skedar i këtij kompjuteri nuk përputhet me këtë.",
   "ownFileNoMatchDevice": "Asnjë skedar i kësaj pajisjeje nuk përputhet me këtë.",
+  "ownFileNotMusic": "Ky nuk është një skedar i muzikës në këtë kompjuter.",
+  "ownFileNotMusicDevice": "Ky nuk është një skedar i muzikës në këtë pajisje.",
   "ownFileStandInNote": "{title} nuk u luajt dot nga transmetimi i saj, ndaj luhet në vend të saj një skedar juaji në këtë kompjuter.",
   "ownFileStandInNoteDevice": "{title} nuk u luajt dot nga transmetimi i saj, ndaj luhet në vend të saj një skedar juaji në këtë pajisje.",
   "ownFileTitle": "skedari juaj për {title}",

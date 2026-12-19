@@ -2938,6 +2938,8 @@
   "ownFileMenu": "تشغيل ملفي الخاص…",
   "ownFileNoMatch": "لا يوجد ملف في هذا الكمبيوتر يطابق ذلك.",
   "ownFileNoMatchDevice": "لا يوجد ملف في هذا الجهاز يطابق ذلك.",
+  "ownFileNotMusic": "هذا ليس ملفًا من الموسيقى على هذا الكمبيوتر.",
+  "ownFileNotMusicDevice": "هذا ليس ملفًا من الموسيقى على هذا الجهاز.",
   "ownFileStandInNote": "تعذّر تشغيل {title} من بثها، لذا يُشغَّل بدلًا منها ملف لك على هذا الكمبيوتر.",
   "ownFileStandInNoteDevice": "تعذّر تشغيل {title} من بثها، لذا يُشغَّل بدلًا منها ملف لك على هذا الجهاز.",
   "ownFileTitle": "ملفك الخاص بأغنية {title}",

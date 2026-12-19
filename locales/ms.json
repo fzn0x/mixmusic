@@ -2938,6 +2938,8 @@
   "ownFileMenu": "Main fail saya sendiri…",
   "ownFileNoMatch": "Tiada fail pada komputer ini yang sepadan.",
   "ownFileNoMatchDevice": "Tiada fail pada peranti ini yang sepadan.",
+  "ownFileNotMusic": "Ini bukan fail daripada muzik pada komputer ini.",
+  "ownFileNotMusicDevice": "Ini bukan fail daripada muzik pada peranti ini.",
   "ownFileStandInNote": "{title} tidak dapat dimainkan daripada strimnya, jadi fail anda pada komputer ini dimainkan sebagai ganti.",
   "ownFileStandInNoteDevice": "{title} tidak dapat dimainkan daripada strimnya, jadi fail anda pada peranti ini dimainkan sebagai ganti.",
   "ownFileTitle": "fail anda sendiri untuk {title}",

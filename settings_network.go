@@ -123,14 +123,14 @@ func (s *shell) proxyRows(c *ui.Context) {
 		keyboard(in, fieldCode).Placeholder(locales.NetworkOptional()).Width(200).Label(locales.NetworkUser())
 	}, "proxy user name sign in login authentication")
 	s.proxyPasswordRow(c)
-	s.row(c, locales.NetworkBypass(), locales.NetworkBypassDesc(), func() {
+	s.row(c, locales.NetworkBypass(), deviceWords(locales.NetworkBypassDesc, locales.NetworkBypassDescDevice), func() {
 		in, _ := s.settingInput(c, proxyBypassKey, s.set.ProxyBypass, func(v string) {
 			s.set.ProxyBypass = v
 			s.save()
 		})
 		keyboard(in, fieldCode).Placeholder(settings.DefaultProxyBypass).Width(260).Label(locales.NetworkBypass())
 	}, "proxy bypass exceptions direct local network no_proxy")
-	s.row(c, locales.NetworkDirectStreams(), locales.NetworkDirectStreamsDesc(), func() {
+	s.row(c, locales.NetworkDirectStreams(), deviceWords(locales.NetworkDirectStreamsDesc, locales.NetworkDirectStreamsDescDevice), func() {
 		if s.switchOf(c.Key("proxy-direct-streams"), &s.set.ProxyDirectStreams).Label(locales.NetworkDirectStreams()).Changed() {
 			s.save()
 		}
@@ -141,11 +141,11 @@ func (s *shell) proxyRows(c *ui.Context) {
 func proxyModeAbout(mode string) string {
 	switch mode {
 	case settings.ProxyNone:
-		return locales.NetworkProxyNoneDesc()
+		return deviceWords(locales.NetworkProxyNoneDesc, locales.NetworkProxyNoneDescDevice)
 	case settings.ProxyManual:
-		return locales.NetworkProxyManualDesc()
+		return deviceWords(locales.NetworkProxyManualDesc, locales.NetworkProxyManualDescDevice)
 	}
-	return locales.NetworkProxySystemDesc()
+	return deviceWords(locales.NetworkProxySystemDesc, locales.NetworkProxySystemDescDevice)
 }
 
 // webProxyNote tells how the web pages, as Google's sign-in, take the
@@ -341,7 +341,7 @@ var ipVersions = []string{settings.IPAutomatic, settings.IPv4Only, settings.IPv6
 // ipVersionRow chooses the version of IP MixMusic connects over.
 func (s *shell) ipVersionRow(c *ui.Context) {
 	v := max(slices.Index(ipVersions, s.set.IPVersion), 0)
-	s.row(c, locales.NetworkIPVersion(), locales.NetworkIPVersionDesc(), func() {
+	s.row(c, locales.NetworkIPVersion(), deviceWords(locales.NetworkIPVersionDesc, locales.NetworkIPVersionDescDevice), func() {
 		if s.segmented(c, "ip-version", locales.NetworkIPVersion(), &v,
 			locales.NetworkIPAutomatic(), locales.NetworkIPv4Only(), locales.NetworkIPv6Only()) {
 			s.set.IPVersion = ipVersions[v]
@@ -368,7 +368,7 @@ const dohAddressKey = "doh-address"
 func (s *shell) dohRows(c *ui.Context) {
 	names := dohNames()
 	chosen := names[max(slices.Index(settings.DoHChoices, s.set.DoH), 0)]
-	s.row(c, locales.NetworkDoH(), locales.NetworkDoHDesc(), func() {
+	s.row(c, locales.NetworkDoH(), deviceWords(locales.NetworkDoHDesc, locales.NetworkDoHDescDevice), func() {
 		if s.selectOf(c.Key("doh"), &chosen, names).Width(160).Label(locales.NetworkDoH()).Changed() {
 			s.set.DoH = settings.DoHChoices[max(slices.Index(names, chosen), 0)]
 			s.save()

@@ -6398,7 +6398,7 @@
   },
   "errorDoHFailed": "the DNS-over-HTTPS resolver {resolver} could not look the name up",
   "@errorDoHFailed": {
-    "description": "Why a request failed, as a toast, in a page's error, in Test connection's result after a capital, or as {error} of playerCouldntPlay: the DNS-over-HTTPS resolver chosen in Settings › Desktop › Network failed, and MixMusic doesn't fall back to the system's DNS. {resolver} is the resolver's name, as Cloudflare, or the host of a custom one.",
+    "description": "Why a request failed, as a toast, in a page's error, in Test connection's result after a capital, or as {error} of playerCouldntPlay: the DNS-over-HTTPS resolver chosen in the Network group of settings failed, and MixMusic doesn't fall back to the system's DNS. {resolver} is the resolver's name, as Cloudflare, or the host of a custom one.",
     "placeholders": {
       "resolver": {
         "type": "String",
@@ -12074,15 +12074,15 @@
   "nativeCrashTitle": "mixmusic quit unexpectedly",
   "networkAddress": "Address",
   "@networkAddress": {
-    "description": "Settings › Desktop › Network, under Proxy's Manual: the title of the row, and the label of the field, that takes the proxy's address."
+    "description": "The Network group of settings, under Proxy's Manual: the title of the row, and the label of the field, that takes the proxy's address."
   },
   "networkAddressDesc": "The proxy MixMusic connects through: an empty field connects directly. A proxy sees every address MixMusic reaches, so a free one you don't know may be unsafe.",
   "@networkAddressDesc": {
-    "description": "Under networkAddress, in Settings › Desktop › Network."
+    "description": "Under networkAddress, in the Network group of settings."
   },
   "networkAddressInvalid": "Not a proxy's address: write one as {first} or {second}, with a host and a port from 1 to 65535, in at most 200 characters, with no spaces, path, query or fragment.",
   "@networkAddressInvalid": {
-    "description": "Under the address field of Settings › Desktop › Network as one types an address that isn't a proxy's, and as a toast when it isn't saved. {first} and {second} are example addresses, which stay as they are.",
+    "description": "Under the address field of the Network group of settings as one types an address that isn't a proxy's, and as a toast when it isn't saved. {first} and {second} are example addresses, which stay as they are.",
     "placeholders": {
       "first": {
         "type": "String",
@@ -12096,31 +12096,39 @@
   },
   "networkBypass": "Bypass",
   "@networkBypass": {
-    "description": "Settings › Desktop › Network, under Proxy's Manual: the title of the row, and the label of the field, of the addresses that don't take the proxy."
+    "description": "The Network group of settings, under Proxy's Manual: the title of the row, and the label of the field, of the addresses that don't take the proxy."
   },
   "networkBypassDesc": "The addresses that connect directly, separated by semicolons, as Windows writes them: <local> for the names without a dot, *.example.com, 10.0.0.0/8 or host:port. Casting and remote control never take the proxy.",
   "@networkBypassDesc": {
-    "description": "Under networkBypass. Keep <local>, *.example.com, 10.0.0.0/8 and host:port as they are written."
+    "description": "On a computer, under networkBypass. Keep <local>, *.example.com, 10.0.0.0/8 and host:port as they are written."
+  },
+  "networkBypassDescDevice": "The addresses that connect directly, separated by semicolons: <local> for the names without a dot, *.example.com, 10.0.0.0/8 or host:port. Casting and remote control never take the proxy.",
+  "@networkBypassDescDevice": {
+    "description": "Under networkBypass, on a phone, a tablet or a TV. Keep <local>, *.example.com, 10.0.0.0/8 and host:port as they are written."
   },
   "networkDirectStreams": "Streams connect directly",
   "@networkDirectStreams": {
-    "description": "Settings › Desktop › Network, under Proxy's Manual: the title of a switch, off at first."
+    "description": "The Network group of settings, under Proxy's Manual: the title of a switch, off at first."
   },
   "networkDirectStreamsDesc": "yt-dlp, the player's requests and the audio skip the proxy together, as a stream found from one address may be refused from another.",
   "@networkDirectStreamsDesc": {
-    "description": "Under networkDirectStreams. yt-dlp is a program's name."
+    "description": "On a computer, under networkDirectStreams. yt-dlp is a program's name."
+  },
+  "networkDirectStreamsDescDevice": "The player's requests and the audio skip the proxy together, as a stream found from one address may be refused from another.",
+  "@networkDirectStreamsDescDevice": {
+    "description": "Under networkDirectStreams, on a phone, a tablet or a TV."
   },
   "networkDoH": "DNS over HTTPS",
   "@networkDoH": {
-    "description": "Settings › Desktop › Network: the title of the row that chooses the resolver MixMusic looks names up with, off or one of four or a custom one, and the label of its list."
+    "description": "The Network group of settings: the title of the row that chooses the resolver MixMusic looks names up with, off or one of four or a custom one, and the label of its list."
   },
   "networkDoHAddressDesc": "The resolver's address, https://…/dns-query. Its own name is looked up through the system's DNS.",
   "@networkDoHAddressDesc": {
-    "description": "Under the address field of Settings › Desktop › Network, shown when DNS over HTTPS is Custom. \"https://…/dns-query\" stays as it is."
+    "description": "Under the address field of the Network group of settings, shown when DNS over HTTPS is Custom. \"https://…/dns-query\" stays as it is."
   },
   "networkDoHAddressInvalid": "Not a resolver's address: write one as {example}, starting with https://, in at most 300 characters, with no spaces, user name, query or fragment.",
   "@networkDoHAddressInvalid": {
-    "description": "Under the custom DNS-over-HTTPS address field of Settings › Desktop › Network as one types an address that isn't a resolver's, and as a toast when it isn't saved. {example} is an example address, which stays as it is.",
+    "description": "Under the custom DNS-over-HTTPS address field of the Network group of settings as one types an address that isn't a resolver's, and as a toast when it isn't saved. {example} is an example address, which stays as it is.",
     "placeholders": {
       "example": {
         "type": "String",
@@ -12130,27 +12138,35 @@
   },
   "networkDoHDesc": "Looks up the names MixMusic connects to with this resolver, which sees every one of them, instead of the system's DNS. It applies to every request from the next connection; yt-dlp and web pages keep the system's DNS. It helps where a network blocks names by DNS, not where a service limits a country.",
   "@networkDoHDesc": {
-    "description": "Under networkDoH. \"yt-dlp\" stays as it is."
+    "description": "On a computer, under networkDoH. \"yt-dlp\" stays as it is."
+  },
+  "networkDoHDescDevice": "Looks up the names MixMusic connects to with this resolver, which sees every one of them, instead of the system's DNS. It applies to every request from the next connection; web pages keep the system's DNS. It helps where a network blocks names by DNS, not where a service limits a country.",
+  "@networkDoHDescDevice": {
+    "description": "Under networkDoH, on a phone, a tablet or a TV."
   },
   "networkIPAutomatic": "Automatic",
   "@networkIPAutomatic": {
-    "description": "Settings › Desktop › Network › IP version: the segment that takes both IPv4 and IPv6, as at first."
+    "description": "The Network group of settings › IP version: the segment that takes both IPv4 and IPv6, as at first."
   },
   "networkIPVersion": "IP version",
   "@networkIPVersion": {
-    "description": "Settings › Desktop › Network: the title of the row that chooses IPv4, IPv6 or both."
+    "description": "The Network group of settings: the title of the row that chooses IPv4, IPv6 or both."
   },
   "networkIPVersionDesc": "For every request and yt-dlp, from the next connection. IPv4 only or IPv6 only helps where the other is broken.",
   "@networkIPVersionDesc": {
-    "description": "Under networkIPVersion. \"IPv4 only\" and \"IPv6 only\" are networkIPv4Only and networkIPv6Only."
+    "description": "On a computer, under networkIPVersion. \"IPv4 only\" and \"IPv6 only\" are networkIPv4Only and networkIPv6Only."
+  },
+  "networkIPVersionDescDevice": "For every request, from the next connection. IPv4 only or IPv6 only helps where the other is broken.",
+  "@networkIPVersionDescDevice": {
+    "description": "Under networkIPVersion, on a phone, a tablet or a TV. \"IPv4 only\" and \"IPv6 only\" are networkIPv4Only and networkIPv6Only."
   },
   "networkIPv4Only": "IPv4 only",
   "@networkIPv4Only": {
-    "description": "Settings › Desktop › Network › IP version: a segment."
+    "description": "The Network group of settings › IP version: a segment."
   },
   "networkIPv6Only": "IPv6 only",
   "@networkIPv6Only": {
-    "description": "Settings › Desktop › Network › IP version: a segment."
+    "description": "The Network group of settings › IP version: a segment."
   },
   "networkOptional": "optional",
   "@networkOptional": {
@@ -12190,35 +12206,47 @@
   },
   "networkProxy": "Proxy",
   "@networkProxy": {
-    "description": "Settings › Desktop › Network: the title of the row that chooses System, No proxy or Manual."
+    "description": "The Network group of settings: the title of the row that chooses System, No proxy or Manual."
   },
   "networkProxyManual": "Manual",
   "@networkProxyManual": {
-    "description": "Settings › Desktop › Network › Proxy: the segment of a proxy of one's own, whose address the rows under it take."
+    "description": "The Network group of settings › Proxy: the segment of a proxy of one's own, whose address the rows under it take."
   },
   "networkProxyManualDesc": "Connects through the proxy below, whatever your system's settings or HTTPS_PROXY name, from the next request on.",
   "@networkProxyManualDesc": {
-    "description": "Under networkProxy while Manual is chosen. HTTPS_PROXY is the name of a variable of the environment, which stays as it is."
+    "description": "On a computer, under networkProxy while Manual is chosen. HTTPS_PROXY is the name of a variable of the environment, which stays as it is."
+  },
+  "networkProxyManualDescDevice": "Connects through the proxy below, whatever your device's settings name, from the next request on.",
+  "@networkProxyManualDescDevice": {
+    "description": "Under networkProxy while Manual is chosen, on a phone, a tablet or a TV."
   },
   "networkProxyNone": "No proxy",
   "@networkProxyNone": {
-    "description": "Settings › Desktop › Network › Proxy: the segment that connects directly."
+    "description": "The Network group of settings › Proxy: the segment that connects directly."
   },
   "networkProxyNoneDesc": "Connects directly, whatever your system's settings or HTTPS_PROXY name, from the next request on.",
   "@networkProxyNoneDesc": {
-    "description": "Under networkProxy while No proxy is chosen. HTTPS_PROXY stays as it is."
+    "description": "On a computer, under networkProxy while No proxy is chosen. HTTPS_PROXY stays as it is."
+  },
+  "networkProxyNoneDescDevice": "Connects directly, whatever your device's settings name, from the next request on.",
+  "@networkProxyNoneDescDevice": {
+    "description": "Under networkProxy while No proxy is chosen, on a phone, a tablet or a TV."
   },
   "networkProxySystem": "System",
   "@networkProxySystem": {
-    "description": "Settings › Desktop › Network › Proxy: the segment that follows the system's proxy settings, as at first."
+    "description": "The Network group of settings › Proxy: the segment that follows the system's proxy settings, as at first."
   },
   "networkProxySystemDesc": "Connects through the proxy that HTTPS_PROXY and the like name, else the one of your system's settings, as browsers do.",
   "@networkProxySystemDesc": {
-    "description": "Under networkProxy while System is chosen. HTTPS_PROXY stays as it is."
+    "description": "On a computer, under networkProxy while System is chosen. HTTPS_PROXY stays as it is."
+  },
+  "networkProxySystemDescDevice": "Connects through the proxy of your device's settings, as browsers do.",
+  "@networkProxySystemDescDevice": {
+    "description": "Under networkProxy while System is chosen, on a phone, a tablet or a TV."
   },
   "networkTest": "Test connection",
   "@networkTest": {
-    "description": "Settings › Desktop › Network: the title of the row that asks YouTube Music through the proxy, and what screen readers say of its button."
+    "description": "The Network group of settings: the title of the row that asks YouTube Music through the proxy, and what screen readers say of its button."
   },
   "networkTestButton": "test",
   "@networkTestButton": {
@@ -12288,7 +12316,7 @@
   },
   "networkType": "Type of proxy",
   "@networkType": {
-    "description": "What screen readers say of the list beside the address of Settings › Desktop › Network, whose items are HTTP, HTTPS, SOCKS4, SOCKS4a, SOCKS5 and SOCKS5h."
+    "description": "What screen readers say of the list beside the address of the Network group of settings, whose items are HTTP, HTTPS, SOCKS4, SOCKS4a, SOCKS5 and SOCKS5h."
   },
   "networkUser": "User name",
   "@networkUser": {

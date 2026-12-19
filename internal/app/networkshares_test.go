@@ -10,6 +10,7 @@ import (
 	"net/netip"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"sync/atomic"
@@ -29,25 +30,43 @@ import (
 // The songs here are made up, as in localfiles_test.go.
 
 // shareServer is a WebDAV server of the test's that takes alice's sign-in
-// with sesame alone, its files in memory under /dav/: of the
-// Nextcloud kind when nextcloud is set, at remote.php/dav/files/alice/,
-// with its pages elsewhere. gets counts the GETs of its files.
+// with sesame alone, its files in memory under /dav/: of the Nextcloud
+// kind when nextcloud is set, at remote.php/dav/files/alice/, with its
+// pages elsewhere. gets counts the GETs of its files, and signed the
+// requests with a sign-in; while down is set, it drops each request, and
+// while noSizes is, its listings tell no sizes.
 type shareServer struct {
 	*httptest.Server
-	fs   xwebdav.FileSystem
-	gets atomic.Int32
+	fs            xwebdav.FileSystem
+	gets, signed  atomic.Int32
+	down, noSizes atomic.Bool
 }
 
 func newShareServer(t *testing.T, nextcloud bool) *shareServer {
 	t.Helper()
-	s := &shareServer{fs: xwebdav.NewMemFS()}
-	prefix := "/dav"
 	if nextcloud {
-		prefix = "/cloud/remote.php/dav/files/alice"
+		return newShareServerAt(t, "/cloud/remote.php/dav/files/alice")
 	}
-	dav := &xwebdav.Handler{Prefix: prefix, FileSystem: s.fs, LockSystem: xwebdav.NewMemLS()}
+	return newShareServerAt(t, "/dav")
+}
+
+// newShareServerAt is newShareServer of the folders at prefixes, each
+// holding the same files.
+func newShareServerAt(t *testing.T, prefixes ...string) *shareServer {
+	t.Helper()
+	s := &shareServer{fs: xwebdav.NewMemFS()}
+	locks := xwebdav.NewMemLS()
 	s.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if !strings.HasPrefix(r.URL.Path, prefix+"/") {
+		if s.down.Load() {
+			panic(http.ErrAbortHandler)
+		}
+		// Each request dials anew, as a check of where it dials needs.
+		w.Header().Set("Connection", "close")
+		if _, _, ok := r.BasicAuth(); ok {
+			s.signed.Add(1)
+		}
+		i := slices.IndexFunc(prefixes, func(p string) bool { return strings.HasPrefix(r.URL.Path, p+"/") })
+		if i < 0 {
 			io.WriteString(w, "<html>the server's pages</html>")
 			return
 		}
@@ -57,6 +76,16 @@ func newShareServer(t *testing.T, nextcloud bool) *shareServer {
 		}
 		if r.Method == http.MethodGet {
 			s.gets.Add(1)
+		}
+		dav := &xwebdav.Handler{Prefix: prefixes[i], FileSystem: s.fs, LockSystem: locks}
+		if r.Method == "PROPFIND" && s.noSizes.Load() {
+			rec := httptest.NewRecorder()
+			dav.ServeHTTP(rec, r)
+			body := regexp.MustCompile(`<D:getcontentlength>[^<]*</D:getcontentlength>`).ReplaceAllString(rec.Body.String(), "")
+			w.Header().Set("Content-Type", rec.Header().Get("Content-Type"))
+			w.WriteHeader(rec.Code)
+			io.WriteString(w, body)
+			return
 		}
 		dav.ServeHTTP(w, r)
 	}))
@@ -319,5 +348,54 @@ func TestShareProblemWords(t *testing.T) {
 	}
 	if got := ShareProblemWords(localfiles.ProblemPlain, "nas.local"); got != locales.ServerErrorPlain() {
 		t.Errorf("plain http says %q", got)
+	}
+}
+
+// testFLAC is the test FLAC file.
+func testFLAC(t *testing.T) []byte {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join("..", "..", "flac", "testdata", "stereo-16.flac"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return data
+}
+
+// TestNetworkSharePlainRoams dials a share of plain http only at an
+// address of the local network, as its name resolves for each
+// connection: once it resolves elsewhere, as on another network, no
+// request goes, with the password or without, and the folder says why;
+// and never through a proxy, which would read the password.
+func TestNetworkSharePlainRoams(t *testing.T) {
+	srv := newShareServer(t, false)
+	srv.put(t, "music/Gulls/03 Gulls at Noon.flac", testFLAC(t))
+	a, _ := shareApp(t)
+	var moved atomic.Bool
+	a.shares.resolve = func(context.Context, string) ([]netip.Addr, error) {
+		if moved.Load() {
+			return []netip.Addr{netip.MustParseAddr("93.184.215.14")}, nil
+		}
+		return []netip.Addr{netip.MustParseAddr("127.0.0.1")}, nil
+	}
+	_, port, _ := strings.Cut(strings.TrimPrefix(srv.URL, "http://"), ":")
+	a.startLocalFiles()
+	addShare(t, a, "http://nas.test:"+port+"/dav/music", "03 Gulls at Noon")
+	gulls := shareTrack(t, a, "03 Gulls at Noon")
+
+	moved.Store(true)
+	signed := srv.signed.Load()
+	scanned(t, a)
+	l := &LocalFiles{a}
+	if got := l.ShareProblem(gulls.ID); got != locales.ServerErrorPlain() {
+		t.Errorf("ShareProblem = %q, want the words of plain http", got)
+	}
+	if _, err := a.openNative(shareCtx(t), schemeURL(streamScheme)+"share/"+strings.TrimPrefix(gulls.ID, "file:"), func() bool { return false }); err == nil {
+		t.Error("the track opened at an address off the local network")
+	}
+	if n := srv.signed.Load() - signed; n != 0 {
+		t.Errorf("%d requests with the password went once the name resolved off the local network", n)
+	}
+	if tr, ok := a.shareTransport("http://nas.test/").(*http.Transport); !ok || tr.Proxy != nil {
+		t.Error("a share of plain http may go through a proxy")
 	}
 }

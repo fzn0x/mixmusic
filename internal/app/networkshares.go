@@ -8,7 +8,7 @@ package app
 // kept in the system's credential store under network-share-<id>, as the
 // other sign-ins are, read once a scan first needs it, and a password
 // changed rewrites that secret alone. Plain http goes only to a server on
-// the local network. The index reads each share as a music folder of its
+// the local network, as each connection to it is made. The index reads each share as a music folder of its
 // own (localfiles/share.go), on the timer of the folders on a network
 // drive (localnetwork.go); its tracks play in the engine from the share,
 // and from the offline cache once played whole (shareplay.go). Phones
@@ -21,7 +21,9 @@ import (
 	"errors"
 	"io"
 	"log"
+	"net"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"strings"
 	"sync"
@@ -46,9 +48,70 @@ type shareState struct {
 	conns map[string]*shareConn
 	// resolve stands in for the system's resolver, which tells whether
 	// an address of plain http is on the local network, and transport
-	// makes the requests: tests give their own.
+	// makes the requests of https: tests give their own.
 	resolve   listenbrainz.Resolver
 	transport http.RoundTripper
+}
+
+// shareTransport makes the requests of the share at address. One of plain
+// http dials only addresses of the local network, as it resolves its host
+// for each connection, so that a computer moved to another network, or a
+// name that resolves elsewhere now, sends the password unencrypted
+// nowhere else; and never through a proxy, which would read it. One of
+// https goes as the app's requests go.
+func (a *App) shareTransport(address string) http.RoundTripper {
+	if !plainShare(address) {
+		return a.shares.transport
+	}
+	t := http.DefaultTransport.(*http.Transport).Clone()
+	t.Proxy = nil
+	t.DialContext = a.dialLocal
+	return t
+}
+
+// dialLocal connects to address, of the local network: an address of
+// another network, or a name of which one resolves to one, fails with
+// errSharePlain, unconnected.
+func (a *App) dialLocal(ctx context.Context, network, address string) (net.Conn, error) {
+	host, port, err := net.SplitHostPort(address)
+	if err != nil {
+		return nil, err
+	}
+	ips, err := a.shareAddrs(ctx, host)
+	if err != nil {
+		return nil, err
+	}
+	for _, ip := range ips {
+		if !listenbrainz.LocalAddr(ip) {
+			return nil, errSharePlain
+		}
+	}
+	var d net.Dialer
+	for _, ip := range ips {
+		var c net.Conn
+		if c, err = d.DialContext(ctx, network, net.JoinHostPort(ip.Unmap().String(), port)); err == nil {
+			return c, nil
+		}
+	}
+	return nil, err
+}
+
+// shareAddrs are the addresses of host, as the resolver tells them.
+func (a *App) shareAddrs(ctx context.Context, host string) ([]netip.Addr, error) {
+	if ip, err := netip.ParseAddr(host); err == nil {
+		return []netip.Addr{ip}, nil
+	}
+	resolve := a.shares.resolve
+	if resolve == nil {
+		resolve = func(ctx context.Context, host string) ([]netip.Addr, error) {
+			return net.DefaultResolver.LookupNetIP(ctx, "ip", host)
+		}
+	}
+	ips, err := resolve(ctx, host)
+	if err == nil && len(ips) == 0 {
+		err = &net.DNSError{Err: "no addresses", Name: host, IsNotFound: true}
+	}
+	return ips, err
 }
 
 // sharePassword is how a share's password is kept.
@@ -78,22 +141,19 @@ type shareConn struct {
 
 // client is the share's client: made of its password, once the
 // credential store gives it, without one when it keeps none, which the
-// server then refuses. An address of plain http off the local network
-// isn't called.
+// server then refuses. One of plain http dials the local network alone
+// (shareTransport).
 func (c *shareConn) client(ctx context.Context) (*webdav.Client, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.dav != nil {
 		return c.dav, nil
 	}
-	if plainShare(c.share.Address) && !listenbrainz.Local(ctx, c.share.Address, c.a.shares.resolve) {
-		return nil, errSharePlain
-	}
 	kept, err := c.a.shareStore(c.share.ID).Load()
 	if err != nil && !errors.Is(err, mygo.ErrSecretNotFound) {
 		return nil, err
 	}
-	dav, err := webdav.New(c.share.Address, c.share.User, kept.Password, c.a.shares.transport)
+	dav, err := webdav.New(c.share.Address, c.share.User, kept.Password, c.a.shareTransport(c.share.Address))
 	if err != nil {
 		return nil, err
 	}
@@ -101,9 +161,9 @@ func (c *shareConn) client(ctx context.Context) (*webdav.Client, error) {
 	return dav, nil
 }
 
-// errSharePlain is why a share of plain http off the local network isn't
-// read.
-var errSharePlain = errors.New("plain http is for a server on your local network alone")
+// errSharePlain is why a share of plain http isn't read off the local
+// network.
+var errSharePlain = localfiles.ErrSharePlain
 
 // plainShare reports whether address is of plain http.
 func plainShare(address string) bool { return strings.HasPrefix(strings.ToLower(address), "http:") }
@@ -298,7 +358,7 @@ func (a *App) checkShare(ctx context.Context, address, user, password string) (s
 	}
 	user = strings.TrimSpace(user)
 	try := func(addr string) (string, error) {
-		dav, err := webdav.New(addr, user, password, a.shares.transport)
+		dav, err := webdav.New(addr, user, password, a.shareTransport(addr))
 		if err != nil {
 			return "", err
 		}
@@ -339,6 +399,8 @@ func shareWords(host string, err error) error {
 		return wordedLater(host+"'s certificate isn't one this computer trusts", func() string { return locales.ErrorShareCertificate(host) }, err)
 	case errors.Is(err, webdav.ErrRedirect):
 		return wordedLater(host+" sent MixMusic to another address", func() string { return locales.ErrorShareRedirect(host) }, err)
+	case errors.Is(err, errSharePlain):
+		return worded("plain http is for a server on your local network alone", locales.ServerErrorPlain(), err)
 	case errors.Is(err, webdav.ErrNotWebDAV), errors.Is(err, webdav.ErrNotFound), errors.Is(err, webdav.ErrTooBig):
 		return wordedLater(host+" has no WebDAV folder at this address", func() string { return locales.ErrorShareNotWebDAV(host) }, err)
 	case unreachable(err):
@@ -375,10 +437,7 @@ func (l *LocalFiles) SetSharePassword(ctx context.Context, id, password string) 
 	if err != nil {
 		return err
 	}
-	if plainShare(n.Address) && !listenbrainz.Local(ctx, n.Address, a.shares.resolve) {
-		return worded("plain http is for a server on your local network alone", locales.ServerErrorPlain(), nil)
-	}
-	dav, err := webdav.New(n.Address, n.User, password, a.shares.transport)
+	dav, err := webdav.New(n.Address, n.User, password, a.shareTransport(n.Address))
 	if err != nil {
 		return err
 	}

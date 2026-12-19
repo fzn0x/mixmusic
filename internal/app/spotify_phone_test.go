@@ -133,7 +133,7 @@ func TestPhoneSpotifyPageLogin(t *testing.T) {
 	a, accts := spdcTestApp(t)
 	f := &spotifyWebCookies{}
 	spotifyOnPhone(t, f, nil)
-	closed := locales.AccountSettingsSpotifyWindowClosed()
+	closed := locales.AccountSettingsSpotifyWindowClosedDevice()
 
 	if _, err := accts.spotifyPageLogin(context.Background(), &fakeSignInPage{}); ErrorText(err) != closed {
 		t.Errorf("a page left: %v", err)

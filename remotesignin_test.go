@@ -219,6 +219,10 @@ func TestPhoneSpotifyComputerSignIn(t *testing.T) {
 	if web, ok := tt.Find(locales.AccountSettingsSpotifyWebButton()); !ok || web.Y > desc.Y {
 		t.Errorf("the sign-in window's button (%v at %v) isn't above the computer's sign-in at %v", ok, web.Y, desc.Y)
 	}
+	// It signs in on a page of MixMusic, not in a window (#1401).
+	if tt.HasText(locales.AccountSettingsSpotifyWebSignInTitle()) || !tt.HasText(locales.AccountSettingsSpotifyWindowTitle()) {
+		t.Errorf("a phone's sign-in in the window isn't titled %q: %q", locales.AccountSettingsSpotifyWindowTitle(), tt.Texts())
+	}
 	// Nor the import of a browser's sp_dc (#1210), nor a pasted one (#1217).
 	for _, gone := range []string{locales.AccountSettingsSpotifyBrowserTitle(),
 		locales.AccountSettingsSpotifyImportDesc(), locales.AccountSettingsSpotifyImportButton(), locales.AccountSettingsSpotifyPasteSPDCTitle()} {

@@ -209,7 +209,7 @@ func (s *Accounts) SpotifyWebLogin(ctx context.Context) (AccountsStatus, error) 
 			return s.spotifyWindowSignIn(ctx, sess)
 		case <-closed:
 			return AccountsStatus{}, worded("the Spotify sign-in window closed before signing in",
-				locales.AccountSettingsSpotifyWindowClosed(), nil)
+				spotifyWindowClosedWords(), nil)
 		case <-ctx.Done():
 			return AccountsStatus{}, worded("signing in to Spotify took too long; try again",
 				locales.AccountSettingsSpotifyTooLong(), nil)
@@ -266,11 +266,21 @@ func (s *Accounts) spotifyPageLogin(ctx context.Context, page phonenet.SignInPag
 				return AccountsStatus{}, err
 			default:
 				// Left, or at Spotify's page signed out.
-				return AccountsStatus{}, worded("the Spotify sign-in window closed before signing in",
-					locales.AccountSettingsSpotifyWindowClosed(), nil)
+				return AccountsStatus{}, worded("the Spotify sign-in page closed before signing in",
+					spotifyWindowClosedWords(), nil)
 			}
 		}
 	}
+}
+
+// spotifyWindowClosedWords says the sign-in closed early as a page on a
+// phone, a tablet or a TV, whose window is MyGo's on iPhone and iPad, and
+// as a window on a computer (#1401).
+func spotifyWindowClosedWords() string {
+	if onPhone {
+		return locales.AccountSettingsSpotifyWindowClosedDevice()
+	}
+	return locales.AccountSettingsSpotifyWindowClosed()
 }
 
 // spotifyWindowSignIn signs in with the web session the sign-in window

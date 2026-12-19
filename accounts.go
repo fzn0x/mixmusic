@@ -92,11 +92,14 @@ func (s *shell) spotifyAccount(c *ui.Context, sp app.SpotifyAccount) {
 		}, locales.AccountSettingsSpotifyMethodWords())
 		busy := strings.HasPrefix(s.signingIn, "spotify")
 		if s.spotifyMethod == 0 || s.find.on() {
-			s.found(c, locales.AccountSettingsSpotifyWebSignInTitle(), locales.AccountSettingsSpotifyWebForm()+" "+s.spotifyWebProblem, func() {
+			// A phone, a tablet or a TV signs in on a page of MixMusic, not in
+			// a window (#1401).
+			webTitle := deviceWords(locales.AccountSettingsSpotifyWebSignInTitle, locales.AccountSettingsSpotifyWindowTitle)
+			s.found(c, webTitle, locales.AccountSettingsSpotifyWebForm()+" "+s.spotifyWebProblem, func() {
 				if s.spotifyWebProblem != "" {
 					s.alert(c, locales.AccountSettingsSpotifyDidntSignIn(), s.spotifyWebProblem, nil).Margin(12, 0)
 				}
-				s.rowOf(c, locales.AccountSettingsSpotifyWebSignInTitle(), locales.AccountSettingsSpotifyWebHint(), func() {
+				s.rowOf(c, webTitle, locales.AccountSettingsSpotifyWebHint(), func() {
 					label := locales.AccountSettingsSpotifyWebButton()
 					if s.signingIn == "spotify-web" {
 						label = deviceWords(locales.AccountSettingsWaitingWindow, locales.AccountSettingsWaitingWindowDevice)

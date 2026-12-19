@@ -3869,6 +3869,27 @@
   "@computerManage": {
     "description": "Link to Settings › Playback, from the songs' line. Lowercase."
   },
+  "computerNetworkRescan": "Rescan network folders",
+  "@computerNetworkRescan": {
+    "description": "Settings › Playback › Music on this computer: the title of the setting of how often MixMusic reads again the music folders on a network drive, which it can't watch for changes. It shows while a folder is on a network drive; its choices are computerNetworkRescanOff and computerNetworkRescanEvery."
+  },
+  "computerNetworkRescanAbout": "Reads what changed in the folders on a network drive, which MixMusic can't watch, while the network is there.",
+  "@computerNetworkRescanAbout": {
+    "description": "Settings › Playback › Music on this computer: under Rescan network folders. MixMusic reads only the files that changed, and not while the system tells the network is gone."
+  },
+  "computerNetworkRescanEvery": "Every {minutes} min",
+  "@computerNetworkRescanEvery": {
+    "description": "A choice of Rescan network folders: every 5, 15 or 60 minutes, with the unit's short symbol, as in sleepAdd.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "computerNetworkRescanOff": "Off",
+  "@computerNetworkRescanOff": {
+    "description": "The first choice of Rescan network folders: the folders on a network drive are read again only when you rescan, or as MixMusic starts."
+  },
   "computerNoMatch": "No song matches “{query}”.",
   "@computerNoMatch": {
     "placeholders": {
@@ -4062,6 +4083,21 @@
       },
       "reason": {
         "type": "String"
+      }
+    }
+  },
+  "computerUnwatchedRescanned": "MixMusic can't watch {folder} for changes: {reason}. It reads what changed in it every {minutes} min, and when you rescan.",
+  "@computerUnwatchedRescanned": {
+    "description": "Settings › Playback › Music on this computer, under the folders: in place of computerUnwatched for a folder on a network drive, which MixMusic reads again on a timer, as Rescan network folders sets. {folder} is its path, {reason} why it can't be watched (errorLocalFilesNetworkDrive), and {minutes} the minutes between its reads, 5, 15 or 60, with the unit's short symbol.",
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
       }
     }
   },

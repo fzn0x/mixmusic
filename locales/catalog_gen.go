@@ -12534,6 +12534,80 @@ func (msgs Messages) ComputerManage() string {
 	return Catalog.Format(msgs.locale, "computerManage", nil)
 }
 
+// ComputerNetworkRescan says "Rescan network folders"
+// in the language the app shows.
+//
+// Settings › Playback › Music on this computer: the title of the
+// setting of how often MixMusic reads again the music folders on a network
+// drive, which it can't watch for changes. It shows while a folder is on a
+// network drive; its choices are computerNetworkRescanOff and
+// computerNetworkRescanEvery.
+func ComputerNetworkRescan() string { return In(i18n.Locale()).ComputerNetworkRescan() }
+
+// ComputerNetworkRescan says "Rescan network folders"
+// in the language of msgs.
+//
+// Settings › Playback › Music on this computer: the title of the
+// setting of how often MixMusic reads again the music folders on a network
+// drive, which it can't watch for changes. It shows while a folder is on a
+// network drive; its choices are computerNetworkRescanOff and
+// computerNetworkRescanEvery.
+func (msgs Messages) ComputerNetworkRescan() string {
+	return Catalog.Format(msgs.locale, "computerNetworkRescan", nil)
+}
+
+// ComputerNetworkRescanAbout says "Reads what changed in the folders on a network drive, which MixMusic can't watch, while the network is there."
+// in the language the app shows.
+//
+// Settings › Playback › Music on this computer: under Rescan network
+// folders. MixMusic reads only the files that changed, and not while the
+// system tells the network is gone.
+func ComputerNetworkRescanAbout() string { return In(i18n.Locale()).ComputerNetworkRescanAbout() }
+
+// ComputerNetworkRescanAbout says "Reads what changed in the folders on a network drive, which MixMusic can't watch, while the network is there."
+// in the language of msgs.
+//
+// Settings › Playback › Music on this computer: under Rescan network
+// folders. MixMusic reads only the files that changed, and not while the
+// system tells the network is gone.
+func (msgs Messages) ComputerNetworkRescanAbout() string {
+	return Catalog.Format(msgs.locale, "computerNetworkRescanAbout", nil)
+}
+
+// ComputerNetworkRescanEvery says "Every {minutes} min"
+// in the language the app shows.
+//
+// A choice of Rescan network folders: every 5, 15 or 60 minutes, with the
+// unit's short symbol, as in sleepAdd.
+func ComputerNetworkRescanEvery(minutes int) string {
+	return In(i18n.Locale()).ComputerNetworkRescanEvery(minutes)
+}
+
+// ComputerNetworkRescanEvery says "Every {minutes} min"
+// in the language of msgs.
+//
+// A choice of Rescan network folders: every 5, 15 or 60 minutes, with the
+// unit's short symbol, as in sleepAdd.
+func (msgs Messages) ComputerNetworkRescanEvery(minutes int) string {
+	return Catalog.Format(msgs.locale, "computerNetworkRescanEvery", map[string]any{"minutes": minutes})
+}
+
+// ComputerNetworkRescanOff says "Off"
+// in the language the app shows.
+//
+// The first choice of Rescan network folders: the folders on a network
+// drive are read again only when you rescan, or as MixMusic starts.
+func ComputerNetworkRescanOff() string { return In(i18n.Locale()).ComputerNetworkRescanOff() }
+
+// ComputerNetworkRescanOff says "Off"
+// in the language of msgs.
+//
+// The first choice of Rescan network folders: the folders on a network
+// drive are read again only when you rescan, or as MixMusic starts.
+func (msgs Messages) ComputerNetworkRescanOff() string {
+	return Catalog.Format(msgs.locale, "computerNetworkRescanOff", nil)
+}
+
 // ComputerNoMatch says "No song matches “{query}”."
 // in the language the app shows.
 func ComputerNoMatch(query string) string { return In(i18n.Locale()).ComputerNoMatch(query) }
@@ -12980,6 +13054,32 @@ func ComputerUnwatched(folder string, reason string) string {
 // in the language of msgs.
 func (msgs Messages) ComputerUnwatched(folder string, reason string) string {
 	return Catalog.Format(msgs.locale, "computerUnwatched", map[string]any{"folder": folder, "reason": reason})
+}
+
+// ComputerUnwatchedRescanned says "MixMusic can't watch {folder} for changes: {reason}. It reads what changed in it every {minutes} min, and when you re…"
+// in the language the app shows.
+//
+// Settings › Playback › Music on this computer, under the folders: in
+// place of computerUnwatched for a folder on a network drive, which
+// MixMusic reads again on a timer, as Rescan network folders sets. {folder}
+// is its path, {reason} why it can't be watched
+// (errorLocalFilesNetworkDrive), and {minutes} the minutes between its
+// reads, 5, 15 or 60, with the unit's short symbol.
+func ComputerUnwatchedRescanned(folder string, reason string, minutes int) string {
+	return In(i18n.Locale()).ComputerUnwatchedRescanned(folder, reason, minutes)
+}
+
+// ComputerUnwatchedRescanned says "MixMusic can't watch {folder} for changes: {reason}. It reads what changed in it every {minutes} min, and when you re…"
+// in the language of msgs.
+//
+// Settings › Playback › Music on this computer, under the folders: in
+// place of computerUnwatched for a folder on a network drive, which
+// MixMusic reads again on a timer, as Rescan network folders sets. {folder}
+// is its path, {reason} why it can't be watched
+// (errorLocalFilesNetworkDrive), and {minutes} the minutes between its
+// reads, 5, 15 or 60, with the unit's short symbol.
+func (msgs Messages) ComputerUnwatchedRescanned(folder string, reason string, minutes int) string {
+	return Catalog.Format(msgs.locale, "computerUnwatchedRescanned", map[string]any{"folder": folder, "reason": reason, "minutes": minutes})
 }
 
 // ControlAbout says "Lets the programs on this computer control what plays: a script, a Stream Deck key, or an overlay of your own. They s…"

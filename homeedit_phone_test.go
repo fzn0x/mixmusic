@@ -8,6 +8,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -220,5 +221,54 @@ func TestPhoneEditTabsScrollsAndPins(t *testing.T) {
 	}
 	if s.here.scroll.Y != 0 {
 		t.Errorf("exiting Edit tabs left scroll.Y=%v, want 0", s.here.scroll.Y)
+	}
+}
+
+// TestPhoneEditRowAlignmentAndEnterScroll checks that fixed rows align with
+// draggable rows in Edit home on phones and in Settings > Appearance on
+// tablets, and that entering Edit home while slightly scrolled resets to
+// the top without clipping the action bar (#1244).
+func TestPhoneEditRowAlignmentAndEnterScroll(t *testing.T) {
+	wasPhone, wasBar := onPhone, systemBarNames
+	onPhone = true
+	systemBarNames = func(*shell, *ui.Context) bool { return true }
+	t.Cleanup(func() { onPhone, systemBarNames = wasPhone, wasBar })
+
+	// Edit home: entering from a small scroll offset resets to 0, and the
+	// fixed top-tiles row title aligns with a draggable shelf row title.
+	s := newTestShell(t)
+	tt := testerOf(t, s, 390, 844)
+	s.loads["home:youtube"] = &loaded[[]media.Shelf]{done: true, value: shelves(16, 2)}
+	show(s, tt, "/")
+	s.pageScrolled().Y = 30
+	tt.Frame()
+	openHomeEdit(t, s, tt, "Shelf 0", "Shelf 1")
+	if got := s.pageScrolled().Y; got != 0 {
+		t.Errorf("entering Edit home kept scroll.Y=%v, want 0", got)
+	}
+	if done, ok := tt.Find(locales.HomeEditDone()); !ok || done.Y < 16 {
+		t.Errorf("entering Edit home from scroll=30 placed Done at %v (ok=%v), want y >= 16", done, ok)
+	}
+	fixedTitle, ok := tt.Find(locales.HomeEditTopTiles())
+	dragTitle, ok2 := tt.Find("Shelf 0")
+	if !ok || !ok2 {
+		t.Fatalf("missing row titles: fixed=%v drag=%v texts=%q", ok, ok2, tt.Texts())
+	}
+	if fixedTitle.X != dragTitle.X {
+		t.Errorf("Edit home title X mismatch: fixed=%v draggable=%v", fixedTitle.X, dragTitle.X)
+	}
+
+	// Settings > Appearance on a tablet (onPhone=true, width>=600): fixed
+	// rows (arrangeFixedRow) must align with draggable rows (arrangeRow).
+	s2, tt2 := arrangedShell(t, settings.LayoutTiles, 1024, nil)
+	tt2.SetSize(1024, 768)
+	openArrangeEditor(t, s2, tt2)
+	fixedBarTitle, ok := tt2.Find(locales.PlayerLike())
+	dragBarTitle, ok2 := tt2.Find(locales.EpisodeLyrics())
+	if !ok || !ok2 {
+		t.Fatalf("missing player bar row titles: fixed=%v drag=%v texts=%q", ok, ok2, tt2.Texts())
+	}
+	if fixedBarTitle.X != dragBarTitle.X {
+		t.Errorf("tablet Settings > Appearance title X mismatch: fixed=%v draggable=%v", fixedBarTitle.X, dragBarTitle.X)
 	}
 }

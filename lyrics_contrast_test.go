@@ -70,6 +70,9 @@ func TestLyricsContrastInvariants(t *testing.T) {
 				if litBg < 4.5 {
 					t.Errorf("%s: lit on bg=%.2f < 4.50", what, litBg)
 				}
+				if litSurf < 4.5 {
+					t.Errorf("%s: lit on surface=%.2f < 4.50", what, litSurf)
+				}
 				if litBg <= dimBg+0.8 {
 					t.Errorf("%s: lit on bg=%.2f not clearly above dim=%.2f", what, litBg, dimBg)
 				}

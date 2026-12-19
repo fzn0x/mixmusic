@@ -695,14 +695,14 @@ func (s *shell) lyricsWith(c *ui.Context, o lyricsOptions) {
 				s.lyricsTextWith(c, text, words, lyricsTextOptions{size: size, ink: ink, shift: shift, side: side})
 				if vocal != nil {
 					vocalDim := subInk
-					if synced && i == lit {
+					if synced && i == lit && len(vocal.words) > 0 {
 						vocalDim = k.lyricsDimInk()
 					}
 					s.vocalRow(c, vocal, size, synced && i == lit, litInk, vocalDim, k.body, shift, side)
 				}
 				if roman != "" {
 					romanDim := subInk
-					if synced && i == lit {
+					if synced && i == lit && len(romanWords) > 0 {
 						romanDim = k.lyricsDimInk()
 					}
 					s.lyricsRoman(c, roman, sub, romanWords, romanDim, shift, side)

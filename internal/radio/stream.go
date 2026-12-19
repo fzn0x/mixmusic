@@ -13,7 +13,6 @@ import (
 	"strconv"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"time"
 )
 
@@ -178,8 +177,6 @@ type Stream struct {
 	// at, until the reader gets there.
 	titles []onAir
 	last   *Meta
-	// stable is set once the connection after a drop held for stableFor.
-	stable atomic.Bool
 }
 
 type onAir struct {
@@ -435,11 +432,17 @@ func (s *Stream) rawICY(ctx context.Context, req *http.Request) (*http.Response,
 	// it likes: read to a limit.
 	var head strings.Builder
 	for {
-		line, err := br.ReadString('\n')
+		// A line of the buffer's size or more is no header's.
+		chunk, err := br.ReadSlice('\n')
+		if errors.Is(err, bufio.ErrBufferFull) {
+			nc.Close()
+			return nil, fmt.Errorf("%w: a line of its headers is too long", ErrNotStream)
+		}
 		if err != nil {
 			nc.Close()
 			return nil, err
 		}
+		line := string(chunk)
 		if head.Len() == 0 {
 			line = strings.Replace(line, "ICY ", "HTTP/1.0 ", 1)
 		}
@@ -480,14 +483,13 @@ func (s *Stream) run(c *conn) {
 	reconnected := false
 	for {
 		since := time.Now()
-		s.stable.Store(false)
-		paused, err := s.pump(c, reconnected)
+		paused, stable, err := s.pump(c, reconnected)
 		c.close()
 		if s.ctx.Err() != nil {
 			return
 		}
 		// A connection that held, or told it was back, starts the count over.
-		if s.stable.Load() || !reconnected && time.Since(since) >= stableFor {
+		if stable || !reconnected && time.Since(since) >= stableFor {
 			attempt = 0
 		}
 		if err == nil || errors.Is(err, io.EOF) {
@@ -559,20 +561,32 @@ func (s *Stream) sleep(d time.Duration) bool {
 	}
 }
 
-// pump reads c to its end into the buffer, and tells whether it waited for
-// the reader, as a player paused doesn't read, and why it ended. A
-// connection made after a drop tells the stream is back once it holds for
-// stableFor.
-func (s *Stream) pump(c *conn, reconnected bool) (paused bool, err error) {
+// pump reads c to its end into the buffer, and tells whether the last of
+// what it read waited for the reader, as a player paused doesn't read,
+// whether the connection held for stableFor, and why it ended. A connection
+// made after a drop tells the stream is back once it holds that long, and
+// never after it ended.
+func (s *Stream) pump(c *conn, reconnected bool) (paused, stable bool, err error) {
 	s.mu.Lock()
 	if s.info.Address == "" {
 		s.info.Address = c.info.Address
 	}
 	s.mu.Unlock()
+	var held sync.Mutex
+	over, holds := false, false
+	defer func() {
+		held.Lock()
+		over = true
+		held.Unlock()
+	}()
 	if reconnected {
 		back := time.AfterFunc(stableFor, func() {
-			s.stable.Store(true)
-			s.tell(State{})
+			held.Lock()
+			defer held.Unlock()
+			if !over {
+				holds = true
+				s.tell(State{})
+			}
 		})
 		defer back.Stop()
 	}
@@ -588,16 +602,23 @@ func (s *Stream) pump(c *conn, reconnected bool) (paused bool, err error) {
 			// The wait for room in the buffer isn't the station's silence.
 			watch.Stop()
 			waited, ok := s.put(buf[:n])
-			paused = paused || waited
+			paused = waited
 			if !ok {
-				return paused, errClosed
+				return paused, readStable(&held, &holds), errClosed
 			}
 			watch.Reset(stall)
 		}
 		if err != nil {
-			return paused, err
+			return paused, readStable(&held, &holds), err
 		}
 	}
+}
+
+// readStable reads what the timer of a connection set.
+func readStable(m *sync.Mutex, stable *bool) bool {
+	m.Lock()
+	defer m.Unlock()
+	return *stable
 }
 
 // title notes the metadata that came, at the offset of the audio after it,

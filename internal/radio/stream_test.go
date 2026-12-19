@@ -2,6 +2,7 @@ package radio
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -279,14 +280,21 @@ func TestAFlappingStationIsNotBackEachTime(t *testing.T) {
 // than the stall timeout stay as it is: the buffer's wait is not the
 // station's silence, and a drop meanwhile is a quiet restart.
 func TestPausedPlayerIsNoLostStation(t *testing.T) {
+	var conns atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		n := conns.Add(1)
 		w.Header().Set("Content-Type", "audio/mpeg")
 		chunk := make([]byte, 16<<10)
-		for r.Context().Err() == nil {
+		for sent := 0; r.Context().Err() == nil; sent++ {
 			if _, err := w.Write(chunk); err != nil {
 				return
 			}
 			w.(http.Flusher).Flush()
+			// The first connection is dropped by its station while the
+			// player is paused.
+			if n == 1 && sent == 60 {
+				return
+			}
 			time.Sleep(5 * time.Millisecond)
 		}
 	}))
@@ -300,13 +308,21 @@ func TestPausedPlayerIsNoLostStation(t *testing.T) {
 	}
 	defer s.Close()
 	readN(t, s, 1000)
-	// Paused for well past the stall timeout, the buffer full.
-	time.Sleep(600 * time.Millisecond)
-	readN(t, s, 600<<10)
+	// Paused for well past the stall timeout, the buffer full, the station
+	// dropping the connection meanwhile.
+	time.Sleep(900 * time.Millisecond)
+	readN(t, s, 1500<<10)
+	deadline := time.Now().Add(5 * time.Second)
+	for conns.Load() < 2 && time.Now().Before(deadline) {
+		time.Sleep(5 * time.Millisecond)
+	}
+	if conns.Load() < 2 {
+		t.Fatalf("the drop was not followed by a connection: %d", conns.Load())
+	}
 	mu.Lock()
 	defer mu.Unlock()
 	if len(states) != 0 {
-		t.Errorf("states after a pause: %+v, want none", states)
+		t.Errorf("states after a pause and a drop: %+v, want none", states)
 	}
 }
 
@@ -600,5 +616,41 @@ func icyServer(c net.Conn) {
 	if meta {
 		c.Write(icyBody(8, []byte("12345678abcdefgh"), []string{"StreamTitle='X - Y';"}))
 		time.Sleep(200 * time.Millisecond)
+	}
+}
+
+// TestICYHeaderLineWithoutAnEndIsRefused has a station whose answer is one
+// line without a line end, which would be read whole to the end of
+// memory, refused as it passes the limit.
+func TestICYHeaderLineWithoutAnEndIsRefused(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			go func() {
+				defer c.Close()
+				br := bufio.NewReader(c)
+				for {
+					line, err := br.ReadString('\n')
+					if err != nil || strings.TrimSpace(line) == "" {
+						break
+					}
+				}
+				io.WriteString(c, "ICY 200 OK\r\nicy-name: ")
+				c.Write(bytes.Repeat([]byte("x"), 100<<10))
+				time.Sleep(time.Second)
+			}()
+		}
+	}()
+	_, err = Open(context.Background(), "http://"+ln.Addr().String()+"/", Options{Wait: instant, Timeout: 5 * time.Second})
+	if !errors.Is(err, ErrNotStream) {
+		t.Errorf("err = %v, want ErrNotStream", err)
 	}
 }

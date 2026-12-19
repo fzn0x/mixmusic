@@ -40,6 +40,39 @@ func seekSheet(t *testing.T, w, h int, insets bool, track media.Track) (*shell, 
 	return s, tt, bar
 }
 
+// dragAcross presses the seek bar at (x, y) and drags it across by 48 DIPs.
+func dragAcross(tt *ui.Tester, x, y float32) {
+	tt.FingerDown(x, y)
+	for i := float32(1); i <= 4; i++ {
+		tt.FingerMove(x+i*12, y)
+		tt.Advance(16 * time.Millisecond)
+	}
+}
+
+// breakStream has the stream of the track that plays break off, and
+// returns, once the track loads again, the source it played from.
+func breakStream(t *testing.T, s *shell, tt *ui.Tester) *player.Source {
+	t.Helper()
+	was := s.p.State().Source
+	s.p.Error(errors.New("the stream broke off"))
+	s.settle(t, func(st player.State) bool { return st.Loading })
+	tt.Frame()
+	return was
+}
+
+// soundAgain waits for the stream that broke off from was to be found
+// again, as the player tries it after a second, and has it sound.
+func soundAgain(t *testing.T, s *shell, tt *ui.Tester, was *player.Source) {
+	t.Helper()
+	s.settle(t, func(st player.State) bool { return st.Source != nil && st.Source != was })
+	s.p.Time(s.p.State().Position+500*time.Millisecond, 0)
+	s.settle(t, func(st player.State) bool { return !st.Loading })
+	for range 3 {
+		tt.Frame()
+		s.drain()
+	}
+}
+
 // TestPhoneSeekHoldsTheFinger keeps a finger dragging the now playing
 // sheet's seek bar back and forth on it, a little down or up as a thumb
 // goes, until it lifts, where it seeks (#1222). Back over where it went
@@ -110,15 +143,8 @@ func TestPhoneSeekHoldsTheFinger(t *testing.T) {
 func TestPhoneSeekHoldsThroughALoad(t *testing.T) {
 	s, tt, bar := seekSheet(t, 393, 873, false, quietTrack)
 	x, y := bar.X+bar.W/2, bar.Y+bar.H/2
-	tt.FingerDown(x, y)
-	for i := float32(1); i <= 4; i++ {
-		tt.FingerMove(x+i*12, y)
-		tt.Advance(16 * time.Millisecond)
-	}
-	// The stream tried again doesn't sound until the test says.
-	s.p.Error(errors.New("the stream broke off"))
-	s.settle(t, func(st player.State) bool { return st.Loading })
-	tt.Frame()
+	dragAcross(tt, x, y)
+	was := breakStream(t, s, tt)
 	last := s.seekTo
 	for _, dx := range []float32{40, 0, -40, -60} {
 		tt.FingerMove(x+dx, y)
@@ -137,23 +163,9 @@ func TestPhoneSeekHoldsThroughALoad(t *testing.T) {
 			last, st.Loading, st.Position, s.seeking, s.seekTo)
 	}
 	// Once the stream is back, and sounds, the track seeks there.
-	tick := 500 * time.Millisecond
-	for deadline := time.Now().Add(5 * time.Second); ; {
-		if s.p.State().Loading {
-			tick += 10 * time.Millisecond
-			s.p.Time(tick, 0)
-		}
-		s.drain()
-		tt.Frame()
-		s.drain()
-		if got := s.p.State().Position.Seconds(); got >= last-1 && got <= last+1 && !s.seeking {
-			break
-		}
-		if time.Now().After(deadline) {
-			st := s.p.State()
-			t.Fatalf("let go at %.1f s, the track sounded at %v, loading %v, the bar held %v", last, st.Position, st.Loading, s.seeking)
-		}
-		time.Sleep(5 * time.Millisecond)
+	soundAgain(t, s, tt, was)
+	if got := s.p.State().Position.Seconds(); got < last-1 || got > last+1 || s.seeking {
+		t.Fatalf("let go at %.1f s, the track sounded at %.1f s, the bar held %v", last, got, s.seeking)
 	}
 
 	// A track that loads, and doesn't sound yet, doesn't move.

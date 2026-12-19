@@ -76,6 +76,10 @@ func clipTrack() media.Track {
 // sleeve of at most 3 Mbps, else the widest of those, HEVC when there's
 // no H.264, and none tried before.
 func TestPickRendition(t *testing.T) {
+	// The rule of Apple's web views, which play no "hev1", is pinned here
+	// and checked apart below, so the test holds on every system.
+	defer func(was bool) { hev1Unplayable = was }(hev1Unplayable)
+	hev1Unplayable = false
 	rs := []ClipRendition{
 		{URL: "avc-2160", Codec: "avc1", Width: 2160, Bitrate: 9_000_000},
 		{URL: "avc-1080", Codec: "avc1", Width: 1080, Bitrate: 2_800_000},
@@ -104,6 +108,14 @@ func TestPickRendition(t *testing.T) {
 		if got.URL != c.want || ok != (c.want != "") {
 			t.Errorf("%s: %q, want %q", c.name, got.URL, c.want)
 		}
+	}
+	// macOS, iPhone and iPad: a "hev1" rendition is never picked.
+	hev1Unplayable = true
+	if got, ok := pickRendition([]ClipRendition{{URL: "hev", Codec: "hev1", Width: 720}}, 600, nil); ok {
+		t.Errorf("hev1 alone where it doesn't play: %q, want none", got.URL)
+	}
+	if got, _ := pickRendition([]ClipRendition{{URL: "hev", Codec: "hev1", Width: 720}, {URL: "hvc", Codec: "hvc1", Width: 720}}, 600, nil); got.URL != "hvc" {
+		t.Errorf("hvc1 beside hev1 where hev1 doesn't play: %q, want hvc", got.URL)
 	}
 }
 

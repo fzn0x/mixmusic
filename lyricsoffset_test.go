@@ -42,7 +42,7 @@ func lineLit(t *testing.T, s *shell, tt *ui.Tester, text string) bool {
 		t.Fatalf("%q doesn't show: %q", text, tt.Texts())
 	}
 	img := tt.Image()
-	return inkIn(img, r, s.lk.accent) > inkIn(img, r, s.lk.text)+inkIn(img, r, s.lk.muted)
+	return inkIn(img, r, s.lk.lyricsLitInk()) > inkIn(img, r, s.lk.text)+inkIn(img, r, s.lk.muted)
 }
 
 // timingShown is what the timing field above the lyrics in the panel

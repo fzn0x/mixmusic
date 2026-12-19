@@ -118,8 +118,9 @@ func lit(t *testing.T, s *shell, img *image.RGBA, r ui.Rect, what string) bool {
 			}
 		}
 	}
-	// ink is a of the accent and b of the text, at least squares.
-	u, v := off(color.RGBA(nrgba(s.lk.accent))), off(color.RGBA(nrgba(s.lk.text)))
+	// ink is a of the lit ink and b of the dim ink, at least squares.
+	bg := color.NRGBA{R: ground.R, G: ground.G, B: ground.B, A: 255}
+	u, v := off(color.RGBA(over(nrgba(s.lk.lyricsLitInk()), bg))), off(color.RGBA(over(nrgba(s.lk.lyricsDimInk()), bg)))
 	dot := func(a, b [3]float64) float64 { return a[0]*b[0] + a[1]*b[1] + a[2]*b[2] }
 	uu, uv, vv, iu, iv := dot(u, u), dot(u, v), dot(v, v), dot(ink, u), dot(ink, v)
 	det := uu*vv - uv*uv
@@ -296,7 +297,7 @@ func TestSungWordsRomanized(t *testing.T) {
 	if !ok {
 		t.Fatalf("no Latin letters under the line: %q", tt.Texts())
 	}
-	if img := tt.Image(); inkIn(img, under, s.lk.accent) > 0 {
+	if img := tt.Image(); inkIn(img, under, s.lk.lyricsLitInk()) > 0 {
 		t.Error("the Latin letters under the line light")
 	}
 	if _, ok := tt.Find("قلب حبيب"); !ok {

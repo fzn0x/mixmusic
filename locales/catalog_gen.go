@@ -25334,14 +25334,14 @@ func (msgs Messages) IdentifyAboutMicrophone() string {
 	return Catalog.Format(msgs.locale, "identifyAboutMicrophone", nil)
 }
 
-// IdentifyAboutMicrophonePhone says "Hears the room through this phone's microphone, only while the take runs: a song in a shop, a car or on another devic…"
+// IdentifyAboutMicrophonePhone says "Hears the room through this device's microphone, only while the take runs: a song in a shop, a car or on another devi…"
 // in the language the app shows.
 //
 // At the top of song recognition's sheet on a phone or tablet, which hears
 // its microphone alone: what a take hears and when it ends.
 func IdentifyAboutMicrophonePhone() string { return In(i18n.Locale()).IdentifyAboutMicrophonePhone() }
 
-// IdentifyAboutMicrophonePhone says "Hears the room through this phone's microphone, only while the take runs: a song in a shop, a car or on another devic…"
+// IdentifyAboutMicrophonePhone says "Hears the room through this device's microphone, only while the take runs: a song in a shop, a car or on another devi…"
 // in the language of msgs.
 //
 // At the top of song recognition's sheet on a phone or tablet, which hears
@@ -25550,7 +25550,7 @@ func (msgs Messages) IdentifyErrorMicrophoneRefusedMac() string {
 	return Catalog.Format(msgs.locale, "identifyErrorMicrophoneRefusedMac", nil)
 }
 
-// IdentifyErrorMicrophoneRefusedPhone says "MixMusic isn't allowed to use the microphone. Allow it in the phone's settings, then try again."
+// IdentifyErrorMicrophoneRefusedPhone says "MixMusic isn't allowed to use the microphone. Allow it in this device's settings, then try again."
 // in the language the app shows.
 //
 // Why a take of the microphone named no song on a phone or tablet: the user
@@ -25560,7 +25560,7 @@ func IdentifyErrorMicrophoneRefusedPhone() string {
 	return In(i18n.Locale()).IdentifyErrorMicrophoneRefusedPhone()
 }
 
-// IdentifyErrorMicrophoneRefusedPhone says "MixMusic isn't allowed to use the microphone. Allow it in the phone's settings, then try again."
+// IdentifyErrorMicrophoneRefusedPhone says "MixMusic isn't allowed to use the microphone. Allow it in this device's settings, then try again."
 // in the language of msgs.
 //
 // Why a take of the microphone named no song on a phone or tablet: the user
@@ -25642,16 +25642,36 @@ func (msgs Messages) IdentifyErrorNoMatch() string {
 // in the language the app shows.
 //
 // Why a take of the microphone named no song: the computer has no
-// microphone to hear.
+// microphone to hear. Shown on a computer.
 func IdentifyErrorNoMicrophone() string { return In(i18n.Locale()).IdentifyErrorNoMicrophone() }
 
 // IdentifyErrorNoMicrophone says "No microphone found. Plug one in, or choose another source."
 // in the language of msgs.
 //
 // Why a take of the microphone named no song: the computer has no
-// microphone to hear.
+// microphone to hear. Shown on a computer.
 func (msgs Messages) IdentifyErrorNoMicrophone() string {
 	return Catalog.Format(msgs.locale, "identifyErrorNoMicrophone", nil)
+}
+
+// IdentifyErrorNoMicrophoneDevice says "No microphone found on this device."
+// in the language the app shows.
+//
+// Why a take of the microphone named no song: the device has no microphone
+// to hear, and a take there has no other source to choose. Shown on a
+// phone, a tablet or a TV.
+func IdentifyErrorNoMicrophoneDevice() string {
+	return In(i18n.Locale()).IdentifyErrorNoMicrophoneDevice()
+}
+
+// IdentifyErrorNoMicrophoneDevice says "No microphone found on this device."
+// in the language of msgs.
+//
+// Why a take of the microphone named no song: the device has no microphone
+// to hear, and a take there has no other source to choose. Shown on a
+// phone, a tablet or a TV.
+func (msgs Messages) IdentifyErrorNoMicrophoneDevice() string {
+	return Catalog.Format(msgs.locale, "identifyErrorNoMicrophoneDevice", nil)
 }
 
 // IdentifyErrorNoSoundServer says "MixMusic hears this computer through PulseAudio or PipeWire, and neither answers. Choose What MixMusic plays or A fil…"
@@ -26092,14 +26112,34 @@ func (msgs Messages) IdentifySettingsHistory() string {
 // in the language the app shows.
 //
 // What Keep a history does, in Settings › Playback › Identify a song.
+// Shown on a computer.
 func IdentifySettingsHistoryDesc() string { return In(i18n.Locale()).IdentifySettingsHistoryDesc() }
 
 // IdentifySettingsHistoryDesc says "Keeps the songs named in Library › Identified, on this computer."
 // in the language of msgs.
 //
 // What Keep a history does, in Settings › Playback › Identify a song.
+// Shown on a computer.
 func (msgs Messages) IdentifySettingsHistoryDesc() string {
 	return Catalog.Format(msgs.locale, "identifySettingsHistoryDesc", nil)
+}
+
+// IdentifySettingsHistoryDescDevice says "Keeps the songs named in Library › Identified, on this device."
+// in the language the app shows.
+//
+// What Keep a history does, in Settings › Playback › Identify a song.
+// Shown on a phone, a tablet or a TV.
+func IdentifySettingsHistoryDescDevice() string {
+	return In(i18n.Locale()).IdentifySettingsHistoryDescDevice()
+}
+
+// IdentifySettingsHistoryDescDevice says "Keeps the songs named in Library › Identified, on this device."
+// in the language of msgs.
+//
+// What Keep a history does, in Settings › Playback › Identify a song.
+// Shown on a phone, a tablet or a TV.
+func (msgs Messages) IdentifySettingsHistoryDescDevice() string {
+	return Catalog.Format(msgs.locale, "identifySettingsHistoryDescDevice", nil)
 }
 
 // IdentifySettingsHost says "Host"

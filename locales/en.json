@@ -8177,7 +8177,7 @@
   "@identifyAboutMicrophone": {
     "description": "Under the source picker of song recognition's sheet, while Microphone is chosen."
   },
-  "identifyAboutMicrophonePhone": "Hears the room through this phone's microphone, only while the take runs: a song in a shop, a car or on another device. MixMusic pauses what it plays during the take, and the take ends if you leave the app.",
+  "identifyAboutMicrophonePhone": "Hears the room through this device's microphone, only while the take runs: a song in a shop, a car or on another device. MixMusic pauses what it plays during the take, and the take ends if you leave the app.",
   "@identifyAboutMicrophonePhone": {
     "description": "At the top of song recognition's sheet on a phone or tablet, which hears its microphone alone: what a take hears and when it ends."
   },
@@ -8253,7 +8253,7 @@
   "@identifyErrorMicrophoneRefusedMac": {
     "description": "Why a take of the microphone named no song on macOS: the user refused MixMusic the microphone. Above a button that opens System Settings there. Keep the names of System Settings' pages as macOS shows them in the language."
   },
-  "identifyErrorMicrophoneRefusedPhone": "MixMusic isn't allowed to use the microphone. Allow it in the phone's settings, then try again.",
+  "identifyErrorMicrophoneRefusedPhone": "MixMusic isn't allowed to use the microphone. Allow it in this device's settings, then try again.",
   "@identifyErrorMicrophoneRefusedPhone": {
     "description": "Why a take of the microphone named no song on a phone or tablet: the user refused MixMusic the microphone. Above a button that opens the app's page in the system's settings."
   },
@@ -8275,7 +8275,11 @@
   },
   "identifyErrorNoMicrophone": "No microphone found. Plug one in, or choose another source.",
   "@identifyErrorNoMicrophone": {
-    "description": "Why a take of the microphone named no song: the computer has no microphone to hear."
+    "description": "Why a take of the microphone named no song: the computer has no microphone to hear. Shown on a computer."
+  },
+  "identifyErrorNoMicrophoneDevice": "No microphone found on this device.",
+  "@identifyErrorNoMicrophoneDevice": {
+    "description": "Why a take of the microphone named no song: the device has no microphone to hear, and a take there has no other source to choose. Shown on a phone, a tablet or a TV."
   },
   "identifyErrorNoSoundServer": "MixMusic hears this computer through PulseAudio or PipeWire, and neither answers. Choose What MixMusic plays or A file instead.",
   "@identifyErrorNoSoundServer": {
@@ -8405,7 +8409,11 @@
   },
   "identifySettingsHistoryDesc": "Keeps the songs named in Library › Identified, on this computer.",
   "@identifySettingsHistoryDesc": {
-    "description": "What Keep a history does, in Settings › Playback › Identify a song."
+    "description": "What Keep a history does, in Settings › Playback › Identify a song. Shown on a computer."
+  },
+  "identifySettingsHistoryDescDevice": "Keeps the songs named in Library › Identified, on this device.",
+  "@identifySettingsHistoryDescDevice": {
+    "description": "What Keep a history does, in Settings › Playback › Identify a song. Shown on a phone, a tablet or a TV."
   },
   "identifySettingsHost": "Host",
   "@identifySettingsHost": {

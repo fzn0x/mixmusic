@@ -828,7 +828,7 @@ func IdentifyErrorText(err error, source string) string {
 		}
 		return locales.IdentifyErrorMicrophoneRefusedWindows()
 	case errors.Is(err, output.ErrNoMicrophone):
-		return locales.IdentifyErrorNoMicrophone()
+		return identifyErrorNoMicrophoneWords()
 	case errors.Is(err, output.ErrMicrophoneBusy):
 		return locales.IdentifyErrorMicrophoneBusy()
 	}
@@ -915,4 +915,14 @@ func (k *memorySecrets) Delete(key string) error {
 	defer k.mu.Unlock()
 	delete(k.kept, key)
 	return nil
+}
+
+// identifyErrorNoMicrophoneWords says a take found no microphone: on a
+// computer it offers another source, and on a phone, a tablet or a TV,
+// which have no source to choose, it names this device (#1401).
+func identifyErrorNoMicrophoneWords() string {
+	if onPhone {
+		return locales.IdentifyErrorNoMicrophoneDevice()
+	}
+	return locales.IdentifyErrorNoMicrophone()
 }

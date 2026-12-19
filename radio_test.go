@@ -4,6 +4,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/egoist/mygo/ui"
 
@@ -241,5 +242,33 @@ func TestLyricsOfAStationAreKeptBySong(t *testing.T) {
 	}
 	if got := lyricsKey(testTracks[0]); got != "lyrics:"+testTracks[0].ID {
 		t.Errorf("a song's key is %q", got)
+	}
+}
+
+// TestDislikingWhatPlaysLeavesAStation has the commands that like and
+// dislike what plays do nothing while a station does: it stays current,
+// with no toast, as the settings skip disliked songs (#924).
+func TestDislikingWhatPlaysLeavesAStation(t *testing.T) {
+	s := radioShell(t)
+	station := testStations[0].Track()
+	s.p.PlayTracks([]media.Track{station}, 0)
+	s.settle(t, func(st player.State) bool { return st.Playing && !st.Loading })
+	s.st = s.p.State()
+	toasts := len(s.actionToasts)
+	for _, id := range []string{"player.dislike", "player.like"} {
+		for _, cmd := range s.commands() {
+			if cmd.id == id {
+				cmd.run()
+			}
+		}
+	}
+	s.drain()
+	time.Sleep(50 * time.Millisecond)
+	cur, ok := s.p.State().Current()
+	if !ok || cur.Track.ID != station.ID || !s.p.State().Playing {
+		t.Errorf("the station stopped: %+v", s.p.State())
+	}
+	if len(s.actionToasts) != toasts || s.a.IsDisliked(station.ID) || s.a.IsLiked(station.ID) {
+		t.Errorf("a toast or a rating: %d toasts", len(s.actionToasts)-toasts)
 	}
 }

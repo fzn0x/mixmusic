@@ -3,6 +3,7 @@ package main
 import (
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -119,14 +120,14 @@ func (s *shell) miniHiddenItems(m *ui.Menu) {
 			s.p.CycleRepeat()
 		}
 	}
-	if ok && !r.shows(miniLike) {
+	if ok && cur.Track.Source != media.SourceRadio && !r.shows(miniLike) {
 		hid = true
 		liked := s.a.IsLiked(cur.Track.ID)
 		if m.Item(locales.PlayerLike()).Checked(liked).Chosen() {
 			s.setLiked(cur.Track, !liked)
 		}
 	}
-	if ok && !r.shows(miniDislike) {
+	if ok && cur.Track.Source != media.SourceRadio && !r.shows(miniDislike) {
 		hid = true
 		disliked := s.a.IsDisliked(cur.Track.ID)
 		if m.Item(locales.PlayerDislike()).Checked(disliked).Chosen() {

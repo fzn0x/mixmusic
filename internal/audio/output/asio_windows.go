@@ -50,8 +50,8 @@ const (
 )
 
 // asioHung is set while a driver's call hasn't returned within
-// asioCallWait, until it does and its host ends: streams then play on the
-// default device at once, rather than wait for the driver.
+// asioCallWait, until it does and its apartment ends: streams then play on
+// the default device at once, rather than wait for the driver.
 var asioHung atomic.Bool
 
 // asioCreate makes the driver of the class clsid, on an apartment's
@@ -534,7 +534,6 @@ func (h *asioHost) close() {
 		asioActive.CompareAndSwap(h, nil)
 		h.quiet()
 		syscall.CloseHandle(h.wake)
-		asioHung.Store(false)
 		<-asioSlot
 	})
 	h.apt.close()

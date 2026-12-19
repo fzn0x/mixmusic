@@ -578,6 +578,33 @@ func TestASIOHangsStopping(t *testing.T) {
 	}
 }
 
+// TestASIOHungEndsWithItsThread has an apartment's thread take longer to
+// end than asioCallWait, after the driver let go, so that Stop gives up
+// on it: once it ended, no driver is taken for hung, and the next stream
+// plays on the driver.
+func TestASIOHungEndsWithItsThread(t *testing.T) {
+	callWait(t, 300*time.Millisecond)
+	slow := func() { time.Sleep(600 * time.Millisecond) }
+	f := newFakeASIO()
+	s, _, goroutines := openFake(t, f, "", 48000)
+	played(t, f, 2)
+	apartmentEnding.Store(&slow)
+	t.Cleanup(func() { apartmentEnding.Store(nil) })
+	s.Stop()
+	checkClean(t, f, goroutines)
+	apartmentEnding.Store(nil)
+	if asioHung.Load() {
+		t.Fatal("a driver is taken for hung after its thread ended")
+	}
+	s, told, goroutines := openFake(t, f, "", 48000)
+	played(t, f, 2)
+	s.Stop()
+	checkClean(t, f, goroutines)
+	if moved, _, reasons := told.told(); !slices.Equal(moved, []bool{false}) || len(reasons) != 0 {
+		t.Errorf("the next stream: moved %v, reasons %v", moved, reasons)
+	}
+}
+
 // TestASIOOneAtATime opens a second stream on a driver while the first
 // plays: drivers play for one at a time, so it plays on the default
 // device.

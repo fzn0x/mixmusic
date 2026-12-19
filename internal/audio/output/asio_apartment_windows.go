@@ -9,6 +9,7 @@ package output
 import (
 	"fmt"
 	"runtime"
+	"sync"
 	"sync/atomic"
 	"syscall"
 	"time"
@@ -57,10 +58,22 @@ type apartment struct {
 	// goroutine's stack.
 	msg     msg
 	closing atomic.Bool
-	// hung is set once a call didn't return within asioCallWait.
-	hung atomic.Bool
-	done chan struct{}
+	// hung is set once a call didn't return within asioCallWait, and ended
+	// once the thread ended, which closed wake: apartmentsMu guards ended.
+	hung  atomic.Bool
+	ended bool
+	done  chan struct{}
 }
+
+var (
+	// apartmentsMu orders an apartment's end against what may still touch
+	// it from other goroutines: a wait that gives up on it, which sets
+	// asioHung, and a signal of its event.
+	apartmentsMu sync.Mutex
+	// apartmentEnding, when set, runs as an apartment's thread ends, after
+	// its window and COM: tests have it take long.
+	apartmentEnding atomic.Pointer[func()]
+)
 
 // newApartment starts an apartment's thread, and returns once it can work.
 func newApartment() (*apartment, error) {
@@ -73,7 +86,6 @@ func newApartment() (*apartment, error) {
 	go a.run(ready)
 	if err := <-ready; err != nil {
 		<-a.done
-		syscall.CloseHandle(a.wake)
 		return nil, err
 	}
 	return a, nil
@@ -84,7 +96,7 @@ func newApartment() (*apartment, error) {
 // it, never unlocked, and with it what COM and the driver left on it.
 func (a *apartment) run(ready chan<- error) {
 	runtime.LockOSThread()
-	defer close(a.done)
+	defer a.end()
 	if r, _, _ := syscall.SyscallN(procCoInitializeEx.Addr(), 0, coinitApartmentThreaded); int32(r) < 0 {
 		ready <- fmt.Errorf("output: ASIO: CoInitializeEx: %w", hresult(uint32(r)))
 		return
@@ -118,6 +130,29 @@ func (a *apartment) run(ready chan<- error) {
 	}
 }
 
+// end ends the apartment, last of its thread: no driver of it is hung
+// any more, and its event is closed.
+func (a *apartment) end() {
+	if f := apartmentEnding.Load(); f != nil {
+		(*f)()
+	}
+	apartmentsMu.Lock()
+	a.ended = true
+	asioHung.Store(false)
+	syscall.CloseHandle(a.wake)
+	apartmentsMu.Unlock()
+	close(a.done)
+}
+
+// signal sets the apartment's event, unless its thread ended.
+func (a *apartment) signal() {
+	apartmentsMu.Lock()
+	defer apartmentsMu.Unlock()
+	if !a.ended {
+		syscall.SyscallN(procSetEvent.Addr(), uintptr(a.wake))
+	}
+}
+
 // pump dispatches the messages of the thread's queue.
 func (a *apartment) pump() {
 	m := &a.msg
@@ -139,7 +174,7 @@ func (a *apartment) post(f func()) {
 		// more can't run any sooner.
 		return
 	}
-	syscall.SyscallN(procSetEvent.Addr(), uintptr(a.wake))
+	a.signal()
 }
 
 // do runs f on the thread, and waits for it asioCallWait at most: it
@@ -161,7 +196,7 @@ func (a *apartment) do(f func()) error {
 		a.stuck()
 		return ErrASIOHung
 	}
-	syscall.SyscallN(procSetEvent.Addr(), uintptr(a.wake))
+	a.signal()
 	t := time.NewTimer(asioCallWait)
 	defer t.Stop()
 	select {
@@ -173,24 +208,29 @@ func (a *apartment) do(f func()) error {
 	}
 }
 
-// stuck notes that a call on the thread didn't return within asioCallWait.
+// stuck notes that a call on the thread didn't return within
+// asioCallWait, unless the thread ended meanwhile.
 func (a *apartment) stuck() {
+	apartmentsMu.Lock()
+	defer apartmentsMu.Unlock()
+	if a.ended {
+		return
+	}
 	a.hung.Store(true)
 	asioHung.Store(true)
 }
 
 // close ends the thread once the work posted is done, and waits
 // asioCallWait at most for it to, unless a call hung: the thread then
-// ends, and leaves its event, once the driver returns.
+// ends once the driver returns.
 func (a *apartment) close() {
 	a.closing.Store(true)
-	syscall.SyscallN(procSetEvent.Addr(), uintptr(a.wake))
+	a.signal()
 	if a.hung.Load() {
 		return
 	}
 	select {
 	case <-a.done:
-		syscall.CloseHandle(a.wake)
 	case <-time.After(asioCallWait):
 		a.stuck()
 	}

@@ -276,14 +276,20 @@ func TestWatchNetworkStuck(t *testing.T) {
 
 // TestWatchNetworkLate scans a folder on a network drive whose look
 // answers after probeFor each time, as a server waking slowly after it
-// idled between the ticks: once it answers, it's scanned then.
+// idled between the ticks: once it answers, it's scanned then. One that
+// answers late while the network is gone is owed its scan, which the
+// timer turned off then drops.
 func TestWatchNetworkLate(t *testing.T) {
+	fastWatch(t, 50*time.Millisecond, time.Second)
 	ti := newIndex(t)
 	network := filepath.Join(ti.dir, "network")
 	ti.write(t, "network/1.mp3", "Low Water|Ada Field", time.Hour)
 	ti.scan(t, network)
+	var started, returned atomic.Int32
 	fastProbe(t, 30*time.Millisecond, func(string) error {
+		started.Add(1)
 		time.Sleep(90 * time.Millisecond)
+		returned.Add(1)
 		return nil
 	})
 	n := &networkScans{}
@@ -295,6 +301,22 @@ func TestWatchNetworkLate(t *testing.T) {
 	waitFor(t, "a scan once the look answers", func() bool { return len(n.asked()) > 0 }, func() any { return n.checked.Load() })
 	if got, want := n.asked()[0], []string{network}; !reflect.DeepEqual(got, want) {
 		t.Errorf("scanned %q, want %q", got, want)
+	}
+
+	// The network goes while the next look is under way: it answers, and
+	// no scan is asked for.
+	waitFor(t, "the next look", func() bool { return started.Load() >= 2 && returned.Load() < started.Load() },
+		func() any { return []int32{started.Load(), returned.Load()} })
+	n.gone.Store(true)
+	scans := len(n.asked())
+	waitFor(t, "the late answer, owed", func() bool { return returned.Load() >= 2 && w.owes(network) },
+		func() any { return []int32{started.Load(), returned.Load()} })
+	// The timer turned off drops what's owed.
+	w.Every(0)
+	n.gone.Store(false)
+	waitFor(t, "nothing owed", func() bool { return !w.owes(network) }, func() any { return n.asked() })
+	if got := len(n.asked()); got != scans {
+		t.Errorf("%d scans asked for while the network was gone, or once the timer was off", got-scans)
 	}
 }
 

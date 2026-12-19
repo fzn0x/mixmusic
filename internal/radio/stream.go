@@ -561,12 +561,13 @@ func (s *Stream) sleep(d time.Duration) bool {
 	}
 }
 
-// pump reads c to its end into the buffer, and tells whether the last of
-// what it read waited for the reader, as a player paused doesn't read,
+// pump reads c to its end into the buffer, and tells whether it waited for
+// the reader lately, as a player paused doesn't read,
 // whether the connection held for stableFor, and why it ended. A connection
 // made after a drop tells the stream is back once it holds that long, and
 // never after it ended.
-func (s *Stream) pump(c *conn, reconnected bool) (paused, stable bool, err error) {
+func (s *Stream) pump(c *conn, reconnected bool) (wasPaused, stable bool, err error) {
+	var lastWait time.Time
 	s.mu.Lock()
 	if s.info.Address == "" {
 		s.info.Address = c.info.Address
@@ -602,16 +603,27 @@ func (s *Stream) pump(c *conn, reconnected bool) (paused, stable bool, err error
 			// The wait for room in the buffer isn't the station's silence.
 			watch.Stop()
 			waited, ok := s.put(buf[:n])
-			paused = waited
+			if waited {
+				lastWait = time.Now()
+			}
 			if !ok {
-				return paused, readStable(&held, &holds), errClosed
+				return paused(lastWait), readStable(&held, &holds), errClosed
 			}
 			watch.Reset(stall)
 		}
 		if err != nil {
-			return paused, readStable(&held, &holds), err
+			return paused(lastWait), readStable(&held, &holds), err
 		}
 	}
+}
+
+// pausedFor is how long after the buffer made the connection wait a drop is
+// taken as the station giving up on a listener who didn't listen.
+const pausedFor = 5 * time.Second
+
+// paused reports whether the connection waited for the reader lately.
+func paused(lastWait time.Time) bool {
+	return !lastWait.IsZero() && time.Since(lastWait) < pausedFor
 }
 
 // readStable reads what the timer of a connection set.

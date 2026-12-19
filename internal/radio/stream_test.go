@@ -292,7 +292,7 @@ func TestPausedPlayerIsNoLostStation(t *testing.T) {
 			w.(http.Flusher).Flush()
 			// The first connection is dropped by its station while the
 			// player is paused.
-			if n == 1 && sent == 60 {
+			if n == 1 && sent == 24 {
 				return
 			}
 			time.Sleep(5 * time.Millisecond)
@@ -311,7 +311,7 @@ func TestPausedPlayerIsNoLostStation(t *testing.T) {
 	// Paused for well past the stall timeout, the buffer full, the station
 	// dropping the connection meanwhile.
 	time.Sleep(900 * time.Millisecond)
-	readN(t, s, 1500<<10)
+	readN(t, s, 900<<10)
 	deadline := time.Now().Add(5 * time.Second)
 	for conns.Load() < 2 && time.Now().Before(deadline) {
 		time.Sleep(5 * time.Millisecond)

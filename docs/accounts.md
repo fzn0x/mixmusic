@@ -632,7 +632,10 @@ the time and the buttons.
 - **A TV** shows none: there's no Discord app for TVs.
 
 A track on the phone shows as on "my device", where a computer's says "my
-computer". Until then, Discord's own Spotify connection may show the
+computer". With **Listening to** left empty, a phone's status says
+"Listening to MixMusic" whatever its application, as Discord's SDK would
+say "Game", where a computer's shows the application's own name; the
+phone's preview says so. Until then, Discord's own Spotify connection may show the
 Spotify tracks a phone plays, which the Spotify app plays for it, as
 "Listening to Spotify", if you linked Spotify in Discord's Connections.
 

@@ -376,8 +376,16 @@ Libre.fm's) stays hidden. Where a build has the module, presence's client
 on a phone is its `Presence`, given the activity a computer's Discord gets,
 fitted the same way (`discord.Activity.Fitted`) and always named, as the
 SDK calls a status without a name "Game"; the module's `ErrNoDiscord`, the
-Discord app missing or signed out, retries quietly as `discord.ErrNotRunning`
-does. A file there is on "my device". Android's implementation comes next:
+Discord app missing or signed out, is `discord.ErrNotRunning`, which
+presence retries quietly, and the client then leaves the module alone for
+a minute (`phoneDiscordRetry`), where every report would call it. The
+module's calls, of every client, go in the order they are made
+(`phoneTurn`): a client turned off clears its status before the next
+client's first call, and a closed client's calls return at once. The TV
+build tells Discord nothing and shows no rows (`presence.tv`, `tvBuild`).
+The phone's preview names the status MixMusic as the status does
+(`app.PhoneStatusName`). A file there is on "my device". Android's
+implementation comes next:
 Kotlin, with a C shim over the SDK's C API, built only where the builder
 gives it the SDK, which Discord's terms keep out of the repository. iOS's
 needs the user's Discord account linked first.

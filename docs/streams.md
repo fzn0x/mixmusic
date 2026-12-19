@@ -627,8 +627,14 @@ bot", which it asks of a visitor it doesn't trust.
   doesn't trust, takes the new one YouTube's answer carries, or asks for a
   new one, and asks once more. Refused that way for three tracks in a
   row, it leaves the player API to yt-dlp for a few minutes, as above.
-- **Through yt-dlp**, the track says "YouTube asks to confirm this is not
-  a bot; try again in a while". When yt-dlp hears "try again later", the
+- **Through yt-dlp**, the track's alert says "YouTube asks to confirm
+  this is not a bot" and tells computer users to sign in to YouTube Music
+  in Settings › Accounts and turn on Play audio as your account for
+  sign-in prompts, update yt-dlp in Settings › Playback › Tools, or wait
+  a while, change network or turn off a VPN. **details** lists those
+  steps under **What to try**. Phones, tablets and TVs show only waiting,
+  changing network or turning off a VPN, since they have no yt-dlp or
+  Play audio as your account. When yt-dlp hears "try again later", the
   track says "YouTube is turning down requests from this network for
   now".
 - **What to do.** Wait a while and play the track again. Signing in to

@@ -42,7 +42,8 @@ type Presence interface {
 	// Clear removes the status.
 	Clear(ctx context.Context) error
 	// Close ends the SDK's client, which clears the status, and stops
-	// running its callbacks.
+	// running its callbacks. It returns promptly: the next call waits for
+	// it, though for a few seconds at most.
 	Close() error
 }
 

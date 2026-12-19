@@ -58,6 +58,11 @@ const phoneDiscordRetry = time.Minute
 // phoneNow is the clock of that wait. Tests set it.
 var phoneNow = time.Now
 
+// phoneCloseWait is how long a client's Close holds its turn at most: the
+// module's Close is a call of the platform's without a deadline, and one
+// that never returns must not hold every later call. Tests set it.
+var phoneCloseWait = 5 * time.Second
+
 // phoneTurns orders the module's calls, of every phonePresence, in the
 // order they are made: each takes its turn as it is made, and waits for the
 // turn before it. A client closed beside its caller (Close) so clears its
@@ -114,8 +119,9 @@ func (c *phonePresence) Clear(ctx context.Context) error {
 
 // Close ends the module's client, which clears the status, in its turn:
 // after the call in flight, and before any call made later, of this client
-// or the next, beside the caller, which holds presence's lock. Calls made
-// after it return errPhoneClosed.
+// or the next, beside the caller, which holds presence's lock. The turn
+// ends with the module's Close, or after phoneCloseWait. Calls made after
+// it return errPhoneClosed.
 func (c *phonePresence) Close() error {
 	c.mu.Lock()
 	closed := c.closed
@@ -125,6 +131,7 @@ func (c *phonePresence) Close() error {
 		return nil
 	}
 	wait, done := phoneTurn()
+	bound := phoneCloseWait
 	go func() {
 		defer close(done)
 		<-wait
@@ -132,8 +139,18 @@ func (c *phonePresence) Close() error {
 		p := c.p
 		c.p = nil
 		c.mu.Unlock()
-		if p != nil {
+		if p == nil {
+			return
+		}
+		closed := make(chan struct{})
+		go func() {
+			defer close(closed)
 			p.Close()
+		}()
+		select {
+		case <-closed:
+		case <-time.After(bound):
+			log.Printf("mixmusic: Discord on this device: the module's client didn't close in %v", bound)
 		}
 	}()
 	return nil
@@ -142,7 +159,8 @@ func (c *phonePresence) Close() error {
 // call calls f with the module's Presence, made if it isn't yet, in its
 // turn. A Discord app missing or signed out is discord.ErrNotRunning, which
 // presence tries again without a word, as on a computer without Discord;
-// the module is left alone meanwhile, for phoneDiscordRetry.
+// the module is left alone meanwhile, for phoneDiscordRetry, as it is after
+// ctx ended before the turn came.
 func (c *phonePresence) call(ctx context.Context, f func(discordphone.Presence) error) error {
 	c.mu.Lock()
 	closed, quiet := c.closed, phoneNow().Before(c.quietUntil)
@@ -162,7 +180,8 @@ func (c *phonePresence) call(ctx context.Context, f func(discordphone.Presence) 
 			<-wait
 			close(done)
 		}()
-		return ctx.Err()
+		c.quiet()
+		return discord.ErrNotRunning
 	}
 	defer close(done)
 	c.mu.Lock()
@@ -182,12 +201,17 @@ func (c *phonePresence) call(ctx context.Context, f func(discordphone.Presence) 
 	}
 	err := f(p)
 	if errors.Is(err, discordphone.ErrNoDiscord) {
-		c.mu.Lock()
-		c.quietUntil = phoneNow().Add(phoneDiscordRetry)
-		c.mu.Unlock()
+		c.quiet()
 		return discord.ErrNotRunning
 	}
 	return err
+}
+
+// quiet leaves the module alone for phoneDiscordRetry.
+func (c *phonePresence) quiet() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.quietUntil = phoneNow().Add(phoneDiscordRetry)
 }
 
 // PhoneStatusName names a phone's status that has no name of its own,

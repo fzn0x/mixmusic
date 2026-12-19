@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"reflect"
+	"runtime"
+	"slices"
 	"sync"
 	"testing"
 	"time"
@@ -60,6 +62,21 @@ func (f *fakePhoneDiscord) Close() error {
 	defer f.mu.Unlock()
 	f.calls = append(f.calls, "close")
 	return nil
+}
+
+// heldGate sets *gate, under mu, to a gate that holds the fake's calls
+// until the returned func releases it, which the test's cleanup does too:
+// the turns of the module's calls are the package's, and a gate left held
+// would hold every later test's.
+func heldGate(t *testing.T, gate *chan struct{}, mu *sync.Mutex) (release func()) {
+	t.Helper()
+	g := make(chan struct{})
+	mu.Lock()
+	*gate = g
+	mu.Unlock()
+	release = sync.OnceFunc(func() { close(g) })
+	t.Cleanup(release)
+	return release
 }
 
 // waitCalls waits for the module's calls to be want.
@@ -264,10 +281,7 @@ func TestPhonePresenceClosesInOrder(t *testing.T) {
 	p := &presence{}
 	p.update(phoneDesktop(nil), plays)
 	waitPresence(t, p)
-	gate := make(chan struct{})
-	f.mu.Lock()
-	f.closeGate = gate
-	f.mu.Unlock()
+	release := heldGate(t, &f.closeGate, &f.mu)
 	p.update(phoneDesktop(func(d *settings.Desktop) { d.DiscordPresence = false }), plays)
 	p.update(phoneDesktop(nil), plays)
 	// The second client's Set waits for the first one's Close.
@@ -275,7 +289,7 @@ func TestPhonePresenceClosesInOrder(t *testing.T) {
 	if got := f.got(); !reflect.DeepEqual(got, []string{"set"}) {
 		t.Errorf("while the first client closes, the module was called %q", got)
 	}
-	close(gate)
+	release()
 	f.waitCalls(t, "set", "close", "set")
 	waitPresence(t, p)
 }
@@ -285,9 +299,9 @@ func TestPhonePresenceClosesInOrder(t *testing.T) {
 // call returns, and a later call of that client tells presence nothing to
 // warn of, without reaching the module (#1151).
 func TestPhonePresenceCloseInFlight(t *testing.T) {
-	gate := make(chan struct{})
-	f := &fakePhoneDiscord{setGate: gate}
+	f := &fakePhoneDiscord{}
 	onPhoneWithDiscord(t, f)
+	release := heldGate(t, &f.setGate, &f.mu)
 	track := statusYouTube
 	plays := NowPlaying{Track: &track, Playing: true, PositionMs: 60_000}
 	p := &presence{}
@@ -306,7 +320,7 @@ func TestPhonePresenceCloseInFlight(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("turning the status off waited for the module")
 	}
-	close(gate)
+	release()
 	f.waitCalls(t, "set", "close")
 	waitPresence(t, p)
 	err := client.SetActivity(context.Background(), discord.Activity{Type: discord.Listening, Details: "Late"})
@@ -315,6 +329,61 @@ func TestPhonePresenceCloseInFlight(t *testing.T) {
 	}
 	if got := f.got(); !reflect.DeepEqual(got, []string{"set", "close"}) {
 		t.Errorf("a closed client's call reached the module: %q", got)
+	}
+}
+
+// TestPhonePresenceHungClose ends a client's turn after phoneCloseWait
+// when the module's Close never returns: the next client's call that waits
+// for it longer than it may is quiet, as of a Discord not running, and
+// leaves the module alone a while; once that passes, its calls reach the
+// module, and leave no goroutine behind (#1151).
+func TestPhonePresenceHungClose(t *testing.T) {
+	f := &fakePhoneDiscord{}
+	onPhoneWithDiscord(t, f)
+	wasWait := phoneCloseWait
+	t.Cleanup(func() { phoneCloseWait = wasWait })
+	phoneCloseWait = 300 * time.Millisecond
+	now := time.Now()
+	phoneNow = func() time.Time { return now }
+	act := discord.Activity{Type: discord.Listening, Details: "Let It Happen"}
+	first := newPhonePresence(phoneDiscordApp)
+	if err := first.SetActivity(context.Background(), act); err != nil {
+		t.Fatal(err)
+	}
+	heldGate(t, &f.closeGate, &f.mu)
+	first.Close()
+
+	next := newPhonePresence(phoneDiscordApp)
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	err := next.SetActivity(ctx, act)
+	cancel()
+	if !errors.Is(err, discord.ErrNotRunning) {
+		t.Errorf("waiting past its deadline for the hung Close, a call returned %v", err)
+	}
+	if err := next.SetActivity(context.Background(), act); !errors.Is(err, discord.ErrNotRunning) {
+		t.Errorf("right after, a call returned %v, not quiet", err)
+	}
+	if got := f.got(); !reflect.DeepEqual(got, []string{"set"}) {
+		t.Errorf("while the Close hangs, the module was called %q", got)
+	}
+
+	now = now.Add(phoneDiscordRetry)
+	ctx, cancel = context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := next.SetActivity(ctx, act); err != nil {
+		t.Fatalf("past the Close's wait, a call returned %v", err)
+	}
+	before := runtime.NumGoroutine()
+	for range 20 {
+		if err := next.SetActivity(ctx, act); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if after := runtime.NumGoroutine(); after > before+2 {
+		t.Errorf("20 calls left %d goroutines, from %d", after, before)
+	}
+	if got := f.got(); len(got) != 22 || slices.Contains(got, "close") {
+		t.Errorf("the module was called %q", got)
 	}
 }
 

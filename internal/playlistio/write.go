@@ -152,6 +152,9 @@ func WriteM3U8(w io.Writer, lists []ExportList) error {
 			if len(r.Artists) > 0 {
 				name = oneLine(strings.Join(r.Artists, ", ")) + " - " + name
 			}
+			if r.Service == ServiceRadio {
+				b.WriteString(ownMark + "-RADIO\n")
+			}
 			fmt.Fprintf(b, "#EXTINF:%d,%s\n", secs, name)
 			if r.Album != "" {
 				fmt.Fprintf(b, "#EXTALB:%s\n", oneLine(r.Album))

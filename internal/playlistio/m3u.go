@@ -22,11 +22,15 @@ func readM3U(name, dir, text string) []List {
 	lists := []List{{Name: name}}
 	own := false
 	var next Entry
+	station := false
 	for _, line := range strings.Split(strings.TrimPrefix(text, "\ufeff"), "\n") {
 		line = strings.TrimSpace(line)
 		upper := strings.ToUpper(line)
 		switch {
 		case line == "", strings.HasPrefix(upper, "#EXTM3U"):
+		case upper == ownMark+"-RADIO":
+			// The song after it is a radio station, which no import takes.
+			station = true
 		case strings.HasPrefix(upper, ownMark):
 			own = true
 		case strings.HasPrefix(upper, "#PLAYLIST:"):
@@ -47,6 +51,9 @@ func readM3U(name, dir, text string) []List {
 		case strings.HasPrefix(line, "#"):
 		default:
 			e := locate(next, dir, line)
+			if station {
+				e.Service, station = ServiceRadio, false
+			}
 			lists[len(lists)-1].Entries = append(lists[len(lists)-1].Entries, e)
 			next = Entry{}
 		}

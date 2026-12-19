@@ -91,6 +91,6 @@ Its playlists, and the songs of your YouTube Music library as Your Library, name
 
 On a phone or a tablet, **Export the list…** opens these formats to choose from, and the library goes as CSV. The system's save picker then asks where the file goes: Files on an iPhone or an iPad, or any folder or cloud drive the phone has on Android. The equalizer's presets and the songs an import didn't find go the same way.
 
-**Export the library…** adds a list of the [radio stations](radio.md#your-stations) you saved, each with its stream's address as its link, with Radio as its service, and Library › Radio exports that list alone. Other players read the M3U8 of stations as a list of streams. MixMusic's own CSV, M3U8 or JSON of them imports back as a mix of those stations, which play from the mix; a backup, not an import, brings them back as saved stations in Library › Radio.
+**Export the library…** adds a list of the [radio stations](radio.md#your-stations) you saved, each with its stream's address as its link, with Radio as its service, and Library › Radio exports that list alone. Other players read the M3U8 of stations as a list of streams. An import leaves stations out of MixMusic's own files, whose streams are no songs: a backup, not an import, brings them back as saved stations in Library › Radio.
 
 MixMusic imports its own files back as they were, every song in its list and its order, without a search.

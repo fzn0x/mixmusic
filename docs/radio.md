@@ -45,7 +45,7 @@ The Radio page lists the most played stations of Radio Browser, then the ones th
 **Save to Library** keeps a station with its name, logo and stream address in Library › Radio, a tab that shows once you saved one. A saved station plays from its saved address while Radio Browser doesn't answer. **Pin to top** puts it in the sidebar. **Remove from Library** takes it out, with its pin.
 
 - **Backups.** Saved stations are part of the library: a [backup](data-and-privacy.md#back-up-and-restore) carries them, and a restore adds the ones you don't have.
-- **Export.** Library › Radio has an **Export** button, and **Export the library…** in the command palette includes a list of your stations: CSV, M3U8 or JSON, each with its stream's address. Other players read the M3U8. MixMusic reads its own files back as a mix of those stations, which play as they do from Library › Radio; a backup brings them back as saved stations.
+- **Export.** Library › Radio has an **Export** button, and **Export the library…** in the command palette includes a list of your stations: CSV, M3U8 or JSON, each with its stream's address. Other players read the M3U8. An import leaves the stations of MixMusic's own files out, as they are no songs; a backup brings them back as saved stations.
 
 ## When a station drops
 

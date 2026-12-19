@@ -138,12 +138,22 @@ func (s *shell) remoteQueueRow(c *ui.Context, id, name string, t remote.Track) {
 // remoteOlder tells what the computer of v can't do from here, as its
 // MixMusic is older.
 func (s *shell) remoteOlder(c *ui.Context, v app.RemoteView) {
-	text := locales.RemoteQueueOlder(v.Computer.Name)
-	switch {
-	case v.CanQueue && v.CanHandOver && v.CanBring && v.CanModes && v.CanOutputs:
+	text := remoteOlderText(v)
+	if text == "" {
 		return
-	case v.CanQueue && v.CanHandOver:
-		text = locales.RemoteOlderModes(v.Computer.Name)
 	}
 	ui.Text(c, text).FontSize(s.lk.smallSize()).TextColor(s.lk.muted).MaxWidth(640)
+}
+
+// remoteOlderText is what remoteOlder says of v, none when its MixMusic
+// does all of it.
+func remoteOlderText(v app.RemoteView) string {
+	name := v.Computer.Name
+	switch {
+	case v.CanQueue && v.CanHandOver && v.CanBring && v.CanModes && v.CanOutputs:
+		return ""
+	case v.CanQueue && v.CanHandOver:
+		return deviceWords(func() string { return locales.RemoteOlderModes(name) }, func() string { return locales.RemoteOlderModesDevice(name) })
+	}
+	return locales.RemoteQueueOlder(name)
 }

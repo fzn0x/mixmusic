@@ -25,7 +25,7 @@ func (s *shell) remoteHandOver(c *ui.Context, id string, v app.RemoteView) {
 	ui.Row(c).Gap(12).AlignItems(ui.Center).MaxWidth(640).Padding(12, 16).Radius(k.radiusSm).Background(k.surface).Children(func() {
 		s.cover(c, "remote-here-cover", t.Artwork, 40, false)
 		ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
-			ui.Text(c, locales.HandoverOnComputer()).FontSize(k.captionSize()).TextColor(k.muted)
+			ui.Text(c, deviceWords(locales.HandoverOnComputer, locales.HandoverOnComputerDevice)).FontSize(k.captionSize()).TextColor(k.muted)
 			line := t.Title
 			if a := names(t.Artists); a != "" {
 				line += " · " + a
@@ -64,9 +64,10 @@ func (s *shell) handOver(id, name string) {
 func handedOverNote(name string, got app.HandedOver) string {
 	switch {
 	case got.Kept == 0:
-		return locales.HandoverNone(name)
+		return deviceWords(func() string { return locales.HandoverNone(name) }, func() string { return locales.HandoverNoneDevice(name) })
 	case got.Left == 0:
 		return locales.HandoverMovedPaused(name)
 	}
-	return locales.HandoverLeft(name, got.Left, yesNo(got.CurrentLeft))
+	next := yesNo(got.CurrentLeft)
+	return deviceWords(func() string { return locales.HandoverLeft(name, got.Left, next) }, func() string { return locales.HandoverLeftDevice(name, got.Left, next) })
 }

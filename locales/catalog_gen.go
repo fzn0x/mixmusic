@@ -24638,14 +24638,46 @@ func (msgs Messages) GlobalKeysShowApp() string {
 
 // HandoverLeft says "Moved to {name}, and paused here, but for {count, plural, one {# track} other {# tracks}}, files of this computer it …"
 // in the language the app shows.
+//
+// A notice once what played here moved to the computer named {name}, from
+// its remote control page, but for {count} music files of this one which
+// that computer has no file of the same song of. {next} is yes when the
+// track that played here was one of them. On a computer.
 func HandoverLeft(name string, count int, next string) string {
 	return In(i18n.Locale()).HandoverLeft(name, count, next)
 }
 
 // HandoverLeft says "Moved to {name}, and paused here, but for {count, plural, one {# track} other {# tracks}}, files of this computer it …"
 // in the language of msgs.
+//
+// A notice once what played here moved to the computer named {name}, from
+// its remote control page, but for {count} music files of this one which
+// that computer has no file of the same song of. {next} is yes when the
+// track that played here was one of them. On a computer.
 func (msgs Messages) HandoverLeft(name string, count int, next string) string {
 	return Catalog.Format(msgs.locale, "handoverLeft", map[string]any{"name": name, "count": count, "next": next})
+}
+
+// HandoverLeftDevice says "Moved to {name}, and paused here, but for {count, plural, one {# track} other {# tracks}}, files of this device it do…"
+// in the language the app shows.
+//
+// A notice once what played here moved to the computer named {name}, from
+// its remote control page, but for {count} music files of this device which
+// that computer has no file of the same song of. {next} is yes when the
+// track that played here was one of them. On a phone, a tablet or a TV.
+func HandoverLeftDevice(name string, count int, next string) string {
+	return In(i18n.Locale()).HandoverLeftDevice(name, count, next)
+}
+
+// HandoverLeftDevice says "Moved to {name}, and paused here, but for {count, plural, one {# track} other {# tracks}}, files of this device it do…"
+// in the language of msgs.
+//
+// A notice once what played here moved to the computer named {name}, from
+// its remote control page, but for {count} music files of this device which
+// that computer has no file of the same song of. {next} is yes when the
+// track that played here was one of them. On a phone, a tablet or a TV.
+func (msgs Messages) HandoverLeftDevice(name string, count int, next string) string {
+	return Catalog.Format(msgs.locale, "handoverLeftDevice", map[string]any{"name": name, "count": count, "next": next})
 }
 
 // HandoverMove says "move to {name}"
@@ -24680,22 +24712,74 @@ func (msgs Messages) HandoverMoving(name string) string {
 
 // HandoverNone says "{name} has none of these tracks, files of this computer: they play on here"
 // in the language the app shows.
+//
+// A notice when moving what plays here to the computer named {name}, from
+// its remote control page, moved nothing: every track here is a music file
+// of this one, and that computer has no file of the same songs. On a
+// computer.
 func HandoverNone(name string) string { return In(i18n.Locale()).HandoverNone(name) }
 
 // HandoverNone says "{name} has none of these tracks, files of this computer: they play on here"
 // in the language of msgs.
+//
+// A notice when moving what plays here to the computer named {name}, from
+// its remote control page, moved nothing: every track here is a music file
+// of this one, and that computer has no file of the same songs. On a
+// computer.
 func (msgs Messages) HandoverNone(name string) string {
 	return Catalog.Format(msgs.locale, "handoverNone", map[string]any{"name": name})
 }
 
+// HandoverNoneDevice says "{name} has none of these tracks, files of this device: they play on here"
+// in the language the app shows.
+//
+// A notice when moving what plays here to the computer named {name}, from
+// its remote control page, moved nothing: every track here is a music file
+// of this device, and that computer has no file of the same songs. On a
+// phone, a tablet or a TV.
+func HandoverNoneDevice(name string) string { return In(i18n.Locale()).HandoverNoneDevice(name) }
+
+// HandoverNoneDevice says "{name} has none of these tracks, files of this device: they play on here"
+// in the language of msgs.
+//
+// A notice when moving what plays here to the computer named {name}, from
+// its remote control page, moved nothing: every track here is a music file
+// of this device, and that computer has no file of the same songs. On a
+// phone, a tablet or a TV.
+func (msgs Messages) HandoverNoneDevice(name string) string {
+	return Catalog.Format(msgs.locale, "handoverNoneDevice", map[string]any{"name": name})
+}
+
 // HandoverOnComputer says "On this computer"
 // in the language the app shows.
+//
+// The caption above the track playing here, on the remote control page of
+// another computer. On a computer.
 func HandoverOnComputer() string { return In(i18n.Locale()).HandoverOnComputer() }
 
 // HandoverOnComputer says "On this computer"
 // in the language of msgs.
+//
+// The caption above the track playing here, on the remote control page of
+// another computer. On a computer.
 func (msgs Messages) HandoverOnComputer() string {
 	return Catalog.Format(msgs.locale, "handoverOnComputer", nil)
+}
+
+// HandoverOnComputerDevice says "On this device"
+// in the language the app shows.
+//
+// The caption above the track playing here, on the remote control page of a
+// computer. On a phone, a tablet or a TV.
+func HandoverOnComputerDevice() string { return In(i18n.Locale()).HandoverOnComputerDevice() }
+
+// HandoverOnComputerDevice says "On this device"
+// in the language of msgs.
+//
+// The caption above the track playing here, on the remote control page of a
+// computer. On a phone, a tablet or a TV.
+func (msgs Messages) HandoverOnComputerDevice() string {
+	return Catalog.Format(msgs.locale, "handoverOnComputerDevice", nil)
 }
 
 // HiddenOpenOn says "open on {source}"
@@ -47501,7 +47585,7 @@ func (msgs Messages) RemoteBothWays() string {
 // from that computer's remote control page, but for {count} music files of
 // that computer which this one has no file of the same song of. {next} is
 // yes when the track that played there was one of them, and this computer
-// plays from the track after it.
+// plays from the track after it. On a computer.
 func RemoteBroughtLeft(name string, count int, next string) string {
 	return In(i18n.Locale()).RemoteBroughtLeft(name, count, next)
 }
@@ -47513,9 +47597,33 @@ func RemoteBroughtLeft(name string, count int, next string) string {
 // from that computer's remote control page, but for {count} music files of
 // that computer which this one has no file of the same song of. {next} is
 // yes when the track that played there was one of them, and this computer
-// plays from the track after it.
+// plays from the track after it. On a computer.
 func (msgs Messages) RemoteBroughtLeft(name string, count int, next string) string {
 	return Catalog.Format(msgs.locale, "remoteBroughtLeft", map[string]any{"name": name, "count": count, "next": next})
+}
+
+// RemoteBroughtLeftDevice says "Moved here from {name}, and paused there, but for {count, plural, one {# track} other {# tracks}}, files of {name} th…"
+// in the language the app shows.
+//
+// A notice once what played on the computer named {name} moved to this
+// device, from that computer's remote control page, but for {count} music
+// files of that computer which this device has no file of the same song of.
+// {next} is yes when the track that played there was one of them, and this
+// device plays from the track after it. On a phone, a tablet or a TV.
+func RemoteBroughtLeftDevice(name string, count int, next string) string {
+	return In(i18n.Locale()).RemoteBroughtLeftDevice(name, count, next)
+}
+
+// RemoteBroughtLeftDevice says "Moved here from {name}, and paused there, but for {count, plural, one {# track} other {# tracks}}, files of {name} th…"
+// in the language of msgs.
+//
+// A notice once what played on the computer named {name} moved to this
+// device, from that computer's remote control page, but for {count} music
+// files of that computer which this device has no file of the same song of.
+// {next} is yes when the track that played there was one of them, and this
+// device plays from the track after it. On a phone, a tablet or a TV.
+func (msgs Messages) RemoteBroughtLeftDevice(name string, count int, next string) string {
+	return Catalog.Format(msgs.locale, "remoteBroughtLeftDevice", map[string]any{"name": name, "count": count, "next": next})
 }
 
 // RemoteBroughtNone says "This computer has none of the tracks on {name}, files of that computer: they play on there"
@@ -47524,7 +47632,7 @@ func (msgs Messages) RemoteBroughtLeft(name string, count int, next string) stri
 // A notice when moving what plays on the computer named {name} to this one,
 // from that computer's remote control page, moved nothing: every track
 // there is a music file of that computer, and this one has no file of the
-// same songs.
+// same songs. On a computer.
 func RemoteBroughtNone(name string) string { return In(i18n.Locale()).RemoteBroughtNone(name) }
 
 // RemoteBroughtNone says "This computer has none of the tracks on {name}, files of that computer: they play on there"
@@ -47533,9 +47641,31 @@ func RemoteBroughtNone(name string) string { return In(i18n.Locale()).RemoteBrou
 // A notice when moving what plays on the computer named {name} to this one,
 // from that computer's remote control page, moved nothing: every track
 // there is a music file of that computer, and this one has no file of the
-// same songs.
+// same songs. On a computer.
 func (msgs Messages) RemoteBroughtNone(name string) string {
 	return Catalog.Format(msgs.locale, "remoteBroughtNone", map[string]any{"name": name})
+}
+
+// RemoteBroughtNoneDevice says "This device has none of the tracks on {name}, files of that computer: they play on there"
+// in the language the app shows.
+//
+// A notice when moving what plays on the computer named {name} to this
+// device, from that computer's remote control page, moved nothing: every
+// track there is a music file of that computer, and this device has no file
+// of the same songs. On a phone, a tablet or a TV.
+func RemoteBroughtNoneDevice(name string) string {
+	return In(i18n.Locale()).RemoteBroughtNoneDevice(name)
+}
+
+// RemoteBroughtNoneDevice says "This device has none of the tracks on {name}, files of that computer: they play on there"
+// in the language of msgs.
+//
+// A notice when moving what plays on the computer named {name} to this
+// device, from that computer's remote control page, moved nothing: every
+// track there is a music file of that computer, and this device has no file
+// of the same songs. On a phone, a tablet or a TV.
+func (msgs Messages) RemoteBroughtNoneDevice(name string) string {
+	return Catalog.Format(msgs.locale, "remoteBroughtNoneDevice", map[string]any{"name": name})
 }
 
 // RemoteBroughtPaused says "Moved here from {name}, and paused there"
@@ -48024,7 +48154,7 @@ func (msgs Messages) RemoteNoteWrongCode(name string) string {
 // Under the remote control page of the computer named {name}, whose
 // MixMusic is older than this one's, and can't move what plays there to
 // this computer, nor take shuffle, repeat, mute, like and the output device
-// from here.
+// from here. On a computer.
 func RemoteOlderModes(name string) string { return In(i18n.Locale()).RemoteOlderModes(name) }
 
 // RemoteOlderModes says "MixMusic on {name} is older: update it there to bring its music here, and to set its shuffle, repeat, mute, like and …"
@@ -48033,9 +48163,31 @@ func RemoteOlderModes(name string) string { return In(i18n.Locale()).RemoteOlder
 // Under the remote control page of the computer named {name}, whose
 // MixMusic is older than this one's, and can't move what plays there to
 // this computer, nor take shuffle, repeat, mute, like and the output device
-// from here.
+// from here. On a computer.
 func (msgs Messages) RemoteOlderModes(name string) string {
 	return Catalog.Format(msgs.locale, "remoteOlderModes", map[string]any{"name": name})
+}
+
+// RemoteOlderModesDevice says "MixMusic on {name} is older: update it there to bring its music here, and to set its shuffle, repeat, mute, like and …"
+// in the language the app shows.
+//
+// Under the remote control page of the computer named {name}, whose
+// MixMusic is older than this device's, and can't move what plays there to
+// this device, nor take shuffle, repeat, mute, like and the output device
+// from here. On a phone, a tablet or a TV.
+func RemoteOlderModesDevice(name string) string {
+	return In(i18n.Locale()).RemoteOlderModesDevice(name)
+}
+
+// RemoteOlderModesDevice says "MixMusic on {name} is older: update it there to bring its music here, and to set its shuffle, repeat, mute, like and …"
+// in the language of msgs.
+//
+// Under the remote control page of the computer named {name}, whose
+// MixMusic is older than this device's, and can't move what plays there to
+// this device, nor take shuffle, repeat, mute, like and the output device
+// from here. On a phone, a tablet or a TV.
+func (msgs Messages) RemoteOlderModesDevice(name string) string {
+	return Catalog.Format(msgs.locale, "remoteOlderModesDevice", map[string]any{"name": name})
 }
 
 // RemotePageAskPair says "Pair with {name} to see what plays there and control it from here. {name} shows a code of 6 digits, which you type here."
@@ -48302,7 +48454,7 @@ func (msgs Messages) RemoteProblemNotKept(name string) string {
 // in the language the app shows.
 //
 // Why remote control with the computer named {name} failed: it no longer
-// keeps this computer as paired.
+// keeps this computer as paired. On a computer.
 func RemoteProblemNotPaired(name string) string {
 	return In(i18n.Locale()).RemoteProblemNotPaired(name)
 }
@@ -48311,9 +48463,27 @@ func RemoteProblemNotPaired(name string) string {
 // in the language of msgs.
 //
 // Why remote control with the computer named {name} failed: it no longer
-// keeps this computer as paired.
+// keeps this computer as paired. On a computer.
 func (msgs Messages) RemoteProblemNotPaired(name string) string {
 	return Catalog.Format(msgs.locale, "remoteProblemNotPaired", map[string]any{"name": name})
+}
+
+// RemoteProblemNotPairedDevice says "{name} removed this device: pair again to control it."
+// in the language the app shows.
+//
+// Why remote control with the computer named {name} failed: it no longer
+// keeps this device as paired. On a phone, a tablet or a TV.
+func RemoteProblemNotPairedDevice(name string) string {
+	return In(i18n.Locale()).RemoteProblemNotPairedDevice(name)
+}
+
+// RemoteProblemNotPairedDevice says "{name} removed this device: pair again to control it."
+// in the language of msgs.
+//
+// Why remote control with the computer named {name} failed: it no longer
+// keeps this device as paired. On a phone, a tablet or a TV.
+func (msgs Messages) RemoteProblemNotPairedDevice(name string) string {
+	return Catalog.Format(msgs.locale, "remoteProblemNotPairedDevice", map[string]any{"name": name})
 }
 
 // RemoteProblemNotSame says "Another computer answered in place of {name}: it isn't the one paired."

@@ -7965,7 +7965,23 @@
   },
   "globalKeysShowApp": "Show MixMusic",
   "handoverLeft": "Moved to {name}, and paused here, but for {count, plural, one {# track} other {# tracks}}, files of this computer it doesn't have{next, select, yes {: it plays from the next one} other {}}",
+  "handoverLeftDevice": "Moved to {name}, and paused here, but for {count, plural, one {# track} other {# tracks}}, files of this device it doesn't have{next, select, yes {: it plays from the next one} other {}}",
   "@handoverLeft": {
+    "description": "A notice once what played here moved to the computer named {name}, from its remote control page, but for {count} music files of this one which that computer has no file of the same song of. {next} is yes when the track that played here was one of them. On a computer.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "next": {
+        "type": "String"
+      }
+    }
+  },
+  "@handoverLeftDevice": {
+    "description": "A notice once what played here moved to the computer named {name}, from its remote control page, but for {count} music files of this device which that computer has no file of the same song of. {next} is yes when the track that played here was one of them. On a phone, a tablet or a TV.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -8003,7 +8019,17 @@
     }
   },
   "handoverNone": "{name} has none of these tracks, files of this computer: they play on here",
+  "handoverNoneDevice": "{name} has none of these tracks, files of this device: they play on here",
   "@handoverNone": {
+    "description": "A notice when moving what plays here to the computer named {name}, from its remote control page, moved nothing: every track here is a music file of this one, and that computer has no file of the same songs. On a computer.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@handoverNoneDevice": {
+    "description": "A notice when moving what plays here to the computer named {name}, from its remote control page, moved nothing: every track here is a music file of this device, and that computer has no file of the same songs. On a phone, a tablet or a TV.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -8011,6 +8037,13 @@
     }
   },
   "handoverOnComputer": "On this computer",
+  "@handoverOnComputer": {
+    "description": "The caption above the track playing here, on the remote control page of another computer. On a computer."
+  },
+  "handoverOnComputerDevice": "On this device",
+  "@handoverOnComputerDevice": {
+    "description": "The caption above the track playing here, on the remote control page of a computer. On a phone, a tablet or a TV."
+  },
   "hiddenOpenOn": "open on {source}",
   "@hiddenOpenOn": {
     "description": "The play button of a page whose tracks open on the service. Lowercase.",
@@ -15274,8 +15307,26 @@
   },
   "remoteBothWays": "Can control this computer; You control it from here",
   "remoteBroughtLeft": "Moved here from {name}, and paused there, but for {count, plural, one {# track} other {# tracks}}, files of {name} this computer doesn't have{next, select, yes {: it plays from the next one} other {}}",
+  "remoteBroughtLeftDevice": "Moved here from {name}, and paused there, but for {count, plural, one {# track} other {# tracks}}, files of {name} this device doesn't have{next, select, yes {: it plays from the next one} other {}}",
   "@remoteBroughtLeft": {
-    "description": "A notice once what played on the computer named {name} moved to this one, from that computer's remote control page, but for {count} music files of that computer which this one has no file of the same song of. {next} is yes when the track that played there was one of them, and this computer plays from the track after it.",
+    "description": "A notice once what played on the computer named {name} moved to this one, from that computer's remote control page, but for {count} music files of that computer which this one has no file of the same song of. {next} is yes when the track that played there was one of them, and this computer plays from the track after it. On a computer.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Desktop"
+      },
+      "count": {
+        "type": "int",
+        "example": "2"
+      },
+      "next": {
+        "type": "String",
+        "example": "yes"
+      }
+    }
+  },
+  "@remoteBroughtLeftDevice": {
+    "description": "A notice once what played on the computer named {name} moved to this device, from that computer's remote control page, but for {count} music files of that computer which this device has no file of the same song of. {next} is yes when the track that played there was one of them, and this device plays from the track after it. On a phone, a tablet or a TV.",
     "placeholders": {
       "name": {
         "type": "String",
@@ -15292,8 +15343,18 @@
     }
   },
   "remoteBroughtNone": "This computer has none of the tracks on {name}, files of that computer: they play on there",
+  "remoteBroughtNoneDevice": "This device has none of the tracks on {name}, files of that computer: they play on there",
   "@remoteBroughtNone": {
-    "description": "A notice when moving what plays on the computer named {name} to this one, from that computer's remote control page, moved nothing: every track there is a music file of that computer, and this one has no file of the same songs.",
+    "description": "A notice when moving what plays on the computer named {name} to this one, from that computer's remote control page, moved nothing: every track there is a music file of that computer, and this one has no file of the same songs. On a computer.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Desktop"
+      }
+    }
+  },
+  "@remoteBroughtNoneDevice": {
+    "description": "A notice when moving what plays on the computer named {name} to this device, from that computer's remote control page, moved nothing: every track there is a music file of that computer, and this device has no file of the same songs. On a phone, a tablet or a TV.",
     "placeholders": {
       "name": {
         "type": "String",
@@ -15533,8 +15594,18 @@
     }
   },
   "remoteOlderModes": "MixMusic on {name} is older: update it there to bring its music here, and to set its shuffle, repeat, mute, like and output device from this computer.",
+  "remoteOlderModesDevice": "MixMusic on {name} is older: update it there to bring its music here, and to set its shuffle, repeat, mute, like and output device from this device.",
   "@remoteOlderModes": {
-    "description": "Under the remote control page of the computer named {name}, whose MixMusic is older than this one's, and can't move what plays there to this computer, nor take shuffle, repeat, mute, like and the output device from here.",
+    "description": "Under the remote control page of the computer named {name}, whose MixMusic is older than this one's, and can't move what plays there to this computer, nor take shuffle, repeat, mute, like and the output device from here. On a computer.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Desktop"
+      }
+    }
+  },
+  "@remoteOlderModesDevice": {
+    "description": "Under the remote control page of the computer named {name}, whose MixMusic is older than this device's, and can't move what plays there to this device, nor take shuffle, repeat, mute, like and the output device from here. On a phone, a tablet or a TV.",
     "placeholders": {
       "name": {
         "type": "String",
@@ -15678,8 +15749,17 @@
     }
   },
   "remoteProblemNotPaired": "{name} removed this computer: pair again to control it.",
+  "remoteProblemNotPairedDevice": "{name} removed this device: pair again to control it.",
   "@remoteProblemNotPaired": {
-    "description": "Why remote control with the computer named {name} failed: it no longer keeps this computer as paired.",
+    "description": "Why remote control with the computer named {name} failed: it no longer keeps this computer as paired. On a computer.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@remoteProblemNotPairedDevice": {
+    "description": "Why remote control with the computer named {name} failed: it no longer keeps this device as paired. On a phone, a tablet or a TV.",
     "placeholders": {
       "name": {
         "type": "String"

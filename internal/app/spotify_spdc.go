@@ -10,6 +10,7 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/egoist/mygo"
@@ -188,7 +189,7 @@ func (s *Accounts) SpotifyWebLogin(ctx context.Context) (AccountsStatus, error) 
 	s.a.answerProxySignIn(win)
 
 	check := func() {
-		dc, key, spt := spotifyWindowSession()
+		dc, key, spt := freshSpotifyWindowSession()
 		if dc != "" {
 			select {
 			case done <- spotifySession{dc, key, spt}:
@@ -245,14 +246,17 @@ func (s *Accounts) spotifyPageLogin(ctx context.Context, page phonenet.SignInPag
 	for {
 		select {
 		case <-ticker.C:
-			if dc, key, spt := spotifyWindowSession(); dc != "" {
+			if dc, key, spt := freshSpotifyWindowSession(); dc != "" {
 				closePage()
 				<-ended
 				return s.spotifyWindowSignIn(ctx, spotifySession{dc, key, spt})
 			}
 		case o := <-ended:
 			dc, key, spt, err := phoneSpotifySession()
-			if dc != "" {
+			// Ended signed in, the page's session is tried even if it was
+			// refused before: Spotify's page took it, and a second refusal
+			// says so in honest words.
+			if dc != "" && (o.signed || !refusedSpotifySession(dc)) {
 				return s.spotifyWindowSignIn(ctx, spotifySession{dc, key, spt})
 			}
 			switch {
@@ -287,11 +291,17 @@ func spotifyWindowClosedWords() string {
 // holds. Signed in, a phone forgets the window's own once MixMusic keeps
 // its copy (spotifySignInSPDC). It forgets it too once Spotify refused it.
 // A sign-in that failed otherwise, as on the network, leaves it, so that
-// trying again needs no password.
+// trying again needs no password. A phone, a tablet or a TV says a refusal
+// in its own words: it has no cookie to copy and nowhere to paste one, and
+// opening Spotify's page again is the way on (#1420).
 func (s *Accounts) spotifyWindowSignIn(ctx context.Context, sess spotifySession) (AccountsStatus, error) {
 	status, err := s.a.spotifySignInSPDC(ctx, sess.spDC, sess.spKey, sess.spT)
 	if errors.Is(err, spotify.ErrInvalidSPDC) {
+		refuseSpotifySession(sess.spDC)
 		forgetPhoneSpotifyWindow()
+		if onPhone {
+			err = wordedLater("Spotify refused the sign-in on its page", locales.AccountSettingsSpotifyPageRefused, err)
+		}
 	}
 	return status, err
 }
@@ -464,4 +474,36 @@ func (s *Accounts) SpotifyPasteSPDC(ctx context.Context, text string) (AccountsS
 			locales.AccountSettingsSpotifyBadSPDC(), nil)
 	}
 	return s.a.spotifySignInSPDC(ctx, dc, key, spt)
+}
+
+// refusedSpotify is the sp_dc Spotify last refused from the sign-in page
+// or window. A phone's forgets it, but should that fail, and a computer's
+// window keeps its cookies, the next sign-in would read it again at once
+// and be refused again: so the page and the window pass over it while they
+// wait for the session of a new sign-in (#1420).
+var refusedSpotify struct {
+	sync.Mutex
+	dc string
+}
+
+func refuseSpotifySession(dc string) {
+	refusedSpotify.Lock()
+	refusedSpotify.dc = dc
+	refusedSpotify.Unlock()
+}
+
+// freshSpotifyWindowSession is the sign-in window's Spotify session, or
+// none while it is still the one Spotify refused.
+func freshSpotifyWindowSession() (spDC, spKey, spT string) {
+	spDC, spKey, spT = spotifyWindowSession()
+	if refusedSpotifySession(spDC) {
+		return "", "", ""
+	}
+	return spDC, spKey, spT
+}
+
+func refusedSpotifySession(dc string) bool {
+	refusedSpotify.Lock()
+	defer refusedSpotify.Unlock()
+	return dc != "" && dc == refusedSpotify.dc
 }

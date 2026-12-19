@@ -284,7 +284,7 @@ func (s *shell) spotifySignIn(kind string, problem *string, do func(ctx context.
 			if err != nil {
 				msg := app.ErrorWords(err)
 				if msg != "" && !strings.HasPrefix(msg, "yt-dlp") {
-					msg = strings.ToUpper(msg[:1]) + msg[1:]
+					msg = upperFirst(msg)
 				}
 				*problem = msg
 				s.forget("accounts")
@@ -454,7 +454,7 @@ func (s *shell) youtubeSignIn(kind string, do func(ctx context.Context) error) {
 				// A sentence of the alert, but yt-dlp's name as it is.
 				msg := app.ErrorWords(err)
 				if msg != "" && !strings.HasPrefix(msg, "yt-dlp") {
-					msg = strings.ToUpper(msg[:1]) + msg[1:]
+					msg = upperFirst(msg)
 				}
 				s.youtubeCookies.problem = msg
 				s.forget("accounts")

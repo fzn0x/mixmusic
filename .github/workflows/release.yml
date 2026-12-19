@@ -608,7 +608,7 @@ jobs:
       - name: Release notes
         env:
           # With these secrets, the builds sign or fail.
-          MACOS_NOTARIZED: ${{ secrets.MACOS_CERTIFICATE != '' }}
+          MACOS_NOTARIZED: ${{ secrets.MACOS_CERTIFICATE != '' && secrets.APPLE_API_KEY != '' }}
           WINDOWS_SIGNED: ${{ secrets.WINDOWS_CERTIFICATE != '' }}
         run: |
           set -euo pipefail

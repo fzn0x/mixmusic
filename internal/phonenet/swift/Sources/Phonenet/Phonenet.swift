@@ -1,5 +1,6 @@
 import Foundation
 import Network
+import WebKit
 
 // The implementation of package phonenet on iPhone and iPad: Bonjour's
 // browsing by Network's NWBrowser, which iOS lets an app use for the
@@ -8,6 +9,9 @@ import Network
 // needs Apple's multicast entitlement there.
 //
 // Wi-Fi's multicast lock is Android's: iOS has none.
+//
+// And the cookies of MyGo's web views, which WebKit's default website data
+// store keeps (#1398).
 
 func makeMulticast() throws -> any Multicast { NoMulticastLock() }
 
@@ -140,5 +144,62 @@ private final class Once: @unchecked Sendable {
         done = true
         lock.unlock()
         if first { block() }
+    }
+}
+
+func makeWebCookies() throws -> any WebCookies { WebKitCookies() }
+
+// iOS signs in in MyGo's web window, whose cookies WebCookies reads: its
+// bridge there replaces neither fetch nor XMLHttpRequest, as Android's
+// does. Google's sign-in in it is untried.
+func makeSignInPage() throws -> any SignInPage { throw NativeError.unsupported }
+
+// The cookies of MyGo's web views: a WKWebView keeps them in WebKit's
+// default website data store unless it's given one of its own, as MyGo's
+// isn't. Its cookie store is the main actor's.
+final class WebKitCookies: WebCookies {
+    func header(url: String) async throws -> String { await Self.header(of: url) }
+
+    func forget(origins: [String]) async throws { await Self.forget(origins) }
+
+    @MainActor static func header(of url: String) async -> String {
+        guard let u = URL(string: url), let host = u.host else { return "" }
+        let path = u.path.isEmpty ? "/" : u.path
+        let secure = u.scheme == "https"
+        let now = Date()
+        return await WKWebsiteDataStore.default().httpCookieStore.allCookies()
+            .filter { c in
+                matches(c, host: host) && pathMatches(c.path, path) && (secure || !c.isSecure)
+                    && (c.expiresDate.map { $0 > now } ?? true)
+            }
+            .map { "\($0.name)=\($0.value)" }
+            .joined(separator: "; ")
+    }
+
+    @MainActor static func forget(_ origins: [String]) async {
+        let hosts = origins.compactMap { URL(string: $0)?.host }
+        let store = WKWebsiteDataStore.default().httpCookieStore
+        for c in await store.allCookies() where hosts.contains(where: { matches(c, host: $0) }) {
+            await store.deleteCookie(c)
+        }
+    }
+
+    // matches tells whether a request to host sends c, by its domain: a
+    // domain cookie's, ".youtube.com", is sent to the domain and the hosts
+    // under it; a host-only cookie's to that host alone.
+    static func matches(_ c: HTTPCookie, host: String) -> Bool {
+        let domain = c.domain.lowercased(), host = host.lowercased()
+        if domain.hasPrefix(".") {
+            return host == domain.dropFirst() || host.hasSuffix(domain)
+        }
+        return host == domain
+    }
+
+    // pathMatches is RFC 6265's path-match of a request's path.
+    static func pathMatches(_ cookie: String, _ request: String) -> Bool {
+        let cookie = cookie.isEmpty ? "/" : cookie
+        guard request.hasPrefix(cookie) else { return false }
+        return request.count == cookie.count || cookie.hasSuffix("/")
+            || request[request.index(request.startIndex, offsetBy: cookie.count)] == "/"
     }
 }

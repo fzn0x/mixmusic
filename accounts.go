@@ -340,16 +340,11 @@ func (s *shell) youtubeAccount(c *ui.Context, yt app.YouTubeAccount) {
 func (s *shell) youtubeSignInWays(c *ui.Context) {
 	// One sign-in at a time, of the three ways.
 	busy := strings.HasPrefix(s.signingIn, "youtube")
-	if onPhone {
-		// A phone's web view reads no cookies, and Google may refuse it: a
-		// code comes in its place (#1216), and a computer's sign-in (#901).
-		// Nor can its browser copy a Cookie header to paste.
-		s.youtubeCodeSignIn(c, busy)
-		s.youtubeComputerSignIn(c, busy)
-		return
-	}
 	s.found(c, locales.AccountSettingsYouTubeSignInTitle(), locales.AccountSettingsYouTubeForm(secretWhere()), func() {
-		s.hint(c, locales.AccountSettingsYouTubeHint())
+		// The hint tells of yt-dlp, which a phone has none of.
+		if !onPhone {
+			s.hint(c, locales.AccountSettingsYouTubeHint())
+		}
 		label := locales.AccountSettingsYouTubeSignInButton()
 		if s.signingIn == "youtube" {
 			label = locales.AccountSettingsWaitingWindow()
@@ -363,6 +358,13 @@ func (s *shell) youtubeSignInWays(c *ui.Context) {
 		}
 		s.hint(c, locales.AccountSettingsYouTubeSession(secretWhere()))
 	})
+	if onPhone {
+		// A phone reads no browser's session, and its browser can't copy a
+		// Cookie header to paste: a computer's sign-in comes in their place
+		// (#901). Its window's cookies MixMusic reads itself (#1398).
+		s.youtubeComputerSignIn(c, busy)
+		return
+	}
 	s.youtubeBrowserSignIn(c, busy)
 	s.youtubeCookieSignIn(c, busy)
 }

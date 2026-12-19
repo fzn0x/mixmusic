@@ -247,31 +247,43 @@ plain HTTP a phone's web view may refuse. Closing the window first ends
 the sign-in at once. Spotify tracks play on Spotify Connect there, as on
 Linux: only Windows and macOS decrypt them in MixMusic.
 
-YouTube Music's sign-in comes from a code or from a computer: Google may
-refuse a sign-in in a phone's web view, MyGo reads no cookies on phones,
-and a phone's browser can't copy a Cookie header to paste. So Settings ›
-Accounts on a phone offers those two, in place of the sign-in window, a
-browser's cookies and a pasted header (`youtubeSignInWays`).
+YouTube Music's sign-in on a phone is the sign-in window's, as a
+computer's, or a computer's own (#901): a phone's browser can't copy a
+Cookie header to paste, and a phone reads no browser's session. So
+Settings › Accounts on a phone offers those two (`youtubeSignInWays`).
 
-A code (#1216) is Google's device flow for OAuth, with an OAuth client of
-the user's own, of the type "TVs and Limited Input devices", as ytmusicapi
-signs in (`internal/youtube/oauth.go`). `RequestCode` asks Google's
-`device/code` for the scope `youtube`; `WaitForSignIn` asks its token
-endpoint at the pace it gives, slower on `slow_down`, until the user allows
-the code in their browser, refuses it, or it runs out. The session it
-gives is kept as cookies, as a browser's is, of names of MixMusic's own
-(`MIXMUSIC_OAUTH_*`) that hold the client and the refresh token, so the
-store, the switch between sessions and the sign-out of #684 keep it as
-they keep the others, and `signingCookie` knows it by its refresh token.
-Those cookies never go to YouTube: `freshAccess` renews the access token a
-minute before it ends, one renewal at a time, and `signRequestAs` sends it
-alone, as `Authorization: Bearer`, with `X-Goog-Request-Time`;
-`keepCookies` keeps none of what YouTube sets in answer. A refresh token
-Google refuses (`invalid_grant`, or the client gone) rejects the session as
-YouTube ending a cookie session does. Google asks for the account, or the
-brand channel, as the user allows the code, so `Channels` lists that one
-alone, and `UseFirstAccount` asks once. The access token isn't kept on
-disk: a session taken from the store renews one first.
+On Android the window is MixMusic's own, `SignInPage` in its native module
+`internal/phonenet` (#1398): a plain `WebView`, with JavaScript and DOM
+storage alone, in a dialog over MyGo's Activity, the whole screen. MyGo's
+web window puts its `mygoAndroid` bridge and a script that replaces `fetch`
+and `XMLHttpRequest` into every page it shows, and Google's sign-in refuses
+such a page ("Something went wrong", egoist/mygo#4091). A dialog, not an
+Activity of its own: MyGo's Activity is `singleTask`, so coming back to it
+by its icon or a notification, as from another app with a 2-step code,
+would close an Activity above it. `youtubePageLogin` opens it on Google's
+page and waits until Google sends it on to music.youtube.com. Android TV
+signs in the same way, with its remote. iOS shows the page in MyGo's web
+window, whose bridge there replaces neither `fetch` nor `XMLHttpRequest`:
+Google's sign-in in it is untried.
+
+`mygo.Cookies` reads no web view's cookies on phones (egoist/mygo#2108), so
+MixMusic reads them itself, in `internal/phonenet` too: `WebCookies` is
+Android's `CookieManager`, the process's, which every `WebView` of the app
+keeps its cookies in, and on iOS WebKit's default website data store, which
+MyGo's `WKWebView` uses. `windowSession`
+takes music.youtube.com's as a Cookie header, names and values alone, and
+makes them the session as a pasted header's are; `forgetWindowSession`
+forgets those of Google's and YouTube's origins alone, as the store keeps
+the other sign-ins' too. A phone, a tablet or a TV forgets them once
+MixMusic keeps its own copy, whichever way it signed in
+(`youtubeSignInFrom`), and once YouTube Music refused them
+(`windowSignIn`): that copy is encrypted, the web view's cookie store
+isn't, and Android's backup takes it. A first sign-in that failed on the
+network leaves them, so that trying again needs no password; with a
+session kept, add account forgets them before Google's page anyway. A
+sign-in by a code (#1216), Google's device flow for OAuth, came out again:
+YouTube Music refuses its tokens on the web client with HTTP 400, as
+ytmusicapi has found since 2025-08-29.
 
 From a computer (#901), `Remote.YouTubeSignIn` (`internal/app/youtube_remote.go`)
 dials that computer and asks for its sign-in (`remote.Session.SignIn`,

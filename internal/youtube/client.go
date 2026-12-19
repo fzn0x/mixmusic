@@ -39,9 +39,6 @@ type Client struct {
 	Language, Region string
 	// BaseURL is the API's origin, replaced in tests.
 	BaseURL string
-	// DeviceCodeURL and TokenURL are Google's endpoints of the sign-in by a
-	// code (oauth.go), replaced in tests: "" for Google's.
-	DeviceCodeURL, TokenURL string
 
 	// OnCookies is called with the session's cookies when YouTube changed
 	// some, so that the app keeps the session fresh.
@@ -71,10 +68,6 @@ type Client struct {
 	// premium is what YouTube Music's answers told of the account's
 	// Premium (premium.go).
 	premium premiumSeen
-	// access is the access token of a session signed in by a code, and
-	// renewing lets one request at a time renew it (oauth.go).
-	access   accessToken
-	renewing sync.Mutex
 }
 
 // SetRegion makes YouTube Music show the content of the country code, one
@@ -235,15 +228,8 @@ func (c *Client) callWith(ctx context.Context, ic innerClient, endpoint string, 
 	if visitor != "" && !o.anonymous {
 		req.Header.Set("X-Goog-Visitor-Id", visitor)
 	}
-	session := ""
-	if !o.anonymous {
-		// A code's session renews its access token first. Ended, the
-		// request goes as a visitor's; nor renewed, it fails.
-		if err := c.freshAccess(ctx); err != nil && !errors.Is(err, ErrSessionRejected) {
-			return node{}, err
-		}
-	}
 	now := time.Now()
+	session := ""
 	if !o.anonymous {
 		session = c.signRequestAs(req, now, o.account)
 	}

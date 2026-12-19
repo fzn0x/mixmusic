@@ -617,9 +617,13 @@ func (s *shell) lyricsWith(c *ui.Context, o lyricsOptions) {
 			text = "♪"
 		}
 		ink := k.text
+		subInk := k.muted
 		switch {
 		case synced && i == lit:
 			ink = litInk
+			if !finding && !picking {
+				subInk = k.lyricsDimInk()
+			}
 		case synced && active >= 0 && !finding && !picking:
 			// Inactive synced lines stay softer than the sung line so they
 			// never invert its contrast (#1245). Under Dim, othersAt fades
@@ -627,9 +631,9 @@ func (s *shell) lyricsWith(c *ui.Context, o lyricsOptions) {
 			if s.set.LyricsOthers == settings.LyricOthersDim {
 				ink = k.muted
 			} else if i < active || resting && i == active {
-				ink = k.lyricsPastInk()
+				ink, subInk = k.lyricsPastInk(), k.lyricsPastInk()
 			} else {
-				ink = k.lyricsDimInk()
+				ink, subInk = k.lyricsDimInk(), k.lyricsDimInk()
 			}
 		}
 		// The line sung now lights word by word, when its words have times
@@ -690,17 +694,21 @@ func (s *shell) lyricsWith(c *ui.Context, o lyricsOptions) {
 				}
 				s.lyricsTextWith(c, text, words, lyricsTextOptions{size: size, ink: ink, shift: shift, side: side})
 				if vocal != nil {
-					vocalDim := k.muted
-					if synced && !finding && !picking {
+					vocalDim := subInk
+					if synced && i == lit {
 						vocalDim = k.lyricsDimInk()
 					}
 					s.vocalRow(c, vocal, size, synced && i == lit, litInk, vocalDim, k.body, shift, side)
 				}
 				if roman != "" {
-					s.lyricsRoman(c, roman, sub, romanWords, shift, side)
+					romanDim := subInk
+					if synced && i == lit {
+						romanDim = k.lyricsDimInk()
+					}
+					s.lyricsRoman(c, roman, sub, romanWords, romanDim, shift, side)
 				}
 				if meaning != "" {
-					textAlign(ui.Text(c, meaning).FontSize(sub).TextColor(k.muted), side)
+					textAlign(ui.Text(c, meaning).FontSize(sub).TextColor(subInk), side)
 				}
 				if dots && !above {
 					s.breakDots(c, brk, shift, 0.4*size, litInk, side, 0).PaddingTop(0.3 * size)

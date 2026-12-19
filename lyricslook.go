@@ -191,9 +191,9 @@ func (l lineLook) draw(i int) lineDraw {
 	return d
 }
 
-// rankAt is how the phone's now playing sheet draws line i of synced
-// lyrics, the line sung active (#1057): smaller, and fainter when it's
-// still to come, as the line sung grows back to its size.
+// rankAt is how the phone's and tablet's now playing sheet draws line i of
+// synced lyrics, the line sung active (#1057): smaller, and fainter when
+// it's still to come, as the line sung grows back to its size.
 func rankAt(i, active int) lineDraw {
 	d := asItIs
 	if i != active {
@@ -279,10 +279,12 @@ type lyricsTextOptions struct {
 }
 
 // lyricsLitInk returns the active lyrics accent ink guaranteed to read at
-// 4.5:1 against the ground, so sung words never drop below inactive ones
-// on light themes or dynamic artwork accents (#1245).
+// 4.5:1 against both the ground and surface, so sung words never drop below
+// inactive ones on light themes, panels, or dynamic artwork accents (#1245).
 func (k *look) lyricsLitInk() ui.Color {
-	return col(readableAt(nrgba(k.accent), nrgba(k.bg), 4.5))
+	bg := nrgba(k.bg)
+	c := readableAt(nrgba(k.accent), bg, 4.5)
+	return col(readableAt(c, over(nrgba(k.surface), bg), 4.5))
 }
 
 // lyricsDimInk returns the subordinate ink for unsung words and upcoming
@@ -290,7 +292,7 @@ func (k *look) lyricsLitInk() ui.Color {
 func (k *look) lyricsDimInk() ui.Color { return k.text.Alpha(0.38) }
 
 // lyricsPastInk returns the subordinate ink for past and resting synced
-// lines, balanced with lyricsDimInk under restOpacity on phones (#1245).
+// lines, balanced with lyricsDimInk under restOpacity on phones and tablets (#1245).
 func (k *look) lyricsPastInk() ui.Color { return k.text.Alpha(0.32) }
 
 // lyricsTextWith is lyricsText for the options o: the words given, of the

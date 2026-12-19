@@ -36,11 +36,14 @@ func (p *Player) standIn(token int, entry Item, start time.Duration, autoplay bo
 	}
 	p.tried(p.way(entry), why)
 	log.Printf("mixmusic: %s couldn't play from its stream (%v): playing a file of this computer instead", t.ID, why)
-	p.notify(Notice{Message: standInNote(runtime.GOOS, t.Title)})
+	p.notify(Notice{Message: standInNote(hostOS, t.Title)})
 	p.endWait()
 	p.loadStream(src, start, autoplay)
 	return true
 }
+
+// hostOS is the system MixMusic runs on, which tests change.
+var hostOS = runtime.GOOS
 
 // standInNote is the notice that a file plays in place of the stream of
 // the track titled title: a phone, a tablet or a TV says this device, a

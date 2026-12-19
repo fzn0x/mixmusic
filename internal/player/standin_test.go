@@ -134,3 +134,21 @@ func TestStandInNoteNamesTheDevice(t *testing.T) {
 		}
 	}
 }
+
+// TestStandInSaysTheDevice has standIn itself say this device on Android,
+// as the notice of a computer says this computer (#1401).
+func TestStandInSaysTheDevice(t *testing.T) {
+	defer func(was string) { hostOS = was }(hostOS)
+	for goos, device := range map[string]bool{"android": true, "windows": false} {
+		hostOS = goos
+		h, _ := newStandHarness(t, newNet(true), func(f *fakeServices) {
+			f.prepare = func(media.Track) (Source, error) { return Source{}, errors.New("YouTube refused it") }
+		}, "a")
+		h.p.PlayTracks(tracks("a"), 0)
+		h.wait("a playing", playing("a"))
+		n := h.notices()
+		if len(n) != 1 || strings.Contains(n[0].Message, "this device") != device || strings.Contains(n[0].Message, "this computer") == device {
+			t.Errorf("%s: notices %+v", goos, n)
+		}
+	}
+}

@@ -36835,17 +36835,21 @@ func (msgs Messages) MemorySaveHeap() string {
 // MemorySaveLog says "save the memory log"
 // in the language the app shows.
 //
-// The button, on a phone, under Settings › About › Memory use › Heap
-// profile, that hands memory.log to the system save picker; phones can not
-// open the logs folder.
+// Button of Settings › About › Memory use on a phone, a tablet or a TV,
+// which can't open the logs folder: it hands memory.log to the system's
+// save picker. It shows in the Heap profile row while memory use is
+// recorded, and in the Memory log row (memorySaveLogTitle) otherwise.
+// Lowercase.
 func MemorySaveLog() string { return In(i18n.Locale()).MemorySaveLog() }
 
 // MemorySaveLog says "save the memory log"
 // in the language of msgs.
 //
-// The button, on a phone, under Settings › About › Memory use › Heap
-// profile, that hands memory.log to the system save picker; phones can not
-// open the logs folder.
+// Button of Settings › About › Memory use on a phone, a tablet or a TV,
+// which can't open the logs folder: it hands memory.log to the system's
+// save picker. It shows in the Heap profile row while memory use is
+// recorded, and in the Memory log row (memorySaveLogTitle) otherwise.
+// Lowercase.
 func (msgs Messages) MemorySaveLog() string {
 	return Catalog.Format(msgs.locale, "memorySaveLog", nil)
 }

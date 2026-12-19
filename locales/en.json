@@ -11518,7 +11518,7 @@
   "memorySaveHeap": "save a heap profile",
   "memorySaveLog": "save the memory log",
   "@memorySaveLog": {
-    "description": "The button, on a phone, under Settings › About › Memory use › Heap profile, that hands memory.log to the system save picker; phones can not open the logs folder."
+    "description": "Button of Settings › About › Memory use on a phone, a tablet or a TV, which can't open the logs folder: it hands memory.log to the system's save picker. It shows in the Heap profile row while memory use is recorded, and in the Memory log row (memorySaveLogTitle) otherwise. Lowercase."
   },
   "memorySaveLogAbout": "The log that recording memory use left, for a report of a problem. It holds only how MixMusic uses its memory, nothing of your music or accounts.",
   "@memorySaveLogAbout": {

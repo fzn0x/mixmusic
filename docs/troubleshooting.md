@@ -113,8 +113,11 @@ Settings › Playback; its details stay in Settings › About.
   passes 1 GB, or when you press save a heap profile. Report a problem
   then tells of them: attach them to the issue. They hold only how
   MixMusic uses its memory ([the logs folder](data-and-privacy.md#the-logs-folder)).
-  It's off again at the next start. On a phone, save a heap profile and
-  save the memory log ask where to save the file.
+  It's off again at the next start. On a phone, a tablet or a TV, save a
+  heap profile and save the memory log ask where to save the file, and
+  save the memory log stays under Memory log after recording stops; the
+  report names `memory.log` alone there, as the profile made past 1 GB
+  stays on the device.
 - **No tray icon on Linux.** The [tray](desktop.md#the-tray) needs
   `libayatana-appindicator3` and a desktop that shows AppIndicator icons;
   GNOME needs its AppIndicator extension. Without it, closing the window

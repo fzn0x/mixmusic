@@ -59328,12 +59328,36 @@ func (msgs Messages) TrackInfoRouteFull() string {
 
 // TrackInfoRoutePlayerAPI says "Quickly, through YouTube's player API, with no yt-dlp"
 // in the language the app shows.
+//
+// In Track info, the Found row of a stream found through YouTube's player
+// API alone, on a computer.
 func TrackInfoRoutePlayerAPI() string { return In(i18n.Locale()).TrackInfoRoutePlayerAPI() }
 
 // TrackInfoRoutePlayerAPI says "Quickly, through YouTube's player API, with no yt-dlp"
 // in the language of msgs.
+//
+// In Track info, the Found row of a stream found through YouTube's player
+// API alone, on a computer.
 func (msgs Messages) TrackInfoRoutePlayerAPI() string {
 	return Catalog.Format(msgs.locale, "trackInfoRoutePlayerAPI", nil)
+}
+
+// TrackInfoRoutePlayerAPIDevice says "Quickly, through YouTube's player API"
+// in the language the app shows.
+//
+// In Track info, the Found row of a stream found through YouTube's player
+// API, as trackInfoRoutePlayerAPI on a computer, on a phone, a tablet or a
+// TV.
+func TrackInfoRoutePlayerAPIDevice() string { return In(i18n.Locale()).TrackInfoRoutePlayerAPIDevice() }
+
+// TrackInfoRoutePlayerAPIDevice says "Quickly, through YouTube's player API"
+// in the language of msgs.
+//
+// In Track info, the Found row of a stream found through YouTube's player
+// API, as trackInfoRoutePlayerAPI on a computer, on a phone, a tablet or a
+// TV.
+func (msgs Messages) TrackInfoRoutePlayerAPIDevice() string {
+	return Catalog.Format(msgs.locale, "trackInfoRoutePlayerAPIDevice", nil)
 }
 
 // TrackInfoRouteQuick says "With yt-dlp's quick run, as YouTube's visionOS app alone"

@@ -41,7 +41,7 @@ func streamRows(st *app.TrackStream) []infoRow {
 func routeLine(r stream.Route) string {
 	switch r {
 	case stream.RoutePlayerAPI:
-		return locales.TrackInfoRoutePlayerAPI()
+		return deviceWords(locales.TrackInfoRoutePlayerAPI, locales.TrackInfoRoutePlayerAPIDevice)
 	case stream.RouteQuick:
 		return locales.TrackInfoRouteQuick()
 	case stream.RouteFull:

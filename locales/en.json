@@ -19608,6 +19608,13 @@
   "trackInfoRouteAccount": "With yt-dlp's full run, with the session of your YouTube Music account",
   "trackInfoRouteFull": "With yt-dlp's full run, with its default clients and a JavaScript runtime",
   "trackInfoRoutePlayerAPI": "Quickly, through YouTube's player API, with no yt-dlp",
+  "@trackInfoRoutePlayerAPI": {
+    "description": "In Track info, the Found row of a stream found through YouTube's player API alone, on a computer."
+  },
+  "trackInfoRoutePlayerAPIDevice": "Quickly, through YouTube's player API",
+  "@trackInfoRoutePlayerAPIDevice": {
+    "description": "In Track info, the Found row of a stream found through YouTube's player API, as trackInfoRoutePlayerAPI on a computer, on a phone, a tablet or a TV."
+  },
   "trackInfoRouteQuick": "With yt-dlp's quick run, as YouTube's visionOS app alone",
   "trackInfoSampleRate": "Sample rate",
   "trackInfoServerOriginal": "The file as {name} keeps it",

@@ -2,7 +2,9 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -14,6 +16,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/stream"
 	"github.com/fzn0x/mixmusic/internal/tags"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // fakeTrackInfo answers the dialog of Track info, in place of the app:
@@ -315,5 +318,29 @@ func TestTrackInfoWithoutAStreamHasNoAddress(t *testing.T) {
 	until(t, s, tt, "the dialog", func() bool { return tt.HasText("Opus in WebM") })
 	if tt.HasText("copy stream URL") || tt.HasText("Signed in") || tt.HasText("Found") {
 		t.Errorf("a download: %q", tt.Texts())
+	}
+}
+
+// TestTrackInfoPlayerAPIRouteSaysNoYtDlpOnlyOnAComputer has a phone tell the
+// player API route without "no yt-dlp", for a phone has no yt-dlp to name,
+// and a computer keep the words (#1401).
+func TestTrackInfoPlayerAPIRouteSaysNoYtDlpOnlyOnAComputer(t *testing.T) {
+	for _, phone := range []bool{false, true} {
+		t.Run(fmt.Sprint("phone ", phone), func(t *testing.T) {
+			defer func(was bool) { onPhone = was }(onPhone)
+			onPhone = phone
+			s := newTestShell(t)
+			withTrackInfo(t, app.TrackInfo{Plays: app.PlaysEngine, Stream: &app.TrackStream{Codec: "Opus", Container: "WebM", Route: stream.RoutePlayerAPI}})
+			tt := tester(t, s)
+			s.showTrackInfo(testTracks[0])
+			until(t, s, tt, "the dialog", func() bool { return tt.HasText("Opus in WebM") })
+			want, other := locales.TrackInfoRoutePlayerAPI(), locales.TrackInfoRoutePlayerAPIDevice()
+			if phone {
+				want, other = other, want
+			}
+			if !slices.Contains(tt.Texts(), want) || slices.Contains(tt.Texts(), other) {
+				t.Errorf("Track info wants %q, not %q: %q", want, other, tt.Texts())
+			}
+		})
 	}
 }

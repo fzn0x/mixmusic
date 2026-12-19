@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "{mixes, plural, zero {# miksiem} one {# miksam} other {# miksiem}} pievienotas {count, plural, zero {# dziesmu} one {# dziesma} other {# dziesmas}}",
   "playlistImportErrArchiveFiles": "arhīvā ir vairāk nekā 1000 failu",
   "playlistImportErrArchiveTooBig": "arhīvs ir lielāks par 100 MB",
+  "playlistImportErrLibraryTooBig": "tas ir lielāks par 200 MB",
   "playlistImportErrNoSongs": "tajā nav dziesmu",
   "playlistImportErrNotAList": "tas nav dziesmu saraksts, ko MixMusic lasa",
   "playlistImportErrNotDataDownload": "arhīvs nav Spotify vai Google datu lejupielāde",

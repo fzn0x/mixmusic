@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"time"
@@ -27,6 +28,11 @@ const (
 	// MaxText is how many bytes of text an import reads, of all its
 	// files.
 	MaxText = 50 << 20
+	// MaxLibraryXML is how many bytes of an XML file of Apple's Music app or
+	// iTunes an import reads on a computer: a whole library's runs past
+	// MaxText. Reading one takes about seven times its size in memory,
+	// which a phone or a tablet keeps to MaxText (#926).
+	MaxLibraryXML = 200 << 20
 	// MaxArchive is how big an archive of a data download may be, and
 	// how much it may hold once unpacked.
 	MaxArchive = 100 << 20
@@ -54,6 +60,7 @@ const (
 // windows.
 var (
 	ErrTooBig         = errors.New("it's bigger than 50 MB")
+	ErrLibraryTooBig  = errors.New("it's bigger than 200 MB")
 	ErrArchiveTooBig  = errors.New("the archive is bigger than 100 MB")
 	ErrArchiveFiles   = errors.New("the archive holds more than 1,000 files")
 	ErrNoEntries      = errors.New("it holds no songs")
@@ -128,7 +135,7 @@ func ReadFile(path string) (Source, error) {
 	if err != nil {
 		return Source{}, err
 	}
-	limit := int64(MaxText)
+	limit := MaxFor(path)
 	if isArchiveName(path) {
 		limit = MaxArchive
 	}
@@ -136,13 +143,40 @@ func ReadFile(path string) (Source, error) {
 		if limit == MaxArchive {
 			return Source{}, ErrArchiveTooBig
 		}
-		return Source{}, ErrTooBig
+		return Source{}, TooBig(path)
 	}
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return Source{}, err
 	}
 	return Read(path, data)
+}
+
+// phoneOS is whether MixMusic runs on a phone, a tablet or a TV, whose
+// memory keeps a library's XML to MaxText. A variable for tests.
+var phoneOS = runtime.GOOS == "android" || runtime.GOOS == "ios"
+
+// MaxFor is how many bytes an import reads of the file at path: a library
+// XML of Apple's Music app or iTunes may be bigger on a computer.
+func MaxFor(path string) int64 {
+	if !phoneOS && isLibraryXMLName(path) {
+		return MaxLibraryXML
+	}
+	return MaxText
+}
+
+// TooBig is why the file at path, past MaxFor, isn't read.
+func TooBig(path string) error {
+	if MaxFor(path) == MaxLibraryXML {
+		return ErrLibraryTooBig
+	}
+	return ErrTooBig
+}
+
+// isLibraryXMLName reports whether a file's name is an XML export's.
+func isLibraryXMLName(path string) bool {
+	ext := strings.ToLower(filepath.Ext(path))
+	return ext == ".xml" || ext == ".plist"
 }
 
 // isArchiveName reports whether a file's name is an archive's.
@@ -165,8 +199,8 @@ func Read(path string, data []byte) (Source, error) {
 	if ext == ".zip" {
 		return Source{}, ErrNoDataDownload
 	}
-	if len(data) > MaxText {
-		return Source{}, ErrTooBig
+	if int64(len(data)) > MaxFor(path) {
+		return Source{}, TooBig(path)
 	}
 	text := lineBreaks(Decode(data))
 	src := Source{Name: name}

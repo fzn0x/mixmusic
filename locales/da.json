@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "Føjede {count, plural, one {# sang} other {# sange}} til {mixes, plural, one {# mix} other {# mix}}",
   "playlistImportErrArchiveFiles": "arkivet indeholder mere end 1.000 filer",
   "playlistImportErrArchiveTooBig": "arkivet er større end 100 MB",
+  "playlistImportErrLibraryTooBig": "den er større end 200 MB",
   "playlistImportErrNoSongs": "den indeholder ingen sange",
   "playlistImportErrNotAList": "den er ikke en liste over sange, som MixMusic kan læse",
   "playlistImportErrNotDataDownload": "arkivet er ikke en datadownload fra Spotify eller Google",

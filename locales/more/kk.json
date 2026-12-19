@@ -3256,6 +3256,7 @@
   "playlistImportDoneMixes": "{count, plural, one {# ән} other {# ән}} {mixes, plural, one {# микске} other {# микске}} қосылды",
   "playlistImportErrArchiveFiles": "архивте 1000-нан астам файл бар",
   "playlistImportErrArchiveTooBig": "архив 100 MB-тан үлкен",
+  "playlistImportErrLibraryTooBig": "ол 200 MB-тан үлкен",
   "playlistImportErrNoSongs": "онда әндер жоқ",
   "playlistImportErrNotAList": "бұл MixMusic оқитын әндер тізімі емес",
   "playlistImportErrNotDataDownload": "архив Spotify немесе Google деректерін жүктеп алу емес",

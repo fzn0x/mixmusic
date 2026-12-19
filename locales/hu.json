@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "{count, plural, one {# dal} other {# dal}} hozzáadva {mixes, plural, one {# mixhez} other {# mixhez}}",
   "playlistImportErrArchiveFiles": "az archívum több mint 1000 fájlt tartalmaz",
   "playlistImportErrArchiveTooBig": "az archívum nagyobb 100 MB-nál",
+  "playlistImportErrLibraryTooBig": "nagyobb 200 MB-nál",
   "playlistImportErrNoSongs": "nem tartalmaz dalokat",
   "playlistImportErrNotAList": "nem olyan dallista, amelyet a MixMusic be tud olvasni",
   "playlistImportErrNotDataDownload": "az archívum nem a Spotify vagy a Google adatletöltése",

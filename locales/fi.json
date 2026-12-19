@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "{count, plural, one {# kappale} other {# kappaletta}} lisätty {mixes, plural, one {# mixiin} other {# mixiin}}",
   "playlistImportErrArchiveFiles": "arkistossa on yli 1 000 tiedostoa",
   "playlistImportErrArchiveTooBig": "arkisto on yli 100 MB",
+  "playlistImportErrLibraryTooBig": "se on yli 200 MB",
   "playlistImportErrNoSongs": "siinä ei ole kappaleita",
   "playlistImportErrNotAList": "se ei ole kappalelista, jota MixMusic osaa lukea",
   "playlistImportErrNotDataDownload": "arkisto ei ole Spotifyn tai Googlen tietolataus",

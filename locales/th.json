@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "เพิ่ม {count, plural, other {# เพลง}}ลงใน {mixes, plural, other {# มิกซ์}}แล้ว",
   "playlistImportErrArchiveFiles": "ไฟล์บีบอัดมีไฟล์มากกว่า 1,000 ไฟล์",
   "playlistImportErrArchiveTooBig": "ไฟล์บีบอัดใหญ่กว่า 100 MB",
+  "playlistImportErrLibraryTooBig": "ใหญ่กว่า 200 MB",
   "playlistImportErrNoSongs": "ไม่มีเพลงอยู่เลย",
   "playlistImportErrNotAList": "ไม่ใช่รายการเพลงที่ MixMusic อ่านได้",
   "playlistImportErrNotDataDownload": "ไฟล์บีบอัดไม่ใช่ข้อมูลที่ดาวน์โหลดจาก Spotify หรือ Google",

@@ -44812,6 +44812,26 @@ func (msgs Messages) PlaylistImportErrArchiveTooBig() string {
 	return Catalog.Format(msgs.locale, "playlistImportErrArchiveTooBig", nil)
 }
 
+// PlaylistImportErrLibraryTooBig says "it's bigger than 200 MB"
+// in the language the app shows.
+//
+// Why a library XML of Apple's Music app or iTunes couldn't be imported, in
+// the {error} of playlistImportFailed: on a computer such a file may be up
+// to 200 MB.
+func PlaylistImportErrLibraryTooBig() string {
+	return In(i18n.Locale()).PlaylistImportErrLibraryTooBig()
+}
+
+// PlaylistImportErrLibraryTooBig says "it's bigger than 200 MB"
+// in the language of msgs.
+//
+// Why a library XML of Apple's Music app or iTunes couldn't be imported, in
+// the {error} of playlistImportFailed: on a computer such a file may be up
+// to 200 MB.
+func (msgs Messages) PlaylistImportErrLibraryTooBig() string {
+	return Catalog.Format(msgs.locale, "playlistImportErrLibraryTooBig", nil)
+}
+
 // PlaylistImportErrNoSongs says "it holds no songs"
 // in the language the app shows.
 //

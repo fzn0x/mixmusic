@@ -3256,6 +3256,7 @@
   "playlistImportDoneMixes": "{mixes, plural, one {# மிக்ஸில்} other {# மிக்ஸ்களில்}} {count, plural, one {# பாடல் சேர்க்கப்பட்டது} other {# பாடல்கள் சேர்க்கப்பட்டன}}",
   "playlistImportErrArchiveFiles": "காப்பகத்தில் 1,000-க்கும் அதிகமான கோப்புகள் உள்ளன",
   "playlistImportErrArchiveTooBig": "காப்பகம் 100 MB-ஐ விடப் பெரியது",
+  "playlistImportErrLibraryTooBig": "இது 200 MB-ஐ விடப் பெரியது",
   "playlistImportErrNoSongs": "அதில் பாடல்கள் எதுவும் இல்லை",
   "playlistImportErrNotAList": "இது MixMusic படிக்கும் பாடல் பட்டியல் அல்ல",
   "playlistImportErrNotDataDownload": "காப்பகம் Spotify அல்லது Google-இன் தரவுப் பதிவிறக்கம் அல்ல",

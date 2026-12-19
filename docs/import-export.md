@@ -10,7 +10,7 @@ Open **Import a playlist** with its tile beside New mix in Library › Mixes, or
 - **Choose files…** opens up to 100 files at once: CSV and TSV, M3U and M3U8, JSON, XML, text, and the ZIP archives of [data downloads](#data-downloads). Dropping them on the window does the same, wherever you are; music files dropped with them play as before.
 - **Paste** links, or "Artist - Title" lines, one a line, into the box, then **Import the text**.
 
-An import reads 20,000 songs and 50 MB of text at most; past that, the page says only the first 20,000 were read. Starting an import while one is under way asks first, since the new one replaces it.
+An import reads 20,000 songs and 50 MB of text at most, or a library's XML of the Music app or iTunes up to 200 MB on a computer; past that, the page says only the first 20,000 were read. Starting an import while one is under way asks first, since the new one replaces it.
 
 ### CSV and TSV
 
@@ -25,7 +25,7 @@ Playlists you keep in Apple's Music app, or in iTunes, come over as the files it
 
 - **On a Mac:** select the playlist, then File › Library › Export Playlist…. **On Windows**, in iTunes: File › Library › Export Playlist…, with Text files, M3U or XML as the type. To bring several playlists at once, File › Library › Export Library… saves them all as one XML file.
 - **Plain Text and Unicode Text** (`.txt`) are tables of tabs, one song a row, whose lines end with a carriage return on a Mac. Unicode Text is UTF-16; Plain Text is 8 bits, in Mac OS Roman on a Mac, which MixMusic reads as such when its lines end with a carriage return alone. MixMusic reads the name, artist, album, time and location of each song. A system in another language names the columns in its own words: a table of tabs whose names are common words for them in a few languages is read, and so is one of Apple's whole 27 columns or more, by where Apple puts them. Others come to the page where you name the columns.
-- **XML** (`.xml`) holds the playlist's songs and, of a whole library, all its playlists: MixMusic asks which to bring, and leaves out the library's own (Music, Downloaded, Podcasts and the like), its folders and the songs that are movies, shows and podcasts. A library file bigger than 50 MB is too big: export the playlists you want one at a time.
+- **XML** (`.xml`) holds the playlist's songs and, of a whole library, all its playlists: MixMusic asks which to bring, and leaves out the library's own (Music, Downloaded, Podcasts and the like), its folders and the songs that are movies, shows and podcasts. A library file is read up to 200 MB on a computer, and 50 MB on a phone or a tablet, whose memory a bigger one would fill; past that, export the playlists you want one at a time.
 - **M3U and M3U8** are read as any M3U.
 - **A song's file:** its location, a path of the computer that made the file, a `file://` link or, in the oldest exports of a Mac, `Macintosh HD:Users:…`, becomes the song on this computer when the file is there, or in your [music on this computer](local-music.md) by its name. Else the song is searched for.
 - **What doesn't come over:** a song only in Apple's catalogue has no file, so it is searched for by its title, artist, album and length, and may be not found or to check. Play counts, ratings, dates and the other columns are left out.

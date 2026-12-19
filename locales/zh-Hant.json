@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "已將 {count, plural, other {# 首歌曲}}加入 {mixes, plural, other {# 個混合清單}}",
   "playlistImportErrArchiveFiles": "壓縮檔中的檔案超過 1,000 個",
   "playlistImportErrArchiveTooBig": "壓縮檔大於 100 MB",
+  "playlistImportErrLibraryTooBig": "檔案大於 200 MB",
   "playlistImportErrNoSongs": "其中沒有歌曲",
   "playlistImportErrNotAList": "這不是 MixMusic 能讀取的歌曲清單",
   "playlistImportErrNotDataDownload": "壓縮檔不是 Spotify 或 Google 的資料下載",

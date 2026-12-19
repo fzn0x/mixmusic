@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "{count, plural, one {# laul} other {# laulu}} lisatud {mixes, plural, one {# segusse} other {# segusse}}",
   "playlistImportErrArchiveFiles": "arhiivis on üle 1000 faili",
   "playlistImportErrArchiveTooBig": "arhiiv on suurem kui 100 MB",
+  "playlistImportErrLibraryTooBig": "see on suurem kui 200 MB",
   "playlistImportErrNoSongs": "selles pole laule",
   "playlistImportErrNotAList": "see pole laulude loend, mida MixMusic loeb",
   "playlistImportErrNotDataDownload": "arhiiv pole Spotify ega Google'i andmete allalaadimine",

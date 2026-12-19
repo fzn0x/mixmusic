@@ -3256,6 +3256,7 @@
   "playlistImportDoneMixes": "Imeongeza {count, plural, one {wimbo #} other {nyimbo #}} kwenye {mixes, plural, one {mchanganyiko #} other {michanganyiko #}}",
   "playlistImportErrArchiveFiles": "kumbukumbu ina zaidi ya faili 1,000",
   "playlistImportErrArchiveTooBig": "kumbukumbu ni kubwa kuliko 100 MB",
+  "playlistImportErrLibraryTooBig": "ni kubwa kuliko 200 MB",
   "playlistImportErrNoSongs": "haina nyimbo zozote",
   "playlistImportErrNotAList": "si orodha ya nyimbo ambayo MixMusic inasoma",
   "playlistImportErrNotDataDownload": "kumbukumbu si upakuaji wa data wa Spotify au Google",

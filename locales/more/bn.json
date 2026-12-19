@@ -3256,6 +3256,7 @@
   "playlistImportDoneMixes": "{count, plural, one {#টি গান} other {#টি গান}} {mixes, plural, one {#টি মিক্সে} other {#টি মিক্সে}} যোগ হয়েছে",
   "playlistImportErrArchiveFiles": "আর্কাইভে 1,000-এর বেশি ফাইল আছে",
   "playlistImportErrArchiveTooBig": "আর্কাইভটি 100 MB-এর চেয়ে বড়",
+  "playlistImportErrLibraryTooBig": "এটি 200 MB-এর চেয়ে বড়",
   "playlistImportErrNoSongs": "এতে কোনো গান নেই",
   "playlistImportErrNotAList": "এটি MixMusic পড়তে পারে এমন গানের তালিকা নয়",
   "playlistImportErrNotDataDownload": "আর্কাইভটি Spotify বা Google-এর ডেটা ডাউনলোড নয়",

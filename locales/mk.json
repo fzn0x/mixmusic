@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "{count, plural, one {Додадена е # песна} other {Додадени се # песни}} во {mixes, plural, one {# микс} other {# миксови}}",
   "playlistImportErrArchiveFiles": "архивата содржи повеќе од 1.000 датотеки",
   "playlistImportErrArchiveTooBig": "архивата е поголема од 100 MB",
+  "playlistImportErrLibraryTooBig": "поголема е од 200 MB",
   "playlistImportErrNoSongs": "не содржи песни",
   "playlistImportErrNotAList": "не е листа на песни што MixMusic ја чита",
   "playlistImportErrNotDataDownload": "архивата не е преземање податоци од Spotify или Google",

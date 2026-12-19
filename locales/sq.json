@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "U shtuan {count, plural, one {# këngë} other {# këngë}} te {mixes, plural, one {# miks} other {# miksa}}",
   "playlistImportErrArchiveFiles": "arkivi mban më shumë se 1000 skedarë",
   "playlistImportErrArchiveTooBig": "arkivi është më i madh se 100 MB",
+  "playlistImportErrLibraryTooBig": "është më i madh se 200 MB",
   "playlistImportErrNoSongs": "nuk mban asnjë këngë",
   "playlistImportErrNotAList": "nuk është një listë këngësh që MixMusic e lexon",
   "playlistImportErrNotDataDownload": "arkivi nuk është shkarkim të dhënash nga Spotify ose Google",

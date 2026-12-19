@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "Į {mixes, plural, one {# mišinį} few {# mišinius} many {# mišinio} other {# mišinių}} pridėta {count, plural, one {# daina} few {# dainos} many {# dainos} other {# dainų}}",
   "playlistImportErrArchiveFiles": "archyve yra daugiau nei 1 000 failų",
   "playlistImportErrArchiveTooBig": "archyvas didesnis nei 100 MB",
+  "playlistImportErrLibraryTooBig": "jis didesnis nei 200 MB",
   "playlistImportErrNoSongs": "jame nėra dainų",
   "playlistImportErrNotAList": "tai ne dainų sąrašas, kurį MixMusic skaito",
   "playlistImportErrNotDataDownload": "archyvas nėra Spotify ar Google duomenų atsisiuntimas",

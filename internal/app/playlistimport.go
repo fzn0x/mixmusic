@@ -362,8 +362,8 @@ func (i *Imports) Open(paths []string) (ImportOpened, error) {
 	for _, p := range paths {
 		name := filepath.Base(p)
 		if info, err := os.Stat(p); err == nil && !strings.EqualFold(filepath.Ext(p), ".zip") {
-			if text += info.Size(); text > playlistio.MaxText {
-				out.Failed = append(out.Failed, ImportFailure{name, importReadError(playlistio.ErrTooBig)})
+			if text += info.Size(); text > playlistio.MaxFor(p) {
+				out.Failed = append(out.Failed, ImportFailure{name, importReadError(playlistio.TooBig(p))})
 				continue
 			}
 		}
@@ -857,6 +857,7 @@ func writeLists(path string, f playlistio.Format, lists []playlistio.ExportList)
 func importReadError(err error) error {
 	words := map[error]func() string{
 		playlistio.ErrTooBig:         locales.PlaylistImportErrTooBig,
+		playlistio.ErrLibraryTooBig:  locales.PlaylistImportErrLibraryTooBig,
 		playlistio.ErrArchiveTooBig:  locales.PlaylistImportErrArchiveTooBig,
 		playlistio.ErrArchiveFiles:   locales.PlaylistImportErrArchiveFiles,
 		playlistio.ErrNoEntries:      locales.PlaylistImportErrNoSongs,

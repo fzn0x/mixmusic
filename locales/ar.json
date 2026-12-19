@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "أُضيفت {count, plural, zero {# أغنية} one {أغنية واحدة} two {أغنيتان} few {# أغانٍ} many {# أغنية} other {# أغنية}} إلى {mixes, plural, zero {# ميكس} one {ميكس واحد} two {ميكسين} few {# ميكسات} many {# ميكسًا} other {# ميكس}}",
   "playlistImportErrArchiveFiles": "يحوي الأرشيف أكثر من 1000 ملف",
   "playlistImportErrArchiveTooBig": "حجم الأرشيف أكبر من 100 MB",
+  "playlistImportErrLibraryTooBig": "حجمه أكبر من 200 MB",
   "playlistImportErrNoSongs": "لا يحوي أي أغانٍ",
   "playlistImportErrNotAList": "ليس قائمة أغانٍ يقرؤها MixMusic",
   "playlistImportErrNotDataDownload": "الأرشيف ليس تنزيل بيانات من Spotify أو Google",

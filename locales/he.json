@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "{count, plural, one {שיר אחד נוסף} two {# שירים נוספו} other {# שירים נוספו}} אל {mixes, plural, one {מיקס אחד} two {# מיקסים} other {# מיקסים}}",
   "playlistImportErrArchiveFiles": "הארכיון מכיל יותר מ-1,000 קבצים",
   "playlistImportErrArchiveTooBig": "הארכיון גדול מ-100 MB",
+  "playlistImportErrLibraryTooBig": "הוא גדול מ-200 MB",
   "playlistImportErrNoSongs": "אין בו שירים",
   "playlistImportErrNotAList": "זו לא רשימת שירים ש-MixMusic קוראת",
   "playlistImportErrNotDataDownload": "הארכיון אינו הורדת נתונים של Spotify או של Google",

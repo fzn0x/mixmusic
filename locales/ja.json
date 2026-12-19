@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "{count, plural, other {#曲}}を{mixes, plural, other {#個のミックス}}に追加しました",
   "playlistImportErrArchiveFiles": "アーカイブに1,000個を超えるファイルがあります",
   "playlistImportErrArchiveTooBig": "アーカイブが100 MBを超えています",
+  "playlistImportErrLibraryTooBig": "200 MBを超えています",
   "playlistImportErrNoSongs": "曲が含まれていません",
   "playlistImportErrNotAList": "MixMusicが読める曲リストではありません",
   "playlistImportErrNotDataDownload": "アーカイブがSpotifyやGoogleのデータダウンロードではありません",

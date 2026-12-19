@@ -3256,6 +3256,7 @@
   "playlistImportDoneMixes": "{count, plural, one {# ዘፈን} other {# ዘፈኖች}} ወደ {mixes, plural, one {# ሚክስ} other {# ሚክሶች}} ታክለዋል",
   "playlistImportErrArchiveFiles": "ማህደሩ ከ1,000 በላይ ፋይሎች ይዟል",
   "playlistImportErrArchiveTooBig": "ማህደሩ ከ100 MB ይበልጣል",
+  "playlistImportErrLibraryTooBig": "ከ200 MB ይበልጣል",
   "playlistImportErrNoSongs": "ምንም ዘፈን አልያዘም",
   "playlistImportErrNotAList": "MixMusic የሚያነበው የዘፈኖች ዝርዝር አይደለም",
   "playlistImportErrNotDataDownload": "ማህደሩ የSpotify ወይም የGoogle የውሂብ ማውረድ አይደለም",

@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "Do {mixes, plural, one {# mixu} few {# mixov} many {# mixu} other {# mixov}} {count, plural, one {pribudla # skladba} few {pribudli # skladby} many {pribudlo # skladby} other {pribudlo # skladieb}}",
   "playlistImportErrArchiveFiles": "archív obsahuje viac ako 1 000 súborov",
   "playlistImportErrArchiveTooBig": "archív je väčší ako 100 MB",
+  "playlistImportErrLibraryTooBig": "je väčší ako 200 MB",
   "playlistImportErrNoSongs": "neobsahuje žiadne skladby",
   "playlistImportErrNotAList": "nie je to zoznam skladieb, ktorý MixMusic vie prečítať",
   "playlistImportErrNotDataDownload": "archív nie je stiahnutím údajov zo Spotify ani Google",

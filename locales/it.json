@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "{count, plural, one {# brano aggiunto} many {# brani aggiunti} other {# brani aggiunti}} a {mixes, plural, one {# mix} many {# mix} other {# mix}}",
   "playlistImportErrArchiveFiles": "l’archivio contiene più di 1.000 file",
   "playlistImportErrArchiveTooBig": "l’archivio supera i 100 MB",
+  "playlistImportErrLibraryTooBig": "supera i 200 MB",
   "playlistImportErrNoSongs": "non contiene brani",
   "playlistImportErrNotAList": "non è un elenco di brani che MixMusic sa leggere",
   "playlistImportErrNotDataDownload": "l’archivio non è un download dei dati di Spotify o Google",

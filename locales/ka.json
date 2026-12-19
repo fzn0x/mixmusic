@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "{count, plural, one {# სიმღერა} other {# სიმღერა}} დაემატა {mixes, plural, one {# მიქსს} other {# მიქსს}}",
   "playlistImportErrArchiveFiles": "არქივში 1000-ზე მეტი ფაილია",
   "playlistImportErrArchiveTooBig": "არქივი 100 MB-ზე დიდია",
+  "playlistImportErrLibraryTooBig": "ის 200 MB-ზე დიდია",
   "playlistImportErrNoSongs": "მასში სიმღერები არ არის",
   "playlistImportErrNotAList": "ეს არ არის სიმღერების სია, რომელსაც MixMusic კითხულობს",
   "playlistImportErrNotDataDownload": "არქივი არ არის Spotify-ის ან Google-ის მონაცემების ჩამოტვირთვა",

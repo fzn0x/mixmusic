@@ -3257,6 +3257,7 @@
   "playlistImportDoneMixes": "{mixes, plural, one {# ta miksga} other {# ta miksga}} {count, plural, one {# ta qoʻshiq} other {# ta qoʻshiq}} qoʻshildi",
   "playlistImportErrArchiveFiles": "arxivda 1000 tadan ortiq fayl bor",
   "playlistImportErrArchiveTooBig": "arxiv 100 MB dan katta",
+  "playlistImportErrLibraryTooBig": "u 200 MB dan katta",
   "playlistImportErrNoSongs": "unda birorta ham qoʻshiq yoʻq",
   "playlistImportErrNotAList": "bu MixMusic oʻqiy oladigan qoʻshiqlar roʻyxati emas",
   "playlistImportErrNotDataDownload": "arxiv Spotify yoki Google maʼlumotlarini yuklab olish emas",

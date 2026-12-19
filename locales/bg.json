@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "Търсене, Вашата библиотека и възпроизвеждане от Spotify.",
   "accountSettingsSpotifyDidntSignIn": "MixMusic не влезе в Spotify",
   "accountSettingsSpotifyForm": "Създайте приложение в таблото за разработчици на Spotify, с Web API, като влезете с акаунт в Spotify, който има Premium. Добавете към него този адрес за пренасочване. В настройките му, под Users Management, добавете името си и имейла на акаунта в Spotify, с който влизате. Поставете тук Client ID на приложението и влезте в Spotify. Вход. Spotify позволява на приложение в режим за разработка да обслужва до пет акаунта, добавени под Users Management, докато собственикът му има Premium. Търсенето показва по десет резултата от всеки вид, а песните от плейлисти, които не са Ваши, остават скрити за приложенията.",
+  "accountSettingsSpotifyHandOverRefused": "Spotify отхвърли входа, предаден от {name}: влезте отново в Spotify в MixMusic на {name}, след което опитайте пак.",
   "accountSettingsSpotifyHint": "Spotify позволява на приложение в режим за разработка да обслужва до пет акаунта, добавени под Users Management, докато собственикът му има Premium. Търсенето показва по десет резултата от всеки вид, а песните от плейлисти, които не са Ваши, остават скрити за приложенията.",
   "accountSettingsSpotifyImportButton": "импортирай сесия на Spotify",
   "accountSettingsSpotifyImportDesc": "Прочитане на сесията Ви с влизане в Spotify (sp_dc) от браузър.",

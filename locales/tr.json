@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "Spotify'ın arama, kitaplık ve oynatma özellikleri.",
   "accountSettingsSpotifyDidntSignIn": "MixMusic Spotify'da oturum açmadı",
   "accountSettingsSpotifyForm": "Spotify geliştirici panosunda, Web API ile bir uygulama oluşturun; Premium'lu bir Spotify hesabıyla oturum açın. Bu yönlendirme URI'sini ona ekleyin. Ayarlarında, Users Management altına adınızı ve oturum açtığınız Spotify hesabının e-postasını ekleyin. Uygulamanın Client ID'sini buraya yapıştırın ve Spotify'da oturum açın. Giriş yap. Spotify, geliştirme modundaki bir uygulamanın, sahibi Premium'luyken Users Management altına eklenen en fazla beş hesaba hizmet vermesine izin verir. Arama her türden on sonuç gösterir ve sahibi olmadığınız çalma listelerinin parçaları uygulamalardan gizli kalır.",
+  "accountSettingsSpotifyHandOverRefused": "Spotify, {name} adlı bilgisayarın verdiği oturum açmayı reddetti: {name} üzerindeki MixMusic'te Spotify'da yeniden oturum açın, sonra tekrar deneyin.",
   "accountSettingsSpotifyHint": "Spotify, geliştirme modundaki bir uygulamanın, sahibi Premium'luyken Users Management altına eklenen en fazla beş hesaba hizmet vermesine izin verir. Arama her türden on sonuç gösterir ve sahibi olmadığınız çalma listelerinin parçaları uygulamalardan gizli kalır.",
   "accountSettingsSpotifyImportButton": "Spotify oturumunu içe aktar",
   "accountSettingsSpotifyImportDesc": "Bir tarayıcıdan açık Spotify oturumunuzu (sp_dc) okuyun.",

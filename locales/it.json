@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "Ricerca, libreria e riproduzione di Spotify.",
   "accountSettingsSpotifyDidntSignIn": "MixMusic non ha effettuato l’accesso a Spotify",
   "accountSettingsSpotifyForm": "Crea un’app nella dashboard per sviluppatori di Spotify, con la Web API, accedendo con un account Spotify che ha Premium. Aggiungi a essa questo URI di reindirizzamento. Nelle sue impostazioni, in Users Management, aggiungi il tuo nome e l’email dell’account Spotify con cui accedi. Incolla qui l’ID client dell’app, poi accedi a Spotify. Accedi. Spotify permette a un’app in modalità sviluppo di servire fino a cinque account aggiunti in Users Management, finché il suo proprietario ha Premium. La ricerca mostra dieci risultati per tipo, e i brani delle playlist che non possiedi restano nascosti alle app.",
+  "accountSettingsSpotifyHandOverRefused": "Spotify ha rifiutato l’accesso fornito da {name}: accedi di nuovo a Spotify in MixMusic su {name}, poi riprova.",
   "accountSettingsSpotifyHint": "Spotify permette a un’app in modalità sviluppo di servire fino a cinque account aggiunti in Users Management, finché il suo proprietario ha Premium. La ricerca mostra dieci risultati per tipo, e i brani delle playlist che non possiedi restano nascosti alle app.",
   "accountSettingsSpotifyImportButton": "importa la sessione di Spotify",
   "accountSettingsSpotifyImportDesc": "Legge da un browser la tua sessione di Spotify con accesso effettuato (sp_dc).",

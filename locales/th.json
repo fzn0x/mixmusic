@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "การค้นหา คลังเพลง และการเล่นของ Spotify",
   "accountSettingsSpotifyDidntSignIn": "MixMusic ไม่ได้เข้าสู่ระบบ Spotify",
   "accountSettingsSpotifyForm": "สร้างแอปในแดชบอร์ดนักพัฒนาของ Spotify พร้อม Web API โดยเข้าสู่ระบบด้วยบัญชี Spotify ที่เป็น Premium เพิ่ม Redirect URI นี้ลงไป ในการตั้งค่าของแอป ใต้ Users Management ให้เพิ่มชื่อของคุณและอีเมลของบัญชี Spotify ที่ใช้เข้าสู่ระบบ วาง Client ID ของแอปที่นี่ แล้วเข้าสู่ระบบ Spotify ล็อกอิน Spotify อนุญาตให้แอปในโหมดพัฒนาให้บริการได้สูงสุดห้าบัญชีที่เพิ่มใน Users Management ตราบที่เจ้าของเป็น Premium การค้นหาแสดงผลลัพธ์สิบรายการต่อแต่ละประเภท และเพลงในเพลย์ลิสต์ที่คุณไม่ได้เป็นเจ้าของจะถูกซ่อนจากแอป",
+  "accountSettingsSpotifyHandOverRefused": "Spotify ปฏิเสธการเข้าสู่ระบบที่ {name} ส่งมา: เข้าสู่ระบบ Spotify อีกครั้งใน MixMusic บน {name} แล้วลองอีกครั้ง",
   "accountSettingsSpotifyHint": "Spotify อนุญาตให้แอปในโหมดพัฒนาให้บริการได้สูงสุดห้าบัญชีที่เพิ่มใน Users Management ตราบที่เจ้าของเป็น Premium การค้นหาแสดงผลลัพธ์สิบรายการต่อแต่ละประเภท และเพลงในเพลย์ลิสต์ที่คุณไม่ได้เป็นเจ้าของจะถูกซ่อนจากแอป",
   "accountSettingsSpotifyImportButton": "นำเข้าเซสชัน Spotify",
   "accountSettingsSpotifyImportDesc": "อ่านเซสชัน Spotify ที่เข้าสู่ระบบไว้ (sp_dc) จากเบราว์เซอร์",

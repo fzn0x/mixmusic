@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "Spotify ની શોધ, તમારી લાઇબ્રેરી અને પ્લેબૅક.",
   "accountSettingsSpotifyDidntSignIn": "MixMusic એ Spotify માં સાઇન ઇન કર્યું નહીં",
   "accountSettingsSpotifyForm": "Spotify ડેવલપર ડૅશબોર્ડમાં Premium ધરાવતા Spotify એકાઉન્ટથી સાઇન ઇન કરીને, Web API સાથે એક ઍપ બનાવો. તેમાં આ રીડાયરેક્ટ URI ઉમેરો. તેના સેટિંગમાં, Users Management હેઠળ, તમારું નામ અને તમે જે Spotify એકાઉન્ટથી સાઇન ઇન કરો છો તેનો ઇમેઇલ ઉમેરો. ઍપનો Client ID અહીં પેસ્ટ કરો, અને Spotify માં સાઇન ઇન કરો. લૉગ ઇન. ડેવલપમેન્ટ મોડમાં રહેલી ઍપને Spotify, Users Management હેઠળ ઉમેરેલાં પાંચ સુધી એકાઉન્ટ માટે ચાલવા દે છે, જ્યાં સુધી તેના માલિક પાસે Premium હોય. શોધમાં દરેક પ્રકારનાં દસ પરિણામો દેખાય છે, અને તમારી માલિકીની ન હોય તેવી પ્લેલિસ્ટનાં ગીતો ઍપથી છુપાયેલાં રહે છે.",
+  "accountSettingsSpotifyHandOverRefused": "{name} એ આપેલું સાઇન ઇન Spotify એ નકાર્યું: {name} પરના MixMusic માં Spotify માં ફરી સાઇન ઇન કરો, પછી ફરી પ્રયાસ કરો.",
   "accountSettingsSpotifyHint": "ડેવલપમેન્ટ મોડમાં રહેલી ઍપને Spotify, Users Management હેઠળ ઉમેરેલાં પાંચ સુધી એકાઉન્ટ માટે ચાલવા દે છે, જ્યાં સુધી તેના માલિક પાસે Premium હોય. શોધમાં દરેક પ્રકારનાં દસ પરિણામો દેખાય છે, અને તમારી માલિકીની ન હોય તેવી પ્લેલિસ્ટનાં ગીતો ઍપથી છુપાયેલાં રહે છે.",
   "accountSettingsSpotifyImportButton": "Spotify સેશન ઇમ્પોર્ટ કરો",
   "accountSettingsSpotifyImportDesc": "બ્રાઉઝરમાંથી તમારું સાઇન ઇન કરેલું Spotify સેશન (sp_dc) વાંચો.",

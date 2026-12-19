@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "Spotify axtarışı, kitabxanası və oxutması.",
   "accountSettingsSpotifyDidntSignIn": "MixMusic Spotify'a daxil olmadı",
   "accountSettingsSpotifyForm": "Spotify tərtibatçı panelində Web API ilə tətbiq yaradın, Premium olan Spotify hesabı ilə daxil olaraq. Bu yönləndirmə URI-ni ona əlavə edin. Onun ayarlarında, Users Management bölməsində adınızı və daxil olduğunuz Spotify hesabının e-poçtunu əlavə edin. Tətbiqin Client ID-sini bura yapışdırın və Spotify'a daxil olun. Daxil ol. Spotify, sahibində Premium olduqda, inkişaf rejimindəki tətbiqin Users Management altında əlavə edilmiş beş hesaba qədərinə xidmət etməsinə icazə verir. Axtarış hər növdən on nəticə göstərir, sahibi olmadığınız pleylistlərin mahnıları isə tətbiqlərdən gizli qalır.",
+  "accountSettingsSpotifyHandOverRefused": "Spotify {name} adlı kompüterin verdiyi girişi rədd etdi: {name} üzərindəki MixMusic-də Spotify-a yenidən daxil olun, sonra yenidən cəhd edin.",
   "accountSettingsSpotifyHint": "Spotify, sahibində Premium olduqda, inkişaf rejimindəki tətbiqin Users Management altında əlavə edilmiş beş hesaba qədərinə xidmət etməsinə icazə verir. Axtarış hər növdən on nəticə göstərir, sahibi olmadığınız pleylistlərin mahnıları isə tətbiqlərdən gizli qalır.",
   "accountSettingsSpotifyImportButton": "Spotify sessiyasını idxal et",
   "accountSettingsSpotifyImportDesc": "Daxil olduğunuz Spotify sessiyasını (sp_dc) brauzerdən oxuyun.",

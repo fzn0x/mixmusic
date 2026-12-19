@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "Utafutaji, maktaba yako na uchezaji wa Spotify.",
   "accountSettingsSpotifyDidntSignIn": "MixMusic haikuingia kwenye Spotify",
   "accountSettingsSpotifyForm": "Unda programu katika dashibodi ya wasanidi programu ya Spotify, ukiwa na Web API, ukiwa umeingia kwa akaunti ya Spotify yenye Premium. Ongeza redirect URI hii kwake. Katika mipangilio yake, chini ya Users Management, ongeza jina lako na barua pepe ya akaunti ya Spotify unayoingia nayo. Bandika Client ID ya programu hapa, kisha ingia kwenye Spotify. Ingia. Spotify huruhusu programu iliyo katika hali ya usanidi kuhudumia hadi akaunti tano zilizoongezwa chini ya Users Management, mradi mmiliki wake ana Premium. Utafutaji huonyesha matokeo kumi ya kila aina, na nyimbo za orodha za kucheza ambazo si zako hubaki zimefichwa kwa programu.",
+  "accountSettingsSpotifyHandOverRefused": "Spotify ilikataa kuingia kulikotolewa na {name}: ingia tena kwenye Spotify katika MixMusic kwenye {name}, kisha ujaribu tena.",
   "accountSettingsSpotifyHint": "Spotify huruhusu programu iliyo katika hali ya usanidi kuhudumia hadi akaunti tano zilizoongezwa chini ya Users Management, mradi mmiliki wake ana Premium. Utafutaji huonyesha matokeo kumi ya kila aina, na nyimbo za orodha za kucheza ambazo si zako hubaki zimefichwa kwa programu.",
   "accountSettingsSpotifyImportButton": "leta kipindi cha Spotify",
   "accountSettingsSpotifyImportDesc": "Soma kipindi chako cha Spotify kilichoingiwa (sp_dc) kutoka kwenye kivinjari.",

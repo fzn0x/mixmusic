@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "Spotifyの検索、ライブラリ、再生。",
   "accountSettingsSpotifyDidntSignIn": "MixMusicはSpotifyにサインインしませんでした",
   "accountSettingsSpotifyForm": "Spotify開発者ダッシュボードで、Web APIを使うアプリを作成します。Premiumのアカウントでサインインしてください。このリダイレクトURIをアプリに追加します。アプリの設定の「Users Management」に、自分の名前とサインインに使うSpotifyアカウントのメールアドレスを追加します。アプリのClient IDをここに貼り付けて、Spotifyにサインインします。ログイン。開発モードのアプリは、所有者がPremiumである間、Users Managementに追加した最大5アカウントまで利用できます。検索結果は種類ごとに10件まで表示され、自分のものではないプレイリストの曲はアプリから見えません。",
+  "accountSettingsSpotifyHandOverRefused": "{name}から渡されたサインインをSpotifyが拒否しました。{name}のMixMusicでSpotifyにもう一度サインインしてから、もう一度お試しください。",
   "accountSettingsSpotifyHint": "Spotifyでは、開発モードのアプリは、所有者がPremiumである間、Users Managementに追加した最大5アカウントまで利用できます。検索結果は種類ごとに10件まで表示され、自分のものではないプレイリストの曲はアプリから見えません。",
   "accountSettingsSpotifyImportButton": "Spotifyのセッションをインポート",
   "accountSettingsSpotifyImportDesc": "ブラウザーから、サインイン済みのSpotifyのセッション(sp_dc)を読み取ります。",

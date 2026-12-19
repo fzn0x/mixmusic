@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "Căutarea, biblioteca ta și redarea din Spotify.",
   "accountSettingsSpotifyDidntSignIn": "MixMusic nu s-a conectat la Spotify",
   "accountSettingsSpotifyForm": "Creează o aplicație în panoul pentru dezvoltatori Spotify, cu Web API, conectat cu un cont Spotify care are Premium. Adaugă acest URI de redirecționare. În setările ei, la Users Management, adaugă numele tău și adresa de e-mail a contului Spotify cu care te conectezi. Lipește aici Client ID-ul aplicației, apoi conectează-te la Spotify. Autentificare. Spotify permite unei aplicații în modul de dezvoltare să deservească până la cinci conturi adăugate la Users Management, atât timp cât proprietarul ei are Premium. Căutarea arată zece rezultate din fiecare tip, iar piesele din playlisturile care nu îți aparțin rămân ascunse pentru aplicații.",
+  "accountSettingsSpotifyHandOverRefused": "Spotify a respins conectarea oferită de {name}: conectează-te din nou la Spotify în MixMusic pe {name}, apoi încearcă din nou.",
   "accountSettingsSpotifyHint": "Spotify permite unei aplicații în modul de dezvoltare să deservească până la cinci conturi adăugate la Users Management, atât timp cât proprietarul ei are Premium. Căutarea arată zece rezultate din fiecare tip, iar piesele din playlisturile care nu îți aparțin rămân ascunse pentru aplicații.",
   "accountSettingsSpotifyImportButton": "importă sesiunea Spotify",
   "accountSettingsSpotifyImportDesc": "Citește dintr-un browser sesiunea Spotify în care ești conectat (sp_dc).",

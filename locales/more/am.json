@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "ፍለጋ፣ ቤተ-መጻሕፍትዎና የSpotify ማጫወት።",
   "accountSettingsSpotifyDidntSignIn": "MixMusic ወደ Spotify አልገባም",
   "accountSettingsSpotifyForm": "በSpotify ገንቢ ዳሽቦርድ ውስጥ Premium ባለው የSpotify መለያ ገብተው ከWeb API ጋር መተግበሪያ ይፍጠሩ። ይህን Redirect URI ያክሉበት። በቅንብሮቹ ውስጥ፣ በUsers Management ስር፣ ስምዎንና የሚገቡበትን የSpotify መለያ ኢሜይል ያክሉ። የመተግበሪያውን Client ID እዚህ ይለጥፉና ወደ Spotify ይግቡ። መግቢያ። Spotify በልማት ሁነታ ያለ መተግበሪያ በUsers Management ስር የታከሉ እስከ አምስት መለያዎችን እንዲያገለግል ይፈቅዳል፣ ባለቤቱ Premium እስካለው ድረስ። ፍለጋ ከእያንዳንዱ ዓይነት አሥር ውጤቶችን ያሳያል፣ የእርስዎ ያልሆኑ ፕሌይሊስቶች ትራኮችም ከመተግበሪያዎች ተደብቀው ይቀራሉ።",
+  "accountSettingsSpotifyHandOverRefused": "Spotify {name} የሰጠውን መግቢያ አልተቀበለም፦ በ{name} ላይ ባለው MixMusic ውስጥ እንደገና ወደ Spotify ይግቡ፣ ከዚያ እንደገና ይሞክሩ።",
   "accountSettingsSpotifyHint": "Spotify በልማት ሁነታ ያለ መተግበሪያ በUsers Management ስር የታከሉ እስከ አምስት መለያዎችን እንዲያገለግል ይፈቅዳል፣ ባለቤቱ Premium እስካለው ድረስ። ፍለጋ ከእያንዳንዱ ዓይነት አሥር ውጤቶችን ያሳያል፣ የእርስዎ ያልሆኑ ፕሌይሊስቶች ትራኮችም ከመተግበሪያዎች ተደብቀው ይቀራሉ።",
   "accountSettingsSpotifyImportButton": "የSpotify ክፍለ ጊዜ አስመጣ",
   "accountSettingsSpotifyImportDesc": "የገቡበትን የSpotify ክፍለ ጊዜ (sp_dc) ከብሮውዘር ያነባል።",

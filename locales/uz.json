@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "Spotify qidiruvi, kutubxonangiz va ijrosi.",
   "accountSettingsSpotifyDidntSignIn": "MixMusic Spotify hisobiga kirmadi",
   "accountSettingsSpotifyForm": "Spotify developer dashboard saytida Web API bilan ilova yarating, Premium obunali Spotify hisobi bilan kirgan holda. Unga shu redirect URI-ni qoʻshing. Uning sozlamalarida Users Management boʻlimida ismingizni va kirayotgan Spotify hisobining elektron pochtasini qoʻshing. Ilovaning Client ID-sini shu yerga joylang va Spotify hisobiga kiring. Kirish. Spotify ishlab chiqish rejimidagi ilovaga, egasida Premium boʻlsa, Users Management-ga qoʻshilgan beshtagacha hisobga xizmat koʻrsatishga ruxsat beradi. Qidiruv har turdan oʻnta natija koʻrsatadi, oʻzingizniki boʻlmagan pleylistlarning treklari esa ilovalardan yashirin qoladi.",
+  "accountSettingsSpotifyHandOverRefused": "Spotify {name} bergan kirishni rad etdi: {name} dagi MixMusic’da Spotify’ga qayta kiring, so‘ng yana urinib ko‘ring.",
   "accountSettingsSpotifyHint": "Spotify ishlab chiqish rejimidagi ilovaga, egasida Premium boʻlsa, Users Management-ga qoʻshilgan beshtagacha hisobga xizmat koʻrsatishga ruxsat beradi. Qidiruv har turdan oʻnta natija koʻrsatadi, oʻzingizniki boʻlmagan pleylistlarning treklari esa ilovalardan yashirin qoladi.",
   "accountSettingsSpotifyImportButton": "Spotify seansini import qilish",
   "accountSettingsSpotifyImportDesc": "Brauzerdan Spotify hisobingizga kirilgan seansni (sp_dc) oʻqish.",

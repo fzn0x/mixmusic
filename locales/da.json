@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "Søgning, dit bibliotek og afspilning af Spotify.",
   "accountSettingsSpotifyDidntSignIn": "MixMusic loggede ikke ind på Spotify",
   "accountSettingsSpotifyForm": "Opret en app i Spotify-udviklerdashboard med Web API, logget ind med en Spotify-konto med Premium. Tilføj denne omdirigerings-URI til den. Under Users Management i appens indstillinger tilføjer du dit navn og e-mailadressen på den Spotify-konto, du logger ind med. Indsæt appens klient-id her, og log ind på Spotify. Log ind. Spotify lader en app i udviklertilstand betjene op til fem konti, der er tilføjet under Users Management, så længe dens ejer har Premium. Søgning viser ti resultater af hver slags, og numrene på afspilningslister, du ikke ejer, forbliver skjult for apps.",
+  "accountSettingsSpotifyHandOverRefused": "Spotify afviste det login, {name} gav: log ind på Spotify igen i MixMusic på {name}, og prøv så igen.",
   "accountSettingsSpotifyHint": "Spotify lader en app i udviklertilstand betjene op til fem konti, der er tilføjet under Users Management, så længe dens ejer har Premium. Søgning viser ti resultater af hver slags, og numrene på afspilningslister, du ikke ejer, forbliver skjult for apps.",
   "accountSettingsSpotifyImportButton": "importér Spotify-session",
   "accountSettingsSpotifyImportDesc": "Læs din indloggede Spotify-session (sp_dc) fra en browser.",

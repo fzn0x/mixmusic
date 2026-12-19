@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "ការស្វែងរក បណ្ណាល័យរបស់អ្នក និងការចាក់របស់ Spotify។",
   "accountSettingsSpotifyDidntSignIn": "MixMusic មិនបានចូល Spotify ទេ",
   "accountSettingsSpotifyForm": "បង្កើតកម្មវិធីមួយនៅក្នុងផ្ទាំងអ្នកអភិវឌ្ឍ Spotify ជាមួយ Web API ដោយចូលជាមួយគណនី Spotify ដែលមាន Premium។ បន្ថែម URI បញ្ជូនបន្តនេះទៅវា។ នៅក្នុងការកំណត់របស់វា ក្រោម Users Management បន្ថែមឈ្មោះរបស់អ្នក និងអ៊ីមែលនៃគណនី Spotify ដែលអ្នកចូល។ បិទភ្ជាប់ Client ID របស់កម្មវិធីនៅទីនេះ រួចចូល Spotify។ ចូលគណនី។ Spotify អនុញ្ញាតឱ្យកម្មវិធីក្នុងរបៀបអភិវឌ្ឍបម្រើគណនីរហូតដល់ប្រាំដែលបានបន្ថែមក្រោម Users Management ខណៈម្ចាស់របស់វាមាន Premium។ ការស្វែងរកបង្ហាញលទ្ធផលដប់នៃប្រភេទនីមួយៗ ហើយបទនៃបញ្ជីចាក់ដែលអ្នកមិនមែនជាម្ចាស់ត្រូវលាក់ពីកម្មវិធី។",
+  "accountSettingsSpotifyHandOverRefused": "Spotify បានបដិសេធការចូលដែល {name} បានផ្ដល់៖ សូមចូល Spotify ម្ដងទៀតនៅក្នុង MixMusic លើ {name} រួចព្យាយាមម្ដងទៀត។",
   "accountSettingsSpotifyHint": "Spotify អនុញ្ញាតឱ្យកម្មវិធីក្នុងរបៀបអភិវឌ្ឍបម្រើគណនីរហូតដល់ប្រាំដែលបានបន្ថែមក្រោម Users Management ខណៈម្ចាស់របស់វាមាន Premium។ ការស្វែងរកបង្ហាញលទ្ធផលដប់នៃប្រភេទនីមួយៗ ហើយបទនៃបញ្ជីចាក់ដែលអ្នកមិនមែនជាម្ចាស់ត្រូវលាក់ពីកម្មវិធី។",
   "accountSettingsSpotifyImportButton": "នាំចូលវគ្គ Spotify",
   "accountSettingsSpotifyImportDesc": "អានវគ្គ Spotify ដែលបានចូលរបស់អ្នក (sp_dc) ពីកម្មវិធីរុករក។",

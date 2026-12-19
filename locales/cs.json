@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "Vyhledávání, vaše knihovna a přehrávání ze Spotify.",
   "accountSettingsSpotifyDidntSignIn": "MixMusic se ke Spotify nepřihlásil",
   "accountSettingsSpotifyForm": "Vytvořte aplikaci ve Spotify developer dashboard s rozhraním Web API, přihlášeni účtem Spotify s předplatným Premium. Přidejte do ní toto přesměrovací URI. V jejím nastavení v části Users Management přidejte své jméno a e-mail účtu Spotify, kterým se přihlašujete. Vložte sem ID klienta aplikace a přihlaste se ke Spotify. Přihlásit se. Spotify umožňuje aplikaci ve vývojovém režimu obsloužit až pět účtů přidaných v části Users Management, pokud má její vlastník Premium. Vyhledávání zobrazí deset výsledků od každého druhu a skladby playlistů, které nevlastníte, zůstávají aplikacím skryté.",
+  "accountSettingsSpotifyHandOverRefused": "Spotify odmítl přihlášení, které předal {name}: znovu se přihlaste ke Spotify v MixMusic na {name} a zkuste to znovu.",
   "accountSettingsSpotifyHint": "Spotify umožňuje aplikaci ve vývojovém režimu obsloužit až pět účtů přidaných v části Users Management, pokud má její vlastník Premium. Vyhledávání zobrazí deset výsledků od každého druhu a skladby playlistů, které nevlastníte, zůstávají aplikacím skryté.",
   "accountSettingsSpotifyImportButton": "importovat relaci Spotify",
   "accountSettingsSpotifyImportDesc": "Načíst vaši přihlášenou relaci Spotify (sp_dc) z prohlížeče.",

@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "ძიება, თქვენი ბიბლიოთეკა და Spotify-ის დაკვრა.",
   "accountSettingsSpotifyDidntSignIn": "MixMusic ვერ შევიდა Spotify-ში",
   "accountSettingsSpotifyForm": "შექმენით აპი Spotify-ის დეველოპერის პანელში, Web API-ით, Premium-ის მქონე Spotify-ანგარიშით შესულმა. დაუმატეთ მას ეს გადამისამართების URI. მის პარამეტრებში, Users Management-ში, დაამატეთ თქვენი სახელი და იმ Spotify-ანგარიშის ელფოსტა, რომლითაც შედიხართ. ჩასვით აქ აპის Client ID და შედით Spotify-ში. ავტორიზაცია. Spotify დეველოპმენტის რეჟიმში მყოფ აპს Users Management-ში დამატებულ მაქსიმუმ ხუთ ანგარიშს აძლევს, სანამ მის მფლობელს Premium აქვს. ძიება თითო სახეობის ათ შედეგს აჩვენებს, ხოლო იმ დასაკრავი სიების ტრეკები, რომლებიც თქვენ არ გეკუთვნით, აპებისთვის დამალულია.",
+  "accountSettingsSpotifyHandOverRefused": "Spotify-მა უარყო შესვლა, რომელიც {name}-მა გადმოსცა: ხელახლა შედით Spotify-ში MixMusic-ში {name}-ზე, შემდეგ კი ისევ სცადეთ.",
   "accountSettingsSpotifyHint": "Spotify დეველოპმენტის რეჟიმში მყოფ აპს Users Management-ში დამატებულ მაქსიმუმ ხუთ ანგარიშს აძლევს, სანამ მის მფლობელს Premium აქვს. ძიება თითო სახეობის ათ შედეგს აჩვენებს, ხოლო იმ დასაკრავი სიების ტრეკები, რომლებიც თქვენ არ გეკუთვნით, აპებისთვის დამალულია.",
   "accountSettingsSpotifyImportButton": "Spotify-ის სესიის იმპორტი",
   "accountSettingsSpotifyImportDesc": "ბრაუზერიდან Spotify-ის თქვენი აქტიური სესიის (sp_dc) წაკითხვა.",

@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "Spotify ਦੀ ਖੋਜ, ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਅਤੇ ਪਲੇਬੈਕ।",
   "accountSettingsSpotifyDidntSignIn": "MixMusic ਨੇ Spotify ਵਿੱਚ ਸਾਈਨ ਇਨ ਨਹੀਂ ਕੀਤਾ",
   "accountSettingsSpotifyForm": "Spotify ਡਿਵੈਲਪਰ ਡੈਸ਼ਬੋਰਡ ਵਿੱਚ ਇੱਕ ਐਪ ਬਣਾਓ, Web API ਨਾਲ, Premium ਵਾਲੇ Spotify ਖਾਤੇ ਨਾਲ ਸਾਈਨ ਇਨ ਕਰਕੇ। ਇਸ ਵਿੱਚ ਇਹ ਰੀਡਾਇਰੈਕਟ URI ਸ਼ਾਮਲ ਕਰੋ। ਇਸਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ, Users Management ਹੇਠ, ਆਪਣਾ ਨਾਂ ਅਤੇ ਉਸ Spotify ਖਾਤੇ ਦੀ ਈਮੇਲ ਸ਼ਾਮਲ ਕਰੋ ਜਿਸ ਨਾਲ ਤੁਸੀਂ ਸਾਈਨ ਇਨ ਕਰਦੇ ਹੋ। ਐਪ ਦੀ Client ID ਇੱਥੇ ਪੇਸਟ ਕਰੋ, ਅਤੇ Spotify ਵਿੱਚ ਸਾਈਨ ਇਨ ਕਰੋ। ਲੌਗ ਇਨ। Spotify ਡਿਵੈਲਪਮੈਂਟ ਮੋਡ ਵਾਲੀ ਐਪ ਨੂੰ Users Management ਹੇਠ ਸ਼ਾਮਲ ਪੰਜ ਖਾਤਿਆਂ ਤੱਕ ਸੇਵਾ ਦੇਣ ਦਿੰਦਾ ਹੈ, ਜਦੋਂ ਤੱਕ ਉਸਦੇ ਮਾਲਕ ਕੋਲ Premium ਹੈ। ਖੋਜ ਹਰ ਕਿਸਮ ਦੇ ਦਸ ਨਤੀਜੇ ਦਿਖਾਉਂਦੀ ਹੈ, ਅਤੇ ਜਿਹੜੀਆਂ ਪਲੇਲਿਸਟਾਂ ਤੁਹਾਡੀਆਂ ਨਹੀਂ ਉਹਨਾਂ ਦੇ ਗੀਤ ਐਪਾਂ ਤੋਂ ਲੁਕੇ ਰਹਿੰਦੇ ਹਨ।",
+  "accountSettingsSpotifyHandOverRefused": "Spotify ਨੇ {name} ਵੱਲੋਂ ਦਿੱਤਾ ਸਾਈਨ ਇਨ ਨਾਮਨਜ਼ੂਰ ਕੀਤਾ: {name} 'ਤੇ MixMusic ਵਿੱਚ Spotify ਵਿੱਚ ਦੁਬਾਰਾ ਸਾਈਨ ਇਨ ਕਰੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
   "accountSettingsSpotifyHint": "Spotify ਡਿਵੈਲਪਮੈਂਟ ਮੋਡ ਵਾਲੀ ਐਪ ਨੂੰ Users Management ਹੇਠ ਸ਼ਾਮਲ ਪੰਜ ਖਾਤਿਆਂ ਤੱਕ ਸੇਵਾ ਦੇਣ ਦਿੰਦਾ ਹੈ, ਜਦੋਂ ਤੱਕ ਉਸਦੇ ਮਾਲਕ ਕੋਲ Premium ਹੈ। ਖੋਜ ਹਰ ਕਿਸਮ ਦੇ ਦਸ ਨਤੀਜੇ ਦਿਖਾਉਂਦੀ ਹੈ, ਅਤੇ ਜਿਹੜੀਆਂ ਪਲੇਲਿਸਟਾਂ ਤੁਹਾਡੀਆਂ ਨਹੀਂ ਉਹਨਾਂ ਦੇ ਗੀਤ ਐਪਾਂ ਤੋਂ ਲੁਕੇ ਰਹਿੰਦੇ ਹਨ।",
   "accountSettingsSpotifyImportButton": "Spotify ਸੈਸ਼ਨ ਇੰਪੋਰਟ ਕਰੋ",
   "accountSettingsSpotifyImportDesc": "ਬ੍ਰਾਊਜ਼ਰ ਤੋਂ ਆਪਣਾ ਸਾਈਨ ਇਨ ਕੀਤਾ Spotify ਸੈਸ਼ਨ (sp_dc) ਪੜ੍ਹੋ।",

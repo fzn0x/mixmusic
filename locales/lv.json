@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "Spotify meklēšana, bibliotēka un atskaņošana.",
   "accountSettingsSpotifyDidntSignIn": "MixMusic nepierakstījās pakalpojumā Spotify",
   "accountSettingsSpotifyForm": "Izveido lietotni Spotify izstrādātāju panelī ar Web API, pierakstoties ar Spotify kontu, kuram ir Premium. Pievieno tai šo novirzīšanas URI. Tās iestatījumos sadaļā Users Management pievieno savu vārdu un tā Spotify konta e-pastu, ar kuru pierakstīsies. Ielīmē šeit lietotnes Client ID un pieraksties pakalpojumā Spotify. Pieteikties. Spotify ļauj izstrādes režīmā esošai lietotnei apkalpot līdz pieciem kontiem, kas pievienoti sadaļā Users Management, kamēr tās īpašniekam ir Premium. Meklēšana rāda desmit rezultātus no katra veida, un tādu atskaņošanas sarakstu dziesmas, kas nepieder tev, lietotnēm paliek paslēptas.",
+  "accountSettingsSpotifyHandOverRefused": "Spotify noraidīja pierakstīšanos, ko nodeva {name}: vēlreiz pieraksties Spotify lietotnē MixMusic datorā {name} un tad mēģini vēlreiz.",
   "accountSettingsSpotifyHint": "Spotify ļauj izstrādes režīmā esošai lietotnei apkalpot līdz pieciem kontiem, kas pievienoti sadaļā Users Management, kamēr tās īpašniekam ir Premium. Meklēšana rāda desmit rezultātus no katra veida, un tādu atskaņošanas sarakstu dziesmas, kas nepieder tev, lietotnēm paliek paslēptas.",
   "accountSettingsSpotifyImportButton": "importēt Spotify sesiju",
   "accountSettingsSpotifyImportDesc": "Nolasīt tavu pierakstījušos Spotify sesiju (sp_dc) no pārlūka.",

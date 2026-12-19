@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "חיפוש, הספרייה וההשמעה של Spotify.",
   "accountSettingsSpotifyDidntSignIn": "MixMusic לא התחברה ל-Spotify",
   "accountSettingsSpotifyForm": "יש ליצור אפליקציה בלוח הבקרה למפתחים של Spotify, עם Web API, כשהחשבון מחובר לחשבון Spotify עם Premium. יש להוסיף אליה את כתובת ה-URI להפניה. בהגדרות שלה, תחת Users Management, יש להוסיף את השם שלך ואת האימייל של חשבון ה-Spotify שאיתו מתחברים. יש להדביק כאן את ה-Client ID של האפליקציה ולהתחבר ל-Spotify. כניסה. Spotify מאפשרת לאפליקציה במצב פיתוח לשרת עד חמישה חשבונות שנוספו תחת Users Management, כל עוד לבעלים שלה יש Premium. החיפוש מציג עשר תוצאות מכל סוג, והרצועות של רשימות השמעה שאינן שלך נשארות מוסתרות מאפליקציות.",
+  "accountSettingsSpotifyHandOverRefused": "Spotify דחתה את ההתחברות ש-{name} מסר: יש להתחבר שוב ל-Spotify ב-MixMusic ב-{name} ואז לנסות שוב.",
   "accountSettingsSpotifyHint": "Spotify מאפשרת לאפליקציה במצב פיתוח לשרת עד חמישה חשבונות שנוספו תחת Users Management, כל עוד לבעלים שלה יש Premium. החיפוש מציג עשר תוצאות מכל סוג, והרצועות של רשימות השמעה שאינן שלך נשארות מוסתרות מאפליקציות.",
   "accountSettingsSpotifyImportButton": "ייבוא הפעלה של Spotify",
   "accountSettingsSpotifyImportDesc": "קריאת ההפעלה המחוברת שלך ב-Spotify (sp_dc) מדפדפן.",

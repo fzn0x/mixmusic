@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "Spotify-ի որոնում, Ձեր գրադարանը և նվագարկում։",
   "accountSettingsSpotifyDidntSignIn": "MixMusic-ը չկարողացավ մուտք գործել Spotify",
   "accountSettingsSpotifyForm": "Ստեղծեք հավելված Spotify-ի մշակողի վահանակում՝ Web API-ով, մուտք գործելով Premium ունեցող Spotify հաշվով։ Ավելացրեք դրան այս վերահղման URI-ն։ Դրա կարգավորումներում՝ Users Management բաժնում, ավելացրեք Ձեր անունը և այն Spotify հաշվի էլ. փոստը, որով մուտք եք գործում։ Տեղադրեք այստեղ հավելվածի Client ID-ն և մուտք գործեք Spotify։ Մուտք։ Spotify-ը թույլ է տալիս մշակման ռեժիմում գտնվող հավելվածին սպասարկել Users Management-ում ավելացված մինչև հինգ հաշիվ, քանի դեռ դրա սեփականատերն ունի Premium։ Որոնումը ցույց է տալիս յուրաքանչյուր տեսակից տասը արդյունք, իսկ Ձեզ չպատկանող երգացանկերի երգերը հավելվածներից թաքցված են։",
+  "accountSettingsSpotifyHandOverRefused": "Spotify-ը մերժեց {name}-ի տված մուտքը. նորից մուտք գործեք Spotify MixMusic-ում {name}-ում, ապա նորից փորձեք։",
   "accountSettingsSpotifyHint": "Spotify-ը թույլ է տալիս մշակման ռեժիմում գտնվող հավելվածին սպասարկել Users Management-ում ավելացված մինչև հինգ հաշիվ, քանի դեռ դրա սեփականատերն ունի Premium։ Որոնումը ցույց է տալիս յուրաքանչյուր տեսակից տասը արդյունք, իսկ Ձեզ չպատկանող երգացանկերի երգերը հավելվածներից թաքցված են։",
   "accountSettingsSpotifyImportButton": "ներմուծել Spotify-ի սեսիան",
   "accountSettingsSpotifyImportDesc": "Կարդալ Ձեր մուտք գործած Spotify-ի սեսիան (sp_dc) դիտարկիչից։",

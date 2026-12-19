@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "Zoeken, je bibliotheek en het afspelen van Spotify.",
   "accountSettingsSpotifyDidntSignIn": "MixMusic is niet ingelogd bij Spotify",
   "accountSettingsSpotifyForm": "Maak een app in het Spotify-ontwikkelaarsdashboard, met de Web API, ingelogd met een Spotify-account met Premium. Voeg deze redirect-URI eraan toe. Voeg in de instellingen van de app, onder Users Management, je naam en het e-mailadres toe van het Spotify-account waarmee je inlogt. Plak het Client-ID van de app hier en log in bij Spotify. Inloggen. Spotify laat een app in ontwikkelmodus tot vijf accounts bedienen die onder Users Management zijn toegevoegd, zolang de eigenaar Premium heeft. Zoeken toont tien resultaten per soort, en de nummers van afspeellijsten die niet van jou zijn, blijven voor apps verborgen.",
+  "accountSettingsSpotifyHandOverRefused": "Spotify heeft de aanmelding geweigerd die {name} doorgaf: log in MixMusic op {name} opnieuw in bij Spotify en probeer het dan opnieuw.",
   "accountSettingsSpotifyHint": "Spotify laat een app in ontwikkelmodus tot vijf accounts bedienen die onder Users Management zijn toegevoegd, zolang de eigenaar Premium heeft. Zoeken toont tien resultaten per soort, en de nummers van afspeellijsten die niet van jou zijn, blijven voor apps verborgen.",
   "accountSettingsSpotifyImportButton": "Spotify-sessie importeren",
   "accountSettingsSpotifyImportDesc": "Leest je ingelogde Spotify-sessie (sp_dc) uit een browser.",

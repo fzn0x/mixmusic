@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "Carian, pustaka anda dan main balik Spotify.",
   "accountSettingsSpotifyDidntSignIn": "MixMusic tidak log masuk ke Spotify",
   "accountSettingsSpotifyForm": "Cipta apl dalam papan pemuka pembangun Spotify, dengan Web API, dan log masuk dengan akaun Spotify yang mempunyai Premium. Tambah URI ubah hala ini padanya. Dalam tetapannya, di bawah Users Management, tambah nama anda dan e-mel akaun Spotify yang anda gunakan untuk log masuk. Tampal ID Klien apl di sini, kemudian log masuk ke Spotify. Log masuk. Spotify membenarkan apl dalam mod pembangunan melayani sehingga lima akaun yang ditambah di bawah Users Management, selagi pemiliknya mempunyai Premium. Carian menunjukkan sepuluh hasil bagi setiap jenis, dan lagu dalam senarai main yang bukan milik anda kekal tersembunyi daripada apl.",
+  "accountSettingsSpotifyHandOverRefused": "Spotify menolak log masuk yang diberikan oleh {name}: log masuk ke Spotify semula dalam MixMusic pada {name}, kemudian cuba lagi.",
   "accountSettingsSpotifyHint": "Spotify membenarkan apl dalam mod pembangunan melayani sehingga lima akaun yang ditambah di bawah Users Management, selagi pemiliknya mempunyai Premium. Carian menunjukkan sepuluh hasil bagi setiap jenis, dan lagu dalam senarai main yang bukan milik anda kekal tersembunyi daripada apl.",
   "accountSettingsSpotifyImportButton": "import sesi Spotify",
   "accountSettingsSpotifyImportDesc": "Baca sesi Spotify anda yang telah log masuk (sp_dc) daripada pelayar.",

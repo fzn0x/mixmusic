@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "සෙවීම, ඔබේ පුස්තකාලය සහ Spotify වාදනය.",
   "accountSettingsSpotifyDidntSignIn": "MixMusic Spotify වෙත පුරනය වූයේ නැත",
   "accountSettingsSpotifyForm": "Spotify සංවර්ධක උපකරණ පුවරුවේ, Web API සමඟ, Premium ඇති Spotify ගිණුමකින් පුරනය වී යෙදුමක් සාදන්න. මෙම Redirect URI එයට එක් කරන්න. එහි සැකසීම්වල, Users Management යටතේ, ඔබේ නම සහ ඔබ පුරන Spotify ගිණුමේ විද්‍යුත් තැපෑල එක් කරන්න. යෙදුමේ Client ID මෙහි අලවා, Spotify වෙත පුරන්න. ඇතුළු වන්න. සංවර්ධන ප්‍රකාරයේ යෙදුමකට, එහි හිමිකරුට Premium ඇති තාක්, Users Management යටතේ එක් කළ ගිණුම් පහක් දක්වා සේවය කිරීමට Spotify ඉඩ දෙයි. සෙවීම එක් එක් වර්ගයේ ප්‍රතිඵල දහයක් පෙන්වයි, ඔබට අයිති නැති ධාවන ලැයිස්තුවල ගීත යෙදුම්වලට සැඟවී පවතී.",
+  "accountSettingsSpotifyHandOverRefused": "{name} ලබා දුන් පුරනය Spotify ප්‍රතික්ෂේප කළේය: {name} හි MixMusic තුළ Spotify වෙත නැවත පුරනය වී, ඉන්පසු නැවත උත්සාහ කරන්න.",
   "accountSettingsSpotifyHint": "සංවර්ධන ප්‍රකාරයේ යෙදුමකට, එහි හිමිකරුට Premium ඇති තාක්, Users Management යටතේ එක් කළ ගිණුම් පහක් දක්වා සේවය කිරීමට Spotify ඉඩ දෙයි. සෙවීම එක් එක් වර්ගයේ ප්‍රතිඵල දහයක් පෙන්වයි, ඔබට අයිති නැති ධාවන ලැයිස්තුවල ගීත යෙදුම්වලට සැඟවී පවතී.",
   "accountSettingsSpotifyImportButton": "Spotify සැසිය ආයාත කරන්න",
   "accountSettingsSpotifyImportDesc": "බ්‍රව්සරයකින් ඔබ පුරනය වූ Spotify සැසිය (sp_dc) කියවන්න.",

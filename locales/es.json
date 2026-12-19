@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "La búsqueda, tu biblioteca y la reproducción de Spotify.",
   "accountSettingsSpotifyDidntSignIn": "MixMusic no inició sesión en Spotify",
   "accountSettingsSpotifyForm": "Crea una aplicación en el panel de desarrolladores de Spotify, con la API web, iniciando sesión con una cuenta de Spotify que tenga Premium. Añade este URI de redirección. En sus ajustes, en Users Management, añade tu nombre y el correo de la cuenta de Spotify con la que inicias sesión. Pega aquí el ID de cliente de la aplicación e inicia sesión en Spotify. Acceder. Spotify permite que una aplicación en modo de desarrollo atienda hasta cinco cuentas añadidas en Users Management, mientras su propietario tenga Premium. La búsqueda muestra diez resultados de cada tipo, y las pistas de las listas que no son tuyas siguen ocultas para las aplicaciones.",
+  "accountSettingsSpotifyHandOverRefused": "Spotify rechazó el inicio de sesión que dio {name}: vuelve a iniciar sesión en Spotify en MixMusic en {name} y vuelve a intentarlo.",
   "accountSettingsSpotifyHint": "Spotify permite que una aplicación en modo de desarrollo atienda hasta cinco cuentas añadidas en Users Management, mientras su propietario tenga Premium. La búsqueda muestra diez resultados de cada tipo, y las pistas de las listas que no son tuyas siguen ocultas para las aplicaciones.",
   "accountSettingsSpotifyImportButton": "importar sesión de Spotify",
   "accountSettingsSpotifyImportDesc": "Lee tu sesión iniciada de Spotify (sp_dc) desde un navegador.",

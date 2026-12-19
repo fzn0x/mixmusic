@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "Spotify-இன் தேடல், உங்கள் நூலகம், இயக்கம்.",
   "accountSettingsSpotifyDidntSignIn": "MixMusic Spotify-இல் உள்நுழையவில்லை",
   "accountSettingsSpotifyForm": "Premium உள்ள Spotify கணக்கில் உள்நுழைந்து, Spotify developer dashboard-இல் Web API உடன் ஒரு ஆப்ஸை உருவாக்கவும். இந்த Redirect URI-ஐ அதில் சேர்க்கவும். அதன் அமைப்புகளில், Users Management-இன் கீழ், உங்கள் பெயரையும் நீங்கள் உள்நுழையும் Spotify கணக்கின் மின்னஞ்சலையும் சேர்க்கவும். ஆப்ஸின் Client ID-ஐ இங்கே ஒட்டி, Spotify-இல் உள்நுழையவும். லாக் இன். டெவலப்மென்ட் பயன்முறையில் உள்ள ஆப்ஸ், அதன் உரிமையாளரிடம் Premium இருக்கும் வரை, Users Management-இன் கீழ் சேர்க்கப்பட்ட ஐந்து கணக்குகள் வரை சேவை செய்ய Spotify அனுமதிக்கிறது. தேடல் ஒவ்வொரு வகையிலும் பத்து முடிவுகளைக் காட்டும்; நீங்கள் உரிமையாளராக இல்லாத பிளேலிஸ்ட்களின் பாடல்கள் ஆப்ஸுக்கு மறைக்கப்பட்டிருக்கும்.",
+  "accountSettingsSpotifyHandOverRefused": "{name} வழங்கிய உள்நுழைவை Spotify நிராகரித்தது: {name} இல் உள்ள MixMusic இல் Spotify இல் மீண்டும் உள்நுழைந்து, பிறகு மீண்டும் முயலவும்.",
   "accountSettingsSpotifyHint": "டெவலப்மென்ட் பயன்முறையில் உள்ள ஆப்ஸ், அதன் உரிமையாளரிடம் Premium இருக்கும் வரை, Users Management-இன் கீழ் சேர்க்கப்பட்ட ஐந்து கணக்குகள் வரை சேவை செய்ய Spotify அனுமதிக்கிறது. தேடல் ஒவ்வொரு வகையிலும் பத்து முடிவுகளைக் காட்டும்; நீங்கள் உரிமையாளராக இல்லாத பிளேலிஸ்ட்களின் பாடல்கள் ஆப்ஸுக்கு மறைக்கப்பட்டிருக்கும்.",
   "accountSettingsSpotifyImportButton": "Spotify அமர்வை இறக்குமதி செய்",
   "accountSettingsSpotifyImportDesc": "உலாவியிலிருந்து நீங்கள் உள்நுழைந்த Spotify அமர்வை (sp_dc) படிக்கவும்.",

@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "Spotifyn haku, kirjasto ja toisto.",
   "accountSettingsSpotifyDidntSignIn": "MixMusic ei kirjautunut Spotifyyn",
   "accountSettingsSpotifyForm": "Luo sovellus Spotify-kehittäjäkonsolissa Web API:lla, kirjautuneena Spotify-tilillä, jolla on Premium. Lisää tämä uudelleenohjauksen URI siihen. Lisää sen asetuksissa kohdassa Users Management nimesi ja sen Spotify-tilin sähköpostiosoite, jolla kirjaudut. Liitä sovelluksen Client ID tähän ja kirjaudu Spotifyyn. Kirjaudu sisään. Spotify sallii kehitystilassa olevan sovelluksen palvella enintään viittä Users Managementiin lisättyä tiliä, kun sen omistajalla on Premium. Haku näyttää kymmenen tulosta kustakin lajista, ja sovellukset eivät näe muiden omistamien soittolistojen kappaleita.",
+  "accountSettingsSpotifyHandOverRefused": "Spotify hylkäsi kirjautumisen, jonka {name} antoi: kirjaudu Spotifyhin uudelleen MixMusicissa laitteella {name} ja yritä sitten uudelleen.",
   "accountSettingsSpotifyHint": "Spotify sallii kehitystilassa olevan sovelluksen palvella enintään viittä Users Managementiin lisättyä tiliä, kun sen omistajalla on Premium. Haku näyttää kymmenen tulosta kustakin lajista, ja sovellukset eivät näe muiden omistamien soittolistojen kappaleita.",
   "accountSettingsSpotifyImportButton": "tuo Spotify-istunto",
   "accountSettingsSpotifyImportDesc": "Lue kirjautunut Spotify-istuntosi (sp_dc) selaimesta.",

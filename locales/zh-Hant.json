@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "Spotify 的搜尋、音樂庫和播放。",
   "accountSettingsSpotifyDidntSignIn": "MixMusic 未登入 Spotify",
   "accountSettingsSpotifyForm": "在 Spotify 開發者主控台建立應用程式，使用 Web API，並以有 Premium 的 Spotify 帳號登入。將這個重新導向 URI 加入應用程式。在應用程式的設定中，於「Users Management」下加入你的名稱，以及你用來登入的 Spotify 帳號的電子郵件。在這裡貼上應用程式的 Client ID，然後登入 Spotify。登入。Spotify 讓開發模式的應用程式最多服務五個加入「Users Management」的帳號，且擁有者必須有 Premium。搜尋每種類型只顯示十筆結果，而你不擁有的播放清單，其曲目對應用程式維持隱藏。",
+  "accountSettingsSpotifyHandOverRefused": "Spotify 拒絕了 {name} 提供的登入：請在 {name} 上的 MixMusic 中重新登入 Spotify，然後再試一次。",
   "accountSettingsSpotifyHint": "Spotify 讓開發模式的應用程式最多服務五個加入「Users Management」的帳號，且擁有者必須有 Premium。搜尋每種類型只顯示十筆結果，而你不擁有的播放清單，其曲目對應用程式維持隱藏。",
   "accountSettingsSpotifyImportButton": "匯入 Spotify 工作階段",
   "accountSettingsSpotifyImportDesc": "從瀏覽器讀取你已登入的 Spotify 工作階段（sp_dc）。",

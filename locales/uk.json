@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "Пошук, ваша медіатека та відтворення зі Spotify.",
   "accountSettingsSpotifyDidntSignIn": "MixMusic не ввійшов у Spotify",
   "accountSettingsSpotifyForm": "Створіть застосунок через панель розробника Spotify з Web API, увійшовши з обліковим записом Spotify із підпискою Premium. Додайте до нього цей URI перенаправлення. У його налаштуваннях в розділі Users Management додайте своє ім'я та email облікового запису Spotify, з яким ви входите. Вставте сюди Client ID застосунку та увійдіть у Spotify. Увійти. Spotify дозволяє застосунку в режимі розробки обслуговувати до п'яти облікових записів, доданих у Users Management, поки його власник має Premium. Пошук показує десять результатів кожного виду, а треки чужих плейлистів лишаються для застосунків прихованими.",
+  "accountSettingsSpotifyHandOverRefused": "Spotify відхилив вхід, переданий з {name}: знову увійдіть у Spotify в MixMusic на {name}, а потім спробуйте ще раз.",
   "accountSettingsSpotifyHint": "Spotify дозволяє застосунку в режимі розробки обслуговувати до п'яти облікових записів, доданих у Users Management, поки його власник має Premium. Пошук показує десять результатів кожного виду, а треки чужих плейлистів лишаються для застосунків прихованими.",
   "accountSettingsSpotifyImportButton": "імпортувати сеанс Spotify",
   "accountSettingsSpotifyImportDesc": "Прочитати сеанс Spotify, у якому виконано вхід (sp_dc), з браузера.",

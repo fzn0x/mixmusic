@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "Spotify paieška, biblioteka ir grojimas.",
   "accountSettingsSpotifyDidntSignIn": "MixMusic neprisijungė prie Spotify",
   "accountSettingsSpotifyForm": "Sukurkite programą Spotify kūrėjų skydelyje su Web API, prisijungę su Spotify paskyra, turinčia Premium. Pridėkite prie jos šį peradresavimo URI. Jos nustatymuose, skiltyje Users Management, pridėkite savo vardą ir el. paštą Spotify paskyros, su kuria prisijungiate. Čia įklijuokite programos Client ID ir prisijunkite prie Spotify. Prisijungti. Spotify leidžia kūrimo režimo programai aptarnauti iki penkių paskyrų, pridėtų skiltyje Users Management, kol jos savininkas turi Premium. Paieška rodo po dešimt kiekvienos rūšies rezultatų, o programoms paslėpti lieka grojaraščių, kurių neturite, takeliai.",
+  "accountSettingsSpotifyHandOverRefused": "Spotify atmetė prisijungimą, kurį perdavė {name}: dar kartą prisijunkite prie Spotify per MixMusic kompiuteryje {name}, tada bandykite dar kartą.",
   "accountSettingsSpotifyHint": "Spotify leidžia kūrimo režimo programai aptarnauti iki penkių paskyrų, pridėtų skiltyje Users Management, kol jos savininkas turi Premium. Paieška rodo po dešimt kiekvienos rūšies rezultatų, o programoms paslėpti lieka grojaraščių, kurių neturite, takeliai.",
   "accountSettingsSpotifyImportButton": "importuoti Spotify sesiją",
   "accountSettingsSpotifyImportDesc": "Nuskaityti jūsų prisijungusią Spotify sesiją (sp_dc) iš naršyklės.",

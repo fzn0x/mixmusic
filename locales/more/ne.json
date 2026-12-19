@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "खोज, तपाईंको लाइब्रेरी र Spotify को प्लेब्याक।",
   "accountSettingsSpotifyDidntSignIn": "MixMusic ले Spotify मा साइन इन गरेन",
   "accountSettingsSpotifyForm": "Premium भएको Spotify खाताबाट साइन इन गरेर, Spotify डेभलपर ड्यासबोर्डमा Web API सहित एउटा एप बनाउनुहोस्। यो रिडाइरेक्ट URI त्यसमा थप्नुहोस्। त्यसको सेटिङहरूमा, Users Management अन्तर्गत, आफ्नो नाम र तपाईंले साइन इन गर्ने Spotify खाताको इमेल थप्नुहोस्। एपको Client ID यहाँ टाँस्नुहोस्, र Spotify मा साइन इन गर्नुहोस्। लग इन। Spotify ले डेभलपमेन्ट मोडको एपलाई Users Management अन्तर्गत थपिएका बढीमा पाँच खातासम्म सेवा दिन दिन्छ, जबसम्म त्यसको मालिकसँग Premium छ। खोजले हरेक प्रकारका दस नतिजा देखाउँछ, र तपाईंको आफ्नो नभएका प्लेलिस्टका ट्र्याकहरू एपहरूबाट लुकेका रहन्छन्।",
+  "accountSettingsSpotifyHandOverRefused": "Spotify ले {name} ले दिएको साइन इन अस्वीकार गर्‍यो: {name} मा MixMusic मा Spotify मा फेरि साइन इन गर्नुहोस्, अनि फेरि प्रयास गर्नुहोस्।",
   "accountSettingsSpotifyHint": "Spotify ले डेभलपमेन्ट मोडको एपलाई Users Management अन्तर्गत थपिएका बढीमा पाँच खातासम्म सेवा दिन दिन्छ, जबसम्म त्यसको मालिकसँग Premium छ। खोजले हरेक प्रकारका दस नतिजा देखाउँछ, र तपाईंको आफ्नो नभएका प्लेलिस्टका ट्र्याकहरू एपहरूबाट लुकेका रहन्छन्।",
   "accountSettingsSpotifyImportButton": "Spotify सत्र आयात गर्नुहोस्",
   "accountSettingsSpotifyImportDesc": "ब्राउजरबाट तपाईंको साइन इन गरिएको Spotify सत्र (sp_dc) पढ्नुहोस्।",

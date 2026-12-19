@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "جستجو، کتابخانه و پخش Spotify.",
   "accountSettingsSpotifyDidntSignIn": "MixMusic وارد Spotify نشد",
   "accountSettingsSpotifyForm": "در داشبورد توسعه‌دهندگان Spotify یک برنامه با Web API بسازید، در حالی که با حساب Spotify دارای Premium وارد شده‌اید. این نشانی بازهدایت را به آن اضافه کنید. در تنظیمات آن، زیر Users Management، نام خود و ایمیل حساب Spotify را که با آن وارد می‌شوید اضافه کنید. Client ID برنامه را اینجا جایگذاری کنید و به Spotify وارد شوید. ورود. Spotify به برنامه‌ای در حالت توسعه اجازه می‌دهد حداکثر به پنج حساب اضافه‌شده زیر Users Management سرویس بدهد، به شرطی که مالک آن Premium داشته باشد. جستجو از هر نوع ده نتیجه نشان می‌دهد و آهنگ‌های فهرست‌های پخشی که مال شما نیستند برای برنامه‌ها پنهان می‌مانند.",
+  "accountSettingsSpotifyHandOverRefused": "Spotify ورودی را که {name} داد نپذیرفت: در MixMusic روی {name} دوباره به Spotify وارد شوید، سپس دوباره تلاش کنید.",
   "accountSettingsSpotifyHint": "Spotify به برنامه‌ای در حالت توسعه اجازه می‌دهد حداکثر به پنج حساب اضافه‌شده زیر Users Management سرویس بدهد، به شرطی که مالک آن Premium داشته باشد. جستجو از هر نوع ده نتیجه نشان می‌دهد و آهنگ‌های فهرست‌های پخشی که مال شما نیستند برای برنامه‌ها پنهان می‌مانند.",
   "accountSettingsSpotifyImportButton": "درون‌ریزی نشست Spotify",
   "accountSettingsSpotifyImportDesc": "نشست واردشدهٔ Spotify شما (sp_dc) را از یک مرورگر می‌خواند.",

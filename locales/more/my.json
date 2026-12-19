@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "Spotify ၏ ရှာဖွေမှု၊ သင့်စာကြည့်တိုက်နှင့် ဖွင့်ခြင်း။",
   "accountSettingsSpotifyDidntSignIn": "MixMusic သည် Spotify သို့ လက်မှတ်ထိုးမဝင်နိုင်ခဲ့ပါ",
   "accountSettingsSpotifyForm": "Premium ရှိသော Spotify အကောင့်ဖြင့် လက်မှတ်ထိုးဝင်ပြီး Spotify developer dashboard တွင် Web API ပါသော အက်ပ်တစ်ခု ဖန်တီးပါ။ ဤ redirect URI ကို ၎င်းတွင် ထည့်ပါ။ ၎င်း၏ ဆက်တင်များရှိ Users Management အောက်တွင် သင့်အမည်နှင့် သင်လက်မှတ်ထိုးဝင်မည့် Spotify အကောင့်၏ အီးမေးလ်ကို ထည့်ပါ။ အက်ပ်၏ Client ID ကို ဤနေရာတွင် ကူးထည့်ပြီး Spotify သို့ လက်မှတ်ထိုးဝင်ပါ။ ဝင်ရောက်ရန်။ developer mode ရှိ အက်ပ်တစ်ခုသည် ၎င်း၏ပိုင်ရှင်တွင် Premium ရှိနေစဉ် Users Management အောက်တွင် ထည့်ထားသော အကောင့် ငါးခုအထိကို Spotify က ခွင့်ပြုသည်။ ရှာဖွေမှုသည် အမျိုးအစားတစ်ခုစီ၏ ရလဒ် ဆယ်ခုကို ပြပြီး သင်မပိုင်သော ပလေးလစ်များ၏ သီချင်းများကို အက်ပ်များမှ ဖျောက်ထားသည်။",
+  "accountSettingsSpotifyHandOverRefused": "{name} ပေးခဲ့သော လက်မှတ်ထိုးဝင်မှုကို Spotify က ငြင်းပယ်ခဲ့သည် - {name} ပေါ်ရှိ MixMusic တွင် Spotify သို့ ထပ်မံလက်မှတ်ထိုးဝင်ပြီး ထပ်စမ်းပါ။",
   "accountSettingsSpotifyHint": "developer mode ရှိ အက်ပ်တစ်ခုသည် ၎င်း၏ပိုင်ရှင်တွင် Premium ရှိနေစဉ် Users Management အောက်တွင် ထည့်ထားသော အကောင့် ငါးခုအထိကို Spotify က ခွင့်ပြုသည်။ ရှာဖွေမှုသည် အမျိုးအစားတစ်ခုစီ၏ ရလဒ် ဆယ်ခုကို ပြပြီး သင်မပိုင်သော ပလေးလစ်များ၏ သီချင်းများကို အက်ပ်များမှ ဖျောက်ထားသည်။",
   "accountSettingsSpotifyImportButton": "Spotify ဆက်ရှင်ကို တင်သွင်းရန်",
   "accountSettingsSpotifyImportDesc": "ဘရောက်ဇာမှ သင်လက်မှတ်ထိုးဝင်ထားသော Spotify ဆက်ရှင် (sp_dc) ကို ဖတ်ပါ။",

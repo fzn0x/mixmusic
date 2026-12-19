@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "Spotify otsing, meediateek ja esitus.",
   "accountSettingsSpotifyDidntSignIn": "MixMusic ei loginud Spotify-sse sisse",
   "accountSettingsSpotifyForm": "Loo Spotify arendajate töölaual rakendus Web API-ga, olles sisse logitud Premiumiga Spotify kontoga. Lisa sellele see ümbersuunamise URI. Lisa rakenduse seadetes jaotises Users Management oma nimi ja selle Spotify konto e-posti aadress, millega sisse logid. Kleebi rakenduse Client ID siia ja logi Spotify-sse sisse. Logi sisse. Spotify laseb arendusrežiimis rakendusel teenindada kuni viit jaotises Users Management lisatud kontot, kui selle omanikul on Premium. Otsing näitab igat liiki kümmet tulemust ning sinu mittekuuluvate esitusloendite lood jäävad rakendustele peidetuks.",
+  "accountSettingsSpotifyHandOverRefused": "Spotify lükkas tagasi sisselogimise, mille andis {name}: logi MixMusicus seadmes {name} uuesti Spotifysse sisse ja proovi siis uuesti.",
   "accountSettingsSpotifyHint": "Spotify laseb arendusrežiimis rakendusel teenindada kuni viit jaotises Users Management lisatud kontot, kui selle omanikul on Premium. Otsing näitab igat liiki kümmet tulemust ning sinu mittekuuluvate esitusloendite lood jäävad rakendustele peidetuks.",
   "accountSettingsSpotifyImportButton": "impordi Spotify seanss",
   "accountSettingsSpotifyImportDesc": "Loe brauserist oma sisse logitud Spotify seanss (sp_dc).",

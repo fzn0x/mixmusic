@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "Pretraživanje, vaša biblioteka i reprodukcija sa Spotifyja.",
   "accountSettingsSpotifyDidntSignIn": "MixMusic se nije prijavio u Spotify",
   "accountSettingsSpotifyForm": "Izradite aplikaciju na Spotify nadzornoj ploči za razvojne programere, s Web API-jem, prijavljeni Spotify računom koji ima Premium. Dodajte joj ovaj URI za preusmjeravanje. U njezinim postavkama, pod Users Management, dodajte svoje ime i e-adresu Spotify računa u koji se prijavljujete. Ovdje zalijepite ID klijenta aplikacije i prijavite se u Spotify. Prijava. Spotify dopušta aplikaciji u razvojnom načinu rada do pet računa dodanih pod Users Management, dok njezin vlasnik ima Premium. Pretraživanje prikazuje deset rezultata svake vrste, a skladbe popisa za reprodukciju koje ne posjedujete ostaju skrivene aplikacijama.",
+  "accountSettingsSpotifyHandOverRefused": "Spotify je odbio prijavu koju je dao {name}: ponovno se prijavite u Spotify u MixMusicu na {name}, a zatim pokušajte ponovno.",
   "accountSettingsSpotifyHint": "Spotify dopušta aplikaciji u razvojnom načinu rada do pet računa dodanih pod Users Management, dok njezin vlasnik ima Premium. Pretraživanje prikazuje deset rezultata svake vrste, a skladbe popisa za reprodukciju koje ne posjedujete ostaju skrivene aplikacijama.",
   "accountSettingsSpotifyImportButton": "uvezi Spotify sesiju",
   "accountSettingsSpotifyImportDesc": "Pročitajte svoju prijavljenu Spotify sesiju (sp_dc) iz preglednika.",

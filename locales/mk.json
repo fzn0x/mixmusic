@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "Пребарување, Вашата библиотека и пуштање на Spotify.",
   "accountSettingsSpotifyDidntSignIn": "MixMusic не се најави на Spotify",
   "accountSettingsSpotifyForm": "Создадете апликација во контролната табла за програмери на Spotify, со Web API, најавени со сметка на Spotify што има Premium. Додајте ја оваа URI-адреса за пренасочување. Во нејзините поставки, под Users Management, додајте го Вашето име и е-поштата на сметката на Spotify со која се најавувате. Залепете го овде Client ID на апликацијата и најавете се на Spotify. Најава. Spotify дозволува апликација во развојен режим да опслужува до пет сметки додадени под Users Management, додека нејзиниот сопственик има Premium. Пребарувањето прикажува десет резултати од секој вид, а песните од плејлисти што не ги поседувате остануваат скриени за апликациите.",
+  "accountSettingsSpotifyHandOverRefused": "Spotify ја одби најавата што ја даде {name}: најавете се повторно на Spotify во MixMusic на {name}, па обидете се повторно.",
   "accountSettingsSpotifyHint": "Spotify дозволува апликација во развојен режим да опслужува до пет сметки додадени под Users Management, додека нејзиниот сопственик има Premium. Пребарувањето прикажува десет резултати од секој вид, а песните од плејлисти што не ги поседувате остануваат скриени за апликациите.",
   "accountSettingsSpotifyImportButton": "увези сесија на Spotify",
   "accountSettingsSpotifyImportDesc": "Прочитајте ја Вашата најавена сесија на Spotify (sp_dc) од прелистувач.",

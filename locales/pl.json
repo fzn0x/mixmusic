@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "Wyszukiwanie, twoja biblioteka i odtwarzanie ze Spotify.",
   "accountSettingsSpotifyDidntSignIn": "MixMusic nie zalogował cię w Spotify",
   "accountSettingsSpotifyForm": "Utwórz aplikację w panelu deweloperskim Spotify, z Web API, zalogowany na konto Spotify z Premium. Dodaj do niej ten URI przekierowania. W jej ustawieniach, w sekcji Users Management, dodaj swoje imię i adres e-mail konta Spotify, na które się logujesz. Wklej tutaj Client ID aplikacji i zaloguj się w Spotify. Zaloguj się. Spotify pozwala aplikacji w trybie deweloperskim obsługiwać do pięciu kont dodanych w Users Management, o ile jej właściciel ma Premium. Wyszukiwanie pokazuje dziesięć wyników każdego rodzaju, a utwory z playlist, których nie jesteś właścicielem, pozostają ukryte dla aplikacji.",
+  "accountSettingsSpotifyHandOverRefused": "Spotify odrzuciło logowanie przekazane przez {name}: zaloguj się ponownie do Spotify w MixMusic na {name}, a potem spróbuj jeszcze raz.",
   "accountSettingsSpotifyHint": "Spotify pozwala aplikacji w trybie deweloperskim obsługiwać do pięciu kont dodanych w Users Management, o ile jej właściciel ma Premium. Wyszukiwanie pokazuje dziesięć wyników każdego rodzaju, a utwory z playlist, których nie jesteś właścicielem, pozostają ukryte dla aplikacji.",
   "accountSettingsSpotifyImportButton": "importuj sesję Spotify",
   "accountSettingsSpotifyImportDesc": "Odczytaj z przeglądarki swoją zalogowaną sesję Spotify (sp_dc).",

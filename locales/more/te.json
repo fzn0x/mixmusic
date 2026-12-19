@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "Spotify యొక్క సెర్చ్, మీ లైబ్రరీ మరియు ప్లేబ్యాక్.",
   "accountSettingsSpotifyDidntSignIn": "MixMusic Spotifyకి సైన్ ఇన్ చేయలేదు",
   "accountSettingsSpotifyForm": "Premium ఉన్న Spotify ఖాతాతో సైన్ ఇన్ చేసి, Spotify డెవలపర్ డాష్‌బోర్డ్‌లో Web APIతో ఒక యాప్‌ను సృష్టించండి. ఈ దారి మళ్లింపు URIని దానికి జోడించండి. దాని సెట్టింగ్‌లలో, \"Users Management\" కింద, మీ పేరు మరియు మీరు సైన్ ఇన్ చేసే Spotify ఖాతా ఇమెయిల్‌ను జోడించండి. యాప్ Client IDని ఇక్కడ పేస్ట్ చేసి, Spotifyకి సైన్ ఇన్ చేయండి. లాగిన్. డెవలప్‌మెంట్ మోడ్‌లోని యాప్ \"Users Management\" కింద జోడించిన ఐదు ఖాతాల వరకు సేవ చేయడానికి Spotify అనుమతిస్తుంది, దాని యజమానికి Premium ఉన్నంత వరకు. సెర్చ్ ప్రతి రకానికి పది ఫలితాలు చూపుతుంది, మీ స్వంతం కాని ప్లేలిస్ట్‌ల ట్రాక్‌లు యాప్‌లకు కనిపించవు.",
+  "accountSettingsSpotifyHandOverRefused": "{name} ఇచ్చిన సైన్ ఇన్‌ను Spotify తిరస్కరించింది: {name} లోని MixMusic లో Spotifyకి మళ్లీ సైన్ ఇన్ చేసి, ఆపై మళ్లీ ప్రయత్నించండి.",
   "accountSettingsSpotifyHint": "డెవలప్‌మెంట్ మోడ్‌లోని యాప్ \"Users Management\" కింద జోడించిన ఐదు ఖాతాల వరకు సేవ చేయడానికి Spotify అనుమతిస్తుంది, దాని యజమానికి Premium ఉన్నంత వరకు. సెర్చ్ ప్రతి రకానికి పది ఫలితాలు చూపుతుంది, మీ స్వంతం కాని ప్లేలిస్ట్‌ల ట్రాక్‌లు యాప్‌లకు కనిపించవు.",
   "accountSettingsSpotifyImportButton": "Spotify సెషన్‌ను దిగుమతి చేయండి",
   "accountSettingsSpotifyImportDesc": "బ్రౌజర్ నుండి మీరు సైన్ ఇన్ చేసిన Spotify సెషన్‌ను (sp_dc) చదవండి.",

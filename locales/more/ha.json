@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "Bincike, ɗakin waƙoƙinka da kunnawa na Spotify.",
   "accountSettingsSpotifyDidntSignIn": "MixMusic bai shiga Spotify ba",
   "accountSettingsSpotifyForm": "Ƙirƙiri manhaja a dashboard na masu haɓaka Spotify, da Web API, ka shiga da asusun Spotify mai Premium. Ƙara wannan redirect URI a cikinta. A saitunanta, ƙarƙashin Users Management, ƙara sunanka da imel ɗin asusun Spotify da kake shiga da shi. Liƙa Client ID na manhajar a nan, sannan ka shiga Spotify. Shiga asusu. Spotify yana barin manhaja a yanayin haɓakawa ta yi wa asusu har biyar da aka ƙara a Users Management hidima, muddin mai ita yana da Premium. Bincike yana nuna sakamako goma na kowane nauʼi, kuma waƙoƙin jerin waƙoƙin da ba naka ba suna ɓoye ga manhajoji.",
+  "accountSettingsSpotifyHandOverRefused": "Spotify ya ƙi shigar da {name} ya bayar: sake shiga Spotify a MixMusic a kan {name}, sannan ka sake gwadawa.",
   "accountSettingsSpotifyHint": "Spotify yana barin manhaja a yanayin haɓakawa ta yi wa asusu har biyar da aka ƙara a Users Management hidima, muddin mai ita yana da Premium. Bincike yana nuna sakamako goma na kowane nauʼi, kuma waƙoƙin jerin waƙoƙin da ba naka ba suna ɓoye ga manhajoji.",
   "accountSettingsSpotifyImportButton": "shigo da zaman Spotify",
   "accountSettingsSpotifyImportDesc": "Karanta zaman Spotify ɗinka da ka shiga (sp_dc) daga burauza.",

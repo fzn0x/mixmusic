@@ -107,6 +107,7 @@
   "accountSettingsSpotifyDesc": "Spotify کی سرچ، آپ کی لائبریری اور پلے بیک۔",
   "accountSettingsSpotifyDidntSignIn": "MixMusic، Spotify میں سائن اِن نہیں ہوا",
   "accountSettingsSpotifyForm": "Spotify ڈویلپر ڈیش بورڈ میں Web API کے ساتھ ایک ایپ بنائیں، ایسے Spotify اکاؤنٹ سے سائن اِن ہو کر جس میں Premium ہو۔ اس میں یہ redirect URI شامل کریں۔ اس کی ترتیبات میں، Users Management کے تحت، اپنا نام اور اس Spotify اکاؤنٹ کا ای میل شامل کریں جس سے آپ سائن اِن کرتے ہیں۔ ایپ کا Client ID یہاں پیسٹ کریں، اور Spotify میں سائن اِن کریں۔ لاگ اِن۔ Spotify ڈویلپمنٹ موڈ کی ایپ کو Users Management کے تحت شامل کیے گئے زیادہ سے زیادہ پانچ اکاؤنٹس کی خدمت کرنے دیتا ہے، جب تک اس کے مالک کے پاس Premium ہو۔ سرچ ہر قسم کے دس نتائج دکھاتی ہے، اور جو پلے لسٹس آپ کی نہیں ان کے ٹریکس ایپس سے چھپے رہتے ہیں۔",
+  "accountSettingsSpotifyHandOverRefused": "Spotify نے {name} کا دیا ہوا سائن اِن مسترد کر دیا: {name} پر MixMusic میں Spotify میں دوبارہ سائن اِن کریں، پھر دوبارہ کوشش کریں۔",
   "accountSettingsSpotifyHint": "Spotify ڈویلپمنٹ موڈ کی ایپ کو Users Management کے تحت شامل کیے گئے زیادہ سے زیادہ پانچ اکاؤنٹس کی خدمت کرنے دیتا ہے، جب تک اس کے مالک کے پاس Premium ہو۔ سرچ ہر قسم کے دس نتائج دکھاتی ہے، اور جو پلے لسٹس آپ کی نہیں ان کے ٹریکس ایپس سے چھپے رہتے ہیں۔",
   "accountSettingsSpotifyImportButton": "Spotify سیشن امپورٹ کریں",
   "accountSettingsSpotifyImportDesc": "براؤزر سے Spotify کا آپ کا سائن اِن سیشن (sp_dc) پڑھیں۔",

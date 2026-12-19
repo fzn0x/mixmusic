@@ -15,6 +15,7 @@ func TestSummarySkipsAPicture(t *testing.T) {
 		{"![MixMusic 0.5.14](https://example.com/b.webp)\n\nMixMusic 0.5.14 plays more.\n\n## Highlights", "MixMusic 0.5.14 plays more."},
 		{"MixMusic plays more. ![a cover](https://example.com/c.webp)\n\n![banner](https://example.com/b.webp)", "MixMusic plays more."},
 		{"![banner](https://example.com/b.webp)\n\n## Highlights\n\n- More.", ""},
+		{"[![MixMusic](https://example.com/b.webp)](https://mixmusic.functionx.dev)\n\nMixMusic plays more.", "MixMusic plays more."},
 	} {
 		if got := summary(c.notes); got != c.want {
 			t.Errorf("summary(%q) = %q, want %q", c.notes, got, c.want)

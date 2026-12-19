@@ -464,16 +464,17 @@ var markdownImage = regexp.MustCompile(`!\[[^\]]*\]\([^)]*\)`)
 func summary(notes string) string {
 	notes = strings.TrimSpace(strings.ReplaceAll(notes, "\r\n", "\n"))
 	for _, para := range strings.Split(notes, "\n\n") {
-		para = strings.TrimSpace(markdownImage.ReplaceAllString(para, ""))
-		if para == "" {
-			continue
-		}
-		if strings.HasPrefix(para, "#") {
+		if strings.HasPrefix(strings.TrimSpace(para), "#") {
 			return ""
 		}
+		// A picture goes, and then a link it was in, as a banner that
+		// links to the website, leaves nothing.
+		para = markdownImage.ReplaceAllString(para, "")
 		para = markdownLink.ReplaceAllString(para, "$1")
 		para = strings.NewReplacer("**", "", "`", "").Replace(para)
-		return strings.Join(strings.Fields(para), " ")
+		if para = strings.Join(strings.Fields(para), " "); para != "" {
+			return para
+		}
 	}
 	return ""
 }

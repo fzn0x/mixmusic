@@ -38,9 +38,11 @@ func resolveBotError(t *testing.T) error {
 	return err
 }
 
-// TestBotCheckFailureToastAndDetails shows the device-appropriate bot-check
-// alert and What to try checklist in the failure details dialog, while
-// keeping Copy focused and the copied report in plain English (#1416).
+// TestBotCheckFailureToastAndDetails shows the computer bot-check alert
+// and the device-appropriate What to try checklist in failure details,
+// while keeping Copy focused and the copied report in plain English.
+// The phone alert text is covered by TestBotCheckErrorNamesDeviceSteps,
+// because root tests cannot flip internal/app's unexported onPhone (#1416).
 func TestBotCheckFailureToastAndDetails(t *testing.T) {
 	botErr := resolveBotError(t)
 	err := bothFailed{
@@ -123,15 +125,34 @@ func TestBotCheckFailureToastAndDetails(t *testing.T) {
 			}
 			s.drain()
 			tt.Frame()
-			if len(copied) != 1 || strings.Contains(copied[0], locales.FailureBotTryTitle()) {
-				t.Errorf("copied report = %q, should stay plain English without checklist", copied)
+			if len(copied) != 1 {
+				t.Fatalf("copied %d reports, want 1", len(copied))
+			}
+			for _, want := range []string{
+				"1. YouTube's player API: YouTube's player API answered LOGIN_REQUIRED: Sign in to confirm you're not a bot",
+				"2. yt-dlp: YouTube asks to confirm this is not a bot; try again in a while",
+			} {
+				if !strings.Contains(copied[0], want) {
+					t.Errorf("copied report missing English step %q: %q", want, copied[0])
+				}
+			}
+			for _, bad := range []string{
+				locales.FailureBotTryTitle(),
+				locales.FailureBotSignIn(),
+				locales.FailureBotAsAccount(),
+				locales.FailureBotUpdateYTDLP(),
+				locales.FailureBotNetwork(),
+			} {
+				if strings.Contains(copied[0], bad) {
+					t.Errorf("copied report contains UI tip %q: %q", bad, copied[0])
+				}
 			}
 		})
 	}
 }
 
 // TestIsBotFailure checks which step sequences show the bot-check checklist,
-// skipping trailing "not asked: ..." account steps (#1416).
+// skipping trailing skipped or failed account steps (#1416).
 func TestIsBotFailure(t *testing.T) {
 	for _, tc := range []struct {
 		name  string
@@ -153,6 +174,22 @@ func TestIsBotFailure(t *testing.T) {
 				{What: "as your account", Why: "not asked: MixMusic isn't signed in to YouTube Music"},
 			},
 			want: true,
+		},
+		{
+			name: "bot check followed by failed account step",
+			steps: []player.Step{
+				{What: "yt-dlp", Why: "YouTube asks to confirm this is not a bot; try again in a while"},
+				{What: "as your account", Why: "yt-dlp gave no answer in 30s"},
+			},
+			want: true,
+		},
+		{
+			name: "sign-in wall followed by failed account step",
+			steps: []player.Step{
+				{What: "yt-dlp", Why: "YouTube plays this track only to signed-in viewers"},
+				{What: "as your account", Why: "yt-dlp gave no answer in 30s"},
+			},
+			want: false,
 		},
 		{
 			name: "bot check followed by private error",
@@ -178,6 +215,71 @@ func TestIsBotFailure(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := isBotFailure(player.Failure{Steps: tc.steps}); got != tc.want {
 				t.Errorf("isBotFailure = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
+// TestBotTipsFiltersByAccountState omits sign-in and switch bullets when
+// the account step shows they are already satisfied, and keeps only the
+// network bullet on phones, tablets and TVs (#1416).
+func TestBotTipsFiltersByAccountState(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	want := func(a, b []string) bool {
+		if len(a) != len(b) {
+			return false
+		}
+		for i := range a {
+			if a[i] != b[i] {
+				return false
+			}
+		}
+		return true
+	}
+	bot := player.Step{What: "yt-dlp", Why: "YouTube asks to confirm this is not a bot; try again in a while"}
+	for _, tc := range []struct {
+		name  string
+		phone bool
+		steps []player.Step
+		want  []string
+	}{
+		{
+			name:  "computer no account step",
+			steps: []player.Step{bot},
+			want:  []string{locales.FailureBotSignIn(), locales.FailureBotAsAccount(), locales.FailureBotUpdateYTDLP(), locales.FailureBotNetwork()},
+		},
+		{
+			name:  "computer signed in with switch off",
+			steps: []player.Step{{What: "as your account", Why: "not asked: Play audio as your account is off"}, bot},
+			want:  []string{locales.FailureBotAsAccount(), locales.FailureBotUpdateYTDLP(), locales.FailureBotNetwork()},
+		},
+		{
+			name:  "computer signed in and switch already on",
+			steps: []player.Step{bot, {What: "as your account", Why: "yt-dlp gave no answer in 30s"}},
+			want:  []string{locales.FailureBotUpdateYTDLP(), locales.FailureBotNetwork()},
+		},
+		{
+			name:  "computer switch on while signed out",
+			steps: []player.Step{{What: "as your account", Why: "not asked: MixMusic isn't signed in to YouTube Music"}, bot},
+			want:  []string{locales.FailureBotSignIn(), locales.FailureBotUpdateYTDLP(), locales.FailureBotNetwork()},
+		},
+		{
+			name:  "computer switch on with ended session",
+			steps: []player.Step{{What: "as your account", Why: "not asked: YouTube ended the session, or it lacks its LOGIN_INFO or SAPISID cookie"}, bot},
+			want:  []string{locales.FailureBotSignIn(), locales.FailureBotUpdateYTDLP(), locales.FailureBotNetwork()},
+		},
+		{
+			name:  "phone",
+			phone: true,
+			steps: []player.Step{bot},
+			want:  []string{locales.FailureBotNetwork()},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			onPhone = tc.phone
+			got := botTips(player.Failure{Steps: tc.steps})
+			if !want(got, tc.want) {
+				t.Errorf("got %q, want %q", got, tc.want)
 			}
 		})
 	}

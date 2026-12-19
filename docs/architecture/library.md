@@ -279,7 +279,7 @@
   read once a scan needs it (`shareConn.client`), rewritten alone by
   `SetSharePassword`, and cleared by `ForgetShare`; a backup's restore
   keeps this computer's shares. Plain http is checked to be on the local
-  network as it's added and before each connection.
+  network as a share is added, and again as each run first connects.
 - **`internal/downloads`** keeps the tracks the user downloads, apart from
   the offline cache: a folder of their audio (`audio/<video id>.webm`, or
   `.m4a` for a track YouTube has only in AAC) and covers (`art/`), with

@@ -46,7 +46,10 @@ func TestOnPhone(t *testing.T) {
 // either, nor media keys as such, no tray, no mini player, no player
 // around the notch, and no yt-dlp kept current.
 func TestPhoneLeavesOutComputersParts(t *testing.T) {
-	defer func(was bool) { onPhone = was }(onPhone)
+	// Put back after the cleanups below, which stop the player, whose
+	// reports read it.
+	was := onPhone
+	t.Cleanup(func() { onPhone = was })
 	onPhone = true
 	a, hk, _ := newShortcutApp(t)
 	setGlobal(t, a, map[string]string{"player.toggle": "Mod+Alt+P"})

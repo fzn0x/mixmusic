@@ -4,10 +4,12 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -96,7 +98,25 @@ func radioApp(t *testing.T, directory http.Handler) *App {
 	return a
 }
 
-func TestPrepareRadioAsksTheDirectoryAndFallsBackToTheSavedAddress(t *testing.T) {
+// streamServer serves a stream of bytes at each path of the names, which
+// the tests open as stations, counting the requests.
+func streamServer(t *testing.T, hits *atomic.Int32) *httptest.Server {
+	t.Helper()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits.Add(1)
+		w.Header().Set("Content-Type", "audio/mpeg")
+		w.Header().Set("icy-name", "From "+r.URL.Path)
+		w.Write(bytes.Repeat([]byte{1}, 64))
+		w.(http.Flusher).Flush()
+		<-r.Context().Done()
+	}))
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+func TestOpenRadioAsksTheDirectoryAndFallsBackToTheSavedAddress(t *testing.T) {
+	var hits atomic.Int32
+	stations := streamServer(t, &hits)
 	up := true
 	a := radioApp(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !up {
@@ -106,9 +126,9 @@ func TestPrepareRadioAsksTheDirectoryAndFallsBackToTheSavedAddress(t *testing.T)
 		if r.URL.Path != "/json/url/"+radioUUID {
 			t.Errorf("path = %q", r.URL.Path)
 		}
-		w.Write([]byte(`{"ok":true,"url":"http://fresh.example/live"}`))
+		fmt.Fprintf(w, `{"ok":true,"url":%q}`, stations.URL+"/fresh")
 	}))
-	st := media.Station{ID: media.StationID(radioUUID), Name: "Jazz FM", URL: "http://saved.example/live"}
+	st := media.Station{ID: media.StationID(radioUUID), Name: "Jazz FM", URL: stations.URL + "/saved"}
 	if err := a.library.SetStationSaved(st, true); err != nil {
 		t.Fatal(err)
 	}
@@ -117,26 +137,88 @@ func TestPrepareRadioAsksTheDirectoryAndFallsBackToTheSavedAddress(t *testing.T)
 	if err != nil || !src.Live || src.Mode != PlaybackStream || src.Track.Title != "Jazz FM" {
 		t.Fatalf("Prepare = %+v, %v", src, err)
 	}
-	if got := a.radio.addr[radioUUID]; got != "http://fresh.example/live" {
+	if len(a.radio.addr) != 0 || a.radio.nowNative != "" {
+		t.Error("preparing a station changed what plays")
+	}
+	open := func() string {
+		s, err := a.openRadio(context.Background(), radioUUID, func() bool { return false })
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer s.Close()
+		return a.radio.addr[radioUUID]
+	}
+	if got := open(); got != stations.URL+"/fresh" {
 		t.Errorf("address = %q, want the directory's", got)
 	}
 	up = false
-	if _, err := p.Prepare(context.Background(), media.Track{ID: st.ID, Source: media.SourceRadio, Title: "Jazz FM"}); err != nil {
-		t.Fatal(err)
-	}
-	if got := a.radio.addr[radioUUID]; got != "http://saved.example/live" {
+	if got := open(); got != stations.URL+"/saved" {
 		t.Errorf("address = %q, want the saved one while the directory is down", got)
 	}
 	// An unsaved station the directory can't tell has nowhere to play from.
-	other := media.StationID("11111111-2222-3333-4444-555555555555")
-	if _, err := p.Prepare(context.Background(), media.Track{ID: other, Source: media.SourceRadio, Title: "X"}); err == nil {
+	other := "11111111-2222-3333-4444-555555555555"
+	if _, err := a.openRadio(context.Background(), other, func() bool { return false }); err == nil {
 		t.Error("a station with no address played")
 	}
 	// A station typed in by its address needs no directory.
-	addr := media.AddressID("http://typed.example/live")
-	src, err = p.Prepare(context.Background(), media.Track{ID: addr, Source: media.SourceRadio, Title: "typed.example"})
-	if err != nil || a.radio.addr[strings.TrimPrefix(addr, "radio:")] != "http://typed.example/live" || !src.Live {
-		t.Errorf("typed address: %+v, %v", src, err)
+	addr := media.AddressID(stations.URL + "/typed")
+	_, native, _ := media.ParseID(addr)
+	s, err := a.openRadio(context.Background(), native, func() bool { return false })
+	if err != nil || a.radio.addr[native] != stations.URL+"/typed" {
+		t.Errorf("typed address: %v, %v", a.radio.addr[native], err)
+	}
+	if s != nil {
+		s.Close()
+	}
+}
+
+// TestPreparingTheNextStationLeavesTheOneThatPlays has a station prepared
+// while another sounds, as the next of a queue is, change nothing of what
+// the playing one says: its titles and drops are still its own.
+func TestPreparingTheNextStationLeavesTheOneThatPlays(t *testing.T) {
+	var hits atomic.Int32
+	srv := streamServer(t, &hits)
+	a := radioApp(t, http.NotFoundHandler())
+	idA, idB := media.AddressID(srv.URL+"/a"), media.AddressID(srv.URL+"/b")
+	_, nativeA, _ := media.ParseID(idA)
+	if _, err := (&Player{a}).Prepare(context.Background(), media.Track{ID: idA, Source: media.SourceRadio, Title: "A"}); err != nil {
+		t.Fatal(err)
+	}
+	src, err := a.openRadio(context.Background(), nativeA, func() bool { return false })
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer src.Close()
+	before := hits.Load()
+	if _, err := (&Player{a}).Prepare(context.Background(), media.Track{ID: idB, Source: media.SourceRadio, Title: "B"}); err != nil {
+		t.Fatal(err)
+	}
+	if a.radio.nowNative != nativeA || a.radio.now.ID != idA {
+		t.Errorf("the station that plays is %q, %q after B was prepared", a.radio.nowNative, a.radio.now.ID)
+	}
+	if hits.Load() != before {
+		t.Error("preparing a station asked its server")
+	}
+}
+
+// TestAStationNotSavedStillHasItsPage has Radio.Station tell a station the
+// user found or took out of their library, which they opened.
+func TestAStationNotSavedStillHasItsPage(t *testing.T) {
+	a := radioApp(t, http.NotFoundHandler())
+	r := &Radio{a}
+	st := media.Station{ID: media.StationID(radioUUID), Name: "Radio Nord", URL: "http://n.example/live"}
+	if _, ok := r.Station(st.ID); ok {
+		t.Fatal("a station nobody knows has a page")
+	}
+	r.Known(st)
+	if got, ok := r.Station(st.ID); !ok || got.Name != "Radio Nord" {
+		t.Errorf("Station = %+v, %v", got, ok)
+	}
+	// Taken out of the library, it stays for the page that shows.
+	r.Save(st, true)
+	r.Save(st, false)
+	if _, ok := r.Station(st.ID); !ok {
+		t.Error("a station removed from the library has no page")
 	}
 }
 
@@ -151,9 +233,6 @@ func TestOpenRadioTellsWhatIsOnAirAndTheStationsOwnName(t *testing.T) {
 	defer srv.Close()
 	a := radioApp(t, http.NotFoundHandler())
 	id := media.AddressID(srv.URL + "/live")
-	if _, err := (&Player{a}).Prepare(context.Background(), media.Track{ID: id, Source: media.SourceRadio, Title: "127.0.0.1"}); err != nil {
-		t.Fatal(err)
-	}
 	_, native, _ := media.ParseID(id)
 	src, err := a.openRadio(context.Background(), native, func() bool { return false })
 	if err != nil {
@@ -173,9 +252,6 @@ func TestOpenRadioWordsWhyItCannotPlay(t *testing.T) {
 	defer srv.Close()
 	a := radioApp(t, http.NotFoundHandler())
 	id := media.AddressID(srv.URL + "/page")
-	if _, err := (&Player{a}).Prepare(context.Background(), media.Track{ID: id, Source: media.SourceRadio, Title: "x"}); err != nil {
-		t.Fatal(err)
-	}
 	_, native, _ := media.ParseID(id)
 	_, err := a.openRadio(context.Background(), native, func() bool { return false })
 	if err == nil || ErrorWords(err) == "" || errors.Is(err, context.Canceled) {

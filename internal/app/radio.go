@@ -27,9 +27,11 @@ import (
 	"github.com/fzn0x/mixmusic/internal/audio"
 	"github.com/fzn0x/mixmusic/internal/library"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/netdial"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/radio"
 	"github.com/fzn0x/mixmusic/internal/radiobrowser"
+	"github.com/fzn0x/mixmusic/internal/sysproxy"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -126,21 +128,77 @@ func (a *App) stationOf(t media.Track) media.Station {
 	return st
 }
 
-// prepareRadio finds how a station plays: its stream's address, which a
-// station of the directory is asked for.
-func (a *App) prepareRadio(ctx context.Context, track media.Track) (PlaybackSource, error) {
+// prepareRadio finds how a station plays. It has no effect on the station
+// that plays now: the next of a queue is prepared while another sounds. A
+// station of the directory is asked for its address as it opens.
+func (a *App) prepareRadio(_ context.Context, track media.Track) (PlaybackSource, error) {
 	_, native, err := media.ParseID(track.ID)
 	if err != nil {
 		return PlaybackSource{}, err
 	}
-	uuid, address, ok := media.StationOf(native)
-	if !ok {
+	if _, _, ok := media.StationOf(native); !ok {
 		return PlaybackSource{}, media.ErrBadID
 	}
 	if a.offline() {
 		return PlaybackSource{}, player.ErrOffline
 	}
 	st := a.stationOf(track)
+	a.radio.mu.Lock()
+	if _, ok := a.radio.known[st.ID]; !ok && st.Name != "" {
+		// What the track says of the station, for it to open as itself.
+		if a.radio.known == nil {
+			a.radio.known = map[string]media.Station{}
+		}
+		a.radio.known[st.ID] = st
+	}
+	a.radio.mu.Unlock()
+	return PlaybackSource{Mode: PlaybackStream, URL: radioURL(native), Track: st.Track(), Live: true}, nil
+}
+
+// errRadioNoAddress is why a station with no address can't play.
+var errRadioNoAddress = errors.New("the station has no address")
+
+// maxName bounds the name of a station, which its server or the directory
+// tells: it shows in the player and in notices.
+const maxName = 200
+
+// capName is name, cut to maxName characters.
+func capName(name string) string {
+	if r := []rune(strings.TrimSpace(name)); len(r) > maxName {
+		return string(r[:maxName])
+	}
+	return strings.TrimSpace(name)
+}
+
+// stationOfNative returns the station whose ID's native part is native:
+// the one saved, or about to play, else what its address tells.
+func (a *App) stationOfNative(native string) media.Station {
+	id := media.ID(media.SourceRadio, native)
+	if a.library != nil {
+		if st, ok := a.library.Station(id); ok {
+			return st
+		}
+	}
+	a.radio.mu.Lock()
+	known, ok := a.radio.known[id]
+	a.radio.mu.Unlock()
+	if ok {
+		return known
+	}
+	st := media.Station{ID: id}
+	if _, address, ok := media.StationOf(native); ok && address != "" {
+		st.Name, st.URL = hostOf(address), address
+	}
+	return st
+}
+
+// openRadio opens, for the engine, the stream of a station: of a station of
+// the directory, as the directory tells now, which counts the play, else as
+// the user saved it. It makes the station the one that plays, which what is
+// on air and the drops are told of.
+func (a *App) openRadio(ctx context.Context, native string, interrupted func() bool) (audio.Source, error) {
+	st := a.stationOfNative(native)
+	uuid, address, _ := media.StationOf(native)
 	if uuid != "" {
 		ask, cancel := context.WithTimeout(ctx, directoryWait)
 		got, err := a.directory().Start(ask, uuid)
@@ -149,18 +207,18 @@ func (a *App) prepareRadio(ctx context.Context, track media.Track) (PlaybackSour
 		case err == nil:
 			address = got
 		case ctx.Err() != nil:
-			return PlaybackSource{}, ctx.Err()
+			return nil, ctx.Err()
 		default:
 			// The directory is the user's way to find stations, not the
 			// station's way to play: a saved one plays without it.
 			address = st.URL
 		}
+		if address != "" {
+			st.URL = address
+		}
 	}
 	if address == "" {
-		return PlaybackSource{}, a.radioWords(st.Name, errRadioNoAddress)
-	}
-	if st.URL == "" || uuid != "" {
-		st.URL = address
+		return nil, a.radioWords(a.stationLabel(st, native), errRadioNoAddress)
 	}
 	a.radio.mu.Lock()
 	if a.radio.addr == nil {
@@ -169,39 +227,20 @@ func (a *App) prepareRadio(ctx context.Context, track media.Track) (PlaybackSour
 	a.radio.addr[native] = address
 	a.radio.now, a.radio.nowNative, a.radio.lost = st, native, false
 	a.radio.mu.Unlock()
-	return PlaybackSource{Mode: PlaybackStream, URL: radioURL(native), Track: st.Track(), Live: true}, nil
-}
-
-// errRadioNoAddress is why a station with no address can't play.
-var errRadioNoAddress = errors.New("the station has no address")
-
-// openRadio opens, for the engine, the stream of a station.
-func (a *App) openRadio(ctx context.Context, native string, interrupted func() bool) (audio.Source, error) {
-	a.radio.mu.Lock()
-	address, st := a.radio.addr[native], a.radio.now
-	if a.radio.nowNative != native {
-		st = media.Station{}
-	}
-	a.radio.mu.Unlock()
-	if address == "" {
-		_, addr, ok := media.StationOf(native)
-		if !ok || addr == "" {
-			return nil, a.radioWords(st.Name, errRadioNoAddress)
-		}
-		address = addr
-	}
 	s, err := radio.Open(ctx, address, radio.Options{
 		Client:      a.radioClient(),
+		Dial:        netdial.Default.DialContext,
+		Proxy:       sysproxy.Proxy,
 		UserAgent:   a.userAgent(),
 		Interrupted: interrupted,
 		OnTitle:     func(m radio.Meta) { a.radioOnAir(native, m.Title) },
 		OnState:     func(state radio.State) { a.radioState(native, state) },
 	})
 	if err != nil {
-		return nil, a.radioWords(st.Name, err)
+		return nil, a.radioWords(a.stationLabel(st, native), err)
 	}
 	// A station typed in by its address is named as it names itself.
-	if name := s.Info().Name; name != "" && st.ID != "" && st.Name == hostOf(address) {
+	if name := capName(s.Info().Name); name != "" && st.Name == hostOf(address) {
 		a.radio.mu.Lock()
 		if a.radio.nowNative == native {
 			a.radio.now.Name = name
@@ -210,6 +249,18 @@ func (a *App) openRadio(ctx context.Context, native string, interrupted func() b
 		a.radioOnAir(native, "")
 	}
 	return s, nil
+}
+
+// stationLabel names a station for the words of an error: its name, else
+// its address's host, else what its ID holds.
+func (a *App) stationLabel(st media.Station, native string) string {
+	if st.Name != "" {
+		return st.Name
+	}
+	if st.URL != "" {
+		return hostOf(st.URL)
+	}
+	return native
 }
 
 // radioOnAir tells the player what the station that plays says is on air.
@@ -254,9 +305,6 @@ func (a *App) radioWords(name string, err error) error {
 	case errors.Is(err, radio.ErrNotStream), errors.Is(err, radio.ErrHLS):
 		return worded(err.Error(), locales.RadioNotAStream(), err)
 	}
-	if name == "" {
-		name = "the station"
-	}
 	text := fmt.Sprintf("can't reach %s (%v)", name, err)
 	return wordedLater(text, func() string { return locales.RadioUnreachable(name) }, err)
 }
@@ -274,7 +322,7 @@ type Radio struct{ a *App }
 
 // fromDirectory is a station of Radio Browser as MixMusic keeps one.
 func fromDirectory(s radiobrowser.Station) media.Station {
-	return media.Station{ID: media.StationID(s.UUID), Name: s.Name, URL: s.Address(), Homepage: s.Homepage, Logo: s.Favicon,
+	return media.Station{ID: media.StationID(s.UUID), Name: capName(s.Name), URL: s.Address(), Homepage: s.Homepage, Logo: s.Favicon,
 		Country: s.Country, Language: s.Language, Codec: s.Codec, Bitrate: s.Bitrate, Tags: s.Tags}
 }
 
@@ -326,6 +374,8 @@ func (r *Radio) Saved(id string) bool { return r.a.library.SavedStation(id) }
 
 // Save saves a station, or takes it out of the library and the sidebar.
 func (r *Radio) Save(st media.Station, saved bool) error {
+	// Its page stays for the window that shows it, saved or not.
+	r.Known(st)
 	return r.a.library.SetStationSaved(st, saved)
 }
 
@@ -349,6 +399,14 @@ func (r *Radio) Playing(id string) (media.Station, bool) {
 func (r *Radio) Station(id string) (media.Station, bool) {
 	if st, ok := r.a.library.Station(id); ok {
 		return st, true
+	}
+	// One the user found and didn't save, which they opened or took out of
+	// their library.
+	r.a.radio.mu.Lock()
+	known, ok := r.a.radio.known[id]
+	r.a.radio.mu.Unlock()
+	if ok {
+		return known, true
 	}
 	return r.Playing(id)
 }

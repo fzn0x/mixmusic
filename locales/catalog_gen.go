@@ -1794,22 +1794,22 @@ func (msgs Messages) AccountSettingsSpotifyPasteSPDCTitle() string {
 	return Catalog.Format(msgs.locale, "accountSettingsSpotifyPasteSPDCTitle", nil)
 }
 
-// AccountSettingsSpotifyPhoneWhy says "The easiest way to sign in to Spotify on a phone is from a computer: pair one in Remote control, then sign in from it…"
+// AccountSettingsSpotifyPhoneWhy says "The easiest way to sign in to Spotify on this device is from a computer: pair one in Remote control, then sign in fro…"
 // in the language the app shows.
 //
 // A hint at the top of the Spotify section of Settings, Accounts, on a
-// phone only: why it signs in from a computer or by a Client ID, not on its
-// own.
+// phone, a tablet or a TV only: why it signs in from a computer or by a
+// Client ID, not on its own.
 func AccountSettingsSpotifyPhoneWhy() string {
 	return In(i18n.Locale()).AccountSettingsSpotifyPhoneWhy()
 }
 
-// AccountSettingsSpotifyPhoneWhy says "The easiest way to sign in to Spotify on a phone is from a computer: pair one in Remote control, then sign in from it…"
+// AccountSettingsSpotifyPhoneWhy says "The easiest way to sign in to Spotify on this device is from a computer: pair one in Remote control, then sign in fro…"
 // in the language of msgs.
 //
 // A hint at the top of the Spotify section of Settings, Accounts, on a
-// phone only: why it signs in from a computer or by a Client ID, not on its
-// own.
+// phone, a tablet or a TV only: why it signs in from a computer or by a
+// Client ID, not on its own.
 func (msgs Messages) AccountSettingsSpotifyPhoneWhy() string {
 	return Catalog.Format(msgs.locale, "accountSettingsSpotifyPhoneWhy", nil)
 }
@@ -2028,7 +2028,7 @@ func (msgs Messages) AccountSettingsSpotifyWebSignedInDesc() string {
 // in the language the app shows.
 //
 // Why signing in to Spotify in MixMusic's window failed when the user
-// closed the window early, in Settings › Accounts.
+// closed the window early, in Settings › Accounts, on a computer.
 func AccountSettingsSpotifyWindowClosed() string {
 	return In(i18n.Locale()).AccountSettingsSpotifyWindowClosed()
 }
@@ -2037,9 +2037,29 @@ func AccountSettingsSpotifyWindowClosed() string {
 // in the language of msgs.
 //
 // Why signing in to Spotify in MixMusic's window failed when the user
-// closed the window early, in Settings › Accounts.
+// closed the window early, in Settings › Accounts, on a computer.
 func (msgs Messages) AccountSettingsSpotifyWindowClosed() string {
 	return Catalog.Format(msgs.locale, "accountSettingsSpotifyWindowClosed", nil)
+}
+
+// AccountSettingsSpotifyWindowClosedDevice says "The Spotify sign-in page closed before signing in."
+// in the language the app shows.
+//
+// Why signing in to Spotify in MixMusic's own page failed when the user
+// closed the page early, in Settings › Accounts, on a phone, a tablet or
+// a TV.
+func AccountSettingsSpotifyWindowClosedDevice() string {
+	return In(i18n.Locale()).AccountSettingsSpotifyWindowClosedDevice()
+}
+
+// AccountSettingsSpotifyWindowClosedDevice says "The Spotify sign-in page closed before signing in."
+// in the language of msgs.
+//
+// Why signing in to Spotify in MixMusic's own page failed when the user
+// closed the page early, in Settings › Accounts, on a phone, a tablet or
+// a TV.
+func (msgs Messages) AccountSettingsSpotifyWindowClosedDevice() string {
+	return Catalog.Format(msgs.locale, "accountSettingsSpotifyWindowClosedDevice", nil)
 }
 
 // AccountSettingsSpotifyWindowTitle says "Sign in to Spotify"
@@ -2104,12 +2124,38 @@ func (msgs Messages) AccountSettingsWaitingScrobbles(count int, service string) 
 
 // AccountSettingsWaitingWindow says "waiting for the sign-in window…"
 // in the language the app shows.
+//
+// The label of a sign-in button in Settings › Accounts while the sign-in
+// window is open, on a computer. Lowercase, as the buttons of Settings are.
 func AccountSettingsWaitingWindow() string { return In(i18n.Locale()).AccountSettingsWaitingWindow() }
 
 // AccountSettingsWaitingWindow says "waiting for the sign-in window…"
 // in the language of msgs.
+//
+// The label of a sign-in button in Settings › Accounts while the sign-in
+// window is open, on a computer. Lowercase, as the buttons of Settings are.
 func (msgs Messages) AccountSettingsWaitingWindow() string {
 	return Catalog.Format(msgs.locale, "accountSettingsWaitingWindow", nil)
+}
+
+// AccountSettingsWaitingWindowDevice says "waiting for the sign-in page…"
+// in the language the app shows.
+//
+// The label of a sign-in button in Settings › Accounts while the sign-in
+// page is open, on a phone, a tablet or a TV. Lowercase, as the buttons of
+// Settings are.
+func AccountSettingsWaitingWindowDevice() string {
+	return In(i18n.Locale()).AccountSettingsWaitingWindowDevice()
+}
+
+// AccountSettingsWaitingWindowDevice says "waiting for the sign-in page…"
+// in the language of msgs.
+//
+// The label of a sign-in button in Settings › Accounts while the sign-in
+// page is open, on a phone, a tablet or a TV. Lowercase, as the buttons of
+// Settings are.
+func (msgs Messages) AccountSettingsWaitingWindowDevice() string {
+	return Catalog.Format(msgs.locale, "accountSettingsWaitingWindowDevice", nil)
 }
 
 // AccountSettingsYouTubeAccountAbout says "Each Google account of the session, and each of their brand channels, has its own home feed, library and likes."
@@ -2818,14 +2864,38 @@ func (msgs Messages) AccountSettingsYouTubeRenewButton() string {
 
 // AccountSettingsYouTubeSession says "You sign in on Google's own page, in a window of MixMusic: MixMusic never sees your password, and keeps the session {…"
 // in the language the app shows.
+//
+// A hint under the sign-in button of Settings › Accounts › YouTube
+// Music, on a computer.
 func AccountSettingsYouTubeSession(where string) string {
 	return In(i18n.Locale()).AccountSettingsYouTubeSession(where)
 }
 
 // AccountSettingsYouTubeSession says "You sign in on Google's own page, in a window of MixMusic: MixMusic never sees your password, and keeps the session {…"
 // in the language of msgs.
+//
+// A hint under the sign-in button of Settings › Accounts › YouTube
+// Music, on a computer.
 func (msgs Messages) AccountSettingsYouTubeSession(where string) string {
 	return Catalog.Format(msgs.locale, "accountSettingsYouTubeSession", map[string]any{"where": where})
+}
+
+// AccountSettingsYouTubeSessionDevice says "You sign in on Google's own page, inside MixMusic: MixMusic never sees your password, and keeps the session {where}. …"
+// in the language the app shows.
+//
+// A hint under the sign-in button of Settings › Accounts › YouTube
+// Music, on a phone, a tablet or a TV.
+func AccountSettingsYouTubeSessionDevice(where string) string {
+	return In(i18n.Locale()).AccountSettingsYouTubeSessionDevice(where)
+}
+
+// AccountSettingsYouTubeSessionDevice says "You sign in on Google's own page, inside MixMusic: MixMusic never sees your password, and keeps the session {where}. …"
+// in the language of msgs.
+//
+// A hint under the sign-in button of Settings › Accounts › YouTube
+// Music, on a phone, a tablet or a TV.
+func (msgs Messages) AccountSettingsYouTubeSessionDevice(where string) string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeSessionDevice", map[string]any{"where": where})
 }
 
 // AccountSettingsYouTubeSessionEnded says "YouTube Music did not accept the session: it may have ended, as when you sign out of Google. Sign in to YouTube Music…"
@@ -3043,8 +3113,8 @@ func (msgs Messages) AccountSettingsYouTubeUsingAs(name string) string {
 // AccountSettingsYouTubeWindowClosed says "the sign-in window closed before signing in"
 // in the language the app shows.
 //
-// Why signing in to YouTube Music failed, in Settings › Accounts.
-// MixMusic makes its first letter a capital.
+// Why signing in to YouTube Music failed, in Settings › Accounts, on a
+// computer. MixMusic makes its first letter a capital.
 func AccountSettingsYouTubeWindowClosed() string {
 	return In(i18n.Locale()).AccountSettingsYouTubeWindowClosed()
 }
@@ -3052,10 +3122,28 @@ func AccountSettingsYouTubeWindowClosed() string {
 // AccountSettingsYouTubeWindowClosed says "the sign-in window closed before signing in"
 // in the language of msgs.
 //
-// Why signing in to YouTube Music failed, in Settings › Accounts.
-// MixMusic makes its first letter a capital.
+// Why signing in to YouTube Music failed, in Settings › Accounts, on a
+// computer. MixMusic makes its first letter a capital.
 func (msgs Messages) AccountSettingsYouTubeWindowClosed() string {
 	return Catalog.Format(msgs.locale, "accountSettingsYouTubeWindowClosed", nil)
+}
+
+// AccountSettingsYouTubeWindowClosedDevice says "the sign-in page closed before signing in"
+// in the language the app shows.
+//
+// Why signing in to YouTube Music failed, in Settings › Accounts, on a
+// phone, a tablet or a TV. MixMusic makes its first letter a capital.
+func AccountSettingsYouTubeWindowClosedDevice() string {
+	return In(i18n.Locale()).AccountSettingsYouTubeWindowClosedDevice()
+}
+
+// AccountSettingsYouTubeWindowClosedDevice says "the sign-in page closed before signing in"
+// in the language of msgs.
+//
+// Why signing in to YouTube Music failed, in Settings › Accounts, on a
+// phone, a tablet or a TV. MixMusic makes its first letter a capital.
+func (msgs Messages) AccountSettingsYouTubeWindowClosedDevice() string {
+	return Catalog.Format(msgs.locale, "accountSettingsYouTubeWindowClosedDevice", nil)
 }
 
 // AccountSettingsYouTubeWindowTitle says "Sign in to YouTube Music"

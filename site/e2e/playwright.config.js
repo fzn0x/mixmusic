@@ -1,5 +1,6 @@
 // The checks of the built website (#366), run by .github/workflows/site-pages.yml
-// and, on a computer with the site built, with `npm test` in this folder:
+// in five shards at once (#1207) and, on a computer with the site built, with
+// `npm test` in this folder:
 //   zola --root site build --base-url http://127.0.0.1:4173
 //
 // Every page is loaded in Chromium, Firefox and WebKit, at a phone's width,

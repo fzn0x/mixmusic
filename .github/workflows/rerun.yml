@@ -73,9 +73,11 @@ jobs:
           age=$(( $(date +%s) - $(date -d "$STARTED" +%s) ))
 
           # unstarted is true when every failed job of this attempt is one
-          # GitHub cancelled before any runner took it.
+          # GitHub cancelled before any runner took it. Site pages is an
+          # aggregator that runs and fails when an upstream job was cancelled,
+          # so ignore its failure here.
           unstarted="$(gh api "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100" --jq '
-            [.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "cancelled")]
+            [.jobs[] | select((.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "cancelled") and (.name != "Site pages" or .conclusion != "failure"))]
             | length > 0 and all(.conclusion == "cancelled" and (.runner_name // "") == "")' || echo false)"
           if [ "$ATTEMPT" -ge 40 ] || { [ "$age" -ge "$budget" ] && [ "$unstarted" != true ]; }; then
             echo "::warning::$NAME failed $ATTEMPT times over $((age / 60)) minutes: it isn't rerun again."

@@ -14,7 +14,7 @@ A page, a stream of HLS (a `.m3u8` list of segments) or a kind of audio MixMusic
 
 ## What plays
 
-A station's stream plays in [MixMusic's own engine](audio-engine.md#radio-streams): MP3, Ogg Vorbis, Ogg Opus, and AAC and HE-AAC in ADTS frames. So the equalizer, the sound moods, the visualizer, the volume and the crossfade into and out of a station work as for any track.
+A station's stream plays in [MixMusic's own engine](audio-engine.md#radio-streams): MP3, Ogg Vorbis, Ogg Opus, and AAC and HE-AAC in ADTS frames. So the equalizer, the sound moods, the visualizer and the volume work as for any track. The crossfade doesn't: a station has no end to fade out at.
 
 A station is live, so some things don't apply to it: no seeking, no speed or pitch change, no A-B loop, no Even loudness measure (there is no whole track to measure), no skipping of silences, and nothing to download.
 
@@ -37,7 +37,7 @@ A station is never added to your history or Stats, never liked or disliked, and 
 The Radio page lists the most played stations of Radio Browser, then the ones that match the words you type in **Name**, **Country**, **Language**, **Tag** and **Codec** and choose **Search stations**. Each station is a tile: its play button plays it, and its menu saves it to your library, pins it, and copies the link of its website.
 
 - **How it asks.** MixMusic finds the directory's servers with a DNS lookup of `all.api.radio-browser.info`, as its documentation asks, sends a User-Agent that names MixMusic and its version, and tells the directory when a station starts, which counts the play, there and then it learns the stream's current address.
-- **No copy of the directory.** Its documentation states no licence for its data, so MixMusic keeps none: the results show while you look at them. What you save of a station is yours.
+- **No copy of the directory.** Its documentation states no licence for its data, so MixMusic keeps none of its answers: the results show while you look at them. What you save of a station is yours: its name, logo address, stream address, and tags. The logos of the stations a page shows are loaded from their own hosts, and kept in the [cache](data-and-privacy.md#the-cache-folder) with the covers. The queue and its saved copy hold the names of the stations in it.
 - **No other directory.** Shoutcast's directory needs a developer key under Nullsoft's licence agreement, so MixMusic doesn't use it. A Shoutcast stream still plays by its address.
 
 ## Your stations
@@ -45,7 +45,7 @@ The Radio page lists the most played stations of Radio Browser, then the ones th
 **Save to Library** keeps a station with its name, logo and stream address in Library › Radio, a tab that shows once you saved one. A saved station plays from its saved address while Radio Browser doesn't answer. **Pin to top** puts it in the sidebar. **Remove from Library** takes it out, with its pin.
 
 - **Backups.** Saved stations are part of the library: a [backup](data-and-privacy.md#back-up-and-restore) carries them, and a restore adds the ones you don't have.
-- **Export.** Library › Radio has an **Export** button, and **Export the library…** in the command palette includes a list of your stations: CSV, M3U8 or JSON, each with its stream's address. Other players read the M3U8.
+- **Export.** Library › Radio has an **Export** button, and **Export the library…** in the command palette includes a list of your stations: CSV, M3U8 or JSON, each with its stream's address. Other players read the M3U8. MixMusic reads its own files back as a mix of those stations, which play as they do from Library › Radio; a backup brings them back as saved stations.
 
 ## When a station drops
 

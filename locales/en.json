@@ -12808,25 +12808,17 @@
   "@phoneMusicSettingsGroup": {
     "description": "Title of the group of Settings › Playback, on a phone or a tablet, for the songs in the device's own folder, as computerSettingsGroup is on a computer."
   },
-  "phoneNotifyAbout": "Tell of a request in your room while MixMusic is in the background. What plays already shows in the media notification.",
-  "@phoneNotifyAbout": {
-    "description": "Under Alerts (phoneNotifyTitle), in Settings › Playback › Notifications on a phone or a tablet."
-  },
   "phoneNotifyEpisodesAbout": "Tell of each show you follow that has a new episode. MixMusic checks while it is open or playing, not once the system has closed it.",
   "@phoneNotifyEpisodesAbout": {
-    "description": "Under New episodes, in Settings › Playback › Notifications on a phone or a tablet."
+    "description": "Under New episodes, in Settings › Playback › Notifications on a phone, a tablet or a TV."
   },
   "phoneNotifyGroup": "Notifications",
   "@phoneNotifyGroup": {
-    "description": "Title of the group of Settings › Playback, on a phone or a tablet, for the notifications MixMusic shows."
+    "description": "Title of the group of Settings › Playback, on a phone, a tablet or a TV, for the notifications MixMusic shows: New episodes."
   },
   "phoneNotifyRefused": "The system doesn't let MixMusic show notifications. Allow them in its settings for MixMusic, then turn this on again.",
   "@phoneNotifyRefused": {
-    "description": "Toast, on a phone or a tablet, after the user turned on a switch of Settings › Playback › Notifications and the system refused notifications; the switch turns back off."
-  },
-  "phoneNotifyTitle": "Alerts",
-  "@phoneNotifyTitle": {
-    "description": "Title of a switch of Settings › Playback › Notifications on a phone or a tablet: a notification of a request in the user's room while MixMusic is in the background."
+    "description": "Toast, on a phone, a tablet or a TV, after the user turned on a switch of Settings › Playback › Notifications and the system refused notifications; the switch turns back off."
   },
   "phonePageBusy": "Another phone is pairing with {name}. Try again in a moment.",
   "@phonePageBusy": {
@@ -19608,6 +19600,13 @@
   "trackInfoRouteAccount": "With yt-dlp's full run, with the session of your YouTube Music account",
   "trackInfoRouteFull": "With yt-dlp's full run, with its default clients and a JavaScript runtime",
   "trackInfoRoutePlayerAPI": "Quickly, through YouTube's player API, with no yt-dlp",
+  "@trackInfoRoutePlayerAPI": {
+    "description": "In Track info, the Found row of a stream found through YouTube's player API alone, on a computer."
+  },
+  "trackInfoRoutePlayerAPIDevice": "Quickly, through YouTube's player API",
+  "@trackInfoRoutePlayerAPIDevice": {
+    "description": "In Track info, the Found row of a stream found through YouTube's player API, as trackInfoRoutePlayerAPI on a computer, on a phone, a tablet or a TV."
+  },
   "trackInfoRouteQuick": "With yt-dlp's quick run, as YouTube's visionOS app alone",
   "trackInfoSampleRate": "Sample rate",
   "trackInfoServerOriginal": "The file as {name} keeps it",

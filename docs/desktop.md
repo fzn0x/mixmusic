@@ -581,8 +581,8 @@ with the title of the newest, whether MixMusic is in front or not; a click
 on it opens the show's page. It is a switch of its own: Notifications off
 leaves it on.
 
-On a phone or a tablet, both switches are in Settings › Playback ›
-Notifications, and turning one on asks Android or iOS to allow
+On a phone, a tablet or a TV, only **New episodes** is in Settings ›
+Playback › Notifications, and turning it on asks Android or iOS to allow
 notifications. No notification tells of the track that starts there: the
 media notification and the lock screen show it. New episodes work while
 MixMusic is open or playing.

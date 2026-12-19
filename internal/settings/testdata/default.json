@@ -271,6 +271,7 @@
   "exportLayout": "one",
   "exportLrc": false,
   "musicFolders": [],
+  "networkShares": [],
   "leftOutFolders": [],
   "networkRescan": 15,
   "skipShorter": 0,

@@ -13,6 +13,9 @@ type LocalFiles struct {
 	// MusicFolders are the folders whose music files the library holds,
 	// absolute paths, each once.
 	MusicFolders []string `json:"musicFolders"`
+	// NetworkShares are the folders of music on a server the library
+	// holds, read over the network (#925), each of an ID of its own.
+	NetworkShares []NetworkShare `json:"networkShares"`
 	// LeftOutFolders are folders in the music folders that the library
 	// leaves out, as one of samples (#645): absolute paths, each once,
 	// none in another.
@@ -53,6 +56,7 @@ const (
 func defaultLocalFiles() LocalFiles {
 	var l LocalFiles
 	l.MusicFolders = []string{}
+	l.NetworkShares = []NetworkShare{}
 	l.LeftOutFolders = []string{}
 	l.HiddenFiles = []string{}
 	l.NetworkRescan = 15
@@ -61,12 +65,14 @@ func defaultLocalFiles() LocalFiles {
 }
 
 // clean is l with each folder cleaned and once, but relative ones, which
-// would follow the working directory; each folder left out once, none in
+// would follow the working directory; each network share once, of an
+// address and a kind it can read; each folder left out once, none in
 // another, and the files hidden once; the length skipped one of the
 // choices, the one below it of another, and so the minutes between the
 // scans of the folders on a network drive.
 func (l LocalFiles) clean() LocalFiles {
 	l.MusicFolders = cleanPaths(l.MusicFolders, -1)
+	l.NetworkShares = cleanShares(l.NetworkShares)
 	left := []string{}
 	for _, f := range cleanPaths(l.LeftOutFolders, -1) {
 		// One in another left out is left out already.

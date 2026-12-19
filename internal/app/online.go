@@ -31,10 +31,13 @@ var resolveCheck = 3 * time.Second
 // on, as the system tells it: MyGo's Network is asked here alone, as it
 // waits for the app's loop, which tests don't run.
 func (a *App) watchNetwork() {
-	a.setMetered(mygo.Network.Status().Metered)
+	st := mygo.Network.Status()
+	a.setMetered(st.Metered)
+	a.localScans.offline.Store(!st.Online)
 	mygo.Network.OnChanged(func(st mygo.NetworkStatus) {
 		a.online.Kick()
 		a.setMetered(st.Metered)
+		a.localScans.offline.Store(!st.Online)
 		// The windows tell once the network went.
 		go a.online.Check(context.Background())
 	})

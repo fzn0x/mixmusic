@@ -10,7 +10,6 @@ package output
 
 import (
 	"os"
-	"path/filepath"
 	"runtime"
 	"strings"
 	"syscall"
@@ -29,9 +28,11 @@ const (
 // listASIO lists the drivers the registry tells of: tests list others.
 var listASIO = readASIODrivers
 
-// readASIODrivers returns the ASIO drivers the registry lists.
+// readASIODrivers returns the ASIO drivers the registry lists, those this
+// build can't load with why.
 func readASIODrivers() ([]ASIODriver, error) {
-	return asioDriverList(readASIOEntries(), asioServer, fileExists), nil
+	usable := func(file string) error { return asioFile(registryFile(file), asioArch) }
+	return asioDriverList(readASIOEntries(), asioServer, usable), nil
 }
 
 // registryView is the flag that opens a key in the 32-bit view of the
@@ -76,15 +77,10 @@ func asioServer(clsid string, wow32 bool) string {
 	return registryText(k, "")
 }
 
-// fileExists reports whether the file a class names is there: one without
-// a folder, which Windows looks for along its path, is taken to be.
-func fileExists(file string) bool {
-	file = expandPercent(strings.Trim(strings.TrimSpace(file), `"`))
-	if !filepath.IsAbs(file) {
-		return true
-	}
-	_, err := os.Stat(file)
-	return err == nil
+// registryFile is the file a class names, as asioFile takes it: without
+// its quotes, and its %NAME% expanded.
+func registryFile(file string) string {
+	return expandPercent(strings.Trim(strings.TrimSpace(file), `"`))
 }
 
 // expandPercent replaces the %NAME% of s with the environment's values,

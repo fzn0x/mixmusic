@@ -18,6 +18,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"runtime"
 	"sync"
 	"sync/atomic"
 	"syscall"
@@ -47,7 +48,14 @@ const (
 	// regdbEClassNotReg is REGDB_E_CLASSNOTREG: no class of the CLSID is
 	// registered, for 64-bit apps.
 	regdbEClassNotReg = 0x80040154
+	// eBadExeFormat is ERROR_BAD_EXE_FORMAT as an HRESULT: the class's
+	// file isn't for this app's machine.
+	eBadExeFormat = 0x800700C1
 )
+
+// asioArch is the machine MixMusic is built for, as runtime.GOARCH names
+// it, whose drivers' files it loads: tests set another.
+var asioArch = runtime.GOARCH
 
 // asioHung is set while a driver's call hasn't returned within
 // asioCallWait, until it does and its apartment ends, or another
@@ -353,6 +361,11 @@ func (h *asioHost) load() error {
 	if err := h.loadErr; err != nil {
 		if errors.Is(err, hresult(regdbEClassNotReg)) {
 			return fmt.Errorf("%w (%w)", ErrASIOMissing, err)
+		}
+		// On Arm, a file not for Arm64 that the list didn't tell of, as
+		// one it couldn't read: those a 64-bit view names are x64's.
+		if asioArch == "arm64" && errors.Is(err, hresult(eBadExeFormat)) {
+			return fmt.Errorf("%w (%w)", ErrASIOX64, err)
 		}
 		return &ASIOFailure{Call: "CoCreateInstance", Err: err}
 	}

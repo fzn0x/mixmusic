@@ -67,8 +67,13 @@ func TestASIODriverList(t *testing.T) {
 		}
 		return servers[clsid+"64"]
 	}
-	exists := func(file string) bool { return file != `C:\nowhere\gone.dll` }
-	got := asioDriverList(entries, server, exists)
+	usable := func(file string) error {
+		if file == `C:\nowhere\gone.dll` {
+			return ErrASIOMissing
+		}
+		return nil
+	}
+	got := asioDriverList(entries, server, usable)
 	want := []ASIODriver{
 		{Device: Device{ID: "asio:" + four, Name: "ASIO4ALL v2"}},
 		{Device: Device{ID: "asio:" + bare, Name: "Bare"}},

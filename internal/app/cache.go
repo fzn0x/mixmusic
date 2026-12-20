@@ -10,7 +10,6 @@ import (
 
 	"github.com/egoist/mygo"
 
-	"github.com/fzn0x/mixmusic/internal/downloads"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -268,10 +267,7 @@ func (s *System) CacheProblem() string {
 	if s.a.settings.Get().Clean().CacheWithDownloads && s.a.downloads != nil {
 		st := s.a.downloads.Snapshot().Status()
 		if st.Problem != "" {
-			if st.HoldKind == downloads.HoldFolder && len(st.HoldArgs) > 1 {
-				return locales.DownloadsHoldUnreadable(st.HoldArgs[0], st.HoldArgs[1])
-			}
-			return downloadsUnreachable(st.Folder)
+			return downloadsProblem(st)
 		}
 	}
 	if u := s.a.cache.Unreachable(); u != "" {
@@ -348,12 +344,7 @@ func (s *System) SetCacheMerged(ctx context.Context, merged bool, progress func(
 	dl := s.a.downloads.Folder()
 	if merged {
 		if st := s.a.downloads.Snapshot().Status(); st.Problem != "" {
-			return MoveCacheResult{}, wordedLater(st.Problem, func() string {
-				if st.HoldKind == downloads.HoldFolder && len(st.HoldArgs) > 1 {
-					return locales.DownloadsHoldUnreadable(st.HoldArgs[0], st.HoldArgs[1])
-				}
-				return downloadsUnreachable(st.Folder)
-			}, errors.New(st.Problem))
+			return MoveCacheResult{}, wordedLater(st.Problem, func() string { return downloadsProblem(st) }, errors.New(st.Problem))
 		}
 		target := filepath.Join(dl, "audio")
 		mustExist := cur.DownloadsFolder != ""

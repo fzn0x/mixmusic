@@ -36,12 +36,15 @@ func downloadHold(st downloads.Status) string {
 	case downloads.HoldDisk:
 		return locales.DownloadsHoldDisk()
 	case downloads.HoldFolder:
-		if len(st.HoldArgs) > 1 {
+		// A phone shows no path (#1401). Its downloads are in its own
+		// storage, or on an SD card or a USB drive, which may not be in
+		// (#1440).
+		switch {
+		case len(st.HoldArgs) > 1 && onPhone:
+			return locales.DownloadsHoldUnreadableDevice(arg(1))
+		case len(st.HoldArgs) > 1:
 			return locales.DownloadsHoldUnreadable(arg(0), arg(1))
-		}
-		// A phone's downloads are in its own storage, which is always
-		// there, or on an SD card, which may not be in (#1440).
-		if onPhone {
+		case onPhone && st.Chosen:
 			return locales.DownloadsHoldCardOut()
 		}
 		return locales.DownloadsHoldUnreachable(arg(0))

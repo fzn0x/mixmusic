@@ -25,13 +25,15 @@ func (s *shell) downloadPlaceRow(c *ui.Context, st downloads.Status) {
 		return
 	}
 	labels := make([]string, len(places))
-	chosen, away := "", false
+	chosen, leaving := "", false
 	for i, p := range places {
 		labels[i] = placeLabel(p)
 		if p.Here {
 			chosen = labels[i]
+			// The card the downloads are on isn't in: another place keeps
+			// those to come, and those on it stay.
+			leaving = p.Away
 		}
-		away = away || p.Away
 	}
 	was := chosen
 	title := locales.DownloadSettingsPlace()
@@ -39,7 +41,7 @@ func (s *shell) downloadPlaceRow(c *ui.Context, st downloads.Status) {
 		if s.selectOf(c.Key("download-place"), &chosen, labels).Width(240).Label(title).Disabled(s.movingDownloads || s.cache.moving).Changed() && chosen != was {
 			i := slices.Index(labels, chosen)
 			if i >= 0 && !places[i].Away {
-				s.askMovePlace(places[i], st, away)
+				s.askMovePlace(places[i], st, leaving)
 			}
 		}
 	}, "sd card usb drive storage space free move")
@@ -71,10 +73,12 @@ func (s *shell) askMovePlace(p app.DownloadPlace, st downloads.Status, leaving b
 		tracks += use.Tracks
 		size += use.Bytes
 	}
-	move := func() { s.movePlace(p) }
+	move := func() { s.movePlace(p, leaving) }
 	switch {
-	case leaving:
+	case leaving && p.Card == "":
 		s.ask(locales.DownloadsMoveTitle(), locales.DownloadsLeaveCardQuestion(), locales.DownloadsMove(), move)
+	case leaving:
+		s.ask(locales.DownloadsMoveTitle(), locales.DownloadsLeaveCardForCardQuestion(p.Card), locales.DownloadsMove(), move)
 	case tracks == 0 && st.Waiting == 0:
 		move()
 	case p.Card == "":
@@ -86,8 +90,9 @@ func (s *shell) askMovePlace(p app.DownloadPlace, st downloads.Status, leaving b
 
 // movePlace moves the downloads to p, showing how far they came, and
 // keeps their folder in the settings once moved, on the main thread, as
-// moveDownloads does.
-func (s *shell) movePlace(p app.DownloadPlace) {
+// moveDownloads does: when leaving a card that isn't in, it keeps those
+// to come there, and those on the card stay.
+func (s *shell) movePlace(p app.DownloadPlace, leaving bool) {
 	s.movingDownloads, s.moveDone, s.moveTotal = true, 0, 0
 	go func() {
 		got, err := s.svc.Downloads.MoveTo(context.Background(), p, func(done, total int64) {
@@ -101,8 +106,15 @@ func (s *shell) movePlace(p app.DownloadPlace) {
 			}
 			s.set.DownloadsFolder = got
 			s.save()
-			msg := locales.DownloadsMovedToDevice()
-			if p.Card != "" {
+			var msg string
+			switch {
+			case leaving && p.Card == "":
+				msg = locales.DownloadsNewOnDevice()
+			case leaving:
+				msg = locales.DownloadsNewOnCard(p.Card)
+			case p.Card == "":
+				msg = locales.DownloadsMovedToDevice()
+			default:
 				msg = locales.DownloadsMovedToCard(p.Card)
 			}
 			s.notes = append(s.notes, notice(msg))

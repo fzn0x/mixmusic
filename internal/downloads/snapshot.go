@@ -94,6 +94,9 @@ type Status struct {
 	// Folder is the folder the downloads are in, and Problem why it can't
 	// be used, or "".
 	Folder, Problem string
+	// Chosen is set while Folder isn't Options.Default: on a phone, an SD
+	// card's or a USB drive's (#1440).
+	Chosen bool
 	// Jobs are the downloads under way, then the next ones that wait, up
 	// to maxJobs; FailedJobs those that failed, up to maxJobs.
 	Jobs, FailedJobs []Job
@@ -316,6 +319,7 @@ func (m *Manager) publish() {
 	}
 	st := &s.status
 	st.Folder, st.Paused = m.dir, m.idx.Paused
+	st.Chosen = m.opts.Default != "" && filepath.Clean(m.dir) != filepath.Clean(m.opts.Default)
 	if m.err != nil {
 		st.Problem, _ = m.held()
 	}

@@ -29,6 +29,7 @@ import (
 
 	"github.com/egoist/mygo"
 
+	"github.com/fzn0x/mixmusic/internal/downloads"
 	"github.com/fzn0x/mixmusic/internal/phonefiles"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -369,12 +370,19 @@ func (d *Downloads) MoveTo(ctx context.Context, p DownloadPlace, progress func(d
 	return got, err
 }
 
-// downloadsUnreachable says why the downloads in folder wait, which can't
-// be reached: on a phone, a tablet or a TV, whose own storage is always
-// there, the SD card they are on isn't in.
-func downloadsUnreachable(folder string) string {
-	if onPhone {
+// downloadsProblem says why the downloads of st wait, whose folder can't
+// be used: on a phone, a tablet or a TV, with no path, and of a folder
+// other than its own, as the SD card or the USB drive they are on that
+// isn't in.
+func downloadsProblem(st downloads.Status) string {
+	if st.HoldKind == downloads.HoldFolder && len(st.HoldArgs) > 1 {
+		if onPhone {
+			return locales.DownloadsHoldUnreadableDevice(st.HoldArgs[1])
+		}
+		return locales.DownloadsHoldUnreadable(st.HoldArgs[0], st.HoldArgs[1])
+	}
+	if onPhone && st.Chosen {
 		return locales.DownloadsHoldCardOut()
 	}
-	return locales.DownloadsHoldUnreachable(folder)
+	return locales.DownloadsHoldUnreachable(st.Folder)
 }

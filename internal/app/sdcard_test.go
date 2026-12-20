@@ -15,6 +15,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/downloads"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/phonefiles"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // fakeCards is an Android phone's removable storage: the volumes mounted,
@@ -404,5 +405,49 @@ func TestOtherMountKeepsEjectHold(t *testing.T) {
 	a.cardMounted(root)
 	if _, ok := a.downloads.Lookup("yt:eeeeeeeeeee"); !ok {
 		t.Errorf("mounted, the downloads are held: %+v", a.downloads.Status())
+	}
+}
+
+// TestDownloadsProblemWords says, for the offline cache merged with the
+// downloads, on a phone that the card of the downloads isn't in, with no
+// path, but for its own folder, and on a computer the folder (#1440).
+func TestDownloadsProblemWords(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	dir := filepath.Join("storage", "1234-ABCD", "downloads")
+	card := downloads.Status{HoldKind: downloads.HoldFolder, HoldArgs: []string{dir}, Folder: dir, Chosen: true}
+	unreadable := downloads.Status{HoldKind: downloads.HoldFolder, HoldArgs: []string{dir, "a later version"}, Folder: dir, Chosen: true}
+	onPhone = true
+	if got := downloadsProblem(card); got != locales.DownloadsHoldCardOut() {
+		t.Errorf("on a phone: %q", got)
+	}
+	if got := downloadsProblem(unreadable); strings.Contains(got, dir) {
+		t.Errorf("on a phone, unreadable: %q", got)
+	}
+	card.Chosen = false
+	if got := downloadsProblem(card); got != locales.DownloadsHoldUnreachable(dir) {
+		t.Errorf("on a phone, its own folder: %q", got)
+	}
+	onPhone = false
+	card.Chosen = true
+	if got := downloadsProblem(card); got != locales.DownloadsHoldUnreachable(dir) {
+		t.Errorf("on a computer: %q", got)
+	}
+}
+
+// TestChosenFolder tells the downloads on a card from those in the
+// device's own folder.
+func TestChosenFolder(t *testing.T) {
+	a, _, _ := cardApp(t, ytTrack("fffffffffff"))
+	a.downloads.Close()
+	a.openDownloads("")
+	d := &Downloads{a}
+	if a.downloads.Status().Chosen {
+		t.Error("the device's own folder is chosen")
+	}
+	if _, err := d.MoveTo(context.Background(), d.Places()[1], nil); err != nil {
+		t.Fatal(err)
+	}
+	if !a.downloads.Status().Chosen {
+		t.Error("the card's folder isn't chosen")
 	}
 }

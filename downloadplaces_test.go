@@ -2,8 +2,10 @@ package main
 
 import (
 	"io"
+	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -120,18 +122,74 @@ func TestNoDownloadPlaceRow(t *testing.T) {
 	}
 }
 
-// TestCardOutWords says on a phone that the SD card of the downloads isn't
-// in, with no path, and on a computer which folder can't be reached.
+// TestCardOutWords says on a phone that the SD card or USB drive of the
+// downloads isn't in, with no path, for a folder other than its own, and
+// on a computer which folder can't be reached; an index that can't be
+// read shows no path on a phone either (#1401, #1440).
 func TestCardOutWords(t *testing.T) {
 	defer func(was bool) { onPhone = was }(onPhone)
 	dir := filepath.Join("storage", "1234-ABCD", "downloads")
-	st := downloads.Status{HoldKind: downloads.HoldFolder, HoldArgs: []string{dir}}
+	card := downloads.Status{HoldKind: downloads.HoldFolder, HoldArgs: []string{dir}, Chosen: true}
+	own := downloads.Status{HoldKind: downloads.HoldFolder, HoldArgs: []string{dir}}
+	unreadable := downloads.Status{HoldKind: downloads.HoldFolder, HoldArgs: []string{dir, "a later version"}, Chosen: true}
 	onPhone = true
-	if got := downloadHold(st); got != locales.DownloadsHoldCardOut() || strings.Contains(got, dir) {
+	if got := downloadHold(card); got != locales.DownloadsHoldCardOut() {
 		t.Errorf("on a phone: %q", got)
 	}
+	if got := downloadHold(own); got != locales.DownloadsHoldUnreachable(dir) {
+		t.Errorf("on a phone, its own folder: %q", got)
+	}
+	if got := downloadHold(unreadable); got != locales.DownloadsHoldUnreadableDevice("a later version") || strings.Contains(got, dir) {
+		t.Errorf("on a phone, unreadable: %q", got)
+	}
 	onPhone = false
-	if got := downloadHold(st); got != locales.DownloadsHoldUnreachable(dir) {
+	if got := downloadHold(card); got != locales.DownloadsHoldUnreachable(dir) {
 		t.Errorf("on a computer: %q", got)
+	}
+	if got := downloadHold(unreadable); got != locales.DownloadsHoldUnreadable(dir, "a later version") {
+		t.Errorf("on a computer, unreadable: %q", got)
+	}
+}
+
+// TestLeaveCardOut asks before new downloads go elsewhere while the card
+// the downloads are on isn't in, by the place chosen, and says where new
+// ones go, as those on the card stay (#1440).
+func TestLeaveCardOut(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = true
+	for _, toCard := range []bool{false, true} {
+		f := &testCards{}
+		other := filepath.Join(t.TempDir(), "storage", "5678-EF01", "Android", "data", "mixmusic", "files")
+		if toCard {
+			f.vols = []phonefiles.Volume{{ID: "5678-EF01", Name: "USB drive", Folder: other, Free: 8 << 30, Size: 16 << 30}}
+		}
+		out := filepath.Join(t.TempDir(), "storage", "1234-ABCD", "Android", "data", "mixmusic", "files", "downloads")
+		s := newTestShellOf(t, func(o *app.Options) {
+			o.Cards = f
+			settings := `{"layout": "tiles", "downloadsFolder": ` + strconv.Quote(out) + `}`
+			if err := os.WriteFile(filepath.Join(o.DataDir, "settings.json"), []byte(settings), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		})
+		places := placesRead(t, s)
+		here := slices.IndexFunc(places, func(p app.DownloadPlace) bool { return p.Here })
+		if here < 0 || !places[here].Away {
+			t.Fatalf("places %+v", places)
+		}
+		to, question, toast := places[0], locales.DownloadsLeaveCardQuestion(), locales.DownloadsNewOnDevice()
+		if toCard {
+			to = places[1]
+			question, toast = locales.DownloadsLeaveCardForCardQuestion("USB drive"), locales.DownloadsNewOnCard("USB drive")
+		}
+		tt := testerOf(t, s, 390, 14000)
+		show(s, tt, settingsPath("playback", ""))
+		clickRole(t, s, tt, ui.RolePopUpButton, locales.DownloadSettingsPlace())
+		click(t, s, tt, placeLabel(to))
+		until(t, s, tt, "the question", func() bool { return tt.HasText(question) })
+		click(t, s, tt, locales.DownloadsMove())
+		until(t, s, tt, "the toast", func() bool { return tt.HasText(toast) })
+		if got := s.svc.Downloads.Folder(); got != to.Folder {
+			t.Errorf("to a card %v: the downloads are in %s", toCard, got)
+		}
 	}
 }

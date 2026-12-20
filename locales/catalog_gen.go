@@ -16600,18 +16600,18 @@ func (msgs Messages) DownloadSettingsPlace() string {
 	return Catalog.Format(msgs.locale, "downloadSettingsPlace", nil)
 }
 
-// DownloadSettingsPlaceAway says "SD card, not in"
+// DownloadSettingsPlaceAway says "SD card or USB drive, not in"
 // in the language the app shows.
 //
-// A choice of downloadSettingsPlace: the SD card the downloads are on,
-// which isn't in the phone now (taken out or ejected).
+// A choice of downloadSettingsPlace: the SD card or USB drive the downloads
+// are on, which isn't in now (taken out or ejected).
 func DownloadSettingsPlaceAway() string { return In(i18n.Locale()).DownloadSettingsPlaceAway() }
 
-// DownloadSettingsPlaceAway says "SD card, not in"
+// DownloadSettingsPlaceAway says "SD card or USB drive, not in"
 // in the language of msgs.
 //
-// A choice of downloadSettingsPlace: the SD card the downloads are on,
-// which isn't in the phone now (taken out or ejected).
+// A choice of downloadSettingsPlace: the SD card or USB drive the downloads
+// are on, which isn't in now (taken out or ejected).
 func (msgs Messages) DownloadSettingsPlaceAway() string {
 	return Catalog.Format(msgs.locale, "downloadSettingsPlaceAway", nil)
 }
@@ -17080,7 +17080,7 @@ func (msgs Messages) DownloadsFolderLine(count int, size string, folder string) 
 	return Catalog.Format(msgs.locale, "downloadsFolderLine", map[string]any{"count": count, "size": size, "folder": folder})
 }
 
-// DownloadsHoldCardOut says "Your downloads are on an SD card that isn't in: they come back once it is"
+// DownloadsHoldCardOut says "Your downloads are on an SD card or a USB drive that isn't in: they come back once it is"
 // in the language the app shows.
 //
 // Why the downloads wait, on a phone, a tablet or a TV, as the downloads
@@ -17089,7 +17089,7 @@ func (msgs Messages) DownloadsFolderLine(count int, size string, folder string) 
 // stop, as the other reasons the downloads wait.
 func DownloadsHoldCardOut() string { return In(i18n.Locale()).DownloadsHoldCardOut() }
 
-// DownloadsHoldCardOut says "Your downloads are on an SD card that isn't in: they come back once it is"
+// DownloadsHoldCardOut says "Your downloads are on an SD card or a USB drive that isn't in: they come back once it is"
 // in the language of msgs.
 //
 // Why the downloads wait, on a phone, a tablet or a TV, as the downloads
@@ -17246,6 +17246,28 @@ func (msgs Messages) DownloadsHoldUnreadable(folder string, error string) string
 	return Catalog.Format(msgs.locale, "downloadsHoldUnreadable", map[string]any{"folder": folder, "error": error})
 }
 
+// DownloadsHoldUnreadableDevice says "Your downloads can't be read: {error}"
+// in the language the app shows.
+//
+// Why the downloads wait, on a phone, a tablet or a TV, as the downloads
+// page and Settings tell it: the index of what they hold can't be read.
+// {error} is the system's own words, often in English. A computer says
+// downloadsHoldUnreadable, with the folder.
+func DownloadsHoldUnreadableDevice(error string) string {
+	return In(i18n.Locale()).DownloadsHoldUnreadableDevice(error)
+}
+
+// DownloadsHoldUnreadableDevice says "Your downloads can't be read: {error}"
+// in the language of msgs.
+//
+// Why the downloads wait, on a phone, a tablet or a TV, as the downloads
+// page and Settings tell it: the index of what they hold can't be read.
+// {error} is the system's own words, often in English. A computer says
+// downloadsHoldUnreadable, with the folder.
+func (msgs Messages) DownloadsHoldUnreadableDevice(error string) string {
+	return Catalog.Format(msgs.locale, "downloadsHoldUnreadableDevice", map[string]any{"error": error})
+}
+
 // DownloadsHoldWiFi says "Waiting for Wi-Fi, as set in Settings › Playback"
 // in the language the app shows.
 //
@@ -17264,20 +17286,42 @@ func (msgs Messages) DownloadsHoldWiFi() string {
 	return Catalog.Format(msgs.locale, "downloadsHoldWiFi", nil)
 }
 
-// DownloadsLeaveCardQuestion says "The SD card your downloads are on isn't in. Keep downloads on this device from now on? Those on the card stay there, …"
+// DownloadsLeaveCardForCardQuestion says "The SD card or USB drive your downloads are on isn't in. Keep new downloads on {card} from now on? Those on it stay t…"
 // in the language the app shows.
 //
-// The question before the downloads are kept on this device, on a phone, a
-// tablet or a TV, while the SD card they were kept on isn't in. Its title
-// is downloadsMoveTitle, its button downloadsMove.
-func DownloadsLeaveCardQuestion() string { return In(i18n.Locale()).DownloadsLeaveCardQuestion() }
+// The question before new downloads are kept on another SD card or USB
+// drive, {card}, as Android names it ("SanDisk SD card"), while the one the
+// downloads were kept on isn't in. Its title is downloadsMoveTitle, its
+// button downloadsMove.
+func DownloadsLeaveCardForCardQuestion(card string) string {
+	return In(i18n.Locale()).DownloadsLeaveCardForCardQuestion(card)
+}
 
-// DownloadsLeaveCardQuestion says "The SD card your downloads are on isn't in. Keep downloads on this device from now on? Those on the card stay there, …"
+// DownloadsLeaveCardForCardQuestion says "The SD card or USB drive your downloads are on isn't in. Keep new downloads on {card} from now on? Those on it stay t…"
 // in the language of msgs.
 //
-// The question before the downloads are kept on this device, on a phone, a
-// tablet or a TV, while the SD card they were kept on isn't in. Its title
-// is downloadsMoveTitle, its button downloadsMove.
+// The question before new downloads are kept on another SD card or USB
+// drive, {card}, as Android names it ("SanDisk SD card"), while the one the
+// downloads were kept on isn't in. Its title is downloadsMoveTitle, its
+// button downloadsMove.
+func (msgs Messages) DownloadsLeaveCardForCardQuestion(card string) string {
+	return Catalog.Format(msgs.locale, "downloadsLeaveCardForCardQuestion", map[string]any{"card": card})
+}
+
+// DownloadsLeaveCardQuestion says "The SD card or USB drive your downloads are on isn't in. Keep new downloads on this device from now on? Those on it s…"
+// in the language the app shows.
+//
+// The question before new downloads are kept on this device, on a phone, a
+// tablet or a TV, while the SD card or USB drive the downloads were kept on
+// isn't in. Its title is downloadsMoveTitle, its button downloadsMove.
+func DownloadsLeaveCardQuestion() string { return In(i18n.Locale()).DownloadsLeaveCardQuestion() }
+
+// DownloadsLeaveCardQuestion says "The SD card or USB drive your downloads are on isn't in. Keep new downloads on this device from now on? Those on it s…"
+// in the language of msgs.
+//
+// The question before new downloads are kept on this device, on a phone, a
+// tablet or a TV, while the SD card or USB drive the downloads were kept on
+// isn't in. Its title is downloadsMoveTitle, its button downloadsMove.
 func (msgs Messages) DownloadsLeaveCardQuestion() string {
 	return Catalog.Format(msgs.locale, "downloadsLeaveCardQuestion", nil)
 }
@@ -17744,6 +17788,40 @@ func DownloadsMovedToDevice() string { return In(i18n.Locale()).DownloadsMovedTo
 // tablet's or TV's own storage, or are kept there from now on.
 func (msgs Messages) DownloadsMovedToDevice() string {
 	return Catalog.Format(msgs.locale, "downloadsMovedToDevice", nil)
+}
+
+// DownloadsNewOnCard says "New downloads go to {card}"
+// in the language the app shows.
+//
+// A toast once the user chose to keep downloads on another SD card or USB
+// drive, {card}, as Android names it, while the one they were on isn't in:
+// those stay on it.
+func DownloadsNewOnCard(card string) string { return In(i18n.Locale()).DownloadsNewOnCard(card) }
+
+// DownloadsNewOnCard says "New downloads go to {card}"
+// in the language of msgs.
+//
+// A toast once the user chose to keep downloads on another SD card or USB
+// drive, {card}, as Android names it, while the one they were on isn't in:
+// those stay on it.
+func (msgs Messages) DownloadsNewOnCard(card string) string {
+	return Catalog.Format(msgs.locale, "downloadsNewOnCard", map[string]any{"card": card})
+}
+
+// DownloadsNewOnDevice says "New downloads go to this device"
+// in the language the app shows.
+//
+// A toast once the user chose to keep downloads on this device while the SD
+// card or USB drive they were on isn't in: those stay on it.
+func DownloadsNewOnDevice() string { return In(i18n.Locale()).DownloadsNewOnDevice() }
+
+// DownloadsNewOnDevice says "New downloads go to this device"
+// in the language of msgs.
+//
+// A toast once the user chose to keep downloads on this device while the SD
+// card or USB drive they were on isn't in: those stay on it.
+func (msgs Messages) DownloadsNewOnDevice() string {
+	return Catalog.Format(msgs.locale, "downloadsNewOnDevice", nil)
 }
 
 // DownloadsNoFolder says "MixMusic keeps no downloads here"

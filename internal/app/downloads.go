@@ -34,8 +34,8 @@ func (a *App) openDownloads(folder string) {
 		Avoid: []string{filepath.Join(a.opts.CacheDir, "audio"), filepath.Join(a.opts.CacheDir, "artwork")}, AvoidFunc: a.downloadsAvoid, Exists: chosen,
 		// What's asked for while an SD card that holds them is out waits
 		// on the device (#1440).
-		Pending: filepath.Join(a.opts.DataDir, "downloads-waiting.json"),
-		Hides:   a.hidesExplicit, Done: a.downloadDone, Language: a.audioLanguage}
+		Pending: filepath.Join(a.opts.DataDir, "downloads-waiting.json"), Default: a.defaultDownloads(),
+		Hides: a.hidesExplicit, Done: a.downloadDone, Language: a.audioLanguage}
 	a.downloads = downloads.Open(folder, o)
 	a.proxy.Kept = a.downloads
 	a.watchDownloads(a.downloads)

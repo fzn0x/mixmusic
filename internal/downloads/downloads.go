@@ -66,6 +66,9 @@ type Options struct {
 	// Exists is set for a folder the user chose, which Open doesn't make
 	// when it's missing: it waits for it, as for a drive plugged in again.
 	Exists bool
+	// Default is the folder the downloads are in unless the user chose
+	// another, which Status.Chosen tells them from.
+	Default string
 	// Pending, when set, is a file on this device that keeps the tracks
 	// asked for while the folder is away, as on an SD card taken out,
 	// until it's back: a restart meanwhile loses none of them (#1440).

@@ -5222,7 +5222,7 @@ func (msgs Messages) AsioOutputs() string {
 // in the language the app shows.
 //
 // On Windows, under the title of the Outputs row (asioOutputs), for an ASIO
-// driver with more than two outputs. {device} is the driver's name.
+// driver with four outputs or more. {device} is the driver's name.
 func AsioOutputsDescription(device string) string {
 	return In(i18n.Locale()).AsioOutputsDescription(device)
 }
@@ -5231,7 +5231,7 @@ func AsioOutputsDescription(device string) string {
 // in the language of msgs.
 //
 // On Windows, under the title of the Outputs row (asioOutputs), for an ASIO
-// driver with more than two outputs. {device} is the driver's name.
+// driver with four outputs or more. {device} is the driver's name.
 func (msgs Messages) AsioOutputsDescription(device string) string {
 	return Catalog.Format(msgs.locale, "asioOutputsDescription", map[string]any{"device": device})
 }

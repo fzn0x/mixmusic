@@ -1452,7 +1452,7 @@
   },
   "asioOutputsDescription": "The two outputs of {device} the music plays on, left and right. An interface may have its headphones on outputs 3 and 4.",
   "@asioOutputsDescription": {
-    "description": "On Windows, under the title of the Outputs row (asioOutputs), for an ASIO driver with more than two outputs. {device} is the driver's name.",
+    "description": "On Windows, under the title of the Outputs row (asioOutputs), for an ASIO driver with four outputs or more. {device} is the driver's name.",
     "placeholders": {
       "device": {
         "type": "String",

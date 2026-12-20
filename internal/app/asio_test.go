@@ -4,6 +4,7 @@ import (
 	"context"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/fzn0x/mixmusic/internal/audio"
 	"github.com/fzn0x/mixmusic/internal/audio/output"
@@ -105,8 +106,13 @@ func TestASIONote(t *testing.T) {
 		want = locales.OutputGone("Old interface")
 	}
 	for _, w := range []string{want, locales.OutputBack("Old interface")} {
-		if got := <-notes; got != w {
-			t.Errorf("note %q, want %q", got, w)
+		select {
+		case got := <-notes:
+			if got != w {
+				t.Errorf("note %q, want %q", got, w)
+			}
+		case <-time.After(5 * time.Second):
+			t.Fatalf("no note, want %q", w)
 		}
 	}
 }

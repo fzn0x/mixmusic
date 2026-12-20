@@ -129,9 +129,14 @@ func TestDownloadPlaces(t *testing.T) {
 		t.Errorf("without a card: %+v", places)
 	}
 	// A computer, an iPhone or an iPad has no cards to read.
-	a.opts.Cards = nil
-	if places := d.Places(); places != nil {
-		t.Errorf("on %s: %+v", "a computer", places)
+	dir := t.TempDir()
+	computer, err := New(Options{DataDir: filepath.Join(dir, "data"), CacheDir: filepath.Join(dir, "cache"), Builtin: builtin.FS})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { computer.downloads.Close() })
+	if places := (&Downloads{computer}).Places(); places != nil {
+		t.Errorf("on a computer: %+v", places)
 	}
 }
 

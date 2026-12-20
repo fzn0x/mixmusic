@@ -120,10 +120,11 @@ func downloadMoveError(err error) string {
 		return locales.DownloadsMoveIntoTheirs()
 	case errors.Is(err, downloads.ErrCacheFolder):
 		return locales.DownloadsMoveCacheFolder()
+	case errors.Is(err, app.ErrCardWent):
+		// Before the write error an eject leaves as it lands.
+		return locales.DownloadsMoveCardWent()
 	case errors.As(err, &write):
 		return locales.DownloadsMoveCantWrite(write.Folder, errorText(write.Err))
-	case errors.Is(err, app.ErrCardWent):
-		return locales.DownloadsMoveCardWent()
 	case errors.As(err, &room):
 		return locales.DownloadsMoveNoRoom(byteSize(room.Free), byteSize(room.Need))
 	}

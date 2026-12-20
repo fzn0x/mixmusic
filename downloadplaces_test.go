@@ -232,3 +232,13 @@ func TestCacheMoveCardWent(t *testing.T) {
 		t.Errorf("cacheMoveError = %q", got)
 	}
 }
+
+// TestDownloadsMoveCardWent says the card went for a move of the downloads
+// an eject stopped, though it landed as the move checked the folder it
+// writes to (#1440).
+func TestDownloadsMoveCardWent(t *testing.T) {
+	write := &downloads.WriteError{Folder: filepath.Join("storage", "1234-ABCD", "downloads"), Err: os.ErrNotExist}
+	if got := downloadMoveError(fmt.Errorf("%w: %w", app.ErrCardWent, write)); got != locales.DownloadsMoveCardWent() {
+		t.Errorf("downloadMoveError = %q", got)
+	}
+}

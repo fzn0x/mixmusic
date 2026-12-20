@@ -361,7 +361,7 @@ type NoRoomError struct {
 }
 
 func (e *NoRoomError) Error() string {
-	return fmt.Sprintf("there isn't room for the downloads: %d bytes free, and they take %d", e.Free, e.Need)
+	return fmt.Sprintf("there isn't room for the downloads: %d bytes free, and they need %d", e.Free, e.Need)
 }
 
 // errPlaceAway is why the downloads can't move to a card that isn't in.
@@ -384,7 +384,7 @@ func (d *Downloads) MoveTo(ctx context.Context, p DownloadPlace, progress func(d
 			bytes, _ := a.cache.Usage()
 			need += bytes
 		}
-		// The room they take is said with the room a move leaves.
+		// The room they need is said with the room a move leaves.
 		if free, err := s.Free(p.Folder); err == nil && need+cardSpare > free {
 			return "", &NoRoomError{Place: p, Free: free, Need: need + cardSpare}
 		}

@@ -5461,9 +5461,9 @@
   "@downloadsMoveNoDownloads": {
     "description": "Why the downloads didn't move: it goes in the {error} of downloadsMoveFailed."
   },
-  "downloadsMoveNoRoom": "there isn't room for them: {free} free, and they take {size}",
+  "downloadsMoveNoRoom": "there isn't room for them: {free} free, and they need {size}",
   "@downloadsMoveNoRoom": {
-    "description": "Why the downloads didn't move to an SD card or back to the device: it goes in the {error} of downloadsMoveFailed. {free} and {size} are sizes, as 1.2 GB.",
+    "description": "Why the downloads didn't move to an SD card or back to the device: it goes in the {error} of downloadsMoveFailed. {free} and {size} are sizes, as 1.2 GB. {size} is the room the move needs: the downloads, the offline cache when it's merged with them, and some room left free beside them.",
     "placeholders": {
       "free": {
         "type": "String"
@@ -5535,7 +5535,7 @@
   },
   "downloadsMovedToDevice": "The downloads are on this device now",
   "@downloadsMovedToDevice": {
-    "description": "A toast once the downloads moved from an SD card back to the phone's, tablet's or TV's own storage, or are kept there from now on."
+    "description": "A toast once the downloads moved from an SD card or a USB drive back to the phone's, tablet's or TV's own storage."
   },
   "downloadsNewOnCard": "New downloads go to {card}",
   "@downloadsNewOnCard": {

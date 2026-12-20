@@ -17684,22 +17684,24 @@ func (msgs Messages) DownloadsMoveNoDownloads() string {
 	return Catalog.Format(msgs.locale, "downloadsMoveNoDownloads", nil)
 }
 
-// DownloadsMoveNoRoom says "there isn't room for them: {free} free, and they take {size}"
+// DownloadsMoveNoRoom says "there isn't room for them: {free} free, and they need {size}"
 // in the language the app shows.
 //
 // Why the downloads didn't move to an SD card or back to the device: it
 // goes in the {error} of downloadsMoveFailed. {free} and {size} are sizes,
-// as 1.2 GB.
+// as 1.2 GB. {size} is the room the move needs: the downloads, the offline
+// cache when it's merged with them, and some room left free beside them.
 func DownloadsMoveNoRoom(free string, size string) string {
 	return In(i18n.Locale()).DownloadsMoveNoRoom(free, size)
 }
 
-// DownloadsMoveNoRoom says "there isn't room for them: {free} free, and they take {size}"
+// DownloadsMoveNoRoom says "there isn't room for them: {free} free, and they need {size}"
 // in the language of msgs.
 //
 // Why the downloads didn't move to an SD card or back to the device: it
 // goes in the {error} of downloadsMoveFailed. {free} and {size} are sizes,
-// as 1.2 GB.
+// as 1.2 GB. {size} is the room the move needs: the downloads, the offline
+// cache when it's merged with them, and some room left free beside them.
 func (msgs Messages) DownloadsMoveNoRoom(free string, size string) string {
 	return Catalog.Format(msgs.locale, "downloadsMoveNoRoom", map[string]any{"free": free, "size": size})
 }
@@ -17819,15 +17821,15 @@ func (msgs Messages) DownloadsMovedToCard(card string) string {
 // DownloadsMovedToDevice says "The downloads are on this device now"
 // in the language the app shows.
 //
-// A toast once the downloads moved from an SD card back to the phone's,
-// tablet's or TV's own storage, or are kept there from now on.
+// A toast once the downloads moved from an SD card or a USB drive back to
+// the phone's, tablet's or TV's own storage.
 func DownloadsMovedToDevice() string { return In(i18n.Locale()).DownloadsMovedToDevice() }
 
 // DownloadsMovedToDevice says "The downloads are on this device now"
 // in the language of msgs.
 //
-// A toast once the downloads moved from an SD card back to the phone's,
-// tablet's or TV's own storage, or are kept there from now on.
+// A toast once the downloads moved from an SD card or a USB drive back to
+// the phone's, tablet's or TV's own storage.
 func (msgs Messages) DownloadsMovedToDevice() string {
 	return Catalog.Format(msgs.locale, "downloadsMovedToDevice", nil)
 }

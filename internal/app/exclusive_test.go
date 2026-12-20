@@ -49,6 +49,19 @@ func TestExclusiveFromSettings(t *testing.T) {
 	}
 }
 
+// outputSettled waits for the output's work asked for so far to end: it
+// tells the windows once more as it ran, beside the settings that asked
+// for it (outputwork.go).
+func outputSettled(t *testing.T, a *App) {
+	t.Helper()
+	until(t, "the output's work to end", func() bool {
+		w := &a.output.work
+		w.mu.Lock()
+		defer w.mu.Unlock()
+		return !w.running && w.next == nil
+	})
+}
+
 // TestOutputMode hears how an output that asked for the device to itself
 // plays: the engine hears it, and the windows, once for each change; a
 // mode of a device chosen before is the engine's alone; and choosing
@@ -65,6 +78,7 @@ func TestOutputMode(t *testing.T) {
 	if _, err := (&Preferences{a}).Set(st); err != nil {
 		t.Fatal(err)
 	}
+	outputSettled(t, a)
 	var mu sync.Mutex
 	told, played := 0, []audio.Played{}
 	defer a.OnExclusive(func() { mu.Lock(); told++; mu.Unlock() })()

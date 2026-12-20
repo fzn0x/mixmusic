@@ -1394,7 +1394,7 @@
       },
       "error": {
         "type": "String",
-        "example": "output: ASIO: the driver's init failed: no device found"
+        "example": "init: no device found"
       }
     }
   },
@@ -1484,7 +1484,7 @@
   },
   "asioStopped": "{device} stopped playing, or stopped answering.",
   "@asioStopped": {
-    "description": "On Windows, why MixMusic doesn't play through the ASIO driver chosen, which stopped asking for sound, hung, or kept asking to start again, followed by asioFallback.",
+    "description": "On Windows, why MixMusic doesn't play through the ASIO driver chosen, which stopped asking for sound, hung, kept asking to start again, or is held by another stream of MixMusic's, followed by asioFallback.",
     "placeholders": {
       "device": {
         "type": "String",

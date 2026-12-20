@@ -5278,16 +5278,16 @@ func (msgs Messages) AsioPair(first int, second int) string {
 // in the language the app shows.
 //
 // On Windows, why MixMusic doesn't play through the ASIO driver chosen,
-// which stopped asking for sound, hung, or kept asking to start again,
-// followed by asioFallback.
+// which stopped asking for sound, hung, kept asking to start again, or is
+// held by another stream of MixMusic's, followed by asioFallback.
 func AsioStopped(device string) string { return In(i18n.Locale()).AsioStopped(device) }
 
 // AsioStopped says "{device} stopped playing, or stopped answering."
 // in the language of msgs.
 //
 // On Windows, why MixMusic doesn't play through the ASIO driver chosen,
-// which stopped asking for sound, hung, or kept asking to start again,
-// followed by asioFallback.
+// which stopped asking for sound, hung, kept asking to start again, or is
+// held by another stream of MixMusic's, followed by asioFallback.
 func (msgs Messages) AsioStopped(device string) string {
 	return Catalog.Format(msgs.locale, "asioStopped", map[string]any{"device": device})
 }

@@ -1,9 +1,12 @@
 package app
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"io"
 	"io/fs"
+	"os"
 	"path"
 	"slices"
 	"strings"
@@ -14,6 +17,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/blockfile"
 	"github.com/fzn0x/mixmusic/internal/localfiles"
+	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/smb"
 	"github.com/fzn0x/mixmusic/locales"
@@ -348,5 +352,83 @@ func TestSMBSharePassword(t *testing.T) {
 	f.mu.Unlock()
 	if err := l.SetSharePassword(shareCtx(t), n.ID, "sesame"); ErrorWords(err) != locales.ErrorShareUnencrypted("nas.local") {
 		t.Errorf("a server off the local network unencrypted: %q", ErrorWords(err))
+	}
+}
+
+// TestSMBSharePlays plays a track of an SMB share from the share, read in
+// blocks, and keeps the file read whole in the offline cache, as it is on
+// the share, so that it plays once the share no longer answers; a file
+// gone from the share shows as missing.
+func TestSMBSharePlays(t *testing.T) {
+	a, _, f := smbApp(t)
+	flacData := testFLAC(t)
+	f.files["Gulls/04 Spring Rain.flac"] = flacData
+	l := &LocalFiles{a}
+	a.startLocalFiles()
+	n, err := l.AddShare(shareCtx(t), "smb://nas.local/music", "alice", "sesame")
+	if err != nil {
+		t.Fatal(err)
+	}
+	keepShare(t, a, n, "04 Spring Rain")
+	gulls, spring := shareTrack(t, a, "03 Gulls at Noon"), shareTrack(t, a, "04 Spring Rain")
+	_, springNative, _ := media.ParseID(spring.ID)
+	ctx := shareCtx(t)
+	p := &Player{a}
+	src, err := p.Prepare(ctx, gulls)
+	if err != nil || src.Cached || !strings.Contains(src.URL, "share/") {
+		t.Fatalf("Prepare = %+v, %v", src, err)
+	}
+	r, err := a.openNative(ctx, src.URL, func() bool { return false })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if l, ok := r.(interface{ Local() bool }); ok && l.Local() {
+		t.Error("the share's audio is the computer's")
+	}
+	got, err := io.ReadAll(r)
+	r.Close()
+	if err != nil || !bytes.Equal(got, flacData) {
+		t.Fatalf("read %d bytes of %d, %v", len(got), len(flacData), err)
+	}
+	e, _ := a.shareEntry(gulls.ID)
+	cached, _, ok := a.cache.Find(shareCacheKey(e))
+	if !ok || !a.shareCached(gulls.ID) {
+		t.Fatal("the file read whole isn't in the offline cache")
+	}
+	if data, err := os.ReadFile(cached); err != nil || !bytes.Equal(data, flacData) {
+		t.Errorf("the cache keeps %d bytes, %v", len(data), err)
+	}
+
+	// The share doesn't answer: the cached track plays from the cache.
+	f.mu.Lock()
+	f.fail = &smb.ConnError{Err: errors.New("reset")}
+	f.mu.Unlock()
+	scanned(t, a)
+	reads := f.reads.Load()
+	src, err = p.Prepare(ctx, gulls)
+	if err != nil || !src.Cached {
+		t.Fatalf("Prepare of the cached track = %+v, %v", src, err)
+	}
+	r, err = a.openNative(ctx, src.URL, func() bool { return false })
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, _ = io.ReadAll(r)
+	r.Close()
+	if !bytes.Equal(got, flacData) || f.reads.Load() != reads {
+		t.Errorf("the cached track read %d bytes, with %d reads of the share", len(got), f.reads.Load()-reads)
+	}
+
+	// A file gone from the share since the scan shows as missing once
+	// played.
+	f.mu.Lock()
+	f.fail = nil
+	delete(f.files, "Gulls/04 Spring Rain.flac")
+	f.mu.Unlock()
+	if _, err := a.openNative(ctx, schemeURL(streamScheme)+strings.TrimPrefix(sharePath, "/")+springNative, func() bool { return false }); ErrorWords(err) != locales.ErrorShareFileMissing() {
+		t.Errorf("a file gone = %q", ErrorWords(err))
+	}
+	if !l.Missing(spring.ID) {
+		t.Error("the file gone isn't missing")
 	}
 }

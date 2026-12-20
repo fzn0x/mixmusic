@@ -8,7 +8,7 @@ import (
 )
 
 // TestAboutSaysGPLBuild checks that Settings › About says a build under the
-// GPL, version 3, as a whole, as for Windows on x64, is so (#928), and
+// GPL, version 3, as a whole, as for Windows, is so (#928), and
 // names the ASIO SDK's notice in the language shown; a phone, never such a
 // build, keeps its own words.
 func TestAboutSaysGPLBuild(t *testing.T) {

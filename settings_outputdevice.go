@@ -13,7 +13,7 @@ func init() { addSettings(soundRows, 5, (*shell).outputDeviceRow) }
 
 // outputDeviceRow chooses the device MixMusic's own player plays on, in
 // Settings › Playback › Sound: the system's default, or a device by name,
-// or, on Windows on x64, an ASIO driver, which the section then sets up
+// or, on Windows, an ASIO driver, which the section then sets up
 // under it, with Steinberg's logo (asio.go): while it offers them, a
 // search that finds the row finds them too. A phone shows it while a USB
 // DAC is plugged in, or chosen, which Android 14 and later play to

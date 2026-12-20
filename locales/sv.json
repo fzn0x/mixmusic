@@ -16,6 +16,7 @@
   "aboutNoticeMp3": "go-mp3, som avkodar MP3-ljud",
   "aboutNoticeOpus": "libopus, som avkodar Opus-ljud",
   "aboutNoticePinyin": "pinyin-data och phrase-pinyin-data, uttalen av kinesiska tecken och ord i pinyin",
+  "aboutNoticeSmb": "go-smb2, som läser nätverksmappar över SMB",
   "aboutNoticeSponsorBlock": "SponsorBlocks data, de delar av videor som MixMusic hoppar över",
   "aboutNoticeUnihan": "Unihan, vars uttal av kinesiska tecken skriver kinesiska låttexter i pinyin",
   "aboutNoticeVorbis": "jfreymuth/vorbis, som avkodar Vorbis-ljud",

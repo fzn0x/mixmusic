@@ -16,6 +16,7 @@
   "aboutNoticeMp3": "go-mp3, שמפענח שמע MP3",
   "aboutNoticeOpus": "libopus, שמפענח שמע Opus",
   "aboutNoticePinyin": "pinyin-data ו-phrase-pinyin-data, הגייה בפיניין של תווים ומילים בסינית",
+  "aboutNoticeSmb": "go-smb2, שקורא את תיקיות הרשת דרך SMB",
   "aboutNoticeSponsorBlock": "הנתונים של SponsorBlock, קטעי הסרטונים ש-MixMusic מדלגת עליהם",
   "aboutNoticeUnihan": "Unihan, שההגייה שלו של תווים סיניים כותבת מילות שירים בסינית בפיניין",
   "aboutNoticeVorbis": "jfreymuth/vorbis, שמפענח שמע Vorbis",

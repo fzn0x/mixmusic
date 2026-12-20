@@ -16,6 +16,7 @@
   "aboutNoticeMp3": "go-mp3, que decodifica áudio MP3",
   "aboutNoticeOpus": "libopus, que decodifica áudio Opus",
   "aboutNoticePinyin": "pinyin-data e phrase-pinyin-data, as leituras de caracteres e palavras chinesas em pinyin",
+  "aboutNoticeSmb": "go-smb2, que lê pastas de rede via SMB",
   "aboutNoticeSponsorBlock": "Os dados do SponsorBlock, as partes de vídeos que o MixMusic pula",
   "aboutNoticeUnihan": "Unihan, cujas leituras de caracteres chineses escrevem letras em chinês em pinyin",
   "aboutNoticeVorbis": "jfreymuth/vorbis, que decodifica áudio Vorbis",

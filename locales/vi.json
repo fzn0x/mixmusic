@@ -16,6 +16,7 @@
   "aboutNoticeMp3": "go-mp3, thư viện giải mã âm thanh MP3",
   "aboutNoticeOpus": "libopus, thư viện giải mã âm thanh Opus",
   "aboutNoticePinyin": "pinyin-data và phrase-pinyin-data, cách đọc chữ và từ tiếng Trung bằng pinyin",
+  "aboutNoticeSmb": "go-smb2, thư viện đọc thư mục mạng qua SMB",
   "aboutNoticeSponsorBlock": "Dữ liệu của SponsorBlock, các đoạn video mà MixMusic bỏ qua",
   "aboutNoticeUnihan": "Unihan, có cách đọc chữ Hán dùng để viết lời bài hát tiếng Trung bằng pinyin",
   "aboutNoticeVorbis": "jfreymuth/vorbis, thư viện giải mã âm thanh Vorbis",

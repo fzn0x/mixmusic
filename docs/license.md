@@ -76,6 +76,7 @@ package is under the GPL, version 3 only, never the MIT license, as
 | kagome, which reads kanji for romaji | a Go module, by ikawaha | MIT | [internal/romaji/LICENSE.kagome](../internal/romaji/LICENSE.kagome) |
 | go-mp3, which decodes MP3 files | a Go module, by Hajime Hoshi and its authors | Apache 2.0 | [internal/audio/LICENSE.go-mp3](../internal/audio/LICENSE.go-mp3) |
 | jfreymuth/vorbis, which decodes Vorbis files | a Go module, by Johann Freymuth | MIT | [internal/audio/LICENSE.vorbis](../internal/audio/LICENSE.vorbis) |
+| go-smb2, which reads network folders over SMB | a Go module, by Hiroshi Ioka, in oiweiwei's fork, go-smb2.fork | BSD 2-Clause | [internal/smb/LICENSE.go-smb2](../internal/smb/LICENSE.go-smb2) |
 | The IPA dictionary, downloaded the first time you turn romaji on | kagome-dict's, made from mecab-ipadic 2.7.0-20070801 | MIT for kagome-dict, and the notice of mecab-ipadic | [LICENSE.kagome-dict](../internal/romaji/LICENSE.kagome-dict), [NOTICE.ipadic](../internal/romaji/NOTICE.ipadic) |
 | Selawik, the interface's face | by Microsoft | SIL Open Font License 1.1 | [fonts/OFL.txt](../fonts/OFL.txt) |
 | Quicksand, the Mochi theme's face | by Andrew Paglinawan | SIL Open Font License 1.1 | [fonts/quicksand-OFL.txt](../fonts/quicksand-OFL.txt) |
@@ -83,8 +84,9 @@ package is under the GPL, version 3 only, never the MIT license, as
 | Archivo, the Walnut themes' headings | by Omnibus-Type | SIL Open Font License 1.1 | [fonts/archivo-OFL.txt](../fonts/archivo-OFL.txt) |
 
 The Go modules MixMusic is built with keep their own licences: MyGo and
-Sobek under MIT, purego under Apache 2.0, and golang.org/x/image and
-golang.org/x/text under Go's BSD license. [go.mod](../go.mod) lists them
+Sobek under MIT, purego under Apache 2.0, and golang.org/x/image,
+golang.org/x/text, golang.org/x/crypto and geoffgarside/ber under Go's BSD
+license. [go.mod](../go.mod) lists them
 all.
 
 Copies of MixMusic must keep these notices, as the licences ask:

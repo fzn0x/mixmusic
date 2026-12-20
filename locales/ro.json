@@ -16,6 +16,7 @@
   "aboutNoticeMp3": "go-mp3, care decodează audio MP3",
   "aboutNoticeOpus": "libopus, care decodează audio Opus",
   "aboutNoticePinyin": "pinyin-data și phrase-pinyin-data, citirile caracterelor și cuvintelor chinezești în pinyin",
+  "aboutNoticeSmb": "go-smb2, care citește folderele de rețea prin SMB",
   "aboutNoticeSponsorBlock": "Datele SponsorBlock, părțile videoclipurilor pe care MixMusic le sare",
   "aboutNoticeUnihan": "Unihan, ale cărui citiri ale caracterelor chinezești scriu versurile chinezești în pinyin",
   "aboutNoticeVorbis": "jfreymuth/vorbis, care decodează audio Vorbis",

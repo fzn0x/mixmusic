@@ -16,6 +16,7 @@
   "aboutNoticeMp3": "go-mp3, dekoduojantis MP3 garsą",
   "aboutNoticeOpus": "libopus, dekoduojantis Opus garsą",
   "aboutNoticePinyin": "pinyin-data ir phrase-pinyin-data, kinų rašmenų ir žodžių tarimas pinyin",
+  "aboutNoticeSmb": "go-smb2, skaitantis tinklo aplankus per SMB",
   "aboutNoticeSponsorBlock": "SponsorBlock duomenys, vaizdo įrašų dalys, kurias MixMusic praleidžia",
   "aboutNoticeUnihan": "Unihan, kurio kinų rašmenų tarimas leidžia rašyti kinų dainos žodžius pinyin",
   "aboutNoticeVorbis": "jfreymuth/vorbis, dekoduojantis Vorbis garsą",

@@ -16,6 +16,7 @@
   "aboutNoticeMp3": "go-mp3, joka purkaa MP3-äänen",
   "aboutNoticeOpus": "libopus, joka purkaa Opus-äänen",
   "aboutNoticePinyin": "pinyin-data ja phrase-pinyin-data, kiinalaisten merkkien ja sanojen lukutavat pinyininä",
+  "aboutNoticeSmb": "go-smb2, joka lukee verkkokansiot SMB:n kautta",
   "aboutNoticeSponsorBlock": "SponsorBlockin data, eli videoiden osat, jotka MixMusic ohittaa",
   "aboutNoticeUnihan": "Unihan, jonka kiinalaisten merkkien lukutavoilla kiinankieliset sanoitukset kirjoitetaan pinyinillä",
   "aboutNoticeVorbis": "jfreymuth/vorbis, joka purkaa Vorbis-äänen",

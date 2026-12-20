@@ -16,6 +16,7 @@
   "aboutNoticeMp3": "go-mp3, ktorý dekóduje zvuk MP3",
   "aboutNoticeOpus": "libopus, ktorý dekóduje zvuk Opus",
   "aboutNoticePinyin": "pinyin-data a phrase-pinyin-data, čítania čínskych znakov a slov v pinyine",
+  "aboutNoticeSmb": "go-smb2, ktorý číta sieťové priečinky cez SMB",
   "aboutNoticeSponsorBlock": "Údaje SponsorBlock, časti videí, ktoré MixMusic preskakuje",
   "aboutNoticeUnihan": "Unihan, ktorého čítania čínskych znakov zapisujú čínske texty v pinyine",
   "aboutNoticeVorbis": "jfreymuth/vorbis, ktorý dekóduje zvuk Vorbis",

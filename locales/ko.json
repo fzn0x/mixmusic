@@ -16,6 +16,7 @@
   "aboutNoticeMp3": "go-mp3, MP3 오디오를 디코딩합니다",
   "aboutNoticeOpus": "libopus, Opus 오디오를 디코딩합니다",
   "aboutNoticePinyin": "pinyin-data 및 phrase-pinyin-data, 한자와 단어의 병음 읽기",
+  "aboutNoticeSmb": "go-smb2, SMB로 네트워크 폴더를 읽습니다",
   "aboutNoticeSponsorBlock": "SponsorBlock의 데이터, MixMusic이 건너뛰는 동영상 구간",
   "aboutNoticeUnihan": "Unihan, 한자의 읽기로 중국어 가사를 병음으로 표시합니다",
   "aboutNoticeVorbis": "jfreymuth/vorbis, Vorbis 오디오를 디코딩합니다",

@@ -16,6 +16,7 @@
   "aboutNoticeMp3": "go-mp3, რომელიც MP3 აუდიოს დეკოდირებას ახდენს",
   "aboutNoticeOpus": "libopus, რომელიც Opus აუდიოს დეკოდირებას ახდენს",
   "aboutNoticePinyin": "pinyin-data და phrase-pinyin-data, ჩინური იეროგლიფებისა და სიტყვების წაკითხვა პინიინით",
+  "aboutNoticeSmb": "go-smb2, რომელიც ქსელურ საქაღალდეებს SMB-ით კითხულობს",
   "aboutNoticeSponsorBlock": "SponsorBlock-ის მონაცემები, ვიდეოების ნაწილები, რომლებსაც MixMusic გამოტოვებს",
   "aboutNoticeUnihan": "Unihan, რომლის ჩინური იეროგლიფების წაკითხვებით ჩინური ტექსტები პინიინით იწერება",
   "aboutNoticeVorbis": "jfreymuth/vorbis, რომელიც Vorbis აუდიოს დეკოდირებას ახდენს",

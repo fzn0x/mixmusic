@@ -16,6 +16,7 @@
   "aboutNoticeMp3": "go-mp3, MP3 аудиосын декодтайды",
   "aboutNoticeOpus": "libopus, Opus дыбысын декодтайды",
   "aboutNoticePinyin": "pinyin-data және phrase-pinyin-data, қытай иероглифтері мен сөздерінің пиньинь оқылуы",
+  "aboutNoticeSmb": "go-smb2, SMB арқылы желілік қалталарды оқиды",
   "aboutNoticeSponsorBlock": "SponsorBlock деректері, MixMusic өткізіп жіберетін бейне бөліктері",
   "aboutNoticeUnihan": "Unihan, оның иероглиф оқылымдары қытай ән мәтінін пиньинмен жазады",
   "aboutNoticeVorbis": "jfreymuth/vorbis, Vorbis аудиосын декодтайды",

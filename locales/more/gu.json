@@ -16,6 +16,7 @@
   "aboutNoticeMp3": "go-mp3, જે MP3 ઑડિયો ડીકોડ કરે છે",
   "aboutNoticeOpus": "libopus, જે Opus ઑડિયો ડીકોડ કરે છે",
   "aboutNoticePinyin": "pinyin-data અને phrase-pinyin-data, ચાઇનીઝ અક્ષરો અને શબ્દોનાં પિનયિન ઉચ્ચારણ",
+  "aboutNoticeSmb": "go-smb2, જે SMB દ્વારા નેટવર્ક ફોલ્ડર વાંચે છે",
   "aboutNoticeSponsorBlock": "SponsorBlock નો ડેટા, વીડિયોના એ ભાગો જે MixMusic સ્કિપ કરે છે",
   "aboutNoticeUnihan": "Unihan, જેનાં ચાઇનીઝ અક્ષરોનાં ઉચ્ચારણ ચાઇનીઝ ગીતના શબ્દોને પિનયિનમાં લખે છે",
   "aboutNoticeVorbis": "jfreymuth/vorbis, જે Vorbis ઑડિયો ડીકોડ કરે છે",

@@ -16,6 +16,7 @@
   "aboutNoticeMp3": "go-mp3 ដែលឌិកូដសំឡេង MP3",
   "aboutNoticeOpus": "libopus ដែលឌិកូដសំឡេង Opus",
   "aboutNoticePinyin": "pinyin-data និង phrase-pinyin-data ការអានតួអក្សរ និងពាក្យចិនជា pinyin",
+  "aboutNoticeSmb": "go-smb2 ដែលអានថតបណ្ដាញតាម SMB",
   "aboutNoticeSponsorBlock": "ទិន្នន័យរបស់ SponsorBlock ផ្នែកនៃវីដេអូដែល MixMusic រំលង",
   "aboutNoticeUnihan": "Unihan ដែលការអានតួអក្សរចិនរបស់វាសរសេរទំនុកច្រៀងចិនជា pinyin",
   "aboutNoticeVorbis": "jfreymuth/vorbis ដែលឌិកូដសំឡេង Vorbis",

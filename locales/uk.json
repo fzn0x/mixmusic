@@ -16,6 +16,7 @@
   "aboutNoticeMp3": "go-mp3, що декодує аудіо MP3",
   "aboutNoticeOpus": "libopus, що декодує звук Opus",
   "aboutNoticePinyin": "pinyin-data і phrase-pinyin-data, вимова китайських ієрогліфів і слів у піньїні",
+  "aboutNoticeSmb": "go-smb2, що читає мережеві теки через SMB",
   "aboutNoticeSponsorBlock": "Дані SponsorBlock, фрагменти відео, які MixMusic пропускає",
   "aboutNoticeUnihan": "Unihan, чия вимова китайських ієрогліфів дає змогу записувати китайські тексти пісень піньїнем",
   "aboutNoticeVorbis": "jfreymuth/vorbis, що декодує аудіо Vorbis",

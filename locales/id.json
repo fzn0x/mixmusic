@@ -16,6 +16,7 @@
   "aboutNoticeMp3": "go-mp3, yang mendekode audio MP3",
   "aboutNoticeOpus": "libopus, yang mendekode audio Opus",
   "aboutNoticePinyin": "pinyin-data dan phrase-pinyin-data, cara baca aksara dan kata Mandarin dalam pinyin",
+  "aboutNoticeSmb": "go-smb2, yang membaca folder jaringan lewat SMB",
   "aboutNoticeSponsorBlock": "Data SponsorBlock, bagian video yang dilewati MixMusic",
   "aboutNoticeUnihan": "Unihan, yang cara baca aksara Mandarinnya menulis lirik Mandarin dalam pinyin",
   "aboutNoticeVorbis": "jfreymuth/vorbis, yang mendekode audio Vorbis",

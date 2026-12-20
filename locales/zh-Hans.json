@@ -18,6 +18,7 @@
   "aboutNoticeMp3": "go-mp3，用于解码 MP3 音频",
   "aboutNoticeOpus": "libopus，用于解码 Opus 音频",
   "aboutNoticePinyin": "pinyin-data 和 phrase-pinyin-data，汉字和词语的拼音读音",
+  "aboutNoticeSmb": "go-smb2，用于通过 SMB 读取网络文件夹",
   "aboutNoticeSponsorBlock": "SponsorBlock 的数据，即 MixMusic 跳过的视频片段",
   "aboutNoticeUnihan": "Unihan，用其中汉字的读音为中文歌词标注拼音",
   "aboutNoticeVorbis": "jfreymuth/vorbis，用于解码 Vorbis 音频",

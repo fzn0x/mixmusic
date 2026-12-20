@@ -16,6 +16,7 @@
   "aboutNoticeMp3": "go-mp3, जे MP3 ऑडिओ डीकोड करते",
   "aboutNoticeOpus": "libopus, जे Opus ऑडिओ डीकोड करते",
   "aboutNoticePinyin": "pinyin-data आणि phrase-pinyin-data, चिनी अक्षरांचे आणि शब्दांचे पिनयिनमधील उच्चार",
+  "aboutNoticeSmb": "go-smb2, जे SMB द्वारे नेटवर्क फोल्डर वाचते",
   "aboutNoticeSponsorBlock": "SponsorBlock चा डेटा, व्हिडिओंचे जे भाग MixMusic वगळते",
   "aboutNoticeUnihan": "Unihan, ज्याच्या चिनी अक्षरांच्या उच्चारांमुळे चिनी बोल पिनयिनमध्ये लिहिले जातात",
   "aboutNoticeVorbis": "jfreymuth/vorbis, जे Vorbis ऑडिओ डीकोड करते",

@@ -230,6 +230,28 @@ func (msgs Messages) AboutNoticePinyin() string {
 	return Catalog.Format(msgs.locale, "aboutNoticePinyin", nil)
 }
 
+// AboutNoticeSmb says "go-smb2, which reads network folders over SMB"
+// in the language the app shows.
+//
+// Settings › About › Licenses: the name of the row of go-smb2's
+// license. go-smb2 is the name of the client MixMusic reads the network
+// folders of SMB shares with, over SMB (Settings › Playback › Music on
+// this computer); SMB is a name. Written as the other rows are, as
+// aboutNoticeVorbis "jfreymuth/vorbis, which decodes Vorbis audio".
+func AboutNoticeSmb() string { return In(i18n.Locale()).AboutNoticeSmb() }
+
+// AboutNoticeSmb says "go-smb2, which reads network folders over SMB"
+// in the language of msgs.
+//
+// Settings › About › Licenses: the name of the row of go-smb2's
+// license. go-smb2 is the name of the client MixMusic reads the network
+// folders of SMB shares with, over SMB (Settings › Playback › Music on
+// this computer); SMB is a name. Written as the other rows are, as
+// aboutNoticeVorbis "jfreymuth/vorbis, which decodes Vorbis audio".
+func (msgs Messages) AboutNoticeSmb() string {
+	return Catalog.Format(msgs.locale, "aboutNoticeSmb", nil)
+}
+
 // AboutNoticeSponsorBlock says "SponsorBlock's data, the parts of videos MixMusic skips"
 // in the language the app shows.
 func AboutNoticeSponsorBlock() string { return In(i18n.Locale()).AboutNoticeSponsorBlock() }

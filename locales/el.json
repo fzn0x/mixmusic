@@ -16,6 +16,7 @@
   "aboutNoticeMp3": "go-mp3, που αποκωδικοποιεί ήχο MP3",
   "aboutNoticeOpus": "libopus, που αποκωδικοποιεί ήχο Opus",
   "aboutNoticePinyin": "pinyin-data και phrase-pinyin-data, οι αναγνώσεις των κινεζικών χαρακτήρων και λέξεων σε pinyin",
+  "aboutNoticeSmb": "go-smb2, που διαβάζει φακέλους δικτύου μέσω SMB",
   "aboutNoticeSponsorBlock": "Τα δεδομένα του SponsorBlock, τα μέρη των βίντεο που παραλείπει το MixMusic",
   "aboutNoticeUnihan": "Unihan, του οποίου οι αναγνώσεις των κινεζικών χαρακτήρων γράφουν τους κινεζικούς στίχους σε pinyin",
   "aboutNoticeVorbis": "jfreymuth/vorbis, που αποκωδικοποιεί ήχο Vorbis",

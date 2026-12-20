@@ -16,6 +16,7 @@
   "aboutNoticeMp3": "go-mp3, који декодира MP3 звук",
   "aboutNoticeOpus": "libopus, који декодира Opus звук",
   "aboutNoticePinyin": "pinyin-data и phrase-pinyin-data, читања кинеских знакова и речи у пињину",
+  "aboutNoticeSmb": "go-smb2, који чита мрежне фасцикле преко SMB-а",
   "aboutNoticeSponsorBlock": "Подаци SponsorBlock-а, делови видео снимака које MixMusic прескаче",
   "aboutNoticeUnihan": "Unihan, чија читања кинеских знакова бележе кинеске текстове песама у пињину",
   "aboutNoticeVorbis": "jfreymuth/vorbis, који декодира Vorbis звук",

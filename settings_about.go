@@ -127,6 +127,7 @@ var noticeNames = map[string]func() string{
 	"pinyin-data and phrase-pinyin-data, the readings of Chinese characters and words in pinyin": locales.AboutNoticePinyin,
 	"kagome, which reads the kanji of Japanese lyrics for their romaji":                          locales.AboutNoticeKagome,
 	"The IPA dictionary (mecab-ipadic), which romaji downloads the first time it's turned on":    locales.AboutNoticeIpadic,
+	"go-smb2, which reads network folders over SMB":                                              locales.AboutNoticeSmb,
 }
 
 // noticeName is a notice's name in the language shown, or as it's given.

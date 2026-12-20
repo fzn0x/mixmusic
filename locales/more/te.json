@@ -16,6 +16,7 @@
   "aboutNoticeMp3": "go-mp3, ఇది MP3 ఆడియోను డీకోడ్ చేస్తుంది",
   "aboutNoticeOpus": "libopus, ఇది Opus ఆడియోను డీకోడ్ చేస్తుంది",
   "aboutNoticePinyin": "pinyin-data మరియు phrase-pinyin-data, చైనీస్ అక్షరాలు మరియు పదాల పిన్‌యిన్ ఉచ్చారణలు",
+  "aboutNoticeSmb": "go-smb2, ఇది SMB ద్వారా నెట్‌వర్క్ ఫోల్డర్‌లను చదువుతుంది",
   "aboutNoticeSponsorBlock": "SponsorBlock డేటా, MixMusic స్కిప్ చేసే వీడియోల భాగాలు",
   "aboutNoticeUnihan": "Unihan, దీని చైనీస్ అక్షరాల ఉచ్చారణలు చైనీస్ లిరిక్స్‌ను పిన్‌యిన్‌లో రాస్తాయి",
   "aboutNoticeVorbis": "jfreymuth/vorbis, ఇది Vorbis ఆడియోను డీకోడ్ చేస్తుంది",

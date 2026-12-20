@@ -432,3 +432,14 @@ func TestSMBSharePlays(t *testing.T) {
 		t.Error("the file gone isn't missing")
 	}
 }
+
+// TestSMBNotice shows the license of go-smb2, which the binaries must
+// give, in Settings › About › Licenses.
+func TestSMBNotice(t *testing.T) {
+	for _, n := range (&System{}).Notices() {
+		if strings.HasPrefix(n.Name, "go-smb2") && strings.Contains(n.Text, "Copyright (c) 2016 Hiroshi Ioka") {
+			return
+		}
+	}
+	t.Error("no notice of go-smb2 with its license")
+}

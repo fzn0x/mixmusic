@@ -16,6 +16,7 @@
   "aboutNoticeMp3": "MP3 အသံကို ဒီကုဒ်လုပ်ပေးသော go-mp3",
   "aboutNoticeOpus": "Opus အသံကို ဒီကုဒ်လုပ်ပေးသော libopus",
   "aboutNoticePinyin": "တရုတ်စာလုံးနှင့် စကားလုံးများ၏ pinyin အသံထွက်များဖြစ်သော pinyin-data နှင့် phrase-pinyin-data",
+  "aboutNoticeSmb": "SMB မှတစ်ဆင့် ကွန်ရက်ဖိုင်တွဲများကို ဖတ်ပေးသော go-smb2",
   "aboutNoticeSponsorBlock": "MixMusic ကျော်သွားသော ဗီဒီယိုအပိုင်းများဖြစ်သည့် SponsorBlock ၏ ဒေတာ",
   "aboutNoticeUnihan": "တရုတ်စာလုံးအသံထွက်များဖြင့် တရုတ်သီချင်းစာသားများကို pinyin ဖြင့် ရေးပေးသော Unihan",
   "aboutNoticeVorbis": "Vorbis အသံကို ဒီကုဒ်လုပ်ပေးသော jfreymuth/vorbis",

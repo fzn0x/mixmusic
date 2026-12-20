@@ -16,6 +16,7 @@
   "aboutNoticeMp3": "go-mp3 ซึ่งถอดรหัสเสียง MP3",
   "aboutNoticeOpus": "libopus ซึ่งถอดรหัสเสียง Opus",
   "aboutNoticePinyin": "pinyin-data และ phrase-pinyin-data คือคำอ่านพินอินของอักษรและคำภาษาจีน",
+  "aboutNoticeSmb": "go-smb2 ซึ่งอ่านโฟลเดอร์เครือข่ายผ่าน SMB",
   "aboutNoticeSponsorBlock": "ข้อมูลของ SponsorBlock คือช่วงของวิดีโอที่ MixMusic ข้าม",
   "aboutNoticeUnihan": "Unihan ซึ่งคำอ่านของอักษรจีนใช้เขียนเนื้อเพลงภาษาจีนเป็นพินอิน",
   "aboutNoticeVorbis": "jfreymuth/vorbis ซึ่งถอดรหัสเสียง Vorbis",

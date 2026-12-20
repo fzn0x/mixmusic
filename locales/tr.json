@@ -16,6 +16,7 @@
   "aboutNoticeMp3": "go-mp3, MP3 sesinin kodunu çözer",
   "aboutNoticeOpus": "libopus, Opus sesinin kodunu çözer",
   "aboutNoticePinyin": "pinyin-data ve phrase-pinyin-data, Çince karakterlerin ve sözcüklerin pinyin okunuşları",
+  "aboutNoticeSmb": "go-smb2, ağ klasörlerini SMB üzerinden okur",
   "aboutNoticeSponsorBlock": "SponsorBlock'un verileri, MixMusic'in atladığı video bölümleri",
   "aboutNoticeUnihan": "Unihan, Çince karakter okunuşlarıyla Çince şarkı sözlerini pinyin olarak yazar",
   "aboutNoticeVorbis": "jfreymuth/vorbis, Vorbis sesinin kodunu çözer",

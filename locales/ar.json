@@ -16,6 +16,7 @@
   "aboutNoticeMp3": "go-mp3 الذي يفك ترميز صوت MP3",
   "aboutNoticeOpus": "libopus الذي يفك ترميز صوت Opus",
   "aboutNoticePinyin": "pinyin-data وphrase-pinyin-data، وهما قراءات الحروف والكلمات الصينية بنظام بينيين",
+  "aboutNoticeSmb": "go-smb2 الذي يقرأ مجلدات الشبكة عبر SMB",
   "aboutNoticeSponsorBlock": "بيانات SponsorBlock، وهي أجزاء مقاطع الفيديو التي يتخطاها MixMusic",
   "aboutNoticeUnihan": "Unihan التي تتيح قراءاتها للحروف الصينية كتابة كلمات الأغاني الصينية بنظام بينيين",
   "aboutNoticeVorbis": "jfreymuth/vorbis الذي يفك ترميز صوت Vorbis",

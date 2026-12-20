@@ -16,6 +16,7 @@
   "aboutNoticeMp3": "go-mp3 که صدای MP3 را رمزگشایی می‌کند",
   "aboutNoticeOpus": "libopus که صدای Opus را رمزگشایی می‌کند",
   "aboutNoticePinyin": "pinyin-data و phrase-pinyin-data، خوانش نویسه‌ها و واژه‌های چینی به pinyin",
+  "aboutNoticeSmb": "go-smb2 که پوشه‌های شبکه را از راه SMB می‌خواند",
   "aboutNoticeSponsorBlock": "داده‌های SponsorBlock، بخش‌هایی از ویدیوها که MixMusic رد می‌کند",
   "aboutNoticeUnihan": "Unihan که با خوانش نویسه‌های چینی، متن آهنگ‌های چینی را به pinyin می‌نویسد",
   "aboutNoticeVorbis": "jfreymuth/vorbis که صدای Vorbis را رمزگشایی می‌کند",

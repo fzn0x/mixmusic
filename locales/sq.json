@@ -16,6 +16,7 @@
   "aboutNoticeMp3": "go-mp3, që dekodon audion MP3",
   "aboutNoticeOpus": "libopus, që dekodon audion Opus",
   "aboutNoticePinyin": "pinyin-data dhe phrase-pinyin-data, leximet e shkronjave dhe fjalëve kineze në pinyin",
+  "aboutNoticeSmb": "go-smb2, që lexon dosjet e rrjetit përmes SMB",
   "aboutNoticeSponsorBlock": "Të dhënat e SponsorBlock, pjesët e videove që MixMusic i kalon",
   "aboutNoticeUnihan": "Unihan, leximet e së cilës i shkruajnë tekstet kineze në pinyin",
   "aboutNoticeVorbis": "jfreymuth/vorbis, që dekodon audion Vorbis",

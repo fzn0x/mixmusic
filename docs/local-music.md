@@ -169,9 +169,12 @@ does.
   goes to whatever answers to the server's name: on another network, as a
   café's or a hotel's, a device that answers to the name of your NAS, at
   an address of that network, or one that offers SMB 3.1.1 with
-  encryption, could still receive your user name and that answer. Where
-  that matters, give the share its server's IP address on your network
-  rather than its name, read it as a guest, or reach it through a VPN.
+  encryption, could still receive your user name and that answer. The
+  server's IP address in place of its name stops only a device that
+  answers to the name: on a network that uses the same addresses as
+  yours, as many do, a device there can take that address too. Where that
+  matters, read the share as a guest, or reach it through a VPN, with
+  your network on addresses the networks you join don't use.
 - **A guest.** **Sign in as a guest**, shown for an SMB address, reads a
   share that asks for no password, with no user name or password typed,
   and keeps none. A guest's connection can be neither signed nor

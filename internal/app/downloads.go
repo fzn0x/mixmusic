@@ -32,7 +32,10 @@ func (a *App) openDownloads(folder string) {
 	}
 	o := downloads.Options{Fetcher: a.proxy, Matcher: a.matcher, Cache: a.cache, Network: a.online, Art: a.artStore.Large,
 		Avoid: []string{filepath.Join(a.opts.CacheDir, "audio"), filepath.Join(a.opts.CacheDir, "artwork")}, AvoidFunc: a.downloadsAvoid, Exists: chosen,
-		Hides: a.hidesExplicit, Done: a.downloadDone, Language: a.audioLanguage}
+		// What's asked for while an SD card that holds them is out waits
+		// on the device (#1440).
+		Pending: filepath.Join(a.opts.DataDir, "downloads-waiting.json"),
+		Hides:   a.hidesExplicit, Done: a.downloadDone, Language: a.audioLanguage}
 	a.downloads = downloads.Open(folder, o)
 	a.proxy.Kept = a.downloads
 	a.watchDownloads(a.downloads)

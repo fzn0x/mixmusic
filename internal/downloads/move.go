@@ -152,6 +152,10 @@ func (m *Manager) Move(ctx context.Context, dir string, exact bool, progress fun
 	m.publish()
 	m.mu.Unlock()
 	if left {
+		// What was asked for while the folder was away is in theirs now.
+		m.mu.Lock()
+		m.dropPending()
+		m.mu.Unlock()
 		return target, nil
 	}
 	// What stays of the old folder goes: the files copied rather than

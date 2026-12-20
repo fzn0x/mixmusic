@@ -135,23 +135,20 @@ func (m *Manager) leave(err error) {
 }
 
 // back takes the folder back, with theirs, the index it holds, joined by
-// the tracks asked for while it was away, and paused if either was. Its
-// caller holds mu.
+// the tracks asked for while it was away, and paused as the user last
+// chose. Its caller holds mu.
 func (m *Manager) back(theirs *index) {
 	ours := m.idx
-	paused := theirs.Paused || ours.Paused
-	joined := theirs
-	if len(ours.Tracks) > 0 || len(ours.Collections) > 0 {
-		joined = merge(theirs, ours)
-	}
-	joined.Paused = paused
-	m.idx, m.err = joined, nil
+	x := joined(theirs, ours)
+	m.idx, m.err = x, nil
 	m.setHold(holdFolder, false, "", time.Time{})
-	m.setHold(holdPaused, paused, "Paused", time.Time{})
-	if joined != theirs {
+	m.setHold(holdPaused, x.Paused, "Paused", time.Time{})
+	if x != theirs || ours.PausedSet {
 		m.changed()
 	} else {
 		m.publish()
+		// Nothing asked for meanwhile: no file of it stays.
+		m.dropPending()
 	}
 	m.wake()
 }

@@ -3,6 +3,7 @@ package downloads
 import (
 	"bytes"
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -333,5 +334,70 @@ func TestAwayTakesNoCover(t *testing.T) {
 	m.Close()
 	if entries, _ := os.ReadDir(filepath.Join(dir, "art")); len(entries) != 0 {
 		t.Errorf("a cover went on a card that ejects: %v", entries)
+	}
+}
+
+// TestAskedWhileAwaySurvivesRestart keeps the tracks asked for while the
+// card is out, and the pause chosen meanwhile, on the device across a
+// restart, until the card is back (#1440).
+func TestAskedWhileAwaySurvivesRestart(t *testing.T) {
+	root := t.TempDir()
+	card, pending := filepath.Join(root, "card"), filepath.Join(root, "data", "downloads-waiting.json")
+	before := Open(card, Options{Fetcher: &fetcher{}})
+	before.Add([]media.Track{yt("lllllllllll", "On the card")}, "best")
+	before.Start()
+	until(t, "the download", func() bool { return kind(before, "yt:lllllllllll") == Done })
+	before.Close()
+	out := card + "-out"
+	if err := os.Rename(card, out); err != nil {
+		t.Fatal(err)
+	}
+
+	m := Open(card, Options{Fetcher: &fetcher{}, Exists: true, Pending: pending})
+	m.Start()
+	m.Add([]media.Track{yt("mmmmmmmmmmm", "Asked while away")}, "best")
+	m.SetPaused(true)
+	m.Close() // Android ends MixMusic in the background
+	if _, err := os.Stat(pending); err != nil {
+		t.Fatalf("nothing kept what was asked for: %v", err)
+	}
+
+	m = open(t, card, Options{Fetcher: &fetcher{}, Exists: true, Pending: pending})
+	if k := kind(m, "yt:mmmmmmmmmmm"); k != Waiting || !m.Status().Paused {
+		t.Errorf("restarted with the card out, the track is %v, %+v", k, m.Status())
+	}
+	if err := os.Rename(out, card); err != nil {
+		t.Fatal(err)
+	}
+	m.Reach()
+	if k := kind(m, "yt:mmmmmmmmmmm"); k != Waiting {
+		t.Errorf("back, the track asked for while away is %v", k)
+	}
+	if _, ok := m.Lookup("yt:lllllllllll"); !ok || !m.Status().Paused {
+		t.Errorf("back: %+v", m.Status())
+	}
+	m.Flush()
+	if _, err := os.Stat(pending); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("what was asked for stays on the device: %v", err)
+	}
+	idx, _, _ := readIndex(card)
+	if idx.Tracks["yt:mmmmmmmmmmm"] == nil || !idx.Paused {
+		t.Errorf("the card's index lacks what was asked for: %+v", idx)
+	}
+}
+
+// TestPauseWhileAwayStands resumes the downloads once the card is back
+// when the user resumed them while it was out, though its index says
+// paused.
+func TestPauseWhileAwayStands(t *testing.T) {
+	dir := t.TempDir()
+	m := open(t, dir, Options{Fetcher: &fetcher{}, Exists: true, Pending: filepath.Join(t.TempDir(), "waiting.json")})
+	m.SetPaused(true)
+	m.Flush()
+	m.SetAway(true)
+	m.SetPaused(false)
+	m.SetAway(false)
+	if m.Status().Paused {
+		t.Error("the resume chosen while the card was out was lost")
 	}
 }

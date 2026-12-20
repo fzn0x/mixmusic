@@ -23,6 +23,10 @@ const indexVersion = 1
 type index struct {
 	Version int  `json:"version"`
 	Paused  bool `json:"paused,omitempty"`
+	// PausedSet is set in the index of the tracks asked for while the
+	// folder was away (Options.Pending) once the user paused or resumed
+	// the downloads meanwhile: that choice, the latest, stands.
+	PausedSet bool `json:"pausedSet,omitempty"`
 	// Seq orders the tracks as they were asked for.
 	Seq    int64             `json:"seq"`
 	Tracks map[string]*entry `json:"tracks"`
@@ -192,11 +196,50 @@ func (x *index) fill() {
 
 // write keeps the index in the folder dir, atomically.
 func (x *index) write(dir string) error {
+	return x.writeFile(filepath.Join(dir, "index.json"))
+}
+
+// writeFile keeps the index in the file path, atomically.
+func (x *index) writeFile(path string) error {
 	data, err := json.Marshal(x)
 	if err != nil {
 		return err
 	}
-	return store.WriteFile(filepath.Join(dir, "index.json"), append(data, '\n'))
+	return store.WriteFile(path, append(data, '\n'))
+}
+
+// readPending reads the index of the tracks asked for while the folder
+// was away, kept in path (Options.Pending): nil when there's none to read.
+func readPending(path string) *index {
+	if path == "" {
+		return nil
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil
+	}
+	x := newIndex()
+	if json.Unmarshal(data, x) != nil || x.Version > indexVersion {
+		return nil
+	}
+	x.fill()
+	return x
+}
+
+// joined is the index of a folder, theirs, joined by ours, that of the
+// tracks asked for while it was away: paused as the user last chose,
+// while it was away or before.
+func joined(theirs, ours *index) *index {
+	paused := theirs.Paused
+	if ours.PausedSet {
+		paused = ours.Paused
+	}
+	x := theirs
+	if len(ours.Tracks) > 0 || len(ours.Collections) > 0 {
+		x = merge(theirs, ours)
+	}
+	x.Paused, x.PausedSet = paused, false
+	return x
 }
 
 // safePath reports whether p, a path of the index, names a file of the

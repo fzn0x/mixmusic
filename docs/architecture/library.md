@@ -327,13 +327,20 @@
   the session's ID and size, and refuses, closing the connection, what
   would have the library encrypt without a key (the capability of
   encryption with SMB 2, or with 3.1.1 of no cipher; a session or share
-  flag of encryption without a cipher) or decrypt before the session is
-  set up. Of the address its socket reached, never of a name looked up
+  flag of encryption without a cipher, or of a guest's session, whose
+  keys, of no password, anyone answering to the server's name can make)
+  or decrypt before the session is set up. What it can't check is an
+  encrypted frame's inside: the library decrypts it, then reads its
+  header and its compound's offsets unchecked, on its receiver, so a
+  server holding the session's key, the one signed in to, could still
+  crash the app; worth fixing upstream. Of the address its socket reached, never of a name looked up
   before (`listenbrainz.LocalAddr`), it keeps the rules: off the local
   network, the NEGOTIATE asks for SMB 3.1.1 alone, and its answer must be
   of one SHA-512 preauthentication and one AES-128 cipher, else the
   connection closes before a SESSION_SETUP, and so an NTLM response, is
-  written (`ErrUnencrypted`); after the sign-in, every frame written or
+  written (`ErrUnencrypted`), though one that offers it gets the
+  sign-in, as on the local network a device answering to the server's
+  name does: the docs tell users so; after the sign-in, every frame written or
   read must be encrypted, a plain one written is never sent, and a
   user's on the local network must be signed. An answer in a dialect the
   client didn't offer is refused, and the wildcard 0x02FF, which makes
@@ -345,9 +352,11 @@
   folder's `ProblemRefused`). A guest's (`Config.Guest`) sends no
   password, dials through `dialLocal`'s local addresses alone
   (`dialGuest`, `ErrGuestOff`), and the guard refuses it off the local
-  network again. `smb.Client` keeps one session per share, dialled again
+  network again; a server that lets no guest in is `ErrGuestRefused`, the
+  folder's `ProblemGuestRefused`, which names no password. `smb.Client` keeps one session per share, dialled again
   after a call broke it (once, for a session kept from before), closed
-  after 2 minutes idle; each call has 30 s, the library's decoding on the
+  after 2 minutes idle; each call has 30 s, a file's open and its look
+  at its size included, the library's decoding on the
   caller's goroutine is recovered from, a listing is read in batches of
   1024 up to 50,000 items, of names a share's files may have, so no `:`
   of an alternate stream, and an item's ETag is its time of change and
@@ -358,7 +367,9 @@
   `fs.ErrNotExist`), then the connection's (`ConnError`, a `net.Error`),
   as the library's errors don't unwrap. An SMB file plays from its blocks
   (`keepWhole`), its bytes read in order from its start kept for the
-  offline cache once they reach its end, under `stream.Long`. Off the
+  offline cache once they reach its end, holding none once the file or
+  what came reaches `stream.Long`. A share's connection closed, as its
+  share went, makes no client again (`shareConn.closed`). Off the
   local network unencrypted is the folder's `ProblemUnencrypted`.
 - **`internal/downloads`** keeps the tracks the user downloads, apart from
   the offline cache: a folder of their audio (`audio/<video id>.webm`, or

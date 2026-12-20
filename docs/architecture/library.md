@@ -352,8 +352,11 @@
   folder's `ProblemRefused`). A guest's (`Config.Guest`) sends no
   password, dials through `dialLocal`'s local addresses alone
   (`dialGuest`, `ErrGuestOff`), and the guard refuses it off the local
-  network again; a server that lets no guest in is `ErrGuestRefused`, the
-  folder's `ProblemGuestRefused`, which names no password. `smb.Client` keeps one session per share, dialled again
+  network again; a server that lets no guest in, as one that requires
+  signing every session or refuses a guest's sign-in, the guard keeping
+  both from the answers it passed, is `ErrGuestRefused`, the folder's
+  `ProblemGuestRefused` and a track's when played, which names no
+  password; a guest's dial failing otherwise is `ErrNotSMB` as a user's. `smb.Client` keeps one session per share, dialled again
   after a call broke it (once, for a session kept from before), closed
   after 2 minutes idle; each call has 30 s, a file's open and its look
   at its size included, the library's decoding on the

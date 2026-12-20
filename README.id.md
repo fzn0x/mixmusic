@@ -1005,6 +1005,11 @@ lain mengikuti lisensi dari sumber turunannya, seperti filter Web Audio
 Chromium, go-mp3, jfreymuth/vorbis, kagome, dan data Unihan:
 [Lisensi](docs/license.md) mencantumkan masing-masing.
 
+Build MixMusic untuk Windows di x64 menyertakan sebuah paket yang berada di
+bawah GPL, versi 3 saja, sehingga build tersebut secara keseluruhan berada di
+bawah GPL, versi 3: [Lisensi](docs/license.md) menjelaskan paket mana, dan
+cara membangun tanpanya.
+
 MixMusic tidak berafiliasi dengan, tidak didukung secara resmi oleh, dan
 tidak disponsori oleh Spotify maupun Google. MixMusic memutar apa yang
 disediakan layanan-layanan ini untuk penggunanya, melalui antarmuka milik

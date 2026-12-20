@@ -16,10 +16,14 @@ func init() { addSettings("about", 10, (*shell).mixmusicSettings) }
 
 // aboutDescriptionWords say what MixMusic is, and on a computer where its
 // data lives: a phone, a tablet or a TV keeps it in a folder no file
-// manager shows (#1401).
-func aboutDescriptionWords(dataDir string) string {
-	if onPhone {
+// manager shows (#1401). A build under the GPL, version 3, as a whole, as
+// for Windows on x64 (app.Info.GPL), says so (#928).
+func aboutDescriptionWords(dataDir string, gpl bool) string {
+	switch {
+	case onPhone:
 		return locales.AboutDescriptionDevice()
+	case gpl:
+		return locales.AboutDescriptionGpl(dataDir)
 	}
 	return locales.AboutDescription(dataDir)
 }
@@ -37,7 +41,7 @@ func (s *shell) mixmusicSettings(c *ui.Context) {
 		s.row(c, locales.AboutVersion(), version, func() {})
 		s.releaseRow(c, u)
 		// Its links go under it, as they are many.
-		about := aboutDescriptionWords(info.DataDir)
+		about := aboutDescriptionWords(info.DataDir, info.GPL)
 		s.found(c, "MixMusic", about+" source code, contribute, report a problem, a bug, open logs folder, save the log", func() {
 			ui.Column(c).Gap(4).Padding(14, 0).Children(func() {
 				ui.Text(c, "MixMusic").FontSize(k.bodySize())
@@ -116,6 +120,7 @@ var noticeNames = map[string]func() string{
 	"go-mp3, which decodes MP3 audio":                                                            locales.AboutNoticeMp3,
 	"jfreymuth/vorbis, which decodes Vorbis audio":                                               locales.AboutNoticeVorbis,
 	"Chromium's Web Audio, which shapes the sound":                                               locales.AboutNoticeWebAudio,
+	"Steinberg's ASIO® SDK, for playing through ASIO drivers on Windows":                         locales.AboutNoticeAsio,
 	"Material Color Utilities, which make the Material themes' colours":                          locales.AboutNoticeMaterialColor,
 	"SponsorBlock's data, the parts of videos MixMusic skips":                                    locales.AboutNoticeSponsorBlock,
 	"Unihan, whose readings of Chinese characters write Chinese lyrics in pinyin":                locales.AboutNoticeUnihan,

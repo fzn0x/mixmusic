@@ -14,6 +14,15 @@
   "@aboutDescriptionDevice": {
     "description": "Under MixMusic in Settings › About, on a phone, a tablet or a TV, which keep their data where no file manager shows it, as aboutDescription is on a computer."
   },
+  "aboutDescriptionGpl": "Spotify and YouTube Music in one player, open source. This build for Windows is under the GNU GPL, version 3, as a part of it is; its other code is under the MIT license too. Your data lives in {dir}.",
+  "@aboutDescriptionGpl": {
+    "description": "Under MixMusic in Settings › About, on Windows on x64, with the folder that holds its data, as aboutDescription is elsewhere: the build includes a part under the GPL version 3 only (the definitions of the ASIO SDK), so it is under the GPL version 3 as a whole, while its other code is under the MIT license or the GPL.",
+    "placeholders": {
+      "dir": {
+        "type": "String"
+      }
+    }
+  },
   "aboutHide": "hide",
   "aboutLicenses": "Licenses",
   "aboutNoLogs": "MixMusic keeps no log here",
@@ -21,6 +30,10 @@
     "description": "Why the log's folder didn't open or memory use wasn't recorded, as a toast: this copy of MixMusic keeps no log."
   },
   "aboutNoticeAac": "SharpJaad, which decodes AAC audio",
+  "aboutNoticeAsio": "Steinberg's ASIO® SDK, for playing through ASIO drivers on Windows",
+  "@aboutNoticeAsio": {
+    "description": "The name of a license in Settings › About › Licenses, on Windows on x64: that of Steinberg's ASIO SDK, whose definitions MixMusic translated, to play through ASIO drivers. Keep Steinberg, ASIO® and SDK as they are."
+  },
   "aboutNoticeIpadic": "The IPA dictionary (mecab-ipadic), which romaji downloads the first time it's turned on",
   "aboutNoticeKagome": "kagome, which reads the kanji of Japanese lyrics for their romaji",
   "aboutNoticeMaterialColor": "Material Color Utilities, which make the Material themes' colours",

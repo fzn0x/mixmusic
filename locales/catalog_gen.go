@@ -84,6 +84,28 @@ func (msgs Messages) AboutDescriptionDevice() string {
 	return Catalog.Format(msgs.locale, "aboutDescriptionDevice", nil)
 }
 
+// AboutDescriptionGpl says "Spotify and YouTube Music in one player, open source. This build for Windows is under the GNU GPL, version 3, as a pa…"
+// in the language the app shows.
+//
+// Under MixMusic in Settings › About, on Windows on x64, with the folder
+// that holds its data, as aboutDescription is elsewhere: the build includes
+// a part under the GPL version 3 only (the definitions of the ASIO SDK), so
+// it is under the GPL version 3 as a whole, while its other code is under
+// the MIT license or the GPL.
+func AboutDescriptionGpl(dir string) string { return In(i18n.Locale()).AboutDescriptionGpl(dir) }
+
+// AboutDescriptionGpl says "Spotify and YouTube Music in one player, open source. This build for Windows is under the GNU GPL, version 3, as a pa…"
+// in the language of msgs.
+//
+// Under MixMusic in Settings › About, on Windows on x64, with the folder
+// that holds its data, as aboutDescription is elsewhere: the build includes
+// a part under the GPL version 3 only (the definitions of the ASIO SDK), so
+// it is under the GPL version 3 as a whole, while its other code is under
+// the MIT license or the GPL.
+func (msgs Messages) AboutDescriptionGpl(dir string) string {
+	return Catalog.Format(msgs.locale, "aboutDescriptionGpl", map[string]any{"dir": dir})
+}
+
 // AboutHide says "hide"
 // in the language the app shows.
 func AboutHide() string { return In(i18n.Locale()).AboutHide() }
@@ -128,6 +150,24 @@ func AboutNoticeAac() string { return In(i18n.Locale()).AboutNoticeAac() }
 // in the language of msgs.
 func (msgs Messages) AboutNoticeAac() string {
 	return Catalog.Format(msgs.locale, "aboutNoticeAac", nil)
+}
+
+// AboutNoticeAsio says "Steinberg's ASIO® SDK, for playing through ASIO drivers on Windows"
+// in the language the app shows.
+//
+// The name of a license in Settings › About › Licenses, on Windows on
+// x64: that of Steinberg's ASIO SDK, whose definitions MixMusic translated,
+// to play through ASIO drivers. Keep Steinberg, ASIO® and SDK as they are.
+func AboutNoticeAsio() string { return In(i18n.Locale()).AboutNoticeAsio() }
+
+// AboutNoticeAsio says "Steinberg's ASIO® SDK, for playing through ASIO drivers on Windows"
+// in the language of msgs.
+//
+// The name of a license in Settings › About › Licenses, on Windows on
+// x64: that of Steinberg's ASIO SDK, whose definitions MixMusic translated,
+// to play through ASIO drivers. Keep Steinberg, ASIO® and SDK as they are.
+func (msgs Messages) AboutNoticeAsio() string {
+	return Catalog.Format(msgs.locale, "aboutNoticeAsio", nil)
 }
 
 // AboutNoticeIpadic says "The IPA dictionary (mecab-ipadic), which romaji downloads the first time it's turned on"

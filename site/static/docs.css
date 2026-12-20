@@ -656,6 +656,8 @@ html:not(.js) .search,
    sets, so the room is kept before it loads. */
 .prose img { display: block; height: auto; border-radius: var(--radius-m); background: var(--surface-container); box-shadow: 0 0 0 1px var(--outline-variant); }
 .prose p > img:only-child { margin: 0.4em 0; }
+/* A trademark's logo shows as its owner made it: no corners, ring or ground. */
+.prose img.trademark { border-radius: 0; box-shadow: none; background: none; }
 
 /* The way on: the previous and next docs, and the doc's file. */
 

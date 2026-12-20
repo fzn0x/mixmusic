@@ -281,6 +281,11 @@ type Stream struct {
 	mode      func(Mode)
 	told      *Mode
 	dither    dither
+	// clsid is the CLSID of the ASIO driver the stream asks for, "" for
+	// none (asio_windows.go), and why is why the stream plays on the
+	// default device in its place.
+	clsid string
+	why   error
 
 	stopping atomic.Bool
 	done     chan struct{}
@@ -300,6 +305,7 @@ type Stream struct {
 func Open(o Options) (*Stream, error) {
 	s := &Stream{render: o.Render, channels: o.Channels, rate: rateOf(o.Rate), want: o.Device, mover: newMover(o),
 		done: make(chan struct{}), exclusive: o.Exclusive, bits: o.Bits, mode: o.Mode}
+	s.clsid, _ = asioCLSID(o.Device)
 	s.playing.Store(int64(s.rate))
 	s.volume.Store(math.Float64bits(o.Volume))
 	ready := make(chan error, 1)
@@ -341,16 +347,26 @@ func (s *Stream) wish() wish {
 
 // opened tells Mode how the device d plays, unless it told so last, and
 // gives a device that plays the volume itself the volume's level, before
-// render plays on it.
+// render plays on it. A device that plays in place of an ASIO driver tells
+// why.
 func (s *Stream) opened(d *device) {
 	s.playing.Store(int64(d.rate))
 	if d.volume != nil {
 		d.volume.open(math.Float64frombits(s.volume.Load()))
 	}
-	if s.mode == nil || !s.exclusive {
+	if s.clsid != "" && d.shared == nil {
+		d.shared = s.why
+	}
+	s.tell(d.mode())
+}
+
+// tell tells Mode how the stream plays, unless it told so last: while it
+// asks for its device to itself, or for an ASIO driver, which it has to
+// itself.
+func (s *Stream) tell(m Mode) {
+	if s.mode == nil || !s.exclusive && s.clsid == "" {
 		return
 	}
-	m := d.mode()
 	if s.told != nil && s.told.Equal(m) {
 		return
 	}
@@ -358,22 +374,53 @@ func (s *Stream) opened(d *device) {
 	s.mode(m)
 }
 
+// playWASAPI plays the stream through WASAPI, as a test may have it play
+// otherwise (asio_windows_test.go).
+var playWASAPI = (*Stream).wasapi
+
 // run plays the stream until Stop, or until it fails: it sends to ready
-// whether it started, and returns why it ended after it did.
+// whether it started, and returns why it ended after it did. A stream that
+// asks for an ASIO driver plays on it, and on the default device through
+// WASAPI where it can't, or once it stops.
 func (s *Stream) run(ready chan<- error) error {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	defer boostThread()()
+	if s.clsid != "" {
+		var (
+			done bool
+			err  error
+		)
+		if ready, done, err = s.playASIO(ready); done || s.stopping.Load() {
+			return err
+		}
+	}
+	return playWASAPI(s, ready)
+}
+
+// started sends ready whether the stream started, err, and returns nil;
+// once it did, as on an ASIO driver before WASAPI, ready is nil, and it
+// returns err, why the stream ends.
+func started(ready chan<- error, err error) error {
+	if ready == nil {
+		return err
+	}
+	ready <- err
+	return nil
+}
+
+// wasapi plays the stream through WASAPI until Stop, or until it fails:
+// it sends to ready, unless nil, whether it started, and returns why it
+// ended after it did.
+func (s *Stream) wasapi(ready chan<- error) error {
 	undo, err := initCOM()
 	if err != nil {
-		ready <- err
-		return nil
+		return started(ready, err)
 	}
 	defer undo()
 	e, err := newDeviceEnumerator()
 	if err != nil {
-		ready <- err
-		return nil
+		return started(ready, err)
 	}
 	defer e.release()
 	d, err := openOn(e, s.want, &s.avoid, s.wish())
@@ -383,13 +430,11 @@ func (s *Stream) run(ready chan<- error) error {
 			d.close()
 		}
 	}
-	if err == nil {
-		s.mover.tell(d.fallback)
-	}
-	ready <- err
 	if err != nil {
-		return nil
+		return started(ready, err)
 	}
+	s.mover.tell(d.fallback)
+	started(ready, nil)
 	return s.loop(e, d)
 }
 

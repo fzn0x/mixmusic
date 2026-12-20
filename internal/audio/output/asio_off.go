@@ -1,0 +1,6 @@
+//go:build !windows || !amd64 || noasio
+
+package output
+
+// listASIO lists no ASIO drivers: this build plays on none (asio.go).
+var listASIO = func() ([]ASIODriver, error) { return nil, nil }

@@ -976,6 +976,10 @@ partes mantêm as licenças daquilo de que derivam, como os filtros do Web
 Audio do Chromium, o go-mp3, o jfreymuth/vorbis, o kagome e os dados do
 Unihan: [Licença](docs/license.md) lista cada uma.
 
+As builds do MixMusic para Windows em x64 incluem um pacote sob a GPL,
+versão 3 apenas, então essas builds estão sob a GPL, versão 3, como um todo:
+[Licença](docs/license.md) diz qual pacote, e como fazer a build sem ele.
+
 O MixMusic não é afiliado, endossado nem patrocinado pelo Spotify ou pelo
 Google. Ele toca o que esses serviços oferecem a seus usuários, pelas
 interfaces dos próprios serviços; use-o como os termos deles permitirem.

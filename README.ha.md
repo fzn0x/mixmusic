@@ -977,6 +977,11 @@ sassa suna riƙe lasisin abin da suka samo asali daga gare shi, kamar matattarun
 Web Audio na Chromium, go-mp3, jfreymuth/vorbis, kagome da bayanan Unihan:
 [Lasisi](docs/license.md) yana lissafa kowanne.
 
+Ginin MixMusic na Windows a kan x64 sun haɗa da wani kunshi da ke ƙarƙashin
+GPL, sigar 3 kaɗai, don haka waɗannan ginin suna ƙarƙashin GPL, sigar 3, gaba
+ɗaya: [Lasisi](docs/license.md) yana faɗin wanne kunshi ne, da yadda ake gini
+ba tare da shi ba.
+
 MixMusic ba shi da alaƙa da Spotify ko Google, kuma ba su amince da shi ko
 sun ɗauki nauyinsa ba. Yana kunna abin da waɗannan ayyuka suke bai wa
 masu amfani da su, ta hanyoyin ayyukan da kansu; yi amfani da shi yadda

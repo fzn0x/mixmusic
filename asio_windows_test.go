@@ -1,0 +1,196 @@
+//go:build windows && amd64 && !noasio
+
+package main
+
+import (
+	"slices"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/egoist/mygo/ui"
+
+	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/audio/output"
+	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/locales"
+)
+
+// asioShell is a test shell of a computer whose speakers are its only
+// device, and whose registry lists the ASIO drivers drivers returns.
+func asioShell(t *testing.T, drivers func() []output.ASIODriver) *shell {
+	t.Helper()
+	s := newTestShellOf(t, func(o *app.Options) {
+		o.OutputDevices = func() ([]app.OutputDevice, error) {
+			return []app.OutputDevice{{ID: "sp", Name: "Speakers", Default: true}}, nil
+		}
+		o.ASIODrivers = func() ([]output.ASIODriver, error) { return drivers(), nil }
+	})
+	st := s.svc.Preferences.Get()
+	st.SpotifyPlayback = settings.SpotifyPlaybackMatch
+	if _, err := s.svc.Preferences.Set(st); err != nil {
+		t.Fatal(err)
+	}
+	s.refresh()
+	return s
+}
+
+// settleASIO lets the window list the devices and the ASIO drivers.
+func settleASIO(t *testing.T, s *shell, tt *ui.Tester) {
+	t.Helper()
+	settleOutput(t, s, tt)
+	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(time.Millisecond) {
+		s.drain()
+		tt.Frame()
+		l, _ := s.loads[asioDriversKey].(*loaded[[]output.ASIODriver])
+		if l != nil && l.done && !l.again && l.answers == l.asks {
+			s.drain()
+			tt.Frame()
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("the window didn't take the ASIO drivers: %q", tt.Texts())
+		}
+	}
+}
+
+// playingASIO has the settings hear that the player plays as x tells,
+// until the test ends.
+func playingASIO(t *testing.T, x func(s *shell) app.Exclusive) {
+	t.Helper()
+	was := asioPlaying
+	asioPlaying = x
+	t.Cleanup(func() { asioPlaying = was })
+}
+
+// TestASIOSettings lists the ASIO drivers that play after the devices in
+// Settings › Playback › Sound, and those that can't, greyed, with why,
+// beside Steinberg's logo and trademark; a driver chosen plays alone,
+// without Exclusive mode's switch, setting the effects aside, picks its
+// pair of outputs while it has more than two, and says why it can't play;
+// a search that finds the device's row finds the logo with it (#928).
+func TestASIOSettings(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = false
+	s := asioShell(t, func() []output.ASIODriver { return testDrivers })
+	tt := testerOf(t, s, 1280, 6000)
+	show(s, tt, "/settings/playback")
+	settleASIO(t, s, tt)
+	if _, ok := tt.Find(locales.AsioLogo()); !ok {
+		t.Fatalf("no ASIO Compatible logo beside the drivers: %q", tt.Texts())
+	}
+	for _, want := range []string{locales.AsioNote(), locales.AsioTrademark(), locales.Asio32Bit("Old interface"),
+		locales.AsioMissing("Gone driver"), locales.ExclusiveTitle()} {
+		if !slices.Contains(tt.Texts(), want) {
+			t.Errorf("no %q: %q", want, tt.Texts())
+		}
+	}
+	if tt.HasText(locales.AsioOutputs()) {
+		t.Error("a choice of outputs with no driver chosen")
+	}
+
+	// The list offers the driver that plays, after the speakers.
+	click(t, s, tt, "System default · Speakers")
+	offered := "ASIO4ALL v2 · " + locales.AsioDriver()
+	if !tt.HasText(offered) || tt.HasText("Old interface · "+locales.AsioDriver()) || tt.HasText("Gone driver · "+locales.AsioDriver()) {
+		t.Fatalf("the list doesn't offer the driver that plays alone: %q", tt.Texts())
+	}
+	click(t, s, tt, offered)
+	driver := settings.OutputDevice{ID: testDrivers[0].ID, Name: "ASIO4ALL v2"}
+	if got := s.svc.Preferences.Get().OutputDevice; got != driver {
+		t.Fatalf("the settings keep %+v, want %+v", got, driver)
+	}
+	show(s, tt, "/settings/playback")
+	if slices.Contains(tt.Texts(), locales.ExclusiveTitle()) || !tt.HasText(locales.AsioAside()) {
+		t.Errorf("on the driver, Exclusive mode's switch shows, or the effects aren't set aside: %q", tt.Texts())
+	}
+	if tt.HasText(locales.AsioOutputs()) {
+		t.Error("a choice of outputs before the driver told it has more than two")
+	}
+
+	// A driver of six outputs offers three pairs; the settings keep the
+	// one chosen.
+	var mu sync.Mutex
+	x := app.Exclusive{On: true, Device: driver, Outputs: 6}
+	playingASIO(t, func(*shell) app.Exclusive {
+		mu.Lock()
+		defer mu.Unlock()
+		return x
+	})
+	show(s, tt, "/settings/playback")
+	if !tt.HasText(locales.AsioOutputs()) || !tt.HasText(locales.AsioOutputsDescription("ASIO4ALL v2")) {
+		t.Fatalf("no choice of the driver's outputs: %q", tt.Texts())
+	}
+	click(t, s, tt, locales.AsioPair(1, 2))
+	for _, pair := range []string{locales.AsioPair(3, 4), locales.AsioPair(5, 6)} {
+		if !tt.HasText(pair) {
+			t.Errorf("no %q among the pairs: %q", pair, tt.Texts())
+		}
+	}
+	if tt.HasText(locales.AsioPair(7, 8)) {
+		t.Error("a pair the driver hasn't")
+	}
+	click(t, s, tt, locales.AsioPair(3, 4))
+	headphones := driver
+	headphones.FirstOutput = 2
+	if got := s.svc.Preferences.Get().OutputDevice; got != headphones {
+		t.Fatalf("the settings keep %+v, want outputs 3 and 4", got)
+	}
+
+	// The driver can't play: Output device says why, and that the
+	// system's default plays.
+	mu.Lock()
+	x = app.Exclusive{On: true, Device: headphones, Told: true, Outputs: 2,
+		Mode: output.Mode{Rate: 48000, Channels: 2, Outputs: 2, Shared: &output.ASIOOutputs{First: 2, Outputs: 2}}}
+	mu.Unlock()
+	show(s, tt, "/settings/playback")
+	why := locales.AsioNoOutputs("ASIO4ALL v2", 3, 4) + " " + locales.AsioFallback()
+	if !tt.HasText(why) {
+		t.Errorf("no %q: %q", why, tt.Texts())
+	}
+	// Its outputs stay to choose from, the pair chosen among them.
+	if !tt.HasText(locales.AsioOutputs()) {
+		t.Error("no choice of outputs, though the pair chosen is past the driver's")
+	}
+
+	// A search that finds the device's row shows the logo with it.
+	for _, q := range []string{"asio", "output device"} {
+		show(s, tt, settingsPath("playback", q))
+		if _, ok := tt.Find(locales.AsioLogo()); !ok || !tt.HasText(locales.OutputDevice()) {
+			t.Errorf("searching %q: the row without the logo: %q", q, tt.Texts())
+		}
+	}
+}
+
+// TestASIOMenuNamesTheDriver names the ASIO driver chosen in the speaker
+// button's menu, which can't show the logo, by its name alone, and offers
+// no other driver there (#928).
+func TestASIOMenuNamesTheDriver(t *testing.T) {
+	s := newTestShellOf(t, func(o *app.Options) {
+		o.OutputDevices = func() ([]app.OutputDevice, error) {
+			return []app.OutputDevice{{ID: "hp", Name: "Headphones"}, {ID: "sp", Name: "Speakers", Default: true}}, nil
+		}
+		o.ASIODrivers = func() ([]output.ASIODriver, error) { return testDrivers, nil }
+	})
+	st := s.svc.Preferences.Get()
+	st.SpotifyPlayback = settings.SpotifyPlaybackMatch
+	st.OutputDevice = settings.OutputDevice{ID: testDrivers[0].ID, Name: "ASIO4ALL v2"}
+	if _, err := s.svc.Preferences.Set(st); err != nil {
+		t.Fatal(err)
+	}
+	s.refresh()
+	tt := tester(t, s)
+	settleOutput(t, s, tt)
+	// The menu lists the drivers as it first opens.
+	if err := tt.Click("Output device: ASIO4ALL v2"); err != nil {
+		t.Fatalf("no device button naming the driver: %q", tt.Texts())
+	}
+	tt.CloseMenu()
+	settleASIO(t, s, tt)
+	if err := tt.Click("Output device: ASIO4ALL v2"); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := tt.Menu(), []string{"System default", "Headphones", "Speakers", "ASIO4ALL v2"}; !slices.Equal(got, want) {
+		t.Errorf("menu %q, want %q", got, want)
+	}
+}

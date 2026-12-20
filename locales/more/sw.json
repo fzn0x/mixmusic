@@ -343,6 +343,7 @@
   "asioDriver": "Kiendeshi cha ASIO®",
   "asioFailed": "{device} haikuweza kucheza ({error}).",
   "asioFallback": "Kifaa chaguomsingi cha mfumo kinacheza badala yake.",
+  "asioFellBack": "{name} haiwezi kucheza sasa: kifaa chaguomsingi cha mfumo kinacheza badala yake.",
   "asioFormat": "{device} haipokei muundo wowote wa sampuli ambao MixMusic inacheza.",
   "asioLogo": "Nembo ya ASIO Compatible",
   "asioMissing": "{device} haijasakinishwa kikamilifu: faili ya kiendeshi chake haipo.",

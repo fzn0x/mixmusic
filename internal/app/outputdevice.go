@@ -178,6 +178,9 @@ func (a *App) outputMoved(chosen settings.OutputDevice, fallback bool) {
 	fns := o.watchers
 	o.mu.Unlock()
 	note := outputNote(chosen.Name, fallback)
+	if fallback && chosen.PlaysASIO() {
+		note = asioNote(chosen)
+	}
 	for _, fn := range fns {
 		(*fn)(note)
 	}

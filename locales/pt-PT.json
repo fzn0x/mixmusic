@@ -343,6 +343,7 @@
   "asioDriver": "Controlador ASIO®",
   "asioFailed": "{device} não conseguiu reproduzir ({error}).",
   "asioFallback": "O dispositivo predefinido do sistema reproduz no seu lugar.",
+  "asioFellBack": "{name} não pode reproduzir agora: o dispositivo predefinido do sistema reproduz no seu lugar.",
   "asioFormat": "{device} não aceita nenhum formato de amostras que o MixMusic reproduz.",
   "asioLogo": "O logótipo ASIO Compatible",
   "asioMissing": "{device} não está totalmente instalado: falta o ficheiro do seu controlador.",

@@ -343,6 +343,7 @@
   "asioDriver": "Driver ASIO®",
   "asioFailed": "{device} tidak dapat memutar ({error}).",
   "asioFallback": "Perangkat bawaan sistem yang memutar sebagai gantinya.",
+  "asioFellBack": "{name} tidak dapat memutar sekarang: perangkat bawaan sistem yang memutar sebagai gantinya.",
   "asioFormat": "{device} tidak menerima format sampel apa pun yang diputar MixMusic.",
   "asioLogo": "Logo ASIO Compatible",
   "asioMissing": "{device} tidak terpasang sepenuhnya: file driver-nya hilang.",

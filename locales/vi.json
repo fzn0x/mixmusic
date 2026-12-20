@@ -343,6 +343,7 @@
   "asioDriver": "Trình điều khiển ASIO®",
   "asioFailed": "{device} không phát được ({error}).",
   "asioFallback": "Thiết bị mặc định của hệ thống phát thay.",
+  "asioFellBack": "{name} hiện không phát được: thiết bị mặc định của hệ thống phát thay.",
   "asioFormat": "{device} không nhận định dạng mẫu nào mà MixMusic phát.",
   "asioLogo": "Logo ASIO Compatible",
   "asioMissing": "{device} chưa được cài đặt đầy đủ: tệp trình điều khiển của nó đã mất.",

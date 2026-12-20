@@ -343,6 +343,7 @@
   "asioDriver": "ASIO® sürücüsü",
   "asioFailed": "{device} çalamadı ({error}).",
   "asioFallback": "Onun yerine sistemin varsayılan cihazı çalar.",
+  "asioFellBack": "{name} şu anda çalamıyor: onun yerine sistemin varsayılan cihazı çalar.",
   "asioFormat": "{device}, MixMusic'in çaldığı hiçbir örnek biçimini kabul etmiyor.",
   "asioLogo": "ASIO Compatible logosu",
   "asioMissing": "{device} tam olarak yüklü değil: sürücüsünün dosyası yok.",

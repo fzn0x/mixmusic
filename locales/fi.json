@@ -343,6 +343,7 @@
   "asioDriver": "ASIO®-ajuri",
   "asioFailed": "{device} ei voinut toistaa ({error}).",
   "asioFallback": "Järjestelmän oletuslaite toistaa sen sijaan.",
+  "asioFellBack": "{name} ei voi toistaa nyt: järjestelmän oletuslaite toistaa sen sijaan.",
   "asioFormat": "{device} ei ota mitään näytemuotoa, jota MixMusic toistaa.",
   "asioLogo": "ASIO Compatible -logo",
   "asioMissing": "{device} ei ole asennettu kokonaan: sen ajurin tiedosto puuttuu.",

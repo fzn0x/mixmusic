@@ -343,6 +343,7 @@
   "asioDriver": "ASIO® ဒရိုင်ဘာ",
   "asioFailed": "{device} ဖွင့်၍ မရပါ ({error})။",
   "asioFallback": "၎င်းအစား စနစ်၏ မူလစက်ပစ္စည်းက ဖွင့်သည်။",
+  "asioFellBack": "{name} ယခု ဖွင့်၍ မရပါ- ၎င်းအစား စနစ်၏ မူလစက်ပစ္စည်းက ဖွင့်သည်။",
   "asioFormat": "{device} သည် MixMusic ဖွင့်သည့် နမူနာဖော်မတ် တစ်ခုမျှ လက်မခံပါ။",
   "asioLogo": "ASIO Compatible လိုဂို",
   "asioMissing": "{device} ကို အပြည့်အစုံ ထည့်သွင်းမထားပါ- ၎င်း၏ ဒရိုင်ဘာဖိုင် မရှိတော့ပါ။",

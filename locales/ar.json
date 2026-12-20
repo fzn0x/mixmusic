@@ -343,6 +343,7 @@
   "asioDriver": "برنامج تشغيل ASIO®",
   "asioFailed": "تعذّر على {device} التشغيل ({error}).",
   "asioFallback": "يُشغِّل الجهاز الافتراضي للنظام بدلًا منه.",
+  "asioFellBack": "لا يمكن لـ{name} التشغيل الآن: يُشغِّل الجهاز الافتراضي للنظام بدلًا منه.",
   "asioFormat": "لا يقبل {device} أي صيغة عيّنات يشغّلها MixMusic.",
   "asioLogo": "شعار ASIO Compatible",
   "asioMissing": "{device} غير مثبّت بالكامل: ملف برنامج التشغيل الخاص به مفقود.",

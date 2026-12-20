@@ -343,6 +343,7 @@
   "asioDriver": "ASIO® tvarkyklė",
   "asioFailed": "{device} negalėjo groti ({error}).",
   "asioFallback": "Vietoj jo groja sistemos numatytasis įrenginys.",
+  "asioFellBack": "{name} dabar negali groti: vietoj jo groja sistemos numatytasis įrenginys.",
   "asioFormat": "{device} nepriima jokio pavyzdžių formato, kurį groja MixMusic.",
   "asioLogo": "ASIO Compatible logotipas",
   "asioMissing": "{device} įdiegtas ne visas: trūksta jo tvarkyklės failo.",

@@ -343,6 +343,7 @@
   "asioDriver": "Driver ASIO®",
   "asioFailed": "{device} nu a putut reda ({error}).",
   "asioFallback": "În locul lui redă dispozitivul implicit al sistemului.",
+  "asioFellBack": "{name} nu poate reda acum: în locul lui redă dispozitivul implicit al sistemului.",
   "asioFormat": "{device} nu acceptă niciun format de eșantioane pe care îl redă MixMusic.",
   "asioLogo": "Logoul ASIO Compatible",
   "asioMissing": "{device} nu este instalat complet: fișierul driverului său lipsește.",

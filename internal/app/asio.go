@@ -10,6 +10,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/audio/output"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // ASIODrivers lists the ASIO drivers installed, by name, each with why
@@ -23,6 +24,19 @@ func (p *Player) ASIODrivers(ctx context.Context) ([]output.ASIODriver, error) {
 		return list()
 	}
 	return output.ASIODrivers()
+}
+
+// asioNote tells the user that the ASIO driver d can't play, and the
+// system's default device plays in its place, as it did: the driver isn't
+// gone, as a device unplugged is, and it may not come back, as a driver for
+// 32-bit apps only won't. Output device, the speaker button's menu and
+// Track info say why.
+func asioNote(d settings.OutputDevice) string {
+	name := d.Name
+	if name == "" {
+		name = locales.OutputChoiceChosen()
+	}
+	return locales.AsioFellBack(name)
 }
 
 // sameOutput reports whether a and b are one choice of output: the same

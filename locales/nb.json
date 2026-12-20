@@ -343,6 +343,7 @@
   "asioDriver": "ASIO®-driver",
   "asioFailed": "{device} kunne ikke spille ({error}).",
   "asioFallback": "Systemets standardenhet spiller i stedet.",
+  "asioFellBack": "{name} kan ikke spille nå: systemets standardenhet spiller i stedet.",
   "asioFormat": "{device} tar ikke noe sampleformat som MixMusic spiller.",
   "asioLogo": "ASIO Compatible-logoen",
   "asioMissing": "{device} er ikke helt installert: driverfilen mangler.",

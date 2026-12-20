@@ -343,6 +343,7 @@
   "asioDriver": "Sterownik ASIO®",
   "asioFailed": "{device} nie mógł odtwarzać ({error}).",
   "asioFallback": "Zamiast niego gra domyślne urządzenie systemu.",
+  "asioFellBack": "{name} nie może teraz odtwarzać: zamiast niego gra domyślne urządzenie systemu.",
   "asioFormat": "{device} nie przyjmuje żadnego formatu próbek, który odtwarza MixMusic.",
   "asioLogo": "Logo ASIO Compatible",
   "asioMissing": "{device} nie jest w pełni zainstalowany: brakuje pliku jego sterownika.",

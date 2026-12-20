@@ -146,3 +146,22 @@ func TestASIOTrackInfoLine(t *testing.T) {
 		t.Errorf("a device of Exclusive mode: %q, logo %v", got, logo)
 	}
 }
+
+// TestASIOButtonLabel names an ASIO driver that can't play by its name on
+// the device button, not as not connected, which it isn't: its menu says
+// why; a device that isn't there still says so (#928).
+func TestASIOButtonLabel(t *testing.T) {
+	driver := settings.OutputDevice{ID: testDrivers[1].ID, Name: "Old interface"}
+	want := locales.OutputChoiceButton("Old interface")
+	if !settings.ASIODrivers {
+		// A build without ASIO takes a driver's ID for a device that isn't
+		// there.
+		want = locales.OutputChoiceButtonFallback("Old interface")
+	}
+	if got := outputButtonLabel(driver, true); got != want {
+		t.Errorf("a driver that can't play: %q, want %q", got, want)
+	}
+	if got := outputButtonLabel(settings.OutputDevice{ID: "dac", Name: "USB DAC"}, true); got != locales.OutputChoiceButtonFallback("USB DAC") {
+		t.Errorf("a DAC unplugged: %q", got)
+	}
+}

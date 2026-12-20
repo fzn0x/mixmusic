@@ -343,6 +343,7 @@
   "asioDriver": "ASIO® ධාවකය",
   "asioFailed": "{device} වාදනය කිරීමට නොහැකි විය ({error}).",
   "asioFallback": "ඒ වෙනුවට පද්ධතියේ පෙරනිමි උපාංගය වාදනය කරයි.",
+  "asioFellBack": "{name} දැන් වාදනය කළ නොහැක: ඒ වෙනුවට පද්ධතියේ පෙරනිමි උපාංගය වාදනය කරයි.",
   "asioFormat": "MixMusic වාදනය කරන කිසිදු නියැදි ආකෘතියක් {device} භාර නොගනී.",
   "asioLogo": "ASIO Compatible ලාංඡනය",
   "asioMissing": "{device} සම්පූර්ණයෙන් ස්ථාපනය කර නැත: එහි ධාවක ගොනුව නැත.",

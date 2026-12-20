@@ -343,6 +343,7 @@
   "asioDriver": "Driver ASIO®",
   "asioFailed": "{device} não conseguiu tocar ({error}).",
   "asioFallback": "O dispositivo padrão do sistema toca no lugar dele.",
+  "asioFellBack": "{name} não pode tocar agora: o dispositivo padrão do sistema toca no lugar dele.",
   "asioFormat": "{device} não aceita nenhum formato de amostras que o MixMusic toca.",
   "asioLogo": "O logotipo ASIO Compatible",
   "asioMissing": "{device} não está totalmente instalado: o arquivo do driver dele sumiu.",

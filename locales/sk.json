@@ -343,6 +343,7 @@
   "asioDriver": "Ovládač ASIO®",
   "asioFailed": "{device} nemohol prehrávať ({error}).",
   "asioFallback": "Namiesto neho hrá predvolené zariadenie systému.",
+  "asioFellBack": "{name} teraz nemôže prehrávať: namiesto neho hrá predvolené zariadenie systému.",
   "asioFormat": "{device} neprijíma žiadny formát vzoriek, ktorý MixMusic prehráva.",
   "asioLogo": "Logo ASIO Compatible",
   "asioMissing": "{device} nie je nainštalovaný celý: chýba súbor jeho ovládača.",

@@ -343,6 +343,7 @@
   "asioDriver": "ASIO® upravljački program",
   "asioFailed": "{device} nije mogao svirati ({error}).",
   "asioFallback": "Umjesto njega svira zadani uređaj sustava.",
+  "asioFellBack": "{name} sada ne može svirati: umjesto njega svira zadani uređaj sustava.",
   "asioFormat": "{device} ne prima nijedan format uzoraka koji MixMusic svira.",
   "asioLogo": "Logotip ASIO Compatible",
   "asioMissing": "{device} nije potpuno instaliran: datoteka njegova upravljačkog programa nedostaje.",

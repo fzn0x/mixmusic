@@ -343,6 +343,7 @@
   "asioDriver": "ASIO® driver",
   "asioFailed": "Hindi nakapag-play ang {device} ({error}).",
   "asioFallback": "Ang default na device ng system ang nagpe-play sa halip nito.",
+  "asioFellBack": "Hindi makapag-play ang {name} ngayon: ang default na device ng system ang nagpe-play sa halip nito.",
   "asioFormat": "Walang tinatanggap ang {device} na sample format na pine-play ng MixMusic.",
   "asioLogo": "Ang ASIO Compatible na logo",
   "asioMissing": "Hindi buong naka-install ang {device}: wala na ang file ng driver nito.",

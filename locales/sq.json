@@ -343,6 +343,7 @@
   "asioDriver": "Drajver ASIO®",
   "asioFailed": "{device} nuk mundi të luante ({error}).",
   "asioFallback": "Në vend të tij luan pajisja e parazgjedhur e sistemit.",
+  "asioFellBack": "{name} nuk mund të luajë tani: në vend të tij luan pajisja e parazgjedhur e sistemit.",
   "asioFormat": "{device} nuk pranon asnjë format mostrash që luan MixMusic.",
   "asioLogo": "Logoja ASIO Compatible",
   "asioMissing": "{device} nuk është instaluar plotësisht: skedari i drajverit të tij mungon.",

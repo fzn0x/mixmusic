@@ -343,6 +343,7 @@
   "asioDriver": "ไดรเวอร์ ASIO®",
   "asioFailed": "{device} เล่นไม่ได้ ({error})",
   "asioFallback": "อุปกรณ์เริ่มต้นของระบบจะเล่นแทน",
+  "asioFellBack": "{name} เล่นไม่ได้ในขณะนี้: อุปกรณ์เริ่มต้นของระบบจะเล่นแทน",
   "asioFormat": "{device} ไม่รับรูปแบบตัวอย่างเสียงใดที่ MixMusic เล่น",
   "asioLogo": "โลโก้ ASIO Compatible",
   "asioMissing": "{device} ติดตั้งไม่ครบ: ไฟล์ไดรเวอร์ของมันหายไป",

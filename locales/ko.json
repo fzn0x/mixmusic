@@ -343,6 +343,7 @@
   "asioDriver": "ASIO® 드라이버",
   "asioFailed": "{device}에서 재생할 수 없습니다({error}).",
   "asioFallback": "대신 시스템 기본 장치에서 재생합니다.",
+  "asioFellBack": "{name}에서 지금 재생할 수 없습니다. 대신 시스템 기본 장치에서 재생합니다.",
   "asioFormat": "{device}은(는) MixMusic이 재생하는 샘플 형식을 하나도 받지 않습니다.",
   "asioLogo": "ASIO Compatible 로고",
   "asioMissing": "{device}이(가) 완전히 설치되지 않았습니다. 드라이버 파일이 없습니다.",

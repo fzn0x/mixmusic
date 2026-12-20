@@ -343,6 +343,7 @@
   "asioDriver": "Direban ASIO®",
   "asioFailed": "{device} bai iya kunnawa ba ({error}).",
   "asioFallback": "Naʼurar asali ta tsarin ce ke kunnawa a madadinsa.",
+  "asioFellBack": "{name} ba zai iya kunnawa yanzu ba: naʼurar asali ta tsarin ce ke kunnawa a madadinsa.",
   "asioFormat": "{device} ba ya karɓar kowane tsarin samfuri da MixMusic ke kunnawa.",
   "asioLogo": "Tambarin ASIO Compatible",
   "asioMissing": "Ba a girka {device} gaba ɗaya ba: fayil ɗin direbansa ya ɓace.",

@@ -343,6 +343,7 @@
   "asioDriver": "ASIO® illesztőprogram",
   "asioFailed": "{device} nem tudott lejátszani ({error}).",
   "asioFallback": "Helyette a rendszer alapértelmezett eszköze játszik.",
+  "asioFellBack": "{name} most nem tud lejátszani: helyette a rendszer alapértelmezett eszköze játszik.",
   "asioFormat": "{device} egyetlen olyan mintaformátumot sem fogad, amelyet a MixMusic lejátszik.",
   "asioLogo": "Az ASIO Compatible logó",
   "asioMissing": "{device} nincs teljesen telepítve: hiányzik az illesztőprogramja fájlja.",

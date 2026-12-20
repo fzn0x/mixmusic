@@ -5104,6 +5104,24 @@ func (msgs Messages) AsioFallback() string {
 	return Catalog.Format(msgs.locale, "asioFallback", nil)
 }
 
+// AsioFellBack says "{name} can't play now: the system's default device plays in its place."
+// in the language the app shows.
+//
+// On Windows, a toast when the ASIO driver chosen in Output device can't
+// play, as outputGone is for a device unplugged; Output device, the speaker
+// button's menu and Track info say why. {name} is the driver's name.
+func AsioFellBack(name string) string { return In(i18n.Locale()).AsioFellBack(name) }
+
+// AsioFellBack says "{name} can't play now: the system's default device plays in its place."
+// in the language of msgs.
+//
+// On Windows, a toast when the ASIO driver chosen in Output device can't
+// play, as outputGone is for a device unplugged; Output device, the speaker
+// button's menu and Track info say why. {name} is the driver's name.
+func (msgs Messages) AsioFellBack(name string) string {
+	return Catalog.Format(msgs.locale, "asioFellBack", map[string]any{"name": name})
+}
+
 // AsioFormat says "{device} takes no sample format MixMusic plays."
 // in the language the app shows.
 //

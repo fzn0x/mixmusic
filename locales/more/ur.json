@@ -343,6 +343,7 @@
   "asioDriver": "ASIO® ڈرائیور",
   "asioFailed": "{device} نہیں چل سکا ({error})۔",
   "asioFallback": "اس کی جگہ سسٹم کی ڈیفالٹ ڈیوائس چلتی ہے۔",
+  "asioFellBack": "{name} ابھی نہیں چل سکتا: اس کی جگہ سسٹم کی ڈیفالٹ ڈیوائس چلتی ہے۔",
   "asioFormat": "{device} کوئی ایسا سیمپل فارمیٹ نہیں لیتا جو MixMusic چلاتا ہے۔",
   "asioLogo": "ASIO Compatible لوگو",
   "asioMissing": "{device} پوری طرح انسٹال نہیں ہے: اس کے ڈرائیور کی فائل غائب ہے۔",

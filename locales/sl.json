@@ -343,6 +343,7 @@
   "asioDriver": "Gonilnik ASIO®",
   "asioFailed": "{device} ni mogel predvajati ({error}).",
   "asioFallback": "Namesto njega predvaja privzeta naprava sistema.",
+  "asioFellBack": "{name} zdaj ne more predvajati: namesto njega predvaja privzeta naprava sistema.",
   "asioFormat": "{device} ne sprejema nobene oblike vzorcev, ki jo predvaja MixMusic.",
   "asioLogo": "Logotip ASIO Compatible",
   "asioMissing": "{device} ni v celoti nameščen: datoteka njegovega gonilnika manjka.",

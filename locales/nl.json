@@ -343,6 +343,7 @@
   "asioDriver": "ASIO®-driver",
   "asioFailed": "{device} kon niet afspelen ({error}).",
   "asioFallback": "Het standaardapparaat van het systeem speelt in zijn plaats.",
+  "asioFellBack": "{name} kan nu niet afspelen: het standaardapparaat van het systeem speelt in zijn plaats.",
   "asioFormat": "{device} neemt geen sampleformaat aan dat MixMusic afspeelt.",
   "asioLogo": "Het ASIO Compatible-logo",
   "asioMissing": "{device} is niet helemaal geïnstalleerd: het bestand van zijn driver ontbreekt.",

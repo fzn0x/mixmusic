@@ -343,6 +343,7 @@
   "asioDriver": "កម្មវិធីបញ្ជា ASIO®",
   "asioFailed": "{device} មិនអាចចាក់បានទេ ({error})។",
   "asioFallback": "ឧបករណ៍លំនាំដើមរបស់ប្រព័ន្ធចាក់ជំនួសវា។",
+  "asioFellBack": "{name} មិនអាចចាក់បានឥឡូវនេះទេ៖ ឧបករណ៍លំនាំដើមរបស់ប្រព័ន្ធចាក់ជំនួសវា។",
   "asioFormat": "{device} មិនទទួលទម្រង់គំរូណាមួយដែល MixMusic ចាក់ទេ។",
   "asioLogo": "ឡូហ្គោ ASIO Compatible",
   "asioMissing": "{device} មិនទាន់បានដំឡើងពេញលេញទេ៖ ឯកសារកម្មវិធីបញ្ជារបស់វាបាត់។",

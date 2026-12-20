@@ -8,6 +8,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/audio"
 	"github.com/fzn0x/mixmusic/internal/audio/output"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // TestASIODriversListed lists the ASIO drivers the registry has, as a test
@@ -83,5 +84,29 @@ func TestASIOOutputsKept(t *testing.T) {
 	choose(headphones)
 	if x := p.Exclusive(); x.Outputs != 6 {
 		t.Errorf("back on the driver: %+v, want its 6 outputs", x)
+	}
+}
+
+// TestASIONote tells, as an ASIO driver chosen can't play, that the
+// system's default device plays in its place, not that the driver went
+// away until it's back: one for 32-bit apps only never comes back (#928).
+func TestASIONote(t *testing.T) {
+	a := newQuietApp(t, nil)
+	driver := settings.OutputDevice{ID: "asio:{00000000-0000-0000-0000-000000000032}", Name: "Old interface"}
+	if _, err := (&Preferences{a}).Update(func(s *settings.Settings) { s.OutputDevice = driver }); err != nil {
+		t.Fatal(err)
+	}
+	notes := make(chan string, 4)
+	defer a.OnOutputDevice(func(note string) { notes <- note })()
+	a.outputMoved(driver, true)
+	a.outputMoved(driver, false)
+	want := locales.AsioFellBack("Old interface")
+	if !settings.ASIODrivers {
+		want = locales.OutputGone("Old interface")
+	}
+	for _, w := range []string{want, locales.OutputBack("Old interface")} {
+		if got := <-notes; got != w {
+			t.Errorf("note %q, want %q", got, w)
+		}
 	}
 }

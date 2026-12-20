@@ -343,6 +343,7 @@
   "asioDriver": "ASIO® ড্রাইভার",
   "asioFailed": "{device} চালাতে পারেনি ({error})।",
   "asioFallback": "এর বদলে সিস্টেমের ডিফল্ট ডিভাইস চালায়।",
+  "asioFellBack": "{name} এখন চালাতে পারছে না: এর বদলে সিস্টেমের ডিফল্ট ডিভাইস চালায়।",
   "asioFormat": "MixMusic যে স্যাম্পল ফরম্যাট চালায় তার কোনোটিই {device} নেয় না।",
   "asioLogo": "ASIO Compatible লোগো",
   "asioMissing": "{device} পুরোপুরি ইনস্টল করা নেই: এর ড্রাইভারের ফাইল নেই।",

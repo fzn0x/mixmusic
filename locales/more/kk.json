@@ -343,6 +343,7 @@
   "asioDriver": "ASIO® драйвері",
   "asioFailed": "{device} ойната алмады ({error}).",
   "asioFallback": "Оның орнына жүйенің әдепкі құрылғысы ойнатады.",
+  "asioFellBack": "{name} қазір ойната алмайды: оның орнына жүйенің әдепкі құрылғысы ойнатады.",
   "asioFormat": "{device} MixMusic ойнататын сэмпл пішімдерінің ешқайсысын қабылдамайды.",
   "asioLogo": "ASIO Compatible логотипі",
   "asioMissing": "{device} толық орнатылмаған: оның драйвер файлы жоқ.",

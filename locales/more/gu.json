@@ -343,6 +343,7 @@
   "asioDriver": "ASIO® ડ્રાઇવર",
   "asioFailed": "{device} વગાડી શક્યું નહીં ({error}).",
   "asioFallback": "તેની જગ્યાએ સિસ્ટમનું ડિફૉલ્ટ ડિવાઇસ વગાડે છે.",
+  "asioFellBack": "{name} અત્યારે વગાડી શકતું નથી: તેની જગ્યાએ સિસ્ટમનું ડિફૉલ્ટ ડિવાઇસ વગાડે છે.",
   "asioFormat": "MixMusic વગાડે છે એવું કોઈ સેમ્પલ ફૉર્મેટ {device} સ્વીકારતું નથી.",
   "asioLogo": "ASIO Compatible લોગો",
   "asioMissing": "{device} પૂરેપૂરું ઇન્સ્ટૉલ થયેલું નથી: તેના ડ્રાઇવરની ફાઇલ ગાયબ છે.",

@@ -159,11 +159,17 @@ func (s *shell) placesToPlay(devices *loaded[[]app.OutputDevice]) []outputChoice
 // system's default, or the device, which plays the default in its place
 // while it isn't there.
 func (s *shell) outputLabel() string {
-	d := s.set.OutputDevice
+	return outputButtonLabel(s.set.OutputDevice, s.svc.Player.OutputFallback())
+}
+
+// outputButtonLabel names the device d for the device button, while the
+// system's default plays in its place or not: an ASIO driver that can't
+// play isn't "not connected", and its menu says why (asio.go).
+func outputButtonLabel(d settings.OutputDevice, fallback bool) string {
 	switch {
 	case d.ID == "":
 		return locales.OutputChoiceButton(locales.OutputChoiceSystemDefault())
-	case s.svc.Player.OutputFallback():
+	case fallback && !d.PlaysASIO():
 		return locales.OutputChoiceButtonFallback(d.Name)
 	}
 	return locales.OutputChoiceButton(d.Name)

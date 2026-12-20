@@ -343,6 +343,7 @@
   "asioDriver": "درایور ASIO®",
   "asioFailed": "{device} نتوانست پخش کند ({error}).",
   "asioFallback": "دستگاه پیش‌فرض سیستم به جای آن پخش می‌کند.",
+  "asioFellBack": "{name} اکنون نمی‌تواند پخش کند: دستگاه پیش‌فرض سیستم به جای آن پخش می‌کند.",
   "asioFormat": "{device} هیچ قالب نمونه‌ای را که MixMusic پخش می‌کند نمی‌پذیرد.",
   "asioLogo": "لوگوی ASIO Compatible",
   "asioMissing": "{device} کامل نصب نشده است: فایل درایور آن وجود ندارد.",

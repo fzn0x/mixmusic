@@ -343,6 +343,7 @@
   "asioDriver": "ASIO®ドライバー",
   "asioFailed": "{device}で再生できませんでした({error})。",
   "asioFallback": "代わりにシステムの既定のデバイスで再生します。",
+  "asioFellBack": "{name}は今は再生できません。代わりにシステムの既定のデバイスで再生します。",
   "asioFormat": "{device}は、MixMusicが再生するサンプル形式をどれも受け付けません。",
   "asioLogo": "ASIO Compatibleロゴ",
   "asioMissing": "{device}は完全にはインストールされていません。ドライバーのファイルがありません。",

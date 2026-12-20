@@ -343,6 +343,7 @@
   "asioDriver": "ASIO®-Treiber",
   "asioFailed": "{device} konnte nicht abspielen ({error}).",
   "asioFallback": "Stattdessen spielt das Standardgerät des Systems.",
+  "asioFellBack": "{name} kann gerade nicht abspielen: Stattdessen spielt das Standardgerät des Systems.",
   "asioFormat": "{device} nimmt kein Sampleformat an, das MixMusic abspielt.",
   "asioLogo": "Das Logo „ASIO Compatible“",
   "asioMissing": "{device} ist nicht vollständig installiert: Die Datei seines Treibers fehlt.",

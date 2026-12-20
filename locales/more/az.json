@@ -343,6 +343,7 @@
   "asioDriver": "ASIO® drayveri",
   "asioFailed": "{device} oxuda bilmədi ({error}).",
   "asioFallback": "Onun yerinə sistemin defolt cihazı oxudur.",
+  "asioFellBack": "{name} indi oxuda bilmir: onun yerinə sistemin defolt cihazı oxudur.",
   "asioFormat": "{device} MixMusic-in oxutduğu heç bir nümunə formatını qəbul etmir.",
   "asioLogo": "ASIO Compatible loqosu",
   "asioMissing": "{device} tam quraşdırılmayıb: onun drayver faylı yoxdur.",

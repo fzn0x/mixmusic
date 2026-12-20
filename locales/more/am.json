@@ -343,6 +343,7 @@
   "asioDriver": "ASIO® ሾፌር",
   "asioFailed": "{device} ማጫወት አልቻለም ({error})።",
   "asioFallback": "በምትኩ የሲስተሙ ነባሪ መሣሪያ ያጫውታል።",
+  "asioFellBack": "{name} አሁን ማጫወት አይችልም፦ በምትኩ የሲስተሙ ነባሪ መሣሪያ ያጫውታል።",
   "asioFormat": "{device} MixMusic የሚያጫውተውን ማንኛውንም የናሙና ቅርጸት አይቀበልም።",
   "asioLogo": "ASIO Compatible አርማ",
   "asioMissing": "{device} ሙሉ በሙሉ አልተጫነም፦ የሾፌሩ ፋይል የለም።",

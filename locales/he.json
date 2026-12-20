@@ -343,6 +343,7 @@
   "asioDriver": "מנהל התקן ASIO®",
   "asioFailed": "{device} לא הצליח לנגן ({error}).",
   "asioFallback": "התקן ברירת המחדל של המערכת מנגן במקומו.",
+  "asioFellBack": "{name} לא יכול לנגן עכשיו: התקן ברירת המחדל של המערכת מנגן במקומו.",
   "asioFormat": "{device} לא מקבל אף תבנית דגימות ש-MixMusic מנגנת.",
   "asioLogo": "הלוגו ASIO Compatible",
   "asioMissing": "{device} לא מותקן במלואו: הקובץ של מנהל ההתקן שלו חסר.",

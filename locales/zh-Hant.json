@@ -343,6 +343,7 @@
   "asioDriver": "ASIO® 驅動程式",
   "asioFailed": "{device} 無法播放（{error}）。",
   "asioFallback": "改由系統的預設裝置播放。",
+  "asioFellBack": "{name} 現在無法播放：改由系統的預設裝置播放。",
   "asioFormat": "{device} 不接受 MixMusic 播放的任何取樣格式。",
   "asioLogo": "ASIO Compatible 標誌",
   "asioMissing": "{device} 未完整安裝：其驅動程式檔案已遺失。",

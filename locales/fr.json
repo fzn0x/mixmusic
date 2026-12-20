@@ -343,6 +343,7 @@
   "asioDriver": "Pilote ASIO®",
   "asioFailed": "{device} n’a pas pu lire ({error}).",
   "asioFallback": "Le périphérique par défaut du système lit à sa place.",
+  "asioFellBack": "{name} ne peut pas lire pour l’instant : le périphérique par défaut du système lit à sa place.",
   "asioFormat": "{device} n’accepte aucun format d’échantillons que MixMusic lit.",
   "asioLogo": "Le logo ASIO Compatible",
   "asioMissing": "{device} n’est pas entièrement installé : le fichier de son pilote a disparu.",

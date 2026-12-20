@@ -343,6 +343,7 @@
   "asioDriver": "ASIO® drayveri",
   "asioFailed": "{device} ijro eta olmadi ({error}).",
   "asioFallback": "Uning oʻrniga tizimning standart qurilmasi ijro etadi.",
+  "asioFellBack": "{name} hozir ijro eta olmaydi: uning oʻrniga tizimning standart qurilmasi ijro etadi.",
   "asioFormat": "{device} MixMusic ijro etadigan hech bir namuna formatini qabul qilmaydi.",
   "asioLogo": "ASIO Compatible logotipi",
   "asioMissing": "{device} toʻliq oʻrnatilmagan: uning drayver fayli yoʻq.",

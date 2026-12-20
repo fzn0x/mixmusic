@@ -1402,6 +1402,16 @@
   "@asioFallback": {
     "description": "On Windows, after why the ASIO driver chosen in Output device can't play (asio32Bit, asioMissing, asioNoOutputs, asioFormat, asioStopped or asioFailed), under Output device, in the speaker button's menu and in Track info."
   },
+  "asioFellBack": "{name} can't play now: the system's default device plays in its place.",
+  "@asioFellBack": {
+    "description": "On Windows, a toast when the ASIO driver chosen in Output device can't play, as outputGone is for a device unplugged; Output device, the speaker button's menu and Track info say why. {name} is the driver's name.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "ASIO4ALL v2"
+      }
+    }
+  },
   "asioFormat": "{device} takes no sample format MixMusic plays.",
   "@asioFormat": {
     "description": "On Windows, why MixMusic doesn't play through the ASIO driver chosen, whose outputs take only samples MixMusic doesn't make, as big-endian or DSD ones, followed by asioFallback.",

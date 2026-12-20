@@ -343,6 +343,7 @@
   "asioDriver": "Pemacu ASIO®",
   "asioFailed": "{device} tidak dapat memainkan ({error}).",
   "asioFallback": "Peranti lalai sistem dimainkan sebagai gantinya.",
+  "asioFellBack": "{name} tidak dapat memainkan sekarang: peranti lalai sistem dimainkan sebagai gantinya.",
   "asioFormat": "{device} tidak menerima sebarang format sampel yang dimainkan MixMusic.",
   "asioLogo": "Logo ASIO Compatible",
   "asioMissing": "{device} tidak dipasang sepenuhnya: fail pemacunya hilang.",

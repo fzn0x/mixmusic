@@ -343,6 +343,7 @@
   "asioDriver": "ASIO® kontrolatzailea",
   "asioFailed": "{device} gailuak ezin izan du erreproduzitu ({error}).",
   "asioFallback": "Sistemaren gailu lehenetsiak erreproduzitzen du haren ordez.",
+  "asioFellBack": "{name} gailuak ezin du orain erreproduzitu: sistemaren gailu lehenetsiak erreproduzitzen du haren ordez.",
   "asioFormat": "{device} gailuak ez du onartzen MixMusic-ek erreproduzitzen duen lagin-formaturik.",
   "asioLogo": "ASIO Compatible logotipoa",
   "asioMissing": "{device} ez dago guztiz instalatuta: bere kontrolatzailearen fitxategia falta da.",

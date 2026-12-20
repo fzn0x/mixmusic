@@ -345,6 +345,7 @@
   "asioDriver": "ASIO® 驱动",
   "asioFailed": "{device} 无法播放（{error}）。",
   "asioFallback": "改由系统的默认设备播放。",
+  "asioFellBack": "{name} 现在无法播放：改由系统的默认设备播放。",
   "asioFormat": "{device} 不接受 MixMusic 播放的任何采样格式。",
   "asioLogo": "ASIO Compatible 标志",
   "asioMissing": "{device} 未完整安装：其驱动文件已丢失。",

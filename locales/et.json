@@ -343,6 +343,7 @@
   "asioDriver": "ASIO® draiver",
   "asioFailed": "{device} ei saanud esitada ({error}).",
   "asioFallback": "Selle asemel mängib süsteemi vaikeseade.",
+  "asioFellBack": "{name} ei saa praegu esitada: selle asemel mängib süsteemi vaikeseade.",
   "asioFormat": "{device} ei võta vastu ühtki näidisvormingut, mida MixMusic esitab.",
   "asioLogo": "ASIO Compatible logo",
   "asioMissing": "{device} pole täielikult installitud: selle draiveri fail on puudu.",

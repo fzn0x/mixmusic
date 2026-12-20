@@ -343,6 +343,7 @@
   "asioDriver": "ASIO® draiveris",
   "asioFailed": "{device} nevarēja atskaņot ({error}).",
   "asioFallback": "Tā vietā atskaņo sistēmas noklusējuma ierīce.",
+  "asioFellBack": "{name} pašlaik nevar atskaņot: tā vietā atskaņo sistēmas noklusējuma ierīce.",
   "asioFormat": "{device} nepieņem nevienu paraugu formātu, ko atskaņo MixMusic.",
   "asioLogo": "ASIO Compatible logotips",
   "asioMissing": "{device} nav instalēts pilnībā: trūkst tā draivera faila.",

@@ -171,9 +171,9 @@ chosen as it does on the default one.
   doesn't stutter while a game or a browser keeps the computer busy
   (fixed in 0.5.2). The devices are the render endpoints that are
   active, by their friendly names, and the device chosen is its
-  endpoint, by its ID. On x64, the output plays through an audio
-  interface's own driver too, alone, on the pair of its outputs chosen,
-  falling back to the default device with why, as
+  endpoint, by its ID. The output plays through an audio interface's own
+  driver too, one built for Arm on Arm, alone, on the pair of its outputs
+  chosen, falling back to the default device with why, as
   [Drivers of audio interfaces](playing-music.md#drivers-of-audio-interfaces)
   tells.
 - **macOS:** an Audio Queue of Core Audio on the default output, or,

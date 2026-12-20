@@ -516,16 +516,17 @@ MixMusic plays on the system's default output device, and moves to the new one w
 
 <img src="trademarks/ASIO-compatible-logo-Steinberg-TM-BW.svg" width="150" class="trademark" alt="The ASIO Compatible logo. ASIO is a registered trademark of Steinberg Media Technologies GmbH.">
 
-On Windows on x64, MixMusic also plays through ASIO® drivers, which many audio interfaces and DACs come with and which hand the samples to the device as they are. **Output device** lists those installed after the system's devices, as "ASIO4ALL v2 · ASIO® driver", beside Steinberg's ASIO Compatible logo.
+On Windows, MixMusic also plays through ASIO® drivers, which many audio interfaces and DACs come with and which hand the samples to the device as they are. **Output device** lists those installed after the system's devices, as "ASIO4ALL v2 · ASIO® driver", beside Steinberg's ASIO Compatible logo.
 
 - **Alone, bit-perfect:** a driver chosen plays to its device alone, as [Exclusive mode](#exclusive-mode) does, whose switch steps aside while it's chosen: the track's own rate where the driver takes it, else a higher one of its family, or the driver's own, in the format the driver asks for, 16, 24 or 32-bit integers or floats, with the effects set aside and shown faded. Track info's **Output device** row names the driver, through ASIO, the rate and the bit depth, and says "bit-perfect" while nothing changes the samples, beside the logo.
 - **The volume:** a driver has no volume MixMusic can move, so MixMusic's own volume below 100% changes the samples, and Track info says so. For bit-perfect sound, leave it at 100% and turn the device's own knob.
 - **Outputs:** a driver of four outputs or more gets an **Outputs** row under **Output device**, once MixMusic has played through it, to pick the pair that plays, left and right: 1 and 2, 3 and 4, and so on, as an interface may have its headphones on 3 and 4. The pair stays with the driver chosen: another device chosen, then the driver again, plays its first two.
 - **Drivers that can't play** show greyed under the list, with why: one installed for 32-bit apps only, as some older interfaces' are, which MixMusic, a 64-bit app, can't load, and one whose file is gone.
+- **On Arm:** MixMusic for Arm plays through drivers built for Arm, as many interfaces' makers and ASIO4ALL 2.22 ship. One built for x64 apps only shows greyed with why; its maker may have one for Arm, and MixMusic for x64, which Windows on Arm runs too, plays through it. Where a maker installs both under one name, the list shows the one for Arm alone.
 - **When it can't play:** a driver that fails, takes no format MixMusic plays, hasn't the outputs chosen, stops playing or stops answering gives way to the system's default device, and the row under **Output device**, the speaker button's menu and Track info say why. MixMusic tries the driver again as it opens the device next, as after a pause.
 - **One app at a time:** a driver plays for one app at a time, and some, as ASIO4ALL, take the device from every other app while MixMusic plays.
 - **Chosen in Settings:** the speaker button's menu and the mini player's panel name the driver chosen, and go back to a device, but offer no other driver: Settings, beside the logo, is where one is chosen.
-- **Where there are none:** Windows on Arm, a build made with the `noasio` tag, and the other systems list no drivers and show none of this. A backup restored on another computer keeps that computer's device and outputs.
+- **Where there are none:** a build made with the `noasio` tag and the other systems list no drivers and show none of this. A backup restored on another computer keeps that computer's device and outputs.
 
 ASIO is a registered trademark of Steinberg Media Technologies GmbH.
 

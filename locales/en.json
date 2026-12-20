@@ -4103,11 +4103,11 @@
   },
   "computerShareGone": "The server has no folder at its address now",
   "@computerShareGone": {
-    "description": "Why a network folder of music, a WebDAV or Nextcloud folder, can't be read, in Settings › Playback › Music on this computer, followed by computerSettingsProblem's sentence: the server answers, but the folder isn't there. Also the line of a track of it in the queue, greyed, and why it doesn't play, as a toast."
+    "description": "Why a network folder of music, a WebDAV, Nextcloud or SMB folder, can't be read, in Settings › Playback › Music on this computer, followed by computerSettingsProblem's sentence: the server answers, but the folder isn't there. Also the line of a track of it in the queue, greyed, and why it doesn't play, as a toast."
   },
   "computerShareRefused": "It refused the user name or the password",
   "@computerShareRefused": {
-    "description": "Why a network folder of music, a WebDAV or Nextcloud folder, can't be read, in Settings › Playback › Music on this computer, as {problem} of computerShareRefusedProblem; also the line of a track of it in the queue, greyed, and why it doesn't play, as a toast: its server refused the sign-in. It is the folder's server that refused."
+    "description": "Why a network folder of music, a WebDAV, Nextcloud or SMB folder, can't be read, in Settings › Playback › Music on this computer, as {problem} of computerShareRefusedProblem; also the line of a track of it in the queue, greyed, and why it doesn't play, as a toast: its server refused the sign-in. It is the folder's server that refused."
   },
   "computerShareRefusedProblem": "{problem}. Its tracks show greyed until you change its password or rescan.",
   "@computerShareRefusedProblem": {
@@ -4121,7 +4121,7 @@
   },
   "computerShareUnreachable": "Can't reach the share",
   "@computerShareUnreachable": {
-    "description": "Why a network folder of music, a WebDAV or Nextcloud folder, can't be read, in Settings › Playback › Music on this computer, followed by computerSettingsProblem's sentence; also the line of a track of it in the queue, greyed, and why it doesn't play, as a toast. The share is the network folder."
+    "description": "Why a network folder of music, a WebDAV, Nextcloud or SMB folder, can't be read, in Settings › Playback › Music on this computer, followed by computerSettingsProblem's sentence; also the line of a track of it in the queue, greyed, and why it doesn't play, as a toast. The share is the network folder."
   },
   "computerShowInExplorer": "Show in Explorer",
   "@computerShowInExplorer": {
@@ -6755,7 +6755,41 @@
   },
   "errorShareFileMissing": "the file isn't on the share anymore",
   "@errorShareFileMissing": {
-    "description": "Why a track of a network folder of music, a WebDAV or Nextcloud folder, doesn't play, as a toast: the server has no such file now."
+    "description": "Why a track of a network folder of music, a WebDAV, Nextcloud or SMB folder, doesn't play, as a toast: the server has no such file now."
+  },
+  "errorShareGuestOff": "a guest's connection is for a share on your local network alone, as it can be neither signed nor encrypted",
+  "@errorShareGuestOff": {
+    "description": "Why adding a network folder of music as a guest (computerShareGuest) failed, as a toast: the SMB server isn't on the local network."
+  },
+  "errorShareGuestOnly": "{host} let MixMusic in as a guest, not as this user: check the user name and the password, or switch on sign in as a guest",
+  "@errorShareGuestOnly": {
+    "description": "Why adding a network folder of music, an SMB share, failed, as a toast: the server didn't take the user name or the password, and gave a guest's connection instead, which MixMusic doesn't use unless the user switches on computerShareGuest's switch, whose words \"sign in as a guest\" are. {host} is the server's address.",
+    "placeholders": {
+      "host": {
+        "type": "String",
+        "example": "nas.local"
+      }
+    }
+  },
+  "errorShareNoShare": "{host} has no SMB share or folder of this name",
+  "@errorShareNoShare": {
+    "description": "Why adding a network folder of music failed, as a toast: the SMB server has no share of the name in the address, or no folder at its path. {host} is the server's address. SMB is a name.",
+    "placeholders": {
+      "host": {
+        "type": "String",
+        "example": "nas.local"
+      }
+    }
+  },
+  "errorShareNotSMB": "{host} doesn't answer as an SMB 2 or 3 server",
+  "@errorShareNotSMB": {
+    "description": "Why adding a network folder of music failed, as a toast: the server at the SMB address doesn't answer as an SMB server of version 2 or 3 does, as an old one of SMB 1 alone. {host} is the server's address. SMB is a name.",
+    "placeholders": {
+      "host": {
+        "type": "String",
+        "example": "nas.local"
+      }
+    }
   },
   "errorShareNotWebDAV": "{host} has no WebDAV folder at this address",
   "@errorShareNotWebDAV": {
@@ -6774,6 +6808,20 @@
       "host": {
         "type": "String",
         "example": "nas.example.com"
+      }
+    }
+  },
+  "errorShareSMBAddress": "this isn't the address of an SMB share: write it as smb://nas/music, or as \\\\nas\\music, the share's name after the server's",
+  "@errorShareSMBAddress": {
+    "description": "Why adding a network folder of music failed, as a toast: the address of an SMB share the user wrote isn't one, as one without the share's name. Keep the two addresses as they are."
+  },
+  "errorShareUnencrypted": "{host} doesn't offer SMB 3.1.1 with encryption, which a server off your local network must",
+  "@errorShareUnencrypted": {
+    "description": "Why adding or reading a network folder of music, an SMB share, failed, as a toast: the server isn't on the local network, and doesn't offer SMB of version 3.1.1, encrypted, which MixMusic asks of such a server. {host} is the server's address. SMB is a name. It is also why the folder can't be read: in Settings › Playback › Music on this computer, as {problem} of computerSettingsProblem, its first letter capitalised, and as the line of a track of it in the queue, greyed, and why it doesn't play, as a toast.",
+    "placeholders": {
+      "host": {
+        "type": "String",
+        "example": "nas.local"
       }
     }
   },

@@ -13163,8 +13163,8 @@ func (msgs Messages) ComputerShareChangePasswordLabel(share string) string {
 // ComputerShareGone says "The server has no folder at its address now"
 // in the language the app shows.
 //
-// Why a network folder of music, a WebDAV or Nextcloud folder, can't be
-// read, in Settings › Playback › Music on this computer, followed by
+// Why a network folder of music, a WebDAV, Nextcloud or SMB folder, can't
+// be read, in Settings › Playback › Music on this computer, followed by
 // computerSettingsProblem's sentence: the server answers, but the folder
 // isn't there. Also the line of a track of it in the queue, greyed, and why
 // it doesn't play, as a toast.
@@ -13173,8 +13173,8 @@ func ComputerShareGone() string { return In(i18n.Locale()).ComputerShareGone() }
 // ComputerShareGone says "The server has no folder at its address now"
 // in the language of msgs.
 //
-// Why a network folder of music, a WebDAV or Nextcloud folder, can't be
-// read, in Settings › Playback › Music on this computer, followed by
+// Why a network folder of music, a WebDAV, Nextcloud or SMB folder, can't
+// be read, in Settings › Playback › Music on this computer, followed by
 // computerSettingsProblem's sentence: the server answers, but the folder
 // isn't there. Also the line of a track of it in the queue, greyed, and why
 // it doesn't play, as a toast.
@@ -13185,21 +13185,21 @@ func (msgs Messages) ComputerShareGone() string {
 // ComputerShareRefused says "It refused the user name or the password"
 // in the language the app shows.
 //
-// Why a network folder of music, a WebDAV or Nextcloud folder, can't be
-// read, in Settings › Playback › Music on this computer, as {problem}
-// of computerShareRefusedProblem; also the line of a track of it in the
-// queue, greyed, and why it doesn't play, as a toast: its server refused
-// the sign-in. It is the folder's server that refused.
+// Why a network folder of music, a WebDAV, Nextcloud or SMB folder, can't
+// be read, in Settings › Playback › Music on this computer, as
+// {problem} of computerShareRefusedProblem; also the line of a track of it
+// in the queue, greyed, and why it doesn't play, as a toast: its server
+// refused the sign-in. It is the folder's server that refused.
 func ComputerShareRefused() string { return In(i18n.Locale()).ComputerShareRefused() }
 
 // ComputerShareRefused says "It refused the user name or the password"
 // in the language of msgs.
 //
-// Why a network folder of music, a WebDAV or Nextcloud folder, can't be
-// read, in Settings › Playback › Music on this computer, as {problem}
-// of computerShareRefusedProblem; also the line of a track of it in the
-// queue, greyed, and why it doesn't play, as a toast: its server refused
-// the sign-in. It is the folder's server that refused.
+// Why a network folder of music, a WebDAV, Nextcloud or SMB folder, can't
+// be read, in Settings › Playback › Music on this computer, as
+// {problem} of computerShareRefusedProblem; also the line of a track of it
+// in the queue, greyed, and why it doesn't play, as a toast: its server
+// refused the sign-in. It is the folder's server that refused.
 func (msgs Messages) ComputerShareRefused() string {
 	return Catalog.Format(msgs.locale, "computerShareRefused", nil)
 }
@@ -13233,8 +13233,8 @@ func (msgs Messages) ComputerShareRefusedProblem(problem string) string {
 // ComputerShareUnreachable says "Can't reach the share"
 // in the language the app shows.
 //
-// Why a network folder of music, a WebDAV or Nextcloud folder, can't be
-// read, in Settings › Playback › Music on this computer, followed by
+// Why a network folder of music, a WebDAV, Nextcloud or SMB folder, can't
+// be read, in Settings › Playback › Music on this computer, followed by
 // computerSettingsProblem's sentence; also the line of a track of it in the
 // queue, greyed, and why it doesn't play, as a toast. The share is the
 // network folder.
@@ -13243,8 +13243,8 @@ func ComputerShareUnreachable() string { return In(i18n.Locale()).ComputerShareU
 // ComputerShareUnreachable says "Can't reach the share"
 // in the language of msgs.
 //
-// Why a network folder of music, a WebDAV or Nextcloud folder, can't be
-// read, in Settings › Playback › Music on this computer, followed by
+// Why a network folder of music, a WebDAV, Nextcloud or SMB folder, can't
+// be read, in Settings › Playback › Music on this computer, followed by
 // computerSettingsProblem's sentence; also the line of a track of it in the
 // queue, greyed, and why it doesn't play, as a toast. The share is the
 // network folder.
@@ -21389,17 +21389,93 @@ func (msgs Messages) ErrorShareCertificate(host string) string {
 // ErrorShareFileMissing says "the file isn't on the share anymore"
 // in the language the app shows.
 //
-// Why a track of a network folder of music, a WebDAV or Nextcloud folder,
-// doesn't play, as a toast: the server has no such file now.
+// Why a track of a network folder of music, a WebDAV, Nextcloud or SMB
+// folder, doesn't play, as a toast: the server has no such file now.
 func ErrorShareFileMissing() string { return In(i18n.Locale()).ErrorShareFileMissing() }
 
 // ErrorShareFileMissing says "the file isn't on the share anymore"
 // in the language of msgs.
 //
-// Why a track of a network folder of music, a WebDAV or Nextcloud folder,
-// doesn't play, as a toast: the server has no such file now.
+// Why a track of a network folder of music, a WebDAV, Nextcloud or SMB
+// folder, doesn't play, as a toast: the server has no such file now.
 func (msgs Messages) ErrorShareFileMissing() string {
 	return Catalog.Format(msgs.locale, "errorShareFileMissing", nil)
+}
+
+// ErrorShareGuestOff says "a guest's connection is for a share on your local network alone, as it can be neither signed nor encrypted"
+// in the language the app shows.
+//
+// Why adding a network folder of music as a guest (computerShareGuest)
+// failed, as a toast: the SMB server isn't on the local network.
+func ErrorShareGuestOff() string { return In(i18n.Locale()).ErrorShareGuestOff() }
+
+// ErrorShareGuestOff says "a guest's connection is for a share on your local network alone, as it can be neither signed nor encrypted"
+// in the language of msgs.
+//
+// Why adding a network folder of music as a guest (computerShareGuest)
+// failed, as a toast: the SMB server isn't on the local network.
+func (msgs Messages) ErrorShareGuestOff() string {
+	return Catalog.Format(msgs.locale, "errorShareGuestOff", nil)
+}
+
+// ErrorShareGuestOnly says "{host} let MixMusic in as a guest, not as this user: check the user name and the password, or switch on sign in as a …"
+// in the language the app shows.
+//
+// Why adding a network folder of music, an SMB share, failed, as a toast:
+// the server didn't take the user name or the password, and gave a guest's
+// connection instead, which MixMusic doesn't use unless the user switches
+// on computerShareGuest's switch, whose words "sign in as a guest" are.
+// {host} is the server's address.
+func ErrorShareGuestOnly(host string) string { return In(i18n.Locale()).ErrorShareGuestOnly(host) }
+
+// ErrorShareGuestOnly says "{host} let MixMusic in as a guest, not as this user: check the user name and the password, or switch on sign in as a …"
+// in the language of msgs.
+//
+// Why adding a network folder of music, an SMB share, failed, as a toast:
+// the server didn't take the user name or the password, and gave a guest's
+// connection instead, which MixMusic doesn't use unless the user switches
+// on computerShareGuest's switch, whose words "sign in as a guest" are.
+// {host} is the server's address.
+func (msgs Messages) ErrorShareGuestOnly(host string) string {
+	return Catalog.Format(msgs.locale, "errorShareGuestOnly", map[string]any{"host": host})
+}
+
+// ErrorShareNoShare says "{host} has no SMB share or folder of this name"
+// in the language the app shows.
+//
+// Why adding a network folder of music failed, as a toast: the SMB server
+// has no share of the name in the address, or no folder at its path. {host}
+// is the server's address. SMB is a name.
+func ErrorShareNoShare(host string) string { return In(i18n.Locale()).ErrorShareNoShare(host) }
+
+// ErrorShareNoShare says "{host} has no SMB share or folder of this name"
+// in the language of msgs.
+//
+// Why adding a network folder of music failed, as a toast: the SMB server
+// has no share of the name in the address, or no folder at its path. {host}
+// is the server's address. SMB is a name.
+func (msgs Messages) ErrorShareNoShare(host string) string {
+	return Catalog.Format(msgs.locale, "errorShareNoShare", map[string]any{"host": host})
+}
+
+// ErrorShareNotSMB says "{host} doesn't answer as an SMB 2 or 3 server"
+// in the language the app shows.
+//
+// Why adding a network folder of music failed, as a toast: the server at
+// the SMB address doesn't answer as an SMB server of version 2 or 3 does,
+// as an old one of SMB 1 alone. {host} is the server's address. SMB is a
+// name.
+func ErrorShareNotSMB(host string) string { return In(i18n.Locale()).ErrorShareNotSMB(host) }
+
+// ErrorShareNotSMB says "{host} doesn't answer as an SMB 2 or 3 server"
+// in the language of msgs.
+//
+// Why adding a network folder of music failed, as a toast: the server at
+// the SMB address doesn't answer as an SMB server of version 2 or 3 does,
+// as an old one of SMB 1 alone. {host} is the server's address. SMB is a
+// name.
+func (msgs Messages) ErrorShareNotSMB(host string) string {
+	return Catalog.Format(msgs.locale, "errorShareNotSMB", map[string]any{"host": host})
 }
 
 // ErrorShareNotWebDAV says "{host} has no WebDAV folder at this address"
@@ -21446,6 +21522,52 @@ func ErrorShareRedirect(host string) string { return In(i18n.Locale()).ErrorShar
 // play, as a toast.
 func (msgs Messages) ErrorShareRedirect(host string) string {
 	return Catalog.Format(msgs.locale, "errorShareRedirect", map[string]any{"host": host})
+}
+
+// ErrorShareSMBAddress says "this isn't the address of an SMB share: write it as smb://nas/music, or as \\\\nas\\music, the share's name after the se…"
+// in the language the app shows.
+//
+// Why adding a network folder of music failed, as a toast: the address of
+// an SMB share the user wrote isn't one, as one without the share's name.
+// Keep the two addresses as they are.
+func ErrorShareSMBAddress() string { return In(i18n.Locale()).ErrorShareSMBAddress() }
+
+// ErrorShareSMBAddress says "this isn't the address of an SMB share: write it as smb://nas/music, or as \\\\nas\\music, the share's name after the se…"
+// in the language of msgs.
+//
+// Why adding a network folder of music failed, as a toast: the address of
+// an SMB share the user wrote isn't one, as one without the share's name.
+// Keep the two addresses as they are.
+func (msgs Messages) ErrorShareSMBAddress() string {
+	return Catalog.Format(msgs.locale, "errorShareSMBAddress", nil)
+}
+
+// ErrorShareUnencrypted says "{host} doesn't offer SMB 3.1.1 with encryption, which a server off your local network must"
+// in the language the app shows.
+//
+// Why adding or reading a network folder of music, an SMB share, failed, as
+// a toast: the server isn't on the local network, and doesn't offer SMB of
+// version 3.1.1, encrypted, which MixMusic asks of such a server. {host} is
+// the server's address. SMB is a name. It is also why the folder can't be
+// read: in Settings › Playback › Music on this computer, as {problem}
+// of computerSettingsProblem, its first letter capitalised, and as the line
+// of a track of it in the queue, greyed, and why it doesn't play, as a
+// toast.
+func ErrorShareUnencrypted(host string) string { return In(i18n.Locale()).ErrorShareUnencrypted(host) }
+
+// ErrorShareUnencrypted says "{host} doesn't offer SMB 3.1.1 with encryption, which a server off your local network must"
+// in the language of msgs.
+//
+// Why adding or reading a network folder of music, an SMB share, failed, as
+// a toast: the server isn't on the local network, and doesn't offer SMB of
+// version 3.1.1, encrypted, which MixMusic asks of such a server. {host} is
+// the server's address. SMB is a name. It is also why the folder can't be
+// read: in Settings › Playback › Music on this computer, as {problem}
+// of computerSettingsProblem, its first letter capitalised, and as the line
+// of a track of it in the queue, greyed, and why it doesn't play, as a
+// toast.
+func (msgs Messages) ErrorShareUnencrypted(host string) string {
+	return Catalog.Format(msgs.locale, "errorShareUnencrypted", map[string]any{"host": host})
 }
 
 // ErrorSpotifyInvalidSPDC says "invalid or expired Spotify sp_dc session cookie"

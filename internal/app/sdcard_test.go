@@ -277,3 +277,38 @@ func TestCardMountsAfterStart(t *testing.T) {
 		}
 	}
 }
+
+// TestMergedCacheKeepsHeldDownloads has an offline cache merged with
+// downloads whose index can't be read, as a later MixMusic's, prune none
+// of them as it fills (#1440).
+func TestMergedCacheKeepsHeldDownloads(t *testing.T) {
+	a, _, _ := cardApp(t, ytTrack("aaaaaaaaaaa"), ytTrack("bbbbbbbbbbb"))
+	dir := a.downloads.Folder()
+	a.downloads.Close()
+	idx := filepath.Join(dir, "index.json")
+	data, err := os.ReadFile(idx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(idx, []byte(strings.Replace(string(data), `"version":1`, `"version":9`, 1)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	a.downloads = downloads.Open(dir, downloads.Options{Fetcher: webmFetcher{}, Exists: true})
+	if a.downloads.Status().Problem == "" {
+		t.Fatal("a later MixMusic's index was read")
+	}
+	audio := filepath.Join(dir, "audio")
+	before, _ := os.ReadDir(audio)
+	if len(before) != 2 {
+		t.Fatalf("the downloads hold %d files", len(before))
+	}
+	a.cache.SetDir(audio, dir, true)
+	a.cache.SetLimit(100)
+	a.cache.Put("ccccccccccc", "audio/webm", make([]byte, 90))
+	a.cache.Clear()
+	for _, e := range before {
+		if _, err := os.Stat(filepath.Join(audio, e.Name())); err != nil {
+			t.Errorf("the cache deleted the download %s", e.Name())
+		}
+	}
+}

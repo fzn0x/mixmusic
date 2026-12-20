@@ -121,19 +121,23 @@ func (a *App) reachCards() {
 func (a *App) cardChanged(root string, mounted bool) {
 	dl := a.downloads
 	if mounted {
-		a.cache.SetAway(root, false)
+		// The downloads first, so that the cache that comes back knows
+		// which of the files it shares with them are theirs.
 		dl.SetAway(false)
 		dl.Reach()
+		a.cache.SetAway(root, false)
 	} else {
+		// The cache first: it lets go of the files it serves and writes
+		// there before the downloads forget which files are theirs.
+		if under(a.cache.Folder(), root) {
+			a.cache.SetAway(root, true)
+		}
 		if under(dl.Folder(), root) {
 			dl.SetAway(true)
 		} else {
 			// Another card, or this one by another name: a folder that
 			// went is held all the same.
 			dl.Reach()
-		}
-		if under(a.cache.Folder(), root) {
-			a.cache.SetAway(root, true)
 		}
 	}
 	go a.readCards()

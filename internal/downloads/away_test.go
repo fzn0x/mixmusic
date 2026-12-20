@@ -245,3 +245,24 @@ func TestAwayKeepsPart(t *testing.T) {
 		t.Errorf("downloads %+v", got)
 	}
 }
+
+// TestHeldFolderOwnsItsFiles has every file of a folder whose index is
+// unknown count as a download's, as one of a card away, or one a later
+// MixMusic wrote: an offline cache merged with them deletes none (#1440).
+func TestHeldFolderOwnsItsFiles(t *testing.T) {
+	dir := t.TempDir()
+	m := open(t, dir, Options{Fetcher: &fetcher{}, Exists: true})
+	if m.OwnsAudioFile("zzzzzzzzzzz.webm") {
+		t.Error("a file no download keeps is a download's")
+	}
+	m.SetAway(true)
+	if !m.OwnsAudioFile("zzzzzzzzzzz.webm") || !m.OwnsAudioFile("cached.mp3") {
+		t.Error("a file of a card away isn't a download's")
+	}
+	later := t.TempDir()
+	os.WriteFile(filepath.Join(later, "index.json"), []byte(`{"version": 9}`), 0o644)
+	m = open(t, later, Options{Fetcher: &fetcher{}, Exists: true})
+	if m.Status().Problem == "" || !m.OwnsAudioFile("zzzzzzzzzzz.webm") {
+		t.Errorf("a file of a later MixMusic's downloads isn't a download's: %+v", m.Status())
+	}
+}

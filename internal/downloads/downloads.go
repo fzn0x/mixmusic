@@ -387,10 +387,18 @@ func (m *Manager) Folder() string {
 
 // OwnsAudioFile reports whether name (a file inside the downloads audio
 // directory) belongs to an active or completed download and must be
-// protected when the cache shares the same folder.
+// protected when the cache shares the same folder. While the folder is
+// held, its index unknown, as on an SD card ejected or one whose index a
+// later MixMusic wrote, every file may be a download: each is (#1440).
 func (m *Manager) OwnsAudioFile(name string) bool {
 	if m == nil || name == "" {
 		return false
+	}
+	m.mu.Lock()
+	held := m.err != nil
+	m.mu.Unlock()
+	if held {
+		return true
 	}
 	vid := audioVideoStem(name)
 	if vid == "" {

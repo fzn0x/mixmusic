@@ -30,4 +30,11 @@ func TestAboutShowsGPLOnWindowsX64(t *testing.T) {
 	if !slices.Contains(texts, locales.AboutNoticeAsio()) {
 		t.Errorf("Licenses lacks %q", locales.AboutNoticeAsio())
 	}
+	// Steinberg's logo and trademark line, beside the ASIO SDK's license
+	// (#928).
+	for _, want := range []string{locales.AsioLogo(), locales.AsioTrademark()} {
+		if !slices.Contains(texts, want) {
+			t.Errorf("About lacks %q", want)
+		}
+	}
 }

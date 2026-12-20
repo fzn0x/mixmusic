@@ -42,8 +42,8 @@ type Info struct {
 	// folders, and has Node.js for yt-dlp.
 	Flatpak bool `json:"flatpak"`
 	// GPL is set on a build under the GNU GPL, version 3, as a whole, as it
-	// includes code under it only: on Windows on x64, the ASIO host's
-	// definitions (internal/audio/asio), but with -tags noasio.
+	// includes code under it only: on Windows, the ASIO host's definitions
+	// (internal/audio/asio), but with -tags noasio.
 	GPL bool `json:"gpl"`
 }
 
@@ -144,7 +144,7 @@ type Notice struct {
 }
 
 // ASIONotice names the notice of Steinberg's ASIO SDK, which the builds for
-// Windows on x64 include the definitions of (notices_asio_windows.go).
+// Windows include the definitions of (notices_asio_windows.go).
 const ASIONotice = "Steinberg's ASIO® SDK, for playing through ASIO drivers on Windows"
 
 // Notices returns the licenses of the code MixMusic includes from other

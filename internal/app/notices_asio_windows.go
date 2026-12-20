@@ -1,11 +1,11 @@
-//go:build windows && amd64 && !noasio
+//go:build windows && (amd64 || arm64) && !noasio
 
 package app
 
-// A build for Windows on x64 plays through ASIO drivers (#928), with the
-// definitions of internal/audio/asio, which is under the GPL, version 3
-// only: the build is under the GPL, version 3, as a whole, and shows the
-// package's license, and the ASIO SDK's.
+// A build for Windows, on x64 and on Arm, plays through ASIO drivers
+// (#928), with the definitions of internal/audio/asio, which is under the
+// GPL, version 3 only: the build is under the GPL, version 3, as a whole,
+// and shows the package's license, and the ASIO SDK's.
 
 import "github.com/fzn0x/mixmusic/internal/audio/asio"
 

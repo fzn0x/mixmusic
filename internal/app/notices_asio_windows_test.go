@@ -1,4 +1,4 @@
-//go:build windows && amd64 && !noasio
+//go:build windows && (amd64 || arm64) && !noasio
 
 package app
 
@@ -7,9 +7,10 @@ import (
 	"testing"
 )
 
-// TestASIONotice checks that a build for Windows on x64, which includes the
-// ASIO host's definitions, under the GPL version 3 only, says so: it shows
-// their license and the ASIO SDK's, and tells it is under the GPL.
+// TestASIONotice checks that a build for Windows, on x64 or Arm, which
+// includes the ASIO host's definitions, under the GPL version 3 only, says
+// so: it shows their license and the ASIO SDK's, and tells it is under the
+// GPL.
 func TestASIONotice(t *testing.T) {
 	var found []Notice
 	for _, n := range (&System{}).Notices() {

@@ -39,8 +39,10 @@ type outputState struct {
 	// excl is what the app keeps of exclusive mode (exclusive.go).
 	excl exclusiveState
 	// work opens the engine's output again as the device changes, beside
-	// the settings (outputwork.go).
-	work outputWork
+	// the settings (outputwork.go); opened is the device it last had the
+	// engine open, under mu.
+	work   outputWork
+	opened settings.OutputDevice
 }
 
 // errNoOutputs is why no output device can be listed: the system has no
@@ -146,14 +148,28 @@ func (a *App) applyOutput(e *audio.Engine, s settings.Settings) {
 	if !changed && !moved {
 		return
 	}
-	o.work.do(func() {
-		// SetExact opens the output again as it changes; else a device
-		// moved to does.
-		if !e.SetExact(on) && moved {
-			e.ReopenOutput()
-		}
-		tell(fns)
-	})
+	o.work.do(func() { a.settleOutput(e) })
+}
+
+// settleOutput has the engine play on the device chosen, and to itself
+// while the app says so, as they are when it runs: on outputWork, after
+// choices made since it was asked for, from any goroutine, in any order.
+// SetExact opens the output again as it changes; else the output opens
+// again when the device differs from the one it last opened on.
+func (a *App) settleOutput(e *audio.Engine) {
+	o := &a.output
+	o.mu.Lock()
+	d, on := o.chosen, o.excl.on
+	opened := o.opened
+	o.opened = d
+	o.mu.Unlock()
+	if !e.SetExact(on) && !sameOutput(opened, d) {
+		e.ReopenOutput()
+	}
+	o.mu.Lock()
+	fns := o.excl.watchers
+	o.mu.Unlock()
+	tell(fns)
 }
 
 // chosenOutput returns the device the engine opens.

@@ -7,17 +7,20 @@ import "sync"
 // output waits for its device, and an ASIO driver's for the driver to
 // load and ask for its first buffers, up to asioCallWait a call for one
 // that hangs, which a window saving its settings mustn't wait for (#928).
+// It keeps no more than one change waiting: a change asked for as another
+// waits takes its place, each reading the settings as they are when it
+// runs, so that choices made meanwhile open the output once.
 type outputWork struct {
 	mu      sync.Mutex
-	queue   []func()
+	next    func()
 	running bool
 }
 
-// do runs f after the work asked for before it, on a goroutine of the
-// work's.
+// do runs f after the work that runs now, on a goroutine of the work's, in
+// place of any work that waits.
 func (w *outputWork) do(f func()) {
 	w.mu.Lock()
-	w.queue = append(w.queue, f)
+	w.next = f
 	if w.running {
 		w.mu.Unlock()
 		return
@@ -31,13 +34,13 @@ func (w *outputWork) do(f func()) {
 func (w *outputWork) run() {
 	for {
 		w.mu.Lock()
-		if len(w.queue) == 0 {
+		f := w.next
+		if f == nil {
 			w.running = false
 			w.mu.Unlock()
 			return
 		}
-		f := w.queue[0]
-		w.queue = w.queue[1:]
+		w.next = nil
 		w.mu.Unlock()
 		f()
 	}

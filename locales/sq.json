@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "Po luhen këngët kryesore të {artist}, pasi lista e të gjitha këngëve të tyre nuk u ngarkua dot: {error}",
   "artistPlayTopOnly": "Po luhen këngët kryesore të {artist}: YouTube Music nuk liston më shumë këngë të tyre",
   "asio32Bit": "{device} është vetëm për aplikacione 32-bit, dhe MixMusic është aplikacion 64-bit.",
-  "asioAside": "Lënë mënjanë sa MixMusic luan përmes një drajveri ASIO, që zëri të arrijë në pajisje ashtu siç është.",
+  "asioAside": "Lënë mënjanë sa MixMusic luan përmes drajverit të zgjedhur te Pajisja e daljes, që zëri të arrijë në pajisje ashtu siç është.",
   "asioDriver": "Drajver ASIO®",
   "asioFailed": "{device} nuk mundi të luante ({error}).",
   "asioFallback": "Në vend të tij luan pajisja e parazgjedhur e sistemit.",

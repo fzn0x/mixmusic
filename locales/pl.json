@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "Grają najpopularniejsze piosenki wykonawcy {artist}, bo nie udało się wczytać listy wszystkich jego piosenek: {error}",
   "artistPlayTopOnly": "Grają najpopularniejsze piosenki wykonawcy {artist}: YouTube Music nie podaje więcej jego piosenek",
   "asio32Bit": "{device} jest tylko dla aplikacji 32-bitowych, a MixMusic jest aplikacją 64-bitową.",
-  "asioAside": "Odłożone na bok, gdy MixMusic odtwarza przez sterownik ASIO, aby dźwięk docierał do urządzenia bez zmian.",
+  "asioAside": "Odłożone na bok, gdy MixMusic odtwarza przez sterownik wybrany w Urządzeniu wyjściowym, aby dźwięk docierał do urządzenia bez zmian.",
   "asioDriver": "Sterownik ASIO®",
   "asioFailed": "{device} nie mógł odtwarzać ({error}).",
   "asioFallback": "Zamiast niego gra domyślne urządzenie systemu.",

@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "Lecture des titres populaires de {artist}, car la liste de tous ses titres n’a pas pu être chargée : {error}",
   "artistPlayTopOnly": "Lecture des titres populaires de {artist} : YouTube Music n’en répertorie pas d’autres",
   "asio32Bit": "{device} est réservé aux apps 32 bits, et MixMusic est une app 64 bits.",
-  "asioAside": "Mis de côté tant que MixMusic lit via un pilote ASIO, pour que le son parvienne tel quel au périphérique.",
+  "asioAside": "Mis de côté tant que MixMusic lit via le pilote choisi dans Périphérique de sortie, pour que le son parvienne tel quel au périphérique.",
   "asioDriver": "Pilote ASIO®",
   "asioFailed": "{device} n’a pas pu lire ({error}).",
   "asioFallback": "Le périphérique par défaut du système lit à sa place.",

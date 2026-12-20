@@ -1376,9 +1376,9 @@
       }
     }
   },
-  "asioAside": "Set aside while MixMusic plays through an ASIO driver, so the sound reaches the device as it is.",
+  "asioAside": "Set aside while MixMusic plays through the driver chosen in Output device, so the sound reaches the device as it is.",
   "@asioAside": {
-    "description": "On Windows, above the settings shown faded while an ASIO driver is chosen in Output device, which plays to its device alone, as exclusiveAside is while Exclusive mode is on. Keep ASIO as it is."
+    "description": "On Windows, above the settings shown faded while an ASIO driver is chosen in Output device, which plays to its device alone, as exclusiveAside is while Exclusive mode is on. It doesn't name ASIO, which shows only beside Steinberg's logo; Output device is the name of the setting (outputDevice)."
   },
   "asioDriver": "ASIO® driver",
   "@asioDriver": {

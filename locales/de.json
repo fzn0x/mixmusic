@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "Die Top-Songs von {artist} werden gespielt, da die Liste aller Songs nicht geladen werden konnte: {error}",
   "artistPlayTopOnly": "Die Top-Songs von {artist} werden gespielt: YouTube Music führt keine weiteren Songs auf",
   "asio32Bit": "{device} ist nur für 32-Bit-Apps, und MixMusic ist eine 64-Bit-App.",
-  "asioAside": "Ausgesetzt, solange MixMusic über einen ASIO-Treiber abspielt, damit der Klang unverändert beim Gerät ankommt.",
+  "asioAside": "Ausgesetzt, solange MixMusic über den unter „Ausgabegerät“ gewählten Treiber abspielt, damit der Klang unverändert beim Gerät ankommt.",
   "asioDriver": "ASIO®-Treiber",
   "asioFailed": "{device} konnte nicht abspielen ({error}).",
   "asioFallback": "Stattdessen spielt das Standardgerät des Systems.",

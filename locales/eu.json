@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "{artist} artistaren abesti arrakastatsuenak erreproduzitzen dira, ezin izan delako haren abesti guztien zerrenda kargatu: {error}",
   "artistPlayTopOnly": "{artist} artistaren abesti arrakastatsuenak erreproduzitzen dira: YouTube Music-ek ez du haren abesti gehiagorik zerrendatzen",
   "asio32Bit": "{device} 32 biteko aplikazioetarako soilik da, eta MixMusic 64 biteko aplikazioa da.",
-  "asioAside": "Alde batera utzita MixMusic ASIO kontrolatzaile baten bidez erreproduzitzen ari den bitartean, soinua dagoen bezala irits dadin gailura.",
+  "asioAside": "Alde batera utzita MixMusic Irteerako gailuan aukeratutako kontrolatzailearen bidez erreproduzitzen ari den bitartean, soinua dagoen bezala irits dadin gailura.",
   "asioDriver": "ASIO® kontrolatzailea",
   "asioFailed": "{device} gailuak ezin izan du erreproduzitu ({error}).",
   "asioFallback": "Sistemaren gailu lehenetsiak erreproduzitzen du haren ordez.",

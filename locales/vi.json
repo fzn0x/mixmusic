@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "Đang phát các bài hát hàng đầu của {artist}, vì không tải được danh sách tất cả bài hát của nghệ sĩ: {error}",
   "artistPlayTopOnly": "Đang phát các bài hát hàng đầu của {artist}: YouTube Music không liệt kê thêm bài hát nào của nghệ sĩ",
   "asio32Bit": "{device} chỉ dành cho ứng dụng 32 bit, còn MixMusic là ứng dụng 64 bit.",
-  "asioAside": "Tạm bỏ qua khi MixMusic phát qua trình điều khiển ASIO, để âm thanh đến thiết bị nguyên vẹn.",
+  "asioAside": "Tạm bỏ qua khi MixMusic phát qua trình điều khiển đã chọn ở Thiết bị đầu ra, để âm thanh đến thiết bị nguyên vẹn.",
   "asioDriver": "Trình điều khiển ASIO®",
   "asioFailed": "{device} không phát được ({error}).",
   "asioFallback": "Thiết bị mặc định của hệ thống phát thay.",

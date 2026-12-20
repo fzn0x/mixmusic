@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "የሁሉም ዘፈኖቻቸው ዝርዝር መጫን ስላልተቻለ የ{artist} ምርጥ ዘፈኖች ይጫወታሉ፦ {error}",
   "artistPlayTopOnly": "የ{artist} ምርጥ ዘፈኖች ይጫወታሉ፦ YouTube Music ከዚህ በላይ ዘፈኖቻቸውን አይዘረዝርም",
   "asio32Bit": "{device} ለ32-ቢት መተግበሪያዎች ብቻ ነው፣ MixMusic ደግሞ የ64-ቢት መተግበሪያ ነው።",
-  "asioAside": "MixMusic በአንድ ASIO ሾፌር በኩል እያጫወተ እያለ ድምፁ እንዳለ ወደ መሣሪያው እንዲደርስ ወደ ጎን ተደርጓል።",
+  "asioAside": "MixMusic «የውጤት መሣሪያ» ላይ በተመረጠው ሾፌር በኩል እያጫወተ እያለ ድምፁ እንዳለ ወደ መሣሪያው እንዲደርስ ወደ ጎን ተደርጓል።",
   "asioDriver": "ASIO® ሾፌር",
   "asioFailed": "{device} ማጫወት አልቻለም ({error})።",
   "asioFallback": "በምትኩ የሲስተሙ ነባሪ መሣሪያ ያጫውታል።",

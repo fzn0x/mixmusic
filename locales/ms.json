@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "Lagu popular {artist} dimainkan, kerana senarai semua lagunya tidak dapat dimuatkan: {error}",
   "artistPlayTopOnly": "Lagu popular {artist} dimainkan: YouTube Music tidak menyenaraikan lagu lain daripadanya",
   "asio32Bit": "{device} hanya untuk apl 32-bit, dan MixMusic ialah apl 64-bit.",
-  "asioAside": "Diketepikan semasa MixMusic memainkan melalui pemacu ASIO, supaya bunyi sampai ke peranti seadanya.",
+  "asioAside": "Diketepikan semasa MixMusic memainkan melalui pemacu yang dipilih dalam Peranti output, supaya bunyi sampai ke peranti seadanya.",
   "asioDriver": "Pemacu ASIO®",
   "asioFailed": "{device} tidak dapat memainkan ({error}).",
   "asioFallback": "Peranti lalai sistem dimainkan sebagai gantinya.",

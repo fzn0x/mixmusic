@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "{artist} top qoʻshiqlari ijro etilmoqda, chunki barcha qoʻshiqlari roʻyxatini yuklab boʻlmadi: {error}",
   "artistPlayTopOnly": "{artist} top qoʻshiqlari ijro etilmoqda: YouTube Music uning boshqa qoʻshiqlarini koʻrsatmaydi",
   "asio32Bit": "{device} faqat 32 bitli ilovalar uchun, MixMusic esa 64 bitli ilova.",
-  "asioAside": "MixMusic ASIO drayveri orqali ijro etayotganda chetga qoʻyiladi, shunda tovush qurilmaga oʻzgarishsiz yetadi.",
+  "asioAside": "MixMusic Chiqish qurilmasida tanlangan drayver orqali ijro etayotganda chetga qoʻyiladi, shunda tovush qurilmaga oʻzgarishsiz yetadi.",
   "asioDriver": "ASIO® drayveri",
   "asioFailed": "{device} ijro eta olmadi ({error}).",
   "asioFallback": "Uning oʻrniga tizimning standart qurilmasi ijro etadi.",

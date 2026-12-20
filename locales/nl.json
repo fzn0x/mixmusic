@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "De topnummers van {artist} worden afgespeeld, omdat de lijst met al hun nummers niet kon worden geladen: {error}",
   "artistPlayTopOnly": "De topnummers van {artist} worden afgespeeld: YouTube Music vermeldt geen andere nummers van deze artiest",
   "asio32Bit": "{device} is alleen voor 32-bitsapps, en MixMusic is een 64-bitsapp.",
-  "asioAside": "Opzijgezet zolang MixMusic via een ASIO-driver afspeelt, zodat het geluid het apparaat bereikt zoals het is.",
+  "asioAside": "Opzijgezet zolang MixMusic afspeelt via de driver die bij Uitvoerapparaat is gekozen, zodat het geluid het apparaat bereikt zoals het is.",
   "asioDriver": "ASIO®-driver",
   "asioFailed": "{device} kon niet afspelen ({error}).",
   "asioFallback": "Het standaardapparaat van het systeem speelt in zijn plaats.",

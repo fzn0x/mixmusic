@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "Predvajajo se najboljše pesmi izvajalca {artist}, ker seznama vseh njegovih pesmi ni bilo mogoče naložiti: {error}",
   "artistPlayTopOnly": "Predvajajo se najboljše pesmi izvajalca {artist}: YouTube Music ne navaja drugih njegovih pesmi",
   "asio32Bit": "{device} je le za 32-bitne aplikacije, MixMusic pa je 64-bitna aplikacija.",
-  "asioAside": "Odloženo, dokler MixMusic predvaja prek gonilnika ASIO, da zvok pride do naprave nespremenjen.",
+  "asioAside": "Odloženo, dokler MixMusic predvaja prek gonilnika, izbranega v Izhodni napravi, da zvok pride do naprave nespremenjen.",
   "asioDriver": "Gonilnik ASIO®",
   "asioFailed": "{device} ni mogel predvajati ({error}).",
   "asioFallback": "Namesto njega predvaja privzeta naprava sistema.",

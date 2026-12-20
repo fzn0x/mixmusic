@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "Skan izpildītāja {artist} populārākās dziesmas, jo visu viņa dziesmu sarakstu neizdevās ielādēt: {error}",
   "artistPlayTopOnly": "Skan izpildītāja {artist} populārākās dziesmas: YouTube Music citas viņa dziesmas nenorāda",
   "asio32Bit": "{device} ir tikai 32 bitu lietotnēm, bet MixMusic ir 64 bitu lietotne.",
-  "asioAside": "Atlikts, kamēr MixMusic atskaņo caur ASIO draiveri, lai skaņa nonāktu ierīcē tāda, kāda tā ir.",
+  "asioAside": "Atlikts, kamēr MixMusic atskaņo caur draiveri, kas izvēlēts Izvades ierīcē, lai skaņa nonāktu ierīcē tāda, kāda tā ir.",
   "asioDriver": "ASIO® draiveris",
   "asioFailed": "{device} nevarēja atskaņot ({error}).",
   "asioFallback": "Tā vietā atskaņo sistēmas noklusējuma ierīce.",

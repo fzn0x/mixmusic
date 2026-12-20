@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "Grojamos populiariausios atlikėjo {artist} dainos, nes nepavyko įkelti visų šio atlikėjo dainų sąrašo: {error}",
   "artistPlayTopOnly": "Grojamos populiariausios atlikėjo {artist} dainos: daugiau šio atlikėjo dainų YouTube Music nepateikia",
   "asio32Bit": "{device} skirtas tik 32 bitų programoms, o MixMusic yra 64 bitų programa.",
-  "asioAside": "Išjungta, kol MixMusic groja per ASIO tvarkyklę, kad garsas pasiektų įrenginį nepakeistas.",
+  "asioAside": "Išjungta, kol MixMusic groja per tvarkyklę, pasirinktą Išvesties įrenginyje, kad garsas pasiektų įrenginį nepakeistas.",
   "asioDriver": "ASIO® tvarkyklė",
   "asioFailed": "{device} negalėjo groti ({error}).",
   "asioFallback": "Vietoj jo groja sistemos numatytasis įrenginys.",

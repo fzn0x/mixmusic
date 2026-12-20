@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "تُشغَّل أشهر أغاني {artist}، إذ تعذّر تحميل قائمة كل أغانيه: {error}",
   "artistPlayTopOnly": "تُشغَّل أشهر أغاني {artist}: لا يُدرج YouTube Music أغاني أخرى له",
   "asio32Bit": "{device} مخصّص لتطبيقات 32 بت فقط، وMixMusic تطبيق 64 بت.",
-  "asioAside": "مُعطَّل ما دام MixMusic يشغّل عبر برنامج تشغيل ASIO، كي يصل الصوت إلى الجهاز كما هو.",
+  "asioAside": "مُعطَّل ما دام MixMusic يشغّل عبر برنامج التشغيل المختار في «جهاز الإخراج»، كي يصل الصوت إلى الجهاز كما هو.",
   "asioDriver": "برنامج تشغيل ASIO®",
   "asioFailed": "تعذّر على {device} التشغيل ({error}).",
   "asioFallback": "يُشغِّل الجهاز الافتراضي للنظام بدلًا منه.",

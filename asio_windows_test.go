@@ -4,6 +4,7 @@ package main
 
 import (
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -258,5 +259,35 @@ func TestASIOLogoOnlyWithDrivers(t *testing.T) {
 	}
 	if !slices.Contains(tt.Texts(), locales.ExclusiveTitle()) {
 		t.Errorf("no Exclusive mode: %q", tt.Texts())
+	}
+}
+
+// TestASIOAsideInSearch searches the settings for a part an ASIO driver
+// chosen sets aside: it shows faded with why, in words that don't name
+// ASIO, which shows only beside Steinberg's logo (#928).
+func TestASIOAsideInSearch(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = false
+	s := asioShell(t, func() []output.ASIODriver { return testDrivers })
+	st := s.svc.Preferences.Get()
+	st.OutputDevice = settings.OutputDevice{ID: testDrivers[0].ID, Name: "ASIO4ALL v2"}
+	if _, err := s.svc.Preferences.Set(st); err != nil {
+		t.Fatal(err)
+	}
+	s.refresh()
+	tt := testerOf(t, s, 1280, 6000)
+	show(s, tt, settingsPath("playback", "crossfade"))
+	settleASIO(t, s, tt)
+	if !slices.Contains(tt.Texts(), locales.AsioAside()) {
+		t.Fatalf("the crossfade isn't set aside with why: %q", tt.Texts())
+	}
+	if _, logo := tt.Find(locales.AsioLogo()); !logo {
+		for _, text := range tt.Texts() {
+			// The driver's own name, as the player bar's button tells it,
+			// is the driver's.
+			if strings.Contains(strings.ReplaceAll(text, "ASIO4ALL", ""), "ASIO") {
+				t.Errorf("%q names ASIO without the logo", text)
+			}
+		}
 	}
 }

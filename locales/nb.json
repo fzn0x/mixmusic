@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "De mest populære låtene til {artist} spilles, siden listen over alle låtene deres ikke kunne lastes inn: {error}",
   "artistPlayTopOnly": "De mest populære låtene til {artist} spilles: YouTube Music viser ikke flere av låtene deres",
   "asio32Bit": "{device} er bare for 32-biters apper, og MixMusic er en 64-biters app.",
-  "asioAside": "Satt til side mens MixMusic spiller gjennom en ASIO-driver, så lyden når enheten som den er.",
+  "asioAside": "Satt til side mens MixMusic spiller gjennom driveren som er valgt under Utgangsenhet, så lyden når enheten som den er.",
   "asioDriver": "ASIO®-driver",
   "asioFailed": "{device} kunne ikke spille ({error}).",
   "asioFallback": "Systemets standardenhet spiller i stedet.",

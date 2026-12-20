@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "A reproduzir as músicas mais populares de {artist}, porque não foi possível carregar a lista de todas as suas músicas: {error}",
   "artistPlayTopOnly": "A reproduzir as músicas mais populares de {artist}: o YouTube Music não lista mais músicas deste artista",
   "asio32Bit": "{device} é só para apps de 32 bits, e o MixMusic é uma app de 64 bits.",
-  "asioAside": "Posto de lado enquanto o MixMusic reproduz através de um controlador ASIO, para que o som chegue ao dispositivo tal como é.",
+  "asioAside": "Posto de lado enquanto o MixMusic reproduz através do controlador escolhido em Dispositivo de saída, para que o som chegue ao dispositivo tal como é.",
   "asioDriver": "Controlador ASIO®",
   "asioFailed": "{device} não conseguiu reproduzir ({error}).",
   "asioFallback": "O dispositivo predefinido do sistema reproduz no seu lugar.",

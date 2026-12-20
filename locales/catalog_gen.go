@@ -5022,20 +5022,24 @@ func (msgs Messages) Asio32Bit(device string) string {
 	return Catalog.Format(msgs.locale, "asio32Bit", map[string]any{"device": device})
 }
 
-// AsioAside says "Set aside while MixMusic plays through an ASIO driver, so the sound reaches the device as it is."
+// AsioAside says "Set aside while MixMusic plays through the driver chosen in Output device, so the sound reaches the device as it is."
 // in the language the app shows.
 //
 // On Windows, above the settings shown faded while an ASIO driver is chosen
 // in Output device, which plays to its device alone, as exclusiveAside is
-// while Exclusive mode is on. Keep ASIO as it is.
+// while Exclusive mode is on. It doesn't name ASIO, which shows only beside
+// Steinberg's logo; Output device is the name of the setting
+// (outputDevice).
 func AsioAside() string { return In(i18n.Locale()).AsioAside() }
 
-// AsioAside says "Set aside while MixMusic plays through an ASIO driver, so the sound reaches the device as it is."
+// AsioAside says "Set aside while MixMusic plays through the driver chosen in Output device, so the sound reaches the device as it is."
 // in the language of msgs.
 //
 // On Windows, above the settings shown faded while an ASIO driver is chosen
 // in Output device, which plays to its device alone, as exclusiveAside is
-// while Exclusive mode is on. Keep ASIO as it is.
+// while Exclusive mode is on. It doesn't name ASIO, which shows only beside
+// Steinberg's logo; Output device is the name of the setting
+// (outputDevice).
 func (msgs Messages) AsioAside() string {
 	return Catalog.Format(msgs.locale, "asioAside", nil)
 }

@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "{artist} legnépszerűbb dalai szólnak, mert az összes dala listáját nem sikerült betölteni: {error}",
   "artistPlayTopOnly": "{artist} legnépszerűbb dalai szólnak: a YouTube Music nem listáz több dalt tőle",
   "asio32Bit": "{device} csak 32 bites alkalmazásokhoz való, a MixMusic pedig 64 bites alkalmazás.",
-  "asioAside": "Félretéve, amíg a MixMusic ASIO-illesztőprogramon keresztül játszik, hogy a hang változatlanul érje el az eszközt.",
+  "asioAside": "Félretéve, amíg a MixMusic a Kimeneti eszközben választott illesztőprogramon keresztül játszik, hogy a hang változatlanul érje el az eszközt.",
   "asioDriver": "ASIO® illesztőprogram",
   "asioFailed": "{device} nem tudott lejátszani ({error}).",
   "asioFallback": "Helyette a rendszer alapértelmezett eszköze játszik.",

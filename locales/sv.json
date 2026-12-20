@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "Topplåtarna av {artist} spelas, eftersom listan med alla deras låtar inte kunde läsas in: {error}",
   "artistPlayTopOnly": "Topplåtarna av {artist} spelas: YouTube Music listar inga fler av deras låtar",
   "asio32Bit": "{device} är bara för 32-bitarsappar, och MixMusic är en 64-bitarsapp.",
-  "asioAside": "Läggs åt sidan medan MixMusic spelar genom en ASIO-drivrutin, så att ljudet når enheten som det är.",
+  "asioAside": "Läggs åt sidan medan MixMusic spelar genom drivrutinen som valts under Utdataenhet, så att ljudet når enheten som det är.",
   "asioDriver": "ASIO®-drivrutin",
   "asioFailed": "{device} kunde inte spela ({error}).",
   "asioFallback": "Systemets standardenhet spelar i stället.",

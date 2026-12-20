@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "Sviraju najbolje pjesme izvođača {artist} jer popis svih pjesama nije bilo moguće učitati: {error}",
   "artistPlayTopOnly": "Sviraju najbolje pjesme izvođača {artist}: YouTube Music ne navodi druge njegove pjesme",
   "asio32Bit": "{device} je samo za 32-bitne aplikacije, a MixMusic je 64-bitna aplikacija.",
-  "asioAside": "Stavljeno na stranu dok MixMusic svira preko ASIO upravljačkog programa, da zvuk stigne do uređaja onakav kakav jest.",
+  "asioAside": "Stavljeno na stranu dok MixMusic svira preko upravljačkog programa odabranog u Izlaznom uređaju, da zvuk stigne do uređaja onakav kakav jest.",
   "asioDriver": "ASIO® upravljački program",
   "asioFailed": "{device} nije mogao svirati ({error}).",
   "asioFallback": "Umjesto njega svira zadani uređaj sustava.",

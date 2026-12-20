@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "Soitetaan artistin {artist} suosituimmat kappaleet, koska kaikkien kappaleiden listaa ei voitu ladata: {error}",
   "artistPlayTopOnly": "Soitetaan artistin {artist} suosituimmat kappaleet: YouTube Music ei listaa artistilta muita kappaleita",
   "asio32Bit": "{device} on vain 32-bittisille sovelluksille, ja MixMusic on 64-bittinen sovellus.",
-  "asioAside": "Ohitetaan, kun MixMusic toistaa ASIO-ajurin kautta, jotta ääni saapuu laitteelle sellaisenaan.",
+  "asioAside": "Ohitetaan, kun MixMusic toistaa Toistolaitteessa valitun ajurin kautta, jotta ääni saapuu laitteelle sellaisenaan.",
   "asioDriver": "ASIO®-ajuri",
   "asioFailed": "{device} ei voinut toistaa ({error}).",
   "asioFallback": "Järjestelmän oletuslaite toistaa sen sijaan.",

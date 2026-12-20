@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "Mängivad esitaja {artist} populaarseimad lood, sest kõigi tema lugude loendit ei õnnestunud laadida: {error}",
   "artistPlayTopOnly": "Mängivad esitaja {artist} populaarseimad lood: YouTube Music ei loetle tema lugusid rohkem",
   "asio32Bit": "{device} on ainult 32-bitistele rakendustele ja MixMusic on 64-bitine rakendus.",
-  "asioAside": "Kõrvale jäetud, kuni MixMusic esitab ASIO draiveri kaudu, et heli jõuaks seadmesse muutmata kujul.",
+  "asioAside": "Kõrvale jäetud, kuni MixMusic esitab väljundseadmes valitud draiveri kaudu, et heli jõuaks seadmesse muutmata kujul.",
   "asioDriver": "ASIO® draiver",
   "asioFailed": "{device} ei saanud esitada ({error}).",
   "asioFallback": "Selle asemel mängib süsteemi vaikeseade.",

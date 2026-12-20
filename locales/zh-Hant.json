@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "改為播放 {artist} 的熱門歌曲，因為無法載入其所有歌曲的清單：{error}",
   "artistPlayTopOnly": "正在播放 {artist} 的熱門歌曲：YouTube Music 沒有列出其更多歌曲",
   "asio32Bit": "{device} 僅適用於 32 位元應用程式，而 MixMusic 是 64 位元應用程式。",
-  "asioAside": "MixMusic 透過 ASIO 驅動程式播放時暫不套用，讓聲音原樣送達裝置。",
+  "asioAside": "MixMusic 透過在「輸出裝置」中選擇的驅動程式播放時暫不套用，讓聲音原樣送達裝置。",
   "asioDriver": "ASIO® 驅動程式",
   "asioFailed": "{device} 無法播放（{error}）。",
   "asioFallback": "改由系統的預設裝置播放。",

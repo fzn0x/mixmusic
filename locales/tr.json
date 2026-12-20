@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "Tüm şarkılarının listesi yüklenemediği için {artist} sanatçısının en iyi şarkıları çalıyor: {error}",
   "artistPlayTopOnly": "{artist} sanatçısının en iyi şarkıları çalıyor: YouTube Music başka şarkısını listelemiyor",
   "asio32Bit": "{device} yalnızca 32 bit uygulamalar içindir ve MixMusic 64 bit bir uygulamadır.",
-  "asioAside": "MixMusic bir ASIO sürücüsü üzerinden çalarken bir kenara bırakılır, böylece ses cihaza olduğu gibi ulaşır.",
+  "asioAside": "MixMusic, Çıkış cihazı'nda seçilen sürücü üzerinden çalarken bir kenara bırakılır, böylece ses cihaza olduğu gibi ulaşır.",
   "asioDriver": "ASIO® sürücüsü",
   "asioFailed": "{device} çalamadı ({error}).",
   "asioFallback": "Onun yerine sistemin varsayılan cihazı çalar.",

@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "Vengono riprodotti i brani migliori di {artist}, perché non è stato possibile caricare l’elenco di tutti i suoi brani: {error}",
   "artistPlayTopOnly": "Vengono riprodotti i brani migliori di {artist}: YouTube Music non elenca altri suoi brani",
   "asio32Bit": "{device} è solo per app a 32 bit, e MixMusic è un’app a 64 bit.",
-  "asioAside": "Messo da parte mentre MixMusic riproduce tramite un driver ASIO, perché il suono arrivi al dispositivo così com’è.",
+  "asioAside": "Messo da parte mentre MixMusic riproduce tramite il driver scelto in Dispositivo di uscita, perché il suono arrivi al dispositivo così com’è.",
   "asioDriver": "Driver ASIO®",
   "asioFailed": "{device} non è riuscito a riprodurre ({error}).",
   "asioFallback": "Al suo posto riproduce il dispositivo predefinito del sistema.",

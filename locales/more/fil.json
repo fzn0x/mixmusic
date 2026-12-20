@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "Tumutugtog ang mga top na kanta ni {artist}, dahil hindi na-load ang listahan ng lahat ng kanta niya: {error}",
   "artistPlayTopOnly": "Tumutugtog ang mga top na kanta ni {artist}: wala nang ibang kanta niya na nakalista sa YouTube Music",
   "asio32Bit": "Para lang sa mga 32-bit na app ang {device}, at 64-bit na app ang MixMusic.",
-  "asioAside": "Isinasantabi habang nagpe-play ang MixMusic sa pamamagitan ng ASIO driver, para makarating ang tunog sa device nang walang binago.",
+  "asioAside": "Isinasantabi habang nagpe-play ang MixMusic sa pamamagitan ng driver na pinili sa Output device, para makarating ang tunog sa device nang walang binago.",
   "asioDriver": "ASIO® driver",
   "asioFailed": "Hindi nakapag-play ang {device} ({error}).",
   "asioFallback": "Ang default na device ng system ang nagpe-play sa halip nito.",

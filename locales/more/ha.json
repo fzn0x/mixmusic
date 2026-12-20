@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "Manyan waƙoƙin {artist} ne ake kunnawa, saboda ba a iya lodawa jerin dukkan waƙoƙinsu ba: {error}",
   "artistPlayTopOnly": "Manyan waƙoƙin {artist} ne ake kunnawa: YouTube Music bai jera ƙarin waƙoƙinsu ba",
   "asio32Bit": "{device} na manhajojin 32-bit ne kawai, kuma MixMusic manhaja ce ta 64-bit.",
-  "asioAside": "An ajiye shi a gefe yayin da MixMusic ke kunnawa ta direban ASIO, don sauti ya isa naʼurar kamar yadda yake.",
+  "asioAside": "An ajiye shi a gefe yayin da MixMusic ke kunnawa ta direban da aka zaɓa a Naʼurar fitar da sauti, don sauti ya isa naʼurar kamar yadda yake.",
   "asioDriver": "Direban ASIO®",
   "asioFailed": "{device} bai iya kunnawa ba ({error}).",
   "asioFallback": "Naʼurar asali ta tsarin ce ke kunnawa a madadinsa.",

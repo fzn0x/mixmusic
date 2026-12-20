@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "{artist}의 전체 곡 목록을 불러오지 못해 인기곡을 재생합니다: {error}",
   "artistPlayTopOnly": "{artist}의 인기곡을 재생합니다. YouTube Music에 다른 곡이 더 없습니다",
   "asio32Bit": "{device}은(는) 32비트 앱 전용이며, MixMusic은 64비트 앱입니다.",
-  "asioAside": "MixMusic이 ASIO 드라이버로 재생하는 동안 해제되어 소리가 그대로 장치에 전달됩니다.",
+  "asioAside": "MixMusic이 출력 장치에서 고른 드라이버로 재생하는 동안 해제되어 소리가 그대로 장치에 전달됩니다.",
   "asioDriver": "ASIO® 드라이버",
   "asioFailed": "{device}에서 재생할 수 없습니다({error}).",
   "asioFallback": "대신 시스템 기본 장치에서 재생합니다.",

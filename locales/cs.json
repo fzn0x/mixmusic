@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "Hrají nejlepší skladby interpreta {artist}, protože seznam všech jeho skladeb se nepodařilo načíst: {error}",
   "artistPlayTopOnly": "Hrají nejlepší skladby interpreta {artist}: YouTube Music další jeho skladby neuvádí",
   "asio32Bit": "{device} je jen pro 32bitové aplikace a MixMusic je 64bitová aplikace.",
-  "asioAside": "Odloženo, dokud MixMusic přehrává přes ovladač ASIO, aby zvuk dorazil do zařízení beze změny.",
+  "asioAside": "Odloženo, dokud MixMusic přehrává přes ovladač vybraný ve Výstupním zařízení, aby zvuk dorazil do zařízení beze změny.",
   "asioDriver": "Ovladač ASIO®",
   "asioFailed": "{device} nemohl přehrávat ({error}).",
   "asioFallback": "Místo něj hraje výchozí zařízení systému.",

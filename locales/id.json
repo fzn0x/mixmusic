@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "Lagu teratas {artist} diputar, karena daftar semua lagunya tidak bisa dimuat: {error}",
   "artistPlayTopOnly": "Lagu teratas {artist} diputar: YouTube Music tidak mencantumkan lagu lain darinya",
   "asio32Bit": "{device} hanya untuk aplikasi 32-bit, dan MixMusic adalah aplikasi 64-bit.",
-  "asioAside": "Dikesampingkan selama MixMusic memutar melalui driver ASIO, agar suara sampai ke perangkat apa adanya.",
+  "asioAside": "Dikesampingkan selama MixMusic memutar melalui driver yang dipilih di Perangkat output, agar suara sampai ke perangkat apa adanya.",
   "asioDriver": "Driver ASIO®",
   "asioFailed": "{device} tidak dapat memutar ({error}).",
   "asioFallback": "Perangkat bawaan sistem yang memutar sebagai gantinya.",

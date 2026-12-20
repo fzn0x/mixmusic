@@ -339,7 +339,7 @@
   "artistPlayTopFailed": "{artist} ifaçısının məşhur mahnıları oxunur, çünki bütün mahnılarının siyahısını yükləmək alınmadı: {error}",
   "artistPlayTopOnly": "{artist} ifaçısının məşhur mahnıları oxunur: YouTube Music onun başqa mahnılarını göstərmir",
   "asio32Bit": "{device} yalnız 32 bitlik tətbiqlər üçündür, MixMusic isə 64 bitlik tətbiqdir.",
-  "asioAside": "MixMusic ASIO drayveri ilə oxudarkən kənara qoyulur ki, səs cihaza olduğu kimi çatsın.",
+  "asioAside": "MixMusic «Çıxış cihazı»nda seçilmiş drayverlə oxudarkən kənara qoyulur ki, səs cihaza olduğu kimi çatsın.",
   "asioDriver": "ASIO® drayveri",
   "asioFailed": "{device} oxuda bilmədi ({error}).",
   "asioFallback": "Onun yerinə sistemin defolt cihazı oxudur.",

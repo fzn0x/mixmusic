@@ -170,6 +170,29 @@ On a phone, MixMusic starts without what belongs to computers (#885):
   a metered connection to MyGo (`mygo.Network`), which the downloads wait
   out unless `DownloadOnMetered` lets them, and the setting and the hold
   say Wi-Fi and mobile data there.
+- On Android they may go to an SD card or a USB drive instead (#1440,
+  `internal/app/sdcard.go`): `internal/phonefiles`'s Kotlin (`Storage`)
+  lists the removable volumes mounted, each with the app's own folder
+  there (`Context.getExternalFilesDirs`, which needs no permission, makes
+  the folder, and goes with the app), its name (`StorageVolume`) and its
+  free space, and tells of the media broadcasts (mounted, eject,
+  unmounted, removed). Settings › Playback › Downloads shows **Keep
+  downloads on** while a card is in, or holds them (`Downloads.Places`):
+  this device or each card, with no path. `Downloads.MoveTo` checks the
+  room first (the downloads, the cache merged with them, and 64 MB more),
+  writes a `.nomedia` in the card's folder, and moves them with
+  `downloads.Manager.Move`; the settings keep the card's folder as
+  `DownloadsFolder`, device-local in backups. An eject comes before
+  Android unmounts the card, and ends an app that keeps files open there:
+  `downloads.Manager.SetAway` holds the downloads, forgets what the folder
+  holds without deleting it, and closes the files it serves, and
+  `stream.Cache.SetAway` those the merged cache serves and writes. A
+  mount, a resume and the start check again (`Reach`): a card that mounts
+  after MixMusic started, as some seconds after the phone does, brings
+  them back, its index joined by what was asked for meanwhile. On a
+  phone, a folder that can't be reached is said as the SD card that isn't
+  in (`downloadsHoldCardOut`). iPhones and iPads have no card: Swift's
+  `makeStorage` is unsupported, and no row shows.
 
 MyGo's single instance lock takes a Unix socket in the temporary folder,
 with a lock file beside it. Android's is the app's cache, where it works as

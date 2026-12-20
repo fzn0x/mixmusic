@@ -315,6 +315,7 @@ See [where downloads are](library.md#where-they-are).
 
 - How many tracks are downloaded and how much room they take, with **show**.
 - Their **Folder**, with **open** and **change**. A phone, a tablet or a TV has no Folder row, unless the folder can't be reached: it keeps the downloads in MixMusic's own storage.
+- **Keep downloads on**: on an Android phone, tablet or TV with an SD card or a USB drive in, this device or the card, each with its free space (see [where downloads are](library.md#where-they-are)).
 - **Download on metered connections**.
 - **Download songs added later**.
 - **Download songs as you like them**.

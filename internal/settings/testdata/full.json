@@ -175,8 +175,9 @@
   "surround": true,
   "audioLanguage": "es",
   "outputDevice": {
-    "id": "{0.0.0.00000000}.{ec3a06c1-26c5-4159-8114-bc167b0bad07}",
-    "name": "Headphones (USB DAC)"
+    "id": "asio:{232685C6-6548-49D8-846D-4141A3EF7560}",
+    "name": "ASIO4ALL v2",
+    "firstOutput": 2
   },
   "exclusiveMode": true,
   "otherApps": {

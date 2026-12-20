@@ -111,20 +111,37 @@ func (a *App) OnOutputDevice(fn func(note string)) (cancel func()) {
 	}
 }
 
-// applyOutputDevice has the engine play on the device d of the settings,
-// on the outputs of an ASIO driver it names: an output that plays opens
-// again on it, from where the track was.
-func (a *App) applyOutputDevice(e *audio.Engine, d settings.OutputDevice) {
+// applyOutput has the engine play on the device of the settings s, on the
+// outputs of an ASIO driver it names, and to itself while s plays
+// exclusively (exclusive.go): an output that plays opens again so, from
+// where the track was, once. The device and whether it plays alone change
+// together, so that no output opens on the new device as the old one
+// played, as an ASIO driver given up for a device with Exclusive mode off
+// would, to itself (#928).
+func (a *App) applyOutput(e *audio.Engine, s settings.Settings) {
+	d, on := s.OutputDevice, s.PlaysExclusive()
 	o := &a.output
 	o.mu.Lock()
-	changed := !sameOutput(o.chosen, d)
+	moved := !sameOutput(o.chosen, d)
 	o.chosen = d
-	if changed {
+	if moved {
 		o.fallback = false
 	}
+	changed := o.excl.on != on
+	o.excl.on = on
+	o.excl.asked = settings.ExclusiveModes && s.ExclusiveMode
+	if changed || o.excl.key.device != d.ID || o.excl.key.first != d.FirstOutput {
+		o.excl.told = nil
+	}
+	fns := o.excl.watchers
 	o.mu.Unlock()
-	if changed {
+	// SetExact opens the output again as it changes; else a device moved
+	// to does.
+	if !e.SetExact(on) && moved {
 		e.ReopenOutput()
+	}
+	if changed {
+		tell(fns)
 	}
 }
 

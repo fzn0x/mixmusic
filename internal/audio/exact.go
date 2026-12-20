@@ -76,10 +76,11 @@ type VolumeOnDevice interface {
 // again when a track of other bits or another rate plays, after what it
 // holds played out (rate.go). The speed, Skip silence, the sound mood and
 // the crossfade are the player's to set aside. An output that plays opens
-// again with it, at Rate once off.
-func (e *Engine) SetExact(on bool) {
+// again with it, at Rate once off. It reports whether it changed, and so
+// opened again an output that plays.
+func (e *Engine) SetExact(on bool) (changed bool) {
 	e.mu.Lock()
-	changed := e.exact != on
+	changed = e.exact != on
 	e.exact = on
 	if changed {
 		// The decks decode for the rate the output will play at.
@@ -89,6 +90,7 @@ func (e *Engine) SetExact(on bool) {
 	if changed {
 		e.restartOutput(true)
 	}
+	return changed
 }
 
 // outputOptions are what the engine asks of the output it starts now.

@@ -111,28 +111,6 @@ func (a *App) OnExclusive(fn func()) (cancel func()) {
 	}
 }
 
-// applyExclusive has the engine take the device chosen to itself, or not,
-// as s asks: its effects set aside, and an output that plays opening
-// again so. How the last output played is forgotten as the device or the
-// choice changes.
-func (a *App) applyExclusive(e *audio.Engine, s settings.Settings) {
-	on := s.PlaysExclusive()
-	o := &a.output
-	o.mu.Lock()
-	changed := o.excl.on != on
-	o.excl.on = on
-	o.excl.asked = settings.ExclusiveModes && s.ExclusiveMode
-	if changed || o.excl.key.device != s.OutputDevice.ID || o.excl.key.first != s.OutputDevice.FirstOutput {
-		o.excl.told = nil
-	}
-	fns := o.excl.watchers
-	o.mu.Unlock()
-	e.SetExact(on)
-	if changed {
-		tell(fns)
-	}
-}
-
 // exclusiveAsked reports whether Exclusive mode's switch is on, whatever
 // the device chosen: the devices listed then are those a stream to itself
 // plays on too, as Linux's cards' raw devices.

@@ -363,8 +363,8 @@ func TestSMBSharePassword(t *testing.T) {
 
 // TestSMBSharePlays plays a track of an SMB share from the share, read in
 // blocks, and keeps the file read whole in the offline cache, as it is on
-// the share, so that it plays once the share no longer answers; a file
-// gone from the share shows as missing.
+// the share, so that it plays once the share no longer answers; a guest
+// refused says so, and a file gone from the share shows as missing.
 func TestSMBSharePlays(t *testing.T) {
 	a, _, f := smbApp(t)
 	flacData := testFLAC(t)
@@ -423,6 +423,15 @@ func TestSMBSharePlays(t *testing.T) {
 	r.Close()
 	if !bytes.Equal(got, flacData) || f.reads.Load() != reads {
 		t.Errorf("the cached track read %d bytes, with %d reads of the share", len(got), f.reads.Load()-reads)
+	}
+
+	// A server that lets no guest in now, or a file the guest may not
+	// read, says so once played, as the folder's problem does.
+	f.mu.Lock()
+	f.fail = errors.Join(smb.ErrGuestRefused, fs.ErrPermission)
+	f.mu.Unlock()
+	if _, err := a.openNative(ctx, schemeURL(streamScheme)+strings.TrimPrefix(sharePath, "/")+springNative, func() bool { return false }); ErrorWords(err) != locales.ErrorShareGuestRefused("nas.local") {
+		t.Errorf("a guest refused = %q", ErrorWords(err))
 	}
 
 	// A file gone from the share since the scan shows as missing once

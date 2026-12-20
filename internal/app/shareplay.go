@@ -193,7 +193,7 @@ func (a *App) openShareFile(ctx context.Context, native string, interrupted func
 	}
 	cl, err := c.client(ctx)
 	if err != nil {
-		return nil, a.shareFileErr(id, err)
+		return nil, a.shareFileErr(id, c.share.Host(), err)
 	}
 	dc, isDAV := cl.(davClient)
 	if e.Size <= 0 || stream.Long(e.Size) || !isDAV {
@@ -207,7 +207,7 @@ func (a *App) openShareFile(ctx context.Context, native string, interrupted func
 		f, err := cl.Open(ctx, rel, size)
 		if err != nil {
 			if !isDAV {
-				return nil, a.shareFileErr(id, err)
+				return nil, a.shareFileErr(id, c.share.Host(), err)
 			}
 			return nil, err
 		}
@@ -235,7 +235,7 @@ func (a *App) openShareFile(ctx context.Context, native string, interrupted func
 		},
 	})
 	if err != nil {
-		return nil, a.shareFileErr(id, err)
+		return nil, a.shareFileErr(id, c.share.Host(), err)
 	}
 	return r, nil
 }
@@ -297,9 +297,9 @@ func (k *keepWhole) Close() error {
 }
 
 // shareFileErr is err, of opening the file of the track of id, of a
-// share, in the windows' words: a file gone from the share shows as
-// missing from then on.
-func (a *App) shareFileErr(id string, err error) error {
+// share of host, in the windows' words: a file gone from the share shows
+// as missing from then on.
+func (a *App) shareFileErr(id, host string, err error) error {
 	switch {
 	case errors.Is(err, smb.ErrNoShare):
 		return wordedLater("the server has no folder at its address now", locales.ComputerShareGone, err)
@@ -308,7 +308,9 @@ func (a *App) shareFileErr(id string, err error) error {
 		return fileGoneFromShare()
 	case errors.Is(err, smb.ErrRefused), errors.Is(err, smb.ErrGuestOnly):
 		return wordedLater("the share refused the user name or the password", locales.ComputerShareRefused, err)
-	case errors.Is(err, smb.ErrUnencrypted), errors.Is(err, smb.ErrGuestOff), errors.Is(err, smb.ErrNotSMB), errors.Is(err, smb.ErrGuestRefused):
+	case errors.Is(err, smb.ErrGuestRefused):
+		return wordedLater(host+" lets no guest in", func() string { return locales.ErrorShareGuestRefused(host) }, err)
+	case errors.Is(err, smb.ErrUnencrypted), errors.Is(err, smb.ErrGuestOff), errors.Is(err, smb.ErrNotSMB):
 		return wordedLater("can't reach the share", locales.ComputerShareUnreachable, err)
 	}
 	var se *sources.StatusError

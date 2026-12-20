@@ -211,3 +211,22 @@ func TestASIOPairs(t *testing.T) {
 		t.Errorf("a driver of 100000 outputs: %d pairs, the last from %d", len(got), got[len(got)-1])
 	}
 }
+
+// TestASIOChoicesOfOneName tells apart drivers of one name by a number, as
+// devices of one name are, so that the list chooses the one picked (#928).
+func TestASIOChoicesOfOneName(t *testing.T) {
+	if !settings.ASIODrivers {
+		t.Skip("this build plays through no ASIO driver")
+	}
+	drivers := []output.ASIODriver{
+		{Device: output.Device{ID: "asio:{00000000-0000-0000-0000-000000000001}", Name: "Interface"}},
+		{Device: output.Device{ID: "asio:{00000000-0000-0000-0000-000000000002}", Name: "Interface"}},
+	}
+	chosen := settings.OutputDevice{ID: drivers[1].ID, Name: "Interface"}
+	got := asioChoices(drivers, true, chosen, true)
+	driver := locales.AsioDriver()
+	if len(got) != 2 || got[0].title() != "Interface · 1 · "+driver || got[1].title() != "Interface · 2 · "+driver ||
+		got[0].Chosen || !got[1].Chosen {
+		t.Errorf("two drivers of one name: %+v", got)
+	}
+}

@@ -13,6 +13,7 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 	"sync"
@@ -72,15 +73,31 @@ func asioChoices(drivers []output.ASIODriver, listed bool, chosen settings.Outpu
 	if offer {
 		detail = locales.AsioDriver()
 	}
-	var out []outputChoice
-	found := false
+	var (
+		listing []output.ASIODriver
+		found   bool
+	)
+	names := map[string]int{}
 	for _, d := range drivers {
 		on := chosen.IsASIO() && d.ID == chosen.ID
 		found = found || on
 		if !on && (!offer || d.Unavailable != nil) {
 			continue
 		}
-		c := outputChoice{Device: settings.OutputDevice{ID: d.ID, Name: d.Name}, Label: d.Name, Detail: detail, Chosen: on}
+		listing = append(listing, d)
+		names[d.Name]++
+	}
+	var out []outputChoice
+	seen := map[string]int{}
+	for _, d := range listing {
+		// Drivers of one name are told apart by a number, as devices are.
+		label := d.Name
+		if names[d.Name] > 1 {
+			seen[d.Name]++
+			label = fmt.Sprintf("%s · %d", d.Name, seen[d.Name])
+		}
+		on := chosen.IsASIO() && d.ID == chosen.ID
+		c := outputChoice{Device: settings.OutputDevice{ID: d.ID, Name: d.Name}, Label: label, Detail: detail, Chosen: on}
 		if on {
 			c.Device = chosen
 		}

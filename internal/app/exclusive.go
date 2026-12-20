@@ -79,7 +79,7 @@ type exclusiveKey struct {
 }
 
 // Exclusive returns how MixMusic's own player plays on the output device
-// while Exclusive mode is on.
+// while Exclusive mode is on, or an ASIO driver is chosen (#928).
 func (p *Player) Exclusive() Exclusive {
 	o := &p.a.output
 	o.mu.Lock()

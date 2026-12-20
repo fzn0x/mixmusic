@@ -352,6 +352,7 @@
   "asioOutputsDescription": "Dva izlaza uređaja {device} na kojima svira glazba, lijevi i desni. Sučelje može imati slušalice na izlazima 3 i 4.",
   "asioPair": "{first} i {second}",
   "asioStopped": "{device} je prestao svirati ili odgovarati.",
+  "asioTrackInfo": "{device} isključivo putem ASIO upravljačkog programa, {format}: {how}",
   "asioTrademark": "ASIO je registrirani žig tvrtke Steinberg Media Technologies GmbH.",
   "assistantsAbout": "AI asistenti na ovom računalu koji govore MCP, Model Context Protocol, mogu reći što svira, reproducirati, pauzirati, preskakati, pretraživati i puštati vaše popise za reprodukciju. Sve što jedan od njih učini prikazuje se ovdje. Ništa na mreži ne može mu pristupiti.",
   "assistantsCantListen": "MixMusic na ovom računalu ne može čekati veze AI asistenata: {error}",

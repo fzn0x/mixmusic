@@ -352,6 +352,7 @@
   "asioOutputsDescription": "{device} चे दोन आउटपुट ज्यांवर संगीत वाजते, डावे आणि उजवे. एखाद्या इंटरफेसमध्ये हेडफोन आउटपुट 3 आणि 4 वर असू शकतात.",
   "asioPair": "{first} आणि {second}",
   "asioStopped": "{device} ने वाजवणे किंवा प्रतिसाद देणे थांबवले.",
+  "asioTrackInfo": "{device} एक्स्क्लुझिव्हपणे, ASIO द्वारे, {format} वर: {how}",
   "asioTrademark": "ASIO हे Steinberg Media Technologies GmbH चे नोंदणीकृत ट्रेडमार्क आहे.",
   "assistantsAbout": "या संगणकावरील MCP, म्हणजे Model Context Protocol, बोलणारे AI सहाय्यक काय वाजत आहे ते सांगू शकतात, प्ले, पॉझ, वगळू, शोधू शकतात, आणि तुमच्या प्लेलिस्ट प्ले करू शकतात. सहाय्यक करत असलेली प्रत्येक गोष्ट येथे दिसते. नेटवर्कवरील काहीही त्यापर्यंत पोहोचू शकत नाही.",
   "assistantsCantListen": "MixMusic या संगणकावर AI सहाय्यकांची वाट पाहू शकत नाही: {error}",

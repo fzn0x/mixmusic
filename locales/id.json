@@ -352,6 +352,7 @@
   "asioOutputsDescription": "Dua output {device} tempat musik diputar, kiri dan kanan. Sebuah interface bisa punya headphone di output 3 dan 4.",
   "asioPair": "{first} dan {second}",
   "asioStopped": "{device} berhenti memutar, atau berhenti merespons.",
+  "asioTrackInfo": "{device} secara eksklusif melalui ASIO, pada {format}: {how}",
   "asioTrademark": "ASIO adalah merek dagang terdaftar milik Steinberg Media Technologies GmbH.",
   "assistantsAbout": "Asisten AI di komputer ini yang berbicara MCP, Model Context Protocol, bisa mengetahui apa yang diputar, memutar, menjeda, melewati, mencari, dan memutar playlist Anda. Setiap hal yang dilakukannya ditampilkan di sini. Tidak ada yang di jaringan yang bisa menjangkaunya.",
   "assistantsCantListen": "MixMusic tidak bisa menunggu asisten AI di komputer ini: {error}",

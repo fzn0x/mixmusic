@@ -1482,6 +1482,24 @@
       }
     }
   },
+  "asioTrackInfo": "{device} alone through ASIO, at {format}: {how}",
+  "@asioTrackInfo": {
+    "description": "On Windows, Track info's Output device row while MixMusic plays through an ASIO driver, as trackInfoOutputAlone is for a device it has to itself, beside the ASIO Compatible logo. {device} is the driver's name; {format} is as \"48 kHz, 24-bit\"; {how} is \"bit-perfect\", or a list of what changes the sound, as \"volume at 80%\". Keep ASIO as it is.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "ASIO4ALL v2"
+      },
+      "format": {
+        "type": "String",
+        "example": "48 kHz, 24-bit"
+      },
+      "how": {
+        "type": "String",
+        "example": "bit-perfect"
+      }
+    }
+  },
   "asioTrademark": "ASIO is a registered trademark of Steinberg Media Technologies GmbH.",
   "@asioTrademark": {
     "description": "On Windows, Steinberg's attribution, as its ASIO Usage Guidelines ask, under the ASIO Compatible logo in Settings › Playback › Sound and in Settings › About › Licenses. Keep ASIO and Steinberg Media Technologies GmbH as they are."

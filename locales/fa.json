@@ -352,6 +352,7 @@
   "asioOutputsDescription": "دو خروجی {device} که موسیقی روی آن‌ها پخش می‌شود، چپ و راست. ممکن است هدفون یک کارت صدا روی خروجی‌های 3 و 4 باشد.",
   "asioPair": "{first} و {second}",
   "asioStopped": "{device} از پخش یا پاسخ دادن بازماند.",
+  "asioTrackInfo": "{device} به‌طور انحصاری از طریق ASIO، با {format}: {how}",
   "asioTrademark": "ASIO علامت تجاری ثبت‌شدهٔ Steinberg Media Technologies GmbH است.",
   "assistantsAbout": "دستیارهای هوش مصنوعی روی این رایانه که MCP یا Model Context Protocol را می‌فهمند می‌توانند ببینند چه پخش می‌شود، پخش کنند، مکث کنند، رد کنند، جستجو کنند و فهرست‌های پخش شما را پخش کنند. هر کاری که یکی از آن‌ها بکند اینجا نشان داده می‌شود. هیچ چیز در شبکه نمی‌تواند به آن دسترسی پیدا کند.",
   "assistantsCantListen": "MixMusic نمی‌تواند روی این رایانه منتظر اتصال دستیارهای هوش مصنوعی بماند: {error}",

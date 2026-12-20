@@ -352,6 +352,7 @@
   "asioOutputsDescription": "Hai đầu ra của {device} mà nhạc phát trên đó, trái và phải. Một giao diện âm thanh có thể để tai nghe ở đầu ra 3 và 4.",
   "asioPair": "{first} và {second}",
   "asioStopped": "{device} đã ngừng phát hoặc ngừng phản hồi.",
+  "asioTrackInfo": "{device} độc quyền qua ASIO, {format}: {how}",
   "asioTrademark": "ASIO là nhãn hiệu đã đăng ký của Steinberg Media Technologies GmbH.",
   "assistantsAbout": "Các trợ lý AI trên máy tính này dùng MCP, Model Context Protocol, có thể biết bài đang phát, phát, tạm dừng, bỏ qua, tìm kiếm và phát các danh sách phát của bạn. Mỗi việc chúng làm đều hiện ở đây. Không gì trên mạng có thể truy cập vào đó.",
   "assistantsCantListen": "MixMusic không thể chờ kết nối của trợ lý AI trên máy tính này: {error}",

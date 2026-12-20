@@ -352,6 +352,7 @@
   "asioOutputsDescription": "Matokeo mawili ya {device} ambayo muziki unachezwa, kushoto na kulia. Kiolesura kinaweza kuwa na vipokea sauti kwenye matokeo 3 na 4.",
   "asioPair": "{first} na {second}",
   "asioStopped": "{device} iliacha kucheza, au kujibu.",
+  "asioTrackInfo": "{device} peke yake kupitia ASIO, kwa {format}: {how}",
   "asioTrademark": "ASIO ni chapa ya biashara iliyosajiliwa ya Steinberg Media Technologies GmbH.",
   "assistantsAbout": "Wasaidizi wa AI kwenye kompyuta hii wanaotumia MCP, Model Context Protocol, wanaweza kusema kinachocheza, kucheza, kusitisha, kuruka, kutafuta, na kucheza orodha zako za kucheza. Kila kitu anachofanya msaidizi huonyeshwa hapa. Hakuna kitu kwenye mtandao kinachoweza kuifikia.",
   "assistantsCantListen": "MixMusic haiwezi kusikiliza wasaidizi wa AI kwenye kompyuta hii: {error}",

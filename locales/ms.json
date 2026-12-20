@@ -352,6 +352,7 @@
   "asioOutputsDescription": "Dua output {device} tempat muzik dimainkan, kiri dan kanan. Sesebuah antara muka mungkin ada fon kepala pada output 3 dan 4.",
   "asioPair": "{first} dan {second}",
   "asioStopped": "{device} berhenti memainkan, atau berhenti menjawab.",
+  "asioTrackInfo": "{device} secara eksklusif melalui ASIO, pada {format}: {how}",
   "asioTrademark": "ASIO ialah tanda dagangan berdaftar Steinberg Media Technologies GmbH.",
   "assistantsAbout": "Pembantu AI pada komputer ini yang menyokong MCP, Model Context Protocol, boleh mengetahui apa yang dimainkan, serta memainkan, menjeda, melangkau, mencari dan memainkan senarai main anda. Setiap perkara yang dilakukannya ditunjukkan di sini. Tiada apa-apa di rangkaian yang boleh mencapainya.",
   "assistantsCantListen": "MixMusic tidak dapat menunggu sambungan pembantu AI pada komputer ini: {error}",

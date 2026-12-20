@@ -352,6 +352,7 @@
   "asioOutputsDescription": "Dvi {device} išvestys, kuriomis groja muzika, kairė ir dešinė. Garso sąsajos ausinės gali būti 3 ir 4 išvestyse.",
   "asioPair": "{first} ir {second}",
   "asioStopped": "{device} nustojo groti arba atsakinėti.",
+  "asioTrackInfo": "{device} išskirtinai per ASIO tvarkyklę, {format}: {how}",
   "asioTrademark": "ASIO yra registruotasis Steinberg Media Technologies GmbH prekių ženklas.",
   "assistantsAbout": "DI padėjėjai šiame kompiuteryje, kalbantys MCP, Model Context Protocol, gali sužinoti, kas groja, groti, pristabdyti, praleisti, ieškoti ir groti jūsų grojaraščius. Kiekvienas jų veiksmas rodomas čia. Niekas tinkle jo pasiekti negali.",
   "assistantsCantListen": "MixMusic šiame kompiuteryje negali laukti DI padėjėjų prisijungimų: {error}",

@@ -352,6 +352,7 @@
   "asioOutputsDescription": "සංගීතය වාදනය වන {device} හි ප්‍රතිදාන දෙක, වම සහ දකුණ. අතුරු මුහුණතක හෙඩ්ෆෝන් ප්‍රතිදාන 3 සහ 4 හි තිබිය හැක.",
   "asioPair": "{first} සහ {second}",
   "asioStopped": "{device} වාදනය කිරීම හෝ ප්‍රතිචාර දැක්වීම නැවැත්වීය.",
+  "asioTrackInfo": "{device} අනන්‍ය ලෙස, ASIO හරහා, {format} හිදී: {how}",
   "asioTrademark": "ASIO යනු Steinberg Media Technologies GmbH හි ලියාපදිංචි වෙළඳ ලකුණකි.",
   "assistantsAbout": "MCP, එනම් Model Context Protocol කතා කරන මෙම පරිගණකයේ AI සහායකයින්ට වාදනය වන දේ කීමට, වාදනය කිරීමට, විරාම කිරීමට, මඟ හැරීමට, සෙවීමට සහ ඔබේ ධාවන ලැයිස්තු වාදනය කිරීමට හැක. එකක් කරන සෑම දෙයක්ම මෙහි පෙන්වයි. ජාලයේ කිසිවකට එයට ළඟා විය නොහැක.",
   "assistantsCantListen": "MixMusic හට මෙම පරිගණකයේ AI සහායකයින්ට සවන් දිය නොහැක: {error}",

@@ -352,6 +352,7 @@
   "asioOutputsDescription": "مخرجا {device} اللذان تُشغَّل عليهما الموسيقى، الأيسر والأيمن. قد تكون سماعات الواجهة الصوتية على المخرجين 3 و4.",
   "asioPair": "{first} و{second}",
   "asioStopped": "توقّف {device} عن التشغيل أو عن الاستجابة.",
+  "asioTrackInfo": "{device} حصريًا عبر ASIO، بدقة {format}: {how}",
   "asioTrademark": "ASIO علامة تجارية مسجّلة لشركة Steinberg Media Technologies GmbH.",
   "assistantsAbout": "يمكن لمساعدي الذكاء الاصطناعي على هذا الكمبيوتر الذين يدعمون MCP، أي Model Context Protocol، معرفة ما يُشغَّل، والتشغيل والإيقاف المؤقت والتخطي والبحث، وتشغيل قوائم التشغيل الخاصة بك. كل ما يفعله أحدهم يظهر هنا. ولا شيء على الشبكة يمكنه الوصول إليه.",
   "assistantsCantListen": "لا يستطيع MixMusic انتظار اتصال مساعدي الذكاء الاصطناعي على هذا الكمبيوتر: {error}",

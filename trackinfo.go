@@ -154,6 +154,11 @@ func (s *shell) trackInfoBody(c *ui.Context, t media.Track, l *loaded[app.TrackI
 		return
 	}
 	s.infoRows(c, trackFacts(t, l.value))
+	// Steinberg's logo beside the row that names ASIO (asio.go), which
+	// shows while the track plays.
+	if l.value.Playing && asioLine(l.value) {
+		asioLogo(c, 64)
+	}
 	// What the audio of its file really holds (trackinfospectrum.go).
 	s.trackSpectrum(c, l.value)
 	s.dislikeRows(c, t)

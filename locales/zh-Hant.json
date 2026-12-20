@@ -352,6 +352,7 @@
   "asioOutputsDescription": "{device} 播放音樂的兩個輸出，左和右。音訊介面的耳機可能在輸出 3 和 4 上。",
   "asioPair": "{first} 和 {second}",
   "asioStopped": "{device} 停止了播放或停止了回應。",
+  "asioTrackInfo": "透過 ASIO 獨佔 {device}，{format}：{how}",
   "asioTrademark": "ASIO 是 Steinberg Media Technologies GmbH 的註冊商標。",
   "assistantsAbout": "這部電腦上支援 MCP（Model Context Protocol）的 AI 助理，可以得知正在播放的內容，也能播放、暫停、跳過、搜尋，以及播放你的播放清單。它們的每個操作都會顯示在這裡。網路上的任何對象都無法連到它。",
   "assistantsCantListen": "MixMusic 無法在這部電腦上接聽 AI 助理的連線：{error}",

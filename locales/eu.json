@@ -352,6 +352,7 @@
   "asioOutputsDescription": "Musika erreproduzitzen den {device} gailuaren bi irteerak, ezkerra eta eskuina. Interfaze batek entzungailuak 3. eta 4. irteeretan izan ditzake.",
   "asioPair": "{first} eta {second}",
   "asioStopped": "{device} gailuak erreproduzitzeari edo erantzuteari utzi dio.",
+  "asioTrackInfo": "{device} esklusiboki ASIO kontrolatzaile baten bidez, {format}: {how}",
   "asioTrademark": "ASIO Steinberg Media Technologies GmbH enpresaren marka erregistratua da.",
   "assistantsAbout": "MCP, Model Context Protocol, hitz egiten duten ordenagailu honetako IA laguntzaileek jakin dezakete zer erreproduzitzen ari den, erreproduzitu, pausatu, saltatu, bilatu eta zure erreprodukzio-zerrendak erreproduzitu. Bakoitzak egiten duen guztia hemen ageri da. Saretik ezerk ezin du hara iritsi.",
   "assistantsCantListen": "MixMusic-ek ezin ditu IA laguntzaileak entzun ordenagailu honetan: {error}",

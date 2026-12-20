@@ -352,6 +352,7 @@
   "asioOutputsDescription": "Seadme {device} kaks väljundit, millel muusika mängib, vasak ja parem. Helikaardil võivad kõrvaklapid olla väljunditel 3 ja 4.",
   "asioPair": "{first} ja {second}",
   "asioStopped": "{device} lõpetas esitamise või vastamise.",
+  "asioTrackInfo": "{device} eksklusiivselt ASIO draiveri kaudu, {format}: {how}",
   "asioTrademark": "ASIO on ettevõtte Steinberg Media Technologies GmbH registreeritud kaubamärk.",
   "assistantsAbout": "Selle arvuti tehisintellekti assistendid, mis räägivad MCP-d ehk Model Context Protocoli, näevad, mis mängib, ning oskavad mängida, peatada, vahele jätta, otsida ja mängida sinu esitusloendeid. Iga nende tegevus on siin näha. Võrgust sellele ligi ei pääse.",
   "assistantsCantListen": "MixMusic ei saa selles arvutis tehisintellekti assistentide ühendusi oodata: {error}",

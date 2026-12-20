@@ -352,6 +352,7 @@
   "asioOutputsDescription": "De två utgångarna på {device} som musiken spelar på, vänster och höger. Ett ljudgränssnitt kan ha hörlurarna på utgång 3 och 4.",
   "asioPair": "{first} och {second}",
   "asioStopped": "{device} slutade spela eller svara.",
+  "asioTrackInfo": "{device} exklusivt genom ASIO, i {format}: {how}",
   "asioTrademark": "ASIO är ett registrerat varumärke som tillhör Steinberg Media Technologies GmbH.",
   "assistantsAbout": "AI-assistenter på den här datorn som talar MCP, Model Context Protocol, kan se vad som spelas, spela, pausa, hoppa över, söka och spela dina spellistor. Allt de gör visas här. Inget på nätverket kan nå det.",
   "assistantsCantListen": "MixMusic kan inte lyssna efter AI-assistenter på den här datorn: {error}",

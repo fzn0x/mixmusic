@@ -352,6 +352,7 @@
   "asioOutputsDescription": "Dwa wyjścia urządzenia {device}, na których gra muzyka, lewe i prawe. Interfejs audio może mieć słuchawki na wyjściach 3 i 4.",
   "asioPair": "{first} i {second}",
   "asioStopped": "{device} przestał odtwarzać lub odpowiadać.",
+  "asioTrackInfo": "{device} na wyłączność przez sterownik ASIO, {format}: {how}",
   "asioTrademark": "ASIO jest zastrzeżonym znakiem towarowym firmy Steinberg Media Technologies GmbH.",
   "assistantsAbout": "Asystenci AI na tym komputerze, którzy znają MCP, czyli Model Context Protocol, mogą sprawdzić, co gra, odtwarzać, wstrzymywać, pomijać, wyszukiwać i odtwarzać twoje playlisty. Każda rzecz, którą wykona asystent, pojawia się tutaj. Nic z sieci nie ma do tego dostępu.",
   "assistantsCantListen": "MixMusic nie może nasłuchiwać asystentów AI na tym komputerze: {error}",

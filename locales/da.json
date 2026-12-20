@@ -352,6 +352,7 @@
   "asioOutputsDescription": "De to udgange på {device}, som musikken afspilles på, venstre og højre. Et lydinterface kan have hovedtelefonerne på udgang 3 og 4.",
   "asioPair": "{first} og {second}",
   "asioStopped": "{device} holdt op med at afspille eller svare.",
+  "asioTrackInfo": "{device} eksklusivt gennem ASIO, ved {format}: {how}",
   "asioTrademark": "ASIO er et registreret varemærke tilhørende Steinberg Media Technologies GmbH.",
   "assistantsAbout": "AI-assistenter på denne computer, der taler MCP, Model Context Protocol, kan se, hvad der afspilles, afspille, sætte på pause, springe over, søge og afspille dine afspilningslister. Alt, hvad en assistent gør, vises her. Intet på netværket kan nå den.",
   "assistantsCantListen": "MixMusic kan ikke lytte efter AI-assistenter på denne computer: {error}",

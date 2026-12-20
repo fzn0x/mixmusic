@@ -352,6 +352,7 @@
   "asioOutputsDescription": "Le due uscite di {device} su cui suona la musica, sinistra e destra. Un’interfaccia può avere le cuffie sulle uscite 3 e 4.",
   "asioPair": "{first} e {second}",
   "asioStopped": "{device} ha smesso di riprodurre o di rispondere.",
+  "asioTrackInfo": "{device} in esclusiva tramite ASIO, a {format}: {how}",
   "asioTrademark": "ASIO è un marchio registrato di Steinberg Media Technologies GmbH.",
   "assistantsAbout": "Gli assistenti IA di questo computer che parlano MCP, il Model Context Protocol, possono sapere cosa viene riprodotto, riprodurre, mettere in pausa, saltare, cercare e riprodurre le tue playlist. Ogni azione compiuta compare qui. Nulla nella rete può raggiungerlo.",
   "assistantsCantListen": "MixMusic non può accettare connessioni dagli assistenti IA su questo computer: {error}",

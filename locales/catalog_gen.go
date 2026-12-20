@@ -5270,6 +5270,30 @@ func (msgs Messages) AsioStopped(device string) string {
 	return Catalog.Format(msgs.locale, "asioStopped", map[string]any{"device": device})
 }
 
+// AsioTrackInfo says "{device} alone through ASIO, at {format}: {how}"
+// in the language the app shows.
+//
+// On Windows, Track info's Output device row while MixMusic plays through
+// an ASIO driver, as trackInfoOutputAlone is for a device it has to itself,
+// beside the ASIO Compatible logo. {device} is the driver's name; {format}
+// is as "48 kHz, 24-bit"; {how} is "bit-perfect", or a list of what changes
+// the sound, as "volume at 80%". Keep ASIO as it is.
+func AsioTrackInfo(device string, format string, how string) string {
+	return In(i18n.Locale()).AsioTrackInfo(device, format, how)
+}
+
+// AsioTrackInfo says "{device} alone through ASIO, at {format}: {how}"
+// in the language of msgs.
+//
+// On Windows, Track info's Output device row while MixMusic plays through
+// an ASIO driver, as trackInfoOutputAlone is for a device it has to itself,
+// beside the ASIO Compatible logo. {device} is the driver's name; {format}
+// is as "48 kHz, 24-bit"; {how} is "bit-perfect", or a list of what changes
+// the sound, as "volume at 80%". Keep ASIO as it is.
+func (msgs Messages) AsioTrackInfo(device string, format string, how string) string {
+	return Catalog.Format(msgs.locale, "asioTrackInfo", map[string]any{"device": device, "format": format, "how": how})
+}
+
 // AsioTrademark says "ASIO is a registered trademark of Steinberg Media Technologies GmbH."
 // in the language the app shows.
 //

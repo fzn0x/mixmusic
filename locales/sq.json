@@ -352,6 +352,7 @@
   "asioOutputsDescription": "Dy daljet e {device} ku luan muzika, majtas dhe djathtas. Një ndërfaqe mund t’i ketë kufjet në daljet 3 dhe 4.",
   "asioPair": "{first} dhe {second}",
   "asioStopped": "{device} ndaloi së luajturi ose së përgjigjuri.",
+  "asioTrackInfo": "{device} në mënyrë ekskluzive përmes një drajveri ASIO, me {format}: {how}",
   "asioTrademark": "ASIO është markë tregtare e regjistruar e Steinberg Media Technologies GmbH.",
   "assistantsAbout": "Asistentët IA në këtë kompjuter që flasin MCP, Model Context Protocol, mund të thonë çfarë luhet, të luajnë, të ndalin përkohësisht, të kapërcejnë, të kërkojnë dhe të luajnë listat tuaja të dëgjimit. Çdo gjë që bën njëri shfaqet këtu. Asgjë në rrjet nuk mund ta arrijë.",
   "assistantsCantListen": "MixMusic nuk mund të pranojë lidhje nga asistentët IA në këtë kompjuter: {error}",

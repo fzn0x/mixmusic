@@ -352,6 +352,7 @@
   "asioOutputsDescription": "שתי היציאות של {device} שבהן המוזיקה מתנגנת, שמאל וימין. בממשק שמע האוזניות עשויות להיות ביציאות 3 ו-4.",
   "asioPair": "{first} ו-{second}",
   "asioStopped": "{device} הפסיק לנגן, או הפסיק להגיב.",
+  "asioTrackInfo": "{device} באופן בלעדי דרך ASIO, ב-{format}: {how}",
   "asioTrademark": "ASIO הוא סימן מסחרי רשום של Steinberg Media Technologies GmbH.",
   "assistantsAbout": "עוזרי בינה מלאכותית במחשב הזה שמדברים MCP, ה-Model Context Protocol, יכולים לדעת מה מושמע, להשמיע, להשהות, לדלג, לחפש ולהשמיע את רשימות ההשמעה שלך. כל פעולה שעוזר מבצע מוצגת כאן. שום דבר ברשת לא יכול להגיע אליו.",
   "assistantsCantListen": "MixMusic לא יכולה להאזין לעוזרי בינה מלאכותית במחשב הזה: {error}",

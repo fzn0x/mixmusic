@@ -352,6 +352,7 @@
   "asioOutputsDescription": "{device}で音楽を再生する2つの出力(左と右)。オーディオインターフェースでは、ヘッドホンが出力3と4にあることがあります。",
   "asioPair": "{first}と{second}",
   "asioStopped": "{device}が再生または応答を停止しました。",
+  "asioTrackInfo": "{device}をASIOで排他使用、{format}: {how}",
   "asioTrademark": "ASIOはSteinberg Media Technologies GmbHの登録商標です。",
   "assistantsAbout": "このコンピューター上のMCP(Model Context Protocol)対応のAIアシスタントは、再生中の曲の確認、再生、一時停止、スキップ、検索、プレイリストの再生ができます。アシスタントの操作はすべてここに表示されます。ネットワーク上からは接続できません。",
   "assistantsCantListen": "MixMusicはこのコンピューターでAIアシスタントからの接続を待ち受けられません: {error}",

@@ -352,6 +352,7 @@
   "asioOutputsDescription": "เอาต์พุตสองช่องของ {device} ที่เพลงเล่นอยู่ ซ้ายและขวา อินเทอร์เฟซบางรุ่นอาจมีหูฟังอยู่ที่เอาต์พุต 3 และ 4",
   "asioPair": "{first} และ {second}",
   "asioStopped": "{device} หยุดเล่นหรือหยุดตอบสนอง",
+  "asioTrackInfo": "{device} แบบเอกสิทธิ์ผ่าน ASIO ที่ {format}: {how}",
   "asioTrademark": "ASIO เป็นเครื่องหมายการค้าจดทะเบียนของ Steinberg Media Technologies GmbH",
   "assistantsAbout": "ผู้ช่วย AI ในคอมพิวเตอร์เครื่องนี้ที่ใช้ MCP หรือ Model Context Protocol ได้ สามารถดูว่ากำลังเล่นอะไร เล่น หยุดชั่วคราว ข้าม ค้นหา และเล่นเพลย์ลิสต์ของคุณ ทุกสิ่งที่ผู้ช่วยทำจะแสดงที่นี่ ไม่มีสิ่งใดบนเครือข่ายเข้าถึงได้",
   "assistantsCantListen": "MixMusic รอรับการเชื่อมต่อจากผู้ช่วย AI ในคอมพิวเตอร์เครื่องนี้ไม่ได้: {error}",

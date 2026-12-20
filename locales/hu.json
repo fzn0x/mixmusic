@@ -352,6 +352,7 @@
   "asioOutputsDescription": "{device} két kimenete, amelyen a zene szól, bal és jobb. Egy hangkártyán a fejhallgató a 3. és 4. kimeneten lehet.",
   "asioPair": "{first} és {second}",
   "asioStopped": "{device} abbahagyta a lejátszást vagy a válaszadást.",
+  "asioTrackInfo": "{device} kizárólagosan, ASIO-illesztőprogramon át, {format}: {how}",
   "asioTrademark": "Az ASIO a Steinberg Media Technologies GmbH bejegyzett védjegye.",
   "assistantsAbout": "A számítógépen lévő, MCP-t (Model Context Protocol) beszélő MI-asszisztensek megmondhatják, mi szól, lejátszhatnak, szüneteltethetnek, ugorhatnak, kereshetnek, és lejátszhatják a lejátszási listákat. Minden, amit egy asszisztens tesz, itt látszik. A hálózaton semmi nem éri el.",
   "assistantsCantListen": "A MixMusic ezen a számítógépen nem tudja fogadni az MI-asszisztensek kapcsolódását: {error}",

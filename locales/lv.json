@@ -352,6 +352,7 @@
   "asioOutputsDescription": "Divas {device} izejas, kurās skan mūzika, kreisā un labā. Audio saskarnei austiņas var būt 3. un 4. izejā.",
   "asioPair": "{first} un {second}",
   "asioStopped": "{device} pārstāja atskaņot vai atbildēt.",
+  "asioTrackInfo": "{device} ekskluzīvi caur ASIO draiveri, ar {format}: {how}",
   "asioTrademark": "ASIO ir Steinberg Media Technologies GmbH reģistrēta preču zīme.",
   "assistantsAbout": "MI palīgi šajā datorā, kas runā MCP, Model Context Protocol, var uzzināt, kas skan, atskaņot, pauzēt, izlaist, meklēt un atskaņot tavus atskaņošanas sarakstus. Katra viņu darbība tiek parādīta šeit. Tiem nevar piekļūt no tīkla.",
   "assistantsCantListen": "MixMusic šajā datorā nevar gaidīt MI palīgu savienojumus: {error}",

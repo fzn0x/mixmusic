@@ -352,6 +352,7 @@
   "asioOutputsDescription": "Laitteen {device} kaksi lähtöä, joilla musiikki soi, vasen ja oikea. Äänikortilla kuulokkeet voivat olla lähdöissä 3 ja 4.",
   "asioPair": "{first} ja {second}",
   "asioStopped": "{device} lakkasi toistamasta tai vastaamasta.",
+  "asioTrackInfo": "{device} yksinomaisesti ASIO-ajurin kautta, {format}: {how}",
   "asioTrademark": "ASIO on Steinberg Media Technologies GmbH:n rekisteröity tavaramerkki.",
   "assistantsAbout": "Tekoälyavustajat tällä tietokoneella, jotka puhuvat MCP:tä eli Model Context Protocolia, voivat kertoa, mikä soi, toistaa, keskeyttää, ohittaa, hakea ja soittaa soittolistojasi. Jokainen niiden tekemä asia näkyy tässä. Verkosta siihen ei pääse käsiksi.",
   "assistantsCantListen": "MixMusic ei voi odottaa tekoälyavustajien yhteyksiä tällä tietokoneella: {error}",

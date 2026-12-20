@@ -352,6 +352,7 @@
   "asioOutputsDescription": "Dva výstupy zařízení {device}, na kterých hraje hudba, levý a pravý. Rozhraní může mít sluchátka na výstupech 3 a 4.",
   "asioPair": "{first} a {second}",
   "asioStopped": "{device} přestal přehrávat nebo odpovídat.",
+  "asioTrackInfo": "{device} výhradně přes ovladač ASIO, {format}: {how}",
   "asioTrademark": "ASIO je registrovaná ochranná známka společnosti Steinberg Media Technologies GmbH.",
   "assistantsAbout": "Asistenti AI v tomto počítači, kteří mluví protokolem MCP (Model Context Protocol), poznají, co hraje, umějí spustit a pozastavit přehrávání, přeskakovat, vyhledávat a přehrávat vaše playlisty. Vše, co některý udělá, se zobrazí zde. Po síti se k tomu nikdo nedostane.",
   "assistantsCantListen": "MixMusic nemůže v tomto počítači naslouchat asistentům AI: {error}",

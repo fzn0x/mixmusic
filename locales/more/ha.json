@@ -352,6 +352,7 @@
   "asioOutputsDescription": "Fitarwa biyu na {device} da kiɗan ke kunnawa a kai, hagu da dama. Interface na iya samun belun kunnensa a fitarwa 3 da 4.",
   "asioPair": "{first} da {second}",
   "asioStopped": "{device} ya daina kunnawa, ko ya daina amsawa.",
+  "asioTrackInfo": "{device} a keɓe ta ASIO, a {format}: {how}",
   "asioTrademark": "ASIO alamar kasuwanci ce mai rijista ta Steinberg Media Technologies GmbH.",
   "assistantsAbout": "Mataimakan AI a wannan kwamfuta da suke magana da MCP, wato Model Context Protocol, za su iya faɗin abin da ake kunnawa, kunnawa, dakatarwa, tsallakewa, bincike, da kunna jerin waƙoƙinka. Kowane abu da ɗaya ya yi yana fitowa a nan. Babu abin da ke hanyar sadarwa da zai iya isa gare shi.",
   "assistantsCantListen": "MixMusic ba zai iya sauraron mataimakan AI a wannan kwamfuta ba: {error}",

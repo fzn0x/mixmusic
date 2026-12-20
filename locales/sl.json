@@ -352,6 +352,7 @@
   "asioOutputsDescription": "Izhoda naprave {device}, na katerih se predvaja glasba, levi in desni. Vmesnik ima lahko slušalke na izhodih 3 in 4.",
   "asioPair": "{first} in {second}",
   "asioStopped": "{device} je nehal predvajati ali odgovarjati.",
+  "asioTrackInfo": "{device} ekskluzivno prek gonilnika ASIO, pri {format}: {how}",
   "asioTrademark": "ASIO je registrirana blagovna znamka družbe Steinberg Media Technologies GmbH.",
   "assistantsAbout": "Pomočniki z umetno inteligenco v tem računalniku, ki govorijo MCP, Model Context Protocol, lahko vedo, kaj se predvaja, ter predvajajo, začasno ustavijo, preskočijo, iščejo in predvajajo vaše sezname predvajanja. Vsako dejanje je prikazano tukaj. Nič v omrežju ga ne more doseči.",
   "assistantsCantListen": "MixMusic v tem računalniku ne more čakati na povezave pomočnikov z umetno inteligenco: {error}",

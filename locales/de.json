@@ -352,6 +352,7 @@
   "asioOutputsDescription": "Die beiden Ausgänge von {device}, auf denen die Musik spielt, links und rechts. Bei einem Audio-Interface liegen die Kopfhörer oft auf den Ausgängen 3 und 4.",
   "asioPair": "{first} und {second}",
   "asioStopped": "{device} hat aufgehört zu spielen oder zu antworten.",
+  "asioTrackInfo": "{device} exklusiv über ASIO, mit {format}: {how}",
   "asioTrademark": "ASIO ist eine eingetragene Marke der Steinberg Media Technologies GmbH.",
   "assistantsAbout": "KI-Assistenten auf diesem Computer, die MCP sprechen, das Model Context Protocol, können erkennen, was läuft, wiedergeben, pausieren, überspringen, suchen und deine Playlists abspielen. Alles, was einer tut, erscheint hier. Aus dem Netzwerk ist nichts erreichbar.",
   "assistantsCantListen": "MixMusic kann auf diesem Computer nicht auf KI-Assistenten warten: {error}",

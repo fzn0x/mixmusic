@@ -186,8 +186,11 @@ type Manager struct {
 	restoring bool
 	// err is why the folder can't be used, or nil.
 	err error
-	// away is set while the folder's storage is away, as SetAway tells.
-	away bool
+	// away is set while the folder's storage is away, as SetAway tells,
+	// and unsaved is the index it held then, which changed since it was
+	// last written: written once the folder is back (away.go).
+	away    bool
+	unsaved *index
 	// serving are the files Serve has open, which close once the folder
 	// goes (away.go).
 	serving []*os.File

@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/fzn0x/mixmusic/internal/media"
 )
@@ -399,5 +400,29 @@ func TestPauseWhileAwayStands(t *testing.T) {
 	m.SetAway(false)
 	if m.Status().Paused {
 		t.Error("the resume chosen while the card was out was lost")
+	}
+}
+
+// TestAwayWritesNothing writes nothing on a card that ejects, which
+// Android unmounts as it does: what changed since the index was last
+// written is written once the card is back.
+func TestAwayWritesNothing(t *testing.T) {
+	defer func(was time.Duration) { saveAfter = was }(saveAfter)
+	saveAfter = time.Hour
+	dir := t.TempDir()
+	m := open(t, dir, Options{Fetcher: &fetcher{}, Exists: true})
+	m.Add([]media.Track{yt("nnnnnnnnnnn", "Kept")}, "best")
+	m.Flush()
+	m.SetPaused(true)
+	m.SetAway(true)
+	if idx, _, _ := readIndex(dir); idx.Paused {
+		t.Error("the index was written on a card that ejects")
+	}
+	m.SetAway(false)
+	if idx, _, _ := readIndex(dir); !idx.Paused || idx.Tracks["yt:nnnnnnnnnnn"] == nil {
+		t.Errorf("back, the card's index lacks what changed as it went: %+v", idx)
+	}
+	if !m.Status().Paused {
+		t.Errorf("back: %+v", m.Status())
 	}
 }

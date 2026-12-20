@@ -227,7 +227,11 @@ func TestCardOutAndBack(t *testing.T) {
 		}
 	}
 
-	f.set(root, true) // mounted again
+	f.set(root, true) // mounted again, which the app takes in beside it
+	cardsUntil(t, "the downloads back", func() bool {
+		_, ok := a.downloads.Lookup("yt:ccccccccccc")
+		return ok && a.cache.Has("ddddddddddd")
+	})
 	a.readCards()
 	if got, ok := a.downloads.Lookup("yt:ccccccccccc"); !ok || got.Path != k.Path {
 		t.Errorf("mounted, the download is %+v, %v", got, ok)
@@ -371,5 +375,34 @@ func TestEjectStopsCacheCopy(t *testing.T) {
 	}
 	if _, err := os.Stat(dst); err == nil {
 		t.Error("the cache put a track on a card that ejects")
+	}
+}
+
+// cardsUntil waits for ok, failing the test after a few seconds.
+func cardsUntil(t *testing.T, what string, ok func() bool) {
+	t.Helper()
+	for deadline := time.Now().Add(5 * time.Second); !ok(); time.Sleep(2 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatalf("%s didn't happen", what)
+		}
+	}
+}
+
+// TestOtherMountKeepsEjectHold keeps the downloads of a card ejected held
+// as another card or drive mounts, and takes them back as theirs does.
+func TestOtherMountKeepsEjectHold(t *testing.T) {
+	a, f, root := cardApp(t, ytTrack("eeeeeeeeeee"))
+	d := &Downloads{a}
+	if _, err := d.MoveTo(context.Background(), d.Places()[1], nil); err != nil {
+		t.Fatal(err)
+	}
+	f.set(root, false)                                            // ejected, its folder there still as Android unmounts it
+	a.cardMounted(filepath.Join(filepath.Dir(root), "5678-EF01")) // a USB drive
+	if _, ok := a.downloads.Lookup("yt:eeeeeeeeeee"); ok {
+		t.Error("another drive's mount took back the downloads of a card ejected")
+	}
+	a.cardMounted(root)
+	if _, ok := a.downloads.Lookup("yt:eeeeeeeeeee"); !ok {
+		t.Errorf("mounted, the downloads are held: %+v", a.downloads.Status())
 	}
 }

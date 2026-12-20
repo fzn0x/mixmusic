@@ -123,29 +123,44 @@ func (a *App) reachCards() {
 func (a *App) cardChanged(root string, mounted bool) {
 	dl := a.downloads
 	if mounted {
-		// The downloads first, so that the cache that comes back knows
-		// which of the files it shares with them are theirs.
-		dl.SetAway(false)
-		dl.Reach()
-		a.cache.SetAway(root, false)
+		// Beside the main thread, which Android tells it on: the
+		// downloads read their index again.
+		go a.cardMounted(root)
+		return
+	}
+	// What goes before Android unmounts it, and reads or writes nothing
+	// there: a move from or to it stops, and takes back what it did, then
+	// the cache lets go of the files it serves and writes there, and those
+	// it copies into the downloads there, then the downloads of theirs,
+	// before they forget which files are theirs.
+	a.stopMoveOn(root)
+	here := under(dl.Folder(), root)
+	if here || under(a.cache.Folder(), root) {
+		a.cache.SetAway(root, true)
+	}
+	if here {
+		dl.SetAway(true)
 	} else {
-		// A move from or to it stops, and takes back what it did.
-		a.stopMoveOn(root)
-		// The cache first: it lets go of the files it serves and writes
-		// there, and those it copies into the downloads there, before the
-		// downloads forget which files are theirs.
-		if under(a.cache.Folder(), root) || under(dl.Folder(), root) {
-			a.cache.SetAway(root, true)
-		}
-		if under(dl.Folder(), root) {
-			dl.SetAway(true)
-		} else {
-			// Another card, or this one by another name: a folder that
-			// went is held all the same.
-			dl.Reach()
-		}
+		// Another card, or this one by another name: a folder that went
+		// is held all the same.
+		go dl.Reach()
 	}
 	go a.readCards()
+}
+
+// cardMounted takes in a card mounted at root: the downloads on it come
+// back, those it ejected first, and those of a folder that went, as at a
+// start. The downloads first, so that the cache that comes back knows
+// which of the files it shares with them are theirs.
+func (a *App) cardMounted(root string) {
+	dl := a.downloads
+	// Another card's mount leaves the eject of this one as it is.
+	if under(dl.Folder(), root) {
+		dl.SetAway(false)
+	}
+	dl.Reach()
+	a.cache.SetAway(root, false)
+	a.readCards()
 }
 
 // ErrCardWent is why the downloads didn't move: the SD card or the USB

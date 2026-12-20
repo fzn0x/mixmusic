@@ -145,7 +145,7 @@ func (m *Manager) Move(ctx context.Context, dir string, exact bool, progress fun
 		release()
 		return "", err
 	}
-	m.dir, m.idx, m.err, m.away = target, merged, nil, false
+	m.dir, m.idx, m.err, m.away, m.unsaved = target, merged, nil, false, nil
 	delete(m.holds, holdFolder)
 	m.dirty = false
 	m.setHold(holdMoving, false, "", time.Time{})

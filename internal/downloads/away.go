@@ -10,6 +10,7 @@ package downloads
 import (
 	"errors"
 	"io"
+	"log"
 	"os"
 	"slices"
 	"time"
@@ -22,8 +23,10 @@ var errAway = errors.New("the folder of the downloads is away")
 // ejected, before the system unmounts it, or that it came back. Away, the
 // downloads hold, those under way stop, and the files served from the
 // folder close at once, as the system ends an app that keeps files open
-// on storage it unmounts; Reach doesn't bring them back until SetAway
-// says so. Back, Reach checks the folder.
+// on storage it unmounts: it reads and writes nothing there first, and
+// what changed since the index was last written is written once the
+// folder is back. Reach doesn't bring them back until SetAway says so.
+// Back, Reach checks the folder.
 func (m *Manager) SetAway(away bool) {
 	if m == nil {
 		return
@@ -63,13 +66,19 @@ func (m *Manager) Reach() {
 		m.mu.Unlock()
 		return
 	}
-	dir, wasErr := m.dir, m.err
+	dir, wasErr, unsaved := m.dir, m.err, m.unsaved
 	m.mu.Unlock()
 
 	gone := reachable(dir)
 	var theirs *index
 	var unreadable error
 	if gone == nil && wasErr != nil {
+		// What changed as it went, written now that it's back.
+		if unsaved != nil {
+			if err := unsaved.write(dir); err != nil {
+				log.Printf("mixmusic: keeping the index of the downloads: %v", err)
+			}
+		}
 		theirs, _, unreadable = readIndex(dir)
 	}
 
@@ -97,6 +106,9 @@ func (m *Manager) Reach() {
 		m.tell()
 		return
 	}
+	if m.unsaved == unsaved {
+		m.unsaved = nil
+	}
 	m.back(theirs)
 	start := m.started
 	if start {
@@ -113,17 +125,17 @@ func (m *Manager) Reach() {
 }
 
 // leave holds the downloads on a folder that went, for err, and forgets
-// what it held: its index stays in it, and nothing there is deleted. The
-// pause stays. Its caller holds mu.
+// what it held: its index stays in it, and nothing there is deleted, and
+// what changed since it was written waits to be, once it's back. The
+// pause stays. It reads and writes nothing, as of an SD card that ejects.
+// Its caller holds mu.
 func (m *Manager) leave(err error) {
 	if m.saveTimer != nil {
 		m.saveTimer.Stop()
 		m.saveTimer = nil
 	}
-	// An SD card that ejects is there still: what changed lately goes in
-	// its index first. One gone isn't made again.
-	if reachable(m.dir) == nil {
-		m.writeNow()
+	if m.dirty && m.err == nil {
+		m.unsaved = m.idx
 	}
 	m.err = err
 	paused := m.idx.Paused

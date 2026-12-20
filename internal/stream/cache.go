@@ -96,6 +96,10 @@ type Cache struct {
 	snap       atomic.Pointer[CacheSnapshot]
 	watchers   map[int]func()
 	nextWatch  int
+	// away is the folder whose storage is away, as SetAway tells, and
+	// open the files the cache serves and writes (cache_away.go).
+	away string
+	open map[*os.File]struct{}
 }
 
 // extensions maps content types to the extensions cached files get, which
@@ -453,7 +457,7 @@ func (c *Cache) limitBytes() int64 {
 // find returns the cached file of a video, if there is one.
 func (c *Cache) find(videoID string) (string, string, bool) {
 	dir := c.Folder()
-	if dir == "" {
+	if dir == "" || c.awayAt(dir) {
 		return "", "", false
 	}
 	for mime, ext := range extensions {
@@ -544,6 +548,12 @@ func (c *Cache) Serve(w http.ResponseWriter, r *http.Request, videoID string) bo
 		return false
 	}
 	defer f.Close()
+	// Kept open until it's served, or its folder goes (SetAway).
+	forget := c.keepOpen(f)
+	if forget == nil {
+		return false
+	}
+	defer forget()
 	now := time.Now()
 	os.Chtimes(path, now, now) // played again: the last to go
 	w.Header().Set("Content-Type", mime)
@@ -574,11 +584,22 @@ func (c *Cache) Begin(videoID, mime string, size int64) *capture {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return nil
 	}
+	if c.awayAt(dir) {
+		return nil
+	}
 	f, err := os.CreateTemp(dir, ".mixcache-"+videoID+"-*.tmp")
 	if err != nil {
 		return nil
 	}
-	return &capture{cache: c, key: videoID, f: f, final: filepath.Join(dir, videoID+ext), size: size}
+	// Kept open until it's kept or dropped, or its folder goes (SetAway),
+	// which closes it: the writes that follow fail, and it's dropped.
+	forget := c.keepOpen(f)
+	if forget == nil {
+		f.Close()
+		os.Remove(f.Name())
+		return nil
+	}
+	return &capture{cache: c, key: videoID, f: f, forget: forget, final: filepath.Join(dir, videoID+ext), size: size}
 }
 
 // capture writes a stream into the cache as it is served. Its Write never
@@ -587,6 +608,7 @@ type capture struct {
 	cache   *Cache
 	key     string
 	f       *os.File
+	forget  func()
 	final   string
 	size    int64
 	written int64
@@ -610,6 +632,7 @@ func (c *capture) Commit() {
 		return
 	}
 	c.done = true
+	c.forget()
 	err := c.f.Close()
 	dir := filepath.Dir(c.final)
 	if err != nil || c.failed || c.written != c.size ||
@@ -650,6 +673,7 @@ func (c *capture) Abort() {
 		return
 	}
 	c.done = true
+	c.forget()
 	c.f.Close()
 	os.Remove(c.f.Name())
 }

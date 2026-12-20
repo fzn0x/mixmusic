@@ -123,8 +123,8 @@ type Guard struct {
 	wildcard bool
 	dialect  uint16
 	// cipher is set once the session's keys can encrypt, as the library
-	// makes them, and encrypts once the library encrypts every frame
-	// after the sign-in.
+	// makes them, of a user's session alone, and encrypts once the library
+	// encrypts every frame after the sign-in.
 	cipher, encrypts bool
 	session          uint64
 	// asked is set once the client wrote a frame after the sign-in: an
@@ -418,7 +418,9 @@ func (g *Guard) negotiated(status uint32, body []byte) error {
 		}
 		g.cipher, g.encrypts = false, false
 	case dialect300, dialect302:
-		g.cipher, g.encrypts = true, !g.guest && caps&capEncryption != 0
+		// A guest's keys are of no password, which any device answering
+		// to the server's name can make: its session decrypts nothing.
+		g.cipher, g.encrypts = !g.guest, !g.guest && caps&capEncryption != 0
 	case dialect311:
 		cipher, err := contexts(body)
 		if errors.Is(err, errNoCipher) && !g.local {
@@ -430,7 +432,7 @@ func (g *Guard) negotiated(status uint32, body []byte) error {
 		if !cipher && caps&capEncryption != 0 {
 			return errMalformed
 		}
-		g.cipher, g.encrypts = cipher, !g.guest && cipher
+		g.cipher, g.encrypts = cipher && !g.guest, cipher && !g.guest
 	default:
 		return errMalformed
 	}

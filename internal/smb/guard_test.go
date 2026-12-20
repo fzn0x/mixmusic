@@ -202,6 +202,43 @@ func TestGuardGuests(t *testing.T) {
 			t.Errorf("a guest's request: %v", err)
 		}
 	})
+	// A guest's keys are of no password, which any device answering to
+	// the server's name can make: the library decrypts nothing of a
+	// guest's session, nor encrypts for a share that asks it.
+	for name, answer := range map[string][]byte{
+		"SMB 3.0.2": negotiateResponse(dialect302, capEncryption),
+		"SMB 3.1.1": encrypted311(),
+	} {
+		t.Run("a guest's share to encrypt, of "+name, func(t *testing.T) {
+			g, p := pipe(t, true, true)
+			signIn(t, g, p, allDialects, answer, sessionGuest)
+			write(g, request(cmdTreeConnect, 3, 7, false))
+			p.received(t)
+			_, err := p.send(t, g, treeConnectResponse(3, 7, shareEncrypt))
+			refused(t, g, err, errMalformed)
+		})
+		t.Run("a guest's encrypted frame, of "+name, func(t *testing.T) {
+			g, p := pipe(t, true, true)
+			signIn(t, g, p, allDialects, answer, sessionGuest)
+			write(g, request(cmdTreeConnect, 3, 7, false))
+			p.received(t)
+			_, err := p.send(t, g, transform(7, 80))
+			refused(t, g, err, errMalformed)
+		})
+		t.Run("a guest's session to encrypt, of "+name, func(t *testing.T) {
+			g, p := pipe(t, true, true)
+			write(g, negotiateRequest(allDialects...))
+			p.received(t)
+			p.send(t, g, answer)
+			write(g, setupRequest(1, 0))
+			p.received(t)
+			p.send(t, g, setupResponse(1, 7, statusMoreProcessing, 0, []byte("challenge")))
+			write(g, setupRequest(2, 7))
+			p.received(t)
+			_, err := p.send(t, g, setupResponse(2, 7, statusSuccess, sessionGuest|sessionEncrypt, nil))
+			refused(t, g, err, errMalformed)
+		})
+	}
 	for name, flags := range map[string]uint16{"a guest": sessionGuest, "anonymous": sessionNull} {
 		t.Run("a user let in as "+name, func(t *testing.T) {
 			for _, local := range []bool{true, false} {

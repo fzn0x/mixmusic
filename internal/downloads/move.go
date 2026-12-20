@@ -94,14 +94,26 @@ func (m *Manager) Move(ctx context.Context, dir string, exact bool, progress fun
 			return "", ErrCacheFolder
 		}
 	}
+	// A folder that can't be reached, as on an SD card that isn't in,
+	// stays as it is: what it holds is neither moved nor deleted, and
+	// comes back if the downloads move to it again (#1440).
+	left := m.err != nil
 	m.setHold(holdMoving, true, "Moving to "+target, time.Time{}, target)
 	m.publish()
 	m.mu.Unlock()
 	release := func() {
 		m.mu.Lock()
-		defer m.mu.Unlock()
 		m.setHold(holdMoving, false, "", time.Time{})
+		// The folder went while they moved (SetAway).
+		gone := m.away && m.err == nil
+		if gone {
+			m.leave(errAway)
+		}
 		m.publish()
+		m.mu.Unlock()
+		if gone {
+			m.closeServed()
+		}
 	}
 	if err := m.idle(ctx); err != nil {
 		release()
@@ -116,7 +128,10 @@ func (m *Manager) Move(ctx context.Context, dir string, exact bool, progress fun
 		release()
 		return "", err
 	}
-	mv, err := moveFiles(ctx, cur, target, progress)
+	var mv moved
+	if !left {
+		mv, err = moveFiles(ctx, cur, target, progress)
+	}
 	if err != nil {
 		mv.undo()
 		release()
@@ -130,12 +145,19 @@ func (m *Manager) Move(ctx context.Context, dir string, exact bool, progress fun
 		release()
 		return "", err
 	}
-	m.dir, m.idx, m.err = target, merged, nil
+	m.dir, m.idx, m.err, m.away, m.unsaved = target, merged, nil, false, nil
 	delete(m.holds, holdFolder)
 	m.dirty = false
 	m.setHold(holdMoving, false, "", time.Time{})
 	m.publish()
 	m.mu.Unlock()
+	if left {
+		// What was asked for while the folder was away is in theirs now.
+		m.mu.Lock()
+		m.dropPending()
+		m.mu.Unlock()
+		return target, nil
+	}
 	// What stays of the old folder goes: the files copied rather than
 	// moved, those the new folder held already, and its index.
 	for _, p := range mv.leave {

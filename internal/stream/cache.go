@@ -96,6 +96,10 @@ type Cache struct {
 	snap       atomic.Pointer[CacheSnapshot]
 	watchers   map[int]func()
 	nextWatch  int
+	// away is the folder whose storage is away, as SetAway tells, and
+	// open the files the cache serves and writes (cache_away.go).
+	away string
+	open map[*os.File]struct{}
 }
 
 // extensions maps content types to the extensions cached files get, which
@@ -247,9 +251,15 @@ func (c *Cache) runScan(done chan struct{}) bool {
 		gen := c.dirGen
 		dir := c.dir
 		protected := c.protected
+		away := c.away != "" && underRoot(dir, c.away)
 		c.mu.Unlock()
 
-		scanned := scanCacheKeys(dir, protected)
+		// A folder whose storage goes holds nothing for now: it isn't
+		// read as Android unmounts it (SetAway).
+		scanned := map[string]struct{}{}
+		if !away {
+			scanned = scanCacheKeys(dir, protected)
+		}
 
 		c.mu.Lock()
 		if c.closed {
@@ -453,7 +463,7 @@ func (c *Cache) limitBytes() int64 {
 // find returns the cached file of a video, if there is one.
 func (c *Cache) find(videoID string) (string, string, bool) {
 	dir := c.Folder()
-	if dir == "" {
+	if dir == "" || c.awayAt(dir) {
 		return "", "", false
 	}
 	for mime, ext := range extensions {
@@ -491,6 +501,10 @@ func (c *Cache) Take(videoID, dst string) (bool, error) {
 		c.Invalidate()
 		return true, nil
 	}
+	// The downloads on a card that ejects take nothing (SetAway).
+	if c.awayAt(dst) {
+		return true, errAway
+	}
 	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
 		return true, err
 	}
@@ -498,26 +512,42 @@ func (c *Cache) Take(videoID, dst string) (bool, error) {
 		c.Invalidate()
 		return true, nil
 	}
-	err := copyFile(path, dst)
+	err := c.copyFile(path, dst)
 	if err == nil {
 		c.Invalidate()
 	}
 	return true, err
 }
 
+// errAway is why the cache copies nothing to or from a folder whose
+// storage is away (SetAway).
+var errAway = errors.New("stream: the storage of the folder is away")
+
 // copyFile copies src to dst, through a file beside dst that takes its
-// name once whole.
-func copyFile(src, dst string) error {
+// name once whole. Both close once the storage either is on goes
+// (SetAway), as the downloads' SD card that ejects.
+func (c *Cache) copyFile(src, dst string) error {
 	in, err := os.Open(src)
 	if err != nil {
 		return err
 	}
 	defer in.Close()
+	forgetIn := c.keepOpen(in)
+	if forgetIn == nil {
+		return errAway
+	}
+	defer forgetIn()
 	out, err := os.CreateTemp(filepath.Dir(dst), "."+filepath.Base(dst)+".*.tmp")
 	if err != nil {
 		return err
 	}
 	defer os.Remove(out.Name()) // a no-op once renamed
+	forgetOut := c.keepOpen(out)
+	if forgetOut == nil {
+		out.Close()
+		return errAway
+	}
+	defer forgetOut()
 	if _, err := io.Copy(out, in); err != nil {
 		out.Close()
 		return err
@@ -544,6 +574,12 @@ func (c *Cache) Serve(w http.ResponseWriter, r *http.Request, videoID string) bo
 		return false
 	}
 	defer f.Close()
+	// Kept open until it's served, or its folder goes (SetAway).
+	forget := c.keepOpen(f)
+	if forget == nil {
+		return false
+	}
+	defer forget()
 	now := time.Now()
 	os.Chtimes(path, now, now) // played again: the last to go
 	w.Header().Set("Content-Type", mime)
@@ -574,11 +610,22 @@ func (c *Cache) Begin(videoID, mime string, size int64) *capture {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return nil
 	}
+	if c.awayAt(dir) {
+		return nil
+	}
 	f, err := os.CreateTemp(dir, ".mixcache-"+videoID+"-*.tmp")
 	if err != nil {
 		return nil
 	}
-	return &capture{cache: c, key: videoID, f: f, final: filepath.Join(dir, videoID+ext), size: size}
+	// Kept open until it's kept or dropped, or its folder goes (SetAway),
+	// which closes it: the writes that follow fail, and it's dropped.
+	forget := c.keepOpen(f)
+	if forget == nil {
+		f.Close()
+		os.Remove(f.Name())
+		return nil
+	}
+	return &capture{cache: c, key: videoID, f: f, forget: forget, final: filepath.Join(dir, videoID+ext), size: size}
 }
 
 // capture writes a stream into the cache as it is served. Its Write never
@@ -587,6 +634,7 @@ type capture struct {
 	cache   *Cache
 	key     string
 	f       *os.File
+	forget  func()
 	final   string
 	size    int64
 	written int64
@@ -610,6 +658,7 @@ func (c *capture) Commit() {
 		return
 	}
 	c.done = true
+	c.forget()
 	err := c.f.Close()
 	dir := filepath.Dir(c.final)
 	if err != nil || c.failed || c.written != c.size ||
@@ -650,6 +699,7 @@ func (c *capture) Abort() {
 		return
 	}
 	c.done = true
+	c.forget()
 	c.f.Close()
 	os.Remove(c.f.Name())
 }
@@ -764,7 +814,7 @@ func (c *Cache) files() []cachedFile {
 	c.mu.Lock()
 	dir, protected := c.dir, c.protected
 	c.mu.Unlock()
-	if dir == "" {
+	if dir == "" || c.awayAt(dir) {
 		return nil
 	}
 	entries, err := os.ReadDir(dir)

@@ -32,6 +32,7 @@ func (a *App) Close() {
 	a.marking.Wait()
 	a.keptOffline.noting.Wait()
 	a.stopDownloadsWatch()
+	a.stopCards()
 	a.downloads.Close()
 	a.cache.Close()
 	a.closeLocalFiles()

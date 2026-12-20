@@ -66,6 +66,13 @@ type Options struct {
 	// Exists is set for a folder the user chose, which Open doesn't make
 	// when it's missing: it waits for it, as for a drive plugged in again.
 	Exists bool
+	// Default is the folder the downloads are in unless the user chose
+	// another, which Status.Chosen tells them from.
+	Default string
+	// Pending, when set, is a file on this device that keeps the tracks
+	// asked for while the folder is away, as on an SD card taken out,
+	// until it's back: a restart meanwhile loses none of them (#1440).
+	Pending string
 	// Hides reports whether the settings hide t, as explicit: a track they
 	// hide doesn't download, nor a Spotify track whose recording they hide
 	// (#583).
@@ -147,7 +154,8 @@ const (
 	// HoldDisk: the disk is full.
 	HoldDisk = holdDisk
 	// HoldFolder: the folder can't be reached, of HoldArgs' first; with a
-	// second, the error why its index can't be read.
+	// second, the error why its index can't be read, and a third, its
+	// words without the paths it names, for a phone, which shows none.
 	HoldFolder = holdFolder
 	// HoldFailing: downloads kept failing, for the Reason of HoldArgs'
 	// first, and the words of its second.
@@ -181,9 +189,19 @@ type Manager struct {
 	// the time they were first asked for (AddRestored).
 	restoring bool
 	// err is why the folder can't be used, or nil.
-	err   error
-	holds map[string]hold
-	jobs  map[string]*job // the downloads under way, by track ID
+	err error
+	// away is set while the folder's storage is away, as SetAway tells,
+	// and unsaved is the index it held then, which changed since it was
+	// last written: written once the folder is back (away.go).
+	away    bool
+	unsaved *index
+	// aways counts the calls of SetAway(true), for BackAfter (away.go).
+	aways uint64
+	// serving are the files Serve has open, which close once the folder
+	// goes (away.go).
+	serving []*os.File
+	holds   map[string]hold
+	jobs    map[string]*job // the downloads under way, by track ID
 	// busy are the videos being downloaded, by ID.
 	busy map[string]bool
 	// tries counts the tries of each track since it last downloaded, and
@@ -236,19 +254,33 @@ func Open(dir string, opts Options) *Manager {
 	} else {
 		err = os.MkdirAll(dir, 0o755)
 	}
+	pending := readPending(opts.Pending)
 	if err != nil {
 		m.err = err
 		m.holds[holdFolder] = hold{why: "The folder of your downloads can't be reached: " + dir, args: []string{dir}}
 	} else if idx, _, err := readIndex(dir); err != nil {
 		m.err = err
-		m.holds[holdFolder] = hold{why: "The downloads in " + dir + " can't be read: " + err.Error(), args: []string{dir, err.Error()}}
+		m.holds[holdFolder] = hold{why: "The downloads in " + dir + " can't be read: " + err.Error(), args: unreadableArgs(dir, err)}
 	} else {
 		m.idx = idx
-		if idx.Paused {
+		if pending != nil {
+			// Asked for while the folder was away, before a restart.
+			m.idx, m.dirty = joined(idx, pending), true
+			pending = nil
+		}
+		if m.idx.Paused {
 			m.holds[holdPaused] = hold{why: "Paused"}
 		}
 	}
 	m.mu.Lock()
+	if pending != nil {
+		// The folder is away still: what was asked for meanwhile waits.
+		m.idx = pending
+		if pending.Paused {
+			m.holds[holdPaused] = hold{why: "Paused"}
+		}
+	}
+	m.writeNow()
 	m.publish()
 	m.mu.Unlock()
 	return m
@@ -382,10 +414,18 @@ func (m *Manager) Folder() string {
 
 // OwnsAudioFile reports whether name (a file inside the downloads audio
 // directory) belongs to an active or completed download and must be
-// protected when the cache shares the same folder.
+// protected when the cache shares the same folder. While the folder is
+// held, its index unknown, as on an SD card ejected or one whose index a
+// later MixMusic wrote, every file may be a download: each is (#1440).
 func (m *Manager) OwnsAudioFile(name string) bool {
 	if m == nil || name == "" {
 		return false
+	}
+	m.mu.Lock()
+	held := m.err != nil
+	m.mu.Unlock()
+	if held {
+		return true
 	}
 	vid := audioVideoStem(name)
 	if vid == "" {
@@ -470,7 +510,7 @@ func (m *Manager) tellSoon() {
 // snapshot made again, and the watchers told. Its caller holds mu.
 func (m *Manager) changed() {
 	m.dirty = true
-	if m.saveTimer == nil && m.err == nil {
+	if m.saveTimer == nil && (m.err == nil || m.opts.Pending != "") {
 		m.saveTimer = time.AfterFunc(saveAfter, func() {
 			m.mu.Lock()
 			defer m.mu.Unlock()
@@ -481,9 +521,14 @@ func (m *Manager) changed() {
 	m.publish()
 }
 
-// writeNow writes the index, if it changed. Its caller holds mu.
+// writeNow writes the index, if it changed: while the folder is away, to
+// Options.Pending, as what was asked for meanwhile. Its caller holds mu.
 func (m *Manager) writeNow() {
-	if !m.dirty || m.err != nil {
+	if !m.dirty {
+		return
+	}
+	if m.err != nil {
+		m.writePending()
 		return
 	}
 	if err := m.idx.write(m.dir); err != nil {
@@ -491,6 +536,38 @@ func (m *Manager) writeNow() {
 		return
 	}
 	m.dirty = false
+	m.dropPending()
+}
+
+// writePending keeps the index of the tracks asked for while the folder is
+// away on this device, or deletes it once it holds nothing. Its caller
+// holds mu.
+func (m *Manager) writePending() {
+	if m.opts.Pending == "" {
+		return
+	}
+	x := m.idx
+	if len(x.Tracks) == 0 && len(x.Collections) == 0 && !x.PausedSet {
+		m.dropPending()
+		m.dirty = false
+		return
+	}
+	if err := x.writeFile(m.opts.Pending); err != nil {
+		log.Printf("mixmusic: keeping the downloads asked for while their folder is away: %v", err)
+		return
+	}
+	m.dirty = false
+}
+
+// dropPending deletes the index of what was asked for while the folder was
+// away, which the folder's own holds now.
+func (m *Manager) dropPending() {
+	if m.opts.Pending == "" {
+		return
+	}
+	if err := os.Remove(m.opts.Pending); err != nil && !errors.Is(err, os.ErrNotExist) {
+		log.Printf("mixmusic: deleting the downloads asked for while their folder was away: %v", err)
+	}
 }
 
 // wake has the workers look for a download again. Its caller holds mu.
@@ -745,6 +822,11 @@ func (m *Manager) drop(id string) {
 	if j := m.jobs[id]; j != nil {
 		j.cancel(errRemoved)
 	}
+	// A folder that went keeps its files: its index, read again once it's
+	// back, has the tracks it holds (away.go).
+	if m.err != nil {
+		return
+	}
 	if video := e.video(); video != "" && !m.needed(video) && !m.busy[video] {
 		m.dropVideo(video)
 	}
@@ -922,6 +1004,8 @@ func (m *Manager) SetPaused(paused bool) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.idx.Paused = paused
+	// Chosen while the folder is away, it stands once the folder is back.
+	m.idx.PausedSet = m.err != nil
 	m.setHold(holdPaused, paused, "Paused", time.Time{})
 	m.changed()
 }
@@ -1012,6 +1096,12 @@ func (m *Manager) Serve(w http.ResponseWriter, r *http.Request, videoID string) 
 		return false
 	}
 	defer f.Close()
+	// Kept open until it's served, or the folder goes (SetAway).
+	done := m.openServed(f)
+	if done == nil {
+		return false
+	}
+	defer done()
 	mime := "audio/webm"
 	if strings.HasSuffix(path, ".m4a") {
 		mime = "audio/mp4"

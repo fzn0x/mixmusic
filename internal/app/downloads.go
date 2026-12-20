@@ -32,6 +32,9 @@ func (a *App) openDownloads(folder string) {
 	}
 	o := downloads.Options{Fetcher: a.proxy, Matcher: a.matcher, Cache: a.cache, Network: a.online, Art: a.artStore.Large,
 		Avoid: []string{filepath.Join(a.opts.CacheDir, "audio"), filepath.Join(a.opts.CacheDir, "artwork")}, AvoidFunc: a.downloadsAvoid, Exists: chosen,
+		// What's asked for while an SD card that holds them is out waits
+		// on the device (#1440).
+		Pending: filepath.Join(a.opts.DataDir, "downloads-waiting.json"), Default: a.defaultDownloads(),
 		Hides: a.hidesExplicit, Done: a.downloadDone, Language: a.audioLanguage}
 	a.downloads = downloads.Open(folder, o)
 	a.proxy.Kept = a.downloads
@@ -114,8 +117,14 @@ func (a *App) quality() string { return string(a.settings.Get().Clean().Download
 func (d *Downloads) Snapshot() *downloads.Snapshot { return d.a.downloads.Snapshot() }
 
 // Watch has fn told, from any goroutine, when what the downloads hold or do
-// changes, until cancel.
-func (d *Downloads) Watch(fn func()) (cancel func()) { return d.a.downloads.Watch(fn) }
+// changes, or the places they may be kept in (Places), until cancel.
+func (d *Downloads) Watch(fn func()) (cancel func()) {
+	held, places := d.a.downloads.Watch(fn), d.a.watchPlaces(fn)
+	return func() {
+		held()
+		places()
+	}
+}
 
 // OnNetwork has fn told, from any goroutine, when the network goes, or
 // comes back, until cancel.
@@ -256,13 +265,21 @@ func (d *Downloads) ChooseFolder(parent *mygo.Window) (string, error) {
 // moved, and returns the folder they are in then, which the settings keep
 // as DownloadsFolder: "" for the default one, where they move whole.
 func (d *Downloads) Move(ctx context.Context, dir string, progress func(done, total int64)) (string, error) {
+	return d.move(ctx, dir, filepath.Clean(dir) == filepath.Clean(d.Default()), progress)
+}
+
+// move moves the downloads to dir, or to a folder in it, unless exact, as
+// Move.
+func (d *Downloads) move(ctx context.Context, dir string, exact bool, progress func(done, total int64)) (string, error) {
 	def := d.Default()
-	exact := filepath.Clean(dir) == filepath.Clean(def)
 	merged := d.a.settings.Get().Clean().CacheWithDownloads
 	if merged && !d.a.cache.BeginExternalMove() {
 		return "", downloads.ErrMoving
 	}
+	// An eject of the card it moves from or to stops it (sdcard.go).
+	ctx, done := d.a.watchCardMove(ctx, d.a.downloads.Folder(), dir)
 	got, err := d.a.downloads.Move(ctx, dir, exact, progress)
+	err = done(err)
 	if merged {
 		if err != nil {
 			d.a.cache.EndExternalMove("", "", false)

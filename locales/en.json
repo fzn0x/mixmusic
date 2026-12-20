@@ -2554,6 +2554,10 @@
       }
     }
   },
+  "cacheMoveCardWent": "the SD card or USB drive went while it moved",
+  "@cacheMoveCardWent": {
+    "description": "Why the offline cache didn't move into or out of the downloads' folder, on a phone, a tablet or a TV: the SD card or USB drive it moved from or to was ejected or taken out meanwhile, and the move was taken back. It goes in the {error} of cacheMoveFailed."
+  },
   "cacheMoveConflict": "the offline cache can't share that folder",
   "@cacheMoveConflict": {
     "description": "Why the offline cache didn't move: it goes in the {error} of cacheMoveFailed."
@@ -5044,6 +5048,34 @@
   "downloadSettingsMovingNow": "moving…",
   "downloadSettingsOpen": "open",
   "downloadSettingsOpenLabel": "Open the folder of the downloads",
+  "downloadSettingsPlace": "Keep downloads on",
+  "@downloadSettingsPlace": {
+    "description": "Title of a row in Settings › Playback › Downloads, on an Android phone, tablet or TV with an SD card or a USB drive in: where the downloads are kept, chosen from a list of this device and the cards. Also the list's label for screen readers."
+  },
+  "downloadSettingsPlaceAway": "SD card or USB drive, not in",
+  "@downloadSettingsPlaceAway": {
+    "description": "A choice of downloadSettingsPlace: the SD card or USB drive the downloads are on, which isn't in now (taken out or ejected)."
+  },
+  "downloadSettingsPlaceDesc": "Where the songs you download are kept: this device's own storage, or an SD card or a USB drive in it. The offline cache goes with them while it's merged with them.",
+  "@downloadSettingsPlaceDesc": {
+    "description": "Under downloadSettingsPlace in Settings › Playback › Downloads, on an Android phone, tablet or TV. \"merged with them\" is the Merge with downloads switch of the offline cache (cacheMergeDownloads)."
+  },
+  "downloadSettingsPlaceDevice": "This device",
+  "@downloadSettingsPlaceDevice": {
+    "description": "A choice of downloadSettingsPlace: the phone's, tablet's or TV's own storage, as opposed to its SD card. It goes in the {place} of downloadSettingsPlaceFree."
+  },
+  "downloadSettingsPlaceFree": "{place}, {size} free",
+  "@downloadSettingsPlaceFree": {
+    "description": "A choice of downloadSettingsPlace with the room it has: {place} is downloadSettingsPlaceDevice or a card's name as Android gives it, as \"SanDisk SD card\"; {size} is a size, as 12 GB.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "downloadSettingsProblem": ". {problem}",
   "@downloadSettingsProblem": {
     "placeholders": {
@@ -5241,6 +5273,10 @@
       }
     }
   },
+  "downloadsHoldCardOut": "Your downloads are on an SD card or a USB drive that isn't in: they come back once it is",
+  "@downloadsHoldCardOut": {
+    "description": "Why the downloads wait, on a phone, a tablet or a TV, as the downloads page and Settings tell it: the SD card or USB drive they are kept on was taken out, ejected, or isn't mounted yet. Nothing is deleted. No full stop, as the other reasons the downloads wait."
+  },
   "downloadsHoldDisk": "The disk of your downloads is full: they go on once it has room",
   "@downloadsHoldDisk": {
     "description": "Why the downloads wait, on the downloads page."
@@ -5288,6 +5324,10 @@
       }
     }
   },
+  "downloadsHoldUnreachableDevice": "The folder of your downloads on this device can't be reached",
+  "@downloadsHoldUnreachableDevice": {
+    "description": "Why the downloads wait, on a phone, a tablet or a TV, as the downloads page and Settings tell it: the folder in the device's own storage they are kept in can't be used. A computer says downloadsHoldUnreachable, with the folder. No full stop, as the other reasons the downloads wait."
+  },
   "downloadsHoldUnreadable": "The downloads in {folder} can't be read: {error}",
   "@downloadsHoldUnreadable": {
     "description": "Why the downloads wait, as the downloads page and Settings tell it. {folder} is the folder's path; {error} is the system's own words, often in English.",
@@ -5300,9 +5340,31 @@
       }
     }
   },
+  "downloadsHoldUnreadableDevice": "Your downloads can't be read: {error}",
+  "@downloadsHoldUnreadableDevice": {
+    "description": "Why the downloads wait, on a phone, a tablet or a TV, as the downloads page and Settings tell it: the index of what they hold can't be read. {error} is the system's own words, often in English. A computer says downloadsHoldUnreadable, with the folder.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "downloadsHoldWiFi": "Waiting for Wi-Fi, as set in Settings › Playback",
   "@downloadsHoldWiFi": {
     "description": "On a phone or a tablet, why the downloads wait: the connection is mobile data, or a metered Wi-Fi, which downloadSettingsMobileData keeps them off."
+  },
+  "downloadsLeaveCardForCardQuestion": "The SD card or USB drive your downloads are on isn't in. Keep new downloads on {card} from now on? Those on it stay there, and come back if you choose it again.",
+  "@downloadsLeaveCardForCardQuestion": {
+    "description": "The question before new downloads are kept on another SD card or USB drive, {card}, as Android names it (\"SanDisk SD card\"), while the one the downloads were kept on isn't in. Its title is downloadsMoveTitle, its button downloadsMove.",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsLeaveCardQuestion": "The SD card or USB drive your downloads are on isn't in. Keep new downloads on this device from now on? Those on it stay there, and come back if you choose it again.",
+  "@downloadsLeaveCardQuestion": {
+    "description": "The question before new downloads are kept on this device, on a phone, a tablet or a TV, while the SD card or USB drive the downloads were kept on isn't in. Its title is downloadsMoveTitle, its button downloadsMove."
   },
   "downloadsLikedSongs": "Liked songs",
   "@downloadsLikedSongs": {
@@ -5391,6 +5453,10 @@
       }
     }
   },
+  "downloadsMoveCardWent": "the SD card or USB drive went while they moved",
+  "@downloadsMoveCardWent": {
+    "description": "Why the downloads didn't move, on a phone, a tablet or a TV: the SD card or USB drive they moved from or to was ejected or taken out meanwhile, and the move was taken back. It goes in the {error} of downloadsMoveFailed."
+  },
   "downloadsMoveFailed": "couldn't move the downloads: {error}",
   "@downloadsMoveFailed": {
     "placeholders": {
@@ -5410,6 +5476,18 @@
   "downloadsMoveNoDownloads": "MixMusic keeps no downloads here",
   "@downloadsMoveNoDownloads": {
     "description": "Why the downloads didn't move: it goes in the {error} of downloadsMoveFailed."
+  },
+  "downloadsMoveNoRoom": "there isn't room for them: {free} free, and they need {size}",
+  "@downloadsMoveNoRoom": {
+    "description": "Why the downloads didn't move to an SD card or back to the device: it goes in the {error} of downloadsMoveFailed. {free} and {size} are sizes, as 1.2 GB. {size} is the room the move needs: the downloads, the offline cache when it's merged with them, and some room left free beside them.",
+    "placeholders": {
+      "free": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
   },
   "downloadsMoveQuestion": "Move {count, plural, one {# download} other {# downloads}}, {size}, to {folder}? They wait meanwhile.",
   "@downloadsMoveQuestion": {
@@ -5433,6 +5511,27 @@
   "@downloadsMoveTitle": {
     "description": "Title of the question before the downloads move. Lowercase."
   },
+  "downloadsMoveToCardQuestion": "Move the downloads, {size}, to {card}? They wait meanwhile.",
+  "@downloadsMoveToCardQuestion": {
+    "description": "The question before the downloads move from the phone's, tablet's or TV's own storage to an SD card or a USB drive. {size} is a size, as 1.2 GB; {card} is the card's name as Android gives it, as \"SanDisk SD card\". Its title is downloadsMoveTitle, its button downloadsMove.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsMoveToDeviceQuestion": "Move the downloads, {size}, back to this device? They wait meanwhile.",
+  "@downloadsMoveToDeviceQuestion": {
+    "description": "The question before the downloads move from an SD card back to the phone's, tablet's or TV's own storage. {size} is a size, as 1.2 GB. Its title is downloadsMoveTitle, its button downloadsMove.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "downloadsMovedTo": "The downloads are in {folder} now",
   "@downloadsMovedTo": {
     "placeholders": {
@@ -5440,6 +5539,32 @@
         "type": "String"
       }
     }
+  },
+  "downloadsMovedToCard": "The downloads are on {card} now",
+  "@downloadsMovedToCard": {
+    "description": "A toast once the downloads moved to an SD card or a USB drive, on a phone, a tablet or a TV. {card} is its name as Android gives it, as \"SanDisk SD card\".",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsMovedToDevice": "The downloads are on this device now",
+  "@downloadsMovedToDevice": {
+    "description": "A toast once the downloads moved from an SD card or a USB drive back to the phone's, tablet's or TV's own storage."
+  },
+  "downloadsNewOnCard": "New downloads go to {card}",
+  "@downloadsNewOnCard": {
+    "description": "A toast once the user chose to keep downloads on another SD card or USB drive, {card}, as Android names it, while the one they were on isn't in: those stay on it.",
+    "placeholders": {
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadsNewOnDevice": "New downloads go to this device",
+  "@downloadsNewOnDevice": {
+    "description": "A toast once the user chose to keep downloads on this device while the SD card or USB drive they were on isn't in: those stay on it."
   },
   "downloadsNoFolder": "MixMusic keeps no downloads here",
   "@downloadsNoFolder": {

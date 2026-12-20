@@ -103,6 +103,7 @@ func (a *App) Start() {
 	a.watchRemote()
 	a.watchRooms()
 	a.downloads.Start()
+	a.watchCards()
 	a.fillDownloadsLyrics()
 	a.startLocalFiles()
 	a.resumeImport()

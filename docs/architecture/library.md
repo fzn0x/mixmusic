@@ -390,7 +390,13 @@
   while the network is gone, on a metered connection unless the settings
   allow it, for 15 minutes once YouTube turns one down, and on a full
   disk; a track YouTube won't send fails with why, and others try again
-  after 30 seconds, 2 minutes and 10. A live stream has no file to keep:
+  after 30 seconds, 2 minutes and 10. A folder that goes, as on an SD
+  card ejected or taken out (`SetAway`, `Reach`, in `away.go`, #1440),
+  holds them, and the manager forgets what it held without deleting a
+  file, closing the files `Serve` has open; once it's back, its index is
+  read again and joined by the tracks asked for meanwhile, as `Move`
+  joins a folder's. A move off a folder that can't be reached moves and
+  deletes nothing there. A live stream has no file to keep:
   the index keeps the videos playback or a download found live, whose
   tracks it leaves out of their collections and refuses, until one plays
   as a video again. A collection downloaded keeps the tracks taken out of

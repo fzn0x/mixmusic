@@ -887,6 +887,9 @@ func (s *shell) downloadSettings(c *ui.Context) {
 				}
 			}, folder, st.Problem)
 		}
+		// An Android phone, tablet or TV with an SD card in keeps them on
+		// it, or on itself (#1440).
+		s.downloadPlaceRow(c, st)
 		// A phone's metered connection is its mobile data, which its
 		// downloads wait out at first, for Wi-Fi (#905).
 		metered, meteredDesc := locales.DownloadSettingsMetered(), locales.DownloadSettingsMeteredDesc()

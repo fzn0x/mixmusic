@@ -345,6 +345,11 @@ func (m *Manager) waitTurn(ctx context.Context) error {
 func (m *Manager) keep(video string, f *file) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	if m.err != nil {
+		// The folder went as it came (away.go): its index takes it in once
+		// it's back, as the download that waits there.
+		return
+	}
 	m.idx.Files[video] = f
 	delete(m.idx.Parts, video)
 	m.changed()
@@ -363,8 +368,9 @@ func (m *Manager) finish(j *job, err error) {
 	e := m.idx.Tracks[j.id]
 	switch {
 	case e == nil:
-		// Removed meanwhile: its audio goes, unless another track plays it.
-		if j.video != "" && !m.needed(j.video) {
+		// Removed meanwhile: its audio goes, unless another track plays it,
+		// or the folder went, whose files stay (away.go).
+		if j.video != "" && !m.needed(j.video) && m.err == nil {
 			m.dropVideo(j.video)
 		}
 	case err == nil:

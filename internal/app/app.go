@@ -35,6 +35,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/nowplaying"
 	"github.com/fzn0x/mixmusic/internal/online"
+	"github.com/fzn0x/mixmusic/internal/phonefiles"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/romaji"
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -148,6 +149,9 @@ type Options struct {
 	// PhoneEdits, when set, stands in for Android's leave to change the
 	// songs of other apps: tests set it (phoneedit.go).
 	PhoneEdits MediaEdits
+	// Cards, when set, stands in for an Android phone's SD cards and USB
+	// drives, where the downloads may go: tests set it (sdcard.go).
+	Cards phonefiles.Storage
 	// Room, when set, has the rooms of Listen with friends find each other
 	// and listen in place of the network, and play in step without the
 	// engine: tests set it (room.go).
@@ -249,6 +253,7 @@ type App struct {
 	fileMeasures fileMeasures
 	phoneMedia   phoneMedia
 	phoneEdits   phoneEdits
+	cards        cards
 	loudness     *loudnessBook
 	matcher      *match.Matcher
 	labels       *labelCache

@@ -121,6 +121,14 @@ func (m *Manager) fetchArt(dir string, images []media.Image) (string, error) {
 	}
 	sum := sha256.Sum256([]byte(url))
 	p = "art/" + hex.EncodeToString(sum[:8]) + ext
+	// A folder that went, or goes, as a card that ejects, takes no cover
+	// (away.go).
+	m.mu.Lock()
+	gone := m.err != nil || m.away || m.dir != dir
+	m.mu.Unlock()
+	if gone {
+		return "", errors.New("the folder of the downloads went")
+	}
 	if err := store.WriteFile(filepath.Join(dir, filepath.FromSlash(p)), data); err != nil {
 		return "", err
 	}

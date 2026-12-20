@@ -398,9 +398,12 @@ func TestSMBSharePlays(t *testing.T) {
 	}
 	e, _ := a.shareEntry(gulls.ID)
 	cached, _, ok := a.cache.Find(shareCacheKey(e))
-	if !ok || !a.shareCached(gulls.ID) {
+	if !ok {
 		t.Fatal("the file read whole isn't in the offline cache")
 	}
+	// The cache's snapshot, which shareCached reads, catches up beside the
+	// test when the file is kept as the cache's first scan runs.
+	until(t, "the track to show as kept offline", func() bool { return a.shareCached(gulls.ID) })
 	if data, err := os.ReadFile(cached); err != nil || !bytes.Equal(data, flacData) {
 		t.Errorf("the cache keeps %d bytes, %v", len(data), err)
 	}

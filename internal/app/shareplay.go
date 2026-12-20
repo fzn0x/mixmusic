@@ -251,7 +251,8 @@ type keepWhole struct {
 
 	mu sync.Mutex
 	// data is what came in order from the start; kept is set once it was
-	// given to keep, which Close waits for.
+	// given to keep, which Close waits for, or once the file, or what
+	// came, is too long to keep, when nothing is.
 	data    []byte
 	kept    bool
 	keeping sync.WaitGroup

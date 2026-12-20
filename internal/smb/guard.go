@@ -18,8 +18,11 @@ package smb
 //   - An answer in a dialect the client didn't ask for is refused, and the
 //     wildcard 0x02FF, which makes the library ask again for SMB 2.1, is
 //     taken once, on the local network alone.
-//   - A guest reads a share on the local network alone, and a sign-in of a
-//     user the server lets in as a guest, or anonymously, is refused.
+//   - A guest reads a share on the local network alone, and its session,
+//     whose keys are of no password, is never encrypted: no frame of it is
+//     decrypted, and a session or a share of it that asks for encryption
+//     is refused. A sign-in of a user the server lets in as a guest, or
+//     anonymously, is refused.
 //   - What would make the library encrypt without a key, or decrypt a frame
 //     before its session is set up, is refused.
 //

@@ -1,0 +1,247 @@
+package downloads
+
+import (
+	"bytes"
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/fzn0x/mixmusic/internal/media"
+)
+
+// TestAwayAndBack holds the downloads while their folder's card is away,
+// deleting nothing, and takes them back with what was asked for meanwhile
+// (#1440).
+func TestAwayAndBack(t *testing.T) {
+	dir := t.TempDir()
+	f := &fetcher{}
+	m := open(t, dir, Options{Fetcher: f, Exists: true})
+	m.Add([]media.Track{yt("aaaaaaaaaaa", "Kept")}, "best")
+	m.Start()
+	until(t, "the download", func() bool { return kind(m, "yt:aaaaaaaaaaa") == Done })
+	kept, _ := m.Lookup("yt:aaaaaaaaaaa")
+
+	m.SetAway(true)
+	st := m.Status()
+	if st.HoldKind != HoldFolder || st.Problem == "" {
+		t.Errorf("away: %+v", st)
+	}
+	if _, ok := m.Lookup("yt:aaaaaaaaaaa"); ok {
+		t.Error("a download plays from a card that's away")
+	}
+	if _, err := os.Stat(kept.Path); err != nil {
+		t.Errorf("the download's file went: %v", err)
+	}
+	// Asked for while away, it waits.
+	m.Add([]media.Track{yt("bbbbbbbbbbb", "Later")}, "best")
+	if k := kind(m, "yt:bbbbbbbbbbb"); k != Waiting {
+		t.Errorf("a track asked for while away is %v", k)
+	}
+	// The folder's still there while the card ejects: Reach leaves it
+	// away until SetAway says it's back.
+	m.Reach()
+	if _, ok := m.Lookup("yt:aaaaaaaaaaa"); ok {
+		t.Error("Reach took back a card that's away")
+	}
+
+	m.SetAway(false)
+	if st := m.Status(); st.Problem != "" {
+		t.Errorf("back: %+v", st)
+	}
+	if k, ok := m.Lookup("yt:aaaaaaaaaaa"); !ok || k.Path != kept.Path {
+		t.Errorf("back, the download is %+v, %v", k, ok)
+	}
+	until(t, "the download asked for while away", func() bool { return kind(m, "yt:bbbbbbbbbbb") == Done })
+	n := 0
+	for _, c := range f.asked() {
+		if c.video == "aaaaaaaaaaa" {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Errorf("downloaded %d times: %+v", n, f.asked())
+	}
+	m.Flush()
+	idx, _, err := readIndex(dir)
+	if err != nil || idx.Tracks["yt:aaaaaaaaaaa"] == nil || idx.Tracks["yt:bbbbbbbbbbb"] == nil {
+		t.Errorf("the index keeps %v, %v", idx, err)
+	}
+}
+
+// TestReachFolderGoesAndComesBack holds the downloads once their folder
+// can't be reached, as a card taken out without an eject, and takes them
+// back as it can again, with nothing downloaded again.
+func TestReachFolderGoesAndComesBack(t *testing.T) {
+	root := t.TempDir()
+	dir, out := filepath.Join(root, "card"), filepath.Join(root, "out")
+	f := &fetcher{}
+	m := open(t, dir, Options{Fetcher: f})
+	m.Add([]media.Track{yt("ccccccccccc", "Card")}, "best")
+	m.Start()
+	until(t, "the download", func() bool { return kind(m, "yt:ccccccccccc") == Done })
+	m.Flush()
+
+	if err := os.Rename(dir, out); err != nil {
+		t.Fatal(err)
+	}
+	m.Reach()
+	if st := m.Status(); st.HoldKind != HoldFolder || len(st.HoldArgs) != 1 || st.HoldArgs[0] != dir {
+		t.Errorf("gone: %+v", st)
+	}
+	if _, ok := m.Lookup("yt:ccccccccccc"); ok {
+		t.Error("a download plays from a folder that's gone")
+	}
+	if _, err := os.Stat(dir); err == nil {
+		t.Error("the folder was made again")
+	}
+
+	if err := os.Rename(out, dir); err != nil {
+		t.Fatal(err)
+	}
+	m.Reach()
+	if _, ok := m.Lookup("yt:ccccccccccc"); !ok {
+		t.Errorf("back, the download is missing: %+v", m.Status())
+	}
+	if n := len(f.asked()); n != 1 {
+		t.Errorf("downloaded %d times", n)
+	}
+}
+
+// TestReachAfterOpen takes the downloads back once the folder, missing as
+// MixMusic opened them, mounts, as a card does some seconds after the
+// phone starts.
+func TestReachAfterOpen(t *testing.T) {
+	root := t.TempDir()
+	dir, later := filepath.Join(root, "card"), filepath.Join(root, "later")
+	f := &fetcher{}
+	before := Open(later, Options{Fetcher: f})
+	before.Add([]media.Track{yt("ddddddddddd", "Before")}, "best")
+	before.Start()
+	until(t, "the download", func() bool { return kind(before, "yt:ddddddddddd") == Done })
+	before.Close()
+
+	m := open(t, dir, Options{Fetcher: f, Exists: true})
+	m.Start()
+	if st := m.Status(); st.HoldKind != HoldFolder {
+		t.Fatalf("opened away: %+v", st)
+	}
+	if err := os.Rename(later, dir); err != nil {
+		t.Fatal(err)
+	}
+	m.Reach()
+	if _, ok := m.Lookup("yt:ddddddddddd"); !ok {
+		t.Errorf("mounted, the download is missing: %+v", m.Status())
+	}
+	if n := len(f.asked()); n != 1 {
+		t.Errorf("downloaded %d times", n)
+	}
+}
+
+// closingWriter is an answer whose first write has the card go, as one
+// ejected while a song plays from it.
+type closingWriter struct {
+	header http.Header
+	body   bytes.Buffer
+	first  func()
+}
+
+func (w *closingWriter) Header() http.Header { return w.header }
+func (w *closingWriter) WriteHeader(int)     {}
+func (w *closingWriter) Write(p []byte) (int, error) {
+	if w.first != nil {
+		w.first()
+		w.first = nil
+	}
+	return w.body.Write(p)
+}
+
+// TestAwayClosesServed closes a download's file as it's served once its
+// card goes, as Android ends an app that keeps files open on a card it
+// unmounts.
+func TestAwayClosesServed(t *testing.T) {
+	m := open(t, t.TempDir(), Options{Fetcher: &fetcher{}})
+	m.Add([]media.Track{yt("eeeeeeeeeee", "Playing")}, "best")
+	m.Start()
+	until(t, "the download", func() bool { return kind(m, "yt:eeeeeeeeeee") == Done })
+	w := &closingWriter{header: http.Header{}}
+	w.first = func() { m.SetAway(true) }
+	m.Serve(w, httptest.NewRequest("GET", "/yt/eeeeeeeeeee", nil), "eeeeeeeeeee")
+	if w.body.Len() >= len(webmAudio) {
+		t.Errorf("served %d bytes of %d after the card went", w.body.Len(), len(webmAudio))
+	}
+	m.mu.Lock()
+	open := len(m.serving)
+	m.mu.Unlock()
+	if open != 0 {
+		t.Errorf("%d files stay open", open)
+	}
+	if m.Serve(httptest.NewRecorder(), httptest.NewRequest("GET", "/yt/eeeeeeeeeee", nil), "eeeeeeeeeee") {
+		t.Error("served from a card that's away")
+	}
+}
+
+// TestMoveOffAwayFolder moves the downloads off a card that isn't in: its
+// files and index stay on it, and new downloads go where they moved.
+func TestMoveOffAwayFolder(t *testing.T) {
+	card, here := t.TempDir(), filepath.Join(t.TempDir(), "downloads")
+	m := open(t, card, Options{Fetcher: &fetcher{}, Exists: true})
+	m.Add([]media.Track{yt("fffffffffff", "On the card")}, "best")
+	m.Start()
+	until(t, "the download", func() bool { return kind(m, "yt:fffffffffff") == Done })
+	m.Flush()
+	kept, _ := m.Lookup("yt:fffffffffff")
+
+	m.SetAway(true)
+	got, err := m.Move(context.Background(), here, true, nil)
+	if err != nil || got != here || m.Folder() != here {
+		t.Fatalf("Move = %q, %v; in %s", got, err, m.Folder())
+	}
+	if st := m.Status(); st.Problem != "" {
+		t.Errorf("moved: %+v", st)
+	}
+	for _, p := range []string{kept.Path, filepath.Join(card, "index.json")} {
+		if _, err := os.Stat(p); err != nil {
+			t.Errorf("the card lost %s: %v", p, err)
+		}
+	}
+	if entries, _ := os.ReadDir(filepath.Join(here, "audio")); len(entries) != 0 {
+		t.Errorf("moved files of a card that's away: %v", entries)
+	}
+	m.Add([]media.Track{yt("ggggggggggg", "Here")}, "best")
+	until(t, "a download here", func() bool { return kind(m, "yt:ggggggggggg") == Done })
+	if k, _ := m.Lookup("yt:ggggggggggg"); filepath.Dir(filepath.Dir(k.Path)) != here {
+		t.Errorf("downloaded to %s", k.Path)
+	}
+}
+
+// TestAwayKeepsPart keeps the part of a download under way as its card
+// goes, which the download goes on from once it's back.
+func TestAwayKeepsPart(t *testing.T) {
+	dir := t.TempDir()
+	f := &fetcher{hold: 1000, holding: make(chan string, 2)}
+	m := open(t, dir, Options{Fetcher: f, Exists: true})
+	m.Add([]media.Track{yt("hhhhhhhhhhh", "Under way")}, "best")
+	m.Start()
+	<-f.holding
+	m.SetAway(true)
+	until(t, "the download to stop", func() bool {
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		return len(m.jobs) == 0
+	})
+	part := filepath.Join(dir, "audio", ".hhhhhhhhhhh.part")
+	if _, err := os.Stat(part); err != nil {
+		t.Fatalf("the part went with the card: %v", err)
+	}
+	f.mu.Lock()
+	f.hold = 0
+	f.mu.Unlock()
+	m.SetAway(false)
+	until(t, "the download", func() bool { return kind(m, "yt:hhhhhhhhhhh") == Done })
+	if got := f.asked(); got[len(got)-1].from != 1000 {
+		t.Errorf("downloads %+v", got)
+	}
+}

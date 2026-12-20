@@ -181,9 +181,14 @@ type Manager struct {
 	// the time they were first asked for (AddRestored).
 	restoring bool
 	// err is why the folder can't be used, or nil.
-	err   error
-	holds map[string]hold
-	jobs  map[string]*job // the downloads under way, by track ID
+	err error
+	// away is set while the folder's storage is away, as SetAway tells.
+	away bool
+	// serving are the files Serve has open, which close once the folder
+	// goes (away.go).
+	serving []*os.File
+	holds   map[string]hold
+	jobs    map[string]*job // the downloads under way, by track ID
 	// busy are the videos being downloaded, by ID.
 	busy map[string]bool
 	// tries counts the tries of each track since it last downloaded, and
@@ -745,6 +750,11 @@ func (m *Manager) drop(id string) {
 	if j := m.jobs[id]; j != nil {
 		j.cancel(errRemoved)
 	}
+	// A folder that went keeps its files: its index, read again once it's
+	// back, has the tracks it holds (away.go).
+	if m.err != nil {
+		return
+	}
 	if video := e.video(); video != "" && !m.needed(video) && !m.busy[video] {
 		m.dropVideo(video)
 	}
@@ -1012,6 +1022,12 @@ func (m *Manager) Serve(w http.ResponseWriter, r *http.Request, videoID string) 
 		return false
 	}
 	defer f.Close()
+	// Kept open until it's served, or the folder goes (SetAway).
+	done := m.openServed(f)
+	if done == nil {
+		return false
+	}
+	defer done()
 	mime := "audio/webm"
 	if strings.HasSuffix(path, ".m4a") {
 		mime = "audio/mp4"

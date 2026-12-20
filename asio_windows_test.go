@@ -11,7 +11,9 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/audio"
 	"github.com/fzn0x/mixmusic/internal/audio/output"
+	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -192,5 +194,40 @@ func TestASIOMenuNamesTheDriver(t *testing.T) {
 	}
 	if got, want := tt.Menu(), []string{"System default", "Headphones", "Speakers", "ASIO4ALL v2"}; !slices.Equal(got, want) {
 		t.Errorf("menu %q, want %q", got, want)
+	}
+}
+
+// TestASIOTrackInfo names ASIO and the driver in Track info of the track
+// that plays through it, beside Steinberg's logo, which a track of
+// Exclusive mode's device shows none of (#928).
+func TestASIOTrackInfo(t *testing.T) {
+	driver := settings.OutputDevice{ID: testDrivers[0].ID, Name: "ASIO4ALL v2"}
+	opened := app.TrackInfo{Plays: app.PlaysEngine,
+		Engine: &audio.Loaded{URL: "url:" + testTracks[0].ID, Ready: true, Gain: 1,
+			Format: audio.Format{Container: "FLAC", Codec: "FLAC", SampleRate: 96000, BitDepth: 24, Channels: 2}},
+		Exclusive: &app.Exclusive{On: true, Device: driver, Told: true,
+			Mode: output.Mode{Exclusive: true, Bits: 24, Rate: 96000, Channels: 2, Outputs: 2}}}
+	for _, asio := range []bool{true, false} {
+		info := opened
+		if !asio {
+			x := *opened.Exclusive
+			x.Device = settings.OutputDevice{ID: "dac", Name: "USB DAC"}
+			info.Exclusive = &x
+		}
+		withTrackInfo(t, info)
+		s := newTestShell(t)
+		s.p.PlayTracks(testTracks, 0)
+		s.settle(t, func(st player.State) bool { return st.Playing && st.Source != nil })
+		tt := testerOf(t, s, 1280, 1400)
+		s.showTrackInfo(testTracks[0])
+		format := locales.TrackInfoListAnd("96 kHz", locales.TrackInfoBitDepth(24))
+		want := locales.AsioTrackInfo("ASIO4ALL v2", format, locales.TrackInfoBitPerfect())
+		if !asio {
+			want = locales.TrackInfoOutputAlone("USB DAC", format, locales.TrackInfoBitPerfect())
+		}
+		until(t, s, tt, "the output's row", func() bool { return tt.HasText(want) })
+		if _, logo := tt.Find(locales.AsioLogo()); logo != asio {
+			t.Errorf("through ASIO %v: the logo shows %v: %q", asio, logo, tt.Texts())
+		}
 	}
 }

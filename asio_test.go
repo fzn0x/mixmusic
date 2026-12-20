@@ -5,6 +5,8 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/audio"
 	"github.com/fzn0x/mixmusic/internal/audio/output"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
@@ -105,5 +107,42 @@ func TestASIOWhy(t *testing.T) {
 	}
 	if got := exclusiveWhy(name, output.ErrASIO32Bit, 44100); got != locales.Asio32Bit(name)+fallback {
 		t.Errorf("Exclusive mode's words for a driver for 32-bit apps: %q", got)
+	}
+}
+
+// TestASIOTrackInfoLine names ASIO and the driver in Track info's Output
+// device row while the track plays through an ASIO driver, bit-perfect or
+// not as the host tells, and why the driver can't play while it can't; a
+// device of Exclusive mode keeps its words (#928).
+func TestASIOTrackInfoLine(t *testing.T) {
+	if !settings.ASIODrivers {
+		t.Skip("this build plays through no ASIO driver")
+	}
+	driver := settings.OutputDevice{ID: testDrivers[0].ID, Name: "ASIO4ALL v2"}
+	hires := audio.Format{Codec: "FLAC", SampleRate: 96000, BitDepth: 24, Channels: 2}
+	alone := output.Mode{Exclusive: true, Bits: 24, Rate: 96000, Channels: 2, Outputs: 2}
+	line := func(d settings.OutputDevice, m output.Mode, l audio.Loaded) (string, bool) {
+		info := app.TrackInfo{Playing: true, Engine: &l, Exclusive: &app.Exclusive{On: true, Device: d, Told: true, Mode: m}}
+		return exclusiveLine(info), asioLine(info)
+	}
+	format := locales.TrackInfoListAnd("96 kHz", locales.TrackInfoBitDepth(24))
+	if got, logo := line(driver, alone, audio.Loaded{Format: hires, Gain: 1}); got != locales.AsioTrackInfo("ASIO4ALL v2", format,
+		locales.TrackInfoBitPerfect()) || !logo {
+		t.Errorf("bit-perfect through the driver: %q, logo %v", got, logo)
+	}
+	// The driver has no volume: MixMusic's below full changes the samples.
+	if got, _ := line(driver, alone, audio.Loaded{Format: hires, Gain: 0.25, Volume: 0.8}); got != locales.AsioTrackInfo("ASIO4ALL v2",
+		format, locales.TrackInfoVolumeAt("80")) {
+		t.Errorf("MixMusic's volume at 80%%: %q", got)
+	}
+	shared := output.Mode{Rate: 96000, Channels: 2, Shared: output.ErrASIOStalled}
+	if got, logo := line(driver, shared, audio.Loaded{Format: hires, Gain: 1}); got != locales.AsioStopped("ASIO4ALL v2")+" "+
+		locales.AsioFallback() || logo {
+		t.Errorf("the driver stopped: %q, logo %v", got, logo)
+	}
+	dac := settings.OutputDevice{ID: "dac", Name: "USB DAC"}
+	if got, logo := line(dac, alone, audio.Loaded{Format: hires, Gain: 1}); got != locales.TrackInfoOutputAlone("USB DAC", format,
+		locales.TrackInfoBitPerfect()) || logo {
+		t.Errorf("a device of Exclusive mode: %q, logo %v", got, logo)
 	}
 }

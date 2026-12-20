@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -85,6 +86,7 @@ func TestASIOWhy(t *testing.T) {
 	const name = "Interface"
 	fallback := " " + locales.AsioFallback()
 	failure := &output.ASIOFailure{Call: "init", Message: "no device"}
+	hardware := &output.ASIOFailure{Call: "createBuffers", Err: errors.New("asio: the hardware doesn't work (ASE_HWMalfunction)")}
 	for _, c := range []struct {
 		err  error
 		want string
@@ -96,8 +98,9 @@ func TestASIOWhy(t *testing.T) {
 		{output.ErrASIOStalled, locales.AsioStopped(name) + fallback},
 		{output.ErrASIOHung, locales.AsioStopped(name) + fallback},
 		{output.ErrASIOResets, locales.AsioStopped(name) + fallback},
-		{failure, locales.AsioFailed(name, failure.Error()) + fallback},
-		{output.ErrASIOBusy, locales.AsioFailed(name, output.ErrASIOBusy.Error()) + fallback},
+		{failure, locales.AsioFailed(name, "init: no device") + fallback},
+		{hardware, locales.AsioFailed(name, "createBuffers: the hardware doesn't work (ASE_HWMalfunction)") + fallback},
+		{output.ErrASIOBusy, locales.AsioStopped(name) + fallback},
 		{output.ErrExclusiveBusy, ""},
 		{errors.New("output: WASAPI: error 0x88890020"), ""},
 	} {
@@ -107,6 +110,13 @@ func TestASIOWhy(t *testing.T) {
 	}
 	if got := exclusiveWhy(name, output.ErrASIO32Bit, 44100); got != locales.Asio32Bit(name)+fallback {
 		t.Errorf("Exclusive mode's words for a driver for 32-bit apps: %q", got)
+	}
+	// What the speaker button's menu and Track info say names no ASIO
+	// but in the driver's own words, outside the logo's places.
+	for _, err := range []error{failure, hardware, output.ErrASIOBusy, output.ErrASIOStalled} {
+		if got := asioWhy(name, err); strings.Contains(got, "ASIO") {
+			t.Errorf("%v: %q names ASIO", err, got)
+		}
 	}
 }
 

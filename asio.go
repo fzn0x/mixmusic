@@ -14,6 +14,7 @@ package main
 import (
 	"errors"
 	"slices"
+	"strings"
 	"sync"
 
 	"github.com/egoist/mygo/ui"
@@ -104,7 +105,26 @@ func asioUnavailable(name string, err error) string {
 	case errors.Is(err, output.ErrASIOMissing):
 		return locales.AsioMissing(name)
 	}
-	return locales.AsioFailed(name, err.Error())
+	return locales.AsioFailed(name, asioDetail(err))
+}
+
+// asioDetail is what failed of a driver, as AsioFailed tells it: the
+// driver's method and its own words, or the error's, without the
+// "output: ASIO:" of MixMusic's own errors, so that ASIO shows only
+// beside the logo, and the driver's words in its own name.
+func asioDetail(err error) string {
+	var failure *output.ASIOFailure
+	if !errors.As(err, &failure) {
+		return strings.TrimPrefix(err.Error(), "output: ")
+	}
+	why := failure.Message
+	if why == "" && failure.Err != nil {
+		why = strings.TrimPrefix(strings.TrimPrefix(failure.Err.Error(), "asio: "), "output: ")
+	}
+	if why == "" {
+		return failure.Call
+	}
+	return failure.Call + ": " + why
 }
 
 // asioWhy tells why MixMusic plays on the system's default device in place
@@ -123,10 +143,12 @@ func asioWhy(name string, err error) string {
 		why = asioUnavailable(name, err)
 	case errors.Is(err, output.ErrASIOFormat):
 		why = locales.AsioFormat(name)
-	case errors.Is(err, output.ErrASIOStalled), errors.Is(err, output.ErrASIOHung), errors.Is(err, output.ErrASIOResets):
+	case errors.Is(err, output.ErrASIOStalled), errors.Is(err, output.ErrASIOHung), errors.Is(err, output.ErrASIOResets),
+		// A driver another stream holds, as while one hangs.
+		errors.Is(err, output.ErrASIOBusy):
 		why = locales.AsioStopped(name)
-	case errors.As(err, &failure), errors.Is(err, output.ErrASIOBusy), errors.Is(err, output.ErrASIOUnavailable):
-		why = locales.AsioFailed(name, err.Error())
+	case errors.As(err, &failure):
+		why = locales.AsioFailed(name, asioDetail(failure))
 	default:
 		return ""
 	}

@@ -4456,6 +4456,10 @@
     "description": "Why MixMusic asks to run in the background, which the Linux desktop shows as it asks the user."
   },
   "desktopSettingsDiscordAbout": "While Discord runs, your profile says what you listen to: you choose its lines, cover, time and button.",
+  "desktopSettingsDiscordAboutDevice": "While the Discord app is installed and signed in on this device, your profile says what you listen to: you choose its lines, cover, time and button.",
+  "@desktopSettingsDiscordAboutDevice": {
+    "description": "The description of the Show what plays on Discord switch on a phone or a tablet, in Settings › Accounts › Discord: desktopSettingsDiscordAbout there. Discord's Social SDK shows the status through the Discord app on the device, which must be installed and signed in."
+  },
   "desktopSettingsDiscordAboutFlatpak": "While Discord runs, your profile says what you listen to: you choose its lines, cover, time and button. In the Flatpak, a Discord installed any other way is reached only if it was already running when MixMusic started.",
   "@desktopSettingsDiscordAboutFlatpak": {
     "description": "The description of the Show what plays on Discord switch in Settings › Desktop in the Flatpak: the usual text, and that a Discord installed any other way is reached only if it was running before MixMusic started."
@@ -4594,6 +4598,10 @@
   "discordBadgeFile": "A file on my computer",
   "@discordBadgeFile": {
     "description": "What the small mark on the cover of the Discord status says as it is hovered, for a file on the listener's computer. Others read it on the listener's profile."
+  },
+  "discordBadgeFileDevice": "A file on my device",
+  "@discordBadgeFileDevice": {
+    "description": "What the small mark on the cover of the Discord status says as it is hovered, for a file on the listener's phone or tablet: discordBadgeFile on a phone or a tablet. Others read it on the listener's profile."
   },
   "discordBadgePaused": "Paused",
   "@discordBadgePaused": {
@@ -4800,6 +4808,10 @@
   "discordMyComputer": "my computer",
   "@discordMyComputer": {
     "description": "The service of a file on the listener's computer, as {service} of a line of the Discord status says it, as in \"on my computer\". Others read it on the listener's profile."
+  },
+  "discordMyDevice": "my device",
+  "@discordMyDevice": {
+    "description": "The service of a file on the listener's phone or tablet, as {service} of a line of the Discord status says it, as in \"on my device\": discordMyComputer on a phone or a tablet. Others read it on the listener's profile."
   },
   "discordName": "Listening to",
   "@discordName": {

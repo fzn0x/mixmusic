@@ -52,6 +52,8 @@ func (a *App) watchNetwork() {
 		if p := a.goPlayer.Load(); p != nil {
 			p.Woke()
 		}
+		// The Discord app may have come meanwhile, on a phone.
+		a.presence.woke()
 	})
 }
 

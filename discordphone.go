@@ -1,0 +1,36 @@
+package main
+
+import (
+	"github.com/egoist/mygo/ui"
+
+	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/locales"
+)
+
+// A phone's or a tablet's Discord status (#1151) is chosen in Settings ›
+// Accounts, below the scrobblers (Libre.fm's group, at 30), as a phone has
+// no On the desktop section: the switch, and the rows of what the status
+// shows that a computer has (discordstatus.go). They show only where the
+// build has discordphone's module, which no build has yet, and never in
+// the TV build: there's no Discord app for TVs.
+func init() { addSettings("accounts", 40, (*shell).phoneDiscordSettings) }
+
+// discordOnPhone tells whether this phone or tablet can show what plays on
+// Discord: app.PhoneDiscord. Tests set it.
+var discordOnPhone = app.PhoneDiscord
+
+// phoneDiscordSettings are the rows of a phone's Discord status.
+func (s *shell) phoneDiscordSettings(c *ui.Context) {
+	if !onPhone || onTVBuild() || !discordOnPhone() {
+		return
+	}
+	s.group(c, "Discord", func() {
+		title := locales.DesktopSettingsDiscordTitle()
+		s.row(c, title, locales.DesktopSettingsDiscordAboutDevice(), func() {
+			if s.switchOf(c.Key("discord"), &s.set.DiscordPresence).Label(title).Changed() {
+				s.save()
+			}
+		}, "discord status rich presence")
+		s.discordStatusRows(c)
+	})
+}

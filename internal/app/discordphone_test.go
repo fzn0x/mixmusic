@@ -1,0 +1,561 @@
+package app
+
+import (
+	"context"
+	"errors"
+	"reflect"
+	"runtime"
+	"slices"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"github.com/fzn0x/mixmusic/internal/discord"
+	"github.com/fzn0x/mixmusic/internal/discordphone"
+	"github.com/fzn0x/mixmusic/internal/settings"
+)
+
+// phoneDiscordApp is the user's own Discord application in the phones' tests,
+// which show the same status whatever application the build has (#1151).
+const phoneDiscordApp = "123456789012345678"
+
+// fakePhoneDiscord is discordphone's Presence, which tells the test each
+// call: "set" with the application and the activity as it starts, "clear",
+// and "close" as it ends.
+type fakePhoneDiscord struct {
+	mu    sync.Mutex
+	calls []string
+	shown []discordphone.Activity
+	apps  []string
+	err   error // what Set and Clear return
+	// setGate and closeGate, when set, hold Set and Close until they are
+	// closed.
+	setGate, closeGate chan struct{}
+}
+
+func (f *fakePhoneDiscord) Set(_ context.Context, appID string, a discordphone.Activity) error {
+	f.mu.Lock()
+	f.calls, f.shown, f.apps = append(f.calls, "set"), append(f.shown, a), append(f.apps, appID)
+	gate, err := f.setGate, f.err
+	f.mu.Unlock()
+	if gate != nil {
+		<-gate
+	}
+	return err
+}
+
+func (f *fakePhoneDiscord) Clear(context.Context) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.calls = append(f.calls, "clear")
+	return f.err
+}
+
+func (f *fakePhoneDiscord) Close() error {
+	f.mu.Lock()
+	gate := f.closeGate
+	f.mu.Unlock()
+	if gate != nil {
+		<-gate
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.calls = append(f.calls, "close")
+	return nil
+}
+
+// heldGate sets *gate, under mu, to a gate that holds the fake's calls
+// until the returned func releases it, which the test's cleanup does too:
+// the turns of the module's calls are the package's, and a gate left held
+// would hold every later test's.
+func heldGate(t *testing.T, gate *chan struct{}, mu *sync.Mutex) (release func()) {
+	t.Helper()
+	g := make(chan struct{})
+	mu.Lock()
+	*gate = g
+	mu.Unlock()
+	release = sync.OnceFunc(func() { close(g) })
+	t.Cleanup(release)
+	return release
+}
+
+// waitCalls waits for the module's calls to be want.
+func (f *fakePhoneDiscord) waitCalls(t *testing.T, want ...string) {
+	t.Helper()
+	for deadline := time.Now().Add(5 * time.Second); !reflect.DeepEqual(f.got(), want); time.Sleep(time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatalf("the module was called %q, not %q", f.got(), want)
+		}
+	}
+}
+
+// got returns the calls so far.
+func (f *fakePhoneDiscord) got() []string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return append([]string(nil), f.calls...)
+}
+
+// onPhoneWithDiscord has the test run on a phone whose build has discordphone's
+// module, as f, when f isn't nil, or none.
+func onPhoneWithDiscord(t *testing.T, f *fakePhoneDiscord) {
+	t.Helper()
+	wasPhone, wasNew, wasBuilt, wasNow := onPhone, newPhoneDiscord, phoneDiscordBuilt, phoneNow
+	t.Cleanup(func() { onPhone, newPhoneDiscord, phoneDiscordBuilt, phoneNow = wasPhone, wasNew, wasBuilt, wasNow })
+	onPhone = true
+	newPhoneDiscord = func() (discordphone.Presence, error) {
+		if f == nil {
+			return nil, errors.ErrUnsupported
+		}
+		return f, nil
+	}
+	phoneDiscordBuilt = func() bool { return f != nil }
+}
+
+// waitPresence waits for the call update made to Discord to return.
+func waitPresence(t *testing.T, p *presence) {
+	t.Helper()
+	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(time.Millisecond) {
+		p.mu.Lock()
+		busy := p.busy
+		p.mu.Unlock()
+		if !busy {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("Discord's call didn't return")
+		}
+	}
+}
+
+// phoneDesktop is the settings of a new install with the user's own
+// application.
+func phoneDesktop(change func(d *settings.Desktop)) settings.Desktop {
+	return desktop(func(d *settings.Desktop) {
+		d.DiscordAppID = phoneDiscordApp
+		if change != nil {
+			change(d)
+		}
+	})
+}
+
+// TestPhoneWithoutDiscordModule tells Discord nothing from a phone whose
+// build has no discordphone module, as every build has until Android's
+// implementation lands (#1151): presence makes no client, and PhoneDiscord,
+// which shows the Settings' rows, is false. The module itself says so on
+// this computer, and a computer never asks it.
+func TestPhoneWithoutDiscordModule(t *testing.T) {
+	wasPhone := onPhone
+	t.Cleanup(func() { onPhone = wasPhone })
+	onPhone = false
+	if PhoneDiscord() {
+		t.Error("a computer shows a phone's Discord rows")
+	}
+	onPhone = true
+	if PhoneDiscord() {
+		t.Error("a phone without discordphone's implementation shows its Discord rows")
+	}
+
+	onPhoneWithDiscord(t, nil)
+	made := 0
+	was := newPresenceClient
+	newPresenceClient = func(appID string) presenceClient { made++; return was(appID) }
+	t.Cleanup(func() { newPresenceClient = was })
+	track := statusYouTube
+	p := &presence{}
+	p.update(phoneDesktop(nil), NowPlaying{Track: &track, Playing: true})
+	waitPresence(t, p)
+	if made != 0 || p.client != nil {
+		t.Errorf("a phone without the module made %d clients", made)
+	}
+}
+
+// TestPhonePresence shows what plays from a phone through discordphone's
+// module, as a computer's Discord shows it, always named: a track shows,
+// pausing clears it, the Discord app missing tries again at the next report
+// without a word, and turning the status off closes the module's client.
+func TestPhonePresence(t *testing.T) {
+	f := &fakePhoneDiscord{}
+	onPhoneWithDiscord(t, f)
+	if !PhoneDiscord() {
+		t.Fatal("a phone with discordphone's module shows no Discord rows")
+	}
+	track := statusYouTube
+	plays := NowPlaying{Track: &track, Playing: true, PositionMs: 60_000}
+	p := &presence{}
+	p.update(phoneDesktop(nil), plays)
+	waitPresence(t, p)
+	if got := f.got(); !reflect.DeepEqual(got, []string{"set"}) {
+		t.Fatalf("playing, the module was called %q", got)
+	}
+	a := f.shown[0]
+	if f.apps[0] != phoneDiscordApp || a.Type != discordphone.Listening || a.Name != "MixMusic" ||
+		a.Details != "Let It Happen" || a.State != "Tame Impala" || a.LargeImage != "https://example.com/544.jpg" || a.LargeText != "Currents" {
+		t.Errorf("the module shows %+v as %q", a, f.apps[0])
+	}
+	if a.End-a.Start != 467_000 || a.Start == 0 {
+		t.Errorf("the module's times are %d to %d", a.Start, a.End)
+	}
+
+	p.update(phoneDesktop(nil), NowPlaying{Track: &track})
+	waitPresence(t, p)
+	if got := f.got(); !reflect.DeepEqual(got, []string{"set", "clear"}) {
+		t.Errorf("paused, the module was called %q", got)
+	}
+
+	// The Discord app missing: presence tries again, as on a computer
+	// without Discord.
+	f.mu.Lock()
+	f.err = discordphone.ErrNoDiscord
+	f.mu.Unlock()
+	p.update(phoneDesktop(nil), plays)
+	waitPresence(t, p)
+	p.mu.Lock()
+	warned, tries := p.warned, p.trackID
+	p.mu.Unlock()
+	if warned || tries != "" {
+		t.Errorf("without the Discord app, presence warned %v and holds %q", warned, tries)
+	}
+	f.mu.Lock()
+	f.err = nil
+	f.mu.Unlock()
+	phoneNow = func() time.Time { return time.Now().Add(phoneDiscordRetry) }
+	p.update(phoneDesktop(nil), plays)
+	waitPresence(t, p)
+	if got := f.got(); !reflect.DeepEqual(got, []string{"set", "clear", "set", "set"}) {
+		t.Errorf("once the Discord app is there, the module was called %q", got)
+	}
+
+	p.update(phoneDesktop(func(d *settings.Desktop) { d.DiscordPresence = false }), plays)
+	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(time.Millisecond) {
+		if got := f.got(); got[len(got)-1] == "close" {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("turned off, the module was called %q", f.got())
+		}
+	}
+}
+
+// TestPhonePresenceWaitsForDiscord leaves the module alone for a minute
+// after it said the Discord app is missing or signed out, though presence
+// tries at every report, every second while a track plays, and calls it
+// again after: the research asks to keep the SDK's calls few (#1151).
+func TestPhonePresenceWaitsForDiscord(t *testing.T) {
+	f := &fakePhoneDiscord{err: discordphone.ErrNoDiscord}
+	onPhoneWithDiscord(t, f)
+	now := time.Now()
+	phoneNow = func() time.Time { return now }
+	track := statusYouTube
+	p := &presence{}
+	for i := range 5 {
+		p.update(phoneDesktop(nil), NowPlaying{Track: &track, Playing: true, PositionMs: 60_000 + 1000*i})
+		waitPresence(t, p)
+	}
+	if got := f.got(); !reflect.DeepEqual(got, []string{"set"}) {
+		t.Errorf("five reports without the Discord app called the module %q", got)
+	}
+	p.mu.Lock()
+	warned := p.warned
+	p.mu.Unlock()
+	if warned {
+		t.Error("presence warned of the Discord app missing")
+	}
+	now = now.Add(phoneDiscordRetry)
+	p.update(phoneDesktop(nil), NowPlaying{Track: &track, Playing: true, PositionMs: 70_000})
+	waitPresence(t, p)
+	if got := f.got(); !reflect.DeepEqual(got, []string{"set", "set"}) {
+		t.Errorf("a minute later, the module was called %q", got)
+	}
+}
+
+// TestPhonePresenceClosesInOrder clears a client's status before the next
+// client shows one, though the first one's Close runs beside presence and
+// takes its time: turned off and on again, the module is called "close"
+// before "set" (#1151).
+func TestPhonePresenceClosesInOrder(t *testing.T) {
+	f := &fakePhoneDiscord{}
+	onPhoneWithDiscord(t, f)
+	track := statusYouTube
+	plays := NowPlaying{Track: &track, Playing: true, PositionMs: 60_000}
+	p := &presence{}
+	p.update(phoneDesktop(nil), plays)
+	waitPresence(t, p)
+	release := heldGate(t, &f.closeGate, &f.mu)
+	p.update(phoneDesktop(func(d *settings.Desktop) { d.DiscordPresence = false }), plays)
+	p.update(phoneDesktop(nil), plays)
+	// The second client's Set waits for the first one's Close.
+	time.Sleep(50 * time.Millisecond)
+	if got := f.got(); !reflect.DeepEqual(got, []string{"set"}) {
+		t.Errorf("while the first client closes, the module was called %q", got)
+	}
+	release()
+	f.waitCalls(t, "set", "close", "set")
+	waitPresence(t, p)
+}
+
+// TestPhonePresenceCloseInFlight lets presence turn the status off while the
+// module sets it: off returns at once, the module's client closes once the
+// call returns, and a later call of that client tells presence nothing to
+// warn of, without reaching the module (#1151).
+func TestPhonePresenceCloseInFlight(t *testing.T) {
+	f := &fakePhoneDiscord{}
+	onPhoneWithDiscord(t, f)
+	release := heldGate(t, &f.setGate, &f.mu)
+	track := statusYouTube
+	plays := NowPlaying{Track: &track, Playing: true, PositionMs: 60_000}
+	p := &presence{}
+	p.update(phoneDesktop(nil), plays)
+	f.waitCalls(t, "set")
+	p.mu.Lock()
+	client := p.client
+	p.mu.Unlock()
+	off := make(chan struct{})
+	go func() {
+		p.update(phoneDesktop(func(d *settings.Desktop) { d.DiscordPresence = false }), plays)
+		close(off)
+	}()
+	select {
+	case <-off:
+	case <-time.After(5 * time.Second):
+		t.Fatal("turning the status off waited for the module")
+	}
+	release()
+	f.waitCalls(t, "set", "close")
+	waitPresence(t, p)
+	err := client.SetActivity(context.Background(), discord.Activity{Type: discord.Listening, Details: "Late"})
+	if !errors.Is(err, errPhoneClosed) || !errors.Is(err, discord.ErrNotRunning) {
+		t.Errorf("a closed client's call returned %v", err)
+	}
+	if got := f.got(); !reflect.DeepEqual(got, []string{"set", "close"}) {
+		t.Errorf("a closed client's call reached the module: %q", got)
+	}
+}
+
+// TestPhonePresenceHungClose ends a client's turn after phoneCloseWait
+// when the module's Close never returns: the next client's call that waits
+// for it longer than it may is quiet, as of a Discord not running, and
+// leaves the module alone a while; once that passes, its calls reach the
+// module, and leave no goroutine behind (#1151).
+func TestPhonePresenceHungClose(t *testing.T) {
+	f := &fakePhoneDiscord{}
+	onPhoneWithDiscord(t, f)
+	wasWait := phoneCloseWait
+	t.Cleanup(func() { phoneCloseWait = wasWait })
+	phoneCloseWait = 300 * time.Millisecond
+	now := time.Now()
+	phoneNow = func() time.Time { return now }
+	act := discord.Activity{Type: discord.Listening, Details: "Let It Happen"}
+	first := newPhonePresence(phoneDiscordApp)
+	if err := first.SetActivity(context.Background(), act); err != nil {
+		t.Fatal(err)
+	}
+	heldGate(t, &f.closeGate, &f.mu)
+	first.Close()
+
+	next := newPhonePresence(phoneDiscordApp)
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	err := next.SetActivity(ctx, act)
+	cancel()
+	if !errors.Is(err, discord.ErrNotRunning) {
+		t.Errorf("waiting past its deadline for the hung Close, a call returned %v", err)
+	}
+	if err := next.SetActivity(context.Background(), act); !errors.Is(err, discord.ErrNotRunning) {
+		t.Errorf("right after, a call returned %v, not quiet", err)
+	}
+	if got := f.got(); !reflect.DeepEqual(got, []string{"set"}) {
+		t.Errorf("while the Close hangs, the module was called %q", got)
+	}
+
+	now = now.Add(phoneDiscordRetry)
+	ctx, cancel = context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := next.SetActivity(ctx, act); err != nil {
+		t.Fatalf("past the Close's wait, a call returned %v", err)
+	}
+	before := runtime.NumGoroutine()
+	for range 20 {
+		if err := next.SetActivity(ctx, act); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if after := runtime.NumGoroutine(); after > before+2 {
+		t.Errorf("20 calls left %d goroutines, from %d", after, before)
+	}
+	if got := f.got(); len(got) != 22 || slices.Contains(got, "close") {
+		t.Errorf("the module was called %q", got)
+	}
+}
+
+// TestPhonePresenceMakeFails leaves the module alone a minute after it
+// couldn't make its Presence, which counts as built, and tells it once:
+// five reports make it once, and a minute later it is made again (#1151).
+func TestPhonePresenceMakeFails(t *testing.T) {
+	onPhoneWithDiscord(t, &fakePhoneDiscord{})
+	var made atomic.Int32
+	newPhoneDiscord = func() (discordphone.Presence, error) {
+		made.Add(1)
+		return nil, errors.New("the SDK's library didn't load")
+	}
+	now := time.Now()
+	phoneNow = func() time.Time { return now }
+	track := statusYouTube
+	p := &presence{}
+	report := func(i int) {
+		p.update(phoneDesktop(nil), NowPlaying{Track: &track, Playing: true, PositionMs: 60_000 + 1000*i})
+		waitPresence(t, p)
+	}
+	for i := range 5 {
+		report(i)
+	}
+	if got := made.Load(); got != 1 {
+		t.Errorf("five reports made the Presence %d times", got)
+	}
+	now = now.Add(phoneDiscordRetry)
+	report(5)
+	if got := made.Load(); got != 2 {
+		t.Errorf("a minute later, the Presence was made %d times in all", got)
+	}
+}
+
+// TestPhonePresenceWakes calls the module at the next report once MixMusic
+// comes back to the foreground, where it would have waited a minute after
+// the Discord app was missing: it may have been installed meanwhile (#1151).
+func TestPhonePresenceWakes(t *testing.T) {
+	f := &fakePhoneDiscord{err: discordphone.ErrNoDiscord}
+	onPhoneWithDiscord(t, f)
+	now := time.Now()
+	phoneNow = func() time.Time { return now }
+	track := statusYouTube
+	p := &presence{}
+	report := func(i int) {
+		p.update(phoneDesktop(nil), NowPlaying{Track: &track, Playing: true, PositionMs: 60_000 + 1000*i})
+		waitPresence(t, p)
+	}
+	report(0)
+	report(1)
+	f.mu.Lock()
+	f.err = nil
+	f.mu.Unlock()
+	report(2)
+	if got := f.got(); !reflect.DeepEqual(got, []string{"set"}) {
+		t.Fatalf("within the minute, the module was called %q", got)
+	}
+	p.woke()
+	report(3)
+	if got := f.got(); !reflect.DeepEqual(got, []string{"set", "set"}) {
+		t.Errorf("back in the foreground, the module was called %q", got)
+	}
+}
+
+// TestPhoneDiscordProbe counts a module that fails to make its Presence
+// otherwise than as unsupported as there, which each call makes again, and
+// closes the Presence the probe made (#1151).
+func TestPhoneDiscordProbe(t *testing.T) {
+	f := &fakePhoneDiscord{}
+	was := newPhoneDiscord
+	t.Cleanup(func() { newPhoneDiscord = was })
+	for _, c := range []struct {
+		err  error
+		want bool
+	}{
+		{errors.ErrUnsupported, false},
+		{errors.New("the SDK's library didn't load"), true},
+		{nil, true},
+	} {
+		newPhoneDiscord = func() (discordphone.Presence, error) {
+			if c.err != nil {
+				return nil, c.err
+			}
+			return f, nil
+		}
+		if got := probePhoneDiscord(); got != c.want {
+			t.Errorf("with %v, the probe says %v", c.err, got)
+		}
+	}
+	if got := f.got(); !reflect.DeepEqual(got, []string{"close"}) {
+		t.Errorf("the probe called the module %q", got)
+	}
+}
+
+// TestTVTellsDiscordNothing makes no client in the TV build, as the app's
+// options say it, which has no Discord app, module or not (#1151).
+func TestTVTellsDiscordNothing(t *testing.T) {
+	f := &fakePhoneDiscord{}
+	onPhoneWithDiscord(t, f)
+	a := newQuietApp(t, func(o *Options) { o.TVApp = true })
+	track := statusYouTube
+	a.presence.update(phoneDesktop(nil), NowPlaying{Track: &track, Playing: true})
+	waitPresence(t, &a.presence)
+	a.presence.mu.Lock()
+	client := a.presence.client
+	a.presence.mu.Unlock()
+	if client != nil || len(f.got()) != 0 {
+		t.Errorf("a TV made a client and called the module %q", f.got())
+	}
+}
+
+// TestPhoneActivity gives the Social SDK what a computer's Discord gets,
+// fitted as SetActivity fits it, and named MixMusic when it has no name of
+// its own, as the SDK says "Game" otherwise (#1151).
+func TestPhoneActivity(t *testing.T) {
+	for _, c := range []struct{ phone, computer int }{
+		{int(discordphone.Playing), int(discord.Playing)}, {int(discordphone.Listening), int(discord.Listening)},
+		{int(discordphone.Watching), int(discord.Watching)}, {int(discordphone.Competing), int(discord.Competing)},
+		{int(discordphone.ShowName), int(discord.ShowName)}, {int(discordphone.ShowState), int(discord.ShowState)},
+		{int(discordphone.ShowDetails), int(discord.ShowDetails)},
+	} {
+		if c.phone != c.computer {
+			t.Errorf("a phone's value %d is a computer's %d", c.phone, c.computer)
+		}
+	}
+	start := time.UnixMilli(1_700_000_000_000)
+	a := discord.Activity{
+		Type: discord.Competing, Details: "X", State: "Tame Impala", StatusDisplay: discord.ShowState,
+		Start: start, End: start.Add(time.Minute),
+		LargeImage: "https://example.com/a.jpg", LargeText: "Currents", SmallImage: "https://example.com/b.png", SmallText: "Spotify",
+		Buttons: []discord.Button{{Label: "Listen", URL: "https://a.example/"}, {Label: "Open", URL: "file:///a.mp3"}},
+	}
+	want := discordphone.Activity{
+		Type: discordphone.Competing, Name: "MixMusic", Details: "X ", State: "Tame Impala", StatusDisplay: discordphone.ShowState,
+		Start: 1_700_000_000_000, End: 1_700_000_060_000,
+		LargeImage: "https://example.com/a.jpg", LargeText: "Currents", SmallImage: "https://example.com/b.png", SmallText: "Spotify",
+		Buttons: []discordphone.Button{{Label: "Listen", URL: "https://a.example/"}},
+	}
+	if got := phoneActivity(a); !reflect.DeepEqual(got, want) {
+		t.Errorf("phoneActivity() = %+v\nwant %+v", got, want)
+	}
+	a.Name = "Let It Happen"
+	if got := phoneActivity(a).Name; got != "Let It Happen" {
+		t.Errorf("a status named by the user is named %q on a phone", got)
+	}
+	if got := phoneActivity(discord.Activity{Type: discord.Listening}); got.Start != 0 || got.End != 0 || got.Buttons != nil {
+		t.Errorf("a status without times or buttons gives the SDK %+v", got)
+	}
+}
+
+// TestPhoneFileWords names a file on a phone or a tablet as on "my
+// device", not "my computer", in {service} and the file's badge, which
+// others read on the user's profile (#1151).
+func TestPhoneFileWords(t *testing.T) {
+	wasPhone := onPhone
+	t.Cleanup(func() { onPhone = wasPhone })
+	d := desktop(func(d *settings.Desktop) { d.DiscordServiceBadge, d.DiscordSecondLine = true, "{artist} on {service}" })
+	for _, c := range []struct {
+		phone        bool
+		place, badge string
+	}{
+		{false, "Me on my computer", "A file on my computer"},
+		{true, "Me on my device", "A file on my device"},
+	} {
+		onPhone = c.phone
+		if got := ExpandDiscordLine("{service}", statusFile); got != c.place[len("Me on "):] {
+			t.Errorf("on a phone %v, {service} of a file is %q", c.phone, got)
+		}
+		a := DiscordActivityWith(d, NowPlaying{Track: &statusFile, Playing: true, PositionMs: 60_000}, statusNow, DiscordExtras{})
+		if a == nil || a.State != c.place || a.LargeText != c.badge {
+			t.Errorf("on a phone %v, a file shows %+v", c.phone, a)
+		}
+	}
+}

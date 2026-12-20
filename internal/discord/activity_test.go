@@ -2,6 +2,7 @@ package discord
 
 import (
 	"encoding/json"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -114,5 +115,36 @@ func TestWire(t *testing.T) {
 		if string(b) != c.want {
 			t.Errorf("%s: %s\nwant %s", c.name, b, c.want)
 		}
+	}
+}
+
+// TestFitted gives the Social SDK of phones what SetActivity sends a
+// computer's Discord (#1151): fitting it again changes nothing, and it
+// keeps what Discord takes and leaves out the rest.
+func TestFitted(t *testing.T) {
+	start, end := time.UnixMilli(1_700_000_000_000), time.UnixMilli(1_700_000_180_000)
+	a := Activity{
+		Type: Listening, Name: " X ", Details: strings.Repeat("d", 200), State: "", StatusDisplay: ShowState,
+		Start: start, End: end,
+		LargeImage: " https://example.com/a.jpg ", LargeText: "Album", SmallImage: "https://example.com/" + strings.Repeat("a", 300), SmallText: "Y",
+		Buttons: []Button{{"Open", "file:///song.mp3"}, {"Listen", "https://a.example/"}, {"B", "http://b.example/"}, {"C", "https://c.example/"}},
+	}
+	want := Activity{
+		Type: Listening, Name: "X ", Details: strings.Repeat("d", 127) + "…", StatusDisplay: ShowName,
+		Start: start, End: end,
+		LargeImage: "https://example.com/a.jpg", LargeText: "Album", SmallText: "Y ",
+		Buttons: []Button{{"Listen", "https://a.example/"}, {"B", "http://b.example/"}},
+	}
+	got := a.Fitted()
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("Fitted() = %+v\nwant %+v", got, want)
+	}
+	if again := got.Fitted(); !reflect.DeepEqual(again, got) {
+		t.Errorf("fitted again: %+v\nwant %+v", again, got)
+	}
+	sent, _ := json.Marshal(a.wire())
+	fitted, _ := json.Marshal(got.wire())
+	if string(sent) != string(fitted) {
+		t.Errorf("the fitted activity is sent as %s\nwant %s", fitted, sent)
 	}
 }

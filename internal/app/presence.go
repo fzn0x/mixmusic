@@ -29,6 +29,9 @@ type presence struct {
 	look    presenceLook
 	warned  bool
 	busy    bool
+	// tv is set in the TV build, which tells Discord nothing: there's no
+	// Discord app for TVs (#1151).
+	tv bool
 
 	// artistOf and qualityOf find what the status shows that the player's
 	// report doesn't tell (discordextras.go): the artist's picture, which
@@ -66,8 +69,15 @@ type presenceClient interface {
 	Close() error
 }
 
-// newPresenceClient connects to Discord as the app appID.
-var newPresenceClient = func(appID string) presenceClient { return discord.New(appID) }
+// newPresenceClient connects to Discord as the app appID: over the Discord
+// app's IPC on a computer, and through discordphone's module on a phone or
+// a tablet (discordphone.go).
+var newPresenceClient = func(appID string) presenceClient {
+	if onPhone {
+		return newPhonePresence(appID)
+	}
+	return discord.New(appID)
+}
 
 // update tells Discord what plays now, as d chooses, when it changed:
 // another track, play or pause, a seek, or what d chooses. A paused or
@@ -78,7 +88,9 @@ func (p *presence) update(d settings.Desktop, np NowPlaying) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	appID := d.DiscordApp()
-	if !d.DiscordPresence || appID == "" {
+	// A phone without discordphone's module, and a TV, tell Discord
+	// nothing (#1151).
+	if !d.DiscordPresence || appID == "" || (onPhone && (p.tv || !PhoneDiscord())) {
 		if p.client != nil {
 			p.client.Close() // Discord clears the presence of a closed connection
 			p.client, p.trackID, p.playing = nil, "", false
@@ -132,6 +144,17 @@ func (p *presence) update(d settings.Desktop, np NowPlaying) {
 			p.warned = false
 		}
 	}()
+}
+
+// woke tells Discord what plays at the next report again, as MixMusic comes
+// back to the foreground: a phone's client calls its module, which it left
+// alone a while after the Discord app was missing (#1151).
+func (p *presence) woke() {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if c, ok := p.client.(*phonePresence); ok {
+		c.woke()
+	}
 }
 
 // presenceLook is what Settings › Desktop chooses that the presence shows,

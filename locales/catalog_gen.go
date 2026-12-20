@@ -14322,6 +14322,28 @@ func (msgs Messages) DesktopSettingsDiscordAbout() string {
 	return Catalog.Format(msgs.locale, "desktopSettingsDiscordAbout", nil)
 }
 
+// DesktopSettingsDiscordAboutDevice says "While the Discord app is installed and signed in on this device, your profile says what you listen to: you choose its…"
+// in the language the app shows.
+//
+// The description of the Show what plays on Discord switch on a phone or a
+// tablet, in Settings › Accounts › Discord: desktopSettingsDiscordAbout
+// there. Discord's Social SDK shows the status through the Discord app on
+// the device, which must be installed and signed in.
+func DesktopSettingsDiscordAboutDevice() string {
+	return In(i18n.Locale()).DesktopSettingsDiscordAboutDevice()
+}
+
+// DesktopSettingsDiscordAboutDevice says "While the Discord app is installed and signed in on this device, your profile says what you listen to: you choose its…"
+// in the language of msgs.
+//
+// The description of the Show what plays on Discord switch on a phone or a
+// tablet, in Settings › Accounts › Discord: desktopSettingsDiscordAbout
+// there. Discord's Social SDK shows the status through the Discord app on
+// the device, which must be installed and signed in.
+func (msgs Messages) DesktopSettingsDiscordAboutDevice() string {
+	return Catalog.Format(msgs.locale, "desktopSettingsDiscordAboutDevice", nil)
+}
+
 // DesktopSettingsDiscordAboutFlatpak says "While Discord runs, your profile says what you listen to: you choose its lines, cover, time and button. In the Flatpa…"
 // in the language the app shows.
 //
@@ -15014,6 +15036,24 @@ func (msgs Messages) DiscordBadgeFile() string {
 	return Catalog.Format(msgs.locale, "discordBadgeFile", nil)
 }
 
+// DiscordBadgeFileDevice says "A file on my device"
+// in the language the app shows.
+//
+// What the small mark on the cover of the Discord status says as it is
+// hovered, for a file on the listener's phone or tablet: discordBadgeFile
+// on a phone or a tablet. Others read it on the listener's profile.
+func DiscordBadgeFileDevice() string { return In(i18n.Locale()).DiscordBadgeFileDevice() }
+
+// DiscordBadgeFileDevice says "A file on my device"
+// in the language of msgs.
+//
+// What the small mark on the cover of the Discord status says as it is
+// hovered, for a file on the listener's phone or tablet: discordBadgeFile
+// on a phone or a tablet. Others read it on the listener's profile.
+func (msgs Messages) DiscordBadgeFileDevice() string {
+	return Catalog.Format(msgs.locale, "discordBadgeFileDevice", nil)
+}
+
 // DiscordBadgePaused says "Paused"
 // in the language the app shows.
 //
@@ -15644,6 +15684,26 @@ func DiscordMyComputer() string { return In(i18n.Locale()).DiscordMyComputer() }
 // the listener's profile.
 func (msgs Messages) DiscordMyComputer() string {
 	return Catalog.Format(msgs.locale, "discordMyComputer", nil)
+}
+
+// DiscordMyDevice says "my device"
+// in the language the app shows.
+//
+// The service of a file on the listener's phone or tablet, as {service} of
+// a line of the Discord status says it, as in "on my device":
+// discordMyComputer on a phone or a tablet. Others read it on the
+// listener's profile.
+func DiscordMyDevice() string { return In(i18n.Locale()).DiscordMyDevice() }
+
+// DiscordMyDevice says "my device"
+// in the language of msgs.
+//
+// The service of a file on the listener's phone or tablet, as {service} of
+// a line of the Discord status says it, as in "on my device":
+// discordMyComputer on a phone or a tablet. Others read it on the
+// listener's profile.
+func (msgs Messages) DiscordMyDevice() string {
+	return Catalog.Format(msgs.locale, "discordMyDevice", nil)
 }
 
 // DiscordName says "Listening to"

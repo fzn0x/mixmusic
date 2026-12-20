@@ -667,8 +667,10 @@ wins over MixMusic's in the release's downloads too.
 The rows under the preview choose what your profile says. At first it
 says what it always did: the title, the artists, the cover and the time
 left, "Listening to" and the application's name, and a pause clears it.
-The Discord status is for computers: a phone has no Settings › Desktop,
-and sends nothing to Discord.
+The Discord status is for computers for now: a phone has no Settings ›
+Desktop, and sends nothing to Discord. Phones and tablets are coming
+(#1151), as [Discord on a phone or a tablet](accounts.md#discord-on-a-phone-or-a-tablet)
+tells.
 
 | Row | What it does |
 |---|---|

@@ -231,7 +231,7 @@ type discordFacts struct {
 // be chosen.
 func (f discordFacts) under(kind string) discordFacts {
 	if kind == settings.DiscordImageBadge && discordSource(f.track) == media.SourceFile {
-		f.service = locales.DiscordBadgeFile()
+		f.service = discordFileBadge()
 	}
 	return f
 }
@@ -384,6 +384,10 @@ func discordServiceName(t media.Track) string {
 	case media.SourceSpotify:
 		return "Spotify"
 	case media.SourceFile:
+		// A phone's or a tablet's file, once a phone shows a status (#1151).
+		if onPhone {
+			return locales.DiscordMyDevice()
+		}
 		return locales.DiscordMyComputer()
 	}
 	return "MixMusic"
@@ -393,9 +397,18 @@ func discordServiceName(t media.Track) string {
 // hovered.
 func discordBadgeText(t media.Track) string {
 	if discordSource(t) == media.SourceFile {
-		return locales.DiscordBadgeFile()
+		return discordFileBadge()
 	}
 	return discordServiceName(t)
+}
+
+// discordFileBadge is what the badge of a file tells as it is hovered: a
+// file on the computer, or on the phone or the tablet.
+func discordFileBadge() string {
+	if onPhone {
+		return locales.DiscordBadgeFileDevice()
+	}
+	return locales.DiscordBadgeFile()
 }
 
 // discordServiceBadge names the badge of t's service, "" for none.

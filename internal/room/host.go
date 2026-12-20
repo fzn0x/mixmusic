@@ -757,15 +757,17 @@ func (s *Server) stay(c *conn) {
 			s.mu.Lock()
 			g := s.guests[c.key]
 			left := g != nil && g.conn == c
+			var mv *move
 			if left {
 				delete(s.guests, c.key)
 				s.note(g.Name, Left)
+				// Its seat in the room a move goes to would stay (move.go):
+				// the move ends under the same lock, so that none commits
+				// between, as the last answer comes.
+				mv = s.takeMove()
 			}
 			s.mu.Unlock()
-			if left {
-				// Its seat in the room a move goes to would stay (move.go).
-				s.stopMove(ErrLeft)
-			}
+			s.moveEnded(mv, ErrLeft)
 			s.changed(true)
 			return
 		default:

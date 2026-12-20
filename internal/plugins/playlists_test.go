@@ -126,12 +126,15 @@ export default function activate(api) {
   const off = api.playlists.addSource({ id: "one", read: () => null });
   api.playlists.addSource({ id: "two", read() { api.ui.toast("asked"); return new Promise(() => {}) } });
   api.commands.register({ id: "off", title: "Off", run: off });
+  api.ui.toast("ready");
 }`})
 	h.enable("two")
 	imports := h.a.Services().Collection.Imports()
 	// The plugin shows once its first source is in, before activate has
-	// gone on to register its command.
-	h.wait("the sources and the command", func() bool { return len(imports.PlaylistPlugins()) == 1 && len(h.Commands()) == 1 })
+	// gone on to register its command. Its toast comes after every
+	// addition told the window, so the changes counted below are all of
+	// them.
+	h.wait("the plugin ready", func() bool { return len(imports.PlaylistPlugins()) == 1 && h.ui.said("ready") })
 	h.ui.mu.Lock()
 	changes := h.ui.changes
 	h.ui.mu.Unlock()

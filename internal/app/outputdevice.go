@@ -38,6 +38,9 @@ type outputState struct {
 	watchers []*func(note string)
 	// excl is what the app keeps of exclusive mode (exclusive.go).
 	excl exclusiveState
+	// work opens the engine's output again as the device changes, beside
+	// the settings (outputwork.go).
+	work outputWork
 }
 
 // errNoOutputs is why no output device can be listed: the system has no
@@ -114,10 +117,12 @@ func (a *App) OnOutputDevice(fn func(note string)) (cancel func()) {
 // applyOutput has the engine play on the device of the settings s, on the
 // outputs of an ASIO driver it names, and to itself while s plays
 // exclusively (exclusive.go): an output that plays opens again so, from
-// where the track was, once. The device and whether it plays alone change
+// where the track was, once, beside the caller, which doesn't wait for the
+// device (outputwork.go). The device and whether it plays alone change
 // together, so that no output opens on the new device as the old one
 // played, as an ASIO driver given up for a device with Exclusive mode off
-// would, to itself (#928).
+// would, to itself (#928). The windows hear the change as it's asked for,
+// and again once the output opened.
 func (a *App) applyOutput(e *audio.Engine, s settings.Settings) {
 	d, on := s.OutputDevice, s.PlaysExclusive()
 	o := &a.output
@@ -135,14 +140,20 @@ func (a *App) applyOutput(e *audio.Engine, s settings.Settings) {
 	}
 	fns := o.excl.watchers
 	o.mu.Unlock()
-	// SetExact opens the output again as it changes; else a device moved
-	// to does.
-	if !e.SetExact(on) && moved {
-		e.ReopenOutput()
-	}
 	if changed {
 		tell(fns)
 	}
+	if !changed && !moved {
+		return
+	}
+	o.work.do(func() {
+		// SetExact opens the output again as it changes; else a device
+		// moved to does.
+		if !e.SetExact(on) && moved {
+			e.ReopenOutput()
+		}
+		tell(fns)
+	})
 }
 
 // chosenOutput returns the device the engine opens.

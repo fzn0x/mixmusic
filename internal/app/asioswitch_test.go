@@ -27,6 +27,8 @@ type switchingApp struct {
 	e      *audio.Engine
 	mu     sync.Mutex
 	starts []string
+	// gate, while set, holds each output that starts until it closes.
+	gate chan struct{}
 }
 
 func newSwitchingApp(t *testing.T) *switchingApp {
@@ -39,7 +41,11 @@ func newSwitchingApp(t *testing.T) *switchingApp {
 	start := func(o audio.OutputOptions) (audio.Output, error) {
 		w.mu.Lock()
 		w.starts = append(w.starts, fmt.Sprintf("%s %v", w.a.chosenOutput().ID, w.a.exclusiveOutput()))
+		gate := w.gate
 		w.mu.Unlock()
+		if gate != nil {
+			<-gate
+		}
 		return startSilentAt(o.Rate, o.Render)
 	}
 	w.e = audio.NewEngineOf(open, start, engineEvents{w.a})
@@ -54,6 +60,18 @@ func (w *switchingApp) choose(t *testing.T, d settings.OutputDevice) {
 	if _, err := (&Preferences{w.a}).Update(func(s *settings.Settings) { s.OutputDevice = d }); err != nil {
 		t.Fatal(err)
 	}
+}
+
+// settled waits for the output to open as the settings last asked
+// (outputwork.go).
+func (w *switchingApp) settled(t *testing.T) {
+	t.Helper()
+	q := &w.a.output.work
+	waitFor(t, "the output to open again", func() bool {
+		q.mu.Lock()
+		defer q.mu.Unlock()
+		return !q.running
+	})
 }
 
 // took returns the outputs started since the last call.
@@ -81,13 +99,61 @@ func TestOutputSwitchOpensOnce(t *testing.T) {
 		t.Fatal(err)
 	}
 	waitFor(t, "the tone to play", func() bool { return w.e.Position() > 100*time.Millisecond })
+	w.settled(t)
 	w.took()
 	w.choose(t, dac)
+	w.settled(t)
 	if got := w.took(); !slices.Equal(got, []string{"dac false"}) {
 		t.Errorf("from the driver to the DAC, the output opened as %q, want once, shared", got)
 	}
 	w.choose(t, driver)
+	w.settled(t)
 	if got := w.took(); !slices.Equal(got, []string{driver.ID + " true"}) {
 		t.Errorf("from the DAC to the driver, the output opened as %q, want once, alone", got)
+	}
+}
+
+// TestOutputSwitchBesideTheWindow chooses an ASIO driver while the tone
+// plays, whose output takes its time to open, as a driver loading does: the
+// settings are saved, and the choice returns, before it opened, so that
+// the window that chose doesn't wait for the driver (#928).
+func TestOutputSwitchBesideTheWindow(t *testing.T) {
+	if !settings.ExclusiveModes || !settings.ASIODrivers {
+		t.Skip("this build plays through no ASIO driver")
+	}
+	w := newSwitchingApp(t)
+	if err := w.e.Load("tone.wav", audio.Cue{Autoplay: true}); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, "the tone to play", func() bool { return w.e.Position() > 100*time.Millisecond })
+	w.settled(t)
+	w.took()
+	gate := make(chan struct{})
+	w.mu.Lock()
+	w.gate = gate
+	w.mu.Unlock()
+	driver := settings.OutputDevice{ID: "asio:{232685C6-6548-49D8-846D-4141A3EF7560}", Name: "ASIO4ALL v2"}
+	saved := make(chan error, 1)
+	go func() {
+		_, err := (&Preferences{w.a}).Update(func(s *settings.Settings) { s.OutputDevice = driver })
+		saved <- err
+	}()
+	select {
+	case err := <-saved:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(5 * time.Second):
+		close(gate)
+		<-saved
+		t.Fatal("choosing the driver waited for its output to open")
+	}
+	if got := w.a.chosenOutput(); got != driver {
+		t.Errorf("the engine opens %+v", got)
+	}
+	close(gate)
+	w.settled(t)
+	if got := w.took(); !slices.Equal(got, []string{driver.ID + " true"}) {
+		t.Errorf("the output opened as %q, want once, on the driver alone", got)
 	}
 }

@@ -243,6 +243,26 @@ func TestClientRefusals(t *testing.T) {
 			t.Errorf("Stat = %v", err)
 		}
 	})
+	t.Run("a guest refused", func(t *testing.T) {
+		// As a server that lets no guest in answers, or one that signs
+		// every session, which a guest's can't be.
+		for name, final := range map[string]func(uint64) []byte{
+			"by its status": func(mid uint64) []byte {
+				return frame(append(header(cmdSessionSetup, statusLogonFailure, true, false, mid, 7), 9, 0, 0, 0, 0, 0, 0, 0, 0))
+			},
+			"by its signing": func(mid uint64) []byte { return setupResponse(mid, 7, statusSuccess, 0, nil) },
+		} {
+			answer := guest211()
+			if name == "by its signing" {
+				answer = negotiateResponse(dialect210, 0) // signing required
+			}
+			s := &server{addr: at, answer: serving(answer, final, nil)}
+			_, err := client(t, s, Config{Guest: true}).Stat(testCtx(t), "")
+			if !errors.Is(err, ErrGuestRefused) || errors.Is(err, ErrRefused) {
+				t.Errorf("%s: Stat = %v", name, err)
+			}
+		}
+	})
 	t.Run("a guest off the local network", func(t *testing.T) {
 		s := &server{addr: away, answer: serving(guest211(), nil, nil)}
 		if _, err := client(t, s, Config{Guest: true}).Stat(testCtx(t), ""); !errors.Is(err, ErrGuestOff) {

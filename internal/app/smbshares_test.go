@@ -68,7 +68,7 @@ func (c *fakeSMBClient) check() error {
 	case c.cfg.Address.Share != "music":
 		return smb.ErrNoShare
 	case c.cfg.Guest && !c.f.guests:
-		return smb.ErrRefused
+		return smb.ErrGuestRefused
 	case !c.cfg.Guest && (c.cfg.User != "alice" || c.cfg.Password != "sesame"):
 		return smb.ErrRefused
 	}
@@ -253,9 +253,15 @@ func TestSMBShareGuest(t *testing.T) {
 	if _, err := a.dialGuest(shareCtx(t), "tcp", "music.example.com:445"); !errors.Is(err, smb.ErrGuestOff) {
 		t.Errorf("dialGuest off the local network = %v", err)
 	}
+	// A server that lets no guest in says so, of no password to change.
 	f.guests = false
-	if _, err := l.AddShareAsGuest(shareCtx(t), "smb://nas.local/music"); ErrorWords(err) != locales.ServerErrorPassword("nas.local") {
+	if _, err := l.AddShareAsGuest(shareCtx(t), "smb://nas.local/music"); ErrorWords(err) != locales.ErrorShareGuestRefused("nas.local") {
 		t.Errorf("a guest refused: %q", ErrorWords(err))
+	}
+	scanned(t, a)
+	gulls := shareTrack(t, a, "03 Gulls at Noon")
+	if why := l.ShareProblem(gulls.ID); why != locales.ErrorShareGuestRefused("nas.local") {
+		t.Errorf("the guest's folder refused: %q", why)
 	}
 }
 

@@ -298,7 +298,7 @@ func (a *App) shareFileErr(id string, err error) error {
 		return fileGoneFromShare()
 	case errors.Is(err, smb.ErrRefused), errors.Is(err, smb.ErrGuestOnly):
 		return wordedLater("the share refused the user name or the password", locales.ComputerShareRefused, err)
-	case errors.Is(err, smb.ErrUnencrypted), errors.Is(err, smb.ErrGuestOff), errors.Is(err, smb.ErrNotSMB):
+	case errors.Is(err, smb.ErrUnencrypted), errors.Is(err, smb.ErrGuestOff), errors.Is(err, smb.ErrNotSMB), errors.Is(err, smb.ErrGuestRefused):
 		return wordedLater("can't reach the share", locales.ComputerShareUnreachable, err)
 	}
 	var se *sources.StatusError

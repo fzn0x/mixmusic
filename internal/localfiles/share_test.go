@@ -444,7 +444,7 @@ func TestShareRefusedHeld(t *testing.T) {
 	}
 
 	for err, want := range map[error]string{ErrShareCertificate: ProblemCertificate, ErrShareRedirect: ProblemRedirect, ErrSharePlain: ProblemPlain,
-		ErrShareUnencrypted: ProblemUnencrypted} {
+		ErrShareUnencrypted: ProblemUnencrypted, ErrShareGuestRefused: ProblemGuestRefused} {
 		again.fail(errors.Join(err, errors.New("detail")))
 		ti.scan(t, root)
 		if f := folderOf(ti.Status(), root); f.Problem != want {

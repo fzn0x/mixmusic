@@ -505,13 +505,19 @@ func (c *Client) callErr(ctx context.Context, g *Guard, err error, dialing bool)
 			return v
 		}
 	}
+	// A guest's refused is a server that lets no guest in: of no password
+	// to change.
+	refused := ErrRefused
+	if c.cfg.Guest {
+		refused = ErrGuestRefused
+	}
 	var re *smb2.ResponseError
 	if errors.As(err, &re) {
 		switch re.Code {
 		case statusLogonFailure, statusWrongPassword, statusNoSuchUser, statusAccountRestriction, statusInvalidLogonHours,
 			statusInvalidWorkstation, statusPasswordExpired, statusAccountDisabled, statusLogonTypeNotGranted,
 			statusAccountExpired, statusPasswordMustChange, statusAccountLockedOut, statusAccessDenied:
-			return fmt.Errorf("%w: %w", ErrRefused, err)
+			return fmt.Errorf("%w: %w", refused, err)
 		case statusBadNetworkName, statusBadNetworkPath:
 			return fmt.Errorf("%w: %w", ErrNoShare, err)
 		case statusNoSuchFile, statusObjectNameInvalid, statusNotADirectory:
@@ -520,7 +526,7 @@ func (c *Client) callErr(ctx context.Context, g *Guard, err error, dialing bool)
 	}
 	switch {
 	case errors.Is(err, fs.ErrPermission):
-		return fmt.Errorf("%w: %w", ErrRefused, err)
+		return fmt.Errorf("%w: %w", refused, err)
 	case errors.Is(err, fs.ErrNotExist), errors.Is(err, ErrTooBig), errors.Is(err, fs.ErrInvalid):
 		return err
 	case ctx.Err() != nil:
@@ -533,7 +539,7 @@ func (c *Client) callErr(ctx context.Context, g *Guard, err error, dialing bool)
 		return &ConnError{te.Err}
 	case dialing && c.cfg.Guest && errors.As(err, &ie):
 		// A server that signs every session, as a guest's can't be.
-		return fmt.Errorf("%w: %w", ErrRefused, err)
+		return fmt.Errorf("%w: %w", ErrGuestRefused, err)
 	case dialing && (errors.As(err, &ie) || errors.Is(err, errMalformed)):
 		return fmt.Errorf("%w: %w", ErrNotSMB, err)
 	case errors.As(err, &ie), errors.Is(err, errMalformed):

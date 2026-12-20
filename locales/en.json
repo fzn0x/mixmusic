@@ -6787,6 +6787,16 @@
       }
     }
   },
+  "errorShareGuestRefused": "{host} lets no guest in: read the share with a user name and a password",
+  "@errorShareGuestRefused": {
+    "description": "Why adding a network folder of music as a guest (computerShareGuest's switch) failed, as a toast: the SMB server refused a guest's connection, or asks every connection to be signed, which a guest's can't be. {host} is the server's address. It is also why such a folder, added as a guest, can't be read: in Settings › Playback › Music on this computer, as {problem} of computerSettingsProblem, its first letter capitalised, and as the line of a track of it in the queue, greyed, and why it doesn't play, as a toast.",
+    "placeholders": {
+      "host": {
+        "type": "String",
+        "example": "nas.local"
+      }
+    }
+  },
   "errorShareNoShare": "{host} has no SMB share or folder of this name",
   "@errorShareNoShare": {
     "description": "Why adding a network folder of music failed, as a toast: the SMB server has no share of the name in the address, or no folder at its path. {host} is the server's address. SMB is a name.",

@@ -21526,6 +21526,36 @@ func (msgs Messages) ErrorShareGuestOnly(host string) string {
 	return Catalog.Format(msgs.locale, "errorShareGuestOnly", map[string]any{"host": host})
 }
 
+// ErrorShareGuestRefused says "{host} lets no guest in: read the share with a user name and a password"
+// in the language the app shows.
+//
+// Why adding a network folder of music as a guest (computerShareGuest's
+// switch) failed, as a toast: the SMB server refused a guest's connection,
+// or asks every connection to be signed, which a guest's can't be. {host}
+// is the server's address. It is also why such a folder, added as a guest,
+// can't be read: in Settings › Playback › Music on this computer, as
+// {problem} of computerSettingsProblem, its first letter capitalised, and
+// as the line of a track of it in the queue, greyed, and why it doesn't
+// play, as a toast.
+func ErrorShareGuestRefused(host string) string {
+	return In(i18n.Locale()).ErrorShareGuestRefused(host)
+}
+
+// ErrorShareGuestRefused says "{host} lets no guest in: read the share with a user name and a password"
+// in the language of msgs.
+//
+// Why adding a network folder of music as a guest (computerShareGuest's
+// switch) failed, as a toast: the SMB server refused a guest's connection,
+// or asks every connection to be signed, which a guest's can't be. {host}
+// is the server's address. It is also why such a folder, added as a guest,
+// can't be read: in Settings › Playback › Music on this computer, as
+// {problem} of computerSettingsProblem, its first letter capitalised, and
+// as the line of a track of it in the queue, greyed, and why it doesn't
+// play, as a toast.
+func (msgs Messages) ErrorShareGuestRefused(host string) string {
+	return Catalog.Format(msgs.locale, "errorShareGuestRefused", map[string]any{"host": host})
+}
+
 // ErrorShareNoShare says "{host} has no SMB share or folder of this name"
 // in the language the app shows.
 //

@@ -387,6 +387,8 @@ func shareErr(err error) error {
 		return errors.Join(localfiles.ErrShareRefused, err)
 	case errors.Is(err, smb.ErrUnencrypted):
 		return errors.Join(localfiles.ErrShareUnencrypted, err)
+	case errors.Is(err, smb.ErrGuestRefused):
+		return errors.Join(localfiles.ErrShareGuestRefused, err)
 	case errors.Is(err, webdav.ErrCertificate):
 		return errors.Join(localfiles.ErrShareCertificate, err)
 	case errors.Is(err, webdav.ErrRedirect):
@@ -411,6 +413,8 @@ func ShareProblemWords(problem, host string) string {
 		return locales.ServerErrorPlain()
 	case localfiles.ProblemUnencrypted:
 		return locales.ErrorShareUnencrypted(host)
+	case localfiles.ProblemGuestRefused:
+		return locales.ErrorShareGuestRefused(host)
 	}
 	return locales.ComputerShareUnreachable()
 }
@@ -630,8 +634,9 @@ func (a *App) checkSMBShare(ctx context.Context, address, user, password string,
 
 // smbWords is err, of a call of the SMB share at host, in the words the
 // windows say: the server out of reach, a sign-in refused, or let in as a
-// guest alone, no share or folder of the address's name, a server of no
-// SMB 2 or 3, of none encrypted off the local network, a guest's off it.
+// guest alone, a guest refused, no share or folder of the address's
+// name, a server of no SMB 2 or 3, of none encrypted off the local
+// network, a guest's off it.
 func smbWords(host string, err error) error {
 	switch {
 	case err == nil:
@@ -640,6 +645,8 @@ func smbWords(host string, err error) error {
 		return wordedLater(host+" let MixMusic in as a guest, not as this user", func() string { return locales.ErrorShareGuestOnly(host) }, err)
 	case errors.Is(err, smb.ErrRefused):
 		return wordedLater(host+" refused the user name or the password", func() string { return locales.ServerErrorPassword(host) }, err)
+	case errors.Is(err, smb.ErrGuestRefused):
+		return wordedLater(host+" lets no guest in", func() string { return locales.ErrorShareGuestRefused(host) }, err)
 	case errors.Is(err, smb.ErrUnencrypted):
 		return wordedLater(host+" doesn't offer SMB 3.1.1 with encryption", func() string { return locales.ErrorShareUnencrypted(host) }, err)
 	case errors.Is(err, smb.ErrGuestOff):

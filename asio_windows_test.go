@@ -110,15 +110,24 @@ func TestASIOSettings(t *testing.T) {
 		t.Error("a choice of outputs before the driver told it has more than two")
 	}
 
-	// A driver of six outputs offers three pairs; the settings keep the
-	// one chosen.
+	// A driver of three outputs has one pair: nothing to choose.
 	var mu sync.Mutex
-	x := app.Exclusive{On: true, Device: driver, Outputs: 6}
+	x := app.Exclusive{On: true, Device: driver, Outputs: 3}
 	playingASIO(t, func(*shell) app.Exclusive {
 		mu.Lock()
 		defer mu.Unlock()
 		return x
 	})
+	show(s, tt, "/settings/playback")
+	if tt.HasText(locales.AsioOutputs()) {
+		t.Error("a choice of outputs of a driver of one pair")
+	}
+
+	// A driver of six outputs offers three pairs; the settings keep the
+	// one chosen.
+	mu.Lock()
+	x = app.Exclusive{On: true, Device: driver, Outputs: 6}
+	mu.Unlock()
 	show(s, tt, "/settings/playback")
 	if !tt.HasText(locales.AsioOutputs()) || !tt.HasText(locales.AsioOutputsDescription("ASIO4ALL v2")) {
 		t.Fatalf("no choice of the driver's outputs: %q", tt.Texts())
@@ -231,3 +240,4 @@ func TestASIOTrackInfo(t *testing.T) {
 		}
 	}
 }
+

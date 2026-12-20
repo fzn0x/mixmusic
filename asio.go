@@ -186,7 +186,7 @@ func (s *shell) asioSettings(c *ui.Context, drivers []output.ASIODriver) {
 }
 
 // asioOutputsRow picks the two outputs of the ASIO driver chosen that
-// play, while it has more than two, as its output told, or plays other
+// play, while it has two pairs or more, as its output told, or plays other
 // than its first two: each pair from the first, and the pair chosen,
 // though the driver hasn't it, for its reason to show under the device.
 func (s *shell) asioOutputsRow(c *ui.Context) {
@@ -195,7 +195,7 @@ func (s *shell) asioOutputsRow(c *ui.Context) {
 		return
 	}
 	outputs := max(asioPlaying(s).Outputs, d.FirstOutput+2)
-	if outputs <= 2 {
+	if outputs < 4 {
 		return
 	}
 	var (

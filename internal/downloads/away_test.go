@@ -339,8 +339,9 @@ func TestAwayTakesNoCover(t *testing.T) {
 }
 
 // TestAskedWhileAwaySurvivesRestart keeps the tracks asked for while the
-// card is out, and the pause chosen meanwhile, on the device across a
-// restart, until the card is back (#1440).
+// card is out on the device across a restart, until the card is back,
+// whose index takes them over (#1440). Nothing else changes meanwhile: a
+// pause chosen then would have the index written all the same.
 func TestAskedWhileAwaySurvivesRestart(t *testing.T) {
 	root := t.TempDir()
 	card, pending := filepath.Join(root, "card"), filepath.Join(root, "data", "downloads-waiting.json")
@@ -357,15 +358,14 @@ func TestAskedWhileAwaySurvivesRestart(t *testing.T) {
 	m := Open(card, Options{Fetcher: &fetcher{}, Exists: true, Pending: pending})
 	m.Start()
 	m.Add([]media.Track{yt("mmmmmmmmmmm", "Asked while away")}, "best")
-	m.SetPaused(true)
 	m.Close() // Android ends MixMusic in the background
 	if _, err := os.Stat(pending); err != nil {
 		t.Fatalf("nothing kept what was asked for: %v", err)
 	}
 
 	m = open(t, card, Options{Fetcher: &fetcher{}, Exists: true, Pending: pending})
-	if k := kind(m, "yt:mmmmmmmmmmm"); k != Waiting || !m.Status().Paused {
-		t.Errorf("restarted with the card out, the track is %v, %+v", k, m.Status())
+	if k := kind(m, "yt:mmmmmmmmmmm"); k != Waiting {
+		t.Errorf("restarted with the card out, the track is %v", k)
 	}
 	if err := os.Rename(out, card); err != nil {
 		t.Fatal(err)
@@ -374,16 +374,74 @@ func TestAskedWhileAwaySurvivesRestart(t *testing.T) {
 	if k := kind(m, "yt:mmmmmmmmmmm"); k != Waiting {
 		t.Errorf("back, the track asked for while away is %v", k)
 	}
-	if _, ok := m.Lookup("yt:lllllllllll"); !ok || !m.Status().Paused {
+	if _, ok := m.Lookup("yt:lllllllllll"); !ok {
 		t.Errorf("back: %+v", m.Status())
 	}
-	m.Flush()
+	m.Close() // a quit, with the downloads held still
 	if _, err := os.Stat(pending); !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("what was asked for stays on the device: %v", err)
 	}
 	idx, _, _ := readIndex(card)
-	if idx.Tracks["yt:mmmmmmmmmmm"] == nil || !idx.Paused {
+	if idx.Tracks["yt:mmmmmmmmmmm"] == nil {
 		t.Errorf("the card's index lacks what was asked for: %+v", idx)
+	}
+}
+
+// TestAskedWhileAwayJoinsOnMount writes what was asked for while the card
+// was out to its index once it is back in, before the device's file of it
+// goes: a quit then, with the downloads held, as paused or offline, loses
+// nothing (#1440).
+func TestAskedWhileAwayJoinsOnMount(t *testing.T) {
+	root := t.TempDir()
+	card, pending := filepath.Join(root, "card"), filepath.Join(root, "data", "downloads-waiting.json")
+	if err := os.MkdirAll(card, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	m := Open(card, Options{Fetcher: &fetcher{}, Exists: true, Pending: pending})
+	m.SetAway(true)
+	m.Add([]media.Track{yt("ppppppppppp", "Asked while away")}, "best")
+	m.Flush() // as the save timer does
+	if _, err := os.Stat(pending); err != nil {
+		t.Fatalf("nothing kept what was asked for: %v", err)
+	}
+	m.SetAway(false)
+	if k := kind(m, "yt:ppppppppppp"); k != Waiting {
+		t.Errorf("back, the track asked for while away is %v", k)
+	}
+	m.Close()
+	idx, _, err := readIndex(card)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if idx.Tracks["yt:ppppppppppp"] == nil {
+		_, kept := os.Stat(pending)
+		t.Errorf("the card's index lacks the track asked for while away, and the device's file of it: %v", kept)
+	}
+}
+
+// TestPauseWhileAwaySurvivesRestart keeps the pause chosen while the card
+// is out across a restart, and writes it to the card's index once it's
+// back.
+func TestPauseWhileAwaySurvivesRestart(t *testing.T) {
+	root := t.TempDir()
+	card, pending := filepath.Join(root, "card"), filepath.Join(root, "data", "downloads-waiting.json")
+	m := Open(card, Options{Fetcher: &fetcher{}, Exists: true, Pending: pending})
+	m.SetPaused(true)
+	m.Close()
+	m = open(t, card, Options{Fetcher: &fetcher{}, Exists: true, Pending: pending})
+	if !m.Status().Paused {
+		t.Errorf("restarted with the card out: %+v", m.Status())
+	}
+	if err := os.MkdirAll(card, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	m.Reach()
+	m.Close()
+	if idx, _, _ := readIndex(card); !idx.Paused {
+		t.Errorf("the card's index isn't paused: %+v", idx)
+	}
+	if _, err := os.Stat(pending); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("the pause stays on the device: %v", err)
 	}
 }
 

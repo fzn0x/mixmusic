@@ -155,7 +155,9 @@ func (m *Manager) back(theirs *index) {
 	m.idx, m.err = x, nil
 	m.setHold(holdFolder, false, "", time.Time{})
 	m.setHold(holdPaused, x.Paused, "Paused", time.Time{})
-	if x != theirs || ours.PausedSet {
+	// What was asked for meanwhile is written to the folder's index, which
+	// takes it over from the device's file once it is.
+	if len(ours.Tracks) > 0 || len(ours.Collections) > 0 || ours.PausedSet {
 		m.changed()
 	} else {
 		m.publish()

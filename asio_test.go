@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -97,6 +98,8 @@ func TestASIOWhy(t *testing.T) {
 	}{
 		{&output.ASIOOutputs{First: 2, Outputs: 2}, locales.AsioNoOutputs(name, 3, 4) + fallback},
 		{output.ErrASIO32Bit, locales.Asio32Bit(name) + fallback},
+		{output.ErrASIOX64, locales.AsioX64(name) + fallback},
+		{fmt.Errorf("%w (HRESULT 0x800700C1)", output.ErrASIOX64), locales.AsioX64(name) + fallback},
 		{output.ErrASIOMissing, locales.AsioMissing(name) + fallback},
 		{output.ErrASIOFormat, locales.AsioFormat(name) + fallback},
 		{output.ErrASIOStalled, locales.AsioStopped(name) + fallback},

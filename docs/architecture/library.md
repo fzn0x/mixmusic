@@ -303,6 +303,63 @@
   which https alone prevents. Nextcloud's files are found at
   `remote.php/dav/files/<user>/`, else at `remote.php/webdav/`, which
   names no user, for a sign-in by another name than the user's ID.
+  The client of a share is of its kind (`shareClient`: Stat, List, Open,
+  Close), WebDAV's or SMB's, and the blocks of either's files are read
+  through `internal/blockfile` (a fetch of a range, 256 KiB blocks, the
+  last eight kept); `followShares` closes the client of a share that goes
+  or changes.
+- **SMB shares** (`internal/smb`, `smbClient` in
+  `internal/app/networkshares.go`, #925): an SMB 2 or 3 share, read by the
+  client of `github.com/oiweiwei/go-smb2.fork` (a fork of Hiroshi Ioka's
+  go-smb2, BSD-2), on a TCP connection MixMusic dials itself
+  (`netdial.Default`, port 445 unless the address names another), so the
+  system's SMB client never sees it: no path is statted, opened, mounted
+  or `net use`d, and the sign-in is NTLMv2 of the user, the domain and the
+  password typed alone, `Workstation` empty, `cifs/<host>` its SPN. The
+  settings keep `smb://host[:port]/share/path` (`smb.Parse` takes
+  `\\host\share\path` too, and refuses a user in it, empty parts, `.`
+  and `..`) and `guest` for a guest's. Each connection passes through the
+  guard (`smb.Guard`), which reads each frame of the server whole before
+  the library sees a byte of it, as the library's receiver, on a
+  goroutine of its own, would crash the app on a frame cut short or of a
+  compound's offset past its end (go-smb2's #98 and #101); it hands over
+  only frames of a whole header, SMB 2's magic or a transform header of
+  the session's ID and size, and refuses, closing the connection, what
+  would have the library encrypt without a key (the capability of
+  encryption with SMB 2, or with 3.1.1 of no cipher; a session or share
+  flag of encryption without a cipher) or decrypt before the session is
+  set up. Of the address its socket reached, never of a name looked up
+  before (`listenbrainz.LocalAddr`), it keeps the rules: off the local
+  network, the NEGOTIATE asks for SMB 3.1.1 alone, and its answer must be
+  of one SHA-512 preauthentication and one AES-128 cipher, else the
+  connection closes before a SESSION_SETUP, and so an NTLM response, is
+  written (`ErrUnencrypted`); after the sign-in, every frame written or
+  read must be encrypted, a plain one written is never sent, and a
+  user's on the local network must be signed. An answer in a dialect the
+  client didn't offer is refused, and the wildcard 0x02FF, which makes
+  the library ask again for 2.1 (it rewrites `Negotiator`, so each
+  connection has a `Dialer` of its own), is taken once, on the local
+  network. A user's session requires signing (the library then verifies
+  the last SESSION_SETUP answer) and asks for encryption; one the server
+  makes a guest's or an anonymous one is refused (`ErrGuestOnly`, the
+  folder's `ProblemRefused`). A guest's (`Config.Guest`) sends no
+  password, dials through `dialLocal`'s local addresses alone
+  (`dialGuest`, `ErrGuestOff`), and the guard refuses it off the local
+  network again. `smb.Client` keeps one session per share, dialled again
+  after a call broke it (once, for a session kept from before), closed
+  after 2 minutes idle; each call has 30 s, the library's decoding on the
+  caller's goroutine is recovered from, a listing is read in batches of
+  1024 up to 50,000 items, of names a share's files may have, so no `:`
+  of an alternate stream, and an item's ETag is its time of change and
+  size. A file opens a handle and reads it in blocks; a call that
+  outlives its deadline stops the handle's calls and drops it, for the
+  server to free with its session. Its errors are told by the guard's
+  reason first, then the server's NTSTATUS (`ErrRefused`, `ErrNoShare`,
+  `fs.ErrNotExist`), then the connection's (`ConnError`, a `net.Error`),
+  as the library's errors don't unwrap. An SMB file plays from its blocks
+  (`keepWhole`), its bytes read in order from its start kept for the
+  offline cache once they reach its end, under `stream.Long`. Off the
+  local network unencrypted is the folder's `ProblemUnencrypted`.
 - **`internal/downloads`** keeps the tracks the user downloads, apart from
   the offline cache: a folder of their audio (`audio/<video id>.webm`, or
   `.m4a` for a track YouTube has only in AAC) and covers (`art/`), with

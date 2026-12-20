@@ -241,3 +241,22 @@ func TestASIOTrackInfo(t *testing.T) {
 	}
 }
 
+// TestASIOLogoOnlyWithDrivers shows nothing of ASIO in Settings ›
+// Playback on a computer whose registry lists no ASIO driver, and none is
+// chosen: the logo shows where ASIO is set up, and nowhere else (#928).
+func TestASIOLogoOnlyWithDrivers(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = false
+	s := asioShell(t, func() []output.ASIODriver { return nil })
+	tt := testerOf(t, s, 1280, 6000)
+	show(s, tt, "/settings/playback")
+	settleASIO(t, s, tt)
+	for _, hidden := range []string{locales.AsioLogo(), locales.AsioNote(), locales.AsioTrademark(), locales.AsioOutputs()} {
+		if slices.Contains(tt.Texts(), hidden) {
+			t.Errorf("no ASIO driver, yet Settings shows %q", hidden)
+		}
+	}
+	if !slices.Contains(tt.Texts(), locales.ExclusiveTitle()) {
+		t.Errorf("no Exclusive mode: %q", tt.Texts())
+	}
+}

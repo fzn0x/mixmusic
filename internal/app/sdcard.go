@@ -132,8 +132,9 @@ func (a *App) cardChanged(root string, mounted bool) {
 		// A move from or to it stops, and takes back what it did.
 		a.stopMoveOn(root)
 		// The cache first: it lets go of the files it serves and writes
-		// there before the downloads forget which files are theirs.
-		if under(a.cache.Folder(), root) {
+		// there, and those it copies into the downloads there, before the
+		// downloads forget which files are theirs.
+		if under(a.cache.Folder(), root) || under(dl.Folder(), root) {
 			a.cache.SetAway(root, true)
 		}
 		if under(dl.Folder(), root) {

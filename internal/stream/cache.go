@@ -495,6 +495,10 @@ func (c *Cache) Take(videoID, dst string) (bool, error) {
 		c.Invalidate()
 		return true, nil
 	}
+	// The downloads on a card that ejects take nothing (SetAway).
+	if c.awayAt(dst) {
+		return true, errAway
+	}
 	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
 		return true, err
 	}
@@ -502,26 +506,42 @@ func (c *Cache) Take(videoID, dst string) (bool, error) {
 		c.Invalidate()
 		return true, nil
 	}
-	err := copyFile(path, dst)
+	err := c.copyFile(path, dst)
 	if err == nil {
 		c.Invalidate()
 	}
 	return true, err
 }
 
+// errAway is why the cache copies nothing to or from a folder whose
+// storage is away (SetAway).
+var errAway = errors.New("stream: the storage of the folder is away")
+
 // copyFile copies src to dst, through a file beside dst that takes its
-// name once whole.
-func copyFile(src, dst string) error {
+// name once whole. Both close once the storage either is on goes
+// (SetAway), as the downloads' SD card that ejects.
+func (c *Cache) copyFile(src, dst string) error {
 	in, err := os.Open(src)
 	if err != nil {
 		return err
 	}
 	defer in.Close()
+	forgetIn := c.keepOpen(in)
+	if forgetIn == nil {
+		return errAway
+	}
+	defer forgetIn()
 	out, err := os.CreateTemp(filepath.Dir(dst), "."+filepath.Base(dst)+".*.tmp")
 	if err != nil {
 		return err
 	}
 	defer os.Remove(out.Name()) // a no-op once renamed
+	forgetOut := c.keepOpen(out)
+	if forgetOut == nil {
+		out.Close()
+		return errAway
+	}
+	defer forgetOut()
 	if _, err := io.Copy(out, in); err != nil {
 		out.Close()
 		return err

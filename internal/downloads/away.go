@@ -9,6 +9,7 @@ package downloads
 
 import (
 	"errors"
+	"io"
 	"os"
 	"slices"
 	"time"
@@ -179,6 +180,40 @@ func (m *Manager) openServed(f *os.File) (done func()) {
 		m.serving = slices.DeleteFunc(m.serving, func(x *os.File) bool { return x == f })
 		m.mu.Unlock()
 	}
+}
+
+// OpenFile opens the downloaded audio of a video, as stream.Opener, for
+// Automix to measure it (#551): its file closes once the folder goes, as
+// those Serve has open do.
+func (m *Manager) OpenFile(videoID string) (io.ReadSeekCloser, bool) {
+	if m == nil {
+		return nil, false
+	}
+	path, ok := m.Snapshot().files[videoID]
+	if !ok {
+		return nil, false
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, false
+	}
+	done := m.openServed(f)
+	if done == nil {
+		f.Close()
+		return nil, false
+	}
+	return &servedFile{File: f, done: done}, true
+}
+
+// servedFile is a file OpenFile opened, which forgets it as it closes.
+type servedFile struct {
+	*os.File
+	done func()
+}
+
+func (f *servedFile) Close() error {
+	f.done()
+	return f.File.Close()
 }
 
 // closeServed closes the files Serve has open: their answers end, and the

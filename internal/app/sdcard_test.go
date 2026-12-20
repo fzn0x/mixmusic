@@ -352,3 +352,24 @@ func TestEjectStopsMove(t *testing.T) {
 		}
 	}
 }
+
+// TestEjectStopsCacheCopy has the offline cache, on this device, copy no
+// track into the downloads on a card that ejects (#1440).
+func TestEjectStopsCacheCopy(t *testing.T) {
+	a, f, root := cardApp(t)
+	d := &Downloads{a}
+	if _, err := d.MoveTo(context.Background(), d.Places()[1], nil); err != nil {
+		t.Fatal(err)
+	}
+	if !a.cache.Put("ccccccccccc", "audio/webm", []byte("cached here")) {
+		t.Fatal("the cache took nothing")
+	}
+	f.set(root, false)
+	dst := filepath.Join(d.Folder(), "audio", "ccccccccccc.webm")
+	if _, err := a.cache.Take("ccccccccccc", dst); err == nil {
+		t.Error("the cache handed a track to a card that ejects")
+	}
+	if _, err := os.Stat(dst); err == nil {
+		t.Error("the cache put a track on a card that ejects")
+	}
+}

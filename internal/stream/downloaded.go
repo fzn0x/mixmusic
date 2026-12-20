@@ -17,6 +17,13 @@ type Filed interface {
 	File(videoID string) (string, bool)
 }
 
+// Opener is a Store that opens the file it keeps a video's audio in, and
+// closes it once the storage it is on goes, as an SD card that ejects,
+// as the downloads do (#1440).
+type Opener interface {
+	OpenFile(videoID string) (io.ReadSeekCloser, bool)
+}
+
 // Downloaded returns a reader of the audio of a video that reads only
 // what is on this computer already: its download, the cache's copy, or
 // the bytes a Source open of it downloaded so far, more as they come. A
@@ -25,7 +32,11 @@ type Filed interface {
 // Automix measures the end of a song as it plays (#551). It fails with
 // ErrNotDownloaded when there is none of the audio.
 func (p *Proxy) Downloaded(videoID string) (io.ReadSeekCloser, error) {
-	if f, ok := p.Kept.(Filed); ok {
+	if o, ok := p.Kept.(Opener); ok {
+		if file, ok := o.OpenFile(videoID); ok {
+			return file, nil
+		}
+	} else if f, ok := p.Kept.(Filed); ok {
 		if path, ok := f.File(videoID); ok {
 			if file, err := os.Open(path); err == nil {
 				return file, nil
@@ -33,10 +44,8 @@ func (p *Proxy) Downloaded(videoID string) (io.ReadSeekCloser, error) {
 		}
 	}
 	if p.Cache != nil {
-		if path, _, ok := p.Cache.Find(videoID); ok {
-			if file, err := os.Open(path); err == nil {
-				return file, nil
-			}
+		if file, ok := p.Cache.openFile(videoID); ok {
+			return file, nil
 		}
 	}
 	p.mu.Lock()

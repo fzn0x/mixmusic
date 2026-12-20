@@ -286,3 +286,52 @@ func TestAwayServesNothing(t *testing.T) {
 		t.Error("a file of a card that ejects is served")
 	}
 }
+
+// TestAwayClosesOpenFile closes the file Automix reads a download from as
+// its card ejects, and opens none of a card away (#1440).
+func TestAwayClosesOpenFile(t *testing.T) {
+	m := open(t, t.TempDir(), Options{Fetcher: &fetcher{}})
+	m.Add([]media.Track{yt("jjjjjjjjjjj", "Measured")}, "best")
+	m.Start()
+	until(t, "the download", func() bool { return kind(m, "yt:jjjjjjjjjjj") == Done })
+	f, ok := m.OpenFile("jjjjjjjjjjj")
+	if !ok {
+		t.Fatal("the download doesn't open")
+	}
+	defer f.Close()
+	m.SetAway(true)
+	if _, err := f.Read(make([]byte, 16)); err == nil {
+		t.Error("a download's file stays open on a card that ejects")
+	}
+	if _, ok := m.OpenFile("jjjjjjjjjjj"); ok {
+		t.Error("a download opens on a card away")
+	}
+}
+
+// TestAwayTakesNoCover writes no cover on a card that ejects as it comes.
+func TestAwayTakesNoCover(t *testing.T) {
+	dir := t.TempDir()
+	asked, release := make(chan struct{}, 1), make(chan struct{})
+	art := func(ctx context.Context, url string) ([]byte, error) {
+		select {
+		case asked <- struct{}{}:
+		default:
+		}
+		select {
+		case <-release:
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
+		return []byte("\xff\xd8\xff\xe0 a cover"), nil
+	}
+	m := open(t, dir, Options{Fetcher: &fetcher{}, Art: art})
+	m.Add([]media.Track{yt("kkkkkkkkkkk", "Covered")}, "best")
+	m.Start()
+	<-asked
+	m.SetAway(true)
+	close(release)
+	m.Close()
+	if entries, _ := os.ReadDir(filepath.Join(dir, "art")); len(entries) != 0 {
+		t.Errorf("a cover went on a card that ejects: %v", entries)
+	}
+}

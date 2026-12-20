@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"testing"
 )
@@ -74,5 +75,41 @@ func TestCacheAway(t *testing.T) {
 	rec := httptest.NewRecorder()
 	if !c.Serve(rec, httptest.NewRequest("GET", "/yt/w3XzgjlKFjc", nil), "w3XzgjlKFjc") || !bytes.Equal(rec.Body.Bytes(), audio) {
 		t.Errorf("back, served %d bytes", rec.Body.Len())
+	}
+}
+
+// TestCacheAwayCopiesNothing copies no track into the downloads on a card
+// that ejects, and closes the file Automix reads of the cache there.
+func TestCacheAwayCopiesNothing(t *testing.T) {
+	card, other := t.TempDir(), t.TempDir()
+	c := NewCache(filepath.Join(other, "audio"), Unlimited)
+	if !c.Put("w3XzgjlKFjc", "audio/webm", []byte("audio")) {
+		t.Fatal("the cache took nothing")
+	}
+	c.SetAway(card, true)
+	dst := filepath.Join(card, "downloads", "audio", "w3XzgjlKFjc.webm")
+	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	// A copy, as from another drive than the card's.
+	if err := c.copyFile(filepath.Join(other, "audio", "w3XzgjlKFjc.webm"), dst); err == nil {
+		t.Error("copied a track to a card that ejects")
+	}
+	if _, err := os.Stat(dst); err == nil {
+		t.Error("the track is on the card")
+	}
+
+	m := NewCache(filepath.Join(card, "downloads", "audio"), Unlimited)
+	if !m.Put("aaaaaaaaaaa", "audio/webm", []byte("cached on the card")) {
+		t.Fatal("the cache took nothing")
+	}
+	f, ok := m.openFile("aaaaaaaaaaa")
+	if !ok {
+		t.Fatal("the cached track doesn't open")
+	}
+	defer f.Close()
+	m.SetAway(card, true)
+	if _, err := f.Read(make([]byte, 4)); err == nil {
+		t.Error("the cache's file stays open on a card that ejects")
 	}
 }

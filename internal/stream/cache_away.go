@@ -1,6 +1,7 @@
 package stream
 
 import (
+	"io"
 	"os"
 	"path/filepath"
 )
@@ -65,6 +66,36 @@ func (c *Cache) keepOpen(f *os.File) (forget func()) {
 		delete(c.open, f)
 		c.mu.Unlock()
 	}
+}
+
+// openFile opens the cached audio of a video, which closes once its
+// folder goes (SetAway).
+func (c *Cache) openFile(videoID string) (io.ReadSeekCloser, bool) {
+	path, _, ok := c.find(videoID)
+	if !ok {
+		return nil, false
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, false
+	}
+	forget := c.keepOpen(f)
+	if forget == nil {
+		f.Close()
+		return nil, false
+	}
+	return &keptFile{File: f, forget: forget}, true
+}
+
+// keptFile is a file the cache keeps open, which it forgets as it closes.
+type keptFile struct {
+	*os.File
+	forget func()
+}
+
+func (f *keptFile) Close() error {
+	f.forget()
+	return f.File.Close()
 }
 
 // underRoot reports whether path is root or in it, by their names alone:

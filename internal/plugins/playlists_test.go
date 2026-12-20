@@ -129,7 +129,9 @@ export default function activate(api) {
 }`})
 	h.enable("two")
 	imports := h.a.Services().Collection.Imports()
-	h.wait("the sources", func() bool { return len(imports.PlaylistPlugins()) == 1 })
+	// The plugin shows once its first source is in, before activate has
+	// gone on to register its command.
+	h.wait("the sources and the command", func() bool { return len(imports.PlaylistPlugins()) == 1 && len(h.Commands()) == 1 })
 	h.ui.mu.Lock()
 	changes := h.ui.changes
 	h.ui.mu.Unlock()

@@ -134,7 +134,8 @@ export default function activate(api) {
 	h.enable("two")
 	catalog := h.a.Services().Catalog
 	on := func(id string) bool { return catalog.PluginLyricsSourceName(settings.PluginLyricsKey("two", id)) != "" }
-	h.wait("the sources", func() bool { return on("one") && on("two") })
+	// The sources come in before activate goes on to register its command.
+	h.wait("the sources and the command", func() bool { return on("one") && on("two") && len(h.Commands()) == 1 })
 	order := catalog.LyricsSourceOrder(h.a.Services().Preferences.Get().Lyrics)
 	if n := len(order); n < 2 || order[n-2].Key != "two.one" || order[n-1].Key != "two.two" {
 		t.Errorf("the sources aren't last, in the order they came: %+v", order)

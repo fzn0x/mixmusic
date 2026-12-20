@@ -185,7 +185,10 @@ does.
 - **What it says.** Beside the problems of any network folder, **Add**
   says when the address isn't an SMB share's, when the server has no
   share or folder of its name, or doesn't answer as an SMB 2 or 3 server,
-  as one of SMB 1 alone, which MixMusic doesn't read.
+  as one of SMB 1 alone, which MixMusic doesn't read. For a guest, it
+  says when the server **lets no guest in**, as the folder and a track
+  that plays say too, once a server stops letting guests in: read the
+  share with a user name and a password then.
 
 ## Leave things out
 

@@ -25,8 +25,10 @@ type Backup interface {
 
 // Storage is the removable storage of an Android phone or tablet: its SD
 // card, or a USB drive, where the app keeps files in a folder of its own,
-// which needs no permission, no other app reads, and the app's removal
-// deletes, as Context.getExternalFilesDirs gives it.
+// which needs no permission and the app's removal deletes, as
+// Context.getExternalFilesDirs gives it. Android 11 and later keep other
+// apps out of it; on 8 to 10 an app allowed to read the shared storage
+// reads it too.
 //
 //mygo:native
 type Storage interface {

@@ -3,10 +3,11 @@ package app
 // Downloads on an SD card (#1440): an Android phone or tablet keeps them in
 // MixMusic's own storage at first, and the user may keep them instead on
 // its SD card, or a USB drive, in the folder Android gives the app there
-// (internal/phonefiles): no permission, no other app reads it, and the
-// app's removal deletes it. They move as a computer's do to another
-// folder, with the offline cache while it's merged with them, and the
-// settings keep the card's folder as DownloadsFolder.
+// (internal/phonefiles): it needs no permission, Android 11 and later keep
+// other apps out of it, and the app's removal deletes it. They move as a
+// computer's do to another folder, with the offline cache while it's
+// merged with them, and the settings keep the card's folder as
+// DownloadsFolder.
 //
 // A card that goes, ejected, taken out or not mounted yet as the phone
 // starts, holds the downloads, and deletes nothing: they come back with it

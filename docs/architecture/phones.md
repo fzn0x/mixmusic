@@ -174,25 +174,42 @@ On a phone, MixMusic starts without what belongs to computers (#885):
   `internal/app/sdcard.go`): `internal/phonefiles`'s Kotlin (`Storage`)
   lists the removable volumes mounted, each with the app's own folder
   there (`Context.getExternalFilesDirs`, which needs no permission, makes
-  the folder, and goes with the app), its name (`StorageVolume`) and its
-  free space, and tells of the media broadcasts (mounted, eject,
-  unmounted, removed). Settings › Playback › Downloads shows **Keep
-  downloads on** while a card is in, or holds them (`Downloads.Places`):
-  this device or each card, with no path. `Downloads.MoveTo` checks the
-  room first (the downloads, the cache merged with them, and 64 MB more),
-  writes a `.nomedia` in the card's folder, and moves them with
-  `downloads.Manager.Move`; the settings keep the card's folder as
-  `DownloadsFolder`, device-local in backups. An eject comes before
-  Android unmounts the card, and ends an app that keeps files open there:
+  the folder, and goes with the app; Android 11 and later keep other apps
+  out of it, while on 8 to 10 an app allowed to read the shared storage
+  reads it too), its name (`StorageVolume`) and its free space, and tells
+  of the media broadcasts (mounted, eject, unmounted, removed). Settings ›
+  Playback › Downloads shows **Keep downloads on** while a card is in, or
+  holds them (`Downloads.Places`): this device or each card, with no
+  path. `Downloads.MoveTo` checks the room first (the downloads, the cache
+  merged with them, and 64 MB more), writes a `.nomedia` in the card's
+  folder, and moves them with `downloads.Manager.Move`, which an eject of
+  the card it moves from or to stops and takes back (`watchCardMove`);
+  the settings keep the card's folder as `DownloadsFolder`, device-local
+  in backups.
+- The eject: vold, as it unmounts a card, sends SIGINT to each process
+  with a file open there (`KillProcessesUsingPath`), then SIGTERM 5
+  seconds later, and apps hear of the eject after it began. MyGo quits on
+  SIGINT, so Android ignores it (`unmountsignal_android.go`), and the
+  eject (`cardChanged`, on the main thread) reads and writes nothing on
+  the card: the move stops, `stream.Cache.SetAway` closes what the cache
+  serves, writes and copies there and stops reading it, and
   `downloads.Manager.SetAway` holds the downloads, forgets what the folder
-  holds without deleting it, and closes the files it serves, and
-  `stream.Cache.SetAway` those the merged cache serves and writes. A
-  mount, a resume and the start check again (`Reach`): a card that mounts
-  after MixMusic started, as some seconds after the phone does, brings
-  them back, its index joined by what was asked for meanwhile. On a
-  phone, a folder that can't be reached is said as the SD card that isn't
-  in (`downloadsHoldCardOut`). iPhones and iPads have no card: Swift's
-  `makeStorage` is unsupported, and no row shows.
+  holds without deleting it, closes the files `Serve` and Automix's
+  reader have open, and keeps what changed since its index was written
+  to write once the card is back. While the index is unknown, every file
+  in the folder counts as a download's, so a cache merged with them
+  prunes none. A mount, a resume and the start check again (`Reach`),
+  beside the main thread: a card that mounts after MixMusic started, as
+  some seconds after the phone does, brings them back. Tracks asked for,
+  and a pause chosen, while the card is out wait on the device
+  (`downloads-waiting.json` in the data folder, `Options.Pending`), across
+  a restart too, and join the card's index once it's back. On a phone, a
+  folder other than its own that can't be reached is said as the SD card
+  or USB drive that isn't in (`downloadsHoldCardOut`, `Status.Chosen`),
+  and an index that can't be read without its path. An automatic backup
+  made while the card is out lists no downloads. iPhones and iPads have
+  no card: Swift's `makeStorage` is unsupported, and no row shows. Live
+  checks of the eject on a phone are still to do.
 
 MyGo's single instance lock takes a Unix socket in the temporary folder,
 with a lock file beside it. Android's is the app's cache, where it works as

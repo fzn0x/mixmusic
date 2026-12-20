@@ -40,4 +40,7 @@ func TestASIOHiddenElsewhere(t *testing.T) {
 	if len(asioChoices(testDrivers, true, chosen, true)) != 0 {
 		t.Error("a build without ASIO offers ASIO drivers")
 	}
+	if got := asioWhy("ASIO4ALL v2", output.ErrASIO32Bit); got != "" {
+		t.Errorf("a build without ASIO says why a driver can't play: %q", got)
+	}
 }

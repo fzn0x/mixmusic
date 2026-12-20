@@ -56,13 +56,19 @@ func exclusiveStatus(x app.Exclusive) string {
 // On Android, its mixer plays to a USB DAC, as the device has no
 // bit-perfect format for it, or Android declined it (#1198). On Windows,
 // an ASIO driver can't play, and the system's default device does in its
-// place (#928).
+// place (#928); "" for a driver's ID in a build that plays through none.
 func exclusiveWhy(name string, err error, asked int) string {
 	if asked <= 0 {
 		asked = output.Rate
 	}
-	if why := asioWhy(name, err); why != "" {
+	switch why := asioWhy(name, err); {
+	case why != "":
 		return why
+	case errors.Is(err, output.ErrASIOUnavailable):
+		// A build that plays through no ASIO driver takes a driver's ID
+		// chosen, as from a computer that does, for a device that isn't
+		// there: the output device's own words tell it.
+		return ""
 	}
 	var (
 		server *output.SoundServer

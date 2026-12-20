@@ -83,6 +83,9 @@ func TestASIOChoices(t *testing.T) {
 // system's default device plays in its place; errors not of a driver's
 // are exclusive mode's (#928).
 func TestASIOWhy(t *testing.T) {
+	if !settings.ASIODrivers {
+		t.Skip("this build plays through no ASIO driver")
+	}
 	const name = "Interface"
 	fallback := " " + locales.AsioFallback()
 	failure := &output.ASIOFailure{Call: "init", Message: "no device"}
@@ -173,5 +176,15 @@ func TestASIOButtonLabel(t *testing.T) {
 	}
 	if got := outputButtonLabel(settings.OutputDevice{ID: "dac", Name: "USB DAC"}, true); got != locales.OutputChoiceButtonFallback("USB DAC") {
 		t.Errorf("a DAC unplugged: %q", got)
+	}
+}
+
+// TestASIOWhyOfAnotherBuild says nothing of why a driver's ID chosen, as
+// from a computer that plays through ASIO drivers, plays on the default
+// device in a build that plays through none: it's a device that isn't
+// there, which Output device's own words tell (#928).
+func TestASIOWhyOfAnotherBuild(t *testing.T) {
+	if got := exclusiveWhy("Interface", output.ErrASIOUnavailable, 44100); got != "" {
+		t.Errorf("a build without ASIO: %q", got)
 	}
 }

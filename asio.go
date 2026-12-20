@@ -129,8 +129,13 @@ func asioDetail(err error) string {
 
 // asioWhy tells why MixMusic plays on the system's default device in place
 // of the ASIO driver of the name, err as the output said it, and that it
-// does: "" for an error not of a driver's.
+// does: "" for an error not of a driver's, and in a build that plays
+// through none, whose stream takes a driver's ID for a device that isn't
+// there.
 func asioWhy(name string, err error) string {
+	if !settings.ASIODrivers {
+		return ""
+	}
 	var (
 		few     *output.ASIOOutputs
 		failure *output.ASIOFailure

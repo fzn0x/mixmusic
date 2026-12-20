@@ -496,8 +496,11 @@ func contentRange(h string) (from, size int64, ok bool) {
 	return from, size, err == nil
 }
 
-// sniff tells the content type of audio by its first bytes, as the offline
+// Sniff tells the content type of audio by its first bytes, as the offline
 // cache names its files: "" for a kind it doesn't keep.
+func Sniff(b []byte) string { return sniff(b) }
+
+// sniff is Sniff.
 func sniff(b []byte) string {
 	switch {
 	case len(b) >= 4 && string(b[:4]) == "fLaC":

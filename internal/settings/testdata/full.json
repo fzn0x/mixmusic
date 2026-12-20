@@ -399,6 +399,12 @@
       "kind": "nextcloud",
       "address": "https://cloud.example.com/remote.php/dav/files/alice/",
       "user": "alice"
+    },
+    {
+      "id": "fedcba9876543210",
+      "kind": "smb",
+      "address": "smb://nas.local/music",
+      "guest": true
     }
   ],
   "leftOutFolders": [

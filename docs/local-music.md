@@ -66,8 +66,9 @@ in base64, so that they name the same files after a restart.
 
 A folder of music on a server, as a NAS's, can be added without your
 system mounting it: **add a network folder**, beside add a folder in
-Settings › Playback › Music on this computer, takes a WebDAV folder, or
-your files on a Nextcloud server. Type:
+Settings › Playback › Music on this computer, takes a WebDAV folder, your
+files on a Nextcloud server, or a folder of an SMB share, as a NAS's or a
+computer's shared folder. Type:
 
 - **Address**: the WebDAV folder's, as `https://nas.example.com/dav/music`,
   or for Nextcloud its own address, as `https://cloud.example.com`, where
@@ -75,9 +76,13 @@ your files on a Nextcloud server. Type:
   address Nextcloud documents, or, where you sign in by another name than
   your user ID, as an email, at its older `remote.php/webdav/`.
   Nextcloud's own pages, as
-  `https://cloud.example.com/index.php/apps/files`, work too.
+  `https://cloud.example.com/index.php/apps/files`, work too. For SMB, the
+  share's, as `smb://nas/music`, or `smb://nas/music/Albums` for a folder
+  in it, or as Windows' Explorer copies it, `\\nas\music`; a port other
+  than 445 goes after the server's name, as `smb://nas:4450/music`.
 - **User name** and **Password**. Nextcloud asks apps other than its own
   to sign in with an app password: make one in its Settings › Security.
+  An SMB share's user may name its domain, as `WORKGROUP\alice`.
 
 **Add** checks the folder first, and says why it can't read it: the
 server doesn't answer, it refuses the user name or the password, its
@@ -134,8 +139,56 @@ doesn't work on them: Show in Explorer, editing their tags, writing their
 loudness, measuring it (their ReplayGain or R128 tags still count), casting
 them, exporting them, a copy of a song standing in for another, or
 playing in place of a stream that fails. A network folder is a computer's
-alone: phones and tablets read their own folder of music. SMB shares, as
-`smb://`, aren't read yet: mount them, and add the folder.
+alone: phones and tablets read their own folder of music.
+
+### SMB shares
+
+MixMusic reads an SMB share itself, over SMB 2 or 3: your system's own
+client never opens it, so a share added here needs nothing mounted or
+mapped, and MixMusic signs in with the user name and the password you
+type alone, never as the account you're signed in to the computer with.
+Each SMB file is read in parts, as a scan or the player asks for them,
+and one played whole goes into the offline cache as a WebDAV folder's
+does.
+
+- **Signed, and encrypted where the server can.** A sign-in with a
+  password is always signed, so that what the server answers can't be
+  changed on the way, and MixMusic asks the server to encrypt. On your
+  local network, a server that doesn't encrypt, as an older NAS of SMB 2,
+  is still read, signed: anyone on the network could read the names and
+  the music that pass. Off your local network, as through a VPN, MixMusic
+  reads only a server that offers SMB 3.1.1 with encryption, and it checks
+  that before it sends the sign-in; otherwise the folder says
+  **doesn't offer SMB 3.1.1 with encryption**. It checks the address each
+  connection reaches, so a laptop taken elsewhere reads no share there
+  unencrypted.
+- **The sign-in.** SMB signs in with NTLMv2, whose exchange isn't
+  encrypted, even with a server that encrypts what follows: anyone on the
+  network can watch it, as with the computer's own client, and a weak
+  password could be guessed from it, so give the share a strong one. It
+  goes to whatever answers to the server's name: on another network, as a
+  café's or a hotel's, a device that answers to the name of your NAS, at
+  an address of that network, or one that offers SMB 3.1.1 with
+  encryption, could still receive your user name and that answer. The
+  server's IP address in place of its name stops only a device that
+  answers to the name: on a network that uses the same addresses as
+  yours, as many do, a device there can take that address too. Where that
+  matters, read the share as a guest, or reach it through a VPN, with
+  your network on addresses the networks you join don't use.
+- **A guest.** **Sign in as a guest**, shown for an SMB address, reads a
+  share that asks for no password, with no user name or password typed,
+  and keeps none. A guest's connection can be neither signed nor
+  encrypted, so MixMusic makes one only to a server on your local network.
+  A sign-in with your user name that the server turns into a guest's, as
+  some servers do with a wrong password, is refused rather than read as a
+  guest: check the user name and the password, or switch the guest on.
+- **What it says.** Beside the problems of any network folder, **Add**
+  says when the address isn't an SMB share's, when the server has no
+  share or folder of its name, or doesn't answer as an SMB 2 or 3 server,
+  as one of SMB 1 alone, which MixMusic doesn't read. For a guest, it
+  says when the server **lets no guest in**, as the folder and a track
+  that plays say too, once a server stops letting guests in: read the
+  share with a user name and a password then.
 
 ## Leave things out
 

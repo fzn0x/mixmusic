@@ -35,6 +35,12 @@ of its own.
   engine in Go, a fork of goja with ES modules, which each plugin runs in.
   It builds on [goja](https://github.com/dop251/goja) by Dmitry Panov and
   [otto](https://github.com/robertkrimen/otto) by Robert Krimen.
+- **[go-smb2](https://github.com/hirochachacha/go-smb2)**, by Hiroshi
+  Ioka, in [oiweiwei's fork](https://github.com/oiweiwei/go-smb2.fork),
+  the SMB 2 and 3 client in Go that reads the network folders of SMB, with
+  [ber](https://github.com/geoffgarside/ber), which reads its sign-in's
+  ASN.1, and [golang.org/x/crypto](https://pkg.go.dev/golang.org/x/crypto),
+  whose MD4 its NTLM sign-in takes.
 - The modules these depend on, listed in [go.mod](../go.mod), among them
   [go-text/typesetting](https://github.com/go-text/typesetting), which
   shapes MyGo's text, and [regexp2](https://github.com/dlclark/regexp2),

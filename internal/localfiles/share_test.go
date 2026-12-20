@@ -443,7 +443,8 @@ func TestShareRefusedHeld(t *testing.T) {
 		t.Errorf("the share given again: %+v, asked %d times", f, again.calls.Load())
 	}
 
-	for err, want := range map[error]string{ErrShareCertificate: ProblemCertificate, ErrShareRedirect: ProblemRedirect, ErrSharePlain: ProblemPlain} {
+	for err, want := range map[error]string{ErrShareCertificate: ProblemCertificate, ErrShareRedirect: ProblemRedirect, ErrSharePlain: ProblemPlain,
+		ErrShareUnencrypted: ProblemUnencrypted, ErrShareGuestRefused: ProblemGuestRefused} {
 		again.fail(errors.Join(err, errors.New("detail")))
 		ti.scan(t, root)
 		if f := folderOf(ti.Status(), root); f.Problem != want {

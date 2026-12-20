@@ -8,25 +8,31 @@ import (
 
 // NetworkShare is a folder of music on a server that MixMusic reads over
 // the network (#925), of Settings › Playback › Music on this computer: a
-// WebDAV folder, as a Nextcloud's files. Its password is kept in the
-// system's credential store, by its ID, never here.
+// WebDAV folder, as a Nextcloud's files, or a folder of an SMB share. Its
+// password is kept in the system's credential store, by its ID, never
+// here.
 type NetworkShare struct {
 	// ID tells the share apart, at random: the paths of its files and the
 	// key of its password name it.
 	ID string `json:"id"`
-	// Kind is ShareWebDAV, or ShareNextcloud for a Nextcloud's files.
+	// Kind is ShareWebDAV, ShareNextcloud for a Nextcloud's files, or
+	// ShareSMB.
 	Kind string `json:"kind"`
 	// Address is the WebDAV address of its folder: of https, or of http
-	// on the local network.
+	// on the local network; or an SMB one, smb://host/share/path.
 	Address string `json:"address"`
 	// User is the user name it signs in as, "" for none.
 	User string `json:"user,omitempty"`
+	// Guest is set of an SMB share read as a guest, of no password, which
+	// only one on the local network is.
+	Guest bool `json:"guest,omitempty"`
 }
 
 // The kinds of network shares.
 const (
 	ShareWebDAV    = "webdav"
 	ShareNextcloud = "nextcloud"
+	ShareSMB       = "smb"
 )
 
 // maxNetworkShares bounds the shares, well past what a hand adds.
@@ -65,19 +71,29 @@ func (n NetworkShare) Host() string {
 	return n.Address
 }
 
-// cleanShares is shares each of a valid ID, once, of a kind it knows and
-// an address of http or https, at most maxNetworkShares of them.
+// cleanShares is shares each of a valid ID, once, of an address of http
+// or https, or of SMB's, of a share named, and of the kind its address
+// is: at most maxNetworkShares of them. A guest's is of SMB alone.
 func cleanShares(shares []NetworkShare) []NetworkShare {
 	out := []NetworkShare{}
 	seen := map[string]bool{}
 	for _, n := range shares {
 		u, err := url.Parse(n.Address)
 		if !shareIDRe.MatchString(n.ID) || seen[n.ID] || err != nil || u.Host == "" || u.User != nil ||
-			u.Scheme != "https" && u.Scheme != "http" || len(out) == maxNetworkShares {
+			u.Scheme != "https" && u.Scheme != "http" && u.Scheme != "smb" || len(out) == maxNetworkShares {
 			continue
 		}
-		if n.Kind != ShareNextcloud {
+		switch {
+		case u.Scheme == "smb":
+			if share, _, _ := strings.Cut(strings.TrimPrefix(u.Path, "/"), "/"); share == "" {
+				continue
+			}
+			n.Kind = ShareSMB
+		case n.Kind != ShareNextcloud:
 			n.Kind = ShareWebDAV
+		}
+		if n.Kind != ShareSMB {
+			n.Guest = false
 		}
 		seen[n.ID] = true
 		out = append(out, n)

@@ -19,6 +19,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/romaji"
 	"github.com/fzn0x/mixmusic/internal/romanize"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/internal/smb"
 	"github.com/fzn0x/mixmusic/internal/sponsorblock"
 	"github.com/fzn0x/mixmusic/internal/spotify"
 	"github.com/fzn0x/mixmusic/internal/tools"
@@ -162,6 +163,7 @@ func (s *System) Notices() []Notice {
 		{Name: "pinyin-data and phrase-pinyin-data, the readings of Chinese characters and words in pinyin", Text: romanize.PinyinLicense},
 		{Name: "kagome, which reads the kanji of Japanese lyrics for their romaji", Text: romaji.License},
 		{Name: "The IPA dictionary (mecab-ipadic), which romaji downloads the first time it's turned on", Text: romaji.DictionaryNotice},
+		{Name: "go-smb2, which reads network folders over SMB", Text: smb.License},
 	})
 }
 

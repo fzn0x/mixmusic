@@ -1,18 +1,21 @@
 package app
 
 // The network shares of the music folders (#925): a folder of music on a
-// WebDAV server, as a NAS's, or the user's files on a Nextcloud server,
-// which the library reads over the network without the system mounting
-// it, as Settings › Playback › Music on this computer adds them. The
-// settings keep each share's ID, kind, address and user; its password is
-// kept in the system's credential store under network-share-<id>, as the
-// other sign-ins are, read once a scan first needs it, and a password
-// changed rewrites that secret alone. Plain http goes only to a server on
-// the local network, as each connection to it is made. The index reads each share as a music folder of its
-// own (localfiles/share.go), on the timer of the folders on a network
-// drive (localnetwork.go); its tracks play in the engine from the share,
-// and from the offline cache once played whole (shareplay.go). Phones
-// read their own folder of music alone: a share is a computer's.
+// WebDAV server, as a NAS's, the user's files on a Nextcloud server, or a
+// folder of an SMB share, which the library reads over the network without
+// the system mounting it, as Settings › Playback › Music on this computer
+// adds them. The settings keep each share's ID, kind, address and user,
+// and whether an SMB share is read as a guest; its password is kept in the
+// system's credential store under network-share-<id>, as the other
+// sign-ins are, read once a scan first needs it, and a password changed
+// rewrites that secret alone; a guest's keeps none. Plain http goes only to
+// a server on the local network, as each connection to it is made; SMB
+// unencrypted, and a guest's, likewise (internal/smb). The index reads each
+// share as a music folder of its own (localfiles/share.go), on the timer
+// of the folders on a network drive (localnetwork.go); its tracks play in
+// the engine from the share, and from the offline cache once played whole
+// (shareplay.go). Phones read their own folder of music alone: a share is
+// a computer's.
 
 import (
 	"context"
@@ -20,6 +23,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"io"
+	"io/fs"
 	"log"
 	"net"
 	"net/http"
@@ -32,10 +36,12 @@ import (
 
 	"github.com/egoist/mygo"
 
+	"github.com/fzn0x/mixmusic/internal/blockfile"
 	"github.com/fzn0x/mixmusic/internal/listenbrainz"
 	"github.com/fzn0x/mixmusic/internal/localfiles"
 	"github.com/fzn0x/mixmusic/internal/netdial"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/internal/smb"
 	"github.com/fzn0x/mixmusic/internal/webdav"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -50,10 +56,12 @@ type shareState struct {
 	mu    sync.Mutex
 	conns map[string]*shareConn
 	// resolve stands in for the system's resolver, which tells whether
-	// an address of plain http is on the local network, and transport
-	// makes the requests of https: tests give their own.
+	// an address of plain http is on the local network, transport makes
+	// the requests of https, and smb makes the client of an SMB share, as
+	// smb.New does: tests give their own.
 	resolve   listenbrainz.Resolver
 	transport http.RoundTripper
+	smb       func(cfg smb.Config) (shareClient, error)
 }
 
 // shareTransport makes the requests of the share at address. One of plain
@@ -146,33 +154,165 @@ type shareConn struct {
 	a     *App
 	share settings.NetworkShare
 
-	mu  sync.Mutex
-	dav *webdav.Client
+	mu sync.Mutex
+	cl shareClient
+	// closed is set once the connection closed, as its share went or
+	// changed: it makes no client after.
+	closed bool
 	// lan is set once it's known whether the share's host is of the local
 	// network, as local is.
 	lan, local bool
+}
+
+// shareClient is the client of a share's server, of its kind: the index's
+// calls of a share (localfiles.Share), and Close, which ends its
+// connections.
+type shareClient interface {
+	Stat(ctx context.Context, p string) (localfiles.RemoteFile, error)
+	List(ctx context.Context, p string) ([]localfiles.RemoteFile, error)
+	Open(ctx context.Context, p string, size int64) (*blockfile.File, error)
+	Close() error
+}
+
+// davClient is the client of a WebDAV share.
+type davClient struct{ dav *webdav.Client }
+
+func (d davClient) Stat(ctx context.Context, p string) (localfiles.RemoteFile, error) {
+	it, err := d.dav.Stat(ctx, p)
+	return remoteOf(it), err
+}
+
+func (d davClient) List(ctx context.Context, p string) ([]localfiles.RemoteFile, error) {
+	items, err := d.dav.List(ctx, p)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]localfiles.RemoteFile, len(items))
+	for i, it := range items {
+		out[i] = remoteOf(it)
+	}
+	return out, nil
+}
+
+func (d davClient) Open(ctx context.Context, p string, size int64) (*blockfile.File, error) {
+	return d.dav.Open(ctx, p, size)
+}
+
+func (d davClient) Close() error {
+	d.dav.HTTP().CloseIdleConnections()
+	return nil
+}
+
+// newShareClient is the client of the share n, of its kind, signed in
+// with password: an SMB share's dials the server as the settings dial,
+// but a guest's, which dials addresses of the local network alone.
+func (a *App) newShareClient(n settings.NetworkShare, password string) (shareClient, error) {
+	if n.Kind != settings.ShareSMB {
+		dav, err := webdav.New(n.Address, n.User, password, a.shareTransport(n.Address))
+		if err != nil {
+			return nil, err
+		}
+		return davClient{dav}, nil
+	}
+	addr, err := smb.Parse(n.Address)
+	if err != nil {
+		return nil, err
+	}
+	cfg := smb.Config{Address: addr, User: n.User, Password: password, Guest: n.Guest, Dial: netdial.Default.DialContext}
+	if n.Guest {
+		cfg.Password, cfg.Dial = "", a.dialGuest
+	}
+	if a.shares.smb != nil {
+		return a.shares.smb(cfg)
+	}
+	c, err := smb.New(cfg)
+	if err != nil {
+		return nil, err
+	}
+	return smbClient{c}, nil
+}
+
+// dialGuest connects to address, of a guest's SMB share, at its addresses
+// of the local network alone, as dialLocal does.
+func (a *App) dialGuest(ctx context.Context, network, address string) (net.Conn, error) {
+	c, err := a.dialLocal(ctx, network, address)
+	if errors.Is(err, errSharePlain) {
+		return nil, smb.ErrGuestOff
+	}
+	return c, err
+}
+
+// smbClient is the client of an SMB share.
+type smbClient struct{ c *smb.Client }
+
+func (s smbClient) Stat(ctx context.Context, p string) (localfiles.RemoteFile, error) {
+	it, err := s.c.Stat(ctx, p)
+	return smbRemote(it), err
+}
+
+func (s smbClient) List(ctx context.Context, p string) ([]localfiles.RemoteFile, error) {
+	items, err := s.c.List(ctx, p)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]localfiles.RemoteFile, len(items))
+	for i, it := range items {
+		out[i] = smbRemote(it)
+	}
+	return out, nil
+}
+
+func (s smbClient) Open(ctx context.Context, p string, size int64) (*blockfile.File, error) {
+	return s.c.Open(ctx, p, size)
+}
+
+func (s smbClient) Close() error { return s.c.Close() }
+
+// smbRemote is it as the index has the items of a share.
+func smbRemote(it smb.Item) localfiles.RemoteFile {
+	return localfiles.RemoteFile{Path: it.Path, Dir: it.Dir, Size: it.Size, Modified: it.Modified, ETag: it.ETag}
 }
 
 // client is the share's client: made of its password, once the
 // credential store gives it, without one when it keeps none, which the
 // server then refuses. One of plain http dials the local network alone
 // (shareTransport).
-func (c *shareConn) client(ctx context.Context) (*webdav.Client, error) {
+func (c *shareConn) client(ctx context.Context) (shareClient, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if c.dav != nil {
-		return c.dav, nil
+	if c.closed {
+		return nil, errShareClosed
 	}
-	kept, err := c.a.shareStore(c.share.ID).Load()
-	if err != nil && !errors.Is(err, mygo.ErrSecretNotFound) {
-		return nil, err
+	if c.cl != nil {
+		return c.cl, nil
 	}
-	dav, err := webdav.New(c.share.Address, c.share.User, kept.Password, c.a.shareTransport(c.share.Address))
+	password := ""
+	if !c.share.Guest {
+		kept, err := c.a.shareStore(c.share.ID).Load()
+		if err != nil && !errors.Is(err, mygo.ErrSecretNotFound) {
+			return nil, err
+		}
+		password = kept.Password
+	}
+	cl, err := c.a.newShareClient(c.share, password)
 	if err != nil {
 		return nil, err
 	}
-	c.dav = dav
-	return dav, nil
+	c.cl = cl
+	return cl, nil
+}
+
+// close ends the connections of the share's client, as the share goes or
+// another connection takes its place: a walk of it under way makes none
+// again.
+func (c *shareConn) close() {
+	c.mu.Lock()
+	cl := c.cl
+	c.cl, c.closed = nil, true
+	c.mu.Unlock()
+	if cl != nil {
+		cl.Close()
+	}
 }
 
 // onLAN reports whether the share's host is of the local network, as a
@@ -198,45 +338,41 @@ func plainShare(address string) bool { return strings.HasPrefix(strings.ToLower(
 // The share's calls, as the index makes them (localfiles.Share).
 
 func (c *shareConn) Stat(ctx context.Context, p string) (localfiles.RemoteFile, error) {
-	dav, err := c.client(ctx)
+	cl, err := c.client(ctx)
 	if err != nil {
 		return localfiles.RemoteFile{}, err
 	}
-	it, err := dav.Stat(ctx, p)
-	return remoteOf(it), shareErr(err)
+	it, err := cl.Stat(ctx, p)
+	return it, shareErr(err)
 }
 
 func (c *shareConn) List(ctx context.Context, p string) ([]localfiles.RemoteFile, error) {
-	dav, err := c.client(ctx)
+	cl, err := c.client(ctx)
 	if err != nil {
 		return nil, err
 	}
-	items, err := dav.List(ctx, p)
+	items, err := cl.List(ctx, p)
 	if err != nil {
 		return nil, shareErr(err)
 	}
-	out := make([]localfiles.RemoteFile, len(items))
-	for i, it := range items {
-		out[i] = remoteOf(it)
-	}
-	return out, nil
+	return items, nil
 }
 
 func (c *shareConn) Open(ctx context.Context, p string, size int64) (io.ReadSeekCloser, error) {
-	dav, err := c.client(ctx)
+	cl, err := c.client(ctx)
 	if err != nil {
 		return nil, err
 	}
-	f, err := dav.Open(ctx, p, size)
+	f, err := cl.Open(ctx, p, size)
 	if err != nil {
-		return nil, err
+		return nil, shareErr(err)
 	}
 	return refusals{f}, nil
 }
 
 // refusals is a file of a share whose reads tell a refused sign-in as the
 // index knows it.
-type refusals struct{ *webdav.File }
+type refusals struct{ *blockfile.File }
 
 func (r refusals) Read(b []byte) (int, error) {
 	n, err := r.File.Read(b)
@@ -249,12 +385,17 @@ func remoteOf(it webdav.Item) localfiles.RemoteFile {
 }
 
 // shareErr is err, of a share's client, as the index tells the problems
-// of its folder: a refused sign-in, an untrusted certificate, a redirect
-// not followed; plain http off the local network is the index's own.
+// of its folder: a refused sign-in, as of a user let in as a guest, an
+// untrusted certificate, a redirect not followed, SMB unencrypted off the
+// local network; plain http off the local network is the index's own.
 func shareErr(err error) error {
 	switch {
-	case errors.Is(err, webdav.ErrRefused):
+	case errors.Is(err, webdav.ErrRefused), errors.Is(err, smb.ErrRefused), errors.Is(err, smb.ErrGuestOnly):
 		return errors.Join(localfiles.ErrShareRefused, err)
+	case errors.Is(err, smb.ErrUnencrypted):
+		return errors.Join(localfiles.ErrShareUnencrypted, err)
+	case errors.Is(err, smb.ErrGuestRefused):
+		return errors.Join(localfiles.ErrShareGuestRefused, err)
 	case errors.Is(err, webdav.ErrCertificate):
 		return errors.Join(localfiles.ErrShareCertificate, err)
 	case errors.Is(err, webdav.ErrRedirect):
@@ -277,6 +418,10 @@ func ShareProblemWords(problem, host string) string {
 		return locales.ErrorShareRedirect(host)
 	case localfiles.ProblemPlain:
 		return locales.ServerErrorPlain()
+	case localfiles.ProblemUnencrypted:
+		return locales.ErrorShareUnencrypted(host)
+	case localfiles.ProblemGuestRefused:
+		return locales.ErrorShareGuestRefused(host)
 	}
 	return locales.ComputerShareUnreachable()
 }
@@ -310,13 +455,20 @@ func (a *App) followShares(s settings.Settings) {
 		next[n.ID] = c
 	}
 	var gone []string
-	for id := range a.shares.conns {
+	var dropped []*shareConn
+	for id, c := range a.shares.conns {
 		if next[id] == nil {
 			gone = append(gone, id)
+		}
+		if next[id] != c {
+			dropped = append(dropped, c)
 		}
 	}
 	a.shares.conns = next
 	a.shares.mu.Unlock()
+	for _, c := range dropped {
+		c.close()
+	}
 	for _, id := range gone {
 		go (&LocalFiles{a}).ForgetShare(id)
 	}
@@ -397,6 +549,9 @@ func nextcloudLegacy(u *url.URL) string {
 // user's files there. It returns the share to keep, of a new ID. Plain
 // http goes only to a server on the local network.
 func (a *App) checkShare(ctx context.Context, address, user, password string) (settings.NetworkShare, error) {
+	if SMBAddress(address) {
+		return a.checkSMBShare(ctx, address, user, password, false)
+	}
 	u, err := shareAddress(address)
 	if err != nil {
 		return settings.NetworkShare{}, err
@@ -444,6 +599,77 @@ func (a *App) checkShare(ctx context.Context, address, user, password string) (s
 	return settings.NetworkShare{ID: newShareID(), Kind: kind, Address: found, User: user}, nil
 }
 
+// SMBAddress reports whether address is of an SMB share, as the user wrote
+// it: smb://, or \\host\share as Windows' Explorer copies it.
+func SMBAddress(address string) bool {
+	address = strings.TrimSpace(address)
+	return strings.HasPrefix(strings.ToLower(address), "smb:") || strings.HasPrefix(address, `\\`)
+}
+
+// checkSMBShare finds the folder of an SMB share at the address the user
+// wrote, as user with password, or as a guest when guest is set, of no
+// password: it returns the share to keep, of a new ID. A user's sign-in is
+// signed, and off the local network encrypted; a guest's is read on the
+// local network alone.
+func (a *App) checkSMBShare(ctx context.Context, address, user, password string, guest bool) (settings.NetworkShare, error) {
+	addr, err := smb.Parse(address)
+	if err != nil {
+		return settings.NetworkShare{}, worded("this isn't the address of an SMB share", locales.ErrorShareSMBAddress(), err)
+	}
+	user = strings.TrimSpace(user)
+	if guest {
+		password = ""
+	}
+	n := settings.NetworkShare{ID: newShareID(), Kind: settings.ShareSMB, Address: addr.String(), User: user, Guest: guest}
+	if !guest && user == "" {
+		return settings.NetworkShare{}, smbWords(n.Host(), smb.ErrRefused)
+	}
+	cl, err := a.newShareClient(n, password)
+	if err != nil {
+		return settings.NetworkShare{}, smbWords(n.Host(), err)
+	}
+	defer cl.Close()
+	it, err := cl.Stat(ctx, "")
+	if err == nil && !it.Dir {
+		err = fs.ErrNotExist
+	}
+	if err != nil {
+		return settings.NetworkShare{}, smbWords(n.Host(), err)
+	}
+	return n, nil
+}
+
+// smbWords is err, of a call of the SMB share at host, in the words the
+// windows say: the server out of reach, a sign-in refused, or let in as a
+// guest alone, a guest refused, no share or folder of the address's
+// name, a server of no SMB 2 or 3, of none encrypted off the local
+// network, a guest's off it.
+func smbWords(host string, err error) error {
+	switch {
+	case err == nil:
+		return nil
+	case errors.Is(err, smb.ErrGuestOnly):
+		return wordedLater(host+" let MixMusic in as a guest, not as this user", func() string { return locales.ErrorShareGuestOnly(host) }, err)
+	case errors.Is(err, smb.ErrRefused):
+		return wordedLater(host+" refused the user name or the password", func() string { return locales.ServerErrorPassword(host) }, err)
+	case errors.Is(err, smb.ErrGuestRefused):
+		return wordedLater(host+" lets no guest in", func() string { return locales.ErrorShareGuestRefused(host) }, err)
+	case errors.Is(err, smb.ErrUnencrypted):
+		return wordedLater(host+" doesn't offer SMB 3.1.1 with encryption", func() string { return locales.ErrorShareUnencrypted(host) }, err)
+	case errors.Is(err, smb.ErrGuestOff):
+		return wordedLater("a guest's connection is for a share on the local network alone", locales.ErrorShareGuestOff, err)
+	case errors.Is(err, smb.ErrAddress):
+		return wordedLater("this isn't the address of an SMB share", locales.ErrorShareSMBAddress, err)
+	case errors.Is(err, smb.ErrNotSMB):
+		return wordedLater(host+" doesn't answer as an SMB 2 or 3 server", func() string { return locales.ErrorShareNotSMB(host) }, err)
+	case errors.Is(err, fs.ErrNotExist), errors.Is(err, smb.ErrTooBig):
+		return wordedLater(host+" has no SMB share or folder of this name", func() string { return locales.ErrorShareNoShare(host) }, err)
+	case unreachable(err):
+		return wordedLater(host+" doesn't answer", func() string { return locales.ServerErrorNoAnswer(host) }, err)
+	}
+	return err
+}
+
 // shareWords is err, of a call of the share at host, in the words the
 // windows say: the server out of reach, a sign-in or a certificate it
 // refuses, a redirect not followed, or no WebDAV folder there.
@@ -482,6 +708,13 @@ func (l *LocalFiles) AddShare(ctx context.Context, address, user, password strin
 	return n, nil
 }
 
+// AddShareAsGuest finds the folder of the SMB share at address, read as a
+// guest, which only one on the local network is: the share to add to the
+// settings, of an ID of its own, which keeps no password.
+func (l *LocalFiles) AddShareAsGuest(ctx context.Context, address string) (settings.NetworkShare, error) {
+	return l.a.checkSMBShare(ctx, address, "", "", true)
+}
+
 // SetSharePassword checks password with the share of id, and keeps it in
 // place of the one kept: the share is read again.
 func (l *LocalFiles) SetSharePassword(ctx context.Context, id, password string) error {
@@ -491,16 +724,21 @@ func (l *LocalFiles) SetSharePassword(ctx context.Context, id, password string) 
 		return errors.New("no network folder of this ID")
 	}
 	n := c.share
-	u, err := url.Parse(n.Address)
-	if err != nil {
-		return err
+	if n.Guest {
+		return errors.New("a guest's network folder keeps no password")
 	}
-	dav, err := webdav.New(n.Address, n.User, password, a.shareTransport(n.Address))
-	if err != nil {
-		return err
+	words := shareWords
+	if n.Kind == settings.ShareSMB {
+		words = smbWords
 	}
-	if _, err := dav.Stat(ctx, ""); err != nil {
-		return shareWords(u.Host, err)
+	cl, err := a.newShareClient(n, password)
+	if err != nil {
+		return words(n.Host(), err)
+	}
+	_, err = cl.Stat(ctx, "")
+	cl.Close()
+	if err != nil {
+		return words(n.Host(), err)
 	}
 	// Kept, outside the lock, as the credential store may ask the user,
 	// only while the share is still the settings': one taken out
@@ -524,6 +762,7 @@ func (l *LocalFiles) SetSharePassword(ctx context.Context, id, password string) 
 	conns[id] = &shareConn{a: a, share: n}
 	a.shares.conns = conns
 	a.shares.mu.Unlock()
+	c.close()
 	a.giveShares(conns)
 	a.scanLocalFiles(a.musicFolders(a.settings.Get()), true)
 	return nil
@@ -532,6 +771,11 @@ func (l *LocalFiles) SetSharePassword(ctx context.Context, id, password string) 
 // errShareTakenOut is why a password typed again isn't kept for a share
 // taken out meanwhile.
 var errShareTakenOut = errors.New("the network folder was taken out")
+
+// errShareClosed is why a connection to a share that closed makes no
+// client again: the share was taken out, or changed, as when its password
+// was typed again and a new connection took its place.
+var errShareClosed = errors.New("the network folder's connection closed, as it was taken out or changed")
 
 // ForgetShare forgets the password of the share of id, as it is taken out
 // of the library.

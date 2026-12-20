@@ -40,6 +40,10 @@
   "aboutNoticeMp3": "go-mp3, which decodes MP3 audio",
   "aboutNoticeOpus": "libopus, which decodes Opus audio",
   "aboutNoticePinyin": "pinyin-data and phrase-pinyin-data, the readings of Chinese characters and words in pinyin",
+  "aboutNoticeSmb": "go-smb2, which reads network folders over SMB",
+  "@aboutNoticeSmb": {
+    "description": "Settings › About › Licenses: the name of the row of go-smb2's license. go-smb2 is the name of the client MixMusic reads the network folders of SMB shares with, over SMB (Settings › Playback › Music on this computer); SMB is a name. Written as the other rows are, as aboutNoticeVorbis \"jfreymuth/vorbis, which decodes Vorbis audio\"."
+  },
   "aboutNoticeSponsorBlock": "SponsorBlock's data, the parts of videos MixMusic skips",
   "aboutNoticeUnihan": "Unihan, whose readings of Chinese characters write Chinese lyrics in pinyin",
   "aboutNoticeVorbis": "jfreymuth/vorbis, which decodes Vorbis audio",
@@ -4014,9 +4018,9 @@
   "computerSettingsAddFolderLabel": "Add a folder of music",
   "computerSettingsAddShare": "add a network folder",
   "@computerSettingsAddShare": {
-    "description": "Settings › Playback › Music on this computer: the button beside add a folder that opens the form to add a folder of music on a WebDAV server, as a NAS's, or the user's files on a Nextcloud server, which MixMusic reads over the network. Lowercase, as the buttons of Settings are."
+    "description": "Settings › Playback › Music on this computer: the button beside add a folder that opens the form to add a folder of music on a WebDAV server, as a NAS's, the user's files on a Nextcloud server, or a folder of an SMB share, which MixMusic reads over the network. Lowercase, as the buttons of Settings are."
   },
-  "computerSettingsAddShareLabel": "Add a folder of music on a WebDAV server, or your files on Nextcloud",
+  "computerSettingsAddShareLabel": "Add a folder of music on a WebDAV or SMB server, or your files on Nextcloud",
   "@computerSettingsAddShareLabel": {
     "description": "What a screen reader says of the add a network folder button of Settings › Playback › Music on this computer."
   },
@@ -4069,9 +4073,9 @@
       }
     }
   },
-  "computerShareAbout": "A folder of music on a WebDAV server, as a NAS's, or your files on Nextcloud. MixMusic reads its music over the network, plays it from there, and keeps your password {where}.",
+  "computerShareAbout": "A folder of music on a WebDAV or SMB server, as a NAS's or a computer's shared folder, or your files on Nextcloud. MixMusic reads its music over the network, plays it from there, and keeps your password {where}.",
   "@computerShareAbout": {
-    "description": "Settings › Playback › Music on this computer: at the top of the form that adds a network folder. WebDAV and Nextcloud are names. {where} is where MixMusic keeps passwords, as secretWhere says it, as \"in Windows' Credential Manager\".",
+    "description": "Settings › Playback › Music on this computer: at the top of the form that adds a network folder. WebDAV, SMB and Nextcloud are names; SMB is the protocol of the shared folders of Windows, macOS and Linux computers and of NASes. {where} is where MixMusic keeps passwords, as secretWhere says it, as \"in Windows' Credential Manager\".",
     "placeholders": {
       "where": {
         "type": "String",
@@ -4079,7 +4083,7 @@
       }
     }
   },
-  "computerShareAddressHint": "A WebDAV folder's address, as https://nas.example.com/dav/music, or http://192.168.1.10/dav/music on your own network; for Nextcloud, its own address, as https://cloud.example.com.",
+  "computerShareAddressHint": "A WebDAV folder's address, as https://nas.example.com/dav/music, or http://192.168.1.10/dav/music on your own network; for Nextcloud, its own address, as https://cloud.example.com; for SMB, the share's, as smb://nas/music or \\\\nas\\music.",
   "@computerShareAddressHint": {
     "description": "Settings › Playback › Music on this computer, the form that adds a network folder: under the Address field. Keep the addresses as they are."
   },
@@ -4103,11 +4107,19 @@
   },
   "computerShareGone": "The server has no folder at its address now",
   "@computerShareGone": {
-    "description": "Why a network folder of music, a WebDAV or Nextcloud folder, can't be read, in Settings › Playback › Music on this computer, followed by computerSettingsProblem's sentence: the server answers, but the folder isn't there. Also the line of a track of it in the queue, greyed, and why it doesn't play, as a toast."
+    "description": "Why a network folder of music, a WebDAV, Nextcloud or SMB folder, can't be read, in Settings › Playback › Music on this computer, followed by computerSettingsProblem's sentence: the server answers, but the folder isn't there. Also the line of a track of it in the queue, greyed, and why it doesn't play, as a toast."
+  },
+  "computerShareGuest": "Sign in as a guest",
+  "@computerShareGuest": {
+    "description": "Settings › Playback › Music on this computer, the form that adds a network folder: the title of the switch, shown for the address of an SMB share, that reads the share as a guest, with no user name or password. Also what a screen reader says of the switch."
+  },
+  "computerShareGuestHint": "For a share that asks for no password, on your local network alone: a guest's connection is neither signed nor encrypted.",
+  "@computerShareGuestHint": {
+    "description": "Settings › Playback › Music on this computer, the form that adds a network folder: under computerShareGuest's switch. A guest's connection to an SMB share can't be signed or encrypted, so MixMusic makes one only to a server on the local network."
   },
   "computerShareRefused": "It refused the user name or the password",
   "@computerShareRefused": {
-    "description": "Why a network folder of music, a WebDAV or Nextcloud folder, can't be read, in Settings › Playback › Music on this computer, as {problem} of computerShareRefusedProblem; also the line of a track of it in the queue, greyed, and why it doesn't play, as a toast: its server refused the sign-in. It is the folder's server that refused."
+    "description": "Why a network folder of music, a WebDAV, Nextcloud or SMB folder, can't be read, in Settings › Playback › Music on this computer, as {problem} of computerShareRefusedProblem; also the line of a track of it in the queue, greyed, and why it doesn't play, as a toast: its server refused the sign-in. It is the folder's server that refused."
   },
   "computerShareRefusedProblem": "{problem}. Its tracks show greyed until you change its password or rescan.",
   "@computerShareRefusedProblem": {
@@ -4119,9 +4131,13 @@
       }
     }
   },
+  "computerShareSMBPlain": "MixMusic asks an SMB server to encrypt. On your local network, one that doesn't is still read, signed, but anyone on the network can read its folders and music; off your local network, MixMusic reads only SMB 3.1.1 that encrypts. Anyone watching the network may see the sign-in, so give the share a strong password.",
+  "@computerShareSMBPlain": {
+    "description": "Settings › Playback › Music on this computer, the form that adds a network folder: a warning under the fields, for the address of an SMB share. SMB is a name; 3.1.1 is its version. Signed means the server's answers can't be changed on the way, though they can be read; the sign-in is the exchange of the user name and the password."
+  },
   "computerShareUnreachable": "Can't reach the share",
   "@computerShareUnreachable": {
-    "description": "Why a network folder of music, a WebDAV or Nextcloud folder, can't be read, in Settings › Playback › Music on this computer, followed by computerSettingsProblem's sentence; also the line of a track of it in the queue, greyed, and why it doesn't play, as a toast. The share is the network folder."
+    "description": "Why a network folder of music, a WebDAV, Nextcloud or SMB folder, can't be read, in Settings › Playback › Music on this computer, followed by computerSettingsProblem's sentence; also the line of a track of it in the queue, greyed, and why it doesn't play, as a toast. The share is the network folder."
   },
   "computerShowInExplorer": "Show in Explorer",
   "@computerShowInExplorer": {
@@ -6755,7 +6771,51 @@
   },
   "errorShareFileMissing": "the file isn't on the share anymore",
   "@errorShareFileMissing": {
-    "description": "Why a track of a network folder of music, a WebDAV or Nextcloud folder, doesn't play, as a toast: the server has no such file now."
+    "description": "Why a track of a network folder of music, a WebDAV, Nextcloud or SMB folder, doesn't play, as a toast: the server has no such file now."
+  },
+  "errorShareGuestOff": "a guest's connection is for a share on your local network alone, as it can be neither signed nor encrypted",
+  "@errorShareGuestOff": {
+    "description": "Why adding a network folder of music as a guest (computerShareGuest) failed, as a toast: the SMB server isn't on the local network."
+  },
+  "errorShareGuestOnly": "{host} let MixMusic in as a guest, not as this user: check the user name and the password, or switch on sign in as a guest",
+  "@errorShareGuestOnly": {
+    "description": "Why adding a network folder of music, an SMB share, failed, as a toast: the server didn't take the user name or the password, and gave a guest's connection instead, which MixMusic doesn't use unless the user switches on computerShareGuest's switch, whose words \"sign in as a guest\" are. {host} is the server's address.",
+    "placeholders": {
+      "host": {
+        "type": "String",
+        "example": "nas.local"
+      }
+    }
+  },
+  "errorShareGuestRefused": "{host} lets no guest in: read the share with a user name and a password",
+  "@errorShareGuestRefused": {
+    "description": "Why adding a network folder of music as a guest (computerShareGuest's switch) failed, as a toast: the SMB server refused a guest's connection, or asks every connection to be signed, which a guest's can't be. {host} is the server's address. It is also why such a folder, added as a guest, can't be read: in Settings › Playback › Music on this computer, as {problem} of computerSettingsProblem, its first letter capitalised, and as the line of a track of it in the queue, greyed, and why it doesn't play, as a toast.",
+    "placeholders": {
+      "host": {
+        "type": "String",
+        "example": "nas.local"
+      }
+    }
+  },
+  "errorShareNoShare": "{host} has no SMB share or folder of this name",
+  "@errorShareNoShare": {
+    "description": "Why adding a network folder of music failed, as a toast: the SMB server has no share of the name in the address, or no folder at its path. {host} is the server's address. SMB is a name.",
+    "placeholders": {
+      "host": {
+        "type": "String",
+        "example": "nas.local"
+      }
+    }
+  },
+  "errorShareNotSMB": "{host} doesn't answer as an SMB 2 or 3 server",
+  "@errorShareNotSMB": {
+    "description": "Why adding a network folder of music failed, as a toast: the server at the SMB address doesn't answer as an SMB server of version 2 or 3 does, as an old one of SMB 1 alone. {host} is the server's address. SMB is a name.",
+    "placeholders": {
+      "host": {
+        "type": "String",
+        "example": "nas.local"
+      }
+    }
   },
   "errorShareNotWebDAV": "{host} has no WebDAV folder at this address",
   "@errorShareNotWebDAV": {
@@ -6774,6 +6834,20 @@
       "host": {
         "type": "String",
         "example": "nas.example.com"
+      }
+    }
+  },
+  "errorShareSMBAddress": "this isn't the address of an SMB share: write it as smb://nas/music, or as \\\\nas\\music, the share's name after the server's",
+  "@errorShareSMBAddress": {
+    "description": "Why adding a network folder of music failed, as a toast: the address of an SMB share the user wrote isn't one, as one without the share's name. Keep the two addresses as they are."
+  },
+  "errorShareUnencrypted": "{host} doesn't offer SMB 3.1.1 with encryption, which a server off your local network must",
+  "@errorShareUnencrypted": {
+    "description": "Why adding or reading a network folder of music, an SMB share, failed, as a toast: the server isn't on the local network, and doesn't offer SMB of version 3.1.1, encrypted, which MixMusic asks of such a server. {host} is the server's address. SMB is a name. It is also why the folder can't be read: in Settings › Playback › Music on this computer, as {problem} of computerSettingsProblem, its first letter capitalised, and as the line of a track of it in the queue, greyed, and why it doesn't play, as a toast.",
+    "placeholders": {
+      "host": {
+        "type": "String",
+        "example": "nas.local"
       }
     }
   },

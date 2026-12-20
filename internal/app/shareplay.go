@@ -7,22 +7,27 @@ package app
 // file read whole from its start joins the cache, by its share, its path
 // and its version, so that it plays while the share doesn't answer; a long
 // one, which the cache doesn't keep, is read in blocks, as a scan reads
-// it, rather than held whole in memory.
+// it, rather than held whole in memory. An SMB share's file is read in
+// blocks always, and kept once its blocks came in order to its end.
 
 import (
 	"context"
 	"errors"
+	"io"
 	"io/fs"
 	"os"
 	"path"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/fzn0x/mixmusic/internal/audio"
+	"github.com/fzn0x/mixmusic/internal/blockfile"
 	"github.com/fzn0x/mixmusic/internal/localfiles"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/smb"
 	"github.com/fzn0x/mixmusic/internal/sources"
 	"github.com/fzn0x/mixmusic/internal/store"
 	"github.com/fzn0x/mixmusic/internal/stream"
@@ -186,23 +191,36 @@ func (a *App) openShareFile(ctx context.Context, native string, interrupted func
 	if c == nil {
 		return nil, wordedLater("can't reach the share", locales.ComputerShareUnreachable, errShareDown)
 	}
-	dav, err := c.client(ctx)
+	cl, err := c.client(ctx)
 	if err != nil {
-		return nil, a.shareFileErr(id, err)
+		return nil, a.shareFileErr(id, c.share.Host(), err)
 	}
-	if e.Size <= 0 || stream.Long(e.Size) {
+	dc, isDAV := cl.(davClient)
+	if e.Size <= 0 || stream.Long(e.Size) || !isDAV {
 		// Too long to hold whole, as the cache doesn't keep it, or of a
-		// size the share didn't tell, which may be as long.
+		// size the share didn't tell, which may be as long; or of SMB,
+		// whose file is read in blocks, and kept once read whole.
 		size := e.Size
 		if size <= 0 {
 			size = -1
 		}
-		f, err := dav.Open(ctx, rel, size)
+		f, err := cl.Open(ctx, rel, size)
 		if err != nil {
+			if !isDAV {
+				return nil, a.shareFileErr(id, c.share.Host(), err)
+			}
 			return nil, err
+		}
+		if !isDAV && e.Size > 0 && !stream.Long(e.Size) && a.cache != nil {
+			return &keepWhole{File: f, keep: func(data []byte) {
+				if mime := sources.Sniff(data); mime != "" {
+					a.cache.Put(key, mime, data)
+				}
+			}}, nil
 		}
 		return f, nil
 	}
+	dav := dc.dav
 	u, err := dav.URL(rel)
 	if err != nil {
 		return nil, err
@@ -217,15 +235,85 @@ func (a *App) openShareFile(ctx context.Context, native string, interrupted func
 		},
 	})
 	if err != nil {
-		return nil, a.shareFileErr(id, err)
+		return nil, a.shareFileErr(id, c.share.Host(), err)
 	}
 	return r, nil
 }
 
+// keepWhole is a file of a share the engine reads, whose bytes, once all
+// came in order from its start, join the offline cache, as a WebDAV
+// file's download does: reads of its tail first, as for its length, and
+// again of what came, are passed over, and a file longer than the cache
+// keeps (stream.Long) holds nothing.
+type keepWhole struct {
+	*blockfile.File
+	keep func(data []byte)
+
+	mu sync.Mutex
+	// data is what came in order from the start; kept is set once it was
+	// given to keep, which Close waits for, or once the file, or what
+	// came, is too long to keep, when nothing is.
+	data    []byte
+	kept    bool
+	keeping sync.WaitGroup
+}
+
+func (k *keepWhole) Read(b []byte) (int, error) {
+	at, err := k.File.Seek(0, io.SeekCurrent)
+	if err != nil {
+		return 0, err
+	}
+	n, err := k.File.Read(b)
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	size := k.File.Size()
+	if !k.kept && stream.Long(size) {
+		// Longer than the cache keeps, whatever the listing told: none
+		// of it is held.
+		k.kept, k.data = true, nil
+	}
+	if end := at + int64(n); !k.kept && at <= int64(len(k.data)) && end > int64(len(k.data)) {
+		k.data = append(k.data, b[int64(len(k.data))-at:n]...)
+		if stream.Long(int64(len(k.data))) {
+			k.kept, k.data = true, nil
+		}
+	}
+	if !k.kept && size > 0 && int64(len(k.data)) == size {
+		k.kept = true
+		data := k.data
+		k.data = nil
+		k.keeping.Go(func() { k.keep(data) })
+	}
+	return n, err
+}
+
+// Close closes the file, once what it keeps is kept.
+func (k *keepWhole) Close() error {
+	err := k.File.Close()
+	k.keeping.Wait()
+	k.mu.Lock()
+	k.data = nil
+	k.mu.Unlock()
+	return err
+}
+
 // shareFileErr is err, of opening the file of the track of id, of a
-// share, in the windows' words: a file gone from the share shows as
-// missing from then on.
-func (a *App) shareFileErr(id string, err error) error {
+// share of host, in the windows' words: a file gone from the share shows
+// as missing from then on.
+func (a *App) shareFileErr(id, host string, err error) error {
+	switch {
+	case errors.Is(err, smb.ErrNoShare):
+		return wordedLater("the server has no folder at its address now", locales.ComputerShareGone, err)
+	case errors.Is(err, fs.ErrNotExist):
+		a.localFiles.Gone(id)
+		return fileGoneFromShare()
+	case errors.Is(err, smb.ErrRefused), errors.Is(err, smb.ErrGuestOnly):
+		return wordedLater("the share refused the user name or the password", locales.ComputerShareRefused, err)
+	case errors.Is(err, smb.ErrGuestRefused):
+		return wordedLater(host+" lets no guest in", func() string { return locales.ErrorShareGuestRefused(host) }, err)
+	case errors.Is(err, smb.ErrUnencrypted), errors.Is(err, smb.ErrGuestOff), errors.Is(err, smb.ErrNotSMB):
+		return wordedLater("can't reach the share", locales.ComputerShareUnreachable, err)
+	}
 	var se *sources.StatusError
 	if errors.As(err, &se) {
 		switch se.Status {

@@ -1,8 +1,8 @@
 package localfiles
 
 // The folders of music on a network share (#925): a WebDAV folder, as a
-// Nextcloud's files, which MixMusic reads over the network without the
-// system mounting it. A share is a music folder of its own, "share:<id>",
+// Nextcloud's files, or a folder of an SMB share, which MixMusic reads
+// over the network without the system mounting it. A share is a music folder of its own, "share:<id>",
 // and the paths of its files are "share:<id>/<path in it>", with the
 // system's separators, so that the index, its views and its folders hold
 // them as they hold files: a scan lists the share's folders and reads the
@@ -69,24 +69,29 @@ type ShareFolder struct {
 
 // The errors of a share that tell its folder's problem: it refuses the
 // user name or the password, its certificate isn't trusted, it sends to
-// another address, which the sign-in doesn't follow, or its address of
-// plain http isn't of the local network.
+// another address, which the sign-in doesn't follow, its address of plain
+// http isn't of the local network, its SMB server, off the local network,
+// doesn't encrypt, or lets no guest in, of a share read as one.
 var (
-	ErrShareRefused     = errors.New("the share refused the user name or the password")
-	ErrShareCertificate = errors.New("the share's certificate isn't trusted")
-	ErrShareRedirect    = errors.New("the share sent to another address")
-	ErrSharePlain       = errors.New("plain http is for a share on the local network alone")
+	ErrShareRefused      = errors.New("the share refused the user name or the password")
+	ErrShareCertificate  = errors.New("the share's certificate isn't trusted")
+	ErrShareRedirect     = errors.New("the share sent to another address")
+	ErrSharePlain        = errors.New("plain http is for a share on the local network alone")
+	ErrShareUnencrypted  = errors.New("SMB without encryption is for a share on the local network alone")
+	ErrShareGuestRefused = errors.New("the share lets no guest in")
 )
 
 // The problems of a share's folder, as Folder.Problem says them in
 // English; the windows word each in their language.
 const (
-	ProblemUnreachable = "Can't reach the share"
-	ProblemRefused     = "It refused the user name or the password"
-	ProblemShareGone   = "The server has no folder at its address now"
-	ProblemCertificate = "Its certificate isn't one this computer trusts"
-	ProblemRedirect    = "It sent MixMusic to another address"
-	ProblemPlain       = "Plain http is for the local network alone"
+	ProblemUnreachable  = "Can't reach the share"
+	ProblemRefused      = "It refused the user name or the password"
+	ProblemShareGone    = "The server has no folder at its address now"
+	ProblemCertificate  = "Its certificate isn't one this computer trusts"
+	ProblemRedirect     = "It sent MixMusic to another address"
+	ProblemPlain        = "Plain http is for the local network alone"
+	ProblemUnencrypted  = "SMB without encryption is for the local network alone"
+	ProblemGuestRefused = "It lets no guest in"
 )
 
 // shareTimeout bounds a look at a share's folder, and maxShareDepth and
@@ -258,6 +263,10 @@ func problemAt(root string, err error) string {
 		return ProblemRedirect
 	case errors.Is(err, ErrSharePlain):
 		return ProblemPlain
+	case errors.Is(err, ErrShareUnencrypted):
+		return ProblemUnencrypted
+	case errors.Is(err, ErrShareGuestRefused):
+		return ProblemGuestRefused
 	case errors.Is(err, fs.ErrNotExist):
 		return ProblemShareGone
 	}

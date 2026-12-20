@@ -464,14 +464,50 @@ func TestOtherMountKeepsEjectHold(t *testing.T) {
 	if _, err := d.MoveTo(context.Background(), d.Places()[1], nil); err != nil {
 		t.Fatal(err)
 	}
-	f.set(root, false)                                            // ejected, its folder there still as Android unmounts it
-	a.cardMounted(filepath.Join(filepath.Dir(root), "5678-EF01")) // a USB drive
+	f.set(root, false) // ejected, its folder there still as Android unmounts it
+	usb := filepath.Join(filepath.Dir(root), "5678-EF01")
+	a.cardMounted(usb, a.cardEjects(usb)) // a USB drive
 	if _, ok := a.downloads.Lookup("yt:eeeeeeeeeee"); ok {
 		t.Error("another drive's mount took back the downloads of a card ejected")
 	}
-	a.cardMounted(root)
+	a.cardMounted(root, a.cardEjects(root))
 	if _, ok := a.downloads.Lookup("yt:eeeeeeeeeee"); !ok {
 		t.Errorf("mounted, the downloads are held: %+v", a.downloads.Status())
+	}
+}
+
+// TestLateMountKeepsEject keeps the holds of a card ejected after it
+// mounted, though the mount is handled after the eject, as of a USB drive
+// that comes and goes: the downloads and the offline cache merged with
+// them read nothing of it (#1440).
+func TestLateMountKeepsEject(t *testing.T) {
+	a, f, root := cardApp(t, ytTrack("ggggggggggg"))
+	d, sys := &Downloads{a}, &System{a}
+	if _, err := d.MoveTo(context.Background(), d.Places()[1], nil); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := sys.SetCacheMerged(context.Background(), true, nil); err != nil {
+		t.Fatal(err)
+	}
+	if !a.cache.Put("hhhhhhhhhhh", "audio/webm", []byte("cached here")) {
+		t.Fatal("the cache took nothing")
+	}
+	f.set(root, false)
+	mounted := a.cardEjects(root) // the mount Android told, handled late
+	f.set(root, false)            // ejected again meanwhile
+	a.cardMounted(root, mounted)
+	if _, ok := a.downloads.Lookup("yt:ggggggggggg"); ok {
+		t.Error("a late mount took back the downloads of a card ejected since")
+	}
+	if _, tracks := a.cache.Usage(); tracks != 0 {
+		t.Errorf("a late mount took back the cache on a card ejected since: %d tracks", tracks)
+	}
+	a.cardMounted(root, a.cardEjects(root))
+	if _, ok := a.downloads.Lookup("yt:ggggggggggg"); !ok {
+		t.Errorf("mounted, the downloads are held: %+v", a.downloads.Status())
+	}
+	if _, tracks := a.cache.Usage(); tracks != 1 {
+		t.Errorf("mounted, the cache holds %d tracks", tracks)
 	}
 }
 

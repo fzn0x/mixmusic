@@ -52,6 +52,9 @@ type cards struct {
 	sub     io.Closer
 
 	mu sync.Mutex
+	// ejects counts the ejects of each card, by its root, so that a mount
+	// handled late lifts no hold of an eject that came after it.
+	ejects map[string]uint64
 	// move is the move of the downloads, or of the cache merged with them,
 	// under way, nil when none is.
 	move     *cardMove
@@ -128,7 +131,7 @@ func (a *App) cardChanged(root string, mounted bool) {
 	if mounted {
 		// Beside the main thread, which Android tells it on: the
 		// downloads read their index again.
-		go a.cardMounted(root)
+		go a.cardMounted(root, a.cardEjects(root))
 		return
 	}
 	// What goes before Android unmounts it, and reads or writes nothing
@@ -138,9 +141,16 @@ func (a *App) cardChanged(root string, mounted bool) {
 	// before they forget which files are theirs.
 	a.stopMoveOn(root)
 	here := under(dl.Folder(), root)
+	c := &a.cards
+	c.mu.Lock()
+	if c.ejects == nil {
+		c.ejects = map[string]uint64{}
+	}
+	c.ejects[filepath.Clean(root)]++
 	if here || under(a.cache.Folder(), root) {
 		a.cache.SetAway(root, true)
 	}
+	c.mu.Unlock()
 	if here {
 		dl.SetAway(true)
 	} else {
@@ -151,19 +161,34 @@ func (a *App) cardChanged(root string, mounted bool) {
 	go a.readCards()
 }
 
-// cardMounted takes in a card mounted at root: the downloads on it come
-// back, those it ejected first, and those of a folder that went, as at a
-// start. The downloads first, so that the cache that comes back knows
-// which of the files it shares with them are theirs.
-func (a *App) cardMounted(root string) {
+// cardMounted takes in a card mounted at root, after ejects of it, as
+// cardEjects counted them: the downloads on it come back, those it ejected
+// first, and those of a folder that went, as at a start. The downloads
+// first, so that the cache that comes back knows which of the files it
+// shares with them are theirs. An eject that came since, as of a USB drive
+// that comes and goes, keeps its holds.
+func (a *App) cardMounted(root string, ejects uint64) {
 	dl := a.downloads
+	c := &a.cards
 	// Another card's mount leaves the eject of this one as it is.
-	if under(dl.Folder(), root) {
+	if under(dl.Folder(), root) && a.cardEjects(root) == ejects {
 		dl.SetAway(false)
 	}
 	dl.Reach()
-	a.cache.SetAway(root, false)
+	c.mu.Lock()
+	if c.ejects[filepath.Clean(root)] == ejects {
+		a.cache.SetAway(root, false)
+	}
+	c.mu.Unlock()
 	a.readCards()
+}
+
+// cardEjects counts the ejects of the card at root.
+func (a *App) cardEjects(root string) uint64 {
+	c := &a.cards
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.ejects[filepath.Clean(root)]
 }
 
 // ErrCardWent is why the downloads, or the offline cache merged with them,

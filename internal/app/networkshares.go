@@ -156,6 +156,9 @@ type shareConn struct {
 
 	mu sync.Mutex
 	cl shareClient
+	// closed is set once the connection closed, as its share went or
+	// changed: it makes no client after.
+	closed bool
 	// lan is set once it's known whether the share's host is of the local
 	// network, as local is.
 	lan, local bool
@@ -277,6 +280,9 @@ func smbRemote(it smb.Item) localfiles.RemoteFile {
 func (c *shareConn) client(ctx context.Context) (shareClient, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if c.closed {
+		return nil, errShareTakenOut
+	}
 	if c.cl != nil {
 		return c.cl, nil
 	}
@@ -297,11 +303,12 @@ func (c *shareConn) client(ctx context.Context) (shareClient, error) {
 }
 
 // close ends the connections of the share's client, as the share goes or
-// another connection takes its place.
+// another connection takes its place: a walk of it under way makes none
+// again.
 func (c *shareConn) close() {
 	c.mu.Lock()
 	cl := c.cl
-	c.cl = nil
+	c.cl, c.closed = nil, true
 	c.mu.Unlock()
 	if cl != nil {
 		cl.Close()

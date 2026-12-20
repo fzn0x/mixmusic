@@ -474,3 +474,24 @@ func TestKeepWholeBound(t *testing.T) {
 		t.Errorf("held %d bytes of a file of %d, kept %v", held, size, kept)
 	}
 }
+
+// TestShareConnClosed makes no client of a share once its connection
+// closed, as it's taken out: a walk of it under way signs in no more.
+func TestShareConnClosed(t *testing.T) {
+	a, keep, f := smbApp(t)
+	n := settings.NetworkShare{ID: "0123456789abcdef", Kind: settings.ShareSMB, Address: "smb://nas.local/music", User: "alice"}
+	keep.Set(shareSecret+n.ID, []byte(`{"password":"sesame"}`))
+	c := &shareConn{a: a, share: n}
+	ctx := shareCtx(t)
+	if _, err := c.Stat(ctx, ""); err != nil {
+		t.Fatal(err)
+	}
+	made := len(f.configs())
+	c.close()
+	if _, err := c.List(ctx, ""); err == nil {
+		t.Error("a share closed was listed")
+	}
+	if got := len(f.configs()); got != made {
+		t.Errorf("%d clients made after the share closed", got-made)
+	}
+}

@@ -330,7 +330,7 @@ See [adding a folder](local-music.md#add-a-folder).
 
 - **Folders**, with **add a folder**, **add a network folder** and **rescan**.
   - Each folder of music, with how many tracks it holds, how many files were skipped and how many folders in it can't be read, and **remove**.
-  - Each [network folder](local-music.md#add-a-network-folder), of WebDAV or Nextcloud, by its server and path, with how many tracks it holds or why it can't be read, **change password** and **remove**. Add a network folder opens a form of its address, user name and password, which **add** checks first.
+  - Each [network folder](local-music.md#add-a-network-folder), of WebDAV, Nextcloud or SMB, by its server and path, with how many tracks it holds or why it can't be read, **change password** (but an SMB share read as a guest's) and **remove**. Add a network folder opens a form of its address, user name and password, which **add** checks first; for an SMB address, **Sign in as a guest** reads a share of your local network that asks for no password, in their place.
   - Under the folders, each one MixMusic can't watch for changes, as one on a network drive, says why: its changes show after a **rescan**.
   - **Rescan network folders**, every 15 minutes at first, shows once a folder is on a network drive, or a network folder is added: how often MixMusic [reads what changed](local-music.md#add-a-folder) in such folders, every 5, 15 or 60 minutes, or Off, while the network is there.
 - **Use my own files when a stream fails**, on at first, plays the one file of this computer that is the same song when a YouTube Music or Spotify stream [fails](local-music.md#when-a-stream-fails).

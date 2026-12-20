@@ -85,10 +85,12 @@ AppImage or archive copy's.
   the path, size, time of change and tags of each music file of the
   folders you added, and when MixMusic found it; of a file of a
   [network folder](local-music.md#add-a-network-folder), its path there
-  and the version its server tells, its ETag. The folders themselves
+  and the version its server tells, its ETag, or of SMB its time of
+  change and size. The folders themselves
   are `musicFolders` in `settings.json`, the network folders
   `networkShares`, each by an ID of its own, its address and its user
-  name, never its password, and what the library
+  name, or for an SMB share read as a guest `guest`, never its password,
+  and what the library
   [leaves out](local-music.md#leave-things-out) of them
   `leftOutFolders`, `skipShorter` and `hiddenFiles`.
 - `local-loudness.json`: how loud MixMusic measured the music files whose
@@ -241,7 +243,7 @@ your music server, the key of your YouTube Music session, the key of
 [Identify a song](identify.md)'s service, the password of your
 [proxy](streams.md#a-proxy-of-your-own) and those of your
 [network folders](local-music.md#add-a-network-folder), each under
-`network-share-<ID>`, are in the system's credential store, which
+`network-share-<ID>` (a guest's SMB share has none), are in the system's credential store, which
 encrypts them for your account. A backup carries none of them, nor the
 network folders, which stay this computer's on a restore. MixMusic never
 sees your passwords but your music server's, your proxy's and your network
@@ -321,6 +323,7 @@ Where the credential store can't keep a secret:
 | Libre.fm, once you connect it | Libre.fm (`libre.fm`), or the GNU FM server you name | the title, first artist, album and length of what you play, and when; with Send likes as loves on, the songs you like and unlike |
 | Your music server, once you sign in | the address you give, alone | your sign-in, what you search and open, the stars of what you like, what you play, as now playing and plays with their times, and the requests of its audio and covers |
 | A [network folder](local-music.md#add-a-network-folder) of WebDAV or Nextcloud, once you add it | its server alone, at the address you give: your password goes to that host and no other, over https, or plain http to a private address, of a local network, checked at each connection and never through a proxy: a device of another local network answering to the server's name or address could still receive it, which https prevents | your user name and password with each request, the listings of its folders, and requests of parts of its files: the head and tail of each new or changed one as it's read, the whole of one you play. Nothing is written to it, and it hears nothing of what you play or like but the files you play |
+| A [network folder](local-music.md#add-a-network-folder) of SMB, once you add it | its server alone, at the address you give, which MixMusic connects to itself, port 445 unless the address names another, never through your system's own SMB client nor as your computer's account: on your local network, signed, and encrypted where the server can; off it, only a server of SMB 3.1.1 that encrypts, checked before the sign-in goes and at each connection; a guest's on your local network alone | your user name, its domain if you typed one, and an NTLMv2 answer made of your password, which anyone watching the network could try to guess a weak password from, never the password itself nor your computer's name; or as a guest nothing of yours. Then the listings of its folders, and reads of parts of its files: the head and tail of each new or changed one as it's read, the whole of one you play. Nothing is written to it, and it hears nothing of what you play or like but the files you play |
 | Discord, unless you turn it off in Settings › Desktop | the Discord app on your computer | the title, artists, album and cover address of what plays, and its times, as you choose them; with the artist's picture, its address from their page on the service, which MixMusic asks YouTube Music or Spotify for, once for each artist; with a button, its label and the link you chose: the track's, artist's or album's page on its service, or your own; with a picture of your own, its link; with `{speed}` or `{quality}`, the speed and the format and bitrate of what plays |
 | Casting | the cast device you choose, on your network | the title, artist and cover of what plays; the device fetches the audio from MixMusic while you cast |
 | AI assistants, while you let them control MixMusic | the assistant on your computer, and from it the AI model it uses, which may be on the internet | what plays and the queue, the results of its searches, and the names of your playlists and mixes, as it asks for them |

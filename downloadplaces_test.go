@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -15,6 +16,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/downloads"
 	"github.com/fzn0x/mixmusic/internal/phonefiles"
+	"github.com/fzn0x/mixmusic/internal/stream"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -217,5 +219,15 @@ func TestLeaveCardOut(t *testing.T) {
 		if got := s.svc.Downloads.Folder(); got != to.Folder {
 			t.Errorf("to a card %v: the downloads are in %s", toCard, got)
 		}
+	}
+}
+
+// TestCacheMoveCardWent says the card went for a move of the offline cache
+// an eject stopped, though it landed as the move checked the folder it
+// writes to (#1440).
+func TestCacheMoveCardWent(t *testing.T) {
+	write := &stream.CacheWriteError{Folder: filepath.Join("storage", "1234-ABCD", "downloads", "audio"), Err: os.ErrNotExist}
+	if got := cacheMoveError(fmt.Errorf("%w: %w", app.ErrCardWent, write)); got != locales.CacheMoveCardWent() {
+		t.Errorf("cacheMoveError = %q", got)
 	}
 }

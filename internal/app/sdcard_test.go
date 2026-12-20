@@ -384,6 +384,68 @@ func TestEjectStopsCacheCopy(t *testing.T) {
 	}
 }
 
+// TestEjectStopsCacheMerge stops the offline cache's move into the
+// downloads on a card, as Merge with downloads turns on, or back out of
+// them, as the card ejects: the move takes back what it did, and says the
+// card went (#1440).
+func TestEjectStopsCacheMerge(t *testing.T) {
+	for _, out := range []bool{false, true} {
+		a, f, root := cardApp(t)
+		d, sys := &Downloads{a}, &System{a}
+		if _, err := d.MoveTo(context.Background(), d.Places()[1], nil); err != nil {
+			t.Fatal(err)
+		}
+		if out {
+			if _, err := sys.SetCacheMerged(context.Background(), true, nil); err != nil {
+				t.Fatal(err)
+			}
+			s := a.settings.Get()
+			s.CacheWithDownloads = true
+			if err := a.settings.Set(s); err != nil {
+				t.Fatal(err)
+			}
+			a.readCards()
+		}
+		for _, id := range []string{"ccccccccccc", "ddddddddddd"} {
+			if !a.cache.Put(id, "audio/webm", []byte("cached "+id)) {
+				t.Fatal("the cache took nothing")
+			}
+		}
+		from := a.cache.Folder()
+		var once sync.Once
+		_, err := sys.SetCacheMerged(context.Background(), !out, func(done, total int64) {
+			if done > 0 {
+				once.Do(func() { f.set(root, false) })
+			}
+		})
+		if !errors.Is(err, ErrCardWent) {
+			t.Errorf("out of the downloads %v: SetCacheMerged = %v", out, err)
+		}
+		if a.cache.Folder() != from {
+			t.Errorf("out of the downloads %v: the cache is in %s", out, a.cache.Folder())
+		}
+		for _, id := range []string{"ccccccccccc", "ddddddddddd"} {
+			if _, err := os.Stat(filepath.Join(from, id+".webm")); err != nil {
+				t.Errorf("out of the downloads %v: %v", out, err)
+			}
+		}
+		if !out {
+			if _, tracks := a.cache.Usage(); tracks != 2 {
+				t.Errorf("the cache holds %d tracks", tracks)
+			}
+		}
+		if out {
+			continue
+		}
+		entries, _ := os.ReadDir(filepath.Join(d.Folder(), "audio"))
+		for _, e := range entries {
+			if strings.HasPrefix(e.Name(), "ccccccccccc") || strings.HasPrefix(e.Name(), "ddddddddddd") {
+				t.Errorf("the cache left %s on the card", e.Name())
+			}
+		}
+	}
+}
+
 // cardsUntil waits for ok, failing the test after a few seconds.
 func cardsUntil(t *testing.T, what string, ok func() bool) {
 	t.Helper()

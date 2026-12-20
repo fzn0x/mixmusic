@@ -12,6 +12,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/stream"
 	"github.com/fzn0x/mixmusic/locales"
@@ -307,6 +308,9 @@ func (s *shell) setCacheMerged(merged bool) {
 func cacheMoveError(err error) string {
 	var write *stream.CacheWriteError
 	switch {
+	case errors.Is(err, app.ErrCardWent):
+		// Before the write error an eject leaves as it lands.
+		return locales.CacheMoveCardWent()
 	case errors.Is(err, stream.ErrCacheMoving):
 		return locales.CacheMoveMovingAlready()
 	case errors.Is(err, stream.ErrCacheSameFolder):

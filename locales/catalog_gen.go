@@ -8606,6 +8606,26 @@ func (msgs Messages) CacheMoveCantWrite(folder string, error string) string {
 	return Catalog.Format(msgs.locale, "cacheMoveCantWrite", map[string]any{"folder": folder, "error": error})
 }
 
+// CacheMoveCardWent says "the SD card or USB drive went while it moved"
+// in the language the app shows.
+//
+// Why the offline cache didn't move into or out of the downloads' folder,
+// on a phone, a tablet or a TV: the SD card or USB drive it moved from or
+// to was ejected or taken out meanwhile, and the move was taken back. It
+// goes in the {error} of cacheMoveFailed.
+func CacheMoveCardWent() string { return In(i18n.Locale()).CacheMoveCardWent() }
+
+// CacheMoveCardWent says "the SD card or USB drive went while it moved"
+// in the language of msgs.
+//
+// Why the offline cache didn't move into or out of the downloads' folder,
+// on a phone, a tablet or a TV: the SD card or USB drive it moved from or
+// to was ejected or taken out meanwhile, and the move was taken back. It
+// goes in the {error} of cacheMoveFailed.
+func (msgs Messages) CacheMoveCardWent() string {
+	return Catalog.Format(msgs.locale, "cacheMoveCardWent", nil)
+}
+
 // CacheMoveConflict says "the offline cache can't share that folder"
 // in the language the app shows.
 //

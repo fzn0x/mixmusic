@@ -338,7 +338,8 @@ func (s *System) MoveCache(ctx context.Context, dir string, progress func(done, 
 }
 
 // SetCacheMerged moves the audio cache into or out of the downloads audio
-// folder.
+// folder. An eject of the SD card or the USB drive it moves from or to
+// stops it, as a move of the downloads (sdcard.go), with ErrCardWent.
 func (s *System) SetCacheMerged(ctx context.Context, merged bool, progress func(done, total int64)) (MoveCacheResult, error) {
 	cur := s.a.settings.Get().Clean()
 	dl := s.a.downloads.Folder()
@@ -349,13 +350,15 @@ func (s *System) SetCacheMerged(ctx context.Context, merged bool, progress func(
 		target := filepath.Join(dl, "audio")
 		mustExist := cur.DownloadsFolder != ""
 		if !sameFolder(s.a.cache.Folder(), target) {
-			if _, err := s.a.cache.Move(ctx, target, stream.MoveOptions{
+			ctx, done := s.a.watchCardMove(ctx, s.a.cache.Folder(), target)
+			_, err := s.a.cache.Move(ctx, target, stream.MoveOptions{
 				Exact:     true,
 				RootDir:   dl,
 				MustExist: mustExist,
 				Avoid:     s.a.cacheAvoid(),
 				Progress:  progress,
-			}); err != nil {
+			})
+			if err := done(err); err != nil {
 				return MoveCacheResult{}, err
 			}
 		} else {
@@ -366,6 +369,7 @@ func (s *System) SetCacheMerged(ctx context.Context, merged bool, progress func(
 
 	target, mustExist := s.unmergeTarget(cur, dl)
 	if !sameFolder(s.a.cache.Folder(), target) {
+		ctx, done := s.a.watchCardMove(ctx, s.a.cache.Folder(), target)
 		got, err := s.a.cache.Move(ctx, target, stream.MoveOptions{
 			Exact:     true,
 			RootDir:   target,
@@ -373,7 +377,7 @@ func (s *System) SetCacheMerged(ctx context.Context, merged bool, progress func(
 			Avoid:     append(s.a.cacheAvoid(), dl),
 			Progress:  progress,
 		})
-		if err != nil {
+		if err = done(err); err != nil {
 			return MoveCacheResult{}, err
 		}
 		target = got

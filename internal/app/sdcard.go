@@ -52,7 +52,8 @@ type cards struct {
 	sub     io.Closer
 
 	mu sync.Mutex
-	// move is the move of the downloads under way, nil when none is.
+	// move is the move of the downloads, or of the cache merged with them,
+	// under way, nil when none is.
 	move     *cardMove
 	volumes  []phonefiles.Volume
 	free     int64 // this device's, -1 unknown
@@ -165,13 +166,15 @@ func (a *App) cardMounted(root string) {
 	a.readCards()
 }
 
-// ErrCardWent is why the downloads didn't move: the SD card or the USB
-// drive they moved from or to was ejected or taken out meanwhile.
+// ErrCardWent is why the downloads, or the offline cache merged with them,
+// didn't move: the SD card or the USB drive they moved from or to was
+// ejected or taken out meanwhile.
 var ErrCardWent = errors.New("the card the downloads moved from or to went")
 
-// cardMove is a move of the downloads under way, from and to its folders,
-// which an eject of a card that holds either stops: cancel ends it, and
-// the move takes back what it did, as of any move that fails.
+// cardMove is a move of the downloads, or of the offline cache merged with
+// them, under way, from and to its folders, which an eject of a card that
+// holds either stops: cancel ends it, and the move takes back what it did,
+// as of any move that fails.
 type cardMove struct {
 	from, to string
 	cancel   context.CancelFunc
@@ -203,8 +206,8 @@ func (a *App) watchCardMove(ctx context.Context, from, to string) (_ context.Con
 	}
 }
 
-// stopMoveOn stops the move of the downloads from or to a folder on root,
-// a card that goes.
+// stopMoveOn stops the move of the downloads, or of the cache, from or to
+// a folder on root, a card that goes.
 func (a *App) stopMoveOn(root string) {
 	c := &a.cards
 	c.mu.Lock()

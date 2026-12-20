@@ -2550,6 +2550,10 @@
       }
     }
   },
+  "cacheMoveCardWent": "the SD card or USB drive went while it moved",
+  "@cacheMoveCardWent": {
+    "description": "Why the offline cache didn't move into or out of the downloads' folder, on a phone, a tablet or a TV: the SD card or USB drive it moved from or to was ejected or taken out meanwhile, and the move was taken back. It goes in the {error} of cacheMoveFailed."
+  },
   "cacheMoveConflict": "the offline cache can't share that folder",
   "@cacheMoveConflict": {
     "description": "Why the offline cache didn't move: it goes in the {error} of cacheMoveFailed."

@@ -514,6 +514,34 @@ func TestLateMountKeepsEject(t *testing.T) {
 	}
 }
 
+// TestUnmergeWhileCardOut keeps the offline cache merged with the
+// downloads on a card that's out: moved out then, it would find no file
+// there, and leave them on the card, of neither (#1440).
+func TestUnmergeWhileCardOut(t *testing.T) {
+	a, f, root := cardApp(t)
+	d, sys := &Downloads{a}, &System{a}
+	if _, err := d.MoveTo(context.Background(), d.Places()[1], nil); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := sys.SetCacheMerged(context.Background(), true, nil); err != nil {
+		t.Fatal(err)
+	}
+	if !a.cache.Put("hhhhhhhhhhh", "audio/webm", []byte("cached here")) {
+		t.Fatal("the cache took nothing")
+	}
+	was := a.cache.Folder()
+	f.set(root, false)
+	if _, err := sys.SetCacheMerged(context.Background(), false, nil); err == nil {
+		t.Error("unmerged with the card out")
+	}
+	if got := a.cache.Folder(); got != was {
+		t.Errorf("the cache moved to %s, from %s on the card that's out", got, was)
+	}
+	if _, err := os.Stat(filepath.Join(was, "hhhhhhhhhhh.webm")); err != nil {
+		t.Errorf("the cached file went: %v", err)
+	}
+}
+
 // TestDownloadsProblemWords says, for the offline cache merged with the
 // downloads, on a phone that the card of the downloads isn't in, or that
 // its own folder can't be reached, with no path, and on a computer the

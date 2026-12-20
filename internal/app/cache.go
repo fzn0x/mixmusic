@@ -343,10 +343,13 @@ func (s *System) MoveCache(ctx context.Context, dir string, progress func(done, 
 func (s *System) SetCacheMerged(ctx context.Context, merged bool, progress func(done, total int64)) (MoveCacheResult, error) {
 	cur := s.a.settings.Get().Clean()
 	dl := s.a.downloads.Folder()
+	// Held, as on a card that's out, the downloads' folder can't be
+	// moved into, nor the cache in it moved out of: it finds no file
+	// there, and would leave them on the card, of neither.
+	if st := s.a.downloads.Snapshot().Status(); st.Problem != "" {
+		return MoveCacheResult{}, wordedLater(st.Problem, func() string { return downloadsProblem(st) }, errors.New(st.Problem))
+	}
 	if merged {
-		if st := s.a.downloads.Snapshot().Status(); st.Problem != "" {
-			return MoveCacheResult{}, wordedLater(st.Problem, func() string { return downloadsProblem(st) }, errors.New(st.Problem))
-		}
 		target := filepath.Join(dl, "audio")
 		mustExist := cur.DownloadsFolder != ""
 		if !sameFolder(s.a.cache.Folder(), target) {

@@ -203,10 +203,11 @@ func TestPhoneSheetSeekBackAndForth(t *testing.T) {
 		want := s.seekTo
 		tt.FingerUp(x+60, y+d.dirY*18)
 		settle(tt)
+		sought(s)
 		if !s.phone.sheet {
 			t.Errorf("%dx%d: releasing the seek bar closed the sheet", d.w, d.h)
 		}
-		if got := s.st.Position.Seconds(); got < want-1 || got > want+1 {
+		if got := s.p.State().Position.Seconds(); got < want-1 || got > want+1 {
 			t.Errorf("%dx%d: released at %.1f s, track moved to %.1f s", d.w, d.h, want, got)
 		}
 	}

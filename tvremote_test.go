@@ -51,6 +51,7 @@ func TestTVRemote(t *testing.T) {
 	}
 	time.Sleep(50 * time.Millisecond)
 	s.drain()
+	sought(s)
 	if after := s.p.State(); after.Volume != before.Volume || after.Position >= before.Position+5*time.Second {
 		t.Errorf("the arrows ran their commands: volume %v to %v, at %v then %v", before.Volume, after.Volume, before.Position, after.Position)
 	}

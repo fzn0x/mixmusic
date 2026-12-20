@@ -64,7 +64,8 @@ func breakStream(t *testing.T, s *shell, tt *ui.Tester) *player.Source {
 // soundAgain waits for the stream that broke off from was to be found
 // again, as the player tries it after a second, and has it sound. As an
 // engine does, it first tells the time it opens the stream at, less what
-// its output holds, with a frame between.
+// its output holds, with a frame between. Once it returns, the player has
+// taken in what its last frames asked, as the seek that waited (sought).
 func soundAgain(t *testing.T, s *shell, tt *ui.Tester, was *player.Source) {
 	t.Helper()
 	s.settle(t, func(st player.State) bool { return st.Source != nil && st.Source != was })
@@ -79,7 +80,13 @@ func soundAgain(t *testing.T, s *shell, tt *ui.Tester, was *player.Source) {
 		tt.Frame()
 		s.drain()
 	}
+	sought(s)
 }
+
+// sought waits for the player to take in what the frames before asked of
+// it, as the seek of a seek bar let go of: it does beside the main thread,
+// so the track's position read at once may be from before the seek.
+func sought(s *shell) { s.p.Await() }
 
 // TestPhoneSeekHoldsTheFinger keeps a finger dragging the now playing
 // sheet's seek bar back and forth on it, a little down or up as a thumb
@@ -123,6 +130,7 @@ func TestPhoneSeekHoldsTheFinger(t *testing.T) {
 			tt.FingerUp(x+60, y+d.dy*14)
 			settle(tt)
 			s.drain()
+			sought(s)
 			if got := s.p.State().Position.Seconds(); got < at-1 || got > at+1 || !s.phone.sheet {
 				t.Errorf("let go at %.1f s, the track is at %.1f s, the sheet open %v", at, got, s.phone.sheet)
 			}
@@ -162,6 +170,7 @@ func TestPhoneSeekSwipeFromTheBar(t *testing.T) {
 				tt.Frame()
 				s.drain()
 				now, _ := tt.Find(locales.PlayerSeek())
+				sought(s)
 				switch after := s.p.State().Position; {
 				case after-before > 5*time.Second || s.seeking:
 					t.Errorf("after %v, the swipe moved the track from %v to %v, the bar held %v", pause, before, after, s.seeking)
@@ -250,6 +259,7 @@ func TestPhoneSeekLeavesTheNextTrack(t *testing.T) {
 		tt.Frame()
 		s.drain()
 	}
+	sought(s)
 	if cur, _ := s.p.State().Current(); cur.Track.ID != next.ID || s.p.State().Position > 5*time.Second {
 		t.Errorf("%s plays from %v: the drag of the track before sought it", cur.Track.ID, s.p.State().Position)
 	}
@@ -275,12 +285,14 @@ func TestPhoneSeekWaitsWithoutTheSheet(t *testing.T) {
 	if got := s.p.State().Position.Seconds(); got < held-1 || got > held+1 || s.seeking {
 		t.Fatalf("let go at %.1f s, the sheet closed, the track sounded at %.1f s, the bar held %v", held, got, s.seeking)
 	}
-	s.p.Time(time.Duration((held+10)*float64(time.Second)), 0)
-	s.drain()
+	later := time.Duration((held + 10) * float64(time.Second))
+	s.p.Time(later, 0)
+	s.settle(t, func(st player.State) bool { return st.Position == later })
 	s.openNowSheet()
 	tt.Frame()
 	settle(tt)
 	s.drain()
+	sought(s)
 	if got := s.p.State().Position.Seconds(); got < held+9 {
 		t.Errorf("opening the sheet again took the track from %.1f s to %.1f s", held+10, got)
 	}
@@ -302,6 +314,7 @@ func TestPhoneSeekEndsWithTheSheet(t *testing.T) {
 	tt.FingerUp(x+48, y)
 	settle(tt)
 	s.drain()
+	sought(s)
 	if got := s.p.State().Position; got > 5*time.Second || s.seeking {
 		t.Errorf("the finger lifted, the track went to %v, the seek held %v", got, s.seeking)
 	}
@@ -335,6 +348,7 @@ func TestPhoneSeekWaitDropsOnPrevious(t *testing.T) {
 		tt.Frame()
 		s.drain()
 	}
+	sought(s)
 	if got := s.p.State().Position; got > 5*time.Second {
 		t.Errorf("Previous started the track over, and the seek let go of before took it to %v", got)
 	}
@@ -363,6 +377,7 @@ func TestPhoneSeekWaitDropsWhenLate(t *testing.T) {
 	s.drain()
 	tt.Frame()
 	s.drain()
+	sought(s)
 	if got := s.p.State().Position; got < 3*time.Minute || s.seeking {
 		t.Errorf("three minutes in, the first frame took the track to %v (let go at %.1f s), the bar held %v", got, held, s.seeking)
 	}
@@ -401,6 +416,7 @@ func TestPhoneSeekSwipeLeavesTheLoop(t *testing.T) {
 	s.drain()
 	tt.Frame()
 	s.drain()
+	sought(s)
 	st := s.p.State()
 	if s.phone.sheet || st.Loop == nil || *st.Loop != (player.Loop{From: 60 * time.Second, To: 120 * time.Second}) || st.Position != 70*time.Second {
 		t.Errorf("a swipe down by A: the sheet open %v, the loop %+v, the track at %v", s.phone.sheet, st.Loop, st.Position)
@@ -458,6 +474,7 @@ func TestSeekBarsHoldOne(t *testing.T) {
 				move(x+i*12, y)
 				tt.Advance(16 * time.Millisecond)
 				s.drain()
+				sought(s)
 				if got := s.p.State().Position; got > 5*time.Second || !s.seeking {
 					t.Fatalf("held, %.0f across, the track went to %v, the bar held %v", i*12, got, s.seeking)
 				}
@@ -466,6 +483,7 @@ func TestSeekBarsHoldOne(t *testing.T) {
 			up(x+72, y)
 			settle(tt)
 			s.drain()
+			sought(s)
 			if got := s.p.State().Position.Seconds(); got < at-1 || got > at+1 || s.seeking {
 				t.Errorf("let go at %.1f s, the track is at %.1f s, the bar held %v", at, got, s.seeking)
 			}

@@ -196,16 +196,17 @@ func (a *App) startNativeWith(o audio.OutputOptions) (audio.Output, error) {
 	chosen, exclusive := a.chosenOutput(), a.exclusiveOutput()
 	failed := o.Failed
 	s, err := output.Open(output.Options{
-		Channels:  o.Channels,
-		Render:    o.Render,
-		Failed:    func(err error) { failed(engineFailure(err)) },
-		Device:    chosen.ID,
-		Moved:     func(fallback bool) { a.outputMoved(chosen, fallback) },
-		Exclusive: exclusive,
-		Bits:      o.Bits,
-		Rate:      o.Rate,
-		Volume:    o.Gain,
-		Mode:      func(m output.Mode) { a.outputMode(chosen, o, m) },
+		Channels:    o.Channels,
+		Render:      o.Render,
+		Failed:      func(err error) { failed(engineFailure(err)) },
+		Device:      chosen.ID,
+		FirstOutput: chosen.FirstOutput,
+		Moved:       func(fallback bool) { a.outputMoved(chosen, fallback) },
+		Exclusive:   exclusive,
+		Bits:        o.Bits,
+		Rate:        o.Rate,
+		Volume:      o.Gain,
+		Mode:        func(m output.Mode) { a.outputMode(chosen, o, m) },
 	})
 	switch {
 	case errors.Is(err, output.ErrNoDevice):

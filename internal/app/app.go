@@ -21,6 +21,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/affinity"
 	"github.com/fzn0x/mixmusic/internal/artwork"
 	"github.com/fzn0x/mixmusic/internal/audio"
+	"github.com/fzn0x/mixmusic/internal/audio/output"
 	"github.com/fzn0x/mixmusic/internal/autoeq"
 	"github.com/fzn0x/mixmusic/internal/backup"
 	"github.com/fzn0x/mixmusic/internal/cast"
@@ -159,6 +160,10 @@ type Options struct {
 	// OutputDevices, when set, lists the audio output devices in place of
 	// the system: tests set it.
 	OutputDevices func() ([]OutputDevice, error)
+	// ASIODrivers, when set, lists the ASIO drivers in place of the
+	// system's registry, in a build that plays through them: tests set it
+	// (asio.go).
+	ASIODrivers func() ([]output.ASIODriver, error)
 	// OnBattery, when set, tells whether the computer runs on battery in
 	// place of the system: tests set it (power.go).
 	OnBattery func() bool

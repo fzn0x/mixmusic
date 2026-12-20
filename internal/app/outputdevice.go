@@ -111,12 +111,13 @@ func (a *App) OnOutputDevice(fn func(note string)) (cancel func()) {
 	}
 }
 
-// applyOutputDevice has the engine play on the device d of the settings:
-// an output that plays opens again on it, from where the track was.
+// applyOutputDevice has the engine play on the device d of the settings,
+// on the outputs of an ASIO driver it names: an output that plays opens
+// again on it, from where the track was.
 func (a *App) applyOutputDevice(e *audio.Engine, d settings.OutputDevice) {
 	o := &a.output
 	o.mu.Lock()
-	changed := o.chosen.ID != d.ID
+	changed := !sameOutput(o.chosen, d)
 	o.chosen = d
 	if changed {
 		o.fallback = false
@@ -141,7 +142,7 @@ func (a *App) chosenOutput() settings.OutputDevice {
 func (a *App) outputMoved(chosen settings.OutputDevice, fallback bool) {
 	o := &a.output
 	o.mu.Lock()
-	if o.chosen.ID != chosen.ID || o.fallback == fallback {
+	if !sameOutput(o.chosen, chosen) || o.fallback == fallback {
 		o.mu.Unlock()
 		return
 	}

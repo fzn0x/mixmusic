@@ -22,9 +22,11 @@ func init() { addSettings(soundRows, 7, (*shell).exclusiveRow) }
 
 // exclusiveRow takes the output device chosen to itself, or not. It shows
 // where the system can: on computers, and on an Android phone while it
-// shows Output device, as a USB DAC is plugged in or chosen.
+// shows Output device, as a USB DAC is plugged in or chosen; not while an
+// ASIO driver is chosen, which plays so whatever it says, as Output
+// device's row tells (asio.go).
 func (s *shell) exclusiveRow(c *ui.Context) {
-	if !settings.ExclusiveModes || onPhone && !s.deviceChoice() {
+	if !settings.ExclusiveModes || onPhone && !s.deviceChoice() || s.set.OutputDevice.PlaysASIO() {
 		return
 	}
 	device := s.set.OutputDevice
@@ -103,13 +105,16 @@ var exclusiveAside = map[string][]int{
 }
 
 // asideIf builds the part of place at order, faded, with why, while
-// exclusive mode sets it aside.
+// exclusive mode, or an ASIO driver, sets it aside.
 func (s *shell) asideIf(place string, order int, build func()) {
 	if s.asideWhy != "" || !s.set.PlaysExclusive() || !slices.Contains(exclusiveAside[place], order) {
 		build()
 		return
 	}
 	s.asideWhy = locales.ExclusiveAside()
+	if s.set.OutputDevice.PlaysASIO() {
+		s.asideWhy = locales.AsioAside()
+	}
 	defer func() { s.asideWhy = "" }()
 	build()
 }

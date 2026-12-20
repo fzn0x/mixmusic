@@ -1,0 +1,221 @@
+package main
+
+// ASIO drivers on Windows on x64 (#928), in the windows: Settings ›
+// Playback › Sound lists them after the output devices, those that can't
+// play with why, picks the pair of outputs of one with more than two, and
+// shows Steinberg's ASIO Compatible logo whenever it lists them, as
+// Steinberg's ASIO Usage Guidelines ask of every place that turns ASIO on
+// or sets it up (§1f); Settings › About shows it beside the ASIO SDK's
+// license (§1e), and Track info beside the line that names ASIO. The
+// speaker button's menu and the mini player's panel, which can't show it,
+// name the driver chosen alone, never offer one. Builds that play through
+// no ASIO driver show none of it (settings.ASIODrivers).
+
+import (
+	"errors"
+	"slices"
+	"sync"
+
+	"github.com/egoist/mygo/ui"
+
+	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/audio/output"
+	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/locales"
+)
+
+// asioDriversKey is the key the ASIO drivers load at.
+const asioDriversKey = "asio-drivers"
+
+// asioPlaying is how MixMusic's own player plays on the ASIO driver
+// chosen, as Exclusive tells it: how it plays, or why it can't, and the
+// outputs the driver has; tests replace it.
+var asioPlaying = func(s *shell) app.Exclusive { return s.svc.Player.Exclusive() }
+
+// asioDrivers is the ASIO drivers, as they loaded last; nil in a build
+// that plays through none.
+func (s *shell) asioDrivers() *loaded[[]output.ASIODriver] {
+	if !settings.ASIODrivers {
+		return nil
+	}
+	return fetch(s, asioDriversKey, s.svc.Player.ASIODrivers)
+}
+
+// asioListed is the ASIO drivers that loaded, and whether they did.
+func (s *shell) asioListed() ([]output.ASIODriver, bool) {
+	l := s.asioDrivers()
+	if l == nil {
+		return nil, false
+	}
+	return l.value, l.done && l.err == nil
+}
+
+// asioShown reports whether the output device's section offers ASIO
+// drivers, and so shows the logo: while the registry lists one, or one is
+// chosen.
+func asioShown(drivers []output.ASIODriver, chosen settings.OutputDevice) bool {
+	return settings.ASIODrivers && (len(drivers) > 0 || chosen.IsASIO())
+}
+
+// asioChoices lists the ASIO drivers MixMusic's own player can play
+// through, by name, as the output device's list offers them after the
+// devices, and the driver chosen, which keeps its outputs, while it can't
+// play or isn't listed: not connected once the drivers are. offer lists
+// every driver that can play, with what it is; else the one chosen alone,
+// by its name, as a menu that can't show the logo names it.
+func asioChoices(drivers []output.ASIODriver, listed bool, chosen settings.OutputDevice, offer bool) []outputChoice {
+	if !settings.ASIODrivers {
+		return nil
+	}
+	detail := ""
+	if offer {
+		detail = locales.AsioDriver()
+	}
+	var out []outputChoice
+	found := false
+	for _, d := range drivers {
+		on := chosen.IsASIO() && d.ID == chosen.ID
+		found = found || on
+		if !on && (!offer || d.Unavailable != nil) {
+			continue
+		}
+		c := outputChoice{Device: settings.OutputDevice{ID: d.ID, Name: d.Name}, Label: d.Name, Detail: detail, Chosen: on}
+		if on {
+			c.Device = chosen
+		}
+		out = append(out, c)
+	}
+	if chosen.IsASIO() && !found {
+		c := outputChoice{Device: chosen, Label: deviceName(chosen), Detail: detail, Chosen: true}
+		if listed {
+			c.Detail = locales.OutputChoiceNotConnected()
+		}
+		out = append(out, c)
+	}
+	return out
+}
+
+// asioUnavailable tells why MixMusic can't play through the driver of the
+// name, as the registry lists it, err its Unavailable.
+func asioUnavailable(name string, err error) string {
+	switch {
+	case errors.Is(err, output.ErrASIO32Bit):
+		return locales.Asio32Bit(name)
+	case errors.Is(err, output.ErrASIOMissing):
+		return locales.AsioMissing(name)
+	}
+	return locales.AsioFailed(name, err.Error())
+}
+
+// asioWhy tells why MixMusic plays on the system's default device in place
+// of the ASIO driver of the name, err as the output said it, and that it
+// does: "" for an error not of a driver's.
+func asioWhy(name string, err error) string {
+	var (
+		few     *output.ASIOOutputs
+		failure *output.ASIOFailure
+		why     string
+	)
+	switch {
+	case errors.As(err, &few):
+		why = locales.AsioNoOutputs(name, few.First+1, few.First+2)
+	case errors.Is(err, output.ErrASIO32Bit), errors.Is(err, output.ErrASIOMissing):
+		why = asioUnavailable(name, err)
+	case errors.Is(err, output.ErrASIOFormat):
+		why = locales.AsioFormat(name)
+	case errors.Is(err, output.ErrASIOStalled), errors.Is(err, output.ErrASIOHung), errors.Is(err, output.ErrASIOResets):
+		why = locales.AsioStopped(name)
+	case errors.As(err, &failure), errors.Is(err, output.ErrASIOBusy), errors.Is(err, output.ErrASIOUnavailable):
+		why = locales.AsioFailed(name, err.Error())
+	default:
+		return ""
+	}
+	return why + " " + locales.AsioFallback()
+}
+
+// asioLogoBitmap is Steinberg's ASIO Compatible logo, its PNG from the
+// ASIO SDK as it is (asiologo_windows.go), decoded the first time it
+// shows; nil in a build without it.
+var asioLogoBitmap = sync.OnceValue(func() *ui.Bitmap {
+	if len(asioLogoPNG) == 0 {
+		return nil
+	}
+	b, err := ui.DecodeBitmap(asioLogoPNG)
+	if err != nil {
+		return nil
+	}
+	return b
+})
+
+// asioLogo shows the ASIO Compatible logo width wide, as Steinberg made
+// it: its colours, its square corners, and its white box of the
+// trademark's words, only sized.
+func asioLogo(c *ui.Context, width float32) {
+	b := asioLogoBitmap()
+	if b == nil {
+		return
+	}
+	w, h := ui.ImageSize(b)
+	ui.Image(c, b).Size(width, width*h/w).Shrink(0).AlignSelf(ui.Start).Label(locales.AsioLogo())
+}
+
+// asioWords are what Settings' search finds the ASIO drivers by, beside
+// their note's words.
+var asioWords = []string{"asio", "driver", "steinberg", "interface", "outputs", "channels"}
+
+// asioSettings are the parts of the output device's section that set up
+// ASIO drivers, under its row, while it offers them: the pair of outputs
+// of the driver chosen, when it has more than two, and the logo, with what
+// the drivers do, Steinberg's trademark, and why those that can't play
+// can't.
+func (s *shell) asioSettings(c *ui.Context, drivers []output.ASIODriver) {
+	k := &s.lk
+	s.asioOutputsRow(c)
+	ui.Row(c).Gap(16).AlignItems(ui.Start).Padding(12, 0).Children(func() {
+		asioLogo(c, 88)
+		ui.Column(c).Gap(4).Grow(1).Shrink(1).MinWidth(0).MaxWidth(620).Children(func() {
+			ui.Text(c, locales.AsioNote()).FontSize(k.smallSize()).TextColor(k.muted)
+			for _, d := range drivers {
+				if d.Unavailable != nil {
+					ui.Text(c, asioUnavailable(d.Name, d.Unavailable)).FontSize(k.smallSize()).TextColor(k.muted).Opacity(asideOpacity)
+				}
+			}
+			ui.Text(c, locales.AsioTrademark()).FontSize(k.captionSize()).TextColor(k.muted)
+		})
+	})
+}
+
+// asioOutputsRow picks the two outputs of the ASIO driver chosen that
+// play, while it has more than two, as its output told, or plays other
+// than its first two: each pair from the first, and the pair chosen,
+// though the driver hasn't it, for its reason to show under the device.
+func (s *shell) asioOutputsRow(c *ui.Context) {
+	d := s.set.OutputDevice
+	if !d.PlaysASIO() {
+		return
+	}
+	outputs := max(asioPlaying(s).Outputs, d.FirstOutput+2)
+	if outputs <= 2 {
+		return
+	}
+	var (
+		titles []string
+		firsts []int
+		chosen string
+	)
+	for first := 0; first+2 <= outputs; first += 2 {
+		title := locales.AsioPair(first+1, first+2)
+		titles, firsts = append(titles, title), append(firsts, first)
+		if first == d.FirstOutput {
+			chosen = title
+		}
+	}
+	s.rowOf(c, locales.AsioOutputs(), locales.AsioOutputsDescription(deviceName(d)), func() {
+		if s.selectOf(c.Key("asio-outputs"), &chosen, titles).Width(160).MinWidth(96).Shrink(1).Label(locales.AsioOutputs()).Changed() {
+			if i := slices.Index(titles, chosen); i >= 0 && firsts[i] != s.set.OutputDevice.FirstOutput {
+				s.set.OutputDevice.FirstOutput = firsts[i]
+				s.save()
+			}
+		}
+	})
+}

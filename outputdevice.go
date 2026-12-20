@@ -47,9 +47,10 @@ func (o outputChoice) title() string {
 
 // outputChoices lists where MixMusic's own player can play: the system's
 // default, then each output device by name, those of one name told apart
-// by a number, and the device chosen, while it isn't among them. Until
-// the devices are listed, the device chosen stands for itself. A phone's
-// own output is its system's default, which the first choice stands for.
+// by a number, and the device chosen, while it isn't among them, but an
+// ASIO driver, which asioChoices lists. Until the devices are listed, the
+// device chosen stands for itself. A phone's own output is its system's
+// default, which the first choice stands for.
 func outputChoices(devices []app.OutputDevice, listed bool, chosen settings.OutputDevice) []outputChoice {
 	def := outputChoice{Label: locales.OutputChoiceSystemDefault(), Chosen: chosen.ID == ""}
 	names := map[string]int{}
@@ -75,7 +76,7 @@ func outputChoices(devices []app.OutputDevice, listed bool, chosen settings.Outp
 		found = found || on
 		out = append(out, outputChoice{Device: settings.OutputDevice{ID: d.ID, Name: d.Name}, Label: label, Chosen: on})
 	}
-	if chosen.ID != "" && !found {
+	if chosen.ID != "" && !found && !chosen.PlaysASIO() {
 		c := outputChoice{Device: chosen, Label: chosen.Name, Chosen: true}
 		if c.Label == "" {
 			c.Label = locales.OutputChoiceChosen()
@@ -119,7 +120,8 @@ func (s *shell) outputAside() string {
 }
 
 // outputMenu lists the choices of outputChoices in a menu, the one chosen
-// checked, and why what plays now doesn't play there, if it doesn't.
+// checked, and the ASIO driver chosen, by its name, and why what plays now
+// doesn't play there, if it doesn't.
 func (s *shell) outputMenu(m *ui.Menu) {
 	devices := s.outputDevices()
 	if aside := s.outputAside(); aside != "" {
@@ -128,7 +130,7 @@ func (s *shell) outputMenu(m *ui.Menu) {
 	} else {
 		s.exclusiveMenu(m)
 	}
-	for _, o := range outputChoices(devices.value, devices.done && devices.err == nil, s.set.OutputDevice) {
+	for _, o := range s.placesToPlay(devices) {
 		item := m.Item(o.Label).Radio(o.Chosen)
 		if o.Detail != "" {
 			item.Subtitle(o.Detail)
@@ -143,6 +145,14 @@ func (s *shell) outputMenu(m *ui.Menu) {
 	case devices.err != nil:
 		m.Item(errorText(devices.err)).Disabled(true)
 	}
+}
+
+// placesToPlay are the choices of outputChoices of the devices, and the
+// ASIO driver chosen, which a menu names alone (asioChoices).
+func (s *shell) placesToPlay(devices *loaded[[]app.OutputDevice]) []outputChoice {
+	drivers, listed := s.asioListed()
+	return append(outputChoices(devices.value, devices.done && devices.err == nil, s.set.OutputDevice),
+		asioChoices(drivers, listed, s.set.OutputDevice, false)...)
 }
 
 // outputLabel names the output device chosen, for the device button: the

@@ -649,15 +649,15 @@ func (s *shell) miniChoice(c *ui.Context, key, label, detail string, on, disable
 }
 
 // miniOutputDevices are the output devices MixMusic's own player can play
-// on (outputChoices), and why what plays now doesn't play there, if it
-// doesn't.
+// on (outputChoices), the ASIO driver chosen, and why what plays now
+// doesn't play there, if it doesn't.
 func (s *shell) miniOutputDevices(c *ui.Context) {
 	devices := s.outputDevices()
 	s.miniSection(c, "mini-output-devices", locales.MiniPanelOnComputer(), func() {
 		if aside := s.outputAside(); aside != "" {
 			s.miniNote(c, aside)
 		}
-		for _, o := range outputChoices(devices.value, devices.done && devices.err == nil, s.set.OutputDevice) {
+		for _, o := range s.placesToPlay(devices) {
 			if s.miniChoice(c, "mini-output-"+o.Device.ID, o.Label, o.Detail, o.Chosen, false) {
 				s.chooseOutput(o.Device)
 			}

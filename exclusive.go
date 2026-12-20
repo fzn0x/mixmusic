@@ -54,10 +54,15 @@ func exclusiveStatus(x app.Exclusive) string {
 // the track's (#657): "" for none. On Linux, the sound server holds the
 // card, or shares the device, at a rate that may be the track's (#659).
 // On Android, its mixer plays to a USB DAC, as the device has no
-// bit-perfect format for it, or Android declined it (#1198).
+// bit-perfect format for it, or Android declined it (#1198). On Windows,
+// an ASIO driver can't play, and the system's default device does in its
+// place (#928).
 func exclusiveWhy(name string, err error, asked int) string {
 	if asked <= 0 {
 		asked = output.Rate
+	}
+	if why := asioWhy(name, err); why != "" {
+		return why
 	}
 	var (
 		server *output.SoundServer

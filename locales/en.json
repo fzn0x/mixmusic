@@ -1366,6 +1366,126 @@
       }
     }
   },
+  "asio32Bit": "{device} is for 32-bit apps only, and MixMusic is a 64-bit app.",
+  "@asio32Bit": {
+    "description": "On Windows, in Settings › Playback › Sound under Output device, beside the ASIO Compatible logo, for an ASIO driver installed for 32-bit apps only, which MixMusic can't load; and, followed by asioFallback, under Output device, in the speaker button's menu and in Track info while it is chosen. {device} is the driver's name.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "ASIO4ALL v2"
+      }
+    }
+  },
+  "asioAside": "Set aside while MixMusic plays through an ASIO driver, so the sound reaches the device as it is.",
+  "@asioAside": {
+    "description": "On Windows, above the settings shown faded while an ASIO driver is chosen in Output device, which plays to its device alone, as exclusiveAside is while Exclusive mode is on. Keep ASIO as it is."
+  },
+  "asioDriver": "ASIO® driver",
+  "@asioDriver": {
+    "description": "On Windows, in Settings › Playback › Sound, after the name of an ASIO driver in Output device's list, as \"ASIO4ALL v2 · ASIO® driver\": the drivers follow the system's devices. Keep ASIO® as it is."
+  },
+  "asioFailed": "{device} couldn't play ({error}).",
+  "@asioFailed": {
+    "description": "On Windows, why MixMusic doesn't play through the ASIO driver chosen, which failed, followed by asioFallback, under Output device, in the speaker button's menu and in Track info. {error} is the driver's or the system's words, in English.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "ASIO4ALL v2"
+      },
+      "error": {
+        "type": "String",
+        "example": "output: ASIO: the driver's init failed: no device found"
+      }
+    }
+  },
+  "asioFallback": "The system's default device plays in its place.",
+  "@asioFallback": {
+    "description": "On Windows, after why the ASIO driver chosen in Output device can't play (asio32Bit, asioMissing, asioNoOutputs, asioFormat, asioStopped or asioFailed), under Output device, in the speaker button's menu and in Track info."
+  },
+  "asioFormat": "{device} takes no sample format MixMusic plays.",
+  "@asioFormat": {
+    "description": "On Windows, why MixMusic doesn't play through the ASIO driver chosen, whose outputs take only samples MixMusic doesn't make, as big-endian or DSD ones, followed by asioFallback.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "ASIO4ALL v2"
+      }
+    }
+  },
+  "asioLogo": "The ASIO Compatible logo",
+  "@asioLogo": {
+    "description": "What screen readers say of Steinberg's ASIO Compatible logo, which shows on Windows where MixMusic offers ASIO drivers, in Settings › About and in Track info. Keep ASIO Compatible as it is: it is the logo's name."
+  },
+  "asioMissing": "{device} isn't installed fully: its driver's file is gone.",
+  "@asioMissing": {
+    "description": "On Windows, in Settings › Playback › Sound under Output device, beside the ASIO Compatible logo, for an ASIO driver the system lists whose file isn't there; and, followed by asioFallback, under Output device, in the speaker button's menu and in Track info while it is chosen.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "ASIO4ALL v2"
+      }
+    }
+  },
+  "asioNoOutputs": "{device} hasn't outputs {first} and {second}.",
+  "@asioNoOutputs": {
+    "description": "On Windows, why MixMusic doesn't play through the ASIO driver chosen, which has fewer outputs than the pair chosen in Outputs, followed by asioFallback. {first} and {second} are the numbers of the outputs, as 3 and 4.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "Audio interface"
+      },
+      "first": {
+        "type": "int"
+      },
+      "second": {
+        "type": "int"
+      }
+    }
+  },
+  "asioNote": "ASIO® drivers, listed after the devices, play to their device alone, as Exclusive mode does: nothing mixes or converts the sound, and the effects are set aside.",
+  "@asioNote": {
+    "description": "On Windows, in Settings › Playback › Sound under Output device, beside the ASIO Compatible logo, while the list offers ASIO drivers. Keep ASIO® as it is; Exclusive mode is the name of the setting under it (exclusiveTitle)."
+  },
+  "asioOutputs": "Outputs",
+  "@asioOutputs": {
+    "description": "On Windows, the title of the row under Output device that chooses which two outputs of the ASIO driver chosen play, as an audio interface has several: its list holds asioPair."
+  },
+  "asioOutputsDescription": "The two outputs of {device} the music plays on, left and right. An interface may have its headphones on outputs 3 and 4.",
+  "@asioOutputsDescription": {
+    "description": "On Windows, under the title of the Outputs row (asioOutputs), for an ASIO driver with more than two outputs. {device} is the driver's name.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "Audio interface"
+      }
+    }
+  },
+  "asioPair": "{first} and {second}",
+  "@asioPair": {
+    "description": "On Windows, a choice of the Outputs row's list (asioOutputs): the numbers of two outputs of an ASIO driver, left and right, as \"3 and 4\".",
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "second": {
+        "type": "int"
+      }
+    }
+  },
+  "asioStopped": "{device} stopped playing, or stopped answering.",
+  "@asioStopped": {
+    "description": "On Windows, why MixMusic doesn't play through the ASIO driver chosen, which stopped asking for sound, hung, or kept asking to start again, followed by asioFallback.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "ASIO4ALL v2"
+      }
+    }
+  },
+  "asioTrademark": "ASIO is a registered trademark of Steinberg Media Technologies GmbH.",
+  "@asioTrademark": {
+    "description": "On Windows, Steinberg's attribution, as its ASIO Usage Guidelines ask, under the ASIO Compatible logo in Settings › Playback › Sound and in Settings › About › Licenses. Keep ASIO and Steinberg Media Technologies GmbH as they are."
+  },
   "assistantsAbout": "AI assistants on this computer that speak MCP, the Model Context Protocol, can tell what plays, play, pause, skip, search, and play your playlists. Each thing one does shows here. Nothing on the network can reach it.",
   "assistantsCantListen": "MixMusic can't listen for AI assistants on this computer: {error}",
   "@assistantsCantListen": {

@@ -31,7 +31,8 @@ var (
 	// on Windows on Arm, and built with -tags noasio.
 	ErrASIOUnavailable = errors.New("output: this build plays on no ASIO driver")
 	// ErrASIOOutputs is why a stream plays on the default device in place
-	// of an ASIO driver that hasn't the outputs it asks for.
+	// of an ASIO driver that hasn't the outputs it asks for, as
+	// ASIOOutputs tells.
 	ErrASIOOutputs = errors.New("output: the ASIO driver hasn't the outputs asked for")
 	// ErrASIOFormat is why a stream plays on the default device in place of
 	// an ASIO driver whose outputs take samples MixMusic doesn't make: big
@@ -77,6 +78,22 @@ func (e *ASIOFailure) Error() string {
 }
 
 func (e *ASIOFailure) Unwrap() error { return e.Err }
+
+// ASIOOutputs is why a stream plays on the default device in place of an
+// ASIO driver that hasn't the two outputs Options.FirstOutput asks for: it
+// is ErrASIOOutputs.
+type ASIOOutputs struct {
+	// First is the first of the outputs asked for, counted from 0, and
+	// Outputs those the driver has.
+	First, Outputs int
+}
+
+func (e *ASIOOutputs) Error() string {
+	return fmt.Sprintf("%v: outputs %d and %d of %d", ErrASIOOutputs, e.First+1, e.First+2, e.Outputs)
+}
+
+// Is reports whether target is ErrASIOOutputs.
+func (e *ASIOOutputs) Is(target error) bool { return target == ErrASIOOutputs }
 
 // asioPrefix starts the IDs of ASIO drivers, which Options.Device takes:
 // "asio:" and the CLSID of the driver's class, as

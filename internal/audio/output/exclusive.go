@@ -86,6 +86,10 @@ type Mode struct {
 	Rate int
 	// Channels is the channels the device plays: 2, or Surround.
 	Channels int
+	// Outputs is the outputs of the ASIO driver the stream asks for, as
+	// the driver told them while the stream opened it, its fallback too:
+	// 0 before it did, and on other devices (#928).
+	Outputs int
 	// DeviceVolume is set while the device plays the volume itself, as
 	// Stream.SetDeviceVolume sets it: what render makes then stays at full
 	// scale, which the device's own volume turns down.

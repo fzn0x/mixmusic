@@ -218,7 +218,7 @@ func TestASIOPlays(t *testing.T) {
 			checkClean(t, f, goroutines)
 			checkRamp(t, f, [2]asio.SampleType{c.typ, c.typ})
 			moved, modes, reasons := told.told()
-			want := Mode{Exclusive: true, Bits: c.bits, Float: c.float, Rate: 48000, Channels: 2}
+			want := Mode{Exclusive: true, Bits: c.bits, Float: c.float, Rate: 48000, Channels: 2, Outputs: 2}
 			if !slices.Equal(moved, []bool{false}) || len(modes) != 1 || !modes[0].Equal(want) || len(reasons) != 0 {
 				t.Errorf("told moved %v, modes %v, reasons %v; want [false], %v", moved, modes, reasons, want)
 			}

@@ -50,6 +50,12 @@ type Options struct {
 	// plays on the default device from where it can't, or stops, until it
 	// ends (asio.go).
 	Device string
+	// FirstOutput is the first of the two outputs of an ASIO driver that
+	// the stream plays on, counted from 0: 0 plays outputs 1 and 2, 2
+	// plays 3 and 4 (#928). A driver that hasn't them gives way to the
+	// default device, as ASIOOutputs tells. Other devices take no notice
+	// of it.
+	FirstOutput int
 	// Moved, when set, is told whether the stream plays on the default
 	// device because Device isn't there or can't play: as the stream
 	// starts, and each time that changes. It is never told while Device is

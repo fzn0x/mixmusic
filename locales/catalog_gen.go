@@ -12941,8 +12941,9 @@ func (msgs Messages) ComputerSettingsAddFolderLabel() string {
 //
 // Settings › Playback › Music on this computer: the button beside add a
 // folder that opens the form to add a folder of music on a WebDAV server,
-// as a NAS's, or the user's files on a Nextcloud server, which MixMusic
-// reads over the network. Lowercase, as the buttons of Settings are.
+// as a NAS's, the user's files on a Nextcloud server, or a folder of an SMB
+// share, which MixMusic reads over the network. Lowercase, as the buttons
+// of Settings are.
 func ComputerSettingsAddShare() string { return In(i18n.Locale()).ComputerSettingsAddShare() }
 
 // ComputerSettingsAddShare says "add a network folder"
@@ -12950,8 +12951,9 @@ func ComputerSettingsAddShare() string { return In(i18n.Locale()).ComputerSettin
 //
 // Settings › Playback › Music on this computer: the button beside add a
 // folder that opens the form to add a folder of music on a WebDAV server,
-// as a NAS's, or the user's files on a Nextcloud server, which MixMusic
-// reads over the network. Lowercase, as the buttons of Settings are.
+// as a NAS's, the user's files on a Nextcloud server, or a folder of an SMB
+// share, which MixMusic reads over the network. Lowercase, as the buttons
+// of Settings are.
 func (msgs Messages) ComputerSettingsAddShare() string {
 	return Catalog.Format(msgs.locale, "computerSettingsAddShare", nil)
 }

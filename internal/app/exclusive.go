@@ -18,11 +18,12 @@ import (
 )
 
 // Exclusive is how MixMusic's own player plays on the output device while
-// Exclusive mode is on.
+// Exclusive mode is on, or an ASIO driver is chosen (#928).
 type Exclusive struct {
 	// On is set while the settings take the device chosen to itself:
 	// Exclusive mode is on, and a device, not the system's default, is
-	// chosen.
+	// chosen; or an ASIO driver is chosen, which plays so whatever the
+	// switch says (settings.PlaysExclusive).
 	On bool
 	// Device is the device chosen.
 	Device settings.OutputDevice

@@ -70,7 +70,7 @@ func playingASIO(t *testing.T, x func(s *shell) app.Exclusive) {
 // Settings › Playback › Sound, and those that can't, greyed, with why,
 // beside Steinberg's logo and trademark; a driver chosen plays alone,
 // without Exclusive mode's switch, setting the effects aside, picks its
-// pair of outputs while it has more than two, and says why it can't play;
+// pair of outputs while it has two pairs or more, and says why it can't play;
 // a search that finds the device's row finds the logo with it (#928).
 func TestASIOSettings(t *testing.T) {
 	defer func(was bool) { onPhone = was }(onPhone)
@@ -108,7 +108,7 @@ func TestASIOSettings(t *testing.T) {
 		t.Errorf("on the driver, Exclusive mode's switch shows, or the effects aren't set aside: %q", tt.Texts())
 	}
 	if tt.HasText(locales.AsioOutputs()) {
-		t.Error("a choice of outputs before the driver told it has more than two")
+		t.Error("a choice of outputs before the driver told it has two pairs")
 	}
 
 	// A driver of three outputs has one pair: nothing to choose.

@@ -402,7 +402,7 @@ func (d *Downloads) MoveTo(ctx context.Context, p DownloadPlace, progress func(d
 // downloadsProblem says why the downloads of st wait, whose folder can't
 // be used: on a phone, a tablet or a TV, with no path, and of a folder
 // other than its own, as the SD card or the USB drive they are on that
-// isn't in.
+// isn't in, and of its own, as this device's.
 func downloadsProblem(st downloads.Status) string {
 	if st.HoldKind == downloads.HoldFolder && len(st.HoldArgs) > 1 {
 		if onPhone {
@@ -411,8 +411,11 @@ func downloadsProblem(st downloads.Status) string {
 		}
 		return locales.DownloadsHoldUnreadable(st.HoldArgs[0], st.HoldArgs[1])
 	}
-	if onPhone && st.Chosen {
+	switch {
+	case onPhone && st.Chosen:
 		return locales.DownloadsHoldCardOut()
+	case onPhone:
+		return locales.DownloadsHoldUnreachableDevice()
 	}
 	return locales.DownloadsHoldUnreachable(st.Folder)
 }

@@ -5308,6 +5308,10 @@
       }
     }
   },
+  "downloadsHoldUnreachableDevice": "The folder of your downloads on this device can't be reached",
+  "@downloadsHoldUnreachableDevice": {
+    "description": "Why the downloads wait, on a phone, a tablet or a TV, as the downloads page and Settings tell it: the folder in the device's own storage they are kept in can't be used. A computer says downloadsHoldUnreachable, with the folder. No full stop, as the other reasons the downloads wait."
+  },
   "downloadsHoldUnreadable": "The downloads in {folder} can't be read: {error}",
   "@downloadsHoldUnreadable": {
     "description": "Why the downloads wait, as the downloads page and Settings tell it. {folder} is the folder's path; {error} is the system's own words, often in English.",

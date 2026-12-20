@@ -47,6 +47,8 @@ func downloadHold(st downloads.Status) string {
 			return locales.DownloadsHoldUnreadable(arg(0), arg(1))
 		case onPhone && st.Chosen:
 			return locales.DownloadsHoldCardOut()
+		case onPhone:
+			return locales.DownloadsHoldUnreachableDevice()
 		}
 		return locales.DownloadsHoldUnreachable(arg(0))
 	case downloads.HoldFailing:

@@ -512,8 +512,9 @@ func TestLateMountKeepsEject(t *testing.T) {
 }
 
 // TestDownloadsProblemWords says, for the offline cache merged with the
-// downloads, on a phone that the card of the downloads isn't in, with no
-// path, but for its own folder, and on a computer the folder (#1440).
+// downloads, on a phone that the card of the downloads isn't in, or that
+// its own folder can't be reached, with no path, and on a computer the
+// folder (#1440).
 func TestDownloadsProblemWords(t *testing.T) {
 	defer func(was bool) { onPhone = was }(onPhone)
 	dir := filepath.Join("storage", "1234-ABCD", "downloads")
@@ -527,7 +528,7 @@ func TestDownloadsProblemWords(t *testing.T) {
 		t.Errorf("on a phone, unreadable: %q", got)
 	}
 	card.Chosen = false
-	if got := downloadsProblem(card); got != locales.DownloadsHoldUnreachable(dir) {
+	if got := downloadsProblem(card); got != locales.DownloadsHoldUnreachableDevice() || strings.Contains(got, "storage") {
 		t.Errorf("on a phone, its own folder: %q", got)
 	}
 	onPhone = false

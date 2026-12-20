@@ -17246,6 +17246,28 @@ func (msgs Messages) DownloadsHoldUnreachable(folder string) string {
 	return Catalog.Format(msgs.locale, "downloadsHoldUnreachable", map[string]any{"folder": folder})
 }
 
+// DownloadsHoldUnreachableDevice says "The folder of your downloads on this device can't be reached"
+// in the language the app shows.
+//
+// Why the downloads wait, on a phone, a tablet or a TV, as the downloads
+// page and Settings tell it: the folder in the device's own storage they
+// are kept in can't be used. A computer says downloadsHoldUnreachable, with
+// the folder. No full stop, as the other reasons the downloads wait.
+func DownloadsHoldUnreachableDevice() string {
+	return In(i18n.Locale()).DownloadsHoldUnreachableDevice()
+}
+
+// DownloadsHoldUnreachableDevice says "The folder of your downloads on this device can't be reached"
+// in the language of msgs.
+//
+// Why the downloads wait, on a phone, a tablet or a TV, as the downloads
+// page and Settings tell it: the folder in the device's own storage they
+// are kept in can't be used. A computer says downloadsHoldUnreachable, with
+// the folder. No full stop, as the other reasons the downloads wait.
+func (msgs Messages) DownloadsHoldUnreachableDevice() string {
+	return Catalog.Format(msgs.locale, "downloadsHoldUnreachableDevice", nil)
+}
+
 // DownloadsHoldUnreadable says "The downloads in {folder} can't be read: {error}"
 // in the language the app shows.
 //

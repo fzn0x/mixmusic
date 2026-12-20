@@ -126,8 +126,9 @@ func TestNoDownloadPlaceRow(t *testing.T) {
 
 // TestCardOutWords says on a phone that the SD card or USB drive of the
 // downloads isn't in, with no path, for a folder other than its own, and
-// on a computer which folder can't be reached; an index that can't be
-// read shows no path on a phone either (#1401, #1440).
+// that its own can't be reached, with no path either, and on a computer
+// which folder can't be reached; an index that can't be read shows no
+// path on a phone either (#1401, #1440).
 func TestCardOutWords(t *testing.T) {
 	defer func(was bool) { onPhone = was }(onPhone)
 	dir := filepath.Join("storage", "1234-ABCD", "downloads")
@@ -138,7 +139,7 @@ func TestCardOutWords(t *testing.T) {
 	if got := downloadHold(card); got != locales.DownloadsHoldCardOut() {
 		t.Errorf("on a phone: %q", got)
 	}
-	if got := downloadHold(own); got != locales.DownloadsHoldUnreachable(dir) {
+	if got := downloadHold(own); got != locales.DownloadsHoldUnreachableDevice() || strings.Contains(got, "storage") {
 		t.Errorf("on a phone, its own folder: %q", got)
 	}
 	if got := downloadHold(unreadable); got != locales.DownloadsHoldUnreadableDevice("a later version") || strings.Contains(got, dir) {

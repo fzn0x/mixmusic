@@ -13,10 +13,10 @@ func TestASIOOutputs(t *testing.T) {
 	}{
 		{OutputDevice{ID: driver, Name: "ASIO4ALL v2"}, 0},
 		{OutputDevice{ID: driver, FirstOutput: 2}, 2},
-		{OutputDevice{ID: driver, FirstOutput: maxFirstOutput}, maxFirstOutput},
+		{OutputDevice{ID: driver, FirstOutput: MaxFirstOutput}, MaxFirstOutput},
 		{OutputDevice{ID: driver, FirstOutput: 3}, 0},
 		{OutputDevice{ID: driver, FirstOutput: -2}, 0},
-		{OutputDevice{ID: driver, FirstOutput: maxFirstOutput + 2}, 0},
+		{OutputDevice{ID: driver, FirstOutput: MaxFirstOutput + 2}, 0},
 		{OutputDevice{ID: "{0.0.0.00000000}.{dac}", FirstOutput: 2}, 0},
 		{OutputDevice{ID: " ", FirstOutput: 2}, 0},
 	} {

@@ -31,7 +31,7 @@ func (d OutputDevice) clean() OutputDevice {
 		return OutputDevice{}
 	}
 	d.Name = strings.TrimSpace(d.Name)
-	if !d.IsASIO() || d.FirstOutput < 0 || d.FirstOutput%2 != 0 || d.FirstOutput > maxFirstOutput {
+	if !d.IsASIO() || d.FirstOutput < 0 || d.FirstOutput%2 != 0 || d.FirstOutput > MaxFirstOutput {
 		d.FirstOutput = 0
 	}
 	return d

@@ -188,3 +188,26 @@ func TestASIOWhyOfAnotherBuild(t *testing.T) {
 		t.Errorf("a build without ASIO: %q", got)
 	}
 }
+
+// TestASIOPairs offers each pair of a driver's outputs, the pair chosen
+// though the driver hasn't it, and no more than the settings keep (#928).
+func TestASIOPairs(t *testing.T) {
+	for _, c := range []struct {
+		outputs, first int
+		want           []int
+	}{
+		{2, 0, []int{0}},
+		{3, 0, []int{0}},
+		{8, 0, []int{0, 2, 4, 6}},
+		{0, 4, []int{0, 2, 4}},
+		{4, 6, []int{0, 2, 4, 6}},
+	} {
+		if got := asioPairs(c.outputs, c.first); !slices.Equal(got, c.want) {
+			t.Errorf("%d outputs, from %d: %v, want %v", c.outputs, c.first, got, c.want)
+		}
+	}
+	got := asioPairs(100000, 0)
+	if len(got) != settings.MaxFirstOutput/2+1 || got[len(got)-1] != settings.MaxFirstOutput {
+		t.Errorf("a driver of 100000 outputs: %d pairs, the last from %d", len(got), got[len(got)-1])
+	}
+}

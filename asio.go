@@ -221,20 +221,16 @@ func (s *shell) asioOutputsRow(c *ui.Context) {
 	if !d.PlaysASIO() {
 		return
 	}
-	outputs := max(asioPlaying(s).Outputs, d.FirstOutput+2)
-	if outputs < 4 {
+	firsts := asioPairs(asioPlaying(s).Outputs, d.FirstOutput)
+	if len(firsts) < 2 {
 		return
 	}
-	var (
-		titles []string
-		firsts []int
-		chosen string
-	)
-	for first := 0; first+2 <= outputs; first += 2 {
-		title := locales.AsioPair(first+1, first+2)
-		titles, firsts = append(titles, title), append(firsts, first)
+	titles := make([]string, len(firsts))
+	chosen := ""
+	for i, first := range firsts {
+		titles[i] = locales.AsioPair(first+1, first+2)
 		if first == d.FirstOutput {
-			chosen = title
+			chosen = titles[i]
 		}
 	}
 	s.rowOf(c, locales.AsioOutputs(), locales.AsioOutputsDescription(deviceName(d)), func() {
@@ -245,6 +241,20 @@ func (s *shell) asioOutputsRow(c *ui.Context) {
 			}
 		}
 	})
+}
+
+// asioPairs are the first outputs, from 0, of the pairs of a driver of
+// outputs the Outputs row offers: each pair it has, and the pair first
+// chosen, though it hasn't it, up to the last pair the settings keep
+// (settings.MaxFirstOutput), so that a driver telling of thousands lists
+// no more.
+func asioPairs(outputs, first int) []int {
+	outputs = min(max(outputs, first+2), settings.MaxFirstOutput+2)
+	var out []int
+	for f := 0; f+2 <= outputs; f += 2 {
+		out = append(out, f)
+	}
+	return out
 }
 
 // asioAbout shows the logo in Settings › About, with Steinberg's

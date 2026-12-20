@@ -12,10 +12,10 @@ import "strings"
 // "asio:" and the CLSID of the driver's class.
 const asioPrefix = "asio:"
 
-// maxFirstOutput is the last FirstOutput kept: the 511th pair of outputs,
-// far past those of any interface, so that the pairs a choice lists stay
-// few.
-const maxFirstOutput = 1020
+// MaxFirstOutput is the last FirstOutput kept: the first of the 511th
+// pair of outputs, far past those of any interface, so that the pairs a
+// choice lists stay few.
+const MaxFirstOutput = 1020
 
 // IsASIO reports whether d is an ASIO driver, by its ID, whether or not
 // this build plays through one.

@@ -466,11 +466,11 @@ func TestOtherMountKeepsEjectHold(t *testing.T) {
 	}
 	f.set(root, false) // ejected, its folder there still as Android unmounts it
 	usb := filepath.Join(filepath.Dir(root), "5678-EF01")
-	a.cardMounted(usb, a.cardEjects(usb)) // a USB drive
+	a.cardMounted(usb, a.cardEjects(usb), a.downloads.Aways()) // a USB drive
 	if _, ok := a.downloads.Lookup("yt:eeeeeeeeeee"); ok {
 		t.Error("another drive's mount took back the downloads of a card ejected")
 	}
-	a.cardMounted(root, a.cardEjects(root))
+	a.cardMounted(root, a.cardEjects(root), a.downloads.Aways())
 	if _, ok := a.downloads.Lookup("yt:eeeeeeeeeee"); !ok {
 		t.Errorf("mounted, the downloads are held: %+v", a.downloads.Status())
 	}
@@ -493,9 +493,10 @@ func TestLateMountKeepsEject(t *testing.T) {
 		t.Fatal("the cache took nothing")
 	}
 	f.set(root, false)
-	mounted := a.cardEjects(root) // the mount Android told, handled late
-	f.set(root, false)            // ejected again meanwhile
-	a.cardMounted(root, mounted)
+	// The mount Android told, handled late.
+	mounted, aways := a.cardEjects(root), a.downloads.Aways()
+	f.set(root, false) // ejected again meanwhile
+	a.cardMounted(root, mounted, aways)
 	if _, ok := a.downloads.Lookup("yt:ggggggggggg"); ok {
 		t.Error("a late mount took back the downloads of a card ejected since")
 	}
@@ -504,7 +505,7 @@ func TestLateMountKeepsEject(t *testing.T) {
 	if a.cache.Has("hhhhhhhhhhh") {
 		t.Error("a late mount took back the cache on a card ejected since")
 	}
-	a.cardMounted(root, a.cardEjects(root))
+	a.cardMounted(root, a.cardEjects(root), a.downloads.Aways())
 	if _, ok := a.downloads.Lookup("yt:ggggggggggg"); !ok {
 		t.Errorf("mounted, the downloads are held: %+v", a.downloads.Status())
 	}

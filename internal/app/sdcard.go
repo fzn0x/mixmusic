@@ -130,8 +130,10 @@ func (a *App) cardChanged(root string, mounted bool) {
 	dl := a.downloads
 	if mounted {
 		// Beside the main thread, which Android tells it on: the
-		// downloads read their index again.
-		go a.cardMounted(root, a.cardEjects(root))
+		// downloads read their index again. The ejects are counted here,
+		// on the thread that takes them in, so that none that comes
+		// while the mount is handled is undone.
+		go a.cardMounted(root, a.cardEjects(root), dl.Aways())
 		return
 	}
 	// What goes before Android unmounts it, and reads or writes nothing
@@ -162,17 +164,17 @@ func (a *App) cardChanged(root string, mounted bool) {
 }
 
 // cardMounted takes in a card mounted at root, after ejects of it, as
-// cardEjects counted them: the downloads on it come back, those it ejected
+// cardEjects counted them, and the downloads' Aways: the downloads on it come back, those it ejected
 // first, and those of a folder that went, as at a start. The downloads
 // first, so that the cache that comes back knows which of the files it
 // shares with them are theirs. An eject that came since, as of a USB drive
 // that comes and goes, keeps its holds.
-func (a *App) cardMounted(root string, ejects uint64) {
+func (a *App) cardMounted(root string, ejects, aways uint64) {
 	dl := a.downloads
 	c := &a.cards
 	// Another card's mount leaves the eject of this one as it is.
 	if under(dl.Folder(), root) && a.cardEjects(root) == ejects {
-		dl.SetAway(false)
+		dl.BackAfter(aways)
 	}
 	dl.Reach()
 	c.mu.Lock()

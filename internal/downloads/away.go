@@ -170,7 +170,7 @@ func reachable(dir string) error {
 func (m *Manager) openServed(f *os.File) (done func()) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	if m.err != nil {
+	if m.err != nil || m.away {
 		return nil
 	}
 	m.serving = append(m.serving, f)

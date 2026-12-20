@@ -273,7 +273,10 @@ func (d *Downloads) move(ctx context.Context, dir string, exact bool, progress f
 	if merged && !d.a.cache.BeginExternalMove() {
 		return "", downloads.ErrMoving
 	}
+	// An eject of the card it moves from or to stops it (sdcard.go).
+	ctx, done := d.a.watchCardMove(ctx, d.a.downloads.Folder(), dir)
 	got, err := d.a.downloads.Move(ctx, dir, exact, progress)
+	err = done(err)
 	if merged {
 		if err != nil {
 			d.a.cache.EndExternalMove("", "", false)

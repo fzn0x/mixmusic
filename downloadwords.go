@@ -116,6 +116,8 @@ func downloadMoveError(err error) string {
 		return locales.DownloadsMoveCacheFolder()
 	case errors.As(err, &write):
 		return locales.DownloadsMoveCantWrite(write.Folder, errorText(write.Err))
+	case errors.Is(err, app.ErrCardWent):
+		return locales.DownloadsMoveCardWent()
 	case errors.As(err, &room):
 		return locales.DownloadsMoveNoRoom(byteSize(room.Free), byteSize(room.Need))
 	}

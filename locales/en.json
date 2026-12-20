@@ -5411,6 +5411,10 @@
       }
     }
   },
+  "downloadsMoveCardWent": "the SD card or USB drive went while they moved",
+  "@downloadsMoveCardWent": {
+    "description": "Why the downloads didn't move, on a phone, a tablet or a TV: the SD card or USB drive they moved from or to was ejected or taken out meanwhile, and the move was taken back. It goes in the {error} of downloadsMoveFailed."
+  },
   "downloadsMoveFailed": "couldn't move the downloads: {error}",
   "@downloadsMoveFailed": {
     "placeholders": {

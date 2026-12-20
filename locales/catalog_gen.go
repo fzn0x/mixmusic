@@ -17520,6 +17520,26 @@ func (msgs Messages) DownloadsMoveCantWrite(folder string, error string) string 
 	return Catalog.Format(msgs.locale, "downloadsMoveCantWrite", map[string]any{"folder": folder, "error": error})
 }
 
+// DownloadsMoveCardWent says "the SD card or USB drive went while they moved"
+// in the language the app shows.
+//
+// Why the downloads didn't move, on a phone, a tablet or a TV: the SD card
+// or USB drive they moved from or to was ejected or taken out meanwhile,
+// and the move was taken back. It goes in the {error} of
+// downloadsMoveFailed.
+func DownloadsMoveCardWent() string { return In(i18n.Locale()).DownloadsMoveCardWent() }
+
+// DownloadsMoveCardWent says "the SD card or USB drive went while they moved"
+// in the language of msgs.
+//
+// Why the downloads didn't move, on a phone, a tablet or a TV: the SD card
+// or USB drive they moved from or to was ejected or taken out meanwhile,
+// and the move was taken back. It goes in the {error} of
+// downloadsMoveFailed.
+func (msgs Messages) DownloadsMoveCardWent() string {
+	return Catalog.Format(msgs.locale, "downloadsMoveCardWent", nil)
+}
+
 // DownloadsMoveFailed says "couldn't move the downloads: {error}"
 // in the language the app shows.
 func DownloadsMoveFailed(error string) string { return In(i18n.Locale()).DownloadsMoveFailed(error) }

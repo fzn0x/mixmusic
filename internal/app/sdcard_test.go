@@ -312,3 +312,43 @@ func TestMergedCacheKeepsHeldDownloads(t *testing.T) {
 		}
 	}
 }
+
+// TestEjectStopsMove stops a move of the downloads to the card, or off
+// it, as the card ejects: the move takes back what it did, and says the
+// card went (#1440).
+func TestEjectStopsMove(t *testing.T) {
+	for _, off := range []bool{false, true} {
+		a, f, root := cardApp(t, ytTrack("aaaaaaaaaaa"), ytTrack("bbbbbbbbbbb"))
+		d := &Downloads{a}
+		places := d.Places()
+		from, to := places[0], places[1]
+		if off {
+			if _, err := d.MoveTo(context.Background(), to, nil); err != nil {
+				t.Fatal(err)
+			}
+			from, to = to, from
+			a.readCards()
+		}
+		var once sync.Once
+		_, err := d.MoveTo(context.Background(), to, func(done, total int64) {
+			if done > 0 {
+				once.Do(func() { f.set(root, false) })
+			}
+		})
+		if !errors.Is(err, context.Canceled) || !errors.Is(err, ErrCardWent) {
+			t.Errorf("off the card %v: MoveTo = %v", off, err)
+		}
+		if d.Folder() != from.Folder {
+			t.Errorf("off the card %v: the downloads are in %s", off, d.Folder())
+		}
+		st := a.downloads.Status()
+		if off != (st.HoldKind == downloads.HoldFolder) {
+			t.Errorf("off the card %v: %+v", off, st)
+		}
+		if !off {
+			if k, ok := a.downloads.Lookup("yt:aaaaaaaaaaa"); !ok || !strings.HasPrefix(k.Path, from.Folder) {
+				t.Errorf("the download is %+v, %v", k, ok)
+			}
+		}
+	}
+}

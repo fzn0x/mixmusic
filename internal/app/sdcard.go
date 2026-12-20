@@ -49,7 +49,9 @@ type cards struct {
 	storage phonefiles.Storage
 	sub     io.Closer
 
-	mu       sync.Mutex
+	mu sync.Mutex
+	// move is the move of the downloads under way, nil when none is.
+	move     *cardMove
 	volumes  []phonefiles.Volume
 	free     int64 // this device's, -1 unknown
 	read     bool  // once read, and reading while it reads
@@ -127,6 +129,8 @@ func (a *App) cardChanged(root string, mounted bool) {
 		dl.Reach()
 		a.cache.SetAway(root, false)
 	} else {
+		// A move from or to it stops, and takes back what it did.
+		a.stopMoveOn(root)
 		// The cache first: it lets go of the files it serves and writes
 		// there before the downloads forget which files are theirs.
 		if under(a.cache.Folder(), root) {
@@ -141,6 +145,61 @@ func (a *App) cardChanged(root string, mounted bool) {
 		}
 	}
 	go a.readCards()
+}
+
+// ErrCardWent is why the downloads didn't move: the SD card or the USB
+// drive they moved from or to was ejected or taken out meanwhile.
+var ErrCardWent = errors.New("the card the downloads moved from or to went")
+
+// cardMove is a move of the downloads under way, from and to its folders,
+// which an eject of a card that holds either stops: cancel ends it, and
+// the move takes back what it did, as of any move that fails.
+type cardMove struct {
+	from, to string
+	cancel   context.CancelFunc
+	went     bool
+}
+
+// watchCardMove has an eject of the card that holds from or to stop a move,
+// under ctx: done takes the move's error, and returns it as ErrCardWent
+// too when the card went.
+func (a *App) watchCardMove(ctx context.Context, from, to string) (_ context.Context, done func(error) error) {
+	ctx, cancel := context.WithCancel(ctx)
+	mv := &cardMove{from: from, to: to, cancel: cancel}
+	c := &a.cards
+	c.mu.Lock()
+	c.move = mv
+	c.mu.Unlock()
+	return ctx, func(err error) error {
+		c.mu.Lock()
+		if c.move == mv {
+			c.move = nil
+		}
+		went := mv.went
+		c.mu.Unlock()
+		cancel()
+		if went && err != nil {
+			return fmt.Errorf("%w: %w", ErrCardWent, err)
+		}
+		return err
+	}
+}
+
+// stopMoveOn stops the move of the downloads from or to a folder on root,
+// a card that goes.
+func (a *App) stopMoveOn(root string) {
+	c := &a.cards
+	c.mu.Lock()
+	mv := c.move
+	if mv != nil && (under(mv.from, root) || under(mv.to, root)) {
+		mv.went = true
+	} else {
+		mv = nil
+	}
+	c.mu.Unlock()
+	if mv != nil {
+		mv.cancel()
+	}
 }
 
 // under reports whether folder is root or in it.

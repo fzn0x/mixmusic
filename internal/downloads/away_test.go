@@ -266,3 +266,23 @@ func TestHeldFolderOwnsItsFiles(t *testing.T) {
 		t.Errorf("a file of a later MixMusic's downloads isn't a download's: %+v", m.Status())
 	}
 }
+
+// TestAwayServesNothing serves nothing of a card that ejects, though its
+// folder is there still while Android unmounts it.
+func TestAwayServesNothing(t *testing.T) {
+	m := open(t, t.TempDir(), Options{Fetcher: &fetcher{}})
+	m.Add([]media.Track{yt("iiiiiiiiiii", "Ejecting")}, "best")
+	m.Start()
+	until(t, "the download", func() bool { return kind(m, "yt:iiiiiiiiiii") == Done })
+	f, err := os.Open(m.Snapshot().files["iiiiiiiiiii"])
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	m.mu.Lock()
+	m.away = true
+	m.mu.Unlock()
+	if done := m.openServed(f); done != nil {
+		t.Error("a file of a card that ejects is served")
+	}
+}

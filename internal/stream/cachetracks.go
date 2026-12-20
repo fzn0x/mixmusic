@@ -13,7 +13,7 @@ import (
 // region, as "es-US", which its name tells only there.
 func (c *Cache) FindTrack(videoID, want string) (string, bool) {
 	dir := c.Folder()
-	if dir == "" || want == "" || !ValidVideoID(videoID) {
+	if dir == "" || want == "" || !ValidVideoID(videoID) || c.awayAt(dir) {
 		return "", false
 	}
 	if c.Has(AudioKey(videoID, want)) {

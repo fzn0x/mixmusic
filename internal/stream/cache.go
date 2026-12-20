@@ -251,9 +251,15 @@ func (c *Cache) runScan(done chan struct{}) bool {
 		gen := c.dirGen
 		dir := c.dir
 		protected := c.protected
+		away := c.away != "" && underRoot(dir, c.away)
 		c.mu.Unlock()
 
-		scanned := scanCacheKeys(dir, protected)
+		// A folder whose storage goes holds nothing for now: it isn't
+		// read as Android unmounts it (SetAway).
+		scanned := map[string]struct{}{}
+		if !away {
+			scanned = scanCacheKeys(dir, protected)
+		}
 
 		c.mu.Lock()
 		if c.closed {
@@ -808,7 +814,7 @@ func (c *Cache) files() []cachedFile {
 	c.mu.Lock()
 	dir, protected := c.dir, c.protected
 	c.mu.Unlock()
-	if dir == "" {
+	if dir == "" || c.awayAt(dir) {
 		return nil
 	}
 	entries, err := os.ReadDir(dir)

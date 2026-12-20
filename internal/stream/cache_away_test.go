@@ -113,3 +113,30 @@ func TestCacheAwayCopiesNothing(t *testing.T) {
 		t.Error("the cache's file stays open on a card that ejects")
 	}
 }
+
+// TestCacheAwayReadsNothing reads nothing of a card that ejects, which
+// Android unmounts as it does: no track counts, none is found or cleared,
+// and the snapshot holds none, until it's back.
+func TestCacheAwayReadsNothing(t *testing.T) {
+	card := t.TempDir()
+	c := NewCache(filepath.Join(card, "downloads", "audio"), Unlimited)
+	if !c.Put("w3XzgjlKFjc.es", "audio/webm", []byte("dubbed")) {
+		t.Fatal("the cache took nothing")
+	}
+	c.SetAway(card, true)
+	if _, n := c.Usage(); n != 0 {
+		t.Errorf("%d tracks count on a card that ejects", n)
+	}
+	if _, ok := c.FindTrack("w3XzgjlKFjc", "es"); ok {
+		t.Error("a track found on a card that ejects")
+	}
+	if err := c.Clear(); err != nil {
+		t.Fatal(err)
+	}
+	waitSnapshot(t, c, "the snapshot of a card that ejects", func(s *CacheSnapshot) bool { return !s.Has("w3XzgjlKFjc.es") })
+	c.SetAway(card, false)
+	if _, n := c.Usage(); n != 1 {
+		t.Errorf("back, %d tracks count", n)
+	}
+	waitSnapshot(t, c, "the snapshot of a card back", func(s *CacheSnapshot) bool { return s.Has("w3XzgjlKFjc.es") })
+}

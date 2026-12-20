@@ -28,10 +28,40 @@ var errAway = errors.New("the folder of the downloads is away")
 // folder is back. Reach doesn't bring them back until SetAway says so.
 // Back, Reach checks the folder.
 func (m *Manager) SetAway(away bool) {
+	m.setAway(away, false, 0)
+}
+
+// Aways counts the calls of SetAway(true), those of a folder away already
+// too, for BackAfter.
+func (m *Manager) Aways() uint64 {
+	if m == nil {
+		return 0
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.aways
+}
+
+// BackAfter tells that the folder came back, as SetAway(false), unless it
+// went again since Aways counted aways: as of a card ejected again while
+// its mount was handled, which keeps its hold.
+func (m *Manager) BackAfter(aways uint64) {
+	m.setAway(false, true, aways)
+}
+
+// setAway is SetAway, and BackAfter once checked is set.
+func (m *Manager) setAway(away, checked bool, aways uint64) {
 	if m == nil {
 		return
 	}
 	m.mu.Lock()
+	if away {
+		m.aways++
+	}
+	if checked && m.aways != aways {
+		m.mu.Unlock()
+		return
+	}
 	if m.away == away {
 		m.mu.Unlock()
 		return

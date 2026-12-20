@@ -195,6 +195,8 @@ type Manager struct {
 	// last written: written once the folder is back (away.go).
 	away    bool
 	unsaved *index
+	// aways counts the calls of SetAway(true), for BackAfter (away.go).
+	aways uint64
 	// serving are the files Serve has open, which close once the folder
 	// goes (away.go).
 	serving []*os.File

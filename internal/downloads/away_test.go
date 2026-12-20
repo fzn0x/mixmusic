@@ -507,3 +507,33 @@ func TestUnsavedKeepsLaterIndex(t *testing.T) {
 		t.Errorf("an index of a later version is taken: %+v", st)
 	}
 }
+
+// TestBackAfterKeepsLaterAway keeps the downloads held once their folder
+// went again after Aways counted, as of a card ejected again while its
+// mount was handled, and takes them back after the newest (#1440).
+func TestBackAfterKeepsLaterAway(t *testing.T) {
+	dir := t.TempDir()
+	f := &fetcher{}
+	m := open(t, dir, Options{Fetcher: f, Exists: true})
+	m.Add([]media.Track{yt("aaaaaaaaaaa", "Kept")}, "best")
+	m.Start()
+	until(t, "the download", func() bool { return kind(m, "yt:aaaaaaaaaaa") == Done })
+
+	m.SetAway(true)
+	mounted := m.Aways() // the mount, handled late
+	m.SetAway(true)      // ejected again meanwhile: away already
+	m.BackAfter(mounted)
+	if st := m.Status(); st.HoldKind != HoldFolder {
+		t.Errorf("a late mount lifted the hold of an eject after it: %+v", st)
+	}
+	if _, ok := m.Lookup("yt:aaaaaaaaaaa"); ok {
+		t.Error("a late mount took back the downloads of a card ejected since")
+	}
+	m.BackAfter(m.Aways())
+	if st := m.Status(); st.Problem != "" {
+		t.Errorf("back: %+v", st)
+	}
+	if _, ok := m.Lookup("yt:aaaaaaaaaaa"); !ok {
+		t.Error("back, the download is gone")
+	}
+}

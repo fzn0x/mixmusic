@@ -203,7 +203,7 @@ func TestASIOFile(t *testing.T) {
 	}{
 		{arm, nil, nil},
 		{x64, ErrASIOX64, nil},
-		{x86, nil, nil},
+		{x86, ErrASIO32Bit, nil},
 		{short, nil, nil},
 		{text, nil, nil},
 		{missing, ErrASIOMissing, ErrASIOMissing},

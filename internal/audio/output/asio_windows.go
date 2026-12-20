@@ -363,7 +363,8 @@ func (h *asioHost) load() error {
 			return fmt.Errorf("%w (%w)", ErrASIOMissing, err)
 		}
 		// On Arm, a file not for Arm64 that the list didn't tell of, as
-		// one it couldn't read: those a 64-bit view names are x64's.
+		// one it couldn't read: the 64-bit view names x64's, as a 32-bit
+		// file there is told of beforehand.
 		if asioArch == "arm64" && errors.Is(err, hresult(eBadExeFormat)) {
 			return fmt.Errorf("%w (%w)", ErrASIOX64, err)
 		}

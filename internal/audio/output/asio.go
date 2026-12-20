@@ -223,7 +223,8 @@ func asioDriverList(entries []asioEntry, server func(clsid string, wow32 bool) s
 // asioFile tells why MixMusic for arch, as runtime.GOARCH names it, can't
 // load the file a driver's class names, nil when it can: ErrASIOMissing
 // for one that isn't there, and on arm64, ErrASIOX64 for one whose header
-// names x64, as an Arm64 app loads Arm64 and Arm64X files alone. A file
+// names x64 and ErrASIO32Bit for one that names x86, as an Arm64 app loads
+// Arm64 and Arm64X files alone. A file
 // without a folder, which Windows looks for along its path, is taken to
 // load, and so is one that can't be read. MixMusic for x64 loads Arm64X
 // files too, whose header names Arm64: it checks only that the file is
@@ -243,15 +244,22 @@ func asioFile(file, arch string) error {
 		return nil
 	}
 	defer f.Close()
-	if m, err := dllMachine(f); err == nil && m == machineAMD64 {
-		return ErrASIOX64
+	if m, err := dllMachine(f); err == nil {
+		switch m {
+		case machineAMD64:
+			return ErrASIOX64
+		case machineX86:
+			return ErrASIO32Bit
+		}
 	}
 	return nil
 }
 
 // The machines a PE file's header names, as debug/pe's
-// IMAGE_FILE_MACHINE_AMD64 and IMAGE_FILE_MACHINE_ARM64.
+// IMAGE_FILE_MACHINE_I386, IMAGE_FILE_MACHINE_AMD64 and
+// IMAGE_FILE_MACHINE_ARM64.
 const (
+	machineX86   = 0x14c
 	machineAMD64 = 0x8664
 	machineARM64 = 0xaa64
 )

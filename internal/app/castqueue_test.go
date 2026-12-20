@@ -48,6 +48,33 @@ func queued(t *testing.T, dev *casttest.Device, what string, letters ...string) 
 	waitQueue(t, dev, what, 0, ids...)
 }
 
+// inStep waits for the cast under way to know the numbers of all the items
+// of the device's queue. MixMusic asks for them after it adds items: a
+// track that ends before the device takes the question moves it on, to a
+// media session of its next item or idle between items, and it turns the
+// question down.
+func inStep(t *testing.T, a *App, dev *casttest.Device) {
+	t.Helper()
+	ok := func() bool {
+		urls, _ := dev.Queue()
+		a.cast.mu.Lock()
+		c := a.cast.active
+		a.cast.mu.Unlock()
+		if c == nil {
+			return false
+		}
+		c.out.mu.Lock()
+		defer c.out.mu.Unlock()
+		return !c.out.syncDue && !c.out.inserting && len(c.out.items) == len(urls)
+	}
+	for deadline := time.Now().Add(5 * time.Second); !ok(); time.Sleep(time.Millisecond) {
+		if time.Now().After(deadline) {
+			urls, _ := dev.Queue()
+			t.Fatalf("the cast never knew the numbers of the %d items of the device's queue", len(urls))
+		}
+	}
+}
+
 // playingOn waits for the player to play the video of letter on the device.
 func playingOn(t *testing.T, p *player.Player, letter string) {
 	t.Helper()
@@ -116,6 +143,7 @@ func TestCastQueueFollows(t *testing.T) {
 		t.Error("a song at its own speed got a speed")
 	}
 
+	inStep(t, a, dev)
 	dev.Finish()
 	playingOn(t, p, "e")
 	if rate := dev.Wait(t, "SET_PLAYBACK_RATE", 1); rate.Float("playbackRate") != 1.5 {
@@ -145,6 +173,7 @@ func TestCastQueueRepeatOne(t *testing.T) {
 	p.PlayTracks(castTracks("a", "b"), 0)
 	castOn(t, a, p, dev)
 	queued(t, dev, "a queued again", "a", "a", "a", "a")
+	inStep(t, a, dev)
 	dev.Finish()
 	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(time.Millisecond) {
 		urls, cur := dev.Queue()
@@ -170,6 +199,7 @@ func TestCastQueueItemFails(t *testing.T) {
 	p.PlayTracks(castTracks("a", "b", "c"), 0)
 	castOn(t, a, p, dev)
 	queued(t, dev, "all queued", "a", "b", "c")
+	inStep(t, a, dev)
 	dev.FailNext()
 	dev.Finish()
 	if load := dev.Wait(t, "LOAD", 1); !strings.HasSuffix(load.Media()["contentId"].(string), "/yt/bbbbbbbbbbb") {

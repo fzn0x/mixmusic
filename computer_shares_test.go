@@ -119,7 +119,13 @@ func TestComputerShares(t *testing.T) {
 		t.Error("the credential store keeps no password")
 	}
 	s.svc.LocalFiles.Rescan()
-	until(t, s, tt, "the folder's track", func() bool { return tt.HasText("1 track") && tt.HasText("Rescan network folders") })
+	// Until the scan ends, which shows the folders' line again under
+	// Folders in place of how far it came: that line is longer, and moves
+	// the rows below it, so a click as the scan ends would land where the
+	// button was. The folder's track shows before then.
+	until(t, s, tt, "the folder's track, the scan over", func() bool {
+		return tt.HasText("1 track") && tt.HasText(locales.ComputerSettingsAbout()) && tt.HasText("Rescan network folders")
+	})
 
 	// A wrong password, typed again, is refused, in the window's words.
 	click(t, s, tt, "change password")

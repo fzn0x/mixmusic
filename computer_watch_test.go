@@ -30,7 +30,9 @@ func watchedShell(t *testing.T, watch localfiles.WatchFolder) (*shell, string) {
 		t.Fatal(err)
 	}
 	s.refresh()
-	s.svc.LocalFiles.Rescan()
+	// The scan's end moves the rows of Settings › Playback below Folders: a
+	// click made before it may land beside what it was aimed at.
+	waitScanned(t, s)
 	return s, music
 }
 

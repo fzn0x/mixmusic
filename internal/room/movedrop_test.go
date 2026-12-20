@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net"
 	"testing"
+	"time"
 )
 
 // hostWhenAsked has the guest g, in the session s, open a room when its
@@ -158,5 +159,63 @@ func TestLeaveStopsAMove(t *testing.T) {
 	sb.Leave()
 	if err := <-done; !errors.Is(err, ErrLeft) {
 		t.Fatalf("moved: %v", err)
+	}
+}
+
+// TestLeaveAsTheLastAnswerComes stops a move when a guest that reached the
+// room it goes to leaves just before the last answer comes: the room
+// would have moved with the seat of a guest that left.
+func TestLeaveAsTheLastAnswerComes(t *testing.T) {
+	r := newTestRoom(t)
+	ana, bo, cy := newGuest(t, "Ana"), newGuest(t, "Bo"), newGuest(t, "Cy")
+	sa, sb, sc := r.join(ana), r.join(bo), r.join(cy)
+	hostAsApp(t, ana, sa)
+	reachAsApp(t, bo, sb, false)
+	// Cy answers once Bo has left.
+	answer := make(chan struct{})
+	ch := events(sc)
+	go func() {
+		for {
+			select {
+			case <-sc.Done():
+				return
+			case e := <-ch:
+				if e.Kind == Reach {
+					err := cy.Reach(context.Background(), e.Addr, e.Key)
+					select {
+					case <-answer:
+					case <-sc.Done():
+						return
+					}
+					sc.Reached(err == nil)
+				}
+			}
+		}
+	}()
+	done := make(chan error, 1)
+	if err := r.server.MakeHost(ana.Identity.Fingerprint(), func(_ Move, err error) { done <- err }); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, "Bo and the host reaching it, Cy not yet", func() bool {
+		r.server.mu.Lock()
+		defer r.server.mu.Unlock()
+		mv := r.server.asks.move
+		return mv != nil && mv.addr != "" && !mv.self && !mv.waiting[bo.Identity.Fingerprint()] && mv.waiting[cy.Identity.Fingerprint()]
+	})
+	// Leave waits for the host to take it in: Cy answers meanwhile.
+	go sb.Leave()
+	waitFor(t, "Bo out of the room", func() bool {
+		r.server.mu.Lock()
+		defer r.server.mu.Unlock()
+		return r.server.guests[bo.Identity.Fingerprint()] == nil
+	})
+	close(answer)
+	select {
+	case err := <-done:
+		if !errors.Is(err, ErrLeft) {
+			t.Fatalf("moved: %v", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("the move never ended")
 	}
 }

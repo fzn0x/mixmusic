@@ -518,6 +518,11 @@ func TestReaderHLSRejections(t *testing.T) {
 
 	t.Run("range jump redirect downgrade fails fast", func(t *testing.T) {
 		data := audio(2 << 20)
+		// The first answer brings 64 KiB and holds back the rest, so the
+		// read past jumpAhead asks for a range: one that brought 1 MiB or
+		// more before the read would serve it, or wait for it, with no
+		// request to refuse.
+		release := make(chan struct{})
 		var calls int
 		var mu sync.Mutex
 		client := &http.Client{Transport: roundTrip(func(req *http.Request) (*http.Response, error) {
@@ -536,7 +541,7 @@ func TestReaderHLSRejections(t *testing.T) {
 				StatusCode:    http.StatusOK,
 				Header:        http.Header{"Content-Type": {"audio/flac"}, "Accept-Ranges": {"bytes"}},
 				ContentLength: int64(len(data)),
-				Body:          io.NopCloser(bytes.NewReader(data)),
+				Body:          &heldBody{r: bytes.NewReader(data[:64<<10]), release: release},
 				Request:       req,
 			}, nil
 		})}
@@ -547,12 +552,24 @@ func TestReaderHLSRejections(t *testing.T) {
 			t.Fatalf("Open: %v", err)
 		}
 		defer r.Close()
+		defer close(release)
 		if _, err := r.Seek(1<<20+512<<10, io.SeekStart); err != nil {
 			t.Fatal(err)
 		}
 		start := time.Now()
 		buf := make([]byte, 8)
-		_, err = r.Read(buf)
+		// A reader that asked for no range would wait on the held
+		// download for good.
+		read := make(chan error, 1)
+		go func() {
+			_, err := r.Read(buf)
+			read <- err
+		}()
+		select {
+		case err = <-read:
+		case <-time.After(5 * time.Second):
+			t.Fatal("the Read waits for the held download: it asked for no range")
+		}
 		if err == nil || !strings.Contains(err.Error(), "isn't allowed") {
 			t.Fatalf("Read err = %v, want redirect rejection", err)
 		}

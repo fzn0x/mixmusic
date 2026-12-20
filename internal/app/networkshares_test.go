@@ -226,9 +226,15 @@ func TestNetworkShare(t *testing.T) {
 	if err != nil || !bytes.Equal(got, flacData) {
 		t.Fatalf("read %d bytes of %d, %v", len(got), len(flacData), err)
 	}
-	if !a.shareCached(gulls.ID) {
-		t.Error("the file read whole isn't in the offline cache")
+	if e, ok := a.shareEntry(gulls.ID); !ok {
+		t.Fatal("the track's file isn't known")
+	} else if _, _, ok := a.cache.Find(shareCacheKey(e)); !ok {
+		t.Fatal("the file read whole isn't in the offline cache once the reader closed")
 	}
+	// A file that joins the cache while its first scan of its folder is
+	// under way, as Prepare's shareCached starts it, shows in the cache's
+	// snapshot once that scan runs again, in the background.
+	until(t, "the file read whole in the offline cache's snapshot", func() bool { return a.shareCached(gulls.ID) })
 
 	// The share is gone: the cached track plays from the cache and shows,
 	// the other is greyed, and doesn't play, as the share can't be reached.

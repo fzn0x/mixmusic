@@ -263,6 +263,29 @@ func TestClientRefusals(t *testing.T) {
 			}
 		}
 	})
+	t.Run("a guest's first sign-in answer", func(t *testing.T) {
+		// A server that signs no session answers the first SESSION_SETUP
+		// with a status of its own, which the library fails with: a
+		// refusal is a guest refused, a busy server isn't.
+		for status, refused := range map[uint32]bool{statusAccessDenied: true, 0xC000009A: false} {
+			s := &server{addr: at, answer: func(req []byte) []byte {
+				switch le.Uint16(req[12:14]) {
+				case cmdNegotiate:
+					return guest211()
+				case cmdSessionSetup:
+					return frame(append(header(cmdSessionSetup, status, true, false, le.Uint64(req[24:32]), 0), errorBody()...))
+				}
+				return nil
+			}}
+			_, err := client(t, s, Config{Guest: true}).Stat(testCtx(t), "")
+			if errors.Is(err, ErrGuestRefused) != refused || errors.Is(err, ErrRefused) {
+				t.Errorf("%#x: Stat = %v", status, err)
+			}
+			if !refused && !errors.Is(err, ErrNotSMB) {
+				t.Errorf("%#x: Stat = %v, not ErrNotSMB", status, err)
+			}
+		}
+	})
 	t.Run("a guest off the local network", func(t *testing.T) {
 		s := &server{addr: away, answer: serving(guest211(), nil, nil)}
 		if _, err := client(t, s, Config{Guest: true}).Stat(testCtx(t), ""); !errors.Is(err, ErrGuestOff) {

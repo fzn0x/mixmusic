@@ -54,6 +54,8 @@ const (
 
 	flagSigned = 0x00000008
 
+	signingRequired = 0x0002
+
 	sessionGuest   = 0x0001
 	sessionNull    = 0x0002
 	sessionEncrypt = 0x0004
@@ -131,6 +133,12 @@ type Guard struct {
 	// encrypted frame read before it is refused, as the library would
 	// read it as a plain one.
 	asked bool
+	// signs is set of a server whose answer to the NEGOTIATE requires a
+	// signed session, and refusal is the status of the last answer to
+	// the SESSION_SETUP that was neither the sign-in's next step nor its
+	// end: what a guest's dial failed of.
+	signs   bool
+	refusal uint32
 }
 
 // newGuard guards conn, a connection to an address of the local network
@@ -157,6 +165,15 @@ func (g *Guard) Encrypts() bool {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	return g.encrypts
+}
+
+// guestRefusal reports what a guest's dial failed of: a server that signs
+// every session, as a guest's can't be, set; and the status of the
+// SESSION_SETUP's answer that refused it, 0 of none.
+func (g *Guard) guestRefusal() (signs bool, status uint32) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	return g.signs, g.refusal
 }
 
 // Dialect is the dialect the server answered in, 0 before it did.
@@ -409,6 +426,7 @@ func (g *Guard) negotiated(status uint32, body []byte) error {
 		(off < 2*headerSize || off+n > headerSize+len(body) || off+n > 0xFFFF) {
 		return errMalformed
 	}
+	g.signs = le.Uint16(body[2:4])&signingRequired != 0
 	caps := le.Uint32(body[24:28])
 	switch d {
 	case dialect202, dialect210:
@@ -503,8 +521,11 @@ func contexts(body []byte) (cipher bool, err error) {
 func (g *Guard) setUp(id uint64, status uint32, body []byte) error {
 	switch status {
 	case statusMoreProcessing, statusSuccess:
+	case statusPending:
+		return nil
 	default:
-		// A pending answer, or a refusal, which the library fails with.
+		// A refusal, which the library fails with.
+		g.refusal = status
 		return nil
 	}
 	if len(body) < 8 || le.Uint16(body[0:2]) != 9 {

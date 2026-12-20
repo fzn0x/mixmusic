@@ -513,14 +513,12 @@ func (c *Client) callErr(ctx context.Context, g *Guard, err error, dialing bool)
 	}
 	var re *smb2.ResponseError
 	if errors.As(err, &re) {
-		switch re.Code {
-		case statusLogonFailure, statusWrongPassword, statusNoSuchUser, statusAccountRestriction, statusInvalidLogonHours,
-			statusInvalidWorkstation, statusPasswordExpired, statusAccountDisabled, statusLogonTypeNotGranted,
-			statusAccountExpired, statusPasswordMustChange, statusAccountLockedOut, statusAccessDenied:
+		switch code := re.Code; {
+		case refusal(code):
 			return fmt.Errorf("%w: %w", refused, err)
-		case statusBadNetworkName, statusBadNetworkPath:
+		case code == statusBadNetworkName, code == statusBadNetworkPath:
 			return fmt.Errorf("%w: %w", ErrNoShare, err)
-		case statusNoSuchFile, statusObjectNameInvalid, statusNotADirectory:
+		case code == statusNoSuchFile, code == statusObjectNameInvalid, code == statusNotADirectory:
 			return fmt.Errorf("%w: %w", fs.ErrNotExist, err)
 		}
 	}
@@ -537,8 +535,9 @@ func (c *Client) callErr(ctx context.Context, g *Guard, err error, dialing bool)
 	switch {
 	case errors.As(err, &te):
 		return &ConnError{te.Err}
-	case dialing && c.cfg.Guest && errors.As(err, &ie):
-		// A server that signs every session, as a guest's can't be.
+	case dialing && c.cfg.Guest && g != nil && errors.As(err, &ie) && guestRefused(g):
+		// A server that signs every session, as a guest's can't be, or
+		// that refused the sign-in's first step.
 		return fmt.Errorf("%w: %w", ErrGuestRefused, err)
 	case dialing && (errors.As(err, &ie) || errors.Is(err, errMalformed)):
 		return fmt.Errorf("%w: %w", ErrNotSMB, err)
@@ -546,6 +545,27 @@ func (c *Client) callErr(ctx context.Context, g *Guard, err error, dialing bool)
 		return &ConnError{err}
 	}
 	return err
+}
+
+// refusal reports whether code is a server's refusal of the sign-in or of
+// what it was asked.
+func refusal(code uint32) bool {
+	switch code {
+	case statusLogonFailure, statusWrongPassword, statusNoSuchUser, statusAccountRestriction, statusInvalidLogonHours,
+		statusInvalidWorkstation, statusPasswordExpired, statusAccountDisabled, statusLogonTypeNotGranted,
+		statusAccountExpired, statusPasswordMustChange, statusAccountLockedOut, statusAccessDenied:
+		return true
+	}
+	return false
+}
+
+// guestRefused reports whether a guest's dial through g failed as the
+// server lets no guest in: of a server that signs every session, or of a
+// refusal of the sign-in's first step, both of which the library fails
+// with as an answer it can't read.
+func guestRefused(g *Guard) bool {
+	signs, status := g.guestRefusal()
+	return signs || refusal(status)
 }
 
 // dialSession dials the server, has the guard check the connection, signs

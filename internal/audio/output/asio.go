@@ -4,11 +4,12 @@ package output
 // plays through it, as exclusive mode does through WASAPI: at the track's
 // rate where the driver takes it, in the driver's own format, else on the
 // default device, saying why. asio_windows.go hosts the driver, on Windows
-// x64 unless built with -tags noasio, as it uses internal/audio/asio, which
-// is under the GPL, version 3 only. What the host does apart from the
-// system's calls runs on every system, so that tests run it: the drivers
-// the registry lists, here, the buffers, in asio_ring.go, and the samples,
-// packed a channel at a time, in exclusive.go.
+// on x64 and on Arm unless built with -tags noasio, as it uses
+// internal/audio/asio, which is under the GPL, version 3 only. What the
+// host does apart from the system's calls runs on every system, so that
+// tests run it: the drivers the registry lists, here, the buffers, in
+// asio_ring.go, and the samples, packed a channel at a time, in
+// exclusive.go.
 
 import (
 	"cmp"
@@ -28,7 +29,7 @@ var (
 	ErrASIO32Bit = errors.New("output: the ASIO driver is for 32-bit apps only")
 	// ErrASIOUnavailable is why a stream plays on the default device in
 	// place of an ASIO driver, on a build of MixMusic that plays on none:
-	// on Windows on Arm, and built with -tags noasio.
+	// built with -tags noasio.
 	ErrASIOUnavailable = errors.New("output: this build plays on no ASIO driver")
 	// ErrASIOOutputs is why a stream plays on the default device in place
 	// of an ASIO driver that hasn't the outputs it asks for, as
@@ -147,7 +148,7 @@ type ASIODriver struct {
 }
 
 // ASIODrivers returns the ASIO drivers installed, by name: none but on
-// Windows on x64, in a build with ASIO.
+// Windows, on x64 and on Arm, in a build with ASIO.
 func ASIODrivers() ([]ASIODriver, error) { return listASIO() }
 
 // asioEntry is a driver as the registry lists it under SOFTWARE\ASIO: its

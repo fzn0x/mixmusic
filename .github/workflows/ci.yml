@@ -92,6 +92,12 @@ jobs:
           # GPL version 3 only: the build under either licence.
           GOOS=windows go vet -tags noasio ./...
           GOOS=darwin go vet ./...
+      # Vet never assembles a .s file: the ASIO package's tests built for
+      # Windows on Arm assemble and link its call stub
+      # (driver_windows_arm64.s), which only the release builds besides.
+      - name: Build the ASIO tests for Windows on Arm
+        if: env.CHECKS == 'full' && runner.os == 'Linux'
+        run: GOOS=windows GOARCH=arm64 go test -c -o "$RUNNER_TEMP/asio-arm64.test.exe" ./internal/audio/asio/
       # The Opus decoder's conformance test decodes the test vectors of RFC
       # 8251. They never change: download them once, and check them.
       - name: Cache the Opus test vectors

@@ -632,6 +632,25 @@ func TestASIOHungUntilEveryApartmentEnds(t *testing.T) {
 	}
 }
 
+// TestASIOPanicIsAFailure has a driver's call panic, as a driver that
+// returns garbage can have it: why is an ASIOFailure, which the app tells
+// in the driver's name, not MixMusic's own "output: ASIO:" (#928).
+func TestASIOPanicIsAFailure(t *testing.T) {
+	a, err := newApartment()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		a.close()
+		<-a.done
+	}()
+	err = a.do(func() { panic("garbage") })
+	var failure *ASIOFailure
+	if !errors.As(err, &failure) || failure.Err == nil || failure.Err.Error() != "garbage" {
+		t.Errorf("a call that panicked: %#v, want an ASIOFailure of the panic", err)
+	}
+}
+
 // TestASIOOneAtATime opens a second stream on a driver while the first
 // plays: drivers play for one at a time, so it plays on the default
 // device.

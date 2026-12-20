@@ -313,7 +313,7 @@ func openASIO(clsid string, first, rate int) (*asioHost, error) {
 	if ev == 0 {
 		apt.close()
 		<-asioSlot
-		return nil, fmt.Errorf("output: ASIO: CreateEvent: %w", errno)
+		return nil, &ASIOFailure{Call: "CreateEvent", Err: errno}
 	}
 	h := &asioHost{apt: apt, clsid: g, first: first, wake: syscall.Handle(ev)}
 	err = h.load()

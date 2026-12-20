@@ -57,7 +57,10 @@ var (
 // ASIO driver whose method failed.
 type ASIOFailure struct {
 	// Call is the method, as the ASIO SDK names it: "init",
-	// "createBuffers", or CoCreateInstance, which loads the driver.
+	// "createBuffers", or CoCreateInstance, which loads the driver; or
+	// what the host calls of Windows for the driver, as "CoInitializeEx"
+	// and "CreateEvent"; or "panic" for a call that panicked, as a driver
+	// that returns garbage can have it.
 	Call string
 	// Message is the driver's own words for why, "" for none.
 	Message string

@@ -82,7 +82,7 @@ var (
 func newApartment() (*apartment, error) {
 	h, _, errno := syscall.SyscallN(procCreateEventW.Addr(), 0, 0, 0, 0)
 	if h == 0 {
-		return nil, fmt.Errorf("output: ASIO: CreateEvent: %w", errno)
+		return nil, &ASIOFailure{Call: "CreateEvent", Err: errno}
 	}
 	a := &apartment{work: make(chan func(), 8), wake: syscall.Handle(h), done: make(chan struct{})}
 	ready := make(chan error, 1)
@@ -101,7 +101,7 @@ func (a *apartment) run(ready chan<- error) {
 	runtime.LockOSThread()
 	defer a.end()
 	if r, _, _ := syscall.SyscallN(procCoInitializeEx.Addr(), 0, coinitApartmentThreaded); int32(r) < 0 {
-		ready <- fmt.Errorf("output: ASIO: CoInitializeEx: %w", hresult(uint32(r)))
+		ready <- &ASIOFailure{Call: "CoInitializeEx", Err: hresult(uint32(r))}
 		return
 	}
 	defer syscall.SyscallN(procCoUninitialize.Addr())
@@ -109,7 +109,7 @@ func (a *apartment) run(ready chan<- error) {
 	w, _, errno := syscall.SyscallN(procCreateWindowExW.Addr(), 0, uintptr(unsafe.Pointer(class)), 0, 0,
 		0, 0, 0, 0, 0, 0, 0, 0)
 	if w == 0 {
-		ready <- fmt.Errorf("output: ASIO: CreateWindowEx: %w", errno)
+		ready <- &ASIOFailure{Call: "CreateWindowEx", Err: errno}
 		return
 	}
 	a.window = w
@@ -192,7 +192,7 @@ func (a *apartment) do(f func()) error {
 	case a.work <- func() {
 		defer func() {
 			if v := recover(); v != nil {
-				done <- fmt.Errorf("output: ASIO: %v", v)
+				done <- &ASIOFailure{Call: "panic", Err: fmt.Errorf("%v", v)}
 			}
 		}()
 		f()

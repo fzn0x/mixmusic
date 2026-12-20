@@ -268,15 +268,13 @@ func (f *file) fetch(ctx context.Context, off, n int64) ([]byte, int64, error) {
 				stop()
 				return err
 			}
-			fi, err := h.Stat()
+			fi, err := bounded(ctx, stop, func() (fs.FileInfo, error) { return h.Stat() })
 			if err != nil {
-				h.Close()
-				stop()
+				closeHandle(h, stop)
 				return err
 			}
 			if fi.IsDir() {
-				h.Close()
-				stop()
+				closeHandle(h, stop)
 				return fmt.Errorf("smb: %q is a folder: %w", f.name, fs.ErrNotExist)
 			}
 			f.of, f.h, f.stop, f.size = s, h, stop, fi.Size()
@@ -323,11 +321,17 @@ func (f *file) dropLocked() {
 	alive := !s.dead && f.c.s == s
 	f.c.mu.Unlock()
 	if alive {
-		// Closed within a moment, or left for the server to free.
-		t := time.AfterFunc(5*time.Second, stop)
-		recovered(func() error { return h.Close() })
-		t.Stop()
+		closeHandle(h, stop)
 	}
+	stop()
+}
+
+// closeHandle closes h, whose calls stop stops, within a moment, or leaves
+// it for the server to free with its session: then stops its calls.
+func closeHandle(h *smb2.File, stop context.CancelFunc) {
+	t := time.AfterFunc(5*time.Second, stop)
+	recovered(func() error { return h.Close() })
+	t.Stop()
 	stop()
 }
 

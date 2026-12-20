@@ -627,3 +627,35 @@ func TestLive(t *testing.T) {
 		break
 	}
 }
+
+// TestClientOpenBounded gives up a file whose server opens it but never
+// tells its size, within the calls' deadline: a scan reading it isn't held
+// for good.
+func TestClientOpenBounded(t *testing.T) {
+	old := callTimeout
+	callTimeout = time.Second
+	t.Cleanup(func() { callTimeout = old })
+	share := newFakeShare(map[string][]byte{`a.flac`: []byte("fLaC song")})
+	s := &server{addr: at, answer: serving(guest211(), func(mid uint64) []byte {
+		return setupResponse(mid, 7, statusSuccess, sessionGuest, nil)
+	}, func(req []byte) []byte {
+		if le.Uint16(req[12:14]) == 0x10 { // QUERY_INFO
+			return nil
+		}
+		return share.answer(req)
+	})}
+	c := client(t, s, Config{Address: Address{Host: "nas", Share: "music"}, Guest: true})
+	done := make(chan error, 1)
+	go func() {
+		_, err := c.Open(context.Background(), "a.flac", 9)
+		done <- err
+	}()
+	select {
+	case err := <-done:
+		if err == nil {
+			t.Error("Open of a file of no size told succeeded")
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("Open still waits, past its deadline")
+	}
+}

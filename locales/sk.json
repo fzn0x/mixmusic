@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "súbor už v zdieľanom priečinku nie je",
   "errorShareGuestOff": "pripojenie hosťa je iba pre zdieľaný priečinok vo vašej lokálnej sieti, pretože nemôže byť ani podpísané, ani šifrované",
   "errorShareGuestOnly": "{host} pustil MixMusic dnu ako hosťa, nie ako tohto používateľa: skontrolujte používateľské meno a heslo alebo zapnite prihlásiť sa ako hosť",
+  "errorShareGuestRefused": "{host} nepustí dnu žiadneho hosta: otvorte zdieľaný priečinok s používateľským menom a heslom",
   "errorShareNoShare": "{host} nemá zdieľaný priečinok SMB ani priečinok s týmto názvom",
   "errorShareNotSMB": "{host} neodpovedá ako server SMB 2 alebo 3",
   "errorShareNotWebDAV": "{host} nemá na tejto adrese priečinok WebDAV",

@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "fails vairs nav koplietotajā mapē",
   "errorShareGuestOff": "viesa savienojums ir paredzēts tikai koplietotajai mapei tavā vietējā tīklā, jo tas nevar būt ne parakstīts, ne šifrēts",
   "errorShareGuestOnly": "{host} ielaida MixMusic kā viesi, nevis kā šo lietotāju: pārbaudi lietotājvārdu un paroli vai ieslēdz pierakstīties kā viesim",
+  "errorShareGuestRefused": "{host} neielaiž viesus: atver koplietoto mapi ar lietotājvārdu un paroli",
   "errorShareNoShare": "{host} nav SMB koplietotās mapes vai mapes ar šādu nosaukumu",
   "errorShareNotSMB": "{host} neatbild kā SMB 2 vai 3 serveris",
   "errorShareNotWebDAV": "{host} šajā adresē nav WebDAV mapes",

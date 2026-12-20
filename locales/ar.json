@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "لم يعد الملف في المجلد المشترك",
   "errorShareGuestOff": "اتصال الضيف خاص بمجلد مشترك على شبكتك المحلية فقط، لأنه لا يمكن أن يكون موقَّعًا ولا مشفّرًا",
   "errorShareGuestOnly": "سمح {host} لـ MixMusic بالدخول كضيف، لا بهذا المستخدم: تحقق من اسم المستخدم وكلمة المرور، أو شغّل «تسجيل الدخول كضيف»",
+  "errorShareGuestRefused": "{host} لا يسمح لأي ضيف بالدخول: اقرأ المجلد المشترك باسم المستخدم وكلمة المرور",
   "errorShareNoShare": "لا يوجد على {host} مجلد مشترك SMB ولا مجلد بهذا الاسم",
   "errorShareNotSMB": "لا يستجيب {host} كخادم SMB 2 أو 3",
   "errorShareNotWebDAV": "لا يوجد على {host} مجلد WebDAV في هذا العنوان",

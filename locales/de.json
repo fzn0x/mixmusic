@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "die Datei ist nicht mehr in der Freigabe",
   "errorShareGuestOff": "die Verbindung eines Gasts ist nur für eine Freigabe in deinem lokalen Netzwerk gedacht, da sie weder signiert noch verschlüsselt sein kann",
   "errorShareGuestOnly": "{host} hat MixMusic als Gast hineingelassen, nicht als diesen Benutzer: Prüfe den Benutzernamen und das Passwort, oder schalte „Als Gast anmelden“ ein",
+  "errorShareGuestRefused": "{host} lässt keinen Gast hinein: Greife mit einem Benutzernamen und einem Passwort auf die Freigabe zu",
   "errorShareNoShare": "{host} hat keine SMB-Freigabe und keinen Ordner dieses Namens",
   "errorShareNotSMB": "{host} antwortet nicht als SMB-Server der Version 2 oder 3",
   "errorShareNotWebDAV": "{host} hat unter dieser Adresse keinen WebDAV-Ordner",

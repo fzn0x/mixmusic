@@ -1457,6 +1457,7 @@
   "errorShareFileMissing": "该文件已不在共享文件夹中",
   "errorShareGuestOff": "访客连接只用于你的本地网络中的共享文件夹，因为它既无法签名，也无法加密",
   "errorShareGuestOnly": "{host} 让 MixMusic 以访客身份进入，而不是以此用户身份：请检查用户名和密码，或打开以访客身份登录",
+  "errorShareGuestRefused": "{host} 不让访客进入：请使用用户名和密码访问共享文件夹",
   "errorShareNoShare": "{host} 没有此名称的 SMB 共享文件夹或文件夹",
   "errorShareNotSMB": "{host} 没有以 SMB 2 或 3 服务器的方式应答",
   "errorShareNotWebDAV": "{host} 在此地址没有 WebDAV 文件夹",

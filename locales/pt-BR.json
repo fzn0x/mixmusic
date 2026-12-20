@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "o arquivo não está mais na pasta compartilhada",
   "errorShareGuestOff": "a conexão de convidado serve só para uma pasta compartilhada na sua rede local, pois não pode ser assinada nem criptografada",
   "errorShareGuestOnly": "{host} deixou o MixMusic entrar como convidado, não como este usuário: confira o nome de usuário e a senha, ou ative entrar como convidado",
+  "errorShareGuestRefused": "{host} não deixa nenhum convidado entrar: abra a pasta compartilhada com um nome de usuário e uma senha",
   "errorShareNoShare": "{host} não tem uma pasta compartilhada SMB nem uma pasta com este nome",
   "errorShareNotSMB": "{host} não responde como um servidor SMB 2 ou 3",
   "errorShareNotWebDAV": "{host} não tem uma pasta WebDAV neste endereço",

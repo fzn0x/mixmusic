@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "fitxategia ez dago jada partekatutako karpetan",
   "errorShareGuestOff": "gonbidatuaren konexioa zure sare lokaleko partekatutako karpeta baterako soilik da, ezin baita ez sinatuta ez zifratuta egon",
   "errorShareGuestOnly": "{host} zerbitzariak MixMusic gonbidatu gisa utzi du sartzen, ez erabiltzaile honekin: egiaztatu erabiltzaile-izena eta pasahitza, edo aktibatu \"Hasi saioa gonbidatu gisa\"",
+  "errorShareGuestRefused": "{host} zerbitzariak ez du gonbidaturik sartzen uzten: ireki partekatutako karpeta erabiltzaile-izena eta pasahitzarekin",
   "errorShareNoShare": "{host} zerbitzariak ez du izen honetako SMB partekatutako karpetarik edo karpetarik",
   "errorShareNotSMB": "{host} zerbitzariak ez du SMB 2 edo 3 zerbitzari gisa erantzuten",
   "errorShareNotWebDAV": "{host} zerbitzariak ez du WebDAV karpetarik helbide honetan",

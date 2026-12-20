@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "filen finns inte längre i den delade mappen",
   "errorShareGuestOff": "en gästs anslutning är bara för en delad mapp i ditt lokala nätverk, eftersom den varken kan signeras eller krypteras",
   "errorShareGuestOnly": "{host} släppte in MixMusic som gäst, inte som den här användaren: kontrollera användarnamnet och lösenordet, eller slå på logga in som gäst",
+  "errorShareGuestRefused": "{host} släpper inte in någon gäst: öppna den delade mappen med ett användarnamn och ett lösenord",
   "errorShareNoShare": "{host} har ingen delad SMB-mapp eller mapp med det här namnet",
   "errorShareNotSMB": "{host} svarar inte som en SMB 2- eller 3-server",
   "errorShareNotWebDAV": "{host} har ingen WebDAV-mapp på den här adressen",

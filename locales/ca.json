@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "el fitxer ja no és a la carpeta compartida",
   "errorShareGuestOff": "la connexió d’un convidat és només per a una carpeta compartida de la teva xarxa local, perquè no pot anar ni signada ni xifrada",
   "errorShareGuestOnly": "{host} ha deixat entrar MixMusic com a convidat, no com aquest usuari: comprova el nom d’usuari i la contrasenya, o activa «Inicia la sessió com a convidat»",
+  "errorShareGuestRefused": "{host} no deixa entrar cap convidat: llegeix la carpeta compartida amb un nom d’usuari i una contrasenya",
   "errorShareNoShare": "{host} no té cap carpeta compartida SMB ni cap carpeta amb aquest nom",
   "errorShareNotSMB": "{host} no respon com a servidor SMB 2 o 3",
   "errorShareNotWebDAV": "{host} no té cap carpeta WebDAV en aquesta adreça",

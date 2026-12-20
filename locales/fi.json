@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "tiedostoa ei ole enää jaetussa kansiossa",
   "errorShareGuestOff": "vieraan yhteys on vain lähiverkossasi olevalle jaetulle kansiolle, koska se ei voi olla allekirjoitettu eikä salattu",
   "errorShareGuestOnly": "{host} päästi MixMusicin sisään vieraana, ei tänä käyttäjänä: tarkista käyttäjänimi ja salasana tai ota käyttöön kirjaudu sisään vieraana",
+  "errorShareGuestRefused": "{host} ei päästä vieraita sisään: avaa jaettu kansio käyttäjänimellä ja salasanalla",
   "errorShareNoShare": "Palvelimella {host} ei ole jaettua SMB-kansiota eikä kansiota tällä nimellä",
   "errorShareNotSMB": "{host} ei vastaa SMB-palvelimena, jonka versio on 2 tai 3",
   "errorShareNotWebDAV": "Palvelimella {host} ei ole tässä osoitteessa WebDAV-kansiota",

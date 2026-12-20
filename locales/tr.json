@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "dosya artık paylaşılan klasörde değil",
   "errorShareGuestOff": "konuk bağlantısı yalnızca yerel ağınızdaki paylaşılan bir klasör içindir, çünkü ne imzalanabilir ne de şifrelenebilir",
   "errorShareGuestOnly": "{host}, MixMusic'i bu kullanıcı olarak değil konuk olarak içeri aldı: kullanıcı adını ve parolayı denetleyin ya da konuk olarak oturum aç seçeneğini açın",
+  "errorShareGuestRefused": "{host}, konukları içeri almıyor: paylaşılan klasörü kullanıcı adı ve parola ile açın",
   "errorShareNoShare": "{host} üzerinde bu adda paylaşılan bir SMB klasörü ya da klasör yok",
   "errorShareNotSMB": "{host}, SMB 2 ya da 3 sunucusu gibi yanıt vermiyor",
   "errorShareNotWebDAV": "{host} bu adreste bir WebDAV klasörüne sahip değil",

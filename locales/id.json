@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "file ini sudah tidak ada di folder bersama",
   "errorShareGuestOff": "koneksi tamu hanya untuk folder bersama di jaringan lokal Anda, karena tidak bisa ditandatangani maupun dienkripsi",
   "errorShareGuestOnly": "{host} membiarkan MixMusic masuk sebagai tamu, bukan sebagai pengguna ini: periksa nama pengguna dan kata sandi, atau aktifkan masuk sebagai tamu",
+  "errorShareGuestRefused": "{host} tidak membiarkan tamu masuk: buka folder bersama dengan nama pengguna dan kata sandi",
   "errorShareNoShare": "{host} tidak punya folder bersama SMB atau folder dengan nama ini",
   "errorShareNotSMB": "{host} tidak merespons sebagai server SMB 2 atau 3",
   "errorShareNotWebDAV": "{host} tidak punya folder WebDAV di alamat ini",

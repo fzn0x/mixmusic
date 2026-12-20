@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "fail ini sudah tiada dalam folder kongsi",
   "errorShareGuestOff": "sambungan tetamu hanya untuk folder kongsi pada rangkaian setempat anda, kerana ia tidak boleh ditandatangani atau disulitkan",
   "errorShareGuestOnly": "{host} membenarkan MixMusic masuk sebagai tetamu, bukan sebagai pengguna ini: semak nama pengguna dan kata laluan, atau hidupkan log masuk sebagai tetamu",
+  "errorShareGuestRefused": "{host} tidak membenarkan tetamu masuk: buka folder kongsi dengan nama pengguna dan kata laluan",
   "errorShareNoShare": "{host} tiada folder kongsi SMB atau folder dengan nama ini",
   "errorShareNotSMB": "{host} tidak menjawab sebagai pelayan SMB 2 atau 3",
   "errorShareNotWebDAV": "{host} tiada folder WebDAV pada alamat ini",

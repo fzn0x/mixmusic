@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "fayl endi umumiy jildda yoʻq",
   "errorShareGuestOff": "mehmon ulanishi faqat mahalliy tarmogʻingizdagi umumiy jild uchun, chunki u imzolanishi ham, shifrlanishi ham mumkin emas",
   "errorShareGuestOnly": "{host} MixMusic’ni bu foydalanuvchi sifatida emas, mehmon sifatida kiritdi: foydalanuvchi nomi va parolni tekshiring yoki mehmon sifatida kirishni yoqing",
+  "errorShareGuestRefused": "{host} mehmonni kiritmaydi: umumiy jildni foydalanuvchi nomi va parol bilan oching",
   "errorShareNoShare": "{host} da bunday nomli SMB umumiy jildi yoki jild yoʻq",
   "errorShareNotSMB": "{host} SMB 2 yoki 3 server sifatida javob bermayapti",
   "errorShareNotWebDAV": "{host} da bu manzilda WebDAV jildi yoʻq",

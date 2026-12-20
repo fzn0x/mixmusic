@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "faili pole enam jagatud kaustas",
   "errorShareGuestOff": "külalise ühendus on mõeldud ainult sinu kohtvõrgus asuvale jagatud kaustale, sest see ei saa olla allkirjastatud ega krüpteeritud",
   "errorShareGuestOnly": "{host} lasi MixMusicu sisse külalisena, mitte selle kasutajana: kontrolli kasutajanime ja parooli või lülita sisse valik logi sisse külalisena",
+  "errorShareGuestRefused": "{host} ei lase külalisi sisse: ava jagatud kaust kasutajanime ja parooliga",
   "errorShareNoShare": "Serveril {host} pole jagatud SMB-kausta ega selle nimega kausta",
   "errorShareNotSMB": "{host} ei vasta versiooni 2 või 3 SMB-serverina",
   "errorShareNotWebDAV": "Serveril {host} pole sellel aadressil WebDAV-kausta",

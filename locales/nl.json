@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "het bestand staat niet meer in de gedeelde map",
   "errorShareGuestOff": "de verbinding van een gast is alleen voor een gedeelde map op je lokale netwerk, omdat die niet ondertekend en niet versleuteld kan zijn",
   "errorShareGuestOnly": "{host} liet MixMusic binnen als gast, niet als deze gebruiker: controleer de gebruikersnaam en het wachtwoord, of zet inloggen als gast aan",
+  "errorShareGuestRefused": "{host} laat geen gast binnen: open de gedeelde map met een gebruikersnaam en een wachtwoord",
   "errorShareNoShare": "{host} heeft geen gedeelde SMB-map of map met deze naam",
   "errorShareNotSMB": "{host} antwoordt niet als een SMB 2- of 3-server",
   "errorShareNotWebDAV": "{host} heeft op dit adres geen WebDAV-map",

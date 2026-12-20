@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "fayil ɗin ba ya cikin babban fayil ɗin da aka raba kuma",
   "errorShareGuestOff": "haɗin baƙo na babban fayil da aka raba ne a hanyar sadarwarka ta gida kawai, domin ba za a iya sa masa hannu ko a ɓoye shi ba",
   "errorShareGuestOnly": "{host} ta bar MixMusic ya shiga a matsayin baƙo, ba a matsayin wannan mai amfani ba: duba sunan mai amfani da kalmar sirri, ko ka kunna “shiga a matsayin baƙo”",
+  "errorShareGuestRefused": "{host} ba ta bar baƙo ya shiga: buɗe babban fayil da aka raba tare da sunan mai amfani da kalmar sirri",
   "errorShareNoShare": "{host} ba ta da babban fayil da aka raba na SMB ko babban fayil mai wannan suna",
   "errorShareNotSMB": "{host} ba ta amsawa a matsayin sabar SMB 2 ko 3",
   "errorShareNotWebDAV": "{host} ba ta da babban fayil na WebDAV a wannan adireshin",

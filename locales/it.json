@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "il file non è più nella cartella condivisa",
   "errorShareGuestOff": "la connessione di un ospite è solo per una cartella condivisa sulla tua rete locale, perché non può essere né firmata né cifrata",
   "errorShareGuestOnly": "{host} ha fatto entrare MixMusic come ospite, non come questo utente: controlla il nome utente e la password, o attiva accedi come ospite",
+  "errorShareGuestRefused": "{host} non fa entrare nessun ospite: apri la cartella condivisa con un nome utente e una password",
   "errorShareNoShare": "{host} non ha una cartella condivisa SMB né una cartella con questo nome",
   "errorShareNotSMB": "{host} non risponde come un server SMB 2 o 3",
   "errorShareNotWebDAV": "{host} non ha una cartella WebDAV a questo indirizzo",

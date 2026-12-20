@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "soubor už ve sdílené složce není",
   "errorShareGuestOff": "připojení hosta je jen pro sdílenou složku ve vaší místní síti, protože nemůže být ani podepsané, ani šifrované",
   "errorShareGuestOnly": "{host} pustil MixMusic dovnitř jako hosta, ne jako tohoto uživatele: zkontrolujte uživatelské jméno a heslo, nebo zapněte volbu přihlásit se jako host",
+  "errorShareGuestRefused": "{host} nepustí dovnitř žádného hosta: otevřete sdílenou složku s uživatelským jménem a heslem",
   "errorShareNoShare": "{host} nemá žádnou sdílenou složku SMB ani složku s tímto názvem",
   "errorShareNotSMB": "{host} neodpovídá jako server SMB 2 nebo 3",
   "errorShareNotWebDAV": "{host} nemá na této adrese žádnou složku WebDAV",

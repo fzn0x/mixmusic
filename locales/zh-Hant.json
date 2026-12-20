@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "該檔案已不在共用資料夾中",
   "errorShareGuestOff": "訪客連線只用於你的區域網路中的共用資料夾，因為它既無法簽署，也無法加密",
   "errorShareGuestOnly": "{host} 讓 MixMusic 以訪客身分進入，而不是以此使用者身分：請檢查使用者名稱和密碼，或開啟以訪客身分登入",
+  "errorShareGuestRefused": "{host} 不讓訪客進入：請使用使用者名稱和密碼存取共用資料夾",
   "errorShareNoShare": "{host} 沒有此名稱的 SMB 共用資料夾或資料夾",
   "errorShareNotSMB": "{host} 沒有以 SMB 2 或 3 伺服器的方式回應",
   "errorShareNotWebDAV": "{host} 在此位址沒有 WebDAV 資料夾",

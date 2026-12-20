@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "filen er ikke længere i den delte mappe",
   "errorShareGuestOff": "en gæsts forbindelse er kun til en delt mappe på dit lokale netværk, da den hverken kan være signeret eller krypteret",
   "errorShareGuestOnly": "{host} lukkede MixMusic ind som gæst, ikke som denne bruger: tjek brugernavnet og adgangskoden, eller slå log ind som gæst til",
+  "errorShareGuestRefused": "{host} lukker ingen gæster ind: åbn den delte mappe med et brugernavn og en adgangskode",
   "errorShareNoShare": "{host} har ingen delt SMB-mappe eller mappe med dette navn",
   "errorShareNotSMB": "{host} svarer ikke som en SMB-server i version 2 eller 3",
   "errorShareNotWebDAV": "{host} har ingen WebDAV-mappe på denne adresse",

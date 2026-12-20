@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "ファイルが共有フォルダーにもうありません",
   "errorShareGuestOff": "ゲストの接続は署名も暗号化もできないため、ローカルネットワーク内の共有フォルダー専用です",
   "errorShareGuestOnly": "{host}はMixMusicをこのユーザーではなくゲストとして受け入れました。ユーザー名とパスワードを確認するか、「ゲストとしてサインイン」をオンにしてください",
+  "errorShareGuestRefused": "{host}はゲストを受け入れません。ユーザー名とパスワードで共有フォルダーにアクセスしてください",
   "errorShareNoShare": "{host}にはこの名前のSMB共有フォルダーまたはフォルダーがありません",
   "errorShareNotSMB": "{host}はSMB 2または3のサーバーとして応答しません",
   "errorShareNotWebDAV": "{host}にはこのアドレスにWebDAVフォルダーがありません",

@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "skedari nuk është më në dosjen e përbashkët",
   "errorShareGuestOff": "lidhja e një të ftuari është vetëm për një dosje të përbashkët në rrjetin tuaj lokal, pasi nuk mund të jetë as e nënshkruar, as e shifruar",
   "errorShareGuestOnly": "{host} e lejoi MixMusic të hyjë si i ftuar, jo si ky përdorues: kontrolloni emrin e përdoruesit dhe fjalëkalimin, ose aktivizoni hyni si i ftuar",
+  "errorShareGuestRefused": "{host} nuk e lë asnjë të ftuar të hyjë: hapni dosjen e përbashkët me emrin e përdoruesit dhe fjalëkalimin",
   "errorShareNoShare": "{host} nuk ka dosje të përbashkët SMB ose dosje me këtë emër",
   "errorShareNotSMB": "{host} nuk përgjigjet si server SMB 2 ose 3",
   "errorShareNotWebDAV": "{host} nuk ka dosje WebDAV në këtë adresë",

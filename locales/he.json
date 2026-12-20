@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "הקובץ כבר לא נמצא בתיקייה המשותפת",
   "errorShareGuestOff": "חיבור של אורח מיועד רק לתיקייה משותפת ברשת המקומית שלך, כי אי אפשר לחתום עליו או להצפין אותו",
   "errorShareGuestOnly": "{host} הכניס את MixMusic כאורח ולא כמשתמש הזה: יש לבדוק את שם המשתמש ואת הסיסמה, או להפעיל את \"התחברות כאורח\"",
+  "errorShareGuestRefused": "{host} לא מכניס אורחים: יש לגשת לתיקייה המשותפת עם שם משתמש וסיסמה",
   "errorShareNoShare": "ל־{host} אין תיקיית SMB משותפת או תיקייה בשם הזה",
   "errorShareNotSMB": "{host} לא עונה כשרת SMB מגרסה 2 או 3",
   "errorShareNotWebDAV": "ל־{host} אין תיקיית WebDAV בכתובת הזו",

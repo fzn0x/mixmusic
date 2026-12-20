@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "datoteka više nije u dijeljenoj mapi",
   "errorShareGuestOff": "gostova veza namijenjena je samo dijeljenoj mapi na vašoj lokalnoj mreži jer ne može biti ni potpisana ni šifrirana",
   "errorShareGuestOnly": "{host} je pustio MixMusic kao gosta, a ne kao ovog korisnika: provjerite korisničko ime i lozinku ili uključite opciju prijava kao gost",
+  "errorShareGuestRefused": "{host} ne pušta goste: otvorite dijeljenu mapu s korisničkim imenom i lozinkom",
   "errorShareNoShare": "{host} nema dijeljenu SMB mapu ni mapu s ovim imenom",
   "errorShareNotSMB": "{host} ne odgovara kao SMB poslužitelj verzije 2 ili 3",
   "errorShareNotWebDAV": "{host} nema WebDAV mapu na ovoj adresi",

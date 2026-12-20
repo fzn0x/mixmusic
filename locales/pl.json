@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "tego pliku nie ma już w folderze udostępnionym",
   "errorShareGuestOff": "połączenie gościa jest tylko dla folderu udostępnionego w twojej sieci lokalnej, bo nie może być ani podpisane, ani szyfrowane",
   "errorShareGuestOnly": "{host} wpuścił MixMusic jako gościa, a nie jako tego użytkownika: sprawdź nazwę użytkownika i hasło albo włącz opcję zaloguj się jako gość",
+  "errorShareGuestRefused": "{host} nie wpuszcza gości: otwórz folder udostępniony, podając nazwę użytkownika i hasło",
   "errorShareNoShare": "{host} nie ma udostępnionego folderu SMB ani folderu o tej nazwie",
   "errorShareNotSMB": "{host} nie odpowiada jak serwer SMB 2 lub 3",
   "errorShareNotWebDAV": "{host} nie ma folderu WebDAV pod tym adresem",

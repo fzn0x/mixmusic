@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "failo bendrinamame aplanke nebėra",
   "errorShareGuestOff": "svečio ryšys skirtas tik bendrinamam aplankui jūsų vietiniame tinkle, nes jis negali būti nei pasirašytas, nei šifruotas",
   "errorShareGuestOnly": "{host} įleido MixMusic kaip svečią, o ne kaip šį naudotoją: patikrinkite naudotojo vardą ir slaptažodį arba įjunkite prisijungti kaip svečias",
+  "errorShareGuestRefused": "{host} neįleidžia svečių: atidarykite bendrinamą aplanką su naudotojo vardu ir slaptažodžiu",
   "errorShareNoShare": "{host} neturi tokio pavadinimo SMB bendrinamo aplanko ar aplanko",
   "errorShareNotSMB": "{host} neatsako kaip SMB 2 ar 3 serveris",
   "errorShareNotWebDAV": "{host} šiuo adresu neturi WebDAV aplanko",

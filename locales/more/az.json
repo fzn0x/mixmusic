@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "fayl artıq paylaşılan qovluqda deyil",
   "errorShareGuestOff": "qonaq bağlantısı yalnız yerli şəbəkənizdəki paylaşılan qovluq üçündür, çünki nə imzalana, nə də şifrələnə bilər",
   "errorShareGuestOnly": "{host} MixMusic-i bu istifadəçi kimi deyil, qonaq kimi içəri buraxdı: istifadəçi adını və parolu yoxlayın və ya “qonaq kimi daxil olun” seçimini işə salın",
+  "errorShareGuestRefused": "{host} qonaqları içəri buraxmır: paylaşılan qovluğu istifadəçi adı və parol ilə açın",
   "errorShareNoShare": "{host} bu adda SMB paylaşılan qovluğuna və ya qovluğa malik deyil",
   "errorShareNotSMB": "{host} SMB 2 və ya 3 serveri kimi cavab vermir",
   "errorShareNotWebDAV": "{host} bu ünvanda WebDAV qovluğuna malik deyil",

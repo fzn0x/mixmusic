@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "o ficheiro xa non está no cartafol compartido",
   "errorShareGuestOff": "a conexión dun convidado é só para un cartafol compartido da túa rede local, xa que non pode ir nin asinada nin cifrada",
   "errorShareGuestOnly": "{host} deixou entrar MixMusic como convidado, non como este usuario: comproba o nome de usuario e o contrasinal, ou activa iniciar sesión como convidado",
+  "errorShareGuestRefused": "{host} non deixa entrar ningún convidado: accede ao cartafol compartido cun nome de usuario e un contrasinal",
   "errorShareNoShare": "{host} non ten ningún cartafol compartido SMB nin ningún cartafol con este nome",
   "errorShareNotSMB": "{host} non responde como un servidor SMB 2 ou 3",
   "errorShareNotWebDAV": "{host} non ten ningún cartafol WebDAV neste enderezo",

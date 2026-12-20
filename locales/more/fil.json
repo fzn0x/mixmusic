@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "wala na sa share ang file",
   "errorShareGuestOff": "para lang sa share sa local network mo ang koneksyon ng bisita, dahil hindi ito mapipirmahan o ma-e-encrypt",
   "errorShareGuestOnly": "Pinapasok ng {host} ang MixMusic bilang bisita, hindi bilang user na ito: tingnan ang username at ang password, o i-on ang “mag-sign in bilang bisita”",
+  "errorShareGuestRefused": "Hindi pinapapasok ng {host} ang mga bisita: buksan ang share gamit ang username at password",
   "errorShareNoShare": "Walang SMB share o folder na may ganitong pangalan ang {host}",
   "errorShareNotSMB": "Hindi sumasagot ang {host} bilang SMB 2 o 3 server",
   "errorShareNotWebDAV": "Walang WebDAV folder ang {host} sa address na ito",

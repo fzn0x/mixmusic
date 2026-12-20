@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "faili halipo tena kwenye folda iliyoshirikiwa",
   "errorShareGuestOff": "muunganisho wa mgeni ni wa folda iliyoshirikiwa kwenye mtandao wako wa karibu pekee, kwa kuwa hauwezi kutiwa saini wala kusimbwa kwa njia fiche",
   "errorShareGuestOnly": "{host} imeruhusu MixMusic kuingia kama mgeni, si kama mtumiaji huyu: angalia jina la mtumiaji na nenosiri, au washa “ingia kama mgeni”",
+  "errorShareGuestRefused": "{host} hairuhusu mgeni yeyote kuingia: fungua folda iliyoshirikiwa kwa jina la mtumiaji na nenosiri",
   "errorShareNoShare": "{host} haina folda iliyoshirikiwa ya SMB wala folda yenye jina hili",
   "errorShareNotSMB": "{host} haijibu kama seva ya SMB 2 au 3",
   "errorShareNotWebDAV": "{host} haina folda ya WebDAV kwenye anwani hii",

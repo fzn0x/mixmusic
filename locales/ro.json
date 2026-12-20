@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "fișierul nu mai este în folderul partajat",
   "errorShareGuestOff": "conexiunea unui invitat este doar pentru un folder partajat din rețeaua ta locală, deoarece nu poate fi nici semnată, nici criptată",
   "errorShareGuestOnly": "{host} a lăsat MixMusic să intre ca invitat, nu ca acest utilizator: verifică numele de utilizator și parola sau activează conectează-te ca invitat",
+  "errorShareGuestRefused": "{host} nu lasă niciun invitat să intre: deschide folderul partajat cu un nume de utilizator și o parolă",
   "errorShareNoShare": "{host} nu are niciun folder partajat SMB sau folder cu acest nume",
   "errorShareNotSMB": "{host} nu răspunde ca un server SMB 2 sau 3",
   "errorShareNotWebDAV": "{host} nu are niciun folder WebDAV la această adresă",

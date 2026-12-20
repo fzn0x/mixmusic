@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "ፋይሉ ከእንግዲህ በተጋራው ፎልደር ውስጥ የለም",
   "errorShareGuestOff": "የእንግዳ ግንኙነት ሊፈረምም ሊመሰጠርም ስለማይችል በአካባቢ አውታረ መረብዎ ላይ ላለ የተጋራ ፎልደር ብቻ ነው",
   "errorShareGuestOnly": "{host} MixMusicን እንደዚህ ተጠቃሚ ሳይሆን እንደ እንግዳ አስገባው፦ የተጠቃሚ ስሙንና የይለፍ ቃሉን ይመልከቱ፣ ወይም “እንደ እንግዳ ይግቡ”ን ያብሩ",
+  "errorShareGuestRefused": "{host} እንግዳ አያስገባም፦ የተጋራውን ፎልደር በተጠቃሚ ስምና በይለፍ ቃል ይክፈቱ",
   "errorShareNoShare": "{host} በዚህ ስም የSMB የተጋራ ፎልደር ወይም ፎልደር የለውም",
   "errorShareNotSMB": "{host} እንደ SMB 2 ወይም 3 ሰርቨር አይመልስም",
   "errorShareNotWebDAV": "{host} በዚህ አድራሻ የWebDAV ፎልደር የለውም",

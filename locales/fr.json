@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "le fichier n’est plus sur le partage",
   "errorShareGuestOff": "la connexion d’un invité est réservée à un partage de votre réseau local, car elle ne peut être ni signée ni chiffrée",
   "errorShareGuestOnly": "{host} a laissé entrer MixMusic en tant qu’invité, pas avec cet utilisateur : vérifiez le nom d’utilisateur et le mot de passe, ou activez l’option se connecter en tant qu’invité",
+  "errorShareGuestRefused": "{host} ne laisse entrer aucun invité : accédez au partage avec un nom d’utilisateur et un mot de passe",
   "errorShareNoShare": "{host} n’a aucun partage SMB ni dossier de ce nom",
   "errorShareNotSMB": "{host} ne répond pas comme un serveur SMB 2 ou 3",
   "errorShareNotWebDAV": "{host} n’a pas de dossier WebDAV à cette adresse",

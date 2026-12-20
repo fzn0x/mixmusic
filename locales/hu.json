@@ -1455,6 +1455,7 @@
   "errorShareFileMissing": "a fájl már nincs a megosztott mappában",
   "errorShareGuestOff": "a vendég kapcsolata csak a helyi hálózaton lévő megosztott mappához való, mert nem lehet sem aláírt, sem titkosított",
   "errorShareGuestOnly": "A(z) {host} vendégként engedte be a MixMusicot, nem ezzel a felhasználóval: ellenőrizze a felhasználónevet és a jelszót, vagy kapcsolja be a bejelentkezés vendégként beállítást",
+  "errorShareGuestRefused": "A(z) {host} nem enged be vendéget: nyissa meg a megosztott mappát felhasználónévvel és jelszóval",
   "errorShareNoShare": "A(z) {host} szerveren nincs megosztott SMB-mappa vagy ilyen nevű mappa",
   "errorShareNotSMB": "A(z) {host} nem válaszol 2-es vagy 3-as verziójú SMB-szerverként",
   "errorShareNotWebDAV": "A(z) {host} szerveren nincs WebDAV-mappa ezen a címen",

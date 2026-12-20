@@ -2,7 +2,7 @@ package main
 
 // ASIO drivers on Windows on x64 (#928), in the windows: Settings ›
 // Playback › Sound lists them after the output devices, those that can't
-// play with why, picks the pair of outputs of one with more than two, and
+// play with why, picks the pair of outputs of one with four or more, and
 // shows Steinberg's ASIO Compatible logo whenever it lists them, as
 // Steinberg's ASIO Usage Guidelines ask of every place that turns ASIO on
 // or sets it up (§1f); Settings › About shows it beside the ASIO SDK's
@@ -165,7 +165,7 @@ var asioWords = []string{"asio", "driver", "steinberg", "interface", "outputs", 
 
 // asioSettings are the parts of the output device's section that set up
 // ASIO drivers, under its row, while it offers them: the pair of outputs
-// of the driver chosen, when it has more than two, and the logo, with what
+// of the driver chosen, when it has two pairs or more, and the logo, with what
 // the drivers do, Steinberg's trademark, and why those that can't play
 // can't.
 func (s *shell) asioSettings(c *ui.Context, drivers []output.ASIODriver) {

@@ -497,8 +497,8 @@ func TestShareConnClosed(t *testing.T) {
 	}
 	made := len(f.configs())
 	c.close()
-	if _, err := c.List(ctx, ""); err == nil {
-		t.Error("a share closed was listed")
+	if _, err := c.List(ctx, ""); !errors.Is(err, errShareClosed) {
+		t.Errorf("List of a share closed = %v", err)
 	}
 	if got := len(f.configs()); got != made {
 		t.Errorf("%d clients made after the share closed", got-made)

@@ -281,7 +281,7 @@ func (c *shareConn) client(ctx context.Context) (shareClient, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.closed {
-		return nil, errShareTakenOut
+		return nil, errShareClosed
 	}
 	if c.cl != nil {
 		return c.cl, nil
@@ -771,6 +771,11 @@ func (l *LocalFiles) SetSharePassword(ctx context.Context, id, password string) 
 // errShareTakenOut is why a password typed again isn't kept for a share
 // taken out meanwhile.
 var errShareTakenOut = errors.New("the network folder was taken out")
+
+// errShareClosed is why a connection to a share that closed makes no
+// client again: the share was taken out, or changed, as when its password
+// was typed again and a new connection took its place.
+var errShareClosed = errors.New("the network folder's connection closed, as it was taken out or changed")
 
 // ForgetShare forgets the password of the share of id, as it is taken out
 // of the library.

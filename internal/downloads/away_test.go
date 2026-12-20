@@ -484,3 +484,26 @@ func TestAwayWritesNothing(t *testing.T) {
 		t.Errorf("back: %+v", m.Status())
 	}
 }
+
+// TestUnsavedKeepsLaterIndex leaves the index a later MixMusic wrote to the
+// card while it was out as it is, though what changed here just before the
+// eject waits to be written: that version's downloads aren't replaced by
+// this one's.
+func TestUnsavedKeepsLaterIndex(t *testing.T) {
+	dir := t.TempDir()
+	m := open(t, dir, Options{Fetcher: &fetcher{}, Exists: true})
+	m.Add([]media.Track{yt("uuuuuuuuuuu", "Added before the eject")}, "best")
+	m.SetAway(true) // before the save timer writes it
+	later := []byte(`{"version":99,"tracks":{}}` + "\n")
+	path := filepath.Join(dir, "index.json")
+	if err := os.WriteFile(path, later, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	m.SetAway(false)
+	if got, _ := os.ReadFile(path); string(got) != string(later) {
+		t.Errorf("the later version's index was written over: %s", got)
+	}
+	if st := m.Status(); st.HoldKind != HoldFolder {
+		t.Errorf("an index of a later version is taken: %+v", st)
+	}
+}

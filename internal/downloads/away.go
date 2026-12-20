@@ -73,13 +73,16 @@ func (m *Manager) Reach() {
 	var theirs *index
 	var unreadable error
 	if gone == nil && wasErr != nil {
-		// What changed as it went, written now that it's back.
-		if unsaved != nil {
+		theirs, _, unreadable = readIndex(dir)
+		// What changed as it went, written now that it's back, over an
+		// index this MixMusic reads: one it can't, as a later version's,
+		// stays as it is.
+		if unreadable == nil && unsaved != nil {
 			if err := unsaved.write(dir); err != nil {
 				log.Printf("mixmusic: keeping the index of the downloads: %v", err)
 			}
+			theirs, _, unreadable = readIndex(dir)
 		}
-		theirs, _, unreadable = readIndex(dir)
 	}
 
 	m.mu.Lock()

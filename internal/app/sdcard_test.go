@@ -174,7 +174,7 @@ func TestDownloadsMoveNoRoom(t *testing.T) {
 	f.mu.Unlock()
 	_, err := d.MoveTo(context.Background(), card, nil)
 	var room *NoRoomError
-	if !errors.As(err, &room) || room.Free != cardSpare || room.Need != a.downloads.Status().Bytes || room.Need == 0 {
+	if !errors.As(err, &room) || room.Free != cardSpare || room.Need != a.downloads.Status().Bytes+cardSpare || a.downloads.Status().Bytes == 0 {
 		t.Fatalf("MoveTo: %v (%+v)", err, room)
 	}
 	if d.Folder() != d.Default() {

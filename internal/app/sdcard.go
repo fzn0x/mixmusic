@@ -324,7 +324,7 @@ func (d *Downloads) Places() []DownloadPlace {
 }
 
 // NoRoomError is why the downloads can't move to a place: it has Free
-// bytes free, and they take Need, beside the room a move leaves.
+// bytes free, and they need Need, the room a move leaves with theirs.
 type NoRoomError struct {
 	Place      DownloadPlace
 	Free, Need int64
@@ -354,8 +354,9 @@ func (d *Downloads) MoveTo(ctx context.Context, p DownloadPlace, progress func(d
 			bytes, _ := a.cache.Usage()
 			need += bytes
 		}
+		// The room they take is said with the room a move leaves.
 		if free, err := s.Free(p.Folder); err == nil && need+cardSpare > free {
-			return "", &NoRoomError{Place: p, Free: free, Need: need}
+			return "", &NoRoomError{Place: p, Free: free, Need: need + cardSpare}
 		}
 	}
 	if p.Card != "" {

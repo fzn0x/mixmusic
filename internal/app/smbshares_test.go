@@ -449,3 +449,28 @@ func TestSMBNotice(t *testing.T) {
 	}
 	t.Error("no notice of go-smb2 with its license")
 }
+
+// TestKeepWholeBound holds nothing of a file of a share longer than the
+// offline cache keeps, whatever size its listing told, rather than its
+// whole in memory as it plays.
+func TestKeepWholeBound(t *testing.T) {
+	const size = 200 << 20
+	f := blockfile.New(context.Background(), -1, func(ctx context.Context, off, n int64) ([]byte, int64, error) {
+		return make([]byte, max(min(n, size-off), 0)), size, nil
+	}, nil)
+	kept := false
+	k := &keepWhole{File: f, keep: func([]byte) { kept = true }}
+	buf := make([]byte, 64<<10)
+	for range 16 {
+		if _, err := k.Read(buf); err != nil {
+			t.Fatal(err)
+		}
+	}
+	k.mu.Lock()
+	held := len(k.data)
+	k.mu.Unlock()
+	k.Close()
+	if held != 0 || kept {
+		t.Errorf("held %d bytes of a file of %d, kept %v", held, size, kept)
+	}
+}

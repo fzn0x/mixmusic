@@ -243,7 +243,8 @@ func (a *App) openShareFile(ctx context.Context, native string, interrupted func
 // keepWhole is a file of a share the engine reads, whose bytes, once all
 // came in order from its start, join the offline cache, as a WebDAV
 // file's download does: reads of its tail first, as for its length, and
-// again of what came, are passed over.
+// again of what came, are passed over, and a file longer than the cache
+// keeps (stream.Long) holds nothing.
 type keepWhole struct {
 	*blockfile.File
 	keep func(data []byte)
@@ -264,10 +265,19 @@ func (k *keepWhole) Read(b []byte) (int, error) {
 	n, err := k.File.Read(b)
 	k.mu.Lock()
 	defer k.mu.Unlock()
+	size := k.File.Size()
+	if !k.kept && stream.Long(size) {
+		// Longer than the cache keeps, whatever the listing told: none
+		// of it is held.
+		k.kept, k.data = true, nil
+	}
 	if end := at + int64(n); !k.kept && at <= int64(len(k.data)) && end > int64(len(k.data)) {
 		k.data = append(k.data, b[int64(len(k.data))-at:n]...)
+		if stream.Long(int64(len(k.data))) {
+			k.kept, k.data = true, nil
+		}
 	}
-	if size := k.File.Size(); !k.kept && size > 0 && int64(len(k.data)) == size {
+	if !k.kept && size > 0 && int64(len(k.data)) == size {
 		k.kept = true
 		data := k.data
 		k.data = nil

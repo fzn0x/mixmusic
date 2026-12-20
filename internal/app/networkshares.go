@@ -538,7 +538,7 @@ func nextcloudLegacy(u *url.URL) string {
 // user's files there. It returns the share to keep, of a new ID. Plain
 // http goes only to a server on the local network.
 func (a *App) checkShare(ctx context.Context, address, user, password string) (settings.NetworkShare, error) {
-	if smbAddress(address) {
+	if SMBAddress(address) {
 		return a.checkSMBShare(ctx, address, user, password, false)
 	}
 	u, err := shareAddress(address)
@@ -588,9 +588,9 @@ func (a *App) checkShare(ctx context.Context, address, user, password string) (s
 	return settings.NetworkShare{ID: newShareID(), Kind: kind, Address: found, User: user}, nil
 }
 
-// smbAddress reports whether address is of an SMB share, as the user wrote
+// SMBAddress reports whether address is of an SMB share, as the user wrote
 // it: smb://, or \\host\share as Windows' Explorer copies it.
-func smbAddress(address string) bool {
+func SMBAddress(address string) bool {
 	address = strings.TrimSpace(address)
 	return strings.HasPrefix(strings.ToLower(address), "smb:") || strings.HasPrefix(address, `\\`)
 }

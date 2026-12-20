@@ -12934,14 +12934,14 @@ func (msgs Messages) ComputerSettingsAddShare() string {
 	return Catalog.Format(msgs.locale, "computerSettingsAddShare", nil)
 }
 
-// ComputerSettingsAddShareLabel says "Add a folder of music on a WebDAV server, or your files on Nextcloud"
+// ComputerSettingsAddShareLabel says "Add a folder of music on a WebDAV or SMB server, or your files on Nextcloud"
 // in the language the app shows.
 //
 // What a screen reader says of the add a network folder button of Settings
 // › Playback › Music on this computer.
 func ComputerSettingsAddShareLabel() string { return In(i18n.Locale()).ComputerSettingsAddShareLabel() }
 
-// ComputerSettingsAddShareLabel says "Add a folder of music on a WebDAV server, or your files on Nextcloud"
+// ComputerSettingsAddShareLabel says "Add a folder of music on a WebDAV or SMB server, or your files on Nextcloud"
 // in the language of msgs.
 //
 // What a screen reader says of the add a network folder button of Settings
@@ -13066,22 +13066,24 @@ func (msgs Messages) ComputerSettingsUnread(count int) string {
 	return Catalog.Format(msgs.locale, "computerSettingsUnread", map[string]any{"count": count})
 }
 
-// ComputerShareAbout says "A folder of music on a WebDAV server, as a NAS's, or your files on Nextcloud. MixMusic reads its music over the netwo…"
+// ComputerShareAbout says "A folder of music on a WebDAV or SMB server, as a NAS's or a computer's shared folder, or your files on Nextcloud. Mi…"
 // in the language the app shows.
 //
 // Settings › Playback › Music on this computer: at the top of the form
-// that adds a network folder. WebDAV and Nextcloud are names. {where} is
-// where MixMusic keeps passwords, as secretWhere says it, as "in Windows'
-// Credential Manager".
+// that adds a network folder. WebDAV, SMB and Nextcloud are names; SMB is
+// the protocol of the shared folders of Windows, macOS and Linux computers
+// and of NASes. {where} is where MixMusic keeps passwords, as secretWhere
+// says it, as "in Windows' Credential Manager".
 func ComputerShareAbout(where string) string { return In(i18n.Locale()).ComputerShareAbout(where) }
 
-// ComputerShareAbout says "A folder of music on a WebDAV server, as a NAS's, or your files on Nextcloud. MixMusic reads its music over the netwo…"
+// ComputerShareAbout says "A folder of music on a WebDAV or SMB server, as a NAS's or a computer's shared folder, or your files on Nextcloud. Mi…"
 // in the language of msgs.
 //
 // Settings › Playback › Music on this computer: at the top of the form
-// that adds a network folder. WebDAV and Nextcloud are names. {where} is
-// where MixMusic keeps passwords, as secretWhere says it, as "in Windows'
-// Credential Manager".
+// that adds a network folder. WebDAV, SMB and Nextcloud are names; SMB is
+// the protocol of the shared folders of Windows, macOS and Linux computers
+// and of NASes. {where} is where MixMusic keeps passwords, as secretWhere
+// says it, as "in Windows' Credential Manager".
 func (msgs Messages) ComputerShareAbout(where string) string {
 	return Catalog.Format(msgs.locale, "computerShareAbout", map[string]any{"where": where})
 }
@@ -13182,6 +13184,46 @@ func (msgs Messages) ComputerShareGone() string {
 	return Catalog.Format(msgs.locale, "computerShareGone", nil)
 }
 
+// ComputerShareGuest says "Sign in as a guest"
+// in the language the app shows.
+//
+// Settings › Playback › Music on this computer, the form that adds a
+// network folder: the title of the switch, shown for the address of an SMB
+// share, that reads the share as a guest, with no user name or password.
+// Also what a screen reader says of the switch.
+func ComputerShareGuest() string { return In(i18n.Locale()).ComputerShareGuest() }
+
+// ComputerShareGuest says "Sign in as a guest"
+// in the language of msgs.
+//
+// Settings › Playback › Music on this computer, the form that adds a
+// network folder: the title of the switch, shown for the address of an SMB
+// share, that reads the share as a guest, with no user name or password.
+// Also what a screen reader says of the switch.
+func (msgs Messages) ComputerShareGuest() string {
+	return Catalog.Format(msgs.locale, "computerShareGuest", nil)
+}
+
+// ComputerShareGuestHint says "For a share that asks for no password, on your local network alone: a guest's connection is neither signed nor encryp…"
+// in the language the app shows.
+//
+// Settings › Playback › Music on this computer, the form that adds a
+// network folder: under computerShareGuest's switch. A guest's connection
+// to an SMB share can't be signed or encrypted, so MixMusic makes one only
+// to a server on the local network.
+func ComputerShareGuestHint() string { return In(i18n.Locale()).ComputerShareGuestHint() }
+
+// ComputerShareGuestHint says "For a share that asks for no password, on your local network alone: a guest's connection is neither signed nor encryp…"
+// in the language of msgs.
+//
+// Settings › Playback › Music on this computer, the form that adds a
+// network folder: under computerShareGuest's switch. A guest's connection
+// to an SMB share can't be signed or encrypted, so MixMusic makes one only
+// to a server on the local network.
+func (msgs Messages) ComputerShareGuestHint() string {
+	return Catalog.Format(msgs.locale, "computerShareGuestHint", nil)
+}
+
 // ComputerShareRefused says "It refused the user name or the password"
 // in the language the app shows.
 //
@@ -13228,6 +13270,28 @@ func ComputerShareRefusedProblem(problem string) string {
 // {problem} is computerShareRefused's words.
 func (msgs Messages) ComputerShareRefusedProblem(problem string) string {
 	return Catalog.Format(msgs.locale, "computerShareRefusedProblem", map[string]any{"problem": problem})
+}
+
+// ComputerShareSMBPlain says "MixMusic asks an SMB server to encrypt. On your local network, one that doesn't is still read, signed, but anyone on …"
+// in the language the app shows.
+//
+// Settings › Playback › Music on this computer, the form that adds a
+// network folder: a warning under the fields, for the address of an SMB
+// share. SMB is a name; 3.1.1 is its version. Signed means the server's
+// answers can't be changed on the way, though they can be read; the sign-in
+// is the exchange of the user name and the password.
+func ComputerShareSMBPlain() string { return In(i18n.Locale()).ComputerShareSMBPlain() }
+
+// ComputerShareSMBPlain says "MixMusic asks an SMB server to encrypt. On your local network, one that doesn't is still read, signed, but anyone on …"
+// in the language of msgs.
+//
+// Settings › Playback › Music on this computer, the form that adds a
+// network folder: a warning under the fields, for the address of an SMB
+// share. SMB is a name; 3.1.1 is its version. Signed means the server's
+// answers can't be changed on the way, though they can be read; the sign-in
+// is the exchange of the user name and the password.
+func (msgs Messages) ComputerShareSMBPlain() string {
+	return Catalog.Format(msgs.locale, "computerShareSMBPlain", nil)
 }
 
 // ComputerShareUnreachable says "Can't reach the share"

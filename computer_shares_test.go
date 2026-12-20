@@ -15,6 +15,8 @@ import (
 	xwebdav "golang.org/x/net/webdav"
 
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/localfiles"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -163,4 +165,48 @@ func TestComputerShareRefused(t *testing.T) {
 	show(s, tt, "/settings/playback")
 	want := locales.ComputerShareRefusedProblem(locales.ComputerShareRefused())
 	until(t, s, tt, "the folder that refused the password", func() bool { return tt.HasText(want) })
+}
+
+// TestComputerShareSMB shows, for the address of an SMB share, as written
+// or as Windows' Explorer copies it, the guest's switch and the warning of
+// SMB without encryption, and neither for a WebDAV folder's; a guest's
+// share asks for no user name or password, and one off the local network
+// is refused before anything is dialled. A folder's problem of SMB without
+// encryption names its server.
+func TestComputerShareSMB(t *testing.T) {
+	keep := &shareKeeper{kept: map[string][]byte{}}
+	s := newTestShellOf(t, func(o *app.Options) { o.ShareSecrets = keep })
+	tt := testerOf(t, s, 1280, 4000)
+	show(s, tt, "/settings/playback")
+	click(t, s, tt, "add a network folder")
+	until(t, s, tt, "the form", func() bool { return tt.HasText(locales.ComputerShareAbout(secretWhere())) })
+	for _, address := range []string{"smb://nas.local/music", `\\nas\music`} {
+		s.drafts[shareAddressKey].text = address
+		until(t, s, tt, "the guest's switch of "+address, func() bool {
+			return tt.HasText(locales.ComputerShareGuest()) && tt.HasText(locales.ComputerShareSMBPlain()) && !tt.HasText(locales.ServerSettingsPlain())
+		})
+	}
+	s.drafts[shareAddressKey].text = "https://nas.example.com/dav/music"
+	until(t, s, tt, "no guest's switch", func() bool {
+		return !tt.HasText(locales.ComputerShareGuest()) && !tt.HasText(locales.ComputerShareSMBPlain())
+	})
+
+	s.drafts[shareAddressKey].text = "smb://93.184.215.14/music"
+	until(t, s, tt, "the guest's switch", func() bool { return tt.HasText(locales.ComputerShareGuest()) })
+	s.drafts[shareGuestKey].text = "1"
+	until(t, s, tt, "no user name or password asked", func() bool {
+		return !tt.HasText(locales.ServerSettingsUser()) && !tt.HasText(locales.ComputerShareAppPassword())
+	})
+	click(t, s, tt, "add")
+	until(t, s, tt, "the guest refused", func() bool { return tt.HasText(locales.ErrorShareGuestOff()) })
+	if n := len(s.svc.Preferences.Get().NetworkShares); n != 0 || len(keep.kept) != 0 {
+		t.Errorf("%d folders added, %d secrets kept", n, len(keep.kept))
+	}
+
+	n := settings.NetworkShare{ID: "0123456789abcdef", Kind: settings.ShareSMB, Address: "smb://nas.example.com/music", User: "alice"}
+	s.set.NetworkShares = []settings.NetworkShare{n}
+	f := localfiles.Folder{Path: localfiles.ShareRoot(n.ID), Problem: localfiles.ProblemUnencrypted}
+	if got, want := s.problemWords(f), s.lk.sentence(locales.ErrorShareUnencrypted("nas.example.com")); got != want {
+		t.Errorf("the problem says %q, want %q", got, want)
+	}
 }

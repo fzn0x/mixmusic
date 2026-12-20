@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -25,9 +26,11 @@ func audio(n int) []byte {
 
 // fileServer serves data as a server serves a file: whole, or the range
 // asked, and it counts the ranges asked for and keeps the header of the
-// last request.
+// last request. With hold, an answer of the whole brings its first 64 KiB
+// and holds back the rest until hold closes, or the request ends.
 type fileServer struct {
 	data   []byte
+	hold   chan struct{}
 	mu     sync.Mutex
 	ranges []string
 	header http.Header
@@ -41,6 +44,17 @@ func (f *fileServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	f.header = r.Header.Clone()
 	f.mu.Unlock()
 	w.Header().Set("Content-Type", "audio/flac")
+	if f.hold != nil && r.Header.Get("Range") == "" {
+		w.Header().Set("Accept-Ranges", "bytes")
+		w.Header().Set("Content-Length", strconv.Itoa(len(f.data)))
+		w.Write(f.data[:min(len(f.data), 64<<10)])
+		w.(http.Flusher).Flush()
+		select {
+		case <-f.hold:
+		case <-r.Context().Done():
+		}
+		return
+	}
 	http.ServeContent(w, r, "", time.Time{}, bytes.NewReader(f.data))
 }
 
@@ -102,8 +116,8 @@ type roundTrip func(*http.Request) (*http.Response, error)
 
 func (f roundTrip) RoundTrip(req *http.Request) (*http.Response, error) { return f(req) }
 
-// heldBody is the body of an answer whose bytes all came, while its
-// connection holds back its end until release closes.
+// heldBody gives r's bytes, then holds back the end of its answer until
+// release closes.
 type heldBody struct {
 	r       io.Reader
 	release chan struct{}
@@ -165,9 +179,12 @@ func TestReaderKeepsOnceWhole(t *testing.T) {
 // and comes back to its start.
 func TestReaderJumps(t *testing.T) {
 	data := audio(8 << 20)
-	f := &fileServer{data: data}
+	// The download is held at 64 KiB: one that came near the end before
+	// the read would be read, with no range asked for.
+	f := &fileServer{data: data, hold: make(chan struct{})}
 	srv := httptest.NewServer(f)
 	defer srv.Close()
+	defer close(f.hold)
 	r := open(t, Stream{URL: srv.URL, Original: true}, Options{})
 	if _, err := r.Seek(-64, io.SeekEnd); err != nil {
 		t.Fatal(err)

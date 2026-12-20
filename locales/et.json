@@ -355,6 +355,7 @@
   "asioStopped": "{device} lõpetas esitamise või vastamise.",
   "asioTrackInfo": "{device} eksklusiivselt ASIO draiveri kaudu, {format}: {how}",
   "asioTrademark": "ASIO on ettevõtte Steinberg Media Technologies GmbH registreeritud kaubamärk.",
+  "asioX64": "{device} on ainult x64-rakendustele ja see MixMusic on Armile. Selle tootjal võib olla draiver Armile; x64 MixMusic mängib selle kaudu.",
   "assistantsAbout": "Selle arvuti tehisintellekti assistendid, mis räägivad MCP-d ehk Model Context Protocoli, näevad, mis mängib, ning oskavad mängida, peatada, vahele jätta, otsida ja mängida sinu esitusloendeid. Iga nende tegevus on siin näha. Võrgust sellele ligi ei pääse.",
   "assistantsCantListen": "MixMusic ei saa selles arvutis tehisintellekti assistentide ühendusi oodata: {error}",
   "assistantsCommand": "Käsk",

@@ -357,6 +357,7 @@
   "asioStopped": "{device} 停止了播放或停止了响应。",
   "asioTrackInfo": "通过 ASIO 独占 {device}，{format}：{how}",
   "asioTrademark": "ASIO 是 Steinberg Media Technologies GmbH 的注册商标。",
+  "asioX64": "{device} 仅适用于 x64 应用，而此 MixMusic 适用于 Arm。其厂商可能提供适用于 Arm 的驱动；x64 版 MixMusic 可通过此驱动播放。",
   "assistantsAbout": "这台电脑上支持 MCP（模型上下文协议）的 AI 助手可以查看正在播放的内容，并进行播放、暂停、跳过、搜索以及播放你的歌单。每项操作都会显示在这里。网络上的任何设备都无法访问它。",
   "assistantsCantListen": "MixMusic 无法在这台电脑上监听 AI 助手的连接：{error}",
   "assistantsCommand": "命令",

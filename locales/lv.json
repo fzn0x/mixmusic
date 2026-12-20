@@ -355,6 +355,7 @@
   "asioStopped": "{device} pārstāja atskaņot vai atbildēt.",
   "asioTrackInfo": "{device} ekskluzīvi caur ASIO draiveri, ar {format}: {how}",
   "asioTrademark": "ASIO ir Steinberg Media Technologies GmbH reģistrēta preču zīme.",
+  "asioX64": "{device} ir tikai x64 lietotnēm, bet šis MixMusic ir Arm. Tā ražotājam var būt draiveris Arm; MixMusic x64 atskaņo caur šo.",
   "assistantsAbout": "MI palīgi šajā datorā, kas runā MCP, Model Context Protocol, var uzzināt, kas skan, atskaņot, pauzēt, izlaist, meklēt un atskaņot tavus atskaņošanas sarakstus. Katra viņu darbība tiek parādīta šeit. Tiem nevar piekļūt no tīkla.",
   "assistantsCantListen": "MixMusic šajā datorā nevar gaidīt MI palīgu savienojumus: {error}",
   "assistantsCommand": "Komanda",

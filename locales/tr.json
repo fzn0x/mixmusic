@@ -355,6 +355,7 @@
   "asioStopped": "{device} çalmayı veya yanıt vermeyi bıraktı.",
   "asioTrackInfo": "{device} özel olarak, ASIO sürücüsü üzerinden, {format}: {how}",
   "asioTrademark": "ASIO, Steinberg Media Technologies GmbH'nin tescilli ticari markasıdır.",
+  "asioX64": "{device} yalnızca x64 uygulamalar içindir ve bu MixMusic Arm içindir. Üreticisinin Arm için bir sürücüsü olabilir; x64 için MixMusic bunun üzerinden çalar.",
   "assistantsAbout": "Bu bilgisayardaki, MCP (Model Context Protocol) konuşan yapay zeka asistanları neyin çaldığını söyleyebilir, çalabilir, duraklatabilir, atlayabilir, arayabilir ve çalma listelerinizi çalabilir. Birinin yaptığı her şey burada görünür. Ağdaki hiçbir şey ona ulaşamaz.",
   "assistantsCantListen": "MixMusic bu bilgisayarda yapay zeka asistanlarını dinleyemiyor: {error}",
   "assistantsCommand": "Komut",

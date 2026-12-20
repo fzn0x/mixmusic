@@ -355,6 +355,7 @@
   "asioStopped": "{device} abbahagyta a lejátszást vagy a válaszadást.",
   "asioTrackInfo": "{device} kizárólagosan, ASIO-illesztőprogramon át, {format}: {how}",
   "asioTrademark": "Az ASIO a Steinberg Media Technologies GmbH bejegyzett védjegye.",
+  "asioX64": "{device} csak x64-es alkalmazásokhoz való, ez a MixMusic pedig Armhoz. A gyártójának lehet Armhoz való illesztőprogramja; az x64-es MixMusic ezen keresztül játszik.",
   "assistantsAbout": "A számítógépen lévő, MCP-t (Model Context Protocol) beszélő MI-asszisztensek megmondhatják, mi szól, lejátszhatnak, szüneteltethetnek, ugorhatnak, kereshetnek, és lejátszhatják a lejátszási listákat. Minden, amit egy asszisztens tesz, itt látszik. A hálózaton semmi nem éri el.",
   "assistantsCantListen": "A MixMusic ezen a számítógépen nem tudja fogadni az MI-asszisztensek kapcsolódását: {error}",
   "assistantsCommand": "Parancs",

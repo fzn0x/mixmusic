@@ -1,4 +1,4 @@
-//go:build windows && amd64 && !noasio
+//go:build windows && (amd64 || arm64) && !noasio
 
 package main
 

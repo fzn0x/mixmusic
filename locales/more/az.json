@@ -355,6 +355,7 @@
   "asioStopped": "{device} oxutmağı və ya cavab verməyi dayandırdı.",
   "asioTrackInfo": "{device} eksklüziv, ASIO ilə, {format}: {how}",
   "asioTrademark": "ASIO Steinberg Media Technologies GmbH şirkətinin qeydiyyatdan keçmiş ticarət nişanıdır.",
+  "asioX64": "{device} yalnız x64 tətbiqləri üçündür, bu MixMusic isə Arm üçündür. İstehsalçısının Arm üçün drayveri ola bilər; x64 üçün MixMusic bununla səsləndirir.",
   "assistantsAbout": "Bu kompüterdəki MCP, yəni Model Context Protocol dilini bilən Sİ köməkçiləri nəyin oxunduğunu bilə, oxuda, fasilə verə, keçə, axtara və pleylistlərinizi oxuda bilər. Hər birinin etdiyi hər şey burada göstərilir. Şəbəkədəki heç nə ona çata bilməz.",
   "assistantsCantListen": "MixMusic bu kompüterdə Sİ köməkçilərini dinləyə bilmir: {error}",
   "assistantsCommand": "Əmr",

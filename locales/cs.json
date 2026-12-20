@@ -355,6 +355,7 @@
   "asioStopped": "{device} přestal přehrávat nebo odpovídat.",
   "asioTrackInfo": "{device} výhradně přes ovladač ASIO, {format}: {how}",
   "asioTrademark": "ASIO je registrovaná ochranná známka společnosti Steinberg Media Technologies GmbH.",
+  "asioX64": "{device} je jen pro aplikace x64 a tento MixMusic je pro Arm. Jeho výrobce může mít ovladač pro Arm; MixMusic pro x64 přes tento hraje.",
   "assistantsAbout": "Asistenti AI v tomto počítači, kteří mluví protokolem MCP (Model Context Protocol), poznají, co hraje, umějí spustit a pozastavit přehrávání, přeskakovat, vyhledávat a přehrávat vaše playlisty. Vše, co některý udělá, se zobrazí zde. Po síti se k tomu nikdo nedostane.",
   "assistantsCantListen": "MixMusic nemůže v tomto počítači naslouchat asistentům AI: {error}",
   "assistantsCommand": "Příkaz",

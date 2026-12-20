@@ -355,6 +355,7 @@
   "asioStopped": "{device}が再生または応答を停止しました。",
   "asioTrackInfo": "{device}をASIOで排他使用、{format}: {how}",
   "asioTrademark": "ASIOはSteinberg Media Technologies GmbHの登録商標です。",
+  "asioX64": "{device}はx64アプリ専用で、このMixMusicはArm用です。メーカーがArm用のドライバーを出しているかもしれません。x64用のMixMusicならこのドライバーで再生できます。",
   "assistantsAbout": "このコンピューター上のMCP(Model Context Protocol)対応のAIアシスタントは、再生中の曲の確認、再生、一時停止、スキップ、検索、プレイリストの再生ができます。アシスタントの操作はすべてここに表示されます。ネットワーク上からは接続できません。",
   "assistantsCantListen": "MixMusicはこのコンピューターでAIアシスタントからの接続を待ち受けられません: {error}",
   "assistantsCommand": "コマンド",

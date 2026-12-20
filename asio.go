@@ -219,3 +219,14 @@ func (s *shell) asioOutputsRow(c *ui.Context) {
 		}
 	})
 }
+
+// asioAbout shows the logo in Settings › About, with Steinberg's
+// trademark line, under the ASIO SDK's license, as Steinberg's guidelines
+// ask of an app's About (§1e).
+func (s *shell) asioAbout(c *ui.Context) {
+	k := &s.lk
+	ui.Row(c).Gap(16).AlignItems(ui.Center).Padding(4, 0, 12).Children(func() {
+		asioLogo(c, 88)
+		ui.Text(c, locales.AsioTrademark()).FontSize(k.smallSize()).TextColor(k.muted).Shrink(1).MinWidth(0)
+	})
+}

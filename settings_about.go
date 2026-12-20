@@ -83,7 +83,9 @@ func (s *shell) mixmusicSettings(c *ui.Context) {
 
 func init() { addSettings("about", 30, (*shell).licenseSettings) }
 
-// licenseSettings show the licenses of what MixMusic is made of.
+// licenseSettings show the licenses of what MixMusic is made of, and
+// Steinberg's ASIO Compatible logo with the ASIO SDK's, in a build that
+// has it (asio.go).
 func (s *shell) licenseSettings(c *ui.Context) {
 	k := &s.lk
 	s.group(c, locales.AboutLicenses(), func() {
@@ -104,6 +106,9 @@ func (s *shell) licenseSettings(c *ui.Context) {
 						}
 					}
 				})
+				if n.Name == app.ASIONotice {
+					s.asioAbout(c)
+				}
 				if open {
 					ui.Text(c, n.Text).FontSize(k.captionSize()).Font(monospace()).TextColor(k.muted).Padding(8, 0).Selectable()
 				}

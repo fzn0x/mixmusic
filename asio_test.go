@@ -90,6 +90,7 @@ func TestASIOWhy(t *testing.T) {
 	fallback := " " + locales.AsioFallback()
 	failure := &output.ASIOFailure{Call: "init", Message: "no device"}
 	hardware := &output.ASIOFailure{Call: "createBuffers", Err: errors.New("asio: the hardware doesn't work (ASE_HWMalfunction)")}
+	host := &output.ASIOFailure{Call: "CoInitializeEx", Err: errors.New("HRESULT 0x80010106")}
 	for _, c := range []struct {
 		err  error
 		want string
@@ -104,6 +105,10 @@ func TestASIOWhy(t *testing.T) {
 		{failure, locales.AsioFailed(name, "init: no device") + fallback},
 		{hardware, locales.AsioFailed(name, "createBuffers: the hardware doesn't work (ASE_HWMalfunction)") + fallback},
 		{output.ErrASIOBusy, locales.AsioStopped(name) + fallback},
+		// The host's own calls for the driver, and a driver's call that
+		// panicked.
+		{host, locales.AsioFailed(name, "CoInitializeEx: HRESULT 0x80010106") + fallback},
+		{errors.New("output: ASIO: CoInitializeEx: HRESULT 0x80010106"), locales.AsioFailed(name, "CoInitializeEx: HRESULT 0x80010106") + fallback},
 		{output.ErrExclusiveBusy, ""},
 		{errors.New("output: WASAPI: error 0x88890020"), ""},
 	} {
@@ -116,10 +121,15 @@ func TestASIOWhy(t *testing.T) {
 	}
 	// What the speaker button's menu and Track info say names no ASIO
 	// but in the driver's own words, outside the logo's places.
-	for _, err := range []error{failure, hardware, output.ErrASIOBusy, output.ErrASIOStalled} {
+	for _, err := range []error{failure, hardware, host, output.ErrASIOBusy, output.ErrASIOStalled} {
 		if got := asioWhy(name, err); strings.Contains(got, "ASIO") {
 			t.Errorf("%v: %q names ASIO", err, got)
 		}
+	}
+	// Nor does what failed of a driver, of an error MixMusic's host made
+	// without the driver's method.
+	if got := asioDetail(errors.New("output: ASIO: CreateEvent: no memory")); got != "CreateEvent: no memory" {
+		t.Errorf("what failed of the host's own error: %q", got)
 	}
 }
 

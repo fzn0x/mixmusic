@@ -132,7 +132,7 @@ func asioUnavailable(name string, err error) string {
 func asioDetail(err error) string {
 	var failure *output.ASIOFailure
 	if !errors.As(err, &failure) {
-		return strings.TrimPrefix(err.Error(), "output: ")
+		return strings.TrimPrefix(strings.TrimPrefix(err.Error(), "output: "), "ASIO: ")
 	}
 	why := failure.Message
 	if why == "" && failure.Err != nil {
@@ -171,6 +171,9 @@ func asioWhy(name string, err error) string {
 		why = locales.AsioStopped(name)
 	case errors.As(err, &failure):
 		why = locales.AsioFailed(name, asioDetail(failure))
+	case err != nil && strings.HasPrefix(err.Error(), "output: ASIO: "):
+		// The host's own error, which isn't of a driver's method.
+		why = locales.AsioFailed(name, asioDetail(err))
 	default:
 		return ""
 	}

@@ -170,6 +170,7 @@ func TestPhoneSeekSwipeFromTheBar(t *testing.T) {
 				tt.Frame()
 				s.drain()
 				now, _ := tt.Find(locales.PlayerSeek())
+				sought(s)
 				switch after := s.p.State().Position; {
 				case after-before > 5*time.Second || s.seeking:
 					t.Errorf("after %v, the swipe moved the track from %v to %v, the bar held %v", pause, before, after, s.seeking)
@@ -258,6 +259,7 @@ func TestPhoneSeekLeavesTheNextTrack(t *testing.T) {
 		tt.Frame()
 		s.drain()
 	}
+	sought(s)
 	if cur, _ := s.p.State().Current(); cur.Track.ID != next.ID || s.p.State().Position > 5*time.Second {
 		t.Errorf("%s plays from %v: the drag of the track before sought it", cur.Track.ID, s.p.State().Position)
 	}
@@ -312,6 +314,7 @@ func TestPhoneSeekEndsWithTheSheet(t *testing.T) {
 	tt.FingerUp(x+48, y)
 	settle(tt)
 	s.drain()
+	sought(s)
 	if got := s.p.State().Position; got > 5*time.Second || s.seeking {
 		t.Errorf("the finger lifted, the track went to %v, the seek held %v", got, s.seeking)
 	}
@@ -345,6 +348,7 @@ func TestPhoneSeekWaitDropsOnPrevious(t *testing.T) {
 		tt.Frame()
 		s.drain()
 	}
+	sought(s)
 	if got := s.p.State().Position; got > 5*time.Second {
 		t.Errorf("Previous started the track over, and the seek let go of before took it to %v", got)
 	}
@@ -373,6 +377,7 @@ func TestPhoneSeekWaitDropsWhenLate(t *testing.T) {
 	s.drain()
 	tt.Frame()
 	s.drain()
+	sought(s)
 	if got := s.p.State().Position; got < 3*time.Minute || s.seeking {
 		t.Errorf("three minutes in, the first frame took the track to %v (let go at %.1f s), the bar held %v", got, held, s.seeking)
 	}
@@ -411,6 +416,7 @@ func TestPhoneSeekSwipeLeavesTheLoop(t *testing.T) {
 	s.drain()
 	tt.Frame()
 	s.drain()
+	sought(s)
 	st := s.p.State()
 	if s.phone.sheet || st.Loop == nil || *st.Loop != (player.Loop{From: 60 * time.Second, To: 120 * time.Second}) || st.Position != 70*time.Second {
 		t.Errorf("a swipe down by A: the sheet open %v, the loop %+v, the track at %v", s.phone.sheet, st.Loop, st.Position)
@@ -468,6 +474,7 @@ func TestSeekBarsHoldOne(t *testing.T) {
 				move(x+i*12, y)
 				tt.Advance(16 * time.Millisecond)
 				s.drain()
+				sought(s)
 				if got := s.p.State().Position; got > 5*time.Second || !s.seeking {
 					t.Fatalf("held, %.0f across, the track went to %v, the bar held %v", i*12, got, s.seeking)
 				}

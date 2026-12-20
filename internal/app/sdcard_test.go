@@ -499,15 +499,17 @@ func TestLateMountKeepsEject(t *testing.T) {
 	if _, ok := a.downloads.Lookup("yt:ggggggggggg"); ok {
 		t.Error("a late mount took back the downloads of a card ejected since")
 	}
-	if _, tracks := a.cache.Usage(); tracks != 0 {
-		t.Errorf("a late mount took back the cache on a card ejected since: %d tracks", tracks)
+	// The downloads held own every file, so Usage counts none either way:
+	// Has asks the cache's own hold.
+	if a.cache.Has("hhhhhhhhhhh") {
+		t.Error("a late mount took back the cache on a card ejected since")
 	}
 	a.cardMounted(root, a.cardEjects(root))
 	if _, ok := a.downloads.Lookup("yt:ggggggggggg"); !ok {
 		t.Errorf("mounted, the downloads are held: %+v", a.downloads.Status())
 	}
-	if _, tracks := a.cache.Usage(); tracks != 1 {
-		t.Errorf("mounted, the cache holds %d tracks", tracks)
+	if !a.cache.Has("hhhhhhhhhhh") {
+		t.Error("mounted, the cache finds nothing on the card")
 	}
 }
 

@@ -5,27 +5,60 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/audio/output"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
 func init() { addSettings(soundRows, 5, (*shell).outputDeviceRow) }
 
 // outputDeviceRow chooses the device MixMusic's own player plays on, in
-// Settings › Playback › Sound: the system's default, or a device by name.
-// A phone shows it while a USB DAC is plugged in, or chosen, which Android
-// 14 and later play to bit-perfect (#1198): its system routes its audio
-// otherwise, to headphones, Bluetooth or AirPlay.
+// Settings › Playback › Sound: the system's default, or a device by name,
+// or, on Windows on x64, an ASIO driver, which the section then sets up
+// under it, with Steinberg's logo (asio.go): while it offers them, a
+// search that finds the row finds them too. A phone shows it while a USB
+// DAC is plugged in, or chosen, which Android 14 and later play to
+// bit-perfect (#1198): its system routes its audio otherwise, to
+// headphones, Bluetooth or AirPlay.
 func (s *shell) outputDeviceRow(c *ui.Context) {
 	if onPhone && !s.deviceChoice() {
 		return
 	}
+	chosen := s.set.OutputDevice
 	description := outputDescription()
-	if s.set.OutputDevice.ID != "" && s.svc.Player.OutputFallback() {
-		description = locales.OutputDescriptionGone(s.set.OutputDevice.Name)
+	switch {
+	case chosen.PlaysASIO():
+		// An ASIO driver plays to its device alone, or says why not.
+		if status := exclusiveStatus(asioPlaying(s)); status != "" {
+			description = status
+		}
+	case chosen.ID != "" && s.svc.Player.OutputFallback():
+		description = locales.OutputDescriptionGone(chosen.Name)
 	}
-	s.row(c, locales.OutputDevice(), description, func() {
+	drivers, driversListed := s.asioListed()
+	words := []string{"speakers", "headphones", "sound card", "dac", "audio device"}
+	asio := asioShown(drivers, chosen)
+	if asio {
+		words = append(append(words, asioWords...), locales.AsioNote(), locales.AsioOutputs())
+	}
+	if !s.findable(locales.OutputDevice(), description, words...) {
+		return
+	}
+	s.show(c, func() {
+		s.outputDeviceControl(c, description, drivers, driversListed)
+		if asio {
+			s.asioSettings(c, drivers)
+		}
+	})
+}
+
+// outputDeviceControl is the row of Output device, with description: the
+// list of the devices, and the ASIO drivers after them, and the button
+// that looks for them again.
+func (s *shell) outputDeviceControl(c *ui.Context, description string, drivers []output.ASIODriver, driversListed bool) {
+	s.rowOf(c, locales.OutputDevice(), description, func() {
 		devices := s.outputDevices()
-		choices := outputChoices(devices.value, devices.done && devices.err == nil, s.set.OutputDevice)
+		choices := append(outputChoices(devices.value, devices.done && devices.err == nil, s.set.OutputDevice),
+			asioChoices(drivers, driversListed, s.set.OutputDevice, true)...)
 		titles := make([]string, len(choices))
 		chosen := ""
 		for i, o := range choices {
@@ -43,8 +76,9 @@ func (s *shell) outputDeviceRow(c *ui.Context) {
 		}
 		if s.iconButton(c, "output-again", "refresh", locales.OutputLookAgain(), false, 16).Clicked() {
 			s.refetch(outputDevicesKey)
+			s.refetch(asioDriversKey)
 		}
-	}, "speakers", "headphones", "sound card", "dac", "audio device")
+	})
 }
 
 // outputDescription tells what the output device does, in Settings ›

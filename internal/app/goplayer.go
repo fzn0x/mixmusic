@@ -84,8 +84,7 @@ func (a *App) applyEngine(s settings.Settings) {
 	a.applySilence(e, s)
 	e.SetLoudnessLevel(float64(s.LoudnessLevel))
 	e.SetSurround(s.Surround)
-	a.applyOutputDevice(e, s.OutputDevice)
-	a.applyExclusive(e, all)
+	a.applyOutput(e, all)
 }
 
 // commandGoPlayer has the native interface's player do what the tray, the

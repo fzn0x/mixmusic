@@ -5000,6 +5000,342 @@ func (msgs Messages) ArtistPlayTopOnly(artist string) string {
 	return Catalog.Format(msgs.locale, "artistPlayTopOnly", map[string]any{"artist": artist})
 }
 
+// Asio32Bit says "{device} is for 32-bit apps only, and MixMusic is a 64-bit app."
+// in the language the app shows.
+//
+// On Windows, in Settings › Playback › Sound under Output device,
+// beside the ASIO Compatible logo, for an ASIO driver installed for 32-bit
+// apps only, which MixMusic can't load; and, followed by asioFallback,
+// under Output device, in the speaker button's menu and in Track info while
+// it is chosen. {device} is the driver's name.
+func Asio32Bit(device string) string { return In(i18n.Locale()).Asio32Bit(device) }
+
+// Asio32Bit says "{device} is for 32-bit apps only, and MixMusic is a 64-bit app."
+// in the language of msgs.
+//
+// On Windows, in Settings › Playback › Sound under Output device,
+// beside the ASIO Compatible logo, for an ASIO driver installed for 32-bit
+// apps only, which MixMusic can't load; and, followed by asioFallback,
+// under Output device, in the speaker button's menu and in Track info while
+// it is chosen. {device} is the driver's name.
+func (msgs Messages) Asio32Bit(device string) string {
+	return Catalog.Format(msgs.locale, "asio32Bit", map[string]any{"device": device})
+}
+
+// AsioAside says "Set aside while MixMusic plays through the driver chosen in Output device, so the sound reaches the device as it is."
+// in the language the app shows.
+//
+// On Windows, above the settings shown faded while an ASIO driver is chosen
+// in Output device, which plays to its device alone, as exclusiveAside is
+// while Exclusive mode is on. It doesn't name ASIO, which shows only beside
+// Steinberg's logo; Output device is the name of the setting
+// (outputDevice).
+func AsioAside() string { return In(i18n.Locale()).AsioAside() }
+
+// AsioAside says "Set aside while MixMusic plays through the driver chosen in Output device, so the sound reaches the device as it is."
+// in the language of msgs.
+//
+// On Windows, above the settings shown faded while an ASIO driver is chosen
+// in Output device, which plays to its device alone, as exclusiveAside is
+// while Exclusive mode is on. It doesn't name ASIO, which shows only beside
+// Steinberg's logo; Output device is the name of the setting
+// (outputDevice).
+func (msgs Messages) AsioAside() string {
+	return Catalog.Format(msgs.locale, "asioAside", nil)
+}
+
+// AsioDriver says "ASIO® driver"
+// in the language the app shows.
+//
+// On Windows, in Settings › Playback › Sound, after the name of an ASIO
+// driver in Output device's list, as "ASIO4ALL v2 · ASIO® driver": the
+// drivers follow the system's devices. Keep ASIO® as it is.
+func AsioDriver() string { return In(i18n.Locale()).AsioDriver() }
+
+// AsioDriver says "ASIO® driver"
+// in the language of msgs.
+//
+// On Windows, in Settings › Playback › Sound, after the name of an ASIO
+// driver in Output device's list, as "ASIO4ALL v2 · ASIO® driver": the
+// drivers follow the system's devices. Keep ASIO® as it is.
+func (msgs Messages) AsioDriver() string {
+	return Catalog.Format(msgs.locale, "asioDriver", nil)
+}
+
+// AsioFailed says "{device} couldn't play ({error})."
+// in the language the app shows.
+//
+// On Windows, why MixMusic doesn't play through the ASIO driver chosen,
+// which failed, followed by asioFallback, under Output device, in the
+// speaker button's menu and in Track info. {error} is the driver's or the
+// system's words, in English.
+func AsioFailed(device string, error string) string {
+	return In(i18n.Locale()).AsioFailed(device, error)
+}
+
+// AsioFailed says "{device} couldn't play ({error})."
+// in the language of msgs.
+//
+// On Windows, why MixMusic doesn't play through the ASIO driver chosen,
+// which failed, followed by asioFallback, under Output device, in the
+// speaker button's menu and in Track info. {error} is the driver's or the
+// system's words, in English.
+func (msgs Messages) AsioFailed(device string, error string) string {
+	return Catalog.Format(msgs.locale, "asioFailed", map[string]any{"device": device, "error": error})
+}
+
+// AsioFallback says "The system's default device plays in its place."
+// in the language the app shows.
+//
+// On Windows, after why the ASIO driver chosen in Output device can't play
+// (asio32Bit, asioMissing, asioNoOutputs, asioFormat, asioStopped or
+// asioFailed), under Output device, in the speaker button's menu and in
+// Track info.
+func AsioFallback() string { return In(i18n.Locale()).AsioFallback() }
+
+// AsioFallback says "The system's default device plays in its place."
+// in the language of msgs.
+//
+// On Windows, after why the ASIO driver chosen in Output device can't play
+// (asio32Bit, asioMissing, asioNoOutputs, asioFormat, asioStopped or
+// asioFailed), under Output device, in the speaker button's menu and in
+// Track info.
+func (msgs Messages) AsioFallback() string {
+	return Catalog.Format(msgs.locale, "asioFallback", nil)
+}
+
+// AsioFellBack says "{name} can't play now: the system's default device plays in its place."
+// in the language the app shows.
+//
+// On Windows, a toast when the ASIO driver chosen in Output device can't
+// play, as outputGone is for a device unplugged; Output device, the speaker
+// button's menu and Track info say why. {name} is the driver's name.
+func AsioFellBack(name string) string { return In(i18n.Locale()).AsioFellBack(name) }
+
+// AsioFellBack says "{name} can't play now: the system's default device plays in its place."
+// in the language of msgs.
+//
+// On Windows, a toast when the ASIO driver chosen in Output device can't
+// play, as outputGone is for a device unplugged; Output device, the speaker
+// button's menu and Track info say why. {name} is the driver's name.
+func (msgs Messages) AsioFellBack(name string) string {
+	return Catalog.Format(msgs.locale, "asioFellBack", map[string]any{"name": name})
+}
+
+// AsioFormat says "{device} takes no sample format MixMusic plays."
+// in the language the app shows.
+//
+// On Windows, why MixMusic doesn't play through the ASIO driver chosen,
+// whose outputs take only samples MixMusic doesn't make, as big-endian or
+// DSD ones, followed by asioFallback.
+func AsioFormat(device string) string { return In(i18n.Locale()).AsioFormat(device) }
+
+// AsioFormat says "{device} takes no sample format MixMusic plays."
+// in the language of msgs.
+//
+// On Windows, why MixMusic doesn't play through the ASIO driver chosen,
+// whose outputs take only samples MixMusic doesn't make, as big-endian or
+// DSD ones, followed by asioFallback.
+func (msgs Messages) AsioFormat(device string) string {
+	return Catalog.Format(msgs.locale, "asioFormat", map[string]any{"device": device})
+}
+
+// AsioLogo says "The ASIO Compatible logo"
+// in the language the app shows.
+//
+// What screen readers say of Steinberg's ASIO Compatible logo, which shows
+// on Windows where MixMusic offers ASIO drivers, in Settings › About and
+// in Track info. Keep ASIO Compatible as it is: it is the logo's name.
+func AsioLogo() string { return In(i18n.Locale()).AsioLogo() }
+
+// AsioLogo says "The ASIO Compatible logo"
+// in the language of msgs.
+//
+// What screen readers say of Steinberg's ASIO Compatible logo, which shows
+// on Windows where MixMusic offers ASIO drivers, in Settings › About and
+// in Track info. Keep ASIO Compatible as it is: it is the logo's name.
+func (msgs Messages) AsioLogo() string {
+	return Catalog.Format(msgs.locale, "asioLogo", nil)
+}
+
+// AsioMissing says "{device} isn't installed fully: its driver's file is gone."
+// in the language the app shows.
+//
+// On Windows, in Settings › Playback › Sound under Output device,
+// beside the ASIO Compatible logo, for an ASIO driver the system lists
+// whose file isn't there; and, followed by asioFallback, under Output
+// device, in the speaker button's menu and in Track info while it is
+// chosen.
+func AsioMissing(device string) string { return In(i18n.Locale()).AsioMissing(device) }
+
+// AsioMissing says "{device} isn't installed fully: its driver's file is gone."
+// in the language of msgs.
+//
+// On Windows, in Settings › Playback › Sound under Output device,
+// beside the ASIO Compatible logo, for an ASIO driver the system lists
+// whose file isn't there; and, followed by asioFallback, under Output
+// device, in the speaker button's menu and in Track info while it is
+// chosen.
+func (msgs Messages) AsioMissing(device string) string {
+	return Catalog.Format(msgs.locale, "asioMissing", map[string]any{"device": device})
+}
+
+// AsioNoOutputs says "{device} hasn't outputs {first} and {second}."
+// in the language the app shows.
+//
+// On Windows, why MixMusic doesn't play through the ASIO driver chosen,
+// which has fewer outputs than the pair chosen in Outputs, followed by
+// asioFallback. {first} and {second} are the numbers of the outputs, as 3
+// and 4.
+func AsioNoOutputs(device string, first int, second int) string {
+	return In(i18n.Locale()).AsioNoOutputs(device, first, second)
+}
+
+// AsioNoOutputs says "{device} hasn't outputs {first} and {second}."
+// in the language of msgs.
+//
+// On Windows, why MixMusic doesn't play through the ASIO driver chosen,
+// which has fewer outputs than the pair chosen in Outputs, followed by
+// asioFallback. {first} and {second} are the numbers of the outputs, as 3
+// and 4.
+func (msgs Messages) AsioNoOutputs(device string, first int, second int) string {
+	return Catalog.Format(msgs.locale, "asioNoOutputs", map[string]any{"device": device, "first": first, "second": second})
+}
+
+// AsioNote says "ASIO® drivers, listed after the devices, play to their device alone, as Exclusive mode does: nothing mixes or conver…"
+// in the language the app shows.
+//
+// On Windows, in Settings › Playback › Sound under Output device,
+// beside the ASIO Compatible logo, while the list offers ASIO drivers. Keep
+// ASIO® as it is; Exclusive mode is the name of the setting under it
+// (exclusiveTitle).
+func AsioNote() string { return In(i18n.Locale()).AsioNote() }
+
+// AsioNote says "ASIO® drivers, listed after the devices, play to their device alone, as Exclusive mode does: nothing mixes or conver…"
+// in the language of msgs.
+//
+// On Windows, in Settings › Playback › Sound under Output device,
+// beside the ASIO Compatible logo, while the list offers ASIO drivers. Keep
+// ASIO® as it is; Exclusive mode is the name of the setting under it
+// (exclusiveTitle).
+func (msgs Messages) AsioNote() string {
+	return Catalog.Format(msgs.locale, "asioNote", nil)
+}
+
+// AsioOutputs says "Outputs"
+// in the language the app shows.
+//
+// On Windows, the title of the row under Output device that chooses which
+// two outputs of the ASIO driver chosen play, as an audio interface has
+// several: its list holds asioPair.
+func AsioOutputs() string { return In(i18n.Locale()).AsioOutputs() }
+
+// AsioOutputs says "Outputs"
+// in the language of msgs.
+//
+// On Windows, the title of the row under Output device that chooses which
+// two outputs of the ASIO driver chosen play, as an audio interface has
+// several: its list holds asioPair.
+func (msgs Messages) AsioOutputs() string {
+	return Catalog.Format(msgs.locale, "asioOutputs", nil)
+}
+
+// AsioOutputsDescription says "The two outputs of {device} the music plays on, left and right. An interface may have its headphones on outputs 3 and 4."
+// in the language the app shows.
+//
+// On Windows, under the title of the Outputs row (asioOutputs), for an ASIO
+// driver with four outputs or more. {device} is the driver's name.
+func AsioOutputsDescription(device string) string {
+	return In(i18n.Locale()).AsioOutputsDescription(device)
+}
+
+// AsioOutputsDescription says "The two outputs of {device} the music plays on, left and right. An interface may have its headphones on outputs 3 and 4."
+// in the language of msgs.
+//
+// On Windows, under the title of the Outputs row (asioOutputs), for an ASIO
+// driver with four outputs or more. {device} is the driver's name.
+func (msgs Messages) AsioOutputsDescription(device string) string {
+	return Catalog.Format(msgs.locale, "asioOutputsDescription", map[string]any{"device": device})
+}
+
+// AsioPair says "{first} and {second}"
+// in the language the app shows.
+//
+// On Windows, a choice of the Outputs row's list (asioOutputs): the numbers
+// of two outputs of an ASIO driver, left and right, as "3 and 4".
+func AsioPair(first int, second int) string { return In(i18n.Locale()).AsioPair(first, second) }
+
+// AsioPair says "{first} and {second}"
+// in the language of msgs.
+//
+// On Windows, a choice of the Outputs row's list (asioOutputs): the numbers
+// of two outputs of an ASIO driver, left and right, as "3 and 4".
+func (msgs Messages) AsioPair(first int, second int) string {
+	return Catalog.Format(msgs.locale, "asioPair", map[string]any{"first": first, "second": second})
+}
+
+// AsioStopped says "{device} stopped playing, or stopped answering."
+// in the language the app shows.
+//
+// On Windows, why MixMusic doesn't play through the ASIO driver chosen,
+// which stopped asking for sound, hung, kept asking to start again, or is
+// held by another stream of MixMusic's, followed by asioFallback.
+func AsioStopped(device string) string { return In(i18n.Locale()).AsioStopped(device) }
+
+// AsioStopped says "{device} stopped playing, or stopped answering."
+// in the language of msgs.
+//
+// On Windows, why MixMusic doesn't play through the ASIO driver chosen,
+// which stopped asking for sound, hung, kept asking to start again, or is
+// held by another stream of MixMusic's, followed by asioFallback.
+func (msgs Messages) AsioStopped(device string) string {
+	return Catalog.Format(msgs.locale, "asioStopped", map[string]any{"device": device})
+}
+
+// AsioTrackInfo says "{device} alone through ASIO, at {format}: {how}"
+// in the language the app shows.
+//
+// On Windows, Track info's Output device row while MixMusic plays through
+// an ASIO driver, as trackInfoOutputAlone is for a device it has to itself,
+// beside the ASIO Compatible logo. {device} is the driver's name; {format}
+// is as "48 kHz, 24-bit"; {how} is "bit-perfect", or a list of what changes
+// the sound, as "volume at 80%". Keep ASIO as it is.
+func AsioTrackInfo(device string, format string, how string) string {
+	return In(i18n.Locale()).AsioTrackInfo(device, format, how)
+}
+
+// AsioTrackInfo says "{device} alone through ASIO, at {format}: {how}"
+// in the language of msgs.
+//
+// On Windows, Track info's Output device row while MixMusic plays through
+// an ASIO driver, as trackInfoOutputAlone is for a device it has to itself,
+// beside the ASIO Compatible logo. {device} is the driver's name; {format}
+// is as "48 kHz, 24-bit"; {how} is "bit-perfect", or a list of what changes
+// the sound, as "volume at 80%". Keep ASIO as it is.
+func (msgs Messages) AsioTrackInfo(device string, format string, how string) string {
+	return Catalog.Format(msgs.locale, "asioTrackInfo", map[string]any{"device": device, "format": format, "how": how})
+}
+
+// AsioTrademark says "ASIO is a registered trademark of Steinberg Media Technologies GmbH."
+// in the language the app shows.
+//
+// On Windows, Steinberg's attribution, as its ASIO Usage Guidelines ask,
+// under the ASIO Compatible logo in Settings › Playback › Sound and in
+// Settings › About › Licenses. Keep ASIO and Steinberg Media
+// Technologies GmbH as they are.
+func AsioTrademark() string { return In(i18n.Locale()).AsioTrademark() }
+
+// AsioTrademark says "ASIO is a registered trademark of Steinberg Media Technologies GmbH."
+// in the language of msgs.
+//
+// On Windows, Steinberg's attribution, as its ASIO Usage Guidelines ask,
+// under the ASIO Compatible logo in Settings › Playback › Sound and in
+// Settings › About › Licenses. Keep ASIO and Steinberg Media
+// Technologies GmbH as they are.
+func (msgs Messages) AsioTrademark() string {
+	return Catalog.Format(msgs.locale, "asioTrademark", nil)
+}
+
 // AssistantsAbout says "AI assistants on this computer that speak MCP, the Model Context Protocol, can tell what plays, play, pause, skip, se…"
 // in the language the app shows.
 func AssistantsAbout() string { return In(i18n.Locale()).AssistantsAbout() }

@@ -34,11 +34,12 @@ var errASIORender = errors.New("output: ASIO: rendering the audio failed")
 // ready nil once it sent ready nil, as the driver plays. It returns done
 // set as the stream ends: at Stop, or as render failed, with why. Else the
 // driver can't play, or stopped, and s.why says why: the stream then plays
-// on the default device.
+// on the default device. It plays on the outputs Options asked for, and
+// Mode tells how many the driver has, there too.
 func (s *Stream) playASIO(ready chan<- error) (chan<- error, bool, error) {
-	h, err := openASIO(s.clsid, 0, s.rate)
+	h, err := openASIO(s.clsid, s.first, s.rate)
 	if err != nil {
-		s.why = err
+		s.fellBack(err)
 		return ready, false, nil
 	}
 	defer h.close()
@@ -57,14 +58,25 @@ func (s *Stream) playASIO(ready chan<- error) (chan<- error, bool, error) {
 	if errors.Is(err, errASIORender) {
 		return nil, true, started(ready, err)
 	}
-	s.why = err
+	s.fellBack(err)
 	return ready, false, nil
+}
+
+// fellBack keeps err, why the stream can't play on the driver, and the
+// outputs of a driver that hasn't those asked for, for Mode to tell.
+func (s *Stream) fellBack(err error) {
+	s.why = err
+	var few *ASIOOutputs
+	if errors.As(err, &few) {
+		s.outputs = few.Outputs
+	}
 }
 
 // beginASIO tells Mode how the stream plays on the driver, fills the ring
 // and the halves, and starts the driver.
 func (s *Stream) beginASIO(h *asioHost) error {
 	s.playing.Store(int64(h.rate))
+	s.outputs = h.outputs
 	s.tell(h.mode())
 	if err := s.fillASIO(h); err != nil {
 		return err

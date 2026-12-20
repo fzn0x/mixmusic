@@ -282,10 +282,12 @@ type Stream struct {
 	told      *Mode
 	dither    dither
 	// clsid is the CLSID of the ASIO driver the stream asks for, "" for
-	// none (asio_windows.go), and why is why the stream plays on the
-	// default device in its place.
-	clsid string
-	why   error
+	// none (asio_windows.go), first the first of its outputs it plays on,
+	// outputs those the driver told it has, which Mode tells, and why is
+	// why the stream plays on the default device in its place.
+	clsid          string
+	first, outputs int
+	why            error
 
 	stopping atomic.Bool
 	done     chan struct{}
@@ -306,6 +308,7 @@ func Open(o Options) (*Stream, error) {
 	s := &Stream{render: o.Render, channels: o.Channels, rate: rateOf(o.Rate), want: o.Device, mover: newMover(o),
 		done: make(chan struct{}), exclusive: o.Exclusive, bits: o.Bits, mode: o.Mode}
 	s.clsid, _ = asioCLSID(o.Device)
+	s.first = max(o.FirstOutput, 0)
 	s.playing.Store(int64(s.rate))
 	s.volume.Store(math.Float64bits(o.Volume))
 	ready := make(chan error, 1)
@@ -362,10 +365,13 @@ func (s *Stream) opened(d *device) {
 
 // tell tells Mode how the stream plays, unless it told so last: while it
 // asks for its device to itself, or for an ASIO driver, which it has to
-// itself.
+// itself, and of which it tells the outputs.
 func (s *Stream) tell(m Mode) {
 	if s.mode == nil || !s.exclusive && s.clsid == "" {
 		return
+	}
+	if s.clsid != "" {
+		m.Outputs = s.outputs
 	}
 	if s.told != nil && s.told.Equal(m) {
 		return

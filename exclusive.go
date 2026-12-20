@@ -54,10 +54,21 @@ func exclusiveStatus(x app.Exclusive) string {
 // the track's (#657): "" for none. On Linux, the sound server holds the
 // card, or shares the device, at a rate that may be the track's (#659).
 // On Android, its mixer plays to a USB DAC, as the device has no
-// bit-perfect format for it, or Android declined it (#1198).
+// bit-perfect format for it, or Android declined it (#1198). On Windows,
+// an ASIO driver can't play, and the system's default device does in its
+// place (#928); "" for a driver's ID in a build that plays through none.
 func exclusiveWhy(name string, err error, asked int) string {
 	if asked <= 0 {
 		asked = output.Rate
+	}
+	switch why := asioWhy(name, err); {
+	case why != "":
+		return why
+	case errors.Is(err, output.ErrASIOUnavailable):
+		// A build that plays through no ASIO driver takes a driver's ID
+		// chosen, as from a computer that does, for a device that isn't
+		// there: the output device's own words tell it.
+		return ""
 	}
 	var (
 		server *output.SoundServer
@@ -118,10 +129,10 @@ func (s *shell) exclusiveMenu(m *ui.Menu) {
 }
 
 // exclusiveLine is Track info's Output device row while the player has the
-// device to itself: the device, the format, and "bit-perfect" while the
-// track reaches it unchanged, else what changes it; or why it can't have
-// the device. It is "" while exclusive mode is off, or before an output
-// told how it plays.
+// device to itself: the device, through ASIO for an ASIO driver (#928),
+// the format, and "bit-perfect" while the track reaches it unchanged, else
+// what changes it; or why it can't have the device. It is "" while
+// exclusive mode is off, or before an output told how it plays.
 func exclusiveLine(info app.TrackInfo) string {
 	x, l := info.Exclusive, info.Engine
 	if x == nil || l == nil || !x.Told {
@@ -138,7 +149,18 @@ func exclusiveLine(info app.TrackInfo) string {
 			how = locales.TrackInfoListAnd(how, c)
 		}
 	}
+	if asioLine(info) {
+		return locales.AsioTrackInfo(name, exclusiveFormat(x.Mode), how)
+	}
 	return locales.TrackInfoOutputAlone(name, exclusiveFormat(x.Mode), how)
+}
+
+// asioLine reports whether Track info's Output device row names ASIO, as
+// the track plays through an ASIO driver, which Steinberg's logo shows
+// beside (asio.go).
+func asioLine(info app.TrackInfo) bool {
+	x := info.Exclusive
+	return info.Engine != nil && x != nil && x.Told && x.Mode.Exclusive && x.Device.PlaysASIO()
 }
 
 // exclusiveChanges lists what changes the samples of the track l plays on

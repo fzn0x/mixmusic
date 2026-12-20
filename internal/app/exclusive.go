@@ -18,11 +18,12 @@ import (
 )
 
 // Exclusive is how MixMusic's own player plays on the output device while
-// Exclusive mode is on.
+// Exclusive mode is on, or an ASIO driver is chosen (#928).
 type Exclusive struct {
 	// On is set while the settings take the device chosen to itself:
 	// Exclusive mode is on, and a device, not the system's default, is
-	// chosen.
+	// chosen; or an ASIO driver is chosen, which plays so whatever the
+	// switch says (settings.PlaysExclusive).
 	On bool
 	// Device is the device chosen.
 	Device settings.OutputDevice
@@ -32,6 +33,10 @@ type Exclusive struct {
 	Told  bool
 	Mode  output.Mode
 	Asked int
+	// Outputs is the outputs of the ASIO driver chosen, as an output on it
+	// told them last, on any of its outputs, since MixMusic started: 0
+	// before, and for other devices (#928).
+	Outputs int
 }
 
 // exclusiveState is what the app keeps of exclusive mode, in outputState.
@@ -45,6 +50,9 @@ type exclusiveState struct {
 	asked bool
 	told  *output.Mode
 	key   exclusiveKey
+	// outputs is the outputs of each ASIO driver, by its ID, as an output
+	// told them last (asio.go).
+	outputs map[string]int
 	// watchers are told each time that changes.
 	watchers []*func()
 }
@@ -63,20 +71,20 @@ func keepExclusiveRecords(dir string) {
 	}
 }
 
-// exclusiveKey is the device and the format an output asked for: Mode is
-// kept until either changes.
+// exclusiveKey is the device, its outputs of an ASIO driver, and the
+// format an output asked for: Mode is kept until any changes.
 type exclusiveKey struct {
-	device               string
-	bits, channels, rate int
+	device                      string
+	first, bits, channels, rate int
 }
 
 // Exclusive returns how MixMusic's own player plays on the output device
-// while Exclusive mode is on.
+// while Exclusive mode is on, or an ASIO driver is chosen (#928).
 func (p *Player) Exclusive() Exclusive {
 	o := &p.a.output
 	o.mu.Lock()
 	defer o.mu.Unlock()
-	x := Exclusive{On: o.excl.on, Device: o.chosen}
+	x := Exclusive{On: o.excl.on, Device: o.chosen, Outputs: o.excl.outputs[o.chosen.ID]}
 	if o.excl.on && o.excl.told != nil {
 		x.Told, x.Mode, x.Asked = true, *o.excl.told, o.excl.key.rate
 	}
@@ -104,28 +112,6 @@ func (a *App) OnExclusive(fn func()) (cancel func()) {
 	}
 }
 
-// applyExclusive has the engine take the device chosen to itself, or not,
-// as s asks: its effects set aside, and an output that plays opening
-// again so. How the last output played is forgotten as the device or the
-// choice changes.
-func (a *App) applyExclusive(e *audio.Engine, s settings.Settings) {
-	on := s.PlaysExclusive()
-	o := &a.output
-	o.mu.Lock()
-	changed := o.excl.on != on
-	o.excl.on = on
-	o.excl.asked = settings.ExclusiveModes && s.ExclusiveMode
-	if changed || o.excl.key.device != s.OutputDevice.ID {
-		o.excl.told = nil
-	}
-	fns := o.excl.watchers
-	o.mu.Unlock()
-	e.SetExact(on)
-	if changed {
-		tell(fns)
-	}
-}
-
 // exclusiveAsked reports whether Exclusive mode's switch is on, whatever
 // the device chosen: the devices listed then are those a stream to itself
 // plays on too, as Linux's cards' raw devices.
@@ -147,7 +133,9 @@ func (a *App) exclusiveOutput() bool {
 
 // outputMode hears how an output of the engine, asked as opts, plays on
 // the device chosen: it tells the engine, and keeps it, unless the user
-// chose another device since, and tells the windows when it changed.
+// chose another device, or other outputs of an ASIO driver, since, and
+// tells the windows when it changed. It keeps the outputs an ASIO driver
+// told it has whatever was chosen since.
 func (a *App) outputMode(chosen settings.OutputDevice, opts audio.OutputOptions, m output.Mode) {
 	if opts.Played != nil {
 		opts.Played(audio.Played{Exclusive: m.Exclusive, Bits: m.Bits, Float: m.Float, Rate: m.Rate, Channels: m.Channels,
@@ -155,11 +143,12 @@ func (a *App) outputMode(chosen settings.OutputDevice, opts audio.OutputOptions,
 	}
 	o := &a.output
 	o.mu.Lock()
-	if o.chosen.ID != chosen.ID || !o.excl.on {
+	o.keepOutputs(chosen, m)
+	if !sameOutput(o.chosen, chosen) || !o.excl.on {
 		o.mu.Unlock()
 		return
 	}
-	key := exclusiveKey{device: chosen.ID, bits: opts.Bits, channels: opts.Channels, rate: opts.Rate}
+	key := exclusiveKey{device: chosen.ID, first: chosen.FirstOutput, bits: opts.Bits, channels: opts.Channels, rate: opts.Rate}
 	same := o.excl.told != nil && o.excl.told.Equal(m) && o.excl.key == key
 	o.excl.told, o.excl.key = &m, key
 	fns := o.excl.watchers

@@ -231,8 +231,9 @@ func asioMessage(selector, value int32) int32 {
 type asioHost struct {
 	apt   *apartment
 	clsid guid
-	// first is the first of the two outputs the stream plays on.
-	first int
+	// first is the first of the two outputs the stream plays on, and
+	// outputs those the driver has, as setup found them.
+	first, outputs int
 	// driver, created and started are the driver's state, and loadErr why
 	// CoCreateInstance failed, which only the apartment's thread writes: the
 	// stream's goroutine reads loadErr once that call returned, and the
@@ -312,7 +313,7 @@ func openASIO(clsid string, first, rate int) (*asioHost, error) {
 	if ev == 0 {
 		apt.close()
 		<-asioSlot
-		return nil, fmt.Errorf("output: ASIO: CreateEvent: %w", errno)
+		return nil, &ASIOFailure{Call: "CreateEvent", Err: errno}
 	}
 	h := &asioHost{apt: apt, clsid: g, first: first, wake: syscall.Handle(ev)}
 	err = h.load()
@@ -376,8 +377,9 @@ func (h *asioHost) setup(rate int) error {
 	}); err != nil {
 		return err
 	}
+	h.outputs = outputs
 	if outputs < h.first+2 {
-		return fmt.Errorf("%w: outputs %d and %d of %d", ErrASIOOutputs, h.first+1, h.first+2, outputs)
+		return &ASIOOutputs{First: h.first, Outputs: outputs}
 	}
 	for ch := range 2 {
 		var info asio.ChannelInfo

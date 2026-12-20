@@ -12,9 +12,11 @@ const ExclusiveModes = (runtime.GOOS == "windows" || runtime.GOOS == "darwin" ||
 
 // PlaysExclusive reports whether MixMusic's own player takes the output
 // device to itself: ExclusiveMode is on, a device is chosen, not the
-// system's default, and the system can.
+// system's default, and the system can; or an ASIO driver is chosen, which
+// plays to its device alone whatever ExclusiveMode says, in a build that
+// plays through one (#928).
 func (s Settings) PlaysExclusive() bool {
-	return ExclusiveModes && s.ExclusiveMode && s.OutputDevice.ID != ""
+	return ExclusiveModes && s.OutputDevice.ID != "" && (s.ExclusiveMode || s.OutputDevice.PlaysASIO())
 }
 
 // SetAside returns s with what changes the samples set aside while

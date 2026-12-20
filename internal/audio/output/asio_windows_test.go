@@ -218,7 +218,7 @@ func TestASIOPlays(t *testing.T) {
 			checkClean(t, f, goroutines)
 			checkRamp(t, f, [2]asio.SampleType{c.typ, c.typ})
 			moved, modes, reasons := told.told()
-			want := Mode{Exclusive: true, Bits: c.bits, Float: c.float, Rate: 48000, Channels: 2}
+			want := Mode{Exclusive: true, Bits: c.bits, Float: c.float, Rate: 48000, Channels: 2, Outputs: 2}
 			if !slices.Equal(moved, []bool{false}) || len(modes) != 1 || !modes[0].Equal(want) || len(reasons) != 0 {
 				t.Errorf("told moved %v, modes %v, reasons %v; want [false], %v", moved, modes, reasons, want)
 			}
@@ -629,6 +629,25 @@ func TestASIOHungUntilEveryApartmentEnds(t *testing.T) {
 		if hung, want := asioHung.Load(), i == 0; hung != want {
 			t.Errorf("after %d of 2 ended: hung %v, want %v", i+1, hung, want)
 		}
+	}
+}
+
+// TestASIOPanicIsAFailure has a driver's call panic, as a driver that
+// returns garbage can have it: why is an ASIOFailure, which the app tells
+// in the driver's name, not MixMusic's own "output: ASIO:" (#928).
+func TestASIOPanicIsAFailure(t *testing.T) {
+	a, err := newApartment()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		a.close()
+		<-a.done
+	}()
+	err = a.do(func() { panic("garbage") })
+	var failure *ASIOFailure
+	if !errors.As(err, &failure) || failure.Err == nil || failure.Err.Error() != "garbage" {
+		t.Errorf("a call that panicked: %#v, want an ASIOFailure of the panic", err)
 	}
 }
 

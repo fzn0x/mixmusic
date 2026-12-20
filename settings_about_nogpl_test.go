@@ -24,4 +24,7 @@ func TestAboutShowsMITOrGPL(t *testing.T) {
 	if slices.Contains(texts, locales.AboutNoticeAsio()) {
 		t.Error("Licenses names the ASIO SDK")
 	}
+	if slices.Contains(texts, locales.AsioLogo()) || slices.Contains(texts, locales.AsioTrademark()) {
+		t.Error("About shows Steinberg's logo or trademark")
+	}
 }

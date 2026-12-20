@@ -128,7 +128,8 @@ type Playback struct {
 	// with no mixing and no conversion by the system, and set its effects
 	// aside, so that the tracks reach the device as they are (#658, #659).
 	// It is off at first, and does nothing on the system's default device,
-	// or where ExclusiveModes is false (exclusive.go).
+	// or where ExclusiveModes is false (exclusive.go). An ASIO driver plays
+	// so whatever it says (asio.go).
 	ExclusiveMode bool `json:"exclusiveMode"`
 	// OtherApps is how the music gives way while another app plays sound
 	// (#670): paused or lowered, and played again when it goes quiet.

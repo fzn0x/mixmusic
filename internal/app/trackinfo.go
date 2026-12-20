@@ -85,7 +85,8 @@ type TrackInfo struct {
 	// once it loaded it.
 	Engine *audio.Loaded
 	// Exclusive is how the engine plays on the output device while
-	// Exclusive mode is on (exclusive.go): nil while it's off.
+	// Exclusive mode is on, or an ASIO driver is chosen (exclusive.go):
+	// nil while neither is.
 	Exclusive *Exclusive
 	// LKFS is how loud YouTube measured its audio, when Measured: of a
 	// file on this computer, how loud it is as LoudnessFrom tells (#923).

@@ -38,6 +38,11 @@ type outputState struct {
 	watchers []*func(note string)
 	// excl is what the app keeps of exclusive mode (exclusive.go).
 	excl exclusiveState
+	// work opens the engine's output again as the device changes, beside
+	// the settings (outputwork.go); opened is the device it last had the
+	// engine open, under mu.
+	work   outputWork
+	opened settings.OutputDevice
 }
 
 // errNoOutputs is why no output device can be listed: the system has no
@@ -111,20 +116,60 @@ func (a *App) OnOutputDevice(fn func(note string)) (cancel func()) {
 	}
 }
 
-// applyOutputDevice has the engine play on the device d of the settings:
-// an output that plays opens again on it, from where the track was.
-func (a *App) applyOutputDevice(e *audio.Engine, d settings.OutputDevice) {
+// applyOutput has the engine play on the device of the settings s, on the
+// outputs of an ASIO driver it names, and to itself while s plays
+// exclusively (exclusive.go): an output that plays opens again so, from
+// where the track was, once, beside the caller, which doesn't wait for the
+// device (outputwork.go). The device and whether it plays alone change
+// together, so that no output opens on the new device as the old one
+// played, as an ASIO driver given up for a device with Exclusive mode off
+// would, to itself (#928). The windows hear the change as it's asked for,
+// and again once the output opened.
+func (a *App) applyOutput(e *audio.Engine, s settings.Settings) {
+	d, on := s.OutputDevice, s.PlaysExclusive()
 	o := &a.output
 	o.mu.Lock()
-	changed := o.chosen.ID != d.ID
+	moved := !sameOutput(o.chosen, d)
 	o.chosen = d
-	if changed {
+	if moved {
 		o.fallback = false
 	}
+	changed := o.excl.on != on
+	o.excl.on = on
+	o.excl.asked = settings.ExclusiveModes && s.ExclusiveMode
+	if changed || o.excl.key.device != d.ID || o.excl.key.first != d.FirstOutput {
+		o.excl.told = nil
+	}
+	fns := o.excl.watchers
 	o.mu.Unlock()
 	if changed {
+		tell(fns)
+	}
+	if !changed && !moved {
+		return
+	}
+	o.work.do(func() { a.settleOutput(e) })
+}
+
+// settleOutput has the engine play on the device chosen, and to itself
+// while the app says so, as they are when it runs: on outputWork, after
+// choices made since it was asked for, from any goroutine, in any order.
+// SetExact opens the output again as it changes; else the output opens
+// again when the device differs from the one it last opened on.
+func (a *App) settleOutput(e *audio.Engine) {
+	o := &a.output
+	o.mu.Lock()
+	d, on := o.chosen, o.excl.on
+	opened := o.opened
+	o.opened = d
+	o.mu.Unlock()
+	if !e.SetExact(on) && !sameOutput(opened, d) {
 		e.ReopenOutput()
 	}
+	o.mu.Lock()
+	fns := o.excl.watchers
+	o.mu.Unlock()
+	tell(fns)
 }
 
 // chosenOutput returns the device the engine opens.
@@ -141,7 +186,7 @@ func (a *App) chosenOutput() settings.OutputDevice {
 func (a *App) outputMoved(chosen settings.OutputDevice, fallback bool) {
 	o := &a.output
 	o.mu.Lock()
-	if o.chosen.ID != chosen.ID || o.fallback == fallback {
+	if !sameOutput(o.chosen, chosen) || o.fallback == fallback {
 		o.mu.Unlock()
 		return
 	}
@@ -149,6 +194,9 @@ func (a *App) outputMoved(chosen settings.OutputDevice, fallback bool) {
 	fns := o.watchers
 	o.mu.Unlock()
 	note := outputNote(chosen.Name, fallback)
+	if fallback && chosen.PlaysASIO() {
+		note = asioNote(chosen)
+	}
 	for _, fn := range fns {
 		(*fn)(note)
 	}

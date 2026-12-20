@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 
+	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/downloads"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -37,6 +38,11 @@ func downloadHold(st downloads.Status) string {
 	case downloads.HoldFolder:
 		if len(st.HoldArgs) > 1 {
 			return locales.DownloadsHoldUnreadable(arg(0), arg(1))
+		}
+		// A phone's downloads are in its own storage, which is always
+		// there, or on an SD card, which may not be in (#1440).
+		if onPhone {
+			return locales.DownloadsHoldCardOut()
 		}
 		return locales.DownloadsHoldUnreachable(arg(0))
 	case downloads.HoldFailing:
@@ -96,6 +102,7 @@ func downloadPhase(phase string) string {
 // downloadMoveError is why the downloads didn't move, for err.
 func downloadMoveError(err error) string {
 	var write *downloads.WriteError
+	var room *app.NoRoomError
 	switch {
 	case errors.Is(err, downloads.ErrNoDownloads):
 		return locales.DownloadsMoveNoDownloads()
@@ -109,6 +116,8 @@ func downloadMoveError(err error) string {
 		return locales.DownloadsMoveCacheFolder()
 	case errors.As(err, &write):
 		return locales.DownloadsMoveCantWrite(write.Folder, errorText(write.Err))
+	case errors.As(err, &room):
+		return locales.DownloadsMoveNoRoom(byteSize(room.Free), byteSize(room.Need))
 	}
 	return errorText(err)
 }

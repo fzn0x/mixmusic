@@ -271,7 +271,7 @@ func (s *System) CacheProblem() string {
 			if st.HoldKind == downloads.HoldFolder && len(st.HoldArgs) > 1 {
 				return locales.DownloadsHoldUnreadable(st.HoldArgs[0], st.HoldArgs[1])
 			}
-			return locales.DownloadsHoldUnreachable(st.Folder)
+			return downloadsUnreachable(st.Folder)
 		}
 	}
 	if u := s.a.cache.Unreachable(); u != "" {
@@ -352,7 +352,7 @@ func (s *System) SetCacheMerged(ctx context.Context, merged bool, progress func(
 				if st.HoldKind == downloads.HoldFolder && len(st.HoldArgs) > 1 {
 					return locales.DownloadsHoldUnreadable(st.HoldArgs[0], st.HoldArgs[1])
 				}
-				return locales.DownloadsHoldUnreachable(st.Folder)
+				return downloadsUnreachable(st.Folder)
 			}, errors.New(st.Problem))
 		}
 		target := filepath.Join(dl, "audio")

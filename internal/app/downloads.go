@@ -114,8 +114,14 @@ func (a *App) quality() string { return string(a.settings.Get().Clean().Download
 func (d *Downloads) Snapshot() *downloads.Snapshot { return d.a.downloads.Snapshot() }
 
 // Watch has fn told, from any goroutine, when what the downloads hold or do
-// changes, until cancel.
-func (d *Downloads) Watch(fn func()) (cancel func()) { return d.a.downloads.Watch(fn) }
+// changes, or the places they may be kept in (Places), until cancel.
+func (d *Downloads) Watch(fn func()) (cancel func()) {
+	held, places := d.a.downloads.Watch(fn), d.a.watchPlaces(fn)
+	return func() {
+		held()
+		places()
+	}
+}
 
 // OnNetwork has fn told, from any goroutine, when the network goes, or
 // comes back, until cancel.
@@ -256,8 +262,13 @@ func (d *Downloads) ChooseFolder(parent *mygo.Window) (string, error) {
 // moved, and returns the folder they are in then, which the settings keep
 // as DownloadsFolder: "" for the default one, where they move whole.
 func (d *Downloads) Move(ctx context.Context, dir string, progress func(done, total int64)) (string, error) {
+	return d.move(ctx, dir, filepath.Clean(dir) == filepath.Clean(d.Default()), progress)
+}
+
+// move moves the downloads to dir, or to a folder in it, unless exact, as
+// Move.
+func (d *Downloads) move(ctx context.Context, dir string, exact bool, progress func(done, total int64)) (string, error) {
 	def := d.Default()
-	exact := filepath.Clean(dir) == filepath.Clean(def)
 	merged := d.a.settings.Get().Clean().CacheWithDownloads
 	if merged && !d.a.cache.BeginExternalMove() {
 		return "", downloads.ErrMoving

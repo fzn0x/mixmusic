@@ -1,0 +1,279 @@
+package app
+
+import (
+	"context"
+	"errors"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/fzn0x/mixmusic/builtin"
+	"github.com/fzn0x/mixmusic/internal/downloads"
+	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/phonefiles"
+)
+
+// fakeCards is an Android phone's removable storage: the volumes mounted,
+// and the room each folder has, as the test sets them.
+type fakeCards struct {
+	mu      sync.Mutex
+	vols    []phonefiles.Volume
+	room    map[string]int64 // by folder; 1 GB elsewhere
+	changed func(root string, mounted bool)
+	closed  bool
+}
+
+func (f *fakeCards) Volumes() ([]phonefiles.Volume, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return append([]phonefiles.Volume(nil), f.vols...), nil
+}
+
+func (f *fakeCards) Free(path string) (int64, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for dir, n := range f.room {
+		if under(path, dir) {
+			return n, nil
+		}
+	}
+	return 1 << 30, nil
+}
+
+func (f *fakeCards) OnChange(changed func(root string, mounted bool)) io.Closer {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.changed = changed
+	return closerFunc(func() error {
+		f.mu.Lock()
+		f.closed = true
+		f.mu.Unlock()
+		return nil
+	})
+}
+
+type closerFunc func() error
+
+func (c closerFunc) Close() error { return c() }
+
+// set has the card in or out, as Android tells it: in, a volume of the
+// app's folder on root.
+func (f *fakeCards) set(root string, in bool) {
+	f.mu.Lock()
+	f.vols = nil
+	if in {
+		f.vols = []phonefiles.Volume{{ID: "1234-ABCD", Name: "SanDisk SD card", Folder: filepath.Join(root, "Android", "data", "mixmusic", "files"), Free: 8 << 30, Size: 16 << 30}}
+	}
+	changed := f.changed
+	f.mu.Unlock()
+	if changed != nil {
+		changed(root, in)
+	}
+}
+
+// cardApp is an app with fake cards, and a card in at root, whose
+// downloads hold tracks, downloaded.
+func cardApp(t *testing.T, tracks ...media.Track) (a *App, f *fakeCards, root string) {
+	t.Helper()
+	dir := t.TempDir()
+	root = filepath.Join(dir, "storage", "1234-ABCD")
+	f = &fakeCards{room: map[string]int64{}}
+	f.set(root, true)
+	if err := os.MkdirAll(f.vols[0].Folder, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	a, err := New(Options{DataDir: filepath.Join(dir, "data"), CacheDir: filepath.Join(dir, "cache"), DownloadsDir: filepath.Join(dir, "data", "downloads"), Builtin: builtin.FS, Cards: f})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { a.downloads.Close() })
+	audio, err := os.ReadFile(filepath.Join("..", "..", "webm", "testdata", "stereo-cues-front.webm"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.downloads.Close()
+	a.downloads = downloads.Open(a.defaultDownloads(), downloads.Options{Fetcher: webmFetcher{audio}})
+	a.downloads.Add(tracks, "best")
+	a.downloads.Start()
+	for deadline := time.Now().Add(20 * time.Second); a.downloads.Status().Tracks < len(tracks); time.Sleep(2 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatalf("the downloads didn't finish: %+v", a.downloads.Status())
+		}
+	}
+	a.downloads.Flush()
+	a.watchCards()
+	t.Cleanup(a.stopCards)
+	a.readCards()
+	return a, f, root
+}
+
+// TestDownloadPlaces offers this device and the card in, each with its
+// room, and none where there's no card (#1440).
+func TestDownloadPlaces(t *testing.T) {
+	a, f, root := cardApp(t)
+	d := &Downloads{a}
+	places := d.Places()
+	if len(places) != 2 || places[0].Card != "" || !places[0].Here || places[0].Free != 1<<30 ||
+		places[1].Card != "SanDisk SD card" || places[1].Here || places[1].Free != 8<<30 ||
+		places[1].Folder != filepath.Join(root, "Android", "data", "mixmusic", "files", "downloads") {
+		t.Errorf("places %+v", places)
+	}
+	f.set(root, false)
+	a.readCards()
+	if places := d.Places(); places != nil {
+		t.Errorf("without a card: %+v", places)
+	}
+	// A computer, an iPhone or an iPad has no cards to read.
+	a.opts.Cards = nil
+	if places := d.Places(); places != nil {
+		t.Errorf("on %s: %+v", "a computer", places)
+	}
+}
+
+// TestDownloadsMoveToCard moves the downloads to the card, hidden from the
+// media library, and back to this device, which the settings keep as "".
+func TestDownloadsMoveToCard(t *testing.T) {
+	a, _, root := cardApp(t, ytTrack("aaaaaaaaaaa"))
+	d := &Downloads{a}
+	card := d.Places()[1]
+	got, err := d.MoveTo(context.Background(), card, nil)
+	if err != nil || got != card.Folder || d.Folder() != card.Folder {
+		t.Fatalf("MoveTo = %q, %v; in %s", got, err, d.Folder())
+	}
+	k, ok := a.downloads.Lookup("yt:aaaaaaaaaaa")
+	if !ok || !strings.HasPrefix(k.Path, card.Folder) {
+		t.Errorf("on the card: %+v, %v", k, ok)
+	}
+	if _, err := os.Stat(filepath.Join(root, "Android", "data", "mixmusic", "files", ".nomedia")); err != nil {
+		t.Errorf("the card's folder isn't hidden from the media library: %v", err)
+	}
+	if places := d.Places(); !places[1].Here || places[0].Here {
+		t.Errorf("places %+v", places)
+	}
+	got, err = d.MoveTo(context.Background(), d.Places()[0], nil)
+	if err != nil || got != "" || d.Folder() != d.Default() {
+		t.Errorf("back: %q, %v; in %s", got, err, d.Folder())
+	}
+	if _, ok := a.downloads.Lookup("yt:aaaaaaaaaaa"); !ok {
+		t.Error("the download didn't come back")
+	}
+}
+
+// TestDownloadsMoveNoRoom leaves the downloads where they are when the
+// card hasn't room for them, and the room a move leaves.
+func TestDownloadsMoveNoRoom(t *testing.T) {
+	a, f, _ := cardApp(t, ytTrack("bbbbbbbbbbb"))
+	d := &Downloads{a}
+	card := d.Places()[1]
+	f.mu.Lock()
+	f.room[card.Folder] = cardSpare
+	f.mu.Unlock()
+	_, err := d.MoveTo(context.Background(), card, nil)
+	var room *NoRoomError
+	if !errors.As(err, &room) || room.Free != cardSpare || room.Need != a.downloads.Status().Bytes || room.Need == 0 {
+		t.Fatalf("MoveTo: %v (%+v)", err, room)
+	}
+	if d.Folder() != d.Default() {
+		t.Errorf("moved to %s", d.Folder())
+	}
+}
+
+// TestCardOutAndBack holds the downloads on a card ejected, closing what
+// it has open there, and takes them back as it mounts again, with nothing
+// deleted or downloaded again.
+func TestCardOutAndBack(t *testing.T) {
+	a, f, root := cardApp(t, ytTrack("ccccccccccc"))
+	d := &Downloads{a}
+	card := d.Places()[1]
+	if _, err := d.MoveTo(context.Background(), card, nil); err != nil {
+		t.Fatal(err)
+	}
+	k, _ := a.downloads.Lookup("yt:ccccccccccc")
+	// The offline cache, merged with the downloads, on the card too.
+	audio := filepath.Join(card.Folder, "audio")
+	a.cache.SetDir(audio, card.Folder, true)
+	if err := os.WriteFile(filepath.Join(audio, "ddddddddddd.webm"), []byte("cached"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if !a.cache.Has("ddddddddddd") {
+		t.Fatal("the cache holds nothing")
+	}
+
+	f.set(root, false) // ejected
+	a.readCards()
+	if st := a.downloads.Status(); st.HoldKind != downloads.HoldFolder {
+		t.Errorf("ejected: %+v", st)
+	}
+	if _, ok := a.downloads.Lookup("yt:ccccccccccc"); ok {
+		t.Error("a download plays from a card ejected")
+	}
+	if a.cache.Has("ddddddddddd") {
+		t.Error("the cache plays from a card ejected")
+	}
+	places := d.Places()
+	if len(places) != 2 || places[0].Here || !places[1].Away || !places[1].Here {
+		t.Errorf("ejected, places %+v", places)
+	}
+	if _, err := d.MoveTo(context.Background(), places[1], nil); err == nil {
+		t.Error("moved to a card that isn't in")
+	}
+	for _, p := range []string{k.Path, filepath.Join(audio, "ddddddddddd.webm")} {
+		if _, err := os.Stat(p); err != nil {
+			t.Errorf("the card lost %s: %v", p, err)
+		}
+	}
+
+	f.set(root, true) // mounted again
+	a.readCards()
+	if got, ok := a.downloads.Lookup("yt:ccccccccccc"); !ok || got.Path != k.Path {
+		t.Errorf("mounted, the download is %+v, %v", got, ok)
+	}
+	if !a.cache.Has("ddddddddddd") {
+		t.Error("mounted, the cache lost its track")
+	}
+	if places := d.Places(); len(places) != 2 || !places[1].Here || places[1].Away {
+		t.Errorf("mounted, places %+v", places)
+	}
+}
+
+// TestCardMountsAfterStart takes back the downloads on a card that mounts
+// after MixMusic started, as some seconds after the phone does, with no
+// broadcast to tell it: watchCards checks as it starts.
+func TestCardMountsAfterStart(t *testing.T) {
+	a, f, root := cardApp(t, ytTrack("eeeeeeeeeee"))
+	d := &Downloads{a}
+	card := d.Places()[1]
+	if _, err := d.MoveTo(context.Background(), card, nil); err != nil {
+		t.Fatal(err)
+	}
+	a.stopCards()
+	a.downloads.Close()
+	out := root + "-out"
+	if err := os.Rename(root, out); err != nil {
+		t.Fatal(err)
+	}
+	// The next start: the card isn't mounted yet.
+	a.openDownloads(card.Folder)
+	if st := a.downloads.Status(); st.HoldKind != downloads.HoldFolder {
+		t.Fatalf("opened before the card: %+v", st)
+	}
+	if err := os.Rename(out, root); err != nil {
+		t.Fatal(err)
+	}
+	f.mu.Lock()
+	f.changed = nil
+	f.mu.Unlock()
+	a.watchCards()
+	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(2 * time.Millisecond) {
+		if _, ok := a.downloads.Lookup("yt:eeeeeeeeeee"); ok {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("the downloads on the card didn't come back: %+v", a.downloads.Status())
+		}
+	}
+}

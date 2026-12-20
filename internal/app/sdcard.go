@@ -1,0 +1,300 @@
+package app
+
+// Downloads on an SD card (#1440): an Android phone or tablet keeps them in
+// MixMusic's own storage at first, and the user may keep them instead on
+// its SD card, or a USB drive, in the folder Android gives the app there
+// (internal/phonefiles): no permission, no other app reads it, and the
+// app's removal deletes it. They move as a computer's do to another
+// folder, with the offline cache while it's merged with them, and the
+// settings keep the card's folder as DownloadsFolder.
+//
+// A card that goes, ejected, taken out or not mounted yet as the phone
+// starts, holds the downloads, and deletes nothing: they come back with it
+// (downloads.Manager.SetAway and Reach). An eject closes the files
+// MixMusic has open there before Android unmounts it, which ends an app
+// that keeps any.
+
+import (
+	"cmp"
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"log"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"sync"
+
+	"github.com/egoist/mygo"
+
+	"github.com/fzn0x/mixmusic/internal/phonefiles"
+	"github.com/fzn0x/mixmusic/locales"
+)
+
+// cardSpare is the room a move leaves free on the storage the downloads
+// move to, beyond what they take.
+const cardSpare = 64 << 20
+
+// cardFolder is the folder of the downloads on a card: in the app's own
+// folder there.
+const cardFolder = "downloads"
+
+// cards is what the app keeps of the removable storage: the module, made
+// at its first use, as the module can't load while Go starts, and the
+// volumes found last.
+type cards struct {
+	once    sync.Once
+	storage phonefiles.Storage
+	sub     io.Closer
+
+	mu       sync.Mutex
+	volumes  []phonefiles.Volume
+	free     int64 // this device's, -1 unknown
+	read     bool  // once read, and reading while it reads
+	reading  bool
+	watchers []*func()
+}
+
+// cardStorage is the removable storage, nil where there's none to have:
+// on computers, iPhones and iPads.
+func (a *App) cardStorage() phonefiles.Storage {
+	if a.opts.Cards != nil {
+		return a.opts.Cards
+	}
+	c := &a.cards
+	c.once.Do(func() {
+		if runtime.GOOS != "android" {
+			return
+		}
+		s, err := phonefiles.NewStorage()
+		if err != nil {
+			log.Printf("mixmusic: the SD cards: %v", err)
+			return
+		}
+		c.storage = s
+	})
+	return c.storage
+}
+
+// watchCards follows the cards as they go and come back, once MixMusic
+// started: a card mounted meanwhile, as some seconds after the phone
+// starts, brings the downloads on it back at once.
+func (a *App) watchCards() {
+	s := a.cardStorage()
+	if s == nil {
+		return
+	}
+	sub := s.OnChange(a.cardChanged)
+	a.mu.Lock()
+	a.cards.sub = sub
+	a.mu.Unlock()
+	if a.opts.Cards == nil {
+		// A broadcast held while Android froze MixMusic comes as it wakes;
+		// this checks again all the same.
+		mygo.Power.OnResume(func() { go a.reachCards() })
+	}
+	go a.reachCards()
+}
+
+// stopCards stops following the cards.
+func (a *App) stopCards() {
+	a.mu.Lock()
+	sub := a.cards.sub
+	a.cards.sub = nil
+	a.mu.Unlock()
+	if sub != nil {
+		sub.Close()
+	}
+}
+
+// reachCards reads the cards again, and checks the downloads' folder.
+func (a *App) reachCards() {
+	a.downloads.Reach()
+	a.readCards()
+}
+
+// cardChanged takes in a card mounted, or going: ejected, unmounted or
+// taken out. One going that holds the downloads, or the offline cache,
+// has them let go of it at once, before Android unmounts it.
+func (a *App) cardChanged(root string, mounted bool) {
+	dl := a.downloads
+	if mounted {
+		a.cache.SetAway(root, false)
+		dl.SetAway(false)
+		dl.Reach()
+	} else {
+		if under(dl.Folder(), root) {
+			dl.SetAway(true)
+		} else {
+			// Another card, or this one by another name: a folder that
+			// went is held all the same.
+			dl.Reach()
+		}
+		if under(a.cache.Folder(), root) {
+			a.cache.SetAway(root, true)
+		}
+	}
+	go a.readCards()
+}
+
+// under reports whether folder is root or in it.
+func under(folder, root string) bool {
+	return sameFolder(folder, root) || insideFolder(folder, root)
+}
+
+// readCards reads the volumes mounted, and this device's free space, in
+// the background: the windows read what it found.
+func (a *App) readCards() {
+	s := a.cardStorage()
+	if s == nil {
+		return
+	}
+	vols, err := s.Volumes()
+	if err != nil {
+		log.Printf("mixmusic: reading the SD cards: %v", err)
+		vols = nil
+	}
+	free, err := s.Free(a.opts.DataDir)
+	if err != nil {
+		free = -1
+	}
+	c := &a.cards
+	c.mu.Lock()
+	c.volumes, c.free, c.read, c.reading = vols, free, true, false
+	fns := c.watchers
+	c.mu.Unlock()
+	for _, fn := range fns {
+		(*fn)()
+	}
+}
+
+// watchPlaces has fn told when the cards change, until cancel.
+func (a *App) watchPlaces(fn func()) (cancel func()) {
+	c := &a.cards
+	f := &fn
+	c.mu.Lock()
+	c.watchers = append(slices.Clone(c.watchers), f)
+	c.mu.Unlock()
+	return func() {
+		c.mu.Lock()
+		c.watchers = slices.DeleteFunc(slices.Clone(c.watchers), func(g *func()) bool { return g == f })
+		c.mu.Unlock()
+	}
+}
+
+// DownloadPlace is where the downloads may be kept: this device's own
+// storage, or a card.
+type DownloadPlace struct {
+	// Card is the card's name, as the system gives it, in the user's
+	// language: "" for this device.
+	Card string
+	// Folder is the folder of the downloads there: "" for a card that
+	// isn't in.
+	Folder string
+	// Free is how many bytes it has free, as last read: -1 when unknown.
+	Free int64
+	// Here is set for the place the downloads are in now.
+	Here bool
+	// Away is set for the card the downloads are on, which isn't in.
+	Away bool
+}
+
+// Places returns where the downloads may be kept, this device first, as
+// last read: nil but where a card is in, or holds the downloads, so that
+// the settings show no choice of one place. Reading takes no time: the
+// cards are read in the background, and Watch tells when they change.
+func (d *Downloads) Places() []DownloadPlace {
+	a := d.a
+	if a.cardStorage() == nil {
+		return nil
+	}
+	c := &a.cards
+	c.mu.Lock()
+	vols, free, read := c.volumes, c.free, c.read
+	first := !read && !c.reading
+	if first {
+		c.reading = true
+	}
+	c.mu.Unlock()
+	if first {
+		go a.readCards()
+	}
+	if !read {
+		return nil
+	}
+	cur, def := d.Folder(), d.Default()
+	places := []DownloadPlace{{Folder: def, Free: free, Here: sameFolder(cur, def)}}
+	here := places[0].Here
+	for _, v := range vols {
+		dir := filepath.Join(v.Folder, cardFolder)
+		// Android names each volume; its ID stands in should one have none.
+		name := cmp.Or(v.Name, v.ID, "SD")
+		p := DownloadPlace{Card: name, Folder: dir, Free: v.Free, Here: sameFolder(cur, dir)}
+		here = here || p.Here
+		places = append(places, p)
+	}
+	if !here {
+		places = append(places, DownloadPlace{Free: -1, Here: true, Away: true})
+	}
+	if len(places) == 1 {
+		return nil
+	}
+	return places
+}
+
+// NoRoomError is why the downloads can't move to a place: it has Free
+// bytes free, and they take Need, beside the room a move leaves.
+type NoRoomError struct {
+	Place      DownloadPlace
+	Free, Need int64
+}
+
+func (e *NoRoomError) Error() string {
+	return fmt.Sprintf("there isn't room for the downloads: %d bytes free, and they take %d", e.Free, e.Need)
+}
+
+// errPlaceAway is why the downloads can't move to a card that isn't in.
+var errPlaceAway = errors.New("the card isn't in")
+
+// MoveTo moves the downloads to p, telling progress how many of their
+// bytes moved, once it has room for them, and the offline cache's while
+// it's merged with them, and returns the folder they are in then, which
+// the settings keep as DownloadsFolder: "" for this device's. A card gets
+// a .nomedia file, so that no media library of an older Android lists the
+// downloads as songs of the phone.
+func (d *Downloads) MoveTo(ctx context.Context, p DownloadPlace, progress func(done, total int64)) (string, error) {
+	if p.Away || p.Folder == "" {
+		return "", errPlaceAway
+	}
+	a := d.a
+	if s := a.cardStorage(); s != nil {
+		need := a.downloads.Status().Bytes
+		if a.settings.Get().Clean().CacheWithDownloads && a.cache != nil {
+			bytes, _ := a.cache.Usage()
+			need += bytes
+		}
+		if free, err := s.Free(p.Folder); err == nil && need+cardSpare > free {
+			return "", &NoRoomError{Place: p, Free: free, Need: need}
+		}
+	}
+	if p.Card != "" {
+		if err := os.WriteFile(filepath.Join(filepath.Dir(p.Folder), ".nomedia"), nil, 0o644); err != nil {
+			log.Printf("mixmusic: hiding the downloads from the media library: %v", err)
+		}
+	}
+	got, err := d.move(ctx, p.Folder, true, progress)
+	go a.readCards()
+	return got, err
+}
+
+// downloadsUnreachable says why the downloads in folder wait, which can't
+// be reached: on a phone, a tablet or a TV, whose own storage is always
+// there, the SD card they are on isn't in.
+func downloadsUnreachable(folder string) string {
+	if onPhone {
+		return locales.DownloadsHoldCardOut()
+	}
+	return locales.DownloadsHoldUnreachable(folder)
+}

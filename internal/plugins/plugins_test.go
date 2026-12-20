@@ -493,3 +493,29 @@ func TestSyncUpdates(t *testing.T) {
 	h.enable("v")
 	h.wait("the update", func() bool { return h.ui.said("updated") })
 }
+
+func TestPasswordInputNode(t *testing.T) {
+	h := newTestHost(t)
+	h.install("pw", manifest("pw"), map[string]string{"index.js": `
+export default function activate(api) {
+  api.ui.addPage({
+    name: "auth",
+    title: "Auth",
+    render(view) {
+      view.set(api.ui.input({ placeholder: "Secret", password: true, onSubmit: () => {} }));
+    },
+  });
+}`})
+	h.enable("pw")
+	h.wait("the page", func() bool { return h.Page("/plugin/pw/auth") != nil })
+	page := h.Page("/plugin/pw/auth")
+	page.View.Mount()
+	h.wait("the password input", func() bool {
+		nodes := page.View.Nodes()
+		return len(nodes) == 1 && nodes[0].Kind == "input"
+	})
+	n := page.View.Nodes()[0]
+	if !n.Password || n.Text != "Secret" || n.Handler == 0 {
+		t.Fatalf("input node = %+v, want password=true text=Secret handler!=0", n)
+	}
+}

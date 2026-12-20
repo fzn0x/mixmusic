@@ -514,6 +514,7 @@ type shell struct {
 	// they drew in, and svgs their icons.
 	mountedViews, seenViews map[*plugins.View]bool
 	pluginInputs            map[string]*string
+	seenPluginInputs        map[string]bool
 	canvasSizes             map[*plugins.Canvas][2]float32
 	cssColors               map[string]ui.Color
 	svgs                    map[string]*ui.SVG
@@ -603,7 +604,7 @@ type shell struct {
 func newShell(a *app.App, p *player.Player) *shell {
 	s := &shell{a: a, svc: a.Services(), p: p, router: ui.NewRouter("/"), loads: map[string]any{}, drafts: map[string]*draft{}, shelfScroll: map[string]*ui.ScrollState{},
 		wells: map[string]*colorWell{}, tools: map[string]*trackTool{}, listTops: map[string]float32{}, keeping: map[string]bool{}, licenseOpen: -1,
-		mountedViews: map[*plugins.View]bool{}, seenViews: map[*plugins.View]bool{}, pluginInputs: map[string]*string{},
+		mountedViews: map[*plugins.View]bool{}, seenViews: map[*plugins.View]bool{}, pluginInputs: map[string]*string{}, seenPluginInputs: map[string]bool{},
 		canvasSizes: map[*plugins.Canvas][2]float32{}, cssColors: map[string]ui.Color{}, svgs: map[string]*ui.SVG{},
 		dialogScrolls: map[string]*dialogScroll{}, shown: map[string]bool{}, showing: map[string]bool{}, missingMemos: map[string]missingMemo{}}
 	s.queueList.Selected = new(int)

@@ -61,6 +61,9 @@ type PlaybackSource struct {
 	// or the one that stood in for a stream that failed. Track is the
 	// track asked for, not a file's.
 	File bool `json:"file,omitempty"`
+	// NoCache is set when the track's source forbids keeping its audio or
+	// offline record in the offline cache.
+	NoCache bool `json:"noCache,omitempty"`
 }
 
 // Player prepares tracks for the player of the main window, controls

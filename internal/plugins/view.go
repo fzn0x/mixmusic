@@ -24,9 +24,9 @@ type Node struct {
 	// colour, 1 to 4.
 	Tone string
 	Size string // a text's: "small", "body", "subtitle" or "title"
-	// Primary is set for a filled button; On for a toggle on, and Round
-	// for a round image.
-	Primary, On, Round bool
+	// Primary is set for a filled button; On for a toggle on, Round for a
+	// round image, and Password for a masked input.
+	Primary, On, Round, Password bool
 	// Path is where a link goes; URL an image's address; Value an input's
 	// text.
 	Path, URL, Value string
@@ -311,7 +311,7 @@ func (c *converter) node(val sobek.Value) []Node {
 	case "toggle":
 		n.Text, n.On, n.Handler = str("label"), flag("on"), handler("onChange")
 	case "input":
-		n.Text, n.Value, n.Handler = str("placeholder"), str("value"), handler("onSubmit")
+		n.Text, n.Value, n.Password, n.Handler = str("placeholder"), str("value"), flag("password"), handler("onSubmit")
 	default:
 		panic(c.vm.NewTypeError(fmt.Sprintf("MixMusic shows no element of type %q", n.Kind)))
 	}

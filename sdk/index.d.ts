@@ -409,7 +409,8 @@ export interface MusicResults {
 /**
  * Where the audio of a track is: an https address, which MixMusic fetches with the headers given and plays in its
  * engine, so that the equalizer, crossfades, Even loudness, the visualizer and the offline cache work. FLAC, WAV, MP3,
- * Opus and Vorbis in Ogg, and AAC in MP4 play; audio under DRM doesn't.
+ * Opus and Vorbis in Ogg, AAC in MP4, and VOD HLS playlists (.m3u8 of fragmented MP4 or MP3 segments) play;
+ * encrypted playlists and audio under DRM don't.
  */
 export interface MusicStream {
   url: string;
@@ -419,6 +420,8 @@ export interface MusicStream {
   format?: string;
   bitrate?: number;
   sampleRate?: number;
+  /** When true, MixMusic does not keep the track's audio in the offline cache, for services whose terms forbid offline copies. */
+  noCache?: boolean;
 }
 
 /** An answer of a source of music, at once or as a promise: null for none. */
@@ -524,7 +527,7 @@ export type Element =
   | { type: "tile"; title: string; onClick?: () => void; tone?: number; caption?: string }
   | { type: "row" | "column"; children: Children; gap?: number }
   | { type: "toggle"; label: string; on: boolean; onChange?: (on: boolean) => void }
-  | { type: "input"; placeholder?: string; value?: string; onSubmit?: (text: string) => void }
+  | { type: "input"; placeholder?: string; value?: string; password?: boolean; onSubmit?: (text: string) => void }
   | { type: "image"; url: string; size?: number; round?: boolean }
   | { type: "spacer"; size: number }
   | { type: "canvas"; width?: number; height?: number; animate?: boolean; draw(ctx: Context2D, width: number, height: number): void };
@@ -799,7 +802,7 @@ export interface MixMusicAPI {
     column(children: Children, options?: { gap?: number }): Element;
     /** A switch, which shows on: onChange gets what the user chose, which shows once the view is set again. */
     toggle(label: string, on: boolean, onChange: (on: boolean) => void): Element;
-    input(options: { placeholder?: string; value?: string; onSubmit(text: string): void }): Element;
+    input(options: { placeholder?: string; value?: string; password?: boolean; onSubmit(text: string): void }): Element;
     image(url: string, options?: { size?: number; round?: boolean }): Element;
     spacer(size: number): Element;
     /** A drawing, which draw makes, at every frame while animate is set, unless the computer asks for less motion. */

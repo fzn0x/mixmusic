@@ -163,7 +163,7 @@ func (a *App) trackCacheKeys(t media.Track, now *player.Source, snap *stream.Cac
 	}
 	if t.Source.FromPlugin() {
 		_, native, err := media.ParseID(t.ID)
-		if err != nil {
+		if err != nil || a.pluginNoCache(t.Source, native) {
 			return "", ""
 		}
 		if key := pluginCacheKey(t.Source, native); snap != nil && snap.Has(key) {

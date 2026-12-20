@@ -180,7 +180,7 @@ do. `icon` is the SVG of a 24×24 icon drawn in `currentColor`.
 | `tiles([...])`, `tile(title, onClick, { tone, caption })` | blocks of the theme's four tile colours, `tone` 1 to 4 |
 | `row([...], { gap })`, `column([...], { gap })` | elements side by side, or one under the other |
 | `toggle(label, on, onChange)` | a switch: it shows `on`, and `onChange` gets what the user chose, which shows once the plugin sets it |
-| `input({ placeholder, value, onSubmit })` | a text field: `onSubmit` gets its text when the user presses Enter |
+| `input({ placeholder, value, password, onSubmit })` | a text field: `onSubmit` gets its text when the user presses Enter; `password: true` masks the text and clears it after submit |
 | `image(url, { size, round })` | artwork |
 | `spacer(size)` | room |
 | `canvas({ width, height, animate, draw })` | a drawing |
@@ -493,12 +493,15 @@ api.music.addSource({
   track as plugins see tracks, and answers the https address of its
   audio, with the `headers` to fetch it with, as the user's sign-in, and
   what Track info tells of it: `format`, `bitrate` in kbit/s and
-  `sampleRate` in Hz. FLAC, WAV, MP3, Opus and Vorbis in Ogg, and AAC in
-  MP4 play; audio under DRM can't come this way. MixMusic asks as the
-  track starts, and asks again for an address more than a minute old, as
-  a service's last minutes; it sets `Range` itself. Once the audio came
-  whole, the [offline cache](library.md#the-offline-cache) keeps it, and it
-  plays from there next, without the network or the plugin.
+  `sampleRate` in Hz. FLAC, WAV, MP3, Opus and Vorbis in Ogg, AAC in
+  MP4, and VOD HLS playlists (`.m3u8` of fragmented MP4 or MP3 segments)
+  play; encrypted playlists and audio under DRM can't come this way.
+  MixMusic asks as the track starts, and asks again for an address more
+  than a minute old, as a service's last minutes; it sets `Range` itself. Redirects stay on https when the address is https, and
+  cross-origin redirects drop sign-in headers. Once the audio came whole,
+  the [offline cache](library.md#the-offline-cache) keeps it, and it plays
+  from there next, without the network or the plugin, unless the stream
+  sets `noCache: true` for services whose terms forbid offline copies.
 - **No audio.** A source without `stream`, or whose `stream` answers
   `null` for a track, has the track play from its recording on YouTube
   Music, found by its title, artists, length and ISRC as a Spotify

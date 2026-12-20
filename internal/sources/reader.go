@@ -1,11 +1,13 @@
 package sources
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"slices"
 	"sort"
 	"strconv"
@@ -183,8 +185,14 @@ func (r *Reader) request(ctx context.Context, d *download, ready func()) (lost b
 	if err != nil {
 		return false, err
 	}
+	initialURL := req.URL
+	requireHTTPS := strings.EqualFold(initialURL.Scheme, "https")
+	var authHeaders []string
 	if r.s.Authorize != nil {
 		r.s.Authorize(req)
+		for k := range req.Header {
+			authHeaders = append(authHeaders, k)
+		}
 	}
 	r.mu.Lock()
 	from := d.at
@@ -192,15 +200,16 @@ func (r *Reader) request(ctx context.Context, d *download, ready func()) (lost b
 	if from > 0 {
 		req.Header.Set("Range", "bytes="+strconv.FormatInt(from, 10)+"-")
 	}
+	client := safeClient(r.client, initialURL, requireHTTPS, authHeaders)
 	// A download that gets no bytes for stallTimeout is given up.
 	stall := time.AfterFunc(stallTimeout, cancel)
 	defer stall.Stop()
-	res, err := r.client.Do(req)
+	res, err := client.Do(req)
 	if err != nil {
 		if stalled(ctx, stall) {
 			err = errStalled
 		}
-		return true, err
+		return !errors.Is(err, errHLS), err
 	}
 	defer res.Body.Close()
 	r.mu.Lock()
@@ -231,6 +240,36 @@ func (r *Reader) request(ctx context.Context, d *download, ready func()) (lost b
 		return false, &StatusError{Status: res.StatusCode}
 	}
 	r.mu.Unlock()
+	if from == 0 && res.StatusCode == http.StatusOK {
+		head, playlist, isHLS, perr := readHLSStart(ctx, stall, res, r.s.Format)
+		if perr != nil {
+			if stalled(ctx, stall) {
+				return true, errStalled
+			}
+			return !errors.Is(perr, errHLS), perr
+		}
+		if isHLS {
+			res.Body.Close()
+			stall.Stop()
+			r.mu.Lock()
+			r.ranges = false
+			r.size = -1
+			r.mu.Unlock()
+			return false, r.downloadHLS(ctx, d, ready, initialURL, res.Request.URL, requireHTTPS, authHeaders, playlist)
+		}
+		if len(head) > 0 {
+			r.mu.Lock()
+			if r.dl != d {
+				r.mu.Unlock()
+				return false, nil
+			}
+			r.put(0, head)
+			d.at = int64(len(head))
+			r.keepWhole()
+			r.cond.Broadcast()
+			r.mu.Unlock()
+		}
+	}
 	ready()
 	buf := make([]byte, readSize)
 	for {
@@ -474,4 +513,74 @@ func sniff(b []byte) string {
 		return "audio/mpeg"
 	}
 	return ""
+}
+
+// validScheme reports whether u has a host and an allowed scheme: https
+// only when requireHTTPS is set, else http or https.
+func validScheme(u *url.URL, requireHTTPS bool) bool {
+	if u == nil || u.Host == "" {
+		return false
+	}
+	if requireHTTPS {
+		return strings.EqualFold(u.Scheme, "https")
+	}
+	return strings.EqualFold(u.Scheme, "https") || strings.EqualFold(u.Scheme, "http")
+}
+
+// sameOrigin reports whether a and b share scheme, host, and effective port.
+func sameOrigin(a, b *url.URL) bool {
+	if a == nil || b == nil {
+		return false
+	}
+	return strings.EqualFold(a.Scheme, b.Scheme) && hostWithPort(a) == hostWithPort(b)
+}
+
+func hostWithPort(u *url.URL) string {
+	host := strings.ToLower(u.Hostname())
+	port := u.Port()
+	if port == "" {
+		switch strings.ToLower(u.Scheme) {
+		case "http":
+			port = "80"
+		case "https":
+			port = "443"
+		}
+	}
+	return host + ":" + port
+}
+
+// safeClient returns a shallow copy of base that bounds redirects, enforces
+// validScheme on every hop, and drops Authorization, Cookie, and authHeaders
+// when a redirect changes origin relative to initialURL.
+func safeClient(base *http.Client, initialURL *url.URL, requireHTTPS bool, authHeaders []string) *http.Client {
+	if base == nil {
+		base = http.DefaultClient
+	}
+	c := *base
+	prev := base.CheckRedirect
+	c.CheckRedirect = func(req *http.Request, via []*http.Request) error {
+		if !validScheme(req.URL, requireHTTPS) {
+			return fmt.Errorf("%w: redirect to %q isn't allowed", errHLS, req.URL.Scheme)
+		}
+		if !sameOrigin(req.URL, initialURL) {
+			req.Header.Del("Authorization")
+			req.Header.Del("Cookie")
+			for _, k := range authHeaders {
+				req.Header.Del(k)
+			}
+		}
+		if prev != nil {
+			return prev(req, via)
+		}
+		if len(via) >= 10 {
+			return errors.New("stopped after 10 redirects")
+		}
+		return nil
+	}
+	return &c
+}
+
+// hasEXTM3U reports whether b begins with #EXTM3U, with an optional UTF-8 BOM.
+func hasEXTM3U(b []byte) bool {
+	return bytes.HasPrefix(bytes.TrimPrefix(b, []byte("\xef\xbb\xbf")), []byte("#EXTM3U"))
 }

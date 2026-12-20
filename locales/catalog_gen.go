@@ -12874,6 +12874,42 @@ func (msgs Messages) ComputerSettingsAddFolderLabel() string {
 	return Catalog.Format(msgs.locale, "computerSettingsAddFolderLabel", nil)
 }
 
+// ComputerSettingsAddShare says "add a network folder"
+// in the language the app shows.
+//
+// Settings › Playback › Music on this computer: the button beside add a
+// folder that opens the form to add a folder of music on a WebDAV server,
+// as a NAS's, or the user's files on a Nextcloud server, which MixMusic
+// reads over the network. Lowercase, as the buttons of Settings are.
+func ComputerSettingsAddShare() string { return In(i18n.Locale()).ComputerSettingsAddShare() }
+
+// ComputerSettingsAddShare says "add a network folder"
+// in the language of msgs.
+//
+// Settings › Playback › Music on this computer: the button beside add a
+// folder that opens the form to add a folder of music on a WebDAV server,
+// as a NAS's, or the user's files on a Nextcloud server, which MixMusic
+// reads over the network. Lowercase, as the buttons of Settings are.
+func (msgs Messages) ComputerSettingsAddShare() string {
+	return Catalog.Format(msgs.locale, "computerSettingsAddShare", nil)
+}
+
+// ComputerSettingsAddShareLabel says "Add a folder of music on a WebDAV server, or your files on Nextcloud"
+// in the language the app shows.
+//
+// What a screen reader says of the add a network folder button of Settings
+// › Playback › Music on this computer.
+func ComputerSettingsAddShareLabel() string { return In(i18n.Locale()).ComputerSettingsAddShareLabel() }
+
+// ComputerSettingsAddShareLabel says "Add a folder of music on a WebDAV server, or your files on Nextcloud"
+// in the language of msgs.
+//
+// What a screen reader says of the add a network folder button of Settings
+// › Playback › Music on this computer.
+func (msgs Messages) ComputerSettingsAddShareLabel() string {
+	return Catalog.Format(msgs.locale, "computerSettingsAddShareLabel", nil)
+}
+
 // ComputerSettingsFolders says "Folders"
 // in the language the app shows.
 func ComputerSettingsFolders() string { return In(i18n.Locale()).ComputerSettingsFolders() }
@@ -12988,6 +13024,192 @@ func ComputerSettingsUnread(count int) string { return In(i18n.Locale()).Compute
 // in the language of msgs.
 func (msgs Messages) ComputerSettingsUnread(count int) string {
 	return Catalog.Format(msgs.locale, "computerSettingsUnread", map[string]any{"count": count})
+}
+
+// ComputerShareAbout says "A folder of music on a WebDAV server, as a NAS's, or your files on Nextcloud. MixMusic reads its music over the netwo…"
+// in the language the app shows.
+//
+// Settings › Playback › Music on this computer: at the top of the form
+// that adds a network folder. WebDAV and Nextcloud are names. {where} is
+// where MixMusic keeps passwords, as secretWhere says it, as "in Windows'
+// Credential Manager".
+func ComputerShareAbout(where string) string { return In(i18n.Locale()).ComputerShareAbout(where) }
+
+// ComputerShareAbout says "A folder of music on a WebDAV server, as a NAS's, or your files on Nextcloud. MixMusic reads its music over the netwo…"
+// in the language of msgs.
+//
+// Settings › Playback › Music on this computer: at the top of the form
+// that adds a network folder. WebDAV and Nextcloud are names. {where} is
+// where MixMusic keeps passwords, as secretWhere says it, as "in Windows'
+// Credential Manager".
+func (msgs Messages) ComputerShareAbout(where string) string {
+	return Catalog.Format(msgs.locale, "computerShareAbout", map[string]any{"where": where})
+}
+
+// ComputerShareAddressHint says "A WebDAV folder's address, as https://nas.example.com/dav/music, or http://192.168.1.10/dav/music on your own network…"
+// in the language the app shows.
+//
+// Settings › Playback › Music on this computer, the form that adds a
+// network folder: under the Address field. Keep the addresses as they are.
+func ComputerShareAddressHint() string { return In(i18n.Locale()).ComputerShareAddressHint() }
+
+// ComputerShareAddressHint says "A WebDAV folder's address, as https://nas.example.com/dav/music, or http://192.168.1.10/dav/music on your own network…"
+// in the language of msgs.
+//
+// Settings › Playback › Music on this computer, the form that adds a
+// network folder: under the Address field. Keep the addresses as they are.
+func (msgs Messages) ComputerShareAddressHint() string {
+	return Catalog.Format(msgs.locale, "computerShareAddressHint", nil)
+}
+
+// ComputerShareAppPassword says "For Nextcloud, make an app password in its Settings › Security, and type it here."
+// in the language the app shows.
+//
+// Settings › Playback › Music on this computer, the form that adds a
+// network folder: under the Password field. Nextcloud asks apps other than
+// its own to sign in with an app password, which its web page's Settings
+// › Security makes; name its menus as Nextcloud does in the language.
+func ComputerShareAppPassword() string { return In(i18n.Locale()).ComputerShareAppPassword() }
+
+// ComputerShareAppPassword says "For Nextcloud, make an app password in its Settings › Security, and type it here."
+// in the language of msgs.
+//
+// Settings › Playback › Music on this computer, the form that adds a
+// network folder: under the Password field. Nextcloud asks apps other than
+// its own to sign in with an app password, which its web page's Settings
+// › Security makes; name its menus as Nextcloud does in the language.
+func (msgs Messages) ComputerShareAppPassword() string {
+	return Catalog.Format(msgs.locale, "computerShareAppPassword", nil)
+}
+
+// ComputerShareChangePassword says "change password"
+// in the language the app shows.
+//
+// Settings › Playback › Music on this computer: the button of a network
+// folder that opens a field to type its password again, as when the server
+// refused it. Lowercase, as the buttons of Settings are.
+func ComputerShareChangePassword() string { return In(i18n.Locale()).ComputerShareChangePassword() }
+
+// ComputerShareChangePassword says "change password"
+// in the language of msgs.
+//
+// Settings › Playback › Music on this computer: the button of a network
+// folder that opens a field to type its password again, as when the server
+// refused it. Lowercase, as the buttons of Settings are.
+func (msgs Messages) ComputerShareChangePassword() string {
+	return Catalog.Format(msgs.locale, "computerShareChangePassword", nil)
+}
+
+// ComputerShareChangePasswordLabel says "Change the password of {share}"
+// in the language the app shows.
+//
+// What a screen reader says of the change password button of a network
+// folder in Settings › Playback › Music on this computer. {share} names
+// the folder by its server and path, as nas.example.com/music.
+func ComputerShareChangePasswordLabel(share string) string {
+	return In(i18n.Locale()).ComputerShareChangePasswordLabel(share)
+}
+
+// ComputerShareChangePasswordLabel says "Change the password of {share}"
+// in the language of msgs.
+//
+// What a screen reader says of the change password button of a network
+// folder in Settings › Playback › Music on this computer. {share} names
+// the folder by its server and path, as nas.example.com/music.
+func (msgs Messages) ComputerShareChangePasswordLabel(share string) string {
+	return Catalog.Format(msgs.locale, "computerShareChangePasswordLabel", map[string]any{"share": share})
+}
+
+// ComputerShareGone says "The server has no folder at its address now"
+// in the language the app shows.
+//
+// Why a network folder of music, a WebDAV or Nextcloud folder, can't be
+// read, in Settings › Playback › Music on this computer, followed by
+// computerSettingsProblem's sentence: the server answers, but the folder
+// isn't there. Also the line of a track of it in the queue, greyed, and why
+// it doesn't play, as a toast.
+func ComputerShareGone() string { return In(i18n.Locale()).ComputerShareGone() }
+
+// ComputerShareGone says "The server has no folder at its address now"
+// in the language of msgs.
+//
+// Why a network folder of music, a WebDAV or Nextcloud folder, can't be
+// read, in Settings › Playback › Music on this computer, followed by
+// computerSettingsProblem's sentence: the server answers, but the folder
+// isn't there. Also the line of a track of it in the queue, greyed, and why
+// it doesn't play, as a toast.
+func (msgs Messages) ComputerShareGone() string {
+	return Catalog.Format(msgs.locale, "computerShareGone", nil)
+}
+
+// ComputerShareRefused says "It refused the user name or the password"
+// in the language the app shows.
+//
+// Why a network folder of music, a WebDAV or Nextcloud folder, can't be
+// read, in Settings › Playback › Music on this computer, as {problem}
+// of computerShareRefusedProblem; also the line of a track of it in the
+// queue, greyed, and why it doesn't play, as a toast: its server refused
+// the sign-in. It is the folder's server that refused.
+func ComputerShareRefused() string { return In(i18n.Locale()).ComputerShareRefused() }
+
+// ComputerShareRefused says "It refused the user name or the password"
+// in the language of msgs.
+//
+// Why a network folder of music, a WebDAV or Nextcloud folder, can't be
+// read, in Settings › Playback › Music on this computer, as {problem}
+// of computerShareRefusedProblem; also the line of a track of it in the
+// queue, greyed, and why it doesn't play, as a toast: its server refused
+// the sign-in. It is the folder's server that refused.
+func (msgs Messages) ComputerShareRefused() string {
+	return Catalog.Format(msgs.locale, "computerShareRefused", nil)
+}
+
+// ComputerShareRefusedProblem says "{problem}. Its tracks show greyed until you change its password or rescan."
+// in the language the app shows.
+//
+// Settings › Playback › Music on this computer: the line of a network
+// folder whose server refused the user name or the password, in place of
+// computerSettingsProblem's: MixMusic doesn't ask the server again by
+// itself, so that it doesn't send the same password over and over, until
+// the user types the password again (change password) or rescans (rescan).
+// {problem} is computerShareRefused's words.
+func ComputerShareRefusedProblem(problem string) string {
+	return In(i18n.Locale()).ComputerShareRefusedProblem(problem)
+}
+
+// ComputerShareRefusedProblem says "{problem}. Its tracks show greyed until you change its password or rescan."
+// in the language of msgs.
+//
+// Settings › Playback › Music on this computer: the line of a network
+// folder whose server refused the user name or the password, in place of
+// computerSettingsProblem's: MixMusic doesn't ask the server again by
+// itself, so that it doesn't send the same password over and over, until
+// the user types the password again (change password) or rescans (rescan).
+// {problem} is computerShareRefused's words.
+func (msgs Messages) ComputerShareRefusedProblem(problem string) string {
+	return Catalog.Format(msgs.locale, "computerShareRefusedProblem", map[string]any{"problem": problem})
+}
+
+// ComputerShareUnreachable says "Can't reach the share"
+// in the language the app shows.
+//
+// Why a network folder of music, a WebDAV or Nextcloud folder, can't be
+// read, in Settings › Playback › Music on this computer, followed by
+// computerSettingsProblem's sentence; also the line of a track of it in the
+// queue, greyed, and why it doesn't play, as a toast. The share is the
+// network folder.
+func ComputerShareUnreachable() string { return In(i18n.Locale()).ComputerShareUnreachable() }
+
+// ComputerShareUnreachable says "Can't reach the share"
+// in the language of msgs.
+//
+// Why a network folder of music, a WebDAV or Nextcloud folder, can't be
+// read, in Settings › Playback › Music on this computer, followed by
+// computerSettingsProblem's sentence; also the line of a track of it in the
+// queue, greyed, and why it doesn't play, as a toast. The share is the
+// network folder.
+func (msgs Messages) ComputerShareUnreachable() string {
+	return Catalog.Format(msgs.locale, "computerShareUnreachable", nil)
 }
 
 // ComputerShowInExplorer says "Show in Explorer"
@@ -20984,6 +21206,96 @@ func ErrorProxyStatus(proxy string, status string) string {
 // port, {status} the code, as digits.
 func (msgs Messages) ErrorProxyStatus(proxy string, status string) string {
 	return Catalog.Format(msgs.locale, "errorProxyStatus", map[string]any{"proxy": proxy, "status": status})
+}
+
+// ErrorShareCertificate says "{host}'s certificate isn't one this computer trusts"
+// in the language the app shows.
+//
+// Why adding a network folder of music, of a WebDAV or Nextcloud server,
+// failed, as a toast: the server's https certificate isn't trusted by the
+// system, as a self-signed one. {host} is the server's address. It is also
+// why a network folder of music, a WebDAV or Nextcloud folder, can't be
+// read: in Settings › Playback › Music on this computer, as {problem}
+// of computerSettingsProblem, its first letter capitalised, and as the line
+// of a track of it in the queue, greyed, and why it doesn't play, as a
+// toast.
+func ErrorShareCertificate(host string) string { return In(i18n.Locale()).ErrorShareCertificate(host) }
+
+// ErrorShareCertificate says "{host}'s certificate isn't one this computer trusts"
+// in the language of msgs.
+//
+// Why adding a network folder of music, of a WebDAV or Nextcloud server,
+// failed, as a toast: the server's https certificate isn't trusted by the
+// system, as a self-signed one. {host} is the server's address. It is also
+// why a network folder of music, a WebDAV or Nextcloud folder, can't be
+// read: in Settings › Playback › Music on this computer, as {problem}
+// of computerSettingsProblem, its first letter capitalised, and as the line
+// of a track of it in the queue, greyed, and why it doesn't play, as a
+// toast.
+func (msgs Messages) ErrorShareCertificate(host string) string {
+	return Catalog.Format(msgs.locale, "errorShareCertificate", map[string]any{"host": host})
+}
+
+// ErrorShareFileMissing says "the file isn't on the share anymore"
+// in the language the app shows.
+//
+// Why a track of a network folder of music, a WebDAV or Nextcloud folder,
+// doesn't play, as a toast: the server has no such file now.
+func ErrorShareFileMissing() string { return In(i18n.Locale()).ErrorShareFileMissing() }
+
+// ErrorShareFileMissing says "the file isn't on the share anymore"
+// in the language of msgs.
+//
+// Why a track of a network folder of music, a WebDAV or Nextcloud folder,
+// doesn't play, as a toast: the server has no such file now.
+func (msgs Messages) ErrorShareFileMissing() string {
+	return Catalog.Format(msgs.locale, "errorShareFileMissing", nil)
+}
+
+// ErrorShareNotWebDAV says "{host} has no WebDAV folder at this address"
+// in the language the app shows.
+//
+// Why adding a network folder of music failed, as a toast: the server at
+// the address the user typed doesn't answer as a WebDAV server does, or has
+// no folder there. {host} is the server's address. WebDAV is a name.
+func ErrorShareNotWebDAV(host string) string { return In(i18n.Locale()).ErrorShareNotWebDAV(host) }
+
+// ErrorShareNotWebDAV says "{host} has no WebDAV folder at this address"
+// in the language of msgs.
+//
+// Why adding a network folder of music failed, as a toast: the server at
+// the address the user typed doesn't answer as a WebDAV server does, or has
+// no folder there. {host} is the server's address. WebDAV is a name.
+func (msgs Messages) ErrorShareNotWebDAV(host string) string {
+	return Catalog.Format(msgs.locale, "errorShareNotWebDAV", map[string]any{"host": host})
+}
+
+// ErrorShareRedirect says "{host} sent MixMusic to another address, which it doesn't follow with your password"
+// in the language the app shows.
+//
+// Why adding or reading a network folder of music failed, as a toast: the
+// server redirected to another server, or from https to plain http, where
+// MixMusic won't send the password. {host} is the server's address. It is
+// also why a network folder of music, a WebDAV or Nextcloud folder, can't
+// be read: in Settings › Playback › Music on this computer, as
+// {problem} of computerSettingsProblem, its first letter capitalised, and
+// as the line of a track of it in the queue, greyed, and why it doesn't
+// play, as a toast.
+func ErrorShareRedirect(host string) string { return In(i18n.Locale()).ErrorShareRedirect(host) }
+
+// ErrorShareRedirect says "{host} sent MixMusic to another address, which it doesn't follow with your password"
+// in the language of msgs.
+//
+// Why adding or reading a network folder of music failed, as a toast: the
+// server redirected to another server, or from https to plain http, where
+// MixMusic won't send the password. {host} is the server's address. It is
+// also why a network folder of music, a WebDAV or Nextcloud folder, can't
+// be read: in Settings › Playback › Music on this computer, as
+// {problem} of computerSettingsProblem, its first letter capitalised, and
+// as the line of a track of it in the queue, greyed, and why it doesn't
+// play, as a toast.
+func (msgs Messages) ErrorShareRedirect(host string) string {
+	return Catalog.Format(msgs.locale, "errorShareRedirect", map[string]any{"host": host})
 }
 
 // ErrorSpotifyInvalidSPDC says "invalid or expired Spotify sp_dc session cookie"
@@ -54215,15 +54527,27 @@ func (msgs Messages) ServerErrorPassword(name string) string {
 // ServerErrorPlain says "plain http is for a server on your local network alone, as your password would travel unencrypted: use the server's h…"
 // in the language the app shows.
 //
-// Why testing or signing in to a music server failed, as a toast: an
-// address of plain http outside the local network.
+// Why testing or signing in to a music server, or adding a network folder
+// of music, failed, as a toast: an address of plain http outside the local
+// network. It is also why a network folder of music, a WebDAV or Nextcloud
+// folder, can't be read, when its address of plain http leads outside the
+// local network: in Settings › Playback › Music on this computer, as
+// {problem} of computerSettingsProblem, its first letter capitalised, and
+// as the line of a track of it in the queue, greyed, and why it doesn't
+// play, as a toast.
 func ServerErrorPlain() string { return In(i18n.Locale()).ServerErrorPlain() }
 
 // ServerErrorPlain says "plain http is for a server on your local network alone, as your password would travel unencrypted: use the server's h…"
 // in the language of msgs.
 //
-// Why testing or signing in to a music server failed, as a toast: an
-// address of plain http outside the local network.
+// Why testing or signing in to a music server, or adding a network folder
+// of music, failed, as a toast: an address of plain http outside the local
+// network. It is also why a network folder of music, a WebDAV or Nextcloud
+// folder, can't be read, when its address of plain http leads outside the
+// local network: in Settings › Playback › Music on this computer, as
+// {problem} of computerSettingsProblem, its first letter capitalised, and
+// as the line of a track of it in the queue, greyed, and why it doesn't
+// play, as a toast.
 func (msgs Messages) ServerErrorPlain() string {
 	return Catalog.Format(msgs.locale, "serverErrorPlain", nil)
 }

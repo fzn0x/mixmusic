@@ -62,6 +62,81 @@ over. Files and folders play whatever their names hold, even names that
 aren't valid UTF-8, as on some Linux drives: MixMusic keeps their paths
 in base64, so that they name the same files after a restart.
 
+## Add a network folder
+
+A folder of music on a server, as a NAS's, can be added without your
+system mounting it: **add a network folder**, beside add a folder in
+Settings › Playback › Music on this computer, takes a WebDAV folder, or
+your files on a Nextcloud server. Type:
+
+- **Address**: the WebDAV folder's, as `https://nas.example.com/dav/music`,
+  or for Nextcloud its own address, as `https://cloud.example.com`, where
+  MixMusic finds your files at `remote.php/dav/files/<user>/`, the WebDAV
+  address Nextcloud documents, or, where you sign in by another name than
+  your user ID, as an email, at its older `remote.php/webdav/`.
+  Nextcloud's own pages, as
+  `https://cloud.example.com/index.php/apps/files`, work too.
+- **User name** and **Password**. Nextcloud asks apps other than its own
+  to sign in with an app password: make one in its Settings › Security.
+
+**Add** checks the folder first, and says why it can't read it: the
+server doesn't answer, it refuses the user name or the password, its
+certificate isn't one your computer trusts (a NAS's own, self-signed
+certificate isn't: add it to your system's trusted certificates, or use
+its address of plain http on your network), it sends MixMusic to another
+address, or it has no WebDAV folder there. Plain http works only on your
+local network, as with a [music server](music-server.md#sign-in): the
+form warns that the password travels unencrypted. Over plain http,
+MixMusic sends it only to a private address, of a local network, which
+it checks at each connection, and never through a proxy, which could
+read it. That isn't your own network alone: a device of another local
+network that answers to the server's name or address, as on a hotel's or
+a guest network, can still receive it. Use https where your server
+offers it.
+
+The folder then shows with the others, by its server and path, as
+`nas.example.com/dav/music`, with how many tracks it holds, and is read as
+a folder of this computer is: its folders listed, and of each file only
+its head and tail, where its tags, cover and length are, fetched by
+ranges, so that a scan doesn't download your music. A scan after reads
+only the files whose size, time or version (their ETag) changed. Nothing
+on the server tells MixMusic of changes, so a network folder is read again
+on the timer of **Rescan network folders**, every 15 minutes at first,
+while the network is there, and when you rescan.
+
+Its tracks play from the server, streamed into the engine as a file is
+read, seeking by ranges. A song played whole goes into the
+[offline cache](library.md#the-offline-cache), if it's an MP3, FLAC, WAV,
+M4A, Ogg or Opus file and smaller than 96 MB, as long as the server keeps
+that version of it, so it plays again, and shows, while the server
+doesn't answer. Other kinds, as AIFF or WebM, play without being kept.
+Files of 96 MB and more, as a mix in FLAC of a quarter of an hour, and
+those whose size the server doesn't tell, play a part at a time, without
+being kept. A server of your local network, as a NAS, plays while the
+internet is gone, once it answers; away from it, its tracks are passed
+over, as streams are.
+
+When the server doesn't answer, refuses the password, or its folder is
+gone, the folder's row says why, and its tracks the cache doesn't hold
+show greyed, saying so in the queue, as **Can't reach the share**, and the
+queue passes over them. Playing one looks at the server again: once it
+answers, the track plays and the folder is read again, without waiting
+for the timer. A server that refused the password isn't asked again on
+the timer, which would send the same password each time, as some servers
+count tries against your account, until you type the password again or
+rescan. **Change password** types the password again, and checks it
+before it's kept; **remove** takes the folder out of the library and
+forgets its password, as resetting the settings does, and its files stay
+on the server.
+
+A network folder's files aren't on this computer, so what works on a file
+doesn't work on them: Show in Explorer, editing their tags, writing their
+loudness, measuring it (their ReplayGain or R128 tags still count), casting
+them, exporting them, a copy of a song standing in for another, or
+playing in place of a stream that fails. A network folder is a computer's
+alone: phones and tablets read their own folder of music. SMB shares, as
+`smb://`, aren't read yet: mount them, and add the folder.
+
 ## Leave things out
 
 Settings › Playback › Music on this computer leaves out of the library

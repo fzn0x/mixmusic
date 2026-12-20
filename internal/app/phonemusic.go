@@ -186,7 +186,9 @@ func (a *App) phoneFolders() []string {
 // lets MixMusic read them.
 func (a *App) musicFolders(s settings.Settings) []string {
 	if !a.readsPhone() {
-		return s.Clean().MusicFolders
+		// The network shares are music folders of their own (#925).
+		c := s.Clean()
+		return slices.Concat(c.MusicFolders, shareRoots(c.NetworkShares))
 	}
 	if acc := a.mediaAccess(); acc != nil && !acc.Granted() {
 		return nil

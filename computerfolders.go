@@ -24,10 +24,14 @@ import (
 func folderPath(id string) string { return "/folder/" + url.PathEscape(id) }
 
 // folderWhere is where a folder is: its path under its music folder, or
-// a music folder's own path.
+// a music folder's own path; a network share's, its name, as its address
+// (#925).
 func folderWhere(f localfiles.TrackFolder) string {
-	if f.Under != "" {
+	switch {
+	case f.Under != "":
 		return f.Under
+	case localfiles.IsShare(f.Path):
+		return f.Name
 	}
 	return f.Path
 }
@@ -47,8 +51,7 @@ func (s *shell) folderTile(c *ui.Context, key string, f localfiles.TrackFolder) 
 			if m.Item(locales.PlayerShuffle()).Chosen() {
 				s.playTrackFolder(f.ID, true)
 			}
-			s.showFolderItem(m, f.Path)
-			s.loudnessTagsItem(m, f.ID, f.Name)
+			s.folderFileItems(m, f)
 		}, tileExtras{})
 	switch {
 	case play:
@@ -64,6 +67,16 @@ func (s *shell) playTrackFolder(id string, shuffle bool) {
 	if p, ok := s.svc.LocalFiles.Folder(id); ok && len(p.All) > 0 {
 		s.p.PlayAll(p.All, shuffle)
 	}
+}
+
+// folderFileItems are the items of a folder's menu that reach its files
+// on the computer: none of a network share's, which are on its server.
+func (s *shell) folderFileItems(m *ui.Menu, f localfiles.TrackFolder) {
+	if localfiles.IsShare(f.Path) {
+		return
+	}
+	s.showFolderItem(m, f.Path)
+	s.loudnessTagsItem(m, f.ID, f.Name)
 }
 
 // showFolderItem shows the folder at path in the file manager, which a
@@ -102,11 +115,8 @@ func (s *shell) folderPage(c *ui.Context, id string) {
 			play:    func() { s.p.PlayAll(p.All, false) },
 			shuffle: func() { s.shuffled(p.All) },
 		}
-		if !onPhone {
-			h.menu = func(m *ui.Menu) {
-				s.showFolderItem(m, p.Path)
-				s.loudnessTagsItem(m, p.ID, p.Name)
-			}
+		if !onPhone && !localfiles.IsShare(p.Path) {
+			h.menu = func(m *ui.Menu) { s.folderFileItems(m, p.TrackFolder) }
 		}
 		s.collectionHead(c, h)
 		if len(p.Folders) > 0 {

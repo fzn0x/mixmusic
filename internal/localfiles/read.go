@@ -50,10 +50,7 @@ func (x *Index) readFile(path string, info fs.FileInfo) (e Entry) {
 	if err != nil && !errors.Is(err, tags.ErrUnknown) {
 		return e
 	}
-	e.Title, e.Artists, e.Album, e.AlbumArtists = t.Title, t.Artists, t.Album, t.AlbumArtists
-	e.Track, e.Disc, e.Year = t.Track, t.Disc, t.Year
-	e.Explicit = t.Explicit
-	e.Gain = gainOf(t.Gain)
+	e.setTags(t)
 	if t.Picture != nil {
 		e.Art = x.keepArt(t.Picture.Data, t.Picture.MIME)
 	}
@@ -61,6 +58,14 @@ func (x *Index) readFile(path string, info fs.FileInfo) (e Entry) {
 		e.Art = x.coverBeside(path)
 	}
 	return e
+}
+
+// setTags takes in what a file's tags tell, but its cover.
+func (e *Entry) setTags(t tags.Tags) {
+	e.Title, e.Artists, e.Album, e.AlbumArtists = t.Title, t.Artists, t.Album, t.AlbumArtists
+	e.Track, e.Disc, e.Year = t.Track, t.Disc, t.Year
+	e.Explicit = t.Explicit
+	e.Gain = gainOf(t.Gain)
 }
 
 // skipReason words why the engine can't play a file.

@@ -186,7 +186,9 @@ type grouping struct {
 func group(entries map[string]Entry, saved savedLinks, factsOf func(Entry) Facts) grouping {
 	present := map[string]Entry{}
 	for p, e := range entries {
-		if e.Skipped == "" {
+		// A file of a network share is a song of its own: it plays from
+		// the share, which a copy of the computer's would stand in for.
+		if e.Skipped == "" && !IsShare(p) {
 			present[p] = e
 		}
 	}

@@ -150,6 +150,9 @@ func (a *App) openNative(ctx context.Context, rawURL string, interrupted func() 
 	if native, ok := strings.CutPrefix(u.Path, "/file/"); ok {
 		return a.openFile(native)
 	}
+	if native, ok := strings.CutPrefix(u.Path, sharePath); ok {
+		return a.openShareFile(ctx, native, interrupted)
+	}
 	if source, native, ok := sourcedOf(u.Path); ok {
 		return a.openSourced(ctx, source, native, interrupted)
 	}

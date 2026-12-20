@@ -392,7 +392,7 @@ The **On the desktop** group:
 - [Video in the mini player](desktop.md#the-video-in-the-mini-player): The mini player's cover plays the picture of music videos, and its **Video** button turns it into a [video window](desktop.md#the-video-window). Needs **Show the video of music videos**. Off at first. On an iPad it is in Appearance. Not on a phone: it has no mini player.
 - [Show what plays in the window title](desktop.md#the-window-title): the window's title names the track that plays. On at first.
 - [Show what plays on Discord](desktop.md#discord): your Discord profile shows what you listen to. On at first.
-  - Under it, **Discord application ID**, to show another application's name.
+  - Under it, **Discord application ID**, to show another application's name. A copy built from the source, with Nix or as Flathub builds it, has no application of MixMusic's, and shows nothing on Discord until you paste [your own](desktop.md#your-own-discord-application).
   - Under it, a preview of your status.
   - Under it, [what it shows](desktop.md#what-your-discord-status-shows): its activity, what comes after it, what the member list shows, its two lines, a large and a small picture with what each says as it is hovered, the time left, two buttons, and whether it stays while paused.
 - [Player around the notch](desktop.md#the-player-around-the-notch): the player around a MacBook's notch. On at first, and shown only on Macs with a notch.

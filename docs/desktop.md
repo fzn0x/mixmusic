@@ -611,8 +611,10 @@ Pausing clears it, and a live stream shows how long it has played. You
 can [choose what it shows](#what-your-discord-status-shows). Discord's
 member list says "Listening to MixMusic" at first, which you can change
 to the song's title or any text, to another activity, or to a line of the
-status. There's nothing to set up: turn it off
-with **Show what plays on Discord** in Settings › Desktop.
+status. In the release's downloads there's nothing to set up: turn it
+off with **Show what plays on Discord** in Settings › Desktop. A copy
+built elsewhere needs an application of your own first, as
+[Your own Discord application](#your-own-discord-application) tells.
 
 - **Discord application ID**, under the switch, shows the name of a Discord
   application of your own in place of MixMusic's while the name after the
@@ -629,6 +631,36 @@ with **Show what plays on Discord** in Settings › Desktop.
   Flatpak. In MixMusic's Flatpak, a Discord app that isn't a Flatpak shows
   what plays only if it was running when MixMusic started, as the
   switch's description says there.
+
+### Your own Discord application
+
+Discord names each status after a Discord application, whose ID MixMusic
+sends with what plays. Discord's
+[Developer Terms](https://support-dev.discord.com/hc/en-us/articles/8562894815383)
+keep an application's ID out of open-source code, so MixMusic's source has
+none: the release's downloads get MixMusic's own application as they are
+built, and every update of them keeps it. Copies built elsewhere have
+none, and show nothing on Discord until you paste the ID of an application
+of your own; the row under the switch says so there. Those are:
+
+- a copy built from the source, with `bun run dev`, `bun run build` or
+  `nix build`, and `nix run github:fzn0x/mixmusic`;
+- a copy built as Flathub builds it, from `packaging/flathub`;
+- the builds that CI keeps as artifacts, of pull requests and of main.
+
+To make one, free, with your Discord account:
+
+1. Open Discord's
+   [developer portal](https://discord.com/developers/applications) and
+   choose **New Application**.
+2. Name it as Discord should say after "Listening to", as "MixMusic" or a
+   name of your own, accept the terms, and create it.
+3. On its **General Information** page, copy the **Application ID**, a
+   long number.
+4. Paste it into **Discord application ID** in Settings › Desktop.
+
+It needs nothing else: no bot, no secret and no redirect. An ID you paste
+wins over MixMusic's in the release's downloads too.
 
 ### What your Discord status shows
 

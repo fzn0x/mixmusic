@@ -172,7 +172,8 @@ func TestRegistryURL(t *testing.T) {
 // the settings of earlier versions, where it was off until the user set it
 // up, unless they set it up and turned it off.
 func TestDiscordPresence(t *testing.T) {
-	if d := Default(); !d.DiscordPresence || d.DiscordApp() != DefaultDiscordAppID {
+	builtWith(t, builtApp)
+	if d := Default(); !d.DiscordPresence || d.DiscordApp() != builtApp {
 		t.Errorf("a new install shows on Discord %v, as %q", d.DiscordPresence, d.DiscordApp())
 	}
 	const own = "123456789012345678"
@@ -198,6 +199,51 @@ func TestDiscordPresence(t *testing.T) {
 	}
 	if got := (Settings{Desktop: Desktop{DiscordAppID: own}}).DiscordApp(); got != own {
 		t.Errorf("the user's application became %q", got)
+	}
+}
+
+// builtApp stands for the Discord application a release's build links in,
+// which the source never holds.
+const builtApp = "111122223333444455"
+
+// builtWith has the test run as a build that linked in the Discord
+// application id, "" for none, as -X sets DefaultDiscordAppID.
+func builtWith(t *testing.T, id string) {
+	t.Helper()
+	was := DefaultDiscordAppID
+	DefaultDiscordAppID = id
+	t.Cleanup(func() { DefaultDiscordAppID = was })
+}
+
+// TestOwnDiscordApp shows what plays as MixMusic's own Discord application
+// only in a build that linked one in: a build without it, or with a value
+// that is no ID, shows nothing until the user pastes the ID of their own,
+// which wins over the build's (#1151).
+func TestOwnDiscordApp(t *testing.T) {
+	const own = "123456789012345678"
+	for _, c := range []struct{ built, user, want string }{
+		{"", "", ""},
+		{"", own, own},
+		{builtApp, "", builtApp},
+		{builtApp, own, own},
+		{"MixMusic", "", ""},
+		{builtApp + "\n", "", ""},
+		{"12345", "", ""},
+	} {
+		builtWith(t, c.built)
+		if got := OwnDiscordApp(); c.user == "" && got != c.want {
+			t.Errorf("built with %q, MixMusic's own application is %q, not %q", c.built, got, c.want)
+		}
+		if got := (Desktop{DiscordAppID: c.user}).DiscordApp(); got != c.want {
+			t.Errorf("built with %q and the user's %q, Discord shows %q, not %q", c.built, c.user, got, c.want)
+		}
+		s := Default()
+		if err := json.Unmarshal([]byte(`{"discordAppId":"`+c.user+`"}`), &s); err != nil {
+			t.Fatal(err)
+		}
+		if got := s.Clean().DiscordApp(); got != c.want {
+			t.Errorf("built with %q, settings with the user's %q show %q, not %q", c.built, c.user, got, c.want)
+		}
 	}
 }
 

@@ -7,8 +7,17 @@ import (
 )
 
 // DefaultDiscordAppID is MixMusic's own Discord application, whose name
-// Discord shows beside what plays when the user set no other.
-const DefaultDiscordAppID = "1562074343691788378"
+// Discord shows beside what plays when the user set no other. Discord's
+// Developer Terms keep an application's ID out of open-source code, 2(d):
+// the release's builds link it in from the repository's DISCORD_APP_ID
+// secret (.github/scripts/discordapp.sh), with
+//
+//	-X github.com/fzn0x/mixmusic/internal/settings.DefaultDiscordAppID=<id>
+//
+// Others, as Flathub's, Nix's and those built from the source, have none,
+// and show what plays as an application the user pastes the ID of alone.
+// OwnDiscordApp reads it.
+var DefaultDiscordAppID string
 
 // discordIDRe matches a Discord application ID, a number.
 var discordIDRe = regexp.MustCompile(`^[0-9]{15,22}$`)
@@ -137,10 +146,11 @@ type Desktop struct {
 	DoHAddress string `json:"dohAddress"`
 	// DiscordPresence shows what plays on the user's Discord profile, as
 	// the Discord application of DiscordAppID, or MixMusic's own when it
-	// is empty.
+	// is empty: in a build without one (OwnDiscordApp), nothing shows
+	// until the user sets it.
 	DiscordPresence bool `json:"showOnDiscord"`
 	// DiscordAppID is the ID of the user's own Discord application, which
-	// DiscordPresence shows as; "" is MixMusic's.
+	// DiscordPresence shows as; "" is MixMusic's, where the build has it.
 	DiscordAppID string `json:"discordAppId"`
 	// DiscordActivity is what Discord says the user does: one of
 	// DiscordActivities, DiscordListening at first (#682).
@@ -302,5 +312,16 @@ func (d Desktop) clean() Desktop {
 }
 
 // DiscordApp returns the ID of the Discord application that shows what
-// plays: the user's, or MixMusic's own.
-func (d Desktop) DiscordApp() string { return cmp.Or(d.DiscordAppID, DefaultDiscordAppID) }
+// plays: the user's, or MixMusic's own, "" in a build without one while
+// the user set none.
+func (d Desktop) DiscordApp() string { return cmp.Or(d.DiscordAppID, OwnDiscordApp()) }
+
+// OwnDiscordApp returns the ID of MixMusic's own Discord application in
+// this build, DefaultDiscordAppID, or "" for none: a build without it, or
+// with a value that is no ID.
+func OwnDiscordApp() string {
+	if !discordIDRe.MatchString(DefaultDiscordAppID) {
+		return ""
+	}
+	return DefaultDiscordAppID
+}

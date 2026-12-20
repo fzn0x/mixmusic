@@ -126,7 +126,7 @@ Each `finish-args` entry and what it's for:
 | `--talk-name=org.freedesktop.Notifications` | The notifications of what plays, and of tracks liked from the tray or the media keys. MyGo talks to the notification server directly; reviewers may ask for the notification portal instead, which is MyGo's to adopt |
 | `--talk-name=org.kde.StatusNotifierWatcher` | The tray icon, and close to the tray |
 | `--talk-name=org.freedesktop.secrets` | The keyring, for the YouTube Music, Spotify and Last.fm sign-ins, where the desktop has no Secret portal; libsecret uses the portal where there is one |
-| `--filesystem=xdg-run/discord-ipc-0`, `xdg-run/app/com.discordapp.Discord:create`, `…DiscordCanary:create`, `xdg-run/app/dev.vencord.Vesktop:create` | Discord's socket, for showing what plays on the user's profile when they turn it on |
+| `--filesystem=xdg-run/discord-ipc-0`, `xdg-run/app/com.discordapp.Discord:create`, `…DiscordCanary:create`, `xdg-run/app/dev.vencord.Vesktop:create` | Discord's socket, for showing what plays on the user's profile when they turn it on. Flathub's build has no Discord application of MixMusic's, whose ID the release's builds take from a secret: Discord shows what plays once the user pastes the ID of their own |
 
 The MPRIS player and the Background portal need no permission.
 

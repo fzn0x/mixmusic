@@ -192,6 +192,7 @@ func TestDiscordSpeedAndQuality(t *testing.T) {
 // for the quality only while a text says {quality}; the status is told
 // again once either is found.
 func TestPresenceFindsTheArtistAndQuality(t *testing.T) {
+	builtWith(t, builtApp)
 	f := &statusDiscord{shown: make(chan *discord.Activity, 8)}
 	was := newPresenceClient
 	newPresenceClient = func(string) presenceClient { return f }

@@ -14355,8 +14355,9 @@ func (msgs Messages) DesktopSettingsDiscordAppID() string {
 // DesktopSettingsDiscordAppIDAbout says "Discord shows the name of MixMusic's application. To show another, create one in the {link} and paste its application…"
 // in the language the app shows.
 //
-// Under Settings › Desktop › Discord's application ID. {link} is
-// desktopSettingsDiscordPortal, a link to Discord's page.
+// Under Settings › Desktop › Discord's application ID, in a copy built
+// with MixMusic's own Discord application, as the release's downloads.
+// {link} is desktopSettingsDiscordPortal, a link to Discord's page.
 func DesktopSettingsDiscordAppIDAbout(link string) string {
 	return In(i18n.Locale()).DesktopSettingsDiscordAppIDAbout(link)
 }
@@ -14364,10 +14365,39 @@ func DesktopSettingsDiscordAppIDAbout(link string) string {
 // DesktopSettingsDiscordAppIDAbout says "Discord shows the name of MixMusic's application. To show another, create one in the {link} and paste its application…"
 // in the language of msgs.
 //
-// Under Settings › Desktop › Discord's application ID. {link} is
-// desktopSettingsDiscordPortal, a link to Discord's page.
+// Under Settings › Desktop › Discord's application ID, in a copy built
+// with MixMusic's own Discord application, as the release's downloads.
+// {link} is desktopSettingsDiscordPortal, a link to Discord's page.
 func (msgs Messages) DesktopSettingsDiscordAppIDAbout(link string) string {
 	return Catalog.Format(msgs.locale, "desktopSettingsDiscordAppIDAbout", map[string]any{"link": link})
+}
+
+// DesktopSettingsDiscordAppIDNeeded says "This copy of MixMusic has no Discord application of its own: Discord shows what plays as one you create in the {link}…"
+// in the language the app shows.
+//
+// Under Settings › Desktop › Discord application ID, in a copy built
+// without MixMusic's own Discord application, as Flathub's, Nix's or one
+// built from the source, before and after the user pastes the ID of an
+// application of their own, so it says nothing of whether one is pasted:
+// Discord shows what plays as that application, whose name follows
+// "Listening to". {link} is desktopSettingsDiscordPortal, a link to
+// Discord's page.
+func DesktopSettingsDiscordAppIDNeeded(link string) string {
+	return In(i18n.Locale()).DesktopSettingsDiscordAppIDNeeded(link)
+}
+
+// DesktopSettingsDiscordAppIDNeeded says "This copy of MixMusic has no Discord application of its own: Discord shows what plays as one you create in the {link}…"
+// in the language of msgs.
+//
+// Under Settings › Desktop › Discord application ID, in a copy built
+// without MixMusic's own Discord application, as Flathub's, Nix's or one
+// built from the source, before and after the user pastes the ID of an
+// application of their own, so it says nothing of whether one is pasted:
+// Discord shows what plays as that application, whose name follows
+// "Listening to". {link} is desktopSettingsDiscordPortal, a link to
+// Discord's page.
+func (msgs Messages) DesktopSettingsDiscordAppIDNeeded(link string) string {
+	return Catalog.Format(msgs.locale, "desktopSettingsDiscordAppIDNeeded", map[string]any{"link": link})
 }
 
 // DesktopSettingsDiscordPlaceholder says "MixMusic's"
@@ -14380,6 +14410,26 @@ func DesktopSettingsDiscordPlaceholder() string {
 // in the language of msgs.
 func (msgs Messages) DesktopSettingsDiscordPlaceholder() string {
 	return Catalog.Format(msgs.locale, "desktopSettingsDiscordPlaceholder", nil)
+}
+
+// DesktopSettingsDiscordPlaceholderNeeded says "Your application's ID"
+// in the language the app shows.
+//
+// What the empty Discord application ID field says in a copy built without
+// MixMusic's own Discord application: the ID of the user's own application
+// goes there.
+func DesktopSettingsDiscordPlaceholderNeeded() string {
+	return In(i18n.Locale()).DesktopSettingsDiscordPlaceholderNeeded()
+}
+
+// DesktopSettingsDiscordPlaceholderNeeded says "Your application's ID"
+// in the language of msgs.
+//
+// What the empty Discord application ID field says in a copy built without
+// MixMusic's own Discord application: the ID of the user's own application
+// goes there.
+func (msgs Messages) DesktopSettingsDiscordPlaceholderNeeded() string {
+	return Catalog.Format(msgs.locale, "desktopSettingsDiscordPlaceholderNeeded", nil)
 }
 
 // DesktopSettingsDiscordPortal says "developer portal"

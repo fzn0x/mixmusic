@@ -265,10 +265,84 @@ func (f *statusDiscord) Clear(context.Context) error {
 
 func (f *statusDiscord) Close() error { return nil }
 
+// builtApp stands for the Discord application a release's build links in,
+// which the source never holds (#1151).
+const builtApp = "111122223333444455"
+
+// builtWith has the test run as a build that linked in the Discord
+// application id, "" for none, as the release's -X does.
+func builtWith(t *testing.T, id string) {
+	t.Helper()
+	was := settings.DefaultDiscordAppID
+	settings.DefaultDiscordAppID = id
+	t.Cleanup(func() { settings.DefaultDiscordAppID = was })
+}
+
+// TestPresenceWithoutApplication tells Discord nothing in a build without
+// MixMusic's own application, as Flathub's, Nix's and those built from the
+// source, until the user pastes the ID of their own, which a release's
+// build shows as in place of its own (#1151).
+func TestPresenceWithoutApplication(t *testing.T) {
+	f := &statusDiscord{shown: make(chan *discord.Activity, 8)}
+	var dialed []string
+	was := newPresenceClient
+	newPresenceClient = func(appID string) presenceClient {
+		dialed = append(dialed, appID)
+		return f
+	}
+	t.Cleanup(func() { newPresenceClient = was })
+	p := &presence{}
+	idle := func() {
+		t.Helper()
+		for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(time.Millisecond) {
+			p.mu.Lock()
+			busy := p.busy
+			p.mu.Unlock()
+			if !busy {
+				return
+			}
+			if time.Now().After(deadline) {
+				t.Fatal("Discord's call didn't return")
+			}
+		}
+	}
+	track := statusYouTube
+	plays := NowPlaying{Track: &track, Playing: true}
+	const own = "123456789012345678"
+
+	builtWith(t, "")
+	p.update(desktop(nil), plays)
+	idle()
+	if len(dialed) != 0 || len(f.shown) != 0 {
+		t.Fatalf("a build without an application dialed %q and showed %d activities", dialed, len(f.shown))
+	}
+	p.update(desktop(func(d *settings.Desktop) { d.DiscordAppID = own }), plays)
+	idle()
+	if !slices.Equal(dialed, []string{own}) || len(f.shown) != 1 {
+		t.Fatalf("with the user's application, Discord was dialed as %q and showed %d activities", dialed, len(f.shown))
+	}
+
+	builtWith(t, builtApp)
+	p = &presence{}
+	dialed = nil
+	<-f.shown
+	p.update(desktop(nil), plays)
+	idle()
+	if !slices.Equal(dialed, []string{builtApp}) {
+		t.Errorf("a release's build dialed Discord as %q, not as its own application", dialed)
+	}
+	p.update(desktop(func(d *settings.Desktop) { d.DiscordAppID = own }), plays)
+	idle()
+	if !slices.Equal(dialed, []string{builtApp, own}) {
+		t.Errorf("a release's build with the user's application dialed Discord as %q", dialed)
+	}
+}
+
 // TestPresenceFollowsTheChoices shows the track again once what the
 // status shows is chosen otherwise, without waiting for another track: a
 // line, a switch, and keeping the track while paused.
 func TestPresenceFollowsTheChoices(t *testing.T) {
+	builtWith(t, builtApp)
 	f := &statusDiscord{shown: make(chan *discord.Activity, 8)}
 	was := newPresenceClient
 	newPresenceClient = func(string) presenceClient { return f }

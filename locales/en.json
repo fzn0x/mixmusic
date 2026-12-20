@@ -4463,7 +4463,17 @@
   "desktopSettingsDiscordAppID": "Discord application ID",
   "desktopSettingsDiscordAppIDAbout": "Discord shows the name of MixMusic's application. To show another, create one in the {link} and paste its application ID.",
   "@desktopSettingsDiscordAppIDAbout": {
-    "description": "Under Settings › Desktop › Discord's application ID. {link} is desktopSettingsDiscordPortal, a link to Discord's page.",
+    "description": "Under Settings › Desktop › Discord's application ID, in a copy built with MixMusic's own Discord application, as the release's downloads. {link} is desktopSettingsDiscordPortal, a link to Discord's page.",
+    "placeholders": {
+      "link": {
+        "type": "String",
+        "example": "developer portal"
+      }
+    }
+  },
+  "desktopSettingsDiscordAppIDNeeded": "This copy of MixMusic has no Discord application of its own: Discord shows what plays as one you create in the {link}, once you paste its application ID here.",
+  "@desktopSettingsDiscordAppIDNeeded": {
+    "description": "Under Settings › Desktop › Discord application ID, in a copy built without MixMusic's own Discord application, as Flathub's, Nix's or one built from the source, before and after the user pastes the ID of an application of their own, so it says nothing of whether one is pasted: Discord shows what plays as that application, whose name follows \"Listening to\". {link} is desktopSettingsDiscordPortal, a link to Discord's page.",
     "placeholders": {
       "link": {
         "type": "String",
@@ -4472,6 +4482,10 @@
     }
   },
   "desktopSettingsDiscordPlaceholder": "MixMusic's",
+  "desktopSettingsDiscordPlaceholderNeeded": "Your application's ID",
+  "@desktopSettingsDiscordPlaceholderNeeded": {
+    "description": "What the empty Discord application ID field says in a copy built without MixMusic's own Discord application: the ID of the user's own application goes there."
+  },
   "desktopSettingsDiscordPortal": "developer portal",
   "desktopSettingsDiscordTitle": "Show what plays on Discord",
   "desktopSettingsGroup": "On the desktop",

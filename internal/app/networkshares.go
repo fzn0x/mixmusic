@@ -32,6 +32,7 @@ import (
 
 	"github.com/egoist/mygo"
 
+	"github.com/fzn0x/mixmusic/internal/blockfile"
 	"github.com/fzn0x/mixmusic/internal/listenbrainz"
 	"github.com/fzn0x/mixmusic/internal/localfiles"
 	"github.com/fzn0x/mixmusic/internal/netdial"
@@ -146,33 +147,98 @@ type shareConn struct {
 	a     *App
 	share settings.NetworkShare
 
-	mu  sync.Mutex
-	dav *webdav.Client
+	mu sync.Mutex
+	cl shareClient
 	// lan is set once it's known whether the share's host is of the local
 	// network, as local is.
 	lan, local bool
+}
+
+// shareClient is the client of a share's server, of its kind: the index's
+// calls of a share (localfiles.Share), and Close, which ends its
+// connections.
+type shareClient interface {
+	Stat(ctx context.Context, p string) (localfiles.RemoteFile, error)
+	List(ctx context.Context, p string) ([]localfiles.RemoteFile, error)
+	Open(ctx context.Context, p string, size int64) (*blockfile.File, error)
+	Close() error
+}
+
+// davClient is the client of a WebDAV share.
+type davClient struct{ dav *webdav.Client }
+
+func (d davClient) Stat(ctx context.Context, p string) (localfiles.RemoteFile, error) {
+	it, err := d.dav.Stat(ctx, p)
+	return remoteOf(it), err
+}
+
+func (d davClient) List(ctx context.Context, p string) ([]localfiles.RemoteFile, error) {
+	items, err := d.dav.List(ctx, p)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]localfiles.RemoteFile, len(items))
+	for i, it := range items {
+		out[i] = remoteOf(it)
+	}
+	return out, nil
+}
+
+func (d davClient) Open(ctx context.Context, p string, size int64) (*blockfile.File, error) {
+	return d.dav.Open(ctx, p, size)
+}
+
+func (d davClient) Close() error {
+	d.dav.HTTP().CloseIdleConnections()
+	return nil
+}
+
+// newShareClient is the client of the share n, of its kind, signed in
+// with password.
+func (a *App) newShareClient(n settings.NetworkShare, password string) (shareClient, error) {
+	dav, err := webdav.New(n.Address, n.User, password, a.shareTransport(n.Address))
+	if err != nil {
+		return nil, err
+	}
+	return davClient{dav}, nil
 }
 
 // client is the share's client: made of its password, once the
 // credential store gives it, without one when it keeps none, which the
 // server then refuses. One of plain http dials the local network alone
 // (shareTransport).
-func (c *shareConn) client(ctx context.Context) (*webdav.Client, error) {
+func (c *shareConn) client(ctx context.Context) (shareClient, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if c.dav != nil {
-		return c.dav, nil
+	if c.cl != nil {
+		return c.cl, nil
 	}
-	kept, err := c.a.shareStore(c.share.ID).Load()
-	if err != nil && !errors.Is(err, mygo.ErrSecretNotFound) {
-		return nil, err
+	password := ""
+	if !c.share.Guest {
+		kept, err := c.a.shareStore(c.share.ID).Load()
+		if err != nil && !errors.Is(err, mygo.ErrSecretNotFound) {
+			return nil, err
+		}
+		password = kept.Password
 	}
-	dav, err := webdav.New(c.share.Address, c.share.User, kept.Password, c.a.shareTransport(c.share.Address))
+	cl, err := c.a.newShareClient(c.share, password)
 	if err != nil {
 		return nil, err
 	}
-	c.dav = dav
-	return dav, nil
+	c.cl = cl
+	return cl, nil
+}
+
+// close ends the connections of the share's client, as the share goes or
+// another connection takes its place.
+func (c *shareConn) close() {
+	c.mu.Lock()
+	cl := c.cl
+	c.cl = nil
+	c.mu.Unlock()
+	if cl != nil {
+		cl.Close()
+	}
 }
 
 // onLAN reports whether the share's host is of the local network, as a
@@ -198,45 +264,41 @@ func plainShare(address string) bool { return strings.HasPrefix(strings.ToLower(
 // The share's calls, as the index makes them (localfiles.Share).
 
 func (c *shareConn) Stat(ctx context.Context, p string) (localfiles.RemoteFile, error) {
-	dav, err := c.client(ctx)
+	cl, err := c.client(ctx)
 	if err != nil {
 		return localfiles.RemoteFile{}, err
 	}
-	it, err := dav.Stat(ctx, p)
-	return remoteOf(it), shareErr(err)
+	it, err := cl.Stat(ctx, p)
+	return it, shareErr(err)
 }
 
 func (c *shareConn) List(ctx context.Context, p string) ([]localfiles.RemoteFile, error) {
-	dav, err := c.client(ctx)
+	cl, err := c.client(ctx)
 	if err != nil {
 		return nil, err
 	}
-	items, err := dav.List(ctx, p)
+	items, err := cl.List(ctx, p)
 	if err != nil {
 		return nil, shareErr(err)
 	}
-	out := make([]localfiles.RemoteFile, len(items))
-	for i, it := range items {
-		out[i] = remoteOf(it)
-	}
-	return out, nil
+	return items, nil
 }
 
 func (c *shareConn) Open(ctx context.Context, p string, size int64) (io.ReadSeekCloser, error) {
-	dav, err := c.client(ctx)
+	cl, err := c.client(ctx)
 	if err != nil {
 		return nil, err
 	}
-	f, err := dav.Open(ctx, p, size)
+	f, err := cl.Open(ctx, p, size)
 	if err != nil {
-		return nil, err
+		return nil, shareErr(err)
 	}
 	return refusals{f}, nil
 }
 
 // refusals is a file of a share whose reads tell a refused sign-in as the
 // index knows it.
-type refusals struct{ *webdav.File }
+type refusals struct{ *blockfile.File }
 
 func (r refusals) Read(b []byte) (int, error) {
 	n, err := r.File.Read(b)
@@ -310,13 +372,20 @@ func (a *App) followShares(s settings.Settings) {
 		next[n.ID] = c
 	}
 	var gone []string
-	for id := range a.shares.conns {
+	var dropped []*shareConn
+	for id, c := range a.shares.conns {
 		if next[id] == nil {
 			gone = append(gone, id)
+		}
+		if next[id] != c {
+			dropped = append(dropped, c)
 		}
 	}
 	a.shares.conns = next
 	a.shares.mu.Unlock()
+	for _, c := range dropped {
+		c.close()
+	}
 	for _, id := range gone {
 		go (&LocalFiles{a}).ForgetShare(id)
 	}
@@ -491,16 +560,14 @@ func (l *LocalFiles) SetSharePassword(ctx context.Context, id, password string) 
 		return errors.New("no network folder of this ID")
 	}
 	n := c.share
-	u, err := url.Parse(n.Address)
+	cl, err := a.newShareClient(n, password)
 	if err != nil {
 		return err
 	}
-	dav, err := webdav.New(n.Address, n.User, password, a.shareTransport(n.Address))
+	_, err = cl.Stat(ctx, "")
+	cl.Close()
 	if err != nil {
-		return err
-	}
-	if _, err := dav.Stat(ctx, ""); err != nil {
-		return shareWords(u.Host, err)
+		return shareWords(n.Host(), err)
 	}
 	// Kept, outside the lock, as the credential store may ask the user,
 	// only while the share is still the settings': one taken out
@@ -524,6 +591,7 @@ func (l *LocalFiles) SetSharePassword(ctx context.Context, id, password string) 
 	conns[id] = &shareConn{a: a, share: n}
 	a.shares.conns = conns
 	a.shares.mu.Unlock()
+	c.close()
 	a.giveShares(conns)
 	a.scanLocalFiles(a.musicFolders(a.settings.Get()), true)
 	return nil

@@ -186,23 +186,25 @@ func (a *App) openShareFile(ctx context.Context, native string, interrupted func
 	if c == nil {
 		return nil, wordedLater("can't reach the share", locales.ComputerShareUnreachable, errShareDown)
 	}
-	dav, err := c.client(ctx)
+	cl, err := c.client(ctx)
 	if err != nil {
 		return nil, a.shareFileErr(id, err)
 	}
-	if e.Size <= 0 || stream.Long(e.Size) {
+	dc, isDAV := cl.(davClient)
+	if e.Size <= 0 || stream.Long(e.Size) || !isDAV {
 		// Too long to hold whole, as the cache doesn't keep it, or of a
 		// size the share didn't tell, which may be as long.
 		size := e.Size
 		if size <= 0 {
 			size = -1
 		}
-		f, err := dav.Open(ctx, rel, size)
+		f, err := cl.Open(ctx, rel, size)
 		if err != nil {
 			return nil, err
 		}
 		return f, nil
 	}
+	dav := dc.dav
 	u, err := dav.URL(rel)
 	if err != nil {
 		return nil, err

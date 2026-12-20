@@ -493,9 +493,6 @@ func TestSetAppID(t *testing.T) {
 
 func TestClose(t *testing.T) {
 	c, f := newFake(t)
-	if err := c.Close(); err != nil {
-		t.Fatalf("closing unconnected: %v", err)
-	}
 	done := async(func() error { return c.SetActivity(context.Background(), track("Song")) })
 	p := f.accept(t)
 	p.handshake()
@@ -511,12 +508,88 @@ func TestClose(t *testing.T) {
 	if err := c.Close(); err != nil {
 		t.Errorf("closing twice: %v", err)
 	}
-	done = async(func() error { return c.SetActivity(context.Background(), track("Song")) })
-	p = f.accept(t)
+	// A closed client connects no more: nothing would close it again.
+	if err := c.SetActivity(context.Background(), track("Song")); !errors.Is(err, errClosed) || !errors.Is(err, ErrNotRunning) || f.dials.Load() != 1 {
+		t.Errorf("after Close: err = %v, %d dials, want errClosed and 1", err, f.dials.Load())
+	}
+	if err := c.Clear(context.Background()); err != nil {
+		t.Errorf("clearing after Close: %v", err)
+	}
+
+	c, f = newFake(t)
+	if err := c.Close(); err != nil {
+		t.Fatalf("closing unconnected: %v", err)
+	}
+	if err := c.SetActivity(context.Background(), track("Song")); !errors.Is(err, errClosed) || f.dials.Load() != 0 {
+		t.Errorf("after closing unconnected: err = %v, %d dials, want errClosed and none", err, f.dials.Load())
+	}
+}
+
+// TestCloseBeforeACallReadsTheClient: a call that starts before Close, and
+// reads the client only after it, as the app's presence does when the
+// Discord switch goes off right after a track starts playing, neither
+// connects nor sets its activity. Before, it connected and showed the
+// track on the person's profile, over a connection that nothing closed.
+func TestCloseBeforeACallReadsTheClient(t *testing.T) {
+	c, f := newFake(t)
+	c.busy <- struct{}{} // the call waits here, before it reads the client
+	done := async(func() error { return c.SetActivity(context.Background(), track("Song")) })
+	if err := c.Close(); err != nil {
+		t.Fatal(err)
+	}
+	<-c.busy
+
+	select {
+	case server := <-f.conns:
+		p := &peer{t: t, conn: server}
+		p.handshake()
+		cmd := p.command()
+		wait(t, done)
+		t.Fatalf("after Close the call connected and set the activity %s", cmd.Args.Activity)
+	case err := <-done:
+		if !errors.Is(err, errClosed) {
+			t.Errorf("err = %v, want errClosed", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("the call did not return")
+	}
+	if n := f.dials.Load(); n != 0 {
+		t.Errorf("%d dials, want none", n)
+	}
+}
+
+// TestCloseWhileACallConnects: a call that Close interrupts while it
+// dials closes the connection it made, without setting its activity.
+func TestCloseWhileACallConnects(t *testing.T) {
+	c, f := newFake(t)
+	dialing, carryOn := make(chan struct{}), make(chan struct{})
+	dial := c.dial
+	c.dial = func(ctx context.Context) (io.ReadWriteCloser, error) {
+		close(dialing)
+		select {
+		case <-carryOn:
+		case <-time.After(5 * time.Second):
+		}
+		return dial(ctx)
+	}
+	done := async(func() error { return c.SetActivity(context.Background(), track("Song")) })
+	select {
+	case <-dialing:
+	case <-time.After(3 * time.Second):
+		t.Fatal("the call did not dial")
+	}
+	if err := c.Close(); err != nil {
+		t.Fatal(err)
+	}
+	close(carryOn)
+
+	p := f.accept(t)
 	p.handshake()
-	p.command()
-	if err := wait(t, done); err != nil || f.dials.Load() != 2 {
-		t.Errorf("err = %v, %d dials", err, f.dials.Load())
+	if !p.closed() {
+		t.Error("the call kept the connection it made while Close ran")
+	}
+	if err := wait(t, done); err == nil {
+		t.Error("the interrupted call succeeded")
 	}
 }
 

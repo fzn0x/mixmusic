@@ -302,12 +302,16 @@ func (s *Server) reached(mv *move, who *Member, ok bool) {
 		return
 	}
 	if !ok {
-		s.mu.Unlock()
-		if who == nil {
-			s.notMoved(mv, fmt.Errorf("this computer can't reach %s's", mv.name))
-		} else {
-			s.notMoved(mv, fmt.Errorf("%s can't reach %s's computer", who.Name, mv.name))
+		why := fmt.Errorf("this computer can't reach %s's", mv.name)
+		if who != nil {
+			why = fmt.Errorf("%s can't reach %s's computer", who.Name, mv.name)
 		}
+		// The move ends before s.mu goes: once who is out of waiting, or
+		// the host's own check is in, the last other answer would move
+		// the room.
+		s.takeMove()
+		s.mu.Unlock()
+		s.moveEnded(mv, why)
 		return
 	}
 	if len(mv.waiting) > 0 || mv.self {

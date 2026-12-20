@@ -66,9 +66,10 @@ rules keep the project healthy:
 - **The ASIO® package is GPL only.** `internal/audio/asio` translates
   Steinberg's ASIO SDK under the GPL, version 3, and takes contributions
   under it only, never under the MIT license: don't copy from it into other
-  files. Only files built for `windows && amd64 && !noasio` import it, so
-  that `GOOS=windows go vet -tags noasio ./...` builds MixMusic without it,
-  under either licence. ASIO is a registered trademark of Steinberg Media
+  files. Only files built for `windows && (amd64 || arm64) && !noasio`
+  import it, so that `GOOS=windows go vet -tags noasio ./...` and
+  `GOOS=windows GOARCH=arm64 go vet -tags noasio ./...` build MixMusic
+  without it, under either licence. ASIO is a registered trademark of Steinberg Media
   Technologies GmbH.
   <img src="docs/trademarks/ASIO-compatible-logo-Steinberg-TM-BW.svg" width="150" class="trademark" alt="The ASIO Compatible logo. ASIO is a registered trademark of Steinberg Media Technologies GmbH.">
 - **The theme contract is public.** Community themes set the tokens of

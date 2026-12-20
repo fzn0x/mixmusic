@@ -973,7 +973,7 @@ SharpJaad под [его лицензией MIT](aac/LICENSE.sharpjaad), а цв
 фильтры Web Audio в Chromium, go-mp3, jfreymuth/vorbis, kagome и данные
 Unihan: [Лицензия](docs/license.md) перечисляет каждую.
 
-Сборки MixMusic для Windows на x64 включают пакет, который
+Сборки MixMusic для Windows включают пакет, который
 распространяется только под GPL версии 3, поэтому эти сборки в целом
 распространяются под GPL версии 3: [Лицензия](docs/license.md) объясняет,
 какой это пакет и как собрать без него.

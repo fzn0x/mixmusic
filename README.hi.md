@@ -930,7 +930,7 @@ Color Utilities का पोर्ट है, [उसके Apache लाइस
 Chromium के Web Audio के फ़िल्टर, go-mp3, jfreymuth/vorbis, kagome और Unihan
 डेटा: [License](docs/license.md) हर एक को गिनाता है।
 
-x64 पर Windows के लिए MixMusic के बिल्ड में एक ऐसा पैकेज शामिल है जो केवल GPL,
+Windows के लिए MixMusic के बिल्ड में एक ऐसा पैकेज शामिल है जो केवल GPL,
 संस्करण 3 के तहत है, इसलिए ये बिल्ड पूरे के पूरे GPL, संस्करण 3 के तहत हैं:
 [License](docs/license.md) बताता है कि वह कौन सा पैकेज है, और उसके बिना कैसे
 बिल्ड करें।

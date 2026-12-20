@@ -1002,7 +1002,7 @@ Open Font License کے تحت ہیں: [Selawik کا](fonts/OFL.txt)،
 Web Audio کے فلٹرز، go-mp3، jfreymuth/vorbis، kagome اور Unihan کا ڈیٹا:
 [لائسنس](docs/license.md) ہر ایک کی فہرست دیتا ہے۔
 
-x64 پر Windows کے لیے MixMusic کے بلڈز میں ایک ایسا پیکیج شامل ہے جو صرف GPL،
+Windows کے لیے MixMusic کے بلڈز میں ایک ایسا پیکیج شامل ہے جو صرف GPL،
 ورژن 3 کے تحت ہے، اس لیے یہ بلڈز مجموعی طور پر GPL، ورژن 3 کے تحت ہیں:
 [لائسنس](docs/license.md) بتاتا ہے کہ وہ کون سا پیکیج ہے، اور اس کے بغیر بلڈ
 کیسے کریں۔

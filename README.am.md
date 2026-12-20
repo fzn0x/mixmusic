@@ -926,7 +926,7 @@ Public License፣ ስሪት 3](LICENSE-GPL) ከመረጡት ጋር ይጠቀሙ�
 go-mp3፣ jfreymuth/vorbis፣ kagome እና የUnihan ዳታ፦ [ፈቃድ](docs/license.md)
 እያንዳንዱን ይዘረዝራል።
 
-በx64 ላይ ለWindows የተሰሩት የMixMusic ግንባታዎች በGPL ስሪት 3 ብቻ ስር ያለ ጥቅል
+ለWindows የተሰሩት የMixMusic ግንባታዎች በGPL ስሪት 3 ብቻ ስር ያለ ጥቅል
 ያካትታሉ፤ ስለዚህ እነዚህ ግንባታዎች በአጠቃላይ በGPL ስሪት 3 ስር ናቸው፦
 [ፈቃድ](docs/license.md) የትኛው ጥቅል እንደሆነ እና ያለ እሱ እንዴት እንደሚገነባ
 ይናገራል።

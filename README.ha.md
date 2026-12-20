@@ -977,7 +977,7 @@ sassa suna riƙe lasisin abin da suka samo asali daga gare shi, kamar matattarun
 Web Audio na Chromium, go-mp3, jfreymuth/vorbis, kagome da bayanan Unihan:
 [Lasisi](docs/license.md) yana lissafa kowanne.
 
-Ginin MixMusic na Windows a kan x64 sun haɗa da wani kunshi da ke ƙarƙashin
+Ginin MixMusic na Windows sun haɗa da wani kunshi da ke ƙarƙashin
 GPL, sigar 3 kaɗai, don haka waɗannan ginin suna ƙarƙashin GPL, sigar 3, gaba
 ɗaya: [Lasisi](docs/license.md) yana faɗin wanne kunshi ne, da yadda ake gini
 ba tare da shi ba.

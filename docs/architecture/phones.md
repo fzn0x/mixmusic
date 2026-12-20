@@ -185,7 +185,9 @@ On a phone, MixMusic starts without what belongs to computers (#885):
   folder, and moves them with `downloads.Manager.Move`, which an eject of
   the card it moves from or to stops and takes back (`watchCardMove`);
   the settings keep the card's folder as `DownloadsFolder`, device-local
-  in backups.
+  in backups. `watchCardMove` stops the offline cache's move into or out
+  of the downloads on a card too (`System.SetCacheMerged`), which waits,
+  both ways, while the downloads are held.
 - The eject: vold, as it unmounts a card, sends SIGINT to each process
   with a file open there (`KillProcessesUsingPath`), then SIGTERM 5
   seconds later, and apps hear of the eject after it began. MyGo quits on
@@ -196,17 +198,25 @@ On a phone, MixMusic starts without what belongs to computers (#885):
   `downloads.Manager.SetAway` holds the downloads, forgets what the folder
   holds without deleting it, closes the files `Serve` and Automix's
   reader have open, and keeps what changed since its index was written
-  to write once the card is back. While the index is unknown, every file
+  to write once the card is back, only over an index this version reads:
+  a later version's stays as it is. While the index is unknown, every file
   in the folder counts as a download's, so a cache merged with them
   prunes none. A mount, a resume and the start check again (`Reach`),
   beside the main thread: a card that mounts after MixMusic started, as
-  some seconds after the phone does, brings them back. Tracks asked for,
+  some seconds after the phone does, brings them back. The main thread
+  counts each card's ejects (`cards.ejects`) and the downloads'
+  (`downloads.Manager.Aways`) as it takes in a mount, so a mount handled
+  after a newer eject, as of a USB drive that comes and goes, lifts no
+  hold: the cache's is checked under `cards.mu`, and the downloads' under
+  their own lock (`BackAfter`). Tracks asked for,
   and a pause chosen, while the card is out wait on the device
   (`downloads-waiting.json` in the data folder, `Options.Pending`), across
   a restart too, and join the card's index once it's back. On a phone, a
   folder other than its own that can't be reached is said as the SD card
   or USB drive that isn't in (`downloadsHoldCardOut`, `Status.Chosen`),
-  and an index that can't be read without its path. An automatic backup
+  its own folder that can't be reached as this device's, with no path
+  (`downloadsHoldUnreachableDevice`), and an index that can't be read
+  without its path. An automatic backup
   made while the card is out lists no downloads. iPhones and iPads have
   no card: Swift's `makeStorage` is unsupported, and no row shows. Live
   checks of the eject on a phone are still to do.

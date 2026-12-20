@@ -103,7 +103,7 @@ func (m *Manager) Reach() {
 	case unreadable != nil:
 		// Back, but its index can't be read, as Open tells it.
 		m.err = unreadable
-		m.setHold(holdFolder, true, "The downloads in "+dir+" can't be read: "+unreadable.Error(), time.Time{}, dir, unreadable.Error())
+		m.setHold(holdFolder, true, "The downloads in "+dir+" can't be read: "+unreadable.Error(), time.Time{}, unreadableArgs(dir, unreadable)...)
 		m.publish()
 		m.mu.Unlock()
 		m.tell()

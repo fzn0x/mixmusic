@@ -439,6 +439,26 @@ func TestDownloadsProblemWords(t *testing.T) {
 	}
 }
 
+// TestUnreadableProblemNoPath shows no path on a phone for an index the
+// system can't read, whose error names the file (#1401, #1440).
+func TestUnreadableProblemNoPath(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	dir := filepath.Join(t.TempDir(), "storage", "1234-ABCD", "Android", "data", "mixmusic", "files", "downloads")
+	if err := os.MkdirAll(filepath.Join(dir, "index.json"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	m := downloads.Open(dir, downloads.Options{Exists: true})
+	defer m.Close()
+	st := m.Status()
+	if len(st.HoldArgs) < 2 || !strings.Contains(st.HoldArgs[1], "storage") {
+		t.Fatalf("the index reads, or its error names no file: %+v", st)
+	}
+	onPhone = true
+	if got := downloadsProblem(st); strings.Contains(got, "storage") {
+		t.Errorf("on a phone: %q", got)
+	}
+}
+
 // TestChosenFolder tells the downloads on a card from those in the
 // device's own folder.
 func TestChosenFolder(t *testing.T) {

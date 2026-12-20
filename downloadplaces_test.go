@@ -151,6 +151,32 @@ func TestCardOutWords(t *testing.T) {
 	}
 }
 
+// TestUnreadableIndexNoPath shows no path on a phone for an index the
+// system can't read, whose error names the file (#1401, #1440).
+func TestUnreadableIndexNoPath(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	dir := filepath.Join(t.TempDir(), "storage", "1234-ABCD", "Android", "data", "mixmusic", "files", "downloads")
+	// A folder where the index is: reading it fails, as on a card that
+	// fails, with the path in the error.
+	if err := os.MkdirAll(filepath.Join(dir, "index.json"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	m := downloads.Open(dir, downloads.Options{Exists: true})
+	defer m.Close()
+	st := m.Status()
+	if len(st.HoldArgs) < 2 || !strings.Contains(st.HoldArgs[1], "storage") {
+		t.Fatalf("the index reads, or its error names no file: %+v", st)
+	}
+	onPhone = true
+	if got := downloadHold(st); strings.Contains(got, "storage") || !strings.HasPrefix(got, locales.DownloadsHoldUnreadableDevice("")) {
+		t.Errorf("on a phone: %q", got)
+	}
+	onPhone = false
+	if got := downloadHold(st); !strings.Contains(got, dir) {
+		t.Errorf("on a computer: %q", got)
+	}
+}
+
 // TestLeaveCardOut asks before new downloads go elsewhere while the card
 // the downloads are on isn't in, by the place chosen, and says where new
 // ones go, as those on the card stay (#1440).

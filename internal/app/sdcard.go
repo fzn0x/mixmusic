@@ -378,7 +378,8 @@ func (d *Downloads) MoveTo(ctx context.Context, p DownloadPlace, progress func(d
 func downloadsProblem(st downloads.Status) string {
 	if st.HoldKind == downloads.HoldFolder && len(st.HoldArgs) > 1 {
 		if onPhone {
-			return locales.DownloadsHoldUnreadableDevice(st.HoldArgs[1])
+			// The error's words without the paths of its files.
+			return locales.DownloadsHoldUnreadableDevice(st.HoldArgs[len(st.HoldArgs)-1])
 		}
 		return locales.DownloadsHoldUnreadable(st.HoldArgs[0], st.HoldArgs[1])
 	}

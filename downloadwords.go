@@ -41,7 +41,8 @@ func downloadHold(st downloads.Status) string {
 		// (#1440).
 		switch {
 		case len(st.HoldArgs) > 1 && onPhone:
-			return locales.DownloadsHoldUnreadableDevice(arg(1))
+			// The error's words without the paths of its files.
+			return locales.DownloadsHoldUnreadableDevice(arg(len(st.HoldArgs) - 1))
 		case len(st.HoldArgs) > 1:
 			return locales.DownloadsHoldUnreadable(arg(0), arg(1))
 		case onPhone && st.Chosen:

@@ -154,7 +154,8 @@ const (
 	// HoldDisk: the disk is full.
 	HoldDisk = holdDisk
 	// HoldFolder: the folder can't be reached, of HoldArgs' first; with a
-	// second, the error why its index can't be read.
+	// second, the error why its index can't be read, and a third, its
+	// words without the paths it names, for a phone, which shows none.
 	HoldFolder = holdFolder
 	// HoldFailing: downloads kept failing, for the Reason of HoldArgs'
 	// first, and the words of its second.
@@ -257,7 +258,7 @@ func Open(dir string, opts Options) *Manager {
 		m.holds[holdFolder] = hold{why: "The folder of your downloads can't be reached: " + dir, args: []string{dir}}
 	} else if idx, _, err := readIndex(dir); err != nil {
 		m.err = err
-		m.holds[holdFolder] = hold{why: "The downloads in " + dir + " can't be read: " + err.Error(), args: []string{dir, err.Error()}}
+		m.holds[holdFolder] = hold{why: "The downloads in " + dir + " can't be read: " + err.Error(), args: unreadableArgs(dir, err)}
 	} else {
 		m.idx = idx
 		if pending != nil {

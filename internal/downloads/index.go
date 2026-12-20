@@ -151,6 +151,22 @@ func readIndex(dir string) (*index, bool, error) {
 	return idx, true, nil
 }
 
+// unreadableArgs are the HoldArgs of the folder dir, whose index can't be
+// read for err: dir, err's words, and those without the paths of the
+// files it names, as the system's errors have (#1401).
+func unreadableArgs(dir string, err error) []string {
+	words := err.Error()
+	var path *fs.PathError
+	var link *os.LinkError
+	switch {
+	case errors.As(err, &path):
+		words = path.Err.Error()
+	case errors.As(err, &link):
+		words = link.Err.Error()
+	}
+	return []string{dir, err.Error(), words}
+}
+
 // fill makes the maps an index read without them.
 func (x *index) fill() {
 	if x.Tracks == nil {

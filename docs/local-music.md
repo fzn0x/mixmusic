@@ -159,11 +159,19 @@ does.
   the music that pass. Off your local network, as through a VPN, MixMusic
   reads only a server that offers SMB 3.1.1 with encryption, and it checks
   that before it sends the sign-in; otherwise the folder says
-  **doesn't offer SMB 3.1.1 with encryption**. It checks where each
-  connection goes, so a laptop taken elsewhere sends nothing unencrypted.
-- **The sign-in.** SMB signs in with NTLMv2, whose exchange anyone on the
-  network can watch, as with the computer's own client: a weak password
-  could be guessed from it, so give the share a strong one.
+  **doesn't offer SMB 3.1.1 with encryption**. It checks the address each
+  connection reaches, so a laptop taken elsewhere reads no share there
+  unencrypted.
+- **The sign-in.** SMB signs in with NTLMv2, whose exchange isn't
+  encrypted, even with a server that encrypts what follows: anyone on the
+  network can watch it, as with the computer's own client, and a weak
+  password could be guessed from it, so give the share a strong one. It
+  goes to whatever answers to the server's name: on another network, as a
+  café's or a hotel's, a device that answers to the name of your NAS, at
+  an address of that network, or one that offers SMB 3.1.1 with
+  encryption, could still receive your user name and that answer. Where
+  that matters, give the share its server's IP address on your network
+  rather than its name, read it as a guest, or reach it through a VPN.
 - **A guest.** **Sign in as a guest**, shown for an SMB address, reads a
   share that asks for no password, with no user name or password typed,
   and keeps none. A guest's connection can be neither signed nor

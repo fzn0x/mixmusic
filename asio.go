@@ -224,14 +224,32 @@ func (s *shell) asioSettings(c *ui.Context, drivers []output.ASIODriver) {
 		asioLogo(c, 88)
 		ui.Column(c).Gap(4).Grow(1).Shrink(1).MinWidth(0).MaxWidth(620).Children(func() {
 			ui.Text(c, locales.AsioNote()).FontSize(k.smallSize()).TextColor(k.muted)
-			for _, d := range drivers {
-				if d.Unavailable != nil {
-					ui.Text(c, asioUnavailable(d.Name, d.Unavailable)).FontSize(k.smallSize()).TextColor(k.muted).Opacity(asideOpacity)
-				}
+			for _, d := range asioNotes(drivers) {
+				ui.Text(c, asioUnavailable(d.Name, d.Unavailable)).FontSize(k.smallSize()).TextColor(k.muted).Opacity(asideOpacity)
 			}
 			ui.Text(c, locales.AsioTrademark()).FontSize(k.captionSize()).TextColor(k.muted)
 		})
 	})
+}
+
+// asioNotes are the drivers whose note tells why they can't play: all that
+// can't, but a driver for x64 apps only of the name of one that plays, as
+// a maker's for x64 beside its own for Arm. The list keeps that one, for
+// a driver chosen to be found.
+func asioNotes(drivers []output.ASIODriver) []output.ASIODriver {
+	plays := map[string]bool{}
+	for _, d := range drivers {
+		if d.Unavailable == nil {
+			plays[d.Name] = true
+		}
+	}
+	var out []output.ASIODriver
+	for _, d := range drivers {
+		if d.Unavailable != nil && !(errors.Is(d.Unavailable, output.ErrASIOX64) && plays[d.Name]) {
+			out = append(out, d)
+		}
+	}
+	return out
 }
 
 // asioOutputsRow picks the two outputs of the ASIO driver chosen that

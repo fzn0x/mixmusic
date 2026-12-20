@@ -172,9 +172,9 @@ type asioEntry struct {
 // whose class names a file in the 64-bit view of the registry, as server
 // tells it, plays unless usable tells why it can't; one whose class is in
 // the 32-bit view only is for 32-bit apps. Entries of no valid CLSID are
-// left out, and so is a driver for x64 apps only of the name of one that
-// plays, as a maker's for x64 beside its own for Arm. A driver's name is
-// its Description in the 64-bit view, else its key's.
+// left out. The list keeps every driver, a maker's for x64 beside its own
+// for Arm too, so that one chosen under an x64 build is found. A driver's
+// name is its Description in the 64-bit view, else its key's.
 func asioDriverList(entries []asioEntry, server func(clsid string, wow32 bool) string, usable func(file string) error) []ASIODriver {
 	// The 64-bit view first, whose names win.
 	entries = slices.Clone(entries)
@@ -207,13 +207,6 @@ func asioDriverList(entries []asioEntry, server func(clsid string, wow32 bool) s
 		}
 		out = append(out, d)
 	}
-	plays := map[string]bool{}
-	for _, d := range out {
-		if d.Unavailable == nil {
-			plays[d.Name] = true
-		}
-	}
-	out = slices.DeleteFunc(out, func(d ASIODriver) bool { return errors.Is(d.Unavailable, ErrASIOX64) && plays[d.Name] })
 	slices.SortStableFunc(out, func(a, b ASIODriver) int {
 		return cmp.Or(cmp.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name)), cmp.Compare(a.ID, b.ID))
 	})

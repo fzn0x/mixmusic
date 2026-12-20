@@ -128,6 +128,7 @@ func TestASIODriverListX64(t *testing.T) {
 	}
 	got := asioDriverList(entries, server, usable)
 	want := []ASIODriver{
+		{Device: Device{ID: "asio:" + x64, Name: "Card USB"}, Unavailable: ErrASIOX64},
 		{Device: Device{ID: "asio:" + arm, Name: "Card USB"}},
 		{Device: Device{ID: "asio:" + flex, Name: "FlexASIO"}, Unavailable: ErrASIOX64},
 		{Device: Device{ID: "asio:" + lone, Name: "Old"}, Unavailable: ErrASIOX64},

@@ -225,6 +225,34 @@ func TestASIOPairs(t *testing.T) {
 	}
 }
 
+// TestASIOChoicesX64Twin finds the x64 driver chosen beside the Arm driver
+// of its name, as the list keeps it, and notes neither it nor an x64 twin
+// unchosen (#928).
+func TestASIOChoicesX64Twin(t *testing.T) {
+	if !settings.ASIODrivers {
+		t.Skip("this build plays through no ASIO driver")
+	}
+	drivers := []output.ASIODriver{
+		{Device: output.Device{ID: "asio:{00000000-0000-0000-0000-000000000001}", Name: "Card USB"}},
+		{Device: output.Device{ID: "asio:{00000000-0000-0000-0000-000000000002}", Name: "Card USB"}, Unavailable: output.ErrASIOX64},
+		{Device: output.Device{ID: "asio:{00000000-0000-0000-0000-000000000003}", Name: "FlexASIO"}, Unavailable: output.ErrASIOX64},
+	}
+	chosen := settings.OutputDevice{ID: drivers[1].ID, Name: "Card USB"}
+	got := asioChoices(drivers, true, chosen, true)
+	for _, c := range got {
+		if c.Detail == locales.OutputChoiceNotConnected() {
+			t.Errorf("the x64 driver chosen is listed, yet %q: %+v", c.Detail, got)
+		}
+	}
+	if len(got) != 2 || !got[1].Chosen || got[0].Chosen {
+		t.Errorf("the driver chosen and the one that plays: %+v", got)
+	}
+	notes := asioNotes(drivers)
+	if len(notes) != 1 || notes[0].Name != "FlexASIO" {
+		t.Errorf("notes of the x64 twin and of FlexASIO: %+v, want FlexASIO alone", notes)
+	}
+}
+
 // TestASIOChoicesOfOneName tells apart drivers of one name by a number, as
 // devices of one name are, so that the list chooses the one picked (#928).
 func TestASIOChoicesOfOneName(t *testing.T) {

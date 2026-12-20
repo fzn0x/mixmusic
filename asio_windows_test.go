@@ -176,13 +176,15 @@ func TestASIOSettings(t *testing.T) {
 
 // TestASIOMenuNamesTheDriver names the ASIO driver chosen in the speaker
 // button's menu, which can't show the logo, by its name alone, and offers
-// no other driver there (#928).
+// no other driver there, though another plays (#928).
 func TestASIOMenuNamesTheDriver(t *testing.T) {
+	drivers := append(slices.Clone(testDrivers),
+		output.ASIODriver{Device: output.Device{ID: "asio:{00000000-0000-0000-0000-0000000000CD}", Name: "Interface"}})
 	s := newTestShellOf(t, func(o *app.Options) {
 		o.OutputDevices = func() ([]app.OutputDevice, error) {
 			return []app.OutputDevice{{ID: "hp", Name: "Headphones"}, {ID: "sp", Name: "Speakers", Default: true}}, nil
 		}
-		o.ASIODrivers = func() ([]output.ASIODriver, error) { return testDrivers, nil }
+		o.ASIODrivers = func() ([]output.ASIODriver, error) { return drivers, nil }
 	})
 	st := s.svc.Preferences.Get()
 	st.SpotifyPlayback = settings.SpotifyPlaybackMatch

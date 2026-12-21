@@ -11,7 +11,7 @@
 | **Flatpak**, Arm64 | [`.flatpak`](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-linux-arm64.flatpak), then `flatpak install ./mixmusic-{version}-linux-arm64.flatpak` |
 | **Android** 8 and later | [For every phone](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-android.apk), or smaller: [arm64-v8a](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-android-arm64-v8a.apk) for nearly every phone, [armeabi-v7a](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-android-armeabi-v7a.apk) for older ones, [x86_64](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-android-x86_64.apk) for Chromebooks |
 | **Android TV** | [For every TV](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-android-tv.apk), or smaller: [armeabi-v7a](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-android-tv-armeabi-v7a.apk) for most boxes and sticks, [arm64-v8a](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-android-tv-arm64-v8a.apk), [x86_64](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-android-tv-x86_64.apk) |
-| **iPhone and iPad** | No download yet: [build it on a Mac](https://github.com/{repo}/blob/{tag}/README.md#phones-and-tablets) with a free Apple ID |
+| **iPhone and iPad** | No download yet: [build it on a Mac](https://github.com/{repo}/blob/{tag}/docs/architecture/phones.md) with a free Apple ID |
 
 Already using MixMusic? It offers this version in Settings › About. Any Linux also takes `mixmusic-{version}-linux-<arch>.tar.gz` with [`install.sh`](https://github.com/{repo}/releases/download/{tag}/install.sh).
 

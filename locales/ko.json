@@ -355,6 +355,7 @@
   "asioStopped": "{device}이(가) 재생 또는 응답을 멈췄습니다.",
   "asioTrackInfo": "{device} 단독, ASIO 드라이버로, {format}: {how}",
   "asioTrademark": "ASIO는 Steinberg Media Technologies GmbH의 등록 상표입니다.",
+  "asioX64": "{device}은(는) x64 앱 전용이며, 이 MixMusic은 Arm용입니다. 제조사에 Arm용 드라이버가 있을 수 있습니다. x64용 MixMusic은 이 드라이버로 재생합니다.",
   "assistantsAbout": "MCP(Model Context Protocol)를 지원하는 이 컴퓨터의 AI 어시스턴트가 재생 중인 항목을 확인하고, 재생, 일시정지, 건너뛰기, 검색을 하고, 재생목록을 재생할 수 있습니다. 어시스턴트가 하는 모든 작업이 여기에 표시됩니다. 네트워크에서는 접근할 수 없습니다.",
   "assistantsCantListen": "MixMusic이 이 컴퓨터에서 AI 어시스턴트의 연결을 받을 수 없습니다: {error}",
   "assistantsCommand": "명령",

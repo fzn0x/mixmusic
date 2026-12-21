@@ -355,6 +355,7 @@
   "asioStopped": "{device} је престао да пушта или да одговара.",
   "asioTrackInfo": "{device} ексклузивно преко ASIO драјвера, на {format}: {how}",
   "asioTrademark": "ASIO је регистровани жиг компаније Steinberg Media Technologies GmbH.",
+  "asioX64": "{device} је само за x64 апликације, а овај MixMusic је за Arm. Његов произвођач можда има драјвер за Arm; MixMusic за x64 свира преко овог.",
   "assistantsAbout": "АИ асистенти на овом рачунару који говоре MCP, Model Context Protocol, могу да виде шта се пушта, да пуштају, паузирају, прескачу, претражују и пуштају ваше плејлисте. Свака ствар коју један од њих уради приказује се овде. Ништа са мреже не може да му приступи.",
   "assistantsCantListen": "MixMusic на овом рачунару не може да чека везе АИ асистената: {error}",
   "assistantsCommand": "Команда",

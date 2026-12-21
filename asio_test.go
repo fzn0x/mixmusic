@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -97,6 +98,8 @@ func TestASIOWhy(t *testing.T) {
 	}{
 		{&output.ASIOOutputs{First: 2, Outputs: 2}, locales.AsioNoOutputs(name, 3, 4) + fallback},
 		{output.ErrASIO32Bit, locales.Asio32Bit(name) + fallback},
+		{output.ErrASIOX64, locales.AsioX64(name) + fallback},
+		{fmt.Errorf("%w (HRESULT 0x800700C1)", output.ErrASIOX64), locales.AsioX64(name) + fallback},
 		{output.ErrASIOMissing, locales.AsioMissing(name) + fallback},
 		{output.ErrASIOFormat, locales.AsioFormat(name) + fallback},
 		{output.ErrASIOStalled, locales.AsioStopped(name) + fallback},
@@ -219,6 +222,34 @@ func TestASIOPairs(t *testing.T) {
 	got := asioPairs(100000, 0)
 	if len(got) != settings.MaxFirstOutput/2+1 || got[len(got)-1] != settings.MaxFirstOutput {
 		t.Errorf("a driver of 100000 outputs: %d pairs, the last from %d", len(got), got[len(got)-1])
+	}
+}
+
+// TestASIOChoicesX64Twin finds the x64 driver chosen beside the Arm driver
+// of its name, as the list keeps it, and notes neither it nor an x64 twin
+// unchosen (#928).
+func TestASIOChoicesX64Twin(t *testing.T) {
+	if !settings.ASIODrivers {
+		t.Skip("this build plays through no ASIO driver")
+	}
+	drivers := []output.ASIODriver{
+		{Device: output.Device{ID: "asio:{00000000-0000-0000-0000-000000000001}", Name: "Card USB"}},
+		{Device: output.Device{ID: "asio:{00000000-0000-0000-0000-000000000002}", Name: "Card USB"}, Unavailable: output.ErrASIOX64},
+		{Device: output.Device{ID: "asio:{00000000-0000-0000-0000-000000000003}", Name: "FlexASIO"}, Unavailable: output.ErrASIOX64},
+	}
+	chosen := settings.OutputDevice{ID: drivers[1].ID, Name: "Card USB"}
+	got := asioChoices(drivers, true, chosen, true)
+	for _, c := range got {
+		if c.Detail == locales.OutputChoiceNotConnected() {
+			t.Errorf("the x64 driver chosen is listed, yet %q: %+v", c.Detail, got)
+		}
+	}
+	if len(got) != 2 || !got[1].Chosen || got[0].Chosen {
+		t.Errorf("the driver chosen and the one that plays: %+v", got)
+	}
+	notes := asioNotes(drivers)
+	if len(notes) != 1 || notes[0].Name != "FlexASIO" {
+		t.Errorf("notes of the x64 twin and of FlexASIO: %+v, want FlexASIO alone", notes)
 	}
 }
 

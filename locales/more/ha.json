@@ -355,6 +355,7 @@
   "asioStopped": "{device} ya daina kunnawa, ko ya daina amsawa.",
   "asioTrackInfo": "{device} a keɓe ta ASIO, a {format}: {how}",
   "asioTrademark": "ASIO alamar kasuwanci ce mai rijista ta Steinberg Media Technologies GmbH.",
+  "asioX64": "{device} na manhajojin x64 ne kawai, kuma wannan MixMusic na Arm ne. Mai yin sa na iya samun direba na Arm; MixMusic na x64 yana kunnawa ta wannan.",
   "assistantsAbout": "Mataimakan AI a wannan kwamfuta da suke magana da MCP, wato Model Context Protocol, za su iya faɗin abin da ake kunnawa, kunnawa, dakatarwa, tsallakewa, bincike, da kunna jerin waƙoƙinka. Kowane abu da ɗaya ya yi yana fitowa a nan. Babu abin da ke hanyar sadarwa da zai iya isa gare shi.",
   "assistantsCantListen": "MixMusic ba zai iya sauraron mataimakan AI a wannan kwamfuta ba: {error}",
   "assistantsCommand": "Umarni",

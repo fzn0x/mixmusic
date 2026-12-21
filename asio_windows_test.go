@@ -1,4 +1,4 @@
-//go:build windows && amd64 && !noasio
+//go:build windows && (amd64 || arm64) && !noasio
 
 package main
 
@@ -261,6 +261,36 @@ func TestASIOLogoOnlyWithDrivers(t *testing.T) {
 	}
 	if !slices.Contains(tt.Texts(), locales.ExclusiveTitle()) {
 		t.Errorf("no Exclusive mode: %q", tt.Texts())
+	}
+}
+
+// TestASIOSettingsX64Only lists drivers built for x64 apps only, as
+// MixMusic for Arm finds them: Settings shows the logo, the note and why
+// each can't play, and Output device offers none (#928).
+func TestASIOSettingsX64Only(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = false
+	drivers := []output.ASIODriver{
+		{Device: output.Device{ID: "asio:{00000000-0000-0000-0000-000000008664}", Name: "FlexASIO"}, Unavailable: output.ErrASIOX64},
+		{Device: output.Device{ID: "asio:{00000000-0000-0000-0000-000000000864}", Name: "Old card"}, Unavailable: output.ErrASIOX64},
+	}
+	s := asioShell(t, func() []output.ASIODriver { return drivers })
+	tt := testerOf(t, s, 1280, 6000)
+	show(s, tt, "/settings/playback")
+	settleASIO(t, s, tt)
+	if _, ok := tt.Find(locales.AsioLogo()); !ok {
+		t.Fatalf("no ASIO Compatible logo beside the drivers: %q", tt.Texts())
+	}
+	for _, want := range []string{locales.AsioNote(), locales.AsioTrademark(), locales.AsioX64("FlexASIO"), locales.AsioX64("Old card")} {
+		if !slices.Contains(tt.Texts(), want) {
+			t.Errorf("no %q: %q", want, tt.Texts())
+		}
+	}
+	click(t, s, tt, "System default · Speakers")
+	for _, d := range drivers {
+		if tt.HasText(d.Name + " · " + locales.AsioDriver()) {
+			t.Errorf("the list offers %s, which can't play: %q", d.Name, tt.Texts())
+		}
 	}
 }
 

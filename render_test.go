@@ -167,7 +167,7 @@ func newTestShellWith(t testing.TB, set func(o *app.Options), svc func(a *app.Ap
 	// The window lists none of the output devices of the computer the tests
 	// run on, whose button would come and go with them: a test gives some.
 	opts.OutputDevices = func() ([]app.OutputDevice, error) { return nil, nil }
-	// Nor its ASIO drivers, on Windows on x64 (#928): a test gives some.
+	// Nor its ASIO drivers, on Windows (#928): a test gives some.
 	opts.ASIODrivers = func() ([]output.ASIODriver, error) { return nil, nil }
 	// Nor its browsers, which a sign-in to YouTube Music opens: a test
 	// gives some.

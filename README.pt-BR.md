@@ -976,7 +976,7 @@ partes mantêm as licenças daquilo de que derivam, como os filtros do Web
 Audio do Chromium, o go-mp3, o jfreymuth/vorbis, o kagome e os dados do
 Unihan: [Licença](docs/license.md) lista cada uma.
 
-As builds do MixMusic para Windows em x64 incluem um pacote sob a GPL,
+As builds do MixMusic para Windows incluem um pacote sob a GPL,
 versão 3 apenas, então essas builds estão sob a GPL, versão 3, como um todo:
 [Licença](docs/license.md) diz qual pacote, e como fazer a build sem ele.
 

@@ -355,6 +355,7 @@
   "asioStopped": "{device} หยุดเล่นหรือหยุดตอบสนอง",
   "asioTrackInfo": "{device} แบบเอกสิทธิ์ผ่าน ASIO ที่ {format}: {how}",
   "asioTrademark": "ASIO เป็นเครื่องหมายการค้าจดทะเบียนของ Steinberg Media Technologies GmbH",
+  "asioX64": "{device} ใช้ได้กับแอป x64 เท่านั้น และ MixMusic นี้สำหรับ Arm ผู้ผลิตอาจมีไดรเวอร์สำหรับ Arm ส่วน MixMusic สำหรับ x64 เล่นผ่านไดรเวอร์นี้ได้",
   "assistantsAbout": "ผู้ช่วย AI ในคอมพิวเตอร์เครื่องนี้ที่ใช้ MCP หรือ Model Context Protocol ได้ สามารถดูว่ากำลังเล่นอะไร เล่น หยุดชั่วคราว ข้าม ค้นหา และเล่นเพลย์ลิสต์ของคุณ ทุกสิ่งที่ผู้ช่วยทำจะแสดงที่นี่ ไม่มีสิ่งใดบนเครือข่ายเข้าถึงได้",
   "assistantsCantListen": "MixMusic รอรับการเชื่อมต่อจากผู้ช่วย AI ในคอมพิวเตอร์เครื่องนี้ไม่ได้: {error}",
   "assistantsCommand": "คำสั่ง",

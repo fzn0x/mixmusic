@@ -87,9 +87,9 @@ func (msgs Messages) AboutDescriptionDevice() string {
 // AboutDescriptionGpl says "Spotify and YouTube Music in one player, open source. This build for Windows is under the GNU GPL, version 3, as a pa…"
 // in the language the app shows.
 //
-// Under MixMusic in Settings › About, on Windows on x64, with the folder
-// that holds its data, as aboutDescription is elsewhere: the build includes
-// a part under the GPL version 3 only (the definitions of the ASIO SDK), so
+// Under MixMusic in Settings › About, on Windows, with the folder that
+// holds its data, as aboutDescription is elsewhere: the build includes a
+// part under the GPL version 3 only (the definitions of the ASIO SDK), so
 // it is under the GPL version 3 as a whole, while its other code is under
 // the MIT license or the GPL.
 func AboutDescriptionGpl(dir string) string { return In(i18n.Locale()).AboutDescriptionGpl(dir) }
@@ -97,9 +97,9 @@ func AboutDescriptionGpl(dir string) string { return In(i18n.Locale()).AboutDesc
 // AboutDescriptionGpl says "Spotify and YouTube Music in one player, open source. This build for Windows is under the GNU GPL, version 3, as a pa…"
 // in the language of msgs.
 //
-// Under MixMusic in Settings › About, on Windows on x64, with the folder
-// that holds its data, as aboutDescription is elsewhere: the build includes
-// a part under the GPL version 3 only (the definitions of the ASIO SDK), so
+// Under MixMusic in Settings › About, on Windows, with the folder that
+// holds its data, as aboutDescription is elsewhere: the build includes a
+// part under the GPL version 3 only (the definitions of the ASIO SDK), so
 // it is under the GPL version 3 as a whole, while its other code is under
 // the MIT license or the GPL.
 func (msgs Messages) AboutDescriptionGpl(dir string) string {
@@ -155,17 +155,17 @@ func (msgs Messages) AboutNoticeAac() string {
 // AboutNoticeAsio says "Steinberg's ASIO® SDK, for playing through ASIO drivers on Windows"
 // in the language the app shows.
 //
-// The name of a license in Settings › About › Licenses, on Windows on
-// x64: that of Steinberg's ASIO SDK, whose definitions MixMusic translated,
-// to play through ASIO drivers. Keep Steinberg, ASIO® and SDK as they are.
+// The name of a license in Settings › About › Licenses, on Windows:
+// that of Steinberg's ASIO SDK, whose definitions MixMusic translated, to
+// play through ASIO drivers. Keep Steinberg, ASIO® and SDK as they are.
 func AboutNoticeAsio() string { return In(i18n.Locale()).AboutNoticeAsio() }
 
 // AboutNoticeAsio says "Steinberg's ASIO® SDK, for playing through ASIO drivers on Windows"
 // in the language of msgs.
 //
-// The name of a license in Settings › About › Licenses, on Windows on
-// x64: that of Steinberg's ASIO SDK, whose definitions MixMusic translated,
-// to play through ASIO drivers. Keep Steinberg, ASIO® and SDK as they are.
+// The name of a license in Settings › About › Licenses, on Windows:
+// that of Steinberg's ASIO SDK, whose definitions MixMusic translated, to
+// play through ASIO drivers. Keep Steinberg, ASIO® and SDK as they are.
 func (msgs Messages) AboutNoticeAsio() string {
 	return Catalog.Format(msgs.locale, "aboutNoticeAsio", nil)
 }
@@ -5088,8 +5088,8 @@ func (msgs Messages) AsioFailed(device string, error string) string {
 // in the language the app shows.
 //
 // On Windows, after why the ASIO driver chosen in Output device can't play
-// (asio32Bit, asioMissing, asioNoOutputs, asioFormat, asioStopped or
-// asioFailed), under Output device, in the speaker button's menu and in
+// (asio32Bit, asioX64, asioMissing, asioNoOutputs, asioFormat, asioStopped
+// or asioFailed), under Output device, in the speaker button's menu and in
 // Track info.
 func AsioFallback() string { return In(i18n.Locale()).AsioFallback() }
 
@@ -5097,8 +5097,8 @@ func AsioFallback() string { return In(i18n.Locale()).AsioFallback() }
 // in the language of msgs.
 //
 // On Windows, after why the ASIO driver chosen in Output device can't play
-// (asio32Bit, asioMissing, asioNoOutputs, asioFormat, asioStopped or
-// asioFailed), under Output device, in the speaker button's menu and in
+// (asio32Bit, asioX64, asioMissing, asioNoOutputs, asioFormat, asioStopped
+// or asioFailed), under Output device, in the speaker button's menu and in
 // Track info.
 func (msgs Messages) AsioFallback() string {
 	return Catalog.Format(msgs.locale, "asioFallback", nil)
@@ -5334,6 +5334,34 @@ func AsioTrademark() string { return In(i18n.Locale()).AsioTrademark() }
 // Technologies GmbH as they are.
 func (msgs Messages) AsioTrademark() string {
 	return Catalog.Format(msgs.locale, "asioTrademark", nil)
+}
+
+// AsioX64 says "{device} is for x64 apps only, and this MixMusic is for Arm. Its maker may have a driver for Arm; MixMusic for x64 pl…"
+// in the language the app shows.
+//
+// On Windows on Arm, in Settings › Playback › Sound under Output
+// device, beside the ASIO Compatible logo, for an ASIO driver built for x64
+// apps only (or for Arm64EC), which MixMusic for Arm can't load; and,
+// followed by asioFallback, under Output device, in the speaker button's
+// menu and in Track info while it is chosen. MixMusic for x64 runs on Arm
+// too, by Windows' emulation, and loads such a driver. {device} is the
+// driver's name. Keep x64 and Arm as they are: they name kinds of
+// processor.
+func AsioX64(device string) string { return In(i18n.Locale()).AsioX64(device) }
+
+// AsioX64 says "{device} is for x64 apps only, and this MixMusic is for Arm. Its maker may have a driver for Arm; MixMusic for x64 pl…"
+// in the language of msgs.
+//
+// On Windows on Arm, in Settings › Playback › Sound under Output
+// device, beside the ASIO Compatible logo, for an ASIO driver built for x64
+// apps only (or for Arm64EC), which MixMusic for Arm can't load; and,
+// followed by asioFallback, under Output device, in the speaker button's
+// menu and in Track info while it is chosen. MixMusic for x64 runs on Arm
+// too, by Windows' emulation, and loads such a driver. {device} is the
+// driver's name. Keep x64 and Arm as they are: they name kinds of
+// processor.
+func (msgs Messages) AsioX64(device string) string {
+	return Catalog.Format(msgs.locale, "asioX64", map[string]any{"device": device})
 }
 
 // AssistantsAbout says "AI assistants on this computer that speak MCP, the Model Context Protocol, can tell what plays, play, pause, skip, se…"

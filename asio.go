@@ -1,11 +1,11 @@
 package main
 
-// ASIO drivers on Windows on x64 (#928), in the windows: Settings ›
-// Playback › Sound lists them after the output devices, those that can't
-// play with why, picks the pair of outputs of one with four or more, and
-// shows Steinberg's ASIO Compatible logo whenever it lists them, as
-// Steinberg's ASIO Usage Guidelines ask of every place that turns ASIO on
-// or sets it up (§1f); Settings › About shows it beside the ASIO SDK's
+// ASIO drivers on Windows, on x64 and on Arm (#928), in the windows:
+// Settings › Playback › Sound lists them after the output devices, those
+// that can't play with why, picks the pair of outputs of one with four or
+// more, and shows Steinberg's ASIO Compatible logo whenever it lists them,
+// as Steinberg's ASIO Usage Guidelines ask of every place that turns ASIO
+// on or sets it up (§1f); Settings › About shows it beside the ASIO SDK's
 // license (§1e), and Track info beside the line that names ASIO. The
 // speaker button's menu and the mini player's panel, which can't show it,
 // name the driver chosen alone, never offer one. Builds that play through
@@ -119,6 +119,8 @@ func asioUnavailable(name string, err error) string {
 	switch {
 	case errors.Is(err, output.ErrASIO32Bit):
 		return locales.Asio32Bit(name)
+	case errors.Is(err, output.ErrASIOX64):
+		return locales.AsioX64(name)
 	case errors.Is(err, output.ErrASIOMissing):
 		return locales.AsioMissing(name)
 	}
@@ -161,7 +163,7 @@ func asioWhy(name string, err error) string {
 	switch {
 	case errors.As(err, &few):
 		why = locales.AsioNoOutputs(name, few.First+1, few.First+2)
-	case errors.Is(err, output.ErrASIO32Bit), errors.Is(err, output.ErrASIOMissing):
+	case errors.Is(err, output.ErrASIO32Bit), errors.Is(err, output.ErrASIOX64), errors.Is(err, output.ErrASIOMissing):
 		why = asioUnavailable(name, err)
 	case errors.Is(err, output.ErrASIOFormat):
 		why = locales.AsioFormat(name)
@@ -222,14 +224,32 @@ func (s *shell) asioSettings(c *ui.Context, drivers []output.ASIODriver) {
 		asioLogo(c, 88)
 		ui.Column(c).Gap(4).Grow(1).Shrink(1).MinWidth(0).MaxWidth(620).Children(func() {
 			ui.Text(c, locales.AsioNote()).FontSize(k.smallSize()).TextColor(k.muted)
-			for _, d := range drivers {
-				if d.Unavailable != nil {
-					ui.Text(c, asioUnavailable(d.Name, d.Unavailable)).FontSize(k.smallSize()).TextColor(k.muted).Opacity(asideOpacity)
-				}
+			for _, d := range asioNotes(drivers) {
+				ui.Text(c, asioUnavailable(d.Name, d.Unavailable)).FontSize(k.smallSize()).TextColor(k.muted).Opacity(asideOpacity)
 			}
 			ui.Text(c, locales.AsioTrademark()).FontSize(k.captionSize()).TextColor(k.muted)
 		})
 	})
+}
+
+// asioNotes are the drivers whose note tells why they can't play: all that
+// can't, but a driver for x64 apps only of the name of one that plays, as
+// a maker's for x64 beside its own for Arm. The list keeps that one, for
+// a driver chosen to be found.
+func asioNotes(drivers []output.ASIODriver) []output.ASIODriver {
+	plays := map[string]bool{}
+	for _, d := range drivers {
+		if d.Unavailable == nil {
+			plays[d.Name] = true
+		}
+	}
+	var out []output.ASIODriver
+	for _, d := range drivers {
+		if d.Unavailable != nil && !(errors.Is(d.Unavailable, output.ErrASIOX64) && plays[d.Name]) {
+			out = append(out, d)
+		}
+	}
+	return out
 }
 
 // asioOutputsRow picks the two outputs of the ASIO driver chosen that

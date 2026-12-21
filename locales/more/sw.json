@@ -355,6 +355,7 @@
   "asioStopped": "{device} iliacha kucheza, au kujibu.",
   "asioTrackInfo": "{device} peke yake kupitia ASIO, kwa {format}: {how}",
   "asioTrademark": "ASIO ni chapa ya biashara iliyosajiliwa ya Steinberg Media Technologies GmbH.",
+  "asioX64": "{device} ni ya programu za x64 pekee, na MixMusic hii ni ya Arm. Mtengenezaji wake anaweza kuwa na kiendeshi cha Arm; MixMusic ya x64 hucheza kupitia hiki.",
   "assistantsAbout": "Wasaidizi wa AI kwenye kompyuta hii wanaotumia MCP, Model Context Protocol, wanaweza kusema kinachocheza, kucheza, kusitisha, kuruka, kutafuta, na kucheza orodha zako za kucheza. Kila kitu anachofanya msaidizi huonyeshwa hapa. Hakuna kitu kwenye mtandao kinachoweza kuifikia.",
   "assistantsCantListen": "MixMusic haiwezi kusikiliza wasaidizi wa AI kwenye kompyuta hii: {error}",
   "assistantsCommand": "Amri",

@@ -355,6 +355,7 @@
   "asioStopped": "{device} hat aufgehört zu spielen oder zu antworten.",
   "asioTrackInfo": "{device} exklusiv über ASIO, mit {format}: {how}",
   "asioTrademark": "ASIO ist eine eingetragene Marke der Steinberg Media Technologies GmbH.",
+  "asioX64": "{device} ist nur für x64-Apps, und dieses MixMusic ist für Arm. Sein Hersteller hat vielleicht einen Treiber für Arm; MixMusic für x64 spielt über diesen.",
   "assistantsAbout": "KI-Assistenten auf diesem Computer, die MCP sprechen, das Model Context Protocol, können erkennen, was läuft, wiedergeben, pausieren, überspringen, suchen und deine Playlists abspielen. Alles, was einer tut, erscheint hier. Aus dem Netzwerk ist nichts erreichbar.",
   "assistantsCantListen": "MixMusic kann auf diesem Computer nicht auf KI-Assistenten warten: {error}",
   "assistantsCommand": "Befehl",

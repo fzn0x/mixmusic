@@ -17,7 +17,7 @@ func init() { addSettings("about", 10, (*shell).mixmusicSettings) }
 // aboutDescriptionWords say what MixMusic is, and on a computer where its
 // data lives: a phone, a tablet or a TV keeps it in a folder no file
 // manager shows (#1401). A build under the GPL, version 3, as a whole, as
-// for Windows on x64 (app.Info.GPL), says so (#928).
+// for Windows (app.Info.GPL), says so (#928).
 func aboutDescriptionWords(dataDir string, gpl bool) string {
 	switch {
 	case onPhone:

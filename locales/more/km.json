@@ -355,6 +355,7 @@
   "asioStopped": "{device} បានឈប់ចាក់ ឬឈប់ឆ្លើយតប។",
   "asioTrackInfo": "{device} ជាផ្តាច់មុខ តាមរយៈ ASIO នៅ {format}៖ {how}",
   "asioTrademark": "ASIO គឺជាពាណិជ្ជសញ្ញាដែលបានចុះបញ្ជីរបស់ Steinberg Media Technologies GmbH។",
+  "asioX64": "{device} សម្រាប់តែកម្មវិធី x64 ប៉ុណ្ណោះ ហើយ MixMusic នេះសម្រាប់ Arm។ អ្នកផលិតរបស់វាប្រហែលជាមានកម្មវិធីបញ្ជាសម្រាប់ Arm; MixMusic សម្រាប់ x64 ចាក់តាមរយៈវា។",
   "assistantsAbout": "ជំនួយការ AI នៅលើកុំព្យូទ័រនេះដែលនិយាយ MCP (Model Context Protocol) អាចប្រាប់ពីអ្វីដែលកំពុងចាក់ ចាក់ ផ្អាក រំលង ស្វែងរក និងចាក់បញ្ជីចាក់របស់អ្នក។ រាល់អ្វីដែលជំនួយការធ្វើបង្ហាញនៅទីនេះ។ គ្មានអ្វីនៅលើបណ្ដាញអាចទៅដល់វាបានទេ។",
   "assistantsCantListen": "MixMusic មិនអាចស្ដាប់ជំនួយការ AI នៅលើកុំព្យូទ័រនេះបានទេ៖ {error}",
   "assistantsCommand": "ពាក្យបញ្ជា",

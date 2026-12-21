@@ -1,9 +1,10 @@
 package app
 
-// ASIO drivers on Windows on x64 (#928): the drivers the registry lists,
-// which Settings › Playback offers beside the output devices, each with
-// why it can't play where it can't, and how many outputs the driver
-// chosen has, as its output told, for the choice of its pair of outputs.
+// ASIO drivers on Windows, on x64 and on Arm (#928): the drivers the
+// registry lists, which Settings › Playback offers beside the output
+// devices, each with why it can't play where it can't, and how many
+// outputs the driver chosen has, as its output told, for the choice of its
+// pair of outputs.
 
 import (
 	"context"

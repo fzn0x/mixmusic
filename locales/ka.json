@@ -355,6 +355,7 @@
   "asioStopped": "{device}-მა შეწყვიტა დაკვრა ან პასუხი.",
   "asioTrackInfo": "{device} ექსკლუზიურად, ASIO დრაივერით, {format}: {how}",
   "asioTrademark": "ASIO არის Steinberg Media Technologies GmbH-ის რეგისტრირებული სავაჭრო ნიშანი.",
+  "asioX64": "{device} მხოლოდ x64 აპებისთვისაა, ეს MixMusic კი Arm-ისთვისაა. მის მწარმოებელს შეიძლება ჰქონდეს Arm-ის დრაივერი; x64-ის MixMusic ამით უკრავს.",
   "assistantsAbout": "ამ კომპიუტერზე არსებულ AI ასისტენტებს, რომლებიც MCP-ს (Model Context Protocol) იყენებენ, შეუძლიათ თქვან, რა უკრავს, დაუკრან, დააპაუზონ, გამოტოვონ, მოძებნონ და დაუკრან თქვენი დასაკრავი სიები. თითოეული მათი ქმედება აქ ჩანს. ქსელიდან მას ვერაფერი მიწვდება.",
   "assistantsCantListen": "MixMusic ამ კომპიუტერზე AI ასისტენტებს ვერ უსმენს: {error}",
   "assistantsCommand": "ბრძანება",

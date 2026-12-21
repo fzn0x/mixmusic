@@ -1,23 +1,23 @@
-//go:build windows && amd64 && !noasio
+//go:build windows && (amd64 || arm64) && !noasio
 
 // This file is part of MixMusic's asio package, under the GNU General Public
 // License, version 3 only (LICENSE). It translates the IASIO interface of
 // Steinberg's ASIO SDK 2.3.5, (c) 2026 Steinberg Media Technologies GmbH,
-// common/iasiodrv.h, into Go: changed for MixMusic on 2026-12-20.
+// common/iasiodrv.h, into Go: changed for MixMusic on 2026-12-20, and on
+// 2026-12-21, for Windows on Arm.
 
 package asio
 
 // The calls of IASIO's methods (iasiodrv.h:27-54), through
 // syscall.SyscallN. A driver is a C++ object: on 64-bit Windows its methods
-// take the object first, then their arguments, as any function does. Go's
-// syscalls on amd64 pass the first four arguments in both the integer and
-// the floating-point registers, so that the bits of a double in an
-// argument's slot reach a method that takes a double, as CanSampleRate and
-// SetSampleRate do: hence amd64 only. A driver writes an ASIOInt32 in the
-// low half of a return register: the results are read as int32.
+// take the object first, then their arguments, as any function does. A
+// method that takes a double, as CanSampleRate and SetSampleRate do, takes
+// it where the system passes one: callDouble puts it there, on x64
+// (driver_windows_amd64.go) and on Arm (driver_windows_arm64.go). A driver
+// writes an ASIOInt32 in the low half of a return register: the results
+// are read as int32.
 
 import (
-	"math"
 	"syscall"
 	"unsafe"
 )
@@ -131,7 +131,7 @@ func (d *Driver) BufferSize() (BufferSizes, error) {
 // CanSampleRate is canSampleRate (iasiodrv.h:41): nil when the driver plays
 // at rate, in Hz, NoClock when it doesn't.
 func (d *Driver) CanSampleRate(rate float64) error {
-	return check(d.call(d.Vtbl.CanSampleRate, uintptr(math.Float64bits(rate))))
+	return check(d.callDouble(d.Vtbl.CanSampleRate, rate))
 }
 
 // SampleRate is getSampleRate (iasiodrv.h:42): the rate the driver plays
@@ -145,7 +145,7 @@ func (d *Driver) SampleRate() (float64, error) {
 // SetSampleRate is setSampleRate (iasiodrv.h:43): the driver plays at rate,
 // in Hz.
 func (d *Driver) SetSampleRate(rate float64) error {
-	return check(d.call(d.Vtbl.SetSampleRate, uintptr(math.Float64bits(rate))))
+	return check(d.callDouble(d.Vtbl.SetSampleRate, rate))
 }
 
 // ChannelInfo is getChannelInfo (iasiodrv.h:47): what the driver tells of

@@ -1,4 +1,4 @@
-//go:build windows && amd64 && !noasio
+//go:build windows && (amd64 || arm64) && !noasio
 
 package output
 
@@ -486,6 +486,44 @@ func TestASIOFallsBackFrom32Bit(t *testing.T) {
 	}
 	if _, _, _, _, creates, _ := f.snapshot(); creates != 0 {
 		t.Errorf("the driver was loaded %d times", creates)
+	}
+}
+
+// TestASIOFallsBackFromX64 has CoCreateInstance fail with
+// ERROR_BAD_EXE_FORMAT, as for a driver's file of another machine that the
+// list didn't tell of: on Arm the driver is for x64 apps only; on x64, the
+// load failed, as for any other error.
+func TestASIOFallsBackFromX64(t *testing.T) {
+	arch := asioArch
+	t.Cleanup(func() { asioArch = arch })
+	for _, c := range []struct {
+		arch string
+		x64  bool
+	}{{"arm64", true}, {"amd64", false}} {
+		t.Run(c.arch, func(t *testing.T) {
+			asioArch = c.arch
+			f := newFakeASIO()
+			goroutines := runtime.NumGoroutine()
+			told := &counted{}
+			useFake(t, f, told.fallback)
+			asioCreate = func(*guid) (*asio.Driver, error) { return nil, hresult(eBadExeFormat) }
+			s, err := Open(Options{Render: told.render, Device: asioPrefix + fakeCLSID})
+			if err != nil {
+				t.Fatal(err)
+			}
+			s.Stop()
+			checkClean(t, f, goroutines)
+			_, _, reasons := told.told()
+			if len(reasons) != 1 {
+				t.Fatalf("reasons %v", reasons)
+			}
+			if x64 := errors.Is(reasons[0], ErrASIOX64); x64 != c.x64 {
+				t.Errorf("reason %v: ErrASIOX64 %v, want %v", reasons[0], x64, c.x64)
+			}
+			if !errors.Is(reasons[0], hresult(eBadExeFormat)) {
+				t.Errorf("reason %v doesn't wrap CoCreateInstance's error", reasons[0])
+			}
+		})
 	}
 }
 

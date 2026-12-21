@@ -939,7 +939,7 @@ Material Color Utilities-এর পোর্ট, [এর Apache লাইসে�
 Audio-র ফিল্টার, go-mp3, jfreymuth/vorbis, kagome ও Unihan ডেটা:
 [License](docs/license.md) প্রতিটির তালিকা দেয়।
 
-x64-এ Windows-এর জন্য MixMusic-এর বিল্ডে এমন একটি প্যাকেজ আছে যা শুধু GPL,
+Windows-এর জন্য MixMusic-এর বিল্ডে এমন একটি প্যাকেজ আছে যা শুধু GPL,
 সংস্করণ 3-এর অধীনে, তাই এই বিল্ডগুলো সামগ্রিকভাবে GPL, সংস্করণ 3-এর অধীনে:
 [License](docs/license.md) জানায় কোন প্যাকেজ, আর সেটি ছাড়া কীভাবে বিল্ড করতে
 হয়।

@@ -1,7 +1,7 @@
 # License
 <!-- docs: group=project order=30 -->
 
-MixMusic is free and open source, under the MIT license or the GNU GPL version 3, whichever you choose; its builds for Windows on x64 are under the GPL version 3. Here is what that means, and what else it includes.
+MixMusic is free and open source, under the MIT license or the GNU GPL version 3, whichever you choose; its builds for Windows are under the GPL version 3. Here is what that means, and what else it includes.
 
 MixMusic's own code is dual-licensed: use it under the
 [MIT license](../LICENSE-MIT) or under the
@@ -43,14 +43,14 @@ choice, with the licences of the code they derive from, below.
 
 <img src="trademarks/ASIO-compatible-logo-Steinberg-TM-BW.svg" width="150" class="trademark" alt="The ASIO Compatible logo. ASIO is a registered trademark of Steinberg Media Technologies GmbH.">
 
-MixMusic's builds for Windows on x64 include `internal/audio/asio`, a
-package that translates definitions of Steinberg's ASIO® SDK 2.3.5 into
-Go, to play through ASIO drivers. Steinberg licenses the SDK under its own
+MixMusic's builds for Windows, on x64 and on Arm, include
+`internal/audio/asio`, a package that translates definitions of
+Steinberg's ASIO® SDK 2.3.5 into Go, to play through ASIO drivers. Steinberg licenses the SDK under its own
 ASIO License, or under the GPL, version 3. MixMusic takes the GPL, so the
 package is under the GPL, version 3 only, never the MIT license, as
 [its notice](../internal/audio/asio/LICENSE) says.
 
-- **The builds for Windows on x64** are under the GPL, version 3, as a
+- **The builds for Windows** are under the GPL, version 3, as a
   whole: what you share of them comes with its source code, this
   repository at the release's tag, under the GPL too.
 - **The source code** stays under both licences but for that package: you
@@ -58,9 +58,8 @@ package is under the GPL, version 3 only, never the MIT license, as
 - **Without the package.** Building with the `noasio` tag, as
   `go build -tags noasio` or `GOFLAGS=-tags=noasio bun run build` do,
   leaves it out. Such a build plays on no ASIO driver, and comes under
-  either licence, as the builds for Windows on Arm do, which don't include
-  it yet, and those for macOS, Linux, Android, iPhone and iPad, which never
-  do.
+  either licence, as the builds for macOS, Linux, Android, iPhone and iPad
+  do, which never include it.
 
 ## Parts with licences of their own
 
@@ -70,7 +69,7 @@ package is under the GPL, version 3 only, never the MIT license, as
 | The AAC decoder, `aac` | derived from SharpJaad, the C# port of JAAD, whose authors placed it in the public domain | MIT | [aac/LICENSE.sharpjaad](../aac/LICENSE.sharpjaad) |
 | The equalizer's filters, the compressor and the analyser, in `internal/audio` | ports of Blink's biquad, DynamicsCompressor and AnalyserNode, of Chromium | Blink's BSD licenses | [internal/audio/LICENSE.blink](../internal/audio/LICENSE.blink) |
 | The definitions of ASIO, in `internal/audio/asio` | what a host needs of Steinberg's ASIO SDK 2.3.5, translated into Go | the GPL, version 3 only, under which Steinberg licenses the SDK | [LICENSE](../internal/audio/asio/LICENSE), [LICENSE.asiosdk](../internal/audio/asio/LICENSE.asiosdk) |
-| The ASIO Compatible logo, in `docs/trademarks` | Steinberg's artwork, from the ASIO SDK, as it is, which these pages show, and the builds for Windows on x64 too, where ASIO is set up | none of MixMusic's: Steinberg's trademark, shown as its ASIO Usage Guidelines, in the SDK, ask | [the ASIO SDK](https://www.steinberg.net/asiosdk) |
+| The ASIO Compatible logo, in `docs/trademarks` | Steinberg's artwork, from the ASIO SDK, as it is, which these pages show, and the builds for Windows too, where ASIO is set up | none of MixMusic's: Steinberg's trademark, shown as its ASIO Usage Guidelines, in the SDK, ask | [the ASIO SDK](https://www.steinberg.net/asiosdk) |
 | The colours of the Material themes, `internal/hct` | a port of Material Color Utilities, by Google | Apache 2.0 | [internal/hct/LICENSE.material-color-utilities](../internal/hct/LICENSE.material-color-utilities) |
 | The readings of Chinese, built in | made from the Unihan database of Unicode, and from mozillazg's pinyin-data and phrase-pinyin-data | the Unicode License v3, and MIT | [LICENSE.unicode](../internal/romanize/LICENSE.unicode), [LICENSE.pinyin-data](../internal/romanize/LICENSE.pinyin-data), [LICENSE.phrase-pinyin-data](../internal/romanize/LICENSE.phrase-pinyin-data) |
 | kagome, which reads kanji for romaji | a Go module, by ikawaha | MIT | [internal/romaji/LICENSE.kagome](../internal/romaji/LICENSE.kagome) |

@@ -355,6 +355,7 @@
   "asioStopped": "{device} הפסיק לנגן, או הפסיק להגיב.",
   "asioTrackInfo": "{device} באופן בלעדי דרך ASIO, ב-{format}: {how}",
   "asioTrademark": "ASIO הוא סימן מסחרי רשום של Steinberg Media Technologies GmbH.",
+  "asioX64": "{device} מיועד לאפליקציות x64 בלבד, ו-MixMusic הזו מיועדת ל-Arm. ייתכן שליצרן יש מנהל התקן ל-Arm; MixMusic ל-x64 מנגנת דרכו.",
   "assistantsAbout": "עוזרי בינה מלאכותית במחשב הזה שמדברים MCP, ה-Model Context Protocol, יכולים לדעת מה מושמע, להשמיע, להשהות, לדלג, לחפש ולהשמיע את רשימות ההשמעה שלך. כל פעולה שעוזר מבצע מוצגת כאן. שום דבר ברשת לא יכול להגיע אליו.",
   "assistantsCantListen": "MixMusic לא יכולה להאזין לעוזרי בינה מלאכותית במחשב הזה: {error}",
   "assistantsCommand": "פקודה",

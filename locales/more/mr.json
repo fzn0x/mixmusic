@@ -355,6 +355,7 @@
   "asioStopped": "{device} ने वाजवणे किंवा प्रतिसाद देणे थांबवले.",
   "asioTrackInfo": "{device} एक्स्क्लुझिव्हपणे, ASIO द्वारे, {format} वर: {how}",
   "asioTrademark": "ASIO हे Steinberg Media Technologies GmbH चे नोंदणीकृत ट्रेडमार्क आहे.",
+  "asioX64": "{device} फक्त x64 ॲप्ससाठी आहे, आणि हे MixMusic Arm साठी आहे. त्याच्या निर्मात्याकडे Arm साठी ड्रायव्हर असू शकतो; x64 साठीचे MixMusic याद्वारे वाजवते.",
   "assistantsAbout": "या संगणकावरील MCP, म्हणजे Model Context Protocol, बोलणारे AI सहाय्यक काय वाजत आहे ते सांगू शकतात, प्ले, पॉझ, वगळू, शोधू शकतात, आणि तुमच्या प्लेलिस्ट प्ले करू शकतात. सहाय्यक करत असलेली प्रत्येक गोष्ट येथे दिसते. नेटवर्कवरील काहीही त्यापर्यंत पोहोचू शकत नाही.",
   "assistantsCantListen": "MixMusic या संगणकावर AI सहाय्यकांची वाट पाहू शकत नाही: {error}",
   "assistantsCommand": "कमांड",

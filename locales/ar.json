@@ -355,6 +355,7 @@
   "asioStopped": "توقّف {device} عن التشغيل أو عن الاستجابة.",
   "asioTrackInfo": "{device} حصريًا عبر ASIO، بدقة {format}: {how}",
   "asioTrademark": "ASIO علامة تجارية مسجّلة لشركة Steinberg Media Technologies GmbH.",
+  "asioX64": "{device} مخصّص لتطبيقات x64 فقط، وهذا الإصدار من MixMusic مخصّص لـArm. قد يوفّر صانعه برنامج تشغيل لـArm، وإصدار MixMusic لـx64 يشغّل عبر هذا البرنامج.",
   "assistantsAbout": "يمكن لمساعدي الذكاء الاصطناعي على هذا الكمبيوتر الذين يدعمون MCP، أي Model Context Protocol، معرفة ما يُشغَّل، والتشغيل والإيقاف المؤقت والتخطي والبحث، وتشغيل قوائم التشغيل الخاصة بك. كل ما يفعله أحدهم يظهر هنا. ولا شيء على الشبكة يمكنه الوصول إليه.",
   "assistantsCantListen": "لا يستطيع MixMusic انتظار اتصال مساعدي الذكاء الاصطناعي على هذا الكمبيوتر: {error}",
   "assistantsCommand": "الأمر",

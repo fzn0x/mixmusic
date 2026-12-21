@@ -1,4 +1,4 @@
-//go:build !(windows && amd64) || noasio
+//go:build !(windows && (amd64 || arm64)) || noasio
 
 package main
 
@@ -13,10 +13,10 @@ import (
 )
 
 // TestASIOHiddenElsewhere shows nothing of ASIO in a build that plays
-// through no ASIO driver, on Windows on Arm, with -tags noasio and on other
-// systems, whatever the registry lists: no driver offered, no logo, no
-// trademark; a driver's ID chosen, as from another build, is a device that
-// isn't connected (#928).
+// through no ASIO driver, with -tags noasio and on other systems, whatever
+// the registry lists: no driver offered, no logo, no trademark; a driver's
+// ID chosen, as from another build, is a device that isn't connected
+// (#928).
 func TestASIOHiddenElsewhere(t *testing.T) {
 	defer func(was bool) { onPhone = was }(onPhone)
 	onPhone = false

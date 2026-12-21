@@ -4,16 +4,21 @@ package output
 // plays through it, as exclusive mode does through WASAPI: at the track's
 // rate where the driver takes it, in the driver's own format, else on the
 // default device, saying why. asio_windows.go hosts the driver, on Windows
-// x64 unless built with -tags noasio, as it uses internal/audio/asio, which
-// is under the GPL, version 3 only. What the host does apart from the
-// system's calls runs on every system, so that tests run it: the drivers
-// the registry lists, here, the buffers, in asio_ring.go, and the samples,
-// packed a channel at a time, in exclusive.go.
+// on x64 and on Arm unless built with -tags noasio, as it uses
+// internal/audio/asio, which is under the GPL, version 3 only. What the
+// host does apart from the system's calls runs on every system, so that
+// tests run it: the drivers the registry lists, here, the buffers, in
+// asio_ring.go, and the samples, packed a channel at a time, in
+// exclusive.go.
 
 import (
 	"cmp"
+	"encoding/binary"
 	"errors"
 	"fmt"
+	"io"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 )
@@ -26,9 +31,14 @@ var (
 	// an ASIO driver installed for 32-bit apps only, which MixMusic, of 64
 	// bits, can't load.
 	ErrASIO32Bit = errors.New("output: the ASIO driver is for 32-bit apps only")
+	// ErrASIOX64 is why a stream plays on the default device in place of
+	// an ASIO driver built for x64 apps only, which MixMusic for Arm, an
+	// Arm64 app, can't load: its file is for x64, or for Arm64EC, whose
+	// header names x64 too.
+	ErrASIOX64 = errors.New("output: the ASIO driver is for x64 apps only")
 	// ErrASIOUnavailable is why a stream plays on the default device in
 	// place of an ASIO driver, on a build of MixMusic that plays on none:
-	// on Windows on Arm, and built with -tags noasio.
+	// built with -tags noasio.
 	ErrASIOUnavailable = errors.New("output: this build plays on no ASIO driver")
 	// ErrASIOOutputs is why a stream plays on the default device in place
 	// of an ASIO driver that hasn't the outputs it asks for, as
@@ -141,13 +151,13 @@ func isCLSID(s string) bool {
 type ASIODriver struct {
 	Device
 	// Unavailable is why MixMusic can't play on the driver, nil when it
-	// can: ErrASIO32Bit, or ErrASIOMissing for a driver whose file isn't
-	// there.
+	// can: ErrASIO32Bit, ErrASIOX64 on Arm, or ErrASIOMissing for a driver
+	// whose file isn't there.
 	Unavailable error
 }
 
 // ASIODrivers returns the ASIO drivers installed, by name: none but on
-// Windows on x64, in a build with ASIO.
+// Windows, on x64 and on Arm, in a build with ASIO.
 func ASIODrivers() ([]ASIODriver, error) { return listASIO() }
 
 // asioEntry is a driver as the registry lists it under SOFTWARE\ASIO: its
@@ -160,11 +170,12 @@ type asioEntry struct {
 
 // asioDriverList returns the drivers of entries, each once, by name: one
 // whose class names a file in the 64-bit view of the registry, as server
-// tells it, plays where exists finds the file; one whose class is in the
-// 32-bit view only is for 32-bit apps. Entries of no valid CLSID are left
-// out. A driver's name is its Description in the 64-bit view, else its
-// key's.
-func asioDriverList(entries []asioEntry, server func(clsid string, wow32 bool) string, exists func(file string) bool) []ASIODriver {
+// tells it, plays unless usable tells why it can't; one whose class is in
+// the 32-bit view only is for 32-bit apps. Entries of no valid CLSID are
+// left out. The list keeps every driver, a maker's for x64 beside its own
+// for Arm too, so that one chosen under an x64 build is found. A driver's
+// name is its Description in the 64-bit view, else its key's.
+func asioDriverList(entries []asioEntry, server func(clsid string, wow32 bool) string, usable func(file string) error) []ASIODriver {
 	// The 64-bit view first, whose names win.
 	entries = slices.Clone(entries)
 	slices.SortStableFunc(entries, func(a, b asioEntry) int {
@@ -187,9 +198,8 @@ func asioDriverList(entries []asioEntry, server func(clsid string, wow32 bool) s
 		name := cmp.Or(strings.TrimSpace(e.description), strings.TrimSpace(e.key), clsid)
 		d := ASIODriver{Device: Device{ID: asioPrefix + clsid, Name: name}}
 		switch file := server(clsid, false); {
-		case file != "" && !exists(file):
-			d.Unavailable = ErrASIOMissing
 		case file != "":
+			d.Unavailable = usable(file)
 		case server(clsid, true) != "":
 			d.Unavailable = ErrASIO32Bit
 		default:
@@ -201,4 +211,89 @@ func asioDriverList(entries []asioEntry, server func(clsid string, wow32 bool) s
 		return cmp.Or(cmp.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name)), cmp.Compare(a.ID, b.ID))
 	})
 	return out
+}
+
+// asioFile tells why MixMusic for arch, as runtime.GOARCH names it, can't
+// load the file a driver's class names, nil when it can: ErrASIOMissing
+// for one that isn't there, and on arm64, ErrASIOX64 for one whose header
+// names x64 and ErrASIO32Bit for one that names x86, as an Arm64 app loads
+// Arm64 and Arm64X files alone. A file
+// without a folder, which Windows looks for along its path, is taken to
+// load, and so is one that can't be read. MixMusic for x64 loads Arm64X
+// files too, whose header names Arm64: it checks only that the file is
+// there.
+func asioFile(file, arch string) error {
+	if !filepath.IsAbs(file) {
+		return nil
+	}
+	if _, err := os.Stat(file); err != nil {
+		return ErrASIOMissing
+	}
+	if arch != "arm64" {
+		return nil
+	}
+	f, err := os.Open(file)
+	if err != nil {
+		return nil
+	}
+	defer f.Close()
+	if m, err := dllMachine(f); err == nil {
+		switch m {
+		case machineAMD64:
+			return ErrASIOX64
+		case machineX86:
+			return ErrASIO32Bit
+		}
+	}
+	return nil
+}
+
+// The machines a PE file's header names, as debug/pe's
+// IMAGE_FILE_MACHINE_I386, IMAGE_FILE_MACHINE_AMD64 and
+// IMAGE_FILE_MACHINE_ARM64.
+const (
+	machineX86   = 0x14c
+	machineAMD64 = 0x8664
+	machineARM64 = 0xaa64
+)
+
+// errNotPE is dllMachine's error for a file that isn't a PE file.
+var errNotPE = errors.New("output: not a PE file")
+
+// dllMachine returns the machine a DLL is for, as its PE header names it:
+// the 16 bits after its signature, "PE\0\0", which starts where the
+// 32 bits at 0x3C of its DOS header, after "MZ", tell. It reads those
+// alone, where debug/pe reads every section.
+func dllMachine(r io.ReaderAt) (uint16, error) {
+	var mz [2]byte
+	if err := readAt(r, mz[:], 0); err != nil {
+		return 0, err
+	}
+	if string(mz[:]) != "MZ" {
+		return 0, errNotPE
+	}
+	var at [4]byte
+	if err := readAt(r, at[:], 0x3c); err != nil {
+		return 0, err
+	}
+	var h [6]byte
+	if err := readAt(r, h[:], int64(binary.LittleEndian.Uint32(at[:]))); err != nil {
+		return 0, err
+	}
+	if string(h[:4]) != "PE\x00\x00" {
+		return 0, errNotPE
+	}
+	return binary.LittleEndian.Uint16(h[4:]), nil
+}
+
+// readAt fills b from r at off: io.ErrUnexpectedEOF where r ends before.
+func readAt(r io.ReaderAt, b []byte, off int64) error {
+	n, err := r.ReadAt(b, off)
+	if n == len(b) {
+		return nil
+	}
+	if err == nil || err == io.EOF {
+		err = io.ErrUnexpectedEOF
+	}
+	return err
 }

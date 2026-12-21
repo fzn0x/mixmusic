@@ -1,7 +1,12 @@
 package output
 
 import (
+	"bytes"
+	"encoding/binary"
 	"errors"
+	"io"
+	"os"
+	"path/filepath"
 	"slices"
 	"testing"
 )
@@ -67,8 +72,13 @@ func TestASIODriverList(t *testing.T) {
 		}
 		return servers[clsid+"64"]
 	}
-	exists := func(file string) bool { return file != `C:\nowhere\gone.dll` }
-	got := asioDriverList(entries, server, exists)
+	usable := func(file string) error {
+		if file == `C:\nowhere\gone.dll` {
+			return ErrASIOMissing
+		}
+		return nil
+	}
+	got := asioDriverList(entries, server, usable)
 	want := []ASIODriver{
 		{Device: Device{ID: "asio:" + four, Name: "ASIO4ALL v2"}},
 		{Device: Device{ID: "asio:" + bare, Name: "Bare"}},
@@ -79,6 +89,133 @@ func TestASIODriverList(t *testing.T) {
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("asioDriverList =\n%v\nwant\n%v", got, want)
+	}
+}
+
+// TestASIODriverListX64 lists drivers for x64 apps only, as on Arm: alone
+// under its name, and left out beside one of its name that plays, as a
+// maker's driver for Arm and its driver for x64, which isn't, of two
+// classes, but not beside one that can't.
+func TestASIODriverListX64(t *testing.T) {
+	const (
+		arm  = "{00000000-0000-0000-0000-00000000AA64}"
+		x64  = "{00000000-0000-0000-0000-000000008664}"
+		flex = "{00000000-0000-0000-0000-000000000F1E}"
+		gone = "{00000000-0000-0000-0000-0000000000FF}"
+		lone = "{00000000-0000-0000-0000-000000000064}"
+	)
+	entries := []asioEntry{
+		{key: "Card USB", clsid: x64},
+		{key: "Card USB", clsid: arm},
+		{key: "FlexASIO", clsid: flex},
+		{key: "Old", clsid: gone},
+		{key: "Old", clsid: lone},
+	}
+	server := func(clsid string, wow32 bool) string {
+		if wow32 {
+			return ""
+		}
+		return clsid + ".dll"
+	}
+	usable := func(file string) error {
+		switch file {
+		case x64 + ".dll", flex + ".dll", lone + ".dll":
+			return ErrASIOX64
+		case gone + ".dll":
+			return ErrASIOMissing
+		}
+		return nil
+	}
+	got := asioDriverList(entries, server, usable)
+	want := []ASIODriver{
+		{Device: Device{ID: "asio:" + x64, Name: "Card USB"}, Unavailable: ErrASIOX64},
+		{Device: Device{ID: "asio:" + arm, Name: "Card USB"}},
+		{Device: Device{ID: "asio:" + flex, Name: "FlexASIO"}, Unavailable: ErrASIOX64},
+		{Device: Device{ID: "asio:" + lone, Name: "Old"}, Unavailable: ErrASIOX64},
+		{Device: Device{ID: "asio:" + gone, Name: "Old"}, Unavailable: ErrASIOMissing},
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("asioDriverList =\n%v\nwant\n%v", got, want)
+	}
+}
+
+// peHeader is the start of a PE file for machine: a DOS header whose
+// e_lfanew, at 0x3C, points at 0x80, and there the signature and the
+// machine.
+func peHeader(machine uint16) []byte {
+	b := make([]byte, 0x80+6)
+	copy(b, "MZ")
+	binary.LittleEndian.PutUint32(b[0x3c:], 0x80)
+	copy(b[0x80:], "PE\x00\x00")
+	binary.LittleEndian.PutUint16(b[0x84:], machine)
+	return b
+}
+
+func TestDLLMachine(t *testing.T) {
+	far := make([]byte, 0x1000+6)
+	copy(far, peHeader(machineARM64)[:0x40])
+	binary.LittleEndian.PutUint32(far[0x3c:], 0x1000)
+	copy(far[0x1000:], "PE\x00\x00\x64\xaa")
+	for _, c := range []struct {
+		name    string
+		b       []byte
+		machine uint16
+		err     error
+	}{
+		{"Arm64", peHeader(machineARM64), 0xaa64, nil},
+		{"x64", peHeader(machineAMD64), 0x8664, nil},
+		{"x86", peHeader(0x14c), 0x14c, nil},
+		{"a header further on", far, 0xaa64, nil},
+		{"empty", nil, 0, io.ErrUnexpectedEOF},
+		{"no e_lfanew", peHeader(machineAMD64)[:0x3e], 0, io.ErrUnexpectedEOF},
+		{"no machine", peHeader(machineAMD64)[:0x85], 0, io.ErrUnexpectedEOF},
+		{"e_lfanew past the end", append(peHeader(machineAMD64)[:0x3c], 0xff, 0xff, 0, 0), 0, io.ErrUnexpectedEOF},
+		{"not MZ", append([]byte("ZM"), peHeader(machineAMD64)[2:]...), 0, errNotPE},
+		{"not PE", append(peHeader(machineAMD64)[:0x80], "NE\x00\x00\x64\x86"...), 0, errNotPE},
+	} {
+		m, err := dllMachine(bytes.NewReader(c.b))
+		if m != c.machine || !errors.Is(err, c.err) {
+			t.Errorf("%s: dllMachine = %#x, %v, want %#x, %v", c.name, m, err, c.machine, c.err)
+		}
+	}
+}
+
+// TestASIOFile checks why MixMusic for x64 and for Arm can't load files of
+// each machine: on Arm, an x64 file is for x64 apps only; one that isn't a
+// PE file, or is cut short, is left for Windows to tell.
+func TestASIOFile(t *testing.T) {
+	dir := t.TempDir()
+	file := func(name string, b []byte) string {
+		p := filepath.Join(dir, name)
+		if err := os.WriteFile(p, b, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	arm := file("arm.dll", peHeader(machineARM64))
+	x64 := file("x64.dll", peHeader(machineAMD64))
+	x86 := file("x86.dll", peHeader(0x14c))
+	short := file("short.dll", peHeader(machineAMD64)[:0x40])
+	text := file("text.dll", []byte("not a DLL"))
+	missing := filepath.Join(dir, "missing.dll")
+	for _, c := range []struct {
+		file       string
+		arm, amd64 error
+	}{
+		{arm, nil, nil},
+		{x64, ErrASIOX64, nil},
+		{x86, ErrASIO32Bit, nil},
+		{short, nil, nil},
+		{text, nil, nil},
+		{missing, ErrASIOMissing, ErrASIOMissing},
+		{"bare.dll", nil, nil},
+	} {
+		if got := asioFile(c.file, "arm64"); got != c.arm {
+			t.Errorf("asioFile(%s, arm64) = %v, want %v", filepath.Base(c.file), got, c.arm)
+		}
+		if got := asioFile(c.file, "amd64"); got != c.amd64 {
+			t.Errorf("asioFile(%s, amd64) = %v, want %v", filepath.Base(c.file), got, c.amd64)
+		}
 	}
 }
 

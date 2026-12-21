@@ -16,13 +16,14 @@ copied here but that license.
 Changes: on 2026-12-20, the definitions a host needs to play through an
 ASIO driver were translated from C++ to Go for MixMusic, and the others left
 out. Each definition names the file and the line of the SDK it translates.
+On 2026-12-21, the calls of IASIO's methods were changed to build for
+Windows on Arm too.
 
 A program built with this package is a work based on it, which is conveyed
 under the GPL, version 3, with its Corresponding Source. MixMusic's
-builds for Windows on x64 include it, and so are under the GPL, version 3,
-as a whole. Building with -tags noasio leaves it out: such builds, as
-MixMusic's builds for Windows on Arm, which don't include it yet, and for
-the other systems, are under the MIT license or the GPL, version 3, as
-MixMusic's own code is.
+builds for Windows include it, and so are under the GPL, version 3, as a
+whole. Building with -tags noasio leaves it out: such builds, as
+MixMusic's builds for the other systems, are under the MIT license or the
+GPL, version 3, as MixMusic's own code is.
 
 ASIO is a registered trademark of Steinberg Media Technologies GmbH.

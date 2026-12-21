@@ -355,6 +355,7 @@
   "asioStopped": "{device} holdt op med at afspille eller svare.",
   "asioTrackInfo": "{device} eksklusivt gennem ASIO, ved {format}: {how}",
   "asioTrademark": "ASIO er et registreret varemærke tilhørende Steinberg Media Technologies GmbH.",
+  "asioX64": "{device} er kun til x64-apps, og denne MixMusic er til Arm. Producenten har måske en driver til Arm; MixMusic til x64 spiller gennem denne.",
   "assistantsAbout": "AI-assistenter på denne computer, der taler MCP, Model Context Protocol, kan se, hvad der afspilles, afspille, sætte på pause, springe over, søge og afspille dine afspilningslister. Alt, hvad en assistent gør, vises her. Intet på netværket kan nå den.",
   "assistantsCantListen": "MixMusic kan ikke lytte efter AI-assistenter på denne computer: {error}",
   "assistantsCommand": "Kommando",

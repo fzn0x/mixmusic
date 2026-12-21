@@ -355,6 +355,7 @@
   "asioStopped": "{device} ijro etishni yoki javob berishni toʻxtatdi.",
   "asioTrackInfo": "{device} eksklyuziv, ASIO drayveri orqali, {format}: {how}",
   "asioTrademark": "ASIO — Steinberg Media Technologies GmbH kompaniyasining roʻyxatdan oʻtgan savdo belgisi.",
+  "asioX64": "{device} faqat x64 ilovalar uchun, bu MixMusic esa Arm uchun. Ishlab chiqaruvchisida Arm uchun drayver boʻlishi mumkin; x64 uchun MixMusic shu orqali ijro etadi.",
   "assistantsAbout": "Shu kompyuterdagi MCP, yaʼni Model Context Protocol, bilan ishlaydigan AI yordamchilar nima ijro etilayotganini bila oladi, ijro etadi, pauza qiladi, oʻtkazib yuboradi, qidiradi va pleylistlaringizni ijro etadi. Har birining harakati shu yerda koʻrinadi. Tarmoqdagi hech narsa unga yeta olmaydi.",
   "assistantsCantListen": "MixMusic shu kompyuterda AI yordamchilarni tinglay olmaydi: {error}",
   "assistantsCommand": "Buyruq",

@@ -16,7 +16,7 @@
   },
   "aboutDescriptionGpl": "Spotify and YouTube Music in one player, open source. This build for Windows is under the GNU GPL, version 3, as a part of it is; its other code is under the MIT license too. Your data lives in {dir}.",
   "@aboutDescriptionGpl": {
-    "description": "Under MixMusic in Settings › About, on Windows on x64, with the folder that holds its data, as aboutDescription is elsewhere: the build includes a part under the GPL version 3 only (the definitions of the ASIO SDK), so it is under the GPL version 3 as a whole, while its other code is under the MIT license or the GPL.",
+    "description": "Under MixMusic in Settings › About, on Windows, with the folder that holds its data, as aboutDescription is elsewhere: the build includes a part under the GPL version 3 only (the definitions of the ASIO SDK), so it is under the GPL version 3 as a whole, while its other code is under the MIT license or the GPL.",
     "placeholders": {
       "dir": {
         "type": "String"
@@ -32,7 +32,7 @@
   "aboutNoticeAac": "SharpJaad, which decodes AAC audio",
   "aboutNoticeAsio": "Steinberg's ASIO® SDK, for playing through ASIO drivers on Windows",
   "@aboutNoticeAsio": {
-    "description": "The name of a license in Settings › About › Licenses, on Windows on x64: that of Steinberg's ASIO SDK, whose definitions MixMusic translated, to play through ASIO drivers. Keep Steinberg, ASIO® and SDK as they are."
+    "description": "The name of a license in Settings › About › Licenses, on Windows: that of Steinberg's ASIO SDK, whose definitions MixMusic translated, to play through ASIO drivers. Keep Steinberg, ASIO® and SDK as they are."
   },
   "aboutNoticeIpadic": "The IPA dictionary (mecab-ipadic), which romaji downloads the first time it's turned on",
   "aboutNoticeKagome": "kagome, which reads the kanji of Japanese lyrics for their romaji",
@@ -1400,7 +1400,7 @@
   },
   "asioFallback": "The system's default device plays in its place.",
   "@asioFallback": {
-    "description": "On Windows, after why the ASIO driver chosen in Output device can't play (asio32Bit, asioMissing, asioNoOutputs, asioFormat, asioStopped or asioFailed), under Output device, in the speaker button's menu and in Track info."
+    "description": "On Windows, after why the ASIO driver chosen in Output device can't play (asio32Bit, asioX64, asioMissing, asioNoOutputs, asioFormat, asioStopped or asioFailed), under Output device, in the speaker button's menu and in Track info."
   },
   "asioFellBack": "{name} can't play now: the system's default device plays in its place.",
   "@asioFellBack": {
@@ -1513,6 +1513,16 @@
   "asioTrademark": "ASIO is a registered trademark of Steinberg Media Technologies GmbH.",
   "@asioTrademark": {
     "description": "On Windows, Steinberg's attribution, as its ASIO Usage Guidelines ask, under the ASIO Compatible logo in Settings › Playback › Sound and in Settings › About › Licenses. Keep ASIO and Steinberg Media Technologies GmbH as they are."
+  },
+  "asioX64": "{device} is for x64 apps only, and this MixMusic is for Arm. Its maker may have a driver for Arm; MixMusic for x64 plays through this one.",
+  "@asioX64": {
+    "description": "On Windows on Arm, in Settings › Playback › Sound under Output device, beside the ASIO Compatible logo, for an ASIO driver built for x64 apps only (or for Arm64EC), which MixMusic for Arm can't load; and, followed by asioFallback, under Output device, in the speaker button's menu and in Track info while it is chosen. MixMusic for x64 runs on Arm too, by Windows' emulation, and loads such a driver. {device} is the driver's name. Keep x64 and Arm as they are: they name kinds of processor.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "FlexASIO"
+      }
+    }
   },
   "assistantsAbout": "AI assistants on this computer that speak MCP, the Model Context Protocol, can tell what plays, play, pause, skip, search, and play your playlists. Each thing one does shows here. Nothing on the network can reach it.",
   "assistantsCantListen": "MixMusic can't listen for AI assistants on this computer: {error}",

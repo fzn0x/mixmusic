@@ -355,6 +355,7 @@
   "asioStopped": "{device} ማጫወቱን ወይም መመለሱን አቆመ።",
   "asioTrackInfo": "{device} በብቸኝነት፣ በ ASIO በኩል፣ በ{format}፦ {how}",
   "asioTrademark": "ASIO የ Steinberg Media Technologies GmbH የተመዘገበ የንግድ ምልክት ነው።",
+  "asioX64": "{device} ለx64 መተግበሪያዎች ብቻ ነው፣ ይህ MixMusic ደግሞ ለArm ነው። አምራቹ ለArm የሚሆን ሾፌር ሊኖረው ይችላል፤ MixMusic ለx64 በዚህኛው ያጫውታል።",
   "assistantsAbout": "MCP (Model Context Protocol) የሚናገሩ በዚህ ኮምፒውተር ላይ ያሉ AI ረዳቶች ምን እንደሚጫወት መናገር፣ ማጫወት፣ ለአፍታ ማቆም፣ መዝለል፣ መፈለግና ፕሌይሊስቶችዎን ማጫወት ይችላሉ። አንዱ የሚያደርገው እያንዳንዱ ነገር እዚህ ይታያል። በአውታረ መረቡ ላይ ያለ ምንም ነገር ሊደርስበት አይችልም።",
   "assistantsCantListen": "MixMusic በዚህ ኮምፒውተር ላይ AI ረዳቶችን ማዳመጥ አይችልም፦ {error}",
   "assistantsCommand": "ትዕዛዝ",

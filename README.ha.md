@@ -49,7 +49,7 @@ Idan waƙoƙinka sun rabu tsakanin YouTube Music da Spotify, yawanci kana buƙat
 | Siffa | MixMusic | YouTube Music | Spotify Desktop |
 |---|---|---|---|
 | Ayyuka da jerin gaba ɗaya | YouTube Music, Spotify, fayilolin gida, Navidrome/Jellyfin, radio a jerin gaba ɗaya | YouTube Music kaɗai | Spotify da fayilolin gida kaɗai |
-| Bukatar asusu | Aʼa don YouTube Music; na zaɓi don Spotify da ɗakin waƙoƙi | Aʼa don kunnawa ta asali a yanar gizo; asusun Google don ɗakin waƙoƙi/mix (tallace-tallace a sigar Kyauta) | Ee (Kyauta mai tallace-tallace; Premium don lossless, offline da iyakokin dev-mode) |
+| Bukatar asusu | Aʼa don YouTube Music; na zaɓi don Spotify da ɗakin waƙoƙi | Aʼa don kunnawa ta asali a yanar gizo; asusun Google don ɗakin waƙoƙi/mix (tallace-tallace a sigar Kyauta) | Ee (Kyauta mai tallace-tallace; Premium don lossless da offline) |
 | Ƙwaƙwalwa da tsari | UI na GPU na asali na Go/MyGo; 84 MB da aka auna* | Burauza/Chromium PWA; 399 MB da aka auna* | Manhajar kwamfuta ta Chromium/CEF; 578 MB da aka auna* |
 | Kalmomin waƙa masu daidaitawa da fassara | Ee: kalma bayan kalma, tushe 9+, fassara a harsuna 47, romaji/haruffan Latin | Kalmomin waƙa masu daidaitawa; ana fitar da fassara a hankali (Premium) | Kalmomin waƙa masu daidaitawa; fassara ta hukuma a waya kaɗai |
 | Equalizer da sauti | EQ mai madaurai 10 (saituna 23), AutoEq 8,800+, DSP, yanayin Exclusive, Windows ASIO, spectrogram | Babu EQ na kwamfuta/PWA a ciki | EQ na kwamfuta a ciki (kunnawa a naʼura kaɗai, ba Connect ba) |

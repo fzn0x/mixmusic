@@ -49,7 +49,7 @@
 | 功能 | MixMusic | YouTube Music | Spotify Desktop |
 |---|---|---|---|
 | 服务与统一队列 | YouTube Music、Spotify、本地文件、Navidrome/Jellyfin 和电台共处同一队列 | 仅 YouTube Music | 仅 Spotify + 本地文件 |
-| 是否需要账号 | YouTube Music 无需账号；Spotify 与音乐库可选 | 网页基础播放无需账号；音乐库/合集需 Google 账号（免费版含广告） | 需要（免费版含广告；无损、离线和开发模式配额需 Premium） |
+| 是否需要账号 | YouTube Music 无需账号；Spotify 与音乐库可选 | 网页基础播放无需账号；音乐库/合集需 Google 账号（免费版含广告） | 需要（免费版含广告；无损和离线需 Premium） |
 | 内存与架构 | 原生 Go/MyGo GPU 界面；实测 84 MB* | 浏览器/Chromium PWA；实测 399 MB* | Chromium/CEF 桌面应用；实测 578 MB* |
 | 同步歌词与翻译 | 支持：逐字同步、9+ 来源、47 种语言翻译、罗马音/拉丁转写 | 同步歌词；翻译分批开放（需 Premium） | 同步歌词；官方翻译仅限移动端 |
 | 均衡器与音效 | 10 段均衡器（23 个预设）、8,800+ AutoEq、DSP、独占模式、Windows ASIO、频谱图 | 无内置桌面/PWA 均衡器 | 内置桌面均衡器（仅本地播放，不支持 Connect） |

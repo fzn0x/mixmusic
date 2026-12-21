@@ -49,7 +49,7 @@ Jika musik Anda terbagi antara YouTube Music dan Spotify, biasanya Anda perlu du
 | Fitur | MixMusic | YouTube Music | Spotify Desktop |
 |---|---|---|---|
 | Layanan & antrean terpadu | YouTube Music, Spotify, file lokal, Navidrome/Jellyfin, dan radio dalam satu antrean | Hanya YouTube Music | Hanya Spotify + file lokal |
-| Perlu akun | Tidak untuk YouTube Music; opsional untuk Spotify & pustaka | Tidak untuk pemutaran web dasar; akun Google untuk pustaka/mix (iklan di Free) | Ya (Free dengan iklan; Premium untuk lossless, offline, dan batas mode dev) |
+| Perlu akun | Tidak untuk YouTube Music; opsional untuk Spotify & pustaka | Tidak untuk pemutaran web dasar; akun Google untuk pustaka/mix (iklan di Free) | Ya (Free dengan iklan; Premium untuk lossless dan offline) |
 | Memori & arsitektur | UI GPU native Go/MyGo; terukur 84 MB* | PWA browser/Chromium; terukur 399 MB* | Aplikasi desktop Chromium/CEF; terukur 578 MB* |
 | Lirik tersinkron & terjemahan | Ya: kata demi kata, 9+ sumber, terjemahan 47 bahasa, romaji/romanisasi | Lirik tersinkron; terjemahan bertahap secara selektif (Premium) | Lirik tersinkron; terjemahan resmi hanya di ponsel |
 | Equalizer & suara | EQ 10-band (23 preset), 8.800+ AutoEq, DSP, mode Exclusive, ASIO Windows, spektrogram | Tidak ada EQ bawaan di desktop/PWA | EQ bawaan di desktop (hanya pemutaran lokal, bukan Connect) |

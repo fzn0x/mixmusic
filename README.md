@@ -50,7 +50,7 @@ self-hosted servers, and radio.
 | Feature | MixMusic | YouTube Music | Spotify Desktop |
 |---|---|---|---|
 | Services & unified queue | YouTube Music, Spotify, local files, Navidrome/Jellyfin, radio in one queue | YouTube Music only | Spotify + local files only |
-| Account required | No for YouTube Music; optional for Spotify & library | No for basic web playback; Google account for library/mixes (ads on Free) | Yes (Free w/ ads; Premium for lossless, offline, dev-mode limits) |
+| Account required | No for YouTube Music; optional for Spotify & library | No for basic web playback; Google account for library/mixes (ads on Free) | Yes (Free w/ ads; Premium for lossless, offline) |
 | Memory & architecture | Native Go/MyGo GPU UI; 84 MB measured* | Browser/Chromium PWA; 399 MB measured* | Chromium/CEF desktop app; 578 MB measured* |
 | Synced lyrics & translation | Yes: word-by-word, 9+ sources, 47-lang translation, romaji/romanization | Synced lyrics; translation rolling out selectively (Premium) | Synced lyrics; official translation is mobile-only |
 | Equalizer & sound | 10-band EQ (23 presets), 8,800+ AutoEq, DSP, Exclusive mode, Windows ASIO, spectrogram | No built-in desktop/PWA EQ | Built-in desktop EQ (local playback only, not Connect) |

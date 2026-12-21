@@ -49,7 +49,7 @@ Se a sua música está dividida entre o YouTube Music e o Spotify, você costuma
 | Recurso | MixMusic | YouTube Music | Spotify Desktop |
 |---|---|---|---|
 | Serviços e fila unificada | YouTube Music, Spotify, arquivos locais, Navidrome/Jellyfin e rádio em uma só fila | Apenas YouTube Music | Apenas Spotify e arquivos locais |
-| Conta obrigatória | Não para o YouTube Music; opcional para Spotify e biblioteca | Não para reprodução básica na web; conta Google para biblioteca/mixes (anúncios no plano gratuito) | Sim (gratuito com anúncios; Premium para lossless, offline e limites do modo de desenvolvedor) |
+| Conta obrigatória | Não para o YouTube Music; opcional para Spotify e biblioteca | Não para reprodução básica na web; conta Google para biblioteca/mixes (anúncios no plano gratuito) | Sim (gratuito com anúncios; Premium para lossless e offline) |
 | Memória e arquitetura | UI nativa em GPU com Go/MyGo; 84 MB medidos* | Navegador/Chromium PWA; 399 MB medidos* | App desktop Chromium/CEF; 578 MB medidos* |
 | Letras sincronizadas e tradução | Sim: palavra por palavra, 9+ fontes, tradução em 47 idiomas, romaji/romanização | Letras sincronizadas; tradução sendo liberada aos poucos (Premium) | Letras sincronizadas; tradução oficial apenas no celular |
 | Equalizador e som | EQ de 10 bandas (23 predefinições), 8.800+ AutoEq, DSP, modo exclusivo, Windows ASIO, espectrograma | Sem EQ integrado no desktop/PWA | EQ integrado no desktop (apenas reprodução local, não no Connect) |

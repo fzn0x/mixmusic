@@ -52,7 +52,7 @@
 | ባህሪ | MixMusic | YouTube Music | Spotify Desktop |
 |---|---|---|---|
 | አገልግሎቶችና አንድ ሰልፍ | YouTube Music፣ Spotify፣ የአካባቢ ፋይሎች፣ Navidrome/Jellyfin እና ራዲዮ በአንድ ሰልፍ ውስጥ | YouTube Music ብቻ | Spotify እና የአካባቢ ፋይሎች ብቻ |
-| መለያ ያስፈልጋል | ለYouTube Music አያስፈልግም፤ ለSpotify እና ለቤተ-መጻሕፍት አማራጭ ነው | ለመሰረታዊ የድር ማጫወት አያስፈልግም፤ ለቤተ-መጻሕፍት/ሚክሶች Google መለያ (በFree ማስታወቂያ አለ) | አዎ (Free ከማስታወቂያ ጋር፤ ለlossless፣ ከመስመር ውጭ እና ለdev-mode ገደቦች Premium) |
+| መለያ ያስፈልጋል | ለYouTube Music አያስፈልግም፤ ለSpotify እና ለቤተ-መጻሕፍት አማራጭ ነው | ለመሰረታዊ የድር ማጫወት አያስፈልግም፤ ለቤተ-መጻሕፍት/ሚክሶች Google መለያ (በFree ማስታወቂያ አለ) | አዎ (Free ከማስታወቂያ ጋር፤ ለlossless እና ከመስመር ውጭ Premium) |
 | ሜሞሪና አርክቴክቸር | ቤተኛ Go/MyGo GPU UI፤ 84 MB ተለክቷል* | ብሮውዘር/Chromium PWA፤ 399 MB ተለክቷል* | Chromium/CEF ዴስክቶፕ መተግበሪያ፤ 578 MB ተለክቷል* |
 | የተመሳሰለ ግጥምና ትርጉም | አዎ፦ ቃል በቃል፣ 9+ ምንጮች፣ የ47 ቋንቋ ትርጉም፣ ሮማጂ/ሮማናይዜሽን | የተመሳሰለ ግጥም፤ ትርጉም በምርጫ እየተለቀቀ ነው (Premium) | የተመሳሰለ ግጥም፤ ይፋዊ ትርጉም በሞባይል ብቻ |
 | Equalizer እና ድምፅ | 10-ባንድ EQ (23 ፕሪሴቶች)፣ 8,800+ AutoEq፣ DSP፣ Exclusive ሁነታ፣ Windows ASIO፣ ስፔክትሮግራም | አብሮ የተሰራ ዴስክቶፕ/PWA EQ የለም | አብሮ የተሰራ ዴስክቶፕ EQ (የአካባቢ ማጫወት ብቻ፣ Connect አይደለም) |

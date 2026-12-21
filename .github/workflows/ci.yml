@@ -92,6 +92,12 @@ jobs:
           # GPL version 3 only: the build under either licence.
           GOOS=windows go vet -tags noasio ./...
           GOOS=darwin go vet ./...
+      # Vet never assembles a .s file: the ASIO package's tests built for
+      # Windows on Arm assemble and link its call stub
+      # (driver_windows_arm64.s), which only the release builds besides.
+      - name: Build the ASIO tests for Windows on Arm
+        if: env.CHECKS == 'full' && runner.os == 'Linux'
+        run: GOOS=windows GOARCH=arm64 go test -c -o "$RUNNER_TEMP/asio-arm64.test.exe" ./internal/audio/asio/
       # The Opus decoder's conformance test decodes the test vectors of RFC
       # 8251. They never change: download them once, and check them.
       - name: Cache the Opus test vectors
@@ -273,6 +279,38 @@ jobs:
           $bus go run ./tools/gotest ./internal/nowplaying/ ./internal/portal/ -run 'TestMPRIS|TestNowPlaying|TestBackgroundPortal' -count=1 -v | tee controls.log
           if grep -q -- '--- SKIP' controls.log; then
             echo "A test skipped."
+            exit 1
+          fi
+
+  # The ASIO package on Windows on Arm itself, which no other job runs:
+  # its call of a driver's method that takes a double goes through an
+  # assembly stub there (driver_windows_arm64.s), which an x64 runner can't
+  # run. Not one of the checks the branch's rules require.
+  windows-arm:
+    name: Windows on Arm
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.outputs.go || 'full') == 'full' }}
+    runs-on: windows-11-arm
+    # The tests take seconds, and the downloads may try again for longer;
+    # one that hangs gives up long before GitHub's 6 hours.
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: Go's modules
+        shell: bash
+        run: bash .github/scripts/retry.sh 45 go mod download
+      # TestCallDouble passing shows the stub's tests built and ran: a
+      # build tag that left them out would pass with nothing to test.
+      - name: Test the ASIO package
+        shell: bash
+        timeout-minutes: 30
+        run: |
+          go run ./tools/gotest ./internal/audio/asio/ -count=1 -v | tee asio.log
+          if ! grep -q -- '--- PASS: TestCallDouble ' asio.log; then
+            echo "TestCallDouble didn't run."
             exit 1
           fi
 

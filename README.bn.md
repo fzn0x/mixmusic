@@ -37,10 +37,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/banner.webp" alt="MixMusic ডেস্কটপের প্রদর্শনী, যেখানে ট্যাগসহ Library, শব্দে শব্দে সিঙ্ক করা লিরিক্স, romaji, ইংরেজি অনুবাদ ও লাইভ স্পেকট্রাম বারসহ Now Playing, Up next কিউ এবং ভাসমান মিনি প্লেয়ার দেখা যাচ্ছে Material Dark কভার-ব্লেন্ড করা রং ও ঢেউখেলানো প্রগ্রেস বারসহ Expressive লেআউটে।" />
+  <img src="docs/banner.webp" alt="ডেস্কটপ ও Android-এ MixMusic, যেখানে Material Dark Expressive-এ শব্দে শব্দে সিঙ্ক করা লিরিক্স, romaji, ইংরেজি অনুবাদ, লাইভ স্পেকট্রাম, Up next কিউ ও ঢেউখেলানো প্রগ্রেস বারসহ ডেস্কটপ Now Playing-এর পাশে Android Home ও ভাসমান মিনি প্লেয়ার দেখা যাচ্ছে।" />
 </p>
 
-<p align="center"><sub>রঙিন ট্যাগসহ লাইব্রেরি মিক্স, শব্দে শব্দে লিরিক্স, romaji ও অনুবাদসহ Now Playing এবং ভাসমান মিনি প্লেয়ার (ডেমো প্রোফাইল)।</sub></p>
+<p align="center"><sub>শব্দে শব্দে লিরিক্স, romaji, অনুবাদ ও ঢেউখেলানো প্রগ্রেস বারসহ ডেস্কটপ Now Playing, এবং এর পাশে Android ও ভাসমান মিনি প্লেয়ার (ডেমো প্রোফাইল)।</sub></p>
 
 ## কেন MixMusic
 
@@ -92,16 +92,16 @@
 ## এক নজরে
 
 <p align="center">
-  <img src="docs/look-listen.webp" alt="MixMusic ফিচার প্রদর্শনী, যেখানে বিভিন্ন সার্ভিস জুড়ে শোনার Stats, Auto হেডরুম ও AutoEq হেডফোন প্রোফাইলসহ 10-ব্যান্ড Equalizer এবং কীবোর্ড কমান্ড প্যালেট দেখা যাচ্ছে Material Dark রং ও ঢেউখেলানো প্রগ্রেস বারসহ Expressive লেআউটে।" />
+  <img src="docs/look-listen.webp" alt="MixMusic-এর ফুল-স্ক্রিন লিরিক্স প্লেয়ার, শব্দে শব্দে হাইলাইট, romaji ও অনুবাদসহ সবসময় উপরে থাকা ফ্রস্টেড ভাসমান লিরিক্স ওভারলে, এবং Auto হেডরুম ও AutoEq হেডফোন প্রোফাইলসহ 10-ব্যান্ড Equalizer।" />
 </p>
 
-<p align="center"><sub>বিভিন্ন সার্ভিস জুড়ে শোনার স্ট্যাটস, Auto হেডরুম ও AutoEq সহ 10-ব্যান্ড EQ এবং কমান্ড প্যালেট (ডেমো লিসেনিং লগ)।</sub></p>
+<p align="center"><sub>ফুল-স্ক্রিন লিরিক্স, সবসময় উপরে থাকা ভাসমান লিরিক্স এবং Auto হেডরুম ও AutoEq হেডফোন প্রোফাইলসহ 10-ব্যান্ড ইকুয়ালাইজার।</sub></p>
 
 <p align="center">
-  <img src="docs/look-yours.webp" alt="3×3 গ্রিড, শিরোনাম 14টি থিম ও 4টি লেআউট থেকে বেছে নিন, যেখানে ঢেউখেলানো প্রগ্রেস বারসহ MixMusic Now Playing দেখানো হচ্ছে Material Dark (Expressive), Anime (Crate), Mix (Blend), Sakura (Blend), Aurora (Blend), Material (Expressive), Walnut (Crate), Mochi (Expressive) এবং Terminal (Tiles) থিম ও লেআউটে।" />
+  <img src="docs/look-yours.webp" alt="MixMusic Android Now Playing-এর পাশে চারটি লেআউট জুড়ে ছয়টি বিল্ট-ইন ডেস্কটপ থিম: Material Dark (Expressive), Sakura (Blend), Mix (Blend), Aurora (Blend), Walnut (Crate) ও Terminal (Tiles), সঙ্গে কভার-ব্লেন্ড করা রং ও ঢেউখেলানো প্রগ্রেস বার।" />
 </p>
 
-<p align="center"><sub>চারটি লেআউট জুড়ে নয়টি বিল্ট-ইন থিম: Expressive, Blend, Crate ও Tiles।</sub></p>
+<p align="center"><sub>Android Now Playing-এর পাশে চারটি লেআউট জুড়ে ছয়টি বিল্ট-ইন থিম: Expressive, Blend, Crate ও Tiles।</sub></p>
 
 ## ইনস্টল
 

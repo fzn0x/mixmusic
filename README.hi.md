@@ -37,10 +37,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/banner.webp" alt="MixMusic डेस्कटॉप झलक, जिसमें टैग की गई लाइब्रेरी, शब्द-दर-शब्द सिंक होने वाले lyrics, romaji, अंग्रेज़ी अनुवाद, लाइव स्पेक्ट्रम बार, Up next क्यू और तैरते मिनी प्लेयर के साथ अभी चल रहा है, Expressive लेआउट में Material Dark कवर-ब्लेंड रंगों और लहराती प्रोग्रेस बार के साथ दिख रहा है।" />
+  <img src="docs/banner.webp" alt="डेस्कटॉप और Android पर MixMusic, जिसमें Material Dark Expressive में शब्द-दर-शब्द सिंक होने वाले lyrics, romaji, अंग्रेज़ी अनुवाद, लाइव स्पेक्ट्रम, Up next क्यू और लहराती प्रोग्रेस बार के साथ डेस्कटॉप अभी चल रहा है, साथ में Android होम और तैरता मिनी प्लेयर दिख रहे हैं।" />
 </p>
 
-<p align="center"><sub>रंगीन टैग वाले लाइब्रेरी mix, शब्द-दर-शब्द lyrics, romaji और अनुवाद के साथ अभी चल रहा है, और तैरता मिनी प्लेयर (डेमो प्रोफ़ाइल)।</sub></p>
+<p align="center"><sub>शब्द-दर-शब्द lyrics, romaji, अनुवाद और लहराती प्रोग्रेस बार के साथ डेस्कटॉप अभी चल रहा है, साथ में Android और तैरता मिनी प्लेयर (डेमो प्रोफ़ाइल)।</sub></p>
 
 ## MixMusic क्यों
 
@@ -83,16 +83,16 @@
 ## एक नज़र
 
 <p align="center">
-  <img src="docs/look-listen.webp" alt="MixMusic सुविधा झलक, जिसमें अलग-अलग सेवाओं के सुनने के Stats, Auto हेडरूम और AutoEq हेडफ़ोन प्रोफ़ाइल वाला 10-बैंड इक्वलाइज़र, और कीबोर्ड कमांड पैलेट, Expressive लेआउट में Material Dark रंगों और लहराती प्रोग्रेस बार के साथ दिख रहे हैं।" />
+  <img src="docs/look-listen.webp" alt="MixMusic फ़ुल-स्क्रीन lyrics प्लेयर, शब्द-दर-शब्द हाइलाइट, romaji और अनुवाद वाला फ़्रॉस्टेड सबसे ऊपर रहने वाला फ़्लोटिंग lyrics ओवरले, और Auto हेडरूम व AutoEq हेडफ़ोन प्रोफ़ाइल वाला 10-बैंड इक्वलाइज़र।" />
 </p>
 
-<p align="center"><sub>सभी सेवाओं के सुनने के आँकड़े, Auto हेडरूम और AutoEq वाला 10-बैंड EQ, और कमांड पैलेट (डेमो सुनने का लॉग)।</sub></p>
+<p align="center"><sub>फ़ुल-स्क्रीन lyrics, सबसे ऊपर रहने वाले फ़्लोटिंग lyrics, और Auto हेडरूम व AutoEq हेडफ़ोन प्रोफ़ाइल वाला 10-बैंड इक्वलाइज़र।</sub></p>
 
 <p align="center">
-  <img src="docs/look-yours.webp" alt="14 थीम &amp; 4 लेआउट में से चुनें शीर्षक वाली तीन-गुना-तीन ग्रिड, जिसमें लहराती प्रोग्रेस बार के साथ MixMusic अभी चल रहा है का प्रीव्यू Material Dark (Expressive), Anime (Crate), Mix (Blend), Sakura (Blend), Aurora (Blend), Material (Expressive), Walnut (Crate), Mochi (Expressive), और Terminal (Tiles) में दिख रहा है।" />
+  <img src="docs/look-yours.webp" alt="चारों लेआउट में छह बिल्ट-इन डेस्कटॉप थीम के साथ MixMusic Android अभी चल रहा है: Material Dark (Expressive), Sakura (Blend), Mix (Blend), Aurora (Blend), Walnut (Crate) और Terminal (Tiles), कवर-ब्लेंड रंगों व लहराती प्रोग्रेस बार के साथ।" />
 </p>
 
-<p align="center"><sub>चारों लेआउट में नौ बिल्ट-इन थीम: Expressive, Blend, Crate और Tiles।</sub></p>
+<p align="center"><sub>चारों लेआउट में छह बिल्ट-इन थीम के साथ Android अभी चल रहा है: Expressive, Blend, Crate और Tiles।</sub></p>
 
 ## इंस्टॉल करें
 

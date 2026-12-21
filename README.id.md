@@ -37,10 +37,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/banner.webp" alt="Tampilan desktop MixMusic yang menampilkan Pustaka bertag, Sedang Diputar dengan lirik tersinkron kata demi kata, romaji, terjemahan bahasa Inggris, bar spektrum langsung, antrean Berikutnya, dan Pemutar Mini mengambang dalam tata letak Expressive dengan warna Material Dark yang menyatu dengan sampul serta bilah progres bergelombang." />
+  <img src="docs/banner.webp" alt="MixMusic di desktop dan Android yang menampilkan Sedang Diputar desktop dengan lirik tersinkron kata demi kata, romaji, terjemahan bahasa Inggris, spektrum langsung, antrean Berikutnya, dan bilah progres bergelombang dalam Material Dark Expressive, berdampingan dengan Beranda Android dan Pemutar Mini mengambang." />
 </p>
 
-<p align="center"><sub>Mix pustaka dengan tag berwarna, Sedang Diputar dengan lirik kata demi kata, romaji, terjemahan, dan pemutar mini mengambang (profil demo).</sub></p>
+<p align="center"><sub>Sedang Diputar desktop dengan lirik kata demi kata, romaji, terjemahan, dan bilah progres bergelombang, berdampingan dengan Android dan pemutar mini mengambang (profil demo).</sub></p>
 
 ## Mengapa MixMusic
 
@@ -83,16 +83,16 @@ Jika musik Anda terbagi antara YouTube Music dan Spotify, biasanya Anda perlu du
 ## Sekilas tampilan
 
 <p align="center">
-  <img src="docs/look-listen.webp" alt="Tampilan fitur MixMusic yang memperlihatkan Stats pendengaran lintas layanan, Equalizer 10-band dengan Auto headroom dan profil headphone AutoEq, serta Palet Perintah papan ketik dalam tata letak Expressive dengan warna Material Dark dan bilah progres bergelombang." />
+  <img src="docs/look-listen.webp" alt="Pemutar Lirik Layar Penuh MixMusic, overlay Lirik Mengambang buram yang selalu di atas dengan sorotan kata demi kata, romaji, dan terjemahan, serta Equalizer 10-band dengan Auto headroom dan profil headphone AutoEq." />
 </p>
 
-<p align="center"><sub>Statistik pendengaran lintas layanan, EQ 10-band dengan Auto headroom dan AutoEq, dan palet perintah (log pendengaran demo).</sub></p>
+<p align="center"><sub>Lirik layar penuh, lirik mengambang yang selalu di atas, dan equalizer 10-band dengan Auto headroom serta profil headphone AutoEq.</sub></p>
 
 <p align="center">
-  <img src="docs/look-yours.webp" alt="Kisi tiga kali tiga berjudul Pilih dari 14 tema &amp; 4 tata letak yang menampilkan pratinjau Sedang Diputar MixMusic dengan bilah progres bergelombang dalam Material Dark (Expressive), Anime (Crate), Mix (Blend), Sakura (Blend), Aurora (Blend), Material (Expressive), Walnut (Crate), Mochi (Expressive), dan Terminal (Tiles)." />
+  <img src="docs/look-yours.webp" alt="Sedang Diputar Android MixMusic berdampingan dengan enam tema desktop bawaan di keempat tata letak: Material Dark (Expressive), Sakura (Blend), Mix (Blend), Aurora (Blend), Walnut (Crate), dan Terminal (Tiles), dengan warna yang menyatu dengan sampul dan bilah progres bergelombang." />
 </p>
 
-<p align="center"><sub>Sembilan tema bawaan di keempat tata letak: Expressive, Blend, Crate, dan Tiles.</sub></p>
+<p align="center"><sub>Sedang Diputar Android berdampingan dengan enam tema bawaan di keempat tata letak: Expressive, Blend, Crate, dan Tiles.</sub></p>
 
 ## Pemasangan
 

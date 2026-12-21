@@ -37,10 +37,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/banner.webp" alt="Nunin MixMusic na kwamfuta wanda ke nuna ɗakin waƙoƙi mai alamomi, Ana kunnawa tare da kalmomin waƙa masu daidaita kalma bayan kalma, romaji, fassarar Turanci, sandunan spectrum masu motsi, jerin gaba na waƙoƙi masu zuwa da ƙaramin mai kunnawa mai shawagi a tsarin Expressive mai launukan Material Dark da suka gauraya da murfin waƙa da sandar ci gaba mai raƙuman ruwa." />
+  <img src="docs/banner.webp" alt="MixMusic a kwamfuta da Android wanda ke nuna Ana kunnawa na kwamfuta tare da kalmomin waƙa masu daidaita kalma bayan kalma, romaji, fassarar Turanci, spectrum na kai tsaye, jerin gaba na waƙoƙi masu zuwa da sandar ci gaba mai raƙuman ruwa a Material Dark Expressive, a gefen shafin gida na Android da ƙaramin mai kunnawa mai shawagi." />
 </p>
 
-<p align="center"><sub>Mix na ɗakin waƙoƙi masu alamomi na launi, Ana kunnawa tare da kalmomin waƙa kalma bayan kalma, romaji, fassara da ƙaramin mai kunnawa mai shawagi (bayanin gwaji).</sub></p>
+<p align="center"><sub>Ana kunnawa na kwamfuta tare da kalmomin waƙa kalma bayan kalma, romaji, fassara da sandar ci gaba mai raƙuman ruwa, a gefen Android da ƙaramin mai kunnawa mai shawagi (bayanin gwaji).</sub></p>
 
 ## Dalilin MixMusic
 
@@ -83,16 +83,16 @@ Idan waƙoƙinka sun rabu tsakanin YouTube Music da Spotify, yawanci kana buƙat
 ## Duba kewaye
 
 <p align="center">
-  <img src="docs/look-listen.webp" alt="Nunin siffofin MixMusic da ke nuna ƙididdigar sauraro a tsakanin ayyuka, Equalizer mai madaurai 10 tare da Auto headroom da bayanan belun kunne na AutoEq, da Command Palette na madannai a tsarin Expressive mai launukan Material Dark da sandar ci gaba mai raƙuman ruwa." />
+  <img src="docs/look-listen.webp" alt="Mai kunna kalmomin waƙa na cikakken allo na MixMusic, rufin kalmomin waƙa mai shawagi mai hazo da ke zama a sama koyaushe tare da haskaka kalma bayan kalma, romaji da fassara, da Equalizer mai madaurai 10 tare da Auto headroom da bayanan belun kunne na AutoEq." />
 </p>
 
-<p align="center"><sub>Ƙididdigar sauraro a tsakanin ayyuka, EQ mai madaurai 10 tare da Auto headroom da AutoEq, da command palette (tarihin gwaji).</sub></p>
+<p align="center"><sub>Kalmomin waƙa na cikakken allo, kalmomin waƙa masu shawagi da ke zama a sama koyaushe, da equalizer mai madaurai 10 tare da Auto headroom da bayanan belun kunne na AutoEq.</sub></p>
 
 <p align="center">
-  <img src="docs/look-yours.webp" alt="Tsarin uku-da-uku mai taken Zaɓi daga jigogi 14 &amp; tsare-tsare 4 wanda ke nuna Ana kunnawa na MixMusic da sandunan ci gaba masu raƙuman ruwa a Material Dark (Expressive), Anime (Crate), Mix (Blend), Sakura (Blend), Aurora (Blend), Material (Expressive), Walnut (Crate), Mochi (Expressive) da Terminal (Tiles)." />
+  <img src="docs/look-yours.webp" alt="Ana kunnawa na Android a MixMusic a gefen jigogi shida na kwamfuta a ciki a duk tsare-tsare huɗun: Material Dark (Expressive), Sakura (Blend), Mix (Blend), Aurora (Blend), Walnut (Crate) da Terminal (Tiles), tare da launuka masu gauraya da murfin waƙa da sandunan ci gaba masu raƙuman ruwa." />
 </p>
 
-<p align="center"><sub>Jigogi tara a ciki a duk tsare-tsare huɗun: Expressive, Blend, Crate da Tiles.</sub></p>
+<p align="center"><sub>Ana kunnawa na Android a gefen jigogi shida a ciki a duk tsare-tsare huɗun: Expressive, Blend, Crate da Tiles.</sub></p>
 
 ## Shigarwa
 

@@ -37,10 +37,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/banner.webp" alt="የMixMusic ዴስክቶፕ ማሳያ፦ መለያ የተሰጣቸውን የቤተ-መጻሕፍት ሚክሶች፣ ቃል በቃል ከዘፈኑ ጋር የሚሄድ ግጥም፣ ሮማጂ፣ የእንግሊዝኛ ትርጉምና ቀጥታ የስፔክትረም አሞሌዎች ያሉትን Now Playing፣ የUp next ሰልፍ እና ተንሳፋፊውን ሚኒ ማጫወቻ በExpressive አቀማመጥ ከMaterial Dark የሽፋን ቀለሞችና ሞገዳማ የሂደት አሞሌ ጋር ያሳያል።" />
+  <img src="docs/banner.webp" alt="MixMusic በዴስክቶፕና በAndroid ላይ፦ ቃል በቃል ከዘፈኑ ጋር የሚሄድ ግጥም፣ ሮማጂ፣ የእንግሊዝኛ ትርጉም፣ ቀጥታ ስፔክትረም፣ የUp next ሰልፍ እና ሞገዳማ የሂደት አሞሌ ያለው የዴስክቶፕ Now Playing በMaterial Dark Expressive፣ ከAndroid Home እና ከተንሳፋፊው ሚኒ ማጫወቻ ጎን ያሳያል።" />
 </p>
 
-<p align="center"><sub>ባለቀለም መለያዎች ያሏቸው የቤተ-መጻሕፍት ሚክሶች፣ ቃል በቃል ግጥም፣ ሮማጂና ትርጉም ያለው Now Playing እና ተንሳፋፊው ሚኒ ማጫወቻ (የማሳያ መገለጫ)።</sub></p>
+<p align="center"><sub>ቃል በቃል ግጥም፣ ሮማጂ፣ ትርጉምና ሞገዳማ የሂደት አሞሌ ያለው የዴስክቶፕ Now Playing፣ ከAndroid እና ከተንሳፋፊው ሚኒ ማጫወቻ ጎን (የማሳያ መገለጫ)።</sub></p>
 
 ## ለምን MixMusic
 
@@ -92,16 +92,16 @@
 ## ዙሪያውን እንመልከት
 
 <p align="center">
-  <img src="docs/look-listen.webp" alt="የMixMusic ባህሪያት ማሳያ፦ በተለያዩ አገልግሎቶች ላይ የማዳመጥ Stats፣ Auto headroom እና AutoEq የጆሮ ማዳመጫ ፕሮፋይሎች ያሉት 10-ባንድ Equalizer እና የቁልፍ ሰሌዳ Command Palette በExpressive አቀማመጥ ከMaterial Dark ቀለሞችና ሞገዳማ የሂደት አሞሌ ጋር።" />
+  <img src="docs/look-listen.webp" alt="የMixMusic ሙሉ ስክሪን የግጥም ማጫወቻ፣ ቃል በቃል ማድመቂያ፣ ሮማጂና ትርጉም ያለው ሁልጊዜ ከላይ የሚቆይ ብዥ ያለ ተንሳፋፊ የግጥም ሽፋን፣ እንዲሁም Auto headroom እና AutoEq የጆሮ ማዳመጫ ፕሮፋይሎች ያሉት 10-ባንድ Equalizer።" />
 </p>
 
-<p align="center"><sub>በተለያዩ አገልግሎቶች ላይ የማዳመጥ ስታቲስቲክስ፣ Auto headroom እና AutoEq ያለው 10-ባንድ EQ እና የትዕዛዝ ፓሌቱ (የማሳያ ማዳመጥ መዝገብ)።</sub></p>
+<p align="center"><sub>ሙሉ ስክሪን ግጥም፣ ሁልጊዜ ከላይ የሚቆይ ተንሳፋፊ ግጥም፣ እንዲሁም Auto headroom እና AutoEq የጆሮ ማዳመጫ ፕሮፋይሎች ያሉት 10-ባንድ Equalizer።</sub></p>
 
 <p align="center">
-  <img src="docs/look-yours.webp" alt="በሦስት በሦስት ፍርግርግ ከ14 ገጽታዎች እና ከ4 አቀማመጦች ይምረጡ በሚል ርዕስ ሞገዳማ የሂደት አሞሌ ያለው የMixMusic Now Playing በMaterial Dark (Expressive)፣ Anime (Crate)፣ Mix (Blend)፣ Sakura (Blend)፣ Aurora (Blend)፣ Material (Expressive)፣ Walnut (Crate)፣ Mochi (Expressive) እና Terminal (Tiles) ገጽታዎች የሚያሳይ።" />
+  <img src="docs/look-yours.webp" alt="የMixMusic Android Now Playing በአራቱም አቀማመጦች ላይ ከስድስት አብሮ የተሰሩ የዴስክቶፕ ገጽታዎች ጎን፦ Material Dark (Expressive)፣ Sakura (Blend)፣ Mix (Blend)፣ Aurora (Blend)፣ Walnut (Crate) እና Terminal (Tiles)፣ ከሽፋን ጋር የተቀላቀሉ ቀለሞችና ሞገዳማ የሂደት አሞሌዎች ያሏቸው።" />
 </p>
 
-<p align="center"><sub>በአራቱም አቀማመጦች ላይ ዘጠኝ አብሮ የተሰሩ ገጽታዎች፦ Expressive፣ Blend፣ Crate እና Tiles።</sub></p>
+<p align="center"><sub>Android Now Playing በአራቱም አቀማመጦች ላይ ከስድስት አብሮ የተሰሩ ገጽታዎች ጎን፦ Expressive፣ Blend፣ Crate እና Tiles።</sub></p>
 
 ## ጫን
 

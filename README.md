@@ -35,10 +35,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/banner.webp" alt="MixMusic desktop showcase displaying the tagged Library, Now Playing with word-by-word synced lyrics, romaji, English translation, live spectrum bars, Up next queue, and floating Mini Player in the Expressive layout with Material Dark cover-blended colors and a wavy progress bar." />
+  <img src="docs/banner.webp" alt="MixMusic on desktop and Android showing Desktop Now Playing with word-by-word synced lyrics, romaji, English translation, live spectrum, Up next queue, and wavy progress bar in Material Dark Expressive, alongside Android Home and the floating Mini Player." />
 </p>
 
-<p align="center"><sub>Library mixes with colored tags, Now Playing with word-by-word lyrics, romaji, translation, and the floating mini player (demo profile).</sub></p>
+<p align="center"><sub>Desktop Now Playing with word-by-word lyrics, romaji, translation, and a wavy progress bar, alongside Android and the floating mini player (demo profile).</sub></p>
 
 ## Why MixMusic
 
@@ -90,16 +90,16 @@ with the version each came in.
 ## A look around
 
 <p align="center">
-  <img src="docs/look-listen.webp" alt="MixMusic feature showcase showing cross-service listening Stats, the 10-band Equalizer with Auto headroom and AutoEq headphone profiles, and the keyboard Command Palette in the Expressive layout with Material Dark colors and a wavy progress bar." />
+  <img src="docs/look-listen.webp" alt="MixMusic Full-Screen Lyrics Player, frosted always-on-top Floating Lyrics overlay with word-by-word highlight, romaji, and translation, and the 10-band Equalizer with Auto headroom and AutoEq headphone profiles." />
 </p>
 
-<p align="center"><sub>Cross-service listening stats, 10-band EQ with Auto headroom and AutoEq, and the command palette (demo listening log).</sub></p>
+<p align="center"><sub>Full-screen lyrics, always-on-top floating lyrics, and the 10-band equalizer with Auto headroom and AutoEq headphone profiles.</sub></p>
 
 <p align="center">
-  <img src="docs/look-yours.webp" alt="Three-by-three grid titled Pick from 14 themes &amp; 4 layouts previewing MixMusic Now Playing with wavy progress bars in Material Dark (Expressive), Anime (Crate), Mix (Blend), Sakura (Blend), Aurora (Blend), Material (Expressive), Walnut (Crate), Mochi (Expressive), and Terminal (Tiles)." />
+  <img src="docs/look-yours.webp" alt="MixMusic Android Now Playing alongside six built-in desktop themes across all four layouts: Material Dark (Expressive), Sakura (Blend), Mix (Blend), Aurora (Blend), Walnut (Crate), and Terminal (Tiles), with cover-blended colors and wavy progress bars." />
 </p>
 
-<p align="center"><sub>Nine built-in themes across all four layouts: Expressive, Blend, Crate, and Tiles.</sub></p>
+<p align="center"><sub>Android Now Playing alongside six built-in themes across all four layouts: Expressive, Blend, Crate, and Tiles.</sub></p>
 
 ## Install
 

@@ -37,10 +37,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/banner.webp" alt="MixMusic کا ڈیسک ٹاپ منظر جس میں ٹیگ شدہ لائبریری، لفظ بہ لفظ ہم وقت بول، romaji، انگریزی ترجمہ، لائیو اسپیکٹرم بارز، اگلے ٹریکس کی قطار اور تیرتے منی پلیئر کے ساتھ اب چل رہا ہے، Expressive لے آؤٹ میں Material Dark کے کور سے ملے جلے رنگوں اور لہراتے پروگریس بار کے ساتھ دکھایا گیا ہے۔" />
+  <img src="docs/banner.webp" alt="ڈیسک ٹاپ اور Android پر MixMusic کا منظر، جس میں Material Dark Expressive میں ڈیسک ٹاپ کا اب چل رہا ہے لفظ بہ لفظ ہم وقت بول، romaji، انگریزی ترجمہ، لائیو اسپیکٹرم، اگلے ٹریکس کی قطار اور لہراتے پروگریس بار کے ساتھ، جبکہ ساتھ میں Android ہوم اور تیرتا ہوا منی پلیئر دکھایا گیا ہے۔" />
 </p>
 
-<p align="center" dir="rtl"><sub>رنگین ٹیگز والے لائبریری مکسز، لفظ بہ لفظ بول، romaji اور ترجمے کے ساتھ اب چل رہا ہے، اور تیرتا ہوا منی پلیئر (ڈیمو پروفائل)۔</sub></p>
+<p align="center" dir="rtl"><sub>ڈیسک ٹاپ کا اب چل رہا ہے لفظ بہ لفظ بول، romaji، ترجمے اور لہراتے پروگریس بار کے ساتھ، نیز Android اور تیرتا ہوا منی پلیئر (ڈیمو پروفائل)۔</sub></p>
 
 <div dir="rtl">
 
@@ -87,16 +87,16 @@
 </div>
 
 <p align="center">
-  <img src="docs/look-listen.webp" alt="MixMusic کی خصوصیات کا منظر جس میں مختلف سروسز کے سننے کے اعداد و شمار، آٹو ہیڈ روم اور AutoEq ہیڈ فون پروفائلز والا 10-بینڈ ایکولائزر، اور Expressive لے آؤٹ میں Material Dark رنگوں اور لہراتے پروگریس بار کے ساتھ کی بورڈ کمانڈ پیلیٹ دکھایا گیا ہے۔" />
+  <img src="docs/look-listen.webp" alt="MixMusic کا فل اسکرین بول پلیئر، لفظ بہ لفظ ہائی لائٹ، romaji اور ترجمے کے ساتھ ہمیشہ اوپر رہنے والا تیرتے بول کا فراسٹڈ اوورلے، اور آٹو ہیڈ روم اور AutoEq ہیڈ فون پروفائلز والا 10-بینڈ ایکولائزر۔" />
 </p>
 
-<p align="center" dir="rtl"><sub>مختلف سروسز کے سننے کے اعداد و شمار، آٹو ہیڈ روم اور AutoEq کے ساتھ 10-بینڈ EQ، اور کمانڈ پیلیٹ (ڈیمو ہسٹری)۔</sub></p>
+<p align="center" dir="rtl"><sub>فل اسکرین بول، ہمیشہ اوپر رہنے والے تیرتے بول، اور آٹو ہیڈ روم اور AutoEq ہیڈ فون پروفائلز والا 10-بینڈ ایکولائزر۔</sub></p>
 
 <p align="center">
-  <img src="docs/look-yours.webp" alt="تین بائی تین گرڈ جس کا عنوان 14 تھیمز &amp; 4 لے آؤٹس میں سے چنیں ہے اور جس میں لہراتے پروگریس بارز کے ساتھ MixMusic کا اب چل رہا ہے Material Dark (Expressive)، Anime (Crate)، Mix (Blend)، Sakura (Blend)، Aurora (Blend)، Material (Expressive)، Walnut (Crate)، Mochi (Expressive) اور Terminal (Tiles) میں دکھایا گیا ہے۔" />
+  <img src="docs/look-yours.webp" alt="MixMusic کا Android اب چل رہا ہے، ساتھ میں چاروں لے آؤٹس میں چھ بلٹ اِن ڈیسک ٹاپ تھیمز: Material Dark (Expressive)، Sakura (Blend)، Mix (Blend)، Aurora (Blend)، Walnut (Crate) اور Terminal (Tiles)، کور سے ملے جلے رنگوں اور لہراتے پروگریس بارز کے ساتھ۔" />
 </p>
 
-<p align="center" dir="rtl"><sub>چاروں لے آؤٹس میں نو بلٹ اِن تھیمز: Expressive، Blend، Crate اور Tiles۔</sub></p>
+<p align="center" dir="rtl"><sub>Android اب چل رہا ہے، ساتھ میں چاروں لے آؤٹس میں چھ بلٹ اِن تھیمز: Expressive، Blend، Crate اور Tiles۔</sub></p>
 
 <div dir="rtl">
 

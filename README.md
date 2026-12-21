@@ -35,10 +35,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/banner.webp" alt="MixMusic on desktop and Android showing Desktop Now Playing with word-by-word synced lyrics, romaji, English translation, live spectrum, Up next queue, and wavy progress bar in Material Dark Expressive, alongside Android Home and the floating Mini Player." />
+  <img src="docs/banner.webp" alt="MixMusic on Android and desktop showing Android Home alongside Desktop Now Playing with word-by-word synced lyrics, romaji, English translation, live spectrum, Up next queue, and wavy progress bar in Material Dark Expressive." />
 </p>
 
-<p align="center"><sub>Desktop Now Playing with word-by-word lyrics, romaji, translation, and a wavy progress bar, alongside Android and the floating mini player (demo profile).</sub></p>
+<p align="center"><sub>Android Home alongside Desktop Now Playing with word-by-word lyrics, romaji, translation, and a wavy progress bar (demo profile).</sub></p>
 
 ## Why MixMusic
 
@@ -90,10 +90,10 @@ with the version each came in.
 ## A look around
 
 <p align="center">
-  <img src="docs/look-listen.webp" alt="MixMusic Full-Screen Lyrics Player, frosted always-on-top Floating Lyrics overlay with word-by-word highlight, romaji, and translation, and the 10-band Equalizer with Auto headroom and AutoEq headphone profiles." />
+  <img src="docs/look-listen.webp" alt="MixMusic Full-Screen Lyrics Player, 10-band Equalizer with Auto headroom and AutoEq headphone profiles, frosted always-on-top Floating Lyrics overlay, and floating Mini Player." />
 </p>
 
-<p align="center"><sub>Full-screen lyrics, always-on-top floating lyrics, and the 10-band equalizer with Auto headroom and AutoEq headphone profiles.</sub></p>
+<p align="center"><sub>Full-screen lyrics, 10-band equalizer with Auto headroom and AutoEq, always-on-top floating lyrics, and the compact mini player.</sub></p>
 
 <p align="center">
   <img src="docs/look-yours.webp" alt="MixMusic Android Now Playing alongside six built-in desktop themes across all four layouts: Material Dark (Expressive), Sakura (Blend), Mix (Blend), Aurora (Blend), Walnut (Crate), and Terminal (Tiles), with cover-blended colors and wavy progress bars." />

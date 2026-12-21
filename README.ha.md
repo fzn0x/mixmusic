@@ -37,10 +37,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/banner.webp" alt="MixMusic a kwamfuta da Android wanda ke nuna Ana kunnawa na kwamfuta tare da kalmomin waƙa masu daidaita kalma bayan kalma, romaji, fassarar Turanci, spectrum na kai tsaye, jerin gaba na waƙoƙi masu zuwa da sandar ci gaba mai raƙuman ruwa a Material Dark Expressive, a gefen shafin gida na Android da ƙaramin mai kunnawa mai shawagi." />
+  <img src="docs/banner.webp" alt="MixMusic a Android da kwamfuta yana nuna shafin gida na Android a gefen Ana kunnawa na kwamfuta tare da kalmomin waƙa masu daidaita kalma bayan kalma, romaji, fassarar Turanci, spectrum na kai tsaye, jerin gaba na waƙoƙi masu zuwa da sandar ci gaba mai raƙuman ruwa a Material Dark Expressive." />
 </p>
 
-<p align="center"><sub>Ana kunnawa na kwamfuta tare da kalmomin waƙa kalma bayan kalma, romaji, fassara da sandar ci gaba mai raƙuman ruwa, a gefen Android da ƙaramin mai kunnawa mai shawagi (bayanin gwaji).</sub></p>
+<p align="center"><sub>Shafin gida na Android a gefen Ana kunnawa na kwamfuta tare da kalmomin waƙa kalma bayan kalma, romaji, fassara da sandar ci gaba mai raƙuman ruwa (bayanin gwaji).</sub></p>
 
 ## Dalilin MixMusic
 
@@ -83,10 +83,10 @@ Idan waƙoƙinka sun rabu tsakanin YouTube Music da Spotify, yawanci kana buƙat
 ## Duba kewaye
 
 <p align="center">
-  <img src="docs/look-listen.webp" alt="Mai kunna kalmomin waƙa na cikakken allo na MixMusic, rufin kalmomin waƙa mai shawagi mai hazo da ke zama a sama koyaushe tare da haskaka kalma bayan kalma, romaji da fassara, da Equalizer mai madaurai 10 tare da Auto headroom da bayanan belun kunne na AutoEq." />
+  <img src="docs/look-listen.webp" alt="Mai kunna kalmomin waƙa na cikakken allo na MixMusic, Equalizer mai madaurai 10 tare da Auto headroom da bayanan belun kunne na AutoEq, rufin kalmomin waƙa mai shawagi mai hazo da ke zama a sama koyaushe, da ƙaramin mai kunnawa mai shawagi." />
 </p>
 
-<p align="center"><sub>Kalmomin waƙa na cikakken allo, kalmomin waƙa masu shawagi da ke zama a sama koyaushe, da equalizer mai madaurai 10 tare da Auto headroom da bayanan belun kunne na AutoEq.</sub></p>
+<p align="center"><sub>Kalmomin waƙa na cikakken allo, equalizer mai madaurai 10 tare da Auto headroom da AutoEq, kalmomin waƙa masu shawagi da ke zama a sama koyaushe, da ƙaramin mai kunnawa.</sub></p>
 
 <p align="center">
   <img src="docs/look-yours.webp" alt="Ana kunnawa na Android a MixMusic a gefen jigogi shida na kwamfuta a ciki a duk tsare-tsare huɗun: Material Dark (Expressive), Sakura (Blend), Mix (Blend), Aurora (Blend), Walnut (Crate) da Terminal (Tiles), tare da launuka masu gauraya da murfin waƙa da sandunan ci gaba masu raƙuman ruwa." />

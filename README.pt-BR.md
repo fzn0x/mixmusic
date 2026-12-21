@@ -37,10 +37,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/banner.webp" alt="MixMusic no desktop e no Android exibindo o Tocando agora do desktop com letras sincronizadas palavra por palavra, romaji, tradução em inglês, espectro ao vivo, fila A seguir e barra de progresso ondulada em Material Dark Expressive, ao lado da tela Início do Android e do Mini player flutuante." />
+  <img src="docs/banner.webp" alt="MixMusic no Android e no desktop exibindo a tela Início do Android ao lado do Tocando agora do desktop com letras sincronizadas palavra por palavra, romaji, tradução em inglês, espectro ao vivo, fila A seguir e barra de progresso ondulada em Material Dark Expressive." />
 </p>
 
-<p align="center"><sub>Tocando agora no desktop com letras palavra por palavra, romaji, tradução e uma barra de progresso ondulada, ao lado do Android e do mini player flutuante (perfil de demonstração).</sub></p>
+<p align="center"><sub>Início do Android ao lado do Tocando agora no desktop com letras palavra por palavra, romaji, tradução e uma barra de progresso ondulada (perfil de demonstração).</sub></p>
 
 ## Por que o MixMusic
 
@@ -83,10 +83,10 @@ Se a sua música está dividida entre o YouTube Music e o Spotify, você costuma
 ## Uma olhada
 
 <p align="center">
-  <img src="docs/look-listen.webp" alt="Player de Letras em Tela Cheia do MixMusic, sobreposição fosca de Letras Flutuantes sempre no topo com destaque palavra por palavra, romaji e tradução, e o Equalizador de 10 bandas com headroom automático e perfis de fones de ouvido do AutoEq." />
+  <img src="docs/look-listen.webp" alt="Player de Letras em Tela Cheia do MixMusic, Equalizador de 10 bandas com headroom automático e perfis de fones de ouvido do AutoEq, sobreposição fosca de Letras Flutuantes sempre no topo e Mini player flutuante." />
 </p>
 
-<p align="center"><sub>Letras em tela cheia, letras flutuantes sempre no topo e o equalizador de 10 bandas com headroom automático e perfis de fones de ouvido do AutoEq.</sub></p>
+<p align="center"><sub>Letras em tela cheia, equalizador de 10 bandas com headroom automático e AutoEq, letras flutuantes sempre no topo e o mini player compacto.</sub></p>
 
 <p align="center">
   <img src="docs/look-yours.webp" alt="Tocando agora do MixMusic no Android ao lado de seis temas embutidos para desktop nos quatro layouts: Material Dark (Expressive), Sakura (Blend), Mix (Blend), Aurora (Blend), Walnut (Crate) e Terminal (Tiles), com cores mescladas à capa e barras de progresso onduladas." />

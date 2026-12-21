@@ -37,10 +37,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/banner.webp" alt="ডেস্কটপ ও Android-এ MixMusic, যেখানে Material Dark Expressive-এ শব্দে শব্দে সিঙ্ক করা লিরিক্স, romaji, ইংরেজি অনুবাদ, লাইভ স্পেকট্রাম, Up next কিউ ও ঢেউখেলানো প্রগ্রেস বারসহ ডেস্কটপ Now Playing-এর পাশে Android Home ও ভাসমান মিনি প্লেয়ার দেখা যাচ্ছে।" />
+  <img src="docs/banner.webp" alt="ডেস্কটপ ও Android-এ MixMusic, যেখানে Material Dark Expressive-এ শব্দে শব্দে সিঙ্ক করা লিরিক্স, romaji, ইংরেজি অনুবাদ, লাইভ স্পেকট্রাম, Up next কিউ ও ঢেউখেলানো প্রগ্রেস বারসহ ডেস্কটপ Now Playing-এর পাশে Android Home দেখা যাচ্ছে।" />
 </p>
 
-<p align="center"><sub>শব্দে শব্দে লিরিক্স, romaji, অনুবাদ ও ঢেউখেলানো প্রগ্রেস বারসহ ডেস্কটপ Now Playing, এবং এর পাশে Android ও ভাসমান মিনি প্লেয়ার (ডেমো প্রোফাইল)।</sub></p>
+<p align="center"><sub>শব্দে শব্দে লিরিক্স, romaji, অনুবাদ ও ঢেউখেলানো প্রগ্রেস বারসহ ডেস্কটপ Now Playing, এবং এর পাশে Android Home (ডেমো প্রোফাইল)।</sub></p>
 
 ## কেন MixMusic
 
@@ -92,10 +92,10 @@
 ## এক নজরে
 
 <p align="center">
-  <img src="docs/look-listen.webp" alt="MixMusic-এর ফুল-স্ক্রিন লিরিক্স প্লেয়ার, শব্দে শব্দে হাইলাইট, romaji ও অনুবাদসহ সবসময় উপরে থাকা ফ্রস্টেড ভাসমান লিরিক্স ওভারলে, এবং Auto হেডরুম ও AutoEq হেডফোন প্রোফাইলসহ 10-ব্যান্ড Equalizer।" />
+  <img src="docs/look-listen.webp" alt="MixMusic-এর ফুল-স্ক্রিন লিরিক্স প্লেয়ার, শব্দে শব্দে হাইলাইট, romaji ও অনুবাদসহ সবসময় উপরে থাকা ফ্রস্টেড ভাসমান লিরিক্স ওভারলে, এবং Auto হেডরুম ও AutoEq হেডফোন প্রোফাইলসহ 10-ব্যান্ড Equalizer এবং ভাসমান মিনি প্লেয়ার।" />
 </p>
 
-<p align="center"><sub>ফুল-স্ক্রিন লিরিক্স, সবসময় উপরে থাকা ভাসমান লিরিক্স এবং Auto হেডরুম ও AutoEq হেডফোন প্রোফাইলসহ 10-ব্যান্ড ইকুয়ালাইজার।</sub></p>
+<p align="center"><sub>ফুল-স্ক্রিন লিরিক্স, সবসময় উপরে থাকা ভাসমান লিরিক্স এবং Auto হেডরুম ও AutoEq হেডফোন প্রোফাইলসহ 10-ব্যান্ড ইকুয়ালাইজার এবং কমপ্যাক্ট মিনি প্লেয়ার।</sub></p>
 
 <p align="center">
   <img src="docs/look-yours.webp" alt="MixMusic Android Now Playing-এর পাশে চারটি লেআউট জুড়ে ছয়টি বিল্ট-ইন ডেস্কটপ থিম: Material Dark (Expressive), Sakura (Blend), Mix (Blend), Aurora (Blend), Walnut (Crate) ও Terminal (Tiles), সঙ্গে কভার-ব্লেন্ড করা রং ও ঢেউখেলানো প্রগ্রেস বার।" />

@@ -37,10 +37,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/banner.webp" alt="MixMusic በዴስክቶፕና በAndroid ላይ፦ ቃል በቃል ከዘፈኑ ጋር የሚሄድ ግጥም፣ ሮማጂ፣ የእንግሊዝኛ ትርጉም፣ ቀጥታ ስፔክትረም፣ የUp next ሰልፍ እና ሞገዳማ የሂደት አሞሌ ያለው የዴስክቶፕ Now Playing በMaterial Dark Expressive፣ ከAndroid Home እና ከተንሳፋፊው ሚኒ ማጫወቻ ጎን ያሳያል።" />
+  <img src="docs/banner.webp" alt="MixMusic በዴስክቶፕና በAndroid ላይ፦ ቃል በቃል ከዘፈኑ ጋር የሚሄድ ግጥም፣ ሮማጂ፣ የእንግሊዝኛ ትርጉም፣ ቀጥታ ስፔክትረም፣ የUp next ሰልፍ እና ሞገዳማ የሂደት አሞሌ ያለው የዴስክቶፕ Now Playing በMaterial Dark Expressive፣ ከAndroid Home ጎን ያሳያል።" />
 </p>
 
-<p align="center"><sub>ቃል በቃል ግጥም፣ ሮማጂ፣ ትርጉምና ሞገዳማ የሂደት አሞሌ ያለው የዴስክቶፕ Now Playing፣ ከAndroid እና ከተንሳፋፊው ሚኒ ማጫወቻ ጎን (የማሳያ መገለጫ)።</sub></p>
+<p align="center"><sub>ቃል በቃል ግጥም፣ ሮማጂ፣ ትርጉምና ሞገዳማ የሂደት አሞሌ ያለው የዴስክቶፕ Now Playing፣ ከAndroid Home ጎን (የማሳያ መገለጫ)።</sub></p>
 
 ## ለምን MixMusic
 
@@ -92,10 +92,10 @@
 ## ዙሪያውን እንመልከት
 
 <p align="center">
-  <img src="docs/look-listen.webp" alt="የMixMusic ሙሉ ስክሪን የግጥም ማጫወቻ፣ ቃል በቃል ማድመቂያ፣ ሮማጂና ትርጉም ያለው ሁልጊዜ ከላይ የሚቆይ ብዥ ያለ ተንሳፋፊ የግጥም ሽፋን፣ እንዲሁም Auto headroom እና AutoEq የጆሮ ማዳመጫ ፕሮፋይሎች ያሉት 10-ባንድ Equalizer።" />
+  <img src="docs/look-listen.webp" alt="የMixMusic ሙሉ ስክሪን የግጥም ማጫወቻ፣ ቃል በቃል ማድመቂያ፣ ሮማጂና ትርጉም ያለው ሁልጊዜ ከላይ የሚቆይ ብዥ ያለ ተንሳፋፊ የግጥም ሽፋን፣ እንዲሁም Auto headroom እና AutoEq የጆሮ ማዳመጫ ፕሮፋይሎች ያሉት 10-ባንድ Equalizer፣ እንዲሁም ተንሳፋፊ ሚኒ ማጫወቻ።" />
 </p>
 
-<p align="center"><sub>ሙሉ ስክሪን ግጥም፣ ሁልጊዜ ከላይ የሚቆይ ተንሳፋፊ ግጥም፣ እንዲሁም Auto headroom እና AutoEq የጆሮ ማዳመጫ ፕሮፋይሎች ያሉት 10-ባንድ Equalizer።</sub></p>
+<p align="center"><sub>ሙሉ ስክሪን ግጥም፣ ሁልጊዜ ከላይ የሚቆይ ተንሳፋፊ ግጥም፣ እንዲሁም Auto headroom እና AutoEq የጆሮ ማዳመጫ ፕሮፋይሎች ያሉት 10-ባንድ Equalizer፣ እንዲሁም ትንሹ ሚኒ ማጫወቻ።</sub></p>
 
 <p align="center">
   <img src="docs/look-yours.webp" alt="የMixMusic Android Now Playing በአራቱም አቀማመጦች ላይ ከስድስት አብሮ የተሰሩ የዴስክቶፕ ገጽታዎች ጎን፦ Material Dark (Expressive)፣ Sakura (Blend)፣ Mix (Blend)፣ Aurora (Blend)፣ Walnut (Crate) እና Terminal (Tiles)፣ ከሽፋን ጋር የተቀላቀሉ ቀለሞችና ሞገዳማ የሂደት አሞሌዎች ያሏቸው።" />

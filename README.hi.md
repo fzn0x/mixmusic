@@ -37,10 +37,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/banner.webp" alt="डेस्कटॉप और Android पर MixMusic, जिसमें Material Dark Expressive में शब्द-दर-शब्द सिंक होने वाले lyrics, romaji, अंग्रेज़ी अनुवाद, लाइव स्पेक्ट्रम, Up next क्यू और लहराती प्रोग्रेस बार के साथ डेस्कटॉप अभी चल रहा है, साथ में Android होम और तैरता मिनी प्लेयर दिख रहे हैं।" />
+  <img src="docs/banner.webp" alt="Android और डेस्कटॉप पर MixMusic, जिसमें Android होम के साथ डेस्कटॉप अभी चल रहा है दिख रहा है, Material Dark Expressive में शब्द-दर-शब्द सिंक होने वाले lyrics, romaji, अंग्रेज़ी अनुवाद, लाइव स्पेक्ट्रम, Up next क्यू और लहराती प्रोग्रेस बार के साथ।" />
 </p>
 
-<p align="center"><sub>शब्द-दर-शब्द lyrics, romaji, अनुवाद और लहराती प्रोग्रेस बार के साथ डेस्कटॉप अभी चल रहा है, साथ में Android और तैरता मिनी प्लेयर (डेमो प्रोफ़ाइल)।</sub></p>
+<p align="center"><sub>Android होम के साथ डेस्कटॉप अभी चल रहा है, शब्द-दर-शब्द lyrics, romaji, अनुवाद और लहराती प्रोग्रेस बार के साथ (डेमो प्रोफ़ाइल)।</sub></p>
 
 ## MixMusic क्यों
 
@@ -83,10 +83,10 @@
 ## एक नज़र
 
 <p align="center">
-  <img src="docs/look-listen.webp" alt="MixMusic फ़ुल-स्क्रीन lyrics प्लेयर, शब्द-दर-शब्द हाइलाइट, romaji और अनुवाद वाला फ़्रॉस्टेड सबसे ऊपर रहने वाला फ़्लोटिंग lyrics ओवरले, और Auto हेडरूम व AutoEq हेडफ़ोन प्रोफ़ाइल वाला 10-बैंड इक्वलाइज़र।" />
+  <img src="docs/look-listen.webp" alt="MixMusic फ़ुल-स्क्रीन lyrics प्लेयर, Auto हेडरूम व AutoEq हेडफ़ोन प्रोफ़ाइल वाला 10-बैंड इक्वलाइज़र, फ़्रॉस्टेड सबसे ऊपर रहने वाला फ़्लोटिंग lyrics ओवरले, और तैरता मिनी प्लेयर।" />
 </p>
 
-<p align="center"><sub>फ़ुल-स्क्रीन lyrics, सबसे ऊपर रहने वाले फ़्लोटिंग lyrics, और Auto हेडरूम व AutoEq हेडफ़ोन प्रोफ़ाइल वाला 10-बैंड इक्वलाइज़र।</sub></p>
+<p align="center"><sub>फ़ुल-स्क्रीन lyrics, Auto हेडरूम व AutoEq वाला 10-बैंड इक्वलाइज़र, सबसे ऊपर रहने वाले फ़्लोटिंग lyrics, और कॉम्पैक्ट मिनी प्लेयर।</sub></p>
 
 <p align="center">
   <img src="docs/look-yours.webp" alt="चारों लेआउट में छह बिल्ट-इन डेस्कटॉप थीम के साथ MixMusic Android अभी चल रहा है: Material Dark (Expressive), Sakura (Blend), Mix (Blend), Aurora (Blend), Walnut (Crate) और Terminal (Tiles), कवर-ब्लेंड रंगों व लहराती प्रोग्रेस बार के साथ।" />

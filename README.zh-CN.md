@@ -37,10 +37,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/banner.webp" alt="桌面端和 Android 上的 MixMusic，展示采用 Material Dark Expressive 的桌面端正在播放页面（带逐字同步歌词、罗马音、英文翻译、实时频谱、接下来播放队列和波浪进度条），旁边是 Android 主页和悬浮迷你播放器。" />
+  <img src="docs/banner.webp" alt="Android 和桌面端上的 MixMusic，展示 Android 主页与桌面端正在播放页面并排，采用 Material Dark Expressive，带逐字同步歌词、罗马音、英文翻译、实时频谱、接下来播放队列和波浪进度条。" />
 </p>
 
-<p align="center"><sub>带逐字歌词、罗马音、翻译和波浪进度条的桌面端正在播放页面，以及 Android 和悬浮迷你播放器（演示配置）。</sub></p>
+<p align="center"><sub>Android 主页与桌面端正在播放页面并排，带逐字歌词、罗马音、翻译和波浪进度条（演示配置）。</sub></p>
 
 ## 为什么选择 MixMusic
 
@@ -83,10 +83,10 @@
 ## 界面一览
 
 <p align="center">
-  <img src="docs/look-listen.webp" alt="MixMusic 全屏歌词播放器、带逐字高亮、罗马音和翻译的磨砂置顶悬浮歌词浮层，以及带自动余量（Auto headroom）和 AutoEq 耳机配置文件的 10 段均衡器。" />
+  <img src="docs/look-listen.webp" alt="MixMusic 全屏歌词播放器、带自动余量（Auto headroom）和 AutoEq 耳机配置文件的 10 段均衡器、磨砂置顶悬浮歌词浮层，以及悬浮迷你播放器。" />
 </p>
 
-<p align="center"><sub>全屏歌词、置顶悬浮歌词，以及带自动余量和 AutoEq 耳机配置文件的 10 段均衡器。</sub></p>
+<p align="center"><sub>全屏歌词、带自动余量和 AutoEq 的 10 段均衡器、置顶悬浮歌词，以及小巧的迷你播放器。</sub></p>
 
 <p align="center">
   <img src="docs/look-yours.webp" alt="MixMusic Android 正在播放页面，以及覆盖全部四种布局的六款内置桌面主题：Material Dark（Expressive）、Sakura（Blend）、Mix（Blend）、Aurora（Blend）、Walnut（Crate）和 Terminal（Tiles），采用封面取色和波浪进度条。" />

@@ -313,6 +313,21 @@ jobs:
             echo "TestCallDouble didn't run."
             exit 1
           fi
+      # The ASIO host on its fake driver, Settings and About, as MixMusic
+      # for Windows on Arm builds them: TestASIOPlays and
+      # TestAboutShowsGPLOnWindows passing show they built for Arm and ran.
+      - name: Test the ASIO host and its settings
+        shell: bash
+        timeout-minutes: 30
+        run: |
+          go run ./tools/gotest ./internal/audio/output/ ./internal/settings/ ./internal/app/ . -count=1 -v \
+            -run 'ASIO|DLLMachine|ParseGUID|BlockRing|PackChannel|OutputSwitch|AboutShowsGPL|AboutSaysGPL' | tee host.log
+          for t in TestASIOPlays TestAboutShowsGPLOnWindows; do
+            if ! grep -q -- "--- PASS: $t " host.log; then
+              echo "$t didn't run."
+              exit 1
+            fi
+          done
 
   # The plugin API's types, and the community's plugins against them.
   sdk:

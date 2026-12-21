@@ -7,3 +7,19 @@
 *.aac binary
 *.bat text eol=crlf
 *.ps1 text eol=crlf
+.github/scripts/** text eol=lf
+
+# Keep GitHub's language breakdown to Go, Swift, Kotlin, and Nix.
+*.js linguist-detectable=false
+*.ts linguist-detectable=false
+*.css linguist-detectable=false
+*.html linguist-detectable=false
+*.sh linguist-detectable=false
+*.py linguist-detectable=false
+*.tmpl linguist-detectable=false
+*.s linguist-detectable=false
+*.S linguist-detectable=false
+*.bat linguist-detectable=false
+*.ps1 linguist-detectable=false
+site/** linguist-documentation
+site/static/vendor/** linguist-vendored

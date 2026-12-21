@@ -4,8 +4,8 @@ MixMusic runs on iPhone, iPad, and Android phones and tablets (#2),
 through [MyGo's support for phones](https://github.com/egoist/mygo/blob/main/docs/mobile/README.md):
 the same Go code and the same windows, which MyGo draws with the GPU there
 too. Android installs the APK of each release, and an iPhone or iPad a
-build of the user's own, made on a Mac with a free Apple ID (the README's
-[Phones and tablets](../../README.md#phones-and-tablets)). This page says
+build of the user's own, made on a Mac with Xcode and a free Apple ID
+(steps below). This page says
 how MixMusic builds for them, and what its code does there.
 
 ## Building
@@ -39,8 +39,23 @@ how MixMusic builds for them, and what its code does there.
   Enter, which MyGo names neither. The arrows' commands, seek and volume,
   give them up there; the focus ring is 4 DIPs wide; and the remote's keys
   show no shortcut's keys, as a keyboard's would.
-- **iPhone and iPad**: a Mac with Xcode. `bun run build -- -platform
-  ios/simulator` builds the app for the simulator, which
+- **iPhone and iPad**: a Mac with Xcode. For a device:
+
+  1. In Xcode, add your Apple ID under Settings › Accounts. A free one does.
+  2. On the device, turn on Developer Mode (Settings › Privacy & Security),
+     and connect it to the Mac.
+  3. Run `bunx mygo devices` for its name, then
+     `bun run dev -- -platform ios -device "<its name>"`, which builds
+     MixMusic for it, signs it for your Apple ID and installs it.
+
+  A free Apple ID's apps stop opening after 7 days, until you build them
+  again, and Apple lets a free account sign for only a few devices and
+  apps ([Apple's comparison of memberships](https://developer.apple.com/support/compare-memberships/)).
+  MixMusic hasn't been installed on an iPhone this way yet: tell us how it
+  goes in an [issue](https://github.com/fzn0x/mixmusic/issues).
+
+  `bun run build -- -platform ios/simulator` builds the app for the
+  simulator, which
   `xcrun simctl install booted build/ios-simulator/MixMusic.app` installs.
   A device needs a provisioning profile, as MyGo's docs say.
 

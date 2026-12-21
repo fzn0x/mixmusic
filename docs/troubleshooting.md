@@ -178,6 +178,5 @@ Settings › Playback; its details stay in Settings › About.
   YouTube Music sign-in imports only from a browser that is a Flatpak too,
   and a Discord app that isn't a Flatpak shows what plays only if it was
   running when MixMusic started. Its settings and library are apart from
-  another copy's: the
-  [README](https://github.com/fzn0x/mixmusic#the-flatpak) tells how to
-  bring them over.
+  another copy's: [Clear, move or reset](data-and-privacy.md#clear-move-or-reset)
+  tells how to bring them over.

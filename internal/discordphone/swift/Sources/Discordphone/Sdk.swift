@@ -70,6 +70,9 @@ actor Sdk {
     /// The Presences that set a status, and those whose status shows.
     private var setters = Set<ObjectIdentifier>()
     private var showing = Set<ObjectIdentifier>()
+    /// Set by a Clear, until the next Set: the status is to be cleared
+    /// again as the connection is ready again, which may bring it back.
+    private var cleared = false
     /// How many calls await an answer.
     private var awaiting = 0
     private var pump: Task<Void, Never>?
@@ -148,13 +151,24 @@ actor Sdk {
     }
 
     /// keepPumping runs the SDK's callbacks while the client is connected,
-    /// or an answer is awaited: the SDK answers through them.
+    /// or an answer is awaited: the SDK answers through them. As the
+    /// connection is ready again after a drop, it clears the status again
+    /// when the last call cleared it, as the gateway may bring it back.
     private func keepPumping() {
         guard pump == nil else {
             return
         }
         pump = Task {
-            while let c = client, Int(dshim_status(c)) != Int(DSHIM_DISCONNECTED) || awaiting > 0 {
+            var was = -1
+            while let c = client {
+                let status = Int(dshim_status(c))
+                if status == Int(DSHIM_DISCONNECTED) && awaiting == 0 {
+                    break
+                }
+                if status == Int(DSHIM_READY) && was != status && was != -1 && cleared && showing.isEmpty {
+                    dshim_clear(c)
+                }
+                was = status
                 dshim_run_callbacks()
                 try? await Task.sleep(for: .milliseconds(awaiting > 0 ? 100 : 250))
             }
@@ -335,6 +349,7 @@ actor Sdk {
             throw SdkError(text: "this build shows the status as its Discord application, \(app), not \(appID)")
         }
         setters.insert(p)
+        cleared = false
         let c = try await connected(app)
         func unset(_ s: String) -> String? { s.isEmpty ? nil : s }
         let b = a.buttons
@@ -350,10 +365,15 @@ actor Sdk {
         showing.insert(p)
     }
 
+    /// clear removes the status, while the client is connected or
+    /// connecting again: then the pump clears it once more as the
+    /// connection is ready, which may have brought it back. A client
+    /// disconnected shows no status.
     func clear(_ p: ObjectIdentifier) {
         showing.remove(p)
-        guard let c = client, Int(dshim_status(c)) == Int(DSHIM_READY) else {
-            return // no connection, no status
+        cleared = true
+        guard let c = client, Int(dshim_status(c)) != Int(DSHIM_DISCONNECTED) else {
+            return
         }
         dshim_clear(c)
         keepPumping()
@@ -367,7 +387,7 @@ actor Sdk {
         guard setters.remove(p) != nil, showing.isEmpty, let c = client else {
             return
         }
-        if Int(dshim_status(c)) == Int(DSHIM_READY) {
+        if Int(dshim_status(c)) != Int(DSHIM_DISCONNECTED) {
             dshim_clear(c)
             dshim_run_callbacks()
         }

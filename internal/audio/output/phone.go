@@ -608,6 +608,9 @@ func (s *phoneStream) check() error {
 		// Android tells a change of its media volume: this reads it
 		// where it didn't.
 		s.dacs.readMedia()
+		if s.dac.playsWell() >= provenTime {
+			s.dacs.proven(s.hold)
+		}
 	case s.waiting && d.android != "" && s.bitPerfect(d):
 		// Android lists the DAC now, bit-perfect, whose path wins over
 		// the driver's, as the user hasn't answered yet, or it waits to

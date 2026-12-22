@@ -91,8 +91,9 @@ type dacStream struct {
 	done              chan struct{}
 	// filled is when the ring last gave frames to a URB; lost since when
 	// the URBs of samples that came back got nothing through, zero while
-	// the last got something through.
-	filled, lost time.Time
+	// the last got something through; through since when they did, zero
+	// before, and while they don't.
+	filled, lost, through time.Time
 	// What it did, which close logs: the URBs of samples sent, the
 	// frames of silence sent for frames not written, the packets that
 	// failed, and the range of the rates the feedback asked for.
@@ -295,8 +296,11 @@ func (d *dacStream) played(t *usbfs.Transfer) {
 		}
 	case err == nil && through:
 		d.lost = time.Time{}
+		if d.through.IsZero() {
+			d.through = time.Now()
+		}
 	case d.lost.IsZero():
-		d.lost = time.Now()
+		d.lost, d.through = time.Now(), time.Time{}
 	case time.Since(d.lost) >= lossTime:
 		why := cmp.Or(err, error(status))
 		d.fail(fmt.Errorf("output: nothing reached the USB device for %v: %w", lossTime, why))
@@ -305,6 +309,17 @@ func (d *dacStream) played(t *usbfs.Transfer) {
 		d.fill(t, false)
 		d.submit(t)
 	}
+}
+
+// playsWell returns how long the URBs of samples have got through, each,
+// 0 while the last didn't.
+func (d *dacStream) playsWell() time.Duration {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if d.through.IsZero() {
+		return 0
+	}
+	return time.Since(d.through)
 }
 
 // fed reads the rate an asynchronous DAC asks for from the URB of

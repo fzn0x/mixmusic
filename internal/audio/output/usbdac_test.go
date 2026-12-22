@@ -338,6 +338,33 @@ func TestDACFeedback(t *testing.T) {
 	}
 }
 
+// TestDACPlaysWell tells how long a stream's URBs have got through, and
+// nothing once one gets nothing through: the driver forgets a DAC's
+// failures only after a run of good URBs.
+func TestDACPlaysWell(t *testing.T) {
+	fastClock(t)
+	defer func(was time.Duration) { lossTime = was }(lossTime)
+	lossTime = time.Hour
+	d := newFakeDAC(dacDescriptors(0x0200, alt16))
+	d.lossy = func(n int) bool { return n >= 10 }
+	_, x := held(t, d)
+	ds, _, err := playDAC(x, 48000, 16, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ds.close()
+	go ds.Write(make([]byte, 4*48000))
+	playURBs(t, d, dataURBs+3)
+	waitUntil(t, "a run of good URBs", func() bool { return ds.playsWell() > 0 })
+	playURBs(t, d, dataURBs+15)
+	waitUntil(t, "the run ended by a loss", func() bool {
+		d.mu.Lock()
+		defer d.mu.Unlock()
+		return d.played > 12
+	})
+	waitUntil(t, "the loss reaped", func() bool { return ds.playsWell() == 0 })
+}
+
 // TestDACNoFeedback plays an asynchronous DAC with no feedback endpoint at
 // the nominal rate, as Linux does, with no URB of feedback: 3,840 frames
 // in 80 ms at 48 kHz.

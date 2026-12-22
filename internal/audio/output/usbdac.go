@@ -573,6 +573,20 @@ func (h *dacHolder) failKey(key string, err error) error {
 	return h.retry[key]
 }
 
+// provenTime is how long a stream plays to a DAC with its URBs through
+// before the driver forgets the DAC's failures: a glitch hours apart is a
+// first again, not the last try. Tests shorten it.
+var provenTime = 10 * time.Second
+
+// proven forgets the failures of x's DAC, as a stream played to it well
+// for provenTime.
+func (h *dacHolder) proven(x *dacHold) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	delete(h.tries, x.info.key())
+	delete(h.retry, x.info.key())
+}
+
 // lastTry reports whether the next try of d is the last, with shorter
 // URBs.
 func (h *dacHolder) lastTry(d dacInfo) bool {

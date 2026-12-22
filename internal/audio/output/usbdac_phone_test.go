@@ -451,6 +451,51 @@ func TestPhoneStreamDACRetries(t *testing.T) {
 	}
 }
 
+// TestPhoneStreamDACProven forgets a DAC's failures once a stream played
+// to it well for provenTime: its next failure waits the first of
+// retryWaits again, and its next try has URBs of full size, though a
+// stream on it never stopped in between, as with gapless tracks.
+func TestPhoneStreamDACProven(t *testing.T) {
+	fastClock(t)
+	defer func(stall, proven time.Duration, waits []time.Duration) {
+		stallTime, provenTime, retryWaits = stall, proven, waits
+	}(stallTime, provenTime, retryWaits)
+	stallTime, provenTime = 20*time.Millisecond, 50*time.Millisecond
+	retryWaits = []time.Duration{20 * time.Millisecond, time.Hour, time.Hour}
+	f := newFakePhone()
+	d := newFakeDAC(dacDescriptors(0x0200, alt16))
+	host := dacPhone{f, d.holder()}
+	var h heard
+	s, err := openPhone(host, h.tinyOptions(48000, 16), errPhoneInterrupted)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stopBoth(f, d, s)
+	phone := make(chan struct{})
+	go playOn(f, phone)
+	defer close(phone)
+	// The DAC plays nothing: the first stream stalls, and the driver tries
+	// it again, which then plays.
+	waitDAC(t, d, "the first failure", func() bool { return d.closes == 1 })
+	playing := make(chan struct{})
+	go d.playing(playing, nil)
+	waitDAC(t, d, "the second try", func() bool { return d.opens == 2 })
+	waitUntil(t, "the failure forgotten", func() bool {
+		host.dacs.mu.Lock()
+		defer host.dacs.mu.Unlock()
+		return len(host.dacs.tries) == 0
+	})
+	// It stalls again: a first failure, tried again soon, at full size.
+	close(playing)
+	waitDAC(t, d, "the third try", func() bool { return d.opens == 3 })
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	last := d.buses[len(d.buses)-1].cfg
+	if last.Packets != 32 {
+		t.Errorf("the third try's URBs %+v, want 32 packets each", last)
+	}
+}
+
 // TestPhoneStreamDACRetrySoon tries a DAC again after the first of
 // retryWaits where it failed to open as the stream opened, not at the
 // stream's next check, a second later.

@@ -120,7 +120,7 @@ jobs:
           # The key's own password, when it has one apart from the keystore's.
           MYGO_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           # MixMusic's Discord application, as the release links it in
-          # (discordapp.sh), for the phones' status once they show one.
+          # (discordapp.sh), which the phones' status shows as.
           DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}
         # Each build writes build/android/mixmusic-<version>.apk: -platform
         # android builds every ABI into it, android/<arch> one.

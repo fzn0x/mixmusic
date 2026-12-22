@@ -222,7 +222,10 @@
   `restore.go` keeps what a stream changed on a device in
   `exclusive-devices.json` (`KeepRecords`, from `internal/app`) before it
   changes it, gives it back as the stream stops, as MixMusic quits
-  (`Release`, from `flush`), and at the next start after a crash.
+  (`Release`, from `flush`), and at the next start after a crash. A
+  device not there as the stream stops keeps its record (`letGo`,
+  `leave`), with the level the stream left it at (`Left`), and the next
+  give-back leaves a device whose level moved since as it is (`turned`).
   `DevicesFor` lists Linux's cards' raw devices while the switch is on.
   `MIXMUSIC_AUDIO=1 MIXMUSIC_HOG_DEFAULT=1 go test ./internal/audio/output
   -run TestHog` takes a Mac's default device in hog mode for a second,

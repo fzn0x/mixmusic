@@ -26,6 +26,14 @@ type kernel interface {
 	// kernel wrote the results of into it: waiting for one if wait, else
 	// EAGAIN while none has.
 	reap(wait bool) (uintptr, Errno)
+	// control makes the control transfer c, whose data are in alloc's
+	// memory, and returns the bytes that went.
+	control(c *ctrlTransfer) (int, Errno)
+	setInterface(s *setInterface) Errno
+	claim(iface uint32) Errno
+	release(iface uint32) Errno
+	// speed returns the device's enum usb_device_speed.
+	speed() (int, Errno)
 }
 
 // Config sizes the URBs a Device keeps.

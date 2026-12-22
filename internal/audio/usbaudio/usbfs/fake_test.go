@@ -2,6 +2,7 @@ package usbfs
 
 import (
 	"errors"
+	"fmt"
 	"sync"
 	"testing"
 	"time"
@@ -31,6 +32,15 @@ type fakeKernel struct {
 	gone      bool
 	// deaf has discard kill nothing, as a URB that never came back.
 	deaf bool
+	// controls are the control transfers made, with the data sent, and
+	// answer is the data control answers a request from the device with;
+	// calls are the other ioctls, speed what speed returns and callErr
+	// what they return.
+	controls []fakeControl
+	answer   []byte
+	calls    []string
+	speedOf  int
+	callErr  Errno
 	// reaps counts reap's calls, waiters those waiting in it.
 	reaps, waiters int
 }
@@ -250,4 +260,52 @@ func (f *fakeKernel) state(read func()) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	read()
+}
+
+// fakeControl is a control transfer as the fake kernel got it.
+type fakeControl struct {
+	c    ctrlTransfer
+	sent []byte
+}
+
+func (f *fakeKernel) control(c *ctrlTransfer) (int, Errno) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.callErr != 0 {
+		return 0, f.callErr
+	}
+	b := f.bytesAt(c.data, int(c.length))
+	if b == nil {
+		return 0, EFAULT
+	}
+	fc := fakeControl{c: *c}
+	n := len(b)
+	if c.requestType&0x80 != 0 {
+		n = copy(b, f.answer)
+	} else {
+		fc.sent = append([]byte(nil), b...)
+	}
+	f.controls = append(f.controls, fc)
+	return n, 0
+}
+
+func (f *fakeKernel) setInterface(s *setInterface) Errno {
+	return f.call(fmt.Sprintf("set interface %d alt %d", s.iface, s.alt))
+}
+
+func (f *fakeKernel) claim(iface uint32) Errno { return f.call(fmt.Sprintf("claim %d", iface)) }
+
+func (f *fakeKernel) release(iface uint32) Errno { return f.call(fmt.Sprintf("release %d", iface)) }
+
+func (f *fakeKernel) speed() (int, Errno) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.speedOf, f.callErr
+}
+
+func (f *fakeKernel) call(what string) Errno {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.calls = append(f.calls, what)
+	return f.callErr
 }

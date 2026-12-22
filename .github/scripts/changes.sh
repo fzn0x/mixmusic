@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Tells ci.yml's jobs what a pull request changes, as the step outputs of
 # its "What changed" job, so that one that changes only the website, the
-# docs, the changelog's fragments or translations runs the checks of those,
-# and one that changes only files nothing reads, as CONTRIBUTORS.md, runs
-# none:
+# docs, the changelog's fragments, the store listing or translations runs
+# the checks of those, and one that changes only files nothing reads, as
+# CONTRIBUTORS.md, runs none:
 #
 #   go        full: every Go check, as before. some: on Linux, the tests of
 #             `packages` alone, and the changelog's check. none: nothing.
@@ -49,7 +49,7 @@ files="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" \
 # GitHub lists 3000 files of a pull request at most.
 [ "$(wc -l <<<"$files")" -lt 3000 ] || all "the pull request changes 3000 files or more"
 
-site=false docs=false changelog=false catalogs=false
+site=false docs=false changelog=false catalogs=false listing=false
 while IFS= read -r f; do
 	case "$f" in
 	# English is the source, which the code says, and catalog_gen.go is
@@ -68,8 +68,13 @@ while IFS= read -r f; do
 	docs/* | tools/sitedocs/* | README*.md | CONTRIBUTING.md | CODE_OF_CONDUCT.md | SECURITY.md)
 		site=true
 		docs=true
+		# The store has a listing for each language of the READMEs.
+		listing=true
 		;;
 	changelog.d/*) changelog=true ;;
+	# The store listing: its texts and pictures, and the icon phoneicons
+	# draws.
+	fastlane/*) listing=true ;;
 	# Nothing builds, tests or publishes these.
 	CONTRIBUTORS.md | LICENSE* | .github/ISSUE_TEMPLATE/*) ;;
 	*) all "$f changed" ;;
@@ -79,6 +84,7 @@ done <<<"$files"
 packages=""
 $site && packages+=" ./tools/sitefinish ./tools/sitedocs"
 $docs && packages+=" ./internal/colorfile"
+$listing && packages+=" ./tools/storelisting ./tools/phoneicons"
 $changelog && packages+=" ./tools/changelog"
 packages="${packages# }"
 if [ -n "$packages" ] || $catalogs; then

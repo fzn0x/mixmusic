@@ -269,6 +269,50 @@ func TestParseTwoFunctions(t *testing.T) {
 	}
 }
 
+func TestFeedbackEndpoint(t *testing.T) {
+	data := Endpoint{Address: 0x01, Attributes: 0x05, SynchAddress: 0x82}
+	for name, c := range map[string]struct {
+		fb   Endpoint
+		want bool
+	}{
+		"named":                   {Endpoint{Address: 0x82, Attributes: 0x01}, true},
+		"of feedback usage":       {Endpoint{Address: 0x83, Attributes: 0x11}, true},
+		"named, not isochronous":  {Endpoint{Address: 0x82, Attributes: 0x03}, false},
+		"of feedback usage, bulk": {Endpoint{Address: 0x83, Attributes: 0x12}, false},
+		"of feedback usage, OUT":  {Endpoint{Address: 0x03, Attributes: 0x11}, false},
+	} {
+		got := feedback([]Endpoint{data, c.fb}, 0)
+		if (got != nil) != c.want || got != nil && *got != c.fb {
+			t.Errorf("%s: feedback = %+v; want it %v", name, got, c.want)
+		}
+	}
+	// bSynchAddress names an OUT endpoint, which tells the host nothing.
+	if got := feedback([]Endpoint{{Address: 0x01, Attributes: 0x05, SynchAddress: 0x02}, {Address: 0x02, Attributes: 0x01}}, 0); got != nil {
+		t.Errorf("an OUT endpoint named: feedback = %+v", got)
+	}
+}
+
+func TestParseRateControl(t *testing.T) {
+	// SAMPLING_FREQ_CONTROL is bit 0 of the endpoint's bmAttributes; bit
+	// 1 is pitch control.
+	for attributes, want := range map[byte]bool{0: false, 1: true, 2: false, 3: true} {
+		c, err := ParseConfig(config(
+			desc(typeInterface, 0, 0, 0, classAudio, subclassControl, protocolV1, 0),
+			desc(typeCSInterface, acHeader, 0, 1, 9, 0, 1, 1),
+			desc(typeInterface, 1, 1, 1, classAudio, subclassStreaming, protocolV1, 0),
+			desc(typeCSInterface, asGeneral, 1, 1, 1, 0),
+			desc(typeCSInterface, asFormatType, 1, 2, 2, 16, 1, 0x80, 0xbb, 0),
+			desc(typeEndpoint, 0x01, 0x09, 0xc4, 0, 1, 0, 0),
+			desc(typeCSEndpoint, epGeneral, attributes, 0, 0, 0)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := c.Functions[0].Streams[0].Alts[0].RateControl; got != want {
+			t.Errorf("bmAttributes %#x: RateControl %v; want %v", attributes, got, want)
+		}
+	}
+}
+
 func TestParseV1Formats(t *testing.T) {
 	general := desc(typeCSInterface, asGeneral, 1, 1, 1, 0)
 	c, err := ParseConfig(v1Stream(general, desc(typeCSInterface, asFormatType, 1, 2, 2, 16, 0, 0x40, 0x1f, 0, 0x00, 0x77, 0x01)))

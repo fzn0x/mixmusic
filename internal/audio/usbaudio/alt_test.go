@@ -102,6 +102,24 @@ func TestAltForPackets(t *testing.T) {
 	}
 }
 
+func TestAltForEndpoint(t *testing.T) {
+	// An alt setting of 16 bits at 48 kHz, at full speed, on endpoint e.
+	on := func(e Endpoint) Stream {
+		return Stream{Version: V1, Alts: []Alt{{Setting: 1, FormatType: 1, Formats: PCM, Channels: 2, Subslot: 2, Bits: 16,
+			Rates: discrete(48000), Endpoint: e}}}
+	}
+	altFor(t, "adaptive OUT", on(Endpoint{Address: 0x01, Attributes: 0x09, MaxPacket: 192, Interval: 1}), Int16, 2, 48000, nil, FullSpeed, 1)
+	for name, e := range map[string]Endpoint{
+		"IN":                        {Address: 0x81, Attributes: 0x09, MaxPacket: 192, Interval: 1},
+		"bulk":                      {Address: 0x01, Attributes: 0x0a, MaxPacket: 192, Interval: 1},
+		"of implicit feedback":      {Address: 0x01, Attributes: 0x29, MaxPacket: 192, Interval: 1},
+		"of feedback":               {Address: 0x01, Attributes: 0x19, MaxPacket: 192, Interval: 1},
+		"asynchronous, no feedback": {Address: 0x01, Attributes: 0x05, MaxPacket: 192, Interval: 1},
+	} {
+		altFor(t, name, on(e), Int16, 2, 48000, nil, FullSpeed, 0)
+	}
+}
+
 func TestHolds(t *testing.T) {
 	// 44.1 kHz at full speed: 45 frames in some packets.
 	a := Alt{Channels: 2, Subslot: 2, Endpoint: Endpoint{MaxPacket: 45 * 4, Interval: 1}}

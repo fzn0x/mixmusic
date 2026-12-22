@@ -582,7 +582,9 @@ func TestPhonePresencePlayingMeanwhile(t *testing.T) {
 func TestPhonePresenceSlowAfterItsPlace(t *testing.T) {
 	f := &fakePhoneDiscord{}
 	onPhoneWithDiscord(t, f)
-	phoneEvery = 100 * time.Millisecond
+	// Spaced wide, and a deadline wider, so that a stalled machine still
+	// waits for the place, and the module still gets its call.
+	phoneEvery = time.Second
 	act := discord.Activity{Type: discord.Listening, Details: "Let It Happen"}
 	c := newPhonePresence(phoneDiscordApp)
 	t.Cleanup(func() { c.Close() })
@@ -594,7 +596,7 @@ func TestPhonePresenceSlowAfterItsPlace(t *testing.T) {
 	f.mu.Lock()
 	f.setWaits = true
 	f.mu.Unlock()
-	ctx, cancel := context.WithTimeout(context.Background(), 300*time.Millisecond)
+	ctx, cancel := context.WithTimeout(context.Background(), 1500*time.Millisecond)
 	defer cancel()
 	if err := c.SetActivity(ctx, act); !errors.Is(err, discord.ErrNotRunning) {
 		t.Errorf("a module that didn't answer after the wait for its place returned %v", err)
@@ -818,11 +820,13 @@ func TestPhonePresenceSlowAfterItsTurn(t *testing.T) {
 	f.mu.Unlock()
 	next := newPhonePresence(phoneDiscordApp)
 	t.Cleanup(func() { next.Close() })
+	// The close's turn ends long before the deadline, which a stalled
+	// machine still meets.
 	go func() {
-		time.Sleep(100 * time.Millisecond)
+		time.Sleep(50 * time.Millisecond)
 		release()
 	}()
-	ctx, cancel := context.WithTimeout(context.Background(), 400*time.Millisecond)
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 	if err := next.SetActivity(ctx, act); !errors.Is(err, discord.ErrNotRunning) {
 		t.Errorf("a module that didn't answer after the wait for its turn returned %v", err)

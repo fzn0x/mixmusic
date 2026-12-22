@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -388,4 +389,44 @@ func TestDACFeedbackV1(t *testing.T) {
 			}
 		})
 	}
+}
+
+// TestDACFeedbackFirst plays a track of 24 bits, on a DAC whose alt setting
+// of 24 bits in 4 bytes is asynchronous with no feedback endpoint, in its
+// alt setting of 24 bits in 3 bytes that has one, which keeps its rate,
+// rather than at the nominal rate in the narrower format first; and a DAC
+// with no other at the nominal rate, as its log says.
+func TestDACFeedbackFirst(t *testing.T) {
+	fastClock(t)
+	eachKind(t, func(t *testing.T, k dacKind) {
+		wide := k.alt24
+		wide.async, wide.noFeedback = true, true
+		packed := k.alt24
+		packed.subslot, packed.async = 3, true
+		for _, c := range []struct {
+			name     string
+			alts     []altSpec
+			alt      int
+			format   sampleFormat
+			feedback bool
+		}{
+			{"feedback first", []altSpec{wide, packed}, 2, packed24Samples, true},
+			{"at the nominal rate alone", []altSpec{wide}, 1, int24Samples, false},
+		} {
+			d := k.newDAC(c.alts...)
+			_, x := held(t, d)
+			ds, _, err := playDAC(x, 96000, 24, false)
+			if err != nil {
+				t.Fatalf("%s: %v", c.name, err)
+			}
+			if nominal := strings.Contains(syncName(ds.c.alt), "nominal"); nominal == c.feedback {
+				t.Errorf("%s: logged %q", c.name, syncName(ds.c.alt))
+			}
+			if ds.c.alt.Setting != c.alt || ds.c.format != c.format || (len(ds.fb) > 0) != c.feedback {
+				t.Errorf("%s: alt setting %d in %+v, %d URBs of feedback; want %d in %+v, feedback %v", c.name,
+					ds.c.alt.Setting, ds.c.format, len(ds.fb), c.alt, c.format, c.feedback)
+			}
+			ds.close()
+		}
+	})
 }

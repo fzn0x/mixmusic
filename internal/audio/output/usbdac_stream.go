@@ -187,13 +187,19 @@ func playDAC(x *dacHold, rate, bits int, short bool) (*dacStream, Mode, error) {
 		m.Bits = b
 	}
 	dacLog("%s plays %v at %d Hz, alt setting %d of interface %d, %s, packets of %d (micro)frames, %d a URB",
-		x.info.id, c.alt.Sample(), c.rate, c.alt.Setting, iface, syncName(ep.Sync()), ep.Period(), per)
+		x.info.id, c.alt.Sample(), c.rate, c.alt.Setting, iface, syncName(c.alt), ep.Period(), per)
 	return d, m, nil
 }
 
-func syncName(s usbaudio.Sync) string {
-	switch s {
+// syncName names how a's endpoint keeps its rate, as the driver plays it:
+// an asynchronous one with no feedback endpoint at the nominal rate, as an
+// adaptive one.
+func syncName(a usbaudio.Alt) string {
+	switch a.Endpoint.Sync() {
 	case usbaudio.Async:
+		if unfed(a) {
+			return "asynchronous with no feedback, at the nominal rate"
+		}
 		return "asynchronous"
 	case usbaudio.Adaptive:
 		return "adaptive"

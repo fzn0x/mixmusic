@@ -894,8 +894,13 @@ type dacChoice struct {
 // in the lowest alt setting of the first stream that plays it, as
 // usbaudio's AltFor finds it: of USB Audio Class 2, at a rate of its
 // clock's, which its RANGE tells, read once; of Class 1, at one of the
-// rates the alt setting lists. It returns ErrExclusiveFormat where the DAC
-// takes none, and an error where it is in its configuration of Class 3.
+// rates the alt setting lists. At a rate, an alt setting that keeps the
+// DAC's own, by its feedback or as the DAC follows the host, wins in any
+// of the formats over an asynchronous one with no feedback endpoint, which
+// AltFor takes last, played at the nominal rate (unfed), as 24 bits in 3
+// bytes with feedback over 24 in 4 without. It returns ErrExclusiveFormat
+// where the DAC takes none, and an error where it is in its configuration
+// of Class 3.
 func (x *dacHold) choose(rate, bits int) (dacChoice, error) {
 	if x.speed != usbaudio.FullSpeed && x.speed != usbaudio.HighSpeed {
 		return dacChoice{}, fmt.Errorf("%w: it runs at %v", errDACSpeed, usbfs.Speed(x.speed))
@@ -912,54 +917,49 @@ func (x *dacHold) choose(rate, bits int) (dacChoice, error) {
 	case len(fns) == 0:
 		return dacChoice{}, ErrExclusiveFormat
 	}
-	var got dacChoice
-	_, _, ok := choose(rate, formatsFor(bits), func(f sampleFormat, r int) bool {
-		sample := sampleOf(f)
+	// playable is a stream of fn that may play a rate: on Class 2, by the
+	// clock source src, of the rates clock, which the selector sel picks
+	// at pin.
+	type playable struct {
+		fn            usbaudio.Function
+		st            usbaudio.Stream
+		clock         []usbaudio.Range
+		src, sel, pin int
+	}
+	formats := formatsFor(bits)
+	for _, r := range exclusiveRates(rate) {
+		var at []playable
 		for _, fn := range fns {
 			for _, st := range fn.Playback() {
-				st = fitPackets(nominalAsync(fn, st), x.speed)
-				var clock []usbaudio.Range
-				src, sel, pin := 0, 0, 0
+				p := playable{fn: fn, st: fitPackets(st, x.speed)}
 				if fn.Version == usbaudio.V2 {
-					if src, sel, pin = x.sourceFor(fn, st, r); src == 0 {
+					if p.src, p.sel, p.pin = x.sourceFor(fn, st, r); p.src == 0 {
 						continue
 					}
-					clock = x.ranges[src]
+					p.clock = x.ranges[p.src]
 				}
-				if a, ok := st.AltFor(sample, 2, r, clock, x.speed); ok {
-					got = dacChoice{fn: fn, stream: st, alt: a, format: f, rate: r, src: src, sel: sel, pin: pin}
-					return true
+				at = append(at, p)
+			}
+		}
+		for _, nominal := range []bool{false, true} {
+			for _, f := range formats {
+				for _, p := range at {
+					a, ok := p.st.AltFor(sampleOf(f), 2, r, p.clock, x.speed)
+					if ok && (nominal || !unfed(a)) {
+						return dacChoice{fn: p.fn, stream: p.st, alt: a, format: f, rate: r, src: p.src, sel: p.sel, pin: p.pin}, nil
+					}
 				}
 			}
 		}
-		return false
-	})
-	if !ok {
-		return dacChoice{}, ErrExclusiveFormat
 	}
-	return got, nil
+	return dacChoice{}, ErrExclusiveFormat
 }
 
-// nominalAsync returns st, a stream of fn, with each asynchronous alt
-// setting that has no feedback endpoint taken for an adaptive one, which
-// plays at the nominal rate, as Linux plays them, and usbaudio's AltFor
-// refuses them as they are: a DAC of a few frames more or fewer a second
-// than the nominal rate may click now and then, where it played nothing.
-// It leaves st as it is where fn has a capture endpoint that may tell
-// the rate, as implicit feedback does, which the driver doesn't read yet:
-// such a DAC may click often, or play nothing while it captures nothing.
-func nominalAsync(fn usbaudio.Function, st usbaudio.Stream) usbaudio.Stream {
-	if toldByCapture(fn) {
-		return st
-	}
-	alts := slices.Clone(st.Alts)
-	for i, a := range alts {
-		if e := a.Endpoint; e.Sync() == usbaudio.Async && e.Usage() == usbaudio.Data && a.Feedback == nil {
-			alts[i].Endpoint.Attributes = e.Attributes&^0x0C | byte(usbaudio.Adaptive)<<2
-		}
-	}
-	st.Alts = alts
-	return st
+// unfed reports whether a plays asynchronously with no feedback endpoint:
+// at the nominal rate, as Linux plays it, as nothing tells the DAC's own,
+// so that it may click now and then as the two drift apart.
+func unfed(a usbaudio.Alt) bool {
+	return a.Endpoint.Sync() == usbaudio.Async && a.Feedback == nil
 }
 
 // fullSpeedMost is the most bytes a packet of an isochronous endpoint
@@ -984,20 +984,6 @@ func fitPackets(st usbaudio.Stream, speed usbaudio.Speed) usbaudio.Stream {
 	}
 	st.Alts = alts
 	return st
-}
-
-// toldByCapture reports whether fn has a capture endpoint that may tell
-// the rate of its playback: one of implicit feedback, or an asynchronous
-// one, which some DACs use so.
-func toldByCapture(fn usbaudio.Function) bool {
-	for _, st := range fn.Streams {
-		for _, a := range st.Alts {
-			if e := a.Endpoint; e.In() && (e.Usage() == usbaudio.ImplicitFeedback || e.Sync() == usbaudio.Async) {
-				return true
-			}
-		}
-	}
-	return false
 }
 
 // sourceFor returns the clock source of fn the stream st plays at rate

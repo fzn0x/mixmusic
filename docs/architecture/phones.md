@@ -108,7 +108,14 @@ installs an update signed otherwise only once the user uninstalls the app,
 and its data with it. So without the key the release has no APK, rather
 than one of the debug key, and an APK of CI's, signed with a runner's
 debug key, must be uninstalled before a release's installs. Android orders
-updates by the version code, from the version: 0.5.13 is 513. Google
+updates by the version code, from the version: 0.5.13 is 513. The
+phones' and tablets' APKs are built with Discord's Social SDK (#1151), as
+the betas' are: the job downloads its Android parts from a draft release
+of this repository, which only the maintainer and the workflows' token
+see, checks them by their SHA-256, and fails without them. It then checks
+that each of those APKs holds the SDK's library and the bridge for each
+of its ABIs, and the SDK's notices, and that the TV's hold none of it.
+Google
 Play, and a download for iPhones, aren't part of 0.5.13: iPhone users
 build from source.
 

@@ -58,7 +58,12 @@ it, and set `MIXMUSIC_DISCORD_SDK` to that folder, which holds
 `bun run build` or `bun run dev`; CMake from the Android SDK Manager
 builds the module's C. Without it, the APK has no Discord rows, and the
 TV build never takes it. Never commit the SDK, nor share it apart from
-the app. [License](docs/license.md#mixmusic-for-android-with-discords-social-sdk)
+the app. The release's and the betas' APKs take it from a draft release
+of this repository, `discord-sdk-<version>`, never published: a zip of
+`discord_social_sdk` with `include`, `lib/release/discord_partner_sdk.aar`
+and `License-Notices.txt`. For a newer SDK, the maintainer puts its zip on
+a new draft release, and changes `SDK_TAG`, `SDK_ZIP` and `SDK_SHA256` in
+each workflow that builds the APKs, release.yml's and the betas'. [License](docs/license.md#mixmusic-for-android-with-discords-social-sdk)
 tells what that means for the APK.
 
 Before you open a pull request:

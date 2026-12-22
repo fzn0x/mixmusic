@@ -337,6 +337,25 @@
   generates in `internal/phoneaudio`, so go.mod and bun.lock pin MyGo to
   one version, and a pull request that upgrades it passes CI's Android and
   iOS builds before it merges.
+- **`internal/audio/usbaudio`** is the start of MixMusic's own driver of
+  USB DACs (#1209), for Android phones that list no bit-perfect format for
+  a DAC. So far it holds what needs no device, in plain Go, which builds
+  and is tested on every system. `Parse` reads the descriptors of a device
+  of USB Audio Class 1 or 2, as usbfs gives them: each audio function's
+  terminals, feature units and clocks, and each streaming interface's alt
+  settings, with their format, their rates on UAC1, and their isochronous
+  endpoint, its sync type and its feedback endpoint. `AltFor` finds the
+  alt setting that plays a format at a rate, the rule `choose` in
+  `internal/audio/output` is to try each by, in the order it tries formats
+  and rates on computers. It builds the control requests that
+  set and read the rate: UAC2's clock `CUR`, `RANGE` and `CLOCK_VALID` and
+  its clock selector, and UAC1's endpoint rate. `Packets` paces the frames
+  of each isochronous packet, at the nominal rate with its fraction
+  carried, or at the rate an asynchronous DAC asks for, which `Feedback`
+  reads in 10.14 or 16.16, shifted as the device needs. Its tests read
+  published `lsusb -v` outputs of four devices, in `testdata`, back into
+  their descriptors. The usbfs transport, the stream itself, the DAC's own
+  volume and UAC1 playback come next.
 - **`internal/volume`** has the volume's curves, which Settings › Playback
   › Volume chooses between (#383): Natural, each tenth of the slider 6 dB
   down to -40 dB, and Linear, whose gain is the slider's position. The

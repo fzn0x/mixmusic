@@ -22,6 +22,7 @@ on:
       - .github/scripts/usb-dac-probe.sh
       - .github/scripts/usb-dac-drive.sh
       - internal/audio/usbaudio/**
+      - internal/audio/output/usbdac*
 
 permissions:
   contents: read
@@ -39,10 +40,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Android 11, 13 and 15. The emulator's images of Android 8 and 9
-        # (kernels 3.18 and 4.4) have no xHCI driver: QEMU's controller
-        # shows on PCI, unbound, and the DAC never appears.
-        api: [30, 33, 35]
+        # Android 15 on pull requests, as 11, 13 and 15 have answered
+        # alike in every run; all three when run by hand. The emulator's
+        # images of Android 8 and 9 (kernels 3.18 and 4.4) have no xHCI
+        # driver: QEMU's controller shows on PCI, unbound, and the DAC
+        # never appears.
+        api: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '[30, 33, 35]' || '[35]') }}
     steps:
       - uses: actions/checkout@v7
         with:

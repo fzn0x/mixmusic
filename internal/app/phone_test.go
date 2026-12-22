@@ -150,7 +150,14 @@ func TestPhonePlaysOnInTheBackground(t *testing.T) {
 			t.Cleanup(func() { onPhone = was })
 			onPhone = phone
 			a := newPlainApp(t, newFakeHotkeys())
-			var err error
+			// No notification: it would wait for MyGo's loop, which doesn't
+			// run here, and outlive the test.
+			st := a.settings.Get()
+			st.Notifications = false
+			err := a.settings.Set(st)
+			if err != nil {
+				t.Fatal(err)
+			}
 			if a.queue, err = store.Open(filepath.Join(a.opts.DataDir, "queue.json"), player.Saved{}); err != nil {
 				t.Fatal(err)
 			}

@@ -6,6 +6,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -33,15 +34,8 @@ func (s *shell) exclusiveRow(c *ui.Context) {
 	}
 	device := s.set.OutputDevice
 	none := device.ID == ""
-	description, ask := exclusiveDescription(runtime.GOOS, onPhone), exclusiveAskBody(runtime.GOOS, onPhone)
-	switch x := s.svc.Player.Exclusive(); {
-	case none:
-		description = locales.ExclusiveNeedsDevice()
-	case s.set.ExclusiveMode:
-		if status := exclusiveStatus(x); status != "" {
-			description = status
-		}
-	}
+	description := exclusiveRowWords(s.svc.Player.Exclusive(), none, s.set.ExclusiveMode, runtime.GOOS, onPhone)
+	ask := exclusiveAskBody(runtime.GOOS, onPhone)
 	s.row(c, locales.ExclusiveTitle(), description, func() {
 		on := s.set.ExclusiveMode
 		if !s.switchOf(c.Key("exclusive-mode"), &on).Label(locales.ExclusiveTitle()).Disabled(none).Changed() || none {
@@ -60,6 +54,24 @@ func (s *shell) exclusiveRow(c *ui.Context) {
 			s.refetch(outputDevicesKey)
 		})
 	}, "bit-perfect", "bitperfect", "wasapi", "hog", "alsa", "dac", "usb", "exclusive")
+}
+
+// exclusiveRowWords is the row's words under its title: on Android, that
+// Android didn't take a USB DAC back from MixMusic's own driver, whatever
+// else, as other apps don't play to it until it's plugged in again
+// (#1209); that a device is to be chosen, where none is; how the player
+// plays on the device while the switch is on, once an output told it;
+// else what the switch does, for the system.
+func exclusiveRowWords(x app.Exclusive, none, on bool, goos string, phone bool) string {
+	switch status := exclusiveStatus(x); {
+	case x.NotBack != "":
+		return locales.ExclusiveUsbNotBack(x.NotBack)
+	case none:
+		return locales.ExclusiveNeedsDevice()
+	case on && status != "":
+		return status
+	}
+	return exclusiveDescription(goos, phone)
 }
 
 // exclusiveDescription is the row's words under its title, for the system,

@@ -1606,6 +1606,7 @@
   "exclusiveTitle": "Modu esklusiboa",
   "exclusiveUsbAsking": "Androidek MixMusic-i {device} gailua erabiltzeko baimena emateko eskatzen dizu. Baimena eman arte, MixMusic-ek Androiden nahasgailuaren bidez erreproduzitzen du.",
   "exclusiveUsbImplicit": "{device} gailuak grabatzen duenaren bidez soilik adierazten du erreprodukzio-abiadura, eta MixMusic-en kontrolatzaileak ezin du hori oraindik jarraitu; beraz, MixMusic-ek Androiden nahasgailuaren bidez erreproduzitzen du.",
+  "exclusiveUsbNotBack": "Androidek ez du {device} gailua berreskuratu. Deskonektatu eta konektatu berriro beste aplikazio batzuetan erabiltzeko.",
   "exclusiveUsbRefused": "MixMusic-ek ez du {device} gailua erabiltzeko baimenik jaso, beraz Androiden nahasgailuaren bidez erreproduzitzen du. Konektatu berriro DACa berriro galdetu diezazuten.",
   "explicitBadge": "E",
   "explicitHideDesc": "Esplizitu gisa markatutako abestiak, albumak eta bideoak ez dira ageri bilaketan, Hasieran, artisten orrietan edo irratietan, eta ez dira inoiz erreproduzitzen. Zure erreprodukzio-zerrendek, gustuko abestiek, liburutegiak eta ilarak ilunduta zerrendatzen dituzte.",

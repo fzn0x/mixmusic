@@ -1606,6 +1606,7 @@
   "exclusiveTitle": "Yksinomainen tila",
   "exclusiveUsbAsking": "Android pyytää sinua sallimaan, että MixMusic käyttää laitetta {device}. Kunnes sallit sen, MixMusic toistaa Androidin mikserin kautta.",
   "exclusiveUsbImplicit": "{device} kertoo toistonopeutensa vain tallentamansa äänen kautta, jota MixMusicin oma ajuri ei vielä osaa seurata, joten MixMusic toistaa Androidin mikserin kautta.",
+  "exclusiveUsbNotBack": "Android ei ottanut laitetta {device} takaisin. Irrota se ja liitä se uudelleen, jotta voit käyttää sitä muissa sovelluksissa.",
   "exclusiveUsbRefused": "MixMusic ei saanut lupaa käyttää laitetta {device}, joten se toistaa Androidin mikserin kautta. Liitä DAC uudelleen, niin sinulta kysytään uudelleen.",
   "explicitBadge": "E",
   "explicitHideDesc": "Eksplisiittiseksi merkityt kappaleet, albumit ja videot eivät näy haussa, etusivulla, artistisivuilla tai radioissa, eivätkä ne koskaan soi. Soittolistasi, tykätyt kappaleet, kirjasto ja jono näyttävät ne himmennettyinä.",

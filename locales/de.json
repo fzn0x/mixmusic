@@ -1606,6 +1606,7 @@
   "exclusiveTitle": "Exklusiver Modus",
   "exclusiveUsbAsking": "Android fragt dich, ob MixMusic {device} verwenden darf. Bis du es erlaubst, spielt MixMusic über den Mixer von Android.",
   "exclusiveUsbImplicit": "{device} teilt seine Wiedergaberate nur über das mit, was es aufnimmt, und dem kann der eigene Treiber von MixMusic noch nicht folgen, daher spielt MixMusic über den Mixer von Android.",
+  "exclusiveUsbNotBack": "Android hat {device} nicht wieder übernommen. Trenne das Gerät und schließe es erneut an, um es in anderen Apps zu nutzen.",
   "exclusiveUsbRefused": "MixMusic durfte {device} nicht verwenden, daher spielt es über den Mixer von Android. Schließe den DAC erneut an, um wieder gefragt zu werden.",
   "explicitBadge": "E",
   "explicitHideDesc": "Songs, Alben und Videos mit Explicit-Kennzeichnung erscheinen nicht in der Suche, auf der Startseite, auf Künstlerseiten oder in Radios und werden nie abgespielt. Deine Playlists, Songs mit „Gefällt mir“, die Mediathek und die Warteschlange zeigen sie abgedunkelt.",

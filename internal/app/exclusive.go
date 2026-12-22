@@ -38,6 +38,11 @@ type Exclusive struct {
 	// told them last, on any of its outputs, since MixMusic started: 0
 	// before, and for other devices (#928).
 	Outputs int
+	// NotBack is the name of the USB DAC that Android didn't take back
+	// once MixMusic's own driver let it go, "" for none (#1209): other
+	// apps don't play to it until it's plugged in again. It's told
+	// whatever the switch and the device chosen.
+	NotBack string
 }
 
 // exclusiveState is what the app keeps of exclusive mode, in outputState.
@@ -54,8 +59,10 @@ type exclusiveState struct {
 	// outputs is the outputs of each ASIO driver, by its ID, as an output
 	// told them last (asio.go).
 	outputs map[string]int
-	// watchers are told each time that changes.
+	// watchers are told each time that changes; stopBack stops telling
+	// them of a USB DAC Android didn't take back (followGivenBack).
 	watchers []*func()
+	stopBack func()
 }
 
 // exclusiveRecords is the file, in the data folder, that keeps what an
@@ -72,6 +79,35 @@ func keepExclusiveRecords(dir string) {
 	}
 }
 
+// followGivenBack tells the windows each time Android doesn't take a USB DAC
+// back from MixMusic's own driver, or takes it back at last (#1209), as
+// Exclusive's NotBack says, until the app closes (stopGivenBack).
+func (a *App) followGivenBack() {
+	stop := output.WatchGivenBack(func() {
+		o := &a.output
+		o.mu.Lock()
+		fns := o.excl.watchers
+		o.mu.Unlock()
+		tell(fns)
+	})
+	o := &a.output
+	o.mu.Lock()
+	o.excl.stopBack = stop
+	o.mu.Unlock()
+}
+
+// stopGivenBack stops followGivenBack, as the app closes.
+func (a *App) stopGivenBack() {
+	o := &a.output
+	o.mu.Lock()
+	stop := o.excl.stopBack
+	o.excl.stopBack = nil
+	o.mu.Unlock()
+	if stop != nil {
+		stop()
+	}
+}
+
 // exclusiveKey is the device, its outputs of an ASIO driver, and the
 // format an output asked for: Mode is kept until any changes.
 type exclusiveKey struct {
@@ -85,7 +121,7 @@ func (p *Player) Exclusive() Exclusive {
 	o := &p.a.output
 	o.mu.Lock()
 	defer o.mu.Unlock()
-	x := Exclusive{On: o.excl.on, Device: o.chosen, Outputs: o.excl.outputs[o.chosen.ID]}
+	x := Exclusive{On: o.excl.on, Device: o.chosen, Outputs: o.excl.outputs[o.chosen.ID], NotBack: output.NotGivenBack()}
 	if o.excl.on && o.excl.told != nil {
 		x.Told, x.Mode, x.Asked = true, *o.excl.told, o.excl.key.rate
 	}

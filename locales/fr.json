@@ -1606,6 +1606,7 @@
   "exclusiveTitle": "Mode exclusif",
   "exclusiveUsbAsking": "Android vous demande d’autoriser MixMusic à utiliser {device}. Tant que vous ne l’autorisez pas, MixMusic lit via le mixeur d’Android.",
   "exclusiveUsbImplicit": "{device} n’indique sa cadence de lecture qu’à travers ce qu’il enregistre, ce que le pilote propre de MixMusic ne sait pas encore suivre, donc MixMusic lit via le mixeur d’Android.",
+  "exclusiveUsbNotBack": "Android n’a pas repris {device}. Débranchez-le puis rebranchez-le pour l’utiliser dans d’autres applications.",
   "exclusiveUsbRefused": "MixMusic n’a pas été autorisé à utiliser {device}, donc il lit via le mixeur d’Android. Rebranchez le DAC pour que la question vous soit posée à nouveau.",
   "explicitBadge": "e",
   "explicitHideDesc": "Les titres, albums et vidéos marqués explicites n’apparaissent pas dans la recherche, sur l’accueil, sur les pages d’artistes ni dans les radios, et ne sont jamais lus. Vos playlists, titres aimés, bibliothèque et file d’attente les affichent atténués.",

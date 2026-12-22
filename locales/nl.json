@@ -1606,6 +1606,7 @@
   "exclusiveTitle": "Exclusieve modus",
   "exclusiveUsbAsking": "Android vraagt je om MixMusic toe te staan {device} te gebruiken. Tot je dat doet, speelt MixMusic via de mixer van Android.",
   "exclusiveUsbImplicit": "{device} geeft zijn afspeelsnelheid alleen door via wat het opneemt, en dat kan de eigen driver van MixMusic nog niet volgen, dus MixMusic speelt via de mixer van Android.",
+  "exclusiveUsbNotBack": "Android heeft {device} niet teruggenomen. Koppel het los en sluit het opnieuw aan om het in andere apps te gebruiken.",
   "exclusiveUsbRefused": "MixMusic mocht {device} niet gebruiken, dus het speelt via de mixer van Android. Sluit de DAC opnieuw aan om het opnieuw gevraagd te krijgen.",
   "explicitBadge": "e",
   "explicitHideDesc": "Nummers, albums en video's die als expliciet zijn gemarkeerd, verschijnen niet in zoekresultaten, op Start, op artiestenpagina's of in radio's en spelen nooit af. Je afspeellijsten, leuk gevonden nummers, bibliotheek en wachtrij tonen ze gedimd.",

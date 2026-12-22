@@ -10,7 +10,8 @@ how MixMusic builds for them, and what its code does there.
 
 ## Building
 
-- **Android**: the Android SDK, its NDK and a JDK from 17 on, on any
+- **Android**: the Android SDK, its NDK and a JDK from 17 on (17 to 21
+  with Discord's SDK, as Prefab stops on newer ones), on any
   system. `bun run build -- -platform android/arm64` builds an APK for
   phones and tablets, `android/arm` one for 32-bit Arm, `android/amd64`
   one for the emulator, and `android` one of all three, each signed with
@@ -108,7 +109,15 @@ installs an update signed otherwise only once the user uninstalls the app,
 and its data with it. So without the key the release has no APK, rather
 than one of the debug key, and an APK of CI's, signed with a runner's
 debug key, must be uninstalled before a release's installs. Android orders
-updates by the version code, from the version: 0.5.13 is 513. Google
+updates by the version code, from the version: 0.5.13 is 513. From
+0.5.15, the phones' and tablets' APKs are built with Discord's Social
+SDK (#1151), as the betas' are: the job downloads its Android parts from
+a draft release of this repository, which only the maintainer and the
+workflows' token see, checks them by their SHA-256, and fails without
+them. It then checks that each of those APKs holds the SDK's library and
+the bridge for each of its ABIs, and the SDK's notices, and that the
+TV's hold none of it. A tag from before 0.5.15 builds again without it.
+Google
 Play, and a download for iPhones, aren't part of 0.5.13: iPhone users
 build from source.
 

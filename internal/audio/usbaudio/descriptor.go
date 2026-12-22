@@ -6,7 +6,8 @@ import "errors"
 // don't parse: their lengths don't add up.
 var ErrMalformed = errors.New("usbaudio: malformed descriptors")
 
-// The types of the descriptors read here (USB 2.0 table 9-5, and the
+// The types of the descriptors read here (USB 2.0 table 9-5; the
+// Interface Association Descriptor ECN for the association's; and the
 // Audio Class's appendix A for the class-specific ones).
 const (
 	typeDevice      = 0x01

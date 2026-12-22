@@ -389,6 +389,51 @@ func TestDACStall(t *testing.T) {
 	}
 }
 
+// TestDACNothingThrough fails the stream once URBs of samples come back
+// for lossTime with none of their packets through, though the URBs
+// themselves are fine, as Linux tells them; and never on scattered losses,
+// one URB in two lost.
+func TestDACNothingThrough(t *testing.T) {
+	fastClock(t)
+	defer func(was time.Duration) { lossTime = was }(lossTime)
+	lossTime = 30 * time.Millisecond
+	for _, c := range []struct {
+		name  string
+		lossy func(int) bool
+		fails bool
+	}{
+		{"all lost", func(int) bool { return true }, true},
+		{"one in two", func(n int) bool { return n%2 == 0 }, false},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			d := newFakeDAC(dacDescriptors(0x0200, alt16))
+			d.lossy = c.lossy
+			_, x := held(t, d)
+			ds, _, err := playDAC(x, 48000, 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			wrote := make(chan error, 1)
+			go func() { wrote <- ds.Write(make([]byte, 4*48000)) }()
+			stop := make(chan struct{})
+			go d.playing(stop, nil)
+			select {
+			case err := <-wrote:
+				// Scattered losses may have it all played meanwhile.
+				if c.fails && !errors.Is(err, usbfs.EXDEV) || !c.fails && err != nil {
+					t.Errorf("the write: %v", err)
+				}
+			case <-time.After(300 * time.Millisecond):
+				if c.fails {
+					t.Error("the stream played on with nothing through")
+				}
+			}
+			ds.close()
+			close(stop)
+		})
+	}
+}
+
 // TestDACUnplugged fails the stream with errDeviceGone as the DAC is
 // unplugged.
 func TestDACUnplugged(t *testing.T) {

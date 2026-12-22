@@ -151,6 +151,11 @@ type fakeDAC struct {
 	// feedback.
 	sent []submitted
 	fed  int
+	// lossy, where set, tells which of the URBs of samples played, from 0,
+	// get none of their packets through: EXDEV, as a host controller
+	// writes it, the URB itself fine.
+	lossy  func(n int) bool
+	played int
 }
 
 type flying struct {
@@ -422,7 +427,14 @@ func (d *fakeDAC) play(n int) int {
 	done := 0
 	for i := 0; i < len(d.flight) && done < n; {
 		if d.flight[i].t.Endpoint&0x80 == 0 {
+			t := d.flight[i].t
 			d.complete(i, nil, nil)
+			if d.lossy != nil && d.lossy(d.played) {
+				for j := range t.Packets {
+					t.Packets[j].Actual, t.Packets[j].Status = 0, usbfs.EXDEV
+				}
+			}
+			d.played++
 			done++
 			continue
 		}

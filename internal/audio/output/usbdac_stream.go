@@ -17,6 +17,7 @@ package output
 // device that is gone ends the stream with errDeviceGone.
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"sync"
@@ -37,9 +38,6 @@ const (
 	feedbackTime = 4 * time.Millisecond
 	// dacAhead is what the ring holds, written and not sent yet.
 	dacAhead = 80 * time.Millisecond
-	// urbErrors is how many URBs of samples in a row may fail before the
-	// stream does.
-	urbErrors = 8
 	// stopWait is how long close waits for the URBs to come back once the
 	// DAC's interface is in alt setting 0.
 	stopWait = time.Second
@@ -47,8 +45,16 @@ const (
 
 // stallTime is how long Write waits for the DAC to take samples, while
 // the ring is full, before the stream fails: a DAC whose URBs don't come
-// back no longer plays. Tests shorten it.
-var stallTime = time.Second
+// back no longer plays. lossTime is how long URBs of samples may come back
+// with nothing through before the stream fails: Linux tells an
+// isochronous URB fine while each of its packets failed, so a URB counts
+// lost where none of its packets went, or it failed as a whole, and one
+// that got through counts again from there; scattered losses, which
+// phones have, never end the stream. Tests shorten them.
+var (
+	stallTime = time.Second
+	lossTime  = time.Second
+)
 
 // errDACStopped is a write's error once the stream stopped.
 var errDACStopped = errors.New("output: the USB device's stream stopped")
@@ -80,14 +86,15 @@ type dacStream struct {
 	err               error
 	started, stopping bool
 	done              chan struct{}
-	// filled is when the ring last gave frames to a URB.
-	filled time.Time
+	// filled is when the ring last gave frames to a URB; lost since when
+	// the URBs of samples that came back got nothing through, zero while
+	// the last got something through.
+	filled, lost time.Time
 	// What it did, which close logs: the URBs of samples sent, the
 	// frames of silence sent for frames not written, the packets that
-	// failed, the URBs that failed in a row, and the range of the rates
-	// the feedback asked for.
-	urbs, silence, failedPackets, failedURBs int
-	least, most                              uint32
+	// failed, and the range of the rates the feedback asked for.
+	urbs, silence, failedPackets int
+	least, most                  uint32
 }
 
 // perSecond returns the (micro)frames of a second at speed s.
@@ -261,24 +268,30 @@ func (d *dacStream) played(t *usbfs.Transfer) {
 	d.flight -= d.sent[t]
 	delete(d.sent, t)
 	d.urbs++
+	through := false
+	var status usbfs.Errno
 	for _, p := range t.Packets {
 		if p.Status != 0 {
 			d.failedPackets++
+			status = p.Status
+		} else {
+			through = true
 		}
 	}
 	switch err := t.Err; {
-	case err == nil:
-		d.failedURBs = 0
 	case errors.Is(err, usbfs.ErrGone):
 		d.fail(usbErr(fmt.Errorf("output: the USB device's transfer: %w", err)))
 	case errors.Is(err, usbfs.ErrDiscarded):
 		if !d.stopping {
 			d.fail(fmt.Errorf("output: the USB device's transfer: %w", err))
 		}
-	default:
-		if d.failedURBs++; d.failedURBs >= urbErrors {
-			d.fail(fmt.Errorf("output: %d of the USB device's transfers in a row failed: %w", d.failedURBs, err))
-		}
+	case err == nil && through:
+		d.lost = time.Time{}
+	case d.lost.IsZero():
+		d.lost = time.Now()
+	case time.Since(d.lost) >= lossTime:
+		why := cmp.Or(err, error(status))
+		d.fail(fmt.Errorf("output: nothing reached the USB device for %v: %w", lossTime, why))
 	}
 	if d.err == nil {
 		d.fill(t, false)

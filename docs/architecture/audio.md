@@ -322,7 +322,23 @@
   (`OnPreferredMixerAttributesChangedListener`): `Write` returns
   `ErrGone`, and the stream plays on the phone, at the same rate, and on
   the device again once `Devices` lists it; `Close` clears the format.
-  `phone_usb_test.go` runs it all with a fake DAC. The windows offer the
+  `phone_usb_test.go` runs it all with a fake DAC. A DAC that Android
+  lists no bit-perfect format for, as before Android 14, MixMusic is to
+  drive itself (#1209), over Linux's usbfs, as Java has no isochronous
+  transfers: `internal/audio/usbaudio/usbfs` is that transport, in plain
+  Go. `Open` takes the file descriptor of the device Kotlin opened.
+  `Submit` copies a `Transfer`'s packets into a URB of the `Device`'s,
+  in memory mapped off Go's heap, as the kernel keeps a URB's address
+  until it is reaped and writes its results there then; `Reap` waits for
+  the next, again when a signal interrupts it, and copies its results
+  back, one goroutine at a time; `Close` discards the URBs in flight and
+  unmaps them once each is back, or leaves them mapped if one never is.
+  `Control`, `SetInterface`, `Claim`, `Release` and `Speed` are its other
+  ioctls, and an unplugged DAC's errors wrap `ErrGone`. The structures
+  and ioctl numbers are the UAPI header's, for arm64, 32-bit arm and
+  amd64, whose sizes and offsets `abi_linux.go` checks as the package
+  builds for each; its tests run on every system, over a fake of the
+  ioctls. The windows offer the
   choice of device on a phone only while it lists more than itself, and
   look for the devices again as one is plugged in or out
   (`WatchDevices`, `followDevices`): never on an iPhone or iPad, whose

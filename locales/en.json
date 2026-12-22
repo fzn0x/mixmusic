@@ -4838,6 +4838,18 @@
       }
     }
   },
+  "discordAboutLinked": "Once your Discord account is linked below, your profile says what you listen to: you choose its lines, cover, time and button.",
+  "@discordAboutLinked": {
+    "description": "The description of the Show what plays on Discord switch on an iPhone or an iPad, in Settings › Accounts › Discord, in place of desktopSettingsDiscordAboutDevice: Discord's Social SDK shows the status there only for a Discord account the user links, in the row below the switch."
+  },
+  "discordAccount": "Discord account",
+  "@discordAccount": {
+    "description": "On an iPhone or an iPad, in Settings › Accounts › Discord, the title of the row that links the user's Discord account while none is linked: Discord's Social SDK shows a status from those only for an account linked to MixMusic, once, on Discord's page of the application."
+  },
+  "discordAccountAbout": "Discord asks you once to approve it, in its app or on its website.",
+  "@discordAccountAbout": {
+    "description": "Below Discord account, on an iPhone or an iPad, in Settings › Accounts › Discord, beside the link Discord button. Discord's page asks the user to approve MixMusic's access to their account once: in the Discord app where it's installed, else on Discord's website, in a sheet."
+  },
   "discordActivity": "Activity",
   "@discordActivity": {
     "description": "The title of the row in Settings › Desktop › Show what plays on Discord that chooses what Discord says the user does: Listening, Playing, Watching or Competing."
@@ -5038,6 +5050,10 @@
   },
   "discordLinePlaceholder": "nothing",
   "discordLineReset": "reset",
+  "discordLink": "link Discord",
+  "@discordLink": {
+    "description": "The button of the Discord account row, on an iPhone or an iPad, in Settings › Accounts › Discord, which opens Discord's page where the user approves linking their account. Lowercase, as MixMusic's buttons are."
+  },
   "discordLinkFailed": "Discord didn't link your account: {reason}",
   "@discordLinkFailed": {
     "description": "A notice once linking the user's Discord account failed, on an iPhone or an iPad. {reason} is what Discord or its Social SDK said, in English, such as that the redirect isn't the application's.",
@@ -5046,6 +5062,23 @@
         "type": "String"
       }
     }
+  },
+  "discordLinkedAbout": "What plays shows on this account's Discord profile. Unlink to stop it and forget the account on this device.",
+  "@discordLinkedAbout": {
+    "description": "Below Linked as {name}, on an iPhone or an iPad, in Settings › Accounts › Discord, beside the unlink button."
+  },
+  "discordLinkedAs": "Linked as {name}",
+  "@discordLinkedAs": {
+    "description": "The title of the Discord account row once an account is linked, on an iPhone or an iPad, in Settings › Accounts › Discord, and the notice once it's linked. {name} is the Discord account's user name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "discordLinking": "waiting for Discord…",
+  "@discordLinking": {
+    "description": "The link Discord button's label while MixMusic waits for the user to approve on Discord's page, on an iPhone or an iPad. Lowercase, as MixMusic's buttons are."
   },
   "discordListenOn": "Listen on {service}",
   "@discordListenOn": {
@@ -5198,6 +5231,10 @@
         "type": "String"
       }
     }
+  },
+  "discordUnlink": "unlink",
+  "@discordUnlink": {
+    "description": "The button beside Linked as {name}, on an iPhone or an iPad, in Settings › Accounts › Discord, which forgets the Discord account on the device and has Discord revoke MixMusic's access to it. Lowercase, as MixMusic's buttons are."
   },
   "discordWatchingHeader": "Watching {name}",
   "@discordWatchingHeader": {

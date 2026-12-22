@@ -6,6 +6,7 @@ import (
 	"reflect"
 	"runtime"
 	"slices"
+	"strconv"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -13,6 +14,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/discord"
 	"github.com/fzn0x/mixmusic/internal/discordphone"
+	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/settings"
 )
 
@@ -444,6 +446,40 @@ func TestPhoneDiscordMissing(t *testing.T) {
 		t.Errorf("a status shows: missing %v, the windows told %d times", PhoneDiscordMissing(), told.Load())
 	}
 	f.waitCalls(t, "set", "clear", "set")
+}
+
+// TestPhonePresencePausedMeanwhile clears the status of a track paused while
+// the call that shows it waits, for its place after a burst of changes or
+// for the module, though the player sends no report while paused: the
+// newest report goes once the call returns (#1151).
+func TestPhonePresencePausedMeanwhile(t *testing.T) {
+	f := &fakePhoneDiscord{}
+	onPhoneWithDiscord(t, f)
+	phoneEvery = 100 * time.Millisecond
+	p := &presence{}
+	tracks := make([]media.Track, phoneBurst+1)
+	for i := range tracks {
+		tracks[i] = statusYouTube
+		tracks[i].ID += strconv.Itoa(i)
+	}
+	for i := range phoneBurst {
+		p.update(phoneDesktop(nil), NowPlaying{Track: &tracks[i], Playing: true})
+		waitPresence(t, p)
+	}
+	release := heldGate(t, &f.setGate, &f.mu)
+	last := &tracks[phoneBurst]
+	p.update(phoneDesktop(nil), NowPlaying{Track: last, Playing: true, PositionMs: 1000})
+	p.update(phoneDesktop(nil), NowPlaying{Track: last, PositionMs: 2000})
+	release()
+	want := append(slices.Repeat([]string{"set"}, phoneBurst+1), "clear")
+	f.waitCalls(t, want...)
+	waitPresence(t, p)
+	p.mu.Lock()
+	pending := p.pending
+	p.mu.Unlock()
+	if pending != nil {
+		t.Errorf("a report waits still: %+v", pending)
+	}
 }
 
 // TestPhonePresenceSpaced spaces the module's updates as Discord's older

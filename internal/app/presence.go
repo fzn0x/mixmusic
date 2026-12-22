@@ -29,6 +29,10 @@ type presence struct {
 	look    presenceLook
 	warned  bool
 	busy    bool
+	// pending is the newest report that came while a call was in flight,
+	// which the call makes once it returns: the player may send no other,
+	// as while paused.
+	pending *presenceReport
 	// tv is set in the TV build, which tells Discord nothing: there's no
 	// Discord app for TVs (#1151).
 	tv bool
@@ -87,6 +91,30 @@ var newPresenceClient = func(appID string) presenceClient {
 func (p *presence) update(d settings.Desktop, np NowPlaying) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	p.updateLocked(d, np)
+}
+
+// presenceReport is a report that came while a call was in flight.
+type presenceReport struct {
+	d  settings.Desktop
+	np NowPlaying
+	at time.Time
+}
+
+// now is the report as the player would make it now: a track that plays
+// has moved on since.
+func (r presenceReport) now() NowPlaying {
+	np := r.np
+	if np.Playing && !np.Loading {
+		np.PositionMs += int(float64(time.Since(r.at).Milliseconds()) * np.speed())
+	}
+	return np
+}
+
+// updateLocked is update, with p.mu held.
+func (p *presence) updateLocked(d settings.Desktop, np NowPlaying) {
+	// The newest report wins over one that waits for the call in flight.
+	p.pending = nil
 	appID := d.DiscordApp()
 	// A phone without discordphone's module, and a TV, tell Discord
 	// nothing (#1151).
@@ -116,7 +144,8 @@ func (p *presence) update(d settings.Desktop, np NowPlaying) {
 		return
 	}
 	if p.busy {
-		return // the next report tries again
+		p.pending = &presenceReport{d: d, np: np, at: now}
+		return
 	}
 	p.trackID, p.playing, p.start, p.speed, p.look, p.busy = trackID, playing, start, speed, look, true
 	client := p.client
@@ -133,6 +162,13 @@ func (p *presence) update(d settings.Desktop, np NowPlaying) {
 		p.mu.Lock()
 		defer p.mu.Unlock()
 		p.busy = false
+		// A report that came meanwhile goes now, after what failed is
+		// marked to go again.
+		defer func() {
+			if r := p.pending; r != nil {
+				p.updateLocked(r.d, r.now())
+			}
+		}()
 		if err != nil {
 			// Try again with the next report.
 			p.trackID, p.playing = "", false

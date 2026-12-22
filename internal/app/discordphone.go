@@ -121,8 +121,9 @@ var phoneCloseWait = 5 * time.Second
 // phoneBurst go at once, and then one each phoneEvery, the 5 in 20 s that
 // Discord's older Game SDK allowed, where the Social SDK documents no
 // limit. A burst of changes, such as skipping track after track, so waits
-// a few seconds at most, within presence's 5 s, and its last state goes
-// out. Tests set phoneEvery, 0 for no spacing.
+// a few seconds at most, within presence's 5 s; presence keeps the newest
+// report that comes meanwhile, and sends it once the call returns
+// (presence.pending). Tests set phoneEvery, 0 for no spacing.
 const phoneBurst = 5
 
 var phoneEvery = 4 * time.Second

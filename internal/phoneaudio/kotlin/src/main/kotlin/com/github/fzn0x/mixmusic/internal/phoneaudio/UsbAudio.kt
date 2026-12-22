@@ -26,13 +26,20 @@ import kotlin.coroutines.resume
 // Open claims each of the DAC's audio interfaces with force: Android
 // detaches its own driver, snd-usb-audio, from them, so Android's audio
 // no longer plays to the DAC. Close releases them, which has Android's
-// driver take them again, and closes the connection.
+// driver take them again, and closes the connection. Android connects
+// its driver to each interface as it's released, and snd-usb-audio binds
+// on the AudioControl interface, passing over the streaming ones still
+// claimed: so the streaming interfaces go first and AudioControl last, or
+// Android's sound card of the DAC has no playback until it's plugged in
+// again.
 
 fun makeUSB(): USB = UsbHost()
 
-// streaming is the subclass of the audio interfaces that carry audio
-// (AUDIOSTREAMING), and protocolV2 the protocol of those of Audio 2.0
-// (IP_VERSION_02_00): UsbConstants names neither.
+// audioControl and streaming are the subclasses of the audio interfaces
+// that control a function and that carry its audio (AUDIOCONTROL,
+// AUDIOSTREAMING), and protocolV2 the protocol of those of Audio 2.0
+// (IP_VERSION_02_00): UsbConstants names none.
+private const val audioControl = 1
 private const val streaming = 2
 private const val protocolV2 = 0x20
 
@@ -67,7 +74,7 @@ private class UsbHost : USB {
                 claimed += intf
             }
         } catch (e: Exception) {
-            for (intf in claimed) runCatching { c.releaseInterface(intf) }
+            release(c, claimed)
             c.close()
             throw e
         }
@@ -152,6 +159,16 @@ private suspend fun ask(m: UsbManager, device: UsbDevice) = suspendCancellableCo
     m.requestPermission(device, intent)
 }
 
+// release releases the interfaces claimed on c, AudioControl last, as the
+// streaming interfaces must be free as Android's driver binds on it.
+// Their numbers don't tell which is which: on some DACs AudioControl
+// isn't the lowest.
+private fun release(c: UsbDeviceConnection, claimed: List<UsbInterface>) {
+    for (intf in claimed.sortedBy { if (it.interfaceSubclass == audioControl) 1 else 0 }) {
+        runCatching { c.releaseInterface(intf) }
+    }
+}
+
 // UsbDacConnection is a DAC Open opened, with its audio interfaces
 // claimed, whose file descriptor Go sends the DAC's packets through.
 private class UsbDacConnection(
@@ -162,14 +179,14 @@ private class UsbDacConnection(
 
     override fun fd(): Long = c.fileDescriptor.toLong()
 
-    // close releases each interface, which has Android's driver take it
-    // again, and closes the connection: Go has stopped using its file
-    // descriptor first.
+    // close releases each interface, AudioControl last, which has
+    // Android's driver take them again, and closes the connection: Go has
+    // stopped using its file descriptor first.
     @Synchronized
     override fun close() {
         if (closed) return
         closed = true
-        for (intf in claimed) runCatching { c.releaseInterface(intf) }
+        release(c, claimed)
         c.close()
     }
 }

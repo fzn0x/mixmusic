@@ -381,8 +381,9 @@ func (h *dacHolder) stopTimer() {
 	}
 }
 
-// letGoHeld closes the DAC held, which Android's own driver may take
-// again. Its caller holds mu.
+// letGoHeld closes the DAC held, whose connection releases its
+// streaming interfaces first and AudioControl last, for Android's own
+// driver to take them again. Its caller holds mu.
 func (h *dacHolder) letGoHeld() {
 	x := h.held
 	h.held = nil

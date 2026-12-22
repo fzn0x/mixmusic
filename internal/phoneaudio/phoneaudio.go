@@ -252,8 +252,10 @@ type DAC struct {
 }
 
 // USBConnection is a DAC that USB's Open opened, with its audio interfaces
-// claimed. Close releases them, for Android's own driver to take them
-// again, and closes the DAC.
+// claimed. Close releases them, the streaming interfaces first and
+// AudioControl last, as Android's own driver binds on AudioControl and
+// passes over the streaming interfaces still claimed then, and closes the
+// DAC.
 type USBConnection interface {
 	io.Closer
 	// FD returns the file descriptor of the DAC's usbfs device, which stays

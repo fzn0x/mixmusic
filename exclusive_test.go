@@ -22,7 +22,7 @@ import (
 // device plays none, a 5.1 track mixed down, and samples the device's
 // don't hold. Through MixMusic's own driver of USB DACs (#1209), it names
 // the USB Audio Class, and says bit-perfect at full volume: MixMusic's
-// times Android's media volume.
+// times Android's media volume; or at any, on a DAC that plays it itself.
 func TestExclusiveChanges(t *testing.T) {
 	dac := settings.OutputDevice{ID: "dac", Name: "USB DAC"}
 	sixteen := output.Mode{Exclusive: true, Bits: 16, Rate: output.Rate, Channels: 2, DeviceVolume: true}
@@ -44,6 +44,12 @@ func TestExclusiveChanges(t *testing.T) {
 	cdDriver := output.Mode{Exclusive: true, Bits: 16, Rate: 44100, Channels: 2, USB: 2, Media: 1}
 	halfMedia := driverDAC
 	halfMedia.Media = 0.5
+	// A DAC with a volume of its own, which the driver sets, and one that
+	// doesn't go as low as the volume.
+	ownVolume := halfMedia
+	ownVolume.DeviceVolume = true
+	tooLow := ownVolume
+	tooLow.SamplesDown = true
 	// A dongle of USB Audio Class 1, at full speed, in 24 bits in 3 bytes.
 	classOne := output.Mode{Exclusive: true, Bits: 24, Rate: 48000, Channels: 2, USB: 1, Media: 1}
 	for _, c := range []struct {
@@ -76,6 +82,10 @@ func TestExclusiveChanges(t *testing.T) {
 		{"the driver at half the media volume", halfMedia, audio.Loaded{Format: hiresPhone, Gain: 1, Volume: 1},
 			"USB DAC alone through USB Audio Class 2, at 96 kHz, 24-bit: volume at 50%"},
 		{"the driver below both", halfMedia, audio.Loaded{Format: hiresPhone, Gain: 0.25, Volume: 0.8},
+			"USB DAC alone through USB Audio Class 2, at 96 kHz, 24-bit: volume at 40%"},
+		{"the driver below both, on the DAC's own volume", ownVolume, audio.Loaded{Format: hiresPhone, Gain: 0.25, Volume: 0.8},
+			"USB DAC alone through USB Audio Class 2, at 96 kHz, 24-bit: bit-perfect"},
+		{"the driver below what the DAC goes to", tooLow, audio.Loaded{Format: hiresPhone, Gain: 0.25, Volume: 0.8},
 			"USB DAC alone through USB Audio Class 2, at 96 kHz, 24-bit: volume at 40%"},
 		{"a CD at 96 kHz through the driver", driverDAC, audio.Loaded{Format: cd, Gain: 1, Volume: 1},
 			"USB DAC alone through USB Audio Class 2, at 96 kHz, 24-bit: converted to 96 kHz"},

@@ -433,31 +433,87 @@ phone shares it: `Shell.ShowItemInFolder` opens the share sheet there, and
 the item says Share.
 
 Discord's status on a phone (#1151) goes through `internal/discordphone`,
-a native module over Discord's Social SDK, of which only the Go side is
-there: `NewPresence` answers `errors.ErrUnsupported` everywhere, so
-`app.PhoneDiscord` is false, `presence.update` makes no client on a phone,
-and the Discord group of Settings › Accounts (`discordphone.go`, below
-Libre.fm's) stays hidden. Where a build has the module, presence's client
-on a phone is its `Presence`, given the activity a computer's Discord gets,
-fitted the same way (`discord.Activity.Fitted`) and always named, as the
-SDK calls a status without a name "Game"; the module's `ErrNoDiscord`, the
-Discord app missing or signed out, is `discord.ErrNotRunning`, which
-presence retries quietly, and the client then leaves the module alone for
-a minute (`phoneDiscordRetry`), where every report would call it, as it
-does after its `Presence` couldn't be made; MixMusic coming back to the
-foreground (`mygo.Power.OnResume`, `presence.woke`) ends that wait. The
-module's calls, of every client, go in the order they are made
+a native module over Discord's Social SDK. On Android, its Kotlin
+(`kotlin/`) sets the status through the SDK's client, which binds to the
+Discord app's service on the device: no sign-in of MixMusic's, but the
+Discord app installed and signed in. A C shim (`kotlin/src/main/c`)
+calls the SDK's C API, `cdiscord.h`, over JNI, with texts as UTF-8 bytes.
+One thread makes every call of the SDK's and runs its callbacks, every
+100 ms while a status shows or an answer is awaited, and never otherwise.
+The Kotlin gives the SDK MixMusic's activity (`setEngineActivity`), checks
+that the Discord app is installed, waits up to 4 s for the SDK's answer,
+and tells a missing app, one that refuses or doesn't answer, as
+`ErrNoDiscord`. It names every status, as the SDK calls one without a name
+"Game". The SDK binds to the Discord app's service from the activity it
+was given, and Android unbinds what an activity bound as it is
+destroyed, as when MixMusic is swiped away from the recent apps while
+music plays, without the SDK knowing: so a client is made again once the
+activity it was made with is gone or another shows, the old one ended
+before the SDK gets the new activity, and without a window a Set returns
+`ErrNoWindow`, which presence takes as quiet until MixMusic comes back
+to the foreground (`presence.woke`). Close clears the status, runs the
+callbacks a moment, and ends the client, and returns once it has: the
+next client's first call waits for it (`phoneTurn`), so an old client's
+end can't end the new one's status.
+
+Only builds that have the SDK take it, which Discord's terms let ship
+inside the app, not in the repository. Where `MIXMUSIC_DISCORD_SDK` names
+an unzipped SDK, and the tag `tv` isn't in `GOFLAGS`,
+`kotlin/build.gradle.kts` adds the SDK's AAR, whose library the shim
+links to by Prefab, the shim, the SDK's notices among the app's assets,
+and a manifest (`kotlin/src/discord`). That manifest removes what the SDK
+brings for voice chat, the microphone, Bluetooth and a microphone
+foreground service, and for linking an account, an exported
+`AuthenticationActivity`, which a status over the Discord app's service
+never opens. MixMusic's own permissions stay: a library's removal reaches
+the manifests below it, not the app's. The Kotlin reaches the SDK's
+classes by reflection, so the same sources build without it:
+`makePresence` then throws `NativeUnsupportedException`, so `NewPresence`
+answers `errors.ErrUnsupported`, `app.PhoneDiscord` is false,
+`presence.update` makes no client on a phone, and the Discord group of
+Settings › Accounts (`discordphone.go`, below Libre.fm's) stays hidden.
+R8 keeps what the module reaches by name (`kotlin/consumer-rules.pro`).
+
+Where a build has the module, presence's client on a phone is its
+`Presence`, given the activity a computer's Discord gets, fitted the same
+way (`discord.Activity.Fitted`) and always named (`app.PhoneStatusName`).
+The module's `ErrNoDiscord` is `discord.ErrNotRunning`, which presence
+retries quietly, and the client then leaves the module alone for a minute
+(`phoneDiscordRetry`), where every report would call it, as it does after
+its `Presence` couldn't be made, and after the SDK refused a status
+otherwise, which presence logs once; a call that ran out of presence's
+5 s with no wait before it goes again at the next report instead. A Clear
+goes through that minute while the client has a `Presence`, as a Set that
+failed may have left the status before it up: so does the Kotlin, which
+ends a client that had a status up once a Set doesn't show, and keeps one
+that had none, bound to a Discord app that may still be starting. After
+any failure, what Discord shows is unsure (`presence.unsure`), so the next
+report goes whatever it is, even of nothing playing. MixMusic coming back
+to the foreground (`mygo.Power.OnResume`, `presence.woke`) ends the wait
+and sends the newest report again at once, whatever was last sent, as the
+status may have gone with MixMusic's window and the player sends none
+while paused. Meanwhile `app.PhoneDiscordMissing` is set, and the group
+says under its switch that the status didn't reach Discord, as the
+Discord app isn't installed, signed in or answering, or the application
+ID is wrong, which the SDK doesn't tell apart, until a status shows or the
+client closes, as the ID changes or the status is turned off. The
+module's updates, of every client, go 5 at once and then one every 4 s
+(`phoneSlot`), the 5 in 20 s that Discord's older Game SDK allowed: a call
+waits its place within presence's 5 s, and one whose deadline comes first
+is quiet, for the next report. They go in the order they are made
 (`phoneTurn`): a client turned off clears its status before the next
 client's first call, and a closed client's calls return at once. A
-module's `Close` that never returns holds that order `phoneCloseWait`, 5 s,
-at most. The TV
-build tells Discord nothing and shows no rows (`presence.tv`, `tvBuild`).
-The phone's preview names the status MixMusic as the status does
-(`app.PhoneStatusName`). A file there is on "my device". Android's
-implementation comes next:
-Kotlin, with a C shim over the SDK's C API, built only where the builder
-gives it the SDK, which Discord's terms keep out of the repository. iOS's
-needs the user's Discord account linked first.
+module's `Close` that never returns holds that order `phoneCloseWait`,
+5 s, at most. The TV build tells Discord nothing and shows no rows
+(`presence.tv`, `tvBuild`). The group words its rows for a phone's status,
+whose name never is the application's: the preview, the Listening to
+field's placeholder and the member list's choice say MixMusic or the
+status's name, and the Discord application ID row says the status goes as
+MixMusic's application, or, in a copy without one, asks for the user's as
+a computer does. A file there is on "my device". The SDK's notices show
+among the licenses of Settings › About in builds that have it
+(`phoneNotices`). iOS's implementation needs the user's Discord account
+linked first.
 
 Colour and type has no Colours from a file on a phone (#1105,
 `colorsFromFile`). pywal and matugen run on computers, and write nowhere

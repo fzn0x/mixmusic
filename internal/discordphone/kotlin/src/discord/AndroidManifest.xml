@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- discordphone's manifest in builds with Discord's Social SDK alone
+     (build.gradle.kts), merged over the SDK's AAR, which it depends on
+     (#1151). The SDK asks for the microphone, Bluetooth and a microphone
+     foreground service, for its voice chat, and brings an exported
+     activity that receives an account's linking, for sign-ins: a status
+     over the Discord app's service needs neither. A removal here takes the
+     SDK's, below it, not the app's own, above it: the permissions MixMusic
+     asks for itself (the microphone for Identify a song, a foreground
+     service for playback, the audio settings for a USB DAC, in
+     mygo.config.ts) stay. tools:selector isn't used: AGP then keeps the
+     removing element itself. The SDK's queries of the Discord app stay
+     too: they find its service. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" tools:node="remove" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" tools:node="remove" />
+    <uses-permission android:name="android.permission.BLUETOOTH" tools:node="remove" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" tools:node="remove" />
+    <application>
+        <service android:name="com.discord.socialsdk.ForegroundService" tools:node="remove" />
+        <activity android:name="com.discord.socialsdk.AuthenticationActivity" tools:node="remove" />
+    </application>
+</manifest>

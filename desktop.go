@@ -63,19 +63,7 @@ func (s *shell) desktopSettings(c *ui.Context) {
 		toggle("title", locales.DesktopSettingsTitleTitle(), locales.DesktopSettingsTitleAbout(), &s.set.ShowInTitle)
 		toggle("discord", locales.DesktopSettingsDiscordTitle(), discordAbout(s.svc.System.Info().Flatpak), &s.set.DiscordPresence)
 		if s.set.DiscordPresence {
-			about, placeholder := discordAppWords()
-			describe := func() {
-				inlineMessage(c, about(mark(0, locales.DesktopSettingsDiscordPortal())), func(text string) {
-					s.linkOf(c, text, "https://discord.com/developers/applications")
-				})
-			}
-			s.rowWith(c, locales.DesktopSettingsDiscordAppID(), describe, func() {
-				in, _ := s.settingInput(c, "discord-app", s.set.DiscordAppID, func(id string) {
-					s.set.DiscordAppID = id
-					s.save()
-				})
-				in.Placeholder(placeholder).Width(260).Label(locales.DesktopSettingsDiscordAppID())
-			}, about(locales.DesktopSettingsDiscordPortal()))
+			s.discordAppRow(c)
 		}
 		s.settingsOf(c, desktopRows)
 		s.row(c, locales.DesktopSettingsLogin(), "", func() {
@@ -108,14 +96,36 @@ func (s *shell) desktopSettings(c *ui.Context) {
 	s.resetDialog(c)
 }
 
+// discordAppRow is the row of the Discord application's ID, which the
+// status is shown as: in On the desktop, and in a phone's Discord group.
+func (s *shell) discordAppRow(c *ui.Context) {
+	about, placeholder := discordAppWords()
+	describe := func() {
+		inlineMessage(c, about(mark(0, locales.DesktopSettingsDiscordPortal())), func(text string) {
+			s.linkOf(c, text, "https://discord.com/developers/applications")
+		})
+	}
+	s.rowWith(c, locales.DesktopSettingsDiscordAppID(), describe, func() {
+		in, _ := s.settingInput(c, "discord-app", s.set.DiscordAppID, func(id string) {
+			s.set.DiscordAppID = id
+			s.save()
+		})
+		in.Placeholder(placeholder).Width(260).Label(locales.DesktopSettingsDiscordAppID())
+	}, about(locales.DesktopSettingsDiscordPortal()))
+}
+
 // discordAppWords are what the row of the Discord application's ID says,
 // with the link to Discord's portal, and its field while empty: in a copy
 // built without MixMusic's own application, as Flathub's, Nix's and those
 // built from the source, that Discord shows nothing until the user pastes
-// the ID of theirs (#1151).
+// the ID of theirs (#1151). A phone's status shows no application's name,
+// always named as it is (app.PhoneStatusName).
 func discordAppWords() (about func(link string) string, placeholder string) {
-	if settings.OwnDiscordApp() == "" {
+	switch {
+	case settings.OwnDiscordApp() == "":
 		return locales.DesktopSettingsDiscordAppIDNeeded, locales.DesktopSettingsDiscordPlaceholderNeeded()
+	case onPhone:
+		return locales.DesktopSettingsDiscordAppIDAboutDevice, locales.DesktopSettingsDiscordPlaceholder()
 	}
 	return locales.DesktopSettingsDiscordAppIDAbout, locales.DesktopSettingsDiscordPlaceholder()
 }

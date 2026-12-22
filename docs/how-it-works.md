@@ -123,7 +123,9 @@ talks to:
 - **ListenBrainz**, or a server of yours that speaks its API, once you
   connect it: what you play, to scrobble.
 - **Discord**, through the Discord app on your computer, over its local
-  pipe or socket: what plays, for your profile.
+  pipe or socket, or on an Android phone or tablet, through Discord's
+  Social SDK and the Discord app there, in the builds that have the SDK:
+  what plays, for your profile.
 - **Cast devices** on your network, such as Chromecasts and Nest
   speakers, DLNA renderers and FCast receivers, which MixMusic finds and
   speaks to itself, in Go.

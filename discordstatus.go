@@ -95,11 +95,20 @@ func (s *shell) discordStatusRows(c *ui.Context) {
 		d.DiscordActivity, settings.DiscordActivities,
 		[]string{locales.DiscordActivityListening(), locales.DiscordActivityPlaying(), locales.DiscordActivityWatching(), locales.DiscordActivityCompeting()},
 		func(v string) { d.DiscordActivity = v })
+	// A phone's status is always named, MixMusic unless the user names it,
+	// whatever its application, where a computer's shows the application's
+	// name (#1151).
+	nameHint, nameAbout := locales.DiscordNamePlaceholder(), locales.DiscordNamePlaceholdersLabel
+	memberAbout, memberName := locales.DiscordMemberLineDescription(), locales.DiscordMemberLineName()
+	if onPhone {
+		nameHint, nameAbout = app.PhoneStatusName, locales.DiscordNamePlaceholdersLabelDevice
+		memberAbout, memberName = locales.DiscordMemberLineDescriptionDevice(), locales.DiscordMemberLineNameDevice()
+	}
 	s.discordTemplateRow(c, discordNameKey, discordNameTitle(d.DiscordActivity), &d.DiscordName, settings.DefaultDiscordName,
-		locales.DiscordNamePlaceholder(), locales.DiscordNamePlaceholdersLabel, settings.DiscordLineMax, "listening to header name application")
-	s.discordPick(c, "discord-member", locales.DiscordMemberLine(), locales.DiscordMemberLineDescription(), "discord status member list beside name",
+		nameHint, nameAbout, settings.DiscordLineMax, "listening to header name application")
+	s.discordPick(c, "discord-member", locales.DiscordMemberLine(), memberAbout, "discord status member list beside name",
 		d.DiscordMemberLine, settings.DiscordMemberLines,
-		[]string{locales.DiscordMemberLineName(), locales.DiscordMemberLineFirst(), locales.DiscordMemberLineSecond()},
+		[]string{memberName, locales.DiscordMemberLineFirst(), locales.DiscordMemberLineSecond()},
 		func(v string) { d.DiscordMemberLine = v })
 	s.discordLineRow(c, discordFirstLineKey, locales.DiscordFirstLine(), &d.DiscordFirstLine, settings.DefaultDiscordFirstLine)
 	s.discordLineRow(c, discordSecondLineKey, locales.DiscordSecondLine(), &d.DiscordSecondLine, settings.DefaultDiscordSecondLine)

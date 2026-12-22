@@ -533,9 +533,11 @@
   preview draws too, and `presence` sends it again whenever the track, the
   play or pause, the position, those settings or those extras change. The
   pictures' choices (`settings.Desktop.DiscordLarge` and `DiscordSmall`)
-  fall back on the old Cover and Service badge switches until chosen. It
-  is a desktop feature: the phone builds compile it, and show no Discord
-  row. The badges of
+  fall back on the old Cover and Service badge switches until chosen. On
+  a phone or a tablet, the same activity goes through Discord's Social SDK
+  in the Android builds that have it, with the rows in Settings › Accounts;
+  other phone builds, and the TV's, show no Discord row
+  ([phones](phones.md)). The badges of
   the services and of a pause are `brand/discord`'s PNGs, drawn by
   `tools/discordbadges`, which Discord reads from GitHub by their
   addresses, whatever the application.

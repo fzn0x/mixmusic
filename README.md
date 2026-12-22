@@ -296,6 +296,10 @@ only, so those builds are under the GPL, version 3, as a whole:
 [License](docs/license.md) tells which package, and how to build without
 it.
 
+Android builds made with Discord's Social SDK, which shows what plays on
+Discord, include that closed library under Discord's own terms, so those
+builds are under the MIT license: [License](docs/license.md) tells more.
+
 MixMusic is not affiliated with, endorsed by or sponsored by Spotify or
 Google. It plays what these services offer their users, through the
 services' own interfaces; use it as their terms allow. Spotify and YouTube

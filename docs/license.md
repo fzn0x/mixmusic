@@ -1,7 +1,7 @@
 # License
 <!-- docs: group=project order=30 -->
 
-MixMusic is free and open source, under the MIT license or the GNU GPL version 3, whichever you choose; its builds for Windows are under the GPL version 3. Here is what that means, and what else it includes.
+MixMusic is free and open source, under the MIT license or the GNU GPL version 3, whichever you choose; its builds for Windows are under the GPL version 3, and its Android builds with Discord's SDK under the MIT license. Here is what that means, and what else it includes.
 
 MixMusic's own code is dual-licensed: use it under the
 [MIT license](../LICENSE-MIT) or under the
@@ -61,6 +61,25 @@ package is under the GPL, version 3 only, never the MIT license, as
   either licence, as the builds for macOS, Linux, Android, iPhone and iPad
   do, which never include it.
 
+## MixMusic for Android, with Discord's Social SDK
+
+MixMusic's APKs for Android built with Discord's Social SDK, as the
+release's will be, include it, to show what plays on Discord (#1151).
+Discord licenses the SDK under its own
+[Social SDK Terms](https://support-dev.discord.com/hc/en-us/articles/30225844245271-Discord-Social-SDK-Terms),
+closed source: it ships inside such an app, never in this repository nor
+apart from the app, and each builder downloads it with a Discord developer
+account.
+
+- **Those APKs** come under the MIT license: the GPL, version 3, doesn't
+  let a program it covers include a closed library such as the SDK. The
+  source code stays under both licences.
+- **Settings › About** lists the SDK's notices, of the SDK and of the code
+  it includes, in the builds that include it.
+- **Without the SDK**, as an APK built from this repository is unless its
+  builder adds it, an APK shows nothing on Discord and comes under either
+  licence. The TV's APK never includes it.
+
 ## Parts with licences of their own
 
 | Part | What it is | Licence | Its text |
@@ -70,6 +89,7 @@ package is under the GPL, version 3 only, never the MIT license, as
 | The equalizer's filters, the compressor and the analyser, in `internal/audio` | ports of Blink's biquad, DynamicsCompressor and AnalyserNode, of Chromium | Blink's BSD licenses | [internal/audio/LICENSE.blink](../internal/audio/LICENSE.blink) |
 | The definitions of ASIO, in `internal/audio/asio` | what a host needs of Steinberg's ASIO SDK 2.3.5, translated into Go | the GPL, version 3 only, under which Steinberg licenses the SDK | [LICENSE](../internal/audio/asio/LICENSE), [LICENSE.asiosdk](../internal/audio/asio/LICENSE.asiosdk) |
 | The ASIO Compatible logo, in `docs/trademarks` | Steinberg's artwork, from the ASIO SDK, as it is, which these pages show, and the builds for Windows too, where ASIO is set up | none of MixMusic's: Steinberg's trademark, shown as its ASIO Usage Guidelines, in the SDK, ask | [the ASIO SDK](https://www.steinberg.net/asiosdk) |
+| Discord's Social SDK, in the Android APKs built with it | Discord's library that shows what plays on Discord through the Discord app, closed source, never in this repository | Discord's Social SDK Terms | its notices, in Settings › About of the builds that include it |
 | The colours of the Material themes, `internal/hct` | a port of Material Color Utilities, by Google | Apache 2.0 | [internal/hct/LICENSE.material-color-utilities](../internal/hct/LICENSE.material-color-utilities) |
 | The readings of Chinese, built in | made from the Unihan database of Unicode, and from mozillazg's pinyin-data and phrase-pinyin-data | the Unicode License v3, and MIT | [LICENSE.unicode](../internal/romanize/LICENSE.unicode), [LICENSE.pinyin-data](../internal/romanize/LICENSE.pinyin-data), [LICENSE.phrase-pinyin-data](../internal/romanize/LICENSE.phrase-pinyin-data) |
 | kagome, which reads kanji for romaji | a Go module, by ikawaha | MIT | [internal/romaji/LICENSE.kagome](../internal/romaji/LICENSE.kagome) |

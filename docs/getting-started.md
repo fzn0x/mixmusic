@@ -155,7 +155,7 @@ With no account at all, MixMusic:
 - searches YouTube Music and plays it, with its home shelves, Explore, artists, albums, playlists, [podcasts](podcasts.md) and [radios](playing-music.md#autoplay-and-radios);
 - keeps your liked songs, dislikes, mixes, history and stats on your computer, in [your library](library.md);
 - shows [lyrics](lyrics.md), [downloads tracks](library.md#downloads) to play without the network, and keeps the tracks you played in its [offline cache](library.md#the-offline-cache);
-- shows what plays on your [Discord profile](desktop.md#discord), from the Discord app on your computer, with nothing to set up in the release's downloads (Settings › Desktop turns it off; [other copies](desktop.md#your-own-discord-application) need an application ID of yours).
+- shows what plays on your [Discord profile](desktop.md#discord), from the Discord app on your computer, with nothing to set up in the release's downloads (Settings › Desktop turns it off; [other copies](desktop.md#your-own-discord-application) need an application ID of yours), and from the Discord app on an [Android phone or tablet](accounts.md#discord-on-a-phone-or-a-tablet), in the builds with Discord's Social SDK (Settings › Accounts turns it off).
 
 Every account is optional, and you add them in Settings › Accounts: [Accounts](accounts.md) tells each step.
 

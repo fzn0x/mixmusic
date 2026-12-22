@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/fzn0x/mixmusic/internal/discord"
@@ -16,10 +17,10 @@ import (
 // The Discord status of a phone or a tablet (#1151): discordphone's native
 // module sets it through Discord's Social SDK, where a computer's goes over
 // the Discord app's IPC (presence.go), and presence tells it the same
-// activity. The module has no implementation yet: PhoneDiscord is false,
-// a phone's Settings show no Discord rows, and presence tells Discord
-// nothing, as before. A TV shows none in any case, as there's no Discord
-// app for TVs (presence.tv, and the root's tvBuild).
+// activity. Only Android builds that have the SDK have its implementation:
+// elsewhere PhoneDiscord is false, a phone's Settings show no Discord rows,
+// and presence tells Discord nothing. A TV shows none in any case, as
+// there's no Discord app for TVs (presence.tv, and the root's tvBuild).
 
 // newPhoneDiscord makes the module's Presence, or errors.ErrUnsupported
 // where the build has no implementation of it. Tests set it.
@@ -50,6 +51,83 @@ func probePhoneDiscord() bool {
 	return true
 }
 
+// DiscordSDKNotice names the notices of Discord's Social SDK, which the
+// phone builds that have it include (#1151).
+const DiscordSDKNotice = "Discord's Social SDK, which shows what plays on Discord from this device"
+
+// phoneDiscordNotices returns the notices of Discord's Social SDK, which a
+// phone's build that has it carries: "" elsewhere, and until they are read.
+// Its first call starts reading them beside the caller, as About's
+// licenses are drawn, and App.Start makes it; the windows are told once
+// they are read. Tests set it.
+var phoneDiscordNotices = readLater(readPhoneDiscordNotices)
+
+// readLater returns a func that returns what read returns, "" until it
+// has: read once, beside the first call, the windows told once it's read.
+func readLater(read func() string) func() string {
+	var once sync.Once
+	var text atomic.Pointer[string]
+	return func() string {
+		once.Do(func() {
+			go func() {
+				if t := read(); t != "" {
+					text.Store(&t)
+					notify()
+				}
+			}()
+		})
+		if t := text.Load(); t != nil {
+			return *t
+		}
+		return ""
+	}
+}
+
+// readPhoneDiscordNotices reads the notices of Discord's Social SDK from
+// discordphone's module.
+func readPhoneDiscordNotices() string {
+	if !PhoneDiscord() {
+		return ""
+	}
+	p, err := newPhoneDiscord()
+	if err != nil {
+		return "" // the probe told it
+	}
+	defer p.Close()
+	n, err := p.Notices()
+	if err != nil {
+		log.Printf("mixmusic: the notices of Discord's Social SDK: %v", err)
+		return ""
+	}
+	return n
+}
+
+// phoneNotices are the licenses of what only some phone builds include:
+// Discord's Social SDK.
+func phoneNotices() []Notice {
+	if n := phoneDiscordNotices(); n != "" {
+		return []Notice{{Name: DiscordSDKNotice, Text: n}}
+	}
+	return nil
+}
+
+// phoneDiscordMissing is set while the module said, at its last call, that
+// the Discord app is missing or signed out, until a status shows or the
+// client closes: a phone's Settings tell it.
+var phoneDiscordMissing atomic.Bool
+
+// setPhoneDiscordMissing sets phoneDiscordMissing, and has the windows
+// read it again once it changes.
+func setPhoneDiscordMissing(missing bool) {
+	if phoneDiscordMissing.Swap(missing) != missing {
+		notify()
+	}
+}
+
+// PhoneDiscordMissing tells whether the Discord app was missing or signed
+// out on this phone or tablet as MixMusic last told it what plays.
+func PhoneDiscordMissing() bool { return phoneDiscordMissing.Load() }
+
 // phoneDiscordRetry is how long a client leaves the module alone after it
 // said the Discord app is missing or signed out: presence tries at every
 // report, every second while a track plays, the screen off too.
@@ -62,6 +140,41 @@ var phoneNow = time.Now
 // module's Close is a call of the platform's without a deadline, and one
 // that never returns must not hold every later call. Tests set it.
 var phoneCloseWait = 5 * time.Second
+
+// phoneBurst and phoneEvery space the module's updates, of every client:
+// phoneBurst go at once, and then one each phoneEvery, the 5 in 20 s that
+// Discord's older Game SDK allowed, where the Social SDK documents no
+// limit. A burst of changes, such as skipping track after track, so waits
+// a few seconds at most, within presence's 5 s; presence keeps the newest
+// report that comes meanwhile, and sends it once the call returns
+// (presence.pending). Tests set phoneEvery, 0 for no spacing.
+const phoneBurst = 5
+
+var phoneEvery = 4 * time.Second
+
+// phoneRate is when the updates made so far are spaced out to, from which
+// the next waits: a generic cell rate algorithm.
+var phoneRate struct {
+	mu   sync.Mutex
+	next time.Time
+}
+
+// phoneSlot takes the next update's place and returns how long it waits
+// for it.
+func phoneSlot() time.Duration {
+	if phoneEvery <= 0 {
+		return 0
+	}
+	phoneRate.mu.Lock()
+	defer phoneRate.mu.Unlock()
+	now := time.Now()
+	at := phoneRate.next
+	if at.Before(now) {
+		at = now
+	}
+	phoneRate.next = at.Add(phoneEvery)
+	return max(0, at.Sub(now)-(phoneBurst-1)*phoneEvery)
+}
 
 // phoneTurns orders the module's calls, of every phonePresence, in the
 // order they are made: each takes its turn as it is made, and waits for the
@@ -110,11 +223,15 @@ var errPhoneClosed = fmt.Errorf("the Discord status of this device was closed: %
 func newPhonePresence(appID string) presenceClient { return &phonePresence{appID: appID} }
 
 func (c *phonePresence) SetActivity(ctx context.Context, a discord.Activity) error {
-	return c.call(ctx, func(p discordphone.Presence) error { return p.Set(ctx, c.appID, phoneActivity(a)) })
+	err := c.call(ctx, false, func(p discordphone.Presence) error { return p.Set(ctx, c.appID, phoneActivity(a)) })
+	if err == nil {
+		setPhoneDiscordMissing(false)
+	}
+	return err
 }
 
 func (c *phonePresence) Clear(ctx context.Context) error {
-	return c.call(ctx, func(p discordphone.Presence) error { return p.Clear(ctx) })
+	return c.call(ctx, true, func(p discordphone.Presence) error { return p.Clear(ctx) })
 }
 
 // Close ends the module's client, which clears the status, in its turn:
@@ -130,11 +247,16 @@ func (c *phonePresence) Close() error {
 	if closed {
 		return nil
 	}
+	// The next client, of another application or after the status was
+	// turned off, tries afresh: the Settings' note waits for it.
+	setPhoneDiscordMissing(false)
 	wait, done := phoneTurn()
 	bound := phoneCloseWait
 	go func() {
 		defer close(done)
 		<-wait
+		// Again once the call in flight ended, which may have set it.
+		setPhoneDiscordMissing(false)
 		c.mu.Lock()
 		p := c.p
 		c.p = nil
@@ -157,13 +279,23 @@ func (c *phonePresence) Close() error {
 }
 
 // call calls f with the module's Presence, made if it isn't yet, in its
-// turn. A Discord app missing or signed out is discord.ErrNotRunning, which
-// presence tries again without a word, as on a computer without Discord;
-// the module is left alone meanwhile, for phoneDiscordRetry, as it is after
-// its Presence couldn't be made, and after ctx ended before the turn came.
-func (c *phonePresence) call(ctx context.Context, f func(discordphone.Presence) error) error {
+// turn, once phoneSlot lets it. A Discord app missing or signed out is
+// discord.ErrNotRunning, which presence tries again without a word, as on a
+// computer without Discord; the module is left alone meanwhile, for
+// phoneDiscordRetry, as it is after its Presence couldn't be made, and
+// after ctx ended before the turn came, and after the module refused the
+// call otherwise. A Clear (clearing) goes through that wait while the
+// module's Presence may show a status. ctx ending before the slot comes is
+// quiet too, for the next report to try again, and so is ctx ending the
+// module's call after either wait, which left it less than ctx's time.
+func (c *phonePresence) call(ctx context.Context, clearing bool, f func(discordphone.Presence) error) error {
 	c.mu.Lock()
 	closed, quiet := c.closed, phoneNow().Before(c.quietUntil)
+	// A Clear goes through the wait while the module's Presence may show
+	// a status: a Set that failed may have left the one before it up.
+	if clearing && c.p != nil {
+		quiet = false
+	}
 	c.mu.Unlock()
 	switch {
 	case closed:
@@ -171,17 +303,34 @@ func (c *phonePresence) call(ctx context.Context, f func(discordphone.Presence) 
 	case quiet:
 		return discord.ErrNotRunning
 	}
+	slot := phoneSlot()
+	if slot > 0 {
+		t := time.NewTimer(slot)
+		defer t.Stop()
+		select {
+		case <-t.C:
+		case <-ctx.Done():
+			return discord.ErrNotRunning
+		}
+	}
+	waited := slot > 0
 	wait, done := phoneTurn()
 	select {
 	case <-wait:
-	case <-ctx.Done():
-		// The turn ends only after the one before it.
-		go func() {
-			<-wait
-			close(done)
-		}()
-		c.quiet()
-		return discord.ErrNotRunning
+	default:
+		// The turn before, such as a closing client's, takes its time.
+		waited = true
+		select {
+		case <-wait:
+		case <-ctx.Done():
+			// The turn ends only after the one before it.
+			go func() {
+				<-wait
+				close(done)
+			}()
+			c.quiet()
+			return discord.ErrNotRunning
+		}
 	}
 	defer close(done)
 	c.mu.Lock()
@@ -201,9 +350,26 @@ func (c *phonePresence) call(ctx context.Context, f func(discordphone.Presence) 
 		c.mu.Unlock()
 	}
 	err := f(p)
-	if errors.Is(err, discordphone.ErrNoDiscord) {
+	switch {
+	case errors.Is(err, discordphone.ErrNoDiscord):
+		c.quiet()
+		setPhoneDiscordMissing(true)
+		return discord.ErrNotRunning
+	case errors.Is(err, discordphone.ErrNoWindow):
+		// Until MixMusic's window shows again, which ends the wait
+		// (woke): the Discord app may well be there.
 		c.quiet()
 		return discord.ErrNotRunning
+	case err != nil && waited && ctx.Err() != nil:
+		// The wait for its place, or for its turn, left the module less
+		// than ctx's time: the next report tries again.
+		return discord.ErrNotRunning
+	case err != nil && ctx.Err() == nil:
+		// Refused otherwise, as by the SDK, which presence tells once:
+		// left alone a while too, as presence tries again at every
+		// report. A call that ran out of ctx's time, as a slow first
+		// Set, goes again at the next report instead.
+		c.quiet()
 	}
 	return err
 }

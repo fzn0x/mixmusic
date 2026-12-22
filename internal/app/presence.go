@@ -29,6 +29,16 @@ type presence struct {
 	look    presenceLook
 	warned  bool
 	busy    bool
+	// pending is the newest report that came while a call was in flight,
+	// which the call makes once it returns: the player may send no other,
+	// as while paused.
+	pending *presenceReport
+	// last is the newest report, which woke tells again.
+	last *presenceReport
+	// unsure is set while what Discord shows isn't known, as after a call
+	// failed, which may have left the status before it up, or as MixMusic
+	// came back to the foreground: the next report goes, whatever it is.
+	unsure bool
 	// tv is set in the TV build, which tells Discord nothing: there's no
 	// Discord app for TVs (#1151).
 	tv bool
@@ -87,13 +97,38 @@ var newPresenceClient = func(appID string) presenceClient {
 func (p *presence) update(d settings.Desktop, np NowPlaying) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	p.updateLocked(d, np)
+}
+
+// presenceReport is a report that came while a call was in flight.
+type presenceReport struct {
+	d  settings.Desktop
+	np NowPlaying
+	at time.Time
+}
+
+// now is the report as the player would make it now: a track that plays
+// has moved on since.
+func (r presenceReport) now() NowPlaying {
+	np := r.np
+	if np.Playing && !np.Loading {
+		np.PositionMs += int(float64(time.Since(r.at).Milliseconds()) * np.speed())
+	}
+	return np
+}
+
+// updateLocked is update, with p.mu held.
+func (p *presence) updateLocked(d settings.Desktop, np NowPlaying) {
+	// The newest report wins over one that waits for the call in flight.
+	p.pending = nil
+	p.last = &presenceReport{d: d, np: np, at: time.Now()}
 	appID := d.DiscordApp()
 	// A phone without discordphone's module, and a TV, tell Discord
 	// nothing (#1151).
 	if !d.DiscordPresence || appID == "" || (onPhone && (p.tv || !PhoneDiscord())) {
 		if p.client != nil {
 			p.client.Close() // Discord clears the presence of a closed connection
-			p.client, p.trackID, p.playing = nil, "", false
+			p.client, p.trackID, p.playing, p.unsure = nil, "", false, false
 		}
 		return
 	}
@@ -101,7 +136,7 @@ func (p *presence) update(d settings.Desktop, np NowPlaying) {
 		if p.client != nil {
 			p.client.Close()
 		}
-		p.client, p.appID, p.trackID, p.playing, p.warned = newPresenceClient(appID), appID, "", false, false
+		p.client, p.appID, p.trackID, p.playing, p.warned, p.unsure = newPresenceClient(appID), appID, "", false, false, false
 	}
 	now := time.Now()
 	x := p.extras(d, np, now)
@@ -111,14 +146,15 @@ func (p *presence) update(d settings.Desktop, np NowPlaying) {
 		trackID = np.Track.ID
 	}
 	drift := start.Sub(p.start)
-	if trackID == p.trackID && playing == p.playing && look == p.look &&
+	if !p.unsure && trackID == p.trackID && playing == p.playing && look == p.look &&
 		(!playing || (speed == p.speed && drift < presenceSkew && drift > -presenceSkew)) {
 		return
 	}
 	if p.busy {
-		return // the next report tries again
+		p.pending = &presenceReport{d: d, np: np, at: now}
+		return
 	}
-	p.trackID, p.playing, p.start, p.speed, p.look, p.busy = trackID, playing, start, speed, look, true
+	p.trackID, p.playing, p.start, p.speed, p.look, p.busy, p.unsure = trackID, playing, start, speed, look, true, false
 	client := p.client
 	activity := DiscordActivityWith(d, np, now, x)
 	go func() {
@@ -133,9 +169,18 @@ func (p *presence) update(d settings.Desktop, np NowPlaying) {
 		p.mu.Lock()
 		defer p.mu.Unlock()
 		p.busy = false
+		// A report that came meanwhile goes now, after what failed is
+		// marked to go again.
+		defer func() {
+			if r := p.pending; r != nil {
+				p.updateLocked(r.d, r.now())
+			}
+		}()
 		if err != nil {
-			// Try again with the next report.
-			p.trackID, p.playing = "", false
+			// Try again with the next report, whatever it is: a status
+			// that failed may have left the one before it up, which even
+			// a report of nothing playing clears.
+			p.trackID, p.playing, p.unsure = "", false, true
 			if !errors.Is(err, discord.ErrNotRunning) && !p.warned {
 				p.warned = true
 				log.Printf("mixmusic: Discord presence: %v", err)
@@ -146,16 +191,39 @@ func (p *presence) update(d settings.Desktop, np NowPlaying) {
 	}()
 }
 
-// woke tells Discord what plays at the next report again, as MixMusic comes
-// back to the foreground: a phone's client calls its module, which it left
-// alone a while after the Discord app was missing (#1151).
+// woke tells Discord what plays again, as MixMusic comes back to the
+// foreground: a phone's client calls its module, which it left alone a
+// while after the Discord app was missing or MixMusic showed no window
+// (#1151). The status may have gone with MixMusic's window, which the
+// module reaches the Discord app through, and the player sends no report
+// while paused: so the newest report goes again at once, whatever was
+// shown, beside the caller, MyGo's main thread (phoneWokeRun), read as it
+// goes, so that a report that came meanwhile wins.
 func (p *presence) woke() {
 	p.mu.Lock()
-	defer p.mu.Unlock()
-	if c, ok := p.client.(*phonePresence); ok {
+	c, ok := p.client.(*phonePresence)
+	if ok {
 		c.woke()
 	}
+	p.mu.Unlock()
+	if !ok {
+		return
+	}
+	phoneWokeRun(func() {
+		p.mu.Lock()
+		defer p.mu.Unlock()
+		if p.client != c {
+			return // closed or replaced meanwhile, by a report that went
+		}
+		if r := p.last; r != nil {
+			p.unsure = true
+			p.updateLocked(r.d, r.now())
+		}
+	})
 }
+
+// phoneWokeRun runs woke's resend beside the caller. Tests set it.
+var phoneWokeRun = func(f func()) { go f() }
 
 // presenceLook is what Settings › Desktop chooses that the presence shows,
 // and what it found of the track that the report doesn't tell, which, once

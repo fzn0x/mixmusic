@@ -84,13 +84,43 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ runner.os }}-${{ hashFiles('bun.lock') }}
           restore-keys: gradle-${{ runner.os }}-
+      # Discord's Social SDK (#1151), which Discord gives only to a developer
+      # signed in to its portal: the maintainer keeps its Android parts on a
+      # draft release of this repository, never published, which this job's
+      # token can read. Checked by its SHA-256; the APKs then show the
+      # status through the Discord app (docs/architecture/phones.md).
+      - name: Discord's Social SDK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SDK_TAG: discord-sdk-1.11.25943
+          SDK_ZIP: discord-sdk-android-1.11.25943.zip
+          SDK_SHA256: 2bfeae42cda8b1afe69d5c0b4b1848aee2c98bac983010f959c0382c3f07b2e9
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/discord-sdk"
+          mkdir -p "$d"
+          if ! gh release download "$SDK_TAG" -R "$GITHUB_REPOSITORY" -p "$SDK_ZIP" -D "$d"; then
+            echo "::error::No $SDK_ZIP on the draft release $SDK_TAG: a beta without it shows no Discord status"
+            exit 1
+          fi
+          echo "$SDK_SHA256  $d/$SDK_ZIP" | sha256sum -c -
+          unzip -q "$d/$SDK_ZIP" -d "$d"
+          echo "MIXMUSIC_DISCORD_SDK=$d/discord_social_sdk" >> "$GITHUB_ENV"
+      # The SDK reaches the C bridge's CMake through Prefab, a Java program
+      # the Android Gradle plugin runs apart, which stopped on the runner's
+      # newer Java with "A restricted method in java.lang.System has been
+      # called": Java 21, as the SDK's builds were checked with.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
       - name: Build
         env:
           MYGO_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           # The key's own password, when it has one apart from the keystore's.
           MYGO_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           # MixMusic's Discord application, as the release links it in
-          # (discordapp.sh), for the phones' status once they show one.
+          # (discordapp.sh), which the phones' status shows as.
           DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}
         # Each build writes build/android/mixmusic-<version>.apk: -platform
         # android builds every ABI into it, android/<arch> one.

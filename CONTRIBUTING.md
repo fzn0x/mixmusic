@@ -48,6 +48,19 @@ simulator, or on a device with `-device`.
 [Phones and tablets](docs/architecture/phones.md) tells how MixMusic
 builds for them, and what CI checks there.
 
+An Android build shows what plays on Discord only with Discord's Social
+SDK (#1151), which Discord's terms keep out of this repository. Download
+it with a Discord developer account: in Discord's
+[developer portal](https://discord.com/developers/applications), an
+application of yours, its Social SDK page's form, then Downloads. Unzip
+it, and set `MIXMUSIC_DISCORD_SDK` to that folder, which holds
+`lib/release/discord_partner_sdk.aar` and `License-Notices.txt`, for
+`bun run build` or `bun run dev`; CMake from the Android SDK Manager
+builds the module's C. Without it, the APK has no Discord rows, and the
+TV build never takes it. Never commit the SDK, nor share it apart from
+the app. [License](docs/license.md#mixmusic-for-android-with-discords-social-sdk)
+tells what that means for the APK.
+
 Before you open a pull request:
 
 ```sh

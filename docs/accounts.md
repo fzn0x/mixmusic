@@ -613,29 +613,47 @@ checked.
 
 ## Discord on a phone or a tablet
 
-Coming (#1151): a phone or a tablet doesn't show what plays on Discord
-yet. Once it does, its rows are here in Settings › Accounts, below
-Libre.fm's, as a phone has no Settings › Desktop: **Show what plays on
-Discord**, and the same rows of
+An Android phone or tablet shows what plays on your Discord profile
+(#1151), in the APKs built with Discord's Social SDK. Its rows are here in
+Settings › Accounts, below Libre.fm's, as a phone has no Settings ›
+Desktop: **Show what plays on Discord**, on at first as on a computer, the
+**Discord application ID**, and the same rows of
 [what your Discord status shows](desktop.md#what-your-discord-status-shows)
 that a computer has, the preview, the activity, the lines, the pictures,
 the time and the buttons.
 
 - **Android** shows it through Discord's own Social SDK, by the Discord
-  app on the phone, which must be installed and signed in. MixMusic asks
-  for no Discord sign-in of its own. The release's APKs will carry the
-  SDK; a copy built from the source carries it only when its builder
-  downloads the SDK with a Discord developer account.
-- **iPhone and iPad** need your Discord account linked to MixMusic once,
-  as Discord's SDK asks there, and you build MixMusic with the SDK
-  yourself, as you build MixMusic for them already.
-- **A TV** shows none: there's no Discord app for TVs.
+  app on the phone, which must be installed and signed in. While the
+  status doesn't reach Discord, the switch says why it may not: the
+  Discord app isn't installed, signed in or answering, or the application
+  ID is wrong. MixMusic tries again a minute later, or as you come back
+  to it. Swiping
+  MixMusic away from the recent apps while music plays ends the status
+  until you open MixMusic again, as Discord's SDK reaches the Discord app
+  through MixMusic's window. MixMusic
+  asks for no Discord sign-in of its own, and leaves out what the SDK
+  has for voice chat: its Bluetooth permissions and its microphone
+  service. The microphone permission stays, for Identify a song, which
+  asks for it when first used.
+  The release's APKs will carry the SDK; a copy built from the source
+  carries it only when its builder downloads the SDK with a Discord
+  developer account, as [CONTRIBUTING.md](../CONTRIBUTING.md) tells, and
+  shows no Discord rows otherwise.
+- **iPhone and iPad** are coming: they need your Discord account linked
+  to MixMusic once, as Discord's SDK asks there, and you build MixMusic
+  with the SDK yourself, as you build MixMusic for them already.
+- **A TV** shows none: there's no Discord app for TVs, and the TV's APK
+  leaves the SDK out.
 
 A track on the phone shows as on "my device", where a computer's says "my
 computer". With **Listening to** left empty, a phone's status says
 "Listening to MixMusic" whatever its application, as Discord's SDK would
 say "Game", where a computer's shows the application's own name; the
-phone's preview says so. Until then, Discord's own Spotify connection may show the
+phone's preview, the field and the member list's choice say so. The
+status goes as MixMusic's Discord application, or as one of your own once
+you paste its ID; a copy built without MixMusic's asks for yours, as
+[Your own Discord application](desktop.md#your-own-discord-application)
+tells. Without the SDK, Discord's own Spotify connection may show the
 Spotify tracks a phone plays, which the Spotify app plays for it, as
 "Listening to Spotify", if you linked Spotify in Discord's Connections.
 

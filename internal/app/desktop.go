@@ -98,6 +98,9 @@ func (a *App) Start() {
 	a.watchBackups()
 	a.watchMemory()
 	a.watchNetwork()
+	// The notices of Discord's Social SDK, in a phone's build that has it,
+	// read beside the windows, which About's licenses show (#1151).
+	phoneDiscordNotices()
 	a.saveAsSuspended()
 	a.watchCast()
 	a.watchRemote()

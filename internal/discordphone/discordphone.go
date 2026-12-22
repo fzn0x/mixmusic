@@ -3,14 +3,14 @@
 // MixMusic's own over Discord's Social SDK, where package discord does it
 // on a computer over the Discord app's IPC.
 //
-// The module has no implementation yet: NewPresence returns
-// errors.ErrUnsupported on every platform, and a phone shows no Discord
-// rows and tells Discord nothing. Android's comes next, in kotlin/, with a
-// small C shim over the SDK's C API, linked only into builds that have the
-// SDK: Discord's terms let the SDK ship inside the app, not in the
-// repository, and builds without it keep this answer. On iOS the SDK sets
-// a status only once the user links their Discord account, which Presence
-// will take then.
+// Android's implementation is in kotlin/, with a small C shim over the
+// SDK's C API, which only builds that have the SDK take: Discord's terms
+// let the SDK ship inside the app, not in the repository, so a build takes
+// it where MIXMUSIC_DISCORD_SDK names an unzipped copy
+// (kotlin/build.gradle.kts). Elsewhere, and in the TV build, NewPresence
+// returns errors.ErrUnsupported, and a phone shows no Discord rows and
+// tells Discord nothing. On iOS the SDK sets a status only once the user
+// links their Discord account, which Presence will take then.
 //
 // MyGo's native modules are experimental: a release of MyGo may change what
 // it generates here, discordphone_native.go and the files named .mygo.,
@@ -37,19 +37,31 @@ type Presence interface {
 	// number Discord's developer portal shows, which names it: the SDK's
 	// Client::SetApplicationId, an Activity of a's fields, and
 	// Client::UpdateRichPresence. It returns ErrNoDiscord while the Discord
-	// app isn't installed or isn't signed in.
+	// app isn't installed or isn't signed in, and ErrNoWindow while
+	// MixMusic shows no window.
 	Set(ctx context.Context, appID string, a Activity) error
 	// Clear removes the status.
 	Clear(ctx context.Context) error
+	// Notices returns the notices of the licenses of the SDK and of what
+	// it includes, which a build that has the SDK carries, for Settings ›
+	// About to show. It connects to nothing.
+	Notices() (string, error)
 	// Close ends the SDK's client, which clears the status, and stops
-	// running its callbacks. It returns promptly: the next call waits for
-	// it, though for a few seconds at most.
+	// running its callbacks. It returns once the client has ended, within
+	// a few seconds, which the next call waits for: Go's caller bounds the
+	// wait.
 	Close() error
 }
 
 // ErrNoDiscord is returned while the Discord app isn't installed, or isn't
 // signed in, on the device: the status shows once it is.
 var ErrNoDiscord = native.NewError("no_discord")
+
+// ErrNoWindow is returned while MixMusic shows no window, as once it was
+// swiped away from the recent apps while music plays: the SDK reaches the
+// Discord app through MixMusic's activity, and Android ends what a closed
+// one reached. The status shows again once MixMusic's window does.
+var ErrNoWindow = native.NewError("no_window")
 
 // ActivityType is what a status shows the user doing: the SDK's
 // discordpp::ActivityTypes.

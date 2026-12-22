@@ -731,7 +731,12 @@ func TestPhoneDiscordNotices(t *testing.T) {
 		if !c.module {
 			onPhoneWithDiscord(t, nil)
 		}
-		phoneDiscordNotices = readLater(readPhoneDiscordNotices)
+		// read ends before the test goes on, which sets what it reads.
+		read := make(chan struct{})
+		phoneDiscordNotices = readLater(func() string {
+			defer close(read)
+			return readPhoneDiscordNotices()
+		})
 		var told atomic.Int32
 		stop := (&App{}).Watch(func() { told.Add(1) })
 		release := heldGate(t, &f.noticesGate, &f.mu)
@@ -746,11 +751,9 @@ func TestPhoneDiscordNotices(t *testing.T) {
 			t.Fatal("the licenses waited for the module's notices")
 		}
 		release()
+		<-read
 		want := c.phone && c.module
 		for deadline := time.Now().Add(5 * time.Second); want && told.Load() == 0 && time.Now().Before(deadline); time.Sleep(time.Millisecond) {
-		}
-		if !want {
-			time.Sleep(50 * time.Millisecond)
 		}
 		if got := shown(); got != want {
 			t.Errorf("on a phone %v with the module %v, the licenses show the SDK's notices %v", c.phone, c.module, got)

@@ -224,9 +224,12 @@ private class SdkPresence : Presence {
             )
             if (update == 0L) throw OutOfMemoryError("Discord's Social SDK: no update")
             // A status that didn't show, refused, unanswered or given up
-            // on as Go's call ended, ends its client: the status before
-            // it may be up still, which the client's end clears, and the
-            // next Set makes a client again.
+            // on as Go's call ended, ends its client when the client had
+            // one up, which may be up still, and which the client's end
+            // clears; the next Set makes a client again. A client with
+            // none up stays, bound to a Discord app that may still be
+            // starting, which answers the next Set sooner.
+            val wasUp = this@SdkPresence in Sdk.showing
             var shown = false
             try {
                 Sdk.runCallbacks(ANSWER_MS)
@@ -252,7 +255,7 @@ private class SdkPresence : Presence {
                 }
             } finally {
                 SdkNative.release(update)
-                if (!shown) drop()
+                if (!shown && wasUp) drop()
             }
         }
     }

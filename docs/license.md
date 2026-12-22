@@ -64,8 +64,8 @@ package is under the GPL, version 3 only, never the MIT license, as
 ## MixMusic for Android, with Discord's Social SDK
 
 MixMusic's APKs for Android built with Discord's Social SDK, as the
-release's and the betas' are, include it, to show what plays on Discord
-(#1151).
+betas' are and the release's are from 0.5.15, include it, to show what
+plays on Discord (#1151).
 Discord licenses the SDK under its own
 [Social SDK Terms](https://support-dev.discord.com/hc/en-us/articles/30225844245271-Discord-Social-SDK-Terms),
 closed source: it ships inside such an app, never in this repository nor

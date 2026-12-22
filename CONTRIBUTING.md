@@ -55,8 +55,9 @@ it with a Discord developer account: in Discord's
 application of yours, its Social SDK page's form, then Downloads. Unzip
 it, and set `MIXMUSIC_DISCORD_SDK` to that folder, which holds
 `lib/release/discord_partner_sdk.aar` and `License-Notices.txt`, for
-`bun run build` or `bun run dev`; CMake from the Android SDK Manager
-builds the module's C. Without it, the APK has no Discord rows, and the
+`bun run build` or `bun run dev`, with a JDK from 17 to 21, as Prefab
+stops on newer ones; CMake from the Android SDK Manager builds the
+module's C. Without it, the APK has no Discord rows, and the
 TV build never takes it. Never commit the SDK, nor share it apart from
 the app. The release's and the betas' APKs take it from a draft release
 of this repository, `discord-sdk-<version>`, never published: a zip of

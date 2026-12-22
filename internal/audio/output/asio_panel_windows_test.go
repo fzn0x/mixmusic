@@ -17,6 +17,14 @@ import (
 	"github.com/fzn0x/mixmusic/internal/audio/asio"
 )
 
+// panelWait has ASIOPanel and a stream wait d for a panel's call, for the
+// test's length.
+func panelWait(t *testing.T, d time.Duration) {
+	wait := asioPanelWait
+	asioPanelWait = d
+	t.Cleanup(func() { asioPanelWait = wait })
+}
+
 // openPanel opens the fake's panel, and fails the test where it can't.
 func openPanel(t *testing.T) <-chan struct{} {
 	t.Helper()
@@ -103,6 +111,109 @@ func TestASIOPanelWhilePlaying(t *testing.T) {
 	f.closePanel()
 	waitClosed(t, closed)
 	checkClean(t, f, goroutines)
+}
+
+// TestASIOPanelModal has the driver's panel hold the thread of its
+// controlPanel, as a modal dialog does, while nothing plays: ASIOPanel
+// returns before it closes, a stream that starts meanwhile plays on the
+// default device at once, saying why, and the driver is let go of once
+// the panel closes (#928).
+func TestASIOPanelModal(t *testing.T) {
+	callWait(t, 2*time.Second)
+	panelWait(t, 200*time.Millisecond)
+	f := newFakeASIO()
+	f.panelHold = make(chan struct{})
+	goroutines := runtime.NumGoroutine()
+	useFake(t, f, nil)
+	usePanel(t, f)
+	start := time.Now()
+	closed := openPanel(t)
+	if took := time.Since(start); took > time.Second {
+		t.Errorf("ASIOPanel waited %v for a modal panel", took)
+	}
+	// Asked again as it shows, it doesn't show it once more after.
+	start = time.Now()
+	if again := openPanel(t); again != closed || time.Since(start) >= asioPanelWait {
+		t.Errorf("asked again: another panel, or waited %v", time.Since(start))
+	}
+	start = time.Now()
+	s, told, _ := openFake(t, f, "", 48000)
+	if took := time.Since(start); took >= asioCallWait {
+		t.Errorf("a stream waited %v for the driver its panel holds", took)
+	}
+	s.Stop()
+	if _, _, reasons := told.told(); len(reasons) != 1 || !errors.Is(reasons[0], ErrASIOPanel) {
+		t.Errorf("reasons %v, want the panel's", reasons)
+	}
+	if asioHung.Load() {
+		t.Error("a driver whose panel shows is taken for hung")
+	}
+	f.closePanel()
+	close(f.panelHold)
+	waitClosed(t, closed)
+	checkClean(t, f, goroutines)
+	if inits, panels := f.count("init"), f.count("controlPanel"); inits != 1 || panels != 1 {
+		t.Errorf("init called %d times, controlPanel %d times", inits, panels)
+	}
+}
+
+// TestASIOPanelModalWhilePlaying has the panel of the driver a stream
+// plays on hold the driver's thread, as a modal dialog does, longer than
+// asioCallWait and asioStall, as the driver stops switching its buffers
+// and asks for a reset: the stream waits, and resets the driver once the
+// panel closed, taking it neither for hung nor for stalled; and Stop, as
+// the panel holds the thread, returns at once (#928).
+func TestASIOPanelModalWhilePlaying(t *testing.T) {
+	callWait(t, 500*time.Millisecond)
+	panelWait(t, 100*time.Millisecond)
+	f := newFakeASIO()
+	usePanel(t, f)
+	s, told, goroutines := openFake(t, f, "", 48000)
+	played(t, f, 4)
+	hold := make(chan struct{})
+	f.panelHold = hold
+	// The driver stops as the user changes its settings.
+	f.onPanel = func(f *fakeASIO) { f.stopTheClock() }
+	closed := openPanel(t)
+	if r := f.message(asio.ResetRequest); r != 1 {
+		t.Errorf("ResetRequest answered %d", r)
+	}
+	time.Sleep(max(2*asioCallWait, asioStall+500*time.Millisecond))
+	if moved, _, reasons := told.told(); !slices.Equal(moved, []bool{false}) || len(reasons) != 0 || asioHung.Load() {
+		t.Fatalf("as the panel held the thread: moved %v, reasons %v, hung %v", moved, reasons, asioHung.Load())
+	}
+	if _, _, _, _, creates, _ := f.snapshot(); creates != 1 {
+		t.Fatalf("reset as the panel held the thread: made %d times", creates)
+	}
+	f.closePanel()
+	close(hold)
+	waitFor(t, "the reset served", func() bool {
+		_, _, _, _, creates, _ := f.snapshot()
+		return creates == 2
+	})
+	played(t, f, 4)
+	waitClosed(t, closed)
+
+	// Stop returns at once as a modal panel holds the thread, which lets
+	// the driver go of once it closes.
+	hold = make(chan struct{})
+	f.panelHold, f.onPanel = hold, nil
+	closed = openPanel(t)
+	start := time.Now()
+	s.Stop()
+	if took := time.Since(start); took >= asioCallWait {
+		t.Errorf("Stop waited %v for the panel", took)
+	}
+	if asioHung.Load() {
+		t.Error("the driver is taken for hung as its panel holds it")
+	}
+	f.closePanel()
+	close(hold)
+	waitClosed(t, closed)
+	checkClean(t, f, goroutines)
+	if moved, _, reasons := told.told(); !slices.Equal(moved, []bool{false}) || len(reasons) != 0 {
+		t.Errorf("told moved %v, reasons %v", moved, reasons)
+	}
 }
 
 // TestASIOPanelChangesTheDriver has the user pick another size of buffer

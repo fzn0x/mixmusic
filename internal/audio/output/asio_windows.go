@@ -298,6 +298,9 @@ func openASIO(clsid string, first, rate int) (*asioHost, error) {
 	if asioHung.Load() {
 		return nil, ErrASIOHung
 	}
+	if err := asioPanelHolds(clsid); err != nil {
+		return nil, err
+	}
 	select {
 	case asioSlot <- struct{}{}:
 	case <-time.After(asioCallWait):
@@ -316,7 +319,7 @@ func openASIO(clsid string, first, rate int) (*asioHost, error) {
 		return nil, err
 	}
 	h.asioLoad = l
-	if err := l.calling(func() error {
+	if err := l.calling(asioPanelWait, func() error {
 		if err := l.load(); err != nil {
 			return err
 		}

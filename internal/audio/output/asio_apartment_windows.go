@@ -58,8 +58,9 @@ type apartment struct {
 	window uintptr
 	thread uint32
 	// inPanel counts the calls of the driver's control panel posted that
-	// haven't returned, which may hold the thread, as a modal panel does
-	// until it closes.
+	// haven't returned: while one may hold the thread, as a modal panel
+	// does until it closes, the stream makes no call it waits for, and
+	// await doesn't wait for the thread.
 	inPanel atomic.Int32
 	// tick, which only the thread touches, runs after each pass of the
 	// loop, and at least every tickEvery, while it reports true: it
@@ -269,11 +270,12 @@ func (a *apartment) close() {
 }
 
 // await waits for done, of work posted to the thread, asioCallWait at
-// most, and reports whether it came: not at all while a call hung, whose
-// work then runs once the driver returns. Past asioCallWait, the thread
-// is taken for hung.
+// most, and reports whether it came: not at all while a call hung, nor
+// while a driver's panel may hold the thread, as a modal one does until
+// the user closes it. The work then runs once the driver returns. Past
+// asioCallWait, the thread is taken for hung.
 func (a *apartment) await(done <-chan struct{}) bool {
-	if a.hung.Load() {
+	if a.hung.Load() || a.inPanel.Load() > 0 {
 		return false
 	}
 	select {

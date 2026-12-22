@@ -61,6 +61,11 @@ var (
 	// ErrASIOResets is why a stream plays on the default device in place of
 	// an ASIO driver that asks to start again over and over.
 	ErrASIOResets = errors.New("output: the ASIO driver keeps asking to start again")
+	// ErrASIOPanel is why a stream plays on the default device in place of
+	// an ASIO driver whose own settings, its control panel, hold it: a
+	// panel that keeps the driver's thread until it closes, as a modal
+	// dialog does.
+	ErrASIOPanel = errors.New("output: the ASIO driver's own settings hold it")
 	// ErrASIONoPanel is why ASIOPanel shows nothing: the driver has no
 	// settings of its own.
 	ErrASIONoPanel = errors.New("output: the ASIO driver has no settings of its own")

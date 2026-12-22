@@ -17,9 +17,10 @@ import (
 	"github.com/fzn0x/mixmusic/internal/audio/asio"
 )
 
-// asioPanelWait is how long ASIOPanel waits for the panel's call to
-// return, as one that isn't modal returns at once, before taking it for a
-// modal one, which returns once the user closes it.
+// asioPanelWait is how long a stream about to call the driver waits for
+// its panel's call to return, as a panel that isn't modal returns at once,
+// and how long ASIOPanel waits for it, before taking it for a modal one,
+// which returns once the user closes it.
 var asioPanelWait = time.Second
 
 // asioLoad is an ASIO driver loaded on its apartment: for the host of a
@@ -39,8 +40,8 @@ type asioLoad struct {
 	inited  bool
 	loadErr error
 	// mu orders the calls of the driver that the stream and the panel's
-	// caller wait for, as the panel's caller loads the driver, which a
-	// stream's reset lets go of and loads again.
+	// caller wait for, so that no call waits behind a panel's
+	// (calling).
 	mu sync.Mutex
 
 	// What asioLoadsMu guards: host, the host of the stream that plays on
@@ -153,10 +154,19 @@ func (l *asioLoad) load() error {
 	return err
 }
 
-// calling runs f, calls of the driver its caller waits for, under mu.
-func (l *asioLoad) calling(f func() error) error {
+// calling runs f, calls of the driver its caller waits for, under mu,
+// once no call of the driver's panel may hold the apartment's thread: it
+// waits wait at most for one to return, and returns ErrASIOPanel without
+// running f past it. So no call waits behind a modal panel, as a stream
+// couldn't tell it from a driver that hung.
+func (l *asioLoad) calling(wait time.Duration, f func() error) error {
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	for end := time.Now().Add(wait); l.apt.inPanel.Load() > 0; time.Sleep(5 * time.Millisecond) {
+		if !time.Now().Before(end) {
+			return ErrASIOPanel
+		}
+	}
 	return f()
 }
 

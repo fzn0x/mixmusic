@@ -11,7 +11,8 @@ package output
 // call hasn't returned, while a window of the thread that wasn't there
 // before shows, and asioPanelGrace after the call, for a window that
 // shows late. A stream that starts meanwhile plays through the driver the
-// panel loaded.
+// panel loaded; one that plays makes no call it waits for while a modal
+// panel holds the thread, and doesn't take the driver for hung.
 
 import (
 	"errors"
@@ -97,6 +98,12 @@ func (l *asioLoad) showPanel() (closed <-chan struct{}, err error) {
 	asioLoadsMu.Unlock()
 	shown := make(chan error, 1)
 	err = l.load()
+	if err == nil && l.apt.inPanel.Load() > 0 {
+		// A panel's call holds the thread, as a modal one does until it
+		// closes: the driver shows it already, and won't again after.
+		l.mu.Unlock()
+		return closed, nil
+	}
 	if err == nil {
 		l.apt.inPanel.Add(1)
 		if !l.apt.post(func() { shown <- l.callPanel() }) {
@@ -215,5 +222,34 @@ func (l *asioLoad) unpanel() {
 	}
 	if closed != nil {
 		close(closed)
+	}
+}
+
+// asioPanelHolds tells why a stream can't play on the driver of clsid
+// now: ErrASIOPanel while its panel's call holds its apartment's thread,
+// asioPanelWait after the stream asked, and ErrASIOBusy while another
+// driver's panel holds that of the driver another stream plays on, which
+// the stream would wait for.
+func asioPanelHolds(clsid string) error {
+	holds := func() error {
+		asioLoadsMu.Lock()
+		defer asioLoadsMu.Unlock()
+		if l := asioLoads[clsid]; l != nil && l.apt.inPanel.Load() > 0 {
+			return ErrASIOPanel
+		}
+		for _, l := range asioLoads {
+			if l.host != nil && l.apt.inPanel.Load() > 0 {
+				return ErrASIOBusy
+			}
+		}
+		return nil
+	}
+	end := time.Now().Add(asioPanelWait)
+	for {
+		err := holds()
+		if err == nil || !time.Now().Before(end) {
+			return err
+		}
+		time.Sleep(5 * time.Millisecond)
 	}
 }

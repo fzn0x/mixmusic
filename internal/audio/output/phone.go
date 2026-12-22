@@ -226,6 +226,9 @@ type phoneStream struct {
 	hold     *dacHold
 	waiting  bool
 	settling bool
+	// gain is the gain of Android's media volume the driver's stream
+	// played the last period at.
+	gain float32
 	// rate is the rate it plays at, which Delay reads.
 	rate     atomic.Int64
 	stopping atomic.Bool
@@ -393,7 +396,8 @@ func (s *phoneStream) openDAC(d dacInfo) error {
 	case err != nil:
 		return s.dacs.fail(h, err)
 	}
-	m.Media = s.dacs.mediaNow().share
+	l := s.dacs.mediaNow()
+	m.Media, s.gain = l.share, float32(l.gain)
 	s.dac, s.hold = ds, h
 	s.onDevice, s.declined, s.waiting = true, false, false
 	s.format = usbFormat{samples: ds.c.format, rate: m.Rate, channels: 2, bitPerfect: true}
@@ -622,11 +626,13 @@ func (s *phoneStream) check() error {
 	return nil
 }
 
-// media plays buf at Android's media volume, through MixMusic's own
-// driver of USB DACs (#1209): times the volume of MixMusic's own engine,
-// which render played, so that the phone's volume buttons work on the DAC,
-// and it plays as loud as Android played it. It tells the Mode again as
-// the volume changes, as Track info says it.
+// media plays buf, of two channels, at Android's media volume, through
+// MixMusic's own driver of USB DACs (#1209): times the volume of
+// MixMusic's own engine, which render played, so that the phone's volume
+// buttons work on the DAC, and it plays as loud as Android played it. A
+// change of the volume glides over the period, from the gain it played
+// the last at, as a step of it would click. It tells the Mode again as the
+// volume changes, as Track info says it.
 func (s *phoneStream) media(buf []float32) {
 	l := s.dacs.mediaNow()
 	if l.share != s.last.Media {
@@ -634,12 +640,21 @@ func (s *phoneStream) media(buf []float32) {
 		m.Media = l.share
 		s.tell(m)
 	}
-	if l.gain == 1 {
-		return
-	}
-	g := float32(l.gain)
-	for i := range buf {
-		buf[i] *= g
+	from, to := s.gain, float32(l.gain)
+	s.gain = to
+	switch {
+	case from == to && to == 1:
+	case from == to:
+		for i := range buf {
+			buf[i] *= to
+		}
+	default:
+		frames := len(buf) / 2
+		for i := range frames {
+			g := from + (to-from)*float32(i+1)/float32(frames)
+			buf[2*i] *= g
+			buf[2*i+1] *= g
+		}
 	}
 }
 

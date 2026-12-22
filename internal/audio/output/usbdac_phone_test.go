@@ -1,6 +1,7 @@
 package output
 
 import (
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"math"
@@ -179,6 +180,65 @@ func TestPhoneStreamDACMedia(t *testing.T) {
 	}
 	if !slices.Contains(tops, 0x40) || slices.Contains(tops, 0x10) {
 		t.Errorf("samples' top bytes % x after the volume's top, want render's", tops)
+	}
+}
+
+// TestPhoneStreamDACMediaGlides glides a change of Android's media volume
+// over a period, as the volume buttons set it from half to the top: the
+// samples of a steady render never jump by more than the glide's step.
+func TestPhoneStreamDACMediaGlides(t *testing.T) {
+	fastClock(t)
+	f := newFakePhone()
+	d := newFakeDAC(dacDescriptors(0x0200, alt24))
+	d.media = mediaVolume{index: 5, max: 10, db: 20 * math.Log10(0.5), hasDB: true}
+	var h heard
+	o := h.tinyOptions(96000, 24)
+	o.Render = func(out []float32, _ int) {
+		h.mu.Lock()
+		h.periods++
+		h.mu.Unlock()
+		for i := range out {
+			out[i] = 0.5
+		}
+	}
+	s, err := openPhone(dacPhone{f, d.holder()}, o, errPhoneInterrupted)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stopBoth(f, d, s)
+	stop := make(chan struct{})
+	playBoth(f, d, stop)
+	waitDAC(t, d, "the DAC's URBs", func() bool { return len(d.sent) > dataURBs+4 })
+	d.setMedia(mediaVolume{index: 10, max: 10, db: 0, hasDB: true})
+	waitMode(t, &h, "the media volume at its top", func(m Mode) bool { return m.Media == 1 })
+	d.mu.Lock()
+	from := len(d.sent)
+	d.mu.Unlock()
+	waitDAC(t, d, "URBs after the ring", func() bool { return len(d.sent) > from+40 })
+	close(stop)
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	// 24 bits in the top of 4 bytes, each channel: 0.25 at half, 0.5 at
+	// the top. A period of 960 frames glides 0.25 in steps of 0.00026.
+	var last, most int32
+	started, top := false, false
+	for _, u := range d.sent {
+		for _, p := range u.packets {
+			for i := 0; i+4 <= len(p); i += 4 {
+				v := int32(binary.LittleEndian.Uint32(p[i:])) >> 8
+				if v == 0 {
+					continue
+				}
+				if started {
+					most = max(most, v-last, last-v)
+				}
+				started, last = true, v
+				top = top || v == 1<<22
+			}
+		}
+	}
+	if !top || most > 1<<12 {
+		t.Errorf("the samples reached the top %v, jumped by %d at most; want the top, by about 2,200 at most", top, most)
 	}
 }
 

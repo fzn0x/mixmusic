@@ -150,6 +150,41 @@ func TestExactVolumeOnDevice(t *testing.T) {
 	}
 }
 
+// TestExactVolumeBeforeDevice tells an output the volume's gain at each
+// change while the engine plays it: an output that gets its device to
+// itself only later, as a DAC plugged in again while it plays, opens the
+// device's volume at where the volume is then, not where it was as the
+// output opened, louder.
+func TestExactVolumeBeforeDevice(t *testing.T) {
+	e, x, _ := newExactEngine(t, Played{})
+	e.SetExact(true)
+	path, _ := sixteenBits(t, t.TempDir())
+	if err := e.Load(path, Cue{Autoplay: true}); err != nil {
+		t.Fatal(err)
+	}
+	e.SetVolume(0.25)
+	quarter := e.curve.Gain(0.25)
+	x.xmu.Lock()
+	gains := append([]float64(nil), x.gains...)
+	x.xmu.Unlock()
+	if len(gains) == 0 || gains[len(gains)-1] != quarter {
+		t.Errorf("the output's gains before its device plays the volume: %v, want %v last", gains, quarter)
+	}
+	e.mu.Lock()
+	m := e.master
+	e.mu.Unlock()
+	if m.target != quarter {
+		t.Errorf("the engine plays toward %v, want %v: the device doesn't yet", m.target, quarter)
+	}
+	x.asked()[0].Played(Played{Exclusive: true, Bits: 16, Channels: 2, DeviceVolume: true})
+	e.mu.Lock()
+	m = e.master
+	e.mu.Unlock()
+	if m.value != 1 || m.target != 1 {
+		t.Errorf("the engine at %v, toward %v, once the device plays the volume; want full scale", m.value, m.target)
+	}
+}
+
 // TestExactOpensForTheBits opens the output for the bits of the track
 // that plays while exact, and again for a track of other bits; not while
 // it isn't.

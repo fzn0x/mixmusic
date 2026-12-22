@@ -47,6 +47,8 @@ type fakeUnit struct {
 	deaf, minMutes bool
 	resetOn        string
 	resetURB       int
+	// resetTo is the level it goes to at resetOn, 0 dB where not set.
+	resetTo int
 	// hides has it tell the level set after it went back to 0 dB, until it's
 	// set again; real, where not 0, is the step it works in, rounded down
 	// from what it's told, where not res. It goes back to 0 dB again, back
@@ -207,7 +209,7 @@ func (v *fakeUnit) hear(t *usbfs.Transfer, ch int) {
 // Under the DAC's lock.
 func (v *fakeUnit) event(e string) {
 	if v.resetOn != "" && strings.HasPrefix(e, v.resetOn) {
-		clear(v.levels)
+		v.levels = []int{v.resetTo, v.resetTo, v.resetTo}
 	}
 	if strings.HasPrefix(e, "alt") {
 		v.urbs = 0
@@ -1453,6 +1455,31 @@ func (d *fakeDAC) turn(db float64) {
 	defer d.mu.Unlock()
 	l := int(db * 256)
 	d.volume.levels = []int{l, l, l}
+}
+
+// TestDACVolumeQuieterByItself doesn't take a DAC that goes to a quieter
+// level of its own at a rate for one its knob turned down.
+func TestDACVolumeQuieterByItself(t *testing.T) {
+	eachKind(t, func(t *testing.T, k dacKind) {
+		fastVolume(t)
+		dacGrace = time.Minute
+		d := k.newDAC(k.alt24)
+		d.volume = newVolume(-3, -60, 0, 0.5)
+		d.volume.resetOn, d.volume.resetTo = "rate", -20*256
+		h := d.holder()
+		for i := range 2 {
+			x, v := heldVolume(t, h, d, 1)
+			if db, _ := d.volumeAt(); db != -3 {
+				t.Errorf("stream %d at %.2f dB, want -3 at full volume", i, db)
+			}
+			_ = v.stream.close()
+			h.give(x)
+		}
+		h.letGo()
+		if db, _ := d.volumeAt(); db != -3 {
+			t.Errorf("let go at %.2f dB, want -3", db)
+		}
+	})
 }
 
 // TestDACVolumeKnob has a DAC as much lower as its own knob turned it, at

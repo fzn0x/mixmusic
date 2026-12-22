@@ -58,10 +58,12 @@ type asioLoad struct {
 	done        chan struct{}
 
 	// What the apartment's thread keeps of the panel: the windows of the
-	// thread that showed before it opened, and until when it is taken to
-	// show with no window of its own seen (asio_panel_windows.go).
-	panelBefore map[uintptr]bool
-	panelUntil  time.Time
+	// process that showed before it opened, and the threads they were of,
+	// and until when it is taken to show with no window of its own seen
+	// (asio_panel_windows.go).
+	panelBefore  map[uintptr]bool
+	panelThreads map[uint32]bool
+	panelUntil   time.Time
 }
 
 var (

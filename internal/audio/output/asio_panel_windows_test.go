@@ -3,8 +3,9 @@
 package output
 
 // The tests of an ASIO driver's own settings, its control panel, against
-// the fake driver of asio_fake_windows_test.go: no window of the system's
-// opens, as the windows of the host's thread are the fake's (usePanel).
+// the fake driver of asio_fake_windows_test.go: no window opens on a
+// screen, as the windows of the process are the fake's (usePanel), or are
+// on a desktop of the test's own, which no screen shows (testDesktop).
 
 import (
 	"errors"
@@ -12,6 +13,7 @@ import (
 	"os"
 	"runtime"
 	"slices"
+	"sync/atomic"
 	"syscall"
 	"testing"
 	"time"
@@ -372,121 +374,244 @@ func TestASIOPanelNone(t *testing.T) {
 	}
 }
 
-// TestASIOThreadWindows lists the windows of an apartment's thread that
-// show: its own, hidden, isn't one.
-func TestASIOThreadWindows(t *testing.T) {
+// TestASIOProcessWindows lists the windows of the process that show: an
+// apartment's own, hidden, isn't one.
+func TestASIOProcessWindows(t *testing.T) {
 	a, err := newApartment()
 	if err != nil {
 		t.Fatal(err)
 	}
-	var shown []uintptr
-	if err := a.do(func() { shown = threadWindows(a.thread) }); err != nil {
+	var shown map[uintptr]uint32
+	if err := a.do(func() { shown = processWindows() }); err != nil {
 		t.Fatal(err)
 	}
 	a.close()
-	if a.thread == 0 || len(shown) != 0 {
-		t.Errorf("thread %d shows %v", a.thread, shown)
+	if _, ok := shown[a.window]; a.thread == 0 || ok {
+		t.Errorf("thread %d's hidden window %#x is listed: %v", a.thread, a.window, shown)
 	}
 }
 
-// TestASIOThreadWindowsShown lists a window that shows, at the top level
-// of a thread of the system's, not Go's, on a desktop of the test's own,
-// which no screen shows: the user's input desktop isn't it. The thread
-// ends, and the desktop closes, before the test does.
-func TestASIOThreadWindowsShown(t *testing.T) {
-	var (
-		createDesktop    = user32.NewProc("CreateDesktopW")
-		closeDesktop     = user32.NewProc("CloseDesktop")
-		setThreadDesktop = user32.NewProc("SetThreadDesktop")
-		openInput        = user32.NewProc("OpenInputDesktop")
-		userObjectInfo   = user32.NewProc("GetUserObjectInformationW")
-		createThread     = kernel32.NewProc("CreateThread")
-		waitFor          = kernel32.NewProc("WaitForSingleObject")
-		disableIME       = syscall.NewLazyDLL("imm32.dll").NewProc("ImmDisableIME")
-	)
+// The calls of a desktop of a test's own, and of threads of the system's
+// on it.
+var (
+	procCreateDesktopW            = user32.NewProc("CreateDesktopW")
+	procCloseDesktop              = user32.NewProc("CloseDesktop")
+	procSetThreadDesktop          = user32.NewProc("SetThreadDesktop")
+	procOpenInputDesktop          = user32.NewProc("OpenInputDesktop")
+	procGetUserObjectInformationW = user32.NewProc("GetUserObjectInformationW")
+	procImmDisableIME             = syscall.NewLazyDLL("imm32.dll").NewProc("ImmDisableIME")
+	procWaitForSingleObject       = kernel32.NewProc("WaitForSingleObject")
+)
+
+// testDesktop makes a desktop of the test's own, which no screen shows,
+// as the user's input desktop isn't it, and closes it as the test ends,
+// once the threads on it ended: user32 lets go of a thread a moment after
+// it ended. Threads of Go's may stay on it, as the runtime starts some
+// as a thread there runs Go, and Go keeps them: the desktop then stays,
+// shown by no screen, until the test's process ends. It returns the
+// desktop.
+func testDesktop(t *testing.T) uintptr {
+	t.Helper()
 	const (
-		genericAll   = 0x10000000
-		desktopRead  = 0x0001 // DESKTOP_READOBJECTS
-		uoiName      = 2
-		wsVisible    = 0x10000000
-		wsOverlapped = 0x00CF0000 // WS_OVERLAPPEDWINDOW
+		genericAll  = 0x10000000
+		desktopRead = 0x0001 // DESKTOP_READOBJECTS
+		uoiName     = 2
 	)
 	deskName := func(d uintptr) string {
 		buf := make([]uint16, 256)
 		var n uint32
-		if r, _, _ := userObjectInfo.Call(d, uoiName, uintptr(unsafe.Pointer(&buf[0])), uintptr(len(buf)*2), uintptr(unsafe.Pointer(&n))); r == 0 {
+		if r, _, _ := procGetUserObjectInformationW.Call(d, uoiName, uintptr(unsafe.Pointer(&buf[0])), uintptr(len(buf)*2),
+			uintptr(unsafe.Pointer(&n))); r == 0 {
 			return ""
 		}
 		return syscall.UTF16ToString(buf)
 	}
 	name := fmt.Sprintf("mixmusic-test-%d-%d", os.Getpid(), time.Now().UnixNano())
-	desk, _, errno := createDesktop.Call(uintptr(unsafe.Pointer(syscall.StringToUTF16Ptr(name))), 0, 0, 0, genericAll, 0)
+	desk, _, errno := procCreateDesktopW.Call(uintptr(unsafe.Pointer(syscall.StringToUTF16Ptr(name))), 0, 0, 0, genericAll, 0)
 	if desk == 0 {
 		t.Skipf("no desktop of the test's own: %v", errno)
 	}
-	if input, _, _ := openInput.Call(0, 0, desktopRead); input != 0 {
+	if input, _, _ := procOpenInputDesktop.Call(0, 0, desktopRead); input != 0 {
 		seen := deskName(input)
-		closeDesktop.Call(input)
+		procCloseDesktop.Call(input)
 		if seen == "" || seen == name {
-			closeDesktop.Call(desk)
+			procCloseDesktop.Call(desk)
 			t.Fatalf("the user's input desktop is %q, the test's %q", seen, name)
 		}
 	}
+	t.Cleanup(func() {
+		for end := time.Now().Add(time.Second); ; time.Sleep(10 * time.Millisecond) {
+			ok, _, errno := procCloseDesktop.Call(desk)
+			if ok != 0 {
+				return
+			}
+			if !time.Now().Before(end) {
+				t.Logf("the test's desktop stays until the process ends: %v", errno)
+				return
+			}
+		}
+	})
+	return desk
+}
 
-	var (
-		thread uint32
-		window uintptr
-		shown  []uintptr
-		skip   string
-	)
-	// The thread is the system's, so that it ends as it returns, which
-	// lets go of the desktop: user32 keeps a thread on the desktop it
-	// moved to, and a thread of Go's may not end.
+// onDesktop runs f on a thread of the system's, not Go's, on the desktop
+// desk. f must neither wait on Go (a channel, a lock), but on the system,
+// nor allocate, as far as it can: a thread the runtime starts as one of
+// Go's waits, or as a collection starts, inherits the desktop, and holds
+// it; the calls are by their addresses, as LazyProc.Call allocates. It
+// returns once f returned, and the thread ended: f's error, or why the
+// thread couldn't move to the desktop.
+func onDesktop(t *testing.T, desk uintptr, f func() error) <-chan error {
+	t.Helper()
+	result := make(chan error, 1)
+	setDesktop, disableIME := procSetThreadDesktop.Addr(), procImmDisableIME.Addr()
 	run := syscall.NewCallback(func(uintptr) uintptr {
-		tid, _, _ := procGetCurrentThreadId.Call()
-		thread = uint32(tid)
-		if ok, _, errno := setThreadDesktop.Call(desk); ok == 0 {
-			skip = fmt.Sprintf("the thread can't move to the test's desktop: %v", errno)
+		if ok, _, errno := syscall.SyscallN(setDesktop, desk); ok == 0 {
+			result <- fmt.Errorf("the thread can't move to the test's desktop: %v", errno)
 			return 0
 		}
 		// Nor does an IME window of the thread's hold the desktop.
-		disableIME.Call(0)
-		w, _, errno := procCreateWindowExW.Call(0, uintptr(unsafe.Pointer(syscall.StringToUTF16Ptr("STATIC"))),
-			0, wsOverlapped|wsVisible, 0, 0, 100, 100, 0, 0, 0, 0)
-		if w == 0 {
-			skip = fmt.Sprintf("no window on the test's desktop: %v", errno)
-			return 0
-		}
-		window = w
-		shown = threadWindows(thread)
-		procDestroyWindow.Call(w)
+		syscall.SyscallN(disableIME, 0)
+		result <- f()
 		return 0
 	})
-	h, _, errno := createThread.Call(0, 0, run, 0, 0, 0)
+	h, _, errno := procCreateThread.Call(0, 0, run, 0, 0, 0)
 	if h == 0 {
-		closeDesktop.Call(desk)
 		t.Fatalf("CreateThread: %v", errno)
 	}
-	ended, _, _ := waitFor.Call(h, 5000)
-	syscall.CloseHandle(syscall.Handle(h))
-	if ended != 0 {
-		t.Fatal("the thread didn't end")
-	}
-	// user32 lets go of the thread a moment after it ended.
-	for end := time.Now().Add(5 * time.Second); ; time.Sleep(10 * time.Millisecond) {
-		ok, _, errno := closeDesktop.Call(desk)
-		if ok != 0 {
-			break
+	ended := make(chan error, 1)
+	go func() {
+		syscall.WaitForSingleObject(syscall.Handle(h), syscall.INFINITE)
+		syscall.CloseHandle(syscall.Handle(h))
+		ended <- <-result
+	}()
+	return ended
+}
+
+// shownWindow is a window, at the top level of a thread of the system's,
+// on a desktop of a test's own, as a driver shows its panel on a thread it
+// starts: it shows until close.
+type shownWindow struct {
+	hwnd   atomic.Uintptr
+	thread atomic.Uint32
+	// shown and gone are events of the system's: the window shows, and
+	// the thread is to close it.
+	shown, gone syscall.Handle
+	ended       <-chan error
+}
+
+// showWindow shows a window on a thread of the system's, on desk, and
+// returns once it shows, or the thread ended without one.
+func showWindow(t *testing.T, desk uintptr) *shownWindow {
+	t.Helper()
+	const (
+		wsVisible    = 0x10000000
+		wsOverlapped = 0x00CF0000 // WS_OVERLAPPEDWINDOW
+	)
+	event := func() syscall.Handle {
+		h, _, errno := procCreateEventW.Call(0, 1, 0, 0)
+		if h == 0 {
+			t.Fatalf("CreateEvent: %v", errno)
 		}
-		if !time.Now().Before(end) {
-			t.Errorf("the test's desktop didn't close: %v", errno)
-			break
+		t.Cleanup(func() { syscall.CloseHandle(syscall.Handle(h)) })
+		return syscall.Handle(h)
+	}
+	w := &shownWindow{shown: event(), gone: event()}
+	class := syscall.StringToUTF16Ptr("STATIC")
+	threadID, create, setEvent, wait, destroy := procGetCurrentThreadId.Addr(), procCreateWindowExW.Addr(),
+		procSetEvent.Addr(), procWaitForSingleObject.Addr(), procDestroyWindow.Addr()
+	w.ended = onDesktop(t, desk, func() error {
+		tid, _, _ := syscall.SyscallN(threadID)
+		w.thread.Store(uint32(tid))
+		hwnd, _, errno := syscall.SyscallN(create, 0, uintptr(unsafe.Pointer(class)), 0, wsOverlapped|wsVisible, 0, 0, 100,
+			100, 0, 0, 0, 0)
+		if hwnd == 0 {
+			syscall.SyscallN(setEvent, uintptr(w.shown))
+			return fmt.Errorf("no window on the test's desktop: %v", errno)
 		}
+		w.hwnd.Store(hwnd)
+		syscall.SyscallN(setEvent, uintptr(w.shown))
+		syscall.SyscallN(wait, uintptr(w.gone), syscall.INFINITE)
+		syscall.SyscallN(destroy, hwnd)
+		return nil
+	})
+	syscall.WaitForSingleObject(w.shown, 5000)
+	return w
+}
+
+// close closes the window, and returns once its thread ended, with why
+// it showed none.
+func (w *shownWindow) close() error {
+	procSetEvent.Call(uintptr(w.gone))
+	return <-w.ended
+}
+
+// TestASIOProcessWindowsShown lists the window that shows of another
+// thread of the process, as a driver shows its panel on a thread it
+// starts, with that thread: a thread of the system's, on a desktop of the
+// test's own, which no screen shows, and which the test names, as its
+// own thread is on the user's.
+func TestASIOProcessWindowsShown(t *testing.T) {
+	desk := testDesktop(t)
+	w := showWindow(t, desk)
+	shown := desktopWindows(desk)
+	if err := w.close(); err != nil {
+		t.Skip(err)
 	}
-	if skip != "" {
-		t.Skip(skip)
+	hwnd, owner := w.hwnd.Load(), w.thread.Load()
+	if len(shown) != 1 || shown[hwnd] != owner {
+		t.Errorf("the desktop's windows of the process are %v, want the window %#x of thread %d", shown, hwnd, owner)
 	}
-	if !slices.Equal(shown, []uintptr{window}) {
-		t.Errorf("thread %d shows %v, want its window %#x", thread, shown, window)
+	// Once it closed, it isn't listed.
+	if gone := desktopWindows(desk); len(gone) != 0 {
+		t.Errorf("once it closed, the desktop's windows are %v", gone)
 	}
+}
+
+// TestASIOPanelOnAThreadOfItsOwn has the driver show its panel on a thread
+// it starts, as ASIO4ALL 2.15 does, not the apartment's: the driver stays
+// loaded past the grace while the panel's window shows, and is let go of
+// once it closes. The panel's thread and window are on a desktop of the
+// test's own, which no screen shows, whose windows of the process are
+// those the host watches (#928).
+func TestASIOPanelOnAThreadOfItsOwn(t *testing.T) {
+	desk := testDesktop(t)
+	windows, grace := asioProcessWindows, asioPanelGrace
+	asioProcessWindows = func() map[uintptr]uint32 { return desktopWindows(desk) }
+	asioPanelGrace = 300 * time.Millisecond
+	t.Cleanup(func() { asioProcessWindows, asioPanelGrace = windows, grace })
+
+	f := newFakeASIO()
+	panel := make(chan *shownWindow, 1)
+	f.onPanel = func(*fakeASIO) { panel <- showWindow(t, desk) }
+	goroutines := runtime.NumGoroutine()
+	useFake(t, f, nil)
+	closed := openPanel(t)
+	w := <-panel
+	if w.hwnd.Load() == 0 {
+		err := w.close()
+		waitClosed(t, closed)
+		checkClean(t, f, goroutines)
+		t.Skip(err)
+	}
+	asioLoadsMu.Lock()
+	thread := asioLoads[fakeCLSID].apt.thread
+	asioLoadsMu.Unlock()
+	if w.thread.Load() == thread {
+		t.Fatalf("the panel's window is on the apartment's thread %d", thread)
+	}
+	time.Sleep(asioPanelGrace + 3*tickEvery*time.Millisecond)
+	select {
+	case <-closed:
+		t.Fatal("the panel was let go of while its window showed")
+	default:
+	}
+	if _, _, _, refs, _, _ := f.snapshot(); refs != 1 {
+		t.Errorf("the panel's window shows, and the driver has %d references", refs)
+	}
+	if err := w.close(); err != nil {
+		t.Error(err)
+	}
+	waitClosed(t, closed)
+	checkClean(t, f, goroutines)
 }

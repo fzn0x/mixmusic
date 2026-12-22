@@ -66,8 +66,8 @@ type fakeASIO struct {
 	// noPanel has its controlPanel tell it has none; panelHold, while
 	// open, has controlPanel wait for it, as a modal panel does until the
 	// user closes it; onPanel runs in controlPanel, on the host's thread.
-	// Its panel shows a window (panelWindow) once controlPanel ran, until
-	// closePanel.
+	// Its panel shows a window (panelWindow, of panelThread) once
+	// controlPanel ran, until closePanel.
 	noPanel   bool
 	panelHold chan struct{}
 	onPanel   func(f *fakeASIO)
@@ -499,21 +499,25 @@ func (f *fakeASIO) count(method string) int {
 	return n
 }
 
-// usePanel has the windows of the host's threads be the fake's panel's
-// while it shows, and its grace be none, for the test's length.
+// panelThread stands for the thread of the fake's panel's window, as a
+// driver starts one, as the windows of the process list it.
+const panelThread = 0xFA4E2
+
+// usePanel has the windows of the process be the fake's panel's while it
+// shows, and its grace be none, for the test's length.
 func usePanel(t *testing.T, f *fakeASIO) {
 	t.Helper()
-	windows, grace := asioThreadWindows, asioPanelGrace
-	asioThreadWindows = func(uint32) []uintptr {
+	windows, grace := asioProcessWindows, asioPanelGrace
+	asioProcessWindows = func() map[uintptr]uint32 {
 		f.mu.Lock()
 		defer f.mu.Unlock()
 		if f.panelShown {
-			return []uintptr{panelWindow}
+			return map[uintptr]uint32{panelWindow: panelThread}
 		}
 		return nil
 	}
 	asioPanelGrace = 0
-	t.Cleanup(func() { asioThreadWindows, asioPanelGrace = windows, grace })
+	t.Cleanup(func() { asioProcessWindows, asioPanelGrace = windows, grace })
 }
 
 // snapshot returns what the driver went through, under its lock.

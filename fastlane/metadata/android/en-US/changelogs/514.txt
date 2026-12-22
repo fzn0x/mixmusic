@@ -1,0 +1,7 @@
+• Bit-perfect sound to a USB DAC, on Android 14 and later
+• Autoplay learns what you like, and Automix blends songs on the beat
+• Play from your own music server: Navidrome, other Subsonic servers or Jellyfin
+• Sound moods: Slowed + reverb, Nightcore and 8D
+• Keep up to 10 queues and switch between them
+• A download of about a third of its old size
+• Many fixes to search, lyrics and now playing on phones and tablets

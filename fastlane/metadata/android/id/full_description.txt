@@ -1,0 +1,22 @@
+MixMusic memutar YouTube Music dan Spotify dalam satu aplikasi, dengan satu pencarian, satu antrean, dan satu pustaka untuk keduanya. YouTube Music langsung bisa diputar begitu aplikasi dibuka, tanpa akun.
+
+<b>Memutar musik</b>
+• Mix: playlist buatan Anda sendiri, berisi lagu dari kedua layanan
+• Podcast, radio internet, lagu di ponsel Anda, dan server musik Anda sendiri: Navidrome, server Subsonic lain, atau Jellyfin
+• Unduhan, untuk didengarkan offline
+• Crossfade, volume suara merata, equalizer 10 band, dan pengatur waktu tidur
+• Musik tetap berjalan saat layar terkunci, dengan kontrol di layar kunci dan notifikasi
+• Casting ke perangkat Chromecast, DLNA, dan FCast
+
+<b>Lirik dan tampilan</b>
+• Lirik tersinkron, dengan terjemahan
+• Tema terang dan gelap, dan lebih banyak lagi dari komunitas
+• Lebih dari 60 bahasa
+
+<b>Spotify</b>
+Masuk dengan akun Spotify Anda sendiri, gratis atau Premium: lagunya diputar dari rekamannya di YouTube Music. Dengan Premium dan aplikasi developer Spotify milik Anda sendiri, lagu juga bisa diputar di perangkat Spotify Anda lewat Spotify Connect.
+
+<b>Privasi</b>
+MixMusic tidak punya akun, server, analitik, atau telemetri sendiri. Kode sumbernya terbuka, dengan lisensi MIT atau GPL 3.0. APK-nya juga memuat Social SDK dari Discord, yang closed source: SDK ini menampilkan yang sedang diputar di profil Discord Anda, dan bisa Anda matikan di pengaturan. YouTube Music dan Spotify punya ketentuan dan kebijakan privasinya sendiri.
+
+MixMusic tidak berafiliasi dengan, didukung, atau disponsori oleh Spotify maupun Google.

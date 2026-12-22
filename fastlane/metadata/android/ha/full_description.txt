@@ -1,0 +1,22 @@
+MixMusic yana kunna YouTube Music da Spotify a manhaja ɗaya, da bincike guda ɗaya, jerin gaba guda ɗaya da ɗakin waƙoƙi guda ɗaya don duka biyun. YouTube Music yana aiki da zarar ka buɗe manhajar, ba tare da asusu ba.
+
+<b>Kunna waƙa</b>
+• Haɗin waƙoƙi: jerin waƙoƙin da ka haɗa da kanka, da waƙoƙi daga duka sabis biyun
+• Podcast, rediyon intanet, waƙoƙin da ke wayarka, da sabar waƙoƙinka ta kanka: Navidrome, wasu sabobin Subsonic ko Jellyfin
+• Abubuwan zazzagewa, don saurare ba tare da intanet ba
+• Sauyawa a hankali, ƙara iri ɗaya, mai daidaita sauti mai madaurai 10 da lokacin barci
+• Kiɗa yana ci gaba ko da an kulle allo, da maɓallan sarrafawa a allon kulle da cikin sanarwa
+• Yin cast zuwa naʼurorin Chromecast, DLNA da FCast
+
+<b>Kalmomin waƙa da kamanni</b>
+• Kalmomin waƙa masu daidaita da waƙar, tare da fassara
+• Jigogi masu haske da masu duhu, da ƙari daga alʼumma
+• Harsuna fiye da 60
+
+<b>Spotify</b>
+Shiga da asusun Spotify naka, na kyauta ko na Premium: ana kunna waƙoƙinsa daga rikodinsu a YouTube Music. Idan kana da Premium da manhajar masu haɓaka Spotify ta kanka, ana iya kunna su a naʼurorin Spotify ɗinka ta Spotify Connect.
+
+<b>Sirri</b>
+MixMusic ba shi da asusu, sabar, nazari ko telemetry na kansa. Lambar tushensa a buɗe take, a ƙarƙashin lasisin MIT ko GPL 3.0. APK ɗin yana ɗauke da Social SDK na Discord, wanda ba open source ba ne: yana nuna abin da ake kunnawa a shafinka na Discord, kuma za ka iya kashe shi a saituna. YouTube Music da Spotify suna da nasu sharuɗɗa da manufofin sirri.
+
+MixMusic ba shi da alaƙa da Spotify ko Google, kuma ba su amince da shi ba, kuma ba su ɗauki nauyinsa ba.

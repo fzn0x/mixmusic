@@ -1,0 +1,22 @@
+MixMusic 在一个应用里播放 YouTube Music 和 Spotify，两者共用一个搜索、一个播放队列和一个音乐库。打开应用即可播放 YouTube Music，无需账号。
+
+<b>播放</b>
+• 混合歌单：你自己的歌单，可以同时收录两个服务的歌曲
+• 播客、网络电台、手机里的歌曲，以及你自己的音乐服务器：Navidrome、其他 Subsonic 服务器或 Jellyfin
+• 下载歌曲，离线收听
+• 淡入淡出、均衡响度、10 段均衡器和睡眠定时器
+• 锁屏后继续播放，可在锁屏界面和通知中控制
+• 投放到 Chromecast、DLNA 和 FCast 设备
+
+<b>歌词与外观</b>
+• 同步歌词，并可翻译
+• 浅色和深色主题，还有社区制作的更多主题
+• 60 多种语言
+
+<b>Spotify</b>
+使用你自己的 Spotify 账号登录，免费版或 Premium 均可：歌曲从 YouTube Music 上的对应录音播放。如果你有 Premium 和自己的 Spotify 开发者应用，也可以通过 Spotify Connect 在你的 Spotify 设备上播放。
+
+<b>隐私</b>
+MixMusic 没有自己的账号、服务器、统计分析或遥测。它的源代码是开放的，采用 MIT 许可证或 GPL 3.0。APK 中还包含 Discord 的 Social SDK，它是闭源的：用于在你的 Discord 个人资料上显示正在播放的内容，你可以在设置中关闭。YouTube Music 和 Spotify 有各自的条款和隐私政策。
+
+MixMusic 与 Spotify 或 Google 没有关联，也未获得它们的认可或赞助。

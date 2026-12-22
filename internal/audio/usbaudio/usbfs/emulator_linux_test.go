@@ -52,6 +52,8 @@ const (
 	// it is claimed: the bind is in the ioctl, but its files may come
 	// after.
 	emuRebindTime = 5 * time.Second
+	// emuRounds are the giveback subtest's rounds of each order.
+	emuRounds = 3
 )
 
 // emuTiny is the Config of a Device that sends no transfer.
@@ -274,9 +276,10 @@ func (dac *emuDAC) drivers() string {
 	return fmt.Sprintf("%d %s, %d %s", dac.fn.Interface, dac.driver(dac.fn.Interface), dac.stream.Interface, dac.driver(dac.stream.Interface))
 }
 
-// streamingFirst is the order the DAC's interfaces go back to the kernel
-// in, as MixMusic's driver will give them back.
+// streamingFirst and controlFirst are the orders the DAC's interfaces go
+// back to the kernel in.
 func (dac *emuDAC) streamingFirst() []int { return []int{dac.stream.Interface, dac.fn.Interface} }
+func (dac *emuDAC) controlFirst() []int   { return []int{dac.fn.Interface, dac.stream.Interface} }
 
 // playConfig is the Config of a Device that plays: emuURBs transfers of
 // emuPackets packets, as many bytes as the endpoint takes.
@@ -663,6 +666,52 @@ func TestEmulatorDAC(t *testing.T) {
 		emuResult(t, "given back", "%s; %v after %v; drivers %s", steps, c, waited, dac.drivers())
 		if done == 0 {
 			t.Error("no packet completed")
+		}
+	})
+
+	// The DAC given back to the kernel's driver, in either order, several
+	// times: streaming interface first, then AudioControl, as MixMusic's
+	// driver will; and AudioControl first, which is thought to leave the
+	// card without its playback PCM, as snd-usb-audio binds the
+	// AudioControl interface and looks for the streaming one, still
+	// claimed, at once.
+	t.Run("giveback", func(t *testing.T) {
+		need(t)
+		emuResult(t, "before", "%v; drivers %s", dac.card(), dac.drivers())
+		orders := []struct {
+			name  string
+			order []int
+		}{
+			{"streaming first", dac.streamingFirst()},
+			{"AudioControl first", dac.controlFirst()},
+		}
+		back := make([]int, len(orders))
+		for round := 1; round <= emuRounds; round++ {
+			for i, o := range orders {
+				h := dac.take(t, emuTiny)
+				gone, goneAfter := dac.waitCard(false)
+				detached := h.detached
+				steps := h.giveBack(t, o.order)
+				c, waited := dac.waitCard(true)
+				emuResult(t, fmt.Sprintf("round %d, %s", round, o.name), "claimed, detached from %v: %v after %v; given back: %s; %v after %v; drivers %s",
+					detached, gone, goneAfter, steps, c, waited, dac.drivers())
+				if c.back() {
+					back[i]++
+				}
+			}
+		}
+		// The last round gave the AudioControl interface back first: once
+		// more streaming first, for the subtests after.
+		h := dac.take(t, emuTiny)
+		detached := h.detached
+		steps := h.giveBack(t, dac.streamingFirst())
+		c, waited := dac.waitCard(true)
+		emuResult(t, "restored", "detached from %v; given back: %s; %v after %v; drivers %s", detached, steps, c, waited, dac.drivers())
+		for i, o := range orders {
+			emuResult(t, "playback back, "+o.name, "%d of %d rounds", back[i], emuRounds)
+		}
+		if back[0] != emuRounds || !c.back() {
+			t.Errorf("given back streaming interface first, the playback PCM came back in %d rounds of %d, and after the last: %v", back[0], emuRounds, c)
 		}
 	})
 }

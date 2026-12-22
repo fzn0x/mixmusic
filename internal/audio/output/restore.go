@@ -11,6 +11,7 @@ import (
 	"cmp"
 	"encoding/json"
 	"maps"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
@@ -27,6 +28,12 @@ type deviceRecord struct {
 	// format, on macOS: none where the stream kept them.
 	Rate   float64         `json:"rate,omitempty"`
 	Format *physicalFormat `json:"format,omitempty"`
+	// Left is the level, in dB, a stream left the device's own volume at,
+	// set where the stream couldn't give the device back what it had, as
+	// it wasn't there: a device whose level differs from it when it's back
+	// was turned since, by its user or as it got power again, and keeps
+	// that level, and its mute.
+	Left *float64 `json:"left,omitempty"`
 	// Levels are the levels of its own volume, of each of its channels,
 	// and Mute whether it was muted: none where it has no volume of its
 	// own.
@@ -121,12 +128,18 @@ func (k *keeper) leftover(device string) {
 }
 
 // keep keeps r, before the stream changes its device: a record the device
-// has already stays, as it holds what the device had first.
+// has already stays, as it holds what the device had first, but for the
+// level a stream before left it at, as this stream sets it now.
 func (k *keeper) keep(r deviceRecord) {
 	k.mu.Lock()
 	defer k.mu.Unlock()
 	k.load()
-	if _, ok := k.held[r.Device]; ok {
+	if old, ok := k.held[r.Device]; ok {
+		if old.Left != nil {
+			old.Left = nil
+			k.held[r.Device] = old
+			k.write()
+		}
 		return
 	}
 	if k.held == nil {
@@ -146,6 +159,27 @@ func (k *keeper) drop(device string) {
 		delete(k.held, device)
 		k.write()
 	}
+}
+
+// letGo forgets the device's record as the stream that had it lets it go,
+// where the stream gave it back what it had, back. Else the device wasn't
+// there to take it: it keeps its record, with the level left the stream
+// left it at, for when it's back.
+func (k *keeper) letGo(device string, back bool, left float64) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	k.load()
+	r, ok := k.held[device]
+	if !ok {
+		return
+	}
+	if back {
+		delete(k.held, device)
+	} else {
+		r.Left = &left
+		k.held[device] = r
+	}
+	k.write()
 }
 
 // load reads the file once. Under mu.
@@ -240,7 +274,7 @@ func Release() {
 
 // keptVolume is a device's own volume a stream plays at, which the stream
 // gives back as it closes, or Release as MixMusic quits, once, and then
-// forgets the device's record.
+// forgets the device's record, where the device took it back.
 type keptVolume struct {
 	mu     sync.Mutex
 	v      *ownVolume
@@ -275,7 +309,8 @@ func (k *keptVolume) set(gain float64) {
 	}
 }
 
-// release gives the device back the volume it had.
+// release gives the device back the volume it had, and forgets its
+// record, unless the device isn't there to get it.
 func (k *keptVolume) release() {
 	k.mu.Lock()
 	defer k.mu.Unlock()
@@ -284,6 +319,19 @@ func (k *keptVolume) release() {
 	}
 	k.gone = true
 	k.forget()
-	k.v.restore()
-	records.drop(k.device)
+	records.letGo(k.device, k.v.restore(), k.v.left)
+}
+
+// leftNear is how far, in dB, a device's level may be from the level its
+// record says a stream left it at, as the device read it back, and still
+// be that level: for a device that sets it again a little apart as it's
+// back.
+const leftNear = 1.5
+
+// turned reports whether a device whose loudest channel is at db now was
+// turned since a stream left it at a level it couldn't give back, as r
+// holds: by its user, or by itself as it got power again. Its level then
+// stays.
+func (r deviceRecord) turned(db float64) bool {
+	return r.Left != nil && math.Abs(db-*r.Left) > leftNear
 }

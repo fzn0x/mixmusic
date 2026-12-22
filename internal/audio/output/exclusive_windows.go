@@ -239,13 +239,16 @@ func (v *iAudioEndpointVolume) release() { release(unsafe.Pointer(v), &v.vtbl.iU
 // range's bottom and steps, and the level and the mute it had as the
 // stream opened, which it gets again as the stream closes, or, as
 // MixMusic quits, from Release, which the device's record holds too, for
-// the next start after a crash (#1152).
+// the next start after a crash (#1152), and for when it's back where it
+// was unplugged as it played.
 type endpointVolume struct {
 	v     *iAudioEndpointVolume
 	min   float64 // the bottom of its range, in dB
 	step  float64 // the dB of a step of its volume
 	steps uint32  // how many it has
 	had   float64
+	// left is the level the stream set last, had before.
+	left float64
 	// id is the device's endpoint, its record's. mu guards the volume
 	// against Release, from another thread: gone is set once the device
 	// has back what it had, after which the stream sets it no more.
@@ -287,7 +290,7 @@ func activateEndpointVolume(dev *iMMDevice) (*endpointVolume, volumeRange, float
 		v.release()
 		return nil, volumeRange{}, 0, false
 	}
-	ev := &endpointVolume{v: v, min: float64(lo), steps: count, had: float64(level)}
+	ev := &endpointVolume{v: v, min: float64(lo), steps: count, had: float64(level), left: float64(level)}
 	if count > 1 {
 		ev.step = float64(hi-lo) / float64(count-1)
 	}
@@ -329,33 +332,44 @@ func (ev *endpointVolume) quit(r deviceRecord) {
 		return
 	}
 	ev.gone = true
-	if giveBackEndpoint(r) {
-		records.drop(r.Device)
-	}
+	records.letGo(r.Device, giveBackEndpoint(r), ev.left)
 }
 
 // restore gives the device the level it had as the stream opened, unless
-// Release did, forgets its record, and releases it.
-func (ev *endpointVolume) restore() {
+// Release did, and releases it, and reports whether the device took it.
+// Its record goes once it did: a device unplugged as it played keeps its
+// record, for when it's back.
+func (ev *endpointVolume) restore() bool {
 	ev.forget()
 	ev.mu.Lock()
+	back := true
 	if !ev.gone {
 		ev.gone = true
-		ev.level(ev.had)
-		records.drop(ev.id)
+		back = ev.level(ev.had) == nil && endpointActive(ev.id)
+		records.letGo(ev.id, back, ev.left)
 	}
 	ev.mu.Unlock()
 	ev.v.release()
+	return back
 }
 
 // setLevel sets the device's level, in dB, unless it got back what it
-// had.
-func (ev *endpointVolume) setLevel(db float64) {
+// had, and returns the level it took, as Windows reads it back.
+func (ev *endpointVolume) setLevel(db float64) float64 {
 	ev.mu.Lock()
 	defer ev.mu.Unlock()
 	if !ev.gone {
-		ev.level(db)
+		if ev.level(db) != nil {
+			return ev.left
+		}
+		ev.left = db
+		var level float32
+		if r, _, _ := syscall.SyscallN(ev.v.vtbl.getMasterVolumeLevel, uintptr(unsafe.Pointer(ev.v)),
+			uintptr(unsafe.Pointer(&level))); check(r) == nil {
+			ev.left = float64(level)
+		}
 	}
+	return ev.left
 }
 
 // setMute mutes the device, or unmutes it, unless it got back what it
@@ -368,30 +382,36 @@ func (ev *endpointVolume) setMute(on bool) {
 	}
 }
 
-// level sets the device's level, in dB. Windows on Arm passes floats in
-// registers Go's syscalls don't set: there the volume moves to the step of
-// db, a step at a time.
-func (ev *endpointVolume) level(db float64) {
+// level sets the device's level, in dB, and returns Windows' error, as
+// AUDCLNT_E_DEVICE_INVALIDATED once the device is gone. Windows on Arm
+// passes floats in registers Go's syscalls don't set: there the volume
+// moves to the step of db, a step at a time, and stays where it can't.
+func (ev *endpointVolume) level(db float64) error {
 	v := ev.v
 	if floatArguments {
-		syscall.SyscallN(v.vtbl.setMasterVolumeLevel, uintptr(unsafe.Pointer(v)), uintptr(math.Float32bits(float32(db))), 0)
-		return
+		r, _, _ := syscall.SyscallN(v.vtbl.setMasterVolumeLevel, uintptr(unsafe.Pointer(v)), uintptr(math.Float32bits(float32(db))), 0)
+		return check(r)
 	}
 	if ev.step <= 0 || ev.steps > endpointVolumeStepsMost {
-		return
+		return nil
 	}
 	var at, count uint32
 	if r, _, _ := syscall.SyscallN(v.vtbl.getVolumeStepInfo, uintptr(unsafe.Pointer(v)),
 		uintptr(unsafe.Pointer(&at)), uintptr(unsafe.Pointer(&count))); check(r) != nil {
-		return
+		return check(r)
 	}
 	want := uint32(min(max(math.Round((db-ev.min)/ev.step), 0), float64(count-1)))
 	for ; at < want; at++ {
-		syscall.SyscallN(v.vtbl.volumeStepUp, uintptr(unsafe.Pointer(v)), 0)
+		if r, _, _ := syscall.SyscallN(v.vtbl.volumeStepUp, uintptr(unsafe.Pointer(v)), 0); check(r) != nil {
+			return check(r)
+		}
 	}
 	for ; at > want; at-- {
-		syscall.SyscallN(v.vtbl.volumeStepDown, uintptr(unsafe.Pointer(v)), 0)
+		if r, _, _ := syscall.SyscallN(v.vtbl.volumeStepDown, uintptr(unsafe.Pointer(v)), 0); check(r) != nil {
+			return check(r)
+		}
 	}
+	return nil
 }
 
 // mute mutes the device, or unmutes it.
@@ -416,10 +436,38 @@ func giveBackEndpoint(r deviceRecord) bool {
 	if len(r.Levels) == 0 {
 		return true
 	}
+	return atEndpoint(r.Device, func(dev *iMMDevice) error {
+		ev, _, level, _ := activateEndpointVolume(dev)
+		if ev == nil {
+			return nil
+		}
+		defer ev.v.release()
+		if r.turned(level) {
+			return nil
+		}
+		if err := ev.level(r.Levels[0].DB); errors.Is(err, hresult(audclntEInvalidated)) {
+			return errGone
+		}
+		ev.mute(r.Mute)
+		return nil
+	})
+}
+
+// endpointActive reports whether the device of the endpoint id is there,
+// as Windows tells it, waiting giveBackWait at most.
+func endpointActive(id string) bool {
+	return atEndpoint(id, func(*iMMDevice) error { return nil })
+}
+
+// atEndpoint calls fn with the device of the endpoint id, while it's
+// there, on a thread of its own with COM set up, so that it may run from
+// any thread, and reports whether fn returned nil: false where the device
+// isn't there, or after giveBackWait.
+func atEndpoint(id string, fn func(dev *iMMDevice) error) bool {
 	done := make(chan bool, 1)
 	go func() {
 		err := withCOM(func(e *iMMDeviceEnumerator) error {
-			dev, err := e.device(r.Device)
+			dev, err := e.device(id)
 			if err != nil {
 				return err
 			}
@@ -427,12 +475,7 @@ func giveBackEndpoint(r deviceRecord) bool {
 			if st, err := dev.state(); err != nil || st != deviceStateActive {
 				return errGone
 			}
-			if ev, _, _, _ := activateEndpointVolume(dev); ev != nil {
-				ev.level(r.Levels[0].DB)
-				ev.mute(r.Mute)
-				ev.v.release()
-			}
-			return nil
+			return fn(dev)
 		})
 		done <- err == nil
 	}()

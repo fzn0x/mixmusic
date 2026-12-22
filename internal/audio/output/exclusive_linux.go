@@ -449,9 +449,20 @@ func mixerControl(m uintptr, name string) uintptr {
 	return first
 }
 
-func (x *alsaMixer) setLevel(db float64) {
+func (x *alsaMixer) setLevel(db float64) float64 {
 	// Rounded down to the control's step, never louder than asked.
 	sndMixerSelemSetPlaybackDBAll(x.elem, int64(math.Round(db*100)), -1)
+	loudest, read := math.Inf(-1), false
+	for _, ch := range x.channels {
+		var v int64
+		if sndMixerSelemGetPlaybackDB(x.elem, ch, &v) >= 0 {
+			loudest, read = max(loudest, float64(v)/100), true
+		}
+	}
+	if !read {
+		return db
+	}
+	return loudest
 }
 
 func (x *alsaMixer) setMute(on bool) {
@@ -465,11 +476,15 @@ func (x *alsaMixer) setMute(on bool) {
 	sndMixerSelemSetPlaybackSwitchAll(x.elem, v)
 }
 
-func (x *alsaMixer) restore() {
+func (x *alsaMixer) restore() bool {
+	back := true
 	for i, ch := range x.channels {
-		sndMixerSelemSetPlaybackDB(x.elem, ch, x.had[i], 0)
+		if sndMixerSelemSetPlaybackDB(x.elem, ch, x.had[i], 0) < 0 {
+			back = false
+		}
 	}
 	sndMixerClose(x.m)
+	return back
 }
 
 func init() { giveBackDevice = giveBackMixer }
@@ -497,6 +512,9 @@ func giveBackMixer(r deviceRecord) bool {
 	if sndMixerAttach(m, cstr(fmt.Sprintf("hw:%d", index))) < 0 || sndMixerSelemRegister(m, 0, 0) < 0 || sndMixerLoad(m) < 0 {
 		return false
 	}
+	if db, ok := mixerLoudest(m, r.Levels); ok && r.turned(db) {
+		return true
+	}
 	for _, l := range r.Levels {
 		if e := mixerControl(m, l.Control); e != 0 {
 			sndMixerSelemSetPlaybackDB(e, int32(l.Channel), int64(math.Round(l.DB*100)), 0)
@@ -512,6 +530,19 @@ func giveBackMixer(r deviceRecord) bool {
 		}
 	}
 	return true
+}
+
+// mixerLoudest returns the level the loudest of the channels of levels has
+// now on the mixer m, in dB, and false where the mixer tells none.
+func mixerLoudest(m uintptr, levels []channelLevel) (float64, bool) {
+	loudest, ok := math.Inf(-1), false
+	for _, l := range levels {
+		var v int64
+		if e := mixerControl(m, l.Control); e != 0 && sndMixerSelemGetPlaybackDB(e, int32(l.Channel), &v) >= 0 {
+			loudest, ok = max(loudest, float64(v)/100), true
+		}
+	}
+	return loudest, ok
 }
 
 // systemRawDevices returns the raw devices of ALSA's cards.

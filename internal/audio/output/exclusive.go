@@ -386,13 +386,16 @@ func (r volumeRange) openLevel(gain, had float64) (db float64, mute bool) {
 // volumeControl is a device's own volume, as a system sets it, which an
 // ownVolume drives.
 type volumeControl interface {
-	// setLevel sets the level of each of the device's channels, in dB.
-	setLevel(db float64)
+	// setLevel sets the level of each of the device's channels, in dB,
+	// and returns the level its loudest took, as the device reads it
+	// back, rounded to its steps: db where it doesn't tell.
+	setLevel(db float64) float64
 	// setMute mutes the device, or unmutes it.
 	setMute(on bool)
 	// restore gives each of the device's channels the level it had as
-	// the stream opened, and lets the control go.
-	restore()
+	// the stream opened, and lets the control go. It reports whether the
+	// device took it: false where it isn't there, as once unplugged.
+	restore() bool
 }
 
 // ownVolume is the volume of a device that has one of its own, which a
@@ -408,15 +411,19 @@ type ownVolume struct {
 	had     float64
 	hadMute bool
 	muted   bool
-	// gain is the gain of the volume the stream set last, -1 before.
+	// gain is the gain of the volume the stream set last, -1 before, and
+	// left the level the device took last, in dB, had before.
 	gain     float64
+	left     float64
 	restored bool
+	// back is whether the device took back the level it had.
+	back bool
 }
 
 // newOwnVolume returns the volume of a device whose control c moves it in
 // the range r, which is at had dB, muted for hadMute.
 func newOwnVolume(c volumeControl, r volumeRange, had float64, hadMute bool) *ownVolume {
-	return &ownVolume{c: c, r: r, had: had, hadMute: hadMute, gain: -1}
+	return &ownVolume{c: c, r: r, had: had, hadMute: hadMute, gain: -1, left: had}
 }
 
 // open sets the device's volume for the gain of the volume as the stream
@@ -441,7 +448,7 @@ func (v *ownVolume) set(gain float64) {
 // apply sets the device's level to db, and mutes it for mute, or unmutes
 // it if the stream muted it.
 func (v *ownVolume) apply(db float64, mute bool) {
-	v.c.setLevel(db)
+	v.left = v.c.setLevel(db)
 	switch {
 	case mute && !v.hadMute && !v.muted:
 		v.c.setMute(true)
@@ -452,15 +459,17 @@ func (v *ownVolume) apply(db float64, mute bool) {
 	}
 }
 
-// restore gives the device the volume it had as the stream opened, once.
-func (v *ownVolume) restore() {
+// restore gives the device the volume it had as the stream opened, once,
+// and reports whether the device took it: false where it isn't there.
+func (v *ownVolume) restore() bool {
 	if v.restored {
-		return
+		return v.back
 	}
 	v.restored = true
 	if v.muted {
 		v.c.setMute(false)
 		v.muted = false
 	}
-	v.c.restore()
+	v.back = v.c.restore()
+	return v.back
 }

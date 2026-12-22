@@ -297,18 +297,37 @@ func TestVolumeLevel(t *testing.T) {
 }
 
 // fakeVolume is a device's own volume, of one level for all its channels,
-// that a test reads.
+// that a test reads: one that rounds a level down to its step, where it has
+// one, and one that is gone, as unplugged, takes nothing back.
 type fakeVolume struct {
 	level    float64
 	mute     bool
 	had      float64
+	step     float64
+	gone     bool
 	sets     int
 	restored bool
 }
 
-func (f *fakeVolume) setLevel(db float64) { f.level = db; f.sets++ }
-func (f *fakeVolume) setMute(on bool)     { f.mute = on }
-func (f *fakeVolume) restore()            { f.level = f.had; f.restored = true }
+func (f *fakeVolume) setLevel(db float64) float64 {
+	if f.step > 0 {
+		db = math.Floor(db/f.step) * f.step
+	}
+	f.level = db
+	f.sets++
+	return db
+}
+
+func (f *fakeVolume) setMute(on bool) { f.mute = on }
+
+func (f *fakeVolume) restore() bool {
+	f.restored = true
+	if f.gone {
+		return false
+	}
+	f.level = f.had
+	return true
+}
 
 // TestOwnVolume checks the volume of a device that has one of its own, as
 // a stream that has the device to itself plays at it: opening never raises

@@ -113,14 +113,19 @@ export const load = async (page, path) => {
   const response = await page.goto(path, { waitUntil: "load" });
   expect(response.status(), `${path} answered`).toBe(200);
   await page.evaluate(() => document.fonts.ready);
+  // Instant, not smooth as the site scrolls where motion is allowed
+  // (docs.css, styles.css): a smooth scroll back up could still be on its
+  // way, or stop short, when the checks look, and the top bar then covered
+  // the page under it.
   await page.evaluate(async () => {
     const step = Math.max(200, innerHeight / 2);
     for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
-      scrollTo(0, y);
+      scrollTo({ top: y, behavior: "instant" });
       await new Promise((r) => setTimeout(r, 40));
     }
-    scrollTo(0, 0);
+    scrollTo({ top: 0, behavior: "instant" });
   });
+  await expect.poll(() => page.evaluate(() => scrollY), { message: `${path} back at its top` }).toBe(0);
   await page.waitForLoadState("networkidle");
   // Whatever eases in has finished: what the page tells is running, then a
   // moment more for what it may not tell, as a transition of a heading's

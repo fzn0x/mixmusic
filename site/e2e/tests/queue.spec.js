@@ -29,7 +29,9 @@ test.describe("the queue", () => {
       await page.evaluate(() => {
         const merge = document.querySelector("[data-merge]");
         const top = merge.getBoundingClientRect().top + scrollY;
-        scrollTo(0, top + Math.max(merge.offsetHeight - (innerHeight - 64), 0));
+        // Instant: the page scrolls smoothly where motion is allowed, and
+        // the rows would be read on their way.
+        scrollTo({ top: top + Math.max(merge.offsetHeight - (innerHeight - 64), 0), behavior: "instant" });
       });
       await frame(page);
       const got = await page.evaluate(() => {

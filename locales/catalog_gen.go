@@ -16993,8 +16993,8 @@ func (msgs Messages) DiscordUnknownNote(count int, names string) string {
 //
 // The button beside Linked as {name}, on an iPhone or an iPad, in Settings
 // › Accounts › Discord, which forgets the Discord account on the device
-// and has Discord revoke MixMusic's access to it. Lowercase, as MixMusic's
-// buttons are.
+// and asks Discord to revoke MixMusic's access to it. Lowercase, as
+// MixMusic's buttons are.
 func DiscordUnlink() string { return In(i18n.Locale()).DiscordUnlink() }
 
 // DiscordUnlink says "unlink"
@@ -17002,8 +17002,8 @@ func DiscordUnlink() string { return In(i18n.Locale()).DiscordUnlink() }
 //
 // The button beside Linked as {name}, on an iPhone or an iPad, in Settings
 // › Accounts › Discord, which forgets the Discord account on the device
-// and has Discord revoke MixMusic's access to it. Lowercase, as MixMusic's
-// buttons are.
+// and asks Discord to revoke MixMusic's access to it. Lowercase, as
+// MixMusic's buttons are.
 func (msgs Messages) DiscordUnlink() string {
 	return Catalog.Format(msgs.locale, "discordUnlink", nil)
 }

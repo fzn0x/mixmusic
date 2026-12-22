@@ -5234,7 +5234,7 @@
   },
   "discordUnlink": "unlink",
   "@discordUnlink": {
-    "description": "The button beside Linked as {name}, on an iPhone or an iPad, in Settings › Accounts › Discord, which forgets the Discord account on the device and has Discord revoke MixMusic's access to it. Lowercase, as MixMusic's buttons are."
+    "description": "The button beside Linked as {name}, on an iPhone or an iPad, in Settings › Accounts › Discord, which forgets the Discord account on the device and asks Discord to revoke MixMusic's access to it. Lowercase, as MixMusic's buttons are."
   },
   "discordUnlinkBody": "MixMusic forgets {name} on this device, which ends your status, and asks Discord to revoke its access.",
   "@discordUnlinkBody": {

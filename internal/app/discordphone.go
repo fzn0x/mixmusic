@@ -189,7 +189,8 @@ func (s *Accounts) LinkDiscord(ctx context.Context) (string, error) {
 }
 
 // UnlinkDiscord forgets the Discord account linked on this iPhone or iPad,
-// which ends its status, and has Discord revoke MixMusic's access to it.
+// which ends its status, and asks Discord to revoke MixMusic's access to
+// it, which a Discord out of reach doesn't get.
 func (s *Accounts) UnlinkDiscord(ctx context.Context) error {
 	a, err := newPhoneAccount()
 	if err != nil {

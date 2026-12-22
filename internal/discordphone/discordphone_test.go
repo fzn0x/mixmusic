@@ -11,9 +11,9 @@ import (
 // only in builds with Discord's Social SDK (#1151): a phone without it
 // shows no Discord rows and tells Discord nothing. Nor does a computer
 // link a Discord account, which only an iPhone's or an iPad's status needs.
-// Under go test on Linux, MyGo counts the module's Swift as one it may
-// build and load there (native.supportedOn), so the constructors say it
-// isn't built instead: no Presence nor Account either.
+// Under go test and go run on Linux, MyGo counts the module's Swift as one
+// it may build and load there (native.supportedOn), so the constructors say
+// it isn't built instead: no Presence nor Account either.
 func TestUnsupportedOffAndroid(t *testing.T) {
 	p, err := NewPresence()
 	a, aerr := NewAccount()

@@ -17,9 +17,9 @@
 // (swift/Package.swift). There the SDK sets a status only for a Discord
 // account the user linked (Account), over Discord's gateway, as the
 // application the build names in its URL scheme. Elsewhere NewPresence and
-// NewAccount return errors.ErrUnsupported too, but under go test on Linux,
-// where MyGo counts a module with Swift as one it may build and load, as
-// on macOS: there they say its Swift isn't built.
+// NewAccount return errors.ErrUnsupported too, but under go test and go run
+// on Linux, where MyGo counts a module with Swift as one it may build and
+// load: there they say its Swift isn't built.
 //
 // MyGo's native modules are experimental: a release of MyGo may change what
 // it generates here, discordphone_native.go and the files named .mygo.,

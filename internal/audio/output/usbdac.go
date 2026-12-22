@@ -58,7 +58,8 @@ var (
 	// and tells its rate only by the frames of each packet it records, as
 	// implicit feedback, which the driver doesn't read yet. It plays
 	// through Android, and plugging the DAC in again changes nothing:
-	// Android doesn't ask for it again while MixMusic runs.
+	// Android doesn't ask for it again until MixMusic restarts, or
+	// Exclusive mode is turned off and on (dacHolder's never).
 	ErrUSBImplicit = errors.New("output: the USB device tells its rate by implicit feedback, which MixMusic's driver doesn't read yet")
 )
 
@@ -259,7 +260,9 @@ type dacHolder struct {
 	// never is why the driver can't play to each model of DAC at all,
 	// whenever it's plugged in, by model, as for a DAC of implicit
 	// feedback or in its configuration of Class 3: Android doesn't ask for
-	// it again, and the driver doesn't claim it, while MixMusic runs.
+	// it again, and the driver doesn't claim it, until MixMusic restarts,
+	// or a stream asks for something else, as with Exclusive mode turned
+	// off, after which the user may have it tried again (letGo).
 	never map[string]error
 	// tries are how many times the driver failed to play to each DAC, by
 	// key, since it was plugged in, and retry when it tries again, for why.
@@ -382,7 +385,8 @@ type dacHold struct {
 
 // list returns the DACs the driver plays to: those of USB Audio Class 1 or
 // 2, not one of Class 3 alone. It forgets the refusals and failures of the
-// DACs unplugged, which it asks about again once they're back.
+// DACs unplugged, which it asks about again once they're back, but not why
+// it can't play a model at all (never).
 func (h *dacHolder) list() []dacInfo {
 	if h == nil {
 		return nil
@@ -464,7 +468,8 @@ func (h *dacHolder) remember(devices []usbDevice) {
 // answers; ErrUSBRefused once the user refused; an error that wraps
 // errDeviceGone where d is unplugged; a *dacRetry while it waits to try d
 // again after a failure (fail); else why the driver can't play to it,
-// until it's plugged in again.
+// until it's plugged in again, or, where it can't play its model at all,
+// until letGo.
 func (h *dacHolder) take(d dacInfo) (*dacHold, error) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
@@ -606,7 +611,7 @@ func (h *dacHolder) fail(x *dacHold, err error) error {
 // next of retryWaits, or err once it failed after them all, or for good,
 // as for no format it plays, until it's plugged in again. Where no plug-in
 // changes it, as for implicit feedback or a configuration of Class 3, it
-// keeps err for d's model, while MixMusic runs. Its caller holds mu.
+// keeps err for d's model, until letGo. Its caller holds mu.
 func (h *dacHolder) failKey(d dacInfo, err error) error {
 	key := d.key()
 	n := h.tries[key]
@@ -698,9 +703,11 @@ func (h *dacHolder) drop(x *dacHold) {
 }
 
 // letGo lets the DAC held go, unless a stream plays to it, stops waiting
-// for answers, and forgets the refusals and failures: a stream asks for
-// something else, as with Exclusive mode off, and one that asks for the
-// DAC afterwards asks for it again.
+// for answers, and forgets the refusals and failures, and why it can't
+// play a model at all: a stream asks for something else, as with Exclusive
+// mode off, and one that asks for the DAC afterwards asks for it again, and
+// tries it again. Turning Exclusive mode off and on so is how the user has
+// a DAC tried again that MixMusic's driver gave up on for its model.
 func (h *dacHolder) letGo() {
 	if h == nil {
 		return
@@ -713,6 +720,7 @@ func (h *dacHolder) letGo() {
 	}
 	clear(h.refused)
 	clear(h.failed)
+	clear(h.never)
 	clear(h.tries)
 	clear(h.retry)
 	if h.held != nil && !h.held.busy {

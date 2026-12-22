@@ -885,7 +885,8 @@ func TestPhoneStreamLetsDACGo(t *testing.T) {
 // yet: of Class 2, by its capture interface's endpoint of that usage; of
 // Class 1, by an IN endpoint of its alt setting. The driver lets the DAC
 // go at once, and tries no more; plugged in again, Android doesn't ask for
-// it again, and the driver doesn't claim it.
+// it again, and the driver doesn't claim it, until Exclusive mode is turned
+// off and on.
 func TestPhoneStreamDACImplicit(t *testing.T) {
 	fastClock(t)
 	async := alt16
@@ -929,7 +930,6 @@ func TestPhoneStreamDACImplicit(t *testing.T) {
 			if s, err = openPhone(host, h.tinyOptions(48000, 16), errPhoneInterrupted); err != nil {
 				t.Fatal(err)
 			}
-			defer stopBoth(f, d, s)
 			if m := firstMode(t, &h); !errors.Is(m.Shared, ErrUSBImplicit) {
 				t.Errorf("plugged in again: told %+v, want the same reason", m)
 			}
@@ -937,9 +937,25 @@ func TestPhoneStreamDACImplicit(t *testing.T) {
 			playBoth(f, d, stop)
 			f.checked(t)
 			close(stop)
+			stopBoth(f, d, s)
 			if asks, opens, _ := d.counts(); asks != 1 || opens != 1 {
 				t.Errorf("plugged in again: asked %d times, opened %d; want once each, as before", asks, opens)
 			}
+
+			// Exclusive mode turned off, then on: the driver tries it again,
+			// as Android asks for it again.
+			o := h.tinyOptions(48000, 16)
+			o.Exclusive = false
+			if s, err = openPhone(host, o, errPhoneInterrupted); err != nil {
+				t.Fatal(err)
+			}
+			stopBoth(f, d, s)
+			h = heard{}
+			if s, err = openPhone(host, h.tinyOptions(48000, 16), errPhoneInterrupted); err != nil {
+				t.Fatal(err)
+			}
+			defer stopBoth(f, d, s)
+			waitDAC(t, d, "the question again", func() bool { return d.asks == 2 })
 		})
 	}
 }

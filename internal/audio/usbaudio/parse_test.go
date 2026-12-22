@@ -228,6 +228,47 @@ func v1Stream(cs ...[]byte) []byte {
 	return config(ds...)
 }
 
+func TestParseTwoFunctions(t *testing.T) {
+	// fn returns the descriptors of a V1 function on interface ac whose
+	// header lists the interfaces members, or that has no header for
+	// nil, and of its stream on interface as.
+	fn := func(ac, as byte, members []byte) [][]byte {
+		ds := [][]byte{desc(typeInterface, ac, 0, 0, classAudio, subclassControl, protocolV1, 0)}
+		if members != nil {
+			h := append([]byte{acHeader, 0, 1, byte(8 + len(members)), 0, byte(len(members))}, members...)
+			ds = append(ds, desc(typeCSInterface, h...))
+		}
+		return append(ds,
+			desc(typeInterface, as, 0, 0, classAudio, subclassStreaming, protocolV1, 0),
+			desc(typeInterface, as, 1, 1, classAudio, subclassStreaming, protocolV1, 0),
+			desc(typeCSInterface, asGeneral, 1, 1, 1, 0),
+			desc(typeCSInterface, asFormatType, 1, 2, 2, 16, 1, 0x80, 0xbb, 0),
+			desc(typeEndpoint, as, 0x09, 0xc4, 0, 1, 0, 0))
+	}
+	for name, second := range map[string][]byte{
+		// Each header lists its own stream.
+		"listed": {3},
+		// The second lists none: it takes the streams the first didn't.
+		"no header": nil,
+	} {
+		c, err := ParseConfig(config(slices.Concat(fn(0, 1, []byte{1}), fn(2, 3, second))...))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got [][]int
+		for _, f := range c.Functions {
+			var streams []int
+			for _, s := range f.Streams {
+				streams = append(streams, s.Interface)
+			}
+			got = append(got, []int{f.Interface}, streams)
+		}
+		if want := [][]int{{0}, {1}, {2}, {3}}; !reflect.DeepEqual(got, want) {
+			t.Errorf("%s: functions and their streams = %v; want %v", name, got, want)
+		}
+	}
+}
+
 func TestParseV1Formats(t *testing.T) {
 	general := desc(typeCSInterface, asGeneral, 1, 1, 1, 0)
 	c, err := ParseConfig(v1Stream(general, desc(typeCSInterface, asFormatType, 1, 2, 2, 16, 0, 0x40, 0x1f, 0, 0x00, 0x77, 0x01)))

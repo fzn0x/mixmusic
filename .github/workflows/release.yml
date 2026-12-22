@@ -437,9 +437,12 @@ jobs:
       # betas' own: Discord gives it only to a developer signed in to its
       # portal, so the maintainer keeps its Android parts on a draft release
       # of this repository, never published, which this workflow's token
-      # reads. Checked by its SHA-256. The TV's build never takes it.
+      # reads. Checked by its SHA-256. The TV's build never takes it, nor a
+      # tag's from before the module that takes it (0.5.14 or older).
       - name: Discord's Social SDK
-        if: steps.key.outputs.signed == 'true' && !matrix.tv
+        if: >-
+          steps.key.outputs.signed == 'true' && !matrix.tv &&
+          hashFiles('internal/discordphone/kotlin/build.gradle.kts') != ''
         env:
           GH_TOKEN: ${{ github.token }}
           SDK_TAG: discord-sdk-1.11.25943
@@ -460,7 +463,9 @@ jobs:
       # the runner's newer Java with "A restricted method in
       # java.lang.System has been called": Java 21, as for the betas.
       - uses: actions/setup-java@v6
-        if: steps.key.outputs.signed == 'true' && !matrix.tv
+        if: >-
+          steps.key.outputs.signed == 'true' && !matrix.tv &&
+          hashFiles('internal/discordphone/kotlin/build.gradle.kts') != ''
         with:
           distribution: temurin
           java-version: '21'
@@ -492,7 +497,8 @@ jobs:
       # its certificate goes in the log, to compare with the one before. It
       # holds the ABIs its name says. The TV's show on the TV's home screen,
       # and the others don't. The others hold Discord's SDK and its bridge
-      # for each of their ABIs, and its notices, and the TV's none (#1151).
+      # for each of their ABIs, and its notices, and the TV's none (#1151),
+      # nor those of a tag from before the module that takes it.
       - name: The APKs' signatures and ABIs
         if: steps.key.outputs.signed == 'true'
         env:
@@ -533,7 +539,9 @@ jobs:
             fi
             unzip -Z1 "$apk" > files.txt
             discord=true
-            [ "$TV" = true ] && discord=false
+            if [ "$TV" = true ] || [ ! -f internal/discordphone/kotlin/build.gradle.kts ]; then
+              discord=false
+            fi
             for f in $(for abi in ${abis#*:}; do echo "lib/$abi/libdiscord_partner_sdk.so lib/$abi/libdiscordphone.so"; done) \
               assets/discordphone/License-Notices.txt; do
               got=false

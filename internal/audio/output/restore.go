@@ -274,7 +274,7 @@ func Release() {
 
 // keptVolume is a device's own volume a stream plays at, which the stream
 // gives back as it closes, or Release as MixMusic quits, once, and then
-// forgets the device's record.
+// forgets the device's record, where the device took it back.
 type keptVolume struct {
 	mu     sync.Mutex
 	v      *ownVolume

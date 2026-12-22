@@ -239,7 +239,8 @@ func (v *iAudioEndpointVolume) release() { release(unsafe.Pointer(v), &v.vtbl.iU
 // range's bottom and steps, and the level and the mute it had as the
 // stream opened, which it gets again as the stream closes, or, as
 // MixMusic quits, from Release, which the device's record holds too, for
-// the next start after a crash (#1152).
+// the next start after a crash (#1152), and for when it's back where it
+// was unplugged as it played.
 type endpointVolume struct {
 	v     *iAudioEndpointVolume
 	min   float64 // the bottom of its range, in dB
@@ -358,7 +359,9 @@ func (ev *endpointVolume) setLevel(db float64) float64 {
 	ev.mu.Lock()
 	defer ev.mu.Unlock()
 	if !ev.gone {
-		ev.level(db)
+		if ev.level(db) != nil {
+			return ev.left
+		}
 		ev.left = db
 		var level float32
 		if r, _, _ := syscall.SyscallN(ev.v.vtbl.getMasterVolumeLevel, uintptr(unsafe.Pointer(ev.v)),
@@ -435,10 +438,13 @@ func giveBackEndpoint(r deviceRecord) bool {
 	}
 	return atEndpoint(r.Device, func(dev *iMMDevice) error {
 		ev, _, level, _ := activateEndpointVolume(dev)
-		if ev == nil || r.turned(level) {
+		if ev == nil {
 			return nil
 		}
 		defer ev.v.release()
+		if r.turned(level) {
+			return nil
+		}
 		if err := ev.level(r.Levels[0].DB); errors.Is(err, hresult(audclntEInvalidated)) {
 			return errGone
 		}

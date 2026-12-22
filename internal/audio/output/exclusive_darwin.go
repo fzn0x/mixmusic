@@ -330,8 +330,8 @@ func (h *hogDevice) release() {
 
 // giveBack gives the device back its format and its rate while the stream
 // has it in hog mode, then lets hog mode go, and forgets its record once
-// the device has it all back: one that went away keeps its record, for
-// when it's back.
+// the device has it all back, its volume too, as release gave it: one that
+// went away keeps its record, for when it's back.
 func (h *hogDevice) giveBack() {
 	h.gone = true
 	ok := setProperty(h.stream, kAudioStreamPropertyPhysicalFormat, kAudioObjectPropertyScopeGlobal, 0, &h.hadFmt) == 0
@@ -348,10 +348,10 @@ func (h *hogDevice) giveBack() {
 		h.hogged = false
 	}
 	switch {
+	case h.volume != nil:
+		records.letGo(h.uid, ok && h.volume.back, h.volume.left)
 	case ok:
 		records.drop(h.uid)
-	case h.volume != nil:
-		records.letGo(h.uid, false, h.volume.left)
 	}
 }
 

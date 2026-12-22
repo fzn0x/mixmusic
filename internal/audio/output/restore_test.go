@@ -71,16 +71,16 @@ func TestKeeper(t *testing.T) {
 // there as the stream closes gets its level back from the stream alone,
 // and its record goes: a mute its user set meanwhile stays.
 func TestKeptVolumeGone(t *testing.T) {
-	// The device, its level, and whether it's there, given back as each
-	// system's giveBack does.
-	there, level, gave := true, -5.0, 0
+	// The device, its level and its mute, and whether it's there, given
+	// back as each system's giveBack does.
+	there, level, muted, gave := true, -5.0, false, 0
 	saved := records
 	records = &keeper{path: filepath.Join(t.TempDir(), "devices.json"), giveBack: func(r deviceRecord) bool {
 		if !there {
 			return false
 		}
 		if !r.turned(level) {
-			level = r.Levels[0].DB
+			level, muted = r.Levels[0].DB, r.Mute
 			gave++
 		}
 		return true
@@ -97,7 +97,7 @@ func TestKeptVolumeGone(t *testing.T) {
 		k := keepVolume(newOwnVolume(f, volumeRange{min: -60, max: 6}, level, false), "dac")
 		k.open(1)
 		k.set(0.1)
-		f.mute = mute
+		f.mute, muted = mute, mute
 		level = f.level
 		if unplug {
 			there, f.gone = false, true
@@ -152,8 +152,8 @@ func TestKeptVolumeGone(t *testing.T) {
 	// stream gives it back its level, nothing else does, the mute stays,
 	// and the record goes.
 	f := stream(0, false, true)
-	if gave != 0 || f.level != -8 || !f.mute {
-		t.Errorf("closed at %v dB, mute %v, after %d give-backs; want -8 dB, still muted, none", f.level, f.mute, gave)
+	if gave != 0 || f.level != -8 || !f.mute || !muted {
+		t.Errorf("closed at %v dB, mute %v, after %d give-backs; want -8 dB, still muted, none", f.level, f.mute || muted, gave)
 	}
 	if _, ok := held(); ok {
 		t.Error("the record stayed after the stream gave the device back its level")

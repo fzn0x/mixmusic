@@ -926,8 +926,8 @@ func (h *dacHolder) letGoHeld() {
 		dacLog("%s: %v", x.info.id, err)
 	}
 	x.handBack()
-	close(x.gone)
 	dacLog("let %s go", x.info.id)
+	close(x.gone)
 }
 
 // dacLog logs what the driver does, in MixMusic's log, which Settings ›

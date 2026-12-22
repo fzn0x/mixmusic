@@ -527,6 +527,9 @@ func TestDACIdleQuit(t *testing.T) {
 		if _, _, closes := d.counts(); closes != 1 || !allBound(d.driversNow()) {
 			t.Errorf("quit: closed %d times, drivers %v; want once, Android's", closes, d.driversNow())
 		}
+		// The give is done with the holder's lock: then nothing logs.
+		h.mu.Lock()
+		defer h.mu.Unlock()
 	})
 }
 

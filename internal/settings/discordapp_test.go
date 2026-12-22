@@ -38,6 +38,45 @@ func TestDiscordAppLinkedIn(t *testing.T) {
 	if !strings.Contains(read(".github/workflows/release.yml"), "( . .github/scripts/discordapp.sh )") {
 		t.Error("release.yml doesn't check DISCORD_APP_ID with discordapp.sh before the builds")
 	}
+	// The release's APKs for phones take Discord's Social SDK as the
+	// betas' do: the same pack from the same draft release, checked by the
+	// same SHA-256, before the build, with Java 21 for Prefab; the TV's
+	// never (#1151). The betas' build is beta.yml's, or android-apks.yml's
+	// where it has one.
+	betas := ".github/workflows/beta.yml"
+	if _, err := os.Stat(filepath.Join(root, ".github", "workflows", "android-apks.yml")); err == nil {
+		betas = ".github/workflows/android-apks.yml"
+	}
+	pack := func(name string) map[string]string {
+		got := map[string]string{}
+		for _, line := range strings.Split(read(name), "\n") {
+			k, v, _ := strings.Cut(strings.TrimSpace(line), ": ")
+			if k == "SDK_TAG" || k == "SDK_ZIP" || k == "SDK_SHA256" {
+				got[k] = v
+			}
+		}
+		return got
+	}
+	if got, want := pack(".github/workflows/release.yml"), pack(betas); len(want) != 3 || !reflect.DeepEqual(got, want) {
+		t.Errorf("release.yml takes Discord's SDK as %v, %s as %v", got, betas, want)
+	}
+	sdk, java, build := -1, -1, -1
+	for i, step := range strings.Split(read(".github/workflows/release.yml"), "\n      - ") {
+		switch {
+		case strings.HasPrefix(step, "name: Discord's Social SDK\n"):
+			sdk = i
+			if !strings.Contains(step, "&& !matrix.tv") || !strings.Contains(step, "sha256sum -c") {
+				t.Errorf("release.yml's Discord's Social SDK step runs for the TV's build, or doesn't check the pack:\n%s", step)
+			}
+		case strings.HasPrefix(step, "uses: actions/setup-java@") && strings.Contains(step, "java-version: '21'"):
+			java = i
+		case strings.HasPrefix(step, "name: Build\n") && strings.Contains(step, "android-build.sh"):
+			build = i
+		}
+	}
+	if sdk < 0 || java < 0 || build < 0 || sdk > build || java > build {
+		t.Errorf("release.yml's Android job doesn't take Discord's SDK and Java 21 before its build: steps %d, %d, %d", sdk, java, build)
+	}
 	const secret = "DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}"
 	for _, name := range []string{".github/workflows/release.yml", ".github/workflows/beta.yml"} {
 		builds := 0

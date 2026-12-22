@@ -620,8 +620,12 @@ release's source code archives are the first nightly's. A run never
 publishes a commit older than the one the nightly holds. The APKs carry
 the next release's version as a nightly's, `0.5.15-nightly.<UTC minute>`, which the notes name, so the updater offers the
 next release to a nightly listener as to anyone else. The /beta page shows
-the nightly above the newest beta. Start one by hand on main with
-`gh workflow run nightly.yml`; a run by hand always builds. A failed
+the nightly above the newest beta, with a badge that has Obtainium follow
+it: `go run ./tools/obtainium` prints the badge's link. Obtainium takes the
+nightly's version from its title, and reads the newest 100 releases alone,
+pre-releases among them: the nightly keeps the date of the first one, so
+Obtainium stops seeing it once 100 others are newer. Start one by hand on
+main with `gh workflow run nightly.yml`; a run by hand always builds. A failed
 nightly isn't rerun, as the other publishing workflows aren't: the
 published one stays, and the next day's run builds again. The nightly
 replaces its files in place, so it needs the repository's releases to stay

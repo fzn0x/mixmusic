@@ -47,11 +47,25 @@ test.describe("beta builds", () => {
     await expect(page.locator("[data-beta-fallback]")).toBeHidden();
   });
 
+  test("offers the nightly, not the beta, to Obtainium", async ({ page, seen }) => {
+    await load(page, "/beta/");
+    const badge = card(page, "nightly").getByRole("link", { name: "Get it on Obtainium" });
+    await expect(badge).toBeVisible();
+    await expect(card(page, "beta").getByAltText("Get it on Obtainium")).toHaveCount(0);
+    // The page the badge opens hands Obtainium the app after r=. What the
+    // app holds is tools/obtainium's to check.
+    const link = new URL(await badge.getAttribute("href")).searchParams.get("r");
+    const app = JSON.parse(link.replace("obtainium://app/", ""));
+    expect(JSON.parse(app.additionalSettings).filterReleaseTitlesByRegEx).toBe("^Nightly");
+    expect(seen.console, "console errors").toEqual([]);
+  });
+
   test("says when there is no nightly yet", async ({ page, seen }) => {
     await page.route("https://api.github.com/repos/fzn0x/mixmusic/releases/tags/nightly", (route) => route.fulfill({ status: 404, json: {} }));
     await load(page, "/beta/");
     await expect(card(page, "nightly").getByText("There is no nightly build right now.")).toBeVisible();
     await expect(card(page, "nightly").locator("[data-beta-files] a")).toHaveCount(0);
+    await expect(card(page, "nightly").getByAltText("Get it on Obtainium")).toBeHidden();
     await expect(card(page, "beta").getByText("Built from main, commit abcdef0.")).toBeVisible();
   });
 

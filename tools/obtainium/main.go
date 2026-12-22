@@ -1,8 +1,9 @@
-// Command obtainium prints the links of MixMusic's Obtainium badge (#1466),
+// Command obtainium prints the links of MixMusic's Obtainium badges (#1466),
 // which add MixMusic to Obtainium, an app that installs Android apps from
-// their releases and updates them, with its settings filled in.
+// their releases and updates them, with its settings filled in: one follows
+// the releases, the other the nightly (#1462).
 //
-// The badge's link is Obtainium's page that opens the app, and offers
+// A badge's link is Obtainium's page that opens the app, and offers
 // Obtainium to whoever doesn't have it; the other opens the app alone. Both
 // hold the app as JSON, as Obtainium's BADGING.md describes:
 // https://github.com/ImranR98/apps.obtainium.imranr.dev/blob/main/BADGING.md
@@ -50,9 +51,55 @@ const phoneAPKs = `-android-(arm64-v8a|armeabi-v7a|x86_64)\.apk$`
 // release follows MixMusic's releases.
 var release = settings{APKFilter: phoneAPKs, FilterByArch: true}
 
+// nightlySettings are the settings of the nightly's badge, which has more
+// to set.
+type nightlySettings struct {
+	settings
+	// TitleFilter is a regular expression of the releases offered, by their
+	// titles.
+	TitleFilter string `json:"filterReleaseTitlesByRegEx"`
+	// VersionSource says what gives a release's version, and TitleAsVersion
+	// says it to an Obtainium from before it had VersionSource.
+	VersionSource  string `json:"versionSource"`
+	TitleAsVersion bool   `json:"releaseTitleAsVersion"`
+	// VersionDetection compares a release's version with the one Android
+	// has for the app.
+	VersionDetection bool `json:"versionDetection"`
+	// RefreshBeforeDownload looks the release up again before a download.
+	RefreshBeforeDownload bool `json:"refreshBeforeDownload"`
+	// FilteredReleases and StaleRelease are after how many releases left
+	// out, and how many days without one, Obtainium warns of the app.
+	FilteredReleases string `json:"updateHealthFilteredReleases"`
+	StaleRelease     string `json:"updateHealthStaleRelease"`
+}
+
+// nightly follows the nightly, one pre-release whose tag and date stay while
+// nightly.yml replaces its files and its title. So the title is its version:
+// a new one is an update. Android can't tell one nightly from the next, as
+// each has package.json's version, so Obtainium goes by what it installed.
+//
+// The filter of the files begins with the nightly's name: while they are
+// replaced, the new ones stand beside the old, named new-mixmusic-nightly-*.
+// Obtainium keeps a file's address by its ID, which goes with the file, so it
+// looks the nightly up again before it downloads one it found earlier.
+//
+// The releases and the betas after the first nightly are left out, and its
+// date stays, so Obtainium would warn of both for good. It still warns when
+// the version hasn't changed for long.
+var nightly = nightlySettings{
+	settings:       settings{IncludePrereleases: true, APKFilter: "^mixmusic-nightly" + phoneAPKs, FilterByArch: true},
+	TitleFilter:    "^Nightly",
+	VersionSource:  "releaseTitle",
+	TitleAsVersion: true,
+
+	RefreshBeforeDownload: true,
+	FilteredReleases:      "off",
+	StaleRelease:          "off",
+}
+
 // appLink opens Obtainium, which asks before it adds MixMusic with the
-// settings, in place of the MixMusic it has, if any.
-func appLink(s settings) (string, error) {
+// settings s, release or nightly, in place of the MixMusic it has, if any.
+func appLink(s any) (string, error) {
 	set, err := json.Marshal(s)
 	if err != nil {
 		return "", err
@@ -73,20 +120,25 @@ func appLink(s settings) (string, error) {
 	return "obtainium://app/" + url.QueryEscape(string(data)), nil
 }
 
-// badgeLink is the badge's: Obtainium's page that opens the app.
-func badgeLink(s settings) (string, error) {
+// badgeLink is a badge's: Obtainium's page that opens the app.
+func badgeLink(s any) (string, error) {
 	link, err := appLink(s)
 	return "https://apps.obtainium.imranr.dev/redirect?r=" + link, err
 }
 
 func main() {
-	badge, err := badgeLink(release)
-	if err != nil {
-		log.Fatal(err)
+	for _, b := range []struct {
+		name     string
+		settings any
+	}{{"releases", release}, {"nightly", nightly}} {
+		badge, err := badgeLink(b.settings)
+		if err != nil {
+			log.Fatal(err)
+		}
+		link, err := appLink(b.settings)
+		if err != nil {
+			log.Fatal(err)
+		}
+		fmt.Printf("The badge of the %s:\n%s\n\nWithout Obtainium's page:\n%s\n\n", b.name, badge, link)
 	}
-	link, err := appLink(release)
-	if err != nil {
-		log.Fatal(err)
-	}
-	fmt.Printf("The badge:\n%s\n\nWithout Obtainium's page:\n%s\n", badge, link)
 }

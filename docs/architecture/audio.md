@@ -337,6 +337,15 @@
   generates in `internal/phoneaudio`, so go.mod and bun.lock pin MyGo to
   one version, and a pull request that upgrades it passes CI's Android and
   iOS builds before it merges.
+- **`internal/volume`** has the volume's curves, which Settings › Playback
+  › Volume chooses between (#383): Natural, each tenth of the slider 6 dB
+  down to -40 dB, and Linear, whose gain is the slider's position. The
+  player keeps the position, as settings.json does whatever the curve
+  (`Saved`, `Of`). The app gives the engine the curve
+  (`Engine.SetVolumeCurve`, in `applyEngine`), Spotify's page in MixMusic
+  the gain of the position on it (`hereDevice.gain`), and a Spotify
+  Connect device the square root of that gain (`connectPercent`). As the
+  curve changes, the player sends the device that plays the volume again.
 - **`internal/audio/usbaudio`** is the start of MixMusic's own driver of
   USB DACs (#1209), for Android phones that list no bit-perfect format for
   a DAC. So far it holds what needs no device, in plain Go, which builds
@@ -356,15 +365,6 @@
   published `lsusb -v` outputs of four devices, in `testdata`, back into
   their descriptors. The usbfs transport, the stream itself, the DAC's own
   volume and UAC1 playback come next.
-- **`internal/volume`** has the volume's curves, which Settings › Playback
-  › Volume chooses between (#383): Natural, each tenth of the slider 6 dB
-  down to -40 dB, and Linear, whose gain is the slider's position. The
-  player keeps the position, as settings.json does whatever the curve
-  (`Saved`, `Of`). The app gives the engine the curve
-  (`Engine.SetVolumeCurve`, in `applyEngine`), Spotify's page in MixMusic
-  the gain of the position on it (`hereDevice.gain`), and a Spotify
-  Connect device the square root of that gain (`connectPercent`). As the
-  curve changes, the player sends the device that plays the volume again.
 - **The A-B loop** (#921, `internal/audio/abloop.go`) repeats a part of the
   track that plays. `Engine.SetLoop(from, to)` seeks the active deck to A
   and gives it the decoder's loop that loop mixes use (`loop.go`): the

@@ -19,7 +19,7 @@ func TestRequests(t *testing.T) {
 			[8]byte{0x21, 0x01, 0x00, 0x01, 0x00, 41, 4, 0}},
 		{"ClockRate", newReq(ClockRate(0, 41), nil), nil, [8]byte{0xa1, 0x01, 0x00, 0x01, 0x00, 41, 4, 0}},
 		{"ClockRanges", newReq(ClockRanges(0, 41, 2), nil), nil, [8]byte{0xa1, 0x02, 0x00, 0x01, 0x00, 41, 2, 0}},
-		{"ClockRanges long", newReq(ClockRanges(1, 4, 0x10000), nil), nil, [8]byte{0xa1, 0x02, 0x00, 0x01, 0x01, 4, 0xff, 0xff}},
+		{"ClockRanges long", newReq(ClockRanges(1, 4, 0x10000), nil), nil, [8]byte{0xa1, 0x02, 0x00, 0x01, 0x01, 4, 0x00, 0x10}},
 		{"ClockValid", newReq(ClockValid(0, 41), nil), nil, [8]byte{0xa1, 0x01, 0x00, 0x02, 0x00, 41, 1, 0}},
 		{"SelectorPin", newReq(SelectorPin(0, 40), nil), nil, [8]byte{0xa1, 0x01, 0x00, 0x01, 0x00, 40, 1, 0}},
 		{"SetSelectorPin", newReq(SetSelectorPin(0, 40, 1)), []byte{1}, [8]byte{0x21, 0x01, 0x00, 0x01, 0x00, 40, 1, 0}},
@@ -123,8 +123,8 @@ func TestParseRanges(t *testing.T) {
 			t.Errorf("ParseRanges(% x) = %v, %v; want ErrMalformed", b, got, err)
 		}
 	}
-	// 65,535 subranges don't fit wLength: the most that do.
-	if n, err := RangesLength([]byte{0xff, 0xff}); n > 0xffff || n != 2+12*maxRanges || err != nil {
+	// 65,535 subranges don't fit a control transfer of maxControl bytes: the most that do.
+	if n, err := RangesLength([]byte{0xff, 0xff}); n > maxControl || n != 2+12*maxRanges || err != nil {
 		t.Errorf("RangesLength of 65,535 = %d, %v", n, err)
 	}
 }

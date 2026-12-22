@@ -68,10 +68,11 @@ func ClockRate(iface, clock int) Setup {
 }
 
 // ClockRanges returns the request that reads the rates a V2 clock source
-// takes, length bytes of them: 2 first, which RangesLength reads the
-// whole length from, then that, which ParseRanges reads.
+// takes, length bytes of them, at most maxControl: 2 first, which
+// RangesLength reads the whole length from, then that, which ParseRanges
+// reads.
 func ClockRanges(iface, clock, length int) Setup {
-	return Setup{getFromInterface, requestRange, samFreqControl << 8, entity(iface, clock), uint16(min(max(length, 0), 0xffff))}
+	return Setup{getFromInterface, requestRange, samFreqControl << 8, entity(iface, clock), uint16(min(max(length, 0), maxControl))}
 }
 
 // ClockValid returns the request that reads whether a V2 clock source's
@@ -129,14 +130,19 @@ func ParseValid(b []byte) (bool, error) {
 	return b[0] != 0, nil
 }
 
-// maxRanges is the most subranges an answer to RANGE of at most 65,535
-// bytes, wLength's most, holds: two bytes of their number, then twelve
-// each.
-const maxRanges = (0xffff - 2) / 12
+// maxControl is the longest control transfer usbfs makes: Linux's
+// drivers/usb/core/devio.c refuses a wLength above the kernel's page
+// size, which is 4,096 bytes on Android's kernels or more.
+const maxControl = 4096
+
+// maxRanges is the most subranges an answer to RANGE of at most
+// maxControl bytes holds: two bytes of their number, then twelve each,
+// 341, where a DAC lists a handful.
+const maxRanges = (maxControl - 2) / 12
 
 // RangesLength returns the length of the whole answer to RANGE whose
 // first two bytes are b, wNumSubRanges: two bytes, then twelve for each
-// subrange, at most 65,535 bytes.
+// subrange, at most maxControl bytes.
 func RangesLength(b []byte) (int, error) {
 	if len(b) < 2 {
 		return 0, fmt.Errorf("%w: a RANGE of %d bytes", ErrMalformed, len(b))

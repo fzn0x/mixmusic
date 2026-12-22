@@ -313,16 +313,26 @@ MixMusic to use the DAC, opens it and claims its audio interfaces, and
 the output sends the DAC's packets itself through Linux's usbfs, in plain
 Go. It reads the DAC's descriptors, picks the format and the rate as on
 Windows among its alt settings and its clock's rates, sets the clock, and
-sends URBs of 8 ms, about 50 ms of them in flight beside the 40 ms the
-engine renders ahead, from a thread of their own at a raised priority.
-Each packet carries the frames of its share of the rate, its fraction
-carried to the next, or, for an asynchronous DAC, as many as its feedback
-endpoint asks for. The engine's volume plays, so the sound is bit-perfect
-at full volume. Until the user answers, and where the driver can't play
-to the DAC, the output plays through Android's mixer, and says why; as
-the DAC is unplugged, it plays on the phone at the same rate. The driver
-holds the DAC for 10 seconds after a stream stops, for the next, and lets
-it go at once for a stream that asks for something else.
+sends 7 URBs of 4 ms, 224 packets at high speed, under the 256 a phone
+stalled at, all at once of silence first, then refilled from a ring of
+80 ms, from a thread of their own at a raised priority. Each packet
+carries the frames of its share of the rate, its fraction carried to the
+next, or, for an asynchronous DAC, as many as its feedback endpoint asks
+for; one with no feedback endpoint plays at the nominal rate, as on
+Linux. The engine's volume plays, times Android's media volume, which the
+volume buttons set and the output follows, so the sound is bit-perfect
+with both at full. Until the user answers, and where the driver can't
+play to the DAC, the output plays through Android's mixer, and says why.
+A stream that fails, as one whose URBs stop coming back, or come back
+with nothing through for a second, lets the DAC go at once, and the
+driver tries it again after 0.3, 1 and 2 seconds, the last time with
+URBs of 1 ms; then it plays through Android until the DAC is plugged in
+again. As the DAC is unplugged, the music pauses, as Android pauses it
+for headphones. The driver holds the DAC for 3 seconds after a stream
+stops, for the next, and lets it go at once for a stream that asks for
+something else and as MixMusic loses the audio focus. As it lets the DAC
+go, it releases its streaming interfaces before its AudioControl, on
+which Android's own driver binds, so that Android plays to it again.
 
 ## Even loudness
 

@@ -328,20 +328,29 @@
   transfers. The module's `USB` (`UsbAudio.kt`) lists the DACs of
   Android's USB host, has Android ask the user to allow MixMusic to use
   one, and opens it, claiming its audio interfaces from Android's own
-  driver; `usbdac.go` merges them with Android's devices (`mergeDACs`),
-  holds one DAC while streams play to it and 10 seconds after
-  (`dacHolder`), asks for it while the stream plays through Android
-  (`ErrUSBAsking`, `ErrUSBRefused`), reads its descriptors, speed and
+  driver, and releasing them AudioControl last; `usbdac.go` merges them
+  with Android's devices, by Android's ID, as a choice made on Android 14
+  saved it, found by either while the driver holds the DAC (`mergeDACs`,
+  `sameName`, `remember`), holds one DAC while streams play to it and 3
+  seconds after, and lets it go at once as MixMusic loses the audio
+  focus (`dacHolder`), asks for it while the stream plays through Android
+  (`ErrUSBAsking`, `ErrUSBRefused`), after 2 seconds on Android 14 for
+  Android to list it (`settling`), reads its descriptors, speed and
   clock's `RANGE`, picks the alt setting, rate and samples as `choose`
-  does (`dacHold.choose`, with `usbaudio`'s `AltFor`), and sets the clock
-  in alt setting 0; `usbdac_stream.go` paces its URBs from a ring of
-  what the stream packs, at the nominal rate or as the DAC's feedback
-  asks, on a thread of its own, with silence for an underrun. `Mode.USB`
-  tells Track info the USB Audio Class, and the engine's volume plays.
-  Where Android lists a bit-perfect format, its path wins; on any failure
-  the stream plays through Android and says why; as the DAC is
-  unplugged, on the phone. `usbdac_test.go` and `usbdac_phone_test.go`
-  run it with a fake DAC, on every system. The windows offer the
+  does (`dacHold.choose`, with `usbaudio`'s `AltFor`, an asynchronous one
+  with no feedback endpoint at the nominal rate), says a DAC is in its
+  configuration of Class 3, and sets the clock in alt setting 0. A failure
+  lets the DAC go at once, and tries it again three times, the last with
+  shorter URBs (`fail`, `dacRetry`). `usbdac_stream.go` sends 7 URBs of 4
+  ms, of silence first, then from a ring of what the stream packs, at the
+  nominal rate or as the DAC's feedback asks, on a thread of its own, and
+  fails on a second with nothing through. `Mode.USB` tells Track info the
+  USB Audio Class, and `Mode.Media` Android's media volume, which the
+  stream plays at times the engine's. Where Android lists a bit-perfect
+  format, its path wins; on a failure the stream plays through Android
+  and says why; as the DAC is unplugged, the stream ends interrupted,
+  which pauses the music. `usbdac_test.go` and `usbdac_phone_test.go` run
+  it with a fake DAC, on every system. The windows offer the
   choice of device on a phone only while it lists more than itself, and
   look for the devices again as one is plugged in or out
   (`WatchDevices`, `followDevices`): never on an iPhone or iPad, whose

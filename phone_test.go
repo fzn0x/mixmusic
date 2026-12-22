@@ -15,9 +15,9 @@ import (
 // whose system routes its audio, while it lists itself alone: no button
 // beside the volume, no row in Settings › Playback, and no row a search
 // finds. With a USB DAC plugged in, which Android 14 and later play to
-// bit-perfect (#1198), Settings › Playback offers it, with Exclusive mode
-// under it, saying first that a DAC without a volume of its own plays at
-// full volume; the player bar still has no button.
+// bit-perfect (#1198), or MixMusic's own driver (#1209), Settings ›
+// Playback offers it, with Exclusive mode under it, saying first how loud
+// each plays; the player bar still has no button.
 func TestOutputDeviceOnPhone(t *testing.T) {
 	defer func(was bool) { onPhone = was }(onPhone)
 	onPhone = true

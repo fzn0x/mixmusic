@@ -8,12 +8,16 @@ import "slices"
 // asynchronous with a feedback endpoint, of a bInterval from 1 to 16;
 // that has rate, among its own rates on V1 and among clock's on V2, as
 // ParseRanges reads its RANGE; and whose packets hold the frames of rate
-// at speed.
+// at speed. It finds none at a speed other than FullSpeed and HighSpeed:
+// SuperSpeed's packets are told by a companion descriptor not read here.
 //
 // It is the rule of one format at one rate: internal/audio/output's
 // choose tries them in its own order, rate first, as it does for a
 // computer's device.
 func (s Stream) AltFor(f Sample, channels, rate int, clock []Range, speed Speed) (Alt, bool) {
+	if speed != FullSpeed && speed != HighSpeed {
+		return Alt{}, false
+	}
 	for _, a := range s.Alts {
 		if a.Sample() != f || a.Channels != channels || !a.plays() || !a.holds(rate, speed) {
 			continue

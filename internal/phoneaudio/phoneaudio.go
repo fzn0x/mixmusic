@@ -267,8 +267,11 @@ type DAC struct {
 	// Path is where Android's USB host has the device, as
 	// /dev/bus/usb/001/002: another each time it's plugged in.
 	Path string
-	// Version is the version of the USB Audio Class it plays by: 2 where
-	// one of its audio streaming interfaces follows Audio 2.0, else 1.
+	// Version is the version of the USB Audio Class it plays by, as its
+	// audio streaming interfaces that play tell it: 2 where one follows
+	// Audio 2.0; else 1 where one follows Audio 1.0, or has a protocol of
+	// no version, which Linux takes for 1.0's; else 3, for Audio 3.0
+	// alone, which MixMusic's driver doesn't play.
 	Version int
 	// Allowed is set while MixMusic may use it: the user allowed it since
 	// it was plugged in.

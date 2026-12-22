@@ -376,7 +376,7 @@ func (h *dacHolder) list() []dacInfo {
 		if _, ok := h.seen[d.key()]; !ok {
 			h.seen[d.key()] = time.Now()
 		}
-		if d.version >= 2 {
+		if d.version == 2 {
 			d.alias = h.aliases[d.id]
 			out = append(out, d)
 		}

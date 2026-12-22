@@ -560,6 +560,21 @@ func TestDACUnplugged(t *testing.T) {
 	}
 }
 
+// TestDACListed lists the DACs of the USB Audio Class the driver plays,
+// and none of Class 3 alone, which Android's mixer plays.
+func TestDACListed(t *testing.T) {
+	for _, c := range []struct {
+		version int
+		listed  bool
+	}{{1, false}, {2, true}, {3, false}} {
+		d := newFakeDAC(dacDescriptors(0x0200, alt16))
+		d.info.version = c.version
+		if got := len(d.holder().list()) == 1; got != c.listed {
+			t.Errorf("a DAC of USB Audio Class %d listed %v, want %v", c.version, got, c.listed)
+		}
+	}
+}
+
 // TestDACHolder holds a DAC a while after a stream stopped, for the next,
 // lets it go after, and at once for a stream that asks for something
 // else.

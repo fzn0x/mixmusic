@@ -10,26 +10,29 @@ import (
 func TestRequests(t *testing.T) {
 	for _, c := range []struct {
 		name  string
-		setup Setup
+		r     req
 		data  []byte
 		bytes [8]byte
 	}{
 		// 96 kHz to the Khadas Tone2 Pro's clock source 41, of interface 0.
-		{"SetClockRate", first(SetClockRate(0, 41, 96000)), []byte{0x00, 0x77, 0x01, 0x00},
+		{"SetClockRate", newReq(SetClockRate(0, 41, 96000)), []byte{0x00, 0x77, 0x01, 0x00},
 			[8]byte{0x21, 0x01, 0x00, 0x01, 0x00, 41, 4, 0}},
-		{"ClockRate", ClockRate(0, 41), nil, [8]byte{0xa1, 0x01, 0x00, 0x01, 0x00, 41, 4, 0}},
-		{"ClockRanges", ClockRanges(0, 41, 2), nil, [8]byte{0xa1, 0x02, 0x00, 0x01, 0x00, 41, 2, 0}},
-		{"ClockRanges long", ClockRanges(1, 4, 0x10000), nil, [8]byte{0xa1, 0x02, 0x00, 0x01, 0x01, 4, 0xff, 0xff}},
-		{"ClockValid", ClockValid(0, 41), nil, [8]byte{0xa1, 0x01, 0x00, 0x02, 0x00, 41, 1, 0}},
-		{"SelectorPin", SelectorPin(0, 40), nil, [8]byte{0xa1, 0x01, 0x00, 0x01, 0x00, 40, 1, 0}},
-		{"SetSelectorPin", first(SetSelectorPin(0, 40, 1)), []byte{1}, [8]byte{0x21, 0x01, 0x00, 0x01, 0x00, 40, 1, 0}},
+		{"ClockRate", newReq(ClockRate(0, 41), nil), nil, [8]byte{0xa1, 0x01, 0x00, 0x01, 0x00, 41, 4, 0}},
+		{"ClockRanges", newReq(ClockRanges(0, 41, 2), nil), nil, [8]byte{0xa1, 0x02, 0x00, 0x01, 0x00, 41, 2, 0}},
+		{"ClockRanges long", newReq(ClockRanges(1, 4, 0x10000), nil), nil, [8]byte{0xa1, 0x02, 0x00, 0x01, 0x01, 4, 0xff, 0xff}},
+		{"ClockValid", newReq(ClockValid(0, 41), nil), nil, [8]byte{0xa1, 0x01, 0x00, 0x02, 0x00, 41, 1, 0}},
+		{"SelectorPin", newReq(SelectorPin(0, 40), nil), nil, [8]byte{0xa1, 0x01, 0x00, 0x01, 0x00, 40, 1, 0}},
+		{"SetSelectorPin", newReq(SetSelectorPin(0, 40, 1)), []byte{1}, [8]byte{0x21, 0x01, 0x00, 0x01, 0x00, 40, 1, 0}},
 		// 44.1 kHz to the ProDigy CUBE's endpoint 0x03, of UAC1.
-		{"SetEndpointRate", first(SetEndpointRate(0x03, 44100)), []byte{0x44, 0xac, 0x00},
+		{"SetEndpointRate", newReq(SetEndpointRate(0x03, 44100)), []byte{0x44, 0xac, 0x00},
 			[8]byte{0x22, 0x01, 0x00, 0x01, 0x03, 0x00, 3, 0}},
-		{"EndpointRate", EndpointRate(0x03), nil, [8]byte{0xa2, 0x81, 0x00, 0x01, 0x03, 0x00, 3, 0}},
+		{"EndpointRate", newReq(EndpointRate(0x03), nil), nil, [8]byte{0xa2, 0x81, 0x00, 0x01, 0x03, 0x00, 3, 0}},
 	} {
-		if got := c.setup.Bytes(); got != c.bytes {
+		if got := c.r.setup.Bytes(); got != c.bytes {
 			t.Errorf("%s: % x; want % x", c.name, got, c.bytes)
+		}
+		if !bytes.Equal(c.r.data, c.data) {
+			t.Errorf("%s: data % x; want % x", c.name, c.r.data, c.data)
 		}
 	}
 	for _, c := range []struct {
@@ -47,7 +50,13 @@ func TestRequests(t *testing.T) {
 	}
 }
 
-func first(s Setup, _ []byte) Setup   { return s }
+// req is a request's setup packet, and the data it sends.
+type req struct {
+	setup Setup
+	data  []byte
+}
+
+func newReq(s Setup, b []byte) req    { return req{s, b} }
 func second(_ Setup, b []byte) []byte { return b }
 
 func TestParseRate(t *testing.T) {

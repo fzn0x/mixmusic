@@ -3,6 +3,8 @@ package output
 import (
 	"errors"
 	"fmt"
+	"math"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -83,7 +85,7 @@ func TestPhoneStreamDAC(t *testing.T) {
 	playBoth(f, d, stop)
 	waitDAC(t, d, "the DAC's URBs", func() bool { return len(d.sent) >= dataURBs+2 })
 	close(stop)
-	want := Mode{Exclusive: true, Bits: 24, Rate: 96000, Channels: 2, USB: 2}
+	want := Mode{Exclusive: true, Bits: 24, Rate: 96000, Channels: 2, USB: 2, Media: 1}
 	if m, _ := h.last(); !m.Equal(want) {
 		t.Errorf("told %+v, want %+v", m, want)
 	}
@@ -117,6 +119,69 @@ func TestPhoneStreamDAC(t *testing.T) {
 	}
 }
 
+// TestPhoneStreamDACMedia plays through the driver at Android's media
+// volume, times MixMusic's own, which render played: at its half, by
+// Android's level of -6 dB, the samples are halved, and Mode tells it; as
+// the volume buttons set it to its top, the samples are render's again.
+func TestPhoneStreamDACMedia(t *testing.T) {
+	fastClock(t)
+	f := newFakePhone()
+	d := newFakeDAC(dacDescriptors(0x0200, alt24))
+	d.media = mediaVolume{index: 5, max: 10, db: 20 * math.Log10(0.5), hasDB: true}
+	var h heard
+	s, err := openPhone(dacPhone{f, d.holder()}, h.tinyOptions(96000, 24), errPhoneInterrupted)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stopBoth(f, d, s)
+	firstMode(t, &h)
+	h.mu.Lock()
+	if m := h.modes[0]; m.Media != 0.5 || !m.Exclusive {
+		t.Errorf("told %+v first, want the driver at half the media volume", m)
+	}
+	h.mu.Unlock()
+	stop := make(chan struct{})
+	playBoth(f, d, stop)
+	waitDAC(t, d, "the DAC's URBs", func() bool { return len(d.sent) > dataURBs })
+	d.mu.Lock()
+	halved := d.sent[dataURBs].packets[0]
+	d.mu.Unlock()
+	for i, b := range []byte{0, 0, 0, 0x20, 0, 0, 0, 0x20, 0, 0, 0, 0xe0, 0, 0, 0, 0xe0, 0, 0, 0, 0x10} {
+		if halved[i] != b {
+			t.Fatalf("byte %d is %#x, want %#x: render's samples halved, % x", i, halved[i], b, halved[:20])
+		}
+	}
+	d.setMedia(mediaVolume{index: 10, max: 10, db: 0, hasDB: true})
+	// Android tells it: the stream needn't wait for its next check, a
+	// second.
+	for deadline := time.Now().Add(200 * time.Millisecond); ; time.Sleep(time.Millisecond) {
+		if m, _ := h.last(); m.Media == 1 {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("the media volume's change not told at once")
+		}
+	}
+	d.mu.Lock()
+	from := len(d.sent)
+	d.mu.Unlock()
+	// The ring and the URBs in flight hold what was halved: what comes
+	// after is render's.
+	waitDAC(t, d, "URBs after the ring", func() bool { return len(d.sent) > from+40 })
+	close(stop)
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	// Render's samples' top bytes are 0x40, 0xc0, 0x20 and 0; halved,
+	// 0x20, 0xe0, 0x10 and 0.
+	var tops []byte
+	for i := 3; i < len(d.sent[len(d.sent)-1].packets[0]); i += 4 {
+		tops = append(tops, d.sent[len(d.sent)-1].packets[0][i])
+	}
+	if !slices.Contains(tops, 0x40) || slices.Contains(tops, 0x10) {
+		t.Errorf("samples' top bytes % x after the volume's top, want render's", tops)
+	}
+}
+
 // TestPhoneStreamDACAsks plays through Android's mixer, and tells why,
 // while Android asks the user to allow MixMusic to use the DAC, on a phone
 // of Android 14 with no bit-perfect format for it; and to the DAC through
@@ -147,7 +212,7 @@ func TestPhoneStreamDACAsks(t *testing.T) {
 	playBoth(f, d, stop)
 	close(d.allowWait)
 	m := waitMode(t, &h, "the DAC to itself", func(m Mode) bool { return m.Exclusive })
-	if want := (Mode{Exclusive: true, Bits: 16, Rate: 44100, Channels: 2, USB: 2}); !m.Equal(want) {
+	if want := (Mode{Exclusive: true, Bits: 16, Rate: 44100, Channels: 2, USB: 2, Media: 1}); !m.Equal(want) {
 		t.Errorf("told %+v once allowed, want %+v", m, want)
 	}
 	if asks, _, _ := d.counts(); !d.now().allowed || asks != 1 {

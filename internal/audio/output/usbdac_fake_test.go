@@ -172,6 +172,10 @@ type fakeDAC struct {
 	// Android's API level, 33 where 0.
 	focus func()
 	level int
+	// media is Android's media volume, at the top where its max is 0, and
+	// mediaChanged what the holder has told to hear its changes.
+	media        mediaVolume
+	mediaChanged func()
 }
 
 type flying struct {
@@ -237,6 +241,28 @@ func (h fakeUSBHost) Level() int {
 	h.d.mu.Lock()
 	defer h.d.mu.Unlock()
 	return cmp.Or(h.d.level, 33)
+}
+
+func (h fakeUSBHost) MediaVolume() mediaVolume {
+	h.d.mu.Lock()
+	defer h.d.mu.Unlock()
+	return h.d.media
+}
+
+func (h fakeUSBHost) WatchMediaVolume(changed func()) (stop func()) {
+	h.d.mu.Lock()
+	defer h.d.mu.Unlock()
+	h.d.mediaChanged = changed
+	return func() {}
+}
+
+// setMedia sets Android's media volume to v, and tells it.
+func (d *fakeDAC) setMedia(v mediaVolume) {
+	d.mu.Lock()
+	d.media = v
+	changed := d.mediaChanged
+	d.mu.Unlock()
+	changed()
 }
 
 func (h fakeUSBHost) WatchFocus(lost func()) (stop func()) {

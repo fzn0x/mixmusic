@@ -393,6 +393,7 @@ func (s *phoneStream) openDAC(d dacInfo) error {
 	case err != nil:
 		return s.dacs.fail(h, err)
 	}
+	m.Media = s.dacs.mediaNow().share
 	s.dac, s.hold = ds, h
 	s.onDevice, s.declined, s.waiting = true, false, false
 	s.format = usbFormat{samples: ds.c.format, rate: m.Rate, channels: 2, bitPerfect: true}
@@ -474,6 +475,9 @@ func (s *phoneStream) run() error {
 		}
 		if err := s.fill(buf); err != nil {
 			return err
+		}
+		if s.dac != nil {
+			s.media(buf)
 		}
 		if s.onDevice {
 			n := len(buf) * s.format.samples.bytes()
@@ -574,6 +578,10 @@ func (s *phoneStream) check() error {
 		if err := s.openDevice(d); err != nil {
 			return fmt.Errorf("output: the phone's audio output didn't open: %w", err)
 		}
+	case s.dac != nil:
+		// Android tells a change of its media volume: this reads it
+		// where it didn't.
+		s.dacs.readMedia()
 	case s.waiting && d.dac == nil:
 		s.waiting = false
 	case s.waiting:
@@ -596,6 +604,27 @@ func (s *phoneStream) check() error {
 		}
 	}
 	return nil
+}
+
+// media plays buf at Android's media volume, through MixMusic's own
+// driver of USB DACs (#1209): times the volume of MixMusic's own engine,
+// which render played, so that the phone's volume buttons work on the DAC,
+// and it plays as loud as Android played it. It tells the Mode again as
+// the volume changes, as Track info says it.
+func (s *phoneStream) media(buf []float32) {
+	l := s.dacs.mediaNow()
+	if l.share != s.last.Media {
+		m := s.last
+		m.Media = l.share
+		s.tell(m)
+	}
+	if l.gain == 1 {
+		return
+	}
+	g := float32(l.gain)
+	for i := range buf {
+		buf[i] *= g
+	}
 }
 
 // fill renders into buf, of 2 channels, turning a panic of render into an

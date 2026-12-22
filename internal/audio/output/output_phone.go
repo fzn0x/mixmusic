@@ -136,6 +136,16 @@ func (p phoneUSB) Allow(ctx context.Context, id string) error { return usbErrOf(
 
 func (p phoneUSB) Level() int { return p.u.Level() }
 
+func (p phoneUSB) MediaVolume() mediaVolume {
+	v := p.u.MediaVolume()
+	return mediaVolume{index: v.Index, max: v.Max, db: v.DB, hasDB: v.HasDB}
+}
+
+func (p phoneUSB) WatchMediaVolume(changed func()) (stop func()) {
+	sub := p.u.WatchMediaVolume(changed)
+	return func() { sub.Close() }
+}
+
 func (p phoneUSB) WatchFocus(lost func()) (stop func()) {
 	sub := p.u.WatchFocus(lost)
 	return func() { sub.Close() }

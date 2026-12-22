@@ -96,8 +96,11 @@ type Mode struct {
 	DeviceVolume bool
 	// USB is the version of the USB Audio Class of the DAC that MixMusic's
 	// own driver plays to on Android (#1209), 2, while it plays through
-	// the driver: 0 elsewhere.
-	USB int
+	// the driver: 0 elsewhere. Media is then the share of the steps of
+	// Android's media volume it plays at, times MixMusic's own: 1 at the
+	// top, where the sound is bit-perfect, at MixMusic's full volume.
+	USB   int
+	Media float64
 	// Shared is why the stream doesn't have the device it asks for to
 	// itself: an error that wraps ErrExclusiveBusy, ErrExclusiveRefused,
 	// ErrExclusiveFormat or ErrExclusiveShared, a SoundServer on Linux, an

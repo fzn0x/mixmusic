@@ -30,13 +30,16 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"math"
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/fzn0x/mixmusic/internal/audio/usbaudio"
 	"github.com/fzn0x/mixmusic/internal/audio/usbaudio/usbfs"
+	"github.com/fzn0x/mixmusic/internal/volume"
 )
 
 var (
@@ -98,6 +101,42 @@ type usbHost interface {
 	WatchFocus(lost func()) (stop func())
 	// Level returns Android's API level: 34 for Android 14.
 	Level() int
+	// MediaVolume returns Android's media volume now, and WatchMediaVolume
+	// calls changed, from any goroutine, each time it may have changed,
+	// until stop is called.
+	MediaVolume() mediaVolume
+	WatchMediaVolume(changed func()) (stop func())
+}
+
+// mediaVolume is Android's media volume (STREAM_MUSIC), which its volume
+// buttons set: its step, index, of max, and its level in dB where Android
+// tells it.
+type mediaVolume struct {
+	index, max int
+	db         float64
+	hasDB      bool
+}
+
+// mediaLevel is how the driver plays Android's media volume: share, its
+// step's share of its steps, 1 at the top, and gain, the gain it plays
+// at, Android's own level for the step where Android tells it, else the
+// share on MixMusic's Natural curve, 1 at the top.
+type mediaLevel struct{ share, gain float64 }
+
+// levelOf returns how the driver plays v.
+func levelOf(v mediaVolume) mediaLevel {
+	switch {
+	case v.max <= 0 || v.index >= v.max:
+		return mediaLevel{1, 1}
+	case v.index <= 0:
+		return mediaLevel{0, 0}
+	}
+	share := float64(v.index) / float64(v.max)
+	gain := volume.Gain(share)
+	if v.hasDB {
+		gain = min(math.Pow(10, v.db/20), 1)
+	}
+	return mediaLevel{share, gain}
 }
 
 // dacLink is a DAC that usbHost's Open opened, until Close lets it go.
@@ -199,6 +238,9 @@ type dacHolder struct {
 	// seen when list first listed each DAC, by key.
 	aliases map[string]string
 	seen    map[string]time.Time
+	// media is Android's media volume, as the driver plays it, nil
+	// before it's read.
+	media atomic.Pointer[mediaLevel]
 }
 
 // settleTime is how long after a DAC is plugged in the driver waits for
@@ -240,7 +282,25 @@ func newDACHolder(host usbHost) *dacHolder {
 	// From the main thread: the claim's lock may wait on a DAC's
 	// requests.
 	host.WatchFocus(func() { go h.focusLost() })
+	host.WatchMediaVolume(func() { go h.readMedia() })
 	return h
+}
+
+// readMedia reads Android's media volume again, and returns how the
+// driver plays it.
+func (h *dacHolder) readMedia() mediaLevel {
+	l := levelOf(h.host.MediaVolume())
+	h.media.Store(&l)
+	return l
+}
+
+// mediaNow returns how the driver plays Android's media volume, as read
+// last.
+func (h *dacHolder) mediaNow() mediaLevel {
+	if l := h.media.Load(); l != nil {
+		return *l
+	}
+	return h.readMedia()
 }
 
 // focusLost lets the DAC held go at once, or as soon as the stream on it

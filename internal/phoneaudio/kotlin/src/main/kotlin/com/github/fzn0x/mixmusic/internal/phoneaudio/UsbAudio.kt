@@ -74,8 +74,10 @@ private class UsbHost : USB {
 
     override fun level(): Long = Build.VERSION.SDK_INT.toLong()
 
-    override fun screenOn(): Boolean =
-        runCatching { Native.context.getSystemService(PowerManager::class.java)?.isInteractive }.getOrNull() ?: true
+    // screenOn is the screen's state as the watch of the screen keeps it,
+    // with no call to Android's power service: the stream asks it each
+    // second as it plays (watchIdle).
+    override fun screenOn(): Boolean = UsbDacs.screen ?: interactive()
 
     override fun boot(): Long =
         runCatching { Settings.Global.getInt(Native.context.contentResolver, Settings.Global.BOOT_COUNT, 0) }.getOrDefault(0).toLong()
@@ -120,9 +122,15 @@ private class UsbHost : USB {
         val context = Native.context
         val sub = UsbDacs.watchIdle(idle)
         val screen = object : BroadcastReceiver() {
-            override fun onReceive(c: Context, intent: Intent) = UsbDacs.idleSoon()
+            override fun onReceive(c: Context, intent: Intent) {
+                val on = intent.action == Intent.ACTION_SCREEN_ON
+                UsbDacs.screen = on
+                if (!on) UsbDacs.idleSoon()
+            }
         }
-        context.registerReceiver(screen, IntentFilter(Intent.ACTION_SCREEN_OFF), Context.RECEIVER_NOT_EXPORTED)
+        UsbDacs.screen = interactive()
+        val filter = IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_SCREEN_ON) }
+        context.registerReceiver(screen, filter, Context.RECEIVER_NOT_EXPORTED)
         val app = context.applicationContext as? Application
         val left = object : Application.ActivityLifecycleCallbacks {
             override fun onActivityStopped(activity: Activity) {
@@ -138,6 +146,7 @@ private class UsbHost : USB {
         app?.registerActivityLifecycleCallbacks(left)
         return NativeCloser {
             sub.close()
+            UsbDacs.screen = null
             runCatching { context.unregisterReceiver(screen) }
             app?.unregisterActivityLifecycleCallbacks(left)
         }
@@ -195,6 +204,10 @@ private fun dacOf(d: UsbDevice): DAC? {
         product = d.productId.toLong(),
     )
 }
+
+// interactive asks Android's power service whether the screen is on.
+private fun interactive(): Boolean =
+    runCatching { Native.context.getSystemService(PowerManager::class.java)?.isInteractive }.getOrNull() ?: true
 
 // nameOf is the device's product name, as its descriptor tells it, or its
 // vendor's and product's numbers where it tells none.
@@ -258,6 +271,10 @@ internal object UsbDacs {
     val claimed = AtomicInteger()
     private val focus = CopyOnWriteArrayList<() -> Unit>()
     private val idle = CopyOnWriteArrayList<(Boolean, Boolean) -> Boolean>()
+
+    // screen is the screen's state, as its broadcasts told it last, null
+    // while nothing watches them.
+    @Volatile var screen: Boolean? = null
 
     fun focusLost() {
         for (w in focus) w()

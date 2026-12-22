@@ -579,8 +579,8 @@ func logged(t *testing.T) func() []string {
 }
 
 // TestDACGapLogged logs a gap in the URBs that come back as a stream
-// plays, as when a phone froze MixMusic, with the screen's state; not the
-// URBs' pace.
+// plays, as when a phone froze MixMusic, with the screen's state before the
+// gap and after, as turning the screen on thaws it; not the URBs' pace.
 func TestDACGapLogged(t *testing.T) {
 	eachKind(t, func(t *testing.T, k dacKind) {
 		fastClock(t)
@@ -612,10 +612,15 @@ func TestDACGapLogged(t *testing.T) {
 		}
 		at := time.Now()
 		waitDAC(t, d, "a gap", func() bool { return time.Since(at) > 2*gapTime })
+		// The screen turned on, which ends a freeze of MixMusic's on some
+		// phones: the gap was with the screen off.
+		d.mu.Lock()
+		d.screenOff = false
+		d.mu.Unlock()
 		d.play(1)
 		waitDAC(t, d, "the gap logged", func() bool { return len(gaps()) > 0 })
-		if got := gaps(); len(got) != 1 || !strings.Contains(got[0], "the screen off") {
-			t.Errorf("logged %v, want one gap, the screen off", got)
+		if got := gaps(); len(got) != 1 || !strings.Contains(got[0], "the screen off, on now") {
+			t.Errorf("logged %v, want one gap, the screen off, on now", got)
 		}
 	})
 }

@@ -137,6 +137,11 @@ type fakeDAC struct {
 	allow     error
 	allowWait chan struct{}
 	openErr   error
+	// answers and gates, where set, are the answer of each question in
+	// turn and what it waits for, whatever its context: as a dialog still
+	// shown answers once the user does.
+	answers []error
+	gates   []chan struct{}
 
 	// What it does.
 	rate        uint32
@@ -194,10 +199,21 @@ func (h fakeUSBHost) DACs() []dacInfo {
 
 func (h fakeUSBHost) Allow(ctx context.Context, id string) error {
 	h.d.mu.Lock()
+	n := h.d.asks
 	h.d.asks++
-	wait := h.d.allowWait
+	wait, answer := h.d.allowWait, h.d.allow
+	if n < len(h.d.answers) {
+		answer = h.d.answers[n]
+	}
+	var gate chan struct{}
+	if n < len(h.d.gates) {
+		gate = h.d.gates[n]
+	}
 	h.d.mu.Unlock()
-	if wait != nil {
+	switch {
+	case gate != nil:
+		<-gate
+	case wait != nil:
 		select {
 		case <-wait:
 		case <-ctx.Done():
@@ -206,10 +222,10 @@ func (h fakeUSBHost) Allow(ctx context.Context, id string) error {
 	}
 	h.d.mu.Lock()
 	defer h.d.mu.Unlock()
-	if h.d.allow == nil {
+	if answer == nil {
 		h.d.info.allowed = true
 	}
-	return h.d.allow
+	return answer
 }
 
 func (h fakeUSBHost) Open(id string) (dacLink, error) {

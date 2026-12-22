@@ -567,6 +567,48 @@ func TestDACAsks(t *testing.T) {
 	waitDAC(t, d, "the question again", func() bool { return d.asks == 2 })
 }
 
+// TestDACAskFails tells why the driver can't play to a DAC where Android
+// couldn't ask the user, until it's plugged in again, as it tells a
+// refusal; and a question stopped meanwhile, by a stream that asks for
+// something else, records no answer.
+func TestDACAskFails(t *testing.T) {
+	d := newFakeDAC(dacDescriptors(0x0200, alt16))
+	d.info.allowed, d.allow = false, errors.New("SecurityException")
+	h := d.holder()
+	if _, err := h.take(d.info); !errors.Is(err, ErrUSBAsking) {
+		t.Fatalf("not allowed: %v, want ErrUSBAsking", err)
+	}
+	if err := waitState(h, d); err == nil || errors.Is(err, ErrUSBRefused) {
+		t.Errorf("Android couldn't ask: %v, want why", err)
+	}
+	if _, err := h.take(d.info); err == nil || errors.Is(err, ErrUSBAsking) {
+		t.Errorf("taken again: %v, want why, not asked again", err)
+	}
+
+	// A first question, stopped as a stream asks for something else,
+	// whose dialog the user refuses after a second question is asked; the
+	// second's answer is the user's.
+	d = newFakeDAC(dacDescriptors(0x0200, alt16))
+	d.info.allowed = false
+	d.answers = []error{errNotAllowed, nil}
+	d.gates = []chan struct{}{make(chan struct{}), make(chan struct{})}
+	h = d.holder()
+	h.take(d.info)
+	waitDAC(t, d, "the question", func() bool { return d.asks == 1 })
+	h.letGo()
+	h.take(d.info)
+	waitDAC(t, d, "the question again", func() bool { return d.asks == 2 })
+	close(d.gates[0])
+	time.Sleep(20 * time.Millisecond) // the first answer, which counts for nothing
+	if err := h.state(d.info); !errors.Is(err, ErrUSBAsking) {
+		t.Errorf("the first question's refusal: %v, want the second still asked", err)
+	}
+	close(d.gates[1])
+	if err := waitState(h, d); err != nil {
+		t.Errorf("the second question allowed: %v", err)
+	}
+}
+
 // waitState waits until the holder's state of d is no longer
 // ErrUSBAsking, and returns it.
 func waitState(h *dacHolder, d *fakeDAC) error {

@@ -152,17 +152,21 @@ type dacHolder struct {
 	// timer lets the DAC held go once dacGrace passes with no stream on
 	// it.
 	timer *time.Timer
-	// asking are the DACs Android asks the user about, by key, with how to
-	// stop waiting; refused those the user didn't allow, and failed why
+	// asking are the DACs Android asks the user about, by key, each with
+	// its question; refused those the user didn't allow, and failed why
 	// the driver can't play to others.
-	asking  map[string]context.CancelFunc
+	asking  map[string]*question
 	refused map[string]bool
 	failed  map[string]error
 }
 
+// question is a question Android asks the user, and how to stop waiting
+// for its answer: one of its own, so that the answer to a question asked
+// before, and stopped, is no answer to the next.
+type question struct{ cancel context.CancelFunc }
+
 func newDACHolder(host usbHost) *dacHolder {
-	return &dacHolder{host: host, asking: map[string]context.CancelFunc{}, refused: map[string]bool{},
-		failed: map[string]error{}}
+	return &dacHolder{host: host, asking: map[string]*question{}, refused: map[string]bool{}, failed: map[string]error{}}
 }
 
 // dacHold is a DAC the driver holds: opened, its audio interfaces claimed,
@@ -279,7 +283,8 @@ func (h *dacHolder) take(d dacInfo) (*dacHold, error) {
 func (h *dacHolder) ask(d dacInfo) {
 	key := d.key()
 	ctx, cancel := context.WithTimeout(context.Background(), askFor)
-	h.asking[key] = cancel
+	q := &question{cancel}
+	h.asking[key] = q
 	dacLog("asks the user to allow MixMusic to use %s", d.id)
 	go func() {
 		err := h.host.Allow(ctx, d.id)
@@ -287,8 +292,8 @@ func (h *dacHolder) ask(d dacInfo) {
 		cancel()
 		h.mu.Lock()
 		defer h.mu.Unlock()
-		if h.asking[key] == nil {
-			return // let go meanwhile
+		if h.asking[key] != q {
+			return // stopped meanwhile
 		}
 		delete(h.asking, key)
 		switch {
@@ -299,8 +304,13 @@ func (h *dacHolder) ask(d dacInfo) {
 			// Android, until the DAC is plugged in again.
 			dacLog("the user didn't allow MixMusic to use %s: %v", d.id, err)
 			h.refused[key] = true
+		case errors.Is(err, errDeviceGone):
+			dacLog("%s was unplugged as Android asked: %v", d.id, err)
 		default:
+			// Android couldn't ask: the stream says why, until the DAC is
+			// plugged in again.
 			dacLog("couldn't ask to use %s: %v", d.id, err)
+			h.failed[key] = fmt.Errorf("output: Android didn't ask to allow MixMusic to use the USB device: %w", err)
 		}
 	}()
 }
@@ -364,8 +374,8 @@ func (h *dacHolder) letGo() {
 	}
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	for k, cancel := range h.asking {
-		cancel()
+	for k, q := range h.asking {
+		q.cancel()
 		delete(h.asking, k)
 	}
 	clear(h.refused)

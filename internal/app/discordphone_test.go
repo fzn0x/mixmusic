@@ -18,6 +18,11 @@ import (
 	"github.com/fzn0x/mixmusic/internal/settings"
 )
 
+// Tests read the SDK's notices in their own goroutine: read beside it, as
+// the app does, the read would race with the tests that set onPhone after
+// one listed the licenses. TestPhoneDiscordNotices reads them beside.
+func init() { phoneDiscordNotices = readPhoneDiscordNotices }
+
 // phoneDiscordApp is the user's own Discord application in the phones' tests,
 // which show the same status whatever application the build has (#1151).
 const phoneDiscordApp = "123456789012345678"

@@ -73,6 +73,20 @@ actor Sdk {
     /// How many calls await an answer.
     private var awaiting = 0
     private var pump: Task<Void, Never>?
+    /// Counts the links, unlinks and forgettings of the account: a call
+    /// that began before one keeps no tokens of its own after it.
+    private var generation = 0
+    /// The refresh of the account's tokens under way, a task of its own,
+    /// which no call's end cancels: Discord invalidates the tokens it
+    /// replaces as it answers, so its answer is kept whatever becomes of
+    /// the call that started it. The calls that need the tokens meanwhile
+    /// wait for it.
+    private var refreshing: Task<Void, Never>?
+    /// Why the last refresh failed, otherwise than refused.
+    private var refreshFailure: Error?
+    /// Tokens a refresh got that the Keychain didn't take, kept until it
+    /// does.
+    private var unsaved: Tokens?
 
     private func newClient(_ app: UInt64) throws -> OpaquePointer {
         if let c = client {
@@ -86,19 +100,23 @@ actor Sdk {
     }
 
     /// answer waits for the SDK's answer a, running its callbacks, until
-    /// the task is canceled, as Go's context ends: the SDK, which holds a
-    /// too, writes it later, if ever.
-    private func answer(_ a: OpaquePointer?) async throws -> Answer {
+    /// the task is canceled, as Go's context ends, or within has passed:
+    /// the SDK, which holds a too, writes it later, if ever.
+    private func answer(_ a: OpaquePointer?, within: Duration? = nil) async throws -> Answer {
         guard let a else {
             throw SdkError(text: "Discord's Social SDK: out of memory")
         }
         defer { dshim_answer_release(a) }
         awaiting += 1
         defer { awaiting -= 1 }
+        let deadline = within.map { ContinuousClock.now + $0 }
         while Int(dshim_answer_state(a)) == Int(DSHIM_PENDING) {
             dshim_run_callbacks()
             if Int(dshim_answer_state(a)) != Int(DSHIM_PENDING) {
                 break
+            }
+            if let deadline, ContinuousClock.now >= deadline {
+                throw SdkError(text: "Discord didn't answer")
             }
             try await Task.sleep(for: .milliseconds(20))
         }
@@ -158,9 +176,39 @@ actor Sdk {
         showing.removeAll()
     }
 
+    /// load returns the linked account's tokens, nil for none: those a
+    /// refresh got that the Keychain didn't take yet, which it tries again,
+    /// else the Keychain's.
+    private func load(_ app: UInt64) throws -> Tokens? {
+        if let u = unsaved {
+            if (try? u.save(app: app)) != nil {
+                unsaved = nil
+            }
+            return u
+        }
+        return try Tokens.load(app: app)
+    }
+
+    /// keep saves t as the linked account's tokens, unless the account was
+    /// linked, unlinked or forgotten since gen.
+    private func keep(_ t: Tokens, _ app: UInt64, since gen: Int) {
+        guard gen == generation else {
+            return
+        }
+        do {
+            try t.save(app: app)
+            unsaved = nil
+        } catch {
+            unsaved = t
+            FileHandle.standardError.write(Data("mixmusic: Discord's account: \(error)\n".utf8))
+        }
+    }
+
     /// forget deletes the account's tokens, and ends the connection made
     /// with them.
     private func forget(_ app: UInt64) async throws {
+        generation += 1
+        unsaved = nil
         if let c = client {
             await disconnect(c)
         }
@@ -171,30 +219,62 @@ actor Sdk {
 
     /// tokens returns the linked account's tokens, refreshed first once
     /// they end within refreshAhead: nil while none is linked, or once
-    /// Discord refused to refresh them, which forgets them.
+    /// Discord refused to refresh them, which forgets them. The refresh
+    /// goes on after the task is canceled (refreshing).
     private func tokens(_ app: UInt64, _ c: OpaquePointer) async throws -> Tokens? {
-        guard var t = try Tokens.load(app: app) else {
+        guard let t = try load(app) else {
             return nil
         }
         if t.expires.timeIntervalSinceNow > Sdk.refreshAhead {
             return t
         }
-        let r = try await answer(dshim_refresh_token(c, t.refresh))
+        if refreshing == nil {
+            refreshFailure = nil
+            let gen = generation
+            refreshing = Task { await self.refresh(t, app, c, since: gen) }
+        }
+        while refreshing != nil {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        guard let now = try load(app) else {
+            return nil
+        }
+        if now.refresh != t.refresh || now.expires > Date() {
+            return now // refreshed, or linked anew, or good until its end
+        }
+        throw refreshFailure ?? SdkError(text: "Refreshing the Discord account's token failed")
+    }
+
+    /// refresh asks Discord for new tokens in place of t's, as of gen, and
+    /// keeps them, or forgets t's once Discord refuses them, unless the
+    /// account was linked anew or unlinked meanwhile.
+    private func refresh(_ t: Tokens, _ app: UInt64, _ c: OpaquePointer, since gen: Int) async {
+        defer { refreshing = nil }
+        let r: Answer
+        do {
+            // Nothing cancels this task: a Discord out of reach is given a
+            // minute, after which the tokens are as they were.
+            r = try await answer(dshim_refresh_token(c, t.refresh), within: .seconds(60))
+        } catch {
+            refreshFailure = error
+            return
+        }
         guard r.ok else {
             if refused(r) {
-                try await forget(app)
-                return nil
+                // Those refused alone, which a link may have replaced.
+                if gen == generation, (try? load(app))?.refresh == t.refresh {
+                    try? await forget(app)
+                }
+            } else {
+                refreshFailure = failure("Refreshing the Discord account's token", r)
             }
-            if t.expires > Date() {
-                return t // until the next try
-            }
-            throw failure("Refreshing the Discord account's token", r)
+            return
         }
-        t.access = r.texts[0]
-        t.refresh = r.texts[1]
-        t.expires = Date(timeIntervalSinceNow: TimeInterval(r.numbers[0]))
-        try t.save(app: app)
-        return t
+        var n = t
+        n.access = r.texts[0]
+        n.refresh = r.texts[1]
+        n.expires = Date(timeIntervalSinceNow: TimeInterval(r.numbers[0]))
+        keep(n, app, since: gen)
     }
 
     /// connected returns the client, connected to Discord's gateway as the
@@ -202,7 +282,8 @@ actor Sdk {
     /// task is canceled, which leaves it connecting, for the next call.
     private func connected(_ app: UInt64) async throws -> OpaquePointer {
         let c = try newClient(app)
-        guard var t = try await tokens(app, c) else {
+        let gen = generation
+        guard let t = try await tokens(app, c) else {
             throw DiscordphoneError.notLinked
         }
         if given != t.access {
@@ -225,8 +306,10 @@ actor Sdk {
                         // The gateway refused the token: the next call
                         // refreshes it, and forgets it once Discord refuses
                         // that too.
-                        t.expires = .distantPast
-                        try t.save(app: app)
+                        if var now = try load(app), now.access == t.access {
+                            now.expires = .distantPast
+                            keep(now, app, since: gen)
+                        }
                         given = nil
                         throw SdkError(text: "Discord's gateway refused the account's token")
                     }
@@ -319,10 +402,12 @@ actor Sdk {
         }
         let t = Tokens(access: r.texts[0], refresh: r.texts[1],
                        expires: Date(timeIntervalSinceNow: TimeInterval(r.numbers[0])), name: u.texts[0])
+        // The account linked before goes, and what was under way for it
+        // keeps nothing: the next Set connects as this one.
+        generation += 1
+        unsaved = nil
         try t.save(app: app)
         if given != nil {
-            // The account linked before goes: the next Set connects as
-            // this one.
             await disconnect(c)
             given = nil
         }
@@ -333,7 +418,12 @@ actor Sdk {
         guard let app = Sdk.app else {
             throw NativeError.unsupported
         }
-        let t = try Tokens.load(app: app)
+        // A refresh under way ends first: the tokens it gets are those to
+        // revoke.
+        while refreshing != nil {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        let t = try load(app)
         try await forget(app)
         guard let t else {
             return

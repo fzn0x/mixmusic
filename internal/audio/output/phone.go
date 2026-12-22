@@ -49,10 +49,16 @@ var errDeviceGone = errors.New("output: the USB device is gone")
 const PhoneDevice = "phone"
 
 // usbDevice is a USB audio device plugged into a phone, as a DAC, as
-// internal/phoneaudio's Device tells it.
+// internal/phoneaudio's Device tells it, and its DAC's USB device too
+// (mergeDACs).
 type usbDevice struct {
 	id, name string
 	formats  []usbFormat
+	// android is the ID Android lists the device by, which OpenDevice
+	// opens it by, "" where it doesn't list it; dac is the DAC MixMusic's
+	// own driver plays to (#1209), nil for none.
+	android string
+	dac     *dacInfo
 }
 
 // usbFormat is a format Android's mixer plays to a USB device in: samples

@@ -94,10 +94,15 @@ type Mode struct {
 	// Stream.SetDeviceVolume sets it: what render makes then stays at full
 	// scale, which the device's own volume turns down.
 	DeviceVolume bool
+	// USB is the version of the USB Audio Class of the DAC that MixMusic's
+	// own driver plays to on Android (#1209), 2, while it plays through
+	// the driver: 0 elsewhere.
+	USB int
 	// Shared is why the stream doesn't have the device it asks for to
 	// itself: an error that wraps ErrExclusiveBusy, ErrExclusiveRefused,
-	// ErrExclusiveFormat or ErrExclusiveShared, a SoundServer on Linux, or
-	// the system's own. The stream plays shared on
+	// ErrExclusiveFormat or ErrExclusiveShared, a SoundServer on Linux, an
+	// AndroidMixer, ErrUSBAsking or ErrUSBRefused on Android, or the
+	// system's own. The stream plays shared on
 	// that device, or, where it can't, as while another app has it, on the
 	// default device (Options.Moved tells it). It is nil while Exclusive,
 	// and while the device asked for isn't there.

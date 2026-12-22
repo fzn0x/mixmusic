@@ -1,0 +1,537 @@
+package output
+
+import (
+	"context"
+	"encoding/binary"
+	"errors"
+	"fmt"
+	"slices"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/fzn0x/mixmusic/internal/audio/usbaudio"
+	"github.com/fzn0x/mixmusic/internal/audio/usbaudio/usbfs"
+)
+
+// A fake USB DAC of USB Audio Class 2 for MixMusic's own driver (#1209):
+// Android's USB host, which lists it, asks the user to allow it and opens
+// it, and its usbfs bus, which answers control requests as the DAC's
+// clock would, and keeps the URBs submitted until the test plays them.
+
+func init() {
+	// The driver's log is a phone's: tests keep it quiet.
+	dacLog = func(string, ...any) {}
+}
+
+// altSpec describes an alt setting of the fake DAC's stream: its subslot, its
+// bits, the bytes of its packets, and its sync.
+type altSpec struct {
+	subslot, bits int
+	maxPacket     int
+	async         bool
+	// interval is the data endpoint's bInterval, 1 where 0.
+	interval int
+}
+
+// dacDescriptors returns the descriptors of a DAC of USB Audio Class 2,
+// as usbfs reads them: version bcdUSB, its clock source 0x10, its
+// streaming interface 1, with alts after alt setting 0, each of a data
+// endpoint 0x01, and a feedback endpoint 0x81 where asynchronous.
+func dacDescriptors(bcdUSB uint16, alts ...altSpec) []byte {
+	dev := []byte{18, 1, byte(bcdUSB), byte(bcdUSB >> 8), 0xEF, 0x02, 0x01, 64, 0x34, 0x12, 0x78, 0x56, 0x00, 0x01, 1, 2, 3, 1}
+	cs := [][]byte{
+		{8, 0x24, 0x0A, 0x10, 0x03, 0x07, 0x00, 0x00},                                   // clock source, programmable, CUR and CLOCK_VALID
+		{17, 0x24, 0x02, 0x01, 0x01, 0x01, 0x00, 0x10, 0x02, 0x03, 0, 0, 0, 0, 0, 0, 0}, // the host's stream
+		{18, 0x24, 0x06, 0x02, 0x01, 0x0F, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},          // feature unit
+		{12, 0x24, 0x03, 0x03, 0x02, 0x03, 0x00, 0x02, 0x10, 0, 0, 0},                   // headphones
+	}
+	csLen := 9
+	for _, d := range cs {
+		csLen += len(d)
+	}
+	body := [][]byte{
+		{8, 0x0B, 0, 2, 1, 0, 0x20, 0},
+		{9, 4, 0, 0, 0, 1, 1, 0x20, 0},
+		{9, 0x24, 0x01, 0x00, 0x02, 0x0A, byte(csLen), byte(csLen >> 8), 0},
+	}
+	body = append(body, cs...)
+	body = append(body, []byte{9, 4, 1, 0, 0, 1, 2, 0x20, 0})
+	for i, a := range alts {
+		eps := byte(1)
+		attrs := byte(0x09) // adaptive
+		if a.async {
+			eps, attrs = 2, 0x05
+		}
+		interval := byte(max(a.interval, 1))
+		body = append(body,
+			[]byte{9, 4, 1, byte(i + 1), eps, 1, 2, 0x20, 0},
+			[]byte{16, 0x24, 0x01, 0x01, 0x00, 0x01, 1, 0, 0, 0, 2, 3, 0, 0, 0, 0},
+			[]byte{6, 0x24, 0x02, 1, byte(a.subslot), byte(a.bits)},
+			[]byte{7, 5, 0x01, attrs, byte(a.maxPacket), byte(a.maxPacket >> 8), interval},
+			[]byte{8, 0x25, 0x01, 0, 0, 0, 0, 0},
+		)
+		if a.async {
+			body = append(body, []byte{7, 5, 0x81, 0x11, 4, 0, 4})
+		}
+	}
+	total := 9
+	for _, d := range body {
+		total += len(d)
+	}
+	out := append(dev, 9, 2, byte(total), byte(total>>8), 2, 1, 0, 0x80, 50)
+	for _, d := range body {
+		out = append(out, d...)
+	}
+	return out
+}
+
+// The fake DAC's alt settings: 24 bits in 4 bytes, 16 in 2, and 32 in 4,
+// at high speed, every microframe.
+var (
+	alt24 = altSpec{subslot: 4, bits: 24, maxPacket: 1024}
+	alt16 = altSpec{subslot: 2, bits: 16, maxPacket: 512}
+	alt32 = altSpec{subslot: 4, bits: 32, maxPacket: 1024}
+)
+
+// dacRates are the fake DAC's clock's rates, as its RANGE tells them.
+var dacRates = ratesOf(44100, 48000, 88200, 96000, 176400, 192000)
+
+// ratesOf returns a RANGE of rates, each of its own.
+func ratesOf(rates ...uint32) []usbaudio.Range {
+	out := make([]usbaudio.Range, len(rates))
+	for i, r := range rates {
+		out[i] = usbaudio.Range{Min: r, Max: r}
+	}
+	return out
+}
+
+// submitted is a URB the fake DAC was given: its endpoint, and the bytes
+// of each packet, as they were at submit.
+type submitted struct {
+	endpoint uint8
+	packets  [][]byte
+}
+
+// fakeDAC is a DAC plugged into a phone, as Android's USB host and usbfs
+// see it.
+type fakeDAC struct {
+	mu      sync.Mutex
+	changed sync.Cond
+
+	// What it is.
+	info      dacInfo
+	desc      []byte
+	speed     usbfs.Speed
+	speedErr  error
+	qualifier bool
+	ranges    []usbaudio.Range
+	// allow is what Allow answers, once allowWait, where set, closes;
+	// openErr why Open fails.
+	allow     error
+	allowWait chan struct{}
+	openErr   error
+
+	// What it does.
+	rate        uint32
+	alt         int
+	gone        bool
+	asks, opens int
+	closes      int
+	buses       []*fakeBus
+	controls    []usbaudio.Setup
+	// events are the alt settings and the rates set, in turn, as "alt 1"
+	// and "rate 44100".
+	events []string
+	// flight are the URBs in flight, in the order they were submitted, and
+	// done those that completed, waiting to be reaped.
+	flight []flying
+	done   []flying
+	// sent is every URB of samples submitted, and fed every one of
+	// feedback.
+	sent []submitted
+	fed  int
+}
+
+type flying struct {
+	bus *fakeBus
+	t   *usbfs.Transfer
+}
+
+func newFakeDAC(desc []byte) *fakeDAC {
+	d := &fakeDAC{info: dacInfo{id: "usb:Tiny DAC", name: "Tiny DAC", path: "/dev/bus/usb/001/002", version: 2, allowed: true},
+		desc: desc, speed: usbfs.HighSpeed, qualifier: true, ranges: dacRates}
+	d.changed.L = &d.mu
+	return d
+}
+
+// holder returns a dacHolder of d's USB host.
+func (d *fakeDAC) holder() *dacHolder { return newDACHolder(fakeUSBHost{d}) }
+
+// fakeUSBHost is Android's USB host, with d plugged in, or nothing once
+// it's unplugged.
+type fakeUSBHost struct{ d *fakeDAC }
+
+func (h fakeUSBHost) DACs() []dacInfo {
+	h.d.mu.Lock()
+	defer h.d.mu.Unlock()
+	if h.d.gone {
+		return nil
+	}
+	return []dacInfo{h.d.info}
+}
+
+func (h fakeUSBHost) Allow(ctx context.Context, id string) error {
+	h.d.mu.Lock()
+	h.d.asks++
+	wait := h.d.allowWait
+	h.d.mu.Unlock()
+	if wait != nil {
+		select {
+		case <-wait:
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
+	h.d.mu.Lock()
+	defer h.d.mu.Unlock()
+	if h.d.allow == nil {
+		h.d.info.allowed = true
+	}
+	return h.d.allow
+}
+
+func (h fakeUSBHost) Open(id string) (dacLink, error) {
+	h.d.mu.Lock()
+	defer h.d.mu.Unlock()
+	h.d.opens++
+	switch {
+	case h.d.gone || id != h.d.info.id:
+		return nil, fmt.Errorf("%w: no %s", errDeviceGone, id)
+	case !h.d.info.allowed:
+		return nil, ErrUSBRefused
+	case h.d.openErr != nil:
+		return nil, h.d.openErr
+	}
+	return fakeLink{h.d}, nil
+}
+
+// fakeLink is the DAC opened.
+type fakeLink struct{ d *fakeDAC }
+
+func (l fakeLink) Descriptors() ([]byte, error) { return slices.Clone(l.d.desc), nil }
+
+func (l fakeLink) Bus(c usbfs.Config) (usbBus, error) {
+	l.d.mu.Lock()
+	defer l.d.mu.Unlock()
+	b := &fakeBus{d: l.d, cfg: c}
+	l.d.buses = append(l.d.buses, b)
+	return b, nil
+}
+
+func (l fakeLink) Close() error {
+	l.d.mu.Lock()
+	defer l.d.mu.Unlock()
+	l.d.closes++
+	return nil
+}
+
+// fakeBus is usbfs's Device on the DAC's file descriptor.
+type fakeBus struct {
+	d      *fakeDAC
+	cfg    usbfs.Config
+	closed bool
+}
+
+func (b *fakeBus) Submit(t *usbfs.Transfer) error {
+	d := b.d
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	switch {
+	case b.closed:
+		return usbfs.ErrClosed
+	case d.gone:
+		return fmt.Errorf("%w: submit: %w", usbfs.ErrGone, usbfs.ENODEV)
+	case d.alt == 0:
+		// The endpoint isn't in alt setting 0.
+		return fmt.Errorf("usbfs: submit: %w", usbfs.ENOENT)
+	case len(t.Packets) > b.cfg.Packets:
+		return fmt.Errorf("usbfs: submit: %d packets, of %d", len(t.Packets), b.cfg.Packets)
+	}
+	total := 0
+	for _, p := range t.Packets {
+		total += p.Length
+	}
+	if total > b.cfg.Bytes || len(t.Data) < total {
+		return fmt.Errorf("usbfs: submit: %d bytes, of %d", total, b.cfg.Bytes)
+	}
+	if t.Endpoint&0x80 == 0 {
+		s := submitted{endpoint: t.Endpoint}
+		at := 0
+		for _, p := range t.Packets {
+			s.packets = append(s.packets, slices.Clone(t.Data[at:at+p.Length]))
+			at += p.Length
+		}
+		d.sent = append(d.sent, s)
+	}
+	d.flight = append(d.flight, flying{b, t})
+	d.changed.Broadcast()
+	return nil
+}
+
+// complete moves the URB in flight i to done, with err, and each packet's
+// Actual its Length, or, for feedback, value's length, with value in it.
+// Under mu.
+func (d *fakeDAC) complete(i int, err error, value []byte) {
+	f := d.flight[i]
+	d.flight = slices.Delete(d.flight, i, i+1)
+	at := 0
+	for j := range f.t.Packets {
+		p := &f.t.Packets[j]
+		p.Actual, p.Status = p.Length, 0
+		if f.t.Endpoint&0x80 != 0 {
+			p.Actual = 0
+			if value != nil && err == nil {
+				p.Actual = copy(f.t.Data[at:at+p.Length], value)
+			}
+		}
+		if err != nil {
+			p.Actual = 0
+		}
+		at += p.Length
+	}
+	f.t.Err = err
+	d.done = append(d.done, f)
+	d.changed.Broadcast()
+}
+
+func (b *fakeBus) Reap() (*usbfs.Transfer, error) {
+	d := b.d
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	for {
+		if i := slices.IndexFunc(d.done, func(f flying) bool { return f.bus == b }); i >= 0 {
+			t := d.done[i].t
+			d.done = slices.Delete(d.done, i, i+1)
+			return t, nil
+		}
+		mine := slices.ContainsFunc(d.flight, func(f flying) bool { return f.bus == b })
+		switch {
+		case b.closed && !mine:
+			return nil, usbfs.ErrClosed
+		case d.gone && !mine:
+			return nil, fmt.Errorf("%w: reap: %w", usbfs.ErrGone, usbfs.ENODEV)
+		case !mine:
+			return nil, usbfs.ErrIdle
+		}
+		d.changed.Wait()
+	}
+}
+
+func (b *fakeBus) Control(requestType, request uint8, value, index uint16, data []byte, _ time.Duration) (int, error) {
+	d := b.d
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	d.controls = append(d.controls, usbaudio.Setup{RequestType: requestType, Request: request, Value: value, Index: index, Length: uint16(len(data))})
+	stall := fmt.Errorf("usbfs: control: %w", usbfs.EPIPE)
+	switch {
+	case b.closed:
+		return 0, usbfs.ErrClosed
+	case d.gone:
+		return 0, fmt.Errorf("%w: control: %w", usbfs.ErrGone, usbfs.ENODEV)
+	case requestType == 0x80 && request == 0x06 && value == 0x0600:
+		if !d.qualifier {
+			return 0, stall
+		}
+		return copy(data, []byte{10, 6, 0x00, 0x02, 0xEF, 2, 1, 64, 1, 0}), nil
+	case requestType == 0x80 && request == 0x08:
+		return copy(data, []byte{1}), nil
+	case index != 0x1000:
+		return 0, stall
+	case requestType == 0xA1 && request == 0x02 && value == 0x0100:
+		b := binary.LittleEndian.AppendUint16(nil, uint16(len(d.ranges)))
+		for _, r := range d.ranges {
+			b = binary.LittleEndian.AppendUint32(b, r.Min)
+			b = binary.LittleEndian.AppendUint32(b, r.Max)
+			b = binary.LittleEndian.AppendUint32(b, r.Res)
+		}
+		return copy(data, b), nil
+	case requestType == 0x21 && request == 0x01 && value == 0x0100 && len(data) == 4:
+		r := binary.LittleEndian.Uint32(data)
+		if !slices.ContainsFunc(d.ranges, func(x usbaudio.Range) bool { return x.Takes(int(r)) }) {
+			return 0, stall
+		}
+		d.rate = r
+		d.events = append(d.events, fmt.Sprint("rate ", r))
+		return 4, nil
+	case requestType == 0xA1 && request == 0x01 && value == 0x0100:
+		return copy(data, binary.LittleEndian.AppendUint32(nil, d.rate)), nil
+	case requestType == 0xA1 && request == 0x01 && value == 0x0200:
+		return copy(data, []byte{1}), nil
+	}
+	return 0, stall
+}
+
+func (b *fakeBus) SetInterface(iface, alt int) error {
+	d := b.d
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	switch {
+	case b.closed:
+		return usbfs.ErrClosed
+	case d.gone:
+		return fmt.Errorf("%w: set interface: %w", usbfs.ErrGone, usbfs.ENODEV)
+	case iface != 1:
+		return fmt.Errorf("usbfs: set interface: %w", usbfs.EINVAL)
+	}
+	d.alt = alt
+	d.events = append(d.events, fmt.Sprint("alt ", alt))
+	// usbfs kills the URBs in flight on the interface first.
+	for len(d.flight) > 0 {
+		d.complete(0, usbfs.ErrDiscarded, nil)
+	}
+	return nil
+}
+
+func (b *fakeBus) Speed() (usbfs.Speed, error) {
+	b.d.mu.Lock()
+	defer b.d.mu.Unlock()
+	return b.d.speed, b.d.speedErr
+}
+
+func (b *fakeBus) Close() error {
+	d := b.d
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	b.closed = true
+	for i := 0; i < len(d.flight); {
+		if d.flight[i].bus == b {
+			d.complete(i, usbfs.ErrDiscarded, nil)
+			continue
+		}
+		i++
+	}
+	return nil
+}
+
+// play completes the first n URBs of samples in flight, as the DAC plays
+// them, and reports how many it did.
+func (d *fakeDAC) play(n int) int {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	done := 0
+	for i := 0; i < len(d.flight) && done < n; {
+		if d.flight[i].t.Endpoint&0x80 == 0 {
+			d.complete(i, nil, nil)
+			done++
+			continue
+		}
+		i++
+	}
+	return done
+}
+
+// feed completes the first URB of feedback in flight with value in each
+// packet, and reports whether there was one.
+func (d *fakeDAC) feed(value []byte) bool {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	i := slices.IndexFunc(d.flight, func(f flying) bool { return f.t.Endpoint&0x80 != 0 })
+	if i < 0 {
+		return false
+	}
+	d.fed++
+	d.complete(i, nil, value)
+	return true
+}
+
+// unplug unplugs the DAC: the URBs in flight end with ErrGone.
+func (d *fakeDAC) unplug() {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	d.gone = true
+	for len(d.flight) > 0 {
+		d.complete(0, usbfs.ErrGone, nil)
+	}
+}
+
+// plugIn plugs the DAC in again, at another path, allowed or not.
+func (d *fakeDAC) plugIn(path string, allowed bool) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	d.gone, d.alt = false, 0
+	d.info.path, d.info.allowed = path, allowed
+}
+
+// playing has d play a URB of samples each millisecond, and answer the
+// URBs of feedback with value, where set, until stop closes.
+func (d *fakeDAC) playing(stop chan struct{}, value []byte) {
+	for {
+		select {
+		case <-stop:
+			return
+		case <-time.After(time.Millisecond):
+			d.play(1)
+			if value != nil {
+				d.feed(value)
+			}
+		}
+	}
+}
+
+// counts returns how many times the user was asked, and the DAC opened
+// and closed.
+func (d *fakeDAC) counts() (asks, opens, closes int) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return d.asks, d.opens, d.closes
+}
+
+// now returns the DAC as the USB host lists it now.
+func (d *fakeDAC) now() dacInfo {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return d.info
+}
+
+// feedbackIn returns how many URBs of feedback are in flight, and how many
+// came back and aren't reaped yet. Under mu.
+func (d *fakeDAC) feedbackIn() (flight, done int) {
+	for _, f := range d.flight {
+		if f.t.Endpoint&0x80 != 0 {
+			flight++
+		}
+	}
+	for _, f := range d.done {
+		if f.t.Endpoint&0x80 != 0 {
+			done++
+		}
+	}
+	return flight, done
+}
+
+// waitDAC waits until ok holds of d, under its lock, for 5 s at most.
+func waitDAC(t *testing.T, d *fakeDAC, what string, ok func() bool) {
+	t.Helper()
+	deadline := time.Now().Add(5 * time.Second)
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	for !ok() {
+		if time.Now().After(deadline) {
+			t.Fatalf("waited for %s", what)
+		}
+		d.mu.Unlock()
+		time.Sleep(time.Millisecond)
+		d.mu.Lock()
+	}
+}
+
+// fastClock has the DAC's clock settle at once, for the test.
+func fastClock(t *testing.T) {
+	t.Helper()
+	was := clockSettle
+	clockSettle = 0
+	t.Cleanup(func() { clockSettle = was })
+}
+
+var errNotAllowed = errors.Join(ErrUSBRefused, errors.New("USB_REFUSED"))

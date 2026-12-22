@@ -1,0 +1,714 @@
+package output
+
+// MixMusic's own driver of USB DACs on Android (#1209): where Android can't
+// play to a DAC bit-perfect, as before Android 14, or on a phone whose
+// mixer lists no bit-perfect format for it, an Exclusive stream plays to
+// the DAC itself. Java has no isochronous transfers, so Kotlin's
+// internal/phoneaudio USB lists the DACs, has Android ask the user to
+// allow MixMusic to use one, and opens it, and this side sends its packets
+// through Linux's usbfs on the DAC's file descriptor
+// (internal/audio/usbaudio/usbfs), as the DAC's descriptors tell
+// (internal/audio/usbaudio).
+//
+// What it does apart from the phone is here, over interfaces of Android's
+// USB host and of usbfs, so that tests run it on every system with a fake
+// DAC: which DACs it plays to, holding one while streams play to it,
+// asking for it, choosing its alt setting, rate and samples, setting its
+// clock, and (usbdac_stream.go) pacing its packets.
+//
+// Where the phone has a bit-perfect format for the DAC, Android's own
+// path (#1198) plays it, and the driver stays out of the way. A DAC the
+// driver holds is no longer Android's: its audio, and other apps', don't
+// reach it while the driver holds it, so the driver lets it go a few
+// seconds after the last stream on it stops, at once when a stream asks
+// for something else, and on any failure, which plays on the phone, and
+// says why.
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log"
+	"slices"
+	"sync"
+	"time"
+
+	"github.com/fzn0x/mixmusic/internal/audio/usbaudio"
+	"github.com/fzn0x/mixmusic/internal/audio/usbaudio/usbfs"
+)
+
+var (
+	// ErrUSBAsking is why an Exclusive stream on Android doesn't play to a
+	// USB DAC through MixMusic's own driver yet (#1209): Android asks the
+	// user to allow MixMusic to use the DAC, and the stream plays through
+	// Android meanwhile, until the user answers.
+	ErrUSBAsking = errors.New("output: Android asks the user to allow MixMusic to use the USB device")
+	// ErrUSBRefused is why an Exclusive stream on Android doesn't play to a
+	// USB DAC through MixMusic's own driver: the user didn't allow MixMusic
+	// to use it, since it was plugged in. It plays through Android.
+	ErrUSBRefused = errors.New("output: the user didn't allow MixMusic to use the USB device")
+)
+
+// usbBus is the transport of a DAC: usbfs's ioctls on its file
+// descriptor, as *usbfs.Device makes them.
+type usbBus interface {
+	Submit(t *usbfs.Transfer) error
+	Reap() (*usbfs.Transfer, error)
+	Control(requestType, request uint8, value, index uint16, data []byte, timeout time.Duration) (int, error)
+	SetInterface(iface, alt int) error
+	Speed() (usbfs.Speed, error)
+	Close() error
+}
+
+// dacInfo is a USB DAC plugged into the phone, as Android's USB host lists
+// it: by its ID, as "usb:" and its product name, its path, another each
+// time it's plugged in, the version of the USB Audio Class it plays by,
+// and whether the user allowed MixMusic to use it since.
+type dacInfo struct {
+	id, name, path string
+	version        int
+	allowed        bool
+}
+
+// key tells d from the DACs plugged in before: another for each time it's
+// plugged in.
+func (d dacInfo) key() string { return d.id + "\x00" + d.path }
+
+// usbHost is Android's USB host, as the driver reaches it: internal/
+// phoneaudio's USB on Android.
+type usbHost interface {
+	// DACs lists the DACs plugged in.
+	DACs() []dacInfo
+	// Allow asks the user to allow MixMusic to use the DAC of id, and
+	// waits for the answer: an error that wraps ErrUSBRefused where the
+	// user didn't, or errDeviceGone where it isn't plugged in.
+	Allow(ctx context.Context, id string) error
+	// Open opens the DAC of id and claims its audio interfaces: an error
+	// that wraps ErrUSBRefused where MixMusic isn't allowed to use it, or
+	// errDeviceGone where it isn't plugged in.
+	Open(id string) (dacLink, error)
+}
+
+// dacLink is a DAC that usbHost's Open opened, until Close lets it go.
+type dacLink interface {
+	// Descriptors returns its descriptors, as usbfs reads them.
+	Descriptors() ([]byte, error)
+	// Bus opens its transport, with memory for c's URBs, which the bus's
+	// Close gives back, before the link's own Close.
+	Bus(c usbfs.Config) (usbBus, error)
+	Close() error
+}
+
+// mergeDACs returns the USB devices Android lists, with the DACs the
+// driver plays to among them. A DAC Android lists too, by the same ID, is
+// one device; so is the one DAC Android lists where the driver lists one
+// DAC too, as Android may name a device otherwise than its product name.
+// Each keeps the driver's ID, which stays while the driver holds the DAC
+// and Android no longer lists it; android is the ID Android lists it by,
+// "" for none.
+func mergeDACs(android []usbDevice, dacs []dacInfo) []usbDevice {
+	out := make([]usbDevice, len(android))
+	for i, d := range android {
+		d.android = d.id
+		out[i] = d
+	}
+	for _, x := range dacs {
+		i := slices.IndexFunc(out, func(d usbDevice) bool { return d.id == x.id })
+		if i < 0 && len(android) == 1 && len(dacs) == 1 {
+			i = 0
+		}
+		if i < 0 {
+			out = append(out, usbDevice{id: x.id, name: x.name})
+			i = len(out) - 1
+		}
+		info := x
+		out[i].id, out[i].dac = x.id, &info
+		if x.name != "" {
+			out[i].name = x.name
+		}
+	}
+	return out
+}
+
+// dacGrace is how long the driver holds a DAC after the last stream on it
+// stopped, for the next to take, as when a track of another rate plays
+// next, or a pause ends: then it lets it go, for Android to play to.
+// askFor is how long the driver waits for the user to answer Android's
+// question, after which it takes no answer for a refusal. Tests shorten
+// them.
+var (
+	dacGrace = 10 * time.Second
+	askFor   = 10 * time.Minute
+)
+
+// dacHolder is the DACs MixMusic's own driver plays to: the one it holds,
+// those Android asks the user about, and those it may not play to, until
+// they're plugged in again.
+type dacHolder struct {
+	host usbHost
+
+	mu   sync.Mutex
+	held *dacHold
+	// timer lets the DAC held go once dacGrace passes with no stream on
+	// it.
+	timer *time.Timer
+	// asking are the DACs Android asks the user about, by key, with how to
+	// stop waiting; refused those the user didn't allow, and failed why
+	// the driver can't play to others.
+	asking  map[string]context.CancelFunc
+	refused map[string]bool
+	failed  map[string]error
+}
+
+func newDACHolder(host usbHost) *dacHolder {
+	return &dacHolder{host: host, asking: map[string]context.CancelFunc{}, refused: map[string]bool{},
+		failed: map[string]error{}}
+}
+
+// dacHold is a DAC the driver holds: opened, its audio interfaces claimed,
+// its descriptors read.
+type dacHold struct {
+	info dacInfo
+	link dacLink
+	// ctl makes its control requests: no URB goes on it.
+	ctl   usbBus
+	dev   *usbaudio.Device
+	speed usbaudio.Speed
+	// config is the configuration the DAC is in.
+	config usbaudio.Config
+	// ranges are the rates of each of its clock sources, by ID, as their
+	// RANGE told them, once read.
+	ranges map[int][]usbaudio.Range
+	// busy is set while a stream plays to it.
+	busy bool
+}
+
+// list returns the DACs the driver plays to: those of USB Audio Class 2,
+// which is all it plays so far. It forgets the refusals and failures of
+// the DACs unplugged, which it asks about again once they're back.
+func (h *dacHolder) list() []dacInfo {
+	if h == nil {
+		return nil
+	}
+	all := h.host.DACs()
+	var out []dacInfo
+	keys := map[string]bool{}
+	for _, d := range all {
+		keys[d.key()] = true
+		if d.version >= 2 {
+			out = append(out, d)
+		}
+	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	for k := range h.refused {
+		if !keys[k] {
+			delete(h.refused, k)
+		}
+	}
+	for k := range h.failed {
+		if !keys[k] {
+			delete(h.failed, k)
+		}
+	}
+	return out
+}
+
+// take returns d, held for a stream to play to: the DAC held already, or
+// d, opened now, where the user allowed MixMusic to use it. Where the user
+// hasn't yet, it has Android ask, and returns ErrUSBAsking until the user
+// answers; ErrUSBRefused once the user refused; an error that wraps
+// errDeviceGone where d is unplugged; else why the driver can't play to
+// it, until it's plugged in again.
+func (h *dacHolder) take(d dacInfo) (*dacHold, error) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	key := d.key()
+	if x := h.held; x != nil {
+		switch {
+		case x.busy:
+			return nil, ErrExclusiveBusy
+		case x.info.key() == key:
+			h.stopTimer()
+			x.busy = true
+			return x, nil
+		}
+		h.stopTimer()
+		h.letGoHeld()
+	}
+	switch {
+	case h.refused[key]:
+		return nil, ErrUSBRefused
+	case h.failed[key] != nil:
+		return nil, h.failed[key]
+	case h.asking[key] != nil:
+		return nil, ErrUSBAsking
+	case !d.allowed:
+		h.ask(d)
+		return nil, ErrUSBAsking
+	}
+	link, err := h.host.Open(d.id)
+	switch {
+	case errors.Is(err, ErrUSBRefused):
+		// Allowed as listed, not as opened: Android asks again.
+		h.ask(d)
+		return nil, ErrUSBAsking
+	case errors.Is(err, errDeviceGone):
+		return nil, err
+	case err != nil:
+		h.failed[key] = fmt.Errorf("output: the USB device didn't open: %w", err)
+		return nil, h.failed[key]
+	}
+	x, err := readHold(d, link)
+	if err != nil {
+		_ = link.Close()
+		if !errors.Is(err, errDeviceGone) {
+			h.failed[key] = err
+		}
+		return nil, err
+	}
+	x.busy = true
+	h.held = x
+	return x, nil
+}
+
+// ask has Android ask the user to allow MixMusic to use d, and keeps the
+// answer: a refusal, until d is plugged in again. Its caller holds mu.
+func (h *dacHolder) ask(d dacInfo) {
+	key := d.key()
+	ctx, cancel := context.WithTimeout(context.Background(), askFor)
+	h.asking[key] = cancel
+	dacLog("asks the user to allow MixMusic to use %s", d.id)
+	go func() {
+		err := h.host.Allow(ctx, d.id)
+		answered := ctx.Err() == nil
+		cancel()
+		h.mu.Lock()
+		defer h.mu.Unlock()
+		if h.asking[key] == nil {
+			return // let go meanwhile
+		}
+		delete(h.asking, key)
+		switch {
+		case err == nil:
+			dacLog("the user allowed MixMusic to use %s", d.id)
+		case errors.Is(err, ErrUSBRefused), !answered:
+			// No answer in askFor is none: the stream plays on, through
+			// Android, until the DAC is plugged in again.
+			dacLog("the user didn't allow MixMusic to use %s: %v", d.id, err)
+			h.refused[key] = true
+		default:
+			dacLog("couldn't ask to use %s: %v", d.id, err)
+		}
+	}()
+}
+
+// state reports whether a stream that waits for d may take it now, nil,
+// or why it may not: ErrUSBAsking while Android asks, ErrUSBRefused once
+// the user refused, or why the driver can't play to it.
+func (h *dacHolder) state(d dacInfo) error {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	key := d.key()
+	switch {
+	case h.held != nil && h.held.info.key() == key:
+		return nil
+	case h.refused[key]:
+		return ErrUSBRefused
+	case h.failed[key] != nil:
+		return h.failed[key]
+	case h.asking[key] != nil, !d.allowed:
+		return ErrUSBAsking
+	}
+	return nil
+}
+
+// give gives back x, which a stream played to and stopped: the driver
+// holds it on for dacGrace, for the next stream.
+func (h *dacHolder) give(x *dacHold) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.held != x {
+		return
+	}
+	x.busy = false
+	h.stopTimer()
+	h.timer = time.AfterFunc(dacGrace, func() {
+		h.mu.Lock()
+		defer h.mu.Unlock()
+		if h.held == x && !x.busy {
+			h.letGoHeld()
+		}
+	})
+}
+
+// drop lets x go at once, as its DAC is gone or failed.
+func (h *dacHolder) drop(x *dacHold) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.held == x {
+		h.stopTimer()
+		h.letGoHeld()
+	}
+}
+
+// letGo lets the DAC held go, unless a stream plays to it, stops waiting
+// for answers, and forgets the refusals and failures: a stream asks for
+// something else, as with Exclusive mode off, and one that asks for the
+// DAC afterwards asks for it again.
+func (h *dacHolder) letGo() {
+	if h == nil {
+		return
+	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	for k, cancel := range h.asking {
+		cancel()
+		delete(h.asking, k)
+	}
+	clear(h.refused)
+	clear(h.failed)
+	if h.held != nil && !h.held.busy {
+		h.stopTimer()
+		h.letGoHeld()
+	}
+}
+
+func (h *dacHolder) stopTimer() {
+	if h.timer != nil {
+		h.timer.Stop()
+		h.timer = nil
+	}
+}
+
+// letGoHeld closes the DAC held, which Android's own driver may take
+// again. Its caller holds mu.
+func (h *dacHolder) letGoHeld() {
+	x := h.held
+	h.held = nil
+	if err := x.ctl.Close(); err != nil {
+		dacLog("%s: %v", x.info.id, err)
+	}
+	if err := x.link.Close(); err != nil {
+		dacLog("%s didn't close: %v", x.info.id, err)
+	}
+	dacLog("let %s go", x.info.id)
+}
+
+// dacLog logs what the driver does, in MixMusic's log, which Settings ›
+// About saves: tests silence it.
+var dacLog = func(format string, args ...any) { log.Printf("usb dac: "+format, args...) }
+
+// controlTimeout is how long a control request to a DAC waits.
+const controlTimeout = time.Second
+
+// control makes the control request s on bus: with data, its data to the
+// device, or else, for a request from it, room for s.Length bytes, which
+// it returns as the device answered.
+func control(bus usbBus, s usbaudio.Setup, data []byte) ([]byte, error) {
+	if data == nil {
+		data = make([]byte, s.Length)
+	}
+	n, err := bus.Control(s.RequestType, s.Request, s.Value, s.Index, data, controlTimeout)
+	if err != nil {
+		return nil, err
+	}
+	return data[:n], nil
+}
+
+// usbErr returns err, wrapping errDeviceGone too where usbfs says the
+// device is gone.
+func usbErr(err error) error {
+	if errors.Is(err, usbfs.ErrGone) && !errors.Is(err, errDeviceGone) {
+		return fmt.Errorf("%w: %w", errDeviceGone, err)
+	}
+	return err
+}
+
+// readHold reads the DAC d that link opened: its descriptors, the
+// configuration it's in, and its speed, over a bus of its own for control
+// requests.
+func readHold(d dacInfo, link dacLink) (*dacHold, error) {
+	raw, err := link.Descriptors()
+	if err != nil {
+		return nil, usbErr(fmt.Errorf("output: the USB device's descriptors: %w", err))
+	}
+	dev, err := usbaudio.Parse(raw)
+	if err != nil {
+		return nil, fmt.Errorf("output: the USB device's descriptors: %w", err)
+	}
+	ctl, err := link.Bus(usbfs.Config{URBs: 1, Packets: 1, Bytes: 1})
+	if err != nil {
+		return nil, usbErr(fmt.Errorf("output: the USB device's transport: %w", err))
+	}
+	x := &dacHold{info: d, link: link, ctl: ctl, dev: dev, ranges: map[int][]usbaudio.Range{}}
+	if x.speed, err = busSpeed(ctl, dev); err != nil {
+		_ = ctl.Close()
+		return nil, usbErr(err)
+	}
+	x.config = activeConfig(ctl, dev)
+	dacLog("opened %s, %04x:%04x, at %v, in configuration %d", d.id, dev.Vendor, dev.Product, usbfs.Speed(x.speed),
+		x.config.Value)
+	return x, nil
+}
+
+// The standard requests read here (USB 2.0 9.4): GET_DESCRIPTOR of the
+// device qualifier, and GET_CONFIGURATION.
+const (
+	getFromDevice    = 0x80
+	getDescriptor    = 0x06
+	deviceQualifier  = 0x06
+	getConfiguration = 0x08
+)
+
+// busSpeed returns the speed d runs at, as usbfs tells it. Linux before
+// 4.13, as on some phones of Android 8 and 9, doesn't: there a device of
+// USB 1.1 runs at full speed, one of USB 3 at super speed, and one of USB
+// 2.0 at high speed where it answers GET_DESCRIPTOR of its device
+// qualifier, which a device of full speed alone stalls (USB 2.0 9.6.2),
+// as a phone's port runs at high speed at least.
+func busSpeed(bus usbBus, d *usbaudio.Device) (usbaudio.Speed, error) {
+	s, err := bus.Speed()
+	switch {
+	case err == nil:
+		return usbaudio.Speed(s), nil
+	case !errors.Is(err, errors.ErrUnsupported):
+		return 0, fmt.Errorf("output: the USB device's speed: %w", err)
+	case d.USB >= 0x0300:
+		return usbaudio.Speed(usbfs.SuperSpeed), nil
+	case d.USB < 0x0200:
+		return usbaudio.FullSpeed, nil
+	}
+	q, err := control(bus, usbaudio.Setup{RequestType: getFromDevice, Request: getDescriptor, Value: deviceQualifier << 8, Length: 10}, nil)
+	switch {
+	case err == nil && len(q) >= 2 && q[1] == deviceQualifier:
+		return usbaudio.HighSpeed, nil
+	case errors.Is(err, usbfs.EPIPE):
+		return usbaudio.FullSpeed, nil
+	case err != nil:
+		return 0, fmt.Errorf("output: the USB device's speed: %w", err)
+	}
+	return 0, fmt.Errorf("output: the USB device's speed: a device qualifier of % x", q)
+}
+
+// activeConfig returns the configuration of d the DAC is in, as
+// GET_CONFIGURATION answers, or its first where it doesn't answer.
+func activeConfig(bus usbBus, d *usbaudio.Device) usbaudio.Config {
+	b, err := control(bus, usbaudio.Setup{RequestType: getFromDevice, Request: getConfiguration, Length: 1}, nil)
+	if err == nil && len(b) == 1 {
+		for _, c := range d.Configs {
+			if c.Value == int(b[0]) {
+				return c
+			}
+		}
+	}
+	return d.Configs[0]
+}
+
+// sampleOf returns the samples of usbaudio that f is, or NoSample.
+func sampleOf(f sampleFormat) usbaudio.Sample {
+	switch f {
+	case int16Samples:
+		return usbaudio.Int16
+	case packed24Samples:
+		return usbaudio.Packed24
+	case int24Samples:
+		return usbaudio.Int24
+	case int32Samples:
+		return usbaudio.Int32
+	case float32Samples:
+		return usbaudio.Float32
+	}
+	return usbaudio.NoSample
+}
+
+// dacChoice is how the driver plays to a DAC: the stream and alt setting
+// of its function fn, in samples of format, at rate, of the clock source
+// src, which the clock selector sel, where a request sets one, picks at
+// pin, from 1.
+type dacChoice struct {
+	fn       usbaudio.Function
+	stream   usbaudio.Stream
+	alt      usbaudio.Alt
+	format   sampleFormat
+	rate     int
+	src, sel int
+	pin      int
+}
+
+// choose returns how the driver plays a track of bits at rate to x: as
+// output's choose has it on computers, at the first of exclusiveRates the
+// DAC takes, in the first of formatsFor(bits) it takes at it, in stereo,
+// in the lowest alt setting of the first stream that plays it, as
+// usbaudio's AltFor finds it. A clock's rates are its RANGE's, read once.
+// It returns ErrExclusiveFormat where the DAC takes none, and an error
+// where its audio function isn't of USB Audio Class 2.
+func (x *dacHold) choose(rate, bits int) (dacChoice, error) {
+	var fns []usbaudio.Function
+	v1 := false
+	for _, fn := range x.config.Functions {
+		switch {
+		case fn.Version != usbaudio.V2:
+			v1 = true
+		case len(fn.Playback()) > 0:
+			fns = append(fns, fn)
+		}
+	}
+	switch {
+	case len(fns) == 0 && v1:
+		return dacChoice{}, errors.New("output: the USB device plays by USB Audio Class 1, which MixMusic's driver doesn't play yet")
+	case len(fns) == 0:
+		return dacChoice{}, ErrExclusiveFormat
+	}
+	var got dacChoice
+	_, _, ok := choose(rate, formatsFor(bits), func(f sampleFormat, r int) bool {
+		sample := sampleOf(f)
+		for _, fn := range fns {
+			for _, st := range fn.Playback() {
+				src, sel, pin := x.sourceFor(fn, st, r)
+				if src == 0 {
+					continue
+				}
+				if a, ok := st.AltFor(sample, 2, r, x.ranges[src], x.speed); ok {
+					got = dacChoice{fn: fn, stream: st, alt: a, format: f, rate: r, src: src, sel: sel, pin: pin}
+					return true
+				}
+			}
+		}
+		return false
+	})
+	if !ok {
+		return dacChoice{}, ErrExclusiveFormat
+	}
+	return got, nil
+}
+
+// sourceFor returns the clock source of fn the stream st plays at rate
+// by, 0 for none: the source of the clock its terminal names, or, for a
+// clock selector a request sets, the first source of its pins whose rates
+// have rate, with the selector and the pin, from 1; for one no request
+// sets, the source of its pin now.
+func (x *dacHold) sourceFor(fn usbaudio.Function, st usbaudio.Stream, rate int) (src, sel, pin int) {
+	if len(st.Alts) == 0 {
+		return 0, 0, 0
+	}
+	id := fn.ClockOf(st.Alts[0])
+	c, ok := fn.Clock(id)
+	switch {
+	case !ok:
+		return 0, 0, 0
+	case c.Kind == usbaudio.ClockSource:
+		x.readRanges(fn, id)
+		return id, 0, 0
+	case c.Kind != usbaudio.ClockSelector:
+		return 0, 0, 0
+	case !c.Selects():
+		b, err := control(x.ctl, usbaudio.SelectorPin(fn.Interface, id), nil)
+		if err != nil || len(b) != 1 || int(b[0]) < 1 || int(b[0]) > len(c.Sources) {
+			return 0, 0, 0
+		}
+		s := c.Sources[b[0]-1]
+		if sc, ok := fn.Clock(s); !ok || sc.Kind != usbaudio.ClockSource {
+			return 0, 0, 0
+		}
+		x.readRanges(fn, s)
+		return s, 0, 0
+	}
+	for i, s := range c.Sources {
+		if sc, ok := fn.Clock(s); !ok || sc.Kind != usbaudio.ClockSource {
+			continue
+		}
+		x.readRanges(fn, s)
+		if slices.ContainsFunc(x.ranges[s], func(r usbaudio.Range) bool { return r.Takes(rate) }) {
+			return s, id, i + 1
+		}
+	}
+	return 0, 0, 0
+}
+
+// readRanges reads the rates of fn's clock source src, as its RANGE
+// answers, once: its length first, then the whole of it, as Linux asks it;
+// or its rate now, where it answers no RANGE.
+func (x *dacHold) readRanges(fn usbaudio.Function, src int) {
+	if _, ok := x.ranges[src]; ok {
+		return
+	}
+	ranges, err := func() ([]usbaudio.Range, error) {
+		head, err := control(x.ctl, usbaudio.ClockRanges(fn.Interface, src, 2), nil)
+		if err != nil {
+			return nil, err
+		}
+		n, err := usbaudio.RangesLength(head)
+		if err != nil {
+			return nil, err
+		}
+		all, err := control(x.ctl, usbaudio.ClockRanges(fn.Interface, src, n), nil)
+		if err != nil {
+			return nil, err
+		}
+		return usbaudio.ParseRanges(all)
+	}()
+	if err != nil {
+		dacLog("%s: clock %d's RANGE: %v", x.info.id, src, err)
+		ranges = nil
+		if b, err := control(x.ctl, usbaudio.ClockRate(fn.Interface, src), nil); err == nil {
+			if r, err := usbaudio.ParseRate(b); err == nil && r > 0 {
+				ranges = []usbaudio.Range{{Min: uint32(r), Max: uint32(r)}}
+			}
+		}
+	}
+	dacLog("%s: clock %d plays at %v", x.info.id, src, ranges)
+	x.ranges[src] = ranges
+}
+
+// clockSettle is how long a DAC's clock takes to settle at a rate set, in
+// alt setting 0, before its stream starts; clockTries how many times its
+// CLOCK_VALID is read, clockSettle apart, until the clock tells it valid.
+// Tests shorten it.
+var (
+	clockSettle = 40 * time.Millisecond
+	clockTries  = 5
+)
+
+// setClock sets the DAC's clock for c, with the stream's interface in alt
+// setting 0: the selector's pin, and the source's rate, where a request
+// sets it. It reads the rate back, which a DAC may tell wrong, and logs
+// it where it differs, as Linux does; once the clock settled, it waits
+// for it to tell it valid, where it tells it.
+func (x *dacHold) setClock(c dacChoice) error {
+	iface := c.fn.Interface
+	if c.sel != 0 {
+		s, data := usbaudio.SetSelectorPin(iface, c.sel, c.pin)
+		if _, err := control(x.ctl, s, data); err != nil {
+			return usbErr(fmt.Errorf("output: the USB device's clock selector: %w", err))
+		}
+	}
+	src, _ := c.fn.Clock(c.src)
+	if src.SetsRate() {
+		s, data := usbaudio.SetClockRate(iface, c.src, c.rate)
+		if _, err := control(x.ctl, s, data); err != nil {
+			return usbErr(fmt.Errorf("output: the USB device's clock at %d Hz: %w", c.rate, err))
+		}
+	}
+	if b, err := control(x.ctl, usbaudio.ClockRate(iface, c.src), nil); err == nil {
+		if r, err := usbaudio.ParseRate(b); err == nil && r != c.rate {
+			dacLog("%s: clock %d reads %d Hz back, set to %d", x.info.id, c.src, r, c.rate)
+		}
+	}
+	for try := 1; ; try++ {
+		time.Sleep(clockSettle)
+		if !src.TellsValid() {
+			return nil
+		}
+		b, err := control(x.ctl, usbaudio.ClockValid(iface, c.src), nil)
+		if err != nil {
+			return usbErr(fmt.Errorf("output: the USB device's clock: %w", err))
+		}
+		if ok, err := usbaudio.ParseValid(b); err == nil && ok {
+			return nil
+		}
+		if try >= clockTries {
+			return fmt.Errorf("output: the USB device's clock isn't valid at %d Hz", c.rate)
+		}
+	}
+}

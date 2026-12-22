@@ -142,44 +142,50 @@ func TestEngineFailure(t *testing.T) {
 // the background, which MyGo tells as the computer's sleep (#888): only a
 // computer's sleep pauses.
 func TestPhonePlaysOnInTheBackground(t *testing.T) {
-	defer func(was bool) { onPhone = was }(onPhone)
-	a := newPlainApp(t, newFakeHotkeys())
-	var err error
-	if a.queue, err = store.Open(filepath.Join(a.opts.DataDir, "queue.json"), player.Saved{}); err != nil {
-		t.Fatal(err)
-	}
-	stream := &quietStream{}
-	p := player.New(offlineServices{playerServices{a}}, stream, connectDevice{a}, player.Saved{})
-	stream.p.Store(p)
-	a.goPlayer.Store(p)
-	// The app's Close waits for the queue's write, which the player's
-	// doesn't, before the data folder goes.
-	t.Cleanup(func() {
-		p.Close()
-		a.Close()
-	})
-	playing := func(want bool, within time.Duration) bool {
-		for deadline := time.Now().Add(within); p.State().Playing != want; time.Sleep(time.Millisecond) {
-			if time.Now().After(deadline) {
-				return false
+	for _, phone := range []bool{true, false} {
+		t.Run(fmt.Sprintf("phone %v", phone), func(t *testing.T) {
+			// Set before the player starts, and put back after the cleanup
+			// below, which stops it: its reports read it.
+			was := onPhone
+			t.Cleanup(func() { onPhone = was })
+			onPhone = phone
+			a := newPlainApp(t, newFakeHotkeys())
+			var err error
+			if a.queue, err = store.Open(filepath.Join(a.opts.DataDir, "queue.json"), player.Saved{}); err != nil {
+				t.Fatal(err)
 			}
-		}
-		return true
-	}
-	p.PlayTracks([]media.Track{{ID: "yt:a", Source: media.SourceYouTube, Title: "a", DurationMs: 200000}}, 0)
-	if !playing(true, 5*time.Second) {
-		t.Fatal("a never played")
-	}
+			stream := &quietStream{}
+			p := player.New(offlineServices{playerServices{a}}, stream, connectDevice{a}, player.Saved{})
+			stream.p.Store(p)
+			a.goPlayer.Store(p)
+			// The app's Close waits for the queue's write, which the player's
+			// doesn't, before the data folder goes.
+			t.Cleanup(func() {
+				p.Close()
+				a.Close()
+			})
+			playing := func(want bool, within time.Duration) bool {
+				for deadline := time.Now().Add(within); p.State().Playing != want; time.Sleep(time.Millisecond) {
+					if time.Now().After(deadline) {
+						return false
+					}
+				}
+				return true
+			}
+			p.PlayTracks([]media.Track{{ID: "yt:a", Source: media.SourceYouTube, Title: "a", DurationMs: 200000}}, 0)
+			if !playing(true, 5*time.Second) {
+				t.Fatal("a never played")
+			}
 
-	onPhone = true
-	a.suspended()
-	time.Sleep(300 * time.Millisecond)
-	if !p.State().Playing {
-		t.Error("a phone's app paused as it went to the background")
-	}
-	onPhone = false
-	a.suspended()
-	if !playing(false, 5*time.Second) {
-		t.Error("a computer's sleep didn't pause")
+			a.suspended()
+			if phone {
+				time.Sleep(300 * time.Millisecond)
+				if !p.State().Playing {
+					t.Error("a phone's app paused as it went to the background")
+				}
+			} else if !playing(false, 5*time.Second) {
+				t.Error("a computer's sleep didn't pause")
+			}
+		})
 	}
 }

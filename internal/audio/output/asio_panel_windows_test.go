@@ -374,20 +374,20 @@ func TestASIOPanelNone(t *testing.T) {
 	}
 }
 
-// TestASIOProcessWindows lists the windows of the process that show: an
-// apartment's own, hidden, isn't one.
+// TestASIOProcessWindows lists the windows of the process: an apartment's
+// own, of its thread, hidden.
 func TestASIOProcessWindows(t *testing.T) {
 	a, err := newApartment()
 	if err != nil {
 		t.Fatal(err)
 	}
-	var shown map[uintptr]uint32
-	if err := a.do(func() { shown = processWindows() }); err != nil {
+	var listed map[uintptr]processWindow
+	if err := a.do(func() { listed = processWindows() }); err != nil {
 		t.Fatal(err)
 	}
 	a.close()
-	if _, ok := shown[a.window]; a.thread == 0 || ok {
-		t.Errorf("thread %d's hidden window %#x is listed: %v", a.thread, a.window, shown)
+	if w, ok := listed[a.window]; a.thread == 0 || !ok || w != (processWindow{a.thread, false}) {
+		t.Errorf("thread %d's hidden window %#x: %+v, %v in %v", a.thread, a.window, w, ok, listed)
 	}
 }
 
@@ -559,8 +559,8 @@ func TestASIOProcessWindowsShown(t *testing.T) {
 		t.Skip(err)
 	}
 	hwnd, owner := w.hwnd.Load(), w.thread.Load()
-	if len(shown) != 1 || shown[hwnd] != owner {
-		t.Errorf("the desktop's windows of the process are %v, want the window %#x of thread %d", shown, hwnd, owner)
+	if len(shown) != 1 || shown[hwnd] != (processWindow{owner, true}) {
+		t.Errorf("the desktop's windows of the process are %v, want the window %#x of thread %d, shown", shown, hwnd, owner)
 	}
 	// Once it closed, it isn't listed.
 	if gone := desktopWindows(desk); len(gone) != 0 {
@@ -571,7 +571,7 @@ func TestASIOProcessWindowsShown(t *testing.T) {
 // useWindows has the windows of the process be those list returns, as
 // the apartment's thread lists them, and the panel's grace be none, for
 // the test's length.
-func useWindows(t *testing.T, list func() map[uintptr]uint32) {
+func useWindows(t *testing.T, list func() map[uintptr]processWindow) {
 	t.Helper()
 	windows, grace := asioProcessWindows, asioPanelGrace
 	asioProcessWindows, asioPanelGrace = list, 0
@@ -595,15 +595,15 @@ func TestASIOPanelAppWindows(t *testing.T) {
 	goroutines := runtime.NumGoroutine()
 	useFake(t, f, nil)
 	var mini atomic.Bool
-	useWindows(t, func() map[uintptr]uint32 {
-		ws := map[uintptr]uint32{appWindow: appThread}
+	useWindows(t, func() map[uintptr]processWindow {
+		ws := map[uintptr]processWindow{appWindow: {appThread, true}}
 		if mini.Load() {
-			ws[miniWindow] = appThread
+			ws[miniWindow] = processWindow{appThread, true}
 		}
 		f.mu.Lock()
 		defer f.mu.Unlock()
 		if f.panelShown {
-			ws[panelWindow] = panelThread
+			ws[panelWindow] = processWindow{panelThread, true}
 		}
 		return ws
 	})
@@ -630,13 +630,13 @@ func TestASIOPanelOnTheApartmentThread(t *testing.T) {
 	goroutines := runtime.NumGoroutine()
 	useFake(t, f, nil)
 	// The apartment's thread lists the windows: they are its own.
-	useWindows(t, func() map[uintptr]uint32 {
+	useWindows(t, func() map[uintptr]processWindow {
 		thread, _, _ := procGetCurrentThreadId.Call()
-		ws := map[uintptr]uint32{oldWindow: uint32(thread)}
+		ws := map[uintptr]processWindow{oldWindow: {uint32(thread), true}}
 		f.mu.Lock()
 		defer f.mu.Unlock()
 		if f.panelShown {
-			ws[newWindow] = uint32(thread)
+			ws[newWindow] = processWindow{uint32(thread), true}
 		}
 		return ws
 	})
@@ -655,6 +655,66 @@ func TestASIOPanelOnTheApartmentThread(t *testing.T) {
 	checkClean(t, f, goroutines)
 }
 
+// TestASIOPanelAppHiddenAtLoad hides the app's window, as to the tray,
+// before the driver loads for its panel, and shows it again as the panel
+// shows: it is the app's, whose thread had a window as the driver
+// loaded, hidden, so the driver is let go of once the panel closes,
+// though the app's window shows (#928).
+func TestASIOPanelAppHiddenAtLoad(t *testing.T) {
+	f := newFakeASIO()
+	goroutines := runtime.NumGoroutine()
+	useFake(t, f, nil)
+	var restored atomic.Bool
+	useWindows(t, func() map[uintptr]processWindow {
+		ws := map[uintptr]processWindow{appWindow: {appThread, restored.Load()}}
+		f.mu.Lock()
+		defer f.mu.Unlock()
+		if f.panelShown {
+			ws[panelWindow] = processWindow{panelThread, true}
+		}
+		return ws
+	})
+	closed := openPanel(t)
+	restored.Store(true)
+	time.Sleep(3 * tickEvery * time.Millisecond)
+	f.closePanel()
+	waitClosed(t, closed)
+	checkClean(t, f, goroutines)
+}
+
+// TestASIOPanelThreadOfTheDriversInit has the driver start a thread with
+// a hidden window as it inits, and show its panel on that thread: the
+// app's threads are those from before the driver loaded, so its panel
+// holds it past the grace, and lets it go of once it closes (#928).
+func TestASIOPanelThreadOfTheDriversInit(t *testing.T) {
+	const helperWindow = 0xA9990
+	f := newFakeASIO()
+	goroutines := runtime.NumGoroutine()
+	useFake(t, f, nil)
+	useWindows(t, func() map[uintptr]processWindow {
+		ws := map[uintptr]processWindow{}
+		f.mu.Lock()
+		defer f.mu.Unlock()
+		if slices.Contains(f.calls, "init") {
+			ws[helperWindow] = processWindow{panelThread, false}
+		}
+		if f.panelShown {
+			ws[panelWindow] = processWindow{panelThread, true}
+		}
+		return ws
+	})
+	closed := openPanel(t)
+	time.Sleep(3 * tickEvery * time.Millisecond)
+	select {
+	case <-closed:
+		t.Fatal("the panel was let go of while its window showed")
+	default:
+	}
+	f.closePanel()
+	waitClosed(t, closed)
+	checkClean(t, f, goroutines)
+}
+
 // TestASIOPanelOnAThreadOfItsOwn has the driver show its panel on a thread
 // it starts, as ASIO4ALL 2.15 does, not the apartment's: the driver stays
 // loaded past the grace while the panel's window shows, and is let go of
@@ -664,7 +724,7 @@ func TestASIOPanelOnTheApartmentThread(t *testing.T) {
 func TestASIOPanelOnAThreadOfItsOwn(t *testing.T) {
 	desk := testDesktop(t)
 	windows, grace := asioProcessWindows, asioPanelGrace
-	asioProcessWindows = func() map[uintptr]uint32 { return desktopWindows(desk) }
+	asioProcessWindows = func() map[uintptr]processWindow { return desktopWindows(desk) }
 	asioPanelGrace = 300 * time.Millisecond
 	t.Cleanup(func() { asioProcessWindows, asioPanelGrace = windows, grace })
 

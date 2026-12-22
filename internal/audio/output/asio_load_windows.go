@@ -129,7 +129,10 @@ func (l *asioLoad) load() error {
 		return nil
 	}
 	if l.driver == nil {
-		if err := l.apt.do(func() { l.driver, l.loadErr = asioCreate(&l.clsid) }); err != nil {
+		if err := l.apt.do(func() {
+			seeAppThreads()
+			l.driver, l.loadErr = asioCreate(&l.clsid)
+		}); err != nil {
 			return err
 		}
 		if err := l.loadErr; err != nil {

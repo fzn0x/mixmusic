@@ -508,11 +508,11 @@ const panelThread = 0xFA4E2
 func usePanel(t *testing.T, f *fakeASIO) {
 	t.Helper()
 	windows, grace := asioProcessWindows, asioPanelGrace
-	asioProcessWindows = func() map[uintptr]uint32 {
+	asioProcessWindows = func() map[uintptr]processWindow {
 		f.mu.Lock()
 		defer f.mu.Unlock()
 		if f.panelShown {
-			return map[uintptr]uint32{panelWindow: panelThread}
+			return map[uintptr]processWindow{panelWindow: {panelThread, true}}
 		}
 		return nil
 	}
@@ -525,6 +525,19 @@ func (f *fakeASIO) snapshot() (calls []string, threads int, notSTA bool, refs, c
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	return slices.Clone(f.calls), len(f.threads), f.notSTA, f.refs, f.creates, len(f.played)
+}
+
+// forgetAppThreads has the next driver that loads take the app's threads
+// again (asioAppThreads), from the windows the test lists, and the host
+// forget them after the test too.
+func forgetAppThreads(t *testing.T) {
+	forget := func() {
+		asioAppThreads.Lock()
+		asioAppThreads.set = nil
+		asioAppThreads.Unlock()
+	}
+	forget()
+	t.Cleanup(forget)
 }
 
 // useFake has the host make f in place of a driver, the registry list no
@@ -548,6 +561,7 @@ func useFake(t *testing.T, f *fakeASIO, fallback func(s *Stream, ready chan<- er
 	}
 	listASIO = func() ([]ASIODriver, error) { return nil, nil }
 	playWASAPI = fallback
+	forgetAppThreads(t)
 	t.Cleanup(func() {
 		select {
 		case <-f.release:

@@ -10,8 +10,9 @@ package output
 // dialog, and return once it closes; some start an app of their own. The
 // driver stays loaded while the panel's call hasn't returned, while a
 // window of the process that wasn't there before shows, on the
-// apartment's thread or on a thread that showed none as the panel opened,
-// and asioPanelGrace after the call, for a window that shows late. A
+// apartment's thread or on a thread that showed none as the panel opened
+// and had none as the first driver loaded, and asioPanelGrace after the
+// call, for a window that shows late. A
 // stream that starts meanwhile plays through the driver the panel loaded;
 // one that plays makes no call it waits for while a modal panel holds the
 // thread, and doesn't take the driver for hung.
@@ -41,16 +42,23 @@ var (
 // it posted comes.
 var asioPanelGrace = 2 * time.Second
 
-// asioProcessWindows lists the windows of this process that show, at
-// their top level, on the desktop of the calling thread, by the thread
-// each is of: tests list others.
+// processWindow is a window of this process at the top level: the thread
+// it is of, and whether it shows.
+type processWindow struct {
+	thread uint32
+	shows  bool
+}
+
+// asioProcessWindows lists the windows of this process at their top level,
+// shown or hidden, on the desktop of the calling thread: tests list
+// others.
 var asioProcessWindows = processWindows
 
 var (
 	// processWindowsMu guards found, which the callback of EnumWindows
 	// adds to, made once: Go never frees a callback.
 	processWindowsMu    sync.Mutex
-	found               map[uintptr]uint32
+	found               map[uintptr]processWindow
 	processWindowsFound = sync.OnceValue(func() uintptr {
 		pid := uint32(os.Getpid())
 		return syscall.NewCallback(func(w, _ uintptr) uintptr {
@@ -59,26 +67,23 @@ var (
 			if of != pid {
 				return 1
 			}
-			if r, _, _ := syscall.SyscallN(procIsWindowVisible.Addr(), w); r != 0 {
-				found[w] = uint32(thread)
-			}
+			shows, _, _ := syscall.SyscallN(procIsWindowVisible.Addr(), w)
+			found[w] = processWindow{thread: uint32(thread), shows: shows != 0}
 			return 1
 		})
 	})
 )
 
-// processWindows lists the windows of this process that show, at their
-// top level, on the desktop of the calling thread, by the thread each is
-// of.
-func processWindows() map[uintptr]uint32 { return desktopWindows(0) }
+// processWindows lists the windows of this process at their top level,
+// shown or hidden, on the desktop of the calling thread.
+func processWindows() map[uintptr]processWindow { return desktopWindows(0) }
 
-// desktopWindows lists the windows of this process that show, at their
-// top level, on the desktop desk, by the thread each is of: on the
-// calling thread's for 0.
-func desktopWindows(desk uintptr) map[uintptr]uint32 {
+// desktopWindows lists the windows of this process at their top level,
+// shown or hidden, on the desktop desk: on the calling thread's for 0.
+func desktopWindows(desk uintptr) map[uintptr]processWindow {
 	processWindowsMu.Lock()
 	defer processWindowsMu.Unlock()
-	found = map[uintptr]uint32{}
+	found = map[uintptr]processWindow{}
 	if desk == 0 {
 		syscall.SyscallN(procEnumWindows.Addr(), processWindowsFound(), 0)
 	} else {
@@ -193,6 +198,41 @@ func (l *asioLoad) callPanel() (err error) {
 	}
 }
 
+// asioAppThreads are the threads of the process that had a window at the
+// top level, shown or hidden, as the first driver loaded in it: the app's
+// own, as MixMusic's has its hidden window from its start, which no
+// window of theirs is the panel's, though the app hid them all to the
+// tray as the driver loaded, and shows one again as the panel shows. No
+// driver's thread is among them: one, as ASIO4ALL's for its panel, may
+// outlive the driver that started it, and serve the next load of it.
+// Tests take them again (forgetAppThreads).
+var asioAppThreads struct {
+	sync.Mutex
+	set map[uint32]bool
+}
+
+// seeAppThreads keeps the threads of the process that have a window at the
+// top level, as the first driver loads, unless it kept them since.
+func seeAppThreads() {
+	asioAppThreads.Lock()
+	defer asioAppThreads.Unlock()
+	if asioAppThreads.set != nil {
+		return
+	}
+	set := map[uint32]bool{}
+	for _, w := range asioProcessWindows() {
+		set[w.thread] = true
+	}
+	asioAppThreads.set = set
+}
+
+// appThreads returns the app's threads, as seeAppThreads kept them.
+func appThreads() map[uint32]bool {
+	asioAppThreads.Lock()
+	defer asioAppThreads.Unlock()
+	return asioAppThreads.set
+}
+
 // seeBefore keeps the windows of the process that show as the panel
 // opens, and the threads they are of, on the apartment's thread, unless it
 // kept them since: they aren't the panel's, nor are those that show
@@ -204,8 +244,10 @@ func (l *asioLoad) seeBefore() {
 		return
 	}
 	l.panelBefore, l.panelThreads = map[uintptr]bool{}, map[uint32]bool{}
-	for w, thread := range asioProcessWindows() {
-		l.panelBefore[w], l.panelThreads[thread] = true, true
+	for w, pw := range asioProcessWindows() {
+		if pw.shows {
+			l.panelBefore[w], l.panelThreads[pw.thread] = true, true
+		}
 	}
 }
 
@@ -222,16 +264,17 @@ func (l *asioLoad) watching(grace time.Duration) {
 // watchPanel tells whether the panel may show, on the apartment's thread:
 // while a call of it hasn't returned, a window of the process that wasn't
 // there as it opened shows, on the apartment's thread or a thread that
-// showed none then, as a thread the driver starts for its panel, or its
-// grace lasts. Once none does, the panel lets go of the driver (unpanel),
+// showed none then and isn't the app's (asioAppThreads), as a thread the
+// driver starts for its panel, or its grace lasts. Once none does, the panel lets go of the driver (unpanel),
 // unless it's asked for again, whose call watches it once posted, and
 // watchPanel reports false.
 func (l *asioLoad) watchPanel() bool {
 	if l.apt.inPanel.Load() > 0 {
 		return true
 	}
-	for w, thread := range asioProcessWindows() {
-		if !l.panelBefore[w] && (thread == l.apt.thread || !l.panelThreads[thread]) {
+	app := appThreads()
+	for w, pw := range asioProcessWindows() {
+		if pw.shows && !l.panelBefore[w] && (pw.thread == l.apt.thread || !l.panelThreads[pw.thread] && !app[pw.thread]) {
 			return true
 		}
 	}

@@ -35,10 +35,10 @@ var (
 	procIsWindowVisible          = user32.NewProc("IsWindowVisible")
 )
 
-// asioPanelGrace is how long a panel whose call returned shows no window
-// of the apartment's thread before it's taken for closed: one that
-// another app of the driver's shows, or that the driver shows as a
-// message it posted comes.
+// asioPanelGrace is how long a panel whose call returned shows no new
+// window of the process before it's taken for closed: one that another
+// app of the driver's shows, or that the driver shows late, as a message
+// it posted comes.
 var asioPanelGrace = 2 * time.Second
 
 // asioProcessWindows lists the windows of this process that show, at
@@ -196,8 +196,9 @@ func (l *asioLoad) callPanel() (err error) {
 // seeBefore keeps the windows of the process that show as the panel
 // opens, and the threads they are of, on the apartment's thread, unless it
 // kept them since: they aren't the panel's, nor are those that show
-// later on their threads, as the app's own, as a mini player opened
-// meanwhile.
+// later on those threads, as the app's own, as a mini player opened
+// meanwhile, but on the apartment's own thread, where a new one is the
+// panel's (watchPanel).
 func (l *asioLoad) seeBefore() {
 	if l.panelBefore != nil {
 		return

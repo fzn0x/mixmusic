@@ -321,15 +321,15 @@ Class 1 the rate of the alt setting's endpoint once it's chosen, and
 sends 7 URBs of 4 ms, 224 packets at high speed or 28 at full speed,
 under the 256 a phone stalled at, all at once of silence first, then
 refilled from a ring of 80 ms, from a thread of their own at a raised
-priority. Each packet
-carries the frames of its share of the rate, its fraction carried to the
-next, or, for an asynchronous DAC, as many as its feedback endpoint asks
-for, in 10.14 or 16.16; one with no feedback endpoint plays at the
-nominal rate, as on Linux, where no alt setting that keeps the DAC's rate
-plays at that rate in samples that hold the track's, unless the DAC tells
-its rate by what it records, as implicit feedback, which the driver
-doesn't read yet: Android's mixer plays that one, and the output says
-why. The engine's
+priority. Each packet carries the frames of its share of the rate, its
+fraction carried to the next, or, for an asynchronous DAC, as many as its
+feedback endpoint asks for, in 10.14 or 16.16. One with no feedback
+endpoint plays at the nominal rate, as on Linux: at a rate, the driver
+takes an alt setting with feedback, or one the DAC follows, before such a
+one, first among those whose samples hold the track's, then among those
+that round them. A DAC that tells its rate by what it records, as
+implicit feedback, which the driver doesn't read yet, plays through
+Android's mixer, and the output says why. The engine's
 volume plays, times Android's media volume, which the volume buttons set
 and the output follows, gliding over 10 ms, so the sound is bit-perfect
 with both at full. Until the user answers, and where the driver can't

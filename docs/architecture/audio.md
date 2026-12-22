@@ -342,20 +342,23 @@
   does (`dacHold.choose`, with `usbaudio`'s `AltFor`, among the clock's
   rates on Class 2 and those each alt setting lists on Class 1, packets of
   1,023 bytes at most at full speed (`fitPackets`), and, at each rate, an
-  alt setting that keeps the DAC's rate, in any format that holds the
-  track's bits (`holdsBits`), before an asynchronous one with no feedback
-  endpoint, which `AltFor` takes last, played at the nominal rate
-  (`unfed`), then so in the formats that round them), says why where the DAC tells its
-  rate by implicit feedback, which the driver doesn't read yet and
-  Android's mixer plays (`ErrUSBImplicit`), says a DAC is in its
+  alt setting that keeps the DAC's rate, in any format, among those whose
+  samples hold the track's (`holdsTrack`), before an asynchronous one with
+  no feedback endpoint, which `AltFor` takes last, played at the nominal
+  rate (`unfed`), then so among those that round them), says why where the
+  DAC tells its rate by implicit feedback, which the driver doesn't read
+  yet and Android's mixer plays, where no other alt setting could play
+  stereo (`ErrUSBImplicit`, `toldImplicitly`), says a DAC is in its
   configuration of Class 3 (`Config.Class3`), or runs at super speed, and
   sets the clock in alt setting 0 on Class 2, or on Class 1 the rate of
   the alt setting's endpoint once it's chosen, 50 ms after, read back
   where the DAC tells it (`setEndpointRate`). Why it can't play a DAC at
   all, of implicit feedback or in a configuration of Class 3, it keeps for
-  the DAC's model, by its ID, idVendor and idProduct, while MixMusic runs,
-  so that a replug neither asks for it nor claims it (`never`). A failure
-  lets the DAC go at once, and tries it again
+  the DAC's model, by its ID, idVendor, idProduct and class, so that a
+  replug neither asks for it nor claims it (`never`), until MixMusic
+  restarts or a stream asks for something else, as with Exclusive mode
+  turned off and on (`letGo`). A failure lets the DAC go at once, and
+  tries it again
   three times, the last with shorter URBs (`fail`, `dacRetry`), counted
   from a stream that played well for 10 seconds (`proven`). `usbdac_stream.go` sends 7 URBs of 4
   ms, of silence first, then from a ring of what the stream packs, at the

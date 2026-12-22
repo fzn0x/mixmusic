@@ -65,7 +65,10 @@ type Played struct {
 // VolumeOnDevice is an output that plays the volume on its device while
 // it tells Played's DeviceVolume.
 type VolumeOnDevice interface {
-	// SetDeviceVolume sets the gain of the volume, from 0 to 1.
+	// SetDeviceVolume sets the gain of the volume, from 0 to 1: at each
+	// change, whether the device plays it now or not, as an output may
+	// have its device to itself only later, and opens it at that gain.
+	// It must not block.
 	SetDeviceVolume(gain float64)
 }
 
@@ -195,15 +198,16 @@ func (e *Engine) masterGain() float64 {
 func (e *Engine) volumeTo(gain float64) {
 	if !e.played.DeviceVolume {
 		e.master.target = gain
-		return
 	}
 	e.toDevice()
 }
 
-// toDevice gives the output that plays the volume on its device the
-// volume's gain. Under mu.
+// toDevice gives the output that can play the volume on its device the
+// volume's gain, before the device plays it too: one that gets its device
+// to itself while it plays would open it at the gain it was asked with,
+// louder than the volume is by then. Under mu.
 func (e *Engine) toDevice() {
-	if dv, ok := e.out.(VolumeOnDevice); ok && e.played.DeviceVolume {
+	if dv, ok := e.out.(VolumeOnDevice); ok {
 		dv.SetDeviceVolume(e.curve.Gain(e.vol))
 	}
 }

@@ -137,6 +137,8 @@ func (p phoneUSB) Allow(ctx context.Context, id string) error { return usbErrOf(
 
 func (p phoneUSB) Level() int { return p.u.Level() }
 
+func (p phoneUSB) Boot() int { return p.u.Boot() }
+
 func (p phoneUSB) MediaVolume() mediaVolume {
 	v := p.u.MediaVolume()
 	return mediaVolume{index: v.Index, max: v.Max, db: v.DB, hasDB: v.HasDB}

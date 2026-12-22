@@ -233,6 +233,10 @@ type USB interface {
 	// Level returns Android's API level (Build.VERSION.SDK_INT): 34 for
 	// Android 14, from which Android lists the formats of a DAC's mixer.
 	Level() int
+	// Boot returns how many times Android has started
+	// (Settings.Global.BOOT_COUNT), or 0 where it doesn't tell: the paths
+	// of DACs start again as it does.
+	Boot() int
 	// MediaVolume returns the media volume (STREAM_MUSIC) of the device
 	// Android plays music to now, which its volume buttons set: the
 	// driver plays at it, times MixMusic's own.

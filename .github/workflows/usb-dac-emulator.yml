@@ -8,9 +8,11 @@ name: USB DAC in the emulator
 # and the job's summary what each level sees: the kernel (the DAC's node
 # under /dev/bus/usb), and apps (Android's USB host feature, which an app
 # needs to ask for it). Then the drive (.github/scripts/usb-dac-drive.sh)
-# runs the usbfs package's TestEmulatorDAC as root over adb, which drives
-# the DAC through that node: it plays to it, gives it back to the kernel's
-# driver, sets its volume, and kills a program that holds it.
+# runs two tests as root over adb, which drive the DAC through that node.
+# The usbfs package's TestEmulatorDAC plays to it, gives it back to the
+# kernel's driver, sets its volume, and kills a program that holds it.
+# The output package's TestEmulatorDriver plays to it through MixMusic's
+# driver itself, as Exclusive mode does on a phone, and gives it back.
 # CI only: never an emulator on a maintainer's PC.
 on:
   workflow_dispatch:
@@ -45,15 +47,26 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      # The test needs no module but the standard library's.
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
-          cache: false
+      - run: bash .github/scripts/retry.sh 45 go mod download
       # A static binary for linux/amd64 runs on Android's x86_64 images as
       # it is.
       - name: The test that drives the DAC
         run: CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go test -c -o "$RUNNER_TEMP/usbfs.test" ./internal/audio/usbaudio/usbfs
+      # The output package builds for Android with the NDK's clang (cgo),
+      # as the app does, which the runner has with the SDK: a binary
+      # Android's linker runs from adb's shell.
+      - name: The test that plays through the driver
+        run: |
+          ndk="${ANDROID_NDK_LATEST_HOME:-${ANDROID_NDK_HOME:-}}"
+          if [ ! -d "$ndk" ]; then
+            echo "::error::The runner has no NDK"
+            exit 1
+          fi
+          CGO_ENABLED=1 CC="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android26-clang" GOOS=android GOARCH=amd64 \
+            go test -c -o "$RUNNER_TEMP/output.test" ./internal/audio/output
       # Android's emulator runs on KVM, which the runner has for root alone.
       - name: KVM
         run: |
@@ -76,4 +89,5 @@ jobs:
           disable-animations: true
           script: |
             bash .github/scripts/usb-dac-probe.sh
-            bash .github/scripts/usb-dac-drive.sh ${{ runner.temp }}/usbfs.test
+            bash .github/scripts/usb-dac-drive.sh ${{ runner.temp }}/usbfs.test TestEmulatorDAC
+            bash .github/scripts/usb-dac-drive.sh ${{ runner.temp }}/output.test TestEmulatorDriver

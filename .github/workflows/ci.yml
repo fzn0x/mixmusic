@@ -243,6 +243,11 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
+      # The Go job's, which compiles the same packages and saves it.
+      - uses: ./.github/actions/go-build-cache
+        with:
+          name: go
+          save: 'false'
       - name: Go's modules
         shell: bash
         run: bash .github/scripts/retry.sh 45 go mod download

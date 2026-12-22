@@ -8,6 +8,9 @@ inputs:
   name:
     description: The job's name in the cache's key.
     required: true
+  save:
+    description: Whether main saves it. A job that starts from another's cache doesn't.
+    default: 'true'
 runs:
   using: composite
   steps:
@@ -16,7 +19,7 @@ runs:
     # setup-go's cache is its own.
     - name: Restore it, and save it at the end
       id: main
-      if: github.ref == 'refs/heads/main' && runner.os != 'Windows'
+      if: github.ref == 'refs/heads/main' && inputs.save == 'true' && runner.os != 'Windows'
       uses: actions/cache@v6
       with:
         path: |
@@ -25,7 +28,7 @@ runs:
         key: go-build-${{ inputs.name }}-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum') }}
         restore-keys: go-build-${{ inputs.name }}-${{ runner.os }}-
     - name: Restore it
-      if: github.ref != 'refs/heads/main' && runner.os != 'Windows'
+      if: (github.ref != 'refs/heads/main' || inputs.save != 'true') && runner.os != 'Windows'
       uses: actions/cache/restore@v6
       with:
         path: |

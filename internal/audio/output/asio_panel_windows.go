@@ -243,29 +243,46 @@ func (l *asioLoad) unpanel() {
 
 // asioPanelHolds tells why a stream can't play on the driver of clsid
 // now: ErrASIOPanel while its panel's call holds its apartment's thread,
-// asioPanelWait after the stream asked, and ErrASIOBusy while another
-// driver's panel holds that of the driver another stream plays on, which
-// the stream would wait for.
+// asioPanelWait after the stream asked, and an ASIOPanelHeld while
+// another driver's panel holds that of the driver a stream played on,
+// whose slot the stream would wait for.
 func asioPanelHolds(clsid string) error {
-	holds := func() error {
+	// holds returns the CLSID of the other driver whose panel holds it,
+	// if one does, and the error.
+	holds := func() (other string, err error) {
 		asioLoadsMu.Lock()
 		defer asioLoadsMu.Unlock()
 		if l := asioLoads[clsid]; l != nil && l.apt.inPanel.Load() > 0 {
-			return ErrASIOPanel
+			return "", ErrASIOPanel
 		}
 		for _, l := range asioLoads {
 			if l.host != nil && l.apt.inPanel.Load() > 0 {
-				return ErrASIOBusy
+				return l.id, ErrASIOPanel
 			}
 		}
-		return nil
+		return "", nil
 	}
 	end := time.Now().Add(asioPanelWait)
 	for {
-		err := holds()
+		other, err := holds()
+		if err != nil && other != "" && !time.Now().Before(end) {
+			return &ASIOPanelHeld{Name: asioName(other)}
+		}
 		if err == nil || !time.Now().Before(end) {
 			return err
 		}
 		time.Sleep(5 * time.Millisecond)
 	}
+}
+
+// asioName returns the name of the driver of clsid, as the registry names
+// it: "" where it doesn't.
+func asioName(clsid string) string {
+	drivers, _ := listASIO()
+	for _, d := range drivers {
+		if d.ID == asioPrefix+clsid {
+			return d.Name
+		}
+	}
+	return ""
 }

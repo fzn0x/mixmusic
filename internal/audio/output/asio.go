@@ -129,6 +129,24 @@ func (e *ASIOOutputs) Error() string {
 // Is reports whether target is ErrASIOOutputs.
 func (e *ASIOOutputs) Is(target error) bool { return target == ErrASIOOutputs }
 
+// ASIOPanelHeld is why a stream plays on the default device in place of
+// an ASIO driver while the own settings of another, its control panel,
+// hold the thread of that driver, as a modal dialog does, on which a
+// stream played: drivers play for one stream at a time, and that stream
+// lets its driver go once they close. It is ErrASIOPanel.
+type ASIOPanelHeld struct {
+	// Name is the driver's whose settings show, as the registry names
+	// it: "" where it doesn't.
+	Name string
+}
+
+func (e *ASIOPanelHeld) Error() string {
+	return fmt.Sprintf("output: the own settings of the ASIO driver %q hold another", e.Name)
+}
+
+// Is reports whether target is ErrASIOPanel.
+func (e *ASIOPanelHeld) Is(target error) bool { return target == ErrASIOPanel }
+
 // asioPrefix starts the IDs of ASIO drivers, which Options.Device takes:
 // "asio:" and the CLSID of the driver's class, as
 // "asio:{232685C6-6548-49D8-846D-4141A3EF7560}".

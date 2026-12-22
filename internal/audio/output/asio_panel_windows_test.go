@@ -302,6 +302,41 @@ func TestASIOPanelAskedAgainAsItCloses(t *testing.T) {
 	checkClean(t, f, goroutines)
 }
 
+// TestASIOPanelHoldsAnother has a modal panel of the driver that played
+// hold its thread as its stream stops and another driver opens: that one
+// gives way for the panel, which holds the slot of the stream that
+// stopped, naming the driver whose settings show; once they close, it
+// gets past the panel and the slot, to its own load, which the fake
+// doesn't make (#928).
+func TestASIOPanelHoldsAnother(t *testing.T) {
+	callWait(t, 2*time.Second)
+	panelWait(t, 100*time.Millisecond)
+	f := newFakeASIO()
+	usePanel(t, f)
+	s, _, goroutines := openFake(t, f, "", 48000)
+	listASIO = func() ([]ASIODriver, error) {
+		return []ASIODriver{{Device: Device{ID: asioPrefix + fakeCLSID, Name: "Fake driver"}}}, nil
+	}
+	played(t, f, 4)
+	hold := make(chan struct{})
+	f.panelHold = hold
+	closed := openPanel(t)
+	s.Stop()
+	const other = "{00000000-0000-0000-0000-0000000000B2}"
+	h, err := openASIO(other, 0, 48000)
+	var held *ASIOPanelHeld
+	if h != nil || !errors.Is(err, ErrASIOPanel) || !errors.As(err, &held) || held.Name != "Fake driver" {
+		t.Errorf("another driver as the panel held the thread: host %v, %v", h != nil, err)
+	}
+	f.closePanel()
+	close(hold)
+	waitClosed(t, closed)
+	if h, err := openASIO(other, 0, 48000); h != nil || !errors.Is(err, ErrASIOMissing) {
+		t.Errorf("another driver once the panel closed: host %v, %v", h != nil, err)
+	}
+	checkClean(t, f, goroutines)
+}
+
 // TestASIOPanelNone opens the panel of a driver that has none, of one
 // whose init fails, and of one the registry has for 32-bit apps only: each
 // says why, and nothing stays loaded (#928).

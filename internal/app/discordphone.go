@@ -255,6 +255,8 @@ func (c *phonePresence) Close() error {
 	go func() {
 		defer close(done)
 		<-wait
+		// Again once the call in flight ended, which may have set it.
+		setPhoneDiscordMissing(false)
 		c.mu.Lock()
 		p := c.p
 		c.p = nil

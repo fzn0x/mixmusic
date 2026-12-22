@@ -867,6 +867,27 @@ func TestPhoneDiscordMissingEndsWithItsClient(t *testing.T) {
 	}
 }
 
+// TestPhoneDiscordMissingAfterItsClient keeps the note off once its client
+// closed, though a Set in flight then says the Discord app is missing, as
+// when the application's ID is corrected while a status goes (#1151).
+func TestPhoneDiscordMissingAfterItsClient(t *testing.T) {
+	f := &fakePhoneDiscord{err: discordphone.ErrNoDiscord}
+	onPhoneWithDiscord(t, f)
+	release := heldGate(t, &f.setGate, &f.mu)
+	act := discord.Activity{Type: discord.Listening, Details: "Let It Happen"}
+	c := newPhonePresence(phoneDiscordApp)
+	set := make(chan error, 1)
+	go func() { set <- c.SetActivity(context.Background(), act) }()
+	f.waitCalls(t, "set")
+	c.Close()
+	release()
+	<-set
+	f.waitCalls(t, "set", "close")
+	if PhoneDiscordMissing() {
+		t.Error("a Set in flight as its client closed brought the note back")
+	}
+}
+
 // TestPhonePresenceRefusedWaits leaves the module alone a minute after it
 // refused a status otherwise than for the Discord app, as the SDK refuses
 // one it finds wrong, where every report sent it again, and tells it once;

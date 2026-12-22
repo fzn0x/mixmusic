@@ -168,6 +168,10 @@ type Options struct {
 	// system's registry, in a build that plays through them: tests set it
 	// (asio.go).
 	ASIODrivers func() ([]output.ASIODriver, error)
+	// ASIOPanel, when set, has an ASIO driver show its own settings in
+	// place of the driver, as output.ASIOPanel does: tests set it
+	// (asio.go).
+	ASIOPanel func(id string) (closed <-chan struct{}, err error)
 	// OnBattery, when set, tells whether the computer runs on battery in
 	// place of the system: tests set it (power.go).
 	OnBattery func() bool

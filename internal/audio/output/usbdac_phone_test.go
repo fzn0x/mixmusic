@@ -1,0 +1,302 @@
+package output
+
+import (
+	"errors"
+	"fmt"
+	"testing"
+	"time"
+)
+
+// The streams of a phone that plays to a USB DAC through MixMusic's own
+// driver (#1209): a fake phone (phone_test.go) beside a fake DAC
+// (usbdac_fake_test.go).
+
+// dacPhone is a phone whose USB host has the fake DAC plugged in.
+type dacPhone struct {
+	*fakePhone
+	dacs *dacHolder
+}
+
+func (p dacPhone) dacHolder() *dacHolder { return p.dacs }
+
+// tinyOptions are those of an Exclusive stream on the fake DAC, of a track
+// of bits at rate.
+func (h *heard) tinyOptions(rate, bits int) Options {
+	o := h.options(rate, bits)
+	o.Device = "usb:Tiny DAC"
+	return o
+}
+
+// playBoth has the phone and the DAC play until stop closes.
+func playBoth(f *fakePhone, d *fakeDAC, stop chan struct{}) {
+	go playOn(f, stop)
+	go d.playing(stop, nil)
+}
+
+// stopBoth stops s while the phone and the DAC play on.
+func stopBoth(f *fakePhone, d *fakeDAC, s *phoneStream) {
+	stop := make(chan struct{})
+	playBoth(f, d, stop)
+	s.Stop()
+	close(stop)
+}
+
+// firstMode waits until the stream told its first Mode, as render plays
+// first, and returns it.
+func firstMode(t *testing.T, h *heard) Mode {
+	t.Helper()
+	var m Mode
+	waitUntil(t, "the first mode", func() bool {
+		var n int
+		m, n = h.last()
+		return n > 0
+	})
+	return m
+}
+
+// waitMode waits until the stream told a Mode for which ok holds.
+func waitMode(t *testing.T, h *heard, what string, ok func(Mode) bool) Mode {
+	t.Helper()
+	var m Mode
+	waitUntil(t, what, func() bool { m, _ = h.last(); return ok(m) })
+	return m
+}
+
+// TestPhoneStreamDAC plays a track of 24 bits at 96 kHz to a DAC Android
+// lists no format for, as before Android 14, through MixMusic's own
+// driver: it tells it has the DAC to itself, at MixMusic's volume, by USB
+// Audio Class 2, before render plays, packs render's samples into the
+// DAC's 24 bits in 4 bytes, and never opens the phone's output.
+func TestPhoneStreamDAC(t *testing.T) {
+	fastClock(t)
+	f := newFakePhone()
+	d := newFakeDAC(dacDescriptors(0x0200, alt24, alt16))
+	var h heard
+	s, err := openPhone(dacPhone{f, d.holder()}, h.tinyOptions(96000, 24), errPhoneInterrupted)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stop := make(chan struct{})
+	playBoth(f, d, stop)
+	waitDAC(t, d, "the DAC's URBs", func() bool { return len(d.sent) >= 8 })
+	close(stop)
+	want := Mode{Exclusive: true, Bits: 24, Rate: 96000, Channels: 2, USB: 2}
+	if m, _ := h.last(); !m.Equal(want) {
+		t.Errorf("told %+v, want %+v", m, want)
+	}
+	h.mu.Lock()
+	if h.early || fmt.Sprint(h.moves) != "[false]" {
+		t.Errorf("render before the mode %v, Moved %v; want after, [false]", h.early, h.moves)
+	}
+	h.mu.Unlock()
+	d.mu.Lock()
+	first := d.sent[0].packets[0]
+	for i, b := range []byte{0, 0, 0, 0x40, 0, 0, 0, 0x40, 0, 0, 0, 0xc0, 0, 0, 0, 0xc0, 0, 0, 0, 0x20, 0, 0, 0, 0x20} {
+		if first[i] != b {
+			t.Fatalf("byte %d is %#x, want %#x: render's samples in 24 bits, in the top of 4 bytes: % x", i, first[i], b, first[:24])
+		}
+	}
+	d.mu.Unlock()
+	if delay := s.Delay(); delay <= 0 {
+		t.Errorf("Delay() = %v, want what the ring and the URBs hold", delay)
+	}
+	stopBoth(f, d, s)
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.opens != 0 || f.deviceOpens != 0 {
+		t.Errorf("opened the phone %d times, Android's path %d; want neither", f.opens, f.deviceOpens)
+	}
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if d.events[len(d.events)-1] != "alt 0" || d.closes != 0 {
+		t.Errorf("set %v, closed %d times; want alt setting 0 last, the DAC held for the next stream", d.events, d.closes)
+	}
+}
+
+// TestPhoneStreamDACAsks plays through Android's mixer, and tells why,
+// while Android asks the user to allow MixMusic to use the DAC, on a phone
+// of Android 14 with no bit-perfect format for it; and to the DAC through
+// the driver once the user did.
+func TestPhoneStreamDACAsks(t *testing.T) {
+	fastClock(t)
+	f := newFakePhone()
+	f.usb = []usbDevice{{id: "usb:Tiny DAC", name: "Tiny DAC", formats: dac.formats[4:]}}
+	f.route = usbRoute{preferred: true, routed: true}
+	d := newFakeDAC(dacDescriptors(0x0200, alt24, alt16))
+	d.info.allowed, d.allowWait = false, make(chan struct{})
+	var h heard
+	s, err := openPhone(dacPhone{f, d.holder()}, h.tinyOptions(44100, 16), errPhoneInterrupted)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stopBoth(f, d, s)
+	if m := firstMode(t, &h); !m.Equal(Mode{Rate: 44100, Channels: 2, Shared: ErrUSBAsking}) {
+		t.Errorf("told %+v, want shared at 44100 Hz while Android asks", m)
+	}
+	f.mu.Lock()
+	if f.device != "usb:Tiny DAC" || f.format.rate != 44100 {
+		t.Errorf("plays on %q at %d Hz, want through Android's mixer to the DAC at 44100", f.device, f.format.rate)
+	}
+	f.mu.Unlock()
+	stop := make(chan struct{})
+	defer close(stop)
+	playBoth(f, d, stop)
+	close(d.allowWait)
+	m := waitMode(t, &h, "the DAC to itself", func(m Mode) bool { return m.Exclusive })
+	if want := (Mode{Exclusive: true, Bits: 16, Rate: 44100, Channels: 2, USB: 2}); !m.Equal(want) {
+		t.Errorf("told %+v once allowed, want %+v", m, want)
+	}
+	if asks, _, _ := d.counts(); !d.now().allowed || asks != 1 {
+		t.Errorf("asked %d times, allowed %v; want once, allowed", asks, d.now().allowed)
+	}
+}
+
+// TestPhoneStreamDACRefused plays on the phone, and tells that the user
+// didn't allow MixMusic to use the DAC, and asks no more, the next stream
+// neither, until the DAC is plugged in again.
+func TestPhoneStreamDACRefused(t *testing.T) {
+	fastClock(t)
+	f := newFakePhone()
+	d := newFakeDAC(dacDescriptors(0x0200, alt16))
+	d.info.allowed, d.allow = false, errNotAllowed
+	host := dacPhone{f, d.holder()}
+	var h heard
+	s, err := openPhone(host, h.tinyOptions(48000, 16), errPhoneInterrupted)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stop := make(chan struct{})
+	playBoth(f, d, stop)
+	m := waitMode(t, &h, "the refusal", func(m Mode) bool { return errors.Is(m.Shared, ErrUSBRefused) })
+	close(stop)
+	if m.Exclusive || m.Rate != 48000 {
+		t.Errorf("told %+v, want shared at 48000 Hz", m)
+	}
+	stopBoth(f, d, s)
+	h = heard{}
+	if s, err = openPhone(host, h.tinyOptions(48000, 16), errPhoneInterrupted); err != nil {
+		t.Fatal(err)
+	}
+	asks, opens, _ := d.counts()
+	if m := firstMode(t, &h); !errors.Is(m.Shared, ErrUSBRefused) || asks != 1 {
+		t.Errorf("the next stream told %+v, asked %d times; want refused, asked once", m, asks)
+	}
+	stopBoth(f, d, s)
+	if opens != 0 {
+		t.Errorf("opened the DAC %d times, want never", opens)
+	}
+}
+
+// TestPhoneStreamDACUnplugged plays on the phone, at the rate it played
+// at, once the DAC is unplugged, and lets it go, with no failure; and to
+// the DAC again once it's plugged in again, and allowed.
+func TestPhoneStreamDACUnplugged(t *testing.T) {
+	fastClock(t)
+	f := newFakePhone()
+	d := newFakeDAC(dacDescriptors(0x0200, alt24))
+	var h heard
+	o := h.tinyOptions(96000, 24)
+	o.Failed = func(err error) { t.Errorf("the stream failed: %v", err) }
+	s, err := openPhone(dacPhone{f, d.holder()}, o, errPhoneInterrupted)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stopBoth(f, d, s)
+	stop := make(chan struct{})
+	defer close(stop)
+	playBoth(f, d, stop)
+	waitDAC(t, d, "the DAC's URBs", func() bool { return len(d.sent) >= 4 })
+	d.unplug()
+	m := waitMode(t, &h, "the phone", func(m Mode) bool { return !m.Exclusive })
+	if want := (Mode{Rate: 96000, Channels: 2}); !m.Equal(want) {
+		t.Errorf("told %+v once unplugged, want %+v", m, want)
+	}
+	waitDAC(t, d, "the DAC let go", func() bool { return d.closes == 1 })
+	d.plugIn("/dev/bus/usb/001/007", true)
+	waitMode(t, &h, "the DAC again", func(m Mode) bool { return m.Exclusive })
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if fmt.Sprint(h.moves) != "[false true false]" {
+		t.Errorf("Moved told %v, want [false true false]", h.moves)
+	}
+}
+
+// TestPhoneStreamBitPerfectWins plays to a DAC that Android has a
+// bit-perfect format for through Android (#1198), not the driver, which
+// opens nothing and asks nothing.
+func TestPhoneStreamBitPerfectWins(t *testing.T) {
+	f := newFakePhone()
+	f.usb = []usbDevice{{id: "usb:Tiny DAC", name: "Tiny DAC", formats: dac.formats}}
+	f.route = usbRoute{preferred: true, bitPerfect: true, routed: true}
+	d := newFakeDAC(dacDescriptors(0x0200, alt24))
+	d.info.allowed = false
+	var h heard
+	s, err := openPhone(dacPhone{f, d.holder()}, h.tinyOptions(96000, 24), errPhoneInterrupted)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stopBoth(f, d, s)
+	want := Mode{Exclusive: true, Bits: 24, Rate: 96000, Channels: 2, DeviceVolume: true}
+	if m := firstMode(t, &h); !m.Equal(want) {
+		t.Errorf("told %+v, want %+v", m, want)
+	}
+	if asks, opens, _ := d.counts(); opens != 0 || asks != 0 {
+		t.Errorf("the driver opened the DAC %d times, asked %d; want neither", opens, asks)
+	}
+}
+
+// TestPhoneStreamDACFails plays on the phone where the driver can't play
+// to the DAC, as for a clock that takes none of the rates, tells why,
+// lets the DAC go at once, and tries no more.
+func TestPhoneStreamDACFails(t *testing.T) {
+	fastClock(t)
+	f := newFakePhone()
+	d := newFakeDAC(dacDescriptors(0x0200, alt16))
+	d.ranges = ratesOf(8000)
+	var h heard
+	s, err := openPhone(dacPhone{f, d.holder()}, h.tinyOptions(44100, 16), errPhoneInterrupted)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stopBoth(f, d, s)
+	if m := firstMode(t, &h); m.Exclusive || !errors.Is(m.Shared, ErrExclusiveFormat) || m.Rate != 44100 {
+		t.Errorf("told %+v, want shared at 44100 Hz, as no format", m)
+	}
+	stop := make(chan struct{})
+	playBoth(f, d, stop)
+	time.Sleep(checkInterval + 200*time.Millisecond)
+	close(stop)
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if d.closes != 1 || d.opens != 1 {
+		t.Errorf("opened the DAC %d times, closed %d; want once each", d.opens, d.closes)
+	}
+}
+
+// TestPhoneStreamLetsDACGo has the driver let the DAC it holds go at once
+// as a stream that asks for something else opens: here one with exclusive
+// mode off.
+func TestPhoneStreamLetsDACGo(t *testing.T) {
+	fastClock(t)
+	f := newFakePhone()
+	d := newFakeDAC(dacDescriptors(0x0200, alt16))
+	host := dacPhone{f, d.holder()}
+	var h heard
+	s, err := openPhone(host, h.tinyOptions(48000, 16), errPhoneInterrupted)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stopBoth(f, d, s)
+	if _, _, closes := d.counts(); closes != 0 {
+		t.Fatalf("closed the DAC %d times as the stream stopped, want it held", closes)
+	}
+	o := h.tinyOptions(48000, 16)
+	o.Exclusive = false
+	if s, err = openPhone(host, o, errPhoneInterrupted); err != nil {
+		t.Fatal(err)
+	}
+	defer stopBoth(f, d, s)
+	if _, _, closes := d.counts(); closes != 1 {
+		t.Errorf("closed the DAC %d times, want once, as the shared stream opened", closes)
+	}
+}

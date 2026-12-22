@@ -3,18 +3,22 @@
 package output
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"sync"
+	"syscall"
 
+	"github.com/fzn0x/mixmusic/internal/audio/usbaudio/usbfs"
 	"github.com/fzn0x/mixmusic/internal/phoneaudio"
 )
 
 // On phones and tablets a Stream plays through MixMusic's own native
 // module, internal/phoneaudio: an AVAudioEngine on iOS and iPadOS, an
 // AudioTrack on Android (phone.go), which plays to a USB DAC bit-perfect
-// on Android 14 and later (#1198). The simulators and emulators of
-// computers are amd64 too.
+// on Android 14 and later (#1198), and MixMusic's own driver elsewhere
+// (#1209, usbdac.go), which reaches Android's USB host through the
+// module's USB. The simulators and emulators of computers are amd64 too.
 
 // Stream plays audio on the phone.
 type Stream = phoneStream
@@ -45,15 +49,15 @@ func Open(o Options) (*Stream, error) {
 
 // Devices returns the phone itself, which the system routes to the
 // speaker, headphones, Bluetooth or AirPlay, as its user chooses there,
-// and on Android 14 and later the USB audio devices plugged in, which a
-// stream plays to bit-perfect.
+// and on Android the USB DACs plugged in, which a stream plays to
+// bit-perfect: through Android 14 and later, or MixMusic's own driver.
 func Devices() ([]Device, error) {
 	out, err := phoneaudio.NewOutput()
 	if err != nil {
 		return phoneDevices(nil), nil
 	}
 	defer out.Close()
-	return phoneDevices(phoneOutput{out}.Devices()), nil
+	return phoneDevices(mergeDACs(phoneOutput{out}.Devices(), dacs().list())), nil
 }
 
 // WatchDevices calls changed, on the main thread, each time an audio
@@ -101,4 +105,78 @@ func gone(err error) error {
 		return fmt.Errorf("%w: %w", errDeviceGone, err)
 	}
 	return err
+}
+
+func (p phoneOutput) dacHolder() *dacHolder { return dacs() }
+
+// dacs are the DACs MixMusic's own driver plays to (#1209), through
+// Android's USB host: nil where the module has no USB, as on iOS.
+var dacs = sync.OnceValue(func() *dacHolder {
+	u, err := phoneaudio.NewUSB()
+	if err != nil {
+		return nil
+	}
+	return newDACHolder(phoneUSB{u})
+})
+
+// phoneUSB is internal/phoneaudio's USB, as a usbHost.
+type phoneUSB struct{ u phoneaudio.USB }
+
+func (p phoneUSB) DACs() []dacInfo {
+	var out []dacInfo
+	for _, d := range p.u.Devices() {
+		out = append(out, dacInfo{id: d.ID, name: d.Name, path: d.Path, version: d.Version, allowed: d.Allowed})
+	}
+	return out
+}
+
+func (p phoneUSB) Allow(ctx context.Context, id string) error { return usbErrOf(p.u.Allow(ctx, id)) }
+
+func (p phoneUSB) Open(id string) (dacLink, error) {
+	c, err := p.u.Open(id)
+	if err != nil {
+		return nil, usbErrOf(err)
+	}
+	return phoneDAC{c}, nil
+}
+
+// usbErrOf wraps ErrUSBRefused in phoneaudio's ErrUSBRefused, and
+// errDeviceGone in its ErrGone.
+func usbErrOf(err error) error {
+	switch {
+	case errors.Is(err, phoneaudio.ErrUSBRefused):
+		return fmt.Errorf("%w: %w", ErrUSBRefused, err)
+	case errors.Is(err, phoneaudio.ErrGone):
+		return fmt.Errorf("%w: %w", errDeviceGone, err)
+	}
+	return err
+}
+
+// phoneDAC is a DAC internal/phoneaudio's USB opened, whose file
+// descriptor usbfs sends its packets through.
+type phoneDAC struct{ c phoneaudio.USBConnection }
+
+func (d phoneDAC) Descriptors() ([]byte, error) { return readDescriptors(d.c.FD()) }
+
+func (d phoneDAC) Bus(c usbfs.Config) (usbBus, error) {
+	dev, err := usbfs.Open(d.c.FD(), c)
+	if err != nil {
+		return nil, err
+	}
+	return dev, nil
+}
+
+func (d phoneDAC) Close() error { return d.c.Close() }
+
+// readDescriptors reads the descriptors of the usbfs device of fd, as
+// Linux keeps them for it: its device descriptor, then each
+// configuration's, wTotalLength bytes each, into zeroed memory, from the
+// start, whatever the file's offset.
+func readDescriptors(fd int) ([]byte, error) {
+	buf := make([]byte, 64<<10)
+	n, err := syscall.Pread(fd, buf, 0)
+	if err != nil {
+		return nil, fmt.Errorf("usbfs: read: %w", err)
+	}
+	return buf[:n], nil
 }

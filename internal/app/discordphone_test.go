@@ -148,8 +148,8 @@ func phoneDesktop(change func(d *settings.Desktop)) settings.Desktop {
 }
 
 // TestPhoneWithoutDiscordModule tells Discord nothing from a phone whose
-// build has no discordphone module, as every build has until Android's
-// implementation lands (#1151): presence makes no client, and PhoneDiscord,
+// build has no discordphone module, as every build has but Android's with
+// Discord's Social SDK (#1151): presence makes no client, and PhoneDiscord,
 // which shows the Settings' rows, is false. The module itself says so on
 // this computer, and a computer never asks it.
 func TestPhoneWithoutDiscordModule(t *testing.T) {

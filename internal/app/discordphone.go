@@ -16,10 +16,10 @@ import (
 // The Discord status of a phone or a tablet (#1151): discordphone's native
 // module sets it through Discord's Social SDK, where a computer's goes over
 // the Discord app's IPC (presence.go), and presence tells it the same
-// activity. The module has no implementation yet: PhoneDiscord is false,
-// a phone's Settings show no Discord rows, and presence tells Discord
-// nothing, as before. A TV shows none in any case, as there's no Discord
-// app for TVs (presence.tv, and the root's tvBuild).
+// activity. Only Android builds that have the SDK have its implementation:
+// elsewhere PhoneDiscord is false, a phone's Settings show no Discord rows,
+// and presence tells Discord nothing. A TV shows none in any case, as
+// there's no Discord app for TVs (presence.tv, and the root's tvBuild).
 
 // newPhoneDiscord makes the module's Presence, or errors.ErrUnsupported
 // where the build has no implementation of it. Tests set it.

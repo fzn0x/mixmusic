@@ -3,14 +3,14 @@
 // MixMusic's own over Discord's Social SDK, where package discord does it
 // on a computer over the Discord app's IPC.
 //
-// The module has no implementation yet: NewPresence returns
-// errors.ErrUnsupported on every platform, and a phone shows no Discord
-// rows and tells Discord nothing. Android's comes next, in kotlin/, with a
-// small C shim over the SDK's C API, linked only into builds that have the
-// SDK: Discord's terms let the SDK ship inside the app, not in the
-// repository, and builds without it keep this answer. On iOS the SDK sets
-// a status only once the user links their Discord account, which Presence
-// will take then.
+// Android's implementation is in kotlin/, with a small C shim over the
+// SDK's C API, which only builds that have the SDK take: Discord's terms
+// let the SDK ship inside the app, not in the repository, so a build takes
+// it where MIXMUSIC_DISCORD_SDK names an unzipped copy
+// (kotlin/build.gradle.kts). Elsewhere, and in the TV build, NewPresence
+// returns errors.ErrUnsupported, and a phone shows no Discord rows and
+// tells Discord nothing. On iOS the SDK sets a status only once the user
+// links their Discord account, which Presence will take then.
 //
 // MyGo's native modules are experimental: a release of MyGo may change what
 // it generates here, discordphone_native.go and the files named .mygo.,

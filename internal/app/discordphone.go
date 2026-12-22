@@ -174,7 +174,11 @@ func (s *Accounts) LinkDiscord(ctx context.Context) (string, error) {
 	case errors.Is(err, discordphone.ErrCanceled):
 		return "", ErrDiscordLinkCanceled
 	case err != nil && ctx.Err() != nil:
-		return "", ctx.Err() // cancelled, or given up on
+		// Cancelled, or given up on, which Go may tell as the module
+		// links all the same: the account is read again beside the
+		// caller.
+		go readPhoneAccount(phoneAccountGen())
+		return "", ctx.Err()
 	case err != nil:
 		reason := err.Error()
 		return "", wordedLater("Discord didn't link the account: "+reason, func() string { return locales.DiscordLinkFailed(reason) }, err)

@@ -1241,6 +1241,9 @@ type fakePhoneAccount struct {
 	linkTo string // the account Link links
 	err    error  // what Link and Unlink return
 	calls  []string
+	// linkWaits has Link wait for its context's end, and link linkTo all
+	// the same, as the module may as Go gives up on the call.
+	linkWaits bool
 }
 
 func (f *fakePhoneAccount) App() (string, error) { return f.app, nil }
@@ -1252,10 +1255,20 @@ func (f *fakePhoneAccount) Linked() (string, error) {
 	return f.name, nil
 }
 
-func (f *fakePhoneAccount) Link(context.Context) (string, error) {
+func (f *fakePhoneAccount) Link(ctx context.Context) (string, error) {
+	f.mu.Lock()
+	waits := f.linkWaits
+	f.mu.Unlock()
+	if waits {
+		<-ctx.Done()
+	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.calls = append(f.calls, "link")
+	if waits {
+		f.name = f.linkTo
+		return "", ctx.Err()
+	}
 	if f.err != nil {
 		return "", f.err
 	}
@@ -1505,4 +1518,19 @@ func TestPhoneNotLinkedAfterLink(t *testing.T) {
 		t.Errorf("the next Set = %v", err)
 	}
 	f.waitCalls(t, "set", "set")
+}
+
+// TestLinkDiscordGivenUp returns the context's error as it is once the
+// link was cancelled or given up on, and reads the account again beside
+// the caller, as the module may have linked it all the same (#1151).
+func TestLinkDiscordGivenUp(t *testing.T) {
+	a := &fakePhoneAccount{app: "234567890123456789", linkTo: "ada", linkWaits: true}
+	onIPhoneWithDiscord(t, &fakePhoneDiscord{}, a)
+	waitPhoneAccount(t, "")
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := (&Accounts{a: &App{}}).LinkDiscord(ctx); err != context.Canceled {
+		t.Fatalf("a cancelled link returned %#v", err)
+	}
+	waitPhoneAccount(t, "ada")
 }

@@ -38,6 +38,9 @@ const (
 	feedbackTime = 4 * time.Millisecond
 	// dacAhead is what the ring holds, written and not sent yet.
 	dacAhead = 80 * time.Millisecond
+	// shortTime is a URB's packets on a DAC's last try (dacHolder's
+	// lastTry): 1 ms, 8 packets at high speed.
+	shortTime = time.Millisecond
 	// stopWait is how long close waits for the URBs to come back once the
 	// DAC's interface is in alt setting 0.
 	stopWait = time.Second
@@ -113,10 +116,11 @@ func packetsIn(d time.Duration, period int, s usbaudio.Speed) int {
 }
 
 // playDAC starts the driver's stream on x, for a track of bits at rate,
-// as x.choose picks how, and returns it, with how it plays. The DAC's
-// clock is set with its interface in alt setting 0, then its alt setting
-// is chosen; its URBs go once the ring is full first.
-func playDAC(x *dacHold, rate, bits int) (*dacStream, Mode, error) {
+// as x.choose picks how, and returns it, with how it plays: in URBs of
+// shortTime where short. The DAC's clock is set with its interface in alt
+// setting 0, then its alt setting is chosen; its URBs go once the ring is
+// full first.
+func playDAC(x *dacHold, rate, bits int, short bool) (*dacStream, Mode, error) {
 	c, err := x.choose(rate, bits)
 	if err != nil {
 		return nil, Mode{}, err
@@ -129,7 +133,11 @@ func playDAC(x *dacHold, rate, bits int) (*dacStream, Mode, error) {
 		return nil, Mode{}, err
 	}
 	ep := c.alt.Endpoint
-	per := min(packetsIn(urbTime, ep.Period(), x.speed), maxPackets/dataURBs)
+	each := urbTime
+	if short {
+		each = shortTime
+	}
+	per := min(packetsIn(each, ep.Period(), x.speed), maxPackets/dataURBs)
 	most := ep.Bytes(x.speed)
 	cfg := usbfs.Config{URBs: dataURBs, Packets: per, Bytes: per * most}
 	fbPer, fbBytes := 0, 0

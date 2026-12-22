@@ -218,14 +218,12 @@ type phoneStream struct {
 	// none (#1209). The stream's goroutine's, but for openPhone's first
 	// open: dac is the driver's stream while the stream plays through it,
 	// to the DAC of hold; waiting is set while the stream plays through
-	// Android until the user allows MixMusic to use the DAC; dacFailed is
-	// why the driver couldn't play to the DAC, which it doesn't try again
-	// until the DAC is plugged in again.
-	dacs      *dacHolder
-	dac       *dacStream
-	hold      *dacHold
-	waiting   bool
-	dacFailed error
+	// Android until the user allows MixMusic to use the DAC, or until the
+	// driver tries it again after it failed.
+	dacs    *dacHolder
+	dac     *dacStream
+	hold    *dacHold
+	waiting bool
 	// rate is the rate it plays at, which Delay reads.
 	rate     atomic.Int64
 	stopping atomic.Bool
@@ -251,13 +249,13 @@ func openPhone(host phoneHost, o Options, interrupted error) (*phoneStream, erro
 		s.dacs.letGo()
 	}
 	if err := s.open(); err != nil {
-		s.closeDAC(false)
+		s.closeDAC(false, nil)
 		host.Close()
 		return nil, err
 	}
 	go func() {
 		err := s.run()
-		s.closeDAC(false)
+		s.closeDAC(false, nil)
 		s.host.Close()
 		close(s.done)
 		// A write that fails once Stop asked for the end ends the stream
@@ -326,7 +324,7 @@ func (s *phoneStream) openDevice(d usbDevice) error {
 			s.away = true
 			return s.openPhone(s.asked, nil)
 		}
-		why, s.waiting = err, errors.Is(err, ErrUSBAsking)
+		why, s.waiting = err, waits(err)
 	}
 	if !ok || d.android == "" {
 		return s.openPhone(s.asked, cmp.Or(why, ErrExclusiveFormat))
@@ -371,24 +369,21 @@ func (s *phoneStream) openDevice(d usbDevice) error {
 // stream, as it plays the track best (playDAC), and tells how: to itself,
 // at MixMusic's volume. It returns why it can't: ErrUSBAsking while
 // Android asks the user to allow MixMusic to use d, ErrUSBRefused once the
-// user didn't, an error that wraps errDeviceGone once it's unplugged, or
-// why the driver failed, which it then doesn't try again until d is
-// plugged in again.
+// user didn't, an error that wraps errDeviceGone once it's unplugged, a
+// *dacRetry while the driver waits to try it again after a failure, or
+// why it failed for good, until d is plugged in again.
 func (s *phoneStream) openDAC(d dacInfo) error {
-	if s.dacFailed != nil {
-		return s.dacFailed
-	}
 	h, err := s.dacs.take(d)
 	if err != nil {
 		return err
 	}
-	ds, m, err := playDAC(h, s.asked, s.bits)
-	if err != nil {
+	ds, m, err := playDAC(h, s.asked, s.bits, s.dacs.lastTry(d))
+	switch {
+	case errors.Is(err, errDeviceGone):
 		s.dacs.drop(h)
-		if !errors.Is(err, errDeviceGone) {
-			s.dacFailed = err
-		}
 		return err
+	case err != nil:
+		return s.dacs.fail(h, err)
 	}
 	s.dac, s.hold = ds, h
 	s.onDevice, s.declined, s.waiting = true, false, false
@@ -399,18 +394,36 @@ func (s *phoneStream) openDAC(d dacInfo) error {
 }
 
 // closeDAC stops the driver's stream, if it plays, and gives its DAC back
-// to the driver, which holds it a while for the next stream; or lets the
-// DAC go at once where it's gone, or its stream failed to stop.
-func (s *phoneStream) closeDAC(gone bool) {
+// to the driver, which holds it a while for the next stream. Where it
+// failed for failed, or failed to stop, the driver lets the DAC go at
+// once, and tries it again a while after (dacHolder's fail), and closeDAC
+// returns why it doesn't play to it now; where it's gone, at once too.
+func (s *phoneStream) closeDAC(gone bool, failed error) error {
 	if s.dac == nil {
-		return
+		return nil
 	}
-	if err := s.dac.close(); err != nil || gone {
-		s.dacs.drop(s.hold)
-	} else {
-		s.dacs.give(s.hold)
-	}
+	ds, h := s.dac, s.hold
 	s.dac, s.hold, s.onDevice = nil, nil, false
+	err := ds.close()
+	switch {
+	case gone:
+		s.dacs.drop(h)
+	case failed != nil:
+		return s.dacs.fail(h, failed)
+	case err != nil:
+		return s.dacs.fail(h, err)
+	default:
+		s.dacs.give(h)
+	}
+	return nil
+}
+
+// waits reports whether a stream whose DAC the driver doesn't play to,
+// for err, plays to it later: once the user answers Android, or once the
+// driver tries it again.
+func waits(err error) bool {
+	var r *dacRetry
+	return errors.Is(err, ErrUSBAsking) || errors.As(err, &r)
 }
 
 // tell has the stream tell m before render plays next, where it asks for
@@ -489,12 +502,14 @@ func (s *phoneStream) write(b []byte) error {
 			return nil
 		}
 		gone := errors.Is(err, errDeviceGone)
-		s.closeDAC(gone)
-		s.away, s.next = gone, time.Now().Add(checkInterval)
 		var why error
 		if !gone {
 			why = fmt.Errorf("output: MixMusic's driver stopped playing to the device: %w", err)
-			s.dacFailed = why
+		}
+		why = s.closeDAC(gone, why)
+		s.away, s.waiting, s.next = gone, waits(why), time.Now().Add(checkInterval)
+		if r := (*dacRetry)(nil); errors.As(why, &r) && r.at.Before(s.next) {
+			s.next = r.at
 		}
 		if err := s.openPhone(int(s.rate.Load()), why); err != nil {
 			return fmt.Errorf("output: the phone's audio output didn't open: %w", err)
@@ -537,10 +552,6 @@ func (s *phoneStream) check() error {
 	case !there || !s.exclusive:
 		return nil
 	case !s.onDevice && back, s.onDevice && s.declined && !now.Before(s.retry):
-		if back {
-			// Plugged in again: the driver tries it again.
-			s.dacFailed = nil
-		}
 		s.host.Close()
 		if err := s.openDevice(d); err != nil {
 			return fmt.Errorf("output: the phone's audio output didn't open: %w", err)
@@ -555,11 +566,15 @@ func (s *phoneStream) check() error {
 			if err := s.openDevice(d); err != nil {
 				return fmt.Errorf("output: the phone's audio output didn't open: %w", err)
 			}
-		case !errors.Is(err, ErrUSBAsking):
+		case !waits(err):
 			s.waiting = false
 			m := s.last
 			m.Shared = err
 			s.tell(m)
+		}
+		if at := s.dacs.retryAt(*d.dac); !at.IsZero() && at.Before(s.next) {
+			// The try again comes before the next check.
+			s.next = at
 		}
 	}
 	return nil

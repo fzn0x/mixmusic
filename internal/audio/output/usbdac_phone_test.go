@@ -3,8 +3,11 @@ package output
 import (
 	"errors"
 	"fmt"
+	"strings"
 	"testing"
 	"time"
+
+	"github.com/fzn0x/mixmusic/internal/audio/usbaudio/usbfs"
 )
 
 // The streams of a phone that plays to a USB DAC through MixMusic's own
@@ -219,6 +222,50 @@ func TestPhoneStreamDACUnplugged(t *testing.T) {
 	defer h.mu.Unlock()
 	if fmt.Sprint(h.moves) != "[false true false]" {
 		t.Errorf("Moved told %v, want [false true false]", h.moves)
+	}
+}
+
+// TestPhoneStreamDACRetries lets a DAC whose URBs never come back go at
+// once, plays through Android, and tries it again after a while, three
+// times, the last with URBs of 1 ms; then plays through Android, and tells
+// why, until the DAC is plugged in again.
+func TestPhoneStreamDACRetries(t *testing.T) {
+	fastClock(t)
+	defer func(was time.Duration, waits []time.Duration) { stallTime, retryWaits = was, waits }(stallTime, retryWaits)
+	stallTime, retryWaits = 20*time.Millisecond, []time.Duration{time.Millisecond, time.Millisecond, time.Millisecond}
+	f := newFakePhone()
+	d := newFakeDAC(dacDescriptors(0x0200, alt16))
+	var h heard
+	o := h.tinyOptions(48000, 16)
+	o.Failed = func(err error) { t.Errorf("the stream failed: %v", err) }
+	s, err := openPhone(dacPhone{f, d.holder()}, o, errPhoneInterrupted)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stop := make(chan struct{})
+	go playOn(f, stop)
+	// The DAC never plays: each try stalls.
+	waitDAC(t, d, "the first let go", func() bool { return d.closes == 1 })
+	m := waitMode(t, &h, "the driver given up", func(m Mode) bool {
+		var r *dacRetry
+		return !m.Exclusive && m.Shared != nil && !errors.As(m.Shared, &r) && m.Rate == 48000
+	})
+	if !strings.Contains(m.Shared.Error(), "took no samples") {
+		t.Errorf("told %v, want why the driver stopped", m.Shared)
+	}
+	time.Sleep(50 * time.Millisecond)
+	close(stop)
+	defer stopBoth(f, d, s)
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	var data []usbfs.Config
+	for _, b := range d.buses {
+		if b.cfg.URBs > 1 {
+			data = append(data, b.cfg)
+		}
+	}
+	if d.opens != 4 || d.closes != 4 || len(data) != 4 || data[2].Packets != 32 || data[3].Packets != 8 {
+		t.Errorf("opened %d times, closed %d, URBs %+v; want 4 tries, each let go, the last of 8 packets", d.opens, d.closes, data)
 	}
 }
 

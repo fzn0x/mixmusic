@@ -53,7 +53,7 @@ func TestDACChoose(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			d := newFakeDAC(dacDescriptors(0x0200, alt24, alt16, alt32))
 			_, x := held(t, d)
-			ds, m, err := playDAC(x, c.rate, c.bits)
+			ds, m, err := playDAC(x, c.rate, c.bits, false)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -81,7 +81,7 @@ func TestDACRangeOnce(t *testing.T) {
 	d := newFakeDAC(dacDescriptors(0x0200, alt24, alt16))
 	_, x := held(t, d)
 	for _, rate := range []int{44100, 96000} {
-		ds, _, err := playDAC(x, rate, 24)
+		ds, _, err := playDAC(x, rate, 24, false)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -109,7 +109,7 @@ func TestDACNoFormat(t *testing.T) {
 	d := newFakeDAC(dacDescriptors(0x0200, alt24))
 	d.ranges = ratesOf(8000)
 	_, x := held(t, d)
-	if _, _, err := playDAC(x, 44100, 16); !errors.Is(err, ErrExclusiveFormat) {
+	if _, _, err := playDAC(x, 44100, 16, false); !errors.Is(err, ErrExclusiveFormat) {
 		t.Errorf("a clock of 8 kHz alone: %v, want ErrExclusiveFormat", err)
 	}
 	v1 := dacDescriptors(0x0200, alt24)
@@ -123,7 +123,7 @@ func TestDACNoFormat(t *testing.T) {
 	}
 	d = newFakeDAC(v1)
 	_, x = held(t, d)
-	if _, _, err := playDAC(x, 44100, 16); err == nil || errors.Is(err, ErrExclusiveFormat) || !bytes.Contains([]byte(err.Error()), []byte("Class 1")) {
+	if _, _, err := playDAC(x, 44100, 16, false); err == nil || errors.Is(err, ErrExclusiveFormat) || !bytes.Contains([]byte(err.Error()), []byte("Class 1")) {
 		t.Errorf("USB Audio Class 1: %v, want why the driver doesn't play it", err)
 	}
 	// Class 3: the same interfaces of its protocol, which usbaudio doesn't
@@ -132,7 +132,7 @@ func TestDACNoFormat(t *testing.T) {
 	v3 = bytes.ReplaceAll(v3, []byte{1, 2, 0x20}, []byte{1, 2, 0x30})
 	d = newFakeDAC(v3)
 	_, x = held(t, d)
-	if _, _, err := playDAC(x, 44100, 16); err == nil || errors.Is(err, ErrExclusiveFormat) || !bytes.Contains([]byte(err.Error()), []byte("Class 3")) {
+	if _, _, err := playDAC(x, 44100, 16, false); err == nil || errors.Is(err, ErrExclusiveFormat) || !bytes.Contains([]byte(err.Error()), []byte("Class 3")) {
 		t.Errorf("USB Audio Class 3: %v, want why the driver doesn't play it", err)
 	}
 }
@@ -165,7 +165,7 @@ func TestDACSpeed(t *testing.T) {
 			if x.speed != c.want {
 				t.Errorf("speed %v, want %v", x.speed, c.want)
 			}
-			ds, _, err := playDAC(x, 48000, 16)
+			ds, _, err := playDAC(x, 48000, 16, false)
 			if ds != nil {
 				defer ds.close()
 			}
@@ -242,7 +242,7 @@ func TestDACPacketsAdaptive(t *testing.T) {
 	fastClock(t)
 	d := newFakeDAC(dacDescriptors(0x0200, alt16))
 	h, x := held(t, d)
-	ds, _, err := playDAC(x, 44100, 16)
+	ds, _, err := playDAC(x, 44100, 16, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -305,7 +305,7 @@ func TestDACFeedback(t *testing.T) {
 			async.async = true
 			d := newFakeDAC(dacDescriptors(0x0200, async))
 			_, x := held(t, d)
-			ds, _, err := playDAC(x, 48000, 24)
+			ds, _, err := playDAC(x, 48000, 24, false)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -347,7 +347,7 @@ func TestDACNoFeedback(t *testing.T) {
 	async.async, async.noFeedback = true, true
 	d := newFakeDAC(dacDescriptors(0x0200, async))
 	_, x := held(t, d)
-	ds, _, err := playDAC(x, 48000, 16)
+	ds, _, err := playDAC(x, 48000, 16, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -370,7 +370,7 @@ func TestDACUnderrun(t *testing.T) {
 	fastClock(t)
 	d := newFakeDAC(dacDescriptors(0x0200, alt16))
 	_, x := held(t, d)
-	ds, _, err := playDAC(x, 48000, 16)
+	ds, _, err := playDAC(x, 48000, 16, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -415,7 +415,7 @@ func TestDACStall(t *testing.T) {
 	stallTime = 20 * time.Millisecond
 	d := newFakeDAC(dacDescriptors(0x0200, alt16))
 	_, x := held(t, d)
-	ds, _, err := playDAC(x, 48000, 16)
+	ds, _, err := playDAC(x, 48000, 16, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -445,7 +445,7 @@ func TestDACNothingThrough(t *testing.T) {
 			d := newFakeDAC(dacDescriptors(0x0200, alt16))
 			d.lossy = c.lossy
 			_, x := held(t, d)
-			ds, _, err := playDAC(x, 48000, 16)
+			ds, _, err := playDAC(x, 48000, 16, false)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -476,7 +476,7 @@ func TestDACUnplugged(t *testing.T) {
 	fastClock(t)
 	d := newFakeDAC(dacDescriptors(0x0200, alt16))
 	_, x := held(t, d)
-	ds, _, err := playDAC(x, 48000, 16)
+	ds, _, err := playDAC(x, 48000, 16, false)
 	if err != nil {
 		t.Fatal(err)
 	}

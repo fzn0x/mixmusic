@@ -761,8 +761,9 @@ tablets need not mind: their window is laid out by its width.
 native module of MixMusic's own, in Swift and Kotlin, which only phones'
 builds import ([the audio engine](audio.md)). The windows offer no choice
 of output device on a phone (`onPhone` in the root package), whose system
-routes its audio, but on Android 14 and later while a USB DAC is plugged
-in, which Exclusive mode plays to bit-perfect (#1198, `deviceChoice`).
+routes its audio, but on Android while a USB DAC is plugged in, which
+Exclusive mode plays to bit-perfect, through Android 14 and later
+(#1198) or MixMusic's own driver (#1209, `deviceChoice`).
 
 It also holds the phone's microphone (#1305), which Identify a song hears
 (`mic_phone.go`, and `mic_phonehost.go` with its test run on any system

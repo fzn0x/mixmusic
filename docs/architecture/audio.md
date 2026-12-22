@@ -322,7 +322,26 @@
   (`OnPreferredMixerAttributesChangedListener`): `Write` returns
   `ErrGone`, and the stream plays on the phone, at the same rate, and on
   the device again once `Devices` lists it; `Close` clears the format.
-  `phone_usb_test.go` runs it all with a fake DAC. The windows offer the
+  `phone_usb_test.go` runs it all with a fake DAC. A DAC that Android
+  lists no bit-perfect format for, as before Android 14, MixMusic drives
+  itself (#1209), over Linux's usbfs, as Java has no isochronous
+  transfers. The module's `USB` (`UsbAudio.kt`) lists the DACs of
+  Android's USB host, has Android ask the user to allow MixMusic to use
+  one, and opens it, claiming its audio interfaces from Android's own
+  driver; `usbdac.go` merges them with Android's devices (`mergeDACs`),
+  holds one DAC while streams play to it and 10 seconds after
+  (`dacHolder`), asks for it while the stream plays through Android
+  (`ErrUSBAsking`, `ErrUSBRefused`), reads its descriptors, speed and
+  clock's `RANGE`, picks the alt setting, rate and samples as `choose`
+  does (`dacHold.choose`, with `usbaudio`'s `AltFor`), and sets the clock
+  in alt setting 0; `usbdac_stream.go` paces its URBs from a ring of
+  what the stream packs, at the nominal rate or as the DAC's feedback
+  asks, on a thread of its own, with silence for an underrun. `Mode.USB`
+  tells Track info the USB Audio Class, and the engine's volume plays.
+  Where Android lists a bit-perfect format, its path wins; on any failure
+  the stream plays through Android and says why; as the DAC is
+  unplugged, on the phone. `usbdac_test.go` and `usbdac_phone_test.go`
+  run it with a fake DAC, on every system. The windows offer the
   choice of device on a phone only while it lists more than itself, and
   look for the devices again as one is plugged in or out
   (`WatchDevices`, `followDevices`): never on an iPhone or iPad, whose
@@ -436,8 +455,9 @@
   one of the DAC's steps, so that it plays no louder than asked, or at its
   quietest. Its tests read
   published `lsusb -v` outputs of four devices, in `testdata`, back into
-  their descriptors. The usbfs transport, the stream itself, the volume
-  bar on the DAC's own volume and UAC1 playback come next.
+  their descriptors. `internal/audio/output`'s driver plays through the
+  usbfs transport (`usbdac.go`); the volume bar on the DAC's own volume
+  and UAC1 playback come next.
 - **The A-B loop** (#921, `internal/audio/abloop.go`) repeats a part of the
   track that plays. `Engine.SetLoop(from, to)` seeks the active deck to A
   and gives it the decoder's loop that loop mixes use (`loop.go`): the

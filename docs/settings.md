@@ -115,10 +115,10 @@ Under them, how to hear Spotify in [lossless](spotify-playback.md#lossless), whi
 
 #### Sound
 
-- **[Output device](playing-music.md#the-output-device)** (System default, or a device by name; on Android 14 and later, while a USB DAC is plugged in; on Windows, an [interface's own driver](playing-music.md#drivers-of-audio-interfaces) too).
+- **[Output device](playing-music.md#the-output-device)** (System default, or a device by name; on Android, while a USB DAC is plugged in; on Windows, an [interface's own driver](playing-music.md#drivers-of-audio-interfaces) too).
 - **[Outputs](playing-music.md#drivers-of-audio-interfaces)** (Windows, for an interface's own driver of four outputs or more: the pair that plays, 1 and 2 at first).
 - **[Driver settings](playing-music.md#drivers-of-audio-interfaces)** (Windows, while an interface's own driver is chosen: **Open** shows the settings its maker made, as its buffer size).
-- **[Exclusive mode](playing-music.md#exclusive-mode)** (Windows, macOS and Linux, and Android 14 and later with a USB DAC, off at first, greyed out on System default).
+- **[Exclusive mode](playing-music.md#exclusive-mode)** (Windows, macOS and Linux, and Android with a USB DAC, off at first, greyed out on System default).
 - **[Quality](playing-music.md#data-saver)** (best, or data saver).
 - **[Play audio as your account](playing-music.md#play-audio-as-your-account)** (Off at first, Only when YouTube asks to sign in, for the tracks only signed-in viewers can play, or Every track, for YouTube Music Premium's higher bitrate).
 - **[Crossfade](playing-music.md#crossfade-and-gapless-playback)** (off, or 0.5 to 30 seconds, in half seconds).

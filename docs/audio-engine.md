@@ -306,6 +306,24 @@ As the DAC is unplugged, Android clears the format, and the output plays
 on the phone at the same rate, then on the DAC again a second after it's
 back; it clears the format as it closes.
 
+Where Android has no bit-perfect format for the DAC, as before Android 14,
+MixMusic plays to it through its own driver (#1209): Java has no
+isochronous transfers, so Android's USB host asks the user to allow
+MixMusic to use the DAC, opens it and claims its audio interfaces, and
+the output sends the DAC's packets itself through Linux's usbfs, in plain
+Go. It reads the DAC's descriptors, picks the format and the rate as on
+Windows among its alt settings and its clock's rates, sets the clock, and
+sends URBs of 8 ms, about 50 ms of them in flight beside the 40 ms the
+engine renders ahead, from a thread of their own at a raised priority.
+Each packet carries the frames of its share of the rate, its fraction
+carried to the next, or, for an asynchronous DAC, as many as its feedback
+endpoint asks for. The engine's volume plays, so the sound is bit-perfect
+at full volume. Until the user answers, and where the driver can't play
+to the DAC, the output plays through Android's mixer, and says why; as
+the DAC is unplugged, it plays on the phone at the same rate. The driver
+holds the DAC for 10 seconds after a stream stops, for the next, and lets
+it go at once for a stream that asks for something else.
+
 ## Even loudness
 
 Settings › Playback › Sound › Even loudness, on by default, brings tracks

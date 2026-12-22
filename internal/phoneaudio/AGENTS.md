@@ -29,7 +29,9 @@ mygo native check internal/phoneaudio   # generate, build and vet: every problem
 ```
 
 It plays only on phones, in the app: `go test ./internal/audio/output -run
-TestPhoneStream` tests the stream that writes to it with a fake, and
+'TestPhoneStream|TestDAC'` tests the stream that writes to it, and
+MixMusic's own driver of USB DACs that `USB` (`UsbAudio.kt`) opens the
+DACs for (#1209), with fakes, and
 `go test ./internal/nowplaying -run TestPhoneControls` the media controls
 that show in its `Session`. CI's Android and iOS jobs build it. The Kotlin
 has an `AndroidManifest.xml` of its own, for the Session's service, which

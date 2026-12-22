@@ -1,6 +1,7 @@
 package usbaudio
 
 import (
+	"fmt"
 	"slices"
 	"testing"
 )
@@ -90,6 +91,11 @@ func TestAltForPackets(t *testing.T) {
 	s := Stream{Version: V1, Alts: []Alt{alt(1, 196), alt(2, 388)}}
 	altFor(t, "48 kHz", s, Int16, 2, 48000, nil, FullSpeed, 1)
 	altFor(t, "96 kHz", s, Int16, 2, 96000, nil, FullSpeed, 2)
+	// A bInterval outside 1 to 16 paces at a period of the host's own.
+	for _, interval := range []int{0, 17} {
+		s.Alts[0].Endpoint.Interval = interval
+		altFor(t, fmt.Sprintf("bInterval %d", interval), s, Int16, 2, 48000, nil, FullSpeed, 2)
+	}
 }
 
 func TestHolds(t *testing.T) {

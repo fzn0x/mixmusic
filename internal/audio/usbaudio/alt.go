@@ -5,9 +5,10 @@ import "slices"
 // AltFor returns the lowest alt setting of s that plays samples of
 // format f, of channels, at rate: one whose endpoint is an isochronous
 // OUT endpoint for data, adaptive, synchronous or of no sync, or
-// asynchronous with a feedback endpoint; that has rate, among its own
-// rates on V1 and among clock's on V2, as ParseRanges reads its RANGE;
-// and whose packets hold the frames of rate at speed.
+// asynchronous with a feedback endpoint, of a bInterval from 1 to 16;
+// that has rate, among its own rates on V1 and among clock's on V2, as
+// ParseRanges reads its RANGE; and whose packets hold the frames of rate
+// at speed.
 //
 // It is the rule of one format at one rate: internal/audio/output's
 // choose tries them in its own order, rate first, as it does for a
@@ -30,10 +31,14 @@ func (s Stream) AltFor(f Sample, channels, rate int, clock []Range, speed Speed)
 
 // plays reports whether a's endpoint plays to the device at a rate the
 // host keeps: an isochronous OUT endpoint for data, asynchronous only
-// with a feedback endpoint, as implicit feedback isn't read yet.
+// with a feedback endpoint, as implicit feedback isn't read yet, and of
+// a bInterval from 1 to 16. Linux replaces one outside them with its own
+// default, so the host would send at a period other than the one Packets
+// paces for.
 func (a Alt) plays() bool {
 	e := a.Endpoint
-	return e.Isochronous() && !e.In() && e.Usage() == Data && (e.Sync() != Async || a.Feedback != nil)
+	return e.Isochronous() && !e.In() && e.Usage() == Data && (e.Sync() != Async || a.Feedback != nil) &&
+		e.Interval >= 1 && e.Interval <= 16
 }
 
 // holds reports whether a packet of a holds the frames of rate at speed:

@@ -191,37 +191,60 @@ func TestPhoneStreamDACRefused(t *testing.T) {
 	}
 }
 
-// TestPhoneStreamDACUnplugged plays on the phone, at the rate it played
-// at, once the DAC is unplugged, and lets it go, with no failure; and to
-// the DAC again once it's plugged in again, and allowed.
+// TestPhoneStreamDACUnplugged ends the stream, interrupted, which pauses
+// the music, as the DAC it plays to through the driver is unplugged, and
+// tells Moved so, and lets the DAC go: the music doesn't go on from the
+// phone's speaker. Plugged in again, and allowed, the next stream plays to
+// it through the driver.
 func TestPhoneStreamDACUnplugged(t *testing.T) {
 	fastClock(t)
 	f := newFakePhone()
 	d := newFakeDAC(dacDescriptors(0x0200, alt24))
+	host := dacPhone{f, d.holder()}
 	var h heard
+	failed := make(chan error, 1)
 	o := h.tinyOptions(96000, 24)
-	o.Failed = func(err error) { t.Errorf("the stream failed: %v", err) }
-	s, err := openPhone(dacPhone{f, d.holder()}, o, errPhoneInterrupted)
+	o.Failed = func(err error) { failed <- err }
+	s, err := openPhone(host, o, errPhoneInterrupted)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer stopBoth(f, d, s)
 	stop := make(chan struct{})
-	defer close(stop)
 	playBoth(f, d, stop)
 	waitDAC(t, d, "the DAC's URBs", func() bool { return len(d.sent) >= 4 })
 	d.unplug()
-	m := waitMode(t, &h, "the phone", func(m Mode) bool { return !m.Exclusive })
-	if want := (Mode{Rate: 96000, Channels: 2}); !m.Equal(want) {
-		t.Errorf("told %+v once unplugged, want %+v", m, want)
+	select {
+	case err := <-failed:
+		if !errors.Is(err, ErrInterrupted) || !errors.Is(err, errDeviceGone) {
+			t.Errorf("failed with %v, want interrupted, as the DAC is gone", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("the stream played on")
 	}
-	waitDAC(t, d, "the DAC let go", func() bool { return d.closes == 1 })
-	d.plugIn("/dev/bus/usb/001/007", true)
-	waitMode(t, &h, "the DAC again", func(m Mode) bool { return m.Exclusive })
+	close(stop)
+	s.Stop()
 	h.mu.Lock()
-	defer h.mu.Unlock()
-	if fmt.Sprint(h.moves) != "[false true false]" {
-		t.Errorf("Moved told %v, want [false true false]", h.moves)
+	if fmt.Sprint(h.moves) != "[false true]" {
+		t.Errorf("Moved told %v, want [false true]", h.moves)
+	}
+	h.mu.Unlock()
+	f.mu.Lock()
+	if f.opens != 0 {
+		t.Errorf("opened the phone %d times, want never", f.opens)
+	}
+	f.mu.Unlock()
+	if _, _, closes := d.counts(); closes != 1 {
+		t.Errorf("closed the DAC %d times, want once", closes)
+	}
+
+	d.plugIn("/dev/bus/usb/001/007", true)
+	h = heard{}
+	if s, err = openPhone(host, h.tinyOptions(96000, 24), errPhoneInterrupted); err != nil {
+		t.Fatal(err)
+	}
+	defer stopBoth(f, d, s)
+	if m := firstMode(t, &h); !m.Exclusive || m.USB != 2 {
+		t.Errorf("told %+v plugged in again, want the DAC through the driver", m)
 	}
 }
 

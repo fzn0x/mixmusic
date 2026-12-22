@@ -494,20 +494,25 @@ func (s *phoneStream) run() error {
 // write writes b to the host, or to MixMusic's own driver while it plays
 // to a DAC. Once the USB device it plays on is gone, it plays on the
 // phone, at the rate it played at, and tells so; where the driver
-// failed, it plays on the phone too, and tells why.
+// failed, it plays on the phone too, and tells why. A DAC the driver
+// played to that is unplugged ends the stream, interrupted, which pauses
+// the music, as Android's "becoming noisy" does for headphones, which it
+// doesn't send for a DAC the driver holds: the music doesn't go on from
+// the phone's speaker.
 func (s *phoneStream) write(b []byte) error {
 	if s.dac != nil {
 		err := s.dac.Write(b)
 		if err == nil {
 			return nil
 		}
-		gone := errors.Is(err, errDeviceGone)
-		var why error
-		if !gone {
-			why = fmt.Errorf("output: MixMusic's driver stopped playing to the device: %w", err)
+		if errors.Is(err, errDeviceGone) {
+			s.closeDAC(true, nil)
+			s.away = true
+			s.mover.tell(true)
+			return fmt.Errorf("%w: the USB device was unplugged: %w", ErrInterrupted, err)
 		}
-		why = s.closeDAC(gone, why)
-		s.away, s.waiting, s.next = gone, waits(why), time.Now().Add(checkInterval)
+		why := s.closeDAC(false, fmt.Errorf("output: MixMusic's driver stopped playing to the device: %w", err))
+		s.waiting, s.next = waits(why), time.Now().Add(checkInterval)
 		if r := (*dacRetry)(nil); errors.As(why, &r) && r.at.Before(s.next) {
 			s.next = r.at
 		}

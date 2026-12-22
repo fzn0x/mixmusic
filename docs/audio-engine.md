@@ -343,39 +343,40 @@ that does nothing, and turns the DAC down from the level it found it at,
 the loudest it plays. Some go back to 0 dB at a new rate or at the first
 packets, and the samples would play at full scale: so as each stream
 opens, it sets the DAC's level, sends silence, sets it again once the DAC
-played some, and sends samples once the DAC, playing on, tells its level.
-It looks at the level for as long as the stream plays, each second, sets
-a DAC again that turned itself up, twice at most, and has the samples
-make up for what is too loud. A level the DAC's own knob turned down is
-the user's: the DAC stays as much lower at every volume, and as the
-driver lets it go. A goroutine of its own makes the requests, as each may
-wait on the DAC, and passes over the volumes asked for meanwhile. What
-the DAC doesn't do, below a step above its quietest, which is silence on
-many, and silence, the samples do, gliding over 10 ms; the driver tries
-how wide that step is, as some work in coarser ones than they tell. A few
-DACs known to tell a volume that isn't so, or to lock up, keep theirs as
-it is. Where the DAC has no volume, or it fails, they do it all, and the
-sound is bit-perfect with both volumes at full; one that fails as it
-plays gets its level back only once the louder samples written before
-have played, or, where it doesn't answer while it plays, as the stream
-opens again. The level found is on disk before the driver first changes
-it, with the DAC's path and how many times Android has started, and goes
-back as the driver lets the DAC go, as Android's own driver leaves a DAC
-at the level it's at; after a MixMusic that was killed, the next takes it
-from disk, unless the DAC was plugged in again since. Until the user
-answers, and where the driver can't play to the DAC, the output plays
-through Android's mixer, and says why. A stream that fails, as one whose
-URBs stop coming back, or come back with nothing through for a second,
-lets the DAC go at once, and the driver tries it again after 0.3, 1 and 2
-seconds, the last time with URBs of 1 ms, counting from the last stream
-that played well for 10 seconds; then it plays through Android until the
-DAC is plugged in again. As the DAC is unplugged, the music pauses, as
-Android pauses it for headphones. The driver holds the DAC for 3 seconds
-after a stream stops, for the next, and lets it go at once for a stream
-that asks for something else and as MixMusic loses the audio focus. As it
-lets the DAC go, it releases its streaming interfaces before its
-AudioControl, on which Android's own driver binds, so that Android plays
-to it again.
+played some, and sends samples once a look finds the DAC, playing on,
+where it was set. It looks at the level for as long as the stream plays,
+each second, and sooner after each change. A DAC louder than asked has
+the samples turned down, then is set to what was asked again; the third
+time, the samples play the volume from then on. A level the DAC's own
+knob turned down is the user's: the DAC stays as much lower at every
+volume, and as the driver lets it go. A goroutine of its own makes the
+requests, as each may wait on the DAC, and passes over the volumes asked
+for meanwhile. What the DAC doesn't do, below a step above its quietest,
+which is silence on many, and silence, the samples do, gliding over 10
+ms; the driver tries how wide that step is, as some work in coarser ones
+than they tell. A few DACs known to tell a volume that isn't so, or to
+lock up, keep theirs as it is. Where the DAC has no volume, or it fails,
+they do it all, and the sound is bit-perfect with both volumes at full;
+one that fails as it plays gets its level back only once the louder
+samples written before have played, or, where it doesn't answer while it
+plays, as the stream opens again. The level found is on disk before the
+driver first changes it, with the DAC's path and how many times Android
+has started, and goes back as the driver lets the DAC go, as Android's
+own driver leaves a DAC at the level it's at; after a MixMusic that was
+killed, the next takes it from disk, unless the DAC was plugged in again
+since. Until the user answers, and where the driver can't play to the
+DAC, the output plays through Android's mixer, and says why. A stream
+that fails, as one whose URBs stop coming back, or come back with nothing
+through for a second, lets the DAC go at once, and the driver tries it
+again after 0.3, 1 and 2 seconds, the last time with URBs of 1 ms,
+counting from the last stream that played well for 10 seconds; then it
+plays through Android until the DAC is plugged in again. As the DAC is
+unplugged, the music pauses, as Android pauses it for headphones. The
+driver holds the DAC for 3 seconds after a stream stops, for the next,
+and lets it go at once for a stream that asks for something else and as
+MixMusic loses the audio focus. As it lets the DAC go, it releases its
+streaming interfaces before its AudioControl, on which Android's own
+driver binds, so that Android plays to it again.
 
 ## Even loudness
 

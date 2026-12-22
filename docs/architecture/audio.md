@@ -337,6 +337,39 @@
   generates in `internal/phoneaudio`, so go.mod and bun.lock pin MyGo to
   one version, and a pull request that upgrades it passes CI's Android and
   iOS builds before it merges.
+- **Drivers of audio interfaces** (#928): <img src="../trademarks/ASIO-compatible-logo-Steinberg-TM-BW.svg" width="120" class="trademark" alt="The ASIO Compatible logo. ASIO is a registered trademark of Steinberg Media Technologies GmbH.">
+  On Windows, `internal/audio/output` plays through ASIO® drivers, as
+  [Playing music](../playing-music.md#drivers-of-audio-interfaces) tells.
+  `asio_windows.go` hosts a driver, a COM object of its own class, on an
+  apartment of its own (`asio_apartment_windows.go`): a thread in a
+  single-threaded apartment with a message loop, which makes every call
+  of the driver and gives up on one after `asioCallWait`, taking the
+  driver for hung until its thread ends. The stream renders blocks of
+  the driver's buffer size into a ring, which the driver's buffer
+  switches copy from (`asio_stream_windows.go`), and does what the driver
+  asks for, as a reset, on the apartment. A driver loads once a process
+  (`asioLoad`, `asio_load_windows.go`): the stream that plays on it and
+  its own settings, its control panel (`ASIOPanel`,
+  `asio_panel_windows.go`), share it, on its apartment, whichever loaded
+  it first, and it is let go of once neither holds it, before the next
+  load of it. The panel's call runs on the apartment, whose loop runs a
+  panel that isn't modal; as ASIO tells no "panel closed", the panel
+  holds the driver while its call hasn't returned, while a window of the
+  apartment's thread that wasn't there before shows, and two seconds
+  after the call, for a window that shows late. While a call of the
+  panel may hold the thread, as a modal one does until the user closes
+  it, the stream makes no call it waits for (`calling`): it plays on,
+  leaves what the driver asked for until the call returns, doesn't take
+  the driver for stalled, and Stop doesn't wait for the thread, whose
+  teardown runs once the panel closes; a stream that would open the
+  driver meanwhile plays on the default device with `ErrASIOPanel`.
+  `internal/app/asio.go` opens the panel of the driver chosen beside the
+  windows (`Player.ASIOPanel`), and opens the output again once the panel
+  closed while the default device plays in the driver's place. The tests
+  run a fake driver in the test process (`asio_fake_windows_test.go`),
+  never one of the system's, nor a window: the windows of a panel are
+  the fake's. ASIO is a registered trademark of Steinberg Media
+  Technologies GmbH.
 - **`internal/volume`** has the volume's curves, which Settings › Playback
   › Volume chooses between (#383): Natural, each tenth of the slider 6 dB
   down to -40 dB, and Linear, whose gain is the slider's position. The

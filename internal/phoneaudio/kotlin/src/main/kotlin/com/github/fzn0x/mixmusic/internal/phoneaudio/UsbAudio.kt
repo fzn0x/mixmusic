@@ -15,6 +15,7 @@ import android.os.Build
 import android.os.SystemClock
 import dev.mygo.Native
 import dev.mygo.NativeUnsupportedException
+import java.util.UUID
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
@@ -133,7 +134,11 @@ private fun find(m: UsbManager, id: String): UsbDevice? =
 // with the device and the answer.
 private suspend fun ask(m: UsbManager, device: UsbDevice) = suspendCancellableCoroutine<Unit> { cont ->
     val context = Native.context
-    val action = context.packageName + ".USB_PERMISSION"
+    // Before Android 13 a receiver can't be kept from other apps
+    // (RECEIVER_NOT_EXPORTED isn't known), so each question has an action
+    // of its own, which no other app knows: none can answer it early, and
+    // have MixMusic take a refusal for the user's.
+    val action = context.packageName + ".USB_PERMISSION." + UUID.randomUUID()
     val receiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context, intent: Intent) {
             val d: UsbDevice? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -149,9 +154,6 @@ private suspend fun ask(m: UsbManager, device: UsbDevice) = suspendCancellableCo
             if (cont.isActive) cont.resume(Unit)
         }
     }
-    // Before Android 13 the flag isn't known, and the receiver is
-    // exported: a stranger's broadcast only has allow read back the
-    // answer early.
     context.registerReceiver(receiver, IntentFilter(action), Context.RECEIVER_NOT_EXPORTED)
     cont.invokeOnCancellation { runCatching { context.unregisterReceiver(receiver) } }
     // Android fills the intent in, so it is mutable on Android 12 and

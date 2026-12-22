@@ -40,6 +40,7 @@ func TestV1Fakes(t *testing.T) {
 		rates    int
 	}{
 		{"the fake", v1Descriptors(0x0110, v1alt24, async, fixed), 1, usbfs.FullSpeed, 3, 1, true, len(dacRates)},
+		{"the fake with a capture interface", v1WithCapture(0x0110, 0x09, v1alt24, async, fixed), 1, usbfs.FullSpeed, 3, 1, true, len(dacRates)},
 		{"ProDigy CUBE", prodigyCube, 3, usbfs.FullSpeed, 3, -1, true, 6},
 		{"Xone:23C", xone23c, 1, usbfs.HighSpeed, 1, 0, true, 1},
 	} {

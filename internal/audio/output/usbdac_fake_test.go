@@ -141,6 +141,13 @@ var (
 // rates, of a data endpoint 0x01 that takes its rate from a request, and
 // a feedback endpoint 0x81 that bSynchAddress names where asynchronous.
 func v1Descriptors(bcdUSB uint16, alts ...altSpec) []byte {
+	return v1WithCapture(bcdUSB, 0, alts...)
+}
+
+// v1WithCapture returns the descriptors v1Descriptors does, and, where
+// capture isn't 0, a capture interface 2 too, whose alt setting 1 has an
+// isochronous IN endpoint 0x82 of the attributes capture, at 48 kHz.
+func v1WithCapture(bcdUSB uint16, capture byte, alts ...altSpec) []byte {
 	dev := []byte{18, 1, byte(bcdUSB), byte(bcdUSB >> 8), 0, 0, 0, 64, 0x34, 0x12, 0x79, 0x56, 0x00, 0x01, 1, 2, 3, 1}
 	cs := [][]byte{
 		{12, 0x24, 0x02, 0x01, 0x01, 0x01, 0x00, 2, 0x03, 0x00, 0, 0}, // the host's stream
@@ -151,10 +158,15 @@ func v1Descriptors(bcdUSB uint16, alts ...altSpec) []byte {
 	for _, d := range cs {
 		csLen += len(d)
 	}
-	body := [][]byte{
-		{9, 4, 0, 0, 0, 1, 1, 0x00, 0},
-		{9, 0x24, 0x01, 0x00, 0x01, byte(csLen), byte(csLen >> 8), 1, 1},
+	header := []byte{9, 0x24, 0x01, 0x00, 0x01, 0, 0, 1, 1}
+	interfaces := byte(2)
+	if capture != 0 {
+		header = []byte{10, 0x24, 0x01, 0x00, 0x01, 0, 0, 2, 1, 2}
+		interfaces = 3
 	}
+	csLen += len(header) - 9
+	header[5], header[6] = byte(csLen), byte(csLen>>8)
+	body := [][]byte{{9, 4, 0, 0, 0, 1, 1, 0x00, 0}, header}
 	body = append(body, cs...)
 	body = append(body, []byte{9, 4, 1, 0, 0, 1, 2, 0x00, 0})
 	for i, a := range alts {
@@ -200,11 +212,21 @@ func v1Descriptors(bcdUSB uint16, alts ...altSpec) []byte {
 			body = append(body, []byte{9, 5, 0x82, 0x05, 0xC0, 0, 1, 0, 0})
 		}
 	}
+	if capture != 0 {
+		body = append(body,
+			[]byte{9, 4, 2, 0, 0, 1, 2, 0x00, 0},
+			[]byte{9, 4, 2, 1, 1, 1, 2, 0x00, 0},
+			[]byte{7, 0x24, 0x01, 0x04, 0x01, 0x01, 0x00},
+			[]byte{11, 0x24, 0x02, 1, 2, 2, 16, 1, 0x80, 0xBB, 0x00},
+			[]byte{9, 5, 0x82, capture, 0xC0, 0, 1, 0, 0},
+			[]byte{7, 0x25, 0x01, 0x01, 0, 0, 0},
+		)
+	}
 	total := 9
 	for _, d := range body {
 		total += len(d)
 	}
-	out := append(dev, 9, 2, byte(total), byte(total>>8), 2, 1, 0, 0x80, 50)
+	out := append(dev, 9, 2, byte(total), byte(total>>8), interfaces, 1, 0, 0x80, 50)
 	for _, d := range body {
 		out = append(out, d...)
 	}
@@ -889,20 +911,25 @@ var errNotAllowed = errors.Join(ErrUSBRefused, errors.New("USB_REFUSED"))
 // dacKind is a kind of DAC the fake is: of USB Audio Class 2 at high speed,
 // or of Class 1 at full speed, each with alt settings of 24 bits in 4
 // bytes and 16 in 2, which hold 96 kHz. per is the packets of a
-// millisecond: 8 at high speed, 1 at full speed.
+// millisecond: 8 at high speed, 1 at full speed. withCapture makes its
+// descriptors with a capture interface of an endpoint of the attributes
+// capture.
 type dacKind struct {
 	name         string
 	version      int
 	per          int
 	alt24, alt16 altSpec
 	descriptors  func(alts ...altSpec) []byte
+	withCapture  func(capture byte, alts ...altSpec) []byte
 }
 
 var dacKinds = []dacKind{
 	{name: "Class 2", version: 2, per: 8, alt24: alt24, alt16: alt16,
-		descriptors: func(alts ...altSpec) []byte { return dacDescriptors(0x0200, alts...) }},
+		descriptors: func(alts ...altSpec) []byte { return dacDescriptors(0x0200, alts...) },
+		withCapture: func(capture byte, alts ...altSpec) []byte { return dacWithCapture(0x0200, capture, alts...) }},
 	{name: "Class 1", version: 1, per: 1, alt24: v1alt24, alt16: v1alt16,
-		descriptors: func(alts ...altSpec) []byte { return v1Descriptors(0x0110, alts...) }},
+		descriptors: func(alts ...altSpec) []byte { return v1Descriptors(0x0110, alts...) },
+		withCapture: func(capture byte, alts ...altSpec) []byte { return v1WithCapture(0x0110, capture, alts...) }},
 }
 
 // newDAC returns a fake DAC of k, of the alt settings alts.

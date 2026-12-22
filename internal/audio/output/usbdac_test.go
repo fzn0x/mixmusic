@@ -401,39 +401,41 @@ func TestDACNoFeedback(t *testing.T) {
 }
 
 // TestDACImplicitFeedback refuses an asynchronous DAC with no feedback
-// endpoint whose function has a capture endpoint that may tell its rate,
-// of implicit feedback or asynchronous, which the driver doesn't read yet,
-// with ErrUSBImplicit, and tries it no more: Android's mixer plays it.
-// With an adaptive one, the driver plays it at the nominal rate
-// (TestDACNoFeedback).
+// endpoint whose function has a capture interface whose endpoint may tell
+// its rate, of implicit feedback or asynchronous, which the driver doesn't
+// read yet, with ErrUSBImplicit, and tries it no more: Android's mixer
+// plays it. With an adaptive one, the driver plays it at the nominal rate
+// (TestDACNoFeedback). For a DAC of each class.
 func TestDACImplicitFeedback(t *testing.T) {
 	fastClock(t)
-	async := alt16
-	async.async, async.noFeedback = true, true
-	for _, c := range []struct {
-		name    string
-		capture byte
-		plays   bool
-	}{
-		{"implicit feedback", 0x25, false},
-		{"asynchronous", 0x05, false},
-		{"adaptive", 0x09, true},
-	} {
-		t.Run(c.name, func(t *testing.T) {
-			d := newFakeDAC(dacWithCapture(0x0200, c.capture, async))
-			h, x := held(t, d)
-			ds, _, err := playDAC(x, 48000, 16, false)
-			if ds != nil {
-				ds.close()
-			}
-			if (err == nil) != c.plays || err != nil && (!errors.Is(err, ErrUSBImplicit) || errors.Is(err, ErrExclusiveFormat)) {
-				t.Errorf("played: %v, want played %v, else ErrUSBImplicit", err, c.plays)
-			}
-			if r := (*dacRetry)(nil); err != nil && errors.As(h.fail(x, err), &r) {
-				t.Errorf("tried again for %v, want given up", err)
-			}
-		})
-	}
+	eachKind(t, func(t *testing.T, k dacKind) {
+		async := k.alt16
+		async.async, async.noFeedback = true, true
+		for _, c := range []struct {
+			name    string
+			capture byte
+			plays   bool
+		}{
+			{"implicit feedback", 0x25, false},
+			{"asynchronous", 0x05, false},
+			{"adaptive", 0x09, true},
+		} {
+			t.Run(c.name, func(t *testing.T) {
+				d := newFakeDAC(k.withCapture(c.capture, async))
+				h, x := held(t, d)
+				ds, _, err := playDAC(x, 48000, 16, false)
+				if ds != nil {
+					ds.close()
+				}
+				if (err == nil) != c.plays || err != nil && (!errors.Is(err, ErrUSBImplicit) || errors.Is(err, ErrExclusiveFormat)) {
+					t.Errorf("played: %v, want played %v, else ErrUSBImplicit", err, c.plays)
+				}
+				if r := (*dacRetry)(nil); err != nil && errors.As(h.fail(x, err), &r) {
+					t.Errorf("tried again for %v, want given up", err)
+				}
+			})
+		}
+	})
 }
 
 // TestDACUnderrun sends silence where the ring holds too few frames, and

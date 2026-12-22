@@ -196,6 +196,30 @@ func TestASIOButtonLabel(t *testing.T) {
 	}
 }
 
+// TestASIOPanelWhy tells why an ASIO driver shows no settings of its own,
+// as a toast tells it, naming no ASIO (#928).
+func TestASIOPanelWhy(t *testing.T) {
+	const name = "Interface"
+	failed := &output.ASIOFailure{Call: "controlPanel", Message: "no device"}
+	for _, c := range []struct {
+		err  error
+		want string
+	}{
+		{output.ErrASIONoPanel, locales.AsioPanelNone(name)},
+		{failed, locales.AsioPanelFailed(name, "controlPanel: no device")},
+		{output.ErrASIOHung, locales.AsioStopped(name)},
+		{output.ErrASIO32Bit, locales.Asio32Bit(name)},
+	} {
+		got := asioPanelWhy(name, c.err)
+		if got != c.want {
+			t.Errorf("%v: %q, want %q", c.err, got, c.want)
+		}
+		if strings.Contains(got, "ASIO") {
+			t.Errorf("%v: %q names ASIO", c.err, got)
+		}
+	}
+}
+
 // TestASIOWhyOfAnotherBuild says nothing of why a driver's ID chosen, as
 // from a computer that plays through ASIO drivers, plays on the default
 // device in a build that plays through none: it's a device that isn't

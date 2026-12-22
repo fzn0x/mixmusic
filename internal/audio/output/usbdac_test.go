@@ -102,7 +102,8 @@ func TestDACRangeOnce(t *testing.T) {
 
 // TestDACNoFormat plays nothing to a DAC whose clock takes none of the
 // rates, nor to one whose alt settings take no stereo, and says so; and
-// says that a DAC of USB Audio Class 1 isn't played yet.
+// says that a DAC of USB Audio Class 1 isn't played yet, nor one in its
+// configuration of Class 3.
 func TestDACNoFormat(t *testing.T) {
 	fastClock(t)
 	d := newFakeDAC(dacDescriptors(0x0200, alt24))
@@ -124,6 +125,15 @@ func TestDACNoFormat(t *testing.T) {
 	_, x = held(t, d)
 	if _, _, err := playDAC(x, 44100, 16); err == nil || errors.Is(err, ErrExclusiveFormat) || !bytes.Contains([]byte(err.Error()), []byte("Class 1")) {
 		t.Errorf("USB Audio Class 1: %v, want why the driver doesn't play it", err)
+	}
+	// Class 3: the same interfaces of its protocol, which usbaudio doesn't
+	// read, as a DAC in its configuration of Class 3.
+	v3 := bytes.ReplaceAll(dacDescriptors(0x0200, alt24), []byte{1, 1, 0x20}, []byte{1, 1, 0x30})
+	v3 = bytes.ReplaceAll(v3, []byte{1, 2, 0x20}, []byte{1, 2, 0x30})
+	d = newFakeDAC(v3)
+	_, x = held(t, d)
+	if _, _, err := playDAC(x, 44100, 16); err == nil || errors.Is(err, ErrExclusiveFormat) || !bytes.Contains([]byte(err.Error()), []byte("Class 3")) {
+		t.Errorf("USB Audio Class 3: %v, want why the driver doesn't play it", err)
 	}
 }
 

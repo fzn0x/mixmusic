@@ -254,13 +254,14 @@ type USB interface {
 	// until the subscription closes.
 	WatchFocus(lost func()) io.Closer
 	// WatchIdle calls idle each time the driver is to let a DAC go that no
-	// stream plays to, before a phone may freeze or end MixMusic with the
+	// music plays to, before a phone may freeze or end MixMusic with the
 	// DAC claimed: as the screen goes off, as MixMusic is left for another
-	// app, and, on the main thread, as its task is swiped away from the
-	// recent apps, before its process ends. idle returns once the DAC is
-	// let go, or half a second at most, and reports whether it was, until
-	// the subscription closes.
-	WatchIdle(idle func() bool) io.Closer
+	// app, and, quitting, on the main thread, as its task is swiped away
+	// from the recent apps, before its process ends; playing tells whether
+	// the media session plays. idle returns once the DAC is let go, or half
+	// a second at most, and reports whether it was, until the subscription
+	// closes.
+	WatchIdle(idle func(playing, quit bool) bool) io.Closer
 }
 
 // Volume is Android's media volume: its step, Index, of Max, and, where

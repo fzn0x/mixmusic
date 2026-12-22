@@ -431,6 +431,9 @@ func (s *phoneStream) openDAC(d dacInfo) error {
 		m.DeviceVolume, m.SamplesDown = true, s.gain < 1
 	}
 	s.dac, s.hold = ds, h
+	// As MixMusic quits, swiped away, the stream stops at once, which
+	// lets the DAC go, before the process ends.
+	s.dacs.stops(h, func() { s.stopping.Store(true) })
 	s.onDevice, s.declined, s.waiting = true, false, false
 	s.format = usbFormat{samples: ds.c.format, rate: m.Rate, channels: 2, bitPerfect: true}
 	s.rate.Store(int64(m.Rate))

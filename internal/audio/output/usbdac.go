@@ -119,10 +119,11 @@ type usbHost interface {
 	// called.
 	WatchFocus(lost func()) (stop func())
 	// WatchIdle calls idle, from any thread, each time the driver is to let
-	// a DAC go that no stream plays to: as the screen goes off, MixMusic
-	// is left, or swiped away, until stop is called. idle returns once it
-	// did, or within idleWait, and reports whether it did.
-	WatchIdle(idle func() bool) (stop func())
+	// a DAC go that no music plays to: as the screen goes off, MixMusic is
+	// left, or, quitting, swiped away, until stop is called; playing tells
+	// whether MixMusic's media session plays. idle returns once the DAC is
+	// let go, or within idleWait, and reports whether it was.
+	WatchIdle(idle func(playing, quit bool) bool) (stop func())
 	// Level returns Android's API level: 34 for Android 14.
 	Level() int
 	// Boot returns how many times Android has started, 0 where it doesn't
@@ -367,7 +368,7 @@ func newDACHolder(host usbHost) *dacHolder {
 	// requests.
 	host.WatchFocus(func() { go h.focusLost() })
 	host.WatchMediaVolume(func() { go h.readMedia() })
-	host.WatchIdle(func() bool { return h.idleWithin(idleWait) })
+	host.WatchIdle(func(playing, quit bool) bool { return h.idleWithin(playing, quit, idleWait) })
 	return h
 }
 
@@ -376,35 +377,69 @@ func newDACHolder(host usbHost) *dacHolder {
 // done by then, the next start does (recoverDAC). Tests shorten it.
 var idleWait = 500 * time.Millisecond
 
-// idle lets the DAC held go at once, unless a stream plays to it: as the
-// screen goes off, MixMusic is left, or swiped away, while paused, as a
-// phone may freeze or end MixMusic then, with the DAC claimed, before
-// dacGrace passes. Unlike focusLost, it leaves a DAC a stream plays to as
-// it is, to the stream's end and after, as for the next track's format.
-func (h *dacHolder) idle() {
+// idle lets the DAC held go that no music plays to, as the screen goes
+// off, MixMusic is left, or swiped away, as a phone may freeze or end
+// MixMusic then, with the DAC claimed, before dacGrace passes: at once
+// where no stream plays to it; as the stream stops where it plays nothing,
+// as for a second after a pause, before the engine stops its output, as a
+// focus lost does; and, quitting, has that stream stop now (dacHold's
+// stop). One that plays music keeps the DAC, and so does the next track in
+// another format. It returns what closes once the DAC is let go, nil where
+// nothing is to wait for.
+func (h *dacHolder) idle(playing, quit bool) <-chan struct{} {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	if x := h.held; x != nil && !x.busy {
+	switch x := h.held; {
+	case x == nil, x.busy && playing:
+		return nil
+	case !x.busy:
 		h.stopTimer()
 		h.letGoHeld()
+		return nil
+	default:
+		x.now = true
+		if quit && x.stop != nil {
+			x.stop()
+		}
+		return x.gone
 	}
 }
 
-// idleWithin is idle, waiting for wait at most, and reports whether it was
-// done by then.
-func (h *dacHolder) idleWithin(wait time.Duration) bool {
+// idleWithin is idle, waiting for the DAC to be let go for wait at most,
+// and reports whether it was, or nothing was to wait for.
+func (h *dacHolder) idleWithin(playing, quit bool, wait time.Duration) bool {
 	done := make(chan struct{})
+	var gone <-chan struct{}
 	go func() {
 		defer close(done)
-		h.idle()
+		gone = h.idle(playing, quit)
 	}()
 	t := time.NewTimer(wait)
 	defer t.Stop()
 	select {
 	case <-done:
+	case <-t.C:
+		return false
+	}
+	if gone == nil {
+		return true
+	}
+	select {
+	case <-gone:
 		return true
 	case <-t.C:
 		return false
+	}
+}
+
+// stops has the stream that plays to x stop as MixMusic quits with stop,
+// which returns at once: the stream's end lets x go (idle). The stream's
+// end forgets it.
+func (h *dacHolder) stops(x *dacHold, stop func()) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.held == x && x.busy {
+		x.stop = stop
 	}
 }
 
@@ -463,8 +498,13 @@ type dacHold struct {
 	// RANGE told them, once read.
 	ranges map[int][]usbaudio.Range
 	// busy is set while a stream plays to it; now once the audio focus
-	// was lost while it did, which lets it go at once as it stops.
+	// was lost while it did, or it played nothing as MixMusic went idle,
+	// which lets it go at once as it stops. stop, where set, stops that
+	// stream at once, as MixMusic quits (stops); gone closes once the DAC
+	// is let go.
 	busy, now bool
+	stop      func()
+	gone      chan struct{}
 	// units are the volumes of its own read so far (usbdac_volume.go);
 	// tried are those the driver tried since the DAC was plugged in, nil
 	// for one that works, else why it isn't used, and floors the quietest
@@ -804,7 +844,7 @@ func (h *dacHolder) give(x *dacHold) {
 	if h.held != x {
 		return
 	}
-	x.busy = false
+	x.busy, x.stop = false, nil
 	// A stream played to it and stopped: the next failure is a first.
 	delete(h.tries, x.info.key())
 	delete(h.retry, x.info.key())
@@ -882,6 +922,7 @@ func (h *dacHolder) letGoHeld() {
 		dacLog("%s: %v", x.info.id, err)
 	}
 	x.handBack()
+	close(x.gone)
 	dacLog("let %s go", x.info.id)
 }
 
@@ -937,7 +978,8 @@ func readHold(d dacInfo, link dacLink) (*dacHold, error) {
 	if err != nil {
 		return nil, usbErr(fmt.Errorf("output: the USB device's transport: %w", err))
 	}
-	x := &dacHold{info: d, link: link, ctl: ctl, dev: dev, ranges: map[int][]usbaudio.Range{}, units: map[dacUnitID]*dacUnit{}}
+	x := &dacHold{info: d, link: link, ctl: ctl, dev: dev, ranges: map[int][]usbaudio.Range{}, units: map[dacUnitID]*dacUnit{},
+		gone: make(chan struct{})}
 	if x.speed, err = busSpeed(ctl, dev); err != nil {
 		_ = ctl.Close()
 		return nil, usbErr(err)

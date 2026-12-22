@@ -426,17 +426,17 @@ func TestDACGivenBackApp(t *testing.T) {
 	})
 }
 
-// TestDACIdle lets a DAC go at once that no stream plays to, as the screen
-// goes off, MixMusic is left, or swiped away, inside dacGrace: given back
-// to Android. One a stream plays to stays, and so after the stream, for
-// the next track in another format, unlike a focus lost.
+// TestDACIdle lets a DAC go that no music plays to, as the screen goes
+// off, MixMusic is left, or swiped away, inside dacGrace: at once where no
+// stream plays to it, given back to Android. One a stream plays music to
+// stays, and so after the stream, for the next track in another format.
 func TestDACIdle(t *testing.T) {
 	eachKind(t, func(t *testing.T, k dacKind) {
 		defer func(was time.Duration) { dacGrace = was }(dacGrace)
 		dacGrace = time.Hour
 		d := k.newDAC(k.alt16)
 		h, x := held(t, d)
-		if !d.goIdle() {
+		if !d.goIdle(true, false) {
 			t.Error("idle didn't answer at once")
 		}
 		h.give(x)
@@ -444,10 +444,10 @@ func TestDACIdle(t *testing.T) {
 			t.Fatalf("taken for the next track: %p, %v; want the same, held", y, err)
 		}
 		if _, _, closes := d.counts(); closes != 0 {
-			t.Fatalf("let go %d times while a stream played", closes)
+			t.Fatalf("let go %d times while music played", closes)
 		}
 		h.give(x)
-		if !d.goIdle() {
+		if !d.goIdle(false, false) {
 			t.Error("idle didn't answer at once")
 		}
 		if _, _, closes := d.counts(); closes != 1 || !allBound(d.driversNow()) {
@@ -455,6 +455,71 @@ func TestDACIdle(t *testing.T) {
 		}
 		if _, ok := d.records.record(d.info.id); ok {
 			t.Error("the record stayed")
+		}
+	})
+}
+
+// TestDACIdlePaused lets a DAC go as soon as the stream on it stops that
+// plays no music, as for a second after a pause, before the engine stops
+// its output: not dacGrace after, as the screen went off, or MixMusic was
+// left, in that second. A stream that plays music keeps the DAC, for the
+// next track.
+func TestDACIdlePaused(t *testing.T) {
+	eachKind(t, func(t *testing.T, k dacKind) {
+		defer func(grace, wait time.Duration) { dacGrace, idleWait = grace, wait }(dacGrace, idleWait)
+		dacGrace, idleWait = time.Hour, 20*time.Millisecond
+		d := k.newDAC(k.alt16)
+		h, x := held(t, d)
+		if d.goIdle(false, false) {
+			t.Error("idle said the DAC was let go while a stream had it")
+		}
+		if _, _, closes := d.counts(); closes != 0 {
+			t.Fatalf("let go %d times while a stream had it", closes)
+		}
+		h.give(x)
+		if _, _, closes := d.counts(); closes != 1 || !allBound(d.driversNow()) {
+			t.Errorf("the stream stopped: closed %d times, drivers %v; want once at once, Android's", closes, d.driversNow())
+		}
+
+		d = k.newDAC(k.alt16)
+		h, x = held(t, d)
+		if !d.goIdle(true, false) {
+			t.Error("idle didn't answer at once while music played")
+		}
+		h.give(x)
+		if y, err := h.take(d.now()); err != nil || y != x {
+			t.Errorf("taken for the next track: %p, %v; want the same, held", y, err)
+		}
+		if _, _, closes := d.counts(); closes != 0 {
+			t.Errorf("let go %d times while music played", closes)
+		}
+	})
+}
+
+// TestDACIdleQuit has the stream that holds the DAC, playing no music,
+// stop at once as MixMusic is swiped away, which lets the DAC go before the
+// process ends, within idleWait.
+func TestDACIdleQuit(t *testing.T) {
+	eachKind(t, func(t *testing.T, k dacKind) {
+		defer func(was time.Duration) { dacGrace = was }(dacGrace)
+		dacGrace = time.Hour
+		d := k.newDAC(k.alt16)
+		h, x := held(t, d)
+		stopped := make(chan struct{})
+		h.stops(x, func() {
+			close(stopped)
+			go h.give(x)
+		})
+		if !d.goIdle(false, true) {
+			t.Error("idle didn't wait for the DAC to be let go")
+		}
+		select {
+		case <-stopped:
+		default:
+			t.Error("the stream didn't stop")
+		}
+		if _, _, closes := d.counts(); closes != 1 || !allBound(d.driversNow()) {
+			t.Errorf("quit: closed %d times, drivers %v; want once, Android's", closes, d.driversNow())
 		}
 	})
 }
@@ -473,7 +538,7 @@ func TestDACIdleBounded(t *testing.T) {
 		d.pauseAt, d.pause, d.paused = "release 0", make(chan struct{}), make(chan struct{})
 		d.mu.Unlock()
 		answered := make(chan bool, 1)
-		go func() { answered <- d.goIdle() }()
+		go func() { answered <- d.goIdle(false, false) }()
 		<-d.paused
 		select {
 		case done := <-answered:

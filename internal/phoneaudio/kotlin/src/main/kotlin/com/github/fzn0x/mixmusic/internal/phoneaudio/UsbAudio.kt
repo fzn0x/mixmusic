@@ -111,12 +111,12 @@ private class UsbHost : USB {
 
     override fun watchFocus(lost: () -> Unit): AutoCloseable = UsbDacs.watchFocus(lost)
 
-    // watchIdle has the driver let a DAC go that no stream plays to as the
+    // watchIdle has the driver let a DAC go that no music plays to as the
     // screen goes off, and as MixMusic's activity stops, as it's left for
     // another app or the home screen, not for a rotation: a phone may freeze
     // a paused app seconds after, with the DAC claimed. The swipe away of
-    // MixMusic's task calls it too (PlaybackService.onTaskRemoved).
-    override fun watchIdle(idle: () -> Boolean): AutoCloseable {
+    // MixMusic's task calls it too, quitting (PlaybackService.onTaskRemoved).
+    override fun watchIdle(idle: (Boolean, Boolean) -> Boolean): AutoCloseable {
         val context = Native.context
         val sub = UsbDacs.watchIdle(idle)
         val screen = object : BroadcastReceiver() {
@@ -257,7 +257,7 @@ private const val volumeChanged = "android.media.VOLUME_CHANGED_ACTION"
 internal object UsbDacs {
     val claimed = AtomicInteger()
     private val focus = CopyOnWriteArrayList<() -> Unit>()
-    private val idle = CopyOnWriteArrayList<() -> Boolean>()
+    private val idle = CopyOnWriteArrayList<(Boolean, Boolean) -> Boolean>()
 
     fun focusLost() {
         for (w in focus) w()
@@ -268,20 +268,25 @@ internal object UsbDacs {
         return NativeCloser { focus -= lost }
     }
 
-    // idleNow has the driver let a DAC go that no stream plays to, and
+    // quitNow has the driver let a DAC go that no music plays to, and
     // returns once it did, or within half a second, as Go answers: on the
-    // main thread, as the task is swiped away, before the process ends.
-    fun idleNow() {
-        for (w in idle) runCatching { w() }
+    // main thread, as the task is swiped away, before the process ends,
+    // music paused, as the session no longer runs in the foreground.
+    fun quitNow() {
+        for (w in idle) runCatching { w(false, true) }
     }
 
-    // idleSoon is idleNow on a thread of its own, from the main thread.
+    // idleSoon has the driver let a DAC go that no music plays to, on a
+    // thread of its own, from the main thread, as the screen goes off or
+    // MixMusic is left: at once, or, a second into a pause, as MixMusic's
+    // stream stops.
     fun idleSoon() {
         if (idle.isEmpty() || claimed.get() == 0) return
-        Thread({ idleNow() }, "mixmusic-usb-idle").start()
+        val playing = PlaybackSession.current?.playingNow == true
+        Thread({ for (w in idle) runCatching { w(playing, false) } }, "mixmusic-usb-idle").start()
     }
 
-    fun watchIdle(f: () -> Boolean): AutoCloseable {
+    fun watchIdle(f: (Boolean, Boolean) -> Boolean): AutoCloseable {
         idle += f
         return NativeCloser { idle -= f }
     }

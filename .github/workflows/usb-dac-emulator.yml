@@ -37,8 +37,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Android 11, 13 and 15.
-        api: [30, 33, 35]
+        # Android 8.0, 9, 11, 13 and 15.
+        api: [26, 28, 30, 33, 35]
     steps:
       - uses: actions/checkout@v7
         with:

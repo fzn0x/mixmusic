@@ -7608,7 +7608,7 @@
       }
     }
   },
-  "exclusiveAskBodyPhone": "While MixMusic plays, the sound goes to {device} as it is, and other apps' sounds may go silent on it. Where Android sends it as it is, MixMusic's volume stays at full: the device's volume buttons set {device}'s own volume, and a DAC without one plays at full volume, so turn it down on the DAC first. Elsewhere MixMusic plays to {device} through its own driver, once you allow it to when Android asks: there it plays at MixMusic's volume times the media volume, which the volume buttons set, and it's bit-perfect with both at full. The equalizer, Volume levelling, Even loudness, the speed, the sound mood and Crossfade are set aside, so the sound reaches the device as it is.",
+  "exclusiveAskBodyPhone": "While MixMusic plays, the sound goes to {device} as it is, and other apps' sounds may go silent on it. Where Android sends it as it is, MixMusic's volume stays at full: the device's volume buttons set {device}'s own volume, and a DAC without one plays at full volume, so turn it down on the DAC first. Elsewhere MixMusic plays to {device} through its own driver, once you allow it to when Android asks: there it plays at MixMusic's volume times the media volume, which the volume buttons set. It's bit-perfect at any volume on a DAC with a volume of its own, and with both at full on one without. The equalizer, Volume levelling, Even loudness, the speed, the sound mood and Crossfade are set aside, so the sound reaches the device as it is.",
   "@exclusiveAskBodyPhone": {
     "description": "Message of the dialog that asks before Exclusive mode turns on, on an Android phone, tablet or TV, for a USB DAC. Android sends the sound to the DAC as it is where it has a bit-perfect format for it; elsewhere MixMusic plays to the DAC through its own driver, after Android's dialog asks the user to allow it, at MixMusic's own volume times Android's media volume, which the device's volume buttons set. Keep the settings' names as your language's settings call them, and say the media volume as Android's volume panel does.",
     "placeholders": {
@@ -7660,7 +7660,7 @@
   "@exclusiveDescriptionLinux": {
     "description": "Description of the Exclusive mode switch in Settings › Playback › Sound, on Linux, where only a sound card's raw device can be had alone."
   },
-  "exclusiveDescriptionPhone": "Plays to the USB DAC chosen above bit-perfect, and sets the effects aside. Where Android sends the sound as it is, a DAC without a volume of its own plays at full volume. Elsewhere MixMusic plays to the DAC through its own driver, at MixMusic's volume times the media volume, and bit-perfect with both at full.",
+  "exclusiveDescriptionPhone": "Plays to the USB DAC chosen above bit-perfect, and sets the effects aside. Where Android sends the sound as it is, a DAC without a volume of its own plays at full volume. Elsewhere MixMusic plays to the DAC through its own driver, at MixMusic's volume times the media volume: bit-perfect at any volume on a DAC with a volume of its own, and with both at full on one without.",
   "@exclusiveDescriptionPhone": {
     "description": "Description of the Exclusive mode switch in Settings › Playback › Sound on an Android phone, tablet or TV, while it's off or hasn't played yet. Android sends the sound to the DAC as it is where it has a bit-perfect format for it; elsewhere MixMusic plays to the DAC through its own driver, at MixMusic's own volume times Android's media volume. Say the media volume as Android's volume panel does."
   },

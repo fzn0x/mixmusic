@@ -646,9 +646,14 @@ the time and the buttons.
   the Discord app. Below the switch, **link Discord** opens Discord's page
   of the application, in the Discord app where it's installed, else in a
   sheet of Discord's site, where you approve it once; the row then says
-  **Linked as** your account's name, with **unlink**, which ends the
-  status, has Discord revoke MixMusic's access, and forgets the account on
-  the device. Discord's tokens stay in the device's Keychain, on that
+  **Linked as** your account's name, with **unlink**, which asks first,
+  then ends the status, forgets the account on the device, and asks
+  Discord to revoke MixMusic's access: if Discord can't be reached then,
+  remove the application in Discord's Settings › Authorized Apps
+  yourself. While the link waits for you on Discord's page, **cancel**
+  ends it, as when you came back from the Discord app without deciding.
+  The account stays linked with the switch off, which only stops the
+  status. Discord's tokens stay in the device's Keychain, on that
   device alone, and MixMusic renews them before they end, about every
   week; once Discord refuses them, as after you remove the application in
   Discord's Settings › Authorized Apps, the row asks you to link again.
@@ -690,6 +695,9 @@ Each account has its button in Settings › Accounts, which asks first:
 - **Music server: sign out.** MixMusic forgets the sign-in, and the plays
   still to send it; your music stays on the server. A Jellyfin server
   ends the session too.
+- **Discord, on an iPhone or an iPad: unlink.** MixMusic forgets the
+  account on the device, which ends your status, and asks Discord to
+  revoke its access.
 
 Signing out deletes the sign-in from your computer. What MixMusic keeps
 itself, your [liked songs, mixes and history](library.md), stays. The YouTube Music

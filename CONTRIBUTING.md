@@ -86,9 +86,10 @@ DISCORD_APP_ID=<ID> MIXMUSIC_DISCORD_SDK=~/discord_social_sdk bun run build -- -
 sends the user back through, and lets MixMusic find the Discord app;
 `internal/discordphone/swift/Package.swift` adds the SDK's xcframework,
 which the app embeds and signs with yours, and the module's shim over it.
-Without either variable, the app has no Discord rows. Never commit the
-SDK, nor your application's ID. The SDK's warnings and errors go to the
-app's standard error, which Xcode's console shows.
+Without both variables, the build leaves the SDK out, and the app has no
+Discord rows. Never commit the SDK, nor your application's ID. The SDK's
+warnings and errors go to the app's standard error, which Xcode's console
+shows.
 [License](docs/license.md#mixmusic-for-iphone-and-ipad-with-discords-social-sdk)
 tells what that means for the app.
 

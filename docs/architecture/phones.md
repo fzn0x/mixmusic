@@ -529,16 +529,19 @@ writes `DISCORD_APP_ID`'s URL scheme, `discord-<ID>`, beside
 `mixmusic`, and `LSApplicationQueriesSchemes` `discord`, and the Swift
 reads the ID back from that scheme (`Account.App`), so a build without it
 links nothing and shows no rows (`app.PhoneDiscord`). `swift/Package.swift`
-takes the SDK only where `MIXMUSIC_DISCORD_SDK` names it as the build
-runs: its xcframework as a binary target, by a path relative to the
+takes the SDK only where `MIXMUSIC_DISCORD_SDK` names it and
+`DISCORD_APP_ID` is set as the build runs, as an app without an
+application would carry it and show nothing: its xcframework as a binary target, by a path relative to the
 package as SwiftPM asks, which the app embeds and signs among its
 Frameworks, found by the module's run path `@loader_path/..`; a C++ shim
 (`Sources/DiscordShim`) over `cdiscord.h`, as the framework's module
 holds the SDK's C++ header too, which Swift can't import; and the SDK's
 notices, which the shim embeds (`#embed`). Without it, both factories
-throw `NativeError.unsupported`. One actor, on its own serial queue, makes
-every call of the SDK's and runs its callbacks, every 100 ms while an
-answer is awaited and every 250 ms while connected. `Account.Link` runs
+throw `NativeError.unsupported` (under `go test` on Linux, MyGo counts
+the module's Swift as one it may load, so the constructors say it isn't
+built instead). One actor, on its own serial queue, makes every call of
+the SDK's and runs its callbacks: every 20 ms in a call that awaits an
+answer, and every 250 ms while connected. `Account.Link` runs
 the SDK's `Authorize` with a PKCE challenge and the presence scopes: the
 SDK opens `discord://view/oauth2/authorize` in the Discord app where iOS
 finds it, and takes the redirect back through the scene delegate's
@@ -551,18 +554,34 @@ Keychain (`Tokens.swift`), one item per application, readable after the
 first unlock, on this device only. `Presence.Set` refreshes them a day
 before their week ends, gives the client the access token
 (`UpdateToken`), connects (`Connect`) and waits for the gateway to be
-ready, then `UpdateRichPresence`; a token Discord refuses, at the refresh
-or as the gateway's close code 4004, is forgotten, and Set returns
-`ErrNotLinked`, which presence takes as quiet, as the Discord app missing
-on Android, with `app.PhoneDiscordAccount` emptied. Close of the
-Presence that showed the status clears it and disconnects, which ends it
-in any case. `Account.Unlink` disconnects, deletes the tokens, and asks
-Discord to revoke them, 10 s at most. Settings › Accounts
+ready, then `UpdateRichPresence`. The refresh is a task of the actor's
+own, which no call's end cancels, as Discord invalidates the old tokens
+as it answers: its answer is kept whatever becomes of the call, the calls
+meanwhile wait for it, and tokens the Keychain didn't take stay in memory
+until it does. A refresh Discord refuses forgets the tokens it refused,
+unless a link replaced them meanwhile, and Set returns `ErrNotLinked`,
+which presence takes as quiet, as the Discord app missing on Android,
+with `app.PhoneDiscordAccount` emptied, unless an account was linked
+meanwhile. The gateway's close code 4004 marks the token for a refresh at
+the next call, which fails meanwhile. A generation counter, which links,
+unlinks and forgettings bump, keeps a call that began before one from
+saving tokens after it. A Clear clears the status while the client is
+connected or connecting again, and the callbacks' pump clears it once
+more as the connection is ready again, which may bring it back. Close of
+the Presence that showed the status clears it and disconnects, which
+ends it in any case. `Account.Unlink` waits for a refresh under way,
+disconnects, deletes the tokens, and asks Discord to revoke them, 10 s at
+most; a Discord out of reach doesn't get it. Settings › Accounts
 (`phoneDiscordAccountRow`) links, names and unlinks the account, beside
 the switch, whose description says it needs one, and leaves out the
-application ID row and the Discord app's note; linking wakes presence
+application ID row and the Discord app's note. The link has its own
+state (`shell.discordLink`) and a cancel button while it waits, as
+coming back from the Discord app without deciding tells the app nothing;
+a cancelled link says nothing. Unlink asks first. Linking wakes presence
 (`presence.woke`), so the status shows at once. The SDK's warnings and
-errors go to the app's standard error.
+errors go to the app's standard error. The SDK's notices show among the
+licenses wherever the build has the SDK (`phoneDiscordBuilt`), its rows
+or not.
 
 Colour and type has no Colours from a file on a phone (#1105,
 `colorsFromFile`). pywal and matugen run on computers, and write nowhere

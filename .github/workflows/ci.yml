@@ -151,19 +151,25 @@ jobs:
       # that passes then is reported as flaky, and one that fails every
       # time fails the step. The root package took up to about 12 minutes
       # on macOS's runner, longer than any other job: this job runs its
-      # tests from TestA to TestN, and the app-tests job below the rest, at
-      # the same time. A slow Windows runner took more than 20 minutes for
-      # the whole package, over twice its usual 9, in each of its 4 runs:
-      # 30 leave room.
+      # tests from TestA to TestN, at the same time as the other packages',
+      # and the app-tests job below the rest. A slow Windows runner took
+      # more than 20 minutes for the whole package, over twice its usual 9,
+      # in each of its 4 runs: 30 leave room.
       - name: Test
         if: env.CHECKS == 'full'
         shell: bash
-        run: go run ./tools/gotest -timeout 30m $(go list ./... | grep -vx github.com/fzn0x/mixmusic)
+        run: |
+          go run ./tools/gotest -timeout 30m -run '^Test[A-N]' . >"$RUNNER_TEMP/app1.log" 2>&1 &
+          app=$!
+          rc=0
+          go run ./tools/gotest -timeout 30m $(go list ./... | grep -vx github.com/fzn0x/mixmusic) || rc=$?
+          wait $app || rc=1
+          echo "::group::The app's tests, part 1"
+          cat "$RUNNER_TEMP/app1.log"
+          echo "::endgroup::"
+          exit $rc
         env:
           OPUS_TESTVECTORS: ${{ runner.os == 'Linux' && format('{0}/opus-vectors/opus_newvectors', runner.temp) || '' }}
-      - name: Test the app, part 1
-        if: env.CHECKS == 'full'
-        run: go run ./tools/gotest -timeout 30m -run '^Test[A-N]' .
       # The catalogs of locales/more/ as a release's build embeds them,
       # packed (.github/scripts/packedlocales.sh): every language added.
       - name: Test the packed catalogs

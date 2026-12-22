@@ -914,7 +914,7 @@ func (x *dacHold) choose(rate, bits int) (dacChoice, error) {
 		sample := sampleOf(f)
 		for _, fn := range fns {
 			for _, st := range fn.Playback() {
-				st = nominalAsync(fn, st)
+				st = fitPackets(nominalAsync(fn, st), x.speed)
 				src, sel, pin := x.sourceFor(fn, st, r)
 				if src == 0 {
 					continue
@@ -949,6 +949,30 @@ func nominalAsync(fn usbaudio.Function, st usbaudio.Stream) usbaudio.Stream {
 	for i, a := range alts {
 		if e := a.Endpoint; e.Sync() == usbaudio.Async && e.Usage() == usbaudio.Data && a.Feedback == nil {
 			alts[i].Endpoint.Attributes = e.Attributes&^0x0C | byte(usbaudio.Adaptive)<<2
+		}
+	}
+	st.Alts = alts
+	return st
+}
+
+// fullSpeedMost is the most bytes a packet of an isochronous endpoint
+// holds at full speed (USB 2.0 5.6.3): Linux cuts a wMaxPacketSize larger
+// to it as it reads the descriptors, and refuses a URB whose packets are
+// larger.
+const fullSpeedMost = 1023
+
+// fitPackets returns st with no alt setting's packets larger than a packet
+// holds at speed: 1,023 bytes at full speed, where a descriptor may say
+// more. A format whose frames need more at a rate then doesn't play at it,
+// as 24 bits in 4 bytes at 176.4 kHz in stereo, 1,416 bytes a millisecond.
+func fitPackets(st usbaudio.Stream, speed usbaudio.Speed) usbaudio.Stream {
+	if speed != usbaudio.FullSpeed {
+		return st
+	}
+	alts := slices.Clone(st.Alts)
+	for i := range alts {
+		if e := &alts[i].Endpoint; e.Bytes(speed) > fullSpeedMost {
+			e.MaxPacket = fullSpeedMost
 		}
 	}
 	st.Alts = alts

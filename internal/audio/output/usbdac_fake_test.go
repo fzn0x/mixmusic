@@ -540,6 +540,14 @@ func (b *fakeBus) Submit(t *usbfs.Transfer) error {
 	if total > b.cfg.Bytes || len(t.Data) < total {
 		return fmt.Errorf("usbfs: submit: %d bytes, of %d", total, b.cfg.Bytes)
 	}
+	if a, ok := d.altNow(); ok && t.Endpoint == a.Endpoint.Address {
+		most := kernelMost(a.Endpoint, d.speed)
+		for _, p := range t.Packets {
+			if p.Length > most {
+				return fmt.Errorf("usbfs: submit: a packet of %d bytes, of %d: %w", p.Length, most, errMsgSize)
+			}
+		}
+	}
 	if t.Endpoint&0x80 == 0 {
 		s := submitted{endpoint: t.Endpoint}
 		at := 0
@@ -552,6 +560,20 @@ func (b *fakeBus) Submit(t *usbfs.Transfer) error {
 	d.flight = append(d.flight, flying{b, t})
 	d.changed.Broadcast()
 	return nil
+}
+
+// errMsgSize is EMSGSIZE, which Linux refuses a URB with whose packets are
+// larger than its endpoint's.
+var errMsgSize = usbfs.Errno(90)
+
+// kernelMost returns the bytes Linux takes in a packet of e at speed: at
+// full speed its wMaxPacketSize, whole, 1,023 at most; at high speed its
+// bytes, 1,024 at most, times its packets a microframe.
+func kernelMost(e usbaudio.Endpoint, speed usbfs.Speed) int {
+	if speed == usbfs.FullSpeed {
+		return min(int(e.MaxPacket), 1023)
+	}
+	return min(int(e.MaxPacket&0x7ff), 1024) * (1 + int(e.MaxPacket>>11&3))
 }
 
 // complete moves the URB in flight i to done, with err, and each packet's

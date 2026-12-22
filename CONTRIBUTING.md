@@ -58,13 +58,11 @@ it, and set `MIXMUSIC_DISCORD_SDK` to that folder, which holds
 `bun run build` or `bun run dev`, with a JDK from 17 to 21, as Prefab
 stops on newer ones; CMake from the Android SDK Manager builds the
 module's C. Without it, the APK has no Discord rows, and the
-TV build never takes it. Never commit the SDK, nor share it apart from
-the app. The release's and the betas' APKs take it from a draft release
-of this repository, `discord-sdk-<version>`, never published: a zip of
-`discord_social_sdk` with `include`, `lib/release/discord_partner_sdk.aar`
-and `License-Notices.txt`. For a newer SDK, the maintainer puts its zip on
-a new draft release, and changes `SDK_TAG`, `SDK_ZIP` and `SDK_SHA256` in
-each workflow that builds the APKs, release.yml's and the betas'. [License](docs/license.md#mixmusic-for-android-with-discords-social-sdk)
+TV build never takes it. Never commit the SDK here, nor share it apart
+from the app. The release's, the betas' and the nightly's APKs take it
+from a private repository with a read-only key: step 7 of
+[Signing and Homebrew](#signing-and-homebrew) tells what it holds, and how
+a newer SDK goes there. [License](docs/license.md#mixmusic-for-android-with-discords-social-sdk)
 tells what that means for the APK.
 
 Before you open a pull request:
@@ -267,8 +265,8 @@ would, keeps them as the run's artifacts, and publishes nothing. Give it
 package.json's version as the tag. Without the upload key, it signs the
 APK with a key of its own, which it throws away, and without
 `DISCORD_APP_ID` it builds without MixMusic's Discord application. It
-still needs the draft release `discord-sdk-<version>` with Discord's SDK,
-as a release does: without it, as in a fork, the phones' APKs fail.
+still needs Discord's SDK, through the secret `DISCORD_SDK_DEPLOY_KEY`, as
+a release does: without it, as in a fork, the phones' APKs fail.
 
 ```sh
 gh workflow run release.yml --ref <branch> -f tag=v<version> -f dry_run=true
@@ -445,10 +443,11 @@ What only the maintainer can do, once:
    SDK's Android parts made from the download in [The app](#the-app): a
    folder `discord_social_sdk` with `include`, `lib/release/discord_partner_sdk.aar`
    and `License-Notices.txt`. The workflows name the zip and pin its
-   SHA-256 (`SDK_ZIP`, `SDK_SHA256`). For a newer SDK, commit its pack
-   beside the old one, change both values in the workflows, and remove
-   the old zip only once main's workflows name the new one. The key, in
-   Git Bash on Windows or a terminal on macOS or Linux, with no passphrase:
+   SHA-256 (`SDK_ZIP`, `SDK_SHA256`), release.yml's and android-apks.yml's.
+   For a newer SDK, commit its pack beside the old one, change both values
+   in both workflows, and remove the old zip only once main's workflows
+   name the new one. The key, in Git Bash on Windows or a terminal on
+   macOS or Linux, with no passphrase:
 
    ```sh
    ssh-keygen -t ed25519 -N "" -C "mixmusic android builds" -f sdk

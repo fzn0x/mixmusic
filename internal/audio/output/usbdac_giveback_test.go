@@ -656,3 +656,39 @@ func TestAudioInterfaces(t *testing.T) {
 		t.Errorf("cut short: %v, %v", control, all)
 	}
 }
+
+// TestDACCloseCountsNoCancelled counts no packet failed of the URBs a
+// stream's close kills, in alt setting 0, as their packets come back with a
+// status: they didn't fail, the stream stopped. Those that fail as it
+// plays count.
+func TestDACCloseCountsNoCancelled(t *testing.T) {
+	eachKind(t, func(t *testing.T, k dacKind) {
+		fastClock(t)
+		lines := logged(t)
+		d := k.newDAC(k.alt16)
+		d.lossy = func(n int) bool { return n == 0 }
+		h, x := held(t, d)
+		defer h.drop(x)
+		s, _, err := playDAC(x, 48000, 16, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		s.start()
+		playURBs(t, d, 2*dataURBs)
+		d.mu.Lock()
+		flying := len(d.flight)
+		d.mu.Unlock()
+		if err := s.close(); err != nil {
+			t.Fatal(err)
+		}
+		i := slices.IndexFunc(lines(), func(l string) bool { return strings.Contains(l, "URBs sent") })
+		if i < 0 {
+			t.Fatal("close logged nothing")
+		}
+		// The first URB played lost each of its packets.
+		want := fmt.Sprintf(", %d packets failed,", k.per*int(urbTime/time.Millisecond))
+		if l := lines()[i]; flying == 0 || !strings.Contains(l, want) {
+			t.Errorf("%d URBs in flight as it closed, logged %q; want %q", flying, l, want)
+		}
+	})
+}

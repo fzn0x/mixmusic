@@ -967,8 +967,9 @@ func kernelMost(e usbaudio.Endpoint, speed usbfs.Speed) int {
 }
 
 // complete moves the URB in flight i to done, with err, and each packet's
-// Actual its Length, or, for feedback, value's length, with value in it.
-// Under mu.
+// Actual its Length, or, for feedback, value's length, with value in it;
+// none, for a URB discarded, as alt setting 0 kills those in flight, whose
+// packets the kernel gives a status too. Under mu.
 func (d *fakeDAC) complete(i int, err error, value []byte) {
 	f := d.flight[i]
 	d.flight = slices.Delete(d.flight, i, i+1)
@@ -984,6 +985,9 @@ func (d *fakeDAC) complete(i int, err error, value []byte) {
 		}
 		if err != nil {
 			p.Actual = 0
+			if errors.Is(err, usbfs.ErrDiscarded) {
+				p.Status = usbfs.ENOENT
+			}
 		}
 		at += p.Length
 	}

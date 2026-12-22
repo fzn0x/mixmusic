@@ -412,11 +412,14 @@ func (d *dacStream) played(t *usbfs.Transfer) {
 	through := false
 	var status usbfs.Errno
 	for _, p := range t.Packets {
-		if p.Status != 0 {
+		switch {
+		case p.Status == 0:
+			through = true
+		case !d.stopping:
+			// Not those the close killed, in alt setting 0: the stream
+			// stopped, nothing failed.
 			d.failedPackets++
 			status = p.Status
-		} else {
-			through = true
 		}
 	}
 	switch err := t.Err; {

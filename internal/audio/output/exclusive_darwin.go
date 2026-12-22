@@ -349,6 +349,8 @@ func (h *hogDevice) giveBack() {
 	}
 	if ok {
 		records.drop(h.uid)
+	} else if h.volume != nil {
+		records.leave(h.uid, h.volume.left)
 	}
 }
 

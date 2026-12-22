@@ -408,15 +408,17 @@ type ownVolume struct {
 	had     float64
 	hadMute bool
 	muted   bool
-	// gain is the gain of the volume the stream set last, -1 before.
+	// gain is the gain of the volume the stream set last, -1 before, and
+	// left the level it set last, in dB, had before.
 	gain     float64
+	left     float64
 	restored bool
 }
 
 // newOwnVolume returns the volume of a device whose control c moves it in
 // the range r, which is at had dB, muted for hadMute.
 func newOwnVolume(c volumeControl, r volumeRange, had float64, hadMute bool) *ownVolume {
-	return &ownVolume{c: c, r: r, had: had, hadMute: hadMute, gain: -1}
+	return &ownVolume{c: c, r: r, had: had, hadMute: hadMute, gain: -1, left: had}
 }
 
 // open sets the device's volume for the gain of the volume as the stream
@@ -442,6 +444,7 @@ func (v *ownVolume) set(gain float64) {
 // it if the stream muted it.
 func (v *ownVolume) apply(db float64, mute bool) {
 	v.c.setLevel(db)
+	v.left = db
 	switch {
 	case mute && !v.hadMute && !v.muted:
 		v.c.setMute(true)

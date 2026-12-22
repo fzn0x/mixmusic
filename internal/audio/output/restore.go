@@ -27,6 +27,12 @@ type deviceRecord struct {
 	// format, on macOS: none where the stream kept them.
 	Rate   float64         `json:"rate,omitempty"`
 	Format *physicalFormat `json:"format,omitempty"`
+	// Left is the level, in dB, a stream left the device's own volume at,
+	// set where the stream couldn't give the device back what it had, as
+	// it wasn't there: a device whose level differs from it when it's back
+	// was turned since, by its user or as it got power again, and keeps
+	// that level, and its mute.
+	Left *float64 `json:"left,omitempty"`
 	// Levels are the levels of its own volume, of each of its channels,
 	// and Mute whether it was muted: none where it has no volume of its
 	// own.
@@ -144,6 +150,39 @@ func (k *keeper) drop(device string) {
 	k.load()
 	if _, ok := k.held[device]; ok {
 		delete(k.held, device)
+		k.write()
+	}
+}
+
+// letGo forgets the device's record as the stream that had it lets it go,
+// once the device has back what the record holds: one that isn't there
+// keeps its record, with the level left the stream left it at.
+func (k *keeper) letGo(device string, left float64) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	k.load()
+	r, ok := k.held[device]
+	if !ok {
+		return
+	}
+	if k.giveBack(r) {
+		delete(k.held, device)
+	} else {
+		r.Left = &left
+		k.held[device] = r
+	}
+	k.write()
+}
+
+// leave notes, in the device's record, the level left a stream left it
+// at, as the stream couldn't give it back what it had: it wasn't there.
+func (k *keeper) leave(device string, left float64) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	k.load()
+	if r, ok := k.held[device]; ok {
+		r.Left = &left
+		k.held[device] = r
 		k.write()
 	}
 }
@@ -275,7 +314,8 @@ func (k *keptVolume) set(gain float64) {
 	}
 }
 
-// release gives the device back the volume it had.
+// release gives the device back the volume it had, and forgets its
+// record, unless the device isn't there to get it.
 func (k *keptVolume) release() {
 	k.mu.Lock()
 	defer k.mu.Unlock()
@@ -285,5 +325,5 @@ func (k *keptVolume) release() {
 	k.gone = true
 	k.forget()
 	k.v.restore()
-	records.drop(k.device)
+	records.letGo(k.device, k.v.left)
 }

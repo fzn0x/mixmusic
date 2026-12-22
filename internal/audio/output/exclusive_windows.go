@@ -246,6 +246,8 @@ type endpointVolume struct {
 	step  float64 // the dB of a step of its volume
 	steps uint32  // how many it has
 	had   float64
+	// left is the level the stream set last, had before.
+	left float64
 	// id is the device's endpoint, its record's. mu guards the volume
 	// against Release, from another thread: gone is set once the device
 	// has back what it had, after which the stream sets it no more.
@@ -287,7 +289,7 @@ func activateEndpointVolume(dev *iMMDevice) (*endpointVolume, volumeRange, float
 		v.release()
 		return nil, volumeRange{}, 0, false
 	}
-	ev := &endpointVolume{v: v, min: float64(lo), steps: count, had: float64(level)}
+	ev := &endpointVolume{v: v, min: float64(lo), steps: count, had: float64(level), left: float64(level)}
 	if count > 1 {
 		ev.step = float64(hi-lo) / float64(count-1)
 	}
@@ -331,18 +333,22 @@ func (ev *endpointVolume) quit(r deviceRecord) {
 	ev.gone = true
 	if giveBackEndpoint(r) {
 		records.drop(r.Device)
+	} else {
+		records.leave(r.Device, ev.left)
 	}
 }
 
 // restore gives the device the level it had as the stream opened, unless
-// Release did, forgets its record, and releases it.
+// Release did, forgets its record once the device has it back, and
+// releases it. A device unplugged as it played keeps its record, for when
+// it's back.
 func (ev *endpointVolume) restore() {
 	ev.forget()
 	ev.mu.Lock()
 	if !ev.gone {
 		ev.gone = true
 		ev.level(ev.had)
-		records.drop(ev.id)
+		records.letGo(ev.id, ev.left)
 	}
 	ev.mu.Unlock()
 	ev.v.release()
@@ -355,6 +361,7 @@ func (ev *endpointVolume) setLevel(db float64) {
 	defer ev.mu.Unlock()
 	if !ev.gone {
 		ev.level(db)
+		ev.left = db
 	}
 }
 

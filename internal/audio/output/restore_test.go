@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"slices"
 	"testing"
+
+	"github.com/fzn0x/mixmusic/internal/audio/usbaudio"
 )
 
 // TestKeeper checks the records of the devices streams changed: kept in
@@ -223,5 +225,21 @@ func TestRelease(t *testing.T) {
 	Release()
 	if !slices.Equal(gave, []int{2}) {
 		t.Errorf("gave back %v", gave)
+	}
+}
+
+// TestKeeperRecordCopies checks that a USB DAC's record is a copy down to
+// its lists: one its caller changes in place leaves the keeper's alone.
+func TestKeeperRecordCopies(t *testing.T) {
+	k := &keeper{}
+	if err := k.put(deviceRecord{Device: "dac", USB: &usbRecord{Had: []int{1, 2}, Control: []int{0},
+		Volumes: []usbVolumeRecord{{Unit: 2, Levels: []usbaudio.Level{-100}}}}}); err != nil {
+		t.Fatal(err)
+	}
+	r, _ := k.record("dac")
+	r.USB.Had[0], r.USB.Control[0], r.USB.Volumes[0].Unit, r.USB.Volumes[0].Levels[0] = 9, 9, 9, 9
+	got, _ := k.record("dac")
+	if u := got.USB; u.Had[0] != 1 || u.Control[0] != 0 || u.Volumes[0].Unit != 2 || u.Volumes[0].Levels[0] != -100 {
+		t.Errorf("the keeper's record changed with its copy: %+v", *u)
 	}
 }

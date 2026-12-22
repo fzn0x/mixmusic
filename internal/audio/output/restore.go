@@ -284,8 +284,8 @@ func (k *keeper) put(r deviceRecord) error {
 	return err
 }
 
-// record returns the record the device has, if any: a copy, a USB DAC's
-// too, which its caller may change and put.
+// record returns the record the device has, if any: a deep copy, a USB
+// DAC's lists too, which its caller may change and put.
 func (k *keeper) record(device string) (deviceRecord, bool) {
 	if k == nil {
 		return deviceRecord{}, false
@@ -296,6 +296,12 @@ func (k *keeper) record(device string) (deviceRecord, bool) {
 	r, ok := k.held[device]
 	if r.USB != nil {
 		u := *r.USB
+		u.Had = slices.Clone(u.Had)
+		u.Control = slices.Clone(u.Control)
+		u.Volumes = slices.Clone(u.Volumes)
+		for i := range u.Volumes {
+			u.Volumes[i].Levels = slices.Clone(u.Volumes[i].Levels)
+		}
 		r.USB = &u
 	}
 	return r, ok

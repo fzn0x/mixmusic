@@ -491,7 +491,8 @@ jobs:
       # Each APK is signed with the upload key, never the debug key, and
       # its certificate goes in the log, to compare with the one before. It
       # holds the ABIs its name says. The TV's show on the TV's home screen,
-      # and the others don't.
+      # and the others don't. The others hold Discord's SDK and its bridge
+      # for each of their ABIs, and its notices, and the TV's none (#1151).
       - name: The APKs' signatures and ABIs
         if: steps.key.outputs.signed == 'true'
         env:
@@ -530,6 +531,18 @@ jobs:
               echo "$apk shows on a TV's home screen: $tv" >&2
               exit 1
             fi
+            unzip -Z1 "$apk" > files.txt
+            discord=true
+            [ "$TV" = true ] && discord=false
+            for f in $(for abi in ${abis#*:}; do echo "lib/$abi/libdiscord_partner_sdk.so lib/$abi/libdiscordphone.so"; done) \
+              assets/discordphone/License-Notices.txt; do
+              got=false
+              grep -qxF "$f" files.txt && got=true
+              if [ "$got" != "$discord" ]; then
+                echo "$apk holds $f: $got, not $discord" >&2
+                exit 1
+              fi
+            done
           done
       - uses: actions/upload-artifact@v7
         if: steps.key.outputs.signed == 'true'

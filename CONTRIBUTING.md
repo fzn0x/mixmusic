@@ -327,6 +327,7 @@ workflow.
 | `HOMEBREW_TAP_TOKEN` | a token that can write to `fzn0x/homebrew-tap` |
 | `AUR_SSH_PRIVATE_KEY` | the private SSH key of the AUR account that maintains `mixmusic-bin` |
 | `DISCORD_APP_ID` | the ID of MixMusic's Discord application, which the release's and the beta's builds link in, as Discord's status names it; the release stops without it |
+| `DISCORD_SDK_DEPLOY_KEY` | the private half of the read-only deploy key of `fzn0x/mixmusic-discord-sdk`, the private repository that holds Discord's Social SDK for the Android builds |
 
 What only the maintainer can do, once:
 
@@ -437,6 +438,31 @@ What only the maintainer can do, once:
    release and the beta. A release stops without it, as its apps would
    show nothing on Discord; a dry run says so in a notice and builds
    without it.
+7. **Discord's Social SDK.** The Android builds read it from the private
+   repository `fzn0x/mixmusic-discord-sdk`, with a deploy key that can read
+   that repository alone, so their jobs' tokens never need to write here
+   (#1473). It holds `discord-sdk-android-<version>.zip`, a pack of the
+   SDK's Android parts made from the download in [The app](#the-app): a
+   folder `discord_social_sdk` with `include`, `lib/release/discord_partner_sdk.aar`
+   and `License-Notices.txt`. The workflows name the zip and pin its
+   SHA-256 (`SDK_ZIP`, `SDK_SHA256`). For a newer SDK, commit its pack
+   beside the old one, change both values in the workflows, and remove
+   the old zip only once main's workflows name the new one. The key, in
+   Git Bash on Windows or a terminal on macOS or Linux, with no passphrase:
+
+   ```sh
+   ssh-keygen -t ed25519 -N "" -C "mixmusic android builds" -f sdk
+   gh repo deploy-key add sdk.pub -R fzn0x/mixmusic-discord-sdk --title "MixMusic's Android builds"
+   gh secret set DISCORD_SDK_DEPLOY_KEY -R fzn0x/mixmusic < sdk
+   ```
+
+   Then delete `sdk` and `sdk.pub`. A key added without `--allow-write`
+   only reads. `gh` ties the key to its own sign-in: revoking GitHub CLI's
+   access removes the key, and the next build stops at the SDK step. A key
+   added in the repository's Settings › Deploy keys, with write access
+   unchecked, has no such tie. To replace the key, make a new one the same
+   way, then remove the old one with `gh repo deploy-key list` and
+   `gh repo deploy-key delete`.
 
 The first signed release: check on a Mac and on Windows that it opens
 without a warning, and that `brew install`, `brew upgrade` and
@@ -463,9 +489,10 @@ the same upload key (`ANDROID_KEYSTORE` and
 `ANDROID_KEYSTORE_PASSWORD`, see [Signing and Homebrew](#signing-and-homebrew)),
 so a beta installs over the app and keeps its data, and with MixMusic's
 Discord application (`DISCORD_APP_ID`) and Discord's Social SDK, which the
-job reads from the draft release `discord-sdk-1.11.25943` of this
-repository, never published. Only the APKs built with it leave that job:
-no artifact or cache holds the SDK itself. It publishes a GitHub
+job clones from a private repository with a read-only key
+(`DISCORD_SDK_DEPLOY_KEY`). Its token only reads, since the build runs
+others' packages. Only the APKs built with the SDK leave that job: no
+artifact or cache holds the SDK itself. It publishes a GitHub
 pre-release tagged `beta-<date>-<short commit>`, never marked Latest, with
 the APKs, SHA256SUMS and notes that name the ref, the commit and the pull
 requests since the latest release. The tag doesn't start the release

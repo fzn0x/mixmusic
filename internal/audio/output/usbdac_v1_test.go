@@ -400,8 +400,9 @@ func TestDACFeedbackV1(t *testing.T) {
 // TestDACFeedbackFirst plays a track of 24 bits, on a DAC whose alt setting
 // of 24 bits in 4 bytes is asynchronous with no feedback endpoint, in its
 // alt setting of 24 bits in 3 bytes that has one, which keeps its rate,
-// rather than at the nominal rate in the narrower format first; and a DAC
-// with no other at the nominal rate, as its log says.
+// rather than at the nominal rate in the narrower format first; but not in
+// 16 bits with feedback, which round the track's samples: there, and on a
+// DAC with no other, at the nominal rate, as its log says.
 func TestDACFeedbackFirst(t *testing.T) {
 	fastClock(t)
 	eachKind(t, func(t *testing.T, k dacKind) {
@@ -409,6 +410,8 @@ func TestDACFeedbackFirst(t *testing.T) {
 		wide.async, wide.noFeedback = true, true
 		packed := k.alt24
 		packed.subslot, packed.async = 3, true
+		sixteen := k.alt16
+		sixteen.async = true
 		for _, c := range []struct {
 			name     string
 			alts     []altSpec
@@ -418,6 +421,7 @@ func TestDACFeedbackFirst(t *testing.T) {
 		}{
 			{"feedback first", []altSpec{wide, packed}, 2, packed24Samples, true},
 			{"at the nominal rate alone", []altSpec{wide}, 1, int24Samples, false},
+			{"the track's bits before feedback", []altSpec{wide, sixteen}, 1, int24Samples, false},
 		} {
 			d := k.newDAC(c.alts...)
 			_, x := held(t, d)
@@ -435,4 +439,23 @@ func TestDACFeedbackFirst(t *testing.T) {
 			ds.close()
 		}
 	})
+}
+
+// TestHoldsBits tells which samples hold a track's, as Track info does:
+// integers of as many bits or more, floats a track of 24 bits or fewer, or
+// of floats.
+func TestHoldsBits(t *testing.T) {
+	for _, c := range []struct {
+		f     sampleFormat
+		bits  int
+		holds bool
+	}{
+		{int16Samples, 16, true}, {int16Samples, 24, false}, {int24Samples, 24, true}, {packed24Samples, 16, true},
+		{int24Samples, 32, false}, {int32Samples, 32, true}, {int32Samples, 0, false},
+		{float32Samples, 24, true}, {float32Samples, 32, false}, {float32Samples, 0, true},
+	} {
+		if got := holdsBits(c.f, c.bits); got != c.holds {
+			t.Errorf("%+v holds %d bits: %v, want %v", c.f, c.bits, got, c.holds)
+		}
+	}
 }

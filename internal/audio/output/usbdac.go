@@ -892,11 +892,13 @@ type dacChoice struct {
 // in the lowest alt setting of the first stream that plays it, as
 // usbaudio's AltFor finds it: of USB Audio Class 2, at a rate of its
 // clock's, which its RANGE tells, read once; of Class 1, at one of the
-// rates the alt setting lists. At a rate, an alt setting that keeps the
-// DAC's own, by its feedback or as the DAC follows the host, wins in any
-// of the formats over an asynchronous one with no feedback endpoint, which
-// AltFor takes last, played at the nominal rate (unfed), as 24 bits in 3
-// bytes with feedback over 24 in 4 without. Where the DAC takes none, it
+// rates the alt setting lists. At a rate, among the formats that hold the
+// track's bits (holdsBits), an alt setting that keeps the DAC's own, by
+// its feedback or as the DAC follows the host, wins in any of them over an
+// asynchronous one with no feedback endpoint, which AltFor takes last,
+// played at the nominal rate (unfed), as 24 bits in 3 bytes with feedback
+// over 24 in 4 without; then so among the formats that don't, as 16 bits
+// for a track of 24, which the nominal rate's few clicks don't outweigh. Where the DAC takes none, it
 // returns ErrUSBImplicit for a DAC whose alt settings tell their rate by
 // implicit feedback, which AltFor never takes, else ErrExclusiveFormat;
 // and an error where it is in its configuration of Class 3.
@@ -925,7 +927,14 @@ func (x *dacHold) choose(rate, bits int) (dacChoice, error) {
 		clock         []usbaudio.Range
 		src, sel, pin int
 	}
-	formats := formatsFor(bits)
+	var holding, rounding []sampleFormat
+	for _, f := range formatsFor(bits) {
+		if holdsBits(f, bits) {
+			holding = append(holding, f)
+		} else {
+			rounding = append(rounding, f)
+		}
+	}
 	for _, r := range exclusiveRates(rate) {
 		var at []playable
 		for _, fn := range fns {
@@ -940,12 +949,14 @@ func (x *dacHold) choose(rate, bits int) (dacChoice, error) {
 				at = append(at, p)
 			}
 		}
-		for _, nominal := range []bool{false, true} {
-			for _, f := range formats {
-				for _, p := range at {
-					a, ok := p.st.AltFor(sampleOf(f), 2, r, p.clock, x.speed)
-					if ok && (nominal || !unfed(a)) {
-						return dacChoice{fn: p.fn, stream: p.st, alt: a, format: f, rate: r, src: p.src, sel: p.sel, pin: p.pin}, nil
+		for _, formats := range [][]sampleFormat{holding, rounding} {
+			for _, nominal := range []bool{false, true} {
+				for _, f := range formats {
+					for _, p := range at {
+						a, ok := p.st.AltFor(sampleOf(f), 2, r, p.clock, x.speed)
+						if ok && (nominal || !unfed(a)) {
+							return dacChoice{fn: p.fn, stream: p.st, alt: a, format: f, rate: r, src: p.src, sel: p.sel, pin: p.pin}, nil
+						}
 					}
 				}
 			}
@@ -959,6 +970,17 @@ func (x *dacHold) choose(rate, bits int) (dacChoice, error) {
 		}
 	}
 	return dacChoice{}, ErrExclusiveFormat
+}
+
+// holdsBits reports whether samples of f hold a track's of bits, 0 for
+// floats or none known, as Track info tells it: integers hold integers of
+// as many bits or fewer, and floats hold integers of 24 bits or fewer, and
+// floats.
+func holdsBits(f sampleFormat, bits int) bool {
+	if f.float {
+		return bits <= 24
+	}
+	return bits > 0 && bits <= f.bits
 }
 
 // unfed reports whether a plays asynchronously with no feedback endpoint:

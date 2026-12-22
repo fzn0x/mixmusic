@@ -3,8 +3,9 @@
 // request that conflicts with another open one conflicts with main once
 // the other merges. Two that pass alone can fail together too: one changes
 // a function the other's new code calls, or both add the same name to a
-// package. So CI asks it while both are open, and the one pushed last
-// makes room.
+// package. CI runs its text merges while both are open, so that the one
+// pushed last makes room; -build is run by hand, and main's CI, which runs
+// everything after each merge, finds the rest.
 //
 // It works in two parts, in a worktree of its own that it removes after,
 // without the resolutions git rerere recorded. First it merges the pull

@@ -25,11 +25,11 @@ export const beta = {
     "",
     "SHA-256:",
     "",
-    `    ${"a".repeat(64)} *mixmusic-0.5.14-beta-abcdef0-android-arm64-v8a.apk`,
+    `    ${"a".repeat(64)} *mixmusic-0.5.15-beta.202612121000-android-arm64-v8a.apk`,
   ].join("\n"),
   assets: ["-android", "-android-arm64-v8a", "-android-armeabi-v7a", "-android-x86_64"].map((abi) => ({
-    name: `mixmusic-0.5.14-beta-abcdef0${abi}.apk`,
-    browser_download_url: `https://github.com/fzn0x/mixmusic/releases/download/beta-20261212-abcdef0/mixmusic-0.5.14-beta-abcdef0${abi}.apk`,
+    name: `mixmusic-0.5.15-beta.202612121000${abi}.apk`,
+    browser_download_url: `https://github.com/fzn0x/mixmusic/releases/download/beta-20261212-abcdef0/mixmusic-0.5.15-beta.202612121000${abi}.apk`,
   })),
 };
 

@@ -6,8 +6,9 @@
 # commits since the latest release (each names its pull request), the issues
 # their messages name, and the checksums. site/static/beta.js reads the
 # "Ref:" and "Commit:" lines, the list under "What it holds" and the
-# checksums by their format, and nightly.yml the commit of the "Commit:"
-# line, so keep them.
+# checksums by their format, nightly.yml the commit of the "Commit:" line,
+# and test-version.sh the version of the "Version:" line, as it is, so
+# keep them.
 #
 #   bash .github/scripts/beta-notes.sh <ref> <commit> <latest tag> <dir> [<version>]
 set -euo pipefail
@@ -22,7 +23,7 @@ if [ -n "$version" ]; then
 fi
 
 cat <<TEXT
-**A test build, not a release.** It may break, and it isn't updated by MixMusic's own updater. It is signed with the release key, so it installs over MixMusic on your phone and keeps your data. To go back, install the latest release's APK over it.
+**A test build, not a release.** It may break, and it isn't updated by MixMusic's own updater. It is signed with the release key, so it installs over MixMusic on your phone and keeps your data. It carries the next release's version: that release installs over it, and the latest doesn't. To go back to the latest, back up your library in MixMusic's settings, uninstall the app, then install the release: the uninstall removes the app's data.
 
 Ref: \`$ref\`
 Commit: [\`${commit:0:7}\`](https://github.com/$repo/commit/$commit)

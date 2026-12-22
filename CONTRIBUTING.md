@@ -502,8 +502,16 @@ and their tags are deleted.
 
 Testers download the newest one at https://mixmusic.functionx.dev/beta
 ([site/templates/beta.html](site/templates/beta.html)), which reads GitHub's
-releases API in the browser, or from the pre-releases on GitHub. The page
-says how to go back: install the latest release's APK over the beta.
+releases API in the browser, or from the pre-releases on GitHub. A beta's
+APKs carry the next release's version as a beta's,
+`0.5.15-beta.<UTC minute>` after 0.5.14
+([test-version.sh](.github/scripts/test-version.sh)), so their versionCode
+is the next release's: it installs over the beta, and the latest release
+doesn't. The next is the latest release's patch plus one, or what a run
+names with `-f next=0.6.0`, which holds for the betas and nightlies after
+it until that release ships: a lower one wouldn't install over what
+testers have. The page and the notes say how to go back: uninstall, then
+install the release.
 
 ### The nightly
 
@@ -521,7 +529,7 @@ names; its tag is made with the first nightly and never moves, since a tag
 that moved would stop `git pull --tags` in every clone that has it, so the
 release's source code archives are the first nightly's. A run never
 publishes a commit older than the one the nightly holds. The APKs carry
-package.json's version, which the notes name, so the updater offers the
+the next release's version as a nightly's, `0.5.15-nightly.<UTC day>`, which the notes name, so the updater offers the
 next release to a nightly listener as to anyone else. The /beta page shows
 the nightly above the newest beta. Start one by hand on main with
 `gh workflow run nightly.yml`; a run by hand always builds. A failed

@@ -82,14 +82,39 @@ type iface struct {
 type association struct{ first, count, class int }
 
 // The class of audio interfaces and its subclasses, and the protocols of
-// the versions of the class (appendix A of Audio 2.0).
+// the versions of the class (appendix A of Audio 2.0 and 3.0).
 const (
 	classAudio        = 0x01
 	subclassControl   = 0x01
 	subclassStreaming = 0x02
 	protocolV1        = 0x00
 	protocolV2        = 0x20
+	protocolV3        = 0x30
 )
+
+// version returns the version of the class that the audio interface in
+// follows, 0 for V3, which isn't read here. Some devices of V1 have another
+// protocol than protocolV1, as QEMU's virtual DAC, which has 0x04 in the
+// version Android's emulator is made from. Linux takes each it doesn't know
+// for V1, and so does this.
+func (in *iface) version() Version {
+	switch in.protocol {
+	case protocolV2:
+		return V2
+	case protocolV3:
+		return 0
+	}
+	return V1
+}
+
+// v1Header reports whether the AudioControl interface in has the header of
+// V1, bcdADC 1.00: what tells one of V1 with a protocol of its own from one
+// of a later version, or of no version at all.
+func (in *iface) v1Header() bool {
+	return slices.ContainsFunc(in.cs, func(d []byte) bool {
+		return len(d) >= 8 && d[2] == acHeader && le16(d[3:]) == 0x0100
+	})
+}
 
 // ParseConfig reads the descriptors of a configuration, wTotalLength
 // bytes, as Parse does: an error wrapping ErrMalformed only where b
@@ -135,13 +160,8 @@ func ParseConfig(b []byte) (Config, error) {
 		if in.class != classAudio || in.subclass != subclassControl || claimed[in.num] {
 			continue
 		}
-		var v Version
-		switch in.protocol {
-		case protocolV1:
-			v = V1
-		case protocolV2:
-			v = V2
-		default:
+		v := in.version()
+		if v == 0 || v == V1 && in.protocol != protocolV1 && !in.v1Header() {
 			continue
 		}
 		claimed[in.num] = true
@@ -157,12 +177,8 @@ func ParseConfig(b []byte) (Config, error) {
 // among ifaces that no other function claimed: those of members, or,
 // where it lists none, all of v. It marks them claimed.
 func streams(v Version, ifaces []*iface, members []int, claimed map[int]bool) []Stream {
-	protocol := protocolV1
-	if v == V2 {
-		protocol = protocolV2
-	}
 	streaming := func(in *iface) bool {
-		return in.class == classAudio && in.subclass == subclassStreaming && in.protocol == protocol
+		return in.class == classAudio && in.subclass == subclassStreaming && in.version() == v
 	}
 	mine := map[int]bool{}
 	for _, in := range ifaces {

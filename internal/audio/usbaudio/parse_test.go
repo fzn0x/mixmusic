@@ -269,6 +269,108 @@ func TestParseTwoFunctions(t *testing.T) {
 	}
 }
 
+// TestParseProtocols reads functions by the protocols of their interfaces:
+// what isn't V2's or V3's is V1's, where its header is V1's too.
+func TestParseProtocols(t *testing.T) {
+	for _, c := range []struct {
+		control, streaming byte
+		adc                byte    // the major version of the header's bcdADC, 0 for no header
+		want               Version // 0 for no function
+		streams            int
+	}{
+		{protocolV1, protocolV1, 1, V1, 1},
+		{protocolV1, protocolV1, 0, V1, 1},
+		{0x04, protocolV1, 1, V1, 1},
+		{protocolV1, 0x04, 1, V1, 1},
+		{0xff, 0xff, 1, V1, 1},
+		{0xff, 0xff, 0, 0, 0},
+		{0x40, 0x40, 4, 0, 0},
+		{protocolV2, protocolV2, 2, V2, 1},
+		{protocolV2, protocolV1, 2, V2, 0},
+		{protocolV1, protocolV2, 1, V1, 0},
+		{protocolV1, protocolV3, 1, V1, 0},
+		{protocolV3, protocolV3, 3, 0, 0},
+	} {
+		ds := [][]byte{desc(typeInterface, 0, 0, 0, classAudio, subclassControl, c.control, 0)}
+		if c.adc != 0 {
+			ds = append(ds, desc(typeCSInterface, acHeader, 0, c.adc, 9, 0, 1, 1))
+		}
+		cfg, err := ParseConfig(config(append(ds,
+			desc(typeInterface, 1, 0, 0, classAudio, subclassStreaming, c.streaming, 0),
+			desc(typeInterface, 1, 1, 1, classAudio, subclassStreaming, c.streaming, 0),
+			desc(typeEndpoint, 1, 0x09, 0xc0, 0, 1, 0, 0))...))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got Version
+		streams := 0
+		for _, f := range cfg.Functions {
+			got = f.Version
+			streams += len(f.Streams)
+		}
+		if got != c.want || streams != c.streams {
+			t.Errorf("protocols %#02x and %#02x, bcdADC %d.00: V%d with %d streams; want V%d with %d",
+				c.control, c.streaming, c.adc, got, streams, c.want, c.streams)
+		}
+	}
+}
+
+// TestParseProtocolNoHeader leaves a function its stream, which an
+// AudioControl interface of an unknown protocol and no header before it
+// doesn't take.
+func TestParseProtocolNoHeader(t *testing.T) {
+	c, err := ParseConfig(config(
+		desc(typeInterface, 0, 0, 0, classAudio, subclassControl, 0xff, 0),
+		desc(typeInterface, 2, 0, 0, classAudio, subclassControl, protocolV1, 0),
+		desc(typeCSInterface, acHeader, 0, 1, 9, 0, 1, 3),
+		desc(typeInterface, 3, 0, 0, classAudio, subclassStreaming, protocolV1, 0)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fs := c.Functions; len(fs) != 1 || fs[0].Interface != 2 || len(fs[0].Streams) != 1 || fs[0].Streams[0].Interface != 3 {
+		t.Errorf("functions = %+v; want one, on 2, with the stream of 3", fs)
+	}
+}
+
+// TestParseVirtualDAC reads the configuration of QEMU's usb-audio, as its
+// version 2.12 has it, which Android's emulator is made from: V1 at full
+// speed, 16 bits at 48 kHz, synchronous, in packets that hold a
+// millisecond's 48 frames and none more.
+func TestParseVirtualDAC(t *testing.T) {
+	c, err := ParseConfig(config(
+		desc(typeInterface, 0, 0, 0, classAudio, subclassControl, 0x04, 5),
+		desc(typeCSInterface, acHeader, 0x00, 0x01, 0x2b, 0, 1, 1),
+		desc(typeCSInterface, acInputTerminal, 1, 0x01, 0x01, 0, 2, 3, 0, 0, 6),
+		desc(typeCSInterface, acFeatureUnit, 2, 1, 2, 1, 0, 2, 0, 2, 0, 7),
+		desc(typeCSInterface, acOutputTerminal, 3, 0x01, 0x03, 0, 2, 8),
+		desc(typeInterface, 1, 0, 0, classAudio, subclassStreaming, protocolV1, 9),
+		desc(typeInterface, 1, 1, 1, classAudio, subclassStreaming, protocolV1, 10),
+		desc(typeCSInterface, asGeneral, 1, 0, 1, 0),
+		desc(typeCSInterface, asFormatType, 1, 2, 2, 16, 1, 0x80, 0xbb, 0),
+		desc(typeEndpoint, 0x01, 0x0d, 192, 0, 1, 0, 0),
+		desc(typeCSEndpoint, epGeneral, 0, 0, 0, 0)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(c.Functions) != 1 || len(c.Functions[0].Playback()) != 1 {
+		t.Fatalf("functions = %+v; want one that plays", c.Functions)
+	}
+	f := c.Functions[0]
+	a, ok := f.Playback()[0].AltFor(Int16, 2, 48000, nil, FullSpeed)
+	if !ok || a.Setting != 1 || a.RateControl || a.Endpoint.Sync() != Synchronous {
+		t.Fatalf("16 bits at 48 kHz: %+v, %v; want alt setting 1, synchronous, its rate fixed", a, ok)
+	}
+	p := NewPackets(48000, a, FullSpeed)
+	for i := range 1000 {
+		if n := p.Next(); n != 48 {
+			t.Fatalf("packet %d of %d frames; want 48", i, n)
+		}
+	}
+	if u := f.Features; len(u) != 1 || u[0].ID != 2 || !slices.Equal(u[0].Controls, []uint32{1, 2, 2}) {
+		t.Errorf("feature units = %+v; want 2: mute, and volume on each channel", u)
+	}
+}
+
 func TestFeedbackEndpoint(t *testing.T) {
 	data := Endpoint{Address: 0x01, Attributes: 0x05, SynchAddress: 0x82}
 	for name, c := range map[string]struct {

@@ -34,6 +34,9 @@ fun makePresence(): Presence {
     return SdkPresence()
 }
 
+/** Android's status needs no linked account, which only iOS's does. */
+fun makeAccount(): Account = throw NativeUnsupportedException()
+
 /** The SDK's class that the app gives its activity, which loads its library. */
 private const val SDK_INIT = "com.discord.socialsdk.DiscordSocialSdkInit"
 

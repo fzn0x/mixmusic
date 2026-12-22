@@ -11,7 +11,9 @@
 //   - brand/launch.png, the logo iOS shows centred on black while
 //     MixMusic starts (ios.launchScreen.image);
 //   - the TV's banner, which Android TV's home screen shows (#1013), the
-//     rings beside MixMusic's name, in internal/phonetv's resources.
+//     rings beside MixMusic's name, in internal/phonetv's resources;
+//   - the icon of the store listing (#1465), the tile itself at the size
+//     stores take, which tools/storelisting checks.
 //
 // It takes the rings out of the tile by their colour: each pixel of the
 // tile is the pink over the black by some coverage, which its red and blue
@@ -78,6 +80,7 @@ var icons = []icon{
 func main() {
 	brand := flag.String("brand", "brand", "the folder of icon.png, where the icons go")
 	tv := flag.String("tv", "internal/phonetv/kotlin/src/main/res/drawable-xhdpi/mixmusic_tv_banner.png", "where the TV's banner goes")
+	store := flag.String("store", "fastlane/metadata/android/en-US/images/icon.png", "where the store listing's icon goes")
 	fontFile := flag.String("font", "fonts/robotoflex-bold.ttf", "the font of the banner's name")
 	flag.Parse()
 	src, err := readPNG(filepath.Join(*brand, "icon.png"))
@@ -107,6 +110,22 @@ func main() {
 	if err := writePNG(*tv, b); err != nil {
 		log.Fatal(err)
 	}
+	if err := os.MkdirAll(filepath.Dir(*store), 0o755); err != nil {
+		log.Fatal(err)
+	}
+	if err := writePNG(*store, storeIcon(src)); err != nil {
+		log.Fatal(err)
+	}
+}
+
+// storeSize is the width and height of the store listing's icon.
+const storeSize = 512
+
+// storeIcon draws the store listing's icon: the app's icon, smaller.
+func storeIcon(src image.Image) *image.NRGBA {
+	dst := image.NewNRGBA(image.Rect(0, 0, storeSize, storeSize))
+	draw.CatmullRom.Scale(dst, dst.Bounds(), src, src.Bounds(), draw.Src, nil)
+	return dst
 }
 
 // The TV's banner (#1013), which Android TV's home screen shows for

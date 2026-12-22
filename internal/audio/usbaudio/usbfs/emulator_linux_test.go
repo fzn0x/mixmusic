@@ -90,7 +90,37 @@ const (
 	// opConnect is USBDEVFS_CONNECT, _IO('U', 23): have the kernel's
 	// drivers bind the interface, where none has it.
 	opConnect = iocUSB | 23
+	// opGetDriver is USBDEVFS_GETDRIVER, _IOW('U', 8, struct
+	// usbdevfs_getdriver), 0x41045508: the name of the kernel's driver of
+	// an interface, or ENODATA where none has it. An app can make it on
+	// its own node, where sysfs and /proc/asound are closed to it.
+	opGetDriver = iocWrite | unsafe.Sizeof(usbdevfsGetDriver{})<<iocSize | iocUSB | 8
 )
+
+// usbdevfsGetDriver is struct usbdevfs_getdriver: an interface, and the
+// name of its driver, USBDEVFS_MAXDRIVERNAME (255) letters and a NUL.
+type usbdevfsGetDriver struct {
+	iface  uint32
+	driver [256]byte
+}
+
+// getDriver tells the kernel's driver of the interface iface of the device
+// fd, as USBDEVFS_GETDRIVER answers: its name, "none" for ENODATA, or the
+// errno.
+func getDriver(fd, iface int) string {
+	g := usbdevfsGetDriver{iface: uint32(iface)}
+	_, _, e := syscall.Syscall(syscall.SYS_IOCTL, uintptr(fd), opGetDriver, uintptr(unsafe.Pointer(&g)))
+	switch {
+	case e == syscall.ENODATA:
+		return "none"
+	case e != 0:
+		return fmt.Sprintf("%v (errno %d)", e, int(e))
+	}
+	if i := bytes.IndexByte(g.driver[:], 0); i >= 0 {
+		return string(g.driver[:i])
+	}
+	return string(g.driver[:])
+}
 
 // TestEmulatorIoctls checks the numbers of the ioctls that the emulator's
 // test makes itself against those of the header's macros.
@@ -99,9 +129,9 @@ func TestEmulatorIoctls(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 4 {
 		want = 0xc00c5512
 	}
-	if opIoctl != want || opDisconnect != 0x5516 || opConnect != 0x5517 {
-		t.Errorf("USBDEVFS_IOCTL %#x, DISCONNECT %#x, CONNECT %#x; want %#x, 0x5516, 0x5517",
-			uintptr(opIoctl), opDisconnect, opConnect, want)
+	if opIoctl != want || opDisconnect != 0x5516 || opConnect != 0x5517 || opGetDriver != 0x41045508 {
+		t.Errorf("USBDEVFS_IOCTL %#x, DISCONNECT %#x, CONNECT %#x, GETDRIVER %#x; want %#x, 0x5516, 0x5517, 0x41045508",
+			uintptr(opIoctl), opDisconnect, opConnect, uintptr(opGetDriver), want)
 	}
 }
 
@@ -432,8 +462,9 @@ func (dac *emuDAC) take(t *testing.T, c Config) *held {
 
 // giveBack releases the interfaces of order, each in turn, and has the
 // kernel's drivers bind it again with USBDEVFS_CONNECT, as Android's
-// UsbDeviceConnection.releaseInterface does; then it closes the Device
-// and the node. It returns what each step answered.
+// UsbDeviceConnection.releaseInterface does; then it asks the kernel which
+// driver has each interface (USBDEVFS_GETDRIVER, as an app can), and
+// closes the Device and the node. It returns what each step answered.
 func (h *held) giveBack(t *testing.T, order []int) string {
 	t.Helper()
 	h.done = true
@@ -449,6 +480,8 @@ func (h *held) giveBack(t *testing.T, order []int) string {
 		r, e := driverIoctl(h.fd, iface, opConnect)
 		steps = append(steps, fmt.Sprintf("connect %d: %s", iface, connected(r, e)))
 	}
+	steps = append(steps, fmt.Sprintf("getdriver %d: %s, %d: %s",
+		h.dac.fn.Interface, getDriver(h.fd, h.dac.fn.Interface), h.dac.stream.Interface, getDriver(h.fd, h.dac.stream.Interface)))
 	if err := h.d.Close(); err != nil {
 		t.Errorf("Close: %v", err)
 	}
@@ -850,6 +883,25 @@ func TestEmulatorDAC(t *testing.T) {
 		if !c.back() {
 			t.Errorf("given back after the kill: %v", c)
 		}
+
+		// The child set its volume to about -20 dB before it played: what
+		// the DAC holds now, after the kill and the kernel's driver, and
+		// then 0 dB again.
+		if vs := dac.fn.Volumes(dac.alt); len(vs) > 0 {
+			h := dac.take(t, emuTiny)
+			do := emuControl(h.d)
+			for _, v := range vs {
+				name := fmt.Sprintf("unit %d", v.Unit)
+				l, err := v.Levels(do)
+				emuResult(t, name+" levels after the kill", "%s", levels(l, err))
+				if r, err := v.Range(do); err == nil {
+					emuResult(t, name+" back to 0 dB", "%s", okOr(v.SetLevel(do, r.At(0))))
+				}
+			}
+			steps := h.giveBack(t, dac.streamingFirst())
+			c, waited := dac.waitCard(true)
+			emuResult(t, "given back again", "%s; %v after %v; drivers %s", steps, c, waited, dac.drivers())
+		}
 	})
 }
 
@@ -864,6 +916,13 @@ func TestEmulatorDACHold(t *testing.T) {
 	}
 	dac := readDAC(t, node, false)
 	h := dac.take(t, dac.playConfig())
+	// About -20 dB, which the kill subtest reads back after the kill.
+	do := emuControl(h.d)
+	for _, v := range dac.fn.Volumes(dac.alt) {
+		if r, err := v.Range(do); err == nil {
+			t.Logf("unit %d set to %.2f dB: %s", v.Unit, r.At(-20).DB(), okOr(v.SetLevel(do, r.At(-20))))
+		}
+	}
 	if err := h.d.SetInterface(dac.stream.Interface, dac.alt.Setting); err != nil {
 		t.Fatal(err)
 	}

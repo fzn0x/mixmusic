@@ -435,7 +435,6 @@ func TestPhoneStreamDACRetries(t *testing.T) {
 	if !strings.Contains(m.Shared.Error(), "took no samples") {
 		t.Errorf("told %v, want why the driver stopped", m.Shared)
 	}
-	time.Sleep(50 * time.Millisecond)
 	close(stop)
 	defer stopBoth(f, d, s)
 	d.mu.Lock()
@@ -591,7 +590,7 @@ func TestPhoneStreamSavedID(t *testing.T) {
 	f.mu.Unlock()
 	stop := make(chan struct{})
 	playBoth(f, d, stop)
-	time.Sleep(checkInterval + 300*time.Millisecond)
+	f.checked(t)
 	close(stop)
 	h.mu.Lock()
 	defer h.mu.Unlock()
@@ -793,7 +792,7 @@ func TestPhoneStreamDACFails(t *testing.T) {
 	}
 	stop := make(chan struct{})
 	playBoth(f, d, stop)
-	time.Sleep(checkInterval + 200*time.Millisecond)
+	f.checked(t)
 	close(stop)
 	d.mu.Lock()
 	defer d.mu.Unlock()

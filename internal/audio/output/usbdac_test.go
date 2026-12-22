@@ -560,8 +560,8 @@ func TestDACFocusLost(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	d.loseFocus()
-	time.Sleep(10 * time.Millisecond)
+	// As the session's callback does, in its goroutine: here at once.
+	h.focusLost()
 	if _, _, closes := d.counts(); closes != 1 {
 		t.Errorf("let go %d times while a stream played, want once, before", closes)
 	}
@@ -651,8 +651,12 @@ func TestDACAskFails(t *testing.T) {
 	h.letGo()
 	h.take(d.info)
 	waitDAC(t, d, "the question again", func() bool { return d.asks == 2 })
+	took := make(chan struct{}, 2)
+	tell := func() { took <- struct{}{} }
+	answered.Store(&tell)
+	defer answered.Store(nil)
 	close(d.gates[0])
-	time.Sleep(20 * time.Millisecond) // the first answer, which counts for nothing
+	<-took // the first answer, which counts for nothing
 	if err := h.state(d.info); !errors.Is(err, ErrUSBAsking) {
 		t.Errorf("the first question's refusal: %v, want the second still asked", err)
 	}

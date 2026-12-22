@@ -271,6 +271,11 @@ func (e *dacRetry) Unwrap() error { return e.err }
 // try again changes.
 var errDACClass = errors.New("output: MixMusic's driver doesn't play the USB device's USB Audio Class yet")
 
+// answered, where set, is called each time the answer to a question is
+// taken, or passed over, for a question stopped meanwhile: tests wait on
+// it.
+var answered atomic.Pointer[func()]
+
 // question is a question Android asks the user, and how to stop waiting
 // for its answer: one of its own, so that the answer to a question asked
 // before, and stopped, is no answer to the next.
@@ -488,6 +493,11 @@ func (h *dacHolder) ask(d dacInfo) {
 	h.asking[key] = q
 	dacLog("asks the user to allow MixMusic to use %s", d.id)
 	go func() {
+		defer func() {
+			if f := answered.Load(); f != nil {
+				(*f)()
+			}
+		}()
 		err := h.host.Allow(ctx, d.id)
 		answered := ctx.Err() == nil
 		cancel()

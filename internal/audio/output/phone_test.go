@@ -39,6 +39,8 @@ type fakePhone struct {
 	usb       []usbDevice
 	route     usbRoute
 	deviceErr error
+	// lists counts the times the stream listed the USB devices.
+	lists int
 }
 
 func newFakePhone() *fakePhone {
@@ -62,7 +64,28 @@ func (f *fakePhone) Open(rate, ahead int) error {
 func (f *fakePhone) Devices() []usbDevice {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	f.lists++
 	return slices.Clone(f.usb)
+}
+
+// checked waits until the stream looked for its device twice more, as it
+// does each checkInterval: what it did at the first is done.
+func (f *fakePhone) checked(t *testing.T) {
+	t.Helper()
+	f.mu.Lock()
+	n := f.lists
+	f.mu.Unlock()
+	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(time.Millisecond) {
+		f.mu.Lock()
+		done := f.lists >= n+2
+		f.mu.Unlock()
+		if done {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("waited for the stream's checks")
+		}
+	}
 }
 
 func (f *fakePhone) OpenDevice(id string, format usbFormat, ahead int) (usbRoute, error) {

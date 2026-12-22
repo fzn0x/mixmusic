@@ -64,7 +64,8 @@ func TestExclusiveChanges(t *testing.T) {
 		// A phone's DAC, bit-perfect on Android 14 (#1198), whose volume
 		// Android sets, as the phone's buttons move it.
 		{"hi-res on a phone's DAC", phoneDAC, audio.Loaded{Format: hiresPhone, Gain: 1, Volume: 0.3}, "USB DAC alone, at 96 kHz, 24-bit: bit-perfect"},
-		// MixMusic's own driver, at MixMusic's volume (#1209).
+		// MixMusic's own driver, at MixMusic's volume times Android's
+		// media volume, here at its top (#1209).
 		{"the driver at full volume", driverDAC, audio.Loaded{Format: hiresPhone, Gain: 1, Volume: 1},
 			"USB DAC alone through USB Audio Class 2, at 96 kHz, 24-bit: bit-perfect at full volume"},
 		{"the driver below it", driverDAC, audio.Loaded{Format: hiresPhone, Gain: 0.25, Volume: 0.8},

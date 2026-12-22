@@ -6,7 +6,8 @@ package main
 // say it; and whether what plays reaches the device bit-perfect. On
 // Android, MixMusic's own driver plays to a USB DAC where Android has no
 // bit-perfect format for it (#1209): Track info names the USB Audio Class,
-// and says the sound is bit-perfect at MixMusic's full volume.
+// and says the sound is bit-perfect at full volume, MixMusic's and
+// Android's media volume both.
 
 import (
 	"errors"
@@ -142,8 +143,8 @@ func (s *shell) exclusiveMenu(m *ui.Menu) {
 // by its USB Audio Class for a DAC MixMusic's own driver plays to (#1209),
 // the format, and "bit-perfect" while the track reaches it unchanged, else
 // what changes it; or why it can't have the device. Through the driver, at
-// MixMusic's volume, it is "bit-perfect at full volume", as the volume
-// below full changes the samples. It is "" while exclusive mode is off, or
+// MixMusic's volume times Android's media volume, it is "bit-perfect at
+// full volume", as either below full changes the samples. It is "" while exclusive mode is off, or
 // before an output told how it plays.
 func exclusiveLine(info app.TrackInfo) string {
 	x, l := info.Exclusive, info.Engine

@@ -70,8 +70,9 @@ func waitMode(t *testing.T, h *heard, what string, ok func(Mode) bool) Mode {
 
 // TestPhoneStreamDAC plays a track of 24 bits at 96 kHz to a DAC Android
 // lists no format for, as before Android 14, through MixMusic's own
-// driver: it tells it has the DAC to itself, at MixMusic's volume, by USB
-// Audio Class 2, before render plays, packs render's samples into the
+// driver: it tells it has the DAC to itself, at MixMusic's volume times
+// Android's media volume, at its top, by USB Audio Class 2, before render
+// plays, packs render's samples into the
 // DAC's 24 bits in 4 bytes, and never opens the phone's output.
 func TestPhoneStreamDAC(t *testing.T) {
 	fastClock(t)

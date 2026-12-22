@@ -17,8 +17,8 @@ import (
 // it's on are each card's raw devices too, which it plays on alone. On
 // Android 14 and later it plays to a USB DAC bit-perfect (#1198), and
 // says first that a DAC with no volume of its own plays at full volume;
-// elsewhere through MixMusic's own driver (#1209), at MixMusic's volume,
-// which it says first too.
+// elsewhere through MixMusic's own driver (#1209), at MixMusic's volume
+// times Android's media volume, which it says first too.
 
 func init() { addSettings(soundRows, 7, (*shell).exclusiveRow) }
 

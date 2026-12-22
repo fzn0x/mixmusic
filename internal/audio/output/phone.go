@@ -381,7 +381,8 @@ func (s *phoneStream) openDevice(d usbDevice) error {
 
 // openDAC has MixMusic's own driver play to the DAC d, held for the
 // stream, as it plays the track best (playDAC), and tells how: to itself,
-// at MixMusic's volume. It returns why it can't: ErrUSBAsking while
+// at MixMusic's volume times Android's media volume. It returns why it
+// can't: ErrUSBAsking while
 // Android asks the user to allow MixMusic to use d, ErrUSBRefused once the
 // user didn't, an error that wraps errDeviceGone once it's unplugged, a
 // *dacRetry while the driver waits to try it again after a failure, or

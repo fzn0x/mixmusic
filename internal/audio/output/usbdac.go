@@ -276,9 +276,13 @@ type dacRetry struct {
 func (e *dacRetry) Error() string { return e.err.Error() }
 func (e *dacRetry) Unwrap() error { return e.err }
 
-// errDACClass is why the driver plays no USB Audio Class but 2, which no
-// try again changes.
-var errDACClass = errors.New("output: MixMusic's driver doesn't play the USB device's USB Audio Class yet")
+// errDACClass is why the driver plays no USB Audio Class but 2, and
+// errDACSpeed why it plays no bus but at full or high speed, which no try
+// again changes.
+var (
+	errDACClass = errors.New("output: MixMusic's driver doesn't play the USB device's USB Audio Class yet")
+	errDACSpeed = errors.New("output: MixMusic's driver doesn't play the USB device at its speed yet")
+)
 
 // answered, where set, is called each time the answer to a question is
 // taken, or passed over, for a question stopped meanwhile: tests wait on
@@ -579,7 +583,7 @@ func (h *dacHolder) fail(x *dacHold, err error) error {
 func (h *dacHolder) failKey(key string, err error) error {
 	n := h.tries[key]
 	h.tries[key] = n + 1
-	if n >= len(retryWaits) || errors.Is(err, ErrExclusiveFormat) || errors.Is(err, errDACClass) {
+	if n >= len(retryWaits) || errors.Is(err, ErrExclusiveFormat) || errors.Is(err, errDACClass) || errors.Is(err, errDACSpeed) {
 		id, _, _ := strings.Cut(key, "\x00")
 		dacLog("plays to %s no more until it's plugged in again: %v", id, err)
 		delete(h.retry, key)
@@ -776,10 +780,10 @@ const (
 
 // busSpeed returns the speed d runs at, as usbfs tells it. Linux before
 // 4.13, as on some phones of Android 8 and 9, doesn't: there a device of
-// USB 1.1 runs at full speed, one of USB 3 at super speed, and one of USB
-// 2.0 at high speed where it answers GET_DESCRIPTOR of its device
-// qualifier, which a device of full speed alone stalls (USB 2.0 9.6.2),
-// as a phone's port runs at high speed at least.
+// USB 1.1 runs at full speed, and one of USB 2.0 or 3 at high speed where
+// it answers GET_DESCRIPTOR of its device qualifier, which a device of
+// full speed alone stalls (USB 2.0 9.6.2), as those phones' ports run at
+// high speed, not super speed, which a device of USB 3 tells all the same.
 func busSpeed(bus usbBus, d *usbaudio.Device) (usbaudio.Speed, error) {
 	s, err := bus.Speed()
 	switch {
@@ -787,8 +791,6 @@ func busSpeed(bus usbBus, d *usbaudio.Device) (usbaudio.Speed, error) {
 		return usbaudio.Speed(s), nil
 	case !errors.Is(err, errors.ErrUnsupported):
 		return 0, fmt.Errorf("output: the USB device's speed: %w", err)
-	case d.USB >= 0x0300:
-		return usbaudio.Speed(usbfs.SuperSpeed), nil
 	case d.USB < 0x0200:
 		return usbaudio.FullSpeed, nil
 	}
@@ -886,6 +888,9 @@ type dacChoice struct {
 // It returns ErrExclusiveFormat where the DAC takes none, and an error
 // where its audio function isn't of USB Audio Class 2.
 func (x *dacHold) choose(rate, bits int) (dacChoice, error) {
+	if x.speed != usbaudio.FullSpeed && x.speed != usbaudio.HighSpeed {
+		return dacChoice{}, fmt.Errorf("%w: it runs at %v", errDACSpeed, usbfs.Speed(x.speed))
+	}
 	var fns []usbaudio.Function
 	v1 := false
 	for _, fn := range x.config.Functions {

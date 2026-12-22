@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -138,30 +139,32 @@ func TestDACNoFormat(t *testing.T) {
 }
 
 // TestDACSpeed reads the DAC's speed from usbfs, and, before Linux 4.13,
-// from its descriptors: USB 1.1 at full speed, USB 3 at super speed, and
-// USB 2.0 at high speed where it answers GET_DESCRIPTOR of its device
-// qualifier, else at full speed. A DAC at super speed plays no alt
-// setting.
+// from its descriptors: USB 1.1 at full speed, and USB 2.0 or 3 at high
+// speed where it answers GET_DESCRIPTOR of its device qualifier, else at
+// full speed. A DAC usbfs tells at super speed isn't played, and the
+// driver tells why, for good.
 func TestDACSpeed(t *testing.T) {
 	fastClock(t)
 	unsupported := fmt.Errorf("usbfs: speed: %w by Linux before 4.13", errors.ErrUnsupported)
 	for _, c := range []struct {
 		name      string
 		bcd       uint16
+		speed     usbfs.Speed
 		speedErr  error
 		qualifier bool
 		want      usbaudio.Speed
 	}{
-		{"usbfs", 0x0200, nil, false, usbaudio.HighSpeed},
-		{"a device qualifier", 0x0200, unsupported, true, usbaudio.HighSpeed},
-		{"a stall", 0x0200, unsupported, false, usbaudio.FullSpeed},
-		{"USB 1.1", 0x0110, unsupported, true, usbaudio.FullSpeed},
-		{"USB 3", 0x0320, unsupported, true, usbaudio.Speed(usbfs.SuperSpeed)},
+		{"usbfs", 0x0200, usbfs.HighSpeed, nil, false, usbaudio.HighSpeed},
+		{"a device qualifier", 0x0200, 0, unsupported, true, usbaudio.HighSpeed},
+		{"a stall", 0x0200, 0, unsupported, false, usbaudio.FullSpeed},
+		{"USB 1.1", 0x0110, 0, unsupported, true, usbaudio.FullSpeed},
+		{"USB 3, before 4.13", 0x0320, 0, unsupported, true, usbaudio.HighSpeed},
+		{"super speed", 0x0320, usbfs.SuperSpeed, nil, true, usbaudio.Speed(usbfs.SuperSpeed)},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			d := newFakeDAC(dacDescriptors(c.bcd, alt16))
-			d.speedErr, d.qualifier = c.speedErr, c.qualifier
-			_, x := held(t, d)
+			d.speed, d.speedErr, d.qualifier = c.speed, c.speedErr, c.qualifier
+			h, x := held(t, d)
 			if x.speed != c.want {
 				t.Errorf("speed %v, want %v", x.speed, c.want)
 			}
@@ -169,8 +172,15 @@ func TestDACSpeed(t *testing.T) {
 			if ds != nil {
 				defer ds.close()
 			}
-			if wantErr := c.want == usbaudio.Speed(usbfs.SuperSpeed); errors.Is(err, ErrExclusiveFormat) != wantErr {
+			super := c.want == usbaudio.Speed(usbfs.SuperSpeed)
+			if errors.Is(err, errDACSpeed) != super || errors.Is(err, ErrExclusiveFormat) || super && !strings.Contains(err.Error(), "super speed") {
 				t.Errorf("played: %v", err)
+			}
+			if super {
+				var r *dacRetry
+				if why := h.fail(x, err); errors.As(why, &r) {
+					t.Errorf("the driver tries it again, for %v", why)
+				}
 			}
 		})
 	}

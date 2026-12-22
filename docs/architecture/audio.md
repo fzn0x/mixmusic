@@ -361,7 +361,17 @@
   panel (ASIO4ALL 2.15 shows its dialog so, and returns at once), but not
   the app's own thread, so that a mini player opened meanwhile isn't
   taken for the panel, and two seconds after the call, for a window that
-  shows late. While a call of the
+  shows late. The app's threads are those that had a window, shown or
+  hidden, as the first driver of the process loaded, before it was made
+  (`asioAppThreads`), as MixMusic's hidden window is from its start: the
+  app's window, hidden to the tray as a driver loads slowly and shown
+  again as its panel shows, isn't the panel's. A driver's thread may
+  outlive the driver, as ASIO4ALL's panel's did across loads, and is
+  never among them. The watch can't tell one driver's panel from
+  another's: while two drivers' panels show, as one chosen and opened
+  after another's that still shows, each holds its driver until both
+  closed, and so does a window a thread started since shows, as a
+  driver's message box. While a call of the
   panel may hold the thread, as a modal one does until the user closes
   it, the stream makes no call it waits for (`calling`): it plays on,
   leaves what the driver asked for until the call returns, doesn't take

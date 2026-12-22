@@ -47,8 +47,9 @@ type deviceRecord struct {
 }
 
 // usbRecord is a USB DAC as MixMusic's own driver found it, before it
-// changed its volume: which DAC, plugged in when, and the levels its own
-// volume goes back to.
+// claimed it and changed its volume: which DAC, plugged in when, the
+// interfaces Android's own driver has to have again, and the levels its
+// own volume goes back to.
 type usbRecord struct {
 	// Path is the DAC's path, another each time it's plugged in, Boot how
 	// many times Android had started, as paths start again with it, and
@@ -58,7 +59,17 @@ type usbRecord struct {
 	Boot    int    `json:"boot"`
 	Vendor  int    `json:"vendor"`
 	Product int    `json:"product"`
-	// Volumes are the levels of each volume of its own.
+	// Config is the configuration it was in, by bConfigurationValue: one
+	// in another was set again since. Control are its AudioControl
+	// interfaces, and Had its audio interfaces that Android's own driver
+	// had before MixMusic's first claimed them, nil where that isn't known:
+	// those Android's driver has to have again, with Control, once the DAC
+	// is given back (usbdac_giveback.go).
+	Config  int   `json:"config,omitempty"`
+	Control []int `json:"control,omitempty"`
+	Had     []int `json:"had,omitempty"`
+	// Volumes are the levels of each volume of its own, none before the
+	// driver read them, and once it gave them back.
 	Volumes []usbVolumeRecord `json:"volumes,omitempty"`
 }
 
@@ -73,9 +84,10 @@ type usbVolumeRecord struct {
 }
 
 // same reports whether r and o are of one DAC, plugged in since before
-// both. A boot not known, 0, is none's.
+// both, in the same configuration. A boot not known, 0, is none's.
 func (r *usbRecord) same(o *usbRecord) bool {
-	return r != nil && o != nil && r.Boot != 0 && r.Boot == o.Boot && r.Path == o.Path && r.Vendor == o.Vendor && r.Product == o.Product
+	return r != nil && o != nil && r.Boot != 0 && r.Boot == o.Boot && r.Path == o.Path && r.Vendor == o.Vendor && r.Product == o.Product &&
+		r.Config == o.Config
 }
 
 // channelLevel is the level of a channel of a device's own volume: of the
@@ -192,8 +204,12 @@ func (k *keeper) keep(r deviceRecord) {
 	k.write()
 }
 
-// put keeps r in place of the record its device has.
+// put keeps r in place of the record its device has. A nil keeper keeps
+// nothing, as for a DAC a test reads alone.
 func (k *keeper) put(r deviceRecord) {
+	if k == nil {
+		return
+	}
 	k.mu.Lock()
 	defer k.mu.Unlock()
 	k.load()
@@ -206,6 +222,9 @@ func (k *keeper) put(r deviceRecord) {
 
 // record returns the record the device has, if any.
 func (k *keeper) record(device string) (deviceRecord, bool) {
+	if k == nil {
+		return deviceRecord{}, false
+	}
 	k.mu.Lock()
 	defer k.mu.Unlock()
 	k.load()
@@ -216,6 +235,9 @@ func (k *keeper) record(device string) (deviceRecord, bool) {
 // drop forgets the device's record, once the stream gave it back what it
 // had.
 func (k *keeper) drop(device string) {
+	if k == nil {
+		return
+	}
 	k.mu.Lock()
 	defer k.mu.Unlock()
 	k.load()

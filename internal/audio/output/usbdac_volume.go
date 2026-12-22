@@ -487,7 +487,8 @@ func (x *dacHold) model() usbModel { return usbModel{x.info.vendor, x.info.produ
 
 // usbRecord returns the record of x's DAC, of no volume yet.
 func (x *dacHold) usbRecord() *usbRecord {
-	return &usbRecord{Path: x.info.path, Boot: x.boot, Vendor: x.info.vendor, Product: x.info.product}
+	return &usbRecord{Path: x.info.path, Boot: x.boot, Vendor: x.info.vendor, Product: x.info.product, Config: x.config.Value,
+		Control: slices.Clone(x.control), Had: slices.Clone(x.had)}
 }
 
 // foundBefore returns the levels the volume v of x's DAC was found at by a
@@ -526,29 +527,47 @@ func (x *dacHold) sortedUnits() []*dacUnit {
 }
 
 // volumesBack gives x's volumes back their levels (giveBack), once: what
-// their own knob does after is the user's. It forgets them, and
-// forgets their record once they have them, or once the DAC is gone, whose
-// levels went with its power.
+// their own knob does after is the user's; those its record holds too, as
+// a MixMusic that was killed left them. It forgets them, and takes them out
+// of the record once they have them, which stays for the claim until the
+// DAC is given back (handBack); it forgets the record once the DAC is
+// gone, whose levels went with its power.
 func (x *dacHold) volumesBack() error {
+	r, ok := x.records.record(x.info.id)
+	mine := ok && r.USB.same(x.usbRecord())
+	if mine {
+		x.recordVolumes(r.USB)
+	}
 	if len(x.units) == 0 {
 		return nil
 	}
+	gone, err := x.levelsBack()
+	switch {
+	case err != nil:
+		return err
+	case gone:
+		x.records.drop(x.info.id)
+	case mine && len(r.USB.Volumes) > 0:
+		r.USB.Volumes = nil
+		x.records.put(r)
+	}
+	clear(x.units)
+	return nil
+}
+
+// levelsBack gives x's volumes back their levels, and reports whether the
+// DAC is gone, whose levels went with its power: no error then.
+func (x *dacHold) levelsBack() (gone bool, err error) {
 	var errs []error
 	for _, u := range x.sortedUnits() {
 		if err := u.giveBack(x.volumeControl); err != nil {
 			if errors.Is(err, errDeviceGone) {
-				errs = nil
-				break
+				return true, nil
 			}
 			errs = append(errs, err)
 		}
 	}
-	if len(errs) > 0 {
-		return errors.Join(errs...)
-	}
-	x.records.drop(x.info.id)
-	clear(x.units)
-	return nil
+	return false, errors.Join(errs...)
 }
 
 // dacVolume is the volume of its own a DAC plays a stream at. A goroutine

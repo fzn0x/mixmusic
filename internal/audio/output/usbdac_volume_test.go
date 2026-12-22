@@ -160,6 +160,7 @@ func (v *fakeUnit) control(d *fakeDAC, requestType, request uint8, value uint16,
 		l := int(int16(binary.LittleEndian.Uint16(data)))
 		s := levelSet{channel: ch, level: l, sent: len(d.sent), refused: v.fails != nil && v.fails(len(v.sets), l)}
 		v.sets = append(v.sets, s)
+		d.step("level")
 		if s.refused {
 			return 0, stall
 		}

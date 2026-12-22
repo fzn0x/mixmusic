@@ -2,6 +2,9 @@ package output
 
 import (
 	"errors"
+	"os"
+	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -92,9 +95,10 @@ func TestFakeDACDrivers(t *testing.T) {
 	})
 }
 
-// TestDACClaimsLast reads the DAC before it claims it, and lets it go as
-// Android's driver binds it again: the streaming interface released
-// first, AudioControl last, then closed.
+// TestDACClaimsLast reads the DAC, and asks which driver has each of its
+// interfaces, before it claims it, and lets it go as Android's driver
+// binds it again: the streaming interface released first, AudioControl
+// last, then closed.
 func TestDACClaimsLast(t *testing.T) {
 	eachKind(t, func(t *testing.T, k dacKind) {
 		defer func(was time.Duration) { dacGrace = was }(dacGrace)
@@ -105,19 +109,81 @@ func TestDACClaimsLast(t *testing.T) {
 		steps := slices.Clone(d.steps)
 		configured := slices.ContainsFunc(d.controls, func(c usbaudio.Setup) bool { return c.Request == getConfiguration })
 		d.mu.Unlock()
-		if !slices.Equal(steps, []string{"open", "descriptors", "claim"}) || !configured {
-			t.Errorf("did %v, its configuration read %v; want it opened and read, then claimed", steps, configured)
+		if want := []string{"open", "descriptors", "driver 0", "driver 1", "claim"}; !slices.Equal(steps, want) || !configured {
+			t.Errorf("did %v, its configuration read %v; want %v, read", steps, configured, want)
+		}
+		if !slices.Equal(x.control, []int{0}) || !slices.Equal(x.audio, []int{0, 1}) || !slices.Equal(x.had, []int{0, 1}) {
+			t.Errorf("AudioControl %v, audio %v, Android's %v; want 0, 0 and 1, 0 and 1", x.control, x.audio, x.had)
 		}
 		h.give(x)
 		h.letGo()
 		d.mu.Lock()
-		steps = d.steps[3:]
+		steps = d.steps[len(steps):]
 		d.mu.Unlock()
 		if want := []string{"release 1", "release 0", "close"}; !slices.Equal(steps, want) {
 			t.Errorf("let go: %v, want %v", steps, want)
 		}
 		if got := d.driversNow(); !allBound(got) {
 			t.Errorf("let go: %v, want Android's driver on both", got)
+		}
+	})
+}
+
+// compact returns steps with each run of the same step once.
+func compact(steps []string) []string { return slices.Compact(slices.Clone(steps)) }
+
+// TestDACRecordFirst has the DAC's record on disk before the driver claims
+// it, its levels before it sets its volume first, and gone once the DAC is
+// given back, the levels first: the whole order, as the DAC saw it.
+func TestDACRecordFirst(t *testing.T) {
+	eachKind(t, func(t *testing.T, k dacKind) {
+		fastVolume(t)
+		d := k.newDAC(k.alt24)
+		d.volume = newVolume(-3, -60, 0, 0.5)
+		d.records = &keeper{path: filepath.Join(t.TempDir(), "devices.json"), giveBack: nothingChanged}
+		h := d.holder()
+		x, v := heldVolume(t, h, d, 0.5)
+		_ = v.stream.close()
+		h.drop(x)
+		d.mu.Lock()
+		steps := compact(d.steps)
+		d.mu.Unlock()
+		want := []string{"open", "descriptors", "driver 0", "driver 1", "claim+record", "level+levels",
+			"release 1+record", "release 0+record", "close+record"}
+		if !slices.Equal(steps, want) {
+			t.Errorf("did\n%v\nwant\n%v", steps, want)
+		}
+		if _, err := os.Stat(d.records.path); !os.IsNotExist(err) {
+			t.Errorf("the record stayed: %v", err)
+		}
+	})
+}
+
+// TestDACRecordKept keeps the record a MixMusic that was killed left as it
+// is, as the next takes the DAC: which interfaces Android's driver had
+// before that claim, not none, as now, and the levels the DAC was found at.
+func TestDACRecordKept(t *testing.T) {
+	eachKind(t, func(t *testing.T, k dacKind) {
+		fastVolume(t)
+		d := k.newDAC(k.alt24)
+		d.volume = newVolume(-3, -60, 0, 0.5)
+		d.records = &keeper{path: filepath.Join(t.TempDir(), "devices.json"), giveBack: nothingChanged}
+		_, v := heldVolume(t, d.holder(), d, 0.1)
+		_ = v.stream.close()
+		d.kill()
+		before, _ := d.records.record(d.info.id)
+
+		d.records = &keeper{path: d.records.path, giveBack: nothingChanged}
+		x, err := d.holder().take(d.now())
+		if err != nil {
+			t.Fatal(err)
+		}
+		d.mu.Lock()
+		asked := slices.ContainsFunc(d.steps[slices.IndexFunc(d.steps, func(s string) bool { return strings.HasPrefix(s, "killed") }):], func(s string) bool { return strings.HasPrefix(s, "driver") })
+		d.mu.Unlock()
+		after, _ := d.records.record(d.info.id)
+		if asked || !slices.Equal(x.had, []int{0, 1}) || !reflect.DeepEqual(before, after) {
+			t.Errorf("asked again %v, Android's %v, record %+v; want not asked, 0 and 1, as it was: %+v", asked, x.had, after.USB, before.USB)
 		}
 	})
 }
@@ -145,6 +211,63 @@ func TestDACClaimRefused(t *testing.T) {
 		d.mu.Unlock()
 		if links != 0 {
 			t.Errorf("%d links left open", links)
+		}
+	})
+}
+
+// TestDACRecordWhileHeld keeps the record of a DAC held whose levels went
+// back as it plays, as its volume failed: without them, for the claim.
+func TestDACRecordWhileHeld(t *testing.T) {
+	eachKind(t, func(t *testing.T, k dacKind) {
+		fastVolume(t)
+		d := k.newDAC(k.alt24)
+		d.volume = newVolume(-3, -60, 0, 0.5)
+		h := d.holder()
+		x, v := heldVolume(t, h, d, 0.1)
+		defer h.drop(x)
+		defer v.stream.close()
+		if err := x.volumesBack(); err != nil {
+			t.Fatal(err)
+		}
+		r, ok := d.records.record(d.info.id)
+		if !ok || r.USB == nil || len(r.USB.Volumes) > 0 || !slices.Equal(r.USB.Control, []int{0}) || !slices.Equal(r.USB.Had, []int{0, 1}) {
+			t.Errorf("held, its levels back: %+v, %v; want the record of the claim alone", r.USB, ok)
+		}
+	})
+}
+
+// TestDACRecordLevelsKept keeps the record of a DAC whose levels didn't go
+// back as it was let go, levels and all, for the next take, which gives
+// them back.
+func TestDACRecordLevelsKept(t *testing.T) {
+	eachKind(t, func(t *testing.T, k dacKind) {
+		fastVolume(t)
+		d := k.newDAC(k.alt24)
+		d.volume = newVolume(-3, -60, 0, 0.5)
+		h := d.holder()
+		x, v := heldVolume(t, h, d, 0.1)
+		_ = v.stream.close()
+		d.mu.Lock()
+		d.volume.fails = func(int, int) bool { return true }
+		d.mu.Unlock()
+		h.drop(x)
+		r, ok := d.records.record(d.info.id)
+		if !ok || r.USB == nil || len(r.USB.Volumes) == 0 {
+			t.Fatalf("let go at its own level: %+v, %v; want the record with its levels", r.USB, ok)
+		}
+		d.mu.Lock()
+		d.volume.fails = nil
+		d.mu.Unlock()
+		x, err := h.take(d.now())
+		if err != nil {
+			t.Fatal(err)
+		}
+		h.drop(x)
+		if db, _ := d.volumeAt(); db != -3 {
+			t.Errorf("at %.2f dB, want the -3 it was found at", db)
+		}
+		if _, ok := d.records.record(d.info.id); ok {
+			t.Error("the record stayed once the levels went back")
 		}
 	})
 }

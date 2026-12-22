@@ -406,8 +406,14 @@ type dacHold struct {
 	ctl   usbBus
 	dev   *usbaudio.Device
 	speed usbaudio.Speed
-	// config is the configuration the DAC is in.
-	config usbaudio.Config
+	// config is the configuration the DAC is in; control its AudioControl
+	// interfaces, and audio those and its other audio interfaces, which the
+	// link claims; had those of them Android's own driver had before the
+	// driver first claimed them, nil where that isn't known
+	// (usbdac_giveback.go).
+	config         usbaudio.Config
+	control, audio []int
+	had            []int
 	// ranges are the rates of each of its clock sources, by ID, as their
 	// RANGE told them, once read.
 	ranges map[int][]usbaudio.Range
@@ -571,10 +577,15 @@ func (h *dacHolder) take(d dacInfo) (*dacHold, error) {
 		}
 		return nil, h.failKey(d, err)
 	}
-	// Read before the claim: Android's driver plays to the DAC until then.
+	x.records, x.boot = h.records, h.host.Boot()
+	// Read before the claim, and on disk: Android's driver plays to the
+	// DAC until then, and a MixMusic killed after leaves the record.
+	x.keepClaim()
 	if err := link.Claim(); err != nil {
+		// What it claimed, it released: Android's driver may need its
+		// interfaces bound again.
 		_ = x.ctl.Close()
-		_ = link.Close()
+		x.handBack()
 		if err = usbErr(err); errors.Is(err, errDeviceGone) {
 			return nil, err
 		}
@@ -583,7 +594,7 @@ func (h *dacHolder) take(d dacInfo) (*dacHold, error) {
 	if h.tried[key] == nil {
 		h.tried[key], h.floors[key] = map[dacUnitID]error{}, map[dacUnitID]usbaudio.Level{}
 	}
-	x.tried, x.floors, x.records, x.boot = h.tried[key], h.floors[key], h.records, h.host.Boot()
+	x.tried, x.floors = h.tried[key], h.floors[key]
 	x.busy = true
 	h.held = x
 	return x, nil
@@ -815,12 +826,7 @@ func (h *dacHolder) letGoHeld() {
 	if err := x.ctl.Close(); err != nil {
 		dacLog("%s: %v", x.info.id, err)
 	}
-	if err := x.link.Release(); err != nil {
-		dacLog("%s wasn't released: %v", x.info.id, err)
-	}
-	if err := x.link.Close(); err != nil {
-		dacLog("%s didn't close: %v", x.info.id, err)
-	}
+	x.handBack()
 	dacLog("let %s go", x.info.id)
 }
 
@@ -882,6 +888,7 @@ func readHold(d dacInfo, link dacLink) (*dacHold, error) {
 		return nil, usbErr(err)
 	}
 	x.config = activeConfig(ctl, dev)
+	x.control, x.audio = audioInterfaces(raw, x.config.Value)
 	dacLog("opened %s, %04x:%04x, at %v, in configuration %d", d.id, dev.Vendor, dev.Product, usbfs.Speed(x.speed),
 		x.config.Value)
 	return x, nil

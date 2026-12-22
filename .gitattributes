@@ -9,7 +9,11 @@
 *.ps1 text eol=crlf
 .github/scripts/** text eol=lf
 
-# Keep GitHub's language breakdown to Go, Swift, Kotlin, and Nix.
+# Keep GitHub's language breakdown to Go (languages under 1% collapse into Other).
+*.swift linguist-detectable=false
+*.kt linguist-detectable=false
+*.kts linguist-detectable=false
+*.nix linguist-detectable=false
 *.js linguist-detectable=false
 *.ts linguist-detectable=false
 *.css linguist-detectable=false

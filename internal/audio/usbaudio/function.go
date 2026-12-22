@@ -20,6 +20,8 @@ type Function struct {
 	Interface int
 	Terminals []Terminal
 	Features  []Feature
+	// Units are its other units, which audio passes through.
+	Units []Unit
 	// Clocks are its clock sources, selectors and multipliers: V2 only.
 	Clocks  []Clock
 	Streams []Stream
@@ -179,6 +181,10 @@ func (f *Function) readControl(cs [][]byte, assocs []association) []int {
 		case acClockMultiplier:
 			if !v1 && len(d) >= 7 {
 				f.Clocks = append(f.Clocks, Clock{ID: int(d[3]), Kind: ClockMultiplier, Controls: d[5], Sources: []int{int(d[4])}})
+			}
+		default:
+			if u, ok := readUnit(f.Version, d); ok {
+				f.Units = append(f.Units, u)
 			}
 		}
 	}

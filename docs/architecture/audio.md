@@ -424,10 +424,20 @@
   its clock selector, and UAC1's endpoint rate. `Packets` paces the frames
   of each isochronous packet, at the nominal rate with its fraction
   carried, or at the rate an asynchronous DAC asks for, which `Feedback`
-  reads in 10.14 or 16.16, shifted as the device needs. Its tests read
+  reads in 10.14 or 16.16, shifted as the device needs. `Volumes` finds
+  the volume a DAC has of its own for a stream: it follows the audio from
+  each output back through the units to the stream, and gives the feature
+  unit nearest each output. It gives none where an output has no volume, or
+  where the descriptors don't tell, as that output would play at full scale
+  whatever the others are set to. `Volume` reads its range, by UAC1's
+  `GET_MIN`, `GET_MAX` and `GET_RES` or UAC2's `RANGE`, tries whether its
+  levels move at all, and reads and sets them and its mute, through a
+  `Control` that makes the requests. `LevelRange.At` rounds a level down to
+  one of the DAC's steps, so that it plays no louder than asked, or at its
+  quietest. Its tests read
   published `lsusb -v` outputs of four devices, in `testdata`, back into
-  their descriptors. The usbfs transport, the stream itself, the DAC's own
-  volume and UAC1 playback come next.
+  their descriptors. The usbfs transport, the stream itself, the volume
+  bar on the DAC's own volume and UAC1 playback come next.
 - **The A-B loop** (#921, `internal/audio/abloop.go`) repeats a part of the
   track that plays. `Engine.SetLoop(from, to)` seeks the active deck to A
   and gives it the decoder's loop that loop mixes use (`loop.go`): the

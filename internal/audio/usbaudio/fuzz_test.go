@@ -42,6 +42,9 @@ func checkConfigs(t *testing.T, b []byte, cs []Config) {
 			for _, u := range fn.Features {
 				kept += len(u.Controls)
 			}
+			for _, u := range fn.Units {
+				kept += 1 + len(u.Sources)
+			}
 			for _, k := range fn.Clocks {
 				kept += len(k.Sources)
 				fn.Sources(k.ID)
@@ -50,6 +53,11 @@ func checkConfigs(t *testing.T, b []byte, cs []Config) {
 				kept++
 				for _, a := range s.Alts {
 					kept += 1 + len(a.Rates)
+					for _, v := range fn.Volumes(a) {
+						if len(v.Channels) == 0 {
+							t.Fatalf("a volume of no channel: %+v", v)
+						}
+					}
 					p := NewPackets(48000, a, HighSpeed)
 					for range 8 {
 						if n := p.Next(); n < 0 || n > a.Frames(HighSpeed) {
@@ -84,6 +92,32 @@ func FuzzParseRanges(f *testing.F) {
 		}
 		if 2+12*len(rs) > len(b) {
 			t.Fatalf("%d subranges of %d bytes", len(rs), len(b))
+		}
+	})
+}
+
+// FuzzVolumeRange checks that no answer to a volume's RANGE makes Range
+// panic, and that each level it gives is within what the device told.
+func FuzzVolumeRange(f *testing.F) {
+	f.Add([]byte{1, 0, 0, 0xc4, 0, 0, 0x80, 0}, -10.1)
+	f.Add([]byte{2, 0, 0, 0x80, 0, 0xc4, 0, 1, 0, 0xc4, 0xff, 0x7f, 0, 0}, 0.0)
+	f.Add([]byte{2, 0, 0xcf, 0xcf, 0xcf, 0xcf, 1, 0, 0xcf, 0xcf, 0x30, 0x30, 1, 0}, 55.0)
+	f.Fuzz(func(t *testing.T, b []byte, db float64) {
+		v := Volume{Version: V2, Channels: []int{0}}
+		r, err := v.Range(func(s Setup, _ []byte) ([]byte, error) { return b[:min(len(b), int(s.Length))], nil })
+		if err != nil {
+			return
+		}
+		l := r.At(db)
+		if l != Silence && (l < r.Min() || l > r.Max()) || l > r.Min() && l.DB() > db {
+			t.Fatalf("At(%v) = %v dB of % x", db, l.DB(), b)
+		}
+		last := Silence
+		for i, o := range r.others(l) {
+			if o == l || o < r.Min() || o > r.Max() || o > max(r.Min(), 0) || i > 0 && o <= last {
+				t.Fatalf("others(%d) = %v of % x", l, r.others(l), b)
+			}
+			last = o
 		}
 	})
 }

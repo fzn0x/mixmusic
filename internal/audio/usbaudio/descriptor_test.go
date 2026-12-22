@@ -1,28 +1,31 @@
 package usbaudio
 
-import (
-	"errors"
-	"testing"
-)
+import "testing"
 
 func TestSplit(t *testing.T) {
-	ds, err := split([]byte{3, 0x24, 1, 2, 5, 4, 0x24, 9, 9})
-	if err != nil || len(ds) != 3 || len(ds[0]) != 3 || len(ds[1]) != 2 || len(ds[2]) != 4 {
-		t.Fatalf("split = %v, %v; want 3, 2 and 4 bytes", ds, err)
+	ds := split([]byte{3, 0x24, 1, 2, 5, 4, 0x24, 9, 9})
+	if len(ds) != 3 || len(ds[0]) != 3 || len(ds[1]) != 2 || len(ds[2]) != 4 {
+		t.Fatalf("split = %v; want 3, 2 and 4 bytes", ds)
 	}
-	if ds, err := split(nil); err != nil || len(ds) != 0 {
-		t.Errorf("split(nil) = %v, %v", ds, err)
+	if ds := split(nil); len(ds) != 0 {
+		t.Errorf("split(nil) = %v", ds)
 	}
-	for _, b := range [][]byte{
-		{0, 0x24},       // bLength 0, which would loop
-		{1, 0x24},       // shorter than its length and type
-		{1},             // the same, alone, which a reader of its type would read past
-		{3, 0x24, 1, 0}, // a descriptor of 0 after one of 3
-		{9, 0x04, 0},    // past the end
-		{2, 0x24, 5},    // the last one past the end
+	// A descriptor shorter than its length and type, or past the end,
+	// ends them: those before it are kept.
+	for _, c := range []struct {
+		b    []byte
+		want int
+	}{
+		{[]byte{0, 0x24}, 0},             // bLength 0, which would loop
+		{[]byte{1, 0x24}, 0},             // shorter than its length and type
+		{[]byte{1}, 0},                   // the same, alone, which a reader of its type would read past
+		{[]byte{3, 0x24, 1, 0}, 1},       // a descriptor of 0 after one of 3
+		{[]byte{3, 0x24, 1, 0, 9, 9}, 1}, // and what follows it
+		{[]byte{9, 0x04, 0}, 0},          // past the end
+		{[]byte{2, 0x24, 5}, 1},          // the last one past the end
 	} {
-		if _, err := split(b); !errors.Is(err, ErrMalformed) {
-			t.Errorf("split(% x) = %v; want ErrMalformed", b, err)
+		if ds := split(c.b); len(ds) != c.want {
+			t.Errorf("split(% x) = %v; want %d descriptors", c.b, ds, c.want)
 		}
 	}
 }

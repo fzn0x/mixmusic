@@ -1,9 +1,6 @@
 package usbaudio
 
-import (
-	"errors"
-	"fmt"
-)
+import "errors"
 
 // ErrMalformed is why descriptors, or a device's answer to a request,
 // don't parse: their lengths don't add up.
@@ -22,23 +19,23 @@ const (
 )
 
 // split returns the descriptors of b in turn, each as long as its
-// bLength says: an error wrapping ErrMalformed for one shorter than its
-// own two bytes of length and type, or longer than what is left of b.
-// The descriptors are parts of b, not copies.
-func split(b []byte) ([][]byte, error) {
+// bLength says, up to the first one shorter than its own two bytes of
+// length and type, or longer than what is left of b, which ends them.
+// Linux's usb_parse_configuration ends a configuration there too, so a
+// device whose wTotalLength counts junk at its end still plays; and usbfs
+// still hands the host all wTotalLength bytes, the junk with them. The
+// descriptors are parts of b, not copies.
+func split(b []byte) [][]byte {
 	var out [][]byte
 	for at := 0; at < len(b); {
 		n := int(b[at])
-		switch {
-		case n < 2:
-			return nil, fmt.Errorf("%w: a descriptor of %d bytes at byte %d", ErrMalformed, n, at)
-		case n > len(b)-at:
-			return nil, fmt.Errorf("%w: a descriptor of %d bytes at byte %d, past the end at %d", ErrMalformed, n, at, len(b))
+		if n < 2 || n > len(b)-at {
+			break
 		}
 		out = append(out, b[at:at+n])
 		at += n
 	}
-	return out, nil
+	return out
 }
 
 func le16(b []byte) uint16 { return uint16(b[0]) | uint16(b[1])<<8 }

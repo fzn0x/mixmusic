@@ -2,6 +2,7 @@ package usbaudio
 
 import (
 	"errors"
+	"reflect"
 	"slices"
 	"testing"
 )
@@ -253,9 +254,8 @@ func TestParseMalformed(t *testing.T) {
 		"cut in the device":         short(good, 10),
 		"cut in a descriptor":       short(good, 18+total-3),
 		"cut at a descriptor":       short(good, 18+9+9),
-		"bLength 0":                 set(good, 18+9, 0),
-		"bLength 1":                 set(good, 18+9, 1),
-		"bLength past the end":      set(good, 18+total-7, 0xff),
+		"configuration bLength 0":   set(good, 18, 0),
+		"configuration bLength 2":   set(good, 18, 2),
 		"wTotalLength past the end": set(good, 18+2, byte(total+1)),
 		"wTotalLength under 9":      set(set(good, 18+2, 8), 18+3, 0),
 		"no configuration":          set(good, 18+1, typeInterface),
@@ -265,8 +265,9 @@ func TestParseMalformed(t *testing.T) {
 			t.Errorf("%s: Parse = %v, %v; want ErrMalformed", name, d, err)
 		}
 	}
-	// A configuration cut, read on its own, which no wTotalLength checks.
-	for _, n := range []int{0, 5, 9 + 4, total - 3} {
+	// A configuration cut in its own descriptor, read on its own, which
+	// no wTotalLength checks.
+	for _, n := range []int{0, 5} {
 		if c, err := ParseConfig(cfg[:n]); !errors.Is(err, ErrMalformed) {
 			t.Errorf("ParseConfig of %d bytes of %d = %+v, %v; want ErrMalformed", n, total, c, err)
 		}
@@ -277,6 +278,57 @@ func TestParseMalformed(t *testing.T) {
 	b := config(desc(typeInterface, 0, 0, 0, classAudio, subclassControl, protocolV1, 0), fu)
 	if c, err := ParseConfig(b); err != nil || len(c.Functions[0].Features) != 0 {
 		t.Errorf("bControlSize 0: %+v, %v", c, err)
+	}
+}
+
+// TestParseEndsAtJunk reads a configuration as Linux does: one whose
+// wTotalLength counts junk after its descriptors, which usbfs hands the
+// host all the same, ends at the junk, and what came before it plays.
+func TestParseEndsAtJunk(t *testing.T) {
+	good := fixture(t, "prodigy-cube.txt")
+	want := parsed(t, "prodigy-cube.txt").Configs[0]
+	total := len(good) - 18
+	// junk returns the fixture with b after its configuration, counted
+	// in its wTotalLength.
+	junk := func(b ...byte) []byte {
+		out := append(append([]byte(nil), good...), b...)
+		n := total + len(b)
+		out[18+2], out[18+3] = byte(n), byte(n>>8)
+		return out
+	}
+	for name, b := range map[string][]byte{
+		"a zero":                    junk(0),
+		"two zeros":                 junk(0, 0),
+		"three zeros":               junk(0, 0, 0),
+		"bLength 1":                 junk(1, 0x24),
+		"a descriptor past the end": junk(9, typeEndpoint, 0x03),
+	} {
+		d, err := Parse(b)
+		if err != nil {
+			t.Errorf("%s: %v", name, err)
+			continue
+		}
+		if got := d.Configs[0]; !reflect.DeepEqual(got, want) {
+			t.Errorf("%s: %+v; want %+v", name, got, want)
+		}
+	}
+	// A bLength of 0 right after the configuration's own descriptor ends
+	// it there: a configuration of no functions.
+	b := append([]byte(nil), good...)
+	b[18+9] = 0
+	if d, err := Parse(b); err != nil || len(d.Configs[0].Functions) != 0 {
+		t.Errorf("bLength 0 first: %+v, %v; want no functions", d, err)
+	}
+	// One past the end at the last descriptor, the AC-3 alt setting's
+	// endpoint's: the streams before it are whole.
+	b = append([]byte(nil), good...)
+	b[18+total-7] = 0xff
+	d, err := Parse(b)
+	if err != nil {
+		t.Fatalf("bLength past the end: %v", err)
+	}
+	if _, s := playback(t, d); len(s.Alts) != 3 || s.Alts[2].RateControl || !s.Alts[1].RateControl {
+		t.Errorf("bLength past the end: alt settings %+v", s.Alts)
 	}
 }
 

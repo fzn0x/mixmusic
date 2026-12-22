@@ -169,8 +169,12 @@ func TestFixtures(t *testing.T) {
 			if total > len(c) {
 				t.Fatalf("%s: wTotalLength %d, of %d bytes left", name, total, len(c))
 			}
-			if _, err := split(c[:total]); err != nil {
-				t.Fatalf("%s: %v", name, err)
+			n := 0
+			for _, d := range split(c[:total]) {
+				n += len(d)
+			}
+			if n != total {
+				t.Fatalf("%s: descriptors of %d bytes, of wTotalLength %d", name, n, total)
 			}
 			c = c[total:]
 		}

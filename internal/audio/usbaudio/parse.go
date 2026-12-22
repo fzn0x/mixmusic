@@ -29,9 +29,12 @@ type Config struct {
 // Android's UsbDeviceConnection.getRawDescriptors returns them: the device
 // descriptor, then each configuration's, wTotalLength bytes each. b may
 // also start at a configuration's. It returns an error wrapping
-// ErrMalformed for descriptors whose lengths don't add up; inside those
-// that do, it leaves out what it doesn't read, as a class-specific
-// descriptor too short for its fields, or a format it doesn't know.
+// ErrMalformed where no configuration descriptor starts, or for a
+// wTotalLength under 9 or past the end of b. Inside a configuration, a
+// descriptor of a bLength under 2 or past its end ends it, as Linux has
+// it, and what comes before it is read. It leaves out what it doesn't
+// read, as a class-specific descriptor too short for its fields, or a
+// format it doesn't know.
 func Parse(b []byte) (*Device, error) {
 	d := &Device{}
 	if len(b) >= 2 && b[1] == typeDevice {
@@ -47,7 +50,7 @@ func Parse(b []byte) (*Device, error) {
 			return nil, fmt.Errorf("%w: no configuration descriptor where one starts", ErrMalformed)
 		}
 		total := int(le16(b[2:]))
-		if total < int(b[0]) || total > len(b) {
+		if total < 9 || total > len(b) {
 			return nil, fmt.Errorf("%w: a configuration of %d bytes, of %d", ErrMalformed, total, len(b))
 		}
 		c, err := ParseConfig(b[:total])
@@ -89,12 +92,10 @@ const (
 )
 
 // ParseConfig reads the descriptors of a configuration, wTotalLength
-// bytes, as Parse does.
+// bytes, as Parse does: an error wrapping ErrMalformed only where b
+// doesn't start with a configuration descriptor.
 func ParseConfig(b []byte) (Config, error) {
-	ds, err := split(b)
-	if err != nil {
-		return Config{}, err
-	}
+	ds := split(b)
 	if len(ds) == 0 || ds[0][1] != typeConfig || len(ds[0]) < 9 {
 		return Config{}, fmt.Errorf("%w: no configuration descriptor", ErrMalformed)
 	}

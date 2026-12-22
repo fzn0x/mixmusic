@@ -1,9 +1,9 @@
 // Package usbaudio is the part of MixMusic's own driver of USB audio
 // devices (#1209) that needs no device. It reads the descriptors of a USB
 // Audio Class 1 or 2 device, lists the format of each alt setting of its
-// streaming interfaces, and chooses the alt setting and the rate an
-// Exclusive stream plays at, by the rules internal/audio/output's choose
-// follows on computers. It builds the control requests that set and read
+// streaming interfaces, and finds the alt setting that plays a format at
+// a rate, the rule internal/audio/output's choose is to try each format
+// and rate by, in the order it tries them on computers. It builds the control requests that set and read
 // the rate, and paces the frames of each isochronous packet: at the
 // nominal rate, or at the rate an asynchronous DAC's feedback asks for.
 //

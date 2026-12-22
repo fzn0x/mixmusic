@@ -1,0 +1,202 @@
+package usbfs
+
+import (
+	"errors"
+	"testing"
+	"time"
+)
+
+// mapped returns the bytes of memory f gave that is still mapped.
+func (f *fakeKernel) mapped() (n int) {
+	f.state(func() {
+		for _, r := range f.regions {
+			n += len(r)
+		}
+	})
+	return n
+}
+
+// TestCloseDrains closes a Device whose three transfers are in flight,
+// with no goroutine reaping: Close discards them, reaps them, and unmaps
+// their memory.
+func TestCloseDrains(t *testing.T) {
+	f := newFake()
+	d := f.open(t, small)
+	trs := []*Transfer{out(0, 1), out(0, 2), out(0, 3)}
+	for _, tr := range trs {
+		if err := d.Submit(tr); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := d.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if n := f.mapped(); n != 0 {
+		t.Errorf("%d bytes still mapped after Close", n)
+	}
+	for _, tr := range trs {
+		if !errors.Is(tr.Err, ErrDiscarded) {
+			t.Errorf("transfer after Close: %v; want ErrDiscarded", tr.Err)
+		}
+	}
+	if err := d.Submit(trs[0]); !errors.Is(err, ErrClosed) {
+		t.Errorf("Submit after Close: %v; want ErrClosed", err)
+	}
+	if _, err := d.Reap(); !errors.Is(err, ErrClosed) {
+		t.Errorf("Reap after Close: %v; want ErrClosed", err)
+	}
+	if _, err := d.TryReap(); !errors.Is(err, ErrClosed) {
+		t.Errorf("TryReap after Close: %v; want ErrClosed", err)
+	}
+	if err := d.Discard(trs[0]); err != nil {
+		t.Errorf("Discard after Close: %v", err)
+	}
+	if err := d.Close(); err != nil {
+		t.Errorf("second Close: %v", err)
+	}
+	f.state(func() {
+		if len(f.pending)+len(f.completed) != 0 {
+			t.Errorf("%d URBs left with the kernel", len(f.pending)+len(f.completed))
+		}
+	})
+}
+
+// TestCloseWakesReaper closes a Device while a goroutine waits in Reap,
+// as the stream's will: the discards wake it with its transfers, and it
+// gets ErrClosed once Close has taken the rest.
+func TestCloseWakesReaper(t *testing.T) {
+	f := newFake()
+	d := f.open(t, small)
+	for range 2 {
+		if err := d.Submit(out(0, 4)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	type result struct {
+		tr  *Transfer
+		err error
+	}
+	results := make(chan result, 4)
+	go func() {
+		for {
+			tr, err := d.Reap()
+			results <- result{tr, err}
+			if err != nil {
+				return
+			}
+		}
+	}()
+	until(t, "reaper waiting", func() (w bool) { f.state(func() { w = f.waiters == 1 }); return })
+	if err := d.Close(); err != nil {
+		t.Fatal(err)
+	}
+	for {
+		select {
+		case r := <-results:
+			if r.err == nil {
+				if !errors.Is(r.tr.Err, ErrDiscarded) {
+					t.Errorf("transfer reaped as Close ran: %v; want ErrDiscarded", r.tr.Err)
+				}
+				continue
+			}
+			if !errors.Is(r.err, ErrClosed) {
+				t.Errorf("reaper's last Reap: %v; want ErrClosed", r.err)
+			}
+		case <-time.After(5 * time.Second):
+			t.Fatal("reaper still waiting 5 s after Close")
+		}
+		break
+	}
+	if n := f.mapped(); n != 0 {
+		t.Errorf("%d bytes still mapped after Close", n)
+	}
+}
+
+// TestCloseStuck has a URB that never comes back: Close gives up, and
+// leaves the memory mapped, where the kernel would still write the URB's
+// results at reap.
+func TestCloseStuck(t *testing.T) {
+	f := newFake()
+	d := f.open(t, small)
+	d.drain = 20 * time.Millisecond
+	tr := out(0, 4)
+	if err := d.Submit(tr); err != nil {
+		t.Fatal(err)
+	}
+	f.state(func() { f.deaf = true })
+	if err := d.Close(); err == nil {
+		t.Fatal("Close of a URB that never came back went")
+	}
+	if f.mapped() == 0 {
+		t.Fatal("Close unmapped the memory of a URB in flight")
+	}
+	if err := d.Submit(out(0, 1)); !errors.Is(err, ErrClosed) {
+		t.Errorf("Submit after Close: %v; want ErrClosed", err)
+	}
+	// It comes back after all: Reap reads it from memory still there.
+	f.finish(nil)
+	reaped(t, d, tr)
+}
+
+// TestCloseStuckReaper has a goroutine wait in Reap for a URB that never
+// comes back: Close can't take the reaper's token, gives up, and leaves
+// the memory to it.
+func TestCloseStuckReaper(t *testing.T) {
+	f := newFake()
+	d := f.open(t, small)
+	d.drain = 20 * time.Millisecond
+	tr := out(0, 4)
+	if err := d.Submit(tr); err != nil {
+		t.Fatal(err)
+	}
+	f.state(func() { f.deaf = true })
+	reapedTr := make(chan *Transfer, 1)
+	go func() {
+		got, _ := d.Reap()
+		reapedTr <- got
+	}()
+	until(t, "reaper waiting", func() (w bool) { f.state(func() { w = f.waiters == 1 }); return })
+	if err := d.Close(); err == nil {
+		t.Fatal("Close went while a reaper waited for a URB that never came back")
+	}
+	if f.mapped() == 0 {
+		t.Fatal("Close unmapped the memory a reaper waits on")
+	}
+	f.finish(nil)
+	select {
+	case got := <-reapedTr:
+		if got != tr {
+			t.Errorf("reaper got %p; want %p", got, tr)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("reaper still waiting")
+	}
+}
+
+// TestCloseGone closes a Device unplugged while a URB was in flight,
+// before the kernel killed it: Close reaps it once the kernel has, and
+// then unmaps.
+func TestCloseGone(t *testing.T) {
+	f := newFake()
+	d := f.open(t, small)
+	d.drain = 30 * time.Second
+	if err := d.Submit(out(0, 4)); err != nil {
+		t.Fatal(err)
+	}
+	f.state(func() { f.gone = true })
+	closed := make(chan error, 1)
+	go func() { closed <- d.Close() }()
+	until(t, "Close reaping", func() (r bool) { f.state(func() { r = f.reaps >= 2 }); return })
+	f.unplug()
+	select {
+	case err := <-closed:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("Close still draining 5 s after the kernel killed the URB")
+	}
+	if n := f.mapped(); n != 0 {
+		t.Errorf("%d bytes still mapped after Close", n)
+	}
+}

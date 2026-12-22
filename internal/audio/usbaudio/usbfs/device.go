@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"sync"
+	"time"
 	"unsafe"
 )
 
@@ -57,6 +58,11 @@ const (
 	memoryLimit = 16 << 20
 )
 
+// drainTime is how long Close waits for the URBs in flight to come back,
+// before it gives up on them. The kernel kills a discarded URB at once,
+// so they are back within milliseconds.
+const drainTime = 2 * time.Second
+
 // A Device is a USB device opened through usbfs, which sends isochronous
 // transfers: a DAC's packets of samples and its feedback. Its methods are
 // safe to call from several goroutines, though one at a time reaps.
@@ -67,6 +73,12 @@ type Device struct {
 	// usbfs hands each URB back once, to one of its reapers, and a
 	// reaper must not wait for a URB another has taken.
 	reaper chan struct{}
+	// drain is how long Close waits for the URBs in flight.
+	drain time.Duration
+
+	// closeMu holds a Close while it runs; closeErr is what it returned.
+	closeMu  sync.Mutex
+	closeErr error
 
 	mu sync.Mutex
 	// closing is set once Close has begun.
@@ -110,7 +122,7 @@ func newDevice(k kernel, c Config) (*Device, error) {
 		_ = k.free(mem)
 		return nil, fmt.Errorf("usbfs: memory for URBs of %d bytes at %#x", len(mem), base)
 	}
-	d := &Device{k: k, reaper: make(chan struct{}, 1), mem: mem, base: base, stride: stride, head: head,
+	d := &Device{k: k, reaper: make(chan struct{}, 1), drain: drainTime, mem: mem, base: base, stride: stride, head: head,
 		packets: c.Packets, bytes: c.Bytes, slots: make([]slot, c.URBs), free: make([]int, 0, c.URBs)}
 	for i := c.URBs - 1; i >= 0; i-- {
 		d.free = append(d.free, i)
@@ -328,4 +340,86 @@ func (d *Device) Discard(t *Transfer) error {
 		return fail("discard", e)
 	}
 	return nil
+}
+
+// Close takes back every transfer in flight, waits until each is back,
+// and unmaps their memory. The kernel kills a discarded URB at once, so a
+// goroutine that waits in Reap gets its transfer back, and ErrClosed
+// after. If a URB is still not back after a while, Close leaves their
+// memory mapped, as the kernel would write there at reap, and returns an
+// error. Close leaves the file descriptor open: its owner closes it, after
+// Close.
+func (d *Device) Close() error {
+	d.closeMu.Lock()
+	defer d.closeMu.Unlock()
+	d.mu.Lock()
+	if d.closing {
+		d.mu.Unlock()
+		return d.closeErr
+	}
+	d.closing = true
+	var pending []*urb
+	for i, s := range d.slots {
+		if s.t != nil {
+			pending = append(pending, d.urbAt(i))
+		}
+	}
+	d.mu.Unlock()
+	// Nothing submits now, so no URB in pending is used again. A discard
+	// fails for one that completed already, or once the device is gone,
+	// whose URBs the kernel kills itself: the drain reaps them all.
+	for _, u := range pending {
+		_ = d.k.discard(u)
+	}
+	d.closeErr = d.drainAndFree()
+	return d.closeErr
+}
+
+// drainAndFree reaps the URBs in flight, as the reaper's token comes
+// free, until none is left, then unmaps their memory.
+func (d *Device) drainAndFree() error {
+	timer := time.NewTimer(d.drain)
+	defer timer.Stop()
+	select {
+	case d.reaper <- struct{}{}:
+	case <-timer.C:
+		return d.stuck()
+	}
+	defer func() { <-d.reaper }()
+	deadline := time.Now().Add(d.drain)
+	for {
+		d.mu.Lock()
+		if d.inFlight == 0 {
+			err := d.k.free(d.mem)
+			d.mem, d.slots, d.free = nil, nil, nil
+			d.mu.Unlock()
+			if err != nil {
+				return fmt.Errorf("usbfs: close: %w", err)
+			}
+			return nil
+		}
+		d.mu.Unlock()
+		addr, e := d.k.reap(false)
+		switch {
+		case e == 0:
+			d.mu.Lock()
+			d.done(addr)
+			d.mu.Unlock()
+			continue
+		case e == EINTR:
+			continue
+		case time.Now().After(deadline):
+			return d.stuck()
+		}
+		// EAGAIN: a URB isn't back yet. ENODEV: the device is gone, and
+		// the kernel is still killing its URBs.
+		time.Sleep(time.Millisecond)
+	}
+}
+
+// stuck returns Close's error when URBs didn't come back.
+func (d *Device) stuck() error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return fmt.Errorf("usbfs: close: %d URBs not back after %v, whose memory stays mapped", d.inFlight, d.drain)
 }

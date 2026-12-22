@@ -1,5 +1,7 @@
 package com.github.fzn0x.mixmusic.internal.phoneaudio
 
+import android.app.Activity
+import android.app.Application
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -13,6 +15,7 @@ import android.hardware.usb.UsbManager
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.os.Build
+import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
 import dev.mygo.Native
@@ -103,6 +106,38 @@ private class UsbHost : USB {
     }
 
     override fun watchFocus(lost: () -> Unit): AutoCloseable = UsbDacs.watchFocus(lost)
+
+    // watchIdle has the driver let a DAC go that no stream plays to as the
+    // screen goes off, and as MixMusic's activity stops, as it's left for
+    // another app or the home screen, not for a rotation: a phone may freeze
+    // a paused app seconds after, with the DAC claimed. The swipe away of
+    // MixMusic's task calls it too (PlaybackService.onTaskRemoved).
+    override fun watchIdle(idle: () -> Boolean): AutoCloseable {
+        val context = Native.context
+        val sub = UsbDacs.watchIdle(idle)
+        val screen = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, intent: Intent) = UsbDacs.idleSoon()
+        }
+        context.registerReceiver(screen, IntentFilter(Intent.ACTION_SCREEN_OFF), Context.RECEIVER_NOT_EXPORTED)
+        val app = context.applicationContext as? Application
+        val left = object : Application.ActivityLifecycleCallbacks {
+            override fun onActivityStopped(activity: Activity) {
+                if (!activity.isChangingConfigurations) UsbDacs.idleSoon()
+            }
+            override fun onActivityCreated(activity: Activity, state: Bundle?) {}
+            override fun onActivityStarted(activity: Activity) {}
+            override fun onActivityResumed(activity: Activity) {}
+            override fun onActivityPaused(activity: Activity) {}
+            override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) {}
+            override fun onActivityDestroyed(activity: Activity) {}
+        }
+        app?.registerActivityLifecycleCallbacks(left)
+        return NativeCloser {
+            sub.close()
+            runCatching { context.unregisterReceiver(screen) }
+            app?.unregisterActivityLifecycleCallbacks(left)
+        }
+    }
 
     override fun open(id: String): USBConnection {
         val m = manager()
@@ -218,6 +253,7 @@ private const val volumeChanged = "android.media.VOLUME_CHANGED_ACTION"
 internal object UsbDacs {
     val claimed = AtomicInteger()
     private val focus = CopyOnWriteArrayList<() -> Unit>()
+    private val idle = CopyOnWriteArrayList<() -> Boolean>()
 
     fun focusLost() {
         for (w in focus) w()
@@ -226,6 +262,24 @@ internal object UsbDacs {
     fun watchFocus(lost: () -> Unit): AutoCloseable {
         focus += lost
         return NativeCloser { focus -= lost }
+    }
+
+    // idleNow has the driver let a DAC go that no stream plays to, and
+    // returns once it did, or within half a second, as Go answers: on the
+    // main thread, as the task is swiped away, before the process ends.
+    fun idleNow() {
+        for (w in idle) runCatching { w() }
+    }
+
+    // idleSoon is idleNow on a thread of its own, from the main thread.
+    fun idleSoon() {
+        if (idle.isEmpty() || claimed.get() == 0) return
+        Thread({ idleNow() }, "mixmusic-usb-idle").start()
+    }
+
+    fun watchIdle(f: () -> Boolean): AutoCloseable {
+        idle += f
+        return NativeCloser { idle -= f }
     }
 }
 

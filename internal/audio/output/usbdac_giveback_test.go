@@ -415,3 +415,65 @@ func TestDACGivenBackApp(t *testing.T) {
 		}
 	})
 }
+
+// TestDACIdle lets a DAC go at once that no stream plays to, as the screen
+// goes off, MixMusic is left, or swiped away, inside dacGrace: given back
+// to Android. One a stream plays to stays, and so after the stream, for
+// the next track in another format, unlike a focus lost.
+func TestDACIdle(t *testing.T) {
+	eachKind(t, func(t *testing.T, k dacKind) {
+		defer func(was time.Duration) { dacGrace = was }(dacGrace)
+		dacGrace = time.Hour
+		d := k.newDAC(k.alt16)
+		h, x := held(t, d)
+		if !d.goIdle() {
+			t.Error("idle didn't answer at once")
+		}
+		h.give(x)
+		if y, err := h.take(d.now()); err != nil || y != x {
+			t.Fatalf("taken for the next track: %p, %v; want the same, held", y, err)
+		}
+		if _, _, closes := d.counts(); closes != 0 {
+			t.Fatalf("let go %d times while a stream played", closes)
+		}
+		h.give(x)
+		if !d.goIdle() {
+			t.Error("idle didn't answer at once")
+		}
+		if _, _, closes := d.counts(); closes != 1 || !allBound(d.driversNow()) {
+			t.Errorf("idle: closed %d times, drivers %v; want once, Android's", closes, d.driversNow())
+		}
+		if _, ok := d.records.record(d.info.id); ok {
+			t.Error("the record stayed")
+		}
+	})
+}
+
+// TestDACIdleBounded answers idle within idleWait, as the swipe's main
+// thread waits for it, though the DAC takes longer to be let go: it is,
+// after.
+func TestDACIdleBounded(t *testing.T) {
+	eachKind(t, func(t *testing.T, k dacKind) {
+		defer func(grace, wait time.Duration) { dacGrace, idleWait = grace, wait }(dacGrace, idleWait)
+		dacGrace, idleWait = time.Hour, 20*time.Millisecond
+		d := k.newDAC(k.alt16)
+		h, x := held(t, d)
+		h.give(x)
+		d.mu.Lock()
+		d.pauseAt, d.pause, d.paused = "release 0", make(chan struct{}), make(chan struct{})
+		d.mu.Unlock()
+		answered := make(chan bool, 1)
+		go func() { answered <- d.goIdle() }()
+		<-d.paused
+		select {
+		case done := <-answered:
+			if done {
+				t.Error("idle said the DAC was let go, as it waits")
+			}
+		case <-time.After(5 * time.Second):
+			t.Fatal("idle waited for the DAC")
+		}
+		close(d.pause)
+		waitDAC(t, d, "the DAC let go", func() bool { return d.closes == 1 })
+	})
+}

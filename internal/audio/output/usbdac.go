@@ -118,6 +118,11 @@ type usbHost interface {
 	// media session loses the audio focus, as to a call, until stop is
 	// called.
 	WatchFocus(lost func()) (stop func())
+	// WatchIdle calls idle, from any thread, each time the driver is to let
+	// a DAC go that no stream plays to: as the screen goes off, MixMusic
+	// is left, or swiped away, until stop is called. idle returns once it
+	// did, or within idleWait, and reports whether it did.
+	WatchIdle(idle func() bool) (stop func())
 	// Level returns Android's API level: 34 for Android 14.
 	Level() int
 	// Boot returns how many times Android has started, 0 where it doesn't
@@ -360,7 +365,45 @@ func newDACHolder(host usbHost) *dacHolder {
 	// requests.
 	host.WatchFocus(func() { go h.focusLost() })
 	host.WatchMediaVolume(func() { go h.readMedia() })
+	host.WatchIdle(func() bool { return h.idleWithin(idleWait) })
 	return h
+}
+
+// idleWait is how long the driver waits for a DAC to be let go as MixMusic
+// is swiped away, on the main thread, before its process ends: what isn't
+// done by then, the next start does (recoverDAC). Tests shorten it.
+var idleWait = 500 * time.Millisecond
+
+// idle lets the DAC held go at once, unless a stream plays to it: as the
+// screen goes off, MixMusic is left, or swiped away, while paused, as a
+// phone may freeze or end MixMusic then, with the DAC claimed, before
+// dacGrace passes. Unlike focusLost, it leaves a DAC a stream plays to as
+// it is, to the stream's end and after, as for the next track's format.
+func (h *dacHolder) idle() {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if x := h.held; x != nil && !x.busy {
+		h.stopTimer()
+		h.letGoHeld()
+	}
+}
+
+// idleWithin is idle, waiting for wait at most, and reports whether it was
+// done by then.
+func (h *dacHolder) idleWithin(wait time.Duration) bool {
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		h.idle()
+	}()
+	t := time.NewTimer(wait)
+	defer t.Stop()
+	select {
+	case <-done:
+		return true
+	case <-t.C:
+		return false
+	}
 }
 
 // readMedia reads Android's media volume again, and returns how the

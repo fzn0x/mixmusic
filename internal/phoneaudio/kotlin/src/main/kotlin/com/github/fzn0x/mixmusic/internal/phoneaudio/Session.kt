@@ -362,13 +362,17 @@ class PlaybackService : Service() {
     // Paused or stopped, nothing is left to keep: the session and the
     // notification end, and so does the process, as the app's state was
     // saved as it went to the background (App.saveAsSuspended), so that the
-    // next start is a fresh one and not the last screen again (#1242).
+    // next start is a fresh one and not the last screen again (#1242). A
+    // USB DAC MixMusic's driver still holds, for the next track, goes back
+    // to Android first, half a second at most: what doesn't, the next start
+    // gives back (#1209).
     override fun onTaskRemoved(rootIntent: Intent?) {
         super.onTaskRemoved(rootIntent)
         if (foreground) return
         val session = PlaybackSession.current
         if (session != null) session.end() else hide(this)
         stopSelf()
+        if (UsbDacs.claimed.get() > 0) UsbDacs.idleNow()
         Process.killProcess(Process.myPid())
     }
 

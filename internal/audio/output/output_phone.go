@@ -170,6 +170,11 @@ func (p phoneUSB) WatchFocus(lost func()) (stop func()) {
 	return func() { sub.Close() }
 }
 
+func (p phoneUSB) WatchIdle(idle func() bool) (stop func()) {
+	sub := p.u.WatchIdle(idle)
+	return func() { sub.Close() }
+}
+
 func (p phoneUSB) Open(id string) (dacLink, error) {
 	c, err := p.u.Open(id)
 	if err != nil {

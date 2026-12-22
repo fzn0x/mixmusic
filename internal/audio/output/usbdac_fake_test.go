@@ -370,9 +370,11 @@ type fakeDAC struct {
 	// writes it, the URB itself fine.
 	lossy  func(n int) bool
 	played int
-	// focus is what the holder has told of the audio focus lost; level
+	// focus is what the holder has told of the audio focus lost, and idle
+	// what it has told to let it go as the screen goes off; level
 	// Android's API level, 33 where 0.
 	focus func()
+	idle  func() bool
 	level int
 	// boot is how many times Android has started, 7 where 0, and records
 	// where the driver keeps the levels it found the DAC at, which a test
@@ -562,6 +564,22 @@ func (h fakeUSBHost) WatchFocus(lost func()) (stop func()) {
 	defer h.d.mu.Unlock()
 	h.d.focus = lost
 	return func() {}
+}
+
+func (h fakeUSBHost) WatchIdle(idle func() bool) (stop func()) {
+	h.d.mu.Lock()
+	defer h.d.mu.Unlock()
+	h.d.idle = idle
+	return func() {}
+}
+
+// goIdle has the DAC let go that no stream plays to, as the screen goes
+// off, and returns what the holder answered.
+func (d *fakeDAC) goIdle() bool {
+	d.mu.Lock()
+	idle := d.idle
+	d.mu.Unlock()
+	return idle()
 }
 
 // loseFocus has MixMusic's media session lose the audio focus.

@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "Painikkeen {n} linkki",
   "discordButtonURLNote": "Oman linkin täytyy alkaa merkinnällä http:// tai https:// ja olla enintään 512 merkkiä pitkä.",
   "discordCompetingHeader": "Kilpailee: {name}",
-  "discordDeviceMissing": "Discord-sovellusta ei ole asennettu tälle laitteelle tai et ole kirjautunut siihen: tilasi näkyy heti, kun asennus ja kirjautuminen on tehty.",
+  "discordDeviceMissing": "Tilasi ei tavoittanut Discordia: Discord-sovellusta ei ole asennettu tälle laitteelle, et ole kirjautunut siihen tai se ei vastaa, tai sovellustunnus on väärä.",
   "discordElapsed": "{time} kulunut",
   "discordFirstLine": "Ensimmäinen rivi",
   "discordHoverPlaceholdersLabel": "Paikkamerkit: {placeholders}. Tyhjänä kuva ei kerro mitään.",

@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "پیوند دکمهٔ {n}",
   "discordButtonURLNote": "پیوند دلخواه باید با http:// یا https:// شروع شود و حداکثر 512 نویسه باشد.",
   "discordCompetingHeader": "در حال رقابت در {name}",
-  "discordDeviceMissing": "برنامهٔ Discord روی این دستگاه نصب نیست یا وارد آن نشده‌اید: وضعیت شما به‌محض انجام آن نشان داده می‌شود.",
+  "discordDeviceMissing": "وضعیت شما به Discord نرسید: برنامهٔ Discord روی این دستگاه نصب نیست، وارد آن نشده‌اید یا پاسخ نمی‌دهد، یا شناسهٔ برنامه نادرست است.",
   "discordElapsed": "{time} گذشته",
   "discordFirstLine": "خط اول",
   "discordHoverPlaceholdersLabel": "جانگهدارها: {placeholders}. اگر خالی باشد، تصویر چیزی نمی‌گوید.",

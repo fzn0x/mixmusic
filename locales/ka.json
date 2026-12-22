@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "ღილაკი {n}: ბმული",
   "discordButtonURLNote": "საკუთარი ბმული უნდა იწყებოდეს http:// ან https://-ით და შეიცავდეს 512 სიმბოლომდე.",
   "discordCompetingHeader": "მონაწილეობს: {name}",
-  "discordDeviceMissing": "Discord-ის აპი ამ მოწყობილობაზე დაინსტალირებული არ არის ან მასში შესული არ ხართ: თქვენი სტატუსი გამოჩნდება, როგორც კი ეს შესრულდება.",
+  "discordDeviceMissing": "თქვენი სტატუსი Discord-ს არ მიუღწევია: Discord-ის აპი ამ მოწყობილობაზე დაინსტალირებული არ არის, მასში შესული არ ხართ ან არ პასუხობს, ან აპლიკაციის ID არასწორია.",
   "discordElapsed": "გასულია {time}",
   "discordFirstLine": "პირველი სტრიქონი",
   "discordHoverPlaceholdersLabel": "ჩანაცვლების ველები: {placeholders}. ცარიელი ველისას სურათი არაფერს ამბობს.",

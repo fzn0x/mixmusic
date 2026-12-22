@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "Ligazón do botón {n}",
   "discordButtonURLNote": "Unha ligazón propia debe comezar por http:// ou https:// e ter ata 512 caracteres.",
   "discordCompetingHeader": "Competindo en {name}",
-  "discordDeviceMissing": "A app de Discord non está instalada ou non ten a sesión iniciada neste dispositivo: o teu estado amósase en canto estea instalada e coa sesión iniciada.",
+  "discordDeviceMissing": "O teu estado non chegou a Discord: a app de Discord non está instalada, non ten a sesión iniciada ou non responde neste dispositivo, ou o ID de aplicación é incorrecto.",
   "discordElapsed": "{time} transcorridos",
   "discordFirstLine": "Primeira liña",
   "discordHoverPlaceholdersLabel": "Marcadores: {placeholders}. Baleiro, a imaxe non di nada.",

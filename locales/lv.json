@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "{n}. pogas saite",
   "discordButtonURLNote": "Pašu veidotai saitei jāsākas ar http:// vai https:// un jābūt ne garākai par 512 rakstzīmēm.",
   "discordCompetingHeader": "Sacenšas: {name}",
-  "discordDeviceMissing": "Discord lietotne šajā ierīcē nav instalēta vai tajā neesi pierakstījies: tavs statuss parādīsies, tiklīdz tas būs izdarīts.",
+  "discordDeviceMissing": "Tavs statuss nenonāca līdz pakalpojumam Discord: Discord lietotne šajā ierīcē nav instalēta, tajā neesi pierakstījies vai tā nereaģē, vai arī lietojumprogrammas ID ir nepareizs.",
   "discordElapsed": "Pagājis {time}",
   "discordFirstLine": "Pirmā rinda",
   "discordHoverPlaceholdersLabel": "Vietturi: {placeholders}. Ja tukšs, attēls neko nesaka.",

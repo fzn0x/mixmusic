@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "{n}. gomb hivatkozása",
   "discordButtonURLNote": "Az egyéni hivatkozásnak http:// vagy https:// előtaggal kell kezdődnie, és legfeljebb 512 karakter lehet.",
   "discordCompetingHeader": "Versenyzés itt: {name}",
-  "discordDeviceMissing": "A Discord alkalmazás nincs telepítve, vagy nincs bejelentkezve ezen az eszközön: az állapota megjelenik, amint ez megtörténik.",
+  "discordDeviceMissing": "Az állapota nem jutott el a Discordra: a Discord alkalmazás nincs telepítve, nincs bejelentkezve vagy nem válaszol ezen az eszközön, vagy hibás a Discord-alkalmazásazonosító.",
   "discordElapsed": "{time} telt el",
   "discordFirstLine": "Első sor",
   "discordHoverPlaceholdersLabel": "Helyőrzők: {placeholders}. Üresen a kép nem mond semmit.",

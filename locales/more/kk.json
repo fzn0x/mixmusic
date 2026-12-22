@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "{n}-түйменің сілтемесі",
   "discordButtonURLNote": "Өз сілтемеңіз http:// немесе https:// деп басталып, 512 таңбаға дейін болуы керек.",
   "discordCompetingHeader": "Жарысып жатыр: {name}",
-  "discordDeviceMissing": "Discord қолданбасы осы құрылғыда орнатылмаған немесе оған кірілмеген: орнатылып, кірген соң статусыңыз көрсетіледі.",
+  "discordDeviceMissing": "Статусыңыз Discord-қа жетпеді: Discord қолданбасы осы құрылғыда орнатылмаған, оған кірілмеген немесе жауап бермейді, не болмаса application ID дұрыс емес.",
   "discordElapsed": "{time} өтті",
   "discordFirstLine": "Бірінші жол",
   "discordHoverPlaceholdersLabel": "Толтырғыштар: {placeholders}. Бос болса, сурет ештеңе айтпайды.",

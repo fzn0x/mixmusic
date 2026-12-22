@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "Kiungo cha kitufe {n}",
   "discordButtonURLNote": "Kiungo chako mwenyewe lazima kianze na http:// au https:// na kiwe na hadi herufi 512.",
   "discordCompetingHeader": "Unashindana katika {name}",
-  "discordDeviceMissing": "Programu ya Discord haijasakinishwa au hujaingia kwenye kifaa hiki: hali yako itaonekana mara tu utakaposakinisha na kuingia.",
+  "discordDeviceMissing": "Hali yako haikufika kwenye Discord: programu ya Discord haijasakinishwa, hujaingia au haijibu kwenye kifaa hiki, au Application ID si sahihi.",
   "discordElapsed": "{time} zimepita",
   "discordFirstLine": "Mstari wa kwanza",
   "discordHoverPlaceholdersLabel": "Vishika nafasi: {placeholders}. Ukiwa mtupu, picha haisemi kitu.",

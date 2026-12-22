@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "{n} වන බොත්තමේ සබැඳිය",
   "discordButtonURLNote": "ඔබේ ම සබැඳියක් http:// හෝ https:// වලින් ආරම්භ විය යුතු අතර අක්ෂර 512ක් දක්වා විය යුතුය.",
   "discordCompetingHeader": "{name} හි තරඟ කරයි",
-  "discordDeviceMissing": "මෙම උපාංගයේ Discord යෙදුම ස්ථාපනය කර නැත, නැතහොත් පුරනය වී නැත: ස්ථාපනය කර පුරනය වූ විගස ඔබේ තත්ත්වය පෙන්වයි.",
+  "discordDeviceMissing": "ඔබේ තත්ත්වය Discord වෙත ළඟා නොවීය: මෙම උපාංගයේ Discord යෙදුම ස්ථාපනය කර නැත, පුරනය වී නැත, නැතහොත් පිළිතුරු නොදෙයි, නැතහොත් යෙදුම් ID වැරදිය.",
   "discordElapsed": "{time} ගත විය",
   "discordFirstLine": "පළමු පේළිය",
   "discordHoverPlaceholdersLabel": "ස්ථාන දරණ: {placeholders}. හිස් නම්, රූපය කිසිවක් නොකියයි.",

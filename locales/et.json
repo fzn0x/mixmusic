@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "Nupu {n} link",
   "discordButtonURLNote": "Oma link peab algama kujul http:// või https:// ja olema kuni 512 märki pikk.",
   "discordCompetingHeader": "Võistleb: {name}",
-  "discordDeviceMissing": "Discordi rakendus pole selles seadmes installitud või sisse logitud: sinu olek ilmub, kui see on tehtud.",
+  "discordDeviceMissing": "Sinu olek ei jõudnud Discordi: Discordi rakendus pole selles seadmes installitud, sisse logitud ega vasta, või rakenduse ID on vale.",
   "discordElapsed": "{time} möödunud",
   "discordFirstLine": "Esimene rida",
   "discordHoverPlaceholdersLabel": "Kohatäited: {placeholders}. Tühjana ei ütle pilt midagi.",

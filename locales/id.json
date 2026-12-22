@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "Tautan tombol {n}",
   "discordButtonURLNote": "Tautan Anda sendiri harus diawali http:// atau https:// dan panjangnya hingga 512 karakter.",
   "discordCompetingHeader": "Bersaing di {name}",
-  "discordDeviceMissing": "Aplikasi Discord belum terpasang atau belum masuk di perangkat ini: status Anda akan tampil begitu terpasang dan masuk.",
+  "discordDeviceMissing": "Status Anda tidak sampai ke Discord: aplikasi Discord belum terpasang, belum masuk, atau tidak merespons di perangkat ini, atau ID aplikasi salah.",
   "discordElapsed": "{time} berlalu",
   "discordFirstLine": "Baris pertama",
   "discordHoverPlaceholdersLabel": "Placeholder: {placeholders}. Jika kosong, gambar tidak menampilkan apa pun.",

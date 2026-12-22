@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "ਬਟਨ {n} ਦਾ ਲਿੰਕ",
   "discordButtonURLNote": "ਆਪਣਾ ਲਿੰਕ http:// ਜਾਂ https:// ਨਾਲ ਸ਼ੁਰੂ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ ਅਤੇ 512 ਅੱਖਰਾਂ ਤੱਕ ਦਾ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ।",
   "discordCompetingHeader": "{name} ਵਿੱਚ ਮੁਕਾਬਲਾ ਕਰ ਰਹੇ ਹਨ",
-  "discordDeviceMissing": "ਇਸ ਡੀਵਾਈਸ ਉੱਤੇ Discord ਐਪ ਇੰਸਟਾਲ ਜਾਂ ਸਾਈਨ ਇਨ ਨਹੀਂ ਹੈ: ਇੰਸਟਾਲ ਅਤੇ ਸਾਈਨ ਇਨ ਹੁੰਦੇ ਹੀ ਤੁਹਾਡਾ ਸਟੇਟਸ ਦਿਖਦਾ ਹੈ।",
+  "discordDeviceMissing": "ਤੁਹਾਡਾ ਸਟੇਟਸ Discord ਤੱਕ ਨਹੀਂ ਪਹੁੰਚਿਆ: ਇਸ ਡੀਵਾਈਸ ਉੱਤੇ Discord ਐਪ ਇੰਸਟਾਲ ਜਾਂ ਸਾਈਨ ਇਨ ਨਹੀਂ ਹੈ ਜਾਂ ਜਵਾਬ ਨਹੀਂ ਦੇ ਰਹੀ, ਜਾਂ ਐਪਲੀਕੇਸ਼ਨ ID ਗਲਤ ਹੈ।",
   "discordElapsed": "{time} ਬੀਤਿਆ",
   "discordFirstLine": "ਪਹਿਲੀ ਲਾਈਨ",
   "discordHoverPlaceholdersLabel": "ਪਲੇਸਹੋਲਡਰ: {placeholders}। ਖ਼ਾਲੀ ਹੋਣ ਉੱਤੇ, ਤਸਵੀਰ ਕੁਝ ਨਹੀਂ ਕਹਿੰਦੀ।",

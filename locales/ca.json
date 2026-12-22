@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "Enllaç del botó {n}",
   "discordButtonURLNote": "Un enllaç propi ha de començar per http:// o https:// i tenir fins a 512 caràcters.",
   "discordCompetingHeader": "Competint a {name}",
-  "discordDeviceMissing": "L’app de Discord no està instal·lada o no té la sessió iniciada en aquest dispositiu: el teu estat es mostra tan bon punt ho estigui.",
+  "discordDeviceMissing": "El teu estat no ha arribat a Discord: l’app de Discord no està instal·lada, no té la sessió iniciada o no respon en aquest dispositiu, o l’ID d’aplicació és incorrecte.",
   "discordElapsed": "{time} transcorreguts",
   "discordFirstLine": "Primera línia",
   "discordHoverPlaceholdersLabel": "Marcadors de posició: {placeholders}. Si és buit, la imatge no diu res.",

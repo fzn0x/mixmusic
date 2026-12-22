@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "বাটন {n}-এর লিংক",
   "discordButtonURLNote": "নিজের লিংক http:// বা https:// দিয়ে শুরু হতে হবে এবং সর্বোচ্চ 512টি অক্ষরের হতে হবে।",
   "discordCompetingHeader": "{name}-এ প্রতিযোগিতা করছেন",
-  "discordDeviceMissing": "এই ডিভাইসে Discord অ্যাপ ইনস্টল বা সাইন ইন করা নেই: ইনস্টল ও সাইন ইন করা হলেই আপনার স্ট্যাটাস দেখাবে।",
+  "discordDeviceMissing": "আপনার স্ট্যাটাস Discord-এ পৌঁছায়নি: এই ডিভাইসে Discord অ্যাপ ইনস্টল বা সাইন ইন করা নেই বা সাড়া দিচ্ছে না, অথবা অ্যাপ্লিকেশন ID ভুল।",
   "discordElapsed": "{time} পেরিয়েছে",
   "discordFirstLine": "প্রথম লাইন",
   "discordHoverPlaceholdersLabel": "প্লেসহোল্ডার: {placeholders}। খালি থাকলে ছবিটি কিছু বলে না।",

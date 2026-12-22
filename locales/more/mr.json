@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "बटण {n} ची लिंक",
   "discordButtonURLNote": "स्वतःची लिंक http:// किंवा https:// ने सुरू झाली पाहिजे आणि कमाल 512 अक्षरांची असली पाहिजे.",
   "discordCompetingHeader": "{name} मध्ये स्पर्धा करत आहे",
-  "discordDeviceMissing": "या डिव्हाइसवर Discord ॲप इन्स्टॉल किंवा साइन इन नाही: इन्स्टॉल आणि साइन इन होताच तुमचे स्टेटस दिसते.",
+  "discordDeviceMissing": "तुमचे स्टेटस Discord पर्यंत पोहोचले नाही: या डिव्हाइसवर Discord ॲप इन्स्टॉल किंवा साइन इन नाही अथवा प्रतिसाद देत नाही, किंवा ॲप्लिकेशन ID चुकीचा आहे.",
   "discordElapsed": "{time} झाले",
   "discordFirstLine": "पहिली ओळ",
   "discordHoverPlaceholdersLabel": "प्लेसहोल्डर: {placeholders}. रिकामे असल्यास, चित्र काहीही सांगत नाही.",

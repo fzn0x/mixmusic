@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "Düymə {n} keçidi",
   "discordButtonURLNote": "Öz keçidiniz http:// və ya https:// ilə başlamalı və ən çox 512 simvoldan ibarət olmalıdır.",
   "discordCompetingHeader": "Yarışır: {name}",
-  "discordDeviceMissing": "Discord tətbiqi bu cihazda quraşdırılmayıb və ya ona daxil olunmayıb: quraşdırılıb daxil olunan kimi statusunuz görünür.",
+  "discordDeviceMissing": "Statusunuz Discord'a çatmadı: Discord tətbiqi bu cihazda quraşdırılmayıb, ona daxil olunmayıb və ya cavab vermir, yaxud tətbiq ID-si yanlışdır.",
   "discordElapsed": "{time} keçib",
   "discordFirstLine": "Birinci sətir",
   "discordHoverPlaceholdersLabel": "Yer tutucular: {placeholders}. Boşdursa, şəkil heç nə demir.",

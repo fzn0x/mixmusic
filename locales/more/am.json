@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "የአዝራር {n} አገናኝ",
   "discordButtonURLNote": "የራስዎ አገናኝ በ http:// ወይም በ https:// መጀመር አለበት፣ እንዲሁም እስከ 512 ቁምፊዎች ሊኖረው ይገባል።",
   "discordCompetingHeader": "በ{name} ላይ እየተወዳደሩ",
-  "discordDeviceMissing": "የDiscord መተግበሪያ በዚህ መሣሪያ ላይ አልተጫነም ወይም አልገቡበትም፦ ሁኔታዎ ከተጫነና ከገቡበት በኋላ ይታያል።",
+  "discordDeviceMissing": "ሁኔታዎ ወደ Discord አልደረሰም፦ የDiscord መተግበሪያ በዚህ መሣሪያ ላይ አልተጫነም፣ አልገቡበትም ወይም አይመልስም፣ ወይም የመተግበሪያው ID የተሳሳተ ነው።",
   "discordElapsed": "{time} አልፏል",
   "discordFirstLine": "የመጀመሪያ መስመር",
   "discordHoverPlaceholdersLabel": "ቦታ ያዢዎች፦ {placeholders}። ባዶ ከሆነ ሥዕሉ ምንም አይናገርም።",

@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "Lidhja e butonit {n}",
   "discordButtonURLNote": "Një lidhje e jotja duhet të nisë me http:// ose https:// dhe të ketë deri në 512 shkronja.",
   "discordCompetingHeader": "Po garoni në {name}",
-  "discordDeviceMissing": "Aplikacioni Discord nuk është i instaluar ose i identifikuar në këtë pajisje: statusi juaj shfaqet sapo të jetë kështu.",
+  "discordDeviceMissing": "Statusi juaj nuk arriti te Discord: aplikacioni Discord nuk është i instaluar, nuk është i identifikuar ose nuk përgjigjet në këtë pajisje, ose ID e aplikacionit është e gabuar.",
   "discordElapsed": "kaluan {time}",
   "discordFirstLine": "Rreshti i parë",
   "discordHoverPlaceholdersLabel": "Vendmbajtësit: {placeholders}. I zbrazët, figura nuk thotë asgjë.",

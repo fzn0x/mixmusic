@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "Lien du bouton {n}",
   "discordButtonURLNote": "Un lien personnalisé doit commencer par http:// ou https:// et compter 512 caractères au maximum.",
   "discordCompetingHeader": "Participe à {name}",
-  "discordDeviceMissing": "L’app Discord n’est pas installée ou connectée sur cet appareil : votre statut s’affiche dès qu’elle l’est.",
+  "discordDeviceMissing": "Votre statut n’a pas atteint Discord : l’app Discord n’est pas installée, pas connectée ou ne répond pas sur cet appareil, ou l’ID d’application est incorrect.",
   "discordElapsed": "{time} écoulées",
   "discordFirstLine": "Première ligne",
   "discordHoverPlaceholdersLabel": "Variables : {placeholders}. Vide, l’image n’affiche rien.",

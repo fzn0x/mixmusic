@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "Ссылка кнопки {n}",
   "discordButtonURLNote": "Своя ссылка должна начинаться с http:// или https:// и содержать не более 512 символов.",
   "discordCompetingHeader": "Соревнуется в {name}",
-  "discordDeviceMissing": "Приложение Discord не установлено на этом устройстве или вы в нём не вошли: ваш статус появится, как только это будет сделано.",
+  "discordDeviceMissing": "Ваш статус не дошёл до Discord: приложение Discord не установлено на этом устройстве, вы в нём не вошли или оно не отвечает, либо ID приложения указан неверно.",
   "discordElapsed": "прошло {time}",
   "discordFirstLine": "Первая строка",
   "discordHoverPlaceholdersLabel": "Заполнители: {placeholders}. Если пусто, у изображения нет подсказки.",

@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "버튼 {n} 링크",
   "discordButtonURLNote": "직접 입력한 링크는 http:// 또는 https://로 시작해야 하며 512자 이하여야 합니다.",
   "discordCompetingHeader": "{name}에서 경쟁 중",
-  "discordDeviceMissing": "이 기기에 Discord 앱이 설치되어 있지 않거나 로그인되어 있지 않습니다. 설치하고 로그인하면 상태가 표시됩니다.",
+  "discordDeviceMissing": "상태가 Discord에 전달되지 않았습니다. 이 기기에 Discord 앱이 설치되어 있지 않거나, 로그인되어 있지 않거나, 응답하지 않거나, 애플리케이션 ID가 올바르지 않습니다.",
   "discordElapsed": "{time} 경과",
   "discordFirstLine": "첫 번째 줄",
   "discordHoverPlaceholdersLabel": "자리 표시자: {placeholders}. 비워 두면 이미지에 아무 말도 표시되지 않습니다.",

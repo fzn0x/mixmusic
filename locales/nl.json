@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "Link van knop {n}",
   "discordButtonURLNote": "Een eigen link moet beginnen met http:// of https:// en mag maximaal 512 tekens hebben.",
   "discordCompetingHeader": "Neemt deel aan {name}",
-  "discordDeviceMissing": "De Discord-app is op dit apparaat niet geïnstalleerd of niet ingelogd: je status verschijnt zodra dat het geval is.",
+  "discordDeviceMissing": "Je status is niet bij Discord aangekomen: de Discord-app is op dit apparaat niet geïnstalleerd, niet ingelogd of reageert niet, of de applicatie-ID is onjuist.",
   "discordElapsed": "{time} verstreken",
   "discordFirstLine": "Eerste regel",
   "discordHoverPlaceholdersLabel": "Tijdelijke aanduidingen: {placeholders}. Als het veld leeg is, zegt de afbeelding niets.",

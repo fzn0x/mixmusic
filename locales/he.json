@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "קישור של לחצן {n}",
   "discordButtonURLNote": "קישור מותאם חייב להתחיל ב-http:// או ב-https:// ולהכיל עד 512 תווים.",
   "discordCompetingHeader": "מתחרה ב-{name}",
-  "discordDeviceMissing": "אפליקציית Discord לא מותקנת או לא מחוברת במכשיר הזה: הסטטוס שלך יוצג ברגע שזה יקרה.",
+  "discordDeviceMissing": "הסטטוס שלך לא הגיע ל-Discord: אפליקציית Discord לא מותקנת, לא מחוברת או לא מגיבה במכשיר הזה, או שמזהה האפליקציה שגוי.",
   "discordElapsed": "עברו {time}",
   "discordFirstLine": "שורה ראשונה",
   "discordHoverPlaceholdersLabel": "מציינים: {placeholders}. כשהשדה ריק, התמונה לא אומרת דבר.",

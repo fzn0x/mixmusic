@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "Poveznica gumba {n}",
   "discordButtonURLNote": "Vlastita poveznica mora počinjati s http:// ili https:// i imati do 512 znakova.",
   "discordCompetingHeader": "Natječe se: {name}",
-  "discordDeviceMissing": "Aplikacija Discord nije instalirana ili prijavljena na ovom uređaju: vaš će se status prikazati čim to bude.",
+  "discordDeviceMissing": "Vaš status nije stigao do Discorda: aplikacija Discord na ovom uređaju nije instalirana, nije prijavljena ili ne odgovara, ili je ID aplikacije pogrešan.",
   "discordElapsed": "Proteklo: {time}",
   "discordFirstLine": "Prvi redak",
   "discordHoverPlaceholdersLabel": "Rezervirana mjesta: {placeholders}. Ako je prazno, slika ne govori ništa.",

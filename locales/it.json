@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "Link del pulsante {n}",
   "discordButtonURLNote": "Un link personalizzato deve iniziare con http:// o https:// e avere fino a 512 caratteri.",
   "discordCompetingHeader": "Gareggia in {name}",
-  "discordDeviceMissing": "L’app Discord non è installata o non ha l’accesso effettuato su questo dispositivo: il tuo stato compare non appena è tutto a posto.",
+  "discordDeviceMissing": "Il tuo stato non è arrivato su Discord: l’app Discord non è installata, non ha l’accesso effettuato o non risponde su questo dispositivo, oppure l’ID applicazione è errato.",
   "discordElapsed": "{time} trascorsi",
   "discordFirstLine": "Prima riga",
   "discordHoverPlaceholdersLabel": "Segnaposto: {placeholders}. Se è vuoto, l’immagine non dice nulla.",

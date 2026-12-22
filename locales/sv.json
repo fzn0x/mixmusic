@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "Länk för knapp {n}",
   "discordButtonURLNote": "En egen länk måste börja med http:// eller https:// och vara högst 512 tecken.",
   "discordCompetingHeader": "Tävlar i {name}",
-  "discordDeviceMissing": "Discord-appen är inte installerad eller inloggad på den här enheten: din status visas så snart den är det.",
+  "discordDeviceMissing": "Din status nådde inte Discord: Discord-appen är inte installerad, inte inloggad eller svarar inte på den här enheten, eller så är program-ID:t fel.",
   "discordElapsed": "{time} har gått",
   "discordFirstLine": "Första raden",
   "discordHoverPlaceholdersLabel": "Platshållare: {placeholders}. Om fältet är tomt säger bilden ingenting.",

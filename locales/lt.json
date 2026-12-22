@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "{n} mygtuko nuoroda",
   "discordButtonURLNote": "Jūsų nuoroda turi prasidėti http:// arba https:// ir būti ne ilgesnė kaip 512 simbolių.",
   "discordCompetingHeader": "Varžosi: {name}",
-  "discordDeviceMissing": "Discord programėlė šiame įrenginyje neįdiegta arba joje nesate prisijungę: jūsų būsena bus rodoma, kai tik tai pasikeis.",
+  "discordDeviceMissing": "Jūsų būsena nepasiekė Discord: Discord programėlė šiame įrenginyje neįdiegta, joje nesate prisijungę arba ji neatsako, arba Discord programos ID neteisingas.",
   "discordElapsed": "praėjo {time}",
   "discordFirstLine": "Pirmoji eilutė",
   "discordHoverPlaceholdersLabel": "Vietos žymekliai: {placeholders}. Jei tuščia, paveikslėlis nieko nerodo.",

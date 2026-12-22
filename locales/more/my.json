@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "ခလုတ် {n} ၏ လင့်ခ်",
   "discordButtonURLNote": "ကိုယ်ပိုင်လင့်ခ်သည် http:// သို့မဟုတ် https:// ဖြင့် စရမည်ဖြစ်ပြီး စာလုံး 512 လုံးအထိသာ ရှိရမည်။",
   "discordCompetingHeader": "{name} တွင် ယှဉ်ပြိုင်နေသည်",
-  "discordDeviceMissing": "ဤစက်ပစ္စည်းတွင် Discord အက်ပ်ကို မထည့်သွင်းရသေးပါ သို့မဟုတ် လက်မှတ်ထိုးမဝင်ရသေးပါ - ထည့်သွင်းပြီး ဝင်ပြီးသည်နှင့် သင့်အခြေအနေကို ပြသည်။",
+  "discordDeviceMissing": "သင့်အခြေအနေ Discord သို့ မရောက်ခဲ့ပါ။ ဤစက်ပစ္စည်းတွင် Discord အက်ပ်ကို မထည့်သွင်းရသေးပါ၊ လက်မှတ်ထိုးမဝင်ရသေးပါ သို့မဟုတ် တုံ့ပြန်မှု မရှိပါ၊ သို့မဟုတ် Discord အပလီကေးရှင်း ID မှားနေပါသည်။",
   "discordElapsed": "{time} ကြာပြီ",
   "discordFirstLine": "ပထမစာကြောင်း",
   "discordHoverPlaceholdersLabel": "နေရာယူစာလုံးများ - {placeholders}။ ဗလာဖြစ်လျှင် ပုံက ဘာမှမပြောပါ။",

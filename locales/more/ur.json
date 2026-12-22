@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "بٹن {n} کا لنک",
   "discordButtonURLNote": "اپنا لنک http:// یا https:// سے شروع ہونا چاہیے اور زیادہ سے زیادہ 512 حروف کا ہونا چاہیے۔",
   "discordCompetingHeader": "{name} میں مقابلہ کر رہے ہیں",
-  "discordDeviceMissing": "اس ڈیوائس پر Discord ایپ انسٹال یا سائن اِن نہیں ہے: انسٹال اور سائن اِن ہوتے ہی آپ کا اسٹیٹس دکھائی دیتا ہے۔",
+  "discordDeviceMissing": "آپ کا اسٹیٹس Discord تک نہیں پہنچا: اس ڈیوائس پر Discord ایپ انسٹال یا سائن اِن نہیں ہے یا جواب نہیں دے رہی، یا application ID غلط ہے۔",
   "discordElapsed": "{time} گزرے",
   "discordFirstLine": "پہلی سطر",
   "discordHoverPlaceholdersLabel": "پلیس ہولڈرز: {placeholders}۔ خالی ہو تو تصویر کچھ نہیں کہتی۔",

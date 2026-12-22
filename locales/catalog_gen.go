@@ -15850,22 +15850,24 @@ func (msgs Messages) DiscordCompetingHeader(name string) string {
 	return Catalog.Format(msgs.locale, "discordCompetingHeader", map[string]any{"name": name})
 }
 
-// DiscordDeviceMissing says "The Discord app isn't installed or signed in on this device: your status shows once it is."
+// DiscordDeviceMissing says "Your status didn't reach Discord: the Discord app isn't installed, signed in or answering on this device, or the appl…"
 // in the language the app shows.
 //
 // Under the Show what plays on Discord switch on a phone or a tablet, in
-// Settings › Accounts › Discord, while the Discord app was missing or
-// signed out at MixMusic's last try: Discord's Social SDK shows the status
-// through that app.
+// Settings › Accounts › Discord, while MixMusic's last try to show the
+// status failed: Discord's Social SDK shows it through the Discord app,
+// which may be missing, signed out or not answering, or the Discord
+// application ID the user pasted below may not be an application's.
 func DiscordDeviceMissing() string { return In(i18n.Locale()).DiscordDeviceMissing() }
 
-// DiscordDeviceMissing says "The Discord app isn't installed or signed in on this device: your status shows once it is."
+// DiscordDeviceMissing says "Your status didn't reach Discord: the Discord app isn't installed, signed in or answering on this device, or the appl…"
 // in the language of msgs.
 //
 // Under the Show what plays on Discord switch on a phone or a tablet, in
-// Settings › Accounts › Discord, while the Discord app was missing or
-// signed out at MixMusic's last try: Discord's Social SDK shows the status
-// through that app.
+// Settings › Accounts › Discord, while MixMusic's last try to show the
+// status failed: Discord's Social SDK shows it through the Discord app,
+// which may be missing, signed out or not answering, or the Discord
+// application ID the user pasted below may not be an application's.
 func (msgs Messages) DiscordDeviceMissing() string {
 	return Catalog.Format(msgs.locale, "discordDeviceMissing", nil)
 }

@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "Pautan butang {n}",
   "discordButtonURLNote": "Pautan anda sendiri mesti bermula dengan http:// atau https:// dan mempunyai sehingga 512 aksara.",
   "discordCompetingHeader": "Bersaing dalam {name}",
-  "discordDeviceMissing": "Aplikasi Discord tidak dipasang atau tidak dilog masuk pada peranti ini: status anda dipaparkan sebaik sahaja ia dipasang dan dilog masuk.",
+  "discordDeviceMissing": "Status anda tidak sampai ke Discord: aplikasi Discord tidak dipasang, tidak dilog masuk atau tidak bertindak balas pada peranti ini, atau ID aplikasi salah.",
   "discordElapsed": "{time} berlalu",
   "discordFirstLine": "Baris pertama",
   "discordHoverPlaceholdersLabel": "Pemegang tempat: {placeholders}. Jika kosong, gambar itu tidak menyatakan apa-apa.",

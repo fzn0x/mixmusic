@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "按鈕 {n} 的連結",
   "discordButtonURLNote": "自訂連結必須以 http:// 或 https:// 開頭，且最多 512 個字元。",
   "discordCompetingHeader": "正在參加 {name}",
-  "discordDeviceMissing": "這部裝置上未安裝或未登入 Discord 應用程式：安裝並登入後，你的狀態就會顯示。",
+  "discordDeviceMissing": "你的狀態未能送達 Discord：這部裝置上的 Discord 應用程式未安裝、未登入或沒有回應，或應用程式 ID 有誤。",
   "discordElapsed": "已播放 {time}",
   "discordFirstLine": "第一行",
   "discordHoverPlaceholdersLabel": "預留位置：{placeholders}。留空時，圖片不顯示任何文字。",

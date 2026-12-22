@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "Odkaz tlačítka {n}",
   "discordButtonURLNote": "Vlastní odkaz musí začínat http:// nebo https:// a mít nejvýše 512 znaků.",
   "discordCompetingHeader": "Soutěží v {name}",
-  "discordDeviceMissing": "Aplikace Discord není na tomto zařízení nainstalovaná nebo v ní nejste přihlášeni: váš stav se zobrazí, jakmile tomu tak bude.",
+  "discordDeviceMissing": "Váš stav se k Discordu nedostal: aplikace Discord není na tomto zařízení nainstalovaná, nejste v ní přihlášeni nebo neodpovídá, případně je ID aplikace chybné.",
   "discordElapsed": "uplynulo {time}",
   "discordFirstLine": "První řádek",
   "discordHoverPlaceholdersLabel": "Zástupné symboly: {placeholders}. Když je prázdné, obrázek nic neříká.",

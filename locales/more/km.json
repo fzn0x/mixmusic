@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "តំណនៃប៊ូតុង {n}",
   "discordButtonURLNote": "តំណផ្ទាល់ខ្លួនត្រូវចាប់ផ្ដើមដោយ http:// ឬ https:// ហើយមានរហូតដល់ 512 តួអក្សរ។",
   "discordCompetingHeader": "កំពុងប្រកួតប្រជែងក្នុង {name}",
-  "discordDeviceMissing": "កម្មវិធី Discord មិនទាន់បានដំឡើង ឬចូលគណនីនៅលើឧបករណ៍នេះទេ៖ ស្ថានភាពរបស់អ្នកនឹងបង្ហាញនៅពេលដំឡើង និងចូលគណនីរួច។",
+  "discordDeviceMissing": "ស្ថានភាពរបស់អ្នកមិនបានទៅដល់ Discord ទេ៖ កម្មវិធី Discord មិនទាន់បានដំឡើង មិនទាន់បានចូលគណនី ឬមិនឆ្លើយតបនៅលើឧបករណ៍នេះ ឬ application ID មិនត្រឹមត្រូវ។",
   "discordElapsed": "បានកន្លងផុត {time}",
   "discordFirstLine": "បន្ទាត់ទីមួយ",
   "discordHoverPlaceholdersLabel": "កន្លែងដាក់៖ {placeholders}។ ពេលទទេ រូបភាពមិននិយាយអ្វីទេ។",

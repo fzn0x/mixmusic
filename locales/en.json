@@ -4900,9 +4900,9 @@
       }
     }
   },
-  "discordDeviceMissing": "The Discord app isn't installed or signed in on this device: your status shows once it is.",
+  "discordDeviceMissing": "Your status didn't reach Discord: the Discord app isn't installed, signed in or answering on this device, or the application ID is wrong.",
   "@discordDeviceMissing": {
-    "description": "Under the Show what plays on Discord switch on a phone or a tablet, in Settings › Accounts › Discord, while the Discord app was missing or signed out at MixMusic's last try: Discord's Social SDK shows the status through that app."
+    "description": "Under the Show what plays on Discord switch on a phone or a tablet, in Settings › Accounts › Discord, while MixMusic's last try to show the status failed: Discord's Social SDK shows it through the Discord app, which may be missing, signed out or not answering, or the Discord application ID the user pasted below may not be an application's."
   },
   "discordElapsed": "{time} elapsed",
   "@discordElapsed": {

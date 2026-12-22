@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "Link til knap {n}",
   "discordButtonURLNote": "Et eget link skal starte med http:// eller https:// og have op til 512 tegn.",
   "discordCompetingHeader": "Konkurrerer i {name}",
-  "discordDeviceMissing": "Discord-appen er ikke installeret eller logget ind på denne enhed: din status vises, når den er det.",
+  "discordDeviceMissing": "Din status nåede ikke frem til Discord: Discord-appen er ikke installeret, ikke logget ind eller svarer ikke på denne enhed, eller applikations-id'et er forkert.",
   "discordElapsed": "{time} gået",
   "discordFirstLine": "Første linje",
   "discordHoverPlaceholdersLabel": "Pladsholdere: {placeholders}. Er feltet tomt, siger billedet ingenting.",

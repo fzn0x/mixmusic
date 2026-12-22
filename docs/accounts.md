@@ -623,8 +623,11 @@ that a computer has, the preview, the activity, the lines, the pictures,
 the time and the buttons.
 
 - **Android** shows it through Discord's own Social SDK, by the Discord
-  app on the phone, which must be installed and signed in: while it
-  isn't, the switch says so, and the status shows once it is. Swiping
+  app on the phone, which must be installed and signed in. While the
+  status doesn't reach Discord, the switch says why it may not: the
+  Discord app isn't installed, signed in or answering, or the application
+  ID is wrong. MixMusic tries again a minute later, or as you come back
+  to it. Swiping
   MixMusic away from the recent apps while music plays ends the status
   until you open MixMusic again, as Discord's SDK reaches the Discord app
   through MixMusic's window. MixMusic

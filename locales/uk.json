@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "Посилання кнопки {n}",
   "discordButtonURLNote": "Власне посилання має починатися з http:// або https:// і містити не більше 512 символів.",
   "discordCompetingHeader": "Змагається в {name}",
-  "discordDeviceMissing": "Застосунок Discord не встановлено на цьому пристрої або ви в ньому не ввійшли: ваш статус з’явиться, щойно це станеться.",
+  "discordDeviceMissing": "Ваш статус не дійшов до Discord: застосунок Discord не встановлено на цьому пристрої, ви в ньому не ввійшли або він не відповідає, або ідентифікатор застосунку неправильний.",
   "discordElapsed": "минуло {time}",
   "discordFirstLine": "Перший рядок",
   "discordHoverPlaceholdersLabel": "Заповнювачі: {placeholders}. Якщо порожньо, зображення нічого не говорить.",

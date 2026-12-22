@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "ಬಟನ್ {n} ರ ಲಿಂಕ್",
   "discordButtonURLNote": "ನಿಮ್ಮದೇ ಲಿಂಕ್ http:// ಅಥವಾ https:// ನಿಂದ ಆರಂಭವಾಗಬೇಕು ಮತ್ತು 512 ಅಕ್ಷರಗಳವರೆಗೆ ಇರಬೇಕು.",
   "discordCompetingHeader": "{name} ನಲ್ಲಿ ಸ್ಪರ್ಧಿಸುತ್ತಿದ್ದಾರೆ",
-  "discordDeviceMissing": "ಈ ಸಾಧನದಲ್ಲಿ Discord ಆ್ಯಪ್ ಇನ್‌ಸ್ಟಾಲ್ ಆಗಿಲ್ಲ ಅಥವಾ ಸೈನ್ ಇನ್ ಆಗಿಲ್ಲ: ಇನ್‌ಸ್ಟಾಲ್ ಆಗಿ ಸೈನ್ ಇನ್ ಆದ ಕೂಡಲೇ ನಿಮ್ಮ ಸ್ಥಿತಿ ತೋರಿಸುತ್ತದೆ.",
+  "discordDeviceMissing": "ನಿಮ್ಮ ಸ್ಥಿತಿ Discord ಗೆ ತಲುಪಿಲ್ಲ: ಈ ಸಾಧನದಲ್ಲಿ Discord ಆ್ಯಪ್ ಇನ್‌ಸ್ಟಾಲ್ ಆಗಿಲ್ಲ, ಸೈನ್ ಇನ್ ಆಗಿಲ್ಲ ಅಥವಾ ಪ್ರತಿಕ್ರಿಯಿಸುತ್ತಿಲ್ಲ, ಅಥವಾ ಅಪ್ಲಿಕೇಶನ್ ID ತಪ್ಪಾಗಿದೆ.",
   "discordElapsed": "{time} ಕಳೆದಿದೆ",
   "discordFirstLine": "ಮೊದಲ ಸಾಲು",
   "discordHoverPlaceholdersLabel": "ಪ್ಲೇಸ್‌ಹೋಲ್ಡರ್‌ಗಳು: {placeholders}. ಖಾಲಿಯಿದ್ದರೆ, ಚಿತ್ರ ಏನನ್ನೂ ಹೇಳುವುದಿಲ್ಲ.",

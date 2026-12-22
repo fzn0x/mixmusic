@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "ボタン{n}のリンク",
   "discordButtonURLNote": "独自のリンクは、http://またはhttps://で始まり、512文字以内である必要があります。",
   "discordCompetingHeader": "{name}で競争中",
-  "discordDeviceMissing": "このデバイスにDiscordアプリがインストールされていないか、サインインしていません。インストールしてサインインすると、ステータスが表示されます。",
+  "discordDeviceMissing": "ステータスがDiscordに届きませんでした。このデバイスのDiscordアプリがインストールされていない、サインインしていない、応答していないか、アプリケーションIDが正しくありません。",
   "discordElapsed": "経過時間 {time}",
   "discordFirstLine": "1行目",
   "discordHoverPlaceholdersLabel": "プレースホルダー: {placeholders}。空にすると、画像には何も表示されません。",

@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "{n}-tugma havolasi",
   "discordButtonURLNote": "Oʻz havolangiz http:// yoki https:// bilan boshlanishi va 512 belgigacha boʻlishi kerak.",
   "discordCompetingHeader": "Raqobatlashmoqda: {name}",
-  "discordDeviceMissing": "Discord ilovasi shu qurilmada oʻrnatilmagan yoki unga kirilmagan: oʻrnatilib, kirilgach holatingiz koʻrinadi.",
+  "discordDeviceMissing": "Holatingiz Discord-ga yetib bormadi: Discord ilovasi shu qurilmada oʻrnatilmagan, unga kirilmagan yoki javob bermayapti, yoki ilova ID-si notoʻgʻri.",
   "discordElapsed": "{time} oʻtdi",
   "discordFirstLine": "Birinchi qator",
   "discordHoverPlaceholdersLabel": "Oʻrin belgilari: {placeholders}. Boʻsh boʻlsa, rasm hech narsa demaydi.",

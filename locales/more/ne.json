@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "बटन {n} को लिङ्क",
   "discordButtonURLNote": "आफ्नै लिङ्क http:// वा https:// बाट सुरु हुनुपर्छ र 512 अक्षरसम्मको हुनुपर्छ।",
   "discordCompetingHeader": "{name} मा प्रतिस्पर्धा गर्दै",
-  "discordDeviceMissing": "यो डिभाइसमा Discord एप इन्स्टल वा साइन इन छैन: इन्स्टल र साइन इन हुनासाथ तपाईंको स्टेटस देखिन्छ।",
+  "discordDeviceMissing": "तपाईंको स्टेटस Discord मा पुगेन: यो डिभाइसमा Discord एप इन्स्टल वा साइन इन छैन वा जवाफ दिइरहेको छैन, वा application ID गलत छ।",
   "discordElapsed": "{time} बित्यो",
   "discordFirstLine": "पहिलो पङ्क्ति",
   "discordHoverPlaceholdersLabel": "प्लेसहोल्डरहरू: {placeholders}। खाली भए, तस्बिरले केही भन्दैन।",

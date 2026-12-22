@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "Hanyar haɗin maɓalli {n}",
   "discordButtonURLNote": "Hanyar haɗi ta kanka dole ta fara da http:// ko https:// kuma ta kasance har haruffa 512.",
   "discordCompetingHeader": "Ana gasa a {name}",
-  "discordDeviceMissing": "Manhajar Discord ba ta kan wannan naʼura, ko kuma ba ka shiga cikinta ba: matsayinka zai bayyana da zarar hakan ya faru.",
+  "discordDeviceMissing": "Matsayinka bai isa Discord ba: manhajar Discord ba ta kan wannan naʼura, ba ka shiga cikinta ba, ko kuma ba ta amsawa, ko kuma Application ID ɗin ba daidai ba ne.",
   "discordElapsed": "{time} ya wuce",
   "discordFirstLine": "Layi na farko",
   "discordHoverPlaceholdersLabel": "Masu riƙe wuri: {placeholders}. Idan babu komai, hoton ba ya faɗin komai.",

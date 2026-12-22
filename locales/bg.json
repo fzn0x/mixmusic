@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "Връзка на бутон {n}",
   "discordButtonURLNote": "Собствената връзка трябва да започва с http:// или https:// и да е до 512 знака.",
   "discordCompetingHeader": "Състезава се в {name}",
-  "discordDeviceMissing": "Приложението Discord не е инсталирано или не е влязло в профил на това устройство: състоянието Ви се показва, щом това стане.",
+  "discordDeviceMissing": "Състоянието Ви не стигна до Discord: на това устройство приложението Discord не е инсталирано, не е влязло в профил или не отговаря, или идентификаторът на приложението е грешен.",
   "discordElapsed": "изминали {time}",
   "discordFirstLine": "Първи ред",
   "discordHoverPlaceholdersLabel": "Заместители: {placeholders}. Когато е празно, изображението не казва нищо.",

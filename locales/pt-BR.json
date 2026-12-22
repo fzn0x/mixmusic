@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "Link do botão {n}",
   "discordButtonURLNote": "Um link próprio precisa começar com http:// ou https:// e ter até 512 caracteres.",
   "discordCompetingHeader": "Competindo em {name}",
-  "discordDeviceMissing": "O app do Discord não está instalado ou conectado neste dispositivo: seu status aparece assim que estiver.",
+  "discordDeviceMissing": "Seu status não chegou ao Discord: o app do Discord não está instalado, conectado ou respondendo neste dispositivo, ou o ID do aplicativo está errado.",
   "discordElapsed": "{time} decorridos",
   "discordFirstLine": "Primeira linha",
   "discordHoverPlaceholdersLabel": "Marcadores: {placeholders}. Vazio, a imagem não diz nada.",

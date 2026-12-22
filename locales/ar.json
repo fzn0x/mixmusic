@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "رابط الزر {n}",
   "discordButtonURLNote": "يجب أن يبدأ الرابط الخاص بك بـ http:// أو https:// وألا يتجاوز 512 حرفًا.",
   "discordCompetingHeader": "يتنافس في {name}",
-  "discordDeviceMissing": "تطبيق Discord غير مثبّت أو غير مسجَّل الدخول على هذا الجهاز: تظهر حالتك فور حدوث ذلك.",
+  "discordDeviceMissing": "لم تصل حالتك إلى Discord: تطبيق Discord غير مثبّت أو غير مسجَّل الدخول أو لا يستجيب على هذا الجهاز، أو معرّف التطبيق غير صحيح.",
   "discordElapsed": "مضى {time}",
   "discordFirstLine": "السطر الأول",
   "discordHoverPlaceholdersLabel": "العناصر النائبة: {placeholders}. إذا كان فارغًا، فلا تعرض الصورة شيئًا.",

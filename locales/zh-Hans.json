@@ -1078,7 +1078,7 @@
   "discordButtonURLLabel": "按钮 {n} 的链接",
   "discordButtonURLNote": "自定义链接必须以 http:// 或 https:// 开头，且最多 512 个字符。",
   "discordCompetingHeader": "正在参加 {name}",
-  "discordDeviceMissing": "此设备上未安装或未登录 Discord 应用：安装并登录后，你的状态就会显示。",
+  "discordDeviceMissing": "你的状态未能送达 Discord：此设备上的 Discord 应用未安装、未登录或无响应，或应用 ID 有误。",
   "discordElapsed": "{time} 已过去",
   "discordFirstLine": "第一行",
   "discordHoverPlaceholdersLabel": "占位符：{placeholders}。留空则图片不显示任何文字。",

@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "Врска на копчето {n}",
   "discordButtonURLNote": "Сопствената врска мора да започнува со http:// или https:// и да има до 512 знаци.",
   "discordCompetingHeader": "Се натпреварува во {name}",
-  "discordDeviceMissing": "Апликацијата Discord не е инсталирана или најавена на овој уред: Вашиот статус се прикажува штом ќе биде.",
+  "discordDeviceMissing": "Вашиот статус не стигна до Discord: апликацијата Discord на овој уред не е инсталирана, не е најавена или не одговара, или ID на апликацијата е погрешен.",
   "discordElapsed": "поминати {time}",
   "discordFirstLine": "Прв ред",
   "discordHoverPlaceholdersLabel": "Резервирани места: {placeholders}. Ако е празно, сликата не кажува ништо.",

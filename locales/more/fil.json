@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "Link ng button {n}",
   "discordButtonURLNote": "Ang sarili mong link ay dapat magsimula sa http:// o https:// at hanggang 512 character ang haba.",
   "discordCompetingHeader": "Nakikipagkumpitensya sa {name}",
-  "discordDeviceMissing": "Hindi naka-install o naka-sign in ang Discord app sa device na ito: lalabas ang status mo kapag na-install at na-sign in na ito.",
+  "discordDeviceMissing": "Hindi umabot sa Discord ang status mo: hindi naka-install, hindi naka-sign in o hindi sumasagot ang Discord app sa device na ito, o mali ang application ID.",
   "discordElapsed": "{time} na ang lumipas",
   "discordFirstLine": "Unang linya",
   "discordHoverPlaceholdersLabel": "Mga placeholder: {placeholders}. Kapag walang laman, walang sinasabi ang larawan.",

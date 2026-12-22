@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "பொத்தான் {n}-இன் இணைப்பு",
   "discordButtonURLNote": "சொந்த இணைப்பு http:// அல்லது https:// உடன் தொடங்கி, 512 எழுத்துகள் வரை இருக்க வேண்டும்.",
   "discordCompetingHeader": "{name}-இல் போட்டியிடுகிறார்",
-  "discordDeviceMissing": "இந்தச் சாதனத்தில் Discord ஆப் நிறுவப்படவில்லை அல்லது உள்நுழையவில்லை: நிறுவி உள்நுழைந்ததும் உங்கள் நிலை காட்டப்படும்.",
+  "discordDeviceMissing": "உங்கள் நிலை Discord-ஐ அடையவில்லை: இந்தச் சாதனத்தில் Discord ஆப் நிறுவப்படவில்லை, உள்நுழையவில்லை அல்லது பதிலளிக்கவில்லை, அல்லது Application ID தவறானது.",
   "discordElapsed": "{time} கடந்தது",
   "discordFirstLine": "முதல் வரி",
   "discordHoverPlaceholdersLabel": "இடக்குறிகள்: {placeholders}. காலியாக இருந்தால், படம் எதையும் சொல்லாது.",

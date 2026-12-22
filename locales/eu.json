@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "{n}. botoiaren esteka",
   "discordButtonURLNote": "Esteka propioak http:// edo https:// hasi behar du eta 512 karaktere izan ditzake gehienez.",
   "discordCompetingHeader": "Lehiatzen: {name}",
-  "discordDeviceMissing": "Discord aplikazioa ez dago gailu honetan instalatuta edo saioa hasita: zure egoera hala dagoenean erakutsiko da.",
+  "discordDeviceMissing": "Zure egoerak ez du Discord-era iritsi: Discord aplikazioa ez dago gailu honetan instalatuta, saioa hasita edo erantzuten, edo aplikazio-IDa okerra da.",
   "discordElapsed": "{time} igaro dira",
   "discordFirstLine": "Lehen lerroa",
   "discordHoverPlaceholdersLabel": "Leku-markak: {placeholders}. Hutsik, irudiak ez du ezer esaten.",

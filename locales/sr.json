@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "Веза дугмета {n}",
   "discordButtonURLNote": "Ваша веза мора да почиње са http:// или https:// и да има до 512 знакова.",
   "discordCompetingHeader": "Такмичи се у: {name}",
-  "discordDeviceMissing": "Апликација Discord није инсталирана или пријављена на овом уређају: ваш статус се приказује чим то буде.",
+  "discordDeviceMissing": "Ваш статус није стигао до Discord-а: апликација Discord није инсталирана, није пријављена или не одговара на овом уређају, или је ID апликације погрешан.",
   "discordElapsed": "прошло {time}",
   "discordFirstLine": "Први ред",
   "discordHoverPlaceholdersLabel": "Чувари места: {placeholders}. Када је празно, слика не каже ништа.",

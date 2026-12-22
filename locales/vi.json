@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "Liên kết của nút {n}",
   "discordButtonURLNote": "Liên kết riêng phải bắt đầu bằng http:// hoặc https:// và dài tối đa 512 ký tự.",
   "discordCompetingHeader": "Đang thi đấu trong {name}",
-  "discordDeviceMissing": "Ứng dụng Discord chưa được cài đặt hoặc chưa đăng nhập trên thiết bị này: trạng thái của bạn sẽ hiển thị ngay khi đã cài đặt và đăng nhập.",
+  "discordDeviceMissing": "Trạng thái của bạn chưa đến được Discord: ứng dụng Discord chưa được cài đặt, chưa đăng nhập hoặc không phản hồi trên thiết bị này, hoặc ID ứng dụng bị sai.",
   "discordElapsed": "đã qua {time}",
   "discordFirstLine": "Dòng đầu",
   "discordHoverPlaceholdersLabel": "Trình giữ chỗ: {placeholders}. Nếu để trống, ảnh sẽ không nói gì.",

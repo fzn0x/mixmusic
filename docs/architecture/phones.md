@@ -483,7 +483,9 @@ retries quietly, and the client then leaves the module alone for a minute
 its `Presence` couldn't be made; MixMusic coming back to the foreground
 (`mygo.Power.OnResume`, `presence.woke`) ends that wait. Meanwhile
 `app.PhoneDiscordMissing` is set, and the group says under its switch that
-the Discord app isn't installed or signed in, until a status shows. The
+the status didn't reach Discord, as the Discord app isn't installed,
+signed in or answering, or the application ID is wrong, which the SDK
+doesn't tell apart, until a status shows. The
 module's updates, of every client, go 5 at once and then one every 4 s
 (`phoneSlot`), the 5 in 20 s that Discord's older Game SDK allowed: a call
 waits its place within presence's 5 s, and one whose deadline comes first

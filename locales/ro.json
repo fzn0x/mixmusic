@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "Linkul butonului {n}",
   "discordButtonURLNote": "Un link propriu trebuie să înceapă cu http:// sau https:// și să aibă până la 512 de caractere.",
   "discordCompetingHeader": "Concurează în {name}",
-  "discordDeviceMissing": "Aplicația Discord nu e instalată sau conectată pe acest dispozitiv: starea ta apare de îndată ce se întâmplă asta.",
+  "discordDeviceMissing": "Starea ta nu a ajuns pe Discord: aplicația Discord nu e instalată, nu e conectată sau nu răspunde pe acest dispozitiv, ori ID-ul aplicației e greșit.",
   "discordElapsed": "{time} scurse",
   "discordFirstLine": "Primul rând",
   "discordHoverPlaceholdersLabel": "Substituenți: {placeholders}. Gol, imaginea nu spune nimic.",

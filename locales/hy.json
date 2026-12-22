@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "{n}-րդ կոճակի հղումը",
   "discordButtonURLNote": "Սեփական հղումը պետք է սկսվի http:// կամ https:// -ով և լինի մինչև 512 նիշ։",
   "discordCompetingHeader": "Մրցում է՝ {name}",
-  "discordDeviceMissing": "Discord հավելվածը տեղադրված չէ այս սարքում, կամ Դուք մուտք չեք գործել դրանում. Ձեր կարգավիճակը կցուցադրվի, հենց դա կատարվի։",
+  "discordDeviceMissing": "Ձեր կարգավիճակը չի հասել Discord-ին. Discord հավելվածը տեղադրված չէ, Դուք մուտք չեք գործել դրանում կամ այն չի արձագանքում այս սարքում, կամ հավելվածի ID-ն սխալ է։",
   "discordElapsed": "անցել է {time}",
   "discordFirstLine": "Առաջին տող",
   "discordHoverPlaceholdersLabel": "Տեղապահներ՝ {placeholders}։ Դատարկ լինելիս պատկերը ոչինչ չի ասում։",

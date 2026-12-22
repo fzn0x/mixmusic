@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "ลิงก์ของปุ่ม {n}",
   "discordButtonURLNote": "ลิงก์ของคุณเองต้องขึ้นต้นด้วย http:// หรือ https:// และยาวไม่เกิน 512 ตัวอักษร",
   "discordCompetingHeader": "กำลังแข่งขันใน {name}",
-  "discordDeviceMissing": "แอป Discord ยังไม่ได้ติดตั้งหรือลงชื่อเข้าใช้ในอุปกรณ์เครื่องนี้ สถานะของคุณจะแสดงเมื่อติดตั้งและลงชื่อเข้าใช้แล้ว",
+  "discordDeviceMissing": "สถานะของคุณไปไม่ถึง Discord แอป Discord ไม่ได้ติดตั้ง ไม่ได้ลงชื่อเข้าใช้ หรือไม่ตอบสนองในอุปกรณ์เครื่องนี้ หรือรหัสแอปพลิเคชันไม่ถูกต้อง",
   "discordElapsed": "ผ่านไป {time}",
   "discordFirstLine": "บรรทัดแรก",
   "discordHoverPlaceholdersLabel": "ตัวแทนข้อความ: {placeholders} ถ้าเว้นว่าง รูปภาพจะไม่บอกอะไร",

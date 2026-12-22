@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "{n}. düğmenin bağlantısı",
   "discordButtonURLNote": "Kendi bağlantınız http:// veya https:// ile başlamalı ve en fazla 512 karakter olmalıdır.",
   "discordCompetingHeader": "{name} içinde yarışıyor",
-  "discordDeviceMissing": "Discord uygulaması bu cihazda yüklü değil ya da oturum açık değil: durumunuz yüklenip oturum açılır açılmaz görünür.",
+  "discordDeviceMissing": "Durumunuz Discord'a ulaşmadı: Discord uygulaması bu cihazda yüklü değil, oturum açık değil veya yanıt vermiyor ya da uygulama kimliği yanlış.",
   "discordElapsed": "{time} geçti",
   "discordFirstLine": "İlk satır",
   "discordHoverPlaceholdersLabel": "Yer tutucular: {placeholders}. Boşsa resim hiçbir şey söylemez.",

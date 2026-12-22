@@ -1076,7 +1076,7 @@
   "discordButtonURLLabel": "బటన్ {n} లింక్",
   "discordButtonURLNote": "సొంత లింక్ http:// లేదా https:// తో మొదలై 512 అక్షరాల వరకు ఉండాలి.",
   "discordCompetingHeader": "{name}లో పోటీపడుతున్నారు",
-  "discordDeviceMissing": "ఈ పరికరంలో Discord యాప్ ఇన్‌స్టాల్ కాలేదు లేదా సైన్ ఇన్ కాలేదు: ఇన్‌స్టాల్ అయి సైన్ ఇన్ అయిన వెంటనే మీ స్టేటస్ కనిపిస్తుంది.",
+  "discordDeviceMissing": "మీ స్టేటస్ Discordకు చేరలేదు: ఈ పరికరంలో Discord యాప్ ఇన్‌స్టాల్ కాలేదు, సైన్ ఇన్ కాలేదు లేదా స్పందించడం లేదు, లేదా అప్లికేషన్ ID తప్పు.",
   "discordElapsed": "{time} గడిచింది",
   "discordFirstLine": "మొదటి లైన్",
   "discordHoverPlaceholdersLabel": "ప్లేస్‌హోల్డర్‌లు: {placeholders}. ఖాళీగా ఉంటే, చిత్రం ఏమీ చెప్పదు.",

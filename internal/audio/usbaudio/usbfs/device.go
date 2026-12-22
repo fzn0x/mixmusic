@@ -426,6 +426,10 @@ func (d *Device) drainAndFree() error {
 			continue
 		case e == EINTR:
 			continue
+		case e != EAGAIN && e != ENODEV:
+			// As EBADF, once the descriptor's owner closed it first:
+			// waiting won't bring the URBs back.
+			return fmt.Errorf("%w; %w", d.stuck(), fail("reap", e))
 		case time.Now().After(deadline):
 			return d.stuck()
 		}
@@ -439,5 +443,5 @@ func (d *Device) drainAndFree() error {
 func (d *Device) stuck() error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	return fmt.Errorf("usbfs: close: %d URBs not back after %v, whose memory stays mapped", d.inFlight, d.drain)
+	return fmt.Errorf("usbfs: close: %d URBs not back, whose memory stays mapped", d.inFlight)
 }

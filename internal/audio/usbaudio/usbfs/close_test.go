@@ -239,6 +239,25 @@ func TestCloseStuckReaper(t *testing.T) {
 	}
 }
 
+// TestCloseBadDescriptor has the descriptor closed under the Device, as
+// if its owner closed it before Close: reap answers EBADF, which waiting
+// won't change, so Close returns at once, and leaves the memory mapped.
+func TestCloseBadDescriptor(t *testing.T) {
+	f := newFake()
+	d := f.open(t, small)
+	d.drain = 30 * time.Second
+	if err := d.Submit(out(0, 4)); err != nil {
+		t.Fatal(err)
+	}
+	f.state(func() { f.reapErr = EBADF })
+	if err := d.Close(); !errors.Is(err, EBADF) {
+		t.Errorf("Close on a closed descriptor: %v; want EBADF, at once", err)
+	}
+	if f.mapped() == 0 {
+		t.Error("Close unmapped the memory of a URB in flight")
+	}
+}
+
 // TestCloseGone closes a Device unplugged while a URB was in flight,
 // before the kernel killed it: Close reaps it once the kernel has, and
 // then unmaps.

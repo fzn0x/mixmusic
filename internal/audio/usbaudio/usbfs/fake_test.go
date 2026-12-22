@@ -32,6 +32,8 @@ type fakeKernel struct {
 	gone      bool
 	// deaf has discard kill nothing, as a URB that never came back.
 	deaf bool
+	// reapErr is what reap returns, if not 0.
+	reapErr Errno
 	// controls are the control transfers made, with the data sent, and
 	// answer is the data control answers a request from the device with;
 	// calls are the other ioctls, speed what speed returns and callErr
@@ -206,6 +208,9 @@ func (f *fakeKernel) reap(wait bool) (uintptr, Errno) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.reaps++
+	if f.reapErr != 0 {
+		return 0, f.reapErr
+	}
 	if f.eintr > 0 {
 		f.eintr--
 		return 0, EINTR

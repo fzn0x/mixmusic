@@ -1,6 +1,11 @@
 package com.github.fzn0x.mixmusic.internal.phoneaudio
 
 import android.annotation.TargetApi
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.hardware.usb.UsbManager
 import android.media.AudioAttributes
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
@@ -29,6 +34,9 @@ import java.util.concurrent.atomic.AtomicLong
 // formats the device lists (setPreferredMixerAttributes), and opens the
 // track in exactly that format, which Go packs its samples into. Android
 // tells when the device is unplugged, and Write then throws GONE.
+//
+// Elsewhere MixMusic's own driver plays to the DAC (#1209, UsbAudio.kt):
+// WatchDevices tells when Android's USB host sees a DAC come or go too.
 
 fun makeOutput(): Output = TrackOutput()
 
@@ -116,22 +124,22 @@ private class TrackOutput : Output {
 
     override fun devices(): List<Device> {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return emptyList()
-        return Usb.devices(audioManager())
+        return UsbMixer.devices(audioManager())
     }
 
     override fun openDevice(id: String, f: Format, ahead: Long): Route {
         close()
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) throw NativeUnsupportedException()
         val am = audioManager()
-        val device = Usb.find(am, id) ?: throw PhoneaudioException(PhoneaudioError.GONE, "no USB device $id")
-        val mixer = am.getSupportedMixerAttributes(device).firstOrNull { Usb.formatOf(it) == f }
+        val device = UsbMixer.find(am, id) ?: throw PhoneaudioException(PhoneaudioError.GONE, "no USB device $id")
+        val mixer = am.getSupportedMixerAttributes(device).firstOrNull { UsbMixer.formatOf(it) == f }
             ?: throw IllegalArgumentException("the device lists no format of $f")
         val u = UsbRoute(am, device)
         try {
             val preferred = u.prefer(mixer)
             // The track's format is the mixer's exactly: Android plays a
             // track bit-perfect only then.
-            val t = start(mixer.format, Usb.frameOf(f), ahead)
+            val t = start(mixer.format, UsbMixer.frameOf(f), ahead)
             t.setPreferredDevice(device)
             t.play()
             val route = Route(
@@ -160,7 +168,20 @@ private class TrackOutput : Output {
             }
         }
         am.registerAudioDeviceCallback(callback, Handler(Looper.getMainLooper()))
-        return NativeCloser { am.unregisterAudioDeviceCallback(callback) }
+        // A DAC that MixMusic's own driver holds (#1209) is no audio
+        // device of Android's: its USB host tells when it comes and goes.
+        val context = Native.context
+        val usb = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, intent: Intent) = changed()
+        }
+        val filter = IntentFilter(UsbManager.ACTION_USB_DEVICE_ATTACHED).apply {
+            addAction(UsbManager.ACTION_USB_DEVICE_DETACHED)
+        }
+        context.registerReceiver(usb, filter, Context.RECEIVER_NOT_EXPORTED)
+        return NativeCloser {
+            am.unregisterAudioDeviceCallback(callback)
+            runCatching { context.unregisterReceiver(usb) }
+        }
     }
 
     override fun close() {
@@ -182,8 +203,11 @@ private class TrackOutput : Output {
 
 // The USB audio devices of Android 14 and later, and the formats their
 // mixers take (AudioMixerAttributes).
+// Not Usb: on a disk that ignores case, as Windows' and macOS', its class
+// file would be the USB entry point's (#1209), and one would replace the
+// other.
 @TargetApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-private object Usb {
+private object UsbMixer {
     fun isUsb(d: AudioDeviceInfo): Boolean =
         d.isSink && (d.type == AudioDeviceInfo.TYPE_USB_DEVICE || d.type == AudioDeviceInfo.TYPE_USB_HEADSET)
 

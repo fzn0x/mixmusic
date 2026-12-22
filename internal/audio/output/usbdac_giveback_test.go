@@ -347,8 +347,16 @@ func TestDACGivenBack(t *testing.T) {
 				case <-time.After(5 * time.Second):
 					t.Error("Settings weren't told")
 				}
-				// Taken again, it's the driver's: then given back.
-				givenBack(t, h, d)
+				// Taken again, it's the driver's, and Settings say nothing of
+				// it: then given back.
+				x, err := h.take(d.now())
+				if err != nil {
+					t.Fatal(err)
+				}
+				if got := NotGivenBack(); got != "" {
+					t.Errorf("taken again: Settings say %q", got)
+				}
+				h.drop(x)
 				if got := NotGivenBack(); got != "" {
 					t.Errorf("given back: Settings say %q", got)
 				}
@@ -539,4 +547,36 @@ func TestDACGapLogged(t *testing.T) {
 			t.Errorf("logged %v, want one gap, the screen off", got)
 		}
 	})
+}
+
+// TestAudioInterfaces lists the audio interfaces of the configuration a
+// DAC is in, not another's, each once whatever its alt settings, and its
+// AudioControl interface apart: what the link claims, and Android's driver
+// has to have again.
+func TestAudioInterfaces(t *testing.T) {
+	iface := func(n, alt, class, subclass byte) []byte { return []byte{9, 4, n, alt, 0, class, subclass, 0, 0} }
+	config := func(value byte, ifaces ...[]byte) []byte {
+		body := slices.Concat(ifaces...)
+		total := 9 + len(body)
+		return append([]byte{9, 2, byte(total), byte(total >> 8), byte(len(ifaces)), value, 0, 0x80, 50}, body...)
+	}
+	raw := slices.Concat([]byte{18, 1, 0, 2, 0, 0, 0, 64, 0x34, 0x12, 0x78, 0x56, 0, 1, 1, 2, 3, 2},
+		config(1, iface(0, 0, 1, 1), iface(1, 0, 1, 2), iface(1, 1, 1, 2), iface(2, 0, 1, 3), iface(3, 0, 3, 0)),
+		config(2, iface(0, 0, 1, 1), iface(4, 0, 1, 2)))
+	for _, c := range []struct {
+		config        int
+		control, want []int
+	}{
+		{1, []int{0}, []int{0, 1, 2}},
+		{2, []int{0}, []int{0, 4}},
+		{3, nil, nil},
+	} {
+		control, all := audioInterfaces(raw, c.config)
+		if !slices.Equal(control, c.control) || !slices.Equal(all, c.want) {
+			t.Errorf("configuration %d: %v, %v; want %v, %v", c.config, control, all, c.control, c.want)
+		}
+	}
+	if control, all := audioInterfaces(raw[:20], 1); control != nil || all != nil {
+		t.Errorf("cut short: %v, %v", control, all)
+	}
 }

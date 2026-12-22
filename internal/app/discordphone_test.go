@@ -888,6 +888,32 @@ func TestPhoneDiscordMissingAfterItsClient(t *testing.T) {
 	}
 }
 
+// TestPhonePresenceSlowTriesAgain calls the module again at the next
+// report after a call ran out of its time without waiting for its place or
+// its turn, as a first Set that loads the SDK and wakes the Discord app
+// may: it isn't refused, and isn't left alone a minute (#1151).
+func TestPhonePresenceSlowTriesAgain(t *testing.T) {
+	f := &fakePhoneDiscord{setWaits: true}
+	onPhoneWithDiscord(t, f)
+	act := discord.Activity{Type: discord.Listening, Details: "Let It Happen"}
+	c := newPhonePresence(phoneDiscordApp)
+	t.Cleanup(func() { c.Close() })
+	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	defer cancel()
+	if err := c.SetActivity(ctx, act); !errors.Is(err, context.DeadlineExceeded) {
+		t.Errorf("a call out of its time returned %v", err)
+	}
+	f.mu.Lock()
+	f.setWaits = false
+	f.mu.Unlock()
+	if err := c.SetActivity(context.Background(), act); err != nil {
+		t.Errorf("the next call returned %v", err)
+	}
+	if got := f.got(); !reflect.DeepEqual(got, []string{"set", "set"}) {
+		t.Errorf("the module was called %q", got)
+	}
+}
+
 // TestPhonePresenceRefusedWaits leaves the module alone a minute after it
 // refused a status otherwise than for the Discord app, as the SDK refuses
 // one it finds wrong, where every report sent it again, and tells it once;

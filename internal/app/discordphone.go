@@ -364,10 +364,11 @@ func (c *phonePresence) call(ctx context.Context, clearing bool, f func(discordp
 		// The wait for its place, or for its turn, left the module less
 		// than ctx's time: the next report tries again.
 		return discord.ErrNotRunning
-	case err != nil:
+	case err != nil && ctx.Err() == nil:
 		// Refused otherwise, as by the SDK, which presence tells once:
 		// left alone a while too, as presence tries again at every
-		// report.
+		// report. A call that ran out of ctx's time, as a slow first
+		// Set, goes again at the next report instead.
 		c.quiet()
 	}
 	return err

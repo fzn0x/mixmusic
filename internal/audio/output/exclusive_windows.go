@@ -434,9 +434,11 @@ func giveBackEndpoint(r deviceRecord) bool {
 			if st, err := dev.state(); err != nil || st != deviceStateActive {
 				return errGone
 			}
-			if ev, _, _, _ := activateEndpointVolume(dev); ev != nil {
-				ev.level(r.Levels[0].DB)
-				ev.mute(r.Mute)
+			if ev, _, level, _ := activateEndpointVolume(dev); ev != nil {
+				if !r.turned(level) {
+					ev.level(r.Levels[0].DB)
+					ev.mute(r.Mute)
+				}
 				ev.v.release()
 			}
 			return nil

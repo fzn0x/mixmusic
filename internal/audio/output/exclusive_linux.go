@@ -497,6 +497,9 @@ func giveBackMixer(r deviceRecord) bool {
 	if sndMixerAttach(m, cstr(fmt.Sprintf("hw:%d", index))) < 0 || sndMixerSelemRegister(m, 0, 0) < 0 || sndMixerLoad(m) < 0 {
 		return false
 	}
+	if db, ok := mixerLoudest(m, r.Levels); ok && r.turned(db) {
+		return true
+	}
 	for _, l := range r.Levels {
 		if e := mixerControl(m, l.Control); e != 0 {
 			sndMixerSelemSetPlaybackDB(e, int32(l.Channel), int64(math.Round(l.DB*100)), 0)
@@ -512,6 +515,19 @@ func giveBackMixer(r deviceRecord) bool {
 		}
 	}
 	return true
+}
+
+// mixerLoudest returns the level the loudest of the channels of levels has
+// now on the mixer m, in dB, and false where the mixer tells none.
+func mixerLoudest(m uintptr, levels []channelLevel) (float64, bool) {
+	loudest, ok := math.Inf(-1), false
+	for _, l := range levels {
+		var v int64
+		if e := mixerControl(m, l.Control); e != 0 && sndMixerSelemGetPlaybackDB(e, int32(l.Channel), &v) >= 0 {
+			loudest, ok = max(loudest, float64(v)/100), true
+		}
+	}
+	return loudest, ok
 }
 
 // systemRawDevices returns the raw devices of ALSA's cards.

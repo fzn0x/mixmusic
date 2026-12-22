@@ -377,6 +377,9 @@ func giveBackHog(r deviceRecord) bool {
 		rate := r.Rate
 		setProperty(id, kAudioDevicePropertyNominalSampleRate, kAudioObjectPropertyScopeGlobal, 0, &rate)
 	}
+	if loudest, ok := hogLoudest(id, r.Levels); ok && r.turned(loudest) {
+		return true
+	}
 	for _, l := range r.Levels {
 		db := float32(l.DB)
 		setProperty(id, kAudioDevicePropertyVolumeDecibels, kAudioDevicePropertyScopeOutput, l.Channel, &db)
@@ -389,6 +392,19 @@ func giveBackHog(r deviceRecord) bool {
 		setProperty(id, kAudioDevicePropertyMute, kAudioDevicePropertyScopeOutput, 0, &mute)
 	}
 	return true
+}
+
+// hogLoudest returns the level the loudest of the elements of levels has
+// now on the device id, in dB, and false where it tells none.
+func hogLoudest(id uint32, levels []channelLevel) (float64, bool) {
+	loudest, ok := math.Inf(-1), false
+	for _, l := range levels {
+		var db float32
+		if getProperty(id, kAudioDevicePropertyVolumeDecibels, kAudioDevicePropertyScopeOutput, l.Channel, &db) {
+			loudest, ok = max(loudest, float64(db)), true
+		}
+	}
+	return loudest, ok
 }
 
 // coreAudioVolume is a Mac's device's own volume: that of its main

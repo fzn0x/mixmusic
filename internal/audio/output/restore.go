@@ -11,6 +11,7 @@ import (
 	"cmp"
 	"encoding/json"
 	"maps"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
@@ -326,4 +327,17 @@ func (k *keptVolume) release() {
 	k.forget()
 	k.v.restore()
 	records.letGo(k.device, k.v.left)
+}
+
+// leftNear is how far, in dB, a device's level may be from the level its
+// record says a stream left it at, and still be that level: more than a
+// step of most devices' volumes, which round a level to their steps.
+const leftNear = 1.5
+
+// turned reports whether a device whose loudest channel is at db now was
+// turned since a stream left it at a level it couldn't give back, as r
+// holds: by its user, or by itself as it got power again. Its level then
+// stays.
+func (r deviceRecord) turned(db float64) bool {
+	return r.Left != nil && math.Abs(db-*r.Left) > leftNear
 }

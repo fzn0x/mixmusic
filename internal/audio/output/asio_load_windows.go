@@ -45,11 +45,14 @@ type asioLoad struct {
 	mu sync.Mutex
 
 	// What asioLoadsMu guards: host, the host of the stream that plays on
-	// the driver; panel, set while its panel may show, and panelClosed,
-	// closed once it's seen closed; and ending, set once neither holds the
-	// driver, as it is let go of, which done is closed after.
+	// the driver; panel, set while its panel may show, panelAsks, the
+	// callers of ASIOPanel that haven't yet posted their call, and
+	// panelClosed, closed once the panel is seen closed; and ending, set
+	// once neither holds the driver, as it is let go of, which done is
+	// closed after.
 	host        *asioHost
 	panel       bool
+	panelAsks   int
 	panelClosed chan struct{}
 	ending      bool
 	done        chan struct{}
@@ -104,6 +107,7 @@ func holdASIO(clsid string, h *asioHost) (*asioLoad, error) {
 		switch {
 		case h == nil:
 			l.panel = true
+			l.panelAsks++
 		case l.host != nil:
 			// Streams take asioSlot, one at a time: this one can't be.
 			return nil, ErrASIOBusy

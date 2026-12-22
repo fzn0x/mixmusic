@@ -87,7 +87,8 @@ func showASIOPanel(id string) (<-chan struct{}, error) {
 // panel, on the apartment's thread. It returns once the call returned,
 // with its error, or after asioPanelWait, as a modal panel's call doesn't,
 // and closed, which is closed once the panel is seen closed. The driver
-// stays loaded for the panel until then.
+// stays loaded for the panel until then: the panel asks for it from
+// holdASIO until its call, or the watch of its failure, is posted.
 func (l *asioLoad) showPanel() (closed <-chan struct{}, err error) {
 	l.mu.Lock()
 	asioLoadsMu.Lock()
@@ -96,11 +97,19 @@ func (l *asioLoad) showPanel() (closed <-chan struct{}, err error) {
 	}
 	closed = l.panelClosed
 	asioLoadsMu.Unlock()
+	// asked has the panel no more asked for by this caller, once the call
+	// that watches it is posted, or before the watch of its failure is.
+	asked := func() {
+		asioLoadsMu.Lock()
+		l.panelAsks--
+		asioLoadsMu.Unlock()
+	}
 	shown := make(chan error, 1)
 	err = l.load()
 	if err == nil && l.apt.inPanel.Load() > 0 {
 		// A panel's call holds the thread, as a modal one does until it
 		// closes: the driver shows it already, and won't again after.
+		asked()
 		l.mu.Unlock()
 		return closed, nil
 	}
@@ -111,9 +120,10 @@ func (l *asioLoad) showPanel() (closed <-chan struct{}, err error) {
 			err = ErrASIOHung
 		}
 	}
+	asked()
 	if err != nil {
 		// The thread watches no panel: it lets the driver go of now,
-		// unless a stream holds it.
+		// unless a stream holds it, or the panel is asked for again.
 		l.apt.post(func() { l.watching(0) })
 	}
 	l.mu.Unlock()
@@ -186,7 +196,8 @@ func (l *asioLoad) watching(grace time.Duration) {
 // watchPanel tells whether the panel may show, on the apartment's thread:
 // while a call of it hasn't returned, a window of the thread that wasn't
 // there as it opened shows, or its grace lasts. Once none does, the panel
-// lets go of the driver (unpanel), and watchPanel reports false.
+// lets go of the driver (unpanel), unless it's asked for again, whose
+// call watches it once posted, and watchPanel reports false.
 func (l *asioLoad) watchPanel() bool {
 	if l.apt.inPanel.Load() > 0 {
 		return true
@@ -206,9 +217,14 @@ func (l *asioLoad) watchPanel() bool {
 
 // unpanel lets the panel go of the driver, on the apartment's thread,
 // which is let go of too, unless a stream holds it, and closes the
-// panel's closed.
+// panel's closed: unless a caller of ASIOPanel asked for it again, and
+// hasn't yet posted its call.
 func (l *asioLoad) unpanel() {
 	asioLoadsMu.Lock()
+	if l.panelAsks > 0 {
+		asioLoadsMu.Unlock()
+		return
+	}
 	l.panel = false
 	closed := l.panelClosed
 	l.panelClosed = nil

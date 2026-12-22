@@ -255,9 +255,56 @@ func TestASIOPanelChangesTheDriver(t *testing.T) {
 	}
 }
 
-// TestASIOPanelNone opens the panel of a driver that has none, and of one
-// the registry has for 32-bit apps only: each says why, and nothing stays
-// loaded (#928).
+// TestASIOPanelAskedAgainAsItCloses asks for the panel again as the one
+// that shows closes, while the driver loads slowly: the driver isn't let
+// go of before the second call, which shows the panel again (#928).
+func TestASIOPanelAskedAgainAsItCloses(t *testing.T) {
+	f := newFakeASIO()
+	goroutines := runtime.NumGoroutine()
+	useFake(t, f, nil)
+	usePanel(t, f)
+	closed := openPanel(t)
+	asioLoadsMu.Lock()
+	l := asioLoads[fakeCLSID]
+	asioLoadsMu.Unlock()
+	// A slow call of the driver's keeps the second caller from posting
+	// its call.
+	l.mu.Lock()
+	type result struct {
+		closed <-chan struct{}
+		err    error
+	}
+	again := make(chan result, 1)
+	go func() {
+		c, err := ASIOPanel(asioPrefix + fakeCLSID)
+		again <- result{c, err}
+	}()
+	waitFor(t, "the panel asked for again", func() bool {
+		asioLoadsMu.Lock()
+		defer asioLoadsMu.Unlock()
+		return l.panelAsks == 1
+	})
+	f.closePanel()
+	time.Sleep(3 * tickEvery * time.Millisecond)
+	if _, _, _, refs, _, _ := f.snapshot(); refs != 1 {
+		t.Errorf("the panel closed as it was asked for again, and the driver has %d references", refs)
+	}
+	l.mu.Unlock()
+	r := <-again
+	if r.err != nil || r.closed != closed {
+		t.Fatalf("asked again: %v, the same panel %v", r.err, r.closed == closed)
+	}
+	if _, _, _, _, creates, _ := f.snapshot(); creates != 1 || f.count("controlPanel") != 2 {
+		t.Errorf("made %d times, controlPanel called %d times", creates, f.count("controlPanel"))
+	}
+	f.closePanel()
+	waitClosed(t, closed)
+	checkClean(t, f, goroutines)
+}
+
+// TestASIOPanelNone opens the panel of a driver that has none, of one
+// whose init fails, and of one the registry has for 32-bit apps only: each
+// says why, and nothing stays loaded (#928).
 func TestASIOPanelNone(t *testing.T) {
 	f := newFakeASIO()
 	f.noPanel = true
@@ -268,13 +315,21 @@ func TestASIOPanelNone(t *testing.T) {
 		t.Errorf("a driver with no panel: %v", err)
 	}
 	checkClean(t, f, goroutines)
+	f.mu.Lock()
+	f.fail = "init"
+	f.mu.Unlock()
+	var failure *ASIOFailure
+	if _, err := ASIOPanel(asioPrefix + fakeCLSID); !errors.As(err, &failure) || failure.Call != "init" {
+		t.Errorf("a driver whose init fails: %v", err)
+	}
+	checkClean(t, f, goroutines)
 	listASIO = func() ([]ASIODriver, error) {
 		return []ASIODriver{{Device: Device{ID: asioPrefix + fakeCLSID}, Unavailable: ErrASIO32Bit}}, nil
 	}
 	if _, err := ASIOPanel(asioPrefix + fakeCLSID); !errors.Is(err, ErrASIO32Bit) {
 		t.Errorf("a driver for 32-bit apps: %v", err)
 	}
-	if _, _, _, _, creates, _ := f.snapshot(); creates != 1 {
+	if _, _, _, _, creates, _ := f.snapshot(); creates != 2 {
 		t.Errorf("a driver for 32-bit apps was loaded")
 	}
 }

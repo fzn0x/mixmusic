@@ -146,19 +146,13 @@ Each pull request branches off main, and only main merges into it. One
 built on another's branch carries the other's changes a second time once
 that one is squashed into main, and conflicts: a pull request that needs
 another waits for it to merge. CI's Overlap check ([tools/overlap](tools/overlap/main.go))
-does two things. It merges the pull request with each other open one, as text,
-and fails on a conflict, naming the other and the files. Then, if the pull
-request changes Go code, it merges it with all the others that merge with it,
-onto main, in one tree, and builds that once: go vet for Linux, Windows and
-macOS, and the tests, of the packages the whole set changes. Two that pass
-alone can still fail together, as when one changes a function the other's
-new code calls. When the set fails, the check runs again only the tests that
-failed. One that yours fails without the others is yours, or main's when main
-fails it too. Otherwise the check bisects the set and names the pull request
-that brings the failure, and the one it fails with; one that fails without
-yours is left out, and is its own check's to fix. The pull request
-pushed last changes so that they don't touch the same lines, as below, and
-pass together, or waits for the other to merge. Drafts aren't in the set.
+merges the pull request with each other open one, as text, in seconds, and
+fails on a conflict, naming the other and the files. The pull request pushed
+last changes so that they don't touch the same lines, as below, or waits for
+the other to merge. Drafts aren't in the set. Two that pass alone can still
+fail together, as when one changes a function the other's new code calls:
+main's CI, which runs everything after each merge, finds those. The tool's
+`-build` still builds and tests the whole set, run by hand.
 
 - **Settings.** A setting lives in its section's struct in
   `internal/settings`, in that section's file, such as `Playback` in

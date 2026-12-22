@@ -312,6 +312,9 @@ func TestParseProtocols(t *testing.T) {
 			t.Errorf("protocols %#02x and %#02x, bcdADC %d.00: V%d with %d streams; want V%d with %d",
 				c.control, c.streaming, c.adc, got, streams, c.want, c.streams)
 		}
+		if want := c.control == protocolV3; cfg.Class3 != want {
+			t.Errorf("protocols %#02x and %#02x: Class3 = %v; want %v", c.control, c.streaming, cfg.Class3, want)
+		}
 	}
 }
 
@@ -329,6 +332,33 @@ func TestParseProtocolNoHeader(t *testing.T) {
 	}
 	if fs := c.Functions; len(fs) != 1 || fs[0].Interface != 2 || len(fs[0].Streams) != 1 || fs[0].Streams[0].Interface != 3 {
 		t.Errorf("functions = %+v; want one, on 2, with the stream of 3", fs)
+	}
+}
+
+// TestParseClass3 tells the configurations of Class 3 of a device that has
+// one of Class 2 too, as a DAC of Class 3 must have one of Class 1 or 2,
+// and a function of Class 3 beside one of Class 2.
+func TestParseClass3(t *testing.T) {
+	control := func(num, protocol byte) []byte {
+		return desc(typeInterface, num, 0, 0, classAudio, subclassControl, protocol, 0)
+	}
+	d, err := Parse(slices.Concat(
+		config(control(0, protocolV2)),
+		config(control(0, protocolV3)),
+		config(control(0, protocolV3), control(2, protocolV2))))
+	if err != nil {
+		t.Fatal(err)
+	}
+	type has struct {
+		class3    bool
+		functions int
+	}
+	var got []has
+	for _, c := range d.Configs {
+		got = append(got, has{c.Class3, len(c.Functions)})
+	}
+	if want := []has{{false, 1}, {true, 0}, {true, 1}}; !slices.Equal(got, want) {
+		t.Errorf("Class 3 and functions of each configuration = %v; want %v", got, want)
 	}
 }
 

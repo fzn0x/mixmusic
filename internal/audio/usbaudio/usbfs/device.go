@@ -45,7 +45,7 @@ type Config struct {
 	// takes.
 	Packets int
 	// Bytes is the most bytes a transfer carries, its packets'
-	// together.
+	// together: at most 4 MiB.
 	Bytes int
 }
 
@@ -60,10 +60,18 @@ const (
 	// maxURBs is the most URBs a Device keeps: Linux's own driver of USB
 	// audio queues 12 at most, other drivers some 80.
 	maxURBs = 256
+	// maxURBBytes is the most data of a URB: usbfs allocates an
+	// isochronous URB's data in one piece, with kmalloc, whose largest
+	// is 4 MiB with 4 KiB pages and the default MAX_PAGE_ORDER, 10.
+	maxURBBytes = 4 << 20
 	// memoryLimit is usbfs_memory_mb's default, 16 MiB: the most bytes
-	// usbfs gives the URBs in flight of every process together, a buffer
-	// each, before it refuses one with ENOMEM.
+	// usbfs gives the URBs in flight of every process together before it
+	// refuses one with ENOMEM. It charges each its data, 16 bytes a
+	// packet, and its struct async and struct urb, which urbCharge
+	// rounds up. Config's check is an upper bound, as other processes'
+	// URBs count too.
 	memoryLimit = 16 << 20
+	urbCharge   = 1024
 )
 
 // drainTime is how long Close waits for the URBs in flight to come back,
@@ -116,7 +124,7 @@ type slot struct {
 // memory alloc gave.
 func newDevice(k kernel, c Config) (*Device, error) {
 	if c.URBs < 1 || c.URBs > maxURBs || c.Packets < 1 || c.Packets > maxPackets || c.Bytes < 1 || c.Bytes > c.Packets*maxPacketBytes ||
-		c.URBs > memoryLimit/c.Bytes {
+		c.Bytes > maxURBBytes || c.URBs > memoryLimit/(c.Bytes+16*c.Packets+urbCharge) {
 		return nil, fmt.Errorf("usbfs: %d URBs of %d packets and %d bytes each", c.URBs, c.Packets, c.Bytes)
 	}
 	head := align(int(unsafe.Sizeof(urb{}))+c.Packets*int(unsafe.Sizeof(isoPacket{})), 16)

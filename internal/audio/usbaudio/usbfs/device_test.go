@@ -336,6 +336,10 @@ func TestConfig(t *testing.T) {
 		{URBs: 1, Packets: 1, Bytes: maxPacketBytes + 1},
 		{URBs: 257, Packets: 1, Bytes: 1},
 		{URBs: 256, Packets: 128, Bytes: 1<<16 + 1},
+		// 16 MiB of data, but usbfs charges each URB its packets and
+		// structures too.
+		{URBs: 256, Packets: 128, Bytes: 1 << 16},
+		{URBs: 1, Packets: 128, Bytes: maxURBBytes + 1},
 	} {
 		if _, err := newDevice(newFake(), c); err == nil {
 			t.Errorf("newDevice(%+v) went", c)

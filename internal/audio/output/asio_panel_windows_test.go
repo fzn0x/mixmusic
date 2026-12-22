@@ -586,11 +586,15 @@ const (
 	miniWindow = 0xA9972
 )
 
-// TestASIOPanelAppWindows opens the panel as the app's window shows, and a
-// mini player opens on the app's thread as the panel shows: neither is
-// the panel's, so the driver is let go of once the panel closes, though
-// both still show (#928).
+// TestASIOPanelAppWindows opens the panel as the app's window shows, and
+// a window of a thread started after the first load, as another driver's
+// panel's: a mini player opens on the app's thread as the panel shows,
+// and a second window on that later thread. None is the panel's, so the
+// driver is let go of once the panel closes, though all still show: the
+// app's thread is the app's, the later one showed a window as the panel
+// opened (#928).
 func TestASIOPanelAppWindows(t *testing.T) {
+	const laterThread, laterWindow, laterSecond = 0xA99B1, 0xA99B0, 0xA99B2
 	f := newFakeASIO()
 	goroutines := runtime.NumGoroutine()
 	useFake(t, f, nil)
@@ -599,9 +603,14 @@ func TestASIOPanelAppWindows(t *testing.T) {
 		ws := map[uintptr]processWindow{appWindow: {appThread, true}}
 		if mini.Load() {
 			ws[miniWindow] = processWindow{appThread, true}
+			ws[laterSecond] = processWindow{laterThread, true}
 		}
 		f.mu.Lock()
 		defer f.mu.Unlock()
+		// After the app's threads were taken, before the panel's call.
+		if slices.Contains(f.calls, "init") {
+			ws[laterWindow] = processWindow{laterThread, true}
+		}
 		if f.panelShown {
 			ws[panelWindow] = processWindow{panelThread, true}
 		}

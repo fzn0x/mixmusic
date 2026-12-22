@@ -219,17 +219,24 @@ actor Sdk {
     }
 
     /// forget deletes the account's tokens, and ends the connection made
-    /// with them.
+    /// with them. All but the connection's end is done before the actor
+    /// awaits it: a call meanwhile finds no tokens, and no token given.
     private func forget(_ app: UInt64) async throws {
         generation += 1
         unsaved = nil
+        given = nil
+        showing.removeAll()
+        let deleted = Result { try Tokens.delete(app: app) }
         if let c = client {
             await disconnect(c)
         }
-        given = nil
-        showing.removeAll()
-        try Tokens.delete(app: app)
+        try deleted.get()
     }
+
+    /// changed is the error of a call whose account was linked anew,
+    /// unlinked or forgotten as it went: it says nothing of the account the
+    /// device has now, which the next call reads.
+    private static let changed = SdkError(text: "the Discord account changed meanwhile")
 
     /// tokens returns the linked account's tokens, refreshed first once
     /// they end within refreshAhead: nil while none is linked, or once
@@ -297,12 +304,24 @@ actor Sdk {
     private func connected(_ app: UInt64) async throws -> OpaquePointer {
         let c = try newClient(app)
         let gen = generation
-        guard let t = try await tokens(app, c) else {
+        let found = try await tokens(app, c)
+        // Each await may let a link, an unlink or a forgetting go first,
+        // which this call must not undo: it gives up.
+        guard gen == generation else {
+            throw Sdk.changed
+        }
+        guard let t = found else {
             throw DiscordphoneError.notLinked
         }
         if given != t.access {
             await disconnect(c)
+            guard gen == generation else {
+                throw Sdk.changed
+            }
             let r = try await answer(dshim_update_token(c, t.access))
+            guard gen == generation else {
+                throw Sdk.changed
+            }
             guard r.ok else {
                 throw failure("Discord's Social SDK took no token", r)
             }
@@ -310,6 +329,9 @@ actor Sdk {
         }
         var connecting = false
         while true {
+            guard gen == generation else {
+                throw Sdk.changed
+            }
             switch Int(dshim_status(c)) {
             case Int(DSHIM_READY):
                 return c
@@ -422,14 +444,18 @@ actor Sdk {
         }
         let t = Tokens(access: r.texts[0], refresh: r.texts[1],
                        expires: Date(timeIntervalSinceNow: TimeInterval(r.numbers[0])), name: u.texts[0])
+        // A link Go gave up on keeps nothing.
+        try Task.checkCancellation()
         // The account linked before goes, and what was under way for it
         // keeps nothing: the next Set connects as this one.
         generation += 1
         unsaved = nil
+        let wasConnected = given != nil
+        given = nil
+        showing.removeAll()
         try t.save(app: app)
-        if given != nil {
+        if wasConnected {
             await disconnect(c)
-            given = nil
         }
         return t.name
     }

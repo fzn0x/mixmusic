@@ -33,18 +33,25 @@ type fakePhoneDiscord struct {
 	err   error // what Set and Clear return
 	// notices are what Notices returns.
 	notices string
+	// setWaits has Set wait for its context's end, as a module whose
+	// Discord app doesn't answer.
+	setWaits bool
 	// setGate and closeGate, when set, hold Set and Close until they are
 	// closed.
 	setGate, closeGate chan struct{}
 }
 
-func (f *fakePhoneDiscord) Set(_ context.Context, appID string, a discordphone.Activity) error {
+func (f *fakePhoneDiscord) Set(ctx context.Context, appID string, a discordphone.Activity) error {
 	f.mu.Lock()
 	f.calls, f.shown, f.apps = append(f.calls, "set"), append(f.shown, a), append(f.apps, appID)
-	gate, err := f.setGate, f.err
+	gate, err, waits := f.setGate, f.err, f.setWaits
 	f.mu.Unlock()
 	if gate != nil {
 		<-gate
+	}
+	if waits {
+		<-ctx.Done()
+		return ctx.Err()
 	}
 	return err
 }
@@ -480,6 +487,36 @@ func TestPhonePresencePausedMeanwhile(t *testing.T) {
 	if pending != nil {
 		t.Errorf("a report waits still: %+v", pending)
 	}
+}
+
+// TestPhonePresenceSlowAfterItsPlace is quiet when the module doesn't
+// answer within what the wait for its place left of the call's time, as
+// the next report tries again, rather than a failure presence warns of
+// (#1151).
+func TestPhonePresenceSlowAfterItsPlace(t *testing.T) {
+	f := &fakePhoneDiscord{}
+	onPhoneWithDiscord(t, f)
+	phoneEvery = 100 * time.Millisecond
+	act := discord.Activity{Type: discord.Listening, Details: "Let It Happen"}
+	c := newPhonePresence(phoneDiscordApp)
+	t.Cleanup(func() { c.Close() })
+	for range phoneBurst {
+		if err := c.SetActivity(context.Background(), act); err != nil {
+			t.Fatal(err)
+		}
+	}
+	f.mu.Lock()
+	f.setWaits = true
+	f.mu.Unlock()
+	ctx, cancel := context.WithTimeout(context.Background(), 300*time.Millisecond)
+	defer cancel()
+	if err := c.SetActivity(ctx, act); !errors.Is(err, discord.ErrNotRunning) {
+		t.Errorf("a module that didn't answer after the wait for its place returned %v", err)
+	}
+	if PhoneDiscordMissing() {
+		t.Error("a module slow after the wait for its place tells the Discord app is missing")
+	}
+	f.waitCalls(t, slices.Repeat([]string{"set"}, phoneBurst+1)...)
 }
 
 // TestPhonePresenceSpaced spaces the module's updates as Discord's older

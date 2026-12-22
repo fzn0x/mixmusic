@@ -266,8 +266,9 @@ func (c *phonePresence) call(ctx context.Context, f func(discordphone.Presence) 
 	case quiet:
 		return discord.ErrNotRunning
 	}
-	if d := phoneSlot(); d > 0 {
-		t := time.NewTimer(d)
+	slot := phoneSlot()
+	if slot > 0 {
+		t := time.NewTimer(slot)
 		defer t.Stop()
 		select {
 		case <-t.C:
@@ -305,9 +306,14 @@ func (c *phonePresence) call(ctx context.Context, f func(discordphone.Presence) 
 		c.mu.Unlock()
 	}
 	err := f(p)
-	if errors.Is(err, discordphone.ErrNoDiscord) {
+	switch {
+	case errors.Is(err, discordphone.ErrNoDiscord):
 		c.quiet()
 		setPhoneDiscordMissing(true)
+		return discord.ErrNotRunning
+	case err != nil && slot > 0 && ctx.Err() != nil:
+		// The wait for its place left the module less than ctx's time:
+		// the next report tries again.
 		return discord.ErrNotRunning
 	}
 	return err

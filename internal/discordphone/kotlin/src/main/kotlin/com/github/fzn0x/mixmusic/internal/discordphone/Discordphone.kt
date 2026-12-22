@@ -46,7 +46,11 @@ private val sdkBuilt: Boolean by lazy {
 
 private const val TAG = "mixmusic"
 
-/** How long a Set waits for the Discord app's answer, within the 5 s Go gives it. */
+/**
+ * How long a Set waits for the Discord app's answer. Go gives a call 5 s,
+ * of which waiting for its place after a burst of updates may take 4: Go
+ * then stops waiting first, and tries again at the next report.
+ */
 private const val ANSWER_MS = 4_000L
 
 /** How long callbacks run after a status is cleared: what clears it goes out with them. */

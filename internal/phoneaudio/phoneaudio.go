@@ -276,6 +276,9 @@ type DAC struct {
 	// Allowed is set while MixMusic may use it: the user allowed it since
 	// it was plugged in.
 	Allowed bool
+	// Vendor and Product are its idVendor and idProduct, which tell its
+	// model from another of the same product name.
+	Vendor, Product int
 }
 
 // USBConnection is a DAC that USB's Open opened, with its audio interfaces

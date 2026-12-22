@@ -368,6 +368,7 @@ func newFakeDAC(desc []byte) *fakeDAC {
 	d.changed.L = &d.mu
 	if dev, err := usbaudio.Parse(desc); err == nil {
 		d.dev = dev
+		d.info.vendor, d.info.product = int(dev.Vendor), int(dev.Product)
 		if dev.USB < 0x0200 {
 			d.speed, d.qualifier = usbfs.FullSpeed, false
 		}

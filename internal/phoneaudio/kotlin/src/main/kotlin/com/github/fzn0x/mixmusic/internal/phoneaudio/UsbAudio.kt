@@ -166,6 +166,8 @@ private fun dacOf(d: UsbDevice): DAC? {
         path = d.deviceName,
         version = version,
         allowed = runCatching { usbManager()?.hasPermission(d) ?: false }.getOrDefault(false),
+        vendor = d.vendorId.toLong(),
+        product = d.productId.toLong(),
     )
 }
 

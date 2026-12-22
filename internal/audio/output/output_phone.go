@@ -127,7 +127,8 @@ type phoneUSB struct{ u phoneaudio.USB }
 func (p phoneUSB) DACs() []dacInfo {
 	var out []dacInfo
 	for _, d := range p.u.Devices() {
-		out = append(out, dacInfo{id: d.ID, name: d.Name, path: d.Path, version: d.Version, allowed: d.Allowed})
+		out = append(out, dacInfo{id: d.ID, name: d.Name, path: d.Path, version: d.Version, allowed: d.Allowed, vendor: d.Vendor,
+			product: d.Product})
 	}
 	return out
 }

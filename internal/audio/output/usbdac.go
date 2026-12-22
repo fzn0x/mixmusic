@@ -75,14 +75,15 @@ type usbBus interface {
 // dacInfo is a USB DAC plugged into the phone, as Android's USB host lists
 // it: by its ID, as "usb:" and its product name, its path, another each
 // time it's plugged in, the version of the USB Audio Class it plays by,
-// and whether the user allowed MixMusic to use it since. alias is the ID
-// Android listed it by, as an audio device, "" before it did, which
-// dacHolder remembers.
+// whether the user allowed MixMusic to use it since, and its idVendor and
+// idProduct. alias is the ID Android listed it by, as an audio device, ""
+// before it did, which dacHolder remembers.
 type dacInfo struct {
-	id, name, path string
-	version        int
-	allowed        bool
-	alias          string
+	id, name, path  string
+	version         int
+	allowed         bool
+	alias           string
+	vendor, product int
 }
 
 // key tells d from the DACs plugged in before: another for each time it's

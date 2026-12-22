@@ -21416,7 +21416,7 @@
   "updatesWhatsNew": "what's new",
   "usbTrackInfo": "{device} alone through USB Audio Class {version}, at {format}: {how}",
   "@usbTrackInfo": {
-    "description": "On an Android phone, tablet or TV, Track info's Output device row while MixMusic plays to a USB DAC through its own driver, as trackInfoOutputAlone is for a device it has to itself. {device} is the DAC's name; {version} is the version of the USB Audio Class, as \"2\"; {format} is as \"96 kHz, 24-bit\"; {how} is \"bit-perfect at full volume\", or a list of what changes the sound, as \"volume at 80%\". Keep USB Audio Class as it is.",
+    "description": "On an Android phone, tablet or TV, Track info's Output device row while MixMusic plays to a USB DAC through its own driver, as trackInfoOutputAlone is for a device it has to itself. {device} is the DAC's name; {version} is the version of the USB Audio Class, as \"1\" or \"2\"; {format} is as \"96 kHz, 24-bit\"; {how} is \"bit-perfect at full volume\", or a list of what changes the sound, as \"volume at 80%\". Keep USB Audio Class as it is.",
     "placeholders": {
       "device": {
         "type": "String",

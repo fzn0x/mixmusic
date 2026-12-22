@@ -64910,10 +64910,10 @@ func (msgs Messages) UpdatesWhatsNew() string {
 // On an Android phone, tablet or TV, Track info's Output device row while
 // MixMusic plays to a USB DAC through its own driver, as
 // trackInfoOutputAlone is for a device it has to itself. {device} is the
-// DAC's name; {version} is the version of the USB Audio Class, as "2";
-// {format} is as "96 kHz, 24-bit"; {how} is "bit-perfect at full volume",
-// or a list of what changes the sound, as "volume at 80%". Keep USB Audio
-// Class as it is.
+// DAC's name; {version} is the version of the USB Audio Class, as "1" or
+// "2"; {format} is as "96 kHz, 24-bit"; {how} is "bit-perfect at full
+// volume", or a list of what changes the sound, as "volume at 80%". Keep
+// USB Audio Class as it is.
 func UsbTrackInfo(device string, version string, format string, how string) string {
 	return In(i18n.Locale()).UsbTrackInfo(device, version, format, how)
 }
@@ -64924,10 +64924,10 @@ func UsbTrackInfo(device string, version string, format string, how string) stri
 // On an Android phone, tablet or TV, Track info's Output device row while
 // MixMusic plays to a USB DAC through its own driver, as
 // trackInfoOutputAlone is for a device it has to itself. {device} is the
-// DAC's name; {version} is the version of the USB Audio Class, as "2";
-// {format} is as "96 kHz, 24-bit"; {how} is "bit-perfect at full volume",
-// or a list of what changes the sound, as "volume at 80%". Keep USB Audio
-// Class as it is.
+// DAC's name; {version} is the version of the USB Audio Class, as "1" or
+// "2"; {format} is as "96 kHz, 24-bit"; {how} is "bit-perfect at full
+// volume", or a list of what changes the sound, as "volume at 80%". Keep
+// USB Audio Class as it is.
 func (msgs Messages) UsbTrackInfo(device string, version string, format string, how string) string {
 	return Catalog.Format(msgs.locale, "usbTrackInfo", map[string]any{"device": device, "version": version, "format": format, "how": how})
 }

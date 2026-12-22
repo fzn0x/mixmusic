@@ -44,6 +44,8 @@ func TestExclusiveChanges(t *testing.T) {
 	cdDriver := output.Mode{Exclusive: true, Bits: 16, Rate: 44100, Channels: 2, USB: 2, Media: 1}
 	halfMedia := driverDAC
 	halfMedia.Media = 0.5
+	// A dongle of USB Audio Class 1, at full speed, in 24 bits in 3 bytes.
+	classOne := output.Mode{Exclusive: true, Bits: 24, Rate: 48000, Channels: 2, USB: 1, Media: 1}
 	for _, c := range []struct {
 		name string
 		mode output.Mode
@@ -79,6 +81,8 @@ func TestExclusiveChanges(t *testing.T) {
 			"USB DAC alone through USB Audio Class 2, at 96 kHz, 24-bit: converted to 96 kHz"},
 		{"a CD through the driver", cdDriver, audio.Loaded{Format: cd, Gain: 1, Volume: 1},
 			"USB DAC alone through USB Audio Class 2, at 44.1 kHz, 16-bit: bit-perfect at full volume"},
+		{"a DAC of Class 1 through the driver", classOne, audio.Loaded{Format: hires, Gain: 1, Volume: 1},
+			"USB DAC alone through USB Audio Class 1, at 48 kHz, 24-bit: bit-perfect at full volume"},
 	} {
 		info := app.TrackInfo{Engine: &c.l, Exclusive: &app.Exclusive{On: true, Device: dac, Told: true, Mode: c.mode}}
 		if got := exclusiveLine(info); got != c.want {

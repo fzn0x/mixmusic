@@ -30,9 +30,10 @@ func (p *Player) ASIODrivers(ctx context.Context) ([]output.ASIODriver, error) {
 // ASIOPanel has the ASIO driver chosen show its own settings, its control
 // panel, where its maker has its size of buffer and more chosen, beside
 // the windows, which don't wait for it, as a driver may load slowly, and a
-// modal panel's call returns only once it closes. It tells done, from
-// another goroutine, why the driver can't show them, or nil once they
-// show, as far as can be told. Once they close, the output opens again,
+// modal panel's call returns only once it closes. It tells done why the
+// driver can't show them, or nil once they show, as far as can be told:
+// from another goroutine, or at once while no driver is chosen. Once they
+// close, the output opens again,
 // on the driver, while the system's default device plays in its place:
 // the settings may have changed what kept it from playing, or held it, as
 // a modal panel does.

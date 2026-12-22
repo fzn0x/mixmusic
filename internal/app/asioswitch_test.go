@@ -355,6 +355,39 @@ func TestASIOPanelTriesAgain(t *testing.T) {
 	}
 }
 
+// TestASIOPanelFreesAnother opens the own settings of the ASIO driver that
+// plays, and chooses another driver while they show, which gives way to
+// the system's default device, as the panel holds the first: once they
+// close, the output opens again on the driver chosen, once (#928).
+func TestASIOPanelFreesAnother(t *testing.T) {
+	if !settings.ExclusiveModes || !settings.ASIODrivers {
+		t.Skip("this build plays through no ASIO driver")
+	}
+	w := newSwitchingApp(t)
+	closed := make(chan struct{})
+	w.a.opts.ASIOPanel = func(string) (<-chan struct{}, error) { return closed, nil }
+	first := settings.OutputDevice{ID: "asio:{232685C6-6548-49D8-846D-4141A3EF7560}", Name: "ASIO4ALL v2"}
+	other := settings.OutputDevice{ID: "asio:{00000000-0000-0000-0000-0000000000B2}", Name: "Other driver"}
+	w.playing(t, first)
+	errs := make(chan error, 1)
+	(&Player{w.a}).ASIOPanel(func(err error) { errs <- err })
+	if err := <-errs; err != nil {
+		t.Fatal(err)
+	}
+	w.choose(t, other)
+	w.settled(t)
+	w.took()
+	// The panel holds the first driver: the other gave way.
+	w.a.outputMoved(other, true)
+	close(closed)
+	w.started(t, 1)
+	time.Sleep(100 * time.Millisecond)
+	w.settled(t)
+	if got := w.took(); !slices.Equal(got, []string{other.ID + " true"}) {
+		t.Errorf("once the first driver's panel closed, the output opened as %q, want once, on the other", got)
+	}
+}
+
 // TestASIOPanelNotADriver asks for the own settings of a device that isn't
 // an ASIO driver: none show.
 func TestASIOPanelNotADriver(t *testing.T) {

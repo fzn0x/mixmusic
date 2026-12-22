@@ -55,17 +55,19 @@ func (p *Player) ASIOPanel(done func(err error)) {
 			return
 		}
 		<-closed
-		a.asioPanelClosed(d)
+		a.asioPanelClosed()
 	}()
 }
 
-// asioPanelClosed has the output open again once the own settings of the
-// ASIO driver d closed, while the system's default device plays in its
-// place, unless another device was chosen since.
-func (a *App) asioPanelClosed(d settings.OutputDevice) {
+// asioPanelClosed has the output open again once the own settings of an
+// ASIO driver closed, while the system's default device plays in place of
+// the driver chosen: that driver, or another chosen as they showed, which
+// the panel held too, as a modal one holds the driver that played, and
+// drivers play for one stream at a time.
+func (a *App) asioPanelClosed() {
 	o := &a.output
 	o.mu.Lock()
-	again := o.fallback && o.chosen.ID == d.ID
+	again := o.fallback && o.chosen.PlaysASIO()
 	o.mu.Unlock()
 	e := a.nativeEngine()
 	if !again || e == nil {

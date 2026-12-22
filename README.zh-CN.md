@@ -136,7 +136,11 @@ MixMusic 需要 macOS 13 或更高版本；在 Linux 上需要 GTK 4.14 和 WebK
   nix profile install github:fzn0x/mixmusic
   ```
 
-- **Android**，使用 [Obtainium](https://github.com/ImranR98/Obtainium)，它会安装各版本的 APK 及其更新。选择 **Add app**，在 App source URL 中填入 `https://github.com/fzn0x/mixmusic`，并把 **Filter links by regex** 设为下面这一行。Obtainium 随后会选出适合你手机芯片的 APK，并排除电视版。
+- **Android**，使用 [Obtainium](https://github.com/ImranR98/Obtainium)，它会安装各版本的 APK 及其更新。在手机上点按这个徽章：
+
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22app.mixmusic%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Ffzn0x%2Fmixmusic%22%2C%22author%22%3A%22fzn0x%22%2C%22name%22%3A%22MixMusic%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22-android-%28arm64-v8a%7Carmeabi-v7a%7Cx86_64%29%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22autoApkFilterByArch%5C%22%3Atrue%7D%22%7D"><img src="docs/obtainium.png" width="161" height="48" alt="Get it on Obtainium" /></a>
+
+  或者选择 **Add app**，在 App source URL 中填入 `https://github.com/fzn0x/mixmusic`，并把 **Filter links by regex** 设为下面这一行。Obtainium 随后会选出适合你手机芯片的 APK，并排除电视版。
 
   ```text
   -android-(arm64-v8a|armeabi-v7a|x86_64)\.apk$

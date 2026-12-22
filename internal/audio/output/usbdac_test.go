@@ -645,14 +645,20 @@ func waitState(h *dacHolder, d *fakeDAC) error {
 	}
 }
 
-// TestMergeDACs lists a DAC Android lists too, by the same ID or as the
-// one device each lists, once, by the driver's ID, with Android's formats
-// and the ID Android lists it by; and the others apart.
+// TestMergeDACs lists a DAC Android lists too once, by Android's ID, as
+// a choice made on Android 14 saved it: Android lists it by the same ID,
+// by its sound card's name, maybe cut to 31 bytes, or by the ID it listed
+// it by before; one Android doesn't list keeps that ID, or the driver's.
+// A headset beside the DAC, of another name, is another device.
 func TestMergeDACs(t *testing.T) {
 	tiny := dacInfo{id: "usb:Tiny DAC", name: "Tiny DAC", version: 2}
-	other := dacInfo{id: "usb:Other", name: "Other", version: 2}
+	held := tiny
+	held.alias = "usb:USB-Audio - Tiny DAC"
+	jack := dacInfo{id: "usb:USB-C to 3.5mm Headphone Jack Adapter", name: "USB-C to 3.5mm Headphone Jack Adapter", version: 2}
 	android := usbDevice{id: "usb:Tiny DAC", name: "Tiny DAC", formats: dac.formats[:1]}
-	alsa := usbDevice{id: "usb:Tiny", name: "Tiny", formats: dac.formats[:1]}
+	card := usbDevice{id: "usb:USB-Audio - Tiny DAC", name: "USB-Audio - Tiny DAC", formats: dac.formats[:1]}
+	cut := usbDevice{id: "usb:USB-C to 3.5mm Headphone Jack A", name: "USB-C to 3.5mm Headphone Jack A", formats: dac.formats[:1]}
+	headset := usbDevice{id: "usb:Headset", name: "Headset", formats: dac.formats[:1]}
 	show := func(ds []usbDevice) string {
 		var out []string
 		for _, d := range ds {
@@ -667,13 +673,24 @@ func TestMergeDACs(t *testing.T) {
 		want    string
 	}{
 		{"the same ID", []usbDevice{android}, []dacInfo{tiny}, "[usb:Tiny DAC/usb:Tiny DAC/1/true]"},
-		{"one each", []usbDevice{alsa}, []dacInfo{tiny}, "[usb:Tiny DAC/usb:Tiny/1/true]"},
+		{"its card's name", []usbDevice{card}, []dacInfo{tiny}, "[usb:USB-Audio - Tiny DAC/usb:USB-Audio - Tiny DAC/1/true]"},
+		{"cut to 31 bytes", []usbDevice{cut}, []dacInfo{jack}, "[usb:USB-C to 3.5mm Headphone Jack A/usb:USB-C to 3.5mm Headphone Jack A/1/true]"},
+		{"held, by its alias", nil, []dacInfo{held}, "[usb:USB-Audio - Tiny DAC//0/true]"},
 		{"the driver's alone", nil, []dacInfo{tiny}, "[usb:Tiny DAC//0/true]"},
-		{"Android's alone", []usbDevice{alsa}, nil, "[usb:Tiny/usb:Tiny/1/false]"},
-		{"two apart", []usbDevice{alsa}, []dacInfo{tiny, other}, "[usb:Tiny/usb:Tiny/1/false usb:Tiny DAC//0/true usb:Other//0/true]"},
+		{"Android's alone", []usbDevice{card}, nil, "[usb:USB-Audio - Tiny DAC/usb:USB-Audio - Tiny DAC/1/false]"},
+		{"a headset beside", []usbDevice{headset}, []dacInfo{tiny}, "[usb:Headset/usb:Headset/1/false usb:Tiny DAC//0/true]"},
 	} {
 		if got := show(mergeDACs(c.android, c.dacs)); got != c.want {
 			t.Errorf("%s: %s, want %s", c.name, got, c.want)
 		}
+	}
+	d := mergeDACs(nil, []dacInfo{held})[0]
+	for _, id := range []string{"usb:Tiny DAC", "usb:USB-Audio - Tiny DAC"} {
+		if !d.is(id) {
+			t.Errorf("the DAC held isn't found by %q", id)
+		}
+	}
+	if d.is("usb:Headset") || d.is("") {
+		t.Error("the DAC held is found by another ID")
 	}
 }

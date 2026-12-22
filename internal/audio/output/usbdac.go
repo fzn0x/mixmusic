@@ -25,6 +25,7 @@ package output
 // says why.
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -64,11 +65,14 @@ type usbBus interface {
 // dacInfo is a USB DAC plugged into the phone, as Android's USB host lists
 // it: by its ID, as "usb:" and its product name, its path, another each
 // time it's plugged in, the version of the USB Audio Class it plays by,
-// and whether the user allowed MixMusic to use it since.
+// and whether the user allowed MixMusic to use it since. alias is the ID
+// Android listed it by, as an audio device, "" before it did, which
+// dacHolder remembers.
 type dacInfo struct {
 	id, name, path string
 	version        int
 	allowed        bool
+	alias          string
 }
 
 // key tells d from the DACs plugged in before: another for each time it's
@@ -105,12 +109,13 @@ type dacLink interface {
 }
 
 // mergeDACs returns the USB devices Android lists, with the DACs the
-// driver plays to among them. A DAC Android lists too, by the same ID, is
-// one device; so is the one DAC Android lists where the driver lists one
-// DAC too, as Android may name a device otherwise than its product name.
-// Each keeps the driver's ID, which stays while the driver holds the DAC
-// and Android no longer lists it; android is the ID Android lists it by,
-// "" for none.
+// driver plays to among them. A DAC Android lists too is one device, by
+// Android's ID, as a choice of the DAC made on Android 14 saved it: one
+// Android lists by the DAC's ID, or its alias, or by a name of its product
+// name, as Android names it after its sound card (sameName). One Android
+// doesn't list, as while the driver holds it, keeps the ID Android listed
+// it by, its alias, or else the driver's. android is the ID Android lists
+// it by now, "" for none.
 func mergeDACs(android []usbDevice, dacs []dacInfo) []usbDevice {
 	out := make([]usbDevice, len(android))
 	for i, d := range android {
@@ -118,21 +123,40 @@ func mergeDACs(android []usbDevice, dacs []dacInfo) []usbDevice {
 		out[i] = d
 	}
 	for _, x := range dacs {
-		i := slices.IndexFunc(out, func(d usbDevice) bool { return d.id == x.id })
-		if i < 0 && len(android) == 1 && len(dacs) == 1 {
-			i = 0
-		}
+		i := slices.IndexFunc(out, func(d usbDevice) bool {
+			return d.dac == nil && d.android != "" && (d.id == x.id || d.id == x.alias || sameName(d.name, x.name))
+		})
 		if i < 0 {
-			out = append(out, usbDevice{id: x.id, name: x.name})
+			out = append(out, usbDevice{id: cmp.Or(x.alias, x.id), name: x.name})
 			i = len(out) - 1
 		}
 		info := x
-		out[i].id, out[i].dac = x.id, &info
+		out[i].dac = &info
 		if x.name != "" {
 			out[i].name = x.name
 		}
 	}
 	return out
+}
+
+// sameName reports whether a, the name Android gives a USB audio device,
+// is p, its product name: Android names it after its ALSA sound card,
+// which Linux names after the product name, cut to 31 bytes, maybe after
+// "USB-Audio - " where a phone lists the card's longer name. A device of
+// another name, as a headset beside a DAC on a hub, isn't.
+func sameName(a, p string) bool {
+	a, p = strings.ToLower(strings.TrimSpace(a)), strings.ToLower(strings.TrimSpace(p))
+	if a == "" || p == "" {
+		return false
+	}
+	cut := strings.TrimPrefix(a, "usb-audio - ")
+	return strings.Contains(a, p) || len(cut) >= 16 && strings.HasPrefix(p, cut)
+}
+
+// is reports whether the device is the one of id: by its ID, the ID
+// Android lists it by, or the DAC's, or the ID Android listed it by.
+func (d usbDevice) is(id string) bool {
+	return id != "" && (d.id == id || d.android == id || d.dac != nil && (d.dac.id == id || d.dac.alias == id))
 }
 
 // dacGrace is how long the driver holds a DAC after the last stream on it
@@ -169,6 +193,8 @@ type dacHolder struct {
 	// key, since it was plugged in, and retry when it tries again, for why.
 	tries map[string]int
 	retry map[string]*dacRetry
+	// aliases are the IDs Android listed the DACs by, by the driver's.
+	aliases map[string]string
 }
 
 // retryWaits are how long the driver waits to try a DAC again after each
@@ -199,7 +225,7 @@ type question struct{ cancel context.CancelFunc }
 
 func newDACHolder(host usbHost) *dacHolder {
 	h := &dacHolder{host: host, asking: map[string]*question{}, refused: map[string]bool{}, failed: map[string]error{},
-		tries: map[string]int{}, retry: map[string]*dacRetry{}}
+		tries: map[string]int{}, retry: map[string]*dacRetry{}, aliases: map[string]string{}}
 	// From the main thread: the claim's lock may wait on a DAC's
 	// requests.
 	host.WatchFocus(func() { go h.focusLost() })
@@ -254,14 +280,15 @@ func (h *dacHolder) list() []dacInfo {
 	all := h.host.DACs()
 	var out []dacInfo
 	keys := map[string]bool{}
+	h.mu.Lock()
+	defer h.mu.Unlock()
 	for _, d := range all {
 		keys[d.key()] = true
 		if d.version >= 2 {
+			d.alias = h.aliases[d.id]
 			out = append(out, d)
 		}
 	}
-	h.mu.Lock()
-	defer h.mu.Unlock()
 	for k := range h.refused {
 		if !keys[k] {
 			delete(h.refused, k)
@@ -279,6 +306,21 @@ func (h *dacHolder) list() []dacInfo {
 		}
 	}
 	return out
+}
+
+// remember keeps the ID Android lists each DAC of devices by, as
+// mergeDACs merged them, for while Android lists it no more.
+func (h *dacHolder) remember(devices []usbDevice) {
+	if h == nil {
+		return
+	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	for _, d := range devices {
+		if d.dac != nil && d.android != "" {
+			h.aliases[d.dac.id] = d.android
+		}
+	}
 }
 
 // take returns d, held for a stream to play to: the DAC held already, or

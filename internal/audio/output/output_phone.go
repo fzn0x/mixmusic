@@ -57,7 +57,9 @@ func Devices() ([]Device, error) {
 		return phoneDevices(nil), nil
 	}
 	defer out.Close()
-	return phoneDevices(mergeDACs(phoneOutput{out}.Devices(), dacs().list())), nil
+	devices := mergeDACs(phoneOutput{out}.Devices(), dacs().list())
+	dacs().remember(devices)
+	return phoneDevices(devices), nil
 }
 
 // WatchDevices calls changed, on the main thread, each time an audio

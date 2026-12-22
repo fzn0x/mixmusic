@@ -275,7 +275,8 @@ func aheadOf(rate int) int { return int(int64(rate) * int64(bufferDuration) / in
 // plays next.
 func (s *phoneStream) find() (usbDevice, bool) {
 	devices := mergeDACs(s.host.Devices(), s.dacs.list())
-	i := slices.IndexFunc(devices, func(d usbDevice) bool { return d.id == s.usb })
+	s.dacs.remember(devices)
+	i := slices.IndexFunc(devices, func(d usbDevice) bool { return d.is(s.usb) })
 	s.away = s.usb != "" && i < 0
 	if i < 0 {
 		return usbDevice{}, false

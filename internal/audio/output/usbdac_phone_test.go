@@ -316,6 +316,60 @@ func TestPhoneStreamBitPerfectWins(t *testing.T) {
 	}
 }
 
+// TestPhoneStreamSavedID finds a DAC by the ID a choice made on Android
+// 14 saved, "usb:" and Android's name, its sound card's, where the driver
+// lists it by its product name: Android's bit-perfect path plays it, and
+// it's there. Where Android has no bit-perfect format, the driver plays
+// to it, and it's still there as Android lists it no more, as the driver
+// holds it.
+func TestPhoneStreamSavedID(t *testing.T) {
+	fastClock(t)
+	saved := "usb:USB-Audio - Tiny DAC"
+	card := usbDevice{id: saved, name: "USB-Audio - Tiny DAC", formats: dac.formats}
+	f := newFakePhone()
+	f.usb = []usbDevice{card}
+	f.route = usbRoute{preferred: true, bitPerfect: true, routed: true}
+	d := newFakeDAC(dacDescriptors(0x0200, alt24))
+	host := dacPhone{f, d.holder()}
+	var h heard
+	o := h.tinyOptions(96000, 24)
+	o.Device = saved
+	s, err := openPhone(host, o, errPhoneInterrupted)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m := firstMode(t, &h); !m.Exclusive || !m.DeviceVolume || m.USB != 0 {
+		t.Errorf("told %+v, want Android's bit-perfect path", m)
+	}
+	stopBoth(f, d, s)
+
+	card.formats = dac.formats[4:]
+	f.mu.Lock()
+	f.usb = []usbDevice{card}
+	f.mu.Unlock()
+	h = heard{}
+	if s, err = openPhone(host, o, errPhoneInterrupted); err != nil {
+		t.Fatal(err)
+	}
+	defer stopBoth(f, d, s)
+	if m := firstMode(t, &h); !m.Exclusive || m.USB != 2 {
+		t.Errorf("told %+v, want the driver", m)
+	}
+	// Android lists it no more, as the driver holds it.
+	f.mu.Lock()
+	f.usb = nil
+	f.mu.Unlock()
+	stop := make(chan struct{})
+	playBoth(f, d, stop)
+	time.Sleep(checkInterval + 300*time.Millisecond)
+	close(stop)
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if fmt.Sprint(h.moves) != "[false]" || len(h.modes) != 1 {
+		t.Errorf("Moved told %v, modes %v; want the DAC there all along", h.moves, h.modes)
+	}
+}
+
 // TestPhoneStreamDACFails plays on the phone where the driver can't play
 // to the DAC, as for a clock that takes none of the rates, tells why,
 // lets the DAC go at once, and tries no more.

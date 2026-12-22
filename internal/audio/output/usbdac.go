@@ -15,7 +15,8 @@ package output
 // DAC: which DACs it plays to, of USB Audio Class 1 or 2, holding one
 // while streams play to it, asking for it, choosing its alt setting, rate
 // and samples, setting its clock, or on Class 1 its endpoint's rate, and
-// (usbdac_stream.go) pacing its packets.
+// (usbdac_stream.go) pacing its packets, and (usbdac_volume.go) playing the
+// volume on the DAC, where it has one of its own.
 //
 // Where the phone has a bit-perfect format for the DAC, Android's own
 // path (#1198) plays it, and the driver stays out of the way. A DAC the
@@ -119,6 +120,9 @@ type usbHost interface {
 	WatchFocus(lost func()) (stop func())
 	// Level returns Android's API level: 34 for Android 14.
 	Level() int
+	// Boot returns how many times Android has started, 0 where it doesn't
+	// tell: a DAC's path is its own until the next.
+	Boot() int
 	// MediaVolume returns Android's media volume now, and WatchMediaVolume
 	// calls changed, from any goroutine, each time it may have changed,
 	// until stop is called.
@@ -275,6 +279,11 @@ type dacHolder struct {
 	// media is Android's media volume, as the driver plays it, nil
 	// before it's read.
 	media atomic.Pointer[mediaLevel]
+	// tried are the volumes of its own the driver tried on each DAC, by
+	// key, since it was plugged in (dacHold's tried), and records where the
+	// levels they were found at are kept.
+	tried   map[string]map[dacUnitID]error
+	records *keeper
 }
 
 // settleTime is how long after a DAC is plugged in the driver waits for
@@ -321,7 +330,7 @@ type question struct{ cancel context.CancelFunc }
 
 func newDACHolder(host usbHost) *dacHolder {
 	h := &dacHolder{host: host, asking: map[string]*question{}, refused: map[string]bool{}, failed: map[string]error{},
-		never: map[string]error{},
+		never: map[string]error{}, tried: map[string]map[dacUnitID]error{}, records: records,
 		tries: map[string]int{}, retry: map[string]*dacRetry{}, aliases: map[string]string{}, seen: map[string]time.Time{}}
 	// From the main thread: the claim's lock may wait on a DAC's
 	// requests.
@@ -381,6 +390,16 @@ type dacHold struct {
 	// busy is set while a stream plays to it; now once the audio focus
 	// was lost while it did, which lets it go at once as it stops.
 	busy, now bool
+	// units are the volumes of its own read so far (usbdac_volume.go);
+	// tried are those the driver tried since the DAC was plugged in, nil
+	// for one that works, else why it isn't used, which the holder keeps;
+	// records keep the levels they were found at on disk, and boot is how
+	// many times Android has started. The stream's that plays to it, and
+	// letGoHeld's once none does.
+	units   map[dacUnitID]*dacUnit
+	tried   map[dacUnitID]error
+	records *keeper
+	boot    int
 }
 
 // list returns the DACs the driver plays to: those of USB Audio Class 1 or
@@ -425,6 +444,11 @@ func (h *dacHolder) list() []dacInfo {
 		if !keys[k] {
 			delete(h.tries, k)
 			delete(h.retry, k)
+		}
+	}
+	for k := range h.tried {
+		if !keys[k] {
+			delete(h.tried, k)
 		}
 	}
 	return out
@@ -520,6 +544,10 @@ func (h *dacHolder) take(d dacInfo) (*dacHold, error) {
 		}
 		return nil, h.failKey(d, err)
 	}
+	if h.tried[key] == nil {
+		h.tried[key] = map[dacUnitID]error{}
+	}
+	x.tried, x.records, x.boot = h.tried[key], h.records, h.host.Boot()
 	x.busy = true
 	h.held = x
 	return x, nil
@@ -723,6 +751,7 @@ func (h *dacHolder) letGo() {
 	clear(h.never)
 	clear(h.tries)
 	clear(h.retry)
+	clear(h.tried)
 	if h.held != nil && !h.held.busy {
 		h.stopTimer()
 		h.letGoHeld()
@@ -736,12 +765,16 @@ func (h *dacHolder) stopTimer() {
 	}
 }
 
-// letGoHeld closes the DAC held, whose connection releases its
+// letGoHeld gives the DAC held back the levels of its own volume, which
+// Android leaves as they are, and closes it, whose connection releases its
 // streaming interfaces first and AudioControl last, for Android's own
 // driver to take them again. Its caller holds mu.
 func (h *dacHolder) letGoHeld() {
 	x := h.held
 	h.held = nil
+	if err := x.volumesBack(); err != nil {
+		dacLog("%s: its own volume didn't go back: %v", x.info.id, err)
+	}
 	if err := x.ctl.Close(); err != nil {
 		dacLog("%s: %v", x.info.id, err)
 	}
@@ -803,7 +836,7 @@ func readHold(d dacInfo, link dacLink) (*dacHold, error) {
 	if err != nil {
 		return nil, usbErr(fmt.Errorf("output: the USB device's transport: %w", err))
 	}
-	x := &dacHold{info: d, link: link, ctl: ctl, dev: dev, ranges: map[int][]usbaudio.Range{}}
+	x := &dacHold{info: d, link: link, ctl: ctl, dev: dev, ranges: map[int][]usbaudio.Range{}, units: map[dacUnitID]*dacUnit{}}
 	if x.speed, err = busSpeed(ctl, dev); err != nil {
 		_ = ctl.Close()
 		return nil, usbErr(err)

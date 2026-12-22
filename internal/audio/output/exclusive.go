@@ -94,11 +94,17 @@ type Mode struct {
 	// Stream.SetDeviceVolume sets it: what render makes then stays at full
 	// scale, which the device's own volume turns down.
 	DeviceVolume bool
+	// SamplesDown is set, beside DeviceVolume, while the device doesn't
+	// play the whole volume, as MixMusic's own driver of USB DACs has it
+	// (#1209) for a DAC that doesn't go as quiet as asked, or whose volume
+	// failed: the samples are turned down for the rest.
+	SamplesDown bool
 	// USB is the version of the USB Audio Class of the DAC that MixMusic's
-	// own driver plays to on Android (#1209), 2, while it plays through
-	// the driver: 0 elsewhere. Media is then the share of the steps of
-	// Android's media volume it plays at, times MixMusic's own: 1 at the
-	// top, where the sound is bit-perfect, at MixMusic's full volume.
+	// own driver plays to on Android (#1209), 1 or 2, while it plays
+	// through the driver: 0 elsewhere. Media is then the share of the steps
+	// of Android's media volume it plays at, times MixMusic's own: 1 at the
+	// top, where the sound is bit-perfect, at MixMusic's full volume, on a
+	// DAC with no volume of its own.
 	USB   int
 	Media float64
 	// Shared is why the stream doesn't have the device it asks for to

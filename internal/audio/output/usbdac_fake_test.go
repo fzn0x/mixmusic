@@ -371,6 +371,14 @@ type fakeDAC struct {
 	// Android's API level, 33 where 0.
 	focus func()
 	level int
+	// boot is how many times Android has started, 7 where 0, and records
+	// where the driver keeps the levels it found the DAC at, which a test
+	// has another holder read, as another start of MixMusic.
+	boot    int
+	records *keeper
+	// volume is the DAC's volume of its own, of its feature unit 2, nil for
+	// none (usbdac_volume_test.go).
+	volume *fakeUnit
 	// media is Android's media volume, at the top where its max is 0, and
 	// mediaChanged what the holder has told to hear its changes.
 	media        mediaVolume
@@ -389,6 +397,7 @@ func newFakeDAC(desc []byte) *fakeDAC {
 	d := &fakeDAC{info: dacInfo{id: "usb:Tiny DAC", name: "Tiny DAC", path: "/dev/bus/usb/001/002", version: 2, allowed: true},
 		desc: desc, speed: usbfs.HighSpeed, qualifier: true, ranges: dacRates, iface: 1}
 	d.changed.L = &d.mu
+	d.records = &keeper{giveBack: nothingChanged}
 	if dev, err := usbaudio.Parse(desc); err == nil {
 		d.dev = dev
 		d.info.vendor, d.info.product = int(dev.Vendor), int(dev.Product)
@@ -427,7 +436,11 @@ func (d *fakeDAC) altNow() (usbaudio.Alt, bool) {
 }
 
 // holder returns a dacHolder of d's USB host.
-func (d *fakeDAC) holder() *dacHolder { return newDACHolder(fakeUSBHost{d}) }
+func (d *fakeDAC) holder() *dacHolder {
+	h := newDACHolder(fakeUSBHost{d})
+	h.records = d.records
+	return h
+}
 
 // fakeUSBHost is Android's USB host, with d plugged in, or nothing once
 // it's unplugged.
@@ -477,6 +490,12 @@ func (h fakeUSBHost) Level() int {
 	h.d.mu.Lock()
 	defer h.d.mu.Unlock()
 	return cmp.Or(h.d.level, 33)
+}
+
+func (h fakeUSBHost) Boot() int {
+	h.d.mu.Lock()
+	defer h.d.mu.Unlock()
+	return cmp.Or(h.d.boot, 7)
 }
 
 func (h fakeUSBHost) MediaVolume() mediaVolume {
@@ -551,6 +570,9 @@ func (l fakeLink) Close() error {
 	l.d.mu.Lock()
 	defer l.d.mu.Unlock()
 	l.d.closes++
+	if v := l.d.volume; v != nil {
+		v.atClose = slices.Clone(v.levels)
+	}
 	return nil
 }
 
@@ -711,6 +733,8 @@ func (b *fakeBus) Control(requestType, request uint8, value, index uint16, data 
 			return 0, stall
 		}
 		return copy(data, []byte{byte(d.rate), byte(d.rate >> 8), byte(d.rate >> 16)}), nil
+	case d.volume != nil && index == 0x0200:
+		return d.volume.control(d, requestType, request, value, data)
 	case index != 0x1000, d.stallClock && requestType == 0xA1 && value == 0x0100:
 		return 0, stall
 	case requestType == 0xA1 && request == 0x02 && value == 0x0100:
@@ -789,6 +813,9 @@ func (d *fakeDAC) play(n int) int {
 		if d.flight[i].t.Endpoint&0x80 == 0 {
 			t := d.flight[i].t
 			d.complete(i, nil, nil)
+			if d.volume != nil {
+				d.volume.hear(t, d.volumeChannel())
+			}
 			if d.lossy != nil && d.lossy(d.played) {
 				for j := range t.Packets {
 					t.Packets[j].Actual, t.Packets[j].Status = 0, usbfs.EXDEV

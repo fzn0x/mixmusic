@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"errors"
 	"fmt"
+	"math"
 	"slices"
 	"sync/atomic"
 	"time"
@@ -226,9 +227,14 @@ type phoneStream struct {
 	hold     *dacHold
 	waiting  bool
 	settling bool
-	// gain is the gain of Android's media volume the driver's stream
-	// played the last period at.
+	// gain is the gain the driver's stream turned the samples of the last
+	// period down by: of Android's media volume, or, on a DAC that plays
+	// the volume itself, of what it doesn't.
 	gain float32
+	// volume is the gain of the volume, as SetDeviceVolume set it last,
+	// which a DAC that plays the volume itself plays at, times Android's
+	// media volume.
+	volume atomic.Uint64
 	// rate is the rate it plays at, which Delay reads.
 	rate     atomic.Int64
 	stopping atomic.Bool
@@ -243,6 +249,7 @@ type phoneStream struct {
 func openPhone(host phoneHost, o Options, interrupted error) (*phoneStream, error) {
 	s := &phoneStream{render: o.Render, host: host, interrupted: interrupted, asked: rateOf(o.Rate), bits: o.Bits,
 		exclusive: o.Exclusive, mode: o.Mode, mover: newMover(o), wait: usbRetry, done: make(chan struct{})}
+	s.volume.Store(math.Float64bits(o.Volume))
 	if o.Device != PhoneDevice {
 		s.usb = o.Device
 	}
@@ -381,8 +388,9 @@ func (s *phoneStream) openDevice(d usbDevice) error {
 
 // openDAC has MixMusic's own driver play to the DAC d, held for the
 // stream, as it plays the track best (playDAC), and tells how: to itself,
-// at MixMusic's volume times Android's media volume. It returns why it
-// can't: ErrUSBAsking while
+// at MixMusic's volume times Android's media volume, on the DAC's own
+// volume where it has one that works, else in the samples. It returns why
+// it can't: ErrUSBAsking while
 // Android asks the user to allow MixMusic to use d, ErrUSBRefused once the
 // user didn't, an error that wraps errDeviceGone once it's unplugged, a
 // *dacRetry while the driver waits to try it again after a failure, or
@@ -406,6 +414,20 @@ func (s *phoneStream) openDAC(d dacInfo) error {
 	// a paused app.
 	l := s.dacs.readMedia()
 	m.Media, s.gain = l.share, float32(l.gain)
+	v, err := h.ownVolume(ds.c)
+	if err == nil {
+		v.stream = ds
+		err = v.open(s.deviceVolume() * l.gain)
+	}
+	switch {
+	case errors.Is(err, errDeviceGone):
+		_ = ds.close()
+		s.dacs.drop(h)
+		return err
+	case err == nil:
+		ds.volume, s.gain = v, float32(v.samples())
+		m.DeviceVolume, m.SamplesDown = true, s.gain < 1
+	}
 	s.dac, s.hold = ds, h
 	s.onDevice, s.declined, s.waiting = true, false, false
 	s.format = usbFormat{samples: ds.c.format, rate: m.Rate, channels: 2, bitPerfect: true}
@@ -647,21 +669,37 @@ func (s *phoneStream) check() error {
 	return nil
 }
 
+// SetDeviceVolume sets the gain of the volume, from 0 to 1, that a USB DAC
+// MixMusic's own driver plays to plays at itself, while the stream's Mode
+// tells DeviceVolume: the stream's goroutine asks the DAC for it at its
+// next period. A DAC Android plays to bit-perfect stays at Android's.
+func (s *phoneStream) SetDeviceVolume(gain float64) { s.volume.Store(math.Float64bits(gain)) }
+
+// deviceVolume returns the gain SetDeviceVolume set last.
+func (s *phoneStream) deviceVolume() float64 { return math.Float64frombits(s.volume.Load()) }
+
 // media plays buf, of two channels, at Android's media volume, through
 // MixMusic's own driver of USB DACs (#1209): times the volume of
 // MixMusic's own engine, which render played, so that the phone's volume
 // buttons work on the DAC, and it plays as loud as Android played it. A
-// change of the volume glides over the period, from the gain it played
-// the last at, as a step of it would click. It tells the Mode again as the
-// volume changes, as Track info says it.
+// DAC with a volume of its own plays both volumes itself, and buf plays
+// as it is, but for what the DAC doesn't do. A change of the samples' gain
+// glides over the period, from the gain it played the last at, as a step
+// of it would click. It tells the Mode again as the volume changes, as
+// Track info says it.
 func (s *phoneStream) media(buf []float32) {
 	l := s.dacs.mediaNow()
-	if l.share != s.last.Media {
-		m := s.last
-		m.Media = l.share
+	from, to := s.gain, float32(l.gain)
+	m := s.last
+	m.Media = l.share
+	if v := s.dac.volume; v != nil {
+		v.ask(s.deviceVolume() * l.gain)
+		to = float32(v.samples())
+		m.SamplesDown = to < 1
+	}
+	if m.Media != s.last.Media || m.SamplesDown != s.last.SamplesDown {
 		s.tell(m)
 	}
-	from, to := s.gain, float32(l.gain)
 	s.gain = to
 	switch {
 	case from == to && to == 1:

@@ -73,6 +73,10 @@ type dacStream struct {
 	frame    int
 	packets  *usbaudio.Packets
 	feedback *usbaudio.Feedback
+	// volume is the DAC's own volume the stream plays at, nil where the
+	// samples play it. It's the phone's stream's, which sets it before the
+	// first Write.
+	volume *dacVolume
 	// data and fb are the URBs of samples and of feedback.
 	data, fb []*usbfs.Transfer
 
@@ -85,6 +89,8 @@ type dacStream struct {
 	// carries, and flight theirs together.
 	sent   map[*usbfs.Transfer]int
 	flight int
+	// frames are those written so far, in all.
+	frames int64
 	// err is why the stream stopped, nil while it plays.
 	err               error
 	started, stopping bool
@@ -232,6 +238,7 @@ func (d *dacStream) Write(b []byte) error {
 		at := (d.r + d.n) % len(d.ring)
 		k := copy(d.ring[at:min(len(d.ring), at+len(d.ring)-d.n)], b)
 		d.n += k
+		d.frames += int64(k / d.frame)
 		b = b[k:]
 	}
 	return nil
@@ -243,6 +250,20 @@ func (d *dacStream) Delay() int {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	return d.n/d.frame + d.flight
+}
+
+// written returns how many frames were written so far, and heard how many
+// of them the DAC has, or were given up as their URBs failed.
+func (d *dacStream) written() int64 {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return d.frames
+}
+
+func (d *dacStream) heard() int64 {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return d.frames - int64(d.n/d.frame+d.flight)
 }
 
 // pump sends the URBs, and each again as it comes back, until the stream
@@ -424,11 +445,14 @@ func (d *dacStream) fail(err error) {
 	d.room.Broadcast()
 }
 
-// close stops the stream: the DAC's interface goes to alt setting 0,
-// which kills the URBs in flight, and once they're back the bus closes.
+// close stops the stream: its volume stays where it is, and the DAC's
+// interface goes to alt setting 0, which kills the URBs in flight, and once they're back the bus closes.
 // It returns an error where they didn't come back, whose DAC is held no
 // more.
 func (d *dacStream) close() error {
+	if d.volume != nil {
+		d.volume.close()
+	}
 	d.mu.Lock()
 	d.stopping = true
 	d.fail(errDACStopped)

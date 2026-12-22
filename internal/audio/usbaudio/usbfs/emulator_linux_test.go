@@ -298,7 +298,10 @@ func (dac *emuDAC) playConfig() Config {
 }
 
 // alsa is the DAC's ALSA card, as /proc/asound lists it: n is -1 for
-// none, and pcm tells whether it has its playback PCM, pcm0p.
+// none, and pcm tells whether it has its playback PCM, pcmC<n>D0p in
+// sysfs. Android's kernels leave the PCMs out of /proc/asound (no
+// CONFIG_SND_VERBOSE_PROCFS): its card0/pcm0p is missing even as the
+// kernel's driver plays.
 type alsa struct {
 	n   int
 	pcm bool
@@ -311,9 +314,9 @@ func (c alsa) String() string {
 	case c.n < 0:
 		return "no card"
 	case c.pcm:
-		return fmt.Sprintf("card %d with pcm0p", c.n)
+		return fmt.Sprintf("card %d with pcmC%dD0p", c.n, c.n)
 	}
-	return fmt.Sprintf("card %d without pcm0p", c.n)
+	return fmt.Sprintf("card %d without pcmC%dD0p", c.n, c.n)
 }
 
 // cardLine is the first line of a card of snd-usb-audio in
@@ -341,7 +344,7 @@ func (dac *emuDAC) card() alsa {
 		}
 	}
 	if c.n >= 0 {
-		_, err := os.Stat(fmt.Sprintf("/proc/asound/card%d/pcm0p", c.n))
+		_, err := os.Stat(fmt.Sprintf("/sys/class/sound/pcmC%dD0p", c.n))
 		c.pcm = err == nil
 	}
 	return c

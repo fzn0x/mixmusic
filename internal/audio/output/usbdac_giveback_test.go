@@ -259,12 +259,18 @@ func TestDACRecordLevelsKept(t *testing.T) {
 		if !ok || r.USB == nil || len(r.USB.Volumes) == 0 {
 			t.Fatalf("let go at its own level: %+v, %v; want the record with its levels", r.USB, ok)
 		}
+		if !r.USB.Released {
+			t.Error("the record kept isn't marked released")
+		}
 		d.mu.Lock()
 		d.volume.fails = nil
 		d.mu.Unlock()
 		x, err := h.take(d.now())
 		if err != nil {
 			t.Fatal(err)
+		}
+		if r, _ := d.records.record(d.info.id); r.USB == nil || r.USB.Released {
+			t.Errorf("claimed again: %+v; want the record not released", r.USB)
 		}
 		h.drop(x)
 		if db, _ := d.volumeAt(); db != -3 {

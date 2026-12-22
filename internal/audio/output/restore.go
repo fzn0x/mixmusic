@@ -69,6 +69,11 @@ type usbRecord struct {
 	Config  int   `json:"config,omitempty"`
 	Control []int `json:"control,omitempty"`
 	Had     []int `json:"had,omitempty"`
+	// Released is set once a give-back released the DAC since its last
+	// claim, as its levels, or Android's driver, didn't come back: where
+	// the start after can't ask which driver has it, it leaves the DAC to
+	// Android's, which may play on it, and its levels to the next stream.
+	Released bool `json:"released,omitempty"`
 	// Volumes are the levels of each volume of its own, none before the
 	// driver read them, and once it gave them back.
 	Volumes []usbVolumeRecord `json:"volumes,omitempty"`

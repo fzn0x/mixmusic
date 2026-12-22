@@ -302,8 +302,8 @@ func TestDACRecoveryLevelsOnce(t *testing.T) {
 		next.put(recordOf(d, true, -3))
 		next.recover()
 		r, ok := next.record(d.info.id)
-		if db, _ := d.volumeAt(); db != -3 || !ok || len(r.USB.Volumes) > 0 {
-			t.Fatalf("at %.2f dB, record %+v, %v; want -3, kept, without its levels", db, r.USB, ok)
+		if db, _ := d.volumeAt(); db != -3 || !ok || len(r.USB.Volumes) > 0 || !r.USB.Released {
+			t.Fatalf("at %.2f dB, record %+v, %v; want -3, kept, released, without its levels", db, r.USB, ok)
 		}
 		d.turn(-10)
 		next = recovering(d, next.path)
@@ -313,6 +313,37 @@ func TestDACRecoveryLevelsOnce(t *testing.T) {
 		}
 		if _, ok := next.record(d.info.id); ok || !allBound(d.driversNow()) {
 			t.Errorf("kept %v, drivers %v; want it given back", ok, d.driversNow())
+		}
+	})
+}
+
+// TestDACRecoveryReleased leaves a DAC to Android's driver, which may play
+// on it, where the start can't ask which driver has it, once a give-back
+// released it after its last claim: its levels stay for the next stream.
+// One no give-back released since its claim, it claims and gives back.
+func TestDACRecoveryReleased(t *testing.T) {
+	eachKind(t, func(t *testing.T, k dacKind) {
+		for _, released := range []bool{true, false} {
+			d := k.newDAC(k.alt16)
+			d.volume = newVolume(-23, -60, 0, 0.5)
+			d.driverErr = usbfs.Errno(13)
+			next := recovering(d, filepath.Join(t.TempDir(), "devices.json"))
+			r := recordOf(d, true, -3)
+			r.USB.Released = released
+			next.put(r)
+			next.recover()
+			d.mu.Lock()
+			steps := slices.Clone(d.steps)
+			d.mu.Unlock()
+			kept, ok := next.record(d.info.id)
+			db, _ := d.volumeAt()
+			switch {
+			case released && (claimed(steps) || !ok || len(kept.USB.Volumes) == 0 || db != -23):
+				t.Errorf("released: did %v, kept %+v, %v, at %.2f dB; want no claim, the record with its levels, -23", steps, kept.USB, ok,
+					db)
+			case !released && (!claimed(steps) || ok || db != -3):
+				t.Errorf("not released: did %v, kept %v, at %.2f dB; want it claimed, forgotten, -3", steps, ok, db)
+			}
 		}
 	})
 }

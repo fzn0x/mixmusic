@@ -1,17 +1,25 @@
 #!/usr/bin/env bash
-# Writes the notes of a beta (beta.yml) to standard output, given the ref it
-# was built from, its commit, the tag of the latest release and the
-# directory of its APKs and SHA256SUMS: a warning, the ref and commit, the
+# Writes the notes of a beta (beta.yml) or of the nightly (nightly.yml) to
+# standard output, given the ref it was built from, its commit, the tag of
+# the latest release, the directory of its APKs and SHA256SUMS, and the
+# version the APKs carry: a warning, the ref, commit and version, the
 # commits since the latest release (each names its pull request), the issues
 # their messages name, and the checksums. site/static/beta.js reads the
 # "Ref:" and "Commit:" lines, the list under "What it holds" and the
-# checksums by their format, so keep them.
+# checksums by their format, and nightly.yml the commit of the "Commit:"
+# line, so keep them.
 #
-#   bash .github/scripts/beta-notes.sh <ref> <commit> <latest tag> <dir>
+#   bash .github/scripts/beta-notes.sh <ref> <commit> <latest tag> <dir> [<version>]
 set -euo pipefail
 
-ref="$1" commit="$2" latest="$3" dir="$4"
+ref="$1" commit="$2" latest="$3" dir="$4" version="${5:-}"
 repo="${GITHUB_REPOSITORY:-fzn0x/mixmusic}"
+# The version the APKs carry, which MixMusic's settings show until the next
+# release: a tester's report names it.
+version_line=""
+if [ -n "$version" ]; then
+	version_line="Version: $version"$'\n'
+fi
 
 cat <<TEXT
 **A test build, not a release.** It may break, and it isn't updated by MixMusic's own updater. It is signed with the release key, so it installs over MixMusic on your phone and keeps your data. To go back, install the latest release's APK over it.
@@ -19,7 +27,7 @@ cat <<TEXT
 Ref: \`$ref\`
 Commit: [\`${commit:0:7}\`](https://github.com/$repo/commit/$commit)
 Since: $latest
-
+${version_line}
 ### What it holds
 
 TEXT

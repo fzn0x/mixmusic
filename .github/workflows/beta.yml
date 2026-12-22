@@ -1,7 +1,8 @@
 name: Beta
 
 # Builds the Android APKs of a branch or commit, as the release does and
-# signed with the same upload key, and publishes them as a GitHub
+# signed with the same upload key (android-apks.yml, which the nightly,
+# nightly.yml, builds with too), and publishes them as a GitHub
 # pre-release tagged beta-<date>-<short commit>, listed at
 # https://mixmusic.functionx.dev/beta (site/static/beta.js). Because the key
 # is the release's, a beta installs over MixMusic on a phone and keeps its
@@ -21,7 +22,10 @@ on:
         default: main
 
 permissions:
-  contents: write # the pre-release, its tag, and the old betas' removal
+  # The pre-release, its tag and the old betas' removal, and the build's
+  # read of Discord's SDK from a draft release (android-apks.yml), which a
+  # build job denied write can't start.
+  contents: write
 
 # One beta at a time: the clean-up of old ones and a new tag must not race.
 concurrency:
@@ -29,155 +33,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # The same steps as release.yml's android job, for the phones' APKs only
-  # (the TV's are not offered to testers), named after the version, the beta
-  # and its commit.
+  # The phones' APKs, built and checked as the release's are, in
+  # android-apks.yml, which the nightly (nightly.yml) builds with too.
   build:
-    name: Android APKs
-    runs-on: ubuntu-latest
-    outputs:
-      sha: ${{ steps.what.outputs.sha }}
-      tag: ${{ steps.what.outputs.tag }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.ref }}
-      - name: What is built
-        id: what
-        run: |
-          set -euo pipefail
-          sha="$(git rev-parse HEAD)"
-          tag="beta-$(date -u +%Y%m%d)-${sha:0:7}"
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "Building $sha as $tag"
-      - name: The upload key
-        env:
-          ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
-          INPUT_REF: ${{ inputs.ref }}
-        run: |
-          set -euo pipefail
-          if [ -z "$ANDROID_KEYSTORE" ]; then
-            echo "::error::No ANDROID_KEYSTORE secret: a beta signed otherwise wouldn't install over the app"
-            exit 1
-          fi
-          if [ ! -f .github/scripts/android-build.sh ]; then
-            echo "::error::$INPUT_REF has no Android build"
-            exit 1
-          fi
-          umask 077
-          ks="$RUNNER_TEMP/upload.jks"
-          echo "$ANDROID_KEYSTORE" | base64 --decode > "$ks"
-          echo "ANDROID_KEYSTORE_FILE=$ks" >> "$GITHUB_ENV"
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: go.mod
-      - uses: oven-sh/setup-bun@v2
-      - name: Bun's and Go's packages
-        run: |
-          bash .github/scripts/retry.sh 45 bun install --frozen-lockfile
-          bash .github/scripts/retry.sh 45 go mod download
-      - uses: actions/cache/restore@v6
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('bun.lock') }}
-          restore-keys: gradle-${{ runner.os }}-
-      # Discord's Social SDK (#1151), which Discord gives only to a developer
-      # signed in to its portal: the maintainer keeps its Android parts on a
-      # draft release of this repository, never published, which this job's
-      # token can read. Checked by its SHA-256; the APKs then show the
-      # status through the Discord app (docs/architecture/phones.md).
-      - name: Discord's Social SDK
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SDK_TAG: discord-sdk-1.11.25943
-          SDK_ZIP: discord-sdk-android-1.11.25943.zip
-          SDK_SHA256: 2bfeae42cda8b1afe69d5c0b4b1848aee2c98bac983010f959c0382c3f07b2e9
-        run: |
-          set -euo pipefail
-          d="$RUNNER_TEMP/discord-sdk"
-          mkdir -p "$d"
-          if ! gh release download "$SDK_TAG" -R "$GITHUB_REPOSITORY" -p "$SDK_ZIP" -D "$d"; then
-            echo "::error::No $SDK_ZIP on the draft release $SDK_TAG: a beta without it shows no Discord status"
-            exit 1
-          fi
-          echo "$SDK_SHA256  $d/$SDK_ZIP" | sha256sum -c -
-          unzip -q "$d/$SDK_ZIP" -d "$d"
-          echo "MIXMUSIC_DISCORD_SDK=$d/discord_social_sdk" >> "$GITHUB_ENV"
-      # The SDK reaches the C bridge's CMake through Prefab, a Java program
-      # the Android Gradle plugin runs apart, which stopped on the runner's
-      # newer Java with "A restricted method in java.lang.System has been
-      # called": Java 21, as the SDK's builds were checked with.
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '21'
-      - name: Build
-        env:
-          MYGO_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          # The key's own password, when it has one apart from the keystore's.
-          MYGO_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          # MixMusic's Discord application, as the release links it in
-          # (discordapp.sh), which the phones' status shows as.
-          DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}
-        # Each build writes build/android/mixmusic-<version>.apk: -platform
-        # android builds every ABI into it, android/<arch> one.
-        run: |
-          set -euo pipefail
-          v="$(jq -r .version package.json)"
-          short="${{ steps.what.outputs.sha }}"
-          short="${short:0:7}"
-          mkdir -p beta
-          for build in android: android/arm64:-arm64-v8a android/arm:-armeabi-v7a android/amd64:-x86_64; do
-            # The APK of every chip compresses its three libraries (#1078):
-            # mygo.config.ts's extractNativeLibs.
-            compressed=0
-            [ "${build%%:*}" = android ] && compressed=1
-            MIXMUSIC_ANDROID_COMPRESSED_LIBS=$compressed bash .github/scripts/android-build.sh -platform "${build%%:*}"
-            mv "build/android/mixmusic-$v.apk" "beta/mixmusic-$v-beta-$short-android${build#*:}.apk"
-          done
-      # Each APK is signed with the upload key, never the debug key, holds
-      # the ABIs its name says, and is no TV build: release.yml's checks.
-      - name: The APKs' signatures and ABIs
-        run: |
-          set -euo pipefail
-          v="$(jq -r .version package.json)"
-          short="${{ steps.what.outputs.sha }}"
-          short="${short:0:7}"
-          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
-          for abis in ":arm64-v8a armeabi-v7a x86_64" "-arm64-v8a:arm64-v8a" "-armeabi-v7a:armeabi-v7a" \
-            "-x86_64:x86_64"; do
-            apk="beta/mixmusic-$v-beta-$short-android${abis%%:*}.apk"
-            "$tools/apksigner" verify --print-certs "$apk" | tee certs.txt
-            if grep -q 'CN=Android Debug' certs.txt; then
-              echo "$apk is signed with the debug key" >&2
-              exit 1
-            fi
-            "$tools/aapt2" dump badging "$apk" > badging.txt
-            grep '^package:' badging.txt
-            got="$(sed -n "s/^native-code: //p" badging.txt | tr -d "'" | tr ' ' '\n' | sort | xargs)"
-            if [ "$got" != "${abis#*:}" ]; then
-              echo "$apk holds the ABIs ${got:-none}, not ${abis#*:}" >&2
-              exit 1
-            fi
-            want=Stored
-            [ -z "${abis%%:*}" ] && want=Defl
-            if unzip -v "$apk" 'lib/*/libmygoapp.so' | awk 'NR>3 && /lib\//{print $2}' | grep -v "^$want"; then
-              echo "$apk stores its libraries otherwise than $want" >&2
-              exit 1
-            fi
-            if grep -q '^leanback-launchable-activity:' badging.txt; then
-              echo "$apk shows on a TV's home screen" >&2
-              exit 1
-            fi
-          done
-      - uses: actions/upload-artifact@v7
-        with:
-          name: Beta APKs
-          path: beta/*
-          if-no-files-found: error
+    uses: ./.github/workflows/android-apks.yml
+    with:
+      ref: ${{ inputs.ref }}
+    secrets: inherit
 
   publish:
     needs: build
@@ -186,7 +48,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       SHA: ${{ needs.build.outputs.sha }}
-      TAG: ${{ needs.build.outputs.tag }}
+      VERSION: ${{ needs.build.outputs.version }}
       REF: ${{ inputs.ref }}
     steps:
       # The whole history and the tags, for the notes' list of what came
@@ -197,14 +59,22 @@ jobs:
           fetch-depth: 0
       - uses: actions/download-artifact@v8
         with:
-          name: Beta APKs
-          path: beta
+          name: Android APKs
+          path: apks
+      # Named after the version, the beta and its commit, as
+      # mixmusic-0.5.14-beta-abcdef0-android-arm64-v8a.apk, under the tag
+      # beta-<date>-<short commit>.
       - name: The notes and the checksums
         run: |
           set -euo pipefail
+          echo "TAG=beta-$(date -u +%Y%m%d)-${SHA:0:7}" >> "$GITHUB_ENV"
+          mkdir beta
+          for apk in apks/*.apk; do
+            mv "$apk" "beta/mixmusic-$VERSION-beta-${SHA:0:7}-$(basename "$apk")"
+          done
           (cd beta && sha256sum -- *.apk > SHA256SUMS)
           latest="$(gh release view --json tagName --jq .tagName)"
-          bash .github/scripts/beta-notes.sh "$REF" "$SHA" "$latest" beta > notes.md
+          bash .github/scripts/beta-notes.sh "$REF" "$SHA" "$latest" beta "$VERSION" > notes.md
           cat notes.md
       # The same commit built again on the same day has the same tag:
       # it is replaced.

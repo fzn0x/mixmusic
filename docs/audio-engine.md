@@ -319,14 +319,17 @@ stalled at, all at once of silence first, then refilled from a ring of
 carries the frames of its share of the rate, its fraction carried to the
 next, or, for an asynchronous DAC, as many as its feedback endpoint asks
 for; one with no feedback endpoint plays at the nominal rate, as on
-Linux. The engine's volume plays, times Android's media volume, which the
-volume buttons set and the output follows, so the sound is bit-perfect
+Linux, unless a capture endpoint of the DAC may tell its rate, which the
+driver doesn't read yet: Android's mixer plays that one. The engine's
+volume plays, times Android's media volume, which the volume buttons set
+and the output follows, gliding over 10 ms, so the sound is bit-perfect
 with both at full. Until the user answers, and where the driver can't
 play to the DAC, the output plays through Android's mixer, and says why.
 A stream that fails, as one whose URBs stop coming back, or come back
 with nothing through for a second, lets the DAC go at once, and the
 driver tries it again after 0.3, 1 and 2 seconds, the last time with
-URBs of 1 ms; then it plays through Android until the DAC is plugged in
+URBs of 1 ms, counting from the last stream that played well for 10
+seconds; then it plays through Android until the DAC is plugged in
 again. As the DAC is unplugged, the music pauses, as Android pauses it
 for headphones. The driver holds the DAC for 3 seconds after a stream
 stops, for the next, and lets it go at once for a stream that asks for

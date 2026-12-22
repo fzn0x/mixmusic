@@ -335,13 +335,17 @@
   seconds after, and lets it go at once as MixMusic loses the audio
   focus (`dacHolder`), asks for it while the stream plays through Android
   (`ErrUSBAsking`, `ErrUSBRefused`), after 2 seconds on Android 14 for
-  Android to list it (`settling`), reads its descriptors, speed and
+  Android to list it, as first plugged in or again (`settling`), and
+  takes Android's bit-perfect path once Android lists one, while it
+  waits; reads its descriptors, speed and
   clock's `RANGE`, picks the alt setting, rate and samples as `choose`
   does (`dacHold.choose`, with `usbaudio`'s `AltFor`, an asynchronous one
-  with no feedback endpoint at the nominal rate), says a DAC is in its
-  configuration of Class 3, and sets the clock in alt setting 0. A failure
-  lets the DAC go at once, and tries it again three times, the last with
-  shorter URBs (`fail`, `dacRetry`). `usbdac_stream.go` sends 7 URBs of 4
+  with no feedback endpoint at the nominal rate, but where a capture
+  endpoint may tell its rate, `toldByCapture`), says a DAC is in its
+  configuration of Class 3, or runs at super speed, and sets the clock in
+  alt setting 0. A failure lets the DAC go at once, and tries it again
+  three times, the last with shorter URBs (`fail`, `dacRetry`), counted
+  from a stream that played well for 10 seconds (`proven`). `usbdac_stream.go` sends 7 URBs of 4
   ms, of silence first, then from a ring of what the stream packs, at the
   nominal rate or as the DAC's feedback asks, on a thread of its own, and
   fails on a second with nothing through. `Mode.USB` tells Track info the

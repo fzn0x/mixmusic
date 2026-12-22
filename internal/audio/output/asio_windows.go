@@ -15,7 +15,6 @@ package output
 // syscall.NewCallback's are, by borrowing a thread of its own for each.
 
 import (
-	"errors"
 	"fmt"
 	"math"
 	"runtime"
@@ -234,21 +233,17 @@ func asioMessage(selector, value int32) int32 {
 	return 0
 }
 
-// asioHost is an ASIO driver a stream plays on: on its apartment, the
-// driver, and what the stream chose of it; and what its callbacks touch.
+// asioHost is an ASIO driver a stream plays on: the driver loaded, on its
+// apartment, which its panel may share (asio_load_windows.go), and what
+// the stream chose of it; and what its callbacks touch.
 type asioHost struct {
-	apt   *apartment
-	clsid guid
+	*asioLoad
 	// first is the first of the two outputs the stream plays on, and
 	// outputs those the driver has, as setup found them.
 	first, outputs int
-	// driver, created and started are the driver's state, and loadErr why
-	// CoCreateInstance failed, which only the apartment's thread writes: the
-	// stream's goroutine reads loadErr once that call returned, and the
-	// buffer switches driver while bound.
-	driver           *asio.Driver
+	// created and started are the driver's buffers' state, which only the
+	// apartment's thread writes.
 	created, started bool
-	loadErr          error
 
 	// What setup chose, which the stream reads between calls, and the
 	// callbacks while running: the rate, the frames of each half, the
@@ -289,46 +284,47 @@ type asioHost struct {
 }
 
 // openASIO opens the driver of the class clsid for a stream at rate on its
-// outputs from first: it loads it on an apartment of its own, and readies
-// its buffers, at rate or the rate of exclusiveRates it takes, else at its
-// own. Its error says why the stream can't play on it.
+// outputs from first: it loads it on an apartment of its own, unless its
+// panel loaded it, and readies its buffers, at rate or the rate of
+// exclusiveRates it takes, else at its own. Its error says why the stream
+// can't play on it.
 func openASIO(clsid string, first, rate int) (*asioHost, error) {
-	g, ok := parseGUID(clsid)
-	if !ok {
+	if _, ok := parseGUID(clsid); !ok {
 		return nil, ErrASIOMissing
 	}
-	if drivers, err := listASIO(); err == nil {
-		for _, d := range drivers {
-			if d.ID == asioPrefix+clsid && d.Unavailable != nil {
-				return nil, d.Unavailable
-			}
-		}
+	if err := asioListed(clsid); err != nil {
+		return nil, err
 	}
 	if asioHung.Load() {
 		return nil, ErrASIOHung
+	}
+	if err := asioPanelHolds(clsid); err != nil {
+		return nil, err
 	}
 	select {
 	case asioSlot <- struct{}{}:
 	case <-time.After(asioCallWait):
 		return nil, ErrASIOBusy
 	}
-	apt, err := newApartment()
-	if err != nil {
-		<-asioSlot
-		return nil, err
-	}
 	ev, _, errno := syscall.SyscallN(procCreateEventW.Addr(), 0, 0, 0, 0)
 	if ev == 0 {
-		apt.close()
 		<-asioSlot
 		return nil, &ASIOFailure{Call: "CreateEvent", Err: errno}
 	}
-	h := &asioHost{apt: apt, clsid: g, first: first, wake: syscall.Handle(ev)}
-	err = h.load()
-	if err == nil {
-		err = h.setup(rate)
-	}
+	h := &asioHost{first: first, wake: syscall.Handle(ev)}
+	l, err := holdASIO(clsid, h)
 	if err != nil {
+		syscall.CloseHandle(h.wake)
+		<-asioSlot
+		return nil, err
+	}
+	h.asioLoad = l
+	if err := l.calling(asioPanelWait, func() error {
+		if err := l.load(); err != nil {
+			return err
+		}
+		return h.setup(rate)
+	}); err != nil {
 		h.close()
 		return nil, err
 	}
@@ -351,31 +347,6 @@ func (h *asioHost) on(f func(d *asio.Driver) error) error {
 // words too, on the apartment's thread.
 func (h *asioHost) failure(call string, err error) error {
 	return &ASIOFailure{Call: call, Err: err, Message: h.driver.ErrorMessage()}
-}
-
-// load makes the driver, and inits it.
-func (h *asioHost) load() error {
-	if err := h.apt.do(func() { h.driver, h.loadErr = asioCreate(&h.clsid) }); err != nil {
-		return err
-	}
-	if err := h.loadErr; err != nil {
-		if errors.Is(err, hresult(regdbEClassNotReg)) {
-			return fmt.Errorf("%w (%w)", ErrASIOMissing, err)
-		}
-		// On Arm, a file not for Arm64 that the list didn't tell of, as
-		// one it couldn't read: the 64-bit view names x64's, as a 32-bit
-		// file there is told of beforehand.
-		if asioArch == "arm64" && errors.Is(err, hresult(eBadExeFormat)) {
-			return fmt.Errorf("%w (%w)", ErrASIOX64, err)
-		}
-		return &ASIOFailure{Call: "CoCreateInstance", Err: err}
-	}
-	return h.on(func(d *asio.Driver) error {
-		if !d.Init(h.apt.window) {
-			return &ASIOFailure{Call: "init", Message: d.ErrorMessage()}
-		}
-		return nil
-	})
 }
 
 // setup readies the driver's buffers for a stream at rate: the format of
@@ -512,8 +483,9 @@ func (h *asioHost) prepare() {
 	h.scratch = make([]float32, h.frames)
 }
 
-// unload stops the driver, lets its buffers go and releases it, on the
-// apartment's thread, once no buffer switch fills its buffers.
+// unload stops the driver and lets its buffers go, on the apartment's
+// thread, once no buffer switch fills its buffers. The driver stays
+// loaded, for its panel, or for the stream to load again (serveASIO).
 func (h *asioHost) unload() {
 	h.running.Store(false)
 	d := h.driver
@@ -530,8 +502,6 @@ func (h *asioHost) unload() {
 		d.DisposeBuffers()
 		h.created = false
 	}
-	d.Release()
-	h.driver = nil
 }
 
 // quiet waits for the callbacks that run to return, a second at most.
@@ -541,19 +511,30 @@ func (h *asioHost) quiet() {
 	}
 }
 
-// close unloads the driver and ends its apartment, and with them the host,
-// which frees the slot: at once, or, while a call of the driver hasn't
-// returned, once it does.
+// close unloads the driver, and with it the host, which frees the slot:
+// at once, or, while a call of the driver hasn't returned, or its panel
+// holds the apartment's thread, once it does. The driver is let go of,
+// and its apartment ends, unless its panel holds it, which lets it go of
+// once it closes.
 func (h *asioHost) close() {
 	h.running.Store(false)
+	l := h.asioLoad
+	var last bool
+	torn := make(chan struct{})
 	h.apt.post(func() {
+		defer close(torn)
 		h.unload()
 		asioActive.CompareAndSwap(h, nil)
 		h.quiet()
 		syscall.CloseHandle(h.wake)
+		if last = l.leave(); last {
+			l.release()
+		}
 		<-asioSlot
 	})
-	h.apt.close()
+	if h.apt.await(torn) && last {
+		h.apt.await(h.apt.done)
+	}
 }
 
 // bufferSwitch fills the half of the index of each output's buffer with a

@@ -108,6 +108,10 @@ func TestASIOWhy(t *testing.T) {
 		{failure, locales.AsioFailed(name, "init: no device") + fallback},
 		{hardware, locales.AsioFailed(name, "createBuffers: the hardware doesn't work (ASE_HWMalfunction)") + fallback},
 		{output.ErrASIOBusy, locales.AsioStopped(name) + fallback},
+		{output.ErrASIOPanel, locales.AsioPanelHolds(name) + fallback},
+		// Another driver's own settings hold the driver that played.
+		{&output.ASIOPanelHeld{Name: "Other"}, locales.AsioPanelHolds("Other") + fallback},
+		{&output.ASIOPanelHeld{}, locales.AsioPanelHolds(name) + fallback},
 		// The host's own calls for the driver, and a driver's call that
 		// panicked.
 		{host, locales.AsioFailed(name, "CoInitializeEx: HRESULT 0x80010106") + fallback},
@@ -189,6 +193,30 @@ func TestASIOButtonLabel(t *testing.T) {
 	}
 	if got := outputButtonLabel(settings.OutputDevice{ID: "dac", Name: "USB DAC"}, true); got != locales.OutputChoiceButtonFallback("USB DAC") {
 		t.Errorf("a DAC unplugged: %q", got)
+	}
+}
+
+// TestASIOPanelWhy tells why an ASIO driver shows no settings of its own,
+// as a toast tells it, naming no ASIO (#928).
+func TestASIOPanelWhy(t *testing.T) {
+	const name = "Interface"
+	failed := &output.ASIOFailure{Call: "controlPanel", Message: "no device"}
+	for _, c := range []struct {
+		err  error
+		want string
+	}{
+		{output.ErrASIONoPanel, locales.AsioPanelNone(name)},
+		{failed, locales.AsioPanelFailed(name, "controlPanel: no device")},
+		{output.ErrASIOHung, locales.AsioStopped(name)},
+		{output.ErrASIO32Bit, locales.Asio32Bit(name)},
+	} {
+		got := asioPanelWhy(name, c.err)
+		if got != c.want {
+			t.Errorf("%v: %q, want %q", c.err, got, c.want)
+		}
+		if strings.Contains(got, "ASIO") {
+			t.Errorf("%v: %q names ASIO", c.err, got)
+		}
 	}
 }
 

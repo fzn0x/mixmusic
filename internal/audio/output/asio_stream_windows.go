@@ -7,9 +7,11 @@ package output
 // of the driver's buffer size, packs each output's samples in the driver's
 // format, and keeps a ring of them full, which the driver's buffer
 // switches copy from. It does what the driver asks for, on the driver's
-// apartment: a reset, or a look at its rate or its latencies. A driver that
-// fails, stops asking for samples, or doesn't answer, gives way to the
-// default device, through WASAPI, with why.
+// apartment: a reset, or a look at its rate or its latencies, once the
+// driver's own panel doesn't hold the apartment's thread, as a modal one
+// does until it closes. A driver that fails, stops asking for samples
+// while no panel holds it, or doesn't answer, gives way to the default
+// device, through WASAPI, with why.
 
 import (
 	"errors"
@@ -43,7 +45,7 @@ func (s *Stream) playASIO(ready chan<- error) (chan<- error, bool, error) {
 		return ready, false, nil
 	}
 	defer h.close()
-	err = s.beginASIO(h)
+	err = h.calling(asioPanelWait, func() error { return s.beginASIO(h) })
 	if err == nil {
 		err = s.waitASIO(h, func() bool { return h.switches.Load() > 0 })
 	}
@@ -119,7 +121,8 @@ func (s *Stream) fillASIO(h *asioHost) (err error) {
 // waitASIO keeps the ring full, and does what the driver asks for, until
 // until reports true. It returns why the stream can't go on on the
 // driver: ErrASIOStalled once the driver went asioStall without a buffer
-// switch.
+// switch, but while its panel may hold it, as a driver may stop as the
+// user changes its settings, and ask for a reset after.
 func (s *Stream) waitASIO(h *asioHost, until func() bool) error {
 	seen, since := h.switches.Load(), time.Now()
 	for !until() {
@@ -132,7 +135,7 @@ func (s *Stream) waitASIO(h *asioHost, until func() bool) error {
 		switch n := h.switches.Load(); {
 		case err != nil:
 			return err
-		case reset || n != seen:
+		case reset || n != seen || h.apt.inPanel.Load() > 0:
 			seen, since = n, time.Now()
 		case time.Since(since) >= asioStall:
 			return ErrASIOStalled
@@ -141,11 +144,25 @@ func (s *Stream) waitASIO(h *asioHost, until func() bool) error {
 	return nil
 }
 
-// serveASIO does what the driver asked for: it asks for its latencies
-// again, and resets it, as it asks, or as it plays at another rate than
-// the stream chose, closing it and opening it again, as asio.h:452-461
-// has it. It reports whether it reset it.
-func (s *Stream) serveASIO(h *asioHost) (bool, error) {
+// serveASIO does what the driver asked for, unless its panel may hold the
+// apartment's thread, which leaves it asked until the panel's call
+// returns: it asks for its latencies again, and resets it, as it asks, or
+// as it plays at another rate than the stream chose, closing it and
+// opening it again, as asio.h:452-461 has it, as a rate or a size of
+// buffer chosen in its panel has it ask. It reports whether it reset it.
+func (s *Stream) serveASIO(h *asioHost) (reset bool, err error) {
+	err = h.calling(0, func() error {
+		reset, err = s.serveCalls(h)
+		return err
+	})
+	if errors.Is(err, ErrASIOPanel) {
+		return false, nil
+	}
+	return reset, err
+}
+
+// serveCalls is serveASIO's calls of the driver, under its load's mu.
+func (s *Stream) serveCalls(h *asioHost) (bool, error) {
 	if h.latencyMoved.Swap(false) {
 		if err := h.apt.do(func() {
 			if _, out, err := h.driver.Latencies(); err == nil && out > 0 {
@@ -175,7 +192,14 @@ func (s *Stream) serveASIO(h *asioHost) (bool, error) {
 		return false, ErrASIOResets
 	}
 	h.running.Store(false)
-	if err := h.on(func(*asio.Driver) error { h.unload(); return nil }); err != nil {
+	if err := h.on(func(d *asio.Driver) error {
+		h.unload()
+		if d != nil {
+			d.Release()
+		}
+		h.driver, h.inited = nil, false
+		return nil
+	}); err != nil {
 		return false, err
 	}
 	err := h.load()

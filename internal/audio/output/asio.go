@@ -61,7 +61,28 @@ var (
 	// ErrASIOResets is why a stream plays on the default device in place of
 	// an ASIO driver that asks to start again over and over.
 	ErrASIOResets = errors.New("output: the ASIO driver keeps asking to start again")
+	// ErrASIOPanel is why a stream plays on the default device in place of
+	// an ASIO driver whose own settings, its control panel, hold it: a
+	// panel that keeps the driver's thread until it closes, as a modal
+	// dialog does.
+	ErrASIOPanel = errors.New("output: the ASIO driver's own settings hold it")
+	// ErrASIONoPanel is why ASIOPanel shows nothing: the driver has no
+	// settings of its own.
+	ErrASIONoPanel = errors.New("output: the ASIO driver has no settings of its own")
 )
+
+// ASIOPanel has the ASIO driver of the ID, "asio:" and its CLSID, show its
+// own settings, its control panel (#928): through the driver a stream
+// plays on, else loaded for them alone, once a process, as most drivers
+// load, and kept loaded while they may show, and a stream that starts
+// meanwhile plays through it. It returns once the driver's controlPanel
+// returned, or after asioPanelWait while it hasn't, as a modal panel's
+// doesn't until it closes; closed is closed once the panel is seen
+// closed. Its error says why the driver can't show them: ErrASIONoPanel
+// for none, or why it can't load, as a stream's. It is
+// ErrASIOUnavailable but on Windows, on x64 and on Arm, in a build with
+// ASIO.
+func ASIOPanel(id string) (closed <-chan struct{}, err error) { return showASIOPanel(id) }
 
 // ASIOFailure is why a stream plays on the default device in place of an
 // ASIO driver whose method failed.
@@ -107,6 +128,24 @@ func (e *ASIOOutputs) Error() string {
 
 // Is reports whether target is ErrASIOOutputs.
 func (e *ASIOOutputs) Is(target error) bool { return target == ErrASIOOutputs }
+
+// ASIOPanelHeld is why a stream plays on the default device in place of
+// an ASIO driver while the own settings of another, its control panel,
+// hold the thread of that driver, as a modal dialog does, on which a
+// stream played: drivers play for one stream at a time, and that stream
+// lets its driver go once they close. It is ErrASIOPanel.
+type ASIOPanelHeld struct {
+	// Name is the driver's whose settings show, as the registry names
+	// it: "" where it doesn't.
+	Name string
+}
+
+func (e *ASIOPanelHeld) Error() string {
+	return fmt.Sprintf("output: the own settings of the ASIO driver %q hold another", e.Name)
+}
+
+// Is reports whether target is ErrASIOPanel.
+func (e *ASIOPanelHeld) Is(target error) bool { return target == ErrASIOPanel }
 
 // asioPrefix starts the IDs of ASIO drivers, which Options.Device takes:
 // "asio:" and the CLSID of the driver's class, as

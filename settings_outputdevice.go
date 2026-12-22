@@ -38,7 +38,7 @@ func (s *shell) outputDeviceRow(c *ui.Context) {
 	words := []string{"speakers", "headphones", "sound card", "dac", "audio device"}
 	asio := asioShown(drivers, chosen)
 	if asio {
-		words = append(append(words, asioWords...), locales.AsioNote(), locales.AsioOutputs())
+		words = append(append(words, asioWords...), locales.AsioNote(), locales.AsioOutputs(), locales.AsioPanel())
 	}
 	if !s.findable(locales.OutputDevice(), description, words...) {
 		return

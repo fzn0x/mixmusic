@@ -1404,7 +1404,7 @@
   },
   "asioFallback": "The system's default device plays in its place.",
   "@asioFallback": {
-    "description": "On Windows, after why the ASIO driver chosen in Output device can't play (asio32Bit, asioX64, asioMissing, asioNoOutputs, asioFormat, asioStopped or asioFailed), under Output device, in the speaker button's menu and in Track info."
+    "description": "On Windows, after why the ASIO driver chosen in Output device can't play (asio32Bit, asioX64, asioMissing, asioNoOutputs, asioFormat, asioStopped, asioPanelHolds or asioFailed), under Output device, in the speaker button's menu and in Track info."
   },
   "asioFellBack": "{name} can't play now: the system's default device plays in its place.",
   "@asioFellBack": {
@@ -1485,6 +1485,68 @@
         "type": "int"
       }
     }
+  },
+  "asioPanel": "Driver settings",
+  "@asioPanel": {
+    "description": "On Windows, the title of a row under Output device in Settings › Playback › Sound, beside the ASIO Compatible logo, while an ASIO driver is chosen: its button (asioPanelOpen) opens the driver's own settings, its control panel, which its maker made. It doesn't name ASIO."
+  },
+  "asioPanelDescription": "The settings that come with {device}, such as its buffer size. MixMusic still chooses the rate for each track.",
+  "@asioPanelDescription": {
+    "description": "On Windows, under the title of the Driver settings row (asioPanel). {device} is the ASIO driver's name. \"rate\" is the sample rate, as 48 kHz, which MixMusic sets to the track's own where the driver takes it.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "ASIO4ALL v2"
+      }
+    }
+  },
+  "asioPanelFailed": "{device} couldn't open its settings ({error}).",
+  "@asioPanelFailed": {
+    "description": "On Windows, a toast when the ASIO driver chosen failed to open its own settings, its control panel. {error} is the driver's or the system's words, in English.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "ASIO4ALL v2"
+      },
+      "error": {
+        "type": "String",
+        "example": "init: no device found"
+      }
+    }
+  },
+  "asioPanelHolds": "{device}'s own settings are open and hold it; it plays again once they close.",
+  "@asioPanelHolds": {
+    "description": "On Windows, why MixMusic doesn't play through the ASIO driver chosen now: its own settings, its control panel, are open in a window that holds it until the user closes it. Followed by asioFallback, under Output device, in the speaker button's menu and in Track info.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "ASIO4ALL v2"
+      }
+    }
+  },
+  "asioPanelMenu": "{device} settings…",
+  "@asioPanelMenu": {
+    "description": "On Windows, an item of the speaker button's menu in the player bar, after the name of the ASIO driver chosen: it opens the driver's own settings, its control panel, in a window of the driver's. {device} is the driver's name. It doesn't name ASIO, which shows only beside Steinberg's logo.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "ASIO4ALL v2"
+      }
+    }
+  },
+  "asioPanelNone": "{device} has no settings of its own to open.",
+  "@asioPanelNone": {
+    "description": "On Windows, a toast when the ASIO driver chosen has no settings of its own, no control panel, to open.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "ASIO4ALL v2"
+      }
+    }
+  },
+  "asioPanelOpen": "Open",
+  "@asioPanelOpen": {
+    "description": "On Windows, the button of the Driver settings row (asioPanel): it opens the ASIO driver's own settings, in a window of the driver's."
   },
   "asioStopped": "{device} stopped playing, or stopped answering.",
   "@asioStopped": {

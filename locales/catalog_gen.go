@@ -5110,18 +5110,18 @@ func (msgs Messages) AsioFailed(device string, error string) string {
 // in the language the app shows.
 //
 // On Windows, after why the ASIO driver chosen in Output device can't play
-// (asio32Bit, asioX64, asioMissing, asioNoOutputs, asioFormat, asioStopped
-// or asioFailed), under Output device, in the speaker button's menu and in
-// Track info.
+// (asio32Bit, asioX64, asioMissing, asioNoOutputs, asioFormat, asioStopped,
+// asioPanelHolds or asioFailed), under Output device, in the speaker
+// button's menu and in Track info.
 func AsioFallback() string { return In(i18n.Locale()).AsioFallback() }
 
 // AsioFallback says "The system's default device plays in its place."
 // in the language of msgs.
 //
 // On Windows, after why the ASIO driver chosen in Output device can't play
-// (asio32Bit, asioX64, asioMissing, asioNoOutputs, asioFormat, asioStopped
-// or asioFailed), under Output device, in the speaker button's menu and in
-// Track info.
+// (asio32Bit, asioX64, asioMissing, asioNoOutputs, asioFormat, asioStopped,
+// asioPanelHolds or asioFailed), under Output device, in the speaker
+// button's menu and in Track info.
 func (msgs Messages) AsioFallback() string {
 	return Catalog.Format(msgs.locale, "asioFallback", nil)
 }
@@ -5294,6 +5294,138 @@ func AsioPair(first int, second int) string { return In(i18n.Locale()).AsioPair(
 // of two outputs of an ASIO driver, left and right, as "3 and 4".
 func (msgs Messages) AsioPair(first int, second int) string {
 	return Catalog.Format(msgs.locale, "asioPair", map[string]any{"first": first, "second": second})
+}
+
+// AsioPanel says "Driver settings"
+// in the language the app shows.
+//
+// On Windows, the title of a row under Output device in Settings ›
+// Playback › Sound, beside the ASIO Compatible logo, while an ASIO driver
+// is chosen: its button (asioPanelOpen) opens the driver's own settings,
+// its control panel, which its maker made. It doesn't name ASIO.
+func AsioPanel() string { return In(i18n.Locale()).AsioPanel() }
+
+// AsioPanel says "Driver settings"
+// in the language of msgs.
+//
+// On Windows, the title of a row under Output device in Settings ›
+// Playback › Sound, beside the ASIO Compatible logo, while an ASIO driver
+// is chosen: its button (asioPanelOpen) opens the driver's own settings,
+// its control panel, which its maker made. It doesn't name ASIO.
+func (msgs Messages) AsioPanel() string {
+	return Catalog.Format(msgs.locale, "asioPanel", nil)
+}
+
+// AsioPanelDescription says "The settings that come with {device}, such as its buffer size. MixMusic still chooses the rate for each track."
+// in the language the app shows.
+//
+// On Windows, under the title of the Driver settings row (asioPanel).
+// {device} is the ASIO driver's name. "rate" is the sample rate, as 48 kHz,
+// which MixMusic sets to the track's own where the driver takes it.
+func AsioPanelDescription(device string) string {
+	return In(i18n.Locale()).AsioPanelDescription(device)
+}
+
+// AsioPanelDescription says "The settings that come with {device}, such as its buffer size. MixMusic still chooses the rate for each track."
+// in the language of msgs.
+//
+// On Windows, under the title of the Driver settings row (asioPanel).
+// {device} is the ASIO driver's name. "rate" is the sample rate, as 48 kHz,
+// which MixMusic sets to the track's own where the driver takes it.
+func (msgs Messages) AsioPanelDescription(device string) string {
+	return Catalog.Format(msgs.locale, "asioPanelDescription", map[string]any{"device": device})
+}
+
+// AsioPanelFailed says "{device} couldn't open its settings ({error})."
+// in the language the app shows.
+//
+// On Windows, a toast when the ASIO driver chosen failed to open its own
+// settings, its control panel. {error} is the driver's or the system's
+// words, in English.
+func AsioPanelFailed(device string, error string) string {
+	return In(i18n.Locale()).AsioPanelFailed(device, error)
+}
+
+// AsioPanelFailed says "{device} couldn't open its settings ({error})."
+// in the language of msgs.
+//
+// On Windows, a toast when the ASIO driver chosen failed to open its own
+// settings, its control panel. {error} is the driver's or the system's
+// words, in English.
+func (msgs Messages) AsioPanelFailed(device string, error string) string {
+	return Catalog.Format(msgs.locale, "asioPanelFailed", map[string]any{"device": device, "error": error})
+}
+
+// AsioPanelHolds says "{device}'s own settings are open and hold it; it plays again once they close."
+// in the language the app shows.
+//
+// On Windows, why MixMusic doesn't play through the ASIO driver chosen now:
+// its own settings, its control panel, are open in a window that holds it
+// until the user closes it. Followed by asioFallback, under Output device,
+// in the speaker button's menu and in Track info.
+func AsioPanelHolds(device string) string { return In(i18n.Locale()).AsioPanelHolds(device) }
+
+// AsioPanelHolds says "{device}'s own settings are open and hold it; it plays again once they close."
+// in the language of msgs.
+//
+// On Windows, why MixMusic doesn't play through the ASIO driver chosen now:
+// its own settings, its control panel, are open in a window that holds it
+// until the user closes it. Followed by asioFallback, under Output device,
+// in the speaker button's menu and in Track info.
+func (msgs Messages) AsioPanelHolds(device string) string {
+	return Catalog.Format(msgs.locale, "asioPanelHolds", map[string]any{"device": device})
+}
+
+// AsioPanelMenu says "{device} settings…"
+// in the language the app shows.
+//
+// On Windows, an item of the speaker button's menu in the player bar, after
+// the name of the ASIO driver chosen: it opens the driver's own settings,
+// its control panel, in a window of the driver's. {device} is the driver's
+// name. It doesn't name ASIO, which shows only beside Steinberg's logo.
+func AsioPanelMenu(device string) string { return In(i18n.Locale()).AsioPanelMenu(device) }
+
+// AsioPanelMenu says "{device} settings…"
+// in the language of msgs.
+//
+// On Windows, an item of the speaker button's menu in the player bar, after
+// the name of the ASIO driver chosen: it opens the driver's own settings,
+// its control panel, in a window of the driver's. {device} is the driver's
+// name. It doesn't name ASIO, which shows only beside Steinberg's logo.
+func (msgs Messages) AsioPanelMenu(device string) string {
+	return Catalog.Format(msgs.locale, "asioPanelMenu", map[string]any{"device": device})
+}
+
+// AsioPanelNone says "{device} has no settings of its own to open."
+// in the language the app shows.
+//
+// On Windows, a toast when the ASIO driver chosen has no settings of its
+// own, no control panel, to open.
+func AsioPanelNone(device string) string { return In(i18n.Locale()).AsioPanelNone(device) }
+
+// AsioPanelNone says "{device} has no settings of its own to open."
+// in the language of msgs.
+//
+// On Windows, a toast when the ASIO driver chosen has no settings of its
+// own, no control panel, to open.
+func (msgs Messages) AsioPanelNone(device string) string {
+	return Catalog.Format(msgs.locale, "asioPanelNone", map[string]any{"device": device})
+}
+
+// AsioPanelOpen says "Open"
+// in the language the app shows.
+//
+// On Windows, the button of the Driver settings row (asioPanel): it opens
+// the ASIO driver's own settings, in a window of the driver's.
+func AsioPanelOpen() string { return In(i18n.Locale()).AsioPanelOpen() }
+
+// AsioPanelOpen says "Open"
+// in the language of msgs.
+//
+// On Windows, the button of the Driver settings row (asioPanel): it opens
+// the ASIO driver's own settings, in a window of the driver's.
+func (msgs Messages) AsioPanelOpen() string {
+	return Catalog.Format(msgs.locale, "asioPanelOpen", nil)
 }
 
 // AsioStopped says "{device} stopped playing, or stopped answering."

@@ -672,7 +672,11 @@ func (h *dacHolder) take(d dacInfo) (*dacHold, error) {
 	x.records, x.boot = h.records, h.host.Boot()
 	// Read before the claim, and on disk: Android's driver plays to the
 	// DAC until then, and a MixMusic killed after leaves the record.
-	x.keepClaim()
+	if err := x.keepClaim(); err != nil {
+		_ = x.ctl.Close()
+		_ = link.Close()
+		return nil, h.failKey(d, err)
+	}
 	if err := link.Claim(); err != nil {
 		// What it claimed, it released: Android's driver may need its
 		// interfaces bound again.

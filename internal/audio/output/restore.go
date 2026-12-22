@@ -229,11 +229,13 @@ func (k *keeper) keep(r deviceRecord) {
 	k.write()
 }
 
-// put keeps r in place of the record its device has. A nil keeper keeps
-// nothing, as for a DAC a test reads alone.
-func (k *keeper) put(r deviceRecord) {
+// put keeps r in place of the record its device has. Where the file isn't
+// written, as on a full or read-only disk, it returns why, and keeps the
+// record the device had. A nil keeper keeps nothing, as for a DAC a test
+// reads alone.
+func (k *keeper) put(r deviceRecord) error {
 	if k == nil {
-		return
+		return nil
 	}
 	k.mu.Lock()
 	defer k.mu.Unlock()
@@ -241,8 +243,17 @@ func (k *keeper) put(r deviceRecord) {
 	if k.held == nil {
 		k.held = map[string]deviceRecord{}
 	}
+	had, ok := k.held[r.Device]
 	k.held[r.Device] = r
-	k.write()
+	err := k.write()
+	switch {
+	case err == nil:
+	case ok:
+		k.held[r.Device] = had
+	default:
+		delete(k.held, r.Device)
+	}
+	return err
 }
 
 // record returns the record the device has, if any.
@@ -322,27 +333,34 @@ func (k *keeper) load() {
 }
 
 // write writes the records to the file, by device, or removes it when
-// there are none. Under mu.
-func (k *keeper) write() {
+// there are none, and returns why it couldn't. Under mu.
+func (k *keeper) write() error {
 	if k.path == "" {
-		return
+		return nil
 	}
 	if len(k.held) == 0 {
-		os.Remove(k.path)
-		return
+		if err := os.Remove(k.path); err != nil && !os.IsNotExist(err) {
+			return err
+		}
+		return nil
 	}
 	list := slices.SortedFunc(maps.Values(k.held), func(a, b deviceRecord) int { return cmp.Compare(a.Device, b.Device) })
 	b, err := json.MarshalIndent(list, "", "  ")
 	if err != nil {
-		return
+		return err
 	}
 	tmp := k.path + ".tmp"
-	if os.MkdirAll(filepath.Dir(k.path), 0o755) != nil || os.WriteFile(tmp, b, 0o600) != nil {
-		return
+	if err := os.MkdirAll(filepath.Dir(k.path), 0o755); err != nil {
+		return err
 	}
-	if os.Rename(tmp, k.path) != nil {
+	if err := os.WriteFile(tmp, b, 0o600); err != nil {
+		return err
+	}
+	if err := os.Rename(tmp, k.path); err != nil {
 		os.Remove(tmp)
+		return err
 	}
+	return nil
 }
 
 // holding are what gives back each device a stream has to itself now, as

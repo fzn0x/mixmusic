@@ -692,3 +692,41 @@ func TestDACCloseCountsNoCancelled(t *testing.T) {
 		}
 	})
 }
+
+// TestDACRecordNotWritten claims no DAC whose record isn't on disk, as on a
+// full or read-only disk: a MixMusic killed would leave it with no driver,
+// and no start would give it back. The stream plays through Android, and
+// the driver tries again later; nothing of the record stays in memory.
+func TestDACRecordNotWritten(t *testing.T) {
+	eachKind(t, func(t *testing.T, k dacKind) {
+		file := filepath.Join(t.TempDir(), "file")
+		if err := os.WriteFile(file, nil, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		d := k.newDAC(k.alt16)
+		// A folder that can't be made: a file is where it would be.
+		d.records = &keeper{path: filepath.Join(file, "devices.json"), giveBack: nothingChanged}
+		h := d.holder()
+		for range 2 {
+			_, err := h.take(d.now())
+			var r *dacRetry
+			if !errors.As(err, &r) || !strings.Contains(err.Error(), "record wasn't kept") {
+				t.Errorf("taken: %v, want a try again for the record", err)
+			}
+			// Tried again at once, as after the wait.
+			h.mu.Lock()
+			delete(h.retry, d.info.key())
+			h.mu.Unlock()
+		}
+		d.mu.Lock()
+		steps := slices.Clone(d.steps)
+		links := d.links
+		d.mu.Unlock()
+		if claimed(steps) || links != 0 || !allBound(d.driversNow()) {
+			t.Errorf("did %v, %d links open, drivers %v; want no claim, none open, Android's", steps, links, d.driversNow())
+		}
+		if _, ok := d.records.record(d.info.id); ok {
+			t.Error("a record that isn't on disk stays in memory")
+		}
+	})
+}

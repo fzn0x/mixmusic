@@ -62,12 +62,14 @@ func audioInterfaces(raw []byte, config int) (control, all []int) {
 // driver has now, to have them again once it's given back. A record of the
 // same DAC, as a MixMusic that was killed left it, stays as it is: it holds
 // what Android had then, before that claim, and the levels the DAC's own
-// volume goes back to.
-func (x *dacHold) keepClaim() {
+// volume goes back to. It returns why the record isn't on disk, as on a
+// full disk: the driver claims nothing then, as a MixMusic killed would
+// leave a DAC no start gives back.
+func (x *dacHold) keepClaim() error {
 	if r, ok := x.records.record(x.info.id); ok && r.USB.same(x.usbRecord()) {
 		x.had = slices.Clone(r.USB.Had)
 		dacLog("%s: its record from a claim before stays", x.info.id)
-		return
+		return nil
 	}
 	x.had = nil
 	var drivers []string
@@ -87,7 +89,10 @@ func (x *dacHold) keepClaim() {
 	if drivers != nil {
 		dacLog("%s: before the claim, %s", x.info.id, strings.Join(drivers, ", "))
 	}
-	x.records.put(deviceRecord{Device: x.info.id, USB: x.usbRecord()})
+	if err := x.records.put(deviceRecord{Device: x.info.id, USB: x.usbRecord()}); err != nil {
+		return fmt.Errorf("output: the USB device's record wasn't kept: %w", err)
+	}
+	return nil
 }
 
 // driverName is the interface i and the driver name has, for the log.

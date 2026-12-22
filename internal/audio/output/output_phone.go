@@ -134,7 +134,7 @@ var dacs = sync.OnceValue(func() *dacHolder {
 // A MixMusic killed as its driver held a USB DAC left the DAC without
 // Android's driver, at its volume: the next start gives it back.
 func init() {
-	giveBackDevice = func(r deviceRecord) bool { return recoverDAC(usbHostNow(), r) }
+	renewDevice = func(r deviceRecord) (deviceRecord, bool) { return recoverDAC(usbHostNow(), r) }
 }
 
 // phoneUSB is internal/phoneaudio's USB, as a usbHost.

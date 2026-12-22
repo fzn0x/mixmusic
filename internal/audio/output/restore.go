@@ -14,6 +14,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"sync"
 
@@ -122,6 +123,10 @@ type keeper struct {
 	held     map[string]deviceRecord
 	loaded   bool
 	giveBack func(deviceRecord) bool
+	// renew, where set, gives a USB DAC back what its record holds, in the
+	// place of giveBack, and returns the record as it is then, and whether
+	// it stays (recoverDAC).
+	renew func(deviceRecord) (deviceRecord, bool)
 	// waits, where set, is called each time a stream waits for a recovery
 	// (wait): tests see it.
 	waits func()
@@ -129,18 +134,24 @@ type keeper struct {
 
 // giveBackDevice gives a device back what its record holds, as each
 // system does (exclusive_darwin.go, exclusive_linux.go), and reports
-// whether it could: false while the device isn't there. On Android it
-// gives a USB DAC that MixMusic's own driver held back to Android
-// (output_phone.go, recoverDAC). Elsewhere, no stream changes a device so
-// that it stays changed.
+// whether it could: false while the device isn't there. Elsewhere, no
+// stream changes a device so that it stays changed, but MixMusic's own
+// driver of USB DACs, on Android, which renewDevice gives back.
 var giveBackDevice = nothingChanged
+
+// renewDevice gives a USB DAC that MixMusic's own driver held back to
+// Android (output_phone.go, recoverDAC), and returns its record as it is
+// then, and whether it stays: elsewhere it stays as it is, for the next
+// stream that takes the DAC.
+var renewDevice = func(r deviceRecord) (deviceRecord, bool) { return r, true }
 
 // nothingChanged gives nothing back, and reports whether r may go: a USB
 // DAC's stays, as its driver reads it.
 func nothingChanged(r deviceRecord) bool { return r.USB == nil }
 
 // records are the devices' records, given back as each system does.
-var records = &keeper{giveBack: func(r deviceRecord) bool { return giveBackDevice(r) }}
+var records = &keeper{giveBack: func(r deviceRecord) bool { return giveBackDevice(r) },
+	renew: func(r deviceRecord) (deviceRecord, bool) { return renewDevice(r) }}
 
 // KeepRecords has the streams that take a device to themselves keep what
 // they change on it in the file at path, as they play, and gives the
@@ -184,7 +195,19 @@ func (k *keeper) recoverLocked() {
 	k.load()
 	changed := false
 	for _, id := range slices.Sorted(maps.Keys(k.held)) {
-		if k.giveBack(k.held[id]) {
+		r := k.held[id]
+		if r.USB != nil && k.renew != nil {
+			switch now, stays := k.renew(r); {
+			case !stays:
+				delete(k.held, id)
+				changed = true
+			case !reflect.DeepEqual(now, r):
+				k.held[id] = now
+				changed = true
+			}
+			continue
+		}
+		if k.giveBack(r) {
 			delete(k.held, id)
 			changed = true
 		}

@@ -146,16 +146,14 @@ func (x *dacHold) handBack() driversNow {
 		// Another app's own driver has it: it's that app's to let go.
 		dacLog("%s: another app has it", x.info.id)
 		clearNotBack(key)
-		return got
 	case got.missing():
 		dacLog("%s: Android didn't take it back: it plays to other apps once it's plugged in again", x.info.id)
 		setNotBack(key, x.info.name)
-		return got
 	default:
 		dacLog("%s: Android has it back", x.info.id)
 		clearNotBack(key)
 	}
-	if r, ok := x.records.record(x.info.id); ok && r.USB != nil && len(r.USB.Volumes) == 0 {
+	if r, ok := x.records.record(x.info.id); ok && r.USB != nil && len(r.USB.Volumes) == 0 && (got.err != nil || !got.missing()) {
 		x.records.drop(x.info.id)
 	}
 	return got
@@ -168,17 +166,19 @@ func (x *dacHold) handBack() driversNow {
 // MixMusic had it. It finds the DAC by r, still plugged in since, and
 // opens it, as MixMusic may use it still, without asking; it leaves it
 // alone where Android's own driver has it already, or another app's own.
-// Else it claims its audio interfaces, AudioControl first, sets its
-// streaming interfaces to alt setting 0, and its volume back to the levels
-// r holds, then releases it, AudioControl last, and asks which driver has
-// each interface, as a give-back does (handBack). It reports whether r may
-// go: the DAC is given back, or r is of no DAC plugged in now. An error
-// keeps r, for the next start, or the next stream that takes the DAC. It
-// opens the DAC through host, never through the driver's holder, whose
-// take waits for it (keeper's wait): it runs under the keeper's lock.
-func recoverDAC(host usbHost, r deviceRecord) bool {
+// Else it claims its audio interfaces, AudioControl
+// first, sets its streaming interfaces to alt setting 0, and its volume
+// back to the levels r holds, then releases it, AudioControl last, and asks
+// which driver has each interface, as a give-back does (handBack). It
+// returns r as it is then, without the levels once they're back, and
+// whether it stays: it goes once the DAC is given back, or
+// is of no DAC plugged in now, and stays on an error, for the next start,
+// or the next stream that takes the DAC. It opens the DAC through host,
+// never through the driver's holder, whose take waits for it (keeper's
+// wait): it runs under the keeper's lock.
+func recoverDAC(host usbHost, r deviceRecord) (deviceRecord, bool) {
 	if r.USB == nil || host == nil {
-		return true
+		return r, false
 	}
 	var d dacInfo
 	found := false
@@ -190,27 +190,27 @@ func recoverDAC(host usbHost, r deviceRecord) bool {
 	}
 	if boot := host.Boot(); !found || r.USB.Boot == 0 || r.USB.Boot != boot {
 		dacLog("%s: unplugged since a MixMusic before held it, or Android started again", r.Device)
-		return true
+		return r, false
 	}
 	if !d.allowed {
 		// Android keeps the permission while the DAC stays plugged in:
 		// rare, and no question is asked here.
 		dacLog("%s: a MixMusic before held it, and MixMusic isn't allowed to use it now", d.id)
-		return false
+		return r, true
 	}
 	link, err := host.Open(d.id)
 	switch {
 	case errors.Is(err, errDeviceGone):
-		return true
+		return r, false
 	case err != nil:
 		dacLog("%s: a MixMusic before held it, and it didn't open: %v", d.id, err)
-		return false
+		return r, true
 	}
 	x, err := readHold(d, link)
 	if err != nil {
 		_ = link.Close()
 		dacLog("%s: a MixMusic before held it, and it isn't read: %v", d.id, err)
-		return errors.Is(err, errDeviceGone)
+		return r, !errors.Is(err, errDeviceGone)
 	}
 	x.boot, x.had, x.units = r.USB.Boot, r.USB.Had, map[dacUnitID]*dacUnit{}
 	if !r.USB.same(x.usbRecord()) {
@@ -218,7 +218,7 @@ func recoverDAC(host usbHost, r deviceRecord) bool {
 		_ = x.ctl.Close()
 		_ = link.Close()
 		dacLog("%s: a MixMusic before held it in configuration %d, it's in %d", d.id, r.USB.Config, x.config.Value)
-		return true
+		return r, false
 	}
 	got := askDrivers(link, expected(x.control, x.had))
 	dacLog("%s: a MixMusic before held it: %s", d.id, got)
@@ -227,19 +227,19 @@ func recoverDAC(host usbHost, r deviceRecord) bool {
 		_ = x.ctl.Close()
 		_ = link.Close()
 		dacLog("%s: another app has it", d.id)
-		return false
+		return r, true
 	case got.err == nil && !got.missing():
-		_ = x.ctl.Close()
-		_ = link.Close()
 		// Its levels didn't go back as it was let go: they stay for the
 		// next stream that takes it.
-		return len(r.USB.Volumes) == 0
+		_ = x.ctl.Close()
+		_ = link.Close()
+		return r, len(r.USB.Volumes) > 0
 	}
 	if err := link.Claim(); err != nil {
 		_ = x.ctl.Close()
 		_ = link.Close()
 		dacLog("%s wasn't claimed: %v", d.id, err)
-		return errors.Is(usbErr(err), errDeviceGone)
+		return r, !errors.Is(usbErr(err), errDeviceGone)
 	}
 	for _, i := range x.audio {
 		if !slices.Contains(x.control, i) {
@@ -255,7 +255,13 @@ func recoverDAC(host usbHost, r deviceRecord) bool {
 	}
 	_ = x.ctl.Close()
 	got = x.handBack()
-	return gone || err == nil && (got.err != nil || !got.missing())
+	u := *r.USB
+	r.USB = &u
+	if err == nil {
+		// Back: as the user may turn its knob since, they're no more ours.
+		u.Volumes = nil
+	}
+	return r, !gone && (err != nil || got.err == nil && got.missing())
 }
 
 // expected returns the interfaces Android's own driver has to have once a

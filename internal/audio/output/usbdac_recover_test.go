@@ -22,7 +22,8 @@ import (
 // recovering returns a keeper of the file at path that gives the DACs of
 // its records back as the next start does, through d's USB host.
 func recovering(d *fakeDAC, path string) *keeper {
-	return &keeper{path: path, giveBack: func(r deviceRecord) bool { return recoverDAC(fakeUSBHost{d}, r) }}
+	return &keeper{path: path, giveBack: nothingChanged,
+		renew: func(r deviceRecord) (deviceRecord, bool) { return recoverDAC(fakeUSBHost{d}, r) }}
 }
 
 // holdOnce has h take d, play to it at 0.1 of its own volume, stop, and
@@ -283,6 +284,35 @@ func TestDACRecoveryNotBack(t *testing.T) {
 		d.mu.Unlock()
 		if _, ok := k2.record(d.info.id); ok || !claimed(steps) || !slices.Contains(steps, "release 0") {
 			t.Errorf("kept %v, did %v; want it claimed, released and forgotten", ok, steps)
+		}
+	})
+}
+
+// TestDACRecoveryLevelsOnce gives a DAC's levels back once: where Android
+// doesn't take the DAC back, the record stays without them, so that the
+// starts after, and the next stream, leave its knob alone, turned since.
+func TestDACRecoveryLevelsOnce(t *testing.T) {
+	eachKind(t, func(t *testing.T, k dacKind) {
+		d := k.newDAC(k.alt16)
+		d.volume = newVolume(-23, -60, 0, 0.5)
+		d.drivers, d.claimers = map[int]string{0: "", 1: ""}, map[int]*fakeLink{}
+		d.unbound = 2
+		defer clearNotBack(d.info.key())
+		next := recovering(d, filepath.Join(t.TempDir(), "devices.json"))
+		next.put(recordOf(d, true, -3))
+		next.recover()
+		r, ok := next.record(d.info.id)
+		if db, _ := d.volumeAt(); db != -3 || !ok || len(r.USB.Volumes) > 0 {
+			t.Fatalf("at %.2f dB, record %+v, %v; want -3, kept, without its levels", db, r.USB, ok)
+		}
+		d.turn(-10)
+		next = recovering(d, next.path)
+		next.recover()
+		if db, _ := d.volumeAt(); db != -10 {
+			t.Errorf("at %.2f dB once turned, want the -10 its knob has", db)
+		}
+		if _, ok := next.record(d.info.id); ok || !allBound(d.driversNow()) {
+			t.Errorf("kept %v, drivers %v; want it given back", ok, d.driversNow())
 		}
 	})
 }

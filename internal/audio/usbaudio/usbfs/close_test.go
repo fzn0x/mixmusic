@@ -256,6 +256,37 @@ func TestCloseBadDescriptor(t *testing.T) {
 	if f.mapped() == 0 {
 		t.Error("Close unmapped the memory of a URB in flight")
 	}
+	// The DAC is plugged in again, and its new descriptor takes the old
+	// one's number, whose URBs went with the old file: another Device's
+	// URB completes there. The first Device makes no ioctl on it, which
+	// would take that URB.
+	f.state(func() { f.reapErr, f.pending, f.completed = 0, nil, nil })
+	other := f.open(t, small)
+	tr := out(0, 1)
+	if err := other.Submit(tr); err != nil {
+		t.Fatal(err)
+	}
+	f.finish(nil)
+	var reaps int
+	f.state(func() { reaps = f.reaps })
+	d.drain = 50 * time.Millisecond
+	if err := d.Close(); !errors.Is(err, EBADF) {
+		t.Errorf("second Close on a closed descriptor: %v; want EBADF", err)
+	}
+	if _, err := d.TryReap(); !errors.Is(err, EBADF) {
+		t.Errorf("TryReap on a closed descriptor: %v; want EBADF", err)
+	}
+	if err := d.Submit(out(0, 1)); !errors.Is(err, EBADF) {
+		t.Errorf("Submit on a closed descriptor: %v; want EBADF", err)
+	}
+	f.state(func() {
+		if f.reaps != reaps {
+			t.Errorf("%d reaps after the descriptor closed; want none", f.reaps-reaps)
+		}
+	})
+	if got, err := other.TryReap(); got != tr || err != nil {
+		t.Errorf("the other Device's TryReap() = %p, %v; want its transfer %p", got, err, tr)
+	}
 }
 
 // TestCloseGone closes a Device unplugged while a URB was in flight,

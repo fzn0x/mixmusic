@@ -11,7 +11,9 @@ import (
 // Open returns the Device of fd, a usbfs file descriptor, as Android's
 // UsbDeviceConnection.getFileDescriptor gives it, with memory for c's
 // URBs. The Device never closes fd: its owner does, after Close, as a
-// URB in flight refers to it, and nothing else may reap on it.
+// URB in flight refers to it, and nothing else may reap on it. Call
+// Close again, after one that gave up, only while fd is still open: once
+// its owner closed it, its number may be another device's.
 func Open(fd int, c Config) (*Device, error) {
 	if fd < 0 {
 		return nil, fmt.Errorf("usbfs: file descriptor %d", fd)

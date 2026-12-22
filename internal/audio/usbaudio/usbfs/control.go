@@ -145,10 +145,14 @@ func (d *Device) Speed() (Speed, error) {
 	return UnknownSpeed, fail("speed", e)
 }
 
-// open returns ErrClosed once Close has begun.
+// open returns the error of a reap that found the descriptor closed, or
+// ErrClosed once Close has begun.
 func (d *Device) open() error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
+	if d.dead != nil {
+		return d.dead
+	}
 	if d.closing {
 		return ErrClosed
 	}

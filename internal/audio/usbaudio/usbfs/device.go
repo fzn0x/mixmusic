@@ -99,6 +99,10 @@ type Device struct {
 	mu sync.Mutex
 	// closing is set once Close has begun.
 	closing bool
+	// dead is the error of a reap that found the descriptor closed
+	// (EBADF) or not usbfs's (ENOTTY): its number may be another
+	// device's by now, so the Device makes no ioctl after it.
+	dead error
 	// mem holds the URBs, off Go's heap, at base, a stride apart: each
 	// a urb, its packets, and its data, head bytes after it. Close sets
 	// it to nil once it has unmapped it.
@@ -229,6 +233,8 @@ func (d *Device) Submit(t *Transfer) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	switch {
+	case d.dead != nil:
+		return d.dead
 	case d.closing:
 		return ErrClosed
 	case t.dev != nil:
@@ -295,12 +301,14 @@ func (d *Device) reap(wait bool) (*Transfer, error) {
 	// Only the holder of the token reaps, so a URB counted in flight
 	// here is still the kernel's to hand back: a wait for it ends.
 	d.mu.Lock()
-	n, closing := d.inFlight, d.closing
+	n, closing, dead := d.inFlight, d.closing, d.dead
 	d.mu.Unlock()
-	if n == 0 {
-		if closing {
-			return nil, ErrClosed
-		}
+	switch {
+	case dead != nil:
+		return nil, dead
+	case n == 0 && closing:
+		return nil, ErrClosed
+	case n == 0:
 		return nil, ErrIdle
 	}
 	for {
@@ -315,8 +323,20 @@ func (d *Device) reap(wait bool) (*Transfer, error) {
 		case e == EAGAIN && !wait:
 			return nil, nil
 		}
-		return nil, fail("reap", e)
+		return nil, d.reapFailed(e)
 	}
+}
+
+// reapFailed returns the error of a reap that returned e, and keeps it in
+// d.dead if e tells that the descriptor is closed, or isn't usbfs's.
+func (d *Device) reapFailed(e Errno) error {
+	err := fail("reap", e)
+	if e == EBADF || e == ENOTTY {
+		d.mu.Lock()
+		d.dead = err
+		d.mu.Unlock()
+	}
+	return err
 }
 
 // done returns the Transfer of the URB at addr, which the kernel reaped,
@@ -357,8 +377,11 @@ func (d *Device) done(addr uintptr) (*Transfer, error) {
 func (d *Device) Discard(t *Transfer) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	if t.dev != d {
+	switch {
+	case t.dev != d:
 		return nil
+	case d.dead != nil:
+		return d.dead
 	}
 	// EINVAL: the URB completed already, and waits to be reaped.
 	if e := d.k.discard(d.urbAt(t.urb)); e != 0 && e != EINVAL {
@@ -372,9 +395,12 @@ func (d *Device) Discard(t *Transfer) error {
 // goroutine that waits in Reap gets its transfer back, and ErrClosed
 // after. If a URB is still not back after a while, Close leaves their
 // memory mapped, as the kernel would write there at reap, and returns an
-// error; a later Close tries again, and unmaps it once each is back.
-// Close leaves the file descriptor open: its owner closes it, after
-// Close.
+// error; a later Close, while the descriptor is still open, tries again,
+// and unmaps it once each is back. Close leaves the file descriptor open:
+// its owner closes it, after Close. Once a reap finds it closed, or not
+// usbfs's (EBADF, ENOTTY), the Device makes no ioctl on its number, which
+// may be another device's by then: Close returns that error at once, with
+// the memory left mapped, and so does each call after.
 func (d *Device) Close() error {
 	d.closeMu.Lock()
 	defer d.closeMu.Unlock()
@@ -384,6 +410,11 @@ func (d *Device) Close() error {
 		return d.closeErr
 	}
 	d.closing = true
+	if d.dead != nil {
+		d.closeErr = d.deadErr()
+		d.mu.Unlock()
+		return d.closeErr
+	}
 	var pending []*urb
 	for i, s := range d.slots {
 		if s.t != nil {
@@ -416,6 +447,12 @@ func (d *Device) drainAndFree() error {
 	defer func() { <-d.reaper }()
 	for {
 		d.mu.Lock()
+		if d.dead != nil {
+			// A reaper found the descriptor closed while Close waited.
+			err := d.deadErr()
+			d.mu.Unlock()
+			return err
+		}
 		if d.inFlight == 0 {
 			err := d.k.free(d.mem)
 			d.mem, d.slots, d.free = nil, nil, nil
@@ -438,7 +475,8 @@ func (d *Device) drainAndFree() error {
 		case e != EAGAIN && e != ENODEV:
 			// As EBADF, once the descriptor's owner closed it first:
 			// waiting won't bring the URBs back.
-			return fmt.Errorf("%w; %w", d.stuck(), fail("reap", e))
+			err := d.reapFailed(e)
+			return fmt.Errorf("%w; %w", d.stuck(), err)
 		case time.Now().After(deadline):
 			return d.stuck()
 		}
@@ -446,6 +484,11 @@ func (d *Device) drainAndFree() error {
 		// the kernel is still killing its URBs.
 		time.Sleep(time.Millisecond)
 	}
+}
+
+// deadErr returns Close's error once d.dead is set. d.mu is held.
+func (d *Device) deadErr() error {
+	return fmt.Errorf("usbfs: close: %d URBs not back, whose memory stays mapped: %w", d.inFlight, d.dead)
 }
 
 // stuck returns Close's error when URBs didn't come back.

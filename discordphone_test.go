@@ -2,6 +2,7 @@ package main
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/egoist/mygo/ui"
@@ -10,14 +11,18 @@ import (
 )
 
 // withPhoneDiscord has the test run on a phone, or a computer, whose build
-// has discordphone's module or not, and is the TV's or not.
+// has discordphone's module or not, and is the TV's or not, with the
+// Discord app there.
 func withPhoneDiscord(t *testing.T, phone, module, tv bool) {
 	t.Helper()
-	wasPhone, wasModule, wasTV := onPhone, discordOnPhone, onTVBuild
-	t.Cleanup(func() { onPhone, discordOnPhone, onTVBuild = wasPhone, wasModule, wasTV })
+	wasPhone, wasModule, wasTV, wasMissing := onPhone, discordOnPhone, onTVBuild, discordMissingOnPhone
+	t.Cleanup(func() {
+		onPhone, discordOnPhone, onTVBuild, discordMissingOnPhone = wasPhone, wasModule, wasTV, wasMissing
+	})
 	onPhone = phone
 	discordOnPhone = func() bool { return module }
 	onTVBuild = func() bool { return tv }
+	discordMissingOnPhone = func() bool { return false }
 }
 
 // TestPhoneDiscordRows shows a phone's Discord status in Settings ›
@@ -100,5 +105,76 @@ func TestPhoneDiscordPreviewName(t *testing.T) {
 	}
 	if _, ok := tt.Find("Listening to your application"); ok {
 		t.Error("a phone previews the name of its own application, which its status doesn't show")
+	}
+}
+
+// TestPhoneDiscordMissing tells, under a phone's Discord switch, that the
+// Discord app is missing or signed out while it was as MixMusic last told
+// it what plays, and nothing once it's there or the status is off (#1151).
+func TestPhoneDiscordMissing(t *testing.T) {
+	note, title := locales.DiscordDeviceMissing(), locales.DesktopSettingsDiscordTitle()
+	for _, missing := range []bool{false, true} {
+		withPhoneDiscord(t, true, true, false)
+		discordMissingOnPhone = func() bool { return missing }
+		s := newTestShell(t)
+		tt := testerOf(t, s, 1280, 9000)
+		show(s, tt, "/settings/accounts")
+		if got := tt.HasText(note); got != missing {
+			t.Errorf("with the Discord app missing %v, a phone's Accounts tells it %v: %q", missing, got, tt.Texts())
+			continue
+		}
+		if !missing {
+			continue
+		}
+		above := float32(0)
+		for _, text := range []string{title, note, "Preview"} {
+			r, ok := tt.Find(text)
+			if !ok || r.Y <= above {
+				t.Fatalf("a phone's Accounts shows %q out of place: %q", text, tt.Texts())
+			}
+			above = r.Y
+		}
+		clickRole(t, s, tt, ui.RoleSwitch, title)
+		if tt.HasText(note) {
+			t.Error("with the status off, a phone still tells the Discord app is missing")
+		}
+	}
+}
+
+// TestPhoneDiscordWords words a phone's rows for its status, which is
+// always named, MixMusic unless the user names it, whatever its
+// application, where a computer's shows the application's name (#1151): the
+// Listening to field and its placeholders, the member list's choice, and
+// the application's ID, which a copy without an application of its own
+// asks for as a computer does.
+func TestPhoneDiscordWords(t *testing.T) {
+	const own = "Your status goes to Discord as MixMusic's application. To use one of your own, create it in the developer portal and paste its application ID."
+	const needed = "This copy of MixMusic has no Discord application of its own: Discord shows what plays as one you create in the developer portal, once you paste its application ID here."
+	member := locales.DiscordMemberLineDescriptionDevice()
+	for _, c := range []struct{ built, about string }{{builtApp, own}, {"", needed}} {
+		withPhoneDiscord(t, true, true, false)
+		builtWith(t, c.built)
+		s := newTestShell(t)
+		tt := testerOf(t, s, 1280, 9000)
+		show(s, tt, "/settings/accounts")
+		for _, text := range []string{c.about, member, locales.DiscordMemberLineNameDevice()} {
+			if _, ok := tt.Find(text); !ok {
+				t.Errorf("built with %q, a phone's Discord rows don't say %q: %q", c.built, text, tt.Texts())
+			}
+		}
+		for _, text := range tt.Texts() {
+			if strings.Contains(text, "application's name") || strings.Contains(text, "Discord shows the name") {
+				t.Errorf("built with %q, a phone's Discord rows say %q", c.built, text)
+			}
+		}
+		name := locales.DiscordLineLabel(locales.DiscordName())
+		if field, ok := tt.AccessByRole(ui.RoleTextField, name); !ok || field.Placeholder != "MixMusic" {
+			t.Errorf("built with %q, a phone's empty %q field shows %q", c.built, name, field.Placeholder)
+		}
+		if field, ok := tt.AccessByRole(ui.RoleTextField, "Discord application ID"); !ok {
+			t.Errorf("built with %q, a phone has no field of the application's ID", c.built)
+		} else if want := map[string]string{builtApp: "MixMusic's", "": "Your application's ID"}[c.built]; field.Placeholder != want {
+			t.Errorf("built with %q, a phone's field of the application's ID shows %q", c.built, field.Placeholder)
+		}
 	}
 }

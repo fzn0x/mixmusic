@@ -14906,6 +14906,32 @@ func (msgs Messages) DesktopSettingsDiscordAppIDAbout(link string) string {
 	return Catalog.Format(msgs.locale, "desktopSettingsDiscordAppIDAbout", map[string]any{"link": link})
 }
 
+// DesktopSettingsDiscordAppIDAboutDevice says "Your status goes to Discord as MixMusic's application. To use one of your own, create it in the {link} and paste its …"
+// in the language the app shows.
+//
+// Under the Discord application ID on a phone or a tablet, in Settings ›
+// Accounts › Discord, in a copy built with MixMusic's own Discord
+// application, as the release's APKs: desktopSettingsDiscordAppIDAbout
+// there. A phone's status always shows the name MixMusic, or the one the
+// user chose, whatever the application. {link} is
+// desktopSettingsDiscordPortal, a link to Discord's page.
+func DesktopSettingsDiscordAppIDAboutDevice(link string) string {
+	return In(i18n.Locale()).DesktopSettingsDiscordAppIDAboutDevice(link)
+}
+
+// DesktopSettingsDiscordAppIDAboutDevice says "Your status goes to Discord as MixMusic's application. To use one of your own, create it in the {link} and paste its …"
+// in the language of msgs.
+//
+// Under the Discord application ID on a phone or a tablet, in Settings ›
+// Accounts › Discord, in a copy built with MixMusic's own Discord
+// application, as the release's APKs: desktopSettingsDiscordAppIDAbout
+// there. A phone's status always shows the name MixMusic, or the one the
+// user chose, whatever the application. {link} is
+// desktopSettingsDiscordPortal, a link to Discord's page.
+func (msgs Messages) DesktopSettingsDiscordAppIDAboutDevice(link string) string {
+	return Catalog.Format(msgs.locale, "desktopSettingsDiscordAppIDAboutDevice", map[string]any{"link": link})
+}
+
 // DesktopSettingsDiscordAppIDNeeded says "This copy of MixMusic has no Discord application of its own: Discord shows what plays as one you create in the {link}…"
 // in the language the app shows.
 //
@@ -15802,6 +15828,26 @@ func (msgs Messages) DiscordCompetingHeader(name string) string {
 	return Catalog.Format(msgs.locale, "discordCompetingHeader", map[string]any{"name": name})
 }
 
+// DiscordDeviceMissing says "The Discord app isn't installed or signed in on this device: your status shows once it is."
+// in the language the app shows.
+//
+// Under the Show what plays on Discord switch on a phone or a tablet, in
+// Settings › Accounts › Discord, while the Discord app was missing or
+// signed out at MixMusic's last try: Discord's Social SDK shows the status
+// through that app.
+func DiscordDeviceMissing() string { return In(i18n.Locale()).DiscordDeviceMissing() }
+
+// DiscordDeviceMissing says "The Discord app isn't installed or signed in on this device: your status shows once it is."
+// in the language of msgs.
+//
+// Under the Show what plays on Discord switch on a phone or a tablet, in
+// Settings › Accounts › Discord, while the Discord app was missing or
+// signed out at MixMusic's last try: Discord's Social SDK shows the status
+// through that app.
+func (msgs Messages) DiscordDeviceMissing() string {
+	return Catalog.Format(msgs.locale, "discordDeviceMissing", nil)
+}
+
 // DiscordElapsed says "{time} elapsed"
 // in the language the app shows.
 func DiscordElapsed(time_ string) string { return In(i18n.Locale()).DiscordElapsed(time_) }
@@ -16132,6 +16178,28 @@ func (msgs Messages) DiscordMemberLineDescription() string {
 	return Catalog.Format(msgs.locale, "discordMemberLineDescription", nil)
 }
 
+// DiscordMemberLineDescriptionDevice says "What Discord writes beside your name in the member list. An empty line shows the status's name."
+// in the language the app shows.
+//
+// Under the Member list shows row on a phone or a tablet, in Settings ›
+// Accounts › Discord: discordMemberLineDescription there. The status's
+// name is what follows the activity, as in Listening to MixMusic: MixMusic
+// unless the user chose another.
+func DiscordMemberLineDescriptionDevice() string {
+	return In(i18n.Locale()).DiscordMemberLineDescriptionDevice()
+}
+
+// DiscordMemberLineDescriptionDevice says "What Discord writes beside your name in the member list. An empty line shows the status's name."
+// in the language of msgs.
+//
+// Under the Member list shows row on a phone or a tablet, in Settings ›
+// Accounts › Discord: discordMemberLineDescription there. The status's
+// name is what follows the activity, as in Listening to MixMusic: MixMusic
+// unless the user chose another.
+func (msgs Messages) DiscordMemberLineDescriptionDevice() string {
+	return Catalog.Format(msgs.locale, "discordMemberLineDescriptionDevice", nil)
+}
+
 // DiscordMemberLineFirst says "The first line"
 // in the language the app shows.
 //
@@ -16162,6 +16230,26 @@ func DiscordMemberLineName() string { return In(i18n.Locale()).DiscordMemberLine
 // what plays on Discord.
 func (msgs Messages) DiscordMemberLineName() string {
 	return Catalog.Format(msgs.locale, "discordMemberLineName", nil)
+}
+
+// DiscordMemberLineNameDevice says "The status's name"
+// in the language the app shows.
+//
+// A choice of the Member list shows select on a phone or a tablet, in
+// Settings › Accounts › Discord: discordMemberLineName there. The
+// status's name is what follows the activity, as in Listening to MixMusic:
+// MixMusic unless the user chose another.
+func DiscordMemberLineNameDevice() string { return In(i18n.Locale()).DiscordMemberLineNameDevice() }
+
+// DiscordMemberLineNameDevice says "The status's name"
+// in the language of msgs.
+//
+// A choice of the Member list shows select on a phone or a tablet, in
+// Settings › Accounts › Discord: discordMemberLineName there. The
+// status's name is what follows the activity, as in Listening to MixMusic:
+// MixMusic unless the user chose another.
+func (msgs Messages) DiscordMemberLineNameDevice() string {
+	return Catalog.Format(msgs.locale, "discordMemberLineNameDevice", nil)
 }
 
 // DiscordMemberLineSecond says "The second line"
@@ -16290,6 +16378,30 @@ func DiscordNamePlaceholdersLabel(placeholders string) string {
 // are typed.
 func (msgs Messages) DiscordNamePlaceholdersLabel(placeholders string) string {
 	return Catalog.Format(msgs.locale, "discordNamePlaceholdersLabel", map[string]any{"placeholders": placeholders})
+}
+
+// DiscordNamePlaceholdersLabelDevice says "Placeholders: {placeholders}. Empty, Discord shows MixMusic."
+// in the language the app shows.
+//
+// Under the Listening to field on a phone or a tablet, in Settings ›
+// Accounts › Discord: discordNamePlaceholdersLabel there. A phone's
+// status always has a name, MixMusic while the field is empty, whatever the
+// Discord application. {placeholders} lists the placeholders it may hold,
+// as they are typed.
+func DiscordNamePlaceholdersLabelDevice(placeholders string) string {
+	return In(i18n.Locale()).DiscordNamePlaceholdersLabelDevice(placeholders)
+}
+
+// DiscordNamePlaceholdersLabelDevice says "Placeholders: {placeholders}. Empty, Discord shows MixMusic."
+// in the language of msgs.
+//
+// Under the Listening to field on a phone or a tablet, in Settings ›
+// Accounts › Discord: discordNamePlaceholdersLabel there. A phone's
+// status always has a name, MixMusic while the field is empty, whatever the
+// Discord application. {placeholders} lists the placeholders it may hold,
+// as they are typed.
+func (msgs Messages) DiscordNamePlaceholdersLabelDevice(placeholders string) string {
+	return Catalog.Format(msgs.locale, "discordNamePlaceholdersLabelDevice", map[string]any{"placeholders": placeholders})
 }
 
 // DiscordNamePlaying says "Playing"

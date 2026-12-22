@@ -4666,6 +4666,16 @@
       }
     }
   },
+  "desktopSettingsDiscordAppIDAboutDevice": "Your status goes to Discord as MixMusic's application. To use one of your own, create it in the {link} and paste its application ID.",
+  "@desktopSettingsDiscordAppIDAboutDevice": {
+    "description": "Under the Discord application ID on a phone or a tablet, in Settings › Accounts › Discord, in a copy built with MixMusic's own Discord application, as the release's APKs: desktopSettingsDiscordAppIDAbout there. A phone's status always shows the name MixMusic, or the one the user chose, whatever the application. {link} is desktopSettingsDiscordPortal, a link to Discord's page.",
+    "placeholders": {
+      "link": {
+        "type": "String",
+        "example": "developer portal"
+      }
+    }
+  },
   "desktopSettingsDiscordAppIDNeeded": "This copy of MixMusic has no Discord application of its own: Discord shows what plays as one you create in the {link}, once you paste its application ID here.",
   "@desktopSettingsDiscordAppIDNeeded": {
     "description": "Under Settings › Desktop › Discord application ID, in a copy built without MixMusic's own Discord application, as Flathub's, Nix's or one built from the source, before and after the user pastes the ID of an application of their own, so it says nothing of whether one is pasted: Discord shows what plays as that application, whose name follows \"Listening to\". {link} is desktopSettingsDiscordPortal, a link to Discord's page.",
@@ -4886,6 +4896,10 @@
       }
     }
   },
+  "discordDeviceMissing": "The Discord app isn't installed or signed in on this device: your status shows once it is.",
+  "@discordDeviceMissing": {
+    "description": "Under the Show what plays on Discord switch on a phone or a tablet, in Settings › Accounts › Discord, while the Discord app was missing or signed out at MixMusic's last try: Discord's Social SDK shows the status through that app."
+  },
   "discordElapsed": "{time} elapsed",
   "@discordElapsed": {
     "placeholders": {
@@ -4984,6 +4998,10 @@
   "@discordMemberLineDescription": {
     "description": "Under the Member list shows row in Settings › Desktop › Show what plays on Discord."
   },
+  "discordMemberLineDescriptionDevice": "What Discord writes beside your name in the member list. An empty line shows the status's name.",
+  "@discordMemberLineDescriptionDevice": {
+    "description": "Under the Member list shows row on a phone or a tablet, in Settings › Accounts › Discord: discordMemberLineDescription there. The status's name is what follows the activity, as in Listening to MixMusic: MixMusic unless the user chose another."
+  },
   "discordMemberLineFirst": "The first line",
   "@discordMemberLineFirst": {
     "description": "A choice of the Member list shows select in Settings › Desktop › Show what plays on Discord: the first line of the status."
@@ -4991,6 +5009,10 @@
   "discordMemberLineName": "The application's name",
   "@discordMemberLineName": {
     "description": "A choice of the Member list shows select in Settings › Desktop › Show what plays on Discord."
+  },
+  "discordMemberLineNameDevice": "The status's name",
+  "@discordMemberLineNameDevice": {
+    "description": "A choice of the Member list shows select on a phone or a tablet, in Settings › Accounts › Discord: discordMemberLineName there. The status's name is what follows the activity, as in Listening to MixMusic: MixMusic unless the user chose another."
   },
   "discordMemberLineSecond": "The second line",
   "@discordMemberLineSecond": {
@@ -5019,6 +5041,16 @@
   "discordNamePlaceholdersLabel": "Placeholders: {placeholders}. Empty, Discord shows the application's name.",
   "@discordNamePlaceholdersLabel": {
     "description": "Under the Listening to field of Settings › Desktop › Show what plays on Discord. {placeholders} lists the placeholders it may hold, as they are typed.",
+    "placeholders": {
+      "placeholders": {
+        "type": "String",
+        "example": "{title}, {artist}, {album}"
+      }
+    }
+  },
+  "discordNamePlaceholdersLabelDevice": "Placeholders: {placeholders}. Empty, Discord shows MixMusic.",
+  "@discordNamePlaceholdersLabelDevice": {
+    "description": "Under the Listening to field on a phone or a tablet, in Settings › Accounts › Discord: discordNamePlaceholdersLabel there. A phone's status always has a name, MixMusic while the field is empty, whatever the Discord application. {placeholders} lists the placeholders it may hold, as they are typed.",
     "placeholders": {
       "placeholders": {
         "type": "String",

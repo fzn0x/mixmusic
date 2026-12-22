@@ -584,6 +584,40 @@ func TestPhonePresenceWokeKeptPaused(t *testing.T) {
 	}
 }
 
+// TestPhonePresenceSlowAfterItsTurn is quiet when the module doesn't answer
+// within what the wait for its turn, behind a closing client, left of the
+// call's time, as when the application's ID changes while a status shows:
+// the next report tries again (#1151).
+func TestPhonePresenceSlowAfterItsTurn(t *testing.T) {
+	f := &fakePhoneDiscord{}
+	onPhoneWithDiscord(t, f)
+	act := discord.Activity{Type: discord.Listening, Details: "Let It Happen"}
+	first := newPhonePresence(phoneDiscordApp)
+	if err := first.SetActivity(context.Background(), act); err != nil {
+		t.Fatal(err)
+	}
+	release := heldGate(t, &f.closeGate, &f.mu)
+	first.Close()
+	f.mu.Lock()
+	f.setWaits = true
+	f.mu.Unlock()
+	next := newPhonePresence(phoneDiscordApp)
+	t.Cleanup(func() { next.Close() })
+	go func() {
+		time.Sleep(100 * time.Millisecond)
+		release()
+	}()
+	ctx, cancel := context.WithTimeout(context.Background(), 400*time.Millisecond)
+	defer cancel()
+	if err := next.SetActivity(ctx, act); !errors.Is(err, discord.ErrNotRunning) {
+		t.Errorf("a module that didn't answer after the wait for its turn returned %v", err)
+	}
+	if PhoneDiscordMissing() {
+		t.Error("a module slow after the wait for its turn tells the Discord app is missing")
+	}
+	f.waitCalls(t, "set", "close", "set")
+}
+
 // TestPhonePresenceSpaced spaces the module's updates as Discord's older
 // Game SDK allowed: a burst of phoneBurst goes at once, the next waits for
 // its place, and one whose deadline comes first is quiet, for the next

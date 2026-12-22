@@ -279,7 +279,8 @@ func (c *phonePresence) Close() error {
 // computer without Discord; the module is left alone meanwhile, for
 // phoneDiscordRetry, as it is after its Presence couldn't be made, and
 // after ctx ended before the turn came. ctx ending before the slot comes
-// is quiet too, for the next report to try again.
+// is quiet too, for the next report to try again, and so is ctx ending the
+// module's call after either wait, which left it less than ctx's time.
 func (c *phonePresence) call(ctx context.Context, f func(discordphone.Presence) error) error {
 	c.mu.Lock()
 	closed, quiet := c.closed, phoneNow().Before(c.quietUntil)
@@ -300,17 +301,24 @@ func (c *phonePresence) call(ctx context.Context, f func(discordphone.Presence) 
 			return discord.ErrNotRunning
 		}
 	}
+	waited := slot > 0
 	wait, done := phoneTurn()
 	select {
 	case <-wait:
-	case <-ctx.Done():
-		// The turn ends only after the one before it.
-		go func() {
-			<-wait
-			close(done)
-		}()
-		c.quiet()
-		return discord.ErrNotRunning
+	default:
+		// The turn before, such as a closing client's, takes its time.
+		waited = true
+		select {
+		case <-wait:
+		case <-ctx.Done():
+			// The turn ends only after the one before it.
+			go func() {
+				<-wait
+				close(done)
+			}()
+			c.quiet()
+			return discord.ErrNotRunning
+		}
 	}
 	defer close(done)
 	c.mu.Lock()
@@ -340,9 +348,9 @@ func (c *phonePresence) call(ctx context.Context, f func(discordphone.Presence) 
 		// (woke): the Discord app may well be there.
 		c.quiet()
 		return discord.ErrNotRunning
-	case err != nil && slot > 0 && ctx.Err() != nil:
-		// The wait for its place left the module less than ctx's time:
-		// the next report tries again.
+	case err != nil && waited && ctx.Err() != nil:
+		// The wait for its place, or for its turn, left the module less
+		// than ctx's time: the next report tries again.
 		return discord.ErrNotRunning
 	}
 	return err

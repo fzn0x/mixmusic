@@ -51,8 +51,9 @@ private const val TAG = "mixmusic"
 
 /**
  * How long a Set waits for the Discord app's answer. Go gives a call 5 s,
- * of which waiting for its place after a burst of updates may take 4: Go
- * then stops waiting first, and tries again at the next report.
+ * of which waiting for its place after a burst of updates may take 4, and
+ * waiting for a closing client's end, its turn, about 2: Go then stops
+ * waiting first, and tries again at the next report.
  */
 private const val ANSWER_MS = 4_000L
 

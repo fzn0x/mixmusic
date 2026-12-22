@@ -291,9 +291,10 @@ jobs:
     needs: changes
     if: ${{ !cancelled() && (needs.changes.outputs.go || 'full') == 'full' }}
     runs-on: windows-11-arm
-    # The tests take seconds, and the downloads may try again for longer;
-    # one that hangs gives up long before GitHub's 6 hours.
-    timeout-minutes: 90
+    # The root package and internal/app compile in minutes on the runner,
+    # the downloads may try again for longer, and each test run stops at 5
+    # minutes: one that hangs gives up long before GitHub's 6 hours.
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v6
@@ -308,7 +309,7 @@ jobs:
         shell: bash
         timeout-minutes: 30
         run: |
-          go run ./tools/gotest ./internal/audio/asio/ -count=1 -v | tee asio.log
+          go run ./tools/gotest ./internal/audio/asio/ -count=1 -timeout 5m -v | tee asio.log
           if ! grep -q -- '--- PASS: TestCallDouble ' asio.log; then
             echo "TestCallDouble didn't run."
             exit 1
@@ -320,7 +321,7 @@ jobs:
         shell: bash
         timeout-minutes: 30
         run: |
-          go run ./tools/gotest ./internal/audio/output/ ./internal/settings/ ./internal/app/ . -count=1 -v \
+          go run ./tools/gotest ./internal/audio/output/ ./internal/settings/ ./internal/app/ . -count=1 -timeout 5m -v \
             -run 'ASIO|DLLMachine|ParseGUID|BlockRing|PackChannel|OutputSwitch|AboutShowsGPL|AboutSaysGPL' | tee host.log
           for t in TestASIOPlays TestAboutShowsGPLOnWindows; do
             if ! grep -q -- "--- PASS: $t " host.log; then

@@ -5,19 +5,20 @@ package output
 // own, on a thread of its own, sends them in isochronous URBs on the DAC's
 // data endpoint, as many frames in each packet as usbaudio's Packets
 // paces: at the rate's own, or, for an asynchronous DAC, at the rate its
-// feedback endpoint asks for, which URBs of their own read. The URBs
-// start once the ring is full, one more each time it's full again, until
-// they carry about 50 ms beside the ring's 40, so that none carries
-// silence for want of frames as they start. The goroutine refills each
-// as it comes back, with silence where the ring holds too few frames, as
-// an underrun: Go's garbage collector and scheduler pause it far less
-// than the 50 ms. A device that is gone ends the stream with
-// errDeviceGone.
+// feedback endpoint asks for, which URBs of their own read. Once the ring
+// is full first, every URB goes at once, of silence, then those of
+// feedback: one URB at a time leaves gaps on the bus as each goes again,
+// which a DAC played as silence. Then the goroutine refills each as it
+// comes back, from the ring, with silence where it holds too few frames,
+// as an underrun. The URBs carry 28 ms, 224 packets at high speed: a
+// phone stalled with 256 packets in flight, or more, which may be its
+// host controller's ring of 255. The ring holds 80 ms beside them, for
+// pauses of Go's garbage collector and scheduler, and the phone's. A
+// device that is gone ends the stream with errDeviceGone.
 
 import (
 	"errors"
 	"fmt"
-	"slices"
 	"sync"
 	"time"
 
@@ -27,11 +28,15 @@ import (
 
 const (
 	// dataURBs is how many URBs of samples are in flight, each of urbTime
-	// of packets; feedbackURBs how many of feedback, each of feedbackTime.
-	dataURBs     = 6
-	urbTime      = 8 * time.Millisecond
+	// of packets, maxPackets of them at most together; feedbackURBs how
+	// many of feedback, each of feedbackTime.
+	dataURBs     = 7
+	urbTime      = 4 * time.Millisecond
+	maxPackets   = 255
 	feedbackURBs = 2
 	feedbackTime = 4 * time.Millisecond
+	// dacAhead is what the ring holds, written and not sent yet.
+	dacAhead = 80 * time.Millisecond
 	// urbErrors is how many URBs of samples in a row may fail before the
 	// stream does.
 	urbErrors = 8
@@ -59,9 +64,8 @@ type dacStream struct {
 	frame    int
 	packets  *usbaudio.Packets
 	feedback *usbaudio.Feedback
-	// data and fb are the URBs of samples and of feedback; idle are those
-	// of samples not sent yet.
-	data, fb, idle []*usbfs.Transfer
+	// data and fb are the URBs of samples and of feedback.
+	data, fb []*usbfs.Transfer
 
 	mu   sync.Mutex
 	room sync.Cond
@@ -118,7 +122,7 @@ func playDAC(x *dacHold, rate, bits int) (*dacStream, Mode, error) {
 		return nil, Mode{}, err
 	}
 	ep := c.alt.Endpoint
-	per := packetsIn(urbTime, ep.Period(), x.speed)
+	per := min(packetsIn(urbTime, ep.Period(), x.speed), maxPackets/dataURBs)
 	most := ep.Bytes(x.speed)
 	cfg := usbfs.Config{URBs: dataURBs, Packets: per, Bytes: per * most}
 	fbPer, fbBytes := 0, 0
@@ -138,12 +142,12 @@ func playDAC(x *dacHold, rate, bits int) (*dacStream, Mode, error) {
 	}
 	frame := 2 * c.format.bytes()
 	d := &dacStream{hold: x, c: c, bus: bus, frame: frame, packets: usbaudio.NewPackets(c.rate, c.alt, x.speed),
-		ring: make([]byte, aheadOf(c.rate)*frame), sent: map[*usbfs.Transfer]int{}, done: make(chan struct{})}
+		ring: make([]byte, int(int64(c.rate)*int64(dacAhead)/int64(time.Second))*frame), sent: map[*usbfs.Transfer]int{},
+		done: make(chan struct{})}
 	d.room.L = &d.mu
 	for range dataURBs {
 		d.data = append(d.data, &usbfs.Transfer{Endpoint: ep.Address, Packets: make([]usbfs.Packet, per), Data: make([]byte, per*most)})
 	}
-	d.idle = slices.Clone(d.data)
 	if fb := c.alt.Feedback; fb != nil {
 		d.feedback = usbaudio.NewFeedback(c.rate, x.speed)
 		for range feedbackURBs {
@@ -174,16 +178,12 @@ func syncName(s usbaudio.Sync) string {
 
 // Write sends b, frames of the stream's format, after those written
 // before: it waits while the ring is full, which starts the URBs the
-// first time, and has one more go each time it's full until all do. It
-// returns the stream's error once it stopped: one that wraps
-// errDeviceGone once the DAC is unplugged.
+// first time. It returns the stream's error once it stopped: one that
+// wraps errDeviceGone once the DAC is unplugged.
 func (d *dacStream) Write(b []byte) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	for len(b) > 0 {
-		if d.started {
-			d.top()
-		}
 		for d.err == nil && d.n == len(d.ring) {
 			switch {
 			case !d.started:
@@ -226,10 +226,13 @@ func (d *dacStream) pump() {
 	defer close(d.done)
 	pumpThread()
 	d.mu.Lock()
+	for _, t := range d.data {
+		d.fill(t, true)
+		d.submit(t)
+	}
 	for _, t := range d.fb {
 		d.submitFeedback(t)
 	}
-	d.top()
 	d.mu.Unlock()
 	for {
 		t, err := d.bus.Reap()
@@ -278,7 +281,7 @@ func (d *dacStream) played(t *usbfs.Transfer) {
 		}
 	}
 	if d.err == nil {
-		d.fill(t)
+		d.fill(t, false)
 		d.submit(t)
 	}
 }
@@ -313,26 +316,17 @@ func (d *dacStream) fed(t *usbfs.Transfer) {
 	}
 }
 
-// top sends one more URB of samples, where one is idle and the ring is
-// full, which holds its frames. d.mu is held.
-func (d *dacStream) top() {
-	if len(d.idle) == 0 || d.n < len(d.ring) || d.err != nil {
-		return
-	}
-	t := d.idle[0]
-	d.idle = d.idle[1:]
-	d.fill(t)
-	d.submit(t)
-}
-
 // fill fills the packets of the URB of samples t with the frames the ring
 // holds, as many as Packets paces for each, and silence where it holds too
-// few. d.mu is held.
-func (d *dacStream) fill(t *usbfs.Transfer) {
+// few, or for all of them where silent, as the URBs start. d.mu is held.
+func (d *dacStream) fill(t *usbfs.Transfer, silent bool) {
 	at, real := 0, 0
 	for j := range t.Packets {
 		bytes := d.packets.Next() * d.frame
 		have := min(bytes, d.n)
+		if silent {
+			have = 0
+		}
 		for k := 0; k < have; {
 			c := copy(t.Data[at+k:at+have], d.ring[d.r:])
 			d.r = (d.r + c) % len(d.ring)
@@ -340,7 +334,9 @@ func (d *dacStream) fill(t *usbfs.Transfer) {
 		}
 		d.n -= have
 		clear(t.Data[at+have : at+bytes])
-		d.silence += (bytes - have) / d.frame
+		if !silent {
+			d.silence += (bytes - have) / d.frame
+		}
 		real += have / d.frame
 		t.Packets[j] = usbfs.Packet{Length: bytes}
 		at += bytes

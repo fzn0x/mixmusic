@@ -222,10 +222,12 @@ func playURBs(t *testing.T, d *fakeDAC, n int) {
 	}
 }
 
-// TestDACPacketsAdaptive sends an adaptive DAC at high speed 8 ms of
-// packets in each URB, one each microframe, at the nominal rate with its
-// fraction carried: 44.1 kHz in packets of 5 and 6 frames, 3,528 in 80
-// ms, the frames as they were written, in turn.
+// TestDACPacketsAdaptive sends an adaptive DAC at high speed 4 ms of
+// packets in each URB, one each microframe, 7 URBs in flight, 224
+// packets, under the 256 a phone stalled at: at the nominal rate with its
+// fraction carried, 44.1 kHz in packets of 5 and 6 frames, 3,528 in 80
+// ms. The URBs go at once as the ring is full, of silence, then with the
+// frames as they were written, in turn.
 func TestDACPacketsAdaptive(t *testing.T) {
 	fastClock(t)
 	d := newFakeDAC(dacDescriptors(0x0200, alt16))
@@ -234,11 +236,16 @@ func TestDACPacketsAdaptive(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := frames(0, 6000)
+	want := frames(1, 8000)
 	wrote := make(chan error, 1)
 	go func() { wrote <- ds.Write(want) }()
-	playURBs(t, d, 10)
-	n, got := sentFrames(d, 0, 10, 4)
+	waitDAC(t, d, "the first URBs", func() bool { return len(d.sent) == dataURBs })
+	waitDAC(t, d, "every URB in flight", func() bool { return len(d.flight) == dataURBs })
+	if n, silence := sentFrames(d, 0, dataURBs, 4); len(n) != dataURBs*32 || !bytes.Equal(silence, make([]byte, len(silence))) {
+		t.Errorf("%d packets first, silent %v; want %d of silence", len(n), bytes.Equal(silence, make([]byte, len(silence))), dataURBs*32)
+	}
+	playURBs(t, d, dataURBs+20)
+	n, got := sentFrames(d, dataURBs, dataURBs+20, 4)
 	total := 0
 	for _, f := range n {
 		total += f
@@ -252,7 +259,7 @@ func TestDACPacketsAdaptive(t *testing.T) {
 	if !bytes.Equal(got, want[:len(got)]) {
 		t.Errorf("sent other frames than written")
 	}
-	playURBs(t, d, 20)
+	playURBs(t, d, dataURBs+60)
 	if err := <-wrote; err != nil {
 		t.Fatal(err)
 	}
@@ -306,8 +313,8 @@ func TestDACFeedback(t *testing.T) {
 			d.mu.Lock()
 			first := len(d.sent)
 			d.mu.Unlock()
-			playURBs(t, d, first+10)
-			n, _ := sentFrames(d, first, first+10, 8)
+			playURBs(t, d, first+20)
+			n, _ := sentFrames(d, first, first+20, 8)
 			total := 0
 			for _, f := range n {
 				total += f
@@ -332,15 +339,25 @@ func TestDACUnderrun(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer ds.close()
-	written := aheadOf(48000) + 384
-	if err := ds.Write(frames(1, written)); err != nil {
+	// The ring's 80 ms, and a URB's 4 ms more.
+	written := 3840 + 192
+	wrote := make(chan error, 1)
+	go func() { wrote <- ds.Write(frames(1, written)) }()
+	for deadline := time.Now().Add(5 * time.Second); len(wrote) == 0; time.Sleep(100 * time.Microsecond) {
+		if time.Now().After(deadline) {
+			t.Fatal("the write didn't end")
+		}
+		d.play(1)
+	}
+	if err := <-wrote; err != nil {
 		t.Fatal(err)
 	}
-	if got := ds.Delay(); got != written {
-		t.Errorf("Delay() = %d frames, want the %d written", got, written)
+	if got := ds.Delay(); got <= 0 || got > written {
+		t.Errorf("Delay() = %d frames, want what of the %d written isn't played", got, written)
 	}
-	playURBs(t, d, 12)
-	_, got := sentFrames(d, 0, 12, 4)
+	n := dataURBs + written/192 + 3
+	playURBs(t, d, n)
+	_, got := sentFrames(d, dataURBs, n, 4)
 	if !bytes.Equal(got[:4*written], frames(1, written)) || !bytes.Equal(got[4*written:], make([]byte, len(got)-4*written)) {
 		t.Errorf("sent other than the frames written, then silence")
 	}
@@ -350,6 +367,8 @@ func TestDACUnderrun(t *testing.T) {
 	if want := (len(got) - 4*written) / 4; silence < want {
 		t.Errorf("counted %d frames of silence, want %d at least", silence, want)
 	}
+	playURBs(t, d, n+dataURBs)
+	waitUntil(t, "the frames written played", func() bool { return ds.Delay() == 0 })
 }
 
 // TestDACStall fails a write the DAC takes no samples for, as one whose

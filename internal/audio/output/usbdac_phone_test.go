@@ -78,7 +78,7 @@ func TestPhoneStreamDAC(t *testing.T) {
 	}
 	stop := make(chan struct{})
 	playBoth(f, d, stop)
-	waitDAC(t, d, "the DAC's URBs", func() bool { return len(d.sent) >= 8 })
+	waitDAC(t, d, "the DAC's URBs", func() bool { return len(d.sent) >= dataURBs+2 })
 	close(stop)
 	want := Mode{Exclusive: true, Bits: 24, Rate: 96000, Channels: 2, USB: 2}
 	if m, _ := h.last(); !m.Equal(want) {
@@ -90,7 +90,8 @@ func TestPhoneStreamDAC(t *testing.T) {
 	}
 	h.mu.Unlock()
 	d.mu.Lock()
-	first := d.sent[0].packets[0]
+	// The URBs start with silence.
+	first := d.sent[dataURBs].packets[0]
 	for i, b := range []byte{0, 0, 0, 0x40, 0, 0, 0, 0x40, 0, 0, 0, 0xc0, 0, 0, 0, 0xc0, 0, 0, 0, 0x20, 0, 0, 0, 0x20} {
 		if first[i] != b {
 			t.Fatalf("byte %d is %#x, want %#x: render's samples in 24 bits, in the top of 4 bytes: % x", i, first[i], b, first[:24])

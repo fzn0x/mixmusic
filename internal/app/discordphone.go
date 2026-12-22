@@ -63,6 +63,40 @@ var phoneNow = time.Now
 // that never returns must not hold every later call. Tests set it.
 var phoneCloseWait = 5 * time.Second
 
+// phoneBurst and phoneEvery space the module's updates, of every client:
+// phoneBurst go at once, and then one each phoneEvery, the 5 in 20 s that
+// Discord's older Game SDK allowed, where the Social SDK documents no
+// limit. A burst of changes, such as skipping track after track, so waits
+// a few seconds at most, within presence's 5 s, and its last state goes
+// out. Tests set phoneEvery, 0 for no spacing.
+const phoneBurst = 5
+
+var phoneEvery = 4 * time.Second
+
+// phoneRate is when the updates made so far are spaced out to, from which
+// the next waits: a generic cell rate algorithm.
+var phoneRate struct {
+	mu   sync.Mutex
+	next time.Time
+}
+
+// phoneSlot takes the next update's place and returns how long it waits
+// for it.
+func phoneSlot() time.Duration {
+	if phoneEvery <= 0 {
+		return 0
+	}
+	phoneRate.mu.Lock()
+	defer phoneRate.mu.Unlock()
+	now := time.Now()
+	at := phoneRate.next
+	if at.Before(now) {
+		at = now
+	}
+	phoneRate.next = at.Add(phoneEvery)
+	return max(0, at.Sub(now)-(phoneBurst-1)*phoneEvery)
+}
+
 // phoneTurns orders the module's calls, of every phonePresence, in the
 // order they are made: each takes its turn as it is made, and waits for the
 // turn before it. A client closed beside its caller (Close) so clears its
@@ -157,10 +191,12 @@ func (c *phonePresence) Close() error {
 }
 
 // call calls f with the module's Presence, made if it isn't yet, in its
-// turn. A Discord app missing or signed out is discord.ErrNotRunning, which
-// presence tries again without a word, as on a computer without Discord;
-// the module is left alone meanwhile, for phoneDiscordRetry, as it is after
-// its Presence couldn't be made, and after ctx ended before the turn came.
+// turn, once phoneSlot lets it. A Discord app missing or signed out is
+// discord.ErrNotRunning, which presence tries again without a word, as on a
+// computer without Discord; the module is left alone meanwhile, for
+// phoneDiscordRetry, as it is after its Presence couldn't be made, and
+// after ctx ended before the turn came. ctx ending before the slot comes
+// is quiet too, for the next report to try again.
 func (c *phonePresence) call(ctx context.Context, f func(discordphone.Presence) error) error {
 	c.mu.Lock()
 	closed, quiet := c.closed, phoneNow().Before(c.quietUntil)
@@ -170,6 +206,15 @@ func (c *phonePresence) call(ctx context.Context, f func(discordphone.Presence) 
 		return errPhoneClosed
 	case quiet:
 		return discord.ErrNotRunning
+	}
+	if d := phoneSlot(); d > 0 {
+		t := time.NewTimer(d)
+		defer t.Stop()
+		select {
+		case <-t.C:
+		case <-ctx.Done():
+			return discord.ErrNotRunning
+		}
 	}
 	wait, done := phoneTurn()
 	select {

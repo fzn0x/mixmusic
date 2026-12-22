@@ -98,11 +98,18 @@ func (f *fakePhoneDiscord) got() []string {
 }
 
 // onPhoneWithDiscord has the test run on a phone whose build has discordphone's
-// module, as f, when f isn't nil, or none.
+// module, as f, when f isn't nil, or none. The module's updates aren't
+// spaced, but in the test of their spacing.
 func onPhoneWithDiscord(t *testing.T, f *fakePhoneDiscord) {
 	t.Helper()
-	wasPhone, wasNew, wasBuilt, wasNow := onPhone, newPhoneDiscord, phoneDiscordBuilt, phoneNow
-	t.Cleanup(func() { onPhone, newPhoneDiscord, phoneDiscordBuilt, phoneNow = wasPhone, wasNew, wasBuilt, wasNow })
+	wasPhone, wasNew, wasBuilt, wasNow, wasEvery := onPhone, newPhoneDiscord, phoneDiscordBuilt, phoneNow, phoneEvery
+	t.Cleanup(func() {
+		onPhone, newPhoneDiscord, phoneDiscordBuilt, phoneNow, phoneEvery = wasPhone, wasNew, wasBuilt, wasNow, wasEvery
+	})
+	phoneEvery = 0
+	phoneRate.mu.Lock()
+	phoneRate.next = time.Time{}
+	phoneRate.mu.Unlock()
 	onPhone = true
 	newPhoneDiscord = func() (discordphone.Presence, error) {
 		if f == nil {
@@ -386,6 +393,45 @@ func TestPhonePresenceHungClose(t *testing.T) {
 	if got := f.got(); len(got) != 22 || slices.Contains(got, "close") {
 		t.Errorf("the module was called %q", got)
 	}
+}
+
+// TestPhonePresenceSpaced spaces the module's updates as Discord's older
+// Game SDK allowed: a burst of phoneBurst goes at once, the next waits for
+// its place, and one whose deadline comes first is quiet, for the next
+// report to try again, without reaching the module (#1151).
+func TestPhonePresenceSpaced(t *testing.T) {
+	f := &fakePhoneDiscord{}
+	onPhoneWithDiscord(t, f)
+	phoneEvery = 200 * time.Millisecond
+	act := discord.Activity{Type: discord.Listening, Details: "Let It Happen"}
+	c := newPhonePresence(phoneDiscordApp)
+	t.Cleanup(func() { c.Close() })
+	start := time.Now()
+	for range phoneBurst {
+		if err := c.SetActivity(context.Background(), act); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if d := time.Since(start); d >= phoneEvery {
+		t.Errorf("a burst of %d updates took %v", phoneBurst, d)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	err := c.Clear(ctx)
+	cancel()
+	if !errors.Is(err, discord.ErrNotRunning) {
+		t.Errorf("past the burst, an update whose deadline came first returned %v", err)
+	}
+	if got := len(f.got()); got != phoneBurst {
+		t.Errorf("the module was called %q", f.got())
+	}
+	start = time.Now()
+	if err := c.SetActivity(context.Background(), act); err != nil {
+		t.Fatal(err)
+	}
+	if d := time.Since(start); d < phoneEvery/2 {
+		t.Errorf("past the burst, an update waited %v", d)
+	}
+	f.waitCalls(t, "set", "set", "set", "set", "set", "set")
 }
 
 // TestPhonePresenceMakeFails leaves the module alone a minute after it

@@ -394,6 +394,47 @@ func TestPhoneStreamDriverID(t *testing.T) {
 	}
 }
 
+// TestPhoneStreamDACSettles waits, on Android 14, for Android to list a
+// DAC just plugged in, which its USB host lists first: where Android then
+// has a bit-perfect format for it, its path plays it, and the driver asks
+// nothing. Before Android 14, the driver asks at once.
+func TestPhoneStreamDACSettles(t *testing.T) {
+	for _, c := range []struct {
+		level int
+		asks  int
+	}{{34, 0}, {33, 1}} {
+		t.Run(fmt.Sprint(c.level), func(t *testing.T) {
+			f := newFakePhone()
+			f.route = usbRoute{preferred: true, bitPerfect: true, routed: true}
+			d := newFakeDAC(dacDescriptors(0x0200, alt24))
+			d.info.allowed, d.allowWait, d.level = false, make(chan struct{}), c.level
+			var h heard
+			s, err := openPhone(dacPhone{f, d.holder()}, h.tinyOptions(96000, 24), errPhoneInterrupted)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer stopBoth(f, d, s)
+			if m := firstMode(t, &h); c.level >= 34 && m.Shared != nil {
+				t.Errorf("told %v as Android may list it in a moment, want no reason yet", m.Shared)
+			}
+			// Android lists it a moment after its USB host.
+			f.mu.Lock()
+			f.usb = []usbDevice{{id: "usb:Tiny DAC", name: "Tiny DAC", formats: dac.formats}}
+			f.mu.Unlock()
+			if c.level >= 34 {
+				stop := make(chan struct{})
+				go playOn(f, stop)
+				m := waitMode(t, &h, "Android's path", func(m Mode) bool { return m.Exclusive })
+				close(stop)
+				if !m.DeviceVolume || m.USB != 0 {
+					t.Errorf("told %+v, want Android's bit-perfect path", m)
+				}
+			}
+			waitUntil(t, "the questions", func() bool { asks, _, _ := d.counts(); return asks == c.asks })
+		})
+	}
+}
+
 // TestPhoneStreamDACFails plays on the phone where the driver can't play
 // to the DAC, as for a clock that takes none of the rates, tells why,
 // lets the DAC go at once, and tries no more.

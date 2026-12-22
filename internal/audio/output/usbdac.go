@@ -96,6 +96,8 @@ type usbHost interface {
 	// media session loses the audio focus, as to a call, until stop is
 	// called.
 	WatchFocus(lost func()) (stop func())
+	// Level returns Android's API level: 34 for Android 14.
+	Level() int
 }
 
 // dacLink is a DAC that usbHost's Open opened, until Close lets it go.
@@ -193,9 +195,18 @@ type dacHolder struct {
 	// key, since it was plugged in, and retry when it tries again, for why.
 	tries map[string]int
 	retry map[string]*dacRetry
-	// aliases are the IDs Android listed the DACs by, by the driver's.
+	// aliases are the IDs Android listed the DACs by, by the driver's;
+	// seen when list first listed each DAC, by key.
 	aliases map[string]string
+	seen    map[string]time.Time
 }
+
+// settleTime is how long after a DAC is plugged in the driver waits for
+// Android 14 and later to list it as an audio device, before it plays to
+// it: Android's USB host lists it first, and the phone may have a
+// bit-perfect format for it, whose path wins, where the driver would ask
+// the user to allow it.
+var settleTime = 2 * time.Second
 
 // retryWaits are how long the driver waits to try a DAC again after each
 // failure but the last, from its first, the last try with shorter URBs:
@@ -225,7 +236,7 @@ type question struct{ cancel context.CancelFunc }
 
 func newDACHolder(host usbHost) *dacHolder {
 	h := &dacHolder{host: host, asking: map[string]*question{}, refused: map[string]bool{}, failed: map[string]error{},
-		tries: map[string]int{}, retry: map[string]*dacRetry{}, aliases: map[string]string{}}
+		tries: map[string]int{}, retry: map[string]*dacRetry{}, aliases: map[string]string{}, seen: map[string]time.Time{}}
 	// From the main thread: the claim's lock may wait on a DAC's
 	// requests.
 	host.WatchFocus(func() { go h.focusLost() })
@@ -284,9 +295,17 @@ func (h *dacHolder) list() []dacInfo {
 	defer h.mu.Unlock()
 	for _, d := range all {
 		keys[d.key()] = true
+		if _, ok := h.seen[d.key()]; !ok {
+			h.seen[d.key()] = time.Now()
+		}
 		if d.version >= 2 {
 			d.alias = h.aliases[d.id]
 			out = append(out, d)
+		}
+	}
+	for k := range h.seen {
+		if !keys[k] {
+			delete(h.seen, k)
 		}
 	}
 	for k := range h.refused {
@@ -306,6 +325,19 @@ func (h *dacHolder) list() []dacInfo {
 		}
 	}
 	return out
+}
+
+// settling reports whether d, which Android doesn't list as an audio
+// device, may still be, on Android 14 and later: it was plugged in less
+// than settleTime ago, and Android never listed it.
+func (h *dacHolder) settling(d dacInfo) bool {
+	if d.alias != "" || h.host.Level() < 34 {
+		return false
+	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	seen, ok := h.seen[d.key()]
+	return ok && time.Since(seen) < settleTime
 }
 
 // remember keeps the ID Android lists each DAC of devices by, as

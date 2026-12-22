@@ -134,6 +134,8 @@ func (p phoneUSB) DACs() []dacInfo {
 
 func (p phoneUSB) Allow(ctx context.Context, id string) error { return usbErrOf(p.u.Allow(ctx, id)) }
 
+func (p phoneUSB) Level() int { return p.u.Level() }
+
 func (p phoneUSB) WatchFocus(lost func()) (stop func()) {
 	sub := p.u.WatchFocus(lost)
 	return func() { sub.Close() }

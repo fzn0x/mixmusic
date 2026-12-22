@@ -1,6 +1,7 @@
 package output
 
 import (
+	"cmp"
 	"context"
 	"encoding/binary"
 	"errors"
@@ -167,8 +168,10 @@ type fakeDAC struct {
 	// writes it, the URB itself fine.
 	lossy  func(n int) bool
 	played int
-	// focus is what the holder has told of the audio focus lost.
+	// focus is what the holder has told of the audio focus lost; level
+	// Android's API level, 33 where 0.
 	focus func()
+	level int
 }
 
 type flying struct {
@@ -228,6 +231,12 @@ func (h fakeUSBHost) Allow(ctx context.Context, id string) error {
 		h.d.info.allowed = true
 	}
 	return answer
+}
+
+func (h fakeUSBHost) Level() int {
+	h.d.mu.Lock()
+	defer h.d.mu.Unlock()
+	return cmp.Or(h.d.level, 33)
 }
 
 func (h fakeUSBHost) WatchFocus(lost func()) (stop func()) {

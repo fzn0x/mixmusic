@@ -219,11 +219,13 @@ type phoneStream struct {
 	// open: dac is the driver's stream while the stream plays through it,
 	// to the DAC of hold; waiting is set while the stream plays through
 	// Android until the user allows MixMusic to use the DAC, or until the
-	// driver tries it again after it failed.
-	dacs    *dacHolder
-	dac     *dacStream
-	hold    *dacHold
-	waiting bool
+	// driver tries it again after it failed; settling while it waits for
+	// Android to list a DAC just plugged in.
+	dacs     *dacHolder
+	dac      *dacStream
+	hold     *dacHold
+	waiting  bool
+	settling bool
 	// rate is the rate it plays at, which Delay reads.
 	rate     atomic.Int64
 	stopping atomic.Bool
@@ -316,7 +318,8 @@ func (s *phoneStream) openPhone(rate int, why error) error {
 func (s *phoneStream) openDevice(d usbDevice) error {
 	f, ok := chooseUSB(d.formats, s.asked, s.bits)
 	var why error
-	if (!ok || !f.bitPerfect) && d.dac != nil && s.dacs != nil {
+	s.settling = (!ok || !f.bitPerfect) && d.dac != nil && d.android == "" && s.dacs.settling(*d.dac)
+	if (!ok || !f.bitPerfect) && d.dac != nil && s.dacs != nil && !s.settling {
 		err := s.openDAC(*d.dac)
 		switch {
 		case err == nil:
@@ -327,7 +330,11 @@ func (s *phoneStream) openDevice(d usbDevice) error {
 		}
 		why, s.waiting = err, waits(err)
 	}
-	if !ok || d.android == "" {
+	switch {
+	case s.settling:
+		// No reason yet: Android may list the DAC in a moment.
+		return s.openPhone(s.asked, nil)
+	case !ok || d.android == "":
 		return s.openPhone(s.asked, cmp.Or(why, ErrExclusiveFormat))
 	}
 	route, err := s.host.OpenDevice(d.android, f, aheadOf(f.rate))
@@ -558,6 +565,11 @@ func (s *phoneStream) check() error {
 	case !there || !s.exclusive:
 		return nil
 	case !s.onDevice && back, s.onDevice && s.declined && !now.Before(s.retry):
+		s.host.Close()
+		if err := s.openDevice(d); err != nil {
+			return fmt.Errorf("output: the phone's audio output didn't open: %w", err)
+		}
+	case s.settling && (d.android != "" || d.dac == nil || !s.dacs.settling(*d.dac)):
 		s.host.Close()
 		if err := s.openDevice(d); err != nil {
 			return fmt.Errorf("output: the phone's audio output didn't open: %w", err)

@@ -450,10 +450,14 @@ gh workflow run beta.yml -f ref=<branch, tag or commit>
 ```
 
 [beta.yml](.github/workflows/beta.yml) builds the phone APKs as the release
-does, signed with the same upload key (`ANDROID_KEYSTORE` and
+does, in [android-apks.yml](.github/workflows/android-apks.yml), signed with
+the same upload key (`ANDROID_KEYSTORE` and
 `ANDROID_KEYSTORE_PASSWORD`, see [Signing and Homebrew](#signing-and-homebrew)),
 so a beta installs over the app and keeps its data, and with MixMusic's
-Discord application (`DISCORD_APP_ID`). It publishes a GitHub
+Discord application (`DISCORD_APP_ID`) and Discord's Social SDK, which the
+job reads from the draft release `discord-sdk-1.11.25943` of this
+repository, never published. Only the APKs built with it leave that job:
+no artifact or cache holds the SDK itself. It publishes a GitHub
 pre-release tagged `beta-<date>-<short commit>`, never marked Latest, with
 the APKs, SHA256SUMS and notes that name the ref, the commit and the pull
 requests since the latest release. The tag doesn't start the release
@@ -466,6 +470,31 @@ Testers download the newest one at https://mixmusic.functionx.dev/beta
 ([site/templates/beta.html](site/templates/beta.html)), which reads GitHub's
 releases API in the browser, or from the pre-releases on GitHub. The page
 says how to go back: install the latest release's APK over the beta.
+
+### The nightly
+
+[nightly.yml](.github/workflows/nightly.yml) builds main's phone APKs the
+same way, with android-apks.yml, every day at 19:37 UTC, and publishes them
+as one pre-release tagged `nightly`, never marked Latest. A scheduled run
+builds nothing when main hasn't moved since the nightly's commit. Its files
+keep their names (`mixmusic-nightly-android-arm64-v8a.apk` and the others,
+`SHA256SUMS`), so `releases/download/nightly/<name>` always gives the
+newest. The release stays published while its files are replaced: the new
+ones go up under other names, then each takes its old one's place, so the
+links keep answering, and nobody who watches the releases hears of it each
+night. The commit a nightly holds is the one its notes' `Commit:` line
+names; its tag is made with the first nightly and never moves, since a tag
+that moved would stop `git pull --tags` in every clone that has it, so the
+release's source code archives are the first nightly's. A run never
+publishes a commit older than the one the nightly holds. The APKs carry
+package.json's version, which the notes name, so the updater offers the
+next release to a nightly listener as to anyone else. The /beta page shows
+the nightly above the newest beta. Start one by hand on main with
+`gh workflow run nightly.yml`; a run by hand always builds. A failed
+nightly isn't rerun, as the other publishing workflows aren't: the
+published one stays, and the next day's run builds again. The nightly
+replaces its files in place, so it needs the repository's releases to stay
+mutable: with immutable releases turned on, it fails.
 
 ## The website
 

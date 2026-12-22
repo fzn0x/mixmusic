@@ -500,6 +500,81 @@ func TestPhonePresencePausedMeanwhile(t *testing.T) {
 	}
 }
 
+// TestPhonePresenceOffMeanwhile turns the status off while a call is held,
+// a pause waiting behind it: the client closes, and the pause never makes
+// a client again once the call returns (#1151).
+func TestPhonePresenceOffMeanwhile(t *testing.T) {
+	f := &fakePhoneDiscord{}
+	onPhoneWithDiscord(t, f)
+	var made atomic.Int32
+	was := newPresenceClient
+	newPresenceClient = func(appID string) presenceClient { made.Add(1); return was(appID) }
+	t.Cleanup(func() { newPresenceClient = was })
+	release := heldGate(t, &f.setGate, &f.mu)
+	track := statusYouTube
+	p := &presence{}
+	p.update(phoneDesktop(nil), NowPlaying{Track: &track, Playing: true})
+	f.waitCalls(t, "set")
+	p.update(phoneDesktop(nil), NowPlaying{Track: &track})
+	p.update(phoneDesktop(func(d *settings.Desktop) { d.DiscordPresence = false }), NowPlaying{Track: &track})
+	release()
+	f.waitCalls(t, "set", "close")
+	waitPresence(t, p)
+	p.mu.Lock()
+	client := p.client
+	p.mu.Unlock()
+	if got := f.got(); !reflect.DeepEqual(got, []string{"set", "close"}) || made.Load() != 1 || client != nil {
+		t.Errorf("turned off while a call was held, the module was called %q, %d clients were made, and one is left %v", got, made.Load(), client != nil)
+	}
+}
+
+// TestPhonePresenceNewestMeanwhile sends the newest of the reports that came
+// while a call was held: a pause, then another track that plays, shows that
+// track, and never clears it (#1151).
+func TestPhonePresenceNewestMeanwhile(t *testing.T) {
+	f := &fakePhoneDiscord{}
+	onPhoneWithDiscord(t, f)
+	release := heldGate(t, &f.setGate, &f.mu)
+	track, next := statusYouTube, statusYouTube
+	next.ID, next.Title = next.ID+"-next", "The Less I Know the Better"
+	p := &presence{}
+	p.update(phoneDesktop(nil), NowPlaying{Track: &track, Playing: true})
+	f.waitCalls(t, "set")
+	p.update(phoneDesktop(nil), NowPlaying{Track: &track})
+	p.update(phoneDesktop(nil), NowPlaying{Track: &next, Playing: true})
+	release()
+	f.waitCalls(t, "set", "set")
+	waitPresence(t, p)
+	if got := f.got(); !reflect.DeepEqual(got, []string{"set", "set"}) || f.shown[1].Details != next.Title {
+		t.Errorf("after a pause and another track, the module was called %q, last showing %q", got, f.shown[len(f.shown)-1].Details)
+	}
+}
+
+// TestPhonePresencePlayingMeanwhile sends a report that came while a call
+// was held as the player would make it then: its track moved on meanwhile,
+// so the status's start is where it was as the report came, not later
+// (#1151).
+func TestPhonePresencePlayingMeanwhile(t *testing.T) {
+	f := &fakePhoneDiscord{}
+	onPhoneWithDiscord(t, f)
+	release := heldGate(t, &f.setGate, &f.mu)
+	track, next := statusYouTube, statusYouTube
+	next.ID += "-next"
+	p := &presence{}
+	p.update(phoneDesktop(nil), NowPlaying{Track: &track, Playing: true, PositionMs: 60_000})
+	f.waitCalls(t, "set")
+	came := time.Now()
+	p.update(phoneDesktop(nil), NowPlaying{Track: &next, Playing: true, PositionMs: 10_000})
+	time.Sleep(600 * time.Millisecond)
+	release()
+	f.waitCalls(t, "set", "set")
+	waitPresence(t, p)
+	want := came.Add(-10 * time.Second).UnixMilli()
+	if got := f.shown[1].Start; got < want-200 || got > want+200 {
+		t.Errorf("held 600 ms, the next track's status starts at %d, %d ms from %d", got, got-want, want)
+	}
+}
+
 // TestPhonePresenceSlowAfterItsPlace is quiet when the module doesn't
 // answer within what the wait for its place left of the call's time, as
 // the next report tries again, rather than a failure presence warns of

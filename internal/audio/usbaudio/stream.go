@@ -162,12 +162,13 @@ func listedRates(d []byte) []Range {
 }
 
 // feedback returns the endpoint among eps that tells the rate of the one
-// at data: the IN isochronous one bSynchAddress names, or else the one
-// whose Usage is FeedbackUsage; nil for none.
+// at data: the IN isochronous one bSynchAddress names, with or without
+// its bit 7 for IN, as Linux takes it, or else the one whose Usage is
+// FeedbackUsage; nil for none.
 func feedback(eps []Endpoint, data int) *Endpoint {
 	synch := eps[data].SynchAddress
 	for _, by := range []func(Endpoint) bool{
-		func(e Endpoint) bool { return synch != 0 && e.Address == synch },
+		func(e Endpoint) bool { return synch != 0 && e.Address == synch|0x80 },
 		func(e Endpoint) bool { return e.Usage() == FeedbackUsage },
 	} {
 		for i, e := range eps {

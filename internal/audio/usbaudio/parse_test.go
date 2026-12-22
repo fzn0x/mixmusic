@@ -173,6 +173,29 @@ func TestParseXone(t *testing.T) {
 	}
 }
 
+func TestParseSynchAddressWithoutIn(t *testing.T) {
+	// The Xone:23C's bSynchAddress, 0x85, written without bit 7 for IN,
+	// as some UAC1 devices do: it still names endpoint 0x85.
+	b := fixture(t, "xone-23c.txt")
+	at := -1
+	for i := 18; i+9 <= len(b); i++ {
+		if b[i] == 9 && b[i+1] == typeEndpoint && b[i+2]&0x80 == 0 && b[i+8] == 0x85 {
+			at = i + 8
+		}
+	}
+	if at < 0 {
+		t.Fatal("no data endpoint of bSynchAddress 0x85")
+	}
+	b[at] = 0x05
+	d, err := Parse(b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, s := playback(t, d); s.Alts[0].Feedback == nil || s.Alts[0].Feedback.Address != 0x85 {
+		t.Errorf("feedback = %+v; want endpoint 0x85", s.Alts[0].Feedback)
+	}
+}
+
 // config returns the descriptors ds as a configuration of value 1: its
 // own descriptor, then them.
 func config(ds ...[]byte) []byte {

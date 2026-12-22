@@ -410,8 +410,16 @@ type fakeDAC struct {
 	opened      []*fakeLink
 	// steps are what the driver did to the DAC, in turn, each with its
 	// record as the file has it then, for the tests of their order
-	// (step).
-	steps []string
+	// (step). killAt, where not 0, is the step, from 1, at which the
+	// MixMusic that holds the DAC is killed (kill), and killed what is
+	// called then.
+	steps  []string
+	killAt int
+	killed func()
+	// pauseAt, where set, is a step at which the DAC waits until pause
+	// closes, having closed paused, its lock let go.
+	pauseAt       string
+	pause, paused chan struct{}
 }
 
 type flying struct {
@@ -581,9 +589,9 @@ func (h fakeUSBHost) Open(id string) (dacLink, error) {
 	}
 	h.d.links++
 	h.d.most = max(h.d.most, h.d.links)
-	h.d.step("open")
 	l := &fakeLink{d: h.d}
 	h.d.opened = append(h.d.opened, l)
+	h.d.step("open")
 	return l, nil
 }
 
@@ -599,7 +607,9 @@ func (l *fakeLink) Descriptors() ([]byte, error) {
 	if l.closed {
 		return nil, usbfs.ErrClosed
 	}
-	l.d.step("descriptors")
+	if l.d.step("descriptors"); l.closed {
+		return nil, usbfs.ErrClosed
+	}
 	return slices.Clone(l.d.desc), nil
 }
 
@@ -664,10 +674,12 @@ func (l *fakeLink) Claim() error {
 	if l.closed {
 		return usbfs.ErrClosed
 	}
-	d.step("claim")
 	control, streaming := d.audio()
 	all := append(control, streaming...)
 	for n, i := range all {
+		if d.step(fmt.Sprint("claim ", i)); l.closed {
+			return usbfs.ErrClosed
+		}
 		if n == len(all)-1 && d.claimFails > 0 {
 			d.claimFails--
 			l.releaseAll()
@@ -706,8 +718,10 @@ func (l *fakeLink) releaseAll() {
 		if d.claimers[i] != l {
 			continue
 		}
-		d.step(fmt.Sprint("release ", i))
-		if d.stuck[i] && !l.closed {
+		if d.step(fmt.Sprint("release ", i)); l.closed {
+			return
+		}
+		if d.stuck[i] {
 			continue
 		}
 		delete(d.claimers, i)
@@ -734,7 +748,9 @@ func (l *fakeLink) Driver(iface int) (string, error) {
 	case l.d.driverErr != nil:
 		return "", l.d.driverErr
 	}
-	l.d.step(fmt.Sprint("driver ", iface))
+	if l.d.step(fmt.Sprint("driver ", iface)); l.closed {
+		return "", usbfs.ErrClosed
+	}
 	return l.d.bound()[iface], nil
 }
 
@@ -771,6 +787,12 @@ func (l *fakeLink) Close() error {
 func (d *fakeDAC) kill() {
 	d.mu.Lock()
 	defer d.mu.Unlock()
+	d.killLocked()
+}
+
+// killLocked is kill, under mu: the URBs in flight end too, discarded.
+func (d *fakeDAC) killLocked() {
+	d.killAt = 0
 	for i, l := range d.claimers {
 		if !l.closed {
 			delete(d.claimers, i)
@@ -787,8 +809,18 @@ func (d *fakeDAC) kill() {
 			b.closed = true
 		}
 	}
+	for i := 0; i < len(d.flight); {
+		if b := d.flight[i].bus; b.link != nil && b.link.dead {
+			d.complete(i, usbfs.ErrDiscarded, nil)
+			continue
+		}
+		i++
+	}
 	d.links = 0
 	d.step("killed")
+	if d.killed != nil {
+		d.killed()
+	}
 }
 
 // driversNow returns the DAC's drivers now, by interface.
@@ -800,7 +832,8 @@ func (d *fakeDAC) driversNow() map[int]string {
 
 // step logs what the driver did, s, with the DAC's record as its file has
 // it: "s" where it has none, "s+record", or "s+levels" where it has the
-// levels of its volume. Under mu.
+// levels of its volume. At killAt, the MixMusic that holds the DAC is
+// killed, after it. Under mu.
 func (d *fakeDAC) step(s string) {
 	if d.records != nil && d.records.path != "" {
 		if b, err := os.ReadFile(d.records.path); err == nil {
@@ -818,6 +851,16 @@ func (d *fakeDAC) step(s string) {
 		}
 	}
 	d.steps = append(d.steps, s)
+	if d.killAt > 0 && len(d.steps) >= d.killAt {
+		d.killLocked()
+	}
+	if d.pauseAt != "" && strings.HasPrefix(s, d.pauseAt) {
+		d.pauseAt = ""
+		close(d.paused)
+		d.mu.Unlock()
+		<-d.pause
+		d.mu.Lock()
+	}
 }
 
 // fakeBus is usbfs's Device on the DAC's file descriptor.

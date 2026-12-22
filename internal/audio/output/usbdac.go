@@ -559,6 +559,9 @@ func (h *dacHolder) take(d dacInfo) (*dacHold, error) {
 	case h.retry[key] != nil && time.Now().Before(h.retry[key].at):
 		return nil, h.retry[key]
 	}
+	// Not while a recovery at start gives a DAC back (recoverDAC): two
+	// links at once take the interfaces from each other as they claim.
+	h.records.wait()
 	link, err := h.host.Open(d.id)
 	switch {
 	case errors.Is(err, ErrUSBRefused):

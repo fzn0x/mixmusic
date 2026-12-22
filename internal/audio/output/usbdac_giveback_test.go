@@ -110,7 +110,7 @@ func TestDACClaimsLast(t *testing.T) {
 		steps := slices.Clone(d.steps)
 		configured := slices.ContainsFunc(d.controls, func(c usbaudio.Setup) bool { return c.Request == getConfiguration })
 		d.mu.Unlock()
-		if want := []string{"open", "descriptors", "driver 0", "driver 1", "claim"}; !slices.Equal(steps, want) || !configured {
+		if want := []string{"open", "descriptors", "driver 0", "driver 1", "claim 0", "claim 1"}; !slices.Equal(steps, want) || !configured {
 			t.Errorf("did %v, its configuration read %v; want %v, read", steps, configured, want)
 		}
 		if !slices.Equal(x.control, []int{0}) || !slices.Equal(x.audio, []int{0, 1}) || !slices.Equal(x.had, []int{0, 1}) {
@@ -150,7 +150,7 @@ func TestDACRecordFirst(t *testing.T) {
 		d.mu.Lock()
 		steps := compact(d.steps)
 		d.mu.Unlock()
-		want := []string{"open", "descriptors", "driver 0", "driver 1", "claim+record", "level+levels",
+		want := []string{"open", "descriptors", "driver 0", "driver 1", "claim 0+record", "claim 1+record", "level+levels",
 			"release 1+record", "release 0+record", "driver 0+record", "driver 1+record", "close+record"}
 		if !slices.Equal(steps, want) {
 			t.Errorf("did\n%v\nwant\n%v", steps, want)
@@ -274,6 +274,11 @@ func TestDACRecordLevelsKept(t *testing.T) {
 	})
 }
 
+// claimed reports whether steps claim the DAC.
+func claimed(steps []string) bool {
+	return slices.ContainsFunc(steps, func(s string) bool { return strings.HasPrefix(s, "claim ") })
+}
+
 // givenBack has h take d and let it go, and returns what the DAC saw from
 // the let-go on.
 func givenBack(t *testing.T, h *dacHolder, d *fakeDAC) []string {
@@ -318,7 +323,7 @@ func TestDACGivenBack(t *testing.T) {
 				defer clearNotBack(d.info.key())
 				h := d.holder()
 				steps := givenBack(t, h, d)
-				again := slices.Contains(steps, "claim")
+				again := claimed(steps)
 				if again != c.again || !slices.Contains(steps, "close") || steps[len(steps)-1] != "close" {
 					t.Errorf("let go: %v; want claimed again %v, closed last", steps, c.again)
 				}
@@ -367,7 +372,7 @@ func TestDACGivenBackHad(t *testing.T) {
 		d.claimers = map[int]*fakeLink{}
 		d.controlOnly = 3
 		steps := givenBack(t, d.holder(), d)
-		if slices.Contains(steps, "claim") || slices.Contains(steps, "driver 1") {
+		if claimed(steps) || slices.Contains(steps, "driver 1") {
 			t.Errorf("let go: %v; want AudioControl alone asked, once", steps)
 		}
 		if _, ok := d.records.record(d.info.id); ok || NotGivenBack() != "" {
@@ -385,7 +390,7 @@ func TestDACGivenBackUnknown(t *testing.T) {
 		d.driverErr = usbfs.Errno(13) // EACCES, as SELinux may answer
 		d.unbound = 2
 		steps := givenBack(t, d.holder(), d)
-		if slices.Contains(steps, "claim") {
+		if claimed(steps) {
 			t.Errorf("let go: %v; want no claim again", steps)
 		}
 		if _, ok := d.records.record(d.info.id); ok || NotGivenBack() != "" {
@@ -402,7 +407,7 @@ func TestDACGivenBackApp(t *testing.T) {
 		d := k.newDAC(k.alt16)
 		d.stuck = map[int]bool{1: true}
 		steps := givenBack(t, d.holder(), d)
-		if !slices.Contains(steps, "claim") {
+		if !claimed(steps) {
 			t.Errorf("let go: %v; want it claimed again, once", steps)
 		}
 		if _, ok := d.records.record(d.info.id); !ok || NotGivenBack() != "" {

@@ -122,14 +122,17 @@ type keeper struct {
 	held     map[string]deviceRecord
 	loaded   bool
 	giveBack func(deviceRecord) bool
+	// waits, where set, is called each time a stream waits for a recovery
+	// (wait): tests see it.
+	waits func()
 }
 
 // giveBackDevice gives a device back what its record holds, as each
 // system does (exclusive_darwin.go, exclusive_linux.go), and reports
-// whether it could: false while the device isn't there. Elsewhere, no
-// stream changes a device so that it stays changed, but for MixMusic's own
-// driver of USB DACs on Android, whose records stay for the next stream
-// that takes the DAC (dacHold's ownVolume).
+// whether it could: false while the device isn't there. On Android it
+// gives a USB DAC that MixMusic's own driver held back to Android
+// (output_phone.go, recoverDAC). Elsewhere, no stream changes a device so
+// that it stays changed.
 var giveBackDevice = nothingChanged
 
 // nothingChanged gives nothing back, and reports whether r may go: a USB
@@ -148,14 +151,36 @@ var records = &keeper{giveBack: func(r deviceRecord) bool { return giveBackDevic
 func KeepRecords(path string) {
 	records.mu.Lock()
 	records.path, records.loaded, records.held = path, false, nil
-	records.mu.Unlock()
-	go records.recover()
+	// The records stay locked until the devices are given back: a stream
+	// that takes a device waits, as a USB DAC opened twice at once would
+	// have its interfaces taken from one link by the other's claim.
+	go func() {
+		defer records.mu.Unlock()
+		records.recoverLocked()
+	}()
 }
 
 // recover gives each device of the file back what it had.
 func (k *keeper) recover() {
 	k.mu.Lock()
 	defer k.mu.Unlock()
+	k.recoverLocked()
+}
+
+// wait returns once no recovery runs, which holds mu throughout.
+func (k *keeper) wait() {
+	if k != nil {
+		if k.waits != nil {
+			k.waits()
+		}
+		k.mu.Lock()
+		defer k.mu.Unlock()
+		k.load()
+	}
+}
+
+// recoverLocked is recover, under mu.
+func (k *keeper) recoverLocked() {
 	k.load()
 	changed := false
 	for _, id := range slices.Sorted(maps.Keys(k.held)) {

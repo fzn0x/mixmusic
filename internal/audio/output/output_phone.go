@@ -111,15 +111,31 @@ func gone(err error) error {
 
 func (p phoneOutput) dacHolder() *dacHolder { return dacs() }
 
-// dacs are the DACs MixMusic's own driver plays to (#1209), through
-// Android's USB host: nil where the module has no USB, as on iOS.
-var dacs = sync.OnceValue(func() *dacHolder {
+// usbHostNow is Android's USB host, as MixMusic's own driver of USB DACs
+// reaches it (#1209): nil where the module has no USB, as on iOS.
+var usbHostNow = sync.OnceValue(func() usbHost {
 	u, err := phoneaudio.NewUSB()
 	if err != nil {
 		return nil
 	}
-	return newDACHolder(phoneUSB{u})
+	return phoneUSB{u}
 })
+
+// dacs are the DACs MixMusic's own driver plays to, through Android's USB
+// host: nil where there's none.
+var dacs = sync.OnceValue(func() *dacHolder {
+	host := usbHostNow()
+	if host == nil {
+		return nil
+	}
+	return newDACHolder(host)
+})
+
+// A MixMusic killed as its driver held a USB DAC left the DAC without
+// Android's driver, at its volume: the next start gives it back.
+func init() {
+	giveBackDevice = func(r deviceRecord) bool { return recoverDAC(usbHostNow(), r) }
+}
 
 // phoneUSB is internal/phoneaudio's USB, as a usbHost.
 type phoneUSB struct{ u phoneaudio.USB }

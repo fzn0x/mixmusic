@@ -43,10 +43,12 @@ type altSpec struct {
 	// where nil; noRateControl leaves out its endpoint's rate control; and
 	// recording adds an asynchronous IN endpoint 0x82 beside the data
 	// endpoint of an asynchronous alt setting with no feedback, which may
-	// tell its rate by implicit feedback.
+	// tell its rate by implicit feedback; unnamed leaves bSynchAddress 0
+	// where it has a feedback endpoint, as some DACs do.
 	rates         []uint32
 	noRateControl bool
 	recording     bool
+	unnamed       bool
 }
 
 // dacDescriptors returns the descriptors of a DAC of USB Audio Class 2,
@@ -157,10 +159,14 @@ func v1Descriptors(bcdUSB uint16, alts ...altSpec) []byte {
 	body = append(body, []byte{9, 4, 1, 0, 0, 1, 2, 0x00, 0})
 	for i, a := range alts {
 		eps, attrs, synch := byte(1), byte(0x09), byte(0) // adaptive
+		fed := a.async && !a.noFeedback
 		if a.async {
-			eps, attrs, synch = 2, 0x05, 0x81
-			if a.noFeedback {
-				eps, synch = 1, 0
+			attrs = 0x05
+		}
+		if fed {
+			eps++
+			if !a.unnamed {
+				synch = 0x81
 			}
 		}
 		if a.recording {
@@ -187,7 +193,7 @@ func v1Descriptors(bcdUSB uint16, alts ...altSpec) []byte {
 			[]byte{9, 5, 0x01, attrs, byte(a.maxPacket), byte(a.maxPacket >> 8), byte(max(a.interval, 1)), 0, synch},
 			[]byte{7, 0x25, 0x01, control, 0, 0, 0},
 		)
-		if synch != 0 {
+		if fed {
 			body = append(body, []byte{9, 5, 0x81, 0x01, 3, 0, 1, 5, 0})
 		}
 		if a.recording {

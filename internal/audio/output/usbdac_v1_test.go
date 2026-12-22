@@ -341,12 +341,15 @@ func TestDACPacketsFullSpeed(t *testing.T) {
 // TestDACFeedbackV1 sends an asynchronous DAC of Class 1 the frames its
 // feedback endpoint, which bSynchAddress names, asks for in 10.14 frames a
 // millisecond, three bytes: 48.1 kHz at a stream of 48, 3,848 frames in 80
-// ms, at full speed, a packet each millisecond, and on the Xone:23C at
-// high speed, a packet each 8 microframes.
+// ms, at full speed, a packet each millisecond, whether bSynchAddress
+// names its feedback endpoint or not, and on the Xone:23C at high speed, a
+// packet each 8 microframes.
 func TestDACFeedbackV1(t *testing.T) {
 	fastClock(t)
 	async := v1alt16
 	async.async = true
+	unnamed := async
+	unnamed.unnamed = true
 	// 48.1 frames a millisecond, in 10.14.
 	value := binary.LittleEndian.AppendUint32(nil, 788070)[:3]
 	for _, c := range []struct {
@@ -356,6 +359,9 @@ func TestDACFeedbackV1(t *testing.T) {
 		frame int
 	}{
 		{"full speed", v1Descriptors(0x0110, async), 16, 4},
+		// Its feedback endpoint, of no usage and no sync, beside the data
+		// endpoint, though bSynchAddress names none.
+		{"bSynchAddress 0", v1Descriptors(0x0110, unnamed), 16, 4},
 		{"Xone:23C", xone23c, 24, 6},
 	} {
 		t.Run(c.name, func(t *testing.T) {

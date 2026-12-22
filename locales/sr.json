@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} на Discord-у",
   "discordLinePlaceholder": "ништа",
   "discordLineReset": "поништи",
+  "discordLinkFailed": "Discord није повезао ваш налог: {reason}",
   "discordListenOn": "Слушај на {service}",
   "discordListeningTo": "Слуша: {name}",
   "discordMemberLine": "Листа чланова приказује",

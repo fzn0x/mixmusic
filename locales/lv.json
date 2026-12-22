@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} pakalpojumā Discord",
   "discordLinePlaceholder": "nekas",
   "discordLineReset": "atiestatīt",
+  "discordLinkFailed": "Discord nesasaistīja tavu kontu: {reason}",
   "discordListenOn": "Klausīties: {service}",
   "discordListeningTo": "Klausās: {name}",
   "discordMemberLine": "Dalībnieku sarakstā rāda",

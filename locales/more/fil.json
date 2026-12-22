@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} sa Discord",
   "discordLinePlaceholder": "wala",
   "discordLineReset": "i-reset",
+  "discordLinkFailed": "Hindi na-link ng Discord ang account mo: {reason}",
   "discordListenOn": "Makinig sa {service}",
   "discordListeningTo": "Nakikinig sa {name}",
   "discordMemberLine": "Ipinapakita ng listahan ng miyembro",

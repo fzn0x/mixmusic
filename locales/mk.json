@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} на Discord",
   "discordLinePlaceholder": "ништо",
   "discordLineReset": "врати",
+  "discordLinkFailed": "Discord не ја поврза вашата сметка: {reason}",
   "discordListenOn": "Слушај на {service}",
   "discordListeningTo": "Слуша {name}",
   "discordMemberLine": "Списокот на членови прикажува",

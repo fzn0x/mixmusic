@@ -16274,6 +16274,24 @@ func (msgs Messages) DiscordLineReset() string {
 	return Catalog.Format(msgs.locale, "discordLineReset", nil)
 }
 
+// DiscordLinkFailed says "Discord didn't link your account: {reason}"
+// in the language the app shows.
+//
+// A notice once linking the user's Discord account failed, on an iPhone or
+// an iPad. {reason} is what Discord or its Social SDK said, in English,
+// such as that the redirect isn't the application's.
+func DiscordLinkFailed(reason string) string { return In(i18n.Locale()).DiscordLinkFailed(reason) }
+
+// DiscordLinkFailed says "Discord didn't link your account: {reason}"
+// in the language of msgs.
+//
+// A notice once linking the user's Discord account failed, on an iPhone or
+// an iPad. {reason} is what Discord or its Social SDK said, in English,
+// such as that the redirect isn't the application's.
+func (msgs Messages) DiscordLinkFailed(reason string) string {
+	return Catalog.Format(msgs.locale, "discordLinkFailed", map[string]any{"reason": reason})
+}
+
 // DiscordListenOn says "Listen on {service}"
 // in the language the app shows.
 //

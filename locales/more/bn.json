@@ -1103,6 +1103,7 @@
   "discordLineLabel": "Discord-এ {title}",
   "discordLinePlaceholder": "কিছু না",
   "discordLineReset": "রিসেট",
+  "discordLinkFailed": "Discord আপনার অ্যাকাউন্ট লিংক করেনি: {reason}",
   "discordListenOn": "{service}-এ শুনুন",
   "discordListeningTo": "{name} শুনছেন",
   "discordMemberLine": "সদস্য তালিকায় দেখায়",

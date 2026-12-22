@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} في Discord",
   "discordLinePlaceholder": "لا شيء",
   "discordLineReset": "إعادة تعيين",
+  "discordLinkFailed": "لم يربط Discord حسابك: {reason}",
   "discordListenOn": "الاستماع على {service}",
   "discordListeningTo": "يستمع إلى {name}",
   "discordMemberLine": "قائمة الأعضاء تعرض",

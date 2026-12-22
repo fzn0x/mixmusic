@@ -1103,6 +1103,7 @@
   "discordLineLabel": "Discord-da: {title}",
   "discordLinePlaceholder": "hech narsa",
   "discordLineReset": "tiklash",
+  "discordLinkFailed": "Discord hisobingizni bogʻlamadi: {reason}",
   "discordListenOn": "Tinglash: {service}",
   "discordListeningTo": "Tinglanmoqda: {name}",
   "discordMemberLine": "Aʼzolar roʻyxatida koʻrsatiladi",

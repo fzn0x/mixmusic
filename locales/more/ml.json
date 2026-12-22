@@ -1103,6 +1103,7 @@
   "discordLineLabel": "Discord-ൽ {title}",
   "discordLinePlaceholder": "ഒന്നുമില്ല",
   "discordLineReset": "പുനഃസജ്ജമാക്കുക",
+  "discordLinkFailed": "Discord നിങ്ങളുടെ അക്കൗണ്ട് ലിങ്ക് ചെയ്തില്ല: {reason}",
   "discordListenOn": "{service} എന്നതിൽ കേൾക്കുക",
   "discordListeningTo": "{name} കേൾക്കുന്നു",
   "discordMemberLine": "അംഗങ്ങളുടെ ലിസ്റ്റ് കാണിക്കുന്നത്",

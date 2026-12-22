@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} en Discord",
   "discordLinePlaceholder": "nada",
   "discordLineReset": "restablecer",
+  "discordLinkFailed": "Discord non vinculou a túa conta: {reason}",
   "discordListenOn": "Escoitar en {service}",
   "discordListeningTo": "Escoitando {name}",
   "discordMemberLine": "A lista de membros amosa",

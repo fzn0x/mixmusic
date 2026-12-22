@@ -1103,6 +1103,7 @@
   "discordLineLabel": "Discordలో {title}",
   "discordLinePlaceholder": "ఏమీ లేదు",
   "discordLineReset": "రీసెట్ చేయండి",
+  "discordLinkFailed": "Discord మీ ఖాతాను లింక్ చేయలేదు: {reason}",
   "discordListenOn": "{service}లో వినండి",
   "discordListeningTo": "{name} వింటున్నారు",
   "discordMemberLine": "సభ్యుల జాబితా చూపేది",

@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} pada Discord",
   "discordLinePlaceholder": "tiada",
   "discordLineReset": "set semula",
+  "discordLinkFailed": "Discord tidak memautkan akaun anda: {reason}",
   "discordListenOn": "Dengar di {service}",
   "discordListeningTo": "Mendengar {name}",
   "discordMemberLine": "Senarai ahli menunjukkan",

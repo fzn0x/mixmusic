@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} Discord-ში",
   "discordLinePlaceholder": "არაფერი",
   "discordLineReset": "ჩამოყრა",
+  "discordLinkFailed": "Discord-მა თქვენი ანგარიში არ დააკავშირა: {reason}",
   "discordListenOn": "მოსმენა: {service}",
   "discordListeningTo": "უსმენს: {name}",
   "discordMemberLine": "წევრების სია აჩვენებს",

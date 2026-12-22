@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} Discordis",
   "discordLinePlaceholder": "mitte midagi",
   "discordLineReset": "lähtesta",
+  "discordLinkFailed": "Discord ei linkinud sinu kontot: {reason}",
   "discordListenOn": "Kuula: {service}",
   "discordListeningTo": "Kuulab: {name}",
   "discordMemberLine": "Liikmeloend näitab",

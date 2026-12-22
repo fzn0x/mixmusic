@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} a Discord",
   "discordLinePlaceholder": "babu komai",
   "discordLineReset": "mayar",
+  "discordLinkFailed": "Discord bai haɗa asusunka ba: {reason}",
   "discordListenOn": "Saurara a {service}",
   "discordListeningTo": "Ana sauraron {name}",
   "discordMemberLine": "Jerin membobi yana nuna",

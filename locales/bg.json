@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} в Discord",
   "discordLinePlaceholder": "нищо",
   "discordLineReset": "нулирай",
+  "discordLinkFailed": "Discord не свърза акаунта Ви: {reason}",
   "discordListenOn": "Слушайте в {service}",
   "discordListeningTo": "Слуша {name}",
   "discordMemberLine": "Списъкът с членове показва",

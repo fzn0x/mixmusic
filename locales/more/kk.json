@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} (Discord)",
   "discordLinePlaceholder": "ештеңе",
   "discordLineReset": "қалпына келтіру",
+  "discordLinkFailed": "Discord аккаунтыңызды байланыстырмады: {reason}",
   "discordListenOn": "{service} арқылы тыңдау",
   "discordListeningTo": "Тыңдап жатыр: {name}",
   "discordMemberLine": "Мүшелер тізімі көрсетеді",

@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} у Discord",
   "discordLinePlaceholder": "нічого",
   "discordLineReset": "скинути",
+  "discordLinkFailed": "Discord не пов'язав ваш обліковий запис: {reason}",
   "discordListenOn": "Слухати в {service}",
   "discordListeningTo": "Слухає {name}",
   "discordMemberLine": "У списку учасників показувати",

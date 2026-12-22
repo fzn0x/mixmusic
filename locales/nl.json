@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} op Discord",
   "discordLinePlaceholder": "niets",
   "discordLineReset": "herstellen",
+  "discordLinkFailed": "Discord heeft je account niet gekoppeld: {reason}",
   "discordListenOn": "Luisteren op {service}",
   "discordListeningTo": "Luistert naar {name}",
   "discordMemberLine": "Ledenlijst toont",

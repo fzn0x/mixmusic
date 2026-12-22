@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} på Discord",
   "discordLinePlaceholder": "ingenting",
   "discordLineReset": "återställ",
+  "discordLinkFailed": "Discord kopplade inte ditt konto: {reason}",
   "discordListenOn": "Lyssna på {service}",
   "discordListeningTo": "Lyssnar på {name}",
   "discordMemberLine": "Medlemslistan visar",

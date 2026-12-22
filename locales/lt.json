@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} Discord",
   "discordLinePlaceholder": "nieko",
   "discordLineReset": "atkurti",
+  "discordLinkFailed": "Discord nesusiejo jūsų paskyros: {reason}",
   "discordListenOn": "Klausyti: {service}",
   "discordListeningTo": "Klausosi: {name}",
   "discordMemberLine": "Narių sąraše rodoma",

@@ -1103,6 +1103,7 @@
   "discordLineLabel": "Discord ပေါ်ရှိ {title}",
   "discordLinePlaceholder": "ဘာမှမရှိ",
   "discordLineReset": "ပြန်သတ်မှတ်ရန်",
+  "discordLinkFailed": "Discord က သင့်အကောင့်ကို မချိတ်ဆက်ခဲ့ပါ- {reason}",
   "discordListenOn": "{service} တွင် နားထောင်ရန်",
   "discordListeningTo": "{name} ကို နားထောင်နေသည်",
   "discordMemberLine": "အဖွဲ့ဝင်စာရင်းတွင် ပြမည့်အရာ",

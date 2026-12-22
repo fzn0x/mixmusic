@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} su Discord",
   "discordLinePlaceholder": "niente",
   "discordLineReset": "reimposta",
+  "discordLinkFailed": "Discord non ha collegato il tuo account: {reason}",
   "discordListenOn": "Ascolta su {service}",
   "discordListeningTo": "In ascolto di {name}",
   "discordMemberLine": "L’elenco dei membri mostra",

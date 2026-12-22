@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} Discordissa",
   "discordLinePlaceholder": "ei mitään",
   "discordLineReset": "nollaa",
+  "discordLinkFailed": "Discord ei yhdistänyt tiliäsi: {reason}",
   "discordListenOn": "Kuuntele: {service}",
   "discordListeningTo": "Kuuntelee: {name}",
   "discordMemberLine": "Jäsenluettelo näyttää",

@@ -1103,6 +1103,7 @@
   "discordLineLabel": "Discord 上的{title}",
   "discordLinePlaceholder": "無",
   "discordLineReset": "重設",
+  "discordLinkFailed": "Discord 未連結你的帳號：{reason}",
   "discordListenOn": "在 {service} 收聽",
   "discordListeningTo": "正在聆聽 {name}",
   "discordMemberLine": "成員清單顯示",

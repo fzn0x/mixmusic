@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} στο Discord",
   "discordLinePlaceholder": "τίποτα",
   "discordLineReset": "επαναφορά",
+  "discordLinkFailed": "Το Discord δεν συνέδεσε τον λογαριασμό σας: {reason}",
   "discordListenOn": "Ακρόαση στο {service}",
   "discordListeningTo": "Ακούει {name}",
   "discordMemberLine": "Η λίστα μελών δείχνει",

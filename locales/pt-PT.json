@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} no Discord",
   "discordLinePlaceholder": "nada",
   "discordLineReset": "repor",
+  "discordLinkFailed": "O Discord não associou a sua conta: {reason}",
   "discordListenOn": "Ouvir no {service}",
   "discordListeningTo": "A ouvir {name}",
   "discordMemberLine": "A lista de membros mostra",

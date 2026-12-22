@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} Discord-en",
   "discordLinePlaceholder": "ezer ez",
   "discordLineReset": "berrezarri",
+  "discordLinkFailed": "Discord-ek ez du zure kontua lotu: {reason}",
   "discordListenOn": "Entzun hemen: {service}",
   "discordListeningTo": "Entzuten: {name}",
   "discordMemberLine": "Kideen zerrendak erakusten du",

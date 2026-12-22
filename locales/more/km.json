@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} នៅលើ Discord",
   "discordLinePlaceholder": "គ្មានអ្វី",
   "discordLineReset": "កំណត់ឡើងវិញ",
+  "discordLinkFailed": "Discord មិនបានភ្ជាប់គណនីរបស់អ្នកទេ៖ {reason}",
   "discordListenOn": "ស្ដាប់នៅលើ {service}",
   "discordListeningTo": "កំពុងស្ដាប់ {name}",
   "discordMemberLine": "បញ្ជីសមាជិកបង្ហាញ",

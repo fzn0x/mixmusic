@@ -5038,6 +5038,15 @@
   },
   "discordLinePlaceholder": "nothing",
   "discordLineReset": "reset",
+  "discordLinkFailed": "Discord didn't link your account: {reason}",
+  "@discordLinkFailed": {
+    "description": "A notice once linking the user's Discord account failed, on an iPhone or an iPad. {reason} is what Discord or its Social SDK said, in English, such as that the redirect isn't the application's.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "discordListenOn": "Listen on {service}",
   "@discordListenOn": {
     "description": "The button of the Discord status that opens the track on its service, which others click on the listener's profile. Discord cuts it after 32 characters.",

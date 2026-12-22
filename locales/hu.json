@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} a Discordon",
   "discordLinePlaceholder": "semmi",
   "discordLineReset": "visszaállítás",
+  "discordLinkFailed": "A Discord nem kapcsolta össze a fiókját: {reason}",
   "discordListenOn": "Hallgatás: {service}",
   "discordListeningTo": "{name} hallgatása",
   "discordMemberLine": "A tagok listája ezt mutatja",

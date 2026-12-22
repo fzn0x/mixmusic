@@ -1103,6 +1103,7 @@
   "discordLineLabel": "Discord پر {title}",
   "discordLinePlaceholder": "کچھ نہیں",
   "discordLineReset": "ری سیٹ کریں",
+  "discordLinkFailed": "Discord نے آپ کا اکاؤنٹ لنک نہیں کیا: {reason}",
   "discordListenOn": "{service} پر سنیں",
   "discordListeningTo": "{name} سن رہے ہیں",
   "discordMemberLine": "اراکین کی فہرست دکھاتی ہے",

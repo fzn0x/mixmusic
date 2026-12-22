@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title}՝ Discord-ում",
   "discordLinePlaceholder": "ոչինչ",
   "discordLineReset": "վերակայել",
+  "discordLinkFailed": "Discord-ը չկապեց Ձեր հաշիվը. {reason}",
   "discordListenOn": "Լսել՝ {service}",
   "discordListeningTo": "Լսում է՝ {name}",
   "discordMemberLine": "Անդամների ցանկը ցույց է տալիս",

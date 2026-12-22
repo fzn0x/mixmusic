@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} w Discordzie",
   "discordLinePlaceholder": "nic",
   "discordLineReset": "zresetuj",
+  "discordLinkFailed": "Discord nie połączył twojego konta: {reason}",
   "discordListenOn": "Słuchaj w {service}",
   "discordListeningTo": "Słucha: {name}",
   "discordMemberLine": "Lista członków pokazuje",

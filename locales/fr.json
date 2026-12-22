@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} sur Discord",
   "discordLinePlaceholder": "rien",
   "discordLineReset": "réinitialiser",
+  "discordLinkFailed": "Discord n’a pas associé votre compte : {reason}",
   "discordListenOn": "Écouter sur {service}",
   "discordListeningTo": "Écoute {name}",
   "discordMemberLine": "La liste des membres affiche",

@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} na Discorde",
   "discordLinePlaceholder": "nič",
   "discordLineReset": "obnoviť",
+  "discordLinkFailed": "Discord váš účet neprepojil: {reason}",
   "discordListenOn": "Počúvať v {service}",
   "discordListeningTo": "Počúva {name}",
   "discordMemberLine": "Zoznam členov zobrazuje",

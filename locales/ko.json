@@ -1103,6 +1103,7 @@
   "discordLineLabel": "Discord의 {title}",
   "discordLinePlaceholder": "없음",
   "discordLineReset": "초기화",
+  "discordLinkFailed": "Discord가 계정을 연결하지 않았습니다: {reason}",
   "discordListenOn": "{service}에서 듣기",
   "discordListeningTo": "{name} 듣는 중",
   "discordMemberLine": "멤버 목록에 표시",

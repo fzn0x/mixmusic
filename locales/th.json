@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} บน Discord",
   "discordLinePlaceholder": "ไม่มี",
   "discordLineReset": "รีเซ็ต",
+  "discordLinkFailed": "Discord ไม่ได้เชื่อมโยงบัญชีของคุณ: {reason}",
   "discordListenOn": "ฟังบน {service}",
   "discordListeningTo": "กำลังฟัง {name}",
   "discordMemberLine": "รายชื่อสมาชิกแสดง",

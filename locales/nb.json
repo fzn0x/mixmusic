@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} på Discord",
   "discordLinePlaceholder": "ingenting",
   "discordLineReset": "tilbakestill",
+  "discordLinkFailed": "Discord koblet ikke til kontoen din: {reason}",
   "discordListenOn": "Lytt på {service}",
   "discordListeningTo": "Hører på {name}",
   "discordMemberLine": "Medlemslisten viser",

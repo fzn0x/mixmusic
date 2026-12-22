@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} a Discord",
   "discordLinePlaceholder": "res",
   "discordLineReset": "restableix",
+  "discordLinkFailed": "Discord no ha enllaçat el teu compte: {reason}",
   "discordListenOn": "Escolta a {service}",
   "discordListeningTo": "Escoltant {name}",
   "discordMemberLine": "La llista de membres mostra",

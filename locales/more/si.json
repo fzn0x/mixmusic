@@ -1103,6 +1103,7 @@
   "discordLineLabel": "Discord හි {title}",
   "discordLinePlaceholder": "කිසිවක් නැත",
   "discordLineReset": "යළි සකසන්න",
+  "discordLinkFailed": "Discord ඔබේ ගිණුම සම්බන්ධ කළේ නැත: {reason}",
   "discordListenOn": "{service} හි සවන් දෙන්න",
   "discordListeningTo": "{name} වෙත සවන් දෙයි",
   "discordMemberLine": "සාමාජික ලැයිස්තුව පෙන්වන්නේ",

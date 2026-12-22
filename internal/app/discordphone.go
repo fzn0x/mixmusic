@@ -12,24 +12,186 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/discord"
 	"github.com/fzn0x/mixmusic/internal/discordphone"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // The Discord status of a phone or a tablet (#1151): discordphone's native
 // module sets it through Discord's Social SDK, where a computer's goes over
 // the Discord app's IPC (presence.go), and presence tells it the same
-// activity. Only Android builds that have the SDK have its implementation:
-// elsewhere PhoneDiscord is false, a phone's Settings show no Discord rows,
-// and presence tells Discord nothing. A TV shows none in any case, as
-// there's no Discord app for TVs (presence.tv, and the root's tvBuild).
+// activity. Only builds that have the SDK have its implementation, Android's
+// and iOS's: elsewhere PhoneDiscord is false, a phone's Settings show no
+// Discord rows, and presence tells Discord nothing. A TV shows none in any
+// case, as there's no Discord app for TVs (presence.tv, and the root's
+// tvBuild). An iPhone or an iPad shows it only for a Discord account the
+// user linked, as the application the build was made with (PhoneDiscordLinks).
 
 // newPhoneDiscord makes the module's Presence, or errors.ErrUnsupported
 // where the build has no implementation of it. Tests set it.
 var newPhoneDiscord = discordphone.NewPresence
 
 // PhoneDiscord tells whether this phone or tablet shows what plays on
-// Discord: its build has discordphone's module. A computer's status goes
-// over the Discord app's IPC instead, and this is false there.
-func PhoneDiscord() bool { return onPhone && phoneDiscordBuilt() }
+// Discord: its build has discordphone's module, and, on an iPhone or an
+// iPad, the Discord application it links accounts to. A computer's status
+// goes over the Discord app's IPC instead, and this is false there.
+func PhoneDiscord() bool {
+	return onPhone && phoneDiscordBuilt() && (!phoneLinks().needed || phoneLinks().app != "")
+}
+
+// PhoneDiscordLinks tells whether this phone or tablet shows what plays on
+// Discord only for an account the user links (#1151), as an iPhone and an
+// iPad do, whose Settings link and unlink it.
+func PhoneDiscordLinks() bool { return PhoneDiscord() && phoneLinks().needed }
+
+// newPhoneAccount makes the module's Account, or errors.ErrUnsupported
+// where the status needs no linked account, as on Android, or the build
+// has no implementation of it. Tests set it.
+var newPhoneAccount = discordphone.NewAccount
+
+// phoneLinking is what a phone's build tells of linking a Discord account:
+// whether its status needs one, and the Discord application it links to
+// and shows the status as, which the build takes as it's built, "" for
+// none.
+type phoneLinking struct {
+	needed bool
+	app    string
+}
+
+// phoneLinks tells it, once (probePhoneLinks). Tests set it.
+var phoneLinks = sync.OnceValue(probePhoneLinks)
+
+// probePhoneLinks asks the module's Account what the build links.
+func probePhoneLinks() phoneLinking {
+	a, err := newPhoneAccount()
+	switch {
+	case errors.Is(err, errors.ErrUnsupported):
+		return phoneLinking{}
+	case err != nil:
+		log.Printf("mixmusic: Discord's account on this device: %v", err)
+		return phoneLinking{needed: true}
+	}
+	defer a.Close()
+	app, err := a.App()
+	if err != nil {
+		log.Printf("mixmusic: Discord's application of this build: %v", err)
+	}
+	return phoneLinking{needed: true, app: app}
+}
+
+// phoneBuildApp is the Discord application an iPhone's or an iPad's
+// build links accounts to, and shows the status as: "" elsewhere.
+func phoneBuildApp() string {
+	if !onPhone {
+		return ""
+	}
+	return phoneLinks().app
+}
+
+// phoneAccount is the name of the Discord account linked on this device,
+// as the module last told it: read beside the windows at the first ask,
+// and kept as MixMusic links, unlinks, or hears that no account is linked
+// any more. gen counts what was kept, for a read that started before.
+var phoneAccount struct {
+	mu          sync.Mutex
+	asked, read bool
+	name        string
+	gen         int
+}
+
+// PhoneDiscordAccount returns the name of the Discord account linked on
+// this iPhone or iPad, "" for none, and whether it's read yet: the first
+// call reads it beside the caller, and the windows are told once it's
+// read.
+func PhoneDiscordAccount() (name string, read bool) {
+	phoneAccount.mu.Lock()
+	defer phoneAccount.mu.Unlock()
+	if !phoneAccount.asked {
+		phoneAccount.asked = true
+		go readPhoneAccount(phoneAccount.gen)
+	}
+	return phoneAccount.name, phoneAccount.read
+}
+
+// readPhoneAccount reads the name of the linked account from the module,
+// and keeps it unless another was kept since gen.
+func readPhoneAccount(gen int) {
+	name := ""
+	if a, err := newPhoneAccount(); err == nil {
+		name, err = a.Linked()
+		a.Close()
+		if err != nil {
+			log.Printf("mixmusic: Discord's account on this device: %v", err)
+		}
+	}
+	keepPhoneAccount(name, gen)
+}
+
+// setPhoneAccount keeps name as the linked account's, "" for none.
+func setPhoneAccount(name string) {
+	phoneAccount.mu.Lock()
+	gen := phoneAccount.gen
+	phoneAccount.mu.Unlock()
+	keepPhoneAccount(name, gen)
+}
+
+// keepPhoneAccount keeps name, unless another was kept since gen, and has
+// the windows read it again once it changed.
+func keepPhoneAccount(name string, gen int) {
+	phoneAccount.mu.Lock()
+	if phoneAccount.gen != gen {
+		phoneAccount.mu.Unlock()
+		return
+	}
+	changed := !phoneAccount.read || phoneAccount.name != name
+	phoneAccount.asked, phoneAccount.read, phoneAccount.name = true, true, name
+	phoneAccount.gen++
+	phoneAccount.mu.Unlock()
+	if changed {
+		notify()
+	}
+}
+
+// ErrDiscordLinkCanceled is returned by LinkDiscord once the user closed
+// Discord's page without approving: nothing to tell.
+var ErrDiscordLinkCanceled = errors.New("the Discord account wasn't linked: Discord's page was closed")
+
+// LinkDiscord links the user's Discord account on this iPhone or iPad,
+// whose status needs one (#1151), on Discord's page of the build's
+// application, which the module opens in the Discord app or in a sheet of
+// Discord's site, and returns its name: ErrDiscordLinkCanceled once the
+// user closed the page. The status shows at once.
+func (s *Accounts) LinkDiscord(ctx context.Context) (string, error) {
+	a, err := newPhoneAccount()
+	if err != nil {
+		return "", err
+	}
+	defer a.Close()
+	name, err := a.Link(ctx)
+	switch {
+	case errors.Is(err, discordphone.ErrCanceled):
+		return "", ErrDiscordLinkCanceled
+	case err != nil:
+		reason := err.Error()
+		return "", wordedLater("Discord didn't link the account: "+reason, func() string { return locales.DiscordLinkFailed(reason) }, err)
+	}
+	setPhoneAccount(name)
+	s.a.presence.woke()
+	return name, nil
+}
+
+// UnlinkDiscord forgets the Discord account linked on this iPhone or iPad,
+// which ends its status, and has Discord revoke MixMusic's access to it.
+func (s *Accounts) UnlinkDiscord(ctx context.Context) error {
+	a, err := newPhoneAccount()
+	if err != nil {
+		return err
+	}
+	defer a.Close()
+	if err := a.Unlink(ctx); err != nil {
+		return err
+	}
+	setPhoneAccount("")
+	return nil
+}
 
 // phoneDiscordBuilt tells, once, whether the build has discordphone's
 // module (probePhoneDiscord). Tests set it.
@@ -354,6 +516,13 @@ func (c *phonePresence) call(ctx context.Context, clearing bool, f func(discordp
 	case errors.Is(err, discordphone.ErrNoDiscord):
 		c.quiet()
 		setPhoneDiscordMissing(true)
+		return discord.ErrNotRunning
+	case errors.Is(err, discordphone.ErrNotLinked):
+		// Until an account is linked, which ends the wait (woke): an
+		// iPhone's or an iPad's status shows for one alone, and the module
+		// forgot the one Discord refused.
+		c.quiet()
+		setPhoneAccount("")
 		return discord.ErrNotRunning
 	case errors.Is(err, discordphone.ErrNoWindow):
 		// Until MixMusic's window shows again, which ends the wait

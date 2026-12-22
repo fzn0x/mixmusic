@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} در Discord",
   "discordLinePlaceholder": "هیچ",
   "discordLineReset": "بازنشانی",
+  "discordLinkFailed": "Discord حساب شما را پیوند نداد: {reason}",
   "discordListenOn": "گوش دادن در {service}",
   "discordListeningTo": "در حال گوش دادن به {name}",
   "discordMemberLine": "فهرست اعضا نشان می‌دهد",

@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} kwenye Discord",
   "discordLinePlaceholder": "hakuna kitu",
   "discordLineReset": "weka upya",
+  "discordLinkFailed": "Discord haikuunganisha akaunti yako: {reason}",
   "discordListenOn": "Sikiliza kwenye {service}",
   "discordListeningTo": "Unasikiliza {name}",
   "discordMemberLine": "Orodha ya wanachama inaonyesha",

@@ -1103,6 +1103,7 @@
   "discordLineLabel": "Discord ನಲ್ಲಿ {title}",
   "discordLinePlaceholder": "ಏನೂ ಇಲ್ಲ",
   "discordLineReset": "ಮರುಹೊಂದಿಸಿ",
+  "discordLinkFailed": "Discord ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಲಿಂಕ್ ಮಾಡಲಿಲ್ಲ: {reason}",
   "discordListenOn": "{service} ನಲ್ಲಿ ಆಲಿಸಿ",
   "discordListeningTo": "{name} ಆಲಿಸುತ್ತಿದ್ದಾರೆ",
   "discordMemberLine": "ಸದಸ್ಯರ ಪಟ್ಟಿ ತೋರಿಸುವುದು",

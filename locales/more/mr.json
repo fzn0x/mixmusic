@@ -1103,6 +1103,7 @@
   "discordLineLabel": "Discord वर {title}",
   "discordLinePlaceholder": "काहीही नाही",
   "discordLineReset": "रीसेट करा",
+  "discordLinkFailed": "Discord ने तुमचे खाते लिंक केले नाही: {reason}",
   "discordListenOn": "{service} वर ऐका",
   "discordListeningTo": "{name} ऐकत आहे",
   "discordMemberLine": "सदस्य यादी दाखवते",

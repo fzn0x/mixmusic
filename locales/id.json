@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} di Discord",
   "discordLinePlaceholder": "kosong",
   "discordLineReset": "atur ulang",
+  "discordLinkFailed": "Discord tidak menautkan akun Anda: {reason}",
   "discordListenOn": "Dengarkan di {service}",
   "discordListeningTo": "Mendengarkan {name}",
   "discordMemberLine": "Daftar anggota menampilkan",

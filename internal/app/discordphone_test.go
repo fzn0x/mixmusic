@@ -132,9 +132,14 @@ func (f *fakePhoneDiscord) got() []string {
 func onPhoneWithDiscord(t *testing.T, f *fakePhoneDiscord) {
 	t.Helper()
 	wasPhone, wasNew, wasBuilt, wasNow, wasEvery := onPhone, newPhoneDiscord, phoneDiscordBuilt, phoneNow, phoneEvery
+	wasAccount, wasLinks := newPhoneAccount, phoneLinks
 	t.Cleanup(func() {
 		onPhone, newPhoneDiscord, phoneDiscordBuilt, phoneNow, phoneEvery = wasPhone, wasNew, wasBuilt, wasNow, wasEvery
+		newPhoneAccount, phoneLinks = wasAccount, wasLinks
 	})
+	// Android's, whose status needs no linked account.
+	newPhoneAccount = func() (discordphone.Account, error) { return nil, errors.ErrUnsupported }
+	phoneLinks = func() phoneLinking { return phoneLinking{} }
 	phoneEvery = 0
 	phoneDiscordMissing.Store(false)
 	t.Cleanup(func() { phoneDiscordMissing.Store(false) })
@@ -1224,5 +1229,233 @@ func TestPhoneFileWords(t *testing.T) {
 		if a == nil || a.State != c.place || a.LargeText != c.badge {
 			t.Errorf("on a phone %v, a file shows %+v", c.phone, a)
 		}
+	}
+}
+
+// fakePhoneAccount is discordphone's Account on an iPhone or an iPad: the
+// build's application, the account linked, and what Link and Unlink do.
+type fakePhoneAccount struct {
+	mu     sync.Mutex
+	app    string
+	name   string
+	linkTo string // the account Link links
+	err    error  // what Link and Unlink return
+	calls  []string
+}
+
+func (f *fakePhoneAccount) App() (string, error) { return f.app, nil }
+
+func (f *fakePhoneAccount) Linked() (string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.calls = append(f.calls, "linked")
+	return f.name, nil
+}
+
+func (f *fakePhoneAccount) Link(context.Context) (string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.calls = append(f.calls, "link")
+	if f.err != nil {
+		return "", f.err
+	}
+	f.name = f.linkTo
+	return f.name, nil
+}
+
+func (f *fakePhoneAccount) Unlink(context.Context) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.calls = append(f.calls, "unlink")
+	if f.err != nil {
+		return f.err
+	}
+	f.name = ""
+	return nil
+}
+
+func (f *fakePhoneAccount) Close() error { return nil }
+
+// onIPhoneWithDiscord has the test run on an iPhone whose build has
+// discordphone's module, as f and a, whose status shows for a linked
+// account alone, as a's application (#1151). The account's name is read
+// afresh.
+func onIPhoneWithDiscord(t *testing.T, f *fakePhoneDiscord, a *fakePhoneAccount) {
+	t.Helper()
+	onPhoneWithDiscord(t, f)
+	newPhoneAccount = func() (discordphone.Account, error) { return a, nil }
+	phoneLinks = sync.OnceValue(probePhoneLinks)
+	forgetPhoneAccount()
+	t.Cleanup(forgetPhoneAccount)
+}
+
+// forgetPhoneAccount has the next PhoneDiscordAccount read the account
+// afresh.
+func forgetPhoneAccount() {
+	phoneAccount.mu.Lock()
+	defer phoneAccount.mu.Unlock()
+	phoneAccount.asked, phoneAccount.read, phoneAccount.name = false, false, ""
+	phoneAccount.gen++
+}
+
+// waitPhoneAccount waits for PhoneDiscordAccount to have read name.
+func waitPhoneAccount(t *testing.T, name string) {
+	t.Helper()
+	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(time.Millisecond) {
+		if got, read := PhoneDiscordAccount(); read && got == name {
+			return
+		}
+		if time.Now().After(deadline) {
+			got, read := PhoneDiscordAccount()
+			t.Fatalf("the linked account is %q, read %v, not %q", got, read, name)
+		}
+	}
+}
+
+// TestPhoneDiscordLinks shows an iPhone's or an iPad's Discord rows, with
+// the rows that link an account, only where its build has an application,
+// which it takes as it's built, and Android's without them (#1151).
+func TestPhoneDiscordLinks(t *testing.T) {
+	onIPhoneWithDiscord(t, &fakePhoneDiscord{}, &fakePhoneAccount{})
+	if PhoneDiscord() || PhoneDiscordLinks() {
+		t.Error("an iPhone's build without a Discord application shows Discord rows")
+	}
+	onIPhoneWithDiscord(t, &fakePhoneDiscord{}, &fakePhoneAccount{app: "234567890123456789"})
+	if !PhoneDiscord() || !PhoneDiscordLinks() {
+		t.Error("an iPhone's build with a Discord application shows no rows that link an account")
+	}
+	onPhoneWithDiscord(t, &fakePhoneDiscord{})
+	if !PhoneDiscord() || PhoneDiscordLinks() {
+		t.Errorf("Android shows its Discord rows %v, and rows that link an account %v", PhoneDiscord(), PhoneDiscordLinks())
+	}
+	onIPhoneWithDiscord(t, nil, &fakePhoneAccount{app: "234567890123456789"})
+	if PhoneDiscord() || PhoneDiscordLinks() {
+		t.Error("an iPhone's build without discordphone's Presence shows Discord rows")
+	}
+}
+
+// TestPhonePresenceBuildApp shows an iPhone's status as the application
+// its build links accounts to, whatever the application's ID in the
+// settings, which its URL scheme couldn't follow (#1151).
+func TestPhonePresenceBuildApp(t *testing.T) {
+	const built = "234567890123456789"
+	f := &fakePhoneDiscord{}
+	onIPhoneWithDiscord(t, f, &fakePhoneAccount{app: built, name: "ada"})
+	track := statusYouTube
+	p := &presence{}
+	p.update(phoneDesktop(nil), NowPlaying{Track: &track, Playing: true, PositionMs: 60_000})
+	waitPresence(t, p)
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if !reflect.DeepEqual(f.calls, []string{"set"}) || f.apps[0] != built {
+		t.Errorf("the module was called %q, as %q", f.calls, f.apps)
+	}
+}
+
+// TestPhonePresenceNotLinked leaves the module alone while no account is
+// linked on an iPhone, as it said, and forgets the name it knew: the
+// status shows at once once one is linked (#1151).
+func TestPhonePresenceNotLinked(t *testing.T) {
+	f := &fakePhoneDiscord{err: discordphone.ErrNotLinked}
+	a := &fakePhoneAccount{app: "234567890123456789", name: "ada", linkTo: "ada"}
+	onIPhoneWithDiscord(t, f, a)
+	waitPhoneAccount(t, "ada")
+	now := time.Now()
+	phoneNow = func() time.Time { return now }
+	track := statusYouTube
+	app := &App{}
+	report := func(i int) {
+		app.presence.update(phoneDesktop(nil), NowPlaying{Track: &track, Playing: true, PositionMs: 60_000 + 1000*i})
+		waitPresence(t, &app.presence)
+	}
+	for i := range 3 {
+		report(i)
+	}
+	app.presence.mu.Lock()
+	warned := app.presence.warned
+	app.presence.mu.Unlock()
+	if got := f.got(); !reflect.DeepEqual(got, []string{"set"}) || warned || PhoneDiscordMissing() {
+		t.Errorf("not linked, three reports called the module %q, warned %v, and tell the Discord app missing %v", got, warned, PhoneDiscordMissing())
+	}
+	if name, read := PhoneDiscordAccount(); name != "" || !read {
+		t.Errorf("not linked, the account is %q, read %v", name, read)
+	}
+
+	f.mu.Lock()
+	f.err = nil
+	f.mu.Unlock()
+	name, err := (&Accounts{a: app}).LinkDiscord(context.Background())
+	if err != nil || name != "ada" {
+		t.Fatalf("LinkDiscord() = %q, %v", name, err)
+	}
+	f.waitCalls(t, "set", "set")
+	waitPresence(t, &app.presence)
+	if got, read := PhoneDiscordAccount(); got != "ada" || !read {
+		t.Errorf("linked, the account is %q, read %v", got, read)
+	}
+}
+
+// TestLinkDiscord keeps the name of the account linked, tells a page the
+// user closed apart, and words a link Discord refused with Discord's words
+// (#1151).
+func TestLinkDiscord(t *testing.T) {
+	a := &fakePhoneAccount{app: "234567890123456789", linkTo: "ada"}
+	onIPhoneWithDiscord(t, &fakePhoneDiscord{}, a)
+	waitPhoneAccount(t, "")
+	s := &Accounts{a: &App{}}
+
+	a.err = discordphone.ErrCanceled
+	if _, err := s.LinkDiscord(context.Background()); !errors.Is(err, ErrDiscordLinkCanceled) {
+		t.Errorf("a closed page links with %v", err)
+	}
+	a.err = errors.New(`{"error": "invalid_client"}`)
+	_, err := s.LinkDiscord(context.Background())
+	if err == nil || ErrorWords(err) != `Discord didn't link your account: {"error": "invalid_client"}` {
+		t.Errorf("a link Discord refused says %q", ErrorWords(err))
+	}
+	if name, _ := PhoneDiscordAccount(); name != "" {
+		t.Errorf("after failures, the account is %q", name)
+	}
+
+	a.err = nil
+	if name, err := s.LinkDiscord(context.Background()); err != nil || name != "ada" {
+		t.Fatalf("LinkDiscord() = %q, %v", name, err)
+	}
+	if name, read := PhoneDiscordAccount(); name != "ada" || !read {
+		t.Errorf("linked, the account is %q, read %v", name, read)
+	}
+	if err := s.UnlinkDiscord(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if name, read := PhoneDiscordAccount(); name != "" || !read {
+		t.Errorf("unlinked, the account is %q, read %v", name, read)
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if !reflect.DeepEqual(a.calls, []string{"linked", "link", "link", "link", "unlink"}) {
+		t.Errorf("the module was called %q", a.calls)
+	}
+}
+
+// TestPhoneAccountReadLate keeps the account a link named over a read of
+// the Keychain that started before it and ends after: the read is stale
+// (#1151).
+func TestPhoneAccountReadLate(t *testing.T) {
+	onIPhoneWithDiscord(t, &fakePhoneDiscord{}, &fakePhoneAccount{app: "234567890123456789"})
+	phoneAccount.mu.Lock()
+	phoneAccount.asked = true // no read of its own
+	gen := phoneAccount.gen
+	phoneAccount.mu.Unlock()
+	setPhoneAccount("ada")
+	keepPhoneAccount("", gen)
+	if name, read := PhoneDiscordAccount(); name != "ada" || !read {
+		t.Errorf("a late read left the account %q, read %v", name, read)
+	}
+	phoneAccount.mu.Lock()
+	gen = phoneAccount.gen
+	phoneAccount.mu.Unlock()
+	keepPhoneAccount("", gen)
+	if name, _ := PhoneDiscordAccount(); name != "" {
+		t.Errorf("a read after the link left the account %q", name)
 	}
 }

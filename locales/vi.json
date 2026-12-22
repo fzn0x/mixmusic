@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} trên Discord",
   "discordLinePlaceholder": "không có gì",
   "discordLineReset": "đặt lại",
+  "discordLinkFailed": "Discord chưa liên kết tài khoản của bạn: {reason}",
   "discordListenOn": "Nghe trên {service}",
   "discordListeningTo": "Đang nghe {name}",
   "discordMemberLine": "Danh sách thành viên hiển thị",

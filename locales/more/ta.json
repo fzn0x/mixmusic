@@ -1103,6 +1103,7 @@
   "discordLineLabel": "Discord-இல் {title}",
   "discordLinePlaceholder": "எதுவுமில்லை",
   "discordLineReset": "மீட்டமை",
+  "discordLinkFailed": "Discord உங்கள் கணக்கை இணைக்கவில்லை: {reason}",
   "discordListenOn": "{service}-இல் கேள்",
   "discordListeningTo": "{name} கேட்கிறார்",
   "discordMemberLine": "உறுப்பினர் பட்டியல் காட்டுவது",

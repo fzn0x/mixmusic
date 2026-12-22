@@ -1103,6 +1103,7 @@
   "discordLineLabel": "Discordの{title}",
   "discordLinePlaceholder": "なし",
   "discordLineReset": "リセット",
+  "discordLinkFailed": "Discordはアカウントを連携しませんでした：{reason}",
   "discordListenOn": "{service}で聴く",
   "discordListeningTo": "{name}を再生中",
   "discordMemberLine": "メンバーリストの表示内容",

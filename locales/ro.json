@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} pe Discord",
   "discordLinePlaceholder": "nimic",
   "discordLineReset": "resetează",
+  "discordLinkFailed": "Discord nu ți-a conectat contul: {reason}",
   "discordListenOn": "Ascultă pe {service}",
   "discordListeningTo": "Ascultă {name}",
   "discordMemberLine": "Lista de membri arată",

@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} ב-Discord",
   "discordLinePlaceholder": "כלום",
   "discordLineReset": "איפוס",
+  "discordLinkFailed": "Discord לא קישר את החשבון שלך: {reason}",
   "discordListenOn": "האזנה ב-{service}",
   "discordListeningTo": "מאזין ל-{name}",
   "discordMemberLine": "רשימת החברים מציגה",

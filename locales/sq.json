@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} në Discord",
   "discordLinePlaceholder": "asgjë",
   "discordLineReset": "rivendos",
+  "discordLinkFailed": "Discord nuk e lidhi llogarinë tuaj: {reason}",
   "discordListenOn": "Dëgjojeni në {service}",
   "discordListeningTo": "Po dëgjoni {name}",
   "discordMemberLine": "Lista e anëtarëve shfaq",

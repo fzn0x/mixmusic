@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} в Discord",
   "discordLinePlaceholder": "ничего",
   "discordLineReset": "сбросить",
+  "discordLinkFailed": "Discord не привязал ваш аккаунт: {reason}",
   "discordListenOn": "Слушать в {service}",
   "discordListeningTo": "Слушает {name}",
   "discordMemberLine": "В списке участников показывать",

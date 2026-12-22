@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} በDiscord ላይ",
   "discordLinePlaceholder": "ምንም",
   "discordLineReset": "ዳግም አስጀምር",
+  "discordLinkFailed": "Discord መለያዎን አላገናኘም፦ {reason}",
   "discordListenOn": "በ{service} ላይ አዳምጥ",
   "discordListeningTo": "{name} እያዳመጡ",
   "discordMemberLine": "የአባላት ዝርዝር የሚያሳየው",

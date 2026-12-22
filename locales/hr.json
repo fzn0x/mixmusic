@@ -1103,6 +1103,7 @@
   "discordLineLabel": "{title} na Discordu",
   "discordLinePlaceholder": "ništa",
   "discordLineReset": "vrati",
+  "discordLinkFailed": "Discord nije povezao vaš račun: {reason}",
   "discordListenOn": "Slušaj na usluzi {service}",
   "discordListeningTo": "Sluša: {name}",
   "discordMemberLine": "Popis članova prikazuje",

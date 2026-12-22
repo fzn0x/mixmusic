@@ -100,6 +100,16 @@ func (p *presence) update(d settings.Desktop, np NowPlaying) {
 	p.updateLocked(d, np)
 }
 
+// presenceApp is the Discord application the status shows as: d's, or on
+// an iPhone or an iPad the build's own, which the user's account is linked
+// to (#1151).
+func presenceApp(d settings.Desktop) string {
+	if id := phoneBuildApp(); id != "" {
+		return id
+	}
+	return d.DiscordApp()
+}
+
 // presenceReport is a report that came while a call was in flight.
 type presenceReport struct {
 	d  settings.Desktop
@@ -122,7 +132,7 @@ func (p *presence) updateLocked(d settings.Desktop, np NowPlaying) {
 	// The newest report wins over one that waits for the call in flight.
 	p.pending = nil
 	p.last = &presenceReport{d: d, np: np, at: time.Now()}
-	appID := d.DiscordApp()
+	appID := presenceApp(d)
 	// A phone without discordphone's module, and a TV, tell Discord
 	// nothing (#1151).
 	if !d.DiscordPresence || appID == "" || (onPhone && (p.tv || !PhoneDiscord())) {

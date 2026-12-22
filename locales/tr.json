@@ -1103,6 +1103,7 @@
   "discordLineLabel": "Discord'da {title}",
   "discordLinePlaceholder": "hiçbir şey",
   "discordLineReset": "sıfırla",
+  "discordLinkFailed": "Discord hesabınızı bağlamadı: {reason}",
   "discordListenOn": "{service} üzerinde dinle",
   "discordListeningTo": "{name} dinliyor",
   "discordMemberLine": "Üye listesinde gösterilen",

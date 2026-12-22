@@ -1105,6 +1105,7 @@
   "discordLineLabel": "Discord 上的{title}",
   "discordLinePlaceholder": "无",
   "discordLineReset": "重置",
+  "discordLinkFailed": "Discord 未关联你的账号：{reason}",
   "discordListenOn": "在 {service} 上收听",
   "discordListeningTo": "正在收听 {name}",
   "discordMemberLine": "成员列表显示",

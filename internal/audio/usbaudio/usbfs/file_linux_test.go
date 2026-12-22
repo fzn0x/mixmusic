@@ -12,8 +12,8 @@ import (
 
 // TestOpenNotUSB opens a Device on /dev/null, whose ioctls all answer
 // ENOTTY: what usbfs's own would be is for a phone and a DAC to tell, but
-// the calls reach the kernel and come back, and the URBs' memory is
-// mapped, page-aligned, and unmapped at Close.
+// each of the package's ioctls reaches the kernel and comes back, and the
+// URBs' memory is mapped, page-aligned, and unmapped at Close.
 func TestOpenNotUSB(t *testing.T) {
 	null, err := os.OpenFile(os.DevNull, os.O_RDWR, 0)
 	if err != nil {
@@ -38,6 +38,19 @@ func TestOpenNotUSB(t *testing.T) {
 	}
 	if err := d.Claim(1); !errors.Is(err, ENOTTY) {
 		t.Errorf("Claim: %v; want ENOTTY", err)
+	}
+	if err := d.Release(1); !errors.Is(err, ENOTTY) {
+		t.Errorf("Release: %v; want ENOTTY", err)
+	}
+	// Nothing is in flight, so the Device makes none of these: the file
+	// makes them itself.
+	k := file(null.Fd())
+	_, reapNow := k.reap(false)
+	_, reapWait := k.reap(true)
+	for name, e := range map[string]Errno{"DISCARDURB": k.discard(d.urbAt(0)), "REAPURBNDELAY": reapNow, "REAPURB": reapWait} {
+		if e != ENOTTY {
+			t.Errorf("%s: %v; want ENOTTY", name, e)
+		}
 	}
 	if _, err := d.Speed(); !errors.Is(err, errors.ErrUnsupported) {
 		t.Errorf("Speed: %v; want ErrUnsupported", err)

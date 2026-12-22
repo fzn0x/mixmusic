@@ -125,6 +125,8 @@ jobs:
       - name: The pre-release
         run: |
           set -euo pipefail
+          # Obtainium reads a nightly's version from its title (#1466): keep it
+          # "Nightly " and something new with each build.
           title="Nightly $(date -u +%Y-%m-%d) ${SHA:0:7}"
           if rel="$(gh api "repos/$GH_REPO/releases/tags/nightly" 2> err.txt)"; then
             :
@@ -169,4 +171,6 @@ jobs:
           assets | while read -r a name; do
             [ -e "nightly/$name" ] || gh api -X DELETE "repos/$GH_REPO/releases/assets/$a"
           done
+          # The title changes last, once the files are in place, so a new
+          # version is never seen with the old files.
           gh release edit nightly --title "$title" --notes-file notes.md --prerelease --latest=false

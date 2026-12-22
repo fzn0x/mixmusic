@@ -98,6 +98,17 @@ jobs:
       - name: Build the ASIO tests for Windows on Arm
         if: env.CHECKS == 'full' && runner.os == 'Linux'
         run: GOOS=windows GOARCH=arm64 go test -c -o "$RUNNER_TEMP/asio-arm64.test.exe" ./internal/audio/asio/
+      # MixMusic's own USB audio driver (#1209) reaches the kernel through
+      # usbfs with each chip's own struct layouts and ioctl numbers, which
+      # fail its build where they're wrong. The runners are x64, and the
+      # Android job builds only what the app imports: vet it for the phones'
+      # other chips, as Linux and as Android.
+      - name: Vet the USB audio driver for each phone's chip
+        if: env.CHECKS == 'full' && runner.os == 'Linux'
+        run: |
+          GOOS=linux GOARCH=arm64 go vet ./internal/audio/usbaudio/...
+          GOOS=linux GOARCH=arm go vet ./internal/audio/usbaudio/...
+          GOOS=android GOARCH=arm64 go vet ./internal/audio/usbaudio/...
       # The Opus decoder's conformance test decodes the test vectors of RFC
       # 8251. They never change: download them once, and check them.
       - name: Cache the Opus test vectors

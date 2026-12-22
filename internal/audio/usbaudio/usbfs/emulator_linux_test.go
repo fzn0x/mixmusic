@@ -714,6 +714,67 @@ func TestEmulatorDAC(t *testing.T) {
 			t.Errorf("given back streaming interface first, the playback PCM came back in %d rounds of %d, and after the last: %v", back[0], emuRounds, c)
 		}
 	})
+
+	// The DAC's own volume (#1492): as found, its range, whether Try moves
+	// it, a level set, read back and restored; then, once the kernel's
+	// driver had the DAC again, the levels it left. It only reports.
+	t.Run("volume", func(t *testing.T) {
+		need(t)
+		vs := dac.fn.Volumes(dac.alt)
+		if len(vs) == 0 {
+			emuResult(t, "volumes", "none on the way to an output")
+			return
+		}
+		h := dac.take(t, emuTiny)
+		do := emuControl(h.d)
+		for _, v := range vs {
+			name := fmt.Sprintf("unit %d", v.Unit)
+			emuResult(t, name, "UAC%d, interface %d, channels %v, mutes %v", int(v.Version), v.Interface, v.Channels, v.Mutes)
+			had, hadErr := v.Levels(do)
+			emuResult(t, name+" levels as found", "%s", levels(had, hadErr))
+			if len(v.Mutes) > 0 {
+				m, err := v.Muted(do)
+				emuResult(t, name+" muted as found", "%v: %s", m, okOr(err))
+			}
+			r, err := v.Range(do)
+			if err != nil {
+				emuResult(t, name+" range", "%v", err)
+				continue
+			}
+			emuResult(t, name+" range", "%s", levelRange(r))
+			emuResult(t, name+" Try", "%s", okOr(v.Try(do, r)))
+			if hadErr != nil {
+				continue
+			}
+			want := r.At(-20)
+			setErr := v.SetLevel(do, want)
+			got, err := v.Levels(do)
+			restoreErr := v.SetLevels(do, had)
+			after, afterErr := v.Levels(do)
+			emuResult(t, name+" set", "%.2f dB: %s, reads %s; restored: %s, reads %s",
+				want.DB(), okOr(setErr), levels(got, err), okOr(restoreErr), levels(after, afterErr))
+		}
+		steps := h.giveBack(t, dac.streamingFirst())
+		c, waited := dac.waitCard(true)
+		emuResult(t, "given back", "%s; %v after %v; drivers %s", steps, c, waited, dac.drivers())
+
+		// What the kernel's driver, or Android, set the DAC's volume to,
+		// once it had the DAC again.
+		h = dac.take(t, emuTiny)
+		do = emuControl(h.d)
+		for _, v := range vs {
+			name := fmt.Sprintf("unit %d", v.Unit)
+			l, err := v.Levels(do)
+			emuResult(t, name+" levels after the kernel had it", "%s", levels(l, err))
+			if len(v.Mutes) > 0 {
+				m, err := v.Muted(do)
+				emuResult(t, name+" muted after the kernel had it", "%v: %s", m, okOr(err))
+			}
+		}
+		steps = h.giveBack(t, dac.streamingFirst())
+		c, waited = dac.waitCard(true)
+		emuResult(t, "given back again", "%s; %v after %v; drivers %s", steps, c, waited, dac.drivers())
+	})
 }
 
 // okOr returns "ok", or err's text.
@@ -756,4 +817,29 @@ func syncName(s usbaudio.Sync) string {
 		return "synchronous"
 	}
 	return "of no sync"
+}
+
+// levels returns a volume's levels, in dB, or err.
+func levels(ls []usbaudio.Level, err error) string {
+	if err != nil {
+		return err.Error()
+	}
+	var out []string
+	for _, l := range ls {
+		if l == usbaudio.Silence {
+			out = append(out, "silence")
+			continue
+		}
+		out = append(out, fmt.Sprintf("%.2f dB", l.DB()))
+	}
+	return "[" + strings.Join(out, ", ") + "]"
+}
+
+// levelRange returns a volume's range, in dB.
+func levelRange(r usbaudio.LevelRange) string {
+	var out []string
+	for _, s := range r {
+		out = append(out, fmt.Sprintf("%.2f to %.2f dB in steps of %.2f dB", s.Min.DB(), s.Max.DB(), float64(s.Res)/256))
+	}
+	return strings.Join(out, ", ")
 }

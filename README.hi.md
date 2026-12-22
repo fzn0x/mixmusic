@@ -42,6 +42,22 @@
 
 <p align="center"><sub>Android होम के साथ डेस्कटॉप अभी चल रहा है, शब्द-दर-शब्द lyrics, romaji, अनुवाद और लहराती प्रोग्रेस बार के साथ (डेमो प्रोफ़ाइल)।</sub></p>
 
+## विषय-सूची
+
+- [MixMusic क्यों](#mixmusic-क्यों)
+- [तुलना](#तुलना)
+- [एक नज़र](#एक-नज़र)
+- [इंस्टॉल करें](#इंस्टॉल-करें)
+- [समुदाय](#समुदाय)
+  - [थीम बनाएँ](#थीम-बनाएँ)
+  - [प्लगइन बनाएँ](#प्लगइन-बनाएँ)
+  - [इसे साझा करें](#इसे-साझा-करें)
+- [श्रेय](#श्रेय)
+- [योगदान करें](#योगदान-करें)
+- [लाइसेंस](#लाइसेंस)
+- [स्टार इतिहास](#स्टार-इतिहास)
+- [योगदानकर्ता](#योगदानकर्ता)
+
 ## MixMusic क्यों
 
 अगर आपका संगीत YouTube Music और Spotify में बँटा है, तो आमतौर पर आपको दो ऐप चाहिए होते हैं, जिनमें दो सर्च, दो क्यू और दो लाइब्रेरी होती हैं। MixMusic दोनों सेवाओं को एक ही नेटिव प्लेयर में ले आता है, आपकी लोकल फ़ाइलों, सेल्फ-होस्ट किए गए सर्वर और रेडियो के साथ।
@@ -96,7 +112,27 @@
 
 ## इंस्टॉल करें
 
-[नवीनतम रिलीज़](https://github.com/fzn0x/mixmusic/releases/latest) से अपने सिस्टम के लिए फ़ाइल डाउनलोड करें।
+[नवीनतम रिलीज़](https://github.com/fzn0x/mixmusic/releases/latest) से अपने सिस्टम के लिए फ़ाइल डाउनलोड करें। कौन-सी फ़ाइल चुनें, यह [Getting started](docs/getting-started.md) (अंग्रेज़ी में) बताता है।
+
+पैकेज मैनेजर भी इसे इंस्टॉल कर सकता है और अपडेट रख सकता है:
+
+- **macOS**, Apple silicon या Intel पर, [Homebrew](https://brew.sh) से:
+
+  ```sh
+  brew install --cask fzn0x/tap/mixmusic
+  ```
+
+- **Linux**, x86_64 या arm64 पर, flakes चालू किए हुए [Nix](https://nixos.org) से। Nix, MixMusic को main के सबसे नए सोर्स से बनाता है, जो नवीनतम रिलीज़ से आगे है, और `nix profile upgrade` main के साथ चलता है। `nix run github:fzn0x/mixmusic` इसे इंस्टॉल किए बिना चलाता है।
+
+  ```sh
+  nix profile install github:fzn0x/mixmusic
+  ```
+
+- **Android**, [Obtainium](https://github.com/ImranR98/Obtainium) से, जो रिलीज़ के APK और उनके अपडेट इंस्टॉल करता है। **Add app** चुनें, App source URL में `https://github.com/fzn0x/mixmusic` डालें, और **Filter links by regex** में नीचे की पंक्ति लिखें। फिर Obtainium आपके फ़ोन की चिप वाला APK चुनता है और TV वाले APK छोड़ देता है।
+
+  ```text
+  -android-(arm64-v8a|armeabi-v7a|x86_64)\.apk$
+  ```
 
 ## समुदाय
 

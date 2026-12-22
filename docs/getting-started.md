@@ -17,9 +17,19 @@ Download the file for your system from the
   ```
 
 - **Windows 10 and 11**, on x64 or Arm: the installer, `mixmusic-<version>-windows-<arch>-setup.exe`, or the portable zip, `mixmusic-<version>-windows-<arch>-portable.zip`, which you unpack anywhere and start with `MixMusic.exe`. When MixMusic runs from the install folder, the installer, and the uninstaller, asks "MixMusic is running. Close it to continue?": **OK** asks its windows to close and, after 10 seconds, stops what still runs, as a copy hidden in the tray; **Cancel** stops the install. If one still won't stop, it says "MixMusic is still running. Quit it, then try again." and quits. A silent install, with `/S`, closes MixMusic without asking. MixMusic's own updates don't run the installer: they replace its files while it runs, and the new version starts when MixMusic restarts.
-- **Linux**, on x64 or Arm64: the `.deb` for Debian, Ubuntu and their derivatives, the `.rpm` for Fedora and openSUSE, the AppImage for any Linux (make it executable with `chmod +x`, then open it), the Flatpak for any Linux, or the `.tar.gz` archive with its `install.sh`, which installs MixMusic in your home folder.
+- **Linux**, on x64 or Arm64: the `.deb` for Debian, Ubuntu and their derivatives, the `.rpm` for Fedora and openSUSE, the AppImage for any Linux (make it executable with `chmod +x`, then open it), the Flatpak for any Linux, or the `.tar.gz` archive with its `install.sh`, which installs MixMusic in your home folder. Or let [Nix](https://nixos.org), with its flakes turned on, build it from the newest source on main, which is ahead of the latest release; `nix profile upgrade` follows main, and `nix run github:fzn0x/mixmusic` starts it without installing it:
+
+  ```sh
+  nix profile install github:fzn0x/mixmusic
+  ```
+
 - **Android TV and Google TV**: `mixmusic-<version>-android-tv.apk`, for every chip, or the smaller APK of the TV's chip: `-armeabi-v7a.apk` for most TV boxes and sticks. Install it with a file manager that installs apps; MixMusic then shows on the TV's home screen. The remote's arrows move through MixMusic, and its OK presses what they reach.
-- **Android 8 and later**, phones and tablets: the APK of your device's chip, `mixmusic-<version>-android-arm64-v8a.apk` for nearly every phone and tablet since 2017, `-armeabi-v7a.apk` for older and low-cost ones, `-x86_64.apk` for Chromebooks. Each is about 70 MB, and takes as much on the device. `mixmusic-<version>-android.apk` works on every chip, but is larger, as it holds all three chips' code. Open the APK on the device, and let your browser install apps when Android asks.
+- **Android 8 and later**, phones and tablets: the APK of your device's chip, `mixmusic-<version>-android-arm64-v8a.apk` for nearly every phone and tablet since 2017, `-armeabi-v7a.apk` for older and low-cost ones, `-x86_64.apk` for Chromebooks. Each is about 70 MB, and takes as much on the device. `mixmusic-<version>-android.apk` works on every chip, but is larger, as it holds all three chips' code. Open the APK on the device, and let your browser install apps when Android asks. Or let [Obtainium](https://github.com/ImranR98/Obtainium) install the release's APK and its updates: choose **Add app**, enter `https://github.com/fzn0x/mixmusic` as the App source URL, and set **Filter links by regex** to the line below. Obtainium then picks the APK of your device's chip, and leaves the TV's out:
+
+  ```text
+  -android-(arm64-v8a|armeabi-v7a|x86_64)\.apk$
+  ```
+
 - **iPhone and iPad**, iOS and iPadOS 17 and later: no download yet. On a Mac with Xcode, you [build MixMusic](architecture/phones.md) for your own device, with a free Apple ID.
 
 `<arch>` is `amd64` for x64 and `arm64` for Arm. Each release lists `SHA256SUMS` to check the downloads with, and files you don't need, which installed copies update from. Every download is on the [latest release](https://github.com/fzn0x/mixmusic/releases/latest).

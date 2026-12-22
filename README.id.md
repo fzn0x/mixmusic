@@ -42,6 +42,22 @@
 
 <p align="center"><sub>Beranda Android berdampingan dengan Sedang Diputar desktop, dengan lirik kata demi kata, romaji, terjemahan, dan bilah progres bergelombang (profil demo).</sub></p>
 
+## Daftar isi
+
+- [Mengapa MixMusic](#mengapa-mixmusic)
+- [Perbandingan](#perbandingan)
+- [Sekilas tampilan](#sekilas-tampilan)
+- [Pemasangan](#pemasangan)
+- [Komunitas](#komunitas)
+  - [Membuat tema](#membuat-tema)
+  - [Membuat plugin](#membuat-plugin)
+  - [Bagikan](#bagikan)
+- [Kredit](#kredit)
+- [Berkontribusi](#berkontribusi)
+- [Lisensi](#lisensi)
+- [Riwayat Bintang](#riwayat-bintang)
+- [Kontributor](#kontributor)
+
 ## Mengapa MixMusic
 
 Jika musik Anda terbagi antara YouTube Music dan Spotify, biasanya Anda perlu dua aplikasi, dengan dua pencarian, dua antrean, dan dua pustaka. MixMusic menyatukan kedua layanan itu dalam satu pemutar native, bersama file lokal, server self-hosted, dan radio Anda.
@@ -96,7 +112,27 @@ Jika musik Anda terbagi antara YouTube Music dan Spotify, biasanya Anda perlu du
 
 ## Pemasangan
 
-Unduh file untuk sistem Anda dari [rilis terbaru](https://github.com/fzn0x/mixmusic/releases/latest).
+Unduh file untuk sistem Anda dari [rilis terbaru](https://github.com/fzn0x/mixmusic/releases/latest). [Getting started](docs/getting-started.md) (dalam bahasa Inggris) menjelaskan file mana yang dipilih.
+
+Pengelola paket juga bisa memasangnya dan menjaganya tetap terbaru:
+
+- **macOS**, Apple silicon atau Intel, dengan [Homebrew](https://brew.sh):
+
+  ```sh
+  brew install --cask fzn0x/tap/mixmusic
+  ```
+
+- **Linux**, x86_64 atau arm64, dengan [Nix](https://nixos.org) yang flakes-nya aktif. Nix membangun MixMusic dari kode sumber terbaru di main, yang lebih baru dari rilis terbaru, dan `nix profile upgrade` mengikuti main. `nix run github:fzn0x/mixmusic` menjalankannya tanpa memasangnya.
+
+  ```sh
+  nix profile install github:fzn0x/mixmusic
+  ```
+
+- **Android**, dengan [Obtainium](https://github.com/ImranR98/Obtainium), yang memasang APK dari rilis beserta pembaruannya. Pilih **Add app**, isi App source URL dengan `https://github.com/fzn0x/mixmusic`, lalu isi **Filter links by regex** dengan baris di bawah. Obtainium lalu memilih APK untuk chip ponsel Anda dan melewatkan APK untuk TV.
+
+  ```text
+  -android-(arm64-v8a|armeabi-v7a|x86_64)\.apk$
+  ```
 
 ## Komunitas
 

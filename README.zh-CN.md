@@ -42,6 +42,22 @@
 
 <p align="center"><sub>Android 主页与桌面端正在播放页面并排，带逐字歌词、罗马音、翻译和波浪进度条（演示配置）。</sub></p>
 
+## 目录
+
+- [为什么选择 MixMusic](#为什么选择-mixmusic)
+- [对比](#对比)
+- [界面一览](#界面一览)
+- [安装](#安装)
+- [社区](#社区)
+  - [制作主题](#制作主题)
+  - [制作插件](#制作插件)
+  - [分享作品](#分享作品)
+- [致谢](#致谢)
+- [参与贡献](#参与贡献)
+- [许可证](#许可证)
+- [星标历史](#星标历史)
+- [贡献者](#贡献者)
+
 ## 为什么选择 MixMusic
 
 如果你的音乐分散在 YouTube Music 和 Spotify 两边，通常就得用两个应用，也就有两处搜索、两个播放队列和两个音乐库。MixMusic 把这两个服务连同你的本地文件、自托管服务器和电台放进同一个原生播放器里。
@@ -96,7 +112,27 @@
 
 ## 安装
 
-从[最新版本](https://github.com/fzn0x/mixmusic/releases/latest)下载适合你系统的文件。
+从[最新版本](https://github.com/fzn0x/mixmusic/releases/latest)下载适合你系统的文件。[Getting started](docs/getting-started.md)（英文）说明该选哪个文件。
+
+也可以用包管理器安装，并保持更新：
+
+- **macOS**（Apple 芯片或 Intel），使用 [Homebrew](https://brew.sh)：
+
+  ```sh
+  brew install --cask fzn0x/tap/mixmusic
+  ```
+
+- **Linux**（x86_64 或 arm64），使用开启了 flakes 的 [Nix](https://nixos.org)。Nix 从 main 分支最新的源代码构建 MixMusic，比最新版本更新，`nix profile upgrade` 也会跟随 main。`nix run github:fzn0x/mixmusic` 无需安装即可启动。
+
+  ```sh
+  nix profile install github:fzn0x/mixmusic
+  ```
+
+- **Android**，使用 [Obtainium](https://github.com/ImranR98/Obtainium)，它会安装各版本的 APK 及其更新。选择 **Add app**，在 App source URL 中填入 `https://github.com/fzn0x/mixmusic`，并把 **Filter links by regex** 设为下面这一行。Obtainium 随后会选出适合你手机芯片的 APK，并排除电视版。
+
+  ```text
+  -android-(arm64-v8a|armeabi-v7a|x86_64)\.apk$
+  ```
 
 ## 社区
 

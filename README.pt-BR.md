@@ -42,6 +42,22 @@
 
 <p align="center"><sub>Início do Android ao lado do Tocando agora no desktop com letras palavra por palavra, romaji, tradução e uma barra de progresso ondulada (perfil de demonstração).</sub></p>
 
+## Sumário
+
+- [Por que o MixMusic](#por-que-o-mixmusic)
+- [Comparação](#comparação)
+- [Uma olhada](#uma-olhada)
+- [Instalação](#instalação)
+- [Comunidade](#comunidade)
+  - [Crie um tema](#crie-um-tema)
+  - [Crie um plugin](#crie-um-plugin)
+  - [Compartilhe](#compartilhe)
+- [Créditos](#créditos)
+- [Contribuindo](#contribuindo)
+- [Licença](#licença)
+- [Histórico de estrelas](#histórico-de-estrelas)
+- [Contribuidores](#contribuidores)
+
 ## Por que o MixMusic
 
 Se a sua música está dividida entre o YouTube Music e o Spotify, você costuma precisar de dois apps, com duas buscas, duas filas e duas bibliotecas. O MixMusic reúne os dois serviços em um só player nativo, junto com seus arquivos locais, servidores auto-hospedados e rádio.
@@ -96,7 +112,27 @@ Se a sua música está dividida entre o YouTube Music e o Spotify, você costuma
 
 ## Instalação
 
-Baixe o arquivo para o seu sistema na [última versão](https://github.com/fzn0x/mixmusic/releases/latest).
+Baixe o arquivo para o seu sistema na [última versão](https://github.com/fzn0x/mixmusic/releases/latest). O guia [Getting started](docs/getting-started.md) (em inglês) diz qual arquivo escolher.
+
+Um gerenciador de pacotes também pode instalá-lo e mantê-lo atualizado:
+
+- **macOS**, Apple silicon ou Intel, com o [Homebrew](https://brew.sh):
+
+  ```sh
+  brew install --cask fzn0x/tap/mixmusic
+  ```
+
+- **Linux**, x86_64 ou arm64, com o [Nix](https://nixos.org) e os flakes ativados. O Nix compila o MixMusic a partir do código mais novo da main, à frente da última versão, e `nix profile upgrade` acompanha a main. `nix run github:fzn0x/mixmusic` o abre sem instalar.
+
+  ```sh
+  nix profile install github:fzn0x/mixmusic
+  ```
+
+- **Android**, com o [Obtainium](https://github.com/ImranR98/Obtainium), que instala os APKs das versões e as atualizações deles. Escolha **Add app**, informe `https://github.com/fzn0x/mixmusic` como App source URL e defina **Filter links by regex** como a linha abaixo. O Obtainium então escolhe o APK do chip do seu celular e deixa de fora os da TV.
+
+  ```text
+  -android-(arm64-v8a|armeabi-v7a|x86_64)\.apk$
+  ```
 
 ## Comunidade
 

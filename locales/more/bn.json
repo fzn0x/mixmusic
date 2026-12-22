@@ -10,6 +10,7 @@
   "aboutNoLogs": "MixMusic এখানে কোনো লগ রাখে না",
   "aboutNoticeAac": "SharpJaad, যা AAC অডিও ডিকোড করে",
   "aboutNoticeAsio": "Steinberg-এর ASIO® SDK, Windows-এ ASIO ড্রাইভারের মাধ্যমে বাজানোর জন্য",
+  "aboutNoticeDiscord": "Discord-এর Social SDK, যা এই ডিভাইস থেকে কী বাজছে তা Discord-এ দেখায়",
   "aboutNoticeIpadic": "IPA অভিধান (mecab-ipadic), যা রোমাজি প্রথমবার চালু করলে ডাউনলোড হয়",
   "aboutNoticeKagome": "kagome, যা জাপানি লিরিক্সের কাঞ্জি পড়ে রোমাজি বানায়",
   "aboutNoticeMaterialColor": "Material Color Utilities, যা Material থিমগুলোর রং তৈরি করে",

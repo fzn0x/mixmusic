@@ -10,6 +10,7 @@
   "aboutNoLogs": "이 MixMusic은 로그를 보관하지 않습니다",
   "aboutNoticeAac": "SharpJaad, AAC 오디오를 디코딩합니다",
   "aboutNoticeAsio": "Steinberg의 ASIO® SDK, Windows에서 ASIO 드라이버로 재생하기 위한 것",
+  "aboutNoticeDiscord": "Discord의 Social SDK, 이 기기에서 재생 중인 항목을 Discord에 표시합니다",
   "aboutNoticeIpadic": "IPA 사전(mecab-ipadic), 로마지를 처음 켤 때 다운로드합니다",
   "aboutNoticeKagome": "kagome, 일본어 가사의 한자를 읽어 로마자로 바꿉니다",
   "aboutNoticeMaterialColor": "Material Color Utilities, Material 테마의 색을 만듭니다",

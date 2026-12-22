@@ -10,6 +10,7 @@
   "aboutNoLogs": "MixMusic ei pea siin logi",
   "aboutNoticeAac": "SharpJaad, mis dekodeerib AAC-heli",
   "aboutNoticeAsio": "Steinbergi ASIO® SDK, ASIO draiverite kaudu esitamiseks Windowsis",
+  "aboutNoticeDiscord": "Discordi Social SDK, mis näitab Discordis, mida selles seadmes mängitakse",
   "aboutNoticeIpadic": "IPA sõnastik (mecab-ipadic), mille romaji esimesel sisselülitamisel alla laadib",
   "aboutNoticeKagome": "kagome, mis loeb jaapani laulusõnade kanji märke romaji jaoks",
   "aboutNoticeMaterialColor": "Material Color Utilities, mis loob Materiali teemade värvid",

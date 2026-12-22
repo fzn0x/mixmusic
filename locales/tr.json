@@ -10,6 +10,7 @@
   "aboutNoLogs": "MixMusic burada günlük tutmuyor",
   "aboutNoticeAac": "SharpJaad, AAC sesinin kodunu çözer",
   "aboutNoticeAsio": "Steinberg'in ASIO® SDK'sı, Windows'ta ASIO sürücüleri üzerinden çalmak için",
+  "aboutNoticeDiscord": "Discord'un Social SDK'sı, bu cihazda çalanı Discord'da gösterir",
   "aboutNoticeIpadic": "IPA sözlüğü (mecab-ipadic), romaji ilk açıldığında bunu indirir",
   "aboutNoticeKagome": "kagome, Japonca şarkı sözlerinin kanjilerini romaji için okur",
   "aboutNoticeMaterialColor": "Material Color Utilities, Material temalarının renklerini üretir",

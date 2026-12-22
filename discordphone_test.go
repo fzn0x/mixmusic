@@ -5,8 +5,10 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -176,5 +178,20 @@ func TestPhoneDiscordWords(t *testing.T) {
 		} else if want := map[string]string{builtApp: "MixMusic's", "": "Your application's ID"}[c.built]; field.Placeholder != want {
 			t.Errorf("built with %q, a phone's field of the application's ID shows %q", c.built, field.Placeholder)
 		}
+	}
+}
+
+// TestPhoneDiscordNoticeName names the notices of Discord's Social SDK,
+// which a phone's build that has it lists among the licenses, in the
+// language shown, as the other licenses are (#1151).
+func TestPhoneDiscordNoticeName(t *testing.T) {
+	if _, ok := noticeNames[app.DiscordSDKNotice]; !ok {
+		t.Fatal("the SDK's notices have no name in the catalogs")
+	}
+	was := i18n.Locale()
+	i18n.SetLocaleFunc(func() string { return "de" })
+	t.Cleanup(func() { i18n.SetLocaleFunc(func() string { return was }) })
+	if got := noticeName(app.Notice{Name: app.DiscordSDKNotice}); got != locales.AboutNoticeDiscord() || got == app.DiscordSDKNotice {
+		t.Errorf("in German, the SDK's notices are named %q", got)
 	}
 }

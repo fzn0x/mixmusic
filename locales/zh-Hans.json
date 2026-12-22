@@ -12,6 +12,7 @@
   "aboutNoLogs": "此 MixMusic 副本不保存日志",
   "aboutNoticeAac": "SharpJaad，用于解码 AAC 音频",
   "aboutNoticeAsio": "Steinberg 的 ASIO® SDK，用于在 Windows 上通过 ASIO 驱动播放",
+  "aboutNoticeDiscord": "Discord 的 Social SDK，用于在 Discord 上显示此设备正在播放的内容",
   "aboutNoticeIpadic": "IPA 词典（mecab-ipadic），罗马字首次打开时会下载它",
   "aboutNoticeKagome": "kagome，用于读取日语歌词中汉字的读音，生成罗马字",
   "aboutNoticeMaterialColor": "Material Color Utilities，用于生成 Material 主题的配色",

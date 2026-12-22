@@ -10,6 +10,7 @@
   "aboutNoLogs": "這份 MixMusic 不在這裡保留記錄檔",
   "aboutNoticeAac": "SharpJaad，用來解碼 AAC 音訊",
   "aboutNoticeAsio": "Steinberg 的 ASIO® SDK，用於在 Windows 上透過 ASIO 驅動程式播放",
+  "aboutNoticeDiscord": "Discord 的 Social SDK，用來在 Discord 顯示這部裝置正在播放的內容",
   "aboutNoticeIpadic": "IPA 辭典 (mecab-ipadic)，羅馬拼音功能第一次開啟時會下載",
   "aboutNoticeKagome": "kagome，用來讀取日文歌詞的漢字並轉成羅馬拼音",
   "aboutNoticeMaterialColor": "Material Color Utilities，用來產生 Material 佈景主題的色彩",

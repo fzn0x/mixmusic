@@ -10,6 +10,7 @@
   "aboutNoLogs": "MixMusic აქ ჟურნალს არ აწარმოებს",
   "aboutNoticeAac": "SharpJaad, რომელიც AAC აუდიოს დეკოდირებას ახდენს",
   "aboutNoticeAsio": "Steinberg-ის ASIO® SDK, Windows-ზე ASIO დრაივერებით დასაკრავად",
+  "aboutNoticeDiscord": "Discord-ის Social SDK, რომელიც ამ მოწყობილობიდან დაკრულს Discord-ში აჩვენებს",
   "aboutNoticeIpadic": "IPA ლექსიკონი (mecab-ipadic), რომელსაც რომაჯი პირველი ჩართვისას ჩამოტვირთავს",
   "aboutNoticeKagome": "kagome, რომელიც იაპონური ტექსტების კანჯს რომაჯისთვის კითხულობს",
   "aboutNoticeMaterialColor": "Material Color Utilities, რომელიც Material თემების ფერებს ქმნის",

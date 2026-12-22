@@ -10,6 +10,7 @@
   "aboutNoLogs": "O MixMusic não guarda nenhum registo aqui",
   "aboutNoticeAac": "SharpJaad, que descodifica áudio AAC",
   "aboutNoticeAsio": "O ASIO® SDK da Steinberg, para reproduzir através de controladores ASIO no Windows",
+  "aboutNoticeDiscord": "O Social SDK do Discord, que mostra no Discord o que está a ser reproduzido neste dispositivo",
   "aboutNoticeIpadic": "O dicionário IPA (mecab-ipadic), que o romaji transfere na primeira vez que é ativado",
   "aboutNoticeKagome": "kagome, que lê os kanji das letras japonesas para obter o romaji",
   "aboutNoticeMaterialColor": "Material Color Utilities, que criam as cores dos temas Material",

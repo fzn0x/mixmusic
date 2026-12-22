@@ -10,6 +10,7 @@
   "aboutNoLogs": "MixMusic ei pidä lokia täällä",
   "aboutNoticeAac": "SharpJaad, joka purkaa AAC-äänen",
   "aboutNoticeAsio": "Steinbergin ASIO® SDK, toistoon ASIO-ajurien kautta Windowsissa",
+  "aboutNoticeDiscord": "Discordin Social SDK, joka näyttää Discordissa tältä laitteelta soivan kappaleen",
   "aboutNoticeIpadic": "IPA-sanakirja (mecab-ipadic), jonka romaji lataa, kun se otetaan ensimmäisen kerran käyttöön",
   "aboutNoticeKagome": "kagome, joka lukee japaninkielisten sanoitusten kanjit romajiksi",
   "aboutNoticeMaterialColor": "Material Color Utilities, josta Material-teemojen värit tehdään",

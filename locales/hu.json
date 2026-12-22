@@ -10,6 +10,7 @@
   "aboutNoLogs": "A MixMusic itt nem vezet naplót",
   "aboutNoticeAac": "SharpJaad, az AAC-hang dekódolója",
   "aboutNoticeAsio": "A Steinberg ASIO® SDK-ja, az ASIO-illesztőprogramokon át való lejátszáshoz Windowson",
+  "aboutNoticeDiscord": "A Discord Social SDK-ja, amely a Discordon megjeleníti, mi szól ezen az eszközön",
   "aboutNoticeIpadic": "Az IPA-szótár (mecab-ipadic), amelyet a romaji az első bekapcsoláskor letölt",
   "aboutNoticeKagome": "kagome, amely a japán dalszövegek kandzsijait olvassa romajivá",
   "aboutNoticeMaterialColor": "Material Color Utilities, amely a Material témák színeit előállítja",

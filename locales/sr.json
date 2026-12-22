@@ -10,6 +10,7 @@
   "aboutNoLogs": "MixMusic овде не води дневник",
   "aboutNoticeAac": "SharpJaad, који декодира AAC звук",
   "aboutNoticeAsio": "Steinberg ASIO® SDK, за репродукцију преко ASIO драјвера у Windows-у",
+  "aboutNoticeDiscord": "Discord-ов Social SDK, који на Discord-у приказује шта се пушта на овом уређају",
   "aboutNoticeIpadic": "IPA речник (mecab-ipadic), који ромаџи преузима када се први пут укључи",
   "aboutNoticeKagome": "kagome, који чита кањије јапанских текстова песама ради ромаџија",
   "aboutNoticeMaterialColor": "Material Color Utilities, који праве боје Material тема",

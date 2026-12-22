@@ -10,6 +10,7 @@
   "aboutNoLogs": "لا يحتفظ MixMusic بأي سجل هنا",
   "aboutNoticeAac": "SharpJaad الذي يفك ترميز صوت AAC",
   "aboutNoticeAsio": "حزمة ASIO® SDK من Steinberg، للتشغيل عبر برامج تشغيل ASIO على Windows",
+  "aboutNoticeDiscord": "حزمة Social SDK من Discord، التي تعرض ما يُشغَّل في Discord من هذا الجهاز",
   "aboutNoticeIpadic": "قاموس IPA (mecab-ipadic) الذي ينزّله romaji أول مرة يُشغَّل فيها",
   "aboutNoticeKagome": "kagome الذي يقرأ حروف الكانجي في كلمات الأغاني اليابانية لتحويلها إلى romaji",
   "aboutNoticeMaterialColor": "Material Color Utilities التي تصنع ألوان مظاهر Material",

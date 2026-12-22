@@ -170,6 +170,28 @@ func (msgs Messages) AboutNoticeAsio() string {
 	return Catalog.Format(msgs.locale, "aboutNoticeAsio", nil)
 }
 
+// AboutNoticeDiscord says "Discord's Social SDK, which shows what plays on Discord from this device"
+// in the language the app shows.
+//
+// The name of a license in Settings › About › Licenses, on an Android
+// phone or tablet whose build has Discord's Social SDK: that of the SDK,
+// Discord's library that shows what plays on the user's Discord profile
+// through the Discord app. Keep Discord and SDK as they are; Social SDK is
+// the product's name.
+func AboutNoticeDiscord() string { return In(i18n.Locale()).AboutNoticeDiscord() }
+
+// AboutNoticeDiscord says "Discord's Social SDK, which shows what plays on Discord from this device"
+// in the language of msgs.
+//
+// The name of a license in Settings › About › Licenses, on an Android
+// phone or tablet whose build has Discord's Social SDK: that of the SDK,
+// Discord's library that shows what plays on the user's Discord profile
+// through the Discord app. Keep Discord and SDK as they are; Social SDK is
+// the product's name.
+func (msgs Messages) AboutNoticeDiscord() string {
+	return Catalog.Format(msgs.locale, "aboutNoticeDiscord", nil)
+}
+
 // AboutNoticeIpadic says "The IPA dictionary (mecab-ipadic), which romaji downloads the first time it's turned on"
 // in the language the app shows.
 func AboutNoticeIpadic() string { return In(i18n.Locale()).AboutNoticeIpadic() }

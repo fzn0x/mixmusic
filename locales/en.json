@@ -34,6 +34,10 @@
   "@aboutNoticeAsio": {
     "description": "The name of a license in Settings › About › Licenses, on Windows: that of Steinberg's ASIO SDK, whose definitions MixMusic translated, to play through ASIO drivers. Keep Steinberg, ASIO® and SDK as they are."
   },
+  "aboutNoticeDiscord": "Discord's Social SDK, which shows what plays on Discord from this device",
+  "@aboutNoticeDiscord": {
+    "description": "The name of a license in Settings › About › Licenses, on an Android phone or tablet whose build has Discord's Social SDK: that of the SDK, Discord's library that shows what plays on the user's Discord profile through the Discord app. Keep Discord and SDK as they are; Social SDK is the product's name."
+  },
   "aboutNoticeIpadic": "The IPA dictionary (mecab-ipadic), which romaji downloads the first time it's turned on",
   "aboutNoticeKagome": "kagome, which reads the kanji of Japanese lyrics for their romaji",
   "aboutNoticeMaterialColor": "Material Color Utilities, which make the Material themes' colours",

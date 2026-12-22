@@ -10,6 +10,7 @@
   "aboutNoLogs": "MixMusic мұнда журнал жүргізбейді",
   "aboutNoticeAac": "SharpJaad, AAC дыбысын декодтайды",
   "aboutNoticeAsio": "Steinberg компаниясының ASIO® SDK-сы, Windows-та ASIO драйверлері арқылы ойнату үшін",
+  "aboutNoticeDiscord": "Discord-тың Social SDK-сы, осы құрылғыдан ойналып тұрғанды Discord-та көрсетеді",
   "aboutNoticeIpadic": "IPA сөздігі (mecab-ipadic), оны ромажи бірінші рет қосылғанда жүктейді",
   "aboutNoticeKagome": "kagome, жапон ән мәтіндерінің кандзиін ромажи үшін оқиды",
   "aboutNoticeMaterialColor": "Material Color Utilities, Material тақырыптарының түстерін жасайды",

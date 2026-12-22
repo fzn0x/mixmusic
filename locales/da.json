@@ -10,6 +10,7 @@
   "aboutNoLogs": "MixMusic fører ingen log her",
   "aboutNoticeAac": "SharpJaad, som afkoder AAC-lyd",
   "aboutNoticeAsio": "Steinbergs ASIO® SDK, til afspilning gennem ASIO-drivere i Windows",
+  "aboutNoticeDiscord": "Discords Social SDK, som viser på Discord, hvad der afspilles på denne enhed",
   "aboutNoticeIpadic": "IPA-ordbogen (mecab-ipadic), som romaji henter, første gang den slås til",
   "aboutNoticeKagome": "kagome, som læser kanji i japanske sangtekster for at finde deres romaji",
   "aboutNoticeMaterialColor": "Material Color Utilities, som laver farverne i Material-temaerne",

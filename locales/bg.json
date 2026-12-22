@@ -10,6 +10,7 @@
   "aboutNoLogs": "Това копие на MixMusic не води дневник",
   "aboutNoticeAac": "SharpJaad, който декодира AAC аудио",
   "aboutNoticeAsio": "ASIO® SDK на Steinberg, за възпроизвеждане чрез ASIO драйвери в Windows",
+  "aboutNoticeDiscord": "Social SDK на Discord, който показва пуснатото от това устройство в Discord",
   "aboutNoticeIpadic": "Речникът IPA (mecab-ipadic), който ромаджи изтегля при първото включване",
   "aboutNoticeKagome": "kagome, който чете кандзи в японските текстове, за да ги запише с ромаджи",
   "aboutNoticeMaterialColor": "Material Color Utilities, които създават цветовете на темите Material",

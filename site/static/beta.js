@@ -50,10 +50,19 @@
   const show = (card, rel) => {
     const body = typeof rel.body === "string" ? rel.body : "";
     card.querySelector("[data-beta-name]").textContent = rel.name || rel.tag_name;
-    const date = new Date(rel.published_at || rel.created_at);
+    // Its files, but the new-* copies a nightly uploads beside its old files
+    // before they take their place: a run that stopped halfway leaves some.
+    const assets = (Array.isArray(rel.assets) ? rel.assets : []).filter(
+      (a) => a && typeof a.name === "string" && !a.name.startsWith("new-"),
+    );
+    // A build's date is its newest file's: the nightly keeps one release
+    // and replaces its files each night, so the release's own date stays
+    // the first nightly's. In UTC, as the builds' titles and tags date them.
+    const uploaded = assets.map((a) => Date.parse(a.updated_at)).filter((t) => !Number.isNaN(t));
+    const date = new Date(uploaded.length ? Math.max(...uploaded) : rel.published_at || rel.created_at);
     if (!Number.isNaN(date.getTime())) {
       const el = card.querySelector("[data-beta-date]");
-      el.textContent = `, ${date.toLocaleDateString("en", { year: "numeric", month: "long", day: "numeric" })}`;
+      el.textContent = `, ${date.toLocaleDateString("en", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })}`;
     }
     const ref = /^Ref: `?([^`\n]+)`?\s*$/m.exec(body);
     const commit = /^Commit: \[`?([0-9a-f]{7,40})`?\]/m.exec(body);
@@ -81,7 +90,7 @@
     const list = card.querySelector("[data-beta-files]");
     const checks = sums(body);
     for (const f of files) {
-      const asset = (rel.assets || []).find((a) => typeof a.name === "string" && a.name.endsWith(f.suffix));
+      const asset = assets.find((a) => a.name.endsWith(f.suffix));
       if (!asset || !own(asset.browser_download_url, DOWNLOADS)) continue;
       const li = document.createElement("li");
       const a = document.createElement("a");

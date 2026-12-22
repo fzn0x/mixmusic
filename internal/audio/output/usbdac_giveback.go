@@ -66,7 +66,7 @@ func audioInterfaces(raw []byte, config int) (control, all []int) {
 func (x *dacHold) keepClaim() {
 	if r, ok := x.records.record(x.info.id); ok && r.USB.same(x.usbRecord()) {
 		x.had = slices.Clone(r.USB.Had)
-		dacLog("%s: a MixMusic before claimed it, and left its record", x.info.id)
+		dacLog("%s: its record from a claim before stays", x.info.id)
 		return
 	}
 	x.had = nil

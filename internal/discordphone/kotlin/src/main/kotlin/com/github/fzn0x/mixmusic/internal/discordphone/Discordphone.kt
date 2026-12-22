@@ -203,6 +203,10 @@ private class SdkPresence : Presence {
         }
     }
 
+    /** The SDK's notices, which build.gradle.kts puts among the app's assets. */
+    override fun notices(): String =
+        Native.context.assets.open("discordphone/License-Notices.txt").use { it.readBytes().toString(Charsets.UTF_8) }
+
     /**
      * Ends the client, after its status is cleared, on the SDK's thread
      * beside the caller: Go's next call, of any Presence, goes after it.

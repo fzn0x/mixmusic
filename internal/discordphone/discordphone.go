@@ -41,6 +41,10 @@ type Presence interface {
 	Set(ctx context.Context, appID string, a Activity) error
 	// Clear removes the status.
 	Clear(ctx context.Context) error
+	// Notices returns the notices of the licenses of the SDK and of what
+	// it includes, which a build that has the SDK carries, for Settings ›
+	// About to show. It connects to nothing.
+	Notices() (string, error)
 	// Close ends the SDK's client, which clears the status, and stops
 	// running its callbacks. It returns promptly: the next call waits for
 	// it, though for a few seconds at most.

@@ -156,7 +156,7 @@ func (s *System) Notices() []Notice {
 		{Name: "go-mp3, which decodes MP3 audio", Text: audio.MP3License},
 		{Name: "jfreymuth/vorbis, which decodes Vorbis audio", Text: audio.VorbisLicense},
 		{Name: "Chromium's Web Audio, which shapes the sound", Text: audio.License},
-	}, outputNotices, []Notice{
+	}, outputNotices, phoneNotices(), []Notice{
 		{Name: "Material Color Utilities, which make the Material themes' colours", Text: hct.License},
 		{Name: "SponsorBlock's data, the parts of videos MixMusic skips", Text: sponsorblock.License},
 		{Name: "Unihan, whose readings of Chinese characters write Chinese lyrics in pinyin", Text: romanize.UnihanLicense},

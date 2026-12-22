@@ -50,6 +50,42 @@ func probePhoneDiscord() bool {
 	return true
 }
 
+// DiscordSDKNotice names the notices of Discord's Social SDK, which the
+// phone builds that have it include (#1151).
+const DiscordSDKNotice = "Discord's Social SDK, which shows what plays on Discord from this device"
+
+// phoneDiscordNotices returns the notices of Discord's Social SDK, which a
+// phone's build that has it carries, read once: "" elsewhere. Tests set it.
+var phoneDiscordNotices = sync.OnceValue(readPhoneDiscordNotices)
+
+// readPhoneDiscordNotices reads the notices of Discord's Social SDK from
+// discordphone's module.
+func readPhoneDiscordNotices() string {
+	if !PhoneDiscord() {
+		return ""
+	}
+	p, err := newPhoneDiscord()
+	if err != nil {
+		return "" // the probe told it
+	}
+	defer p.Close()
+	n, err := p.Notices()
+	if err != nil {
+		log.Printf("mixmusic: the notices of Discord's Social SDK: %v", err)
+		return ""
+	}
+	return n
+}
+
+// phoneNotices are the licenses of what only some phone builds include:
+// Discord's Social SDK.
+func phoneNotices() []Notice {
+	if n := phoneDiscordNotices(); n != "" {
+		return []Notice{{Name: DiscordSDKNotice, Text: n}}
+	}
+	return nil
+}
+
 // phoneDiscordRetry is how long a client leaves the module alone after it
 // said the Discord app is missing or signed out: presence tries at every
 // report, every second while a track plays, the screen off too.

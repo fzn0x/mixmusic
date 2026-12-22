@@ -29,6 +29,8 @@ type fakePhoneDiscord struct {
 	shown []discordphone.Activity
 	apps  []string
 	err   error // what Set and Clear return
+	// notices are what Notices returns.
+	notices string
 	// setGate and closeGate, when set, hold Set and Close until they are
 	// closed.
 	setGate, closeGate chan struct{}
@@ -50,6 +52,13 @@ func (f *fakePhoneDiscord) Clear(context.Context) error {
 	defer f.mu.Unlock()
 	f.calls = append(f.calls, "clear")
 	return f.err
+}
+
+func (f *fakePhoneDiscord) Notices() (string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.calls = append(f.calls, "notices")
+	return f.notices, nil
 }
 
 func (f *fakePhoneDiscord) Close() error {
@@ -539,6 +548,41 @@ func TestTVTellsDiscordNothing(t *testing.T) {
 	a.presence.mu.Unlock()
 	if client != nil || len(f.got()) != 0 {
 		t.Errorf("a TV made a client and called the module %q", f.got())
+	}
+}
+
+// TestPhoneDiscordNotices shows the notices of Discord's Social SDK among
+// the licenses, read once from the module, on a phone whose build has it,
+// and nowhere else (#1151).
+func TestPhoneDiscordNotices(t *testing.T) {
+	was := phoneDiscordNotices
+	t.Cleanup(func() { phoneDiscordNotices = was })
+	const text = "Discord's notices, and those of what the SDK includes"
+	for _, c := range []struct {
+		phone, module bool
+	}{{false, true}, {true, false}, {true, true}} {
+		f := &fakePhoneDiscord{notices: text}
+		onPhoneWithDiscord(t, f)
+		onPhone = c.phone
+		if !c.module {
+			onPhoneWithDiscord(t, nil)
+		}
+		phoneDiscordNotices = sync.OnceValue(readPhoneDiscordNotices)
+		shown := false
+		for range 2 {
+			shown = false
+			for _, n := range (&System{}).Notices() {
+				if n.Name == DiscordSDKNotice {
+					shown = n.Text == text
+				}
+			}
+		}
+		if want := c.phone && c.module; shown != want {
+			t.Errorf("on a phone %v with the module %v, the licenses show the SDK's notices %v", c.phone, c.module, shown)
+		}
+		if want := []string{"notices", "close"}; c.phone && c.module && !reflect.DeepEqual(f.got(), want) {
+			t.Errorf("reading the notices twice called the module %q, not %q", f.got(), want)
+		}
 	}
 }
 

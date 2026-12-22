@@ -456,11 +456,14 @@
   results there then; `Reap` waits for the next, again when a signal
   interrupts it, and copies its results back, one goroutine at a time.
   `Close` discards the URBs in flight and unmaps them once each is back,
-  or leaves them mapped for a later `Close` if one isn't; a `Reap` that
-  waits meanwhile gets `ErrClosed` once `Close` has returned. `Control`,
-  `SetInterface`, `Claim`, `Release` and `Speed` are its other ioctls,
-  and an unplugged DAC's errors wrap `ErrGone`. The structures and ioctl
-  numbers are the UAPI header's, for arm64, 32-bit arm and amd64:
-  `abi_linux.go` checks every field's offset as the package builds for
-  each, which CI's Go job vets for arm64 and arm. Its tests run on every
-  system, over a fake of the ioctls.
+  or leaves them mapped for a later `Close`, while the descriptor is
+  still open, if one isn't; a `Reap` called while `Close` reaps gets
+  `ErrClosed` once `Close` has returned. Once a reap finds the descriptor
+  closed (`EBADF`), the `Device` makes no more ioctls on its number,
+  which may be another device's by then. `Control`, `SetInterface`,
+  `Claim`, `Release` and `Speed` are its other ioctls, and an unplugged
+  DAC's errors wrap `ErrGone`. The structures and ioctl numbers are the
+  UAPI header's, for arm64, 32-bit arm and amd64: `abi_linux.go` checks
+  every field's offset as the package builds for each, which CI's Go job
+  vets for arm64 and arm. Its tests run on every system, over a fake of
+  the ioctls.

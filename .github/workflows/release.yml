@@ -433,6 +433,37 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ runner.os }}-${{ hashFiles('bun.lock') }}
           restore-keys: gradle-${{ runner.os }}-
+      # Discord's Social SDK (#1151) for the phones' and tablets' APKs, the
+      # betas' own: Discord gives it only to a developer signed in to its
+      # portal, so the maintainer keeps its Android parts on a draft release
+      # of this repository, never published, which this workflow's token
+      # reads. Checked by its SHA-256. The TV's build never takes it.
+      - name: Discord's Social SDK
+        if: steps.key.outputs.signed == 'true' && !matrix.tv
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SDK_TAG: discord-sdk-1.11.25943
+          SDK_ZIP: discord-sdk-android-1.11.25943.zip
+          SDK_SHA256: 2bfeae42cda8b1afe69d5c0b4b1848aee2c98bac983010f959c0382c3f07b2e9
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/discord-sdk"
+          mkdir -p "$d"
+          if ! gh release download "$SDK_TAG" -R "$GITHUB_REPOSITORY" -p "$SDK_ZIP" -D "$d"; then
+            echo "::error::No $SDK_ZIP on the draft release $SDK_TAG: the APKs would show no Discord status"
+            exit 1
+          fi
+          echo "$SDK_SHA256  $d/$SDK_ZIP" | sha256sum -c -
+          unzip -q "$d/$SDK_ZIP" -d "$d"
+          echo "MIXMUSIC_DISCORD_SDK=$d/discord_social_sdk" >> "$GITHUB_ENV"
+      # The SDK reaches the C bridge's CMake through Prefab, which stops on
+      # the runner's newer Java with "A restricted method in
+      # java.lang.System has been called": Java 21, as for the betas.
+      - uses: actions/setup-java@v6
+        if: steps.key.outputs.signed == 'true' && !matrix.tv
+        with:
+          distribution: temurin
+          java-version: '21'
       - name: Build
         if: steps.key.outputs.signed == 'true'
         env:

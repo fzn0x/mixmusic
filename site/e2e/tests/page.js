@@ -33,13 +33,14 @@ export const beta = {
   })),
 };
 
-// The nightly (nightly.yml), as GitHub's releases/tags/nightly answers it.
+// The nightly (nightly.yml), as GitHub's releases/tags/nightly answers it:
+// published with the first nightly, its files replaced since.
 export const nightly = {
   tag_name: "nightly",
   name: "Nightly 2026-12-22 1234567",
   prerelease: true,
   draft: false,
-  published_at: "2026-12-22T20:00:00Z",
+  published_at: "2026-12-01T19:45:00Z",
   html_url: "https://github.com/fzn0x/mixmusic/releases/tag/nightly",
   body: [
     "**A test build, not a release.**",
@@ -59,6 +60,9 @@ export const nightly = {
   ].join("\n"),
   assets: ["-android", "-android-arm64-v8a", "-android-armeabi-v7a", "-android-x86_64"].map((abi) => ({
     name: `mixmusic-nightly${abi}.apk`,
+    // The newest file names the date, in UTC: the one of every chip went up
+    // last, at the hour a scheduled nightly publishes.
+    updated_at: abi === "-android" ? "2026-12-22T20:05:00Z" : "2026-12-21T20:00:00Z",
     browser_download_url: `https://github.com/fzn0x/mixmusic/releases/download/nightly/mixmusic-nightly${abi}.apk`,
   })),
 };

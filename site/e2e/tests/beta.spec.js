@@ -1,4 +1,4 @@
-import { beta, expect, load, test } from "./page.js";
+import { beta, expect, load, nightly, test } from "./page.js";
 
 // The page of the test builds: the nightly (#1462) and the newest beta
 // (#1281). It reads GitHub's releases, which `seen` answers: each test asks
@@ -11,6 +11,8 @@ test.describe("beta builds", () => {
     await load(page, "/beta/");
     const b = card(page, "beta");
     await expect(b.getByText("Built from main, commit abcdef0.")).toBeVisible();
+    // Its date, the release's, as its files have none.
+    await expect(b.locator("[data-beta-date]")).toHaveText(", December 12, 2026");
     await expect(b.getByText("fix: the story card shows its title (#1280)")).toBeVisible();
     expect(await files(page, "beta")).toEqual(["arm64-v8a", "armeabi-v7a", "x86_64", "Universal"]);
     await expect(b.getByText(`SHA-256 ${"a".repeat(64)}`)).toBeVisible();
@@ -21,6 +23,8 @@ test.describe("beta builds", () => {
     await load(page, "/beta/");
     const n = card(page, "nightly");
     await expect(n.getByText("Nightly 2026-12-22 1234567")).toBeVisible();
+    // Its newest file's date, not the first nightly's.
+    await expect(n.locator("[data-beta-date]")).toHaveText(", December 22, 2026");
     await expect(n.getByText("Built from main, commit 1234567.")).toBeVisible();
     await expect(n.getByText("feat: a nightly of main every day (#1462)")).toBeVisible();
     expect(await files(page, "nightly")).toEqual(["arm64-v8a", "armeabi-v7a", "x86_64", "Universal"]);
@@ -58,5 +62,33 @@ test.describe("beta builds", () => {
     // The nightly still shows, and the link stays for the beta.
     await expect(card(page, "nightly").getByText("Built from main, commit 1234567.")).toBeVisible();
     await expect(page.getByRole("link", { name: "the nightly and the betas are listed there" })).toBeVisible();
+  });
+
+  test.describe("east of UTC", () => {
+    // Where it's past midnight when a scheduled nightly publishes.
+    test.use({ timezoneId: "Asia/Jakarta" });
+
+    test("dates the nightly by its newest file, in UTC as its title is", async ({ page, seen }) => {
+      await load(page, "/beta/");
+      await expect(card(page, "nightly").locator("[data-beta-date]")).toHaveText(", December 22, 2026");
+    });
+  });
+
+  test("leaves out the files of a nightly that stopped halfway", async ({ page, seen }) => {
+    const left = {
+      name: "new-mixmusic-nightly-android-arm64-v8a.apk",
+      updated_at: "2026-12-23T20:03:00Z",
+      browser_download_url: "https://github.com/fzn0x/mixmusic/releases/download/nightly/new-mixmusic-nightly-android-arm64-v8a.apk",
+    };
+    await page.route("https://api.github.com/repos/fzn0x/mixmusic/releases/tags/nightly", (route) =>
+      route.fulfill({ json: { ...nightly, assets: [left, ...nightly.assets] } }),
+    );
+    await load(page, "/beta/");
+    const n = card(page, "nightly");
+    await expect(n.locator("[data-beta-date]")).toHaveText(", December 22, 2026");
+    await expect(n.locator("[data-beta-files] a").first()).toHaveAttribute(
+      "href",
+      "https://github.com/fzn0x/mixmusic/releases/download/nightly/mixmusic-nightly-android-arm64-v8a.apk",
+    );
   });
 });

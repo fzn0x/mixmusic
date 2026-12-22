@@ -160,6 +160,7 @@ func asioWhy(name string, err error) string {
 	var (
 		few     *output.ASIOOutputs
 		failure *output.ASIOFailure
+		held    *output.ASIOPanelHeld
 		why     string
 	)
 	switch {
@@ -169,6 +170,10 @@ func asioWhy(name string, err error) string {
 		why = asioUnavailable(name, err)
 	case errors.Is(err, output.ErrASIOFormat):
 		why = locales.AsioFormat(name)
+	case errors.As(err, &held) && held.Name != "":
+		// Another driver's settings hold the one that played, which
+		// the driver of the name waits for.
+		why = locales.AsioPanelHolds(held.Name)
 	case errors.Is(err, output.ErrASIOPanel):
 		why = locales.AsioPanelHolds(name)
 	case errors.Is(err, output.ErrASIOStalled), errors.Is(err, output.ErrASIOHung), errors.Is(err, output.ErrASIOResets),

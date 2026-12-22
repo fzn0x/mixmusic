@@ -108,6 +108,10 @@ func TestASIOWhy(t *testing.T) {
 		{failure, locales.AsioFailed(name, "init: no device") + fallback},
 		{hardware, locales.AsioFailed(name, "createBuffers: the hardware doesn't work (ASE_HWMalfunction)") + fallback},
 		{output.ErrASIOBusy, locales.AsioStopped(name) + fallback},
+		{output.ErrASIOPanel, locales.AsioPanelHolds(name) + fallback},
+		// Another driver's own settings hold the driver that played.
+		{&output.ASIOPanelHeld{Name: "Other"}, locales.AsioPanelHolds("Other") + fallback},
+		{&output.ASIOPanelHeld{}, locales.AsioPanelHolds(name) + fallback},
 		// The host's own calls for the driver, and a driver's call that
 		// panicked.
 		{host, locales.AsioFailed(name, "CoInitializeEx: HRESULT 0x80010106") + fallback},

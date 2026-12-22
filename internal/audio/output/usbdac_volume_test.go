@@ -8,6 +8,8 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -26,25 +28,39 @@ type fakeUnit struct {
 	// min, max and res are its range, 1/256 dB each.
 	min, max, res int
 
-	// noRange refuses to tell its range; stuck has it take levels and stay
+	// noRange refuses to tell its range, noLevel its levels; stuck has it take levels and stay
 	// as it was; lag is how many times it tells the level before a change
 	// of it first. fails tells, where set, whether it refuses level, set
 	// as the nth, from 0; gate, where set, is what each level set waits
 	// for, outside the DAC's lock.
-	noRange, stuck bool
-	lag            int
-	fails          func(n, level int) bool
-	gate           chan struct{}
+	noRange, noLevel, stuck bool
+	lag                     int
+	fails                   func(n, level int) bool
+	gate                    chan struct{}
+	// deaf has it answer nothing while the DAC plays, and minMutes be silent
+	// at its quietest. It goes back to 0 dB as the DAC does what resetOn
+	// starts with, a rate or an alt setting, and as it plays the URB resetURB
+	// since its alt setting, from 1.
+	deaf, minMutes bool
+	resetOn        string
+	resetURB       int
+	// channel is the one it plays at, where not the first the descriptors
+	// give a volume.
+	channel int
 
 	// sets are the levels set, in turn, and atClose the levels as the DAC
 	// was let go.
 	sets    []levelSet
 	atClose []int
+	asks    int
 	old     []int
 	lags    int
+	urbs    int
 	// loudest is the loudest sample the DAC played, at the level it was at
 	// then, of full scale, since a test set it to 0.
 	loudest float64
+	// now is how loud the loudest sample of its last URB plays.
+	now float64
 }
 
 // levelSet is a level set, of a channel, refused or not, once so many URBs
@@ -64,6 +80,10 @@ func newVolume(db, least, most, step float64) *fakeUnit {
 // control answers the request, as a feature unit does. Under d.mu.
 func (v *fakeUnit) control(d *fakeDAC, requestType, request uint8, value uint16, data []byte) (int, error) {
 	stall := usbfs.EPIPE
+	v.asks++
+	if v.deaf && len(d.flight) > 0 {
+		return 0, usbfs.ETIMEDOUT
+	}
 	selector, ch := value>>8, int(value&0xff)
 	if ch > 2 {
 		return 0, stall
@@ -79,6 +99,8 @@ func (v *fakeUnit) control(d *fakeDAC, requestType, request uint8, value uint16,
 		}
 		return copy(data, []byte{0}), nil
 	case selector != 2:
+		return 0, stall
+	case in && v.noLevel && (request == 0x01 || request == 0x81):
 		return 0, stall
 	case in && (request == 0x01 || request == 0x81):
 		if v.lags > 0 {
@@ -124,14 +146,33 @@ func (v *fakeUnit) control(d *fakeDAC, requestType, request uint8, value uint16,
 // hear keeps how loud the loudest sample of t plays, of 24 bits in 4 bytes,
 // at the level of the channel ch. Under the DAC's lock.
 func (v *fakeUnit) hear(t *usbfs.Transfer, ch int) {
+	if v.urbs++; v.urbs == v.resetURB {
+		clear(v.levels)
+	}
 	at := math.Pow(10, float64(v.levels[ch])/256/20)
+	if v.minMutes && v.levels[ch] <= v.min {
+		at = 0
+	}
 	n := 0
 	for _, p := range t.Packets {
 		n += p.Length
 	}
+	v.now = 0
 	for i := 0; i+4 <= n; i += 4 {
 		s := math.Abs(float64(int32(binary.LittleEndian.Uint32(t.Data[i:])))) / (1 << 31)
-		v.loudest = max(v.loudest, s*at)
+		v.now = max(v.now, s*at)
+	}
+	v.loudest = max(v.loudest, v.now)
+}
+
+// event has the volume go back to 0 dB as the DAC does e, where it does.
+// Under the DAC's lock.
+func (v *fakeUnit) event(e string) {
+	if v.resetOn != "" && strings.HasPrefix(e, v.resetOn) {
+		clear(v.levels)
+	}
+	if strings.HasPrefix(e, "alt") {
+		v.urbs = 0
 	}
 }
 
@@ -150,20 +191,28 @@ func (d *fakeDAC) volumeAt() (db float64, sets []levelSet) {
 	return float64(d.volume.levels[d.volumeChannel()]) / 256, slices.Clone(d.volume.sets)
 }
 
+// settled reports whether the DAC tells the level it's at.
+func (d *fakeDAC) settled() bool {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return d.volume.lags == 0
+}
+
 func (d *fakeDAC) volumeChannel() int {
 	if d.info.version == 1 {
 		return 1
 	}
-	return 0
+	return d.volume.channel
 }
 
 // fastVolume has the driver wait less, for the test.
 func fastVolume(t *testing.T) {
 	t.Helper()
 	fastClock(t)
-	settle, grace := levelSettle, dacGrace
+	settle, grace, checks := levelSettle, dacGrace, levelChecks
 	levelSettle, dacGrace = time.Millisecond, 20*time.Millisecond
-	t.Cleanup(func() { levelSettle, dacGrace = settle, grace })
+	levelChecks = []time.Duration{5 * time.Millisecond, 10 * time.Millisecond, 20 * time.Millisecond}
+	t.Cleanup(func() { levelSettle, dacGrace, levelChecks = settle, grace, checks })
 }
 
 // atHalf is Android's media volume at half its gain.
@@ -216,9 +265,10 @@ func (d *fakeDAC) samplesOf(from int) []int32 {
 }
 
 // TestDACUnitLevels turns a volume down from every level it may be found
-// at, by every gain: never above the level it was found at, nor above 0 dB,
-// at that level at full volume, and, with the samples' rest, no louder than
-// asked but by the rounding the driver allows.
+// at, by every gain: never above the level it was found at, at that level
+// at full volume, not at the quietest of its range, which may be silence,
+// and, with the samples' rest, no louder than asked but by the rounding the
+// driver allows.
 func TestDACUnitLevels(t *testing.T) {
 	step := func(least, most, res int) usbaudio.LevelRange {
 		return usbaudio.LevelRange{{Min: usbaudio.Level(least), Max: usbaudio.Level(most), Res: res}}
@@ -233,21 +283,23 @@ func TestDACUnitLevels(t *testing.T) {
 		"of two subsets": {{Min: -80 * 256, Max: -40 * 256, Res: 512}, {Min: -40 * 256, Max: 0, Res: 256}},
 	} {
 		for _, found := range [][]usbaudio.Level{{0}, {-5 * 256}, {-5*256 + 13, -11 * 256}, {8 * 256}, {-70 * 256}, {-1}} {
-			u := &dacUnit{r: r, found: found}
+			u := &dacUnit{r: r, floor: floorOf(r, usbModel{}), found: found}
 			for g := 1.0; g > 1e-5; g *= 0.97 {
 				db := min(20*math.Log10(g), 0)
 				out := u.levels(db)
 				u.now = out
 				rest := 20 * math.Log10(u.rest(db))
 				for i, l := range out {
-					top := float64(min(found[i], 0)) / 256
-					if l > found[i] || l > 0 {
-						t.Fatalf("%s: found at %.2f dB, turned down by %.2f: at %.2f dB, louder than it was, or than 0", name, found[i].DB(), db, l.DB())
+					if l > found[i] {
+						t.Fatalf("%s: found at %.2f dB, turned down by %.2f: at %.2f dB, louder than it was", name, found[i].DB(), db, l.DB())
 					}
-					if g == 1 && found[i] <= 0 && l != found[i] {
+					if g == 1 && l != found[i] {
 						t.Fatalf("%s: at full volume, at %.2f dB, not %.2f as found", name, l.DB(), found[i].DB())
 					}
-					if got := l.DB() + rest; got > top+db+tooLoud.DB()+1e-9 {
+					if l <= r.Min() && found[i] > r.Min() {
+						t.Fatalf("%s: found at %.2f dB, turned down by %.2f: at the quietest, %.2f dB", name, found[i].DB(), db, l.DB())
+					}
+					if got := l.DB() + rest; got > found[i].DB()+db+tooLoud.DB()+1e-9 {
 						t.Fatalf("%s: found at %.2f dB, turned down by %.2f: plays at %.2f dB, louder than asked", name, found[i].DB(), db, got)
 					}
 				}
@@ -277,7 +329,7 @@ func TestPhoneStreamOwnVolume(t *testing.T) {
 			d.media = atHalf
 			ch := d.volumeChannel()
 			if k.name == both.name {
-				ch = 1
+				ch, d.volume.channel = 1, 1
 			}
 			var h heard
 			o := steady(&h, h.tinyOptions(96000, 24))
@@ -302,10 +354,8 @@ func TestPhoneStreamOwnVolume(t *testing.T) {
 				t.Errorf("at %.2f dB, want 12 below the -6 it was found at", db)
 			}
 			d.mu.Lock()
-			for _, x := range d.volume.sets {
-				if x.sent > 0 {
-					t.Errorf("a level set after %d URBs of samples: %+v", x.sent, x)
-				}
+			if got, most := d.volume.loudest, 0.5*math.Pow(10, (-6-12.04)/20)*1.12; got > most {
+				t.Errorf("played at %.4f of full scale, want %.4f at most", got, most)
 			}
 			d.mu.Unlock()
 			// Both volumes move it as it plays.
@@ -481,14 +531,16 @@ func TestPhoneStreamOwnVolumeFails(t *testing.T) {
 }
 
 // TestPhoneStreamOwnVolumeQuiet turns the samples down by what a DAC's
-// volume doesn't, at its quietest, and to nothing at none, and tells it;
-// up again, the DAC is down before the samples are up.
+// volume doesn't, a step above its quietest, which is silence on many, and
+// to nothing at none, and tells it; up again, the DAC is down before the
+// samples are up.
 func TestPhoneStreamOwnVolumeQuiet(t *testing.T) {
 	eachKind(t, func(t *testing.T, k dacKind) {
 		fastVolume(t)
 		f := newFakePhone()
 		d := k.newDAC(k.alt24)
 		d.volume = newVolume(0, -20, 0, 1)
+		d.volume.minMutes = true
 		d.media = mediaVolume{index: 0, max: 10}
 		var h heard
 		o := steady(&h, h.tinyOptions(96000, 24))
@@ -508,18 +560,10 @@ func TestPhoneStreamOwnVolumeQuiet(t *testing.T) {
 		if got := d.samplesOf(0); len(got) > 0 {
 			t.Errorf("samples %x at no volume", got)
 		}
-		// 40 dB down: 20 on the DAC, 20 in the samples.
+		// 40 dB down: 19 on the DAC, 21 in the samples.
 		d.setMedia(mediaVolume{index: 1, max: 10, db: -40, hasDB: true})
-		waitLevel(t, d, -20)
-		waitDAC(t, d, "the samples of the rest", func() bool {
-			p := d.sent[len(d.sent)-1].packets
-			b := p[len(p)-1]
-			v := int32(0)
-			if len(b) >= 4 {
-				v = int32(binary.LittleEndian.Uint32(b[len(b)-4:]))
-			}
-			return math.Abs(float64(v)/halfScale-0.1) < 0.001
-		})
+		waitLevel(t, d, -19)
+		waitDAC(t, d, "the samples of the rest", func() bool { return near(20*math.Log10(d.volume.now), -46) })
 		d.mu.Lock()
 		if got, most := d.volume.loudest, 0.5*0.01*1.01; got > most {
 			t.Errorf("played at %.4f of full scale from none, want %.4f at most", got, most)
@@ -531,22 +575,300 @@ func TestPhoneStreamOwnVolumeQuiet(t *testing.T) {
 		d.setMedia(mediaVolume{index: 9, max: 10, db: -10, hasDB: true})
 		waitLevel(t, d, -10)
 		waitMode(t, &h, "the DAC alone", func(m Mode) bool { return !m.SamplesDown && m.Media == 0.9 })
+		// None is none at once, before the DAC does anything.
+		gate := make(chan struct{})
+		open := sync.OnceFunc(func() { close(gate) })
+		defer open()
+		d.mu.Lock()
+		d.volume.gate = gate
+		d.mu.Unlock()
+		s.SetDeviceVolume(0)
+		waitDAC(t, d, "silence, the DAC waiting", func() bool { return d.volume.now == 0 })
 	})
 }
 
-// held returns d held by a holder of its own, for a stream of 24 bits, and
-// the volume of its own.
-func heldVolume(t *testing.T, h *dacHolder, d *fakeDAC) (*dacHold, *dacVolume) {
+// TestPhoneStreamOwnVolumeResets plays no louder than asked on DACs that go
+// back to 0 dB by themselves: at a new rate, at an alt setting, at the first
+// URBs, and some time after; on the first stream, and on the next of the
+// same hold. The level found is the one before.
+func TestPhoneStreamOwnVolumeResets(t *testing.T) {
+	for name, change := range map[string]func(*fakeUnit){
+		"at a rate":           func(v *fakeUnit) { v.resetOn = "rate" },
+		"at an alt setting":   func(v *fakeUnit) { v.resetOn = "alt" },
+		"at the first URB":    func(v *fakeUnit) { v.resetURB = 1 },
+		"at the seventh URB":  func(v *fakeUnit) { v.resetURB = dataURBs },
+		"some time after all": func(v *fakeUnit) { v.resetURB = dataURBs + 3 },
+	} {
+		t.Run(name, func(t *testing.T) {
+			eachKind(t, func(t *testing.T, k dacKind) {
+				fastVolume(t)
+				dacGrace = time.Minute
+				f := newFakePhone()
+				d := k.newDAC(k.alt24)
+				d.volume = newVolume(-20, -80, 0, 0.5)
+				change(d.volume)
+				late := d.volume.resetURB > dataURBs
+				d.media = atTop
+				holder := d.holder()
+				for i, rate := range []int{96000, 48000} {
+					var h heard
+					o := steady(&h, h.tinyOptions(rate, 24))
+					o.Volume = 0.01
+					d.mu.Lock()
+					d.volume.loudest = 0
+					d.mu.Unlock()
+					stop := make(chan struct{})
+					playBoth(f, d, stop)
+					s, err := openPhone(dacPhone{f, holder}, o, errPhoneInterrupted)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if m := firstMode(t, &h); !m.DeviceVolume || m.SamplesDown {
+						t.Errorf("stream %d: told %+v, want the volume on the DAC", i, m)
+					}
+					waitDAC(t, d, "URBs", func() bool { return d.volume.urbs > dataURBs+60 })
+					waitLevel(t, d, -60)
+					d.mu.Lock()
+					if got, most := d.volume.loudest, 0.5*0.001*1.12; got > most && !late {
+						t.Errorf("stream %d: played at %.4f of full scale, want %.4f at most", i, got, most)
+					}
+					if got := d.volume.now; !near(20*math.Log10(got), -66) {
+						t.Errorf("stream %d: plays at %.5f of full scale, want 0.0005", i, got)
+					}
+					d.mu.Unlock()
+					s.Stop()
+					close(stop)
+				}
+				d.mu.Lock()
+				d.volume.resetOn, d.volume.resetURB = "", 0
+				d.mu.Unlock()
+				holder.letGo()
+				if db, _ := d.volumeAt(); db != -20 {
+					t.Errorf("let go at %.2f dB, want the -20 it was found at before it reset", db)
+				}
+			})
+		})
+	}
+}
+
+// TestPhoneStreamOwnVolumeResetsOn plays the volume in the samples on a DAC
+// that turns itself up again and again.
+func TestPhoneStreamOwnVolumeResetsOn(t *testing.T) {
+	eachKind(t, func(t *testing.T, k dacKind) {
+		fastVolume(t)
+		f := newFakePhone()
+		d := k.newDAC(k.alt24)
+		d.volume = newVolume(0, -60, 0, 0.5)
+		d.media = atTop
+		var h heard
+		o := steady(&h, h.tinyOptions(96000, 24))
+		o.Volume = 0.1
+		stop := make(chan struct{})
+		playBoth(f, d, stop)
+		s, err := openPhone(dacPhone{f, d.holder()}, o, errPhoneInterrupted)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer stopBoth(f, d, s)
+		defer close(stop)
+		firstMode(t, &h)
+		gain := 0.1
+		waitUntil(t, "the volume in the samples", func() bool {
+			if m, _ := h.last(); m.SamplesDown {
+				return true
+			}
+			// Up by itself each time the driver has it down; the driver
+			// looks again after each volume, here one at the same level.
+			d.mu.Lock()
+			if near(float64(d.volume.levels[d.volumeChannel()])/256, -20) {
+				clear(d.volume.levels)
+			}
+			d.mu.Unlock()
+			gain = 0.2001 - gain
+			s.SetDeviceVolume(gain)
+			time.Sleep(20 * time.Millisecond)
+			return false
+		})
+		waitDAC(t, d, "the volume it had", func() bool { return near(20*math.Log10(d.volume.now), -26) && d.volume.levels[d.volumeChannel()] == 0 })
+	})
+}
+
+// TestPhoneStreamOwnVolumeDeaf plays the volume in the samples on a DAC
+// that answers no request while it plays: from the start where it doesn't
+// then, else from the first change, the DAC back at its level both times,
+// though it takes it only once nothing plays.
+func TestPhoneStreamOwnVolumeDeaf(t *testing.T) {
+	for _, late := range []bool{false, true} {
+		t.Run(map[bool]string{false: "from the start", true: "later"}[late], func(t *testing.T) {
+			eachKind(t, func(t *testing.T, k dacKind) {
+				fastVolume(t)
+				dacGrace = time.Minute
+				f := newFakePhone()
+				d := k.newDAC(k.alt24)
+				d.volume = newVolume(-3, -60, 0, 0.5)
+				d.volume.deaf = !late
+				d.media = atTop
+				var h heard
+				o := steady(&h, h.tinyOptions(96000, 24))
+				o.Volume = 0.1
+				stop := make(chan struct{})
+				playBoth(f, d, stop)
+				s, err := openPhone(dacPhone{f, d.holder()}, o, errPhoneInterrupted)
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer stopBoth(f, d, s)
+				defer close(stop)
+				if m := firstMode(t, &h); m.DeviceVolume != late {
+					t.Errorf("told %+v first, want the volume on the DAC: %v", m, late)
+				}
+				if late {
+					waitDAC(t, d, "the DAC's URBs", func() bool { return len(d.sent) > dataURBs+40 })
+					d.mu.Lock()
+					d.volume.deaf = true
+					d.volume.loudest = 0
+					d.mu.Unlock()
+					s.SetDeviceVolume(0.5)
+					waitMode(t, &h, "the stream open again", func(m Mode) bool { return m.Exclusive && !m.DeviceVolume })
+				}
+				// The engine plays MixMusic's volume again, which this
+				// render doesn't.
+				waitDAC(t, d, "the volume in the samples", func() bool { return near(20*math.Log10(d.volume.now), -3-6.02) })
+				if db, _ := d.volumeAt(); db != -3 {
+					t.Errorf("the DAC at %.2f dB, want -3 as found", db)
+				}
+			})
+		})
+	}
+}
+
+// TestPhoneStreamOwnVolumeMutedAsItFails plays nothing once the user turns
+// the volume to none while the DAC's fails, though the DAC goes back up.
+func TestPhoneStreamOwnVolumeMutedAsItFails(t *testing.T) {
+	eachKind(t, func(t *testing.T, k dacKind) {
+		fastVolume(t)
+		f := newFakePhone()
+		d := k.newDAC(k.alt24)
+		d.volume = newVolume(0, -60, 0, 0.5)
+		d.media = atTop
+		var h heard
+		o := steady(&h, h.tinyOptions(96000, 24))
+		o.Volume = 0.5
+		stop := make(chan struct{})
+		playBoth(f, d, stop)
+		s, err := openPhone(dacPhone{f, d.holder()}, o, errPhoneInterrupted)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer stopBoth(f, d, s)
+		defer close(stop)
+		firstMode(t, &h)
+		waitDAC(t, d, "the DAC's URBs", func() bool { return len(d.sent) > dataURBs+40 })
+		gate := make(chan struct{})
+		open := sync.OnceFunc(func() { close(gate) })
+		defer open()
+		d.mu.Lock()
+		d.volume.gate = gate
+		d.volume.fails = func(_, level int) bool { return level != 0 }
+		d.mu.Unlock()
+		s.SetDeviceVolume(0.4)
+		time.Sleep(20 * time.Millisecond)
+		s.SetDeviceVolume(0)
+		waitDAC(t, d, "silence", func() bool { return d.volume.now == 0 })
+		d.mu.Lock()
+		d.volume.loudest = 0
+		d.mu.Unlock()
+		open()
+		waitLevel(t, d, 0)
+		d.mu.Lock()
+		from := len(d.sent)
+		d.mu.Unlock()
+		waitDAC(t, d, "URBs after the ring", func() bool { return len(d.sent) > from+40 })
+		d.mu.Lock()
+		defer d.mu.Unlock()
+		if d.volume.loudest > 0 {
+			t.Errorf("played at %.4f of full scale at no volume", d.volume.loudest)
+		}
+	})
+}
+
+// TestPhoneStreamOwnVolumeKnown makes no request to the volume of a DAC
+// known to lock up at one, and plays the volume in the samples.
+func TestPhoneStreamOwnVolumeKnown(t *testing.T) {
+	eachKind(t, func(t *testing.T, k dacKind) {
+		fastVolume(t)
+		f := newFakePhone()
+		d := k.newDAC(k.alt24)
+		d.info.vendor, d.info.product = 0x25c4, 0x0003
+		d.volume = newVolume(-3, -60, 0, 0.5)
+		d.media = atTop
+		var h heard
+		o := h.tinyOptions(96000, 24)
+		o.Volume = 0.5
+		s, err := openPhone(dacPhone{f, d.holder()}, o, errPhoneInterrupted)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if m := firstMode(t, &h); !m.Exclusive || m.DeviceVolume {
+			t.Errorf("told %+v, want the driver, the volume in the samples", m)
+		}
+		stopBoth(f, d, s)
+		waitDAC(t, d, "the DAC let go", func() bool { return d.closes == 1 })
+		d.mu.Lock()
+		defer d.mu.Unlock()
+		if d.volume.asks > 0 {
+			t.Errorf("%d requests to a volume that locks the DAC up", d.volume.asks)
+		}
+	})
+}
+
+// TestFloorOf stays a step above a range's quietest, and above where a DAC
+// known to be silent higher up is.
+func TestFloorOf(t *testing.T) {
+	r := usbaudio.LevelRange{{Min: -60 * 256, Max: 0, Res: 128}}
+	if l := floorOf(r, usbModel{}); l != -60*256+128 {
+		t.Errorf("%.2f dB, want -59.5", l.DB())
+	}
+	if l := floorOf(r, usbModel{0x31b2, 0x0111}); l != -10880 {
+		t.Errorf("%.2f dB for Moondrop's JU Jiu, want -42.5", l.DB())
+	}
+	if l := floorOf(usbaudio.LevelRange{{Min: -512, Max: 0, Res: 1024}}, usbModel{}); l != 0 {
+		t.Errorf("%.2f dB for a range of one step, want its loudest", l.DB())
+	}
+}
+
+// openHeld has h take d, which plays until the test ends, for a stream of
+// 24 bits at 96 kHz, and opens its own volume at gain. It returns what
+// that failed with, the stream stopped then.
+func openHeld(t *testing.T, h *dacHolder, d *fakeDAC, gain float64) (*dacHold, *dacVolume, error) {
 	t.Helper()
+	stop := make(chan struct{})
+	t.Cleanup(func() { close(stop) })
+	go d.playing(stop, nil)
 	x, err := h.take(d.now())
 	if err != nil {
 		t.Fatal(err)
 	}
-	c, err := x.choose(96000, 24)
+	ds, _, err := playDAC(x, 96000, 24, false)
 	if err != nil {
 		t.Fatal(err)
 	}
-	v, err := x.ownVolume(c)
+	v := ds.volume
+	if v == nil {
+		_ = ds.close()
+		return x, nil, errors.New("no volume of its own used")
+	}
+	if err := v.open(gain); err != nil {
+		_ = ds.close()
+		return x, nil, err
+	}
+	return x, v, nil
+}
+
+// heldVolume is openHeld for a volume that works.
+func heldVolume(t *testing.T, h *dacHolder, d *fakeDAC, gain float64) (*dacHold, *dacVolume) {
+	t.Helper()
+	x, v, err := openHeld(t, h, d, gain)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -575,11 +897,8 @@ func TestDACVolumeKilled(t *testing.T) {
 				d := k.newDAC(k.alt24)
 				d.volume = newVolume(-3, -60, 0, 0.5)
 				d.records = &keeper{path: path, giveBack: nothingChanged}
-				_, v := heldVolume(t, d.holder(), d)
-				if err := v.open(0.1); err != nil {
-					t.Fatal(err)
-				}
-				v.close()
+				_, v := heldVolume(t, d.holder(), d, 0.1)
+				_ = v.stream.close()
 				if db, _ := d.volumeAt(); !near(db, -23) {
 					t.Fatalf("at %.2f dB, want 20 below -3", db)
 				}
@@ -593,20 +912,50 @@ func TestDACVolumeKilled(t *testing.T) {
 				d.records = &keeper{path: path, giveBack: nothingChanged}
 				d.records.recover()
 				h := d.holder()
-				x, v := heldVolume(t, h, d)
-				if err := v.open(1); err != nil {
-					t.Fatal(err)
-				}
+				x, v := heldVolume(t, h, d, 1)
 				if db, _ := d.volumeAt(); !near(db, c.back) {
 					t.Errorf("at %.2f dB at full volume, want %.2f", db, c.back)
 				}
-				v.close()
+				_ = v.stream.close()
 				h.drop(x)
 				if db, _ := d.volumeAt(); !near(db, c.back) {
 					t.Errorf("let go at %.2f dB, want %.2f", db, c.back)
 				}
 				if _, err := os.Stat(path); !os.IsNotExist(err) {
 					t.Errorf("the file stayed: %v", err)
+				}
+			})
+		})
+	}
+}
+
+// TestDACVolumeKilledUnused gives a DAC its level back that a MixMusic that
+// was killed left at its own, though its volume isn't used now: muted since,
+// or not telling its level or its range.
+func TestDACVolumeKilledUnused(t *testing.T) {
+	for name, change := range map[string]func(*fakeUnit){
+		"muted":    func(v *fakeUnit) { v.muted = true },
+		"no range": func(v *fakeUnit) { v.noRange = true },
+		"no level": func(v *fakeUnit) { v.noLevel = true },
+	} {
+		t.Run(name, func(t *testing.T) {
+			eachKind(t, func(t *testing.T, k dacKind) {
+				fastVolume(t)
+				path := filepath.Join(t.TempDir(), "devices.json")
+				d := k.newDAC(k.alt24)
+				d.volume = newVolume(-3, -60, 0, 0.5)
+				d.records = &keeper{path: path, giveBack: nothingChanged}
+				_, v := heldVolume(t, d.holder(), d, 0.1)
+				_ = v.stream.close()
+				d.mu.Lock()
+				change(d.volume)
+				d.mu.Unlock()
+				d.records = &keeper{path: path, giveBack: nothingChanged}
+				if _, _, err := openHeld(t, d.holder(), d, 1); err == nil {
+					t.Error("its volume is used")
+				}
+				if db, _ := d.volumeAt(); db != -3 {
+					t.Errorf("at %.2f dB for samples turned down, want the -3 it was found at", db)
 				}
 			})
 		})
@@ -631,7 +980,8 @@ func TestDACVolumeKeptFirst(t *testing.T) {
 			}
 			return false
 		}
-		heldVolume(t, d.holder(), d)
+		_, v := heldVolume(t, d.holder(), d, 1)
+		_ = v.stream.close()
 		if _, sets := d.volumeAt(); early || len(sets) == 0 {
 			t.Errorf("moved before the levels were on disk: %v, of %d", early, len(sets))
 		}
@@ -651,19 +1001,21 @@ func TestDACVolumeStays(t *testing.T) {
 		var x *dacHold
 		for i := range 3 {
 			var v *dacVolume
-			x, v = heldVolume(t, h, d)
 			_, before := d.volumeAt()
-			if err := v.open(0.1); err != nil {
-				t.Fatal(err)
-			}
-			v.close()
+			x, v = heldVolume(t, h, d, 0.1)
+			_ = v.stream.close()
 			h.give(x)
 			db, sets := d.volumeAt()
 			if !near(db, -23) {
 				t.Errorf("stream %d at %.2f dB, want -23", i, db)
 			}
-			if i > 0 && len(sets) != len(before) {
-				t.Errorf("stream %d set %+v, want nothing at the same volume", i, sets[len(before):])
+			for _, x := range sets[len(before):] {
+				if i > 0 && !near(float64(x.level)/256, -23) {
+					t.Errorf("stream %d set %+v, want the level it's at alone", i, x)
+				}
+			}
+			if i > 0 && len(sets) == len(before) {
+				t.Errorf("stream %d set nothing: the DAC may have gone back to its own", i)
 			}
 		}
 		h.drop(x)
@@ -681,11 +1033,8 @@ func TestDACVolumeKnob(t *testing.T) {
 		d := k.newDAC(k.alt24)
 		d.volume = newVolume(-3, -60, 0, 0.5)
 		h := d.holder()
-		x, v := heldVolume(t, h, d)
-		if err := v.open(0.1); err != nil {
-			t.Fatal(err)
-		}
-		v.close()
+		x, v := heldVolume(t, h, d, 0.1)
+		_ = v.stream.close()
 		d.mu.Lock()
 		d.volume.levels = []int{-40 * 256, -40 * 256, -40 * 256}
 		d.mu.Unlock()
@@ -704,29 +1053,31 @@ func TestDACVolumeGlides(t *testing.T) {
 		fastVolume(t)
 		d := k.newDAC(k.alt24)
 		d.volume = newVolume(0, -60, 0, 0.5)
-		_, v := heldVolume(t, d.holder(), d)
+		_, v := heldVolume(t, d.holder(), d, 1)
+		defer v.stream.close()
 		d.mu.Lock()
 		d.volume.lag = 3
 		d.mu.Unlock()
-		if err := v.open(0.1); err != nil {
-			t.Fatal(err)
-		}
-		defer v.close()
+		v.ask(0.1)
+		waitLevel(t, d, -20)
+		time.Sleep(20 * time.Millisecond)
 		if v.samples() != 1 {
 			t.Errorf("samples at %v, want 1: the DAC got there", v.samples())
 		}
+		// One that takes longer has the samples down until it's there, not
+		// after.
+		d.mu.Lock()
+		d.volume.lag = 3 * levelReads
+		d.mu.Unlock()
+		v.ask(0.03)
+		waitLevel(t, d, -30.5)
+		waitUntil(t, "the samples up once the DAC is there", func() bool { return v.samples() == 1 && d.settled() })
 		// It goes no lower than -30 dB, whatever its range tells.
 		d.mu.Lock()
 		d.volume.lag, d.volume.min = 0, -30*256
 		d.mu.Unlock()
 		v.ask(0.01)
-		deadline := time.Now().Add(5 * time.Second)
-		for math.Abs(20*math.Log10(v.samples())+10) > 0.6 {
-			if time.Now().After(deadline) {
-				t.Fatalf("samples at %.2f dB, want -10: 40 down, 30 on the DAC", 20*math.Log10(v.samples()))
-			}
-			time.Sleep(time.Millisecond)
-		}
+		waitUntil(t, "10 dB in the samples, of 40, 30 on the DAC", func() bool { return math.Abs(20*math.Log10(v.samples())+10) < 0.6 })
 	})
 }
 
@@ -738,11 +1089,8 @@ func TestDACVolumeNewest(t *testing.T) {
 		fastVolume(t)
 		d := k.newDAC(k.alt24)
 		d.volume = newVolume(0, -60, 0, 0.5)
-		_, v := heldVolume(t, d.holder(), d)
-		if err := v.open(1); err != nil {
-			t.Fatal(err)
-		}
-		defer v.close()
+		_, v := heldVolume(t, d.holder(), d, 1)
+		defer v.stream.close()
 		gate := make(chan struct{})
 		d.mu.Lock()
 		d.volume.gate = gate
@@ -778,14 +1126,11 @@ func TestDACVolumeUnplugged(t *testing.T) {
 		d := k.newDAC(k.alt24)
 		d.volume = newVolume(-3, -60, 0, 0.5)
 		h := d.holder()
-		x, v := heldVolume(t, h, d)
-		if err := v.open(0.1); err != nil {
-			t.Fatal(err)
-		}
+		x, v := heldVolume(t, h, d, 0.1)
 		d.unplug()
 		v.ask(0.5)
-		v.close()
-		if v.failed {
+		_ = v.stream.close()
+		if v.failing.Load() {
 			t.Error("the volume of a DAC unplugged counts as failed")
 		}
 		h.drop(x)
@@ -805,10 +1150,7 @@ func TestDACVolumeFailsAsItStops(t *testing.T) {
 		d := k.newDAC(k.alt24)
 		d.volume = newVolume(-3, -60, 0, 0.5)
 		h := d.holder()
-		x, v := heldVolume(t, h, d)
-		if err := v.open(0.1); err != nil {
-			t.Fatal(err)
-		}
+		x, v := heldVolume(t, h, d, 0.1)
 		d.mu.Lock()
 		d.volume.fails = func(_, level int) bool { return level != -3*256 }
 		d.mu.Unlock()
@@ -823,7 +1165,7 @@ func TestDACVolumeFailsAsItStops(t *testing.T) {
 			}
 			return n >= 2*channels
 		})
-		v.close()
+		_ = v.stream.close()
 		h.give(x)
 		if db, _ := d.volumeAt(); !near(db, -23) {
 			t.Fatalf("at %.2f dB as the stream stopped, want -23 as before", db)
@@ -858,16 +1200,11 @@ func TestDACVolumeTriedAgain(t *testing.T) {
 		own := func() error {
 			t.Helper()
 			h.list()
-			x, err := h.take(d.now())
-			if err != nil {
-				t.Fatal(err)
+			x, v, err := openHeld(t, h, d, 1)
+			if v != nil {
+				_ = v.stream.close()
 			}
-			defer h.drop(x)
-			c, err := x.choose(96000, 24)
-			if err != nil {
-				t.Fatal(err)
-			}
-			_, err = x.ownVolume(c)
+			h.drop(x)
 			return err
 		}
 		if err := own(); err == nil {

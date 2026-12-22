@@ -402,7 +402,22 @@ func (s *phoneStream) openDAC(d dacInfo) error {
 	if err != nil {
 		return err
 	}
+	// Read again: Android may hold back its broadcast of a change from
+	// a paused app.
+	l := s.dacs.readMedia()
 	ds, m, err := playDAC(h, s.asked, s.bits, s.dacs.lastTry(d))
+	if err == nil && ds.volume != nil {
+		if err = ds.volume.open(s.deviceVolume() * l.gain); err != nil {
+			ds.volume = nil
+			if failed := ds.close(); failed == nil && !errors.Is(err, errDeviceGone) {
+				// Without the volume that failed, whose level goes back
+				// first: nothing plays now.
+				if ds, m, err = playDAC(h, s.asked, s.bits, s.dacs.lastTry(d)); err == nil {
+					ds.volume = nil
+				}
+			}
+		}
+	}
 	switch {
 	case errors.Is(err, errDeviceGone):
 		s.dacs.drop(h)
@@ -410,22 +425,9 @@ func (s *phoneStream) openDAC(d dacInfo) error {
 	case err != nil:
 		return s.dacs.fail(h, err)
 	}
-	// Read again: Android may hold back its broadcast of a change from
-	// a paused app.
-	l := s.dacs.readMedia()
 	m.Media, s.gain = l.share, float32(l.gain)
-	v, err := h.ownVolume(ds.c)
-	if err == nil {
-		v.stream = ds
-		err = v.open(s.deviceVolume() * l.gain)
-	}
-	switch {
-	case errors.Is(err, errDeviceGone):
-		_ = ds.close()
-		s.dacs.drop(h)
-		return err
-	case err == nil:
-		ds.volume, s.gain = v, float32(v.samples())
+	if v := ds.volume; v != nil {
+		s.gain = float32(v.samples())
 		m.DeviceVolume, m.SamplesDown = true, s.gain < 1
 	}
 	s.dac, s.hold = ds, h
@@ -608,9 +610,14 @@ func (s *phoneStream) write(b []byte) error {
 // While Android asks the user to allow MixMusic to use a DAC, it plays to
 // the DAC through MixMusic's own driver once the user did, or tells that
 // the user didn't.
+//
+// A DAC whose own volume failed as it plays, and that doesn't take its level
+// back while it does, it opens again at once, for its samples to play the
+// volume: both would play it, twice as low.
 func (s *phoneStream) check() error {
 	now := time.Now()
-	if s.usb == "" || now.Before(s.next) {
+	stuck := s.dac != nil && s.dac.volume != nil && s.dac.volume.stuck.Load()
+	if s.usb == "" || now.Before(s.next) && !stuck {
 		return nil
 	}
 	s.next = now.Add(checkInterval)
@@ -619,6 +626,13 @@ func (s *phoneStream) check() error {
 	switch {
 	case !there || !s.exclusive:
 		return nil
+	case stuck && d.dac != nil:
+		if err := s.closeDAC(false, nil); err != nil {
+			dacLog("%s: %v", d.dac.id, err)
+		}
+		if err := s.openDevice(d); err != nil {
+			return fmt.Errorf("output: the phone's audio output didn't open: %w", err)
+		}
 	case !s.onDevice && back, s.onDevice && s.declined && !now.Before(s.retry):
 		s.host.Close()
 		if err := s.openDevice(d); err != nil {

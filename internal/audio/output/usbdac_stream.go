@@ -73,9 +73,9 @@ type dacStream struct {
 	frame    int
 	packets  *usbaudio.Packets
 	feedback *usbaudio.Feedback
-	// volume is the DAC's own volume the stream plays at, nil where the
-	// samples play it. It's the phone's stream's, which sets it before the
-	// first Write.
+	// volume is the DAC's own volume the stream plays at, once the phone's
+	// stream opened it, before the first Write: nil where the samples play
+	// it.
 	volume *dacVolume
 	// data and fb are the URBs of samples and of feedback.
 	data, fb []*usbfs.Transfer
@@ -120,10 +120,15 @@ func packetsIn(d time.Duration, period int, s usbaudio.Speed) int {
 // its interface in alt setting 0, then its alt setting is chosen; on
 // Class 1 the alt setting is chosen, then its endpoint's rate is set, as
 // the endpoint is there only in it. Its URBs go once the ring is full
-// first.
+// first, or as start has them. The DAC's own volume is read before any of
+// that (ownVolume), for the caller to open, or to leave out.
 func playDAC(x *dacHold, rate, bits int, short bool) (*dacStream, Mode, error) {
 	c, err := x.choose(rate, bits)
 	if err != nil {
+		return nil, Mode{}, err
+	}
+	volume, err := x.ownVolume(c)
+	if errors.Is(err, errDeviceGone) {
 		return nil, Mode{}, err
 	}
 	iface := c.stream.Interface
@@ -168,8 +173,11 @@ func playDAC(x *dacHold, rate, bits int, short bool) (*dacStream, Mode, error) {
 	frame := 2 * c.format.bytes()
 	d := &dacStream{hold: x, c: c, bus: bus, frame: frame, packets: usbaudio.NewPackets(c.rate, c.alt, x.speed),
 		ring: make([]byte, int(int64(c.rate)*int64(dacAhead)/int64(time.Second))*frame), sent: map[*usbfs.Transfer]int{},
-		done: make(chan struct{})}
+		done: make(chan struct{}), volume: volume}
 	d.room.L = &d.mu
+	if volume != nil {
+		volume.stream = d
+	}
 	for range dataURBs {
 		d.data = append(d.data, &usbfs.Transfer{Endpoint: ep.Address, Packets: make([]usbfs.Packet, per), Data: make([]byte, per*most)})
 	}
@@ -218,8 +226,7 @@ func (d *dacStream) Write(b []byte) error {
 		for d.err == nil && d.n == len(d.ring) {
 			switch {
 			case !d.started:
-				d.started, d.filled = true, time.Now()
-				go d.pump()
+				d.pumps()
 			case time.Since(d.filled) >= stallTime:
 				d.fail(fmt.Errorf("output: the USB device took no samples for %v", stallTime))
 				continue
@@ -242,6 +249,36 @@ func (d *dacStream) Write(b []byte) error {
 		b = b[k:]
 	}
 	return nil
+}
+
+// start sends the stream's first URBs, of silence, before the first Write:
+// silence follows them until there are frames to send.
+func (d *dacStream) start() {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if d.err == nil && !d.started {
+		d.pumps()
+	}
+}
+
+// pumps starts pump. d.mu is held.
+func (d *dacStream) pumps() {
+	d.started, d.filled = true, time.Now()
+	go d.pump()
+}
+
+// flowing waits until as many URBs of samples came back as are in flight at
+// once, so the DAC played the first, for wait at most, or until the stream
+// stopped.
+func (d *dacStream) flowing(wait time.Duration) {
+	for end := time.Now().Add(wait); time.Now().Before(end); time.Sleep(2 * time.Millisecond) {
+		d.mu.Lock()
+		flows := d.err != nil || d.urbs >= dataURBs
+		d.mu.Unlock()
+		if flows {
+			return
+		}
+	}
 }
 
 // Delay returns how many frames written aren't heard yet: those in the
@@ -400,7 +437,7 @@ func (d *dacStream) fill(t *usbfs.Transfer, silent bool) {
 		}
 		d.n -= have
 		clear(t.Data[at+have : at+bytes])
-		if !silent {
+		if !silent && d.frames > 0 {
 			d.silence += (bytes - have) / d.frame
 		}
 		real += have / d.frame

@@ -631,6 +631,9 @@ func (b *fakeBus) Submit(t *usbfs.Transfer) error {
 func (d *fakeDAC) event(e string) {
 	d.events = append(d.events, e)
 	d.times = append(d.times, time.Now())
+	if d.volume != nil {
+		d.volume.event(e)
+	}
 }
 
 // errMsgSize is EMSGSIZE, which Linux refuses a URB with whose packets are

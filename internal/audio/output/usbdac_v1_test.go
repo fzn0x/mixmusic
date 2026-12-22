@@ -293,8 +293,10 @@ func TestDACV1Rate(t *testing.T) {
 					if d.waits[i] > rateReadTimeout {
 						t.Errorf("read the rate back waiting %v, want %v at most", d.waits[i], rateReadTimeout)
 					}
+				case s.RequestType == 0xa1 && s.Request == 0x81 && s.Index == 0x200:
+					// The level of its feature unit, for its own volume.
 				case s.RequestType&0x7f == 0x21:
-					// Class 1 has no clock: nothing goes to AudioControl.
+					// Class 1 has no clock: nothing else goes to AudioControl.
 					requests = append(requests, fmt.Sprintf("%#x %#x to %#x", s.RequestType, s.Request, s.Index))
 				}
 			}

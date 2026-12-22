@@ -690,6 +690,10 @@ func TestMergeDACs(t *testing.T) {
 	card := usbDevice{id: "usb:USB-Audio - Tiny DAC", name: "USB-Audio - Tiny DAC", formats: dac.formats[:1]}
 	cut := usbDevice{id: "usb:USB-C to 3.5mm Headphone Jack A", name: "USB-C to 3.5mm Headphone Jack A", formats: dac.formats[:1]}
 	headset := usbDevice{id: "usb:Headset", name: "Headset", formats: dac.formats[:1]}
+	// A DAC named "USB Audio", beside a headset whose name holds it.
+	plain := dacInfo{id: "usb:USB Audio", name: "USB Audio", version: 2}
+	usbHeadset := usbDevice{id: "usb:USB-Audio - USB Audio Headset", name: "USB-Audio - USB Audio Headset", formats: dac.formats[:1]}
+	usbAudio := usbDevice{id: "usb:USB-Audio - USB Audio", name: "USB-Audio - USB Audio", formats: dac.formats[:1]}
 	show := func(ds []usbDevice) string {
 		var out []string
 		for _, d := range ds {
@@ -710,6 +714,10 @@ func TestMergeDACs(t *testing.T) {
 		{"the driver's alone", nil, []dacInfo{tiny}, "[usb:Tiny DAC//0/true]"},
 		{"Android's alone", []usbDevice{card}, nil, "[usb:USB-Audio - Tiny DAC/usb:USB-Audio - Tiny DAC/1/false]"},
 		{"a headset beside", []usbDevice{headset}, []dacInfo{tiny}, "[usb:Headset/usb:Headset/1/false usb:Tiny DAC//0/true]"},
+		{"a headset of a name that holds the DAC's, first", []usbDevice{usbHeadset, usbAudio}, []dacInfo{plain},
+			"[usb:USB-Audio - USB Audio Headset/usb:USB-Audio - USB Audio Headset/1/false usb:USB-Audio - USB Audio/usb:USB-Audio - USB Audio/1/true]"},
+		{"a name that holds the DAC's alone", []usbDevice{usbHeadset}, []dacInfo{plain},
+			"[usb:USB-Audio - USB Audio Headset/usb:USB-Audio - USB Audio Headset/1/true]"},
 	} {
 		if got := show(mergeDACs(c.android, c.dacs)); got != c.want {
 			t.Errorf("%s: %s, want %s", c.name, got, c.want)

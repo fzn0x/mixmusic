@@ -164,9 +164,13 @@ func mergeDACs(android []usbDevice, dacs []dacInfo) []usbDevice {
 		out[i] = d
 	}
 	for _, x := range dacs {
+		free := func(d usbDevice) bool { return d.dac == nil && d.android != "" }
 		i := slices.IndexFunc(out, func(d usbDevice) bool {
-			return d.dac == nil && d.android != "" && (d.id == x.id || d.id == x.alias || sameName(d.name, x.name))
+			return free(d) && (d.id == x.id || d.id == x.alias || sameName(d.name, x.name, true))
 		})
+		if i < 0 {
+			i = slices.IndexFunc(out, func(d usbDevice) bool { return free(d) && sameName(d.name, x.name, false) })
+		}
 		if i < 0 {
 			out = append(out, usbDevice{id: cmp.Or(x.alias, x.id), name: x.name})
 			i = len(out) - 1
@@ -183,15 +187,20 @@ func mergeDACs(android []usbDevice, dacs []dacInfo) []usbDevice {
 // sameName reports whether a, the name Android gives a USB audio device,
 // is p, its product name: Android names it after its ALSA sound card,
 // which Linux names after the product name, cut to 31 bytes, maybe after
-// "USB-Audio - " where a phone lists the card's longer name. A device of
-// another name, as a headset beside a DAC on a hub, isn't.
-func sameName(a, p string) bool {
+// "USB-Audio - " where a phone lists the card's longer name. Where exact,
+// the name must be that alone; else a's may hold p's among other words,
+// which mergeDACs tries only where no device's name is exact: a headset
+// of "USB Audio Headset" beside a DAC of "USB Audio" isn't the DAC.
+func sameName(a, p string, exact bool) bool {
 	a, p = strings.ToLower(strings.TrimSpace(a)), strings.ToLower(strings.TrimSpace(p))
 	if a == "" || p == "" {
 		return false
 	}
 	cut := strings.TrimPrefix(a, "usb-audio - ")
-	return strings.Contains(a, p) || len(cut) >= 16 && strings.HasPrefix(p, cut)
+	if a == p || cut == p || len(cut) >= 16 && strings.HasPrefix(p, cut) {
+		return true
+	}
+	return !exact && strings.Contains(a, p)
 }
 
 // is reports whether the device is the one of id: by its ID, the ID

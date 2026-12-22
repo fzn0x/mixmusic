@@ -47,6 +47,12 @@ const (
 	stopWait = time.Second
 )
 
+// gapTime is the longest a URB of samples may take to come back after the
+// one before, as the stream plays, before the driver logs it, with the
+// screen's state: some phones freeze an app with the screen off, whose
+// URBs then don't go again. Tests shorten it.
+var gapTime = 2 * time.Second
+
 // stallTime is how long Write waits for the DAC to take samples, while
 // the ring is full, before the stream fails: a DAC whose URBs don't come
 // back no longer plays. lossTime is how long URBs of samples may come back
@@ -337,6 +343,7 @@ func (d *dacStream) pump() {
 		d.submitFeedback(t)
 	}
 	d.mu.Unlock()
+	var back time.Time
 	for {
 		t, err := d.bus.Reap()
 		if err != nil {
@@ -348,14 +355,38 @@ func (d *dacStream) pump() {
 			}
 			return
 		}
+		var gap time.Duration
+		if t.Endpoint&0x80 == 0 {
+			now := time.Now()
+			if !back.IsZero() {
+				gap = now.Sub(back)
+			}
+			back = now
+		}
 		d.mu.Lock()
 		if t.Endpoint&0x80 != 0 {
 			d.fed(t)
 		} else {
 			d.played(t)
 		}
+		stopping := d.stopping
 		d.mu.Unlock()
+		if gap > gapTime && !stopping {
+			dacLog("%s: no URB came back for %v as it played, the screen %s", d.hold.info.id, gap.Round(time.Millisecond),
+				screenState(d.hold.screen))
+		}
 	}
+}
+
+// screenState names the screen's state, as on reports it, for the log.
+func screenState(on func() bool) string {
+	switch {
+	case on == nil:
+		return "not known"
+	case on():
+		return "on"
+	}
+	return "off"
 }
 
 // played takes back the URB of samples t, which came back, and sends it

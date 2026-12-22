@@ -16,6 +16,7 @@ import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
 import dev.mygo.Native
@@ -72,6 +73,9 @@ private class UsbHost : USB {
     }
 
     override fun level(): Long = Build.VERSION.SDK_INT.toLong()
+
+    override fun screenOn(): Boolean =
+        runCatching { Native.context.getSystemService(PowerManager::class.java)?.isInteractive }.getOrNull() ?: true
 
     override fun boot(): Long =
         runCatching { Settings.Global.getInt(Native.context.contentResolver, Settings.Global.BOOT_COUNT, 0) }.getOrDefault(0).toLong()

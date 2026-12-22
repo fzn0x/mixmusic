@@ -128,6 +128,8 @@ type usbHost interface {
 	// Boot returns how many times Android has started, 0 where it doesn't
 	// tell: a DAC's path is its own until the next.
 	Boot() int
+	// ScreenOn reports whether the screen is on.
+	ScreenOn() bool
 	// MediaVolume returns Android's media volume now, and WatchMediaVolume
 	// calls changed, from any goroutine, each time it may have changed,
 	// until stop is called.
@@ -475,6 +477,9 @@ type dacHold struct {
 	floors  map[dacUnitID]usbaudio.Level
 	records *keeper
 	boot    int
+	// screen reports whether the screen is on, nil where it isn't known,
+	// for the log of a gap in its packets.
+	screen func() bool
 }
 
 // list returns the DACs the driver plays to: those of USB Audio Class 1 or
@@ -641,7 +646,7 @@ func (h *dacHolder) take(d dacInfo) (*dacHold, error) {
 	if h.tried[key] == nil {
 		h.tried[key], h.floors[key] = map[dacUnitID]error{}, map[dacUnitID]usbaudio.Level{}
 	}
-	x.tried, x.floors = h.tried[key], h.floors[key]
+	x.tried, x.floors, x.screen = h.tried[key], h.floors[key], h.host.ScreenOn
 	x.busy = true
 	h.held = x
 	// It's the driver's again: whether Android has it back is for the

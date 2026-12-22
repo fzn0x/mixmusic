@@ -381,6 +381,8 @@ type fakeDAC struct {
 	// has another holder read, as another start of MixMusic.
 	boot    int
 	records *keeper
+	// screenOff has the phone's screen off.
+	screenOff bool
 	// volume is the DAC's volume of its own, of its feature unit 2, nil for
 	// none (usbdac_volume_test.go).
 	volume *fakeUnit
@@ -535,6 +537,12 @@ func (h fakeUSBHost) Boot() int {
 	h.d.mu.Lock()
 	defer h.d.mu.Unlock()
 	return cmp.Or(h.d.boot, 7)
+}
+
+func (h fakeUSBHost) ScreenOn() bool {
+	h.d.mu.Lock()
+	defer h.d.mu.Unlock()
+	return !h.d.screenOff
 }
 
 func (h fakeUSBHost) MediaVolume() mediaVolume {

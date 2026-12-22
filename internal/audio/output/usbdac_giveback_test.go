@@ -2,11 +2,13 @@ package output
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -475,5 +477,66 @@ func TestDACIdleBounded(t *testing.T) {
 		}
 		close(d.pause)
 		waitDAC(t, d, "the DAC let go", func() bool { return d.closes == 1 })
+	})
+}
+
+// logged has the driver's log kept for the test, and returns it.
+func logged(t *testing.T) func() []string {
+	t.Helper()
+	var mu sync.Mutex
+	var lines []string
+	saved := dacLog
+	dacLog = func(format string, args ...any) {
+		mu.Lock()
+		defer mu.Unlock()
+		lines = append(lines, fmt.Sprintf(format, args...))
+	}
+	t.Cleanup(func() { dacLog = saved })
+	return func() []string {
+		mu.Lock()
+		defer mu.Unlock()
+		return slices.Clone(lines)
+	}
+}
+
+// TestDACGapLogged logs a gap in the URBs that come back as a stream
+// plays, as when a phone froze MixMusic, with the screen's state; not the
+// URBs' pace.
+func TestDACGapLogged(t *testing.T) {
+	eachKind(t, func(t *testing.T, k dacKind) {
+		fastClock(t)
+		defer func(was time.Duration) { gapTime = was }(gapTime)
+		gapTime = 300 * time.Millisecond
+		lines := logged(t)
+		d := k.newDAC(k.alt16)
+		d.screenOff = true
+		h, x := held(t, d)
+		defer h.drop(x)
+		s, _, err := playDAC(x, 48000, 16, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer s.close()
+		s.start()
+		playURBs(t, d, 10)
+		gaps := func() []string {
+			var out []string
+			for _, l := range lines() {
+				if strings.Contains(l, "no URB came back") {
+					out = append(out, l)
+				}
+			}
+			return out
+		}
+		if got := gaps(); len(got) > 0 {
+			t.Fatalf("logged a gap at the URBs' pace: %v", got)
+		}
+		at := time.Now()
+		waitDAC(t, d, "a gap", func() bool { return time.Since(at) > 2*gapTime })
+		d.play(1)
+		waitDAC(t, d, "the gap logged", func() bool { return len(gaps()) > 0 })
+		if got := gaps(); len(got) != 1 || !strings.Contains(got[0], "the screen off") {
+			t.Errorf("logged %v, want one gap, the screen off", got)
+		}
 	})
 }

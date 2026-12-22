@@ -237,6 +237,10 @@ type USB interface {
 	// (Settings.Global.BOOT_COUNT), or 0 where it doesn't tell: the paths
 	// of DACs start again as it does.
 	Boot() int
+	// ScreenOn reports whether the screen is on
+	// (PowerManager.isInteractive), which the driver logs beside a gap in
+	// a DAC's packets, as some phones freeze an app with the screen off.
+	ScreenOn() bool
 	// MediaVolume returns the media volume (STREAM_MUSIC) of the device
 	// Android plays music to now, which its volume buttons set: the
 	// driver plays at it, times MixMusic's own.

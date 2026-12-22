@@ -247,6 +247,9 @@ func (c *phonePresence) Close() error {
 	if closed {
 		return nil
 	}
+	// The next client, of another application or after the status was
+	// turned off, tries afresh: the Settings' note waits for it.
+	setPhoneDiscordMissing(false)
 	wait, done := phoneTurn()
 	bound := phoneCloseWait
 	go func() {

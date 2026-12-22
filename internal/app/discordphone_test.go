@@ -833,6 +833,36 @@ func TestPhonePresenceSlowAfterItsTurn(t *testing.T) {
 	f.waitCalls(t, "set", "close", "set")
 }
 
+// TestPhoneDiscordMissingEndsWithItsClient ends the Settings' note once the
+// client it was of closes, as the application's ID changes or the status
+// is turned off: the next client tries afresh (#1151).
+func TestPhoneDiscordMissingEndsWithItsClient(t *testing.T) {
+	for _, c := range []struct {
+		name   string
+		change func(d *settings.Desktop)
+	}{
+		{"another application", func(d *settings.Desktop) { d.DiscordAppID = "234567890123456789" }},
+		{"turned off", func(d *settings.Desktop) { d.DiscordPresence = false }},
+	} {
+		f := &fakePhoneDiscord{err: discordphone.ErrNoDiscord}
+		onPhoneWithDiscord(t, f)
+		track := statusYouTube
+		p := &presence{}
+		p.update(phoneDesktop(nil), NowPlaying{Track: &track, Playing: true})
+		waitPresence(t, p)
+		if !PhoneDiscordMissing() {
+			t.Fatalf("%s: the module said the Discord app is missing, and the note doesn't", c.name)
+		}
+		// Nothing to show yet, so that only the close can end the note.
+		p.update(phoneDesktop(c.change), NowPlaying{})
+		waitPresence(t, p)
+		if PhoneDiscordMissing() {
+			t.Errorf("%s: the note of the closed client stays", c.name)
+		}
+		p.update(phoneDesktop(func(d *settings.Desktop) { d.DiscordPresence = false }), NowPlaying{})
+	}
+}
+
 // TestPhonePresenceSpaced spaces the module's updates as Discord's older
 // Game SDK allowed: a burst of phoneBurst goes at once, the next waits for
 // its place, and one whose deadline comes first is quiet, for the next

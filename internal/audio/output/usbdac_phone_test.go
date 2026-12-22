@@ -370,6 +370,30 @@ func TestPhoneStreamSavedID(t *testing.T) {
 	}
 }
 
+// TestPhoneStreamDriverID finds a DAC chosen by the driver's ID, as on
+// Android 13, where Android 14 lists it by its sound card's name: there,
+// Android's bit-perfect path plays it.
+func TestPhoneStreamDriverID(t *testing.T) {
+	f := newFakePhone()
+	f.usb = []usbDevice{{id: "usb:USB-Audio - Tiny DAC", name: "USB-Audio - Tiny DAC", formats: dac.formats}}
+	f.route = usbRoute{preferred: true, bitPerfect: true, routed: true}
+	d := newFakeDAC(dacDescriptors(0x0200, alt24))
+	var h heard
+	s, err := openPhone(dacPhone{f, d.holder()}, h.tinyOptions(96000, 24), errPhoneInterrupted)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stopBoth(f, d, s)
+	if m := firstMode(t, &h); !m.Exclusive || !m.DeviceVolume || m.USB != 0 {
+		t.Errorf("told %+v, want Android's bit-perfect path", m)
+	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if fmt.Sprint(h.moves) != "[false]" {
+		t.Errorf("Moved told %v, want [false]", h.moves)
+	}
+}
+
 // TestPhoneStreamDACFails plays on the phone where the driver can't play
 // to the DAC, as for a clock that takes none of the rates, tells why,
 // lets the DAC go at once, and tries no more.

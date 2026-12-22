@@ -265,7 +265,9 @@ the branch's own code: it builds and signs every download as a release
 would, keeps them as the run's artifacts, and publishes nothing. Give it
 package.json's version as the tag. Without the upload key, it signs the
 APK with a key of its own, which it throws away, and without
-`DISCORD_APP_ID` it builds without MixMusic's Discord application.
+`DISCORD_APP_ID` it builds without MixMusic's Discord application. It
+still needs the draft release `discord-sdk-<version>` with Discord's SDK,
+as a release does: without it, as in a fork, the phones' APKs fail.
 
 ```sh
 gh workflow run release.yml --ref <branch> -f tag=v<version> -f dry_run=true

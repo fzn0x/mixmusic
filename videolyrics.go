@@ -56,7 +56,7 @@ func (s *shell) videoLyrics(c *ui.Context, t media.Track, w, h float32) {
 	box := ui.Column(c.Key("video-lyrics")).Absolute().Left(0).Bottom(lift).Width(w).MaxHeight(h-lift).Padding(size*2, pad, pad).
 		Gap(size / 4).AlignItems(ui.Center).PassThrough().Clip()
 	box.Draw(func(p *ui.Painter, r ui.Rect) {
-		p.FillGradient(r, ui.LinearGradient{From: ui.Color{}, To: videoLyricsShade, Angle: 180}, 0)
+		p.FillGradient(r, ui.LinearGradient{From: ui.Transparent, To: videoLyricsShade, Angle: 180}, 0)
 	})
 	box.Children(func() {
 		if at >= 0 {

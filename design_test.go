@@ -36,7 +36,7 @@ func themed(t *testing.T, id string, layout settings.Layout) (*shell, *ui.Tester
 // at is the colour of img at (x, y), in DIPs of a window of scale 1.
 func at(img *image.RGBA, x, y int) ui.Color {
 	c := img.RGBAAt(x, y)
-	return ui.Color{R: c.R, G: c.G, B: c.B, A: c.A}
+	return ui.RGBA(c.R, c.G, c.B, float32(c.A)/255)
 }
 
 // TestLayoutDesignsLayOut checks that each layout design lays the window

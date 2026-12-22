@@ -533,7 +533,7 @@ func (s *shell) moveDialog(c *ui.Context) {
 		ui.Column(c).Gap(4).Children(func() {
 			for i, a := range found {
 				b := s.buttonBase(c.Key("move-album-"+count(i))).Radius(k.radiusSm).Padding(8, 12).Justify(ui.Start).
-					Cursor(ui.CursorPointer).Label(a.Title+", "+names(a.Artists)).Border(2, ui.Color{})
+					Cursor(ui.CursorPointer).Label(a.Title+", "+names(a.Artists)).Border(2, ui.Transparent)
 				switch {
 				case a.ID == mv.chosen:
 					b.Background(k.surface2).Border(2, k.accent)

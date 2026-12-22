@@ -236,7 +236,7 @@ func (s *shell) stageLineText(c *ui.Context, v stageLineView, size float32) {
 		if st.glow > 0 {
 			// The glow is the blur's Gaussian, of half the glow's reach, as a
 			// text-shadow's is.
-			draw(stageInk.Alpha(0.6), ui.Color{}, false).Absolute().Top(0).Right(0).Left(0).Blur(st.glow * v.scale / 2).PassThrough()
+			draw(stageInk.Alpha(0.6), ui.Transparent, false).Absolute().Top(0).Right(0).Left(0).Blur(st.glow * v.scale / 2).PassThrough()
 		}
 		draw(stageInk, stageInk.Alpha(0.5), true)
 	})

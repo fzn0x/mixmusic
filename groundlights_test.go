@@ -35,10 +35,10 @@ func levelsApart(a, b color.RGBA) int {
 // fading evenly across and down the ellipse, nothing past 70% of its
 // radii, and the lights over each other.
 func TestLightsFade(t *testing.T) {
-	bg := ui.Color{R: 7, G: 10, B: 22, A: 255}
+	bg := ui.RGB(7, 10, 22)
 	lights := []groundLight{
-		{0.3, 0.4, 0.5, 0.6, ui.Color{R: 200, G: 100, B: 50, A: 128}},
-		{0.9, 1.1, 0.4, 0.3, ui.Color{R: 40, G: 90, B: 255, A: 64}},
+		{0.3, 0.4, 0.5, 0.6, ui.RGBA(200, 100, 50, 128.0/255)},
+		{0.9, 1.1, 0.4, 0.3, ui.RGBA(40, 90, 255, 64.0/255)},
 	}
 	img := drawLights(bg, lights)
 	for y := range lightsH {
@@ -74,7 +74,7 @@ func TestAuroraGround(t *testing.T) {
 	lights := []groundLight{
 		{0.15, 0.10, 0.60, 0.50, withAlpha(k.fx.tint, 0.45)},
 		{0.85, 0.25, 0.50, 0.45, withAlpha(k.accent, 0.30)},
-		{0.50, 1, 0.70, 0.60, ui.Color{R: 40, G: 90, B: 255, A: 64}},
+		{0.50, 1, 0.70, 0.60, ui.RGBA(40, 90, 255, 64.0/255)},
 	}
 	for _, pt := range [][2]int{{0, 0}, {134, 56}, {200, 100}, {320, 200}, {500, 90}, {639, 140}, {320, 399}, {600, 380}} {
 		u, v := (float64(pt[0])+0.5)/(1.4*w), (float64(pt[1])+0.5)/(1.4*h)

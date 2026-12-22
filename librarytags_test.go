@@ -143,7 +143,7 @@ func TestTagColoursRead(t *testing.T) {
 			}
 		}
 	}
-	grey := ui.Color{R: 120, G: 120, B: 120, A: 255}
+	grey := ui.RGB(120, 120, 120)
 	for _, h := range tagPalette {
 		if r := contrast(nrgba(s.tagInk(h.name, grey)), nrgba(grey)); r < 3 {
 			t.Errorf("%s on grey at %.2f:1", h.name, r)

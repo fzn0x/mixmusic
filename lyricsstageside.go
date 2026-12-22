@@ -38,7 +38,7 @@ func (s *shell) stageButton(c *ui.Context, key, name, label string, size, glyph 
 			bg = stageInk.Alpha(0.86)
 		}
 		b.Background(bg)
-		ink = ui.Color{A: 255}
+		ink = ui.RGB(0, 0, 0)
 	case b.Pressed():
 		b.Background(stageInk.Alpha(0.28))
 	case b.Hovered():

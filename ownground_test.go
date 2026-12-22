@@ -106,7 +106,7 @@ func TestOwnPictureIsTheGround(t *testing.T) {
 // the picture shows, and leaves them as the theme makes them otherwise.
 func TestOwnPicturePanels(t *testing.T) {
 	s := newTestShell(t)
-	fill := ui.Color{R: 11, G: 11, B: 11, A: 255}
+	fill := ui.RGB(11, 11, 11)
 	if got := s.panelFill(fill); got != fill {
 		t.Errorf("without a picture a panel is %v", got)
 	}

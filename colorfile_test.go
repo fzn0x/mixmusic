@@ -471,3 +471,13 @@ func TestColorsStep(t *testing.T) {
 		}
 	}
 }
+
+// A colour of the image package keeps its opacity, to the byte, as one of
+// MyGo's.
+func TestColKeepsAlpha(t *testing.T) {
+	for a := range 256 {
+		if got := col(color.NRGBA{R: 1, G: 2, B: 3, A: uint8(a)}); got.R != 1 || got.G != 2 || got.B != 3 || got.A != uint8(a) {
+			t.Fatalf("col at opacity %d = %v", a, got)
+		}
+	}
+}

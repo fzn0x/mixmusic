@@ -346,7 +346,7 @@ func (s *shell) fullOverVideo(c *ui.Context, t, rec media.Track, w, h, fade floa
 	f := &s.full
 	pad := fullPad(w)
 	f.lift = f.foot
-	ui.Box(c.Key("full-video")).Size(w, h).Background(ui.Color{A: 255}).Center().Children(func() {
+	ui.Box(c.Key("full-video")).Size(w, h).Background(ui.RGB(0, 0, 0)).Center().Children(func() {
 		s.videoSleeveIn(c, t, rec, w, h, true)
 	})
 	f.lift = 0

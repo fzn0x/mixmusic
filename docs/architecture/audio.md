@@ -375,14 +375,17 @@
   `Mode.DeviceVolume`, so that the engine plays at full scale and gives
   the stream the volume through `SetDeviceVolume`; `Mode.SamplesDown` says
   that the samples do a part of it. A goroutine of the stream's sets it
-  (`dacVolume.run`), never above the level found (`dacUnit.levels`), which
-  `letGoHeld` gives back, and which `restore.go` keeps on disk until then
-  (`usbRecord`), for a DAC plugged in since before (`usbRecord.same`). Where Android lists a bit-perfect
+  (`dacVolume.run`), never above the level found (`dacUnit.levels`), and
+  looks at it again after (`dacVolume.check`), as some DACs turn
+  themselves up. `letGoHeld` gives the level found back, and `restore.go`
+  keeps it on disk until then (`usbRecord`), for a DAC plugged in since
+  before (`usbRecord.same`). Where Android lists a bit-perfect
   format, its path wins; on a failure the stream plays through Android
   and says why; as the DAC is unplugged, the stream ends interrupted,
   which pauses the music. `usbdac_test.go`, `usbdac_v1_test.go`,
-  `usbdac_volume_test.go` and `usbdac_phone_test.go` run it with fake DACs of Class 2 and 1, and two
-  real devices' descriptors, on every system. The windows offer the
+  `usbdac_volume_test.go` and `usbdac_phone_test.go` run it with fake DACs
+  of Class 2 and 1, and two real devices' descriptors, on every system.
+  The windows offer the
   choice of device on a phone only while it lists more than itself, and
   look for the devices again as one is plugged in or out
   (`WatchDevices`, `followDevices`): never on an iPhone or iPad, whose

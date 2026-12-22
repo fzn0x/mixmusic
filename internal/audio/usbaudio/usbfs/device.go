@@ -363,13 +363,14 @@ func (d *Device) Discard(t *Transfer) error {
 // goroutine that waits in Reap gets its transfer back, and ErrClosed
 // after. If a URB is still not back after a while, Close leaves their
 // memory mapped, as the kernel would write there at reap, and returns an
-// error. Close leaves the file descriptor open: its owner closes it, after
+// error; a later Close tries again, and unmaps it once each is back.
+// Close leaves the file descriptor open: its owner closes it, after
 // Close.
 func (d *Device) Close() error {
 	d.closeMu.Lock()
 	defer d.closeMu.Unlock()
 	d.mu.Lock()
-	if d.closing {
+	if d.mem == nil {
 		d.mu.Unlock()
 		return d.closeErr
 	}
@@ -392,8 +393,10 @@ func (d *Device) Close() error {
 }
 
 // drainAndFree reaps the URBs in flight, as the reaper's token comes
-// free, until none is left, then unmaps their memory.
+// free, until none is left, then unmaps their memory: within d.drain,
+// waiting for the token included.
 func (d *Device) drainAndFree() error {
+	deadline := time.Now().Add(d.drain)
 	timer := time.NewTimer(d.drain)
 	defer timer.Stop()
 	select {
@@ -402,7 +405,6 @@ func (d *Device) drainAndFree() error {
 		return d.stuck()
 	}
 	defer func() { <-d.reaper }()
-	deadline := time.Now().Add(d.drain)
 	for {
 		d.mu.Lock()
 		if d.inFlight == 0 {

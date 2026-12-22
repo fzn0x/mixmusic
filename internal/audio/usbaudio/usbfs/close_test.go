@@ -189,9 +189,16 @@ func TestCloseStuck(t *testing.T) {
 	if err := d.Submit(out(0, 1)); !errors.Is(err, ErrClosed) {
 		t.Errorf("Submit after Close: %v; want ErrClosed", err)
 	}
-	// It comes back after all: Reap reads it from memory still there.
+	// It comes back after all: Reap reads it from memory still there,
+	// and a second Close unmaps it.
 	f.finish(nil)
 	reaped(t, d, tr)
+	if err := d.Close(); err != nil {
+		t.Fatalf("second Close: %v", err)
+	}
+	if n := f.mapped(); n != 0 {
+		t.Errorf("%d bytes still mapped after the second Close", n)
+	}
 }
 
 // TestCloseStuckReaper has a goroutine wait in Reap for a URB that never
@@ -226,6 +233,9 @@ func TestCloseStuckReaper(t *testing.T) {
 		}
 	case <-time.After(5 * time.Second):
 		t.Fatal("reaper still waiting")
+	}
+	if err := d.Close(); err != nil || f.mapped() != 0 {
+		t.Errorf("second Close: %v, %d bytes still mapped", err, f.mapped())
 	}
 }
 

@@ -5063,9 +5063,9 @@
       }
     }
   },
-  "discordLinkedAbout": "What plays shows on this account's Discord profile. Unlink to stop it and forget the account on this device.",
+  "discordLinkedAbout": "MixMusic shows what plays on this account's Discord profile while the switch above is on. Unlink to forget the account on this device.",
   "@discordLinkedAbout": {
-    "description": "Below Linked as {name}, on an iPhone or an iPad, in Settings › Accounts › Discord, beside the unlink button."
+    "description": "Below Linked as {name}, on an iPhone or an iPad, in Settings › Accounts › Discord, beside the unlink button, which shows with the Show what plays on Discord switch off too."
   },
   "discordLinkedAs": "Linked as {name}",
   "@discordLinkedAs": {
@@ -5235,6 +5235,19 @@
   "discordUnlink": "unlink",
   "@discordUnlink": {
     "description": "The button beside Linked as {name}, on an iPhone or an iPad, in Settings › Accounts › Discord, which forgets the Discord account on the device and has Discord revoke MixMusic's access to it. Lowercase, as MixMusic's buttons are."
+  },
+  "discordUnlinkBody": "MixMusic forgets {name} on this device, which ends your status, and asks Discord to revoke its access.",
+  "@discordUnlinkBody": {
+    "description": "What the question asks before an iPhone or an iPad unlinks the Discord account, under discordUnlinkTitle. {name} is the Discord account's user name. Discord may not get the revocation when it can't be reached.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "discordUnlinkTitle": "unlink Discord",
+  "@discordUnlinkTitle": {
+    "description": "The title of the question asked before an iPhone or an iPad unlinks the Discord account, in Settings › Accounts › Discord. Lowercase, as MixMusic's titles of such questions are, like disconnect Last.fm."
   },
   "discordWatchingHeader": "Watching {name}",
   "@discordWatchingHeader": {

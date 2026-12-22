@@ -16376,18 +16376,20 @@ func (msgs Messages) DiscordLinkFailed(reason string) string {
 	return Catalog.Format(msgs.locale, "discordLinkFailed", map[string]any{"reason": reason})
 }
 
-// DiscordLinkedAbout says "What plays shows on this account's Discord profile. Unlink to stop it and forget the account on this device."
+// DiscordLinkedAbout says "MixMusic shows what plays on this account's Discord profile while the switch above is on. Unlink to forget the accoun…"
 // in the language the app shows.
 //
 // Below Linked as {name}, on an iPhone or an iPad, in Settings › Accounts
-// › Discord, beside the unlink button.
+// › Discord, beside the unlink button, which shows with the Show what
+// plays on Discord switch off too.
 func DiscordLinkedAbout() string { return In(i18n.Locale()).DiscordLinkedAbout() }
 
-// DiscordLinkedAbout says "What plays shows on this account's Discord profile. Unlink to stop it and forget the account on this device."
+// DiscordLinkedAbout says "MixMusic shows what plays on this account's Discord profile while the switch above is on. Unlink to forget the accoun…"
 // in the language of msgs.
 //
 // Below Linked as {name}, on an iPhone or an iPad, in Settings › Accounts
-// › Discord, beside the unlink button.
+// › Discord, beside the unlink button, which shows with the Show what
+// plays on Discord switch off too.
 func (msgs Messages) DiscordLinkedAbout() string {
 	return Catalog.Format(msgs.locale, "discordLinkedAbout", nil)
 }
@@ -17004,6 +17006,42 @@ func DiscordUnlink() string { return In(i18n.Locale()).DiscordUnlink() }
 // buttons are.
 func (msgs Messages) DiscordUnlink() string {
 	return Catalog.Format(msgs.locale, "discordUnlink", nil)
+}
+
+// DiscordUnlinkBody says "MixMusic forgets {name} on this device, which ends your status, and asks Discord to revoke its access."
+// in the language the app shows.
+//
+// What the question asks before an iPhone or an iPad unlinks the Discord
+// account, under discordUnlinkTitle. {name} is the Discord account's user
+// name. Discord may not get the revocation when it can't be reached.
+func DiscordUnlinkBody(name string) string { return In(i18n.Locale()).DiscordUnlinkBody(name) }
+
+// DiscordUnlinkBody says "MixMusic forgets {name} on this device, which ends your status, and asks Discord to revoke its access."
+// in the language of msgs.
+//
+// What the question asks before an iPhone or an iPad unlinks the Discord
+// account, under discordUnlinkTitle. {name} is the Discord account's user
+// name. Discord may not get the revocation when it can't be reached.
+func (msgs Messages) DiscordUnlinkBody(name string) string {
+	return Catalog.Format(msgs.locale, "discordUnlinkBody", map[string]any{"name": name})
+}
+
+// DiscordUnlinkTitle says "unlink Discord"
+// in the language the app shows.
+//
+// The title of the question asked before an iPhone or an iPad unlinks the
+// Discord account, in Settings › Accounts › Discord. Lowercase, as
+// MixMusic's titles of such questions are, like disconnect Last.fm.
+func DiscordUnlinkTitle() string { return In(i18n.Locale()).DiscordUnlinkTitle() }
+
+// DiscordUnlinkTitle says "unlink Discord"
+// in the language of msgs.
+//
+// The title of the question asked before an iPhone or an iPad unlinks the
+// Discord account, in Settings › Accounts › Discord. Lowercase, as
+// MixMusic's titles of such questions are, like disconnect Last.fm.
+func (msgs Messages) DiscordUnlinkTitle() string {
+	return Catalog.Format(msgs.locale, "discordUnlinkTitle", nil)
 }
 
 // DiscordWatchingHeader says "Watching {name}"

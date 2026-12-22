@@ -86,8 +86,8 @@ func (s *shell) phoneDiscordSettings(c *ui.Context) {
 // phoneDiscordAccountRow links the Discord account an iPhone's or an
 // iPad's status shows on, on Discord's page, which the app opens in the
 // Discord app or in a sheet of Discord's site, or names the account linked,
-// with unlink. The account outlives the switch, which it shows beside
-// either way. A page the user closed tells nothing.
+// with unlink, which asks first. The account outlives the switch, which
+// it shows beside either way. A page the user closed tells nothing.
 func (s *shell) phoneDiscordAccountRow(c *ui.Context) {
 	name, read := discordAccountOnPhone()
 	busy := s.signingIn == "discord"
@@ -114,7 +114,9 @@ func (s *shell) phoneDiscordAccountRow(c *ui.Context) {
 	}
 	s.row(c, locales.DiscordLinkedAs(name), locales.DiscordLinkedAbout(), func() {
 		if s.button(c, "discord-unlink", locales.DiscordUnlink(), false).Disabled(busy).Clicked() {
-			s.account("discord", "", func(ctx context.Context) error { return unlinkDiscord(s, ctx) })
+			s.ask(locales.DiscordUnlinkTitle(), locales.DiscordUnlinkBody(name), locales.DiscordUnlink(), func() {
+				s.account("discord", "", func(ctx context.Context) error { return unlinkDiscord(s, ctx) })
+			})
 		}
 	}, "unlink discord account sign out log out")
 }

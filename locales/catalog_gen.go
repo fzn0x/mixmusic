@@ -23780,22 +23780,28 @@ func (msgs Messages) ExclusiveAskBodyLinux(device string) string {
 	return Catalog.Format(msgs.locale, "exclusiveAskBodyLinux", map[string]any{"device": device})
 }
 
-// ExclusiveAskBodyPhone says "While MixMusic plays, Android sends its sound to {device} as it is, and other apps' sounds may go silent on it. MixMu…"
+// ExclusiveAskBodyPhone says "While MixMusic plays, the sound goes to {device} as it is, and other apps' sounds may go silent on it. Where Android …"
 // in the language the app shows.
 //
 // Message of the dialog that asks before Exclusive mode turns on, on an
-// Android phone or tablet, for a USB DAC. Keep the settings' names as your
-// language's settings call them.
+// Android phone or tablet, for a USB DAC. Android sends the sound to the
+// DAC as it is where it has a bit-perfect format for it; elsewhere MixMusic
+// plays to the DAC through its own driver, after Android's dialog asks the
+// user to allow it. Keep the settings' names as your language's settings
+// call them.
 func ExclusiveAskBodyPhone(device string) string {
 	return In(i18n.Locale()).ExclusiveAskBodyPhone(device)
 }
 
-// ExclusiveAskBodyPhone says "While MixMusic plays, Android sends its sound to {device} as it is, and other apps' sounds may go silent on it. MixMu…"
+// ExclusiveAskBodyPhone says "While MixMusic plays, the sound goes to {device} as it is, and other apps' sounds may go silent on it. Where Android …"
 // in the language of msgs.
 //
 // Message of the dialog that asks before Exclusive mode turns on, on an
-// Android phone or tablet, for a USB DAC. Keep the settings' names as your
-// language's settings call them.
+// Android phone or tablet, for a USB DAC. Android sends the sound to the
+// DAC as it is where it has a bit-perfect format for it; elsewhere MixMusic
+// plays to the DAC through its own driver, after Android's dialog asks the
+// user to allow it. Keep the settings' names as your language's settings
+// call them.
 func (msgs Messages) ExclusiveAskBodyPhone(device string) string {
 	return Catalog.Format(msgs.locale, "exclusiveAskBodyPhone", map[string]any{"device": device})
 }
@@ -23892,18 +23898,24 @@ func (msgs Messages) ExclusiveDescriptionLinux() string {
 	return Catalog.Format(msgs.locale, "exclusiveDescriptionLinux", nil)
 }
 
-// ExclusiveDescriptionPhone says "Plays to the USB DAC chosen above bit-perfect, on Android 14 and later: Android doesn't mix or convert the sound, and…"
+// ExclusiveDescriptionPhone says "Plays to the USB DAC chosen above bit-perfect, and sets the effects aside. Where Android sends the sound as it is, a …"
 // in the language the app shows.
 //
 // Description of the Exclusive mode switch in Settings › Playback ›
-// Sound on an Android phone, while it's off or hasn't played yet.
+// Sound on an Android phone or tablet, while it's off or hasn't played yet.
+// Android sends the sound to the DAC as it is where it has a bit-perfect
+// format for it; elsewhere MixMusic plays to the DAC through its own
+// driver.
 func ExclusiveDescriptionPhone() string { return In(i18n.Locale()).ExclusiveDescriptionPhone() }
 
-// ExclusiveDescriptionPhone says "Plays to the USB DAC chosen above bit-perfect, on Android 14 and later: Android doesn't mix or convert the sound, and…"
+// ExclusiveDescriptionPhone says "Plays to the USB DAC chosen above bit-perfect, and sets the effects aside. Where Android sends the sound as it is, a …"
 // in the language of msgs.
 //
 // Description of the Exclusive mode switch in Settings › Playback ›
-// Sound on an Android phone, while it's off or hasn't played yet.
+// Sound on an Android phone or tablet, while it's off or hasn't played yet.
+// Android sends the sound to the DAC as it is where it has a bit-perfect
+// format for it; elsewhere MixMusic plays to the DAC through its own
+// driver.
 func (msgs Messages) ExclusiveDescriptionPhone() string {
 	return Catalog.Format(msgs.locale, "exclusiveDescriptionPhone", nil)
 }

@@ -14957,13 +14957,14 @@ func (msgs Messages) DesktopSettingsDiscordAppIDAboutDevice(link string) string 
 // DesktopSettingsDiscordAppIDNeeded says "This copy of MixMusic has no Discord application of its own: Discord shows what plays as one you create in the {link}…"
 // in the language the app shows.
 //
-// Under Settings › Desktop › Discord application ID, in a copy built
-// without MixMusic's own Discord application, as Flathub's, Nix's or one
-// built from the source, before and after the user pastes the ID of an
-// application of their own, so it says nothing of whether one is pasted:
-// Discord shows what plays as that application, whose name follows
-// "Listening to". {link} is desktopSettingsDiscordPortal, a link to
-// Discord's page.
+// Under the Discord application ID, in Settings › Desktop on a computer
+// and in Settings › Accounts › Discord on a phone or a tablet, in a
+// copy built without MixMusic's own Discord application, as Flathub's,
+// Nix's or one built from the source, before and after the user pastes the
+// ID of an application of their own, so it says nothing of whether one is
+// pasted: Discord shows what plays as that application, whose name follows
+// "Listening to" on a computer. {link} is desktopSettingsDiscordPortal, a
+// link to Discord's page.
 func DesktopSettingsDiscordAppIDNeeded(link string) string {
 	return In(i18n.Locale()).DesktopSettingsDiscordAppIDNeeded(link)
 }
@@ -14971,13 +14972,14 @@ func DesktopSettingsDiscordAppIDNeeded(link string) string {
 // DesktopSettingsDiscordAppIDNeeded says "This copy of MixMusic has no Discord application of its own: Discord shows what plays as one you create in the {link}…"
 // in the language of msgs.
 //
-// Under Settings › Desktop › Discord application ID, in a copy built
-// without MixMusic's own Discord application, as Flathub's, Nix's or one
-// built from the source, before and after the user pastes the ID of an
-// application of their own, so it says nothing of whether one is pasted:
-// Discord shows what plays as that application, whose name follows
-// "Listening to". {link} is desktopSettingsDiscordPortal, a link to
-// Discord's page.
+// Under the Discord application ID, in Settings › Desktop on a computer
+// and in Settings › Accounts › Discord on a phone or a tablet, in a
+// copy built without MixMusic's own Discord application, as Flathub's,
+// Nix's or one built from the source, before and after the user pastes the
+// ID of an application of their own, so it says nothing of whether one is
+// pasted: Discord shows what plays as that application, whose name follows
+// "Listening to" on a computer. {link} is desktopSettingsDiscordPortal, a
+// link to Discord's page.
 func (msgs Messages) DesktopSettingsDiscordAppIDNeeded(link string) string {
 	return Catalog.Format(msgs.locale, "desktopSettingsDiscordAppIDNeeded", map[string]any{"link": link})
 }

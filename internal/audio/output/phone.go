@@ -332,6 +332,9 @@ func (s *phoneStream) openDevice(d usbDevice) error {
 			return s.openPhone(s.asked, nil)
 		}
 		why, s.waiting = err, waits(err)
+		if r := (*dacRetry)(nil); errors.As(err, &r) {
+			s.soon(r.at)
+		}
 	}
 	switch {
 	case s.settling:
@@ -433,6 +436,14 @@ func (s *phoneStream) closeDAC(gone bool, failed error) error {
 	return nil
 }
 
+// soon has the stream check where it should play at at, where that is
+// sooner than it would.
+func (s *phoneStream) soon(at time.Time) {
+	if s.next.IsZero() || at.Before(s.next) {
+		s.next = at
+	}
+}
+
 // bitPerfect reports whether Android lists a bit-perfect format for d
 // that the stream plays the track in.
 func (s *phoneStream) bitPerfect(d usbDevice) bool {
@@ -474,7 +485,9 @@ func (s *phoneStream) run() error {
 		buf  []float32
 		data []byte
 	)
-	s.next = time.Now().Add(checkInterval)
+	// A try again of the driver's, after a failure as the stream opened,
+	// may come sooner.
+	s.soon(time.Now().Add(checkInterval))
 	for !s.stopping.Load() {
 		// Where it plays is told before render plays there.
 		s.mover.tell(s.away)

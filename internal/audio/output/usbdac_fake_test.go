@@ -134,10 +134,11 @@ type fakeDAC struct {
 	qualifier bool
 	ranges    []usbaudio.Range
 	// allow is what Allow answers, once allowWait, where set, closes;
-	// openErr why Open fails.
+	// openErr why Open fails; openFails how many times it fails first.
 	allow     error
 	allowWait chan struct{}
 	openErr   error
+	openFails int
 	// answers and gates, where set, are the answer of each question in
 	// turn and what it waits for, whatever its context: as a dialog still
 	// shown answers once the user does.
@@ -291,6 +292,9 @@ func (h fakeUSBHost) Open(id string) (dacLink, error) {
 		return nil, ErrUSBRefused
 	case h.d.openErr != nil:
 		return nil, h.d.openErr
+	case h.d.openFails > 0:
+		h.d.openFails--
+		return nil, errors.New("claimInterface refused")
 	}
 	return fakeLink{h.d}, nil
 }

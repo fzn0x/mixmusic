@@ -451,6 +451,32 @@ func TestPhoneStreamDACRetries(t *testing.T) {
 	}
 }
 
+// TestPhoneStreamDACRetrySoon tries a DAC again after the first of
+// retryWaits where it failed to open as the stream opened, not at the
+// stream's next check, a second later.
+func TestPhoneStreamDACRetrySoon(t *testing.T) {
+	fastClock(t)
+	defer func(waits []time.Duration) { retryWaits = waits }(retryWaits)
+	retryWaits = []time.Duration{50 * time.Millisecond, time.Hour, time.Hour}
+	f := newFakePhone()
+	d := newFakeDAC(dacDescriptors(0x0200, alt16))
+	d.openFails = 1
+	var h heard
+	s, err := openPhone(dacPhone{f, d.holder()}, h.tinyOptions(48000, 16), errPhoneInterrupted)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stopBoth(f, d, s)
+	stop := make(chan struct{})
+	playBoth(f, d, stop)
+	defer close(stop)
+	start := time.Now()
+	m := waitMode(t, &h, "the DAC tried again", func(m Mode) bool { return m.Exclusive })
+	if took := time.Since(start); took >= checkInterval || m.USB != 2 {
+		t.Errorf("told %+v after %v, want the driver before the stream's next check", m, took)
+	}
+}
+
 // TestPhoneStreamBitPerfectWins plays to a DAC that Android has a
 // bit-perfect format for through Android (#1198), not the driver, which
 // opens nothing and asks nothing.

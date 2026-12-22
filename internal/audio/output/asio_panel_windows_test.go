@@ -722,6 +722,48 @@ func TestASIOAppThreadsLeaveTheApartment(t *testing.T) {
 	checkClean(t, f, goroutines)
 }
 
+// TestASIOAppThreadsOfTheFirstLoad has the driver start a thread with a
+// hidden window as it first inits, which outlives it, as ASIO4ALL's
+// panel's did: the app's threads are those of the first load, so the
+// panel of the next load, on that thread, holds its driver past the grace
+// (#928).
+func TestASIOAppThreadsOfTheFirstLoad(t *testing.T) {
+	const helperWindow = 0xA99C0
+	f := newFakeASIO()
+	goroutines := runtime.NumGoroutine()
+	useFake(t, f, nil)
+	useWindows(t, func() map[uintptr]processWindow {
+		ws := map[uintptr]processWindow{}
+		f.mu.Lock()
+		defer f.mu.Unlock()
+		if slices.Contains(f.calls, "init") {
+			ws[helperWindow] = processWindow{panelThread, false}
+		}
+		if f.panelShown {
+			ws[panelWindow] = processWindow{panelThread, true}
+		}
+		return ws
+	})
+	closed := openPanel(t)
+	f.closePanel()
+	waitClosed(t, closed)
+	checkClean(t, f, goroutines)
+	// The next load, the thread's hidden window still there.
+	closed = openPanel(t)
+	time.Sleep(3 * tickEvery * time.Millisecond)
+	select {
+	case <-closed:
+		t.Fatal("the next load's panel was let go of while its window showed")
+	default:
+	}
+	if _, _, _, _, creates, _ := f.snapshot(); creates != 2 {
+		t.Errorf("made %d times, want 2 loads", creates)
+	}
+	f.closePanel()
+	waitClosed(t, closed)
+	checkClean(t, f, goroutines)
+}
+
 // TestASIOPanelThreadOfTheDriversInit has the driver start a thread with
 // a hidden window as it inits, and show its panel on that thread: the
 // app's threads are those from before the driver loaded, so its panel

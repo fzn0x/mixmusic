@@ -3,14 +3,17 @@
 package usbfs
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"syscall"
 	"testing"
@@ -37,13 +40,20 @@ import (
 // gives it back in its cleanup, streaming interface first, so one that
 // fails leaves the next a DAC that the kernel's driver holds.
 const (
-	// emuDACEnv names the DAC's node.
-	emuDACEnv = "MIXMUSIC_USB_DAC"
+	// emuDACEnv names the DAC's node; emuHoldEnv has the test binary hold
+	// the DAC until it is killed, as the kill subtest runs it, and
+	// emuHolding is what it writes once the DAC plays.
+	emuDACEnv  = "MIXMUSIC_USB_DAC"
+	emuHoldEnv = "MIXMUSIC_USB_DAC_HOLD"
+	emuHolding = "usb-dac-holding"
 
 	// emuRate is the rate the test plays at, QEMU's only one.
 	emuRate = 48000
-	// emuPlayTime is how long the play subtest plays silence.
+	// emuPlayTime is how long the play subtest plays silence, and
+	// emuHoldTime the most the held binary plays before it gives the DAC
+	// back itself.
 	emuPlayTime = 10 * time.Second
+	emuHoldTime = time.Minute
 	// emuURBs are the transfers in flight, of emuPackets packets each.
 	emuURBs    = 8
 	emuPackets = 8
@@ -775,6 +785,117 @@ func TestEmulatorDAC(t *testing.T) {
 		c, waited = dac.waitCard(true)
 		emuResult(t, "given back again", "%s; %v after %v; drivers %s", steps, c, waited, dac.drivers())
 	})
+
+	// A program that holds the DAC killed, as an app that crashes: the
+	// kernel closes its node and releases the interfaces, but no driver is
+	// thought to bind them again by itself. The DAC is given back after.
+	t.Run("kill", func(t *testing.T) {
+		need(t)
+		exe, err := os.Executable()
+		if err != nil {
+			t.Fatal(err)
+		}
+		cmd := exec.Command(exe, "-test.run=^TestEmulatorDACHold$", "-test.v")
+		cmd.Env = append(os.Environ(), emuHoldEnv+"=1")
+		out := newWatch(emuHolding)
+		cmd.Stdout, cmd.Stderr = out, out
+		if err := cmd.Start(); err != nil {
+			t.Fatal(err)
+		}
+		exited := make(chan error, 1)
+		go func() { exited <- cmd.Wait() }()
+		ended, givenBack := false, false
+		t.Cleanup(func() {
+			if !ended {
+				_ = cmd.Process.Kill()
+				<-exited
+			}
+			if givenBack {
+				return
+			}
+			h, err := dac.claim(t, emuTiny)
+			if err != nil {
+				t.Errorf("give the DAC back: %v", err)
+				return
+			}
+			t.Logf("given back in cleanup: %s", h.giveBack(t, dac.streamingFirst()))
+		})
+		select {
+		case <-out.seen:
+		case err := <-exited:
+			ended = true
+			t.Fatalf("the held binary ended before it played: %v\n%s", err, out)
+		case <-time.After(30 * time.Second):
+			t.Fatalf("the held binary didn't play within 30 s:\n%s", out)
+		}
+		emuResult(t, "held by a child", "pid %d, playing; %v; drivers %s", cmd.Process.Pid, dac.card(), dac.drivers())
+		if err := cmd.Process.Signal(syscall.SIGKILL); err != nil {
+			t.Fatal(err)
+		}
+		err = <-exited
+		ended = true
+		emuResult(t, "child", "%v", err)
+		c, waited := dac.waitCard(true)
+		emuResult(t, "after the kill", "%v after %v; drivers %s", c, waited, dac.drivers())
+
+		givenBack = true
+		h := dac.take(t, emuTiny)
+		detached := h.detached
+		steps := h.giveBack(t, dac.streamingFirst())
+		c, waited = dac.waitCard(true)
+		emuResult(t, "given back", "detached from %v; %s; %v after %v; drivers %s", detached, steps, c, waited, dac.drivers())
+		if !c.back() {
+			t.Errorf("given back after the kill: %v", c)
+		}
+	})
+}
+
+// TestEmulatorDACHold is the program the kill subtest of TestEmulatorDAC
+// kills: it claims the DAC, plays silence and writes emuHolding once a
+// transfer is back, until it is killed, or for emuHoldTime at most, after
+// which it gives the DAC back itself.
+func TestEmulatorDACHold(t *testing.T) {
+	node := os.Getenv(emuDACEnv)
+	if node == "" || os.Getenv(emuHoldEnv) != "1" {
+		t.Skipf("the kill subtest of TestEmulatorDAC runs it, with %s and %s set", emuDACEnv, emuHoldEnv)
+	}
+	dac := readDAC(t, node, false)
+	h := dac.take(t, dac.playConfig())
+	if err := h.d.SetInterface(dac.stream.Interface, dac.alt.Setting); err != nil {
+		t.Fatal(err)
+	}
+	st := play(h.d, dac, emuHoldTime, func() { fmt.Println(emuHolding) })
+	t.Logf("not killed: %d packets completed, %d failed, %v", st.whole+st.short, st.failed, st.err)
+	if err := h.d.SetInterface(dac.stream.Interface, 0); err != nil {
+		t.Error(err)
+	}
+}
+
+// watch keeps what a program writes, and tells when it has written word.
+type watch struct {
+	mu   sync.Mutex
+	buf  bytes.Buffer
+	word []byte
+	seen chan struct{}
+	once sync.Once
+}
+
+func newWatch(word string) *watch { return &watch{word: []byte(word), seen: make(chan struct{})} }
+
+func (w *watch) Write(p []byte) (int, error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.buf.Write(p)
+	if bytes.Contains(w.buf.Bytes(), w.word) {
+		w.once.Do(func() { close(w.seen) })
+	}
+	return len(p), nil
+}
+
+func (w *watch) String() string {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.buf.String()
 }
 
 // okOr returns "ok", or err's text.

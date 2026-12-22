@@ -2,7 +2,7 @@
 // other languages (Urdu, read right to left, and Hindi), and some docs pages
 // of the kinds there are (an index, a long page of tables, one of code, one
 // of images), the page that opens invite links to rooms, and the page of
-// the newest beta.
+// the test builds, the nightly and the newest beta.
 export const pages = [
   { name: "home", path: "/" },
   { name: "home in Urdu", path: "/ur/" },

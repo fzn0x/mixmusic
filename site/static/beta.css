@@ -1,6 +1,7 @@
 /*
- * The page of the newest beta (beta.js, templates/beta.html): a card of
- * what the beta holds and its downloads, in the docs' colours.
+ * The page of the test builds (beta.js, templates/beta.html): a card each
+ * for the nightly and the newest beta, of what it holds and its downloads,
+ * in the docs' colours.
  */
 
 .beta { max-width: 44rem; margin: 0 auto; padding: clamp(32px, 7vw, 80px) 24px 24px; overflow-wrap: anywhere; }

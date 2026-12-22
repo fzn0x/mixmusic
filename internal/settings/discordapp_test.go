@@ -39,8 +39,8 @@ func TestDiscordAppLinkedIn(t *testing.T) {
 		t.Error("release.yml doesn't check DISCORD_APP_ID with discordapp.sh before the builds")
 	}
 	// The release's APKs for phones take Discord's Social SDK as the
-	// betas' do: the same pack from the same draft release, checked by the
-	// same SHA-256, before the build, with Java 21 for Prefab; the TV's
+	// betas' do: the same pack, checked by the same SHA-256, wherever both
+	// read it from, before the build, with Java 21 for Prefab; the TV's
 	// never (#1151). The betas' build is beta.yml's, or android-apks.yml's
 	// where it has one.
 	betas := ".github/workflows/beta.yml"
@@ -51,13 +51,13 @@ func TestDiscordAppLinkedIn(t *testing.T) {
 		got := map[string]string{}
 		for _, line := range strings.Split(read(name), "\n") {
 			k, v, _ := strings.Cut(strings.TrimSpace(line), ": ")
-			if k == "SDK_TAG" || k == "SDK_ZIP" || k == "SDK_SHA256" {
+			if k == "SDK_ZIP" || k == "SDK_SHA256" {
 				got[k] = v
 			}
 		}
 		return got
 	}
-	if got, want := pack(".github/workflows/release.yml"), pack(betas); len(want) != 3 || !reflect.DeepEqual(got, want) {
+	if got, want := pack(".github/workflows/release.yml"), pack(betas); len(want) != 2 || !reflect.DeepEqual(got, want) {
 		t.Errorf("release.yml takes Discord's SDK as %v, %s as %v", got, betas, want)
 	}
 	// The Android job's steps: from its header to the next job's. A tag

@@ -210,10 +210,12 @@ internal class PlaybackSession : Session {
                 resumeOnGain = false
                 dropFocus()
                 tell(Command.COMMAND_PAUSE)
+                UsbDacs.focusLost()
             }
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
                 resumeOnGain = playing
                 tell(Command.COMMAND_PAUSE)
+                UsbDacs.focusLost()
             }
             AudioManager.AUDIOFOCUS_GAIN -> {
                 if (resumeOnGain) {
@@ -229,7 +231,13 @@ internal class PlaybackSession : Session {
         if (on) {
             val r = object : BroadcastReceiver() {
                 override fun onReceive(c: Context, i: Intent) {
-                    if (i.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY) tell(Command.COMMAND_PAUSE)
+                    // Not while MixMusic's driver holds a USB DAC: taking it
+                    // from Android may send this, and the driver's own
+                    // stream pauses the music as the DAC is unplugged
+                    // (#1209).
+                    if (i.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY && UsbDacs.claimed.get() == 0) {
+                        tell(Command.COMMAND_PAUSE)
+                    }
                 }
             }
             val filter = IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY)

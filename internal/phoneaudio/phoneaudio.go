@@ -230,6 +230,30 @@ type USB interface {
 	// closes. It returns ErrUSBRefused where MixMusic isn't allowed to use
 	// it, and ErrGone where it isn't plugged in.
 	Open(id string) (USBConnection, error)
+	// Level returns Android's API level (Build.VERSION.SDK_INT): 34 for
+	// Android 14, from which Android lists the formats of a DAC's mixer.
+	Level() int
+	// MediaVolume returns the media volume (STREAM_MUSIC) of the device
+	// Android plays music to now, which its volume buttons set: the
+	// driver plays at it, times MixMusic's own.
+	MediaVolume() Volume
+	// WatchMediaVolume calls changed each time the media volume may have
+	// changed, until the subscription closes.
+	WatchMediaVolume(changed func()) io.Closer
+	// WatchFocus calls lost each time MixMusic's media session loses the
+	// audio focus, for good or for a while, as to a call or another app's
+	// music, which pauses it: the driver lets the DAC go at once then,
+	// until the subscription closes.
+	WatchFocus(lost func()) io.Closer
+}
+
+// Volume is Android's media volume: its step, Index, of Max, and, where
+// Android tells it (Android 9 and later), its level, in dB, on headphones
+// of USB.
+type Volume struct {
+	Index, Max int
+	DB         float64
+	HasDB      bool
 }
 
 // DAC is a USB device plugged into an Android phone that plays audio, as

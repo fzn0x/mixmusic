@@ -10,12 +10,16 @@ import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbDeviceConnection
 import android.hardware.usb.UsbInterface
 import android.hardware.usb.UsbManager
+import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.os.Build
 import android.os.SystemClock
 import dev.mygo.Native
+import dev.mygo.NativeCloser
 import dev.mygo.NativeUnsupportedException
 import java.util.UUID
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
@@ -59,6 +63,39 @@ private class UsbHost : USB {
         if (!m.hasPermission(now)) throw PhoneaudioException(PhoneaudioError.USB_REFUSED, "MixMusic isn't allowed to use $id")
     }
 
+    override fun level(): Long = Build.VERSION.SDK_INT.toLong()
+
+    override fun mediaVolume(): Volume {
+        val am = Native.context.getSystemService(AudioManager::class.java) ?: return Volume(1, 1, 0.0, false)
+        val index = am.getStreamVolume(AudioManager.STREAM_MUSIC)
+        val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+        var db = 0.0
+        var hasDB = false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            runCatching { am.getStreamVolumeDb(AudioManager.STREAM_MUSIC, index, AudioDeviceInfo.TYPE_USB_HEADSET) }
+                .getOrNull()?.let {
+                    if (it.isFinite()) {
+                        db = it.toDouble()
+                        hasDB = true
+                    }
+                }
+        }
+        return Volume(index.toLong(), max.toLong(), db, hasDB)
+    }
+
+    // watchMediaVolume hears Android's broadcast of a volume changed, which
+    // every stream's volume sends; Go reads the media volume again.
+    override fun watchMediaVolume(changed: () -> Unit): AutoCloseable {
+        val context = Native.context
+        val r = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, intent: Intent) = changed()
+        }
+        context.registerReceiver(r, IntentFilter(volumeChanged), Context.RECEIVER_NOT_EXPORTED)
+        return NativeCloser { runCatching { context.unregisterReceiver(r) } }
+    }
+
+    override fun watchFocus(lost: () -> Unit): AutoCloseable = UsbDacs.watchFocus(lost)
+
     override fun open(id: String): USBConnection {
         val m = manager()
         val device = find(m, id) ?: throw PhoneaudioException(PhoneaudioError.GONE, "no USB DAC $id")
@@ -66,6 +103,7 @@ private class UsbHost : USB {
         val c = m.openDevice(device) ?: throw PhoneaudioException(PhoneaudioError.GONE, "UsbManager.openDevice: no connection to $id")
         waitQuiet()
         val claimed = mutableListOf<UsbInterface>()
+        UsbDacs.claimed.incrementAndGet()
         try {
             // getInterface lists each alt setting apart: an interface is
             // claimed once, by its number.
@@ -80,6 +118,7 @@ private class UsbHost : USB {
         } catch (e: Exception) {
             release(c, claimed)
             c.close()
+            UsbDacs.claimed.decrementAndGet()
             throw e
         }
         return UsbDacConnection(c, claimed)
@@ -164,6 +203,31 @@ private suspend fun ask(m: UsbManager, device: UsbDevice) = suspendCancellableCo
     m.requestPermission(device, intent)
 }
 
+// volumeChanged is the action of Android's broadcast that a stream's
+// volume changed (AudioManager.VOLUME_CHANGED_ACTION, which the SDK
+// hides).
+private const val volumeChanged = "android.media.VOLUME_CHANGED_ACTION"
+
+// UsbDacs is what the media session (Session.kt) and the DACs MixMusic's
+// driver holds share: how many are claimed, or being claimed, while
+// Android's "becoming noisy", which taking a DAC from Android may send,
+// pauses nothing, as an unplug ends the driver's own stream, which pauses
+// it; and the watchers of the audio focus lost, which have the driver let
+// the DAC go at once.
+internal object UsbDacs {
+    val claimed = AtomicInteger()
+    private val focus = CopyOnWriteArrayList<() -> Unit>()
+
+    fun focusLost() {
+        for (w in focus) w()
+    }
+
+    fun watchFocus(lost: () -> Unit): AutoCloseable {
+        focus += lost
+        return NativeCloser { focus -= lost }
+    }
+}
+
 // waitQuiet waits for Android to stop playing music, 350 ms at most, then
 // 50 ms more, before the claim: Go closed MixMusic's own AudioTrack, and a
 // phone rebooted when a DAC was claimed while Android's output still
@@ -204,5 +268,6 @@ private class UsbDacConnection(
         closed = true
         release(c, claimed)
         c.close()
+        UsbDacs.claimed.decrementAndGet()
     }
 }

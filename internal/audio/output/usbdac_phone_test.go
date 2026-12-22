@@ -579,6 +579,36 @@ func TestPhoneStreamHeldNoSettle(t *testing.T) {
 	}
 }
 
+// TestPhoneStreamAskingThenAndroid plays through Android's bit-perfect
+// path once Android lists the DAC with a bit-perfect format, while it
+// asks the user to allow MixMusic's driver to use it, and the stream
+// waits for the answer.
+func TestPhoneStreamAskingThenAndroid(t *testing.T) {
+	fastClock(t)
+	f := newFakePhone()
+	f.route = usbRoute{preferred: true, bitPerfect: true, routed: true}
+	d := newFakeDAC(dacDescriptors(0x0200, alt24))
+	d.info.allowed, d.allowWait, d.level = false, make(chan struct{}), 33
+	var h heard
+	s, err := openPhone(dacPhone{f, d.holder()}, h.tinyOptions(96000, 24), errPhoneInterrupted)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stopBoth(f, d, s)
+	if m := firstMode(t, &h); m.Shared != ErrUSBAsking {
+		t.Fatalf("told %+v first, want Android asking", m)
+	}
+	f.mu.Lock()
+	f.usb = []usbDevice{{id: "usb:Tiny DAC", name: "Tiny DAC", formats: dac.formats}}
+	f.mu.Unlock()
+	stop := make(chan struct{})
+	go playOn(f, stop)
+	defer close(stop)
+	if m := waitMode(t, &h, "Android's path", func(m Mode) bool { return m.Exclusive }); !m.DeviceVolume || m.USB != 0 {
+		t.Errorf("told %+v, want Android's bit-perfect path", m)
+	}
+}
+
 // TestPhoneStreamDACFails plays on the phone where the driver can't play
 // to the DAC, as for a clock that takes none of the rates, tells why,
 // lets the DAC go at once, and tries no more.

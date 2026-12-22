@@ -427,6 +427,13 @@ func (s *phoneStream) closeDAC(gone bool, failed error) error {
 	return nil
 }
 
+// bitPerfect reports whether Android lists a bit-perfect format for d
+// that the stream plays the track in.
+func (s *phoneStream) bitPerfect(d usbDevice) bool {
+	f, ok := chooseUSB(d.formats, s.asked, s.bits)
+	return ok && f.bitPerfect
+}
+
 // waits reports whether a stream whose DAC the driver doesn't play to,
 // for err, plays to it later: once the user answers Android, or once the
 // driver tries it again.
@@ -582,6 +589,15 @@ func (s *phoneStream) check() error {
 		// Android tells a change of its media volume: this reads it
 		// where it didn't.
 		s.dacs.readMedia()
+	case s.waiting && d.android != "" && s.bitPerfect(d):
+		// Android lists the DAC now, bit-perfect, whose path wins over
+		// the driver's, as the user hasn't answered yet, or it waits to
+		// try again.
+		s.waiting = false
+		s.host.Close()
+		if err := s.openDevice(d); err != nil {
+			return fmt.Errorf("output: the phone's audio output didn't open: %w", err)
+		}
 	case s.waiting && d.dac == nil:
 		s.waiting = false
 	case s.waiting:

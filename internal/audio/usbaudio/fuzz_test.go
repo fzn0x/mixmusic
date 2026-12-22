@@ -42,6 +42,9 @@ func checkConfigs(t *testing.T, b []byte, cs []Config) {
 			for _, u := range fn.Features {
 				kept += len(u.Controls)
 			}
+			for _, u := range fn.Units {
+				kept += 1 + len(u.Sources)
+			}
 			for _, k := range fn.Clocks {
 				kept += len(k.Sources)
 				fn.Sources(k.ID)

@@ -367,11 +367,15 @@
   app's window, hidden to the tray as a driver loads slowly and shown
   again as its panel shows, isn't the panel's. A driver's thread may
   outlive the driver, as ASIO4ALL's panel's did across loads, and is
-  never among them. The watch can't tell one driver's panel from
-  another's: while two drivers' panels show, as one chosen and opened
-  after another's that still shows, each holds its driver until both
-  closed, and so does a window a thread started since shows, as a
-  driver's message box. While a call of the
+  never among them, nor is the first load's apartment's thread, which
+  ends with it, and whose ID the system may give a driver's thread later.
+  The watch can't tell one driver's panel from another's: while two
+  drivers' panels show, as one chosen and opened after another's that
+  still shows, the panel opened first holds its driver until the other's
+  closes too, as the other's window is new to it, and the one opened
+  later lets go of its driver once its own closes, as the first's showed
+  as it opened; a window a thread started since shows, as a driver's
+  message box, holds a panel's driver too. While a call of the
   panel may hold the thread, as a modal one does until the user closes
   it, the stream makes no call it waits for (`calling`): it plays on,
   leaves what the driver asked for until the call returns, doesn't take

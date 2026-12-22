@@ -234,8 +234,8 @@ func asioMessage(selector, value int32) int32 {
 }
 
 // asioHost is an ASIO driver a stream plays on: the driver loaded, on its
-// apartment (asio_load_windows.go), and what the stream chose of it; and
-// what its callbacks touch.
+// apartment, which its panel may share (asio_load_windows.go), and what
+// the stream chose of it; and what its callbacks touch.
 type asioHost struct {
 	*asioLoad
 	// first is the first of the two outputs the stream plays on, and
@@ -284,9 +284,10 @@ type asioHost struct {
 }
 
 // openASIO opens the driver of the class clsid for a stream at rate on its
-// outputs from first: it loads it on an apartment of its own, and readies
-// its buffers, at rate or the rate of exclusiveRates it takes, else at its
-// own. Its error says why the stream can't play on it.
+// outputs from first: it loads it on an apartment of its own, unless its
+// panel loaded it, and readies its buffers, at rate or the rate of
+// exclusiveRates it takes, else at its own. Its error says why the stream
+// can't play on it.
 func openASIO(clsid string, first, rate int) (*asioHost, error) {
 	if _, ok := parseGUID(clsid); !ok {
 		return nil, ErrASIOMissing
@@ -315,11 +316,12 @@ func openASIO(clsid string, first, rate int) (*asioHost, error) {
 		return nil, err
 	}
 	h.asioLoad = l
-	err = l.load()
-	if err == nil {
-		err = h.setup(rate)
-	}
-	if err != nil {
+	if err := l.calling(func() error {
+		if err := l.load(); err != nil {
+			return err
+		}
+		return h.setup(rate)
+	}); err != nil {
 		h.close()
 		return nil, err
 	}
@@ -480,8 +482,7 @@ func (h *asioHost) prepare() {
 
 // unload stops the driver and lets its buffers go, on the apartment's
 // thread, once no buffer switch fills its buffers. The driver stays
-// loaded, for the stream to load again (serveASIO), or to let go of
-// (close).
+// loaded, for its panel, or for the stream to load again (serveASIO).
 func (h *asioHost) unload() {
 	h.running.Store(false)
 	d := h.driver
@@ -507,10 +508,11 @@ func (h *asioHost) quiet() {
 	}
 }
 
-// close unloads the driver, and with it the host, which frees the slot,
-// lets the driver go of and ends its apartment, unless something else
-// holds it: at once, or, while a call of the driver hasn't returned, once
-// it does.
+// close unloads the driver, and with it the host, which frees the slot:
+// at once, or, while a call of the driver hasn't returned, or its panel
+// holds the apartment's thread, once it does. The driver is let go of,
+// and its apartment ends, unless its panel holds it, which lets it go of
+// once it closes.
 func (h *asioHost) close() {
 	h.running.Store(false)
 	l := h.asioLoad

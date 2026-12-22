@@ -43,7 +43,7 @@ func (s *Stream) playASIO(ready chan<- error) (chan<- error, bool, error) {
 		return ready, false, nil
 	}
 	defer h.close()
-	err = s.beginASIO(h)
+	err = h.calling(func() error { return s.beginASIO(h) })
 	if err == nil {
 		err = s.waitASIO(h, func() bool { return h.switches.Load() > 0 })
 	}
@@ -144,8 +144,18 @@ func (s *Stream) waitASIO(h *asioHost, until func() bool) error {
 // serveASIO does what the driver asked for: it asks for its latencies
 // again, and resets it, as it asks, or as it plays at another rate than
 // the stream chose, closing it and opening it again, as asio.h:452-461
-// has it. It reports whether it reset it.
-func (s *Stream) serveASIO(h *asioHost) (bool, error) {
+// has it, as a rate or a size of buffer chosen in its panel has it ask.
+// It reports whether it reset it.
+func (s *Stream) serveASIO(h *asioHost) (reset bool, err error) {
+	err = h.calling(func() error {
+		reset, err = s.serveCalls(h)
+		return err
+	})
+	return reset, err
+}
+
+// serveCalls is serveASIO's calls of the driver, under its load's mu.
+func (s *Stream) serveCalls(h *asioHost) (bool, error) {
 	if h.latencyMoved.Swap(false) {
 		if err := h.apt.do(func() {
 			if _, out, err := h.driver.Latencies(); err == nil && out > 0 {

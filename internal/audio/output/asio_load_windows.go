@@ -2,9 +2,11 @@
 
 package output
 
-// An ASIO driver loaded (#928), on its apartment, apart from the host of
-// the stream that plays on it: it is let go of once nothing holds it, and
-// a driver is never loaded again before it was.
+// An ASIO driver loaded (#928): most drivers load once a process, so the
+// stream that plays on one and its own settings, its control panel
+// (asio_panel_windows.go), share it, on its apartment, whichever loaded it
+// first. It is let go of once neither holds it, and a driver is never
+// loaded again before it was.
 
 import (
 	"errors"
@@ -15,8 +17,13 @@ import (
 	"github.com/fzn0x/mixmusic/internal/audio/asio"
 )
 
-// asioLoad is an ASIO driver loaded on its apartment, for the host of a
-// stream that plays on it.
+// asioPanelWait is how long ASIOPanel waits for the panel's call to
+// return, as one that isn't modal returns at once, before taking it for a
+// modal one, which returns once the user closes it.
+var asioPanelWait = time.Second
+
+// asioLoad is an ASIO driver loaded on its apartment: for the host of a
+// stream that plays on it, and for its panel, while it may show.
 type asioLoad struct {
 	apt *apartment
 	// id is the driver's CLSID, as asioLoads keys it, and clsid the same,
@@ -25,18 +32,32 @@ type asioLoad struct {
 	clsid guid
 	// driver and inited, whether its init succeeded, and loadErr, why
 	// CoCreateInstance failed, are what only the apartment's thread
-	// writes: the host's stream reads them once their call returned, and
-	// the buffer switches read driver while bound.
+	// writes: the host's stream and the panel's caller read them under mu,
+	// once their call returned, and the buffer switches read driver while
+	// bound.
 	driver  *asio.Driver
 	inited  bool
 	loadErr error
+	// mu orders the calls of the driver that the stream and the panel's
+	// caller wait for, as the panel's caller loads the driver, which a
+	// stream's reset lets go of and loads again.
+	mu sync.Mutex
 
 	// What asioLoadsMu guards: host, the host of the stream that plays on
-	// the driver; and ending, set once nothing holds the driver, as it is
-	// let go of, which done is closed after.
-	host   *asioHost
-	ending bool
-	done   chan struct{}
+	// the driver; panel, set while its panel may show, and panelClosed,
+	// closed once it's seen closed; and ending, set once neither holds the
+	// driver, as it is let go of, which done is closed after.
+	host        *asioHost
+	panel       bool
+	panelClosed chan struct{}
+	ending      bool
+	done        chan struct{}
+
+	// What the apartment's thread keeps of the panel: the windows of the
+	// thread that showed before it opened, and until when it is taken to
+	// show with no window of its own seen (asio_panel_windows.go).
+	panelBefore map[uintptr]bool
+	panelUntil  time.Time
 }
 
 var (
@@ -47,9 +68,9 @@ var (
 )
 
 // holdASIO returns the driver of clsid loaded, held for h, the host of a
-// stream: the one loaded already, or a new one, on an apartment of its
-// own, which load loads. It waits for a driver of clsid that is let go of
-// to be, asioCallWait at most.
+// stream, or for its panel when h is nil: the one loaded already, or a
+// new one, on an apartment of its own, which load loads. It waits for a
+// driver of clsid that is let go of to be, asioCallWait at most.
 func holdASIO(clsid string, h *asioHost) (*asioLoad, error) {
 	g, ok := parseGUID(clsid)
 	if !ok {
@@ -79,18 +100,23 @@ func holdASIO(clsid string, h *asioHost) (*asioLoad, error) {
 			asioLoads[clsid] = l
 		}
 		defer asioLoadsMu.Unlock()
-		if l.host != nil {
+		switch {
+		case h == nil:
+			l.panel = true
+		case l.host != nil:
 			// Streams take asioSlot, one at a time: this one can't be.
 			return nil, ErrASIOBusy
+		default:
+			l.host = h
 		}
-		l.host = h
 		return l, nil
 	}
 }
 
 // load makes the driver, unless it's made, and inits it, unless it's
 // inited, on the apartment's thread: each call has its own asioCallWait.
-// A driver whose init fails is let go of at once, as ASIO has it.
+// A driver whose init fails is let go of at once, as ASIO has it. Its
+// caller holds mu.
 func (l *asioLoad) load() error {
 	if l.driver != nil && l.inited {
 		return nil
@@ -127,6 +153,13 @@ func (l *asioLoad) load() error {
 	return err
 }
 
+// calling runs f, calls of the driver its caller waits for, under mu.
+func (l *asioLoad) calling(f func() error) error {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return f()
+}
+
 // leave lets the host go of the driver, on the apartment's thread, and
 // reports whether nothing holds it now: the caller then lets it go
 // (release).
@@ -134,7 +167,7 @@ func (l *asioLoad) leave() bool {
 	asioLoadsMu.Lock()
 	defer asioLoadsMu.Unlock()
 	l.host = nil
-	l.ending = true
+	l.ending = !l.panel
 	return l.ending
 }
 

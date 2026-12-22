@@ -4,7 +4,9 @@ package output
 
 // The apartment an ASIO driver lives on (#928): a thread of its own, in a
 // single-threaded apartment of COM, with a message loop, which makes every
-// call of the driver, and gives up on one that doesn't return.
+// call of the driver, and gives up on one that doesn't return, but the
+// call of its own settings, its control panel, which may keep the thread
+// until the panel closes (asio_panel_windows.go).
 
 import (
 	"fmt"
@@ -24,6 +26,7 @@ var (
 	procTranslateMessage            = user32.NewProc("TranslateMessage")
 	procDispatchMessageW            = user32.NewProc("DispatchMessageW")
 	procMsgWaitForMultipleObjectsEx = user32.NewProc("MsgWaitForMultipleObjectsEx")
+	procGetCurrentThreadId          = kernel32.NewProc("GetCurrentThreadId")
 )
 
 const (
@@ -48,11 +51,20 @@ type msg struct {
 // apartment is a thread of its own in a single-threaded apartment of COM,
 // with a message loop, on which a driver lives: do runs each call of it
 // there. Its window, hidden, is the one the driver's init takes, which
-// some drivers fail without.
+// some drivers fail without; thread is the thread's ID.
 type apartment struct {
 	work   chan func()
 	wake   syscall.Handle
 	window uintptr
+	thread uint32
+	// inPanel counts the calls of the driver's control panel posted that
+	// haven't returned, which may hold the thread, as a modal panel does
+	// until it closes.
+	inPanel atomic.Int32
+	// tick, which only the thread touches, runs after each pass of the
+	// loop, and at least every tickEvery, while it reports true: it
+	// watches the windows of a panel (asio_panel_windows.go).
+	tick func() bool
 	// msg is the message pump dispatches, here, on the heap: a driver's
 	// window may call the host back as it handles it, which may move the
 	// goroutine's stack.
@@ -78,6 +90,10 @@ var (
 	apartmentEnding atomic.Pointer[func()]
 )
 
+// tickEvery is how long the thread waits at most, in milliseconds, while
+// it has a tick to run.
+const tickEvery = 100
+
 // newApartment starts an apartment's thread, and returns once it can work.
 func newApartment() (*apartment, error) {
 	h, _, errno := syscall.SyscallN(procCreateEventW.Addr(), 0, 0, 0, 0)
@@ -100,6 +116,8 @@ func newApartment() (*apartment, error) {
 func (a *apartment) run(ready chan<- error) {
 	runtime.LockOSThread()
 	defer a.end()
+	id, _, _ := syscall.SyscallN(procGetCurrentThreadId.Addr())
+	a.thread = uint32(id)
 	if r, _, _ := syscall.SyscallN(procCoInitializeEx.Addr(), 0, coinitApartmentThreaded); int32(r) < 0 {
 		ready <- &ASIOFailure{Call: "CoInitializeEx", Err: hresult(uint32(r))}
 		return
@@ -128,7 +146,19 @@ func (a *apartment) run(ready chan<- error) {
 			return
 		}
 		a.pump()
-		syscall.SyscallN(procMsgWaitForMultipleObjectsEx.Addr(), 1, uintptr(unsafe.Pointer(&a.wake)), infinite,
+		wait := uintptr(infinite)
+		if a.tick != nil {
+			if !a.tick() {
+				a.tick = nil
+			}
+			if a.closing.Load() {
+				continue
+			}
+			if a.tick != nil {
+				wait = tickEvery
+			}
+		}
+		syscall.SyscallN(procMsgWaitForMultipleObjectsEx.Addr(), 1, uintptr(unsafe.Pointer(&a.wake)), wait,
 			qsAllInput, mwmoInputAvailable)
 	}
 }

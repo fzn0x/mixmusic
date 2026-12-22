@@ -61,7 +61,23 @@ var (
 	// ErrASIOResets is why a stream plays on the default device in place of
 	// an ASIO driver that asks to start again over and over.
 	ErrASIOResets = errors.New("output: the ASIO driver keeps asking to start again")
+	// ErrASIONoPanel is why ASIOPanel shows nothing: the driver has no
+	// settings of its own.
+	ErrASIONoPanel = errors.New("output: the ASIO driver has no settings of its own")
 )
+
+// ASIOPanel has the ASIO driver of the ID, "asio:" and its CLSID, show its
+// own settings, its control panel (#928): through the driver a stream
+// plays on, else loaded for them alone, once a process, as most drivers
+// load, and kept loaded while they may show, and a stream that starts
+// meanwhile plays through it. It returns once the driver's controlPanel
+// returned, or after asioPanelWait while it hasn't, as a modal panel's
+// doesn't until it closes; closed is closed once the panel is seen
+// closed. Its error says why the driver can't show them: ErrASIONoPanel
+// for none, or why it can't load, as a stream's. It is
+// ErrASIOUnavailable but on Windows, on x64 and on Arm, in a build with
+// ASIO.
+func ASIOPanel(id string) (closed <-chan struct{}, err error) { return showASIOPanel(id) }
 
 // ASIOFailure is why a stream plays on the default device in place of an
 // ASIO driver whose method failed.

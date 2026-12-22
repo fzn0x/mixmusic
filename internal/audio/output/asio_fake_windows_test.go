@@ -23,7 +23,6 @@ import (
 )
 
 var (
-	procGetCurrentThreadId = kernel32.NewProc("GetCurrentThreadId")
 	procCreateThread       = kernel32.NewProc("CreateThread")
 	procIsWindow           = user32.NewProc("IsWindow")
 	procCoGetApartmentType = ole32.NewProc("CoGetApartmentType")
@@ -64,6 +63,14 @@ type fakeASIO struct {
 	// has it make none.
 	switchesMost int
 	silent       bool
+	// noPanel has its controlPanel tell it has none; panelHold, while
+	// open, has controlPanel wait for it, as a modal panel does until the
+	// user closes it; onPanel runs in controlPanel, on the host's thread.
+	// Its panel shows a window (panelWindow) once controlPanel ran, until
+	// closePanel.
+	noPanel   bool
+	panelHold chan struct{}
+	onPanel   func(f *fakeASIO)
 
 	mu   sync.Mutex
 	rate float64
@@ -96,6 +103,8 @@ type fakeASIO struct {
 	timeInfoBack bool
 	stopClock    chan struct{}
 	clockDone    chan struct{}
+	// panelShown is set while its panel's window shows.
+	panelShown bool
 }
 
 // newFakeASIO returns a driver of 2 outputs of Int32LSB, at 48 kHz of
@@ -326,8 +335,22 @@ var fakeVtbl = sync.OnceValue(func() *asio.Vtbl {
 			f.mu.Unlock()
 			return result(fails)
 		}),
-		ControlPanel: nb(func(*fakeASIO) uintptr { return notPresent }),
-		Future:       nb(func(*fakeASIO, uintptr, uintptr) uintptr { return code(asio.InvalidParameter) }),
+		ControlPanel: nb(func(f *fakeASIO) uintptr {
+			if f.called("controlPanel") || f.noPanel {
+				return notPresent
+			}
+			f.mu.Lock()
+			f.panelShown = true
+			f.mu.Unlock()
+			if f.onPanel != nil {
+				f.onPanel(f)
+			}
+			if f.panelHold != nil {
+				<-f.panelHold
+			}
+			return 0
+		}),
+		Future: nb(func(*fakeASIO, uintptr, uintptr) uintptr { return code(asio.InvalidParameter) }),
 		OutputReady: nb(func(f *fakeASIO) uintptr {
 			if !f.outputReady {
 				return notPresent
@@ -450,6 +473,47 @@ func (f *fakeASIO) changeRate(rate float64) {
 	if cb != nil {
 		syscall.SyscallN(cb.SampleRateDidChange, uintptr(math.Float64bits(rate)))
 	}
+}
+
+// panelWindow stands for the window of the fake's panel, as the windows of
+// the host's thread list it.
+const panelWindow = 0xFA4E1
+
+// closePanel closes the panel's window, as the user would.
+func (f *fakeASIO) closePanel() {
+	f.mu.Lock()
+	f.panelShown = false
+	f.mu.Unlock()
+}
+
+// count returns how many times method was called.
+func (f *fakeASIO) count(method string) int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	n := 0
+	for _, c := range f.calls {
+		if c == method {
+			n++
+		}
+	}
+	return n
+}
+
+// usePanel has the windows of the host's threads be the fake's panel's
+// while it shows, and its grace be none, for the test's length.
+func usePanel(t *testing.T, f *fakeASIO) {
+	t.Helper()
+	windows, grace := asioThreadWindows, asioPanelGrace
+	asioThreadWindows = func(uint32) []uintptr {
+		f.mu.Lock()
+		defer f.mu.Unlock()
+		if f.panelShown {
+			return []uintptr{panelWindow}
+		}
+		return nil
+	}
+	asioPanelGrace = 0
+	t.Cleanup(func() { asioThreadWindows, asioPanelGrace = windows, grace })
 }
 
 // snapshot returns what the driver went through, under its lock.

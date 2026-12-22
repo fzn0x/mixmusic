@@ -1,0 +1,191 @@
+name: Android APKs
+
+# Builds the phones' Android APKs of a ref, as release.yml's android job
+# does, signed with the release's upload key, so they install over MixMusic
+# on a phone and keep its data (#1281), and uploads them as the artifact
+# "Android APKs": android.apk (every chip), android-arm64-v8a.apk,
+# android-armeabi-v7a.apk and android-x86_64.apk. The workflows that
+# publish them call it and name the files: the betas (beta.yml) and the
+# nightly (nightly.yml). The TV's APKs are not offered to testers.
+#
+# Callers pass their secrets with `secrets: inherit`, and grant the build
+# job contents: write, which only reading Discord's SDK from a draft release
+# needs (the step "Discord's Social SDK" below).
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Branch, tag or commit to build
+        type: string
+        required: true
+    outputs:
+      sha:
+        description: The commit built
+        value: ${{ jobs.build.outputs.sha }}
+      version:
+        description: The app's version in package.json, which the APKs carry
+        value: ${{ jobs.build.outputs.version }}
+    # Not required here: the build says itself what a missing key means.
+    secrets:
+      ANDROID_KEYSTORE:
+        required: false
+      ANDROID_KEYSTORE_PASSWORD:
+        required: false
+      ANDROID_KEY_PASSWORD:
+        required: false
+      DISCORD_APP_ID:
+        required: false
+
+jobs:
+  build:
+    name: Android APKs
+    runs-on: ubuntu-latest
+    # A draft release shows only to a token that can write: the one
+    # Discord's SDK is kept on. Of the job's own scripts, only that step's
+    # is given the token.
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.what.outputs.sha }}
+      version: ${{ steps.what.outputs.version }}
+    steps:
+      # git's config doesn't keep the token, which can write, for the steps
+      # after the checkout. Code the build runs could still reach it while
+      # the job runs, as in any job that holds one.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - name: What is built
+        id: what
+        run: |
+          set -euo pipefail
+          sha="$(git rev-parse HEAD)"
+          version="$(jq -r .version package.json)"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Building $sha, version $version"
+      - name: The upload key
+        env:
+          ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          INPUT_REF: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ANDROID_KEYSTORE" ]; then
+            echo "::error::No ANDROID_KEYSTORE secret: an APK signed otherwise wouldn't install over the app"
+            exit 1
+          fi
+          if [ ! -f .github/scripts/android-build.sh ]; then
+            echo "::error::$INPUT_REF has no Android build"
+            exit 1
+          fi
+          umask 077
+          ks="$RUNNER_TEMP/upload.jks"
+          echo "$ANDROID_KEYSTORE" | base64 --decode > "$ks"
+          echo "ANDROID_KEYSTORE_FILE=$ks" >> "$GITHUB_ENV"
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - uses: oven-sh/setup-bun@v2
+      - name: Bun's and Go's packages
+        run: |
+          bash .github/scripts/retry.sh 45 bun install --frozen-lockfile
+          bash .github/scripts/retry.sh 45 go mod download
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: gradle-${{ runner.os }}-
+      # Discord's Social SDK (#1151), which Discord gives only to a developer
+      # signed in to its portal: the maintainer keeps its Android parts on a
+      # draft release of this repository, never published, which this job's
+      # token can read. Checked by its SHA-256; the APKs then show the
+      # status through the Discord app (docs/architecture/phones.md). The
+      # SDK stays in this job: never in an artifact or a cache, which anyone
+      # could download from a public repository.
+      - name: Discord's Social SDK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SDK_TAG: discord-sdk-1.11.25943
+          SDK_ZIP: discord-sdk-android-1.11.25943.zip
+          SDK_SHA256: 2bfeae42cda8b1afe69d5c0b4b1848aee2c98bac983010f959c0382c3f07b2e9
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/discord-sdk"
+          mkdir -p "$d"
+          if ! gh release download "$SDK_TAG" -R "$GITHUB_REPOSITORY" -p "$SDK_ZIP" -D "$d"; then
+            echo "::error::No $SDK_ZIP on the draft release $SDK_TAG: APKs without it show no Discord status"
+            exit 1
+          fi
+          echo "$SDK_SHA256  $d/$SDK_ZIP" | sha256sum -c -
+          unzip -q "$d/$SDK_ZIP" -d "$d"
+          echo "MIXMUSIC_DISCORD_SDK=$d/discord_social_sdk" >> "$GITHUB_ENV"
+      # The SDK reaches the C bridge's CMake through Prefab, a Java program
+      # the Android Gradle plugin runs apart, which stopped on the runner's
+      # newer Java with "A restricted method in java.lang.System has been
+      # called": Java 21, as the SDK's builds were checked with.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build
+        env:
+          MYGO_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          # The key's own password, when it has one apart from the keystore's.
+          MYGO_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          # MixMusic's Discord application, as the release links it in
+          # (discordapp.sh), which the phones' status shows as.
+          DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}
+          VERSION: ${{ steps.what.outputs.version }}
+        # Each build writes build/android/mixmusic-<version>.apk: -platform
+        # android builds every ABI into it, android/<arch> one.
+        run: |
+          set -euo pipefail
+          mkdir -p apks
+          for build in android: android/arm64:-arm64-v8a android/arm:-armeabi-v7a android/amd64:-x86_64; do
+            # The APK of every chip compresses its three libraries (#1078):
+            # mygo.config.ts's extractNativeLibs.
+            compressed=0
+            [ "${build%%:*}" = android ] && compressed=1
+            MIXMUSIC_ANDROID_COMPRESSED_LIBS=$compressed bash .github/scripts/android-build.sh -platform "${build%%:*}"
+            mv "build/android/mixmusic-$VERSION.apk" "apks/android${build#*:}.apk"
+          done
+      # Each APK is signed with the upload key, never the debug key, holds
+      # the ABIs its name says, and is no TV build: release.yml's checks.
+      - name: The APKs' signatures and ABIs
+        run: |
+          set -euo pipefail
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+          for abis in ":arm64-v8a armeabi-v7a x86_64" "-arm64-v8a:arm64-v8a" "-armeabi-v7a:armeabi-v7a" \
+            "-x86_64:x86_64"; do
+            apk="apks/android${abis%%:*}.apk"
+            "$tools/apksigner" verify --print-certs "$apk" | tee certs.txt
+            if grep -q 'CN=Android Debug' certs.txt; then
+              echo "$apk is signed with the debug key" >&2
+              exit 1
+            fi
+            "$tools/aapt2" dump badging "$apk" > badging.txt
+            grep '^package:' badging.txt
+            got="$(sed -n "s/^native-code: //p" badging.txt | tr -d "'" | tr ' ' '\n' | sort | xargs)"
+            if [ "$got" != "${abis#*:}" ]; then
+              echo "$apk holds the ABIs ${got:-none}, not ${abis#*:}" >&2
+              exit 1
+            fi
+            want=Stored
+            [ -z "${abis%%:*}" ] && want=Defl
+            if unzip -v "$apk" 'lib/*/libmygoapp.so' | awk 'NR>3 && /lib\//{print $2}' | grep -v "^$want"; then
+              echo "$apk stores its libraries otherwise than $want" >&2
+              exit 1
+            fi
+            if grep -q '^leanback-launchable-activity:' badging.txt; then
+              echo "$apk shows on a TV's home screen" >&2
+              exit 1
+            fi
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Android APKs
+          path: apks/*
+          if-no-files-found: error

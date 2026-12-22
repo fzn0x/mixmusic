@@ -91,10 +91,13 @@ type dacInfo struct {
 // plugged in.
 func (d dacInfo) key() string { return d.id + "\x00" + d.path }
 
-// model tells d's model from others, whenever it's plugged in: its ID, and
-// its idVendor and idProduct, as two models may share a product name, as
-// "USB Audio".
-func (d dacInfo) model() string { return fmt.Sprintf("%s\x00%04x:%04x", d.id, d.vendor, d.product) }
+// model tells d's model from others, whenever it's plugged in: its ID, its
+// idVendor and idProduct, as two models may share a product name, as "USB
+// Audio", and the USB Audio Class it plays by, as a DAC switched from
+// Class 1 to 2 plays otherwise.
+func (d dacInfo) model() string {
+	return fmt.Sprintf("%s\x00%04x:%04x\x00%d", d.id, d.vendor, d.product, d.version)
+}
 
 // usbHost is Android's USB host, as the driver reaches it: internal/
 // phoneaudio's USB on Android.

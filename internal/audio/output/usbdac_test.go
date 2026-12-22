@@ -590,7 +590,8 @@ func TestDACListed(t *testing.T) {
 // TestDACNever keeps why the driver can't play to a model of DAC at all,
 // whenever it's plugged in: one of implicit feedback, or in its
 // configuration of Class 3. Plugged in again, it isn't asked for, nor
-// opened; a DAC of the same name but of another model is. A failure a
+// opened; a DAC of the same name but of another model, or of another
+// class, is. A failure a
 // plug-in may change, as no format at the rates of its clock, is
 // forgotten as it's unplugged, as before.
 func TestDACNever(t *testing.T) {
@@ -629,11 +630,20 @@ func TestDACNever(t *testing.T) {
 			if asks, opens, _ := d.counts(); c.kept && (asks != 0 || opens != 1) {
 				t.Errorf("asked %d times, opened %d; want no question, opened once", asks, opens)
 			}
-			// Another model, of the same name.
-			other := d.now()
-			other.product++
-			if _, err := h.take(other); c.kept && !errors.Is(err, ErrUSBAsking) {
-				t.Errorf("another model of the same name: %v, want asked for", err)
+			// Another model of the same name: of another product, or of
+			// another USB Audio Class, as a DAC switched to the other.
+			for _, change := range []struct {
+				what string
+				to   func(*dacInfo)
+			}{
+				{"product", func(o *dacInfo) { o.product++ }},
+				{"class", func(o *dacInfo) { o.version = 3 - o.version }},
+			} {
+				o := d.now()
+				change.to(&o)
+				if _, err := h.take(o); c.kept && !errors.Is(err, ErrUSBAsking) {
+					t.Errorf("another %s of the same name: %v, want asked for", change.what, err)
+				}
 			}
 		})
 	}

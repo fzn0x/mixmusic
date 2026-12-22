@@ -21,7 +21,21 @@ const musicFiles = [
   { ext: ["mka"], name: "Matroska audio", mimeType: "audio/matroska" },
 ];
 
-export default defineConfig({
+// The Discord application an iPhone's or an iPad's build shows the status
+// as (#1151): DISCORD_APP_ID as it's built, the ID of the builder's own
+// application, with Discord's Social SDK (MIXMUSIC_DISCORD_SDK). Linking
+// the user's account, Discord's page of the application sends them back
+// through the URL scheme discord-<ID>, from the Discord app, or from a
+// sheet of Discord's site; discordphone's Swift reads the ID from that
+// scheme. A build without it links no account, and shows no Discord rows.
+// A value that is no ID, a number of 15 to 22 digits, stops the build, as
+// .github/scripts/discordapp.sh does.
+const discordApp = (process.env.DISCORD_APP_ID ?? "").replace(/\s/g, "");
+if (discordApp !== "" && !/^[0-9]{15,22}$/.test(discordApp)) {
+  throw new Error("DISCORD_APP_ID is no Discord application ID, a number of 15 to 22 digits.");
+}
+
+const config = defineConfig({
   name: "MixMusic",
   // The slug names the update archives, the Windows installer and the disk
   // image, which release.yml and .github/scripts/package.sh look for by
@@ -204,3 +218,23 @@ export default defineConfig({
     ],
   },
 });
+
+// With a Discord application, an iPhone's build opens its scheme beside
+// MixMusic's own, in place of the list MyGo writes of urlSchemes, and asks
+// iOS to let it find the Discord app, by its scheme discord, which the SDK
+// opens Discord's page in where it's installed.
+if (discordApp !== "") {
+  config.ios = {
+    ...config.ios,
+    infoPlist: {
+      ...config.ios?.infoPlist,
+      CFBundleURLTypes: [
+        { CFBundleURLName: config.identifier, CFBundleURLSchemes: config.urlSchemes },
+        { CFBundleURLName: `${config.identifier}.discord`, CFBundleURLSchemes: [`discord-${discordApp}`] },
+      ],
+      LSApplicationQueriesSchemes: ["discord"],
+    },
+  };
+}
+
+export default config;

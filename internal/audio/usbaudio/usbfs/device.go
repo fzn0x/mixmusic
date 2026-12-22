@@ -173,8 +173,9 @@ type Transfer struct {
 	// Endpoint is the endpoint's address: its number, with bit 7 set for
 	// an IN endpoint, as a DAC's feedback endpoint is.
 	Endpoint uint8
-	// Packets are the transfer's packets, one a (micro)frame: 1 to
-	// Config.Packets of them.
+	// Packets are the transfer's packets, one each service interval of
+	// the endpoint, 2^(bInterval-1) (micro)frames: 1 to Config.Packets
+	// of them.
 	Packets []Packet
 	// Data holds the packets' bytes, each packet's right after the
 	// Length of the one before: those it sends, to an OUT endpoint; from
@@ -207,7 +208,7 @@ type Packet struct {
 }
 
 // Submit hands t to the kernel, in a URB of the Device's, to go at the
-// next (micro)frame free (ISO_ASAP). It returns ErrFull while each URB is
+// next service interval free (ISO_ASAP). It returns ErrFull while each URB is
 // in flight, ErrClosed once Close has begun, and an error that wraps
 // ErrGone once the device is gone.
 func (d *Device) Submit(t *Transfer) error {

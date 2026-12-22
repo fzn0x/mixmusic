@@ -101,8 +101,9 @@ func (d *Device) interfaceOp(op string, iface int, call func(kernel, uint32) Err
 }
 
 // Speed is the speed of a device's bus, as Linux's enum
-// usb_device_speed numbers it (include/uapi/linux/usb/ch9.h), which
-// isn't how usbaudio.Speed numbers its two.
+// usb_device_speed numbers it (include/uapi/linux/usb/ch9.h), as
+// usbaudio.Speed numbers its two too: usbaudio.Speed(s) converts it as it
+// is.
 type Speed int
 
 // The speeds, from 0 for one not known yet.
@@ -126,8 +127,9 @@ func (s Speed) String() string {
 }
 
 // Speed returns the speed the device runs at, which its descriptors don't
-// tell: a DAC's packets come each millisecond at full speed, each 125 µs
-// at high speed. Linux has the ioctl since 4.13; before, the error wraps
+// tell: a frame lasts a millisecond at full speed, a microframe 125 µs at
+// high speed, and an endpoint's packets come each 2^(bInterval-1) of
+// them. Linux has the ioctl since 4.13; before, the error wraps
 // errors.ErrUnsupported.
 func (d *Device) Speed() (Speed, error) {
 	if err := d.open(); err != nil {

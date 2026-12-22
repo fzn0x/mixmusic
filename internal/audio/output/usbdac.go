@@ -914,7 +914,7 @@ func (x *dacHold) choose(rate, bits int) (dacChoice, error) {
 		sample := sampleOf(f)
 		for _, fn := range fns {
 			for _, st := range fn.Playback() {
-				st = nominalAsync(st)
+				st = nominalAsync(fn, st)
 				src, sel, pin := x.sourceFor(fn, st, r)
 				if src == 0 {
 					continue
@@ -933,12 +933,18 @@ func (x *dacHold) choose(rate, bits int) (dacChoice, error) {
 	return got, nil
 }
 
-// nominalAsync returns st with each asynchronous alt setting that has no
-// feedback endpoint taken for an adaptive one, which plays at the nominal
-// rate, as Linux plays them, and usbaudio's AltFor refuses them as they
-// are: a DAC of a few frames more or fewer a second than the nominal rate
-// may click now and then, where it played nothing.
-func nominalAsync(st usbaudio.Stream) usbaudio.Stream {
+// nominalAsync returns st, a stream of fn, with each asynchronous alt
+// setting that has no feedback endpoint taken for an adaptive one, which
+// plays at the nominal rate, as Linux plays them, and usbaudio's AltFor
+// refuses them as they are: a DAC of a few frames more or fewer a second
+// than the nominal rate may click now and then, where it played nothing.
+// It leaves st as it is where fn has a capture endpoint that may tell
+// the rate, as implicit feedback does, which the driver doesn't read yet:
+// such a DAC may click often, or play nothing while it captures nothing.
+func nominalAsync(fn usbaudio.Function, st usbaudio.Stream) usbaudio.Stream {
+	if toldByCapture(fn) {
+		return st
+	}
 	alts := slices.Clone(st.Alts)
 	for i, a := range alts {
 		if e := a.Endpoint; e.Sync() == usbaudio.Async && e.Usage() == usbaudio.Data && a.Feedback == nil {
@@ -947,6 +953,20 @@ func nominalAsync(st usbaudio.Stream) usbaudio.Stream {
 	}
 	st.Alts = alts
 	return st
+}
+
+// toldByCapture reports whether fn has a capture endpoint that may tell
+// the rate of its playback: one of implicit feedback, or an asynchronous
+// one, which some DACs use so.
+func toldByCapture(fn usbaudio.Function) bool {
+	for _, st := range fn.Streams {
+		for _, a := range st.Alts {
+			if e := a.Endpoint; e.In() && (e.Usage() == usbaudio.ImplicitFeedback || e.Sync() == usbaudio.Async) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // sourceFor returns the clock source of fn the stream st plays at rate

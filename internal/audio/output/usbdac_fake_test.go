@@ -43,6 +43,13 @@ type altSpec struct {
 // streaming interface 1, with alts after alt setting 0, each of a data
 // endpoint 0x01, and a feedback endpoint 0x81 where asynchronous.
 func dacDescriptors(bcdUSB uint16, alts ...altSpec) []byte {
+	return dacWithCapture(bcdUSB, 0, alts...)
+}
+
+// dacWithCapture returns the descriptors dacDescriptors does, and, where
+// capture isn't 0, a capture interface 2 too, whose alt setting 1 has an
+// isochronous IN endpoint 0x82 of the attributes capture.
+func dacWithCapture(bcdUSB uint16, capture byte, alts ...altSpec) []byte {
 	dev := []byte{18, 1, byte(bcdUSB), byte(bcdUSB >> 8), 0xEF, 0x02, 0x01, 64, 0x34, 0x12, 0x78, 0x56, 0x00, 0x01, 1, 2, 3, 1}
 	cs := [][]byte{
 		{8, 0x24, 0x0A, 0x10, 0x03, 0x07, 0x00, 0x00},                                   // clock source, programmable, CUR and CLOCK_VALID
@@ -54,8 +61,12 @@ func dacDescriptors(bcdUSB uint16, alts ...altSpec) []byte {
 	for _, d := range cs {
 		csLen += len(d)
 	}
+	members := byte(2)
+	if capture != 0 {
+		members = 3
+	}
 	body := [][]byte{
-		{8, 0x0B, 0, 2, 1, 0, 0x20, 0},
+		{8, 0x0B, 0, members, 1, 0, 0x20, 0},
 		{9, 4, 0, 0, 0, 1, 1, 0x20, 0},
 		{9, 0x24, 0x01, 0x00, 0x02, 0x0A, byte(csLen), byte(csLen >> 8), 0},
 	}
@@ -82,11 +93,21 @@ func dacDescriptors(bcdUSB uint16, alts ...altSpec) []byte {
 			body = append(body, []byte{7, 5, 0x81, 0x11, 4, 0, 4})
 		}
 	}
+	if capture != 0 {
+		body = append(body,
+			[]byte{9, 4, 2, 0, 0, 1, 2, 0x20, 0},
+			[]byte{9, 4, 2, 1, 1, 1, 2, 0x20, 0},
+			[]byte{16, 0x24, 0x01, 0x04, 0x00, 0x01, 1, 0, 0, 0, 2, 3, 0, 0, 0, 0},
+			[]byte{6, 0x24, 0x02, 1, 2, 16},
+			[]byte{7, 5, 0x82, capture, 0, 2, 1},
+			[]byte{8, 0x25, 0x01, 0, 0, 0, 0, 0},
+		)
+	}
 	total := 9
 	for _, d := range body {
 		total += len(d)
 	}
-	out := append(dev, 9, 2, byte(total), byte(total>>8), 2, 1, 0, 0x80, 50)
+	out := append(dev, 9, 2, byte(total), byte(total>>8), members, 1, 0, 0x80, 50)
 	for _, d := range body {
 		out = append(out, d...)
 	}

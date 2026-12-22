@@ -401,6 +401,38 @@ func TestDACNoFeedback(t *testing.T) {
 	}
 }
 
+// TestDACImplicitFeedback refuses an asynchronous DAC with no feedback
+// endpoint whose function has a capture endpoint that may tell its rate,
+// of implicit feedback or asynchronous, which the driver doesn't read yet:
+// Android's mixer plays it. Without one, the driver plays it at the
+// nominal rate (TestDACNoFeedback).
+func TestDACImplicitFeedback(t *testing.T) {
+	fastClock(t)
+	async := alt16
+	async.async, async.noFeedback = true, true
+	for _, c := range []struct {
+		name    string
+		capture byte
+		plays   bool
+	}{
+		{"implicit feedback", 0x25, false},
+		{"asynchronous", 0x05, false},
+		{"adaptive", 0x09, true},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			d := newFakeDAC(dacWithCapture(0x0200, c.capture, async))
+			_, x := held(t, d)
+			ds, _, err := playDAC(x, 48000, 16, false)
+			if ds != nil {
+				ds.close()
+			}
+			if (err == nil) != c.plays || err != nil && !errors.Is(err, ErrExclusiveFormat) {
+				t.Errorf("played: %v, want played %v", err, c.plays)
+			}
+		})
+	}
+}
+
 // TestDACUnderrun sends silence where the ring holds too few frames, and
 // tells the delay of what was written and not played.
 func TestDACUnderrun(t *testing.T) {

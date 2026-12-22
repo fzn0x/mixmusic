@@ -7747,6 +7747,26 @@
   "@exclusiveTitle": {
     "description": "Title of the switch in Settings › Playback › Sound, under Output device, that has MixMusic take the output device to itself (WASAPI's exclusive mode on Windows, hog mode on macOS, a card's raw ALSA device on Linux)."
   },
+  "exclusiveUsbAsking": "Android asks you to allow MixMusic to use {device}. Until you do, MixMusic plays through Android's mixer.",
+  "@exclusiveUsbAsking": {
+    "description": "Under the Exclusive mode switch, in the speaker button's menu and in Track info, on an Android phone or tablet, while Android's own dialog asks the user to allow MixMusic to use the USB DAC, which MixMusic then plays to through its own driver.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "USB DAC"
+      }
+    }
+  },
+  "exclusiveUsbRefused": "MixMusic wasn't allowed to use {device}, so it plays through Android's mixer. Plug the DAC in again to be asked again.",
+  "@exclusiveUsbRefused": {
+    "description": "Under the Exclusive mode switch, in the speaker button's menu and in Track info, on an Android phone or tablet, when the user didn't allow MixMusic to use the USB DAC in Android's dialog. Android asks again once the DAC is plugged in again.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "USB DAC"
+      }
+    }
+  },
   "explicitBadge": "e",
   "@explicitBadge": {
     "description": "The badge of an explicit track: a letter in a small box beside its title, as “e” in English. Keep it one or two characters."
@@ -20312,6 +20332,10 @@
   "@trackInfoBitPerfect": {
     "description": "The {how} of Track info's Output device row while the track's samples reach the device unchanged. Lowercase."
   },
+  "trackInfoBitPerfectFullVolume": "bit-perfect at full volume",
+  "@trackInfoBitPerfectFullVolume": {
+    "description": "The {how} of Track info's Output device row while MixMusic plays to a USB DAC through its own driver, at MixMusic's volume, and nothing changes the track's samples: the volume is at full, and below full the sound is no longer bit-perfect. Lowercase."
+  },
   "trackInfoBitrate": "Bitrate",
   "trackInfoBitrateAverage": "About {kbps, number, ::group-off} kbit/s, on average",
   "@trackInfoBitrateAverage": {
@@ -21380,6 +21404,28 @@
     "description": "Under Couldn't look for a newer version (updatesCouldntLook), in Settings › Updates: GitHub's answer wasn't what MixMusic reads."
   },
   "updatesWhatsNew": "what's new",
+  "usbTrackInfo": "{device} alone through USB Audio Class {version}, at {format}: {how}",
+  "@usbTrackInfo": {
+    "description": "On an Android phone or tablet, Track info's Output device row while MixMusic plays to a USB DAC through its own driver, as trackInfoOutputAlone is for a device it has to itself. {device} is the DAC's name; {version} is the version of the USB Audio Class, as \"2\"; {format} is as \"96 kHz, 24-bit\"; {how} is \"bit-perfect at full volume\", or a list of what changes the sound, as \"volume at 80%\". Keep USB Audio Class as it is.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "USB DAC"
+      },
+      "version": {
+        "type": "String",
+        "example": "2"
+      },
+      "format": {
+        "type": "String",
+        "example": "96 kHz, 24-bit"
+      },
+      "how": {
+        "type": "String",
+        "example": "bit-perfect at full volume"
+      }
+    }
+  },
   "versionsCount": "{count, plural, one {# version} other {# versions}}",
   "@versionsCount": {
     "placeholders": {

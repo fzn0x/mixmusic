@@ -3,7 +3,10 @@ package main
 // How MixMusic's own player plays on the output device while exclusive
 // mode is on (#658, #659), in words: to it alone, of which format, or why it
 // can't, as the settings' row, the speaker button's menu and Track info
-// say it; and whether what plays reaches the device bit-perfect.
+// say it; and whether what plays reaches the device bit-perfect. On
+// Android, MixMusic's own driver plays to a USB DAC where Android has no
+// bit-perfect format for it (#1209): Track info names the USB Audio Class,
+// and says the sound is bit-perfect at MixMusic's full volume.
 
 import (
 	"errors"
@@ -54,7 +57,9 @@ func exclusiveStatus(x app.Exclusive) string {
 // the track's (#657): "" for none. On Linux, the sound server holds the
 // card, or shares the device, at a rate that may be the track's (#659).
 // On Android, its mixer plays to a USB DAC, as the device has no
-// bit-perfect format for it, or Android declined it (#1198). On Windows,
+// bit-perfect format for it, or Android declined it (#1198), or while
+// Android asks the user to allow MixMusic's own driver to use it, or once
+// the user didn't (#1209). On Windows,
 // an ASIO driver can't play, and the system's default device does in its
 // place (#928); "" for a driver's ID in a build that plays through none.
 func exclusiveWhy(name string, err error, asked int) string {
@@ -79,6 +84,10 @@ func exclusiveWhy(name string, err error, asked int) string {
 		return ""
 	case errors.As(err, &server):
 		return serverWhy(name, server, asked)
+	case errors.Is(err, output.ErrUSBAsking):
+		return locales.ExclusiveUsbAsking(name)
+	case errors.Is(err, output.ErrUSBRefused):
+		return locales.ExclusiveUsbRefused(name)
 	case errors.As(err, &mixer) && mixer.Declined:
 		return locales.ExclusiveDeclined(name)
 	case errors.As(err, &mixer):
@@ -129,10 +138,13 @@ func (s *shell) exclusiveMenu(m *ui.Menu) {
 }
 
 // exclusiveLine is Track info's Output device row while the player has the
-// device to itself: the device, through ASIO for an ASIO driver (#928),
+// device to itself: the device, through ASIO for an ASIO driver (#928), or
+// by its USB Audio Class for a DAC MixMusic's own driver plays to (#1209),
 // the format, and "bit-perfect" while the track reaches it unchanged, else
-// what changes it; or why it can't have the device. It is "" while
-// exclusive mode is off, or before an output told how it plays.
+// what changes it; or why it can't have the device. Through the driver, at
+// MixMusic's volume, it is "bit-perfect at full volume", as the volume
+// below full changes the samples. It is "" while exclusive mode is off, or
+// before an output told how it plays.
 func exclusiveLine(info app.TrackInfo) string {
 	x, l := info.Exclusive, info.Engine
 	if x == nil || l == nil || !x.Told {
@@ -143,11 +155,17 @@ func exclusiveLine(info app.TrackInfo) string {
 		return exclusiveWhy(name, x.Mode.Shared, x.Asked)
 	}
 	how := locales.TrackInfoBitPerfect()
+	if x.Mode.USB > 0 && !x.Mode.DeviceVolume {
+		how = locales.TrackInfoBitPerfectFullVolume()
+	}
 	if changes := exclusiveChanges(*l, x.Mode); len(changes) > 0 {
 		how = changes[0]
 		for _, c := range changes[1:] {
 			how = locales.TrackInfoListAnd(how, c)
 		}
+	}
+	if x.Mode.USB > 0 {
+		return locales.UsbTrackInfo(name, strconv.Itoa(x.Mode.USB), exclusiveFormat(x.Mode), how)
 	}
 	if asioLine(info) {
 		return locales.AsioTrackInfo(name, exclusiveFormat(x.Mode), how)

@@ -244,8 +244,8 @@ func (s *shell) outputChoice() bool {
 // deviceChoice reports whether there is a choice of output device to make:
 // more than one device, or a device chosen. A phone has one while a USB
 // DAC is plugged in, or chosen, which Android 14 and later play to
-// bit-perfect (#1198); an iPhone's system routes its audio, and it never
-// asks for the devices.
+// bit-perfect (#1198), or MixMusic's own driver (#1209); an iPhone's
+// system routes its audio, and it never asks for the devices.
 func (s *shell) deviceChoice() bool {
 	if onPhone && !settings.ExclusiveModes {
 		return false

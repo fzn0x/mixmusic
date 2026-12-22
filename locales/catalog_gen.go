@@ -24136,6 +24136,46 @@ func (msgs Messages) ExclusiveTitle() string {
 	return Catalog.Format(msgs.locale, "exclusiveTitle", nil)
 }
 
+// ExclusiveUsbAsking says "Android asks you to allow MixMusic to use {device}. Until you do, MixMusic plays through Android's mixer."
+// in the language the app shows.
+//
+// Under the Exclusive mode switch, in the speaker button's menu and in
+// Track info, on an Android phone or tablet, while Android's own dialog
+// asks the user to allow MixMusic to use the USB DAC, which MixMusic then
+// plays to through its own driver.
+func ExclusiveUsbAsking(device string) string { return In(i18n.Locale()).ExclusiveUsbAsking(device) }
+
+// ExclusiveUsbAsking says "Android asks you to allow MixMusic to use {device}. Until you do, MixMusic plays through Android's mixer."
+// in the language of msgs.
+//
+// Under the Exclusive mode switch, in the speaker button's menu and in
+// Track info, on an Android phone or tablet, while Android's own dialog
+// asks the user to allow MixMusic to use the USB DAC, which MixMusic then
+// plays to through its own driver.
+func (msgs Messages) ExclusiveUsbAsking(device string) string {
+	return Catalog.Format(msgs.locale, "exclusiveUsbAsking", map[string]any{"device": device})
+}
+
+// ExclusiveUsbRefused says "MixMusic wasn't allowed to use {device}, so it plays through Android's mixer. Plug the DAC in again to be asked again."
+// in the language the app shows.
+//
+// Under the Exclusive mode switch, in the speaker button's menu and in
+// Track info, on an Android phone or tablet, when the user didn't allow
+// MixMusic to use the USB DAC in Android's dialog. Android asks again once
+// the DAC is plugged in again.
+func ExclusiveUsbRefused(device string) string { return In(i18n.Locale()).ExclusiveUsbRefused(device) }
+
+// ExclusiveUsbRefused says "MixMusic wasn't allowed to use {device}, so it plays through Android's mixer. Plug the DAC in again to be asked again."
+// in the language of msgs.
+//
+// Under the Exclusive mode switch, in the speaker button's menu and in
+// Track info, on an Android phone or tablet, when the user didn't allow
+// MixMusic to use the USB DAC in Android's dialog. Android asks again once
+// the DAC is plugged in again.
+func (msgs Messages) ExclusiveUsbRefused(device string) string {
+	return Catalog.Format(msgs.locale, "exclusiveUsbRefused", map[string]any{"device": device})
+}
+
 // ExplicitBadge says "e"
 // in the language the app shows.
 //
@@ -61688,6 +61728,26 @@ func (msgs Messages) TrackInfoBitPerfect() string {
 	return Catalog.Format(msgs.locale, "trackInfoBitPerfect", nil)
 }
 
+// TrackInfoBitPerfectFullVolume says "bit-perfect at full volume"
+// in the language the app shows.
+//
+// The {how} of Track info's Output device row while MixMusic plays to a USB
+// DAC through its own driver, at MixMusic's volume, and nothing changes the
+// track's samples: the volume is at full, and below full the sound is no
+// longer bit-perfect. Lowercase.
+func TrackInfoBitPerfectFullVolume() string { return In(i18n.Locale()).TrackInfoBitPerfectFullVolume() }
+
+// TrackInfoBitPerfectFullVolume says "bit-perfect at full volume"
+// in the language of msgs.
+//
+// The {how} of Track info's Output device row while MixMusic plays to a USB
+// DAC through its own driver, at MixMusic's volume, and nothing changes the
+// track's samples: the volume is at full, and below full the sound is no
+// longer bit-perfect. Lowercase.
+func (msgs Messages) TrackInfoBitPerfectFullVolume() string {
+	return Catalog.Format(msgs.locale, "trackInfoBitPerfectFullVolume", nil)
+}
+
 // TrackInfoBitrate says "Bitrate"
 // in the language the app shows.
 func TrackInfoBitrate() string { return In(i18n.Locale()).TrackInfoBitrate() }
@@ -64802,6 +64862,34 @@ func UpdatesWhatsNew() string { return In(i18n.Locale()).UpdatesWhatsNew() }
 // in the language of msgs.
 func (msgs Messages) UpdatesWhatsNew() string {
 	return Catalog.Format(msgs.locale, "updatesWhatsNew", nil)
+}
+
+// UsbTrackInfo says "{device} alone through USB Audio Class {version}, at {format}: {how}"
+// in the language the app shows.
+//
+// On an Android phone or tablet, Track info's Output device row while
+// MixMusic plays to a USB DAC through its own driver, as
+// trackInfoOutputAlone is for a device it has to itself. {device} is the
+// DAC's name; {version} is the version of the USB Audio Class, as "2";
+// {format} is as "96 kHz, 24-bit"; {how} is "bit-perfect at full volume",
+// or a list of what changes the sound, as "volume at 80%". Keep USB Audio
+// Class as it is.
+func UsbTrackInfo(device string, version string, format string, how string) string {
+	return In(i18n.Locale()).UsbTrackInfo(device, version, format, how)
+}
+
+// UsbTrackInfo says "{device} alone through USB Audio Class {version}, at {format}: {how}"
+// in the language of msgs.
+//
+// On an Android phone or tablet, Track info's Output device row while
+// MixMusic plays to a USB DAC through its own driver, as
+// trackInfoOutputAlone is for a device it has to itself. {device} is the
+// DAC's name; {version} is the version of the USB Audio Class, as "2";
+// {format} is as "96 kHz, 24-bit"; {how} is "bit-perfect at full volume",
+// or a list of what changes the sound, as "volume at 80%". Keep USB Audio
+// Class as it is.
+func (msgs Messages) UsbTrackInfo(device string, version string, format string, how string) string {
+	return Catalog.Format(msgs.locale, "usbTrackInfo", map[string]any{"device": device, "version": version, "format": format, "how": how})
 }
 
 // VersionsCount says "{count, plural, one {# version} other {# versions}}"

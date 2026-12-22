@@ -403,7 +403,9 @@ func TestDACFeedbackV1(t *testing.T) {
 // alt setting of 24 bits in 3 bytes that has one, which keeps its rate,
 // rather than at the nominal rate in the narrower format first; but not in
 // 16 bits with feedback, which round the track's samples: there, and on a
-// DAC with no other, at the nominal rate, as its log says.
+// DAC with no other, at the nominal rate, as its log says. An alt setting
+// of 16 bits in 4 bytes, though its format is of 24, doesn't hold the
+// track's: 16 bits with feedback win over it.
 func TestDACFeedbackFirst(t *testing.T) {
 	fastClock(t)
 	eachKind(t, func(t *testing.T, k dacKind) {
@@ -413,6 +415,10 @@ func TestDACFeedbackFirst(t *testing.T) {
 		packed.subslot, packed.async = 3, true
 		sixteen := k.alt16
 		sixteen.async = true
+		// 16 bits in 4 bytes, played as 24 bits in 4, asynchronous with no
+		// feedback endpoint.
+		wide16 := k.alt24
+		wide16.bits, wide16.async, wide16.noFeedback = 16, true, true
 		for _, c := range []struct {
 			name     string
 			alts     []altSpec
@@ -423,6 +429,7 @@ func TestDACFeedbackFirst(t *testing.T) {
 			{"feedback first", []altSpec{wide, packed}, 2, packed24Samples, true},
 			{"at the nominal rate alone", []altSpec{wide}, 1, int24Samples, false},
 			{"the track's bits before feedback", []altSpec{wide, sixteen}, 1, int24Samples, false},
+			{"feedback where the alt setting's bits don't hold the track's", []altSpec{wide16, sixteen}, 2, int16Samples, true},
 		} {
 			d := k.newDAC(c.alts...)
 			_, x := held(t, d)
@@ -457,6 +464,23 @@ func TestHoldsBits(t *testing.T) {
 	} {
 		if got := holdsBits(c.f, c.bits); got != c.holds {
 			t.Errorf("%+v holds %d bits: %v, want %v", c.f, c.bits, got, c.holds)
+		}
+	}
+}
+
+// TestHoldsTrack holds a track of 24 bits in an alt setting of 24 bits, or
+// of bits it doesn't tell, or of floats, not in one of 16 bits in 4 bytes.
+func TestHoldsTrack(t *testing.T) {
+	for _, c := range []struct {
+		f     sampleFormat
+		bits  int
+		holds bool
+	}{
+		{int24Samples, 24, true}, {int24Samples, 0, true}, {int24Samples, 16, false}, {int32Samples, 32, true},
+		{float32Samples, 16, true}, {int16Samples, 16, false},
+	} {
+		if got := holdsTrack(c.f, usbaudio.Alt{Bits: c.bits}, 24); got != c.holds {
+			t.Errorf("%+v of %d bits holds 24: %v, want %v", c.f, c.bits, got, c.holds)
 		}
 	}
 }

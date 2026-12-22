@@ -1,5 +1,7 @@
 package usbaudio
 
+import "slices"
+
 // Stream is a streaming interface of a function, with its alt settings
 // that carry audio, from the lowest. Its alt setting 0, which carries
 // none, is the one the host sets while it doesn't play.
@@ -79,8 +81,43 @@ type Alt struct {
 	// Feedback is the endpoint that tells the rate of an asynchronous
 	// Endpoint that plays, nil for none: the IN endpoint of the alt
 	// setting that bSynchAddress names, or else the one whose Usage is
-	// FeedbackUsage.
+	// FeedbackUsage, or else one of no usage and no sync, as UAC1 has it.
 	Feedback *Endpoint
+	// Implicit is set where an asynchronous Endpoint that plays has no
+	// Feedback, but another endpoint may tell its rate by the samples in
+	// each of its packets: one the function captures by, or an IN one of
+	// the same alt setting.
+	Implicit bool
+}
+
+// unfed reports whether a plays asynchronously with no feedback endpoint.
+func (a Alt) unfed() bool {
+	return !a.Endpoint.In() && a.Endpoint.Sync() == Async && a.Feedback == nil
+}
+
+// tellsRate reports whether e, of a function whose playback is unfed, may
+// tell its rate by implicit feedback: an isochronous IN endpoint of that
+// usage, or an asynchronous one, as Linux pairs them for the devices it
+// knows not to tell the usage.
+func (e Endpoint) tellsRate() bool {
+	return e.Isochronous() && e.In() && (e.Usage() == ImplicitFeedback || e.Sync() == Async)
+}
+
+// markImplicit sets Implicit on the alt settings of f that are unfed,
+// where f captures by an endpoint that may tell their rate.
+func (f *Function) markImplicit() {
+	if !slices.ContainsFunc(f.Streams, func(s Stream) bool {
+		return slices.ContainsFunc(s.Alts, func(a Alt) bool { return a.Endpoint.tellsRate() })
+	}) {
+		return
+	}
+	for _, s := range f.Streams {
+		for i := range s.Alts {
+			if s.Alts[i].unfed() {
+				s.Alts[i].Implicit = true
+			}
+		}
+	}
 }
 
 // The subtypes of AudioStreaming descriptors read here, and of the
@@ -137,6 +174,7 @@ func readAlt(v Version, in *iface) (Alt, bool) {
 	}
 	if !a.Endpoint.In() {
 		a.Feedback = feedback(in.eps, data)
+		a.Implicit = a.unfed() && slices.ContainsFunc(in.eps, func(e Endpoint) bool { return e.Isochronous() && e.In() })
 	}
 	return a, true
 }
@@ -164,12 +202,15 @@ func listedRates(d []byte) []Range {
 // feedback returns the endpoint among eps that tells the rate of the one
 // at data: the IN isochronous one bSynchAddress names, with or without
 // its bit 7 for IN, as Linux takes it, or else the one whose Usage is
-// FeedbackUsage; nil for none.
+// FeedbackUsage, or else, for an asynchronous one, one of no usage and no
+// sync: UAC1 has no usages, and its bSynchAddress may be left 0. It is nil
+// for none.
 func feedback(eps []Endpoint, data int) *Endpoint {
 	synch := eps[data].SynchAddress
 	for _, by := range []func(Endpoint) bool{
 		func(e Endpoint) bool { return synch != 0 && e.Address == synch|0x80 },
 		func(e Endpoint) bool { return e.Usage() == FeedbackUsage },
+		func(e Endpoint) bool { return eps[data].Sync() == Async && e.Usage() == Data && e.Sync() == NoSync },
 	} {
 		for i, e := range eps {
 			if i != data && e.Isochronous() && e.In() && by(e) {

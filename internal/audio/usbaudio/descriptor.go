@@ -60,9 +60,9 @@ const (
 	HighSpeed Speed = 3
 )
 
-// frames returns the (micro)frames of s in a second: 1,000 at full speed,
+// Frames returns the (micro)frames of s in a second: 1,000 at full speed,
 // 8,000 at high speed.
-func (s Speed) frames() int {
+func (s Speed) Frames() int {
 	if s == HighSpeed {
 		return 8000
 	}
@@ -77,7 +77,8 @@ const (
 	// NoSync is an endpoint that tells none.
 	NoSync Sync = 0
 	// Async is a DAC that keeps its own clock and tells the host how many
-	// frames it takes, on a feedback endpoint.
+	// frames it takes: on a feedback endpoint, by implicit feedback, or not
+	// at all, as Alt.Feedback and Alt.Implicit tell.
 	Async Sync = 1
 	// Adaptive is a DAC that follows the rate the host sends at.
 	Adaptive Sync = 2

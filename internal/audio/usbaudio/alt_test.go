@@ -43,13 +43,13 @@ func TestAltForKhadas(t *testing.T) {
 	altFor(t, "a range", s, Int24, 2, 22050, []Range{{8000, 192000, 1}}, HighSpeed, 2)
 	altFor(t, "6 channels", s, Int24, 6, 44100, standard, HighSpeed, 0)
 	altFor(t, "no clock rates", s, Int24, 2, 44100, nil, HighSpeed, 0)
-	// Without its feedback endpoint, an asynchronous alt setting doesn't
-	// play: implicit feedback isn't read yet.
+	// Without their feedback endpoints, its asynchronous alt settings
+	// still play.
 	alts := slices.Clone(s.Alts)
 	for i := range alts {
 		alts[i].Feedback = nil
 	}
-	altFor(t, "no feedback", Stream{Version: V2, Alts: alts}, Int24, 2, 44100, standard, HighSpeed, 0)
+	altFor(t, "no feedback", Stream{Version: V2, Alts: alts}, Int24, 2, 44100, standard, HighSpeed, 2)
 }
 
 func TestAltForMSI(t *testing.T) {
@@ -111,13 +111,59 @@ func TestAltForEndpoint(t *testing.T) {
 	}
 	altFor(t, "adaptive OUT", on(Endpoint{Address: 0x01, Attributes: 0x09, MaxPacket: 192, Interval: 1}), Int16, 2, 48000, nil, FullSpeed, 1)
 	for name, e := range map[string]Endpoint{
-		"IN":                        {Address: 0x81, Attributes: 0x09, MaxPacket: 192, Interval: 1},
-		"bulk":                      {Address: 0x01, Attributes: 0x0a, MaxPacket: 192, Interval: 1},
-		"of implicit feedback":      {Address: 0x01, Attributes: 0x29, MaxPacket: 192, Interval: 1},
-		"of feedback":               {Address: 0x01, Attributes: 0x19, MaxPacket: 192, Interval: 1},
-		"asynchronous, no feedback": {Address: 0x01, Attributes: 0x05, MaxPacket: 192, Interval: 1},
+		"IN":                   {Address: 0x81, Attributes: 0x09, MaxPacket: 192, Interval: 1},
+		"bulk":                 {Address: 0x01, Attributes: 0x0a, MaxPacket: 192, Interval: 1},
+		"of implicit feedback": {Address: 0x01, Attributes: 0x29, MaxPacket: 192, Interval: 1},
+		"of feedback":          {Address: 0x01, Attributes: 0x19, MaxPacket: 192, Interval: 1},
 	} {
 		altFor(t, name, on(e), Int16, 2, 48000, nil, FullSpeed, 0)
+	}
+}
+
+func TestAltForNoFeedback(t *testing.T) {
+	// Alt settings of 16 bits at 48 kHz, at full speed, numbered from 1.
+	const (
+		adaptive     = 0x09
+		asynchronous = 0x05
+	)
+	alt := func(attributes uint8, feedback bool, rates ...int) Alt {
+		a := Alt{FormatType: 1, Formats: PCM, Channels: 2, Subslot: 2, Bits: 16, Rates: discrete(rates...),
+			Endpoint: Endpoint{Address: 1, Attributes: attributes, MaxPacket: 196, Interval: 1}}
+		if feedback {
+			a.Feedback = &Endpoint{Address: 0x81, Attributes: 0x11, MaxPacket: 3, Interval: 1}
+		}
+		return a
+	}
+	for _, c := range []struct {
+		name string
+		alts []Alt
+		want int
+	}{
+		{"alone", []Alt{alt(asynchronous, false, 48000)}, 1},
+		{"two alike", []Alt{alt(asynchronous, false, 48000), alt(asynchronous, false, 48000)}, 1},
+		{"before one with feedback", []Alt{alt(asynchronous, false, 48000), alt(asynchronous, true, 48000)}, 2},
+		{"before an adaptive one", []Alt{alt(asynchronous, false, 48000), alt(adaptive, false, 48000)}, 2},
+		{"after one with feedback", []Alt{alt(asynchronous, true, 48000), alt(asynchronous, false, 48000)}, 1},
+		{"where the other lacks the rate", []Alt{alt(asynchronous, true, 44100), alt(asynchronous, false, 48000)}, 2},
+		{"of another rate", []Alt{alt(asynchronous, false, 44100)}, 0},
+	} {
+		for i := range c.alts {
+			c.alts[i].Setting = i + 1
+		}
+		altFor(t, c.name, Stream{Version: V1, Alts: c.alts}, Int16, 2, 48000, nil, FullSpeed, c.want)
+	}
+
+	// It is paced at the nominal rate, and stays as the device has it.
+	a, _ := Stream{Version: V1, Alts: []Alt{alt(asynchronous, false, 44100)}}.AltFor(Int16, 2, 44100, nil, FullSpeed)
+	if a.Endpoint.Sync() != Async || a.Feedback != nil {
+		t.Errorf("alt = %+v; want it asynchronous, without feedback", a)
+	}
+	p, frames := NewPackets(44100, a, FullSpeed), 0
+	for range FullSpeed.Frames() {
+		frames += p.Next()
+	}
+	if frames != 44100 {
+		t.Errorf("%d frames in a second; want 44100", frames)
 	}
 }
 

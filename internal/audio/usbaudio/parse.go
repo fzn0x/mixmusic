@@ -173,6 +173,7 @@ func ParseConfig(b []byte) (Config, error) {
 		f := Function{Version: v, Interface: in.num}
 		members := f.readControl(in.cs, assocs)
 		f.Streams = streams(v, ifaces, members, claimed)
+		f.markImplicit()
 		c.Functions = append(c.Functions, f)
 	}
 	return c, nil

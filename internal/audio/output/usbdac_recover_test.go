@@ -111,11 +111,10 @@ func TestDACRecoveredLevels(t *testing.T) {
 		path := filepath.Join(t.TempDir(), "devices.json")
 		d.records = &keeper{path: path, giveBack: nothingChanged}
 		_, v := heldVolume(t, d.holder(), d, 0.1)
+		// Turned down as it plays, and read back: then killed.
+		waitLevel(t, d, -23)
 		_ = v.stream.close()
 		d.kill()
-		if db, _ := d.volumeAt(); !near(db, -23) {
-			t.Fatalf("killed at %.2f dB, want -23", db)
-		}
 		d.mu.Lock()
 		from := len(d.steps)
 		d.mu.Unlock()

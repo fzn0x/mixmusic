@@ -324,8 +324,9 @@ type fakeDAC struct {
 	dev        *usbaudio.Device
 	iface      int
 	noReadBack bool
-	// refuseRate has a DAC of Class 1 stall the request that sets its rate.
-	refuseRate bool
+	// refuseRate has a DAC of Class 1 stall the request that sets its rate,
+	// and stallClock one of Class 2 those that read its clock's rates.
+	refuseRate, stallClock bool
 	// allow is what Allow answers, once allowWait, where set, closes;
 	// openErr why Open fails; openFails how many times it fails first.
 	allow     error
@@ -710,7 +711,7 @@ func (b *fakeBus) Control(requestType, request uint8, value, index uint16, data 
 			return 0, stall
 		}
 		return copy(data, []byte{byte(d.rate), byte(d.rate >> 8), byte(d.rate >> 16)}), nil
-	case index != 0x1000:
+	case index != 0x1000, d.stallClock && requestType == 0xA1 && value == 0x0100:
 		return 0, stall
 	case requestType == 0xA1 && request == 0x02 && value == 0x0100:
 		b := binary.LittleEndian.AppendUint16(nil, uint16(len(d.ranges)))

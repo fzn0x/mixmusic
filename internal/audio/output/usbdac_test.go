@@ -411,17 +411,22 @@ func TestDACImplicitFeedback(t *testing.T) {
 	eachKind(t, func(t *testing.T, k dacKind) {
 		async := k.alt16
 		async.async, async.noFeedback = true, true
+		// Samples of 8 bits, which the driver doesn't pack, with feedback.
+		eight := k.alt16
+		eight.subslot, eight.bits, eight.async = 1, 8, true
 		for _, c := range []struct {
 			name    string
 			capture byte
+			alts    []altSpec
 			plays   bool
 		}{
-			{"implicit feedback", 0x25, false},
-			{"asynchronous", 0x05, false},
-			{"adaptive", 0x09, true},
+			{"implicit feedback", 0x25, []altSpec{async}, false},
+			{"asynchronous", 0x05, []altSpec{async}, false},
+			{"adaptive", 0x09, []altSpec{async}, true},
+			{"implicit feedback, beside samples it doesn't pack", 0x25, []altSpec{async, eight}, false},
 		} {
 			t.Run(c.name, func(t *testing.T) {
-				d := newFakeDAC(k.withCapture(c.capture, async))
+				d := newFakeDAC(k.withCapture(c.capture, c.alts...))
 				h, x := held(t, d)
 				ds, _, err := playDAC(x, 48000, 16, false)
 				if ds != nil {
@@ -591,29 +596,36 @@ func TestDACListed(t *testing.T) {
 // whenever it's plugged in: one of implicit feedback, or in its
 // configuration of Class 3. Plugged in again, it isn't asked for, nor
 // opened; a DAC of the same name but of another model, or of another
-// class, is. A failure a
-// plug-in may change, as no format at the rates of its clock, is
-// forgotten as it's unplugged, as before.
+// class, is. A failure a plug-in may change, as no format at the rates of
+// its clock, or a clock that tells none beside an alt setting with
+// feedback, is forgotten as it's unplugged, as before.
 func TestDACNever(t *testing.T) {
 	fastClock(t)
 	async := alt16
 	async.async, async.noFeedback = true, true
 	v3 := bytes.ReplaceAll(dacDescriptors(0x0200, alt24), []byte{1, 1, 0x20}, []byte{1, 1, 0x30})
 	v3 = bytes.ReplaceAll(v3, []byte{1, 2, 0x20}, []byte{1, 2, 0x30})
+	fed := alt24
+	fed.async = true
 	for _, c := range []struct {
-		name   string
-		desc   []byte
-		ranges []usbaudio.Range
-		want   error
-		kept   bool
+		name       string
+		desc       []byte
+		ranges     []usbaudio.Range
+		stallClock bool
+		want       error
+		kept       bool
 	}{
-		{"implicit feedback", dacWithCapture(0x0200, 0x25, async), dacRates, ErrUSBImplicit, true},
-		{"Class 3", v3, dacRates, errDACClass, true},
-		{"no format", dacDescriptors(0x0200, alt16), ratesOf(8000), ErrExclusiveFormat, false},
+		{"implicit feedback", dacWithCapture(0x0200, 0x25, async), dacRates, false, ErrUSBImplicit, true},
+		{"Class 3", v3, dacRates, false, errDACClass, true},
+		{"no format", dacDescriptors(0x0200, alt16), ratesOf(8000), false, ErrExclusiveFormat, false},
+		// Its clock tells no rate, this once, beside an alt setting that
+		// keeps its rate by feedback: not one of implicit feedback.
+		{"a clock that fails, beside implicit feedback", dacWithCapture(0x0200, 0x25, async, fed), dacRates, true,
+			ErrExclusiveFormat, false},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			d := newFakeDAC(c.desc)
-			d.ranges = c.ranges
+			d.ranges, d.stallClock = c.ranges, c.stallClock
 			h, x := held(t, d)
 			_, _, err := playDAC(x, 44100, 16, false)
 			if !errors.Is(h.fail(x, err), c.want) {

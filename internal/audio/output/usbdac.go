@@ -901,10 +901,11 @@ type dacChoice struct {
 // asynchronous one with no feedback endpoint, which AltFor takes last,
 // played at the nominal rate (unfed), as 24 bits in 3 bytes with feedback
 // over 24 in 4 without; then so among the formats that don't, as 16 bits
-// for a track of 24, which the nominal rate's few clicks don't outweigh. Where the DAC takes none, it
-// returns ErrUSBImplicit for a DAC whose alt settings tell their rate by
-// implicit feedback, which AltFor never takes, else ErrExclusiveFormat;
-// and an error where it is in its configuration of Class 3.
+// for a track of 24, which the nominal rate's few clicks don't outweigh.
+// Where the DAC takes none, it returns ErrUSBImplicit for a DAC whose alt
+// settings tell their rate by implicit feedback, which AltFor never takes
+// (toldImplicitly), else ErrExclusiveFormat; and an error where it is in
+// its configuration of Class 3.
 func (x *dacHold) choose(rate, bits int) (dacChoice, error) {
 	if x.speed != usbaudio.FullSpeed && x.speed != usbaudio.HighSpeed {
 		return dacChoice{}, fmt.Errorf("%w: it runs at %v", errDACSpeed, usbfs.Speed(x.speed))
@@ -965,14 +966,33 @@ func (x *dacHold) choose(rate, bits int) (dacChoice, error) {
 			}
 		}
 	}
+	if toldImplicitly(fns) {
+		return dacChoice{}, ErrUSBImplicit
+	}
+	return dacChoice{}, ErrExclusiveFormat
+}
+
+// toldImplicitly reports whether each alt setting of fns that plays stereo
+// in samples the driver packs tells its rate by implicit feedback, as no
+// other could play then, whatever the rate: where another is there, the
+// driver failed to play it for another reason, as a clock that didn't
+// answer, which a replug may change.
+func toldImplicitly(fns []usbaudio.Function) bool {
+	implicit := false
 	for _, fn := range fns {
 		for _, st := range fn.Playback() {
-			if slices.ContainsFunc(st.Alts, func(a usbaudio.Alt) bool { return a.Implicit }) {
-				return dacChoice{}, ErrUSBImplicit
+			for _, a := range st.Alts {
+				switch {
+				case a.Channels != 2 || a.Sample() == usbaudio.NoSample:
+				case !a.Implicit:
+					return false
+				default:
+					implicit = true
+				}
 			}
 		}
 	}
-	return dacChoice{}, ErrExclusiveFormat
+	return implicit
 }
 
 // holdsBits reports whether samples of f hold a track's of bits, 0 for

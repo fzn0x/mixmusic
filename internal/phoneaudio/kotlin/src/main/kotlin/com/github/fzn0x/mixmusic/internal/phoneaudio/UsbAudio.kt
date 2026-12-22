@@ -14,6 +14,7 @@ import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.os.Build
 import android.os.SystemClock
+import android.provider.Settings
 import dev.mygo.Native
 import dev.mygo.NativeCloser
 import dev.mygo.NativeUnsupportedException
@@ -66,6 +67,9 @@ private class UsbHost : USB {
     }
 
     override fun level(): Long = Build.VERSION.SDK_INT.toLong()
+
+    override fun boot(): Long =
+        runCatching { Settings.Global.getInt(Native.context.contentResolver, Settings.Global.BOOT_COUNT, 0) }.getOrDefault(0).toLong()
 
     override fun mediaVolume(): Volume {
         val am = Native.context.getSystemService(AudioManager::class.java) ?: return Volume(1, 1, 0.0, false)

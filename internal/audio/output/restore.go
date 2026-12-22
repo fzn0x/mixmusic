@@ -16,6 +16,8 @@ import (
 	"path/filepath"
 	"slices"
 	"sync"
+
+	"github.com/fzn0x/mixmusic/internal/audio/usbaudio"
 )
 
 // deviceRecord is what a device had before a stream that has it to itself
@@ -39,6 +41,41 @@ type deviceRecord struct {
 	// own.
 	Levels []channelLevel `json:"levels,omitempty"`
 	Mute   bool           `json:"mute,omitempty"`
+	// USB is what a USB DAC had that MixMusic's own driver plays to on
+	// Android (#1209), whose Device is the driver's ID.
+	USB *usbRecord `json:"usb,omitempty"`
+}
+
+// usbRecord is a USB DAC as MixMusic's own driver found it, before it
+// changed its volume: which DAC, plugged in when, and the levels its own
+// volume goes back to.
+type usbRecord struct {
+	// Path is the DAC's path, another each time it's plugged in, Boot how
+	// many times Android had started, as paths start again with it, and
+	// Vendor and Product its idVendor and idProduct. A DAC that differs in
+	// any was without power since, and has a level of its own again.
+	Path    string `json:"path"`
+	Boot    int    `json:"boot"`
+	Vendor  int    `json:"vendor"`
+	Product int    `json:"product"`
+	// Volumes are the levels of each volume of its own.
+	Volumes []usbVolumeRecord `json:"volumes,omitempty"`
+}
+
+// usbVolumeRecord is the levels a volume of a USB DAC was found at, less
+// what its own knob turned it down by since, one for each of its channels,
+// in steps of 1/256 dB, as the DAC has them: that of
+// the feature unit Unit of the AudioControl interface Interface.
+type usbVolumeRecord struct {
+	Interface int              `json:"interface"`
+	Unit      int              `json:"unit"`
+	Levels    []usbaudio.Level `json:"levels"`
+}
+
+// same reports whether r and o are of one DAC, plugged in since before
+// both. A boot not known, 0, is none's.
+func (r *usbRecord) same(o *usbRecord) bool {
+	return r != nil && o != nil && r.Boot != 0 && r.Boot == o.Boot && r.Path == o.Path && r.Vendor == o.Vendor && r.Product == o.Product
 }
 
 // channelLevel is the level of a channel of a device's own volume: of the
@@ -78,8 +115,14 @@ type keeper struct {
 // giveBackDevice gives a device back what its record holds, as each
 // system does (exclusive_darwin.go, exclusive_linux.go), and reports
 // whether it could: false while the device isn't there. Elsewhere, no
-// stream changes a device so that it stays changed.
-var giveBackDevice = func(deviceRecord) bool { return true }
+// stream changes a device so that it stays changed, but for MixMusic's own
+// driver of USB DACs on Android, whose records stay for the next stream
+// that takes the DAC (dacHold's ownVolume).
+var giveBackDevice = nothingChanged
+
+// nothingChanged gives nothing back, and reports whether r may go: a USB
+// DAC's stays, as its driver reads it.
+func nothingChanged(r deviceRecord) bool { return r.USB == nil }
 
 // records are the devices' records, given back as each system does.
 var records = &keeper{giveBack: func(r deviceRecord) bool { return giveBackDevice(r) }}
@@ -147,6 +190,27 @@ func (k *keeper) keep(r deviceRecord) {
 	}
 	k.held[r.Device] = r
 	k.write()
+}
+
+// put keeps r in place of the record its device has.
+func (k *keeper) put(r deviceRecord) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	k.load()
+	if k.held == nil {
+		k.held = map[string]deviceRecord{}
+	}
+	k.held[r.Device] = r
+	k.write()
+}
+
+// record returns the record the device has, if any.
+func (k *keeper) record(device string) (deviceRecord, bool) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	k.load()
+	r, ok := k.held[device]
+	return r, ok
 }
 
 // drop forgets the device's record, once the stream gave it back what it

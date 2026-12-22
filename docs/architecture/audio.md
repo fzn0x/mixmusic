@@ -370,12 +370,23 @@
   nominal rate or as the DAC's feedback asks, on a thread of its own, and
   fails on a second with nothing through. `Mode.USB` tells Track info the
   USB Audio Class, and `Mode.Media` Android's media volume, which the
-  stream plays at times the engine's. Where Android lists a bit-perfect
+  stream plays at times the engine's. `usbdac_volume.go` plays both on the
+  DAC where it has a volume of its own that works (`ownVolume`), and tells
+  `Mode.DeviceVolume`, so that the engine plays at full scale and gives
+  the stream the volume through `SetDeviceVolume`; `Mode.SamplesDown` says
+  that the samples do a part of it. A goroutine of the stream's sets it
+  (`dacVolume.run`), never above the level found (`dacUnit.levels`), and
+  looks at it for as long as the stream plays (`dacVolume.check`), as
+  some DACs turn themselves up, and the DAC's own knob may turn it down
+  (`dacUnit.knob`). `letGoHeld` gives the level found back, and `restore.go`
+  keeps it on disk until then (`usbRecord`), for a DAC plugged in since
+  before (`usbRecord.same`). Where Android lists a bit-perfect
   format, its path wins; on a failure the stream plays through Android
   and says why; as the DAC is unplugged, the stream ends interrupted,
-  which pauses the music. `usbdac_test.go`, `usbdac_v1_test.go` and
-  `usbdac_phone_test.go` run it with fake DACs of Class 2 and 1, and two
-  real devices' descriptors, on every system. The windows offer the
+  which pauses the music. `usbdac_test.go`, `usbdac_v1_test.go`,
+  `usbdac_volume_test.go` and `usbdac_phone_test.go` run it with fake DACs
+  of Class 2 and 1, and two real devices' descriptors, on every system.
+  The windows offer the
   choice of device on a phone only while it lists more than itself, and
   look for the devices again as one is plugged in or out
   (`WatchDevices`, `followDevices`): never on an iPhone or iPad, whose
@@ -494,8 +505,8 @@
   quietest. Its tests read
   published `lsusb -v` outputs of four devices, in `testdata`, back into
   their descriptors. `internal/audio/output`'s driver plays through the
-  usbfs transport (`usbdac.go`), of UAC1 and UAC2; the volume bar on the
-  DAC's own volume comes next.
+  usbfs transport (`usbdac.go`), of UAC1 and UAC2, and plays the volume on
+  the DAC's own (`usbdac_volume.go`).
 - **The A-B loop** (#921, `internal/audio/abloop.go`) repeats a part of the
   track that plays. `Engine.SetLoop(from, to)` seeks the active deck to A
   and gives it the decoder's loop that loop mixes use (`loop.go`): the

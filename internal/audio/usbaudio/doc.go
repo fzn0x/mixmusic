@@ -9,14 +9,13 @@
 // It finds the volume a DAC plays a stream at itself, in the feature units
 // on the way to its outputs, and reads and sets it.
 //
-// It is plain Go, without cgo, built and tested on every system. Later
-// pull requests add, on Android: the usbfs transport, ioctls on the file
-// descriptor that Kotlin opens (isochronous URBs submitted, reaped and
-// discarded, control transfers, set interface); the stream itself, which
-// internal/audio/output plays to as an Exclusive device where Android
-// lists no bit-perfect format for it; the volume bar and the volume keys
-// on the DAC's own volume; UAC1 playback; and handing the DAC back to
-// Android.
+// It is plain Go, without cgo, built and tested on every system. On
+// Android, its package usbfs is the transport, and internal/audio/output
+// the stream that plays to a DAC as an Exclusive device where Android lists
+// no bit-perfect format for it, at the volume the DAC plays itself where it
+// has one. Giving Android back a DAC that a MixMusic that was killed held
+// comes in a later pull request.
+//
 // Implicit feedback, DSD and USB Audio Class 3 come after.
 //
 // What it reads is defined by the USB-IF's specifications: USB 2.0

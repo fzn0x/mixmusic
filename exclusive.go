@@ -146,8 +146,9 @@ func (s *shell) exclusiveMenu(m *ui.Menu) {
 // the format, and "bit-perfect" while the track reaches it unchanged, else
 // what changes it; or why it can't have the device. Through the driver, at
 // MixMusic's volume times Android's media volume, it is "bit-perfect at
-// full volume", as either below full changes the samples. It is "" while exclusive mode is off, or
-// before an output told how it plays.
+// full volume", as either below full changes the samples, unless the DAC
+// plays the volume itself. It is "" while exclusive mode is off, or before
+// an output told how it plays.
 func exclusiveLine(info app.TrackInfo) string {
 	x, l := info.Exclusive, info.Engine
 	if x == nil || l == nil || !x.Told {
@@ -186,9 +187,10 @@ func asioLine(info app.TrackInfo) bool {
 
 // exclusiveChanges lists what changes the samples of the track l plays on
 // a device the player has to itself, as m: the engine converting its rate,
-// MixMusic's volume below full where the device plays none, or, through
-// MixMusic's own driver of USB DACs (#1209), MixMusic's volume times
-// Android's media volume, either below full, a mix down of its channels,
+// MixMusic's volume below full where the device doesn't play it, or not
+// all of it, or, through MixMusic's own driver of USB DACs (#1209),
+// MixMusic's volume times Android's media volume, either below full, a mix
+// down of its channels,
 // and samples the device's can't hold. None, and it reaches the device
 // bit-perfect: the effects are set aside, and one track sounds at a time.
 func exclusiveChanges(l audio.Loaded, m output.Mode) []string {
@@ -201,7 +203,7 @@ func exclusiveChanges(l audio.Loaded, m output.Mode) []string {
 	if m.USB > 0 {
 		volume, below = volume*m.Media, below || m.Media < 1
 	}
-	if !m.DeviceVolume && below {
+	if (!m.DeviceVolume || m.SamplesDown) && below {
 		out = append(out, locales.TrackInfoVolumeAt(strconv.Itoa(int(math.Round(volume*100)))))
 	}
 	if f.Channels > m.Channels {

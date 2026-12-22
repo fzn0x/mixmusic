@@ -24000,8 +24000,10 @@ func (msgs Messages) ExclusiveAskBodyLinux(device string) string {
 // the DAC as it is where it has a bit-perfect format for it; elsewhere
 // MixMusic plays to the DAC through its own driver, after Android's dialog
 // asks the user to allow it, at MixMusic's own volume times Android's media
-// volume, which the device's volume buttons set. Keep the settings' names
-// as your language's settings call them, and say the media volume as
+// volume, which the device's volume buttons set. A DAC with a volume of its
+// own, in its hardware, plays both itself, so the sound is bit-perfect at
+// any volume; on one without, only with both at full. Keep the settings'
+// names as your language's settings call them, and say the media volume as
 // Android's volume panel does.
 func ExclusiveAskBodyPhone(device string) string {
 	return In(i18n.Locale()).ExclusiveAskBodyPhone(device)
@@ -24015,8 +24017,10 @@ func ExclusiveAskBodyPhone(device string) string {
 // the DAC as it is where it has a bit-perfect format for it; elsewhere
 // MixMusic plays to the DAC through its own driver, after Android's dialog
 // asks the user to allow it, at MixMusic's own volume times Android's media
-// volume, which the device's volume buttons set. Keep the settings' names
-// as your language's settings call them, and say the media volume as
+// volume, which the device's volume buttons set. A DAC with a volume of its
+// own, in its hardware, plays both itself, so the sound is bit-perfect at
+// any volume; on one without, only with both at full. Keep the settings'
+// names as your language's settings call them, and say the media volume as
 // Android's volume panel does.
 func (msgs Messages) ExclusiveAskBodyPhone(device string) string {
 	return Catalog.Format(msgs.locale, "exclusiveAskBodyPhone", map[string]any{"device": device})
@@ -24121,8 +24125,10 @@ func (msgs Messages) ExclusiveDescriptionLinux() string {
 // Sound on an Android phone, tablet or TV, while it's off or hasn't played
 // yet. Android sends the sound to the DAC as it is where it has a
 // bit-perfect format for it; elsewhere MixMusic plays to the DAC through
-// its own driver, at MixMusic's own volume times Android's media volume.
-// Say the media volume as Android's volume panel does.
+// its own driver, at MixMusic's own volume times Android's media volume. A
+// DAC with a volume of its own, in its hardware, plays both itself, so the
+// sound is bit-perfect at any volume; on one without, only with both at
+// full. Say the media volume as Android's volume panel does.
 func ExclusiveDescriptionPhone() string { return In(i18n.Locale()).ExclusiveDescriptionPhone() }
 
 // ExclusiveDescriptionPhone says "Plays to the USB DAC chosen above bit-perfect, and sets the effects aside. Where Android sends the sound as it is, a …"
@@ -24132,8 +24138,10 @@ func ExclusiveDescriptionPhone() string { return In(i18n.Locale()).ExclusiveDesc
 // Sound on an Android phone, tablet or TV, while it's off or hasn't played
 // yet. Android sends the sound to the DAC as it is where it has a
 // bit-perfect format for it; elsewhere MixMusic plays to the DAC through
-// its own driver, at MixMusic's own volume times Android's media volume.
-// Say the media volume as Android's volume panel does.
+// its own driver, at MixMusic's own volume times Android's media volume. A
+// DAC with a volume of its own, in its hardware, plays both itself, so the
+// sound is bit-perfect at any volume; on one without, only with both at
+// full. Say the media volume as Android's volume panel does.
 func (msgs Messages) ExclusiveDescriptionPhone() string {
 	return Catalog.Format(msgs.locale, "exclusiveDescriptionPhone", nil)
 }

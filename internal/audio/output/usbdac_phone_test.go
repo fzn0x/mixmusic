@@ -500,6 +500,85 @@ func TestPhoneStreamDACSettles(t *testing.T) {
 	}
 }
 
+// TestPhoneStreamReplugSettles waits for Android 14 to list a DAC it
+// plays bit-perfect again as it's plugged in again, as at first: its USB
+// host lists it first, and the driver asks the user nothing, and tells no
+// reason meanwhile, though it knows the ID Android listed it by.
+func TestPhoneStreamReplugSettles(t *testing.T) {
+	fastClock(t)
+	saved := "usb:USB-Audio - Tiny DAC"
+	f := newFakePhone()
+	f.route = usbRoute{preferred: true, bitPerfect: true, routed: true}
+	f.usb = []usbDevice{{id: saved, name: "USB-Audio - Tiny DAC", formats: dac.formats}}
+	d := newFakeDAC(dacDescriptors(0x0200, alt24))
+	d.info.allowed, d.allowWait, d.level = false, make(chan struct{}), 34
+	host := dacPhone{f, d.holder()}
+	var h heard
+	o := h.tinyOptions(96000, 24)
+	o.Device = saved
+	s, err := openPhone(host, o, errPhoneInterrupted)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m := firstMode(t, &h); !m.Exclusive || !m.DeviceVolume {
+		t.Fatalf("first plug-in: %+v, want Android's bit-perfect path", m)
+	}
+	stopBoth(f, d, s)
+
+	d.unplug()
+	f.mu.Lock()
+	f.usb = nil
+	f.mu.Unlock()
+	host.dacs.list()
+	d.plugIn("/dev/bus/usb/001/009", false)
+
+	h = heard{}
+	s, err = openPhone(host, o, errPhoneInterrupted)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stopBoth(f, d, s)
+	m := firstMode(t, &h)
+	if asks, _, _ := d.counts(); m.Shared != nil || asks != 0 {
+		t.Errorf("plugged in again: told %v, asked %d times; want no reason yet and no question, as Android may list it in a moment", m.Shared, asks)
+	}
+}
+
+// TestPhoneStreamHeldNoSettle plays the next stream through the driver at
+// once, as a track of another rate, within 2 seconds of the DAC plugged
+// in: Android 14 lists no DAC the driver holds, which isn't one to wait
+// for.
+func TestPhoneStreamHeldNoSettle(t *testing.T) {
+	fastClock(t)
+	f := newFakePhone()
+	f.usb = []usbDevice{{id: "usb:Tiny DAC", name: "Tiny DAC", formats: dac.formats[4:]}}
+	f.route = usbRoute{preferred: true, routed: true}
+	d := newFakeDAC(dacDescriptors(0x0200, alt24, alt16))
+	d.level = 34
+	host := dacPhone{f, d.holder()}
+	var h heard
+	s, err := openPhone(host, h.tinyOptions(44100, 16), errPhoneInterrupted)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m := firstMode(t, &h); !m.Exclusive || m.USB != 2 {
+		t.Fatalf("told %+v, want the driver", m)
+	}
+	// Android lists it no more, as the driver holds it.
+	f.mu.Lock()
+	f.usb = nil
+	f.mu.Unlock()
+	stopBoth(f, d, s)
+	h = heard{}
+	if s, err = openPhone(host, h.tinyOptions(96000, 24), errPhoneInterrupted); err != nil {
+		t.Fatal(err)
+	}
+	defer stopBoth(f, d, s)
+	if m := firstMode(t, &h); !m.Exclusive || m.USB != 2 || m.Rate != 96000 {
+		t.Errorf("the next stream told %+v, want the driver at once", m)
+	}
+}
+
 // TestPhoneStreamDACFails plays on the phone where the driver can't play
 // to the DAC, as for a clock that takes none of the rates, tells why,
 // lets the DAC go at once, and tries no more.

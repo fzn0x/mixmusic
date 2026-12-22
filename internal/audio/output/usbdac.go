@@ -388,14 +388,18 @@ func (h *dacHolder) list() []dacInfo {
 }
 
 // settling reports whether d, which Android doesn't list as an audio
-// device, may still be, on Android 14 and later: it was plugged in less
-// than settleTime ago, and Android never listed it.
+// device now, may still be, on Android 14 and later: it was plugged in
+// less than settleTime ago, as first or again, and the driver doesn't hold
+// it, as Android lists no DAC the driver holds.
 func (h *dacHolder) settling(d dacInfo) bool {
-	if d.alias != "" || h.host.Level() < 34 {
+	if h.host.Level() < 34 {
 		return false
 	}
 	h.mu.Lock()
 	defer h.mu.Unlock()
+	if h.held != nil && h.held.info.key() == d.key() {
+		return false
+	}
 	seen, ok := h.seen[d.key()]
 	return ok && time.Since(seen) < settleTime
 }

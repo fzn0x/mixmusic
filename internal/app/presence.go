@@ -35,6 +35,10 @@ type presence struct {
 	pending *presenceReport
 	// last is the newest report, which woke tells again.
 	last *presenceReport
+	// unsure is set while what Discord shows isn't known, as once
+	// MixMusic came back to the foreground: the next report goes, whatever
+	// it is.
+	unsure bool
 	// tv is set in the TV build, which tells Discord nothing: there's no
 	// Discord app for TVs (#1151).
 	tv bool
@@ -142,7 +146,7 @@ func (p *presence) updateLocked(d settings.Desktop, np NowPlaying) {
 		trackID = np.Track.ID
 	}
 	drift := start.Sub(p.start)
-	if trackID == p.trackID && playing == p.playing && look == p.look &&
+	if !p.unsure && trackID == p.trackID && playing == p.playing && look == p.look &&
 		(!playing || (speed == p.speed && drift < presenceSkew && drift > -presenceSkew)) {
 		return
 	}
@@ -150,7 +154,7 @@ func (p *presence) updateLocked(d settings.Desktop, np NowPlaying) {
 		p.pending = &presenceReport{d: d, np: np, at: now}
 		return
 	}
-	p.trackID, p.playing, p.start, p.speed, p.look, p.busy = trackID, playing, start, speed, look, true
+	p.trackID, p.playing, p.start, p.speed, p.look, p.busy, p.unsure = trackID, playing, start, speed, look, true, false
 	client := p.client
 	activity := DiscordActivityWith(d, np, now, x)
 	go func() {
@@ -188,21 +192,36 @@ func (p *presence) updateLocked(d settings.Desktop, np NowPlaying) {
 // woke tells Discord what plays again, as MixMusic comes back to the
 // foreground: a phone's client calls its module, which it left alone a
 // while after the Discord app was missing or MixMusic showed no window
-// (#1151). The newest report goes again at once, beside the caller, MyGo's
-// main thread: the player sends none while paused, and a status kept while
-// paused would stay off Discord until it plays.
+// (#1151). The status may have gone with MixMusic's window, which the
+// module reaches the Discord app through, and the player sends no report
+// while paused: so the newest report goes again at once, whatever was
+// shown, beside the caller, MyGo's main thread (phoneWokeRun), read as it
+// goes, so that a report that came meanwhile wins.
 func (p *presence) woke() {
 	p.mu.Lock()
-	defer p.mu.Unlock()
 	c, ok := p.client.(*phonePresence)
+	if ok {
+		c.woke()
+	}
+	p.mu.Unlock()
 	if !ok {
 		return
 	}
-	c.woke()
-	if r := p.last; r != nil {
-		go p.update(r.d, r.now())
-	}
+	phoneWokeRun(func() {
+		p.mu.Lock()
+		defer p.mu.Unlock()
+		if p.client != c {
+			return // closed or replaced meanwhile, by a report that went
+		}
+		if r := p.last; r != nil {
+			p.unsure = true
+			p.updateLocked(r.d, r.now())
+		}
+	})
 }
+
+// phoneWokeRun runs woke's resend beside the caller. Tests set it.
+var phoneWokeRun = func(f func()) { go f() }
 
 // presenceLook is what Settings › Desktop chooses that the presence shows,
 // and what it found of the track that the report doesn't tell, which, once

@@ -637,6 +637,46 @@ func TestPhonePresenceNoWindow(t *testing.T) {
 	waitPresence(t, p)
 }
 
+// TestPhonePresenceWokeSameTrack tells Discord the track that still plays
+// again as MixMusic comes back to the foreground, though nothing changed:
+// its status may have gone with MixMusic's window (#1151).
+func TestPhonePresenceWokeSameTrack(t *testing.T) {
+	f := &fakePhoneDiscord{}
+	onPhoneWithDiscord(t, f)
+	track := statusYouTube
+	p := &presence{}
+	p.update(phoneDesktop(nil), NowPlaying{Track: &track, Playing: true, PositionMs: 60_000})
+	waitPresence(t, p)
+	p.woke()
+	f.waitCalls(t, "set", "set")
+	waitPresence(t, p)
+}
+
+// TestPhonePresenceWokeNewest sends, as MixMusic comes back to the
+// foreground, the report that's newest as the resend goes: a pause that
+// came between woke and its resend isn't undone by the track it paused
+// (#1151).
+func TestPhonePresenceWokeNewest(t *testing.T) {
+	f := &fakePhoneDiscord{}
+	onPhoneWithDiscord(t, f)
+	var resend func()
+	was := phoneWokeRun
+	phoneWokeRun = func(f func()) { resend = f }
+	t.Cleanup(func() { phoneWokeRun = was })
+	track := statusYouTube
+	p := &presence{}
+	p.update(phoneDesktop(nil), NowPlaying{Track: &track, Playing: true, PositionMs: 60_000})
+	waitPresence(t, p)
+	p.woke()
+	p.update(phoneDesktop(nil), NowPlaying{Track: &track, PositionMs: 61_000})
+	waitPresence(t, p)
+	resend()
+	waitPresence(t, p)
+	if got := f.got(); got[len(got)-1] != "clear" {
+		t.Errorf("a pause between woke and its resend ended in %q", got)
+	}
+}
+
 // TestPhonePresenceWokeKeptPaused tells Discord a status kept while paused
 // as MixMusic comes back to the foreground, where the module said it had
 // no window, though the player sends no report while paused (#1151).

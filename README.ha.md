@@ -96,7 +96,27 @@ Idan waƙoƙinka sun rabu tsakanin YouTube Music da Spotify, yawanci kana buƙat
 
 ## Shigarwa
 
-Zazzage fayil ɗin tsarinka daga [sabuwar fitarwa](https://github.com/fzn0x/mixmusic/releases/latest).
+Zazzage fayil ɗin tsarinka daga [sabuwar fitarwa](https://github.com/fzn0x/mixmusic/releases/latest). [Getting started](docs/getting-started.md) (da Turanci) yana faɗin wane fayil za ka zaɓa.
+
+Mai sarrafa fakiti ma zai iya shigar da shi, ya kuma riƙa sabunta shi:
+
+- **macOS**, Apple silicon ko Intel, da [Homebrew](https://brew.sh):
+
+  ```sh
+  brew install --cask fzn0x/tap/mixmusic
+  ```
+
+- **Linux**, x86_64 ko arm64, da [Nix](https://nixos.org), tare da kunna flakes. Nix yana gina MixMusic daga sabuwar lambar tushe ta main, wadda ta riga sabuwar fitarwa, kuma `nix profile upgrade` yana bin main. `nix run github:fzn0x/mixmusic` yana buɗe shi ba tare da shigar da shi ba.
+
+  ```sh
+  nix profile install github:fzn0x/mixmusic
+  ```
+
+- **Android**, da [Obtainium](https://github.com/ImranR98/Obtainium), wanda ke shigar da APK na fitarwa da sabuntawarsu. Zaɓi **Add app**, saka `https://github.com/fzn0x/mixmusic` a matsayin App source URL, sannan ka saita **Filter links by regex** zuwa layin da ke ƙasa. Sai Obtainium ya zaɓi APK na chip ɗin wayarka, ya bar na TV.
+
+  ```text
+  -android-(arm64-v8a|armeabi-v7a|x86_64)\.apk$
+  ```
 
 ## Ƙungiya
 

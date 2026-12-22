@@ -96,7 +96,27 @@
 
 ## 安装
 
-从[最新版本](https://github.com/fzn0x/mixmusic/releases/latest)下载适合你系统的文件。
+从[最新版本](https://github.com/fzn0x/mixmusic/releases/latest)下载适合你系统的文件。[Getting started](docs/getting-started.md)（英文）说明该选哪个文件。
+
+也可以用包管理器安装，并保持更新：
+
+- **macOS**（Apple 芯片或 Intel），使用 [Homebrew](https://brew.sh)：
+
+  ```sh
+  brew install --cask fzn0x/tap/mixmusic
+  ```
+
+- **Linux**（x86_64 或 arm64），使用开启了 flakes 的 [Nix](https://nixos.org)。Nix 从 main 分支最新的源代码构建 MixMusic，比最新版本更新，`nix profile upgrade` 也会跟随 main。`nix run github:fzn0x/mixmusic` 无需安装即可启动。
+
+  ```sh
+  nix profile install github:fzn0x/mixmusic
+  ```
+
+- **Android**，使用 [Obtainium](https://github.com/ImranR98/Obtainium)，它会安装各版本的 APK 及其更新。选择 **Add app**，在 App source URL 中填入 `https://github.com/fzn0x/mixmusic`，并把 **Filter links by regex** 设为下面这一行。Obtainium 随后会选出适合你手机芯片的 APK，并排除电视版。
+
+  ```text
+  -android-(arm64-v8a|armeabi-v7a|x86_64)\.apk$
+  ```
 
 ## 社区
 

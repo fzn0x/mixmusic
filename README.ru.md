@@ -106,7 +106,27 @@ MixMusic объединяет оба сервиса в одном нативно
 
 ## Установка
 
-Скачайте файл для вашей системы со страницы [последнего релиза](https://github.com/fzn0x/mixmusic/releases/latest).
+Скачайте файл для вашей системы со страницы [последнего релиза](https://github.com/fzn0x/mixmusic/releases/latest). Какой файл выбрать, подскажет [Getting started](docs/getting-started.md) (на английском).
+
+Установить MixMusic и обновлять его может и менеджер пакетов:
+
+- **macOS** на Apple silicon или Intel, через [Homebrew](https://brew.sh):
+
+  ```sh
+  brew install --cask fzn0x/tap/mixmusic
+  ```
+
+- **Linux** на x86_64 или arm64, через [Nix](https://nixos.org) с включёнными flakes. Nix собирает MixMusic из самого нового исходного кода в main, который опережает последний релиз, а `nix profile upgrade` следует за main. `nix run github:fzn0x/mixmusic` запускает его без установки.
+
+  ```sh
+  nix profile install github:fzn0x/mixmusic
+  ```
+
+- **Android**, через [Obtainium](https://github.com/ImranR98/Obtainium), который устанавливает APK из релизов и их обновления. Выберите **Add app**, укажите `https://github.com/fzn0x/mixmusic` как App source URL и задайте в **Filter links by regex** строку ниже. Тогда Obtainium выберет APK для процессора вашего телефона и пропустит APK для ТВ.
+
+  ```text
+  -android-(arm64-v8a|armeabi-v7a|x86_64)\.apk$
+  ```
 
 ## Сообщество
 

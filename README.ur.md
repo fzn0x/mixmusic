@@ -102,7 +102,27 @@
 
 ## انسٹال کریں
 
-اپنے سسٹم کے لیے فائل [تازہ ترین ریلیز](https://github.com/fzn0x/mixmusic/releases/latest) سے ڈاؤن لوڈ کریں۔
+اپنے سسٹم کے لیے فائل [تازہ ترین ریلیز](https://github.com/fzn0x/mixmusic/releases/latest) سے ڈاؤن لوڈ کریں۔ کون سی فائل چنیں، یہ [Getting started](docs/getting-started.md) (انگریزی میں) بتاتا ہے۔
+
+پیکیج مینیجر بھی اسے انسٹال کر سکتا ہے اور تازہ رکھ سکتا ہے:
+
+- &rlm;**macOS**، Apple silicon یا Intel پر، [Homebrew](https://brew.sh) کے ساتھ:
+
+  ```sh
+  brew install --cask fzn0x/tap/mixmusic
+  ```
+
+- &rlm;**Linux**، x86_64 یا arm64 پر، flakes آن کیے ہوئے [Nix](https://nixos.org) کے ساتھ۔ Nix، MixMusic کو main کے تازہ ترین سورس سے بناتا ہے، جو تازہ ترین ریلیز سے آگے ہے، اور `nix profile upgrade` main کے ساتھ چلتا ہے۔ `nix run github:fzn0x/mixmusic` اسے انسٹال کیے بغیر چلاتا ہے۔
+
+  ```sh
+  nix profile install github:fzn0x/mixmusic
+  ```
+
+- &rlm;**Android**، [Obtainium](https://github.com/ImranR98/Obtainium) کے ساتھ، جو ریلیزز کے APK اور ان کی اپ ڈیٹس انسٹال کرتا ہے۔ **Add app** چنیں، App source URL میں `https://github.com/fzn0x/mixmusic` لکھیں، اور **Filter links by regex** میں نیچے والی سطر لکھیں۔ پھر Obtainium آپ کے فون کی چپ والا APK چنتا ہے اور TV والے APK چھوڑ دیتا ہے۔
+
+  ```text
+  -android-(arm64-v8a|armeabi-v7a|x86_64)\.apk$
+  ```
 
 ## کمیونٹی
 

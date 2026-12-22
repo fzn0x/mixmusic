@@ -105,7 +105,27 @@
 
 ## ጫን
 
-ለሲስተምዎ የሚሆነውን ፋይል ከ[የቅርብ ጊዜ ልቀት](https://github.com/fzn0x/mixmusic/releases/latest) ያውርዱ።
+ለሲስተምዎ የሚሆነውን ፋይል ከ[የቅርብ ጊዜ ልቀት](https://github.com/fzn0x/mixmusic/releases/latest) ያውርዱ። የትኛውን ፋይል እንደሚመርጡ [Getting started](docs/getting-started.md) (በእንግሊዝኛ) ይነግርዎታል።
+
+የጥቅል አስተዳዳሪም ሊጭነው እና ወቅታዊ ሊያደርገው ይችላል፦
+
+- **macOS**፣ በApple silicon ወይም በIntel፣ በ[Homebrew](https://brew.sh)፦
+
+  ```sh
+  brew install --cask fzn0x/tap/mixmusic
+  ```
+
+- **Linux**፣ በx86_64 ወይም በarm64፣ በ[Nix](https://nixos.org)፣ flakes ሲበራ። Nix MixMusicን በmain ላይ ካለው አዲሱ ምንጭ ኮድ ይገነባል፤ ይህም ከቅርብ ጊዜው ልቀት ይቀድማል፣ `nix profile upgrade` ደግሞ mainን ይከተላል። `nix run github:fzn0x/mixmusic` ሳይጭኑት ያስጀምረዋል።
+
+  ```sh
+  nix profile install github:fzn0x/mixmusic
+  ```
+
+- **Android**፣ የልቀቶቹን APK እና ዝማኔዎቻቸውን በሚጭነው በ[Obtainium](https://github.com/ImranR98/Obtainium)። **Add app** የሚለውን ይምረጡ፣ `https://github.com/fzn0x/mixmusic` እንደ App source URL ያስገቡ፣ እና **Filter links by regex** ላይ ከታች ያለውን መስመር ያድርጉ። ከዚያ Obtainium ለስልክዎ ቺፕ የሚሆነውን APK ይመርጣል፣ የቲቪውን ይተዋል።
+
+  ```text
+  -android-(arm64-v8a|armeabi-v7a|x86_64)\.apk$
+  ```
 
 ## ማህበረሰብ
 

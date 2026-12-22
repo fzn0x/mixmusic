@@ -103,7 +103,27 @@ with the version each came in.
 
 ## Install
 
-Download the file for your system from the [latest release](https://github.com/fzn0x/mixmusic/releases/latest).
+Download the file for your system from the [latest release](https://github.com/fzn0x/mixmusic/releases/latest). [Getting started](docs/getting-started.md) says which file to pick.
+
+A package manager can install it too, and keep it up to date:
+
+- **macOS**, Apple silicon or Intel, with [Homebrew](https://brew.sh):
+
+  ```sh
+  brew install --cask fzn0x/tap/mixmusic
+  ```
+
+- **Linux**, x86_64 or arm64, with [Nix](https://nixos.org) and its flakes turned on. Nix builds MixMusic from the newest source on main, which is ahead of the latest release, and `nix profile upgrade` follows main. `nix run github:fzn0x/mixmusic` starts it without installing it.
+
+  ```sh
+  nix profile install github:fzn0x/mixmusic
+  ```
+
+- **Android**, with [Obtainium](https://github.com/ImranR98/Obtainium), which installs the releases' APKs and their updates. Choose **Add app**, enter `https://github.com/fzn0x/mixmusic` as the App source URL, and set **Filter links by regex** to the line below. Obtainium then picks the APK of your phone's chip, and leaves the TV's out.
+
+  ```text
+  -android-(arm64-v8a|armeabi-v7a|x86_64)\.apk$
+  ```
 
 ## Community
 

@@ -42,6 +42,22 @@
 
 <p align="center"><sub>Shafin gida na Android a gefen Ana kunnawa na kwamfuta tare da kalmomin waƙa kalma bayan kalma, romaji, fassara da sandar ci gaba mai raƙuman ruwa (bayanin gwaji).</sub></p>
 
+## Abubuwan ciki
+
+- [Dalilin MixMusic](#dalilin-mixmusic)
+- [Kwatance](#kwatance)
+- [Duba kewaye](#duba-kewaye)
+- [Shigarwa](#shigarwa)
+- [Ƙungiya](#ƙungiya)
+  - [Yi jigo](#yi-jigo)
+  - [Yi plugin](#yi-plugin)
+  - [Raba shi](#raba-shi)
+- [Yabo](#yabo)
+- [Gudummawa](#gudummawa)
+- [Lasisi](#lasisi)
+- [Tarihin Taurari](#tarihin-taurari)
+- [Masu Ba da Gudummawa](#masu-ba-da-gudummawa)
+
 ## Dalilin MixMusic
 
 Idan waƙoƙinka sun rabu tsakanin YouTube Music da Spotify, yawanci kana buƙatar manhajoji biyu, da bincike biyu, jerin gaba biyu da ɗakunan waƙoƙi biyu. MixMusic yana haɗa ayyukan biyu a cikin mai kunnawa guda ɗaya na asali, tare da fayilolin kiɗanka na kwamfuta, sabobin da kake gudanarwa da kanka da radio.

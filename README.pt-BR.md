@@ -42,6 +42,22 @@
 
 <p align="center"><sub>Início do Android ao lado do Tocando agora no desktop com letras palavra por palavra, romaji, tradução e uma barra de progresso ondulada (perfil de demonstração).</sub></p>
 
+## Sumário
+
+- [Por que o MixMusic](#por-que-o-mixmusic)
+- [Comparação](#comparação)
+- [Uma olhada](#uma-olhada)
+- [Instalação](#instalação)
+- [Comunidade](#comunidade)
+  - [Crie um tema](#crie-um-tema)
+  - [Crie um plugin](#crie-um-plugin)
+  - [Compartilhe](#compartilhe)
+- [Créditos](#créditos)
+- [Contribuindo](#contribuindo)
+- [Licença](#licença)
+- [Histórico de estrelas](#histórico-de-estrelas)
+- [Contribuidores](#contribuidores)
+
 ## Por que o MixMusic
 
 Se a sua música está dividida entre o YouTube Music e o Spotify, você costuma precisar de dois apps, com duas buscas, duas filas e duas bibliotecas. O MixMusic reúne os dois serviços em um só player nativo, junto com seus arquivos locais, servidores auto-hospedados e rádio.

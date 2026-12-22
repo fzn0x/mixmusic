@@ -40,6 +40,22 @@
 
 <p align="center"><sub>Android Home alongside Desktop Now Playing with word-by-word lyrics, romaji, translation, and a wavy progress bar (demo profile).</sub></p>
 
+## Contents
+
+- [Why MixMusic](#why-mixmusic)
+- [Comparison](#comparison)
+- [A look around](#a-look-around)
+- [Install](#install)
+- [Community](#community)
+  - [Make a theme](#make-a-theme)
+  - [Make a plugin](#make-a-plugin)
+  - [Share it](#share-it)
+- [Credits](#credits)
+- [Contributing](#contributing)
+- [License](#license)
+- [Star History](#star-history)
+- [Contributors](#contributors)
+
 ## Why MixMusic
 
 If your music is split between YouTube Music and Spotify, you usually need

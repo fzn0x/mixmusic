@@ -42,6 +42,22 @@
 
 <p align="center"><sub>Beranda Android berdampingan dengan Sedang Diputar desktop, dengan lirik kata demi kata, romaji, terjemahan, dan bilah progres bergelombang (profil demo).</sub></p>
 
+## Daftar isi
+
+- [Mengapa MixMusic](#mengapa-mixmusic)
+- [Perbandingan](#perbandingan)
+- [Sekilas tampilan](#sekilas-tampilan)
+- [Pemasangan](#pemasangan)
+- [Komunitas](#komunitas)
+  - [Membuat tema](#membuat-tema)
+  - [Membuat plugin](#membuat-plugin)
+  - [Bagikan](#bagikan)
+- [Kredit](#kredit)
+- [Berkontribusi](#berkontribusi)
+- [Lisensi](#lisensi)
+- [Riwayat Bintang](#riwayat-bintang)
+- [Kontributor](#kontributor)
+
 ## Mengapa MixMusic
 
 Jika musik Anda terbagi antara YouTube Music dan Spotify, biasanya Anda perlu dua aplikasi, dengan dua pencarian, dua antrean, dan dua pustaka. MixMusic menyatukan kedua layanan itu dalam satu pemutar native, bersama file lokal, server self-hosted, dan radio Anda.

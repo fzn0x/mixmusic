@@ -363,7 +363,7 @@ plays, as the stream opens again. The level found is on disk before the
 driver first changes it, with the DAC's path and how many times Android
 has started, and goes back as the driver lets the DAC go, as Android's
 own driver leaves a DAC at the level it's at; after a MixMusic that was
-killed, the next takes it from disk, unless the DAC was plugged in again
+killed, the next start gives it back, unless the DAC was plugged in again
 since. Until the user answers, and where the driver can't play to the
 DAC, the output plays through Android's mixer, and says why. A stream
 that fails, as one whose URBs stop coming back, or come back with nothing
@@ -374,29 +374,39 @@ plays through Android until the DAC is plugged in again. As the DAC is
 unplugged, the music pauses, as Android pauses it for headphones. The
 driver holds the DAC for 3 seconds after a stream stops, for the next,
 and lets it go at once for a stream that asks for something else and as
-MixMusic loses the audio focus, and, while no stream plays to it, as the
+MixMusic loses the audio focus, and, while no music plays to it, as the
 screen goes off, MixMusic is left, or swiped away, as some phones freeze
-a paused app seconds later with the DAC still claimed. A call that took
-no audio focus, as some phones send none with a USB device plugged in,
-pauses the music all the same, by Android's audio mode, a quarter of a
-second in. As it lets the DAC go, it releases its streaming interfaces
+a paused app seconds later with the DAC still claimed: at once where no
+stream plays to it; as the stream stops, a second into a pause; and, as
+MixMusic is swiped away, the stream stops at once first. A call that
+comes while the DAC is claimed and took no audio focus, as some phones
+send none with a USB device plugged in, pauses the music all the same,
+by Android's audio mode, a quarter of a second in; a call Android was in
+already, as one the user plays music during, pauses nothing. As it lets the DAC go, it releases its streaming interfaces
 before its AudioControl, on which Android's own driver binds, so that
 Android plays to it again, and then asks the kernel which driver has
 each, as Android tells apps nothing: AudioControl, and each interface
 Android's driver had before the driver first claimed the DAC, which it
-keeps on disk before that claim. Where one isn't Android's, it claims
-them all again and releases them, once; where one still isn't, Settings
-say so under Exclusive mode, until the DAC is plugged in again. Where
-the system doesn't let an app ask, the driver takes it as given back. A
+keeps on disk before that claim; the claim waits for that record to be
+on disk. Where one isn't Android's, it claims them all again and releases
+them, once; where one still has no driver, Settings say so under
+Exclusive mode, until the DAC is plugged in again, given back, or played
+to again, and where another app's own driver has one, the driver leaves
+the DAC to it and says nothing. Where the system doesn't let an app ask,
+the driver takes it as given back. A
 MixMusic that was killed, or crashed, as it held a DAC left the DAC with
 no driver, at its own level, as the kernel binds none as it releases a
 dead app's: the next start finds the DAC by its record, still plugged in
 since, in the same configuration, and, where MixMusic may use it still,
 claims it, sets its level back, and releases it as above, without asking
-the user; a stream that takes the DAC waits for that. The driver logs a
-gap of over 2 seconds in the URBs that come back as a stream plays, with
-the screen's state, to find the phones that freeze an app with the
-screen off.
+the user; a stream that takes the DAC waits for that. The level goes
+back once: the record keeps it no more after, so that a knob turned
+since stays. Where a give-back released the DAC since its last claim and
+the system doesn't let an app ask which driver has it, the start leaves
+it to Android's driver, which may play on it. The driver logs a gap of
+over 2 seconds in the URBs that come back as a stream plays, with the
+screen's state before the gap and after, to find the phones that freeze
+an app with the screen off.
 
 ## Even loudness
 

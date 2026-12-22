@@ -394,12 +394,16 @@
   claims the DAC, sets its levels back and hands it back
   (`recoverDAC`, `KeepRecords`), under the records' lock, which a stream
   that takes a DAC waits for (`keeper.wait`), as two claims at once take
-  the interfaces from each other. A DAC no stream plays to is let go at
-  once as the screen goes off, MixMusic is left, or swiped away, half a
-  second at most then (`WatchIdle`, `dacHolder.idle`); `UsbCalls.kt`
-  pauses for a call that took no audio focus, by AudioManager's mode
-  (`pausesForCall`); and a gap of over 2 seconds in the URBs that come
-  back is logged with the screen's state (`gapTime`). Where Android lists a bit-perfect
+  the interfaces from each other; the claim waits for the record on disk
+  (`keepClaim`). A DAC no music plays to is let go as the screen goes
+  off, MixMusic is left, or swiped away: at once where no stream plays to
+  it, as the stream stops where a paused one does, and, swiped away, the
+  stream stopped first (`dacHold.stop`), half a second at most then
+  (`WatchIdle`, `dacHolder.idle`). `UsbCalls.kt` pauses for a call that
+  comes while a DAC is claimed and took no audio focus, by AudioManager's
+  mode, read on a thread of its own (`CallWatch`), and a gap of over 2
+  seconds in the URBs that come back is logged with the screen's state
+  before and after (`gapTime`). Where Android lists a bit-perfect
   format, its path wins; on a failure the stream plays through Android
   and says why; as the DAC is unplugged, the stream ends interrupted,
   which pauses the music. `usbdac_test.go`, `usbdac_v1_test.go`,

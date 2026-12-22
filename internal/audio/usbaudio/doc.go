@@ -13,8 +13,8 @@
 // Android, its package usbfs is the transport, and internal/audio/output
 // the stream that plays to a DAC as an Exclusive device where Android lists
 // no bit-perfect format for it, at the volume the DAC plays itself where it
-// has one. Giving Android back a DAC that a MixMusic that was killed held
-// comes in a later pull request.
+// has one, and that hands the DAC back to Android, after a MixMusic that was
+// killed as it held it too.
 //
 // Implicit feedback, DSD and USB Audio Class 3 come after.
 //

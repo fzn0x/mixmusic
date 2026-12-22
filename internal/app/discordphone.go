@@ -523,6 +523,9 @@ func (c *phonePresence) call(ctx context.Context, clearing bool, f func(discordp
 	// unlinked meanwhile.
 	gen := phoneAccountGen()
 	err := f(p)
+	// An account linked or unlinked meanwhile, as a link wakes presence
+	// for, isn't the one the call failed for: no wait then.
+	changed := phoneAccountGen() != gen
 	switch {
 	case errors.Is(err, discordphone.ErrNoDiscord):
 		c.quiet()
@@ -532,7 +535,9 @@ func (c *phonePresence) call(ctx context.Context, clearing bool, f func(discordp
 		// Until an account is linked, which ends the wait (woke): an
 		// iPhone's or an iPad's status shows for one alone, and the module
 		// forgot the one Discord refused.
-		c.quiet()
+		if !changed {
+			c.quiet()
+		}
 		keepPhoneAccount("", gen)
 		return discord.ErrNotRunning
 	case errors.Is(err, discordphone.ErrNoWindow):
@@ -549,7 +554,9 @@ func (c *phonePresence) call(ctx context.Context, clearing bool, f func(discordp
 		// left alone a while too, as presence tries again at every
 		// report. A call that ran out of ctx's time, as a slow first
 		// Set, goes again at the next report instead.
-		c.quiet()
+		if !changed {
+			c.quiet()
+		}
 	}
 	return err
 }

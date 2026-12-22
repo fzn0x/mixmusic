@@ -1476,7 +1476,8 @@ func TestPhoneDiscordNoticesWithoutApp(t *testing.T) {
 
 // TestPhoneNotLinkedAfterLink keeps the name of an account linked while a
 // Set was in flight, which then says none is: it spoke of the account
-// before (#1151).
+// before, and leaves the module free for the next report, which a link
+// wakes presence for (#1151).
 func TestPhoneNotLinkedAfterLink(t *testing.T) {
 	f := &fakePhoneDiscord{err: discordphone.ErrNotLinked}
 	onIPhoneWithDiscord(t, f, &fakePhoneAccount{app: "234567890123456789"})
@@ -1497,4 +1498,11 @@ func TestPhoneNotLinkedAfterLink(t *testing.T) {
 	if name, _ := PhoneDiscordAccount(); name != "ada" {
 		t.Errorf("a Set from before the link left the account %q", name)
 	}
+	f.mu.Lock()
+	f.err = nil
+	f.mu.Unlock()
+	if err := c.SetActivity(context.Background(), discord.Activity{Type: discord.Listening, Details: "Let It Happen"}); err != nil {
+		t.Errorf("the next Set = %v", err)
+	}
+	f.waitCalls(t, "set", "set")
 }

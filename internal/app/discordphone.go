@@ -246,9 +246,11 @@ func readLater(read func() string) func() string {
 }
 
 // readPhoneDiscordNotices reads the notices of Discord's Social SDK from
-// discordphone's module.
+// discordphone's module, on a phone whose build has it: an iPhone's
+// without the Discord application to show the status as too, whose rows
+// stay hidden, as the SDK's licence asks its notices wherever it ships.
 func readPhoneDiscordNotices() string {
-	if !PhoneDiscord() {
+	if !onPhone || !phoneDiscordBuilt() {
 		return ""
 	}
 	p, err := newPhoneDiscord()

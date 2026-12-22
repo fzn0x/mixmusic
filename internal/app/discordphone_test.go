@@ -1459,3 +1459,17 @@ func TestPhoneAccountReadLate(t *testing.T) {
 		t.Errorf("a read after the link left the account %q", name)
 	}
 }
+
+// TestPhoneDiscordNoticesWithoutApp lists the SDK's notices on an iPhone
+// whose build has the SDK but no Discord application, whose Discord rows
+// stay hidden: the SDK ships in it all the same (#1151).
+func TestPhoneDiscordNoticesWithoutApp(t *testing.T) {
+	const text = "Discord's notices"
+	onIPhoneWithDiscord(t, &fakePhoneDiscord{notices: text}, &fakePhoneAccount{})
+	if PhoneDiscord() {
+		t.Fatal("an iPhone's build without a Discord application shows Discord rows")
+	}
+	if n := phoneNotices(); len(n) != 1 || n[0].Name != DiscordSDKNotice || n[0].Text != text {
+		t.Errorf("the licenses list %+v", n)
+	}
+}

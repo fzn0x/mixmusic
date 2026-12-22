@@ -7,8 +7,10 @@ import PackageDescription
 // iOS 17 is the oldest MyGo builds apps for.
 //
 // Discord's Social SDK comes in only where MIXMUSIC_DISCORD_SDK names the
-// folder of the SDK, unzipped as Discord's developer portal gives it, as
-// the build runs (#1151): its xcframework,
+// folder of the SDK, unzipped as Discord's developer portal gives it, and
+// DISCORD_APP_ID the Discord application the build shows the status as,
+// as the build runs (#1151): without an application, the app would carry
+// the SDK and show nothing. It brings its xcframework,
 // lib/release/discord_partner_sdk.xcframework, which the app embeds and
 // signs; the C++ shim over its C API (Sources/DiscordShim); and its
 // notices, License-Notices.txt, which the shim embeds for Settings ›
@@ -19,7 +21,9 @@ import PackageDescription
 var targets: [Target] = []
 var shim: [Target.Dependency] = []
 var linker: [LinkerSetting] = []
-if let dir = ProcessInfo.processInfo.environment["MIXMUSIC_DISCORD_SDK"], !dir.isEmpty {
+let env = ProcessInfo.processInfo.environment
+let app = (env["DISCORD_APP_ID"] ?? "").filter { !$0.isWhitespace }
+if let dir = env["MIXMUSIC_DISCORD_SDK"], !dir.isEmpty, !app.isEmpty {
     let sdk = URL(fileURLWithPath: dir).standardizedFileURL.resolvingSymlinksInPath()
     let framework = sdk.appendingPathComponent("lib/release/discord_partner_sdk.xcframework")
     for f in [framework, sdk.appendingPathComponent("License-Notices.txt")] where !FileManager.default.fileExists(atPath: f.path) {

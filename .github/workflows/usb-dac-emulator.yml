@@ -37,8 +37,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Android 8.0, 9, 11, 13 and 15.
-        api: [26, 28, 30, 33, 35]
+        # Android 11, 13 and 15. The emulator's images of Android 8 and 9
+        # (kernels 3.18 and 4.4) have no xHCI driver: QEMU's controller
+        # shows on PCI, unbound, and the DAC never appears.
+        api: [30, 33, 35]
     steps:
       - uses: actions/checkout@v7
         with:

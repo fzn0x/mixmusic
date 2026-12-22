@@ -409,7 +409,7 @@ func (s *phoneStream) openDAC(d dacInfo) error {
 	if err == nil && ds.volume != nil {
 		if err = ds.volume.open(s.deviceVolume() * l.gain); err != nil {
 			ds.volume = nil
-			if failed := ds.close(); failed == nil && !errors.Is(err, errDeviceGone) {
+			if failed := ds.close(); failed == nil && !errors.Is(err, errDeviceGone) && !errors.Is(err, errDACStalled) {
 				// Without the volume that failed, whose level goes back
 				// first: nothing plays now.
 				if ds, m, err = playDAC(h, s.asked, s.bits, s.dacs.lastTry(d)); err == nil {

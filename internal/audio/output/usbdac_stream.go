@@ -94,12 +94,17 @@ type dacStream struct {
 	// err is why the stream stopped, nil while it plays.
 	err               error
 	started, stopping bool
-	done              chan struct{}
+	// primed is set once the ring was full the first time: silence goes
+	// before.
+	primed bool
+	done   chan struct{}
 	// filled is when the ring last gave frames to a URB; lost since when
 	// the URBs of samples that came back got nothing through, zero while
 	// the last got something through; through since when they did, zero
 	// before, and while they don't.
 	filled, lost, through time.Time
+	// good counts the URBs of samples that got something through.
+	good int
 	// What it did, which close logs: the URBs of samples sent, the
 	// frames of silence sent for frames not written, the packets that
 	// failed, and the range of the rates the feedback asked for.
@@ -224,6 +229,7 @@ func (d *dacStream) Write(b []byte) error {
 	defer d.mu.Unlock()
 	for len(b) > 0 {
 		for d.err == nil && d.n == len(d.ring) {
+			d.primed = true
 			switch {
 			case !d.started:
 				d.pumps()
@@ -252,7 +258,7 @@ func (d *dacStream) Write(b []byte) error {
 }
 
 // start sends the stream's first URBs, of silence, before the first Write:
-// silence follows them until there are frames to send.
+// silence follows them until the ring is full.
 func (d *dacStream) start() {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -267,16 +273,29 @@ func (d *dacStream) pumps() {
 	go d.pump()
 }
 
-// flowing waits until as many URBs of samples came back as are in flight at
-// once, so the DAC played the first, for wait at most, or until the stream
-// stopped.
-func (d *dacStream) flowing(wait time.Duration) {
-	for end := time.Now().Add(wait); time.Now().Before(end); time.Sleep(2 * time.Millisecond) {
+// errDACStalled is why a stream whose volume was to open didn't play.
+var errDACStalled = errors.New("output: the USB device doesn't play")
+
+// flowing waits until as many URBs of samples got through, from now on, as
+// are in flight at once, so that the DAC played those sent by now. It
+// returns an error wrapping errDACStalled once the stream stopped, or none
+// did for stallTime.
+func (d *dacStream) flowing() error {
+	from := -1
+	for end := time.Now().Add(stallTime); ; time.Sleep(2 * time.Millisecond) {
 		d.mu.Lock()
-		flows := d.err != nil || d.urbs >= dataURBs
+		good, err := d.good, d.err
 		d.mu.Unlock()
-		if flows {
-			return
+		if from < 0 {
+			from = good
+		}
+		switch {
+		case err != nil:
+			return fmt.Errorf("%w: %w", errDACStalled, err)
+		case good >= from+dataURBs:
+			return nil
+		case time.Now().After(end):
+			return fmt.Errorf("%w: it took no samples for %v", errDACStalled, stallTime)
 		}
 	}
 }
@@ -362,6 +381,7 @@ func (d *dacStream) played(t *usbfs.Transfer) {
 			d.fail(fmt.Errorf("output: the USB device's transfer: %w", err))
 		}
 	case err == nil && through:
+		d.good++
 		d.lost = time.Time{}
 		if d.through.IsZero() {
 			d.through = time.Now()
@@ -421,8 +441,11 @@ func (d *dacStream) fed(t *usbfs.Transfer) {
 
 // fill fills the packets of the URB of samples t with the frames the ring
 // holds, as many as Packets paces for each, and silence where it holds too
-// few, or for all of them where silent, as the URBs start. d.mu is held.
+// few, or for all of them where silent, as the URBs start, and until the
+// ring was full once: it's there for the pauses of what fills it. d.mu is
+// held.
 func (d *dacStream) fill(t *usbfs.Transfer, silent bool) {
+	silent = silent || !d.primed
 	at, real := 0, 0
 	for j := range t.Packets {
 		bytes := d.packets.Next() * d.frame
@@ -437,7 +460,7 @@ func (d *dacStream) fill(t *usbfs.Transfer, silent bool) {
 		}
 		d.n -= have
 		clear(t.Data[at+have : at+bytes])
-		if !silent && d.frames > 0 {
+		if !silent {
 			d.silence += (bytes - have) / d.frame
 		}
 		real += have / d.frame

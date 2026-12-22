@@ -816,13 +816,12 @@ func (d *fakeDAC) play(n int) int {
 		if d.flight[i].t.Endpoint&0x80 == 0 {
 			t := d.flight[i].t
 			d.complete(i, nil, nil)
-			if d.volume != nil {
-				d.volume.hear(t, d.volumeChannel())
-			}
 			if d.lossy != nil && d.lossy(d.played) {
 				for j := range t.Packets {
 					t.Packets[j].Actual, t.Packets[j].Status = 0, usbfs.EXDEV
 				}
+			} else if d.volume != nil {
+				d.volume.hear(t, d.volumeChannel())
 			}
 			d.played++
 			done++

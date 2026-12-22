@@ -7,11 +7,12 @@ package output
 // doesn't work, plays samples the driver turned down (phoneStream's media).
 //
 // Samples as they are, on a DAC that isn't turned down, play at full scale.
-// So the driver never takes the DAC's level for granted: it sets it as each
-// stream opens, sends the DAC silence until the DAC, as it plays that,
-// tells its level, as some go back to their loudest at a new rate or at
-// the first packets, and looks at it a few times more after. What the DAC
-// plays too loud by, the samples are turned down by.
+// So the driver never takes the DAC's level for granted, as some go back to
+// their loudest at a new rate or at the first packets: it sets it before
+// each stream, sends the DAC silence, sets it again once the DAC played
+// some, and sends samples once the DAC, as it plays, tells its level. It
+// looks at the level for as long as the stream plays. What the DAC plays
+// too loud by, the samples are turned down by.
 //
 // The level the DAC was found at is the loudest it plays: at full volume
 // it plays as loud as the driver found it, as Android played it, and never
@@ -21,6 +22,12 @@ package output
 // So that a MixMusic that is killed doesn't take its own level for the
 // DAC's the next time, the found one is on disk before the first change
 // (restore.go).
+//
+// A DAC with a knob, or buttons, may turn its own level down as it plays.
+// That's the user's: the driver has it as much lower at every volume after,
+// and as it gives the level back, as it would be had the samples played the
+// volume. It doesn't let the DAC go above the volume asked for, which it
+// can't tell from a DAC that turned itself up.
 
 import (
 	"errors"
@@ -38,12 +45,10 @@ import (
 
 // volumeTimeout is how long a request to a DAC's volume waits. volumeTail
 // is how long the driver waits, once the DAC has the last of the louder
-// samples, for it to have played them. volumeStart is how long it waits, at
-// most, for the first URBs of silence to come back.
+// samples, for it to have played them.
 const (
 	volumeTimeout = 250 * time.Millisecond
 	volumeTail    = 20 * time.Millisecond
-	volumeStart   = 500 * time.Millisecond
 )
 
 // tooLoud is how much louder than asked a DAC may play, once it took a
@@ -54,18 +59,22 @@ const tooLoud usbaudio.Level = 256
 // levelSettle is how long the driver waits before it reads the levels again
 // of a DAC that tells louder ones than it took, levelReads times at most:
 // one that glides to a level tells those on the way. levelChecks are how
-// long after a stream opened, each after the one before, it looks at the
-// levels again, and after the first of them once the volume moved; as long
-// again while they change, or, lateChecks times at most, while the DAC
-// tells louder ones than it took. Tests shorten them.
+// long after a stream opened, or the volume moved, each after the one
+// before, it looks at the levels again, and the last how often from then
+// on. Tests shorten them.
 var (
 	levelSettle = 30 * time.Millisecond
 	levelChecks = []time.Duration{100 * time.Millisecond, 400 * time.Millisecond, time.Second}
 )
 
+const levelReads = 4
+
+// leastStep and mostStep are the steps of a DAC's volume, in 1/256 dB, that
+// the driver tries above its quietest level, for the first that isn't its
+// quietest: some work in coarser ones than they tell.
 const (
-	levelReads = 4
-	lateChecks = 20
+	leastStep = 128
+	mostStep  = 8 * 256
 )
 
 // maxResets is how many times a stream sets a DAC's level again that the
@@ -99,8 +108,9 @@ var badVolumes = map[usbModel]bool{
 	{0x047f, 0xc010}: true,
 	// Its levels aren't in 1/256 dB, or its range isn't its own: Bose
 	// Companion 5 and SoundLink Revolve+, Sennheiser PC 8, ASUS's DAC by
-	// ESS, C-Media's CM102-A+ and 102S+.
+	// ESS, C-Media's CM102-A+ and 102S+, JBL Pebbles, Hotone Pulze Mini.
 	{0x05a7, 0x1020}: true, {0x05a7, 0x40fa}: true, {0x1395, 0x0025}: true, {0x0495, 0x3042}: true, {0x0d8c, 0x0103}: true,
+	{0x05fc, 0x0231}: true, {0x84ef, 0x0082}: true,
 }
 
 // muteUnder are the levels below which a DAC is silent, though its range
@@ -122,15 +132,20 @@ type dacUnit struct {
 	// quietest of the range, which is silence on many.
 	floor usbaudio.Level
 	// found are the levels it was found at, of each of v's channels, asked
-	// those the driver asked for last, and now those it then told, each
-	// nil where a request failed, so that nothing is known.
-	found, asked, now []usbaudio.Level
+	// those the driver asked for last, now those it told last, and told
+	// those it told once it was where the driver set it: each nil where
+	// nothing is known.
+	found, asked, now, told []usbaudio.Level
+	// db is what the driver turned it down by last, and turn how much
+	// lower than that its own knob has each channel, at most 0, or nil.
+	db   float64
+	turn []float64
 }
 
 // floorOf returns the quietest level the driver sets a volume of range r of
-// the DAC m to.
-func floorOf(r usbaudio.LevelRange, m usbModel) usbaudio.Level {
-	l := r.At(float64(int(r.Min())+r[0].Res) / 256)
+// the DAC m to, step above its quietest.
+func floorOf(r usbaudio.LevelRange, m usbModel, step int) usbaudio.Level {
+	l := r.At(float64(int(r.Min())+max(r[0].Res, step)) / 256)
 	if under, ok := muteUnder[m]; ok {
 		l = max(l, under)
 	}
@@ -138,9 +153,23 @@ func floorOf(r usbaudio.LevelRange, m usbModel) usbaudio.Level {
 }
 
 // levels returns the levels of u that turn it down by db, at most 0, from
-// those it was found at: never louder, and at its floor where it doesn't
-// go as low.
+// those it was found at, less what its knob turned it down by: never
+// louder than found, and at its floor where it doesn't go as low.
 func (u *dacUnit) levels(db float64) []usbaudio.Level {
+	out := u.plain(db)
+	for i, turn := range u.turn {
+		switch {
+		case math.IsInf(turn, -1):
+			out[i] = usbaudio.Silence
+		case turn < 0:
+			out[i] = min(u.r.At(max(u.found[i].DB()+turn+db, u.floor.DB())), u.found[i])
+		}
+	}
+	return out
+}
+
+// plain returns levels of db with the knob left out.
+func (u *dacUnit) plain(db float64) []usbaudio.Level {
 	out := make([]usbaudio.Level, len(u.found))
 	for i, found := range u.found {
 		if db >= 0 {
@@ -159,38 +188,61 @@ func (u *dacUnit) levels(db float64) []usbaudio.Level {
 func (u *dacUnit) rest(db float64) float64 {
 	over := 0.0
 	for i, now := range u.now {
-		if by := now.DB() - (u.found[i].DB() + db); by > tooLoud.DB() {
+		want := u.found[i].DB() + db
+		if u.turn != nil {
+			want += u.turn[i]
+		}
+		if by := now.DB() - want; by > tooLoud.DB() {
 			over = max(over, by)
 		}
 	}
 	return math.Pow(10, -over/20)
 }
 
+// again reports whether a request that failed for err is worth another:
+// not where the DAC didn't answer, which takes as long again, or is gone.
+func again(err error) bool {
+	return err != nil && !errors.Is(err, errDeviceGone) && !errors.Is(err, errDACStopped) && !errors.Is(err, usbfs.ETIMEDOUT)
+}
+
+// read reads the levels u is at, once more where the DAC refused.
+func (u *dacUnit) read(do usbaudio.Control) ([]usbaudio.Level, error) {
+	now, err := u.v.Levels(do)
+	if again(err) {
+		now, err = u.v.Levels(do)
+	}
+	return now, err
+}
+
+// move turns u down by db.
+func (u *dacUnit) move(do usbaudio.Control, db float64) error {
+	u.db = db
+	return u.set(do, u.levels(db))
+}
+
 // set sets u to levels, unless they're those asked for last, and reads what
-// the DAC made of them. It tries once more where the DAC refused, not where
-// it didn't answer.
+// the DAC made of them. It tries once more where the DAC refused.
 func (u *dacUnit) set(do usbaudio.Control, levels []usbaudio.Level) error {
 	if slices.Equal(u.asked, levels) {
 		return nil
 	}
-	u.asked, u.now = nil, nil
+	u.asked, u.now, u.told = nil, nil, nil
 	err := u.v.SetLevels(do, levels)
-	if err != nil && !errors.Is(err, errDeviceGone) && !errors.Is(err, errDACStopped) && !errors.Is(err, usbfs.ETIMEDOUT) {
+	if again(err) {
 		err = u.v.SetLevels(do, levels)
 	}
 	if err != nil {
 		return err
 	}
-	u.asked, u.now = levels, levels
 	for n := range levelReads {
 		if n > 0 {
 			time.Sleep(levelSettle)
 		}
-		now, err := u.v.Levels(do)
+		now, err := u.read(do)
 		if err != nil {
 			// It takes levels, and doesn't tell them: nothing says it
 			// did as asked.
-			u.asked, u.now = nil, nil
+			u.now = nil
 			return err
 		}
 		u.now = now
@@ -198,7 +250,31 @@ func (u *dacUnit) set(do usbaudio.Control, levels []usbaudio.Level) error {
 			break
 		}
 	}
+	u.asked = levels
+	if alike(u.now, levels) {
+		u.told = u.now
+	}
 	return nil
+}
+
+// liftFloor sets u to its floor, and raises that by a step twice as wide
+// each time the DAC then is at its quietest: it works in coarser steps than
+// it tells.
+func (u *dacUnit) liftFloor(do usbaudio.Control, m usbModel) error {
+	for step := leastStep; ; step *= 2 {
+		u.floor = floorOf(u.r, m, step)
+		levels := u.levels(math.Inf(-1))
+		if err := u.set(do, levels); err != nil {
+			return err
+		}
+		silent := false
+		for i, now := range u.now {
+			silent = silent || now <= u.r.Min() && levels[i] > u.r.Min()
+		}
+		if !silent || step >= mostStep {
+			return nil
+		}
+	}
 }
 
 // louder reports whether one of a is louder than that of b by more than
@@ -218,29 +294,49 @@ func alike(a, b []usbaudio.Level) bool {
 	return len(a) == len(b) && !louder(a, b) && !louder(b, a)
 }
 
-// giveBack sets u to the levels it was found at, unless it's there. It
-// leaves a DAC that stays at others than those the driver set, and no
-// louder than found, as its own knob set it since: they're the user's.
+// knob reports whether u, which tells now, was turned by its own knob since
+// the driver set it, and has the levels after as much lower: it stays at
+// others than those it told, no louder than the driver turned it down to.
+func (u *dacUnit) knob(do usbaudio.Control, now []usbaudio.Level) bool {
+	plain := u.plain(u.db)
+	if u.told == nil || alike(now, u.told) || louder(now, plain) {
+		return false
+	}
+	// Not on its way, as one that glides?
+	time.Sleep(levelSettle)
+	if again, err := u.read(do); err != nil || !slices.Equal(again, now) {
+		return false
+	}
+	u.turn = nil
+	if !alike(now, plain) {
+		u.turn = make([]float64, len(now))
+		for i, l := range now {
+			u.turn[i] = min(l.DB()-plain[i].DB(), 0)
+			if l == usbaudio.Silence {
+				u.turn[i] = math.Inf(-1)
+			}
+		}
+	}
+	u.asked, u.now, u.told = now, now, now
+	return true
+}
+
+// giveBack sets u to the levels it was found at, less what its own knob
+// turned it down by since, unless it's there.
 func (u *dacUnit) giveBack(do usbaudio.Control) error {
-	now, err := u.v.Levels(do)
+	now, err := u.read(do)
 	if errors.Is(err, errDeviceGone) || errors.Is(err, usbfs.ETIMEDOUT) {
 		return err
 	}
 	if err == nil {
-		if slices.Equal(now, u.found) {
-			u.asked, u.now = u.found, now
+		u.knob(do, now)
+		if back := u.levels(0); slices.Equal(now, back) {
+			u.asked, u.now, u.told = back, now, now
 			return nil
 		}
-		if u.now != nil && !alike(now, u.now) && !alike(now, u.asked) && !louder(now, u.found) {
-			// Not on its way, as one that glides?
-			time.Sleep(levelSettle)
-			if again, err := u.v.Levels(do); err == nil && slices.Equal(again, now) {
-				return nil
-			}
-		}
 	}
-	u.asked = nil
-	return u.set(do, u.found)
+	u.asked, u.db = nil, 0
+	return u.set(do, u.levels(0))
 }
 
 // volumeControl makes the request s to a volume of x's DAC, as a
@@ -266,7 +362,14 @@ func (x *dacHold) ownVolume(c dacChoice) (*dacVolume, error) {
 			return nil, err
 		}
 		// A volume a stream before played at, or a MixMusic that was
-		// killed, may have the DAC turned down.
+		// killed, may have the DAC turned down; or one before didn't go
+		// back as the driver let the DAC go.
+		for _, vol := range c.fn.Volumes(c.alt) {
+			id := dacUnitID{vol.Interface, vol.Unit}
+			if found := x.foundBefore(vol); found != nil && x.units[id] == nil {
+				x.units[id] = &dacUnit{v: vol, found: found}
+			}
+		}
 		if err := x.volumesBack(); err != nil {
 			dacLog("%s: its own volume didn't go back: %v", x.info.id, err)
 		}
@@ -280,7 +383,7 @@ func (x *dacHold) findVolume(c dacChoice) (*dacVolume, error) {
 	if len(vols) == 0 {
 		return nil, usbaudio.ErrNoVolume
 	}
-	if badVolumes[usbModel{x.info.vendor, x.info.product}] {
+	if badVolumes[x.model()] {
 		return nil, errDACKnown
 	}
 	v := &dacVolume{x: x, wake: make(chan struct{}, 1), stop: make(chan struct{}), done: make(chan struct{})}
@@ -324,7 +427,7 @@ func (x *dacHold) unit(id dacUnitID, vol usbaudio.Volume) (*dacUnit, error) {
 		if u.found != nil {
 			x.units[id] = u
 		}
-		now, err := vol.Levels(x.volumeControl)
+		now, err := u.read(x.volumeControl)
 		if err != nil {
 			return nil, err
 		}
@@ -333,13 +436,19 @@ func (x *dacHold) unit(id dacUnitID, vol usbaudio.Volume) (*dacUnit, error) {
 			u.found = now
 		}
 		x.units[id] = u
+	} else if u.told != nil {
+		// Its knob may have turned it since the stream before; one that
+		// doesn't tell its level says so to open.
+		if now, err := u.read(x.volumeControl); err == nil {
+			u.knob(x.volumeControl, now)
+		}
 	}
 	if u.r == nil {
 		r, err := vol.Range(x.volumeControl)
 		if err != nil {
 			return nil, err
 		}
-		u.r, u.floor = r, floorOf(r, usbModel{x.info.vendor, x.info.product})
+		u.r, u.floor = r, floorOf(r, x.model(), leastStep)
 	}
 	return u, nil
 }
@@ -356,6 +465,9 @@ func (u *dacUnit) muted(do usbaudio.Control) error {
 	}
 	return nil
 }
+
+// model returns the model of x's DAC.
+func (x *dacHold) model() usbModel { return usbModel{x.info.vendor, x.info.product} }
 
 // usbRecord returns the record of x's DAC, of no volume yet.
 func (x *dacHold) usbRecord() *usbRecord {
@@ -377,12 +489,12 @@ func (x *dacHold) foundBefore(v usbaudio.Volume) []usbaudio.Level {
 	return nil
 }
 
-// keepVolumes keeps the levels x's volumes were found at on disk, until
+// keepVolumes keeps the levels x's volumes go back to on disk, until
 // volumesBack gives them back.
 func (x *dacHold) keepVolumes() {
 	r := x.usbRecord()
 	for _, u := range x.sortedUnits() {
-		r.Volumes = append(r.Volumes, usbVolumeRecord{Interface: u.v.Interface, Unit: u.v.Unit, Levels: u.found})
+		r.Volumes = append(r.Volumes, usbVolumeRecord{Interface: u.v.Interface, Unit: u.v.Unit, Levels: u.levels(0)})
 	}
 	if had, ok := x.records.record(x.info.id); ok && reflect.DeepEqual(had.USB, r) {
 		return
@@ -397,7 +509,7 @@ func (x *dacHold) sortedUnits() []*dacUnit {
 	})
 }
 
-// volumesBack gives x's volumes back the levels they were found at, and
+// volumesBack gives x's volumes back their levels (giveBack), and
 // forgets their record once they have them, or once the DAC is gone, whose
 // levels went with its power.
 func (x *dacHold) volumesBack() error {
@@ -447,11 +559,12 @@ type dacVolume struct {
 	wake       chan struct{}
 	stop, done chan struct{}
 	running    bool
-	// last is the gain the DAC took last, late how many times it was looked
-	// at since while it told louder levels, and resets how many times it
-	// turned itself up. They're run's, once it runs.
-	last         float64
-	late, resets int
+	// last is the gain the DAC took last, resets how many times it turned
+	// itself up, and missed is set while it didn't answer the last look at
+	// its levels. They're run's, once it runs.
+	last   float64
+	resets int
+	missed bool
 }
 
 // open sets the DAC to gain, before the stream's first samples, and starts
@@ -460,11 +573,12 @@ type dacVolume struct {
 // DAC was plugged in, it tries whether the volume works, by moving it.
 // Where the DAC refuses, the stream has to open again, without v: the DAC
 // may refuse only while it plays, and takes its level back once it doesn't
-// (ownVolume).
+// (ownVolume). An error that wraps errDACStalled is the stream's, not the
+// volume's.
 func (v *dacVolume) open(gain float64) error {
 	v.want.Store(math.Float64bits(gain))
 	if err := v.start(gain); err != nil {
-		if !errors.Is(err, errDeviceGone) {
+		if !errors.Is(err, errDeviceGone) && !errors.Is(err, errDACStalled) {
 			v.giveUp(err)
 		}
 		return err
@@ -479,25 +593,44 @@ func (v *dacVolume) start(gain float64) error {
 	for _, u := range v.units {
 		id := dacUnitID{u.v.Interface, u.v.Unit}
 		if _, ok := v.x.tried[id]; !ok {
+			u.asked, u.now, u.told = nil, nil, nil
 			if err := u.v.Try(do, u.r); err != nil {
-				u.now = nil
+				return err
+			}
+			if err := u.liftFloor(do, v.x.model()); err != nil {
 				return err
 			}
 			v.x.tried[id] = nil
-			dacLog("%s has a volume of its own, unit %d, from %.2f to %.2f dB, found at %v", v.x.info.id, id.unit, u.r.Min().DB(),
-				u.r.Max().DB(), decibels(u.found))
+			dacLog("%s has a volume of its own, unit %d, from %.2f to %.2f dB, found at %v, used from %.2f dB", v.x.info.id, id.unit,
+				u.r.Min().DB(), u.r.Max().DB(), decibels(u.found), u.floor.DB())
 		}
-		// Asked again whatever it was asked last: a DAC may go back to a
-		// level of its own as the stream changes its rate or alt setting.
-		u.asked = nil
 	}
-	if err := v.move(gain, do); err != nil {
+	// Set whatever it was asked last: a DAC may go back to a level of its
+	// own as the stream changes its rate or alt setting, and once more as
+	// it plays its first packets, when it may tell the level set and not
+	// play at it.
+	if err := v.set(gain, do); err != nil {
 		return err
 	}
 	v.stream.start()
-	v.stream.flowing(volumeStart)
-	_, err := v.check(do)
-	return err
+	if err := v.stream.flowing(); err != nil {
+		return err
+	}
+	if err := v.set(gain, do); err != nil {
+		return err
+	}
+	if err := v.stream.flowing(); err != nil {
+		return err
+	}
+	return v.check(do)
+}
+
+// set is move, whatever the DAC was asked last.
+func (v *dacVolume) set(gain float64, do usbaudio.Control) error {
+	for _, u := range v.units {
+		u.asked = nil
+	}
+	return v.move(gain, do)
 }
 
 // ask asks for gain, from 0 to 1, and returns at once.
@@ -574,13 +707,13 @@ func (v *dacVolume) control(s usbaudio.Setup, data []byte) ([]byte, error) {
 }
 
 // run moves the DAC to the gain asked for last, each time it changes, those
-// asked for meanwhile passed over, and looks at its levels again after
-// (levelChecks).
+// asked for meanwhile passed over, and looks at its levels after, for as
+// long as the stream plays (levelChecks).
 func (v *dacVolume) run() {
 	defer close(v.done)
 	left := levelChecks
-	again := time.NewTimer(left[0])
-	defer again.Stop()
+	look := time.NewTimer(left[0])
+	defer look.Stop()
 	for !v.failing.Load() {
 		var err error
 		select {
@@ -588,19 +721,15 @@ func (v *dacVolume) run() {
 			return
 		case <-v.wake:
 			err = v.move(math.Float64frombits(v.want.Load()), v.control)
-			if len(left) == 0 {
-				left = levelChecks[:1]
-			}
-			again.Reset(left[0])
-		case <-again.C:
-			var steady bool
-			if steady, err = v.check(v.control); steady {
+			left = levelChecks
+		case <-look.C:
+			if err = v.check(v.control); v.missed {
+				left = levelChecks
+			} else if len(left) > 1 {
 				left = left[1:]
 			}
-			if len(left) > 0 {
-				again.Reset(left[0])
-			}
 		}
+		look.Reset(left[0])
 		// One that is gone, or stopped, ends the stream, or says so
 		// itself.
 		if err != nil && !errors.Is(err, errDeviceGone) && !errors.Is(err, errDACStopped) {
@@ -644,11 +773,11 @@ func (v *dacVolume) giveUp(err error) {
 func (v *dacVolume) move(gain float64, do usbaudio.Control) error {
 	db := decibelsOf(gain)
 	for _, u := range v.units {
-		if err := u.set(do, u.levels(db)); err != nil {
+		if err := u.move(do, db); err != nil {
 			return fmt.Errorf("output: the USB device's own volume: %w", err)
 		}
 	}
-	v.last, v.late = gain, 0
+	v.last = gain
 	v.makeUp()
 	return nil
 }
@@ -663,43 +792,47 @@ func (v *dacVolume) makeUp() {
 	v.rest.Store(math.Float64bits(rest))
 }
 
-// check reads the DAC's levels, and reports whether they are those it told
-// last, and not louder than asked, or as good as for good. The samples make up for one that moved, as one on its way to a
-// level; one that turned itself up is set again, the samples turned down
-// first.
-func (v *dacVolume) check(do usbaudio.Control) (steady bool, err error) {
-	steady = true
+// check reads the DAC's levels. The samples make up for one that is still on
+// its way to a level; one that turned itself up is set again, the samples
+// turned down first, and fails v after maxResets times; one its own knob
+// turned down stays there. A DAC that doesn't answer once, as it plays, is
+// looked at again before it fails v.
+func (v *dacVolume) check(do usbaudio.Control) error {
 	for _, u := range v.units {
-		now, err := u.v.Levels(do)
+		now, err := u.read(do)
+		if errors.Is(err, usbfs.ETIMEDOUT) && v.running && !v.missed {
+			v.missed = true
+			return nil
+		}
 		if err != nil {
-			return false, fmt.Errorf("output: the USB device's own volume, as it plays: %w", err)
+			return fmt.Errorf("output: the USB device's own volume, as it plays: %w", err)
 		}
-		if slices.Equal(now, u.now) {
-			if louder(now, u.asked) && v.late < lateChecks {
-				v.late++
-				steady = false
+		switch {
+		case louder(now, u.now) && louder(now, u.plain(u.db)):
+			dacLog("%s went to %v by itself, from %v", v.x.info.id, decibels(now), decibels(u.asked))
+			u.now = now
+			v.makeUp()
+			asked := u.asked
+			u.asked = nil
+			if err := u.set(do, asked); err != nil {
+				return fmt.Errorf("output: the USB device's own volume, set again: %w", err)
 			}
-			continue
-		}
-		steady = false
-		reset := louder(now, u.now) && louder(now, u.asked)
-		u.now = now
-		v.makeUp()
-		if !reset {
-			continue
-		}
-		dacLog("%s went to %v by itself, from %v", v.x.info.id, decibels(now), decibels(u.asked))
-		if v.resets++; v.resets > maxResets {
-			return false, errDACResets
-		}
-		asked := u.asked
-		u.asked = nil
-		if err := u.set(do, asked); err != nil {
-			return false, fmt.Errorf("output: the USB device's own volume, set again: %w", err)
+			if v.resets++; v.resets > maxResets {
+				return errDACResets
+			}
+		case u.knob(do, now):
+			dacLog("%s was turned to %v by its own knob", v.x.info.id, decibels(now))
+			v.x.keepVolumes()
+		default:
+			if u.told == nil && !louder(now, u.asked) && (alike(now, u.asked) || slices.Equal(now, u.now)) {
+				u.told = now
+			}
+			u.now = now
 		}
 		v.makeUp()
 	}
-	return steady, nil
+	v.missed = false
+	return nil
 }
 
 // decibelsOf returns gain, from 0 to 1, in dB: at most 0, and -Inf for none.

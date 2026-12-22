@@ -6,14 +6,17 @@
 // and rate by, in the order it tries them on computers. It builds the control requests that set and read
 // the rate, and paces the frames of each isochronous packet: at the
 // nominal rate, or at the rate an asynchronous DAC's feedback asks for.
+// It finds the volume a DAC plays a stream at itself, in the feature units
+// on the way to its outputs, and reads and sets it.
 //
 // It is plain Go, without cgo, built and tested on every system. Later
 // pull requests add, on Android: the usbfs transport, ioctls on the file
 // descriptor that Kotlin opens (isochronous URBs submitted, reaped and
 // discarded, control transfers, set interface); the stream itself, which
 // internal/audio/output plays to as an Exclusive device where Android
-// lists no bit-perfect format for it; the DAC's own volume, through its
-// feature unit; UAC1 playback; and handing the DAC back to Android.
+// lists no bit-perfect format for it; the volume bar and the volume keys
+// on the DAC's own volume; UAC1 playback; and handing the DAC back to
+// Android.
 // Implicit feedback, DSD and USB Audio Class 3 come after.
 //
 // What it reads is defined by the USB-IF's specifications: USB 2.0

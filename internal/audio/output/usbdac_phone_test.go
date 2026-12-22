@@ -486,12 +486,18 @@ func TestPhoneStreamDACProven(t *testing.T) {
 	})
 	// It stalls again: a first failure, tried again soon, at full size.
 	close(playing)
-	waitDAC(t, d, "the third try", func() bool { return d.opens == 3 })
-	d.mu.Lock()
-	defer d.mu.Unlock()
-	last := d.buses[len(d.buses)-1].cfg
-	if last.Packets != 32 {
-		t.Errorf("the third try's URBs %+v, want 32 packets each", last)
+	var data []usbfs.Config
+	waitDAC(t, d, "the third try's URBs", func() bool {
+		data = data[:0]
+		for _, b := range d.buses {
+			if b.cfg.URBs > 1 {
+				data = append(data, b.cfg)
+			}
+		}
+		return len(data) == 3
+	})
+	if data[2].Packets != 32 {
+		t.Errorf("the third try's URBs %+v, want 32 packets each", data[2])
 	}
 }
 

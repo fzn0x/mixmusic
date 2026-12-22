@@ -126,11 +126,14 @@ func readPhoneAccount(gen int) {
 }
 
 // setPhoneAccount keeps name as the linked account's, "" for none.
-func setPhoneAccount(name string) {
+func setPhoneAccount(name string) { keepPhoneAccount(name, phoneAccountGen()) }
+
+// phoneAccountGen is the generation of the account's name kept now, for
+// what learns of it later to keep it unless another was kept meanwhile.
+func phoneAccountGen() int {
 	phoneAccount.mu.Lock()
-	gen := phoneAccount.gen
-	phoneAccount.mu.Unlock()
-	keepPhoneAccount(name, gen)
+	defer phoneAccount.mu.Unlock()
+	return phoneAccount.gen
 }
 
 // keepPhoneAccount keeps name, unless another was kept since gen, and has
@@ -513,6 +516,9 @@ func (c *phonePresence) call(ctx context.Context, clearing bool, f func(discordp
 		c.p = p
 		c.mu.Unlock()
 	}
+	// What the call says of the account holds unless one was linked or
+	// unlinked meanwhile.
+	gen := phoneAccountGen()
 	err := f(p)
 	switch {
 	case errors.Is(err, discordphone.ErrNoDiscord):
@@ -524,7 +530,7 @@ func (c *phonePresence) call(ctx context.Context, clearing bool, f func(discordp
 		// iPhone's or an iPad's status shows for one alone, and the module
 		// forgot the one Discord refused.
 		c.quiet()
-		setPhoneAccount("")
+		keepPhoneAccount("", gen)
 		return discord.ErrNotRunning
 	case errors.Is(err, discordphone.ErrNoWindow):
 		// Until MixMusic's window shows again, which ends the wait

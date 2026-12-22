@@ -1473,3 +1473,28 @@ func TestPhoneDiscordNoticesWithoutApp(t *testing.T) {
 		t.Errorf("the licenses list %+v", n)
 	}
 }
+
+// TestPhoneNotLinkedAfterLink keeps the name of an account linked while a
+// Set was in flight, which then says none is: it spoke of the account
+// before (#1151).
+func TestPhoneNotLinkedAfterLink(t *testing.T) {
+	f := &fakePhoneDiscord{err: discordphone.ErrNotLinked}
+	onIPhoneWithDiscord(t, f, &fakePhoneAccount{app: "234567890123456789"})
+	waitPhoneAccount(t, "")
+	release := heldGate(t, &f.setGate, &f.mu)
+	c := newPhonePresence("234567890123456789")
+	t.Cleanup(func() { c.Close() })
+	done := make(chan error, 1)
+	go func() {
+		done <- c.SetActivity(context.Background(), discord.Activity{Type: discord.Listening, Details: "Let It Happen"})
+	}()
+	f.waitCalls(t, "set")
+	setPhoneAccount("ada")
+	release()
+	if err := <-done; !errors.Is(err, discord.ErrNotRunning) {
+		t.Fatalf("SetActivity() = %v", err)
+	}
+	if name, _ := PhoneDiscordAccount(); name != "ada" {
+		t.Errorf("a Set from before the link left the account %q", name)
+	}
+}

@@ -516,7 +516,11 @@ func (x *dacHold) keepVolumes() {
 	if had, ok := x.records.record(x.info.id); ok && reflect.DeepEqual(had.USB, r) {
 		return
 	}
-	x.records.put(deviceRecord{Device: x.info.id, USB: r})
+	if err := x.records.put(deviceRecord{Device: x.info.id, USB: r}); err != nil {
+		// A kill now leaves the DAC at MixMusic's level: the next start
+		// can't give it back.
+		dacLog("%s: the levels it had weren't kept: %v", x.info.id, err)
+	}
 }
 
 // sortedUnits returns x's volumes, by their numbers.

@@ -56,8 +56,32 @@ func probePhoneDiscord() bool {
 const DiscordSDKNotice = "Discord's Social SDK, which shows what plays on Discord from this device"
 
 // phoneDiscordNotices returns the notices of Discord's Social SDK, which a
-// phone's build that has it carries, read once: "" elsewhere. Tests set it.
-var phoneDiscordNotices = sync.OnceValue(readPhoneDiscordNotices)
+// phone's build that has it carries: "" elsewhere, and until they are read.
+// Its first call starts reading them beside the caller, as About's
+// licenses are drawn, and App.Start makes it; the windows are told once
+// they are read. Tests set it.
+var phoneDiscordNotices = readLater(readPhoneDiscordNotices)
+
+// readLater returns a func that returns what read returns, "" until it
+// has: read once, beside the first call, the windows told once it's read.
+func readLater(read func() string) func() string {
+	var once sync.Once
+	var text atomic.Pointer[string]
+	return func() string {
+		once.Do(func() {
+			go func() {
+				if t := read(); t != "" {
+					text.Store(&t)
+					notify()
+				}
+			}()
+		})
+		if t := text.Load(); t != nil {
+			return *t
+		}
+		return ""
+	}
+}
 
 // readPhoneDiscordNotices reads the notices of Discord's Social SDK from
 // discordphone's module.

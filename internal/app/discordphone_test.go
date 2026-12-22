@@ -36,9 +36,9 @@ type fakePhoneDiscord struct {
 	// setWaits has Set wait for its context's end, as a module whose
 	// Discord app doesn't answer.
 	setWaits bool
-	// setGate and closeGate, when set, hold Set and Close until they are
-	// closed.
-	setGate, closeGate chan struct{}
+	// setGate, closeGate and noticesGate, when set, hold Set, Close and
+	// Notices until they are closed.
+	setGate, closeGate, noticesGate chan struct{}
 }
 
 func (f *fakePhoneDiscord) Set(ctx context.Context, appID string, a discordphone.Activity) error {
@@ -64,6 +64,12 @@ func (f *fakePhoneDiscord) Clear(context.Context) error {
 }
 
 func (f *fakePhoneDiscord) Notices() (string, error) {
+	f.mu.Lock()
+	gate := f.noticesGate
+	f.mu.Unlock()
+	if gate != nil {
+		<-gate
+	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.calls = append(f.calls, "notices")
@@ -702,11 +708,20 @@ func TestTVTellsDiscordNothing(t *testing.T) {
 
 // TestPhoneDiscordNotices shows the notices of Discord's Social SDK among
 // the licenses, read once from the module, on a phone whose build has it,
-// and nowhere else (#1151).
+// and nowhere else; the licenses never wait for the module, which reads them
+// beside them and tells the windows once it has (#1151).
 func TestPhoneDiscordNotices(t *testing.T) {
 	was := phoneDiscordNotices
 	t.Cleanup(func() { phoneDiscordNotices = was })
 	const text = "Discord's notices, and those of what the SDK includes"
+	shown := func() bool {
+		for _, n := range (&System{}).Notices() {
+			if n.Name == DiscordSDKNotice {
+				return n.Text == text
+			}
+		}
+		return false
+	}
 	for _, c := range []struct {
 		phone, module bool
 	}{{false, true}, {true, false}, {true, true}} {
@@ -716,22 +731,37 @@ func TestPhoneDiscordNotices(t *testing.T) {
 		if !c.module {
 			onPhoneWithDiscord(t, nil)
 		}
-		phoneDiscordNotices = sync.OnceValue(readPhoneDiscordNotices)
-		shown := false
-		for range 2 {
-			shown = false
-			for _, n := range (&System{}).Notices() {
-				if n.Name == DiscordSDKNotice {
-					shown = n.Text == text
-				}
+		phoneDiscordNotices = readLater(readPhoneDiscordNotices)
+		var told atomic.Int32
+		stop := (&App{}).Watch(func() { told.Add(1) })
+		release := heldGate(t, &f.noticesGate, &f.mu)
+		first := make(chan bool, 1)
+		go func() { first <- shown() }()
+		select {
+		case got := <-first:
+			if got {
+				t.Error("the licenses show the SDK's notices before the module read them")
 			}
+		case <-time.After(5 * time.Second):
+			t.Fatal("the licenses waited for the module's notices")
 		}
-		if want := c.phone && c.module; shown != want {
-			t.Errorf("on a phone %v with the module %v, the licenses show the SDK's notices %v", c.phone, c.module, shown)
+		release()
+		want := c.phone && c.module
+		for deadline := time.Now().Add(5 * time.Second); want && told.Load() == 0 && time.Now().Before(deadline); time.Sleep(time.Millisecond) {
+		}
+		if !want {
+			time.Sleep(50 * time.Millisecond)
+		}
+		if got := shown(); got != want {
+			t.Errorf("on a phone %v with the module %v, the licenses show the SDK's notices %v", c.phone, c.module, got)
+		}
+		if got := told.Load(); got != map[bool]int32{false: 0, true: 1}[want] {
+			t.Errorf("on a phone %v with the module %v, the windows were told %d times", c.phone, c.module, got)
 		}
 		if want := []string{"notices", "close"}; c.phone && c.module && !reflect.DeepEqual(f.got(), want) {
 			t.Errorf("reading the notices twice called the module %q, not %q", f.got(), want)
 		}
+		stop()
 	}
 }
 

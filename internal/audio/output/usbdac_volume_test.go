@@ -764,8 +764,9 @@ func TestPhoneStreamOwnVolumeResetsOn(t *testing.T) {
 		d.mu.Unlock()
 		waitUntil(t, "the volume given up", func() bool {
 			// Not SamplesDown: the samples are down for a moment each time
-			// the driver sets the DAC again, too.
-			if _, ok := d.records.record(d.info.id); !ok {
+			// the driver sets the DAC again, too. The record of the claim
+			// stays, without the levels.
+			if r, ok := d.records.record(d.info.id); !ok || r.USB == nil || len(r.USB.Volumes) == 0 {
 				return true
 			}
 			// Up by itself each time the driver has it down.

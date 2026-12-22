@@ -376,8 +376,9 @@
   the stream the volume through `SetDeviceVolume`; `Mode.SamplesDown` says
   that the samples do a part of it. A goroutine of the stream's sets it
   (`dacVolume.run`), never above the level found (`dacUnit.levels`), and
-  looks at it again after (`dacVolume.check`), as some DACs turn
-  themselves up. `letGoHeld` gives the level found back, and `restore.go`
+  looks at it for as long as the stream plays (`dacVolume.check`), as
+  some DACs turn themselves up, and the DAC's own knob may turn it down
+  (`dacUnit.knob`). `letGoHeld` gives the level found back, and `restore.go`
   keeps it on disk until then (`usbRecord`), for a DAC plugged in since
   before (`usbRecord.same`). Where Android lists a bit-perfect
   format, its path wins; on a failure the stream plays through Android

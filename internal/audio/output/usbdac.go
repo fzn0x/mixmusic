@@ -566,6 +566,7 @@ func (x *dacHold) choose(rate, bits int) (dacChoice, error) {
 		sample := sampleOf(f)
 		for _, fn := range fns {
 			for _, st := range fn.Playback() {
+				st = nominalAsync(st)
 				src, sel, pin := x.sourceFor(fn, st, r)
 				if src == 0 {
 					continue
@@ -582,6 +583,22 @@ func (x *dacHold) choose(rate, bits int) (dacChoice, error) {
 		return dacChoice{}, ErrExclusiveFormat
 	}
 	return got, nil
+}
+
+// nominalAsync returns st with each asynchronous alt setting that has no
+// feedback endpoint taken for an adaptive one, which plays at the nominal
+// rate, as Linux plays them, and usbaudio's AltFor refuses them as they
+// are: a DAC of a few frames more or fewer a second than the nominal rate
+// may click now and then, where it played nothing.
+func nominalAsync(st usbaudio.Stream) usbaudio.Stream {
+	alts := slices.Clone(st.Alts)
+	for i, a := range alts {
+		if e := a.Endpoint; e.Sync() == usbaudio.Async && e.Usage() == usbaudio.Data && a.Feedback == nil {
+			alts[i].Endpoint.Attributes = e.Attributes&^0x0C | byte(usbaudio.Adaptive)<<2
+		}
+	}
+	st.Alts = alts
+	return st
 }
 
 // sourceFor returns the clock source of fn the stream st plays at rate

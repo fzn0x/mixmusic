@@ -328,6 +328,32 @@ func TestDACFeedback(t *testing.T) {
 	}
 }
 
+// TestDACNoFeedback plays an asynchronous DAC with no feedback endpoint at
+// the nominal rate, as Linux does, with no URB of feedback: 3,840 frames
+// in 80 ms at 48 kHz.
+func TestDACNoFeedback(t *testing.T) {
+	fastClock(t)
+	async := alt16
+	async.async, async.noFeedback = true, true
+	d := newFakeDAC(dacDescriptors(0x0200, async))
+	_, x := held(t, d)
+	ds, _, err := playDAC(x, 48000, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ds.close()
+	go ds.Write(make([]byte, 4*48000))
+	playURBs(t, d, dataURBs+20)
+	n, _ := sentFrames(d, dataURBs, dataURBs+20, 4)
+	total := 0
+	for _, f := range n {
+		total += f
+	}
+	if total != 3840 || len(ds.fb) != 0 {
+		t.Errorf("%d frames in 80 ms, %d URBs of feedback; want 3,840, none", total, len(ds.fb))
+	}
+}
+
 // TestDACUnderrun sends silence where the ring holds too few frames, and
 // tells the delay of what was written and not played.
 func TestDACUnderrun(t *testing.T) {

@@ -30,6 +30,9 @@ type altSpec struct {
 	subslot, bits int
 	maxPacket     int
 	async         bool
+	// noFeedback leaves an asynchronous alt setting's feedback endpoint
+	// out, as some DACs do.
+	noFeedback bool
 	// interval is the data endpoint's bInterval, 1 where 0.
 	interval int
 }
@@ -62,6 +65,9 @@ func dacDescriptors(bcdUSB uint16, alts ...altSpec) []byte {
 		attrs := byte(0x09) // adaptive
 		if a.async {
 			eps, attrs = 2, 0x05
+			if a.noFeedback {
+				eps = 1
+			}
 		}
 		interval := byte(max(a.interval, 1))
 		body = append(body,
@@ -71,7 +77,7 @@ func dacDescriptors(bcdUSB uint16, alts ...altSpec) []byte {
 			[]byte{7, 5, 0x01, attrs, byte(a.maxPacket), byte(a.maxPacket >> 8), interval},
 			[]byte{8, 0x25, 0x01, 0, 0, 0, 0, 0},
 		)
-		if a.async {
+		if a.async && !a.noFeedback {
 			body = append(body, []byte{7, 5, 0x81, 0x11, 4, 0, 4})
 		}
 	}

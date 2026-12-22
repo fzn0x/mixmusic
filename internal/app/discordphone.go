@@ -112,8 +112,8 @@ func phoneNotices() []Notice {
 }
 
 // phoneDiscordMissing is set while the module said, at its last call, that
-// the Discord app is missing or signed out, until a status shows: a
-// phone's Settings tell it.
+// the Discord app is missing or signed out, until a status shows or the
+// client closes: a phone's Settings tell it.
 var phoneDiscordMissing atomic.Bool
 
 // setPhoneDiscordMissing sets phoneDiscordMissing, and has the windows

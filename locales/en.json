@@ -4715,7 +4715,7 @@
   "desktopSettingsDiscordAbout": "While Discord runs, your profile says what you listen to: you choose its lines, cover, time and button.",
   "desktopSettingsDiscordAboutDevice": "While the Discord app is installed and signed in on this device, your profile says what you listen to: you choose its lines, cover, time and button.",
   "@desktopSettingsDiscordAboutDevice": {
-    "description": "The description of the Show what plays on Discord switch on a phone or a tablet, in Settings › Accounts › Discord: desktopSettingsDiscordAbout there. Discord's Social SDK shows the status through the Discord app on the device, which must be installed and signed in."
+    "description": "The description of the Show what plays on Discord switch on an Android phone or tablet, in Settings › Accounts › Discord: desktopSettingsDiscordAbout there. Discord's Social SDK shows the status through the Discord app on the device, which must be installed and signed in. An iPhone or an iPad says discordAboutLinked instead."
   },
   "desktopSettingsDiscordAboutFlatpak": "While Discord runs, your profile says what you listen to: you choose its lines, cover, time and button. In the Flatpak, a Discord installed any other way is reached only if it was already running when MixMusic started.",
   "@desktopSettingsDiscordAboutFlatpak": {

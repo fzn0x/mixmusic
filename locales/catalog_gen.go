@@ -14991,10 +14991,11 @@ func (msgs Messages) DesktopSettingsDiscordAbout() string {
 // DesktopSettingsDiscordAboutDevice says "While the Discord app is installed and signed in on this device, your profile says what you listen to: you choose its…"
 // in the language the app shows.
 //
-// The description of the Show what plays on Discord switch on a phone or a
-// tablet, in Settings › Accounts › Discord: desktopSettingsDiscordAbout
-// there. Discord's Social SDK shows the status through the Discord app on
-// the device, which must be installed and signed in.
+// The description of the Show what plays on Discord switch on an Android
+// phone or tablet, in Settings › Accounts › Discord:
+// desktopSettingsDiscordAbout there. Discord's Social SDK shows the status
+// through the Discord app on the device, which must be installed and signed
+// in. An iPhone or an iPad says discordAboutLinked instead.
 func DesktopSettingsDiscordAboutDevice() string {
 	return In(i18n.Locale()).DesktopSettingsDiscordAboutDevice()
 }
@@ -15002,10 +15003,11 @@ func DesktopSettingsDiscordAboutDevice() string {
 // DesktopSettingsDiscordAboutDevice says "While the Discord app is installed and signed in on this device, your profile says what you listen to: you choose its…"
 // in the language of msgs.
 //
-// The description of the Show what plays on Discord switch on a phone or a
-// tablet, in Settings › Accounts › Discord: desktopSettingsDiscordAbout
-// there. Discord's Social SDK shows the status through the Discord app on
-// the device, which must be installed and signed in.
+// The description of the Show what plays on Discord switch on an Android
+// phone or tablet, in Settings › Accounts › Discord:
+// desktopSettingsDiscordAbout there. Discord's Social SDK shows the status
+// through the Discord app on the device, which must be installed and signed
+// in. An iPhone or an iPad says discordAboutLinked instead.
 func (msgs Messages) DesktopSettingsDiscordAboutDevice() string {
 	return Catalog.Format(msgs.locale, "desktopSettingsDiscordAboutDevice", nil)
 }

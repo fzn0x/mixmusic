@@ -57,7 +57,8 @@ var (
 	// a USB DAC through MixMusic's own driver: the DAC keeps its own clock
 	// and tells its rate only by the frames of each packet it records, as
 	// implicit feedback, which the driver doesn't read yet. It plays
-	// through Android, until the DAC is plugged in again.
+	// through Android, and plugging the DAC in again changes nothing:
+	// Android doesn't ask for it again while MixMusic runs.
 	ErrUSBImplicit = errors.New("output: the USB device tells its rate by implicit feedback, which MixMusic's driver doesn't read yet")
 )
 
@@ -89,6 +90,11 @@ type dacInfo struct {
 // key tells d from the DACs plugged in before: another for each time it's
 // plugged in.
 func (d dacInfo) key() string { return d.id + "\x00" + d.path }
+
+// model tells d's model from others, whenever it's plugged in: its ID, and
+// its idVendor and idProduct, as two models may share a product name, as
+// "USB Audio".
+func (d dacInfo) model() string { return fmt.Sprintf("%s\x00%04x:%04x", d.id, d.vendor, d.product) }
 
 // usbHost is Android's USB host, as the driver reaches it: internal/
 // phoneaudio's USB on Android.
@@ -232,7 +238,7 @@ var (
 
 // dacHolder is the DACs MixMusic's own driver plays to: the one it holds,
 // those Android asks the user about, and those it may not play to, until
-// they're plugged in again.
+// they're plugged in again, or at all.
 type dacHolder struct {
 	host usbHost
 
@@ -247,6 +253,11 @@ type dacHolder struct {
 	asking  map[string]*question
 	refused map[string]bool
 	failed  map[string]error
+	// never is why the driver can't play to each model of DAC at all,
+	// whenever it's plugged in, by model, as for a DAC of implicit
+	// feedback or in its configuration of Class 3: Android doesn't ask for
+	// it again, and the driver doesn't claim it, while MixMusic runs.
+	never map[string]error
 	// tries are how many times the driver failed to play to each DAC, by
 	// key, since it was plugged in, and retry when it tries again, for why.
 	tries map[string]int
@@ -304,6 +315,7 @@ type question struct{ cancel context.CancelFunc }
 
 func newDACHolder(host usbHost) *dacHolder {
 	h := &dacHolder{host: host, asking: map[string]*question{}, refused: map[string]bool{}, failed: map[string]error{},
+		never: map[string]error{},
 		tries: map[string]int{}, retry: map[string]*dacRetry{}, aliases: map[string]string{}, seen: map[string]time.Time{}}
 	// From the main thread: the claim's lock may wait on a DAC's
 	// requests.
@@ -467,6 +479,8 @@ func (h *dacHolder) take(d dacInfo) (*dacHold, error) {
 		h.letGoHeld()
 	}
 	switch {
+	case h.never[d.model()] != nil:
+		return nil, h.never[d.model()]
 	case h.refused[key]:
 		return nil, ErrUSBRefused
 	case h.failed[key] != nil:
@@ -488,7 +502,7 @@ func (h *dacHolder) take(d dacInfo) (*dacHold, error) {
 	case errors.Is(err, errDeviceGone):
 		return nil, err
 	case err != nil:
-		return nil, h.failKey(key, fmt.Errorf("output: the USB device didn't open: %w", err))
+		return nil, h.failKey(d, fmt.Errorf("output: the USB device didn't open: %w", err))
 	}
 	x, err := readHold(d, link)
 	if err != nil {
@@ -496,7 +510,7 @@ func (h *dacHolder) take(d dacInfo) (*dacHold, error) {
 		if errors.Is(err, errDeviceGone) {
 			return nil, err
 		}
-		return nil, h.failKey(key, err)
+		return nil, h.failKey(d, err)
 	}
 	x.busy = true
 	h.held = x
@@ -555,6 +569,8 @@ func (h *dacHolder) state(d dacInfo) error {
 	switch {
 	case h.held != nil && h.held.info.key() == key:
 		return nil
+	case h.never[d.model()] != nil:
+		return h.never[d.model()]
 	case h.refused[key]:
 		return ErrUSBRefused
 	case h.failed[key] != nil:
@@ -579,26 +595,32 @@ func (h *dacHolder) fail(x *dacHold, err error) error {
 		h.stopTimer()
 		h.letGoHeld()
 	}
-	return h.failKey(x.info.key(), err)
+	return h.failKey(x.info, err)
 }
 
-// failKey records that the driver failed to play to the DAC of key for
-// err, and returns why it doesn't now: a *dacRetry, to try it again after
-// the next of retryWaits, or err once it failed after them all, or for
-// good, as for no format it plays. Its caller holds mu.
-func (h *dacHolder) failKey(key string, err error) error {
+// failKey records that the driver failed to play to the DAC d for err,
+// and returns why it doesn't now: a *dacRetry, to try it again after the
+// next of retryWaits, or err once it failed after them all, or for good,
+// as for no format it plays, until it's plugged in again. Where no plug-in
+// changes it, as for implicit feedback or a configuration of Class 3, it
+// keeps err for d's model, while MixMusic runs. Its caller holds mu.
+func (h *dacHolder) failKey(d dacInfo, err error) error {
+	key := d.key()
 	n := h.tries[key]
 	h.tries[key] = n + 1
-	if n >= len(retryWaits) || errors.Is(err, ErrExclusiveFormat) || errors.Is(err, ErrUSBImplicit) || errors.Is(err, errDACClass) ||
-		errors.Is(err, errDACSpeed) {
-		id, _, _ := strings.Cut(key, "\x00")
-		dacLog("plays to %s no more until it's plugged in again: %v", id, err)
+	switch {
+	case errors.Is(err, ErrUSBImplicit), errors.Is(err, errDACClass):
+		dacLog("plays to %s no more: %v", d.id, err)
+		delete(h.retry, key)
+		h.never[d.model()] = err
+		return err
+	case n >= len(retryWaits), errors.Is(err, ErrExclusiveFormat), errors.Is(err, errDACSpeed):
+		dacLog("plays to %s no more until it's plugged in again: %v", d.id, err)
 		delete(h.retry, key)
 		h.failed[key] = err
 		return err
 	}
-	id, _, _ := strings.Cut(key, "\x00")
-	dacLog("tries %s again in %v: %v", id, retryWaits[n], err)
+	dacLog("tries %s again in %v: %v", d.id, retryWaits[n], err)
 	h.retry[key] = &dacRetry{at: time.Now().Add(retryWaits[n]), err: err}
 	return h.retry[key]
 }

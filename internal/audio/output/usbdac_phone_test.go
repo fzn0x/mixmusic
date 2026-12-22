@@ -884,7 +884,8 @@ func TestPhoneStreamLetsDACGo(t *testing.T) {
 // that tells its rate by implicit feedback, which the driver doesn't read
 // yet: of Class 2, by its capture interface's endpoint of that usage; of
 // Class 1, by an IN endpoint of its alt setting. The driver lets the DAC
-// go at once, and tries no more.
+// go at once, and tries no more; plugged in again, Android doesn't ask for
+// it again, and the driver doesn't claim it.
 func TestPhoneStreamDACImplicit(t *testing.T) {
 	fastClock(t)
 	async := alt16
@@ -901,21 +902,43 @@ func TestPhoneStreamDACImplicit(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			f := newFakePhone()
 			d := newFakeDAC(c.desc)
+			d.info.allowed = false
+			host := dacPhone{f, d.holder()}
 			var h heard
-			s, err := openPhone(dacPhone{f, d.holder()}, h.tinyOptions(48000, 16), errPhoneInterrupted)
+			s, err := openPhone(host, h.tinyOptions(48000, 16), errPhoneInterrupted)
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer stopBoth(f, d, s)
-			if m := firstMode(t, &h); m.Exclusive || !errors.Is(m.Shared, ErrUSBImplicit) || m.Rate != 48000 {
+			stop := make(chan struct{})
+			playBoth(f, d, stop)
+			m := waitMode(t, &h, "the driver's reason", func(m Mode) bool { return errors.Is(m.Shared, ErrUSBImplicit) })
+			if m.Exclusive || m.Rate != 48000 {
 				t.Errorf("told %+v, want shared at 48000 Hz, as the DAC tells its rate by implicit feedback", m)
 			}
-			stop := make(chan struct{})
+			f.checked(t)
+			close(stop)
+			stopBoth(f, d, s)
+			if asks, opens, closes := d.counts(); asks != 1 || opens != 1 || closes != 1 {
+				t.Errorf("asked %d times, opened the DAC %d, closed %d; want once each", asks, opens, closes)
+			}
+
+			d.unplug()
+			host.dacs.list()
+			d.plugIn("/dev/bus/usb/001/005", false)
+			h = heard{}
+			if s, err = openPhone(host, h.tinyOptions(48000, 16), errPhoneInterrupted); err != nil {
+				t.Fatal(err)
+			}
+			defer stopBoth(f, d, s)
+			if m := firstMode(t, &h); !errors.Is(m.Shared, ErrUSBImplicit) {
+				t.Errorf("plugged in again: told %+v, want the same reason", m)
+			}
+			stop = make(chan struct{})
 			playBoth(f, d, stop)
 			f.checked(t)
 			close(stop)
-			if _, opens, closes := d.counts(); opens != 1 || closes != 1 {
-				t.Errorf("opened the DAC %d times, closed %d; want once each", opens, closes)
+			if asks, opens, _ := d.counts(); asks != 1 || opens != 1 {
+				t.Errorf("plugged in again: asked %d times, opened %d; want once each, as before", asks, opens)
 			}
 		})
 	}

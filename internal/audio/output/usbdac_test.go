@@ -585,6 +585,58 @@ func TestDACListed(t *testing.T) {
 	}
 }
 
+// TestDACNever keeps why the driver can't play to a model of DAC at all,
+// whenever it's plugged in: one of implicit feedback, or in its
+// configuration of Class 3. Plugged in again, it isn't asked for, nor
+// opened; a DAC of the same name but of another model is. A failure a
+// plug-in may change, as no format at the rates of its clock, is
+// forgotten as it's unplugged, as before.
+func TestDACNever(t *testing.T) {
+	fastClock(t)
+	async := alt16
+	async.async, async.noFeedback = true, true
+	v3 := bytes.ReplaceAll(dacDescriptors(0x0200, alt24), []byte{1, 1, 0x20}, []byte{1, 1, 0x30})
+	v3 = bytes.ReplaceAll(v3, []byte{1, 2, 0x20}, []byte{1, 2, 0x30})
+	for _, c := range []struct {
+		name   string
+		desc   []byte
+		ranges []usbaudio.Range
+		want   error
+		kept   bool
+	}{
+		{"implicit feedback", dacWithCapture(0x0200, 0x25, async), dacRates, ErrUSBImplicit, true},
+		{"Class 3", v3, dacRates, errDACClass, true},
+		{"no format", dacDescriptors(0x0200, alt16), ratesOf(8000), ErrExclusiveFormat, false},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			d := newFakeDAC(c.desc)
+			d.ranges = c.ranges
+			h, x := held(t, d)
+			_, _, err := playDAC(x, 44100, 16, false)
+			if !errors.Is(h.fail(x, err), c.want) {
+				t.Fatalf("played: %v, want %v", err, c.want)
+			}
+			d.unplug()
+			h.list()
+			d.plugIn("/dev/bus/usb/001/006", false)
+			_, err = h.take(d.now())
+			if kept := errors.Is(err, c.want) && errors.Is(h.state(d.now()), c.want); kept != c.kept {
+				t.Errorf("plugged in again: %v, kept %v; want kept %v", err, kept, c.kept)
+			}
+			waitDAC(t, d, "the question, if any", func() bool { return c.kept || d.asks == 1 })
+			if asks, opens, _ := d.counts(); c.kept && (asks != 0 || opens != 1) {
+				t.Errorf("asked %d times, opened %d; want no question, opened once", asks, opens)
+			}
+			// Another model, of the same name.
+			other := d.now()
+			other.product++
+			if _, err := h.take(other); c.kept && !errors.Is(err, ErrUSBAsking) {
+				t.Errorf("another model of the same name: %v, want asked for", err)
+			}
+		})
+	}
+}
+
 // TestDACHolder holds a DAC a while after a stream stopped, for the next,
 // lets it go after, and at once for a stream that asks for something
 // else.

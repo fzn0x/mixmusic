@@ -161,7 +161,8 @@ var ErrDiscordLinkCanceled = errors.New("the Discord account wasn't linked: Disc
 // whose status needs one (#1151), on Discord's page of the build's
 // application, which the module opens in the Discord app or in a sheet of
 // Discord's site, and returns its name: ErrDiscordLinkCanceled once the
-// user closed the page. The status shows at once.
+// user closed the page, and ctx's error once ctx ended, as Settings'
+// cancel ends it. The status shows at once.
 func (s *Accounts) LinkDiscord(ctx context.Context) (string, error) {
 	a, err := newPhoneAccount()
 	if err != nil {
@@ -172,6 +173,8 @@ func (s *Accounts) LinkDiscord(ctx context.Context) (string, error) {
 	switch {
 	case errors.Is(err, discordphone.ErrCanceled):
 		return "", ErrDiscordLinkCanceled
+	case err != nil && ctx.Err() != nil:
+		return "", ctx.Err() // cancelled, or given up on
 	case err != nil:
 		reason := err.Error()
 		return "", wordedLater("Discord didn't link the account: "+reason, func() string { return locales.DiscordLinkFailed(reason) }, err)

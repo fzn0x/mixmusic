@@ -438,6 +438,10 @@ type shell struct {
 	drafts                  map[string]*draft
 	lastfmKey, lastfmSecret string
 	signingIn               string
+	// discordLink ends the link of the Discord account under way on an
+	// iPhone or an iPad, its own as it waits for the user on Discord's
+	// page (#1151): nil while none is.
+	discordLink context.CancelFunc
 	// librefm is the Libre.fm form's choices.
 	librefm librefmForm
 	// youtubeCookies and spotifyCookies are the sign-ins with a browser's

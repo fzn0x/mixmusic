@@ -264,7 +264,7 @@ func TestPhoneDiscordLinkRows(t *testing.T) {
 
 	linkErr = app.ErrDiscordLinkCanceled
 	clickRole(t, s, tt, ui.RoleButton, locales.DiscordLink())
-	until(t, s, tt, "the closed page", func() bool { return s.signingIn == "" })
+	until(t, s, tt, "the closed page", func() bool { return s.discordLink == nil })
 	if links != 1 || len(s.notes) != 0 || tt.HasText(app.ErrDiscordLinkCanceled.Error()) {
 		t.Errorf("a closed page linked %d times and tells %+v: %q", links, s.notes, tt.Texts())
 	}
@@ -324,4 +324,44 @@ func TestPhoneDiscordLinkFails(t *testing.T) {
 		b, ok := tt.AccessByRole(ui.RoleButton, locales.DiscordLink())
 		return ok && !b.Disabled
 	})
+}
+
+// TestPhoneDiscordLinkCancel ends a link that waits for the user, as when
+// they came back from the Discord app without deciding, which tells the
+// app nothing: cancel shows beside the waiting button, ends the wait
+// quietly, and offers to link again. Another sign-in ending meanwhile
+// leaves the link waiting (#1151).
+func TestPhoneDiscordLinkCancel(t *testing.T) {
+	var account atomic.Pointer[string]
+	none := ""
+	account.Store(&none)
+	onIPhoneLinking(t, &account)
+	linkDiscord = func(_ *shell, ctx context.Context) (string, error) {
+		<-ctx.Done()
+		return "", ctx.Err()
+	}
+	s := newTestShell(t)
+	tt := testerOf(t, s, 1280, 9000)
+	show(s, tt, "/settings/accounts")
+	clickRole(t, s, tt, ui.RoleButton, locales.DiscordLink())
+	until(t, s, tt, "the waiting link", func() bool {
+		b, ok := tt.AccessByRole(ui.RoleButton, locales.DiscordLinking())
+		return ok && b.Disabled
+	})
+	s.signingIn = "" // another sign-in ends
+	tt.Frame()
+	if b, ok := tt.AccessByRole(ui.RoleButton, locales.DiscordLinking()); !ok || !b.Disabled {
+		t.Fatalf("another sign-in's end let the link be pressed again: %q", tt.Texts())
+	}
+	clickRole(t, s, tt, ui.RoleButton, locales.LibraryCancel())
+	until(t, s, tt, "the link offered again", func() bool {
+		b, ok := tt.AccessByRole(ui.RoleButton, locales.DiscordLink())
+		return ok && !b.Disabled
+	})
+	if _, ok := tt.AccessByRole(ui.RoleButton, locales.LibraryCancel()); ok {
+		t.Error("cancel stays after the link ended")
+	}
+	if len(s.notes) != 0 || textHolds(tt, "context") {
+		t.Errorf("a cancelled link tells %+v: %q", s.notes, tt.Texts())
+	}
 }

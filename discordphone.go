@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"time"
 
 	"github.com/egoist/mygo/ui"
 
@@ -86,32 +87,31 @@ func (s *shell) phoneDiscordSettings(c *ui.Context) {
 // phoneDiscordAccountRow links the Discord account an iPhone's or an
 // iPad's status shows on, on Discord's page, which the app opens in the
 // Discord app or in a sheet of Discord's site, or names the account linked,
-// with unlink, which asks first. The account outlives the switch, which
-// it shows beside either way. A page the user closed tells nothing.
+// with unlink, which asks first. The account outlives the switch, which it
+// shows beside either way. While the link waits for the user, cancel ends
+// it, as coming back from the Discord app without deciding tells the app
+// nothing; a page the user closed or a link cancelled tells nothing.
 func (s *shell) phoneDiscordAccountRow(c *ui.Context) {
 	name, read := discordAccountOnPhone()
-	busy := s.signingIn == "discord"
 	if name == "" {
+		linking := s.discordLink != nil
 		label := locales.DiscordLink()
-		if busy {
+		if linking {
 			label = locales.DiscordLinking()
 		}
 		s.row(c, locales.DiscordAccount(), locales.DiscordAccountAbout(), func() {
-			if s.button(c, "discord-link", label, true).Disabled(busy || !read).Clicked() {
-				s.account("discord", "", func(ctx context.Context) error {
-					name, err := linkDiscord(s, ctx)
-					if errors.Is(err, app.ErrDiscordLinkCanceled) {
-						return nil
-					}
-					if err == nil {
-						s.update(func() { s.notes = append(s.notes, notice(locales.DiscordLinkedAs(name))) })
-					}
-					return err
-				})
-			}
+			ui.Row(c).Gap(8).Children(func() {
+				if s.button(c, "discord-link", label, true).Disabled(linking || !read).Clicked() {
+					s.linkDiscordAccount()
+				}
+				if linking && s.button(c, "discord-link-cancel", locales.LibraryCancel(), false).Clicked() {
+					s.discordLink()
+				}
+			})
 		}, "link discord account sign in log in")
 		return
 	}
+	busy := s.signingIn == "discord"
 	s.row(c, locales.DiscordLinkedAs(name), locales.DiscordLinkedAbout(), func() {
 		if s.button(c, "discord-unlink", locales.DiscordUnlink(), false).Disabled(busy).Clicked() {
 			s.ask(locales.DiscordUnlinkTitle(), locales.DiscordUnlinkBody(name), locales.DiscordUnlink(), func() {
@@ -119,4 +119,27 @@ func (s *shell) phoneDiscordAccountRow(c *ui.Context) {
 			})
 		}
 	}, "unlink discord account sign out log out")
+}
+
+// linkDiscordAccount links the Discord account beside the main thread, for
+// 10 minutes at most, which cancel ends sooner: a toast names the account
+// linked, or tells why Discord didn't link it.
+func (s *shell) linkDiscordAccount() {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+	s.discordLink = cancel
+	go func() {
+		defer cancel()
+		name, err := linkDiscord(s, ctx)
+		s.update(func() {
+			s.discordLink = nil
+			switch {
+			case errors.Is(err, app.ErrDiscordLinkCanceled), errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
+				// Closed, cancelled or given up on: the row offers it again.
+			case err != nil:
+				s.notes = append(s.notes, wordsNotice(err))
+			default:
+				s.notes = append(s.notes, notice(locales.DiscordLinkedAs(name)))
+			}
+		})
+	}()
 }

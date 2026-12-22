@@ -13,7 +13,7 @@ permissions:
 
 # A pull request's newer push replaces its older run, whose jobs would
 # otherwise still wait for runners: an account runs 5 macOS jobs at a time,
-# and each run has 3. Each push to main and each merge queue runs to its
+# and each run has 4. Each push to main and each merge queue runs to its
 # end, so that every commit on main shows how it went.
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.sha }}
@@ -81,17 +81,22 @@ jobs:
         if: env.CHECKS != 'none'
         shell: bash
         run: bash .github/scripts/retry.sh 45 go mod download
-      - name: Vet for Linux, Windows and macOS
+      # Each runner vets for its own system, with cgo where the system has
+      # it. Linux's vets for macOS too, without cgo, as the Go job on macOS
+      # isn't a required check.
+      - name: Vet for this system
         if: env.CHECKS == 'full'
         shell: bash
         run: |
           go vet ./...
-          GOOS=linux go vet ./...
-          GOOS=windows go vet ./...
           # And for Windows without internal/audio/asio, which is under the
           # GPL version 3 only: the build under either licence.
-          GOOS=windows go vet -tags noasio ./...
-          GOOS=darwin go vet ./...
+          if [ "$RUNNER_OS" = Windows ]; then
+            go vet -tags noasio ./...
+          fi
+          if [ "$RUNNER_OS" = Linux ]; then
+            GOOS=darwin go vet ./...
+          fi
       # Vet never assembles a .s file: the ASIO package's tests built for
       # Windows on Arm assemble and link its call stub
       # (driver_windows_arm64.s), which only the release builds besides.
@@ -144,13 +149,25 @@ jobs:
         run: bash .github/scripts/retry.sh 45 go mod download github.com/ikawaha/kagome-dict/ipa@v1.2.6
       # tools/gotest runs a test that fails again, up to 3 more times: one
       # that passes then is reported as flaky, and one that fails every
-      # time fails the step. The root package takes up to about 9.5 minutes
-      # on macOS's runner, so go test's 10 would stop it, and its rerun
-      # takes as long again. A slow Windows runner took more than 20 for
-      # it, over twice its usual 9, in each of its 4 runs: 30 leave room.
+      # time fails the step. The root package took up to about 12 minutes
+      # on macOS's runner, longer than any other job: this job runs its
+      # tests from TestA to TestN, at the same time as the other packages',
+      # and the app-tests job below the rest. A slow Windows runner took
+      # more than 20 minutes for the whole package, over twice its usual 9,
+      # in each of its 4 runs: 30 leave room.
       - name: Test
         if: env.CHECKS == 'full'
-        run: go run ./tools/gotest -timeout 30m ./...
+        shell: bash
+        run: |
+          go run ./tools/gotest -timeout 30m -run '^Test[A-N]' . >"$RUNNER_TEMP/app1.log" 2>&1 &
+          app=$!
+          rc=0
+          go run ./tools/gotest -timeout 30m $(go list ./... | grep -vx github.com/fzn0x/mixmusic) || rc=$?
+          wait $app || rc=1
+          echo "::group::The app's tests, part 1"
+          cat "$RUNNER_TEMP/app1.log"
+          echo "::endgroup::"
+          exit $rc
         env:
           OPUS_TESTVECTORS: ${{ runner.os == 'Linux' && format('{0}/opus-vectors/opus_newvectors', runner.temp) || '' }}
       # The catalogs of locales/more/ as a release's build embeds them,
@@ -205,6 +222,39 @@ jobs:
       - name: Changelog fragments
         if: env.CHECKS != 'none'
         run: go run ./tools/changelog -check
+
+  # The root package's tests after TestN, beside the Go job, which runs
+  # the others: the package alone took longer than any other job.
+  app-tests:
+    name: The app's tests, part 2 (${{ matrix.os }})
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.outputs.go || 'full') == 'full' }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: Go's modules
+        shell: bash
+        run: bash .github/scripts/retry.sh 45 go mod download
+      # As in the Go job: tests run the community plugins' JavaScript, and
+      # the lyrics' romaji tests read the IPA dictionary.
+      - uses: oven-sh/setup-bun@v2
+      - name: Compile the community plugins
+        shell: bash
+        run: |
+          bash .github/scripts/retry.sh 45 bun install --frozen-lockfile
+          bun run build:plugins
+      - name: Download the dictionary of the romaji tests
+        shell: bash
+        run: bash .github/scripts/retry.sh 45 go mod download github.com/ikawaha/kagome-dict/ipa@v1.2.6
+      - name: Test the app, part 2
+        run: go run ./tools/gotest -timeout 30m -run '^Test[^A-N]' .
 
   # MixMusic's own audio engine plays through each system's audio output:
   # these play silence, and a track at volume 0, on Linux and macOS, whose
@@ -606,9 +656,10 @@ jobs:
   # The release's builds, in the Nix shell release.yml builds them in.
   build:
     name: Build ${{ matrix.platform }}
-    needs: [changes, go, sdk]
-    # After the Go checks and the SDK's, when they ran and passed.
-    if: ${{ !cancelled() && (needs.changes.outputs.go || 'full') == 'full' && needs.go.result == 'success' && needs.sdk.result == 'success' }}
+    needs: changes
+    # Beside the Go checks, not after them: the builds and the Flatpaks
+    # after them took 8 minutes more past the tests.
+    if: ${{ !cancelled() && (needs.changes.outputs.go || 'full') == 'full' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

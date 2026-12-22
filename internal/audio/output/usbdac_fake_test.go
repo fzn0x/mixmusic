@@ -868,3 +868,34 @@ func fastClock(t *testing.T) {
 }
 
 var errNotAllowed = errors.Join(ErrUSBRefused, errors.New("USB_REFUSED"))
+
+// dacKind is a kind of DAC the fake is: of USB Audio Class 2 at high speed,
+// or of Class 1 at full speed, each with alt settings of 24 bits in 4
+// bytes and 16 in 2, which hold 96 kHz. per is the packets of a
+// millisecond: 8 at high speed, 1 at full speed.
+type dacKind struct {
+	name         string
+	version      int
+	per          int
+	alt24, alt16 altSpec
+	descriptors  func(alts ...altSpec) []byte
+}
+
+var dacKinds = []dacKind{
+	{name: "Class 2", version: 2, per: 8, alt24: alt24, alt16: alt16,
+		descriptors: func(alts ...altSpec) []byte { return dacDescriptors(0x0200, alts...) }},
+	{name: "Class 1", version: 1, per: 1, alt24: v1alt24, alt16: v1alt16,
+		descriptors: func(alts ...altSpec) []byte { return v1Descriptors(0x0110, alts...) }},
+}
+
+// newDAC returns a fake DAC of k, of the alt settings alts.
+func (k dacKind) newDAC(alts ...altSpec) *fakeDAC { return newFakeDAC(k.descriptors(alts...)) }
+
+// eachKind runs test, as a subtest, for a fake DAC of each kind: what the
+// driver does, it does for each USB Audio Class it plays.
+func eachKind(t *testing.T, test func(t *testing.T, k dacKind)) {
+	t.Helper()
+	for _, k := range dacKinds {
+		t.Run(k.name, func(t *testing.T) { test(t, k) })
+	}
+}

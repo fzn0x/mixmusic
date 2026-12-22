@@ -18,7 +18,8 @@ import (
 // Class 2 (usbdac_fake_test.go): which alt setting, rate and samples it
 // plays a track in, how it sets the DAC's clock, the frames of its
 // packets, at the nominal rate and as an asynchronous DAC's feedback asks,
-// underruns, and holding the DAC.
+// underruns, and holding the DAC. What doesn't depend on the class runs
+// for a fake DAC of Class 1 too (eachKind); what does, in usbdac_v1_test.go.
 
 // held returns d's USB host's holder, with d held.
 func held(t *testing.T, d *fakeDAC) (*dacHolder, *dacHold) {
@@ -346,53 +347,57 @@ func TestDACFeedback(t *testing.T) {
 // nothing once one gets nothing through: the driver forgets a DAC's
 // failures only after a run of good URBs.
 func TestDACPlaysWell(t *testing.T) {
-	fastClock(t)
-	defer func(was time.Duration) { lossTime = was }(lossTime)
-	lossTime = time.Hour
-	d := newFakeDAC(dacDescriptors(0x0200, alt16))
-	d.lossy = func(n int) bool { return n >= 10 }
-	_, x := held(t, d)
-	ds, _, err := playDAC(x, 48000, 16, false)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer ds.close()
-	go ds.Write(make([]byte, 4*48000))
-	playURBs(t, d, dataURBs+3)
-	waitUntil(t, "a run of good URBs", func() bool { return ds.playsWell() > 0 })
-	playURBs(t, d, dataURBs+15)
-	waitUntil(t, "the run ended by a loss", func() bool {
-		d.mu.Lock()
-		defer d.mu.Unlock()
-		return d.played > 12
+	eachKind(t, func(t *testing.T, k dacKind) {
+		fastClock(t)
+		defer func(was time.Duration) { lossTime = was }(lossTime)
+		lossTime = time.Hour
+		d := k.newDAC(k.alt16)
+		d.lossy = func(n int) bool { return n >= 10 }
+		_, x := held(t, d)
+		ds, _, err := playDAC(x, 48000, 16, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer ds.close()
+		go ds.Write(make([]byte, 4*48000))
+		playURBs(t, d, dataURBs+3)
+		waitUntil(t, "a run of good URBs", func() bool { return ds.playsWell() > 0 })
+		playURBs(t, d, dataURBs+15)
+		waitUntil(t, "the run ended by a loss", func() bool {
+			d.mu.Lock()
+			defer d.mu.Unlock()
+			return d.played > 12
+		})
+		waitUntil(t, "the loss reaped", func() bool { return ds.playsWell() == 0 })
 	})
-	waitUntil(t, "the loss reaped", func() bool { return ds.playsWell() == 0 })
 }
 
 // TestDACNoFeedback plays an asynchronous DAC with no feedback endpoint at
 // the nominal rate, as Linux does, with no URB of feedback: 3,840 frames
 // in 80 ms at 48 kHz.
 func TestDACNoFeedback(t *testing.T) {
-	fastClock(t)
-	async := alt16
-	async.async, async.noFeedback = true, true
-	d := newFakeDAC(dacDescriptors(0x0200, async))
-	_, x := held(t, d)
-	ds, _, err := playDAC(x, 48000, 16, false)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer ds.close()
-	go ds.Write(make([]byte, 4*48000))
-	playURBs(t, d, dataURBs+20)
-	n, _ := sentFrames(d, dataURBs, dataURBs+20, 4)
-	total := 0
-	for _, f := range n {
-		total += f
-	}
-	if total != 3840 || len(ds.fb) != 0 {
-		t.Errorf("%d frames in 80 ms, %d URBs of feedback; want 3,840, none", total, len(ds.fb))
-	}
+	eachKind(t, func(t *testing.T, k dacKind) {
+		fastClock(t)
+		async := k.alt16
+		async.async, async.noFeedback = true, true
+		d := k.newDAC(async)
+		_, x := held(t, d)
+		ds, _, err := playDAC(x, 48000, 16, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer ds.close()
+		go ds.Write(make([]byte, 4*48000))
+		playURBs(t, d, dataURBs+20)
+		n, _ := sentFrames(d, dataURBs, dataURBs+20, 4)
+		total := 0
+		for _, f := range n {
+			total += f
+		}
+		if total != 3840 || len(ds.fb) != 0 {
+			t.Errorf("%d frames in 80 ms, %d URBs of feedback; want 3,840, none", total, len(ds.fb))
+		}
+	})
 }
 
 // TestDACImplicitFeedback refuses an asynchronous DAC with no feedback
@@ -430,62 +435,66 @@ func TestDACImplicitFeedback(t *testing.T) {
 // TestDACUnderrun sends silence where the ring holds too few frames, and
 // tells the delay of what was written and not played.
 func TestDACUnderrun(t *testing.T) {
-	fastClock(t)
-	d := newFakeDAC(dacDescriptors(0x0200, alt16))
-	_, x := held(t, d)
-	ds, _, err := playDAC(x, 48000, 16, false)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer ds.close()
-	// The ring's 80 ms, and a URB's 4 ms more.
-	written := 3840 + 192
-	wrote := make(chan error, 1)
-	go func() { wrote <- ds.Write(frames(1, written)) }()
-	for deadline := time.Now().Add(5 * time.Second); len(wrote) == 0; time.Sleep(100 * time.Microsecond) {
-		if time.Now().After(deadline) {
-			t.Fatal("the write didn't end")
+	eachKind(t, func(t *testing.T, k dacKind) {
+		fastClock(t)
+		d := k.newDAC(k.alt16)
+		_, x := held(t, d)
+		ds, _, err := playDAC(x, 48000, 16, false)
+		if err != nil {
+			t.Fatal(err)
 		}
-		d.play(1)
-	}
-	if err := <-wrote; err != nil {
-		t.Fatal(err)
-	}
-	if got := ds.Delay(); got <= 0 || got > written {
-		t.Errorf("Delay() = %d frames, want what of the %d written isn't played", got, written)
-	}
-	n := dataURBs + written/192 + 3
-	playURBs(t, d, n)
-	_, got := sentFrames(d, dataURBs, n, 4)
-	if !bytes.Equal(got[:4*written], frames(1, written)) || !bytes.Equal(got[4*written:], make([]byte, len(got)-4*written)) {
-		t.Errorf("sent other than the frames written, then silence")
-	}
-	ds.mu.Lock()
-	silence := ds.silence
-	ds.mu.Unlock()
-	if want := (len(got) - 4*written) / 4; silence < want {
-		t.Errorf("counted %d frames of silence, want %d at least", silence, want)
-	}
-	playURBs(t, d, n+dataURBs)
-	waitUntil(t, "the frames written played", func() bool { return ds.Delay() == 0 })
+		defer ds.close()
+		// The ring's 80 ms, and a URB's 4 ms more.
+		written := 3840 + 192
+		wrote := make(chan error, 1)
+		go func() { wrote <- ds.Write(frames(1, written)) }()
+		for deadline := time.Now().Add(5 * time.Second); len(wrote) == 0; time.Sleep(100 * time.Microsecond) {
+			if time.Now().After(deadline) {
+				t.Fatal("the write didn't end")
+			}
+			d.play(1)
+		}
+		if err := <-wrote; err != nil {
+			t.Fatal(err)
+		}
+		if got := ds.Delay(); got <= 0 || got > written {
+			t.Errorf("Delay() = %d frames, want what of the %d written isn't played", got, written)
+		}
+		n := dataURBs + written/192 + 3
+		playURBs(t, d, n)
+		_, got := sentFrames(d, dataURBs, n, 4)
+		if !bytes.Equal(got[:4*written], frames(1, written)) || !bytes.Equal(got[4*written:], make([]byte, len(got)-4*written)) {
+			t.Errorf("sent other than the frames written, then silence")
+		}
+		ds.mu.Lock()
+		silence := ds.silence
+		ds.mu.Unlock()
+		if want := (len(got) - 4*written) / 4; silence < want {
+			t.Errorf("counted %d frames of silence, want %d at least", silence, want)
+		}
+		playURBs(t, d, n+dataURBs)
+		waitUntil(t, "the frames written played", func() bool { return ds.Delay() == 0 })
+	})
 }
 
 // TestDACStall fails a write the DAC takes no samples for, as one whose
 // URBs never come back.
 func TestDACStall(t *testing.T) {
-	fastClock(t)
-	defer func(was time.Duration) { stallTime = was }(stallTime)
-	stallTime = 20 * time.Millisecond
-	d := newFakeDAC(dacDescriptors(0x0200, alt16))
-	_, x := held(t, d)
-	ds, _, err := playDAC(x, 48000, 16, false)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer ds.close()
-	if err := ds.Write(make([]byte, 4*48000)); err == nil || errors.Is(err, errDeviceGone) {
-		t.Errorf("a DAC that takes nothing: %v, want a failure", err)
-	}
+	eachKind(t, func(t *testing.T, k dacKind) {
+		fastClock(t)
+		defer func(was time.Duration) { stallTime = was }(stallTime)
+		stallTime = 20 * time.Millisecond
+		d := k.newDAC(k.alt16)
+		_, x := held(t, d)
+		ds, _, err := playDAC(x, 48000, 16, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer ds.close()
+		if err := ds.Write(make([]byte, 4*48000)); err == nil || errors.Is(err, errDeviceGone) {
+			t.Errorf("a DAC that takes nothing: %v, want a failure", err)
+		}
+	})
 }
 
 // TestDACNothingThrough fails the stream once URBs of samples come back
@@ -493,64 +502,68 @@ func TestDACStall(t *testing.T) {
 // themselves are fine, as Linux tells them; and never on scattered losses,
 // one URB in two lost.
 func TestDACNothingThrough(t *testing.T) {
-	fastClock(t)
-	defer func(was time.Duration) { lossTime = was }(lossTime)
-	lossTime = 30 * time.Millisecond
-	for _, c := range []struct {
-		name  string
-		lossy func(int) bool
-		fails bool
-	}{
-		{"all lost", func(int) bool { return true }, true},
-		{"one in two", func(n int) bool { return n%2 == 0 }, false},
-	} {
-		t.Run(c.name, func(t *testing.T) {
-			d := newFakeDAC(dacDescriptors(0x0200, alt16))
-			d.lossy = c.lossy
-			_, x := held(t, d)
-			ds, _, err := playDAC(x, 48000, 16, false)
-			if err != nil {
-				t.Fatal(err)
-			}
-			wrote := make(chan error, 1)
-			go func() { wrote <- ds.Write(make([]byte, 4*48000)) }()
-			stop := make(chan struct{})
-			go d.playing(stop, nil)
-			select {
-			case err := <-wrote:
-				// Scattered losses may have it all played meanwhile.
-				if c.fails && !errors.Is(err, usbfs.EXDEV) || !c.fails && err != nil {
-					t.Errorf("the write: %v", err)
+	eachKind(t, func(t *testing.T, k dacKind) {
+		fastClock(t)
+		defer func(was time.Duration) { lossTime = was }(lossTime)
+		lossTime = 30 * time.Millisecond
+		for _, c := range []struct {
+			name  string
+			lossy func(int) bool
+			fails bool
+		}{
+			{"all lost", func(int) bool { return true }, true},
+			{"one in two", func(n int) bool { return n%2 == 0 }, false},
+		} {
+			t.Run(c.name, func(t *testing.T) {
+				d := k.newDAC(k.alt16)
+				d.lossy = c.lossy
+				_, x := held(t, d)
+				ds, _, err := playDAC(x, 48000, 16, false)
+				if err != nil {
+					t.Fatal(err)
 				}
-			case <-time.After(300 * time.Millisecond):
-				if c.fails {
-					t.Error("the stream played on with nothing through")
+				wrote := make(chan error, 1)
+				go func() { wrote <- ds.Write(make([]byte, 4*48000)) }()
+				stop := make(chan struct{})
+				go d.playing(stop, nil)
+				select {
+				case err := <-wrote:
+					// Scattered losses may have it all played meanwhile.
+					if c.fails && !errors.Is(err, usbfs.EXDEV) || !c.fails && err != nil {
+						t.Errorf("the write: %v", err)
+					}
+				case <-time.After(300 * time.Millisecond):
+					if c.fails {
+						t.Error("the stream played on with nothing through")
+					}
 				}
-			}
-			ds.close()
-			close(stop)
-		})
-	}
+				ds.close()
+				close(stop)
+			})
+		}
+	})
 }
 
 // TestDACUnplugged fails the stream with errDeviceGone as the DAC is
 // unplugged.
 func TestDACUnplugged(t *testing.T) {
-	fastClock(t)
-	d := newFakeDAC(dacDescriptors(0x0200, alt16))
-	_, x := held(t, d)
-	ds, _, err := playDAC(x, 48000, 16, false)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer ds.close()
-	wrote := make(chan error, 1)
-	go func() { wrote <- ds.Write(make([]byte, 4*48000)) }()
-	waitDAC(t, d, "the first URB", func() bool { return len(d.sent) > 0 })
-	d.unplug()
-	if err := <-wrote; !errors.Is(err, errDeviceGone) {
-		t.Errorf("unplugged: %v, want errDeviceGone", err)
-	}
+	eachKind(t, func(t *testing.T, k dacKind) {
+		fastClock(t)
+		d := k.newDAC(k.alt16)
+		_, x := held(t, d)
+		ds, _, err := playDAC(x, 48000, 16, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer ds.close()
+		wrote := make(chan error, 1)
+		go func() { wrote <- ds.Write(make([]byte, 4*48000)) }()
+		waitDAC(t, d, "the first URB", func() bool { return len(d.sent) > 0 })
+		d.unplug()
+		if err := <-wrote; !errors.Is(err, errDeviceGone) {
+			t.Errorf("unplugged: %v, want errDeviceGone", err)
+		}
+	})
 }
 
 // TestDACListed lists the DACs of the USB Audio Classes the driver plays,
@@ -572,103 +585,109 @@ func TestDACListed(t *testing.T) {
 // lets it go after, and at once for a stream that asks for something
 // else.
 func TestDACHolder(t *testing.T) {
-	defer func(was time.Duration) { dacGrace = was }(dacGrace)
-	dacGrace = time.Hour
-	d := newFakeDAC(dacDescriptors(0x0200, alt16))
-	h, x := held(t, d)
-	if _, err := h.take(d.info); !errors.Is(err, ErrExclusiveBusy) {
-		t.Errorf("taken while a stream plays to it: %v, want busy", err)
-	}
-	h.give(x)
-	if y, err := h.take(d.info); err != nil || y != x {
-		t.Errorf("taken again: %p, %v; want the same", y, err)
-	}
-	h.give(x)
-	h.letGo()
-	d.mu.Lock()
-	if d.opens != 1 || d.closes != 1 || !d.buses[0].closed {
-		t.Errorf("opened %d times, closed %d, its bus closed %v; want once each, closed", d.opens, d.closes, d.buses[0].closed)
-	}
-	d.mu.Unlock()
-	dacGrace = time.Millisecond
-	h, x = held(t, d)
-	h.give(x)
-	waitDAC(t, d, "the DAC let go after a while", func() bool { return d.closes == 2 })
+	eachKind(t, func(t *testing.T, k dacKind) {
+		defer func(was time.Duration) { dacGrace = was }(dacGrace)
+		dacGrace = time.Hour
+		d := k.newDAC(k.alt16)
+		h, x := held(t, d)
+		if _, err := h.take(d.info); !errors.Is(err, ErrExclusiveBusy) {
+			t.Errorf("taken while a stream plays to it: %v, want busy", err)
+		}
+		h.give(x)
+		if y, err := h.take(d.info); err != nil || y != x {
+			t.Errorf("taken again: %p, %v; want the same", y, err)
+		}
+		h.give(x)
+		h.letGo()
+		d.mu.Lock()
+		if d.opens != 1 || d.closes != 1 || !d.buses[0].closed {
+			t.Errorf("opened %d times, closed %d, its bus closed %v; want once each, closed", d.opens, d.closes, d.buses[0].closed)
+		}
+		d.mu.Unlock()
+		dacGrace = time.Millisecond
+		h, x = held(t, d)
+		h.give(x)
+		waitDAC(t, d, "the DAC let go after a while", func() bool { return d.closes == 2 })
+	})
 }
 
 // TestDACFocusLost lets the DAC go at once as MixMusic's media session
 // loses the audio focus, as to a call: held for the next stream, at once;
 // with a stream on it, as soon as it stops.
 func TestDACFocusLost(t *testing.T) {
-	defer func(was time.Duration) { dacGrace = was }(dacGrace)
-	dacGrace = time.Hour
-	d := newFakeDAC(dacDescriptors(0x0200, alt16))
-	h, x := held(t, d)
-	h.give(x)
-	d.loseFocus()
-	waitDAC(t, d, "the DAC held let go", func() bool { return d.closes == 1 })
-	x, err := h.take(d.info)
-	if err != nil {
-		t.Fatal(err)
-	}
-	// As the session's callback does, in its goroutine: here at once.
-	h.focusLost()
-	if _, _, closes := d.counts(); closes != 1 {
-		t.Errorf("let go %d times while a stream played, want once, before", closes)
-	}
-	h.give(x)
-	if _, _, closes := d.counts(); closes != 2 {
-		t.Errorf("let go %d times as the stream stopped, want twice", closes)
-	}
+	eachKind(t, func(t *testing.T, k dacKind) {
+		defer func(was time.Duration) { dacGrace = was }(dacGrace)
+		dacGrace = time.Hour
+		d := k.newDAC(k.alt16)
+		h, x := held(t, d)
+		h.give(x)
+		d.loseFocus()
+		waitDAC(t, d, "the DAC held let go", func() bool { return d.closes == 1 })
+		x, err := h.take(d.info)
+		if err != nil {
+			t.Fatal(err)
+		}
+		// As the session's callback does, in its goroutine: here at once.
+		h.focusLost()
+		if _, _, closes := d.counts(); closes != 1 {
+			t.Errorf("let go %d times while a stream played, want once, before", closes)
+		}
+		h.give(x)
+		if _, _, closes := d.counts(); closes != 2 {
+			t.Errorf("let go %d times as the stream stopped, want twice", closes)
+		}
+	})
 }
 
 // TestDACAsks has Android ask the user to allow MixMusic to use a DAC
 // once, until the user answers, and keeps a refusal until the DAC is
 // plugged in again.
 func TestDACAsks(t *testing.T) {
-	d := newFakeDAC(dacDescriptors(0x0200, alt16))
-	d.info.allowed = false
-	d.allowWait = make(chan struct{})
-	h := d.holder()
-	for range 2 {
+	eachKind(t, func(t *testing.T, k dacKind) {
+		d := k.newDAC(k.alt16)
+		d.info.allowed = false
+		d.allowWait = make(chan struct{})
+		h := d.holder()
+		for range 2 {
+			if _, err := h.take(d.info); !errors.Is(err, ErrUSBAsking) {
+				t.Fatalf("not allowed: %v, want ErrUSBAsking", err)
+			}
+		}
+		waitDAC(t, d, "the question", func() bool { return d.asks == 1 })
+		close(d.allowWait)
+		waitDAC(t, d, "the answer", func() bool { return d.info.allowed })
+		if err := waitState(h, d); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := h.take(d.now()); err != nil {
+			t.Errorf("allowed: %v, want taken", err)
+		}
+		if asks, _, _ := d.counts(); asks != 1 {
+			t.Errorf("asked %d times, want once", asks)
+		}
+
+		d = k.newDAC(k.alt16)
+		d.info.allowed, d.allow = false, errNotAllowed
+		h = d.holder()
 		if _, err := h.take(d.info); !errors.Is(err, ErrUSBAsking) {
 			t.Fatalf("not allowed: %v, want ErrUSBAsking", err)
 		}
-	}
-	waitDAC(t, d, "the question", func() bool { return d.asks == 1 })
-	close(d.allowWait)
-	waitDAC(t, d, "the answer", func() bool { return d.info.allowed })
-	if err := waitState(h, d); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := h.take(d.now()); err != nil {
-		t.Errorf("allowed: %v, want taken", err)
-	}
-	if asks, _, _ := d.counts(); asks != 1 {
-		t.Errorf("asked %d times, want once", asks)
-	}
-
-	d = newFakeDAC(dacDescriptors(0x0200, alt16))
-	d.info.allowed, d.allow = false, errNotAllowed
-	h = d.holder()
-	if _, err := h.take(d.info); !errors.Is(err, ErrUSBAsking) {
-		t.Fatalf("not allowed: %v, want ErrUSBAsking", err)
-	}
-	if err := waitState(h, d); !errors.Is(err, ErrUSBRefused) {
-		t.Fatalf("refused: %v", err)
-	}
-	if _, err := h.take(d.info); !errors.Is(err, ErrUSBRefused) {
-		t.Errorf("refused: %v, want ErrUSBRefused", err)
-	}
-	if asks, _, _ := d.counts(); asks != 1 {
-		t.Errorf("asked %d times, want once", asks)
-	}
-	d.plugIn("/dev/bus/usb/001/003", false)
-	h.list()
-	if _, err := h.take(d.now()); !errors.Is(err, ErrUSBAsking) {
-		t.Errorf("plugged in again: %v, want asked again", err)
-	}
-	waitDAC(t, d, "the question again", func() bool { return d.asks == 2 })
+		if err := waitState(h, d); !errors.Is(err, ErrUSBRefused) {
+			t.Fatalf("refused: %v", err)
+		}
+		if _, err := h.take(d.info); !errors.Is(err, ErrUSBRefused) {
+			t.Errorf("refused: %v, want ErrUSBRefused", err)
+		}
+		if asks, _, _ := d.counts(); asks != 1 {
+			t.Errorf("asked %d times, want once", asks)
+		}
+		d.plugIn("/dev/bus/usb/001/003", false)
+		h.list()
+		if _, err := h.take(d.now()); !errors.Is(err, ErrUSBAsking) {
+			t.Errorf("plugged in again: %v, want asked again", err)
+		}
+		waitDAC(t, d, "the question again", func() bool { return d.asks == 2 })
+	})
 }
 
 // TestDACAskFails tells why the driver can't play to a DAC where Android
@@ -676,45 +695,47 @@ func TestDACAsks(t *testing.T) {
 // refusal; and a question stopped meanwhile, by a stream that asks for
 // something else, records no answer.
 func TestDACAskFails(t *testing.T) {
-	d := newFakeDAC(dacDescriptors(0x0200, alt16))
-	d.info.allowed, d.allow = false, errors.New("SecurityException")
-	h := d.holder()
-	if _, err := h.take(d.info); !errors.Is(err, ErrUSBAsking) {
-		t.Fatalf("not allowed: %v, want ErrUSBAsking", err)
-	}
-	if err := waitState(h, d); err == nil || errors.Is(err, ErrUSBRefused) {
-		t.Errorf("Android couldn't ask: %v, want why", err)
-	}
-	if _, err := h.take(d.info); err == nil || errors.Is(err, ErrUSBAsking) {
-		t.Errorf("taken again: %v, want why, not asked again", err)
-	}
+	eachKind(t, func(t *testing.T, k dacKind) {
+		d := k.newDAC(k.alt16)
+		d.info.allowed, d.allow = false, errors.New("SecurityException")
+		h := d.holder()
+		if _, err := h.take(d.info); !errors.Is(err, ErrUSBAsking) {
+			t.Fatalf("not allowed: %v, want ErrUSBAsking", err)
+		}
+		if err := waitState(h, d); err == nil || errors.Is(err, ErrUSBRefused) {
+			t.Errorf("Android couldn't ask: %v, want why", err)
+		}
+		if _, err := h.take(d.info); err == nil || errors.Is(err, ErrUSBAsking) {
+			t.Errorf("taken again: %v, want why, not asked again", err)
+		}
 
-	// A first question, stopped as a stream asks for something else,
-	// whose dialog the user refuses after a second question is asked; the
-	// second's answer is the user's.
-	d = newFakeDAC(dacDescriptors(0x0200, alt16))
-	d.info.allowed = false
-	d.answers = []error{errNotAllowed, nil}
-	d.gates = []chan struct{}{make(chan struct{}), make(chan struct{})}
-	h = d.holder()
-	h.take(d.info)
-	waitDAC(t, d, "the question", func() bool { return d.asks == 1 })
-	h.letGo()
-	h.take(d.info)
-	waitDAC(t, d, "the question again", func() bool { return d.asks == 2 })
-	took := make(chan struct{}, 2)
-	tell := func() { took <- struct{}{} }
-	answered.Store(&tell)
-	defer answered.Store(nil)
-	close(d.gates[0])
-	<-took // the first answer, which counts for nothing
-	if err := h.state(d.info); !errors.Is(err, ErrUSBAsking) {
-		t.Errorf("the first question's refusal: %v, want the second still asked", err)
-	}
-	close(d.gates[1])
-	if err := waitState(h, d); err != nil {
-		t.Errorf("the second question allowed: %v", err)
-	}
+		// A first question, stopped as a stream asks for something else,
+		// whose dialog the user refuses after a second question is asked; the
+		// second's answer is the user's.
+		d = k.newDAC(k.alt16)
+		d.info.allowed = false
+		d.answers = []error{errNotAllowed, nil}
+		d.gates = []chan struct{}{make(chan struct{}), make(chan struct{})}
+		h = d.holder()
+		h.take(d.info)
+		waitDAC(t, d, "the question", func() bool { return d.asks == 1 })
+		h.letGo()
+		h.take(d.info)
+		waitDAC(t, d, "the question again", func() bool { return d.asks == 2 })
+		took := make(chan struct{}, 2)
+		tell := func() { took <- struct{}{} }
+		answered.Store(&tell)
+		defer answered.Store(nil)
+		close(d.gates[0])
+		<-took // the first answer, which counts for nothing
+		if err := h.state(d.info); !errors.Is(err, ErrUSBAsking) {
+			t.Errorf("the first question's refusal: %v, want the second still asked", err)
+		}
+		close(d.gates[1])
+		if err := waitState(h, d); err != nil {
+			t.Errorf("the second question allowed: %v", err)
+		}
+	})
 }
 
 // waitState waits until the holder's state of d is no longer

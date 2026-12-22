@@ -362,13 +362,23 @@
   leaves what the driver asked for until the call returns, doesn't take
   the driver for stalled, and Stop doesn't wait for the thread, whose
   teardown runs once the panel closes; a stream that would open the
-  driver meanwhile plays on the default device with `ErrASIOPanel`.
-  `internal/app/asio.go` opens the panel of the driver chosen beside the
-  windows (`Player.ASIOPanel`), and opens the output again once the panel
-  closed while the default device plays in the driver's place. The tests
-  run a fake driver in the test process (`asio_fake_windows_test.go`),
-  never one of the system's, nor a window: the windows of a panel are
-  the fake's. ASIO is a registered trademark of Steinberg Media
+  driver meanwhile plays on the default device with `ErrASIOPanel`, and
+  one that would open another driver, whose slot the stream that stopped
+  holds until then, with `ASIOPanelHeld`, which names the driver whose
+  panel shows. A `controlPanel` call that hangs with no window looks the
+  same as a modal panel, as nothing tells them apart: the stall check
+  stays off, and the teardown waits, until MixMusic quits. A panel the
+  driver shows on a thread it starts itself, not the apartment's, isn't
+  seen: it is let go of after its two seconds, and with nothing playing
+  the driver is released under it. `internal/app/asio.go` opens the
+  panel of the driver chosen beside the windows (`Player.ASIOPanel`),
+  and opens the output again once a panel closed while the default
+  device plays in place of the driver chosen, that one or another. The
+  tests run a fake driver in the test process
+  (`asio_fake_windows_test.go`), never one of the system's, nor a window
+  on a screen: the windows of a panel are the fake's, and the one test
+  that lists a real window shows it on a desktop of its own, which no
+  screen shows. ASIO is a registered trademark of Steinberg Media
   Technologies GmbH.
 - **`internal/volume`** has the volume's curves, which Settings › Playback
   › Volume chooses between (#383): Natural, each tenth of the slider 6 dB

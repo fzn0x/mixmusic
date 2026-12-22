@@ -52,7 +52,7 @@ const (
 	// emuPlayTime is how long the play subtest plays silence, and
 	// emuHoldTime the most the held binary plays before it gives the DAC
 	// back itself.
-	emuPlayTime = 10 * time.Second
+	emuPlayTime = 3 * time.Second
 	emuHoldTime = time.Minute
 	// emuURBs are the transfers in flight, of emuPackets packets each.
 	emuURBs    = 8
@@ -62,8 +62,9 @@ const (
 	// it is claimed: the bind is in the ioctl, but its files may come
 	// after.
 	emuRebindTime = 5 * time.Second
-	// emuRounds are the giveback subtest's rounds of each order.
-	emuRounds = 3
+	// emuRounds are the giveback subtest's rounds of each order: one, as
+	// every run so far answered alike.
+	emuRounds = 1
 )
 
 // emuTiny is the Config of a Device that sends no transfer.

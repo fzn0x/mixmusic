@@ -44,11 +44,13 @@ fun makeUSB(): USB = UsbHost()
 
 // audioControl and streaming are the subclasses of the audio interfaces
 // that control a function and that carry its audio (AUDIOCONTROL,
-// AUDIOSTREAMING), and protocolV2 the protocol of those of Audio 2.0
-// (IP_VERSION_02_00): UsbConstants names none.
+// AUDIOSTREAMING), and protocolV2 and protocolV3 the protocols of those of
+// Audio 2.0 and 3.0 (IP_VERSION_02_00, IP_VERSION_03_00): UsbConstants
+// names none.
 private const val audioControl = 1
 private const val streaming = 2
 private const val protocolV2 = 0x20
+private const val protocolV3 = 0x30
 
 private class UsbHost : USB {
     override fun devices(): List<DAC> = manager().deviceList.values.mapNotNull(::dacOf).sortedBy { it.path }
@@ -130,22 +132,33 @@ private class UsbHost : USB {
 
 // dacOf is the DAC d is, as Go takes it, or null for a device that plays
 // no audio: one with no audio streaming interface whose isochronous
-// endpoint sends to the device.
+// endpoint sends to the device. Its version is the USB Audio Class of
+// those interfaces, of any of its configurations: 2 where one follows
+// Audio 2.0; else 1 where one follows Audio 1.0, whose protocol is 0, or
+// one of no version, which Linux takes for Audio 1.0's, as QEMU's virtual
+// DAC has; else 3, for Audio 3.0 alone, which the driver doesn't play.
 private fun dacOf(d: UsbDevice): DAC? {
-    var plays = false
-    var version = 1L
+    val versions = mutableSetOf<Long>()
     for (i in 0 until d.interfaceCount) {
         val intf = d.getInterface(i)
         if (intf.interfaceClass != UsbConstants.USB_CLASS_AUDIO || intf.interfaceSubclass != streaming) continue
         for (e in 0 until intf.endpointCount) {
             val ep = intf.getEndpoint(e)
             if (ep.type == UsbConstants.USB_ENDPOINT_XFER_ISOC && ep.direction == UsbConstants.USB_DIR_OUT) {
-                plays = true
-                if (intf.interfaceProtocol == protocolV2) version = 2
+                versions += when (intf.interfaceProtocol) {
+                    protocolV2 -> 2L
+                    protocolV3 -> 3L
+                    else -> 1L
+                }
             }
         }
     }
-    if (!plays) return null
+    val version = when {
+        versions.isEmpty() -> return null
+        2L in versions -> 2L
+        1L in versions -> 1L
+        else -> 3L
+    }
     val name = nameOf(d)
     return DAC(
         id = "usb:$name",
@@ -153,6 +166,8 @@ private fun dacOf(d: UsbDevice): DAC? {
         path = d.deviceName,
         version = version,
         allowed = runCatching { usbManager()?.hasPermission(d) ?: false }.getOrDefault(false),
+        vendor = d.vendorId.toLong(),
+        product = d.productId.toLong(),
     )
 }
 

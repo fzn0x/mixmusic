@@ -1605,6 +1605,7 @@
   "exclusiveServerTrackRate": "{server} partajează {device} cu alte aplicații, așa că MixMusic nu îl poate folosi în exclusivitate, dar redă pe placa sa la frecvența piesei, {rate}. Ca să folosești o placă în exclusivitate, alege unul dintre dispozitivele ei hw: în Dispozitiv de ieșire.",
   "exclusiveTitle": "Mod exclusiv",
   "exclusiveUsbAsking": "Android îți cere să permiți ca MixMusic să folosească {device}. Până o permiți, MixMusic redă prin mixerul Android.",
+  "exclusiveUsbImplicit": "{device} își comunică rata de redare doar prin ceea ce înregistrează, iar propriul driver al MixMusic nu poate încă urmări asta, așa că MixMusic redă prin mixerul Android.",
   "exclusiveUsbRefused": "MixMusic nu a primit permisiunea să folosească {device}, așa că redă prin mixerul Android. Conectează din nou DAC-ul ca să fii întrebat din nou.",
   "explicitBadge": "e",
   "explicitHideDesc": "Melodiile, albumele și videoclipurile marcate explicit nu apar în căutare, pe Acasă, în paginile artiștilor sau în radiouri și nu se redau niciodată. Playlisturile, melodiile apreciate, biblioteca și coada ta le arată estompate.",

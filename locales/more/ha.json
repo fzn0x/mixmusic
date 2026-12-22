@@ -1605,6 +1605,7 @@
   "exclusiveServerTrackRate": "{server} yana raba {device} da sauran manhajoji, don haka MixMusic ba zai iya keɓe shi ba, amma yana kunna katin sautinsa a {rate} na waƙar. Don keɓe katin sauti, zaɓi ɗaya daga cikin naʼurorin hw: nasa a Naʼurar fitar da sauti.",
   "exclusiveTitle": "Yanayin keɓewa",
   "exclusiveUsbAsking": "Android yana tambayarka ka ba MixMusic izinin amfani da {device}. Har sai ka bayar, MixMusic yana kunnawa ta mai gauraya sauti na Android.",
+  "exclusiveUsbImplicit": "{device} yana bayyana saurin kunnawarsa ne kawai ta abin da yake nadi, wanda direban MixMusic na kansa bai iya bi ba tukuna, don haka MixMusic yana kunnawa ta mai gauraya sauti na Android.",
   "exclusiveUsbRefused": "Ba a ba MixMusic izinin amfani da {device} ba, don haka yana kunnawa ta mai gauraya sauti na Android. Sake saka DAC don a sake tambayarka.",
   "explicitBadge": "B",
   "explicitHideDesc": "Waƙoƙi, albam da bidiyon da aka yi wa alamar batsa ba sa fitowa a bincike, a Gida, a shafukan mawaƙa ko a rediyo, kuma ba sa taɓa kunnawa. Jerin waƙoƙinka, waƙoƙin da ka so, ɗakin waƙoƙi da jerin gaba suna lissafa su a dushe.",

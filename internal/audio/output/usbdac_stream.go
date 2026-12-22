@@ -101,26 +101,20 @@ type dacStream struct {
 	least, most                  uint32
 }
 
-// perSecond returns the (micro)frames of a second at speed s.
-func perSecond(s usbaudio.Speed) int {
-	if s == usbaudio.HighSpeed {
-		return 8000
-	}
-	return 1000
-}
-
 // packetsIn returns how many packets of an endpoint of period, in
 // (micro)frames, carry d at speed s: 1 to 128, as usbfs takes.
 func packetsIn(d time.Duration, period int, s usbaudio.Speed) int {
-	n := int(int64(perSecond(s)) * int64(d) / int64(time.Second) / int64(max(period, 1)))
+	n := int(int64(s.Frames()) * int64(d) / int64(time.Second) / int64(max(period, 1)))
 	return min(max(n, 1), 128)
 }
 
 // playDAC starts the driver's stream on x, for a track of bits at rate,
 // as x.choose picks how, and returns it, with how it plays: in URBs of
-// shortTime where short. The DAC's clock is set with its interface in alt
-// setting 0, then its alt setting is chosen; its URBs go once the ring is
-// full first.
+// shortTime where short. On USB Audio Class 2 the DAC's clock is set with
+// its interface in alt setting 0, then its alt setting is chosen; on
+// Class 1 the alt setting is chosen, then its endpoint's rate is set, as
+// the endpoint is there only in it. Its URBs go once the ring is full
+// first.
 func playDAC(x *dacHold, rate, bits int, short bool) (*dacStream, Mode, error) {
 	c, err := x.choose(rate, bits)
 	if err != nil {
@@ -130,8 +124,10 @@ func playDAC(x *dacHold, rate, bits int, short bool) (*dacStream, Mode, error) {
 	if err := x.ctl.SetInterface(iface, 0); err != nil {
 		return nil, Mode{}, usbErr(fmt.Errorf("output: the USB device's interface %d: %w", iface, err))
 	}
-	if err := x.setClock(c); err != nil {
-		return nil, Mode{}, err
+	if c.fn.Version == usbaudio.V2 {
+		if err := x.setClock(c); err != nil {
+			return nil, Mode{}, err
+		}
 	}
 	ep := c.alt.Endpoint
 	each := urbTime
@@ -156,6 +152,13 @@ func playDAC(x *dacHold, rate, bits int, short bool) (*dacStream, Mode, error) {
 		_ = bus.Close()
 		return nil, Mode{}, usbErr(fmt.Errorf("output: alt setting %d of the USB device's interface %d: %w", c.alt.Setting, iface, err))
 	}
+	if c.fn.Version == usbaudio.V1 {
+		if err := x.setEndpointRate(c); err != nil {
+			_ = x.ctl.SetInterface(iface, 0)
+			_ = bus.Close()
+			return nil, Mode{}, err
+		}
+	}
 	frame := 2 * c.format.bytes()
 	d := &dacStream{hold: x, c: c, bus: bus, frame: frame, packets: usbaudio.NewPackets(c.rate, c.alt, x.speed),
 		ring: make([]byte, int(int64(c.rate)*int64(dacAhead)/int64(time.Second))*frame), sent: map[*usbfs.Transfer]int{},
@@ -176,13 +179,19 @@ func playDAC(x *dacHold, rate, bits int, short bool) (*dacStream, Mode, error) {
 		m.Bits = b
 	}
 	dacLog("%s plays %v at %d Hz, alt setting %d of interface %d, %s, packets of %d (micro)frames, %d a URB",
-		x.info.id, c.alt.Sample(), c.rate, c.alt.Setting, iface, syncName(ep.Sync()), ep.Period(), per)
+		x.info.id, c.alt.Sample(), c.rate, c.alt.Setting, iface, syncName(c.alt), ep.Period(), per)
 	return d, m, nil
 }
 
-func syncName(s usbaudio.Sync) string {
-	switch s {
+// syncName names how a's endpoint keeps its rate, as the driver plays it:
+// an asynchronous one with no feedback endpoint at the nominal rate, as an
+// adaptive one.
+func syncName(a usbaudio.Alt) string {
+	switch a.Endpoint.Sync() {
 	case usbaudio.Async:
+		if unfed(a) {
+			return "asynchronous with no feedback, at the nominal rate"
+		}
 		return "asynchronous"
 	case usbaudio.Adaptive:
 		return "adaptive"

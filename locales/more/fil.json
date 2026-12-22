@@ -1605,6 +1605,7 @@
   "exclusiveServerTrackRate": "Ibinabahagi ng {server} ang {device} sa ibang app, kaya hindi ito makukuha nang eksklusibo ng MixMusic, pero tumutugtog ito sa card nito sa {rate} ng track. Para makuha nang eksklusibo ang isang card, pumili ng isa sa mga hw: device nito sa Output device.",
   "exclusiveTitle": "Eksklusibong mode",
   "exclusiveUsbAsking": "Hinihiling ng Android na payagan mo ang MixMusic na gamitin ang {device}. Hangga't hindi mo pinapayagan, tumutugtog ang MixMusic sa pamamagitan ng mixer ng Android.",
+  "exclusiveUsbImplicit": "Sinasabi lang ng {device} ang bilis ng pag-play nito sa pamamagitan ng nire-record nito, na hindi pa nasusundan ng sariling driver ng MixMusic, kaya tumutugtog ang MixMusic sa pamamagitan ng mixer ng Android.",
   "exclusiveUsbRefused": "Hindi pinayagan ang MixMusic na gamitin ang {device}, kaya tumutugtog ito sa pamamagitan ng mixer ng Android. Isaksak muli ang DAC para matanong ka ulit.",
   "explicitBadge": "e",
   "explicitHideDesc": "Ang mga kanta, album at video na may markang explicit ay hindi lumalabas sa paghahanap, sa Home, sa mga page ng artist o sa mga radio, at hindi kailanman pinapatugtog. Inililista sila nang mapusyaw ng mga playlist mo, mga liked na kanta, library at pila.",

@@ -1605,6 +1605,7 @@
   "exclusiveServerTrackRate": "{server} dijeli uređaj {device} s drugim aplikacijama, pa ga MixMusic ne može koristiti isključivo, ali reproducira na njegovoj zvučnoj kartici pri {rate} pjesme. Da biste zvučnu karticu koristili isključivo, odaberite jedan od njezinih uređaja hw: pod „Izlazni uređaj”.",
   "exclusiveTitle": "Isključivi način rada",
   "exclusiveUsbAsking": "Android traži da dopustite MixMusicu korištenje uređaja {device}. Dok to ne učinite, MixMusic reproducira kroz mikser sustava Android.",
+  "exclusiveUsbImplicit": "{device} javlja svoju brzinu reprodukcije samo kroz ono što snima, a to vlastiti upravljački program MixMusica još ne može pratiti, pa MixMusic reproducira kroz mikser sustava Android.",
   "exclusiveUsbRefused": "MixMusic nije dobio dopuštenje za korištenje uređaja {device}, pa reproducira kroz mikser sustava Android. Ponovno priključite DAC kako bi vas Android ponovno pitao.",
   "explicitBadge": "E",
   "explicitHideDesc": "Pjesme, albumi i videozapisi označeni kao eksplicitni ne prikazuju se u pretraživanju, na početnoj stranici, na stranicama izvođača ni u radijima i nikad se ne reproduciraju. Vaši popisi za reprodukciju, pjesme koje vam se sviđaju, biblioteka i red čekanja prikazuju ih zatamnjeno.",

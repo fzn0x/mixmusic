@@ -1607,6 +1607,7 @@
   "exclusiveServerTrackRate": "{server} 与其他应用共用 {device}，因此 MixMusic 无法独占它，但会以曲目的 {rate} 播放其声卡。要独占某块声卡，请在“输出设备”中选择它的某个 hw: 设备。",
   "exclusiveTitle": "独占模式",
   "exclusiveUsbAsking": "Android 正在请你允许 MixMusic 使用 {device}。在你允许之前，MixMusic 通过 Android 混音器播放。",
+  "exclusiveUsbImplicit": "{device} 只通过其录音来告知播放速率，MixMusic 自己的驱动目前还无法跟随，因此通过 Android 混音器播放。",
   "exclusiveUsbRefused": "MixMusic 未获允许使用 {device}，因此通过 Android 混音器播放。重新插入 DAC 后，Android 会再次询问。",
   "explicitBadge": "E",
   "explicitHideDesc": "标记为露骨内容的歌曲、专辑和视频不会出现在搜索、首页、艺人页面或电台中，也不会播放。你的歌单、喜欢的歌曲、音乐库和播放队列仍会列出它们，但会以暗淡显示。",

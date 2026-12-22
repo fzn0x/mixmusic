@@ -1605,6 +1605,7 @@
   "exclusiveServerTrackRate": "{server} e ndan {device} me aplikacione të tjera, ndaj MixMusic nuk mund ta ketë në mënyrë ekskluzive, por e luan kartën e tij me {rate} të pjesës. Që ta keni një kartë në mënyrë ekskluzive, zgjidhni një nga pajisjet e saj hw: te Pajisja e daljes.",
   "exclusiveTitle": "Modaliteti ekskluziv",
   "exclusiveUsbAsking": "Android ju kërkon të lejoni MixMusic të përdorë {device}. Derisa ta lejoni, MixMusic luan përmes mikserit të Android.",
+  "exclusiveUsbImplicit": "{device} e tregon shpejtësinë e luajtjes vetëm përmes asaj që regjistron, të cilën drajveri i vetë MixMusic nuk mund ta ndjekë ende, ndaj MixMusic luan përmes mikserit të Android.",
   "exclusiveUsbRefused": "MixMusic nuk u lejua të përdorë {device}, ndaj luan përmes mikserit të Android. Lidheni sërish DAC-un që Android t’ju pyesë sërish.",
   "explicitBadge": "e",
   "explicitHideDesc": "Këngët, albumet dhe videot e shënuara si të papërshtatshme nuk shfaqen në kërkim, në kryefaqe, në faqet e artistëve ose në radio, dhe nuk luhen kurrë. Listat tuaja të dëgjimit, këngët e pëlqyera, biblioteka dhe radha i shfaqin të zbehta.",

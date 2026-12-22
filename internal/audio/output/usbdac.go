@@ -12,9 +12,10 @@ package output
 //
 // What it does apart from the phone is here, over interfaces of Android's
 // USB host and of usbfs, so that tests run it on every system with a fake
-// DAC: which DACs it plays to, holding one while streams play to it,
-// asking for it, choosing its alt setting, rate and samples, setting its
-// clock, and (usbdac_stream.go) pacing its packets.
+// DAC: which DACs it plays to, of USB Audio Class 1 or 2, holding one
+// while streams play to it, asking for it, choosing its alt setting, rate
+// and samples, setting its clock, or on Class 1 its endpoint's rate, and
+// (usbdac_stream.go) pacing its packets.
 //
 // Where the phone has a bit-perfect format for the DAC, Android's own
 // path (#1198) plays it, and the driver stays out of the way. A DAC the
@@ -52,6 +53,14 @@ var (
 	// USB DAC through MixMusic's own driver: the user didn't allow MixMusic
 	// to use it, since it was plugged in. It plays through Android.
 	ErrUSBRefused = errors.New("output: the user didn't allow MixMusic to use the USB device")
+	// ErrUSBImplicit is why an Exclusive stream on Android doesn't play to
+	// a USB DAC through MixMusic's own driver: the DAC keeps its own clock
+	// and tells its rate only by the frames of each packet it records, as
+	// implicit feedback, which the driver doesn't read yet. It plays
+	// through Android, and plugging the DAC in again changes nothing:
+	// Android doesn't ask for it again until MixMusic restarts, or
+	// Exclusive mode is turned off and on (dacHolder's never).
+	ErrUSBImplicit = errors.New("output: the USB device tells its rate by implicit feedback, which MixMusic's driver doesn't read yet")
 )
 
 // usbBus is the transport of a DAC: usbfs's ioctls on its file
@@ -68,19 +77,28 @@ type usbBus interface {
 // dacInfo is a USB DAC plugged into the phone, as Android's USB host lists
 // it: by its ID, as "usb:" and its product name, its path, another each
 // time it's plugged in, the version of the USB Audio Class it plays by,
-// and whether the user allowed MixMusic to use it since. alias is the ID
-// Android listed it by, as an audio device, "" before it did, which
-// dacHolder remembers.
+// whether the user allowed MixMusic to use it since, and its idVendor and
+// idProduct. alias is the ID Android listed it by, as an audio device, ""
+// before it did, which dacHolder remembers.
 type dacInfo struct {
-	id, name, path string
-	version        int
-	allowed        bool
-	alias          string
+	id, name, path  string
+	version         int
+	allowed         bool
+	alias           string
+	vendor, product int
 }
 
 // key tells d from the DACs plugged in before: another for each time it's
 // plugged in.
 func (d dacInfo) key() string { return d.id + "\x00" + d.path }
+
+// model tells d's model from others, whenever it's plugged in: its ID, its
+// idVendor and idProduct, as two models may share a product name, as "USB
+// Audio", and the USB Audio Class it plays by, as a DAC switched from
+// Class 1 to 2 plays otherwise.
+func (d dacInfo) model() string {
+	return fmt.Sprintf("%s\x00%04x:%04x\x00%d", d.id, d.vendor, d.product, d.version)
+}
 
 // usbHost is Android's USB host, as the driver reaches it: internal/
 // phoneaudio's USB on Android.
@@ -224,7 +242,7 @@ var (
 
 // dacHolder is the DACs MixMusic's own driver plays to: the one it holds,
 // those Android asks the user about, and those it may not play to, until
-// they're plugged in again.
+// they're plugged in again, or at all.
 type dacHolder struct {
 	host usbHost
 
@@ -239,6 +257,13 @@ type dacHolder struct {
 	asking  map[string]*question
 	refused map[string]bool
 	failed  map[string]error
+	// never is why the driver can't play to each model of DAC at all,
+	// whenever it's plugged in, by model, as for a DAC of implicit
+	// feedback or in its configuration of Class 3: Android doesn't ask for
+	// it again, and the driver doesn't claim it, until MixMusic restarts,
+	// or a stream asks for something else, as with Exclusive mode turned
+	// off, after which the user may have it tried again (letGo).
+	never map[string]error
 	// tries are how many times the driver failed to play to each DAC, by
 	// key, since it was plugged in, and retry when it tries again, for why.
 	tries map[string]int
@@ -276,9 +301,9 @@ type dacRetry struct {
 func (e *dacRetry) Error() string { return e.err.Error() }
 func (e *dacRetry) Unwrap() error { return e.err }
 
-// errDACClass is why the driver plays no USB Audio Class but 2, and
-// errDACSpeed why it plays no bus but at full or high speed, which no try
-// again changes.
+// errDACClass is why the driver doesn't play a DAC in its configuration of
+// USB Audio Class 3, and errDACSpeed why it plays no bus but at full or
+// high speed, which no try again changes.
 var (
 	errDACClass = errors.New("output: MixMusic's driver doesn't play the USB device's USB Audio Class yet")
 	errDACSpeed = errors.New("output: MixMusic's driver doesn't play the USB device at its speed yet")
@@ -296,6 +321,7 @@ type question struct{ cancel context.CancelFunc }
 
 func newDACHolder(host usbHost) *dacHolder {
 	h := &dacHolder{host: host, asking: map[string]*question{}, refused: map[string]bool{}, failed: map[string]error{},
+		never: map[string]error{},
 		tries: map[string]int{}, retry: map[string]*dacRetry{}, aliases: map[string]string{}, seen: map[string]time.Time{}}
 	// From the main thread: the claim's lock may wait on a DAC's
 	// requests.
@@ -347,10 +373,8 @@ type dacHold struct {
 	ctl   usbBus
 	dev   *usbaudio.Device
 	speed usbaudio.Speed
-	// config is the configuration the DAC is in; class3 is set where it
-	// has an audio function of USB Audio Class 3.
+	// config is the configuration the DAC is in.
 	config usbaudio.Config
-	class3 bool
 	// ranges are the rates of each of its clock sources, by ID, as their
 	// RANGE told them, once read.
 	ranges map[int][]usbaudio.Range
@@ -359,9 +383,10 @@ type dacHold struct {
 	busy, now bool
 }
 
-// list returns the DACs the driver plays to: those of USB Audio Class 2,
-// which is all it plays so far. It forgets the refusals and failures of
-// the DACs unplugged, which it asks about again once they're back.
+// list returns the DACs the driver plays to: those of USB Audio Class 1 or
+// 2, not one of Class 3 alone. It forgets the refusals and failures of the
+// DACs unplugged, which it asks about again once they're back, but not why
+// it can't play a model at all (never).
 func (h *dacHolder) list() []dacInfo {
 	if h == nil {
 		return nil
@@ -376,7 +401,7 @@ func (h *dacHolder) list() []dacInfo {
 		if _, ok := h.seen[d.key()]; !ok {
 			h.seen[d.key()] = time.Now()
 		}
-		if d.version >= 2 {
+		if d.version == 1 || d.version == 2 {
 			d.alias = h.aliases[d.id]
 			out = append(out, d)
 		}
@@ -443,7 +468,8 @@ func (h *dacHolder) remember(devices []usbDevice) {
 // answers; ErrUSBRefused once the user refused; an error that wraps
 // errDeviceGone where d is unplugged; a *dacRetry while it waits to try d
 // again after a failure (fail); else why the driver can't play to it,
-// until it's plugged in again.
+// until it's plugged in again, or, where it can't play its model at all,
+// until letGo.
 func (h *dacHolder) take(d dacInfo) (*dacHold, error) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
@@ -461,6 +487,8 @@ func (h *dacHolder) take(d dacInfo) (*dacHold, error) {
 		h.letGoHeld()
 	}
 	switch {
+	case h.never[d.model()] != nil:
+		return nil, h.never[d.model()]
 	case h.refused[key]:
 		return nil, ErrUSBRefused
 	case h.failed[key] != nil:
@@ -482,7 +510,7 @@ func (h *dacHolder) take(d dacInfo) (*dacHold, error) {
 	case errors.Is(err, errDeviceGone):
 		return nil, err
 	case err != nil:
-		return nil, h.failKey(key, fmt.Errorf("output: the USB device didn't open: %w", err))
+		return nil, h.failKey(d, fmt.Errorf("output: the USB device didn't open: %w", err))
 	}
 	x, err := readHold(d, link)
 	if err != nil {
@@ -490,7 +518,7 @@ func (h *dacHolder) take(d dacInfo) (*dacHold, error) {
 		if errors.Is(err, errDeviceGone) {
 			return nil, err
 		}
-		return nil, h.failKey(key, err)
+		return nil, h.failKey(d, err)
 	}
 	x.busy = true
 	h.held = x
@@ -549,6 +577,8 @@ func (h *dacHolder) state(d dacInfo) error {
 	switch {
 	case h.held != nil && h.held.info.key() == key:
 		return nil
+	case h.never[d.model()] != nil:
+		return h.never[d.model()]
 	case h.refused[key]:
 		return ErrUSBRefused
 	case h.failed[key] != nil:
@@ -573,25 +603,32 @@ func (h *dacHolder) fail(x *dacHold, err error) error {
 		h.stopTimer()
 		h.letGoHeld()
 	}
-	return h.failKey(x.info.key(), err)
+	return h.failKey(x.info, err)
 }
 
-// failKey records that the driver failed to play to the DAC of key for
-// err, and returns why it doesn't now: a *dacRetry, to try it again after
-// the next of retryWaits, or err once it failed after them all, or for
-// good, as for no format it plays. Its caller holds mu.
-func (h *dacHolder) failKey(key string, err error) error {
+// failKey records that the driver failed to play to the DAC d for err,
+// and returns why it doesn't now: a *dacRetry, to try it again after the
+// next of retryWaits, or err once it failed after them all, or for good,
+// as for no format it plays, until it's plugged in again. Where no plug-in
+// changes it, as for implicit feedback or a configuration of Class 3, it
+// keeps err for d's model, until letGo. Its caller holds mu.
+func (h *dacHolder) failKey(d dacInfo, err error) error {
+	key := d.key()
 	n := h.tries[key]
 	h.tries[key] = n + 1
-	if n >= len(retryWaits) || errors.Is(err, ErrExclusiveFormat) || errors.Is(err, errDACClass) || errors.Is(err, errDACSpeed) {
-		id, _, _ := strings.Cut(key, "\x00")
-		dacLog("plays to %s no more until it's plugged in again: %v", id, err)
+	switch {
+	case errors.Is(err, ErrUSBImplicit), errors.Is(err, errDACClass):
+		dacLog("plays to %s no more: %v", d.id, err)
+		delete(h.retry, key)
+		h.never[d.model()] = err
+		return err
+	case n >= len(retryWaits), errors.Is(err, ErrExclusiveFormat), errors.Is(err, errDACSpeed):
+		dacLog("plays to %s no more until it's plugged in again: %v", d.id, err)
 		delete(h.retry, key)
 		h.failed[key] = err
 		return err
 	}
-	id, _, _ := strings.Cut(key, "\x00")
-	dacLog("tries %s again in %v: %v", id, retryWaits[n], err)
+	dacLog("tries %s again in %v: %v", d.id, retryWaits[n], err)
 	h.retry[key] = &dacRetry{at: time.Now().Add(retryWaits[n]), err: err}
 	return h.retry[key]
 }
@@ -666,9 +703,11 @@ func (h *dacHolder) drop(x *dacHold) {
 }
 
 // letGo lets the DAC held go, unless a stream plays to it, stops waiting
-// for answers, and forgets the refusals and failures: a stream asks for
-// something else, as with Exclusive mode off, and one that asks for the
-// DAC afterwards asks for it again.
+// for answers, and forgets the refusals and failures, and why it can't
+// play a model at all: a stream asks for something else, as with Exclusive
+// mode off, and one that asks for the DAC afterwards asks for it again, and
+// tries it again. Turning Exclusive mode off and on so is how the user has
+// a DAC tried again that MixMusic's driver gave up on for its model.
 func (h *dacHolder) letGo() {
 	if h == nil {
 		return
@@ -681,6 +720,7 @@ func (h *dacHolder) letGo() {
 	}
 	clear(h.refused)
 	clear(h.failed)
+	clear(h.never)
 	clear(h.tries)
 	clear(h.retry)
 	if h.held != nil && !h.held.busy {
@@ -722,10 +762,16 @@ const controlTimeout = time.Second
 // device, or else, for a request from it, room for s.Length bytes, which
 // it returns as the device answered.
 func control(bus usbBus, s usbaudio.Setup, data []byte) ([]byte, error) {
+	return controlWithin(bus, s, data, controlTimeout)
+}
+
+// controlWithin makes the control request s on bus, as control does,
+// waiting for its answer for wait at most.
+func controlWithin(bus usbBus, s usbaudio.Setup, data []byte, wait time.Duration) ([]byte, error) {
 	if data == nil {
 		data = make([]byte, s.Length)
 	}
-	n, err := bus.Control(s.RequestType, s.Request, s.Value, s.Index, data, controlTimeout)
+	n, err := bus.Control(s.RequestType, s.Request, s.Value, s.Index, data, wait)
 	if err != nil {
 		return nil, err
 	}
@@ -763,7 +809,6 @@ func readHold(d dacInfo, link dacLink) (*dacHold, error) {
 		return nil, usbErr(err)
 	}
 	x.config = activeConfig(ctl, dev)
-	x.class3 = class3(raw, x.config.Value)
 	dacLog("opened %s, %04x:%04x, at %v, in configuration %d", d.id, dev.Vendor, dev.Product, usbfs.Speed(x.speed),
 		x.config.Value)
 	return x, nil
@@ -820,35 +865,6 @@ func activeConfig(bus usbBus, d *usbaudio.Device) usbaudio.Config {
 	return d.Configs[0]
 }
 
-// class3 reports whether the configuration of value among raw, a
-// device's descriptors, has an audio function of USB Audio Class 3: an
-// AudioControl interface of its protocol (IP_VERSION_03_00), which
-// usbaudio doesn't read. Linux puts a DAC that has one in it, as one
-// with a configuration of Class 2 and two of Class 3.
-func class3(raw []byte, value int) bool {
-	in := false
-	for at := 0; at+2 <= len(raw); {
-		n := int(raw[at])
-		if n < 2 || at+n > len(raw) {
-			break
-		}
-		switch d := raw[at : at+n]; {
-		case d[1] == typeConfiguration && n >= 9:
-			in = int(d[5]) == value
-		case d[1] == typeInterface && n >= 9 && in && d[5] == 1 && d[6] == 1 && d[7] == 0x30:
-			return true
-		}
-		at += n
-	}
-	return false
-}
-
-// The descriptors class3 reads (USB 2.0 table 9-5).
-const (
-	typeConfiguration = 0x02
-	typeInterface     = 0x04
-)
-
 // sampleOf returns the samples of usbaudio that f is, or NoSample.
 func sampleOf(f sampleFormat) usbaudio.Sample {
 	switch f {
@@ -867,9 +883,10 @@ func sampleOf(f sampleFormat) usbaudio.Sample {
 }
 
 // dacChoice is how the driver plays to a DAC: the stream and alt setting
-// of its function fn, in samples of format, at rate, of the clock source
-// src, which the clock selector sel, where a request sets one, picks at
-// pin, from 1.
+// of its function fn, in samples of format, at rate; on USB Audio Class 2,
+// of the clock source src, which the clock selector sel, where a request
+// sets one, picks at pin, from 1. On Class 1 there are none: the alt
+// setting's endpoint takes the rate.
 type dacChoice struct {
 	fn       usbaudio.Function
 	stream   usbaudio.Stream
@@ -884,89 +901,149 @@ type dacChoice struct {
 // output's choose has it on computers, at the first of exclusiveRates the
 // DAC takes, in the first of formatsFor(bits) it takes at it, in stereo,
 // in the lowest alt setting of the first stream that plays it, as
-// usbaudio's AltFor finds it. A clock's rates are its RANGE's, read once.
-// It returns ErrExclusiveFormat where the DAC takes none, and an error
-// where its audio function isn't of USB Audio Class 2.
+// usbaudio's AltFor finds it: of USB Audio Class 2, at a rate of its
+// clock's, which its RANGE tells, read once; of Class 1, at one of the
+// rates the alt setting lists. At a rate, among the alt settings that hold
+// the track's bits (holdsTrack), one that keeps the DAC's own rate, by its
+// feedback or as the DAC follows the host, wins in any format over an
+// asynchronous one with no feedback endpoint, which AltFor takes last,
+// played at the nominal rate (unfed), as 24 bits in 3 bytes with feedback
+// over 24 in 4 without; then so among those that don't, as 16 bits for a
+// track of 24, which the nominal rate's few clicks don't outweigh.
+// Where the DAC takes none, it returns ErrUSBImplicit for a DAC whose alt
+// settings tell their rate by implicit feedback, which AltFor never takes
+// (toldImplicitly), else ErrExclusiveFormat; and an error where it is in
+// its configuration of Class 3.
 func (x *dacHold) choose(rate, bits int) (dacChoice, error) {
 	if x.speed != usbaudio.FullSpeed && x.speed != usbaudio.HighSpeed {
 		return dacChoice{}, fmt.Errorf("%w: it runs at %v", errDACSpeed, usbfs.Speed(x.speed))
 	}
 	var fns []usbaudio.Function
-	v1 := false
 	for _, fn := range x.config.Functions {
-		switch {
-		case fn.Version != usbaudio.V2:
-			v1 = true
-		case len(fn.Playback()) > 0:
+		if len(fn.Playback()) > 0 {
 			fns = append(fns, fn)
 		}
 	}
 	switch {
-	case len(fns) == 0 && x.class3:
+	case len(fns) == 0 && x.config.Class3:
 		return dacChoice{}, fmt.Errorf("%w: it is in its configuration of Class 3", errDACClass)
-	case len(fns) == 0 && v1:
-		return dacChoice{}, fmt.Errorf("%w: it plays by Class 1", errDACClass)
 	case len(fns) == 0:
 		return dacChoice{}, ErrExclusiveFormat
 	}
-	var got dacChoice
-	_, _, ok := choose(rate, formatsFor(bits), func(f sampleFormat, r int) bool {
-		sample := sampleOf(f)
+	// playable is a stream of fn that may play a rate: on Class 2, by the
+	// clock source src, of the rates clock, which the selector sel picks
+	// at pin.
+	type playable struct {
+		fn            usbaudio.Function
+		st            usbaudio.Stream
+		clock         []usbaudio.Range
+		src, sel, pin int
+	}
+	formats := formatsFor(bits)
+	for _, r := range exclusiveRates(rate) {
+		var at []playable
 		for _, fn := range fns {
 			for _, st := range fn.Playback() {
-				st = nominalAsync(fn, st)
-				src, sel, pin := x.sourceFor(fn, st, r)
-				if src == 0 {
-					continue
+				p := playable{fn: fn, st: fitPackets(st, x.speed)}
+				if fn.Version == usbaudio.V2 {
+					if p.src, p.sel, p.pin = x.sourceFor(fn, st, r); p.src == 0 {
+						continue
+					}
+					p.clock = x.ranges[p.src]
 				}
-				if a, ok := st.AltFor(sample, 2, r, x.ranges[src], x.speed); ok {
-					got = dacChoice{fn: fn, stream: st, alt: a, format: f, rate: r, src: src, sel: sel, pin: pin}
-					return true
+				at = append(at, p)
+			}
+		}
+		for _, holding := range []bool{true, false} {
+			for _, nominal := range []bool{false, true} {
+				for _, f := range formats {
+					for _, p := range at {
+						a, ok := p.st.AltFor(sampleOf(f), 2, r, p.clock, x.speed)
+						if ok && holdsTrack(f, a, bits) == holding && (nominal || !unfed(a)) {
+							return dacChoice{fn: p.fn, stream: p.st, alt: a, format: f, rate: r, src: p.src, sel: p.sel, pin: p.pin}, nil
+						}
+					}
 				}
 			}
 		}
-		return false
-	})
-	if !ok {
-		return dacChoice{}, ErrExclusiveFormat
 	}
-	return got, nil
+	if toldImplicitly(fns) {
+		return dacChoice{}, ErrUSBImplicit
+	}
+	return dacChoice{}, ErrExclusiveFormat
 }
 
-// nominalAsync returns st, a stream of fn, with each asynchronous alt
-// setting that has no feedback endpoint taken for an adaptive one, which
-// plays at the nominal rate, as Linux plays them, and usbaudio's AltFor
-// refuses them as they are: a DAC of a few frames more or fewer a second
-// than the nominal rate may click now and then, where it played nothing.
-// It leaves st as it is where fn has a capture endpoint that may tell
-// the rate, as implicit feedback does, which the driver doesn't read yet:
-// such a DAC may click often, or play nothing while it captures nothing.
-func nominalAsync(fn usbaudio.Function, st usbaudio.Stream) usbaudio.Stream {
-	if toldByCapture(fn) {
+// toldImplicitly reports whether each alt setting of fns that plays stereo
+// in samples the driver packs tells its rate by implicit feedback, as no
+// other could play then, whatever the rate: where another is there, the
+// driver failed to play it for another reason, as a clock that didn't
+// answer, which a replug may change.
+func toldImplicitly(fns []usbaudio.Function) bool {
+	implicit := false
+	for _, fn := range fns {
+		for _, st := range fn.Playback() {
+			for _, a := range st.Alts {
+				switch {
+				case a.Channels != 2 || a.Sample() == usbaudio.NoSample:
+				case !a.Implicit:
+					return false
+				default:
+					implicit = true
+				}
+			}
+		}
+	}
+	return implicit
+}
+
+// holdsBits reports whether samples of f hold a track's of bits, 0 for
+// floats or none known, as Track info tells it: integers hold integers of
+// as many bits or fewer, and floats hold integers of 24 bits or fewer, and
+// floats.
+func holdsBits(f sampleFormat, bits int) bool {
+	if f.float {
+		return bits <= 24
+	}
+	return bits > 0 && bits <= f.bits
+}
+
+// holdsTrack reports whether the alt setting a, in samples of f, holds a
+// track's of bits: f does, and a's bits do, where it tells them, as one of
+// 16 bits in 4 bytes, which plays in f of 24 bits in 4, doesn't hold a
+// track of 24, and Track info says it rounds it.
+func holdsTrack(f sampleFormat, a usbaudio.Alt, bits int) bool {
+	return holdsBits(f, bits) && (f.float || a.Bits == 0 || a.Bits >= bits)
+}
+
+// unfed reports whether a plays asynchronously with no feedback endpoint:
+// at the nominal rate, as Linux plays it, as nothing tells the DAC's own,
+// so that it may click now and then as the two drift apart.
+func unfed(a usbaudio.Alt) bool {
+	return a.Endpoint.Sync() == usbaudio.Async && a.Feedback == nil
+}
+
+// fullSpeedMost is the most bytes a packet of an isochronous endpoint
+// holds at full speed (USB 2.0 5.6.3): Linux cuts a wMaxPacketSize larger
+// to it as it reads the descriptors, and refuses a URB whose packets are
+// larger.
+const fullSpeedMost = 1023
+
+// fitPackets returns st with no alt setting's packets larger than a packet
+// holds at speed: 1,023 bytes at full speed, where a descriptor may say
+// more. A format whose frames need more at a rate then doesn't play at it,
+// as 24 bits in 4 bytes at 176.4 kHz in stereo, 1,416 bytes a millisecond.
+func fitPackets(st usbaudio.Stream, speed usbaudio.Speed) usbaudio.Stream {
+	if speed != usbaudio.FullSpeed {
 		return st
 	}
 	alts := slices.Clone(st.Alts)
-	for i, a := range alts {
-		if e := a.Endpoint; e.Sync() == usbaudio.Async && e.Usage() == usbaudio.Data && a.Feedback == nil {
-			alts[i].Endpoint.Attributes = e.Attributes&^0x0C | byte(usbaudio.Adaptive)<<2
+	for i := range alts {
+		if e := &alts[i].Endpoint; e.Bytes(speed) > fullSpeedMost {
+			e.MaxPacket = fullSpeedMost
 		}
 	}
 	st.Alts = alts
 	return st
-}
-
-// toldByCapture reports whether fn has a capture endpoint that may tell
-// the rate of its playback: one of implicit feedback, or an asynchronous
-// one, which some DACs use so.
-func toldByCapture(fn usbaudio.Function) bool {
-	for _, st := range fn.Streams {
-		for _, a := range st.Alts {
-			if e := a.Endpoint; e.In() && (e.Usage() == usbaudio.ImplicitFeedback || e.Sync() == usbaudio.Async) {
-				return true
-			}
-		}
-	}
-	return false
 }
 
 // sourceFor returns the clock source of fn the stream st plays at rate
@@ -1097,4 +1174,43 @@ func (x *dacHold) setClock(c dacChoice) error {
 			return fmt.Errorf("output: the USB device's clock isn't valid at %d Hz", c.rate)
 		}
 	}
+}
+
+// altSettle is how long a DAC of USB Audio Class 1 has in its streaming
+// alt setting before its rate is set, which cheap dongles need, as Linux's
+// quirks have it for some: 50 ms. rateReadTimeout is how long the driver
+// waits for such a DAC to tell the rate set back, which many can't: a DAC
+// answers in a few milliseconds, and one that never does would hold the
+// stream's start for controlTimeout. Tests shorten altSettle.
+var altSettle = 50 * time.Millisecond
+
+const rateReadTimeout = 200 * time.Millisecond
+
+// setEndpointRate sets the rate of c on a DAC of USB Audio Class 1, whose
+// data endpoint takes it, where it does (RateControl): with its alt setting
+// chosen, after altSettle, as the endpoint is there only then. It reads
+// the rate back, and logs it where it differs, as a DAC may tell it wrong,
+// or where the DAC can't tell it, as many can't: neither fails.
+func (x *dacHold) setEndpointRate(c dacChoice) error {
+	time.Sleep(altSettle)
+	if !c.alt.RateControl {
+		return nil
+	}
+	ep := c.alt.Endpoint.Address
+	s, data := usbaudio.SetEndpointRate(ep, c.rate)
+	if _, err := control(x.ctl, s, data); err != nil {
+		return usbErr(fmt.Errorf("output: the USB device's rate of %d Hz: %w", c.rate, err))
+	}
+	b, err := controlWithin(x.ctl, usbaudio.EndpointRate(ep), nil, rateReadTimeout)
+	r := 0
+	if err == nil {
+		r, err = usbaudio.ParseRate(b)
+	}
+	switch {
+	case err != nil:
+		dacLog("%s: endpoint %#x doesn't tell its rate back: %v", x.info.id, ep, err)
+	case r != c.rate:
+		dacLog("%s: endpoint %#x reads %d Hz back, set to %d", x.info.id, ep, r, c.rate)
+	}
+	return nil
 }

@@ -1605,6 +1605,7 @@
   "exclusiveServerTrackRate": "{server} zdieľa {device} s inými aplikáciami, takže MixMusic ho nemôže používať výhradne, ale prehráva na svojej karte na {rate} ako skladba. Ak chcete používať kartu výhradne, vyberte jedno z jej zariadení hw: v položke Výstupné zariadenie.",
   "exclusiveTitle": "Výhradný režim",
   "exclusiveUsbAsking": "Android vás žiada, aby ste povolili MixMusic používať {device}. Kým to neurobíte, MixMusic prehráva cez mixér Androidu.",
+  "exclusiveUsbImplicit": "{device} oznamuje svoju rýchlosť prehrávania len cez to, čo nahráva, a to vlastný ovládač MixMusic zatiaľ nevie sledovať, takže MixMusic prehráva cez mixér Androidu.",
   "exclusiveUsbRefused": "MixMusic nedostal povolenie používať {device}, takže prehráva cez mixér Androidu. Pripojte DAC znova a Android sa opýta znova.",
   "explicitBadge": "e",
   "explicitHideDesc": "Skladby, albumy a videá označené ako explicitné sa nezobrazujú vo vyhľadávaní, na domovskej stránke, na stránkach interpretov ani v rádiách a nikdy sa neprehrajú. Vaše zoznamy skladieb, obľúbené skladby, knižnica a poradie ich uvádzajú stlmené.",

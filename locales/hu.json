@@ -1605,6 +1605,7 @@
   "exclusiveServerTrackRate": "A(z) {server} megosztja a(z) {device} eszközt más alkalmazásokkal, ezért a MixMusic nem használhatja kizárólagosan, de a hangkártyáján a szám {rate} mintavételezésével játszik. Ha egy hangkártyát kizárólagosan szeretne használni, válassza a hw: eszközei egyikét a Kimeneti eszköz alatt.",
   "exclusiveTitle": "Kizárólagos mód",
   "exclusiveUsbAsking": "Az Android megkérdezi, engedélyezi-e, hogy a MixMusic használja ezt: {device}. Amíg nem engedélyezi, a MixMusic az Android keverőjén át játszik.",
+  "exclusiveUsbImplicit": "{device} csak a felvett hangján keresztül jelzi a lejátszási ütemét, amelyet a MixMusic saját illesztőprogramja még nem tud követni, ezért a MixMusic az Android keverőjén át játszik.",
   "exclusiveUsbRefused": "A MixMusic nem kapott engedélyt ennek használatára: {device}, ezért az Android keverőjén át játszik. Csatlakoztassa újra a DAC-ot, hogy az Android újra rákérdezzen.",
   "explicitBadge": "E",
   "explicitHideDesc": "Az explicitnek jelölt dalok, albumok és videók nem jelennek meg a keresésben, a kezdőlapon, az előadók oldalain és a rádiókban, és soha nem szólnak. A lejátszási listák, a kedvelt dalok, a könyvtár és a lejátszási sor halványítva felsorolja őket.",

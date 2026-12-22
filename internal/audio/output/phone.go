@@ -386,7 +386,9 @@ func (s *phoneStream) openDevice(d usbDevice) error {
 // Android asks the user to allow MixMusic to use d, ErrUSBRefused once the
 // user didn't, an error that wraps errDeviceGone once it's unplugged, a
 // *dacRetry while the driver waits to try it again after a failure, or
-// why it failed for good, until d is plugged in again.
+// why it failed for good, until d is plugged in again, or, where the
+// driver can't play its model at all, until a stream asks for something
+// else, as with Exclusive mode turned off.
 func (s *phoneStream) openDAC(d dacInfo) error {
 	h, err := s.dacs.take(d)
 	if err != nil {

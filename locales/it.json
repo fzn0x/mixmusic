@@ -1605,6 +1605,7 @@
   "exclusiveServerTrackRate": "{server} condivide {device} con altre app, quindi MixMusic non può averlo in esclusiva, ma riproduce sulla sua scheda ai {rate} del brano. Per avere una scheda in esclusiva, scegli uno dei suoi dispositivi hw: in Dispositivo di uscita.",
   "exclusiveTitle": "Modalità esclusiva",
   "exclusiveUsbAsking": "Android ti chiede di consentire a MixMusic di usare {device}. Finché non lo consenti, MixMusic riproduce tramite il mixer di Android.",
+  "exclusiveUsbImplicit": "{device} comunica la sua frequenza di riproduzione solo attraverso ciò che registra, cosa che il driver proprio di MixMusic non sa ancora seguire, quindi MixMusic riproduce tramite il mixer di Android.",
   "exclusiveUsbRefused": "MixMusic non ha avuto il permesso di usare {device}, quindi riproduce tramite il mixer di Android. Ricollega il DAC perché te lo chieda di nuovo.",
   "explicitBadge": "E",
   "explicitHideDesc": "I brani, gli album e i video contrassegnati come espliciti non compaiono nella ricerca, nella home, nelle pagine degli artisti né nelle radio, e non vengono mai riprodotti. Le tue playlist, i brani che ti piacciono, la libreria e la coda li mostrano attenuati.",

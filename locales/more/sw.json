@@ -1605,6 +1605,7 @@
   "exclusiveServerTrackRate": "{server} inashiriki {device} na programu zingine, kwa hivyo MixMusic haiwezi kukimiliki peke yake, lakini inacheza kadi yake kwa {rate} ya wimbo. Ili kumiliki kadi peke yake, chagua kimoja cha vifaa vyake vya hw: katika Kifaa cha kutoa sauti.",
   "exclusiveTitle": "Hali ya kipekee",
   "exclusiveUsbAsking": "Android inakuomba uruhusu MixMusic itumie {device}. Hadi utakaporuhusu, MixMusic inacheza kupitia kichanganyaji cha Android.",
+  "exclusiveUsbImplicit": "{device} hueleza kasi yake ya kucheza kupitia kile inachorekodi tu, jambo ambalo kiendeshi cha MixMusic chenyewe bado hakiwezi kufuata, kwa hivyo MixMusic inacheza kupitia kichanganyaji cha Android.",
   "exclusiveUsbRefused": "MixMusic haikuruhusiwa kutumia {device}, kwa hivyo inacheza kupitia kichanganyaji cha Android. Chomeka DAC tena ili Android iulize tena.",
   "explicitBadge": "e",
   "explicitHideDesc": "Nyimbo, albamu na video zilizowekwa alama ya maudhui ya watu wazima hazionekani katika utafutaji, kwenye Mwanzo, kwenye kurasa za wasanii au katika redio, na hazichezwi kamwe. Orodha zako za kucheza, nyimbo ulizopenda, maktaba na foleni huziorodhesha zikiwa zimefifia.",

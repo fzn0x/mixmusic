@@ -1605,6 +1605,7 @@
   "exclusiveServerTrackRate": "{server} deler {device} med andre apps, så MixMusic kan ikke have den eksklusivt, men afspiller på dens lydkort ved nummerets {rate}. Hvis du vil have et lydkort eksklusivt, skal du vælge en af dets hw:-enheder under “Lydudgang”.",
   "exclusiveTitle": "Eksklusiv tilstand",
   "exclusiveUsbAsking": "Android beder dig om at tillade, at MixMusic bruger {device}. Indtil du gør det, afspiller MixMusic gennem Androids mixer.",
+  "exclusiveUsbImplicit": "{device} oplyser kun sin afspilningshastighed gennem det, den optager, hvilket MixMusics egen driver endnu ikke kan følge, så MixMusic afspiller gennem Androids mixer.",
   "exclusiveUsbRefused": "MixMusic fik ikke tilladelse til at bruge {device}, så den afspiller gennem Androids mixer. Tilslut DAC'en igen for at blive spurgt igen.",
   "explicitBadge": "e",
   "explicitHideDesc": "Sange, album og videoer, der er markeret som eksplicitte, vises ikke i søgningen, på startsiden, på kunstneres sider eller i radioer og afspilles aldrig. Dine afspilningslister, likede sange, bibliotek og kø viser dem nedtonet.",

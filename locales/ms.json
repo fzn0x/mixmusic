@@ -1605,6 +1605,7 @@
   "exclusiveServerTrackRate": "{server} berkongsi {device} dengan apl lain, jadi MixMusic tidak boleh menggunakannya secara eksklusif, tetapi memainkan kadnya pada {rate} trek. Untuk menggunakan kad secara eksklusif, pilih salah satu peranti hw: miliknya dalam Peranti output.",
   "exclusiveTitle": "Mod eksklusif",
   "exclusiveUsbAsking": "Android meminta anda membenarkan MixMusic menggunakan {device}. Sehingga anda membenarkannya, MixMusic bermain melalui pengadun Android.",
+  "exclusiveUsbImplicit": "{device} hanya memberitahu kadar mainnya melalui apa yang dirakamnya, yang belum dapat diikuti oleh pemacu MixMusic sendiri, jadi MixMusic bermain melalui pengadun Android.",
   "exclusiveUsbRefused": "MixMusic tidak dibenarkan menggunakan {device}, jadi ia bermain melalui pengadun Android. Pasangkan DAC semula untuk ditanya sekali lagi.",
   "explicitBadge": "E",
   "explicitHideDesc": "Lagu, album dan video yang ditandai eksplisit tidak muncul dalam carian, di Laman Utama, pada halaman artis atau dalam radio, dan tidak pernah dimainkan. Senarai main, lagu disukai, pustaka dan giliran anda menyenaraikannya dalam keadaan malap.",

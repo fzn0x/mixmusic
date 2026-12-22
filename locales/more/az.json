@@ -1605,6 +1605,7 @@
   "exclusiveServerTrackRate": "{server} {device} cihazını digər tətbiqlərlə bölüşür, ona görə MixMusic onu eksklüziv tuta bilmir, lakin kartını trekin {rate} tezliyi ilə oxudur. Kartı eksklüziv tutmaq üçün “Çıxış cihazı” bölməsində onun hw: cihazlarından birini seçin.",
   "exclusiveTitle": "Eksklüziv rejim",
   "exclusiveUsbAsking": "Android sizdən MixMusic'in {device} cihazını istifadə etməsinə icazə verməyinizi istəyir. Siz icazə verənədək MixMusic Android mikseri vasitəsilə oxudur.",
+  "exclusiveUsbImplicit": "{device} oxutma sürətini yalnız yazdığı səs vasitəsilə bildirir, MixMusic'in öz drayveri isə bunu hələ izləyə bilmir, ona görə MixMusic Android mikseri vasitəsilə oxudur.",
   "exclusiveUsbRefused": "MixMusic'ə {device} cihazını istifadə etməyə icazə verilmədi, ona görə o, Android mikseri vasitəsilə oxudur. Yenidən soruşulması üçün DAC cihazını yenidən qoşun.",
   "explicitBadge": "e",
   "explicitHideDesc": "Açıq-saçıq kimi işarələnmiş mahnılar, albomlar və videolar axtarışda, Ana səhifədə, ifaçı səhifələrində və radiolarda göstərilmir və heç vaxt oxunmur. Pleylistləriniz, bəyənilən mahnılarınız, kitabxananız və növbəniz onları solğun göstərir.",

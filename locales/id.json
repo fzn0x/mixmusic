@@ -1605,6 +1605,7 @@
   "exclusiveServerTrackRate": "{server} berbagi {device} dengan aplikasi lain, jadi MixMusic tidak bisa memakainya secara eksklusif, tetapi memutar kartunya pada {rate} milik lagu. Untuk memakai kartu secara eksklusif, pilih salah satu perangkat hw: miliknya di Perangkat output.",
   "exclusiveTitle": "Mode eksklusif",
   "exclusiveUsbAsking": "Android meminta Anda mengizinkan MixMusic memakai {device}. Sampai Anda mengizinkannya, MixMusic memutar melalui mixer Android.",
+  "exclusiveUsbImplicit": "{device} hanya memberi tahu laju pemutarannya melalui apa yang direkamnya, yang belum bisa diikuti driver MixMusic sendiri, jadi MixMusic memutar melalui mixer Android.",
   "exclusiveUsbRefused": "MixMusic tidak diizinkan memakai {device}, jadi MixMusic memutar melalui mixer Android. Colokkan lagi DAC-nya agar ditanya lagi.",
   "explicitBadge": "e",
   "explicitHideDesc": "Lagu, album, dan video yang ditandai eksplisit tidak tampil di pencarian, beranda, halaman artis, atau radio, dan tidak pernah diputar. Playlist, lagu yang disukai, pustaka, dan antrean Anda menampilkannya dengan redup.",

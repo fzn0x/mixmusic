@@ -116,6 +116,8 @@ func onPhoneWithDiscord(t *testing.T, f *fakePhoneDiscord) {
 		onPhone, newPhoneDiscord, phoneDiscordBuilt, phoneNow, phoneEvery = wasPhone, wasNew, wasBuilt, wasNow, wasEvery
 	})
 	phoneEvery = 0
+	phoneDiscordMissing.Store(false)
+	t.Cleanup(func() { phoneDiscordMissing.Store(false) })
 	phoneRate.mu.Lock()
 	phoneRate.next = time.Time{}
 	phoneRate.mu.Unlock()
@@ -402,6 +404,46 @@ func TestPhonePresenceHungClose(t *testing.T) {
 	if got := f.got(); len(got) != 22 || slices.Contains(got, "close") {
 		t.Errorf("the module was called %q", got)
 	}
+}
+
+// TestPhoneDiscordMissing tells a phone's Settings that the Discord app is
+// missing or signed out once the module says so, and that it no longer is
+// once a status shows, each time it changes, which redraws the windows: a
+// status cleared meanwhile tells nothing of it (#1151).
+func TestPhoneDiscordMissing(t *testing.T) {
+	f := &fakePhoneDiscord{err: discordphone.ErrNoDiscord}
+	onPhoneWithDiscord(t, f)
+	now := time.Now()
+	phoneNow = func() time.Time { return now }
+	var told atomic.Int32
+	t.Cleanup((&App{}).Watch(func() { told.Add(1) }))
+	track := statusYouTube
+	p := &presence{}
+	report := func(i int, playing bool) {
+		p.update(phoneDesktop(nil), NowPlaying{Track: &track, Playing: playing, PositionMs: 60_000 + 1000*i})
+		waitPresence(t, p)
+	}
+	if PhoneDiscordMissing() {
+		t.Fatal("the Discord app is missing before MixMusic tried it")
+	}
+	report(0, true)
+	report(1, true)
+	if !PhoneDiscordMissing() || told.Load() != 1 {
+		t.Errorf("the module said the Discord app is missing: missing %v, the windows told %d times", PhoneDiscordMissing(), told.Load())
+	}
+	f.mu.Lock()
+	f.err = nil
+	f.mu.Unlock()
+	now = now.Add(phoneDiscordRetry)
+	report(2, false)
+	if !PhoneDiscordMissing() {
+		t.Error("a status cleared tells the Discord app is there")
+	}
+	report(3, true)
+	if PhoneDiscordMissing() || told.Load() != 2 {
+		t.Errorf("a status shows: missing %v, the windows told %d times", PhoneDiscordMissing(), told.Load())
+	}
+	f.waitCalls(t, "set", "clear", "set")
 }
 
 // TestPhonePresenceSpaced spaces the module's updates as Discord's older

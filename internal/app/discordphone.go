@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/fzn0x/mixmusic/internal/discord"
@@ -85,6 +86,23 @@ func phoneNotices() []Notice {
 	}
 	return nil
 }
+
+// phoneDiscordMissing is set while the module said, at its last call, that
+// the Discord app is missing or signed out, until a status shows: a
+// phone's Settings tell it.
+var phoneDiscordMissing atomic.Bool
+
+// setPhoneDiscordMissing sets phoneDiscordMissing, and has the windows
+// read it again once it changes.
+func setPhoneDiscordMissing(missing bool) {
+	if phoneDiscordMissing.Swap(missing) != missing {
+		notify()
+	}
+}
+
+// PhoneDiscordMissing tells whether the Discord app was missing or signed
+// out on this phone or tablet as MixMusic last told it what plays.
+func PhoneDiscordMissing() bool { return phoneDiscordMissing.Load() }
 
 // phoneDiscordRetry is how long a client leaves the module alone after it
 // said the Discord app is missing or signed out: presence tries at every
@@ -180,7 +198,11 @@ var errPhoneClosed = fmt.Errorf("the Discord status of this device was closed: %
 func newPhonePresence(appID string) presenceClient { return &phonePresence{appID: appID} }
 
 func (c *phonePresence) SetActivity(ctx context.Context, a discord.Activity) error {
-	return c.call(ctx, func(p discordphone.Presence) error { return p.Set(ctx, c.appID, phoneActivity(a)) })
+	err := c.call(ctx, func(p discordphone.Presence) error { return p.Set(ctx, c.appID, phoneActivity(a)) })
+	if err == nil {
+		setPhoneDiscordMissing(false)
+	}
+	return err
 }
 
 func (c *phonePresence) Clear(ctx context.Context) error {
@@ -284,6 +306,7 @@ func (c *phonePresence) call(ctx context.Context, f func(discordphone.Presence) 
 	err := f(p)
 	if errors.Is(err, discordphone.ErrNoDiscord) {
 		c.quiet()
+		setPhoneDiscordMissing(true)
 		return discord.ErrNotRunning
 	}
 	return err

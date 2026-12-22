@@ -204,15 +204,19 @@ func (l *asioLoad) callPanel() (err error) {
 // window of theirs is the panel's, though the app hid them all to the
 // tray as the driver loaded, and shows one again as the panel shows. No
 // driver's thread is among them: one, as ASIO4ALL's for its panel, may
-// outlive the driver that started it, and serve the next load of it.
-// Tests take them again (forgetAppThreads).
+// outlive the driver that started it, and serve the next load of it. Nor
+// is the apartment's thread that loads it, whose hidden window is listed
+// too: it ends with its apartment, and the system may give its ID to a
+// thread a driver starts later. Tests take them again
+// (forgetAppThreads).
 var asioAppThreads struct {
 	sync.Mutex
 	set map[uint32]bool
 }
 
 // seeAppThreads keeps the threads of the process that have a window at the
-// top level, as the first driver loads, unless it kept them since.
+// top level, as the first driver loads, unless it kept them since: on the
+// apartment's thread, which it leaves out.
 func seeAppThreads() {
 	asioAppThreads.Lock()
 	defer asioAppThreads.Unlock()
@@ -223,6 +227,8 @@ func seeAppThreads() {
 	for _, w := range asioProcessWindows() {
 		set[w.thread] = true
 	}
+	self, _, _ := syscall.SyscallN(procGetCurrentThreadId.Addr())
+	delete(set, uint32(self))
 	asioAppThreads.set = set
 }
 

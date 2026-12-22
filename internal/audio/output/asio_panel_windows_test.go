@@ -682,6 +682,37 @@ func TestASIOPanelAppHiddenAtLoad(t *testing.T) {
 	checkClean(t, f, goroutines)
 }
 
+// TestASIOAppThreadsLeaveTheApartment loads a driver as the app's thread
+// and the apartment's have a window each, hidden: the app's thread is
+// among the app's threads, and the apartment's isn't, as it ends with the
+// apartment, whose ID a driver's thread may get later (#928).
+func TestASIOAppThreadsLeaveTheApartment(t *testing.T) {
+	f := newFakeASIO()
+	goroutines := runtime.NumGoroutine()
+	useFake(t, f, nil)
+	useWindows(t, func() map[uintptr]processWindow {
+		// The apartment's thread lists them.
+		thread, _, _ := procGetCurrentThreadId.Call()
+		ws := map[uintptr]processWindow{appWindow: {appThread, false}, 0xA99A0: {uint32(thread), false}}
+		f.mu.Lock()
+		defer f.mu.Unlock()
+		if f.panelShown {
+			ws[panelWindow] = processWindow{panelThread, true}
+		}
+		return ws
+	})
+	closed := openPanel(t)
+	asioLoadsMu.Lock()
+	apt := asioLoads[fakeCLSID].apt.thread
+	asioLoadsMu.Unlock()
+	if app := appThreads(); !app[appThread] || app[apt] {
+		t.Errorf("the app's threads are %v: want %#x, not the apartment's %d", app, appThread, apt)
+	}
+	f.closePanel()
+	waitClosed(t, closed)
+	checkClean(t, f, goroutines)
+}
+
 // TestASIOPanelThreadOfTheDriversInit has the driver start a thread with
 // a hidden window as it inits, and show its panel on that thread: the
 // app's threads are those from before the driver loaded, so its panel

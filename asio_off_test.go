@@ -27,7 +27,8 @@ func TestASIOHiddenElsewhere(t *testing.T) {
 		o.ASIODrivers = func() ([]output.ASIODriver, error) { return testDrivers, nil }
 	})
 	texts := paneTexts(t, s, "/settings/playback")
-	for _, hidden := range []string{locales.AsioLogo(), locales.AsioNote(), locales.AsioTrademark(), "ASIO4ALL v2 · " + locales.AsioDriver()} {
+	for _, hidden := range []string{locales.AsioLogo(), locales.AsioNote(), locales.AsioTrademark(), "ASIO4ALL v2 · " + locales.AsioDriver(),
+		locales.AsioPanel()} {
 		if slices.Contains(texts, hidden) {
 			t.Errorf("a build without ASIO shows %q", hidden)
 		}
@@ -39,6 +40,9 @@ func TestASIOHiddenElsewhere(t *testing.T) {
 	}
 	if len(asioChoices(testDrivers, true, chosen, true)) != 0 {
 		t.Error("a build without ASIO offers ASIO drivers")
+	}
+	if asioPanelOffered(testDrivers, true, chosen) {
+		t.Error("a build without ASIO offers a driver's own settings")
 	}
 	if got := asioWhy("ASIO4ALL v2", output.ErrASIO32Bit); got != "" {
 		t.Errorf("a build without ASIO says why a driver can't play: %q", got)

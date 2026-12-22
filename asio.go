@@ -3,13 +3,15 @@ package main
 // ASIO drivers on Windows, on x64 and on Arm (#928), in the windows:
 // Settings › Playback › Sound lists them after the output devices, those
 // that can't play with why, picks the pair of outputs of one with four or
-// more, and shows Steinberg's ASIO Compatible logo whenever it lists them,
-// as Steinberg's ASIO Usage Guidelines ask of every place that turns ASIO
-// on or sets it up (§1f); Settings › About shows it beside the ASIO SDK's
-// license (§1e), and Track info beside the line that names ASIO. The
-// speaker button's menu and the mini player's panel, which can't show it,
-// name the driver chosen alone, never offer one. Builds that play through
-// no ASIO driver show none of it (settings.ASIODrivers).
+// more, opens the driver's own settings, its control panel, and shows
+// Steinberg's ASIO Compatible logo whenever it lists them, as Steinberg's
+// ASIO Usage Guidelines ask of every place that turns ASIO on or sets it
+// up (§1f); Settings › About shows it beside the ASIO SDK's license (§1e),
+// and Track info beside the line that names ASIO. The speaker button's
+// menu and the mini player's panel, which can't show it, name the driver
+// chosen alone, never offer one; the menu opens its settings, by its
+// name. Builds that play through no ASIO driver show none of it
+// (settings.ASIODrivers).
 
 import (
 	"errors"
@@ -167,6 +169,8 @@ func asioWhy(name string, err error) string {
 		why = asioUnavailable(name, err)
 	case errors.Is(err, output.ErrASIOFormat):
 		why = locales.AsioFormat(name)
+	case errors.Is(err, output.ErrASIOPanel):
+		why = locales.AsioPanelHolds(name)
 	case errors.Is(err, output.ErrASIOStalled), errors.Is(err, output.ErrASIOHung), errors.Is(err, output.ErrASIOResets),
 		// A driver another stream holds, as while one hangs.
 		errors.Is(err, output.ErrASIOBusy):
@@ -210,16 +214,18 @@ func asioLogo(c *ui.Context, width float32) {
 
 // asioWords are what Settings' search finds the ASIO drivers by, beside
 // their note's words.
-var asioWords = []string{"asio", "driver", "steinberg", "interface", "outputs", "channels"}
+var asioWords = []string{"asio", "driver", "steinberg", "interface", "outputs", "channels", "control panel", "buffer size",
+	"latency"}
 
 // asioSettings are the parts of the output device's section that set up
 // ASIO drivers, under its row, while it offers them: the pair of outputs
-// of the driver chosen, when it has two pairs or more, and the logo, with what
-// the drivers do, Steinberg's trademark, and why those that can't play
-// can't.
+// of the driver chosen, when it has two pairs or more, its own settings,
+// and the logo, with what the drivers do, Steinberg's trademark, and why
+// those that can't play can't.
 func (s *shell) asioSettings(c *ui.Context, drivers []output.ASIODriver) {
 	k := &s.lk
 	s.asioOutputsRow(c)
+	s.asioPanelRow(c, drivers)
 	ui.Row(c).Gap(16).AlignItems(ui.Start).Padding(12, 0).Children(func() {
 		asioLogo(c, 88)
 		ui.Column(c).Gap(4).Grow(1).Shrink(1).MinWidth(0).MaxWidth(620).Children(func() {
@@ -295,6 +301,78 @@ func asioPairs(outputs, first int) []int {
 		out = append(out, f)
 	}
 	return out
+}
+
+// asioPanelOffered reports whether the ASIO driver chosen can show its own
+// settings, its control panel, from MixMusic: the registry lists it, and
+// it can play, as drivers lists them.
+func asioPanelOffered(drivers []output.ASIODriver, listed bool, chosen settings.OutputDevice) bool {
+	if !listed || !chosen.PlaysASIO() {
+		return false
+	}
+	for _, d := range drivers {
+		if d.ID == chosen.ID {
+			return d.Unavailable == nil
+		}
+	}
+	return false
+}
+
+// asioPanelRow opens the own settings of the ASIO driver chosen, its
+// control panel, while it can show them, under Output device, beside the
+// logo.
+func (s *shell) asioPanelRow(c *ui.Context, drivers []output.ASIODriver) {
+	_, listed := s.asioListed()
+	if !asioPanelOffered(drivers, listed, s.set.OutputDevice) {
+		return
+	}
+	s.rowOf(c, locales.AsioPanel(), locales.AsioPanelDescription(deviceName(s.set.OutputDevice)), func() {
+		if s.button(c, "asio-panel", locales.AsioPanelOpen(), false).Clicked() {
+			s.openASIOPanel()
+		}
+	})
+}
+
+// asioPanelMenu opens the own settings of the ASIO driver chosen from the
+// speaker button's menu, after its name, while it can show them: by its
+// name, as the menu can't show the logo.
+func (s *shell) asioPanelMenu(m *ui.Menu) {
+	drivers, listed := s.asioListed()
+	if !asioPanelOffered(drivers, listed, s.set.OutputDevice) {
+		return
+	}
+	if m.Item(locales.AsioPanelMenu(deviceName(s.set.OutputDevice))).ID("asio-panel").Chosen() {
+		s.openASIOPanel()
+	}
+}
+
+// openASIOPanel has the ASIO driver chosen show its own settings, beside
+// the window, which doesn't wait for them, and tells why it can't in a
+// toast.
+func (s *shell) openASIOPanel() {
+	name := deviceName(s.set.OutputDevice)
+	s.svc.Player.ASIOPanel(func(err error) {
+		if err == nil {
+			return
+		}
+		s.update(func() { s.notes = append(s.notes, noticeOf(errors.New(asioPanelWhy(name, err)))) })
+	})
+}
+
+// asioPanelWhy tells why the ASIO driver of the name shows no settings of
+// its own, err as the output said it, in words that don't name ASIO, as a
+// toast tells it.
+func asioPanelWhy(name string, err error) string {
+	switch {
+	case errors.Is(err, output.ErrASIONoPanel):
+		return locales.AsioPanelNone(name)
+	case errors.Is(err, output.ErrASIO32Bit), errors.Is(err, output.ErrASIOX64), errors.Is(err, output.ErrASIOMissing):
+		return asioUnavailable(name, err)
+	case errors.Is(err, output.ErrASIOHung), errors.Is(err, output.ErrASIOBusy), errors.Is(err, output.ErrASIOStalled),
+		errors.Is(err, output.ErrASIOUnavailable):
+		return locales.AsioStopped(name)
+	}
+	return locales.AsioPanelFailed(name, asioDetail(err))
 }
 
 // asioAbout shows the logo in Settings › About, with Steinberg's

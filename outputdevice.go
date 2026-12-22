@@ -120,8 +120,8 @@ func (s *shell) outputAside() string {
 }
 
 // outputMenu lists the choices of outputChoices in a menu, the one chosen
-// checked, and the ASIO driver chosen, by its name, and why what plays now
-// doesn't play there, if it doesn't.
+// checked, and the ASIO driver chosen, by its name, with its own settings,
+// and why what plays now doesn't play there, if it doesn't.
 func (s *shell) outputMenu(m *ui.Menu) {
 	devices := s.outputDevices()
 	if aside := s.outputAside(); aside != "" {
@@ -139,6 +139,7 @@ func (s *shell) outputMenu(m *ui.Menu) {
 			s.chooseOutput(o.Device)
 		}
 	}
+	s.asioPanelMenu(m)
 	switch {
 	case !devices.done:
 		m.Item(locales.OutputChoiceLooking()).Disabled(true)

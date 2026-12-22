@@ -820,15 +820,28 @@ func TestPhonePresenceSlowAfterItsTurn(t *testing.T) {
 	f.mu.Unlock()
 	next := newPhonePresence(phoneDiscordApp)
 	t.Cleanup(func() { next.Close() })
-	// The close's turn ends long before the deadline, which a stalled
-	// machine still meets.
-	go func() {
-		time.Sleep(50 * time.Millisecond)
-		release()
-	}()
+	// The close's turn ends once the Set took the turn after it, so that
+	// the Set waits for it, however slow the machine.
+	phoneTurns.mu.Lock()
+	closing := phoneTurns.last
+	phoneTurns.mu.Unlock()
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
-	if err := next.SetActivity(ctx, act); !errors.Is(err, discord.ErrNotRunning) {
+	set := make(chan error, 1)
+	go func() { set <- next.SetActivity(ctx, act) }()
+	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(time.Millisecond) {
+		phoneTurns.mu.Lock()
+		taken := phoneTurns.last != closing
+		phoneTurns.mu.Unlock()
+		if taken {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("the Set never took its turn")
+		}
+	}
+	release()
+	if err := <-set; !errors.Is(err, discord.ErrNotRunning) {
 		t.Errorf("a module that didn't answer after the wait for its turn returned %v", err)
 	}
 	if PhoneDiscordMissing() {

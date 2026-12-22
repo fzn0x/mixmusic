@@ -6,7 +6,11 @@ name: Beta
 # pre-release tagged beta-<date>-<short commit>, listed at
 # https://mixmusic.functionx.dev/beta (site/static/beta.js). Because the key
 # is the release's, a beta installs over MixMusic on a phone and keeps its
-# data (#1281). Start it by hand:
+# data (#1281). Its APKs carry the next release's version as a beta's,
+# 0.5.15-beta.<UTC minute> after 0.5.14 (.github/scripts/test-version.sh),
+# so 0.5.15 installs over a beta and 0.5.14 doesn't. Start it by hand, with
+# -f next=0.6.0 when the next release isn't the latest's patch plus one,
+# which holds for the betas and nightlies after it until 0.6.0 ships:
 #
 #   gh workflow run beta.yml -f ref=<branch, tag or commit>
 #
@@ -20,6 +24,10 @@ on:
         description: Branch, tag or commit to build
         required: true
         default: main
+      next:
+        description: The release it comes before, e.g. 0.6.0; empty for the latest release's patch plus one, or what a test build carries if later
+        required: false
+        default: ""
 
 permissions:
   contents: write # the pre-release, its tag, and the old betas' removal
@@ -30,15 +38,41 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The version the beta's APKs carry: the next release's, as a beta's.
+  version:
+    name: The version
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NEXT: ${{ inputs.next }}
+        run: |
+          set -euo pipefail
+          version="$(bash .github/scripts/test-version.sh beta "$NEXT")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "The beta is $version"
+
   # The phones' APKs, built and checked as the release's are, in
   # android-apks.yml, which the nightly (nightly.yml) builds with too.
   build:
+    needs: version
     # The build runs others' code (android-apks.yml): it only reads.
     permissions:
       contents: read
     uses: ./.github/workflows/android-apks.yml
     with:
       ref: ${{ inputs.ref }}
+      version: ${{ needs.version.outputs.version }}
     secrets: inherit
 
   publish:
@@ -61,16 +95,16 @@ jobs:
         with:
           name: Android APKs
           path: apks
-      # Named after the version, the beta and its commit, as
-      # mixmusic-0.5.14-beta-abcdef0-android-arm64-v8a.apk, under the tag
-      # beta-<date>-<short commit>.
+      # Named after the version they carry, as
+      # mixmusic-0.5.15-beta.202612221530-android-arm64-v8a.apk, under the
+      # tag beta-<date>-<short commit>.
       - name: The notes and the checksums
         run: |
           set -euo pipefail
           echo "TAG=beta-$(date -u +%Y%m%d)-${SHA:0:7}" >> "$GITHUB_ENV"
           mkdir beta
           for apk in apks/*.apk; do
-            mv "$apk" "beta/mixmusic-$VERSION-beta-${SHA:0:7}-$(basename "$apk")"
+            mv "$apk" "beta/mixmusic-$VERSION-$(basename "$apk")"
           done
           (cd beta && sha256sum -- *.apk > SHA256SUMS)
           latest="$(gh release view --json tagName --jq .tagName)"

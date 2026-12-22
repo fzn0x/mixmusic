@@ -18,12 +18,16 @@ on:
         description: Branch, tag or commit to build
         type: string
         required: true
+      version:
+        description: The version the APKs carry, a beta's or a nightly's, e.g. 0.5.15-beta.202612221530 (.github/scripts/test-version.sh)
+        type: string
+        required: true
     outputs:
       sha:
         description: The commit built
         value: ${{ jobs.build.outputs.sha }}
       version:
-        description: The app's version in package.json, which the APKs carry
+        description: The APKs' version, the next release's as a beta's or a nightly's, e.g. 0.5.15-beta.202612221530
         value: ${{ jobs.build.outputs.version }}
     # Not required here: the build says itself what a missing key means.
     secrets:
@@ -57,13 +61,19 @@ jobs:
           persist-credentials: false
       - name: What is built
         id: what
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
           sha="$(git rev-parse HEAD)"
-          version="$(jq -r .version package.json)"
+          part='(0|[1-9][0-9]?)'
+          if ! [[ "$VERSION" =~ ^$part\.$part\.$part-(beta|nightly)\.[0-9]+$ ]]; then
+            echo "::error::$VERSION isn't a beta's or a nightly's version, such as 0.5.15-beta.202612221530"
+            exit 1
+          fi
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "Building $sha, version $version"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Building $sha, version $VERSION"
       - name: The upload key
         env:
           ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
@@ -147,6 +157,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      # The build takes its version from package.json (mygo.config.ts), so
+      # the app's About and its updater see it: changed here, after Bun's
+      # packages, in this checkout alone.
+      - name: The version the APKs carry
+        env:
+          VERSION: ${{ steps.what.outputs.version }}
+        run: |
+          set -euo pipefail
+          jq --arg v "$VERSION" '.version = $v' package.json > "$RUNNER_TEMP/package.json"
+          mv "$RUNNER_TEMP/package.json" package.json
+          jq -r .version package.json
       - name: Build
         env:
           MYGO_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -172,9 +193,14 @@ jobs:
       # Each APK is signed with the upload key, never the debug key, holds
       # the ABIs its name says, and is no TV build: release.yml's checks.
       - name: The APKs' signatures and ABIs
+        env:
+          VERSION: ${{ steps.what.outputs.version }}
         run: |
           set -euo pipefail
           tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+          # The version they carry, and the versionCode MyGo makes of it.
+          IFS=. read -r major minor patch <<<"${VERSION%%-*}"
+          code=$((10#$major * 10000 + 10#$minor * 100 + 10#$patch))
           for abis in ":arm64-v8a armeabi-v7a x86_64" "-arm64-v8a:arm64-v8a" "-armeabi-v7a:armeabi-v7a" \
             "-x86_64:x86_64"; do
             apk="apks/android${abis%%:*}.apk"
@@ -185,6 +211,10 @@ jobs:
             fi
             "$tools/aapt2" dump badging "$apk" > badging.txt
             grep '^package:' badging.txt
+            if ! grep '^package:' badging.txt | grep -F "versionCode='$code'" | grep -q -F "versionName='$VERSION'"; then
+              echo "$apk isn't version $VERSION, code $code" >&2
+              exit 1
+            fi
             got="$(sed -n "s/^native-code: //p" badging.txt | tr -d "'" | tr ' ' '\n' | sort | xargs)"
             if [ "$got" != "${abis#*:}" ]; then
               echo "$apk holds the ABIs ${got:-none}, not ${abis#*:}" >&2

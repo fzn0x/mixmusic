@@ -15,9 +15,12 @@ name: Nightly
 #   SHA256SUMS
 #
 # The nightly is never the Latest release, which MixMusic's updater and
-# releases/latest read, and the APKs carry package.json's version: a nightly
-# built after 0.5.14 is 0.5.14 inside, so the updater offers 0.5.15 once it
-# ships. Start one by hand on main:
+# releases/latest read, and the APKs carry the next release's version as a
+# nightly's: 0.5.15-nightly.<UTC day> after 0.5.14
+# (.github/scripts/test-version.sh), so the updater offers 0.5.15 once it
+# ships, which installs over it. Start one by hand on main, with -f
+# next=0.6.0 when the next release isn't the latest's patch plus one,
+# which holds for the nightlies and betas after it until 0.6.0 ships:
 #
 #   gh workflow run nightly.yml
 #
@@ -32,6 +35,11 @@ on:
     # Off the hour, when GitHub's scheduled runs crowd in.
     - cron: "37 19 * * *"
   workflow_dispatch:
+    inputs:
+      next:
+        description: The release it comes before, e.g. 0.6.0; empty for the latest release's patch plus one, or what a test build carries if later
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -51,6 +59,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       build: ${{ steps.changed.outputs.build }}
+      version: ${{ steps.version.outputs.version }}
     steps:
       - id: changed
         env:
@@ -67,6 +76,23 @@ jobs:
           else
             echo "build=true" >> "$GITHUB_OUTPUT"
           fi
+      - uses: actions/checkout@v7
+        if: steps.changed.outputs.build == 'true'
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      # The version its APKs carry: the next release's, as a nightly's.
+      - id: version
+        if: steps.changed.outputs.build == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NEXT: ${{ inputs.next }}
+        run: |
+          set -euo pipefail
+          version="$(bash .github/scripts/test-version.sh nightly "$NEXT")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "The nightly is $version"
 
   build:
     needs: changed
@@ -74,6 +100,7 @@ jobs:
     uses: ./.github/workflows/android-apks.yml
     with:
       ref: ${{ github.sha }}
+      version: ${{ needs.changed.outputs.version }}
     secrets: inherit
 
   publish:

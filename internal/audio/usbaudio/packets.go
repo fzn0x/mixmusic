@@ -10,7 +10,7 @@ func Nominal(rate int, speed Speed) uint32 {
 	if rate <= 0 || int64(rate) > math.MaxInt32 {
 		return 0
 	}
-	per := uint64(speed.frames())
+	per := uint64(speed.Frames())
 	return uint32(min((uint64(rate)<<16+per/2)/per, math.MaxUint32))
 }
 
@@ -37,7 +37,7 @@ type Packets struct {
 // NewPackets returns the pacing of a stream at rate, in Hz, played on
 // the alt setting a at speed.
 func NewPackets(rate int, a Alt, speed Speed) *Packets {
-	return &Packets{rate: max(rate, 0), per: speed.frames(), period: a.Endpoint.Period(), most: a.Frames(speed)}
+	return &Packets{rate: max(rate, 0), per: speed.Frames(), period: a.Endpoint.Period(), most: a.Frames(speed)}
 }
 
 // Next returns the frames of the next packet, never more than a packet

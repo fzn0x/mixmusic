@@ -312,6 +312,9 @@ func TestParseProtocols(t *testing.T) {
 			t.Errorf("protocols %#02x and %#02x, bcdADC %d.00: V%d with %d streams; want V%d with %d",
 				c.control, c.streaming, c.adc, got, streams, c.want, c.streams)
 		}
+		if want := c.control == protocolV3; cfg.Class3 != want {
+			t.Errorf("protocols %#02x and %#02x: Class3 = %v; want %v", c.control, c.streaming, cfg.Class3, want)
+		}
 	}
 }
 
@@ -329,6 +332,33 @@ func TestParseProtocolNoHeader(t *testing.T) {
 	}
 	if fs := c.Functions; len(fs) != 1 || fs[0].Interface != 2 || len(fs[0].Streams) != 1 || fs[0].Streams[0].Interface != 3 {
 		t.Errorf("functions = %+v; want one, on 2, with the stream of 3", fs)
+	}
+}
+
+// TestParseClass3 tells the configurations of Class 3 of a device that has
+// one of Class 2 too, as a DAC of Class 3 must have one of Class 1 or 2,
+// and a function of Class 3 beside one of Class 2.
+func TestParseClass3(t *testing.T) {
+	control := func(num, protocol byte) []byte {
+		return desc(typeInterface, num, 0, 0, classAudio, subclassControl, protocol, 0)
+	}
+	d, err := Parse(slices.Concat(
+		config(control(0, protocolV2)),
+		config(control(0, protocolV3)),
+		config(control(0, protocolV3), control(2, protocolV2))))
+	if err != nil {
+		t.Fatal(err)
+	}
+	type has struct {
+		class3    bool
+		functions int
+	}
+	var got []has
+	for _, c := range d.Configs {
+		got = append(got, has{c.Class3, len(c.Functions)})
+	}
+	if want := []has{{false, 1}, {true, 0}, {true, 1}}; !slices.Equal(got, want) {
+		t.Errorf("Class 3 and functions of each configuration = %v; want %v", got, want)
 	}
 }
 
@@ -382,15 +412,109 @@ func TestFeedbackEndpoint(t *testing.T) {
 		"named, not isochronous":  {Endpoint{Address: 0x82, Attributes: 0x03}, false},
 		"of feedback usage, bulk": {Endpoint{Address: 0x83, Attributes: 0x12}, false},
 		"of feedback usage, OUT":  {Endpoint{Address: 0x03, Attributes: 0x11}, false},
+		"of no usage or sync":     {Endpoint{Address: 0x83, Attributes: 0x01}, true},
+		"that captures":           {Endpoint{Address: 0x83, Attributes: 0x05}, false},
+		"of implicit feedback":    {Endpoint{Address: 0x83, Attributes: 0x21}, false},
 	} {
 		got := feedback([]Endpoint{data, c.fb}, 0)
 		if (got != nil) != c.want || got != nil && *got != c.fb {
 			t.Errorf("%s: feedback = %+v; want it %v", name, got, c.want)
 		}
 	}
+	// One of no usage or sync is an adaptive endpoint's only where named.
+	if got := feedback([]Endpoint{{Address: 0x01, Attributes: 0x09}, {Address: 0x83, Attributes: 0x01}}, 0); got != nil {
+		t.Errorf("an adaptive endpoint: feedback = %+v", got)
+	}
 	// bSynchAddress names an OUT endpoint, which tells the host nothing.
 	if got := feedback([]Endpoint{{Address: 0x01, Attributes: 0x05, SynchAddress: 0x02}, {Address: 0x02, Attributes: 0x01}}, 0); got != nil {
 		t.Errorf("an OUT endpoint named: feedback = %+v", got)
+	}
+}
+
+// TestParseImplicit refuses a DAC whose capture may tell the rate of its
+// playback, which stays with Android's own driver: that follows it on V2
+// where the next interface's endpoint has the usage, and on the devices it
+// knows by their IDs. Nothing in their descriptors tells the others apart.
+func TestParseImplicit(t *testing.T) {
+	// iface returns alt setting 1 of the streaming interface num, 16 bits
+	// at 48 kHz, with isochronous endpoints of the attributes in eps, each
+	// after its address.
+	iface := func(num byte, eps ...byte) [][]byte {
+		ds := [][]byte{
+			desc(typeInterface, num, 1, byte(len(eps)/2), classAudio, subclassStreaming, protocolV1, 0),
+			desc(typeCSInterface, asGeneral, 1, 1, 1, 0),
+			desc(typeCSInterface, asFormatType, 1, 2, 2, 16, 1, 0x80, 0xbb, 0),
+		}
+		for i := 0; i < len(eps); i += 2 {
+			ds = append(ds, desc(typeEndpoint, eps[i], eps[i+1], 0xc4, 0, 1, 0, 0))
+		}
+		return ds
+	}
+	control := func(num byte, members ...byte) [][]byte {
+		h := append([]byte{acHeader, 0, 1, byte(8 + len(members)), 0, byte(len(members))}, members...)
+		return [][]byte{desc(typeInterface, num, 0, 0, classAudio, subclassControl, protocolV1, 0), desc(typeCSInterface, h...)}
+	}
+	one := func(streams ...[][]byte) [][]byte { return append(control(0, 1, 2), slices.Concat(streams...)...) }
+	for _, c := range []struct {
+		name               string
+		ds                 [][]byte
+		implicit, feedback bool
+		plays              bool
+	}{
+		{"no capture", one(iface(1, 0x01, 0x05)), false, false, true},
+		{"capture of implicit feedback", one(iface(1, 0x01, 0x05), iface(2, 0x82, 0x25)), true, false, false},
+		{"capture first", one(iface(1, 0x81, 0x25), iface(2, 0x02, 0x05)), true, false, false},
+		{"adaptive capture of implicit feedback", one(iface(1, 0x01, 0x05), iface(2, 0x82, 0x29)), true, false, false},
+		{"asynchronous capture", one(iface(1, 0x01, 0x05), iface(2, 0x82, 0x05)), true, false, false},
+		{"adaptive capture", one(iface(1, 0x01, 0x05), iface(2, 0x82, 0x09)), false, false, true},
+		{"capture beside feedback", one(iface(1, 0x01, 0x05, 0x81, 0x11), iface(2, 0x82, 0x05)), false, true, true},
+		{"capture beside adaptive playback", one(iface(1, 0x01, 0x09), iface(2, 0x82, 0x25)), false, false, true},
+		{"implicit feedback in the alt setting", one(iface(1, 0x01, 0x05, 0x81, 0x25)), true, false, false},
+		{"capture in the alt setting", one(iface(1, 0x01, 0x05, 0x81, 0x09)), true, false, false},
+		{"feedback of no usage", one(iface(1, 0x01, 0x05, 0x81, 0x01)), false, true, true},
+		{"capture of another function", slices.Concat(control(0, 1), iface(1, 0x01, 0x05), control(2, 3), iface(3, 0x83, 0x25)), false, false, true},
+	} {
+		cfg, err := ParseConfig(config(c.ds...))
+		if err != nil {
+			t.Fatal(err)
+		}
+		ps := cfg.Functions[0].Playback()
+		if len(ps) != 1 || len(ps[0].Alts) != 1 {
+			t.Fatalf("%s: playback = %+v; want one alt setting", c.name, ps)
+		}
+		if a := ps[0].Alts[0]; a.Implicit != c.implicit || (a.Feedback != nil) != c.feedback {
+			t.Errorf("%s: Implicit = %v, Feedback = %+v; want %v, and feedback %v", c.name, a.Implicit, a.Feedback, c.implicit, c.feedback)
+		}
+		if _, ok := ps[0].AltFor(Int16, 2, 48000, nil, FullSpeed); ok != c.plays {
+			t.Errorf("%s: plays = %v; want %v", c.name, ok, c.plays)
+		}
+	}
+}
+
+func TestParseImplicitV2(t *testing.T) {
+	for capture, plays := range map[byte]bool{0x25: false, 0x05: false, 0x09: true} {
+		ds := [][]byte{
+			desc(typeInterface, 0, 0, 0, classAudio, subclassControl, protocolV2, 0),
+			desc(typeCSInterface, acHeader, 0, 2, 8, 9, 0, 0),
+		}
+		for num, ep := range [][]byte{{0x01, 0x05}, {0x82, capture}} {
+			ds = append(ds,
+				desc(typeInterface, byte(num+1), 1, 1, classAudio, subclassStreaming, protocolV2, 0),
+				desc(typeCSInterface, asGeneral, 1, 0, 1, 1, 0, 0, 0, 2, 3, 0, 0, 0, 0),
+				desc(typeCSInterface, asFormatType, 1, 2, 16),
+				desc(typeEndpoint, ep[0], ep[1], 0xc4, 0, 1))
+		}
+		c, err := ParseConfig(config(ds...))
+		if err != nil {
+			t.Fatal(err)
+		}
+		ps := c.Functions[0].Playback()
+		if len(ps) != 1 {
+			t.Fatalf("playback = %+v; want one stream", ps)
+		}
+		if _, ok := ps[0].AltFor(Int16, 2, 48000, discrete(48000), HighSpeed); ok != plays {
+			t.Errorf("capture of %#02x: plays = %v; want %v", capture, ok, plays)
+		}
 	}
 }
 

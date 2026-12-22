@@ -23,6 +23,10 @@ type Config struct {
 	// interface of USB Audio Class 1 or 2, in the order of their
 	// interfaces.
 	Functions []Function
+	// Class3 is true where it has an audio function of USB Audio Class 3,
+	// which isn't read here. Linux may set a DAC that has one to it,
+	// though another configuration of the DAC's is of Class 2.
+	Class3 bool
 }
 
 // Parse reads the descriptors of a device, as usbfs gives them and
@@ -161,6 +165,7 @@ func ParseConfig(b []byte) (Config, error) {
 			continue
 		}
 		v := in.version()
+		c.Class3 = c.Class3 || v == 0
 		if v == 0 || v == V1 && in.protocol != protocolV1 && !in.v1Header() {
 			continue
 		}
@@ -168,6 +173,7 @@ func ParseConfig(b []byte) (Config, error) {
 		f := Function{Version: v, Interface: in.num}
 		members := f.readControl(in.cs, assocs)
 		f.Streams = streams(v, ifaces, members, claimed)
+		f.markImplicit()
 		c.Functions = append(c.Functions, f)
 	}
 	return c, nil

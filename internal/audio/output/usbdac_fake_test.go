@@ -286,6 +286,8 @@ type fakeDAC struct {
 	dev        *usbaudio.Device
 	iface      int
 	noReadBack bool
+	// refuseRate has a DAC of Class 1 stall the request that sets its rate.
+	refuseRate bool
 	// allow is what Allow answers, once allowWait, where set, closes;
 	// openErr why Open fails; openFails how many times it fails first.
 	allow     error
@@ -310,8 +312,9 @@ type fakeDAC struct {
 	controls []usbaudio.Setup
 	waits    []time.Duration
 	// events are the alt settings and the rates set, in turn, as "alt 1"
-	// and "rate 44100".
+	// and "rate 44100", and when each was.
 	events []string
+	times  []time.Time
 	// flight are the URBs in flight, in the order they were submitted, and
 	// done those that completed, waiting to be reaped.
 	flight []flying
@@ -562,6 +565,12 @@ func (b *fakeBus) Submit(t *usbfs.Transfer) error {
 	return nil
 }
 
+// event records that the DAC was set as e, now. Under mu.
+func (d *fakeDAC) event(e string) {
+	d.events = append(d.events, e)
+	d.times = append(d.times, time.Now())
+}
+
 // errMsgSize is EMSGSIZE, which Linux refuses a URB with whose packets are
 // larger than its endpoint's.
 var errMsgSize = usbfs.Errno(90)
@@ -649,12 +658,12 @@ func (b *fakeBus) Control(requestType, request uint8, value, index uint16, data 
 		// chosen takes, none in alt setting 0, of those it lists.
 		r := int(data[0]) | int(data[1])<<8 | int(data[2])<<16
 		a, ok := d.altNow()
-		if !ok || index != uint16(a.Endpoint.Address) || !a.RateControl ||
+		if !ok || index != uint16(a.Endpoint.Address) || !a.RateControl || d.refuseRate ||
 			!slices.ContainsFunc(a.Rates, func(x usbaudio.Range) bool { return x.Takes(r) }) {
 			return 0, stall
 		}
 		d.rate = uint32(r)
-		d.events = append(d.events, fmt.Sprint("rate ", r))
+		d.event(fmt.Sprint("rate ", r))
 		return 3, nil
 	case requestType == 0xA2 && request == 0x81 && value == 0x0100:
 		a, ok := d.altNow()
@@ -678,7 +687,7 @@ func (b *fakeBus) Control(requestType, request uint8, value, index uint16, data 
 			return 0, stall
 		}
 		d.rate = r
-		d.events = append(d.events, fmt.Sprint("rate ", r))
+		d.event(fmt.Sprint("rate ", r))
 		return 4, nil
 	case requestType == 0xA1 && request == 0x01 && value == 0x0100:
 		return copy(data, binary.LittleEndian.AppendUint32(nil, d.rate)), nil
@@ -701,7 +710,7 @@ func (b *fakeBus) SetInterface(iface, alt int) error {
 		return fmt.Errorf("usbfs: set interface: %w", usbfs.EINVAL)
 	}
 	d.alt = alt
-	d.events = append(d.events, fmt.Sprint("alt ", alt))
+	d.event(fmt.Sprint("alt ", alt))
 	// usbfs kills the URBs in flight on the interface first.
 	for len(d.flight) > 0 {
 		d.complete(0, usbfs.ErrDiscarded, nil)
@@ -849,12 +858,13 @@ func waitDAC(t *testing.T, d *fakeDAC, what string, ok func() bool) {
 	}
 }
 
-// fastClock has the DAC's clock settle at once, for the test.
+// fastClock has the DAC's clock settle at once, for the test, and a DAC of
+// Class 1 in its alt setting.
 func fastClock(t *testing.T) {
 	t.Helper()
-	was := clockSettle
-	clockSettle = 0
-	t.Cleanup(func() { clockSettle = was })
+	was, alt := clockSettle, altSettle
+	clockSettle, altSettle = 0, 0
+	t.Cleanup(func() { clockSettle, altSettle = was, alt })
 }
 
 var errNotAllowed = errors.Join(ErrUSBRefused, errors.New("USB_REFUSED"))

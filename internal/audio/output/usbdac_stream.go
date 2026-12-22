@@ -118,9 +118,11 @@ func packetsIn(d time.Duration, period int, s usbaudio.Speed) int {
 
 // playDAC starts the driver's stream on x, for a track of bits at rate,
 // as x.choose picks how, and returns it, with how it plays: in URBs of
-// shortTime where short. The DAC's clock is set with its interface in alt
-// setting 0, then its alt setting is chosen; its URBs go once the ring is
-// full first.
+// shortTime where short. On USB Audio Class 2 the DAC's clock is set with
+// its interface in alt setting 0, then its alt setting is chosen; on
+// Class 1 the alt setting is chosen, then its endpoint's rate is set, as
+// the endpoint is there only in it. Its URBs go once the ring is full
+// first.
 func playDAC(x *dacHold, rate, bits int, short bool) (*dacStream, Mode, error) {
 	c, err := x.choose(rate, bits)
 	if err != nil {
@@ -130,8 +132,10 @@ func playDAC(x *dacHold, rate, bits int, short bool) (*dacStream, Mode, error) {
 	if err := x.ctl.SetInterface(iface, 0); err != nil {
 		return nil, Mode{}, usbErr(fmt.Errorf("output: the USB device's interface %d: %w", iface, err))
 	}
-	if err := x.setClock(c); err != nil {
-		return nil, Mode{}, err
+	if c.fn.Version == usbaudio.V2 {
+		if err := x.setClock(c); err != nil {
+			return nil, Mode{}, err
+		}
 	}
 	ep := c.alt.Endpoint
 	each := urbTime
@@ -155,6 +159,13 @@ func playDAC(x *dacHold, rate, bits int, short bool) (*dacStream, Mode, error) {
 	if err := x.ctl.SetInterface(iface, c.alt.Setting); err != nil {
 		_ = bus.Close()
 		return nil, Mode{}, usbErr(fmt.Errorf("output: alt setting %d of the USB device's interface %d: %w", c.alt.Setting, iface, err))
+	}
+	if c.fn.Version == usbaudio.V1 {
+		if err := x.setEndpointRate(c); err != nil {
+			_ = x.ctl.SetInterface(iface, 0)
+			_ = bus.Close()
+			return nil, Mode{}, err
+		}
 	}
 	frame := 2 * c.format.bytes()
 	d := &dacStream{hold: x, c: c, bus: bus, frame: frame, packets: usbaudio.NewPackets(c.rate, c.alt, x.speed),

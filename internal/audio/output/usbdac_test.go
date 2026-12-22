@@ -102,9 +102,9 @@ func TestDACRangeOnce(t *testing.T) {
 }
 
 // TestDACNoFormat plays nothing to a DAC whose clock takes none of the
-// rates, nor to one whose alt settings take no stereo, and says so; and
-// says that a DAC of USB Audio Class 1 isn't played yet, nor one in its
-// configuration of Class 3.
+// rates, nor to one of USB Audio Class 1 whose alt settings list none of
+// them, and says so; and says that a DAC in its configuration of Class 3
+// isn't played yet.
 func TestDACNoFormat(t *testing.T) {
 	fastClock(t)
 	d := newFakeDAC(dacDescriptors(0x0200, alt24))
@@ -113,19 +113,12 @@ func TestDACNoFormat(t *testing.T) {
 	if _, _, err := playDAC(x, 44100, 16, false); !errors.Is(err, ErrExclusiveFormat) {
 		t.Errorf("a clock of 8 kHz alone: %v, want ErrExclusiveFormat", err)
 	}
-	v1 := dacDescriptors(0x0200, alt24)
-	for _, at := range []int{18 + 9 + 6, 18 + 9 + 8 + 7} { // the association's and the control interface's protocol
-		v1[at] = 0
-	}
-	for i := 0; i+8 < len(v1); i++ {
-		if v1[i] == 9 && v1[i+1] == 4 && v1[i+5] == 1 && v1[i+6] == 2 { // streaming interfaces
-			v1[i+7] = 0
-		}
-	}
-	d = newFakeDAC(v1)
+	only8k := v1alt16
+	only8k.rates = []uint32{8000}
+	d = newFakeDAC(v1Descriptors(0x0110, only8k))
 	_, x = held(t, d)
-	if _, _, err := playDAC(x, 44100, 16, false); err == nil || errors.Is(err, ErrExclusiveFormat) || !bytes.Contains([]byte(err.Error()), []byte("Class 1")) {
-		t.Errorf("USB Audio Class 1: %v, want why the driver doesn't play it", err)
+	if _, _, err := playDAC(x, 44100, 16, false); !errors.Is(err, ErrExclusiveFormat) {
+		t.Errorf("USB Audio Class 1 of 8 kHz alone: %v, want ErrExclusiveFormat", err)
 	}
 	// Class 3: the same interfaces of its protocol, which usbaudio doesn't
 	// read, as a DAC in its configuration of Class 3.
@@ -560,13 +553,13 @@ func TestDACUnplugged(t *testing.T) {
 	}
 }
 
-// TestDACListed lists the DACs of the USB Audio Class the driver plays,
-// and none of Class 3 alone, which Android's mixer plays.
+// TestDACListed lists the DACs of the USB Audio Classes the driver plays,
+// 1 and 2, and none of Class 3 alone, which Android's mixer plays.
 func TestDACListed(t *testing.T) {
 	for _, c := range []struct {
 		version int
 		listed  bool
-	}{{1, false}, {2, true}, {3, false}} {
+	}{{1, true}, {2, true}, {3, false}} {
 		d := newFakeDAC(dacDescriptors(0x0200, alt16))
 		d.info.version = c.version
 		if got := len(d.holder().list()) == 1; got != c.listed {

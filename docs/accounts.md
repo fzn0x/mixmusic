@@ -628,8 +628,10 @@ the time and the buttons.
   MixMusic away from the recent apps while music plays ends the status
   until you open MixMusic again, as Discord's SDK reaches the Discord app
   through MixMusic's window. MixMusic
-  asks for no Discord sign-in of its own, and for none of the
-  microphone, Bluetooth or call permissions the SDK has for voice chat.
+  asks for no Discord sign-in of its own, and leaves out what the SDK
+  has for voice chat: its Bluetooth permissions and its microphone
+  service. The microphone permission stays, for Identify a song, which
+  asks for it when first used.
   The release's APKs will carry the SDK; a copy built from the source
   carries it only when its builder downloads the SDK with a Discord
   developer account, as [CONTRIBUTING.md](../CONTRIBUTING.md) tells, and

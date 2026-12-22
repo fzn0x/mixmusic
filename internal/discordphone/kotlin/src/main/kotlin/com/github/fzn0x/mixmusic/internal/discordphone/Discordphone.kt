@@ -159,9 +159,12 @@ private object Sdk {
  * activity bound as it's destroyed, as when MixMusic is swiped away from
  * the recent apps while music plays, without telling the SDK, which would
  * send to a connection that's gone. So a Set makes the client again once
- * that activity is gone or another shows, ending the old one first, which
- * the SDK unbinds through the activity it has, and only then giving the SDK
- * the new one. Without a window, there's none to reach the Discord app
+ * that activity is gone or another shows: it ends the old one first, which
+ * then sends nothing more, and gives the SDK the new activity. The SDK
+ * unbinds the old one's service later, on the main thread, through
+ * whichever activity it has by then, and catches the failure when that
+ * isn't the one that bound it: Android already unbound what a destroyed
+ * activity bound. Without a window, there's none to reach the Discord app
  * through: ErrNoWindow.
  */
 private class SdkPresence : Presence {
@@ -199,8 +202,9 @@ private class SdkPresence : Presence {
             if (stale(window)) drop()
             if (client == 0L) {
                 val activity = window ?: throw DiscordphoneException(DiscordphoneError.NO_WINDOW)
-                // After the old client's end, which the SDK unbinds
-                // through the activity it had.
+                // After the old client's end, so that it sends nothing
+                // more; its unbinding, which the SDK posts, may run
+                // after this and fail harmlessly.
                 Sdk.giveActivity(activity)
                 check(!closed) { "the Discord status of this device was closed" }
                 client = SdkNative.create()

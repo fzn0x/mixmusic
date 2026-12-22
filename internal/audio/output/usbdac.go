@@ -348,10 +348,8 @@ type dacHold struct {
 	ctl   usbBus
 	dev   *usbaudio.Device
 	speed usbaudio.Speed
-	// config is the configuration the DAC is in; class3 is set where it
-	// has an audio function of USB Audio Class 3.
+	// config is the configuration the DAC is in.
 	config usbaudio.Config
-	class3 bool
 	// ranges are the rates of each of its clock sources, by ID, as their
 	// RANGE told them, once read.
 	ranges map[int][]usbaudio.Range
@@ -770,7 +768,6 @@ func readHold(d dacInfo, link dacLink) (*dacHold, error) {
 		return nil, usbErr(err)
 	}
 	x.config = activeConfig(ctl, dev)
-	x.class3 = class3(raw, x.config.Value)
 	dacLog("opened %s, %04x:%04x, at %v, in configuration %d", d.id, dev.Vendor, dev.Product, usbfs.Speed(x.speed),
 		x.config.Value)
 	return x, nil
@@ -826,35 +823,6 @@ func activeConfig(bus usbBus, d *usbaudio.Device) usbaudio.Config {
 	}
 	return d.Configs[0]
 }
-
-// class3 reports whether the configuration of value among raw, a
-// device's descriptors, has an audio function of USB Audio Class 3: an
-// AudioControl interface of its protocol (IP_VERSION_03_00), which
-// usbaudio doesn't read. Linux puts a DAC that has one in it, as one
-// with a configuration of Class 2 and two of Class 3.
-func class3(raw []byte, value int) bool {
-	in := false
-	for at := 0; at+2 <= len(raw); {
-		n := int(raw[at])
-		if n < 2 || at+n > len(raw) {
-			break
-		}
-		switch d := raw[at : at+n]; {
-		case d[1] == typeConfiguration && n >= 9:
-			in = int(d[5]) == value
-		case d[1] == typeInterface && n >= 9 && in && d[5] == 1 && d[6] == 1 && d[7] == 0x30:
-			return true
-		}
-		at += n
-	}
-	return false
-}
-
-// The descriptors class3 reads (USB 2.0 table 9-5).
-const (
-	typeConfiguration = 0x02
-	typeInterface     = 0x04
-)
 
 // sampleOf returns the samples of usbaudio that f is, or NoSample.
 func sampleOf(f sampleFormat) usbaudio.Sample {
@@ -912,7 +880,7 @@ func (x *dacHold) choose(rate, bits int) (dacChoice, error) {
 		}
 	}
 	switch {
-	case len(fns) == 0 && x.class3:
+	case len(fns) == 0 && x.config.Class3:
 		return dacChoice{}, fmt.Errorf("%w: it is in its configuration of Class 3", errDACClass)
 	case len(fns) == 0:
 		return dacChoice{}, ErrExclusiveFormat

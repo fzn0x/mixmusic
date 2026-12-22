@@ -101,18 +101,10 @@ type dacStream struct {
 	least, most                  uint32
 }
 
-// perSecond returns the (micro)frames of a second at speed s.
-func perSecond(s usbaudio.Speed) int {
-	if s == usbaudio.HighSpeed {
-		return 8000
-	}
-	return 1000
-}
-
 // packetsIn returns how many packets of an endpoint of period, in
 // (micro)frames, carry d at speed s: 1 to 128, as usbfs takes.
 func packetsIn(d time.Duration, period int, s usbaudio.Speed) int {
-	n := int(int64(perSecond(s)) * int64(d) / int64(time.Second) / int64(max(period, 1)))
+	n := int(int64(s.Frames()) * int64(d) / int64(time.Second) / int64(max(period, 1)))
 	return min(max(n, 1), 128)
 }
 

@@ -460,7 +460,10 @@ func TestPhoneStreamDACProven(t *testing.T) {
 	defer func(stall, proven time.Duration, waits []time.Duration) {
 		stallTime, provenTime, retryWaits = stall, proven, waits
 	}(stallTime, provenTime, retryWaits)
-	stallTime, provenTime = 20*time.Millisecond, 50*time.Millisecond
+	// A stall of 250 ms: a second try that a loaded scheduler starts late
+	// still takes samples before it counts as stalled, which would leave
+	// the third try an hour away.
+	stallTime, provenTime = 250*time.Millisecond, 50*time.Millisecond
 	retryWaits = []time.Duration{20 * time.Millisecond, time.Hour, time.Hour}
 	f := newFakePhone()
 	d := newFakeDAC(dacDescriptors(0x0200, alt16))

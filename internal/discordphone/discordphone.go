@@ -37,7 +37,8 @@ type Presence interface {
 	// number Discord's developer portal shows, which names it: the SDK's
 	// Client::SetApplicationId, an Activity of a's fields, and
 	// Client::UpdateRichPresence. It returns ErrNoDiscord while the Discord
-	// app isn't installed or isn't signed in.
+	// app isn't installed or isn't signed in, and ErrNoWindow while
+	// MixMusic shows no window.
 	Set(ctx context.Context, appID string, a Activity) error
 	// Clear removes the status.
 	Clear(ctx context.Context) error
@@ -54,6 +55,12 @@ type Presence interface {
 // ErrNoDiscord is returned while the Discord app isn't installed, or isn't
 // signed in, on the device: the status shows once it is.
 var ErrNoDiscord = native.NewError("no_discord")
+
+// ErrNoWindow is returned while MixMusic shows no window, as once it was
+// swiped away from the recent apps while music plays: the SDK reaches the
+// Discord app through MixMusic's activity, and Android ends what a closed
+// one reached. The status shows again once MixMusic's window does.
+var ErrNoWindow = native.NewError("no_window")
 
 // ActivityType is what a status shows the user doing: the SDK's
 // discordpp::ActivityTypes.

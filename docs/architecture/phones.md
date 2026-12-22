@@ -444,7 +444,14 @@ The Kotlin gives the SDK MixMusic's activity (`setEngineActivity`), checks
 that the Discord app is installed, waits up to 4 s for the SDK's answer,
 and tells a missing app, one that refuses or doesn't answer, as
 `ErrNoDiscord`. It names every status, as the SDK calls one without a name
-"Game". Close clears the status, runs the callbacks a moment, and ends the
+"Game". The SDK binds to the Discord app's service from the activity it
+was given, and Android unbinds what an activity bound as it is
+destroyed, as when MixMusic is swiped away from the recent apps while
+music plays, without the SDK knowing: so a client is made again once the
+activity it was made with is gone or another shows, the old one ended
+before the SDK gets the new activity, and without a window a Set returns
+`ErrNoWindow`, which presence takes as quiet until MixMusic comes back
+to the foreground (`presence.woke`). Close clears the status, runs the callbacks a moment, and ends the
 client, beside its caller.
 
 Only builds that have the SDK take it, which Discord's terms let ship

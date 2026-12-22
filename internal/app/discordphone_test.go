@@ -519,6 +519,40 @@ func TestPhonePresenceSlowAfterItsPlace(t *testing.T) {
 	f.waitCalls(t, slices.Repeat([]string{"set"}, phoneBurst+1)...)
 }
 
+// TestPhonePresenceNoWindow leaves the module alone, without a word, while
+// it says MixMusic shows no window, as once swiped away from the recent
+// apps while music plays, and calls it again as MixMusic comes back to the
+// foreground; the Settings don't say the Discord app is missing (#1151).
+func TestPhonePresenceNoWindow(t *testing.T) {
+	f := &fakePhoneDiscord{err: discordphone.ErrNoWindow}
+	onPhoneWithDiscord(t, f)
+	now := time.Now()
+	phoneNow = func() time.Time { return now }
+	track := statusYouTube
+	p := &presence{}
+	report := func(i int) {
+		p.update(phoneDesktop(nil), NowPlaying{Track: &track, Playing: true, PositionMs: 60_000 + 1000*i})
+		waitPresence(t, p)
+	}
+	for i := range 5 {
+		report(i)
+	}
+	p.mu.Lock()
+	warned := p.warned
+	p.mu.Unlock()
+	if got := f.got(); !reflect.DeepEqual(got, []string{"set"}) || warned || PhoneDiscordMissing() {
+		t.Errorf("without a window, five reports called the module %q, warned %v, and tell the Discord app missing %v", got, warned, PhoneDiscordMissing())
+	}
+	f.mu.Lock()
+	f.err = nil
+	f.mu.Unlock()
+	p.woke()
+	report(5)
+	if got := f.got(); !reflect.DeepEqual(got, []string{"set", "set"}) {
+		t.Errorf("back in the foreground, the module was called %q", got)
+	}
+}
+
 // TestPhonePresenceSpaced spaces the module's updates as Discord's older
 // Game SDK allowed: a burst of phoneBurst goes at once, the next waits for
 // its place, and one whose deadline comes first is quiet, for the next

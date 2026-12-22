@@ -624,7 +624,10 @@ the time and the buttons.
 
 - **Android** shows it through Discord's own Social SDK, by the Discord
   app on the phone, which must be installed and signed in: while it
-  isn't, the switch says so, and the status shows once it is. MixMusic
+  isn't, the switch says so, and the status shows once it is. Swiping
+  MixMusic away from the recent apps while music plays ends the status
+  until you open MixMusic again, as Discord's SDK reaches the Discord app
+  through MixMusic's window. MixMusic
   asks for no Discord sign-in of its own, and for none of the
   microphone, Bluetooth or call permissions the SDK has for voice chat.
   The release's APKs will carry the SDK; a copy built from the source

@@ -677,6 +677,106 @@ func TestPhonePresenceWokeNewest(t *testing.T) {
 	}
 }
 
+// TestPhonePresenceClearsAfterAFailure clears the status once the track
+// pauses, or nothing plays, after a Set failed: the module may still show
+// the track before it, the Discord app missing or not, and a minute's
+// wait, or a report that matches the cleared state, mustn't keep it up
+// (#1151).
+func TestPhonePresenceClearsAfterAFailure(t *testing.T) {
+	refused := errors.New("the SDK refused the status")
+	for _, c := range []struct {
+		name string
+		err  error
+		then func(t *media.Track) NowPlaying
+	}{
+		{"missing, then paused", discordphone.ErrNoDiscord, func(t *media.Track) NowPlaying { return NowPlaying{Track: t} }},
+		{"missing, then nothing", discordphone.ErrNoDiscord, func(*media.Track) NowPlaying { return NowPlaying{} }},
+		{"refused, then paused", refused, func(t *media.Track) NowPlaying { return NowPlaying{Track: t} }},
+		{"refused, then nothing", refused, func(*media.Track) NowPlaying { return NowPlaying{} }},
+	} {
+		f := &fakePhoneDiscord{}
+		onPhoneWithDiscord(t, f)
+		now := time.Now()
+		phoneNow = func() time.Time { return now }
+		a, b := statusYouTube, statusYouTube
+		b.ID += "-b"
+		p := &presence{}
+		p.update(phoneDesktop(nil), NowPlaying{Track: &a, Playing: true})
+		waitPresence(t, p)
+		f.mu.Lock()
+		f.err = c.err
+		f.mu.Unlock()
+		p.update(phoneDesktop(nil), NowPlaying{Track: &b, Playing: true})
+		waitPresence(t, p)
+		f.mu.Lock()
+		f.err = nil
+		f.mu.Unlock()
+		p.update(phoneDesktop(nil), c.then(&b))
+		waitPresence(t, p)
+		if got := f.got(); !reflect.DeepEqual(got, []string{"set", "set", "clear"}) {
+			t.Errorf("%s: the module was called %q", c.name, got)
+		}
+	}
+}
+
+// refusingDiscord is a computer's Discord client, which refuses what it's
+// told while err is set, and tells the test each call.
+type refusingDiscord struct {
+	mu    sync.Mutex
+	calls []string
+	err   error
+}
+
+func (f *refusingDiscord) SetActivity(context.Context, discord.Activity) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.calls = append(f.calls, "set")
+	return f.err
+}
+
+func (f *refusingDiscord) Clear(context.Context) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.calls = append(f.calls, "clear")
+	return f.err
+}
+
+func (f *refusingDiscord) Close() error { return nil }
+
+// TestPresenceClearsAfterARefusal clears a computer's status once nothing
+// plays after Discord refused the track that followed, which left the one
+// before it up: a report of nothing playing matched the state a failure
+// left, and nothing went (#1151).
+func TestPresenceClearsAfterARefusal(t *testing.T) {
+	wasPhone := onPhone
+	t.Cleanup(func() { onPhone = wasPhone })
+	onPhone = false
+	f := &refusingDiscord{}
+	was := newPresenceClient
+	newPresenceClient = func(string) presenceClient { return f }
+	t.Cleanup(func() { newPresenceClient = was })
+	a, b := statusYouTube, statusYouTube
+	b.ID += "-b"
+	p := &presence{}
+	p.update(phoneDesktop(nil), NowPlaying{Track: &a, Playing: true})
+	waitPresence(t, p)
+	f.mu.Lock()
+	f.err = errors.New("Discord refused the activity")
+	f.mu.Unlock()
+	p.update(phoneDesktop(nil), NowPlaying{Track: &b, Playing: true})
+	waitPresence(t, p)
+	f.mu.Lock()
+	f.err = nil
+	f.mu.Unlock()
+	p.update(phoneDesktop(nil), NowPlaying{})
+	waitPresence(t, p)
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if !reflect.DeepEqual(f.calls, []string{"set", "set", "clear"}) {
+		t.Errorf("a computer's Discord was called %q", f.calls)
+	}
+}
+
 // TestPhonePresenceWokeKeptPaused tells Discord a status kept while paused
 // as MixMusic comes back to the foreground, where the module said it had
 // no window, though the player sends no report while paused (#1151).

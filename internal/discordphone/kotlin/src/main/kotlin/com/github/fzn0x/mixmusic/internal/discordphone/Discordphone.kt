@@ -223,6 +223,11 @@ private class SdkPresence : Presence {
                 Array(a.buttons.size) { a.buttons[it].url.toByteArray() },
             )
             if (update == 0L) throw OutOfMemoryError("Discord's Social SDK: no update")
+            // A status that didn't show, refused, unanswered or given up
+            // on as Go's call ended, ends its client: the status before
+            // it may be up still, which the client's end clears, and the
+            // next Set makes a client again.
+            var shown = false
             try {
                 Sdk.runCallbacks(ANSWER_MS)
                 val state = withTimeoutOrNull(ANSWER_MS) {
@@ -235,16 +240,19 @@ private class SdkPresence : Presence {
                 }
                 val message = SdkNative.message(update)?.toString(Charsets.UTF_8) ?: "no answer from the Discord app"
                 when (state) {
-                    UPDATE_DONE -> Sdk.showing.add(this@SdkPresence)
+                    UPDATE_DONE -> {
+                        Sdk.showing.add(this@SdkPresence)
+                        shown = true
+                    }
                     UPDATE_FAILED -> throw IllegalStateException("Discord's Social SDK: $message")
                     else -> {
                         Log.i(TAG, "Discord's Social SDK: $message")
-                        Sdk.showing.remove(this@SdkPresence)
                         throw DiscordphoneException(DiscordphoneError.NO_DISCORD)
                     }
                 }
             } finally {
                 SdkNative.release(update)
+                if (!shown) drop()
             }
         }
     }

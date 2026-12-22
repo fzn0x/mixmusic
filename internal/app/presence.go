@@ -35,9 +35,9 @@ type presence struct {
 	pending *presenceReport
 	// last is the newest report, which woke tells again.
 	last *presenceReport
-	// unsure is set while what Discord shows isn't known, as once
-	// MixMusic came back to the foreground: the next report goes, whatever
-	// it is.
+	// unsure is set while what Discord shows isn't known, as after a call
+	// failed, which may have left the status before it up, or as MixMusic
+	// came back to the foreground: the next report goes, whatever it is.
 	unsure bool
 	// tv is set in the TV build, which tells Discord nothing: there's no
 	// Discord app for TVs (#1151).
@@ -128,7 +128,7 @@ func (p *presence) updateLocked(d settings.Desktop, np NowPlaying) {
 	if !d.DiscordPresence || appID == "" || (onPhone && (p.tv || !PhoneDiscord())) {
 		if p.client != nil {
 			p.client.Close() // Discord clears the presence of a closed connection
-			p.client, p.trackID, p.playing = nil, "", false
+			p.client, p.trackID, p.playing, p.unsure = nil, "", false, false
 		}
 		return
 	}
@@ -136,7 +136,7 @@ func (p *presence) updateLocked(d settings.Desktop, np NowPlaying) {
 		if p.client != nil {
 			p.client.Close()
 		}
-		p.client, p.appID, p.trackID, p.playing, p.warned = newPresenceClient(appID), appID, "", false, false
+		p.client, p.appID, p.trackID, p.playing, p.warned, p.unsure = newPresenceClient(appID), appID, "", false, false, false
 	}
 	now := time.Now()
 	x := p.extras(d, np, now)
@@ -177,8 +177,10 @@ func (p *presence) updateLocked(d settings.Desktop, np NowPlaying) {
 			}
 		}()
 		if err != nil {
-			// Try again with the next report.
-			p.trackID, p.playing = "", false
+			// Try again with the next report, whatever it is: a status
+			// that failed may have left the one before it up, which even
+			// a report of nothing playing clears.
+			p.trackID, p.playing, p.unsure = "", false, true
 			if !errors.Is(err, discord.ErrNotRunning) && !p.warned {
 				p.warned = true
 				log.Printf("mixmusic: Discord presence: %v", err)

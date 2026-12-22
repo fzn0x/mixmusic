@@ -223,7 +223,7 @@ var errPhoneClosed = fmt.Errorf("the Discord status of this device was closed: %
 func newPhonePresence(appID string) presenceClient { return &phonePresence{appID: appID} }
 
 func (c *phonePresence) SetActivity(ctx context.Context, a discord.Activity) error {
-	err := c.call(ctx, func(p discordphone.Presence) error { return p.Set(ctx, c.appID, phoneActivity(a)) })
+	err := c.call(ctx, false, func(p discordphone.Presence) error { return p.Set(ctx, c.appID, phoneActivity(a)) })
 	if err == nil {
 		setPhoneDiscordMissing(false)
 	}
@@ -231,7 +231,7 @@ func (c *phonePresence) SetActivity(ctx context.Context, a discord.Activity) err
 }
 
 func (c *phonePresence) Clear(ctx context.Context) error {
-	return c.call(ctx, func(p discordphone.Presence) error { return p.Clear(ctx) })
+	return c.call(ctx, true, func(p discordphone.Presence) error { return p.Clear(ctx) })
 }
 
 // Close ends the module's client, which clears the status, in its turn:
@@ -278,12 +278,19 @@ func (c *phonePresence) Close() error {
 // discord.ErrNotRunning, which presence tries again without a word, as on a
 // computer without Discord; the module is left alone meanwhile, for
 // phoneDiscordRetry, as it is after its Presence couldn't be made, and
-// after ctx ended before the turn came. ctx ending before the slot comes
-// is quiet too, for the next report to try again, and so is ctx ending the
-// module's call after either wait, which left it less than ctx's time.
-func (c *phonePresence) call(ctx context.Context, f func(discordphone.Presence) error) error {
+// after ctx ended before the turn came. A Clear (clearing) goes through
+// that wait while the module's Presence may show a status. ctx ending
+// before the slot comes is quiet too, for the next report to try again,
+// and so is ctx ending the module's call after either wait, which left it
+// less than ctx's time.
+func (c *phonePresence) call(ctx context.Context, clearing bool, f func(discordphone.Presence) error) error {
 	c.mu.Lock()
 	closed, quiet := c.closed, phoneNow().Before(c.quietUntil)
+	// A Clear goes through the wait while the module's Presence may show
+	// a status: a Set that failed may have left the one before it up.
+	if clearing && c.p != nil {
+		quiet = false
+	}
 	c.mu.Unlock()
 	switch {
 	case closed:

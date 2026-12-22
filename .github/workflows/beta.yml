@@ -106,6 +106,14 @@ jobs:
           echo "$SDK_SHA256  $d/$SDK_ZIP" | sha256sum -c -
           unzip -q "$d/$SDK_ZIP" -d "$d"
           echo "MIXMUSIC_DISCORD_SDK=$d/discord_social_sdk" >> "$GITHUB_ENV"
+      # The SDK reaches the C bridge's CMake through Prefab, a Java program
+      # the Android Gradle plugin runs apart, which stopped on the runner's
+      # newer Java with "A restricted method in java.lang.System has been
+      # called": Java 21, as the SDK's builds were checked with.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
       - name: Build
         env:
           MYGO_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}

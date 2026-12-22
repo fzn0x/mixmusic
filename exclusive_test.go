@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"runtime"
 	"slices"
 	"testing"
@@ -19,7 +20,9 @@ import (
 // samples of what plays on a device MixMusic has to itself, and names
 // what does: the rate converted, MixMusic's volume below full where the
 // device plays none, a 5.1 track mixed down, and samples the device's
-// don't hold.
+// don't hold. Through MixMusic's own driver of USB DACs (#1209), it names
+// the USB Audio Class, and says bit-perfect at full volume: MixMusic's
+// times Android's media volume.
 func TestExclusiveChanges(t *testing.T) {
 	dac := settings.OutputDevice{ID: "dac", Name: "USB DAC"}
 	sixteen := output.Mode{Exclusive: true, Bits: 16, Rate: output.Rate, Channels: 2, DeviceVolume: true}
@@ -37,6 +40,10 @@ func TestExclusiveChanges(t *testing.T) {
 	doubled.Rate = 88200
 	phoneDAC := output.Mode{Exclusive: true, Bits: 24, Rate: 96000, Channels: 2, DeviceVolume: true}
 	hiresPhone := audio.Format{Codec: "FLAC", SampleRate: 96000, BitDepth: 24, Channels: 2}
+	driverDAC := output.Mode{Exclusive: true, Bits: 24, Rate: 96000, Channels: 2, USB: 2, Media: 1}
+	cdDriver := output.Mode{Exclusive: true, Bits: 16, Rate: 44100, Channels: 2, USB: 2, Media: 1}
+	halfMedia := driverDAC
+	halfMedia.Media = 0.5
 	for _, c := range []struct {
 		name string
 		mode output.Mode
@@ -57,6 +64,21 @@ func TestExclusiveChanges(t *testing.T) {
 		// A phone's DAC, bit-perfect on Android 14 (#1198), whose volume
 		// Android sets, as the phone's buttons move it.
 		{"hi-res on a phone's DAC", phoneDAC, audio.Loaded{Format: hiresPhone, Gain: 1, Volume: 0.3}, "USB DAC alone, at 96 kHz, 24-bit: bit-perfect"},
+		// MixMusic's own driver, at MixMusic's volume times Android's
+		// media volume, here at its top (#1209).
+		{"the driver at full volume", driverDAC, audio.Loaded{Format: hiresPhone, Gain: 1, Volume: 1},
+			"USB DAC alone through USB Audio Class 2, at 96 kHz, 24-bit: bit-perfect at full volume"},
+		{"the driver below it", driverDAC, audio.Loaded{Format: hiresPhone, Gain: 0.25, Volume: 0.8},
+			"USB DAC alone through USB Audio Class 2, at 96 kHz, 24-bit: volume at 80%"},
+		// Android's media volume plays too, times MixMusic's.
+		{"the driver at half the media volume", halfMedia, audio.Loaded{Format: hiresPhone, Gain: 1, Volume: 1},
+			"USB DAC alone through USB Audio Class 2, at 96 kHz, 24-bit: volume at 50%"},
+		{"the driver below both", halfMedia, audio.Loaded{Format: hiresPhone, Gain: 0.25, Volume: 0.8},
+			"USB DAC alone through USB Audio Class 2, at 96 kHz, 24-bit: volume at 40%"},
+		{"a CD at 96 kHz through the driver", driverDAC, audio.Loaded{Format: cd, Gain: 1, Volume: 1},
+			"USB DAC alone through USB Audio Class 2, at 96 kHz, 24-bit: converted to 96 kHz"},
+		{"a CD through the driver", cdDriver, audio.Loaded{Format: cd, Gain: 1, Volume: 1},
+			"USB DAC alone through USB Audio Class 2, at 44.1 kHz, 16-bit: bit-perfect at full volume"},
 	} {
 		info := app.TrackInfo{Engine: &c.l, Exclusive: &app.Exclusive{On: true, Device: dac, Told: true, Mode: c.mode}}
 		if got := exclusiveLine(info); got != c.want {
@@ -101,6 +123,10 @@ func TestExclusiveWhy(t *testing.T) {
 		// bit-perfect format for it, or Android declined it (#1198).
 		{&output.AndroidMixer{Rate: 96000}, 96000, locales.ExclusiveMixer("DAC", "96 kHz")},
 		{&output.AndroidMixer{Declined: true, Rate: 44100}, 44100, locales.ExclusiveDeclined("DAC")},
+		// MixMusic's own driver waits for the user to allow it the DAC,
+		// or the user didn't (#1209).
+		{output.ErrUSBAsking, 44100, locales.ExclusiveUsbAsking("DAC")},
+		{fmt.Errorf("%w: USB_REFUSED", output.ErrUSBRefused), 44100, locales.ExclusiveUsbRefused("DAC")},
 	} {
 		if got := exclusiveWhy("DAC", c.err, c.asked); got != c.want {
 			t.Errorf("%v at %d Hz: %q, want %q", c.err, c.asked, got, c.want)

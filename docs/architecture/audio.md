@@ -322,7 +322,39 @@
   (`OnPreferredMixerAttributesChangedListener`): `Write` returns
   `ErrGone`, and the stream plays on the phone, at the same rate, and on
   the device again once `Devices` lists it; `Close` clears the format.
-  `phone_usb_test.go` runs it all with a fake DAC. The windows offer the
+  `phone_usb_test.go` runs it all with a fake DAC. A DAC that Android
+  lists no bit-perfect format for, as before Android 14, MixMusic drives
+  itself (#1209), over Linux's usbfs, as Java has no isochronous
+  transfers. The module's `USB` (`UsbAudio.kt`) lists the DACs of
+  Android's USB host, has Android ask the user to allow MixMusic to use
+  one, and opens it, claiming its audio interfaces from Android's own
+  driver, and releasing them AudioControl last; `usbdac.go` merges them
+  with Android's devices, by Android's ID, as a choice made on Android 14
+  saved it, found by either while the driver holds the DAC (`mergeDACs`,
+  `sameName`, `remember`), holds one DAC while streams play to it and 3
+  seconds after, and lets it go at once as MixMusic loses the audio
+  focus (`dacHolder`), asks for it while the stream plays through Android
+  (`ErrUSBAsking`, `ErrUSBRefused`), after 2 seconds on Android 14 for
+  Android to list it, as first plugged in or again (`settling`), and
+  takes Android's bit-perfect path once Android lists one, while it
+  waits; reads its descriptors, speed and
+  clock's `RANGE`, picks the alt setting, rate and samples as `choose`
+  does (`dacHold.choose`, with `usbaudio`'s `AltFor`, an asynchronous one
+  with no feedback endpoint at the nominal rate, but where a capture
+  endpoint may tell its rate, `toldByCapture`), says a DAC is in its
+  configuration of Class 3, or runs at super speed, and sets the clock in
+  alt setting 0. A failure lets the DAC go at once, and tries it again
+  three times, the last with shorter URBs (`fail`, `dacRetry`), counted
+  from a stream that played well for 10 seconds (`proven`). `usbdac_stream.go` sends 7 URBs of 4
+  ms, of silence first, then from a ring of what the stream packs, at the
+  nominal rate or as the DAC's feedback asks, on a thread of its own, and
+  fails on a second with nothing through. `Mode.USB` tells Track info the
+  USB Audio Class, and `Mode.Media` Android's media volume, which the
+  stream plays at times the engine's. Where Android lists a bit-perfect
+  format, its path wins; on a failure the stream plays through Android
+  and says why; as the DAC is unplugged, the stream ends interrupted,
+  which pauses the music. `usbdac_test.go` and `usbdac_phone_test.go` run
+  it with a fake DAC, on every system. The windows offer the
   choice of device on a phone only while it lists more than itself, and
   look for the devices again as one is plugged in or out
   (`WatchDevices`, `followDevices`): never on an iPhone or iPad, whose
@@ -436,8 +468,9 @@
   one of the DAC's steps, so that it plays no louder than asked, or at its
   quietest. Its tests read
   published `lsusb -v` outputs of four devices, in `testdata`, back into
-  their descriptors. The usbfs transport, the stream itself, the volume
-  bar on the DAC's own volume and UAC1 playback come next.
+  their descriptors. `internal/audio/output`'s driver plays through the
+  usbfs transport (`usbdac.go`); the volume bar on the DAC's own volume
+  and UAC1 playback come next.
 - **The A-B loop** (#921, `internal/audio/abloop.go`) repeats a part of the
   track that plays. `Engine.SetLoop(from, to)` seeks the active deck to A
   and gives it the decoder's loop that loop mixes use (`loop.go`): the

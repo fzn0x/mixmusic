@@ -2,8 +2,9 @@
 // MixMusic's own: an AVAudioEngine on iOS and iPadOS, in swift/, and an
 // AudioTrack on Android, in kotlin/, which internal/audio/output plays the
 // engine's audio through (docs/architecture/audio.md), bit-perfect to a
-// USB DAC on Android 14 and later (#1198); and the phone's media
-// session, which internal/nowplaying shows what plays in, on the lock
+// USB DAC on Android 14 and later (#1198), and on any Android through
+// MixMusic's own driver (#1209), whose DACs USB lists and opens; and the
+// phone's media session, which internal/nowplaying shows what plays in, on the lock
 // screen, and hears the controls of: MPNowPlayingInfoCenter and
 // MPRemoteCommandCenter on iOS, a MediaSession in a service of media
 // playback on Android.
@@ -14,6 +15,7 @@
 package phoneaudio
 
 import (
+	"context"
 	"io"
 	"time"
 
@@ -43,6 +45,10 @@ var (
 	// ErrMicrophoneRefused is returned by Open where the user refused
 	// MixMusic the microphone's permission, or has not given it.
 	ErrMicrophoneRefused = native.NewError("microphoneRefused")
+	// ErrUSBRefused is returned by USB's Allow where the user didn't
+	// allow MixMusic to use a USB DAC, and by its Open where MixMusic isn't
+	// allowed to since the DAC was plugged in.
+	ErrUSBRefused = native.NewError("usbRefused")
 )
 
 // Output is the phone's audio output: frames of float32 stereo at the rate
@@ -195,4 +201,89 @@ type Microphone interface {
 	Open(rate int, heard func(samples []byte)) error
 	// Close stops hearing, and releases the microphone.
 	Close() error
+}
+
+// USB is the USB audio devices plugged into an Android phone, as MixMusic's
+// own driver of USB DACs reaches them (#1209): Android's USB host
+// (UsbManager), which lists them, asks the user to allow MixMusic to use
+// one, and opens it. Java has no isochronous transfers, so
+// internal/audio/output sends the DAC's packets itself, through Linux's
+// usbfs, on the file descriptor of the DAC Open opened
+// (internal/audio/usbaudio/usbfs). iOS has no implementation.
+//
+//mygo:native
+type USB interface {
+	// Devices lists the USB devices plugged in that play audio, as
+	// Android's USB host lists them, which asks no permission: those with
+	// an audio streaming interface whose isochronous endpoint sends to the
+	// device.
+	Devices() []DAC
+	// Allow asks the user to allow MixMusic to use the DAC of id, as
+	// Devices lists it, and waits for the answer, which Android keeps until the
+	// DAC is unplugged: where MixMusic is allowed already, it returns at
+	// once. It returns ErrUSBRefused where the user didn't allow it, and
+	// ErrGone where the DAC isn't plugged in.
+	Allow(ctx context.Context, id string) error
+	// Open opens the DAC of id, which MixMusic is allowed to use, and
+	// claims each of its audio interfaces, from Android's own driver too:
+	// Android's audio doesn't play to it then, until the connection
+	// closes. It returns ErrUSBRefused where MixMusic isn't allowed to use
+	// it, and ErrGone where it isn't plugged in.
+	Open(id string) (USBConnection, error)
+	// Level returns Android's API level (Build.VERSION.SDK_INT): 34 for
+	// Android 14, from which Android lists the formats of a DAC's mixer.
+	Level() int
+	// MediaVolume returns the media volume (STREAM_MUSIC) of the device
+	// Android plays music to now, which its volume buttons set: the
+	// driver plays at it, times MixMusic's own.
+	MediaVolume() Volume
+	// WatchMediaVolume calls changed each time the media volume may have
+	// changed, until the subscription closes.
+	WatchMediaVolume(changed func()) io.Closer
+	// WatchFocus calls lost each time MixMusic's media session loses the
+	// audio focus, for good or for a while, as to a call or another app's
+	// music, which pauses it: the driver lets the DAC go at once then,
+	// until the subscription closes.
+	WatchFocus(lost func()) io.Closer
+}
+
+// Volume is Android's media volume: its step, Index, of Max, and, where
+// Android tells it (Android 9 and later), its level, in dB, on headphones
+// of USB.
+type Volume struct {
+	Index, Max int
+	DB         float64
+	HasDB      bool
+}
+
+// DAC is a USB device plugged into an Android phone that plays audio, as
+// USB's Devices lists it.
+type DAC struct {
+	// ID tells the device from the others, from one time it's plugged in
+	// to the next: "usb:" and its product name, as Device's.
+	ID string
+	// Name is its product name.
+	Name string
+	// Path is where Android's USB host has the device, as
+	// /dev/bus/usb/001/002: another each time it's plugged in.
+	Path string
+	// Version is the version of the USB Audio Class it plays by: 2 where
+	// one of its audio streaming interfaces follows Audio 2.0, else 1.
+	Version int
+	// Allowed is set while MixMusic may use it: the user allowed it since
+	// it was plugged in.
+	Allowed bool
+}
+
+// USBConnection is a DAC that USB's Open opened, with its audio interfaces
+// claimed. Close releases them, the streaming interfaces first and
+// AudioControl last, as Android's own driver binds on AudioControl and
+// passes over the streaming interfaces still claimed then, and closes the
+// DAC.
+type USBConnection interface {
+	io.Closer
+	// FD returns the file descriptor of the DAC's usbfs device, which stays
+	// open until Close. Nothing in Kotlin transfers on it: Go alone sends
+	// and reaps its packets.
+	FD() int
 }

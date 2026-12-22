@@ -1,6 +1,7 @@
 package output
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"slices"
@@ -18,6 +19,12 @@ import (
 // stream packs its samples into that format, as on computers
 // (exclusive.go). It goes back to the phone as the device is unplugged,
 // and to the device as it's plugged in again.
+//
+// Where Android has no bit-perfect format for a DAC, as before Android
+// 14, MixMusic's own driver plays to it (#1209, usbdac.go): the stream
+// writes the frames it packs to the driver's stream in the place of the
+// phone's output, once the user allowed MixMusic to use the DAC, and plays
+// through Android until then, and where the driver can't play to it.
 
 // phoneHost is the audio output of a phone or a tablet, as
 // internal/phoneaudio's Output is on iOS and Android: frames of float32
@@ -49,10 +56,16 @@ var errDeviceGone = errors.New("output: the USB device is gone")
 const PhoneDevice = "phone"
 
 // usbDevice is a USB audio device plugged into a phone, as a DAC, as
-// internal/phoneaudio's Device tells it.
+// internal/phoneaudio's Device tells it, and its DAC's USB device too
+// (mergeDACs).
 type usbDevice struct {
 	id, name string
 	formats  []usbFormat
+	// android is the ID Android lists the device by, which OpenDevice
+	// opens it by, "" where it doesn't list it; dac is the DAC MixMusic's
+	// own driver plays to (#1209), nil for none.
+	android string
+	dac     *dacInfo
 }
 
 // usbFormat is a format Android's mixer plays to a USB device in: samples
@@ -159,6 +172,12 @@ var usbRetry = avoidFor
 
 const retryMost = 5 * time.Minute
 
+// dacHost is a phoneHost beside which MixMusic's own driver of USB DACs
+// plays (#1209): Android's.
+type dacHost interface {
+	dacHolder() *dacHolder
+}
+
 // phoneStream plays on a phoneHost: its goroutine renders periods of 10 ms,
 // in stereo, and writes each to the host, which holds bufferDuration ahead
 // of what is heard, as a desktop's device does. Without Exclusive it plays
@@ -193,6 +212,23 @@ type phoneStream struct {
 	wait        time.Duration
 	told        *Mode
 	dither      dither
+	// last is the Mode told last.
+	last Mode
+	// dacs are the DACs MixMusic's own driver plays to, nil where there's
+	// none (#1209). The stream's goroutine's, but for openPhone's first
+	// open: dac is the driver's stream while the stream plays through it,
+	// to the DAC of hold; waiting is set while the stream plays through
+	// Android until the user allows MixMusic to use the DAC, or until the
+	// driver tries it again after it failed; settling while it waits for
+	// Android to list a DAC just plugged in.
+	dacs     *dacHolder
+	dac      *dacStream
+	hold     *dacHold
+	waiting  bool
+	settling bool
+	// gain is the gain of Android's media volume the driver's stream
+	// played the last period at.
+	gain float32
 	// rate is the rate it plays at, which Delay reads.
 	rate     atomic.Int64
 	stopping atomic.Bool
@@ -210,12 +246,21 @@ func openPhone(host phoneHost, o Options, interrupted error) (*phoneStream, erro
 	if o.Device != PhoneDevice {
 		s.usb = o.Device
 	}
+	if h, ok := host.(dacHost); ok {
+		s.dacs = h.dacHolder()
+	}
+	if s.usb == "" || !s.exclusive {
+		// The DAC the driver held is Android's again.
+		s.dacs.letGo()
+	}
 	if err := s.open(); err != nil {
+		s.closeDAC(false, nil)
 		host.Close()
 		return nil, err
 	}
 	go func() {
 		err := s.run()
+		s.closeDAC(false, nil)
 		s.host.Close()
 		close(s.done)
 		// A write that fails once Stop asked for the end ends the stream
@@ -234,8 +279,9 @@ func aheadOf(rate int) int { return int(int64(rate) * int64(bufferDuration) / in
 // and whether it's there, which the stream tells Moved before render
 // plays next.
 func (s *phoneStream) find() (usbDevice, bool) {
-	devices := s.host.Devices()
-	i := slices.IndexFunc(devices, func(d usbDevice) bool { return d.id == s.usb })
+	devices := mergeDACs(s.host.Devices(), s.dacs.list())
+	s.dacs.remember(devices)
+	i := slices.IndexFunc(devices, func(d usbDevice) bool { return d.is(s.usb) })
 	s.away = s.usb != "" && i < 0
 	if i < 0 {
 		return usbDevice{}, false
@@ -266,14 +312,38 @@ func (s *phoneStream) openPhone(rate int, why error) error {
 // openDevice opens the host on the USB device d, in the format it plays the
 // track best in (chooseUSB), and tells how it plays: as it is where the
 // format is bit-perfect and Android took it, else through Android's
-// mixer, and why. Where the device lists no format, or the host can't
-// open it, it plays on the phone, and tells why.
+// mixer, and why. Where Android lists no bit-perfect format for it,
+// MixMusic's own driver plays to it, where it can (#1209), and else the
+// stream plays through Android, and tells why the driver doesn't: Android
+// asks the user to allow MixMusic to use it, the user didn't, or the
+// driver failed. Where the device lists no format, or the host can't open
+// it, it plays on the phone, and tells why.
 func (s *phoneStream) openDevice(d usbDevice) error {
 	f, ok := chooseUSB(d.formats, s.asked, s.bits)
-	if !ok {
-		return s.openPhone(s.asked, ErrExclusiveFormat)
+	var why error
+	s.settling = (!ok || !f.bitPerfect) && d.dac != nil && d.android == "" && s.dacs.settling(*d.dac)
+	if (!ok || !f.bitPerfect) && d.dac != nil && s.dacs != nil && !s.settling {
+		err := s.openDAC(*d.dac)
+		switch {
+		case err == nil:
+			return nil
+		case errors.Is(err, errDeviceGone):
+			s.away = true
+			return s.openPhone(s.asked, nil)
+		}
+		why, s.waiting = err, waits(err)
+		if r := (*dacRetry)(nil); errors.As(err, &r) {
+			s.soon(r.at)
+		}
 	}
-	route, err := s.host.OpenDevice(d.id, f, aheadOf(f.rate))
+	switch {
+	case s.settling:
+		// No reason yet: Android may list the DAC in a moment.
+		return s.openPhone(s.asked, nil)
+	case !ok || d.android == "":
+		return s.openPhone(s.asked, cmp.Or(why, ErrExclusiveFormat))
+	}
+	route, err := s.host.OpenDevice(d.android, f, aheadOf(f.rate))
 	if err != nil {
 		if errors.Is(err, errDeviceGone) {
 			s.away = true
@@ -294,6 +364,11 @@ func (s *phoneStream) openDevice(d usbDevice) error {
 	default:
 		m.Exclusive, m.Bits, m.Float, m.DeviceVolume = true, f.samples.bits, f.samples.float, true
 	}
+	if why != nil {
+		// The driver's reason comes first: Android's mixer plays in its
+		// place.
+		m.Exclusive, m.Bits, m.Float, m.DeviceVolume, m.Shared = false, 0, false, false, why
+	}
 	if s.declined {
 		s.retry = time.Now().Add(s.wait)
 		s.wait = min(2*s.wait, retryMost)
@@ -304,9 +379,91 @@ func (s *phoneStream) openDevice(d usbDevice) error {
 	return nil
 }
 
+// openDAC has MixMusic's own driver play to the DAC d, held for the
+// stream, as it plays the track best (playDAC), and tells how: to itself,
+// at MixMusic's volume times Android's media volume. It returns why it
+// can't: ErrUSBAsking while
+// Android asks the user to allow MixMusic to use d, ErrUSBRefused once the
+// user didn't, an error that wraps errDeviceGone once it's unplugged, a
+// *dacRetry while the driver waits to try it again after a failure, or
+// why it failed for good, until d is plugged in again.
+func (s *phoneStream) openDAC(d dacInfo) error {
+	h, err := s.dacs.take(d)
+	if err != nil {
+		return err
+	}
+	ds, m, err := playDAC(h, s.asked, s.bits, s.dacs.lastTry(d))
+	switch {
+	case errors.Is(err, errDeviceGone):
+		s.dacs.drop(h)
+		return err
+	case err != nil:
+		return s.dacs.fail(h, err)
+	}
+	// Read again: Android may hold back its broadcast of a change from
+	// a paused app.
+	l := s.dacs.readMedia()
+	m.Media, s.gain = l.share, float32(l.gain)
+	s.dac, s.hold = ds, h
+	s.onDevice, s.declined, s.waiting = true, false, false
+	s.format = usbFormat{samples: ds.c.format, rate: m.Rate, channels: 2, bitPerfect: true}
+	s.rate.Store(int64(m.Rate))
+	s.tell(m)
+	return nil
+}
+
+// closeDAC stops the driver's stream, if it plays, and gives its DAC back
+// to the driver, which holds it a while for the next stream. Where it
+// failed for failed, or failed to stop, the driver lets the DAC go at
+// once, and tries it again a while after (dacHolder's fail), and closeDAC
+// returns why it doesn't play to it now; where it's gone, at once too.
+func (s *phoneStream) closeDAC(gone bool, failed error) error {
+	if s.dac == nil {
+		return nil
+	}
+	ds, h := s.dac, s.hold
+	s.dac, s.hold, s.onDevice = nil, nil, false
+	err := ds.close()
+	switch {
+	case gone:
+		s.dacs.drop(h)
+	case failed != nil:
+		return s.dacs.fail(h, failed)
+	case err != nil:
+		return s.dacs.fail(h, err)
+	default:
+		s.dacs.give(h)
+	}
+	return nil
+}
+
+// soon has the stream check where it should play at at, where that is
+// sooner than it would.
+func (s *phoneStream) soon(at time.Time) {
+	if s.next.IsZero() || at.Before(s.next) {
+		s.next = at
+	}
+}
+
+// bitPerfect reports whether Android lists a bit-perfect format for d
+// that the stream plays the track in.
+func (s *phoneStream) bitPerfect(d usbDevice) bool {
+	f, ok := chooseUSB(d.formats, s.asked, s.bits)
+	return ok && f.bitPerfect
+}
+
+// waits reports whether a stream whose DAC the driver doesn't play to,
+// for err, plays to it later: once the user answers Android, or once the
+// driver tries it again.
+func waits(err error) bool {
+	var r *dacRetry
+	return errors.Is(err, ErrUSBAsking) || errors.As(err, &r)
+}
+
 // tell has the stream tell m before render plays next, where it asks for
 // a device to itself.
 func (s *phoneStream) tell(m Mode) {
+	s.last = m
 	if s.exclusive && s.mode != nil {
 		s.told = &m
 	}
@@ -329,7 +486,9 @@ func (s *phoneStream) run() error {
 		buf  []float32
 		data []byte
 	)
-	s.next = time.Now().Add(checkInterval)
+	// A try again of the driver's, after a failure as the stream opened,
+	// may come sooner.
+	s.soon(time.Now().Add(checkInterval))
 	for !s.stopping.Load() {
 		// Where it plays is told before render plays there.
 		s.mover.tell(s.away)
@@ -344,6 +503,9 @@ func (s *phoneStream) run() error {
 		if err := s.fill(buf); err != nil {
 			return err
 		}
+		if s.dac != nil {
+			s.media(buf)
+		}
 		if s.onDevice {
 			n := len(buf) * s.format.samples.bytes()
 			if len(data) < n {
@@ -356,7 +518,11 @@ func (s *phoneStream) run() error {
 		} else if err := s.write(unsafe.Slice((*byte)(unsafe.Pointer(&buf[0])), len(buf)*4)); err != nil {
 			return err
 		}
-		s.delay.Store(int64(s.host.Delay()))
+		if s.dac != nil {
+			s.delay.Store(int64(s.dac.Delay()))
+		} else {
+			s.delay.Store(int64(s.host.Delay()))
+		}
 		if err := s.check(); err != nil {
 			return err
 		}
@@ -364,9 +530,36 @@ func (s *phoneStream) run() error {
 	return nil
 }
 
-// write writes b to the host. Once the USB device it plays on is gone, it
-// plays on the phone, at the rate it played at, and tells so.
+// write writes b to the host, or to MixMusic's own driver while it plays
+// to a DAC. Once the USB device it plays on is gone, it plays on the
+// phone, at the rate it played at, and tells so; where the driver
+// failed, it plays on the phone too, and tells why. A DAC the driver
+// played to that is unplugged ends the stream, interrupted, which pauses
+// the music, as Android's "becoming noisy" does for headphones, which it
+// doesn't send for a DAC the driver holds: the music doesn't go on from
+// the phone's speaker.
 func (s *phoneStream) write(b []byte) error {
+	if s.dac != nil {
+		err := s.dac.Write(b)
+		if err == nil {
+			return nil
+		}
+		if errors.Is(err, errDeviceGone) {
+			s.closeDAC(true, nil)
+			s.away = true
+			s.mover.tell(true)
+			return fmt.Errorf("%w: the USB device was unplugged: %w", ErrInterrupted, err)
+		}
+		why := s.closeDAC(false, fmt.Errorf("output: MixMusic's driver stopped playing to the device: %w", err))
+		s.waiting, s.next = waits(why), time.Now().Add(checkInterval)
+		if r := (*dacRetry)(nil); errors.As(why, &r) && r.at.Before(s.next) {
+			s.next = r.at
+		}
+		if err := s.openPhone(int(s.rate.Load()), why); err != nil {
+			return fmt.Errorf("output: the phone's audio output didn't open: %w", err)
+		}
+		return nil
+	}
 	err := s.host.Write(b)
 	switch {
 	case err == nil:
@@ -388,6 +581,9 @@ func (s *phoneStream) write(b []byte) error {
 // check looks for the USB device the stream asks for, each checkInterval:
 // it tells Moved whether it's there, and, to itself, plays there again once
 // it's back, or asks for it again where Android declined it, at retry.
+// While Android asks the user to allow MixMusic to use a DAC, it plays to
+// the DAC through MixMusic's own driver once the user did, or tells that
+// the user didn't.
 func (s *phoneStream) check() error {
 	now := time.Now()
 	if s.usb == "" || now.Before(s.next) {
@@ -404,8 +600,81 @@ func (s *phoneStream) check() error {
 		if err := s.openDevice(d); err != nil {
 			return fmt.Errorf("output: the phone's audio output didn't open: %w", err)
 		}
+	case s.settling && (d.android != "" || d.dac == nil || !s.dacs.settling(*d.dac)):
+		s.host.Close()
+		if err := s.openDevice(d); err != nil {
+			return fmt.Errorf("output: the phone's audio output didn't open: %w", err)
+		}
+	case s.dac != nil:
+		// Android tells a change of its media volume: this reads it
+		// where it didn't.
+		s.dacs.readMedia()
+		if s.dac.playsWell() >= provenTime {
+			s.dacs.proven(s.hold)
+		}
+	case s.waiting && d.android != "" && s.bitPerfect(d):
+		// Android lists the DAC now, bit-perfect, whose path wins over
+		// the driver's, as the user hasn't answered yet, or it waits to
+		// try again.
+		s.waiting = false
+		s.host.Close()
+		if err := s.openDevice(d); err != nil {
+			return fmt.Errorf("output: the phone's audio output didn't open: %w", err)
+		}
+	case s.waiting && d.dac == nil:
+		s.waiting = false
+	case s.waiting:
+		switch err := s.dacs.state(*d.dac); {
+		case err == nil:
+			s.waiting = false
+			s.host.Close()
+			if err := s.openDevice(d); err != nil {
+				return fmt.Errorf("output: the phone's audio output didn't open: %w", err)
+			}
+		case !waits(err):
+			s.waiting = false
+			m := s.last
+			m.Shared = err
+			s.tell(m)
+		}
+		if at := s.dacs.retryAt(*d.dac); !at.IsZero() && at.Before(s.next) {
+			// The try again comes before the next check.
+			s.next = at
+		}
 	}
 	return nil
+}
+
+// media plays buf, of two channels, at Android's media volume, through
+// MixMusic's own driver of USB DACs (#1209): times the volume of
+// MixMusic's own engine, which render played, so that the phone's volume
+// buttons work on the DAC, and it plays as loud as Android played it. A
+// change of the volume glides over the period, from the gain it played
+// the last at, as a step of it would click. It tells the Mode again as the
+// volume changes, as Track info says it.
+func (s *phoneStream) media(buf []float32) {
+	l := s.dacs.mediaNow()
+	if l.share != s.last.Media {
+		m := s.last
+		m.Media = l.share
+		s.tell(m)
+	}
+	from, to := s.gain, float32(l.gain)
+	s.gain = to
+	switch {
+	case from == to && to == 1:
+	case from == to:
+		for i := range buf {
+			buf[i] *= to
+		}
+	default:
+		frames := len(buf) / 2
+		for i := range frames {
+			g := from + (to-from)*float32(i+1)/float32(frames)
+			buf[2*i] *= g
+			buf[2*i+1] *= g
+		}
+	}
 }
 
 // fill renders into buf, of 2 channels, turning a panic of render into an

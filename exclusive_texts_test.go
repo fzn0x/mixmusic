@@ -34,8 +34,11 @@ func TestExclusiveAskBodyPerSystem(t *testing.T) {
 	if got := exclusiveAskBody("android", true)("DAC"); strings.Contains(got, "phone") {
 		t.Errorf("a tablet or a TV isn't a phone, yet its dialog says %q", got)
 	}
-	if got := locales.ExclusiveMixer("DAC", "48 kHz"); strings.Contains(got, "phone") {
-		t.Errorf("a tablet or a TV isn't a phone, yet the mixer line says %q", got)
+	for _, got := range []string{locales.ExclusiveMixer("DAC", "48 kHz"), locales.ExclusiveDescriptionPhone(),
+		locales.ExclusiveUsbAsking("DAC"), locales.ExclusiveUsbRefused("DAC")} {
+		if strings.Contains(got, "phone") {
+			t.Errorf("a tablet or a TV isn't a phone, yet a line of Exclusive mode says %q", got)
+		}
 	}
 }
 

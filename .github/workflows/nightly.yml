@@ -1,0 +1,172 @@
+name: Nightly
+
+# Builds main's Android APKs once a day, as a beta's (android-apks.yml),
+# signed with the release's upload key, so a nightly installs over MixMusic
+# on a phone and keeps its data, and publishes them as one rolling GitHub
+# pre-release tagged `nightly` (#1462), listed at
+# https://mixmusic.functionx.dev/beta. Its files keep their names from one
+# night to the next, so releases/download/nightly/<name> always gives the
+# newest:
+#
+#   mixmusic-nightly-android.apk (every chip)
+#   mixmusic-nightly-android-arm64-v8a.apk
+#   mixmusic-nightly-android-armeabi-v7a.apk
+#   mixmusic-nightly-android-x86_64.apk
+#   SHA256SUMS
+#
+# The nightly is never the Latest release, which MixMusic's updater and
+# releases/latest read, and the APKs carry package.json's version: a nightly
+# built after 0.5.14 is 0.5.14 inside, so the updater offers 0.5.15 once it
+# ships. Start one by hand on main:
+#
+#   gh workflow run nightly.yml
+#
+# The commit a nightly holds is the one its notes name (beta-notes.sh's
+# "Commit:" line). Its tag is made with the first nightly and never moves:
+# a tag that moved would stop `git pull --tags` in every clone that has it.
+# A failed nightly isn't rerun (rerun.yml leaves the publishing workflows
+# out): the published one stays as it was, and the next day's run builds
+# again.
+on:
+  schedule:
+    # Off the hour, when GitHub's scheduled runs crowd in.
+    - cron: "37 19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One nightly at a time: two publishing at once would mix their files.
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  # A scheduled run builds only when main has moved since the nightly's
+  # commit; a run by hand always builds.
+  changed:
+    name: Has main moved?
+    # Only main's commits are nightlies, whichever branch a run by hand names.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.changed.outputs.build }}
+    steps:
+      - id: changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          built="$(gh api "repos/$GH_REPO/releases/tags/nightly" --jq .body 2>/dev/null |
+            grep -m 1 '^Commit: ' | grep -oE 'commit/[0-9a-f]{40}' | cut -d/ -f2)" || built=""
+          if [ "$EVENT" = schedule ] && [ "$built" = "$GITHUB_SHA" ]; then
+            echo "The nightly already holds $GITHUB_SHA."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: changed
+    if: needs.changed.outputs.build == 'true'
+    # Its build job reads Discord's SDK from a draft release, which only a
+    # token that can write sees (android-apks.yml).
+    permissions:
+      contents: write
+    uses: ./.github/workflows/android-apks.yml
+    with:
+      ref: ${{ github.sha }}
+    secrets: inherit
+
+  publish:
+    needs: build
+    name: Publish the nightly
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # the pre-release and its files
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SHA: ${{ needs.build.outputs.sha }}
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      # The whole history and the tags, for the notes' list of what came
+      # since the latest release, and to tell an older commit from a newer.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        with:
+          name: Android APKs
+          path: apks
+      - name: The notes and the checksums
+        run: |
+          set -euo pipefail
+          mkdir nightly
+          for apk in apks/*.apk; do
+            mv "$apk" "nightly/mixmusic-nightly-$(basename "$apk")"
+          done
+          (cd nightly && sha256sum -- *.apk > SHA256SUMS)
+          latest="$(gh release view --json tagName --jq .tagName)"
+          {
+            bash .github/scripts/beta-notes.sh main "$SHA" "$latest" nightly "$VERSION"
+            echo
+            echo "The source code archives below hold the commit of the first nightly, where its tag stays: the commit above is the one built."
+          } > notes.md
+          cat notes.md
+      # The nightly stays published while its files are replaced: the new
+      # ones go up beside the old under other names, then each takes its
+      # old one's place, so its links answer throughout. Publishing it again
+      # from a draft would tell everyone who watches the releases, every
+      # night.
+      - name: The pre-release
+        run: |
+          set -euo pipefail
+          title="Nightly $(date -u +%Y-%m-%d) ${SHA:0:7}"
+          if rel="$(gh api "repos/$GH_REPO/releases/tags/nightly" 2> err.txt)"; then
+            :
+          elif grep -q 'HTTP 404' err.txt; then
+            gh release create nightly nightly/*.apk nightly/SHA256SUMS --target "$SHA" \
+              --title "$title" --notes-file notes.md --prerelease --latest=false
+            exit 0
+          else
+            cat err.txt >&2
+            exit 1
+          fi
+          # A run started again by hand after a newer one published never
+          # puts its older commit back.
+          cur="$(jq -r .body <<<"$rel" | grep -m 1 '^Commit: ' | grep -oE 'commit/[0-9a-f]{40}' | cut -d/ -f2 || true)"
+          if [ -n "$cur" ] && [ "$cur" != "$SHA" ]; then
+            git cat-file -e "$cur^{commit}" 2>/dev/null || git fetch -q origin "$cur" || true
+            if git merge-base --is-ancestor "$SHA" "$cur" 2>/dev/null; then
+              echo "The nightly holds $cur, which is newer than $SHA: nothing to publish."
+              exit 0
+            fi
+          fi
+          id="$(jq -r .id <<<"$rel")"
+          assets() { gh api --paginate "repos/$GH_REPO/releases/$id/assets" --jq '.[] | "\(.id) \(.name)"'; }
+          # What a run that stopped halfway left.
+          assets | awk '$2 ~ /^new-/ {print $1}' | while read -r a; do
+            gh api -X DELETE "repos/$GH_REPO/releases/assets/$a"
+          done
+          mkdir up
+          for f in nightly/*; do cp "$f" "up/new-$(basename "$f")"; done
+          gh release upload nightly up/*
+          all="$(assets)"
+          for f in nightly/*; do
+            name="$(basename "$f")"
+            old="$(awk -v n="$name" '$2 == n {print $1}' <<<"$all")"
+            new="$(awk -v n="new-$name" '$2 == n {print $1}' <<<"$all")"
+            if [ -n "$old" ]; then
+              gh api -X DELETE "repos/$GH_REPO/releases/assets/$old"
+            fi
+            gh api -X PATCH "repos/$GH_REPO/releases/assets/$new" -f name="$name" --silent
+          done
+          # Files of an older nightly that this one doesn't have.
+          assets | while read -r a name; do
+            [ -e "nightly/$name" ] || gh api -X DELETE "repos/$GH_REPO/releases/assets/$a"
+          done
+          gh release edit nightly --title "$title" --notes-file notes.md --prerelease --latest=false

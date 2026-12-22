@@ -548,8 +548,11 @@ func (x *dacHold) volumesBack() error {
 	case gone:
 		x.records.drop(x.info.id)
 	case mine && len(r.USB.Volumes) > 0:
-		r.USB.Volumes = nil
-		x.records.put(r)
+		// A copy: the keeper's own record is read beside.
+		u := *r.USB
+		u.Volumes = nil
+		r.USB = &u
+		_ = x.records.put(r)
 	}
 	clear(x.units)
 	return nil

@@ -91,8 +91,9 @@ func TestAltForPackets(t *testing.T) {
 	s := Stream{Version: V1, Alts: []Alt{alt(1, 196), alt(2, 388)}}
 	altFor(t, "48 kHz", s, Int16, 2, 48000, nil, FullSpeed, 1)
 	altFor(t, "96 kHz", s, Int16, 2, 96000, nil, FullSpeed, 2)
-	// No speed known, or one past high speed, paces nothing.
-	for _, speed := range []Speed{0, 3} {
+	// No speed known, low speed, or one past high speed (Linux's
+	// numbers: wireless, super), paces nothing.
+	for _, speed := range []Speed{0, FullSpeed - 1, HighSpeed + 1, HighSpeed + 2} {
 		altFor(t, fmt.Sprintf("speed %d", speed), s, Int16, 2, 48000, nil, speed, 0)
 	}
 	// A bInterval outside 1 to 16 paces at a period of the host's own.

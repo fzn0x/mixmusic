@@ -48,14 +48,16 @@ func le32(b []byte) uint32 {
 }
 
 // Speed is the speed of the bus a device runs at, which the descriptors
-// don't tell: usbfs does.
+// don't tell: usbfs does. Its values are Linux's enum usb_device_speed
+// (include/uapi/linux/usb/ch9.h), which usbfs's USBDEVFS_GET_SPEED
+// answers, so a speed usbfs reads converts as it is.
 type Speed int
 
 const (
 	// FullSpeed has a frame each millisecond, as USB 1.1 had.
-	FullSpeed Speed = 1
+	FullSpeed Speed = 2
 	// HighSpeed has a microframe each 125 µs, eight a millisecond.
-	HighSpeed Speed = 2
+	HighSpeed Speed = 3
 )
 
 // frames returns the (micro)frames of s in a second: 1,000 at full speed,

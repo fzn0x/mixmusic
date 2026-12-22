@@ -606,9 +606,10 @@ jobs:
   # The release's builds, in the Nix shell release.yml builds them in.
   build:
     name: Build ${{ matrix.platform }}
-    needs: [changes, go, sdk]
-    # After the Go checks and the SDK's, when they ran and passed.
-    if: ${{ !cancelled() && (needs.changes.outputs.go || 'full') == 'full' && needs.go.result == 'success' && needs.sdk.result == 'success' }}
+    needs: changes
+    # Beside the Go checks, not after them: the builds and the Flatpaks
+    # after them took 8 minutes more past the tests.
+    if: ${{ !cancelled() && (needs.changes.outputs.go || 'full') == 'full' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

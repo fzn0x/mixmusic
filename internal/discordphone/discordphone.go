@@ -13,9 +13,13 @@
 //
 // iOS's is in swift/, a Swift package that takes the SDK's xcframework, and
 // a small C++ shim over its C API, where MIXMUSIC_DISCORD_SDK names the
-// SDK as the build runs (swift/Package.swift). There the SDK sets a status
-// only for a Discord account the user linked (Account), over Discord's
-// gateway, as the application the build names in its URL scheme.
+// SDK and DISCORD_APP_ID the application as the build runs
+// (swift/Package.swift). There the SDK sets a status only for a Discord
+// account the user linked (Account), over Discord's gateway, as the
+// application the build names in its URL scheme. Elsewhere NewPresence and
+// NewAccount return errors.ErrUnsupported too, but under go test on Linux,
+// where MyGo counts a module with Swift as one it may build and load, as
+// on macOS: there they say its Swift isn't built.
 //
 // MyGo's native modules are experimental: a release of MyGo may change what
 // it generates here, discordphone_native.go and the files named .mygo.,
@@ -70,7 +74,7 @@ type Presence interface {
 // app, or in a sheet of Discord's site where the app is missing. The
 // account's tokens stay in the device's Keychain, and Presence refreshes
 // them before they end, about every 7 days. Android's status needs no
-// account: NewAccount returns errors.ErrUnsupported there, as in every
+// account: NewAccount returns errors.ErrUnsupported there, as in an iOS
 // build without the SDK.
 //
 //mygo:native
@@ -107,8 +111,10 @@ var ErrNoDiscord = native.NewError("no_discord")
 // which the module then forgets: the status shows once one is linked.
 var ErrNotLinked = native.NewError("not_linked")
 
-// ErrCanceled is returned by Account.Link once the user closed Discord's
-// page, or went back from the Discord app, without approving.
+// ErrCanceled is returned by Account.Link once the user closed the sheet
+// of Discord's page without approving, as the SDK tells it. Coming back
+// from the Discord app without deciding tells nothing: Link waits until
+// its context ends, which Settings' cancel ends.
 var ErrCanceled = native.NewError("canceled")
 
 // ErrNoWindow is returned while MixMusic shows no window, as once it was

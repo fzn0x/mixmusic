@@ -72,6 +72,10 @@ jobs:
         if: env.CHECKS != 'none'
         with:
           go-version-file: go.mod
+      - uses: ./.github/actions/go-build-cache
+        if: env.CHECKS != 'none'
+        with:
+          name: go
       - name: Formatting
         if: env.CHECKS == 'full' && runner.os == 'Linux'
         run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
@@ -454,6 +458,9 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
+      - uses: ./.github/actions/go-build-cache
+        with:
+          name: android
       - uses: oven-sh/setup-bun@v2
       # Bun's and Go's packages, again if a download breaks off.
       - run: bash .github/scripts/retry.sh 45 bun install --frozen-lockfile
@@ -622,6 +629,9 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
+      - uses: ./.github/actions/go-build-cache
+        with:
+          name: ios
       - uses: oven-sh/setup-bun@v2
       - run: bash .github/scripts/retry.sh 45 bun install --frozen-lockfile
       - run: bash .github/scripts/retry.sh 45 go mod download

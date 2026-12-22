@@ -3,12 +3,12 @@
 package output
 
 import (
-	"bytes"
 	"encoding/binary"
 	"errors"
 	"fmt"
 	"math"
 	"os"
+	"slices"
 	"syscall"
 	"testing"
 	"time"
@@ -65,10 +65,6 @@ const (
 	usbdevfsIoctl      = 0xc0105512
 	usbdevfsDisconnect = 0x5516
 	usbdevfsConnect    = 0x5517
-	// usbdevfsGetDriver is USBDEVFS_GETDRIVER, _IOW('U', 8, struct
-	// usbdevfs_getdriver): the name of the kernel's driver of an
-	// interface, or ENODATA where none has it.
-	usbdevfsGetDriver = 0x41045508
 )
 
 // emuIoctl is struct usbdevfs_ioctl.
@@ -77,20 +73,11 @@ type emuIoctl struct {
 	data       uintptr
 }
 
-// emuGetDriver is struct usbdevfs_getdriver.
-type emuGetDriver struct {
-	iface  uint32
-	driver [256]byte
-}
-
 // TestEmulatorIoctlSizes checks that the structs the ioctls pass are as
 // long as the numbers of the ioctls say.
 func TestEmulatorIoctlSizes(t *testing.T) {
 	if s := unsafe.Sizeof(emuIoctl{}); usbdevfsIoctl>>16&0x3fff != s {
 		t.Errorf("struct usbdevfs_ioctl is %d bytes, USBDEVFS_IOCTL says %d", s, usbdevfsIoctl>>16&0x3fff)
-	}
-	if s := unsafe.Sizeof(emuGetDriver{}); usbdevfsGetDriver>>16&0x3fff != s {
-		t.Errorf("struct usbdevfs_getdriver is %d bytes, USBDEVFS_GETDRIVER says %d", s, usbdevfsGetDriver>>16&0x3fff)
 	}
 }
 
@@ -101,34 +88,31 @@ func emuIoctlOf(fd int, op uintptr, arg unsafe.Pointer) syscall.Errno {
 }
 
 // emuDriverOf is the kernel's driver of the interface iface of the device
-// fd: its name, "none" where none has it, or the errno.
+// fd, as the driver asks it (driverOf): its name, "none" where none has
+// it, or the error.
 func emuDriverOf(fd, iface int) string {
-	g := emuGetDriver{iface: uint32(iface)}
-	switch e := emuIoctlOf(fd, usbdevfsGetDriver, unsafe.Pointer(&g)); e {
-	case 0:
-	case syscall.ENODATA:
+	name, err := driverOf(fd, iface)
+	switch {
+	case err != nil:
+		return err.Error()
+	case name == "":
 		return "none"
-	default:
-		return fmt.Sprintf("%v (errno %d)", e, int(e))
 	}
-	if i := bytes.IndexByte(g.driver[:], 0); i >= 0 {
-		return string(g.driver[:i])
-	}
-	return string(g.driver[:])
+	return name
 }
 
-// emuLink is the DAC the test opened, its audio interfaces claimed, as
-// UsbDeviceConnection claims them with force: the kernel's driver
+// emuLink is the DAC the test opened, whose audio interfaces Claim claims,
+// as UsbDeviceConnection claims them with force: the kernel's driver
 // unbound, then the interface claimed.
 type emuLink struct {
 	fd int
 	// ifaces are its audio interfaces, streaming ones first and
-	// AudioControl last, as Close gives them back.
-	ifaces []int
-	closed bool
+	// AudioControl last, as Release gives them back.
+	ifaces          []int
+	claimed, closed bool
 }
 
-// emuOpen opens the DAC's node and claims its audio interfaces.
+// emuOpen opens the DAC's node, none of its interfaces claimed.
 func emuOpen(t *testing.T, node string) *emuLink {
 	t.Helper()
 	fd, err := syscall.Open(node, syscall.O_RDWR|syscall.O_CLOEXEC, 0)
@@ -159,18 +143,27 @@ func emuOpen(t *testing.T, node string) *emuLink {
 			l.Close()
 		}
 	})
-	for _, i := range l.ifaces {
-		op := emuIoctl{ifno: int32(i), code: usbdevfsDisconnect}
-		if e := emuIoctlOf(fd, usbdevfsIoctl, unsafe.Pointer(&op)); e != 0 && e != syscall.ENODATA {
-			t.Fatalf("unbinding interface %d: %v", i, e)
-		}
-		n := uint32(i)
-		if e := emuIoctlOf(fd, usbdevfsClaim, unsafe.Pointer(&n)); e != 0 {
-			t.Fatalf("claiming interface %d: %v", i, e)
-		}
-	}
 	return l
 }
+
+// Claim claims each audio interface, AudioControl first, as UsbAudio.kt's
+// claim does: the kernel's driver unbound, then the interface claimed.
+func (l *emuLink) Claim() error {
+	l.claimed = true
+	for _, i := range slices.Backward(l.ifaces) {
+		op := emuIoctl{ifno: int32(i), code: usbdevfsDisconnect}
+		if e := emuIoctlOf(l.fd, usbdevfsIoctl, unsafe.Pointer(&op)); e != 0 && e != syscall.ENODATA {
+			return fmt.Errorf("unbinding interface %d: %w", i, e)
+		}
+		n := uint32(i)
+		if e := emuIoctlOf(l.fd, usbdevfsClaim, unsafe.Pointer(&n)); e != 0 {
+			return fmt.Errorf("claiming interface %d: %w", i, e)
+		}
+	}
+	return nil
+}
+
+func (l *emuLink) Driver(iface int) (string, error) { return driverOf(l.fd, iface) }
 
 func (l *emuLink) Descriptors() ([]byte, error) { return readDescriptors(l.fd) }
 
@@ -182,11 +175,14 @@ func (l *emuLink) Bus(c usbfs.Config) (usbBus, error) {
 	return dev, nil
 }
 
-// Close gives each interface back in the order of ifaces, as
+// Release gives each interface back in the order of ifaces, as
 // UsbDeviceConnection's releaseInterface does: released, then the kernel's
-// driver let bind it. Then it closes the node.
-func (l *emuLink) Close() error {
-	l.closed = true
+// driver let bind it. The node stays open.
+func (l *emuLink) Release() error {
+	if !l.claimed {
+		return nil
+	}
+	l.claimed = false
 	var errs []error
 	for _, i := range l.ifaces {
 		n := uint32(i)
@@ -199,7 +195,14 @@ func (l *emuLink) Close() error {
 			errs = append(errs, fmt.Errorf("letting the kernel's driver bind interface %d: %w", i, e))
 		}
 	}
-	return errors.Join(append(errs, syscall.Close(l.fd))...)
+	return errors.Join(errs...)
+}
+
+// Close releases what is still claimed, as Release does, and closes the
+// node.
+func (l *emuLink) Close() error {
+	l.closed = true
+	return errors.Join(l.Release(), syscall.Close(l.fd))
 }
 
 // emuTone is d of a quiet tone, 440 Hz at -30 dBFS, in frames of 16 bits,
@@ -235,6 +238,17 @@ func TestEmulatorDriver(t *testing.T) {
 	x, err := readHold(dacInfo{id: "usb:emulator", name: "QEMU USB Audio", path: node, version: 1, allowed: true}, link)
 	if err != nil {
 		t.Fatalf("readHold: %v", err)
+	}
+	// As the holder's take does: the volumes tried, their floors and the
+	// records of the levels found, here in no file; which drivers had the
+	// interfaces, then the claim.
+	x.tried, x.floors, x.records = map[dacUnitID]error{}, map[dacUnitID]usbaudio.Level{}, &keeper{}
+	if err := x.keepClaim(); err != nil {
+		t.Fatalf("keepClaim: %v", err)
+	}
+	t.Logf("result: interfaces Android's driver had before the claim = %v", x.had)
+	if err := link.Claim(); err != nil {
+		t.Fatalf("claim: %v", err)
 	}
 	t.Logf("result: speed = %v", usbfs.Speed(x.speed))
 	if x.speed != usbaudio.FullSpeed {
@@ -277,12 +291,19 @@ func TestEmulatorDriver(t *testing.T) {
 		t.Errorf("closing the stream: %v", err)
 	}
 
-	// The DAC goes back as letGoHeld lets it go.
+	// The DAC goes back as letGoHeld lets it go: released, AudioControl
+	// last, each interface asked at once on the node still open, then
+	// closed. Its own volume goes back first.
+	if err := x.volumesBack(); err != nil {
+		t.Errorf("giving the DAC's own volume back: %v", err)
+	}
 	if err := x.ctl.Close(); err != nil {
 		t.Errorf("closing the control bus: %v", err)
 	}
-	if err := link.Close(); err != nil {
-		t.Errorf("giving the DAC back: %v", err)
+	got := x.handBack()
+	t.Logf("result: drivers right after the release = %s", got)
+	if got.err != nil || got.missing() {
+		t.Errorf("Android's driver didn't take it back at once: %s", got)
 	}
 	fd, err := syscall.Open(node, syscall.O_RDWR|syscall.O_CLOEXEC, 0)
 	if err != nil {

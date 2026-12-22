@@ -518,6 +518,32 @@ func TestDACHolder(t *testing.T) {
 	waitDAC(t, d, "the DAC let go after a while", func() bool { return d.closes == 2 })
 }
 
+// TestDACFocusLost lets the DAC go at once as MixMusic's media session
+// loses the audio focus, as to a call: held for the next stream, at once;
+// with a stream on it, as soon as it stops.
+func TestDACFocusLost(t *testing.T) {
+	defer func(was time.Duration) { dacGrace = was }(dacGrace)
+	dacGrace = time.Hour
+	d := newFakeDAC(dacDescriptors(0x0200, alt16))
+	h, x := held(t, d)
+	h.give(x)
+	d.loseFocus()
+	waitDAC(t, d, "the DAC held let go", func() bool { return d.closes == 1 })
+	x, err := h.take(d.info)
+	if err != nil {
+		t.Fatal(err)
+	}
+	d.loseFocus()
+	time.Sleep(10 * time.Millisecond)
+	if _, _, closes := d.counts(); closes != 1 {
+		t.Errorf("let go %d times while a stream played, want once, before", closes)
+	}
+	h.give(x)
+	if _, _, closes := d.counts(); closes != 2 {
+		t.Errorf("let go %d times as the stream stopped, want twice", closes)
+	}
+}
+
 // TestDACAsks has Android ask the user to allow MixMusic to use a DAC
 // once, until the user answers, and keeps a refusal until the DAC is
 // plugged in again.

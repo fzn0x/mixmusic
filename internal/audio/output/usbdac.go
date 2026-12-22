@@ -87,6 +87,10 @@ type usbHost interface {
 	// that wraps ErrUSBRefused where MixMusic isn't allowed to use it, or
 	// errDeviceGone where it isn't plugged in.
 	Open(id string) (dacLink, error)
+	// WatchFocus calls lost, from any goroutine, each time MixMusic's
+	// media session loses the audio focus, as to a call, until stop is
+	// called.
+	WatchFocus(lost func()) (stop func())
 }
 
 // dacLink is a DAC that usbHost's Open opened, until Close lets it go.
@@ -132,12 +136,14 @@ func mergeDACs(android []usbDevice, dacs []dacInfo) []usbDevice {
 
 // dacGrace is how long the driver holds a DAC after the last stream on it
 // stopped, for the next to take, as when a track of another rate plays
-// next, or a pause ends: then it lets it go, for Android to play to.
+// next, or a short pause ends: then it lets it go, for Android to play to.
+// The engine stops its output a second into a pause, so a paused DAC is
+// let go 4 seconds in, before some phones freeze a paused app, at 8.
 // askFor is how long the driver waits for the user to answer Android's
 // question, after which it takes no answer for a refusal. Tests shorten
 // them.
 var (
-	dacGrace = 10 * time.Second
+	dacGrace = 3 * time.Second
 	askFor   = 10 * time.Minute
 )
 
@@ -166,7 +172,28 @@ type dacHolder struct {
 type question struct{ cancel context.CancelFunc }
 
 func newDACHolder(host usbHost) *dacHolder {
-	return &dacHolder{host: host, asking: map[string]*question{}, refused: map[string]bool{}, failed: map[string]error{}}
+	h := &dacHolder{host: host, asking: map[string]*question{}, refused: map[string]bool{}, failed: map[string]error{}}
+	// From the main thread: the claim's lock may wait on a DAC's
+	// requests.
+	host.WatchFocus(func() { go h.focusLost() })
+	return h
+}
+
+// focusLost lets the DAC held go at once, or as soon as the stream on it
+// stops, which the pause for the focus lost does: a call, or another
+// app's music, may play on it then, and a phone may freeze a paused app
+// with the DAC still claimed.
+func (h *dacHolder) focusLost() {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	switch x := h.held; {
+	case x == nil:
+	case x.busy:
+		x.now = true
+	default:
+		h.stopTimer()
+		h.letGoHeld()
+	}
 }
 
 // dacHold is a DAC the driver holds: opened, its audio interfaces claimed,
@@ -185,8 +212,9 @@ type dacHold struct {
 	// ranges are the rates of each of its clock sources, by ID, as their
 	// RANGE told them, once read.
 	ranges map[int][]usbaudio.Range
-	// busy is set while a stream plays to it.
-	busy bool
+	// busy is set while a stream plays to it; now once the audio focus
+	// was lost while it did, which lets it go at once as it stops.
+	busy, now bool
 }
 
 // list returns the DACs the driver plays to: those of USB Audio Class 2,
@@ -345,6 +373,10 @@ func (h *dacHolder) give(x *dacHold) {
 	}
 	x.busy = false
 	h.stopTimer()
+	if x.now {
+		h.letGoHeld()
+		return
+	}
 	h.timer = time.AfterFunc(dacGrace, func() {
 		h.mu.Lock()
 		defer h.mu.Unlock()

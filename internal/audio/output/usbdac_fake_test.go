@@ -167,6 +167,8 @@ type fakeDAC struct {
 	// writes it, the URB itself fine.
 	lossy  func(n int) bool
 	played int
+	// focus is what the holder has told of the audio focus lost.
+	focus func()
 }
 
 type flying struct {
@@ -226,6 +228,21 @@ func (h fakeUSBHost) Allow(ctx context.Context, id string) error {
 		h.d.info.allowed = true
 	}
 	return answer
+}
+
+func (h fakeUSBHost) WatchFocus(lost func()) (stop func()) {
+	h.d.mu.Lock()
+	defer h.d.mu.Unlock()
+	h.d.focus = lost
+	return func() {}
+}
+
+// loseFocus has MixMusic's media session lose the audio focus.
+func (d *fakeDAC) loseFocus() {
+	d.mu.Lock()
+	lost := d.focus
+	d.mu.Unlock()
+	lost()
 }
 
 func (h fakeUSBHost) Open(id string) (dacLink, error) {

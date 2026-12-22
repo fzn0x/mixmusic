@@ -14,6 +14,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/fzn0x/mixmusic/internal/audio/usbaudio"
 )
@@ -97,18 +98,195 @@ func driverName(i int, name string) string {
 }
 
 // handBack releases x's DAC, the streaming interfaces first and
-// AudioControl last, which has Android's own driver bind them again, closes
-// it, and forgets its record, but where it holds levels of its volume that
-// didn't go back. The control bus is closed first.
+// AudioControl last, which has Android's own driver bind them again, and
+// asks which driver has each, on the link still open: Android's driver
+// tells nothing, and an app can't read the kernel's lists. Where one isn't
+// Android's, it claims them all again and releases them, once. Then it
+// closes the DAC, and forgets its record once Android has it back, but
+// where it holds levels of its volume that didn't go back: they stay for
+// the next take, or the next start. Where Android doesn't have it back,
+// Settings say so (NotGivenBack), until the DAC is plugged in again or
+// given back. The control bus is closed first.
 func (x *dacHold) handBack() {
 	if err := x.link.Release(); err != nil {
 		dacLog("%s wasn't released: %v", x.info.id, err)
 	}
+	ifaces := expected(x.control, x.had)
+	got := askDrivers(x.link, ifaces)
+	dacLog("%s: after the release, %s", x.info.id, got)
+	if got.err == nil && got.missing() {
+		// As after a release of AudioControl first: claimed and released
+		// again, AudioControl last, Android's driver binds them all.
+		if err := x.link.Claim(); err != nil {
+			dacLog("%s wasn't claimed again: %v", x.info.id, err)
+		} else if err := x.link.Release(); err != nil {
+			dacLog("%s wasn't released again: %v", x.info.id, err)
+		}
+		got = askDrivers(x.link, ifaces)
+		dacLog("%s: released again, %s", x.info.id, got)
+	}
 	if err := x.link.Close(); err != nil {
 		dacLog("%s didn't close: %v", x.info.id, err)
 	}
+	key := x.info.key()
+	switch {
+	case got.err != nil:
+		// Not known, as where the system doesn't let apps ask: nothing
+		// to say.
+		dacLog("%s: whether Android has it back isn't known", x.info.id)
+		clearNotBack(key)
+	case got.app:
+		// Another app's own driver has it: it's that app's to let go.
+		dacLog("%s: another app has it", x.info.id)
+		clearNotBack(key)
+		return
+	case got.missing():
+		dacLog("%s: Android didn't take it back: it plays to other apps once it's plugged in again", x.info.id)
+		setNotBack(key, x.info.name)
+		return
+	default:
+		dacLog("%s: Android has it back", x.info.id)
+		clearNotBack(key)
+	}
 	if r, ok := x.records.record(x.info.id); ok && r.USB != nil && len(r.USB.Volumes) == 0 {
 		x.records.drop(x.info.id)
+	}
+}
+
+// expected returns the interfaces Android's own driver has to have once a
+// DAC is given back: its AudioControl interfaces, whatever, and those it
+// had before the driver first claimed them, as it may pass over a
+// streaming interface it can't read. Where those aren't known, as after
+// another app's claim, AudioControl has to do.
+func expected(control, had []int) []int {
+	out := slices.Clone(control)
+	for _, i := range had {
+		if !slices.Contains(out, i) {
+			out = append(out, i)
+		}
+	}
+	return out
+}
+
+// driversNow is which driver has each interface of a DAC, as a link asked:
+// names, by interface, for the log; whether one has none, or usbfs, which
+// an app claimed, as missing; app where it's usbfs; err where one couldn't
+// be asked, as after an unplug, or where the system doesn't let apps ask.
+type driversNow struct {
+	names []string
+	none  bool
+	app   bool
+	err   error
+}
+
+// missing reports whether Android's own driver lacks one of the
+// interfaces.
+func (d driversNow) missing() bool { return d.none || d.app }
+
+func (d driversNow) String() string {
+	if d.err != nil {
+		return d.err.Error()
+	}
+	return strings.Join(d.names, ", ")
+}
+
+// askDrivers asks link which driver has each of ifaces, once: Linux binds
+// a driver as it's let bind, before the release returns.
+func askDrivers(link dacLink, ifaces []int) driversNow {
+	var d driversNow
+	for _, i := range ifaces {
+		name, err := link.Driver(i)
+		if err != nil {
+			return driversNow{err: err}
+		}
+		d.names = append(d.names, driverName(i, name))
+		switch name {
+		case "":
+			d.none = true
+		case usbfsDriver:
+			d.app = true
+		}
+	}
+	return d
+}
+
+// notBack is the DAC Android didn't take back, by its key, and its name,
+// which Settings say until it's plugged in again or given back, and those
+// told each time it changes.
+var notBack struct {
+	mu        sync.Mutex
+	key, name string
+	watchers  map[int]func()
+	next      int
+}
+
+// NotGivenBack returns the name of the USB DAC that Android didn't take
+// back from MixMusic's own driver (#1209), "" for none: other apps play to
+// it once it's plugged in again.
+func NotGivenBack() string {
+	notBack.mu.Lock()
+	defer notBack.mu.Unlock()
+	return notBack.name
+}
+
+// WatchGivenBack calls changed, from a goroutine of its own, each time
+// NotGivenBack changes, until stop is called.
+func WatchGivenBack(changed func()) (stop func()) {
+	notBack.mu.Lock()
+	defer notBack.mu.Unlock()
+	if notBack.watchers == nil {
+		notBack.watchers = map[int]func(){}
+	}
+	notBack.next++
+	n := notBack.next
+	notBack.watchers[n] = changed
+	return func() {
+		notBack.mu.Lock()
+		defer notBack.mu.Unlock()
+		delete(notBack.watchers, n)
+	}
+}
+
+// setNotBack has Settings say Android didn't take back the DAC of key, of
+// name.
+func setNotBack(key, name string) {
+	notBack.mu.Lock()
+	defer notBack.mu.Unlock()
+	if notBack.key == key && notBack.name == name {
+		return
+	}
+	notBack.key, notBack.name = key, name
+	tellNotBack()
+}
+
+// clearNotBack has Settings say nothing more of the DAC of key.
+func clearNotBack(key string) {
+	notBack.mu.Lock()
+	defer notBack.mu.Unlock()
+	if notBack.key == "" || notBack.key != key {
+		return
+	}
+	notBack.key, notBack.name = "", ""
+	tellNotBack()
+}
+
+// clearNotBackBut has Settings say nothing more of a DAC unplugged, of none
+// of keys.
+func clearNotBackBut(keys map[string]bool) {
+	notBack.mu.Lock()
+	defer notBack.mu.Unlock()
+	if notBack.key == "" || keys[notBack.key] {
+		return
+	}
+	notBack.key, notBack.name = "", ""
+	tellNotBack()
+}
+
+// tellNotBack tells the watchers, each in a goroutine: the caller may hold
+// a lock theirs wait on. Under notBack.mu.
+func tellNotBack() {
+	for _, w := range notBack.watchers {
+		go w()
 	}
 }
 

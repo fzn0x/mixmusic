@@ -484,6 +484,7 @@ func (h *dacHolder) list() []dacInfo {
 			delete(h.floors, k)
 		}
 	}
+	clearNotBackBut(keys)
 	return out
 }
 
@@ -597,6 +598,9 @@ func (h *dacHolder) take(d dacInfo) (*dacHold, error) {
 	x.tried, x.floors = h.tried[key], h.floors[key]
 	x.busy = true
 	h.held = x
+	// It's the driver's again: whether Android has it back is for the
+	// next give-back.
+	clearNotBack(key)
 	return x, nil
 }
 

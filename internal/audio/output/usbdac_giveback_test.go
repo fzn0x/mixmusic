@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/fzn0x/mixmusic/internal/audio/usbaudio"
+	"github.com/fzn0x/mixmusic/internal/audio/usbaudio/usbfs"
 )
 
 // MixMusic's own driver of USB DACs hands a DAC back to Android (#1209):
@@ -98,7 +99,7 @@ func TestFakeDACDrivers(t *testing.T) {
 // TestDACClaimsLast reads the DAC, and asks which driver has each of its
 // interfaces, before it claims it, and lets it go as Android's driver
 // binds it again: the streaming interface released first, AudioControl
-// last, then closed.
+// last, then asked again, then closed.
 func TestDACClaimsLast(t *testing.T) {
 	eachKind(t, func(t *testing.T, k dacKind) {
 		defer func(was time.Duration) { dacGrace = was }(dacGrace)
@@ -120,7 +121,7 @@ func TestDACClaimsLast(t *testing.T) {
 		d.mu.Lock()
 		steps = d.steps[len(steps):]
 		d.mu.Unlock()
-		if want := []string{"release 1", "release 0", "close"}; !slices.Equal(steps, want) {
+		if want := []string{"release 1", "release 0", "driver 0", "driver 1", "close"}; !slices.Equal(steps, want) {
 			t.Errorf("let go: %v, want %v", steps, want)
 		}
 		if got := d.driversNow(); !allBound(got) {
@@ -134,7 +135,8 @@ func compact(steps []string) []string { return slices.Compact(slices.Clone(steps
 
 // TestDACRecordFirst has the DAC's record on disk before the driver claims
 // it, its levels before it sets its volume first, and gone once the DAC is
-// given back, the levels first: the whole order, as the DAC saw it.
+// given back, the levels first, and Android's driver seen to have it: the
+// whole order, as the DAC saw it.
 func TestDACRecordFirst(t *testing.T) {
 	eachKind(t, func(t *testing.T, k dacKind) {
 		fastVolume(t)
@@ -149,7 +151,7 @@ func TestDACRecordFirst(t *testing.T) {
 		steps := compact(d.steps)
 		d.mu.Unlock()
 		want := []string{"open", "descriptors", "driver 0", "driver 1", "claim+record", "level+levels",
-			"release 1+record", "release 0+record", "close+record"}
+			"release 1+record", "release 0+record", "driver 0+record", "driver 1+record", "close+record"}
 		if !slices.Equal(steps, want) {
 			t.Errorf("did\n%v\nwant\n%v", steps, want)
 		}
@@ -268,6 +270,143 @@ func TestDACRecordLevelsKept(t *testing.T) {
 		}
 		if _, ok := d.records.record(d.info.id); ok {
 			t.Error("the record stayed once the levels went back")
+		}
+	})
+}
+
+// givenBack has h take d and let it go, and returns what the DAC saw from
+// the let-go on.
+func givenBack(t *testing.T, h *dacHolder, d *fakeDAC) []string {
+	t.Helper()
+	x, err := h.take(d.now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	d.mu.Lock()
+	from := len(d.steps)
+	d.mu.Unlock()
+	h.drop(x)
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return slices.Clone(d.steps[from:])
+}
+
+// TestDACGivenBack proves Android's driver has the DAC back once it's let
+// go: where it doesn't on AudioControl, or on the streaming interface, as
+// with AudioControl released first, the driver claims it all again and
+// releases it, once; where it still doesn't, Settings say so, and the
+// record stays for the next start, until the DAC is plugged in again, or
+// given back.
+func TestDACGivenBack(t *testing.T) {
+	for _, c := range []struct {
+		name                 string
+		unbound, controlOnly int
+		again, back          bool
+	}{
+		{"at once", 0, 0, false, true},
+		{"the second time", 1, 0, true, true},
+		{"AudioControl alone, then both", 0, 1, true, true},
+		{"never", 2, 0, true, false},
+		{"AudioControl alone, twice", 0, 2, true, false},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			eachKind(t, func(t *testing.T, k dacKind) {
+				d := k.newDAC(k.alt16)
+				d.unbound, d.controlOnly = c.unbound, c.controlOnly
+				told := make(chan struct{}, 8)
+				defer WatchGivenBack(func() { told <- struct{}{} })()
+				defer clearNotBack(d.info.key())
+				h := d.holder()
+				steps := givenBack(t, h, d)
+				again := slices.Contains(steps, "claim")
+				if again != c.again || !slices.Contains(steps, "close") || steps[len(steps)-1] != "close" {
+					t.Errorf("let go: %v; want claimed again %v, closed last", steps, c.again)
+				}
+				_, kept := d.records.record(d.info.id)
+				if got := NotGivenBack(); kept == c.back || (got == "") != c.back {
+					t.Fatalf("Android has it back %v: record kept %v, Settings say %q", c.back, kept, got)
+				}
+				if c.back {
+					if got := d.driversNow(); !allBound(got) {
+						t.Errorf("back: %v", got)
+					}
+					return
+				}
+				if got := NotGivenBack(); got != "Tiny DAC" {
+					t.Errorf("Settings say %q, want the DAC's name", got)
+				}
+				select {
+				case <-told:
+				case <-time.After(5 * time.Second):
+					t.Error("Settings weren't told")
+				}
+				// Taken again, it's the driver's: then given back.
+				givenBack(t, h, d)
+				if got := NotGivenBack(); got != "" {
+					t.Errorf("given back: Settings say %q", got)
+				}
+				d.unbound = 2
+				givenBack(t, h, d)
+				d.unplug()
+				h.list()
+				if got := NotGivenBack(); got != "" {
+					t.Errorf("unplugged: Settings say %q", got)
+				}
+			})
+		})
+	}
+}
+
+// TestDACGivenBackHad waits for no streaming interface that Android's
+// driver didn't have before the driver claimed it: it may pass over one it
+// can't read.
+func TestDACGivenBackHad(t *testing.T) {
+	eachKind(t, func(t *testing.T, k dacKind) {
+		d := k.newDAC(k.alt16)
+		d.drivers = map[int]string{0: sndUSBAudio, 1: ""}
+		d.claimers = map[int]*fakeLink{}
+		d.controlOnly = 3
+		steps := givenBack(t, d.holder(), d)
+		if slices.Contains(steps, "claim") || slices.Contains(steps, "driver 1") {
+			t.Errorf("let go: %v; want AudioControl alone asked, once", steps)
+		}
+		if _, ok := d.records.record(d.info.id); ok || NotGivenBack() != "" {
+			t.Errorf("the record stayed %v, Settings say %q", ok, NotGivenBack())
+		}
+	})
+}
+
+// TestDACGivenBackUnknown takes a driver that can't be asked for one not
+// known: Settings say nothing, the record goes, and the DAC isn't claimed
+// again.
+func TestDACGivenBackUnknown(t *testing.T) {
+	eachKind(t, func(t *testing.T, k dacKind) {
+		d := k.newDAC(k.alt16)
+		d.driverErr = usbfs.Errno(13) // EACCES, as SELinux may answer
+		d.unbound = 2
+		steps := givenBack(t, d.holder(), d)
+		if slices.Contains(steps, "claim") {
+			t.Errorf("let go: %v; want no claim again", steps)
+		}
+		if _, ok := d.records.record(d.info.id); ok || NotGivenBack() != "" {
+			t.Errorf("the record stayed %v, Settings say %q", ok, NotGivenBack())
+		}
+	})
+}
+
+// TestDACGivenBackApp leaves a DAC alone whose interface stays usbfs's,
+// once claimed again: an app's own driver has it. The record stays, and
+// Settings say nothing.
+func TestDACGivenBackApp(t *testing.T) {
+	eachKind(t, func(t *testing.T, k dacKind) {
+		d := k.newDAC(k.alt16)
+		d.stuck = map[int]bool{1: true}
+		steps := givenBack(t, d.holder(), d)
+		if !slices.Contains(steps, "claim") {
+			t.Errorf("let go: %v; want it claimed again, once", steps)
+		}
+		if _, ok := d.records.record(d.info.id); !ok || NotGivenBack() != "" {
+			t.Errorf("the record stayed %v, Settings say %q; want it kept, nothing said", ok, NotGivenBack())
 		}
 	})
 }

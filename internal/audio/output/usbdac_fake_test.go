@@ -399,6 +399,11 @@ type fakeDAC struct {
 	claimers   map[int]*fakeLink
 	driverErr  error
 	claimFails int
+	// unbound are how many releases of AudioControl bind nothing, as on a
+	// phone whose driver doesn't come back, and controlOnly how many bind
+	// AudioControl alone; stuck the interfaces a release leaves claimed.
+	unbound, controlOnly int
+	stuck                map[int]bool
 	// links are the links open now, and most the most open at once;
 	// opened every link opened.
 	links, most int
@@ -701,10 +706,20 @@ func (l *fakeLink) releaseAll() {
 		if d.claimers[i] != l {
 			continue
 		}
+		d.step(fmt.Sprint("release ", i))
+		if d.stuck[i] && !l.closed {
+			continue
+		}
 		delete(d.claimers, i)
 		d.drivers[i] = ""
-		d.step(fmt.Sprint("release ", i))
-		if slices.Contains(control, i) {
+		switch {
+		case !slices.Contains(control, i):
+		case d.unbound > 0:
+			d.unbound--
+		case d.controlOnly > 0:
+			d.controlOnly--
+			d.drivers[i] = sndUSBAudio
+		default:
 			d.bindFree()
 		}
 	}
@@ -732,6 +747,14 @@ func (l *fakeLink) Close() error {
 		return nil
 	}
 	l.releaseAll()
+	// The kernel releases what is still claimed as the descriptor closes,
+	// and binds nothing.
+	for i, c := range l.d.claimers {
+		if c == l {
+			delete(l.d.claimers, i)
+			l.d.drivers[i] = ""
+		}
+	}
 	l.closed = true
 	l.d.links--
 	l.d.closes++

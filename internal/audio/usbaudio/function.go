@@ -244,9 +244,11 @@ func (f *Function) ClockOf(a Alt) int {
 }
 
 // Sources returns the clock sources the clock entity id takes its rate
-// from: itself for a source, those of each pin of a selector in the
-// order of its pins, and those of a multiplier's source. Each is listed
-// once, and a loop of entities, which a device may describe, ends.
+// from: itself for a source, and those of each pin of a selector in the
+// order of its pins. Each is listed once, and a loop of entities, which a
+// device may describe, ends. A multiplier has none: its rate is its
+// source's times a numerator over a denominator, so its source's RANGE
+// isn't its own.
 func (f *Function) Sources(id int) []int {
 	var out []int
 	seen := map[int]bool{}
@@ -260,8 +262,11 @@ func (f *Function) Sources(id int) []int {
 		if !ok {
 			return
 		}
-		if c.Kind == ClockSource {
+		switch c.Kind {
+		case ClockSource:
 			out = append(out, id)
+			return
+		case ClockMultiplier:
 			return
 		}
 		for _, s := range c.Sources {

@@ -412,4 +412,18 @@ func TestSourcesLoop(t *testing.T) {
 	if got := f.Sources(9); got != nil {
 		t.Errorf("Sources of no clock = %v", got)
 	}
+	// A multiplier's rate isn't its source's: it has none, and a
+	// selector's pin of one adds none.
+	f = Function{Clocks: []Clock{
+		{ID: 1, Kind: ClockSelector, Sources: []int{2, 3}},
+		{ID: 2, Kind: ClockMultiplier, Sources: []int{4}},
+		{ID: 3, Kind: ClockSource},
+		{ID: 4, Kind: ClockSource},
+	}}
+	if got := f.Sources(1); !slices.Equal(got, []int{3}) {
+		t.Errorf("Sources(1) = %v; want [3], not multiplier 2's source 4", got)
+	}
+	if got := f.Sources(2); got != nil {
+		t.Errorf("Sources of a multiplier = %v", got)
+	}
 }

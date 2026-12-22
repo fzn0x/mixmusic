@@ -326,7 +326,7 @@ private class UsbDacConnection(
         check(!closed) { "the connection to $id is closed" }
         if (!counted) {
             counted = true
-            UsbDacs.claimed.incrementAndGet()
+            if (UsbDacs.claimed.incrementAndGet() == 1) UsbCalls.start()
         }
         waitQuiet()
         val audio = (0 until device.interfaceCount).map(device::getInterface)
@@ -356,7 +356,7 @@ private class UsbDacConnection(
         claimed.clear()
         if (counted) {
             counted = false
-            UsbDacs.claimed.decrementAndGet()
+            if (UsbDacs.claimed.decrementAndGet() == 0) UsbCalls.stop()
         }
     }
 

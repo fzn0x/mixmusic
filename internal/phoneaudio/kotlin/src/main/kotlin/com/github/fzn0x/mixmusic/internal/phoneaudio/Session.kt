@@ -59,6 +59,10 @@ internal class PlaybackSession : Session {
     // The main thread's alone.
     private var session: MediaSession? = null
     private var playing = false
+
+    // playingNow tells whether music plays, as shown last: on the main
+    // thread, as a call that took no audio focus pauses it (UsbCalls).
+    internal val playingNow: Boolean get() = playing
     private var resumeOnGain = false
     private var focus: AudioFocusRequest? = null
     private var noisy: BroadcastReceiver? = null

@@ -77,7 +77,7 @@ while IFS= read -r f; do
 done <<<"$files"
 
 packages=""
-$site && packages+=" ./tools/sitefinish ./tools/sitedocs"
+$site && packages+=" ./tools/sitefinish ./tools/sitedocs ./tools/obtainium"
 $docs && packages+=" ./internal/colorfile"
 $changelog && packages+=" ./tools/changelog"
 packages="${packages# }"

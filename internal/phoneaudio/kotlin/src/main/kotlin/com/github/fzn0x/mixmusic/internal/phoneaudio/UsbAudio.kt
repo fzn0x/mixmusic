@@ -31,15 +31,17 @@ import kotlin.coroutines.resume
 // Go sends the DAC's packets itself, through usbfs, on the file descriptor
 // of the connection Open returns; nothing here transfers on it.
 //
-// Open claims each of the DAC's audio interfaces with force: Android
-// detaches its own driver, snd-usb-audio, from them, so Android's audio
-// no longer plays to the DAC. Close releases them, which has Android's
-// driver take them again, and closes the connection. Android connects
-// its driver to each interface as it's released, and snd-usb-audio binds
-// on the AudioControl interface, passing over the streaming ones still
-// claimed: so the streaming interfaces go first and AudioControl last, or
-// Android's sound card of the DAC has no playback until it's plugged in
-// again.
+// Open opens the DAC alone, and the connection's Claim claims each of its
+// audio interfaces with force: Android detaches its own driver,
+// snd-usb-audio, from them, so Android's audio no longer plays to the
+// DAC. Go reads the DAC, and asks which driver has each interface, before
+// the claim. Release releases them, which has Android's driver take them
+// again, and Close closes the connection, after Go asked again which
+// driver has each. Android connects its driver to each interface as it's
+// released, and snd-usb-audio binds on the AudioControl interface,
+// passing over the streaming ones still claimed: so the streaming
+// interfaces go first and AudioControl last, or Android's sound card of
+// the DAC has no playback until it's plugged in again.
 
 fun makeUSB(): USB = UsbHost()
 
@@ -107,27 +109,7 @@ private class UsbHost : USB {
         val device = find(m, id) ?: throw PhoneaudioException(PhoneaudioError.GONE, "no USB DAC $id")
         if (!m.hasPermission(device)) throw PhoneaudioException(PhoneaudioError.USB_REFUSED, "MixMusic isn't allowed to use $id")
         val c = m.openDevice(device) ?: throw PhoneaudioException(PhoneaudioError.GONE, "UsbManager.openDevice: no connection to $id")
-        waitQuiet()
-        val claimed = mutableListOf<UsbInterface>()
-        UsbDacs.claimed.incrementAndGet()
-        try {
-            // getInterface lists each alt setting apart: an interface is
-            // claimed once, by its number.
-            for (i in 0 until device.interfaceCount) {
-                val intf = device.getInterface(i)
-                if (intf.interfaceClass != UsbConstants.USB_CLASS_AUDIO || claimed.any { it.id == intf.id }) continue
-                if (!c.claimInterface(intf, true)) {
-                    throw IllegalStateException("UsbDeviceConnection.claimInterface: interface ${intf.id} of $id refused")
-                }
-                claimed += intf
-            }
-        } catch (e: Exception) {
-            release(c, claimed)
-            c.close()
-            UsbDacs.claimed.decrementAndGet()
-            throw e
-        }
-        return UsbDacConnection(c, claimed)
+        return UsbDacConnection(c, device, id)
     }
 
     private fun manager(): UsbManager =
@@ -258,35 +240,79 @@ private fun waitQuiet() {
     Thread.sleep(50)
 }
 
-// release releases the interfaces claimed on c, AudioControl last, as the
-// streaming interfaces must be free as Android's driver binds on it.
-// Their numbers don't tell which is which: on some DACs AudioControl
+// releaseClaimed releases the interfaces claimed on c, AudioControl last,
+// as the streaming interfaces must be free as Android's driver binds on
+// it. Their numbers don't tell which is which: on some DACs AudioControl
 // isn't the lowest.
-private fun release(c: UsbDeviceConnection, claimed: List<UsbInterface>) {
+private fun releaseClaimed(c: UsbDeviceConnection, claimed: List<UsbInterface>) {
     for (intf in claimed.sortedBy { if (it.interfaceSubclass == audioControl) 1 else 0 }) {
         runCatching { c.releaseInterface(intf) }
     }
 }
 
-// UsbDacConnection is a DAC Open opened, with its audio interfaces
-// claimed, whose file descriptor Go sends the DAC's packets through.
+// UsbDacConnection is a DAC Open opened, whose file descriptor Go sends
+// the DAC's packets through once claim claimed its audio interfaces.
 private class UsbDacConnection(
     private val c: UsbDeviceConnection,
-    private val claimed: List<UsbInterface>,
+    private val device: UsbDevice,
+    private val id: String,
 ) : USBConnection {
+    private val claimed = mutableListOf<UsbInterface>()
+    private var counted = false
     private var closed = false
 
     override fun fd(): Long = c.fileDescriptor.toLong()
 
-    // close releases each interface, AudioControl last, which has
-    // Android's driver take them again, and closes the connection: Go has
-    // stopped using its file descriptor first.
+    // claim claims each audio interface, AudioControl first, once Android
+    // stopped playing music; where one is refused, it releases those it
+    // claimed. getInterface lists each alt setting apart: an interface is
+    // claimed once, by its number.
+    @Synchronized
+    override fun claim() {
+        check(!closed) { "the connection to $id is closed" }
+        if (!counted) {
+            counted = true
+            UsbDacs.claimed.incrementAndGet()
+        }
+        waitQuiet()
+        val audio = (0 until device.interfaceCount).map(device::getInterface)
+            .filter { it.interfaceClass == UsbConstants.USB_CLASS_AUDIO }
+            .sortedBy { if (it.interfaceSubclass == audioControl) 0 else 1 }
+        try {
+            for (intf in audio) {
+                if (claimed.any { it.id == intf.id }) continue
+                if (!c.claimInterface(intf, true)) {
+                    throw IllegalStateException("UsbDeviceConnection.claimInterface: interface ${intf.id} of $id refused")
+                }
+                claimed += intf
+            }
+        } catch (e: Exception) {
+            releaseNow()
+            throw e
+        }
+    }
+
+    // release releases each interface claimed, AudioControl last, which
+    // has Android's driver take them again; the connection stays open.
+    @Synchronized
+    override fun release() = releaseNow()
+
+    private fun releaseNow() {
+        releaseClaimed(c, claimed)
+        claimed.clear()
+        if (counted) {
+            counted = false
+            UsbDacs.claimed.decrementAndGet()
+        }
+    }
+
+    // close releases what is still claimed, and closes the connection: Go
+    // has stopped using its file descriptor first.
     @Synchronized
     override fun close() {
         if (closed) return
         closed = true
-        release(c, claimed)
+        releaseNow()
         c.close()
-        UsbDacs.claimed.decrementAndGet()
     }
 }

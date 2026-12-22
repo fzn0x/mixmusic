@@ -175,7 +175,8 @@ func usbErrOf(err error) error {
 }
 
 // phoneDAC is a DAC internal/phoneaudio's USB opened, whose file
-// descriptor usbfs sends its packets through.
+// descriptor usbfs sends its packets through, and asks which driver has
+// each of its interfaces.
 type phoneDAC struct{ c phoneaudio.USBConnection }
 
 func (d phoneDAC) Descriptors() ([]byte, error) { return readDescriptors(d.c.FD()) }
@@ -187,6 +188,12 @@ func (d phoneDAC) Bus(c usbfs.Config) (usbBus, error) {
 	}
 	return dev, nil
 }
+
+func (d phoneDAC) Claim() error { return usbErrOf(d.c.Claim()) }
+
+func (d phoneDAC) Release() error { return d.c.Release() }
+
+func (d phoneDAC) Driver(iface int) (string, error) { return driverOf(d.c.FD(), iface) }
 
 func (d phoneDAC) Close() error { return d.c.Close() }
 

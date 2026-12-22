@@ -110,7 +110,7 @@ type usbHost interface {
 	// waits for the answer: an error that wraps ErrUSBRefused where the
 	// user didn't, or errDeviceGone where it isn't plugged in.
 	Allow(ctx context.Context, id string) error
-	// Open opens the DAC of id and claims its audio interfaces: an error
+	// Open opens the DAC of id, none of its interfaces claimed: an error
 	// that wraps ErrUSBRefused where MixMusic isn't allowed to use it, or
 	// errDeviceGone where it isn't plugged in.
 	Open(id string) (dacLink, error)
@@ -161,15 +161,37 @@ func levelOf(v mediaVolume) mediaLevel {
 	return mediaLevel{share, gain}
 }
 
-// dacLink is a DAC that usbHost's Open opened, until Close lets it go.
+// dacLink is a DAC that usbHost's Open opened, until Close closes it.
 type dacLink interface {
 	// Descriptors returns its descriptors, as usbfs reads them.
 	Descriptors() ([]byte, error)
 	// Bus opens its transport, with memory for c's URBs, which the bus's
 	// Close gives back, before the link's own Close.
 	Bus(c usbfs.Config) (usbBus, error)
+	// Claim claims its audio interfaces, its AudioControl interface first,
+	// from Android's own driver too, which no longer plays to it; where
+	// one is refused, it releases those it claimed. Release releases them,
+	// the streaming interfaces first and AudioControl last, which has
+	// Android's driver bind each again, and leaves the link open, for
+	// Driver.
+	Claim() error
+	Release() error
+	// Driver returns the name of the kernel's driver of the interface
+	// iface, as "snd-usb-audio", or "usbfs" for one an app claimed: ""
+	// where none has it. It needs no claim.
+	Driver(iface int) (string, error)
+	// Close releases what is still claimed, as Release does, and closes
+	// the link.
 	Close() error
 }
+
+// sndUSBAudio is the name of Android's own driver of USB audio, Linux's,
+// and usbfsDriver that of an interface an app claimed, as Driver tells
+// them.
+const (
+	sndUSBAudio = "snd-usb-audio"
+	usbfsDriver = "usbfs"
+)
 
 // mergeDACs returns the USB devices Android lists, with the DACs the
 // driver plays to among them. A DAC Android lists too is one device, by
@@ -549,6 +571,15 @@ func (h *dacHolder) take(d dacInfo) (*dacHold, error) {
 		}
 		return nil, h.failKey(d, err)
 	}
+	// Read before the claim: Android's driver plays to the DAC until then.
+	if err := link.Claim(); err != nil {
+		_ = x.ctl.Close()
+		_ = link.Close()
+		if err = usbErr(err); errors.Is(err, errDeviceGone) {
+			return nil, err
+		}
+		return nil, h.failKey(d, fmt.Errorf("output: the USB device's interfaces weren't claimed: %w", err))
+	}
 	if h.tried[key] == nil {
 		h.tried[key], h.floors[key] = map[dacUnitID]error{}, map[dacUnitID]usbaudio.Level{}
 	}
@@ -772,9 +803,9 @@ func (h *dacHolder) stopTimer() {
 }
 
 // letGoHeld gives the DAC held back the levels of its own volume, which
-// Android leaves as they are, and closes it, whose connection releases its
-// streaming interfaces first and AudioControl last, for Android's own
-// driver to take them again. Its caller holds mu.
+// Android leaves as they are, releases its streaming interfaces first and
+// AudioControl last, for Android's own driver to take them again, and
+// closes it. Its caller holds mu.
 func (h *dacHolder) letGoHeld() {
 	x := h.held
 	h.held = nil
@@ -783,6 +814,9 @@ func (h *dacHolder) letGoHeld() {
 	}
 	if err := x.ctl.Close(); err != nil {
 		dacLog("%s: %v", x.info.id, err)
+	}
+	if err := x.link.Release(); err != nil {
+		dacLog("%s wasn't released: %v", x.info.id, err)
 	}
 	if err := x.link.Close(); err != nil {
 		dacLog("%s didn't close: %v", x.info.id, err)

@@ -26,7 +26,8 @@ jobs:
     name: Merges with the other pull requests
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Its downloads try again for up to 45 minutes.
+    timeout-minutes: 60
     steps:
       # The pull request merged into the base, as GitHub merges it: the
       # workflow comes from that merge, so the tool it runs comes from it
@@ -35,9 +36,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      # The tool needs Go's standard library alone: no cache to restore,
+      # nor one to save in place of the Go jobs' own.
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
+          cache: false
       - name: Fetch the other open pull requests
         env:
           GH_TOKEN: ${{ github.token }}

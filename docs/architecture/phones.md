@@ -451,8 +451,10 @@ music plays, without the SDK knowing: so a client is made again once the
 activity it was made with is gone or another shows, the old one ended
 before the SDK gets the new activity, and without a window a Set returns
 `ErrNoWindow`, which presence takes as quiet until MixMusic comes back
-to the foreground (`presence.woke`). Close clears the status, runs the callbacks a moment, and ends the
-client, beside its caller.
+to the foreground (`presence.woke`). Close clears the status, runs the
+callbacks a moment, and ends the client, and returns once it has: the
+next client's first call waits for it (`phoneTurn`), so an old client's
+end can't end the new one's status.
 
 Only builds that have the SDK take it, which Discord's terms let ship
 inside the app, not in the repository. Where `MIXMUSIC_DISCORD_SDK` names

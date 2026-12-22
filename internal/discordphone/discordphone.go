@@ -47,8 +47,9 @@ type Presence interface {
 	// About to show. It connects to nothing.
 	Notices() (string, error)
 	// Close ends the SDK's client, which clears the status, and stops
-	// running its callbacks. It returns promptly: the next call waits for
-	// it, though for a few seconds at most.
+	// running its callbacks. It returns once the client has ended, within
+	// a few seconds, which the next call waits for: Go's caller bounds the
+	// wait.
 	Close() error
 }
 

@@ -16,7 +16,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.lang.ref.WeakReference
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 // The implementation of package discordphone on Android (#1151): Discord's
 // Social SDK sets the status through the Discord app on the device, with no
@@ -59,6 +61,9 @@ private const val CLEARED_MS = 2_000L
 
 /** How often callbacks run while a status shows: the SDK answers through them. */
 private const val CALLBACKS_MS = 100L
+
+/** How long Close waits for the client's end at most, within Go's 5 s. */
+private const val CLOSE_MS = 4_000L
 
 /**
  * The SDK, which every Presence shares: one thread makes each of its calls
@@ -260,25 +265,32 @@ private class SdkPresence : Presence {
         Native.context.assets.open("discordphone/License-Notices.txt").use { it.readBytes().toString(Charsets.UTF_8) }
 
     /**
-     * Ends the client, after its status is cleared, on the SDK's thread
-     * beside the caller: Go's next call, of any Presence, goes after it.
+     * Ends the client, after its status is cleared, on the SDK's thread,
+     * and returns once it has ended, CLOSE_MS at most: Go's next call, of
+     * any Presence, waits for it, so that this client's end can't follow,
+     * and end, the next one's status.
      */
     override fun close() {
+        val ended = CountDownLatch(1)
         Sdk.scope.launch {
-            if (closed) return@launch
-            closed = true
-            Sdk.showing.remove(this@SdkPresence)
-            val c = client
-            client = 0L
-            if (c == 0L) return@launch
-            SdkNative.clear(c)
-            val end = SystemClock.uptimeMillis() + CLEARED_MS
-            while (SystemClock.uptimeMillis() < end) {
-                SdkNative.runCallbacks()
-                delay(CALLBACKS_MS)
+            try {
+                if (closed) return@launch
+                closed = true
+                if (client != 0L && !stale(null)) {
+                    Sdk.showing.remove(this@SdkPresence)
+                    SdkNative.clear(client)
+                    val end = SystemClock.uptimeMillis() + CLEARED_MS
+                    while (SystemClock.uptimeMillis() < end) {
+                        SdkNative.runCallbacks()
+                        delay(CALLBACKS_MS)
+                    }
+                }
+                drop()
+            } finally {
+                ended.countDown()
             }
-            SdkNative.drop(c)
         }
+        ended.await(CLOSE_MS, TimeUnit.MILLISECONDS)
     }
 }
 

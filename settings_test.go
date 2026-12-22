@@ -97,7 +97,7 @@ func TestAccentLink(t *testing.T) {
 func TestColoursKept(t *testing.T) {
 	s := newTestShell(t)
 	s.wells["accent"] = &colorWell{edits: 1}
-	s.set.Accent = "#123456"
+	s.setPref(func(st *settings.Settings) { st.Accent = "#123456" })
 	s.keepColors()
 	if got := s.svc.Preferences.Get().Accent; got != "#123456" {
 		t.Fatalf("the settings keep the accent %q", got)
@@ -366,7 +366,7 @@ func TestAppearance(t *testing.T) {
 		{true, "daylight", mygo.ThemeSystem},
 	} {
 		got = nil
-		s.set.FollowSystem, s.set.Theme = c.follow, c.theme
+		s.setPref(func(st *settings.Settings) { st.FollowSystem, st.Theme = c.follow, c.theme })
 		s.restyle()
 		if len(got) != 1 || got[0] != c.want {
 			t.Errorf("wearing %s, following the computer %v, the appearance went %v, want %s", c.theme, c.follow, got, c.want)

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/sharecard"
 	"github.com/fzn0x/mixmusic/internal/sharevideo"
 	"github.com/fzn0x/mixmusic/internal/tools"
@@ -161,11 +162,11 @@ func TestShareVideoOnlyOfTimedLyricsOnComputers(t *testing.T) {
 	if !s.canShareVideo(ly) {
 		t.Error("no video of synced lyrics")
 	}
-	s.set.LyricsPlain = true
+	s.setPref(func(st *settings.Settings) { st.LyricsPlain = true })
 	if s.canShareVideo(ly) {
 		t.Error("a video of lyrics shown plain")
 	}
-	s.set.LyricsPlain = false
+	s.setPref(func(st *settings.Settings) { st.LyricsPlain = false })
 	ly.Synced = false
 	if s.canShareVideo(ly) {
 		t.Error("a video of lyrics without times")
@@ -220,7 +221,7 @@ func openedKites(t *testing.T, s *shell) *shareVideo {
 // delay of this computer's output.
 func TestShareVideoKeepsTheSongsOwnTiming(t *testing.T) {
 	s := newTestShell(t)
-	s.set.LyricsOffset = -300
+	s.setPref(func(st *settings.Settings) { st.LyricsOffset = -300 })
 	v := openedKites(t, s)
 	if got := v.tl.Stretches[0].From; got != 0 {
 		t.Errorf("the video starts at %v of the song, want its first line's 0s", got)
@@ -250,7 +251,7 @@ func TestShareVideoWaitsForTheCover(t *testing.T) {
 func TestShareVideoOwnFFmpegMissing(t *testing.T) {
 	s := newTestShell(t)
 	keepShareVideoHooks(t)
-	s.set.FFmpegPath = `C:\gone\ffmpeg.exe`
+	s.setPref(func(st *settings.Settings) { st.FFmpegPath = `C:\gone\ffmpeg.exe` })
 	shareVideoFFmpeg = func(*shell) (string, bool, error) {
 		return "", false, fmt.Errorf("ffmpeg not found at C:\\gone\\ffmpeg.exe: %w", tools.ErrNoFFmpeg)
 	}

@@ -136,10 +136,10 @@ func TestMiniVolumeFits(t *testing.T) {
 	s := newTestShell(t)
 	s.p.PlayTracks(testTracks, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing })
-	defer func() { s.set.Zoom = 1 }()
+	defer func() { s.setPref(func(st *settings.Settings) { st.Zoom = 1 }) }()
 	for _, border := range []int{0, miniBorder} {
 		for _, z := range settings.ZoomSteps {
-			s.set.Zoom = z
+			s.setPref(func(st *settings.Settings) { st.Zoom = z })
 			w, h := int(miniMinWidth*z+0.5)-2*border, int(miniMinHeight*z+0.5)-border
 			mini := ui.NewTester(s.miniView, w, h)
 			mini.Frame()
@@ -176,7 +176,7 @@ func TestMiniVolumeFits(t *testing.T) {
 				t.Errorf("at %s in %dx%d, the volume slider is at %+v (%v), its button at %+v", percent(z), w, h, r, ok, b)
 			}
 		}
-		s.set.Zoom = 1
+		s.setPref(func(st *settings.Settings) { st.Zoom = 1 })
 		w, h := miniWidth-2*border, miniHeight-border
 		mini := ui.NewTester(s.miniView, w, h)
 		mini.Frame()

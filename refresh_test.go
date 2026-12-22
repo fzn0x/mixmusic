@@ -17,6 +17,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/plugins"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/youtube"
 	"github.com/fzn0x/mixmusic/lyrics"
 )
@@ -234,7 +235,7 @@ func TestRefreshKeys(t *testing.T) {
 // command keeps them, and Refresh has none.
 func TestRefreshYieldsKeys(t *testing.T) {
 	s := newTestShell(t)
-	s.set.Shortcuts = map[string]string{"player.mute": refreshKeys}
+	s.setPref(func(st *settings.Settings) { st.Shortcuts = map[string]string{"player.mute": refreshKeys} })
 	tt := tester(t, s)
 	l := badAlbum(s)
 	show(s, tt, "/album/al-x")

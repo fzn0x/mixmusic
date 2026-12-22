@@ -13,6 +13,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/stream"
 )
 
@@ -108,7 +109,7 @@ func TestMarkColumnAnswerRefreshes(t *testing.T) {
 		t.Errorf("a list whose 201st song came to be cached kept no mark column: album at %v, as with none cached (%v)", after, none)
 	}
 
-	s.set.Surround = true
+	s.setPref(func(st *settings.Settings) { st.Surround = true })
 	if surround := firstAlbumX(t, s, "far", list, false); surround != none {
 		t.Errorf("with 5.1 on, a list whose only cached copy is stereo kept the mark column: album at %v, not %v", surround, none)
 	}
@@ -127,13 +128,13 @@ func TestMarkColumnWhenThePlayingSourceComes(t *testing.T) {
 	s.cacheSnap = waitLocalCache(t, c, "cached track", func(snap *stream.CacheSnapshot) bool {
 		return snap.Has("ccccccccccc")
 	})
-	s.set.Surround = true
+	s.setPref(func(st *settings.Settings) { st.Surround = true })
 
 	playing := testTrack("yt:ccccccccccc", "Playing", "Artist", "Playing album", media.SourceYouTube)
 	other := testTrack("yt:ddddddddddd", "Other", "Artist", "Other album", media.SourceYouTube)
 	list := []media.Track{playing, other}
 	// The song just started: the player doesn't know its source yet.
-	s.st = player.State{Queue: []player.Item{{UID: "1", Track: playing}}, Index: 0}
+	s.setPlay(player.State{Queue: []player.Item{{UID: "1", Track: playing}}, Index: 0})
 	tt := ui.NewTester(func(ctx *ui.Context) {
 		s.trackList(ctx, "list", list, trackListOptions{album: true})
 	}, 900, 300)
@@ -144,7 +145,9 @@ func TestMarkColumnWhenThePlayingSourceComes(t *testing.T) {
 		t.Fatal("the playing row's album isn't shown")
 	}
 
-	s.st.Source = &player.Source{Mode: player.ModeStream, URL: "http://stream.localhost/yt/ccccccccccc", Track: playing}
+	s.editPlay(func(st *player.State) {
+		st.Source = &player.Source{Mode: player.ModeStream, URL: "http://stream.localhost/yt/ccccccccccc", Track: playing}
+	})
 	tt.Frame()
 	tt.Frame()
 	a, ok := tt.Find("Playing album")
@@ -227,7 +230,7 @@ func TestMarkColumnKeptAcrossSongs(t *testing.T) {
 	s.markRooms[at] = kept
 
 	elsewhere := testTrack("yt:eeeeeeeeeee", "Elsewhere", "Artist", "Elsewhere album", media.SourceYouTube)
-	s.st = player.State{Queue: []player.Item{{UID: "1", Track: elsewhere}}, Index: 0}
+	s.setPlay(player.State{Queue: []player.Item{{UID: "1", Track: elsewhere}}, Index: 0})
 	if x := firstAlbumX(t, s, "long", list, false); x >= none {
 		t.Errorf("a new song looked the list up again: album at %v, as with no column (%v)", x, none)
 	}
@@ -288,8 +291,8 @@ func TestMarkColumnPlayingElsewhere(t *testing.T) {
 	none := firstAlbumX(t, s, "none", markRoomList(-1), false)
 
 	playing := testTrack("yt:ccccccccccc", "Playing", "Artist", "Playing album", media.SourceYouTube)
-	s.st = player.State{Queue: []player.Item{{UID: "1", Track: playing}}, Index: 0,
-		Source: &player.Source{Mode: player.ModeStream, URL: "http://stream.localhost/yt/ccccccccccc", Track: playing}}
+	s.setPlay(player.State{Queue: []player.Item{{UID: "1", Track: playing}}, Index: 0,
+		Source: &player.Source{Mode: player.ModeStream, URL: "http://stream.localhost/yt/ccccccccccc", Track: playing}})
 	if !s.hasOfflineMark(playing, s.playingSource(playing)) {
 		t.Fatal("the playing song has no mark")
 	}

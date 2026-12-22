@@ -273,9 +273,9 @@ func TestStageOpensFromTheLyrics(t *testing.T) {
 // does: they have no keys of their own.
 func stageKeys(s *shell) {
 	if s.set.Shortcuts == nil {
-		s.set.Shortcuts = map[string]string{}
+		s.setPref(func(st *settings.Settings) { st.Shortcuts = map[string]string{} })
 	}
-	s.set.Shortcuts["view.lyricsStage"] = "Mod+Alt+F"
+	s.setPref(func(st *settings.Settings) { st.Shortcuts["view.lyricsStage"] = "Mod+Alt+F" })
 }
 
 // TestStageInkReadsOnAnyCover checks the stage's ink, and its quieter one,
@@ -398,7 +398,7 @@ func TestLyricPreview(t *testing.T) {
 		t.Error("the preview didn't go on to the next line")
 	}
 	// A style and a size of its own show in it without a reload.
-	s.set.LyricsStyle, s.set.LyricsSize = settings.LyricStyleBold, 1.5
+	s.setPref(func(st *settings.Settings) { st.LyricsStyle, st.LyricsSize = settings.LyricStyleBold, 1.5 })
 	s.drain()
 	tt.Frame()
 	if got := shown(); got != 3 {
@@ -466,7 +466,7 @@ func TestStageBall(t *testing.T) {
 	// The ball of a line that no longer gives it goes with it: the line's plan
 	// isn't given again.
 	was := rig.stamp
-	s.set.LyricsBall = false
+	s.setPref(func(st *settings.Settings) { st.LyricsBall = false })
 	s.drain()
 	tt.Frame()
 	tt.Advance(300 * time.Millisecond)
@@ -488,7 +488,7 @@ func TestStageBallRoomOnlyWithWordTimes(t *testing.T) {
 	pitch := func(lines []lyrics.Line, ball bool) float32 {
 		t.Helper()
 		s, tt := stageOn(t, lines, 15200*time.Millisecond, false)
-		s.set.LyricsBall = ball
+		s.setPref(func(st *settings.Settings) { st.LyricsBall = ball })
 		s.drain()
 		tt.Frame()
 		tt.Advance(time.Second)
@@ -553,10 +553,10 @@ func TestStageCentersWhenTheLookChanges(t *testing.T) {
 		name string
 		do   func()
 	}{
-		{"a larger style", func() { s.set.LyricsStyle = settings.LyricStyleBold }},
-		{"a larger size", func() { s.set.LyricsSize = 1.6 }},
-		{"a smaller size", func() { s.set.LyricsSize = 0.7 }},
-		{"the ball off", func() { s.set.LyricsBall = false }},
+		{"a larger style", func() { s.setPref(func(st *settings.Settings) { st.LyricsStyle = settings.LyricStyleBold }) }},
+		{"a larger size", func() { s.setPref(func(st *settings.Settings) { st.LyricsSize = 1.6 }) }},
+		{"a smaller size", func() { s.setPref(func(st *settings.Settings) { st.LyricsSize = 0.7 }) }},
+		{"the ball off", func() { s.setPref(func(st *settings.Settings) { st.LyricsBall = false }) }},
 	} {
 		step.do()
 		s.drain()
@@ -585,7 +585,7 @@ func TestStageFollowsTheWindow(t *testing.T) {
 // sung already.
 func TestStageLineBetweenReports(t *testing.T) {
 	s, tt := stageOn(t, stageSong, 13*time.Second, false)
-	s.st.Source = &player.Source{Mode: player.ModeConnect}
+	s.editPlay(func(st *player.State) { st.Source = &player.Source{Mode: player.ModeConnect} })
 	tt.Frame()
 	if got := s.lyricsView.stage.scrolled; got != 2 {
 		t.Fatalf("at 13 s the stage follows line %d, want 2", got)
@@ -671,16 +671,16 @@ func TestStageRender(t *testing.T) {
 	s, tt := stageOn(t, stageSong, 15200*time.Millisecond, true)
 	coversLoad(t, s, tt)
 	for _, id := range settings.LyricStyles {
-		s.set.LyricsStyle = id
+		s.setPref(func(st *settings.Settings) { st.LyricsStyle = id })
 		renderTo(t, s, tt, dir, "stage-"+string(id))
 	}
 	// A narrow window, where the sides give way to the lyrics.
-	s.set.LyricsStyle = settings.LyricStyleSpotlight
+	s.setPref(func(st *settings.Settings) { st.LyricsStyle = settings.LyricStyleSpotlight })
 	renderTo(t, s, testerOf(t, s, 960, 640), dir, "stage-narrow")
 	// Without the ball.
-	s.set.LyricsBall = false
+	s.setPref(func(st *settings.Settings) { st.LyricsBall = false })
 	renderTo(t, s, tt, dir, "stage-spotlight-noball")
-	s.set.LyricsBall = true
+	s.setPref(func(st *settings.Settings) { st.LyricsBall = true })
 	// The covers of the queue, with covers in them.
 	qs, qtt := stageQueueWith(t, stageCover{})
 	coversLoad(t, qs, qtt)
@@ -688,7 +688,7 @@ func TestStageRender(t *testing.T) {
 	// The preview in Settings.
 	s.stage.open = false
 	for _, id := range []settings.LyricStyle{settings.LyricStyleSpotlight, settings.LyricStyleGlow, settings.LyricStyleCalm} {
-		s.set.LyricsStyle = id
+		s.setPref(func(st *settings.Settings) { st.LyricsStyle = id })
 		show(s, tt, "/settings/appearance")
 		reveal(tt, "Preview of the full-screen lyrics")
 		renderTo(t, s, tt, dir, "preview-"+string(id))
@@ -697,7 +697,7 @@ func TestStageRender(t *testing.T) {
 	s, tt = stageOnWith(t, stageSong, 15200*time.Millisecond, stageCover{white: true})
 	coversLoad(t, s, tt)
 	for _, id := range []settings.LyricStyle{settings.LyricStyleGlow, settings.LyricStyleCalm} {
-		s.set.LyricsStyle = id
+		s.setPref(func(st *settings.Settings) { st.LyricsStyle = id })
 		renderTo(t, s, tt, dir, "stage-white-"+string(id))
 	}
 }
@@ -777,7 +777,7 @@ func TestStageBilingualModes(t *testing.T) {
 	coversLoad(t, s, tt)
 
 	dir := os.Getenv("MIXMUSIC_RENDER")
-	s.set.LyricsTranslateMode = settings.TranslateUnder
+	s.setPref(func(st *settings.Settings) { st.LyricsTranslateMode = settings.TranslateUnder })
 	s.drain()
 	tt.Frame()
 	got := tt.Texts()
@@ -788,7 +788,7 @@ func TestStageBilingualModes(t *testing.T) {
 		renderTo(t, s, tt, dir, "bilingual-stage-under")
 	}
 
-	s.set.LyricsTranslateMode = settings.TranslateAbove
+	s.setPref(func(st *settings.Settings) { st.LyricsTranslateMode = settings.TranslateAbove })
 	s.drain()
 	tt.Frame()
 	got = tt.Texts()
@@ -799,7 +799,7 @@ func TestStageBilingualModes(t *testing.T) {
 		renderTo(t, s, tt, dir, "bilingual-stage-above")
 	}
 
-	s.set.LyricsTranslateMode = settings.TranslateOnly
+	s.setPref(func(st *settings.Settings) { st.LyricsTranslateMode = settings.TranslateOnly })
 	s.drain()
 	tt.Frame()
 	got = tt.Texts()

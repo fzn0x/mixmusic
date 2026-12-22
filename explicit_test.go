@@ -11,6 +11,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -41,7 +42,7 @@ var (
 // and the player, as the app tells it.
 func hidingExplicit(t *testing.T, s *shell) {
 	t.Helper()
-	s.set.HideExplicit = true
+	s.setPref(func(st *settings.Settings) { st.HideExplicit = true })
 	s.save()
 	if !s.svc.Preferences.Get().HideExplicit {
 		t.Fatal("hiding explicit content wasn't saved")

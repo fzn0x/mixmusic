@@ -1,6 +1,10 @@
 package main
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/fzn0x/mixmusic/internal/settings"
+)
 
 // A band's number shows the half decibels the slider steps by.
 func TestEqGainLabel(t *testing.T) {
@@ -18,11 +22,13 @@ func TestEqGainLabel(t *testing.T) {
 // preamp's +1.5 and a band's -0.5 show their halves, a whole one doesn't.
 func TestEqualizerHalfDecibels(t *testing.T) {
 	s := newTestShell(t)
-	s.set.Equalizer.Enabled = true
-	s.set.Equalizer.AutoHeadroom = false // the preamp shows its own
-	s.set.Equalizer.Preamp = 1.5
-	s.set.Equalizer.Gains = make([]float64, 10)
-	s.set.Equalizer.Gains[1], s.set.Equalizer.Gains[2] = -0.5, 3
+	s.setPref(func(st *settings.Settings) {
+		st.Equalizer.Enabled = true
+		st.Equalizer.AutoHeadroom = false // the preamp shows its own
+		st.Equalizer.Preamp = 1.5
+		st.Equalizer.Gains = make([]float64, 10)
+		st.Equalizer.Gains[1], st.Equalizer.Gains[2] = -0.5, 3
+	})
 	tt := testerOf(t, s, 1280, 3600)
 	show(s, tt, "/settings/playback")
 	for _, want := range []string{"+1.5", "-0.5", "+3"} {

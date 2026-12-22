@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -75,7 +76,7 @@ func TestWelcomeNamesTheDevice(t *testing.T) {
 			onPhone = phone
 			s := newTestShell(t)
 			tt := testerOf(t, s, 1280, 2400)
-			s.set.ServicesOffered = false
+			s.setPref(func(st *settings.Settings) { st.ServicesOffered = false })
 			s.save()
 			s.offerServices()
 			tt.Frame()

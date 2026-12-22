@@ -53,7 +53,7 @@ func TestLyricsSettingsSayTheDevice(t *testing.T) {
 
 			// The real switch of lyrics Unison romanizes first, as the panel shows it.
 			ls, texts := romanizedIn(t, "ar", []lyrics.Line{{Text: "حبيبي"}})
-			ls.set.LyricsRomanize = map[string]string{"ar": settings.RomanizeUnder}
+			ls.setPref(func(st *settings.Settings) { st.LyricsRomanize = map[string]string{"ar": settings.RomanizeUnder} })
 			texts()
 			lt := testerOf(t, ls, 1280, 900)
 			lt.Frame()

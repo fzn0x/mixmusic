@@ -123,7 +123,7 @@ func TestSidebarMixesMove(t *testing.T) {
 		t.Errorf("dragged while searching, the library keeps %q, want %q", got, want)
 	}
 	s.order.side = ""
-	s.set.MixesSort = settings.MixesByTitle
+	s.setPref(func(st *settings.Settings) { st.MixesSort = settings.MixesByTitle })
 	s.save()
 	tt.Frame()
 	dragSide(t, s, tt, "Storm", "Rain")

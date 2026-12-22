@@ -11,6 +11,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -65,7 +66,7 @@ func TestAudioAsAccountRow(t *testing.T) {
 		}
 	}
 	// The settings of before, whose switch was on, choose Every track.
-	s.set.AudioAsAccount = true
+	s.setPref(func(st *settings.Settings) { st.AudioAsAccount = true })
 	s.save()
 	tt.Frame()
 	if got := chosenAudioAsAccount(tt); got != locales.AudioAsAccountEvery() {
@@ -134,7 +135,7 @@ func TestAudioAsAccountOffer(t *testing.T) {
 			t.Errorf("%s: the offer shows again", answer)
 		}
 		// Turned off afterwards, it's not offered again.
-		s.set.AudioAsAccount = false
+		s.setPref(func(st *settings.Settings) { st.AudioAsAccount = false })
 		s.save()
 		tt.Frame()
 		if tt.HasText(audioAsAccountOfferText()) {
@@ -155,7 +156,7 @@ func TestAudioAsAccountNotOffered(t *testing.T) {
 	}
 
 	s = premiumShell(t, true)
-	s.set.AudioAsAccount = true
+	s.setPref(func(st *settings.Settings) { st.AudioAsAccount = true })
 	s.save()
 	tt = tester(t, s)
 	tt.Frame()
@@ -165,7 +166,7 @@ func TestAudioAsAccountNotOffered(t *testing.T) {
 
 	// The user chose to ask as the account when YouTube asks to sign in.
 	s = premiumShell(t, true)
-	s.set.AudioAsAccountWhenAsked = true
+	s.setPref(func(st *settings.Settings) { st.AudioAsAccountWhenAsked = true })
 	s.save()
 	tt = tester(t, s)
 	tt.Frame()

@@ -80,7 +80,7 @@ func TestPhoneWebProxyNote(t *testing.T) {
 		{settings.ProxyNone, true},
 		{settings.ProxySystem, false},
 	} {
-		s.set.Proxy = c.mode
+		s.setPref(func(st *settings.Settings) { st.Proxy = c.mode })
 		show(s, tt, "/settings/playback")
 		if got := tt.HasText(locales.NetworkWebSystemDevice()); got != c.shown {
 			t.Errorf("Proxy %q: the note on web pages shows %v, want %v", c.mode, got, c.shown)
@@ -100,7 +100,7 @@ func TestProxyPasswordSaysWhere(t *testing.T) {
 		onPhone = phone
 		s := newTestShell(t)
 		tt := testerOf(t, s, 390, 14000)
-		s.set.Proxy = settings.ProxyManual
+		s.setPref(func(st *settings.Settings) { st.Proxy = settings.ProxyManual })
 		show(s, tt, path)
 		where := secretWhere()
 		if note := locales.NetworkPasswordDesc(where); !strings.Contains(note, where) || !tt.HasText(note) {

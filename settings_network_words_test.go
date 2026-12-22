@@ -39,7 +39,7 @@ func TestNetworkNotesSayNothingOfComputers(t *testing.T) {
 				{settings.ProxyNone, [2]func() string{locales.NetworkProxyNoneDesc, locales.NetworkProxyNoneDescDevice}},
 				{settings.ProxyManual, [2]func() string{locales.NetworkProxyManualDesc, locales.NetworkProxyManualDescDevice}},
 			} {
-				s.set.Proxy = mode.proxy
+				s.setPref(func(st *settings.Settings) { st.Proxy = mode.proxy })
 				show(s, tt, c.path)
 				want, other := words(mode.pair[0], mode.pair[1])
 				if !tt.HasText(want) || tt.HasText(other) {

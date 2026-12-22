@@ -111,8 +111,10 @@ func TestStageBallRoomNeedsSyncedLyrics(t *testing.T) {
 	pitch := func(ball bool) float32 {
 		t.Helper()
 		s, tt := stageOn(t, stageSong, 15200*time.Millisecond, false)
-		s.set.LyricsPlain = true
-		s.set.LyricsBall = ball
+		s.setPref(func(st *settings.Settings) {
+			st.LyricsPlain = true
+			st.LyricsBall = ball
+		})
 		s.drain()
 		tt.Frame()
 		tt.Advance(time.Second)

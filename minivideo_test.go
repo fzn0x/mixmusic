@@ -183,7 +183,7 @@ func TestMiniVideoOff(t *testing.T) {
 // setting says (#685).
 func TestMiniVideoSetOnlyWithMusicVideos(t *testing.T) {
 	s, tt, _, _, track := miniVideoShell(t, settings.MiniCard, true, 280, 436)
-	s.set.MusicVideos = false
+	s.setPref(func(st *settings.Settings) { st.MusicVideos = false })
 	s.update(func() {})
 	s.drain()
 	tt.Frame()
@@ -353,13 +353,13 @@ func TestMiniVideoWindowZoom(t *testing.T) {
 		}
 	}
 	s := newTestShell(t)
-	s.set.MiniVideoWindow = true
+	s.setPref(func(st *settings.Settings) { st.MiniVideoWindow = true })
 	opts := s.miniWindow()
 	if opts.Width != 512 || opts.Height != 288 || opts.MinWidth != 256 || opts.MinHeight != 144 || opts.MaxHeight != 0 {
 		t.Errorf("the mini player's window opened as the video window is %d by %d, at least %d by %d, to %d high",
 			opts.Width, opts.Height, opts.MinWidth, opts.MinHeight, opts.MaxHeight)
 	}
-	s.set.MiniVideoWindow = false
+	s.setPref(func(st *settings.Settings) { st.MiniVideoWindow = false })
 	if opts := s.miniWindow(); opts.Width != miniWidth || opts.Height != miniHeight {
 		t.Errorf("the mini player's window opened as the bar is %d by %d", opts.Width, opts.Height)
 	}
@@ -408,7 +408,7 @@ func TestMiniVideoFollowsSettings(t *testing.T) {
 	if !s.mini.video {
 		t.Fatal("not the video window")
 	}
-	s.set.MiniVideo = false
+	s.setPref(func(st *settings.Settings) { st.MiniVideo = false })
 	s.update(func() {})
 	s.drain()
 	f.settle(t, s)
@@ -418,7 +418,7 @@ func TestMiniVideoFollowsSettings(t *testing.T) {
 	if !s.set.MiniVideoWindow {
 		t.Error("the setting's turning off forgets the Video button's choice")
 	}
-	s.set.MiniVideo = true
+	s.setPref(func(st *settings.Settings) { st.MiniVideo = true })
 	s.update(func() {})
 	s.drain()
 	f.settle(t, s)
@@ -472,11 +472,11 @@ func TestMiniVideoPin(t *testing.T) {
 	if !s.miniWindow().AlwaysOnTop {
 		t.Error("the mini player opens behind other windows at first")
 	}
-	s.set.MiniOnTop = false
+	s.setPref(func(st *settings.Settings) { st.MiniOnTop = false })
 	if s.miniWindow().AlwaysOnTop {
 		t.Error("the mini player opens on top after the pin let it go")
 	}
-	s.set.MiniOnTop = true
+	s.setPref(func(st *settings.Settings) { st.MiniOnTop = true })
 	tt, f := miniAt(t, s, 100, 100, 420, 132)
 	if a, ok := tt.AccessByRole(ui.RoleToggleButton, "Keep on top"); !ok || !a.Checked {
 		t.Fatalf("the pin isn't on at first: %+v (%v)", a, ok)
@@ -573,7 +573,7 @@ func TestMiniVideoTrack(t *testing.T) {
 	s.refresh()
 	s.p.PlayTracks([]media.Track{track}, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing && st.Source != nil })
-	s.st = s.p.State()
+	s.setPlay(s.p.State())
 	if _, ok := s.videoTrack(); !ok {
 		t.Fatal("the main window shows no picture with the mini player closed")
 	}
@@ -581,7 +581,7 @@ func TestMiniVideoTrack(t *testing.T) {
 	if _, ok := s.videoTrack(); ok {
 		t.Error("the mini player shows a picture with its setting off")
 	}
-	s.set.MiniVideo = true
+	s.setPref(func(st *settings.Settings) { st.MiniVideo = true })
 	if _, ok := s.videoTrack(); !ok {
 		t.Error("the mini player shows no picture with its setting on")
 	}

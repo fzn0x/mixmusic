@@ -9,6 +9,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/tools"
 )
 
@@ -222,7 +223,7 @@ func TestYTDLPMissingClearsOnInstall(t *testing.T) {
 	// Remove yt-dlp again, dismiss with Not now while keeping a skipped
 	// release, verify a failed install keeps the dismissal, then install
 	// from Settings › Playback.
-	s.set.Home.SkippedYTDLP = "2026.10.01"
+	s.setPref(func(st *settings.Settings) { st.Home.SkippedYTDLP = "2026.10.01" })
 	s.save()
 	setStatus(tools.Status{})
 	s.forget("tools")

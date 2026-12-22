@@ -48,7 +48,7 @@ func TestMixMark(t *testing.T) {
 func TestMixRows(t *testing.T) {
 	plan := automix.Plan{Kind: automix.Matched, Out: 183 * time.Second, Beats: 32}
 	s := &shell{}
-	s.st = automixState(plan, true)
+	s.setPlay(automixState(plan, true))
 	rows := s.automixRows(s.st.Queue[0].Track)
 	if len(rows) != 2 || rows[0].value != locales.TrackInfoTempoValue(124) || rows[1].value != locales.TrackInfoMixMatched("3:03", 8) {
 		t.Errorf("rows %+v", rows)
@@ -56,12 +56,12 @@ func TestMixRows(t *testing.T) {
 	if rows := s.automixRows(s.st.Queue[1].Track); rows != nil {
 		t.Errorf("the next track has rows %+v", rows)
 	}
-	s.st = automixState(automix.Plan{Kind: automix.OnBeat, Why: automix.TempoApart, Out: 190 * time.Second}, true)
+	s.setPlay(automixState(automix.Plan{Kind: automix.OnBeat, Why: automix.TempoApart, Out: 190 * time.Second}, true))
 	rows = s.automixRows(s.st.Queue[0].Track)
 	if n := len(rows); n != 3 || rows[1].value != locales.TrackInfoMixOnBeat("3:10") || rows[2].value != locales.TrackInfoMixWhyApart() {
 		t.Errorf("rows %+v", rows)
 	}
-	s.st = automixState(automix.Plan{Kind: automix.Fade, Why: automix.Unmeasured, Out: 194 * time.Second, Fade: 6 * time.Second}, false)
+	s.setPlay(automixState(automix.Plan{Kind: automix.Fade, Why: automix.Unmeasured, Out: 194 * time.Second, Fade: 6 * time.Second}, false))
 	rows = s.automixRows(s.st.Queue[0].Track)
 	if rows[1].value != locales.TrackInfoMixFade("3:14", 6) || rows[2].value != locales.TrackInfoMixWhyUnmeasured() {
 		t.Errorf("rows %+v", rows)

@@ -12,6 +12,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -154,11 +155,11 @@ func TestPhoneMorePages(t *testing.T) {
 		}
 		return out
 	}
-	s.set.YouTubeMusicOn = true
+	s.setPref(func(st *settings.Settings) { st.YouTubeMusicOn = true })
 	if got, want := ids(), []string{"explore", "podcasts", "stats", "marketplace", "remote", "settings"}; !slices.Equal(got, want) {
 		t.Errorf("More lists %q, want %q", got, want)
 	}
-	s.set.YouTubeMusicOn = false
+	s.setPref(func(st *settings.Settings) { st.YouTubeMusicOn = false })
 	if got, want := ids(), []string{"podcasts", "stats", "marketplace", "remote", "settings"}; !slices.Equal(got, want) {
 		t.Errorf("without YouTube Music, More lists %q, want %q", got, want)
 	}
@@ -314,7 +315,7 @@ func TestPhoneBarsFollowTheTheme(t *testing.T) {
 		s := newTestShell(t)
 		for theme, want := range map[string]mygo.BarStyle{"daylight": mygo.BarStyleDark, "mix": mygo.BarStyleLight} {
 			got = nil
-			s.set.FollowSystem, s.set.Theme = false, theme
+			s.setPref(func(st *settings.Settings) { st.FollowSystem, st.Theme = false, theme })
 			s.restyle()
 			switch {
 			case !phone && len(got) > 0:

@@ -15,6 +15,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/downloads"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -147,7 +148,7 @@ func TestDownloadAddedOffer(t *testing.T) {
 func TestDownloadAddedOff(t *testing.T) {
 	added := testTrack("yt:ccccccccccc", "Paper Lanterns", "Made-up Band", "Night Drives", media.SourceYouTube)
 	s, _ := newRoadTripShell(t, added)
-	s.set.DownloadAdded = false
+	s.setPref(func(st *settings.Settings) { st.DownloadAdded = false })
 	s.save()
 	tt := tester(t, s)
 	show(s, tt, "/playlist/pl-road")

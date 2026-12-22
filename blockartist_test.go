@@ -7,6 +7,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 )
 
 // TestBlockArtist blocks an artist from the menu of a track of the queue,
@@ -14,7 +15,7 @@ import (
 // at once and says so, a toast offers undo, and the menu offers to unblock.
 func TestBlockArtist(t *testing.T) {
 	s := newTestShell(t)
-	s.set.SkipDisliked = false
+	s.setPref(func(st *settings.Settings) { st.SkipDisliked = false })
 	s.save()
 	s.p.PlayTracks(testTracks, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing })

@@ -7,6 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -32,7 +33,7 @@ func TestLoudnessLevelRow(t *testing.T) {
 	click(t, s, tt, "−7 lkfs")
 	until(t, s, tt, "the level -7", func() bool { return s.svc.Preferences.Get().LoudnessLevel == -7 })
 	// Off, the choice goes.
-	s.set.Loudness = false
+	s.setPref(func(st *settings.Settings) { st.Loudness = false })
 	s.save()
 	tt.Frame()
 	if tt.HasText(locales.LoudnessLevel()) {

@@ -247,8 +247,10 @@ func TestPseudoLocaleHeadphones(t *testing.T) {
 	usePseudoLocale(t)
 	srv, _ := hpServer(t)
 	s := newTestShellOf(t, func(o *app.Options) { o.AutoEqURL = srv.URL + "/results/" })
-	s.set.Equalizer.Headphones = settings.Headphones{ID: "Lab A/711 in-ear/Acme One", Name: "Acme One", Source: "Lab A", Rig: "711",
-		Filters: []settings.HeadphoneFilter{{Type: settings.FilterPeak, Fc: 100, Gain: 1, Q: 1}}}
+	s.setPref(func(st *settings.Settings) {
+		st.Equalizer.Headphones = settings.Headphones{ID: "Lab A/711 in-ear/Acme One", Name: "Acme One", Source: "Lab A", Rig: "711",
+			Filters: []settings.HeadphoneFilter{{Type: settings.FilterPeak, Fc: 100, Gain: 1, Q: 1}}}
+	})
 	s.save()
 	tt := testerOf(t, s, 1280, 2000)
 	tt.SetLocale("en-XA")

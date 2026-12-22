@@ -53,7 +53,7 @@ func TestStageBallFliesToTheNextLine(t *testing.T) {
 	for _, m := range ballMotions[1:] {
 		t.Run(string(m.id), func(t *testing.T) {
 			s, tt := stageOn(t, ballSong, 4000*time.Millisecond, false)
-			s.set.LyricsBallMotion = m.id
+			s.setPref(func(st *settings.Settings) { st.LyricsBallMotion = m.id })
 			s.drain()
 			rig := &s.stage.ball
 			// In the middle of the flight, the ball is on its way, in the line's
@@ -131,7 +131,7 @@ func ballDist(x0, y0, x1, y1 float32) float32 {
 // by the list's edges.
 func TestStageBoomerangLeavesTheLyrics(t *testing.T) {
 	s, tt := stageOn(t, ballSong, 4000*time.Millisecond, false)
-	s.set.LyricsBallMotion = settings.LyricBallBoomerang
+	s.setPref(func(st *settings.Settings) { st.LyricsBallMotion = settings.LyricBallBoomerang })
 	s.drain()
 	m := ballMotionOf(settings.LyricBallBoomerang)
 	rig := &s.stage.ball
@@ -175,7 +175,7 @@ func TestStageBallMotions(t *testing.T) {
 		{settings.LyricBallMix, 5000 * time.Millisecond, 0, settings.LyricBallHop},
 		{settings.LyricBallMix, 12000 * time.Millisecond, 1, settings.LyricBallBoomerang},
 	} {
-		s.set.LyricsBallMotion = c.set
+		s.setPref(func(st *settings.Settings) { st.LyricsBallMotion = c.set })
 		s.drain()
 		ballAt(t, s, tt, c.pos)
 		got := settings.LyricBallMotion("none")
@@ -215,7 +215,7 @@ func TestLyricBallMotionSettings(t *testing.T) {
 	if !tt.HasText("Ball between lines") || !tt.HasText(ballMotionOf(settings.LyricBallMix).about()) {
 		t.Fatalf("Settings doesn't offer the motion between lines: %q", tt.Texts())
 	}
-	s.set.LyricsBallMotion = settings.LyricBallBoomerang
+	s.setPref(func(st *settings.Settings) { st.LyricsBallMotion = settings.LyricBallBoomerang })
 	s.drain()
 	tt.Frame()
 	if !tt.HasText(ballMotionOf(settings.LyricBallBoomerang).about()) {
@@ -230,7 +230,7 @@ func TestLyricBallMotionSettings(t *testing.T) {
 		t.Errorf("the motion kept is %q", got)
 	}
 	// With the ball off there is no motion to choose.
-	s.set.LyricsBall = false
+	s.setPref(func(st *settings.Settings) { st.LyricsBall = false })
 	s.drain()
 	tt.Frame()
 	if tt.HasText("Ball between lines") {
@@ -254,7 +254,7 @@ func TestStageBallRender(t *testing.T) {
 	ballAt(t, s, tt, 6000*time.Millisecond)
 	tt.Advance(time.Second)
 	for _, m := range ballMotions[1:] {
-		s.set.LyricsBallMotion = m.id
+		s.setPref(func(st *settings.Settings) { st.LyricsBallMotion = m.id })
 		s.drain()
 		sheet := image.NewRGBA(image.Rect(0, 0, 4*342, 430))
 		for i, u := range []float64{0.12, 0.4, 0.68, 0.96} {

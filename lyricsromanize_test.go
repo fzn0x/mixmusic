@@ -66,14 +66,14 @@ func TestLyricsRomanized(t *testing.T) {
 	if got := texts(); !slices.Contains(got, "romanize") || slices.Contains(got, seoulRoman[0]) {
 		t.Fatalf("off: %q", got)
 	}
-	s.set.LyricsRomanize = map[string]string{"ko": settings.RomanizeUnder}
+	s.setPref(func(st *settings.Settings) { st.LyricsRomanize = map[string]string{"ko": settings.RomanizeUnder} })
 	got := texts()
 	for i, line := range seoulLines {
 		if at := slices.Index(got, line.Text); at < 0 || at+1 >= len(got) || got[at+1] != seoulRoman[i] {
 			t.Errorf("under: %q", got)
 		}
 	}
-	s.set.LyricsRomanize = map[string]string{"ko": settings.RomanizeOnly}
+	s.setPref(func(st *settings.Settings) { st.LyricsRomanize = map[string]string{"ko": settings.RomanizeOnly} })
 	if got := texts(); !slices.Contains(got, seoulRoman[1]) || slices.Contains(got, seoulLines[1].Text) {
 		t.Errorf("only: %q", got)
 	}
@@ -95,7 +95,7 @@ func TestLyricsRomanizedEveryScript(t *testing.T) {
 		{"uk", "Київ", "Kyiv"},
 	} {
 		s, texts := romanizedIn(t, c.lang, []lyrics.Line{{Text: c.line}})
-		s.set.LyricsRomanize = map[string]string{c.lang: settings.RomanizeUnder}
+		s.setPref(func(st *settings.Settings) { st.LyricsRomanize = map[string]string{c.lang: settings.RomanizeUnder} })
 		got := texts()
 		if at := slices.Index(got, c.line); !slices.Contains(got, "romanize") || at < 0 || at+1 >= len(got) || got[at+1] != c.roman {
 			t.Errorf("%q: %q", c.lang, got)
@@ -136,12 +136,14 @@ func TestLyricsRomanizedRemembered(t *testing.T) {
 // Japanese lyrics in romaji, never in pinyin.
 func TestLyricsRomanizedChineseNotJapanese(t *testing.T) {
 	s, texts := romanizedIn(t, "", []lyrics.Line{{Text: "音乐"}})
-	s.set.LyricsRomanize = map[string]string{"zh": settings.RomanizeOnly}
+	s.setPref(func(st *settings.Settings) { st.LyricsRomanize = map[string]string{"zh": settings.RomanizeOnly} })
 	if got := texts(); !slices.Contains(got, "yīn yuè") || slices.Contains(got, "romaji") {
 		t.Errorf("Chinese: %q", got)
 	}
 	s, texts = lyricsIn(t, "ja", nil)
-	s.set.LyricsRomanize = map[string]string{"ja": settings.RomanizeOnly, "zh": settings.RomanizeOnly}
+	s.setPref(func(st *settings.Settings) {
+		st.LyricsRomanize = map[string]string{"ja": settings.RomanizeOnly, "zh": settings.RomanizeOnly}
+	})
 	if got := texts(); !slices.Contains(got, "kami no tako") || !slices.Contains(got, "romaji") {
 		t.Errorf("Japanese: %q", got)
 	}
@@ -154,7 +156,7 @@ func TestLyricsRomanizedChineseNotJapanese(t *testing.T) {
 func TestLyricsRomanizedArabic(t *testing.T) {
 	lines := []lyrics.Line{{Text: "حبيبي"}}
 	s, texts := romanizedIn(t, "ar", lines)
-	s.set.LyricsRomanize = map[string]string{"ar": settings.RomanizeUnder}
+	s.setPref(func(st *settings.Settings) { st.LyricsRomanize = map[string]string{"ar": settings.RomanizeUnder} })
 	waiting := &loaded[translated]{}
 	s.loads["lyrics-translation:"+testTracks[0].ID+":en"] = waiting
 	if got := texts(); !slices.Contains(got, "hbibi") {
@@ -209,7 +211,7 @@ func TestSungWordsRomanizedHere(t *testing.T) {
 	}
 	s := newTestShell(t)
 	s.loads["lyrics:"+testTracks[0].ID] = &loaded[lyrics.Lyrics]{done: true, value: lyrics.Lyrics{Synced: true, Source: "Unison", Language: "ko", Lines: lines}}
-	s.set.LyricsRomanize = map[string]string{"ko": settings.RomanizeOnly}
+	s.setPref(func(st *settings.Settings) { st.LyricsRomanize = map[string]string{"ko": settings.RomanizeOnly} })
 	s.p.PlayTracks(testTracks, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing && !st.Loading })
 	s.p.Time(1500*time.Millisecond, 200*time.Second)
@@ -234,7 +236,7 @@ func TestSungWordsRomanizedHere(t *testing.T) {
 		t.Error("Korean in Latin letters asked Unison")
 	}
 
-	s.set.LyricsRomanize = map[string]string{"ko": settings.RomanizeUnder}
+	s.setPref(func(st *settings.Settings) { st.LyricsRomanize = map[string]string{"ko": settings.RomanizeUnder} })
 	s.drain()
 	tt.Frame()
 	under, ok := tt.Find("jongi bae")
@@ -252,7 +254,7 @@ func TestSungWordsRomanizedHere(t *testing.T) {
 func TestNotchRomanized(t *testing.T) {
 	s := newTestShell(t)
 	s.loads["lyrics:"+testTracks[0].ID] = &loaded[lyrics.Lyrics]{done: true, value: lyrics.Lyrics{Synced: true, Source: "LRCLIB", Language: "ko", Lines: seoulLines}}
-	s.set.LyricsRomanize = map[string]string{"ko": settings.RomanizeOnly}
+	s.setPref(func(st *settings.Settings) { st.LyricsRomanize = map[string]string{"ko": settings.RomanizeOnly} })
 	s.p.PlayTracks(testTracks, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing })
 	x := newNotchTest(t, s, testHousing)
@@ -264,7 +266,7 @@ func TestNotchRomanized(t *testing.T) {
 	if !x.tt.HasText(seoulRoman[0]) || x.tt.HasText(seoulLines[0].Text) {
 		t.Errorf("only: %q", x.tt.Texts())
 	}
-	s.set.LyricsRomanize = map[string]string{"ko": settings.RomanizeUnder}
+	s.setPref(func(st *settings.Settings) { st.LyricsRomanize = map[string]string{"ko": settings.RomanizeUnder} })
 	x.frame()
 	if !x.tt.HasText(seoulRoman[0]) || !x.tt.HasText(seoulLines[0].Text) {
 		t.Errorf("under: %q", x.tt.Texts())
@@ -293,7 +295,7 @@ func TestRenderRomanized(t *testing.T) {
 	} {
 		s := newTestShell(t)
 		s.loads["lyrics:"+testTracks[0].ID] = &loaded[lyrics.Lyrics]{done: true, value: lyrics.Lyrics{Synced: true, Source: "Unison", Language: c.lang, Lines: c.lines}}
-		s.set.LyricsRomanize = map[string]string{c.lang: settings.RomanizeUnder}
+		s.setPref(func(st *settings.Settings) { st.LyricsRomanize = map[string]string{c.lang: settings.RomanizeUnder} })
 		s.p.PlayTracks(testTracks, 0)
 		s.settle(t, func(st player.State) bool { return st.Playing && !st.Loading })
 		s.p.Time(2*time.Second, 200*time.Second)

@@ -77,7 +77,7 @@ func TestQueuesCommands(t *testing.T) {
 	}
 	cmds["queue.new"].run()
 	s.settle(t, func(st player.State) bool { return len(st.Queues) == 2 && len(st.Queue) == 0 })
-	s.st = s.p.State()
+	s.setPlay(s.p.State())
 	var switchTo command
 	for id, c := range byID() {
 		if len(id) > 13 && id[:13] == "queue.switch." {

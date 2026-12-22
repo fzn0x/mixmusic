@@ -18,7 +18,7 @@ func TestStageBallTouchesTheLettersInEveryStyle(t *testing.T) {
 	for _, id := range settings.LyricStyles {
 		t.Run(string(id), func(t *testing.T) {
 			s, tt := stageOn(t, stageSong, 14000*time.Millisecond, false)
-			s.set.LyricsStyle = id
+			s.setPref(func(st *settings.Settings) { st.LyricsStyle = id })
 			s.drain()
 			tt.Frame()
 			tt.Advance(time.Second)
@@ -75,7 +75,7 @@ func TestStageBallTouchesTheLettersInEveryStyle(t *testing.T) {
 // overlay's own, and the two must agree.
 func TestStageBallInAZoomedWindow(t *testing.T) {
 	s, tt := stageOn(t, stageSong, 14000*time.Millisecond, false)
-	s.set.Zoom = 1.25
+	s.setPref(func(st *settings.Settings) { st.Zoom = 1.25 })
 	s.drain()
 	tt.Frame()
 	tt.Advance(time.Second)

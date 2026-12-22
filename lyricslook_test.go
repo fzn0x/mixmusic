@@ -41,7 +41,7 @@ func nearly(a, b float32) bool { return a-b < 0.01*max(a, b, 1) && b-a < 0.01*ma
 func TestLyricsSize(t *testing.T) {
 	s, tt := sungIn(t, "en", numbered(), 20*time.Second)
 	was := lineAt(t, tt, "Line number 5").H - 8
-	s.set.LyricsTextSize = 2
+	s.setPref(func(st *settings.Settings) { st.LyricsTextSize = 2 })
 	tt.Frame()
 	now := lineAt(t, tt, "Line number 5").H - 8
 	if now < 1.8*was || now > 2.2*was {
@@ -55,7 +55,7 @@ func TestLyricsSpacing(t *testing.T) {
 	s, tt := sungIn(t, "en", numbered(), 20*time.Second)
 	gap := func() float32 { return lineAt(t, tt, "Line number 6").Y - lineAt(t, tt, "Line number 5").Y }
 	was := gap()
-	s.set.LyricsSpacing = 3
+	s.setPref(func(st *settings.Settings) { st.LyricsSpacing = 3 })
 	tt.Frame()
 	if now := gap(); !nearly(now-was, 16) {
 		t.Errorf("at 3×, the lines are %v apart, at 1× %v: want 16 more", now, was)
@@ -96,7 +96,7 @@ func TestOthersAt(t *testing.T) {
 // that finds lines holds words, none.
 func TestLyricsDim(t *testing.T) {
 	s, tt := sungIn(t, "en", numbered(), 20*time.Second)
-	s.set.LyricsOthers = settings.LyricOthersDim
+	s.setPref(func(st *settings.Settings) { st.LyricsOthers = settings.LyricOthersDim })
 	tt.Frame()
 	tt.Advance(time.Second)
 	full := lineAt(t, tt, "Line number 10").W
@@ -155,12 +155,12 @@ func TestLyricsAlign(t *testing.T) {
 	if l, q := side("Lanterns home"), side("Quiet bay"); l > 0.3 || q > 0.3 {
 		t.Errorf("at the start, the lines' ink is at %v and %v of their width", l, q)
 	}
-	s.set.LyricsAlign = settings.LyricAlignEnd
+	s.setPref(func(st *settings.Settings) { st.LyricsAlign = settings.LyricAlignEnd })
 	tt.Frame()
 	if l, q := side("Lanterns home"), side("Quiet bay"); l < 0.7 || q < 0.7 {
 		t.Errorf("at the end, the lines' ink is at %v and %v of their width", l, q)
 	}
-	s.set.LyricsAlign = settings.LyricAlignCenter
+	s.setPref(func(st *settings.Settings) { st.LyricsAlign = settings.LyricAlignCenter })
 	tt.Frame()
 	if l, q := side("Lanterns home"), side("Quiet bay"); l < 0.4 || l > 0.6 || q < 0.4 || q > 0.6 {
 		t.Errorf("in the middle, the lines' ink is at %v and %v of their width", l, q)
@@ -174,7 +174,7 @@ func TestLyricsAlign(t *testing.T) {
 	if l, q, a := side("Lanterns home"), side("Quiet bay"), side("All of us"); l > 0.3 || q < 0.7 || a < 0.4 || a > 0.6 {
 		t.Errorf("in a duet, the singers' ink is at %v, %v and %v of their width", l, q, a)
 	}
-	s.set.LyricsDuets = false
+	s.setPref(func(st *settings.Settings) { st.LyricsDuets = false })
 	tt.Frame()
 	if l, q := side("Lanterns home"), side("Quiet bay"); l < 0.4 || l > 0.6 || q < 0.4 || q > 0.6 {
 		t.Errorf("with duets not set apart, the singers' ink is at %v and %v of their width", l, q)

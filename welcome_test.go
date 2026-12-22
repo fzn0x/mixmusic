@@ -6,6 +6,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -15,7 +16,7 @@ import (
 func TestWelcome(t *testing.T) {
 	s := newTestShell(t)
 	tt := testerOf(t, s, 1280, 2400)
-	s.set.ServicesOffered = false
+	s.setPref(func(st *settings.Settings) { st.ServicesOffered = false })
 	s.save()
 	s.offerServices()
 	tt.Frame()

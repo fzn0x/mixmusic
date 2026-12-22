@@ -158,14 +158,14 @@ func TestSpeedCommands(t *testing.T) {
 	run("Normal speed", 1, "Songs play at their own speed")
 	run("Slow down", 0.75, "Songs play at 0.75×")
 	// From a speed between quarters, to the next quarter.
-	s.set.SongSpeed = 1.1
+	s.setPref(func(st *settings.Settings) { st.SongSpeed = 1.1 })
 	run("Speed up", 1.25, "Songs play at 1.25×")
-	s.set.SongSpeed = 1.1
+	s.setPref(func(st *settings.Settings) { st.SongSpeed = 1.1 })
 	run("Slow down", 1, "Songs play at their own speed")
 	// Not past the ends.
-	s.set.SongSpeed = 3
+	s.setPref(func(st *settings.Settings) { st.SongSpeed = 3 })
 	run("Speed up", 3, "Songs play at 3×")
-	s.set.SongSpeed = 0.5
+	s.setPref(func(st *settings.Settings) { st.SongSpeed = 0.5 })
 	run("Slow down", 0.25, "Songs play at 0.25×")
 	run("Slow down", 0.2, "Songs play at 0.2×")
 	run("Slow down", 0.2, "Songs play at 0.2×")
@@ -191,7 +191,7 @@ func TestSpeedLabel(t *testing.T) {
 // its own speed.
 func TestSpeedToastOnDevice(t *testing.T) {
 	s := newTestShell(t)
-	s.st.Source = &player.Source{Mode: player.ModeConnect}
+	s.editPlay(func(st *player.State) { st.Source = &player.Source{Mode: player.ModeConnect} })
 	s.changeSpeed(1.5)
 	if n := s.notes[len(s.notes)-1]; n.Message != "Songs play at 1.5× - Spotify plays this one at its own speed" {
 		t.Errorf("told %q", n.Message)
@@ -202,8 +202,10 @@ func TestSpeedToastOnDevice(t *testing.T) {
 // the settings say, which a search for live streams finds.
 func TestSpeedToastLive(t *testing.T) {
 	s := newTestShell(t)
-	s.st.Source = &player.Source{Mode: player.ModeStream, Live: true}
-	s.st.Live = true
+	s.editPlay(func(st *player.State) {
+		st.Source = &player.Source{Mode: player.ModeStream, Live: true}
+		st.Live = true
+	})
 	s.changeSpeed(1.5)
 	if n := s.notes[len(s.notes)-1]; n.Message != "Songs play at 1.5× - this live stream plays at its own speed" {
 		t.Errorf("told %q", n.Message)

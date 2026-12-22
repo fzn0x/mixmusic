@@ -276,7 +276,7 @@ func TestSungWordsRomanized(t *testing.T) {
 	s := newTestShell(t)
 	s.loads["lyrics:"+testTracks[0].ID] = &loaded[lyrics.Lyrics]{done: true, value: lyrics.Lyrics{Synced: true, Source: "Unison", Language: "ar", Lines: lines}}
 	s.loads["lyrics-translation:"+testTracks[0].ID+":en"] = &loaded[translated]{done: true, value: tr}
-	s.set.LyricsRomanize = map[string]string{"ar": settings.RomanizeOnly}
+	s.setPref(func(st *settings.Settings) { st.LyricsRomanize = map[string]string{"ar": settings.RomanizeOnly} })
 	s.p.PlayTracks(testTracks, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing && !st.Loading })
 	s.p.Time(1500*time.Millisecond, 200*time.Second)
@@ -290,7 +290,7 @@ func TestSungWordsRomanized(t *testing.T) {
 		t.Error("a line in Latin letters doesn't light whole")
 	}
 
-	s.set.LyricsRomanize = map[string]string{"ar": settings.RomanizeUnder}
+	s.setPref(func(st *settings.Settings) { st.LyricsRomanize = map[string]string{"ar": settings.RomanizeUnder} })
 	s.drain()
 	tt.Frame()
 	under, ok := tt.Find("qalb habib")

@@ -52,7 +52,7 @@ func TestReverbRows(t *testing.T) {
 	if hasTextStarting(tt.Texts(), "Sound effects are off: the reverb") {
 		t.Error("the note of Sound effects shows while they're on")
 	}
-	s.set.Equalizer.Effects = false
+	s.setPref(func(st *settings.Settings) { st.Equalizer.Effects = false })
 	s.save()
 	tt.Frame()
 	if !hasTextStarting(tt.Texts(), "Sound effects are off: the reverb") {

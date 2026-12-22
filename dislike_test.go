@@ -96,7 +96,7 @@ func TestDislikeCommand(t *testing.T) {
 	tt := tester(t, s)
 	run := func(id string) {
 		t.Helper()
-		s.st = s.p.State()
+		s.setPlay(s.p.State())
 		for _, cmd := range s.commands() {
 			if cmd.id == id {
 				cmd.run()

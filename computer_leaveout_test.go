@@ -43,7 +43,7 @@ func TestComputerLeaveOut(t *testing.T) {
 		t.Error("a list of files hidden, of none")
 	}
 
-	s.set.LeftOutFolders = []string{filepath.Join(music, "Ada Field")}
+	s.setPref(func(st *settings.Settings) { st.LeftOutFolders = []string{filepath.Join(music, "Ada Field")} })
 	s.save()
 	waitScanned(t, s)
 	tt.Frame()
@@ -89,7 +89,7 @@ func TestComputerLeaveOut(t *testing.T) {
 	}
 
 	// Each file plays a second: all of them are short of 15 seconds.
-	s.set.SkipShorter = 15
+	s.setPref(func(st *settings.Settings) { st.SkipShorter = 15 })
 	s.save()
 	show(s, tt, "/settings/playback?q=shorter")
 	if !tt.HasText("Leaves out 4 tracks") {

@@ -28,7 +28,7 @@ import (
 // each line, then its romaji, then its translation.
 func TestLyricsRomaji(t *testing.T) {
 	s, texts := lyricsIn(t, "ja", &loaded[translated]{done: true, value: kiteTranslation})
-	s.set.LyricsRomanize = map[string]string{"ja": settings.RomanizeUnder}
+	s.setPref(func(st *settings.Settings) { st.LyricsRomanize = map[string]string{"ja": settings.RomanizeUnder} })
 	got := texts()
 	if i := slices.Index(got, "紙の凧"); i < 0 || i+1 >= len(got) || got[i+1] != "kami no tako" || slices.Contains(got, "Paper kite") {
 		t.Errorf("romaji under: %q", got)
@@ -36,12 +36,14 @@ func TestLyricsRomaji(t *testing.T) {
 	if s.loads["lyrics-translation:"+testTracks[0].ID+":en"].(*loaded[translated]).asks != 0 {
 		t.Error("romaji asked for a translation")
 	}
-	s.set.LyricsRomanize = map[string]string{"ja": settings.RomanizeOnly}
+	s.setPref(func(st *settings.Settings) { st.LyricsRomanize = map[string]string{"ja": settings.RomanizeOnly} })
 	if got := texts(); !slices.Contains(got, "kami no tako") || !slices.Contains(got, "sora e") || slices.Contains(got, "紙の凧") {
 		t.Errorf("romaji only: %q", got)
 	}
-	s.set.LyricsRomanize = map[string]string{"ja": settings.RomanizeUnder}
-	s.set.LyricsTranslate = []string{"ja"}
+	s.setPref(func(st *settings.Settings) {
+		st.LyricsRomanize = map[string]string{"ja": settings.RomanizeUnder}
+		st.LyricsTranslate = []string{"ja"}
+	})
 	got = texts()
 	if i := slices.Index(got, "空へ"); i < 0 || i+2 >= len(got) || got[i+1] != "sora e" || got[i+2] != "To the sky" {
 		t.Errorf("romaji with translation: %q", got)

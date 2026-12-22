@@ -1614,7 +1614,9 @@ func TestShortcutRecorder(t *testing.T) {
 // command with none, its reset gone.
 func TestShortcutResetTakesKeys(t *testing.T) {
 	s := newTestShell(t)
-	s.set.Shortcuts = map[string]string{"player.mute": "Mod+K", "view.palette": "Mod+P"}
+	s.setPref(func(st *settings.Settings) {
+		st.Shortcuts = map[string]string{"player.mute": "Mod+K", "view.palette": "Mod+P"}
+	})
 	tt := testerOf(t, s, 1280, 4000)
 	show(s, tt, "/settings/shortcuts")
 	click(t, s, tt, "reset the shortcut of Command palette")

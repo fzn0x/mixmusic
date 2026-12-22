@@ -67,7 +67,7 @@ func TestPhoneSettingsReset(t *testing.T) {
 		if !phone {
 			continue
 		}
-		s.set.Theme = "daylight"
+		s.setPref(func(st *settings.Settings) { st.Theme = "daylight" })
 		s.save()
 		click(t, s, tt, locales.DesktopSettingsResetButton())
 		click(t, s, tt, locales.DesktopSettingsResetButton())

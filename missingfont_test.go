@@ -8,6 +8,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/fontcover"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -89,7 +90,7 @@ func TestMissingFontToastWithoutAKnownPackage(t *testing.T) {
 func TestMissingFontToastCanBeTurnedOff(t *testing.T) {
 	s := newTestShell(t)
 	s.main = true
-	s.set.FontNotice = false
+	s.setPref(func(st *settings.Settings) { st.FontNotice = false })
 	var asks int
 	var mu sync.Mutex
 	s.letters = lettersWithout(&asks, &mu)
@@ -99,7 +100,7 @@ func TestMissingFontToastCanBeTurnedOff(t *testing.T) {
 	if len(s.keyedToasts) != 0 || asks != 0 {
 		t.Errorf("with the notice off: toasts %+v, %d questions", s.keyedToasts, asks)
 	}
-	s.set.FontNotice = true
+	s.setPref(func(st *settings.Settings) { st.FontNotice = true })
 	s.letters = nil
 	if !fontcover.Supported() {
 		s.seeLetters("夜に駆ける")

@@ -11,6 +11,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -343,7 +344,7 @@ func TestSleepCommands(t *testing.T) {
 	s.settle(t, func(st player.State) bool { return sleepMinutesLeft(st) > 59*time.Minute })
 	run("player.sleepCancel")
 	s.settle(t, func(st player.State) bool { return st.Sleep == nil })
-	s.set.SleepTimer.Minutes = 25
+	s.setPref(func(st *settings.Settings) { st.SleepTimer.Minutes = 25 })
 	run("player.sleepLast")
 	s.settle(t, func(st player.State) bool {
 		left := sleepMinutesLeft(st)

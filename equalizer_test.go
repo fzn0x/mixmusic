@@ -31,7 +31,7 @@ func TestEqualizerPreset(t *testing.T) {
 		{"gone", "Custom"},
 	} {
 		s := newTestShell(t)
-		s.set.Equalizer.Preset = c.preset
+		s.setPref(func(st *settings.Settings) { st.Equalizer.Preset = c.preset })
 		tt := testerOf(t, s, 1280, 2400)
 		show(s, tt, "/settings/playback")
 		if !tt.HasText(c.shows) {
@@ -45,9 +45,11 @@ func TestEqualizerPreset(t *testing.T) {
 // up from the middle for a boost, down for a cut.
 func TestEqualizerSliders(t *testing.T) {
 	s := newTestShell(t)
-	s.set.Equalizer.Enabled = true
-	s.set.Equalizer.Gains = make([]float64, len(settings.Bands))
-	s.set.Equalizer.Gains[1], s.set.Equalizer.Gains[2] = 12, -12 // 64 Hz up, 125 Hz down
+	s.setPref(func(st *settings.Settings) {
+		st.Equalizer.Enabled = true
+		st.Equalizer.Gains = make([]float64, len(settings.Bands))
+		st.Equalizer.Gains[1], st.Equalizer.Gains[2] = 12, -12
+	}) // 64 Hz up, 125 Hz down
 	// Tall enough for the sliders to show whole above the player bar,
 	// under the groups of Playback before them.
 	tt := testerOf(t, s, 1280, 4000)

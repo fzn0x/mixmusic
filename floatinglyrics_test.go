@@ -13,6 +13,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/lyrics"
 )
 
@@ -120,7 +121,7 @@ func TestFloatingLines(t *testing.T) {
 	if x.tt.HasText("Lanterns lean across the water") || x.tt.HasText(testTracks[0].Title) {
 		t.Errorf("at the start, the strip shows more: %q", x.tt.Texts())
 	}
-	x.set(func(s *shell) { s.set.FloatingLyricsNext = false })
+	x.set(func(s *shell) { s.setPref(func(st *settings.Settings) { st.FloatingLyricsNext = false }) })
 	if x.tt.HasText("Carry what the morning said") {
 		t.Errorf("without the next line, the strip shows it: %q", x.tt.Texts())
 	}
@@ -176,7 +177,7 @@ func TestFloatingSeeThrough(t *testing.T) {
 		}
 	}
 	x.hover(false)
-	x.set(func(s *shell) { s.set.FloatingLyricsBackdrop = 100 })
+	x.set(func(s *shell) { s.setPref(func(st *settings.Settings) { st.FloatingLyricsBackdrop = 100 }) })
 	x.tt.Advance(time.Second)
 	if a := corner(); a != 255 {
 		t.Errorf("at 100%%, the backdrop's alpha is %d", a)
@@ -192,7 +193,7 @@ func TestFloatingToolbar(t *testing.T) {
 	if got := x.s.svc.Preferences.Get().FloatingLyricsSize; got != 34 {
 		t.Errorf("larger: %d px", got)
 	}
-	x.set(func(s *shell) { s.set.FloatingLyricsSize = 16 })
+	x.set(func(s *shell) { s.setPref(func(st *settings.Settings) { st.FloatingLyricsSize = 16 }) })
 	x.click("Smaller text")
 	if got := x.s.svc.Preferences.Get().FloatingLyricsSize; got != 16 {
 		t.Errorf("smaller than the least: %d px", got)
@@ -226,7 +227,7 @@ func TestFloatingLock(t *testing.T) {
 	if _, ok := x.tt.Find("Lock floating lyrics"); ok {
 		t.Error("locked, the toolbar shows under the pointer")
 	}
-	x.set(func(s *shell) { s.set.FloatingLyricsLocked = false })
+	x.set(func(s *shell) { s.setPref(func(st *settings.Settings) { st.FloatingLyricsLocked = false }) })
 	if !slices.Equal(x.locks, []bool{true, false}) {
 		t.Errorf("unlocked, the window was given %v", x.locks)
 	}
@@ -239,11 +240,11 @@ func TestFloatingColour(t *testing.T) {
 	if got := x.f.lit(); got != x.s.lk.accent {
 		t.Errorf("at first, the words sung are %v, not the accent %v", got, x.s.lk.accent)
 	}
-	x.set(func(s *shell) { s.set.FloatingLyricsColor = "white" })
+	x.set(func(s *shell) { s.setPref(func(st *settings.Settings) { st.FloatingLyricsColor = "white" }) })
 	if got := x.f.lit(); got != floatingWhite {
 		t.Errorf("white: %v", got)
 	}
-	x.set(func(s *shell) { s.set.FloatingLyricsColor = "#ff8800" })
+	x.set(func(s *shell) { s.setPref(func(st *settings.Settings) { st.FloatingLyricsColor = "#ff8800" }) })
 	if got := x.f.lit(); got != ui.RGB(255, 136, 0) {
 		t.Errorf("#ff8800: %v", got)
 	}

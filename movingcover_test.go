@@ -13,6 +13,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 )
 
 // gifColors are the colours of the frames of solidGIF, one each.
@@ -192,7 +193,7 @@ func TestMovingCoverStill(t *testing.T) {
 		t.Error("the GIF decodes with the setting off")
 	}
 
-	s.set.MovingCovers = true
+	s.setPref(func(st *settings.Settings) { st.MovingCovers = true })
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	tt.Frame()
 	tt.Advance(time.Second)

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/settings"
 )
 
 // pseudoTranslator is a translator a plugin adds, in a test: it writes
@@ -63,21 +64,25 @@ func TestLyricsTranslatorShows(t *testing.T) {
 	p := &pseudoTranslator{}
 	addPseudo(t, s, p)
 	// Translate on, but Unison is the translator: the plugin isn't asked.
-	s.set.LyricsTranslate = []string{"ja"}
-	s.set.LyricsTranslator = ""
+	s.setPref(func(st *settings.Settings) {
+		st.LyricsTranslate = []string{"ja"}
+		st.LyricsTranslator = ""
+	})
 	s.loads["lyrics-translation:"+testTracks[0].ID+":en"] = &loaded[translated]{done: true, value: kiteTranslation}
 	texts()
 	if p.asks.Load() != 0 {
 		t.Fatalf("the translator was asked %d times before it was chosen", p.asks.Load())
 	}
 	// Chosen, but Translate is off for this language.
-	s.set.LyricsTranslator = "demo.pseudo"
-	s.set.LyricsTranslate = nil
+	s.setPref(func(st *settings.Settings) {
+		st.LyricsTranslator = "demo.pseudo"
+		st.LyricsTranslate = nil
+	})
 	texts()
 	if p.asks.Load() != 0 {
 		t.Fatalf("the translator was asked %d times while Translate is off", p.asks.Load())
 	}
-	s.set.LyricsTranslate = []string{"ja"}
+	s.setPref(func(st *settings.Settings) { st.LyricsTranslate = []string{"ja"} })
 	got := lyricsUntil(t, texts, "the plugin's translation", func(got []string) bool { return slices.Contains(got, "~紙の凧") })
 	if i := slices.Index(got, "紙の凧"); i < 0 || got[i+1] != "~紙の凧" || slices.Contains(got, "Paper kite") {
 		t.Errorf("translated by the plugin: %q", got)
@@ -96,7 +101,7 @@ func TestLyricsTranslatorFails(t *testing.T) {
 	s, texts := lyricsIn(t, "ja", nil)
 	p := &pseudoTranslator{fail: errors.New("Error: no key")}
 	addPseudo(t, s, p)
-	s.set.LyricsTranslate, s.set.LyricsTranslator = []string{"ja"}, "demo.pseudo"
+	s.setPref(func(st *settings.Settings) { st.LyricsTranslate, st.LyricsTranslator = []string{"ja"}, "demo.pseudo" })
 	got := lyricsUntil(t, texts, "the failure", func(got []string) bool {
 		return slices.ContainsFunc(got, func(l string) bool { return strings.Contains(l, "couldn't translate") })
 	})
@@ -125,7 +130,7 @@ func TestLyricsTranslatorRow(t *testing.T) {
 	if !slices.Contains(tt.Texts(), "Translate with") {
 		t.Fatalf("no row that chooses a translator: %q", tt.Texts())
 	}
-	s.set.LyricsTranslator = "demo.pseudo"
+	s.setPref(func(st *settings.Settings) { st.LyricsTranslator = "demo.pseudo" })
 	if got := s.activeTranslator(); got != "demo.pseudo" {
 		t.Errorf("the translator chosen is %q", got)
 	}

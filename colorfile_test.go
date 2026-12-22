@@ -277,8 +277,10 @@ func TestAppearanceOfColorFile(t *testing.T) {
 		{"matugen-4.2.json", true, mygo.ThemeSystem, "mix"},
 	} {
 		got = nil
-		s.set.FollowSystem, s.set.Theme, s.set.LightTheme, s.set.DarkTheme = c.follow, "mix", "daylight", "mix"
-		s.set.ColorSource = settings.ColorsFile
+		s.setPref(func(st *settings.Settings) {
+			st.FollowSystem, st.Theme, st.LightTheme, st.DarkTheme = c.follow, "mix", "daylight", "mix"
+			st.ColorSource = settings.ColorsFile
+		})
 		s.colorFile = app.ColorFileStatus{Colors: testColors(t, c.file)}
 		s.restyle()
 		if len(got) != 1 || got[0] != c.want {

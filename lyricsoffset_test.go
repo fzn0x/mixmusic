@@ -281,15 +281,15 @@ func TestLyricsTimingEverySong(t *testing.T) {
 	}
 	ly := shownLyrics(s)
 	s.svc.Catalog.SetLyricsOffset(testTracks[0], ly, 500*time.Millisecond)
-	s.st.Speed = 1
+	s.editPlay(func(st *player.State) { st.Speed = 1 })
 	if got := s.lyricsShift(testTracks[0], ly); got != -14500*time.Millisecond {
 		t.Errorf("0.5 s earlier and 15 s later move the lyrics by %v", got)
 	}
-	s.st.Speed = 1.5
+	s.editPlay(func(st *player.State) { st.Speed = 1.5 })
 	if got := s.lyricsShift(testTracks[0], ly); got != -22000*time.Millisecond {
 		t.Errorf("at 1.5×, the lyrics move by %v, want 15 s × 1.5 later and 0.5 s earlier", got)
 	}
-	s.st.Speed = 1
+	s.editPlay(func(st *player.State) { st.Speed = 1 })
 	click(t, s, tt, "reset")
 	if got := s.svc.Preferences.Get().LyricsOffset; got != 0 {
 		t.Errorf("reset keeps %d ms", got)

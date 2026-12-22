@@ -12,6 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -117,7 +118,7 @@ func TestPhoneDiscordFind(t *testing.T) {
 func TestPhoneDiscordPreviewName(t *testing.T) {
 	withPhoneDiscord(t, true, true, false)
 	s := newTestShell(t)
-	s.set.DiscordAppID = "123456789012345678"
+	s.setPref(func(st *settings.Settings) { st.DiscordAppID = "123456789012345678" })
 	s.save()
 	tt := testerOf(t, s, 1280, 9000)
 	show(s, tt, "/settings/accounts")

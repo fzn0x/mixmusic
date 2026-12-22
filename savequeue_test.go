@@ -328,7 +328,7 @@ func TestSaveLongQueueAsMix(t *testing.T) {
 	}
 	s.p.PlayTracks(tracks, 0)
 	s.settle(t, func(st player.State) bool { return len(st.Queue) == len(tracks) })
-	s.st = s.p.State()
+	s.setPlay(s.p.State())
 	s.saveTo(saveTarget{create: media.SourceLocal, title: "Long"}, queueToSave(s.st.Queue, s.st.Index))
 	eventually(t, s, "the mix of 5,000", func() bool {
 		s.drain()

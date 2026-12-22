@@ -12,6 +12,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/stream"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -148,12 +149,12 @@ func TestCacheMarkStates(t *testing.T) {
 	}
 
 	// Merged-mode setting switches cached tooltip/label wording.
-	s.set.CacheWithDownloads = true
+	s.setPref(func(st *settings.Settings) { st.CacheWithDownloads = true })
 	tt.Frame()
 	if got := countLabel(locales.DownloadsMarkCachedMerged()); got != 2 {
 		t.Errorf("Merged cached marks = %d, want 2; texts=%q", got, tt.Texts())
 	}
-	s.set.CacheWithDownloads = false
+	s.setPref(func(st *settings.Settings) { st.CacheWithDownloads = false })
 
 	// Clearing the cache updates asynchronously and removes cached marks while
 	// leaving downloads intact.
@@ -317,32 +318,32 @@ func TestCacheMarkNoWritingRingAndVariants(t *testing.T) {
 	}
 
 	// Surround enabled matches .5.1 only.
-	s.set.Surround = true
+	s.setPref(func(st *settings.Settings) { st.Surround = true })
 	if texts := render(trF, false); len(texts) != 1 || texts[0] != locales.DownloadsMarkCached() {
 		t.Errorf("surround enabled on .5.1: texts = %q, want [%q]", texts, locales.DownloadsMarkCached())
 	}
 	if texts := render(trE, false); len(texts) != 0 {
 		t.Errorf("surround enabled on stereo .es-US: texts = %q, want empty", texts)
 	}
-	s.set.Surround = false
+	s.setPref(func(st *settings.Settings) { st.Surround = false })
 
 	// Audio language es matches .es-US, while fr does not.
-	s.set.AudioLanguage = "es"
+	s.setPref(func(st *settings.Settings) { st.AudioLanguage = "es" })
 	if texts := render(trE, false); len(texts) != 1 || texts[0] != locales.DownloadsMarkCached() {
 		t.Errorf("language es on .es-US: texts = %q, want [%q]", texts, locales.DownloadsMarkCached())
 	}
-	s.set.AudioLanguage = "fr"
+	s.setPref(func(st *settings.Settings) { st.AudioLanguage = "fr" })
 	if texts := render(trE, false); len(texts) != 0 {
 		t.Errorf("language fr on .es-US: texts = %q, want empty", texts)
 	}
-	s.set.AudioLanguage = ""
+	s.setPref(func(st *settings.Settings) { st.AudioLanguage = "" })
 
 	// Player bar inline mark follows the actively playing source variant.
-	s.st = player.State{
+	s.setPlay(player.State{
 		Queue:  []player.Item{{UID: "1", Track: trE}},
 		Index:  0,
 		Source: &player.Source{Mode: player.ModeStream, URL: "http://stream.localhost/yt/eeeeeeeeeee.es-US", Track: trE},
-	}
+	})
 	if texts := render(trE, true); len(texts) != 1 || texts[0] != locales.DownloadsMarkCached() {
 		t.Errorf("inline active .es-US source: texts = %q, want [%q]", texts, locales.DownloadsMarkCached())
 	}

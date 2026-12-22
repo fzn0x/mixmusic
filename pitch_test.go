@@ -68,7 +68,7 @@ func TestPitchSliderSteps(t *testing.T) {
 	}
 	// One kept before the slider's steps, and past its ends, stays.
 	for _, v := range []float64{2.35, -24} {
-		s.set.Pitch = v
+		s.setPref(func(st *settings.Settings) { st.Pitch = v })
 		s.save()
 		tt.Frame()
 		tt.Frame()
@@ -149,7 +149,7 @@ func TestPitchSettings(t *testing.T) {
 		t.Errorf("← twice moves %v to %v", was, got)
 	}
 
-	s.set.SongSpeed = 1.5
+	s.setPref(func(st *settings.Settings) { st.SongSpeed = 1.5 })
 	s.save()
 	tt.Frame()
 	// Keep the pitch is far down the page, under what each setting added
@@ -212,7 +212,7 @@ func TestPitchCommands(t *testing.T) {
 	run("Normal pitch", 0, "Songs play at their own pitch")
 	run("Pitch down", -1, "Songs play at -1 semitone")
 	// Not past the ends.
-	s.set.Pitch = settings.MinPitch
+	s.setPref(func(st *settings.Settings) { st.Pitch = settings.MinPitch })
 	run("Pitch down", -24, "Songs play at -24 semitones")
 	for _, cmd := range s.commands() {
 		if (cmd.id == "player.pitchUp" || cmd.id == "player.pitchDown" || cmd.id == "player.normalPitch") && cmd.shortcut != "" {
@@ -220,7 +220,7 @@ func TestPitchCommands(t *testing.T) {
 		}
 	}
 	// A sound mood tells it sets the pitch.
-	s.set.Pitch = 0
+	s.setPref(func(st *settings.Settings) { st.Pitch = 0 })
 	s.setMood(settings.MoodNightcore)
 	s.changePitch(3)
 	if n := s.notes[len(s.notes)-1]; n.Message != "Songs play at +3 semitones - Nightcore sets the pitch" {

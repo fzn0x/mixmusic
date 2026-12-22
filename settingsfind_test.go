@@ -277,10 +277,12 @@ func TestSettingsFindNothingElse(t *testing.T) {
 			s.loads["channels"] = &loaded[[]app.YouTubeChannel]{done: true, value: channelsOf([]youtube.AccountChannel{
 				{Name: "Me", Current: true}, {Name: "My band", PageID: "b"},
 			})}
-			s.set.SpotifyPlayback = settings.SpotifyPlaybackHere
+			s.setPref(func(st *settings.Settings) { st.SpotifyPlayback = settings.SpotifyPlaybackHere })
 		}},
 		{"on spotify connect", func(s *shell) {
-			s.set.SpotifyPlayback, s.set.FollowSystem, s.set.DiscordPresence = settings.SpotifyPlaybackConnect, true, true
+			s.setPref(func(st *settings.Settings) {
+				st.SpotifyPlayback, st.FollowSystem, st.DiscordPresence = settings.SpotifyPlaybackConnect, true, true
+			})
 			s.loads["devices"] = &loaded[[]spotify.Device]{done: true}
 			s.licenseOpen = 0
 		}},
@@ -292,9 +294,11 @@ func TestSettingsFindNothingElse(t *testing.T) {
 				Download: "https://github.com/fzn0x/mixmusic/releases/download/v9.9.9/mixmusic-9.9.9-android-tv-arm64-v8a.apk", File: "mixmusic-9.9.9-android-tv-arm64-v8a.apk"}}
 		}},
 		{"looking for the tools", func(s *shell) { s.loads["tools"] = &loaded[tools.Status]{} }},
-		{"colours from matugen", func(s *shell) { s.set.ColorSource = settings.ColorsMatugen }},
+		{"colours from matugen", func(s *shell) { s.setPref(func(st *settings.Settings) { st.ColorSource = settings.ColorsMatugen }) }},
 		{"colours from a file of one's own", func(s *shell) {
-			s.set.ColorSource, s.set.ColorFile = settings.ColorsFile, filepath.Join(t.TempDir(), "colors.json")
+			s.setPref(func(st *settings.Settings) {
+				st.ColorSource, st.ColorFile = settings.ColorsFile, filepath.Join(t.TempDir(), "colors.json")
+			})
 		}},
 		{"add-ons that didn't load", func(s *shell) {
 			for _, kind := range []string{"themes", "plugins"} {
@@ -331,14 +335,16 @@ func TestSettingsFindColorFile(t *testing.T) {
 	tt := testerOf(t, s, 1280, 6000)
 	show(s, tt, settingsPath("", "template"))
 	showsOnly(t, tt, "searching template with no colour file", nil, []string{"Colour file", "copy the template"})
-	s.set.ColorSource = settings.ColorsMatugen
+	s.setPref(func(st *settings.Settings) { st.ColorSource = settings.ColorsMatugen })
 	s.save()
 	s.refresh()
 	for _, q := range []string{"colour file", "color file", "template", "matugen"} {
 		show(s, tt, settingsPath("", q))
 		showsOnly(t, tt, "searching "+q, []string{"Colour file", "how to set it up", "copy the template"}, []string{"Text size", "Crossfade"})
 	}
-	s.set.ColorSource, s.set.ColorFile = settings.ColorsFile, filepath.Join(t.TempDir(), "mine.json")
+	s.setPref(func(st *settings.Settings) {
+		st.ColorSource, st.ColorFile = settings.ColorsFile, filepath.Join(t.TempDir(), "mine.json")
+	})
 	s.save()
 	s.refresh()
 	for _, q := range []string{"mine.json", "choose"} {

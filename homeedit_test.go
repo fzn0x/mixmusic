@@ -142,7 +142,7 @@ func keysOf(layout []settings.HomeShelf) []string {
 
 // arrangeHome keeps layout as Home's arrangement, as an edit does.
 func arrangeHome(s *shell, layout ...settings.HomeShelf) {
-	s.set.HomeShelves = layout
+	s.setPref(func(st *settings.Settings) { st.HomeShelves = layout })
 	s.save()
 }
 

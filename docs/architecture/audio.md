@@ -342,16 +342,20 @@
   does (`dacHold.choose`, with `usbaudio`'s `AltFor`, among the clock's
   rates on Class 2 and those each alt setting lists on Class 1, packets of
   1,023 bytes at most at full speed (`fitPackets`), and, at each rate, an
-  alt setting that keeps the DAC's rate, in any format, before an
-  asynchronous one with no feedback endpoint, which `AltFor` takes last,
-  played at the nominal rate (`unfed`)), says why where the DAC tells its
+  alt setting that keeps the DAC's rate, in any format that holds the
+  track's bits (`holdsBits`), before an asynchronous one with no feedback
+  endpoint, which `AltFor` takes last, played at the nominal rate
+  (`unfed`), then so in the formats that round them), says why where the DAC tells its
   rate by implicit feedback, which the driver doesn't read yet and
   Android's mixer plays (`ErrUSBImplicit`), says a DAC is in its
   configuration of Class 3 (`Config.Class3`), or runs at super speed, and
   sets the clock in alt setting 0 on Class 2, or on Class 1 the rate of
   the alt setting's endpoint once it's chosen, 50 ms after, read back
-  where the DAC tells it (`setEndpointRate`). A failure lets the DAC go at
-  once, and tries it again
+  where the DAC tells it (`setEndpointRate`). Why it can't play a DAC at
+  all, of implicit feedback or in a configuration of Class 3, it keeps for
+  the DAC's model, by its ID, idVendor and idProduct, while MixMusic runs,
+  so that a replug neither asks for it nor claims it (`never`). A failure
+  lets the DAC go at once, and tries it again
   three times, the last with shorter URBs (`fail`, `dacRetry`), counted
   from a stream that played well for 10 seconds (`proven`). `usbdac_stream.go` sends 7 URBs of 4
   ms, of silence first, then from a ring of what the stream packs, at the
@@ -361,8 +365,9 @@
   stream plays at times the engine's. Where Android lists a bit-perfect
   format, its path wins; on a failure the stream plays through Android
   and says why; as the DAC is unplugged, the stream ends interrupted,
-  which pauses the music. `usbdac_test.go` and `usbdac_phone_test.go` run
-  it with a fake DAC, on every system. The windows offer the
+  which pauses the music. `usbdac_test.go`, `usbdac_v1_test.go` and
+  `usbdac_phone_test.go` run it with fake DACs of Class 2 and 1, and two
+  real devices' descriptors, on every system. The windows offer the
   choice of device on a phone only while it lists more than itself, and
   look for the devices again as one is plugged in or out
   (`WatchDevices`, `followDevices`): never on an iPhone or iPad, whose

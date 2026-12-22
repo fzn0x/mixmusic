@@ -325,10 +325,11 @@ priority. Each packet
 carries the frames of its share of the rate, its fraction carried to the
 next, or, for an asynchronous DAC, as many as its feedback endpoint asks
 for, in 10.14 or 16.16; one with no feedback endpoint plays at the
-nominal rate, as on Linux, where no alt setting that keeps the DAC's
-rate plays at that rate, unless the DAC tells its rate by what it
-records, as implicit feedback, which the driver doesn't read yet:
-Android's mixer plays that one, and the output says why. The engine's
+nominal rate, as on Linux, where no alt setting that keeps the DAC's rate
+plays at that rate in samples that hold the track's, unless the DAC tells
+its rate by what it records, as implicit feedback, which the driver
+doesn't read yet: Android's mixer plays that one, and the output says
+why. The engine's
 volume plays, times Android's media volume, which the volume buttons set
 and the output follows, gliding over 10 ms, so the sound is bit-perfect
 with both at full. Until the user answers, and where the driver can't

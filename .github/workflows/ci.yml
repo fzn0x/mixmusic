@@ -81,17 +81,18 @@ jobs:
         if: env.CHECKS != 'none'
         shell: bash
         run: bash .github/scripts/retry.sh 45 go mod download
-      - name: Vet for Linux, Windows and macOS
+      # Each runner vets for its own system, with cgo where the system has
+      # it: the three together vet for Linux, Windows and macOS.
+      - name: Vet for this system
         if: env.CHECKS == 'full'
         shell: bash
         run: |
           go vet ./...
-          GOOS=linux go vet ./...
-          GOOS=windows go vet ./...
           # And for Windows without internal/audio/asio, which is under the
           # GPL version 3 only: the build under either licence.
-          GOOS=windows go vet -tags noasio ./...
-          GOOS=darwin go vet ./...
+          if [ "$RUNNER_OS" = Windows ]; then
+            go vet -tags noasio ./...
+          fi
       # Vet never assembles a .s file: the ASIO package's tests built for
       # Windows on Arm assemble and link its call stub
       # (driver_windows_arm64.s), which only the release builds besides.

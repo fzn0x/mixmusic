@@ -171,16 +171,18 @@ func (a *apartment) pump() {
 	}
 }
 
-// post has the thread run f, without waiting for it.
-func (a *apartment) post(f func()) {
+// post has the thread run f, without waiting for it, and reports whether
+// it will.
+func (a *apartment) post(f func()) bool {
 	select {
 	case a.work <- f:
 	default:
 		// The thread is stuck in a driver's call, with work waiting: what
 		// more can't run any sooner.
-		return
+		return false
 	}
 	a.signal()
+	return true
 }
 
 // do runs f on the thread, and waits for it asioCallWait at most: it
@@ -228,18 +230,27 @@ func (a *apartment) stuck() {
 	asioHung.Store(hungApartments > 0)
 }
 
-// close ends the thread once the work posted is done, and waits
-// asioCallWait at most for it to, unless a call hung: the thread then
-// ends once the driver returns.
+// close ends the thread once the work posted is done, and waits for it
+// to, as await does.
 func (a *apartment) close() {
 	a.closing.Store(true)
 	a.signal()
+	a.await(a.done)
+}
+
+// await waits for done, of work posted to the thread, asioCallWait at
+// most, and reports whether it came: not at all while a call hung, whose
+// work then runs once the driver returns. Past asioCallWait, the thread
+// is taken for hung.
+func (a *apartment) await(done <-chan struct{}) bool {
 	if a.hung.Load() {
-		return
+		return false
 	}
 	select {
-	case <-a.done:
+	case <-done:
+		return true
 	case <-time.After(asioCallWait):
 		a.stuck()
+		return false
 	}
 }

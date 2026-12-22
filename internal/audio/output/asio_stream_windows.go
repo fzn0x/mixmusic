@@ -175,7 +175,14 @@ func (s *Stream) serveASIO(h *asioHost) (bool, error) {
 		return false, ErrASIOResets
 	}
 	h.running.Store(false)
-	if err := h.on(func(*asio.Driver) error { h.unload(); return nil }); err != nil {
+	if err := h.on(func(d *asio.Driver) error {
+		h.unload()
+		if d != nil {
+			d.Release()
+		}
+		h.driver, h.inited = nil, false
+		return nil
+	}); err != nil {
 		return false, err
 	}
 	err := h.load()

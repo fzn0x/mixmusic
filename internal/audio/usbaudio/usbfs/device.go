@@ -252,10 +252,13 @@ func (d *Device) Submit(t *Transfer) error {
 // device did: its Err, each packet's Actual and Status, and, from an IN
 // endpoint, its Data. A signal that interrupts the wait (EINTR), as Go's
 // runtime sends to preempt a goroutine, has it wait again. It returns
-// ErrIdle at once while no transfer is in flight, ErrBusy while another
-// goroutine reaps, ErrClosed once Close has begun and has taken what was
-// left, and an error that wraps ErrGone once the device is gone and none
-// of its transfers is left to reap.
+// ErrIdle at once while no transfer is in flight, and ErrBusy while
+// another goroutine reaps. Once Close has begun, it returns what is left
+// as before, then ErrClosed; while Close itself reaps, ErrClosed waits
+// until Close has returned, so that the transfers Close took back are as
+// it left them. Once the device is gone, the error wraps ErrGone: the
+// kernel may not have handed back every transfer yet, and those stay the
+// Device's until a later Reap or Close takes them back.
 func (d *Device) Reap() (*Transfer, error) { return d.reap(true) }
 
 // TryReap returns a transfer that has completed, as Reap does, or nil
@@ -270,6 +273,11 @@ func (d *Device) reap(wait bool) (*Transfer, error) {
 		closing := d.closing
 		d.mu.Unlock()
 		if closing {
+			// Close holds the token, or waits for it, to reap what is
+			// left into the caller's transfers: wait until it has
+			// returned.
+			d.closeMu.Lock()
+			d.closeMu.Unlock()
 			return nil, ErrClosed
 		}
 		return nil, ErrBusy

@@ -112,6 +112,62 @@ func TestCloseWakesReaper(t *testing.T) {
 	}
 }
 
+// TestReapWaitsForClose has a goroutine call Reap while Close drains a
+// URB the kernel is slow to hand back: Close reaps it into the goroutine's
+// transfer, so Reap's ErrClosed waits until Close has returned, and the
+// transfer is as Close left it.
+func TestReapWaitsForClose(t *testing.T) {
+	f := newFake()
+	d := f.open(t, small)
+	d.drain = 30 * time.Second
+	tr := out(0, 4)
+	if err := d.Submit(tr); err != nil {
+		t.Fatal(err)
+	}
+	f.state(func() { f.deaf = true })
+	closed := make(chan error, 1)
+	go func() { closed <- d.Close() }()
+	reaps := func() (n int) { f.state(func() { n = f.reaps }); return }
+	until(t, "Close draining", func() bool { return reaps() >= 1 })
+	type result struct {
+		err   error
+		final bool
+	}
+	started, reaped := make(chan struct{}), make(chan result, 1)
+	go func() {
+		close(started)
+		_, err := d.Reap()
+		reaped <- result{err, tr.dev == nil}
+	}()
+	<-started
+	// Close polls the kernel each millisecond: twenty polls later, Reap
+	// has long been called.
+	n := reaps()
+	until(t, "Close polling", func() bool { return reaps() >= n+20 })
+	select {
+	case r := <-reaped:
+		t.Fatalf("Reap returned %v while Close still drained its transfer", r.err)
+	default:
+	}
+	f.finish(nil)
+	select {
+	case err := <-closed:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("Close still draining 5 s after the URB came back")
+	}
+	select {
+	case r := <-reaped:
+		if !errors.Is(r.err, ErrClosed) || !r.final || tr.Err != nil {
+			t.Errorf("Reap during Close: %v, transfer back %v, %v; want ErrClosed once Close took it back, sent", r.err, r.final, tr.Err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("Reap still waiting 5 s after Close returned")
+	}
+}
+
 // TestCloseStuck has a URB that never comes back: Close gives up, and
 // leaves the memory mapped, where the kernel would still write the URB's
 // results at reap.

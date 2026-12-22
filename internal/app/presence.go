@@ -33,6 +33,8 @@ type presence struct {
 	// which the call makes once it returns: the player may send no other,
 	// as while paused.
 	pending *presenceReport
+	// last is the newest report, which woke tells again.
+	last *presenceReport
 	// tv is set in the TV build, which tells Discord nothing: there's no
 	// Discord app for TVs (#1151).
 	tv bool
@@ -115,6 +117,7 @@ func (r presenceReport) now() NowPlaying {
 func (p *presence) updateLocked(d settings.Desktop, np NowPlaying) {
 	// The newest report wins over one that waits for the call in flight.
 	p.pending = nil
+	p.last = &presenceReport{d: d, np: np, at: time.Now()}
 	appID := d.DiscordApp()
 	// A phone without discordphone's module, and a TV, tell Discord
 	// nothing (#1151).
@@ -182,14 +185,22 @@ func (p *presence) updateLocked(d settings.Desktop, np NowPlaying) {
 	}()
 }
 
-// woke tells Discord what plays at the next report again, as MixMusic comes
-// back to the foreground: a phone's client calls its module, which it left
-// alone a while after the Discord app was missing (#1151).
+// woke tells Discord what plays again, as MixMusic comes back to the
+// foreground: a phone's client calls its module, which it left alone a
+// while after the Discord app was missing or MixMusic showed no window
+// (#1151). The newest report goes again at once, beside the caller, MyGo's
+// main thread: the player sends none while paused, and a status kept while
+// paused would stay off Discord until it plays.
 func (p *presence) woke() {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	if c, ok := p.client.(*phonePresence); ok {
-		c.woke()
+	c, ok := p.client.(*phonePresence)
+	if !ok {
+		return
+	}
+	c.woke()
+	if r := p.last; r != nil {
+		go p.update(r.d, r.now())
 	}
 }
 

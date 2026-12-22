@@ -553,9 +553,29 @@ func TestPhonePresenceNoWindow(t *testing.T) {
 	f.err = nil
 	f.mu.Unlock()
 	p.woke()
-	report(5)
-	if got := f.got(); !reflect.DeepEqual(got, []string{"set", "set"}) {
-		t.Errorf("back in the foreground, the module was called %q", got)
+	f.waitCalls(t, "set", "set")
+	waitPresence(t, p)
+}
+
+// TestPhonePresenceWokeKeptPaused tells Discord a status kept while paused
+// as MixMusic comes back to the foreground, where the module said it had
+// no window, though the player sends no report while paused (#1151).
+func TestPhonePresenceWokeKeptPaused(t *testing.T) {
+	f := &fakePhoneDiscord{err: discordphone.ErrNoWindow}
+	onPhoneWithDiscord(t, f)
+	track := statusYouTube
+	p := &presence{}
+	kept := phoneDesktop(func(d *settings.Desktop) { d.DiscordKeepWhilePaused = true })
+	p.update(kept, NowPlaying{Track: &track, PositionMs: 60_000})
+	waitPresence(t, p)
+	f.mu.Lock()
+	f.err = nil
+	f.mu.Unlock()
+	p.woke()
+	f.waitCalls(t, "set", "set")
+	waitPresence(t, p)
+	if a := f.shown[1]; a.Details != "Let It Happen" {
+		t.Errorf("back in the foreground, the module shows %+v", a)
 	}
 }
 
@@ -629,9 +649,9 @@ func TestPhonePresenceMakeFails(t *testing.T) {
 	}
 }
 
-// TestPhonePresenceWakes calls the module at the next report once MixMusic
-// comes back to the foreground, where it would have waited a minute after
-// the Discord app was missing: it may have been installed meanwhile (#1151).
+// TestPhonePresenceWakes calls the module at once as MixMusic comes back to
+// the foreground, where it would have waited a minute after the Discord app
+// was missing: it may have been installed meanwhile (#1151).
 func TestPhonePresenceWakes(t *testing.T) {
 	f := &fakePhoneDiscord{err: discordphone.ErrNoDiscord}
 	onPhoneWithDiscord(t, f)
@@ -653,10 +673,8 @@ func TestPhonePresenceWakes(t *testing.T) {
 		t.Fatalf("within the minute, the module was called %q", got)
 	}
 	p.woke()
-	report(3)
-	if got := f.got(); !reflect.DeepEqual(got, []string{"set", "set"}) {
-		t.Errorf("back in the foreground, the module was called %q", got)
-	}
+	f.waitCalls(t, "set", "set")
+	waitPresence(t, p)
 }
 
 // TestPhoneDiscordProbe counts a module that fails to make its Presence

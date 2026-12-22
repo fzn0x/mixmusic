@@ -10,7 +10,9 @@ import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbDeviceConnection
 import android.hardware.usb.UsbInterface
 import android.hardware.usb.UsbManager
+import android.media.AudioManager
 import android.os.Build
+import android.os.SystemClock
 import dev.mygo.Native
 import dev.mygo.NativeUnsupportedException
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -61,6 +63,7 @@ private class UsbHost : USB {
         val device = find(m, id) ?: throw PhoneaudioException(PhoneaudioError.GONE, "no USB DAC $id")
         if (!m.hasPermission(device)) throw PhoneaudioException(PhoneaudioError.USB_REFUSED, "MixMusic isn't allowed to use $id")
         val c = m.openDevice(device) ?: throw PhoneaudioException(PhoneaudioError.GONE, "UsbManager.openDevice: no connection to $id")
+        waitQuiet()
         val claimed = mutableListOf<UsbInterface>()
         try {
             // getInterface lists each alt setting apart: an interface is
@@ -157,6 +160,17 @@ private suspend fun ask(m: UsbManager, device: UsbDevice) = suspendCancellableCo
     val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
     val intent = PendingIntent.getBroadcast(context, 0, Intent(action).setPackage(context.packageName), flags)
     m.requestPermission(device, intent)
+}
+
+// waitQuiet waits for Android to stop playing music, 350 ms at most, then
+// 50 ms more, before the claim: Go closed MixMusic's own AudioTrack, and a
+// phone rebooted when a DAC was claimed while Android's output still
+// played on it.
+private fun waitQuiet() {
+    val am = Native.context.getSystemService(AudioManager::class.java) ?: return
+    val end = SystemClock.elapsedRealtime() + 350
+    while (am.isMusicActive && SystemClock.elapsedRealtime() < end) Thread.sleep(25)
+    Thread.sleep(50)
 }
 
 // release releases the interfaces claimed on c, AudioControl last, as the

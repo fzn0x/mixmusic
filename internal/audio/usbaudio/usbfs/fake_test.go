@@ -167,6 +167,16 @@ func (f *fakeKernel) finish(set func(*fakeURB)) {
 	f.cond.Broadcast()
 }
 
+// finishOne completes the first pending URB as it went, and leaves the
+// others pending.
+func (f *fakeKernel) finishOne() {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.completed = append(f.completed, f.pending[0])
+	f.pending = f.pending[1:]
+	f.cond.Broadcast()
+}
+
 func (f *fakeKernel) discard(u *urb) Errno {
 	f.mu.Lock()
 	defer f.mu.Unlock()

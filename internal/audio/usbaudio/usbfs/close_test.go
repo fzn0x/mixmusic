@@ -256,6 +256,50 @@ func TestCloseStuckReaper(t *testing.T) {
 	}
 }
 
+// TestCloseOneDeadline has Close wait for the reaper's token most of its
+// drain time: the drain after it gets what is left of the same deadline,
+// not one of its own, so Close gives up after its drain time, not nearly
+// twice that.
+func TestCloseOneDeadline(t *testing.T) {
+	f := newFake()
+	d := f.open(t, small)
+	d.drain = time.Second
+	for range 2 {
+		if err := d.Submit(out(0, 4)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	f.state(func() { f.deaf = true })
+	reaped := make(chan *Transfer, 1)
+	go func() {
+		got, _ := d.Reap()
+		reaped <- got
+	}()
+	until(t, "reaper waiting", func() (w bool) { f.state(func() { w = f.waiters == 1 }); return })
+	start := time.Now()
+	closed := make(chan error, 1)
+	go func() { closed <- d.Close() }()
+	// Three quarters of the drain time on, one URB comes back: the reaper
+	// returns it, and gives Close the token. The other never comes back.
+	// The test sleeps for the time to pass, not for a state.
+	time.Sleep(750 * time.Millisecond)
+	f.finishOne()
+	select {
+	case err := <-closed:
+		if err == nil {
+			t.Error("Close went with a URB that never came back")
+		}
+		if took := time.Since(start); took > 1400*time.Millisecond {
+			t.Errorf("Close gave up after %v; want about its drain time, 1 s", took)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("Close still waiting 5 s on")
+	}
+	if got := <-reaped; got == nil {
+		t.Error("the reaper got no transfer")
+	}
+}
+
 // TestCloseBadDescriptor has the descriptor closed under the Device, as
 // if its owner closed it before Close: reap answers EBADF, which waiting
 // won't change, so Close returns at once, and leaves the memory mapped.

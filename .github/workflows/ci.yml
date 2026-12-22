@@ -13,7 +13,7 @@ permissions:
 
 # A pull request's newer push replaces its older run, whose jobs would
 # otherwise still wait for runners: an account runs 5 macOS jobs at a time,
-# and each run has 3. Each push to main and each merge queue runs to its
+# and each run has 4. Each push to main and each merge queue runs to its
 # end, so that every commit on main shows how it went.
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.sha }}
@@ -82,7 +82,8 @@ jobs:
         shell: bash
         run: bash .github/scripts/retry.sh 45 go mod download
       # Each runner vets for its own system, with cgo where the system has
-      # it: the three together vet for Linux, Windows and macOS.
+      # it. Linux's vets for macOS too, without cgo, as the Go job on macOS
+      # isn't a required check.
       - name: Vet for this system
         if: env.CHECKS == 'full'
         shell: bash
@@ -92,6 +93,9 @@ jobs:
           # GPL version 3 only: the build under either licence.
           if [ "$RUNNER_OS" = Windows ]; then
             go vet -tags noasio ./...
+          fi
+          if [ "$RUNNER_OS" = Linux ]; then
+            GOOS=darwin go vet ./...
           fi
       # Vet never assembles a .s file: the ASIO package's tests built for
       # Windows on Arm assemble and link its call stub

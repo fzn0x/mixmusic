@@ -321,7 +321,8 @@ func TestDACFeedback(t *testing.T) {
 			}
 			defer ds.close()
 			go ds.Write(make([]byte, 8*48000))
-			waitDAC(t, d, "the first URB", func() bool { return len(d.sent) > 0 })
+			// Those of samples go first, then those of feedback.
+			waitDAC(t, d, "the URBs of feedback", func() bool { flight, _ := d.feedbackIn(); return flight == feedbackURBs })
 			if !d.feed(c.value) {
 				t.Fatal("no URB of feedback in flight")
 			}

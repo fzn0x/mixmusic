@@ -214,10 +214,17 @@ func (u *dacUnit) read(do usbaudio.Control) ([]usbaudio.Level, error) {
 	return now, err
 }
 
-// move turns u down by db.
-func (u *dacUnit) move(do usbaudio.Control, db float64) error {
+// move turns u down by db, and by what its knob turned it down by, up to
+// now. It reports whether that changed.
+func (u *dacUnit) move(do usbaudio.Control, db float64) (turned bool, err error) {
+	if u.told != nil {
+		// A DAC that doesn't tell its level fails to set.
+		if now, err := u.read(do); err == nil {
+			turned = u.knob(do, now)
+		}
+	}
 	u.db = db
-	return u.set(do, u.levels(db))
+	return turned, u.set(do, u.levels(db))
 }
 
 // set sets u to levels, unless they're those asked for last, and reads what
@@ -307,13 +314,19 @@ func (u *dacUnit) knob(do usbaudio.Control, now []usbaudio.Level) bool {
 	if again, err := u.read(do); err != nil || !slices.Equal(again, now) {
 		return false
 	}
+	was := u.turn
 	u.turn = nil
 	if !alike(now, plain) {
 		u.turn = make([]float64, len(now))
 		for i, l := range now {
-			u.turn[i] = min(l.DB()-plain[i].DB(), 0)
-			if l == usbaudio.Silence {
+			switch {
+			case l == usbaudio.Silence:
 				u.turn[i] = math.Inf(-1)
+			case was != nil && !math.IsInf(was[i], -1) && u.told[i] <= u.floor:
+				// The floor held the DAC above where the knob had it.
+				u.turn[i] = min(was[i]+l.DB()-u.told[i].DB(), 0)
+			default:
+				u.turn[i] = min(l.DB()-plain[i].DB(), 0)
 			}
 		}
 	}
@@ -449,6 +462,9 @@ func (x *dacHold) unit(id dacUnitID, vol usbaudio.Volume) (*dacUnit, error) {
 			return nil, err
 		}
 		u.r, u.floor = r, floorOf(r, x.model(), leastStep)
+		if floor, ok := x.floors[id]; ok {
+			u.floor = floor
+		}
 	}
 	return u, nil
 }
@@ -509,7 +525,8 @@ func (x *dacHold) sortedUnits() []*dacUnit {
 	})
 }
 
-// volumesBack gives x's volumes back their levels (giveBack), and
+// volumesBack gives x's volumes back their levels (giveBack), once: what
+// their own knob does after is the user's. It forgets them, and
 // forgets their record once they have them, or once the DAC is gone, whose
 // levels went with its power.
 func (x *dacHold) volumesBack() error {
@@ -530,6 +547,7 @@ func (x *dacHold) volumesBack() error {
 		return errors.Join(errs...)
 	}
 	x.records.drop(x.info.id)
+	clear(x.units)
 	return nil
 }
 
@@ -600,7 +618,7 @@ func (v *dacVolume) start(gain float64) error {
 			if err := u.liftFloor(do, v.x.model()); err != nil {
 				return err
 			}
-			v.x.tried[id] = nil
+			v.x.tried[id], v.x.floors[id] = nil, u.floor
 			dacLog("%s has a volume of its own, unit %d, from %.2f to %.2f dB, found at %v, used from %.2f dB", v.x.info.id, id.unit,
 				u.r.Min().DB(), u.r.Max().DB(), decibels(u.found), u.floor.DB())
 		}
@@ -619,16 +637,23 @@ func (v *dacVolume) start(gain float64) error {
 	if err := v.set(gain, do); err != nil {
 		return err
 	}
-	if err := v.stream.flowing(); err != nil {
-		return err
+	// The music waits for a look that finds the DAC where it was set.
+	for {
+		if err := v.stream.flowing(); err != nil {
+			return err
+		}
+		resets := v.resets
+		if err := v.check(do); err != nil || v.resets == resets {
+			return err
+		}
 	}
-	return v.check(do)
 }
 
-// set is move, whatever the DAC was asked last.
+// set is move, whatever the DAC was asked last. What it's at now is no
+// knob's: the stream may have had it go back to a level of its own.
 func (v *dacVolume) set(gain float64, do usbaudio.Control) error {
 	for _, u := range v.units {
-		u.asked = nil
+		u.asked, u.told = nil, nil
 	}
 	return v.move(gain, do)
 }
@@ -723,7 +748,8 @@ func (v *dacVolume) run() {
 			err = v.move(math.Float64frombits(v.want.Load()), v.control)
 			left = levelChecks
 		case <-look.C:
-			if err = v.check(v.control); v.missed {
+			resets := v.resets
+			if err = v.check(v.control); v.missed || v.resets > resets {
 				left = levelChecks
 			} else if len(left) > 1 {
 				left = left[1:]
@@ -773,7 +799,11 @@ func (v *dacVolume) giveUp(err error) {
 func (v *dacVolume) move(gain float64, do usbaudio.Control) error {
 	db := decibelsOf(gain)
 	for _, u := range v.units {
-		if err := u.move(do, db); err != nil {
+		turned, err := u.move(do, db)
+		if turned {
+			v.x.keepVolumes()
+		}
+		if err != nil {
 			return fmt.Errorf("output: the USB device's own volume: %w", err)
 		}
 	}
@@ -793,9 +823,9 @@ func (v *dacVolume) makeUp() {
 }
 
 // check reads the DAC's levels. The samples make up for one that is still on
-// its way to a level; one that turned itself up is set again, the samples
-// turned down first, and fails v after maxResets times; one its own knob
-// turned down stays there. A DAC that doesn't answer once, as it plays, is
+// its way to a level; one that turned itself up, louder than asked, is set
+// to what was asked again, the samples turned down first, and fails v after
+// maxResets times; one its own knob turned down stays there. A DAC that doesn't answer once, as it plays, is
 // looked at again before it fails v.
 func (v *dacVolume) check(do usbaudio.Control) error {
 	for _, u := range v.units {
@@ -812,10 +842,15 @@ func (v *dacVolume) check(do usbaudio.Control) error {
 			dacLog("%s went to %v by itself, from %v", v.x.info.id, decibels(now), decibels(u.asked))
 			u.now = now
 			v.makeUp()
-			asked := u.asked
-			u.asked = nil
-			if err := u.set(do, asked); err != nil {
+			// To the volume asked, not where its knob had turned it down
+			// to: it may be the knob, turned up again and past that.
+			turned := u.turn != nil
+			u.asked, u.turn = nil, nil
+			if err := u.set(do, u.plain(u.db)); err != nil {
 				return fmt.Errorf("output: the USB device's own volume, set again: %w", err)
+			}
+			if turned {
+				v.x.keepVolumes()
 			}
 			if v.resets++; v.resets > maxResets {
 				return errDACResets

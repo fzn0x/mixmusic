@@ -47,8 +47,8 @@ type deviceRecord struct {
 }
 
 // usbRecord is a USB DAC as MixMusic's own driver found it, before it
-// changed its volume: which DAC, plugged in when, and the levels of its own
-// volume.
+// changed its volume: which DAC, plugged in when, and the levels its own
+// volume goes back to.
 type usbRecord struct {
 	// Path is the DAC's path, another each time it's plugged in, Boot how
 	// many times Android had started, as paths start again with it, and
@@ -62,8 +62,9 @@ type usbRecord struct {
 	Volumes []usbVolumeRecord `json:"volumes,omitempty"`
 }
 
-// usbVolumeRecord is the levels a volume of a USB DAC was found at, one for
-// each of its channels, in steps of 1/256 dB, as the DAC has them: that of
+// usbVolumeRecord is the levels a volume of a USB DAC was found at, less
+// what its own knob turned it down by since, one for each of its channels,
+// in steps of 1/256 dB, as the DAC has them: that of
 // the feature unit Unit of the AudioControl interface Interface.
 type usbVolumeRecord struct {
 	Interface int              `json:"interface"`

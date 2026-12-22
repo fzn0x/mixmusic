@@ -280,9 +280,11 @@ type dacHolder struct {
 	// before it's read.
 	media atomic.Pointer[mediaLevel]
 	// tried are the volumes of its own the driver tried on each DAC, by
-	// key, since it was plugged in (dacHold's tried), and records where the
+	// key, since it was plugged in (dacHold's tried), floors the quietest
+	// levels it uses of them (dacUnit's floor), and records where the
 	// levels they were found at are kept.
 	tried   map[string]map[dacUnitID]error
+	floors  map[string]map[dacUnitID]usbaudio.Level
 	records *keeper
 }
 
@@ -330,7 +332,7 @@ type question struct{ cancel context.CancelFunc }
 
 func newDACHolder(host usbHost) *dacHolder {
 	h := &dacHolder{host: host, asking: map[string]*question{}, refused: map[string]bool{}, failed: map[string]error{},
-		never: map[string]error{}, tried: map[string]map[dacUnitID]error{}, records: records,
+		never: map[string]error{}, tried: map[string]map[dacUnitID]error{}, floors: map[string]map[dacUnitID]usbaudio.Level{}, records: records,
 		tries: map[string]int{}, retry: map[string]*dacRetry{}, aliases: map[string]string{}, seen: map[string]time.Time{}}
 	// From the main thread: the claim's lock may wait on a DAC's
 	// requests.
@@ -392,12 +394,14 @@ type dacHold struct {
 	busy, now bool
 	// units are the volumes of its own read so far (usbdac_volume.go);
 	// tried are those the driver tried since the DAC was plugged in, nil
-	// for one that works, else why it isn't used, which the holder keeps;
+	// for one that works, else why it isn't used, and floors the quietest
+	// levels it found for them, which the holder keeps both;
 	// records keep the levels they were found at on disk, and boot is how
 	// many times Android has started. The stream's that plays to it, and
 	// letGoHeld's once none does.
 	units   map[dacUnitID]*dacUnit
 	tried   map[dacUnitID]error
+	floors  map[dacUnitID]usbaudio.Level
 	records *keeper
 	boot    int
 }
@@ -449,6 +453,7 @@ func (h *dacHolder) list() []dacInfo {
 	for k := range h.tried {
 		if !keys[k] {
 			delete(h.tried, k)
+			delete(h.floors, k)
 		}
 	}
 	return out
@@ -545,9 +550,9 @@ func (h *dacHolder) take(d dacInfo) (*dacHold, error) {
 		return nil, h.failKey(d, err)
 	}
 	if h.tried[key] == nil {
-		h.tried[key] = map[dacUnitID]error{}
+		h.tried[key], h.floors[key] = map[dacUnitID]error{}, map[dacUnitID]usbaudio.Level{}
 	}
-	x.tried, x.records, x.boot = h.tried[key], h.records, h.host.Boot()
+	x.tried, x.floors, x.records, x.boot = h.tried[key], h.floors[key], h.records, h.host.Boot()
 	x.busy = true
 	h.held = x
 	return x, nil
@@ -752,6 +757,7 @@ func (h *dacHolder) letGo() {
 	clear(h.tries)
 	clear(h.retry)
 	clear(h.tried)
+	clear(h.floors)
 	if h.held != nil && !h.held.busy {
 		h.stopTimer()
 		h.letGoHeld()

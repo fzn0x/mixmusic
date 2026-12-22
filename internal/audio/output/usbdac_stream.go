@@ -6,11 +6,12 @@ package output
 // data endpoint, as many frames in each packet as usbaudio's Packets
 // paces: at the rate's own, or, for an asynchronous DAC, at the rate its
 // feedback endpoint asks for, which URBs of their own read. Once the ring
-// is full first, every URB goes at once, of silence, then those of
-// feedback: one URB at a time leaves gaps on the bus as each goes again,
-// which a DAC played as silence. Then the goroutine refills each as it
-// comes back, from the ring, with silence where it holds too few frames,
-// as an underrun. The URBs carry 28 ms, 224 packets at high speed: a
+// is full first, or before, where the DAC's own volume is to open, every
+// URB goes at once, of silence, then those of feedback: one URB at a time
+// leaves gaps on the bus as each goes again, which a DAC played as silence.
+// Then the goroutine refills each as it comes back, from the ring once it
+// was full, with silence where it holds too few frames, as an underrun. The
+// URBs carry 28 ms, 224 packets at high speed: a
 // phone stalled with 256 packets in flight, or more, which may be its
 // host controller's ring of 255. The ring holds 80 ms beside them, for
 // pauses of Go's garbage collector and scheduler, and the phone's. A

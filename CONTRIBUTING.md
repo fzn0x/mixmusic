@@ -65,6 +65,33 @@ from a private repository with a read-only key: step 7 of
 a newer SDK goes there. [License](docs/license.md#mixmusic-for-android-with-discords-social-sdk)
 tells what that means for the APK.
 
+An iPhone or iPad build shows what plays on Discord with the same SDK,
+for a Discord account its user links (#1151), and only as a Discord
+application of your own, whose ID the build holds: MixMusic's own
+application stays a confidential client, and its ID out of the source. In
+Discord's [developer portal](https://discord.com/developers/applications),
+on your application's OAuth2 page, add the redirect
+`discord-<ID>:/authorize/callback`, with your application's ID, and turn
+on Public Client, as MixMusic has no server to exchange the code; send
+its Social SDK page's form, then download the SDK from Downloads, as for
+Android. Unzip it, and on the Mac build with `DISCORD_APP_ID` set to the
+ID and `MIXMUSIC_DISCORD_SDK` to the SDK's folder, which holds
+`lib/release/discord_partner_sdk.xcframework` and `License-Notices.txt`:
+
+```sh
+DISCORD_APP_ID=<ID> MIXMUSIC_DISCORD_SDK=~/discord_social_sdk bun run build -- -platform ios
+```
+
+`mygo.config.ts` registers the scheme `discord-<ID>`, which Discord's page
+sends the user back through, and lets MixMusic find the Discord app;
+`internal/discordphone/swift/Package.swift` adds the SDK's xcframework,
+which the app embeds and signs with yours, and the module's shim over it.
+Without either variable, the app has no Discord rows. Never commit the
+SDK, nor your application's ID. The SDK's warnings and errors go to the
+app's standard error, which Xcode's console shows.
+[License](docs/license.md#mixmusic-for-iphone-and-ipad-with-discords-social-sdk)
+tells what that means for the app.
+
 Before you open a pull request:
 
 ```sh

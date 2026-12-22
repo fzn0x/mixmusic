@@ -535,8 +535,9 @@
   pictures' choices (`settings.Desktop.DiscordLarge` and `DiscordSmall`)
   fall back on the old Cover and Service badge switches until chosen. On
   a phone or a tablet, the same activity goes through Discord's Social SDK
-  in the Android builds that have it, with the rows in Settings › Accounts;
-  other phone builds, and the TV's, show no Discord row
+  in the builds that have it, Android's and iOS's, with the rows in
+  Settings › Accounts, iOS's once a Discord account is linked; other phone
+  builds, and the TV's, show no Discord row
   ([phones](phones.md)). The badges of
   the services and of a pause are `brand/discord`'s PNGs, drawn by
   `tools/discordbadges`, which Discord reads from GitHub by their

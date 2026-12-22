@@ -124,8 +124,9 @@ talks to:
   connect it: what you play, to scrobble.
 - **Discord**, through the Discord app on your computer, over its local
   pipe or socket, or on an Android phone or tablet, through Discord's
-  Social SDK and the Discord app there, in the builds that have the SDK:
-  what plays, for your profile.
+  Social SDK and the Discord app there, in the builds that have the SDK,
+  or on an iPhone or an iPad, through the SDK to Discord's servers, as
+  the Discord account you linked: what plays, for your profile.
 - **Cast devices** on your network, such as Chromecasts and Nest
   speakers, DLNA renderers and FCast receivers, which MixMusic finds and
   speaks to itself, in Go.

@@ -667,9 +667,11 @@ wins over MixMusic's in the release's downloads too.
 The rows under the preview choose what your profile says. At first it
 says what it always did: the title, the artists, the cover and the time
 left, "Listening to" and the application's name, and a pause clears it.
-On an Android phone or tablet, which has no Settings › Desktop, these rows
-are in Settings › Accounts, in the APKs built with Discord's Social SDK,
-as [Discord on a phone or a tablet](accounts.md#discord-on-a-phone-or-a-tablet)
+On a phone or a tablet, which has no Settings › Desktop, these rows are in
+Settings › Accounts, in the builds made with Discord's Social SDK: the
+APKs for Android, and the iPhone and iPad apps their builders make with
+it, once a Discord account is linked there, as
+[Discord on a phone or a tablet](accounts.md#discord-on-a-phone-or-a-tablet)
 tells.
 
 | Row | What it does |

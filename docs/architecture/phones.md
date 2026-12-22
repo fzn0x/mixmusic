@@ -520,8 +520,49 @@ status's name, and the Discord application ID row says the status goes as
 MixMusic's application, or, in a copy without one, asks for the user's as
 a computer does. A file there is on "my device". The SDK's notices show
 among the licenses of Settings › About in builds that have it
-(`phoneNotices`). iOS's implementation needs the user's Discord account
-linked first.
+(`phoneNotices`).
+
+On iOS, the module's Swift (`swift/`) sets the status over Discord's
+gateway, as the Discord account the user linked, which the SDK asks for
+there, and as the application the build was made with: `mygo.config.ts`
+writes `DISCORD_APP_ID`'s URL scheme, `discord-<ID>`, beside
+`mixmusic`, and `LSApplicationQueriesSchemes` `discord`, and the Swift
+reads the ID back from that scheme (`Account.App`), so a build without it
+links nothing and shows no rows (`app.PhoneDiscord`). `swift/Package.swift`
+takes the SDK only where `MIXMUSIC_DISCORD_SDK` names it as the build
+runs: its xcframework as a binary target, by a path relative to the
+package as SwiftPM asks, which the app embeds and signs among its
+Frameworks, found by the module's run path `@loader_path/..`; a C++ shim
+(`Sources/DiscordShim`) over `cdiscord.h`, as the framework's module
+holds the SDK's C++ header too, which Swift can't import; and the SDK's
+notices, which the shim embeds (`#embed`). Without it, both factories
+throw `NativeError.unsupported`. One actor, on its own serial queue, makes
+every call of the SDK's and runs its callbacks, every 100 ms while an
+answer is awaited and every 250 ms while connected. `Account.Link` runs
+the SDK's `Authorize` with a PKCE challenge and the presence scopes: the
+SDK opens `discord://view/oauth2/authorize` in the Discord app where iOS
+finds it, and takes the redirect back through the scene delegate's
+`scene(_:openURLContexts:)`, MyGo's, which it wraps and still calls, so
+`mixmusic://` links still reach `App.OnOpenURL`, and Go's `HandleURL`
+leaves `discord-` ones alone; elsewhere it opens an
+`ASWebAuthenticationSession`. `GetToken` exchanges the code as a public
+client, `FetchCurrentUser` names the account, and the tokens go to the
+Keychain (`Tokens.swift`), one item per application, readable after the
+first unlock, on this device only. `Presence.Set` refreshes them a day
+before their week ends, gives the client the access token
+(`UpdateToken`), connects (`Connect`) and waits for the gateway to be
+ready, then `UpdateRichPresence`; a token Discord refuses, at the refresh
+or as the gateway's close code 4004, is forgotten, and Set returns
+`ErrNotLinked`, which presence takes as quiet, as the Discord app missing
+on Android, with `app.PhoneDiscordAccount` emptied. Close of the
+Presence that showed the status clears it and disconnects, which ends it
+in any case. `Account.Unlink` disconnects, deletes the tokens, and asks
+Discord to revoke them, 10 s at most. Settings › Accounts
+(`phoneDiscordAccountRow`) links, names and unlinks the account, beside
+the switch, whose description says it needs one, and leaves out the
+application ID row and the Discord app's note; linking wakes presence
+(`presence.woke`), so the status shows at once. The SDK's warnings and
+errors go to the app's standard error.
 
 Colour and type has no Colours from a file on a phone (#1105,
 `colorsFromFile`). pywal and matugen run on computers, and write nowhere

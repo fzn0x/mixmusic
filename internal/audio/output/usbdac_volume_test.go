@@ -35,9 +35,11 @@ type fakeUnit struct {
 	// for, outside the DAC's lock.
 	noRange, noLevel, stuck bool
 	noLevels                int
-	lag                     int
-	fails                   func(n, level int) bool
-	gate                    chan struct{}
+	// misread is what it tells once in the place of its level, where not 0.
+	misread int
+	lag     int
+	fails   func(n, level int) bool
+	gate    chan struct{}
 	// deaf has it answer nothing while the DAC plays, and minMutes be silent
 	// at its quietest. It goes back to 0 dB as the DAC does what resetOn
 	// starts with, a rate or an alt setting, and as it plays the URB resetURB
@@ -116,6 +118,10 @@ func (v *fakeUnit) control(d *fakeDAC, requestType, request uint8, value uint16,
 	case in && v.noLevels > 0 && (request == 0x01 || request == 0x81):
 		v.noLevels--
 		return 0, stall
+	case in && v.misread != 0 && (request == 0x01 || request == 0x81):
+		l := v.misread
+		v.misread = 0
+		return word(l)
 	case in && (request == 0x01 || request == 0x81):
 		if v.lags > 0 {
 			v.lags--
@@ -962,15 +968,82 @@ func TestDACVolumeResetWaits(t *testing.T) {
 		_, v := heldVolume(t, d.holder(), d, 0.1)
 		defer v.stream.close()
 		gate := make(chan struct{})
+		open := sync.OnceFunc(func() { close(gate) })
+		defer open()
 		d.mu.Lock()
 		d.volume.gate = gate
 		clear(d.volume.levels)
 		d.mu.Unlock()
 		waitUntil(t, "the samples turned down", func() bool { return near(20*math.Log10(v.samples()), -20) })
-		close(gate)
+		open()
 		waitUntil(t, "the DAC down again", func() bool { return v.samples() == 1 })
 		waitLevel(t, d, -20)
 	})
+}
+
+// TestDACVolumeResetsLast has a DAC that turned itself up once too often
+// down again before its volume fails: what was written before plays on.
+func TestDACVolumeResetsLast(t *testing.T) {
+	eachKind(t, func(t *testing.T, k dacKind) {
+		fastVolume(t)
+		d := k.newDAC(k.alt24)
+		d.volume = newVolume(0, -60, 0, 0.5)
+		_, v := heldVolume(t, d.holder(), d, 0.1)
+		defer v.stream.close()
+		waitUntil(t, "the volume failed", func() bool {
+			if v.failing.Load() {
+				return true
+			}
+			d.mu.Lock()
+			clear(d.volume.levels)
+			d.mu.Unlock()
+			waitUntil(t, "the DAC down again", func() bool {
+				db, _ := d.volumeAt()
+				return near(db, -20) || v.failing.Load()
+			})
+			time.Sleep(5 * time.Millisecond)
+			return v.failing.Load()
+		})
+		// Nothing is written, so the driver waits before it gives the level
+		// found back.
+		if db, _ := d.volumeAt(); !near(db, -20) {
+			t.Errorf("at %.2f dB as the samples written before play, want -20", db)
+		}
+	})
+}
+
+// TestDACVolumeResetsInSilence sets a DAC down again that turns itself up in
+// the silence before the music, once the driver set it as it plays, before
+// the stream's first samples.
+func TestDACVolumeResetsInSilence(t *testing.T) {
+	eachKind(t, func(t *testing.T, k dacKind) {
+		fastVolume(t)
+		levelChecks = []time.Duration{time.Minute}
+		d := k.newDAC(k.alt24)
+		d.volume = newVolume(0, -60, 0, 0.5)
+		d.volume.resetURB = dataURBs + 5
+		_, v := heldVolume(t, d.holder(), d, 0.1)
+		defer v.stream.close()
+		waitDAC(t, d, "URBs", func() bool { return d.volume.urbs > dataURBs+5 })
+		if db, _ := d.volumeAt(); !near(db, -20) || v.samples() != 1 {
+			t.Errorf("at %.2f dB, samples at %v, want -20 before the first samples", db, v.samples())
+		}
+	})
+}
+
+// TestDACVolumeMissed fails a volume whose level the DAC doesn't tell as its
+// stream opens, and one that doesn't twice in a row as it plays.
+func TestDACVolumeMissed(t *testing.T) {
+	deaf := func(usbaudio.Setup, []byte) ([]byte, error) { return nil, usbfs.ETIMEDOUT }
+	for _, running := range []bool{false, true} {
+		v := &dacVolume{running: running, units: []*dacUnit{{v: usbaudio.Volume{Version: usbaudio.V1, Channels: []int{1}}}}}
+		if err := v.check(deaf); (err == nil) != running {
+			t.Errorf("playing %v: the first look failed: %v", running, err)
+		}
+		if err := v.check(deaf); !errors.Is(err, usbfs.ETIMEDOUT) {
+			t.Errorf("playing %v: the second look: %v", running, err)
+		}
+	}
 }
 
 // TestPhoneStreamOwnVolumeMutedAsItFails plays nothing once the user turns
@@ -1321,9 +1394,18 @@ func TestDACVolumeKnob(t *testing.T) {
 					})
 				}
 				_ = v.stream.close()
+				back := -20.0
+				if wait < 0 {
+					d.turn(-50)
+					back = -30
+				} else {
+					d.mu.Lock()
+					d.volume.misread = -55 * 256
+					d.mu.Unlock()
+				}
 				h.drop(x)
-				if db, _ := d.volumeAt(); !near(db, -20) {
-					t.Errorf("let go at %.2f dB, want the -3 it was found at less the knob's 17", db)
+				if db, _ := d.volumeAt(); !near(db, back) {
+					t.Errorf("let go at %.2f dB, want %v, the -3 it was found at less the knob's", db, back)
 				}
 			})
 		})
@@ -1369,9 +1451,11 @@ func TestDACVolumeRounds(t *testing.T) {
 			x, v := heldVolume(t, h, d, 0.17)
 			time.Sleep(60 * time.Millisecond)
 			d.mu.Lock()
-			d.volume.lag = 2
+			d.volume.lag = 20
+			sets := len(d.volume.sets)
 			d.mu.Unlock()
-			v.ask(0.13)
+			v.ask(0.08)
+			waitDAC(t, d, "the level told", func() bool { return len(d.volume.sets) > sets && d.volume.lags == 0 })
 			time.Sleep(60 * time.Millisecond)
 			_ = v.stream.close()
 			h.drop(x)

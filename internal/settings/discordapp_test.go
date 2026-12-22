@@ -142,9 +142,8 @@ func TestDiscordAppLinkedIn(t *testing.T) {
 			t.Errorf("no step of %s builds", name)
 		}
 	}
-	// The workflows that publish its APKs hand it their secrets, and the
-	// write its build job asks for, to read Discord's SDK: GitHub starts no
-	// run whose called job asks for more than its caller grants.
+	// The workflows that publish its APKs hand it their secrets, and let its
+	// build job, which runs others' packages, only read (#1473).
 	for _, name := range []string{".github/workflows/beta.yml", ".github/workflows/nightly.yml"} {
 		text := read(name)
 		if !strings.Contains(text, "uses: ./.github/workflows/android-apks.yml\n    with:\n      ref: ") ||
@@ -162,12 +161,12 @@ func TestDiscordAppLinkedIn(t *testing.T) {
 		if next := jobHeader.FindStringIndex(job[len("  build:\n"):]); next != nil {
 			job = job[:len("  build:\n")+next[0]]
 		}
-		granted := strings.Contains(text[:jobs], "\n  contents: write")
+		writes := strings.Contains(text[:jobs], "\n  contents: write")
 		if strings.Contains(job, "\n    permissions:") {
-			granted = strings.Contains(job, "\n      contents: write")
+			writes = !strings.Contains(job, "\n      contents: read\n")
 		}
-		if !granted {
-			t.Errorf("%s doesn't grant android-apks.yml contents: write", name)
+		if writes {
+			t.Errorf("%s lets android-apks.yml's build job write", name)
 		}
 	}
 }
@@ -175,10 +174,11 @@ func TestDiscordAppLinkedIn(t *testing.T) {
 // TestPhoneBuildsReadDiscordSDK keeps Discord's Social SDK (#1151) in the
 // phones' APKs that android-apks.yml builds for the betas and the nightly,
 // and keeps the SDK in the job that reads it. Discord gives the SDK only to
-// a developer signed in to its portal, so the job reads it from a draft
-// release, with a token that can write. An artifact or a cache would hand
-// the SDK to anyone, the repository being public, and git's config would
-// keep that token for every step after the checkout.
+// a developer signed in to its portal, so the job clones it from a private
+// repository with a read-only deploy key (#1473), which only that step gets
+// and which is gone once the clone is. An artifact or a cache would hand the
+// SDK to anyone, the repository being public. The job's token only reads,
+// since the build runs others' packages.
 func TestPhoneBuildsReadDiscordSDK(t *testing.T) {
 	b, err := os.ReadFile(filepath.Join("..", "..", ".github", "workflows", "android-apks.yml"))
 	if err != nil {
@@ -193,13 +193,34 @@ func TestPhoneBuildsReadDiscordSDK(t *testing.T) {
 	}
 	for _, want := range []string{
 		`echo "MIXMUSIC_DISCORD_SDK=`, "sha256sum -c", "java-version: '21'",
-		"persist-credentials: false", "\n    permissions:\n      contents: write\n",
+		"persist-credentials: false", "\n    permissions:\n      contents: read\n",
+		"      DISCORD_SDK_DEPLOY_KEY:\n        required: false\n",
 	} {
 		if !strings.Contains(apks, want) {
 			t.Errorf("android-apks.yml lacks %q", want)
 		}
 	}
+	if strings.Contains(apks, "contents: write") {
+		t.Error("android-apks.yml asks for contents: write")
+	}
 	for _, step := range strings.Split(apks, "\n      - ") {
+		if strings.HasPrefix(step, "name: Discord's Social SDK\n") {
+			for _, want := range []string{
+				"SDK_KEY: ${{ secrets.DISCORD_SDK_DEPLOY_KEY }}", "-o StrictHostKeyChecking=yes", "-o UserKnownHostsFile=$hosts",
+				"-o GlobalKnownHostsFile=/dev/null",
+				"\n          github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl\n",
+				`trap 'rm -f "$key"' EXIT`, "git clone -q --depth 1", "          fi\n" + `          rm -f "$key"` + "\n" + `          echo "$SDK_SHA256`,
+			} {
+				if !strings.Contains(step, want) {
+					t.Errorf("android-apks.yml's SDK step lacks %q", want)
+				}
+			}
+			if strings.Contains(step, "github.token") || strings.Contains(step, "GH_TOKEN") {
+				t.Error("android-apks.yml's SDK step is given the job's token")
+			}
+		} else if strings.Contains(step, "secrets.DISCORD_SDK_DEPLOY_KEY") {
+			t.Errorf("a step of android-apks.yml other than the SDK's gets its key:\n%s", step)
+		}
 		if strings.HasPrefix(step, "uses: actions/cache@") || strings.HasPrefix(step, "uses: actions/cache/save@") ||
 			(strings.HasPrefix(step, "uses: actions/setup-java@") && strings.Contains(step, "cache:")) {
 			t.Errorf("android-apks.yml saves a cache, which may hold Discord's SDK:\n%s", step)

@@ -22,10 +22,7 @@ on:
         default: main
 
 permissions:
-  # The pre-release, its tag and the old betas' removal, and the build's
-  # read of Discord's SDK from a draft release (android-apks.yml), which a
-  # build job denied write can't start.
-  contents: write
+  contents: write # the pre-release, its tag, and the old betas' removal
 
 # One beta at a time: the clean-up of old ones and a new tag must not race.
 concurrency:
@@ -36,6 +33,9 @@ jobs:
   # The phones' APKs, built and checked as the release's are, in
   # android-apks.yml, which the nightly (nightly.yml) builds with too.
   build:
+    # The build runs others' code (android-apks.yml): it only reads.
+    permissions:
+      contents: read
     uses: ./.github/workflows/android-apks.yml
     with:
       ref: ${{ inputs.ref }}

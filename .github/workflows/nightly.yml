@@ -71,10 +71,6 @@ jobs:
   build:
     needs: changed
     if: needs.changed.outputs.build == 'true'
-    # Its build job reads Discord's SDK from a draft release, which only a
-    # token that can write sees (android-apks.yml).
-    permissions:
-      contents: write
     uses: ./.github/workflows/android-apks.yml
     with:
       ref: ${{ github.sha }}

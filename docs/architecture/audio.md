@@ -353,10 +353,15 @@
   `asio_panel_windows.go`), share it, on its apartment, whichever loaded
   it first, and it is let go of once neither holds it, before the next
   load of it. The panel's call runs on the apartment, whose loop runs a
-  panel that isn't modal; as ASIO tells no "panel closed", the panel
-  holds the driver while its call hasn't returned, while a window of the
-  apartment's thread that wasn't there before shows, and two seconds
-  after the call, for a window that shows late. While a call of the
+  panel of the apartment's thread that isn't modal; as ASIO tells no
+  "panel closed", the panel holds the driver while its call hasn't
+  returned, while a window of the process that wasn't there before shows
+  (`processWindows`), on the apartment's thread or on a thread that
+  showed none as the panel opened, as one the driver starts for its
+  panel (ASIO4ALL 2.15 shows its dialog so, and returns at once), but not
+  the app's own thread, so that a mini player opened meanwhile isn't
+  taken for the panel, and two seconds after the call, for a window that
+  shows late. While a call of the
   panel may hold the thread, as a modal one does until the user closes
   it, the stream makes no call it waits for (`calling`): it plays on,
   leaves what the driver asked for until the call returns, doesn't take
@@ -367,19 +372,20 @@
   holds until then, with `ASIOPanelHeld`, which names the driver whose
   panel shows. A `controlPanel` call that hangs with no window looks the
   same as a modal panel, as nothing tells them apart: the stall check
-  stays off, and the teardown waits, until MixMusic quits. A panel the
-  driver shows on a thread it starts itself, not the apartment's, isn't
-  seen: it is let go of after its two seconds, and with nothing playing
-  the driver is released under it. `internal/app/asio.go` opens the
+  stays off, and the teardown waits, until MixMusic quits. A panel that
+  is an app of the driver's own, another process, isn't seen: it is let
+  go of after its two seconds, and with nothing playing the driver is
+  released, which such an app doesn't need. `internal/app/asio.go` opens the
   panel of the driver chosen beside the windows (`Player.ASIOPanel`),
   and opens the output again once a panel closed while the default
   device plays in place of the driver chosen, that one or another. The
   tests run a fake driver in the test process
   (`asio_fake_windows_test.go`), never one of the system's, nor a window
-  on a screen: the windows of a panel are the fake's, and the one test
-  that lists a real window shows it on a desktop of its own, which no
-  screen shows. ASIO is a registered trademark of Steinberg Media
-  Technologies GmbH.
+  on a screen: the windows of a panel are the fake's, and the tests that
+  list real windows show them on a desktop of their own, which no screen
+  shows, on threads of the system's, as a driver's panel's on a thread
+  it starts (`TestASIOPanelOnAThreadOfItsOwn`). ASIO is a registered
+  trademark of Steinberg Media Technologies GmbH.
 - **`internal/volume`** has the volume's curves, which Settings › Playback
   › Volume chooses between (#383): Natural, each tenth of the slider 6 dB
   down to -40 dB, and Linear, whose gain is the slider's position. The

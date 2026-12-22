@@ -16,9 +16,9 @@ name: Release
 # With the secrets that CONTRIBUTING.md's "Signing and Homebrew" lists, it
 # also signs the apps, has Apple notarize the Mac's, and updates the
 # Homebrew cask; without them it skips those steps. A tag's release needs
-# DISCORD_APP_ID, which a dry run builds without. Both need the draft
-# release of Discord's SDK (the android job): without it, the phones' APKs
-# fail.
+# DISCORD_APP_ID, which a dry run builds without. Both need Discord's SDK
+# from its private repository, with the secret DISCORD_SDK_DEPLOY_KEY (the
+# android job): without it, the phones' APKs fail.
 on:
   push:
     tags: ["v*"]
@@ -371,7 +371,7 @@ jobs:
   # Outside the Nix shell, which has no Android SDK: the runner has it, and
   # its NDK and Java, as in ci.yml, but for the phones' Java 21, which
   # Discord's SDK takes. git's config keeps no token: the job pushes
-  # nothing, and its token can write, to read the SDK's draft release.
+  # nothing.
   android:
     needs: check
     name: Android${{ matrix.tv && ' TV' || '' }}
@@ -380,6 +380,11 @@ jobs:
       matrix:
         tv: [false, true]
     runs-on: ubuntu-latest
+    # The build runs others' code, Bun's, Go's, npm's and Gradle's packages,
+    # which can reach the job's token: it only reads, and the release job
+    # publishes (#1473).
+    permissions:
+      contents: read
     env:
       # The APKs' names, after the version: android, or android-tv.
       APK: android${{ matrix.tv && '-tv' || '' }}
@@ -440,27 +445,45 @@ jobs:
           restore-keys: gradle-${{ runner.os }}-
       # Discord's Social SDK (#1151) for the phones' and tablets' APKs, the
       # betas' own: Discord gives it only to a developer signed in to its
-      # portal, so the maintainer keeps its Android parts on a draft release
-      # of this repository, never published, which this workflow's token
-      # reads. Checked by its SHA-256. The TV's build never takes it, nor a
-      # tag's from before the module that takes it (0.5.14 or older).
+      # portal, so the maintainer keeps its Android parts in the private
+      # repository fzn0x/mixmusic-discord-sdk, whose read-only deploy key is
+      # the secret DISCORD_SDK_DEPLOY_KEY (#1473). The key reads that
+      # repository and nothing else, and its file is gone once the clone is.
+      # Checked by its SHA-256. The TV's build never takes it, nor a tag's
+      # from before the module that takes it (0.5.14 or older).
       - name: Discord's Social SDK
         if: >-
           steps.key.outputs.signed == 'true' && !matrix.tv &&
           hashFiles('internal/discordphone/kotlin/build.gradle.kts') != ''
         env:
-          GH_TOKEN: ${{ github.token }}
-          SDK_TAG: discord-sdk-1.11.25943
+          SDK_KEY: ${{ secrets.DISCORD_SDK_DEPLOY_KEY }}
+          SDK_REPO: fzn0x/mixmusic-discord-sdk
           SDK_ZIP: discord-sdk-android-1.11.25943.zip
           SDK_SHA256: 2bfeae42cda8b1afe69d5c0b4b1848aee2c98bac983010f959c0382c3f07b2e9
         run: |
           set -euo pipefail
-          d="$RUNNER_TEMP/discord-sdk"
-          mkdir -p "$d"
-          if ! gh release download "$SDK_TAG" -R "$GITHUB_REPOSITORY" -p "$SDK_ZIP" -D "$d"; then
-            echo "::error::No $SDK_ZIP on the draft release $SDK_TAG: the APKs would show no Discord status"
+          if [ -z "$SDK_KEY" ]; then
+            echo "::error::No DISCORD_SDK_DEPLOY_KEY secret: APKs without Discord's SDK show no Discord status"
             exit 1
           fi
+          d="$RUNNER_TEMP/discord-sdk"
+          key="$RUNNER_TEMP/discord-sdk-key"
+          hosts="$RUNNER_TEMP/discord-sdk-hosts"
+          trap 'rm -f "$key"' EXIT
+          (umask 077 && printf '%s\n' "$SDK_KEY" > "$key")
+          # GitHub's SSH host keys, as https://api.github.com/meta lists them.
+          cat > "$hosts" <<'KEYS'
+          github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+          github.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEmKSENjQEezOmxkZMy7opKgwFB9nkt5YRrYMjNuG5N87uRgg6CLrbo5wAdT/y6v0mKV0U2w0WZ2YB/++Tpockg=
+          github.com ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCj7ndNxQowgcQnjshcLrqPEiiphnt+VTTvDP6mHBL9j1aNUkY4Ue1gvwnGLVlOhGeYrnZaMgRK6+PKCUXaDbC7qtbW8gIkhL7aGCsOr/C56SJMy/BCZfxd1nWzAOxSDPgVsmerOBYfNqltV9/hWCqBywINIR+5dIg6JTJ72pcEpEjcYgXkE2YEFXV1JHnsKgbLWNlhScqb2UmyRkQyytRLtL+38TGxkxCflmO+5Z8CSSNY7GidjMIZ7Q4zMjA2n1nGrlTDkzwDCsw+wqFPGQA179cnfGWOWRVruj16z6XyvxvjJwbz0wQZ75XK5tKSb7FNyeIEs4TT4jk+S4dhPeAUC5y+bDYirYgM4GC7uEnztnZyaVWQ7B381AK4Qdrwt51ZqExKbQpTUNn+EjqoTwvqNj4kqx5QUCI0ThS/YkOxJCXmPUWZbhjpCg56i+2aB6CmK2JGhn57K5mj0MNdBXA4/WnwH6XoPWJzK5Nyu2zB3nAZp+S5hpQs+p1vN1/wsjk=
+          KEYS
+          # Those keys alone: not the runner image's own list too.
+          ssh="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$hosts -o GlobalKnownHostsFile=/dev/null"
+          if ! GIT_SSH_COMMAND="$ssh" git clone -q --depth 1 "git@github.com:$SDK_REPO.git" "$d"; then
+            echo "::error::Can't clone $SDK_REPO with DISCORD_SDK_DEPLOY_KEY: is the deploy key still there? (CONTRIBUTING, Signing and Homebrew, step 7)"
+            exit 1
+          fi
+          rm -f "$key"
           echo "$SDK_SHA256  $d/$SDK_ZIP" | sha256sum -c -
           unzip -q "$d/$SDK_ZIP" -d "$d"
           echo "MIXMUSIC_DISCORD_SDK=$d/discord_social_sdk" >> "$GITHUB_ENV"

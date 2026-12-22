@@ -86,15 +86,26 @@ func TestDiscordAppLinkedIn(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(module))); err != nil {
 		t.Errorf("release.yml's Android job looks for the Discord module at %s: %v", module, err)
 	}
+	// Its build runs others' packages, so its token only reads, and the SDK
+	// comes with the deploy key, in that step alone (#1473).
+	if !strings.Contains(android, "\n    permissions:\n      contents: read\n") || strings.Contains(android, ": write") {
+		t.Error("release.yml's Android job's token can write")
+	}
+	for _, step := range strings.Split(release, "\n      - ") {
+		if !strings.HasPrefix(step, "name: Discord's Social SDK\n") && strings.Contains(step, "secrets.DISCORD_SDK_DEPLOY_KEY") {
+			t.Errorf("release.yml gives the SDK's key to more than its SDK step:\n%s", step)
+		}
+	}
 	sdk, java, build, check := -1, -1, -1, -1
 	for i, step := range strings.Split(android, "\n      - ") {
 		switch {
 		case strings.HasPrefix(step, "uses: actions/checkout@"):
 			if !strings.Contains(step, "persist-credentials: false") {
-				t.Errorf("release.yml's Android job keeps its token, which can write, in git's config:\n%s", step)
+				t.Errorf("release.yml's Android job keeps its token in git's config:\n%s", step)
 			}
 		case strings.HasPrefix(step, "name: Discord's Social SDK\n"):
 			sdk = i
+			sdkKeyStep(t, "release.yml", step)
 			if !strings.Contains(step, "&& !matrix.tv") || !strings.Contains(step, "hashFiles('"+module+"') != ''") ||
 				!strings.Contains(step, "sha256sum -c") || !strings.Contains(step, `echo "MIXMUSIC_DISCORD_SDK=`) {
 				t.Errorf("release.yml's Discord's Social SDK step runs for the TV's build or an old tag's, or doesn't check the pack or hand it to the build:\n%s", step)
@@ -200,24 +211,12 @@ func TestPhoneBuildsReadDiscordSDK(t *testing.T) {
 			t.Errorf("android-apks.yml lacks %q", want)
 		}
 	}
-	if strings.Contains(apks, "contents: write") {
-		t.Error("android-apks.yml asks for contents: write")
+	if strings.Contains(apks, ": write") {
+		t.Error("android-apks.yml's token can write")
 	}
 	for _, step := range strings.Split(apks, "\n      - ") {
 		if strings.HasPrefix(step, "name: Discord's Social SDK\n") {
-			for _, want := range []string{
-				"SDK_KEY: ${{ secrets.DISCORD_SDK_DEPLOY_KEY }}", "-o StrictHostKeyChecking=yes", "-o UserKnownHostsFile=$hosts",
-				"-o GlobalKnownHostsFile=/dev/null",
-				"\n          github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl\n",
-				`trap 'rm -f "$key"' EXIT`, "git clone -q --depth 1", "          fi\n" + `          rm -f "$key"` + "\n" + `          echo "$SDK_SHA256`,
-			} {
-				if !strings.Contains(step, want) {
-					t.Errorf("android-apks.yml's SDK step lacks %q", want)
-				}
-			}
-			if strings.Contains(step, "github.token") || strings.Contains(step, "GH_TOKEN") {
-				t.Error("android-apks.yml's SDK step is given the job's token")
-			}
+			sdkKeyStep(t, "android-apks.yml", step)
 		} else if strings.Contains(step, "secrets.DISCORD_SDK_DEPLOY_KEY") {
 			t.Errorf("a step of android-apks.yml other than the SDK's gets its key:\n%s", step)
 		}
@@ -229,5 +228,26 @@ func TestPhoneBuildsReadDiscordSDK(t *testing.T) {
 			(strings.Contains(step, "RUNNER_TEMP") || strings.Contains(step, "runner.temp") || strings.Contains(step, "discord")) {
 			t.Errorf("android-apks.yml uploads Discord's SDK:\n%s", step)
 		}
+	}
+}
+
+// sdkKeyStep checks a workflow's step "Discord's Social SDK" (#1473): it
+// clones the SDK's private repository with the deploy key from its secret,
+// GitHub's own host keys alone pinned, deletes the key's file before it
+// checks the zip, and isn't given the job's token.
+func sdkKeyStep(t *testing.T, name, step string) {
+	t.Helper()
+	for _, want := range []string{
+		"SDK_KEY: ${{ secrets.DISCORD_SDK_DEPLOY_KEY }}", "SDK_REPO: fzn0x/mixmusic-discord-sdk\n",
+		"-o StrictHostKeyChecking=yes", "-o UserKnownHostsFile=$hosts", "-o GlobalKnownHostsFile=/dev/null",
+		"\n          github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl\n",
+		`trap 'rm -f "$key"' EXIT`, "git clone -q --depth 1", "          fi\n" + `          rm -f "$key"` + "\n" + `          echo "$SDK_SHA256`,
+	} {
+		if !strings.Contains(step, want) {
+			t.Errorf("%s's SDK step lacks %q", name, want)
+		}
+	}
+	if strings.Contains(step, "github.token") || strings.Contains(step, "GH_TOKEN") || strings.Contains(step, "GITHUB_TOKEN") {
+		t.Errorf("%s's SDK step is given the job's token", name)
 	}
 }

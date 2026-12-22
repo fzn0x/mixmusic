@@ -6,8 +6,11 @@ name: USB DAC in the emulator
 # synchronous, on an xHCI controller (qemu-xhci) added with -qemu. The
 # probe (.github/scripts/usb-dac-probe.sh) only reads, and says in the log
 # and the job's summary what each level sees: the kernel (the DAC's node
-# under /dev/bus/usb, which a test run as root over adb could drive), and
-# apps (Android's USB host feature, which an app needs to ask for it).
+# under /dev/bus/usb), and apps (Android's USB host feature, which an app
+# needs to ask for it). Then the drive (.github/scripts/usb-dac-drive.sh)
+# runs the usbfs package's TestEmulatorDAC as root over adb, which drives
+# the DAC through that node: it plays to it, gives it back to the kernel's
+# driver, sets its volume, and kills a program that holds it.
 # CI only: never an emulator on a maintainer's PC.
 on:
   workflow_dispatch:
@@ -15,6 +18,8 @@ on:
     paths:
       - .github/workflows/usb-dac-emulator.yml
       - .github/scripts/usb-dac-probe.sh
+      - .github/scripts/usb-dac-drive.sh
+      - internal/audio/usbaudio/**
 
 permissions:
   contents: read
@@ -38,6 +43,15 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      # The test needs no module but the standard library's.
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: false
+      # A static binary for linux/amd64 runs on Android's x86_64 images as
+      # it is.
+      - name: The test that drives the DAC
+        run: CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go test -c -o "$RUNNER_TEMP/usbfs.test" ./internal/audio/usbaudio/usbfs
       # Android's emulator runs on KVM, which the runner has for root alone.
       - name: KVM
         run: |
@@ -45,8 +59,9 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       # -show-kernel puts Android's kernel messages in the log, the USB
-      # enumeration among them. Everything after -qemu goes to QEMU.
-      - name: The DAC as Android sees it
+      # enumeration among them. Everything after -qemu goes to QEMU. The
+      # action runs the script line by line.
+      - name: The DAC as Android sees it, then driven
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -57,4 +72,6 @@ jobs:
           # waits for a boot that never comes.
           emulator-boot-timeout: 300
           disable-animations: true
-          script: bash .github/scripts/usb-dac-probe.sh
+          script: |
+            bash .github/scripts/usb-dac-probe.sh
+            bash .github/scripts/usb-dac-drive.sh ${{ runner.temp }}/usbfs.test

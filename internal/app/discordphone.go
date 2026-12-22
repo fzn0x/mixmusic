@@ -281,11 +281,11 @@ func (c *phonePresence) Close() error {
 // discord.ErrNotRunning, which presence tries again without a word, as on a
 // computer without Discord; the module is left alone meanwhile, for
 // phoneDiscordRetry, as it is after its Presence couldn't be made, and
-// after ctx ended before the turn came. A Clear (clearing) goes through
-// that wait while the module's Presence may show a status. ctx ending
-// before the slot comes is quiet too, for the next report to try again,
-// and so is ctx ending the module's call after either wait, which left it
-// less than ctx's time.
+// after ctx ended before the turn came, and after the module refused the
+// call otherwise. A Clear (clearing) goes through that wait while the
+// module's Presence may show a status. ctx ending before the slot comes is
+// quiet too, for the next report to try again, and so is ctx ending the
+// module's call after either wait, which left it less than ctx's time.
 func (c *phonePresence) call(ctx context.Context, clearing bool, f func(discordphone.Presence) error) error {
 	c.mu.Lock()
 	closed, quiet := c.closed, phoneNow().Before(c.quietUntil)
@@ -362,6 +362,11 @@ func (c *phonePresence) call(ctx context.Context, clearing bool, f func(discordp
 		// The wait for its place, or for its turn, left the module less
 		// than ctx's time: the next report tries again.
 		return discord.ErrNotRunning
+	case err != nil:
+		// Refused otherwise, as by the SDK, which presence tells once:
+		// left alone a while too, as presence tries again at every
+		// report.
+		c.quiet()
 	}
 	return err
 }

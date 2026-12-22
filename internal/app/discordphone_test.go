@@ -863,6 +863,35 @@ func TestPhoneDiscordMissingEndsWithItsClient(t *testing.T) {
 	}
 }
 
+// TestPhonePresenceRefusedWaits leaves the module alone a minute after it
+// refused a status otherwise than for the Discord app, as the SDK refuses
+// one it finds wrong, where every report sent it again, and tells it once;
+// the Settings don't say the Discord app is missing (#1151).
+func TestPhonePresenceRefusedWaits(t *testing.T) {
+	f := &fakePhoneDiscord{err: errors.New("the SDK refused the status")}
+	onPhoneWithDiscord(t, f)
+	now := time.Now()
+	phoneNow = func() time.Time { return now }
+	track := statusYouTube
+	p := &presence{}
+	for i := range 5 {
+		p.update(phoneDesktop(nil), NowPlaying{Track: &track, Playing: true, PositionMs: 60_000 + 1000*i})
+		waitPresence(t, p)
+	}
+	p.mu.Lock()
+	warned := p.warned
+	p.mu.Unlock()
+	if got := f.got(); !reflect.DeepEqual(got, []string{"set"}) || !warned || PhoneDiscordMissing() {
+		t.Errorf("five reports of a refused status called the module %q, warned %v, and tell the Discord app missing %v", got, warned, PhoneDiscordMissing())
+	}
+	now = now.Add(phoneDiscordRetry)
+	p.update(phoneDesktop(nil), NowPlaying{Track: &track, Playing: true, PositionMs: 70_000})
+	waitPresence(t, p)
+	if got := f.got(); !reflect.DeepEqual(got, []string{"set", "set"}) {
+		t.Errorf("a minute later, the module was called %q", got)
+	}
+}
+
 // TestPhonePresenceSpaced spaces the module's updates as Discord's older
 // Game SDK allowed: a burst of phoneBurst goes at once, the next waits for
 // its place, and one whose deadline comes first is quiet, for the next

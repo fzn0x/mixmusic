@@ -396,7 +396,9 @@ func (s *phoneStream) openDAC(d dacInfo) error {
 	case err != nil:
 		return s.dacs.fail(h, err)
 	}
-	l := s.dacs.mediaNow()
+	// Read again: Android may hold back its broadcast of a change from
+	// a paused app.
+	l := s.dacs.readMedia()
 	m.Media, s.gain = l.share, float32(l.gain)
 	s.dac, s.hold = ds, h
 	s.onDevice, s.declined, s.waiting = true, false, false

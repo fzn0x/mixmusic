@@ -183,6 +183,40 @@ func TestPhoneStreamDACMedia(t *testing.T) {
 	}
 }
 
+// TestPhoneStreamDACMediaFresh reads Android's media volume again as a
+// stream opens the driver, which Android may not have told while MixMusic
+// was paused.
+func TestPhoneStreamDACMediaFresh(t *testing.T) {
+	fastClock(t)
+	f := newFakePhone()
+	d := newFakeDAC(dacDescriptors(0x0200, alt24))
+	host := dacPhone{f, d.holder()}
+	var h heard
+	s, err := openPhone(host, h.tinyOptions(96000, 24), errPhoneInterrupted)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m := firstMode(t, &h); m.Media != 1 {
+		t.Fatalf("told %+v, want the media volume at its top", m)
+	}
+	stopBoth(f, d, s)
+	// Set with no broadcast.
+	d.mu.Lock()
+	d.media = mediaVolume{index: 5, max: 10, db: 20 * math.Log10(0.5), hasDB: true}
+	d.mu.Unlock()
+	h = heard{}
+	if s, err = openPhone(host, h.tinyOptions(96000, 24), errPhoneInterrupted); err != nil {
+		t.Fatal(err)
+	}
+	defer stopBoth(f, d, s)
+	firstMode(t, &h)
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if m := h.modes[0]; m.Media != 0.5 {
+		t.Errorf("told %+v first, want the media volume at its half, as it is now", m)
+	}
+}
+
 // TestPhoneStreamDACMediaGlides glides a change of Android's media volume
 // over a period, as the volume buttons set it from half to the top: the
 // samples of a steady render never jump by more than the glide's step.

@@ -311,16 +311,24 @@ MixMusic plays to it through its own driver (#1209): Java has no
 isochronous transfers, so Android's USB host asks the user to allow
 MixMusic to use the DAC, opens it and claims its audio interfaces, and
 the output sends the DAC's packets itself through Linux's usbfs, in plain
-Go. It reads the DAC's descriptors, picks the format and the rate as on
-Windows among its alt settings and its clock's rates, sets the clock, and
-sends 7 URBs of 4 ms, 224 packets at high speed, under the 256 a phone
-stalled at, all at once of silence first, then refilled from a ring of
-80 ms, from a thread of their own at a raised priority. Each packet
+Go. It plays DACs of USB Audio Class 2 and of Class 1, as cheap dongles
+and headsets often are, at high speed or at full speed. It reads the
+DAC's descriptors, picks the format and the rate as on Windows among its
+alt settings and, on Class 2, its clock's rates, or on Class 1 those each
+alt setting lists, with packets of 1,023 bytes at most at full speed, so
+24-bit stereo plays at 96 kHz at most there; it sets the clock, or on
+Class 1 the rate of the alt setting's endpoint once it's chosen, and
+sends 7 URBs of 4 ms, 224 packets at high speed or 28 at full speed,
+under the 256 a phone stalled at, all at once of silence first, then
+refilled from a ring of 80 ms, from a thread of their own at a raised
+priority. Each packet
 carries the frames of its share of the rate, its fraction carried to the
 next, or, for an asynchronous DAC, as many as its feedback endpoint asks
-for; one with no feedback endpoint plays at the nominal rate, as on
-Linux, unless a capture endpoint of the DAC may tell its rate, which the
-driver doesn't read yet: Android's mixer plays that one. The engine's
+for, in 10.14 or 16.16; one with no feedback endpoint plays at the
+nominal rate, as on Linux, where no alt setting that keeps the DAC's
+rate plays at that rate, unless the DAC tells its rate by what it
+records, as implicit feedback, which the driver doesn't read yet:
+Android's mixer plays that one, and the output says why. The engine's
 volume plays, times Android's media volume, which the volume buttons set
 and the output follows, gliding over 10 ms, so the sound is bit-perfect
 with both at full. Until the user answers, and where the driver can't

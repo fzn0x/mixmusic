@@ -337,13 +337,21 @@
   (`ErrUSBAsking`, `ErrUSBRefused`), after 2 seconds on Android 14 for
   Android to list it, as first plugged in or again (`settling`), and
   takes Android's bit-perfect path once Android lists one, while it
-  waits; reads its descriptors, speed and
+  waits; reads its descriptors, speed and, on USB Audio Class 2, its
   clock's `RANGE`, picks the alt setting, rate and samples as `choose`
-  does (`dacHold.choose`, with `usbaudio`'s `AltFor`, an asynchronous one
-  with no feedback endpoint at the nominal rate, but where a capture
-  endpoint may tell its rate, `toldByCapture`), says a DAC is in its
-  configuration of Class 3, or runs at super speed, and sets the clock in
-  alt setting 0. A failure lets the DAC go at once, and tries it again
+  does (`dacHold.choose`, with `usbaudio`'s `AltFor`, among the clock's
+  rates on Class 2 and those each alt setting lists on Class 1, packets of
+  1,023 bytes at most at full speed (`fitPackets`), and, at each rate, an
+  alt setting that keeps the DAC's rate, in any format, before an
+  asynchronous one with no feedback endpoint, which `AltFor` takes last,
+  played at the nominal rate (`unfed`)), says why where the DAC tells its
+  rate by implicit feedback, which the driver doesn't read yet and
+  Android's mixer plays (`ErrUSBImplicit`), says a DAC is in its
+  configuration of Class 3 (`Config.Class3`), or runs at super speed, and
+  sets the clock in alt setting 0 on Class 2, or on Class 1 the rate of
+  the alt setting's endpoint once it's chosen, 50 ms after, read back
+  where the DAC tells it (`setEndpointRate`). A failure lets the DAC go at
+  once, and tries it again
   three times, the last with shorter URBs (`fail`, `dacRetry`), counted
   from a stream that played well for 10 seconds (`proven`). `usbdac_stream.go` sends 7 URBs of 4
   ms, of silence first, then from a ring of what the stream packs, at the
@@ -451,9 +459,13 @@
   endpoint, its sync type and its feedback endpoint. `AltFor` finds the
   alt setting that plays a format at a rate, the rule `choose` in
   `internal/audio/output` is to try each by, in the order it tries formats
-  and rates on computers. It builds the control requests that
-  set and read the rate: UAC2's clock `CUR`, `RANGE` and `CLOCK_VALID` and
-  its clock selector, and UAC1's endpoint rate. `Packets` paces the frames
+  and rates on computers: an asynchronous one with no feedback endpoint
+  last, and none whose rate another endpoint may tell by implicit feedback
+  (`Alt.Implicit`). `Config.Class3` tells a configuration that has an
+  audio function of USB Audio Class 3, which it doesn't read. It builds
+  the control requests that set and read the rate: UAC2's clock `CUR`,
+  `RANGE` and `CLOCK_VALID` and its clock selector, and UAC1's endpoint
+  rate. `Packets` paces the frames
   of each isochronous packet, at the nominal rate with its fraction
   carried, or at the rate an asynchronous DAC asks for, which `Feedback`
   reads in 10.14 or 16.16, shifted as the device needs. `Volumes` finds
@@ -469,8 +481,8 @@
   quietest. Its tests read
   published `lsusb -v` outputs of four devices, in `testdata`, back into
   their descriptors. `internal/audio/output`'s driver plays through the
-  usbfs transport (`usbdac.go`); the volume bar on the DAC's own volume
-  and UAC1 playback come next.
+  usbfs transport (`usbdac.go`), of UAC1 and UAC2; the volume bar on the
+  DAC's own volume comes next.
 - **The A-B loop** (#921, `internal/audio/abloop.go`) repeats a part of the
   track that plays. `Engine.SetLoop(from, to)` seeks the active deck to A
   and gives it the decoder's loop that loop mixes use (`loop.go`): the

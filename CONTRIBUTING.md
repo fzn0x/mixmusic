@@ -289,7 +289,8 @@ don't edit CHANGELOG.md itself, so they never conflict over it;
    two, then a banner, then a short summary in plain words, with no issue
    numbers, as [.github/releases/README.md](.github/releases/README.md)
    tells.
-3. Set `version` in package.json to `x.y.z`, and commit them as
+3. Set `version` in package.json to `x.y.z`, write what's new on Android
+   for [the store listing](#the-store-listing), and commit them as
    `chore: release vx.y.z`.
 4. Tag the commit and push it with the tag:
 
@@ -356,6 +357,27 @@ signed with the key whose public half is `updates.publicKey` in
 [mygo.config.ts](mygo.config.ts); the secret half is the repository's
 `MYGO_UPDATER_PRIVATE_KEY` secret, which the workflow signs with. Without it, the
 release has no update files and apps stay on the version they have.
+
+### The store listing
+
+[fastlane/metadata/android](fastlane/metadata/android) holds what F-Droid's
+apps show of MixMusic, a folder for each language, in the layout
+[F-Droid reads](https://f-droid.org/docs/All_About_Descriptions_Graphics_and_Screenshots/):
+
+- `title.txt`, `short_description.txt` and `full_description.txt`, of 50, 80
+  and 4,000 characters at most. The description takes a little HTML, such as
+  `<b>`, and no links. It says only what MixMusic does on a phone.
+- `changelogs/<versionCode>.txt`, what's new on Android in a version, in 500
+  characters at most. The versionCode is the version's major × 10000 +
+  minor × 100 + patch: 514 for 0.5.14. Each release adds the English one; a
+  language without its own shows that.
+- `images/icon.png`, which `go run ./tools/phoneicons` draws, and the
+  screenshots, `images/phoneScreenshots/1.png` to `9.png`, PNG or JPEG:
+  F-Droid takes no WebP.
+
+A README in another language comes with a listing in it. F-Droid cuts what is
+too long and skips a file it doesn't know, without a word, so
+`go run ./tools/storelisting` checks all this, and so does CI.
 
 ### Signing and Homebrew
 
@@ -782,7 +804,7 @@ current. A pull request
 that changes the README needn't change them: say in it which sections
 changed, so that a translator can follow. Corrections and new languages are
 welcome, as `README.<language code>.md` with a link in each README's
-language line.
+language line, and [a store listing](#the-store-listing) in the language.
 
 ## Flathub
 

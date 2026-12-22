@@ -834,6 +834,12 @@ func (s *shell) trackMenu(m *ui.Menu, t media.Track) { s.trackMenuAt(m, t, -1) }
 // of another track when queued is -1: in the queue, Play plays that entry,
 // and the entry can be taken out, but the current one.
 func (s *shell) trackMenuAt(m *ui.Menu, t media.Track, queued int) {
+	s.trackMenuOf(m, t, queued, false)
+}
+
+// trackMenuOf is trackMenuAt, with suggested set for a song of Picked for
+// you: it can be hidden from suggestions (suggestions.go).
+func (s *shell) trackMenuOf(m *ui.Menu, t media.Track, queued int, suggested bool) {
 	if t.Source == media.SourceRadio {
 		s.radioTrackMenu(m, t, queued)
 		return
@@ -889,7 +895,7 @@ func (s *shell) trackMenuAt(m *ui.Menu, t media.Track, queued int) {
 	}
 	s.blockArtistMenu(m, t)
 	// A song autoplay added, or a shelf suggested, can be kept out of both.
-	if s.suggestedSong || queued >= 0 && queued < len(s.st.Queue) && s.st.Queue[queued].Radio {
+	if suggested || queued >= 0 && queued < len(s.st.Queue) && s.st.Queue[queued].Radio {
 		s.hideSuggestionItem(m, t)
 	}
 	s.librarySongItem(m, t)

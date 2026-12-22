@@ -106,14 +106,10 @@ func (s *shell) rowQueueButton(c *ui.Context, key string, t media.Track, slot, r
 }
 
 // songTileButtons are the buttons that rise beside the play circle of the
-// tile of the song s.songTile, keyed key, as the circle rises (rise), or
-// while the keyboard's focus in the tile shows its ring: Add to queue and
-// Play next. A click on either neither opens the tile nor plays it.
-func (s *shell) songTileButtons(c *ui.Context, tile ui.Element, key string, rise float32) {
-	t := s.songTile
-	if t == nil {
-		return
-	}
+// tile of the song t, keyed key, as the circle rises (rise), or while the
+// keyboard's focus in the tile shows its ring: Add to queue and Play next.
+// A click on either neither opens the tile nor plays it.
+func (s *shell) songTileButtons(c *ui.Context, tile ui.Element, key string, t media.Track, rise float32) {
 	// The focus Tab gives the tile, then its buttons, keeps them; the one a
 	// click leaves shows no ring, and they go with the pointer.
 	ring := ui.Local(tile, "queue-ring", func() bool { return false })
@@ -134,10 +130,10 @@ func (s *shell) songTileButtons(c *ui.Context, tile ui.Element, key string, rise
 		add := s.tileButton(c, key+"-queue", "queueAdd", locales.QueueButtonAdd(t.Title))
 		next := s.tileButton(c, key+"-next", "queueNext", locales.QueueButtonPlayNext(t.Title))
 		if add.Clicked() {
-			s.queueTrack(*t)
+			s.queueTrack(t)
 		}
 		if next.Clicked() {
-			s.playNextTrack(*t)
+			s.playNextTrack(t)
 		}
 		*ring = *ring || add.FocusVisible() || next.FocusVisible()
 	})

@@ -1165,6 +1165,11 @@
     "where": "#download p"
   },
   {
+    "text": "Get it on Obtainium",
+    "kind": "text",
+    "where": "#download img @alt"
+  },
+  {
     "text": "iPhone and iPad",
     "kind": "text",
     "where": "#download h3"

@@ -183,18 +183,23 @@ func asioLine(info app.TrackInfo) bool {
 
 // exclusiveChanges lists what changes the samples of the track l plays on
 // a device the player has to itself, as m: the engine converting its rate,
-// MixMusic's volume below full where the device plays none, a mix down of
-// its channels, and samples the device's can't hold. None, and it reaches
-// the device bit-perfect: the effects are set aside, and one track sounds
-// at a time.
+// MixMusic's volume below full where the device plays none, or, through
+// MixMusic's own driver of USB DACs (#1209), MixMusic's volume times
+// Android's media volume, either below full, a mix down of its channels,
+// and samples the device's can't hold. None, and it reaches the device
+// bit-perfect: the effects are set aside, and one track sounds at a time.
 func exclusiveChanges(l audio.Loaded, m output.Mode) []string {
 	var out []string
 	f := l.Format
 	if f.SampleRate > 0 && f.SampleRate != m.Rate {
 		out = append(out, locales.TrackInfoConvertedTo(kilohertz(m.Rate)))
 	}
-	if !m.DeviceVolume && l.Gain != 1 {
-		out = append(out, locales.TrackInfoVolumeAt(strconv.Itoa(int(math.Round(l.Volume*100)))))
+	volume, below := l.Volume, l.Gain != 1
+	if m.USB > 0 {
+		volume, below = volume*m.Media, below || m.Media < 1
+	}
+	if !m.DeviceVolume && below {
+		out = append(out, locales.TrackInfoVolumeAt(strconv.Itoa(int(math.Round(volume*100)))))
 	}
 	if f.Channels > m.Channels {
 		out = append(out, locales.TrackInfoMixedDown())

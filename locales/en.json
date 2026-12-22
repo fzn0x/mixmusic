@@ -7549,9 +7549,9 @@
       }
     }
   },
-  "exclusiveAskBodyPhone": "While MixMusic plays, the sound goes to {device} as it is, and other apps' sounds may go silent on it. Where Android sends it as it is, MixMusic's volume stays at full: the device's volume buttons set {device}'s own volume, and a DAC without one plays at full volume, so turn it down on the DAC first. Elsewhere MixMusic plays to {device} through its own driver, once you allow it to when Android asks: there MixMusic's volume sets how loud it plays, and the volume buttons don't, so turn MixMusic's volume down first. The equalizer, Volume levelling, Even loudness, the speed, the sound mood and Crossfade are set aside, so the sound reaches the device as it is.",
+  "exclusiveAskBodyPhone": "While MixMusic plays, the sound goes to {device} as it is, and other apps' sounds may go silent on it. Where Android sends it as it is, MixMusic's volume stays at full: the device's volume buttons set {device}'s own volume, and a DAC without one plays at full volume, so turn it down on the DAC first. Elsewhere MixMusic plays to {device} through its own driver, once you allow it to when Android asks: there it plays at MixMusic's volume times the media volume, which the volume buttons set, and it's bit-perfect with both at full. The equalizer, Volume levelling, Even loudness, the speed, the sound mood and Crossfade are set aside, so the sound reaches the device as it is.",
   "@exclusiveAskBodyPhone": {
-    "description": "Message of the dialog that asks before Exclusive mode turns on, on an Android phone or tablet, for a USB DAC. Android sends the sound to the DAC as it is where it has a bit-perfect format for it; elsewhere MixMusic plays to the DAC through its own driver, after Android's dialog asks the user to allow it. Keep the settings' names as your language's settings call them.",
+    "description": "Message of the dialog that asks before Exclusive mode turns on, on an Android phone, tablet or TV, for a USB DAC. Android sends the sound to the DAC as it is where it has a bit-perfect format for it; elsewhere MixMusic plays to the DAC through its own driver, after Android's dialog asks the user to allow it, at MixMusic's own volume times Android's media volume, which the device's volume buttons set. Keep the settings' names as your language's settings call them, and say the media volume as Android's volume panel does.",
     "placeholders": {
       "device": {
         "type": "String",
@@ -7601,9 +7601,9 @@
   "@exclusiveDescriptionLinux": {
     "description": "Description of the Exclusive mode switch in Settings › Playback › Sound, on Linux, where only a sound card's raw device can be had alone."
   },
-  "exclusiveDescriptionPhone": "Plays to the USB DAC chosen above bit-perfect, and sets the effects aside. Where Android sends the sound as it is, a DAC without a volume of its own plays at full volume. Elsewhere MixMusic plays to the DAC through its own driver, at MixMusic's volume.",
+  "exclusiveDescriptionPhone": "Plays to the USB DAC chosen above bit-perfect, and sets the effects aside. Where Android sends the sound as it is, a DAC without a volume of its own plays at full volume. Elsewhere MixMusic plays to the DAC through its own driver, at MixMusic's volume times the media volume, and bit-perfect with both at full.",
   "@exclusiveDescriptionPhone": {
-    "description": "Description of the Exclusive mode switch in Settings › Playback › Sound on an Android phone or tablet, while it's off or hasn't played yet. Android sends the sound to the DAC as it is where it has a bit-perfect format for it; elsewhere MixMusic plays to the DAC through its own driver."
+    "description": "Description of the Exclusive mode switch in Settings › Playback › Sound on an Android phone, tablet or TV, while it's off or hasn't played yet. Android sends the sound to the DAC as it is where it has a bit-perfect format for it; elsewhere MixMusic plays to the DAC through its own driver, at MixMusic's own volume times Android's media volume. Say the media volume as Android's volume panel does."
   },
   "exclusiveFailed": "{device} couldn't be had alone ({error}), so MixMusic plays through the system's mixer.",
   "@exclusiveFailed": {
@@ -7749,7 +7749,7 @@
   },
   "exclusiveUsbAsking": "Android asks you to allow MixMusic to use {device}. Until you do, MixMusic plays through Android's mixer.",
   "@exclusiveUsbAsking": {
-    "description": "Under the Exclusive mode switch, in the speaker button's menu and in Track info, on an Android phone or tablet, while Android's own dialog asks the user to allow MixMusic to use the USB DAC, which MixMusic then plays to through its own driver.",
+    "description": "Under the Exclusive mode switch and in Track info, on an Android phone, tablet or TV, while Android's own dialog asks the user to allow MixMusic to use the USB DAC, which MixMusic then plays to through its own driver.",
     "placeholders": {
       "device": {
         "type": "String",
@@ -7759,7 +7759,7 @@
   },
   "exclusiveUsbRefused": "MixMusic wasn't allowed to use {device}, so it plays through Android's mixer. Plug the DAC in again to be asked again.",
   "@exclusiveUsbRefused": {
-    "description": "Under the Exclusive mode switch, in the speaker button's menu and in Track info, on an Android phone or tablet, when the user didn't allow MixMusic to use the USB DAC in Android's dialog. Android asks again once the DAC is plugged in again.",
+    "description": "Under the Exclusive mode switch and in Track info, on an Android phone, tablet or TV, when the user didn't allow MixMusic to use the USB DAC in Android's dialog. Android asks again once the DAC is plugged in again.",
     "placeholders": {
       "device": {
         "type": "String",
@@ -20334,7 +20334,7 @@
   },
   "trackInfoBitPerfectFullVolume": "bit-perfect at full volume",
   "@trackInfoBitPerfectFullVolume": {
-    "description": "The {how} of Track info's Output device row while MixMusic plays to a USB DAC through its own driver, at MixMusic's volume, and nothing changes the track's samples: the volume is at full, and below full the sound is no longer bit-perfect. Lowercase."
+    "description": "The {how} of Track info's Output device row while MixMusic plays to a USB DAC through its own driver, at MixMusic's volume times Android's media volume, and nothing changes the track's samples: both are at full, and with either below full the sound is no longer bit-perfect. Lowercase."
   },
   "trackInfoBitrate": "Bitrate",
   "trackInfoBitrateAverage": "About {kbps, number, ::group-off} kbit/s, on average",
@@ -21406,7 +21406,7 @@
   "updatesWhatsNew": "what's new",
   "usbTrackInfo": "{device} alone through USB Audio Class {version}, at {format}: {how}",
   "@usbTrackInfo": {
-    "description": "On an Android phone or tablet, Track info's Output device row while MixMusic plays to a USB DAC through its own driver, as trackInfoOutputAlone is for a device it has to itself. {device} is the DAC's name; {version} is the version of the USB Audio Class, as \"2\"; {format} is as \"96 kHz, 24-bit\"; {how} is \"bit-perfect at full volume\", or a list of what changes the sound, as \"volume at 80%\". Keep USB Audio Class as it is.",
+    "description": "On an Android phone, tablet or TV, Track info's Output device row while MixMusic plays to a USB DAC through its own driver, as trackInfoOutputAlone is for a device it has to itself. {device} is the DAC's name; {version} is the version of the USB Audio Class, as \"2\"; {format} is as \"96 kHz, 24-bit\"; {how} is \"bit-perfect at full volume\", or a list of what changes the sound, as \"volume at 80%\". Keep USB Audio Class as it is.",
     "placeholders": {
       "device": {
         "type": "String",

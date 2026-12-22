@@ -149,6 +149,23 @@ func TestReapWaitsForClose(t *testing.T) {
 		t.Fatalf("Reap returned %v while Close still drained its transfer", r.err)
 	default:
 	}
+	// TryReap doesn't wait for Close: nothing for it yet.
+	tried := make(chan error, 1)
+	go func() {
+		got, err := d.TryReap()
+		if got != nil {
+			err = errors.New("a transfer Close drains")
+		}
+		tried <- err
+	}()
+	select {
+	case err := <-tried:
+		if err != nil {
+			t.Errorf("TryReap while Close drains: %v; want nil, nil", err)
+		}
+	case <-time.After(time.Second):
+		t.Error("TryReap waited for Close")
+	}
 	f.finish(nil)
 	select {
 	case err := <-closed:

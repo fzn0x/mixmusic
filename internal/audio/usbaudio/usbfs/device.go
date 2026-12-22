@@ -277,7 +277,8 @@ func (d *Device) Submit(t *Transfer) error {
 func (d *Device) Reap() (*Transfer, error) { return d.reap(true) }
 
 // TryReap returns a transfer that has completed, as Reap does, or nil
-// and no error while none has.
+// and no error while none has, or while Close reaps: it never waits, and
+// returns ErrClosed once Close has returned.
 func (d *Device) TryReap() (*Transfer, error) { return d.reap(false) }
 
 func (d *Device) reap(wait bool) (*Transfer, error) {
@@ -287,7 +288,11 @@ func (d *Device) reap(wait bool) (*Transfer, error) {
 		d.mu.Lock()
 		closing := d.closing
 		d.mu.Unlock()
-		if closing {
+		switch {
+		case closing && !wait:
+			// Close reaps: nothing for TryReap yet, which doesn't wait.
+			return nil, nil
+		case closing:
 			// Close holds the token, or waits for it, to reap what is
 			// left into the caller's transfers: wait until it has
 			// returned.

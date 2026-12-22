@@ -1594,6 +1594,7 @@
   "exclusiveServerTrackRate": "{server} deler {device} med andre apper, så MixMusic kan ikke ha den alene, men spiller kortet sitt med sporets {rate}. For å ha et kort alene, velg en av hw:-enhetene under Utgangsenhet.",
   "exclusiveTitle": "Eksklusiv modus",
   "exclusiveUsbAsking": "Android ber deg tillate at MixMusic bruker {device}. Inntil du gjør det, spiller MixMusic gjennom Androids mikser.",
+  "exclusiveUsbImplicit": "{device} oppgir avspillingshastigheten sin bare gjennom det den tar opp, noe MixMusics egen driver ennå ikke kan følge, så MixMusic spiller gjennom Androids mikser.",
   "exclusiveUsbRefused": "MixMusic fikk ikke lov til å bruke {device}, så den spiller gjennom Androids mikser. Koble til DAC-en på nytt for å bli spurt igjen.",
   "explicitBadge": "e",
   "explicitHideDesc": "Låter, album og videoer merket som eksplisitte vises ikke i søk, på Hjem, på artistsider eller i radioer, og spilles aldri. Spillelistene dine, likte låter, biblioteket og køen viser dem nedtonet.",

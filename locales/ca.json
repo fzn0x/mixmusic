@@ -1594,6 +1594,7 @@
   "exclusiveServerTrackRate": "{server} comparteix {device} amb altres aplicacions, així que MixMusic no el pot tenir en exclusiva, però reprodueix la seva targeta als {rate} de la pista. Per tenir una targeta en exclusiva, tria un dels seus dispositius hw: a Dispositiu de sortida.",
   "exclusiveTitle": "Mode exclusiu",
   "exclusiveUsbAsking": "Android et demana que permetis a MixMusic fer servir {device}. Fins que ho permetis, MixMusic reprodueix pel mesclador d’Android.",
+  "exclusiveUsbImplicit": "{device} només indica la seva freqüència de reproducció a través del que enregistra, cosa que el controlador propi de MixMusic encara no pot seguir, així que MixMusic reprodueix pel mesclador d’Android.",
   "exclusiveUsbRefused": "MixMusic no ha tingut permís per fer servir {device}, així que reprodueix pel mesclador d’Android. Torna a connectar el DAC perquè t’ho torni a preguntar.",
   "explicitBadge": "e",
   "explicitHideDesc": "Les cançons, els àlbums i els vídeos marcats com a explícits no es mostren a la cerca, a l’inici, a les pàgines dels artistes ni a les ràdios, i no es reprodueixen mai. Les teves llistes de reproducció, les cançons que t’agraden, la biblioteca i la cua els mostren atenuats.",

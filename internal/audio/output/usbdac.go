@@ -53,6 +53,12 @@ var (
 	// USB DAC through MixMusic's own driver: the user didn't allow MixMusic
 	// to use it, since it was plugged in. It plays through Android.
 	ErrUSBRefused = errors.New("output: the user didn't allow MixMusic to use the USB device")
+	// ErrUSBImplicit is why an Exclusive stream on Android doesn't play to
+	// a USB DAC through MixMusic's own driver: the DAC keeps its own clock
+	// and tells its rate only by the frames of each packet it records, as
+	// implicit feedback, which the driver doesn't read yet. It plays
+	// through Android, until the DAC is plugged in again.
+	ErrUSBImplicit = errors.New("output: the USB device tells its rate by implicit feedback, which MixMusic's driver doesn't read yet")
 )
 
 // usbBus is the transport of a DAC: usbfs's ioctls on its file
@@ -582,7 +588,8 @@ func (h *dacHolder) fail(x *dacHold, err error) error {
 func (h *dacHolder) failKey(key string, err error) error {
 	n := h.tries[key]
 	h.tries[key] = n + 1
-	if n >= len(retryWaits) || errors.Is(err, ErrExclusiveFormat) || errors.Is(err, errDACClass) || errors.Is(err, errDACSpeed) {
+	if n >= len(retryWaits) || errors.Is(err, ErrExclusiveFormat) || errors.Is(err, ErrUSBImplicit) || errors.Is(err, errDACClass) ||
+		errors.Is(err, errDACSpeed) {
 		id, _, _ := strings.Cut(key, "\x00")
 		dacLog("plays to %s no more until it's plugged in again: %v", id, err)
 		delete(h.retry, key)
@@ -866,9 +873,10 @@ type dacChoice struct {
 // DAC's own, by its feedback or as the DAC follows the host, wins in any
 // of the formats over an asynchronous one with no feedback endpoint, which
 // AltFor takes last, played at the nominal rate (unfed), as 24 bits in 3
-// bytes with feedback over 24 in 4 without. It returns ErrExclusiveFormat
-// where the DAC takes none, and an error where it is in its configuration
-// of Class 3.
+// bytes with feedback over 24 in 4 without. Where the DAC takes none, it
+// returns ErrUSBImplicit for a DAC whose alt settings tell their rate by
+// implicit feedback, which AltFor never takes, else ErrExclusiveFormat;
+// and an error where it is in its configuration of Class 3.
 func (x *dacHold) choose(rate, bits int) (dacChoice, error) {
 	if x.speed != usbaudio.FullSpeed && x.speed != usbaudio.HighSpeed {
 		return dacChoice{}, fmt.Errorf("%w: it runs at %v", errDACSpeed, usbfs.Speed(x.speed))
@@ -917,6 +925,13 @@ func (x *dacHold) choose(rate, bits int) (dacChoice, error) {
 						return dacChoice{fn: p.fn, stream: p.st, alt: a, format: f, rate: r, src: p.src, sel: p.sel, pin: p.pin}, nil
 					}
 				}
+			}
+		}
+	}
+	for _, fn := range fns {
+		for _, st := range fn.Playback() {
+			if slices.ContainsFunc(st.Alts, func(a usbaudio.Alt) bool { return a.Implicit }) {
+				return dacChoice{}, ErrUSBImplicit
 			}
 		}
 	}

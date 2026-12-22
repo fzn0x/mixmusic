@@ -1594,6 +1594,7 @@
   "exclusiveServerTrackRate": "{server} dalijasi {device} su kitomis programomis, todėl MixMusic negali naudoti jo išskirtinai, bet groja savo plokštę takelio {rate} dažniu. Norėdami naudoti plokštę išskirtinai, skiltyje Išvesties įrenginys pasirinkite vieną iš jos hw: įrenginių.",
   "exclusiveTitle": "Išskirtinis režimas",
   "exclusiveUsbAsking": "Android prašo leisti MixMusic naudoti įrenginį {device}. Kol neleisite, MixMusic groja per Android maišytuvą.",
+  "exclusiveUsbImplicit": "{device} savo grojimo spartą praneša tik per tai, ką įrašo, o MixMusic nuosava tvarkyklė to dar negali sekti, todėl MixMusic groja per Android maišytuvą.",
   "exclusiveUsbRefused": "MixMusic nebuvo leista naudoti įrenginio {device}, todėl jis groja per Android maišytuvą. Prijunkite DAC iš naujo, kad būtų paklausta dar kartą.",
   "explicitBadge": "N",
   "explicitHideDesc": "Dainos, albumai ir vaizdo įrašai, pažymėti kaip necenzūriniai, nerodomi paieškoje, pradžioje, atlikėjų puslapiuose ar radijuose ir niekada negroja. Jūsų grojaraščiuose, pamėgtose dainose, bibliotekoje ir eilėje jie rodomi pritemdyti.",

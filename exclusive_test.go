@@ -127,6 +127,7 @@ func TestExclusiveWhy(t *testing.T) {
 		// or the user didn't (#1209).
 		{output.ErrUSBAsking, 44100, locales.ExclusiveUsbAsking("DAC")},
 		{fmt.Errorf("%w: USB_REFUSED", output.ErrUSBRefused), 44100, locales.ExclusiveUsbRefused("DAC")},
+		{output.ErrUSBImplicit, 44100, locales.ExclusiveUsbImplicit("DAC")},
 	} {
 		if got := exclusiveWhy("DAC", c.err, c.asked); got != c.want {
 			t.Errorf("%v at %d Hz: %q, want %q", c.err, c.asked, got, c.want)

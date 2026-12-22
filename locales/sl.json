@@ -1594,6 +1594,7 @@
   "exclusiveServerTrackRate": "{server} napravo {device} deli z drugimi aplikacijami, zato je MixMusic ne more uporabljati ekskluzivno, vendar predvaja na svoji kartici pri frekvenci skladbe, {rate}. Če želite kartico uporabljati ekskluzivno, pod Izhodna naprava izberite eno od njenih naprav hw:.",
   "exclusiveTitle": "Ekskluzivni način",
   "exclusiveUsbAsking": "Android vas prosi, da MixMusic dovolite uporabo naprave {device}. Dokler tega ne storite, MixMusic predvaja prek mešalnika sistema Android.",
+  "exclusiveUsbImplicit": "{device} sporoča svojo hitrost predvajanja le prek tega, kar snema, temu pa lastni gonilnik MixMusic še ne zna slediti, zato MixMusic predvaja prek mešalnika sistema Android.",
   "exclusiveUsbRefused": "MixMusic ni dobil dovoljenja za uporabo naprave {device}, zato predvaja prek mešalnika sistema Android. Znova priključite DAC, da vas Android znova vpraša.",
   "explicitBadge": "e",
   "explicitHideDesc": "Pesmi, albumi in videoposnetki, označeni kot eksplicitni, se ne prikažejo v iskanju, na domači strani, na straneh izvajalcev ali v radiih in se nikoli ne predvajajo. Vaši seznami predvajanja, všečkane pesmi, knjižnica in čakalna vrsta jih prikažejo zatemnjene.",

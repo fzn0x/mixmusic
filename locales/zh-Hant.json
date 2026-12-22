@@ -1594,6 +1594,7 @@
   "exclusiveServerTrackRate": "{server} 與其他應用程式共用 {device}，因此 MixMusic 無法獨佔它，但會以曲目的 {rate} 播放其音效卡。若要獨佔某張音效卡，請在「輸出裝置」中選擇它的某個 hw: 裝置。",
   "exclusiveTitle": "獨佔模式",
   "exclusiveUsbAsking": "Android 正在請你允許 MixMusic 使用 {device}。在你允許之前，MixMusic 透過 Android 混音器播放。",
+  "exclusiveUsbImplicit": "{device} 只透過其錄音來告知播放速率，MixMusic 自己的驅動程式目前還無法跟隨，因此透過 Android 混音器播放。",
   "exclusiveUsbRefused": "MixMusic 未獲允許使用 {device}，因此透過 Android 混音器播放。重新插入 DAC 後，Android 會再次詢問。",
   "explicitBadge": "E",
   "explicitHideDesc": "標示為限制級的歌曲、專輯和影片，不會顯示在搜尋、首頁、藝人頁面或電台中，也永遠不會播放。你的播放清單、喜歡的歌曲、音樂庫和佇列會以暗色列出它們。",

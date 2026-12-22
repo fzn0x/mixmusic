@@ -1594,6 +1594,7 @@
   "exclusiveServerTrackRate": "{server} sdílí {device} s dalšími aplikacemi, takže ho MixMusic nemůže mít výhradně, ale hraje na jeho zvukové kartě při {rate} skladby. Chcete-li mít zvukovou kartu výhradně, vyberte v nastavení Výstupní zařízení jedno z jejích zařízení hw:.",
   "exclusiveTitle": "Výhradní režim",
   "exclusiveUsbAsking": "Android se vás ptá, zda povolíte MixMusic používat zařízení {device}. Dokud to nepovolíte, MixMusic hraje přes směšovač systému Android.",
+  "exclusiveUsbImplicit": "{device} sděluje svou rychlost přehrávání jen tím, co nahrává, a to vlastní ovladač MixMusic zatím neumí sledovat, takže MixMusic hraje přes směšovač systému Android.",
   "exclusiveUsbRefused": "MixMusic nemá povoleno používat zařízení {device}, takže hraje přes směšovač systému Android. Pokud se má Android zeptat znovu, připojte DAC znovu.",
   "explicitBadge": "E",
   "explicitHideDesc": "Skladby, alba a videa označená jako explicitní se nezobrazují ve vyhledávání, na domovské stránce, na stránkách interpretů ani v rádiích a nikdy se nepřehrají. Vaše playlisty, oblíbené skladby, knihovna a fronta je uvádějí zeslabené.",

@@ -40,9 +40,13 @@ type altSpec struct {
 	// interval is the data endpoint's bInterval, 1 where 0.
 	interval int
 	// On Class 1 alone: rates are the rates it lists, those of dacRates
-	// where nil; noRateControl leaves out its endpoint's rate control.
+	// where nil; noRateControl leaves out its endpoint's rate control; and
+	// recording adds an asynchronous IN endpoint 0x82 beside the data
+	// endpoint of an asynchronous alt setting with no feedback, which may
+	// tell its rate by implicit feedback.
 	rates         []uint32
 	noRateControl bool
+	recording     bool
 }
 
 // dacDescriptors returns the descriptors of a DAC of USB Audio Class 2,
@@ -159,6 +163,9 @@ func v1Descriptors(bcdUSB uint16, alts ...altSpec) []byte {
 				eps, synch = 1, 0
 			}
 		}
+		if a.recording {
+			eps++
+		}
 		rates := a.rates
 		if rates == nil {
 			for _, r := range dacRates {
@@ -182,6 +189,9 @@ func v1Descriptors(bcdUSB uint16, alts ...altSpec) []byte {
 		)
 		if synch != 0 {
 			body = append(body, []byte{9, 5, 0x81, 0x01, 3, 0, 1, 5, 0})
+		}
+		if a.recording {
+			body = append(body, []byte{9, 5, 0x82, 0x05, 0xC0, 0, 1, 0, 0})
 		}
 	}
 	total := 9

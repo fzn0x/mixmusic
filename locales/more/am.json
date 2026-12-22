@@ -1594,6 +1594,7 @@
   "exclusiveServerTrackRate": "{server} {device}ን ከሌሎች መተግበሪያዎች ጋር ይጋራል፣ ስለዚህ MixMusic በብቸኝነት መያዝ አይችልም፣ ነገር ግን ካርዱን በትራኩ {rate} ያጫውታል። ካርድን በብቸኝነት ለመያዝ በ“የውጤት መሣሪያ” ውስጥ ከhw: መሣሪያዎቹ አንዱን ይምረጡ።",
   "exclusiveTitle": "ብቸኛ ሁነታ",
   "exclusiveUsbAsking": "Android MixMusic {device}ን እንዲጠቀም እንዲፈቅዱ ይጠይቅዎታል። እስኪፈቅዱ ድረስ MixMusic በAndroid ማቀላቀያ በኩል ያጫውታል።",
+  "exclusiveUsbImplicit": "{device} የማጫወቻ ፍጥነቱን የሚያሳውቀው በሚቀዳው በኩል ብቻ ነው፣ ይህንንም የMixMusic የራሱ ሾፌር ገና መከተል አይችልም፣ ስለዚህ MixMusic በAndroid ማቀላቀያ በኩል ያጫውታል።",
   "exclusiveUsbRefused": "MixMusic {device}ን እንዲጠቀም አልተፈቀደለትም፣ ስለዚህ በAndroid ማቀላቀያ በኩል ያጫውታል። እንደገና እንዲጠየቁ DACን እንደገና ይሰኩት።",
   "explicitBadge": "ጸ",
   "explicitHideDesc": "ጸያፍ ተብለው ምልክት የተደረገባቸው ዘፈኖች፣ አልበሞችና ቪዲዮዎች በፍለጋ፣ በመነሻ፣ በአርቲስቶች ገጾች ወይም በራዲዮዎች ውስጥ አይታዩም፣ ከቶም አይጫወቱም። ፕሌይሊስቶችዎ፣ የወደዷቸው ዘፈኖች፣ ቤተ-መጻሕፍትዎና ወረፋዎ (ሰልፍዎ) ደብዝዘው ይዘረዝሯቸዋል።",

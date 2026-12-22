@@ -879,3 +879,44 @@ func TestPhoneStreamLetsDACGo(t *testing.T) {
 		}
 	})
 }
+
+// TestPhoneStreamDACImplicit plays through Android, and tells why, to a DAC
+// that tells its rate by implicit feedback, which the driver doesn't read
+// yet: of Class 2, by its capture interface's endpoint of that usage; of
+// Class 1, by an IN endpoint of its alt setting. The driver lets the DAC
+// go at once, and tries no more.
+func TestPhoneStreamDACImplicit(t *testing.T) {
+	fastClock(t)
+	async := alt16
+	async.async, async.noFeedback = true, true
+	recording := v1alt16
+	recording.async, recording.noFeedback, recording.recording = true, true, true
+	for _, c := range []struct {
+		name string
+		desc []byte
+	}{
+		{"Class 2", dacWithCapture(0x0200, 0x25, async)},
+		{"Class 1", v1Descriptors(0x0110, recording)},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			f := newFakePhone()
+			d := newFakeDAC(c.desc)
+			var h heard
+			s, err := openPhone(dacPhone{f, d.holder()}, h.tinyOptions(48000, 16), errPhoneInterrupted)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer stopBoth(f, d, s)
+			if m := firstMode(t, &h); m.Exclusive || !errors.Is(m.Shared, ErrUSBImplicit) || m.Rate != 48000 {
+				t.Errorf("told %+v, want shared at 48000 Hz, as the DAC tells its rate by implicit feedback", m)
+			}
+			stop := make(chan struct{})
+			playBoth(f, d, stop)
+			f.checked(t)
+			close(stop)
+			if _, opens, closes := d.counts(); opens != 1 || closes != 1 {
+				t.Errorf("opened the DAC %d times, closed %d; want once each", opens, closes)
+			}
+		})
+	}
+}

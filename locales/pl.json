@@ -1594,6 +1594,7 @@
   "exclusiveServerTrackRate": "{server} współdzieli urządzenie {device} z innymi aplikacjami, więc MixMusic nie może używać go na wyłączność, ale gra na swojej karcie z częstotliwością utworu, czyli {rate}. Aby używać karty na wyłączność, wybierz jedno z jej urządzeń hw: w sekcji „Urządzenie wyjściowe”.",
   "exclusiveTitle": "Tryb wyłączny",
   "exclusiveUsbAsking": "Android prosi o zezwolenie MixMusic na używanie urządzenia {device}. Dopóki na to nie pozwolisz, MixMusic gra przez mikser systemu Android.",
+  "exclusiveUsbImplicit": "{device} podaje swoją częstotliwość odtwarzania tylko przez to, co nagrywa, a tego własny sterownik MixMusic jeszcze nie potrafi śledzić, więc MixMusic gra przez mikser systemu Android.",
   "exclusiveUsbRefused": "MixMusic nie otrzymał zezwolenia na używanie urządzenia {device}, więc gra przez mikser systemu Android. Podłącz DAC ponownie, aby Android zapytał jeszcze raz.",
   "explicitBadge": "E",
   "explicitHideDesc": "Piosenki, albumy i filmy oznaczone jako dla dorosłych nie pokazują się w wyszukiwaniu, na stronie głównej, na stronach wykonawców ani w radiach i nigdy nie są odtwarzane. Twoje playlisty, polubione piosenki, biblioteka i kolejka pokazują je przyciemnione.",

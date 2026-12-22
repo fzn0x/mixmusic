@@ -1594,6 +1594,7 @@
   "exclusiveServerTrackRate": "{server} koplieto ierīci {device} ar citām lietotnēm, tāpēc MixMusic nevar to izmantot ekskluzīvi, bet atskaņo savu karti ar ieraksta {rate}. Lai karti izmantotu ekskluzīvi, sadaļā Izvades ierīce izvēlies kādu no tās hw: ierīcēm.",
   "exclusiveTitle": "Ekskluzīvais režīms",
   "exclusiveUsbAsking": "Android lūdz tev atļaut MixMusic izmantot ierīci {device}. Kamēr to neatļauj, MixMusic atskaņo caur Android mikseri.",
+  "exclusiveUsbImplicit": "{device} paziņo savu atskaņošanas ātrumu tikai caur to, ko ieraksta, bet MixMusic paša draiveris to vēl nespēj izsekot, tāpēc MixMusic atskaņo caur Android mikseri.",
   "exclusiveUsbRefused": "MixMusic netika atļauts izmantot ierīci {device}, tāpēc tā atskaņo caur Android mikseri. Pievieno DAC vēlreiz, lai tev to pajautātu vēlreiz.",
   "explicitBadge": "E",
   "explicitHideDesc": "Dziesmas, albumi un video, kas atzīmēti kā vulgāri, netiek rādīti meklēšanā, sākumā, izpildītāju lapās vai radio un nekad netiek atskaņoti. Tavos atskaņošanas sarakstos, atzīmētajās dziesmās, bibliotēkā un rindā tie ir redzami aptumšoti.",

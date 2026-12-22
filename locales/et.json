@@ -1594,6 +1594,7 @@
   "exclusiveServerTrackRate": "{server} jagab seadet {device} teiste rakendustega, seega ei saa MixMusic seda eksklusiivselt kasutada, kuid mängib selle helikaarti loo sagedusel {rate}. Helikaardi eksklusiivseks kasutamiseks vali jaotises Väljundseade üks selle hw: seadmetest.",
   "exclusiveTitle": "Eksklusiivne režiim",
   "exclusiveUsbAsking": "Android palub sul lubada MixMusicul seadet {device} kasutada. Kuni sa seda ei luba, mängib MixMusic Androidi mikseri kaudu.",
+  "exclusiveUsbImplicit": "{device} annab oma taasesituskiirusest teada ainult selle kaudu, mida see salvestab, ja MixMusicu oma draiver ei oska seda veel jälgida, seega mängib MixMusic Androidi mikseri kaudu.",
   "exclusiveUsbRefused": "MixMusicul ei lubatud seadet {device} kasutada, seega mängib see Androidi mikseri kaudu. Ühenda DAC uuesti, et sinult uuesti küsitaks.",
   "explicitBadge": "E",
   "explicitHideDesc": "Vulgaarseks märgitud laulud, albumid ja videod ei ilmu otsingus, avalehel, esitajate lehtedel ega raadiotes ning ei mängi kunagi. Sinu esitusloendid, meeldinud laulud, meediateek ja järjekord loetlevad need tuhmina.",

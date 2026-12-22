@@ -402,9 +402,10 @@ func TestDACNoFeedback(t *testing.T) {
 
 // TestDACImplicitFeedback refuses an asynchronous DAC with no feedback
 // endpoint whose function has a capture endpoint that may tell its rate,
-// of implicit feedback or asynchronous, which the driver doesn't read yet:
-// Android's mixer plays it. Without one, the driver plays it at the
-// nominal rate (TestDACNoFeedback).
+// of implicit feedback or asynchronous, which the driver doesn't read yet,
+// with ErrUSBImplicit, and tries it no more: Android's mixer plays it.
+// With an adaptive one, the driver plays it at the nominal rate
+// (TestDACNoFeedback).
 func TestDACImplicitFeedback(t *testing.T) {
 	fastClock(t)
 	async := alt16
@@ -420,13 +421,16 @@ func TestDACImplicitFeedback(t *testing.T) {
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			d := newFakeDAC(dacWithCapture(0x0200, c.capture, async))
-			_, x := held(t, d)
+			h, x := held(t, d)
 			ds, _, err := playDAC(x, 48000, 16, false)
 			if ds != nil {
 				ds.close()
 			}
-			if (err == nil) != c.plays || err != nil && !errors.Is(err, ErrExclusiveFormat) {
-				t.Errorf("played: %v, want played %v", err, c.plays)
+			if (err == nil) != c.plays || err != nil && (!errors.Is(err, ErrUSBImplicit) || errors.Is(err, ErrExclusiveFormat)) {
+				t.Errorf("played: %v, want played %v, else ErrUSBImplicit", err, c.plays)
+			}
+			if r := (*dacRetry)(nil); err != nil && errors.As(h.fail(x, err), &r) {
+				t.Errorf("tried again for %v, want given up", err)
 			}
 		})
 	}

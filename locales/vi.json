@@ -1594,6 +1594,7 @@
   "exclusiveServerTrackRate": "{server} dùng chung {device} với các ứng dụng khác, nên MixMusic không thể dùng độc quyền, nhưng phát card của nó ở {rate} như bài hát. Để dùng độc quyền một card, hãy chọn một trong các thiết bị hw: của nó trong Thiết bị đầu ra.",
   "exclusiveTitle": "Chế độ độc quyền",
   "exclusiveUsbAsking": "Android đang yêu cầu bạn cho phép MixMusic dùng {device}. Cho đến khi bạn cho phép, MixMusic phát qua bộ trộn âm của Android.",
+  "exclusiveUsbImplicit": "{device} chỉ báo tốc độ phát của mình qua những gì nó ghi âm, điều mà trình điều khiển riêng của MixMusic chưa theo được, nên MixMusic phát qua bộ trộn âm của Android.",
   "exclusiveUsbRefused": "MixMusic không được phép dùng {device}, nên phát qua bộ trộn âm của Android. Hãy cắm lại DAC để Android hỏi lại.",
   "explicitBadge": "e",
   "explicitHideDesc": "Các bài hát, album và video được đánh dấu nhạy cảm không hiện trong tìm kiếm, trên Trang chủ, trên trang của nghệ sĩ hay trong radio, và không bao giờ phát. Danh sách phát, bài hát đã thích, thư viện và hàng đợi của bạn vẫn liệt kê chúng ở dạng mờ.",

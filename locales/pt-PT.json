@@ -1594,6 +1594,7 @@
   "exclusiveServerTrackRate": "{server} partilha {device} com outras aplicações, por isso o MixMusic não o pode usar em exclusivo, mas reproduz a placa à taxa da faixa, {rate}. Para usar uma placa em exclusivo, escolha um dos dispositivos hw: dela em Dispositivo de saída.",
   "exclusiveTitle": "Modo exclusivo",
   "exclusiveUsbAsking": "O Android pede-lhe que permita ao MixMusic usar {device}. Até o permitir, o MixMusic reproduz através do misturador do Android.",
+  "exclusiveUsbImplicit": "{device} só indica a sua taxa de reprodução através do que grava, algo que o controlador próprio do MixMusic ainda não consegue acompanhar, por isso o MixMusic reproduz através do misturador do Android.",
   "exclusiveUsbRefused": "O MixMusic não teve permissão para usar {device}, por isso reproduz através do misturador do Android. Volte a ligar o DAC para que o Android pergunte outra vez.",
   "explicitBadge": "e",
   "explicitHideDesc": "As músicas, os álbuns e os vídeos marcados como explícitos não aparecem na pesquisa, no Início, nas páginas dos artistas nem nas rádios, e nunca são reproduzidos. As suas listas de reprodução, músicas de que gosta, biblioteca e fila mostram-nos esbatidos.",

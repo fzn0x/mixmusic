@@ -89,6 +89,8 @@ func exclusiveWhy(name string, err error, asked int) string {
 		return locales.ExclusiveUsbAsking(name)
 	case errors.Is(err, output.ErrUSBRefused):
 		return locales.ExclusiveUsbRefused(name)
+	case errors.Is(err, output.ErrUSBImplicit):
+		return locales.ExclusiveUsbImplicit(name)
 	case errors.As(err, &mixer) && mixer.Declined:
 		return locales.ExclusiveDeclined(name)
 	case errors.As(err, &mixer):

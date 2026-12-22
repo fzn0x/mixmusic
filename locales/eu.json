@@ -1594,6 +1594,7 @@
   "exclusiveServerTrackRate": "{server}(e)k {device} beste aplikazio batzuekin partekatzen du, beraz MixMusic-ek ezin du esklusiboki hartu, baina bere txartela pistaren {rate} frekuentziarekin erreproduzitzen du. Soinu-txartel bat esklusiboki hartzeko, aukeratu bere hw: gailuetako bat Irteerako gailua atalean.",
   "exclusiveTitle": "Modu esklusiboa",
   "exclusiveUsbAsking": "Androidek MixMusic-i {device} gailua erabiltzeko baimena emateko eskatzen dizu. Baimena eman arte, MixMusic-ek Androiden nahasgailuaren bidez erreproduzitzen du.",
+  "exclusiveUsbImplicit": "{device} gailuak grabatzen duenaren bidez soilik adierazten du erreprodukzio-abiadura, eta MixMusic-en kontrolatzaileak ezin du hori oraindik jarraitu; beraz, MixMusic-ek Androiden nahasgailuaren bidez erreproduzitzen du.",
   "exclusiveUsbRefused": "MixMusic-ek ez du {device} gailua erabiltzeko baimenik jaso, beraz Androiden nahasgailuaren bidez erreproduzitzen du. Konektatu berriro DACa berriro galdetu diezazuten.",
   "explicitBadge": "E",
   "explicitHideDesc": "Esplizitu gisa markatutako abestiak, albumak eta bideoak ez dira ageri bilaketan, Hasieran, artisten orrietan edo irratietan, eta ez dira inoiz erreproduzitzen. Zure erreprodukzio-zerrendek, gustuko abestiek, liburutegiak eta ilarak ilunduta zerrendatzen dituzte.",

@@ -8,11 +8,14 @@ package output
 
 import (
 	"errors"
+	"fmt"
+	"os"
 	"runtime"
 	"slices"
 	"syscall"
 	"testing"
 	"time"
+	"unsafe"
 
 	"github.com/fzn0x/mixmusic/internal/audio/asio"
 )
@@ -383,5 +386,107 @@ func TestASIOThreadWindows(t *testing.T) {
 	a.close()
 	if a.thread == 0 || len(shown) != 0 {
 		t.Errorf("thread %d shows %v", a.thread, shown)
+	}
+}
+
+// TestASIOThreadWindowsShown lists a window that shows, at the top level
+// of a thread of the system's, not Go's, on a desktop of the test's own,
+// which no screen shows: the user's input desktop isn't it. The thread
+// ends, and the desktop closes, before the test does.
+func TestASIOThreadWindowsShown(t *testing.T) {
+	var (
+		createDesktop    = user32.NewProc("CreateDesktopW")
+		closeDesktop     = user32.NewProc("CloseDesktop")
+		setThreadDesktop = user32.NewProc("SetThreadDesktop")
+		openInput        = user32.NewProc("OpenInputDesktop")
+		userObjectInfo   = user32.NewProc("GetUserObjectInformationW")
+		createThread     = kernel32.NewProc("CreateThread")
+		waitFor          = kernel32.NewProc("WaitForSingleObject")
+		disableIME       = syscall.NewLazyDLL("imm32.dll").NewProc("ImmDisableIME")
+	)
+	const (
+		genericAll   = 0x10000000
+		desktopRead  = 0x0001 // DESKTOP_READOBJECTS
+		uoiName      = 2
+		wsVisible    = 0x10000000
+		wsOverlapped = 0x00CF0000 // WS_OVERLAPPEDWINDOW
+	)
+	deskName := func(d uintptr) string {
+		buf := make([]uint16, 256)
+		var n uint32
+		if r, _, _ := userObjectInfo.Call(d, uoiName, uintptr(unsafe.Pointer(&buf[0])), uintptr(len(buf)*2), uintptr(unsafe.Pointer(&n))); r == 0 {
+			return ""
+		}
+		return syscall.UTF16ToString(buf)
+	}
+	name := fmt.Sprintf("mixmusic-test-%d-%d", os.Getpid(), time.Now().UnixNano())
+	desk, _, errno := createDesktop.Call(uintptr(unsafe.Pointer(syscall.StringToUTF16Ptr(name))), 0, 0, 0, genericAll, 0)
+	if desk == 0 {
+		t.Skipf("no desktop of the test's own: %v", errno)
+	}
+	if input, _, _ := openInput.Call(0, 0, desktopRead); input != 0 {
+		seen := deskName(input)
+		closeDesktop.Call(input)
+		if seen == "" || seen == name {
+			closeDesktop.Call(desk)
+			t.Fatalf("the user's input desktop is %q, the test's %q", seen, name)
+		}
+	}
+
+	var (
+		thread uint32
+		window uintptr
+		shown  []uintptr
+		skip   string
+	)
+	// The thread is the system's, so that it ends as it returns, which
+	// lets go of the desktop: user32 keeps a thread on the desktop it
+	// moved to, and a thread of Go's may not end.
+	run := syscall.NewCallback(func(uintptr) uintptr {
+		tid, _, _ := procGetCurrentThreadId.Call()
+		thread = uint32(tid)
+		if ok, _, errno := setThreadDesktop.Call(desk); ok == 0 {
+			skip = fmt.Sprintf("the thread can't move to the test's desktop: %v", errno)
+			return 0
+		}
+		// Nor does an IME window of the thread's hold the desktop.
+		disableIME.Call(0)
+		w, _, errno := procCreateWindowExW.Call(0, uintptr(unsafe.Pointer(syscall.StringToUTF16Ptr("STATIC"))),
+			0, wsOverlapped|wsVisible, 0, 0, 100, 100, 0, 0, 0, 0)
+		if w == 0 {
+			skip = fmt.Sprintf("no window on the test's desktop: %v", errno)
+			return 0
+		}
+		window = w
+		shown = threadWindows(thread)
+		procDestroyWindow.Call(w)
+		return 0
+	})
+	h, _, errno := createThread.Call(0, 0, run, 0, 0, 0)
+	if h == 0 {
+		closeDesktop.Call(desk)
+		t.Fatalf("CreateThread: %v", errno)
+	}
+	ended, _, _ := waitFor.Call(h, 5000)
+	syscall.CloseHandle(syscall.Handle(h))
+	if ended != 0 {
+		t.Fatal("the thread didn't end")
+	}
+	// user32 lets go of the thread a moment after it ended.
+	for end := time.Now().Add(5 * time.Second); ; time.Sleep(10 * time.Millisecond) {
+		ok, _, errno := closeDesktop.Call(desk)
+		if ok != 0 {
+			break
+		}
+		if !time.Now().Before(end) {
+			t.Errorf("the test's desktop didn't close: %v", errno)
+			break
+		}
+	}
+	if skip != "" {
+		t.Skip(skip)
+	}
+	if !slices.Equal(shown, []uintptr{window}) {
+		t.Errorf("thread %d shows %v, want its window %#x", thread, shown, window)
 	}
 }

@@ -485,6 +485,12 @@ func TestDACIdleBounded(t *testing.T) {
 		}
 		close(d.pause)
 		waitDAC(t, d, "the DAC let go", func() bool { return d.closes == 1 })
+		// The holder's lock is idle's to its end: then nothing logs.
+		h.mu.Lock()
+		defer h.mu.Unlock()
+		if h.held != nil {
+			t.Error("still held")
+		}
 	})
 }
 

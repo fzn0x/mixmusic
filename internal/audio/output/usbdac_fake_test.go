@@ -4,9 +4,11 @@ import (
 	"cmp"
 	"context"
 	"encoding/binary"
+	hexcodec "encoding/hex"
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -15,10 +17,11 @@ import (
 	"github.com/fzn0x/mixmusic/internal/audio/usbaudio/usbfs"
 )
 
-// A fake USB DAC of USB Audio Class 2 for MixMusic's own driver (#1209):
-// Android's USB host, which lists it, asks the user to allow it and opens
-// it, and its usbfs bus, which answers control requests as the DAC's
-// clock would, and keeps the URBs submitted until the test plays them.
+// A fake USB DAC for MixMusic's own driver (#1209), of USB Audio Class 2 or
+// 1: Android's USB host, which lists it, asks the user to allow it and
+// opens it, and its usbfs bus, which answers control requests as the DAC's
+// clock would, or on Class 1 its endpoint, and keeps the URBs submitted
+// until the test plays them.
 
 func init() {
 	// The driver's log is a phone's: tests keep it quiet.
@@ -36,6 +39,10 @@ type altSpec struct {
 	noFeedback bool
 	// interval is the data endpoint's bInterval, 1 where 0.
 	interval int
+	// On Class 1 alone: rates are the rates it lists, those of dacRates
+	// where nil; noRateControl leaves out its endpoint's rate control.
+	rates         []uint32
+	noRateControl bool
 }
 
 // dacDescriptors returns the descriptors of a DAC of USB Audio Class 2,
@@ -122,6 +129,125 @@ var (
 	alt32 = altSpec{subslot: 4, bits: 32, maxPacket: 1024}
 )
 
+// v1Descriptors returns the descriptors of a DAC of USB Audio Class 1, as
+// usbfs reads them: version bcdUSB, its AudioControl interface 0, and its
+// streaming interface 1, with alts after alt setting 0, each listing its
+// rates, of a data endpoint 0x01 that takes its rate from a request, and
+// a feedback endpoint 0x81 that bSynchAddress names where asynchronous.
+func v1Descriptors(bcdUSB uint16, alts ...altSpec) []byte {
+	dev := []byte{18, 1, byte(bcdUSB), byte(bcdUSB >> 8), 0, 0, 0, 64, 0x34, 0x12, 0x79, 0x56, 0x00, 0x01, 1, 2, 3, 1}
+	cs := [][]byte{
+		{12, 0x24, 0x02, 0x01, 0x01, 0x01, 0x00, 2, 0x03, 0x00, 0, 0}, // the host's stream
+		{10, 0x24, 0x06, 0x02, 0x01, 1, 0x01, 0x02, 0x02, 0},          // feature unit
+		{9, 0x24, 0x03, 0x03, 0x02, 0x03, 0x00, 0x02, 0},              // headphones
+	}
+	csLen := 9
+	for _, d := range cs {
+		csLen += len(d)
+	}
+	body := [][]byte{
+		{9, 4, 0, 0, 0, 1, 1, 0x00, 0},
+		{9, 0x24, 0x01, 0x00, 0x01, byte(csLen), byte(csLen >> 8), 1, 1},
+	}
+	body = append(body, cs...)
+	body = append(body, []byte{9, 4, 1, 0, 0, 1, 2, 0x00, 0})
+	for i, a := range alts {
+		eps, attrs, synch := byte(1), byte(0x09), byte(0) // adaptive
+		if a.async {
+			eps, attrs, synch = 2, 0x05, 0x81
+			if a.noFeedback {
+				eps, synch = 1, 0
+			}
+		}
+		rates := a.rates
+		if rates == nil {
+			for _, r := range dacRates {
+				rates = append(rates, r.Min)
+			}
+		}
+		format := []byte{byte(8 + 3*len(rates)), 0x24, 0x02, 1, 2, byte(a.subslot), byte(a.bits), byte(len(rates))}
+		for _, r := range rates {
+			format = append(format, byte(r), byte(r>>8), byte(r>>16))
+		}
+		control := byte(0x01)
+		if a.noRateControl {
+			control = 0
+		}
+		body = append(body,
+			[]byte{9, 4, 1, byte(i + 1), eps, 1, 2, 0x00, 0},
+			[]byte{7, 0x24, 0x01, 0x01, 0x01, 0x01, 0x00},
+			format,
+			[]byte{9, 5, 0x01, attrs, byte(a.maxPacket), byte(a.maxPacket >> 8), byte(max(a.interval, 1)), 0, synch},
+			[]byte{7, 0x25, 0x01, control, 0, 0, 0},
+		)
+		if synch != 0 {
+			body = append(body, []byte{9, 5, 0x81, 0x01, 3, 0, 1, 5, 0})
+		}
+	}
+	total := 9
+	for _, d := range body {
+		total += len(d)
+	}
+	out := append(dev, 9, 2, byte(total), byte(total>>8), 2, 1, 0, 0x80, 50)
+	for _, d := range body {
+		out = append(out, d...)
+	}
+	return out
+}
+
+// The fake DAC's alt settings on Class 1, at full speed, each millisecond:
+// 24 bits in 4 bytes and 16 in 2, whose packets hold 96 kHz and a frame
+// more.
+var (
+	v1alt24 = altSpec{subslot: 4, bits: 24, maxPacket: 776}
+	v1alt16 = altSpec{subslot: 2, bits: 16, maxPacket: 388}
+)
+
+// Two devices of USB Audio Class 1, as lsusb -v printed their descriptors
+// (internal/audio/usbaudio/testdata, whose lsusbDescriptors reads them back
+// into these bytes):
+//
+//   - prodigyCube: Audiotrak ProDigy CUBE (1852:7921), of USB 1.1, at full
+//     speed: its streaming interface 3 plays, adaptive, 16 bits in 2 bytes
+//     (alt setting 1) or 24 in 3 (alt setting 2), each at 8 to 96 kHz, as
+//     its endpoint 0x03 is told; its interface 2 captures.
+//   - xone23c: Allen&Heath Xone:23C (22f0:0008), of USB 2.0, at high
+//     speed: its streaming interface 1 plays at 48 kHz alone, 24 bits in 3
+//     bytes (alt setting 1), asynchronous, a packet each millisecond, its
+//     feedback endpoint 0x85 named by bSynchAddress; its interface 2
+//     captures, asynchronous too.
+var (
+	prodigyCube = fixtureBytes(`
+1201100100000008521821790400010200010902ac0104010080fa090400000103000000092100010001223a00070581
+031200200904010000010100030a240100015c000202030c24020103060002030000000c24020505060002030000000c
+2402090101000203000000092403030506001000092403070101000b000a24060e0101010202000a2406100901010202
+000824050b020e0500090402000001020000090402010101020000072401070001001a24020102021006401f00803e00
+007d0044ac0080bb0000770109058209840101000007250101020200090402020101020000072401070001001a240201
+02031806401f00803e00007d0044ac0080bb000077010905820946020100000725010102020009040300000102000009
+0403010101020000072401090001001a24020102021006401f00803e00007d0044ac0080bb0000770109050309840101
+000007250101020200090403020101020000072401090001001a24020102031806401f00803e00007d0044ac0080bb00
+00770109050309460201000007250101020200090403030101020000072401090001200b2402030202100180bb000905
+0309c00001000007250101020200`)
+	xone23c = fixtureBytes(`
+12010002ef020140f022080000020102030109022601040100c0000904000000010100000b240100013500030102030c
+24020101010002030000000924030202060001000c240203020600020300000009240304010100030009040100000102
+0000090401010201020000072401010101000b2402010203180180bb0009050205260104008507250101020000090585
+0103000405000904010201ff000000090502050002010000090402000001020000090402010101020000072401040101
+000b2402010203180180bb00090581052601040000072501010200000904020201ff0000000905810500020100000904
+030002010300000724010001410006240201010006240202020009240301030102010009240302040101010009058302
+000201000005250101030905040310000400000525010101`)
+)
+
+// fixtureBytes returns the bytes of h, in hex, its spaces and line ends
+// left out.
+func fixtureBytes(h string) []byte {
+	b, err := hexcodec.DecodeString(strings.Join(strings.Fields(h), ""))
+	if err != nil {
+		panic(err)
+	}
+	return b
+}
+
 // dacRates are the fake DAC's clock's rates, as its RANGE tells them.
 var dacRates = ratesOf(44100, 48000, 88200, 96000, 176400, 192000)
 
@@ -154,6 +280,12 @@ type fakeDAC struct {
 	speedErr  error
 	qualifier bool
 	ranges    []usbaudio.Range
+	// dev is desc read, and iface its streaming interface that plays,
+	// which alone sets an alt setting. noReadBack has a DAC of Class 1
+	// stall the request that reads its rate back, as many do.
+	dev        *usbaudio.Device
+	iface      int
+	noReadBack bool
 	// allow is what Allow answers, once allowWait, where set, closes;
 	// openErr why Open fails; openFails how many times it fails first.
 	allow     error
@@ -173,7 +305,10 @@ type fakeDAC struct {
 	asks, opens int
 	closes      int
 	buses       []*fakeBus
-	controls    []usbaudio.Setup
+	// controls are the control requests made, and waits how long each
+	// waited for its answer at most.
+	controls []usbaudio.Setup
+	waits    []time.Duration
 	// events are the alt settings and the rates set, in turn, as "alt 1"
 	// and "rate 44100".
 	events []string
@@ -205,11 +340,47 @@ type flying struct {
 	t   *usbfs.Transfer
 }
 
+// newFakeDAC returns a DAC of the descriptors desc, plugged in and allowed:
+// of the USB Audio Class of its first function that plays, else 2, at
+// high speed, or at full speed for a device of USB 1.1.
 func newFakeDAC(desc []byte) *fakeDAC {
 	d := &fakeDAC{info: dacInfo{id: "usb:Tiny DAC", name: "Tiny DAC", path: "/dev/bus/usb/001/002", version: 2, allowed: true},
-		desc: desc, speed: usbfs.HighSpeed, qualifier: true, ranges: dacRates}
+		desc: desc, speed: usbfs.HighSpeed, qualifier: true, ranges: dacRates, iface: 1}
 	d.changed.L = &d.mu
+	if dev, err := usbaudio.Parse(desc); err == nil {
+		d.dev = dev
+		if dev.USB < 0x0200 {
+			d.speed, d.qualifier = usbfs.FullSpeed, false
+		}
+		for _, fn := range dev.Configs[0].Functions {
+			if st := fn.Playback(); len(st) > 0 {
+				d.iface, d.info.version = st[0].Interface, int(fn.Version)
+				break
+			}
+		}
+	}
 	return d
+}
+
+// altNow returns the alt setting the DAC's stream is in, as its
+// descriptors tell it: false in alt setting 0. Under mu.
+func (d *fakeDAC) altNow() (usbaudio.Alt, bool) {
+	if d.dev == nil {
+		return usbaudio.Alt{}, false
+	}
+	for _, fn := range d.dev.Configs[0].Functions {
+		for _, st := range fn.Streams {
+			if st.Interface != d.iface {
+				continue
+			}
+			for _, a := range st.Alts {
+				if a.Setting == d.alt {
+					return a, true
+				}
+			}
+		}
+	}
+	return usbaudio.Alt{}, false
 }
 
 // holder returns a dacHolder of d's USB host.
@@ -432,11 +603,12 @@ func (b *fakeBus) Reap() (*usbfs.Transfer, error) {
 	}
 }
 
-func (b *fakeBus) Control(requestType, request uint8, value, index uint16, data []byte, _ time.Duration) (int, error) {
+func (b *fakeBus) Control(requestType, request uint8, value, index uint16, data []byte, wait time.Duration) (int, error) {
 	d := b.d
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	d.controls = append(d.controls, usbaudio.Setup{RequestType: requestType, Request: request, Value: value, Index: index, Length: uint16(len(data))})
+	d.waits = append(d.waits, wait)
 	stall := fmt.Errorf("usbfs: control: %w", usbfs.EPIPE)
 	switch {
 	case b.closed:
@@ -450,6 +622,24 @@ func (b *fakeBus) Control(requestType, request uint8, value, index uint16, data 
 		return copy(data, []byte{10, 6, 0x00, 0x02, 0xEF, 2, 1, 64, 1, 0}), nil
 	case requestType == 0x80 && request == 0x08:
 		return copy(data, []byte{1}), nil
+	case requestType == 0x22 && request == 0x01 && value == 0x0100 && len(data) == 3:
+		// Class 1's rate, which the data endpoint of the alt setting
+		// chosen takes, none in alt setting 0, of those it lists.
+		r := int(data[0]) | int(data[1])<<8 | int(data[2])<<16
+		a, ok := d.altNow()
+		if !ok || index != uint16(a.Endpoint.Address) || !a.RateControl ||
+			!slices.ContainsFunc(a.Rates, func(x usbaudio.Range) bool { return x.Takes(r) }) {
+			return 0, stall
+		}
+		d.rate = uint32(r)
+		d.events = append(d.events, fmt.Sprint("rate ", r))
+		return 3, nil
+	case requestType == 0xA2 && request == 0x81 && value == 0x0100:
+		a, ok := d.altNow()
+		if !ok || index != uint16(a.Endpoint.Address) || d.noReadBack {
+			return 0, stall
+		}
+		return copy(data, []byte{byte(d.rate), byte(d.rate >> 8), byte(d.rate >> 16)}), nil
 	case index != 0x1000:
 		return 0, stall
 	case requestType == 0xA1 && request == 0x02 && value == 0x0100:
@@ -485,7 +675,7 @@ func (b *fakeBus) SetInterface(iface, alt int) error {
 		return usbfs.ErrClosed
 	case d.gone:
 		return fmt.Errorf("%w: set interface: %w", usbfs.ErrGone, usbfs.ENODEV)
-	case iface != 1:
+	case iface != d.iface:
 		return fmt.Errorf("usbfs: set interface: %w", usbfs.EINVAL)
 	}
 	d.alt = alt

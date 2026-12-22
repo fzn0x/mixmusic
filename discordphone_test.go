@@ -1,8 +1,11 @@
 package main
 
 import (
+	"context"
+	"errors"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/egoist/mygo/i18n"
@@ -18,13 +21,29 @@ import (
 func withPhoneDiscord(t *testing.T, phone, module, tv bool) {
 	t.Helper()
 	wasPhone, wasModule, wasTV, wasMissing := onPhone, discordOnPhone, onTVBuild, discordMissingOnPhone
+	wasLinks, wasAccount, wasLink, wasUnlink := discordLinksOnPhone, discordAccountOnPhone, linkDiscord, unlinkDiscord
 	t.Cleanup(func() {
 		onPhone, discordOnPhone, onTVBuild, discordMissingOnPhone = wasPhone, wasModule, wasTV, wasMissing
+		discordLinksOnPhone, discordAccountOnPhone, linkDiscord, unlinkDiscord = wasLinks, wasAccount, wasLink, wasUnlink
 	})
 	onPhone = phone
 	discordOnPhone = func() bool { return module }
 	onTVBuild = func() bool { return tv }
 	discordMissingOnPhone = func() bool { return false }
+	// Android's, which links no account.
+	discordLinksOnPhone = func() bool { return false }
+	discordAccountOnPhone = func() (string, bool) { return "", true }
+}
+
+// onIPhoneLinking has the test run on an iPhone whose build has
+// discordphone's module, whose status shows for a linked account alone
+// (#1151): account is the name of the one linked, "" for none, which link
+// and unlink set as the app's would.
+func onIPhoneLinking(t *testing.T, account *atomic.Pointer[string]) {
+	t.Helper()
+	withPhoneDiscord(t, true, true, false)
+	discordLinksOnPhone = func() bool { return true }
+	discordAccountOnPhone = func() (string, bool) { return *account.Load(), true }
 }
 
 // TestPhoneDiscordRows shows a phone's Discord status in Settings ›
@@ -193,5 +212,156 @@ func TestPhoneDiscordNoticeName(t *testing.T) {
 	t.Cleanup(func() { i18n.SetLocaleFunc(func() string { return was }) })
 	if got := noticeName(app.Notice{Name: app.DiscordSDKNotice}); got != locales.AboutNoticeDiscord() || got == app.DiscordSDKNotice {
 		t.Errorf("in German, the SDK's notices are named %q", got)
+	}
+}
+
+// TestPhoneDiscordLinkRows shows an iPhone's account row under its Discord
+// switch, in place of the application's ID, which its build fixes, and of
+// the Discord app's note (#1151): link Discord while none is linked, which
+// tells the name once linked, and nothing once the page was closed; the
+// account's name and unlink once one is.
+func TestPhoneDiscordLinkRows(t *testing.T) {
+	var account atomic.Pointer[string]
+	none, ada := "", "ada"
+	account.Store(&none)
+	onIPhoneLinking(t, &account)
+	var linkErr error
+	links, unlinks := 0, 0
+	linkDiscord = func(*shell, context.Context) (string, error) {
+		links++
+		if linkErr != nil {
+			return "", linkErr
+		}
+		account.Store(&ada)
+		return ada, nil
+	}
+	unlinkDiscord = func(*shell, context.Context) error {
+		unlinks++
+		account.Store(&none)
+		return nil
+	}
+	discordMissingOnPhone = func() bool { return true }
+	s := newTestShell(t)
+	tt := testerOf(t, s, 1280, 9000)
+	show(s, tt, "/settings/accounts")
+	title := locales.DesktopSettingsDiscordTitle()
+	above := float32(0)
+	for _, text := range []string{title, locales.DiscordAboutLinked(), locales.DiscordAccount(), locales.DiscordAccountAbout(), "Preview"} {
+		r, ok := tt.Find(text)
+		if !ok || r.Y <= above {
+			t.Fatalf("an iPhone's Accounts shows %q out of place: %q", text, tt.Texts())
+		}
+		above = r.Y
+	}
+	for _, text := range []string{locales.DesktopSettingsDiscordAboutDevice(), locales.DiscordDeviceMissing()} {
+		if tt.HasText(text) {
+			t.Errorf("an iPhone's Accounts says %q", text)
+		}
+	}
+	if _, ok := tt.AccessByRole(ui.RoleTextField, "Discord application ID"); ok {
+		t.Error("an iPhone's Accounts asks for the application's ID, which its build fixes")
+	}
+
+	linkErr = app.ErrDiscordLinkCanceled
+	clickRole(t, s, tt, ui.RoleButton, locales.DiscordLink())
+	until(t, s, tt, "the closed page", func() bool { return s.discordLink == nil })
+	if links != 1 || len(s.notes) != 0 || tt.HasText(app.ErrDiscordLinkCanceled.Error()) {
+		t.Errorf("a closed page linked %d times and tells %+v: %q", links, s.notes, tt.Texts())
+	}
+
+	linkErr = nil
+	clickRole(t, s, tt, ui.RoleButton, locales.DiscordLink())
+	// The row and the toast both say it.
+	until(t, s, tt, "the linked account", func() bool {
+		return told(s, locales.DiscordLinkedAs("ada"), false) || strings.Count(strings.Join(tt.Texts(), "\n"), locales.DiscordLinkedAs("ada")) >= 2
+	})
+	until(t, s, tt, "the row of the linked account", func() bool {
+		_, unlink := tt.AccessByRole(ui.RoleButton, locales.DiscordUnlink())
+		return unlink && !slices.Contains(tt.Texts(), locales.DiscordAccount())
+	})
+
+	// Unlink asks first, as the other sign-outs do.
+	clickRole(t, s, tt, ui.RoleButton, locales.DiscordUnlink())
+	q := s.asking
+	if q == nil || q.title != locales.DiscordUnlinkTitle() || q.message != locales.DiscordUnlinkBody("ada") || q.ok != locales.DiscordUnlink() {
+		t.Fatalf("unlink asks %+v", q)
+	}
+	if unlinks != 0 {
+		t.Fatal("unlink unlinked before the user agreed")
+	}
+	s.asking = nil
+	q.run()
+	until(t, s, tt, "the unlinked account", func() bool { return slices.Contains(tt.Texts(), locales.DiscordAccount()) })
+	if unlinks != 1 {
+		t.Errorf("unlink unlinked %d times", unlinks)
+	}
+
+	// The account outlives the switch, which hides what the status shows.
+	clickRole(t, s, tt, ui.RoleSwitch, title)
+	tt.Frame()
+	if !slices.Contains(tt.Texts(), locales.DiscordAccount()) || tt.HasText("Preview") {
+		t.Errorf("with the status off, an iPhone's Accounts shows %q", tt.Texts())
+	}
+}
+
+// TestPhoneDiscordLinkFails tells, in a toast, why Discord didn't link the
+// account, and offers to link it again (#1151).
+func TestPhoneDiscordLinkFails(t *testing.T) {
+	var account atomic.Pointer[string]
+	none := ""
+	account.Store(&none)
+	onIPhoneLinking(t, &account)
+	linkDiscord = func(*shell, context.Context) (string, error) {
+		return "", errors.New("Discord didn't link the account: invalid_client")
+	}
+	s := newTestShell(t)
+	tt := testerOf(t, s, 1280, 9000)
+	show(s, tt, "/settings/accounts")
+	clickRole(t, s, tt, ui.RoleButton, locales.DiscordLink())
+	const said = "Discord didn't link the account: invalid_client"
+	until(t, s, tt, "the toast", func() bool { return told(s, said, true) || tt.HasText(said) })
+	until(t, s, tt, "the link button again", func() bool {
+		b, ok := tt.AccessByRole(ui.RoleButton, locales.DiscordLink())
+		return ok && !b.Disabled
+	})
+}
+
+// TestPhoneDiscordLinkCancel ends a link that waits for the user, as when
+// they came back from the Discord app without deciding, which tells the
+// app nothing: cancel shows beside the waiting button, ends the wait
+// quietly, and offers to link again. Another sign-in ending meanwhile
+// leaves the link waiting (#1151).
+func TestPhoneDiscordLinkCancel(t *testing.T) {
+	var account atomic.Pointer[string]
+	none := ""
+	account.Store(&none)
+	onIPhoneLinking(t, &account)
+	linkDiscord = func(_ *shell, ctx context.Context) (string, error) {
+		<-ctx.Done()
+		return "", ctx.Err()
+	}
+	s := newTestShell(t)
+	tt := testerOf(t, s, 1280, 9000)
+	show(s, tt, "/settings/accounts")
+	clickRole(t, s, tt, ui.RoleButton, locales.DiscordLink())
+	until(t, s, tt, "the waiting link", func() bool {
+		b, ok := tt.AccessByRole(ui.RoleButton, locales.DiscordLinking())
+		return ok && b.Disabled
+	})
+	s.signingIn = "" // another sign-in ends
+	tt.Frame()
+	if b, ok := tt.AccessByRole(ui.RoleButton, locales.DiscordLinking()); !ok || !b.Disabled {
+		t.Fatalf("another sign-in's end let the link be pressed again: %q", tt.Texts())
+	}
+	clickRole(t, s, tt, ui.RoleButton, locales.LibraryCancel())
+	until(t, s, tt, "the link offered again", func() bool {
+		b, ok := tt.AccessByRole(ui.RoleButton, locales.DiscordLink())
+		return ok && !b.Disabled
+	})
+	if _, ok := tt.AccessByRole(ui.RoleButton, locales.LibraryCancel()); ok {
+		t.Error("cancel stays after the link ended")
+	}
+	if len(s.notes) != 0 || textHolds(tt, "context") {
+		t.Errorf("a cancelled link tells %+v: %q", s.notes, tt.Texts())
 	}
 }

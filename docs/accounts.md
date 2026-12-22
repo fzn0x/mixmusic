@@ -613,11 +613,13 @@ checked.
 
 ## Discord on a phone or a tablet
 
-An Android phone or tablet shows what plays on your Discord profile
-(#1151), in the APKs built with Discord's Social SDK. Its rows are here in
+A phone or a tablet shows what plays on your Discord profile (#1151), in
+the builds made with Discord's Social SDK: Android's APKs, and the iPhone
+and iPad apps their builders make with it. Its rows are here in
 Settings › Accounts, below Libre.fm's, as a phone has no Settings ›
 Desktop: **Show what plays on Discord**, on at first as on a computer, the
-**Discord application ID**, and the same rows of
+**Discord application ID** on Android, your **Discord account** on an
+iPhone or an iPad, and the same rows of
 [what your Discord status shows](desktop.md#what-your-discord-status-shows)
 that a computer has, the preview, the activity, the lines, the pictures,
 the time and the buttons.
@@ -639,9 +641,27 @@ the time and the buttons.
   carries it only when its builder downloads the SDK with a Discord
   developer account, as [CONTRIBUTING.md](../CONTRIBUTING.md) tells, and
   shows no Discord rows otherwise.
-- **iPhone and iPad** are coming: they need your Discord account linked
-  to MixMusic once, as Discord's SDK asks there, and you build MixMusic
-  with the SDK yourself, as you build MixMusic for them already.
+- **iPhone and iPad** show it for a Discord account you link to MixMusic,
+  as Discord's SDK asks there, and over Discord's own servers rather than
+  the Discord app. Below the switch, **link Discord** opens Discord's page
+  of the application, in the Discord app where it's installed, else in a
+  sheet of Discord's site, where you approve it once; the row then says
+  **Linked as** your account's name, with **unlink**, which asks first,
+  then ends the status, forgets the account on the device, and asks
+  Discord to revoke MixMusic's access: if Discord can't be reached then,
+  remove the application in Discord's Settings › Authorized Apps
+  yourself. While the link waits for you on Discord's page, **cancel**
+  ends it, as when you came back from the Discord app without deciding.
+  The account stays linked with the switch off, which only stops the
+  status. Discord's tokens stay in the device's Keychain, on that
+  device alone, and MixMusic renews them before they end, about every
+  week; once Discord refuses them, as after you remove the application in
+  Discord's Settings › Authorized Apps, the row asks you to link again.
+  You build MixMusic for an iPhone or an iPad yourself, and its Discord
+  rows come only in a build you make with the SDK and a Discord
+  application of your own, as [CONTRIBUTING.md](../CONTRIBUTING.md) tells;
+  the status then goes as that application, whose ID the build holds, so
+  there's no application ID to paste.
 - **A TV** shows none: there's no Discord app for TVs, and the TV's APK
   leaves the SDK out.
 
@@ -649,9 +669,10 @@ A track on the phone shows as on "my device", where a computer's says "my
 computer". With **Listening to** left empty, a phone's status says
 "Listening to MixMusic" whatever its application, as Discord's SDK would
 say "Game", where a computer's shows the application's own name; the
-phone's preview, the field and the member list's choice say so. The
-status goes as MixMusic's Discord application, or as one of your own once
-you paste its ID; a copy built without MixMusic's asks for yours, as
+phone's preview, the field and the member list's choice say so. On
+Android, the status goes as MixMusic's Discord application, or as one of
+your own once you paste its ID; a copy built without MixMusic's asks for
+yours, as
 [Your own Discord application](desktop.md#your-own-discord-application)
 tells. Without the SDK, Discord's own Spotify connection may show the
 Spotify tracks a phone plays, which the Spotify app plays for it, as
@@ -674,6 +695,9 @@ Each account has its button in Settings › Accounts, which asks first:
 - **Music server: sign out.** MixMusic forgets the sign-in, and the plays
   still to send it; your music stays on the server. A Jellyfin server
   ends the session too.
+- **Discord, on an iPhone or an iPad: unlink.** MixMusic forgets the
+  account on the device, which ends your status, and asks Discord to
+  revoke its access.
 
 Signing out deletes the sign-in from your computer. What MixMusic keeps
 itself, your [liked songs, mixes and history](library.md), stays. The YouTube Music

@@ -14991,10 +14991,11 @@ func (msgs Messages) DesktopSettingsDiscordAbout() string {
 // DesktopSettingsDiscordAboutDevice says "While the Discord app is installed and signed in on this device, your profile says what you listen to: you choose its…"
 // in the language the app shows.
 //
-// The description of the Show what plays on Discord switch on a phone or a
-// tablet, in Settings › Accounts › Discord: desktopSettingsDiscordAbout
-// there. Discord's Social SDK shows the status through the Discord app on
-// the device, which must be installed and signed in.
+// The description of the Show what plays on Discord switch on an Android
+// phone or tablet, in Settings › Accounts › Discord:
+// desktopSettingsDiscordAbout there. Discord's Social SDK shows the status
+// through the Discord app on the device, which must be installed and signed
+// in. An iPhone or an iPad says discordAboutLinked instead.
 func DesktopSettingsDiscordAboutDevice() string {
 	return In(i18n.Locale()).DesktopSettingsDiscordAboutDevice()
 }
@@ -15002,10 +15003,11 @@ func DesktopSettingsDiscordAboutDevice() string {
 // DesktopSettingsDiscordAboutDevice says "While the Discord app is installed and signed in on this device, your profile says what you listen to: you choose its…"
 // in the language of msgs.
 //
-// The description of the Show what plays on Discord switch on a phone or a
-// tablet, in Settings › Accounts › Discord: desktopSettingsDiscordAbout
-// there. Discord's Social SDK shows the status through the Discord app on
-// the device, which must be installed and signed in.
+// The description of the Show what plays on Discord switch on an Android
+// phone or tablet, in Settings › Accounts › Discord:
+// desktopSettingsDiscordAbout there. Discord's Social SDK shows the status
+// through the Discord app on the device, which must be installed and signed
+// in. An iPhone or an iPad says discordAboutLinked instead.
 func (msgs Messages) DesktopSettingsDiscordAboutDevice() string {
 	return Catalog.Format(msgs.locale, "desktopSettingsDiscordAboutDevice", nil)
 }
@@ -15604,6 +15606,68 @@ func DialogMoreOf(title string) string { return In(i18n.Locale()).DialogMoreOf(t
 // in the language of msgs.
 func (msgs Messages) DialogMoreOf(title string) string {
 	return Catalog.Format(msgs.locale, "dialogMoreOf", map[string]any{"title": title})
+}
+
+// DiscordAboutLinked says "Once your Discord account is linked below, your profile says what you listen to: you choose its lines, cover, time an…"
+// in the language the app shows.
+//
+// The description of the Show what plays on Discord switch on an iPhone or
+// an iPad, in Settings › Accounts › Discord, in place of
+// desktopSettingsDiscordAboutDevice: Discord's Social SDK shows the status
+// there only for a Discord account the user links, in the row below the
+// switch.
+func DiscordAboutLinked() string { return In(i18n.Locale()).DiscordAboutLinked() }
+
+// DiscordAboutLinked says "Once your Discord account is linked below, your profile says what you listen to: you choose its lines, cover, time an…"
+// in the language of msgs.
+//
+// The description of the Show what plays on Discord switch on an iPhone or
+// an iPad, in Settings › Accounts › Discord, in place of
+// desktopSettingsDiscordAboutDevice: Discord's Social SDK shows the status
+// there only for a Discord account the user links, in the row below the
+// switch.
+func (msgs Messages) DiscordAboutLinked() string {
+	return Catalog.Format(msgs.locale, "discordAboutLinked", nil)
+}
+
+// DiscordAccount says "Discord account"
+// in the language the app shows.
+//
+// On an iPhone or an iPad, in Settings › Accounts › Discord, the title
+// of the row that links the user's Discord account while none is linked:
+// Discord's Social SDK shows a status from those only for an account linked
+// to MixMusic, once, on Discord's page of the application.
+func DiscordAccount() string { return In(i18n.Locale()).DiscordAccount() }
+
+// DiscordAccount says "Discord account"
+// in the language of msgs.
+//
+// On an iPhone or an iPad, in Settings › Accounts › Discord, the title
+// of the row that links the user's Discord account while none is linked:
+// Discord's Social SDK shows a status from those only for an account linked
+// to MixMusic, once, on Discord's page of the application.
+func (msgs Messages) DiscordAccount() string {
+	return Catalog.Format(msgs.locale, "discordAccount", nil)
+}
+
+// DiscordAccountAbout says "Discord asks you once to approve it, in its app or on its website."
+// in the language the app shows.
+//
+// Below Discord account, on an iPhone or an iPad, in Settings › Accounts
+// › Discord, beside the link Discord button. Discord's page asks the user
+// to approve MixMusic's access to their account once: in the Discord app
+// where it's installed, else on Discord's website, in a sheet.
+func DiscordAccountAbout() string { return In(i18n.Locale()).DiscordAccountAbout() }
+
+// DiscordAccountAbout says "Discord asks you once to approve it, in its app or on its website."
+// in the language of msgs.
+//
+// Below Discord account, on an iPhone or an iPad, in Settings › Accounts
+// › Discord, beside the link Discord button. Discord's page asks the user
+// to approve MixMusic's access to their account once: in the Discord app
+// where it's installed, else on Discord's website, in a sheet.
+func (msgs Messages) DiscordAccountAbout() string {
+	return Catalog.Format(msgs.locale, "discordAccountAbout", nil)
 }
 
 // DiscordActivity says "Activity"
@@ -16274,6 +16338,98 @@ func (msgs Messages) DiscordLineReset() string {
 	return Catalog.Format(msgs.locale, "discordLineReset", nil)
 }
 
+// DiscordLink says "link Discord"
+// in the language the app shows.
+//
+// The button of the Discord account row, on an iPhone or an iPad, in
+// Settings › Accounts › Discord, which opens Discord's page where the
+// user approves linking their account. Lowercase, as MixMusic's buttons
+// are.
+func DiscordLink() string { return In(i18n.Locale()).DiscordLink() }
+
+// DiscordLink says "link Discord"
+// in the language of msgs.
+//
+// The button of the Discord account row, on an iPhone or an iPad, in
+// Settings › Accounts › Discord, which opens Discord's page where the
+// user approves linking their account. Lowercase, as MixMusic's buttons
+// are.
+func (msgs Messages) DiscordLink() string {
+	return Catalog.Format(msgs.locale, "discordLink", nil)
+}
+
+// DiscordLinkFailed says "Discord didn't link your account: {reason}"
+// in the language the app shows.
+//
+// A notice once linking the user's Discord account failed, on an iPhone or
+// an iPad. {reason} is what Discord or its Social SDK said, in English,
+// such as that the redirect isn't the application's.
+func DiscordLinkFailed(reason string) string { return In(i18n.Locale()).DiscordLinkFailed(reason) }
+
+// DiscordLinkFailed says "Discord didn't link your account: {reason}"
+// in the language of msgs.
+//
+// A notice once linking the user's Discord account failed, on an iPhone or
+// an iPad. {reason} is what Discord or its Social SDK said, in English,
+// such as that the redirect isn't the application's.
+func (msgs Messages) DiscordLinkFailed(reason string) string {
+	return Catalog.Format(msgs.locale, "discordLinkFailed", map[string]any{"reason": reason})
+}
+
+// DiscordLinkedAbout says "MixMusic shows what plays on this account's Discord profile while the switch above is on. Unlink to forget the accoun…"
+// in the language the app shows.
+//
+// Below Linked as {name}, on an iPhone or an iPad, in Settings › Accounts
+// › Discord, beside the unlink button, which shows with the Show what
+// plays on Discord switch off too.
+func DiscordLinkedAbout() string { return In(i18n.Locale()).DiscordLinkedAbout() }
+
+// DiscordLinkedAbout says "MixMusic shows what plays on this account's Discord profile while the switch above is on. Unlink to forget the accoun…"
+// in the language of msgs.
+//
+// Below Linked as {name}, on an iPhone or an iPad, in Settings › Accounts
+// › Discord, beside the unlink button, which shows with the Show what
+// plays on Discord switch off too.
+func (msgs Messages) DiscordLinkedAbout() string {
+	return Catalog.Format(msgs.locale, "discordLinkedAbout", nil)
+}
+
+// DiscordLinkedAs says "Linked as {name}"
+// in the language the app shows.
+//
+// The title of the Discord account row once an account is linked, on an
+// iPhone or an iPad, in Settings › Accounts › Discord, and the notice
+// once it's linked. {name} is the Discord account's user name.
+func DiscordLinkedAs(name string) string { return In(i18n.Locale()).DiscordLinkedAs(name) }
+
+// DiscordLinkedAs says "Linked as {name}"
+// in the language of msgs.
+//
+// The title of the Discord account row once an account is linked, on an
+// iPhone or an iPad, in Settings › Accounts › Discord, and the notice
+// once it's linked. {name} is the Discord account's user name.
+func (msgs Messages) DiscordLinkedAs(name string) string {
+	return Catalog.Format(msgs.locale, "discordLinkedAs", map[string]any{"name": name})
+}
+
+// DiscordLinking says "waiting for Discord…"
+// in the language the app shows.
+//
+// The link Discord button's label while MixMusic waits for the user to
+// approve on Discord's page, on an iPhone or an iPad. Lowercase, as
+// MixMusic's buttons are.
+func DiscordLinking() string { return In(i18n.Locale()).DiscordLinking() }
+
+// DiscordLinking says "waiting for Discord…"
+// in the language of msgs.
+//
+// The link Discord button's label while MixMusic waits for the user to
+// approve on Discord's page, on an iPhone or an iPad. Lowercase, as
+// MixMusic's buttons are.
+func (msgs Messages) DiscordLinking() string {
+	return Catalog.Format(msgs.locale, "discordLinking", nil)
+}
+
 // DiscordListenOn says "Listen on {service}"
 // in the language the app shows.
 //
@@ -16830,6 +16986,62 @@ func DiscordUnknownNote(count int, names string) string {
 // in the language of msgs.
 func (msgs Messages) DiscordUnknownNote(count int, names string) string {
 	return Catalog.Format(msgs.locale, "discordUnknownNote", map[string]any{"count": count, "names": names})
+}
+
+// DiscordUnlink says "unlink"
+// in the language the app shows.
+//
+// The button beside Linked as {name}, on an iPhone or an iPad, in Settings
+// › Accounts › Discord, which forgets the Discord account on the device
+// and asks Discord to revoke MixMusic's access to it. Lowercase, as
+// MixMusic's buttons are.
+func DiscordUnlink() string { return In(i18n.Locale()).DiscordUnlink() }
+
+// DiscordUnlink says "unlink"
+// in the language of msgs.
+//
+// The button beside Linked as {name}, on an iPhone or an iPad, in Settings
+// › Accounts › Discord, which forgets the Discord account on the device
+// and asks Discord to revoke MixMusic's access to it. Lowercase, as
+// MixMusic's buttons are.
+func (msgs Messages) DiscordUnlink() string {
+	return Catalog.Format(msgs.locale, "discordUnlink", nil)
+}
+
+// DiscordUnlinkBody says "MixMusic forgets {name} on this device, which ends your status, and asks Discord to revoke its access."
+// in the language the app shows.
+//
+// What the question asks before an iPhone or an iPad unlinks the Discord
+// account, under discordUnlinkTitle. {name} is the Discord account's user
+// name. Discord may not get the revocation when it can't be reached.
+func DiscordUnlinkBody(name string) string { return In(i18n.Locale()).DiscordUnlinkBody(name) }
+
+// DiscordUnlinkBody says "MixMusic forgets {name} on this device, which ends your status, and asks Discord to revoke its access."
+// in the language of msgs.
+//
+// What the question asks before an iPhone or an iPad unlinks the Discord
+// account, under discordUnlinkTitle. {name} is the Discord account's user
+// name. Discord may not get the revocation when it can't be reached.
+func (msgs Messages) DiscordUnlinkBody(name string) string {
+	return Catalog.Format(msgs.locale, "discordUnlinkBody", map[string]any{"name": name})
+}
+
+// DiscordUnlinkTitle says "unlink Discord"
+// in the language the app shows.
+//
+// The title of the question asked before an iPhone or an iPad unlinks the
+// Discord account, in Settings › Accounts › Discord. Lowercase, as
+// MixMusic's titles of such questions are, like disconnect Last.fm.
+func DiscordUnlinkTitle() string { return In(i18n.Locale()).DiscordUnlinkTitle() }
+
+// DiscordUnlinkTitle says "unlink Discord"
+// in the language of msgs.
+//
+// The title of the question asked before an iPhone or an iPad unlinks the
+// Discord account, in Settings › Accounts › Discord. Lowercase, as
+// MixMusic's titles of such questions are, like disconnect Last.fm.
+func (msgs Messages) DiscordUnlinkTitle() string {
+	return Catalog.Format(msgs.locale, "discordUnlinkTitle", nil)
 }
 
 // DiscordWatchingHeader says "Watching {name}"

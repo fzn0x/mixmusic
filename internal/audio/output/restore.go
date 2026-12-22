@@ -128,12 +128,18 @@ func (k *keeper) leftover(device string) {
 }
 
 // keep keeps r, before the stream changes its device: a record the device
-// has already stays, as it holds what the device had first.
+// has already stays, as it holds what the device had first, but for the
+// level a stream before left it at, as this stream sets it now.
 func (k *keeper) keep(r deviceRecord) {
 	k.mu.Lock()
 	defer k.mu.Unlock()
 	k.load()
-	if _, ok := k.held[r.Device]; ok {
+	if old, ok := k.held[r.Device]; ok {
+		if old.Left != nil {
+			old.Left = nil
+			k.held[r.Device] = old
+			k.write()
+		}
 		return
 	}
 	if k.held == nil {
@@ -156,9 +162,10 @@ func (k *keeper) drop(device string) {
 }
 
 // letGo forgets the device's record as the stream that had it lets it go,
-// once the device has back what the record holds: one that isn't there
-// keeps its record, with the level left the stream left it at.
-func (k *keeper) letGo(device string, left float64) {
+// where the stream gave it back what it had, back. Else the device wasn't
+// there to take it: it keeps its record, with the level left the stream
+// left it at, for when it's back.
+func (k *keeper) letGo(device string, back bool, left float64) {
 	k.mu.Lock()
 	defer k.mu.Unlock()
 	k.load()
@@ -166,26 +173,13 @@ func (k *keeper) letGo(device string, left float64) {
 	if !ok {
 		return
 	}
-	if k.giveBack(r) {
+	if back {
 		delete(k.held, device)
 	} else {
 		r.Left = &left
 		k.held[device] = r
 	}
 	k.write()
-}
-
-// leave notes, in the device's record, the level left a stream left it
-// at, as the stream couldn't give it back what it had: it wasn't there.
-func (k *keeper) leave(device string, left float64) {
-	k.mu.Lock()
-	defer k.mu.Unlock()
-	k.load()
-	if r, ok := k.held[device]; ok {
-		r.Left = &left
-		k.held[device] = r
-		k.write()
-	}
 }
 
 // load reads the file once. Under mu.
@@ -325,13 +319,13 @@ func (k *keptVolume) release() {
 	}
 	k.gone = true
 	k.forget()
-	k.v.restore()
-	records.letGo(k.device, k.v.left)
+	records.letGo(k.device, k.v.restore(), k.v.left)
 }
 
 // leftNear is how far, in dB, a device's level may be from the level its
-// record says a stream left it at, and still be that level: more than a
-// step of most devices' volumes, which round a level to their steps.
+// record says a stream left it at, as the device read it back, and still
+// be that level: for a device that sets it again a little apart as it's
+// back.
 const leftNear = 1.5
 
 // turned reports whether a device whose loudest channel is at db now was

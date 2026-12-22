@@ -331,38 +331,42 @@ func (ev *endpointVolume) quit(r deviceRecord) {
 		return
 	}
 	ev.gone = true
-	if giveBackEndpoint(r) {
-		records.drop(r.Device)
-	} else {
-		records.leave(r.Device, ev.left)
-	}
+	records.letGo(r.Device, giveBackEndpoint(r), ev.left)
 }
 
 // restore gives the device the level it had as the stream opened, unless
-// Release did, forgets its record once the device has it back, and
-// releases it. A device unplugged as it played keeps its record, for when
-// it's back.
-func (ev *endpointVolume) restore() {
+// Release did, and releases it, and reports whether the device took it.
+// Its record goes once it did: a device unplugged as it played keeps its
+// record, for when it's back.
+func (ev *endpointVolume) restore() bool {
 	ev.forget()
 	ev.mu.Lock()
+	back := true
 	if !ev.gone {
 		ev.gone = true
-		ev.level(ev.had)
-		records.letGo(ev.id, ev.left)
+		back = ev.level(ev.had) == nil && endpointActive(ev.id)
+		records.letGo(ev.id, back, ev.left)
 	}
 	ev.mu.Unlock()
 	ev.v.release()
+	return back
 }
 
 // setLevel sets the device's level, in dB, unless it got back what it
-// had.
-func (ev *endpointVolume) setLevel(db float64) {
+// had, and returns the level it took, as Windows reads it back.
+func (ev *endpointVolume) setLevel(db float64) float64 {
 	ev.mu.Lock()
 	defer ev.mu.Unlock()
 	if !ev.gone {
 		ev.level(db)
 		ev.left = db
+		var level float32
+		if r, _, _ := syscall.SyscallN(ev.v.vtbl.getMasterVolumeLevel, uintptr(unsafe.Pointer(ev.v)),
+			uintptr(unsafe.Pointer(&level))); check(r) == nil {
+			ev.left = float64(level)
+		}
 	}
+	return ev.left
 }
 
 // setMute mutes the device, or unmutes it, unless it got back what it
@@ -375,30 +379,36 @@ func (ev *endpointVolume) setMute(on bool) {
 	}
 }
 
-// level sets the device's level, in dB. Windows on Arm passes floats in
-// registers Go's syscalls don't set: there the volume moves to the step of
-// db, a step at a time.
-func (ev *endpointVolume) level(db float64) {
+// level sets the device's level, in dB, and returns Windows' error, as
+// AUDCLNT_E_DEVICE_INVALIDATED once the device is gone. Windows on Arm
+// passes floats in registers Go's syscalls don't set: there the volume
+// moves to the step of db, a step at a time, and stays where it can't.
+func (ev *endpointVolume) level(db float64) error {
 	v := ev.v
 	if floatArguments {
-		syscall.SyscallN(v.vtbl.setMasterVolumeLevel, uintptr(unsafe.Pointer(v)), uintptr(math.Float32bits(float32(db))), 0)
-		return
+		r, _, _ := syscall.SyscallN(v.vtbl.setMasterVolumeLevel, uintptr(unsafe.Pointer(v)), uintptr(math.Float32bits(float32(db))), 0)
+		return check(r)
 	}
 	if ev.step <= 0 || ev.steps > endpointVolumeStepsMost {
-		return
+		return nil
 	}
 	var at, count uint32
 	if r, _, _ := syscall.SyscallN(v.vtbl.getVolumeStepInfo, uintptr(unsafe.Pointer(v)),
 		uintptr(unsafe.Pointer(&at)), uintptr(unsafe.Pointer(&count))); check(r) != nil {
-		return
+		return check(r)
 	}
 	want := uint32(min(max(math.Round((db-ev.min)/ev.step), 0), float64(count-1)))
 	for ; at < want; at++ {
-		syscall.SyscallN(v.vtbl.volumeStepUp, uintptr(unsafe.Pointer(v)), 0)
+		if r, _, _ := syscall.SyscallN(v.vtbl.volumeStepUp, uintptr(unsafe.Pointer(v)), 0); check(r) != nil {
+			return check(r)
+		}
 	}
 	for ; at > want; at-- {
-		syscall.SyscallN(v.vtbl.volumeStepDown, uintptr(unsafe.Pointer(v)), 0)
+		if r, _, _ := syscall.SyscallN(v.vtbl.volumeStepDown, uintptr(unsafe.Pointer(v)), 0); check(r) != nil {
+			return check(r)
+		}
 	}
+	return nil
 }
 
 // mute mutes the device, or unmutes it.
@@ -423,10 +433,35 @@ func giveBackEndpoint(r deviceRecord) bool {
 	if len(r.Levels) == 0 {
 		return true
 	}
+	return atEndpoint(r.Device, func(dev *iMMDevice) error {
+		ev, _, level, _ := activateEndpointVolume(dev)
+		if ev == nil || r.turned(level) {
+			return nil
+		}
+		defer ev.v.release()
+		if err := ev.level(r.Levels[0].DB); errors.Is(err, hresult(audclntEInvalidated)) {
+			return errGone
+		}
+		ev.mute(r.Mute)
+		return nil
+	})
+}
+
+// endpointActive reports whether the device of the endpoint id is there,
+// as Windows tells it, waiting giveBackWait at most.
+func endpointActive(id string) bool {
+	return atEndpoint(id, func(*iMMDevice) error { return nil })
+}
+
+// atEndpoint calls fn with the device of the endpoint id, while it's
+// there, on a thread of its own with COM set up, so that it may run from
+// any thread, and reports whether fn returned nil: false where the device
+// isn't there, or after giveBackWait.
+func atEndpoint(id string, fn func(dev *iMMDevice) error) bool {
 	done := make(chan bool, 1)
 	go func() {
 		err := withCOM(func(e *iMMDeviceEnumerator) error {
-			dev, err := e.device(r.Device)
+			dev, err := e.device(id)
 			if err != nil {
 				return err
 			}
@@ -434,14 +469,7 @@ func giveBackEndpoint(r deviceRecord) bool {
 			if st, err := dev.state(); err != nil || st != deviceStateActive {
 				return errGone
 			}
-			if ev, _, level, _ := activateEndpointVolume(dev); ev != nil {
-				if !r.turned(level) {
-					ev.level(r.Levels[0].DB)
-					ev.mute(r.Mute)
-				}
-				ev.v.release()
-			}
-			return nil
+			return fn(dev)
 		})
 		done <- err == nil
 	}()

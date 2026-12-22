@@ -449,9 +449,20 @@ func mixerControl(m uintptr, name string) uintptr {
 	return first
 }
 
-func (x *alsaMixer) setLevel(db float64) {
+func (x *alsaMixer) setLevel(db float64) float64 {
 	// Rounded down to the control's step, never louder than asked.
 	sndMixerSelemSetPlaybackDBAll(x.elem, int64(math.Round(db*100)), -1)
+	loudest, read := math.Inf(-1), false
+	for _, ch := range x.channels {
+		var v int64
+		if sndMixerSelemGetPlaybackDB(x.elem, ch, &v) >= 0 {
+			loudest, read = max(loudest, float64(v)/100), true
+		}
+	}
+	if !read {
+		return db
+	}
+	return loudest
 }
 
 func (x *alsaMixer) setMute(on bool) {
@@ -465,11 +476,15 @@ func (x *alsaMixer) setMute(on bool) {
 	sndMixerSelemSetPlaybackSwitchAll(x.elem, v)
 }
 
-func (x *alsaMixer) restore() {
+func (x *alsaMixer) restore() bool {
+	back := true
 	for i, ch := range x.channels {
-		sndMixerSelemSetPlaybackDB(x.elem, ch, x.had[i], 0)
+		if sndMixerSelemSetPlaybackDB(x.elem, ch, x.had[i], 0) < 0 {
+			back = false
+		}
 	}
 	sndMixerClose(x.m)
+	return back
 }
 
 func init() { giveBackDevice = giveBackMixer }

@@ -1,7 +1,6 @@
 package output
 
 import (
-	"math"
 	"os"
 	"path/filepath"
 	"slices"
@@ -66,10 +65,11 @@ func TestKeeper(t *testing.T) {
 
 // TestKeptVolumeGone checks a device unplugged while a stream had it
 // turned down: the stream can't give it back its level as it closes, so
-// its record stays, with the level the stream left it at, for when it's
+// its record stays, with the level the device took last, for when it's
 // back. Then the next stream that takes it gives it back what it had
 // first, unless its user turned it since: their level stays. A device
-// there as the stream closes gets its level back, and its record goes.
+// there as the stream closes gets its level back from the stream alone,
+// and its record goes: a mute its user set meanwhile stays.
 func TestKeptVolumeGone(t *testing.T) {
 	// The device, its level, and whether it's there, given back as each
 	// system's giveBack does.
@@ -86,19 +86,27 @@ func TestKeptVolumeGone(t *testing.T) {
 		return true
 	}}
 	t.Cleanup(func() { records = saved })
-	stream := func(unplug bool) {
+	// stream plays to the device, whose volume rounds down to step, at
+	// the gain 0.1, -20 dB, and closes: unplugged first for unplug, and
+	// muted by its user meanwhile for mute.
+	stream := func(step float64, unplug, mute bool) *fakeVolume {
 		t.Helper()
 		records.leftover("dac")
 		records.keep(deviceRecord{Device: "dac", Levels: []channelLevel{{DB: level}}})
-		f := &fakeVolume{level: level, had: level}
+		f := &fakeVolume{level: level, had: level, step: step}
 		k := keepVolume(newOwnVolume(f, volumeRange{min: -60, max: 6}, level, false), "dac")
 		k.open(1)
 		k.set(0.1)
+		f.mute = mute
 		level = f.level
 		if unplug {
-			there = false
+			there, f.gone = false, true
 		}
 		k.release()
+		if !unplug {
+			level = f.level
+		}
+		return f
 	}
 	held := func() (deviceRecord, bool) {
 		k := &keeper{path: records.path}
@@ -107,13 +115,14 @@ func TestKeptVolumeGone(t *testing.T) {
 		return r, ok
 	}
 
-	stream(true)
+	// Its volume has steps of 3 dB: -20 dB asked is -21 dB taken.
+	stream(3, true, false)
 	r, ok := held()
 	if !ok {
 		t.Fatal("the record of a device that wasn't there to get its level back was dropped")
 	}
-	if r.Levels[0].DB != -5 || r.Left == nil || math.Abs(*r.Left+20) > 1e-9 {
-		t.Errorf("kept %+v, want -5 dB, left at -20 dB", r)
+	if r.Levels[0].DB != -5 || r.Left == nil || *r.Left != -21 {
+		t.Errorf("kept %+v, want -5 dB, left at -21 dB, as the device took it", r)
 	}
 
 	// It's back at the level the stream left it at: the next stream on it
@@ -129,7 +138,7 @@ func TestKeptVolumeGone(t *testing.T) {
 
 	// Unplugged again, and its user turned it to -8 dB before the next
 	// stream: that level stays, and the next stream reads it as its own.
-	stream(true)
+	stream(0, true, false)
 	there, level, gave = true, -8, 0
 	records.leftover("dac")
 	if gave != 0 || level != -8 {
@@ -139,8 +148,13 @@ func TestKeptVolumeGone(t *testing.T) {
 		t.Error("the record of a device its user turned stayed")
 	}
 
-	// There as the stream closes: the record goes.
-	stream(false)
+	// There as the stream closes, muted by its user as it played: the
+	// stream gives it back its level, nothing else does, the mute stays,
+	// and the record goes.
+	f := stream(0, false, true)
+	if gave != 0 || f.level != -8 || !f.mute {
+		t.Errorf("closed at %v dB, mute %v, after %d give-backs; want -8 dB, still muted, none", f.level, f.mute, gave)
+	}
 	if _, ok := held(); ok {
 		t.Error("the record stayed after the stream gave the device back its level")
 	}
@@ -164,21 +178,36 @@ func TestTurned(t *testing.T) {
 	}
 }
 
-// TestLeave checks that leave notes the level a stream left a device at in
-// its record, in the file too, and nothing for a device with no record.
-func TestLeave(t *testing.T) {
+// TestLetGo checks a record as the stream of its device lets the device
+// go: noted with the level the stream left it at where the device didn't
+// take back what it had, in the file too, and forgotten where it did. A
+// stream that takes the device again sets its level itself, so the record
+// keeps what the device had first, but not that level. A device with no
+// record gets none.
+func TestLetGo(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "devices.json")
 	k := &keeper{path: path}
-	k.leave("hdmi", -10)
+	k.letGo("hdmi", false, -10)
 	if _, err := os.Stat(path); !os.IsNotExist(err) {
 		t.Errorf("a file for a device with no record: %v", err)
 	}
+	read := func() deviceRecord {
+		next := &keeper{path: path}
+		next.load()
+		return next.held["dac"]
+	}
 	k.keep(deviceRecord{Device: "dac", Levels: []channelLevel{{DB: -5}}})
-	k.leave("dac", -20)
-	next := &keeper{path: path}
-	next.load()
-	if r := next.held["dac"]; r.Left == nil || *r.Left != -20 || r.Levels[0].DB != -5 {
+	k.letGo("dac", false, -20)
+	if r := read(); r.Left == nil || *r.Left != -20 || r.Levels[0].DB != -5 {
 		t.Errorf("kept %+v, want -5 dB, left at -20 dB", r)
+	}
+	k.keep(deviceRecord{Device: "dac", Levels: []channelLevel{{DB: -20}}})
+	if r := read(); r.Left != nil || r.Levels[0].DB != -5 {
+		t.Errorf("kept %+v as a stream took the device again, want -5 dB, left at no level", r)
+	}
+	k.letGo("dac", true, -30)
+	if _, err := os.Stat(path); !os.IsNotExist(err) {
+		t.Errorf("the file stayed after the device took back what it had: %v", err)
 	}
 }
 

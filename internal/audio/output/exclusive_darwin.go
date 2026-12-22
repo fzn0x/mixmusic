@@ -347,10 +347,11 @@ func (h *hogDevice) giveBack() {
 		}
 		h.hogged = false
 	}
-	if ok {
+	switch {
+	case ok:
 		records.drop(h.uid)
-	} else if h.volume != nil {
-		records.leave(h.uid, h.volume.left)
+	case h.volume != nil:
+		records.letGo(h.uid, false, h.volume.left)
 	}
 }
 
@@ -377,7 +378,11 @@ func giveBackHog(r deviceRecord) bool {
 		rate := r.Rate
 		setProperty(id, kAudioDevicePropertyNominalSampleRate, kAudioObjectPropertyScopeGlobal, 0, &rate)
 	}
-	if loudest, ok := hogLoudest(id, r.Levels); ok && r.turned(loudest) {
+	elements := make([]uint32, len(r.Levels))
+	for i, l := range r.Levels {
+		elements[i] = l.Channel
+	}
+	if loudest, ok := hogLoudest(id, elements); ok && r.turned(loudest) {
 		return true
 	}
 	for _, l := range r.Levels {
@@ -394,13 +399,13 @@ func giveBackHog(r deviceRecord) bool {
 	return true
 }
 
-// hogLoudest returns the level the loudest of the elements of levels has
-// now on the device id, in dB, and false where it tells none.
-func hogLoudest(id uint32, levels []channelLevel) (float64, bool) {
+// hogLoudest returns the level the loudest of the elements has now on the
+// device id, in dB, and false where it tells none.
+func hogLoudest(id uint32, elements []uint32) (float64, bool) {
 	loudest, ok := math.Inf(-1), false
-	for _, l := range levels {
+	for _, e := range elements {
 		var db float32
-		if getProperty(id, kAudioDevicePropertyVolumeDecibels, kAudioDevicePropertyScopeOutput, l.Channel, &db) {
+		if getProperty(id, kAudioDevicePropertyVolumeDecibels, kAudioDevicePropertyScopeOutput, e, &db) {
 			loudest, ok = max(loudest, float64(db)), true
 		}
 	}
@@ -456,11 +461,15 @@ func openCoreAudioVolume(id uint32) (*ownVolume, []channelLevel, bool) {
 	return newOwnVolume(v, volumeRange{min: r[0], max: r[1]}, loudest, muted != 0), levels, muted != 0
 }
 
-func (v *coreAudioVolume) setLevel(db float64) {
+func (v *coreAudioVolume) setLevel(db float64) float64 {
 	level := float32(db)
 	for _, e := range v.elements {
 		setProperty(v.id, kAudioDevicePropertyVolumeDecibels, kAudioDevicePropertyScopeOutput, e, &level)
 	}
+	if now, ok := hogLoudest(v.id, v.elements); ok {
+		return now
+	}
+	return db
 }
 
 func (v *coreAudioVolume) setMute(on bool) {
@@ -474,9 +483,13 @@ func (v *coreAudioVolume) setMute(on bool) {
 	setProperty(v.id, kAudioDevicePropertyMute, kAudioDevicePropertyScopeOutput, 0, &m)
 }
 
-func (v *coreAudioVolume) restore() {
+func (v *coreAudioVolume) restore() bool {
+	back := true
 	for i, e := range v.elements {
 		level := float32(v.had[i])
-		setProperty(v.id, kAudioDevicePropertyVolumeDecibels, kAudioDevicePropertyScopeOutput, e, &level)
+		if setProperty(v.id, kAudioDevicePropertyVolumeDecibels, kAudioDevicePropertyScopeOutput, e, &level) != 0 {
+			back = false
+		}
 	}
+	return back
 }

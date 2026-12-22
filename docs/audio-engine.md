@@ -240,8 +240,8 @@ what it was as the output opens; the output gives the device its level
 and its mute back as it closes, as MixMusic quits, and, after a crash,
 as MixMusic starts next, from `exclusive-devices.json` in its data
 folder, which keeps them before the output changes them. A device
-unplugged as it plays keeps them there, with the level the output left
-it at, until it's back, as the next output opens on it or MixMusic
+unplugged as it plays keeps them there, with the level it took last,
+until it's back, as the next output opens on it or MixMusic
 starts next, on each system: one whose level moved since, turned by
 its user or by the device itself as it got power again, keeps that
 level and its mute. After a

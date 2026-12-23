@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "يشغّلها MixMusic بنفسه، بجودة Spotify نفسها، ويظهر بين أجهزة Spotify لديك. يتطلب Spotify Premium، ولا يتطلب تطبيق Spotify.",
   "playbackSpotifyNoWebKit": "لا يستطيع عارض الويب في هذا الكمبيوتر، WebKitGTK، تشغيل صوت Spotify المحمي، فلا يستطيع MixMusic تشغيل Spotify بنفسه.",
   "playbackSpotifyTracks": "أغاني Spotify",
-  "playbackSpotifyWebSessionHint": "مسجّل الدخول بجلسة ويب في Spotify (sp_dc): تُشغَّل أغاني Spotify من YouTube Music.",
+  "playbackSpotifyWebSessionHint": "مسجّل الدخول بجلسة ويب في Spotify (sp_dc): تُشغَّل أغاني Spotify من YouTube Music. لتشغيلها من Spotify، سجّل الدخول بمعرّف العميل بدلًا من ذلك.",
   "playbackWaitingBrowser": "في انتظار المتصفح…",
   "playerAllDisliked": "كل الأغاني هنا لا تعجبك",
   "playerAllDislikedOrAI": "كل أغنية هنا إما لا تعجبك أو يصنّفها YouTube على أنها مصنوعة بالذكاء الاصطناعي",

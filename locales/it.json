@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic li riproduce da sé, con la qualità propria di Spotify, e compare tra i tuoi dispositivi Spotify. Richiede Spotify Premium, ma non l’app di Spotify.",
   "playbackSpotifyNoWebKit": "La webview di questo computer, WebKitGTK, non può riprodurre l’audio protetto di Spotify, quindi MixMusic non può riprodurre Spotify da sé.",
   "playbackSpotifyTracks": "Brani di Spotify",
-  "playbackSpotifyWebSessionHint": "Accesso effettuato con una sessione web di Spotify (sp_dc): i brani di Spotify vengono riprodotti da YouTube Music.",
+  "playbackSpotifyWebSessionHint": "Accesso effettuato con una sessione web di Spotify (sp_dc): i brani di Spotify vengono riprodotti da YouTube Music. Per riprodurli da Spotify, accedi invece con un ID client.",
   "playbackWaitingBrowser": "in attesa del browser…",
   "playerAllDisliked": "Nessuno dei brani qui ti piace",
   "playerAllDislikedOrAI": "Ogni brano qui è uno che non ti piace o che YouTube indica come creato con l’IA",

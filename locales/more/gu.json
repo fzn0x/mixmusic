@@ -3242,7 +3242,7 @@
   "playbackSpotifyHere": "MixMusic તેમને પોતે, Spotify ની પોતાની ગુણવત્તામાં વગાડે છે, અને તમારાં Spotify ડિવાઇસમાં દેખાય છે. Spotify Premium જોઈએ, અને Spotify ઍપ નહીં.",
   "playbackSpotifyNoWebKit": "આ કમ્પ્યુટરનું વેબવ્યૂ, WebKitGTK, Spotify નો સુરક્ષિત ઑડિયો વગાડી શકતું નથી, તેથી MixMusic પોતે Spotify વગાડી શકતું નથી.",
   "playbackSpotifyTracks": "Spotify ગીતો",
-  "playbackSpotifyWebSessionHint": "Spotify વેબ સેશન (sp_dc) વડે સાઇન ઇન કરેલું છે: Spotify ના ટ્રૅક YouTube Music માંથી વાગે છે.",
+  "playbackSpotifyWebSessionHint": "Spotify વેબ સેશન (sp_dc) વડે સાઇન ઇન કરેલું છે: Spotify ના ટ્રૅક YouTube Music માંથી વાગે છે. તેમને Spotify માંથી વગાડવા માટે, તેના બદલે Client ID વડે સાઇન ઇન કરો.",
   "playbackWaitingBrowser": "બ્રાઉઝરની રાહ જોઈ રહ્યાં છીએ…",
   "playerAllDisliked": "અહીંનું દરેક ગીત તમે નાપસંદ કર્યું છે",
   "playerAllDislikedOrAI": "અહીંનું દરેક ગીત કાં તો તમે નાપસંદ કર્યું છે અથવા YouTube તેને AI વડે બનાવેલું તરીકે લેબલ કરે છે",

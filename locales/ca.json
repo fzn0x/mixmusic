@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic les reprodueix ell mateix, amb la qualitat pròpia de Spotify, i apareix entre els teus dispositius de Spotify. Cal Spotify Premium, però no l’aplicació de Spotify.",
   "playbackSpotifyNoWebKit": "La vista web d’aquest ordinador, WebKitGTK, no pot reproduir l’àudio protegit de Spotify, de manera que MixMusic no pot reproduir Spotify ell mateix.",
   "playbackSpotifyTracks": "Cançons de Spotify",
-  "playbackSpotifyWebSessionHint": "Sessió iniciada amb una sessió web de Spotify (sp_dc): les cançons de Spotify es reprodueixen des de YouTube Music.",
+  "playbackSpotifyWebSessionHint": "Sessió iniciada amb una sessió web de Spotify (sp_dc): les cançons de Spotify es reprodueixen des de YouTube Music. Per reproduir-les des de Spotify, inicia la sessió amb un ID de client.",
   "playbackWaitingBrowser": "esperant el navegador…",
   "playerAllDisliked": "No t’agrada cap cançó d’aquí",
   "playerAllDislikedOrAI": "Totes les cançons d’aquí són de les que no t’agraden o que YouTube etiqueta com a fetes amb IA",

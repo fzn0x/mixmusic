@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic их сам пушта, у Spotify-евом сопственом квалитету, и приказује се међу вашим Spotify уређајима. Потребан је Spotify Premium, а не и апликација Spotify.",
   "playbackSpotifyNoWebKit": "Веб-приказ овог рачунара, WebKitGTK, не може да пушта Spotify-ев заштићени звук, па MixMusic не може сам да пушта Spotify.",
   "playbackSpotifyTracks": "Spotify нумере",
-  "playbackSpotifyWebSessionHint": "Пријављени сте Spotify веб сесијом (sp_dc): Spotify нумере се пуштају са YouTube Music.",
+  "playbackSpotifyWebSessionHint": "Пријављени сте Spotify веб сесијом (sp_dc): Spotify нумере се пуштају са YouTube Music. Да бисте их пуштали са Spotify-а, пријавите се помоћу Client ID-а.",
   "playbackWaitingBrowser": "чекање прегледача…",
   "playerAllDisliked": "Ниједна песма овде вам се не свиђа",
   "playerAllDislikedOrAI": "Свака песма овде вам се или не свиђа или је YouTube означава као направљену помоћу АИ",

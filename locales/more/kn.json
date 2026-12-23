@@ -3242,7 +3242,7 @@
   "playbackSpotifyHere": "MixMusic ಅವನ್ನು ತಾನೇ, Spotify ನದೇ ಗುಣಮಟ್ಟದಲ್ಲಿ ಪ್ಲೇ ಮಾಡುತ್ತದೆ, ಮತ್ತು ನಿಮ್ಮ Spotify ಸಾಧನಗಳ ನಡುವೆ ತೋರಿಸುತ್ತದೆ. Spotify Premium ಬೇಕು, Spotify ಆ್ಯಪ್ ಬೇಕಿಲ್ಲ.",
   "playbackSpotifyNoWebKit": "ಈ ಕಂಪ್ಯೂಟರ್‌ನ ವೆಬ್‌ವ್ಯೂ, WebKitGTK, Spotify ನ ರಕ್ಷಿತ ಆಡಿಯೊವನ್ನು ಪ್ಲೇ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ, ಆದ್ದರಿಂದ MixMusic ತಾನೇ Spotify ಪ್ಲೇ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ.",
   "playbackSpotifyTracks": "Spotify ಹಾಡುಗಳು",
-  "playbackSpotifyWebSessionHint": "Spotify ವೆಬ್ ಸೆಷನ್ (sp_dc) ಮೂಲಕ ಸೈನ್ ಇನ್ ಆಗಿದೆ: Spotify ಟ್ರ್ಯಾಕ್‌ಗಳು YouTube Music ನಿಂದ ಪ್ಲೇ ಆಗುತ್ತವೆ.",
+  "playbackSpotifyWebSessionHint": "Spotify ವೆಬ್ ಸೆಷನ್ (sp_dc) ಮೂಲಕ ಸೈನ್ ಇನ್ ಆಗಿದೆ: Spotify ಟ್ರ್ಯಾಕ್‌ಗಳು YouTube Music ನಿಂದ ಪ್ಲೇ ಆಗುತ್ತವೆ. ಅವುಗಳನ್ನು Spotify ನಿಂದ ಪ್ಲೇ ಮಾಡಲು, ಬದಲಿಗೆ Client ID ಮೂಲಕ ಸೈನ್ ಇನ್ ಮಾಡಿ.",
   "playbackWaitingBrowser": "ಬ್ರೌಸರ್‌ಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ…",
   "playerAllDisliked": "ಇಲ್ಲಿನ ಪ್ರತಿಯೊಂದು ಹಾಡನ್ನೂ ನೀವು ಡಿಸ್‌ಲೈಕ್ ಮಾಡಿದ್ದೀರಿ",
   "playerAllDislikedOrAI": "ಇಲ್ಲಿನ ಪ್ರತಿಯೊಂದು ಹಾಡೂ ನೀವು ಡಿಸ್‌ಲೈಕ್ ಮಾಡಿದ್ದು, ಅಥವಾ YouTube, AI ಮೂಲಕ ತಯಾರಿಸಿದ್ದು ಎಂದು ಲೇಬಲ್ ಮಾಡಿದ್ದು",

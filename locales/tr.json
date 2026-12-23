@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic onları kendisi, Spotify'ın kendi kalitesinde çalar ve Spotify cihazlarınız arasında görünür. Spotify Premium gerekir, Spotify uygulaması gerekmez.",
   "playbackSpotifyNoWebKit": "Bu bilgisayarın web görünümü WebKitGTK, Spotify'ın korumalı sesini çalamıyor; bu yüzden MixMusic Spotify'ı kendisi çalamıyor.",
   "playbackSpotifyTracks": "Spotify parçaları",
-  "playbackSpotifyWebSessionHint": "Spotify web oturumuyla (sp_dc) oturum açıldı: Spotify parçaları YouTube Music'ten çalar.",
+  "playbackSpotifyWebSessionHint": "Spotify web oturumuyla (sp_dc) oturum açıldı: Spotify parçaları YouTube Music'ten çalar. Bunları Spotify'dan çalmak için Client ID ile oturum açın.",
   "playbackWaitingBrowser": "tarayıcı bekleniyor…",
   "playerAllDisliked": "Buradaki her şarkıyı beğenmiyorsunuz",
   "playerAllDislikedOrAI": "Buradaki her şarkı ya beğenmediğiniz ya da YouTube'un yapay zekayla yapıldı diye etiketlediği bir şarkı",

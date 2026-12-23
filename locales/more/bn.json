@@ -3242,7 +3242,7 @@
   "playbackSpotifyHere": "MixMusic এগুলো নিজেই বাজায়, Spotify-এর নিজের মানে, আর আপনার Spotify ডিভাইসগুলোর মধ্যে দেখায়। Spotify Premium লাগে, Spotify অ্যাপ লাগে না।",
   "playbackSpotifyNoWebKit": "এই কম্পিউটারের ওয়েবভিউ, WebKitGTK, Spotify-এর সুরক্ষিত অডিও বাজাতে পারে না, তাই MixMusic নিজে Spotify বাজাতে পারে না।",
   "playbackSpotifyTracks": "Spotify গান",
-  "playbackSpotifyWebSessionHint": "Spotify ওয়েব সেশন (sp_dc) দিয়ে সাইন ইন করা আছে: Spotify-এর ট্র্যাক চলে YouTube Music থেকে।",
+  "playbackSpotifyWebSessionHint": "Spotify ওয়েব সেশন (sp_dc) দিয়ে সাইন ইন করা আছে: Spotify-এর ট্র্যাক চলে YouTube Music থেকে। Spotify থেকে চালাতে, এর বদলে Client ID দিয়ে সাইন ইন করুন।",
   "playbackWaitingBrowser": "ব্রাউজারের অপেক্ষায়…",
   "playerAllDisliked": "এখানকার প্রতিটি গান আপনি ডিসলাইক করেছেন",
   "playerAllDislikedOrAI": "এখানকার প্রতিটি গান হয় আপনি ডিসলাইক করেছেন, নয়তো YouTube সেটিকে AI দিয়ে তৈরি বলে চিহ্নিত করে",

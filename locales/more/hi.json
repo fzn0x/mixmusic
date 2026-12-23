@@ -3242,7 +3242,7 @@
   "playbackSpotifyHere": "MixMusic उन्हें खुद, Spotify की अपनी क्वालिटी में चलाता है, और आपके Spotify डिवाइसों में दिखता है। Spotify Premium चाहिए, और Spotify ऐप नहीं चाहिए।",
   "playbackSpotifyNoWebKit": "इस कंप्यूटर का वेबव्यू, WebKitGTK, Spotify का सुरक्षित ऑडियो नहीं चला सकता, इसलिए MixMusic खुद Spotify नहीं चला सकता।",
   "playbackSpotifyTracks": "Spotify के गाने",
-  "playbackSpotifyWebSessionHint": "Spotify वेब सेशन (sp_dc) से साइन इन है: Spotify के ट्रैक YouTube Music से चलते हैं।",
+  "playbackSpotifyWebSessionHint": "Spotify वेब सेशन (sp_dc) से साइन इन है: Spotify के ट्रैक YouTube Music से चलते हैं। इन्हें Spotify से चलाने के लिए, इसके बजाय Client ID से साइन इन करें।",
   "playbackWaitingBrowser": "ब्राउज़र का इंतज़ार है…",
   "playerAllDisliked": "यहाँ का हर गाना आपको नापसंद है",
   "playerAllDislikedOrAI": "यहाँ का हर गाना या तो आपको नापसंद है या YouTube उसे AI से बना बताता है",

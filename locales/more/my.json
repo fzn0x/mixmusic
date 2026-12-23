@@ -3242,7 +3242,7 @@
   "playbackSpotifyHere": "MixMusic က ၎င်းတို့ကို Spotify ၏ ကိုယ်ပိုင်အရည်အသွေးဖြင့် ကိုယ်တိုင်ဖွင့်ပြီး သင့် Spotify စက်ပစ္စည်းများကြားတွင် ပေါ်သည်။ Spotify Premium လိုအပ်ပြီး Spotify အက်ပ် မလိုပါ။",
   "playbackSpotifyNoWebKit": "ဤကွန်ပျူတာ၏ webview ဖြစ်သော WebKitGTK သည် Spotify ၏ ကာကွယ်ထားသော အသံကို မဖွင့်နိုင်သဖြင့် MixMusic သည် Spotify ကို ကိုယ်တိုင် မဖွင့်နိုင်ပါ။",
   "playbackSpotifyTracks": "Spotify သီချင်းများ",
-  "playbackSpotifyWebSessionHint": "Spotify ဝဘ်ဆက်ရှင် (sp_dc) ဖြင့် လက်မှတ်ထိုးဝင်ထားသည် - Spotify သီချင်းများကို YouTube Music မှ ဖွင့်သည်။",
+  "playbackSpotifyWebSessionHint": "Spotify ဝဘ်ဆက်ရှင် (sp_dc) ဖြင့် လက်မှတ်ထိုးဝင်ထားသည် - Spotify သီချင်းများကို YouTube Music မှ ဖွင့်သည်။ Spotify မှ ဖွင့်ရန် Client ID ဖြင့် လက်မှတ်ထိုးဝင်ပါ။",
   "playbackWaitingBrowser": "ဘရောက်ဇာကို စောင့်နေသည်…",
   "playerAllDisliked": "ဤနေရာရှိ သီချင်းတိုင်းကို သင်မကြိုက်ပါ",
   "playerAllDislikedOrAI": "ဤနေရာရှိ သီချင်းတိုင်းသည် သင်မကြိုက်သော သို့မဟုတ် YouTube က AI ဖြင့် ပြုလုပ်ထားသည်ဟု အမှတ်အသားပြုထားသော သီချင်း ဖြစ်သည်",

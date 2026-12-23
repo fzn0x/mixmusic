@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic tự phát chúng, ở chất lượng riêng của Spotify, và hiện trong các thiết bị Spotify của bạn. Cần Spotify Premium, và không cần ứng dụng Spotify.",
   "playbackSpotifyNoWebKit": "Webview của máy tính này, WebKitGTK, không phát được âm thanh được bảo vệ của Spotify, nên MixMusic không thể tự phát Spotify.",
   "playbackSpotifyTracks": "Bài hát Spotify",
-  "playbackSpotifyWebSessionHint": "Đã đăng nhập bằng phiên web Spotify (sp_dc): các bài hát Spotify được phát từ YouTube Music.",
+  "playbackSpotifyWebSessionHint": "Đã đăng nhập bằng phiên web Spotify (sp_dc): các bài hát Spotify được phát từ YouTube Music. Để phát từ Spotify, hãy đăng nhập bằng Client ID.",
   "playbackWaitingBrowser": "đang chờ trình duyệt…",
   "playerAllDisliked": "Bạn không thích bài hát nào ở đây",
   "playerAllDislikedOrAI": "Mọi bài hát ở đây đều là bài bạn không thích hoặc bài YouTube gắn nhãn là tạo bằng AI",

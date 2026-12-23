@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "Το MixMusic τα παίζει το ίδιο, στην ποιότητα του ίδιου του Spotify, και εμφανίζεται ανάμεσα στις συσκευές σας Spotify. Χρειάζεται Spotify Premium, χωρίς εφαρμογή Spotify.",
   "playbackSpotifyNoWebKit": "Το webview αυτού του υπολογιστή, το WebKitGTK, δεν μπορεί να παίξει τον προστατευμένο ήχο του Spotify, επομένως το MixMusic δεν μπορεί να παίξει το ίδιο το Spotify.",
   "playbackSpotifyTracks": "Κομμάτια Spotify",
-  "playbackSpotifyWebSessionHint": "Συνδεθήκατε με συνεδρία web του Spotify (sp_dc): τα κομμάτια του Spotify παίζουν από το YouTube Music.",
+  "playbackSpotifyWebSessionHint": "Συνδεθήκατε με συνεδρία web του Spotify (sp_dc): τα κομμάτια του Spotify παίζουν από το YouTube Music. Για να παίζουν από το Spotify, συνδεθείτε με Client ID.",
   "playbackWaitingBrowser": "αναμονή για το πρόγραμμα περιήγησης…",
   "playerAllDisliked": "Δεν σας αρέσει κανένα τραγούδι εδώ",
   "playerAllDislikedOrAI": "Κάθε τραγούδι εδώ είτε δεν σας αρέσει είτε το YouTube το επισημαίνει ως φτιαγμένο με AI",

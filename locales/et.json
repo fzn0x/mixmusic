@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic mängib neid ise, Spotify enda kvaliteediga, ja ilmub sinu Spotify seadmete hulka. Vajab Spotify Premiumi, aga mitte Spotify rakendust.",
   "playbackSpotifyNoWebKit": "Selle arvuti veebivaade WebKitGTK ei saa mängida Spotify kaitstud heli, seega ei saa MixMusic Spotify ise mängida.",
   "playbackSpotifyTracks": "Spotify lood",
-  "playbackSpotifyWebSessionHint": "Sisse logitud Spotify veebiseansiga (sp_dc): Spotify lood mängivad YouTube Music-ist.",
+  "playbackSpotifyWebSessionHint": "Sisse logitud Spotify veebiseansiga (sp_dc): Spotify lood mängivad YouTube Music-ist. Et neid Spotifyst mängida, logi selle asemel sisse Client ID-ga.",
   "playbackWaitingBrowser": "ootan brauserit…",
   "playerAllDisliked": "Ükski siinne lugu ei meeldi sulle",
   "playerAllDislikedOrAI": "Iga siinne lugu kas ei meeldi sulle või märgib YouTube selle tehisintellektiga tehtuks",

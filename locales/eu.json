@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic-ek berak erreproduzitzen ditu, Spotify-ren kalitatean, eta zure Spotify gailuen artean ageri da. Spotify Premium behar du, baina ez Spotify aplikazioa.",
   "playbackSpotifyNoWebKit": "Ordenagailu honetako webview-ak, WebKitGTK-k, ezin du Spotify-ren audio babestua erreproduzitu, beraz MixMusic-ek ezin du Spotify zuzenean erreproduzitu.",
   "playbackSpotifyTracks": "Spotify-ko pistak",
-  "playbackSpotifyWebSessionHint": "Spotify web saio batekin hasi duzu saioa (sp_dc): Spotify-ko pistak YouTube Music-etik erreproduzitzen dira.",
+  "playbackSpotifyWebSessionHint": "Spotify web saio batekin hasi duzu saioa (sp_dc): Spotify-ko pistak YouTube Music-etik erreproduzitzen dira. Spotify-tik erreproduzitzeko, hasi saioa bezero ID batekin.",
   "playbackWaitingBrowser": "nabigatzailearen zain…",
   "playerAllDisliked": "Hemengo abesti guztiak ez zaizkizu gustatzen",
   "playerAllDislikedOrAI": "Hemengo abesti guztiak ez zaizkizu gustatzen edo YouTube-k IAz egindakotzat etiketatzen ditu",

@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic speelt ze zelf af, in de eigen kwaliteit van Spotify, en verschijnt tussen je Spotify-apparaten. Vereist Spotify Premium en geen Spotify-app.",
   "playbackSpotifyNoWebKit": "De webview van deze computer, WebKitGTK, kan de beveiligde audio van Spotify niet afspelen, dus MixMusic kan Spotify niet zelf afspelen.",
   "playbackSpotifyTracks": "Spotify-nummers",
-  "playbackSpotifyWebSessionHint": "Ingelogd met een Spotify-websessie (sp_dc): Spotify-nummers worden afgespeeld via YouTube Music.",
+  "playbackSpotifyWebSessionHint": "Ingelogd met een Spotify-websessie (sp_dc): Spotify-nummers worden afgespeeld via YouTube Music. Log in plaats daarvan in met een Client-ID om ze via Spotify af te spelen.",
   "playbackWaitingBrowser": "wachten op de browser…",
   "playerAllDisliked": "Je vindt elk nummer hier niet leuk",
   "playerAllDislikedOrAI": "Elk nummer hier vind je niet leuk of wordt door YouTube gelabeld als gemaakt met AI",

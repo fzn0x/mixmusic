@@ -3242,7 +3242,7 @@
   "playbackSpotifyHere": "MixMusic, Spotify හි ම ගුණත්වයෙන්, ඒවා විසින්ම වාදනය කරන අතර, ඔබේ Spotify උපාංග අතර පෙන්වයි. Spotify Premium අවශ්‍ය වේ, Spotify යෙදුම අවශ්‍ය නැත.",
   "playbackSpotifyNoWebKit": "මෙම පරිගණකයේ webview එක වන WebKitGTK හට Spotify හි ආරක්ෂිත ශ්‍රව්‍ය වාදනය කළ නොහැකි බැවින්, MixMusic හට Spotify විසින්ම වාදනය කළ නොහැක.",
   "playbackSpotifyTracks": "Spotify ගීත",
-  "playbackSpotifyWebSessionHint": "Spotify වෙබ් සැසියක් (sp_dc) සමඟ පුරනය වී ඇත: Spotify ගීත YouTube Music වෙතින් වාදනය වේ.",
+  "playbackSpotifyWebSessionHint": "Spotify වෙබ් සැසියක් (sp_dc) සමඟ පුරනය වී ඇත: Spotify ගීත YouTube Music වෙතින් වාදනය වේ. ඒවා Spotify වෙතින් වාදනය කිරීමට, ඒ වෙනුවට Client ID සමඟ පුරනය වන්න.",
   "playbackWaitingBrowser": "බ්‍රව්සරය සඳහා රැඳී සිටිමින්…",
   "playerAllDisliked": "මෙහි සෑම ගීතයකටම ඔබ අකමැතියි",
   "playerAllDislikedOrAI": "මෙහි සෑම ගීතයක්ම ඔබ අකමැති හෝ YouTube විසින් AI සමඟ සාදන ලද ලෙස ලේබල් කළ එකකි",

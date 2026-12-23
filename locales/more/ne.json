@@ -3242,7 +3242,7 @@
   "playbackSpotifyHere": "MixMusic ले तिनलाई आफैँ, Spotify कै गुणस्तरमा बजाउँछ, र तपाईंका Spotify डिभाइसहरूमा देखिन्छ। Spotify Premium चाहिन्छ, Spotify एप चाहिँदैन।",
   "playbackSpotifyNoWebKit": "यो कम्प्युटरको वेबभ्यु, WebKitGTK, ले Spotify को सुरक्षित अडियो बजाउन सक्दैन, त्यसैले MixMusic आफैँले Spotify बजाउन सक्दैन।",
   "playbackSpotifyTracks": "Spotify ट्र्याकहरू",
-  "playbackSpotifyWebSessionHint": "Spotify वेब सत्र (sp_dc) बाट साइन इन भएको छ: Spotify का ट्र्याकहरू YouTube Music बाट बज्छन्।",
+  "playbackSpotifyWebSessionHint": "Spotify वेब सत्र (sp_dc) बाट साइन इन भएको छ: Spotify का ट्र्याकहरू YouTube Music बाट बज्छन्। तिनलाई Spotify बाट बजाउन, यसको सट्टा Client ID ले साइन इन गर्नुहोस्।",
   "playbackWaitingBrowser": "ब्राउजरलाई पर्खँदै…",
   "playerAllDisliked": "यहाँका सबै गीत तपाईंले मन नपराएका हुन्",
   "playerAllDislikedOrAI": "यहाँका सबै गीत या त तपाईंले मन नपराएका हुन् या YouTube ले AI बाट बनाइएको भनी लेबल गरेका हुन्",

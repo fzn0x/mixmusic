@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic ularni oʻzi, Spotify oʻz sifatida ijro etadi va Spotify qurilmalaringiz orasida koʻrinadi. Spotify Premium kerak, Spotify ilovasi kerak emas.",
   "playbackSpotifyNoWebKit": "Bu kompyuterning veb-koʻrinishi WebKitGTK Spotify himoyalangan audiosini ijro eta olmaydi, shuning uchun MixMusic Spotify-ni oʻzi ijro eta olmaydi.",
   "playbackSpotifyTracks": "Spotify treklari",
-  "playbackSpotifyWebSessionHint": "Spotify veb seansi (sp_dc) bilan kirilgan: Spotify treklari YouTube Music-dan ijro etiladi.",
+  "playbackSpotifyWebSessionHint": "Spotify veb seansi (sp_dc) bilan kirilgan: Spotify treklari YouTube Music-dan ijro etiladi. Ularni Spotify'dan ijro etish uchun Client ID bilan kiring.",
   "playbackWaitingBrowser": "brauzer kutilmoqda…",
   "playerAllDisliked": "Bu yerdagi barcha qoʻshiqlarni yoqtirmaysiz",
   "playerAllDislikedOrAI": "Bu yerdagi har bir qoʻshiq siz yoqtirmaydigan yoki YouTube AI bilan yaratilgan deb belgilagan qoʻshiq",

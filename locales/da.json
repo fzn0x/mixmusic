@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic afspiller dem selv i Spotifys egen kvalitet og vises blandt dine Spotify-enheder. Kræver Spotify Premium og ingen Spotify-app.",
   "playbackSpotifyNoWebKit": "Denne computers webview, WebKitGTK, kan ikke afspille Spotifys beskyttede lyd, så MixMusic kan ikke selv afspille Spotify.",
   "playbackSpotifyTracks": "Spotify-numre",
-  "playbackSpotifyWebSessionHint": "Logget ind med en Spotify-websession (sp_dc): Spotify-numre afspilles fra YouTube Music.",
+  "playbackSpotifyWebSessionHint": "Logget ind med en Spotify-websession (sp_dc): Spotify-numre afspilles fra YouTube Music. For at afspille dem fra Spotify skal du i stedet logge ind med et klient-id.",
   "playbackWaitingBrowser": "venter på browseren…",
   "playerAllDisliked": "Du kan ikke lide nogen af sangene her",
   "playerAllDislikedOrAI": "Alle sangene her er nogle, du ikke kan lide, eller som YouTube mærker som lavet med AI",

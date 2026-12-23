@@ -3242,7 +3242,7 @@
   "playbackSpotifyHere": "MixMusic huzicheza yenyewe, kwa ubora wa Spotify wenyewe, na huonekana miongoni mwa vifaa vyako vya Spotify. Inahitaji Spotify Premium, na haihitaji programu ya Spotify.",
   "playbackSpotifyNoWebKit": "Webview ya kompyuta hii, WebKitGTK, haiwezi kucheza sauti iliyolindwa ya Spotify, kwa hivyo MixMusic haiwezi kucheza Spotify yenyewe.",
   "playbackSpotifyTracks": "Nyimbo za Spotify",
-  "playbackSpotifyWebSessionHint": "Umeingia kwa kipindi cha wavuti cha Spotify (sp_dc): nyimbo za Spotify hucheza kutoka YouTube Music.",
+  "playbackSpotifyWebSessionHint": "Umeingia kwa kipindi cha wavuti cha Spotify (sp_dc): nyimbo za Spotify hucheza kutoka YouTube Music. Ili kuzicheza kutoka Spotify, ingia kwa Client ID badala yake.",
   "playbackWaitingBrowser": "inasubiri kivinjari…",
   "playerAllDisliked": "Huzipendi nyimbo zote zilizo hapa",
   "playerAllDislikedOrAI": "Kila wimbo hapa ni ule usioupenda au ambao YouTube imeuwekea lebo ya kutengenezwa kwa AI",

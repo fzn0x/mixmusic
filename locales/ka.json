@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic მათ თავად უკრავს, Spotify-ის საკუთარი ხარისხით, და თქვენს Spotify-მოწყობილობებს შორის ჩანს. საჭიროა Spotify Premium და არა Spotify-ის აპი.",
   "playbackSpotifyNoWebKit": "ამ კომპიუტერის webview-ს, WebKitGTK-ს, Spotify-ის დაცული აუდიოს დაკვრა არ შეუძლია, ამიტომ MixMusic ვერ უკრავს Spotify-ს თავად.",
   "playbackSpotifyTracks": "Spotify-ის ტრეკები",
-  "playbackSpotifyWebSessionHint": "შესული ხართ Spotify-ის ვებ-სესიით (sp_dc): Spotify-ის ტრეკები YouTube Music-იდან უკრავს.",
+  "playbackSpotifyWebSessionHint": "შესული ხართ Spotify-ის ვებ-სესიით (sp_dc): Spotify-ის ტრეკები YouTube Music-იდან უკრავს. Spotify-დან დასაკრავად შედით Client ID-ით.",
   "playbackWaitingBrowser": "ბრაუზერის მოლოდინი…",
   "playerAllDisliked": "აქ ყველა სიმღერა არ მოგწონთ",
   "playerAllDislikedOrAI": "აქ ყოველი სიმღერა ან არ მოგწონთ, ან YouTube მას AI-ით შექმნილად ნიშნავს",

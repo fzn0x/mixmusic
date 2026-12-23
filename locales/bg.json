@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic ги пуска сам, в собственото качество на Spotify, и се показва сред Вашите устройства със Spotify. Изисква Spotify Premium, но не и приложението Spotify.",
   "playbackSpotifyNoWebKit": "Уеб изгледът на този компютър, WebKitGTK, не може да пуска защитения звук на Spotify, затова MixMusic не може да пуска Spotify сам.",
   "playbackSpotifyTracks": "Песни от Spotify",
-  "playbackSpotifyWebSessionHint": "Влезли сте с уеб сесия на Spotify (sp_dc): песните от Spotify се пускат от YouTube Music.",
+  "playbackSpotifyWebSessionHint": "Влезли сте с уеб сесия на Spotify (sp_dc): песните от Spotify се пускат от YouTube Music. За да ги пускате от Spotify, влезте с Client ID.",
   "playbackWaitingBrowser": "чака се браузърът…",
   "playerAllDisliked": "Не харесвате нито една песен тук",
   "playerAllDislikedOrAI": "Всяка песен тук е или такава, която не харесвате, или YouTube я отбелязва като направена с ИИ",

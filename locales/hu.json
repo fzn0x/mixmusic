@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "A MixMusic maga játssza le őket, a Spotify saját minőségében, és megjelenik a Spotify-eszközök között. Spotify Premium kell hozzá, Spotify-alkalmazás nem.",
   "playbackSpotifyNoWebKit": "A számítógép webnézete, a WebKitGTK, nem tudja lejátszani a Spotify védett hangját, ezért a MixMusic nem tudja maga lejátszani a Spotify-t.",
   "playbackSpotifyTracks": "Spotify-számok",
-  "playbackSpotifyWebSessionHint": "Bejelentkezve Spotify webes munkamenettel (sp_dc): a Spotify-számok a YouTube Music-ból szólnak.",
+  "playbackSpotifyWebSessionHint": "Bejelentkezve Spotify webes munkamenettel (sp_dc): a Spotify-számok a YouTube Music-ból szólnak. Ha a Spotifyból szeretnéd hallgatni őket, jelentkezz be inkább Client ID-val.",
   "playbackWaitingBrowser": "várakozás a böngészőre…",
   "playerAllDisliked": "Az itteni dalok közül egyik sem tetszik",
   "playerAllDislikedOrAI": "Minden itteni dal vagy nem tetszik, vagy a YouTube MI-vel készültnek jelöli",

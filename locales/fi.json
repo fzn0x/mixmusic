@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic toistaa ne itse Spotifyn omalla laadulla ja näkyy Spotify-laitteidesi joukossa. Vaatii Spotify Premiumin mutta ei Spotify-sovellusta.",
   "playbackSpotifyNoWebKit": "Tämän tietokoneen WebKitGTK-verkkonäkymä ei voi toistaa Spotifyn suojattua ääntä, joten MixMusic ei voi toistaa Spotifyta itse.",
   "playbackSpotifyTracks": "Spotify-kappaleet",
-  "playbackSpotifyWebSessionHint": "Kirjauduttu Spotify-verkkoistunnolla (sp_dc): Spotify-kappaleet soivat YouTube Musicista.",
+  "playbackSpotifyWebSessionHint": "Kirjauduttu Spotify-verkkoistunnolla (sp_dc): Spotify-kappaleet soivat YouTube Musicista. Jos haluat soittaa ne Spotifysta, kirjaudu sen sijaan Client ID:llä.",
   "playbackWaitingBrowser": "odotetaan selainta…",
   "playerAllDisliked": "Et tykkää yhdestäkään täällä olevasta kappaleesta",
   "playerAllDislikedOrAI": "Jokainen täällä oleva kappale on sellainen, josta et tykkää tai jonka YouTube merkitsee tekoälyllä tehdyksi",

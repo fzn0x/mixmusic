@@ -3242,7 +3242,7 @@
   "playbackSpotifyHere": "MixMusic அவற்றைத் தானே Spotify-இன் சொந்தத் தரத்தில் இயக்கும், உங்கள் Spotify சாதனங்களில் ஒன்றாகக் காட்டப்படும். Spotify Premium தேவை, Spotify ஆப்ஸ் தேவையில்லை.",
   "playbackSpotifyNoWebKit": "இந்தக் கணினியின் webview ஆன WebKitGTK, Spotify-இன் பாதுகாக்கப்பட்ட ஆடியோவை இயக்க முடியாது, எனவே MixMusic-ஆல் Spotify-ஐத் தானே இயக்க முடியாது.",
   "playbackSpotifyTracks": "Spotify பாடல்கள்",
-  "playbackSpotifyWebSessionHint": "Spotify வலை அமர்வில் (sp_dc) உள்நுழைந்துள்ளீர்கள்: Spotify பாடல்கள் YouTube Music-இலிருந்து இயங்கும்.",
+  "playbackSpotifyWebSessionHint": "Spotify வலை அமர்வில் (sp_dc) உள்நுழைந்துள்ளீர்கள்: Spotify பாடல்கள் YouTube Music-இலிருந்து இயங்கும். அவற்றை Spotify-இலிருந்து இயக்க, அதற்குப் பதிலாக Client ID மூலம் உள்நுழையவும்.",
   "playbackWaitingBrowser": "உலாவிக்காகக் காத்திருக்கிறது…",
   "playerAllDisliked": "இங்குள்ள ஒவ்வொரு பாடலையும் நீங்கள் விரும்பவில்லை",
   "playerAllDislikedOrAI": "இங்குள்ள ஒவ்வொரு பாடலும் நீங்கள் விரும்பாதது, அல்லது AI மூலம் உருவாக்கப்பட்டது என YouTube குறிப்பது",

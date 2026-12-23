@@ -3242,7 +3242,7 @@
   "playbackSpotifyHere": "MixMusic వాటిని స్వయంగా, Spotify స్వంత నాణ్యతతో ప్లే చేస్తుంది, మీ Spotify పరికరాలలో కనిపిస్తుంది. Spotify Premium కావాలి, Spotify యాప్ అవసరం లేదు.",
   "playbackSpotifyNoWebKit": "ఈ కంప్యూటర్ వెబ్‌వ్యూ, WebKitGTK, Spotify యొక్క రక్షిత ఆడియోను ప్లే చేయలేదు, కాబట్టి MixMusic స్వయంగా Spotifyని ప్లే చేయలేదు.",
   "playbackSpotifyTracks": "Spotify ట్రాక్‌లు",
-  "playbackSpotifyWebSessionHint": "Spotify వెబ్ సెషన్‌తో (sp_dc) సైన్ ఇన్ అయ్యారు: Spotify ట్రాక్‌లు YouTube Music నుండి ప్లే అవుతాయి.",
+  "playbackSpotifyWebSessionHint": "Spotify వెబ్ సెషన్‌తో (sp_dc) సైన్ ఇన్ అయ్యారు: Spotify ట్రాక్‌లు YouTube Music నుండి ప్లే అవుతాయి. వాటిని Spotify నుండి ప్లే చేయడానికి, బదులుగా Client ID తో సైన్ ఇన్ చేయండి.",
   "playbackWaitingBrowser": "బ్రౌజర్ కోసం వేచి ఉంది…",
   "playerAllDisliked": "ఇక్కడి ప్రతి పాటను మీరు డిస్‌లైక్ చేశారు",
   "playerAllDislikedOrAI": "ఇక్కడి ప్రతి పాట మీరు డిస్‌లైక్ చేసినది, లేదా YouTube AIతో తయారైనదిగా లేబుల్ చేసినది",

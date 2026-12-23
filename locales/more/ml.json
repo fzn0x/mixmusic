@@ -3242,7 +3242,7 @@
   "playbackSpotifyHere": "MixMusic അവ സ്വയം, Spotify-യുടെ സ്വന്തം നിലവാരത്തിൽ പ്ലേ ചെയ്യുന്നു, നിങ്ങളുടെ Spotify ഉപകരണങ്ങൾക്കിടയിൽ കാണിക്കുന്നു. Spotify Premium വേണം, Spotify ആപ്പ് വേണ്ട.",
   "playbackSpotifyNoWebKit": "ഈ കമ്പ്യൂട്ടറിന്റെ വെബ്‌വ്യൂ ആയ WebKitGTK-ക്ക് Spotify-യുടെ സംരക്ഷിത ഓഡിയോ പ്ലേ ചെയ്യാനാകില്ല, അതിനാൽ MixMusic-ന് സ്വയം Spotify പ്ലേ ചെയ്യാനാകില്ല.",
   "playbackSpotifyTracks": "Spotify പാട്ടുകൾ",
-  "playbackSpotifyWebSessionHint": "ഒരു Spotify വെബ് സെഷൻ (sp_dc) ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്തു: Spotify ട്രാക്കുകൾ YouTube Music-ൽ നിന്ന് പ്ലേ ചെയ്യുന്നു.",
+  "playbackSpotifyWebSessionHint": "ഒരു Spotify വെബ് സെഷൻ (sp_dc) ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്തു: Spotify ട്രാക്കുകൾ YouTube Music-ൽ നിന്ന് പ്ലേ ചെയ്യുന്നു. അവ Spotify-ൽ നിന്ന് പ്ലേ ചെയ്യാൻ, പകരം ഒരു Client ID ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്യുക.",
   "playbackWaitingBrowser": "ബ്രൗസറിനായി കാത്തിരിക്കുന്നു…",
   "playerAllDisliked": "ഇവിടെയുള്ള എല്ലാ പാട്ടുകളും നിങ്ങൾ ഡിസ്‌ലൈക്ക് ചെയ്തവയാണ്",
   "playerAllDislikedOrAI": "ഇവിടെയുള്ള ഓരോ പാട്ടും നിങ്ങൾ ഡിസ്‌ലൈക്ക് ചെയ്തതോ AI ഉപയോഗിച്ച് നിർമ്മിച്ചതായി YouTube ലേബൽ ചെയ്തതോ ആണ്",

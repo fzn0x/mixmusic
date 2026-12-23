@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic tās atskaņo pats ar Spotify paša kvalitāti un parādās starp tavām Spotify ierīcēm. Vajadzīgs Spotify Premium, Spotify lietotne nav vajadzīga.",
   "playbackSpotifyNoWebKit": "Šī datora tīmekļa skats WebKitGTK nevar atskaņot Spotify aizsargāto audio, tāpēc MixMusic nevar atskaņot Spotify pats.",
   "playbackSpotifyTracks": "Spotify dziesmas",
-  "playbackSpotifyWebSessionHint": "Pierakstījies ar Spotify tīmekļa sesiju (sp_dc): Spotify dziesmas skan no YouTube Music.",
+  "playbackSpotifyWebSessionHint": "Pierakstījies ar Spotify tīmekļa sesiju (sp_dc): Spotify dziesmas skan no YouTube Music. Lai tās skanētu no Spotify, pierakstieties ar Client ID.",
   "playbackWaitingBrowser": "gaida pārlūku…",
   "playerAllDisliked": "Tev nepatīk neviena šeit esošā dziesma",
   "playerAllDislikedOrAI": "Katra šeit esošā dziesma tev nepatīk vai YouTube to atzīmē kā veidotu ar MI",

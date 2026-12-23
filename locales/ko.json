@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic이 Spotify 자체 음질로 직접 재생하며 내 Spotify 기기 목록에 표시됩니다. Spotify Premium이 필요하며 Spotify 앱은 필요 없습니다.",
   "playbackSpotifyNoWebKit": "이 컴퓨터의 웹뷰인 WebKitGTK가 Spotify의 보호된 오디오를 재생할 수 없으므로 MixMusic이 Spotify를 직접 재생할 수 없습니다.",
   "playbackSpotifyTracks": "Spotify 곡",
-  "playbackSpotifyWebSessionHint": "Spotify 웹 세션(sp_dc)으로 로그인되어 있습니다. Spotify 곡은 YouTube Music에서 재생됩니다.",
+  "playbackSpotifyWebSessionHint": "Spotify 웹 세션(sp_dc)으로 로그인되어 있습니다. Spotify 곡은 YouTube Music에서 재생됩니다. Spotify에서 재생하려면 클라이언트 ID로 로그인하세요.",
   "playbackWaitingBrowser": "브라우저를 기다리는 중…",
   "playerAllDisliked": "여기 있는 곡은 모두 싫어요를 누른 곡입니다",
   "playerAllDislikedOrAI": "여기 있는 곡은 모두 싫어요를 누른 곡이거나 YouTube가 AI로 제작되었다고 표시한 곡입니다",

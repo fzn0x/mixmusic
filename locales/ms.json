@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic memainkannya sendiri, pada kualiti Spotify sendiri, dan muncul dalam senarai peranti Spotify anda. Memerlukan Spotify Premium, tanpa apl Spotify.",
   "playbackSpotifyNoWebKit": "Paparan web komputer ini, WebKitGTK, tidak dapat memainkan audio Spotify yang dilindungi, jadi MixMusic tidak dapat memainkan Spotify sendiri.",
   "playbackSpotifyTracks": "Lagu Spotify",
-  "playbackSpotifyWebSessionHint": "Log masuk dengan sesi web Spotify (sp_dc): lagu Spotify dimainkan daripada YouTube Music.",
+  "playbackSpotifyWebSessionHint": "Log masuk dengan sesi web Spotify (sp_dc): lagu Spotify dimainkan daripada YouTube Music. Untuk memainkannya daripada Spotify, log masuk dengan ID Klien.",
   "playbackWaitingBrowser": "menunggu pelayar…",
   "playerAllDisliked": "Anda tidak suka setiap lagu di sini",
   "playerAllDislikedOrAI": "Setiap lagu di sini ialah lagu yang anda tidak suka atau yang dilabelkan YouTube sebagai dibuat dengan AI",

@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic-ը դրանք նվագարկում է ինքը՝ Spotify-ի սեփական որակով, և երևում է Ձեր Spotify սարքերի մեջ։ Պահանջվում է Spotify Premium, իսկ Spotify հավելվածը պետք չէ։",
   "playbackSpotifyNoWebKit": "Այս համակարգչի webview-ը՝ WebKitGTK-ն, չի կարող նվագարկել Spotify-ի պաշտպանված ձայնը, ուստի MixMusic-ը չի կարող ինքը նվագարկել Spotify-ը։",
   "playbackSpotifyTracks": "Spotify-ի երգեր",
-  "playbackSpotifyWebSessionHint": "Մուտք եք գործել Spotify-ի վեբ սեսիայով (sp_dc). Spotify-ի երգերը հնչում են YouTube Music-ից։",
+  "playbackSpotifyWebSessionHint": "Մուտք եք գործել Spotify-ի վեբ սեսիայով (sp_dc). Spotify-ի երգերը հնչում են YouTube Music-ից։ Spotify-ից նվագարկելու համար մուտք գործեք Client ID-ով։",
   "playbackWaitingBrowser": "սպասում ենք դիտարկիչին…",
   "playerAllDisliked": "Այստեղի բոլոր երգերը Դուք չեք հավանում",
   "playerAllDislikedOrAI": "Այստեղի յուրաքանչյուր երգ կամ Դուք չեք հավանում, կամ YouTube-ը նշում է որպես AI-ով ստեղծված",

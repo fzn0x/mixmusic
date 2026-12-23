@@ -6,7 +6,11 @@ MixMusic plays Spotify tracks three ways: in MixMusic through Spotify's own play
 You choose the way in Settings › Playback › Spotify tracks. Each needs a
 Spotify sign-in. With your web session, tracks play from YouTube Music;
 MixMusic's own player and Spotify Connect take a sign-in with a Spotify
-app of your own. [Spotify](spotify.md) walks you through both, and tells
+app of your own. Signed in with your web session while In MixMusic is
+chosen, MixMusic says once, as you sign in or as the first Spotify track
+plays from YouTube Music, why it plays from there and how to play it from
+Spotify, and keeps your choice for when you sign in with your Client ID.
+[Spotify](spotify.md) walks you through both, and tells
 what to do when Spotify refuses the sign-in. For the code, read
 [the player's part of the architecture](architecture/player.md) and
 [its web views](architecture/webviews.md).

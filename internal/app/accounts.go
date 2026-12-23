@@ -242,6 +242,7 @@ func (s *Accounts) SpotifyLogin(ctx context.Context) (AccountsStatus, error) {
 // stays, for the accounts to say why and offer to sign out, and signing in
 // fails with the refusal, rather than telling the user they signed in.
 func (a *App) spotifySignedIn(ctx context.Context) (AccountsStatus, error) {
+	a.followSpotifySession()
 	status := a.accountsStatus(ctx)
 	var err error
 	if status.Spotify.Error != "" {
@@ -268,6 +269,8 @@ func (a *App) signOutSpotify() error {
 	a.spotifyMe, a.profileErrs.spotify = nil, nil
 	a.mu.Unlock()
 	err := a.tokens.Clear()
+	a.forgetWebSessionTold()
+	a.followSpotifySession()
 	// A phone's window of a Client ID's sign-in leaves Spotify's session in
 	// its web views' cookies too, as one signed in before 0.5.15 does: the
 	// next sign-in in the window would take it, not ask (#1251).

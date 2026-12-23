@@ -187,7 +187,12 @@
   artist pages, library, podcasts, and collaborative playlists.
   `internal/app/spotify_spdc.go` captures `sp_dc` from an in-app webview,
   an isolated Firefox/Zen profile, `yt-dlp` browser cookie import, or pasted
-  cookie text, and switches playback to `SpotifyPlaybackMatch`.
+  cookie text. It leaves the stored choice of how Spotify tracks play
+  alone: while the session can't stream, `spotifywebsession.go` gives the
+  player, the podcasts and the track's details `SpotifyPlaybackMatch` in
+  place of `SpotifyPlaybackHere` (`playSettings`), and the player tells
+  why once a web session, a file in the data folder keeping that it did
+  (#1513).
   A 429 waits for its Retry-After once, if it is 5 seconds or less. A
   background read of a long list (`media.WithPageWait`, as the playlist
   page does) waits up to `media.MaxPageWait`, 60 seconds, once for each

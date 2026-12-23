@@ -14,6 +14,9 @@ track, a file each, 10,000 at most),
 `local-copies.json` (the copies of one song among its files, [copies.md](copies.md)),
 `lyrics-offsets/` (how far the user moved a track's lyrics, a file each,
 10,000 at most),
+`spotify-web-session-told` (empty, there once the player told that a web
+session's Spotify tracks play from YouTube Music, gone at the next
+sign-in or sign-out of Spotify, #1513),
 `addons/`, `bin/` (yt-dlp), the YouTube sessions
 (`youtube-session.bin`, encrypted with a key of the system's credential
 store, which also keeps the Spotify token and the Last.fm connection), the

@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic ги пушта сам, со сопствениот квалитет на Spotify, и се прикажува меѓу Вашите уреди на Spotify. Бара Spotify Premium, а не бара апликација Spotify.",
   "playbackSpotifyNoWebKit": "Веб-прегледувачот на овој компјутер, WebKitGTK, не може да го пушта заштитениот звук на Spotify, па MixMusic не може сам да пушта Spotify.",
   "playbackSpotifyTracks": "Песни од Spotify",
-  "playbackSpotifyWebSessionHint": "Најавени сте со веб-сесија на Spotify (sp_dc): песните од Spotify се пуштаат од YouTube Music.",
+  "playbackSpotifyWebSessionHint": "Најавени сте со веб-сесија на Spotify (sp_dc): песните од Spotify се пуштаат од YouTube Music. За да ги пуштате од Spotify, најавете се со Client ID.",
   "playbackWaitingBrowser": "се чека прелистувачот…",
   "playerAllDisliked": "Ниту една песна овде не Ви се допаѓа",
   "playerAllDislikedOrAI": "Секоја песна овде или не Ви се допаѓа или YouTube ја означува како направена со ВИ",

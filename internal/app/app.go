@@ -374,7 +374,12 @@ type App struct {
 	// goPlayer is the player, once the main window opened, and queue its
 	// queue as kept between runs.
 	goPlayer atomic.Pointer[player.Player]
-	queue    *store.File[player.Saved]
+	// webSessionTold is set once the player told that Spotify tracks play
+	// from YouTube Music while signed in with a web session, or found the
+	// file that says it did, and unset as MixMusic signs in to Spotify or
+	// out of it (spotifywebsession.go).
+	webSessionTold atomic.Bool
+	queue          *store.File[player.Saved]
 	// queues keeps the queues besides the active one (queues.json).
 	queues *store.File[player.SavedQueues]
 	// listen hears what the player plays outside the engine, with the
@@ -723,12 +728,14 @@ func (a *App) apply(s settings.Settings) {
 	if p := a.goPlayer.Load(); p != nil {
 		// A guest of a room plays as its host does (roomfollow.go), with
 		// what exclusive mode sets aside set aside (exclusive.go).
-		p.SettingsChanged(a.roomSettings(s).SetAside())
+		// A web session plays Spotify tracks from YouTube Music where they
+		// would play in MixMusic (spotifywebsession.go).
+		p.SettingsChanged(a.roomSettings(a.playSettings(s)).SetAside())
 		a.applyEngine(s)
 	}
 	// Spotify's player in MixMusic, and its DRM, go once Spotify plays
 	// otherwise, or is off.
-	if s.SpotifyPlays() != settings.SpotifyPlaybackHere {
+	if a.spotifyPlays(s) != settings.SpotifyPlaybackHere {
 		a.here.close()
 	}
 	a.followColorFile(s)

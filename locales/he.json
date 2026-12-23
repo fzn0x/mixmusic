@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic משמיעה אותן בעצמה, באיכות של Spotify עצמה, ומופיעה בין ההתקנים שלך ב-Spotify. נדרש Spotify Premium, וללא אפליקציית Spotify.",
   "playbackSpotifyNoWebKit": "תצוגת האינטרנט של המחשב הזה, WebKitGTK, לא יכולה להשמיע את השמע המוגן של Spotify, ולכן MixMusic לא יכולה להשמיע את Spotify בעצמה.",
   "playbackSpotifyTracks": "רצועות Spotify",
-  "playbackSpotifyWebSessionHint": "מחובר עם הפעלת אינטרנט של Spotify (sp_dc): שירים מ-Spotify מושמעים מ-YouTube Music.",
+  "playbackSpotifyWebSessionHint": "מחובר עם הפעלת אינטרנט של Spotify (sp_dc): שירים מ-Spotify מושמעים מ-YouTube Music. כדי להשמיע אותם מ-Spotify, יש להתחבר במקום זאת עם Client ID.",
   "playbackWaitingBrowser": "ממתין לדפדפן…",
   "playerAllDisliked": "סימנת \"לא אהבתי\" לכל השירים כאן",
   "playerAllDislikedOrAI": "כל שיר כאן סימנת \"לא אהבתי\" או ש-YouTube מסמנת אותו כנוצר באמצעות בינה מלאכותית",

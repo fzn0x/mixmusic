@@ -3242,7 +3242,7 @@
   "playbackSpotifyHere": "MixMusic оларды Spotify-дың өз сапасымен өзі ойнатады және Spotify құрылғыларыңыздың арасында көрінеді. Spotify Premium қажет, Spotify қолданбасы қажет емес.",
   "playbackSpotifyNoWebKit": "Осы компьютердің веб-көрінісі, WebKitGTK, Spotify-дың қорғалған дыбысын ойната алмайды, сондықтан MixMusic Spotify-ды өзі ойната алмайды.",
   "playbackSpotifyTracks": "Spotify тректері",
-  "playbackSpotifyWebSessionHint": "Spotify веб-сеансымен (sp_dc) кірдіңіз: Spotify тректері YouTube Music-тен ойналады.",
+  "playbackSpotifyWebSessionHint": "Spotify веб-сеансымен (sp_dc) кірдіңіз: Spotify тректері YouTube Music-тен ойналады. Оларды Spotify-дан ойнату үшін Client ID арқылы кіріңіз.",
   "playbackWaitingBrowser": "браузер күтілуде…",
   "playerAllDisliked": "Мұндағы әндердің бәрі сізге ұнамайды",
   "playerAllDislikedOrAI": "Мұндағы әр ән не сізге ұнамайды, не YouTube оны ЖИ көмегімен жасалған деп белгілеген",

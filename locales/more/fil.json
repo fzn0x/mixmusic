@@ -3242,7 +3242,7 @@
   "playbackSpotifyHere": "Ang MixMusic mismo ang nagpe-play ng mga ito, sa sariling kalidad ng Spotify, at lumalabas sa mga Spotify device mo. Kailangan ng Spotify Premium, pero hindi kailangan ang Spotify app.",
   "playbackSpotifyNoWebKit": "Hindi mapatugtog ng webview ng computer na ito, ang WebKitGTK, ang protektadong audio ng Spotify, kaya hindi mapatugtog ng MixMusic ang Spotify mismo.",
   "playbackSpotifyTracks": "Mga Spotify track",
-  "playbackSpotifyWebSessionHint": "Naka-sign in gamit ang Spotify web session (sp_dc): pinapatugtog mula sa YouTube Music ang mga track ng Spotify.",
+  "playbackSpotifyWebSessionHint": "Naka-sign in gamit ang Spotify web session (sp_dc): pinapatugtog mula sa YouTube Music ang mga track ng Spotify. Para patugtugin ang mga ito mula sa Spotify, mag-sign in gamit ang Client ID.",
   "playbackWaitingBrowser": "naghihintay sa browser…",
   "playerAllDisliked": "Ayaw mo ang bawat kanta rito",
   "playerAllDislikedOrAI": "Ang bawat kanta rito ay ayaw mo o nilagyan ng YouTube ng label na gawa gamit ang AI",

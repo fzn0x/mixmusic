@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic i luan vetë, me cilësinë e vetë Spotify, dhe shfaqet mes pajisjeve tuaja Spotify. Kërkon Spotify Premium, dhe asnjë aplikacion Spotify.",
   "playbackSpotifyNoWebKit": "Webview i këtij kompjuteri, WebKitGTK, nuk mund të luajë audion e mbrojtur të Spotify, ndaj MixMusic nuk mund ta luajë vetë Spotify.",
   "playbackSpotifyTracks": "Këngët e Spotify",
-  "playbackSpotifyWebSessionHint": "Keni hyrë me një sesion uebi të Spotify (sp_dc): këngët e Spotify luhen nga YouTube Music.",
+  "playbackSpotifyWebSessionHint": "Keni hyrë me një sesion uebi të Spotify (sp_dc): këngët e Spotify luhen nga YouTube Music. Për t'i luajtur nga Spotify, hyni me një Client ID.",
   "playbackWaitingBrowser": "po pritet shfletuesi…",
   "playerAllDisliked": "Nuk ju pëlqen asnjë këngë këtu",
   "playerAllDislikedOrAI": "Çdo këngë këtu është një që nuk ju pëlqen ose që YouTube e etiketon si të bërë me IA",

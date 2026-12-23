@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "O MixMusic as toca por conta própria, na qualidade do próprio Spotify, e aparece entre os seus dispositivos Spotify. Exige Spotify Premium, mas não o app do Spotify.",
   "playbackSpotifyNoWebKit": "O webview deste computador, o WebKitGTK, não consegue tocar o áudio protegido do Spotify, então o MixMusic não consegue tocar o Spotify por conta própria.",
   "playbackSpotifyTracks": "Faixas do Spotify",
-  "playbackSpotifyWebSessionHint": "Conectado com uma sessão web do Spotify (sp_dc): as faixas do Spotify tocam pelo YouTube Music.",
+  "playbackSpotifyWebSessionHint": "Conectado com uma sessão web do Spotify (sp_dc): as faixas do Spotify tocam pelo YouTube Music. Para tocá-las pelo Spotify, entre com um Client ID.",
   "playbackWaitingBrowser": "aguardando o navegador…",
   "playerAllDisliked": "Você descurtiu todas as músicas daqui",
   "playerAllDislikedOrAI": "Todas as músicas daqui são descurtidas por você ou marcadas pelo YouTube como feitas com IA",

@@ -3242,7 +3242,7 @@
   "playbackSpotifyHere": "MixMusic ራሱ በSpotify የራሱ ጥራት ያጫውታቸዋል፣ ከSpotify መሣሪያዎችዎ መካከልም ይታያል። Spotify Premium ያስፈልጋል፣ የSpotify መተግበሪያ ግን አያስፈልግም።",
   "playbackSpotifyNoWebKit": "የዚህ ኮምፒውተር ዌብቪው፣ WebKitGTK፣ የSpotify የተጠበቀ ድምፅን ማጫወት አይችልም፣ ስለዚህ MixMusic ራሱ Spotify ን ማጫወት አይችልም።",
   "playbackSpotifyTracks": "የSpotify ትራኮች",
-  "playbackSpotifyWebSessionHint": "በSpotify የድር ክፍለ ጊዜ (sp_dc) ገብተዋል፦ የSpotify ትራኮች ከYouTube Music ይጫወታሉ።",
+  "playbackSpotifyWebSessionHint": "በSpotify የድር ክፍለ ጊዜ (sp_dc) ገብተዋል፦ የSpotify ትራኮች ከYouTube Music ይጫወታሉ። ከSpotify ለማጫወት በምትኩ በClient ID ይግቡ።",
   "playbackWaitingBrowser": "ብሮውዘሩን በመጠበቅ ላይ…",
   "playerAllDisliked": "እዚህ ያሉትን ዘፈኖች ሁሉ አይወዷቸውም",
   "playerAllDislikedOrAI": "እዚህ ያለው እያንዳንዱ ዘፈን የማይወዱት ወይም YouTube በAI የተሠራ ብሎ ምልክት ያደረገበት ነው",

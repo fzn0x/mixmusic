@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic je přehrává sám ve vlastní kvalitě Spotify a zobrazuje se mezi vašimi zařízeními Spotify. Vyžaduje Spotify Premium, ale žádnou aplikaci Spotify.",
   "playbackSpotifyNoWebKit": "Webové zobrazení tohoto počítače, WebKitGTK, nepřehraje chráněný zvuk Spotify, takže MixMusic nemůže Spotify přehrávat sám.",
   "playbackSpotifyTracks": "Skladby ze Spotify",
-  "playbackSpotifyWebSessionHint": "Přihlášeno webovou relací Spotify (sp_dc): skladby ze Spotify se přehrávají z YouTube Music.",
+  "playbackSpotifyWebSessionHint": "Přihlášeno webovou relací Spotify (sp_dc): skladby ze Spotify se přehrávají z YouTube Music. Chcete-li je přehrávat ze Spotify, přihlaste se místo toho pomocí ID klienta.",
   "playbackWaitingBrowser": "čekání na prohlížeč…",
   "playerAllDisliked": "Žádná zdejší skladba se vám nelíbí",
   "playerAllDislikedOrAI": "Každá zdejší skladba se vám nelíbí, nebo ji YouTube označuje jako vytvořenou pomocí AI",

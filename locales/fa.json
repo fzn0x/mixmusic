@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic خودش آن‌ها را با کیفیت خود Spotify پخش می‌کند و در میان دستگاه‌های Spotify شما دیده می‌شود. به Spotify Premium نیاز دارد، نه برنامهٔ Spotify.",
   "playbackSpotifyNoWebKit": "نمای وب این رایانه، WebKitGTK، نمی‌تواند صدای محافظت‌شدهٔ Spotify را پخش کند، پس MixMusic نمی‌تواند خودش Spotify را پخش کند.",
   "playbackSpotifyTracks": "آهنگ‌های Spotify",
-  "playbackSpotifyWebSessionHint": "با نشست وب Spotify (sp_dc) وارد شده‌اید: آهنگ‌های Spotify از YouTube Music پخش می‌شوند.",
+  "playbackSpotifyWebSessionHint": "با نشست وب Spotify (sp_dc) وارد شده‌اید: آهنگ‌های Spotify از YouTube Music پخش می‌شوند. برای پخش آن‌ها از Spotify، به‌جای آن با Client ID وارد شوید.",
   "playbackWaitingBrowser": "در انتظار مرورگر…",
   "playerAllDisliked": "همهٔ آهنگ‌های اینجا را نمی‌پسندید",
   "playerAllDislikedOrAI": "هر آهنگ اینجا یا آن را نمی‌پسندید یا YouTube برچسب «ساخته‌شده با هوش مصنوعی» به آن زده است",

@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic groja juos pati Spotify kokybe ir rodoma tarp jūsų Spotify įrenginių. Reikia Spotify Premium, o Spotify programos nereikia.",
   "playbackSpotifyNoWebKit": "Šio kompiuterio žiniatinklio rodinys, WebKitGTK, negali groti Spotify apsaugoto garso, todėl MixMusic negali pati groti Spotify.",
   "playbackSpotifyTracks": "Spotify takeliai",
-  "playbackSpotifyWebSessionHint": "Prisijungta su Spotify žiniatinklio sesija (sp_dc): Spotify takeliai groja iš YouTube Music.",
+  "playbackSpotifyWebSessionHint": "Prisijungta su Spotify žiniatinklio sesija (sp_dc): Spotify takeliai groja iš YouTube Music. Kad jie grotų iš Spotify, prisijunkite su kliento ID.",
   "playbackWaitingBrowser": "laukiama naršyklės…",
   "playerAllDisliked": "Jums nepatinka nė viena čia esanti daina",
   "playerAllDislikedOrAI": "Kiekviena čia esanti daina jums nepatinka arba YouTube ją pažymi kaip sukurtą naudojant DI",

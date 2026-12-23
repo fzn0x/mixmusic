@@ -3242,7 +3242,7 @@
   "playbackSpotifyHere": "MixMusic onları özü, Spotify'ın öz keyfiyyətində oxuyur və Spotify cihazlarınız arasında göstərilir. Spotify Premium tələb olunur, Spotify tətbiqi lazım deyil.",
   "playbackSpotifyNoWebKit": "Bu kompüterin webview-u olan WebKitGTK Spotify'ın qorunan səsini oxuya bilmir, ona görə MixMusic Spotify'ı özü oxuya bilmir.",
   "playbackSpotifyTracks": "Spotify mahnıları",
-  "playbackSpotifyWebSessionHint": "Spotify veb sessiyası (sp_dc) ilə daxil olmusunuz: Spotify mahnıları YouTube Music'dən oxudulur.",
+  "playbackSpotifyWebSessionHint": "Spotify veb sessiyası (sp_dc) ilə daxil olmusunuz: Spotify mahnıları YouTube Music'dən oxudulur. Onları Spotify-dan oxutmaq üçün Client ID ilə daxil olun.",
   "playbackWaitingBrowser": "brauzer gözlənilir…",
   "playerAllDisliked": "Buradakı bütün mahnıları bəyənmirsiniz",
   "playerAllDislikedOrAI": "Buradakı hər mahnı ya bəyənmədiyiniz, ya da YouTube'un Sİ ilə hazırlanmış kimi işarələdiyi mahnıdır",

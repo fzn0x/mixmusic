@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic le redă singur, la calitatea proprie a Spotify, și apare printre dispozitivele tale Spotify. Are nevoie de Spotify Premium și de nicio aplicație Spotify.",
   "playbackSpotifyNoWebKit": "Webview-ul acestui computer, WebKitGTK, nu poate reda audio-ul protejat Spotify, așa că MixMusic nu poate reda singur Spotify.",
   "playbackSpotifyTracks": "Piese Spotify",
-  "playbackSpotifyWebSessionHint": "Conectat cu o sesiune web Spotify (sp_dc): piesele Spotify se redau din YouTube Music.",
+  "playbackSpotifyWebSessionHint": "Conectat cu o sesiune web Spotify (sp_dc): piesele Spotify se redau din YouTube Music. Pentru a le reda din Spotify, conectează-te cu un ID client.",
   "playbackWaitingBrowser": "se așteaptă browserul…",
   "playerAllDisliked": "Nu-ți place nicio melodie de aici",
   "playerAllDislikedOrAI": "Fiecare melodie de aici fie nu-ți place, fie YouTube o etichetează ca făcută cu AI",

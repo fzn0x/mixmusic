@@ -45292,18 +45292,22 @@ func (msgs Messages) PlaybackSpotifyTracks() string {
 	return Catalog.Format(msgs.locale, "playbackSpotifyTracks", nil)
 }
 
-// PlaybackSpotifyWebSessionHint says "Signed in with a Spotify web session (sp_dc): Spotify tracks play from YouTube Music."
+// PlaybackSpotifyWebSessionHint says "Signed in with a Spotify web session (sp_dc): Spotify tracks play from YouTube Music. To play them from Spotify, sign…"
 // in the language the app shows.
 //
 // Hint in Settings › Playback › Spotify tracks when signed in with a
-// Spotify web session (sp_dc) and direct playback is selected.
+// Spotify web session (sp_dc) and In MixMusic is chosen; also the toast the
+// player shows once a web session, as it signs in or as the first Spotify
+// track plays from YouTube Music for that reason.
 func PlaybackSpotifyWebSessionHint() string { return In(i18n.Locale()).PlaybackSpotifyWebSessionHint() }
 
-// PlaybackSpotifyWebSessionHint says "Signed in with a Spotify web session (sp_dc): Spotify tracks play from YouTube Music."
+// PlaybackSpotifyWebSessionHint says "Signed in with a Spotify web session (sp_dc): Spotify tracks play from YouTube Music. To play them from Spotify, sign…"
 // in the language of msgs.
 //
 // Hint in Settings › Playback › Spotify tracks when signed in with a
-// Spotify web session (sp_dc) and direct playback is selected.
+// Spotify web session (sp_dc) and In MixMusic is chosen; also the toast the
+// player shows once a web session, as it signs in or as the first Spotify
+// track plays from YouTube Music for that reason.
 func (msgs Messages) PlaybackSpotifyWebSessionHint() string {
 	return Catalog.Format(msgs.locale, "playbackSpotifyWebSessionHint", nil)
 }

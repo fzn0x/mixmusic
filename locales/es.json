@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic las reproduce por sí mismo, con la calidad propia de Spotify, y aparece entre tus dispositivos de Spotify. Requiere Spotify Premium y ninguna aplicación de Spotify.",
   "playbackSpotifyNoWebKit": "La vista web de este equipo, WebKitGTK, no puede reproducir el audio protegido de Spotify, así que MixMusic no puede reproducir Spotify por sí mismo.",
   "playbackSpotifyTracks": "Pistas de Spotify",
-  "playbackSpotifyWebSessionHint": "Sesión iniciada con una sesión web de Spotify (sp_dc): las pistas de Spotify se reproducen desde YouTube Music.",
+  "playbackSpotifyWebSessionHint": "Sesión iniciada con una sesión web de Spotify (sp_dc): las pistas de Spotify se reproducen desde YouTube Music. Para reproducirlas desde Spotify, inicia sesión con un ID de cliente.",
   "playbackWaitingBrowser": "esperando al navegador…",
   "playerAllDisliked": "No te gusta ninguna canción de aquí",
   "playerAllDislikedOrAI": "Todas las canciones de aquí son de las que no te gustan o de las que YouTube etiqueta como hechas con IA",

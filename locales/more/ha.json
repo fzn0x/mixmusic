@@ -3242,7 +3242,7 @@
   "playbackSpotifyHere": "MixMusic yana kunna su da kansa, a ingancin Spotify na kansa, kuma yana fitowa cikin naʼurorinka na Spotify. Yana buƙatar Spotify Premium, ba tare da manhajar Spotify ba.",
   "playbackSpotifyNoWebKit": "Webview na wannan kwamfuta, WebKitGTK, ba zai iya kunna sautin Spotify mai kariya ba, don haka MixMusic ba zai iya kunna Spotify da kansa ba.",
   "playbackSpotifyTracks": "Waƙoƙin Spotify",
-  "playbackSpotifyWebSessionHint": "An shiga da zaman yanar gizo na Spotify (sp_dc): waƙoƙin Spotify suna kunnawa daga YouTube Music.",
+  "playbackSpotifyWebSessionHint": "An shiga da zaman yanar gizo na Spotify (sp_dc): waƙoƙin Spotify suna kunnawa daga YouTube Music. Don kunna su daga Spotify, shiga da Client ID maimakon haka.",
   "playbackWaitingBrowser": "ana jiran burauza…",
   "playerAllDisliked": "Ka ƙi dukan waƙoƙin da ke nan",
   "playerAllDislikedOrAI": "Kowace waƙa a nan ko dai ka ƙi ta ko kuma YouTube ya yi mata alama a matsayin wadda aka yi da AI",

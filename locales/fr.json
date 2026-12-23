@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic les lit lui-même, à la qualité propre à Spotify, et apparaît parmi vos appareils Spotify. Demande Spotify Premium, et aucune app Spotify.",
   "playbackSpotifyNoWebKit": "La vue web de cet ordinateur, WebKitGTK, ne peut pas lire l’audio protégé de Spotify, donc MixMusic ne peut pas lire Spotify lui-même.",
   "playbackSpotifyTracks": "Titres Spotify",
-  "playbackSpotifyWebSessionHint": "Connecté avec une session web Spotify (sp_dc) : les titres Spotify sont lus depuis YouTube Music.",
+  "playbackSpotifyWebSessionHint": "Connecté avec une session web Spotify (sp_dc) : les titres Spotify sont lus depuis YouTube Music. Pour les lire depuis Spotify, connectez-vous plutôt avec un ID client.",
   "playbackWaitingBrowser": "en attente du navigateur…",
   "playerAllDisliked": "Vous n’aimez aucun des titres ici",
   "playerAllDislikedOrAI": "Chaque titre ici est un titre que vous n’aimez pas ou que YouTube signale comme créé avec l’IA",

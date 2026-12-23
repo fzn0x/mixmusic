@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic spielt sie selbst ab, in der eigenen Qualität von Spotify, und erscheint unter deinen Spotify-Geräten. Braucht Spotify Premium und keine Spotify-App.",
   "playbackSpotifyNoWebKit": "Die Webview dieses Computers, WebKitGTK, kann das geschützte Audio von Spotify nicht abspielen, daher kann MixMusic Spotify nicht selbst abspielen.",
   "playbackSpotifyTracks": "Spotify-Titel",
-  "playbackSpotifyWebSessionHint": "Mit einer Spotify-Web-Sitzung (sp_dc) angemeldet: Spotify-Titel werden über YouTube Music abgespielt.",
+  "playbackSpotifyWebSessionHint": "Mit einer Spotify-Web-Sitzung (sp_dc) angemeldet: Spotify-Titel werden über YouTube Music abgespielt. Melde dich stattdessen mit einer Client-ID an, um sie über Spotify abzuspielen.",
   "playbackWaitingBrowser": "Warten auf den Browser…",
   "playerAllDisliked": "Dir gefällt keiner der Songs hier",
   "playerAllDislikedOrAI": "Jeder Song hier gefällt dir nicht oder ist laut YouTube mit KI gemacht",

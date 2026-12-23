@@ -3242,7 +3242,7 @@
   "playbackSpotifyHere": "MixMusic ចាក់វាដោយខ្លួនឯង ក្នុងគុណភាពផ្ទាល់របស់ Spotify ហើយបង្ហាញក្នុងចំណោមឧបករណ៍ Spotify របស់អ្នក។ ត្រូវការ Spotify Premium ហើយមិនត្រូវការកម្មវិធី Spotify ទេ។",
   "playbackSpotifyNoWebKit": "webview របស់កុំព្យូទ័រនេះ WebKitGTK មិនអាចចាក់សំឡេងដែលការពាររបស់ Spotify បានទេ ដូច្នេះ MixMusic មិនអាចចាក់ Spotify ដោយខ្លួនឯងបានទេ។",
   "playbackSpotifyTracks": "បទ Spotify",
-  "playbackSpotifyWebSessionHint": "បានចូលដោយប្រើវគ្គវេប Spotify (sp_dc)៖ បទ Spotify ចាក់ពី YouTube Music។",
+  "playbackSpotifyWebSessionHint": "បានចូលដោយប្រើវគ្គវេប Spotify (sp_dc)៖ បទ Spotify ចាក់ពី YouTube Music។ ដើម្បីចាក់ពី Spotify សូមចូលដោយប្រើ Client ID ជំនួសវិញ។",
   "playbackWaitingBrowser": "កំពុងរង់ចាំកម្មវិធីរុករក…",
   "playerAllDisliked": "អ្នកមិនចូលចិត្តបទទាំងអស់នៅទីនេះ",
   "playerAllDislikedOrAI": "បទទាំងអស់នៅទីនេះជាបទដែលអ្នកមិនចូលចិត្ត ឬដែល YouTube ដាក់ស្លាកថាបង្កើតដោយ AI",

@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic jih predvaja sam, v lastni kakovosti Spotify, in se prikaže med vašimi napravami Spotify. Potrebuje Spotify Premium in ne aplikacije Spotify.",
   "playbackSpotifyNoWebKit": "Spletni pogled tega računalnika, WebKitGTK, ne more predvajati zaščitenega zvoka Spotify, zato MixMusic ne more sam predvajati Spotify.",
   "playbackSpotifyTracks": "Skladbe Spotify",
-  "playbackSpotifyWebSessionHint": "Prijavljeni ste s spletno sejo Spotify (sp_dc): skladbe Spotify se predvajajo iz YouTube Music.",
+  "playbackSpotifyWebSessionHint": "Prijavljeni ste s spletno sejo Spotify (sp_dc): skladbe Spotify se predvajajo iz YouTube Music. Če jih želite predvajati iz Spotify, se prijavite z ID-jem odjemalca.",
   "playbackWaitingBrowser": "čakanje na brskalnik …",
   "playerAllDisliked": "Nobene pesmi tukaj ne marate",
   "playerAllDislikedOrAI": "Vsaka pesem tukaj je ali taka, ki je ne marate, ali pa jo YouTube označi kot narejeno z umetno inteligenco",

@@ -17,7 +17,6 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/browser"
 	"github.com/fzn0x/mixmusic/internal/phonenet"
-	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/spotify"
 	"github.com/fzn0x/mixmusic/internal/tools"
 	"github.com/fzn0x/mixmusic/locales"
@@ -121,8 +120,10 @@ func parseSPDC(text string) (spDC, spKey, spT string) {
 	return "", "", ""
 }
 
-// spotifySignInSPDC exchanges spDC for a web-player token, persists it, switches
-// Spotify playback to YouTube Music matching when needed, and reads the profile.
+// spotifySignInSPDC exchanges spDC for a web-player token, persists it, and
+// reads the profile. It leaves the choice of how Spotify tracks play as the
+// user set it: while signed in so, Prepare plays them from YouTube Music
+// where they would play in MixMusic, and the player tells why (#1513).
 func (a *App) spotifySignInSPDC(ctx context.Context, spDC, spKey, spT string) (AccountsStatus, error) {
 	tok, err := a.auth.ExchangeSPDC(ctx, spDC, spKey, spT)
 	if err != nil {
@@ -145,15 +146,9 @@ func (a *App) spotifySignInSPDC(ctx context.Context, spDC, spKey, spT string) (A
 	// A phone keeps no other copy, whichever way it signed in, as from a
 	// computer after its window's sign-in failed on the network.
 	forgetPhoneSpotifyWindow()
-	if a.settings != nil && a.settings.Get().SpotifyPlayback == settings.SpotifyPlaybackHere {
-		if err := a.settings.Update(func(set *settings.Settings) error {
-			set.SpotifyPlayback = settings.SpotifyPlaybackMatch
-			return nil
-		}); err != nil {
-			log.Printf("mixmusic: switching Spotify playback to YouTube Music: %v", err)
-		} else {
-			a.apply(a.settings.Get())
-		}
+	a.forgetWebSessionTold()
+	if a.settings != nil && a.webSessionHidesSpotify(a.settings.Get().SpotifyPlays()) {
+		a.tellWebSessionPlays()
 	}
 	return a.spotifySignedIn(ctx)
 }

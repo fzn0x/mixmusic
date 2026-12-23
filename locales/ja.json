@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusicが自分で、Spotify自身の音質で再生し、Spotifyデバイスの一覧にも表示されます。Spotify Premiumが必要で、Spotifyアプリは不要です。",
   "playbackSpotifyNoWebKit": "このコンピューターのWebビューWebKitGTKは、Spotifyの保護された音声を再生できないため、MixMusicはSpotifyを自分で再生できません。",
   "playbackSpotifyTracks": "Spotifyの曲",
-  "playbackSpotifyWebSessionHint": "SpotifyのWebセッション(sp_dc)でサインインしています。Spotifyの曲はYouTube Musicから再生されます。",
+  "playbackSpotifyWebSessionHint": "SpotifyのWebセッション(sp_dc)でサインインしています。Spotifyの曲はYouTube Musicから再生されます。Spotifyから再生するには、代わりにClient IDでサインインしてください。",
   "playbackWaitingBrowser": "ブラウザーを待っています…",
   "playerAllDisliked": "ここにあるのはすべて低評価した曲です",
   "playerAllDislikedOrAI": "ここにあるのはすべて、低評価した曲か、YouTubeがAIで作成されたとラベルを付けた曲です",

@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic เล่นเพลงเหล่านั้นเอง ด้วยคุณภาพของ Spotify เอง และแสดงอยู่ในอุปกรณ์ Spotify ของคุณ ต้องใช้ Spotify Premium และไม่ต้องใช้แอป Spotify",
   "playbackSpotifyNoWebKit": "เว็บวิวของคอมพิวเตอร์เครื่องนี้ คือ WebKitGTK เล่นเสียงที่มีการป้องกันของ Spotify ไม่ได้ MixMusic จึงเล่น Spotify เองไม่ได้",
   "playbackSpotifyTracks": "เพลงจาก Spotify",
-  "playbackSpotifyWebSessionHint": "เข้าสู่ระบบด้วยเซสชันเว็บ Spotify (sp_dc) อยู่: เพลงของ Spotify จะเล่นจาก YouTube Music",
+  "playbackSpotifyWebSessionHint": "เข้าสู่ระบบด้วยเซสชันเว็บ Spotify (sp_dc) อยู่: เพลงของ Spotify จะเล่นจาก YouTube Music หากต้องการเล่นจาก Spotify ให้เข้าสู่ระบบด้วย Client ID แทน",
   "playbackWaitingBrowser": "กำลังรอเบราว์เซอร์…",
   "playerAllDisliked": "คุณไม่ถูกใจทุกเพลงที่นี่",
   "playerAllDislikedOrAI": "ทุกเพลงที่นี่เป็นเพลงที่คุณไม่ถูกใจ หรือที่ YouTube ระบุว่าสร้างด้วย AI",

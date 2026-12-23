@@ -3243,7 +3243,7 @@
   "playbackSpotifyHere": "MixMusic воспроизводит их сам, с собственным качеством Spotify, и показывается среди ваших устройств Spotify. Нужен Spotify Premium, приложение Spotify не нужно.",
   "playbackSpotifyNoWebKit": "Веб-представление этого компьютера, WebKitGTK, не может воспроизводить защищённый звук Spotify, поэтому MixMusic не может воспроизводить Spotify сам.",
   "playbackSpotifyTracks": "Треки Spotify",
-  "playbackSpotifyWebSessionHint": "Вход выполнен через веб-сеанс Spotify (sp_dc): треки Spotify играют из YouTube Music.",
+  "playbackSpotifyWebSessionHint": "Вход выполнен через веб-сеанс Spotify (sp_dc): треки Spotify играют из YouTube Music. Чтобы они играли из Spotify, войдите с Client ID.",
   "playbackWaitingBrowser": "ожидание браузера…",
   "playerAllDisliked": "Вам не нравится ни одна песня здесь",
   "playerAllDislikedOrAI": "Каждая песня здесь либо с вашим дизлайком, либо помечена YouTube как созданная с помощью ИИ",

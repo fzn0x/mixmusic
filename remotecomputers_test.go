@@ -22,7 +22,7 @@ func untilShown(t *testing.T, s *shell, tt *ui.Tester, text string) {
 		if time.Now().After(deadline) {
 			t.Fatalf("no %q: %q", text, tt.Texts())
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 }
@@ -94,7 +94,7 @@ func TestPhoneRemoteByAddress(t *testing.T) {
 		if time.Now().After(deadline) {
 			t.Fatalf("adding %s stayed on %q: %q", found[0].Addr, s.router.Path(), tt.Texts())
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 	if want := remotePath(found[0].ID); s.router.Path() != want {
@@ -157,7 +157,7 @@ func TestPhoneRemoteComputersLookAgain(t *testing.T) {
 			t.Fatalf("the page looked %d times more, and shows %q", d.count()-start, tt.Texts())
 		}
 		time.Sleep(every / 2)
-		s.drain()
+		drain(s)
 		tt.Advance(every)
 	}
 }

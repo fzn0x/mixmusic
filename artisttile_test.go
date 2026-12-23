@@ -36,13 +36,13 @@ func TestArtistTilePlaysAllSongs(t *testing.T) {
 	if !ok {
 		t.Fatalf("the tile isn't shown: %q", tt.Texts())
 	}
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
+	tt.MoveTo(pt(r.X+r.W/2, r.Y+r.H/2))
 	tt.Advance(time.Second)
 	tt.Frame()
 	if err := tt.Click("Shuffle " + artist.Name); err != nil {
 		t.Fatalf("the tile's circle: %v; shown %q", err, tt.Texts())
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if tt.HasText("Play " + artist.Name) {
 		t.Error("the circle plays, it should shuffle")
@@ -55,7 +55,7 @@ func TestArtistTilePlaysAllSongs(t *testing.T) {
 		if err := tt.ChooseMenuItem(item); err != nil {
 			t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 	if want := []played{{artist.ID, true}, {artist.ID, false}, {artist.ID, true}}; !slices.Equal(plays, want) {

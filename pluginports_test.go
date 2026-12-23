@@ -10,7 +10,7 @@ func TestQuestionsWait(t *testing.T) {
 	s.askLater(a)
 	s.askLater(b)
 	s.askLater(c)
-	if s.asking != a || len(s.queued) != 2 {
+	if s.asking.Peek() != a || len(s.queued) != 2 {
 		t.Fatalf("asking %v with %d waiting, want a with 2", s.asking, len(s.queued))
 	}
 	s.withdraw(b)

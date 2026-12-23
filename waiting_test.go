@@ -5,8 +5,6 @@ import (
 	"os"
 	"testing"
 
-	"github.com/egoist/mygo/ui"
-
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/player/playertest"
@@ -64,7 +62,7 @@ func TestWaitingForTheNetwork(t *testing.T) {
 	click(t, s, tt, "Play once the network is back")
 	s.settle(t, func(st player.State) bool { return st.Waiting && st.WillPlay })
 
-	mini := ui.NewTester(s.miniView, 420, 132)
+	mini := newTester(t, s, s.miniView, 420, 132)
 	mini.Frame()
 	if !mini.HasText(waiting) {
 		t.Errorf("the mini player doesn't tell the wait: %q", mini.Texts())

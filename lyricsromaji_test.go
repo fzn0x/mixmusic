@@ -178,7 +178,7 @@ func untilRomaji(t *testing.T, s *shell, tt *ui.Tester, romaji string) {
 		if time.Now().After(deadline) {
 			t.Fatalf("no %q: %q", romaji, tt.Texts())
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 }
@@ -208,7 +208,7 @@ func TestLyricsRomajiOnceReady(t *testing.T) {
 	g.let()
 	s, tt := romajiFrom(t, g)
 	s.loads[romajiKey(testTracks[0])] = &loaded[romaji.Lines]{done: true, value: romaji.Lines{Romaji: []string{"紙 no 凧", "空 he"}, Readings: romaji.Unavailable}}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !tt.HasText("The readings of kanji couldn't be downloaded: kanji show as they are.") {
 		t.Fatalf("no failure: %q", tt.Texts())

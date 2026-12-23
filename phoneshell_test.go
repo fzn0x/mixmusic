@@ -40,9 +40,9 @@ func tapTab(s *shell, tt *ui.Tester, w, h int, bottom float32, i int) {
 // tap taps the window at (x, y) with a finger, and lets what it started
 // end.
 func tap(s *shell, tt *ui.Tester, x, y float32) {
-	tt.FingerDown(x, y)
-	tt.FingerUp(x, y)
-	s.drain()
+	tt.FingerDown(pt(x, y))
+	tt.FingerUp(pt(x, y))
+	drain(s)
 	tt.Frame()
 	tt.Advance(time.Second)
 }
@@ -69,7 +69,7 @@ func TestPhoneLayoutFollowsWidth(t *testing.T) {
 		w, h  int
 		phone bool
 	}{{390, 844, true}, {360, 800, true}, {599, 900, true}, {600, 900, false}, {1280, 820, false}, {390, 844, true}} {
-		tt.SetSize(c.w, c.h)
+		tt.Resize(float32(c.w), float32(c.h))
 		show(s, tt, "/library")
 		_, palette := tt.Find(locales.TopbarPalette())
 		switch {
@@ -259,7 +259,7 @@ func TestPhoneSearchKey(t *testing.T) {
 		tt := testerOf(t, s, c.w, c.h)
 		show(s, tt, "/library")
 		s.focusSearch()
-		s.drain()
+		drain(s)
 		tt.Frame()
 		tt.Frame()
 		if s.router.Path() != c.path || !tt.Focused(locales.TopbarSearch()) {

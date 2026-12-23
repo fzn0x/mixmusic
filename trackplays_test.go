@@ -88,7 +88,7 @@ func TestSortByPlays(t *testing.T) {
 	}
 	// Plays counted later move a track up.
 	play(testTracks[1], 4)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got, want := titlesShown(t, tt, testTracks[:4]), []string{title(1), title(2), title(0), title(3)}; !slices.Equal(got, want) {
 		t.Errorf("after more plays, the liked songs show as %q, want %q", got, want)

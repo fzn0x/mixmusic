@@ -93,7 +93,7 @@ func TestDownloadsPage(t *testing.T) {
 	if err := tt.ChooseMenuItem("Remove download"); err != nil {
 		t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if _, err := os.Stat(filepath.Join(dir, "audio", "bbbbbbbbbbb.webm")); !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("the file stays: %v", err)
@@ -141,7 +141,7 @@ func TestDownloadMenu(t *testing.T) {
 		if err := tt.ChooseMenuItem(item); err != nil {
 			t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 		tt.Frame()
 	}
@@ -199,7 +199,7 @@ func TestCollectionDownloadButton(t *testing.T) {
 
 	show(s, tt, "/album/al-big")
 	click(t, s, tt, "download")
-	if s.asking == nil || !strings.Contains(s.asking.message, "That's about") || s.asking.title != "download 150 tracks" {
+	if s.asking == nil || !strings.Contains(s.asking.Peek().message, "That's about") || s.asking.Peek().title != "download 150 tracks" {
 		t.Fatalf("a big album asks %+v", s.asking)
 	}
 }
@@ -232,7 +232,7 @@ func TestDownloadSettings(t *testing.T) {
 		t.Fatal("Tab doesn't reach the switch")
 	}
 	tt.Key(0, ui.KeySpace)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !s.svc.Preferences.Get().DownloadOnMetered {
 		t.Error("the switch wasn't kept")
@@ -386,13 +386,13 @@ func TestRenderDownloads(t *testing.T) {
 	s.svc.Downloads.Add(testTracks[:3])
 	s.loads["album:al-x"] = &loaded[media.Album]{done: true, value: media.Album{ID: "al-x", Title: "Mezzanine", Source: media.SourceYouTube,
 		Tracks: append(slices.Clone(keptTracks), testTracks...)}}
-	tt := ui.NewTester(s.view, 1280, 820)
+	tt := newTester(t, s, s.view, 1280, 820)
 	s.navigate("/library/downloads")
 	renderTo(t, s, tt, dir, "library-downloads")
 	s.navigate("/album/al-x")
 	renderTo(t, s, tt, dir, "album-downloads")
 	// The downloads are far down the settings.
-	tall := ui.NewTester(s.view, 1280, 2600)
+	tall := newTester(t, s, s.view, 1280, 2600)
 	s.navigate("/settings/playback")
 	renderTo(t, s, tall, dir, "settings-downloads")
 }

@@ -34,7 +34,7 @@ func stageQueueWith(t *testing.T, src artSource) (*shell, *ui.Tester) {
 	}
 	// Without the queue's panel, only the stage has buttons that play a
 	// track by its title.
-	s.panel = ""
+	s.panel.Set("")
 	s.p.PlayTracks(tracks, 1)
 	s.settle(t, func(st player.State) bool {
 		cur, ok := st.Current()
@@ -42,7 +42,7 @@ func stageQueueWith(t *testing.T, src artSource) (*shell, *ui.Tester) {
 	})
 	tt := testerOf(t, s, 1280, 820)
 	s.toggleStage()
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Advance(time.Second)
 	return s, tt
@@ -63,7 +63,7 @@ func TestStageQueueCovers(t *testing.T) {
 	if err := tt.Click("Play " + testTracks[4].Title); err != nil {
 		t.Fatalf("clicking a cover: %v; the window shows %q", err, tt.Texts())
 	}
-	s.drain()
+	drain(s)
 	s.settle(t, func(st player.State) bool { return st.Index == 4 })
 	tt.Frame()
 	if !s.stage.open {
@@ -104,7 +104,7 @@ func TestStageControls(t *testing.T) {
 		if err := tt.Click(label); err != nil {
 			t.Fatalf("clicking %q: %v; the window shows %q", label, err, tt.Texts())
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 	press("Next track")
@@ -117,8 +117,8 @@ func TestStageControls(t *testing.T) {
 	// the column of the three.
 	prev, _ := tt.Find("Previous track")
 	was := s.p.State().Playing
-	tt.ClickAt(prev.X+prev.W/2, prev.Y+prev.H+14+26)
-	s.drain()
+	tt.ClickAt(pt(prev.X+prev.W/2, prev.Y+prev.H+14+26))
+	drain(s)
 	s.settle(t, func(st player.State) bool { return st.Playing != was })
 	tt.Frame()
 	if !s.stage.open {

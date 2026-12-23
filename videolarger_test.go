@@ -79,7 +79,7 @@ func TestNowPlayingVideoLarger(t *testing.T) {
 	if err := tt.Click("Larger view"); err != nil {
 		t.Fatal(err)
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !s.svc.Preferences.Get().MusicVideoLarger {
 		t.Error("the settings don't keep the larger view")
@@ -107,7 +107,7 @@ func TestNowPlayingVideoLarger(t *testing.T) {
 		t.Fatal("no command of the larger view")
 	}
 	s.commands()[i].run()
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if r, _ := tt.Find("Music video: " + track.Title); r.W != 420 || r.H != 236 {
 		t.Errorf("back in the square, the frame is %v × %v", r.W, r.H)
@@ -136,7 +136,7 @@ func qualityShell(t *testing.T, heights []int, saver bool) (*shell, *ui.Tester, 
 	s.video.lastSrc = src
 	tt.Frame()
 	waitScript(t, s, page, "mv.load(")
-	s.drain()
+	drain(s)
 	tt.Frame()
 	return s, tt, src, track
 }
@@ -155,7 +155,7 @@ func TestVideoQualityMenu(t *testing.T) {
 	if err := tt.ChooseMenuItem("720p"); err != nil {
 		t.Fatal(err)
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got := s.svc.Preferences.Get().MusicVideoQuality; got != 720 {
 		t.Errorf("the settings keep %dp", got)

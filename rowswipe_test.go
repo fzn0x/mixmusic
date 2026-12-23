@@ -19,14 +19,14 @@ import (
 func shiftDrag(tt *ui.Tester, x, y, dx, dy float32, release bool) {
 	tt.HoldModifiers(ui.Shift)
 	tt.Frame()
-	tt.Press(x, y)
+	tt.Press(pt(x, y), 0)
 	tt.Frame()
 	for i := float32(1); i <= 10; i++ {
-		tt.Move(x+dx*i/10, y+dy*i/10)
+		tt.MoveTo(pt(x+dx*i/10, y+dy*i/10))
 		tt.Advance(16 * time.Millisecond)
 	}
 	if release {
-		tt.Release(x+dx, y+dy)
+		tt.Release(pt(x+dx, y+dy))
 		tt.HoldModifiers(0)
 		tt.Frame()
 	}
@@ -72,7 +72,7 @@ func TestShiftSwipeTrack(t *testing.T) {
 	if !tt.HasText(strings.ToLower(locales.PanelPlayNext())) {
 		t.Errorf("the strip of a swipe to the right shows %q", tt.Texts())
 	}
-	tt.Release(x+100, y)
+	tt.Release(pt(x+100, y))
 	tt.HoldModifiers(0)
 	s.settle(t, func(st player.State) bool { return len(st.Queue) == 2 })
 	if got := s.p.State().Queue[1].Track.ID; got != next.ID {
@@ -91,7 +91,7 @@ func TestShiftSwipeTrack(t *testing.T) {
 	if !tt.HasText(strings.ToLower(locales.PanelAddToQueue())) {
 		t.Errorf("the strip of a swipe to the left shows %q", tt.Texts())
 	}
-	tt.Release(x-100, y)
+	tt.Release(pt(x-100, y))
 	tt.HoldModifiers(0)
 	s.settle(t, func(st player.State) bool { return len(st.Queue) == 3 })
 	if got := s.p.State().Queue[2].Track.ID; got != add.ID {
@@ -109,7 +109,7 @@ func TestShiftSwipeArms(t *testing.T) {
 	// Short of the line.
 	shiftDrag(tt, x, y, swipeArm-10, 0, true)
 	settle(tt)
-	s.drain()
+	drain(s)
 	if queued(s, tr) {
 		t.Fatal("a row let go short of the line queued its track")
 	}
@@ -121,20 +121,20 @@ func TestShiftSwipeArms(t *testing.T) {
 	if !s.swipe.armed {
 		t.Fatal("the action wasn't armed past the line")
 	}
-	tt.Move(x+swipeDisarm+4, y)
+	tt.MoveTo(pt(x+swipeDisarm+4, y))
 	tt.Frame()
 	if !s.swipe.armed {
 		t.Error("the action disarmed above swipeDisarm: letting go would still decide")
 	}
-	tt.Move(x+swipeDisarm-4, y)
+	tt.MoveTo(pt(x+swipeDisarm-4, y))
 	tt.Frame()
 	if s.swipe.armed {
 		t.Error("the action stayed armed under swipeDisarm")
 	}
-	tt.Release(x+swipeDisarm-4, y)
+	tt.Release(pt(x+swipeDisarm-4, y))
 	tt.HoldModifiers(0)
 	settle(tt)
-	s.drain()
+	drain(s)
 	if queued(s, tr) {
 		t.Error("a row dragged back under swipeDisarm queued its track")
 	}
@@ -146,7 +146,7 @@ func TestShiftSwipeArms(t *testing.T) {
 	tt.CancelPress()
 	tt.HoldModifiers(0)
 	settle(tt)
-	s.drain()
+	drain(s)
 	if queued(s, tr) {
 		t.Error("a press the system took queued the track")
 	}
@@ -159,7 +159,7 @@ func TestShiftSwipeReducedMotion(t *testing.T) {
 	tr := testTracks[3]
 	x, y := rowOf(t, tt, tr.Title)
 	shiftDrag(tt, x, y, 40, 0, true)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if nx, _ := rowOf(t, tt, tr.Title); nx != x {
 		t.Errorf("under reduced motion the row didn't go home at once: %v, was %v", nx, x)
@@ -175,36 +175,36 @@ func TestShiftSwipeVertical(t *testing.T) {
 	x, y := rowOf(t, tt, tr.Title)
 	tt.HoldModifiers(ui.Shift)
 	tt.Frame()
-	tt.Press(x, y)
+	tt.Press(pt(x, y), 0)
 	tt.Frame()
 	for i := float32(1); i <= 8; i++ {
-		tt.Move(x, y+i)
+		tt.MoveTo(pt(x, y+i))
 		tt.Advance(16 * time.Millisecond)
 	}
 	for i := float32(1); i <= 10; i++ {
-		tt.Move(x+i*12, y+8)
+		tt.MoveTo(pt(x+i*12, y+8))
 		tt.Advance(16 * time.Millisecond)
 	}
 	if s.swipe.live || s.swipe.by != 0 {
 		t.Errorf("a press that began down slid the row by %v", s.swipe.by)
 	}
-	tt.Release(x+120, y+8)
+	tt.Release(pt(x+120, y+8))
 	tt.HoldModifiers(0)
 	settle(tt)
-	s.drain()
+	drain(s)
 	if queued(s, tr) {
 		t.Error("a press that began down queued the track")
 	}
 
 	// Without Shift a sideways drag of a row of a list does nothing.
-	tt.Press(x, y)
+	tt.Press(pt(x, y), 0)
 	for i := float32(1); i <= 10; i++ {
-		tt.Move(x+i*12, y)
+		tt.MoveTo(pt(x+i*12, y))
 		tt.Advance(16 * time.Millisecond)
 	}
-	tt.Release(x+120, y)
+	tt.Release(pt(x+120, y))
 	settle(tt)
-	s.drain()
+	drain(s)
 	if queued(s, tr) || s.swipe.by != 0 {
 		t.Error("a drag without Shift slid the row")
 	}
@@ -239,7 +239,7 @@ func TestSwipeUpNextRemoves(t *testing.T) {
 		if !tt.HasText(strings.ToLower(locales.SwipeRemove())) {
 			t.Errorf("the strip of a swipe to %v shows %q", dx, tt.Texts())
 		}
-		tt.Release(x+dx, y)
+		tt.Release(pt(x+dx, y))
 		tt.HoldModifiers(0)
 		s.settle(t, func(st player.State) bool { return len(st.Queue) == len(testTracks)-1-i })
 		until(t, s, tt, "the toast", func() bool { return tt.HasText(locales.PanelRemovedFromQueue(tr.Title)) })
@@ -264,7 +264,7 @@ func TestSwipeUpNextRemoves(t *testing.T) {
 	x, y := rowOf(t, tt, testTracks[2].Title)
 	shiftDrag(tt, x, y, 100, 0, true)
 	settle(tt)
-	s.drain()
+	drain(s)
 	if !slices.Contains(queueTitlesOf(s), testTracks[2].Title) {
 		t.Error("a swipe took the entry that plays out")
 	}
@@ -279,16 +279,16 @@ func TestUpNextPlainDragReorders(t *testing.T) {
 	fx, fy := rowOf(t, tt, from.Title)
 	ox, oy := rowOf(t, tt, over.Title)
 	drag := func() {
-		tt.Press(fx, fy)
+		tt.Press(pt(fx, fy), 0)
 		tt.Frame()
 		for i := float32(1); i <= 10; i++ {
-			tt.Move(fx+(ox-fx)*i/10, fy+(oy-fy)*i/10)
+			tt.MoveTo(pt(fx+(ox-fx)*i/10, fy+(oy-fy)*i/10))
 			tt.Advance(16 * time.Millisecond)
 		}
-		tt.Release(ox, oy)
+		tt.Release(pt(ox, oy))
 		tt.HoldModifiers(0)
 		settle(tt)
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 	drag()
@@ -338,15 +338,15 @@ func TestUpNextDraggedRowHidesWhatItPasses(t *testing.T) {
 	// A copy: the tester draws the next frames in the same pixels.
 	img := tt.Image()
 	rest := &image.RGBA{Pix: slices.Clone(img.Pix), Stride: img.Stride, Rect: img.Rect}
-	tt.Press(fx, fy)
+	tt.Press(pt(fx, fy), 0)
 	tt.Frame()
 	for i := float32(1); i <= 10; i++ {
-		tt.Move(fx, fy+(oy-fy)*i/10)
+		tt.MoveTo(pt(fx, fy+(oy-fy)*i/10))
 		tt.Advance(16 * time.Millisecond)
 	}
 	tt.Frame()
 	held := tt.Image()
-	defer tt.Release(fx, oy)
+	defer tt.Release(pt(fx, oy))
 	// The copy lies on the entry under it, as the pointer moved. Where the
 	// title under it has ink and the dragged row has none, a few pixels
 	// around too, as the copy may lie a fraction of a pixel off, the title
@@ -388,10 +388,10 @@ func TestUpNextDraggedRowHidesWhatItPasses(t *testing.T) {
 // apart.
 func padSwipe(tt *ui.Tester, x, y float32, steps ...[2]float32) {
 	// The pointer rests on the row before the fingers scroll.
-	tt.Move(x, y)
+	tt.MoveTo(pt(x, y))
 	tt.Frame()
 	for _, d := range steps {
-		tt.Scroll(x, y, d[0], d[1])
+		tt.Scroll(pt(x, y), d[0], d[1])
 		tt.Advance(16 * time.Millisecond)
 	}
 }
@@ -412,7 +412,7 @@ func TestTouchpadSwipe(t *testing.T) {
 		t.Fatal("the track queued before the gesture ended")
 	}
 	// The fingers leave.
-	tt.Scroll(x, y, 0, 0)
+	tt.Scroll(pt(x, y), 0, 0)
 	s.settle(t, func(st player.State) bool { return len(st.Queue) == 2 })
 	if got := s.p.State().Queue[1].Track.ID; got != tr.ID {
 		t.Errorf("the track next is %s", got)
@@ -424,7 +424,7 @@ func TestTouchpadSwipe(t *testing.T) {
 	x, y = rowOf(t, tt, add.Title)
 	padSwipe(tt, x, y, [2]float32{30, 0}, [2]float32{30, 0}, [2]float32{30, 0})
 	tt.Advance(swipeRest + 20*time.Millisecond)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	s.settle(t, func(st player.State) bool { return len(st.Queue) == 3 })
 	if got := s.p.State().Queue[2].Track.ID; got != add.ID {
@@ -442,7 +442,7 @@ func TestTouchpadNeverStartsFrom(t *testing.T) {
 	done := func(what string) {
 		t.Helper()
 		tt.Advance(time.Second)
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if s.swipe.live || queued(s, tr) {
 			t.Errorf("%s slid the row", what)
@@ -450,7 +450,7 @@ func TestTouchpadNeverStartsFrom(t *testing.T) {
 		tt.Advance(time.Second)
 	}
 	for range 6 {
-		tt.Wheel(x, y, 100, 0)
+		tt.Wheel(pt(x, y), 2.5, 0, false, 0)
 		tt.Advance(16 * time.Millisecond)
 	}
 	done("a mouse wheel")

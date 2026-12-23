@@ -21,8 +21,8 @@ import (
 // pressSpace presses Space as a keyboard types it: the key goes down, its
 // text comes, and the key goes up.
 func pressSpace(s *shell, tt *ui.Tester) {
-	tt.TypeKey(0, ui.KeySpace, " ")
-	s.drain()
+	typeKey(tt, 0, ui.KeySpace, " ")
+	drain(s)
 	tt.Frame()
 }
 
@@ -36,7 +36,7 @@ func spacePlays(t *testing.T, s *shell, tt *ui.Tester, after string) {
 		if time.Now().After(deadline) {
 			t.Fatalf("Space after %s didn't play or pause", after)
 		}
-		s.drain()
+		drain(s)
 	}
 	tt.Frame()
 }
@@ -48,7 +48,7 @@ func spaceStays(t *testing.T, s *shell, tt *ui.Tester, after string) {
 	was := s.p.State().Playing
 	pressSpace(s, tt)
 	for deadline := time.Now().Add(300 * time.Millisecond); time.Now().Before(deadline); time.Sleep(5 * time.Millisecond) {
-		s.drain()
+		drain(s)
 		if s.p.State().Playing != was {
 			t.Errorf("Space after %s played or paused", after)
 			break
@@ -86,33 +86,22 @@ func tabTo(t *testing.T, tt *ui.Tester, label, other string) {
 func TestPointerKeys(t *testing.T) {
 	s := playing(t)
 	pressed, linked := 0, 0
-	on, chosen, segment, field := false, "alpha", 0, ""
-	view := func() {
-		c := ui.Current()
-		s.setPlay(s.p.State())
-		c.SetTheme(&s.lk.theme)
-		s.runShortcuts()
+	on, chosen, segment, field := ui.NewSignal(false), ui.NewSignal("alpha"), ui.NewSignal(0), ui.NewSignal("")
+	tt := partTester(t, s, func() {
+		s.shortcuts()
 		ui.Column().Style(style.Gap(12), style.Padding(16), style.Align(style.Start)).Children(func() {
-			// TODO(mygo 1.0): this handler changes pressed, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-			// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
 			s.buttonBase().Style(style.Width(120), style.Height(32)).Label("the button").OnClick(func() {
 				pressed++
 			})
-			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-			s.switchOf(&on).Label("the switch")
-			// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-			s.selectOf(&chosen, []string{"alpha", "beta", "gamma"}).Label("the select")
-			s.segmented("segments", "the segments", &segment, "one", "two", "three")
-			// TODO(mygo 1.0): this handler changes linked, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-			// TODO(mygo 1.0): linkOf no longer takes a context: give the key to the element it makes with .Key
+			s.switchOf(on, "the switch")
+			s.selectOf(chosen, []string{"alpha", "beta", "gamma"}).Label("the select")
+			s.segmented("segments", "the segments", segment, nil, "one", "two", "three")
 			s.linkOf("the link", "").OnClick(func() {
 				linked++
 			})
-			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep field in a *ui.Signal and pass it
-			ui.TextInput(&field).Key("field").Label("the field").Style(style.Width(200))
+			ui.TextInput(field).Key("field").Label("the field").Style(style.Width(200))
 		})
-	}
-	tt := ui.NewTester(view, 640, 480)
+	}, 640, 480)
 	tt.Frame()
 
 	click(t, s, tt, "the button")
@@ -126,15 +115,15 @@ func TestPointerKeys(t *testing.T) {
 	spacePlays(t, s, tt, "a click on a segment")
 	click(t, s, tt, "the link")
 	spacePlays(t, s, tt, "a click on a link")
-	if pressed != 1 || !on || chosen != "beta" || tt.HasText("gamma") || segment != 1 || linked != 1 {
+	if pressed != 1 || !on.Peek() || chosen.Peek() != "beta" || tt.HasText("gamma") || segment.Peek() != 1 || linked != 1 {
 		t.Errorf("Space acted on what was clicked: button %d, switch %v, select %q (open %v), segment %d, link %d",
-			pressed, on, chosen, tt.HasText("gamma"), segment, linked)
+			pressed, on.Peek(), chosen.Peek(), tt.HasText("gamma"), segment.Peek(), linked)
 	}
 
 	click(t, s, tt, "the field")
 	spaceStays(t, s, tt, "a click in a text field")
-	if field != " " {
-		t.Errorf("Space typed %q in the text field", field)
+	if field.Peek() != " " {
+		t.Errorf("Space typed %q in the text field", field.Peek())
 	}
 
 	// A focus from Tab keeps Space for what it reached.
@@ -144,8 +133,8 @@ func TestPointerKeys(t *testing.T) {
 	spaceStays(t, s, tt, "Tab to a switch")
 	tabTo(t, tt, "the select", "")
 	spaceStays(t, s, tt, "Tab to a select")
-	if pressed != 2 || on || !tt.HasText("gamma") {
-		t.Errorf("Space after Tab: button %d, switch %v, select open %v", pressed, on, tt.HasText("gamma"))
+	if pressed != 2 || on.Peek() || !tt.HasText("gamma") {
+		t.Errorf("Space after Tab: button %d, switch %v, select open %v", pressed, on.Peek(), tt.HasText("gamma"))
 	}
 	tt.Key(0, ui.KeyEscape)
 	tt.Frame()
@@ -184,7 +173,7 @@ func TestPointerKeys(t *testing.T) {
 
 	// While a shortcut is being recorded, the keys are the shortcut's.
 	s.setPref(func(st *settings.Settings) { st.Shortcuts = nil })
-	s.recording = "player.mute"
+	s.recording.Set("player.mute")
 	tt.Frame()
 	click(t, s, tt, "the field")
 	click(t, s, tt, "the button")
@@ -281,7 +270,7 @@ func TestSpaceAfterSearch(t *testing.T) {
 	tt.Frame()
 	tt.Type("lua")
 	tt.Key(0, ui.KeyEnter)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Advance(time.Second)
 	click(t, s, tt, "Pause")
@@ -309,7 +298,7 @@ func TestSpaceAfterSearch(t *testing.T) {
 	s.settle(t, func(st player.State) bool { return !st.Playing })
 	tt.Frame()
 	spacePlays(t, s, tt, "searching a list, then a click on a track's Pause")
-	tt.TypeKey(0, ui.KeyM, "m")
+	typeKey(tt, 0, ui.KeyM, "m")
 	s.settle(t, func(st player.State) bool { return st.Muted })
 	if q := s.tools["liked"].query; q != "m" {
 		t.Errorf("the keys went into the list's search: %q", q)
@@ -346,7 +335,7 @@ func TestTabAfterClick(t *testing.T) {
 func TestMiniSpace(t *testing.T) {
 	s := playing(t)
 	main := testerOf(t, s, 1280, 820)
-	mini := ui.NewTester(s.miniView, 420, 132)
+	mini := newTester(t, s, s.miniView, 420, 132)
 	mini.Frame()
 	click(t, s, mini, "Next")
 	s.settle(t, func(st player.State) bool { return st.Index == 1 })

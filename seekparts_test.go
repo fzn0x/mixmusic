@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/audio"
@@ -85,7 +84,7 @@ func inked(img image.Image, col style.Color, x0, x1 int) int {
 // bar, in its kind's colour, where it is, and the highlight.
 func TestSeekBarMarksParts(t *testing.T) {
 	s := markedShell(t)
-	tt := ui.NewTester(s.view, 1280, 820)
+	tt := newTester(t, s, s.view, 1280, 820)
 	tt.Frame()
 	tt.Advance(time.Second)
 	bar := seekPixels(t, tt)
@@ -119,13 +118,13 @@ func TestSeekBarTellsTheParts(t *testing.T) {
 	if _, ok := s.markAt(0.9, 211*time.Second, 0.01); ok {
 		t.Error("a mark where there is none")
 	}
-	tt := ui.NewTester(s.miniView, 420, 132)
+	tt := newTester(t, s, s.miniView, 420, 132)
 	tt.Frame()
 	r, ok := tt.Find("Seek")
 	if !ok {
 		t.Fatalf("no progress: %q", tt.Texts())
 	}
-	tt.Move(r.X+r.W*40/211, r.Y+r.H/2)
+	tt.MoveTo(pt(r.X+r.W*40/211, r.Y+r.H/2))
 	tt.Frame()
 	if !tt.HasText("Sponsor, 0:20 to 1:00") {
 		t.Errorf("hovering the sponsor read in the mini player doesn't tell it: %q", tt.Texts())

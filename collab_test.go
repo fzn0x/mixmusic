@@ -202,7 +202,7 @@ func choosePage(t *testing.T, s *shell, tt *ui.Tester, item string) {
 	if err := tt.ChooseMenuItem(item); err != nil {
 		t.Fatalf("%v: the menu is %q", err, tt.Menu())
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 }
 
@@ -219,7 +219,7 @@ func heard(t *testing.T, s *shell, message string, isError bool) {
 		if time.Now().After(deadline) {
 			t.Fatalf("no toast says %q: %+v", message, s.notes)
 		}
-		s.drain()
+		drain(s)
 	}
 }
 
@@ -251,7 +251,7 @@ func TestInviteCollaborators(t *testing.T) {
 		t.Fatalf("the menu of a playlist of the user's is %q", items)
 	}
 	choosePage(t, s, tt, "Invite collaborators")
-	if q := s.asking; q == nil || q.ok != "invite" || !strings.Contains(q.message, "unlisted") || !strings.Contains(q.message, lanternList.Title) {
+	if q := s.asking.Peek(); q == nil || q.ok != "invite" || !strings.Contains(q.message, "unlisted") || !strings.Contains(q.message, lanternList.Title) {
 		t.Fatalf("inviting to a private playlist asks %+v", q)
 	}
 	if len(asks.asked()) != 0 {
@@ -291,7 +291,7 @@ func TestInviteCollaborators(t *testing.T) {
 	}
 
 	choosePage(t, s, tt, "Stop collaboration")
-	if q := s.asking; q == nil || q.ok != "stop" || !strings.Contains(q.message, "takes the collaborators off Lantern songs") {
+	if q := s.asking.Peek(); q == nil || q.ok != "stop" || !strings.Contains(q.message, "takes the collaborators off Lantern songs") {
 		t.Fatalf("stopping asks %+v", q)
 	}
 	if got := asks.asked(); got[len(got)-1] == "stop yt:PLlanterns" {
@@ -356,7 +356,7 @@ func TestMakeCollaborative(t *testing.T) {
 	copied := copies(t)
 	s, tt := collabShell(t, signedInTo(false, true), roadList, roadList, bandPractice)
 	choosePage(t, s, tt, "Make collaborative")
-	if q := s.asking; q == nil || q.ok != "make collaborative" || !strings.Contains(q.message, "profile") {
+	if q := s.asking.Peek(); q == nil || q.ok != "make collaborative" || !strings.Contains(q.message, "profile") {
 		t.Fatalf("making a public playlist collaborative asks %+v", q)
 	}
 	asks.hold()
@@ -562,7 +562,7 @@ func TestShareMixOnYouTube(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if s.naming == nil || s.naming.value != "Night walk" || s.naming.confirm != "share" {
+	if s.naming == nil || s.naming.Peek().value.Peek() != "Night walk" || s.naming.Peek().confirm != "share" {
 		t.Fatalf("sharing asks %+v", s.naming)
 	}
 	// Cleared, Keep it in step copies the mix once (mixsync_test.go).

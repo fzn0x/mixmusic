@@ -131,7 +131,7 @@ func TestStatsPeriods(t *testing.T) {
 		t.Fatalf("the current week isn't %q: %q", week, tt.Texts())
 	}
 	tt.Click(locales.StatsLater()) // there's no week after the current one
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !tt.HasText(week) {
 		t.Errorf("Later went past the current week: %q", tt.Texts())
@@ -146,7 +146,7 @@ func TestStatsPeriods(t *testing.T) {
 		click(t, s, tt, locales.StatsEarlier())
 	}
 	tt.Click(locales.StatsEarlier())
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if first := periodLabel(periodWeek, periodSpan(periodWeek, statsNow, most)); most != 42 || !tt.HasText(first) {
 		t.Errorf("the arrows went past the first play's week %q: %q", first, tt.Texts())
@@ -237,7 +237,7 @@ func TestStatsShowAllAndFilter(t *testing.T) {
 	if err := tt.ChooseMenuItem("Artist B"); err != nil {
 		t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !tt.HasText("Song B") || tt.HasText("Song A") || !tt.HasText(locales.StatsFilterPicked(1)) {
 		t.Errorf("the filter keeps more than Artist B's songs: %q", tt.Texts())
@@ -257,14 +257,14 @@ func TestStatsRemoveFromStats(t *testing.T) {
 	if err := tt.ChooseMenuItem(locales.StatsRemove()); err != nil {
 		t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !tt.HasText(locales.StatsRemoveQuestion("Glass Harbor")) {
 		t.Fatalf("Remove from stats doesn't ask: %q", tt.Texts())
 	}
 	click(t, s, tt, locales.LibraryRemove())
 	eventually(t, s, "the plays gone", func() bool {
-		s.drain()
+		drain(s)
 		return s.svc.Collection.Stats(0).Plays == 4
 	})
 	if n := s.svc.Collection.PlayCounts()["yt:glass"]; n != 0 {
@@ -319,12 +319,12 @@ func TestStatsSave(t *testing.T) {
 		t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 	}
 	tt.Frame()
-	if s.naming == nil || s.naming.value != locales.StatsMixName(month) {
+	if s.naming == nil || s.naming.Peek().value.Peek() != locales.StatsMixName(month) {
 		t.Fatalf("the name asked starts as %+v", s.naming)
 	}
 	click(t, s, tt, "create")
 	eventually(t, s, "the new mix", func() bool {
-		s.drain()
+		drain(s)
 		return len(s.svc.Collection.Playlists()) == 1
 	})
 	mix, err := s.svc.Catalog.Playlist(context.Background(), s.svc.Collection.Playlists()[0].ID)
@@ -378,7 +378,7 @@ func TestStatsRender(t *testing.T) {
 	tt := testerOf(t, s, 1280, 3000)
 	show(s, tt, "/stats")
 	click(t, s, tt, "month")
-	tt.Move(10, 10)
+	tt.MoveTo(pt(10, 10))
 	tt.Frame()
 	renderTo(t, s, tt, dir, "stats-month")
 }

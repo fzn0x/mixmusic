@@ -110,7 +110,7 @@ func TestRailTopOnMac(t *testing.T) {
 			}
 		}
 	}
-	tt.SetSize(1100, 800)
+	tt.Resize(1100, 800)
 	inRail("the narrow window", "Expand the sidebar")
 	if err := tt.Click("Expand the sidebar"); err != nil || s.railFolded() {
 		t.Errorf("the narrow window's rail doesn't unfold: %v", err)

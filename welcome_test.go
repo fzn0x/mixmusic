@@ -36,7 +36,7 @@ func TestWelcome(t *testing.T) {
 		t.Fatalf("Tab doesn't reach YouTube Music's tickbox: %q", tt.Texts())
 	}
 	tt.Key(0, ui.KeySpace)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if p := s.svc.Preferences.Get(); p.YouTubeMusicOn || !p.SpotifyOn {
 		t.Errorf("after unticking YouTube Music: Spotify %v, YouTube Music %v", p.SpotifyOn, p.YouTubeMusicOn)

@@ -66,7 +66,7 @@ func TestCoverTint(t *testing.T) {
 	tone := func(c color.NRGBA) style.Color { return col(toned(c, washTone.lo, washTone.hi, washTone.sat)) }
 	var got style.Color
 	var changing bool
-	tt := ui.NewTester(func() {
+	tt := partTester(t, s, func() {
 		c := ui.Current()
 		tn := s.coverTint(jade, washTone)
 		got, changing = tn.color(c.Now()), tn.changing(c.Now())
@@ -206,7 +206,7 @@ func TestFollowArtworkAsksAgain(t *testing.T) {
 	frame := func() {
 		s.followArtwork()
 		time.Sleep(5 * time.Millisecond)
-		s.drain()
+		drain(s)
 	}
 
 	play("/cover.png")
@@ -238,9 +238,8 @@ func TestBurst(t *testing.T) {
 	s.p.Pause()
 	s.settle(t, func(st player.State) bool { return !st.Playing })
 	var b float32
-	tt := ui.NewTester(func() {
+	tt := partTester(t, s, func() {
 		c := ui.Current()
-		s.setPlay(s.p.State())
 		b = burst(s.burstAt(), c.Now())
 	}, 10, 10)
 	tt.Frame()
@@ -314,13 +313,12 @@ func TestGroundSettles(t *testing.T) {
 	} {
 		wear(s, c.theme, nil)
 		s.artColor = ""
-		tt := ui.NewTester(func() {
-			s.setPlay(s.p.State())
+		tt := partTester(t, s, func() {
 			s.ground(ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)))
 		}, 200, 120)
 		tt.Frame()
 		tt.Advance(c.long + time.Second)
-		if tt.FramePending() {
+		if tt.FrameRequested() {
 			t.Fatalf("%s: the ground still asks for frames before anything moves", c.theme)
 		}
 		c.move()
@@ -331,7 +329,7 @@ func TestGroundSettles(t *testing.T) {
 			t.Errorf("%s: the ground stood still halfway through", c.theme)
 		}
 		tt.Advance(c.long)
-		if tt.FramePending() {
+		if tt.FrameRequested() {
 			t.Errorf("%s: the ground still asks for frames %v after it moved", c.theme, c.long)
 		}
 	}
@@ -345,8 +343,7 @@ func TestSparklesRise(t *testing.T) {
 	s.p.PlayTracks(testTracks, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing })
 	wear(s, "mochi", nil)
-	tt := ui.NewTester(func() {
-		s.setPlay(s.p.State())
+	tt := partTester(t, s, func() {
 		s.ground(ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)))
 	}, 200, 160)
 	frame := func() []byte { return append([]byte(nil), tt.Image().Pix...) }
@@ -405,7 +402,7 @@ func TestDialogFace(t *testing.T) {
 	} {
 		wear(s, c.theme, c.options)
 		face := func(under style.Color) color.NRGBA {
-			tt := ui.NewTester(func() {
+			tt := partTester(t, s, func() {
 				ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(under)).Children(func() {
 					s.frosted(ui.Column()).Style(style.Width(120), style.Height(80))
 				})

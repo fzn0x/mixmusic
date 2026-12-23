@@ -185,7 +185,7 @@ func TestTrackInfoOfTheTrackPlaying(t *testing.T) {
 	// Once it has, it doesn't ask again.
 	n := len(asks)
 	tt.Advance(3 * time.Second)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got := len(f.asks()); got != n {
 		t.Errorf("asked %d times, then %d", n, got)

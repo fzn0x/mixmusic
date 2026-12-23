@@ -32,7 +32,7 @@ import (
 func waitRefreshed(t *testing.T, s *shell, tt *ui.Tester) {
 	t.Helper()
 	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(5 * time.Millisecond) {
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if !s.refreshing() {
 			return
@@ -88,13 +88,13 @@ func TestRefreshMix(t *testing.T) {
 		if time.Now().After(deadline) {
 			t.Fatalf("the mix didn't show: %q", tt.Texts())
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 	if err := s.svc.Collection.AddToPlaylist(context.Background(), mix.ID, testTracks[2:3]); err != nil {
 		t.Fatal(err)
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if tt.HasText(testTracks[2].Title) {
 		t.Fatal("the page followed the mix by itself: nothing to refresh")
@@ -152,7 +152,7 @@ func TestRefreshOneToast(t *testing.T) {
 	s := newTestShell(t)
 	s.p.PlayTracks(testTracks, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing })
-	s.panel = "lyrics"
+	s.panel.Set("lyrics")
 	lyricsKey := "lyrics:" + testTracks[0].ID
 	s.loads[lyricsKey] = &loaded[lyrics.Lyrics]{done: true, value: lyrics.Lyrics{Source: "LRCLIB", Lines: []lyrics.Line{{Text: "Paper boats on the river"}}}}
 	tt := tester(t, s)
@@ -207,23 +207,23 @@ func TestRefreshKeys(t *testing.T) {
 	tt := testerOf(t, s, 1280, 4800)
 	show(s, tt, "/stats")
 	pressRefresh(t, tt)
-	s.drain()
+	drain(s)
 	if st := s.p.State(); st.Repeat != player.RepeatOff {
 		t.Errorf("F5 changed repeat to %v", st.Repeat)
 	}
 	tt.Key(ui.Cmd, ui.KeyR)
 	s.settle(t, func(st player.State) bool { return st.Repeat == player.RepeatAll })
 
-	s.paletteOpen = true
+	s.paletteOpen.Set(true)
 	tt.Frame()
 	if !tt.HasText("Refresh this page") || !tt.HasText(shortcutLabel(refreshKeys)) {
 		t.Errorf("the palette doesn't list Refresh this page with its key: %q", tt.Texts())
 	}
-	s.paletteOpen = false
+	s.paletteOpen.Set(false)
 	show(s, tt, "/settings/shortcuts")
 	click(t, s, tt, "change the shortcut of Refresh this page")
 	tt.Key(ui.Cmd, ui.KeyR)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if s.set.Shortcuts["view.refresh"] != "Mod+R" || s.set.Shortcuts["player.repeat"] != "" || !tt.HasText("Repeat has no shortcut now") {
 		t.Errorf("Mod+R given to Refresh: %v", s.set.Shortcuts)
@@ -328,7 +328,7 @@ func TestPhonePagesRest(t *testing.T) {
 	for _, path := range []string{"/", "/more", "/settings", "/library", "/search"} {
 		show(s, tt, path)
 		tt.Advance(3 * time.Second)
-		if tt.FramePending() {
+		if tt.FrameRequested() {
 			t.Errorf("%s asks for frames once it settled", path)
 		}
 	}
@@ -342,7 +342,7 @@ func TestRefreshShownPageOnly(t *testing.T) {
 	s.loads["moods"] = &loaded[[]youtube.MoodGroup]{done: true}
 	show(s, tt, "/explore")
 	s.navigate("/explore/moods")
-	s.drain()
+	drain(s)
 	tt.Frame() // the new releases slide away, the moods come over them
 	if !s.shown["moods"] || s.shown["explore"] {
 		t.Errorf("the moods, as the new releases slide away, refresh %v", s.shown)

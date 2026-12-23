@@ -50,7 +50,7 @@ func chooseMixCover(t *testing.T, s *shell, tt *ui.Tester) {
 	if err := tt.ChooseMenuItem("Change cover…"); err != nil {
 		t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Frame()
 	if !tt.HasText("change cover") {
@@ -138,7 +138,7 @@ func TestMixCoverFromFile(t *testing.T) {
 	if err := tt.ChooseMenuItem("Change cover…"); err != nil {
 		t.Fatalf("%v: the tile's menu holds %q", err, tt.Menu())
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	click(t, s, tt, "use the songs' covers")
 	if !tt.HasText("Night drive shows its songs' covers again") {
@@ -174,7 +174,7 @@ func TestMixCoverOfSong(t *testing.T) {
 	until(t, s, tt, "the mix's page", func() bool { return tt.HasText("your mix") })
 	chooseMixCover(t, s, tt)
 	for i, offered := range []bool{true, false, true} {
-		if _, ok := tt.Access("Use the cover of " + tracks[i].Title); ok != offered {
+		if _, ok := tt.AccessNamed("Use the cover of " + tracks[i].Title); ok != offered {
 			t.Errorf("the cover of %s offered: %v", tracks[i].Title, ok)
 		}
 	}

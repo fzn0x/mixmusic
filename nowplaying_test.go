@@ -12,7 +12,7 @@ import (
 // broken.
 func TestVisualizerOfSilence(t *testing.T) {
 	s := newTestShell(t)
-	tt := ui.NewTester(func() {
+	tt := partTester(t, s, func() {
 		ui.Box().Style(style.Width(240), style.Height(240), style.Background(style.RGB(0, 0, 0))).Children(func() { s.visualizer(240) })
 	}, 240, 240)
 	tt.Frame()

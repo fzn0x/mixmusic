@@ -114,7 +114,7 @@ func TestOutputButtonBesideSpotifyConnect(t *testing.T) {
 			t.Errorf("%q is at %v, out of a window 1280 wide", label, r)
 		}
 	}
-	tt.SetSize(1600, 900)
+	tt.Resize(1600, 900)
 	settleOutput(t, s, tt)
 	devices, _ := tt.Find("Spotify Connect devices")
 	output, ok := tt.Find("Output device: System default")
@@ -129,11 +129,11 @@ func TestOutputButtonBesideSpotifyConnect(t *testing.T) {
 func settleOutput(t *testing.T, s *shell, tt *ui.Tester) {
 	t.Helper()
 	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(time.Millisecond) {
-		s.drain()
+		drain(s)
 		tt.Frame()
 		l, _ := s.loads[outputDevicesKey].(*loaded[[]app.OutputDevice])
 		if l != nil && l.done && !l.again && l.answers == l.asks {
-			s.drain()
+			drain(s)
 			tt.Frame()
 			tt.Frame()
 			return
@@ -152,7 +152,7 @@ func settleOutput(t *testing.T, s *shell, tt *ui.Tester) {
 // have loaded.
 func outputFrames(s *shell, tt *ui.Tester) {
 	for range 5 {
-		s.drain()
+		drain(s)
 		tt.Frame()
 		time.Sleep(time.Millisecond)
 	}
@@ -243,7 +243,7 @@ func TestOutputButtonHidden(t *testing.T) {
 		}
 	}
 	// Widened, the window has room for it.
-	tt.SetSize(1280, 820)
+	tt.Resize(1280, 820)
 	settleOutput(t, two, tt)
 	if _, ok := tt.Find("Output device: System default"); !ok {
 		t.Errorf("no device button at 1280: %q", tt.Texts())
@@ -263,20 +263,20 @@ func TestOutputButtonNarrowed(t *testing.T) {
 	})
 	tt := tester(t, s)
 	settleOutput(t, s, tt)
-	tt.SetSize(1150, 820)
+	tt.Resize(1150, 820)
 	outputFrames(s, tt)
 	mu.Lock()
 	devices = append(devices, app.OutputDevice{ID: "hp", Name: "Headphones"})
 	mu.Unlock()
 	s.refetch(outputDevicesKey)
-	tt.SetSize(1280, 820)
+	tt.Resize(1280, 820)
 	tt.Frame()
-	tt.SetSize(1150, 820)
+	tt.Resize(1150, 820)
 	settleOutput(t, s, tt)
 	if _, ok := tt.Find("Output device: System default"); ok {
 		t.Error("a device button where the player bar has no room for it")
 	}
-	tt.SetSize(1280, 820)
+	tt.Resize(1280, 820)
 	outputFrames(s, tt)
 	if _, ok := tt.Find("Output device: System default"); !ok {
 		t.Errorf("no device button in a window wide again: %q", tt.Texts())
@@ -303,7 +303,7 @@ func TestOutputButtonKeepsTheVolume(t *testing.T) {
 		t.Fatalf("no volume slider: %q", tt.Texts())
 	}
 	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Scroll(x, y, 0, volumeScroll*0.6)
+	tt.Scroll(pt(x, y), 0, volumeScroll*0.6)
 	mu.Lock()
 	devices = append(devices, app.OutputDevice{ID: "hp", Name: "Headphones"})
 	mu.Unlock()
@@ -315,7 +315,7 @@ func TestOutputButtonKeepsTheVolume(t *testing.T) {
 	if r2, _ := tt.Find("Volume"); r2 != r {
 		t.Errorf("the volume moved from %v to %v as the device button came", r, r2)
 	}
-	tt.Scroll(x, y, 0, volumeScroll*0.6)
+	tt.Scroll(pt(x, y), 0, volumeScroll*0.6)
 	s.settle(t, volumeNear(0.45))
 }
 

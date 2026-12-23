@@ -52,7 +52,7 @@ func openFind(t *testing.T, s *shell, tt *ui.Tester, name string) {
 // then lets the window draw.
 func findWords(s *shell, tt *ui.Tester, text string) {
 	tt.Type(text)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Frame()
 }
@@ -60,7 +60,7 @@ func findWords(s *shell, tt *ui.Tester, text string) {
 // press presses key with mods in the box, then lets the window draw.
 func press(s *shell, tt *ui.Tester, mods ui.Modifiers, key ui.Key) {
 	tt.Key(mods, key)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Frame()
 }
@@ -185,7 +185,7 @@ func TestLyricsFindFolds(t *testing.T) {
 		for range len([]rune(c.typed)) {
 			tt.Key(0, ui.KeyBackspace)
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 	tt.Advance(time.Second)
@@ -279,7 +279,7 @@ func TestLyricsFindHoldsTheLine(t *testing.T) {
 		t.Error("the lyrics don't follow the song again once the box is empty")
 	}
 	press(s, tt, 0, ui.KeyEscape)
-	if s.lyricsView.panel.find.open || s.panel != "lyrics" {
+	if s.lyricsView.panel.find.open || s.panel.Peek() != "lyrics" {
 		t.Errorf("a second Escape left the box open %v, the panel %q", s.lyricsView.panel.find.open, s.panel)
 	}
 	if tt.Focused(locales.LyricsFind()) {
@@ -309,7 +309,7 @@ func TestLyricsFindPlain(t *testing.T) {
 	}
 	press(s, tt, 0, ui.KeyDown)
 	press(s, tt, 0, ui.KeyEnter)
-	s.drain()
+	drain(s)
 	if got := s.p.State().Position; got != 35*time.Second {
 		t.Errorf("Enter moved a song of plain lyrics to %v", got)
 	}
@@ -320,7 +320,7 @@ func TestLyricsFindPlain(t *testing.T) {
 	openFind(t, s, tt, locales.LyricsFind())
 	findWords(s, tt, "light")
 	press(s, tt, 0, ui.KeyEnter)
-	s.drain()
+	drain(s)
 	if got := s.p.State().Position; got != 35*time.Second || !tt.HasText(locales.LyricsFindPlain()) {
 		t.Errorf("Enter moved synced lyrics shown as plain text to %v: %q", got, tt.Texts())
 	}
@@ -397,16 +397,16 @@ func TestLyricsFindPalette(t *testing.T) {
 	s := newTestShell(t)
 	tt := testerOf(t, s, 1280, 900)
 	runCommand(t, s, tt, "view.lyricsFind")
-	if !tt.HasText(locales.CmdPlayFirst()) || s.panel == "lyrics" {
+	if !tt.HasText(locales.CmdPlayFirst()) || s.panel.Peek() == "lyrics" {
 		t.Errorf("with nothing playing, the panel is %q: %q", s.panel, tt.Texts())
 	}
 	s, tt = sungOn(t, "/", "en", harbourLines, 35*time.Second)
-	if s.panel == "lyrics" {
+	if s.panel.Peek() == "lyrics" {
 		t.Fatal("the lyrics panel shows at first")
 	}
 	runCommand(t, s, tt, "view.lyricsFind")
 	tt.Frame()
-	if s.panel != "lyrics" || !s.lyricsView.panel.find.open || !tt.Focused(locales.LyricsFind()) {
+	if s.panel.Peek() != "lyrics" || !s.lyricsView.panel.find.open || !tt.Focused(locales.LyricsFind()) {
 		t.Fatalf("the palette left the panel %q, its box open %v: %q", s.panel, s.lyricsView.panel.find.open, tt.Texts())
 	}
 	findWords(s, tt, "light")

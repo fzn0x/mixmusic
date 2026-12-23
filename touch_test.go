@@ -25,7 +25,7 @@ func touchAlbum(t *testing.T, phone bool, w, h int) (*shell, *ui.Tester, *loaded
 
 // titlePlaying is the title of the track the player plays, "" for none.
 func titlePlaying(s *shell) string {
-	s.drain()
+	drain(s)
 	if cur, ok := s.p.State().Current(); ok {
 		return cur.Track.Title
 	}
@@ -68,13 +68,13 @@ func TestPhoneTapPlays(t *testing.T) {
 			}
 			continue
 		}
-		tt.ClickAt(x, y)
+		tt.ClickAt(pt(x, y))
 		tt.Advance(time.Second)
 		if got := titlePlaying(s); got != "" {
 			t.Errorf("a computer's click played %q", got)
 		}
-		tt.ClickAt(x, y)
-		tt.ClickAt(x, y)
+		tt.ClickAt(pt(x, y))
+		tt.ClickAt(pt(x, y))
 		if got, ok := playsSoon(s, "Lantern 2"); !ok {
 			t.Errorf("a computer's double click played %q", got)
 		}
@@ -92,9 +92,9 @@ func TestPhoneLongPressMenu(t *testing.T) {
 		t.Fatalf("no Lantern 3: %q", tt.Texts())
 	}
 	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.FingerDown(x, y)
+	tt.FingerDown(pt(x, y))
 	tt.Advance(700 * time.Millisecond)
-	tt.FingerUp(x, y)
+	tt.FingerUp(pt(x, y))
 	tt.Frame()
 	if menu := tt.Menu(); !slices.Contains(menu, locales.TrackSelectItem()) {
 		t.Errorf("a long press opened %q, not the track's menu", menu)

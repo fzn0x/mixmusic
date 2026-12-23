@@ -129,7 +129,7 @@ func TestShareKeepsInStep(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if s.naming == nil || s.naming.check == nil || !s.naming.check.on || !tt.HasText("Keep it in step") {
+	if s.naming.Peek() == nil || s.naming.Peek().check == nil || !s.naming.Peek().check.on.Peek() || !tt.HasText("Keep it in step") {
 		t.Fatalf("sharing asks %+v", s.naming)
 	}
 	asks.gate.Lock()
@@ -167,7 +167,7 @@ func TestSaveAsCopiesOnce(t *testing.T) {
 			t.Fatal(err)
 		}
 		tt.Frame()
-		if s.naming == nil || s.naming.check == nil || !s.naming.check.on {
+		if s.naming.Peek() == nil || s.naming.Peek().check == nil || !s.naming.Peek().check.on.Peek() {
 			t.Fatalf("saving asks %+v", s.naming)
 		}
 	}
@@ -260,8 +260,8 @@ func TestDeleteLinkedMix(t *testing.T) {
 			t.Fatal(err)
 		}
 		tt.Frame()
-		if !tt.HasText("Also delete its playlist on YouTube Music") || s.mixSync.deleteToo {
-			t.Fatalf("the delete asks %q, ticked %v", tt.Texts(), s.mixSync.deleteToo)
+		if !tt.HasText("Also delete its playlist on YouTube Music") || tt.Checked("Also delete its playlist on YouTube Music") {
+			t.Fatalf("the delete asks %q, ticked or not", tt.Texts())
 		}
 		if too {
 			click(t, s, tt, "Also delete its playlist on YouTube Music")

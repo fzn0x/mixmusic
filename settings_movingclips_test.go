@@ -25,7 +25,7 @@ func TestMovingClipsRows(t *testing.T) {
 
 	s, tt, page, _ := clipShell(t)
 	framesUntil(t, s, tt, page, "mv.load(")
-	tt.SetSize(1280, 4000)
+	tt.Resize(1280, 4000)
 	show(s, tt, "/settings/playback")
 	var above float32
 	for _, text := range []string{"Covers kept", "Moving covers kept", "Size of moving covers", "Cache size"} {

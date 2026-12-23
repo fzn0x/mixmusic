@@ -216,7 +216,7 @@ func TestSaveKeepsAReload(t *testing.T) {
 // settings.json: the side panel, and what the pages ask again.
 func TestSettingsFileFollows(t *testing.T) {
 	s := fileShell(t)
-	if s.panel != "queue" {
+	if s.panel.Peek() != "queue" {
 		t.Fatalf("the panel is %q", s.panel)
 	}
 	s.loads["registry"] = &loaded[int]{done: true}
@@ -224,7 +224,7 @@ func TestSettingsFileFollows(t *testing.T) {
 	s.loads["tools"] = toolsBefore
 	editSettings(t, s, `{"panel": "lyrics", "registryUrl": "https://example.com/registry.json", "ytdlpPath": "/opt/yt-dlp", "zoom": 1.25}`)
 	s.refresh()
-	if s.panel != "lyrics" {
+	if s.panel.Peek() != "lyrics" {
 		t.Errorf("the panel is %q", s.panel)
 	}
 	if _, ok := s.loads["registry"]; ok {
@@ -239,13 +239,13 @@ func TestSettingsFileFollows(t *testing.T) {
 	}
 	editSettings(t, s, `{"panel": "none"}`)
 	s.refresh()
-	if s.panel != "" {
+	if s.panel.Peek() != "" {
 		t.Errorf("the panel is %q, want none", s.panel)
 	}
 	// The window's own change of the panel isn't undone by its refresh.
 	s.showPanel("queue")
 	s.refresh()
-	if s.panel != "queue" {
+	if s.panel.Peek() != "queue" {
 		t.Errorf("the panel is %q, want the queue", s.panel)
 	}
 }

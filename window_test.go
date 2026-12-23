@@ -25,9 +25,9 @@ func arrangedShell(t *testing.T, layout settings.Layout, w int, change func(st *
 		t.Fatal(err)
 	}
 	s.refresh()
-	s.panel = st.Panel
-	if s.panel == "none" {
-		s.panel = ""
+	s.panel.Set(st.Panel)
+	if s.panel.Peek() == "none" {
+		s.panel.Set("")
 	}
 	tt := testerOf(t, s, w, 900)
 	s.p.PlayTracks(testTracks, 1)
@@ -46,7 +46,7 @@ func rearrange(t *testing.T, s *shell, tt *ui.Tester, change func(st *settings.S
 		t.Fatal(err)
 	}
 	s.refresh()
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Frame()
 }
@@ -128,7 +128,7 @@ func TestSidebarArrangement(t *testing.T) {
 	}
 
 	// The card of what plays has room in a tall window, until hidden.
-	tt.SetSize(1700, 1100)
+	tt.Resize(1700, 1100)
 	tt.Frame()
 	card := func() bool {
 		r, ok := tt.Find(locales.RailOpenNowPlaying())
@@ -222,13 +222,13 @@ func edgeMid(t *testing.T, tt *ui.Tester, label string) (x, y float32) {
 func dragEdge(t *testing.T, s *shell, tt *ui.Tester, label string, dx float32) {
 	t.Helper()
 	x, y := edgeMid(t, tt, label)
-	tt.Press(x, y)
+	tt.Press(pt(x, y), 0)
 	for step := float32(1); step <= 6; step++ {
-		tt.Move(x+dx*step/6, y)
+		tt.MoveTo(pt(x+dx*step/6, y))
 		tt.Frame()
 	}
-	tt.Release(x+dx, y)
-	s.drain()
+	tt.Release(pt(x+dx, y))
+	drain(s)
 	tt.Frame()
 }
 
@@ -277,9 +277,9 @@ func TestResizeEdges(t *testing.T) {
 
 	for _, label := range []string{side, panel} {
 		x, y := edgeMid(t, tt, label)
-		tt.ClickAt(x, y)
-		tt.ClickAt(x, y)
-		s.drain()
+		tt.ClickAt(pt(x, y))
+		tt.ClickAt(pt(x, y))
+		drain(s)
 		tt.Frame()
 	}
 	// TODO(mygo 1.0): panelWidth reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
@@ -310,13 +310,13 @@ func TestResizeEdgesKeys(t *testing.T) {
 	s, tt := arrangedShell(t, settings.LayoutTiles, 1700, func(st *settings.Settings) { st.Panel = "queue" })
 	press := func(key ui.Key) {
 		tt.Key(0, key)
-		s.drain()
+		drain(s)
 		tt.Frame()
 		tt.Frame()
 	}
 	side := locales.ArrangeResizeSidebar()
 	click(t, s, tt, side)
-	if info, _ := tt.Access(side); !info.Focused {
+	if info, _ := tt.AccessNamed(side); !info.Focused {
 		t.Fatal("a click doesn't focus the sidebar's edge")
 	}
 	press(ui.KeyRight)
@@ -364,10 +364,10 @@ func TestWidthsGiveWay(t *testing.T) {
 	})
 	pane := func(w int) float32 {
 		var got float32
-		tt = ui.NewTester(func() {
+		tt = partTester(t, s, func() {
 			s.view()
 			got = s.paneWidth()
-		}, w, 900)
+		}, float32(w), 900)
 		tt.Frame()
 		return got
 	}

@@ -115,7 +115,7 @@ func TestAddToYouTubePlaylistInPart(t *testing.T) {
 	if err := trackMenuChoice(t, tt, "Add to YouTube Music playlist", "Showing the first 1 playlists · Try again"); err != nil {
 		t.Fatal(err)
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if l.asks != 1 {
 		t.Errorf("Try again asked %d times", l.asks)

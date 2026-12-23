@@ -71,19 +71,19 @@ func TestPhoneHeldUpright(t *testing.T) {
 	if want := []mygo.Orientation{upright}; !slices.Equal(*asked, want) {
 		t.Fatalf("a phone's screen was asked %v, want %v", *asked, want)
 	}
-	tt.SetSize(390, 500)
+	tt.Resize(390, 500)
 	tt.Frame()
 	if want := []mygo.Orientation{upright}; !slices.Equal(*asked, want) {
 		t.Errorf("with the keyboard up, the screen was asked %v, want %v", *asked, want)
 	}
 	screen = [2]int{841, 701}
-	tt.SetSize(841, 701)
+	tt.Resize(841, 701)
 	tt.Frame()
 	if want := []mygo.Orientation{upright, free}; !slices.Equal(*asked, want) {
 		t.Errorf("a foldable opened was asked %v, want %v", *asked, want)
 	}
 	screen = [2]int{390, 844}
-	tt.SetSize(390, 844)
+	tt.Resize(390, 844)
 	tt.Frame()
 	if want := []mygo.Orientation{upright, free, upright}; !slices.Equal(*asked, want) {
 		t.Errorf("a foldable closed again was asked %v, want %v", *asked, want)
@@ -99,7 +99,7 @@ func TestTabletAndComputerTurnFreely(t *testing.T) {
 		s, asked := screenTurns(t, true, &screen, &ready)
 		tt := testerOf(t, s, 800, 1280)
 		screen = [2]int{1280, 800}
-		tt.SetSize(1280, 800)
+		tt.Resize(1280, 800)
 		tt.Frame()
 		if len(*asked) != 0 {
 			t.Errorf("a tablet's screen was asked %v", *asked)
@@ -146,7 +146,7 @@ func TestLyricsStageTurnsThePhone(t *testing.T) {
 		t.Fatalf("with the lyrics stage, the screen was asked %v, want %v", *asked, want)
 	}
 	screen = [2]int{844, 390}
-	tt.SetSize(844, 390)
+	tt.Resize(844, 390)
 	tt.Frame()
 	if !s.stage.open || s.phone.on {
 		t.Errorf("on its side: the stage open %v, the phone's layout %v", s.stage.open, s.phone.on)

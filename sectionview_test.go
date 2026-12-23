@@ -76,8 +76,8 @@ func TestSectionsHoldStill(t *testing.T) {
 							head = head.Union(image.Rect(int(title.X), int(title.Y), int(title.X+title.W), int(title.Y+title.H)))
 						}
 						pressed := image.Rect(int(at.X)-4, int(at.Y)-4, int(at.X+at.W)+4, int(at.Y+at.H)+4)
-						tt.ClickAt(at.X+at.W/2, at.Y+at.H/2)
-						s.drain()
+						tt.ClickAt(pt(at.X+at.W/2, at.Y+at.H/2))
+						drain(s)
 						tt.Frame()
 						type frame struct {
 							at    time.Duration
@@ -116,7 +116,7 @@ func TestSectionsHoldStill(t *testing.T) {
 						}
 					}
 					tt.Advance(3 * time.Second)
-					if tt.FramePending() {
+					if tt.FrameRequested() {
 						t.Error("the window asks for frames once the section showed")
 					}
 				})
@@ -186,7 +186,7 @@ func TestSectionsKeepTheirPlace(t *testing.T) {
 	s := newTestShell(t)
 	tt := testerOf(t, s, 1280, 600)
 	show(s, tt, "/settings/playback")
-	tt.Wheel(640, 300, 0, 40)
+	tt.Wheel(pt(640, 300), 0, 1, false, 0)
 	tt.Advance(time.Second)
 	title, _ := pageTitleBox(s, tt, locales.SettingsTitle())
 	down := s.pageY()
@@ -194,8 +194,8 @@ func TestSectionsKeepTheirPlace(t *testing.T) {
 		t.Fatalf("the page scrolled to %v", down)
 	}
 	at := pivotBox(t, s, tt, settingsTabName("accounts"))
-	tt.ClickAt(at.X+at.W/2, at.Y+at.H/2)
-	s.drain()
+	tt.ClickAt(pt(at.X+at.W/2, at.Y+at.H/2))
+	drain(s)
 	tt.Frame()
 	tt.Advance(time.Second)
 	if got, _ := pageTitleBox(s, tt, locales.SettingsTitle()); got != title || s.pageY() != down {
@@ -203,7 +203,7 @@ func TestSectionsKeepTheirPlace(t *testing.T) {
 	}
 
 	for range 20 {
-		tt.Wheel(640, 300, 0, 200)
+		tt.Wheel(pt(640, 300), 0, 5, false, 0)
 		tt.Advance(16 * time.Millisecond)
 	}
 	tt.Advance(time.Second)
@@ -212,7 +212,7 @@ func TestSectionsKeepTheirPlace(t *testing.T) {
 		t.Fatalf("far down accounts, at %v, the search box shows at %v", far, r)
 	}
 	s.navigate("/settings/playback")
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Advance(time.Second)
 	if y := s.pageY(); y != 0 {

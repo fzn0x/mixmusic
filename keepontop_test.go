@@ -62,7 +62,7 @@ func TestKeepOnTopRow(t *testing.T) {
 	}
 	for i, want := range []bool{true, false} {
 		tt.Key(0, ui.KeySpace)
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if got := s.svc.Preferences.Get().KeepOnTop; got != want {
 			t.Errorf("the switch saved keepOnTop %v, not %v", got, want)
@@ -88,7 +88,7 @@ func TestKeepOnTopFollows(t *testing.T) {
 	s := fileShell(t)
 	tt := tester(t, s)
 	mini := newShell(s.a, s.p)
-	minitt := ui.NewTester(mini.miniView, miniWidth, miniHeight)
+	minitt := newTester(t, mini, mini.miniView, miniWidth, miniHeight)
 	minitt.Frame()
 	for _, c := range []struct {
 		file string
@@ -178,7 +178,7 @@ func TestKeepOnTopMenu(t *testing.T) {
 	// MyGo checks it before it calls Click.
 	item.Checked = true
 	item.Click(item, nil)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !s.svc.Preferences.Get().KeepOnTop || !slices.Equal(told(), []bool{true}) {
 		t.Errorf("the item saved keepOnTop %v, told the window %v", s.svc.Preferences.Get().KeepOnTop, told())

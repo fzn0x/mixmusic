@@ -76,16 +76,16 @@ func TestShareVideo(t *testing.T) {
 	if !tt.HasText("Lyrics video") || !tt.HasText("2 lines, 0:04") {
 		t.Fatalf("texts: %q", tt.Texts())
 	}
-	v := &s.shareVideo
+	v := s.shareVideoSubject().Peek()
 	if got := []int{v.tl.Lit[0].Line, v.tl.Lit[1].Line}; !slices.Equal(got, []int{0, 1}) || v.tl.Length() != 4*time.Second {
 		t.Fatalf("the timeline is %+v", v.tl)
 	}
 	// The preview is drawn once the cover is known.
 	for deadline := time.Now().Add(30 * time.Second); len(v.frames) == 0; time.Sleep(10 * time.Millisecond) {
 		if time.Now().After(deadline) {
-			t.Fatalf("no preview; failed %q", v.failed)
+			t.Fatalf("no preview; failed %q", v.failed.Peek())
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 
@@ -96,7 +96,7 @@ func TestShareVideo(t *testing.T) {
 	// Without ffmpeg, the panel says so, and offers to download it, which
 	// goes on to save the video.
 	click(t, s, tt, "save video")
-	if !v.needFFmpeg || !tt.HasText("MixMusic makes videos with ffmpeg, a free program it hasn't found on this computer.") ||
+	if !v.needFFmpeg.Peek() || !tt.HasText("MixMusic makes videos with ffmpeg, a free program it hasn't found on this computer.") ||
 		!tt.HasText("ffmpeg is free software by the FFmpeg developers, under the GNU GPL. MixMusic downloads a build of it from example.com, 50 MB, into its own folder.") {
 		t.Fatalf("no word of ffmpeg: %q", tt.Texts())
 	}
@@ -124,8 +124,8 @@ func TestShareVideo(t *testing.T) {
 		t.Error("the card has no mark")
 	}
 	until(t, s, tt, "the video saved", func() bool { return tt.HasText("Saved the video as kites.mp4") })
-	if v.making || v.failed != "" {
-		t.Errorf("making %v, failed %q", v.making, v.failed)
+	if v.making.Peek() || v.failed.Peek() != "" {
+		t.Errorf("making %v, failed %q", v.making.Peek(), v.failed.Peek())
 	}
 	if _, err := os.Stat(out); err != nil {
 		t.Error(err)
@@ -134,7 +134,7 @@ func TestShareVideo(t *testing.T) {
 	// Closing the panel lets its cards go.
 	click(t, s, tt, "close")
 	tt.Frame()
-	if v.open || v.frames != nil {
+	if s.shareVideoSubject().Peek() != nil {
 		t.Error("the panel stays")
 	}
 }
@@ -186,8 +186,8 @@ func TestShareVideoSaysWhyNoLine(t *testing.T) {
 	ly.Lines[1].TimeMs = 3900 // a glitch of 100 ms
 	s.lyricPick = lyricsPick{on: true, track: testTracks[0].ID, lines: map[int]string{1: "Over the river"}}
 	s.openShareVideo(testTracks[0], ly)
-	if s.shareVideo.failed != errorText(sharevideo.ErrNoLines) {
-		t.Errorf("failed %q", s.shareVideo.failed)
+	if s.shareVideoSubject().Peek().failed.Peek() != errorText(sharevideo.ErrNoLines) {
+		t.Errorf("failed %q", s.shareVideoSubject().Peek().failed.Peek())
 	}
 }
 
@@ -206,12 +206,12 @@ func openedKites(t *testing.T, s *shell) *shareVideo {
 	t.Helper()
 	s.lyricPick = lyricsPick{on: true, track: testTracks[0].ID, lines: map[int]string{0: "Paper kites", 1: "Over the river"}}
 	s.openShareVideo(testTracks[0], syncedKites())
-	v := &s.shareVideo
-	for deadline := time.Now().Add(10 * time.Second); !v.covered; time.Sleep(10 * time.Millisecond) {
+	v := s.shareVideoSubject().Peek()
+	for deadline := time.Now().Add(10 * time.Second); !v.covered.Peek(); time.Sleep(10 * time.Millisecond) {
 		if time.Now().After(deadline) {
 			t.Fatal("the cover never came")
 		}
-		s.drain()
+		drain(s)
 	}
 	return v
 }
@@ -238,7 +238,7 @@ func TestShareVideoWaitsForTheCover(t *testing.T) {
 	if !tt.HasText("save video") {
 		t.Fatalf("no save once the cover is known: %q", tt.Texts())
 	}
-	v.covered = false
+	v.covered.Set(false)
 	tt.Frame()
 	if tt.HasText("save video") {
 		t.Error("save video offered before the cover is known")
@@ -257,8 +257,8 @@ func TestShareVideoOwnFFmpegMissing(t *testing.T) {
 	}
 	v := openedKites(t, s)
 	s.makeShareVideo(v)
-	if v.needFFmpeg || !strings.Contains(v.failed, "ffmpeg not found at") {
-		t.Errorf("need %v, failed %q", v.needFFmpeg, v.failed)
+	if v.needFFmpeg.Peek() || !strings.Contains(v.failed.Peek(), "ffmpeg not found at") {
+		t.Errorf("need %v, failed %q", v.needFFmpeg.Peek(), v.failed.Peek())
 	}
 }
 
@@ -272,14 +272,14 @@ func TestShareVideoOffersOursForAnFFmpegWithoutH264(t *testing.T) {
 	asked := savesTo(t, filepath.Join(t.TempDir(), "v.mp4"))
 	v := openedKites(t, s)
 	s.makeShareVideo(v)
-	for deadline := time.Now().Add(10 * time.Second); v.making; time.Sleep(10 * time.Millisecond) {
+	for deadline := time.Now().Add(10 * time.Second); v.making.Peek(); time.Sleep(10 * time.Millisecond) {
 		if time.Now().After(deadline) {
 			t.Fatal("still checking the encoder")
 		}
-		s.drain()
+		drain(s)
 	}
-	if !v.needFFmpeg || !v.noH264 || v.failed != "" {
-		t.Errorf("need %v, no H.264 %v, failed %q", v.needFFmpeg, v.noH264, v.failed)
+	if !v.needFFmpeg.Peek() || !v.noH264.Peek() || v.failed.Peek() != "" {
+		t.Errorf("need %v, no H.264 %v, failed %q", v.needFFmpeg.Peek(), v.noH264.Peek(), v.failed.Peek())
 	}
 	select {
 	case <-asked:

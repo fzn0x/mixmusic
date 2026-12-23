@@ -41,7 +41,7 @@ func TestVolumeCurveRow(t *testing.T) {
 		if got := s.svc.Preferences.Get().VolumeCurve; got != c {
 			t.Errorf("choosing %s saved %q", c, got)
 		}
-		s.drain()
+		drain(s)
 		if st := s.p.State(); st.Volume != 0.5 || st.Muted {
 			t.Errorf("choosing %s moved the volume to %v, muted %v", c, st.Volume, st.Muted)
 		}

@@ -94,10 +94,10 @@ func TestExportFromMenu(t *testing.T) {
 func TestExportFromBar(t *testing.T) {
 	s, tt, dir, _ := exportShell(t)
 	for _, tr := range exportTracks {
-		if err := tt.ClickWith(ui.Cmd, tr.Title); err != nil {
+		if err := clickWith(tt, ui.Cmd, tr.Title); err != nil {
 			t.Fatal(err)
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 	click(t, s, tt, "Export the selected tracks")

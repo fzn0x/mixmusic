@@ -98,7 +98,7 @@ func TestPlayInNewQueueFromMenus(t *testing.T) {
 	s.p.PlayTracks(testTracks[:3], 0)
 	s.settle(t, func(st player.State) bool { return len(st.Queue) == 3 })
 	menu := s.collectionMenu("Mezzanine", testTracks[3:5], "", media.SourceYouTube, "")
-	tt := ui.NewTester(func() { ui.Button("More").Menu(menu) }, 200, 100)
+	tt := newTester(t, nil, func() { ui.Button("More").Menu(menu) }, 200, 100)
 	if err := tt.Click("More"); err != nil {
 		t.Fatal(err)
 	}
@@ -112,7 +112,7 @@ func TestPlayInNewQueueFromMenus(t *testing.T) {
 	}
 	one := testTracks[5]
 	menu = func(m *ui.Menu) { s.trackMenu(m, one) }
-	tt = ui.NewTester(func() { ui.Button("More").Menu(menu) }, 200, 100)
+	tt = newTester(t, nil, func() { ui.Button("More").Menu(menu) }, 200, 100)
 	if err := tt.Click("More"); err != nil {
 		t.Fatal(err)
 	}

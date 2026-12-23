@@ -5,8 +5,6 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/egoist/mygo/ui"
-
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/settings"
 )
@@ -73,7 +71,7 @@ func renderFollows(t *testing.T, dir string, layout settings.Layout, theme strin
 	}
 	name := string(layout) + "-" + theme
 	// Tall enough for Home's shelves under its tiles.
-	tt := ui.NewTester(s.view, 1280, 1400)
+	tt := newTester(t, s, s.view, 1280, 1400)
 	for _, p := range []struct{ name, path string }{
 		{"artist", artistPath(page.ID)}, {"library-artists", "/library/artists"}, {"home", "/"},
 	} {

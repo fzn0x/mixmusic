@@ -18,7 +18,7 @@ import (
 func waitToolCondition(t *testing.T, s *shell, tt *ui.Tester, ok func() bool, what string) {
 	t.Helper()
 	for deadline := time.Now().Add(5 * time.Second); ; {
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if ok() {
 			return

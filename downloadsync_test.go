@@ -213,7 +213,7 @@ func TestDownloadAddedMany(t *testing.T) {
 		t.Errorf("still told %d times, a while after", n)
 	}
 	click(t, s, tt, "download 151 more")
-	if s.asking == nil || s.asking.title != "download 153 tracks" {
+	if s.asking == nil || s.asking.Peek().title != "download 153 tracks" {
 		t.Errorf("download 151 more asks %+v", s.asking)
 	}
 }
@@ -255,7 +255,7 @@ func TestDownloadAddedSetting(t *testing.T) {
 		t.Fatalf("Tab doesn't reach the switch: the page shows %q", tt.Texts())
 	}
 	tt.Key(0, ui.KeySpace)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if s.svc.Preferences.Get().DownloadAdded {
 		t.Error("the switch wasn't kept")
@@ -278,7 +278,7 @@ func TestDownloadLikedSetting(t *testing.T) {
 		t.Fatalf("Tab doesn't reach the switch: the page shows %q", tt.Texts())
 	}
 	tt.Key(0, ui.KeySpace)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !s.svc.Preferences.Get().DownloadLiked {
 		t.Fatal("the switch wasn't kept")
@@ -313,7 +313,7 @@ func TestDownloadCheckSetting(t *testing.T) {
 		t.Fatalf("Tab doesn't reach the switch: the page shows %q", tt.Texts())
 	}
 	tt.Key(0, ui.KeySpace)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !s.svc.Preferences.Get().CheckDownloadedLists {
 		t.Error("the switch wasn't kept")

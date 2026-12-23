@@ -47,10 +47,10 @@ func TestEditTabs(t *testing.T) {
 	}
 	click(t, s, tt, "History")
 	tt.Key(ui.Alt, ui.KeyUp)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Frame()
-	if info, _ := tt.Access("History"); !info.Focused {
+	if info, _ := tt.AccessNamed("History"); !info.Focused {
 		t.Error("the focus didn't follow the tab")
 	}
 	click(t, s, tt, "Hide Podcasts")
@@ -97,12 +97,12 @@ func dragHomeRowOf(t *testing.T, s *shell, tt *ui.Tester, from, onto string) {
 		t.Fatalf("the list doesn't show %q and %q: %q", from, onto, tt.Texts())
 	}
 	x := a.X + a.W/3
-	tt.Press(x, a.Y+a.H/2)
+	tt.Press(pt(x, a.Y+a.H/2), 0)
 	for step := float32(1); step <= 8; step++ {
-		tt.Move(x, a.Y+a.H/2+(b.Y-a.Y)*step/8)
+		tt.MoveTo(pt(x, a.Y+a.H/2+(b.Y-a.Y)*step/8))
 		tt.Frame()
 	}
-	tt.Release(x, b.Y+b.H/2)
-	s.drain()
+	tt.Release(pt(x, b.Y+b.H/2))
+	drain(s)
 	tt.Frame()
 }

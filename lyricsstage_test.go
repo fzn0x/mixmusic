@@ -88,7 +88,7 @@ func stageOnWith(t *testing.T, lines []lyrics.Line, pos time.Duration, src artSo
 	s.settle(t, func(st player.State) bool { return st.Playing && !st.Loading })
 	tt := testerOf(t, s, 1280, 820)
 	s.toggleStage()
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Advance(time.Second)
 	s.p.Time(pos, 200*time.Second)
@@ -159,7 +159,7 @@ func TestStageShowsTheLyrics(t *testing.T) {
 	if err := tt.Click("Lifts me, sets me down again"); err != nil {
 		t.Fatalf("clicking a line: %v; the window shows %q", err, tt.Texts())
 	}
-	s.drain()
+	drain(s)
 	s.settle(t, func(st player.State) bool { return st.Position >= 19*time.Second })
 }
 
@@ -174,12 +174,12 @@ func TestStageKeys(t *testing.T) {
 	}
 	at := s.p.State().Position
 	tt.Key(0, ui.KeyRight)
-	s.drain()
+	drain(s)
 	s.settle(t, func(st player.State) bool { return st.Position > at })
 	tt.Frame()
 	forward := s.p.State().Position
 	tt.Key(0, ui.KeyLeft)
-	s.drain()
+	drain(s)
 	s.settle(t, func(st player.State) bool { return st.Position < forward })
 	tt.Frame()
 	if !s.stage.open {
@@ -189,7 +189,7 @@ func TestStageKeys(t *testing.T) {
 	style, size := s.set.LyricsStyle, s.set.LyricsSize
 	for _, key := range []ui.Key{ui.KeyMinus, ui.KeyEqual} {
 		tt.Key(0, key)
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 	if s.set.LyricsStyle != style || s.set.LyricsSize != size {
@@ -203,7 +203,7 @@ func TestStageKeys(t *testing.T) {
 
 	was := s.p.State().Playing
 	tt.Key(0, ui.KeySpace)
-	s.drain()
+	drain(s)
 	s.settle(t, func(st player.State) bool { return st.Playing != was })
 	tt.Frame()
 	if !s.stage.open {
@@ -211,7 +211,7 @@ func TestStageKeys(t *testing.T) {
 	}
 
 	tt.Key(0, ui.KeyEscape)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if s.stage.open {
 		t.Error("Escape didn't close the stage")
@@ -223,19 +223,19 @@ func TestStageKeys(t *testing.T) {
 func TestStagePaletteOverStage(t *testing.T) {
 	s, tt := stageOn(t, stageSong, 15200*time.Millisecond, false)
 	tt.Key(ui.Cmd, ui.KeyK)
-	s.drain()
+	drain(s)
 	tt.Frame()
-	if !s.paletteOpen {
+	if !s.paletteOpen.Peek() {
 		t.Fatal("Ctrl+K doesn't open the palette over the stage")
 	}
 	tt.Key(0, ui.KeyEscape)
-	s.drain()
+	drain(s)
 	tt.Frame()
-	if s.paletteOpen || !s.stage.open {
+	if s.paletteOpen.Peek() || !s.stage.open {
 		t.Fatalf("Escape leaves the palette %v and the stage %v: the palette goes first", s.paletteOpen, s.stage.open)
 	}
 	tt.Key(0, ui.KeyEscape)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if s.stage.open {
 		t.Error("a second Escape didn't close the stage")
@@ -252,19 +252,19 @@ func TestStageOpensFromTheLyrics(t *testing.T) {
 	if err := tt.Click("Full-screen lyrics"); err != nil {
 		t.Fatalf("the lyrics panel has no button for the stage: %v; the window shows %q", err, tt.Texts())
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !s.stage.open {
 		t.Fatal("the button didn't open the stage")
 	}
 	tt.Key(ui.Cmd|ui.Alt, ui.KeyF)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if s.stage.open {
 		t.Fatal("the shortcut didn't close the stage")
 	}
 	tt.Key(ui.Cmd|ui.Alt, ui.KeyF)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !s.stage.open {
 		t.Fatal("the shortcut didn't open the stage")
@@ -307,7 +307,7 @@ func TestStageKeyboardOpen(t *testing.T) {
 	// TODO(mygo 1.0): stageKeys reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
 	stageKeys()
 	tt.Key(ui.Cmd|ui.Alt, ui.KeyF)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !s.stage.open {
 		t.Fatal("the shortcut didn't open the stage")
@@ -318,7 +318,7 @@ func TestStageKeyboardOpen(t *testing.T) {
 	}{{"Space", ui.KeySpace}, {"Enter", ui.KeyEnter}} {
 		was := s.p.State().Playing
 		tt.Key(0, key.key)
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if !s.stage.open {
 			t.Fatalf("%s closed the stage", key.name)
@@ -402,7 +402,7 @@ func TestLyricPreview(t *testing.T) {
 	}
 	// A style and a size of its own show in it without a reload.
 	s.setPref(func(st *settings.Settings) { st.LyricsStyle, st.LyricsSize = settings.LyricStyleBold, 1.5 })
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got := shown(); got != 3 {
 		t.Errorf("in another style the preview shows %d of its lines", got)
@@ -470,7 +470,7 @@ func TestStageBall(t *testing.T) {
 	// isn't given again.
 	was := rig.stamp
 	s.setPref(func(st *settings.Settings) { st.LyricsBall = false })
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Advance(300 * time.Millisecond)
 	if !rig.stamp.Equal(was) {
@@ -492,7 +492,7 @@ func TestStageBallRoomOnlyWithWordTimes(t *testing.T) {
 		t.Helper()
 		s, tt := stageOn(t, lines, 15200*time.Millisecond, false)
 		s.setPref(func(st *settings.Settings) { st.LyricsBall = ball })
-		s.drain()
+		drain(s)
 		tt.Frame()
 		tt.Advance(time.Second)
 		return stageMid(t, tt, "Lifts me, sets me down again") - stageMid(t, tt, "Slow wind over the pier")
@@ -562,7 +562,7 @@ func TestStageCentersWhenTheLookChanges(t *testing.T) {
 		{"the ball off", func() { s.setPref(func(st *settings.Settings) { st.LyricsBall = false }) }},
 	} {
 		step.do()
-		s.drain()
+		drain(s)
 		tt.Frame()
 		tt.Advance(time.Second)
 		if d := stageMid(t, tt, "Lantern after lantern") - middle; stageAbs(d) > 40 {
@@ -709,7 +709,7 @@ func TestStageRender(t *testing.T) {
 func coversLoad(t *testing.T, s *shell, tt *ui.Tester) {
 	t.Helper()
 	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(5 * time.Millisecond) {
-		s.drain()
+		drain(s)
 		tt.Frame()
 		ready := len(s.art.m) > 0
 		for _, e := range s.art.m {
@@ -775,13 +775,13 @@ func TestStageBilingualModes(t *testing.T) {
 	s.settle(t, func(st player.State) bool { return st.Playing && !st.Loading })
 	tt := testerOf(t, s, 1280, 820)
 	s.toggleStage()
-	s.drain()
+	drain(s)
 	tt.Frame()
 	coversLoad(t, s, tt)
 
 	dir := os.Getenv("MIXMUSIC_RENDER")
 	s.setPref(func(st *settings.Settings) { st.LyricsTranslateMode = settings.TranslateUnder })
-	s.drain()
+	drain(s)
 	tt.Frame()
 	got := tt.Texts()
 	if i := slices.Index(got, "Jimen ni hizamazuki, namida ni nureru,"); i < 0 || i+1 >= len(got) || got[i+1] != "Kneeling on the ground, drenched in tears," {
@@ -792,7 +792,7 @@ func TestStageBilingualModes(t *testing.T) {
 	}
 
 	s.setPref(func(st *settings.Settings) { st.LyricsTranslateMode = settings.TranslateAbove })
-	s.drain()
+	drain(s)
 	tt.Frame()
 	got = tt.Texts()
 	if i := slices.Index(got, "Kneeling on the ground, drenched in tears,"); i < 0 || i+1 >= len(got) || got[i+1] != "Jimen ni hizamazuki, namida ni nureru," {
@@ -803,7 +803,7 @@ func TestStageBilingualModes(t *testing.T) {
 	}
 
 	s.setPref(func(st *settings.Settings) { st.LyricsTranslateMode = settings.TranslateOnly })
-	s.drain()
+	drain(s)
 	tt.Frame()
 	got = tt.Texts()
 	if !slices.Contains(got, "Kneeling on the ground, drenched in tears,") || slices.Contains(got, "Jimen ni hizamazuki, namida ni nureru,") {

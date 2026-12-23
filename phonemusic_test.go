@@ -65,7 +65,7 @@ func untilText(t *testing.T, s *shell, tt *ui.Tester, text string) {
 		if time.Now().After(deadline) {
 			t.Fatalf("no %q: %q", text, tt.Texts())
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 }

@@ -134,8 +134,8 @@ func TestCopiesDialog(t *testing.T) {
 	show(s, tt, "/library/computer")
 	until(t, s, tt, "the songs", func() bool { return tt.HasText("Paper Kites") })
 	choose(t, s, tt, "Paper Kites", "2 copies…")
-	v := &s.copies
-	until(t, s, tt, "the dialog", func() bool { return v.open && tt.HasText("copies of Paper Kites") })
+	v := s.copiesSubject()
+	until(t, s, tt, "the dialog", func() bool { return v.Peek() != nil && tt.HasText("copies of Paper Kites") })
 	if !hasAll(t, tt, "FLAC · 16-bit · 44.1 kHz", "Plays", "Kites", "Paper Kites - Single", filepath.Join(music, "Ada Field", "Kites", "01.flac")) {
 		t.Fatalf("the dialog shows %q", tt.Texts())
 	}
@@ -148,7 +148,7 @@ func TestCopiesDialog(t *testing.T) {
 	if tt.HasText("Unlink this copy") || tt.HasText("Plays") {
 		t.Errorf("a song of one copy offers to unlink it: %q", tt.Texts())
 	}
-	v.query = "paper kites"
+	v.Peek().query.Set("paper kites")
 	until(t, s, tt, "the search", func() bool { return tt.HasText("Link Paper Kites, Ada Field") })
 	click(t, s, tt, "Link Paper Kites, Ada Field")
 	until(t, s, tt, "the link", func() bool { return tt.HasText("Linked Paper Kites as a copy") })
@@ -156,7 +156,7 @@ func TestCopiesDialog(t *testing.T) {
 		t.Errorf("linked again, the song's copies are %+v", song.Copies)
 	}
 	click(t, s, tt, "close")
-	if v.open {
+	if v.Peek() != nil {
 		t.Error("close left the dialog open")
 	}
 }
@@ -168,8 +168,8 @@ func TestLinkACopy(t *testing.T) {
 	show(s, tt, "/library/computer")
 	until(t, s, tt, "the songs", func() bool { return tt.HasText("Low Water") })
 	choose(t, s, tt, "Low Water", "Link a copy…")
-	until(t, s, tt, "the dialog", func() bool { return s.copies.open && tt.HasText("copies of Low Water") })
-	s.copies.query = "kites"
+	until(t, s, tt, "the dialog", func() bool { return s.copiesSubject().Peek() != nil && tt.HasText("copies of Low Water") })
+	s.copiesSubject().Peek().query.Set("kites")
 	until(t, s, tt, "the search", func() bool { return tt.HasText("Link Paper Kites, Ada Field") })
 	click(t, s, tt, "Link Paper Kites, Ada Field")
 	until(t, s, tt, "the link", func() bool { return tt.HasText("Linked Paper Kites as a copy") })

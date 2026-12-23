@@ -98,17 +98,17 @@ func TestGlobalShortcutRecorder(t *testing.T) {
 		t.Fatalf("no group of global shortcuts: %q", tt.Texts())
 	}
 	click(t, s, tt, "set the global shortcut of Play or pause")
-	if s.recording != globalRecording+"player.toggle" || !tt.Focused("stop changing the global shortcut of Play or pause") ||
+	if s.recording.Peek() != globalRecording+"player.toggle" || !tt.Focused("stop changing the global shortcut of Play or pause") ||
 		!tt.HasText("If nothing happens, these keys are in use elsewhere.") {
 		t.Fatalf("set doesn't record the keys: recording %q", s.recording)
 	}
 	// Keys that can't be global say why, and the recording goes on.
 	tt.Key(0, ui.KeyK)
-	if why := app.GlobalKeysProblem("K", runtime.GOOS); !tt.HasText(why) || s.recording == "" || len(s.set.GlobalShortcuts) != 0 {
+	if why := app.GlobalKeysProblem("K", runtime.GOOS); !tt.HasText(why) || s.recording.Peek() == "" || len(s.set.GlobalShortcuts) != 0 {
 		t.Errorf("K alone: toast %v, recording %q, kept %v", tt.HasText(why), s.recording, s.set.GlobalShortcuts)
 	}
 	tt.Key(ui.Cmd|ui.Alt, ui.KeyP)
-	if got := s.svc.Preferences.Get().GlobalShortcuts["player.toggle"]; got != "Mod+Alt+P" || s.recording != "" {
+	if got := s.svc.Preferences.Get().GlobalShortcuts["player.toggle"]; got != "Mod+Alt+P" || s.recording.Peek() != "" {
 		t.Fatalf("recorded %q, recording %q", got, s.recording)
 	}
 	if got := h.registered(); !slices.Equal(got, []string{globalAcc("Alt+P")}) {
@@ -139,7 +139,7 @@ func TestGlobalShortcutRecorder(t *testing.T) {
 
 	click(t, s, tt, "change the global shortcut of Next track")
 	tt.Key(0, ui.KeyEscape)
-	if s.recording != "" || s.set.GlobalShortcuts["player.next"] != "Mod+Alt+P" {
+	if s.recording.Peek() != "" || s.set.GlobalShortcuts["player.next"] != "Mod+Alt+P" {
 		t.Errorf("Escape: recording %q, keys %q", s.recording, s.set.GlobalShortcuts["player.next"])
 	}
 	click(t, s, tt, "change the global shortcut of Next track")
@@ -170,7 +170,7 @@ func TestGlobalShortcutInUse(t *testing.T) {
 	s, tt := newGlobalShell(t, h)
 	click(t, s, tt, "set the global shortcut of Volume up")
 	tt.Key(ui.Cmd|ui.Alt, ui.KeyV)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	inUse := "These keys are already in use: pick others, or try again once they're free"
 	if !tt.HasText(inUse) || !tt.HasText("try again") || s.set.GlobalShortcuts["player.volumeUp"] != "Mod+Alt+V" {
@@ -201,7 +201,7 @@ func TestGlobalShortcutPressRecords(t *testing.T) {
 	click(t, s, tt, "set the global shortcut of Previous track")
 	h.press(t, globalAcc("Alt+P"))
 	tt.Frame()
-	if g := s.set.GlobalShortcuts; g["player.previous"] != "Mod+Alt+P" || g["player.toggle"] != "" || s.recording != "" {
+	if g := s.set.GlobalShortcuts; g["player.previous"] != "Mod+Alt+P" || g["player.toggle"] != "" || s.recording.Peek() != "" {
 		t.Errorf("the press recorded %v, recording %q", g, s.recording)
 	}
 	click(t, s, tt, "change the shortcut of Mute")
@@ -211,9 +211,9 @@ func TestGlobalShortcutPressRecords(t *testing.T) {
 	}
 
 	// A recording the page left without ending takes no presses.
-	s.recording = globalRecording + "player.next"
+	s.recording.Set(globalRecording + "player.next")
 	show(s, tt, "/")
-	if s.globalPress("player.toggle", "Mod+Alt+P") || s.recording != "" {
+	if s.globalPress("player.toggle", "Mod+Alt+P") || s.recording.Peek() != "" {
 		t.Errorf("away from the page, the press was taken: recording %q", s.recording)
 	}
 }
@@ -227,7 +227,7 @@ func TestSettingsFindGlobalShortcuts(t *testing.T) {
 	s, tt := newGlobalShell(t, h)
 	click(t, s, tt, "set the global shortcut of Volume up")
 	tt.Key(ui.Cmd|ui.Alt, ui.KeyV)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	inUse := "These keys are already in use: pick others, or try again once they're free"
 	for _, q := range []string{"volume up", strings.ToLower(shortcutLabel("Mod+Alt+V")), "already in use", "global"} {
@@ -257,7 +257,7 @@ func TestGlobalShortcutFoundRecords(t *testing.T) {
 	click(t, s, tt, "set the global shortcut of Next track")
 	h.press(t, globalAcc("Alt+P"))
 	tt.Frame()
-	if g := s.set.GlobalShortcuts; g["player.next"] != "Mod+Alt+P" || g["player.toggle"] != "" || s.recording != "" {
+	if g := s.set.GlobalShortcuts; g["player.next"] != "Mod+Alt+P" || g["player.toggle"] != "" || s.recording.Peek() != "" {
 		t.Errorf("the press recorded %v, recording %q", g, s.recording)
 	}
 }

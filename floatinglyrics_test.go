@@ -57,9 +57,9 @@ func newFloatingTest(t *testing.T, ly lyrics.Lyrics) *floatingTest {
 }
 
 func (x *floatingTest) frame() {
-	x.s.drain()
+	drain(x.s)
 	x.tt.Frame()
-	x.s.drain()
+	drain(x.s)
 	x.tt.Frame()
 }
 
@@ -81,9 +81,9 @@ func (x *floatingTest) click(label string) {
 // hover moves the pointer over the strip, or away from it.
 func (x *floatingTest) hover(over bool) {
 	if over {
-		x.tt.Move(floatingWidth/2, floatingHeight-10)
+		x.tt.MoveTo(pt(floatingWidth/2, floatingHeight-10))
 	} else {
-		x.tt.Move(-50, -50)
+		x.tt.MoveTo(pt(-50, -50))
 	}
 	x.frame()
 	x.tt.Advance(time.Second)
@@ -256,8 +256,8 @@ func TestFloatingColour(t *testing.T) {
 func TestFloatingEpisode(t *testing.T) {
 	s := detailsShell(t, &loaded[media.EpisodeDetails]{done: true, value: testDetails()})
 	f := &floating{s: s, lock: func(bool) {}}
-	tt := ui.NewTester(f.view, floatingWidth, floatingHeight)
-	s.drain()
+	tt := newTester(t, f, f.view, floatingWidth, floatingHeight)
+	drain(s)
 	tt.Frame()
 	if !tt.HasText("Dusk") || !tt.HasText("The barn") || tt.HasText("Paper boats on the river") {
 		t.Errorf("an episode: the strip shows %q", tt.Texts())

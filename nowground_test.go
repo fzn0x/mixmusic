@@ -63,7 +63,7 @@ func groundShell(t *testing.T, ground settings.Ground, underBar bool) (*shell, *
 		t.Fatal(err)
 	}
 	s.refresh()
-	s.panel = ""
+	s.panel.Set("")
 	s.p.PlayTracks(testTracks, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing })
 	s.p.Toggle()
@@ -149,7 +149,7 @@ func TestNowPlayingGroundEveryChoice(t *testing.T) {
 	// a turn, where they would end as far across as they started: they
 	// start a quarter of the way across, not wherever the clock put them.
 	start := auroraStart
-	auroraStart = tt.Now().Add(-auroraPeriod / 4)
+	auroraStart = s.ctx.Now().Add(-auroraPeriod / 4)
 	t.Cleanup(func() { auroraStart = start })
 	s.refresh()
 	tt.Frame()

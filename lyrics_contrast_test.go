@@ -224,7 +224,7 @@ func TestLyricsSecondaryAndMiniPanelContrast(t *testing.T) {
 			s.settle(t, func(st player.State) bool { return st.Position == 1500*time.Millisecond })
 			tt := testerOf(t, s, 1280, 900)
 			s.open("/lyrics")
-			s.drain()
+			drain(s)
 			tt.Frame()
 			img := tt.Image()
 			sungCR := peakContrast(img, lineAt(t, tt, "قلب حبيب"))

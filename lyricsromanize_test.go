@@ -220,7 +220,7 @@ func TestSungWordsRomanizedHere(t *testing.T) {
 	s.open("/lyrics")
 	// The romanization is made beside the main thread.
 	for deadline := time.Now().Add(10 * time.Second); !tt.HasText("jongi bae") && time.Now().Before(deadline); time.Sleep(time.Millisecond) {
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 	at := wordsAt(t, s, tt, "jongi bae", "jongi", "bae")
@@ -237,7 +237,7 @@ func TestSungWordsRomanizedHere(t *testing.T) {
 	}
 
 	s.setPref(func(st *settings.Settings) { st.LyricsRomanize = map[string]string{"ko": settings.RomanizeUnder} })
-	s.drain()
+	drain(s)
 	tt.Frame()
 	under, ok := tt.Find("jongi bae")
 	if !ok {
@@ -303,7 +303,7 @@ func TestRenderRomanized(t *testing.T) {
 		tt := testerOf(t, s, 1280, 900)
 		s.open("/lyrics")
 		for deadline := time.Now().Add(10 * time.Second); time.Now().Before(deadline); time.Sleep(time.Millisecond) {
-			s.drain()
+			drain(s)
 			tt.Frame()
 			if l, ok := s.loads[romanizedKey(testTracks[0], c.lang)].(*loaded[romanizedLines]); ok && l.done {
 				break

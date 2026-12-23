@@ -52,7 +52,7 @@ func TestSelectQueueEntries(t *testing.T) {
 		t.Fatalf("selected %q; the window shows %q", got, tt.Texts())
 	}
 	// Each shows its check box now, which screen readers name.
-	if _, ok := tt.Access(locales.TrackSelectRow(testTracks[5].Title)); !ok {
+	if _, ok := tt.AccessNamed(locales.TrackSelectRow(testTracks[5].Title)); !ok {
 		t.Error("an entry shows no check box")
 	}
 	clickEntry(t, s, tt, 0, testTracks[5].Title)
@@ -80,14 +80,14 @@ func TestSelectQueueEntries(t *testing.T) {
 // staying. Both are to come: Up next lists the played ones too (#1256).
 func TestSelectQueueEntryOfTwo(t *testing.T) {
 	s := newTestShell(t)
-	s.panel = "queue"
+	s.panel.Set("queue")
 	s.p.PlayTracks([]media.Track{testTracks[1], testTracks[0], testTracks[2], testTracks[0]}, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing })
 	tt := tester(t, s)
 	until(t, s, tt, "Up next", func() bool { return tt.HasText(testTracks[2].Title) })
 	clickEntry(t, s, tt, ui.Cmd, testTracks[0].Title)
 	q := s.p.State().Queue
-	if sel := &s.queuePicks.sel; !sel.Has(q[1].UID) || sel.Has(q[3].UID) {
+	if sel := s.queuePickSet(); !sel.Has(q[1].UID) || sel.Has(q[3].UID) {
 		t.Fatalf("selected %q, of entries %v", queueTitles(s), q)
 	}
 	// The entry moves; the selection follows it, not the other.

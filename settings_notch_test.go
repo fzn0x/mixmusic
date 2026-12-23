@@ -46,7 +46,7 @@ func TestNotchRow(t *testing.T) {
 		t.Fatalf("Tab doesn't reach the switch: %q", tt.Texts())
 	}
 	tt.Key(0, ui.KeySpace)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if s.svc.Preferences.Get().NotchPlayer {
 		t.Error("the switch didn't turn the player around the notch off")

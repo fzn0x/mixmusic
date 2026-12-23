@@ -24,7 +24,7 @@ func TestIdentifyMicrophoneSource(t *testing.T) {
 	}
 	// The sheet open without a take, which would open the microphone.
 	s.setPref(func(st *settings.Settings) { st.Identify.Source = settings.IdentifyMicrophone })
-	s.identify.open = true
+	s.identifyOpen().Set(true)
 	tt.Frame()
 	got := strings.Join(tt.Texts(), " ")
 	for _, want := range []string{"Hears the room through this computer's microphone",
@@ -75,7 +75,7 @@ func TestIdentifyPhoneSheet(t *testing.T) {
 		t.Fatal(err)
 	}
 	// The sheet open without a take, which would open the microphone.
-	s.identify.open = true
+	s.identifyOpen().Set(true)
 	tt.Frame()
 	got := strings.Join(tt.Texts(), " ")
 	for _, want := range []string{"Hears the room through this device's microphone",
@@ -92,7 +92,7 @@ func TestIdentifyPhoneSheet(t *testing.T) {
 	if s.a.IdentifyState().Running {
 		t.Error("a take started")
 	}
-	s.identify.open = false
+	s.identifyOpen().Set(false)
 	// The search box has its button, which opens the sheet.
 	tt.Frame()
 	if !tt.HasText(locales.CmdIdentify()) {

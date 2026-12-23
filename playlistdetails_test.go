@@ -147,9 +147,9 @@ func TestEditPlaylistDetails(t *testing.T) {
 	p := shownPlaylist(s, roadList.ID)
 	s.changeDetails(p, p.Title, "  For the long way home ", true)
 	for deadline := time.Now().Add(5 * time.Second); len(asks.asked()) < 2 && time.Now().Before(deadline); time.Sleep(time.Millisecond) {
-		s.drain()
+		drain(s)
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got := asks.asked(); len(got) != 2 || got[1] != "edit sp:road name - about For the long way home" {
 		t.Errorf("the services were asked %q", got)
@@ -159,7 +159,7 @@ func TestEditPlaylistDetails(t *testing.T) {
 	}
 	p = shownPlaylist(s, roadList.ID)
 	s.changeDetails(p, p.Title, p.Description, true)
-	s.drain()
+	drain(s)
 	if got := asks.asked(); len(got) != 2 {
 		t.Errorf("an unchanged playlist asked %q", got)
 	}
@@ -179,7 +179,7 @@ func TestEditPlaylistDetails(t *testing.T) {
 func typeInto(t *testing.T, s *shell, tt *ui.Tester, text string) {
 	t.Helper()
 	tt.Type(text)
-	s.drain()
+	drain(s)
 	tt.Frame()
 }
 
@@ -191,7 +191,7 @@ func TestDeleteSpotifyPlaylist(t *testing.T) {
 	asks := answerDetails(t)
 	s, tt := collabShell(t, signedInTo(false, true), roadList, roadList, followedList)
 	choosePage(t, s, tt, "Delete from Spotify…")
-	if q := s.asking; q == nil || q.title != "delete playlist" || q.ok != "delete" ||
+	if q := s.asking.Peek(); q == nil || q.title != "delete playlist" || q.ok != "delete" ||
 		!strings.Contains(q.message, "Delete Road trip from Spotify?") || strings.Contains(q.message, "recover") {
 		t.Fatalf("deleting asks %+v", q)
 	}
@@ -231,7 +231,7 @@ func toastShown(t *testing.T, s *shell, tt *ui.Tester, message string, isError b
 		if time.Now().After(deadline) {
 			t.Fatalf("no toast says %q: %+v", message, s.notes)
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 }

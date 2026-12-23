@@ -87,7 +87,7 @@ func TestPseudoLocalePlaybackError(t *testing.T) {
 		if time.Now().After(deadline) {
 			t.Fatalf("no toast says %q: %q", want, tt.Texts())
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 	checkPseudo(t, "The toast of a track that couldn't play", tt.Texts(), brokenTrack.Title, "The Band")

@@ -14,8 +14,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/egoist/mygo/ui"
-
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
@@ -182,7 +180,7 @@ func renderDesign(t *testing.T, dir string, layout settings.Layout, theme string
 	}}
 
 	name := string(layout) + "-" + theme
-	tt := ui.NewTester(s.view, 1280, 820)
+	tt := newTester(t, s, s.view, 1280, 820)
 	renderTo(t, s, tt, dir, name+"-home-idle")
 	s.p.PlayTracks(tracks, 1)
 	s.settle(t, func(st player.State) bool { return st.Playing })
@@ -197,13 +195,13 @@ func renderDesign(t *testing.T, dir string, layout settings.Layout, theme string
 		renderTo(t, s, tt, dir, name+"-"+page.name)
 	}
 	s.navigate("/")
-	renderTo(t, s, ui.NewTester(s.view, 1280, 1500), dir, name+"-home-tall")
-	s.paletteOpen = true
+	renderTo(t, s, newTester(t, s, s.view, 1280, 1500), dir, name+"-home-tall")
+	s.paletteOpen.Set(true)
 	renderTo(t, s, tt, dir, name+"-palette")
-	s.paletteOpen = false
+	s.paletteOpen.Set(false)
 	s.ask("enable Hello", enableMessage, "enable", func() {})
 	renderTo(t, s, tt, dir, name+"-dialog")
 	s.asking = nil
-	renderTo(t, s, ui.NewTester(s.miniView, 420, 132), dir, name+"-mini")
-	renderTo(t, s, ui.NewTester(s.view, 960, 640), dir, name+"-narrow")
+	renderTo(t, s, newTester(t, s, s.miniView, 420, 132), dir, name+"-mini")
+	renderTo(t, s, newTester(t, s, s.view, 960, 640), dir, name+"-narrow")
 }

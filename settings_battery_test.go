@@ -41,14 +41,14 @@ func TestBatteryRow(t *testing.T) {
 		t.Error("the description says the computer runs on battery while it is plugged in")
 	}
 	plug(true)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !tt.HasText(batteryWords("battery")) || !s.saving() {
 		t.Errorf("on battery, the description doesn't say so: %q", tt.Texts())
 	}
 	for _, want := range []bool{false, true} {
 		tt.Key(0, ui.KeySpace)
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if got := s.svc.Preferences.Get().LighterOnBattery; got != want {
 			t.Errorf("the switch saved lighterOnBattery %v, not %v", got, want)

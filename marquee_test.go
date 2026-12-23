@@ -88,7 +88,7 @@ func countedTester(t testing.TB, s *shell, w, h int) (*ui.Tester, *int) {
 		s.loads["release"] = &loaded[app.Release]{done: true}
 	}
 	builds := 0
-	tt := ui.NewTester(func() { builds++; s.view() }, w, h)
+	tt := newTester(t, s, func() { builds++; s.view() }, float32(w), float32(h))
 	tt.Frame()
 	return tt, &builds
 }
@@ -116,7 +116,7 @@ func TestQueueHoverScrollsLongTitle(t *testing.T) {
 	tt, builds := countedTester(t, s, 1280, 800)
 	show(s, tt, "/")
 
-	if tt.FramePending() {
+	if tt.FrameRequested() {
 		t.Fatal("idle window has a frame pending before hover")
 	}
 
@@ -138,48 +138,48 @@ func TestQueueHoverScrollsLongTitle(t *testing.T) {
 		t.Fatalf("default longTitlesMode = %q, want %q", s.longTitlesMode(), settings.LongTitlesTooltip)
 	}
 	baseCount := countOccurrences(tt.Texts(), longTitle)
-	tt.Move(rRest.X+20, rRest.Y+rRest.H/2)
+	tt.MoveTo(pt(rRest.X+20, rRest.Y+rRest.H/2))
 	tt.Advance(800 * time.Millisecond)
 	if got := countOccurrences(tt.Texts(), longTitle); got <= baseCount {
 		t.Errorf("expected tooltip for truncated title in default mode (before=%d after=%d)", baseCount, got)
 	}
-	if tt.FramePending() {
+	if tt.FrameRequested() {
 		t.Error("tooltip mode left a frame pending after tooltip appeared")
 	}
 	if rArtist, ok := tt.Find(longArtist); !ok {
 		t.Fatal("long artist line missing")
 	} else {
 		baseArtist := countOccurrences(tt.Texts(), longArtist)
-		tt.Move(rArtist.X+20, rArtist.Y+rArtist.H/2)
+		tt.MoveTo(pt(rArtist.X+20, rArtist.Y+rArtist.H/2))
 		tt.Advance(800 * time.Millisecond)
 		if got := countOccurrences(tt.Texts(), longArtist); got <= baseArtist {
 			t.Errorf("expected tooltip for truncated artist in default mode (before=%d after=%d)", baseArtist, got)
 		}
-		if tt.FramePending() {
+		if tt.FrameRequested() {
 			t.Error("tooltip mode left a frame pending after artist tooltip appeared")
 		}
 	}
 
 	baseShort := countOccurrences(tt.Texts(), "Short Song")
-	tt.Move(rShort.X+10, rShort.Y+rShort.H/2)
+	tt.MoveTo(pt(rShort.X+10, rShort.Y+rShort.H/2))
 	tt.Advance(800 * time.Millisecond)
 	if got := countOccurrences(tt.Texts(), "Short Song"); got > baseShort {
 		t.Errorf("unexpected tooltip on non-truncated short track (before=%d after=%d)", baseShort, got)
 	}
-	if tt.FramePending() {
+	if tt.FrameRequested() {
 		t.Error("hovering short title left a frame pending in tooltip mode")
 	}
 
 	// Switch to Scroll mode under normal motion (plugged in, ReduceMotion false).
 	s.setPref(func(st *settings.Settings) { st.LongTitles = settings.LongTitlesScroll })
-	tt.Move(10, 10)
+	tt.MoveTo(pt(10, 10))
 	tt.Frame()
-	if tt.FramePending() {
+	if tt.FrameRequested() {
 		t.Fatal("idle window in scroll mode has a frame pending")
 	}
 
 	// Hover the long title: scrolls inside Draw without rebuilding the view.
-	tt.Move(rRest.X+20, rRest.Y+rRest.H/2)
+	tt.MoveTo(pt(rRest.X+20, rRest.Y+rRest.H/2))
 	rHover, _ := tt.Find(longTitle)
 	pxStart := snapRect(tt, rHover)
 	wasBuilds := *builds
@@ -189,7 +189,7 @@ func TestQueueHoverScrollsLongTitle(t *testing.T) {
 	if bytes.Equal(pxStart, pxMoved) {
 		t.Errorf("expected hovered long title pixels to scroll after 1.5s (slot=%v)", rHover)
 	}
-	if !tt.FramePending() {
+	if !tt.FrameRequested() {
 		t.Error("expected a frame pending while scrolling mid-pass")
 	}
 	if *builds != wasBuilds {
@@ -203,7 +203,7 @@ func TestQueueHoverScrollsLongTitle(t *testing.T) {
 	tt.Advance(time.Minute)
 	pending := 0
 	for range 100 {
-		if tt.FramePending() {
+		if tt.FrameRequested() {
 			pending++
 		}
 		tt.Advance(100 * time.Millisecond)
@@ -219,11 +219,11 @@ func TestQueueHoverScrollsLongTitle(t *testing.T) {
 	}
 
 	// Leaving and hovering again starts a fresh pass.
-	tt.Move(10, 10)
-	if tt.FramePending() {
+	tt.MoveTo(pt(10, 10))
+	if tt.FrameRequested() {
 		t.Error("frame still pending after pointer left finished marquee")
 	}
-	tt.Move(rRest.X+20, rRest.Y+rRest.H/2)
+	tt.MoveTo(pt(rRest.X+20, rRest.Y+rRest.H/2))
 	pxReenter := snapRect(tt, rHover)
 	wasBuilds = *builds
 	tt.Advance(1500 * time.Millisecond)
@@ -235,24 +235,24 @@ func TestQueueHoverScrollsLongTitle(t *testing.T) {
 	}
 
 	// Leaving mid-scroll stops requesting frames immediately.
-	tt.Move(10, 10)
-	if tt.FramePending() {
+	tt.MoveTo(pt(10, 10))
+	if tt.FrameRequested() {
 		t.Error("frame still pending after pointer left mid-scroll")
 	}
 	tt.Advance(2 * time.Second)
-	if tt.FramePending() {
+	if tt.FrameRequested() {
 		t.Error("frame became pending while idle after leaving mid-scroll")
 	}
 
 	// Hovering a short title in scroll mode requests no frames and does not shift.
-	tt.Move(rShort.X+10, rShort.Y+rShort.H/2)
+	tt.MoveTo(pt(rShort.X+10, rShort.Y+rShort.H/2))
 	rShortHover, _ := tt.Find("Short Song")
 	pxShort := snapRect(tt, rShortHover)
-	if tt.FramePending() {
+	if tt.FrameRequested() {
 		t.Error("hovering short title requested a frame in scroll mode")
 	}
 	tt.Advance(2 * time.Second)
-	if tt.FramePending() {
+	if tt.FrameRequested() {
 		t.Error("hovering short title had a frame pending after 2s")
 	}
 	if !bytes.Equal(pxShort, snapRect(tt, rShortHover)) {
@@ -263,17 +263,17 @@ func TestQueueHoverScrollsLongTitle(t *testing.T) {
 	// Crop below the top 6 DIP so the tooltip overlay's drop shadow above the
 	// anchor does not count as horizontal text movement.
 	glyphBand := ui.Rect{X: rHover.X, Y: rHover.Y + 6, W: rHover.W, H: max(rHover.H-6, 4)}
-	tt.Move(10, 10)
+	tt.MoveTo(pt(10, 10))
 	tt.Advance(time.Second)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	tt.Frame()
-	tt.Move(rRest.X+20, rRest.Y+rRest.H/2)
+	tt.MoveTo(pt(rRest.X+20, rRest.Y+rRest.H/2))
 	pxStill := snapRect(tt, glyphBand)
 	tt.Advance(1500 * time.Millisecond)
 	if !bytes.Equal(pxStill, snapRect(tt, glyphBand)) {
 		t.Error("scroll mode moved under ReduceMotion; want tooltip fallback")
 	}
-	if tt.FramePending() {
+	if tt.FrameRequested() {
 		t.Error("scroll mode under ReduceMotion left a frame pending")
 	}
 	if got := countOccurrences(tt.Texts(), longTitle); got <= baseCount {
@@ -281,19 +281,19 @@ func TestQueueHoverScrollsLongTitle(t *testing.T) {
 	}
 
 	// On battery with LighterOnBattery enabled, scroll mode also falls back to tooltip.
-	tt.Move(10, 10)
+	tt.MoveTo(pt(10, 10))
 	tt.Advance(time.Second)
 	tt.SetPreferences(ui.Preferences{})
 	plug(true)
-	s.drain()
+	drain(s)
 	tt.Frame()
-	tt.Move(rRest.X+20, rRest.Y+rRest.H/2)
+	tt.MoveTo(pt(rRest.X+20, rRest.Y+rRest.H/2))
 	pxBatt := snapRect(tt, glyphBand)
 	tt.Advance(1500 * time.Millisecond)
 	if !bytes.Equal(pxBatt, snapRect(tt, glyphBand)) {
 		t.Error("scroll mode moved while saving battery; want tooltip fallback")
 	}
-	if tt.FramePending() {
+	if tt.FrameRequested() {
 		t.Error("scroll mode while saving battery left a frame pending")
 	}
 	if got := countOccurrences(tt.Texts(), longTitle); got <= baseCount {
@@ -303,16 +303,16 @@ func TestQueueHoverScrollsLongTitle(t *testing.T) {
 	// Off mode suppresses both scroll and tooltip and requests no frames.
 	plug(false)
 	s.setPref(func(st *settings.Settings) { st.LongTitles = settings.LongTitlesOff })
-	s.drain()
-	tt.Move(10, 10)
+	drain(s)
+	tt.MoveTo(pt(10, 10))
 	tt.Frame()
-	tt.Move(rRest.X+20, rRest.Y+rRest.H/2)
+	tt.MoveTo(pt(rRest.X+20, rRest.Y+rRest.H/2))
 	pxOff := snapRect(tt, rHover)
 	tt.Advance(1500 * time.Millisecond)
 	if !bytes.Equal(pxOff, snapRect(tt, rHover)) {
 		t.Error("off mode scrolled hovered title")
 	}
-	if tt.FramePending() {
+	if tt.FrameRequested() {
 		t.Error("off mode left a frame pending")
 	}
 	if got := countOccurrences(tt.Texts(), longTitle); got > baseCount {
@@ -334,11 +334,11 @@ func TestMarqueeNoIdleClip(t *testing.T) {
 	ink := style.RGB(255, 255, 255)
 	bg := style.RGB(0, 0, 0)
 	render := func(useMarquee bool) []byte {
-		tt := ui.NewTester(func() {
+		tt := partTester(t, s, func() {
 			ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(bg), style.Padding(40), style.Font(s.lk.body)).Children(func() {
 				ui.Box().Style(style.Width(260)).Children(func() {
 					if useMarquee {
-						s.hoverScrollText("clip-test", sample, size, 0, ink, false)
+						s.hoverScrollText("clip-test", sample, size, 0, ink, func() bool { return false })
 					} else {
 						ui.Text(sample).Key("plain-test").Style(style.FontSize(size), style.TextColor(ink), style.SingleLine(true), style.MinWidth(0))
 					}
@@ -354,10 +354,10 @@ func TestMarqueeNoIdleClip(t *testing.T) {
 
 	// While actively scrolling, nothing is painted past the slot's right edge.
 	longSample := sample + " " + strings.Repeat("Overflowing Title Text ", 4)
-	tt := ui.NewTester(func() {
+	tt := partTester(t, s, func() {
 		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(bg), style.Padding(40), style.Font(s.lk.body)).Children(func() {
 			ui.Row().Style(style.Width(slotW), style.MinWidth(0)).Children(func() {
-				s.hoverScrollText("scroll-clip", longSample, size, 0, ink, true)
+				s.hoverScrollText("scroll-clip", longSample, size, 0, ink, func() bool { return true })
 			})
 		})
 	}, 340, 120)
@@ -402,17 +402,17 @@ func TestLongTitlesSettingsRow(t *testing.T) {
 		t.Fatalf("searching %q did not find %q in %q", "tooltip", locales.AppearanceLongTitles(), tt.Texts())
 	}
 	click(t, s, tt, s.lk.sentence(locales.AppearanceLongTitlesScroll()))
-	s.drain()
+	drain(s)
 	if got := s.svc.Preferences.Get().LongTitles; got != settings.LongTitlesScroll {
 		t.Fatalf("expected longTitles=%q after click, got %q", settings.LongTitlesScroll, got)
 	}
 	click(t, s, tt, s.lk.sentence(locales.AppearanceLongTitlesOff()))
-	s.drain()
+	drain(s)
 	if got := s.svc.Preferences.Get().LongTitles; got != settings.LongTitlesOff {
 		t.Fatalf("expected longTitles=%q after click, got %q", settings.LongTitlesOff, got)
 	}
 	click(t, s, tt, s.lk.sentence(locales.AppearanceLongTitlesTooltip()))
-	s.drain()
+	drain(s)
 	if got := s.svc.Preferences.Get().LongTitles; got != settings.LongTitlesTooltip {
 		t.Fatalf("expected longTitles=%q after click, got %q", settings.LongTitlesTooltip, got)
 	}

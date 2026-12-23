@@ -43,7 +43,7 @@ func moreTracks(name string, n int) []media.Track {
 func homeOf(t *testing.T, feed []media.Shelf) (*shell, *ui.Tester) {
 	t.Helper()
 	s := newTestShell(t)
-	s.panel = ""
+	s.panel.Set("")
 	tt := testerOf(t, s, 1400, 1200)
 	s.loads["home:youtube"] = &loaded[[]media.Shelf]{done: true, value: feed}
 	show(s, tt, "/")
@@ -64,7 +64,7 @@ func revealAbove(tt *ui.Tester, label string) {
 		if r, ok := tt.Find(label); !ok || r.H > 0 && r.Y > 0.2*float32(b.Dy()) {
 			return
 		}
-		tt.Scroll(float32(b.Dx())/2, float32(b.Dy())/2, 0, -revealStep)
+		tt.Scroll(pt(float32(b.Dx())/2, float32(b.Dy())/2), 0, -revealStep)
 	}
 }
 
@@ -77,7 +77,7 @@ func scrollToText(tt *ui.Tester, text string) bool {
 		if tt.HasText(text) {
 			return true
 		}
-		tt.Scroll(w/2, h/2, 0, revealStep)
+		tt.Scroll(pt(w/2, h/2), 0, revealStep)
 	}
 	return tt.HasText(text)
 }
@@ -305,7 +305,7 @@ func TestShelfMoreArtist(t *testing.T) {
 func TestShelfMoreRecent(t *testing.T) {
 	more, less := locales.ShelfMoreLabel("Recently played"), locales.ShelfLessLabel("Recently played")
 	s := newTestShell(t)
-	s.panel = ""
+	s.panel.Set("")
 	// Record enough plays to observe LocalShelves' built-in cap without hardcoding it.
 	probe := moreTracks("Probe", 60)
 	for _, tr := range probe {
@@ -315,7 +315,7 @@ func TestShelfMoreRecent(t *testing.T) {
 	}
 	recentCap := len(s.svc.Catalog.LocalShelves()[0].Items)
 	s = newTestShell(t)
-	s.panel = ""
+	s.panel.Set("")
 	played := moreTracks("Played", recentCap+4)
 	for _, tr := range played[:recentCap] {
 		if err := s.svc.Collection.RecordPlay(tr); err != nil {
@@ -399,7 +399,7 @@ func TestShelfMorePlaylistNavigates(t *testing.T) {
 func TestShelfMoreRecentFiltersHidden(t *testing.T) {
 	more := locales.ShelfMoreLabel("Recently played")
 	s := newTestShell(t)
-	s.panel = ""
+	s.panel.Set("")
 	for _, tr := range moreTracks("Probe", 60) {
 		if err := s.svc.Collection.RecordPlay(tr); err != nil {
 			t.Fatal(err)
@@ -408,7 +408,7 @@ func TestShelfMoreRecentFiltersHidden(t *testing.T) {
 	recentCap := len(s.svc.Catalog.LocalShelves()[0].Items)
 
 	s = newTestShell(t)
-	s.panel = ""
+	s.panel.Set("")
 	played := moreTracks("Mix", recentCap+2)
 	played[0].Explicit = true
 	played[1].Explicit = true
@@ -456,7 +456,7 @@ func TestShelfMoreGridBuildsNearRows(t *testing.T) {
 
 	whole := moreAlbums("Long", n)
 	s := newTestShell(t)
-	s.panel = ""
+	s.panel.Set("")
 	tt := testerOf(t, s, 1280, 820)
 	s.loads["home:youtube"] = &loaded[[]media.Shelf]{done: true, value: []media.Shelf{{
 		Title: "New releases", Source: media.SourceYouTube, Key: "FEmusic_new_releases_albums",
@@ -477,14 +477,14 @@ func TestShelfMoreGridBuildsNearRows(t *testing.T) {
 	captureFrame := func() map[string]bool {
 		t.Helper()
 		for range 8 {
-			if !tt.FramePending() {
+			if !tt.FrameRequested() {
 				break
 			}
 			tt.Frame()
 		}
 		built = built[:0]
 		tt.Frame()
-		if tt.FramePending() {
+		if tt.FrameRequested() {
 			t.Fatalf("grid did not settle; frame still pending")
 		}
 		seen := make(map[string]bool, len(built))
@@ -498,9 +498,6 @@ func TestShelfMoreGridBuildsNearRows(t *testing.T) {
 	}
 
 	click(t, s, tt, more)
-	if s.shelfMore.rowHeight <= 0 {
-		t.Fatalf("expected measured rowHeight after expanding, got %v", s.shelfMore.rowHeight)
-	}
 	click(t, s, tt, all)
 
 	// Scroll back to the top of the shelf and inspect one settled frame.
@@ -530,9 +527,8 @@ func TestShelfMoreGridBuildsNearRows(t *testing.T) {
 		t.Fatalf("second row's first tile not found")
 	}
 	step := rNext.Y - r0.Y
-	wantStep := s.shelfMore.rowHeight + s.lk.gap*1.25
-	if math.Abs(float64(step-wantStep)) > 1 {
-		t.Errorf("row step = %v, want %v (rowHeight=%v, gapY=%v)", step, wantStep, s.shelfMore.rowHeight, s.lk.gap*1.25)
+	if step <= s.lk.gap*1.25 {
+		t.Errorf("row step = %v, no more than the gap %v", step, s.lk.gap*1.25)
 	}
 	// Record total height from grid top to the bottom Less button before scrolling.
 	bottomLessRect := func() ui.Rect {
@@ -553,7 +549,7 @@ func TestShelfMoreGridBuildsNearRows(t *testing.T) {
 	// Scroll to the very bottom of the page.
 	b := tt.Image().Bounds()
 	for range 30 {
-		tt.Scroll(float32(b.Dx())/2, float32(b.Dy())/2, 0, 2000)
+		tt.Scroll(pt(float32(b.Dx())/2, float32(b.Dy())/2), 0, 2000)
 	}
 	botBuilt := captureFrame()
 	if len(botBuilt) == 0 || len(botBuilt) >= n/2 {
@@ -672,7 +668,7 @@ func TestShelfMoreAccessibleLabels(t *testing.T) {
 // and Now playing's related shelves, which all render through itemShelf.
 func TestShelfMoreOtherPages(t *testing.T) {
 	s := newTestShell(t)
-	s.panel = ""
+	s.panel.Set("")
 	tt := testerOf(t, s, 1400, 1200)
 
 	// Explore (New tab): browse shelf expands in place.

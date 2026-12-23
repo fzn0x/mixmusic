@@ -119,7 +119,7 @@ func TestHeadphonesPicker(t *testing.T) {
 	if h.Name != "Acme One" || h.Source != "Lab A" || h.Rig != "711" || h.Preamp != -4.2 || len(h.Filters) != 2 {
 		t.Errorf("saved %+v", h)
 	}
-	until(t, s, tt, "the dialog closed", func() bool { return !s.headphones.open })
+	until(t, s, tt, "the dialog closed", func() bool { return !s.headphones.open.Peek() })
 	if want := locales.EqualizerHeadphonesProfileRig("Acme One", "Lab A", "711"); !tt.HasText(want) {
 		t.Errorf("the row doesn't say %q: %q", want, tt.Texts())
 	}
@@ -130,7 +130,7 @@ func TestHeadphonesPicker(t *testing.T) {
 	click(t, s, tt, "by Lab B")
 	why := locales.EqualizerHeadphonesPickFailed("Acme One", locales.EqualizerHeadphonesLineType(1, "BP"))
 	until(t, s, tt, "the failure", func() bool { return tt.HasText(why) })
-	if hpSaved(s).ID != "Lab A/711 in-ear/Acme One" || !s.headphones.open {
+	if hpSaved(s).ID != "Lab A/711 in-ear/Acme One" || !s.headphones.open.Peek() {
 		t.Errorf("the failure changed the correction to %+v, or closed the dialog", hpSaved(s))
 	}
 
@@ -229,7 +229,7 @@ func TestHeadphonesLongList(t *testing.T) {
 		t.Fatalf("no first row: %q", tt.Texts())
 	}
 	for range 400 {
-		tt.Scroll(r.X+r.W/2, r.Y+r.H/2, 0, 400)
+		tt.Scroll(pt(r.X+r.W/2, r.Y+r.H/2), 0, 400)
 		if tt.HasText("Model 0300") {
 			break
 		}

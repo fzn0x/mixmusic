@@ -47,7 +47,7 @@ func sungOn(t *testing.T, path, lang string, lines []lyrics.Line, pos time.Durat
 	s.settle(t, func(st player.State) bool { return st.Playing && !st.Loading })
 	tt := testerOf(t, s, 1280, 900)
 	s.open(path)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	// The page slides in.
 	tt.Advance(time.Second)
@@ -184,7 +184,7 @@ func TestSungWordsOnThePage(t *testing.T) {
 func TestSungWordsStill(t *testing.T) {
 	s, tt := sungIn(t, "en", lanterns, 2100*time.Millisecond)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
-	s.drain()
+	drain(s)
 	tt.Frame()
 	at := wordsAt(t, s, tt, "Lanterns drifting home", "Lanterns", "drifting", "home")
 	img := tt.Image()
@@ -198,7 +198,7 @@ func TestSungWordsStill(t *testing.T) {
 func TestSungWordsSettle(t *testing.T) {
 	s, tt := sungIn(t, "en", lanterns, 4500*time.Millisecond)
 	tt.Advance(time.Second)
-	if tt.FramePending() {
+	if tt.FrameRequested() {
 		t.Error("frames go on with the line sung")
 	}
 	s.p.Time(2500*time.Millisecond, 200*time.Second)
@@ -207,7 +207,7 @@ func TestSungWordsSettle(t *testing.T) {
 	s.settle(t, func(st player.State) bool { return !st.Playing })
 	tt.Frame()
 	tt.Advance(time.Second)
-	if tt.FramePending() {
+	if tt.FrameRequested() {
 		t.Error("frames go on while paused")
 	}
 	at := wordsAt(t, s, tt, "Lanterns drifting home", "Lanterns", "drifting", "home")
@@ -288,7 +288,7 @@ func TestSungWordsRomanized(t *testing.T) {
 	s.settle(t, func(st player.State) bool { return st.Position == 1500*time.Millisecond })
 	tt := testerOf(t, s, 1280, 900)
 	s.open("/lyrics")
-	s.drain()
+	drain(s)
 	tt.Frame()
 	at := wordsAt(t, s, tt, "qalb habib", "qalb", "habib")
 	if img := tt.Image(); !lit(t, s, img, at[1], "habib") {
@@ -296,7 +296,7 @@ func TestSungWordsRomanized(t *testing.T) {
 	}
 
 	s.setPref(func(st *settings.Settings) { st.LyricsRomanize = map[string]string{"ar": settings.RomanizeUnder} })
-	s.drain()
+	drain(s)
 	tt.Frame()
 	under, ok := tt.Find("qalb habib")
 	if !ok {

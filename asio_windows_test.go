@@ -43,11 +43,11 @@ func settleASIO(t *testing.T, s *shell, tt *ui.Tester) {
 	t.Helper()
 	settleOutput(t, s, tt)
 	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(time.Millisecond) {
-		s.drain()
+		drain(s)
 		tt.Frame()
 		l, _ := s.loads[asioDriversKey].(*loaded[[]output.ASIODriver])
 		if l != nil && l.done && !l.again && l.answers == l.asks {
-			s.drain()
+			drain(s)
 			tt.Frame()
 			return
 		}

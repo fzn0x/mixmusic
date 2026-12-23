@@ -85,7 +85,7 @@ func TestAddToSpotifyPlaylistInPart(t *testing.T) {
 	if err := choose("Showing 2 of 120 playlists · Try again"); err != nil {
 		t.Fatal(err)
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if l.asks != 1 {
 		t.Errorf("Try again asked %d times", l.asks)
@@ -110,7 +110,7 @@ func TestAddAShelfInPart(t *testing.T) {
 		if err := tt.ChooseMenuItem(path...); err != nil {
 			t.Fatalf("choosing %q: %v", path, err)
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 	choose("An artist's new releases", "New from Dunes")

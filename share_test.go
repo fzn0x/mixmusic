@@ -40,7 +40,7 @@ func decodedCard(t *testing.T, s *shell, path string) image.Image {
 		if time.Now().After(deadline) {
 			t.Fatalf("no image at %s; the toasts say %v", path, s.notes)
 		}
-		s.drain()
+		drain(s)
 		f, err := os.Open(path)
 		if err != nil {
 			continue
@@ -167,7 +167,7 @@ func TestShareCancelled(t *testing.T) {
 		t.Fatal("no save dialog opened")
 	}
 	time.Sleep(50 * time.Millisecond)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if tt.HasText("Saved the image") || len(s.notes) != 0 {
 		t.Errorf("the toasts say %v", s.notes)

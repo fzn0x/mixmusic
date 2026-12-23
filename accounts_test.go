@@ -39,7 +39,7 @@ func TestRefreshKeepsAccounts(t *testing.T) {
 			t.Fatal("the accounts' answer never showed")
 		}
 		time.Sleep(10 * time.Millisecond)
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 }
@@ -58,7 +58,7 @@ func TestRefusedSpotifySignOut(t *testing.T) {
 		t.Fatalf("the refusal isn't shown: %q", tt.Texts())
 	}
 	click(t, s, tt, "sign out")
-	if s.asking == nil || s.asking.title != "sign out of Spotify" {
+	if s.asking == nil || s.asking.Peek().title != "sign out of Spotify" {
 		t.Errorf("signing out asks %+v", s.asking)
 	}
 }
@@ -121,7 +121,7 @@ func waitText(t *testing.T, s *shell, tt *ui.Tester, text string) {
 			t.Fatalf("the window never showed %q: %q", text, tt.Texts())
 		}
 		time.Sleep(10 * time.Millisecond)
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 }
@@ -142,10 +142,10 @@ func TestYouTubeCookieSignIn(t *testing.T) {
 		}
 	}
 
-	s.youtubeCookies.pasted = "PREF=f6=40000000; VISITOR_INFO1_LIVE=v"
+	s.youtubeCookies.pasted.Set("PREF=f6=40000000; VISITOR_INFO1_LIVE=v")
 	tt.Frame()
 	click(t, s, tt, "sign in with it")
-	if s.youtubeCookies.pasted != "" {
+	if s.youtubeCookies.pasted.Peek() != "" {
 		t.Error("the pasted header stayed in the field")
 	}
 	waitText(t, s, tt, "That isn't a signed-in YouTube Music cookie header: copy the Cookie header of a request to music.youtube.com, from a tab signed in to it")

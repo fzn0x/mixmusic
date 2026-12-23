@@ -23,20 +23,20 @@ func chooseIn(t *testing.T, s *shell, tt *ui.Tester, label string, path ...strin
 	if err := tt.ChooseMenuItem(path...); err != nil {
 		t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 }
 
 // nameIt gives the name asked for, as typed, with Enter.
 func nameIt(t *testing.T, s *shell, tt *ui.Tester, name string) {
 	t.Helper()
-	if s.naming == nil {
+	if s.naming.Peek() == nil {
 		t.Fatal("no name was asked for")
 	}
-	s.naming.value = name
+	s.naming.Peek().value.Set(name)
 	tt.Frame()
 	tt.Key(0, ui.KeyEnter)
-	s.drain()
+	drain(s)
 	tt.Frame()
 }
 
@@ -97,7 +97,7 @@ func TestSidebarFolders(t *testing.T) {
 	if got, want := folderList(s), []string{"Road trips: Alpha, Road trip, Bravo"}; !slices.Equal(got, want) {
 		t.Errorf("library.json keeps %q, want %q", got, want)
 	}
-	if info, _ := tt.Access(head); !info.Expanded {
+	if info, _ := tt.AccessNamed(head); !info.Expanded {
 		t.Error("the folder's header doesn't say it's open")
 	}
 
@@ -110,7 +110,7 @@ func TestSidebarFolders(t *testing.T) {
 	if err := tt.ChooseMenuItem("Move to folder", "New folder…"); err != nil {
 		t.Fatalf("%v: the page's menu holds %q", err, tt.Menu())
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	nameIt(t, s, tt, "Autumn")
 	show(s, tt, "/settings/about")
@@ -137,7 +137,7 @@ func TestSidebarFolderRename(t *testing.T) {
 	fileMix(t, s, ids, "Bravo", "Rain")
 	tt.Frame()
 	chooseIn(t, s, tt, "Autumn, folder, 1 item", "Rename folder…")
-	if s.naming == nil || s.naming.value != "Autumn" {
+	if s.naming.Peek() == nil || s.naming.Peek().value.Peek() != "Autumn" {
 		t.Fatalf("Rename asks %+v", s.naming)
 	}
 	nameIt(t, s, tt, "Winter")
@@ -221,13 +221,13 @@ func TestSidebarFolderOpen(t *testing.T) {
 	if got := s.svc.Preferences.Get().CollapsedFolders; !slices.Equal(got, []string{weather}) {
 		t.Errorf("settings.json keeps %q closed", got)
 	}
-	if info, _ := tt.Access(head); info.Expanded {
+	if info, _ := tt.AccessNamed(head); info.Expanded {
 		t.Error("the folder's header says it's open")
 	}
 
 	click(t, s, tt, "Search your mixes")
 	tt.Type("sun")
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !shows("Sun") || shows("Rain") || shows("Storm") {
 		t.Errorf("searched, the sidebar shows %q", tt.Texts())
@@ -272,45 +272,45 @@ func TestSidebarFolderKeys(t *testing.T) {
 	head := "Autumn, folder, 2 items"
 	focusOn(t, tt, head)
 	tt.Key(0, ui.KeyEnter)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if _, ok := tt.Find("Alpha"); ok || !slices.Contains(s.svc.Preferences.Get().CollapsedFolders, autumn) {
 		t.Errorf("Enter left the folder open: %q", tt.Texts())
 	}
 	tt.Key(0, ui.KeyEnter)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if _, ok := tt.Find("Alpha"); !ok {
 		t.Errorf("Enter again left the folder closed: %q", tt.Texts())
 	}
 	tt.Key(ui.Alt, ui.KeyDown)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got, want := folderList(s), []string{"Winter: Charlie", "Autumn: Alpha, Bravo"}; !slices.Equal(got, want) {
 		t.Errorf("after Alt+Down, the folders are %q, want %q", got, want)
 	}
-	if info, _ := tt.Access(head); !info.Focused {
+	if info, _ := tt.AccessNamed(head); !info.Focused {
 		t.Error("the focus left the folder moved")
 	}
 
 	focusOn(t, tt, "Bravo")
 	tt.Key(ui.Alt, ui.KeyUp)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Key(ui.Alt, ui.KeyUp)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got, want := folderList(s), []string{"Winter: Charlie", "Autumn: Bravo, Alpha"}; !slices.Equal(got, want) {
 		t.Errorf("after Alt+Up twice, the folders are %q, want %q", got, want)
 	}
-	if info, _ := tt.Access("Bravo"); !info.Focused {
+	if info, _ := tt.AccessNamed("Bravo"); !info.Focused {
 		t.Error("the focus left the mix moved")
 	}
 	tt.Key(0, ui.KeyContextMenu)
 	if err := tt.ChooseMenuItem("Remove from folder"); err != nil {
 		t.Fatalf("%v: the menu key opened %q", err, tt.Menu())
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if col.FolderOf(ids["Bravo"]) != "" {
 		t.Errorf("Remove from folder left %q", folderList(s))

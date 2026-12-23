@@ -130,12 +130,12 @@ func TestComputerLibrary(t *testing.T) {
 		}
 	}
 	// The library's own pivots are named as the sections are.
-	s.computer.view = 1
+	s.computer.view.Set(1)
 	tt.Frame()
 	if !tt.HasText("Kites") || !tt.HasText("Shore") || tt.HasText("Slow Tide") {
 		t.Errorf("the albums: %q", tt.Texts())
 	}
-	s.computer.view = 2
+	s.computer.view.Set(2)
 	tt.Frame()
 	if !tt.HasText("Ada Field") || !tt.HasText("The Harbour Lights") || tt.HasText("Shore") {
 		t.Errorf("the artists: %q", tt.Texts())
@@ -245,14 +245,14 @@ func TestRenderComputer(t *testing.T) {
 				time.Sleep(100 * time.Millisecond)
 				renderTo(t, s, tt, dir, name+shot)
 			}
-			tt := ui.NewTester(s.view, 1280, 900)
+			tt := newTester(t, s, s.view, 1280, 900)
 			show(s, tt, "/library/computer")
 			twice(tt, "songs")
-			s.computer.view = 1
+			s.computer.view.Set(1)
 			twice(tt, "albums")
-			s.computer.view = 2
+			s.computer.view.Set(2)
 			twice(tt, "artists")
-			s.computer.view = 0
+			s.computer.view.Set(0)
 			// The services found nothing; the computer does.
 			s.loads["search:kites"] = &loaded[app.SearchResponse]{done: true}
 			show(s, tt, searchPath("kites"))
@@ -281,7 +281,7 @@ func TestComputerManageScrolls(t *testing.T) {
 			if err := tt.Click(s.lk.sentence(locales.ComputerManage())); err != nil {
 				t.Fatal(err)
 			}
-			s.drain()
+			drain(s)
 			tt.Frame()
 			tt.Advance(time.Second)
 			tt.Frame()

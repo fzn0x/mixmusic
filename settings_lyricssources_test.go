@@ -68,13 +68,13 @@ func dragSourceRow(t *testing.T, s *shell, tt *ui.Tester, from, onto string) {
 		t.Fatalf("no rows %q and %q: %q", from, onto, tt.Texts())
 	}
 	x := a.X + a.W/3
-	tt.Press(x, a.Y+a.H/2)
+	tt.Press(pt(x, a.Y+a.H/2), 0)
 	for step := float32(1); step <= 8; step++ {
-		tt.Move(x, a.Y+a.H/2+(b.Y-a.Y)*step/8)
+		tt.MoveTo(pt(x, a.Y+a.H/2+(b.Y-a.Y)*step/8))
 		tt.Frame()
 	}
-	tt.Release(x, b.Y+b.H/2)
-	s.drain()
+	tt.Release(pt(x, b.Y+b.H/2))
+	drain(s)
 	tt.Frame()
 }
 
@@ -85,8 +85,8 @@ func clickSwitch(t *testing.T, s *shell, tt *ui.Tester, name string) {
 	if !ok {
 		t.Fatalf("no switch %q: %q", name, tt.Texts())
 	}
-	tt.ClickAt(a.Bounds.X+a.Bounds.W/2, a.Bounds.Y+a.Bounds.H/2)
-	s.drain()
+	tt.ClickAt(pt(a.Bounds.X+a.Bounds.W/2, a.Bounds.Y+a.Bounds.H/2))
+	drain(s)
 	tt.Frame()
 }
 
@@ -105,7 +105,7 @@ func TestLyricsSourcesRows(t *testing.T) {
 	if !tt.HasText(lyricsSourceText()[settings.LyricsCaptions].sent) || !tt.HasText(s.lyricsSourcesAbout()) {
 		t.Errorf("the rows don't say what each source gets: %q", tt.Texts())
 	}
-	if info, ok := tt.Access("reset to default"); !ok || !info.Disabled {
+	if info, ok := tt.AccessNamed("reset to default"); !ok || !info.Disabled {
 		t.Errorf("reset to default, of the sources as they come: %+v, %v", info, ok)
 	}
 	dragSourceRow(t, s, tt, "LRCLIB, on", "Better Lyrics, on")
@@ -133,7 +133,7 @@ func TestLyricsSourcesKeys(t *testing.T) {
 	click(t, s, tt, row)
 	press := func(key ui.Key) {
 		tt.Key(ui.Alt, key)
-		s.drain()
+		drain(s)
 		tt.Frame()
 		tt.Frame()
 	}
@@ -142,7 +142,7 @@ func TestLyricsSourcesKeys(t *testing.T) {
 	if got, want := keptSources(s), []string{"betterlyrics", "lrcred", "spotify", "unison", "lrclib", "qqmusic", "youtube", "captions", "youtubepage"}; !slices.Equal(got, want) {
 		t.Errorf("after Alt+Down twice, settings.json keeps %q, want %q", got, want)
 	}
-	if info, _ := tt.Access(row); !info.Focused {
+	if info, _ := tt.AccessNamed(row); !info.Focused {
 		t.Error("the focus didn't follow the source down")
 	}
 	press(ui.KeyUp)
@@ -227,7 +227,7 @@ func TestLyricsSourcesMoveButtons(t *testing.T) {
 	// The button keeps the focus, so OK again moves the source on.
 	tt.Frame()
 	tt.Key(0, ui.KeyEnter)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got, want := keptSources(s), []string{"unison", "lrcred", "betterlyrics", "spotify", "lrclib", "qqmusic", "youtube", "captions", "youtubepage"}; !slices.Equal(got, want) {
 		t.Errorf("after OK again, settings.json keeps %q, want %q", got, want)

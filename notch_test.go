@@ -57,7 +57,7 @@ func newNotchTest(t *testing.T, s *shell, h housing) *notchTest {
 	x.n = &notch{s: s, housing: h, host: x.host}
 	x.n.place = func(r mygo.Rectangle) { x.placed = append(x.placed, r) }
 	r := h.compact()
-	x.tt = ui.NewTester(x.n.view, r.Width, r.Height)
+	x.tt = ui.NewTester(x.n.view, float32(r.Width), float32(r.Height))
 	x.frame()
 	return x
 }
@@ -79,18 +79,18 @@ func (x *notchTest) follow() {
 	}
 	r := x.placed[len(x.placed)-1]
 	x.placed = nil
-	x.tt.SetSize(r.Width, r.Height)
+	x.tt.Resize(float32(r.Width), float32(r.Height))
 	x.tt.Frame()
 }
 
 func (x *notchTest) frame() {
-	x.s.drain()
+	drain(x.s)
 	x.tt.Frame()
 	x.follow()
 }
 
 func (x *notchTest) advance(d time.Duration) {
-	x.s.drain()
+	drain(x.s)
 	x.tt.Advance(d)
 	x.follow()
 }
@@ -298,7 +298,7 @@ func TestNotchCloses(t *testing.T) {
 
 	x.openPanel()
 	w, _ := x.size()
-	x.tt.ClickAt(float32(w+testHousing.W)/2+float32(testHousing.wing())/2, float32(testHousing.H)/2)
+	x.tt.ClickAt(pt(float32(w+testHousing.W)/2+float32(testHousing.wing())/2, float32(testHousing.H)/2))
 	x.frame()
 	x.closed("a click on the right")
 
@@ -312,14 +312,14 @@ func TestNotchCloses(t *testing.T) {
 	x.closed("Open MixMusic")
 
 	x.openPanel()
-	x.tt.Move(-20, -20)
+	x.tt.MoveTo(pt(-20, -20))
 	x.advance(1500 * time.Millisecond)
-	x.tt.Move(240, 120)
+	x.tt.MoveTo(pt(240, 120))
 	x.advance(1500 * time.Millisecond)
 	if !x.n.open {
 		t.Fatal("the pointer came back in, but the countdown went on")
 	}
-	x.tt.Move(-20, -20)
+	x.tt.MoveTo(pt(-20, -20))
 	x.advance(1900 * time.Millisecond)
 	if !x.n.open {
 		t.Fatal("the panel closed before two seconds")
@@ -333,16 +333,16 @@ func TestNotchCloses(t *testing.T) {
 	if !ok {
 		t.Fatalf("no progress bar: %q", x.tt.Texts())
 	}
-	x.tt.Press(r.X+r.W/2, r.Y+r.H/2)
+	x.tt.Press(pt(r.X+r.W/2, r.Y+r.H/2), 0)
 	x.frame()
-	x.tt.Move(r.X+r.W/2+10, r.Y+r.H/2)
+	x.tt.MoveTo(pt(r.X+r.W/2+10, r.Y+r.H/2))
 	x.frame()
-	x.tt.Move(-20, 300)
+	x.tt.MoveTo(pt(-20, 300))
 	x.advance(3 * time.Second)
 	if !x.n.open {
 		t.Fatal("the panel closed during a drag")
 	}
-	x.tt.Release(-20, 300)
+	x.tt.Release(pt(-20, 300))
 	x.advance(2100 * time.Millisecond)
 	x.closed("the pointer away after a drag")
 
@@ -350,7 +350,7 @@ func TestNotchCloses(t *testing.T) {
 	x.openPanel()
 	x.tt.Key(0, ui.KeyTab)
 	x.frame()
-	x.tt.Move(-20, -20)
+	x.tt.MoveTo(pt(-20, -20))
 	x.advance(3 * time.Second)
 	if !x.n.open {
 		t.Fatal("the panel closed with the keyboard's focus on a control")
@@ -375,7 +375,7 @@ func TestNotchKeyboard(t *testing.T) {
 		t.Fatalf("no pause button: %q", x.tt.Texts())
 	}
 	x.click("Close the player")
-	x.tt.ClickAt(pause.X+pause.W/2, pause.Y+pause.H/2)
+	x.tt.ClickAt(pt(pause.X+pause.W/2, pause.Y+pause.H/2))
 	x.frame()
 	if st := x.s.p.State(); !st.Playing {
 		t.Error("the pause button of a panel that closes paused")

@@ -8,8 +8,6 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/egoist/mygo/ui"
-
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
@@ -39,7 +37,7 @@ func markRoomList(cachedAt int) []media.Track {
 // title's, before the album's, so a smaller X tells of the column.
 func firstAlbumX(t *testing.T, s *shell, key string, tracks []media.Track, cachedBuilt bool) float32 {
 	t.Helper()
-	tt := ui.NewTester(func() {
+	tt := partTester(t, s, func() {
 		s.trackList(key, tracks, trackListOptions{album: true})
 	}, 900, 300)
 	tt.Frame()
@@ -135,7 +133,7 @@ func TestMarkColumnWhenThePlayingSourceComes(t *testing.T) {
 	list := []media.Track{playing, other}
 	// The song just started: the player doesn't know its source yet.
 	s.setPlay(player.State{Queue: []player.Item{{UID: "1", Track: playing}}, Index: 0})
-	tt := ui.NewTester(func() {
+	tt := partTester(t, s, func() {
 		s.trackList("list", list, trackListOptions{album: true})
 	}, 900, 300)
 	tt.Frame()
@@ -181,7 +179,7 @@ func TestMarkColumnWhenTheListsMiddleChanges(t *testing.T) {
 		tracks[i] = testTrack(fmt.Sprintf("yt:%011d", i), "Song "+count(i), "Artist", "Album "+count(i), media.SourceYouTube)
 	}
 	shown := tracks
-	tt := ui.NewTester(func() {
+	tt := partTester(t, s, func() {
 		s.trackList("top", shown, trackListOptions{album: true})
 	}, 900, 600)
 	tt.Frame()

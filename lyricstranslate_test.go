@@ -44,7 +44,7 @@ func lyricsIn(t *testing.T, lang string, tr *loaded[translated]) (*shell, func()
 	s.open("/lyrics")
 	tt.Frame()
 	return s, func() []string {
-		s.drain()
+		drain(s)
 		tt.Frame()
 		return tt.Texts()
 	}
@@ -348,7 +348,7 @@ func TestEmbeddedBilingualDisplayModes(t *testing.T) {
 	s.open("/lyrics")
 	tt.Frame()
 	texts := func() []string {
-		s.drain()
+		drain(s)
 		tt.Frame()
 		return tt.Texts()
 	}

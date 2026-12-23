@@ -22,7 +22,7 @@ func eventually(t *testing.T, s *shell, what string, ok func() bool) {
 			t.Fatalf("%s didn't happen", what)
 		}
 	}
-	s.drain()
+	drain(s)
 }
 
 // TestDislike dislikes what plays from the player bar, which moves on at
@@ -78,7 +78,7 @@ func TestDislike(t *testing.T) {
 	s.settle(t, func(st player.State) bool { return st.Index == 1 })
 	click(t, s, tt, "Next")
 	s.settle(t, func(st player.State) bool { return st.Index == 2 })
-	s.panel = "" // which shows what plays next itself
+	s.panel.Set("") // which shows what plays next itself
 	tt.Frame()
 	if !tt.HasText("next · " + testTracks[4].Title + " - Burial") {
 		t.Errorf("the next line doesn't pass over %s: %q", aphex.Title, tt.Texts())
@@ -128,7 +128,7 @@ func TestDislikeMini(t *testing.T) {
 	s := newTestShell(t)
 	s.p.PlayTracks(testTracks, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing })
-	tt := ui.NewTester(s.miniView, 420, 132)
+	tt := newTester(t, s, s.miniView, 420, 132)
 	tt.Frame()
 	click(t, s, tt, "Dislike")
 	s.settle(t, func(st player.State) bool { return st.Index == 1 })
@@ -138,7 +138,7 @@ func TestDislikeMini(t *testing.T) {
 		t.Errorf("the mini player doesn't show what plays now: %q", tt.Texts())
 	}
 	// Narrow, the artwork gives the buttons their room.
-	narrow := ui.NewTester(s.miniView, 340, 112)
+	narrow := newTester(t, s, s.miniView, 340, 112)
 	narrow.Frame()
 	like, okLike := narrow.Find("Like")
 	dislike, okDislike := narrow.Find("Dislike")
@@ -221,7 +221,7 @@ func TestSkipSwitch(t *testing.T) {
 	}
 	for _, want := range []bool{false, true} {
 		tt.Key(0, ui.KeySpace)
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if got := s.svc.Preferences.Get().SkipDisliked; got != want {
 			t.Errorf("the switch left skipping %v, not %v", got, want)

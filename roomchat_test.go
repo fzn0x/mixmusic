@@ -30,14 +30,14 @@ func TestRoomChatPage(t *testing.T) {
 	})
 	click(t, lap, lt, "Message the room")
 	lt.Type("Hello from Lap")
-	lap.drain()
+	drain(lap)
 	lt.Frame()
 	lt.Key(0, ui.KeyEnter)
-	lap.drain()
+	drain(lap)
 	lt.Frame()
 	show(desk, dt, roomsPath)
 	untilBoth(t, desk, dt, lap, lt, "the message on both pages", func() bool {
-		return dt.HasText("Hello from Lap") && lt.HasText("Hello from Lap") && lap.rooms.chat.draft == ""
+		return dt.HasText("Hello from Lap") && lt.HasText("Hello from Lap") && lap.rooms.chat.draft.Peek() == ""
 	})
 
 	// A reaction beside the song that plays rises on the host's page, and
@@ -64,7 +64,7 @@ func TestRoomChatPage(t *testing.T) {
 	if err := dt.ChooseMenuItem("Mute Lap in the chat"); err != nil {
 		t.Fatal(err)
 	}
-	desk.drain()
+	drain(desk)
 	untilBoth(t, desk, dt, lap, lt, "the guest muted", func() bool {
 		return lt.HasText("Desk muted you in the chat") && dt.HasText("Lap · muted")
 	})

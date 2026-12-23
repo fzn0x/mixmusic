@@ -35,7 +35,7 @@ func TestLyricsSourcesOfPlugins(t *testing.T) {
 	if got := rows(); got[len(got)-1] != row {
 		t.Errorf("the plugin's source isn't last: %q", got)
 	}
-	if info, ok := tt.Access("reset to default"); !ok || !info.Disabled {
+	if info, ok := tt.AccessNamed("reset to default"); !ok || !info.Disabled {
 		t.Errorf("reset to default, of the sources as they come with a plugin's: %+v, %v", info, ok)
 	}
 	dragSourceRow(t, s, tt, row, "Better Lyrics, on")

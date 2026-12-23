@@ -43,7 +43,7 @@ func BenchmarkGroundPicture(b *testing.B) {
 			s.loads["home:youtube"] = &loaded[[]media.Shelf]{done: true, value: shelves(10, 25)}
 			show(s, tt, "/")
 			time.Sleep(200 * time.Millisecond)
-			s.drain()
+			drain(s)
 			scrollFrames(b, tt)
 		})
 	}

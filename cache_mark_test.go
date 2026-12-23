@@ -175,9 +175,9 @@ func TestCacheMarkStates(t *testing.T) {
 }
 
 func TestCacheMarkColumnReservation(t *testing.T) {
-	measureAfter := func(draw func()) float32 {
+	measureAfter := func(s *shell, draw func()) float32 {
 		t.Helper()
-		tt := ui.NewTester(func() {
+		tt := partTester(t, s, func() {
 			ui.Row().Style(style.Gap(6)).Children(func() {
 				if draw != nil {
 					draw()
@@ -193,7 +193,7 @@ func TestCacheMarkColumnReservation(t *testing.T) {
 		return r.X
 	}
 
-	baseline := measureAfter(nil)
+	baseline := measureAfter(newTestShell(t), nil)
 	cached := testTrack("yt:ccccccccccc", "Risingson", "Massive Attack", "Mezzanine", media.SourceYouTube)
 	uncached := testTrack("yt:ddddddddddd", "Inertia Creeps", "Massive Attack", "Mezzanine", media.SourceYouTube)
 
@@ -207,13 +207,13 @@ func TestCacheMarkColumnReservation(t *testing.T) {
 	})
 	cacheOnly.cacheSnap = snap
 
-	if x := measureAfter(func() { cacheOnly.downloadMark("m", uncached, false) }); x != baseline {
+	if x := measureAfter(cacheOnly, func() { cacheOnly.downloadMark("m", uncached, false) }); x != baseline {
 		t.Errorf("uncached row reserved width without downloads: after.X=%v, baseline=%v", x, baseline)
 	}
-	if x := measureAfter(func() { cacheOnly.downloadMark("m", cached, false) }); x <= baseline {
+	if x := measureAfter(cacheOnly, func() { cacheOnly.downloadMark("m", cached, false) }); x <= baseline {
 		t.Errorf("cached row did not draw mark: after.X=%v, baseline=%v", x, baseline)
 	}
-	if x := measureAfter(func() {
+	if x := measureAfter(cacheOnly, func() {
 		cacheOnly.downloadMarkWith("m", uncached, false, offlineMarkOptions{reserve: true})
 	}); x <= baseline {
 		t.Errorf("reserved uncached row did not keep mark width: after.X=%v, baseline=%v", x, baseline)
@@ -232,7 +232,7 @@ func TestCacheMarkColumnReservation(t *testing.T) {
 	albumPlain := testTrack("yt:fffffffffff", "Exchange", "Massive Attack", "AlbumPlain", media.SourceYouTube)
 	measureAlbumX := func(key string, list []media.Track, label string) float32 {
 		t.Helper()
-		tt := ui.NewTester(func() {
+		tt := partTester(t, cacheOnly, func() {
 			cacheOnly.trackList(key, list, trackListOptions{album: true})
 		}, 900, 300)
 		tt.Frame()
@@ -258,13 +258,13 @@ func TestCacheMarkColumnReservation(t *testing.T) {
 	withDL := newTestShellOf(t, func(o *app.Options) { o.DownloadsDir = dlDir })
 	withDL.cacheSnap = snap
 
-	xDone := measureAfter(func() { withDL.downloadMark("m", keptTracks[0], false) })
-	xCached := measureAfter(func() { withDL.downloadMark("m", cached, false) })
-	xUncached := measureAfter(func() { withDL.downloadMark("m", uncached, false) })
+	xDone := measureAfter(withDL, func() { withDL.downloadMark("m", keptTracks[0], false) })
+	xCached := measureAfter(withDL, func() { withDL.downloadMark("m", cached, false) })
+	xUncached := measureAfter(withDL, func() { withDL.downloadMark("m", uncached, false) })
 	if xDone <= baseline || xCached != xDone || xUncached != xDone {
 		t.Errorf("download column misaligned: baseline=%v done=%v cached=%v uncached=%v", baseline, xDone, xCached, xUncached)
 	}
-	if x := measureAfter(func() { withDL.downloadMarkInline("m", uncached, false) }); x != baseline {
+	if x := measureAfter(withDL, func() { withDL.downloadMarkInline("m", uncached, false) }); x != baseline {
 		t.Errorf("inline mark reserved width for uncached row: after.X=%v, baseline=%v", x, baseline)
 	}
 }
@@ -279,7 +279,7 @@ func TestCacheMarkNoWritingRingAndVariants(t *testing.T) {
 	trG := testTrack("yt:ggggggggggg", "Black Milk", "Massive Attack", "Mezzanine", media.SourceYouTube)
 
 	render := func(tr media.Track, inline bool) []string {
-		tt := ui.NewTester(func() {
+		tt := partTester(t, s, func() {
 			if inline {
 				s.downloadMarkInline("mark", tr, false)
 			} else {

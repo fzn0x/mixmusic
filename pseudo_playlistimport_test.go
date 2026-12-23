@@ -68,11 +68,11 @@ func TestPseudoLocalePlaylistImport(t *testing.T) {
 	until(t, s, tt, "the review", func() bool { return s.importsOf().Status().Step == app.ImportReview })
 	tt.Frame()
 	checkPseudo(t, "The review", tt.Texts(), names...)
-	s.openImportReplace(0, 2, "Nobody Known - Salt Wind", s.imports.lists[0].Rows[2])
-	until(t, s, tt, "the search", func() bool { return !s.imports.replace.searching })
+	s.openImportReplace(importPlace{0, 2}, "Nobody Known - Salt Wind", s.importsOf().Lists()[0].Rows[2])
+	until(t, s, tt, "the search", func() bool { return !s.replaceSubject().Peek().found.Peek().searching })
 	tt.Frame()
 	checkPseudo(t, "The dialog that replaces a song", tt.Texts(), names...)
-	s.imports.replace.open = false
+	s.replaceSubject().Set(nil)
 	s.importsOf().Cancel()
 
 	empty := filepath.Join(dir, "empty.m3u8")

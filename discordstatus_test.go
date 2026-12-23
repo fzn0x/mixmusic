@@ -15,7 +15,7 @@ import (
 func discordSwitch(t *testing.T, s *shell, tt *ui.Tester, label string) {
 	t.Helper()
 	click(t, s, tt, label)
-	s.drain()
+	drain(s)
 	tt.Frame()
 }
 
@@ -108,8 +108,8 @@ func discordPicked(t *testing.T, s *shell, tt *ui.Tester, label, option string) 
 	if !ok {
 		t.Fatalf("no select %q: %q", label, tt.Texts())
 	}
-	tt.ClickAt(pop.Bounds.X+pop.Bounds.W/2, pop.Bounds.Y+pop.Bounds.H/2)
-	s.drain()
+	tt.ClickAt(pt(pop.Bounds.X+pop.Bounds.W/2, pop.Bounds.Y+pop.Bounds.H/2))
+	drain(s)
 	tt.Frame()
 	click(t, s, tt, option)
 }
@@ -189,7 +189,7 @@ func TestDiscordStatusLines(t *testing.T) {
 		t.Errorf("the line was saved as it was typed: %q", got)
 	}
 	tt.Key(0, ui.KeyEnter)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got := s.svc.Preferences.Get().DiscordFirstLine; got != "{artist} · {title} {year}" {
 		t.Errorf("Enter saved the line %q", got)
@@ -246,7 +246,7 @@ func TestDiscordStatusName(t *testing.T) {
 		t.Errorf("Listening to was saved as it was typed: %q", got)
 	}
 	tt.Key(0, ui.KeyEnter)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got := s.svc.Preferences.Get().DiscordName; got != "{artist} · {title} {year}" {
 		t.Errorf("Enter saved Listening to %q", got)

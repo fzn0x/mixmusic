@@ -116,7 +116,7 @@ func TestDesktopNewEpisodesSwitch(t *testing.T) {
 	}
 	focusOnRole(t, tt, ui.RoleSwitch, "New episodes")
 	tt.Key(0, ui.KeySpace)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if s.svc.Preferences.Get().NewEpisodeNotices {
 		t.Error("the switch doesn't turn New episodes off")

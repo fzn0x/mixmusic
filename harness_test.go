@@ -1,0 +1,153 @@
+package main
+
+import (
+	"testing"
+	"time"
+
+	"github.com/egoist/mygo/ui"
+
+	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
+)
+
+// strictUI fails the tests whose views read a signal outside a binding,
+// which never follows it, or write one while a view is made. Off, they log
+// where.
+const strictUI = false
+
+// shownOf holds the Testers open of each shell, which drain runs the frames
+// of. Only the tests' goroutine, the main thread, reads or changes it.
+var shownOf = map[*shell][]*ui.Tester{}
+
+// newTester makes a window of a size that shows view, of the shell s or of
+// none (nil), and closes it as the test ends. Its clock starts now, and
+// moves with its frames alone.
+func newTester(t testing.TB, s *shell, view func(), w, h float32) *ui.Tester {
+	t.Helper()
+	if s != nil {
+		s.drain()
+		s.readNow()
+	}
+	tt := ui.NewTesterWith(view, w, h, ui.TesterOptions{Now: time.Now()})
+	if s != nil {
+		shownOf[s] = append(shownOf[s], tt)
+	}
+	t.Cleanup(func() {
+		if s != nil {
+			delete(shownOf, s)
+		}
+		tt.Close()
+		for _, found := range []struct {
+			what string
+			at   []string
+		}{
+			{"reads a signal outside a binding", tt.Untracked()},
+			{"follows nothing", tt.StaticEffects()},
+			{"writes a signal while a view is made", tt.OwnedWrites()},
+		} {
+			for _, at := range found.at {
+				if strictUI {
+					t.Errorf("%s %s", at, found.what)
+				} else {
+					t.Logf("%s %s", at, found.what)
+				}
+			}
+		}
+	})
+	return tt
+}
+
+// partTester is newTester of a part of the shell's window, which view
+// makes: it has what the window's view gives its parts, the context, the
+// theme and the player's memos, and is made again as the look changes.
+func partTester(t testing.TB, s *shell, view func(), w, h float32) *ui.Tester {
+	t.Helper()
+	return newTester(t, s, func() {
+		s.setCtx(ui.Current())
+		ui.OnCleanup(func() { s.setCtx(nil) })
+		s.mount()
+		ui.DynamicOn(s.layout.Get, func(int) { view() })
+	}, w, h)
+}
+
+// drain runs what the shell was given to run on the main thread, by the
+// player, the app and what it fetched, and shows it in its windows.
+func drain(s *shell) {
+	s.drain()
+	for _, tt := range shownOf[s] {
+		tt.Frame()
+	}
+}
+
+// readNow reads what the player, the downloads and the cache hold now, as
+// what follows them does once they tell of a change.
+func (s *shell) readNow() {
+	s.playChanged()
+	s.keptChanged()
+	s.cacheChanged()
+}
+
+// followAll has the shell follow the player and the app as its window does
+// (follow), but the settings, which the tests change themselves (setPref).
+func (s *shell) followAll(t testing.TB) {
+	for _, stop := range []func(){
+		s.followPlayer(),
+		s.followLyricsTiming(),
+		s.followLyricsPicks(),
+		s.svc.Downloads.Watch(func() { s.update(s.keptChanged) }),
+		s.svc.System.WatchCache(func() { s.update(s.cacheChanged) }),
+		s.svc.LocalFiles.Watch(func() { s.update(s.localChanged) }),
+		s.a.OnIdentify(func() { s.update(s.identifyChanged) }),
+	} {
+		t.Cleanup(stop)
+	}
+}
+
+// setPref changes the shell's settings by f, as a page's handlers do
+// before they save them. Tests change them by it alone, as the window
+// follows them by a signal.
+func (s *shell) setPref(f func(st *settings.Settings)) {
+	f(&s.set)
+	s.prefs.Set(s.set.Clean())
+	s.touch()
+}
+
+// setPlay shows the player at st, and editPlay at its state as f changes
+// it, alike.
+func (s *shell) setPlay(st player.State) {
+	s.st = st
+	s.play.Set(st)
+	s.pos.Set(st.Position)
+}
+
+func (s *shell) editPlay(f func(st *player.State)) {
+	st := s.st
+	f(&st)
+	s.setPlay(st)
+}
+
+// pt is the point at x and y of a window.
+func pt(x, y float32) ui.Point { return ui.Point{X: x, Y: y} }
+
+// clickWith clicks what shows or is labeled label holding mods, as a
+// Shift-click.
+func clickWith(tt *ui.Tester, mods ui.Modifiers, label string) error {
+	tt.HoldModifiers(mods)
+	defer tt.HoldModifiers(0)
+	return tt.Click(label)
+}
+
+// typeKey presses key as a keyboard types it: the key goes down, its text
+// comes, and the key goes up.
+func typeKey(tt *ui.Tester, mods ui.Modifiers, key ui.Key, text string) {
+	tt.KeyPress(mods, key)
+	tt.Type(text)
+	tt.KeyRelease(mods, key)
+}
+
+// setOffer has the window offer the new version r, or none (nil).
+func (s *shell) setOffer(r *app.Release) {
+	s.offer = r
+	s.offering.Set(r)
+}

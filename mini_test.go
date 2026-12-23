@@ -11,7 +11,7 @@ import (
 
 func TestMini(t *testing.T) {
 	s := newTestShell(t)
-	tt := ui.NewTester(s.miniView, 420, 132)
+	tt := newTester(t, s, s.miniView, 420, 132)
 	tt.Frame()
 	if !tt.HasText("nothing playing") {
 		t.Errorf("the idle mini player shows %q", tt.Texts())
@@ -42,7 +42,7 @@ func TestMini(t *testing.T) {
 			t.Fatal("the like button didn't like the track")
 		}
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	// Found, not clicked: a click would unlike the track in the background,
 	// writing to the test's folder as it goes.
@@ -53,9 +53,9 @@ func TestMini(t *testing.T) {
 
 func TestOpen(t *testing.T) {
 	s := newTestShell(t)
-	s.panel = ""
+	s.panel.Set("")
 	s.open("/lyrics")
-	if s.panel != "lyrics" {
+	if s.panel.Peek() != "lyrics" {
 		t.Errorf("mixmusic://lyrics shows the panel %q", s.panel)
 	}
 	s.open("/album/al-1?from=link")

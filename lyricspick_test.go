@@ -115,7 +115,7 @@ func chooseSource(t *testing.T, s *shell, tt *ui.Tester, label string) {
 	if err := tt.ChooseMenuItem(label); err != nil {
 		t.Fatalf("choosing %q of %q: %v", label, tt.Menu(), err)
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 }
 
@@ -127,8 +127,8 @@ func pressButton(t *testing.T, s *shell, tt *ui.Tester, name string) {
 	if !ok {
 		t.Fatalf("no button %q: %q", name, tt.Texts())
 	}
-	tt.ClickAt(a.Bounds.X+a.Bounds.W/2, a.Bounds.Y+a.Bounds.H/2)
-	s.drain()
+	tt.ClickAt(pt(a.Bounds.X+a.Bounds.W/2, a.Bounds.Y+a.Bounds.H/2))
+	drain(s)
 	tt.Frame()
 }
 
@@ -281,7 +281,7 @@ func TestLyricsPickedElsewhere(t *testing.T) {
 	if err := s.svc.Catalog.PickLyrics(testTracks[0], app.LyricsPick{Source: "lrclib"}, nil); err != nil {
 		t.Fatal(err)
 	}
-	other.drain()
+	drain(other)
 	for _, key := range []string{"lyrics:" + id, "lyrics-translation:" + id + ":en", romajiKey(testTracks[0])} {
 		if _, ok := other.loads[key]; ok {
 			t.Errorf("the other window keeps %s", key)

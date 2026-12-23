@@ -31,7 +31,7 @@ func TestLibrefmForm(t *testing.T) {
 	keys, secrets := strings.Count(got, "API key"), strings.Count(got, "Shared secret")
 
 	s.librefm.other = true
-	s.librefmDraft(librefmAddressKey).text = " HTTP://192.168.1.20:8080/2.0/"
+	s.librefmDraft(librefmAddressKey).text.Set(" HTTP://192.168.1.20:8080/2.0/")
 	got = texts()
 	for _, want := range []string{"Address", "travel to the server unencrypted", "connect to 192.168.1.20:8080"} {
 		if !strings.Contains(got, want) {

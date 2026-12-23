@@ -157,7 +157,7 @@ func TestPaletteOpensLinks(t *testing.T) {
 			t.Fatalf("for %s, the palette shows %q", link, tt.Texts())
 		}
 		tt.Key(0, ui.KeyEnter)
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if got := s.router.Location(); got != want.path {
 			t.Errorf("%s went to %q, want %q", link, got, want.path)
@@ -230,7 +230,7 @@ func waitLink(t *testing.T, s *shell, link string) {
 	t.Helper()
 	l, _ := media.ParseLink(link)
 	for deadline := time.Now().Add(5 * time.Second); ; {
-		s.drain()
+		drain(s)
 		if res, ok := s.loads["link:"+l.URL()].(*loaded[app.Linked]); ok && res.done {
 			return
 		}
@@ -260,13 +260,14 @@ func TestPseudoLocaleLinks(t *testing.T) {
 	}
 	checkPseudo(t, "A radio link's suggestion", tt.Texts(), "Glass Harbor", "North Pier", link)
 
-	s.paletteOpen = true
-	s.paletteQuery = link
+	s.paletteOpen.Set(true)
+	tt.Frame()
+	tt.Type(link)
 	tt.Frame()
 	if !tt.HasText(xa.CmdOpenLink()) {
 		t.Errorf("the palette doesn't offer to open the link: %q", tt.Texts())
 	}
-	s.paletteOpen = false
+	s.paletteOpen.Set(false)
 	tt.Frame()
 
 	pasteInSearch(t, s, tt, failing)

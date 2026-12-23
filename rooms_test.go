@@ -72,7 +72,7 @@ func TestRoomJoinFromDevicesMenu(t *testing.T) {
 	if err := lt.ChooseMenuItem("Desk's room"); err != nil {
 		t.Fatal(err)
 	}
-	lap.drain()
+	drain(lap)
 	lt.Frame()
 	lt.Advance(time.Second)
 	if got, want := lap.router.Path(), roomPath(f.ID); got != want {
@@ -80,7 +80,7 @@ func TestRoomJoinFromDevicesMenu(t *testing.T) {
 	}
 	until(t, lap, lt, "the code asked", func() bool { return lt.HasText("Type the code Desk's room shows, of 6 letters and digits.") })
 	lt.Type(strings.ToLower(hosted.Code))
-	lap.drain()
+	drain(lap)
 	lt.Frame()
 	click(t, lap, lt, "join")
 	untilBoth(t, desk, dt, lap, lt, "the preview", func() bool { return lt.HasText("Desk hosts this room.") })
@@ -156,7 +156,7 @@ func TestRoomPasteInviteLink(t *testing.T) {
 	}
 	click(t, lap, lt, "Invite link")
 	lt.Type(hosted.Link)
-	lap.drain()
+	drain(lap)
 	lt.Frame()
 	click(t, lap, lt, "open the link")
 	untilBoth(t, desk, dt, lap, lt, "the preview", func() bool { return lt.HasText("Desk hosts this room.") })

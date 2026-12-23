@@ -50,15 +50,15 @@ func TestPhoneUpNextSwipeScrolls(t *testing.T) {
 	from, _ := tt.Find("Song 08")
 	over, _ := tt.Find("Song 06")
 	x, y := from.X+from.W/2, from.Y+from.H/2
-	tt.FingerDown(x, y)
+	tt.FingerDown(pt(x, y))
 	for range 8 {
 		tt.Advance(100 * time.Millisecond)
 	}
 	for i := float32(1); i <= 10; i++ {
-		tt.FingerMove(x, y+(over.Y-from.Y)*i/10)
+		tt.FingerMove(pt(x, y+(over.Y-from.Y)*i/10))
 		tt.Advance(16 * time.Millisecond)
 	}
-	tt.FingerUp(x, y+(over.Y-from.Y))
+	tt.FingerUp(pt(x, y+(over.Y-from.Y)))
 	settle(tt)
 	moved := func() bool {
 		got := queueTitlesOf(s)
@@ -69,7 +69,7 @@ func TestPhoneUpNextSwipeScrolls(t *testing.T) {
 			t.Fatalf("an entry held, then dragged over Song 06, left the queue as %q", queueTitlesOf(s))
 		}
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 
 	// A swipe from an entry's title scrolls, and moves no entry.
@@ -80,7 +80,7 @@ func TestPhoneUpNextSwipeScrolls(t *testing.T) {
 	}
 	x, y = at.X+at.W/2, at.Y+at.H/2
 	fingerSwipe(tt, x, y, x, y-300)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got := queueTitlesOf(s); !slices.Equal(got, before) {
 		t.Fatalf("a swipe moved an entry: %q", got)

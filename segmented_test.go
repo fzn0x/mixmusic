@@ -58,7 +58,7 @@ func TestSegmentLabelsWhole(t *testing.T) {
 		t.Fatalf("no segment best: %q", tt.Texts())
 	}
 	inSegment := ink(tt.Image(), r)
-	whole := ui.NewTester(func() {
+	whole := partTester(t, s, func() {
 		c := ui.Current()
 		c.SetTheme(&k.theme)
 		ui.Row().Style(style.Padding(20)).Children(func() {

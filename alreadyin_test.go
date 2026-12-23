@@ -52,7 +52,7 @@ func addsFor(t *testing.T, f *fakeAdds) {
 func toasted(t *testing.T, s *shell, tt *ui.Tester, text string) bool {
 	t.Helper()
 	for deadline := time.Now().Add(5 * time.Second); time.Now().Before(deadline); time.Sleep(time.Millisecond) {
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if tt.HasText(text) {
 			return true

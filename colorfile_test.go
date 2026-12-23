@@ -401,7 +401,7 @@ func TestChooseColorFile(t *testing.T) {
 	}
 	for deadline := time.Now().Add(5 * time.Second); s.svc.Preferences.Get().ColorFile != path && time.Now().Before(deadline); {
 		time.Sleep(5 * time.Millisecond)
-		s.drain()
+		drain(s)
 	}
 	if got := s.svc.Preferences.Get().ColorFile; got != path {
 		t.Errorf("the colour file chosen is %q", got)

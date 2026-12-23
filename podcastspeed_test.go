@@ -24,8 +24,8 @@ func TestPodcastSpeedSettings(t *testing.T) {
 	if !tt.HasText("Tracks and episodes Spotify plays, in MixMusic or on Spotify Connect, keep their own speed.") {
 		t.Errorf("the settings don't tell that Spotify's episodes keep their speed: %q", tt.Texts())
 	}
-	tt.ClickAt(r.X+r.W-1, r.Y+r.H/2)
-	s.drain()
+	tt.ClickAt(pt(r.X+r.W-1, r.Y+r.H/2))
+	drain(s)
 	tt.Frame()
 	if got := s.svc.Preferences.Get(); got.PodcastSpeed != 3 || got.SongSpeed != 1 {
 		t.Errorf("the podcasts' slider keeps podcasts at %v and songs at %v", got.PodcastSpeed, got.SongSpeed)

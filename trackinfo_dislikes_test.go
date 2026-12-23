@@ -62,7 +62,7 @@ func TestTrackInfoDislikesLeftOut(t *testing.T) {
 		tt := tester(t, s)
 		s.showTrackInfo(media.Track{ID: "yt:dQw4w9WgXcQ", Source: media.SourceYouTube, Title: "Teardrop"})
 		until(t, s, tt, "the dialog", func() bool { return tt.HasText("Opus in WebM") && asked.Load() > 0 })
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if tt.HasText("Dislikes") || tt.HasText("an estimate") || !tt.HasText("Opus in WebM") {
 			t.Errorf("%s: the dialog shows %q", name, tt.Texts())
@@ -93,7 +93,7 @@ func TestDislikesSwitch(t *testing.T) {
 	}
 	for _, want := range []bool{true, false} {
 		tt.Key(0, ui.KeySpace)
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if got := s.svc.Preferences.Get().ShowDislikes; got != want {
 			t.Errorf("the switch left the estimates %v, not %v", got, want)

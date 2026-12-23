@@ -102,7 +102,7 @@ func TestFollowArtistSignedOut(t *testing.T) {
 	if err := tt.ChooseMenuItem("Unfollow"); err != nil {
 		t.Fatal(err)
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if s.svc.Collection.FollowsArtist(testArtist.ID) || !headSays(tt, "follow") || headSays(tt, "following") {
 		t.Errorf("unfollowed from the menu: %q", tt.Texts())
@@ -113,7 +113,7 @@ func TestFollowArtistSignedOut(t *testing.T) {
 	if err := tt.ChooseMenuItem("Follow"); err != nil {
 		t.Fatal(err)
 	}
-	s.drain()
+	drain(s)
 	show(s, tt, "/library/artists")
 	if !showsText(tt.Texts(), "Followed in MixMusic") || !tt.HasText("Harbour Lights") {
 		t.Errorf("Library › Artists shows %q", tt.Texts())
@@ -212,7 +212,7 @@ func TestFollowArtistFromTile(t *testing.T) {
 		if err := tt.ChooseMenuItem(want.item); err != nil {
 			t.Fatal(err)
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if follows := s.svc.Collection.FollowsArtist(testArtist.ID); follows != (want.item == "Follow") {
 			t.Errorf("after %s, following is %v", want.item, follows)

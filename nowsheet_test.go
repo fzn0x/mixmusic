@@ -42,12 +42,12 @@ func settle(tt *ui.Tester) {
 
 // fingerSwipe drags a finger from (x0, y0) to (x1, y1) and lets it go.
 func fingerSwipe(tt *ui.Tester, x0, y0, x1, y1 float32) {
-	tt.FingerDown(x0, y0)
+	tt.FingerDown(pt(x0, y0))
 	for i := float32(1); i <= 10; i++ {
-		tt.FingerMove(x0+(x1-x0)*i/10, y0+(y1-y0)*i/10)
+		tt.FingerMove(pt(x0+(x1-x0)*i/10, y0+(y1-y0)*i/10))
 		tt.Advance(16 * time.Millisecond)
 	}
-	tt.FingerUp(x1, y1)
+	tt.FingerUp(pt(x1, y1))
 	settle(tt)
 }
 
@@ -103,15 +103,15 @@ func TestPhoneSheetSeekKeepsTheFinger(t *testing.T) {
 				t.Fatalf("the sheet has no seek bar: %q", tt.Texts())
 			}
 			x, y := bar.X+bar.W/2, bar.Y+bar.H/2
-			tt.FingerDown(x, y)
+			tt.FingerDown(pt(x, y))
 			tt.Advance(hold)
 			for i := float32(1); i <= 8; i++ {
-				tt.FingerMove(x+dir*i*12, y)
+				tt.FingerMove(pt(x+dir*i*12, y))
 				tt.Advance(16 * time.Millisecond)
 			}
 			moved, _ := tt.Find(locales.PlayerSeek())
 			at[dir] = s.seekTo
-			tt.FingerUp(x+dir*96, y)
+			tt.FingerUp(pt(x+dir*96, y))
 			settle(tt)
 			if moved.X != bar.X || s.phone.pages.Page != sheetPlaying {
 				t.Errorf("a drag of %+.0f after %v: the bar went from %v to %v, and the sheet to page %d",
@@ -159,10 +159,10 @@ func TestPhoneSheetSeekBackAndForth(t *testing.T) {
 		midpoint := dur / 2
 		x, y := bar.X+bar.W/2, bar.Y+bar.H/2
 		move := func(px, py float32) {
-			tt.FingerMove(px, py)
+			tt.FingerMove(pt(px, py))
 			tt.Advance(16 * time.Millisecond)
 		}
-		tt.FingerDown(x, y)
+		tt.FingerDown(pt(x, y))
 		for i := float32(1); i <= 4; i++ {
 			move(x+i*20, y+d.dirY*i)
 		}
@@ -201,7 +201,7 @@ func TestPhoneSheetSeekBackAndForth(t *testing.T) {
 			t.Errorf("%dx%d: dragging right again, seeking=%v seekTo=%.1f (mid=%.1f)", d.w, d.h, s.seeking, s.seekTo, midpoint)
 		}
 		want := s.seekTo
-		tt.FingerUp(x+60, y+d.dirY*18)
+		tt.FingerUp(pt(x+60, y+d.dirY*18))
 		settle(tt)
 		sought(s)
 		if !s.phone.sheet {
@@ -231,7 +231,7 @@ func TestPhoneNowPlayingSheetCloses(t *testing.T) {
 	}
 
 	s, tt = sheetShell(t)
-	tt.SetSize(1280, 820)
+	tt.Resize(1280, 820)
 	if s.phone.sheet {
 		t.Error("a window as wide as a computer's kept the sheet")
 	}
@@ -314,14 +314,14 @@ func TestPhoneLyricsStayWhereScrolled(t *testing.T) {
 	}
 	// A finger scrolls ahead, then rests as its user reads.
 	x, y := float32(196), float32(700)
-	tt.FingerDown(x, y)
+	tt.FingerDown(pt(x, y))
 	for i := 1; i <= 10; i++ {
-		tt.FingerMove(x, y-float32(i)*30)
+		tt.FingerMove(pt(x, y-float32(i)*30))
 		tt.Advance(16 * time.Millisecond)
 	}
 	// Still as it lifts, so that it flings nothing on.
 	tt.Advance(300 * time.Millisecond)
-	tt.FingerUp(x, y-300)
+	tt.FingerUp(pt(x, y-300))
 	read, ok := tt.Find("Line number 20")
 	if !ok {
 		t.Fatalf("the finger didn't scroll to line 20: %q", tt.Texts())
@@ -428,7 +428,7 @@ func TestPhoneSheetConnectDevices(t *testing.T) {
 		t.Fatal(err)
 	}
 	s.refresh()
-	s.drain()
+	drain(s)
 	tt.Frame()
 	label := locales.PlayerDevices()
 	if _, ok := tt.Find(label); ok {
@@ -441,7 +441,7 @@ func TestPhoneSheetConnectDevices(t *testing.T) {
 		t.Fatal(err)
 	}
 	s.refresh()
-	s.drain()
+	drain(s)
 	tt.Frame()
 	settle(tt)
 	// What Spotify answers, which the test's closed proxy can't.
@@ -450,8 +450,8 @@ func TestPhoneSheetConnectDevices(t *testing.T) {
 	if !ok {
 		t.Fatalf("no %q: %q", label, tt.Texts())
 	}
-	tt.FingerDown(r.X+r.W/2, r.Y+r.H/2)
-	tt.FingerUp(r.X+r.W/2, r.Y+r.H/2)
+	tt.FingerDown(pt(r.X+r.W/2, r.Y+r.H/2))
+	tt.FingerUp(pt(r.X+r.W/2, r.Y+r.H/2))
 	want := []string{locales.PlayerDeviceDefault(), locales.PlayerDeviceActive("Kitchen speaker")}
 	if got := tt.Menu(); !slices.Equal(got, want) {
 		t.Errorf("menu %q, want %q", got, want)

@@ -122,7 +122,7 @@ func TestHomeAsksPickedForYouOnceReady(t *testing.T) {
 
 	play(affinity.MinPlays - 1)
 	for range 3 {
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 	if n := asked.Load(); n != 1 {

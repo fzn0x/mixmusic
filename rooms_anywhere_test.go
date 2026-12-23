@@ -107,7 +107,7 @@ func TestRoomJoinAtAddress(t *testing.T) {
 	lt.Type(listened())
 	click(t, lap, lt, "Room code")
 	lt.Type(strings.ToLower(hosted.Code))
-	lap.drain()
+	drain(lap)
 	lt.Frame()
 	click(t, lap, lt, "Join at the address")
 	untilBoth(t, desk, dt, lap, lt, "the preview", func() bool { return lt.HasText("Desk hosts this room.") })

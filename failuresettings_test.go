@@ -27,7 +27,7 @@ func TestFailureToastOffersSettings(t *testing.T) {
 		t.Fatalf("the toast %+v", toast)
 	}
 	toast.OnAction()
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got := s.router.Path(); got != "/settings/playback" {
 		t.Errorf("settings opened %q", got)

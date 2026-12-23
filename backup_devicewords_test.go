@@ -127,7 +127,7 @@ func TestUndoDialogSaysTheDevice(t *testing.T) {
 			s := newTestShell(t)
 			tt := testerOf(t, s, 390, 4000)
 			show(s, tt, backupSettingsPath(tc.phone))
-			s.backups.undoing = true
+			s.backups.undoing.Set(true)
 			tt.Frame()
 			body, btn := locales.BackupUndoConfirm(), locales.BackupUndoGo()
 			otherBody, otherBtn := locales.BackupUndoConfirmDevice(), locales.BackupUndoGoDevice()

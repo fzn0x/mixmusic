@@ -11,7 +11,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -142,13 +141,13 @@ func TestCommentsPanel(t *testing.T) {
 	s, tt := commentsShell(t, f, commentsTrack)
 	// Room for the comments' button in a Linux install's wider fonts too,
 	// which have none to spare at 1280 points.
-	tt.SetSize(1600, 820)
+	tt.Resize(1600, 820)
 	outputFrames(s, tt)
 	if asked := f.asks(); len(asked) != 0 {
 		t.Fatalf("asked %q before the comments opened", asked)
 	}
 	click(t, s, tt, locales.CommentsTitle())
-	if s.panel != panelComments || s.set.Panel != panelComments {
+	if s.panel.Peek() != panelComments || s.set.Panel != panelComments {
 		t.Fatalf("the panel is %q, its setting %q", s.panel, s.set.Panel)
 	}
 	until(t, s, tt, "the comments", func() bool { return tt.HasText("Comment number 0") })
@@ -165,10 +164,18 @@ func TestCommentsPanel(t *testing.T) {
 		t.Errorf("asked %q", got)
 	}
 	// Down the list: the next page comes, without the comments it repeats.
-	s.commentsView.list.ScrollTo(19, style.End)
+	var at ui.Point
+	toEnd := func() {
+		r, ok := tt.Find("Comment number 0")
+		if ok {
+			at = pt(r.X, r.Y+r.H/2)
+		}
+		tt.Scroll(at, 0, 1e5)
+	}
+	toEnd()
 	until(t, s, tt, "the second page", func() bool { return len(s.commentsView.threads) == 25 })
 	until(t, s, tt, "the third page", func() bool {
-		s.commentsView.list.ScrollToEnd()
+		toEnd()
 		return len(s.commentsView.threads) == 30
 	})
 	ids := map[string]int{}
@@ -180,19 +187,19 @@ func TestCommentsPanel(t *testing.T) {
 	}
 	// The fourth page repeats the third: nothing new ends the list.
 	until(t, s, tt, "the end of the list", func() bool {
-		s.commentsView.list.ScrollToEnd()
+		toEnd()
 		return slices.Contains(f.asks(), "vid1:page4") && !s.commentsView.asking
 	})
 	for range 5 {
-		s.commentsView.list.ScrollToEnd()
-		s.drain()
+		toEnd()
+		drain(s)
 		tt.Frame()
 	}
 	if slices.Contains(f.asks(), "vid1:page5") || s.commentsView.next != "" {
 		t.Errorf("a page of nothing new didn't end the list: asked %q", f.asks())
 	}
 	click(t, s, tt, locales.CommentsTitle())
-	if s.panel != "" {
+	if s.panel.Peek() != "" {
 		t.Errorf("the button left the panel %q", s.panel)
 	}
 }
@@ -285,7 +292,7 @@ func TestCommentsFollowTheTrack(t *testing.T) {
 	// The late page comes, and goes.
 	close(late)
 	time.Sleep(100 * time.Millisecond)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if tt.HasText("Comment number 0") || len(s.commentsView.threads) != 1 {
 		t.Errorf("the late page showed under the next track's: %q", tt.Texts())
@@ -410,11 +417,11 @@ func TestCommentsCommand(t *testing.T) {
 	s, tt := commentsShell(t, f, commentsTrack)
 	runCommand(t, s, tt, "view.comments")
 	until(t, s, tt, "the comments", func() bool { return tt.HasText(locales.CommentsOff()) })
-	if s.panel != panelComments {
+	if s.panel.Peek() != panelComments {
 		t.Fatalf("the command showed %q", s.panel)
 	}
 	runCommand(t, s, tt, "view.comments")
-	if s.panel != "" {
+	if s.panel.Peek() != "" {
 		t.Errorf("the command left %q", s.panel)
 	}
 }
@@ -489,7 +496,7 @@ func TestCommentsButtonGivesWay(t *testing.T) {
 		t.Errorf("the comments show, their button at %v, %v", b, ok)
 	}
 	runCommand(t, s, tt, "view.comments")
-	tt.SetSize(1600, 820)
+	tt.Resize(1600, 820)
 	settleOutput(t, s, tt)
 	outputFrames(s, tt)
 	_, device = tt.Find("Output device: System default")

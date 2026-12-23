@@ -23,7 +23,7 @@ import (
 func typeKeys(s *shell, tt *ui.Tester, text string) {
 	for _, r := range text {
 		tt.Type(string(r))
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 }
@@ -72,7 +72,7 @@ func TestSettingsFind(t *testing.T) {
 	showsOnly(t, tt, "searching crossfade", []string{"sound", "Crossfade"}, []string{"Volume levelling", "Follow the artwork", "Preset"})
 
 	tt.Key(0, ui.KeyEscape)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Advance(time.Second)
 	if got := s.router.Location(); got != "/settings/appearance" {
@@ -193,7 +193,7 @@ func TestSettingsFindKeyboard(t *testing.T) {
 		t.Fatal("Tab doesn't go from the box to the switch found")
 	}
 	tt.Key(0, ui.KeySpace)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if s.svc.Preferences.Get().Normalize == before {
 		t.Error("Space on the switch the search found changed nothing")
@@ -374,7 +374,7 @@ func TestSettingsFindForms(t *testing.T) {
 	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true}
 
 	// The button reads the Client ID's draft, which its row made.
-	s.drafts["client-id"] = &draft{text: "0123456789abcdef0123456789abcdef"}
+	s.drafts["client-id"] = &draft{text: ui.NewSignal("0123456789abcdef0123456789abcdef")}
 	show(s, tt, settingsPath("", "redirect uri"))
 	if !tt.HasText("Client ID") || !tt.HasText("sign in to spotify") {
 		t.Errorf("searching redirect uri shows %q", tt.Texts())
@@ -446,7 +446,7 @@ func TestSettingsFindReveal(t *testing.T) {
 		show(s, tt, settingsPath(from, "tracks kept"))
 		click(t, s, tt, "Show offline cache in playback")
 		tt.Advance(time.Second)
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if got := s.router.Location(); got != "/settings/playback" {
 			t.Errorf("from %s, show in went to %q", from, got)
@@ -519,7 +519,7 @@ func runCommand(t *testing.T, s *shell, tt *ui.Tester, id string) {
 	for _, cmd := range s.commands() {
 		if cmd.id == id {
 			cmd.run()
-			s.drain()
+			drain(s)
 			tt.Frame()
 			tt.Advance(time.Second)
 			return
@@ -544,7 +544,7 @@ func TestPaletteSearchesSettings(t *testing.T) {
 	tt.Key(0, ui.KeyDown)
 	tt.Frame()
 	tt.Key(0, ui.KeyEnter)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Advance(time.Second)
 	if got := s.router.Location(); got != "/settings?q=crossfade" {
@@ -606,7 +606,7 @@ func TestSettingsSearchSliding(t *testing.T) {
 	tt := testerOf(t, s, 1280, 2400)
 	show(s, tt, "/settings")
 	s.navigate("/settings/playback")
-	s.drain()
+	drain(s)
 	tt.Frame()
 	runCommand(t, s, tt, "go.settingsSearch")
 	if !boxFocused(tt) {

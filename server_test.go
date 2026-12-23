@@ -27,7 +27,7 @@ func TestServerForm(t *testing.T) {
 	if strings.Contains(got, "your password travels to the server unencrypted") {
 		t.Error("a warning without a plain http address")
 	}
-	s.listenbrainzDraft(serverAddressKey).text = "http://192.168.1.10:4533"
+	s.listenbrainzDraft(serverAddressKey).text.Set("http://192.168.1.10:4533")
 	if !strings.Contains(texts(), "your password travels to the server unencrypted") {
 		t.Errorf("no warning of plain http: %q", texts())
 	}

@@ -52,7 +52,7 @@ func scrollFrames(b *testing.B, tt *ui.Tester) {
 		if i/60%2 == 1 {
 			dy = -60
 		}
-		tt.Wheel(640, 400, 0, dy)
+		tt.Wheel(pt(640, 400), 0, (dy)/40, false, 0)
 		tt.Advance(16 * time.Millisecond)
 	}
 }
@@ -148,7 +148,7 @@ func TestFarRowsBuildNothing(t *testing.T) {
 	}
 	// Far down: the rows there build, and the first ones no more.
 	for range 40 {
-		tt.Wheel(640, 400, 0, 400)
+		tt.Wheel(pt(640, 400), 0, 10, false, 0)
 		tt.Advance(16 * time.Millisecond)
 	}
 	tt.Advance(time.Second)
@@ -172,7 +172,7 @@ func TestFarRowsBuildNothing(t *testing.T) {
 func settled(t *testing.T, tt *ui.Tester) {
 	t.Helper()
 	tt.Frame()
-	if tt.FramePending() {
+	if tt.FrameRequested() {
 		t.Error("the window, still, asks for frames")
 	}
 }
@@ -188,7 +188,7 @@ func TestFarShelvesBuildNothing(t *testing.T) {
 		t.Fatalf("at the top, the window shows %q", tt.Texts())
 	}
 	for range 40 {
-		tt.Wheel(640, 400, 0, 400)
+		tt.Wheel(pt(640, 400), 0, 10, false, 0)
 		tt.Advance(16 * time.Millisecond)
 	}
 	tt.Advance(time.Second)
@@ -209,7 +209,7 @@ func TestFarTilesBuildNothing(t *testing.T) {
 		t.Fatalf("at the start, the shelf shows %q", tt.Texts())
 	}
 	// Its arrows, under the home's tiles, come into view.
-	tt.Wheel(640, 400, 0, 2000)
+	tt.Wheel(pt(640, 400), 0, 50, false, 0)
 	tt.Advance(time.Second)
 	for range 24 {
 		click(t, s, tt, "Scroll Shelf 0 on")

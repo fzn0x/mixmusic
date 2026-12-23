@@ -235,7 +235,7 @@ func videoShellOf(t *testing.T, track, rec media.Track, before func(s *shell)) (
 		t.Fatal(err)
 	}
 	s.refresh()
-	s.panel = ""
+	s.panel.Set("")
 	page := newFakePage()
 	s.video.view = (*mygo.WebView)(nil)
 	s.video.families = []string{"vp9", "avc1"}
@@ -251,7 +251,7 @@ func videoShellOf(t *testing.T, track, rec media.Track, before func(s *shell)) (
 	s.p.PlayTracks([]media.Track{track}, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing && st.Source != nil })
 	tt := testerOf(t, s, 1600, 1000)
-	s.drain() // the frame's pixels, which the video's size counts in
+	drain(s) // the frame's pixels, which the video's size counts in
 	s.loads[squareVideoKey(s, rec)] = &loaded[app.VideoSource]{done: true, value: *src}
 	show(s, tt, "/now-playing")
 	return s, tt, page, src
@@ -283,7 +283,7 @@ func waitScript(t *testing.T, s *shell, page *fakePage, part string) string {
 				return js
 			}
 		case <-time.After(10 * time.Millisecond):
-			s.drain()
+			drain(s)
 		}
 	}
 	t.Fatalf("the page ran nothing with %q", part)
@@ -311,10 +311,10 @@ func TestNowPlayingVideo(t *testing.T) {
 	}
 	waitScript(t, s, page, "playing: true, active: true")
 	x, y := r.X+r.W/2, r.Y+r.H/2
-	if v := tt.WebViewAt(x, y); v != nil {
+	if v := tt.WebViewAt(pt(x, y)); v != nil {
 		t.Error("the page takes the pointer")
 	}
-	tt.RightClickAt(x, y)
+	tt.RightClickAt(pt(x, y))
 	if !slices.Contains(tt.Menu(), "Add to queue") {
 		t.Errorf("right-clicking the picture opens %q", tt.Menu())
 	}
@@ -394,7 +394,7 @@ func TestNowPlayingVideoOtherDisplay(t *testing.T) {
 	tt.SetScale(2)
 	for range 3 {
 		tt.Frame()
-		s.drain()
+		drain(s)
 	}
 	if _, ok := tt.Find("Music video: " + track.Title); !ok {
 		t.Fatal("the picture gave way to the cover")
@@ -416,7 +416,7 @@ func TestNowPlayingVideoOtherDisplay(t *testing.T) {
 	tt.SetScale(1)
 	for range 3 {
 		tt.Frame()
-		s.drain()
+		drain(s)
 	}
 	if s.video.sent.src != sharp.Src {
 		t.Errorf("back on the first display, the page was told %+v", s.video.sent)
@@ -431,7 +431,7 @@ func TestNowPlayingVideoSettingsFile(t *testing.T) {
 	waitScript(t, s, page, "playing: true, active: true")
 	for _, on := range []bool{false, true} {
 		editSettings(t, s, `{"musicVideos": `+strconv.FormatBool(on)+`, "panel": "none"}`)
-		s.drain()
+		drain(s)
 		s.refresh()
 		tt.Frame()
 		tt.Advance(time.Second)
@@ -477,7 +477,7 @@ func TestNowPlayingVideoOff(t *testing.T) {
 	s.p.Toggle()
 	s.settle(t, func(st player.State) bool { return !st.Playing })
 	for deadline := time.Now().Add(5 * time.Second); !s.video.broken[track.ID]; time.Sleep(10 * time.Millisecond) {
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if time.Now().After(deadline) {
 			t.Fatal("the failure didn't come back")
@@ -598,7 +598,7 @@ func TestPhoneSheetVideo(t *testing.T) {
 	onPhone = true
 	track := musicVideo()
 	s, tt, page, src := videoShell(t, track)
-	tt.SetSize(390, 844)
+	tt.Resize(390, 844)
 	show(s, tt, "/")
 	click(t, s, tt, "Open now playing")
 	if !s.phone.sheet {
@@ -617,10 +617,10 @@ func TestPhoneSheetVideo(t *testing.T) {
 	}
 	waitScript(t, s, page, "playing: true, active: true")
 	x, y := r.X+r.W/2, r.Y+r.H/2
-	if v := tt.WebViewAt(x, y); v != nil {
+	if v := tt.WebViewAt(pt(x, y)); v != nil {
 		t.Error("the page takes the finger")
 	}
-	tt.RightClickAt(x, y)
+	tt.RightClickAt(pt(x, y))
 	if !slices.Contains(tt.Menu(), "Add to queue") {
 		t.Errorf("the picture's menu holds %q", tt.Menu())
 	}

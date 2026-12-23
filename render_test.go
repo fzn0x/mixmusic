@@ -141,21 +141,6 @@ var testTracks = []media.Track{
 // player plays nothing, and whose pages show what the test gives them.
 func newTestShell(t testing.TB) *shell { return newTestShellOf(t, nil) }
 
-// setPref changes the shell's settings by f, as a page's handlers do
-// before they save them. Tests change them by it alone: in MyGo 1.0 the
-// window reads them from a signal, which it then sets.
-func (s *shell) setPref(f func(st *settings.Settings)) { f(&s.set) }
-
-// setPlay shows the player at st, and editPlay at its state as f changes
-// it, alike.
-func (s *shell) setPlay(st player.State) { s.st = st }
-
-func (s *shell) editPlay(f func(st *player.State)) {
-	st := s.st
-	f(&st)
-	s.setPlay(st)
-}
-
 // newTestShellOf is newTestShell of an app whose options set changes.
 func newTestShellOf(t testing.TB, set func(o *app.Options)) *shell {
 	t.Helper()
@@ -222,6 +207,7 @@ func newTestShellWith(t testing.TB, set func(o *app.Options), svc func(a *app.Ap
 	for _, tr := range testTracks {
 		s.loads["related-"+tr.ID] = &loaded[[]media.Shelf]{done: true}
 	}
+	s.followAll(t)
 	return s
 }
 
@@ -230,8 +216,10 @@ func newTestShellWith(t testing.TB, set func(o *app.Options), svc func(a *app.Ap
 func (s *shell) settle(t *testing.T, ok func(player.State) bool) {
 	t.Helper()
 	for deadline := time.Now().Add(5 * time.Second); ; {
-		s.drain()
+		drain(s)
 		if ok == nil || ok(s.p.State()) {
+			// What the player told of it may be on its way still.
+			s.readNow()
 			return
 		}
 		if time.Now().After(deadline) {
@@ -244,7 +232,7 @@ func (s *shell) settle(t *testing.T, ok func(player.State) bool) {
 // renderTo draws the window as tt shows it, once what it does settled.
 func renderTo(t *testing.T, s *shell, tt *ui.Tester, dir, name string) {
 	t.Helper()
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Advance(2 * time.Second)
 	img := tt.Image()
@@ -291,7 +279,7 @@ func TestRender(t *testing.T) {
 	if err := s.svc.Collection.RecordPlay(testTracks[0]); err != nil {
 		t.Fatal(err)
 	}
-	tt := ui.NewTester(s.view, 1280, 820)
+	tt := newTester(t, s, s.view, 1280, 820)
 	renderTo(t, s, tt, dir, "home-idle")
 
 	s.p.PlayTracks(testTracks, 1)
@@ -302,7 +290,7 @@ func TestRender(t *testing.T) {
 	renderTo(t, s, tt, dir, "album")
 
 	s.navigate("/now-playing")
-	s.panel = ""
+	s.panel.Set("")
 	renderTo(t, s, tt, dir, "now-playing")
 
 	// The pages of what the user did: plays and likes, in the app's library.
@@ -331,9 +319,9 @@ func TestRender(t *testing.T) {
 	s.setDisliked(testTracks[3], true)
 	eventually(t, s, "the dislike", func() bool { return s.a.IsDisliked(testTracks[3].ID) })
 	s.navigate("/library/disliked")
-	s.panel = "queue"
+	s.panel.Set("queue")
 	renderTo(t, s, tt, dir, "library-disliked")
-	s.panel = ""
+	s.panel.Set("")
 
 	s.loads["search:midnight"] = &loaded[app.SearchResponse]{done: true, value: app.SearchResponse{
 		YouTube: media.SearchResults{Tracks: testTracks[:3], Albums: []media.Album{album}, Artists: []media.Artist{{ID: "ar-m83", Name: "M83", Source: media.SourceYouTube}}},
@@ -350,14 +338,14 @@ func TestRender(t *testing.T) {
 
 	s.navigate("/settings/playback")
 	renderTo(t, s, tt, dir, "settings-playback")
-	renderTo(t, s, ui.NewTester(s.view, 1280, 1700), dir, "settings-playback-tall")
+	renderTo(t, s, newTester(t, s, s.view, 1280, 1700), dir, "settings-playback-tall")
 	s.navigate("/settings/appearance")
 	renderTo(t, s, tt, dir, "settings-appearance")
 	s.navigate("/settings/accounts")
 	renderTo(t, s, tt, dir, "settings-accounts")
 	s.navigate("/settings/plugins")
 	renderTo(t, s, tt, dir, "settings-plugins")
-	tall := ui.NewTester(s.view, 1280, 1500)
+	tall := newTester(t, s, s.view, 1280, 1500)
 	s.navigate("/settings/appearance")
 	renderTo(t, s, tall, dir, "settings-appearance-tall")
 	s.navigate("/settings/desktop")
@@ -373,8 +361,8 @@ func TestRender(t *testing.T) {
 	s.navigate(settingsPath("", "zzzz"))
 	renderTo(t, s, tt, dir, "settings-find-none")
 
-	renderTo(t, s, ui.NewTester(s.miniView, 420, 132), dir, "mini")
-	renderTo(t, s, ui.NewTester(s.miniView, 340, 180), dir, "mini-narrow")
+	renderTo(t, s, newTester(t, s, s.miniView, 420, 132), dir, "mini")
+	renderTo(t, s, newTester(t, s, s.miniView, 340, 180), dir, "mini-narrow")
 }
 
 // TestRenderThemes draws the home page and the mini player in each
@@ -410,11 +398,11 @@ func TestRenderThemes(t *testing.T) {
 			name += "-options"
 		}
 		s.navigate("/")
-		renderTo(t, s, ui.NewTester(s.view, 1280, 820), dir, "theme-"+name)
-		renderTo(t, s, ui.NewTester(s.miniView, 420, 132), dir, "theme-"+name+"-mini")
+		renderTo(t, s, newTester(t, s, s.view, 1280, 820), dir, "theme-"+name)
+		renderTo(t, s, newTester(t, s, s.miniView, 420, 132), dir, "theme-"+name+"-mini")
 		if theme.id == "aurora" {
 			s.navigate("/settings/appearance")
-			renderTo(t, s, ui.NewTester(s.view, 1280, 1700), dir, "theme-aurora-settings")
+			renderTo(t, s, newTester(t, s, s.view, 1280, 1700), dir, "theme-aurora-settings")
 		}
 	}
 }
@@ -452,11 +440,11 @@ func TestRenderColorFiles(t *testing.T) {
 		}
 		s.refresh()
 		s.navigate("/")
-		renderTo(t, s, ui.NewTester(s.view, 1280, 820), dir, "colors-"+c.name)
-		renderTo(t, s, ui.NewTester(s.miniView, 420, 132), dir, "colors-"+c.name+"-mini")
+		renderTo(t, s, newTester(t, s, s.view, 1280, 820), dir, "colors-"+c.name)
+		renderTo(t, s, newTester(t, s, s.miniView, 420, 132), dir, "colors-"+c.name+"-mini")
 		if c.name == "pywal" {
 			s.navigate("/settings/appearance")
-			renderTo(t, s, ui.NewTester(s.view, 1280, 2200), dir, "colors-pywal-settings")
+			renderTo(t, s, newTester(t, s, s.view, 1280, 2200), dir, "colors-pywal-settings")
 		}
 	}
 }
@@ -486,7 +474,7 @@ func TestRenderDialogs(t *testing.T) {
 		scale float64
 	}{{"", 1280, 820, 1}, {"-short", 911, 425, 1.3}, {"-shorter", 640, 360, 1.3}} {
 		s := shell("mix", size.scale)
-		s.offer = &offer
+		s.setOffer(&offer)
 		renderTo(t, s, testerOf(t, s, size.w, size.h), dir, "dialog-offer"+size.name)
 
 		s = shell("mix", size.scale)
@@ -503,12 +491,12 @@ func TestRenderDialogs(t *testing.T) {
 
 		s = shell("mix", size.scale)
 		tt := testerOf(t, s, size.w, size.h)
-		s.paletteOpen = true
+		s.paletteOpen.Set(true)
 		renderTo(t, s, tt, dir, "dialog-palette"+size.name)
 	}
 	for _, theme := range []string{"aurora", "glasshouse", "mochi"} {
 		s := shell(theme, 1)
-		s.offer = &offer
+		s.setOffer(&offer)
 		renderTo(t, s, testerOf(t, s, 1280, 820), dir, "dialog-offer-"+theme)
 	}
 }

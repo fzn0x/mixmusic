@@ -68,7 +68,7 @@ func TestTabletLayoutFollowsWidth(t *testing.T) {
 	s, tt := tabletShell(t, 390, 844)
 	upNext := s.lk.words(locales.PanelUpNext())
 	for _, c := range testTablets {
-		tt.SetSize(c.w, c.h)
+		tt.Resize(float32(c.w), float32(c.h))
 		show(s, tt, "/library")
 		layout := computerLayout
 		switch {
@@ -129,7 +129,7 @@ func TestTabletPanelsAsSheets(t *testing.T) {
 	if _, ok := tt.Find(locales.PanelClose(locales.NowPlayingTitle())); !ok {
 		t.Errorf("the sheet doesn't show: %q", tt.Texts())
 	}
-	if s.set.Panel != panelLyrics || s.panel != panelLyrics {
+	if s.set.Panel != panelLyrics || s.panel.Peek() != panelLyrics {
 		t.Errorf("the side panel chosen became %q, %q", s.set.Panel, s.panel)
 	}
 	if !s.panelOpen(panelQueue) || s.panelOpen(panelLyrics) {
@@ -153,12 +153,12 @@ func TestTabletPanelsAsSheets(t *testing.T) {
 	}
 
 	// Turned to landscape, as the sheet showed the queue.
-	tt.SetSize(1180, 820)
+	tt.Resize(1180, 820)
 	show(s, tt, "/library")
-	if _, ok := tt.Find(upNext); s.phone.sheet || s.panel != panelQueue || !ok {
+	if _, ok := tt.Find(upNext); s.phone.sheet || s.panel.Peek() != panelQueue || !ok {
 		t.Errorf("widened: sheet %v, side panel %q, shows the queue %v", s.phone.sheet, s.panel, ok)
 	}
-	tt.SetSize(820, 1180)
+	tt.Resize(820, 1180)
 	show(s, tt, "/library")
 	if _, ok := tt.Find(upNext); s.phone.sheet || ok || s.set.Panel != panelQueue {
 		t.Errorf("narrowed: sheet %v, shows the queue %v, side panel chosen %q", s.phone.sheet, ok, s.set.Panel)
@@ -207,7 +207,7 @@ func TestTabletTurnKeepsPlace(t *testing.T) {
 	p := longPlaylist(s, "PLturn", "Turned", 80)
 	show(s, tt, playlistPath(p.ID))
 	row := func(i int) string { return fmt.Sprintf("%s %d", testTracks[i%len(testTracks)].Title, i) }
-	tt.Wheel(400, 600, 0, 2400)
+	tt.Wheel(pt(400, 600), 0, 60, false, 0)
 	settle(tt)
 	seen := -1
 	for i := range 80 {
@@ -220,8 +220,8 @@ func TestTabletTurnKeepsPlace(t *testing.T) {
 		t.Fatalf("the playlist didn't scroll: row %d in view: %q", seen, tt.Texts())
 	}
 	for _, size := range [][2]int{{1180, 820}, {820, 1180}, {507, 1024}, {820, 1180}} {
-		tt.SetSize(size[0], size[1])
-		s.drain()
+		tt.Resize(float32(size[0]), float32(size[1]))
+		drain(s)
 		tt.Frame()
 		settle(tt)
 		if s.router.Path() != playlistPath(p.ID) {

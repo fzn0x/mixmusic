@@ -54,7 +54,7 @@ func TestLibrarySearchFindsWhatIsKeptWithoutAService(t *testing.T) {
 	}
 	// Nothing matches: a line says so.
 	s.navigate(searchPath("zzz"))
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Advance(time.Second)
 	if !tt.HasText(locales.SearchLibraryNone()) {
@@ -120,7 +120,7 @@ func TestLibrarySearchHoldsPlaylistsByNameUntilRead(t *testing.T) {
 	}
 	for range 50 {
 		time.Sleep(10 * time.Millisecond)
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if tt.HasText(locales.SearchLibraryReadNow()) == false && s.library.readNow == false {
 			break

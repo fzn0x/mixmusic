@@ -49,7 +49,7 @@ func TestRenderMiniPanel(t *testing.T) {
 				}
 				// The progress under the pointer.
 				if r, ok := tt.Find("Seek"); ok && panel == "Queue" {
-					tt.Move(r.X+r.W*0.6, r.Y+r.H/2)
+					tt.MoveTo(pt(r.X+r.W*0.6, r.Y+r.H/2))
 				}
 				renderTo(t, s, tt, dir, "mini-"+theme+"-"+place.name+"-"+strings.ToLower(strings.Fields(panel)[0]))
 			}

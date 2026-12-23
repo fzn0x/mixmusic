@@ -56,7 +56,7 @@ func TestAudioAsAccountRow(t *testing.T) {
 	} {
 		clickRole(t, s, tt, ui.RolePopUpButton, audioAsAccountTitle())
 		click(t, s, tt, c.choice)
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if set := s.svc.Preferences.Get(); set.AudioAsAccount != c.every || set.AudioAsAccountWhenAsked != c.whenAsked {
 			t.Errorf("%s saved audioAsAccount %v, audioAsAccountWhenAsked %v", c.choice, set.AudioAsAccount, set.AudioAsAccountWhenAsked)
@@ -124,7 +124,7 @@ func TestAudioAsAccountOffer(t *testing.T) {
 		default:
 			click(t, s, tt, answer)
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 		set := s.svc.Preferences.Get()
 		if set.AudioAsAccount != (answer == "turn on") || !set.AudioAsAccountOffered {

@@ -28,7 +28,7 @@ func pressNamed(t *testing.T, s *shell, tt *ui.Tester, mods ui.Modifiers, name s
 		t.Fatalf("no button %q: %q", name, tt.Texts())
 	}
 	tt.ClickAtWith(mods, a.Bounds.X+a.Bounds.W/2, a.Bounds.Y+a.Bounds.H/2)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Frame()
 }
@@ -132,7 +132,7 @@ func TestLyricsTimingTyped(t *testing.T) {
 		}
 		tt.Type(text)
 		tt.Key(0, ui.KeyEnter)
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 	click(t, s, tt, locales.LyricsTimingField())
@@ -253,10 +253,10 @@ func TestLyricsTimingNotch(t *testing.T) {
 // the speed, and it adds to the song's own.
 func TestLyricsTimingEverySong(t *testing.T) {
 	s, tt := sungIn(t, "en", lanternLines, 59*time.Second)
-	tt.SetSize(1280, 2400)
+	tt.Resize(1280, 2400)
 	show(s, tt, "/settings/playback")
 	showsAll(t, tt, "Settings › Playback", "Lyrics timing", locales.LyricsTimingDescription())
-	if got := s.drafts["lyrics-offset-ms"].text; got != "as timed" {
+	if got := s.drafts["lyrics-offset-ms"].text; got.Peek() != "as timed" {
 		t.Errorf("the field shows %q at first", got)
 	}
 	click(t, s, tt, locales.LyricsTimingEveryField())
@@ -265,7 +265,7 @@ func TestLyricsTimingEverySong(t *testing.T) {
 	tt.Key(0, ui.KeyBackspace)
 	tt.Type("-15000")
 	tt.Key(0, ui.KeyEnter)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Frame()
 	if got := s.svc.Preferences.Get().LyricsOffset; got != -15000 {
@@ -325,7 +325,7 @@ func TestPseudoLocaleLyricsTiming(t *testing.T) {
 		t.Fatal(err)
 	}
 	s.refresh()
-	tt.SetSize(1280, 2400)
+	tt.Resize(1280, 2400)
 	show(s, tt, "/settings/playback")
 	checkPseudo(t, "Settings › Playback", tt.Texts(), names...)
 	if got := s.drafts["lyrics-offset-ms"].text; !strings.HasPrefix(got, "[") || !strings.Contains(got, "1.2") {
@@ -350,11 +350,11 @@ func TestRenderLyricsTiming(t *testing.T) {
 		}
 		s.refresh()
 		name := string(layout) + "-lyrics-timing-"
-		tt.SetSize(1000, 700)
+		tt.Resize(1000, 700)
 		renderTo(t, s, tt, dir, name+"panel")
 		s.svc.Catalog.SetLyricsOffset(testTracks[0], shownLyrics(s), 350*time.Millisecond)
 		renderTo(t, s, tt, dir, name+"panel-moved")
-		tt.SetSize(1280, 900)
+		tt.Resize(1280, 900)
 		show(s, tt, "/now-playing")
 		renderTo(t, s, tt, dir, name+"page")
 		st = s.svc.Preferences.Get()

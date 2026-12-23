@@ -83,7 +83,7 @@ func TestPodcastPage(t *testing.T) {
 			t.Fatal("not followed")
 		}
 		time.Sleep(5 * time.Millisecond)
-		s.drain()
+		drain(s)
 	}
 	if p := s.svc.Collection.Podcasts(); len(p) != 1 || len(p[0].Episodes) != 0 {
 		t.Errorf("follows %+v", p)
@@ -199,7 +199,7 @@ func TestEpisodeMenu(t *testing.T) {
 	if err := tt.ChooseMenuItem("Mark as played"); err != nil {
 		t.Fatal(err)
 	}
-	s.drain()
+	drain(s)
 	if pos, ok := s.svc.Collection.Position("yt:ep1"); !ok || !pos.Played {
 		t.Errorf("ep1 = %+v, %v", pos, ok)
 	}
@@ -229,7 +229,7 @@ func TestPodcastSearch(t *testing.T) {
 	if err := tt.Click("Night Science"); err != nil {
 		t.Fatal(err)
 	}
-	s.drain()
+	drain(s)
 	if s.router.Path() != podcastPath(testShow.ID) {
 		t.Errorf("opened %s", s.router.Path())
 	}

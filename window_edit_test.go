@@ -86,13 +86,13 @@ func TestArrangeEditorKeys(t *testing.T) {
 	openArrangeEditor(t, s, tt)
 	row := locales.HomeEditRowLabel(locales.EpisodeLyrics(), locales.ArrangePlayerBar())
 	click(t, s, tt, row)
-	if info, _ := tt.Access(row); !info.Focused {
+	if info, _ := tt.AccessNamed(row); !info.Focused {
 		t.Fatal("a click doesn't give the row the focus")
 	}
 	total := len(s.barParts()) - 2
 	tt.Announcements()
 	tt.Key(ui.Alt, ui.KeyDown)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Frame()
 	if got, want := barKept(s), []string{"surround", "audio", "queue", "lyrics", "comments", "cast", "devices", "speed", "sleep", "output", "volume", "mini", "like", "dislike"}; !slices.Equal(got, want) {
@@ -101,7 +101,7 @@ func TestArrangeEditorKeys(t *testing.T) {
 	if got, want := tt.Announcements(), locales.ArrangeMoved(locales.EpisodeLyrics(), 4, total); !slices.Contains(got, want) {
 		t.Errorf("the move is read out as %q, want %q", got, want)
 	}
-	if info, _ := tt.Access(row); !info.Focused {
+	if info, _ := tt.AccessNamed(row); !info.Focused {
 		t.Error("the focus didn't follow the button down")
 	}
 	show(s, tt, "/stats")
@@ -109,7 +109,7 @@ func TestArrangeEditorKeys(t *testing.T) {
 	show(s, tt, "/settings/appearance")
 	click(t, s, tt, row)
 	tt.Key(ui.Alt, ui.KeyUp)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Frame()
 	if got := barKept(s); len(got) != 0 {
@@ -136,7 +136,7 @@ func TestArrangeEditorResets(t *testing.T) {
 	if got := tt.Announcements(); !slices.Contains(got, locales.ArrangeResetDone(locales.ArrangePlayerBar())) {
 		t.Errorf("the reset is read out as %q", got)
 	}
-	if info, ok := tt.Access(locales.ArrangeResetBar()); ok && !info.Disabled {
+	if info, ok := tt.AccessNamed(locales.ArrangeResetBar()); ok && !info.Disabled {
 		t.Error("Reset is on while the bar is as it comes")
 	}
 }
@@ -176,8 +176,8 @@ func TestArrangeSwitch(t *testing.T) {
 	if !ok {
 		t.Fatalf("no switch %q: %q", locales.ArrangeSwap(), tt.Texts())
 	}
-	tt.ClickAt(sw.Bounds.X+sw.Bounds.W/2, sw.Bounds.Y+sw.Bounds.H/2)
-	s.drain()
+	tt.ClickAt(pt(sw.Bounds.X+sw.Bounds.W/2, sw.Bounds.Y+sw.Bounds.H/2))
+	drain(s)
 	tt.Frame()
 	if !s.svc.Preferences.Get().SwapSides {
 		t.Fatal("the switch didn't swap the sides")
@@ -194,7 +194,7 @@ func TestArrangeSwitch(t *testing.T) {
 		t.Error("the command didn't swap the sides back")
 	}
 	ids["view.arrange"]()
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got := s.router.Path(); got != "/settings/appearance" {
 		t.Errorf("the command opens %q", got)
@@ -222,7 +222,7 @@ func TestArrangeMenus(t *testing.T) {
 		if err := tt.ChooseMenuItem(locales.ArrangeMenu()); err != nil {
 			t.Fatal(err)
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if got := s.router.Path(); got != "/settings/appearance" {
 			t.Errorf("%s: Arrange… opens %q", c.name, got)

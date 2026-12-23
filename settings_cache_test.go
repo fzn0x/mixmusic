@@ -61,7 +61,7 @@ func TestCacheUnlimitedAndCustomUI(t *testing.T) {
 	clickRole(t, s, tt, ui.RoleTextField, "Custom cache size")
 	tt.Type("2.5 GB")
 	tt.Key(0, ui.KeyEnter)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got := s.svc.Preferences.Get().CacheSizeMB; got != 2560 {
 		t.Fatalf("after 2.5 GB: CacheSizeMB = %d, want 2560", got)
@@ -74,7 +74,7 @@ func TestCacheUnlimitedAndCustomUI(t *testing.T) {
 	}
 	tt.Type("3000 MB")
 	tt.Key(0, ui.KeyEnter)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got := s.svc.Preferences.Get().CacheSizeMB; got != 3000 {
 		t.Fatalf("after 3000 MB: CacheSizeMB = %d, want 3000", got)
@@ -87,7 +87,7 @@ func TestCacheUnlimitedAndCustomUI(t *testing.T) {
 	}
 	tt.Type("0")
 	tt.Key(0, ui.KeyEnter)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got := s.svc.Preferences.Get().CacheSizeMB; got != 3000 {
 		t.Errorf("invalid input changed CacheSizeMB to %d", got)

@@ -66,7 +66,7 @@ func TestAuroraGround(t *testing.T) {
 	s := newTestShell(t)
 	wear(s, "aurora", map[string]string{"motion": "false"})
 	const w, h = 640, 400
-	tt := ui.NewTester(func() {
+	tt := partTester(t, s, func() {
 		s.ground(ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(s.lk.bg)))
 	}, w, h)
 	tt.Frame()
@@ -93,7 +93,7 @@ func TestAuroraDrift(t *testing.T) {
 	s := newTestShell(t)
 	wear(s, "aurora", nil)
 	builds, paints := 0, 0
-	tt := ui.NewTester(func() {
+	tt := partTester(t, s, func() {
 		builds++
 		paint := s.groundPaint()
 		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Draw(func(p *ui.Painter, r ui.Rect) {
@@ -105,7 +105,7 @@ func TestAuroraDrift(t *testing.T) {
 	// a turn, where they would end where they started: they start a
 	// quarter of the way across, not wherever the clock put them.
 	start := auroraStart
-	auroraStart = tt.Now().Add(-auroraPeriod / 4)
+	auroraStart = s.ctx.Now().Add(-auroraPeriod / 4)
 	t.Cleanup(func() { auroraStart = start })
 	tt.Frame()
 	before, drawn := append([]byte(nil), tt.Image().Pix...), s.lights.bmp

@@ -39,7 +39,7 @@ const pullX, pullY = 640, 400
 // swipe scrolls by each of dys at x, y as a touchpad does, a frame apart.
 func swipe(tt *ui.Tester, x, y float32, dys ...float32) {
 	for _, dy := range dys {
-		tt.Scroll(x, y, 0, dy)
+		tt.Scroll(pt(x, y), 0, dy)
 		tt.Advance(16 * time.Millisecond)
 	}
 }
@@ -47,7 +47,7 @@ func swipe(tt *ui.Tester, x, y float32, dys ...float32) {
 // notches turns the wheel up by n notches at x, y, 50 ms apart.
 func notches(tt *ui.Tester, x, y float32, n int) {
 	for range n {
-		tt.Wheel(x, y, 0, -100)
+		tt.Wheel(pt(x, y), 0, -2.5, false, 0)
 		tt.Advance(50 * time.Millisecond)
 	}
 }
@@ -55,7 +55,7 @@ func notches(tt *ui.Tester, x, y float32, n int) {
 // rested lets the gesture end, and takes in what the page fetched.
 func rested(s *shell, tt *ui.Tester) {
 	tt.Advance(pullRest)
-	s.drain()
+	drain(s)
 	tt.Frame()
 }
 
@@ -246,10 +246,10 @@ func TestPullSideways(t *testing.T) {
 	x, y := r.X+r.W/2, r.Y+r.H/2
 	// A touchpad's scrolling sideways, a little up as fingers go.
 	for range 8 {
-		tt.Scroll(x, y, 60, -20)
+		tt.Scroll(pt(x, y), 60, -20)
 		tt.Advance(16 * time.Millisecond)
 	}
-	if st := s.shelfScroll["/ home:youtube-0"]; st == nil || st.X <= 0 {
+	if st := s.shelfScroll["/ home:youtube-0"]; st == nil || st.X() <= 0 {
 		t.Errorf("the shelf didn't scroll sideways: %+v", st)
 	}
 	if shown, _ := pulling(tt); shown {
@@ -334,7 +334,7 @@ func TestPullInside(t *testing.T) {
 	}
 	quiet("the lyrics")
 	// The queue, in the side panel.
-	if s.panel != "queue" {
+	if s.panel.Peek() != "queue" {
 		t.Fatalf("the side panel is %q", s.panel)
 	}
 	r, ok = tt.Find(testTracks[3].Title)
@@ -395,7 +395,7 @@ func TestPullOnce(t *testing.T) {
 	}
 	swipe(tt, pullX, pullY, far...)
 	// The fingers leave, which an event that scrolls nothing tells.
-	tt.Scroll(pullX, pullY, 0, 0)
+	tt.Scroll(pt(pullX, pullY), 0, 0)
 	tt.Frame()
 	if l.asks != 1 {
 		t.Fatalf("letting go of a long pull asked %d times", l.asks)

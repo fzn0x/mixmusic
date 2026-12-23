@@ -18,7 +18,7 @@ import (
 func playedShell(t *testing.T) (*shell, *ui.Tester) {
 	t.Helper()
 	s := newTestShell(t)
-	s.panel = "queue"
+	s.panel.Set("queue")
 	var tracks []media.Track
 	for i := range 30 {
 		tracks = append(tracks, testTrack(fmt.Sprintf("yt:q%d", i), fmt.Sprintf("Song %02d", i), "Artist", "Album", media.SourceYouTube))
@@ -65,7 +65,7 @@ func TestUpNextListsPlayed(t *testing.T) {
 
 	at, _ := tt.Find("Song 13")
 	for range 10 {
-		tt.Scroll(at.X, at.Y, 0, -400)
+		tt.Scroll(pt(at.X, at.Y), 0, -400)
 		tt.Frame()
 	}
 	settle(tt)
@@ -79,7 +79,7 @@ func TestUpNextListsPlayed(t *testing.T) {
 	}
 
 	r, _ := tt.Find("Song 01")
-	tt.RightClickAt(r.X+r.W/2, r.Y+r.H/2)
+	tt.RightClickAt(pt(r.X+r.W/2, r.Y+r.H/2))
 	tt.Frame()
 	menu := tt.Menu()
 	if !slices.Contains(menu, locales.PanelPlayNext()) {
@@ -94,9 +94,9 @@ func TestUpNextListsPlayed(t *testing.T) {
 	tt.Frame()
 
 	r, _ = tt.Find("Song 03")
-	tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
+	tt.ClickAt(pt(r.X+r.W/2, r.Y+r.H/2))
 	tt.Advance(50 * time.Millisecond)
-	tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
+	tt.ClickAt(pt(r.X+r.W/2, r.Y+r.H/2))
 	s.settle(t, func(st player.State) bool {
 		cur, ok := st.Current()
 		return ok && cur.Track.Title == "Song 03" && len(st.Queue) == 30

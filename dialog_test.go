@@ -29,7 +29,7 @@ func TestPaletteInShortWindow(t *testing.T) {
 	const w, h = 924, 425
 	s := newTestShell(t)
 	tt := testerOf(t, s, w, h)
-	s.paletteOpen = true
+	s.paletteOpen.Set(true)
 	tt.Frame()
 	tt.Advance(time.Second)
 	cmds := s.commands()
@@ -38,7 +38,7 @@ func TestPaletteInShortWindow(t *testing.T) {
 	if !ok || r.H == 0 {
 		t.Fatalf("the palette doesn't show its first command: %q", tt.Texts())
 	}
-	tt.Scroll(r.X+r.W/2, r.Y+r.H/2, 0, 1e4)
+	tt.Scroll(pt(r.X+r.W/2, r.Y+r.H/2), 0, 1e4)
 	tt.Frame()
 	shows(t, tt, h, last, 36)
 }
@@ -74,7 +74,7 @@ func TestPaletteFollowsArrows(t *testing.T) {
 	shows(t, tt, h, "Search for “theme”", 36)
 	// The row chosen doesn't keep the list from scrolling away from it.
 	r, _ := tt.Find("Search for “theme”")
-	tt.Scroll(r.X+r.W/2, r.Y+r.H/2, 0, 1e4)
+	tt.Scroll(pt(r.X+r.W/2, r.Y+r.H/2), 0, 1e4)
 	tt.Frame()
 	tt.Frame()
 	shows(t, tt, h, themes[len(themes)-1], 36)
@@ -88,7 +88,7 @@ func TestOfferFirstFocus(t *testing.T) {
 		Download: "https://example.invalid/m.deb", File: "mixmusic-9.9.9-linux-amd64.deb"}
 	s := newTestShell(t)
 	tt := tester(t, s)
-	s.offer = offer
+	s.setOffer(offer)
 	tt.Frame()
 	// Focused holds for an element holding the focus too, as the dialog's
 	// panel would: skip this version has it then.
@@ -102,7 +102,7 @@ func TestOfferFirstFocus(t *testing.T) {
 	tt.Frame()
 	tt.Type("lua")
 	tt.Frame()
-	s.offer = offer
+	s.setOffer(offer)
 	tt.Frame()
 	if !tt.Focused("later") || tt.Focused("skip this version") {
 		t.Error("the offer, opening over the search box, leaves the focus elsewhere than on later")
@@ -119,6 +119,17 @@ const longNotes = "Added\n- Dislike songs, and skip the ones you dislike.\n- Pod
 // has.
 var testOffer = app.Release{Version: "9.9.9", Newer: true, Page: "https://example.invalid/notes",
 	Download: "https://example.invalid/m.deb", File: "mixmusic-9.9.9-linux-amd64.deb", Notes: longNotes}
+
+// bodyTop is how far down the window the notes of testOffer start, the
+// first of what its body shows: less once the body scrolled.
+func bodyTop(t *testing.T, tt *ui.Tester) float32 {
+	t.Helper()
+	r, ok := tt.Find(longNotes)
+	if !ok {
+		t.Fatalf("the offer shows no notes: %q", tt.Texts())
+	}
+	return r.Y
+}
 
 // atTextSize sets the text size of the shell's settings.
 func atTextSize(t *testing.T, s *shell, scale float64) {
@@ -185,7 +196,7 @@ func dialogCases(s *shell) []dialogCase {
 		{name: "update offer", title: "mixmusic 9.9.9 is out", buttons: []string{"skip this version", "what's new", "later", act},
 			open: func(t *testing.T, s *shell, tt *ui.Tester) {
 				offer := testOffer
-				s.offer = &offer
+				s.setOffer(&offer)
 			},
 			press: "later", done: func(s *shell, _ *ui.Tester) bool { return s.offer == nil }, last: "You have "},
 		{name: "new mix", title: "new mix", buttons: []string{"cancel", "create"},
@@ -229,7 +240,7 @@ func dialogCases(s *shell) []dialogCase {
 				}
 				s.refresh()
 				show(s, tt, "/settings/desktop")
-				s.resetting = true
+				s.resetting.Set(true)
 			},
 			// The page's button is reset too: Enter presses the dialog's,
 			// which has the focus.
@@ -277,7 +288,7 @@ func TestDialogsInShortWindows(t *testing.T) {
 						top = min(top, r.Y)
 					}
 					if body, ok := tt.Find("more of " + d.title); ok {
-						tt.Scroll(body.X+body.W/2, body.Y+body.H/2, 0, 1e4)
+						tt.Scroll(pt(body.X+body.W/2, body.Y+body.H/2), 0, 1e4)
 						tt.Frame()
 					} else if h <= 360 && (d.name == "update offer" || d.name == "question" && scale > 1) {
 						// Where the text wraps can differ by system and from
@@ -294,7 +305,7 @@ func TestDialogsInShortWindows(t *testing.T) {
 					}
 					if d.press == "" {
 						tt.Key(0, ui.KeyEnter)
-						s.drain()
+						drain(s)
 						tt.Frame()
 					} else {
 						click(t, s, tt, d.press)
@@ -319,7 +330,7 @@ func TestDialogBodyKeys(t *testing.T) {
 	s.settle(t, func(st player.State) bool { return st.Playing && st.Volume == 0.5 })
 	tt := testerOf(t, s, 911, 425)
 	offer := testOffer
-	s.offer = &offer
+	s.setOffer(&offer)
 	tt.Frame()
 	tt.Advance(time.Second)
 	body := "more of mixmusic 9.9.9 is out"
@@ -333,20 +344,25 @@ func TestDialogBodyKeys(t *testing.T) {
 	if !tt.Focused(body) {
 		t.Fatal("Tab doesn't reach the body")
 	}
-	sc := &s.dialogScrolls["offer"].state
+	top := bodyTop(t, tt)
 	tt.Key(0, ui.KeyDown)
 	tt.Frame()
 	tt.Advance(time.Second)
-	if sc.Y == 0 {
+	if bodyTop(t, tt) == top {
 		t.Error("Down didn't scroll the body")
 	}
 	tt.Key(0, ui.KeyEnd)
 	tt.Frame()
 	tt.Advance(time.Second)
-	if sc.Y < sc.MaxY-0.5 {
-		t.Errorf("End scrolled the body to %v of %v", sc.Y, sc.MaxY)
+	end := bodyTop(t, tt)
+	if r, ok := tt.Find(body); ok {
+		tt.Scroll(pt(r.X+r.W/2, r.Y+r.H/2), 0, 1e4)
+		tt.Advance(time.Second)
 	}
-	s.drain()
+	if got := bodyTop(t, tt); got < end-0.5 {
+		t.Errorf("End scrolled the body's top to %v, not to its end, %v", end, got)
+	}
+	drain(s)
 	if v := s.p.State().Volume; v != 0.5 {
 		t.Errorf("the keys changed the volume to %v", v)
 	}
@@ -370,7 +386,7 @@ func TestDialogsInTallWindows(t *testing.T) {
 	s := newTestShell(t)
 	tt := tester(t, s)
 	offer := testOffer
-	s.offer = &offer
+	s.setOffer(&offer)
 	tt.Frame()
 	tt.Advance(time.Second)
 	for range 6 {
@@ -380,7 +396,7 @@ func TestDialogsInTallWindows(t *testing.T) {
 			t.Fatal("the body of an offer the window shows whole takes the focus")
 		}
 	}
-	s.offer = nil
+	s.setOffer(nil)
 	s.promptName("New mix", "Name", "", "create", func(string) {})
 	tt.Frame()
 	if !tt.Focused("Name") || tt.Focused("cancel") {
@@ -394,24 +410,25 @@ func TestDialogOpensAtTop(t *testing.T) {
 	atTextSize(t, s, 1.3)
 	tt := testerOf(t, s, 911, 425)
 	offer := testOffer
-	s.offer = &offer
+	s.setOffer(&offer)
 	tt.Frame()
 	tt.Advance(time.Second)
 	body, ok := tt.Find("more of mixmusic 9.9.9 is out")
 	if !ok {
 		t.Fatal("the offer's body doesn't scroll")
 	}
-	tt.Scroll(body.X+body.W/2, body.Y+body.H/2, 0, 1e4)
+	top := bodyTop(t, tt)
+	tt.Scroll(pt(body.X+body.W/2, body.Y+body.H/2), 0, 1e4)
 	tt.Frame()
-	if s.dialogScrolls["offer"].state.Y == 0 {
+	if bodyTop(t, tt) == top {
 		t.Fatal("the body didn't scroll")
 	}
 	click(t, s, tt, "later")
-	s.offer = &offer
+	s.setOffer(&offer)
 	tt.Frame()
 	tt.Advance(time.Second)
-	if y := s.dialogScrolls["offer"].state.Y; y != 0 {
-		t.Errorf("the offer opened again scrolled to %v", y)
+	if y := bodyTop(t, tt); y != top {
+		t.Errorf("the offer opened again with its body at %v, not %v", y, top)
 	}
 }
 
@@ -424,19 +441,19 @@ func TestQuestionKeeps(t *testing.T) {
 	tt := tester(t, s)
 	ran, canceled := false, false
 	s.ask("enable Hello", enableMessage, "enable", func() { ran = true })
-	s.asking.cancel = func() { canceled = true }
+	s.asking.Peek().cancel = func() { canceled = true }
 	tt.Frame()
 	if !tt.Focused("enable") || tt.Focused("cancel") {
 		t.Error("the question opens with the focus elsewhere than on its ok")
 	}
-	tt.ClickAt(5, 5)
-	s.drain()
+	tt.ClickAt(pt(5, 5))
+	drain(s)
 	tt.Frame()
 	if s.asking == nil || canceled {
 		t.Fatal("a click outside the question turned it down")
 	}
 	tt.Key(0, ui.KeyEscape)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if s.asking != nil || !canceled || ran {
 		t.Errorf("Escape left the question: asking %v, canceled %v, ran %v", s.asking != nil, canceled, ran)
@@ -444,16 +461,16 @@ func TestQuestionKeeps(t *testing.T) {
 
 	s.promptName("New mix", "Name", "", "create", func(string) {})
 	tt.Frame()
-	tt.ClickAt(5, 5)
+	tt.ClickAt(pt(5, 5))
 	tt.Frame()
 	if s.naming != nil {
 		t.Error("a click outside the name asked for left it")
 	}
-	s.paletteOpen = true
+	s.paletteOpen.Set(true)
 	tt.Frame()
-	tt.ClickAt(5, 5)
+	tt.ClickAt(pt(5, 5))
 	tt.Frame()
-	if s.paletteOpen {
+	if s.paletteOpen.Peek() {
 		t.Error("a click outside the palette left it")
 	}
 }
@@ -482,7 +499,7 @@ func TestDialogLongTitle(t *testing.T) {
 	if !ok {
 		t.Fatal("the body doesn't scroll in a short window")
 	}
-	tt.Scroll(body.X+body.W/2, body.Y+body.H/2, 0, 1e4)
+	tt.Scroll(pt(body.X+body.W/2, body.Y+body.H/2), 0, 1e4)
 	tt.Frame()
 	if r, _ := tt.Find("Name"); r.H < whole.H-0.5 {
 		t.Errorf("the name's field doesn't show whole at the body's end: %v, of %v", r, whole)

@@ -82,7 +82,7 @@ func movingShell(t *testing.T, s *shell, track media.Track, on bool) *ui.Tester 
 		t.Fatal(err)
 	}
 	s.refresh()
-	s.panel = ""
+	s.panel.Set("")
 	s.loads["related-"+track.ID] = &loaded[[]media.Shelf]{done: true}
 	s.p.PlayTracks([]media.Track{track}, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing && st.Source != nil })

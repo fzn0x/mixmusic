@@ -56,7 +56,7 @@ func toggle(t *testing.T, s *shell, tt *ui.Tester, label, about string) {
 		t.Fatalf("Tab doesn't reach %q: %q", label, tt.Texts())
 	}
 	tt.Key(0, ui.KeySpace)
-	s.drain()
+	drain(s)
 	tt.Frame()
 }
 
@@ -65,9 +65,9 @@ func toggle(t *testing.T, s *shell, tt *ui.Tester, label, about string) {
 func untilBoth(t *testing.T, a *shell, at *ui.Tester, b *shell, bt *ui.Tester, what string, ok func() bool) {
 	t.Helper()
 	for deadline := time.Now().Add(10 * time.Second); ; time.Sleep(5 * time.Millisecond) {
-		a.drain()
+		drain(a)
 		at.Frame()
-		b.drain()
+		drain(b)
 		bt.Frame()
 		if ok() {
 			return
@@ -117,7 +117,7 @@ func TestRemoteInDevicesMenu(t *testing.T) {
 	if err := tt.ChooseMenuItem("Desktop · MixMusic"); err != nil {
 		t.Fatal(err)
 	}
-	lap.drain()
+	drain(lap)
 	tt.Frame()
 	if got, want := lap.router.Path(), remotePath(pc.ID); got != want {
 		t.Errorf("went to %q, want %q", got, want)
@@ -154,7 +154,7 @@ func TestRemotePairAndControl(t *testing.T) {
 		t.Errorf("the code %s doesn't show: %q", code, dt.Texts())
 	}
 	lt.Type(code)
-	lap.drain()
+	drain(lap)
 	lt.Frame()
 	click(t, lap, lt, "pair")
 	untilBoth(t, desk, dt, lap, lt, "what plays there", func() bool {

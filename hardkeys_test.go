@@ -32,12 +32,12 @@ func TestTabletShowsKeysWithAKeyboard(t *testing.T) {
 		t.Fatalf("a tablet without a keyboard shows the keys of shortcuts: %q on the palette's button %v, Shortcuts %v",
 			paletteKeys, tt.HasText(paletteKeys), shortcuts())
 	}
-	s.paletteOpen = true
+	s.paletteOpen.Set(true)
 	tt.Frame()
 	if tt.HasText(shortcutLabel("Space")) {
 		t.Error("the palette shows the keys of its commands without a keyboard")
 	}
-	s.paletteOpen = false
+	s.paletteOpen.Set(false)
 	tt.Frame()
 	tt.Key(0, ui.KeyTab)
 	tt.Frame()
@@ -52,7 +52,7 @@ func TestTabletKeyboardChord(t *testing.T) {
 	s, tt := tabletShell(t, 1180, 820)
 	tt.Key(ui.Cmd, ui.KeyK)
 	tt.Frame()
-	if !s.paletteOpen {
+	if !s.paletteOpen.Peek() {
 		t.Fatal("⌘K didn't open the palette")
 	}
 	if !s.showsKeys() {

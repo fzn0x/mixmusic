@@ -27,19 +27,19 @@ func TestVolumeWheel(t *testing.T) {
 		t.Fatalf("no volume slider in the player bar: %q", tt.Texts())
 	}
 	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Wheel(x, y, 0, -100)
+	tt.Wheel(pt(x, y), 0, -2.5, false, 0)
 	s.settle(t, volumeNear(0.55))
-	tt.Wheel(x, y, 0, 100)
-	tt.Wheel(x, y, 0, 100)
+	tt.Wheel(pt(x, y), 0, 2.5, false, 0)
+	tt.Wheel(pt(x, y), 0, 2.5, false, 0)
 	s.settle(t, volumeNear(0.45))
-	tt.Scroll(x, y, 0, volumeScroll*0.6)
-	tt.Scroll(x, y, 0, volumeScroll*0.6)
+	tt.Scroll(pt(x, y), 0, volumeScroll*0.6)
+	tt.Scroll(pt(x, y), 0, volumeScroll*0.6)
 	s.settle(t, volumeNear(0.4))
 
 	s.p.ToggleMute()
 	s.settle(t, func(st player.State) bool { return st.Muted })
 	tt.Frame()
-	tt.Wheel(x, y, 0, 100)
-	tt.Wheel(x, y, 0, -100)
+	tt.Wheel(pt(x, y), 0, 2.5, false, 0)
+	tt.Wheel(pt(x, y), 0, -2.5, false, 0)
 	s.settle(t, volumeNear(0.45))
 }

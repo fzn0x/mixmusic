@@ -12,7 +12,7 @@ import (
 // buttons show what they do.
 func TestMiniShuffleRepeat(t *testing.T) {
 	s := playing(t)
-	tt := ui.NewTester(s.miniView, 420, 132)
+	tt := newTester(t, s, s.miniView, 420, 132)
 	tt.Frame()
 	if a, ok := tt.AccessByRole(ui.RoleToggleButton, "Shuffle"); !ok || a.Checked {
 		t.Fatalf("shuffle's button: %+v (%v)", a, ok)
@@ -20,7 +20,7 @@ func TestMiniShuffleRepeat(t *testing.T) {
 	click(t, s, tt, "Shuffle")
 	s.settle(t, func(st player.State) bool { return st.Shuffle })
 	tt.Frame()
-	if a, _ := tt.Access("Shuffle"); !a.Checked {
+	if a, _ := tt.AccessNamed("Shuffle"); !a.Checked {
 		t.Error("shuffle's button doesn't tell the queue is shuffled")
 	}
 	for _, c := range []struct {
@@ -84,7 +84,7 @@ func TestMiniRowOf(t *testing.T) {
 func TestMiniMenuHolds(t *testing.T) {
 	s := playing(t)
 	// Narrower than the window takes, which leaves the artwork no room.
-	tt := ui.NewTester(s.miniView, 250, 112)
+	tt := newTester(t, s, s.miniView, 250, 112)
 	tt.Frame()
 	if _, ok := tt.Find("Repeat: off"); ok {
 		t.Fatalf("the row has repeat in 250 DIPs: %q", tt.Texts())

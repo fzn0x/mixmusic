@@ -34,7 +34,7 @@ func TestLongPlaylistSaysItWaits(t *testing.T) {
 	delete(s.loads, key+" read")
 	// The loads' updates run on the page's side: drain them as they come.
 	for deadline := time.Now().Add(10 * time.Second); ; {
-		s.drain()
+		drain(s)
 		select {
 		case err := <-ended:
 			if err == nil {

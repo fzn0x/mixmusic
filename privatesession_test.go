@@ -129,7 +129,7 @@ func TestRemoveFromHistory(t *testing.T) {
 	// test waits for the file, or its folder could go as it's written.
 	plays := filepath.Join(s.svc.System.Info().DataDir, "plays.jsonl")
 	eventually(t, s, "the play gone", func() bool {
-		s.drain()
+		drain(s)
 		n, err := library.CountPlays(plays)
 		return len(s.svc.Collection.History(0)) == 1 && err == nil && n == 1
 	})

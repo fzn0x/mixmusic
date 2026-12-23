@@ -16,8 +16,7 @@ func TestSelawikLight(t *testing.T) {
 	registerFonts()
 	const line = "The quick brown fox jumps over the lazy dog 0123456789"
 	width := func(weight int) float32 {
-		w, _ := ui.ShapeText(line, s.Of(s.Font(face), s.FontSize(40), s.FontWeight(weight)), 0).Size()
-		return w
+		return ui.ShapeText(line, s.Of(s.Font(face), s.FontSize(40), s.FontWeight(weight)), 0).Width
 	}
 	if r := width(300) / width(400); r > 0.96 {
 		t.Errorf("Selawik's weight 300 is %.3f of its 400's width, Semilight's; Light's is 0.946", r)

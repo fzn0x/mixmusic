@@ -88,8 +88,8 @@ func clickRole(t *testing.T, s *shell, tt *ui.Tester, role ui.AccessRole, name s
 	if !ok {
 		t.Fatalf("no %v labeled %q; the window shows %q", role, name, tt.Texts())
 	}
-	tt.ClickAt(e.Bounds.X+e.Bounds.W/2, e.Bounds.Y+e.Bounds.H/2)
-	s.drain()
+	tt.ClickAt(pt(e.Bounds.X+e.Bounds.W/2, e.Bounds.Y+e.Bounds.H/2))
+	drain(s)
 	tt.Frame()
 }
 
@@ -333,10 +333,10 @@ func TestPseudoLocaleBackups(t *testing.T) {
 	s.openBackupDialog()
 	tt.Frame()
 	checkPseudo(t, "The dialog of a backup", tt.Texts(), folder)
-	s.backups.backingUp = false
+	s.bk().backingUp.Set(nil)
 	s.chooseRestore()
 	until(t, s, tt, "the restore's dialog", func() bool { return tt.HasText(xa.BackupRestoreDialogTitle()) })
-	s.backups.merge = 1
+	s.bk().restore.Peek().merge.Set(1)
 	until(t, s, tt, "what it adds", func() bool { return tt.HasText(xa.BackupRestoreAdds(2, 0, 1, 3, 0, 0)) })
 	checkPseudo(t, "The dialog of a restore", tt.Texts(), folder, filepath.Base(file))
 }

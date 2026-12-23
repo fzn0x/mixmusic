@@ -38,7 +38,7 @@ func TestOverlayRows(t *testing.T) {
 		t.Fatal("the server listens at first")
 	}
 	click(t, s, tt, label)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	st := s.svc.System.OverlayStatus()
 	if !s.svc.Preferences.Get().OverlayServer || !st.On {
@@ -64,7 +64,7 @@ func TestOverlayRows(t *testing.T) {
 	}
 	show(s, tt, "/settings/desktop")
 	click(t, s, tt, label)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if s.svc.System.OverlayStatus().On || tt.HasText("Browser source address") {
 		t.Error("turned off, the server listens or the addresses show")
@@ -83,7 +83,7 @@ func TestOverlayPortInUse(t *testing.T) {
 	tt := testerOf(t, s, 1280, 2800)
 	show(s, tt, "/settings/desktop")
 	click(t, s, tt, "Serve what plays to overlays")
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !tt.HasText("can't be used") || tt.HasText("Browser source address") {
 		t.Errorf("a port in use isn't told: %q", tt.Texts())

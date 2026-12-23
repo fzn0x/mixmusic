@@ -71,7 +71,7 @@ func TestPhoneSettingsReset(t *testing.T) {
 		s.save()
 		click(t, s, tt, locales.DesktopSettingsResetButton())
 		click(t, s, tt, locales.DesktopSettingsResetButton())
-		s.drain()
+		drain(s)
 		if got := s.svc.Preferences.Get().Theme; got == "daylight" {
 			t.Errorf("About's reset left the theme %q", got)
 		}

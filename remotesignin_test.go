@@ -152,12 +152,12 @@ func TestPhoneYouTubeComputerSignIn(t *testing.T) {
 	if at.Y < window.Y {
 		t.Errorf("the computer's sign-in at y %v comes before the window's at %v", at.Y, window.Y)
 	}
-	tt.ClickAt(at.X+at.W/2, at.Y+at.H/2)
+	tt.ClickAt(pt(at.X+at.W/2, at.Y+at.H/2))
 	waiting := locales.AccountSettingsYouTubeComputerWaiting("Desktop")
 	untilShown(t, s, tt, waiting)
 	f.result <- nil
 	for range 50 {
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if !tt.HasText(waiting) {
 			break
@@ -240,12 +240,12 @@ func TestPhoneSpotifyComputerSignIn(t *testing.T) {
 	if button.H == 0 {
 		t.Fatal("no button signs in from Desktop under Spotify's words")
 	}
-	tt.ClickAt(button.X+button.W/2, button.Y+button.H/2)
+	tt.ClickAt(pt(button.X+button.W/2, button.Y+button.H/2))
 	waiting := locales.AccountSettingsYouTubeComputerWaiting("Desktop")
 	untilShown(t, s, tt, waiting)
 	f.result <- nil
 	for range 50 {
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if !tt.HasText(waiting) {
 			break

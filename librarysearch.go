@@ -179,9 +179,10 @@ func (s *shell) playlistKept(key string) (tracks []media.Track, st partStamp, re
 }
 
 // keepLibrary makes the index current on the pages that search it, once
-// one showed it, and while the search page is there.
+// one showed it, and while the search page is there (the keepers run as
+// handlers do, which know the page shown by the router, not by pagePath).
 func (s *shell) keepLibrary() {
-	if s.library.idx != nil || strings.HasPrefix(s.pagePath, "/search") {
+	if s.library.idx != nil || strings.HasPrefix(s.router.Path(), "/search") {
 		s.syncLibrary()
 	}
 }
@@ -520,20 +521,17 @@ func (s *shell) librarySearch(q string, scopes []string) {
 	s.syncLibrary()
 	f := s.libraryFind(q, s.libraryOrder(q))
 	counts := []int{-1, len(f.songs), len(f.videos), shelfCount(f.albums), shelfCount(f.artists), shelfCount(f.playlists), shelfCount(f.podcasts)}
-	s.pageHeaderCounts(q, searchPivotLabels(), counts, &s.searchPivot)
-	pivot := searchPivots[s.searchPivot]
+	pivotSig, scope := s.searchPivotOf(), s.searchScopeOf()
+	s.pageHeaderCounts(q, searchPivotLabels(), counts, pivotSig)
+	pivot := searchPivots[max(min(pivotSig.Get(), len(searchPivots)-1), 0)]
 	ui.Row().Style(style.Margin(0, 0, 24)).Style(style.Wrap(true), style.GapX(16), style.GapY(12), style.Align(style.Center)).Children(func() {
-		s.segmented("scope", locales.SearchServices(), &s.searchScope, scopes...)
+		s.segmented("scope", locales.SearchServices(), scope, func() { s.searchScope = scope.Peek() }, scopes...)
 		s.sortSelect(q, pivot, libraryScope)
 	})
-	if s.searchScope != libraryScope {
-		return
-	}
-	// The order chosen just now, as against the one the frame began with.
+	// The order chosen just now, as against the one the page began with.
 	f = s.libraryFind(q, s.libraryOrder(q))
 	s.unreadLine()
 	opts := trackListOptions{art: true, album: true, where: func(t media.Track) string { return f.where[t.ID] }}
-	// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	switch pivot {
 	case "all", "songs":
 		songs := f.songs
@@ -547,7 +545,6 @@ func (s *shell) librarySearch(q string, scopes []string) {
 		opts.empty = locales.SearchLibraryNone()
 		ui.Column().Style(style.Margin(0, 0, 48)).Children(func() { s.trackList("library-videos", f.videos, opts) })
 	}
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if pivot == "all" && len(f.videos) > 0 {
 		s.sectionTitle(locales.SearchVideos())
 		opts.empty = ""
@@ -565,28 +562,24 @@ func (s *shell) librarySearch(q string, scopes []string) {
 		}
 	}
 	if pivot == "all" || pivot == "artists" {
-		// TODO(mygo 1.0): shelves reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
-		shelves(f.artists, func(sh libraryShelf, key string) {
+		shelves("artists", f.artists, func(sh libraryShelf, key string) {
 			for i, a := range sh.artists {
 				s.artistTile(key+"-"+count(i), a)
 			}
 		})
 	}
 	if pivot == "all" || pivot == "albums" {
-		// TODO(mygo 1.0): shelves reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
-		shelves(f.albums, func(sh libraryShelf, key string) { s.albumTiles(key, sh.albums) })
+		shelves("albums", f.albums, func(sh libraryShelf, key string) { s.albumTiles(key, sh.albums) })
 	}
 	if pivot == "all" || pivot == "playlists" {
-		// TODO(mygo 1.0): shelves reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
-		shelves(f.playlists, func(sh libraryShelf, key string) {
+		shelves("playlists", f.playlists, func(sh libraryShelf, key string) {
 			for i, p := range sh.playlists {
 				s.playlistTile(key+"-"+count(i), p)
 			}
 		})
 	}
 	if pivot == "all" || pivot == "podcasts" {
-		// TODO(mygo 1.0): shelves reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
-		shelves(f.podcasts, func(sh libraryShelf, key string) {
+		shelves("podcasts", f.podcasts, func(sh libraryShelf, key string) {
 			for i, p := range sh.podcasts {
 				s.podcastTile(key+"-"+count(i), p)
 			}
@@ -621,16 +614,15 @@ func (s *shell) unreadLine() {
 		return
 	}
 	ui.Row().Style(style.Wrap(true), style.GapX(12), style.GapY(4), style.Align(style.Center)).Style(style.Margin(0, 0, 16)).Children(func() {
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if l.readNow {
 			ui.Spinner().Style(style.Width(16), style.Height(16)).Label(locales.SearchLibraryReading(numeral(max(l.total-len(l.unread), 0)), numeral(l.total)))
 			return
 		}
 		ui.Text(locales.SearchLibraryUnread(len(l.unread))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
-		// TODO(mygo 1.0): this handler changes l.readNow, l.total, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		s.button("library-read-now", locales.SearchLibraryReadNow(), false).OnClick(func() {
 			l.readNow, l.total = true, len(l.unread)
 			s.readLibraryLists()
+			s.touch()
 		})
 	})
 }

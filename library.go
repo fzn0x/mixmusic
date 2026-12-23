@@ -248,7 +248,7 @@ func (s *shell) newMixTile(onClick func()) {
 	defer s.importTile()
 	k := &s.lk
 	about := k.sentence(locales.LibraryNewMixAbout())
-	t := s.buttonBase().Key("new-mix").Style(style.Width(k.tileWidth()), style.NoShrink(true), style.Direction(style.Vertical), style.Align(style.Start), style.Cursor(style.CursorPointer)).Label(locales.RailNewMix())
+	t := s.buttonBase().Key("new-mix-tile").Style(style.Width(k.tileWidth()), style.NoShrink(true), style.Direction(style.Vertical), style.Align(style.Start), style.Cursor(style.CursorPointer)).Label(locales.RailNewMix())
 	t.OnClick(onClick)
 	if !k.cards {
 		t.Style(style.Height(k.tileWidth()), style.Justify(style.SpaceBetween), style.Padding(16), style.Background(k.tile(2)), style.Radius(k.radius)).Children(func() {

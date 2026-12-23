@@ -20,6 +20,10 @@ type statePages1 struct {
 	// loadingMoreOf.
 	clearHistorySig *ui.Signal[bool]
 	loadingMoreSig  *ui.Signal[bool]
+	// searchScopeSig and searchPivotSig back searchScopeOf and
+	// searchPivotOf.
+	searchScopeSig *ui.Signal[int]
+	searchPivotSig *ui.Signal[int]
 }
 
 // signalOf makes *p, a signal of v, as it is first asked for.
@@ -51,3 +55,11 @@ func (s *shell) clearHistoryAsks() *ui.Signal[bool] { return signalOf(&s.clearHi
 
 // loadingMoreOf is whether more of the liked songs on Spotify is on its way.
 func (s *shell) loadingMoreOf() *ui.Signal[bool] { return signalOf(&s.loadingMoreSig, false) }
+
+// searchScopeOf is the services the search covers, as an index of
+// searchScopes; s.searchScope keeps it for what reads it in handlers.
+func (s *shell) searchScopeOf() *ui.Signal[int] { return signalOf(&s.searchScopeSig, s.searchScope) }
+
+// searchPivotOf is the pivot of the search chosen, as an index of
+// searchPivots.
+func (s *shell) searchPivotOf() *ui.Signal[int] { return signalOf(&s.searchPivotSig, s.searchPivot) }

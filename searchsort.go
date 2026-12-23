@@ -84,14 +84,13 @@ func (s *shell) sortSelect(q, pivot string, scope int) string {
 	for i, o := range options {
 		labels[i] = sortLabel(o)
 	}
-	shown := sortLabel(*chosen)
-	// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-	// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-	if s.selectOf(&shown, labels).Style(style.Width(170)).Label(locales.TrackToolsSortBy()).Changed() {
-		if i := slices.Index(labels, shown); i >= 0 {
+	shown := ui.NewSignal(sortLabel(*chosen))
+	s.selectOf(shown, labels).Key("sort").Style(style.Width(170)).Label(locales.TrackToolsSortBy()).OnChange(func() {
+		if i := slices.Index(labels, shown.Peek()); i >= 0 {
 			*chosen = options[i]
+			s.touch()
 		}
-	}
+	})
 	return *chosen
 }
 

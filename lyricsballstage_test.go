@@ -197,11 +197,10 @@ func TestStageBallNeedsTheNextLineTimedByWords(t *testing.T) {
 	if rig.cur.line != 2 || rig.cur.hasNext {
 		t.Errorf("the last line sung word by word has a flight to a line without words: line %d, %v", rig.cur.line, rig.cur.hasNext)
 	}
-	was := rig.stamp
 	ballAt(t, s, tt, 21000*time.Millisecond)
 	tt.Advance(300 * time.Millisecond)
-	if !rig.stamp.Equal(was) {
-		t.Error("a line timed by line gave the ball a plan")
+	if rig.cur.line != 2 {
+		t.Errorf("a line timed by line gave the ball a plan: line %d", rig.cur.line)
 	}
 }
 

@@ -236,7 +236,9 @@ func (n *notch) view() {
 func (n *notch) player() {
 	c := ui.Current()
 	s := n.s
-	reduce := c.Preferences().ReduceMotion
+	// Whether the system asks for less motion, as it does now: it may change
+	// while the panel shows.
+	reduce := func() bool { return c.Preferences().ReduceMotion }
 	size := c.Size()
 	root := ui.Box().Key("notch").Style(style.Width(style.Fill), style.Height(style.Fill))
 	open, big := n.openSig(), n.bigSig()
@@ -261,7 +263,7 @@ func (n *notch) player() {
 	panel := func() (pw, ph, pr float32) {
 		g := grow.Get()
 		pw, ph, pr = lerp(cw, ow, g), lerp(hh, oh, g), lerp(h.compactRadius(), h.openRadius(), g)
-		if reduce {
+		if reduce() {
 			pw, ph, pr = ow, oh, h.openRadius()
 		}
 		return pw, ph, pr
@@ -271,6 +273,7 @@ func (n *notch) player() {
 	ui.Effect(func() {
 		grow.Get()
 		fill.Get()
+		reduce()
 		root.Repaint()
 	})
 	root.Draw(func(p *ui.Painter, r ui.Rect) {
@@ -278,7 +281,7 @@ func (n *notch) player() {
 		g := grow.Peek()
 		pw, ph, pr := lerp(cw, ow, g), lerp(hh, oh, g), lerp(h.compactRadius(), h.openRadius(), g)
 		fillNow := notchBlack
-		if reduce {
+		if p.Preferences().ReduceMotion {
 			pw, ph, pr = ow, oh, h.openRadius()
 			fillNow = fill.Peek()
 			p.Clip(ui.Rect{X: r.X + cx - cw/2, Y: r.Y - 2*cr, W: cw, H: hh + 2*cr}, cr, func() {

@@ -18,13 +18,25 @@ import (
 // YouTube asks to sign in (#644), nor on phones, which have no such choice
 // (#887).
 func (s *shell) audioAsAccountOffer() {
-	if onPhone || s.set.AudioAsAccount || s.set.AudioAsAccountWhenAsked || s.set.AudioAsAccountOffered || s.offer != nil || s.asking != nil {
-		return
-	}
-	if yt := s.accounts().YouTube; !yt.SignedIn || !yt.Premium || yt.AuthUser != 0 {
-		return
-	}
 	k := &s.lk
+	open := ui.NewSignal(false)
+	// due is whether the offer is to be made, as the settings, the question
+	// asked and the accounts tell: the update's offer, which touch tells of
+	// as the user answers it, goes first.
+	due := func() bool {
+		set, asking := s.prefs.Get(), s.asking.Get()
+		s.viewVer.Get()
+		if onPhone || set.AudioAsAccount || set.AudioAsAccountWhenAsked || set.AudioAsAccountOffered || s.offer != nil || asking != nil {
+			return false
+		}
+		yt := s.accounts().YouTube
+		return yt.SignedIn && yt.Premium && yt.AuthUser == 0
+	}
+	ui.Watch(due, func(on, _ bool) {
+		if on {
+			open.Set(true)
+		}
+	})
 	answer := func(on bool) {
 		s.set.AudioAsAccountOffered = true
 		if on {
@@ -32,8 +44,13 @@ func (s *shell) audioAsAccountOffer() {
 		}
 		s.save()
 	}
-	open := true
-	s.dialog(&open, dialogOptions{key: "audio-as-account-offer", title: locales.AudioAccount2Title(), width: 480, alert: true,
+	// Closed unanswered, it never shows again either.
+	ui.Watch(open.Get, func(on, was bool) {
+		if !on && was && !s.set.AudioAsAccountOffered {
+			answer(false)
+		}
+	})
+	s.dialog(open, dialogOptions{key: "audio-as-account-offer", title: locales.AudioAccount2Title(), width: 480, alert: true,
 		message: audioAsAccountOfferText()}, func() {
 		ui.Text(audioAsAccountOfferText()).Style(style.FontSize(k.bodySize()))
 		ui.Text(locales.AudioAccount2Change()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
@@ -43,14 +60,13 @@ func (s *shell) audioAsAccountOffer() {
 		// in a search turns nothing on.
 		s.dialogButton("audio-as-account-not-now", locales.AudioAccount2NotNow(), false).AutoFocus().OnClick(func() {
 			answer(false)
+			s.closeDialog(open)
 		})
 		s.dialogButton("audio-as-account-on", locales.AudioAccount2TurnOn(), true).OnClick(func() {
 			answer(true)
+			s.closeDialog(open)
 		})
 	})
-	if !open && !s.set.AudioAsAccountOffered {
-		answer(false)
-	}
 }
 
 // audioAsAccountOfferText tells what playing audio as the account brings,

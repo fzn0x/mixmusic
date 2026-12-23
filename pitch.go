@@ -78,7 +78,7 @@ func (s *shell) changePitch(v float64) {
 	default:
 		msg = locales.CmdPitchAtWhy(pitchWords(p), why)
 	}
-	s.notes = append(s.notes, notice(msg))
+	s.tell(notice(msg))
 }
 
 // pitchLocked tells why the pitch set can't play what plays now, or ""
@@ -120,15 +120,24 @@ const (
 // pitchSlider is a slider of the pitch of songs, labeled label. A drag
 // and the arrows move it by pitchSliderStep. It is dimmed while locked.
 func (s *shell) pitchSlider(key, label string, locked bool) ui.Element {
-	v := s.set.Pitch
-	at := min(max(v, pitchSliderMin), pitchSliderMax)
-	u := at
-	// TODO(mygo 1.0): ui.Slider takes a signal in 1.0, not a pointer: keep u in a *ui.Signal and pass it
-	slider := ui.Slider(&u, pitchSliderMin, pitchSliderMax).Key(key).Step(pitchSliderStep).Label(label).Value(pitchWords(v)).Disabled(locked)
-	// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-	if slider.Changed() && !locked && u != at {
-		s.setPitch(u)
-	}
+	clamp := func(v float64) float64 { return min(max(v, pitchSliderMin), pitchSliderMax) }
+	u := ui.NewSignal(clamp(s.set.Pitch))
+	// The slider follows the pitch the steps and the presets set.
+	ui.Watch(func() float64 { return clamp(s.prefs.Get().Pitch) }, func(p, _ float64) {
+		if u.Peek() != p {
+			u.Set(p)
+		}
+	})
+	slider := ui.StepSlider(u, pitchSliderMin, pitchSliderMax, pitchSliderStep).Key(key).Label(label).Disabled(locked)
+	slider.Value(func() string { return pitchWords(s.prefs.Get().Pitch) })
+	slider.OnChange(func() {
+		if !locked && u.Peek() != clamp(s.set.Pitch) {
+			// The save waits for the slider to rest, which makes the page of
+			// the settings again.
+			s.set.Pitch = settings.CleanPitch(u.Peek())
+			s.saveSoon("pitch")
+		}
+	})
 	return slider
 }
 
@@ -141,54 +150,39 @@ func (s *shell) pitchRows() {
 	why := s.pitchLocked()
 	locked := why != ""
 	ui.Box().Style(style.Height(1), style.Margin(4, 6), style.Background(k.border))
-	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-	ui.Text(k.words(locales.PitchOfSongs())).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.SingleLine(true)).Padding(4, 10, 6)
+	ui.Text(k.words(locales.PitchOfSongs())).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.SingleLine(true), style.Padding(4, 10, 6))
 	tip := ui.Column().Key("pitch-tip").Style(style.Gap(2))
 	if locked {
-		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-		tip.Tooltip(locales.PitchMenuLabel(why)).Style(ui.LiveOpacity(0.45))
+		tip.Tooltip(locales.PitchMenuLabel(why)).Style(style.Opacity(0.45))
 	}
 	tip.Children(func() {
 		ui.Row().Style(style.Gap(4), style.Align(style.Center), style.Padding(0, 4)).Children(func() {
 			s.pitchStep("pitch-menu-down", -1, locked)
 			s.pitchSlider("pitch-slider", locales.PitchOfSongs(), locked).KeepFocus().Style(style.Grow(1), style.MinWidth(0))
 			s.pitchStep("pitch-menu-up", 1, locked)
-			ui.Text(pitchNumber(s.set.Pitch)).Style(style.FontSize(k.smallSize()), style.FontFeatures("tnum"), style.TextColor(k.muted), style.Width(40), style.TextAlign(style.End), style.SingleLine(true))
+			ui.Text(func() string { return pitchNumber(s.prefs.Get().Pitch) }).Style(style.FontSize(k.smallSize()), style.FontFeatures("tnum"), style.TextColor(k.muted), style.Width(40), style.TextAlign(style.End), style.SingleLine(true))
 		})
-		// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-		ui.Row().Style(style.Gap(2)).Padding(2, 6, 4).Children(func() {
-			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		ui.Row().Style(style.Gap(2), style.Padding(2, 6, 4)).Children(func() {
 			for _, p := range pitchPresets {
 				label := pitchNumber(p)
-				on := p == s.set.Pitch
-				// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-				b := s.buttonBase().Style(style.Height(26), style.Grow(1), style.MinWidth(0), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer)).Label(pitchWords(p)).Role(ui.RoleMenuItemRadio).Checked(on).Disabled(locked)
-
-				// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				switch {
-				case locked:
-				case on:
-					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-					b.Background(k.hover)
-				case b.Pressed():
-					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-					b.Background(k.press)
-				case b.Hovered():
-					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-					b.Background(k.hover)
+				on := func() bool { return p == s.prefs.Get().Pitch }
+				b := s.buttonBase().Key("pitch-preset-"+strconv.FormatFloat(p, 'f', -1, 64)).Style(style.Height(26), style.Grow(1), style.MinWidth(0), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer)).
+					Label(pitchWords(p)).Role(ui.RoleMenuItemRadio).Checked(on).Disabled(locked)
+				if !locked {
+					b.Style(style.When(on, style.Background(k.hover)), s.hover(style.Background(k.hover)), style.Pressed(style.Background(k.press)))
 				}
-				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !locked {
-					s.setPitch(p)
-				}
-				ink := k.muted
-				if on {
-					ink = k.accent
-				}
+				b.OnClick(func() {
+					if !locked {
+						s.setPitch(p)
+					}
+				})
 				b.Children(func() {
-					// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Text(label).Style(style.FontSize(k.captionSize()), style.FontFeatures("tnum"), style.TextColor(ink), style.SingleLine(true))
+					ui.Text(label).Style(style.FontSize(k.captionSize()), style.FontFeatures("tnum"), style.SingleLine(true), style.TextColor(func() style.Color {
+						if on() {
+							return k.accent
+						}
+						return k.muted
+					}))
 				})
 			}
 		})
@@ -202,15 +196,17 @@ func (s *shell) pitchStep(key string, dir float64, locked bool) {
 	if dir < 0 {
 		name, label = "minus", locales.CmdPitchDown()
 	}
-	end := s.set.Pitch >= settings.MaxPitch
-	if dir < 0 {
-		end = s.set.Pitch <= settings.MinPitch
+	end := func() bool {
+		if dir < 0 {
+			return s.prefs.Get().Pitch <= settings.MinPitch
+		}
+		return s.prefs.Get().Pitch >= settings.MaxPitch
 	}
-	b := s.iconButton(key, name, label, false, 16).Disabled(locked || end)
-	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-	if b.Clicked() && !locked {
-		s.setPitch(s.set.Pitch + dir)
-	}
+	s.iconButton(key, name, label, false, 16).Disabled(func() bool { return locked || end() }).OnClick(func() {
+		if !locked {
+			s.setPitch(s.set.Pitch + dir)
+		}
+	})
 }
 
 // pitchItems are the pitch of songs in a menu, as the mini player's: a

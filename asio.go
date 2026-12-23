@@ -215,7 +215,6 @@ func asioLogo(width float32) {
 		return
 	}
 	w, h := ui.ImageSize(b)
-	// TODO(mygo 1.0): .Size(width * h / w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Image(b).Style(style.Width(width), style.Height(width*h/w), style.NoShrink(true), style.AlignSelf(style.Start)).Label(locales.AsioLogo())
 }
 
@@ -237,7 +236,6 @@ func (s *shell) asioSettings(drivers []output.ASIODriver) {
 		asioLogo(88)
 		ui.Column().Style(style.Gap(4), style.Grow(1), style.Shrink(1), style.MinWidth(0), style.MaxWidth(620)).Children(func() {
 			ui.Text(locales.AsioNote()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
-			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for _, d := range asioNotes(drivers) {
 				ui.Text(asioUnavailable(d.Name, d.Unavailable)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Opacity(asideOpacity))
 			}
@@ -280,22 +278,21 @@ func (s *shell) asioOutputsRow() {
 		return
 	}
 	titles := make([]string, len(firsts))
-	chosen := ""
+	current := ""
 	for i, first := range firsts {
 		titles[i] = locales.AsioPair(first+1, first+2)
 		if first == d.FirstOutput {
-			chosen = titles[i]
+			current = titles[i]
 		}
 	}
+	chosen := ui.NewSignal(current)
 	s.rowOf(locales.AsioOutputs(), locales.AsioOutputsDescription(deviceName(d)), func() {
-		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.selectOf(&chosen, titles).Style(style.Width(160), style.MinWidth(96), style.Shrink(1)).Label(locales.AsioOutputs()).Changed() {
-			if i := slices.Index(titles, chosen); i >= 0 && firsts[i] != s.set.OutputDevice.FirstOutput {
+		s.selectOf(chosen, titles).Style(style.Width(160), style.MinWidth(96), style.Shrink(1)).Label(locales.AsioOutputs()).OnChange(func() {
+			if i := slices.Index(titles, chosen.Peek()); i >= 0 && firsts[i] != s.set.OutputDevice.FirstOutput {
 				s.set.OutputDevice.FirstOutput = firsts[i]
 				s.save()
 			}
-		}
+		})
 	})
 }
 
@@ -365,7 +362,7 @@ func (s *shell) openASIOPanel() {
 		if err == nil {
 			return
 		}
-		s.update(func() { s.notes = append(s.notes, noticeOf(errors.New(asioPanelWhy(name, err)))) })
+		s.update(func() { s.tell(noticeOf(errors.New(asioPanelWhy(name, err)))) })
 	})
 }
 
@@ -390,8 +387,7 @@ func asioPanelWhy(name string, err error) string {
 // ask of an app's About (§1e).
 func (s *shell) asioAbout() {
 	k := &s.lk
-	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-	ui.Row().Style(style.Gap(16), style.Align(style.Center)).Padding(4, 0, 12).Children(func() {
+	ui.Row().Style(style.Gap(16), style.Align(style.Center), style.Padding(4, 0, 12)).Children(func() {
 		asioLogo(88)
 		ui.Text(locales.AsioTrademark()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Shrink(1), style.MinWidth(0))
 	})

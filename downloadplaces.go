@@ -11,6 +11,7 @@ import (
 	"slices"
 
 	"github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/downloads"
@@ -25,27 +26,30 @@ func (s *shell) downloadPlaceRow(st downloads.Status) {
 		return
 	}
 	labels := make([]string, len(places))
-	chosen, leaving := "", false
+	current, leaving := "", false
 	for i, p := range places {
 		labels[i] = placeLabel(p)
 		if p.Here {
-			chosen = labels[i]
+			current = labels[i]
 			// The card the downloads are on isn't in: another place keeps
 			// those to come, and those on it stay.
 			leaving = p.Away
 		}
 	}
-	was := chosen
+	chosen := ui.NewSignal(current)
 	title := locales.DownloadSettingsPlace()
 	s.row(title, locales.DownloadSettingsPlaceDesc(), func() {
-		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.selectOf(&chosen, labels).Style(style.Width(240)).Label(title).Disabled(s.movingDownloads || s.cache.moving).Changed() && chosen != was {
-			i := slices.Index(labels, chosen)
+		s.selectOf(chosen, labels).Style(style.Width(240)).Label(title).Disabled(s.movingDownloads || s.cache.moving).OnChange(func() {
+			if chosen.Peek() == current {
+				return
+			}
+			i := slices.Index(labels, chosen.Peek())
 			if i >= 0 && !places[i].Away {
 				s.askMovePlace(places[i], st, leaving)
+			} else {
+				chosen.Set(current)
 			}
-		}
+		})
 	}, "sd card usb drive storage space free move")
 }
 
@@ -96,14 +100,16 @@ func (s *shell) askMovePlace(p app.DownloadPlace, st downloads.Status, leaving b
 // to come there, and those on the card stay.
 func (s *shell) movePlace(p app.DownloadPlace, leaving bool) {
 	s.movingDownloads, s.moveDone, s.moveTotal = true, 0, 0
+	s.touch()
 	go func() {
 		got, err := s.svc.Downloads.MoveTo(context.Background(), p, func(done, total int64) {
-			s.update(func() { s.moveDone, s.moveTotal = done, total })
+			s.update(func() { s.moveDone, s.moveTotal = done, total; s.touch() })
 		})
 		s.update(func() {
 			s.movingDownloads = false
+			s.touch()
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(errors.New(locales.DownloadsMoveFailed(downloadMoveError(err)))))
+				s.tell(noticeOf(errors.New(locales.DownloadsMoveFailed(downloadMoveError(err)))))
 				return
 			}
 			s.set.DownloadsFolder = got
@@ -119,7 +125,7 @@ func (s *shell) movePlace(p app.DownloadPlace, leaving bool) {
 			default:
 				msg = locales.DownloadsMovedToCard(p.Card)
 			}
-			s.notes = append(s.notes, notice(msg))
+			s.tell(notice(msg))
 		})
 	}()
 }

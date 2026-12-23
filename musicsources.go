@@ -44,24 +44,20 @@ func (s *shell) musicSourceSection(src app.PluginMusicSource, q, pivot string) {
 			ui.Icon(s.svgOf(src.Icon)).Style(style.FontSize(20), style.TextColor(k.muted))
 		})
 	}
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if res.err != nil {
 		if pivot == "all" || pivot == "songs" {
 			title()
-			// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-			ui.Text(errorText(res.err)).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger)).Margin(0, 0, 48)
+			ui.Text(errorText(res.err)).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.Margin(0, 0, 48))
 		}
 		return
 	}
 	found := s.shownResults(res.value)
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if tracks := found.Tracks; (pivot == "all" || pivot == "songs") && len(tracks) > 0 {
 		if pivot == "all" {
 			tracks = tracks[:min(len(tracks), 5)]
 		}
 		title()
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		ui.Column().Margin(0, 0, 48).Children(func() {
+		ui.Column().Style(style.Margin(0, 0, 48)).Children(func() {
 			s.trackList(id+"-results", tracks, trackListOptions{art: true, album: true})
 		})
 	}

@@ -172,7 +172,7 @@ func (s *shell) trackSortSelect(key, noun string, tool *trackTool, opts trackToo
 		options = append(slices.Clone(labels), locales.TrackToolsReverse())
 	}
 	chosen := ui.NewSignal(labels[at])
-	s.selectOf(chosen, options).Style(style.Width(180)).Label(locales.TrackToolsSortBy()).OnChange(func() {
+	s.selectOf(chosen, options).Key(key + "-sort").Style(style.Width(180)).Label(locales.TrackToolsSortBy()).OnChange(func() {
 		switch i := slices.Index(options, chosen.Peek()); {
 		case opts.reverse && i == len(options)-1:
 			tool.reverse = !tool.reverse

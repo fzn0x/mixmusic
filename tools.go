@@ -188,7 +188,7 @@ func (s *shell) toolSettings() {
 				current = labels[i]
 			}
 			chosen := ui.NewSignal(current)
-			s.selectOf(chosen, labels).Style(style.Width(160)).Label(locales.ToolSettingsJSRuntime()).OnChange(func() {
+			s.selectOf(chosen, labels).Key("js-runtime").Style(style.Width(160)).Label(locales.ToolSettingsJSRuntime()).OnChange(func() {
 				if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 					s.set.JSRuntime = ids[i]
 					s.save()

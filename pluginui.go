@@ -290,7 +290,7 @@ func (s *shell) pluginNode(key string, v *plugins.View, n plugins.Node) {
 		// plugin set last, which its onChange sets again.
 		on := ui.NewSignal(n.On)
 		ui.Row().Style(style.Gap(12), style.Align(style.Center)).Children(func() {
-			s.switchOf(on, n.Text).OnChange(func() {
+			s.switchOf(on, n.Text).Key(key).OnChange(func() {
 				if n.Handler != 0 {
 					v.Toggle(n.Handler, on.Peek())
 				}

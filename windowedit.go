@@ -45,7 +45,7 @@ func (s *shell) windowSettings() {
 	}
 	s.group(locales.ArrangeTitle(), func() {
 		s.row(locales.ArrangeSwap(), locales.ArrangeSwapAbout(), func() {
-			s.toggle(func(st *settings.Settings) *bool { return &st.SwapSides }, locales.ArrangeSwap())
+			s.toggle(func(st *settings.Settings) *bool { return &st.SwapSides }, locales.ArrangeSwap()).Key("swap-sides")
 		}, windowWords)
 		reveal := s.arr.reveal && !s.find.on()
 		s.arr.reveal = false

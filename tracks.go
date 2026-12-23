@@ -210,7 +210,7 @@ func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Tr
 			s.swipeStrip(rowKey, slid(), s.trackSwipeActs(t))
 		})
 		s.pickBox(key, i, t, tracks)
-		lead := s.buttonBase().Style(style.Width(art), style.Height(art), style.NoShrink(true), style.Cursor(style.CursorPointer))
+		lead := s.buttonBase().Key(key + "-lead-" + count(i)).Style(style.Width(art), style.Height(art), style.NoShrink(true), style.Cursor(style.CursorPointer))
 		lead.Label(func() string {
 			if playing() {
 				return locales.TracksPause(t.Title)
@@ -298,7 +298,7 @@ func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Tr
 					return
 				}
 				// A button keeps its width; the link gives way, as its name.
-				link := s.buttonBase().Style(style.Shrink(1), style.MinWidth(0), style.Justify(style.Start), style.Cursor(style.CursorPointer)).Label(t.Album.Name)
+				link := s.buttonBase().Key(key + "-album-" + count(i)).Style(style.Shrink(1), style.MinWidth(0), style.Justify(style.Start), style.Cursor(style.CursorPointer)).Label(t.Album.Name)
 				link.OnClick(func() {
 					s.navigate(albumPath(t.Album.ID))
 				})
@@ -381,7 +381,7 @@ func (s *shell) artistLinksLive(key string, artists []media.Ref, ink func() styl
 				ui.Text(name).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.SingleLine(true), style.NoShrink(true))
 				continue
 			}
-			link := s.buttonBase().Style(style.NoShrink(true), style.Cursor(style.CursorPointer)).Label(a.Name)
+			link := s.buttonBase().Key(key + "-" + count(j)).Style(style.NoShrink(true), style.Cursor(style.CursorPointer)).Label(a.Name)
 			link.OnClick(func() {
 				s.navigate(artistPath(a.ID))
 			})

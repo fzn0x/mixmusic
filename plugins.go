@@ -38,7 +38,7 @@ func (s *shell) pluginSettings() {
 			}
 			s.row(p.Name+" "+p.Version, desc, func() {
 				on := ui.NewSignal(slices.Contains(s.set.EnabledPlugins, p.ID))
-				s.switchOf(on, locales.PluginSettingsEnable(p.Name)).OnChange(func() { s.enablePlugin(p, on.Peek()) })
+				s.switchOf(on, locales.PluginSettingsEnable(p.Name)).Key("plugin-" + p.ID).OnChange(func() { s.enablePlugin(p, on.Peek()) })
 				// A question the user turned down leaves the plugin as it was.
 				ui.Watch(s.asking.Get, func(q, _ *question) {
 					if q == nil {

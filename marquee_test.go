@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -87,7 +88,7 @@ func countedTester(t testing.TB, s *shell, w, h int) (*ui.Tester, *int) {
 		s.loads["release"] = &loaded[app.Release]{done: true}
 	}
 	builds := 0
-	tt := ui.NewTester(func(c *ui.Context) { builds++; s.view(c) }, w, h)
+	tt := ui.NewTester(func() { builds++; s.view() }, w, h)
 	tt.Frame()
 	return tt, &builds
 }
@@ -330,16 +331,17 @@ func TestMarqueeNoIdleClip(t *testing.T) {
 		size   = float32(16)
 		slotW  = float32(140)
 	)
-	ink := ui.RGB(255, 255, 255)
-	bg := ui.RGB(0, 0, 0)
+	ink := style.RGB(255, 255, 255)
+	bg := style.RGB(0, 0, 0)
 	render := func(useMarquee bool) []byte {
-		tt := ui.NewTester(func(c *ui.Context) {
-			ui.Column(c).Fill().Background(bg).Padding(40).Font(s.lk.body).Children(func() {
-				ui.Box(c).Width(260).Children(func() {
+		tt := ui.NewTester(func() {
+			// TODO(mygo 1.0): .Font(s.lk.body) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Font(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(bg), style.Padding(40), style.Font(s.lk.body)).Children(func() {
+				ui.Box().Style(style.Width(260)).Children(func() {
 					if useMarquee {
-						s.hoverScrollText(c, "clip-test", sample, size, 0, ink, false)
+						s.hoverScrollText("clip-test", sample, size, 0, ink, false)
 					} else {
-						ui.Text(c.Key("plain-test"), sample).FontSize(size).TextColor(ink).SingleLine().MinWidth(0)
+						ui.Text(sample).Key("plain-test").Style(style.FontSize(size), style.TextColor(ink), style.SingleLine(true), style.MinWidth(0))
 					}
 				})
 			})
@@ -353,10 +355,11 @@ func TestMarqueeNoIdleClip(t *testing.T) {
 
 	// While actively scrolling, nothing is painted past the slot's right edge.
 	longSample := sample + " " + strings.Repeat("Overflowing Title Text ", 4)
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Fill().Background(bg).Padding(40).Font(s.lk.body).Children(func() {
-			ui.Row(c).Width(slotW).MinWidth(0).Children(func() {
-				s.hoverScrollText(c, "scroll-clip", longSample, size, 0, ink, true)
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): .Font(s.lk.body) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Font(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(bg), style.Padding(40), style.Font(s.lk.body)).Children(func() {
+			ui.Row().Style(style.Width(slotW), style.MinWidth(0)).Children(func() {
+				s.hoverScrollText("scroll-clip", longSample, size, 0, ink, true)
 			})
 		})
 	}, 340, 120)

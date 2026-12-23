@@ -1,8 +1,6 @@
 package main
 
 import (
-	"github.com/egoist/mygo/ui"
-
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -23,14 +21,16 @@ var allowNotifications = func(s *shell) error { return s.svc.Preferences.AllowNo
 // outside the app come from global shortcuts, songs named in the
 // background from the tray or a global shortcut, and requests from rooms,
 // none of which a phone has, and download checks skip phones.
-func (s *shell) phoneNoticeSettings(c *ui.Context) {
+func (s *shell) phoneNoticeSettings() {
 	if !onPhone {
 		return
 	}
-	s.group(c, locales.PhoneNotifyGroup(), func() {
+	s.group(locales.PhoneNotifyGroup(), func() {
 		switchRow := func(key, title, about string, v *bool, words ...string) {
-			s.row(c, title, about, func() {
-				if !s.switchOf(c.Key(key), v).Label(title).Changed() {
+			s.row(title, about, func() {
+				// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+				if !s.switchOf(v).Label(title).Changed() {
 					return
 				}
 				on := *v

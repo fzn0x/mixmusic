@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -53,23 +54,25 @@ var openWebPage = func(s *shell, u string) { s.openExternal(u) }
 // plays lit with the accent. Only the lines near the view are built. large
 // sets them on the now playing page; while they load, or when they fail,
 // it says so as the lyrics do.
-func (s *shell) episodeDetails(c *ui.Context, t media.Track, large bool) {
+func (s *shell) episodeDetails(t media.Track, large bool) {
 	k := &s.lk
 	where := pick(large, "page", "panel")
 	key, l := s.episodeDetailsOf(t)
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if !l.done || l.err != nil {
-		s.episodeFacts(c, t, media.EpisodeDetails{})
+		s.episodeFacts(t, media.EpisodeDetails{})
 		if !l.done {
-			s.emptyIn(c, locales.EpisodeLooking())
+			s.emptyIn(locales.EpisodeLooking())
 			return
 		}
-		s.emptyIn(c, errorText(l.err))
+		s.emptyIn(errorText(l.err))
 		// An episode without details stays so; a failure may pass.
 		if !errors.Is(l.err, app.ErrNoEpisodeDetails) {
-			ui.Row(c).Padding(0, 24, 8).Children(func() {
-				if s.button(c, "details-retry-"+where, locales.EpisodeTryAgain(), false).Clicked() {
+			// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+			ui.Row().Padding(0, 24, 8).Children(func() {
+				s.button("details-retry-"+where, locales.EpisodeTryAgain(), false).OnClick(func() {
 					s.forget(key)
-				}
+				})
 			})
 		}
 		return
@@ -83,34 +86,38 @@ func (s *shell) episodeDetails(c *ui.Context, t media.Track, large bool) {
 	lines := d.Description
 	// The transcript, from the episode's captions, follows the description.
 	tr, desc := s.transcriptOf(t), max(len(lines), 1)
-	box := ui.Column(c.Key("details-" + where + "-" + t.ID)).Grow(1).MinHeight(0)
+	box := ui.Column().Key("details-"+where+"-"+t.ID).Style(style.Grow(1), style.MinHeight(0))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 	list := ui.Local(box, "list", func() ui.ListState { return ui.ListState{} })
 	box.Children(func() {
-		ui.List(c.Key("details-list-"+where), list, 1+desc+transcriptRows(tr), func(i int) {
+		ui.List(list, 1+desc+transcriptRows(tr), func(i int) {
+			// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			switch {
 			case i > desc:
-				s.transcriptRow(c, i-1-desc, tr, limit)
+				s.transcriptRow(i-1-desc, tr, limit)
 			case i == 0:
-				s.episodeFacts(c, t, d)
+				s.episodeFacts(t, d)
 			case len(lines) == 0:
-				s.emptyIn(c, locales.EpisodeNoDescription())
+				s.emptyIn(locales.EpisodeNoDescription())
 			case blankLine(lines[i-1]):
-				ui.Box(c).Height(8)
+				ui.Box().Style(style.Height(8))
 			default:
 				ink := k.text
 				if i-1 == playing {
 					ink = k.accent
 				}
-				s.descriptionLine(c, lines[i-1], ink, limit)
+				s.descriptionLine(lines[i-1], ink, limit)
 			}
-		}).Grow(1).MinHeight(0)
+		}).Key("details-list-"+where).
+			Style(style.Grow(1), style.MinHeight(0))
 	})
 }
 
 // episodeFacts says what show the episode t is of, and its views, day and
 // length: those of its details d, or its own while d tells none. The
 // show's name opens its page.
-func (s *shell) episodeFacts(c *ui.Context, t media.Track, d media.EpisodeDetails) {
+func (s *shell) episodeFacts(t media.Track, d media.EpisodeDetails) {
 	k := &s.lk
 	show, day, length, plays := d.Show, d.Released, d.DurationMs, d.Plays
 	if e := t.Episode; e != nil {
@@ -137,48 +144,55 @@ func (s *shell) episodeFacts(c *ui.Context, t media.Track, d media.EpisodeDetail
 	if length > 0 {
 		facts = append(facts, longDuration(ms(length)))
 	}
-	ui.RichText(c).FontSize(k.smallSize()).TextColor(k.muted).Padding(4, 24, 12).Children(func() {
+	// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+	ui.RichText(func() {
 		sep := ""
 		if show.Name != "" {
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			if show.ID == "" {
-				ui.Text(c, show.Name)
-			} else if s.linkOf(c, show.Name, "").Clicked() {
+				ui.Text(show.Name)
+			} else if s.linkOf(show.Name, "").Clicked() {
 				s.navigate(podcastPath(show.ID))
 			}
 			sep = " · "
 		}
 		for _, f := range facts {
-			ui.Text(c, sep+f)
+			ui.Text(sep + f)
 			sep = " · "
 		}
-	})
+	}).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted)).Padding(4, 24, 12)
 }
 
 // descriptionLine is a line of a description: its links to web pages open
 // them in the browser, and its times within limit play the episode from
 // there, once it plays; the rest is plain text.
-func (s *shell) descriptionLine(c *ui.Context, line []media.TextRun, ink ui.Color, limit time.Duration) {
+func (s *shell) descriptionLine(line []media.TextRun, ink style.Color, limit time.Duration) {
 	k := &s.lk
-	ui.RichText(c).FontSize(k.bodySize()).TextColor(ink).Padding(2, 24).Children(func() {
+	// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.RichText(func() {
 		for _, r := range line {
+			// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			switch {
 			case strings.HasPrefix(r.Link, "https://") || strings.HasPrefix(r.Link, "http://"):
-				if s.linkOf(c, r.Text, "").Tooltip(r.Link).Clicked() {
+				s.linkOf(r.Text, "").Tooltip(r.Link).OnClick(func() {
 					if u := media.WebLink(r.Link); u != "" {
 						openWebPage(s, u)
 					}
-				}
+				})
 			case r.Seek && ms(r.AtMs) < limit:
 				// An episode that loads isn't moved, as the lyrics don't move a
 				// song that loads.
-				if s.linkOf(c, r.Text, "").Label(locales.EpisodePlayFrom(r.Text)).Clicked() && !s.st.Loading {
+				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+				if s.linkOf(r.Text, "").Label(locales.EpisodePlayFrom(r.Text)).Clicked() && !s.st.Loading {
 					s.p.Seek(ms(r.AtMs))
 				}
 			default:
-				ui.Text(c, r.Text)
+				ui.Text(r.Text)
 			}
 		}
-	})
+	}).Style(style.FontSize(k.bodySize()), style.TextColor(ink), style.Padding(2, 24))
 }
 
 // blankLine reports whether a line of a description holds only spaces.
@@ -219,12 +233,13 @@ func chapterAt(chapters []media.Chapter, pos, limit time.Duration) int {
 // chapters shows in the notch the chapter of the episode t that plays now,
 // with those before and after it, as it shows the line of a song sung now.
 // Details that load, or fail, say so as lyrics do.
-func (n *notch) chapters(c *ui.Context, t media.Track) {
+func (n *notch) chapters(t media.Track) {
 	s := n.s
 	note := func(text string) {
-		ui.Text(c, text).FontSize(12).TextColor(notchMuted).MaxLines(3)
+		ui.Text(text).Style(style.FontSize(12), style.TextColor(notchMuted), style.MaxLines(3))
 	}
 	key, l := s.episodeDetailsOf(t)
+	// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	switch {
 	case !l.done:
 		note(locales.EpisodeLooking())
@@ -232,13 +247,13 @@ func (n *notch) chapters(c *ui.Context, t media.Track) {
 	case l.err != nil:
 		note(errorText(l.err))
 		if !errors.Is(l.err, app.ErrNoEpisodeDetails) {
-			again := s.buttonBase(c.Key("notch-details-retry")).Padding(4, 10).Radius(12).Border(1, notchMuted).
-				AlignSelf(ui.Start).Label(locales.EpisodeTryAgain()).Cursor(ui.CursorPointer)
+			// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+			again := s.buttonBase().Style(style.Padding(4, 10), style.Radius(12), style.BorderWidth(1), style.BorderColor(notchMuted), style.AlignSelf(style.Start), style.Cursor(style.CursorPointer)).Label(locales.EpisodeTryAgain())
 			n.buttonLook(again, false, false)
-			again.Children(func() { ui.Text(c, locales.EpisodeTryAgain()).FontSize(12).TextColor(notchWhite) })
-			if again.Clicked() {
+			again.Children(func() { ui.Text(locales.EpisodeTryAgain()).Style(style.FontSize(12), style.TextColor(notchWhite)) })
+			again.OnClick(func() {
 				s.forget(key)
-			}
+			})
 		}
 		return
 	}
@@ -249,11 +264,13 @@ func (n *notch) chapters(c *ui.Context, t media.Track) {
 		return
 	}
 	at := max(chapterAt(chapters[:in], s.st.Position+lyricsLead(s.st.Speed), limit), 0)
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if at > 0 {
-		ui.Text(c, chapters[at-1].Title).FontSize(12).TextColor(notchMuted).SingleLine().MinWidth(0)
+		ui.Text(chapters[at-1].Title).Style(style.FontSize(12), style.TextColor(notchMuted), style.SingleLine(true), style.MinWidth(0))
 	}
-	ui.Text(c, chapters[at].Title).FontSize(15).FontWeight(600).TextColor(notchWhite).MaxLines(2).MinWidth(0)
+	ui.Text(chapters[at].Title).Style(style.FontSize(15), style.FontWeight(600), style.TextColor(notchWhite), style.MaxLines(2), style.MinWidth(0))
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if at+1 < in {
-		ui.Text(c, chapters[at+1].Title).FontSize(12).TextColor(notchMuted).SingleLine().MinWidth(0)
+		ui.Text(chapters[at+1].Title).Style(style.FontSize(12), style.TextColor(notchMuted), style.SingleLine(true), style.MinWidth(0))
 	}
 }

@@ -1,8 +1,6 @@
 package main
 
 import (
-	"github.com/egoist/mygo/ui"
-
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -12,7 +10,7 @@ func init() { addSettings(colorTypeRows, 75, (*shell).longTitlesRow) }
 // longTitlesRow picks how hovering a truncated song title or artist reveals its
 // full text, in Settings › Appearance › Colour and type. Phones have no hover,
 // so they leave the row out.
-func (s *shell) longTitlesRow(c *ui.Context) {
+func (s *shell) longTitlesRow() {
 	if onPhone {
 		return
 	}
@@ -23,8 +21,8 @@ func (s *shell) longTitlesRow(c *ui.Context) {
 	case settings.LongTitlesOff:
 		chosen = 2
 	}
-	s.row(c, locales.AppearanceLongTitles(), locales.AppearanceLongTitlesDescription(), func() {
-		if s.segmented(c, "long-titles", locales.AppearanceLongTitles(), &chosen,
+	s.row(locales.AppearanceLongTitles(), locales.AppearanceLongTitlesDescription(), func() {
+		if s.segmented("long-titles", locales.AppearanceLongTitles(), &chosen,
 			locales.AppearanceLongTitlesScroll(),
 			locales.AppearanceLongTitlesTooltip(),
 			locales.AppearanceLongTitlesOff(),

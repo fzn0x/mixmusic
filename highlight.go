@@ -5,20 +5,18 @@ package main
 // button on the now playing page and a command away.
 
 import (
-	"github.com/egoist/mygo/ui"
-
 	"github.com/fzn0x/mixmusic/locales"
 )
 
 // highlightButton jumps to the highlight of the track that plays, when it
 // has one.
-func (s *shell) highlightButton(c *ui.Context) {
+func (s *shell) highlightButton() {
 	if s.st.Highlight <= 0 {
 		return
 	}
-	if s.iconButton(c, "now-highlight", "highlight", locales.PlayerJumpToHighlight(), false, 18).Clicked() {
+	s.iconButton("now-highlight", "highlight", locales.PlayerJumpToHighlight(), false, 18).OnClick(func() {
 		s.jumpToHighlight()
-	}
+	})
 }
 
 // jumpToHighlight plays the track that plays from its highlight, or tells

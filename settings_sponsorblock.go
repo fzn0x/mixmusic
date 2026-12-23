@@ -3,6 +3,7 @@ package main
 import (
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/sponsorblock"
@@ -20,16 +21,18 @@ func init() { addSettings("playback", 75, (*shell).skipPartsSettings) }
 const partRows = "playback › Skip parts of videos"
 
 // skipPartsSettings show the rows of skipping parts of videos.
-func (s *shell) skipPartsSettings(c *ui.Context) {
-	s.group(c, locales.SkipPartsGroup(), func() { s.settingsOf(c, partRows) })
+func (s *shell) skipPartsSettings() {
+	s.group(locales.SkipPartsGroup(), func() { s.settingsOf(partRows) })
 }
 
 func init() { addSettings(partRows, 10, (*shell).skipPartsRow) }
 
 // skipPartsRow turns the skipping on.
-func (s *shell) skipPartsRow(c *ui.Context) {
-	s.row(c, locales.SkipPartsTitle(), locales.SkipPartsAbout(), func() {
-		if s.switchOf(c.Key("skip-parts"), &s.set.SkipParts.On).Label(locales.SkipPartsSwitchLabel()).Changed() {
+func (s *shell) skipPartsRow() {
+	s.row(locales.SkipPartsTitle(), locales.SkipPartsAbout(), func() {
+		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.switchOf(&s.set.SkipParts.On).Label(locales.SkipPartsSwitchLabel()).Changed() {
 			s.save()
 		}
 	}, "sponsorblock sponsor intro outro segments")
@@ -64,14 +67,16 @@ func init() { addSettings(partRows, 20, (*shell).partKindRows) }
 
 // partKindRows tick the kinds of parts skipped, each in a row of its own,
 // while parts are skipped.
-func (s *shell) partKindRows(c *ui.Context) {
+func (s *shell) partKindRows() {
 	if !s.set.SkipParts.On {
 		return
 	}
 	for _, kind := range sponsorblock.Kinds {
 		on := s.set.SkipParts.Skips(kind)
-		s.row(c, partKindName(kind), partKindAbout(kind), func() {
-			box := s.pointerKeys(ui.Checkbox(c.Key("skip-part-"+string(kind)), &on, "")).Label(locales.SkipPartsKindSkip(partKindName(kind)))
+		s.row(partKindName(kind), partKindAbout(kind), func() {
+			// TODO(mygo 1.0): ui.Checkbox takes a signal in 1.0, not a pointer: keep on in a *ui.Signal and pass it
+			box := s.pointerKeys(ui.Checkbox(&on, "").Key("skip-part-" + string(kind))).Label(locales.SkipPartsKindSkip(partKindName(kind)))
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			if box.Changed() {
 				kinds := slices.DeleteFunc(slices.Clone(s.set.SkipParts.Kinds), func(k sponsorblock.Kind) bool { return k == kind })
 				if on {
@@ -88,13 +93,15 @@ func init() { addSettings(partRows, 30, (*shell).highlightRow) }
 
 // highlightRow marks the highlight SponsorBlock tells of a video, while
 // parts are skipped.
-func (s *shell) highlightRow(c *ui.Context) {
+func (s *shell) highlightRow() {
 	if !s.set.SkipParts.On {
 		return
 	}
-	s.row(c, locales.SkipPartsHighlightTitle(), locales.SkipPartsHighlightAbout(), func() {
+	s.row(locales.SkipPartsHighlightTitle(), locales.SkipPartsHighlightAbout(), func() {
 		on := s.set.SkipParts.Highlight
-		box := s.pointerKeys(ui.Checkbox(c.Key("part-highlight"), &on, "")).Label(locales.SkipPartsHighlightMark())
+		// TODO(mygo 1.0): ui.Checkbox takes a signal in 1.0, not a pointer: keep on in a *ui.Signal and pass it
+		box := s.pointerKeys(ui.Checkbox(&on, "").Key("part-highlight")).Label(locales.SkipPartsHighlightMark())
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if box.Changed() {
 			s.set.SkipParts.Highlight = on
 			s.save()
@@ -106,12 +113,12 @@ func init() { addSettings(partRows, 40, (*shell).partServerRow) }
 
 // partServerRow names the mirror of SponsorBlock to ask in its place,
 // while parts are skipped.
-func (s *shell) partServerRow(c *ui.Context) {
+func (s *shell) partServerRow() {
 	if !s.set.SkipParts.On {
 		return
 	}
-	s.row(c, locales.SkipPartsServerTitle(), locales.SkipPartsServerAbout(), func() {
-		in, _ := s.settingInput(c, "part-server", s.set.SkipParts.Server, func(address string) {
+	s.row(locales.SkipPartsServerTitle(), locales.SkipPartsServerAbout(), func() {
+		in, _ := s.settingInput("part-server", s.set.SkipParts.Server, func(address string) {
 			server := sponsorblock.Server(address)
 			if address != "" && server == "" {
 				s.notes = append(s.notes, notice(locales.SkipPartsServerUse(sponsorblock.ServerURL)))
@@ -127,15 +134,17 @@ func (s *shell) partServerRow(c *ui.Context) {
 func init() { addSettings(partRows, 50, (*shell).partCredit) }
 
 // partCredit credits SponsorBlock's data, as its license asks.
-func (s *shell) partCredit(c *ui.Context) {
+func (s *shell) partCredit() {
 	k := &s.lk
 	const license, site = "CC BY-NC-SA 4.0", "https://sponsor.ajay.app/"
-	s.found(c, "", locales.SkipPartsCredit(license, site), func() {
-		ui.RichText(c).FontSize(k.smallSize()).TextColor(k.muted).Padding(12, 0).MaxWidth(720).Children(func() {
-			inlineMessage(c, locales.SkipPartsCredit(mark(0, license), mark(1, site)),
-				func(text string) { s.linkOf(c, text, "https://creativecommons.org/licenses/by-nc-sa/4.0/") },
-				func(text string) { s.linkOf(c, text, site) })
-		})
+	s.found("", locales.SkipPartsCredit(license, site), func() {
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.RichText(func() {
+			inlineMessage(locales.SkipPartsCredit(mark(0, license), mark(1, site)),
+				func(text string) { s.linkOf(text, "https://creativecommons.org/licenses/by-nc-sa/4.0/") },
+				func(text string) { s.linkOf(text, site) })
+		}).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Padding(12, 0), style.MaxWidth(720))
 	})
 }
 

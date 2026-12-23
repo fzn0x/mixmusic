@@ -3,6 +3,7 @@ package main
 import (
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/locales"
@@ -29,7 +30,8 @@ const (
 
 // miniSeek is the progress along the foot of the player, w wide, which
 // seeks.
-func (s *shell) miniSeek(c *ui.Context, w float32) {
+func (s *shell) miniSeek(w float32) {
+	c := ui.Current()
 	k := &s.lk
 	dur := s.miniDuration()
 	if !s.seeking {
@@ -37,13 +39,16 @@ func (s *shell) miniSeek(c *ui.Context, w float32) {
 	}
 	hi := max(dur.Seconds(), 1)
 	at := time.Duration(s.seekTo * float64(time.Second))
-	seek := ui.SliderBase(c.Key("mini-seek"), &s.seekTo, 0, hi).Absolute().Left(0).Bottom(0).Size(w, miniSeekRoom).
-		Label(locales.PlayerSeek()).Value(locales.MiniSeekValue(clock(at), clockLength(dur))).Disabled(s.st.Loading).Cursor(ui.CursorPointer)
+	// TODO(mygo 1.0): ui.SliderBase takes a signal in 1.0, not a pointer: keep s.seekTo in a *ui.Signal and pass it
+	seek := ui.SliderBase(&s.seekTo, 0, hi).Key("mini-seek").Style(style.Position(style.Absolute), style.Left(0), style.Bottom(0), style.Width(w), style.Height(miniSeekRoom), style.Cursor(style.CursorPointer)).Label(locales.PlayerSeek()).Value(locales.MiniSeekValue(clock(at), clockLength(dur))).Disabled(s.st.Loading)
+	// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
 	_, _, held := seek.Dragged()
+	// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 	if !held && (s.seeking || seek.Changed()) {
 		s.p.Seek(time.Duration(s.seekTo * float64(time.Second)))
 	}
 	s.seeking = held
+	// TODO(mygo 1.0): PointerPosition is gone: .OnPointerMove(func(x, y float32) { … }), or X and Y of .OnPointer's ui.PointerEvent
 	px, _, over := seek.PointerPosition()
 	over = over && !s.st.Loading
 	active := held || over || seek.FocusVisible()
@@ -55,9 +60,11 @@ func (s *shell) miniSeek(c *ui.Context, w float32) {
 	wavy := s.set.WavyProgress
 	rise := float32(0)
 	if wavy {
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		rise = seek.Animate("wave", b2f(s.st.Playing && !s.st.Loading), waveEase)
 	}
-	still := s.still(c)
+	still := s.still()
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	points := ui.Local(seek, "wave", func() [][2]float32 { return nil })
 	seek.Draw(func(p *ui.Painter, r ui.Rect) {
 		x, part := r.X, r.W*done
@@ -126,8 +133,13 @@ func (s *shell) miniSeek(c *ui.Context, w float32) {
 		label, tw = mark, max(min(220, w-4), tw)
 	}
 	x := min(max(px-tw/2, 2), w-tw-2)
-	ui.Box(c.Key("mini-seek-time")).Absolute().Left(x).Bottom(miniSeekRoom+2).Size(tw, th).Radius(k.radiusSm).
-		Background(k.raised).Border(1, k.border).Center().PassThrough().AccessHidden(true).Children(func() {
-		ui.Text(c, label).FontSize(k.captionSize()).FontFeatures("tnum").TextColor(k.text).SingleLine()
+	// TODO(mygo 1.0): .Left(x) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Background(k.raised) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Border(k.border) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.BorderWidth(func() … {…}), s.BorderColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Box().Key("mini-seek-time").Style(style.Position(style.Absolute), style.Left(x), style.Bottom(miniSeekRoom+2), style.Width(tw), style.Height(th), style.Radius(k.radiusSm), style.Background(k.raised), style.BorderWidth(1), style.BorderColor(k.border), style.Align(style.Center), style.Justify(style.Center)).PassThrough(true).AccessHidden(true).Children(func() {
+		// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.text) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(label).Style(style.FontSize(k.captionSize()), style.FontFeatures("tnum"), style.TextColor(k.text), style.SingleLine(true))
 	})
 }

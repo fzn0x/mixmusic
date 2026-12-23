@@ -19,6 +19,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/hct"
@@ -41,7 +42,7 @@ type tagsView struct {
 	// name of the tag edit, as typed; query the search of Choose items.
 	name, rename, query string
 	// inks are the tags' colours as they read on the grounds asked.
-	inks map[tagInkKey]ui.Color
+	inks map[tagInkKey]style.Color
 }
 
 // tagTarget is what the Tags… dialog tags: its mark, the IDs it goes by,
@@ -87,7 +88,7 @@ const (
 // tagInkKey is a colour of the palette, on a ground, in a mode.
 type tagInkKey struct {
 	name   string
-	ground ui.Color
+	ground style.Color
 	dark   bool
 }
 
@@ -115,14 +116,14 @@ func tagShade(h tagHue, dark bool) color.NRGBA {
 // tagInk is the colour named name as it reads on ground: its shade of the
 // look's mode, made to read there at 3:1 where a theme's ground or a
 // colour file takes it too close.
-func (s *shell) tagInk(name string, ground ui.Color) ui.Color {
+func (s *shell) tagInk(name string, ground style.Color) style.Color {
 	v := &s.order.tags
 	key := tagInkKey{name, ground, s.lk.dark}
 	if c, ok := v.inks[key]; ok {
 		return c
 	}
 	if v.inks == nil || len(v.inks) >= 512 {
-		v.inks = map[tagInkKey]ui.Color{}
+		v.inks = map[tagInkKey]style.Color{}
 	}
 	c := col(readableOn(tagShade(tagHueOf(name), s.lk.dark), nrgba(ground)))
 	v.inks[key] = c
@@ -131,14 +132,16 @@ func (s *shell) tagInk(name string, ground ui.Color) ui.Color {
 
 // The grounds the tags' colours show on: the chips' fill, and the
 // dialogs'.
-func (s *shell) chipGround() ui.Color   { return col(over(nrgba(s.lk.surface2), nrgba(s.lk.bg))) }
-func (s *shell) dialogGround() ui.Color { return col(over(nrgba(s.lk.surface), nrgba(s.lk.bg))) }
+func (s *shell) chipGround() style.Color   { return col(over(nrgba(s.lk.surface2), nrgba(s.lk.bg))) }
+func (s *shell) dialogGround() style.Color { return col(over(nrgba(s.lk.surface), nrgba(s.lk.bg))) }
 
 // tagDot is the dot of a tag's colour, of size, as it reads on ground,
 // with a ring of ring around it, unless ring is clear.
-func (s *shell) tagDot(c *ui.Context, name string, ground ui.Color, size float32, ring ui.Color) {
-	d := ui.Box(c).Size(size, size).Radius(size / 2).Shrink(0).Background(s.tagInk(name, ground))
+func (s *shell) tagDot(name string, ground style.Color, size float32, ring style.Color) {
+	// TODO(mygo 1.0): .Background(s.tagInk(name, ground)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	d := ui.Box().Style(style.Width(size), style.Height(size), style.Radius(size/2), style.NoShrink(true), style.Background(s.tagInk(name, ground)))
 	if ring.A > 0 {
+		// TODO(mygo 1.0): .Border is an attribute now: put s.BorderWidth(…), s.BorderColor(…) in the element's Style, given a signal or a function of the state
 		d.Border(1.5, ring)
 	}
 }
@@ -249,9 +252,10 @@ func (s *shell) albumIDs(a media.Album) []string {
 // tagsItem is the item of a menu that opens Tags… for mark's item, which
 // goes by the IDs of ids, its own first.
 func (s *shell) tagsItem(m *ui.Menu, mark library.Mark, ids []string) {
-	if m.Item(locales.LibraryTagsItem()).Chosen() {
+	// TODO(mygo 1.0): this handler changes s.order.tags.item, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+	m.Item(locales.LibraryTagsItem()).OnClick(func() {
 		s.order.tags.item = &tagTarget{mark: mark, ids: ids}
-	}
+	})
 }
 
 // playlistTagsItem and albumTagsItem are tagsItem of a playlist, and of
@@ -288,14 +292,18 @@ func (s *shell) albumLibraryItems(a media.Album) func(m *ui.Menu) {
 // the dot of the colour named dot unless it's "". A toggle tells
 // assistive technology whether it's on. It returns whether it was
 // clicked.
-func (s *shell) tagChip(c *ui.Context, key, label, dot string, on, toggle bool, glyph string) bool {
+func (s *shell) tagChip(key, label, dot string, on, toggle bool, glyph string) bool {
 	k := &s.lk
-	b := s.buttonBase(c.Key(key)).Height(32).PaddingX(14).Gap(8).Radius(k.round(32)).Label(label).
-		Cursor(ui.CursorPointer).AlignItems(ui.Center)
+	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+	// TODO(mygo 1.0): .Radius(k.round(32)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	b := s.buttonBase().Style(style.Height(32), style.Padding(0, 14, 0, 14), style.Gap(8), style.Radius(k.round(32)), style.Cursor(style.CursorPointer), style.Align(style.Center)).Label(label)
+
 	if toggle {
 		b.Role(ui.RoleToggleButton).Checked(on)
 	}
 	fill, ink := k.surface2, k.text
+	// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	switch {
 	case on:
 		fill, ink = k.selected, k.selectedText
@@ -304,6 +312,7 @@ func (s *shell) tagChip(c *ui.Context, key, label, dot string, on, toggle bool, 
 	case b.Hovered():
 		fill = k.surface2.Mix(k.text, 0.08)
 	}
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	b.Background(fill)
 	s.pressMotion(b, 0.95)
 	b.Children(func() {
@@ -311,37 +320,47 @@ func (s *shell) tagChip(c *ui.Context, key, label, dot string, on, toggle bool, 
 		case dot != "" && on:
 			// The chosen chip's fill takes the accent, which the dot's
 			// colour may not stand out from: its ring does.
-			s.tagDot(c, dot, s.chipGround(), 12, k.selectedText)
+			s.tagDot(dot, s.chipGround(), 12, k.selectedText)
 		case dot != "":
-			s.tagDot(c, dot, s.chipGround(), 12, ui.Transparent)
+			s.tagDot(dot, s.chipGround(), 12, style.Transparent)
 		case glyph != "":
-			ui.Icon(c, icon(glyph)).FontSize(16).TextColor(ink)
+			// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Icon(icon(glyph)).Style(style.FontSize(16), style.TextColor(ink))
 		}
-		t := ui.Text(c, label).FontSize(k.smallSize()).TextColor(ink).SingleLine()
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		t := ui.Text(label).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.SingleLine(true))
 		k.labelWeight(t)
 	})
+	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 	return b.Clicked()
 }
 
 // tagChips are the row of the tags, once there are some, under key: All,
 // which chooses none, the tags in the user's order, which each turn on
 // and off, and Manage tags, then Match any and Match all.
-func (s *shell) tagChips(c *ui.Context, key string) {
+func (s *shell) tagChips(key string) {
 	tags := s.svc.Collection.Tags()
 	if len(tags) == 0 {
 		return
 	}
 	k := &s.lk
 	chosen := s.chosenTags(tags)
-	ui.Row(c.Key(key+"-tags")).Gap(16).Wrap().AlignItems(ui.Center).Margin(0, 0, 24).Children(func() {
-		chips := ui.Row(c.Key(key + "-tag-chips")).Role(ui.RoleGroup).Label(locales.LibraryTagsFilter())
-		chips.Gap(8).Wrap().AlignItems(ui.Center).Shrink(1).MinWidth(0).Children(func() {
-			if s.tagChip(c, key+"-tag-all", k.sentence(locales.LibraryTagsAll()), "", len(chosen) == 0, true, "") {
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Row().Key(key+"-tags").Style(style.Gap(16), style.Wrap(true), style.Align(style.Center)).Margin(0, 0, 24).Children(func() {
+		chips := ui.Row().Key(key + "-tag-chips").Role(ui.RoleGroup).Label(locales.LibraryTagsFilter())
+		// TODO(mygo 1.0): .MinWidth is an attribute now: put s.MinWidth(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Shrink is an attribute now: put s.Shrink(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .AlignItems is an attribute now: put s.Align(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Wrap is an attribute now: put s.Wrap(true) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Gap is an attribute now: put s.Gap(…) in the element's Style, given a signal or a function of the state
+		chips.Gap(8).Wrap().AlignItems(style.Center).Shrink(1).MinWidth(0).Children(func() {
+			if s.tagChip(key+"-tag-all", k.sentence(locales.LibraryTagsAll()), "", len(chosen) == 0, true, "") {
 				s.setTagFilter(nil)
 			}
 			for _, t := range tags {
 				on := slices.Contains(chosen, t.ID)
-				if s.tagChip(c, key+"-tag-"+t.ID, t.Name, t.Color, on, true, "") {
+				if s.tagChip(key+"-tag-"+t.ID, t.Name, t.Color, on, true, "") {
 					if on {
 						s.setTagFilter(slices.DeleteFunc(slices.Clone(chosen), func(id string) bool { return id == t.ID }))
 					} else {
@@ -349,7 +368,7 @@ func (s *shell) tagChips(c *ui.Context, key string) {
 					}
 				}
 			}
-			if s.tagChip(c, key+"-tag-manage", k.sentence(locales.LibraryTagsManage()), "", false, false, "tag") {
+			if s.tagChip(key+"-tag-manage", k.sentence(locales.LibraryTagsManage()), "", false, false, "tag") {
 				s.openManageTags()
 			}
 		})
@@ -357,7 +376,7 @@ func (s *shell) tagChips(c *ui.Context, key string) {
 		if s.set.TagsMatchAll {
 			way = 1
 		}
-		if s.segmented(c, key+"-tag-match", locales.LibraryTagsMatchLabel(), &way, locales.LibraryTagsMatchAny(), locales.LibraryTagsMatchAll()) {
+		if s.segmented(key+"-tag-match", locales.LibraryTagsMatchLabel(), &way, locales.LibraryTagsMatchAny(), locales.LibraryTagsMatchAll()) {
 			s.set.TagsMatchAll = way == 1
 			s.save()
 		}
@@ -457,9 +476,9 @@ func (s *shell) taggables() (items []taggedItem, loading bool) {
 // tagsLibrary is Library › Tags: the row of tags, then all that has the
 // tags chosen, or, with none chosen, all that has a tag, together in one
 // grid, the pinned first.
-func (s *shell) tagsLibrary(c *ui.Context) {
+func (s *shell) tagsLibrary() {
 	col := s.svc.Collection
-	s.tagChips(c, "tags")
+	s.tagChips("tags")
 	chosen := s.chosenTags(col.Tags())
 	items, loading := s.taggables()
 	var shown []taggedItem
@@ -470,78 +489,87 @@ func (s *shell) tagsLibrary(c *ui.Context) {
 	}
 	slices.SortStableFunc(shown, func(a, b taggedItem) int { return comparePins(col.PinAt(a.id()), col.PinAt(b.id())) })
 	if len(shown) > 0 {
-		s.tileWrap(c, func() {
+		s.tileWrap(func() {
 			for _, it := range shown {
-				s.taggedTile(c, it)
+				s.taggedTile(it)
 			}
 		})
 	}
 	switch {
 	case loading:
-		s.moreComing(c, "tags")
+		s.moreComing("tags")
 	case len(shown) == 0 && len(chosen) == 0:
-		s.emptyLine(c, locales.LibraryTagsNothingTagged())
+		s.emptyLine(locales.LibraryTagsNothingTagged())
 	case len(shown) == 0:
-		s.emptyLine(c, locales.LibraryTagsNoItemMatch())
+		s.emptyLine(locales.LibraryTagsNoItemMatch())
 	}
 }
 
 // taggedTile is the tile of it in Library › Tags, whose menu is the one
 // of its own list's.
-func (s *shell) taggedTile(c *ui.Context, it taggedItem) {
+func (s *shell) taggedTile(it taggedItem) {
 	key := "tagged-" + it.id()
 	switch {
 	case it.from == "mix":
-		s.playlistTileOf(c, key, *it.playlist, nil, nil)
+		s.playlistTileOf(key, *it.playlist, nil, nil)
 	case it.playlist != nil:
-		s.playlistTileWith(c, key, *it.playlist, s.libraryItems(it.from))
+		s.playlistTileWith(key, *it.playlist, s.libraryItems(it.from))
 	case it.from == "computer":
-		s.albumTile(c, key, *it.album)
+		s.albumTile(key, *it.album)
 	default:
-		s.albumTileWith(c, key, *it.album, s.albumLibraryItems(*it.album))
+		s.albumTileWith(key, *it.album, s.albumLibraryItems(*it.album))
 	}
 }
 
 // libraryTagDialogs are the dialogs of the tags: Tags… and Manage tags.
-func (s *shell) libraryTagDialogs(c *ui.Context) {
-	s.itemTagsDialog(c)
-	s.manageTagsDialog(c)
+func (s *shell) libraryTagDialogs() {
+	s.itemTagsDialog()
+	s.manageTagsDialog()
 }
 
 // tagCheck is the check box of the tag t, under key, on when on: its
 // colour's dot as it reads on the dialog, and its name. It returns
 // whether the user turned it on or off.
-func (s *shell) tagCheck(c *ui.Context, key string, t library.Tag, on bool) bool {
-	return s.checkRow(c, key, t.Name, "", on, func() { s.tagDot(c, t.Color, s.dialogGround(), 12, ui.Transparent) })
+func (s *shell) tagCheck(key string, t library.Tag, on bool) bool {
+	return s.checkRow(key, t.Name, "", on, func() { s.tagDot(t.Color, s.dialogGround(), 12, style.Transparent) })
 }
 
 // checkRow is a row of a dialog that checks what it names, title, with
 // sub under it unless it's "", and what lead shows before the title: on
 // when on. It returns whether the user turned it on or off.
-func (s *shell) checkRow(c *ui.Context, key, title, sub string, on bool, lead func()) bool {
+func (s *shell) checkRow(key, title, sub string, on bool, lead func()) bool {
 	k := &s.lk
 	was := on
-	box := ui.CheckboxBase(c.Key(key), &on).Label(title).Row().Gap(12).AlignItems(ui.Center).PaddingY(6).PaddingX(8).
-		Radius(k.radiusSm).Cursor(ui.CursorPointer)
+	// TODO(mygo 1.0): ui.CheckboxBase takes a signal in 1.0, not a pointer: keep on in a *ui.Signal and pass it
+	// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	box := ui.CheckboxBase(&on).Key(key).Label(title).Style(style.Direction(style.Horizontal), style.Gap(12), style.Align(style.Center), style.Padding(6, 8, 6, 8), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer))
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if box.Hovered() {
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		box.Background(k.hover)
 	}
 	box.Children(func() {
-		face := ui.Box(c).Size(18, 18).Radius(4).Center().Shrink(0)
+		face := ui.Box().Style(style.Width(18), style.Height(18), style.Radius(4), style.Align(style.Center), style.Justify(style.Center), style.NoShrink(true))
 		if on {
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			face.Background(k.accent).Children(func() {
-				ui.Icon(c, icon("check")).FontSize(14).TextColor(k.accentText)
+				// TODO(mygo 1.0): .TextColor(k.accentText) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Icon(icon("check")).Style(style.FontSize(14), style.TextColor(k.accentText))
 			})
 		} else {
+			// TODO(mygo 1.0): .Border is an attribute now: put s.BorderWidth(…), s.BorderColor(…) in the element's Style, given a signal or a function of the state
 			face.Border(2, k.outline)
 		}
 		if lead != nil {
 			lead()
 		}
-		ui.Column(c).Gap(2).Grow(1).MinWidth(0).Children(func() {
-			ui.Text(c, title).FontSize(k.bodySize()).SingleLine().MinWidth(0)
+		ui.Column().Style(style.Gap(2), style.Grow(1), style.MinWidth(0)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(title).Style(style.FontSize(k.bodySize()), style.SingleLine(true), style.MinWidth(0))
 			if sub != "" {
-				ui.Text(c, sub).FontSize(k.smallSize()).TextColor(k.muted).SingleLine().MinWidth(0)
+				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(sub).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true), style.MinWidth(0))
 			}
 		})
 	})
@@ -551,18 +579,22 @@ func (s *shell) checkRow(c *ui.Context, key, title, sub string, on bool, lead fu
 // newTagField is the field that names a new tag, under key, with Add tag
 // beside it, among tags: a tag made, or the tag of the name already,
 // goes to made. At the most tags, it says so instead.
-func (s *shell) newTagField(c *ui.Context, key string, name *string, tags []library.Tag, made func(t library.Tag)) {
+func (s *shell) newTagField(key string, name *string, tags []library.Tag, made func(t library.Tag)) {
 	k := &s.lk
 	if len(tags) >= library.MaxTags {
-		ui.Text(c, locales.LibraryTagsFull(library.MaxTags)).FontSize(k.smallSize()).TextColor(k.muted)
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.LibraryTagsFull(library.MaxTags)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 		return
 	}
-	ui.Row(c.Key(key)).Gap(8).Wrap().AlignItems(ui.Center).Children(func() {
+	ui.Row().Key(key).Style(style.Gap(8), style.Wrap(true), style.Align(style.Center)).Children(func() {
 		label := locales.LibraryTagsNewLabel()
-		in := keyboard(ui.TextInput(c.Key(key+"-name"), name), fieldName).Placeholder(k.sentence(label)).Label(label).
-			MaxLength(library.MaxTagName).Width(260).Shrink(1).MinWidth(160)
+		in := keyboard(ui.TextInput(name).Key(key+"-name"), fieldName).Placeholder(k.sentence(label)).Label(label).
+			MaxLength(library.MaxTagName).Style(style.Width(260), style.Shrink(1), style.MinWidth(160))
 		clean := library.TagName(*name)
-		add := s.dialogButton(c, key+"-add", locales.LibraryTagsAdd(), false).Disabled(clean == "")
+		add := s.dialogButton(key+"-add", locales.LibraryTagsAdd(), false).Disabled(clean == "")
+		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+		// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
 		if (add.Clicked() || in.Submitted()) && clean != "" {
 			t, err := s.svc.Collection.NewTag(clean, nextTagColor(tags))
 			if err != nil {
@@ -578,7 +610,7 @@ func (s *shell) newTagField(c *ui.Context, key string, name *string, tags []libr
 // itemTagsDialog is the dialog Tags… opens: the tags as check boxes,
 // which put each on the item or take it off at once, and the field that
 // makes a new one, on it.
-func (s *shell) itemTagsDialog(c *ui.Context) {
+func (s *shell) itemTagsDialog() {
 	v := &s.order.tags
 	it := v.item
 	if it == nil {
@@ -588,28 +620,32 @@ func (s *shell) itemTagsDialog(c *ui.Context) {
 	tags := s.svc.Collection.Tags()
 	on := s.tagsOn(it.ids)
 	open := true
-	s.dialog(c, &open, dialogOptions{key: "item-tags", title: locales.LibraryTagsItemTitle(it.mark.Title), width: 480}, func() {
+	s.dialog(&open, dialogOptions{key: "item-tags", title: locales.LibraryTagsItemTitle(it.mark.Title), width: 480}, func() {
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if len(tags) == 0 {
-			ui.Text(c, locales.LibraryTagsNone()).FontSize(k.bodySize()).TextColor(k.muted)
+			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.LibraryTagsNone()).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
 		} else {
-			ui.Column(c.Key("item-tags-list")).Gap(2).Children(func() {
+			ui.Column().Key("item-tags-list").Style(style.Gap(2)).Children(func() {
 				for _, t := range tags {
 					had := slices.Contains(on, t.ID)
-					if s.tagCheck(c, "item-tag-"+t.ID, t, had) {
+					if s.tagCheck("item-tag-"+t.ID, t, had) {
 						s.setTagged(t.ID, it, !had)
 					}
 				}
 			})
 		}
-		s.newTagField(c, "item-tags-new", &it.name, tags, func(t library.Tag) { s.setTagged(t.ID, it, true) })
+		s.newTagField("item-tags-new", &it.name, tags, func(t library.Tag) { s.setTagged(t.ID, it, true) })
 	}, func() {
-		if s.dialogButton(c, "item-tags-manage", locales.LibraryTagsManageItem(), false).Clicked() {
+		// TODO(mygo 1.0): this handler changes v.item, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		s.dialogButton("item-tags-manage", locales.LibraryTagsManageItem(), false).OnClick(func() {
 			v.item = nil
 			s.openManageTags()
-		}
-		if s.dialogButton(c, "item-tags-done", locales.LibraryTagsDone(), true).Clicked() {
+		})
+		s.dialogButton("item-tags-done", locales.LibraryTagsDone(), true).OnClick(func() {
 			v.item = nil
-		}
+		})
 	})
 	if !open {
 		v.item = nil
@@ -639,7 +675,7 @@ func (s *shell) openManageTags() {
 // manageTagsDialog is Manage tags, while it shows: the list of the
 // tags, a tag, its Choose items… or the question before it's deleted.
 // Escape goes back a step.
-func (s *shell) manageTagsDialog(c *ui.Context) {
+func (s *shell) manageTagsDialog() {
 	v := &s.order.tags
 	if !v.managing {
 		return
@@ -653,13 +689,13 @@ func (s *shell) manageTagsDialog(c *ui.Context) {
 	open := true
 	switch {
 	case i >= 0 && v.deleting == v.edit:
-		s.deleteTagView(c, &open, tags[i])
+		s.deleteTagView(&open, tags[i])
 	case i >= 0 && v.choosing == v.edit:
-		s.chooseItemsView(c, &open, tags[i])
+		s.chooseItemsView(&open, tags[i])
 	case i >= 0:
-		s.editTagView(c, &open, tags[i])
+		s.editTagView(&open, tags[i])
 	default:
-		s.tagListView(c, &open, tags)
+		s.tagListView(&open, tags)
 	}
 	if !open {
 		s.manageBack(tags)
@@ -698,45 +734,49 @@ func (s *shell) manageDone(tags []library.Tag) {
 // tagListView is the list of Manage tags: a row of each tag, which opens
 // it and moves among the others, by drag or with Alt and the arrows, and
 // the field of a new tag.
-func (s *shell) tagListView(c *ui.Context, open *bool, tags []library.Tag) {
+func (s *shell) tagListView(open *bool, tags []library.Tag) {
 	k := &s.lk
 	v := &s.order.tags
 	keys := make([]string, len(tags))
 	for i, t := range tags {
 		keys[i] = t.ID
 	}
-	s.dialog(c, open, dialogOptions{key: "manage-tags", title: locales.LibraryTagsManage(), width: 520}, func() {
+	s.dialog(open, dialogOptions{key: "manage-tags", title: locales.LibraryTagsManage(), width: 520}, func() {
 		if len(tags) == 0 {
-			ui.Text(c, locales.LibraryTagsNone()).FontSize(k.bodySize()).TextColor(k.muted)
+			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.LibraryTagsNone()).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
 		} else {
-			ui.Text(c, s.hintFor(locales.LibraryTagsManageHint, locales.LibraryTagsManageHintTouch, locales.LibraryTagsManageHintRemote)).FontSize(k.smallSize()).TextColor(k.muted)
-			ui.Column(c.Key("manage-tags-list")).Gap(2).Children(func() {
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(s.hintFor(locales.LibraryTagsManageHint, locales.LibraryTagsManageHintTouch, locales.LibraryTagsManageHintRemote)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+			ui.Column().Key("manage-tags-list").Style(style.Gap(2)).Children(func() {
 				for _, t := range tags {
-					s.tagRow(c, t, keys)
+					s.tagRow(t, keys)
 				}
 			})
 		}
-		s.newTagField(c, "manage-tags-new", &v.name, tags, func(library.Tag) {})
+		s.newTagField("manage-tags-new", &v.name, tags, func(library.Tag) {})
 	}, func() {
-		if s.dialogButton(c, "manage-tags-done", locales.LibraryTagsDone(), true).Clicked() {
+		s.dialogButton("manage-tags-done", locales.LibraryTagsDone(), true).OnClick(func() {
 			s.manageDone(tags)
-		}
+		})
 	})
 }
 
 // tagRow is the row of the tag t in Manage tags, among the tags of keys:
 // its colour, its name and how many items it's on. A click, or Enter,
 // opens it.
-func (s *shell) tagRow(c *ui.Context, t library.Tag, keys []string) {
+func (s *shell) tagRow(t library.Tag, keys []string) {
 	if !television() {
-		s.tagRowButton(c, t, keys, false)
+		s.tagRowButton(t, keys, false)
 		return
 	}
 	// A Move up and a Move down button follow the row.
 	i := slices.Index(keys, t.ID)
-	ui.Row(c.Key("tag-line-" + t.ID)).Gap(4).AlignItems(ui.Center).Children(func() {
-		s.tagRowButton(c, t, keys, true)
-		s.moveButtons(c, "tag-"+t.ID, i, len(keys), func(by int) {
+	ui.Row().Key("tag-line-"+t.ID).Style(style.Gap(4), style.Align(style.Center)).Children(func() {
+		s.tagRowButton(t, keys, true)
+		s.moveButtons("tag-"+t.ID, i, len(keys), func(by int) {
 			if err := s.svc.Collection.MoveTag(t.ID, keys[i+by], nil); err != nil {
 				s.notes = append(s.notes, noticeOf(err))
 			}
@@ -746,20 +786,24 @@ func (s *shell) tagRow(c *ui.Context, t library.Tag, keys []string) {
 
 // tagRowButton is the button of the row of the tag t, which opens the tag,
 // and grows to its line if grow.
-func (s *shell) tagRowButton(c *ui.Context, t library.Tag, keys []string, grow bool) {
+func (s *shell) tagRowButton(t library.Tag, keys []string, grow bool) {
 	k := &s.lk
-	row := s.buttonBase(c.Key("tag-row-" + t.ID)).Row().Gap(12).AlignItems(ui.Center).PaddingY(10).PaddingX(12).
-		Radius(k.radiusSm).Label(locales.LibraryTagsRow(t.Name, len(t.Items))).Cursor(ui.CursorPointer)
+	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+	// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	row := s.buttonBase().Style(style.Direction(style.Horizontal), style.Gap(12), style.Align(style.Center), style.Padding(10, 12, 10, 12), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer)).Label(locales.LibraryTagsRow(t.Name, len(t.Items)))
 	if grow {
+		// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
 		row.Grow(1)
 	}
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if row.Hovered() {
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		row.Background(k.hover)
 	}
-	if row.Clicked() {
+	row.OnClick(func() {
 		v := &s.order.tags
 		v.edit, v.rename = t.ID, t.Name
-	}
+	})
 	s.orderable(row, "tags", t.ID, keys, false, func(string, string) bool { return true }, func(from, onto string) {
 		if err := s.svc.Collection.MoveTag(from, onto, nil); err != nil {
 			s.notes = append(s.notes, noticeOf(err))
@@ -768,11 +812,20 @@ func (s *shell) tagRowButton(c *ui.Context, t library.Tag, keys []string, grow b
 	// The row drags: on a phone its words take the tap, so that a swipe
 	// from them scrolls (#1257).
 	row.Children(func() {
-		if s.dragFace(c, "tag-face-"+t.ID, t.Name, func(face ui.Element) { face.Gap(12).AlignItems(ui.Center) }, func() {
-			s.tagDot(c, t.Color, s.dialogGround(), 14, ui.Transparent)
-			ui.Text(c, t.Name).FontSize(k.bodySize()).SingleLine().Grow(1).MinWidth(0)
-			ui.Text(c, count(len(t.Items))).FontSize(k.smallSize()).TextColor(k.muted).FontFeatures("tnum")
-			ui.Icon(c, lineIcon(c, "chevronRight")).FontSize(14).TextColor(k.muted).Shrink(0)
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if s.dragFace("tag-face-"+t.ID, t.Name, func(face ui.Element) {
+			// TODO(mygo 1.0): .AlignItems is an attribute now: put s.Align(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): .Gap is an attribute now: put s.Gap(…) in the element's Style, given a signal or a function of the state
+			face.Gap(12).AlignItems(style.Center)
+		}, func() {
+			s.tagDot(t.Color, s.dialogGround(), 14, style.Transparent)
+			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(t.Name).Style(style.FontSize(k.bodySize()), style.SingleLine(true), style.Grow(1), style.MinWidth(0))
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(count(len(t.Items))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Icon(lineIcon("chevronRight")).Style(style.FontSize(14), style.TextColor(k.muted), style.NoShrink(true))
 		}) {
 			v := &s.order.tags
 			v.edit, v.rename = t.ID, t.Name
@@ -809,61 +862,76 @@ func (s *shell) renameTag(t library.Tag) {
 // editTagView is a tag of Manage tags: its name, which takes what is
 // typed on Enter, Back or Done; its colour, of the palette; Choose
 // items…, and Delete tag.
-func (s *shell) editTagView(c *ui.Context, open *bool, t library.Tag) {
+func (s *shell) editTagView(open *bool, t library.Tag) {
 	k := &s.lk
 	v := &s.order.tags
 	tags := s.svc.Collection.Tags()
-	s.dialog(c, open, dialogOptions{key: "manage-tags-edit", title: locales.LibraryTagsEditTitle(), width: 520}, func() {
-		ui.Column(c).Gap(6).Children(func() {
-			ui.Text(c, locales.LibraryTagsName()).FontSize(k.smallSize()).TextColor(k.muted)
-			in := keyboard(ui.TextInput(c.Key("tag-name"), &v.rename), fieldName).Label(locales.LibraryTagsName()).MaxLength(library.MaxTagName).
-				Width(320).Shrink(1).MinWidth(160)
-			if in.Submitted() {
+	s.dialog(open, dialogOptions{key: "manage-tags-edit", title: locales.LibraryTagsEditTitle(), width: 520}, func() {
+		ui.Column().Style(style.Gap(6)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.LibraryTagsName()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep v.rename in a *ui.Signal and pass it
+			in := keyboard(ui.TextInput(&v.rename).Key("tag-name"), fieldName).Label(locales.LibraryTagsName()).MaxLength(library.MaxTagName).
+				Style(style.Width(320), style.Shrink(1), style.MinWidth(160))
+			in.OnSubmit(func() {
 				s.renameTag(t)
-			}
-			ui.Text(c, locales.LibraryTagsOnCount(len(t.Items))).FontSize(k.smallSize()).TextColor(k.muted)
+			})
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.LibraryTagsOnCount(len(t.Items))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 		})
-		ui.Column(c).Gap(8).Children(func() {
-			ui.Text(c, locales.LibraryTagsColour()).FontSize(k.smallSize()).TextColor(k.muted)
-			s.tagSwatches(c, t)
+		ui.Column().Style(style.Gap(8)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.LibraryTagsColour()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+			s.tagSwatches(t)
 		})
-		ui.Row(c).Gap(8).Wrap().Children(func() {
-			if s.dialogButton(c, "tag-choose", locales.LibraryTagsChooseItems(), false).Clicked() {
+		ui.Row().Style(style.Gap(8), style.Wrap(true)).Children(func() {
+			// TODO(mygo 1.0): this handler changes v.choosing, v.query, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			s.dialogButton("tag-choose", locales.LibraryTagsChooseItems(), false).OnClick(func() {
 				s.renameTag(t)
 				v.choosing, v.query = v.edit, ""
-			}
-			if s.dialogButton(c, "tag-delete", locales.LibraryTagsDelete(), false).Clicked() {
+			})
+			// TODO(mygo 1.0): this handler changes v.deleting, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			s.dialogButton("tag-delete", locales.LibraryTagsDelete(), false).OnClick(func() {
 				v.deleting = t.ID
-			}
+			})
 		})
 	}, func() {
-		if s.dialogButton(c, "tag-back", locales.LibraryTagsBack(), false).Clicked() {
+		s.dialogButton("tag-back", locales.LibraryTagsBack(), false).OnClick(func() {
 			s.manageBack(tags)
-		}
-		if s.dialogButton(c, "tag-done", locales.LibraryTagsDone(), true).Clicked() {
+		})
+		s.dialogButton("tag-done", locales.LibraryTagsDone(), true).OnClick(func() {
 			s.manageDone(tags)
-		}
+		})
 	})
 }
 
 // tagSwatches are the colours of the palette, as radio buttons, the one
 // of the tag t chosen: a ring around it, and a check on it.
-func (s *shell) tagSwatches(c *ui.Context, t library.Tag) {
+func (s *shell) tagSwatches(t library.Tag) {
 	k := &s.lk
 	ground := s.dialogGround()
 	chosen := tagHueOf(t.Color).name
-	ui.Row(c.Key("tag-colours")).Role(ui.RoleRadioGroup).Label(locales.LibraryTagsColour()).Wrap().Gap(6).Children(func() {
+	ui.Row().Key("tag-colours").Role(ui.RoleRadioGroup).Label(locales.LibraryTagsColour()).Style(style.Wrap(true), style.Gap(6)).Children(func() {
+		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for _, h := range tagPalette {
 			on := h.name == chosen
 			name := locales.LibraryTagsColourName(h.name)
-			b := s.buttonBase(c.Key("tag-colour-"+h.name)).Size(34, 34).Radius(17).Center().Role(ui.RoleRadio).Checked(on).
-				Label(name).Tooltip(name).Cursor(ui.CursorPointer)
+			// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+			b := s.buttonBase().Style(style.Width(34), style.Height(34), style.Radius(17), style.Align(style.Center), style.Justify(style.Center), style.Cursor(style.CursorPointer)).Role(ui.RoleRadio).Checked(on).
+				Label(name).Tooltip(name)
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			switch {
 			case on:
+				// TODO(mygo 1.0): .Border is an attribute now: put s.BorderWidth(…), s.BorderColor(…) in the element's Style, given a signal or a function of the state
 				b.Border(2, k.text)
 			case b.Hovered():
+				// TODO(mygo 1.0): .Border is an attribute now: put s.BorderWidth(…), s.BorderColor(…) in the element's Style, given a signal or a function of the state
 				b.Border(2, k.muted)
 			}
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			if b.Clicked() && !on {
 				if err := s.svc.Collection.RecolorTag(t.ID, h.name); err != nil {
 					s.notes = append(s.notes, noticeOf(err))
@@ -871,9 +939,11 @@ func (s *shell) tagSwatches(c *ui.Context, t library.Tag) {
 			}
 			ink := s.tagInk(h.name, ground)
 			b.Children(func() {
-				ui.Box(c).Size(24, 24).Radius(12).Center().Background(ink).Children(func() {
+				// TODO(mygo 1.0): .Background(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Box().Style(style.Width(24), style.Height(24), style.Radius(12), style.Align(style.Center), style.Justify(style.Center), style.Background(ink)).Children(func() {
 					if on {
-						ui.Icon(c, icon("check")).FontSize(16).TextColor(col(inkOn(nrgba(ink))))
+						// TODO(mygo 1.0): .TextColor(col(inkOn(nrgba(ink)))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Icon(icon("check")).Style(style.FontSize(16), style.TextColor(col(inkOn(nrgba(ink)))))
 					}
 				})
 			})
@@ -888,7 +958,7 @@ const chooseShown = 300
 // chooseItemsView is Choose items… of the tag t: every playlist and album
 // of the library with a check box, which puts the tag on it or takes it
 // off at once, and a search.
-func (s *shell) chooseItemsView(c *ui.Context, open *bool, t library.Tag) {
+func (s *shell) chooseItemsView(open *bool, t library.Tag) {
 	k := &s.lk
 	v := &s.order.tags
 	tags := s.svc.Collection.Tags()
@@ -900,14 +970,16 @@ func (s *shell) chooseItemsView(c *ui.Context, open *bool, t library.Tag) {
 			shown = append(shown, it)
 		}
 	}
-	s.dialog(c, open, dialogOptions{key: "manage-tags-choose", title: locales.LibraryTagsChooseTitle(t.Name), width: 600}, func() {
-		ui.Text(c, locales.LibraryTagsChooseHint(t.Name)).FontSize(k.smallSize()).TextColor(k.muted)
-		s.filterBox(c, "tag-items-search", locales.LibraryTagsSearchPlaceholder(), locales.LibraryTagsSearchLabel(), &v.query, false,
+	s.dialog(open, dialogOptions{key: "manage-tags-choose", title: locales.LibraryTagsChooseTitle(t.Name), width: 600}, func() {
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.LibraryTagsChooseHint(t.Name)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+		s.filterBox("tag-items-search", locales.LibraryTagsSearchPlaceholder(), locales.LibraryTagsSearchLabel(), &v.query, false,
 			func() { v.query = "" })
-		ui.Column(c.Key("tag-items")).Gap(2).Children(func() {
+		ui.Column().Key("tag-items").Style(style.Gap(2)).Children(func() {
 			for _, it := range shown[:min(len(shown), chooseShown)] {
 				had := slices.Contains(s.tagsOn(it.ids), t.ID)
-				if s.checkRow(c, "tag-item-"+it.id(), it.title(), it.kindOf(), had, nil) {
+				if s.checkRow("tag-item-"+it.id(), it.title(), it.kindOf(), had, nil) {
 					var err error
 					if had {
 						err = s.svc.Collection.ChangeTagged(t.ID, nil, it.ids)
@@ -920,43 +992,50 @@ func (s *shell) chooseItemsView(c *ui.Context, open *bool, t library.Tag) {
 				}
 			}
 		})
+		// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		switch {
 		case len(shown) > chooseShown:
-			ui.Text(c, locales.LibraryTagsSomeShown(chooseShown, len(shown))).FontSize(k.smallSize()).TextColor(k.muted)
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.LibraryTagsSomeShown(chooseShown, len(shown))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 		case query != "" && len(shown) == 0:
-			s.emptyLine(c, locales.LibraryTagsNoMatch(query))
+			s.emptyLine(locales.LibraryTagsNoMatch(query))
 		}
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if loading {
-			ui.Spinner(c.Key("tag-items-coming")).Label(locales.LibraryLoadingMore())
+			ui.Spinner().Key("tag-items-coming").Label(locales.LibraryLoadingMore())
 		}
 	}, func() {
-		if s.dialogButton(c, "tag-items-back", locales.LibraryTagsBack(), false).Clicked() {
+		s.dialogButton("tag-items-back", locales.LibraryTagsBack(), false).OnClick(func() {
 			s.manageBack(tags)
-		}
-		if s.dialogButton(c, "tag-items-done", locales.LibraryTagsDone(), true).Clicked() {
+		})
+		s.dialogButton("tag-items-done", locales.LibraryTagsDone(), true).OnClick(func() {
 			s.manageDone(tags)
-		}
+		})
 	})
 }
 
 // deleteTagView asks before the tag t is deleted, which takes it off all
 // it's on, and out of the chips' choice.
-func (s *shell) deleteTagView(c *ui.Context, open *bool, t library.Tag) {
+func (s *shell) deleteTagView(open *bool, t library.Tag) {
 	v := &s.order.tags
 	body := locales.LibraryTagsDeleteBody(len(t.Items))
-	s.dialog(c, open, dialogOptions{key: "manage-tags-delete", title: locales.LibraryTagsDeleteTitle(t.Name), width: 480, alert: true, message: body}, func() {
-		ui.Text(c, body).FontSize(s.lk.bodySize())
+	s.dialog(open, dialogOptions{key: "manage-tags-delete", title: locales.LibraryTagsDeleteTitle(t.Name), width: 480, alert: true, message: body}, func() {
+		// TODO(mygo 1.0): .FontSize(s.lk.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(body).Style(style.FontSize(s.lk.bodySize()))
 	}, func() {
-		if s.dialogButton(c, "tag-delete-cancel", locales.ShortcutsCancel(), false).Clicked() {
+		// TODO(mygo 1.0): this handler changes v.deleting, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		s.dialogButton("tag-delete-cancel", locales.ShortcutsCancel(), false).OnClick(func() {
 			v.deleting = ""
-		}
-		if s.dialogButton(c, "tag-delete-ok", locales.LibraryTagsDeleteButton(), true).AutoFocus().Clicked() {
+		})
+		// TODO(mygo 1.0): this handler changes s.notes, v.edit, v.choosing, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		s.dialogButton("tag-delete-ok", locales.LibraryTagsDeleteButton(), true).AutoFocus().OnClick(func() {
 			if err := s.svc.Collection.DeleteTag(t.ID); err != nil {
 				s.notes = append(s.notes, noticeOf(err))
 			}
 			s.swapTagFilter(t.ID, "")
 			v.edit, v.deleting, v.choosing = "", "", ""
-		}
+		})
 	})
 }
 
@@ -969,9 +1048,11 @@ func init() { addSettings(colorTypeRows, 65, (*shell).tagFiltersRow) }
 
 // tagFiltersRow shows the row of the tags' chips above Library › Mixes,
 // in Settings › Appearance › Colour and type.
-func (s *shell) tagFiltersRow(c *ui.Context) {
-	s.row(c, locales.LibraryTagsShowFilters(), locales.LibraryTagsShowFiltersDescription(), func() {
-		if s.switchOf(c.Key("tag-filters"), &s.set.TagFilters).Label(locales.LibraryTagsShowFilters()).Changed() {
+func (s *shell) tagFiltersRow() {
+	s.row(locales.LibraryTagsShowFilters(), locales.LibraryTagsShowFiltersDescription(), func() {
+		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.switchOf(&s.set.TagFilters).Label(locales.LibraryTagsShowFilters()).Changed() {
 			s.save()
 		}
 	}, "tags", "chips", "labels")

@@ -99,7 +99,7 @@ func TestPhoneEditHomeScrollsOverCardsAndDragsByGrip(t *testing.T) {
 func TestPhoneEditHomeHeaderSpacingAndPin(t *testing.T) {
 	wasPhone, wasBar := onPhone, systemBarNames
 	onPhone = true
-	systemBarNames = func(*shell, *ui.Context) bool { return true }
+	systemBarNames = func(*shell) bool { return true }
 	t.Cleanup(func() { onPhone, systemBarNames = wasPhone, wasBar })
 	s := newTestShell(t)
 	tt := testerOf(t, s, 390, 844)
@@ -143,7 +143,7 @@ func TestPhoneEditHomeHeaderSpacingAndPin(t *testing.T) {
 func TestPhoneEditTabsScrollsAndPins(t *testing.T) {
 	wasPhone, wasBar := onPhone, systemBarNames
 	onPhone = true
-	systemBarNames = func(*shell, *ui.Context) bool { return true }
+	systemBarNames = func(*shell) bool { return true }
 	t.Cleanup(func() { onPhone, systemBarNames = wasPhone, wasBar })
 	s := libraryShell(t)
 	tt := testerOf(t, s, 390, 520)
@@ -231,7 +231,7 @@ func TestPhoneEditTabsScrollsAndPins(t *testing.T) {
 func TestPhoneEditRowAlignmentAndEnterScroll(t *testing.T) {
 	wasPhone, wasBar := onPhone, systemBarNames
 	onPhone = true
-	systemBarNames = func(*shell, *ui.Context) bool { return true }
+	systemBarNames = func(*shell) bool { return true }
 	t.Cleanup(func() { onPhone, systemBarNames = wasPhone, wasBar })
 
 	// Edit home: entering from a small scroll offset resets to 0, and the

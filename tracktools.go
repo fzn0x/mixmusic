@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -93,12 +94,12 @@ type trackView struct {
 // (pinRow). There, what the user searches or sorts shows from the list's
 // start, under them, and the page keeps the room for them to stay there,
 // however few tracks match.
-func (s *shell) trackTools(c *ui.Context, key, noun string, tracks []media.Track) trackView {
-	return s.trackToolsWith(c, key, noun, tracks, trackToolsOptions{})
+func (s *shell) trackTools(key, noun string, tracks []media.Track) trackView {
+	return s.trackToolsWith(key, noun, tracks, trackToolsOptions{})
 }
 
 // trackToolsWith is trackTools, whose sorts offer what opts does too.
-func (s *shell) trackToolsWith(c *ui.Context, key, noun string, tracks []media.Track, opts trackToolsOptions) trackView {
+func (s *shell) trackToolsWith(key, noun string, tracks []media.Track, opts trackToolsOptions) trackView {
 	k := &s.lk
 	tool := s.tools[key]
 	if tool == nil {
@@ -110,14 +111,16 @@ func (s *shell) trackToolsWith(c *ui.Context, key, noun string, tracks []media.T
 	}
 	tool.added = opts.added
 	view := tool.viewOf(tracks, s.svc.Collection)
-	row, pin := s.pinRow(c, key+"-tools")
+	row, pin := s.pinRow(key + "-tools")
 	query, sort, reverse := tool.query, tool.sort, tool.reverse
 	row.Gap(12).Children(func() {
-		s.filterBox(c, key+"-search", locales.TrackToolsSearchPlaceholder(noun), locales.TrackToolsSearchLabel(noun), &tool.query, false, func() { tool.query = "" })
-		s.trackSortSelect(c, key, noun, tool, opts)
+		s.filterBox(key+"-search", locales.TrackToolsSearchPlaceholder(noun), locales.TrackToolsSearchLabel(noun), &tool.query, false, func() { tool.query = "" })
+		s.trackSortSelect(key, noun, tool, opts)
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if strings.TrimSpace(tool.query) != "" {
-			ui.Text(c, locales.TrackToolsShown(len(view.tracks), len(tracks))).FontSize(k.smallSize()).TextColor(k.muted).
-				FontFeatures("tnum")
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.TrackToolsShown(len(view.tracks), len(tracks))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
 		}
 	})
 	if pin != nil && pin.pinned {
@@ -136,7 +139,7 @@ func (s *shell) trackToolsWith(c *ui.Context, key, noun string, tracks []media.T
 // names, as tool has them, and those opts offers: Date added, after the
 // others, and Reverse order, which turns the sort chosen the other way,
 // and shows it so.
-func (s *shell) trackSortSelect(c *ui.Context, key, noun string, tool *trackTool, opts trackToolsOptions) {
+func (s *shell) trackSortSelect(key, noun string, tool *trackTool, opts trackToolsOptions) {
 	sorts := trackSorts
 	labels := []string{locales.TrackToolsOrder(noun), locales.TrackToolsSortTitle(), locales.TrackToolsSortArtist(), locales.TrackToolsSortLength(), locales.TrackToolsSortPlays()}
 	if opts.episodes {
@@ -156,7 +159,9 @@ func (s *shell) trackSortSelect(c *ui.Context, key, noun string, tool *trackTool
 		options = append(slices.Clone(labels), locales.TrackToolsReverse())
 	}
 	chosen := labels[at]
-	if !s.selectOf(c.Key(key+"-sort"), &chosen, options).Width(180).Label(locales.TrackToolsSortBy()).Changed() {
+	// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
+	// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+	if !s.selectOf(&chosen, options).Style(style.Width(180)).Label(locales.TrackToolsSortBy()).Changed() {
 		return
 	}
 	switch i := slices.Index(options, chosen); {
@@ -172,30 +177,37 @@ func (s *shell) trackSortSelect(c *ui.Context, key, noun string, tool *trackTool
 // own key: the user's text is query, which Escape clears with clear, and
 // goes on once it's clear. focus gives the box the keyboard focus. It
 // returns the box's input.
-func (s *shell) filterBox(c *ui.Context, key, placeholder, label string, query *string, focus bool, clear func()) ui.Element {
+func (s *shell) filterBox(key, placeholder, label string, query *string, focus bool, clear func()) ui.Element {
 	k := &s.lk
-	box := ui.Row(c).Height(36).Width(320).Shrink(1).MinWidth(160).Gap(8).PaddingX(12).Radius(k.round(36)).Cursor(ui.CursorText)
+	// TODO(mygo 1.0): .Radius(k.round(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	box := ui.Row().Style(style.Height(36), style.Width(320), style.Shrink(1), style.MinWidth(160), style.Gap(8), style.Padding(0, 12, 0, 12), style.Radius(k.round(36)), style.Cursor(style.CursorText))
 	var in ui.Element
 	box.Children(func() {
-		ui.Icon(c, icon("search")).FontSize(16).TextColor(k.muted)
-		in = keyboard(ui.TextInputBase(c.Key(key), query), fieldFind).Placeholder(k.sentence(placeholder)).Grow(1).MinWidth(0).
-			Label(label).FontSize(k.bodySize())
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Icon(icon("search")).Style(style.FontSize(16), style.TextColor(k.muted))
+		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		in = keyboard(ui.TextInputBase(query).Key(key), fieldFind).Placeholder(k.sentence(placeholder)).Style(style.Grow(1), style.MinWidth(0), style.FontSize(k.bodySize())).Label(label)
 		if *query != "" {
 			in.OnShortcut(0, ui.KeyEscape, clear)
 		}
 		if focus {
+			// TODO(mygo 1.0): .Focus() gives the focus once and returns nothing in 1.0 (called every frame, it kept it): in a view, .AutoFocus(); from a handler, el.Focus()
 			in.Focus()
 		}
 	})
 	switch {
 	case in.Focused():
+		// TODO(mygo 1.0): .Border is an attribute now: put s.BorderWidth(…), s.BorderColor(…) in the element's Style, given a signal or a function of the state
 		box.Border(2, k.accent)
 	case k.tonal:
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		box.Background(k.surface2)
 	default:
+		// TODO(mygo 1.0): .Border is an attribute now: put s.BorderWidth(…), s.BorderColor(…) in the element's Style, given a signal or a function of the state
 		box.Border(2, k.outline)
 	}
 	if in.Focused() && k.tonal {
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		box.Background(k.surface2)
 	}
 	return in

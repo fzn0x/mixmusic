@@ -247,7 +247,7 @@ func TestPickActionsInOrder(t *testing.T) {
 			t.Errorf("the actions are out of order: %d before %d", pickActions[i-1].order, pickActions[i].order)
 		}
 	}
-	addPickAction(15, func(*shell, *ui.Context, []media.Track) {})
+	addPickAction(15, func(*shell, []media.Track) {})
 	if pickActions[1].order != 15 {
 		t.Errorf("an action at 15 went to %d", slices.IndexFunc(pickActions, func(a pickAction) bool { return a.order == 15 }))
 	}
@@ -256,7 +256,7 @@ func TestPickActionsInOrder(t *testing.T) {
 			t.Errorf("two actions at one order: %v", r)
 		}
 	}()
-	addPickAction(15, func(*shell, *ui.Context, []media.Track) {})
+	addPickAction(15, func(*shell, []media.Track) {})
 }
 
 // TestSelectDoubleClick plays a list from a row double-clicked, but while

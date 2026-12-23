@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/player"
@@ -67,16 +68,18 @@ func previewWordsOf(line int) []lyrics.Word {
 // the style and size set, with the ball if it's on, on the ground of the
 // cover playing. It asks to be built anew every previewTick while it shows,
 // and when a line ends.
-func (s *shell) lyricPreview(c *ui.Context) {
+func (s *shell) lyricPreview() {
+	c := ui.Current()
 	k := &s.lk
 	style := lyricStyleOf(s.set.LyricsStyle)
-	box := ui.Box(c.Key("lyric-preview")).Height(previewHeight).MaxWidth(560).Margin(14, 0).Radius(14).Clip().Label(locales.LyricsPreviewLabel())
+	box := ui.Box().Key("lyric-preview").Style(mygostyle.Height(previewHeight), mygostyle.MaxWidth(560), mygostyle.Margin(14, 0), mygostyle.Radius(14), mygostyle.Overflow(mygostyle.Clip)).Label(locales.LyricsPreviewLabel())
 	var b *ui.Bitmap
 	if cur, ok := s.st.Current(); ok && len(cur.Track.Artwork) > 0 {
-		b = s.art.blurred(c, artworkURL(cur.Track.Artwork, 96), 96)
+		b = s.art.blurred(artworkURL(cur.Track.Artwork, 96), 96)
 	}
 	accent := k.accent
-	box.Background(ui.RGB(0, 0, 0)).Draw(func(p *ui.Painter, r ui.Rect) { paintStageGround(p, r, b, accent, style.scrim) })
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	box.Background(mygostyle.RGB(0, 0, 0)).Draw(func(p *ui.Painter, r ui.Rect) { paintStageGround(p, r, b, accent, style.scrim) })
 	// The made-up song's time, and how far into it the preview is: it starts as
 	// the preview is first built.
 	ls := &s.lyricsView
@@ -84,9 +87,10 @@ func (s *shell) lyricPreview(c *ui.Context) {
 		ls.previewAt = c.Now()
 	}
 	pos := max(c.Now().Sub(ls.previewAt), 0)
-	if s.inView(c, box) {
+	if s.inView(box) {
 		// Built anew as often as a player tells the time, and as a line ends,
 		// when the next is sung.
+		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 		c.After(min(previewTick, previewLineFor-pos%previewLineFor))
 	}
 	lines := previewLinesOf()
@@ -94,7 +98,7 @@ func (s *shell) lyricPreview(c *ui.Context) {
 	active := int(pos / previewLineFor)
 	state := &player.State{Playing: true, Position: pos, Speed: 1}
 	box.Children(func() {
-		ui.Column(c).Height(previewHeight).Justify(ui.Center).Padding(0, 14).Children(func() {
+		ui.Column().Style(mygostyle.Height(previewHeight), mygostyle.Justify(mygostyle.Center), mygostyle.Padding(0, 14)).Children(func() {
 			for d := -1; d <= 1; d++ {
 				line := active + d
 				if line < 0 {
@@ -118,10 +122,10 @@ func (s *shell) lyricPreview(c *ui.Context) {
 					next := previewWordsOf(line + 1)
 					v.next = ballNext{ok: true, text: lines[(line+1)%n], word: next[0]}
 				}
-				s.stageLineView(c, v)
+				s.stageLineView(v)
 			}
 		})
 		// The ball flies over the lines, inside the preview.
-		ballOverlay(c, &ls.previewBall)
+		ballOverlay(&ls.previewBall)
 	})
 }

@@ -40,14 +40,15 @@ func (s *shell) newCountOf(id string) int {
 // newEpisodesSection lists the new episodes not played, under their
 // title, while there are any; it has the shows checked, as Library ›
 // Podcasts shows, app.NewEpisodesStale after the last check.
-func (s *shell) newEpisodesSection(c *ui.Context) {
+func (s *shell) newEpisodesSection() {
 	s.svc.Collection.CheckNewEpisodes(app.NewEpisodesStale)
 	news := s.newEpisodesShown()
 	if len(news) == 0 {
 		return
 	}
-	s.sectionTitle(c, locales.PodcastsNewEpisodes())
-	ui.Column(c).Margin(0, 0, 48).Children(func() {
-		s.episodeList(c, "new-episodes", news, episodeListOptions{show: true})
+	s.sectionTitle(locales.PodcastsNewEpisodes())
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Column().Margin(0, 0, 48).Children(func() {
+		s.episodeList("new-episodes", news, episodeListOptions{show: true})
 	})
 }

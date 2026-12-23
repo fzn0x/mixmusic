@@ -113,8 +113,8 @@ func TestRemotePageMarksParts(t *testing.T) {
 // the highlight, of a computer that tells no parts, as an older MixMusic.
 func TestRemotePageWithoutMarks(t *testing.T) {
 	s := newTestShell(t)
-	tt := ui.NewTester(func(c *ui.Context) {
-		s.remotePlayer(c, "desk", app.RemoteView{HasState: true, Step: app.RemoteConnected,
+	tt := ui.NewTester(func() {
+		s.remotePlayer("desk", app.RemoteView{HasState: true, Step: app.RemoteConnected,
 			State: remote.State{Track: &remote.Track{Title: "Low Tide"}, Playing: true, PositionMs: 100_000, DurationMs: 211_000}})
 	}, 900, 600)
 	tt.Frame()

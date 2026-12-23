@@ -8,6 +8,7 @@ import (
 	"time"
 	"unicode"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/lyrics"
@@ -54,7 +55,7 @@ const (
 
 // ballLook is how the ball looks: its ink and its radius, in DIPs.
 type ballLook struct {
-	ink    ui.Color
+	ink    style.Color
 	radius float32
 }
 

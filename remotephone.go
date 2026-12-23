@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"rsc.io/qr"
 
@@ -36,15 +37,18 @@ type phoneView struct {
 
 // phoneSettings are control from a phone's rows, in the group of remote
 // control.
-func (s *shell) phoneSettings(c *ui.Context) {
+func (s *shell) phoneSettings() {
+	c := ui.Current()
 	rc := s.a.Remote()
 	v := &s.remote.phone
 	on := rc.PhoneOn()
 	if v.turning != nil {
 		on = *v.turning
 	}
-	s.row(c, locales.PhoneRemoteSwitch(), locales.PhoneRemoteAbout(), func() {
-		sw := s.switchOf(c.Key("phone-remote"), &on).Label(locales.PhoneRemoteSwitch()).Disabled(v.turning != nil)
+	s.row(locales.PhoneRemoteSwitch(), locales.PhoneRemoteAbout(), func() {
+		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+		sw := s.switchOf(&on).Label(locales.PhoneRemoteSwitch()).Disabled(v.turning != nil)
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if sw.Changed() {
 			s.setPhoneRemote(on)
 		}
@@ -55,15 +59,16 @@ func (s *shell) phoneSettings(c *ui.Context) {
 	if fw := s.a.Firewall(); fw != nil {
 		s.readFirewall(fw)
 		if s.firewallKeepsOut() {
-			s.hint(c, locales.PhoneRemoteFirewallHint())
+			s.hint(locales.PhoneRemoteFirewallHint())
 		}
 	}
 	if problem := rc.PhoneProblem(); problem != "" {
-		s.hint(c, problem)
+		s.hint(problem)
 	} else if url, until, ok := rc.PhoneURL(); ok {
 		// A new secret once this one runs out.
+		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 		c.After(time.Until(until))
-		s.phoneQR(c, url, rc.PhoneAddress())
+		s.phoneQR(url, rc.PhoneAddress())
 	}
 	if nets, chosen := rc.PhoneNetworks(); len(nets) > 1 {
 		labels := make([]string, len(nets))
@@ -74,8 +79,10 @@ func (s *shell) phoneSettings(c *ui.Context) {
 				pick = labels[i]
 			}
 		}
-		s.row(c, locales.PhoneRemoteNetwork(), locales.PhoneRemoteNetworkAbout(), func() {
-			if s.selectOf(c.Key("phone-network"), &pick, labels).Width(240).Label(locales.PhoneRemoteNetwork()).Changed() {
+		s.row(locales.PhoneRemoteNetwork(), locales.PhoneRemoteNetworkAbout(), func() {
+			// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if s.selectOf(&pick, labels).Style(style.Width(240)).Label(locales.PhoneRemoteNetwork()).Changed() {
 				addr, _, _ := strings.Cut(pick, " ")
 				s.phoneSet(func() error { return rc.SetPhoneNetwork(addr) })
 			}
@@ -84,54 +91,66 @@ func (s *shell) phoneSettings(c *ui.Context) {
 	if !v.portSet {
 		v.port, v.portSet = strconv.Itoa(rc.PhonePort()), true
 	}
-	s.row(c, locales.PhoneRemotePort(), locales.PhoneRemotePortAbout(), func() {
-		in := keyboard(ui.TextInput(c.Key("phone-port"), &v.port), fieldDigits).Width(100).Label(locales.PhoneRemotePort())
+	s.row(locales.PhoneRemotePort(), locales.PhoneRemotePortAbout(), func() {
+		// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep v.port in a *ui.Signal and pass it
+		in := keyboard(ui.TextInput(&v.port).Key("phone-port"), fieldDigits).Style(style.Width(100)).Label(locales.PhoneRemotePort())
+		// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if in.Submitted() || in.Changed() && !in.Focused() {
 			s.setPhonePort(v.port)
 		}
 	}, "port phone firewall")
 	if v.portBad {
-		s.hint(c, locales.PhoneRemotePortInvalid())
+		s.hint(locales.PhoneRemotePortInvalid())
 	}
 	keep := rc.KeepPhones()
-	s.row(c, locales.PhoneRemoteKeep(), locales.PhoneRemoteKeepAbout(), func() {
-		if s.switchOf(c.Key("phone-keep"), &keep).Label(locales.PhoneRemoteKeep()).Changed() {
+	s.row(locales.PhoneRemoteKeep(), locales.PhoneRemoteKeepAbout(), func() {
+		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.switchOf(&keep).Label(locales.PhoneRemoteKeep()).Changed() {
 			s.phoneSet(func() error { return rc.SetKeepPhones(keep) })
 		}
 	}, "keep phones paired")
 	phones := rc.Phones()
 	if len(phones) == 0 {
-		s.hint(c, locales.PhoneRemoteNoPhones())
+		s.hint(locales.PhoneRemoteNoPhones())
 		return
 	}
 	for _, p := range phones {
-		s.row(c, p.Name, locales.RemotePaired(locales.PhoneRemoteControls(), p.Paired.Local()), func() {
-			if s.button(c, "phone-remove-"+p.ID, locales.RemoteRemove(), false).Label(locales.RemoteRemoveLabel(p.Name)).Clicked() {
+		s.row(p.Name, locales.RemotePaired(locales.PhoneRemoteControls(), p.Paired.Local()), func() {
+			// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			s.button("phone-remove-"+p.ID, locales.RemoteRemove(), false).Label(locales.RemoteRemoveLabel(p.Name)).OnClick(func() {
 				rc.RemovePhone(p.ID)
 				s.notes = append(s.notes, notice(locales.RemoteRemoved(p.Name)))
-			}
+			})
 		}, "paired phone remove")
 	}
 }
 
 // phoneQR shows the QR code of url, which a phone's camera scans, and the
 // address a phone types.
-func (s *shell) phoneQR(c *ui.Context, url, address string) {
+func (s *shell) phoneQR(url, address string) {
 	k := &s.lk
 	v := &s.remote.phone
 	if v.qrFor != url {
 		v.qrFor, v.qr = url, qrSVG(url)
 	}
-	ui.Row(c.Key("phone-qr")).Gap(18).AlignItems(ui.Center).Padding(8, 0).Children(func() {
+	ui.Row().Key("phone-qr").Style(style.Gap(18), style.Align(style.Center), style.Padding(8, 0)).Children(func() {
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if v.qr != nil {
 			// The code stays dark on light, as cameras read it, in any theme.
-			ui.Box(c).Size(184, 184).Padding(8).Radius(k.radiusSm).Background(ui.RGBA(255, 255, 255, 1)).Shrink(0).Children(func() {
-				ui.Image(c, v.qr).Size(168, 168).Label(locales.PhoneRemoteQRLabel(address))
+			// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Box().Style(style.Width(184), style.Height(184), style.Padding(8), style.Radius(k.radiusSm), style.Background(style.RGBA(255, 255, 255, 1)), style.NoShrink(true)).Children(func() {
+				ui.Image(v.qr).Style(style.Width(168), style.Height(168)).Label(locales.PhoneRemoteQRLabel(address))
 			})
 		}
-		ui.Column(c).Gap(8).Grow(1).MinWidth(0).Children(func() {
-			ui.Text(c, locales.PhoneRemoteScan()).FontSize(k.bodySize()).TextColor(k.muted)
-			ui.Text(c, address).FontSize(k.size(1.2)).FontWeight(k.titleWeight()).FontFeatures("tnum").Selectable()
+		ui.Column().Style(style.Gap(8), style.Grow(1), style.MinWidth(0)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.PhoneRemoteScan()).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
+			// TODO(mygo 1.0): .FontSize(k.size(1.2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .FontWeight(k.titleWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(address).Style(style.FontSize(k.size(1.2)), style.FontWeight(style.Weight(k.titleWeight())), style.FontFeatures("tnum")).Selectable()
 		})
 	})
 }
@@ -211,18 +230,18 @@ func (s *shell) phoneSet(change func() error) {
 // phoneDialogs ask the user whether a phone may control this computer,
 // and show the code one types; and give the page the window's colors as
 // they change.
-func (s *shell) phoneDialogs(c *ui.Context) {
+func (s *shell) phoneDialogs() {
 	s.phonePageLook()
-	s.phoneAskDialog(c)
+	s.phoneAskDialog()
 	v := &s.remote.phone
 	code, ok := s.a.Remote().PhoneCode()
-	s.pairingCodeDialog(c, "phone-code", code, ok, &v.codeOpen, &v.codeOf, s.a.Remote().CancelPhoneCode)
+	s.pairingCodeDialog("phone-code", code, ok, &v.codeOpen, &v.codeOf, s.a.Remote().CancelPhoneCode)
 }
 
 // phoneAskDialog asks the user whether the phone that scanned the QR code
 // may control this computer: Allow lets it, and Don't allow, Escape or
 // closing refuses it.
-func (s *shell) phoneAskDialog(c *ui.Context) {
+func (s *shell) phoneAskDialog() {
 	v := &s.remote.phone
 	rc := s.a.Remote()
 	ask, ok := rc.PhoneAsk()
@@ -233,17 +252,20 @@ func (s *shell) phoneAskDialog(c *ui.Context) {
 	v.askOpen = true
 	answered := false
 	message := locales.PhoneAskMessage(ask.Name)
-	s.dialog(c, &v.askOpen, dialogOptions{key: "phone-ask", title: locales.PhoneAskTitle(), width: 460, alert: true, message: message}, func() {
-		ui.Text(c, message).FontSize(s.lk.bodySize())
+	s.dialog(&v.askOpen, dialogOptions{key: "phone-ask", title: locales.PhoneAskTitle(), width: 460, alert: true, message: message}, func() {
+		// TODO(mygo 1.0): .FontSize(s.lk.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(message).Style(style.FontSize(s.lk.bodySize()))
 	}, func() {
-		if s.dialogButton(c, "phone-ask-deny", locales.RemoteSignInDeny(), false).AutoFocus().Clicked() {
+		// TODO(mygo 1.0): this handler changes v.askOpen, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		s.dialogButton("phone-ask-deny", locales.RemoteSignInDeny(), false).AutoFocus().OnClick(func() {
 			v.askOpen = false
-		}
-		if s.dialogButton(c, "phone-ask-allow", locales.RemoteSignInAllow(), true).Clicked() {
+		})
+		// TODO(mygo 1.0): this handler changes answered, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		s.dialogButton("phone-ask-allow", locales.RemoteSignInAllow(), true).OnClick(func() {
 			answered = true
 			v.askOpen = false
 			rc.AnswerPhone(true)
-		}
+		})
 	})
 	if !v.askOpen && !answered {
 		rc.AnswerPhone(false)
@@ -254,7 +276,7 @@ func (s *shell) phoneAskDialog(c *ui.Context) {
 // page/app.css's variables, as they change.
 func (s *shell) phonePageLook() {
 	k := &s.lk
-	hex := func(col ui.Color) string { return fmt.Sprintf("#%02x%02x%02x", col.R, col.G, col.B) }
+	hex := func(col style.Color) string { return fmt.Sprintf("#%02x%02x%02x", col.R, col.G, col.B) }
 	colors := map[string]string{"bg": hex(k.bg), "raised": hex(k.raised), "text": hex(k.text), "muted": hex(k.muted),
 		"accent": hex(k.accent), "on-accent": hex(k.accentText), "border": hex(k.border)}
 	key := fmt.Sprint(colors)

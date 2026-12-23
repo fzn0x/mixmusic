@@ -12,6 +12,7 @@ import (
 	"image"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/library"
@@ -23,21 +24,22 @@ import (
 const statsMixTop = 50
 
 // statsShare is the share section of a range or a period.
-func (s *shell) statsShare(c *ui.Context, v statsShown) {
-	s.sectionTitle(c, locales.RecapShare())
-	ui.Row(c).Gap(8).Wrap().Margin(0, 0, 24).Children(func() {
+func (s *shell) statsShare(v statsShown) {
+	s.sectionTitle(locales.RecapShare())
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Row().Style(style.Gap(8), style.Wrap(true)).Margin(0, 0, 24).Children(func() {
 		// A phone shares the image through the system's sheet (#911).
 		save, story := locales.RecapSaveImage(), locales.RecapSaveStory()
 		if onPhone {
 			save, story = locales.LyricsShareSend(), locales.LyricsShareSendStory()
 		}
-		if s.button(c, "stats-save", save, true).Clicked() {
+		s.button("stats-save", save, true).OnClick(func() {
 			s.keepCard(statsFileName(v.name, sharecard.Square), nil, sharecard.Square, statsCardOf(v, s.lk.cardColors()))
-		}
-		if s.button(c, "stats-save-story", story, false).Clicked() {
+		})
+		s.button("stats-save-story", story, false).OnClick(func() {
 			s.keepCard(statsFileName(v.name, sharecard.Story), nil, sharecard.Story, statsCardOf(v, s.lk.cardColors()))
-		}
-		s.saveAsMixButton(c, "stats-mix", v.name, v.st.All.Tracks)
+		})
+		s.saveAsMixButton("stats-mix", v.name, v.st.All.Tracks)
 	})
 }
 
@@ -104,18 +106,19 @@ const recapCardTop = 5
 // saveAsMixButton is Save as mix, whose menu makes a mix of the most
 // played of tracks, which rank them, named after period: the top 50, or
 // every one.
-func (s *shell) saveAsMixButton(c *ui.Context, key, period string, tracks []library.TrackPlays) {
+func (s *shell) saveAsMixButton(key, period string, tracks []library.TrackPlays) {
 	if len(tracks) == 0 {
 		return
 	}
-	b := s.button(c, key, locales.StatsSaveAsMix(), false)
+	b := s.button(key, locales.StatsSaveAsMix(), false)
 	b.Menu(func(m *ui.Menu) {
+		// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
 		if len(tracks) > statsMixTop && m.Item(locales.StatsMixTop(statsMixTop)).Chosen() {
 			s.saveStatsMix(period, tracks[:statsMixTop])
 		}
-		if m.Item(locales.StatsMixEvery(len(tracks))).Chosen() {
+		m.Item(locales.StatsMixEvery(len(tracks))).OnClick(func() {
 			s.saveStatsMix(period, tracks)
-		}
+		})
 	})
 }
 

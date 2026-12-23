@@ -5,6 +5,7 @@ import (
 	"errors"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -49,38 +50,43 @@ var (
 )
 
 // phoneDiscordSettings are the rows of a phone's Discord status.
-func (s *shell) phoneDiscordSettings(c *ui.Context) {
+func (s *shell) phoneDiscordSettings() {
 	if !onPhone || onTVBuild() || !discordOnPhone() {
 		return
 	}
-	s.group(c, "Discord", func() {
+	s.group("Discord", func() {
 		title, about := locales.DesktopSettingsDiscordTitle(), locales.DesktopSettingsDiscordAboutDevice()
 		links := discordLinksOnPhone()
 		if links {
 			about = locales.DiscordAboutLinked()
 		}
-		s.row(c, title, about, func() {
-			if s.switchOf(c.Key("discord"), &s.set.DiscordPresence).Label(title).Changed() {
+		s.row(title, about, func() {
+			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if s.switchOf(&s.set.DiscordPresence).Label(title).Changed() {
 				s.save()
 			}
 		}, "discord status rich presence")
 		if links {
-			s.phoneDiscordAccountRow(c)
+			s.phoneDiscordAccountRow()
 		}
 		if !s.set.DiscordPresence {
 			return
 		}
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if !links {
 			// The app tells the windows once it changes.
 			if discordMissingOnPhone() {
 				note := locales.DiscordDeviceMissing()
-				s.found(c, "", note, func() {
-					ui.Text(c, note).FontSize(s.lk.smallSize()).TextColor(s.lk.danger).Padding(12, 0).MaxWidth(720)
+				s.found("", note, func() {
+					// TODO(mygo 1.0): .FontSize(s.lk.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .TextColor(s.lk.danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(note).Style(style.FontSize(s.lk.smallSize()), style.TextColor(s.lk.danger), style.Padding(12, 0), style.MaxWidth(720))
 				})
 			}
-			s.discordAppRow(c)
+			s.discordAppRow()
 		}
-		s.discordStatusRows(c)
+		s.discordStatusRows()
 	})
 }
 
@@ -91,20 +97,22 @@ func (s *shell) phoneDiscordSettings(c *ui.Context) {
 // shows beside either way. While the link waits for the user, cancel ends
 // it, as coming back from the Discord app without deciding tells the app
 // nothing; a page the user closed or a link cancelled tells nothing.
-func (s *shell) phoneDiscordAccountRow(c *ui.Context) {
+func (s *shell) phoneDiscordAccountRow() {
 	name, read := discordAccountOnPhone()
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if name == "" {
 		linking := s.discordLink != nil
 		label := locales.DiscordLink()
 		if linking {
 			label = locales.DiscordLinking()
 		}
-		s.row(c, locales.DiscordAccount(), locales.DiscordAccountAbout(), func() {
-			ui.Row(c).Gap(8).Children(func() {
-				if s.button(c, "discord-link", label, true).Disabled(linking || !read).Clicked() {
+		s.row(locales.DiscordAccount(), locales.DiscordAccountAbout(), func() {
+			ui.Row().Style(style.Gap(8)).Children(func() {
+				s.button("discord-link", label, true).Disabled(linking || !read).OnClick(func() {
 					s.linkDiscordAccount()
-				}
-				if linking && s.button(c, "discord-link-cancel", locales.LibraryCancel(), false).Clicked() {
+				})
+				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+				if linking && s.button("discord-link-cancel", locales.LibraryCancel(), false).Clicked() {
 					s.discordLink()
 				}
 			})
@@ -112,12 +120,12 @@ func (s *shell) phoneDiscordAccountRow(c *ui.Context) {
 		return
 	}
 	busy := s.signingIn == "discord"
-	s.row(c, locales.DiscordLinkedAs(name), locales.DiscordLinkedAbout(), func() {
-		if s.button(c, "discord-unlink", locales.DiscordUnlink(), false).Disabled(busy).Clicked() {
+	s.row(locales.DiscordLinkedAs(name), locales.DiscordLinkedAbout(), func() {
+		s.button("discord-unlink", locales.DiscordUnlink(), false).Disabled(busy).OnClick(func() {
 			s.ask(locales.DiscordUnlinkTitle(), locales.DiscordUnlinkBody(name), locales.DiscordUnlink(), func() {
 				s.account("discord", "", func(ctx context.Context) error { return unlinkDiscord(s, ctx) })
 			})
-		}
+		})
 	}, "unlink discord account sign out log out")
 }
 

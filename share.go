@@ -12,6 +12,7 @@ import (
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/i18n"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -121,19 +122,20 @@ func (s *shell) shareItem(m *ui.Menu, t shareTarget) {
 				if len(t.links) > 1 {
 					label = locales.ShareSendOn(l.service)
 				}
-				if m.Item(label).Chosen() {
+				m.Item(label).OnClick(func() {
 					s.sendLink(l.url)
-				}
+				})
 				continue
 			}
 			label := locales.ShareCopyLink()
 			if len(t.links) > 1 {
 				label = locales.ShareCopyOn(l.service)
 			}
-			if m.Item(label).Chosen() {
+			// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			m.Item(label).OnClick(func() {
 				copyText(l.url)
 				s.notes = append(s.notes, notice(locales.ShareCopied()))
-			}
+			})
 		}
 		if t.onService != nil {
 			t.onService(m)
@@ -145,12 +147,12 @@ func (s *shell) shareItem(m *ui.Menu, t shareTarget) {
 		if onPhone {
 			image, story = locales.ShareSendImage(), locales.ShareSendStory()
 		}
-		if m.Item(image).Chosen() {
+		m.Item(image).OnClick(func() {
 			s.keepCard(t.title, t.art, sharecard.Square, s.titleCard(t))
-		}
-		if m.Item(story).Chosen() {
+		})
+		m.Item(story).OnClick(func() {
 			s.keepCard(t.title, t.art, sharecard.Story, s.titleCard(t))
-		}
+		})
 	})
 }
 
@@ -164,7 +166,7 @@ func (s *shell) withShare(menu func(m *ui.Menu), t shareTarget) func(m *ui.Menu)
 
 // cardColors are the colours of the theme, as a card wears them.
 func (k *look) cardColors() sharecard.Colors {
-	solid := func(c ui.Color) color.NRGBA { return color.NRGBA{R: c.R, G: c.G, B: c.B, A: 255} }
+	solid := func(c style.Color) color.NRGBA { return color.NRGBA{R: c.R, G: c.G, B: c.B, A: 255} }
 	return sharecard.Colors{Background: solid(k.bg), Text: solid(k.text), Muted: solid(k.muted), Accent: solid(k.accent)}
 }
 

@@ -9,8 +9,6 @@ import (
 	"errors"
 	"time"
 
-	"github.com/egoist/mygo/ui"
-
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/firewall"
 	"github.com/fzn0x/mixmusic/locales"
@@ -75,15 +73,15 @@ func (s *shell) readFirewall(fw *app.Firewall) {
 // firewallSettings tell what Windows Firewall does to MixMusic, with
 // Allow when it keeps MixMusic out by the computer's own rules, and a link
 // to Windows' network settings on a public network.
-func (s *shell) firewallSettings(c *ui.Context) {
+func (s *shell) firewallSettings() {
 	fw := s.a.Firewall()
 	if fw == nil {
 		return
 	}
 	s.readFirewall(fw)
 	v := &s.firewall
-	s.group(c, locales.FirewallTitle(), func() {
-		s.row(c, locales.FirewallRow(), firewallAbout(v), func() {
+	s.group(locales.FirewallTitle(), func() {
+		s.row(locales.FirewallRow(), firewallAbout(v), func() {
 			switch st := v.state; {
 			case !v.known():
 			case st.CanAllow() || v.allowing:
@@ -91,12 +89,13 @@ func (s *shell) firewallSettings(c *ui.Context) {
 				if v.allowing {
 					label = locales.FirewallAllowing()
 				}
-				b := s.button(c, "firewall-allow", label, true).Label(locales.FirewallAllowLabel())
+				b := s.button("firewall-allow", label, true).Label(locales.FirewallAllowLabel())
+				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 				if b.Clicked() && !v.allowing {
 					s.allowFirewall(fw)
 				}
 			case st.Public && !st.LetsIn() && !st.Managed && !st.Shielded:
-				s.linkOf(c, locales.FirewallNetworkSettings(), networkSettings)
+				s.linkOf(locales.FirewallNetworkSettings(), networkSettings)
 			}
 		}, "windows firewall network connections allow blocked incoming remote control cast public private administrator")
 	})

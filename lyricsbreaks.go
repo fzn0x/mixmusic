@@ -3,6 +3,7 @@ package main
 import (
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -81,7 +82,8 @@ func breakBefore(lines []lyrics.Line, i int) (lyricsBreak, bool) {
 // the frame c builds, whose line sung is active (sungAt): the one before
 // the next line, once the song is past its start. While the song plays,
 // the view is built again as a break starts.
-func (s *shell) breakNow(c *ui.Context, t media.Track, ly lyrics.Lyrics, active int) (lyricsBreak, bool) {
+func (s *shell) breakNow(t media.Track, ly lyrics.Lyrics, active int) (lyricsBreak, bool) {
+	c := ui.Current()
 	b, ok := breakBefore(ly.Lines, active+1)
 	if !ok {
 		return lyricsBreak{}, false
@@ -92,6 +94,7 @@ func (s *shell) breakNow(c *ui.Context, t media.Track, ly lyrics.Lyrics, active 
 	pos := clock.at(c.Now()) + s.lyricsShift(t, ly)
 	if pos < b.from {
 		if clock.moving {
+			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 			c.After(clock.wall(b.from - pos))
 		}
 		return lyricsBreak{}, false
@@ -104,15 +107,17 @@ func (s *shell) breakNow(c *ui.Context, t media.Track, ly lyrics.Lyrics, active 
 // break, by the lyrics' time, which shift moves, in dotSteps steps, in
 // frames that only paint, so that a long break asks for few of them. While
 // the system asks for less motion, each lights whole as its third starts.
-func (s *shell) breakDots(c *ui.Context, b lyricsBreak, shift time.Duration, size float32, ink ui.Color, side ui.Align, padX float32) ui.Element {
+func (s *shell) breakDots(b lyricsBreak, shift time.Duration, size float32, ink style.Color, side style.Alignment, padX float32) ui.Element {
+	c := ui.Current()
 	clock := s.songNow(c.Now())
 	clock.pos += shift
-	still := s.still(c)
+	still := s.still()
 	gap := 0.6 * size
 	w := 3*size + 2*gap
-	row := ui.Row(c).Justify(side).PaddingX(padX).Shrink(0)
+	row := ui.Row().Style(style.Justify(side), style.Padding(0, padX, 0, padX), style.NoShrink(true))
 	row.Children(func() {
-		ui.Box(c).Size(w, size).Shrink(0).Draw(func(p *ui.Painter, r ui.Rect) {
+		// TODO(mygo 1.0): .Size(w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Box().Style(style.Width(w), style.Height(size), style.NoShrink(true)).Draw(func(p *ui.Painter, r ui.Rect) {
 			at := clock.at(p.Now())
 			steps := 3 * dotSteps
 			if still {
@@ -134,7 +139,7 @@ func (s *shell) breakDots(c *ui.Context, b lyricsBreak, shift time.Duration, siz
 				}
 			}
 			if clock.moving && next > 0 {
-				p.After(clock.wall(next))
+				p.RepaintAfter(clock.wall(next))
 			}
 		})
 	})

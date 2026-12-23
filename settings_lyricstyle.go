@@ -4,6 +4,7 @@ import (
 	"math"
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -26,9 +27,9 @@ func init() { addSettings("appearance", 35, (*shell).lyricStyleSettings) }
 // lyricStyleSettings choose how the full-screen lyrics look: their style, the
 // size of their text and whether a ball hops over the words, with a preview
 // of what the three make, and show them.
-func (s *shell) lyricStyleSettings(c *ui.Context) {
-	s.group(c, locales.LyricStyleSettingsGroup(), func() {
-		style := slices.Index(settings.LyricStyles, s.set.LyricsStyle)
+func (s *shell) lyricStyleSettings() {
+	s.group(locales.LyricStyleSettingsGroup(), func() {
+		stylev := slices.Index(settings.LyricStyles, s.set.LyricsStyle)
 		options := lyricStyleChoices()
 		if s.lk.headings == headingsLight {
 			// Tiles' own words are lowercase, as the layout choices'.
@@ -37,22 +38,27 @@ func (s *shell) lyricStyleSettings(c *ui.Context) {
 				options[i] = o
 			}
 		}
-		if s.choices(c, "lyric-style", locales.LyricStyleSettingsGroup(), &style, options) {
-			s.set.LyricsStyle = settings.LyricStyles[style]
+		if s.choices("lyric-style", locales.LyricStyleSettingsGroup(), &stylev, options) {
+			s.set.LyricsStyle = settings.LyricStyles[stylev]
 			s.save()
 		}
-		s.found(c, locales.LyricStyleSettingsPreview(), locales.LyricStyleSettingsPreviewDesc(), func() { s.lyricPreview(c) })
-		s.row(c, locales.LyricStyleSettingsSize(), locales.LyricStyleSettingsSizePercent(int(s.set.LyricsSize*100+0.5)), func() {
+		s.found(locales.LyricStyleSettingsPreview(), locales.LyricStyleSettingsPreviewDesc(), func() { s.lyricPreview() })
+		s.row(locales.LyricStyleSettingsSize(), locales.LyricStyleSettingsSizePercent(int(s.set.LyricsSize*100+0.5)), func() {
 			// The slider goes by whole percents: stepping from 0.6 to 1.8 by 0.1
 			// reaches 1.8000000000000003, past its end, which it steps back from.
 			pct := math.Round(s.set.LyricsSize * 100)
-			if ui.StepSlider(c.Key("lyric-size"), &pct, settings.MinLyricsSize*100, settings.MaxLyricsSize*100, settings.LyricsSizeStep*100).Width(200).Label(locales.LyricStyleSettingsSize()).Changed() {
+			// TODO(mygo 1.0): ui.StepSlider takes a signal in 1.0, not a pointer: keep pct in a *ui.Signal and pass it
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+			if ui.StepSlider(&pct, settings.MinLyricsSize*100, settings.MaxLyricsSize*100, settings.LyricsSizeStep*100).Key("lyric-size").Style(style.Width(200)).Label(locales.LyricStyleSettingsSize()).Changed() {
 				s.set.LyricsSize = pct / 100
 				s.save()
 			}
 		}, "font")
-		s.row(c, locales.LyricStyleSettingsBall(), locales.LyricStyleSettingsBallDesc(), func() {
-			if s.switchOf(c.Key("lyric-ball"), &s.set.LyricsBall).Label(locales.LyricStyleSettingsBallShow()).Changed() {
+		s.row(locales.LyricStyleSettingsBall(), locales.LyricStyleSettingsBallDesc(), func() {
+			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if s.switchOf(&s.set.LyricsBall).Label(locales.LyricStyleSettingsBallShow()).Changed() {
 				s.save()
 			}
 		}, "karaoke")
@@ -66,8 +72,10 @@ func (s *shell) lyricStyleSettings(c *ui.Context) {
 					chosen = m.name()
 				}
 			}
-			s.row(c, locales.LyricStyleSettingsBallMotion(), ballMotionOf(s.set.LyricsBallMotion).about(), func() {
-				if s.selectOf(c.Key("lyric-ball-motion"), &chosen, labels).Width(200).Label(locales.LyricStyleSettingsBallMotionLabel()).Changed() {
+			s.row(locales.LyricStyleSettingsBallMotion(), ballMotionOf(s.set.LyricsBallMotion).about(), func() {
+				// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
+				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+				if s.selectOf(&chosen, labels).Style(style.Width(200)).Label(locales.LyricStyleSettingsBallMotionLabel()).Changed() {
 					if i := slices.Index(labels, chosen); i >= 0 {
 						s.set.LyricsBallMotion = ballMotions[i].id
 						s.save()
@@ -75,10 +83,10 @@ func (s *shell) lyricStyleSettings(c *ui.Context) {
 				}
 			}, "boomerang", "loop", "motion", "animation")
 		}
-		s.row(c, locales.LyricsFullScreen(), deviceWords(locales.LyricStyleSettingsStageDesc, locales.LyricStyleSettingsStageDescDevice), func() {
-			if s.button(c, "lyric-stage-show", locales.LyricStyleSettingsStageShow(), false).Clicked() {
+		s.row(locales.LyricsFullScreen(), deviceWords(locales.LyricStyleSettingsStageDesc, locales.LyricStyleSettingsStageDescDevice), func() {
+			s.button("lyric-stage-show", locales.LyricStyleSettingsStageShow(), false).OnClick(func() {
 				s.toggleStage()
-			}
+			})
 		})
 	})
 }

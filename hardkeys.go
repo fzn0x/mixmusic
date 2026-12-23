@@ -35,7 +35,8 @@ const shortcutMods = ui.Ctrl | ui.Alt | ui.Super
 // noteKeyboard notes a keyboard attached to a phone or a tablet, from the
 // keys held in the window, and has root observe those that come: then the
 // window shows the keys of shortcuts (showsKeys), until MixMusic quits.
-func (s *shell) noteKeyboard(c *ui.Context, root ui.Element) {
+func (s *shell) noteKeyboard(root ui.Element) {
+	c := ui.Current()
 	if !onPhone || s.keyboardSeen {
 		return
 	}

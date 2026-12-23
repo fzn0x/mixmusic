@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -36,7 +37,7 @@ func init() {
 
 // cacheSizeRows renders the cache limit selector and, when Custom is active,
 // a numeric size input allowing any limit between 1 MB and 1 TB.
-func (s *shell) cacheSizeRows(c *ui.Context) {
+func (s *shell) cacheSizeRows() {
 	isPreset := slices.Contains(cacheSizePresets, s.set.CacheSizeMB)
 	customMode := s.cache.customSize || !isPreset
 
@@ -59,8 +60,10 @@ func (s *shell) cacheSizeRows(c *ui.Context) {
 		what = locales.CacheSettingsLimit(cacheSizeLabel(s.set.CacheSizeMB))
 	}
 
-	s.row(c, locales.CacheSettingsSize(), what, func() {
-		if s.selectOf(c.Key("cache-size"), &chosen, labels).Width(160).Label(locales.CacheSettingsSizeLabel()).Changed() {
+	s.row(locales.CacheSettingsSize(), what, func() {
+		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.selectOf(&chosen, labels).Style(style.Width(160)).Label(locales.CacheSettingsSizeLabel()).Changed() {
 			if chosen == customLabel {
 				s.cache.customSize = true
 				delete(s.drafts, "cache-custom-size")
@@ -77,8 +80,8 @@ func (s *shell) cacheSizeRows(c *ui.Context) {
 		return
 	}
 	saved := cacheSizeInputText(s.set.CacheSizeMB)
-	s.row(c, locales.CacheSettingsCustomTitle(), locales.CacheSettingsCustomHint(), func() {
-		in, _ := s.settingInput(c, "cache-custom-size", saved, func(raw string) {
+	s.row(locales.CacheSettingsCustomTitle(), locales.CacheSettingsCustomHint(), func() {
+		in, _ := s.settingInput("cache-custom-size", saved, func(raw string) {
 			mb, ok := parseCacheSizeMB(raw)
 			if !ok {
 				s.notes = append(s.notes, noticeOf(errors.New(locales.CacheSettingsCustomRange())))
@@ -146,7 +149,7 @@ func parseCacheSizeMB(raw string) (int, bool) {
 
 // cacheLocationRows renders the cache folder row and the Merge with
 // downloads toggle in Settings › Playback › Offline cache.
-func (s *shell) cacheLocationRows(c *ui.Context) {
+func (s *shell) cacheLocationRows() {
 	k := &s.lk
 	folder, def := s.svc.System.CacheFolder(), s.svc.System.DefaultCacheFolder()
 	problem := s.svc.System.CacheProblem()
@@ -154,55 +157,62 @@ func (s *shell) cacheLocationRows(c *ui.Context) {
 	// where no file manager goes: its path says nothing, so only a problem
 	// or a move shows (#1401).
 	if !opensFolders() && problem == "" && !s.cache.moving {
-		s.cacheMerge(c)
+		s.cacheMerge()
 		return
 	}
-	s.rowWith(c, locales.CacheSettingsFolder(), func() {
+	s.rowWith(locales.CacheSettingsFolder(), func() {
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if opensFolders() {
-			ui.Text(c, folder)
+			ui.Text(folder)
 		}
+		// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		switch {
 		case problem == "":
 		case opensFolders():
-			ui.Text(c, locales.CacheSettingsProblem(problem))
+			ui.Text(locales.CacheSettingsProblem(problem))
 		default:
 			// Without the path before it, the problem is a sentence.
-			ui.Text(c, problem)
+			ui.Text(problem)
 		}
 	}, func() {
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if s.cache.moving {
 			v := -1.0
 			if s.cache.moveTotal > 0 {
 				v = float64(s.cache.moveDone) / float64(s.cache.moveTotal)
 			}
-			ui.Progress(c, v).Width(160).Label(locales.CacheSettingsMoving())
-			ui.Text(c, k.sentence(locales.CacheSettingsMovingNow())).FontSize(k.smallSize()).TextColor(k.muted)
+			ui.ProgressBar(v).Style(style.Width(160)).Label(locales.CacheSettingsMoving())
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(k.sentence(locales.CacheSettingsMovingNow())).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			return
 		}
 		// As the downloads' folder, on a phone (#893).
 		if !opensFolders() {
 			return
 		}
-		if s.button(c, "cache-folder-open", locales.CacheSettingsOpen(), false).Label(locales.CacheSettingsOpenLabel()).Clicked() {
+		s.button("cache-folder-open", locales.CacheSettingsOpen(), false).Label(locales.CacheSettingsOpenLabel()).OnClick(func() {
 			s.openCacheFolder()
-		}
+		})
 		if !s.set.CacheWithDownloads {
-			if s.button(c, "cache-folder-change", locales.CacheSettingsChange(), false).Label(locales.CacheSettingsChangeLabel()).Disabled(s.movingDownloads).Clicked() {
+			s.button("cache-folder-change", locales.CacheSettingsChange(), false).Label(locales.CacheSettingsChangeLabel()).Disabled(s.movingDownloads).OnClick(func() {
 				s.chooseCacheFolder()
-			}
-			if !samePath(folder, def) && !s.movingDownloads && s.link(c, "cache-folder-default", locales.CacheSettingsUseDefault()) {
+			})
+			if !samePath(folder, def) && !s.movingDownloads && s.link("cache-folder-default", locales.CacheSettingsUseDefault()) {
 				s.askMoveCache(def)
 			}
 		}
 	}, folder, problem)
-	s.cacheMerge(c)
+	s.cacheMerge()
 }
 
 // cacheMerge renders the Merge with downloads toggle.
-func (s *shell) cacheMerge(c *ui.Context) {
+func (s *shell) cacheMerge() {
 	merged := s.set.CacheWithDownloads
-	s.row(c, locales.CacheMergeDownloads(), locales.CacheMergeDownloadsDesc(), func() {
-		if s.switchOf(c.Key("cache-merge-downloads"), &merged).Label(locales.CacheMergeDownloads()).Disabled(s.cache.moving || s.movingDownloads).Changed() {
+	s.row(locales.CacheMergeDownloads(), locales.CacheMergeDownloadsDesc(), func() {
+		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.switchOf(&merged).Label(locales.CacheMergeDownloads()).Disabled(s.cache.moving || s.movingDownloads).Changed() {
 			s.askSetCacheMerged(merged)
 		}
 	}, "downloads merge folder")

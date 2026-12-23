@@ -10,6 +10,7 @@ package main
 import (
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -78,29 +79,39 @@ func (s *shell) queueButtonShows(key string, hovered bool) bool {
 // the queue, in the length's slot, slot wide: a 32px icon, as the other
 // icon buttons are, whose pointer target is 48px square, or as tall as a
 // shorter row. Built only while it shows, it adds no Tab stop.
-func (s *shell) rowQueueButton(c *ui.Context, key string, t media.Track, slot, rowHeight float32) {
+func (s *shell) rowQueueButton(key string, t media.Track, slot, rowHeight float32) {
 	k := &s.lk
 	label := locales.QueueButtonAdd(t.Title)
-	ui.Row(c).Width(slot).Shrink(0).Justify(ui.End).Children(func() {
-		b := s.buttonBase(c.Key(key)).Size(48, min(48, rowHeight)).Shrink(0).Center().Label(label).Tooltip(label).
-			Cursor(ui.CursorPointer)
-		if b.Clicked() {
+	ui.Row().Style(style.Width(slot), style.NoShrink(true), style.Justify(style.End)).Children(func() {
+		// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+		b := s.buttonBase().Style(style.Width(48), style.Height(min(48, rowHeight)), style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Cursor(style.CursorPointer)).Label(label).Tooltip(label)
+
+		b.OnClick(func() {
 			s.queueTrack(t)
-		}
+		})
 		s.pressMotion(b, 0.9)
 		ink := k.muted
+		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		if b.Hovered() {
 			ink = k.text
 		}
 		b.Children(func() {
-			face := ui.Box(c).Size(32, 32).Radius(k.round(32)).Center()
+			// TODO(mygo 1.0): .Radius(k.round(32)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			face := ui.Box().Style(style.Width(32), style.Height(32), style.Radius(k.round(32)), style.Align(style.Center), style.Justify(style.Center))
+			// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			switch {
 			case b.Pressed():
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				face.Background(k.press)
 			case b.Hovered():
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				face.Background(k.hover)
 			}
-			face.Children(func() { ui.Icon(c, lineIcon(c, "queueAdd")).FontSize(18).TextColor(ink) })
+			face.Children(func() {
+				// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Icon(lineIcon("queueAdd")).Style(style.FontSize(18), style.TextColor(ink))
+			})
 		})
 	})
 }
@@ -109,9 +120,10 @@ func (s *shell) rowQueueButton(c *ui.Context, key string, t media.Track, slot, r
 // tile of the song t, keyed key, as the circle rises (rise), or while the
 // keyboard's focus in the tile shows its ring: Add to queue and Play next.
 // A click on either neither opens the tile nor plays it.
-func (s *shell) songTileButtons(c *ui.Context, tile ui.Element, key string, t media.Track, rise float32) {
+func (s *shell) songTileButtons(tile ui.Element, key string, t media.Track, rise float32) {
 	// The focus Tab gives the tile, then its buttons, keeps them; the one a
 	// click leaves shows no ring, and they go with the pointer.
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	ring := ui.Local(tile, "queue-ring", func() bool { return false })
 	if tile.FocusVisible() || *ring && tile.FocusWithin() {
 		rise = 1
@@ -122,34 +134,44 @@ func (s *shell) songTileButtons(c *ui.Context, tile ui.Element, key string, t me
 	}
 	// Beside the circle, 42px wide and 8px from the artwork's end and
 	// foot, and centred on it.
-	row := ui.Row(c).Absolute().End(8 + 42 + 6).Bottom(8 + 5).Gap(6)
+	row := ui.Row().Style(style.Position(style.Absolute), style.InsetEnd(8+42+6), style.Bottom(8+5), style.Gap(6))
 	if rise < 1 {
-		row.Translate(0, 12*(1-rise)).Opacity(min(1, rise))
+		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+		row.Translate(0, 12*(1-rise)).Style(ui.LiveOpacity(min(1, rise)))
 	}
 	row.Children(func() {
-		add := s.tileButton(c, key+"-queue", "queueAdd", locales.QueueButtonAdd(t.Title))
-		next := s.tileButton(c, key+"-next", "queueNext", locales.QueueButtonPlayNext(t.Title))
-		if add.Clicked() {
+		add := s.tileButton(key+"-queue", "queueAdd", locales.QueueButtonAdd(t.Title))
+		next := s.tileButton(key+"-next", "queueNext", locales.QueueButtonPlayNext(t.Title))
+		add.OnClick(func() {
 			s.queueTrack(t)
-		}
-		if next.Clicked() {
+		})
+		next.OnClick(func() {
 			s.playNextTrack(t)
-		}
+		})
 		*ring = *ring || add.FocusVisible() || next.FocusVisible()
 	})
 }
 
 // tileButton is a 32px round button over a tile's artwork, of the icon
 // name: ink on the scrim, which turns raised while hovered.
-func (s *shell) tileButton(c *ui.Context, key, name, label string) ui.Element {
+func (s *shell) tileButton(key, name, label string) ui.Element {
 	k := &s.lk
-	b := s.buttonBase(c.Key(key)).Size(32, 32).Radius(16).Center().Label(label).Tooltip(label).Cursor(ui.CursorPointer)
+	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+	b := s.buttonBase().Style(style.Width(32), style.Height(32), style.Radius(16), style.Align(style.Center), style.Justify(style.Center), style.Cursor(style.CursorPointer)).Label(label).Tooltip(label)
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+	// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
 	if b.Hovered() || b.Pressed() {
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		b.Background(k.raised)
 	} else {
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		b.Background(k.scrim)
 	}
 	s.pressMotion(b, 0.9)
-	b.Children(func() { ui.Icon(c, lineIcon(c, name)).FontSize(16).TextColor(k.text) })
+	b.Children(func() {
+		// TODO(mygo 1.0): .TextColor(k.text) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Icon(lineIcon(name)).Style(style.FontSize(16), style.TextColor(k.text))
+	})
 	return b
 }

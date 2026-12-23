@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/locales"
@@ -143,26 +144,28 @@ func (s *shell) findable(title, text string, words ...string) bool {
 }
 
 // found builds what title and text name, unless the search leaves it out.
-func (s *shell) found(c *ui.Context, title, text string, build func()) {
+func (s *shell) found(title, text string, build func()) {
 	if s.findable(title, text) {
-		s.show(c, build)
+		s.show(build)
 	}
 }
 
 // show builds a thing the search found: under its group's title, the
 // first, and over a hairline, the others, as the rows of a group divide.
 // What it builds shows whole, its parts divided as the group's rows are.
-func (s *shell) show(c *ui.Context, build func()) {
+func (s *shell) show(build func()) {
 	f := &s.find
 	if !f.on() || f.inside {
 		build()
 		return
 	}
-	s.findHead(c)
+	s.findHead()
 	f.inGroup++
 	f.found++
-	item := ui.Column(c).Dividers(1, s.lk.border)
+	item := ui.Column().Dividers(style.Rule{Width: 1, Color: s.lk.border})
 	if f.inGroup > 1 {
+		// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .BorderWidth is an attribute now: put s.BorderWidth(…) in the element's Style, given a signal or a function of the state
 		item.BorderWidth(1, 0, 0, 0).BorderColor(s.lk.border)
 	}
 	item.Children(func() {
@@ -175,23 +178,26 @@ func (s *shell) show(c *ui.Context, build func()) {
 // findHead titles the group of the first thing found in it, with a link to
 // the group in its section, which Back returns from, and the group's own
 // links.
-func (s *shell) findHead(c *ui.Context) {
+func (s *shell) findHead() {
 	f := &s.find
 	if !f.head {
 		return
 	}
 	f.head = false
 	section, group, links := f.section, f.group, f.links
-	s.sectionHead(c, group, func() {
+	s.sectionHead(group, func() {
 		// Screen readers hear the group in the link's name, as the
 		// groups of a section show a link each.
 		name := settingsTabName(section)
-		in := s.linkOf(c.Key("find-in-"+section), locales.SettingsShowIn(name), "").FontSize(s.lk.smallSize()).
+		// TODO(mygo 1.0): linkOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): .FontSize(s.lk.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		in := s.linkOf(locales.SettingsShowIn(name), "").Style(style.FontSize(s.lk.smallSize())).
 			Label(locales.SettingsShowGroupIn(s.lk.words(group), name))
-		if in.Clicked() {
+		// TODO(mygo 1.0): this handler changes f.reveal, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		in.OnClick(func() {
 			f.reveal = group
 			s.navigate(settingsPath(section, ""))
-		}
+		})
 		if links != nil {
 			links()
 		}
@@ -201,14 +207,15 @@ func (s *shell) findHead(c *ui.Context) {
 // findGroup builds the rows of a group of the settings searched: under the
 // group's title, what holds the words; all of them, when the group's title
 // or its section's name does; else nothing.
-func (s *shell) findGroup(c *ui.Context, title string, links, rows func()) {
+func (s *shell) findGroup(title string, links, rows func()) {
 	f := &s.find
 	group, before, head, whole, inGroup := f.group, f.links, f.head, f.whole, f.inGroup
 	f.group, f.links, f.head, f.inGroup = title, links, true, 0
 	f.whole = f.holds("", "", "")
-	g := ui.Column(c)
+	g := ui.Column()
 	g.Children(rows)
 	if f.inGroup > 0 {
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
 		g.Margin(0, 0, 48)
 	}
 	f.group, f.links, f.head, f.whole, f.inGroup = group, before, head, whole, inGroup
@@ -243,22 +250,25 @@ func settingsPath(tab, query string) string {
 // on the page of the settings' section tab. On the page the router shows,
 // it holds what the user types; on the one that slides away, its own
 // search, q.
-func (s *shell) findBox(c *ui.Context, tab, q string, current bool) {
+func (s *shell) findBox(tab, q string, current bool) {
+	c := ui.Current()
 	f := &s.find
 	query := &q
 	if current {
 		query = &f.query
 	}
-	ui.Row(c).Margin(0, 0, 32).Children(func() {
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Row().Margin(0, 0, 32).Children(func() {
 		// The page that slides in takes the focus, not the one leaving.
 		focus := current && f.focus
 		if focus {
 			f.focus = false
 		}
-		in := s.filterBox(c, "settings-find", locales.SettingsSearchPlaceholder(), locales.SettingsSearchLabel(), query, focus, func() {
+		in := s.filterBox("settings-find", locales.SettingsSearchPlaceholder(), locales.SettingsSearchLabel(), query, focus, func() {
 			f.query, f.route = "", ""
 			s.router.Replace(settingsPath(tab, ""))
 		})
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if current && in.Changed() {
 			f.route, f.typedAt = f.query, c.Now()
 			// A shortcut being recorded stops: its row may go.
@@ -289,13 +299,15 @@ const tellAfter = 600 * time.Millisecond
 // findTell tells screen readers how many things the search of the page
 // found, once the typing pauses: "3 matches", or "No setting matches
 // crossfade".
-func (s *shell) findTell(c *ui.Context) {
+func (s *shell) findTell() {
+	c := ui.Current()
 	f := &s.find
 	q := strings.TrimSpace(f.q)
 	if f.told == q {
 		return
 	}
 	if wait := tellAfter - c.Now().Sub(f.typedAt); wait > 0 {
+		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 		c.After(wait)
 		return
 	}

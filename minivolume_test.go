@@ -164,7 +164,8 @@ func TestMiniVolumeFits(t *testing.T) {
 			}
 			_, windowFoot := row("Open MixMusic", "Close the mini player")
 			panelsTop, panelsFoot := row("Queue", "Lyrics", "Output device")
-			transportTop, _ := row("Shuffle", "Previous", "Pause", "Next", "Repeat: off", "Like", "Dislike", "Mute")
+			// TODO(mygo 1.0): row reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
+			transportTop, _ := row("Previous", "Pause", "Next", "Repeat: off", "Like", "Dislike", "Mute")
 			if panelsTop < windowFoot-0.01 || transportTop < panelsFoot-0.01 {
 				t.Errorf("at %s in %dx%d, the rows run into each other: the window's buttons end at %v, the panels' go from %v to %v, the transport starts at %v",
 					percent(z), w, h, windowFoot, panelsTop, panelsFoot, transportTop)

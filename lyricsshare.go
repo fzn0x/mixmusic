@@ -5,6 +5,7 @@ import (
 	"slices"
 	"sync"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -68,22 +69,23 @@ func (p *lyricsPick) chosen() []string {
 
 // lyricsShareBar is the row above the lyrics of t that starts choosing
 // lines, and, while lines are chosen, saves them or stops.
-func (s *shell) lyricsShareBar(c *ui.Context, t media.Track, ly lyrics.Lyrics, where string) {
+func (s *shell) lyricsShareBar(t media.Track, ly lyrics.Lyrics, where string) {
 	k := &s.lk
 	pick := &s.lyricPick
 	if pick.on && pick.track != t.ID {
 		*pick = lyricsPick{}
 	}
-	ui.Row(c.Key("lyrics-share-"+where)).Gap(8).AlignItems(ui.Center).Wrap().Padding(0, 24, 8).Children(func() {
+	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+	ui.Row().Key("lyrics-share-"+where).Style(style.Gap(8), style.Align(style.Center), style.Wrap(true)).Padding(0, 24, 8).Children(func() {
 		// On the now playing page, Find in the lyrics is beside Share lines;
 		// the panel has it in its head (lyricsfind.go).
 		if where == "page" {
-			defer s.lyricsFindButton(c, where, 18)
+			defer s.lyricsFindButton(where, 18)
 		}
 		if !pick.picking(t.ID) {
-			if s.button(c, "lyrics-share-start-"+where, locales.LyricsShareLines(), false).Clicked() {
+			s.button("lyrics-share-start-"+where, locales.LyricsShareLines(), false).OnClick(func() {
 				*pick = lyricsPick{on: true, track: t.ID}
-			}
+			})
 			return
 		}
 		n := len(pick.lines)
@@ -95,21 +97,25 @@ func (s *shell) lyricsShareBar(c *ui.Context, t media.Track, ly lyrics.Lyrics, w
 		if n > 0 {
 			hint = locales.LyricsShareChosen(n)
 		}
-		ui.Text(c, hint).FontSize(k.smallSize()).TextColor(k.muted)
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(hint).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 		if n > 0 {
-			if s.button(c, "lyrics-share-save-"+where, save, true).Clicked() {
+			s.button("lyrics-share-save-"+where, save, true).OnClick(func() {
 				s.saveLyricsCard(t, ly, sharecard.Square)
-			}
-			if s.button(c, "lyrics-share-story-"+where, story, false).Clicked() {
+			})
+			s.button("lyrics-share-story-"+where, story, false).OnClick(func() {
 				s.saveLyricsCard(t, ly, sharecard.Story)
-			}
-			if s.canShareVideo(ly) && s.button(c, "lyrics-share-video-"+where, locales.LyricsShareVideo(), false).Clicked() {
+			})
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+			if s.canShareVideo(ly) && s.button("lyrics-share-video-"+where, locales.LyricsShareVideo(), false).Clicked() {
 				s.openShareVideo(t, ly)
 			}
 		}
-		if s.button(c, "lyrics-share-cancel-"+where, locales.LyricsShareDone(), false).Clicked() {
+		// TODO(mygo 1.0): this handler changes *pick, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		s.button("lyrics-share-cancel-"+where, locales.LyricsShareDone(), false).OnClick(func() {
 			*pick = lyricsPick{}
-		}
+		})
 	})
 }
 
@@ -120,13 +126,16 @@ func (s *shell) pickLine(p ui.Element, i int, text string) {
 	k := &s.lk
 	pick := &s.lyricPick
 	_, chosen := pick.lines[i]
-	p.Cursor(ui.CursorPointer).Focusable().Role(ui.RoleToggleButton).Checked(chosen)
+	// TODO(mygo 1.0): .Cursor is an attribute now: put s.Cursor(…) in the element's Style, given a signal or a function of the state
+	p.Cursor(style.CursorPointer).Focusable().Role(ui.RoleToggleButton).Checked(chosen)
 	if chosen {
+		// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		p.Background(k.accent.Alpha(0.2)).Radius(k.radiusSm)
 	}
-	if p.Clicked() {
+	p.OnClick(func() {
 		pick.toggle(i, text)
-	}
+	})
 }
 
 // saveLyricsCard saves the lines chosen of the lyrics ly of t as a card.

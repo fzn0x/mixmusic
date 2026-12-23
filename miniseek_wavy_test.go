@@ -40,7 +40,7 @@ func miniSeekPixels(t *testing.T, tt *ui.Tester, w float32) *image.RGBA {
 func TestMiniSeekWavy(t *testing.T) {
 	s := playingAt(t)
 	builds := 0
-	tt := ui.NewTester(func(c *ui.Context) { builds++; s.miniView(c) }, 420, 132)
+	tt := ui.NewTester(func() { builds++; s.miniView() }, 420, 132)
 	tt.Frame()
 	tt.Advance(time.Second)
 	straight := miniSeekPixels(t, tt, 420)

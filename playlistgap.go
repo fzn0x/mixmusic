@@ -9,6 +9,7 @@ package main
 import (
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -42,7 +43,7 @@ func gapText(noun string, left media.Unplayable, hidden int) string {
 // gapLine shows gapText under the header of the playlist r reads, once all
 // of it is read: not while it loads, nor after it failed or was cut, which
 // the line of readLine tells. shown are the tracks the page lists.
-func (s *shell) gapLine(c *ui.Context, r *playlistRead, shown []media.Track, noun string) {
+func (s *shell) gapLine(r *playlistRead, shown []media.Track, noun string) {
 	if r.reading || r.err != nil || r.p.Cut {
 		return
 	}
@@ -51,7 +52,10 @@ func (s *shell) gapLine(c *ui.Context, r *playlistRead, shown []media.Track, nou
 		return
 	}
 	k := &s.lk
-	ui.Text(c, text).FontSize(k.smallSize()).TextColor(k.muted).Margin(0, 0, 16).MaxWidth(640)
+	// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Text(text).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640)).Margin(0, 0, 16)
 }
 
 // shortReadAbove and shortReadShare tell when a YouTube Music playlist
@@ -76,13 +80,16 @@ func readShort(p media.Playlist) bool {
 // shortLine tells that r, a playlist read to its end, came up short, with
 // Try again: it loads the playlist from its first page, since no next page
 // is left to read on from.
-func (s *shell) shortLine(c *ui.Context, r *playlistRead, noun string) {
+func (s *shell) shortLine(r *playlistRead, noun string) {
 	k := &s.lk
 	text := locales.PlaylistGapShort(len(r.p.Tracks), noun, r.p.TrackCount)
-	ui.Row(c).Gap(12).Margin(0, 0, 16).Children(func() {
-		ui.Text(c, text).FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(640)
-		if s.button(c, "retry", locales.WidgetsTryAgain(), false).Clicked() {
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Row().Style(style.Gap(12)).Margin(0, 0, 16).Children(func() {
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(text).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640))
+		s.button("retry", locales.WidgetsTryAgain(), false).OnClick(func() {
 			s.refetch(strings.TrimSuffix(r.key, " read"))
-		}
+		})
 	})
 }

@@ -10,8 +10,6 @@ import (
 	"context"
 	"time"
 
-	"github.com/egoist/mygo/ui"
-
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -58,13 +56,13 @@ func (s *shell) artistPlay(h *headProps, a media.Artist) {
 
 // topSongsTitle heads an artist's top songs, with Show all, which opens
 // the list of all their songs, where they have one.
-func (s *shell) topSongsTitle(c *ui.Context, a media.Artist) {
+func (s *shell) topSongsTitle(a media.Artist) {
 	if a.SongsID == "" {
-		s.sectionTitle(c, locales.CollectionTopSongs())
+		s.sectionTitle(locales.CollectionTopSongs())
 		return
 	}
-	s.sectionHead(c, locales.CollectionTopSongs(), func() {
-		if s.link(c, "artist-songs", locales.DownloadsShowAll()) {
+	s.sectionHead(locales.CollectionTopSongs(), func() {
+		if s.link("artist-songs", locales.DownloadsShowAll()) {
 			s.navigate(playlistPath(a.SongsID))
 		}
 	})

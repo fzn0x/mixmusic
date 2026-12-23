@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/library"
@@ -82,7 +83,7 @@ func (s *shell) tasteOf(all *library.Ranking) *taste.Map {
 
 // constellation is the colour of the constellation numbered g: the theme's
 // four tile colours, and a shade of each.
-func (k *look) constellation(g int) ui.Color {
+func (k *look) constellation(g int) style.Color {
 	c := k.tile(g)
 	if g%8 >= 4 {
 		c = c.Mix(k.text, 0.4)
@@ -112,32 +113,43 @@ func tasteTip(m *taste.Map, i int) (line, linked string) {
 
 // statsTaste shows the taste map of the artists a ranking holds, with the
 // constellations beside it and the list of them under it.
-func (s *shell) statsTaste(c *ui.Context, all *library.Ranking) {
+func (s *shell) statsTaste(all *library.Ranking) {
 	k := &s.lk
 	t := &s.taste
-	s.sectionTitle(c, locales.StatsTasteTitle())
+	s.sectionTitle(locales.StatsTasteTitle())
 	m := s.tasteOf(all)
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if m == nil {
 		// The map builds beside the window; its room waits.
-		ui.Box(c).Height(120).Margin(0, 0, 40)
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Box().Style(style.Height(120)).Margin(0, 0, 40)
 		return
 	}
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if len(m.Stars) < 3 {
-		ui.Text(c, locales.StatsTasteFew()).FontSize(k.smallSize()).TextColor(k.muted).Margin(0, 0, 40)
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Text(locales.StatsTasteFew()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted)).Margin(0, 0, 40)
 		return
 	}
-	ui.Text(c, locales.StatsTasteMapNote()).FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(760).Margin(0, 0, 12)
+	// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Text(locales.StatsTasteMapNote()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(760)).Margin(0, 0, 12)
 	t.hover = 0
-	ui.Row(c).Gap(32).Wrap().AlignItems(ui.Start).Margin(0, 0, 8).Children(func() {
-		ui.Column(c).Grow(2).Basis(420).MinWidth(0).Children(func() { s.tasteMap(c, m) })
-		ui.Column(c).Grow(1).Basis(240).MinWidth(0).Gap(8).Children(func() { s.tasteGroups(c, m) })
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Row().Style(style.Gap(32), style.Wrap(true), style.Align(style.Start)).Margin(0, 0, 8).Children(func() {
+		ui.Column().Style(style.Grow(2), style.Basis(420), style.MinWidth(0)).Children(func() { s.tasteMap(m) })
+		ui.Column().Style(style.Grow(1), style.Basis(240), style.MinWidth(0), style.Gap(8)).Children(func() { s.tasteGroups(m) })
 	})
-	s.tasteListing(c, m)
+	s.tasteListing(m)
 }
 
 // tasteMap draws the map: its links, then its stars, with the tip of the
 // star the pointer is on or the keys went to.
-func (s *shell) tasteMap(c *ui.Context, m *taste.Map) {
+func (s *shell) tasteMap(m *taste.Map) {
+	c := ui.Current()
 	k := &s.lk
 	t := &s.taste
 	n := len(m.Stars)
@@ -147,16 +159,17 @@ func (s *shell) tasteMap(c *ui.Context, m *taste.Map) {
 	}
 	still := c.Preferences().ReduceMotion
 	// The map reads left to right in every language, as it draws.
-	plot := ui.Box(c.Key("stats-taste")).Direction(ui.LeftToRight).FillWidth().AspectRatio(float32(taste.FieldW) / taste.FieldH).
-		MaxWidth(900).Radius(k.radiusSm).Background(k.surface).
+	// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Background(k.surface) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	plot := ui.Box().Key("stats-taste").Direction(ui.LeftToRight).Style(style.Width(style.Fill), style.AspectRatio(float32(taste.FieldW)/taste.FieldH), style.MaxWidth(900), style.Radius(k.radiusSm), style.Background(k.surface)).
 		Label(locales.StatsTasteLabel(n)).Description(keys).Focusable()
 	// The covers of the first stars, as far as the window shows them.
 	covers := make([]*ui.Bitmap, min(n, taste.CoverStars))
-	if s.inView(c, plot) {
+	if s.inView(plot) {
 		for i := range covers {
 			if st := m.Stars[i]; len(st.Cover) > 0 {
 				size := 2 * st.Radius()
-				covers[i] = s.art.get(c, s.artAt(st.Cover, size), s.artPixels(size))
+				covers[i] = s.art.get(s.artAt(st.Cover, size), s.artPixels(size))
 			}
 		}
 	}
@@ -173,6 +186,7 @@ func (s *shell) tasteMap(c *ui.Context, m *taste.Map) {
 		key    ui.Key
 		dx, dy float32
 	}{{ui.KeyLeft, -1, 0}, {ui.KeyRight, 1, 0}, {ui.KeyUp, 0, -1}, {ui.KeyDown, 0, 1}} {
+		// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
 		if plot.Shortcut(0, nav.key) {
 			from := t.focus - 1
 			if from < 0 {
@@ -194,24 +208,33 @@ func (s *shell) tasteMap(c *ui.Context, m *taste.Map) {
 	hits := make([]ui.Element, n)
 	over, clicked := 0, 0
 	plot.Children(func() {
+		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i, st := range m.Stars {
 			side := max(2*st.Radius(), 24)
-			hit := ui.Box(c.Key("stats-taste-star-"+strconv.Itoa(i))).Absolute().
-				LeftPercent(100*st.X/taste.FieldW).TopPercent(100*st.Y/taste.FieldH).
-				Size(side, side).Translate(-side/2, -side/2)
+			// TODO(mygo 1.0): .LeftPercent(100 * st.X / taste.FieldW) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TopPercent(100 * st.Y / taste.FieldH) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Size(side) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+			hit := ui.Box().Key("stats-taste-star-"+strconv.Itoa(i)).Style(style.Position(style.Absolute), style.Left(style.Percent(
+				100*st.X/taste.FieldW)), style.Top(style.Percent(
+				100*st.Y/taste.FieldH)), style.Width(side), style.Height(side)).Translate(-side/2, -side/2)
 			if st.Artist.ID != "" {
-				hit.Cursor(ui.CursorPointer)
+				// TODO(mygo 1.0): .Cursor is an attribute now: put s.Cursor(…) in the element's Style, given a signal or a function of the state
+				hit.Cursor(style.CursorPointer)
 			}
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			if hit.Hovered() {
 				over = i + 1
 			}
-			if hit.Clicked() {
+			// TODO(mygo 1.0): this handler changes clicked, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			hit.OnClick(func() {
 				clicked = i + 1
-			}
+			})
 			hits[i] = hit
 		}
 	})
 	t.over = over
+	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 	switch {
 	case clicked > 0:
 		t.focus = clicked
@@ -242,19 +265,25 @@ func (s *shell) tasteMap(c *ui.Context, m *taste.Map) {
 		c.Announce(told)
 	}
 	t.told = false
-	at, self := ui.AnchorTop, ui.AnchorBottom
+	at, self := style.AnchorTop, style.AnchorBottom
 	switch f := m.Stars[shown-1].X / taste.FieldW; {
 	case f < 0.15:
-		at, self = ui.AnchorTopLeft, ui.AnchorBottomLeft
+		at, self = style.AnchorTopLeft, style.AnchorBottomLeft
 	case f > 0.85:
-		at, self = ui.AnchorTopRight, ui.AnchorBottomRight
+		at, self = style.AnchorTopRight, style.AnchorBottomRight
 	}
-	ui.Overlay(c, func() {
-		ui.Box(c).AttachTo(hits[shown-1], at, self).MarginY(6).Padding(6, 10).Radius(k.radiusSm).
-			Background(k.text).TextColor(k.bg).PassThrough().Column().Gap(2).Children(func() {
-			ui.Text(c, line).FontSize(k.smallSize()).FontFeatures("tnum").NoWrap()
+	ui.Overlay(func() {
+		// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Background(k.text) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.bg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .AttachTo is not in 1.0: see docs/ui/migration.md
+		ui.Box().AttachTo(hits[shown-1], at, self).Style(style.Margin(6, 0, 6, 0), style.Padding(6, 10), style.Radius(k.radiusSm), style.Background(k.text), style.TextColor(k.bg), style.Direction(style.Vertical), style.Gap(2)).PassThrough(true).Children(func() {
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(line).Style(style.FontSize(k.smallSize()), style.FontFeatures("tnum"), style.NoWrap(true))
+			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if linked != "" {
-				ui.Text(c, linked).FontSize(k.captionSize()).NoWrap()
+				// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(linked).Style(style.FontSize(k.captionSize()), style.NoWrap(true))
 			}
 		})
 	})
@@ -349,7 +378,7 @@ func (s *shell) paintTaste(p *ui.Painter, r ui.Rect, m *taste.Map, covers []*ui.
 				if b := covers[i]; b != nil {
 					p.Clip(box, rad, func() { p.Image(b, box, ui.Cover) })
 				}
-				p.Stroke(box, ink.Alpha(fade), rad, 2)
+				p.Border(box, ink.Alpha(fade), 2, rad)
 				if fade < 1 {
 					p.Fill(box, k.surface.Alpha(0.7), rad)
 				}
@@ -368,7 +397,8 @@ func (s *shell) paintTaste(p *ui.Painter, r ui.Rect, m *taste.Map, covers []*ui.
 		key := ui.Rect{W: r.W, H: r.H}
 		if t.names == nil || t.namesFor != key || t.namesSize != size {
 			width := func(name string) float32 {
-				w, _ := p.MeasureText(0, ui.Span{Text: name, Size: size, Weight: 400})
+				// TODO(mygo 1.0): MeasureText is gone: lay the text out with ui.ShapeText (p.ShapeText in a Draw), or its spans with ui.ShapeRichText, and read its Width and Height
+				w, _ := p.MeasureText(0, ui.Span{Text: name, Style: style.Of(style.FontSize(size), style.FontWeight(400))})
 				return w
 			}
 			t.names, t.namesFor, t.namesSize = m.Labelled(tasteLabels, u, u, width, size*1.3), key, size
@@ -391,11 +421,14 @@ func (s *shell) paintTaste(p *ui.Painter, r ui.Rect, m *taste.Map, covers []*ui.
 // first: each named after its most played artist, with the three after
 // that and the count. The pointer on a row lights its constellation, a
 // click focuses it, and a second click clears it.
-func (s *shell) tasteGroups(c *ui.Context, m *taste.Map) {
+func (s *shell) tasteGroups(m *taste.Map) {
 	k := &s.lk
 	t := &s.taste
-	ui.Text(c, locales.StatsTasteConstellations()).FontSize(k.bodySize()).FontWeight(k.leadWeight())
+	// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Text(locales.StatsTasteConstellations()).Style(style.FontSize(k.bodySize()), style.FontWeight(style.Weight(k.leadWeight())))
 	shown := 0
+	// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	for g, grp := range m.Groups {
 		if len(grp.Members) < 2 || shown == tasteListed {
 			continue
@@ -414,28 +447,42 @@ func (s *shell) tasteGroups(c *ui.Context, m *taste.Map) {
 			listed += n
 		}
 		on := t.group == g+1
-		row := s.buttonBase(c.Key("stats-taste-group-"+strconv.Itoa(g))).Row().AlignItems(ui.Start).Gap(10).Padding(8, 10).
-			Radius(k.radiusSm).Label(title + ": " + listed + ", " + members).Cursor(ui.CursorPointer)
+		// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		row := s.buttonBase().Style(style.Direction(style.Horizontal), style.Align(style.Start), style.Gap(10), style.Padding(8, 10), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer)).Label(title + ": " + listed + ", " + members)
+		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		if on {
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			row.Background(k.surface3)
 		} else if row.Hovered() {
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			row.Background(k.theme.SurfaceHover)
 		}
+		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		if row.Hovered() {
 			t.hover = g + 1
 		}
-		if row.Clicked() {
+		// TODO(mygo 1.0): this handler changes t.group, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		row.OnClick(func() {
 			t.group = 0
 			if !on {
 				t.group = g + 1
 			}
-		}
+		})
 		row.Children(func() {
-			ui.Box(c).Size(10, 10).Shrink(0).Margin(5, 0, 0).Radius(5).Background(k.constellation(g))
-			ui.Column(c).Grow(1).Basis(0).MinWidth(0).Gap(2).Children(func() {
-				ui.Text(c, title).FontSize(k.smallSize()).FontWeight(k.leadWeight()).SingleLine()
-				ui.Text(c, listed).FontSize(k.captionSize()).TextColor(k.muted).SingleLine()
-				ui.Text(c, members).FontSize(k.captionSize()).TextColor(k.muted).SingleLine()
+			// TODO(mygo 1.0): .Background(k.constellation(g)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+			ui.Box().Style(style.Width(10), style.Height(10), style.NoShrink(true), style.Radius(5), style.Background(k.constellation(g))).Margin(5, 0, 0)
+			ui.Column().Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Gap(2)).Children(func() {
+				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(title).Style(style.FontSize(k.smallSize()), style.FontWeight(style.Weight(k.leadWeight())), style.SingleLine(true))
+				// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(listed).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.SingleLine(true))
+				// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(members).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.SingleLine(true))
 			})
 		})
 	}
@@ -443,28 +490,46 @@ func (s *shell) tasteGroups(c *ui.Context, m *taste.Map) {
 
 // tasteListing is Show as a list, under the map: every constellation, with
 // its artists and their plays, as text for a screen reader.
-func (s *shell) tasteListing(c *ui.Context, m *taste.Map) {
+func (s *shell) tasteListing(m *taste.Map) {
 	k := &s.lk
-	ui.Column(c).Shrink(0).Margin(0, 0, 48).Children(func() {
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Column().Style(style.NoShrink(true)).Margin(0, 0, 48).Children(func() {
 		t := &k.theme
-		list := ui.CollapsibleBase(c, &s.tasteList)
-		trigger := s.pointerKeys(list.Trigger).AlignSelf(ui.Start).AlignItems(ui.Center).Gap(t.Space(1)).
-			Padding(t.Space(1), 0).PaddingStart(t.Space(0.5)).PaddingEnd(t.Space(2)).Radius(t.Radius)
+		// TODO(mygo 1.0): ui.CollapsibleBase takes a signal in 1.0, not a pointer: keep s.tasteList in a *ui.Signal and pass it
+		list := ui.CollapsibleBase(&s.tasteList)
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .PaddingStart(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.PaddingStart(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .PaddingEnd(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.PaddingEnd(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Radius(t.Radius) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		trigger := s.pointerKeys(list.Trigger).Style(style.AlignSelf(style.Start), style.Align(style.Center), style.Gap(t.Space(1)), style.Padding(t.Space(1), 0), style.PaddingStart(t.Space(0.5)), style.PaddingEnd(t.Space(2)), style.Radius(t.Radius))
+		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		if trigger.Hovered() {
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			trigger.Background(t.SurfaceHover)
 		}
 		trigger.Children(func() {
-			disclosure(c, 90*list.Progress(), t.TextMuted)
-			ui.Text(c, k.words(locales.StatsTasteShowList())).SingleLine()
+			// TODO(mygo 1.0): .Progress is not in 1.0: see docs/ui/migration.md
+			disclosure(90*list.Progress(), t.TextMuted)
+			ui.Text(k.words(locales.StatsTasteShowList())).Style(style.SingleLine(true))
 		})
+		// TODO(mygo 1.0): .Gap is an attribute now: put s.Gap(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .PaddingStart is an attribute now: put s.PaddingStart(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
 		list.Panel(func() {
+			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for g, grp := range m.Groups {
-				ui.Column(c.Key("stats-taste-list-"+strconv.Itoa(g))).Gap(2).Margin(0, 0, 12).Children(func() {
-					ui.Text(c, tasteGroupName(m, g)+" ("+locales.StatsTasteMembers(len(grp.Members))+")").
-						FontSize(k.bodySize()).FontWeight(k.leadWeight())
+				// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+				ui.Column().Key("stats-taste-list-"+strconv.Itoa(g)).Style(style.Gap(2)).Margin(0, 0, 12).Children(func() {
+					// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(tasteGroupName(m, g)+" ("+locales.StatsTasteMembers(len(grp.Members))+")").
+						Style(style.FontSize(k.bodySize()), style.FontWeight(style.Weight(k.leadWeight())))
 					for _, i := range grp.Members {
 						st := m.Stars[i]
-						ui.Text(c, locales.StatsArtistPlays(st.Artist.Name, st.Plays)).FontSize(k.smallSize()).TextColor(k.muted)
+						// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(locales.StatsArtistPlays(st.Artist.Name, st.Plays)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 					}
 				})
 			}

@@ -11,6 +11,7 @@ package main
 import (
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -59,30 +60,36 @@ func (s *shell) showCached() {
 
 // cachedSection lists the tracks the offline cache keeps, with Play,
 // Shuffle, search and Sort, when it keeps any.
-func (s *shell) cachedSection(c *ui.Context) {
+func (s *shell) cachedSection() {
 	k := &s.lk
 	tracks := s.cachedTracks()
 	if len(tracks) == 0 {
 		return
 	}
-	section := ui.Column(c.Key("downloads-cached")).Margin(32, 0, 0)
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	section := ui.Column().Key("downloads-cached").Margin(32, 0, 0)
 	if s.cached.reveal {
 		s.cached.reveal = false
+		// TODO(mygo 1.0): .ScrollIntoView takes ui.ScrollIntoViewOptions{Align: …} in 1.0 (zero: as little as shows it) and returns nothing
 		section.ScrollIntoView()
 	}
 	section.Children(func() {
-		s.sectionHead(c, locales.DownloadsCachedTitle(), nil)
-		ui.Text(c, locales.DownloadsCachedLine()).FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(640).Margin(0, 0, 16)
-		ui.Row(c).Gap(8).Margin(0, 0, 16).Children(func() {
-			if s.button(c, "cached-play", locales.LibraryPlay(), true).Clicked() {
+		s.sectionHead(locales.DownloadsCachedTitle(), nil)
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Text(locales.DownloadsCachedLine()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640)).Margin(0, 0, 16)
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Row().Style(style.Gap(8)).Margin(0, 0, 16).Children(func() {
+			s.button("cached-play", locales.LibraryPlay(), true).OnClick(func() {
 				s.p.PlayAll(tracks, false)
-			}
-			if s.button(c, "cached-shuffle", locales.LibraryShuffle(), false).Clicked() {
+			})
+			s.button("cached-shuffle", locales.LibraryShuffle(), false).OnClick(func() {
 				s.shuffled(tracks)
-			}
+			})
 		})
-		view := s.trackTools(c, "downloads-cached", "list", tracks)
-		s.trackList(c, "downloads-cached", view.tracks, trackListOptions{art: true, album: true,
+		view := s.trackTools("downloads-cached", "list", tracks)
+		s.trackList("downloads-cached", view.tracks, trackListOptions{art: true, album: true,
 			empty: locales.DownloadsCachedNoMatch(s.searching("downloads-cached"))})
 	})
 }

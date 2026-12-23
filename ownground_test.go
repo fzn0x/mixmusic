@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -52,7 +53,10 @@ func pictureBehind(t *testing.T, s *shell, path string, prefs ui.Preferences) *u
 	}
 	s.useBackground(name)
 	s.setPref(func(st *settings.Settings) { st.Background.Blur = 0 })
-	tt := ui.NewTesterWith(func(c *ui.Context) { s.ground(c, ui.Column(c).Fill().Background(s.lk.bg)) }, 128, 72, ui.TesterOptions{Preferences: prefs})
+	tt := ui.NewTesterWith(func() {
+		// TODO(mygo 1.0): .Background(s.lk.bg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		s.ground(ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(s.lk.bg)))
+	}, 128, 72, ui.TesterOptions{Preferences: prefs})
 	tt.Frame()
 	s.drain()
 	tt.Frame()
@@ -106,7 +110,7 @@ func TestOwnPictureIsTheGround(t *testing.T) {
 // the picture shows, and leaves them as the theme makes them otherwise.
 func TestOwnPicturePanels(t *testing.T) {
 	s := newTestShell(t)
-	fill := ui.RGB(11, 11, 11)
+	fill := style.RGB(11, 11, 11)
 	if got := s.panelFill(fill); got != fill {
 		t.Errorf("without a picture a panel is %v", got)
 	}
@@ -125,7 +129,10 @@ func TestOwnPicturePanels(t *testing.T) {
 func TestOwnPictureMiniPlayer(t *testing.T) {
 	s := newTestShell(t)
 	pictureBehind(t, s, pictureFile(t, "m.png", 0, color.RGBA{50, 90, 130, 255}), ui.Preferences{})
-	tt := ui.NewTester(func(c *ui.Context) { s.groundOf(c, ui.Column(c).Fill().Background(s.lk.bg), true) }, 128, 72)
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): .Background(s.lk.bg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		s.groundOf(ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(s.lk.bg)), true)
+	}, 128, 72)
 	tt.Frame()
 	tt.Advance(time.Second)
 	if middle(tt).B == 0 {
@@ -143,7 +150,10 @@ func TestOwnPictureMiniPlayer(t *testing.T) {
 func TestOwnPictureMissing(t *testing.T) {
 	s := newTestShell(t)
 	s.setPref(func(st *settings.Settings) { st.Background.File = "picture-0123456789ab.png" })
-	tt := ui.NewTester(func(c *ui.Context) { s.ground(c, ui.Column(c).Fill().Background(s.lk.bg)) }, 128, 72)
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): .Background(s.lk.bg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		s.ground(ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(s.lk.bg)))
+	}, 128, 72)
 	tt.Frame()
 	s.drain()
 	if s.set.Background.File != "" || s.own.gone == "" {

@@ -22,8 +22,8 @@ const laterKey = "youtube:later"
 
 // youtubeNewEpisodesCard is the card of YouTube Music's own New episodes,
 // signed in there, which opens its list.
-func (s *shell) youtubeNewEpisodesCard(c *ui.Context) {
-	open, _ := s.artTile(c, "youtube-new-episodes", nil, locales.PodcastsNewEpisodes(), sourceName(media.SourceYouTube),
+func (s *shell) youtubeNewEpisodesCard() {
+	open, _ := s.artTile("youtube-new-episodes", nil, locales.PodcastsNewEpisodes(), sourceName(media.SourceYouTube),
 		media.SourceYouTube, false, false, false, nil)
 	if open {
 		s.navigate(playlistPath(media.ID(media.SourceYouTube, app.YouTubeNewEpisodesID)))
@@ -38,15 +38,16 @@ func (s *shell) laterEpisodes() *loaded[[]media.Track] {
 
 // episodesForLater lists the episodes saved for later on YouTube Music,
 // under their title, while there are any.
-func (s *shell) episodesForLater(c *ui.Context) {
+func (s *shell) episodesForLater() {
 	later := s.laterEpisodes()
 	list := later.shown()
 	if len(list) == 0 {
 		return
 	}
-	s.sectionTitle(c, locales.PodcastsEpisodesForLater())
-	ui.Column(c).Margin(0, 0, 48).Children(func() {
-		s.episodeList(c, "episodes-for-later", list, episodeListOptions{show: true})
+	s.sectionTitle(locales.PodcastsEpisodesForLater())
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Column().Margin(0, 0, 48).Children(func() {
+		s.episodeList("episodes-for-later", list, episodeListOptions{show: true})
 	})
 }
 
@@ -68,9 +69,9 @@ func (s *shell) laterItem(m *ui.Menu, t media.Track) {
 	if saved {
 		label = locales.PodcastsRemoveFromSaved()
 	}
-	if m.Item(label).Chosen() {
+	m.Item(label).OnClick(func() {
 		s.saveForLater(t, !saved)
-	}
+	})
 }
 
 // saveForLater saves an episode for later on YouTube Music, or takes it

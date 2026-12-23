@@ -6,6 +6,7 @@ import (
 	"errors"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -39,7 +40,7 @@ func (s *shell) tracksHidden(p media.Playlist) bool {
 // own, which it tells nothing of, what the user's library does, with a way
 // to open it on Spotify and to save it, rather than an error, and to copy
 // it into a mix through a plugin that reads it (#654).
-func (s *shell) hiddenTracksPage(c *ui.Context, key string, res *loaded[media.Playlist]) {
+func (s *shell) hiddenTracksPage(key string, res *loaded[media.Playlist]) {
 	p := res.value
 	why := locales.HiddenWhyOthers()
 	if errors.Is(res.err, spotify.ErrPlaylistNotShown) {
@@ -58,8 +59,8 @@ func (s *shell) hiddenTracksPage(c *ui.Context, key string, res *loaded[media.Pl
 	if p.Title == "" {
 		p.Title = locales.HiddenSpotifyPlaylist()
 	}
-	s.pageScroll(c, func() {
-		s.pageHeader(c, p.Title, nil, nil)
+	s.pageScroll(func() {
+		s.pageHeader(p.Title, nil, nil)
 		facts := texts(p.Owner, collaborativeFact(p))
 		if p.TrackCount > 0 {
 			facts = append(facts, fact{text: locales.LibraryTrackCount(p.TrackCount)})
@@ -67,6 +68,7 @@ func (s *shell) hiddenTracksPage(c *ui.Context, key string, res *loaded[media.Pl
 		menu := s.collectionMenu(p.Title, nil, p.URL, p.Source, "")
 		h := headProps{title: p.Title, art: p.Artwork, source: p.Source, facts: facts, description: p.Description,
 			menu: func(m *ui.Menu) {
+				// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
 				if s.copying == "" && len(s.importsOf().PlaylistPlugins()) > 0 && m.Item(locales.CollectionCopyIntoMix()).Chosen() {
 					s.copyPlaylist(q)
 				}
@@ -84,9 +86,9 @@ func (s *shell) hiddenTracksPage(c *ui.Context, key string, res *loaded[media.Pl
 				})
 			}
 		}
-		s.collectionHead(c, h)
-		s.emptyLine(c, why)
-		s.copyOffer(c, q)
+		s.collectionHead(h)
+		s.emptyLine(why)
+		s.copyOffer(q)
 	})
 }
 
@@ -94,13 +96,16 @@ func (s *shell) hiddenTracksPage(c *ui.Context, key string, res *loaded[media.Pl
 // tracks Spotify shows apps none of, into a mix, naming the plugins that
 // read it, and what they get; without one, it says a plugin is needed,
 // with a way to the plugins of the marketplace.
-func (s *shell) copyOffer(c *ui.Context, q app.PlaylistQuery) {
+func (s *shell) copyOffer(q app.PlaylistQuery) {
 	k := &s.lk
 	plugins := s.importsOf().PlaylistPlugins()
-	ui.Column(c).Gap(8).Children(func() {
+	ui.Column().Style(style.Gap(8)).Children(func() {
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if len(plugins) == 0 {
-			ui.Text(c, locales.PlaylistCopyNeedsPlugin()).FontSize(k.bodySize()).TextColor(k.muted).MaxWidth(720)
-			if s.link(c, "copy-get-plugins", locales.PluginSettingsGetPlugins()) {
+			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.PlaylistCopyNeedsPlugin()).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.MaxWidth(720))
+			if s.link("copy-get-plugins", locales.PluginSettingsGetPlugins()) {
 				s.navigate("/marketplace/plugins")
 			}
 			return
@@ -109,10 +114,13 @@ func (s *shell) copyOffer(c *ui.Context, q app.PlaylistQuery) {
 		if s.copying == q.ID {
 			label = locales.PlaylistCopyReading()
 		}
-		if s.button(c, "copy-into-mix", label, false).Disabled(s.copying != "").Clicked() && s.copying == "" {
+		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+		if s.button("copy-into-mix", label, false).Disabled(s.copying != "").Clicked() && s.copying == "" {
 			s.copyPlaylist(q)
 		}
-		ui.Text(c, locales.PlaylistCopyBy(strings.Join(plugins, ", "))).FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(720)
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.PlaylistCopyBy(strings.Join(plugins, ", "))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(720))
 	})
 }
 

@@ -73,25 +73,25 @@ func (s *shell) roomItems(m *ui.Menu) {
 		if n := len(hosted.Guests); n > 0 {
 			label += " · " + listening(n)
 		}
-		if m.Item(label).Chosen() {
+		m.Item(label).OnClick(func() {
 			s.navigate(roomsPath)
-		}
+		})
 	case in:
-		if m.Item(locales.RoomPageInRoom(guest.Host)).Chosen() {
+		m.Item(locales.RoomPageInRoom(guest.Host)).OnClick(func() {
 			s.navigate(roomsPath)
-		}
+		})
 	default:
-		if m.Item(locales.RoomSettingsStartRoom()).Disabled(s.rooms.starting).Chosen() {
+		m.Item(locales.RoomSettingsStartRoom()).Disabled(s.rooms.starting).OnClick(func() {
 			s.startRoom()
-		}
+		})
 	}
 	for _, f := range rs.Found() {
 		if in && f.ID == guest.ID {
 			continue
 		}
-		if m.Item(locales.RoomPageNameRoom(f.Name)).Disabled(hosts || in).Chosen() {
+		m.Item(locales.RoomPageNameRoom(f.Name)).Disabled(hosts || in).OnClick(func() {
 			s.navigate(roomPath(f.ID))
-		}
+		})
 	}
 }
 

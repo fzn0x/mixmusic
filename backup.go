@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -102,11 +103,11 @@ func backupKeepName(keep int) string {
 }
 
 // backupSettings are the Backups group of Settings › Desktop.
-func (s *shell) backupSettings(c *ui.Context) {
+func (s *shell) backupSettings() {
 	st := s.a.Backups().Status()
 	k := &s.lk
-	s.group(c, locales.BackupGroup(), func() {
-		s.backupRows(c, st)
+	s.group(locales.BackupGroup(), func() {
+		s.backupRows(st)
 		every := backupEveryName(s.set.BackupEvery)
 		names := make([]string, len(backupEvery))
 		for i, e := range backupEvery {
@@ -115,16 +116,19 @@ func (s *shell) backupSettings(c *ui.Context) {
 		describe := func() {
 			switch {
 			case st.Failed != nil:
-				ui.Text(c, locales.BackupAutoFailed(errorText(st.Failed))).TextColor(k.danger)
+				// TODO(mygo 1.0): .TextColor(k.danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(locales.BackupAutoFailed(errorText(st.Failed))).Style(style.TextColor(k.danger))
 			case s.set.BackupEvery == settings.BackupOff:
 			case st.Last.IsZero():
-				ui.Text(c, locales.BackupAutoNone())
+				ui.Text(locales.BackupAutoNone())
 			default:
-				ui.Text(c, locales.BackupAutoLast(st.Last.Local()))
+				ui.Text(locales.BackupAutoLast(st.Last.Local()))
 			}
 		}
-		s.rowWith(c, locales.BackupAutoTitle(), describe, func() {
-			if s.selectOf(c.Key("backup-every"), &every, names).Width(240).Label(locales.BackupAutoTitle()).Changed() {
+		s.rowWith(locales.BackupAutoTitle(), describe, func() {
+			// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if s.selectOf(&every, names).Style(style.Width(240)).Label(locales.BackupAutoTitle()).Changed() {
 				if i := slices.Index(names, every); i >= 0 {
 					s.setBackupEvery(backupEvery[i], st.Folder)
 				}
@@ -137,18 +141,20 @@ func (s *shell) backupSettings(c *ui.Context) {
 		if folder == "" {
 			folder = locales.BackupFolderNone()
 		}
-		s.row(c, locales.BackupFolderTitle(), folder, func() {
-			if s.button(c, "backup-folder", locales.BackupFolderChange(), false).Clicked() {
+		s.row(locales.BackupFolderTitle(), folder, func() {
+			s.button("backup-folder", locales.BackupFolderChange(), false).OnClick(func() {
 				s.chooseBackupFolder(st.Folder, nil)
-			}
+			})
 		}, "backup folder onedrive icloud dropbox nextcloud sync")
 		keep := backupKeepName(s.set.BackupKeep)
 		var keeps []string
 		for _, n := range settings.BackupKeeps {
 			keeps = append(keeps, backupKeepName(n))
 		}
-		s.row(c, locales.BackupKeepTitle(), locales.BackupKeepAbout(), func() {
-			if s.selectOf(c.Key("backup-keep"), &keep, keeps).Width(240).Label(locales.BackupKeepTitle()).Changed() {
+		s.row(locales.BackupKeepTitle(), locales.BackupKeepAbout(), func() {
+			// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if s.selectOf(&keep, keeps).Style(style.Width(240)).Label(locales.BackupKeepTitle()).Changed() {
 				if i := slices.Index(keeps, keep); i >= 0 {
 					s.set.BackupKeep = settings.BackupKeeps[i]
 					s.save()
@@ -163,17 +169,17 @@ func (s *shell) backupSettings(c *ui.Context) {
 // files, which reach the cloud drive the phone has, with no sign-in of
 // MixMusic's own (#1229). The folder of automatic backups is a
 // computer's: a phone's apps have no paths of other apps' folders.
-func (s *shell) phoneBackupSettings(c *ui.Context) {
+func (s *shell) phoneBackupSettings() {
 	if !onPhone {
 		return
 	}
 	st := s.a.Backups().Status()
-	s.group(c, locales.BackupGroup(), func() { s.backupRows(c, st) })
+	s.group(locales.BackupGroup(), func() { s.backupRows(st) })
 }
 
 // backupRows are the rows of the Backups group that every system shows:
 // back up, restore, and undo the last restore while it can be.
-func (s *shell) backupRows(c *ui.Context, st app.BackupStatus) {
+func (s *shell) backupRows(st app.BackupStatus) {
 	b := &s.backups
 	about, restoreAbout := locales.BackupAbout(), locales.BackupRestoreAbout()
 	if onPhone {
@@ -182,25 +188,26 @@ func (s *shell) backupRows(c *ui.Context, st app.BackupStatus) {
 			restoreAbout = locales.BackupPhoneRestart()
 		}
 	}
-	s.row(c, locales.BackupTitle(), about, func() {
-		if s.button(c, "backup-now", locales.BackupButton(), false).Disabled(st.Running).Clicked() {
+	s.row(locales.BackupTitle(), about, func() {
+		s.button("backup-now", locales.BackupButton(), false).Disabled(st.Running).OnClick(func() {
 			s.openBackupDialog()
-		}
+		})
 	}, "backup export save copy file zip another computer move google drive icloud")
-	s.row(c, locales.BackupRestoreTitle(), restoreAbout, func() {
+	s.row(locales.BackupRestoreTitle(), restoreAbout, func() {
 		label := locales.BackupRestoreButton()
 		if st.Staged && !onPhone {
 			label = locales.BackupRestarting()
 		}
-		if s.button(c, "backup-restore", label, false).Disabled(b.opening || st.Staged).Clicked() {
+		s.button("backup-restore", label, false).Disabled(b.opening || st.Staged).OnClick(func() {
 			s.chooseRestore()
-		}
+		})
 	}, "restore import load backup zip another computer move google drive icloud")
 	if st.Undo != nil {
-		s.row(c, locales.BackupUndoTitle(), locales.BackupUndoAbout(st.Undo.Restored), func() {
-			if s.button(c, "backup-undo", locales.BackupUndoButton(), false).Clicked() {
+		s.row(locales.BackupUndoTitle(), locales.BackupUndoAbout(st.Undo.Restored), func() {
+			// TODO(mygo 1.0): this handler changes b.undoing, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			s.button("backup-undo", locales.BackupUndoButton(), false).OnClick(func() {
 				b.undoing = true
-			}
+			})
 		}, "undo restore backup")
 	}
 }
@@ -298,13 +305,15 @@ func partAbout(p backup.Part) string {
 
 // partBox is a box that ticks a part, of key, titled title, with about
 // under it, and what more adds below.
-func (s *shell) partBox(c *ui.Context, key, title, about string, on *bool, more func()) {
+func (s *shell) partBox(key, title, about string, on *bool, more func()) {
 	k := &s.lk
-	ui.Column(c).Gap(4).Children(func() {
-		s.pointerKeys(ui.Checkbox(c.Key(key), on, title))
-		ui.Column(c).Margin(0, 0, 0, 28).Gap(8).MaxWidth(500).Children(func() {
+	ui.Column().Style(style.Gap(4)).Children(func() {
+		s.pointerKeys(ui.Checkbox(on, title).Key(key))
+		ui.Column().Style(style.Margin(0, 0, 0, 28), style.Gap(8), style.MaxWidth(500)).Children(func() {
 			if about != "" {
-				ui.Text(c, about).FontSize(k.smallSize()).TextColor(k.muted)
+				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(about).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			}
 			if more != nil {
 				more()
@@ -316,15 +325,17 @@ func (s *shell) partBox(c *ui.Context, key, title, about string, on *bool, more 
 // backupDialogs are the dialogs of the backups, and what the window tells
 // of them: what the start swapped in, and each automatic backup that
 // failed.
-func (s *shell) backupDialogs(c *ui.Context) {
+func (s *shell) backupDialogs() {
+	c := ui.Current()
 	if s.tellBackups() {
 		// The toasts showed before: the next frame shows those told now.
+		// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
 		c.Invalidate()
 	}
-	s.backupDialog(c)
-	s.restoreDialog(c)
+	s.backupDialog()
+	s.restoreDialog()
 	b := &s.backups
-	if s.confirm(c, "backup-undo", &b.undoing, locales.BackupUndoConfirmTitle(),
+	if s.confirm("backup-undo", &b.undoing, locales.BackupUndoConfirmTitle(),
 		deviceWords(locales.BackupUndoConfirm, locales.BackupUndoConfirmDevice),
 		deviceWords(locales.BackupUndoGo, locales.BackupUndoGoDevice)) {
 		go func() {
@@ -373,25 +384,31 @@ func (s *shell) tellBackups() bool {
 
 // backupDialog is the dialog of a backup by hand: the parts it holds,
 // and what no backup holds.
-func (s *shell) backupDialog(c *ui.Context) {
+func (s *shell) backupDialog() {
 	b := &s.backups
 	if !b.backingUp {
 		return
 	}
 	k := &s.lk
-	s.dialog(c, &b.backingUp, dialogOptions{key: "backup", title: locales.BackupDialogTitle(), width: 600}, func() {
-		ui.Text(c, locales.BackupDialogIntro()).FontSize(k.bodySize()).MaxWidth(540)
+	s.dialog(&b.backingUp, dialogOptions{key: "backup", title: locales.BackupDialogTitle(), width: 600}, func() {
+		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.BackupDialogIntro()).Style(style.FontSize(k.bodySize()), style.MaxWidth(540))
 		for _, p := range backup.Parts {
 			on := b.parts[p]
-			s.partBox(c, "backup-part-"+string(p), partName(p), partAbout(p), &on, nil)
+			s.partBox("backup-part-"+string(p), partName(p), partAbout(p), &on, nil)
 			b.parts[p] = on
 		}
-		ui.Text(c, deviceWords(locales.BackupNever, locales.BackupNeverDevice)).FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(540)
-		ui.Text(c, locales.BackupPrivate()).FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(540)
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(deviceWords(locales.BackupNever, locales.BackupNeverDevice)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(540))
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.BackupPrivate()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(540))
 	}, func() {
-		if s.dialogButton(c, "backup-cancel", locales.ShortcutsCancel(), false).Clicked() {
+		// TODO(mygo 1.0): this handler changes b.backingUp, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		s.dialogButton("backup-cancel", locales.ShortcutsCancel(), false).OnClick(func() {
 			b.backingUp = false
-		}
+		})
 		var parts []backup.Part
 		for _, p := range backup.Parts {
 			if b.parts[p] {
@@ -399,11 +416,11 @@ func (s *shell) backupDialog(c *ui.Context) {
 			}
 		}
 		// Its name tells it from the row's button of the same words.
-		save := s.dialogButton(c, "backup-save", locales.BackupButton(), true).Label(locales.BackupSaveTitle())
-		if save.Disabled(len(parts) == 0).AutoFocus().Clicked() {
+		save := s.dialogButton("backup-save", locales.BackupButton(), true).Label(locales.BackupSaveTitle())
+		save.Disabled(len(parts) == 0).AutoFocus().OnClick(func() {
 			b.backingUp = false
 			s.saveBackup(parts)
-		}
+		})
 	})
 }
 
@@ -552,7 +569,7 @@ func systemName(system string) string {
 // restoreDialog is the dialog of a restore: where the backup comes from,
 // what it holds, by part, to tick; the library replaced or added to; the
 // folders of music matched; and that what's ticked replaces what's here.
-func (s *shell) restoreDialog(c *ui.Context) {
+func (s *shell) restoreDialog() {
 	b := &s.backups
 	r := b.restore
 	if r == nil {
@@ -561,8 +578,9 @@ func (s *shell) restoreDialog(c *ui.Context) {
 	k := &s.lk
 	m, n := r.Manifest, r.Counts
 	ticked := func(p backup.Part) bool { return b.rparts[p] && m.Has(p) }
-	s.dialog(c, &b.restoring, dialogOptions{key: "restore", title: locales.BackupRestoreDialogTitle(), width: 640}, func() {
-		ui.Text(c, locales.BackupRestoreFrom(m.Created.Local(), m.App, systemName(m.System))).FontSize(k.bodySize()).MaxWidth(580)
+	s.dialog(&b.restoring, dialogOptions{key: "restore", title: locales.BackupRestoreDialogTitle(), width: 640}, func() {
+		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.BackupRestoreFrom(m.Created.Local(), m.App, systemName(m.System))).Style(style.FontSize(k.bodySize()), style.MaxWidth(580))
 		for _, p := range backup.Parts {
 			if !m.Has(p) {
 				continue
@@ -570,45 +588,51 @@ func (s *shell) restoreDialog(c *ui.Context) {
 			on := b.rparts[p]
 			switch p {
 			case backup.Library:
-				s.partBox(c, "restore-part-library", partName(p),
+				s.partBox("restore-part-library", partName(p),
 					locales.BackupRestoreLibraryHolds(n.Liked, n.Disliked, n.Mixes, n.Plays, n.Artists, n.Podcasts), &on, func() {
 						if !on {
 							return
 						}
-						s.segmented(c, "restore-merge", locales.BackupPartLibrary(), &b.merge, locales.BackupRestoreReplace(), locales.BackupRestoreMerge())
+						s.segmented("restore-merge", locales.BackupPartLibrary(), &b.merge, locales.BackupRestoreReplace(), locales.BackupRestoreMerge())
+						// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 						if b.merge == 1 {
 							text := locales.BackupRestoreCounting()
 							if a := b.added; a != nil && !b.counting {
 								text = locales.BackupRestoreAdds(a.Liked, a.Disliked, a.Mixes, a.Plays, a.Artists, a.Podcasts)
 							}
-							ui.Text(c, text).FontSize(k.smallSize()).TextColor(k.muted)
+							// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(text).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 						}
 					})
 			case backup.Settings:
-				s.partBox(c, "restore-part-settings", partName(p), deviceWords(locales.BackupRestoreSettingsAbout, locales.BackupRestoreSettingsAboutDevice), &on, nil)
+				s.partBox("restore-part-settings", partName(p), deviceWords(locales.BackupRestoreSettingsAbout, locales.BackupRestoreSettingsAboutDevice), &on, nil)
 			case backup.Addons:
-				s.partBox(c, "restore-part-addons", partName(p), locales.BackupRestoreAddons(n.Addons), &on, nil)
+				s.partBox("restore-part-addons", partName(p), locales.BackupRestoreAddons(n.Addons), &on, nil)
 			case backup.Queue:
-				s.partBox(c, "restore-part-queue", partName(p), locales.BackupRestoreQueue(n.Queue), &on, nil)
+				s.partBox("restore-part-queue", partName(p), locales.BackupRestoreQueue(n.Queue), &on, nil)
 			case backup.Downloads:
 				if n.Downloads == 0 {
 					continue
 				}
 				on = b.download
-				s.partBox(c, "restore-part-downloads", locales.BackupRestoreDownload(n.Downloads), locales.BackupRestoreDownloadAbout(), &on, nil)
+				s.partBox("restore-part-downloads", locales.BackupRestoreDownload(n.Downloads), locales.BackupRestoreDownloadAbout(), &on, nil)
 				b.download = on
 				continue
 			}
 			b.rparts[p] = on
 		}
 		if len(r.Moved) > 0 && len(r.Here) > 0 && (ticked(backup.Library) || ticked(backup.Queue)) {
-			s.restoreFolders(c, r)
+			s.restoreFolders(r)
 		}
-		ui.Text(c, deviceWords(locales.BackupRestoreWarning, locales.BackupRestoreWarningDevice)).FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(580)
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(deviceWords(locales.BackupRestoreWarning, locales.BackupRestoreWarningDevice)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(580))
 	}, func() {
-		if s.dialogButton(c, "restore-cancel", locales.ShortcutsCancel(), false).Clicked() {
+		// TODO(mygo 1.0): this handler changes b.restoring, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		s.dialogButton("restore-cancel", locales.ShortcutsCancel(), false).OnClick(func() {
 			b.restoring = false
-		}
+		})
 		some := b.download && n.Downloads > 0
 		for _, p := range backup.Parts {
 			some = some || p != backup.Downloads && ticked(p)
@@ -617,9 +641,9 @@ func (s *shell) restoreDialog(c *ui.Context) {
 		if b.staging && !onPhone {
 			label = locales.BackupRestarting()
 		}
-		if s.dialogButton(c, "restore-go", label, true).Disabled(!some || b.staging || b.counting).AutoFocus().Clicked() {
+		s.dialogButton("restore-go", label, true).Disabled(!some || b.staging || b.counting).AutoFocus().OnClick(func() {
 			s.stageRestore()
-		}
+		})
 	})
 	switch {
 	case !b.restoring && !b.staging:
@@ -632,22 +656,29 @@ func (s *shell) restoreDialog(c *ui.Context) {
 
 // restoreFolders matches each folder of music the backup came from that
 // isn't here to one here, or none.
-func (s *shell) restoreFolders(c *ui.Context, r *app.Restore) {
+func (s *shell) restoreFolders(r *app.Restore) {
 	b := &s.backups
 	k := &s.lk
-	ui.Column(c).Gap(8).Children(func() {
-		ui.Text(c, locales.BackupRestoreFolders()).FontSize(k.bodySize()).FontWeight(600)
-		ui.Text(c, locales.BackupRestoreFoldersAbout()).FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(580)
+	ui.Column().Style(style.Gap(8)).Children(func() {
+		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.BackupRestoreFolders()).Style(style.FontSize(k.bodySize()), style.FontWeight(600))
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.BackupRestoreFoldersAbout()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(580))
 		none := locales.BackupRestoreFolderNone()
 		options := append([]string{none}, r.Here...)
+		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i, from := range r.Moved {
 			chosen := b.folders[from]
 			if chosen == "" {
 				chosen = none
 			}
-			ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, from).FontSize(k.smallSize()).Grow(1).MinWidth(0).MaxLines(2)
-				if s.selectOf(c.Key("restore-folder-"+count(i)), &chosen, options).Width(260).Label(locales.BackupRestoreFolderFor(from)).Changed() {
+			ui.Row().Style(style.Gap(12), style.Align(style.Center)).Children(func() {
+				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(from).Style(style.FontSize(k.smallSize()), style.Grow(1), style.MinWidth(0), style.MaxLines(2))
+				// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
+				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+				if s.selectOf(&chosen, options).Style(style.Width(260)).Label(locales.BackupRestoreFolderFor(from)).Changed() {
 					if chosen == none {
 						chosen = ""
 					}

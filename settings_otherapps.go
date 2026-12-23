@@ -3,8 +3,6 @@ package main
 import (
 	"runtime"
 
-	"github.com/egoist/mygo/ui"
-
 	"github.com/fzn0x/mixmusic/internal/audio/output"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
@@ -41,13 +39,15 @@ func otherAppsDescription(goos string) string {
 }
 
 // otherAppsRow is the switch that has the music give way.
-func (s *shell) otherAppsRow(c *ui.Context) {
+func (s *shell) otherAppsRow() {
 	if !otherAppsShown() {
 		return
 	}
-	s.row(c, locales.OtherAppsPauseTitle(), otherAppsDescription(runtime.GOOS), func() {
+	s.row(locales.OtherAppsPauseTitle(), otherAppsDescription(runtime.GOOS), func() {
 		on := s.set.OtherApps.Pause
-		if s.switchOf(c.Key("other-apps"), &on).Label(locales.OtherAppsPauseTitle()).Changed() {
+		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.switchOf(&on).Label(locales.OtherAppsPauseTitle()).Changed() {
 			s.set.OtherApps.Pause = on
 			if !on {
 				s.set.OtherApps.Resume = false
@@ -59,16 +59,16 @@ func (s *shell) otherAppsRow(c *ui.Context) {
 
 // otherAppsActionRow chooses between pausing the music and lowering it,
 // under the switch, while it is on.
-func (s *shell) otherAppsActionRow(c *ui.Context) {
+func (s *shell) otherAppsActionRow() {
 	if !otherAppsShown() || !s.set.OtherApps.Pause {
 		return
 	}
-	s.row(c, locales.OtherAppsActionTitle(), locales.OtherAppsActionDescription(), func() {
+	s.row(locales.OtherAppsActionTitle(), locales.OtherAppsActionDescription(), func() {
 		at := 0
 		if s.set.OtherApps.Action == settings.OtherAppsLower {
 			at = 1
 		}
-		if s.segmented(c, "other-apps-action", locales.OtherAppsActionTitle(), &at,
+		if s.segmented("other-apps-action", locales.OtherAppsActionTitle(), &at,
 			locales.OtherAppsActionPause(), locales.OtherAppsActionLower()) {
 			s.set.OtherApps.Action = settings.OtherAppsPause
 			if at == 1 {
@@ -80,14 +80,16 @@ func (s *shell) otherAppsActionRow(c *ui.Context) {
 }
 
 // otherAppsResumeRow plays the music again when the other app goes quiet.
-func (s *shell) otherAppsResumeRow(c *ui.Context) {
+func (s *shell) otherAppsResumeRow() {
 	if !otherAppsShown() {
 		return
 	}
-	s.row(c, locales.OtherAppsResumeTitle(), locales.OtherAppsResumeDescription(), func() {
+	s.row(locales.OtherAppsResumeTitle(), locales.OtherAppsResumeDescription(), func() {
 		off := !s.set.OtherApps.Pause
 		on := s.set.OtherApps.Resume
-		if s.switchOf(c.Key("other-apps-resume"), &on).Label(locales.OtherAppsResumeTitle()).Disabled(off).Changed() && !off {
+		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.switchOf(&on).Label(locales.OtherAppsResumeTitle()).Disabled(off).Changed() && !off {
 			s.set.OtherApps.Resume = on
 			s.save()
 		}

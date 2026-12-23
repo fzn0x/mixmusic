@@ -18,7 +18,8 @@ func (s *shell) saving() bool {
 // still tells whether what moves on its own holds still: while the
 // computer asks for less motion, or while saving. What moves only as it is
 // touched, as springs and pull to refresh, follows Reduced motion alone.
-func (s *shell) still(c *ui.Context) bool {
+func (s *shell) still() bool {
+	c := ui.Current()
 	return c.Preferences().ReduceMotion || s.saving()
 }
 

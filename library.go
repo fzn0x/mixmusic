@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -34,7 +35,7 @@ var librarySections = []librarySection{
 // tabs' order the user chose, without those they hid but the one a link
 // opened (librarytabs.go): the page of route r, of the tab its tab names.
 // The header and its tabs stay as the tabs change (sectionView).
-func (s *shell) libraryPage(c *ui.Context, r *ui.Route) {
+func (s *shell) libraryPage(r *ui.Route) {
 	tab := r.Param("tab")
 	accounts := s.accounts()
 	disliked := s.svc.Collection.Disliked()
@@ -46,9 +47,9 @@ func (s *shell) libraryPage(c *ui.Context, r *ui.Route) {
 			(id != "identified" || len(identified) > 0) && (id != "radio" || len(s.svc.Radio.Stations()) > 0 || tab == "radio")
 	}
 	if s.tabs.editing {
-		s.pageScroll(c, func() {
-			s.pageHeader(c, locales.RailLibrary(), nil, nil)
-			s.tabsEditor(c, applies)
+		s.pageScroll(func() {
+			s.pageHeader(locales.RailLibrary(), nil, nil)
+			s.tabsEditor(applies)
 		})
 		return
 	}
@@ -68,7 +69,7 @@ func (s *shell) libraryPage(c *ui.Context, r *ui.Route) {
 		return max(slices.Index(ids, tab), 0)
 	}
 	selected := shown(tab)
-	s.pageScroll(c, func() {
+	s.pageScroll(func() {
 		before := selected
 		counts := make([]int, len(ids))
 		for i, id := range ids {
@@ -97,40 +98,40 @@ func (s *shell) libraryPage(c *ui.Context, r *ui.Route) {
 				counts[i] = -1
 			}
 		}
-		s.pageHeaderWith(c, locales.RailLibrary(), labels, counts, &selected, func() { s.editTabsButton(c) })
+		s.pageHeaderWith(locales.RailLibrary(), labels, counts, &selected, func() { s.editTabsButton() })
 		if selected != before {
 			s.router.Replace("/library/" + ids[selected])
 		}
-		s.sectionView(c, r, func(tab string) {
+		s.sectionView(r, func(tab string) {
 			switch ids[shown(tab)] {
 			case "liked":
-				s.likedSongs(c)
+				s.likedSongs()
 			case "mixes":
-				s.mixTiles(c)
+				s.mixTiles()
 			case "tags":
-				s.tagsLibrary(c)
+				s.tagsLibrary()
 			case "podcasts":
-				s.podcastLibrary(c)
+				s.podcastLibrary()
 			case "radio":
-				s.radioLibrary(c)
+				s.radioLibrary()
 			case "artists":
-				s.artistLibrary(c)
+				s.artistLibrary()
 			case "downloads":
-				s.downloadsLibrary(c)
+				s.downloadsLibrary()
 			case "computer":
-				s.computerLibrary(c)
+				s.computerLibrary()
 			case "history":
-				s.history(c)
+				s.history()
 			case "identified":
-				s.identifiedHistory(c)
+				s.identifiedHistory()
 			case "disliked":
-				s.dislikedSongs(c, disliked)
+				s.dislikedSongs(disliked)
 			case "spotify":
-				s.spotifyLibrary(c)
+				s.spotifyLibrary()
 			case "youtube":
-				s.youtubeLibrary(c)
+				s.youtubeLibrary()
 			case "server":
-				s.serverLibrary(c)
+				s.serverLibrary()
 			}
 		})
 	})
@@ -141,120 +142,167 @@ func (s *shell) accounts() app.AccountsStatus {
 	return fetch(s, "accounts", func(ctx context.Context) (app.AccountsStatus, error) { return s.svc.Accounts.Status(ctx), nil }).value
 }
 
-func (s *shell) likedSongs(c *ui.Context) {
+func (s *shell) likedSongs() {
 	k := &s.lk
 	liked := s.svc.Collection.Liked()
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if len(liked) == 0 {
-		ui.Text(c, k.words(locales.LibraryNothingLiked())).FontSize(k.bigSize()).FontWeight(k.displayWeight()).Font(k.display).TextColor(k.accent)
-		ui.Text(c, locales.LibraryLikedHint()).
-			FontSize(k.subtitleSize()).FontWeight(k.leadWeight()).MaxWidth(640)
+		// TODO(mygo 1.0): .FontSize(k.bigSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .FontWeight(k.displayWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Font(k.display) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Font(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(k.words(locales.LibraryNothingLiked())).Style(style.FontSize(k.bigSize()), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display), style.TextColor(k.accent))
+		// TODO(mygo 1.0): .FontSize(k.subtitleSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.LibraryLikedHint()).
+			Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.MaxWidth(640))
 		return
 	}
-	s.likedHead(c, liked)
-	view := s.trackTools(c, "liked", "list", liked)
-	s.trackList(c, "liked", view.tracks, trackListOptions{art: true, album: true,
+	s.likedHead(liked)
+	view := s.trackTools("liked", "list", liked)
+	s.trackList("liked", view.tracks, trackListOptions{art: true, album: true,
 		empty: locales.LibraryNoLikedMatch(s.searching("liked"))})
 }
 
 // likedHead plays, shuffles and downloads the liked songs, as a
 // collection's head does, and tells the top bar of it (headed).
-func (s *shell) likedHead(c *ui.Context, liked []media.Track) {
+func (s *shell) likedHead(liked []media.Track) {
 	d := likedDownload(liked)
 	h := barHead{title: locales.RailLikedSongs(), glyph: solidIcons["heart"], download: d,
 		play:    func() { s.p.PlayAll(liked, false) },
 		shuffle: func() { s.shuffled(liked) },
 	}
-	row := ui.Row(c).Gap(8).Wrap().Margin(0, 0, 16)
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	row := ui.Row().Style(style.Gap(8), style.Wrap(true)).Margin(0, 0, 16)
 	s.headed(row, h)
 	row.Children(func() {
-		if s.button(c, "liked-play", locales.LibraryPlay(), true).Clicked() {
+		s.button("liked-play", locales.LibraryPlay(), true).OnClick(func() {
 			h.play()
-		}
-		if s.button(c, "liked-shuffle", locales.LibraryShuffle(), false).Clicked() {
+		})
+		s.button("liked-shuffle", locales.LibraryShuffle(), false).OnClick(func() {
 			h.shuffle()
-		}
-		s.downloadButton(c, d)
-		s.exportLikedButton(c, liked)
+		})
+		s.downloadButton(d)
+		s.exportLikedButton(liked)
 	})
 }
 
 // dislikedSongs lists the songs the user dislikes, whose menus take the
 // dislike back.
-func (s *shell) dislikedSongs(c *ui.Context, disliked []media.Track) {
-	view := s.trackTools(c, "disliked", "list", disliked)
-	s.trackList(c, "disliked", view.tracks, trackListOptions{art: true, album: true,
+func (s *shell) dislikedSongs(disliked []media.Track) {
+	view := s.trackTools("disliked", "list", disliked)
+	s.trackList("disliked", view.tracks, trackListOptions{art: true, album: true,
 		empty: locales.LibraryNoDislikedMatch(s.searching("disliked"))})
 }
 
 // newMixTile makes a new mix when clicked: a flat tile in the Tiles
 // layout, and in the layouts of cards a card as the mixes' beside it, a
 // plus where their covers are. It returns whether it was clicked.
-func (s *shell) newMixTile(c *ui.Context) bool {
+func (s *shell) newMixTile() bool {
 	// Import a playlist goes beside it (playlistimport.go).
-	defer s.importTile(c)
+	defer s.importTile()
 	k := &s.lk
 	about := k.sentence(locales.LibraryNewMixAbout())
-	t := s.buttonBase(c.Key("new-mix-tile")).Width(k.tileWidth()).Shrink(0).Column().AlignItems(ui.Start).Label(locales.RailNewMix()).Cursor(ui.CursorPointer)
+	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+	// TODO(mygo 1.0): .Width(k.tileWidth()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := s.buttonBase().Style(style.Width(k.tileWidth()), style.NoShrink(true), style.Direction(style.Vertical), style.Align(style.Start), style.Cursor(style.CursorPointer)).Label(locales.RailNewMix())
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if !k.cards {
-		t.Height(k.tileWidth()).Justify(ui.SpaceBetween).Padding(16).Background(k.tile(2)).Radius(k.radius).Children(func() {
-			ui.Text(c, k.words(locales.RailNewMix())).FontSize(k.size(1.5)).FontWeight(k.titleWeight()).Font(k.display).TextColor(k.tileText)
-			ui.Text(c, about).FontSize(k.smallSize()).TextColor(k.tileText)
+		// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Justify is an attribute now: put s.Justify(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
+		t.Height(k.tileWidth()).Justify(style.SpaceBetween).Padding(16).Background(k.tile(2)).Radius(k.radius).Children(func() {
+			// TODO(mygo 1.0): .FontSize(k.size(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .FontWeight(k.titleWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Font(k.display) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Font(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.tileText) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(k.words(locales.RailNewMix())).Style(style.FontSize(k.size(1.5)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.TextColor(k.tileText))
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.tileText) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(about).Style(style.FontSize(k.smallSize()), style.TextColor(k.tileText))
 		})
+		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 		return t.Clicked()
 	}
 	fill := k.surface
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if t.Hovered() {
 		fill = k.surface2
 	}
 	pad := k.cardPad()
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Gap is an attribute now: put s.Gap(…) in the element's Style, given a signal or a function of the state
 	t.Gap(8).Padding(pad, pad, pad+4).Radius(k.radiusSm + pad).Background(fill).Children(func() {
-		ui.Box(c).Size(k.cover, k.cover).Radius(k.radiusSm).Background(k.tile(2)).Center().Children(func() {
-			ui.Icon(c, icon("plus")).FontSize(k.cover / 4).TextColor(k.tileText)
+		// TODO(mygo 1.0): .Size(k.cover) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Background(k.tile(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Box().Style(style.Width(k.cover), style.Height(k.cover), style.Radius(k.radiusSm), style.Background(k.tile(2)), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(k.cover / 4) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.tileText) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Icon(icon("plus")).Style(style.FontSize(k.cover/4), style.TextColor(k.tileText))
 		})
-		ui.Column(c).Width(k.cover).Gap(2).Children(func() {
-			k.labelWeight(ui.Text(c, locales.RailNewMix()).FontSize(k.bodySize()).SingleLine())
-			ui.Text(c, about).FontSize(k.smallSize()).TextColor(k.muted).SingleLine()
+		// TODO(mygo 1.0): .Width(k.cover) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(style.Width(k.cover), style.Gap(2)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			k.labelWeight(ui.Text(locales.RailNewMix()).Style(style.FontSize(k.bodySize()), style.SingleLine(true)))
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(about).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
 		})
 	})
+	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 	return t.Clicked()
 }
 
-func (s *shell) history(c *ui.Context) {
+func (s *shell) history() {
 	k := &s.lk
 	plays := s.svc.Collection.History(300)
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if len(plays) == 0 {
-		ui.Text(c, k.words(locales.LibraryNoHistory())).FontSize(k.bigSize()).FontWeight(k.displayWeight()).Font(k.display).TextColor(k.accent)
-		ui.Text(c, locales.LibraryHistoryHint()).FontSize(k.subtitleSize()).FontWeight(k.leadWeight())
+		// TODO(mygo 1.0): .FontSize(k.bigSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .FontWeight(k.displayWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Font(k.display) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Font(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(k.words(locales.LibraryNoHistory())).Style(style.FontSize(k.bigSize()), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display), style.TextColor(k.accent))
+		// TODO(mygo 1.0): .FontSize(k.subtitleSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.LibraryHistoryHint()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
 		return
 	}
 	tracks := make([]media.Track, len(plays))
 	for i, p := range plays {
 		tracks[i] = p.Track
 	}
-	ui.Row(c).Margin(0, 0, 16).Children(func() {
-		if s.button(c, "clear-history", locales.LibraryClearHistory(), false).Clicked() {
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Row().Margin(0, 0, 16).Children(func() {
+		// TODO(mygo 1.0): this handler changes s.clearingHistory, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		s.button("clear-history", locales.LibraryClearHistory(), false).OnClick(func() {
 			s.clearingHistory = true
-		}
+		})
 	})
-	if s.confirm(c, "clear-history", &s.clearingHistory, locales.LibraryClearHistory(), locales.LibraryClearHistoryQuestion(), locales.LibraryClear()) {
+	if s.confirm("clear-history", &s.clearingHistory, locales.LibraryClearHistory(), locales.LibraryClearHistoryQuestion(), locales.LibraryClear()) {
 		if err := s.svc.Collection.ClearHistory(); err != nil {
 			s.notes = append(s.notes, noticeOf(err))
 		}
 	}
 	// Each play's menu takes it out of the history (privatesession.go).
-	s.trackList(c, "history", tracks, trackListOptions{art: true, album: true,
+	s.trackList("history", tracks, trackListOptions{art: true, album: true,
 		menu: func(m *ui.Menu, i int, t media.Track) { s.removeFromHistoryItem(m, plays[i], t) }})
 }
 
 // serviceLibrary shows a service's playlists, albums and followed artists,
 // then its liked songs. A list that came in part shows what came, and
 // says how much, with Try again.
-func (s *shell) serviceLibrary(c *ui.Context, key string,
+func (s *shell) serviceLibrary(key string,
 	playlists *loaded[[]media.Playlist], albums *loaded[[]media.Album], artists *loaded[[]media.Artist],
-	liked func(c *ui.Context)) {
+	liked func()) {
 	for _, l := range []error{playlists.err, albums.err, artists.err} {
 		if _, short := media.Short(l); l != nil && !short {
-			s.problem(c, l, func() {
+			s.problem(l, func() {
 				s.forget(key + ":playlists")
 				s.forget(key + ":albums")
 				s.forget(key + ":artists")
@@ -263,18 +311,18 @@ func (s *shell) serviceLibrary(c *ui.Context, key string,
 		}
 	}
 	source := media.Source(key)
-	s.shortListLine(c, key+"-playlists", "playlists", source, playlists.err, func() { s.refetch(key + ":playlists") })
-	s.shortListLine(c, key+"-albums", "albums", source, albums.err, func() { s.refetch(key + ":albums") })
-	s.shortListLine(c, key+"-artists", "artists", source, artists.err, func() { s.refetch(key + ":artists") })
+	s.shortListLine(key+"-playlists", "playlists", source, playlists.err, func() { s.refetch(key + ":playlists") })
+	s.shortListLine(key+"-albums", "albums", source, albums.err, func() { s.refetch(key + ":albums") })
+	s.shortListLine(key+"-artists", "artists", source, artists.err, func() { s.refetch(key + ":artists") })
 	if playlists.waiting() || albums.waiting() || artists.waiting() {
-		s.loading(c)
+		s.loading()
 	}
 	// The user makes playlists on YouTube Music: theirs show, if none yet,
 	// or those that came of a list that came in part.
 	var links func()
 	if key == "youtube" && playlists.done && listCame(playlists.err) {
 		links = func() {
-			if s.link(c, "new-youtube-playlist", locales.LibraryNewPlaylist()) {
+			if s.link("new-youtube-playlist", locales.LibraryNewPlaylist()) {
 				s.promptName(locales.LibraryNewYouTubePlaylist(), locales.RailName(), "", locales.RailCreate(), func(name string) {
 					s.createYouTubePlaylist(name, nil, func(p media.Playlist) { s.navigate(playlistPath(p.ID)) })
 				})
@@ -298,7 +346,7 @@ func (s *shell) serviceLibrary(c *ui.Context, key string,
 	query := s.order.playlistsQuery(key)
 	view := s.playlistsView(key, playlistList, strings.TrimSpace(*query))
 	if len(playlistList) > 0 {
-		s.sortTools(c, key+"-playlists", locales.LibraryPlaylistsSearchPlaceholder(), locales.LibraryPlaylistsSearchLabel(), query,
+		s.sortTools(key+"-playlists", locales.LibraryPlaylistsSearchPlaceholder(), locales.LibraryPlaylistsSearchLabel(), query,
 			settings.PlaylistsSorts, playlistSortLabels(sourceName(source)), &s.set.PlaylistsSort, &s.set.PlaylistsDescending, len(view), len(playlistList))
 	}
 	var own []int
@@ -308,32 +356,32 @@ func (s *shell) serviceLibrary(c *ui.Context, key string,
 		}
 	}
 	if len(own) > 0 || links != nil {
-		s.shelfWith(c, key+"-playlists", locales.LibraryPlaylists(), links, func() {
-			s.nearShelfTiles(c, key+"-playlists", len(own), func(j int) {
+		s.shelfWith(key+"-playlists", locales.LibraryPlaylists(), links, func() {
+			s.nearShelfTiles(key+"-playlists", len(own), func(j int) {
 				i := own[j]
-				s.playlistTileWith(c, key+"-playlist-"+count(i), view[i], more)
+				s.playlistTileWith(key+"-playlist-"+count(i), view[i], more)
 			})
 		})
 	}
-	s.collaborationsShelf(c, key, view, more)
+	s.collaborationsShelf(key, view, more)
 	if q := strings.TrimSpace(*query); q != "" && len(view) == 0 && len(playlistList) > 0 {
-		s.emptyLine(c, locales.LibraryNoPlaylistMatch(q))
+		s.emptyLine(locales.LibraryNoPlaylistMatch(q))
 	}
 	if playlists.growing() {
-		s.moreComing(c, key+"-playlists")
+		s.moreComing(key + "-playlists")
 	}
 	albumList = pinnedFirst(s, albumList, func(a media.Album) string { return a.ID }, true)
 	if len(albumList) > 0 {
-		s.shelf(c, key+"-albums", locales.LibraryAlbums(), func() {
+		s.shelf(key+"-albums", locales.LibraryAlbums(), func() {
 			groups := s.albumGroups(key+"-album", albumList)
-			s.nearShelfTiles(c, key+"-albums", len(groups), func(i int) {
+			s.nearShelfTiles(key+"-albums", len(groups), func(i int) {
 				a := s.preferredVersion(groups[i])
-				s.albumTileWith(c, key+"-album-"+count(i), a, s.albumLibraryItems(a))
+				s.albumTileWith(key+"-album-"+count(i), a, s.albumLibraryItems(a))
 			})
 		})
 	}
 	if albums.growing() {
-		s.moreComing(c, key+"-albums")
+		s.moreComing(key + "-albums")
 	}
 	artistList = pinnedFirst(s, artistList, func(a media.Artist) string { return a.ID }, false)
 	// A music server lists all its artists, not those the user follows.
@@ -342,34 +390,34 @@ func (s *shell) serviceLibrary(c *ui.Context, key string,
 		artistsTitle = locales.LibraryArtists()
 	}
 	if len(artistList) > 0 {
-		s.shelf(c, key+"-artists", artistsTitle, func() {
-			s.nearShelfTiles(c, key+"-artists", len(artistList), func(i int) {
-				s.artistTile(c, key+"-artist-"+count(i), artistList[i])
+		s.shelf(key+"-artists", artistsTitle, func() {
+			s.nearShelfTiles(key+"-artists", len(artistList), func(i int) {
+				s.artistTile(key+"-artist-"+count(i), artistList[i])
 			})
 		})
 	}
 	if artists.growing() {
-		s.moreComing(c, key+"-artists")
+		s.moreComing(key + "-artists")
 	}
-	liked(c)
-	s.hiddenSection(c, key, source)
+	liked()
+	s.hiddenSection(key, source)
 }
 
-func (s *shell) spotifyLibrary(c *ui.Context) {
+func (s *shell) spotifyLibrary() {
 	col := s.svc.Collection
-	s.serviceLibrary(c, "spotify",
+	s.serviceLibrary("spotify",
 		fetch(s, "spotify:playlists", col.SpotifyPlaylists),
 		fetch(s, "spotify:albums", col.SpotifyAlbums),
 		fetch(s, "spotify:artists", col.SpotifyArtists),
-		func(c *ui.Context) {
-			s.sectionTitle(c, locales.LibraryLikedOnSpotify())
+		func() {
+			s.sectionTitle(locales.LibraryLikedOnSpotify())
 			first := fetch(s, "spotify:liked", func(ctx context.Context) (app.TrackPage, error) { return col.SpotifyLikedTracks(ctx, 0) })
 			switch {
 			case !first.done:
-				s.loading(c)
+				s.loading()
 				return
 			case first.err != nil:
-				s.problem(c, first.err, func() { s.forget("spotify:liked") })
+				s.problem(first.err, func() { s.forget("spotify:liked") })
 				return
 			}
 			// The pages loaded past the first follow the first page that
@@ -379,16 +427,17 @@ func (s *shell) spotifyLibrary(c *ui.Context) {
 				s.spotifyLiked, s.spotifyLikedOf, s.spotifyLikedAt = slices.Clip(first.value.Tracks), first, first.answers
 			}
 			tracks := s.spotifyLiked
-			s.trackList(c, "spotify-liked", tracks, trackListOptions{art: true, album: true, empty: locales.LibraryNoSpotifyLiked()})
+			s.trackList("spotify-liked", tracks, trackListOptions{art: true, album: true, empty: locales.LibraryNoSpotifyLiked()})
 			if len(tracks) < first.value.Total {
 				label := locales.LibraryLoadMore(len(tracks), first.value.Total)
-				if s.button(c, "spotify-more", label, false).Disabled(s.loadingMore).Clicked() {
+				// TODO(mygo 1.0): this handler changes s.loadingMore, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+				s.button("spotify-more", label, false).Disabled(s.loadingMore).OnClick(func() {
 					s.loadingMore = true
 					go func(at, offset int) {
 						page, err := col.SpotifyLikedTracks(context.Background(), offset)
 						s.update(func() { s.tookSpotifyLiked(first, at, page, err) })
 					}(first.answers, len(tracks))
-				}
+				})
 			}
 		})
 }
@@ -406,27 +455,27 @@ func (s *shell) tookSpotifyLiked(first *loaded[app.TrackPage], at int, page app.
 	}
 }
 
-func (s *shell) youtubeLibrary(c *ui.Context) {
+func (s *shell) youtubeLibrary() {
 	col := s.svc.Collection
-	s.serviceLibrary(c, "youtube",
+	s.serviceLibrary("youtube",
 		s.youtubePlaylists(),
 		s.youtubeAlbums(),
 		s.youtubeArtists(),
-		func(c *ui.Context) {
-			s.youtubeSongsList(c)
-			s.sectionTitle(c, locales.LibraryLikedOnYouTube())
+		func() {
+			s.youtubeSongsList()
+			s.sectionTitle(locales.LibraryLikedOnYouTube())
 			liked := fetch(s, "youtube:liked", col.YouTubeLiked)
 			switch {
 			case !liked.done:
-				s.loading(c)
+				s.loading()
 			case liked.err != nil:
-				s.problem(c, liked.err, func() { s.forget("youtube:liked") })
+				s.problem(liked.err, func() { s.forget("youtube:liked") })
 			default:
 				// The first page shows at once, and the rest as they come.
 				r := s.readOn("youtube:liked", liked)
-				s.readLine(c, r, "list")
+				s.readLine(r, "list")
 				if len(r.p.Tracks) > 0 || !r.reading {
-					s.trackList(c, "youtube-liked", r.p.Tracks, trackListOptions{art: true, album: true, empty: locales.LibraryNoLikedOnYouTube()})
+					s.trackList("youtube-liked", r.p.Tracks, trackListOptions{art: true, album: true, empty: locales.LibraryNoLikedOnYouTube()})
 				}
 			}
 		})

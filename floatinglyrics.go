@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -57,9 +58,9 @@ const (
 // words, the line's words to come and the next line fainter, and the
 // shadow they cast.
 var (
-	floatingWhite  = ui.RGB(255, 255, 255)
-	floatingFaint  = ui.RGBA(255, 255, 255, 0.62)
-	floatingShadow = ui.RGBA(0, 0, 0, 0.85)
+	floatingWhite  = style.RGB(255, 255, 255)
+	floatingFaint  = style.RGBA(255, 255, 255, 0.62)
+	floatingShadow = style.RGBA(0, 0, 0, 0.85)
 )
 
 // The toolbar's own glyphs, drawn as MixMusic's icons are: a padlock, a
@@ -171,7 +172,8 @@ func floatingPlace(work mygo.Rectangle, z float64) mygo.Rectangle {
 
 // view draws the strip: the backdrop, the lines and, under the pointer
 // while unlocked, the toolbar over them.
-func (f *floating) view(c *ui.Context) {
+func (f *floating) view() {
+	c := ui.Current()
 	s := f.s
 	s.st = s.p.State()
 	s.zoom = floatingZoom(s.set.Zoom)
@@ -179,41 +181,46 @@ func (f *floating) view(c *ui.Context) {
 	// The accent follows the artwork as in the main window.
 	s.followArtwork()
 	f.theme = s.lk.theme
-	f.theme.Background = ui.Transparent
+	f.theme.Background = style.Transparent
 	c.SetTheme(&f.theme)
-	c.Root().Background(ui.Transparent)
+	c.Root().Style(style.Background(style.Transparent))
 	// Escape does nothing: on macOS it would close the panel.
+	// TODO(mygo 1.0): c.Shortcut is gone: use ui.Shortcut(mods, key, func() { … })
 	c.Shortcut(0, ui.KeyEscape)
 	locked := s.set.FloatingLyricsLocked
 	if locked != f.locked && f.lock != nil {
 		f.locked = locked
 		f.lock(locked)
 	}
-	root := ui.Box(c.Key("floating")).Fill()
+	root := ui.Box().Key("floating").Style(style.Width(style.Fill), style.Height(style.Fill))
 	cur, ok := s.st.Current()
 	if !ok {
 		// Nothing to play: the app closes the window.
 		return
 	}
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	hover := !locked && (root.Hovered() || f.held)
 	backdrop := float32(s.set.FloatingLyricsBackdrop) / 100
 	if hover {
 		backdrop = max(backdrop, floatingHoverBackdrop)
 	}
+	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	backdrop = root.Animate("backdrop", backdrop, 150*time.Millisecond)
 	if backdrop > 0 {
-		root.Draw(func(p *ui.Painter, r ui.Rect) { p.Fill(r, ui.RGBA(0, 0, 0, backdrop), floatingRadius) })
+		root.Draw(func(p *ui.Painter, r ui.Rect) { p.Fill(r, style.RGBA(0, 0, 0, backdrop), floatingRadius) })
 	}
 	if !locked {
 		root.DragWindow()
 	}
 	room := root.Animate("bar-room", b2f(hover)*floatingBarRoom, 150*time.Millisecond)
 	root.Children(func() {
-		ui.Column(c.Key("floating-lines")).Fill().PaddingX(24).PaddingTop(room).Justify(ui.Center).AlignItems(ui.Center).
-			Gap(float32(s.set.FloatingLyricsSize) / 8).Opacity(float32(s.set.FloatingLyricsOpacity) / 100).Clip().
-			Children(func() { f.lines(c, cur.Track, !hover) })
+		// TODO(mygo 1.0): .PaddingTop(room) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Gap(float32(s.set.FloatingLyricsSize) / 8) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Opacity(float32(s.set.FloatingLyricsOpacity) / 100) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Opacity(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Key("floating-lines").Style(style.Width(style.Fill), style.Height(style.Fill), style.Padding(room, 24, 0, 24), style.Justify(style.Center), style.Align(style.Center), style.Gap(float32(s.set.FloatingLyricsSize)/8), style.Opacity(float32(s.set.FloatingLyricsOpacity)/100), style.Overflow(style.Clip)).
+			Children(func() { f.lines(cur.Track, !hover) })
 		if hover {
-			f.toolbar(c)
+			f.toolbar()
 		} else {
 			f.held = false
 		}
@@ -225,7 +232,7 @@ func (f *floating) size() float32 { return float32(f.s.set.FloatingLyricsSize) }
 
 // lit is the colour of the words sung: the accent, white, or the
 // listener's.
-func (f *floating) lit() ui.Color {
+func (f *floating) lit() style.Color {
 	switch v := f.s.set.FloatingLyricsColor; {
 	case v == settings.FloatingLyricsWhite:
 		return floatingWhite
@@ -239,10 +246,10 @@ func (f *floating) lit() ui.Color {
 
 // text is a line of the strip, size high in ink, centred, with the shadow
 // of the words.
-func (f *floating) text(c *ui.Context, text string, size float32, ink ui.Color) ui.Element {
+func (f *floating) text(text string, size float32, ink style.Color) ui.Element {
 	x, y, blur := floatingShadowOf(size)
-	return ui.Text(c, text).FontSize(size).FontWeight(600).TextColor(ink).TextShadow(x, y, blur, floatingShadow).
-		TextAlign(ui.Center).MaxLines(2).MinWidth(0)
+	// TODO(mygo 1.0): .TextShadow(x) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, ui.TextShadow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	return ui.Text(text).Style(style.FontSize(size), style.FontWeight(600), style.TextColor(ink), ui.TextShadow(x, y, blur, floatingShadow), style.TextAlign(style.Center), style.MaxLines(2), style.MinWidth(0))
 }
 
 // floatingShadowOf is the offset and the blur of the shadow of words size
@@ -257,35 +264,35 @@ func floatingShadowOf(size float32) (x, y, blur float32) {
 // (credit false). Latin letters and the translation follow the lyrics
 // panel's switches. An episode shows its chapter; a track without timed
 // lyrics, its title and artists, with why.
-func (f *floating) lines(c *ui.Context, t media.Track, credit bool) {
+func (f *floating) lines(t media.Track, credit bool) {
 	s := f.s
 	f.source = lyrics.Lyrics{}
 	if t.IsEpisode() {
-		f.chapter(c, t)
+		f.chapter(t)
 		return
 	}
 	l := fetch(s, lyricsKey(t), func(ctx context.Context) (lyrics.Lyrics, error) { return s.svc.Catalog.Lyrics(ctx, t) })
 	switch {
 	case !l.done:
-		f.untimed(c, t, locales.LyricsLooking())
+		f.untimed(t, locales.LyricsLooking())
 		return
 	case l.err != nil:
-		f.untimed(c, t, errorText(l.err))
+		f.untimed(t, errorText(l.err))
 		return
 	case l.value.Instrumental:
-		f.untimed(c, t, locales.LyricsInstrumental())
+		f.untimed(t, locales.LyricsInstrumental())
 		return
 	case !l.value.Synced || len(l.value.Lines) == 0:
-		f.untimed(c, t, locales.NotchPanelNoTimed())
+		f.untimed(t, locales.NotchPanelNoTimed())
 		return
 	}
 	ly := l.value
 	f.source = ly
 	size := f.size()
 	// As the full-screen lyrics do, quietly: no switches of their own.
-	x := s.lyricsChoicesWith(c, t, ly, "floating", lyricsChoiceOptions{quiet: true})
+	x := s.lyricsChoicesWith(t, ly, "floating", lyricsChoiceOptions{quiet: true})
 	shift := s.lyricsShift(t, ly)
-	at := s.sungAt(c, t, ly)
+	at := s.sungAt(t, ly)
 	text, roman, meaning := "♪", "", ""
 	var words, romanWords []lyrics.Word
 	if at >= 0 {
@@ -295,131 +302,139 @@ func (f *floating) lines(c *ui.Context, t media.Track, credit bool) {
 		}
 		words, romanWords = x.words(at, line, text, roman)
 	}
-	f.sung(c, text, size, words, shift)
+	f.sung(text, size, words, shift)
 	if roman != "" {
-		f.sung(c, roman, size/2, romanWords, shift)
+		f.sung(roman, size/2, romanWords, shift)
 	}
 	if meaning != "" {
-		f.text(c, meaning, size/2, floatingFaint)
+		f.text(meaning, size/2, floatingFaint)
 	}
 	if s.set.FloatingLyricsNext && at+1 < len(ly.Lines) {
 		next, _, _ := x.line(at+1, ly.Lines[at+1].Text)
 		if next == "" {
 			next = "♪"
 		}
-		f.text(c, next, size/2, floatingFaint)
+		f.text(next, size/2, floatingFaint)
 	}
 	if credit && s.st.Position < floatingCredit {
-		f.credit(c, ly).MaxLines(1)
+		f.credit(ly).Style(style.MaxLines(1))
 	}
 }
 
 // sung is a line sung now, size high: its words light up in the strip's
 // colour as they're sung, where they have times, and the whole of it
 // otherwise. The lit and the unlit cast the words' shadow.
-func (f *floating) sung(c *ui.Context, text string, size float32, words []lyrics.Word, shift time.Duration) {
+func (f *floating) sung(text string, size float32, words []lyrics.Word, shift time.Duration) {
 	if len(words) == 0 {
-		f.text(c, text, size, f.lit())
+		f.text(text, size, f.lit())
 		return
 	}
 	k := &f.s.lk
 	x, y, blur := floatingShadowOf(size)
-	e := ui.Text(c, text).FontSize(size).TextAlign(ui.Center).MinWidth(0)
-	look := sungLook{shadow: ui.NewTextShadow(x, y, blur, floatingShadow), align: ui.Center}
-	f.s.sungTextWith(c, e, text, ui.Font{Family: k.body, Size: size, Weight: 600}, f.lit(), floatingFaint, words, 0, 0,
+	e := ui.Text(text).Style(style.FontSize(size), style.TextAlign(style.Center), style.MinWidth(0))
+	// TODO(mygo 1.0): ui.NewTextShadow(x, y, blur, color) is the attribute ui.TextShadow(x, y, blur, color) in 1.0, given to Style
+	look := sungLook{shadow: ui.NewTextShadow(x, y, blur, floatingShadow), align: style.Center}
+	f.s.sungTextWith(e, text, ui.Font{Family: k.body, Size: size, Weight: 600}, f.lit(), floatingFaint, words, 0, 0,
 		sungOptions{shift: shift, look: look})
 }
 
 // untimed shows what plays, without lyrics to follow: its title and its
 // artists, and note, why.
-func (f *floating) untimed(c *ui.Context, t media.Track, note string) {
+func (f *floating) untimed(t media.Track, note string) {
 	size := f.size()
-	f.text(c, t.Title, size*0.75, floatingWhite)
+	f.text(t.Title, size*0.75, floatingWhite)
 	if a := names(t.Artists); a != "" {
-		f.text(c, a, size/2, floatingFaint)
+		f.text(a, size/2, floatingFaint)
 	}
 	if note != "" {
-		f.text(c, note, size/2, floatingFaint)
+		f.text(note, size/2, floatingFaint)
 	}
 }
 
 // chapter shows the chapter of the episode t that plays, and the next, as
 // the lyrics show the line sung.
-func (f *floating) chapter(c *ui.Context, t media.Track) {
+func (f *floating) chapter(t media.Track) {
 	s := f.s
 	_, l := s.episodeDetailsOf(t)
 	switch {
 	case !l.done:
-		f.untimed(c, t, locales.MiniPanelDetailsLooking())
+		f.untimed(t, locales.MiniPanelDetailsLooking())
 		return
 	case l.err != nil:
 		note := ""
 		if !errors.Is(l.err, app.ErrNoEpisodeDetails) {
 			note = errorText(l.err)
 		}
-		f.untimed(c, t, note)
+		f.untimed(t, note)
 		return
 	}
 	chapters, limit := l.value.Chapters, s.seekLimit(t, l.value)
 	in := chapterAt(chapters, max(limit, 0), limit) + 1
 	if in == 0 {
-		f.untimed(c, t, locales.MiniPanelNoChapters())
+		f.untimed(t, locales.MiniPanelNoChapters())
 		return
 	}
 	at := max(chapterAt(chapters[:in], s.st.Position+lyricsLead(s.st.Speed), limit), 0)
-	f.text(c, chapters[at].Title, f.size(), f.lit())
+	f.text(chapters[at].Title, f.size(), f.lit())
 	if s.set.FloatingLyricsNext && at+1 < in {
-		f.text(c, chapters[at+1].Title, f.size()/2, floatingFaint)
+		f.text(chapters[at+1].Title, f.size()/2, floatingFaint)
 	}
 }
 
 // credit names where the lyrics ly come from, and who gave them to it, as
 // the lyrics panel does, small.
-func (f *floating) credit(c *ui.Context, ly lyrics.Lyrics) ui.Element {
+func (f *floating) credit(ly lyrics.Lyrics) ui.Element {
 	x, y, blur := floatingShadowOf(12)
-	return ui.RichText(c).FontSize(12).TextColor(floatingFaint).TextShadow(x, y, blur, floatingShadow).TextAlign(ui.Center).
-		MinWidth(0).Children(func() { f.s.creditParts(c, ly) })
+	// TODO(mygo 1.0): .TextShadow(x) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, ui.TextShadow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	return ui.RichText(func() {
+		f.s.creditParts(ly)
+	}).Style(style.FontSize(12), style.TextColor(floatingFaint), ui.TextShadow(x, y, blur, floatingShadow), style.TextAlign(style.Center), style.MinWidth(0))
 }
 
 // toolbar is the strip's controls, at its top, under the pointer while
 // it's unlocked: lock it, its text smaller and larger, its backdrop's
 // opacity, the transport, and hide it; then the credit of the lyrics.
-func (f *floating) toolbar(c *ui.Context) {
+func (f *floating) toolbar() {
+	c := ui.Current()
 	s := f.s
+	// TODO(mygo 1.0): c.Size() returns a ui.Reader[ui.Size] (.Get().Width, .Get().Height) in 1.0: read it with Get in a binding to follow it
 	w, _ := c.Size()
-	ui.Row(c.Key("floating-bar-place")).Absolute().Left(0).Top(6).Width(w).Justify(ui.Center).PassThrough().Children(func() {
-		bar := ui.Row(c.Key("floating-bar")).Direction(ui.LeftToRight).Height(34).PaddingX(6).Gap(2).AlignItems(ui.Center).
-			Radius(17).Background(ui.RGBA(0, 0, 0, 0.55)).MaxWidth(w - 16).MinWidth(0)
+	// TODO(mygo 1.0): .Width(w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Row().Key("floating-bar-place").Style(style.Position(style.Absolute), style.Left(0), style.Top(6), style.Width(w), style.Justify(style.Center)).PassThrough(true).Children(func() {
+		// TODO(mygo 1.0): .MaxWidth(w - 16) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		bar := ui.Row().Key("floating-bar").Direction(ui.LeftToRight).Style(style.Height(34), style.Padding(0, 6, 0, 6), style.Gap(2), style.Align(style.Center), style.Radius(17), style.Background(style.RGBA(0, 0, 0, 0.55)), style.MaxWidth(w-16), style.MinWidth(0))
 		bar.Children(func() {
-			if f.tool(c, "floating-lock", floatingLockIcon, locales.FloatingLyricsLock(), false).Clicked() {
+			// TODO(mygo 1.0): this handler changes s.set.FloatingLyricsLocked, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			f.tool("floating-lock", floatingLockIcon, locales.FloatingLyricsLock(), false).OnClick(func() {
 				s.set.FloatingLyricsLocked = true
 				s.save()
-			}
+			})
 			size := s.set.FloatingLyricsSize
-			if f.tool(c, "floating-smaller", floatingSmallerIcon, locales.FloatingLyricsSmaller(), size <= settings.MinFloatingLyricsSize).Clicked() {
+			f.tool("floating-smaller", floatingSmallerIcon, locales.FloatingLyricsSmaller(), size <= settings.MinFloatingLyricsSize).OnClick(func() {
 				f.resize(-settings.FloatingLyricsSizeStep)
-			}
-			if f.tool(c, "floating-larger", floatingLargerIcon, locales.FloatingLyricsLarger(), size >= settings.MaxFloatingLyricsSize).Clicked() {
+			})
+			f.tool("floating-larger", floatingLargerIcon, locales.FloatingLyricsLarger(), size >= settings.MaxFloatingLyricsSize).OnClick(func() {
 				f.resize(settings.FloatingLyricsSizeStep)
-			}
-			f.backdropSlider(c)
-			if f.tool(c, "floating-previous", icon("previous"), locales.PlayerPrevious(), false).Clicked() {
+			})
+			f.backdropSlider()
+			f.tool("floating-previous", icon("previous"), locales.PlayerPrevious(), false).OnClick(func() {
 				s.p.Previous()
-			}
+			})
 			name, label := toggleOf(s.st)
-			if f.tool(c, "floating-toggle", icon(name), label, s.st.Loading).Clicked() {
+			f.tool("floating-toggle", icon(name), label, s.st.Loading).OnClick(func() {
 				s.p.Toggle()
-			}
-			if f.tool(c, "floating-next", icon("next"), locales.PlayerNext(), false).Clicked() {
+			})
+			f.tool("floating-next", icon("next"), locales.PlayerNext(), false).OnClick(func() {
 				s.p.Next()
-			}
-			if f.tool(c, "floating-hide", icon("close"), locales.FloatingLyricsHide(), false).Clicked() {
+			})
+			// TODO(mygo 1.0): this handler changes s.set.FloatingLyrics, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			f.tool("floating-hide", icon("close"), locales.FloatingLyricsHide(), false).OnClick(func() {
 				// The app closes the window, after the frame.
 				s.set.FloatingLyrics = false
 				s.save()
-			}
+			})
 			if f.source.Source != "" {
-				f.credit(c, f.source).SingleLine().Shrink(1).MaxWidth(240).PaddingX(8)
+				f.credit(f.source).Style(style.SingleLine(true), style.Shrink(1), style.MaxWidth(240), style.Padding(0, 8, 0, 8))
 			}
 		})
 	})
@@ -427,17 +442,23 @@ func (f *floating) toolbar(c *ui.Context) {
 
 // tool is a button of the toolbar: a white glyph, tinted while hovered or
 // pressed, dimmed when disabled.
-func (f *floating) tool(c *ui.Context, key string, glyph *ui.SVG, label string, disabled bool) ui.Element {
-	b := f.s.buttonBase(c.Key(key)).Size(28, 28).Radius(14).Shrink(0).Label(label).Cursor(ui.CursorPointer).Disabled(disabled)
+func (f *floating) tool(key string, glyph *ui.SVG, label string, disabled bool) ui.Element {
+	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+	b := f.s.buttonBase().Style(style.Width(28), style.Height(28), style.Radius(14), style.NoShrink(true), style.Cursor(style.CursorPointer)).Label(label).Disabled(disabled)
+	// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	switch {
 	case disabled:
-		b.Opacity(0.4)
+		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+		b.Style(ui.LiveOpacity(0.4))
 	case b.Pressed():
-		b.Background(ui.RGBA(255, 255, 255, 0.28))
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		b.Background(style.RGBA(255, 255, 255, 0.28))
 	case b.Hovered():
-		b.Background(ui.RGBA(255, 255, 255, 0.16))
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		b.Background(style.RGBA(255, 255, 255, 0.16))
 	}
-	b.Children(func() { ui.Icon(c, glyph).FontSize(16).TextColor(floatingWhite) })
+	b.Children(func() { ui.Icon(glyph).Style(style.FontSize(16), style.TextColor(floatingWhite)) })
 	return b
 }
 
@@ -455,15 +476,18 @@ func (f *floating) resize(by int) {
 // backdropSlider sets the opacity of the backdrop, in its steps, from
 // the toolbar: a slider without the marks of its steps, which would hang
 // below the toolbar. Dragging it keeps the toolbar.
-func (f *floating) backdropSlider(c *ui.Context) {
+func (f *floating) backdropSlider() {
 	s := f.s
-	ui.Box(c).Size(20, 28).Center().Shrink(0).Children(func() {
-		ui.Icon(c, floatingBackdropIcon).FontSize(14).TextColor(floatingFaint)
+	ui.Box().Style(style.Width(20), style.Height(28), style.Align(style.Center), style.Justify(style.Center), style.NoShrink(true)).Children(func() {
+		ui.Icon(floatingBackdropIcon).Style(style.FontSize(14), style.TextColor(floatingFaint))
 	})
 	v := float64(s.set.FloatingLyricsBackdrop)
-	slider := ui.Slider(c.Key("floating-backdrop"), &v, 0, 100).Width(80).Shrink(0).Label(locales.FloatingLyricsBackdrop())
+	// TODO(mygo 1.0): ui.Slider takes a signal in 1.0, not a pointer: keep v in a *ui.Signal and pass it
+	slider := ui.Slider(&v, 0, 100).Key("floating-backdrop").Style(style.Width(80), style.NoShrink(true)).Label(locales.FloatingLyricsBackdrop())
+	// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
 	_, _, f.held = slider.Dragged()
 	step := float64(settings.FloatingLyricsOpacityStep)
+	// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 	if n := int(math.Round(v/step) * step); slider.Changed() && n != s.set.FloatingLyricsBackdrop {
 		s.set.FloatingLyricsBackdrop = n
 		s.save()

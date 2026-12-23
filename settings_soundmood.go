@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"github.com/egoist/mygo/i18n"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -29,38 +30,41 @@ func moodChoices() []choice {
 // soundMoodSettings choose the sound mood songs play in: Off, Slowed +
 // reverb, Nightcore or 8D, and while 8D is chosen, how long its turn takes
 // and which way it turns.
-func (s *shell) soundMoodSettings(c *ui.Context) {
+func (s *shell) soundMoodSettings() {
 	m := &s.set.SoundMood
-	s.group(c, locales.MoodTitle(), func() {
+	s.group(locales.MoodTitle(), func() {
 		chosen := max(slices.Index(settings.Moods, m.Mood), 0)
-		if s.choices(c, "sound-mood", locales.MoodTitle(), &chosen, moodChoices()) {
+		if s.choices("sound-mood", locales.MoodTitle(), &chosen, moodChoices()) {
 			m.Mood = settings.Moods[chosen]
 			s.save()
 		}
 		if m.Mood == settings.Mood8D {
-			s.eightDRows(c, m)
+			s.eightDRows(m)
 		}
-		s.hint(c, locales.MoodHint())
+		s.hint(locales.MoodHint())
 	})
 }
 
 // eightDRows set how 8D turns: its period, from settings.MinEightDPeriod
 // to settings.MaxEightDPeriod seconds by settings.EightDPeriodStep, and
 // its direction.
-func (s *shell) eightDRows(c *ui.Context, m *settings.SoundMood) {
+func (s *shell) eightDRows(m *settings.SoundMood) {
 	seconds := i18n.FormatNumber(i18n.Locale(), m.Period, i18n.NumberOptions{MaxFractionDigits: 1})
-	s.row(c, locales.MoodPeriod(), locales.MoodPeriodAt(seconds), func() {
+	s.row(locales.MoodPeriod(), locales.MoodPeriodAt(seconds), func() {
 		v := m.Period
-		if ui.Slider(c.Key("mood-period"), &v, settings.MinEightDPeriod, settings.MaxEightDPeriod).Step(settings.EightDPeriodStep).
-			Width(200).Label(locales.MoodPeriod()).Changed() {
+		// TODO(mygo 1.0): ui.Slider takes a signal in 1.0, not a pointer: keep v in a *ui.Signal and pass it
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if ui.Slider(&v, settings.MinEightDPeriod, settings.MaxEightDPeriod).Key("mood-period").Step(settings.EightDPeriodStep).
+			Style(style.Width(200)).Label(locales.MoodPeriod()).Changed() {
 			m.Period = settings.CleanEightDPeriod(v)
 			s.save()
 		}
 	}, "8d orbit turn spin")
-	s.row(c, locales.MoodDirection(), locales.MoodDirectionDesc(), func() {
+	s.row(locales.MoodDirection(), locales.MoodDirectionDesc(), func() {
 		ways := []string{settings.LeftToRight, settings.RightToLeft}
 		way := max(slices.Index(ways, m.Direction), 0)
-		if s.segmented(c, "mood-direction", locales.MoodDirection(), &way, locales.MoodLeftToRight(), locales.MoodRightToLeft()) {
+		if s.segmented("mood-direction", locales.MoodDirection(), &way, locales.MoodLeftToRight(), locales.MoodRightToLeft()) {
 			m.Direction = ways[way]
 			s.save()
 		}

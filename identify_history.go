@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -21,31 +22,37 @@ import (
 )
 
 // identifiedHistory is the tab's content.
-func (s *shell) identifiedHistory(c *ui.Context) {
+func (s *shell) identifiedHistory() {
 	k := &s.lk
 	v := &s.identify
 	all := s.a.Identified()
 	if len(all) == 0 {
 		return // the tab goes as its last song does
 	}
-	ui.Row(c).Gap(8).Wrap().AlignItems(ui.Center).Margin(0, 0, 16).Children(func() {
-		if s.button(c, "identified-new", locales.CmdIdentify(), true).Clicked() {
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Row().Style(style.Gap(8), style.Wrap(true), style.Align(style.Center)).Margin(0, 0, 16).Children(func() {
+		s.button("identified-new", locales.CmdIdentify(), true).OnClick(func() {
 			s.openIdentify()
-		}
-		keyboard(ui.TextInput(c.Key("identified-search"), &v.query), fieldFind).Placeholder(locales.IdentifiedSearch()).
-			Label(locales.IdentifiedSearch()).Width(260)
-		if s.button(c, "identified-clear", locales.IdentifiedClear(), false).Clicked() {
+		})
+		// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep v.query in a *ui.Signal and pass it
+		keyboard(ui.TextInput(&v.query).Key("identified-search"), fieldFind).Placeholder(locales.IdentifiedSearch()).
+			Label(locales.IdentifiedSearch()).Style(style.Width(260))
+		// TODO(mygo 1.0): this handler changes v.clearing, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		s.button("identified-clear", locales.IdentifiedClear(), false).OnClick(func() {
 			v.clearing = true
-		}
+		})
 	})
-	if s.confirm(c, "identified-clear", &v.clearing, locales.IdentifiedClear(), locales.IdentifiedClearQuestion(), locales.LibraryClear()) {
+	if s.confirm("identified-clear", &v.clearing, locales.IdentifiedClear(), locales.IdentifiedClearQuestion(), locales.LibraryClear()) {
 		if err := s.a.ClearIdentified(); err != nil {
 			s.notes = append(s.notes, noticeOf(err))
 		}
 	}
 	shown := searchIdentified(all, v.query)
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if len(shown) == 0 {
-		ui.Text(c, locales.IdentifiedNoMatch(strings.TrimSpace(v.query))).FontSize(k.bodySize()).TextColor(k.muted)
+		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.IdentifiedNoMatch(strings.TrimSpace(v.query))).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
 		return
 	}
 	now := time.Now()
@@ -53,9 +60,9 @@ func (s *shell) identifiedHistory(c *ui.Context) {
 	for _, e := range shown {
 		if g := identifiedGroup(e.At, now); g != last {
 			last = g
-			s.sectionTitle(c, g)
+			s.sectionTitle(g)
 		}
-		s.identifiedRow(c, e)
+		s.identifiedRow(e)
 	}
 }
 
@@ -113,48 +120,56 @@ func identifiedGroup(at, now time.Time) string {
 // identifiedRow is a song of the tab: its cover, title, artist, what the
 // take heard and when; Play and Like; and a menu that deletes it. A click
 // opens its card.
-func (s *shell) identifiedRow(c *ui.Context, e app.Identified) {
+func (s *shell) identifiedRow(e app.Identified) {
 	k := &s.lk
 	song := e.Song
-	row := s.buttonBase(c.Key("identified-row-"+e.ID)).Row().Gap(12).AlignItems(ui.Center).Padding(6, 8).Radius(k.radiusSm).
-		Label(song.Title).Cursor(ui.CursorPointer)
+	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+	// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	row := s.buttonBase().Style(style.Direction(style.Horizontal), style.Gap(12), style.Align(style.Center), style.Padding(6, 8), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer)).Label(song.Title)
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if row.Hovered() {
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		row.Background(k.hover)
 	}
-	if row.Clicked() {
+	row.OnClick(func() {
 		s.showCard(e)
-	}
+	})
 	row.Children(func() {
 		var art []media.Image
 		if song.Cover != "" {
 			art = []media.Image{{URL: song.Cover, Width: 600, Height: 600}}
 		}
-		s.cover(c, "identified-art-"+e.ID, art, 40, false)
-		ui.Column(c).Gap(2).Grow(1).MinWidth(0).Children(func() {
-			ui.Text(c, song.Title).FontSize(k.bodySize()).FontWeight(k.leadWeight()).SingleLine()
+		s.cover("identified-art-"+e.ID, art, 40, false)
+		ui.Column().Style(style.Gap(2), style.Grow(1), style.MinWidth(0)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(song.Title).Style(style.FontSize(k.bodySize()), style.FontWeight(style.Weight(k.leadWeight())), style.SingleLine(true))
 			line := identifiedFrom(e)
 			if song.Artist != "" {
 				line = song.Artist + " · " + line
 			}
-			ui.Text(c, line).FontSize(k.smallSize()).TextColor(k.muted).SingleLine()
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(line).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
 		})
-		if s.iconButton(c, "identified-play-"+e.ID, "play", locales.PlayerPlay(), false, 18).Clicked() {
+		s.iconButton("identified-play-"+e.ID, "play", locales.PlayerPlay(), false, 18).OnClick(func() {
 			s.onIdentifiedTrack(e, func(t media.Track) { s.p.PlayTracks([]media.Track{t}, 0) })
-		}
-		if s.iconButton(c, "identified-like-"+e.ID, "heart", locales.PlayerLike(), false, 18).Clicked() {
+		})
+		s.iconButton("identified-like-"+e.ID, "heart", locales.PlayerLike(), false, 18).OnClick(func() {
 			s.onIdentifiedTrack(e, func(t media.Track) {
 				if !s.a.IsLiked(t.ID) {
 					s.setLiked(t, true)
 				}
 				s.notes = append(s.notes, notice(locales.IdentifiedLiked(t.Title)))
 			})
-		}
-		s.rowMenu(c, s.iconButton(c, "identified-menu-"+e.ID, "more", locales.CompactHeadMore(song.Title), false, 18), "identified-menu-"+e.ID, func(m *ui.Menu) {
-			if m.Item(locales.LibraryDeleteItem()).Chosen() {
+		})
+		s.rowMenu(s.iconButton("identified-menu-"+e.ID, "more", locales.CompactHeadMore(song.Title), false, 18), "identified-menu-"+e.ID, func(m *ui.Menu) {
+			// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			m.Item(locales.LibraryDeleteItem()).OnClick(func() {
 				if err := s.a.DeleteIdentified(e.ID); err != nil {
 					s.notes = append(s.notes, noticeOf(err))
 				}
-			}
+			})
 		})
 	})
 }

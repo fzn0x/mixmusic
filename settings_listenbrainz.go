@@ -5,6 +5,7 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -34,49 +35,52 @@ func (s *shell) listenbrainzDraft(key string) *draft {
 
 // listenbrainzSettings connect MixMusic to ListenBrainz, or to a server of
 // the user's that speaks its API, and disconnect it.
-func (s *shell) listenbrainzSettings(c *ui.Context) {
+func (s *shell) listenbrainzSettings() {
 	lb := s.accounts().ListenBrainz
-	s.group(c, "ListenBrainz", func() {
+	s.group("ListenBrainz", func() {
 		if lb.Connected {
-			s.listenbrainzConnected(c, lb)
+			s.listenbrainzConnected(lb)
 			return
 		}
 		// The form shows whole, as its button needs its fields.
-		s.found(c, locales.ListenBrainzSettingsConnectTitle(), locales.ListenBrainzSettingsForm(), func() {
-			s.steps(c,
+		s.found(locales.ListenBrainzSettingsConnectTitle(), locales.ListenBrainzSettingsForm(), func() {
+			s.steps(
 				func() {
-					inlineMessage(c, locales.ListenBrainzSettingsStep1(mark(0, locales.ListenBrainzSettingsTokenLink())), func(text string) {
-						s.linkOf(c, text, "https://listenbrainz.org/settings/")
+					inlineMessage(locales.ListenBrainzSettingsStep1(mark(0, locales.ListenBrainzSettingsTokenLink())), func(text string) {
+						s.linkOf(text, "https://listenbrainz.org/settings/")
 					})
 				},
-				func() { ui.Text(c, locales.ListenBrainzSettingsStep2()) },
+				func() { ui.Text(locales.ListenBrainzSettingsStep2()) },
 			)
 			token, server := s.listenbrainzDraft(listenbrainzTokenKey), s.listenbrainzDraft(listenbrainzServerKey)
-			s.row(c, locales.ListenBrainzSettingsUserToken(), "", func() {
-				keyboard(ui.TextInput(c.Key(listenbrainzTokenKey), &token.text), fieldCode).Password().Placeholder(locales.ListenBrainzSettingsTokenPlaceholder()).Width(260).Label(locales.ListenBrainzSettingsUserToken())
+			s.row(locales.ListenBrainzSettingsUserToken(), "", func() {
+				// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep token.text in a *ui.Signal and pass it
+				keyboard(ui.TextInput(&token.text).Key(listenbrainzTokenKey), fieldCode).Password(true).Placeholder(locales.ListenBrainzSettingsTokenPlaceholder()).Style(style.Width(260)).Label(locales.ListenBrainzSettingsUserToken())
 			})
-			s.row(c, locales.ListenBrainzSettingsServerLabel(), locales.ListenBrainzSettingsServer(), func() {
-				keyboard(ui.TextInput(c.Key(listenbrainzServerKey), &server.text), fieldURL).Placeholder("https://api.listenbrainz.org").Width(260).Label(locales.ListenBrainzSettingsServerLabel())
+			s.row(locales.ListenBrainzSettingsServerLabel(), locales.ListenBrainzSettingsServer(), func() {
+				// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep server.text in a *ui.Signal and pass it
+				keyboard(ui.TextInput(&server.text).Key(listenbrainzServerKey), fieldURL).Placeholder("https://api.listenbrainz.org").Style(style.Width(260)).Label(locales.ListenBrainzSettingsServerLabel())
 			})
 			if plainHTTP(server.text) {
-				s.listenbrainzWarning(c)
+				s.listenbrainzWarning()
 			}
 			busy := s.signingIn == "listenbrainz"
 			label := locales.ListenBrainzSettingsConnect()
 			if busy {
 				label = locales.ListenBrainzSettingsChecking()
 			}
-			ui.Row(c).Padding(12, 0).Children(func() {
+			ui.Row().Style(style.Padding(12, 0)).Children(func() {
 				tok, addr := strings.TrimSpace(token.text), strings.TrimSpace(server.text)
-				if s.button(c, "listenbrainz-in", label, true).Disabled(busy || tok == "").Clicked() {
+				// TODO(mygo 1.0): this handler changes token.text, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+				s.button("listenbrainz-in", label, true).Disabled(busy || tok == "").OnClick(func() {
 					token.text = "" // it stays no longer than this try
 					s.account("listenbrainz", locales.ListenBrainzSettingsConnected(), func(ctx context.Context) error {
 						_, err := s.svc.Accounts.ListenBrainzLogin(ctx, tok, addr)
 						return err
 					})
-				}
+				})
 			})
-			s.hint(c, locales.ListenBrainzSettingsHint(secretWhere()))
+			s.hint(locales.ListenBrainzSettingsHint(secretWhere()))
 		})
 	})
 }
@@ -84,71 +88,79 @@ func (s *shell) listenbrainzSettings(c *ui.Context) {
 // listenbrainzConnected is the group once connected: what becomes of the
 // listens waiting, when the server refuses the token or another user's
 // came; the switches; and disconnect.
-func (s *shell) listenbrainzConnected(c *ui.Context, lb app.ListenBrainzAccount) {
+func (s *shell) listenbrainzConnected(lb app.ListenBrainzAccount) {
 	if lb.Other != "" {
 		title, text := locales.ListenBrainzSettingsOtherTitle(lb.Other), listenbrainzOtherText(lb)
-		s.found(c, title, text, func() {
-			s.alert(c, title, text, func() {
-				if s.button(c, "listenbrainz-send", locales.ListenBrainzSettingsSendThem(), true).Clicked() {
+		s.found(title, text, func() {
+			s.alert(title, text, func() {
+				s.button("listenbrainz-send", locales.ListenBrainzSettingsSendThem(), true).OnClick(func() {
 					s.account("", locales.ListenBrainzSettingsConnected(), func(ctx context.Context) error { return s.svc.Accounts.ListenBrainzResolve(ctx, true) })
-				}
-				if s.button(c, "listenbrainz-drop", locales.ListenBrainzSettingsDropThem(), false).Clicked() {
+				})
+				s.button("listenbrainz-drop", locales.ListenBrainzSettingsDropThem(), false).OnClick(func() {
 					s.account("", locales.ListenBrainzSettingsConnected(), func(ctx context.Context) error { return s.svc.Accounts.ListenBrainzResolve(ctx, false) })
-				}
-			}).Margin(12, 0)
+				})
+			}).Style(style.Margin(12, 0))
 		})
 	} else if lb.Expired {
 		title, text := locales.ListenBrainzSettingsNoLongerAccepts(listenbrainzName(lb)), listenbrainzExpiredText(lb)
-		s.found(c, title, text, func() {
-			s.alert(c, title, text, func() {
+		s.found(title, text, func() {
+			s.alert(title, text, func() {
 				again := s.listenbrainzDraft(listenbrainzAgainKey)
-				keyboard(ui.TextInput(c.Key(listenbrainzAgainKey), &again.text), fieldCode).Password().Placeholder(locales.ListenBrainzSettingsNewTokenPlaceholder()).Width(260).Label(locales.ListenBrainzSettingsNewTokenLabel())
+				// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep again.text in a *ui.Signal and pass it
+				keyboard(ui.TextInput(&again.text).Key(listenbrainzAgainKey), fieldCode).Password(true).Placeholder(locales.ListenBrainzSettingsNewTokenPlaceholder()).Style(style.Width(260)).Label(locales.ListenBrainzSettingsNewTokenLabel())
 				busy := s.signingIn == "listenbrainz"
 				label := locales.ListenBrainzSettingsConnectAgain()
 				if busy {
 					label = locales.ListenBrainzSettingsChecking()
 				}
 				tok := strings.TrimSpace(again.text)
-				if s.button(c, "listenbrainz-reconnect", label, true).Disabled(busy || tok == "").Clicked() {
+				// TODO(mygo 1.0): this handler changes again.text, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+				s.button("listenbrainz-reconnect", label, true).Disabled(busy || tok == "").OnClick(func() {
 					again.text = ""
 					s.account("listenbrainz", locales.ListenBrainzSettingsConnected(), func(ctx context.Context) error {
 						return s.svc.Accounts.ListenBrainzReconnect(ctx, tok)
 					})
-				}
-			}).Margin(12, 0)
+				})
+			}).Style(style.Margin(12, 0))
 		})
 	}
-	s.row(c, locales.AccountSettingsScrobblingAs(lb.Name), listenbrainzAbout(lb), func() {
-		if s.switchOf(c.Key("listenbrainz-scrobbling"), &s.set.ListenBrainzScrobbling).Label(locales.ListenBrainzSettingsScrobbleSwitch()).Changed() {
+	s.row(locales.AccountSettingsScrobblingAs(lb.Name), listenbrainzAbout(lb), func() {
+		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.switchOf(&s.set.ListenBrainzScrobbling).Label(locales.ListenBrainzSettingsScrobbleSwitch()).Changed() {
 			s.save()
 		}
 	})
 	if lb.Waiting > 0 && !lb.Expired && lb.Other == "" {
-		s.hint(c, waitingText(lb.Waiting, "listen", listenbrainzName(lb)))
+		s.hint(waitingText(lb.Waiting, "listen", listenbrainzName(lb)))
 	}
 	if lb.Plain {
-		s.listenbrainzWarning(c)
+		s.listenbrainzWarning()
 	}
-	s.row(c, locales.ListenBrainzSettingsLovesTitle(), locales.ListenBrainzSettingsLoves(), func() {
-		if s.switchOf(c.Key("listenbrainz-loves"), &s.set.ListenBrainzLoves).Label(locales.ListenBrainzSettingsLovesSwitch()).Changed() {
+	s.row(locales.ListenBrainzSettingsLovesTitle(), locales.ListenBrainzSettingsLoves(), func() {
+		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.switchOf(&s.set.ListenBrainzLoves).Label(locales.ListenBrainzSettingsLovesSwitch()).Changed() {
 			s.save()
 		}
 	})
-	s.found(c, locales.AccountSettingsDisconnect(), "sign out log out of ListenBrainz", func() {
-		ui.Row(c).Padding(12, 0).Children(func() {
-			if s.button(c, "listenbrainz-out", locales.AccountSettingsDisconnect(), false).Clicked() {
+	s.found(locales.AccountSettingsDisconnect(), "sign out log out of ListenBrainz", func() {
+		ui.Row().Style(style.Padding(12, 0)).Children(func() {
+			s.button("listenbrainz-out", locales.AccountSettingsDisconnect(), false).OnClick(func() {
 				s.ask(locales.ListenBrainzSettingsDisconnectAskTitle(), listenbrainzDisconnectText(lb), locales.AccountSettingsDisconnect(), func() {
 					s.account("", "", func(ctx context.Context) error { return s.svc.Accounts.ListenBrainzLogout(ctx) })
 				})
-			}
+			})
 		})
 	})
 }
 
 // listenbrainzWarning warns that the token travels unencrypted.
-func (s *shell) listenbrainzWarning(c *ui.Context) {
-	s.found(c, "", locales.ListenBrainzSettingsPlain(), func() {
-		ui.Text(c, locales.ListenBrainzSettingsPlain()).FontSize(s.lk.smallSize()).TextColor(s.lk.danger).Padding(8, 0).MaxWidth(720)
+func (s *shell) listenbrainzWarning() {
+	s.found("", locales.ListenBrainzSettingsPlain(), func() {
+		// TODO(mygo 1.0): .FontSize(s.lk.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(s.lk.danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.ListenBrainzSettingsPlain()).Style(style.FontSize(s.lk.smallSize()), style.TextColor(s.lk.danger), style.Padding(8, 0), style.MaxWidth(720))
 	})
 }
 

@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -60,14 +61,14 @@ func markedShell(t *testing.T) *shell {
 }
 
 // nearInk reports whether c is within 40 of want in each channel.
-func nearInk(c color.Color, want ui.Color) bool {
+func nearInk(c color.Color, want style.Color) bool {
 	r, g, b, _ := c.RGBA()
 	d := func(x uint32, y uint8) bool { return int(x>>8)-int(y) <= 40 && int(y)-int(x>>8) <= 40 }
 	return d(r, want.R) && d(g, want.G) && d(b, want.B)
 }
 
 // inked counts the pixels of img near col, of the columns from x0 to x1.
-func inked(img image.Image, col ui.Color, x0, x1 int) int {
+func inked(img image.Image, col style.Color, x0, x1 int) int {
 	n := 0
 	b := img.Bounds()
 	for y := b.Min.Y; y < b.Max.Y; y++ {

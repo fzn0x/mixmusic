@@ -28,31 +28,41 @@ type privateTold struct {
 
 // privateSettings are the group Private session: the switch, Keep it on
 // after a restart, the checks of what it covers, and what still saves.
-func (s *shell) privateSettings(c *ui.Context) {
+func (s *shell) privateSettings() {
 	p := &s.set.Private
 	words := []string{"private session", "incognito", "history", "scrobble", "discord", "last.fm", "listenbrainz", "libre.fm"}
-	s.group(c, locales.PrivateSession(), func() {
-		s.row(c, locales.PrivateSession(), locales.PrivateSessionAbout(), func() {
-			if s.switchOf(c.Key("private-session"), &p.On).Label(locales.PrivateSession()).Changed() {
+	s.group(locales.PrivateSession(), func() {
+		s.row(locales.PrivateSession(), locales.PrivateSessionAbout(), func() {
+			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if s.switchOf(&p.On).Label(locales.PrivateSession()).Changed() {
 				s.save()
 			}
 		}, words...)
-		s.row(c, locales.PrivateSessionKeep(), locales.PrivateSessionKeepAbout(), func() {
-			if s.switchOf(c.Key("private-keep"), &p.Keep).Label(locales.PrivateSessionKeep()).Changed() {
+		s.row(locales.PrivateSessionKeep(), locales.PrivateSessionKeepAbout(), func() {
+			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if s.switchOf(&p.Keep).Label(locales.PrivateSessionKeep()).Changed() {
 				s.save()
 			}
 		}, words...)
-		s.row(c, locales.PrivateSessionPlays(), locales.PrivateSessionPlaysAbout(), func() {
-			if s.pointerKeys(ui.Checkbox(c.Key("private-plays"), &p.Plays, "")).Label(locales.PrivateSessionPlays()).Changed() {
+		s.row(locales.PrivateSessionPlays(), locales.PrivateSessionPlaysAbout(), func() {
+			// TODO(mygo 1.0): ui.Checkbox takes a signal in 1.0, not a pointer: keep p.Plays in a *ui.Signal and pass it
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+			if s.pointerKeys(ui.Checkbox(&p.Plays, "").Key("private-plays")).Label(locales.PrivateSessionPlays()).Changed() {
 				s.save()
 			}
 		}, words...)
-		s.row(c, locales.PrivateSessionSearches(), locales.PrivateSessionSearchesAbout(), func() {
-			if s.pointerKeys(ui.Checkbox(c.Key("private-searches"), &p.Searches, "")).Label(locales.PrivateSessionSearches()).Changed() {
+		s.row(locales.PrivateSessionSearches(), locales.PrivateSessionSearchesAbout(), func() {
+			// TODO(mygo 1.0): ui.Checkbox takes a signal in 1.0, not a pointer: keep p.Searches in a *ui.Signal and pass it
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+			if s.pointerKeys(ui.Checkbox(&p.Searches, "").Key("private-searches")).Label(locales.PrivateSessionSearches()).Changed() {
 				s.save()
 			}
 		}, words...)
-		s.hint(c, locales.PrivateSessionStillSaved())
+		s.hint(locales.PrivateSessionStillSaved())
 	})
 }
 
@@ -92,13 +102,13 @@ func (s *shell) privateToast() {
 // privateMark is the player bar's mark of the private session, while it
 // keeps something private: it opens Settings › Accounts, where its group
 // is.
-func (s *shell) privateMark(c *ui.Context, size float32) {
+func (s *shell) privateMark(size float32) {
 	if p := s.set.Private; !p.CoversPlays() && !p.CoversSearches() {
 		return
 	}
-	if s.iconButton(c, "private-mark", "private", locales.PrivateSessionMark(), true, size).Clicked() {
+	s.iconButton("private-mark", "private", locales.PrivateSessionMark(), true, size).OnClick(func() {
 		s.navigate(settingsPath("accounts", ""))
-	}
+	})
 }
 
 // removeFromHistoryItem is Remove from history, in the menu of the play p
@@ -109,6 +119,7 @@ func (s *shell) removeFromHistoryItem(m *ui.Menu, p library.Play, t media.Track)
 		return
 	}
 	m.Separator()
+	// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
 	if !m.Item(locales.LibraryRemoveFromHistory()).Chosen() {
 		return
 	}

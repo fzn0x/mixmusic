@@ -15,6 +15,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -51,7 +52,7 @@ func (s *shell) startAdding() {
 // with its sign out, add account beside the first, sign out of all after
 // them while there are several, and the ways to sign in once add account
 // was chosen.
-func (s *shell) youtubeSessions(c *ui.Context, yt app.YouTubeAccount) {
+func (s *shell) youtubeSessions(yt app.YouTubeAccount) {
 	sessions := yt.Sessions
 	if len(sessions) == 0 {
 		sessions = []app.YouTubeSession{{Current: true}}
@@ -85,40 +86,43 @@ func (s *shell) youtubeSessions(c *ui.Context, yt app.YouTubeAccount) {
 		if several {
 			out += "-" + id
 		}
-		s.row(c, who, desc, func() {
-			ui.Row(c).Gap(8).Children(func() {
-				if ss.AsksRenew && s.button(c, "youtube-renew-"+id, locales.AccountSettingsYouTubeRenewButton(), true).Disabled(s.signingIn != "").Clicked() {
+		s.row(who, desc, func() {
+			ui.Row().Style(style.Gap(8)).Children(func() {
+				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+				if ss.AsksRenew && s.button("youtube-renew-"+id, locales.AccountSettingsYouTubeRenewButton(), true).Disabled(s.signingIn != "").Clicked() {
 					s.renewYouTube(id)
 				}
-				if i == 0 && s.button(c, "youtube-add", locales.AccountSettingsYouTubeAddAccount(), false).Disabled(s.youtubeAdd.on).Clicked() {
+				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+				if i == 0 && s.button("youtube-add", locales.AccountSettingsYouTubeAddAccount(), false).Disabled(s.youtubeAdd.on).Clicked() {
 					s.startAdding()
 				}
-				if s.button(c, out, locales.AccountSettingsSignOut(), false).Clicked() {
+				s.button(out, locales.AccountSettingsSignOut(), false).OnClick(func() {
 					if several {
 						s.signOutOfYouTubeSession(id, name)
 					} else {
 						s.signOutOfYouTube()
 					}
-				}
+				})
 			})
 		}, "sign out, log out, add account, another account, switch account", locales.AccountSettingsYouTubeAddTitle())
 	}
 	if several {
-		s.found(c, locales.AccountSettingsYouTubeSignOutAll(), "sign out log out", func() {
-			ui.Row(c).Padding(12, 0).Children(func() {
-				if s.button(c, "youtube-out-all", locales.AccountSettingsYouTubeSignOutAll(), false).Clicked() {
+		s.found(locales.AccountSettingsYouTubeSignOutAll(), "sign out log out", func() {
+			ui.Row().Style(style.Padding(12, 0)).Children(func() {
+				s.button("youtube-out-all", locales.AccountSettingsYouTubeSignOutAll(), false).OnClick(func() {
 					s.signOutOfYouTube()
-				}
+				})
 			})
 		})
 	}
 	if s.youtubeAdd.on {
-		s.row(c, locales.AccountSettingsYouTubeAddTitle(), locales.AccountSettingsYouTubeAddDesc(), func() {
-			if s.button(c, "youtube-add-cancel", locales.LibraryCancel(), false).Disabled(strings.HasPrefix(s.signingIn, "youtube")).Clicked() {
+		s.row(locales.AccountSettingsYouTubeAddTitle(), locales.AccountSettingsYouTubeAddDesc(), func() {
+			// TODO(mygo 1.0): this handler changes s.youtubeAdd, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			s.button("youtube-add-cancel", locales.LibraryCancel(), false).Disabled(strings.HasPrefix(s.signingIn, "youtube")).OnClick(func() {
 				s.youtubeAdd = youtubeAdding{}
-			}
+			})
 		})
-		s.youtubeSignInWays(c)
+		s.youtubeSignInWays()
 	}
 }
 
@@ -182,7 +186,7 @@ func (s *shell) useYouTubeChannel(ch app.YouTubeChannel) {
 // menu of every account and channel of the sessions kept: choosing one
 // switches to it, and add account, last, adds a session in Settings ›
 // Accounts.
-func (s *shell) youtubeAccountButton(c *ui.Context) {
+func (s *shell) youtubeAccountButton() {
 	yt := s.accounts().YouTube
 	if !yt.SignedIn {
 		s.youtubeMenuOpen = false
@@ -191,16 +195,19 @@ func (s *shell) youtubeAccountButton(c *ui.Context) {
 	s.askRenew(yt)
 	k := &s.lk
 	label := locales.CmdSwitchYouTubeAccount()
-	b := s.buttonBase(c.Key("youtube-account")).Size(32, 32).Shrink(0).Radius(16).Label(label).Tooltip(label).Cursor(ui.CursorPointer)
+	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+	b := s.buttonBase().Style(style.Width(32), style.Height(32), style.NoShrink(true), style.Radius(16), style.Cursor(style.CursorPointer)).Label(label).Tooltip(label)
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if b.Hovered() || s.youtubeMenuOpen {
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		b.Background(k.hover)
 	}
 	photo, name := "", ""
 	if yt.Account != nil {
 		photo, name = yt.Account.Photo, yt.Account.Name
 	}
-	b.Children(func() { s.accountPicture(c, "youtube-account-photo", photo, name, 26) })
-	b.PopoverMenuButton(s.youtubeAccountMenu, ui.PopoverMenuButtonOptions{At: ui.AnchorBottomEnd, Self: ui.AnchorTopEnd, Open: &s.youtubeMenuOpen})
+	b.Children(func() { s.accountPicture("youtube-account-photo", photo, name, 26) })
+	b.PopoverMenuButton(s.youtubeAccountMenu, ui.PopoverMenuButtonOptions{At: style.AnchorBottomEnd, Self: style.AnchorTopEnd, Open: &s.youtubeMenuOpen})
 }
 
 // youtubeAccountMenu lists every account and channel of the sessions kept,
@@ -236,15 +243,21 @@ func (s *shell) youtubeAccountMenu(m *ui.Menu) {
 			item.Tooltip(why)
 		}
 		item.Content(func(x ui.MenuItemContent) {
-			ui.Row(x.Context).Gap(10).AlignItems(ui.Center).MinWidth(0).Children(func() {
-				s.accountPicture(x.Context, "youtube-menu-photo-"+id, ch.Photo, ch.Name, 28)
-				ui.Column(x.Context).Gap(2).MinWidth(0).Children(func() {
-					ui.Text(x.Context, ch.Name).FontSize(k.bodySize()).SingleLine().MinWidth(0)
+			ui.Row(x.Context).Style(style.Gap(10), style.Align(style.Center), style.MinWidth(0)).Children(func() {
+				// TODO(mygo 1.0): accountPicture reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
+				s.accountPicture("youtube-menu-photo-"+id, ch.Photo, ch.Name, 28)
+				ui.Column(x.Context).Style(style.Gap(2), style.MinWidth(0)).Children(func() {
+					// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(x.Context, ch.Name).Style(style.FontSize(k.bodySize()), style.SingleLine(true), style.MinWidth(0))
 					if line != "" {
-						ui.Text(x.Context, line).FontSize(k.captionSize()).TextColor(x.Muted).SingleLine().MinWidth(0)
+						// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .TextColor(x.Muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(x.Context, line).Style(style.FontSize(k.captionSize()), style.TextColor(x.Muted), style.SingleLine(true), style.MinWidth(0))
 					}
 					if why != "" {
-						ui.Text(x.Context, why).FontSize(k.captionSize()).TextColor(x.Muted).SingleLine().MinWidth(0)
+						// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .TextColor(x.Muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(x.Context, why).Style(style.FontSize(k.captionSize()), style.TextColor(x.Muted), style.SingleLine(true), style.MinWidth(0))
 					}
 				})
 			})
@@ -256,24 +269,26 @@ func (s *shell) youtubeAccountMenu(m *ui.Menu) {
 	if len(list) > 0 {
 		m.Separator()
 	}
-	if m.Item(k.sentence(locales.AccountSettingsYouTubeAddAccount())).ID("youtube-add-account").Chosen() {
+	m.Item(k.sentence(locales.AccountSettingsYouTubeAddAccount())).ID("youtube-add-account").OnClick(func() {
 		s.startAdding()
 		s.navigate("/settings/accounts")
-	}
+	})
 }
 
 // accountPicture is the round picture of an account or a channel, of the
 // URL photo, or the first letter of its name without one.
-func (s *shell) accountPicture(c *ui.Context, key, photo, name string, size float32) {
+func (s *shell) accountPicture(key, photo, name string, size float32) {
 	if photo != "" {
-		s.cover(c, key, []media.Image{{URL: photo}}, size, true)
+		s.cover(key, []media.Image{{URL: photo}}, size, true)
 		return
 	}
 	k := &s.lk
 	r, _ := utf8.DecodeRuneInString(strings.TrimSpace(name))
-	ui.Box(c.Key(key)).Size(size, size).Radius(size / 2).Shrink(0).Background(k.surface3).AlignItems(ui.Center).Justify(ui.Center).Children(func() {
+	// TODO(mygo 1.0): .Background(k.surface3) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Box().Key(key).Style(style.Width(size), style.Height(size), style.Radius(size/2), style.NoShrink(true), style.Background(k.surface3), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
 		if r != utf8.RuneError {
-			ui.Text(c, string(unicode.ToUpper(r))).FontSize(size * 0.45).TextColor(k.text)
+			// TODO(mygo 1.0): .TextColor(k.text) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(string(unicode.ToUpper(r))).Style(style.FontSize(size*0.45), style.TextColor(k.text))
 		}
 	})
 }

@@ -79,7 +79,7 @@ func differ(a, b *image.RGBA) int {
 func TestWavyProgress(t *testing.T) {
 	s := playingAt(t)
 	builds := 0
-	tt := ui.NewTester(func(c *ui.Context) { builds++; s.view(c) }, 1280, 820)
+	tt := ui.NewTester(func() { builds++; s.view() }, 1280, 820)
 	tt.Frame()
 	tt.Advance(time.Second)
 	straight := seekPixels(t, tt)

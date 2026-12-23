@@ -15,7 +15,10 @@ func TestAddedLanguagesSayMyGosWords(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := "hello"
-	tt := ui.NewTester(func(c *ui.Context) { ui.TextInput(c, &text).Label("field") }, 300, 100)
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep text in a *ui.Signal and pass it
+		ui.TextInput(&text).Label("field")
+	}, 300, 100)
 	tt.SetLocale("qaa")
 	tt.Frame()
 	if err := tt.RightClick("field"); err != nil {

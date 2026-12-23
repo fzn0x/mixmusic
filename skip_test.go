@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -121,9 +122,9 @@ func TestSkipButtonsMini(t *testing.T) {
 func TestSkipIcons(t *testing.T) {
 	const n = 48
 	for _, name := range []string{skipIconName(false, 15), skipIconName(true, 30)} {
-		img := ui.Render(func(c *ui.Context) {
-			ui.Box(c).Size(n, n).Background(ui.RGB(0, 0, 0)).Children(func() {
-				ui.Icon(c, icon(name)).FontSize(n).TextColor(ui.RGB(255, 255, 255))
+		img := ui.Render(func() {
+			ui.Box().Style(style.Width(n), style.Height(n), style.Background(style.RGB(0, 0, 0))).Children(func() {
+				ui.Icon(icon(name)).Style(style.FontSize(n), style.TextColor(style.RGB(255, 255, 255)))
 			})
 		}, n, n, 1)
 		inked := 0

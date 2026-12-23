@@ -9,6 +9,7 @@ package main
 // internal/app's roomreach.go and roomfar.go run them.
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -18,20 +19,25 @@ import (
 
 // roomReach shows, on the page of the room this computer hosts, whether
 // friends outside this network may join, and how they reach it.
-func (s *shell) roomReach(c *ui.Context, h app.HostedRoom) {
+func (s *shell) roomReach(h app.HostedRoom) {
 	k := &s.lk
 	rs := s.a.Rooms()
 	reach, ok := rs.Reach()
 	if !ok {
 		return
 	}
-	ui.Row(c).Gap(16).AlignItems(ui.Center).Children(func() {
-		ui.Column(c).Grow(1).MinWidth(0).Gap(4).Children(func() {
-			ui.Text(c, locales.RoomReachTitle()).FontSize(k.bodySize())
-			ui.Text(c, locales.RoomReachDesc()).
-				FontSize(k.smallSize()).TextColor(k.muted)
+	ui.Row().Style(style.Gap(16), style.Align(style.Center)).Children(func() {
+		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(4)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.RoomReachTitle()).Style(style.FontSize(k.bodySize()))
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.RoomReachDesc()).
+				Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 		})
-		if s.switchOf(c.Key("room-anywhere"), &s.set.RoomAnywhere).Label(locales.RoomReachTitle()).Changed() {
+		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.switchOf(&s.set.RoomAnywhere).Label(locales.RoomReachTitle()).Changed() {
 			s.save()
 			rs.SetAnywhere(s.set.RoomAnywhere)
 			// Turned on, it suggests Ask me before someone joins (suggestAskJoin).
@@ -41,33 +47,46 @@ func (s *shell) roomReach(c *ui.Context, h app.HostedRoom) {
 	if !reach.On {
 		return
 	}
-	s.suggestAskJoin(c)
-	note := func(text string) { ui.Text(c, text).FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(640) }
+	s.suggestAskJoin()
+	note := func(text string) {
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(text).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640))
+	}
 	if reach.Asking {
 		note(locales.RoomReachAsking())
 	}
+	// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	for _, d := range reach.Done {
-		ui.Text(c, d).FontSize(k.bodySize()).MaxWidth(640)
+		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(d).Style(style.FontSize(k.bodySize()), style.MaxWidth(640))
 	}
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if reach.Problem != "" {
-		ui.Text(c, reach.Problem).FontSize(k.bodySize()).TextColor(k.danger).MaxWidth(640)
+		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(reach.Problem).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger), style.MaxWidth(640))
 	}
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if reach.Moved {
-		ui.Text(c, locales.RoomReachMoved()).
-			FontSize(k.bodySize()).TextColor(k.danger).MaxWidth(640)
+		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.RoomReachMoved()).
+			Style(style.FontSize(k.bodySize()), style.TextColor(k.danger), style.MaxWidth(640))
 	}
-	ui.Row(c).Gap(8).Children(func() {
+	ui.Row().Style(style.Gap(8)).Children(func() {
 		label := locales.RoomReachCopyWebLink()
 		if reach.Moved {
 			label = locales.RoomReachCopyNewWebLink()
 		}
-		if s.button(c, "room-copy-web-link", label, reach.Moved).Clicked() {
+		// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		s.button("room-copy-web-link", label, reach.Moved).OnClick(func() {
 			if in, err := room.ParseLink(h.Link); err == nil {
 				copyText(in.WebLink())
 				rs.LinkCopied()
 				s.notes = append(s.notes, notice(locales.RoomReachCopied()))
 			}
-		}
+		})
 	})
 	note(locales.RoomReachTestNote())
 }
@@ -76,7 +95,7 @@ func (s *shell) roomReach(c *ui.Context, h app.HostedRoom) {
 // join, that they turn on Ask me before someone joins, as anyone the link
 // reaches may knock: they turn it on, or not, and the suggestion goes. It
 // goes too once the rule is on, from the foot of the page or Settings.
-func (s *shell) suggestAskJoin(c *ui.Context) {
+func (s *shell) suggestAskJoin() {
 	v := &s.rooms
 	if s.set.RoomAskJoin {
 		v.suggestAsk = false
@@ -85,36 +104,44 @@ func (s *shell) suggestAskJoin(c *ui.Context) {
 		return
 	}
 	k := &s.lk
-	ui.Text(c, locales.RoomReachSuggestAsk()).
-		FontSize(k.bodySize()).MaxWidth(640)
-	ui.Row(c).Gap(8).Children(func() {
-		if s.button(c, "room-suggest-ask", locales.RoomReachSuggestAskYes(), false).Label(locales.RoomReachSuggestAskLabel()).Clicked() {
+	// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Text(locales.RoomReachSuggestAsk()).
+		Style(style.FontSize(k.bodySize()), style.MaxWidth(640))
+	ui.Row().Style(style.Gap(8)).Children(func() {
+		// TODO(mygo 1.0): this handler changes s.set.RoomAskJoin, v.suggestAsk, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		s.button("room-suggest-ask", locales.RoomReachSuggestAskYes(), false).Label(locales.RoomReachSuggestAskLabel()).OnClick(func() {
 			s.set.RoomAskJoin = true
 			s.saveRoomRules()
 			v.suggestAsk = false
-		}
-		if s.button(c, "room-suggest-ask-no", locales.RoomReachSuggestAskNo(), false).Clicked() {
+		})
+		s.button("room-suggest-ask-no", locales.RoomReachSuggestAskNo(), false).OnClick(func() {
 			v.suggestAsk = false
-		}
+		})
 	})
 }
 
 // joinAtAddress joins a room at an address, as a VPN's or a router's, with
 // its code, on the rooms' page.
-func (s *shell) joinAtAddress(c *ui.Context) {
+func (s *shell) joinAtAddress() {
 	k := &s.lk
 	v := &s.rooms
-	ui.Text(c, locales.RoomReachAddressIntro()).
-		FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(640)
-	ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-		keyboard(ui.TextInput(c.Key("room-at-addr"), &v.addr), fieldURL).Width(220).Label(locales.RoomReachAddressLabel()).Placeholder("203.0.113.7:41234")
-		in := keyboard(ui.TextInput(c.Key("room-at-code"), &v.addrCode), fieldLetters).Width(120).Label(locales.RoomReachCodeLabel()).Placeholder("ABC 123")
+	// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Text(locales.RoomReachAddressIntro()).
+		Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640))
+	ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
+		// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep v.addr in a *ui.Signal and pass it
+		keyboard(ui.TextInput(&v.addr).Key("room-at-addr"), fieldURL).Style(style.Width(220)).Label(locales.RoomReachAddressLabel()).Placeholder("203.0.113.7:41234")
+		// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep v.addrCode in a *ui.Signal and pass it
+		in := keyboard(ui.TextInput(&v.addrCode).Key("room-at-code"), fieldLetters).Style(style.Width(120)).Label(locales.RoomReachCodeLabel()).Placeholder("ABC 123")
 		_, codeOK := room.ParseCode(v.addrCode)
 		_, addrOK := room.InviteAddr(v.addr, 0)
+		// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
 		knock := in.Submitted()
-		if s.button(c, "room-knock-at", locales.RoomReachJoinButton(), false).Label(locales.RoomReachJoinAtAddress()).Disabled(!codeOK || !addrOK).Clicked() {
+		// TODO(mygo 1.0): this handler changes knock, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		s.button("room-knock-at", locales.RoomReachJoinButton(), false).Label(locales.RoomReachJoinAtAddress()).Disabled(!codeOK || !addrOK).OnClick(func() {
 			knock = true
-		}
+		})
 		if knock && codeOK && addrOK {
 			s.a.Rooms().KnockAt(v.addr, v.addrCode)
 			v.addrCode = ""
@@ -135,7 +162,7 @@ func (s *shell) joinRoomItem(m *ui.Menu) {
 	if !s.roomsShown() {
 		m.Separator()
 	}
-	if m.Item(locales.RoomReachJoinMenu()).Chosen() {
+	m.Item(locales.RoomReachJoinMenu()).OnClick(func() {
 		s.navigate(roomsPath)
-	}
+	})
 }

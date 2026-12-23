@@ -15,6 +15,7 @@ package main
 import (
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -22,6 +23,7 @@ import (
 	"github.com/fzn0x/mixmusic/locales"
 )
 
+// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 // queuePicks are the entries of the queue selected, by their UIDs, and the
 // one Shift-click selects from: the one clicked last.
 type queuePicks struct {
@@ -84,18 +86,22 @@ func (s *shell) queuePickRange(i int) {
 // queuePickRow makes row, the entry it at i of the queue, select as
 // queuePickClick tells, and shows it selected: tinted, but the current
 // one, which the accent floods.
-func (s *shell) queuePickRow(c *ui.Context, row ui.Element, i int, it player.Item, current, swiped bool) {
+func (s *shell) queuePickRow(row ui.Element, i int, it player.Item, current, swiped bool) {
 	// A press that swiped the row is no click (rowswipe.go).
+	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 	if row.Clicked() && !swiped {
+		// TODO(mygo 1.0): ClickModifiers is gone: in the element's .OnClick, ui.Current().Modifiers() returns the keys its click was made with
 		s.queuePickClick(i, it.UID, row.ClickModifiers())
 	}
 	if current || !s.queuePicks.sel.Has(it.UID) {
 		return
 	}
 	k := &s.lk
-	if hovers(c, row) {
+	if hovers(row) {
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		row.Background(k.accent.Alpha(0.24))
 	} else {
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		row.Background(k.accent.Alpha(0.16))
 	}
 }
@@ -103,21 +109,24 @@ func (s *shell) queuePickRow(c *ui.Context, row ui.Element, i int, it player.Ite
 // queuePickBox is the check box at the start of the entry it, at i of the
 // queue, while entries are selected: checked when it is. A click selects
 // it or lets it go, and with Shift selects those from the anchor to it.
-func (s *shell) queuePickBox(c *ui.Context, i int, it player.Item) {
+func (s *shell) queuePickBox(i int, it player.Item) {
 	if !s.queuePicking() {
 		return
 	}
 	on := s.queuePicks.sel.Has(it.UID)
-	box := s.pointerKeys(ui.CheckboxBase(c.Key("q-pick-"+it.UID), &on)).Label(locales.TrackSelectRow(it.Track.Title)).
-		Size(24, 24).Shrink(0).Center().Cursor(ui.CursorPointer)
+	// TODO(mygo 1.0): ui.CheckboxBase takes a signal in 1.0, not a pointer: keep on in a *ui.Signal and pass it
+	box := s.pointerKeys(ui.CheckboxBase(&on).Key("q-pick-"+it.UID)).Label(locales.TrackSelectRow(it.Track.Title)).
+		Style(style.Width(24), style.Height(24), style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Cursor(style.CursorPointer))
+	// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 	if box.Changed() {
+		// TODO(mygo 1.0): ClickModifiers is gone: in the element's .OnClick, ui.Current().Modifiers() returns the keys its click was made with
 		if box.ClickModifiers()&ui.Shift != 0 {
 			s.queuePickRange(i)
 		} else {
 			s.queuePick(it.UID, on)
 		}
 	}
-	s.pickFace(c, box, s.queuePicks.sel.Has(it.UID))
+	s.pickFace(box, s.queuePicks.sel.Has(it.UID))
 }
 
 // queuePickItem is the item of an entry's menu that selects it, or lets
@@ -126,14 +135,14 @@ func (s *shell) queuePickBox(c *ui.Context, i int, it player.Item) {
 func (s *shell) queuePickItem(m *ui.Menu, it player.Item) {
 	m.Separator()
 	if s.queuePicks.sel.Has(it.UID) {
-		if m.Item(locales.TrackSelectDeselect()).Chosen() {
+		m.Item(locales.TrackSelectDeselect()).OnClick(func() {
 			s.queuePick(it.UID, false)
-		}
+		})
 		return
 	}
-	if m.Item(locales.TrackSelectItem()).Chosen() {
+	m.Item(locales.TrackSelectItem()).OnClick(func() {
 		s.queuePick(it.UID, true)
-	}
+	})
 }
 
 // queueSelected are the entries selected that the queue still holds, in its
@@ -153,11 +162,13 @@ func (s *shell) queueSelected() []player.Item {
 // the queue holds more, Add to mix, Add to playlist while the user is
 // signed in to YouTube Music or Spotify, Remove from the queue, and a
 // button that lets them go, as Escape does.
-func (s *shell) queuePickBar(c *ui.Context) {
+func (s *shell) queuePickBar() {
+	c := ui.Current()
 	if !s.queuePicking() {
 		return
 	}
 	picked := s.queueSelected()
+	// TODO(mygo 1.0): c.Shortcut is gone: use ui.Shortcut(mods, key, func() { … })
 	if len(picked) == 0 || c.Shortcut(0, ui.KeyEscape) {
 		s.clearQueuePicks()
 		return
@@ -173,26 +184,26 @@ func (s *shell) queuePickBar(c *ui.Context) {
 			tracks = append(tracks, it.Track)
 		}
 	}
-	ui.Row(c.Key("queue-picks")).Absolute().Start(0).End(0).Bottom(pickGap).Padding(0, 12).Justify(ui.Center).PassThrough().Children(func() {
-		s.pickBarRow(c, "queue-picks-bar", len(picked), func() {
-			if len(picked) < len(s.st.Queue) && s.link(c, "queue-picks-all", locales.TrackSelectAll()) {
+	ui.Row().Key("queue-picks").Style(style.Position(style.Absolute), style.InsetStart(0), style.InsetEnd(0), style.Bottom(pickGap), style.Padding(0, 12), style.Justify(style.Center)).PassThrough(true).Children(func() {
+		s.pickBarRow("queue-picks-bar", len(picked), func() {
+			if len(picked) < len(s.st.Queue) && s.link("queue-picks-all", locales.TrackSelectAll()) {
 				for _, it := range s.st.Queue {
 					s.queuePicks.sel.Add(it.UID)
 				}
 			}
-			s.button(c, "queue-picks-mix", locales.TrackSelectAddMix(), false).Label(locales.TrackSelectAddMixLabel()).
+			s.button("queue-picks-mix", locales.TrackSelectAddMix(), false).Label(locales.TrackSelectAddMixLabel()).
 				Menu(func(m *ui.Menu) { s.mixItems(m, tracks) })
 			if s.signedIn(media.SourceYouTube) || s.signedIn(media.SourceSpotify) {
-				s.button(c, "queue-picks-playlist", locales.QueueSelectAddPlaylist(), false).Label(locales.QueueSelectAddPlaylistLabel()).
+				s.button("queue-picks-playlist", locales.QueueSelectAddPlaylist(), false).Label(locales.QueueSelectAddPlaylistLabel()).
 					Menu(func(m *ui.Menu) { s.servicePlaylistMenus(m, tracks) })
 			}
-			if s.button(c, "queue-picks-remove", locales.QueueSelectRemove(), false).Label(locales.QueueSelectRemoveLabel()).Clicked() {
+			s.button("queue-picks-remove", locales.QueueSelectRemove(), false).Label(locales.QueueSelectRemoveLabel()).OnClick(func() {
 				s.p.RemoveEntries(uids)
 				s.clearQueuePicks()
-			}
-			if s.iconButton(c, "queue-picks-clear", "close", locales.TrackSelectClear(), false, 16).Clicked() {
+			})
+			s.iconButton("queue-picks-clear", "close", locales.TrackSelectClear(), false, 16).OnClick(func() {
 				s.clearQueuePicks()
-			}
+			})
 		})
 	})
 }

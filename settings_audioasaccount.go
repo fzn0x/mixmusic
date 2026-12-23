@@ -3,7 +3,7 @@ package main
 import (
 	"slices"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/egoist/mygo/style"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
@@ -44,7 +44,7 @@ func audioAsAccountChoice(set settings.Settings) int {
 // Music's tracks as the user's account, in Settings › Playback › Sound,
 // beside Quality, while YouTube Music is on. Phones have no such row:
 // asking as the account takes yt-dlp, which they don't run (#887).
-func (s *shell) audioAsAccountRow(c *ui.Context) {
+func (s *shell) audioAsAccountRow() {
 	if !s.set.YouTubeMusicOn || onPhone {
 		return
 	}
@@ -59,8 +59,10 @@ func (s *shell) audioAsAccountRow(c *ui.Context) {
 	}
 	choices := audioAsAccountChoices()
 	chosen := choices[audioAsAccountChoice(s.set)]
-	s.row(c, audioAsAccountTitle(), description, func() {
-		if s.selectOf(c.Key("audio-as-account"), &chosen, choices).Width(260).Label(audioAsAccountTitle()).Changed() {
+	s.row(audioAsAccountTitle(), description, func() {
+		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.selectOf(&chosen, choices).Style(style.Width(260)).Label(audioAsAccountTitle()).Changed() {
 			i := slices.Index(choices, chosen)
 			s.set.AudioAsAccount, s.set.AudioAsAccountWhenAsked = i == 2, i == 1
 			s.save()

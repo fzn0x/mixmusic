@@ -8,8 +8,6 @@ package main
 import (
 	"slices"
 
-	"github.com/egoist/mygo/ui"
-
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -23,21 +21,23 @@ func init() { addSettings(lyricsRows, 35, (*shell).phoneMediaLyricsRows) }
 // phoneMediaLyricsRows are the rows of the line sung on a phone's lock
 // screen, notification and headphones' screens: the same setting as
 // Desktop's, which a phone doesn't show.
-func (s *shell) phoneMediaLyricsRows(c *ui.Context) {
+func (s *shell) phoneMediaLyricsRows() {
 	if onPhone {
-		s.mediaLyricsRows(c)
+		s.mediaLyricsRows()
 	}
 }
 
 // mediaLyricsRows are the rows of Show lyrics in media controls, and, while
 // it is on, In place of.
-func (s *shell) mediaLyricsRows(c *ui.Context) {
+func (s *shell) mediaLyricsRows() {
 	title, about := locales.DesktopSettingsLyricsControlsTitle(), locales.DesktopSettingsLyricsControlsAbout()
 	if onPhone {
 		title, about = locales.LyricsOnLockScreenTitle(), locales.LyricsOnLockScreenAbout()
 	}
-	s.row(c, title, about, func() {
-		if s.switchOf(c.Key("media-lyrics"), &s.set.MediaLyrics).Label(title).Changed() {
+	s.row(title, about, func() {
+		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.switchOf(&s.set.MediaLyrics).Label(title).Changed() {
 			s.save()
 		}
 	}, "lyrics media controls now playing flyout car bluetooth headset lock screen")
@@ -45,9 +45,9 @@ func (s *shell) mediaLyricsRows(c *ui.Context) {
 		return
 	}
 	in := locales.DesktopSettingsLyricsControlsIn()
-	s.row(c, in, "", func() {
+	s.row(in, "", func() {
 		chosen := max(slices.Index(mediaLyricsChoices, s.set.MediaLyricsIn), 0)
-		if s.segmented(c, "media-lyrics-in", in, &chosen, locales.LyricsSearchArtist(), locales.LyricsSearchSongTitle()) && chosen >= 0 {
+		if s.segmented("media-lyrics-in", in, &chosen, locales.LyricsSearchArtist(), locales.LyricsSearchSongTitle()) && chosen >= 0 {
 			s.set.MediaLyricsIn = mediaLyricsChoices[chosen]
 			s.save()
 		}

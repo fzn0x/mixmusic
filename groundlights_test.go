@@ -7,13 +7,14 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // lightAt is the colour the stylesheets' radial-gradient(c, transparent
 // 70%) of each light gives at (u, v) of a ground of bg, in shares of its
 // width and height.
-func lightAt(bg ui.Color, lights []groundLight, u, v float64) color.RGBA {
+func lightAt(bg style.Color, lights []groundLight, u, v float64) color.RGBA {
 	c := [3]float64{float64(bg.R), float64(bg.G), float64(bg.B)}
 	for _, l := range lights {
 		a := float64(l.c.A) / 255 * max(1-math.Hypot((u-l.x)/(0.7*l.rx), (v-l.y)/(0.7*l.ry)), 0)
@@ -35,10 +36,10 @@ func levelsApart(a, b color.RGBA) int {
 // fading evenly across and down the ellipse, nothing past 70% of its
 // radii, and the lights over each other.
 func TestLightsFade(t *testing.T) {
-	bg := ui.RGB(7, 10, 22)
+	bg := style.RGB(7, 10, 22)
 	lights := []groundLight{
-		{0.3, 0.4, 0.5, 0.6, ui.RGBA(200, 100, 50, 128.0/255)},
-		{0.9, 1.1, 0.4, 0.3, ui.RGBA(40, 90, 255, 64.0/255)},
+		{0.3, 0.4, 0.5, 0.6, style.RGBA(200, 100, 50, 128.0/255)},
+		{0.9, 1.1, 0.4, 0.3, style.RGBA(40, 90, 255, 64.0/255)},
 	}
 	img := drawLights(bg, lights)
 	for y := range lightsH {
@@ -65,8 +66,9 @@ func TestAuroraGround(t *testing.T) {
 	s := newTestShell(t)
 	wear(s, "aurora", map[string]string{"motion": "false"})
 	const w, h = 640, 400
-	tt := ui.NewTester(func(ctx *ui.Context) {
-		s.ground(ctx, ui.Column(ctx).Fill().Background(s.lk.bg))
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): .Background(s.lk.bg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		s.ground(ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(s.lk.bg)))
 	}, w, h)
 	tt.Frame()
 	img := tt.Image()
@@ -74,7 +76,7 @@ func TestAuroraGround(t *testing.T) {
 	lights := []groundLight{
 		{0.15, 0.10, 0.60, 0.50, withAlpha(k.fx.tint, 0.45)},
 		{0.85, 0.25, 0.50, 0.45, withAlpha(k.accent, 0.30)},
-		{0.50, 1, 0.70, 0.60, ui.RGBA(40, 90, 255, 64.0/255)},
+		{0.50, 1, 0.70, 0.60, style.RGBA(40, 90, 255, 64.0/255)},
 	}
 	for _, pt := range [][2]int{{0, 0}, {134, 56}, {200, 100}, {320, 200}, {500, 90}, {639, 140}, {320, 399}, {600, 380}} {
 		u, v := (float64(pt[0])+0.5)/(1.4*w), (float64(pt[1])+0.5)/(1.4*h)
@@ -92,10 +94,10 @@ func TestAuroraDrift(t *testing.T) {
 	s := newTestShell(t)
 	wear(s, "aurora", nil)
 	builds, paints := 0, 0
-	tt := ui.NewTester(func(ctx *ui.Context) {
+	tt := ui.NewTester(func() {
 		builds++
-		paint := s.groundPaint(ctx)
-		ui.Column(ctx).Fill().Draw(func(p *ui.Painter, r ui.Rect) {
+		paint := s.groundPaint()
+		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Draw(func(p *ui.Painter, r ui.Rect) {
 			paints++
 			paint(p, r)
 		})

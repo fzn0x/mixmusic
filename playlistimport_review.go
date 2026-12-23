@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -57,7 +58,7 @@ type importReplace struct {
 
 // importReview reviews what an import found, and imports the songs
 // ticked.
-func (s *shell) importReview(c *ui.Context, st app.ImportStatus) {
+func (s *shell) importReview(st app.ImportStatus) {
 	k := &s.lk
 	iv := &s.imports
 	imp := s.importsOf()
@@ -81,57 +82,70 @@ func (s *shell) importReview(c *ui.Context, st app.ImportStatus) {
 		}
 	}
 	if st.Cut {
-		ui.Text(c, locales.PlaylistImportCut(playlistio.MaxEntries)).FontSize(k.bodySize()).TextColor(k.muted)
+		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.PlaylistImportCut(playlistio.MaxEntries)).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
 	}
 	if st.Of > st.Read {
-		ui.Text(c, locales.PlaylistImportReadOf(st.Read, st.Of, st.Of-st.Read)).FontSize(k.bodySize()).TextColor(k.muted)
+		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.PlaylistImportReadOf(st.Read, st.Of, st.Of-st.Read)).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
 	}
-	ui.Text(c, locales.PlaylistImportCounts(st.Counts.Found, st.Counts.Check, st.Counts.InLibrary, st.Counts.Missing)).
-		FontSize(k.subtitleSize()).FontWeight(k.leadWeight())
+	// TODO(mygo 1.0): .FontSize(k.subtitleSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Text(locales.PlaylistImportCounts(st.Counts.Found, st.Counts.Check, st.Counts.InLibrary, st.Counts.Missing)).
+		Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
 	if pending > 0 {
-		ui.Row(c).Gap(12).Wrap().AlignItems(ui.Center).Children(func() {
-			ui.Text(c, locales.PlaylistImportPending(pending)).FontSize(k.bodySize())
-			if s.button(c, "import-look", locales.PlaylistImportLookAgain(), false).Clicked() {
+		ui.Row().Style(style.Gap(12), style.Wrap(true), style.Align(style.Center)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.PlaylistImportPending(pending)).Style(style.FontSize(k.bodySize()))
+			s.button("import-look", locales.PlaylistImportLookAgain(), false).OnClick(func() {
 				imp.TryAgain()
-			}
+			})
 		})
 	}
-	s.importWhere(c, picked)
-	ui.Row(c).Gap(8).Wrap().Children(func() {
+	s.importWhere(picked)
+	ui.Row().Style(style.Gap(8), style.Wrap(true)).Children(func() {
 		target, ok := s.importTarget(picked)
-		go_ := s.button(c, "import-go", locales.PlaylistImportDo(st.Counts.Ticked), true).Disabled(st.Counts.Ticked == 0 || iv.busy || !ok)
+		go_ := s.button("import-go", locales.PlaylistImportDo(st.Counts.Ticked), true).Disabled(st.Counts.Ticked == 0 || iv.busy || !ok)
+		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 		if go_.Clicked() && st.Counts.Ticked > 0 && !iv.busy && ok {
 			s.finishImport(target)
 		}
-		if s.button(c, "import-tick-all", locales.PlaylistImportTickAll(), false).Clicked() {
+		s.button("import-tick-all", locales.PlaylistImportTickAll(), false).OnClick(func() {
 			imp.TickAll(true)
-		}
-		if s.button(c, "import-untick-all", locales.PlaylistImportUntickAll(), false).Clicked() {
+		})
+		s.button("import-untick-all", locales.PlaylistImportUntickAll(), false).OnClick(func() {
 			imp.TickAll(false)
-		}
-		if st.Counts.Missing > 0 && s.button(c, "import-misses", locales.PlaylistImportSaveMisses(), false).Clicked() && len(picked) > 0 {
+		})
+		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+		if st.Counts.Missing > 0 && s.button("import-misses", locales.PlaylistImportSaveMisses(), false).Clicked() && len(picked) > 0 {
 			s.saveImportMisses(picked[0].Name)
 		}
-		s.importCancel(c)
+		s.importCancel()
 	})
 	before := iv.show
-	s.segmented(c, "import-show", locales.PlaylistImportShowLabel(), &iv.show, locales.PlaylistImportShowAll(),
+	s.segmented("import-show", locales.PlaylistImportShowLabel(), &iv.show, locales.PlaylistImportShowAll(),
 		locales.PlaylistImportSure(), locales.PlaylistImportToCheck(), locales.PlaylistImportNotFound())
 	if iv.show != before {
 		iv.shown = importShown(iv.lists, iv.show)
 	}
 	several := len(picked) > 1
-	list := ui.Column(c.Key("import-rows"))
-	from, to := s.nearRows(c, "import-rows", list, len(iv.shown), importRowHeight)
+	list := ui.Column().Key("import-rows")
+	from, to := s.nearRows("import-rows", list, len(iv.shown), importRowHeight)
 	list.Children(func() {
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if from > 0 {
-			ui.Box(c).Height(float32(from) * importRowHeight)
+			// TODO(mygo 1.0): .Height(float32(from) * importRowHeight) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Box().Style(style.Height(float32(from) * importRowHeight))
 		}
 		for i := from; i < to; i++ {
-			s.importRow(c, iv.shown[i], several)
+			s.importRow(iv.shown[i], several)
 		}
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if to < len(iv.shown) {
-			ui.Box(c).Height(float32(len(iv.shown)-to) * importRowHeight)
+			// TODO(mygo 1.0): .Height(float32(len(iv.shown)-to) * importRowHeight) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Box().Style(style.Height(float32(len(iv.shown)-to) * importRowHeight))
 		}
 	})
 }
@@ -163,7 +177,7 @@ func importShown(lists []app.ImportList, show int) []importItem {
 
 // importWhere chooses where the songs go: a new mix, named as its list,
 // or one of each list; a mix of the user's; or Liked songs.
-func (s *shell) importWhere(c *ui.Context, picked []app.ImportList) {
+func (s *shell) importWhere(picked []app.ImportList) {
 	iv := &s.imports
 	mixes := s.svc.Collection.Playlists()
 	newTitle := locales.PlaylistImportToNewMix()
@@ -174,23 +188,26 @@ func (s *shell) importWhere(c *ui.Context, picked []app.ImportList) {
 	if len(mixes) == 0 {
 		mixAbout = locales.PlaylistImportNoMixes()
 	}
-	s.choicesOf(c, "import-where", locales.PlaylistImportWhere(), &iv.where, []choice{
+	s.choicesOf("import-where", locales.PlaylistImportWhere(), &iv.where, []choice{
 		{title: newTitle, description: locales.PlaylistImportToNewMixAbout()},
 		{title: locales.PlaylistImportToMix(), description: mixAbout, disabled: len(mixes) == 0},
 		{title: locales.PlaylistImportToLiked(), description: locales.PlaylistImportToLikedAbout()},
 	})
+	// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	switch {
 	case iv.where == importToNew && len(picked) == 1:
 		if iv.named != picked[0].Source {
 			iv.named, iv.name = picked[0].Source, picked[0].Name
 		}
-		keyboard(ui.TextInput(c.Key("import-name"), &iv.name), fieldName).Label(locales.RailName()).Width(360)
+		// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep iv.name in a *ui.Signal and pass it
+		keyboard(ui.TextInput(&iv.name).Key("import-name"), fieldName).Label(locales.RailName()).Style(style.Width(360))
 	case iv.where == importToMix && len(mixes) > 0:
 		titles := importMixTitles(mixes)
 		if !containsString(titles, iv.mix) {
 			iv.mix = titles[0]
 		}
-		s.selectOf(c.Key("import-mix"), &iv.mix, titles).Width(360).Label(locales.PlaylistImportMix())
+		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
+		s.selectOf(&iv.mix, titles).Style(style.Width(360)).Label(locales.PlaylistImportMix())
 	}
 }
 
@@ -243,41 +260,54 @@ func (s *shell) importTarget(picked []app.ImportList) (app.ImportTarget, bool) {
 
 // importRow is a song of the review: its tick, what its file names, what
 // was found of it, and Replace….
-func (s *shell) importRow(c *ui.Context, it importItem, several bool) {
+func (s *shell) importRow(it importItem, several bool) {
 	k := &s.lk
 	iv := &s.imports
 	l := iv.lists[it.list]
 	r := l.Rows[it.row]
 	key := "import-row-" + count(it.list) + "-" + count(it.row)
 	named := importEntryLine(r)
-	row := ui.Row(c.Key(key)).Height(importRowHeight).Gap(12).Padding(0, 8).AlignItems(ui.Center).Radius(k.radiusSm)
+	// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	row := ui.Row().Key(key).Style(style.Height(importRowHeight), style.Gap(12), style.Padding(0, 8), style.Align(style.Center), style.Radius(k.radiusSm))
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if row.Hovered() {
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		row.Background(k.hover)
 	}
 	row.Children(func() {
 		on := r.Ticked
-		box := s.pointerKeys(ui.Checkbox(c.Key(key+"-tick"), &on, "")).Label(locales.PlaylistImportTick(named)).Disabled(r.Track == nil)
+		// TODO(mygo 1.0): ui.Checkbox takes a signal in 1.0, not a pointer: keep on in a *ui.Signal and pass it
+		box := s.pointerKeys(ui.Checkbox(&on, "").Key(key + "-tick")).Label(locales.PlaylistImportTick(named)).Disabled(r.Track == nil)
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if box.Changed() {
 			s.importsOf().SetTicked(it.list, it.row, on)
 		}
-		ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
-			ui.Text(c, named).FontSize(k.bodySize()).SingleLine()
-			ui.Row(c).Gap(6).MinWidth(0).AlignItems(ui.Center).Children(func() {
+		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(named).Style(style.FontSize(k.bodySize()), style.SingleLine(true))
+			ui.Row().Style(style.Gap(6), style.MinWidth(0), style.Align(style.Center)).Children(func() {
 				verdict, ink := importVerdict(r), k.muted
 				if r.State == app.ImportSure {
 					ink = k.accent
 				}
-				ui.Text(c, verdict).FontSize(k.smallSize()).TextColor(ink).Shrink(0)
+				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(verdict).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.NoShrink(true))
+				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 				if r.Track != nil {
-					s.sourceMark(c, r.Track.Source, false)
-					ui.Text(c, importTrackLine(*r.Track)).FontSize(k.smallSize()).TextColor(k.muted).SingleLine().MinWidth(0)
+					s.sourceMark(r.Track.Source, false)
+					// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(importTrackLine(*r.Track)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true), style.MinWidth(0))
 				}
 				if several {
-					ui.Text(c, l.Name).FontSize(k.smallSize()).TextColor(k.muted).SingleLine().Shrink(0)
+					// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(l.Name).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true), style.NoShrink(true))
 				}
 			})
 		})
-		if s.link(c, key+"-replace", locales.PlaylistImportReplace()) {
+		if s.link(key+"-replace", locales.PlaylistImportReplace()) {
 			s.openImportReplace(it.list, it.row, named, r)
 		}
 	})
@@ -349,49 +379,61 @@ func (s *shell) searchImportReplace() {
 
 // importReplaceDialog is the dialog that replaces what was found of a
 // song: a search, and the tracks it found, one of which replaces it.
-func (s *shell) importReplaceDialog(c *ui.Context) {
+func (s *shell) importReplaceDialog() {
 	k := &s.lk
 	rp := &s.imports.replace
 	if !rp.open {
 		return
 	}
-	s.dialog(c, &rp.open, dialogOptions{key: "import-replace", title: locales.PlaylistImportReplaceTitle(rp.title), width: 560}, func() {
-		in := keyboard(ui.TextInput(c.Key("import-replace-query"), &rp.query), fieldFind).AutoFocus().Label(locales.RailSearch()).Width(480)
+	s.dialog(&rp.open, dialogOptions{key: "import-replace", title: locales.PlaylistImportReplaceTitle(rp.title), width: 560}, func() {
+		// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep rp.query in a *ui.Signal and pass it
+		in := keyboard(ui.TextInput(&rp.query).Key("import-replace-query"), fieldFind).AutoFocus().Label(locales.RailSearch()).Style(style.Width(480))
+		// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
 		if in.Submitted() && strings.TrimSpace(rp.query) != "" {
 			s.searchImportReplace()
 		}
+		// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		switch {
 		case rp.searching:
-			s.loading(c)
+			s.loading()
 		case rp.err != nil:
-			ui.Text(c, errorText(rp.err)).FontSize(k.bodySize()).TextColor(k.danger)
+			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(errorText(rp.err)).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger))
 		case len(rp.results) == 0 && rp.searched != "":
-			s.emptyLine(c, locales.PlaylistImportReplaceNone(rp.searched))
+			s.emptyLine(locales.PlaylistImportReplaceNone(rp.searched))
 		}
-		ui.Column(c).Gap(2).Children(func() {
+		ui.Column().Style(style.Gap(2)).Children(func() {
+			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i, t := range rp.results {
-				b := s.buttonBase(c.Key("import-replace-"+count(i))).Padding(8, 10).Radius(k.radiusSm).Label(importTrackLine(t)).
-					Cursor(ui.CursorPointer)
+				// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+				// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := s.buttonBase().Style(style.Padding(8, 10), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer)).Label(importTrackLine(t))
+
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				if b.Hovered() {
+					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					b.Background(k.hover)
 				}
-				if b.Clicked() {
+				// TODO(mygo 1.0): this handler changes rp.open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+				b.OnClick(func() {
 					s.importsOf().Replace(rp.list, rp.row, t)
 					rp.open = false
-				}
+				})
 				b.Children(func() {
-					ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
-						s.cover(c, "import-replace-cover-"+count(i), t.Artwork, 40, false)
-						s.sourceMark(c, t.Source, false)
-						ui.Text(c, importTrackLine(t)).FontSize(k.bodySize()).SingleLine().MinWidth(0)
+					ui.Row().Style(style.Gap(10), style.Align(style.Center)).Children(func() {
+						s.cover("import-replace-cover-"+count(i), t.Artwork, 40, false)
+						s.sourceMark(t.Source, false)
+						// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(importTrackLine(t)).Style(style.FontSize(k.bodySize()), style.SingleLine(true), style.MinWidth(0))
 					})
 				})
 			}
 		})
 	}, func() {
-		if s.dialogButton(c, "import-replace-cancel", locales.LibraryCancel(), false).Clicked() {
+		s.dialogButton("import-replace-cancel", locales.LibraryCancel(), false).OnClick(func() {
 			rp.open = false
-		}
+		})
 	})
 }
 

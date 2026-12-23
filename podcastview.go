@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/library"
@@ -82,28 +83,40 @@ func (s *shell) loadAllEpisodes(e *episodePages, v *episodeView, show media.Ref)
 
 // episodeTools are the tools above a show's episodes: their order, Hide
 // played, and the search of their words.
-func (s *shell) episodeTools(c *ui.Context, key string, v *episodeView) {
+func (s *shell) episodeTools(key string, v *episodeView) {
 	k := &s.lk
-	ui.Row(c.Key(key+"-tools")).Gap(12).Wrap().AlignItems(ui.Center).Margin(0, 0, 16).Children(func() {
-		s.filterBox(c, key+"-search", locales.PodcastsSearchEpisodes(), locales.PodcastsSearchEpisodes(), &v.query, false, func() { v.query = "" })
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Row().Key(key+"-tools").Style(style.Gap(12), style.Wrap(true), style.Align(style.Center)).Margin(0, 0, 16).Children(func() {
+		s.filterBox(key+"-search", locales.PodcastsSearchEpisodes(), locales.PodcastsSearchEpisodes(), &v.query, false, func() { v.query = "" })
 		way, glyph := locales.LibrarySortNewest(), "sort-down"
 		if v.oldest {
 			way, glyph = locales.LibrarySortOldest(), "sort-up"
 		}
-		b := s.buttonBase(c.Key(key + "-order")).Height(36).PaddingX(12).Gap(6).Radius(k.round(36)).Label(way).Cursor(ui.CursorPointer)
+		// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): .Radius(k.round(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		b := s.buttonBase().Style(style.Height(36), style.Padding(0, 12, 0, 12), style.Gap(6), style.Radius(k.round(36)), style.Cursor(style.CursorPointer)).Label(way)
+		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		if b.Hovered() {
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			b.Background(k.hover)
 		}
-		if b.Clicked() {
+		// TODO(mygo 1.0): this handler changes v.oldest, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		b.OnClick(func() {
 			v.oldest = !v.oldest
-		}
-		b.Children(func() {
-			ui.Icon(c, icon(glyph)).FontSize(16).TextColor(k.text)
-			ui.Text(c, way).FontSize(k.smallSize()).TextColor(k.text).SingleLine()
 		})
-		ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, locales.PodcastsHidePlayed()).FontSize(k.smallSize())
-			if s.switchOf(c.Key(key+"-hide-played"), &s.set.HidePlayedEpisodes).Label(locales.PodcastsHidePlayed()).Changed() {
+		b.Children(func() {
+			// TODO(mygo 1.0): .TextColor(k.text) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Icon(icon(glyph)).Style(style.FontSize(16), style.TextColor(k.text))
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.text) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(way).Style(style.FontSize(k.smallSize()), style.TextColor(k.text), style.SingleLine(true))
+		})
+		ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.PodcastsHidePlayed()).Style(style.FontSize(k.smallSize()))
+			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if s.switchOf(&s.set.HidePlayedEpisodes).Label(locales.PodcastsHidePlayed()).Changed() {
 				s.save()
 			}
 		})
@@ -113,16 +126,19 @@ func (s *shell) episodeTools(c *ui.Context, key string, v *episodeView) {
 // podcastEpisodes lists the episodes of a show's page as its view has
 // them, under its tools: while the oldest first waits for every page, a
 // line that says so, and while a search does, its matches so far.
-func (s *shell) podcastEpisodes(c *ui.Context, key string, pages *episodePages, show media.Ref) {
+func (s *shell) podcastEpisodes(key string, pages *episodePages, show media.Ref) {
 	k := &s.lk
 	v := s.viewOf(key)
 	s.loadAllEpisodes(pages, v, show)
 	if len(pages.episodes) > 0 {
-		s.episodeTools(c, key, v)
+		s.episodeTools(key, v)
 	}
 	waiting := v.wantsAll() && pages.more != "" && !pages.failed
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if waiting && v.oldest {
-		ui.Text(c, locales.PodcastsLoadingRest()).FontSize(k.smallSize()).TextColor(k.muted)
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.PodcastsLoadingRest()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 		return
 	}
 	shown := shownEpisodes(pages.episodes, v, s.set.HidePlayedEpisodes, s.episodePlayed)
@@ -138,8 +154,12 @@ func (s *shell) podcastEpisodes(c *ui.Context, key string, pages *episodePages, 
 		// The queue goes on from the show, whatever the list shows.
 		o.all = pages.episodes
 	}
-	s.episodeList(c, "episodes", shown, o)
+	s.episodeList("episodes", shown, o)
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if waiting {
-		ui.Text(c, locales.PodcastsLoadingRest()).FontSize(k.smallSize()).TextColor(k.muted).Margin(12, 0, 0)
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Text(locales.PodcastsLoadingRest()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted)).Margin(12, 0, 0)
 	}
 }

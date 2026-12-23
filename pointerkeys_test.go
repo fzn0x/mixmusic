@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -86,21 +87,29 @@ func TestPointerKeys(t *testing.T) {
 	s := playing(t)
 	pressed, linked := 0, 0
 	on, chosen, segment, field := false, "alpha", 0, ""
-	view := func(c *ui.Context) {
+	view := func() {
+		c := ui.Current()
 		s.setPlay(s.p.State())
 		c.SetTheme(&s.lk.theme)
-		s.runShortcuts(c)
-		ui.Column(c).Gap(12).Padding(16).AlignItems(ui.Start).Children(func() {
-			if s.buttonBase(c.Key("button")).Size(120, 32).Label("the button").Clicked() {
+		s.runShortcuts()
+		ui.Column().Style(style.Gap(12), style.Padding(16), style.Align(style.Start)).Children(func() {
+			// TODO(mygo 1.0): this handler changes pressed, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+			s.buttonBase().Style(style.Width(120), style.Height(32)).Label("the button").OnClick(func() {
 				pressed++
-			}
-			s.switchOf(c.Key("switch"), &on).Label("the switch")
-			s.selectOf(c.Key("select"), &chosen, []string{"alpha", "beta", "gamma"}).Label("the select")
-			s.segmented(c, "segments", "the segments", &segment, "one", "two", "three")
-			if s.linkOf(c.Key("link"), "the link", "").Clicked() {
+			})
+			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+			s.switchOf(&on).Label("the switch")
+			// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
+			s.selectOf(&chosen, []string{"alpha", "beta", "gamma"}).Label("the select")
+			s.segmented("segments", "the segments", &segment, "one", "two", "three")
+			// TODO(mygo 1.0): this handler changes linked, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			// TODO(mygo 1.0): linkOf no longer takes a context: give the key to the element it makes with .Key
+			s.linkOf("the link", "").OnClick(func() {
 				linked++
-			}
-			ui.TextInput(c.Key("field"), &field).Label("the field").Width(200)
+			})
+			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep field in a *ui.Signal and pass it
+			ui.TextInput(&field).Key("field").Label("the field").Style(style.Width(200))
 		})
 	}
 	tt := ui.NewTester(view, 640, 480)

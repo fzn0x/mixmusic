@@ -10,6 +10,7 @@ import (
 	"context"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -168,13 +169,14 @@ func shelfActionLabel(title string, withTitle func(string) string, plain string)
 // moreLink returns links, the buttons of the header of the shelf keyed
 // key, with the button after them that opens the shelf in place (or opens
 // its playlist page when its More endpoint is a playlist).
-func (s *shell) moreLink(c *ui.Context, key string, sh media.Shelf, links func()) func() {
+func (s *shell) moreLink(key string, sh media.Shelf, links func()) func() {
 	at := s.shelfMoreAt(key, sh)
 	return func() {
 		if links != nil {
 			links()
 		}
-		b := s.focusTo(key+"-more", s.moreButtonOf(c, key+"-more", locales.ShelfMore(), shelfActionLabel(sh.Title, locales.ShelfMoreLabel, locales.ShelfMore())))
+		b := s.focusTo(key+"-more", s.moreButtonOf(key+"-more", locales.ShelfMore(), shelfActionLabel(sh.Title, locales.ShelfMoreLabel, locales.ShelfMore())))
+		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … }) (left as it is: the if has an init, an else, or leaves the function)
 		if b.Clicked() {
 			if pid, ok := morePlaylistID(sh); ok {
 				s.navigate(playlistPath(media.ID(media.SourceYouTube, pid)))
@@ -190,49 +192,71 @@ func (s *shell) moreLink(c *ui.Context, key string, sh media.Shelf, links func()
 // less, Open, or show all) with accessible name label so it aligns evenly
 // beside the 32px shelf header icons instead of towering over them. It
 // reports whether it was clicked.
-func (s *shell) moreButton(c *ui.Context, key, text, label string) bool {
-	return s.moreButtonOf(c, key, text, label).Clicked()
+func (s *shell) moreButton(key, text, label string) bool {
+	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+	return s.moreButtonOf(key, text, label).Clicked()
 }
 
 // moreButtonOf is moreButton's button, for what asks more of it than a
 // click, as its focus.
-func (s *shell) moreButtonOf(c *ui.Context, key, text, label string) ui.Element {
+func (s *shell) moreButtonOf(key, text, label string) ui.Element {
 	k := &s.lk
 	shown := k.sentence(k.words(text))
-	b := s.buttonBase(c.Key(key)).Height(32).PaddingX(14).Radius(k.round(32)).
-		Label(label).Cursor(ui.CursorPointer)
+	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+	// TODO(mygo 1.0): .Radius(k.round(32)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	b := s.buttonBase().Style(style.Height(32), style.Padding(0, 14, 0, 14), style.Radius(k.round(32)), style.Cursor(style.CursorPointer)).Label(label)
 	ink := k.text
+	// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	switch {
 	case k.tonal && b.Pressed():
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		b.Background(k.tonalFill.Mix(k.tonalInk, 0.18))
 		ink = k.tonalInk
 	case k.tonal && b.Hovered():
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		b.Background(k.tonalFill.Mix(k.tonalInk, 0.1))
 		ink = k.tonalInk
 	case k.tonal:
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		b.Background(k.tonalFill)
 		ink = k.tonalInk
 	case !k.cards && b.Pressed():
+		// TODO(mygo 1.0): .Border is an attribute now: put s.BorderWidth(…), s.BorderColor(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		b.Background(k.text).Border(2, k.text)
 		ink = k.bg
 	case !k.cards && b.Hovered():
+		// TODO(mygo 1.0): .Border is an attribute now: put s.BorderWidth(…), s.BorderColor(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		b.Background(k.hover).Border(2, k.outline)
 	case !k.cards:
+		// TODO(mygo 1.0): .Border is an attribute now: put s.BorderWidth(…), s.BorderColor(…) in the element's Style, given a signal or a function of the state
 		b.Border(2, k.outline)
 	case b.Pressed():
+		// TODO(mygo 1.0): .Border is an attribute now: put s.BorderWidth(…), s.BorderColor(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		b.Background(k.press).Border(1, k.border)
 	case b.Hovered():
+		// TODO(mygo 1.0): .Border is an attribute now: put s.BorderWidth(…), s.BorderColor(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		b.Background(k.surface3).Border(1, k.outline)
 	default:
+		// TODO(mygo 1.0): .Border is an attribute now: put s.BorderWidth(…), s.BorderColor(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		b.Background(k.surface2).Border(1, k.border)
 	}
+	// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
 	if k.moves() {
 		s.pressMotion(b, 0.95)
 	} else if b.Pressed() {
+		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		b.Scale(0.97, 0.97)
 	}
 	b.Children(func() {
-		t := ui.Text(c, shown).FontSize(k.smallSize()).TextColor(ink).NoWrap().Shrink(0)
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		t := ui.Text(shown).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.NoWrap(true), style.NoShrink(true))
 		k.labelWeight(t)
 	})
 	return b
@@ -242,6 +266,7 @@ func (s *shell) moreButtonOf(c *ui.Context, key, text, label string) ui.Element 
 // less button of its, was clicked, and gives its More the focus when less
 // had it (#1372).
 func (s *shell) lessShuts(key, at string, less ui.Element) bool {
+	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 	if !less.Clicked() {
 		return false
 	}
@@ -282,6 +307,7 @@ func (m *shelfMoreState) focusFrame() {
 func (s *shell) focusTo(key string, b ui.Element, options ...ui.FocusOptions) ui.Element {
 	if s.shelfMore.focus == s.pagePath+" "+key {
 		s.shelfMore.focus = ""
+		// TODO(mygo 1.0): .Focus() gives the focus once and returns nothing in 1.0 (called every frame, it kept it): in a view, .AutoFocus(); from a handler, el.Focus()
 		b.Focus(options...)
 	}
 	return b
@@ -294,7 +320,7 @@ func (s *shell) focusTo(key string, b ui.Element, options ...ui.FocusOptions) ui
 // ends with the button that turns it back into its row. What YouTube
 // Music's page holds is fetched as a page's own is, so that a refresh asks
 // for it again.
-func (s *shell) expandedShelf(c *ui.Context, key string, sh media.Shelf) {
+func (s *shell) expandedShelf(key string, sh media.Shelf) {
 	k := &s.lk
 	at := s.shelfMoreAt(key, sh)
 	var (
@@ -345,57 +371,65 @@ func (s *shell) expandedShelf(c *ui.Context, key string, sh media.Shelf) {
 		// The buttons play all the shelf holds now, as its row's play
 		// the row.
 		if len(tracks) > 0 {
-			if s.iconButton(c, key+"-play", "play", locales.TilesPlay(sh.Title), false, 16).Clicked() {
+			s.iconButton(key+"-play", "play", locales.TilesPlay(sh.Title), false, 16).OnClick(func() {
 				s.p.PlayAll(tracks, false)
-			}
-			if len(tracks) > 1 && s.iconButton(c, key+"-shuffle", "shuffle", locales.TilesShuffle(sh.Title), false, 16).Clicked() {
+			})
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+			if len(tracks) > 1 && s.iconButton(key+"-shuffle", "shuffle", locales.TilesShuffle(sh.Title), false, 16).Clicked() {
 				s.shuffled(tracks)
 			}
 		}
-		if sh.MorePageType == morePageArtist && s.moreButton(c, key+"-open", locales.TilesOpen(), locales.TilesOpen()) {
+		if sh.MorePageType == morePageArtist && s.moreButton(key+"-open", locales.TilesOpen(), locales.TilesOpen()) {
 			s.navigate(artistPath(media.ID(media.SourceYouTube, sh.MoreID)))
 		}
-		s.lessShuts(key, at, s.focusTo(key+"-less", s.moreButtonOf(c, key+"-less", locales.ShelfLess(), lessLabel)))
+		s.lessShuts(key, at, s.focusTo(key+"-less", s.moreButtonOf(key+"-less", locales.ShelfLess(), lessLabel)))
 	}
-	col := ui.Column(c.Key(key))
+	col := ui.Column().Key(key)
 	if !several {
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
 		col.Margin(0, 0, k.sections()) // the last of several shelves leaves the room
 	}
-	if h, far := s.farFromView(c, "shelf "+s.pagePath+" "+key, col); far {
+	if h, far := s.farFromView("shelf "+s.pagePath+" "+key, col); far {
+		// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
 		col.Height(h) // its tiles build once it nears the view
 		return
 	}
 	col.Children(func() {
-		s.sectionHead(c, sh.Title, links)
+		s.sectionHead(sh.Title, links)
 		switch {
 		case waiting:
 			// Keep the already-loaded items visible above the spinner so
 			// clicking More never blanks out the shelf while fetching.
-			s.moreGrid(c, key, items, tracks)
-			ui.Column(c.Key(key+"-loading")).Margin(k.gap, 0, 0).Children(func() { s.loading(c) })
+			s.moreGrid(key, items, tracks)
+			// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+			ui.Column().Key(key+"-loading").Margin(k.gap, 0, 0).Children(func() { s.loading() })
 		case several:
 			// Each shelf of the page shows as a row of its own, set in
 			// under the shelf's title, and opens nothing further.
-			ui.Column(c.Key(key + "-subs")).PaddingStart(k.gap).Children(func() {
+			// TODO(mygo 1.0): .PaddingStart(k.gap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.PaddingStart(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Key(key + "-subs").Style(style.PaddingStart(k.gap)).Children(func() {
 				for i, sub := range whole {
 					sub.MoreID, sub.MoreParams, sub.MorePageType = "", "", ""
-					s.itemShelf(c, key+"-sub-"+count(i), sub)
+					s.itemShelf(key+"-sub-"+count(i), sub)
 				}
 			})
 		default:
 			if failed != nil {
-				ui.Column(c.Key(key+"-problem")).Margin(0, 0, k.gap).Children(func() { s.problem(c, failed, retry) })
+				// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+				ui.Column().Key(key+"-problem").Margin(0, 0, k.gap).Children(func() { s.problem(failed, retry) })
 			}
 			shown := items
 			initialCap := max(moreInitialCap, len(sh.Items)+24)
 			if len(shown) > initialCap && !s.shelfMore.showAll[at] {
 				shown = shown[:initialCap]
 			}
-			s.moreGrid(c, key, shown, tracks)
+			s.moreGrid(key, shown, tracks)
 			if len(shown) < len(items) || len(shown) > 12 {
-				ui.Row(c).Gap(8).Margin(k.gap, 0, 0).Children(func() {
+				// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+				ui.Row().Style(style.Gap(8)).Margin(k.gap, 0, 0).Children(func() {
 					if len(shown) < len(items) {
-						if all := s.moreButtonOf(c, key+"-all", locales.ShelfShowAll(), shelfActionLabel(sh.Title, locales.ShelfShowAllLabel, locales.ShelfShowAll())); all.Clicked() {
+						// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … }) (left as it is: the if has an init, an else, or leaves the function)
+						if all := s.moreButtonOf(key+"-all", locales.ShelfShowAll(), shelfActionLabel(sh.Title, locales.ShelfShowAllLabel, locales.ShelfShowAll())); all.Clicked() {
 							s.shelfMore.all(at)
 							// It goes, and the less beside it stays, under
 							// the albums it shows, which it scrolls past
@@ -403,7 +437,7 @@ func (s *shell) expandedShelf(c *ui.Context, key string, sh media.Shelf) {
 							s.passFocus(all, key+"-less-bottom")
 						}
 					}
-					if len(shown) > 12 && s.lessShuts(key, at, s.focusTo(key+"-less-bottom", s.moreButtonOf(c, key+"-less-bottom", locales.ShelfLess(), lessLabel), ui.FocusOptions{PreventScroll: true})) {
+					if len(shown) > 12 && s.lessShuts(key, at, s.focusTo(key+"-less-bottom", s.moreButtonOf(key+"-less-bottom", locales.ShelfLess(), lessLabel), ui.FocusOptions{PreventScroll: true})) {
 						// The row it turns into may be above the view,
 						// which the grid held; it comes back into view
 						// when it is.
@@ -417,8 +451,8 @@ func (s *shell) expandedShelf(c *ui.Context, key string, sh media.Shelf) {
 
 // moreGridTile builds one tile of an expanded shelf's grid; tests override it
 // to verify which items are built on each frame.
-var moreGridTile = func(s *shell, c *ui.Context, key string, it media.Item, tracks []media.Track) {
-	s.itemTile(c, key, it, tracks)
+var moreGridTile = func(s *shell, key string, it media.Item, tracks []media.Track) {
+	s.itemTile(key, it, tracks)
 }
 
 // moreRowHeightEstimate estimates one artTile row's height before layout
@@ -436,12 +470,13 @@ func moreRowHeightEstimate(k *look) float32 {
 // many columns as the pane has room for, building only the rows near the view
 // (nearRows) and leaving spacer boxes for the omitted rows; tracks are the
 // shelf's, which play in order.
-func (s *shell) moreGrid(c *ui.Context, key string, items []media.Item, tracks []media.Track) {
+func (s *shell) moreGrid(key string, items []media.Item, tracks []media.Track) {
+	c := ui.Current()
 	if len(items) == 0 {
 		return
 	}
 	k := &s.lk
-	avail := max(s.paneWidth(c)-2*k.gutter, k.tileWidth())
+	avail := max(s.paneWidth()-2*k.gutter, k.tileWidth())
 	tile := k.tileWidth()
 	cols := max(int((avail+k.gap)/(tile+k.gap)), 1)
 	gapX := k.gap
@@ -466,28 +501,38 @@ func (s *shell) moreGrid(c *ui.Context, key string, items []media.Item, tracks [
 	step := rowH + gapY
 
 	gridKey := "more-grid " + s.pagePath + " " + key
-	grid := ui.Column(c.Key(key + "-grid")).MaxWidth(width)
+	// TODO(mygo 1.0): .MaxWidth(width) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	grid := ui.Column().Key(key + "-grid").Style(style.MaxWidth(width))
 	// Before its first layout, grid.Bounds() is empty; nearRows starts at the
 	// top and another frame applies the true position and measured row height.
 	if grid.Bounds() == (ui.Rect{}) {
+		// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
 		c.Invalidate()
 	}
-	from, to := s.nearRows(c, gridKey, grid, rows, step)
+	from, to := s.nearRows(gridKey, grid, rows, step)
 	grid.Children(func() {
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if from == to {
-			ui.Box(c.Key(key + "-space")).Height(float32(rows)*step - gapY)
+			// TODO(mygo 1.0): .Height(float32(rows)*step - gapY) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Box().Key(key + "-space").Style(style.Height(float32(rows)*step - gapY))
 			return
 		}
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if from > 0 {
-			ui.Box(c.Key(key + "-top")).Height(float32(from) * step)
+			// TODO(mygo 1.0): .Height(float32(from) * step) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Box().Key(key + "-top").Style(style.Height(float32(from) * step))
 		}
 		var maxH float32
+		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for r := from; r < to; r++ {
-			rowEl := ui.Row(c.Key(key + "-row-" + count(r))).Gap(gapX).AlignItems(ui.Start)
+			// TODO(mygo 1.0): .Gap(gapX) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			rowEl := ui.Row().Key(key+"-row-"+count(r)).Style(style.Gap(gapX), style.Align(style.Start))
 			if measured {
+				// TODO(mygo 1.0): .MinHeight is an attribute now: put s.MinHeight(…) in the element's Style, given a signal or a function of the state
 				rowEl.MinHeight(rowH)
 			}
 			if r < to-1 {
+				// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
 				rowEl.Margin(0, 0, gapY)
 			}
 			if h := rowEl.LayoutBounds().H; h > maxH {
@@ -497,12 +542,14 @@ func (s *shell) moreGrid(c *ui.Context, key string, items []media.Item, tracks [
 			end := min(start+cols, len(items))
 			rowEl.Children(func() {
 				for i := start; i < end; i++ {
-					moreGridTile(s, c, key+"-"+count(i), items[i], tracks)
+					moreGridTile(s, key+"-"+count(i), items[i], tracks)
 				}
 			})
 		}
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if to < rows {
-			ui.Box(c.Key(key + "-bot")).Height(float32(rows-to) * step)
+			// TODO(mygo 1.0): .Height(float32(rows-to) * step) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Box().Key(key + "-bot").Style(style.Height(float32(rows-to) * step))
 		}
 		if maxH > 0 && (!measured || maxH > m.rowHeight+0.5) {
 			m.rowHeight = maxH

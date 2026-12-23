@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -164,7 +165,7 @@ func TestCommentsPanel(t *testing.T) {
 		t.Errorf("asked %q", got)
 	}
 	// Down the list: the next page comes, without the comments it repeats.
-	s.commentsView.list.ScrollTo(19, ui.End)
+	s.commentsView.list.ScrollTo(19, style.End)
 	until(t, s, tt, "the second page", func() bool { return len(s.commentsView.threads) == 25 })
 	until(t, s, tt, "the third page", func() bool {
 		s.commentsView.list.ScrollToEnd()

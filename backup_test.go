@@ -81,7 +81,7 @@ func backupDialogs(t *testing.T, open func(mygo.OpenDialogOptions) ([]string, er
 }
 
 // clickRole clicks the control of role labeled name.
-func clickRole(t *testing.T, s *shell, tt *ui.Tester, role ui.Role, name string) {
+func clickRole(t *testing.T, s *shell, tt *ui.Tester, role ui.AccessRole, name string) {
 	t.Helper()
 	reveal(tt, name)
 	e, ok := tt.AccessByRole(role, name)

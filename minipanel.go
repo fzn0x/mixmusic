@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -27,6 +28,7 @@ import (
 // don't keep.
 const miniError = "error"
 
+// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 // miniState is what the mini player keeps from frame to frame.
 type miniState struct {
 	// panel is the panel chosen, "" for none; shown is the one the window
@@ -85,7 +87,7 @@ type miniState struct {
 // beginMini takes in, in the mini player's first frame with its window,
 // the tracks that failed before it opened, which its Error button doesn't
 // tell of, and opens the panel the settings keep.
-func (s *shell) beginMini(c *ui.Context) {
+func (s *shell) beginMini() {
 	m := &s.mini
 	if m.begun || m.win == nil {
 		return
@@ -96,16 +98,18 @@ func (s *shell) beginMini(c *ui.Context) {
 	m.onTop = s.set.MiniOnTop
 	s.sawFailure()
 	if !m.video {
-		s.openKeptMini(c)
+		s.openKeptMini()
 	}
 }
 
 // openKeptMini opens the panel the settings keep, from the player the
 // window is now, as the mini player opens, or turns back from the video
 // window (#685).
-func (s *shell) openKeptMini(c *ui.Context) {
+func (s *shell) openKeptMini() {
+	c := ui.Current()
 	m := &s.mini
 	if p := s.set.MiniPanel; p != "" {
+		// TODO(mygo 1.0): c.Size() returns a ui.Reader[ui.Size] (.Get().Width, .Get().Height) in 1.0: read it with Get in a binding to follow it
 		w, h := c.Size()
 		_, part := miniSnap(m.shape, w, h)
 		s.openMini(p, part)
@@ -160,7 +164,9 @@ func (s *shell) closeMini() {
 
 // toggleMini opens the panel p, or closes it while it shows, and keeps the
 // choice for the next time the mini player opens, the error's but.
-func (s *shell) toggleMini(c *ui.Context, p string) {
+func (s *shell) toggleMini(p string) {
+	c := ui.Current()
+	// TODO(mygo 1.0): c.Size() returns a ui.Reader[ui.Size] (.Get().Width, .Get().Height) in 1.0: read it with Get in a binding to follow it
 	_, h := c.Size()
 	s.toggleMiniAt(h, p)
 }
@@ -207,28 +213,29 @@ func (s *shell) miniFailure() (player.Failure, bool) {
 // queue, the lyrics, the output device and, after a track failed, the
 // error, in the accent while their panel shows. The button whose panel
 // Escape closed takes the focus back.
-func (s *shell) miniPanelButtons(c *ui.Context) {
+func (s *shell) miniPanelButtons() {
 	m := &s.mini
 	button := func(key, name, label string) {
 		var b ui.Element
 		if key == miniError {
-			b = s.miniAlert(c, label)
+			b = s.miniAlert(label)
 		} else {
-			b = s.miniButton(c, "mini-"+key, name, label, m.panel == key, 24, 15)
+			b = s.miniButton("mini-"+key, name, label, m.panel == key, 24, 15)
 		}
 		b.Expanded(m.panel == key)
 		if m.refocus == key {
 			m.refocus = ""
+			// TODO(mygo 1.0): .Focus() gives the focus once and returns nothing in 1.0 (called every frame, it kept it): in a view, .AutoFocus(); from a handler, el.Focus()
 			b.Focus()
 		}
-		if b.Clicked() {
-			s.toggleMini(c, key)
-		}
+		b.OnClick(func() {
+			s.toggleMini(key)
+		})
 	}
 	// Keyed: the track's source and time come before the buttons once a
 	// track shows, and a press as it shows stays on its button.
-	ui.Row(c.Key("mini-panel-buttons")).Shrink(0).Children(func() {
-		s.miniVideoButton(c, 24, 15)
+	ui.Row().Key("mini-panel-buttons").Style(style.NoShrink(true)).Children(func() {
+		s.miniVideoButton(24, 15)
 		button(settings.MiniQueue, "queue", locales.PlayerQueue())
 		button(settings.MiniLyrics, s.lyricsIcon(), s.lyricsTitle())
 		button(settings.MiniOutput, "speaker", locales.OutputDevice())
@@ -240,23 +247,34 @@ func (s *shell) miniPanelButtons(c *ui.Context) {
 
 // miniAlert is the button of the panel of a track that couldn't play: its
 // icon in the colour of errors.
-func (s *shell) miniAlert(c *ui.Context, label string) ui.Element {
+func (s *shell) miniAlert(label string) ui.Element {
 	k := &s.lk
-	b := s.buttonBase(c.Key("mini-"+miniError)).Size(24, 24).Radius(k.round(24)).Label(label).Tooltip(label).
-		Cursor(ui.CursorPointer)
+	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+	// TODO(mygo 1.0): .Radius(k.round(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	b := s.buttonBase().Style(style.Width(24), style.Height(24), style.Radius(k.round(24)), style.Cursor(style.CursorPointer)).Label(label).Tooltip(label)
+
+	// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if b.Pressed() {
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		b.Background(k.press)
 	} else if b.Hovered() || s.mini.panel == miniError {
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		b.Background(k.hover)
 	}
 	s.pressMotion(b, 0.9)
-	b.Children(func() { ui.Icon(c, icon("alert")).FontSize(15).TextColor(k.danger) })
+	b.Children(func() {
+		// TODO(mygo 1.0): .TextColor(k.danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Icon(icon("alert")).Style(style.FontSize(15), style.TextColor(k.danger))
+	})
 	return b
 }
 
 // miniEscape closes the panel on Escape, and gives the focus to its
 // button.
-func (s *shell) miniEscape(c *ui.Context) {
+func (s *shell) miniEscape() {
+	c := ui.Current()
+	// TODO(mygo 1.0): c.Shortcut is gone: use ui.Shortcut(mods, key, func() { … })
 	if s.mini.panel != "" && c.Shortcut(0, ui.KeyEscape) {
 		s.mini.refocus = s.mini.panel
 		s.closeMini()
@@ -291,7 +309,7 @@ func (s *shell) followMiniPanel() []func() {
 // player: the panel's head, with its title and a button that closes it,
 // and its body. While the window grows, the panel slides out from the
 // player.
-func (s *shell) miniPanel(c *ui.Context, w, room float32) {
+func (s *shell) miniPanel(w, room float32) {
 	k := &s.lk
 	m := &s.mini
 	high := max(room, miniPanelHeight)
@@ -299,25 +317,28 @@ func (s *shell) miniPanel(c *ui.Context, w, room float32) {
 	if !m.below {
 		top = room - high
 	}
-	ui.Box(c.Key("mini-panel")).Width(w).Height(room).Shrink(0).Clip().Children(func() {
-		panel := ui.Column(c.Key("mini-panel-"+m.shown)).Absolute().Left(0).Top(top).Size(w, high).
-			Background(k.surface).BorderColor(k.border).Role(ui.RoleRegion).Label(s.miniTitle(m.shown))
+	ui.Box().Key("mini-panel").Style(style.Width(w), style.Height(room), style.NoShrink(true), style.Overflow(style.Clip)).Children(func() {
+		// TODO(mygo 1.0): .Background(k.surface) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .BorderColor(k.border) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.BorderColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		panel := ui.Column().Key("mini-panel-"+m.shown).Style(style.Position(style.Absolute), style.Left(0), style.Top(top), style.Width(w), style.Height(high), style.Background(k.surface), style.BorderColor(k.border)).Role(ui.RoleRegion).Label(s.miniTitle(m.shown))
 		if m.below {
+			// TODO(mygo 1.0): .BorderWidth is an attribute now: put s.BorderWidth(…) in the element's Style, given a signal or a function of the state
 			panel.BorderWidth(1, 0, 0, 0)
 		} else {
+			// TODO(mygo 1.0): .BorderWidth is an attribute now: put s.BorderWidth(…) in the element's Style, given a signal or a function of the state
 			panel.BorderWidth(0, 0, 1, 0)
 		}
 		panel.Children(func() {
-			s.miniHead(c)
+			s.miniHead()
 			switch m.shown {
 			case settings.MiniQueue:
-				s.miniQueue(c)
+				s.miniQueue()
 			case settings.MiniLyrics:
-				s.miniLyrics(c)
+				s.miniLyrics()
 			case settings.MiniOutput:
-				s.miniOutput(c)
+				s.miniOutput()
 			case miniError:
-				s.miniErrorPanel(c)
+				s.miniErrorPanel()
 			}
 		})
 	})
@@ -338,31 +359,39 @@ func (s *shell) miniTitle(p string) string {
 
 // miniHead is the head of the panel: its title, the queue's place in it,
 // and a button that closes it.
-func (s *shell) miniHead(c *ui.Context) {
+func (s *shell) miniHead() {
 	k := &s.lk
 	m := &s.mini
 	title := s.miniTitle(m.shown)
-	ui.Row(c).Shrink(0).Padding(6, 6, 2).PaddingStart(12).Gap(8).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, k.words(title)).FontSize(k.bodySize()).FontWeight(k.titleWeight()).SingleLine().MinWidth(0).Shrink(1)
+	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+	ui.Row().Style(style.NoShrink(true), style.PaddingStart(12), style.Gap(8), style.Align(style.Center)).Padding(6, 6, 2).Children(func() {
+		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .FontWeight(k.titleWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(k.words(title)).Style(style.FontSize(k.bodySize()), style.FontWeight(style.Weight(k.titleWeight())), style.SingleLine(true), style.MinWidth(0), style.Shrink(1))
 		// The queue's name, once the player keeps more than one.
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if m.shown == settings.MiniQueue && len(s.st.Queues) > 1 {
-			ui.Text(c, s.activeQueueTitle()).FontSize(k.smallSize()).TextColor(k.muted).SingleLine().MinWidth(0).Shrink(2)
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(s.activeQueueTitle()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true), style.MinWidth(0), style.Shrink(2))
 		}
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if m.shown == settings.MiniQueue && s.st.Index >= 0 && len(s.st.Queue) > 0 {
-			ui.Text(c, queuePlace(s.st.Index, len(s.st.Queue))).FontSize(k.smallSize()).TextColor(k.muted).
-				FontFeatures("tnum").SingleLine().Shrink(0)
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(queuePlace(s.st.Index, len(s.st.Queue))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.SingleLine(true), style.NoShrink(true))
 		}
-		ui.Box(c).Grow(1)
+		ui.Box().Style(style.Grow(1))
 		// Queues switches between the queues (queues.go), and Save saves the
 		// queue (savequeue.go).
 		if m.shown == settings.MiniQueue {
-			s.queuesButton(c, "mini-queues")
-			s.saveQueueButton(c, "mini-save-queue")
+			s.queuesButton("mini-queues")
+			s.saveQueueButton("mini-save-queue")
 		}
-		if s.miniButton(c, "mini-panel-close", "close", miniCloseLabel(m.shown), false, 24, 14).Clicked() {
+		s.miniButton("mini-panel-close", "close", miniCloseLabel(m.shown), false, 24, 14).OnClick(func() {
 			s.closeMini()
 			s.keepMini()
-		}
+		})
 	})
 }
 
@@ -389,11 +418,14 @@ const miniQueueRow = 44
 // miniQueue lists the track playing and what plays next, from it: a click
 // on an entry plays it, the current one plays or pauses, and each has its
 // menu, as in the main window's queue.
-func (s *shell) miniQueue(c *ui.Context) {
+func (s *shell) miniQueue() {
 	k := &s.lk
 	q, at := s.st.Queue, s.st.Index
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if at < 0 || at >= len(q) {
-		ui.Text(c, locales.MiniPanelEmptyQueue()).FontSize(k.smallSize()).TextColor(k.muted).Padding(8, 12)
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.MiniPanelEmptyQueue()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Padding(8, 12))
 		return
 	}
 	s.mini.queue.Key = func(row int) any {
@@ -402,56 +434,71 @@ func (s *shell) miniQueue(c *ui.Context) {
 		}
 		return row
 	}
-	ui.List(c.Key("mini-queue"), &s.mini.queue, len(q)-at, func(row int) {
-		s.miniQueueEntry(c, at+row, q[at+row], row == 0)
-	}).Grow(1).MinHeight(0).Padding(0, 4, 6).Label(locales.RailUpNext())
+	// TODO(mygo 1.0): ui.List takes the items and a key in 1.0, not a *ListState: ui.List(items, func(it T) K { … }, func(it T, r ui.ListRow) { … }); what ListState held are the list's methods (.Select, .SelectMany, .FollowEnd, .RowHeight…)
+	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+	ui.List(&s.mini.queue, len(q)-at, func(row int) {
+		s.miniQueueEntry(at+row, q[at+row], row == 0)
+	}).Key("mini-queue").
+		Style(style.Grow(1), style.MinHeight(0)).Padding(0, 4, 6).Label(locales.RailUpNext())
 }
 
 // miniQueueEntry is the entry i of the queue, it, the current one flooded
 // with the accent: its cover, title and artists, and its length.
-func (s *shell) miniQueueEntry(c *ui.Context, i int, it player.Item, current bool) {
+func (s *shell) miniQueueEntry(i int, it player.Item, current bool) {
 	k := &s.lk
 	t := it.Track
 	label := locales.MiniPanelPlay(t.Title)
 	if current {
 		label = locales.MiniPanelPlaying(t.Title)
 	}
-	row := s.buttonBase(c.Key("mq-"+it.UID)).Height(miniQueueRow).Padding(0, 8).Gap(10).Justify(ui.Start).
-		Radius(k.radiusSm).Label(label).Cursor(ui.CursorPointer)
+	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+	// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	row := s.buttonBase().Style(style.Height(miniQueueRow), style.Padding(0, 8), style.Gap(10), style.Justify(style.Start), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer)).Label(label)
 	ink, sub := k.text, k.muted
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	switch {
 	case current:
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		row.Background(k.selected)
 		ink, sub = k.selectedText, k.selectedSub
 	case row.Hovered():
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		row.Background(k.hover)
 	}
 	if it.Skip != "" && !current {
 		ink = k.muted
 	}
 	row.ContextMenu(func(m *ui.Menu) { s.trackMenuAt(m, t, i) })
-	if row.Clicked() {
+	row.OnClick(func() {
 		if current {
 			s.p.Toggle()
 		} else {
 			s.p.PlayAt(i)
 		}
-	}
+	})
 	row.Children(func() {
-		s.cover(c, "mq-cover-"+it.UID, t.Artwork, 32, false)
-		ui.Column(c).Grow(1).MinWidth(0).Gap(1).Children(func() {
-			ui.Text(c, t.Title).FontSize(k.smallSize()).TextColor(ink).SingleLine().MinWidth(0)
-			ui.Text(c, names(t.Artists)).FontSize(k.captionSize()).TextColor(sub).SingleLine().MinWidth(0)
+		s.cover("mq-cover-"+it.UID, t.Artwork, 32, false)
+		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(1)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(t.Title).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.SingleLine(true), style.MinWidth(0))
+			// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(sub) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(names(t.Artists)).Style(style.FontSize(k.captionSize()), style.TextColor(sub), style.SingleLine(true), style.MinWidth(0))
 		})
 		if t.DurationMs > 0 {
-			ui.Text(c, clockLength(ms(t.DurationMs))).FontSize(k.captionSize()).TextColor(sub).FontFeatures("tnum").Shrink(0)
+			// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(sub) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(clockLength(ms(t.DurationMs))).Style(style.FontSize(k.captionSize()), style.TextColor(sub), style.FontFeatures("tnum"), style.NoShrink(true))
 		}
 	})
 }
 
 // miniNote is a line of the panel that tells why it shows nothing more.
-func (s *shell) miniNote(c *ui.Context, text string) {
-	ui.Text(c, text).FontSize(s.lk.smallSize()).TextColor(s.lk.muted).Padding(8, 12)
+func (s *shell) miniNote(text string) {
+	// TODO(mygo 1.0): .FontSize(s.lk.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .TextColor(s.lk.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Text(text).Style(style.FontSize(s.lk.smallSize()), style.TextColor(s.lk.muted), style.Padding(8, 12))
 }
 
 // miniLyrics shows the line of the lyrics sung now, word by word where
@@ -459,57 +506,65 @@ func (s *shell) miniNote(c *ui.Context, text string) {
 // music, in Latin letters as the lyrics panel shows them; plain lyrics
 // show whole, and lyrics that aren't there say why. An episode shows its
 // chapter in their place.
-func (s *shell) miniLyrics(c *ui.Context) {
+func (s *shell) miniLyrics() {
+	c := ui.Current()
 	k := &s.lk
 	cur, ok := s.st.Current()
 	if !ok {
-		s.miniNote(c, locales.MiniPanelLyricsEmpty())
+		s.miniNote(locales.MiniPanelLyricsEmpty())
 		return
 	}
 	t := cur.Track
 	if t.IsEpisode() {
-		s.miniChapters(c, t)
+		s.miniChapters(t)
 		return
 	}
 	l := fetch(s, lyricsKey(t), func(ctx context.Context) (lyrics.Lyrics, error) { return s.svc.Catalog.Lyrics(ctx, t) })
+	// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	switch {
 	case !l.done:
-		s.miniNote(c, locales.MiniPanelLyricsLooking())
+		s.miniNote(locales.MiniPanelLyricsLooking())
 		return
 	case l.err != nil:
-		s.miniNote(c, errorText(l.err))
+		s.miniNote(errorText(l.err))
 		// A track without lyrics stays so; a failure may pass.
 		if !errors.Is(l.err, lyrics.ErrNotFound) {
-			ui.Row(c).Padding(0, 12).Children(func() {
-				if s.link(c, "mini-lyrics-retry", locales.WidgetsTryAgain()) {
+			ui.Row().Style(style.Padding(0, 12)).Children(func() {
+				if s.link("mini-lyrics-retry", locales.WidgetsTryAgain()) {
 					s.forget(lyricsKey(t))
 				}
 			})
 		}
 		return
 	case l.value.Instrumental:
-		s.miniNote(c, locales.MiniPanelInstrumental())
+		s.miniNote(locales.MiniPanelInstrumental())
 		return
 	}
 	ly := l.value
 	// The lyrics' own size, side and spacing, as the panel's (lyricslook.go);
 	// their background vocals stay in their lines, in parentheses.
 	scale, spacing, dir := s.lyricsTextScale(), s.lyricsSpacing(), c.Direction()
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if !ly.Synced || len(ly.Lines) == 0 {
-		ui.Scroll(c).Grow(1).MinHeight(0).Padding(4, 12, 12).Gap(6 * (spacing - 1)).Children(func() {
+		// TODO(mygo 1.0): .Gap(6 * (spacing - 1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+		ui.ScrollView().Style(style.Grow(1), style.MinHeight(0), style.Gap(6*(spacing-1))).Padding(4, 12, 12).Children(func() {
 			for _, line := range ly.Lines {
 				text := cmp.Or(line.Text, "♪")
-				textAlign(ui.Text(c, text).FontSize(k.smallSize()*scale), s.lineSide(ly, line, text, dir))
+				// TODO(mygo 1.0): .FontSize(k.smallSize() * scale) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				textAlign(ui.Text(text).Style(style.FontSize(k.smallSize()*scale)), s.lineSide(ly, line, text, dir))
 			}
-			s.miniCredit(c, ly)
+			s.miniCredit(ly)
 		})
 		return
 	}
 	lines := ly.Lines
-	at := s.sungAt(c, t, ly)
+	at := s.sungAt(t, ly)
 	latin, how := s.latinLines(t, ly)
 	line := func(i int) string { return notchLine(lines, latin, how, i) }
-	ui.Column(c).Grow(1).MinHeight(0).Padding(4, 12, 8).Gap(6 * spacing).Justify(ui.Center).Children(func() {
+	// TODO(mygo 1.0): .Gap(6 * spacing) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+	ui.Column().Style(style.Grow(1), style.MinHeight(0), style.Gap(6*spacing), style.Justify(style.Center)).Padding(4, 12, 8).Children(func() {
 		text := line(at)
 		var words []lyrics.Word
 		var sung lyrics.Line
@@ -520,44 +575,54 @@ func (s *shell) miniLyrics(c *ui.Context) {
 			words = lines[at].Words
 		}
 		side := s.lineSide(ly, sung, text, dir)
-		s.lyricsTextWith(c, text, words, lyricsTextOptions{size: k.size(1.25) * scale, ink: k.lyricsLitInk(), shift: s.lyricsShift(t, ly), side: side}).MinWidth(0)
+		s.lyricsTextWith(text, words, lyricsTextOptions{size: k.size(1.25) * scale, ink: k.lyricsLitInk(), shift: s.lyricsShift(t, ly), side: side}).Style(style.MinWidth(0))
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if under := notchUnder(latin, how, at); under != "" {
-			textAlign(ui.Text(c, under).FontSize(k.smallSize()*scale).TextColor(k.lyricsDimInk()).MinWidth(0), side)
+			// TODO(mygo 1.0): .FontSize(k.smallSize() * scale) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.lyricsDimInk()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			textAlign(ui.Text(under).Style(style.FontSize(k.smallSize()*scale), style.TextColor(k.lyricsDimInk()), style.MinWidth(0)), side)
 		}
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if at+1 < len(lines) {
 			next := line(at + 1)
-			textAlign(ui.Text(c, next).FontSize(k.bodySize()*scale).TextColor(k.lyricsDimInk()).MaxLines(2).MinWidth(0), s.lineSide(ly, lines[at+1], next, dir))
+			// TODO(mygo 1.0): .FontSize(k.bodySize() * scale) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.lyricsDimInk()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			textAlign(ui.Text(next).Style(style.FontSize(k.bodySize()*scale), style.TextColor(k.lyricsDimInk()), style.MaxLines(2), style.MinWidth(0)), s.lineSide(ly, lines[at+1], next, dir))
 		}
 	})
-	s.miniCredit(c, ly)
+	s.miniCredit(ly)
 }
 
 // miniCredit names where the lyrics come from, and who gave them to it,
 // as the lyrics panel does, smaller.
-func (s *shell) miniCredit(c *ui.Context, ly lyrics.Lyrics) {
+func (s *shell) miniCredit(ly lyrics.Lyrics) {
 	k := &s.lk
 	if ly.Source == "" {
 		return
 	}
-	ui.RichText(c).FontSize(k.captionSize()).TextColor(k.muted).Padding(0, 12, 8).Shrink(0).Children(func() {
-		s.creditParts(c, ly)
-	})
+	// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+	ui.RichText(func() {
+		s.creditParts(ly)
+	}).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.NoShrink(true)).Padding(0, 12, 8)
 }
 
 // miniChapters shows the chapter of the episode t that plays now, and the
 // one after it, as the lyrics show the line sung now.
-func (s *shell) miniChapters(c *ui.Context, t media.Track) {
+func (s *shell) miniChapters(t media.Track) {
 	k := &s.lk
 	key, l := s.episodeDetailsOf(t)
+	// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	switch {
 	case !l.done:
-		s.miniNote(c, locales.MiniPanelDetailsLooking())
+		s.miniNote(locales.MiniPanelDetailsLooking())
 		return
 	case l.err != nil:
-		s.miniNote(c, errorText(l.err))
+		s.miniNote(errorText(l.err))
 		if !errors.Is(l.err, app.ErrNoEpisodeDetails) {
-			ui.Row(c).Padding(0, 12).Children(func() {
-				if s.link(c, "mini-details-retry", locales.WidgetsTryAgain()) {
+			ui.Row().Style(style.Padding(0, 12)).Children(func() {
+				if s.link("mini-details-retry", locales.WidgetsTryAgain()) {
 					s.forget(key)
 				}
 			})
@@ -567,14 +632,21 @@ func (s *shell) miniChapters(c *ui.Context, t media.Track) {
 	chapters, limit := l.value.Chapters, s.seekLimit(t, l.value)
 	in := chapterAt(chapters, max(limit, 0), limit) + 1
 	if in == 0 {
-		s.miniNote(c, locales.MiniPanelNoChapters())
+		s.miniNote(locales.MiniPanelNoChapters())
 		return
 	}
 	at := max(chapterAt(chapters[:in], s.st.Position+lyricsLead(s.st.Speed), limit), 0)
-	ui.Column(c).Grow(1).MinHeight(0).Padding(4, 12, 8).Gap(6).Justify(ui.Center).Children(func() {
-		ui.Text(c, chapters[at].Title).FontSize(k.size(1.25)).FontWeight(k.leadWeight()).TextColor(k.accent).MaxLines(2).MinWidth(0)
+	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+	ui.Column().Style(style.Grow(1), style.MinHeight(0), style.Gap(6), style.Justify(style.Center)).Padding(4, 12, 8).Children(func() {
+		// TODO(mygo 1.0): .FontSize(k.size(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(chapters[at].Title).Style(style.FontSize(k.size(1.25)), style.FontWeight(style.Weight(k.leadWeight())), style.TextColor(k.accent), style.MaxLines(2), style.MinWidth(0))
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if at+1 < in {
-			ui.Text(c, chapters[at+1].Title).FontSize(k.bodySize()).TextColor(k.muted).MaxLines(2).MinWidth(0)
+			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(chapters[at+1].Title).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.MaxLines(2), style.MinWidth(0))
 		}
 	})
 }
@@ -582,102 +654,117 @@ func (s *shell) miniChapters(c *ui.Context, t media.Track) {
 // miniOutput lists where what plays can play: the output devices of this
 // computer, then the cast devices on the network and the Spotify Connect
 // devices, as the player bar's buttons list them where it shows them.
-func (s *shell) miniOutput(c *ui.Context) {
-	ui.Scroll(c).Grow(1).MinHeight(0).Padding(0, 4, 8).Children(func() {
+func (s *shell) miniOutput() {
+	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+	ui.ScrollView().Style(style.Grow(1), style.MinHeight(0)).Padding(0, 4, 8).Children(func() {
 		shown := false
 		if settings.NativeAudio && !onPhone {
 			shown = true
-			s.miniOutputDevices(c)
+			s.miniOutputDevices()
 		}
 		if s.castShown() {
 			shown = true
-			s.miniCastDevices(c)
+			s.miniCastDevices()
 		}
 		if s.set.SpotifyPlays() == settings.SpotifyPlaybackConnect {
 			shown = true
-			s.miniConnectDevices(c)
+			s.miniConnectDevices()
 		}
 		if !shown {
-			s.miniNote(c, locales.MiniPanelSystemDevice())
+			s.miniNote(locales.MiniPanelSystemDevice())
 		}
 	})
 }
 
 // miniSection is a group of the output panel's choices, titled.
-func (s *shell) miniSection(c *ui.Context, key, title string, choices func()) {
+func (s *shell) miniSection(key, title string, choices func()) {
 	k := &s.lk
-	ui.Column(c.Key(key)).Role(ui.RoleRadioGroup).Label(title).Padding(6, 0, 0).Children(func() {
-		ui.Text(c, k.words(title)).FontSize(k.captionSize()).FontWeight(k.leadWeight()).TextColor(k.muted).Padding(2, 8)
+	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+	ui.Column().Key(key).Role(ui.RoleRadioGroup).Label(title).Padding(6, 0, 0).Children(func() {
+		// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(k.words(title)).Style(style.FontSize(k.captionSize()), style.FontWeight(style.Weight(k.leadWeight())), style.TextColor(k.muted), style.Padding(2, 8))
 		choices()
 	})
 }
 
 // miniChoice is a choice of the output panel, which a click chooses: its
 // label, what tells more of it, and a check while it's the one chosen.
-func (s *shell) miniChoice(c *ui.Context, key, label, detail string, on, disabled bool) bool {
+func (s *shell) miniChoice(key, label, detail string, on, disabled bool) bool {
 	k := &s.lk
 	name := label
 	if detail != "" {
 		name += ", " + detail
 	}
-	b := s.buttonBase(c.Key(key)).Justify(ui.Start).Gap(8).Padding(5, 8).MinHeight(34).Radius(k.radiusSm).
-		Role(ui.RoleRadio).Checked(on).Label(name).Cursor(ui.CursorPointer).Disabled(disabled)
+	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+	// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	b := s.buttonBase().Style(style.Justify(style.Start), style.Gap(8), style.Padding(5, 8), style.MinHeight(34), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer)).Role(ui.RoleRadio).Checked(on).Label(name).Disabled(disabled)
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if b.Hovered() && !disabled {
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		b.Background(k.hover)
 	}
 	if disabled {
-		b.Opacity(0.5)
+		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+		b.Style(ui.LiveOpacity(0.5))
 	}
 	b.Children(func() {
-		ui.Box(c).Size(16, 16).Shrink(0).Center().Children(func() {
+		ui.Box().Style(style.Width(16), style.Height(16), style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
 			if on {
-				ui.Icon(c, icon("check")).FontSize(16).TextColor(k.accent)
+				// TODO(mygo 1.0): .TextColor(k.accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Icon(icon("check")).Style(style.FontSize(16), style.TextColor(k.accent))
 			}
 		})
-		ui.Column(c).Grow(1).MinWidth(0).Children(func() {
+		ui.Column().Style(style.Grow(1), style.MinWidth(0)).Children(func() {
 			ink := k.text
 			if on {
 				ink = k.accent
 			}
-			ui.Text(c, label).FontSize(k.smallSize()).TextColor(ink).SingleLine().MinWidth(0)
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(label).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.SingleLine(true), style.MinWidth(0))
 			if detail != "" {
-				ui.Text(c, detail).FontSize(k.captionSize()).TextColor(k.muted).SingleLine().MinWidth(0)
+				// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(detail).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.SingleLine(true), style.MinWidth(0))
 			}
 		})
 	})
+	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 	return b.Clicked()
 }
 
 // miniOutputDevices are the output devices MixMusic's own player can play
 // on (outputChoices), the ASIO driver chosen, and why what plays now
 // doesn't play there, if it doesn't.
-func (s *shell) miniOutputDevices(c *ui.Context) {
+func (s *shell) miniOutputDevices() {
 	devices := s.outputDevices()
-	s.miniSection(c, "mini-output-devices", locales.MiniPanelOnComputer(), func() {
+	s.miniSection("mini-output-devices", locales.MiniPanelOnComputer(), func() {
 		if aside := s.outputAside(); aside != "" {
-			s.miniNote(c, aside)
+			s.miniNote(aside)
 		}
 		for _, o := range s.placesToPlay(devices) {
-			if s.miniChoice(c, "mini-output-"+o.Device.ID, o.Label, o.Detail, o.Chosen, false) {
+			if s.miniChoice("mini-output-"+o.Device.ID, o.Label, o.Detail, o.Chosen, false) {
 				s.chooseOutput(o.Device)
 			}
 		}
 		switch {
 		case !devices.done:
-			s.miniNote(c, locales.PlayerLooking())
+			s.miniNote(locales.PlayerLooking())
 		case devices.err != nil:
-			s.miniNote(c, errorText(devices.err))
+			s.miniNote(errorText(devices.err))
 		}
 	})
 }
 
 // miniCastDevices are the cast devices on the network, beside this
 // computer (or this device on a tablet), as the cast button lists them.
-func (s *shell) miniCastDevices(c *ui.Context) {
+func (s *shell) miniCastDevices() {
 	casting, on := s.svc.Player.CastingTo()
 	starting, connecting := s.svc.Player.CastStarting()
-	s.miniSection(c, "mini-cast", locales.MiniPanelCast(), func() {
-		if s.miniChoice(c, "mini-cast-here", castHere(), "", !on, connecting) && on {
+	s.miniSection("mini-cast", locales.MiniPanelCast(), func() {
+		if s.miniChoice("mini-cast-here", castHere(), "", !on, connecting) && on {
 			go s.svc.Player.StopCasting()
 		}
 		for _, d := range s.svc.Player.CastDevices() {
@@ -685,7 +772,7 @@ func (s *shell) miniCastDevices(c *ui.Context) {
 			if connecting && starting.ID == d.ID {
 				detail = strings.TrimPrefix(detail+" · "+locales.CastConnecting(), " · ")
 			}
-			if s.miniChoice(c, "mini-cast-"+d.ID, d.Name, detail, on && casting.ID == d.ID, connecting) {
+			if s.miniChoice("mini-cast-"+d.ID, d.Name, detail, on && casting.ID == d.ID, connecting) {
 				s.castTo(d)
 			}
 		}
@@ -694,27 +781,27 @@ func (s *shell) miniCastDevices(c *ui.Context) {
 
 // miniConnectDevices are the Spotify Connect devices that can play Spotify
 // tracks, as the player bar's devices button lists them.
-func (s *shell) miniConnectDevices(c *ui.Context) {
+func (s *shell) miniConnectDevices() {
 	chosen := s.set.SpotifyDevice
 	devices := fetch(s, "devices", s.svc.Player.Devices)
-	s.miniSection(c, "mini-connect", "Spotify Connect", func() {
-		if s.miniChoice(c, "mini-connect-active", locales.PlayerDeviceDefault(), "", chosen == "", false) {
+	s.miniSection("mini-connect", "Spotify Connect", func() {
+		if s.miniChoice("mini-connect-active", locales.PlayerDeviceDefault(), "", chosen == "", false) {
 			s.setDevice("")
 		}
 		switch {
 		case !devices.done:
-			s.miniNote(c, locales.PlayerLooking())
+			s.miniNote(locales.PlayerLooking())
 		case devices.err != nil:
-			s.miniNote(c, errorText(devices.err))
+			s.miniNote(errorText(devices.err))
 		case len(devices.value) == 0:
-			s.miniNote(c, locales.PlayerNoDevices())
+			s.miniNote(locales.PlayerNoDevices())
 		}
 		for _, d := range devices.value {
 			detail := ""
 			if d.Active {
 				detail = locales.MiniPanelActive()
 			}
-			if s.miniChoice(c, "mini-connect-"+d.ID, d.Name, detail, chosen == d.ID, d.Restricted) {
+			if s.miniChoice("mini-connect-"+d.ID, d.Name, detail, chosen == d.ID, d.Restricted) {
 				s.setDevice(d.ID)
 			}
 		}
@@ -723,11 +810,12 @@ func (s *shell) miniConnectDevices(c *ui.Context) {
 
 // miniErrorPanel shows the details of the latest track that couldn't
 // play, with Copy (failureDetails).
-func (s *shell) miniErrorPanel(c *ui.Context) {
+func (s *shell) miniErrorPanel() {
 	f := s.p.Failures()
 	if len(f) == 0 {
-		s.miniNote(c, locales.MiniPanelNoFailure())
+		s.miniNote(locales.MiniPanelNoFailure())
 		return
 	}
-	ui.Scroll(c).Grow(1).MinHeight(0).Padding(4, 12, 12).Children(func() { s.failureDetails(c, f[0]) })
+	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+	ui.ScrollView().Style(style.Grow(1), style.MinHeight(0)).Padding(4, 12, 12).Children(func() { s.failureDetails(f[0]) })
 }

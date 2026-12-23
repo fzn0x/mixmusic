@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -281,12 +282,12 @@ func TestFullPlayerFades(t *testing.T) {
 	tt.Frame()
 	tt.Advance(fullIdle + time.Second)
 	tt.Frame()
-	if tt.Cursor() != ui.CursorNone {
+	if tt.Cursor() != style.CursorNone {
 		t.Errorf("3 seconds without a move, the pointer is %v", tt.Cursor())
 	}
 	tt.Move(420, 400)
 	tt.Frame()
-	if tt.Cursor() == ui.CursorNone {
+	if tt.Cursor() == style.CursorNone {
 		t.Error("a move doesn't bring the pointer back")
 	}
 	s.p.Toggle()
@@ -294,7 +295,7 @@ func TestFullPlayerFades(t *testing.T) {
 	tt.Frame()
 	tt.Advance(2 * fullIdle)
 	tt.Frame()
-	if tt.Cursor() == ui.CursorNone {
+	if tt.Cursor() == style.CursorNone {
 		t.Error("paused, the controls fade")
 	}
 	s.p.Toggle()
@@ -303,7 +304,7 @@ func TestFullPlayerFades(t *testing.T) {
 	tt.Frame()
 	tt.Advance(2 * fullIdle)
 	tt.Frame()
-	if tt.Cursor() == ui.CursorNone || !s.full.held {
+	if tt.Cursor() == style.CursorNone || !s.full.held {
 		t.Errorf("with a control's focus from Tab, the controls fade (held %v)", s.full.held)
 	}
 }

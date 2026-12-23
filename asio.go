@@ -20,6 +20,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -208,13 +209,14 @@ var asioLogoBitmap = sync.OnceValue(func() *ui.Bitmap {
 // asioLogo shows the ASIO Compatible logo width wide, as Steinberg made
 // it: its colours, its square corners, and its white box of the
 // trademark's words, only sized.
-func asioLogo(c *ui.Context, width float32) {
+func asioLogo(width float32) {
 	b := asioLogoBitmap()
 	if b == nil {
 		return
 	}
 	w, h := ui.ImageSize(b)
-	ui.Image(c, b).Size(width, width*h/w).Shrink(0).AlignSelf(ui.Start).Label(locales.AsioLogo())
+	// TODO(mygo 1.0): .Size(width * h / w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Image(b).Style(style.Width(width), style.Height(width*h/w), style.NoShrink(true), style.AlignSelf(style.Start)).Label(locales.AsioLogo())
 }
 
 // asioWords are what Settings' search finds the ASIO drivers by, beside
@@ -227,18 +229,25 @@ var asioWords = []string{"asio", "driver", "steinberg", "interface", "outputs", 
 // of the driver chosen, when it has two pairs or more, its own settings,
 // and the logo, with what the drivers do, Steinberg's trademark, and why
 // those that can't play can't.
-func (s *shell) asioSettings(c *ui.Context, drivers []output.ASIODriver) {
+func (s *shell) asioSettings(drivers []output.ASIODriver) {
 	k := &s.lk
-	s.asioOutputsRow(c)
-	s.asioPanelRow(c, drivers)
-	ui.Row(c).Gap(16).AlignItems(ui.Start).Padding(12, 0).Children(func() {
-		asioLogo(c, 88)
-		ui.Column(c).Gap(4).Grow(1).Shrink(1).MinWidth(0).MaxWidth(620).Children(func() {
-			ui.Text(c, locales.AsioNote()).FontSize(k.smallSize()).TextColor(k.muted)
+	s.asioOutputsRow()
+	s.asioPanelRow(drivers)
+	ui.Row().Style(style.Gap(16), style.Align(style.Start), style.Padding(12, 0)).Children(func() {
+		asioLogo(88)
+		ui.Column().Style(style.Gap(4), style.Grow(1), style.Shrink(1), style.MinWidth(0), style.MaxWidth(620)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.AsioNote()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for _, d := range asioNotes(drivers) {
-				ui.Text(c, asioUnavailable(d.Name, d.Unavailable)).FontSize(k.smallSize()).TextColor(k.muted).Opacity(asideOpacity)
+				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(asioUnavailable(d.Name, d.Unavailable)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Opacity(asideOpacity))
 			}
-			ui.Text(c, locales.AsioTrademark()).FontSize(k.captionSize()).TextColor(k.muted)
+			// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.AsioTrademark()).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted))
 		})
 	})
 }
@@ -267,7 +276,7 @@ func asioNotes(drivers []output.ASIODriver) []output.ASIODriver {
 // play, while it has two pairs or more, as its output told, or plays other
 // than its first two: each pair from the first, and the pair chosen,
 // though the driver hasn't it, for its reason to show under the device.
-func (s *shell) asioOutputsRow(c *ui.Context) {
+func (s *shell) asioOutputsRow() {
 	d := s.set.OutputDevice
 	if !d.PlaysASIO() {
 		return
@@ -284,8 +293,10 @@ func (s *shell) asioOutputsRow(c *ui.Context) {
 			chosen = titles[i]
 		}
 	}
-	s.rowOf(c, locales.AsioOutputs(), locales.AsioOutputsDescription(deviceName(d)), func() {
-		if s.selectOf(c.Key("asio-outputs"), &chosen, titles).Width(160).MinWidth(96).Shrink(1).Label(locales.AsioOutputs()).Changed() {
+	s.rowOf(locales.AsioOutputs(), locales.AsioOutputsDescription(deviceName(d)), func() {
+		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.selectOf(&chosen, titles).Style(style.Width(160), style.MinWidth(96), style.Shrink(1)).Label(locales.AsioOutputs()).Changed() {
 			if i := slices.Index(titles, chosen); i >= 0 && firsts[i] != s.set.OutputDevice.FirstOutput {
 				s.set.OutputDevice.FirstOutput = firsts[i]
 				s.save()
@@ -326,15 +337,15 @@ func asioPanelOffered(drivers []output.ASIODriver, listed bool, chosen settings.
 // asioPanelRow opens the own settings of the ASIO driver chosen, its
 // control panel, while it can show them, under Output device, beside the
 // logo.
-func (s *shell) asioPanelRow(c *ui.Context, drivers []output.ASIODriver) {
+func (s *shell) asioPanelRow(drivers []output.ASIODriver) {
 	_, listed := s.asioListed()
 	if !asioPanelOffered(drivers, listed, s.set.OutputDevice) {
 		return
 	}
-	s.rowOf(c, locales.AsioPanel(), locales.AsioPanelDescription(deviceName(s.set.OutputDevice)), func() {
-		if s.button(c, "asio-panel", locales.AsioPanelOpen(), false).Clicked() {
+	s.rowOf(locales.AsioPanel(), locales.AsioPanelDescription(deviceName(s.set.OutputDevice)), func() {
+		s.button("asio-panel", locales.AsioPanelOpen(), false).OnClick(func() {
 			s.openASIOPanel()
-		}
+		})
 	})
 }
 
@@ -346,9 +357,9 @@ func (s *shell) asioPanelMenu(m *ui.Menu) {
 	if !asioPanelOffered(drivers, listed, s.set.OutputDevice) {
 		return
 	}
-	if m.Item(locales.AsioPanelMenu(deviceName(s.set.OutputDevice))).ID("asio-panel").Chosen() {
+	m.Item(locales.AsioPanelMenu(deviceName(s.set.OutputDevice))).ID("asio-panel").OnClick(func() {
 		s.openASIOPanel()
-	}
+	})
 }
 
 // openASIOPanel has the ASIO driver chosen show its own settings, beside
@@ -383,10 +394,13 @@ func asioPanelWhy(name string, err error) string {
 // asioAbout shows the logo in Settings › About, with Steinberg's
 // trademark line, under the ASIO SDK's license, as Steinberg's guidelines
 // ask of an app's About (§1e).
-func (s *shell) asioAbout(c *ui.Context) {
+func (s *shell) asioAbout() {
 	k := &s.lk
-	ui.Row(c).Gap(16).AlignItems(ui.Center).Padding(4, 0, 12).Children(func() {
-		asioLogo(c, 88)
-		ui.Text(c, locales.AsioTrademark()).FontSize(k.smallSize()).TextColor(k.muted).Shrink(1).MinWidth(0)
+	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+	ui.Row().Style(style.Gap(16), style.Align(style.Center)).Padding(4, 0, 12).Children(func() {
+		asioLogo(88)
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.AsioTrademark()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Shrink(1), style.MinWidth(0))
 	})
 }

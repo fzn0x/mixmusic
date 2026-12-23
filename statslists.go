@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/library"
@@ -30,7 +31,7 @@ const (
 // statsPeriodNav shows the period of kind back periods before the current
 // one, with arrows that step back to the one of the first play counted,
 // and forward to the current one, and returns its span.
-func (s *shell) statsPeriodNav(c *ui.Context, kind statsPeriod, first time.Time, played bool) library.Span {
+func (s *shell) statsPeriodNav(kind statsPeriod, first time.Time, played bool) library.Span {
 	k := &s.lk
 	now := recapClock()
 	back := &s.statsBack[kind]
@@ -40,21 +41,27 @@ func (s *shell) statsPeriodNav(c *ui.Context, kind statsPeriod, first time.Time,
 	}
 	*back = min(max(*back, 0), most)
 	sp := periodSpan(kind, now, *back)
-	ui.Row(c).Gap(8).AlignItems(ui.Center).Margin(0, 0, 24).Children(func() {
-		earlier := s.iconButton(c, "stats-earlier", "back", locales.StatsEarlier(), false, 18).Disabled(*back >= most)
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Row().Style(style.Gap(8), style.Align(style.Center)).Margin(0, 0, 24).Children(func() {
+		earlier := s.iconButton("stats-earlier", "back", locales.StatsEarlier(), false, 18).Disabled(*back >= most)
 		if *back >= most {
-			earlier.Opacity(0.4)
+			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+			earlier.Style(ui.LiveOpacity(0.4))
 		}
+		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 		if earlier.Clicked() && *back < most {
 			*back++
 			s.statsDay = dayTip{}
 		}
-		ui.Text(c, periodLabel(kind, sp)).FontSize(k.subtitleSize()).FontWeight(k.leadWeight()).FontFeatures("tnum").
-			MinWidth(0).Shrink(1)
-		later := s.iconButton(c, "stats-later", "forward", locales.StatsLater(), false, 18).Disabled(*back == 0)
+		// TODO(mygo 1.0): .FontSize(k.subtitleSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(periodLabel(kind, sp)).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.FontFeatures("tnum"), style.MinWidth(0), style.Shrink(1))
+		later := s.iconButton("stats-later", "forward", locales.StatsLater(), false, 18).Disabled(*back == 0)
 		if *back == 0 {
-			later.Opacity(0.4)
+			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+			later.Style(ui.LiveOpacity(0.4))
 		}
+		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 		if later.Clicked() && *back > 0 {
 			*back--
 			s.statsDay = dayTip{}
@@ -122,26 +129,31 @@ func (s *shell) keptAlbums(albums []library.AlbumPlays, n int) []library.AlbumPl
 
 // statsFilter is Filter, whose menu picks the artists the lists keep: the
 // most played of the span, and those picked already.
-func (s *shell) statsFilter(c *ui.Context, artists []library.ArtistPlays) {
+func (s *shell) statsFilter(artists []library.ArtistPlays) {
 	k := &s.lk
 	label := locales.StatsFilter()
 	if n := len(s.statsArtists); n > 0 {
 		label = locales.StatsFilterPicked(n)
 	}
-	b := s.buttonBase(c.Key("stats-filter")).Height(32).PaddingX(16).Radius(k.round(32)).Label(label).Cursor(ui.CursorPointer).
-		AlignSelf(ui.Start)
+	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+	// TODO(mygo 1.0): .Radius(k.round(32)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	b := s.buttonBase().Style(style.Height(32), style.Padding(0, 16, 0, 16), style.Radius(k.round(32)), style.Cursor(style.CursorPointer), style.AlignSelf(style.Start)).Label(label)
+
 	fill := k.surface2
 	if len(s.statsArtists) > 0 {
 		fill = k.selected
 	}
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if b.Hovered() {
 		fill = fill.Mix(k.text, 0.08)
 	}
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	b.Background(fill)
 	b.Menu(func(m *ui.Menu) {
-		if m.Item(locales.StatsFilterAll()).Checked(len(s.statsArtists) == 0).Chosen() {
+		// TODO(mygo 1.0): this handler changes s.statsArtists, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		m.Item(locales.StatsFilterAll()).Checked(len(s.statsArtists) == 0).OnClick(func() {
 			s.statsArtists = nil
-		}
+		})
 		m.Separator()
 		var names []string
 		for name := range s.statsArtists {
@@ -154,7 +166,8 @@ func (s *shell) statsFilter(c *ui.Context, artists []library.ArtistPlays) {
 			}
 		}
 		for _, name := range names {
-			if m.Item(name).Checked(s.statsArtists[name]).Chosen() {
+			// TODO(mygo 1.0): this handler changes s.statsArtists[name], which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			m.Item(name).Checked(s.statsArtists[name]).OnClick(func() {
 				if s.statsArtists[name] {
 					delete(s.statsArtists, name)
 				} else {
@@ -163,7 +176,7 @@ func (s *shell) statsFilter(c *ui.Context, artists []library.ArtistPlays) {
 					}
 					s.statsArtists[name] = true
 				}
-			}
+			})
 		}
 	})
 	ink := k.text
@@ -171,57 +184,66 @@ func (s *shell) statsFilter(c *ui.Context, artists []library.ArtistPlays) {
 		ink = k.selectedText
 	}
 	b.Children(func() {
-		t := ui.Text(c, k.sentence(label)).FontSize(k.smallSize()).TextColor(ink).SingleLine()
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		t := ui.Text(k.sentence(label)).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.SingleLine(true))
 		k.labelWeight(t)
 	})
 }
 
 // statsLists shows the top songs, artists and albums of st, as the filter
 // keeps them, each with Show all.
-func (s *shell) statsLists(c *ui.Context, st library.Stats) {
+func (s *shell) statsLists(st library.Stats) {
 	k := &s.lk
 	all := st.All
-	ui.Row(c).Gap(12).Wrap().AlignItems(ui.Center).Margin(0, 0, 24).Children(func() {
-		s.statsFilter(c, all.Artists)
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Row().Style(style.Gap(12), style.Wrap(true), style.Align(style.Center)).Margin(0, 0, 24).Children(func() {
+		s.statsFilter(all.Artists)
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if len(s.statsArtists) > 0 {
-			ui.Text(c, locales.StatsFilterNote()).FontSize(k.smallSize()).TextColor(k.muted)
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.StatsFilterNote()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 		}
 	})
 
-	s.sectionTitle(c, locales.StatsTopTracks())
+	s.sectionTitle(locales.StatsTopTracks())
 	tracks := s.keptTracks(all.Tracks, 0)
-	s.trackList(c, "top-tracks", tracksOf(tracks[:min(len(tracks), statsTop)]), trackListOptions{art: true, album: true,
+	s.trackList("top-tracks", tracksOf(tracks[:min(len(tracks), statsTop)]), trackListOptions{art: true, album: true,
 		menu: func(m *ui.Menu, _ int, t media.Track) { s.removeFromStatsItem(m, t) }})
 	rows := make([]statsRow, len(tracks))
 	for i, t := range tracks {
 		rows[i] = statsRow{t.Track.Title, names(t.Track.Artists), t.Plays, t.Minutes}
 	}
-	s.statsShowAll(c, "tracks", locales.StatsColSong(), rows)
+	s.statsShowAll("tracks", locales.StatsColSong(), rows)
 
-	s.sectionTitle(c, locales.RecapTopAlbums())
+	s.sectionTitle(locales.RecapTopAlbums())
 	albums := s.keptAlbums(all.Albums, 0)
 	rows = make([]statsRow, len(albums))
 	for i, a := range albums {
 		rows[i] = statsRow{a.Album.Name, a.Artist, a.Plays, a.Minutes}
 	}
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if !s.statsAll["albums"] {
 		top := make([]recapRow, min(len(rows), statsTop))
 		for i := range top {
 			top[i] = recapRow{rows[i].name, rows[i].detail, rows[i].plays}
 		}
-		ui.Row(c).Children(func() { s.recapList(c, "", top) })
+		ui.Row().Children(func() { s.recapList("", top) })
 	}
-	s.statsShowAll(c, "albums", locales.StatsColAlbum(), rows)
-	s.statsGenres(c, all.Artists)
+	s.statsShowAll("albums", locales.StatsColAlbum(), rows)
+	s.statsGenres(all.Artists)
 }
 
 // statsGenres shows the five genres the artists of a span played most, as
 // MusicBrainz gives each artist's, once some are known; while their
 // lookups run, it looks again every few seconds.
-func (s *shell) statsGenres(c *ui.Context, artists []library.ArtistPlays) {
+func (s *shell) statsGenres(artists []library.ArtistPlays) {
+	c := ui.Current()
 	k := &s.lk
 	top, waits := s.svc.Collection.TopGenres(artists)
 	if waits {
+		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 		c.After(2 * time.Second)
 	}
 	if len(top) == 0 {
@@ -231,18 +253,21 @@ func (s *shell) statsGenres(c *ui.Context, artists []library.ArtistPlays) {
 	for i, g := range top {
 		rows[i] = recapRow{name: g.Genre, plays: g.Plays}
 	}
-	ui.Row(c).Children(func() { s.recapList(c, locales.StatsTopGenres(), rows) })
-	ui.Text(c, locales.StatsGenresFrom()).FontSize(k.captionSize()).TextColor(k.muted).Margin(8, 0, 40)
+	ui.Row().Children(func() { s.recapList(locales.StatsTopGenres(), rows) })
+	// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Text(locales.StatsGenresFrom()).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted)).Margin(8, 0, 40)
 }
 
 // statsAllArtists is Show all under the top artists' circles.
-func (s *shell) statsAllArtists(c *ui.Context, st library.Stats) {
+func (s *shell) statsAllArtists(st library.Stats) {
 	artists := s.keptArtists(st.All.Artists, 0)
 	rows := make([]statsRow, len(artists))
 	for i, a := range artists {
 		rows[i] = statsRow{name: a.Artist.Name, plays: a.Plays, minutes: a.Minutes}
 	}
-	s.statsShowAll(c, "artists", locales.StatsColArtist(), rows)
+	s.statsShowAll("artists", locales.StatsColArtist(), rows)
 }
 
 // statsRow is a row of a list of Stats: its name, what goes with it, and
@@ -256,15 +281,17 @@ type statsRow struct {
 // which shows every row of it as a table with its plays and minutes, the
 // title of whose first column is what; and, once it shows, the link back
 // to the top ones.
-func (s *shell) statsShowAll(c *ui.Context, key, what string, rows []statsRow) {
+func (s *shell) statsShowAll(key, what string, rows []statsRow) {
 	k := &s.lk
 	if len(rows) <= statsTop {
-		ui.Box(c).Height(32)
+		ui.Box().Style(style.Height(32))
 		return
 	}
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if !s.statsAll[key] {
-		ui.Box(c).Margin(8, 0, 40).Children(func() {
-			if s.link(c, "stats-all-"+key, locales.StatsShowAll(len(rows))) {
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Box().Margin(8, 0, 40).Children(func() {
+			if s.link("stats-all-"+key, locales.StatsShowAll(len(rows))) {
 				if s.statsAll == nil {
 					s.statsAll = map[string]bool{}
 				}
@@ -274,6 +301,7 @@ func (s *shell) statsShowAll(c *ui.Context, key, what string, rows []statsRow) {
 		return
 	}
 	if s.statsRowsOf == nil {
+		// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 		s.statsRowsOf = map[string]*ui.ListState{}
 	}
 	state := s.statsRowsOf[key]
@@ -282,28 +310,33 @@ func (s *shell) statsShowAll(c *ui.Context, key, what string, rows []statsRow) {
 		s.statsRowsOf[key] = state
 	}
 	n := len(rows)
-	columns := []ui.TableColumn{{Title: "#", Width: 48, Align: ui.End}, {Title: what},
-		{Title: locales.StatsColPlays(), Width: 80, Align: ui.End}, {Title: locales.StatsColMinutes(), Width: 90, Align: ui.End}}
+	columns := []ui.TableColumn{{Title: "#", Width: 48, Align: style.End}, {Title: what},
+		{Title: locales.StatsColPlays(), Width: 80, Align: style.End}, {Title: locales.StatsColMinutes(), Width: 90, Align: style.End}}
 	row := k.theme.Space(8)
-	ui.Table(c.Key("stats-table-"+key), state, columns, n, func(i, col int) {
+	// TODO(mygo 1.0): .Height(row*float32(min(n, 12)+1) + 1) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Table(state, columns, n, func(i, col int) {
 		r := rows[i]
 		switch col {
 		case 0:
-			ui.Text(c, strconv.Itoa(i+1)).FontFeatures("tnum").TextColor(k.muted)
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(strconv.Itoa(i+1)).Style(style.FontFeatures("tnum"), style.TextColor(k.muted))
 		case 1:
 			name := r.name
 			if r.detail != "" {
 				name = r.name + " · " + r.detail
 			}
-			ui.Text(c, name).SingleLine()
+			ui.Text(name).Style(style.SingleLine(true))
 		case 2:
-			ui.Text(c, numeral(r.plays)).FontFeatures("tnum")
+			ui.Text(numeral(r.plays)).Style(style.FontFeatures("tnum"))
 		case 3:
-			ui.Text(c, numeral(r.minutes)).FontFeatures("tnum")
+			ui.Text(numeral(r.minutes)).Style(style.FontFeatures("tnum"))
 		}
-	}).Height(row*float32(min(n, 12)+1)+1).Margin(8, 0, 0)
-	ui.Box(c).Margin(8, 0, 40).Children(func() {
-		if s.link(c, "stats-top-"+key, locales.StatsShowTop(statsTop)) {
+	}).Key("stats-table-"+key).
+		Style(style.Height(row*float32(min(n, 12)+1)+1)).Margin(8, 0, 0)
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Box().Margin(8, 0, 40).Children(func() {
+		if s.link("stats-top-"+key, locales.StatsShowTop(statsTop)) {
 			delete(s.statsAll, key)
 		}
 	})
@@ -314,6 +347,7 @@ func (s *shell) statsShowAll(c *ui.Context, key, what string, rows []statsRow) {
 // year and the Plays sort count.
 func (s *shell) removeFromStatsItem(m *ui.Menu, t media.Track) {
 	m.Separator()
+	// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
 	if !m.Item(locales.StatsRemove()).Chosen() {
 		return
 	}

@@ -15,6 +15,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/library"
@@ -277,7 +278,7 @@ func (s *shell) hidePlace(all []sideEntry, key string, hidden bool) {
 
 // mixes lists liked songs, the downloads, the pins, the folders and the
 // user's mixes, with their counts, as the package's comment tells.
-func (s *shell) mixes(c *ui.Context, path string) {
+func (s *shell) mixes(path string) {
 	k := &s.lk
 	all := s.sideEntries()
 	query := strings.TrimSpace(s.order.side)
@@ -292,8 +293,9 @@ func (s *shell) mixes(c *ui.Context, path string) {
 			keys = append(keys, e.key)
 		}
 	}
-	ui.Column(c).Grow(1).MinHeight(mixesLeast).Children(func() {
-		head := ui.Row(c.Key("your-mixes")).Justify(ui.SpaceBetween).Margin(0, 0, 8)
+	ui.Column().Style(style.Grow(1), style.MinHeight(mixesLeast)).Children(func() {
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		head := ui.Row().Key("your-mixes").Style(style.Justify(style.SpaceBetween)).Margin(0, 0, 8)
 		// Its menu shows again the places hidden.
 		var hidden []sideEntry
 		for _, e := range all {
@@ -304,56 +306,68 @@ func (s *shell) mixes(c *ui.Context, path string) {
 		if len(hidden) > 0 {
 			head.ContextMenu(func(m *ui.Menu) {
 				for _, e := range hidden {
-					if m.Item(locales.RailShowInSidebar(e.title)).Chosen() {
+					m.Item(locales.RailShowInSidebar(e.title)).OnClick(func() {
 						s.hidePlace(all, e.key, false)
-					}
+					})
 				}
 			})
 		}
 		head.Children(func() {
-			ui.Text(c, k.words(locales.RailYourMixes())).FontSize(k.bodySize()).TextColor(k.accent)
-			if s.iconButton(c, "new-mix", "plus", locales.RailNewMix(), false, 18).Clicked() {
+			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(k.words(locales.RailYourMixes())).Style(style.FontSize(k.bodySize()), style.TextColor(k.accent))
+			s.iconButton("new-mix", "plus", locales.RailNewMix(), false, 18).OnClick(func() {
 				s.newMix()
-			}
+			})
 		})
 		if searchable {
-			s.sideSearch(c)
+			s.sideSearch()
 		}
-		ui.Scroll(c).Grow(1).MinHeight(0).Children(func() {
+		ui.ScrollView().Style(style.Grow(1), style.MinHeight(0)).Children(func() {
 			v := s.folderViewOf(path, query, all, keys)
 			for _, e := range shown {
 				if sideKind(e.key) == sideFolder {
-					s.folderRows(c, e, v)
+					s.folderRows(e, v)
 					continue
 				}
-				s.sideEntryLink(c, e, path, all, keys, v.rows)
+				s.sideEntryLink(e, path, all, keys, v.rows)
 			}
+			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if query != "" && len(shown) == 0 {
-				ui.Text(c, locales.RailNothingMatches(query)).FontSize(k.smallSize()).TextColor(k.muted).PaddingY(7)
+				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(locales.RailNothingMatches(query)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Padding(7, 0, 7, 0))
 			}
 		})
 	})
 }
 
 // sideSearch is the box over Your mixes that searches it.
-func (s *shell) sideSearch(c *ui.Context) {
+func (s *shell) sideSearch() {
 	k := &s.lk
-	box := ui.Row(c).Height(32).Shrink(0).Gap(8).PaddingX(10).Margin(0, 0, 6).Radius(k.round(32)).Cursor(ui.CursorText)
+	// TODO(mygo 1.0): .Radius(k.round(32)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	box := ui.Row().Style(style.Height(32), style.NoShrink(true), style.Gap(8), style.Padding(0, 10, 0, 10), style.Radius(k.round(32)), style.Cursor(style.CursorText)).Margin(0, 0, 6)
 	var in ui.Element
 	box.Children(func() {
-		ui.Icon(c, icon("search")).FontSize(14).TextColor(k.muted)
-		in = keyboard(ui.TextInputBase(c.Key("side-search"), &s.order.side), fieldFind).Placeholder(k.sentence(locales.RailSearch())).Grow(1).MinWidth(0).
-			Label(locales.LibraryMixesSearchLabel()).FontSize(k.smallSize())
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Icon(icon("search")).Style(style.FontSize(14), style.TextColor(k.muted))
+		// TODO(mygo 1.0): ui.TextInputBase takes a signal in 1.0, not a pointer: keep s.order.side in a *ui.Signal and pass it
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		in = keyboard(ui.TextInputBase(&s.order.side).Key("side-search"), fieldFind).Placeholder(k.sentence(locales.RailSearch())).Style(style.Grow(1), style.MinWidth(0), style.FontSize(k.smallSize())).Label(locales.LibraryMixesSearchLabel())
 		if s.order.side != "" {
 			in.OnShortcut(0, ui.KeyEscape, func() { s.order.side = "" })
 		}
 	})
 	switch {
 	case in.Focused():
+		// TODO(mygo 1.0): .Border is an attribute now: put s.BorderWidth(…), s.BorderColor(…) in the element's Style, given a signal or a function of the state
 		box.Border(2, k.accent)
 	case k.tonal:
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		box.Background(k.surface2)
 	default:
+		// TODO(mygo 1.0): .Border is an attribute now: put s.BorderWidth(…), s.BorderColor(…) in the element's Style, given a signal or a function of the state
 		box.Border(1, k.outline)
 	}
 }
@@ -362,21 +376,22 @@ func (s *shell) sideSearch(c *ui.Context) {
 // what it names, and moves as the package's comment tells, among the
 // entries of keys shown, of all: with Alt and the arrows, onto those of
 // rows, the entries beside it of its folder, or of none.
-func (s *shell) sideEntryLink(c *ui.Context, e sideEntry, path string, all []sideEntry, keys, rows []string) {
+func (s *shell) sideEntryLink(e sideEntry, path string, all []sideEntry, keys, rows []string) {
 	k := &s.lk
 	label := e.title
 	if e.pinned {
 		label = locales.LibraryPinnedTile(e.title)
 	}
-	link := s.buttonBase(c.Key(e.key)).Justify(ui.SpaceBetween).Gap(8).Padding(7, 0).Label(label).Cursor(ui.CursorPointer)
-	if link.Clicked() {
+	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+	link := s.buttonBase().Style(style.Justify(style.SpaceBetween), style.Gap(8), style.Padding(7, 0), style.Cursor(style.CursorPointer)).Label(label)
+	link.OnClick(func() {
 		s.navigate(e.to)
-	}
+	})
 	link.ContextMenu(func(m *ui.Menu) {
 		if sideKind(e.key) == sidePlace {
-			if m.Item(locales.RailHideFromSidebar()).Chosen() {
+			m.Item(locales.RailHideFromSidebar()).OnClick(func() {
 				s.hidePlace(all, e.key, true)
-			}
+			})
 			return
 		}
 		s.pinItem(m, e.mark)
@@ -386,18 +401,23 @@ func (s *shell) sideEntryLink(c *ui.Context, e sideEntry, path string, all []sid
 	})
 	s.orderable(link, "side", e.key, rows, false, s.sideMovable, func(from, onto string) { s.sideMove(all, keys, from, onto) })
 	ink := k.text
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if link.Hovered() || path == e.to {
 		ink = k.accent
 	}
 	link.Children(func() {
 		if e.pinned {
-			s.pinMark(c)
+			s.pinMark()
 		}
-		ui.Text(c, e.title).FontSize(k.bodySize()).TextColor(ink).SingleLine().Grow(1).MinWidth(0)
+		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(e.title).Style(style.FontSize(k.bodySize()), style.TextColor(ink), style.SingleLine(true), style.Grow(1), style.MinWidth(0))
 		if e.count >= 0 {
-			ui.Text(c, count(e.count)).FontSize(k.smallSize()).TextColor(k.accent).FontFeatures("tnum")
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(count(e.count)).Style(style.FontSize(k.smallSize()), style.TextColor(k.accent), style.FontFeatures("tnum"))
 		} else {
-			s.sourceMark(c, e.source, false)
+			s.sourceMark(e.source, false)
 		}
 	})
 }

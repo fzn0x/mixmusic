@@ -19,13 +19,13 @@ func init() { addSettings("appearance", 45, (*shell).miniSceneSettings) }
 // miniSceneSettings are the mini player's rows on an iPad, whose Settings
 // have no On the desktop for them (#913): its shape and its video, in a
 // group of their own. A computer finds them in On the desktop.
-func (s *shell) miniSceneSettings(c *ui.Context) {
+func (s *shell) miniSceneSettings() {
 	if !miniScene() {
 		return
 	}
-	s.group(c, locales.CmdViewMini(), func() {
-		s.miniShapeRow(c)
-		s.miniVideoRow(c)
+	s.group(locales.CmdViewMini(), func() {
+		s.miniShapeRow()
+		s.miniVideoRow()
 	})
 }
 
@@ -181,7 +181,7 @@ func (s *shell) miniShapeNow() string {
 // fit it, the shape that size is, which the window takes on as the drag
 // ends (settleMini). The shape goes by the player's part of the window,
 // not the panel's: a panel keeps the shape.
-func (s *shell) miniShape(c *ui.Context, w, h, part float32) string {
+func (s *shell) miniShape(w, h, part float32) string {
 	m := &s.mini
 	s.followMiniShape()
 	shape := s.miniShapeNow()
@@ -189,7 +189,7 @@ func (s *shell) miniShape(c *ui.Context, w, h, part float32) string {
 		shape = miniShapeOf(w, part)
 	}
 	m.live, m.height = shape, h
-	s.settleMini(c, shape, w, part)
+	s.settleMini(shape, w, part)
 	return shape
 }
 
@@ -212,7 +212,8 @@ func miniPanelWidth(shape string, w, part float32) float32 {
 // settings keep; sizes between shapes snap to the nearer one. A size that
 // fits is kept as the shape's own. With a panel beside the player, only the
 // width snaps, and the shape stays.
-func (s *shell) settleMini(c *ui.Context, live string, w, part float32) {
+func (s *shell) settleMini(live string, w, part float32) {
+	c := ui.Current()
 	m := &s.mini
 	if m.win == nil || m.move != nil || !m.begun {
 		m.sized = [2]float32{}
@@ -240,6 +241,7 @@ func (s *shell) settleMini(c *ui.Context, live string, w, part float32) {
 		return
 	}
 	if left > 0 {
+		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 		c.After(left)
 		return
 	}
@@ -346,6 +348,7 @@ func (s *shell) pickMiniShape(shape string) {
 	s.set.MiniVideoWindow = false
 	s.save()
 	if s.win != nil && !s.main {
+		// TODO(mygo 1.0): w.Invalidate() only repaints in 1.0, and runs no view again: keep what the view shows in signals, and set them (from a goroutine, in c.Post or w.Update)
 		s.win.Invalidate()
 	}
 }
@@ -355,9 +358,9 @@ func (s *shell) miniShapeItems(m *ui.Menu) {
 	m.Separator()
 	m.Submenu(locales.MiniShape(), func(m *ui.Menu) {
 		for _, shape := range settings.MiniShapes {
-			if m.Item(miniShapeLabel(shape)).Radio(!s.miniVideoNow() && s.mini.live == shape).Chosen() {
+			m.Item(miniShapeLabel(shape)).Radio(!s.miniVideoNow() && s.mini.live == shape).OnClick(func() {
 				s.pickMiniShape(shape)
-			}
+			})
 		}
 	})
 }
@@ -381,18 +384,18 @@ func (s *shell) miniShapeCommands() []command {
 
 // miniShapeRow is Settings › On the desktop's choice of the mini player's
 // shape.
-func (s *shell) miniShapeRow(c *ui.Context) {
+func (s *shell) miniShapeRow() {
 	if !hasMini() {
 		return
 	}
 	title := locales.DesktopSettingsMiniShapeTitle()
-	s.row(c, title, locales.DesktopSettingsMiniShapeAbout(), func() {
+	s.row(title, locales.DesktopSettingsMiniShapeAbout(), func() {
 		labels := make([]string, len(settings.MiniShapes))
 		for i, shape := range settings.MiniShapes {
 			labels[i] = miniShapeLabel(shape)
 		}
 		at := slices.Index(settings.MiniShapes, cleanShape(s.set.MiniShape))
-		if s.segmented(c, "mini-shape", title, &at, labels...) && at >= 0 {
+		if s.segmented("mini-shape", title, &at, labels...) && at >= 0 {
 			s.pickMiniShape(settings.MiniShapes[at])
 		}
 	}, "mini player shape strip bar card compact cover")

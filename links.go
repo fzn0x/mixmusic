@@ -82,8 +82,10 @@ func (s *shell) linkFailed(l media.Link, err error) {
 // linkSuggestion is what the search box suggests for l, a link it opens:
 // the item it names, once read, as its only row; none while it is read,
 // or when it can't be. It asks once the typing pauses.
-func (s *shell) linkSuggestion(c *ui.Context, l media.Link) *app.Linked {
+func (s *shell) linkSuggestion(l media.Link) *app.Linked {
+	c := ui.Current()
 	if wait := suggestPause - c.Now().Sub(s.queryAt); wait > 0 {
+		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 		c.After(wait)
 		return nil
 	}
@@ -95,7 +97,7 @@ func (s *shell) linkSuggestion(c *ui.Context, l media.Link) *app.Linked {
 
 // linkedItem is the row of v, what the link l names, among the search
 // box's suggestions: as a suggested item's, but that of a radio says so.
-func (s *shell) linkedItem(c *ui.Context, cb ui.ComboboxParts, l media.Link, v app.Linked) {
+func (s *shell) linkedItem(cb ui.ComboboxParts, l media.Link, v app.Linked) {
 	it := v.Item
 	title, line, art := s.suggestedLine(it)
 	if t := it.Track; t != nil && l.Kind == media.LinkRadio {
@@ -108,5 +110,5 @@ func (s *shell) linkedItem(c *ui.Context, cb ui.ComboboxParts, l media.Link, v a
 	if title == "" && it.Playlist != nil {
 		title = locales.HiddenSpotifyPlaylist()
 	}
-	s.suggestedRow(c, cb, linkValue, it, title, line, art)
+	s.suggestedRow(cb, linkValue, it, title, line, art)
 }

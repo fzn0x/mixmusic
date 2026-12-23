@@ -77,12 +77,14 @@ func (s *shell) comeBack(data []byte) {
 	}
 }
 
+// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 // scrollBack scrolls the page shown, which sc keeps, as far as it was
 // before the system ended MixMusic, once the page is that tall: not once
 // another page shows, nor once the user scrolled it. After placeWait, it
 // goes as far as it can. Until then, a frame comes now and then, as the
 // page loads, for the one after its content grew.
-func (s *shell) scrollBack(c *ui.Context, sc *ui.ScrollState) {
+func (s *shell) scrollBack(sc *ui.ScrollState) {
+	c := ui.Current()
 	b := s.back
 	switch {
 	case b == nil:
@@ -97,6 +99,7 @@ func (s *shell) scrollBack(c *ui.Context, sc *ui.ScrollState) {
 		if b.asked.CompareAndSwap(false, true) {
 			time.AfterFunc(100*time.Millisecond, func() {
 				b.asked.Store(false)
+				// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
 				c.Invalidate()
 			})
 		}

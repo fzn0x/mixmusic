@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/addons"
@@ -50,7 +51,8 @@ func settingsTabName(tab string) string {
 // location's q, what every section holds of it: the page of route r, of
 // the section its tab names. The header, its pivots and the search box
 // stay as the sections change (sectionView).
-func (s *shell) settingsPage(c *ui.Context, r *ui.Route) {
+func (s *shell) settingsPage(r *ui.Route) {
+	c := ui.Current()
 	tab, q := r.Param("tab"), r.Query("q")
 	f := &s.find
 	// The page the router shows takes the search its location holds, as a
@@ -62,7 +64,7 @@ func (s *shell) settingsPage(c *ui.Context, r *ui.Route) {
 	}
 	tabs := shownSettingsTabs(s.showsKeys())
 	selected := max(slices.Index(tabs, tab), 0)
-	s.pageScroll(c, func() {
+	s.pageScroll(func() {
 		f.begin(q, current)
 		defer f.end()
 		// While the user searches, no section is chosen; choosing one
@@ -76,17 +78,17 @@ func (s *shell) settingsPage(c *ui.Context, r *ui.Route) {
 		for i, t := range tabs {
 			names[i] = settingsTabName(t)
 		}
-		s.pageHeader(c, locales.SettingsTitle(), names, &pick)
+		s.pageHeader(locales.SettingsTitle(), names, &pick)
 		if pick != before {
 			s.router.Replace(settingsPath(tabs[pick], ""))
 		}
-		s.findBox(c, tab, q, current)
-		s.sectionView(c, r, func(tab string) {
+		s.findBox(tab, q, current)
+		s.sectionView(r, func(tab string) {
 			selected := max(slices.Index(tabs, tab), 0)
-			ui.Column(c).MaxWidth(880).Children(func() {
-				s.settingsFileProblem(c)
+			ui.Column().Style(style.MaxWidth(880)).Children(func() {
+				s.settingsFileProblem()
 				if !f.on() {
-					s.settingsOf(c, tabs[selected])
+					s.settingsOf(tabs[selected])
 					if current {
 						f.reveal = "" // a group the section doesn't show
 					}
@@ -94,16 +96,16 @@ func (s *shell) settingsPage(c *ui.Context, r *ui.Route) {
 				}
 				for _, t := range tabs {
 					f.section = t
-					s.settingsOf(c, t)
+					s.settingsOf(t)
 				}
 				f.section = ""
 				if f.found == 0 {
-					s.emptyLine(c, locales.SettingsNoMatch(strings.TrimSpace(q)))
+					s.emptyLine(locales.SettingsNoMatch(strings.TrimSpace(q)))
 				}
 			})
 		})
 		if current {
-			s.findTell(c)
+			s.findTell()
 		}
 	})
 }
@@ -113,7 +115,7 @@ func (s *shell) settingsPage(c *ui.Context, r *ui.Route) {
 // rows register.
 type settingsPart struct {
 	order int
-	build func(*shell, *ui.Context)
+	build func(*shell)
 }
 
 // settingsParts are the parts of each place of the settings page, in their
@@ -127,7 +129,7 @@ var settingsParts = map[string][]settingsPart{}
 // from its feature's own file, in an init function, so that a new setting
 // edits only that file: orders go by tens, for a new part to slot in
 // between, and two parts of a place can't share one.
-func addSettings(place string, order int, build func(*shell, *ui.Context)) {
+func addSettings(place string, order int, build func(*shell)) {
 	if section, _, _ := strings.Cut(place, " › "); !slices.Contains(settingsTabs, section) {
 		panic("settings: " + place + " is in no section")
 	}
@@ -136,7 +138,7 @@ func addSettings(place string, order int, build func(*shell, *ui.Context)) {
 
 // withPart is parts, the parts of place in their order, with build at
 // order among them.
-func withPart(parts []settingsPart, place string, order int, build func(*shell, *ui.Context)) []settingsPart {
+func withPart(parts []settingsPart, place string, order int, build func(*shell)) []settingsPart {
 	i, taken := slices.BinarySearchFunc(parts, order, func(p settingsPart, order int) int { return cmp.Compare(p.order, order) })
 	if taken {
 		panic(fmt.Sprintf("settings: two parts of %s at %d", place, order))
@@ -146,9 +148,9 @@ func withPart(parts []settingsPart, place string, order int, build func(*shell, 
 
 // settingsOf builds the parts of place, in their order: a section of the
 // settings, or the rows of a group.
-func (s *shell) settingsOf(c *ui.Context, place string) {
+func (s *shell) settingsOf(place string) {
 	for _, p := range settingsParts[place] {
-		s.asideIf(place, p.order, func() { p.build(s, c) })
+		s.asideIf(place, p.order, func() { p.build(s) })
 	}
 }
 
@@ -165,37 +167,47 @@ func (s *shell) save() {
 }
 
 // group titles a set of rows.
-func (s *shell) group(c *ui.Context, title string, rows func()) { s.groupWith(c, title, nil, rows) }
+func (s *shell) group(title string, rows func()) { s.groupWith(title, nil, rows) }
 
 // groupWith titles a set of rows, with links to what relates to them.
 // While the user searches the settings, it shows what the search finds of
 // them (findGroup).
-func (s *shell) groupWith(c *ui.Context, title string, links, rows func()) {
+func (s *shell) groupWith(title string, links, rows func()) {
 	k := &s.lk
 	f := &s.find
 	if f.on() {
-		s.findGroup(c, title, links, rows)
+		s.findGroup(title, links, rows)
 		return
 	}
-	g := ui.Column(c).Margin(0, 0, k.sections())
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	g := ui.Column().Margin(0, 0, k.sections())
 	// The group a search's link showed in its section comes into view.
 	if f.reveal != "" && f.reveal == title && f.current {
 		f.reveal = ""
+		// TODO(mygo 1.0): .ScrollIntoView takes ui.ScrollIntoViewOptions{Align: …} in 1.0 (zero: as little as shows it) and returns nothing
 		g.ScrollIntoView()
 	}
 	g.Children(func() {
-		s.sectionHead(c, title, links)
+		s.sectionHead(title, links)
 		// A group set aside says why once, and fades its rows.
 		why := s.asideWhy
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if why != "" {
-			ui.Text(c, why).FontSize(k.smallSize()).TextColor(k.muted).Padding(0, 0, 8).MaxWidth(720)
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+			ui.Text(why).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(720)).Padding(0, 0, 8)
 		}
-		group := ui.Column(c).Dividers(1, k.border)
+		group := ui.Column().Dividers(style.Rule{Width: 1, Color: k.border})
 		if k.cards {
+			// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			group.Background(k.surface).Radius(k.radiusSm+k.cardPad()).Padding(4, 2*k.cardPad())
 		}
 		if why != "" {
-			group.Opacity(asideOpacity)
+			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+			group.Style(ui.LiveOpacity(asideOpacity))
 			s.asideWhy = ""
 			defer func() { s.asideWhy = why }()
 		}
@@ -205,27 +217,33 @@ func (s *shell) groupWith(c *ui.Context, title string, links, rows func()) {
 
 // row is a setting: its title and description, and its control. The
 // search of the settings finds it by them, and by words.
-func (s *shell) row(c *ui.Context, title, description string, control func(), words ...string) {
+func (s *shell) row(title, description string, control func(), words ...string) {
 	if !s.find.on() {
-		s.rowOf(c, title, description, control)
+		s.rowOf(title, description, control)
 		return
 	}
 	if s.findable(title, description, words...) {
-		s.show(c, func() { s.rowOf(c, title, description, control) })
+		s.show(func() { s.rowOf(title, description, control) })
 	}
 }
 
 // rowOf builds a setting's row.
-func (s *shell) rowOf(c *ui.Context, title, description string, control func()) {
+func (s *shell) rowOf(title, description string, control func()) {
 	k := &s.lk
-	s.settingRow(c, func(text ui.Element) {
+	s.settingRow(func(text ui.Element) {
 		text.Children(func() {
-			ui.Text(c, title).FontSize(k.bodySize())
+			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(title).Style(style.FontSize(k.bodySize()))
 			if description != "" {
-				ui.Text(c, description).FontSize(k.smallSize()).TextColor(k.muted)
+				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(description).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			}
+			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if s.asideWhy != "" {
-				ui.Text(c, s.asideWhy).FontSize(k.smallSize()).TextColor(k.muted)
+				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(s.asideWhy).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			}
 		})
 	}, control)
@@ -240,22 +258,31 @@ func (s *shell) rowOf(c *ui.Context, title, description string, control func()) 
 // column a few words wide, and the controls take no more than it: those
 // that don't fit side by side shrink, or wrap where they wrap, rather than
 // run past the screen's edge (#1104).
-func (s *shell) settingRow(c *ui.Context, text func(ui.Element), control func()) {
-	row := ui.Row(c).Gap(24).Padding(14, 0)
+func (s *shell) settingRow(text func(ui.Element), control func()) {
+	c := ui.Current()
+	row := ui.Row().Style(style.Gap(24), style.Padding(14, 0))
 	if s.asideWhy != "" {
-		row.Opacity(asideOpacity)
+		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+		row.Style(ui.LiveOpacity(asideOpacity))
 	}
-	col := func() ui.Element { return ui.Column(c).Grow(1).MinWidth(0).Gap(4) }
+	col := func() ui.Element { return ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(4)) }
 	narrow := false
+	// TODO(mygo 1.0): c.Size() returns a ui.Reader[ui.Size] (.Get().Width, .Get().Height) in 1.0: read it with Get in a binding to follow it
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if w, _ := c.Size(); w < phoneWidth {
 		narrow = true
+		// TODO(mygo 1.0): .Wrap is an attribute now: put s.Wrap(true) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .GapY is an attribute now: put s.GapY(…) in the element's Style, given a signal or a function of the state
 		row.GapY(10).Wrap()
-		col = func() ui.Element { return ui.Column(c).Basis(0).Grow(1).MinWidthPercent(75).Gap(4) }
+		col = func() ui.Element {
+			return ui.Column().Style(style.Basis(0), style.Grow(1), style.MinWidth(style.Percent(75)), style.Gap(4))
+		}
 	}
 	row.Children(func() {
 		text(col())
-		controls := ui.Row(c).Shrink(0).Gap(8)
+		controls := ui.Row().Style(style.NoShrink(true), style.Gap(8))
 		if narrow {
+			// TODO(mygo 1.0): .MaxWidthPercent is an attribute now: put s.MaxWidth(…) in the element's Style, given a signal or a function of the state
 			controls.MaxWidthPercent(100)
 		}
 		controls.Children(control)
@@ -271,17 +298,19 @@ type draft struct {
 // settingInput is a text input of a setting that holds saved: the user's
 // text is a draft until they press Enter or leave the input, when commit
 // takes it, trimmed. Until they edit it, it shows the setting.
-func (s *shell) settingInput(c *ui.Context, key, saved string, commit func(string)) (ui.Element, *draft) {
+func (s *shell) settingInput(key, saved string, commit func(string)) (ui.Element, *draft) {
 	d := s.drafts[key]
 	if d == nil {
 		d = &draft{text: saved}
 		s.drafts[key] = d
 	}
-	in := ui.TextInput(c.Key(key), &d.text)
+	// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep d.text in a *ui.Signal and pass it
+	in := ui.TextInput(&d.text).Key(key)
 	if kind, ok := settingKeyboards[key]; ok {
 		keyboard(in, kind)
 	}
 	focused := in.Focused()
+	// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
 	switch {
 	case in.Submitted() || (d.focused && !focused):
 		if v := strings.TrimSpace(d.text); v != saved {
@@ -297,39 +326,47 @@ func (s *shell) settingInput(c *ui.Context, key, saved string, commit func(strin
 // rowWith is a row whose description describe builds, with links say.
 // The search of the settings finds it by its title, and by words, which
 // say what describe does.
-func (s *shell) rowWith(c *ui.Context, title string, describe, control func(), words ...string) {
+func (s *shell) rowWith(title string, describe, control func(), words ...string) {
 	if !s.findable(title, "", words...) {
 		return
 	}
 	k := &s.lk
-	s.show(c, func() {
-		s.settingRow(c, func(text ui.Element) {
+	s.show(func() {
+		s.settingRow(func(text ui.Element) {
 			text.Children(func() {
-				ui.Text(c, title).FontSize(k.bodySize())
-				ui.RichText(c).FontSize(k.smallSize()).TextColor(k.muted).Children(describe)
+				// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(title).Style(style.FontSize(k.bodySize()))
+				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.RichText(func() { describe() }).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			})
 		}, control)
 	})
 }
 
 // hint is a muted paragraph among a group's rows.
-func (s *shell) hint(c *ui.Context, text string) {
-	s.found(c, "", text, func() {
-		ui.Text(c, text).FontSize(s.lk.smallSize()).TextColor(s.lk.muted).Padding(12, 0).MaxWidth(720)
+func (s *shell) hint(text string) {
+	s.found("", text, func() {
+		// TODO(mygo 1.0): .FontSize(s.lk.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(s.lk.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(text).Style(style.FontSize(s.lk.smallSize()), style.TextColor(s.lk.muted), style.Padding(12, 0), style.MaxWidth(720))
 	})
 }
 
 // problems tells of the add-ons of a kind that didn't load.
-func (s *shell) problems(c *ui.Context, kind addons.Kind) {
+func (s *shell) problems(kind addons.Kind) {
 	what := "theme"
 	if kind == addons.KindPlugin {
 		what = "plugin"
 	}
+	// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	for _, p := range s.inv.Problems {
 		if p.Kind == kind {
 			text := locales.SettingsAddonProblem(what, p.Folder, p.Error)
-			s.found(c, "", text, func() {
-				ui.Text(c, text).FontSize(s.lk.smallSize()).TextColor(s.lk.danger).Padding(8, 0)
+			s.found("", text, func() {
+				// TODO(mygo 1.0): .FontSize(s.lk.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(s.lk.danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(text).Style(style.FontSize(s.lk.smallSize()), style.TextColor(s.lk.danger), style.Padding(8, 0))
 			})
 		}
 	}

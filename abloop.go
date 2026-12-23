@@ -73,21 +73,21 @@ func (s *shell) loopItems(m *ui.Menu) {
 	if why := loopWhy(block); why != "" {
 		m.Item(why).Disabled(true)
 	}
-	if m.Item(locales.LoopSetStart()).Disabled(off).Chosen() {
+	m.Item(locales.LoopSetStart()).Disabled(off).OnClick(func() {
 		s.p.SetLoopStart()
-	}
-	if m.Item(locales.LoopSetEnd()).Disabled(off).Chosen() {
+	})
+	m.Item(locales.LoopSetEnd()).Disabled(off).OnClick(func() {
 		s.p.SetLoopEnd()
-	}
-	if m.Item(locales.LoopClear()).Disabled(off || s.st.Loop == nil).Chosen() {
+	})
+	m.Item(locales.LoopClear()).Disabled(off || s.st.Loop == nil).OnClick(func() {
 		s.p.ClearLoop()
-	}
+	})
 }
 
 // nowMore is the More button of the now playing page, whose menu is the
 // track's usual one, then the loop.
-func (s *shell) nowMore(c *ui.Context, t media.Track) {
-	s.iconButton(c, "now-more", "more", locales.TracksMoreFor(t.Title), s.st.Loop != nil, 18).Menu(func(m *ui.Menu) {
+func (s *shell) nowMore(t media.Track) {
+	s.iconButton("now-more", "more", locales.TracksMoreFor(t.Title), s.st.Loop != nil, 18).Menu(func(m *ui.Menu) {
 		s.trackMenu(m, t)
 		m.Separator()
 		s.loopItems(m)
@@ -95,7 +95,9 @@ func (s *shell) nowMore(c *ui.Context, t media.Track) {
 }
 
 // loopEscape has Esc clear the loop, on the now playing page.
-func (s *shell) loopEscape(c *ui.Context) {
+func (s *shell) loopEscape() {
+	c := ui.Current()
+	// TODO(mygo 1.0): c.Shortcut is gone: use ui.Shortcut(mods, key, func() { … })
 	if s.st.Loop != nil && c.Shortcut(0, ui.KeyEscape) {
 		s.p.ClearLoop()
 	}
@@ -115,10 +117,10 @@ func (s *shell) loopShown() *player.Loop {
 // moves with the pointer, and sets the loop once the user lets go, in
 // place of the seek the bar would make. It reports whether it took the
 // release. held is whether the pointer is down, and at where the slider is.
-func (s *shell) dragLoop(c *ui.Context, seek ui.Element, held bool, dur time.Duration, at float64) bool {
+func (s *shell) dragLoop(seek ui.Element, held bool, dur time.Duration, at float64) bool {
 	d := &s.loopDrag
 	if held && !s.seeking {
-		d.grab = s.handleAt(c, seek, dur)
+		d.grab = s.handleAt(seek, dur)
 		if d.grab != 0 && s.st.Loop != nil {
 			d.part = *s.st.Loop
 		}
@@ -146,8 +148,10 @@ func (s *shell) dragLoop(c *ui.Context, seek ui.Element, held bool, dur time.Dur
 // handleAt returns the handle of the loop under the pointer on seek, a bar
 // of a track of a length of dur: 1 for A, 2 for B, 0 for none. A handle of
 // a loop that isn't repeating, with A alone marked, is A's.
-func (s *shell) handleAt(c *ui.Context, seek ui.Element, dur time.Duration) int {
+func (s *shell) handleAt(seek ui.Element, dur time.Duration) int {
+	c := ui.Current()
 	l := s.st.Loop
+	// TODO(mygo 1.0): PointerPosition is gone: .OnPointerMove(func(x, y float32) { … }), or X and Y of .OnPointer's ui.PointerEvent
 	x, _, over := seek.PointerPosition()
 	pad := c.Theme().Space(5) / 2
 	w := seek.Bounds().W - 2*pad

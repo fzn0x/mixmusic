@@ -8,6 +8,7 @@ package main
 import (
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/library"
@@ -35,9 +36,9 @@ func hourAt(h int) time.Time { return time.Date(2026, 1, 5, h, 0, 0, 0, time.Loc
 func decadesShown(st library.Stats) bool { return len(st.Decades) > 0 && 2*st.Dated >= st.Plays }
 
 // statsHabits shows the minutes of st by hour, weekday and decade.
-func (s *shell) statsHabits(c *ui.Context, st library.Stats) {
+func (s *shell) statsHabits(st library.Stats) {
 	k := &s.lk
-	s.sectionTitle(c, locales.StatsHabits())
+	s.sectionTitle(locales.StatsHabits())
 	peak := 0
 	for h, m := range st.Hours {
 		if m > st.Hours[peak] {
@@ -45,15 +46,21 @@ func (s *shell) statsHabits(c *ui.Context, st library.Stats) {
 		}
 	}
 	if st.Hours[peak] > 0 {
-		ui.Text(c, locales.StatsPeakHour(hourAt(peak))).FontSize(k.bodySize()).MaxWidth(760).Margin(0, 0, 16)
+		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Text(locales.StatsPeakHour(hourAt(peak))).Style(style.FontSize(k.bodySize()), style.MaxWidth(760)).Margin(0, 0, 16)
 	}
 	chart := func(key, title string, bars []chartBar) {
-		ui.Column(c).Grow(1).Basis(300).MinWidth(0).Children(func() {
-			ui.Text(c, title).FontSize(k.bodySize()).FontWeight(k.leadWeight()).Margin(0, 0, 8)
-			s.barChart(c, key, bars, s.statsTip(key), title, locales.StatsArrowKeysColumns())
+		ui.Column().Style(style.Grow(1), style.Basis(300), style.MinWidth(0)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+			ui.Text(title).Style(style.FontSize(k.bodySize()), style.FontWeight(style.Weight(k.leadWeight()))).Margin(0, 0, 8)
+			s.barChart(key, bars, s.statsTip(key), title, locales.StatsArrowKeysColumns())
 		})
 	}
-	ui.Row(c).Gap(32).Wrap().AlignItems(ui.Start).Margin(0, 0, 40).Children(func() {
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Row().Style(style.Gap(32), style.Wrap(true), style.Align(style.Start)).Margin(0, 0, 40).Children(func() {
 		hours := make([]chartBar, 24)
 		for h, m := range st.Hours {
 			hours[h] = chartBar{minutes: m, tip: locales.StatsMinutesTip(dateIn(hourAt(h), "j"), m)}

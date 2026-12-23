@@ -24,6 +24,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/locales"
@@ -47,7 +48,7 @@ func init() { addSettings(desktopRows, 12, (*shell).miniVideoRow) }
 // miniVideoRow is Settings › On the desktop's switch for the mini
 // player's video. It needs the picture of music videos, as the row above
 // it in Playback › Music videos shows.
-func (s *shell) miniVideoRow(c *ui.Context) {
+func (s *shell) miniVideoRow() {
 	if !hasMini() {
 		return
 	}
@@ -56,8 +57,10 @@ func (s *shell) miniVideoRow(c *ui.Context) {
 	if problem != "" {
 		about = problem
 	}
-	s.row(c, title, about, func() {
-		if s.switchOf(c.Key("mini-video-on"), &s.set.MiniVideo).Label(title).Disabled(problem != "" || !s.set.MusicVideos).Changed() {
+	s.row(title, about, func() {
+		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.switchOf(&s.set.MiniVideo).Label(title).Disabled(problem != "" || !s.set.MusicVideos).Changed() {
 			s.save()
 		}
 	}, "mini player video window music video picture")
@@ -104,15 +107,15 @@ func (s *shell) toggleMiniVideo() {
 
 // miniVideoButton is the Video button, size wide and high, its icon glyph
 // high, in the mini player's rows and in the video window's.
-func (s *shell) miniVideoButton(c *ui.Context, size, glyph float32) {
+func (s *shell) miniVideoButton(size, glyph float32) {
 	if !s.miniVideoShows() {
 		return
 	}
 	on := s.miniVideoNow()
-	b := s.miniButton(c, "mini-video", "video", locales.MiniVideoButton(), on, size, glyph)
-	if b.Role(ui.RoleToggleButton).Checked(on).Clicked() {
+	b := s.miniButton("mini-video", "video", locales.MiniVideoButton(), on, size, glyph)
+	b.Role(ui.RoleToggleButton).Checked(on).OnClick(func() {
 		s.toggleMiniVideo()
-	}
+	})
 }
 
 // miniVideoItems are the mini player's menu's Video item, which a strip has
@@ -121,9 +124,9 @@ func (s *shell) miniVideoItems(m *ui.Menu) {
 	if !s.miniVideoShows() {
 		return
 	}
-	if m.Item(locales.MiniVideoButton()).Checked(s.miniVideoNow()).Chosen() {
+	m.Item(locales.MiniVideoButton()).Checked(s.miniVideoNow()).OnClick(func() {
 		s.toggleMiniVideo()
-	}
+	})
 }
 
 // miniPinButton is the pin beside the close button: Keep on top, which
@@ -131,16 +134,17 @@ func (s *shell) miniVideoItems(m *ui.Menu) {
 // is remembered. On an iPad the window is the system's own, which has no
 // such thing, and Wayland ignores it for a window like this one, so the pin
 // is left out there as Keep on top is.
-func (s *shell) miniPinButton(c *ui.Context, size, glyph float32) {
+func (s *shell) miniPinButton(size, glyph float32) {
 	if miniScene() || !miniCanStayOnTop() {
 		return
 	}
 	on := s.set.MiniOnTop
-	b := s.miniButton(c, "mini-pin", "pin", locales.KeepOnTopTitle(), on, size, glyph)
-	if b.Role(ui.RoleToggleButton).Checked(on).Clicked() {
+	b := s.miniButton("mini-pin", "pin", locales.KeepOnTopTitle(), on, size, glyph)
+	// TODO(mygo 1.0): this handler changes s.set.MiniOnTop, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+	b.Role(ui.RoleToggleButton).Checked(on).OnClick(func() {
 		s.set.MiniOnTop = !on
 		s.save()
-	}
+	})
 }
 
 // miniCanStayOnTop tells whether the desktop lets the mini player stay above
@@ -205,14 +209,14 @@ func fitMiniVideo(win *mygo.Window, was, z float64) {
 // player again, as the settings say, wherever they changed: the Video
 // button, the setting of the mini player's video, or the picture of music
 // videos being turned off.
-func (s *shell) followMiniVideo(c *ui.Context) {
+func (s *shell) followMiniVideo() {
 	m := &s.mini
 	if m.win == nil || !m.begun {
 		return
 	}
 	if m.reopen && !m.video {
 		m.reopen = false
-		s.openKeptMini(c)
+		s.openKeptMini()
 	}
 	if want := s.miniVideoWanted(); want != m.video {
 		s.switchMiniVideo(want)
@@ -275,31 +279,32 @@ func (s *shell) switchMiniVideo(on bool) {
 // high, in the root that holds it: the picture fills the window at its own
 // shape, and the controls show over it while the pointer is over the
 // window or a control has the focus, or while nothing plays.
-func (s *shell) miniVideoWindow(c *ui.Context, root ui.Element, w, h float32) {
+func (s *shell) miniVideoWindow(root ui.Element, w, h float32) {
 	cur, ok := s.st.Current()
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	shown := !ok || root.Hovered() || root.FocusWithin()
 	s.mini.controls = shown
 	s.video.lift = miniVideoBar
-	ui.Box(c.Key("mini-video-stage")).Grow(1).MinHeight(0).AlignItems(ui.Center).Justify(ui.Center).Clip().Children(func() {
+	ui.Box().Key("mini-video-stage").Style(style.Grow(1), style.MinHeight(0), style.Align(style.Center), style.Justify(style.Center), style.Overflow(style.Clip)).Children(func() {
 		if !ok || w < 1 || h < 1 {
 			return
 		}
 		if rec, video := s.videoTrack(); video {
-			s.videoSleeveIn(c, cur.Track, rec, w, h, false)
+			s.videoSleeveIn(cur.Track, rec, w, h, false)
 			return
 		}
 		// A song, or a picture that can't play: its cover, whole.
 		side, _ := videoFit(1, w, h)
-		s.videoCover(c, cur.Track.Artwork, side, side)
+		s.videoCover(cur.Track.Artwork, side, side)
 	})
-	s.miniVideoControls(c, w, h, shown)
+	s.miniVideoControls(w, h, shown)
 }
 
 // miniVideoControls are the video window's title and buttons along its top,
 // and its transport and progress along its foot, over the picture, on a
 // shade of the window's own colour that keeps them in sight, faded in
 // while shown.
-func (s *shell) miniVideoControls(c *ui.Context, w, h float32, shown bool) {
+func (s *shell) miniVideoControls(w, h float32, shown bool) {
 	k := &s.lk
 	_, ok := s.st.Current()
 	title, line, _ := s.miniNowPlaying()
@@ -309,30 +314,40 @@ func (s *shell) miniVideoControls(c *ui.Context, w, h float32, shown bool) {
 	}
 	shade := withAlpha(k.bg, 0.9)
 	clear := withAlpha(k.bg, 0)
-	over := ui.Box(c.Key("mini-video-controls")).Absolute().Left(0).Top(0).Size(w, h).PassThrough()
-	over.Opacity(over.Animate("shown", target, miniVideoFade))
+	over := ui.Box().Key("mini-video-controls").Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(w), style.Height(h)).PassThrough(true)
+	// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
+	over.Style(ui.LiveOpacity(over.Animate("shown", target, miniVideoFade)))
 	over.Children(func() {
-		top := ui.Row(c.Key("mini-video-top")).Absolute().Left(0).Top(0).Width(w).Padding(6, 4, 14).PaddingStart(12).Gap(4).
-			AlignItems(ui.Center).PassThrough()
+		// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+		top := ui.Row().Key("mini-video-top").Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(w), style.PaddingStart(12), style.Gap(4), style.Align(style.Center)).Padding(6, 4, 14).
+			PassThrough(true)
 		top.Draw(func(p *ui.Painter, r ui.Rect) {
 			p.FillGradient(r, ui.LinearGradient{From: shade, To: clear, Angle: 180}, 0)
 		})
 		top.Children(func() {
-			ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-				ui.Text(c, title).FontSize(k.size(1.1)).FontWeight(k.titleWeight()).Font(k.display).SingleLine().MinWidth(0)
-				ui.Text(c, line).FontSize(k.smallSize()).TextColor(k.muted).SingleLine().MinWidth(0)
+			ui.Column().Style(style.Grow(1), style.MinWidth(0)).Children(func() {
+				// TODO(mygo 1.0): .FontSize(k.size(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .FontWeight(k.titleWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Font(k.display) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Font(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(title).Style(style.FontSize(k.size(1.1)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.SingleLine(true), style.MinWidth(0))
+				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(line).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true), style.MinWidth(0))
 			})
-			s.miniVideoButton(c, 26, 15)
-			s.miniWindowButtons(c, 26, 15)
+			s.miniVideoButton(26, 15)
+			s.miniWindowButtons(26, 15)
 		})
-		bottom := ui.Column(c.Key("mini-video-bottom")).Absolute().Left(0).Bottom(0).Width(w).Padding(16, 8, miniSeekRoom+2).
-			AlignItems(ui.Center).PassThrough()
+		// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+		bottom := ui.Column().Key("mini-video-bottom").Style(style.Position(style.Absolute), style.Left(0), style.Bottom(0), style.Width(w), style.Align(style.Center)).Padding(16, 8, miniSeekRoom+2).
+			PassThrough(true)
 		bottom.Draw(func(p *ui.Painter, r ui.Rect) {
 			p.FillGradient(r, ui.LinearGradient{From: clear, To: shade, Angle: 180}, 0)
 		})
-		bottom.Children(func() { s.miniControls(c, w-16) })
+		bottom.Children(func() { s.miniControls(w - 16) })
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if ok && !s.st.Live {
-			ui.Box(c.Key("mini-seek-line")).Direction(ui.LeftToRight).Absolute().Fill().PassThrough().Children(func() { s.miniSeek(c, w) })
+			ui.Box().Key("mini-seek-line").Direction(ui.LeftToRight).Style(style.Position(style.Absolute), style.Width(style.Fill), style.Height(style.Fill)).PassThrough(true).Children(func() { s.miniSeek(w) })
 		}
 	})
 }

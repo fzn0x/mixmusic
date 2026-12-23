@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/player"
@@ -72,7 +73,11 @@ func wordsOf(t *testing.T, s *shell, tt *ui.Tester, size float32, text string, w
 	}
 	k := &s.lk
 	font := ui.Font{Family: k.body, Size: size, Weight: k.leadWeight()}
-	width := func(s string) float32 { w, _ := ui.ShapeText(s, font, 0).Size(); return w }
+	width := func(s string) float32 {
+		// TODO(mygo 1.0): ui.ShapeText takes style attributes in place of a ui.Font in 1.0: s.Of(s.Font(family), s.FontSize(size), s.FontWeight(weight), s.Italic(…), s.FontFeatures(…), s.LineHeight(…))
+		w, _ := ui.ShapeText(s, font, 0).Size()
+		return w
+	}
 	var out []ui.Rect
 	before := ""
 	for _, w := range words {
@@ -85,7 +90,7 @@ func wordsOf(t *testing.T, s *shell, tt *ui.Tester, size float32, text string, w
 }
 
 // inkIn counts the pixels of r close to c.
-func inkIn(img *image.RGBA, r ui.Rect, c ui.Color) int {
+func inkIn(img *image.RGBA, r ui.Rect, c style.Color) int {
 	n := 0
 	for y := int(r.Y); y < int(r.Y+r.H); y++ {
 		for x := int(r.X); x < int(r.X+r.W); x++ {

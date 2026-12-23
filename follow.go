@@ -9,6 +9,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -129,15 +130,15 @@ func (s *shell) followItem(m *ui.Menu, a media.Artist) {
 	if !on {
 		label = locales.FollowUnfollow()
 	}
-	if m.Item(label).Disabled(s.keeping["artist:"+a.ID]).Chosen() {
+	m.Item(label).Disabled(s.keeping["artist:"+a.ID]).OnClick(func() {
 		s.followArtist(a, on)
-	}
+	})
 }
 
 // artistLibrary is Library › Artists: the new releases of the artists the
 // user follows, then the artists they follow in MixMusic, then those they
 // follow on each service they signed in to, past those of MixMusic.
-func (s *shell) artistLibrary(c *ui.Context) {
+func (s *shell) artistLibrary() {
 	k := &s.lk
 	col := s.svc.Collection
 	accounts := s.accounts()
@@ -149,29 +150,39 @@ func (s *shell) artistLibrary(c *ui.Context) {
 		services = append(services, serviceArtists{"youtube", locales.FollowedOnYouTube(), s.youtubeArtists()})
 	}
 	here := pinnedFirst(s, col.FollowedArtists(), func(a media.Artist) string { return a.ID }, false)
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if len(here) == 0 && len(services) == 0 {
-		ui.Text(c, k.words(locales.FollowNothing())).FontSize(k.bigSize()).FontWeight(k.displayWeight()).Font(k.display).TextColor(k.accent)
-		ui.Text(c, locales.FollowIntro()).
-			FontSize(k.subtitleSize()).FontWeight(k.leadWeight()).MaxWidth(640).Margin(0, 0, 48)
+		// TODO(mygo 1.0): .FontSize(k.bigSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .FontWeight(k.displayWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Font(k.display) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Font(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(k.words(locales.FollowNothing())).Style(style.FontSize(k.bigSize()), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display), style.TextColor(k.accent))
+		// TODO(mygo 1.0): .FontSize(k.subtitleSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Text(locales.FollowIntro()).
+			Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.MaxWidth(640)).Margin(0, 0, 48)
 		return
 	}
-	s.releasesShelf(c, "library-releases", "")
+	s.releasesShelf("library-releases", "")
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if len(here) > 0 {
-		s.sectionTitle(c, locales.FollowedInMixMusic())
-		ui.Column(c).Margin(0, 0, 48).Children(func() {
-			s.tileWrap(c, func() {
+		s.sectionTitle(locales.FollowedInMixMusic())
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Column().Margin(0, 0, 48).Children(func() {
+			s.tileWrap(func() {
 				for i, a := range here {
-					s.artistTile(c, "followed-"+count(i), a)
+					s.artistTile("followed-"+count(i), a)
 				}
 			})
 		})
 	}
 	shown := len(here)
 	for _, sv := range services {
-		shown += s.serviceArtistShelf(c, sv)
+		shown += s.serviceArtistShelf(sv)
 	}
 	if shown == 0 && !slices.ContainsFunc(services, func(sv serviceArtists) bool { return !sv.artists.done }) {
-		s.emptyLine(c, locales.FollowEmpty())
+		s.emptyLine(locales.FollowEmpty())
 	}
 }
 
@@ -186,14 +197,14 @@ type serviceArtists struct {
 // past those followed in MixMusic, which show above. A list that came in
 // part shows what came, and says how much, with Try again. It returns how
 // many it shows.
-func (s *shell) serviceArtistShelf(c *ui.Context, sv serviceArtists) int {
+func (s *shell) serviceArtistShelf(sv serviceArtists) int {
 	switch l := sv.artists; {
 	case l.waiting():
-		s.loading(c)
+		s.loading()
 		return 0
 	case l.err != nil:
-		if !s.shortListLine(c, sv.key+"-followed", "artists", media.Source(sv.key), l.err, func() { s.refetch(sv.key + ":artists") }) {
-			s.problem(c, l.err, func() { s.forget(sv.key + ":artists") })
+		if !s.shortListLine(sv.key+"-followed", "artists", media.Source(sv.key), l.err, func() { s.refetch(sv.key + ":artists") }) {
+			s.problem(l.err, func() { s.forget(sv.key + ":artists") })
 			return 0
 		}
 	}
@@ -205,14 +216,14 @@ func (s *shell) serviceArtistShelf(c *ui.Context, sv serviceArtists) int {
 	}
 	shown = pinnedFirst(s, shown, func(a media.Artist) string { return a.ID }, false)
 	if len(shown) > 0 {
-		s.shelf(c, sv.key+"-followed", sv.title, func() {
-			s.nearShelfTiles(c, sv.key+"-followed", len(shown), func(i int) {
-				s.artistTile(c, sv.key+"-followed-"+count(i), shown[i])
+		s.shelf(sv.key+"-followed", sv.title, func() {
+			s.nearShelfTiles(sv.key+"-followed", len(shown), func(i int) {
+				s.artistTile(sv.key+"-followed-"+count(i), shown[i])
 			})
 		})
 	}
 	if sv.artists.growing() {
-		s.moreComing(c, sv.key+"-followed")
+		s.moreComing(sv.key + "-followed")
 	}
 	return len(shown)
 }

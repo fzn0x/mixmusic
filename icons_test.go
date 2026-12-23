@@ -3,6 +3,7 @@ package main
 import (
 	"testing"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -12,9 +13,9 @@ import (
 // (#40).
 func TestSettingsIconIsCentred(t *testing.T) {
 	const n = 48
-	img := ui.Render(func(c *ui.Context) {
-		ui.Box(c).Size(n, n).Background(ui.RGB(0, 0, 0)).Children(func() {
-			ui.Icon(c, icon("settings")).FontSize(n).TextColor(ui.RGB(255, 255, 255))
+	img := ui.Render(func() {
+		ui.Box().Style(s.Width(n), s.Height(n), s.Background(s.RGB(0, 0, 0))).Children(func() {
+			ui.Icon(icon("settings")).Style(s.FontSize(n), s.TextColor(s.RGB(255, 255, 255)))
 		})
 	}, n, n, 1)
 	off := 0

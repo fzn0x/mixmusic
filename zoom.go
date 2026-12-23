@@ -10,6 +10,7 @@ import (
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/i18n"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -61,7 +62,9 @@ func percent(z float64) string {
 // applyZoom zooms the main window by the zoom chosen, as far as it has
 // room for, and shows the toast of a change. It runs first in the frame,
 // which then builds at the new size.
-func (s *shell) applyZoom(c *ui.Context) {
+func (s *shell) applyZoom() {
+	c := ui.Current()
+	// TODO(mygo 1.0): c.Size() returns a ui.Reader[ui.Size] (.Get().Width, .Get().Height) in 1.0: read it with Get in a binding to follow it
 	w, h := c.Size()
 	z := c.Zoom()
 	if z <= 0 {
@@ -125,6 +128,7 @@ func (s *shell) setZoom(z float64) {
 	}
 	s.save()
 	if s.win != nil {
+		// TODO(mygo 1.0): w.Invalidate() only repaints in 1.0, and runs no view again: keep what the view shows in signals, and set them (from a goroutine, in c.Post or w.Update)
 		s.win.Invalidate()
 	}
 }
@@ -202,7 +206,7 @@ func init() { addSettings(colorTypeRows, 30, (*shell).zoomRow) }
 
 // zoomRow is the setting of the zoom, in Settings › Appearance. Its keys
 // show where the window shows keys (showsKeys).
-func (s *shell) zoomRow(c *ui.Context) {
+func (s *shell) zoomRow() {
 	description := locales.MenuZoomDescription()
 	if keys := s.zoomKeys(); keys != "" && s.showsKeys() {
 		description += " " + keys
@@ -210,7 +214,7 @@ func (s *shell) zoomRow(c *ui.Context) {
 	if limit := s.zoomLimit(); limit != "" {
 		description += " " + limit
 	}
-	s.row(c, locales.MenuZoomLabel(), description, func() {
+	s.row(locales.MenuZoomLabel(), description, func() {
 		labels := make([]string, len(settings.ZoomSteps))
 		chosen := ""
 		for i, z := range settings.ZoomSteps {
@@ -219,7 +223,9 @@ func (s *shell) zoomRow(c *ui.Context) {
 				chosen = labels[i]
 			}
 		}
-		if s.selectOf(c.Key("zoom"), &chosen, labels).Width(120).Label(locales.MenuZoomLabel()).Changed() {
+		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.selectOf(&chosen, labels).Style(style.Width(120)).Label(locales.MenuZoomLabel()).Changed() {
 			for i, l := range labels {
 				if l == chosen {
 					s.setZoom(settings.ZoomSteps[i])

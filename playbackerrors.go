@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/player"
@@ -37,7 +38,7 @@ const failureToastTime = 8 * time.Second
 // through, it offers the proxy's settings (#660). Of a track the user's account may play once, as one
 // YouTube asks to sign in to play while Play audio as your account is
 // off (#644), it offers Play as your account, which plays it so.
-func (s *shell) failureToast(c *ui.Context, n player.Notice) { c.AddToast(s.failureToastOf(n)) }
+func (s *shell) failureToast(n player.Notice) { c := ui.Current(); c.AddToast(s.failureToastOf(n)) }
 
 // failureToastOf is the toast of the failure the notice n tells of.
 func (s *shell) failureToastOf(n player.Notice) ui.Toast {
@@ -60,7 +61,7 @@ func (s *shell) showFailure(id int) { s.failure = failureView{open: true, id: id
 
 // failureDialog shows the details of the failure the window shows, over
 // it, with Copy, which has the focus as it opens.
-func (s *shell) failureDialog(c *ui.Context) {
+func (s *shell) failureDialog() {
 	if !s.failure.open {
 		return
 	}
@@ -69,12 +70,13 @@ func (s *shell) failureDialog(c *ui.Context) {
 		s.failure.open = false
 		return
 	}
-	s.dialog(c, &s.failure.open, dialogOptions{key: "failure", title: locales.FailureTitle(), width: 560}, func() {
-		s.failureDetails(c, f).AutoFocus()
+	s.dialog(&s.failure.open, dialogOptions{key: "failure", title: locales.FailureTitle(), width: 560}, func() {
+		s.failureDetails(f).AutoFocus()
 	}, func() {
-		if s.dialogButton(c, "failure-close", locales.FailureClose(), false).Clicked() {
+		// TODO(mygo 1.0): this handler changes s.failure.open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		s.dialogButton("failure-close", locales.FailureClose(), false).OnClick(func() {
 			s.failure.open = false
-		}
+		})
 	})
 }
 
@@ -83,45 +85,64 @@ func (s *shell) failureDialog(c *ui.Context) {
 // and why each try failed, and Copy, which puts them on the clipboard as
 // text for an issue, and which it returns. It shows them wherever it's
 // built, as in the dialog of the toast's Details.
-func (s *shell) failureDetails(c *ui.Context, f player.Failure) ui.Element {
+func (s *shell) failureDetails(f player.Failure) ui.Element {
+	c := ui.Current()
 	k := &s.lk
 	pr := s.privacy()
 	var copied ui.Element
-	ui.Column(c.Key("failure-view-" + strconv.Itoa(f.ID))).Gap(16).MaxWidth(720).Children(func() {
-		ui.Column(c).Gap(4).Children(func() {
-			ui.Text(c, pr.clean(failureTrackSaid(f.Track))).FontSize(k.bodySize()).FontWeight(k.leadWeight()).Selectable()
-			ui.Text(c, locales.FailureFromWhen(sentenceStart(failureFromSaid(f.Track, pr)), failureWhen(f.At, c.Now()))).
-				FontSize(k.smallSize()).TextColor(k.muted).Selectable()
+	ui.Column().Key("failure-view-"+strconv.Itoa(f.ID)).Style(style.Gap(16), style.MaxWidth(720)).Children(func() {
+		ui.Column().Style(style.Gap(4)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(pr.clean(failureTrackSaid(f.Track))).Style(style.FontSize(k.bodySize()), style.FontWeight(style.Weight(k.leadWeight()))).Selectable()
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.FailureFromWhen(sentenceStart(failureFromSaid(f.Track, pr)), failureWhen(f.At, c.Now()))).
+				Style(style.FontSize(k.smallSize()), style.TextColor(k.muted)).Selectable()
 			if r := f.Recording; r.ID != "" {
-				ui.Text(c, failurePlayedAsSaid(r, pr)).
-					FontSize(k.smallSize()).TextColor(k.muted).Selectable()
+				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(failurePlayedAsSaid(r, pr)).
+					Style(style.FontSize(k.smallSize()), style.TextColor(k.muted)).Selectable()
 			}
 		})
-		ui.Column(c).Gap(6).Children(func() {
-			ui.Text(c, locales.FailureTried()).FontSize(k.smallSize()).FontWeight(k.leadWeight())
+		ui.Column().Style(style.Gap(6)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.FailureTried()).Style(style.FontSize(k.smallSize()), style.FontWeight(style.Weight(k.leadWeight())))
 			for i, st := range f.Steps {
-				ui.Text(c, locales.FailureStepNumbered(i+1, failureStepSaid(st, pr))).FontSize(k.smallSize()).Selectable()
+				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(locales.FailureStepNumbered(i+1, failureStepSaid(st, pr))).Style(style.FontSize(k.smallSize())).Selectable()
 			}
 			if f.Stopped {
-				ui.Text(c, locales.FailureStopped()).FontSize(k.smallSize()).TextColor(k.muted)
+				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(locales.FailureStopped()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			}
 		})
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if isBotFailure(f) {
-			ui.Column(c).Gap(6).Children(func() {
-				ui.Text(c, locales.FailureBotTryTitle()).FontSize(k.smallSize()).FontWeight(k.leadWeight())
+			ui.Column().Style(style.Gap(6)).Children(func() {
+				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(locales.FailureBotTryTitle()).Style(style.FontSize(k.smallSize()), style.FontWeight(style.Weight(k.leadWeight())))
 				for _, tip := range botTips(f) {
-					ui.Row(c).Gap(6).AlignItems(ui.Start).Children(func() {
-						ui.Text(c, "•").FontSize(k.smallSize()).TextColor(k.muted)
-						ui.Text(c, tip).FontSize(k.smallSize()).Grow(1).MinWidth(0).Selectable()
+					ui.Row().Style(style.Gap(6), style.Align(style.Start)).Children(func() {
+						// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text("•").Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+						// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(tip).Style(style.FontSize(k.smallSize()), style.Grow(1), style.MinWidth(0)).Selectable()
 					})
 				}
 			})
 		}
-		copied = s.button(c, "failure-copy-"+strconv.Itoa(f.ID), locales.OverlayCopy(), false).Label(locales.FailureCopyLabel())
-		if copied.Clicked() {
+		copied = s.button("failure-copy-"+strconv.Itoa(f.ID), locales.OverlayCopy(), false).Label(locales.FailureCopyLabel())
+		// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		copied.OnClick(func() {
 			copyText(failureReport(f, s.svc.System.Info(), pr))
 			s.notes = append(s.notes, notice(locales.FailureCopied()))
-		}
+		})
 	})
 	return copied
 }
@@ -180,11 +201,12 @@ func init() { addSettings("about", 25, (*shell).playbackErrorSettings) }
 // playbackErrorSettings list the tracks that couldn't play since MixMusic
 // started, the latest first, each with its details: Settings › About ›
 // Recent playback errors.
-func (s *shell) playbackErrorSettings(c *ui.Context) {
+func (s *shell) playbackErrorSettings() {
+	c := ui.Current()
 	failures := s.p.Failures()
-	s.group(c, locales.PlaybackErrorsGroup(), func() {
+	s.group(locales.PlaybackErrorsGroup(), func() {
 		if len(failures) == 0 {
-			s.hint(c, locales.PlaybackErrorsNone())
+			s.hint(locales.PlaybackErrorsNone())
 			return
 		}
 		pr := s.privacy()
@@ -194,10 +216,10 @@ func (s *shell) playbackErrorSettings(c *ui.Context) {
 			if n := len(f.Steps); n > 0 {
 				line += " · " + pr.clean(failureWhy(f.Steps[n-1]))
 			}
-			s.row(c, title, line, func() {
-				if s.button(c, "failure-details-"+strconv.Itoa(f.ID), locales.PlaybackErrorsDetails(), false).Label(locales.PlaybackErrorsDetailsOf(title)).Clicked() {
+			s.row(title, line, func() {
+				s.button("failure-details-"+strconv.Itoa(f.ID), locales.PlaybackErrorsDetails(), false).Label(locales.PlaybackErrorsDetailsOf(title)).OnClick(func() {
 					s.showFailure(f.ID)
-				}
+				})
 			}, "playback errors failed couldn't play details copy report")
 		}
 	})

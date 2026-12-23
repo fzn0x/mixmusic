@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/library"
@@ -47,48 +48,56 @@ func (s *shell) changeCoverItem(m *ui.Menu, p media.Playlist) {
 	if p.Source != media.SourceLocal {
 		return
 	}
-	if m.Item(locales.MixCoverChange()).Chosen() {
+	// TODO(mygo 1.0): this handler changes s.covering, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+	m.Item(locales.MixCoverChange()).OnClick(func() {
 		s.covering = mixCovering{open: true, id: p.ID, title: p.Title, chosen: chosenCover(p.Artwork)}
-	}
+	})
 }
 
 // coverDialog changes the cover of the mix s.covering names: to an image
 // file the system's dialog opens, to the cover of one of its tracks, or
 // back to its tracks' covers.
-func (s *shell) coverDialog(c *ui.Context) {
+func (s *shell) coverDialog() {
 	k := &s.lk
 	cv := s.covering
 	key := "playlist:" + cv.id
-	s.dialog(c, &s.covering.open, dialogOptions{key: "mix-cover", title: locales.MixCoverTitle(), width: 560}, func() {
-		ui.Text(c, locales.MixCoverIntro(cv.title)).FontSize(k.bodySize()).TextColor(k.muted)
+	s.dialog(&s.covering.open, dialogOptions{key: "mix-cover", title: locales.MixCoverTitle(), width: 560}, func() {
+		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.MixCoverIntro(cv.title)).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
 		res := fetch(s, key, func(ctx context.Context) (media.Playlist, error) { return s.svc.Catalog.PlaylistStart(ctx, cv.id) })
 		covers := songCovers(res.value.Tracks)
 		if len(covers) == 0 {
 			return
 		}
-		ui.Row(c).Wrap().Gap(8).Margin(16, 0, 0).Children(func() {
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Row().Style(style.Wrap(true), style.Gap(8)).Margin(16, 0, 0).Children(func() {
 			for i, t := range covers {
-				b := s.buttonBase(c.Key("mix-cover-" + count(i))).Radius(k.radiusSm).Label(locales.MixCoverUse(t.Title)).
-					Cursor(ui.CursorPointer)
-				if b.Clicked() {
+				// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+				// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := s.buttonBase().Style(style.Radius(k.radiusSm), style.Cursor(style.CursorPointer)).Label(locales.MixCoverUse(t.Title))
+
+				// TODO(mygo 1.0): this handler changes s.covering.open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+				b.OnClick(func() {
 					s.covering.open = false
 					s.coverOfTrack(cv, t)
-				}
-				b.Children(func() { s.cover(c, "mix-cover-art-"+count(i), t.Artwork, 72, false) })
+				})
+				b.Children(func() { s.cover("mix-cover-art-"+count(i), t.Artwork, 72, false) })
 			}
 		})
 	}, func() {
-		if cv.chosen && s.dialogButton(c, "mix-cover-songs", locales.MixCoverSongs(), false).Clicked() {
+		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+		if cv.chosen && s.dialogButton("mix-cover-songs", locales.MixCoverSongs(), false).Clicked() {
 			s.covering.open = false
 			s.useSongsCovers(cv)
 		}
-		if s.dialogButton(c, "mix-cover-cancel", locales.MixCoverCancel(), false).Clicked() {
+		s.dialogButton("mix-cover-cancel", locales.MixCoverCancel(), false).OnClick(func() {
 			s.covering.open = false
-		}
-		if s.dialogButton(c, "mix-cover-file", locales.MixCoverChooseImage(), true).Clicked() {
+		})
+		s.dialogButton("mix-cover-file", locales.MixCoverChooseImage(), true).OnClick(func() {
 			s.covering.open = false
 			s.coverOfFile(cv)
-		}
+		})
 	})
 }
 

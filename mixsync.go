@@ -17,6 +17,7 @@ import (
 	"log"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -154,14 +155,15 @@ func (s *shell) withMixSync(menu func(m *ui.Menu), p media.Playlist, tracks []me
 		menu(m)
 		m.Separator()
 		if !linked {
-			if m.Item(locales.MixSyncLinkItem()).Disabled(s.keeping[mixLinkKey(p.ID)]).Chosen() {
+			m.Item(locales.MixSyncLinkItem()).Disabled(s.keeping[mixLinkKey(p.ID)]).OnClick(func() {
 				s.linkMix(p, tracks, p.Title, media.Private, false)
-			}
+			})
 			return
 		}
-		if m.Item(locales.LibraryOpenOn(sourceName(media.SourceYouTube))).Chosen() {
+		m.Item(locales.LibraryOpenOn(sourceName(media.SourceYouTube))).OnClick(func() {
 			s.openExternal(link.URL)
-		}
+		})
+		// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … }) (left as it is: the if has an init, an else, or leaves the function)
 		if m.Item(locales.MixSyncStopItem()).Chosen() {
 			if err := unlinkOnYouTube(s, p.ID); err != nil {
 				s.notes = append(s.notes, noticeOf(err))
@@ -221,27 +223,31 @@ func (s *shell) bringingBack(key, id string, get func(ctx context.Context) (medi
 // a mix kept in step, it asks whether to delete its playlist on YouTube
 // Music too, with a check box, off at first: also deletes it then, once
 // the mix is gone, and does nothing otherwise.
-func (s *shell) confirmMixDelete(c *ui.Context) (chosen bool, also func()) {
+func (s *shell) confirmMixDelete() (chosen bool, also func()) {
 	also = func() {}
 	link, linked := mixLinkOf(s, s.deleteID)
 	if !linked {
-		return s.confirm(c, "delete-mix", &s.deleting, locales.CollectionDeleteMix(), locales.CollectionDeleteMixQuestion(s.deleteTitle), locales.LibraryDelete()), also
+		return s.confirm("delete-mix", &s.deleting, locales.CollectionDeleteMix(), locales.CollectionDeleteMixQuestion(s.deleteTitle), locales.LibraryDelete()), also
 	}
 	v := &s.mixSync
 	if v.deleteFor != s.deleteID {
 		v.deleteFor, v.deleteToo = s.deleteID, false
 	}
 	message := locales.CollectionDeleteMixQuestion(s.deleteTitle)
-	s.dialog(c, &s.deleting, dialogOptions{key: "delete-mix", title: locales.CollectionDeleteMix(), width: 480, alert: true, message: message}, func() {
-		ui.Text(c, message).FontSize(s.lk.bodySize())
-		s.pointerKeys(ui.Checkbox(c.Key("delete-mix-playlist"), &v.deleteToo, locales.MixSyncDeleteToo()))
+	s.dialog(&s.deleting, dialogOptions{key: "delete-mix", title: locales.CollectionDeleteMix(), width: 480, alert: true, message: message}, func() {
+		// TODO(mygo 1.0): .FontSize(s.lk.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(message).Style(style.FontSize(s.lk.bodySize()))
+		// TODO(mygo 1.0): ui.Checkbox takes a signal in 1.0, not a pointer: keep v.deleteToo in a *ui.Signal and pass it
+		s.pointerKeys(ui.Checkbox(&v.deleteToo, locales.MixSyncDeleteToo()).Key("delete-mix-playlist"))
 	}, func() {
-		if s.dialogButton(c, "delete-mix-cancel", locales.ShortcutsCancel(), false).Clicked() {
+		// TODO(mygo 1.0): this handler changes s.deleting, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		s.dialogButton("delete-mix-cancel", locales.ShortcutsCancel(), false).OnClick(func() {
 			s.deleting = false
-		}
-		if s.dialogButton(c, "delete-mix-ok", locales.LibraryDelete(), true).AutoFocus().Clicked() {
+		})
+		// TODO(mygo 1.0): this handler changes chosen, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		s.dialogButton("delete-mix-ok", locales.LibraryDelete(), true).AutoFocus().OnClick(func() {
 			s.deleting, chosen = false, true
-		}
+		})
 	})
 	if !s.deleting {
 		v.deleteFor = ""

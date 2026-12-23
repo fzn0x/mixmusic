@@ -15,6 +15,7 @@ import (
 
 // hideSuggestionItem is the menu item that hides t from suggestions.
 func (s *shell) hideSuggestionItem(m *ui.Menu, t media.Track) {
+	// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
 	if !m.Item(locales.PanelHideSuggestion()).Chosen() || !s.svc.Collection.HideSuggestion(t) {
 		return
 	}

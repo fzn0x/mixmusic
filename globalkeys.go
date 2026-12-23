@@ -7,6 +7,7 @@ import (
 	"runtime"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -82,21 +83,21 @@ func globalCommandTitle(gc app.GlobalCommand) string {
 // globalShortcutSettings list the commands that global shortcuts run, and
 // their keys, which the user records as the window's shortcuts. A phone
 // gives an app none (#885), so it lists none.
-func (s *shell) globalShortcutSettings(c *ui.Context) {
+func (s *shell) globalShortcutSettings() {
 	if onPhone {
 		return
 	}
-	s.group(c, locales.GlobalKeysGroup(), func() {
-		s.hint(c, globalHint(runtime.GOOS))
+	s.group(locales.GlobalKeysGroup(), func() {
+		s.hint(globalHint(runtime.GOOS))
 		for _, gc := range app.GlobalCommands {
-			s.globalShortcutRow(c, gc)
+			s.globalShortcutRow(gc)
 		}
 	})
 }
 
 // globalShortcutRow is a command's global shortcut: its keys, and why
 // they didn't register, with try again.
-func (s *shell) globalShortcutRow(c *ui.Context, gc app.GlobalCommand) {
+func (s *shell) globalShortcutRow(gc app.GlobalCommand) {
 	keys := s.set.GlobalShortcuts[gc.ID]
 	recording := s.recording == globalRecording+gc.ID
 	problem := ""
@@ -112,23 +113,29 @@ func (s *shell) globalShortcutRow(c *ui.Context, gc app.GlobalCommand) {
 	if !s.findable(globalCommandTitle(gc), problem, words...) {
 		return
 	}
-	s.show(c, func() { s.globalShortcutRowOf(c, gc, keys, problem, recording) })
+	s.show(func() { s.globalShortcutRowOf(gc, keys, problem, recording) })
 }
 
 // globalShortcutRowOf builds the row of a command's global shortcut.
-func (s *shell) globalShortcutRowOf(c *ui.Context, gc app.GlobalCommand, keys, problem string, recording bool) {
+func (s *shell) globalShortcutRowOf(gc app.GlobalCommand, keys, problem string, recording bool) {
+	c := ui.Current()
 	k := &s.lk
-	s.settingRow(c, func(text ui.Element) {
+	s.settingRow(func(text ui.Element) {
 		text.Children(func() {
-			ui.Text(c, globalCommandTitle(gc)).FontSize(k.bodySize())
+			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(globalCommandTitle(gc)).Style(style.FontSize(k.bodySize()))
 			switch {
 			case recording:
 				// Keys in use elsewhere never reach the window.
-				ui.Text(c, locales.GlobalKeysInUse()).FontSize(k.smallSize()).TextColor(k.muted)
+				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(locales.GlobalKeysInUse()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			case problem != "":
-				ui.Row(c).Wrap().Gap(12).AlignItems(ui.Center).Children(func() {
-					ui.Text(c, problem).FontSize(k.smallSize()).TextColor(k.danger).MinWidth(0)
-					if s.link(c, "global-retry-"+gc.ID, locales.EpisodeTryAgain()) {
+				ui.Row().Style(style.Wrap(true), style.Gap(12), style.Align(style.Center)).Children(func() {
+					// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .TextColor(k.danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(problem).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.MinWidth(0))
+					if s.link("global-retry-"+gc.ID, locales.EpisodeTryAgain()) {
 						s.svc.Preferences.RetryGlobalShortcuts()
 					}
 				})
@@ -142,26 +149,31 @@ func (s *shell) globalShortcutRowOf(c *ui.Context, gc app.GlobalCommand, keys, p
 		case label == "":
 			label, action, edit = locales.ShortcutsNone(), locales.ShortcutsSet(), "set"
 		}
-		ui.Text(c, label).FontSize(k.smallSize()).TextColor(ink).MinWidth(120).TextAlign(ui.End).AlignSelf(ui.Center)
-		b := s.button(c, "global-edit-"+gc.ID, action, false).Label(locales.GlobalKeysEditLabel(edit, globalCommandTitle(gc)))
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(label).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.MinWidth(120), style.TextAlign(style.End), style.AlignSelf(style.Center))
+		b := s.button("global-edit-"+gc.ID, action, false).Label(locales.GlobalKeysEditLabel(edit, globalCommandTitle(gc)))
 		if recording {
 			// The keys pressed name the shortcut, until the button
 			// loses the focus, as the window does.
+			// TODO(mygo 1.0): HandleInput is gone: use OnPointer, OnPointerMove, OnKey, OnScroll and OnTouch
 			b.HandleInput(func(ev ui.InputEvent) bool { return s.recordGlobalKey(gc, ev) })
 			if !b.Focused() && s.recordingFocused {
 				s.recording = ""
 			}
 			s.recordingFocused = b.Focused()
 		}
-		if b.Clicked() {
+		// TODO(mygo 1.0): this handler changes s.recording, s.recordingFocused, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		b.OnClick(func() {
 			s.recording, s.recordingFocused = "", false
 			if !recording {
 				s.recording = globalRecording + gc.ID
 				c.Announce(locales.GlobalKeysAnnounce(globalCommandTitle(gc)))
 			}
-		}
+		})
+		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 		if keys != "" && !recording &&
-			s.button(c, "global-remove-"+gc.ID, locales.ComputerSettingsRemove(), false).Label(locales.GlobalKeysRemoveLabel(globalCommandTitle(gc))).Clicked() {
+			s.button("global-remove-"+gc.ID, locales.ComputerSettingsRemove(), false).Label(locales.GlobalKeysRemoveLabel(globalCommandTitle(gc))).Clicked() {
 			s.setGlobalShortcut(gc, "")
 		}
 	})

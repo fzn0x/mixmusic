@@ -23,9 +23,11 @@ func init() { addSettings(downloadRows, 40, (*shell).deletePlayedRow) }
 // deletePlayedRow is the switch Delete once played: a downloaded episode
 // goes once it counts as played. Turned on, it removes those played
 // already.
-func (s *shell) deletePlayedRow(c *ui.Context) {
-	s.row(c, locales.DownloadDeletePlayedTitle(), deviceWords(locales.DownloadDeletePlayedDesc, locales.DownloadDeletePlayedDescDevice), func() {
-		if s.switchOf(c.Key("download-delete-played"), &s.set.DeletePlayedEpisodes).Label(locales.DownloadDeletePlayedTitle()).Changed() {
+func (s *shell) deletePlayedRow() {
+	s.row(locales.DownloadDeletePlayedTitle(), deviceWords(locales.DownloadDeletePlayedDesc, locales.DownloadDeletePlayedDescDevice), func() {
+		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.switchOf(&s.set.DeletePlayedEpisodes).Label(locales.DownloadDeletePlayedTitle()).Changed() {
 			s.save()
 			if s.set.DeletePlayedEpisodes {
 				s.svc.Downloads.RemovePlayed()
@@ -57,15 +59,16 @@ func (s *shell) downloadedEpisodes() []media.Track {
 // downloadedEpisodesSection lists the episodes downloaded, under their
 // title, while there are any, with the tools of a list of episodes: a
 // search, and the sort by the day released, the title or the length.
-func (s *shell) downloadedEpisodesSection(c *ui.Context) {
+func (s *shell) downloadedEpisodesSection() {
 	episodes := s.downloadedEpisodes()
 	if len(episodes) == 0 {
 		return
 	}
-	s.sectionTitle(c, locales.DownloadsPodcastsTitle())
-	view := s.trackToolsWith(c, "downloaded-episodes", "list", episodes, trackToolsOptions{episodes: true, reverse: true})
-	ui.Column(c).Margin(0, 0, 48).Children(func() {
-		s.episodeList(c, "downloaded-episodes-list", view.tracks, episodeListOptions{show: true, empty: locales.DownloadsNoMatch(s.searching("downloaded-episodes"))})
+	s.sectionTitle(locales.DownloadsPodcastsTitle())
+	view := s.trackToolsWith("downloaded-episodes", "list", episodes, trackToolsOptions{episodes: true, reverse: true})
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Column().Margin(0, 0, 48).Children(func() {
+		s.episodeList("downloaded-episodes-list", view.tracks, episodeListOptions{show: true, empty: locales.DownloadsNoMatch(s.searching("downloaded-episodes"))})
 	})
 }
 
@@ -109,8 +112,8 @@ func (s *shell) withEpisodeDownloads(menu func(m *ui.Menu), episodes []media.Tra
 			return
 		}
 		m.Separator()
-		if m.Item(locales.PodcastsDownloadEpisodes(n)).Chosen() {
+		m.Item(locales.PodcastsDownloadEpisodes(n)).OnClick(func() {
 			s.downloadEpisodes(episodes)
-		}
+		})
 	}
 }

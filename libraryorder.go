@@ -19,6 +19,7 @@ import (
 	"sync"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/library"
@@ -98,9 +99,9 @@ func (s *shell) pinItem(m *ui.Menu, mark library.Mark) {
 	if on {
 		label = locales.LibraryPinToTop()
 	}
-	if m.Item(label).Chosen() {
+	m.Item(label).OnClick(func() {
 		s.setPinned(mark, on)
-	}
+	})
 }
 
 // withPin is the menu of a page, base, with the item that pins its
@@ -125,9 +126,9 @@ func (s *shell) setPinned(mark library.Mark, on bool) {
 // service's library that hides it from MixMusic's: nothing changes on the
 // service.
 func (s *shell) hideItem(m *ui.Menu, mark library.Mark) {
-	if m.Item(locales.LibraryHideFromLibrary()).Chosen() {
+	m.Item(locales.LibraryHideFromLibrary()).OnClick(func() {
 		s.setHidden(mark, true)
-	}
+	})
 }
 
 // setHidden hides mark's item from the library, or shows it again.
@@ -142,8 +143,9 @@ func (s *shell) setHidden(mark library.Mark, on bool) {
 }
 
 // pinMark is the mark beside the title of what is pinned.
-func (s *shell) pinMark(c *ui.Context) {
-	ui.Icon(c, icon("pin")).FontSize(13).TextColor(s.lk.accent).Shrink(0)
+func (s *shell) pinMark() {
+	// TODO(mygo 1.0): .TextColor(s.lk.accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Icon(icon("pin")).Style(style.FontSize(13), style.TextColor(s.lk.accent), style.NoShrink(true))
 }
 
 // pinMenuIcon is the pin mark of the items of menus, made once.
@@ -162,22 +164,29 @@ var pinMenuIcon = sync.OnceValue(func() ui.MenuIcon {
 func (s *shell) orderable(el ui.Element, list, key string, keys []string, tiles bool, can func(from, onto string) bool, move func(from, onto string)) {
 	i := slices.Index(keys, key)
 	el.Drag(orderDrag{list, key})
+	// TODO(mygo 1.0): Dragging() is gone: use .OnDragging(func(bool) { … })
 	if el.Dragging() {
-		el.Opacity(0.4)
+		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+		el.Style(ui.LiveOpacity(0.4))
 	}
+	// TODO(mygo 1.0): ui.DragOver is gone: use el.OnDragOver(func(v T, over bool) { … })
 	if d, over := ui.DragOver[orderDrag](el); over && d.list == list && d.key != key && can(d.key, key) {
 		// The accent's line shows where it goes: before, from after, and
 		// after, from before.
 		before := slices.Index(keys, d.key) > i
 		switch {
 		case tiles:
+			// TODO(mygo 1.0): .InsetShadow is an attribute now: put s.Shadow(s.BoxShadow{X, Y, Blur, Spread, Color, Inset: true}) in the element's Style, given a signal or a function of the state; an element's shadows, outer and inset, are one s.Shadow(first, more…), in their order
 			el.InsetShadow(0, 0, 0, 3, s.lk.accent)
 		case before:
+			// TODO(mygo 1.0): .InsetShadow is an attribute now: put s.Shadow(s.BoxShadow{X, Y, Blur, Spread, Color, Inset: true}) in the element's Style, given a signal or a function of the state; an element's shadows, outer and inset, are one s.Shadow(first, more…), in their order
 			el.InsetShadow(0, 2, 0, 0, s.lk.accent)
 		default:
+			// TODO(mygo 1.0): .InsetShadow is an attribute now: put s.Shadow(s.BoxShadow{X, Y, Blur, Spread, Color, Inset: true}) in the element's Style, given a signal or a function of the state; an element's shadows, outer and inset, are one s.Shadow(first, more…), in their order
 			el.InsetShadow(0, -2, 0, 0, s.lk.accent)
 		}
 	}
+	// TODO(mygo 1.0): ui.Drop is gone: use el.OnDrop(func(v T, at ui.Point) { … })
 	if d, ok := ui.Drop[orderDrag](el); ok && d.list == list && d.key != key && can(d.key, key) {
 		move(d.key, key)
 	}
@@ -197,6 +206,8 @@ func (s *shell) orderable(el ui.Element, list, key string, keys []string, tiles 
 	}
 	if s.order.focus == list+" "+key {
 		s.order.focus = ""
+		// TODO(mygo 1.0): .ScrollIntoView takes ui.ScrollIntoViewOptions{Align: …} in 1.0 (zero: as little as shows it) and returns nothing
+		// TODO(mygo 1.0): .Focus() gives the focus once and returns nothing in 1.0 (called every frame, it kept it): in a view, .AutoFocus(); from a handler, el.Focus()
 		el.Focus().ScrollIntoView()
 	}
 }
@@ -230,38 +241,53 @@ func wayLabel(sort string, descending bool) string {
 // under key, with placeholder and label; the choice of labels of sorts
 // sets *sort, and its way *descending, which save keeps; shown of total
 // match a search.
-func (s *shell) sortTools(c *ui.Context, key, placeholder, label string, query *string, sorts, labels []string, sort *string, descending *bool, shown, total int) {
+func (s *shell) sortTools(key, placeholder, label string, query *string, sorts, labels []string, sort *string, descending *bool, shown, total int) {
 	k := &s.lk
-	ui.Row(c.Key(key+"-tools")).Gap(12).Wrap().AlignItems(ui.Center).Margin(0, 0, 24).Children(func() {
-		s.filterBox(c, key+"-search", placeholder, label, query, false, func() { *query = "" })
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Row().Key(key+"-tools").Style(style.Gap(12), style.Wrap(true), style.Align(style.Center)).Margin(0, 0, 24).Children(func() {
+		s.filterBox(key+"-search", placeholder, label, query, false, func() { *query = "" })
 		chosen := labels[max(slices.Index(sorts, *sort), 0)]
-		if s.selectOf(c.Key(key+"-sort"), &chosen, labels).Width(200).Label(locales.TrackToolsSortBy()).Changed() {
+		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.selectOf(&chosen, labels).Style(style.Width(200)).Label(locales.TrackToolsSortBy()).Changed() {
 			if i := slices.Index(labels, chosen); i >= 0 {
 				*sort, *descending = sorts[i], naturalDescending(sorts[i])
 				s.save()
 			}
 		}
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if *sort != settings.MixesByOrder && *sort != settings.PlaylistsByService {
 			way := wayLabel(*sort, *descending)
 			glyph := "sort-up"
 			if *descending {
 				glyph = "sort-down"
 			}
-			b := s.buttonBase(c.Key(key + "-way")).Height(36).PaddingX(12).Gap(6).Radius(k.round(36)).Label(way).Cursor(ui.CursorPointer)
+			// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+			// TODO(mygo 1.0): .Radius(k.round(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			b := s.buttonBase().Style(style.Height(36), style.Padding(0, 12, 0, 12), style.Gap(6), style.Radius(k.round(36)), style.Cursor(style.CursorPointer)).Label(way)
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			if b.Hovered() {
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				b.Background(k.hover)
 			}
-			if b.Clicked() {
+			// TODO(mygo 1.0): this handler changes *descending, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			b.OnClick(func() {
 				*descending = !*descending
 				s.save()
-			}
+			})
 			b.Children(func() {
-				ui.Icon(c, icon(glyph)).FontSize(16).TextColor(k.text)
-				ui.Text(c, way).FontSize(k.smallSize()).TextColor(k.text).SingleLine()
+				// TODO(mygo 1.0): .TextColor(k.text) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Icon(icon(glyph)).Style(style.FontSize(16), style.TextColor(k.text))
+				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(k.text) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(way).Style(style.FontSize(k.smallSize()), style.TextColor(k.text), style.SingleLine(true))
 			})
 		}
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if strings.TrimSpace(*query) != "" {
-			ui.Text(c, locales.TrackToolsShown(shown, total)).FontSize(k.smallSize()).TextColor(k.muted).FontFeatures("tnum")
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.TrackToolsShown(shown, total)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
 		}
 	})
 }
@@ -275,13 +301,13 @@ func mixSortLabels() []string {
 // mixTiles is Library › Mixes: the row of tags (librarytags.go), the
 // search and the sort of the mixes, New mix, then the mixes, the pinned
 // ones first, as the package's comment tells.
-func (s *shell) mixTiles(c *ui.Context) {
+func (s *shell) mixTiles() {
 	col := s.svc.Collection
 	all := col.Playlists()
 	query := strings.TrimSpace(s.order.mixes)
 	var chosen []string
 	if s.set.TagFilters {
-		s.tagChips(c, "mixes")
+		s.tagChips("mixes")
 		chosen = s.chosenTags(col.Tags())
 	}
 	var shown []media.Playlist
@@ -291,7 +317,7 @@ func (s *shell) mixTiles(c *ui.Context) {
 		}
 	}
 	if len(all) > 0 {
-		s.sortTools(c, "mixes", locales.LibraryMixesSearchPlaceholder(), locales.LibraryMixesSearchLabel(), &s.order.mixes,
+		s.sortTools("mixes", locales.LibraryMixesSearchPlaceholder(), locales.LibraryMixesSearchLabel(), &s.order.mixes,
 			settings.MixesSorts, mixSortLabels(), &s.set.MixesSort, &s.set.MixesDescending, len(shown), len(all))
 	}
 	// The pinned mixes move among themselves, in any sort, and the others
@@ -305,8 +331,8 @@ func (s *shell) mixTiles(c *ui.Context) {
 		}
 	}
 	own := s.set.MixesSort == settings.MixesByOrder
-	s.tileWrap(c, func() {
-		if query == "" && len(chosen) == 0 && s.newMixTile(c) {
+	s.tileWrap(func() {
+		if query == "" && len(chosen) == 0 && s.newMixTile() {
 			s.newMix()
 		}
 		for _, p := range shown {
@@ -314,10 +340,10 @@ func (s *shell) mixTiles(c *ui.Context) {
 			if s.pinned(p.ID) {
 				list, keys = "mix-pins", pins
 			} else if !own {
-				s.playlistTileOf(c, "mix-"+p.ID, p, nil, nil)
+				s.playlistTileOf("mix-"+p.ID, p, nil, nil)
 				continue
 			}
-			s.playlistTileOf(c, "mix-"+p.ID, p, nil, func(tile ui.Element) {
+			s.playlistTileOf("mix-"+p.ID, p, nil, func(tile ui.Element) {
 				s.orderable(tile, list, p.ID, keys, true, func(string, string) bool { return true }, func(from, onto string) {
 					s.moveMix(list == "mix-pins", from, onto, keys)
 				})
@@ -326,14 +352,14 @@ func (s *shell) mixTiles(c *ui.Context) {
 		// Radio ends them, where a computer's rail has no room for it
 		// (radio.go).
 		if query == "" && len(chosen) == 0 {
-			s.radioTile(c)
+			s.radioTile()
 		}
 	})
 	switch {
 	case query != "" && len(shown) == 0:
-		s.emptyLine(c, locales.LibraryNoMixMatch(query))
+		s.emptyLine(locales.LibraryNoMixMatch(query))
 	case len(chosen) > 0 && len(shown) == 0 && len(all) > 0:
-		s.emptyLine(c, locales.LibraryTagsNoMixMatch())
+		s.emptyLine(locales.LibraryTagsNoMixMatch())
 	}
 }
 
@@ -464,7 +490,7 @@ func pinnedFirst[T any](s *shell, items []T, id func(T) string, hide bool) []T {
 // hiddenSection is the foot of Library › Spotify or Library › YouTube
 // Music, of the service of source: the playlists and albums the user hid
 // from MixMusic's library, each with Show again.
-func (s *shell) hiddenSection(c *ui.Context, key string, source media.Source) {
+func (s *shell) hiddenSection(key string, source media.Source) {
 	var hidden []library.Mark
 	for _, m := range s.svc.Collection.Hidden() {
 		if from, _, err := media.ParseID(m.ID); err == nil && from == source {
@@ -475,10 +501,14 @@ func (s *shell) hiddenSection(c *ui.Context, key string, source media.Source) {
 		return
 	}
 	k := &s.lk
-	ui.Column(c.Key(key+"-hidden")).Margin(k.sections(), 0, 0).Children(func() {
-		s.sectionTitle(c, locales.LibraryHiddenTitle())
-		ui.Text(c, locales.LibraryHiddenHint(sourceName(source))).FontSize(k.bodySize()).TextColor(k.muted).MaxWidth(640).Margin(0, 0, 16)
-		ui.Column(c).Gap(4).Children(func() {
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Column().Key(key+"-hidden").Margin(k.sections(), 0, 0).Children(func() {
+		s.sectionTitle(locales.LibraryHiddenTitle())
+		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Text(locales.LibraryHiddenHint(sourceName(source))).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.MaxWidth(640)).Margin(0, 0, 16)
+		ui.Column().Style(style.Gap(4)).Children(func() {
 			for _, m := range hidden {
 				kind := locales.CollectionKindPlaylist()
 				if m.Kind == library.MarkAlbum {
@@ -488,14 +518,19 @@ func (s *shell) hiddenSection(c *ui.Context, key string, source media.Source) {
 				if title == "" {
 					title = kind
 				}
-				ui.Row(c.Key("hidden-" + m.ID)).Height(56).PaddingStart(16).PaddingEnd(8).Gap(12).Radius(k.radiusSm).Background(k.surface2).Children(func() {
-					ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
-						ui.Text(c, title).FontSize(k.bodySize()).SingleLine().MinWidth(0)
-						ui.Text(c, kind).FontSize(k.smallSize()).TextColor(k.muted).SingleLine()
+				// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Background(k.surface2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Key("hidden-"+m.ID).Style(style.Height(56), style.PaddingStart(16), style.PaddingEnd(8), style.Gap(12), style.Radius(k.radiusSm), style.Background(k.surface2)).Children(func() {
+					ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
+						// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(title).Style(style.FontSize(k.bodySize()), style.SingleLine(true), style.MinWidth(0))
+						// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(kind).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
 					})
-					if s.button(c, "show-"+m.ID, locales.LibraryShowAgain(), false).Label(locales.LibraryShowAgainTitle(title)).Clicked() {
+					s.button("show-"+m.ID, locales.LibraryShowAgain(), false).Label(locales.LibraryShowAgainTitle(title)).OnClick(func() {
 						s.setHidden(m, false)
-					}
+					})
 				})
 			}
 		})

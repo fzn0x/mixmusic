@@ -48,6 +48,7 @@ type exportMemo struct {
 // exportItem is Export… in the menu of a track downloaded or on this
 // computer.
 func (s *shell) exportItem(m *ui.Menu, t media.Track) {
+	// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
 	if s.svc.Downloads.Exportable(t) && m.Item(locales.ExportMenu()).Chosen() {
 		s.exportTracks([]media.Track{t})
 	}
@@ -57,7 +58,7 @@ func init() { addPickAction(40, (*shell).exportPicked) }
 
 // exportPicked is the bar's Export, while some of the tracks selected are
 // downloaded or on this computer.
-func (s *shell) exportPicked(c *ui.Context, tracks []media.Track) {
+func (s *shell) exportPicked(tracks []media.Track) {
 	e := &s.exports
 	if kept, local := s.kept.Version(), s.svc.LocalFiles.Version(); !e.known || e.seq != s.picks.seq || e.kept != kept || e.local != local {
 		e.any = false
@@ -69,7 +70,8 @@ func (s *shell) exportPicked(c *ui.Context, tracks []media.Track) {
 		}
 		e.seq, e.kept, e.local, e.known = s.picks.seq, kept, local, true
 	}
-	if e.any && s.button(c, "picks-export", locales.ExportButton(), false).Label(locales.ExportSelected()).Clicked() {
+	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+	if e.any && s.button("picks-export", locales.ExportButton(), false).Label(locales.ExportSelected()).Clicked() {
 		s.exportTracks(tracks)
 	}
 }

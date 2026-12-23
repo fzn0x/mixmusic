@@ -75,9 +75,9 @@ func (s *shell) librarySongItem(m *ui.Menu, t media.Track) {
 	if saved {
 		label = locales.LibraryRemoveFromLibrary()
 	}
-	if m.Item(label).Disabled(s.keeping["song:"+t.ID]).Chosen() {
+	m.Item(label).Disabled(s.keeping["song:"+t.ID]).OnClick(func() {
 		s.saveSong(t, !saved)
-	}
+	})
 }
 
 // saveSong saves a song to the user's library on YouTube Music, or takes
@@ -130,24 +130,24 @@ func (s *shell) listSong(t media.Track, on bool) {
 
 // youtubeSongsList lists the songs of the user's library on YouTube
 // Music, in Library › YouTube Music.
-func (s *shell) youtubeSongsList(c *ui.Context) {
-	s.sectionTitle(c, locales.LibrarySongsTitle())
+func (s *shell) youtubeSongsList() {
+	s.sectionTitle(locales.LibrarySongsTitle())
 	songs := s.youtubeSongs()
 	switch {
 	case songs.waiting():
-		s.loading(c)
+		s.loading()
 		return
 	case songs.err != nil:
 		// A list that came in part shows what came, and says how much,
 		// with Try again.
-		if !s.shortListLine(c, "youtube-songs", "songs", media.SourceYouTube, songs.err, func() { s.refetch(youtubeSongsKey) }) {
-			s.problem(c, songs.err, func() { s.forget(youtubeSongsKey) })
+		if !s.shortListLine("youtube-songs", "songs", media.SourceYouTube, songs.err, func() { s.refetch(youtubeSongsKey) }) {
+			s.problem(songs.err, func() { s.forget(youtubeSongsKey) })
 			return
 		}
 	}
-	s.trackList(c, "youtube-songs", songs.shown(), trackListOptions{art: true, album: true,
+	s.trackList("youtube-songs", songs.shown(), trackListOptions{art: true, album: true,
 		empty: locales.LibrarySongsEmpty()})
 	if songs.growing() {
-		s.moreComing(c, "youtube-songs")
+		s.moreComing("youtube-songs")
 	}
 }

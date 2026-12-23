@@ -146,10 +146,10 @@ func TestRightToLeftTitleBar(t *testing.T) {
 func TestLineIconTurns(t *testing.T) {
 	for _, d := range []ui.Direction{ui.LeftToRight, ui.RightToLeft} {
 		got := map[string]*ui.SVG{}
-		tt := ui.NewTester(func(c *ui.Context) {
-			ui.Row(c).Children(func() {
+		tt := ui.NewTester(func() {
+			ui.Row().Children(func() {
 				for _, name := range []string{"back", "forward", "sidebar", "next", "play", "search"} {
-					got[name] = lineIcon(c, name)
+					got[name] = lineIcon(name)
 				}
 			})
 		}, 100, 100)

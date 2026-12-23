@@ -4,6 +4,7 @@ import (
 	"image/color"
 	"time"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -29,7 +30,7 @@ var (
 	// stageInk is the ink of the stage, and stageDim its quieter one, for
 	// what is small: both read at 4.5:1 on the lightest the ground gets,
 	// that of a white cover under the style's scrim, which a test checks.
-	stageInk = ui.RGB(255, 255, 255)
+	stageInk = mygostyle.RGB(255, 255, 255)
 	stageDim = stageInk.Alpha(0.8)
 )
 
@@ -114,10 +115,11 @@ func (s *shell) toggleStage() {
 // stage: the arrows seek, Space plays and pauses and the rest do what they
 // do elsewhere. The stage has no keys of its own: its style, the size of its
 // text and its ball are Settings'.
-func (s *shell) stageKeys(c *ui.Context) { s.runShortcuts(c) }
+func (s *shell) stageKeys() { s.runShortcuts() }
 
 // lyricStage shows the stage over the window, while it's open.
-func (s *shell) lyricStage(c *ui.Context) {
+func (s *shell) lyricStage() {
+	c := ui.Current()
 	if !s.stage.open {
 		// Shown again, it centers the line sung at once.
 		s.stage.look = stageLook{}
@@ -131,6 +133,7 @@ func (s *shell) lyricStage(c *ui.Context) {
 	}
 	t, k := cur.Track, &s.lk
 	style := lyricStyleOf(s.set.LyricsStyle)
+	// TODO(mygo 1.0): c.Size() returns a ui.Reader[ui.Size] (.Get().Width, .Get().Height) in 1.0: read it with Get in a binding to follow it
 	w, h := c.Size()
 	s.stage.scale = stageScale(w)
 	// A style, a size, the ball or a window sets the height of the lines, so
@@ -144,22 +147,26 @@ func (s *shell) lyricStage(c *ui.Context) {
 	// Its lyrics refresh with the page, as the side panel's do.
 	s.collecting = true
 	defer func() { s.collecting = false }()
-	ui.DialogBase(c, &s.stage.open, func(_, panel ui.Element) {
+	// TODO(mygo 1.0): ui.DialogBase takes a signal in 1.0, not a pointer: keep s.stage.open in a *ui.Signal and pass it
+	ui.DialogBase(&s.stage.open, func(_, panel ui.Element) {
 		// The panel fills the window, so that no click falls on the backdrop,
 		// which would close the stage.
+		// TODO(mygo 1.0): .Clip is an attribute now: put s.Overflow(s.Clip) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Size is an attribute now: put s.Width(…), s.Height(…) in the element's Style, given a signal or a function of the state
 		panel.Size(w, h).Label(locales.LyricsFullScreen()).Clip()
 		// The focus starts on a point that is nothing to press, without a
 		// ring, so that Enter, pressed by a user who opened the stage with
 		// its keys, doesn't press the close button, which would have the
 		// focus. Not the panel: DialogBase makes it clickable, and a click
 		// takes Space, which plays and pauses.
-		ui.Box(c.Key("stage-focus")).Absolute().Top(0).Left(0).Size(1, 1).Label(locales.LyricsFullScreen()).Focusable().AutoFocus().FocusRing(false)
-		s.stageGround(c, panel, t, style)
-		s.stageKeys(c)
+		ui.Box().Key("stage-focus").Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Left(0), mygostyle.Width(1), mygostyle.Height(1)).Label(locales.LyricsFullScreen()).Focusable().AutoFocus().FocusRing(false)
+		s.stageGround(panel, t, style)
+		s.stageKeys()
+		// TODO(mygo 1.0): c.SafeArea() returns a ui.Reader[ui.Insets] in 1.0: read it with Get in a binding to follow it
 		top, _, bottom, _ := c.SafeArea()
 		if w < phoneWidth {
-			s.stageUpright(c, t, w, h, top, bottom, style)
-			s.stageClose(c, top+28)
+			s.stageUpright(t, w, h, top, bottom, style)
+			s.stageClose(top + 28)
 			return
 		}
 		margin := max(24, 0.03*w)
@@ -168,27 +175,34 @@ func (s *shell) lyricStage(c *ui.Context) {
 		// A narrow window has room for the lyrics before the buttons and the
 		// covers of the queue.
 		controls, queue := w >= 600, w >= 760
-		ui.Row(c).Size(w, h).AlignItems(ui.Center).Padding(0, margin).Gap(max(20, 0.02*w)).Children(func() {
-			ui.Row(c).Shrink(0).AlignItems(ui.Start).Gap(16).Children(func() {
+		// TODO(mygo 1.0): .Size(w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(margin) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Gap(max(20, 0.02*w)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(mygostyle.Width(w), mygostyle.Height(h), mygostyle.Align(mygostyle.Center), mygostyle.Padding(0, margin), mygostyle.Gap(max(20, 0.02*w))).Children(func() {
+			ui.Row().Style(mygostyle.NoShrink(true), mygostyle.Align(mygostyle.Start), mygostyle.Gap(16)).Children(func() {
 				if controls {
-					s.stageControls(c, cover)
+					s.stageControls(cover)
 				}
-				ui.Column(c).Width(left).Shrink(0).AlignItems(ui.Center).Gap(14).Children(func() {
-					s.stageCover(c, t, cover, style)
-					ui.Text(c, t.Title).FontSize(k.size(1)).FontWeight(700).TextColor(stageInk).TextAlign(ui.Center).MaxLines(2)
-					ui.Text(c, names(t.Artists)).FontSize(k.smallSize()).TextColor(stageDim).TextAlign(ui.Center).MaxLines(1)
+				// TODO(mygo 1.0): .Width(left) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Column().Style(mygostyle.Width(left), mygostyle.NoShrink(true), mygostyle.Align(mygostyle.Center), mygostyle.Gap(14)).Children(func() {
+					s.stageCover(t, cover, style)
+					// TODO(mygo 1.0): .FontSize(k.size(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(t.Title).Style(mygostyle.FontSize(k.size(1)), mygostyle.FontWeight(700), mygostyle.TextColor(stageInk), mygostyle.TextAlign(mygostyle.Center), mygostyle.MaxLines(2))
+					// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(names(t.Artists)).Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(stageDim), mygostyle.TextAlign(mygostyle.Center), mygostyle.MaxLines(1))
 				})
 			})
-			ui.Column(c).Grow(1).MinWidth(0).Height(h).Children(func() {
-				s.lyricsWith(c, lyricsOptions{stage: &style})
+			// TODO(mygo 1.0): .Height(h) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Height(h)).Children(func() {
+				s.lyricsWith(lyricsOptions{stage: &style})
 				// The ball flies over the lyrics, and past the list's edges.
-				ballOverlay(c, &s.stage.ball)
+				ballOverlay(&s.stage.ball)
 			})
 			if queue {
-				s.stageQueue(c, h)
+				s.stageQueue(h)
 			}
 		})
-		s.stageClose(c, top+20)
+		s.stageClose(top + 20)
 	})
 }
 
@@ -197,99 +211,110 @@ func (s *shell) lyricStage(c *ui.Context) {
 // over the lyrics, which take the whole width. The cover's column of a
 // computer's stage would leave the lyrics a third of the width, a word or
 // two a line. It keeps clear of the system's bars, top and bottom.
-func (s *shell) stageUpright(c *ui.Context, t media.Track, w, h, top, bottom float32, style lyricStyle) {
+func (s *shell) stageUpright(t media.Track, w, h, top, bottom float32, style lyricStyle) {
 	k := &s.lk
-	ui.Column(c).Size(w, h).Padding(top+20, 0, bottom, 0).Children(func() {
+	ui.Column().Style(mygostyle.Width(w), mygostyle.Height(h), mygostyle.Padding(top+20, 0, bottom, 0)).Children(func() {
 		// The end leaves room for the close button (stageClose).
-		ui.Row(c.Key("stage-head")).Shrink(0).AlignItems(ui.Center).Gap(12).PaddingStart(20).PaddingEnd(72).PaddingBottom(8).Children(func() {
-			s.stageCover(c, t, 56, style)
-			ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
-				ui.Text(c, t.Title).FontSize(k.bodySize()).FontWeight(700).TextColor(stageInk).MaxLines(1)
-				ui.Text(c, names(t.Artists)).FontSize(k.smallSize()).TextColor(stageDim).MaxLines(1)
+		ui.Row().Key("stage-head").Style(mygostyle.NoShrink(true), mygostyle.Align(mygostyle.Center), mygostyle.Gap(12), mygostyle.PaddingStart(20), mygostyle.PaddingEnd(72), mygostyle.Padding(0, 0, 8, 0)).Children(func() {
+			s.stageCover(t, 56, style)
+			ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Gap(2)).Children(func() {
+				// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(t.Title).Style(mygostyle.FontSize(k.bodySize()), mygostyle.FontWeight(700), mygostyle.TextColor(stageInk), mygostyle.MaxLines(1))
+				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(names(t.Artists)).Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(stageDim), mygostyle.MaxLines(1))
 			})
 		})
-		ui.Column(c).Grow(1).MinHeight(0).Children(func() {
-			s.lyricsWith(c, lyricsOptions{stage: &style})
+		ui.Column().Style(mygostyle.Grow(1), mygostyle.MinHeight(0)).Children(func() {
+			s.lyricsWith(lyricsOptions{stage: &style})
 			// The ball flies over the lyrics, and past the list's edges.
-			ballOverlay(c, &s.stage.ball)
+			ballOverlay(&s.stage.ball)
 		})
 	})
 }
 
 // stageGround paints the ground of the stage on its panel: the track's cover,
 // blurred once as it loads to a wash of its colours, and stretched over it.
-func (s *shell) stageGround(c *ui.Context, panel ui.Element, t media.Track, st lyricStyle) {
+func (s *shell) stageGround(panel ui.Element, t media.Track, st lyricStyle) {
 	var b *ui.Bitmap
 	if len(t.Artwork) > 0 {
-		b = s.art.blurred(c, artworkURL(t.Artwork, 96), 96)
+		b = s.art.blurred(artworkURL(t.Artwork, 96), 96)
 	}
 	accent := s.lk.accent
-	panel.Background(ui.RGB(0, 0, 0)).Draw(func(p *ui.Painter, r ui.Rect) { paintStageGround(p, r, b, accent, st.scrim) })
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	panel.Background(mygostyle.RGB(0, 0, 0)).Draw(func(p *ui.Painter, r ui.Rect) { paintStageGround(p, r, b, accent, st.scrim) })
 }
 
 // paintStageGround paints the ground of the stage on r: the cover b,
 // stretched over it, then a dark layer of the scrim's strength, and a
 // gradient that darkens its foot. Without a cover, the accent's light stands
 // in for it.
-func paintStageGround(p *ui.Painter, r ui.Rect, b *ui.Bitmap, accent ui.Color, scrim float32) {
+func paintStageGround(p *ui.Painter, r ui.Rect, b *ui.Bitmap, accent mygostyle.Color, scrim float32) {
 	if b != nil {
 		p.Image(b, r, ui.Cover)
 	} else {
 		p.Fill(r, accent.Alpha(0.4), 0)
 	}
 	p.Fill(r, col(color.NRGBA{A: uint8(255 * scrim)}), 0)
-	p.FillGradient(r, ui.LinearGradient{From: ui.Transparent, To: ui.RGBA(0, 0, 0, 120.0/255), Angle: 180}, 0)
+	p.FillGradient(r, ui.LinearGradient{From: mygostyle.Transparent, To: mygostyle.RGBA(0, 0, 0, 120.0/255), Angle: 180}, 0)
 }
 
 // stageCover shows the track's cover, size across, in the style's corners.
-func (s *shell) stageCover(c *ui.Context, t media.Track, size float32, st lyricStyle) {
-	frame := ui.Box(c.Key("stage-cover")).Size(size, size).Shrink(0).Radius(st.cover).Clip().Shadow(0, 14, 44, 0, ui.RGBA(0, 0, 0, 140.0/255))
+func (s *shell) stageCover(t media.Track, size float32, st lyricStyle) {
+	// TODO(mygo 1.0): .Radius(st.cover) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	frame := ui.Box().Key("stage-cover").Style(mygostyle.Width(size), mygostyle.Height(size), mygostyle.NoShrink(true), mygostyle.Radius(st.cover), mygostyle.Overflow(mygostyle.Clip), mygostyle.Shadow(mygostyle.BoxShadow{X: 0, Y: 14, Blur: 44, Spread: 0, Color: mygostyle.RGBA(0, 0, 0, 140.0/255)}))
 	var b *ui.Bitmap
 	if len(t.Artwork) > 0 {
-		b = s.art.getLarge(c, s.artAt(t.Artwork, size), s.artPixels(size))
+		b = s.art.getLarge(s.artAt(t.Artwork, size), s.artPixels(size))
 	}
 	if b == nil {
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		frame.Background(stageInk.Alpha(0.12))
 	}
 	frame.Children(func() {
 		if b != nil {
-			ui.Image(c, b).Size(size, size).Fit(ui.Cover)
+			ui.Image(b).Fit(ui.Cover).Style(mygostyle.Width(size), mygostyle.Height(size))
 		}
 	})
 }
 
 // stageClose is the button that closes the stage, at its top end, top
 // down from the window's top.
-func (s *shell) stageClose(c *ui.Context, top float32) {
-	b := s.buttonBase(c.Key("stage-close")).Absolute().Top(top).End(20).Size(40, 40).Radius(20).Label(locales.LyricsStageClose()).Cursor(ui.CursorPointer).Tooltip(locales.LyricsStageCloseTip())
+func (s *shell) stageClose(top float32) {
+	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+	b := s.buttonBase().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(top), mygostyle.InsetEnd(20), mygostyle.Width(40), mygostyle.Height(40), mygostyle.Radius(20), mygostyle.Cursor(mygostyle.CursorPointer)).Label(locales.LyricsStageClose()).Tooltip(locales.LyricsStageCloseTip())
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if b.Hovered() {
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		b.Background(stageInk.Alpha(0.16))
 	}
-	b.Children(func() { ui.Icon(c, icon("close")).FontSize(18).TextColor(stageInk) })
-	if b.Clicked() {
+	b.Children(func() { ui.Icon(icon("close")).Style(mygostyle.FontSize(18), mygostyle.TextColor(stageInk)) })
+	// TODO(mygo 1.0): this handler changes s.stage.open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+	b.OnClick(func() {
 		s.stage.open = false
-	}
+	})
 }
 
 // stageCredit names where the lyrics come from, as lyricsCredit does, in
 // the stage's ink: their licence asks for it wherever they show.
-func (s *shell) stageCredit(c *ui.Context, ly lyrics.Lyrics) {
+func (s *shell) stageCredit(ly lyrics.Lyrics) {
 	if ly.Source == "" {
 		return
 	}
-	ui.RichText(c).FontSize(s.lk.captionSize()).TextColor(stageDim).Padding(16, 28).Children(func() {
-		s.creditParts(c, ly)
-	})
+	// TODO(mygo 1.0): .FontSize(s.lk.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.RichText(func() {
+		s.creditParts(ly)
+	}).Style(mygostyle.FontSize(s.lk.captionSize()), mygostyle.TextColor(stageDim), mygostyle.Padding(16, 28))
 }
 
 // lyricsEmpty says why there are no lyrics to show, in the panel's ink, or
 // the stage's when o is for the stage.
-func (s *shell) lyricsEmpty(c *ui.Context, o lyricsOptions, text string) {
+func (s *shell) lyricsEmpty(o lyricsOptions, text string) {
 	if o.stage == nil {
-		s.emptyIn(c, text)
+		s.emptyIn(text)
 		return
 	}
-	ui.Text(c, text).FontSize(s.lk.size(1.25)).TextColor(stageDim).Padding(8, 28)
+	// TODO(mygo 1.0): .FontSize(s.lk.size(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Text(text).Style(mygostyle.FontSize(s.lk.size(1.25)), mygostyle.TextColor(stageDim), mygostyle.Padding(8, 28))
 }
 
 // lyricStyleCommands choose the style of the lyrics from the command

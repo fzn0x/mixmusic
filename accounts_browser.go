@@ -10,6 +10,7 @@ import (
 	"errors"
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -33,7 +34,7 @@ type youtubeBrowserSignIn struct {
 // youtubeBrowserSignIn offers to sign in to YouTube Music in a browser of
 // the user's, of those found; busy is set while a sign-in of YouTube Music
 // waits. While this one waits, it can be cancelled.
-func (s *shell) youtubeBrowserSignIn(c *ui.Context, busy bool) {
+func (s *shell) youtubeBrowserSignIn(busy bool) {
 	yb := &s.youtubeBrowser
 	if !yb.looked {
 		yb.looked = true
@@ -48,31 +49,33 @@ func (s *shell) youtubeBrowserSignIn(c *ui.Context, busy bool) {
 	if !s.findable(locales.YoutubeBrowserTitle(), locales.YoutubeBrowserForm(secretWhere()), yb.problem) {
 		return
 	}
-	s.show(c, func() {
+	s.show(func() {
 		if yb.problem != "" {
-			s.alert(c, locales.YoutubeBrowserDidntSignIn(), yb.problem, nil).Margin(12, 0)
+			s.alert(locales.YoutubeBrowserDidntSignIn(), yb.problem, nil).Style(style.Margin(12, 0))
 		}
 		if len(yb.names) == 0 {
-			s.row(c, locales.YoutubeBrowserTitle(), locales.YoutubeBrowserNone(), func() {})
+			s.row(locales.YoutubeBrowserTitle(), locales.YoutubeBrowserNone(), func() {})
 			return
 		}
-		s.row(c, locales.YoutubeBrowserTitle(), locales.YoutubeBrowserAbout(), func() {
-			s.selectOf(c.Key("youtube-sign-in-browser"), &yb.chosen, yb.names).Width(200).Label(locales.YoutubeBrowserChoose())
+		s.row(locales.YoutubeBrowserTitle(), locales.YoutubeBrowserAbout(), func() {
+			// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
+			s.selectOf(&yb.chosen, yb.names).Style(style.Width(200)).Label(locales.YoutubeBrowserChoose())
 		})
-		ui.Row(c).Gap(8).Padding(12, 0).Children(func() {
+		ui.Row().Style(style.Gap(8), style.Padding(12, 0)).Children(func() {
 			waiting := s.signingIn == "youtube-browser"
 			label := locales.YoutubeBrowserSignInWith(yb.chosen)
 			if waiting {
 				label = locales.YoutubeBrowserWaiting(yb.waiting)
 			}
-			if s.button(c, "youtube-browser-in", label, false).Disabled(busy).Clicked() {
+			s.button("youtube-browser-in", label, false).Disabled(busy).OnClick(func() {
 				s.signInWithBrowser()
-			}
-			if waiting && yb.cancel != nil && s.button(c, "youtube-browser-cancel", locales.LibraryCancel(), false).Clicked() {
+			})
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+			if waiting && yb.cancel != nil && s.button("youtube-browser-cancel", locales.LibraryCancel(), false).Clicked() {
 				yb.cancel()
 			}
 		})
-		s.hint(c, locales.YoutubeBrowserHint(secretWhere()))
+		s.hint(locales.YoutubeBrowserHint(secretWhere()))
 	})
 }
 
@@ -121,7 +124,7 @@ func (s *shell) signInWithBrowser() {
 
 // spotifyBrowserSignIn offers to sign in to Spotify in a browser of the user's
 // with an isolated profile to capture the sp_dc web session cookie.
-func (s *shell) spotifyBrowserSignIn(c *ui.Context, busy bool) {
+func (s *shell) spotifyBrowserSignIn(busy bool) {
 	sb := &s.spotifyBrowser
 	if !sb.looked {
 		sb.looked = true
@@ -136,31 +139,33 @@ func (s *shell) spotifyBrowserSignIn(c *ui.Context, busy bool) {
 	if !s.findable(locales.AccountSettingsSpotifyBrowserTitle(), locales.AccountSettingsSpotifyBrowserForm(), sb.problem) {
 		return
 	}
-	s.show(c, func() {
+	s.show(func() {
 		if sb.problem != "" {
-			s.alert(c, locales.AccountSettingsSpotifyDidntSignIn(), sb.problem, nil).Margin(12, 0)
+			s.alert(locales.AccountSettingsSpotifyDidntSignIn(), sb.problem, nil).Style(style.Margin(12, 0))
 		}
 		if len(sb.names) == 0 {
-			s.row(c, locales.AccountSettingsSpotifyBrowserTitle(), locales.YoutubeBrowserNone(), func() {})
+			s.row(locales.AccountSettingsSpotifyBrowserTitle(), locales.YoutubeBrowserNone(), func() {})
 			return
 		}
-		s.row(c, locales.AccountSettingsSpotifyBrowserTitle(), locales.AccountSettingsSpotifyBrowserAbout(), func() {
-			s.selectOf(c.Key("spotify-sign-in-browser"), &sb.chosen, sb.names).Width(200).Label(locales.YoutubeBrowserChoose())
+		s.row(locales.AccountSettingsSpotifyBrowserTitle(), locales.AccountSettingsSpotifyBrowserAbout(), func() {
+			// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
+			s.selectOf(&sb.chosen, sb.names).Style(style.Width(200)).Label(locales.YoutubeBrowserChoose())
 		})
-		ui.Row(c).Gap(8).Padding(12, 0).Children(func() {
+		ui.Row().Style(style.Gap(8), style.Padding(12, 0)).Children(func() {
 			waiting := s.signingIn == "spotify-browser"
 			label := locales.AccountSettingsSpotifyBrowserWith(sb.chosen)
 			if waiting {
 				label = locales.YoutubeBrowserWaiting(sb.waiting)
 			}
-			if s.button(c, "spotify-browser-in", label, false).Disabled(busy).Clicked() {
+			s.button("spotify-browser-in", label, false).Disabled(busy).OnClick(func() {
 				s.signInSpotifyWithBrowser()
-			}
-			if waiting && sb.cancel != nil && s.button(c, "spotify-browser-cancel", locales.LibraryCancel(), false).Clicked() {
+			})
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+			if waiting && sb.cancel != nil && s.button("spotify-browser-cancel", locales.LibraryCancel(), false).Clicked() {
 				sb.cancel()
 			}
 		})
-		s.hint(c, locales.YoutubeBrowserHint(secretWhere()))
+		s.hint(locales.YoutubeBrowserHint(secretWhere()))
 	})
 }
 

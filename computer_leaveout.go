@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/localfiles"
@@ -23,10 +24,10 @@ import (
 
 // leaveOutButton is the button of the row of folder, the music folder i,
 // that picks folders in it to leave out.
-func (s *shell) leaveOutButton(c *ui.Context, i int, folder string) {
-	if s.button(c, "computer-folder-leave-"+count(i), locales.ComputerLeaveOut(), false).Label(locales.ComputerLeaveOutLabel(folder)).Clicked() {
+func (s *shell) leaveOutButton(i int, folder string) {
+	s.button("computer-folder-leave-"+count(i), locales.ComputerLeaveOut(), false).Label(locales.ComputerLeaveOutLabel(folder)).OnClick(func() {
 		s.leaveOutIn(folder)
-	}
+	})
 }
 
 // leaveOutIn asks for folders in the music folder folder, as many as the
@@ -59,8 +60,9 @@ func (s *shell) leaveOutIn(folder string) {
 // leftOutRows are the rows of the folders left out of folder, a music
 // folder, under its row: each with how many tracks it leaves out, as the
 // last scan counted them, and a way to take it back in.
-func (s *shell) leftOutRows(c *ui.Context, st localfiles.Status, folder string) {
+func (s *shell) leftOutRows(st localfiles.Status, folder string) {
 	f := folderStatus(st, folder)
+	// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	for j, p := range s.set.LeftOutFolders {
 		if !settings.Inside(p, folder) {
 			continue
@@ -70,35 +72,36 @@ func (s *shell) leftOutRows(c *ui.Context, st localfiles.Status, folder string) 
 			name = rel
 		}
 		i := slices.IndexFunc(f.LeftOut, func(l localfiles.LeftOut) bool { return settings.SamePath(l.Path, p) })
-		s.rowWith(c, locales.ComputerLeftOutTitle(name), func() {
+		s.rowWith(locales.ComputerLeftOutTitle(name), func() {
 			switch {
 			case i >= 0:
-				ui.Text(c, locales.ComputerLeavesOut(f.LeftOut[i].Tracks))
+				ui.Text(locales.ComputerLeavesOut(f.LeftOut[i].Tracks))
 			case st.Scanning:
-				ui.Text(c, locales.ComputerSettingsReading())
+				ui.Text(locales.ComputerSettingsReading())
 			default:
-				ui.Text(c, locales.ComputerLeavesOut(0))
+				ui.Text(locales.ComputerLeavesOut(0))
 			}
 		}, func() {
-			if s.button(c, "computer-left-out-"+count(j), locales.ComputerSettingsRemove(), false).Label(locales.ComputerLeftOutRemoveLabel(p)).Clicked() {
+			// TODO(mygo 1.0): this handler changes s.set.LeftOutFolders, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			s.button("computer-left-out-"+count(j), locales.ComputerSettingsRemove(), false).Label(locales.ComputerLeftOutRemoveLabel(p)).OnClick(func() {
 				s.set.LeftOutFolders = slices.DeleteFunc(slices.Clone(s.set.LeftOutFolders), func(q string) bool { return settings.SamePath(p, q) })
 				s.save()
-			}
+			})
 		}, p)
 	}
 }
 
 // leaveOutRows are the rows of what the library leaves out of all its
 // music: the tracks shorter than a length, and the files hidden.
-func (s *shell) leaveOutRows(c *ui.Context) {
-	s.skipShorterRow(c)
-	s.hiddenRows(c)
+func (s *shell) leaveOutRows() {
+	s.skipShorterRow()
+	s.hiddenRows()
 }
 
 // skipShorterRow is Skip files shorter than: Off, or 15 seconds to 3
 // minutes, with how many tracks it leaves out, of the lengths the index
 // keeps.
-func (s *shell) skipShorterRow(c *ui.Context) {
+func (s *shell) skipShorterRow() {
 	choices := settings.SkipShorterChoices
 	labels := make([]string, len(choices))
 	for i, sec := range choices {
@@ -111,9 +114,11 @@ func (s *shell) skipShorterRow(c *ui.Context) {
 	if s.set.SkipShorter > 0 {
 		about = locales.ComputerLeavesOut(s.svc.LocalFiles.Short())
 	}
-	s.row(c, locales.ComputerSkipShorter(), about, func() {
+	s.row(locales.ComputerSkipShorter(), about, func() {
 		chosen := labels[max(slices.Index(choices, s.set.SkipShorter), 0)]
-		if s.selectOf(c.Key("computer-skip-shorter"), &chosen, labels).Width(120).Label(locales.ComputerSkipShorter()).Changed() {
+		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.selectOf(&chosen, labels).Style(style.Width(120)).Label(locales.ComputerSkipShorter()).Changed() {
 			if i := slices.Index(labels, chosen); i >= 0 {
 				s.set.SkipShorter = choices[i]
 				s.save()
@@ -124,18 +129,19 @@ func (s *shell) skipShorterRow(c *ui.Context) {
 
 // hiddenRows are the files hidden from the library, each with a way to
 // show it again.
-func (s *shell) hiddenRows(c *ui.Context) {
+func (s *shell) hiddenRows() {
 	if len(s.set.HiddenFiles) == 0 {
 		return
 	}
-	s.row(c, locales.ComputerHiddenTitle(), locales.ComputerHiddenAbout(), func() {}, "hidden", "hide")
+	s.row(locales.ComputerHiddenTitle(), locales.ComputerHiddenAbout(), func() {}, "hidden", "hide")
+	// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	for j, p := range s.set.HiddenFiles {
 		name := filepath.Base(p)
 		// The search of the settings finds them as hidden too.
-		s.rowWith(c, name, func() { ui.Text(c, filepath.Dir(p)) }, func() {
-			if s.button(c, "computer-hidden-"+count(j), locales.LibraryShowAgain(), false).Label(locales.LibraryShowAgainTitle(name)).Clicked() {
+		s.rowWith(name, func() { ui.Text(filepath.Dir(p)) }, func() {
+			s.button("computer-hidden-"+count(j), locales.LibraryShowAgain(), false).Label(locales.LibraryShowAgainTitle(name)).OnClick(func() {
 				s.showAgain(p)
-			}
+			})
 		}, p, locales.ComputerHiddenTitle())
 	}
 }
@@ -146,9 +152,9 @@ func (s *shell) hideFileItem(m *ui.Menu, t media.Track, path string) {
 	if !s.svc.LocalFiles.Holds(path) {
 		return
 	}
-	if m.Item(locales.LibraryHideFromLibrary()).Chosen() {
+	m.Item(locales.LibraryHideFromLibrary()).OnClick(func() {
 		s.hideFile(path, t.Title)
-	}
+	})
 }
 
 // hideFile leaves the file at path, of the track title, out of the

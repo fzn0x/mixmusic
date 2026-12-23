@@ -6,6 +6,7 @@ package main
 // remotehandover.go).
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -14,7 +15,7 @@ import (
 
 // remoteHandOver shows what plays on this computer, on the page of the
 // computer id, with a button that moves it there.
-func (s *shell) remoteHandOver(c *ui.Context, id string, v app.RemoteView) {
+func (s *shell) remoteHandOver(id string, v app.RemoteView) {
 	cur, ok := s.st.Current()
 	if !ok || !v.CanHandOver {
 		return
@@ -22,21 +23,27 @@ func (s *shell) remoteHandOver(c *ui.Context, id string, v app.RemoteView) {
 	k := &s.lk
 	name := v.Computer.Name
 	t := cur.Track
-	ui.Row(c).Gap(12).AlignItems(ui.Center).MaxWidth(640).Padding(12, 16).Radius(k.radiusSm).Background(k.surface).Children(func() {
-		s.cover(c, "remote-here-cover", t.Artwork, 40, false)
-		ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
-			ui.Text(c, deviceWords(locales.HandoverOnComputer, locales.HandoverOnComputerDevice)).FontSize(k.captionSize()).TextColor(k.muted)
+	// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Background(k.surface) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Row().Style(style.Gap(12), style.Align(style.Center), style.MaxWidth(640), style.Padding(12, 16), style.Radius(k.radiusSm), style.Background(k.surface)).Children(func() {
+		s.cover("remote-here-cover", t.Artwork, 40, false)
+		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(deviceWords(locales.HandoverOnComputer, locales.HandoverOnComputerDevice)).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted))
 			line := t.Title
 			if a := names(t.Artists); a != "" {
 				line += " · " + a
 			}
-			ui.Text(c, line).FontSize(k.smallSize()).SingleLine().MinWidth(0)
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(line).Style(style.FontSize(k.smallSize()), style.SingleLine(true), style.MinWidth(0))
 		})
 		label := locales.HandoverMove(name)
 		if s.remote.handing {
 			label = locales.HandoverMoving(name)
 		}
-		if s.button(c, "remote-hand-over", label, false).Disabled(s.remote.handing).Clicked() && !s.remote.handing {
+		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+		if s.button("remote-hand-over", label, false).Disabled(s.remote.handing).Clicked() && !s.remote.handing {
 			s.handOver(id, name)
 		}
 	})

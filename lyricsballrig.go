@@ -3,6 +3,7 @@ package main
 import (
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -149,7 +150,7 @@ func (r *ballRig) paint(p *ui.Painter, field ui.Rect) {
 	case w == 0:
 		p.AnimationFrameRate(60)
 	default:
-		p.After(r.clock.wall(w))
+		p.RepaintAfter(r.clock.wall(w))
 	}
 	if !ok {
 		return
@@ -177,7 +178,7 @@ func (r *ballRig) paint(p *ui.Painter, field ui.Rect) {
 		fade := (1 - spread) * (1 - spread)
 		// The ring lies flat on the word.
 		box := ui.Rect{X: po.ring.x + shift.x - radius, Y: po.ring.y + shift.y - radius*0.3, W: 2 * radius, H: 0.6 * radius}
-		p.Stroke(box, ink.Alpha(strength*fade), box.H/2, 1.5)
+		p.Border(box, ink.Alpha(strength*fade), 1.5, box.H/2)
 	}
 	rad *= po.scale
 	w, h := 2*rad*po.sx, 2*rad*po.sy
@@ -189,8 +190,8 @@ func (r *ballRig) paint(p *ui.Painter, field ui.Rect) {
 
 // ballOverlay lays the overlay over its parent, which paints the ball of the
 // rig. It takes no pointer.
-func ballOverlay(c *ui.Context, rig *ballRig) {
-	ui.Box(c.Key("ball-overlay")).Absolute().Fill().PassThrough().Draw(func(p *ui.Painter, r ui.Rect) { rig.paint(p, r) })
+func ballOverlay(rig *ballRig) {
+	ui.Box().Key("ball-overlay").Style(s.Position(s.Absolute), s.Width(s.Fill), s.Height(s.Fill)).PassThrough(true).Draw(func(p *ui.Painter, r ui.Rect) { rig.paint(p, r) })
 }
 
 // publishBall tells the rig where the words of the line sung lie, with the text

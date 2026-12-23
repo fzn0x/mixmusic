@@ -7,6 +7,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -21,7 +22,7 @@ import (
 // they have any, and Import….
 
 // eqPresetRow chooses the equalizer's preset, and keeps the user's own.
-func (s *shell) eqPresetRow(c *ui.Context) {
+func (s *shell) eqPresetRow() {
 	k := &s.lk
 	eq := &s.set.Equalizer
 	// Bands of the user's own, as once a slider moved, show as Custom,
@@ -47,28 +48,32 @@ func (s *shell) eqPresetRow(c *ui.Context) {
 	if !s.findable(locales.EqualizerPreset(), locales.EqualizerPresetDesc(), words...) {
 		return
 	}
-	s.show(c, func() {
-		s.settingRow(c, func(text ui.Element) {
+	s.show(func() {
+		s.settingRow(func(text ui.Element) {
 			text.Children(func() {
-				ui.Text(c, locales.EqualizerPreset()).FontSize(k.bodySize())
-				ui.Text(c, locales.EqualizerPresetDesc()).FontSize(k.smallSize()).TextColor(k.muted)
-				ui.Row(c).Gap(16).Wrap().Padding(4, 0, 0).Children(func() {
+				// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(locales.EqualizerPreset()).Style(style.FontSize(k.bodySize()))
+				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(locales.EqualizerPresetDesc()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+				// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+				ui.Row().Style(style.Gap(16), style.Wrap(true)).Padding(4, 0, 0).Children(func() {
 					if saved >= 0 {
 						p := eq.Presets[saved]
-						if s.link(c, "eq-rename", locales.EqualizerRename()) {
+						if s.link("eq-rename", locales.EqualizerRename()) {
 							s.renameEqPreset(p.Name)
 						}
-						if s.link(c, "eq-delete", locales.EqualizerDelete()) {
+						if s.link("eq-delete", locales.EqualizerDelete()) {
 							s.deleteEqPreset(p.Name)
 						}
-						if s.link(c, "eq-export", locales.EqualizerExport()) {
+						if s.link("eq-export", locales.EqualizerExport()) {
 							s.exportEqPresets(p.Name, []settings.EqualizerPreset{p})
 						}
 					}
-					if len(eq.Presets) > 0 && s.link(c, "eq-export-all", locales.EqualizerExportAll()) {
+					if len(eq.Presets) > 0 && s.link("eq-export-all", locales.EqualizerExportAll()) {
 						s.exportEqPresets("", eq.Presets)
 					}
-					if s.link(c, "eq-import", locales.EqualizerImport()) {
+					if s.link("eq-import", locales.EqualizerImport()) {
 						s.importEqPresets()
 					}
 				})
@@ -76,12 +81,14 @@ func (s *shell) eqPresetRow(c *ui.Context) {
 		}, func() {
 			// As narrow as a phone, the menu gives up width to Save as…
 			// beside it, which would run past the row's end (#1117).
-			if s.selectOf(c.Key("eq-preset"), &chosen, labels).Width(200).MinWidth(120).Shrink(1).Label(locales.EqualizerPreset()).Changed() {
+			// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if s.selectOf(&chosen, labels).Style(style.Width(200), style.MinWidth(120), style.Shrink(1)).Label(locales.EqualizerPreset()).Changed() {
 				s.chooseEqPreset(slices.Index(labels, chosen))
 			}
-			if s.button(c, "eq-save-as", locales.EqualizerSaveAs(), false).Clicked() {
+			s.button("eq-save-as", locales.EqualizerSaveAs(), false).OnClick(func() {
 				s.saveEqPreset()
-			}
+			})
 		})
 	})
 }

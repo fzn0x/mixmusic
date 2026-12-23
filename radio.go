@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -91,8 +92,8 @@ func radioFact(st media.Station) string {
 
 // stationTile is a station as a tile: it plays, opens its page, and its
 // menu saves it and pins it.
-func (s *shell) stationTile(c *ui.Context, key string, st media.Station) {
-	open, play := s.artTileOf(c, key, st.Track().Artwork, st.Name, radioFact(st), media.SourceRadio, false, false, true, "play",
+func (s *shell) stationTile(key string, st media.Station) {
+	open, play := s.artTileOf(key, st.Track().Artwork, st.Name, radioFact(st), media.SourceRadio, false, false, true, "play",
 		locales.TilesPlay(st.Name), func(m *ui.Menu) { s.stationMenu(m, st) }, tileExtras{pinned: s.pinned(st.ID)})
 	switch {
 	case play:
@@ -106,17 +107,17 @@ func (s *shell) stationTile(c *ui.Context, key string, st media.Station) {
 // stationMenu is the menu of a station: play it, save it or take it out of
 // the library, pin it to the sidebar once saved, and copy its link.
 func (s *shell) stationMenu(m *ui.Menu, st media.Station) {
-	if m.Item(locales.PodcastsPlay()).Chosen() {
+	m.Item(locales.PodcastsPlay()).OnClick(func() {
 		s.playStation(st)
-	}
+	})
 	saved := s.svc.Radio.Saved(st.ID)
 	label := locales.RadioSave()
 	if saved {
 		label = locales.RadioRemove()
 	}
-	if m.Item(label).Chosen() {
+	m.Item(label).OnClick(func() {
 		s.saveStation(st, !saved)
-	}
+	})
 	if saved {
 		s.pinItem(m, library.Mark{ID: st.ID, Kind: library.MarkStation, Title: st.Name})
 	}
@@ -133,28 +134,42 @@ func (s *shell) saveStation(st media.Station, on bool) {
 // radioPage is the Radio page: how it works, the Scrobble radio switch,
 // the address of a stream to open, and a search of Radio Browser, which
 // lists the most played stations until the user searches.
-func (s *shell) radioPage(c *ui.Context) {
+func (s *shell) radioPage() {
 	k := &s.lk
 	r := &s.radio
-	s.pageScroll(c, func() {
-		s.pageHeader(c, locales.RadioTitle(), nil, nil)
-		ui.Text(c, locales.RadioAbout()).FontSize(k.subtitleSize()).FontWeight(k.leadWeight()).MaxWidth(640).Margin(0, 0, 16)
-		ui.Row(c).Gap(8).AlignItems(ui.Center).Margin(0, 0, 4).Children(func() {
-			ui.Text(c, locales.RadioScrobbleSwitch()).FontSize(k.bodySize())
-			if s.switchOf(c.Key("radio-scrobble"), &s.set.ScrobbleRadio).Label(locales.RadioScrobbleSwitch()).Changed() {
+	s.pageScroll(func() {
+		s.pageHeader(locales.RadioTitle(), nil, nil)
+		// TODO(mygo 1.0): .FontSize(k.subtitleSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Text(locales.RadioAbout()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.MaxWidth(640)).Margin(0, 0, 16)
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Row().Style(style.Gap(8), style.Align(style.Center)).Margin(0, 0, 4).Children(func() {
+			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.RadioScrobbleSwitch()).Style(style.FontSize(k.bodySize()))
+			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if s.switchOf(&s.set.ScrobbleRadio).Label(locales.RadioScrobbleSwitch()).Changed() {
 				s.save()
 			}
 		})
-		ui.Text(c, locales.RadioScrobbleAbout()).FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(640).Margin(0, 0, 24)
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Text(locales.RadioScrobbleAbout()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640)).Margin(0, 0, 24)
 
 		// The address of a stream.
-		ui.Row(c).Gap(12).Wrap().AlignItems(ui.Center).Margin(0, 0, 24).Children(func() {
-			in := s.radioField(c, "radio-address", locales.RadioAddressLabel(), &r.address, fieldURL, 420)
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Row().Style(style.Gap(12), style.Wrap(true), style.Align(style.Center)).Margin(0, 0, 24).Children(func() {
+			in := s.radioField("radio-address", locales.RadioAddressLabel(), &r.address, fieldURL, 420)
 			if r.focusAddress {
+				// TODO(mygo 1.0): .Focus() gives the focus once and returns nothing in 1.0 (called every frame, it kept it): in a view, .AutoFocus(); from a handler, el.Focus()
 				in.Focus()
 				r.focusAddress = false
 			}
-			open := s.button(c, "radio-open", locales.LibraryPlay(), true).Clicked()
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+			open := s.button("radio-open", locales.LibraryPlay(), true).Clicked()
+			// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
 			if (open || in.Submitted()) && strings.TrimSpace(r.address) != "" {
 				s.openStreamAddress(r.address)
 			}
@@ -162,7 +177,8 @@ func (s *shell) radioPage(c *ui.Context) {
 
 		// The search.
 		submitted := false
-		ui.Row(c).Gap(12).Wrap().AlignItems(ui.Center).Margin(0, 0, 16).Children(func() {
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Row().Style(style.Gap(12), style.Wrap(true), style.Align(style.Center)).Margin(0, 0, 16).Children(func() {
 			for _, f := range []struct {
 				key, label string
 				value      *string
@@ -173,33 +189,40 @@ func (s *shell) radioPage(c *ui.Context) {
 				{"radio-tag", locales.RadioFieldTag(), &r.tag},
 				{"radio-codec", locales.RadioFieldCodec(), &r.codec},
 			} {
-				in := s.radioField(c, f.key, f.label, f.value, fieldFind, 200)
+				in := s.radioField(f.key, f.label, f.value, fieldFind, 200)
+				// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
 				submitted = submitted || in.Submitted()
 			}
-			if s.button(c, "radio-search", locales.RadioSearch(), false).Clicked() || submitted {
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+			if s.button("radio-search", locales.RadioSearch(), false).Clicked() || submitted {
 				r.query = r.radioQuery()
 				r.key = fmt.Sprintf("%+v", r.query)
 			}
 		})
-		s.radioResults(c)
+		s.radioResults()
 	})
 }
 
 // radioField is a field of the Radio page: a box of the width, with a
 // label above it for screen readers, and the keyboard of kind.
-func (s *shell) radioField(c *ui.Context, key, label string, value *string, kind fieldKind, width float32) ui.Element {
+func (s *shell) radioField(key, label string, value *string, kind fieldKind, width float32) ui.Element {
 	k := &s.lk
 	var in ui.Element
-	box := ui.Row(c).Height(36).Width(width).Shrink(1).MinWidth(120).PaddingX(12).Radius(k.round(36)).Cursor(ui.CursorText)
+	// TODO(mygo 1.0): .Radius(k.round(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	box := ui.Row().Style(style.Height(36), style.Width(width), style.Shrink(1), style.MinWidth(120), style.Padding(0, 12, 0, 12), style.Radius(k.round(36)), style.Cursor(style.CursorText))
 	box.Children(func() {
-		in = keyboard(ui.TextInputBase(c.Key(key), value), kind).Placeholder(k.sentence(label)).Grow(1).MinWidth(0).Label(label).FontSize(k.bodySize())
+		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		in = keyboard(ui.TextInputBase(value).Key(key), kind).Placeholder(k.sentence(label)).Style(style.Grow(1), style.MinWidth(0), style.FontSize(k.bodySize())).Label(label)
 	})
 	switch {
 	case in.Focused():
+		// TODO(mygo 1.0): .Border is an attribute now: put s.BorderWidth(…), s.BorderColor(…) in the element's Style, given a signal or a function of the state
 		box.Border(2, k.accent)
 	case k.tonal:
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		box.Background(k.surface2)
 	default:
+		// TODO(mygo 1.0): .Border is an attribute now: put s.BorderWidth(…), s.BorderColor(…) in the element's Style, given a signal or a function of the state
 		box.Border(2, k.outline)
 	}
 	return in
@@ -207,7 +230,7 @@ func (s *shell) radioField(c *ui.Context, key, label string, value *string, kind
 
 // radioResults lists the stations Radio Browser found of the last search,
 // or the most played while there was none.
-func (s *shell) radioResults(c *ui.Context) {
+func (s *shell) radioResults() {
 	r := &s.radio
 	title := locales.RadioFound()
 	if r.key == "" {
@@ -216,54 +239,67 @@ func (s *shell) radioResults(c *ui.Context) {
 	key := "radio:" + r.key
 	q := r.query
 	res := fetch(s, key, func(ctx context.Context) ([]media.Station, error) { return s.svc.Radio.Search(ctx, q) })
+	// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	switch {
 	case !res.done:
-		s.loading(c)
+		s.loading()
 		return
 	case res.err != nil:
-		s.problem(c, res.err, func() { s.forget(key) })
+		s.problem(res.err, func() { s.forget(key) })
 		return
 	case len(res.value) == 0:
-		ui.Text(c, locales.RadioNoMatch()).FontSize(s.lk.bodySize()).TextColor(s.lk.muted)
+		// TODO(mygo 1.0): .FontSize(s.lk.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(s.lk.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.RadioNoMatch()).Style(style.FontSize(s.lk.bodySize()), style.TextColor(s.lk.muted))
 		return
 	}
 	stations := res.value
-	s.sectionTitle(c, title)
-	s.tileWrap(c, func() {
+	s.sectionTitle(title)
+	s.tileWrap(func() {
 		for i, st := range stations {
-			s.stationTile(c, "station-"+count(i), st)
+			s.stationTile("station-"+count(i), st)
 		}
 	})
 }
 
 // radioLibrary is Library › Radio: the stations the user saved, and Export.
-func (s *shell) radioLibrary(c *ui.Context) {
+func (s *shell) radioLibrary() {
 	k := &s.lk
 	stations := s.svc.Radio.Stations()
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if len(stations) == 0 {
-		ui.Text(c, k.words(locales.RadioNothingSaved())).FontSize(k.bigSize()).FontWeight(k.displayWeight()).Font(k.display).TextColor(k.accent)
-		ui.Text(c, locales.RadioNothingSavedHint()).FontSize(k.subtitleSize()).FontWeight(k.leadWeight()).MaxWidth(640).Margin(0, 0, 16)
-		if s.button(c, "radio-find", locales.RadioSearch(), true).Clicked() {
+		// TODO(mygo 1.0): .FontSize(k.bigSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .FontWeight(k.displayWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Font(k.display) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Font(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(k.words(locales.RadioNothingSaved())).Style(style.FontSize(k.bigSize()), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display), style.TextColor(k.accent))
+		// TODO(mygo 1.0): .FontSize(k.subtitleSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Text(locales.RadioNothingSavedHint()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.MaxWidth(640)).Margin(0, 0, 16)
+		s.button("radio-find", locales.RadioSearch(), true).OnClick(func() {
 			s.navigate(radioPagePath)
-		}
+		})
 		return
 	}
-	ui.Row(c).Gap(8).Wrap().Margin(0, 0, 16).Children(func() {
-		if s.button(c, "radio-find", locales.RadioSearch(), true).Clicked() {
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Row().Style(style.Gap(8), style.Wrap(true)).Margin(0, 0, 16).Children(func() {
+		s.button("radio-find", locales.RadioSearch(), true).OnClick(func() {
 			s.navigate(radioPagePath)
-		}
+		})
 		list := s.svc.Radio.ExportList()
-		b := s.button(c, "radio-export", locales.PlaylistExportList(), false)
+		b := s.button("radio-export", locales.PlaylistExportList(), false)
 		lists := func() []app.ExportList { return []app.ExportList{list} }
+		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 		if onPhone {
-			s.rowMenu(c, b, "radio-export", func(m *ui.Menu) { s.exportFormats(m, list.Name, lists()) })
+			s.rowMenu(b, "radio-export", func(m *ui.Menu) { s.exportFormats(m, list.Name, lists()) })
 		} else if b.Clicked() {
 			s.exportLists(list.Name, lists())
 		}
 	})
-	s.tileWrap(c, func() {
+	s.tileWrap(func() {
 		for i, st := range stations {
-			s.stationTile(c, "saved-"+count(i), st)
+			s.stationTile("saved-"+count(i), st)
 		}
 	})
 }
@@ -271,44 +307,55 @@ func (s *shell) radioLibrary(c *ui.Context) {
 // stationPage is a station's page: its name and what it tells of its
 // stream, what is on air while it plays, and Play, Save to the library,
 // and pinning it to the sidebar.
-func (s *shell) stationPage(c *ui.Context, id string) {
+func (s *shell) stationPage(id string) {
 	k := &s.lk
 	st, ok := s.svc.Radio.Station(id)
 	if !ok {
-		s.lost(c, locales.ShellLostWhy())
+		s.lost(locales.ShellLostWhy())
 		return
 	}
 	s.headTitle = st.Name
-	s.pageScroll(c, func() {
-		s.pageHeader(c, st.Name, nil, nil)
-		ui.Text(c, radioFact(st)).FontSize(k.subtitleSize()).FontWeight(k.leadWeight()).Margin(0, 0, 4)
+	s.pageScroll(func() {
+		s.pageHeader(st.Name, nil, nil)
+		// TODO(mygo 1.0): .FontSize(k.subtitleSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Text(radioFact(st)).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight()))).Margin(0, 0, 4)
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if len(st.Tags) > 0 {
-			ui.Text(c, strings.Join(st.Tags[:min(len(st.Tags), 8)], " · ")).FontSize(k.smallSize()).TextColor(k.muted).Margin(0, 0, 4)
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+			ui.Text(strings.Join(st.Tags[:min(len(st.Tags), 8)], " · ")).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted)).Margin(0, 0, 4)
 		}
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if cur, ok := s.st.Current(); ok && cur.Track.ID == st.ID && cur.Track.Title != st.Name {
-			ui.Text(c, locales.RadioOnAir(trackLine2(cur.Track))).FontSize(k.bodySize()).Margin(8, 0, 0)
+			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+			ui.Text(locales.RadioOnAir(trackLine2(cur.Track))).Style(style.FontSize(k.bodySize())).Margin(8, 0, 0)
 		}
-		ui.Row(c).Gap(8).Wrap().Margin(16, 0, 0).Children(func() {
-			if s.button(c, "station-play", locales.LibraryPlay(), true).Clicked() {
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Row().Style(style.Gap(8), style.Wrap(true)).Margin(16, 0, 0).Children(func() {
+			s.button("station-play", locales.LibraryPlay(), true).OnClick(func() {
 				s.playStation(st)
-			}
+			})
 			saved := s.svc.Radio.Saved(st.ID)
 			label := locales.RadioSave()
 			if saved {
 				label = locales.RadioRemove()
 			}
-			if s.button(c, "station-save", label, false).Clicked() {
+			s.button("station-save", label, false).OnClick(func() {
 				s.saveStation(st, !saved)
-			}
+			})
 			if saved {
 				on := !s.pinned(st.ID)
 				label := locales.LibraryUnpin()
 				if on {
 					label = locales.LibraryPinToTop()
 				}
-				if s.button(c, "station-pin", label, false).Clicked() {
+				s.button("station-pin", label, false).OnClick(func() {
 					s.setPinned(library.Mark{ID: st.ID, Kind: library.MarkStation, Title: st.Name}, on)
-				}
+				})
 			}
 		})
 	})
@@ -327,6 +374,7 @@ func trackLine2(t media.Track) string {
 // player bar: a station is no song to like, add to a mix or download, so
 // it leaves the queue, and is saved as a station is.
 func (s *shell) radioTrackMenu(m *ui.Menu, t media.Track, queued int) {
+	// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
 	if queued > s.st.Index && m.Item(locales.PanelRemoveFromQueue()).Chosen() {
 		s.takeFromQueueAt(queued)
 	}
@@ -360,30 +408,53 @@ var radioNav = navItem{"radio", locales.RadioTitle, "radio", radioPagePath}
 
 // radioTile opens the Radio page, beside the mixes' tiles, as New mix's tile
 // and Import a playlist's do.
-func (s *shell) radioTile(c *ui.Context) {
+func (s *shell) radioTile() {
 	k := &s.lk
-	t := s.buttonBase(c.Key("radio-tile")).Width(k.tileWidth()).Shrink(0).Column().AlignItems(ui.Start).
-		Label(locales.RadioTitle()).Cursor(ui.CursorPointer)
-	if t.Clicked() {
+	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+	// TODO(mygo 1.0): .Width(k.tileWidth()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := s.buttonBase().Style(style.Width(k.tileWidth()), style.NoShrink(true), style.Direction(style.Vertical), style.Align(style.Start), style.Cursor(style.CursorPointer)).Label(locales.RadioTitle())
+	t.OnClick(func() {
 		s.navigate(radioPagePath)
-	}
+	})
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if !k.cards {
-		t.Height(k.tileWidth()).Justify(ui.SpaceBetween).Padding(16).Background(k.tile(1)).Radius(k.radius).Children(func() {
-			ui.Text(c, k.words(locales.RadioTitle())).FontSize(k.size(1.5)).FontWeight(k.titleWeight()).Font(k.display).TextColor(k.tileText)
+		// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Justify is an attribute now: put s.Justify(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
+		t.Height(k.tileWidth()).Justify(style.SpaceBetween).Padding(16).Background(k.tile(1)).Radius(k.radius).Children(func() {
+			// TODO(mygo 1.0): .FontSize(k.size(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .FontWeight(k.titleWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Font(k.display) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Font(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.tileText) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(k.words(locales.RadioTitle())).Style(style.FontSize(k.size(1.5)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.TextColor(k.tileText))
 		})
 		return
 	}
 	fill := k.surface
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if t.Hovered() {
 		fill = k.surface2
 	}
 	pad := k.cardPad()
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Gap is an attribute now: put s.Gap(…) in the element's Style, given a signal or a function of the state
 	t.Gap(8).Padding(pad, pad, pad+4).Radius(k.radiusSm + pad).Background(fill).Children(func() {
-		ui.Box(c).Size(k.cover, k.cover).Radius(k.radiusSm).Background(k.tile(1)).Center().Children(func() {
-			ui.Icon(c, icon("radio")).FontSize(k.cover / 4).TextColor(k.tileText)
+		// TODO(mygo 1.0): .Size(k.cover) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Background(k.tile(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Box().Style(style.Width(k.cover), style.Height(k.cover), style.Radius(k.radiusSm), style.Background(k.tile(1)), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(k.cover / 4) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.tileText) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Icon(icon("radio")).Style(style.FontSize(k.cover/4), style.TextColor(k.tileText))
 		})
-		ui.Column(c).Width(k.cover).Gap(2).Children(func() {
-			k.labelWeight(ui.Text(c, locales.RadioTitle()).FontSize(k.bodySize()).SingleLine())
+		// TODO(mygo 1.0): .Width(k.cover) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(style.Width(k.cover), style.Gap(2)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			k.labelWeight(ui.Text(locales.RadioTitle()).Style(style.FontSize(k.bodySize()), style.SingleLine(true)))
 		})
 	})
 }

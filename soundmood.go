@@ -1,6 +1,7 @@
 package main
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -94,10 +95,14 @@ func (s *shell) moodWhy(m settings.Mood) string {
 // speed: a row each, the one set checked, which sets it and closes the
 // menu. A mood that can't play what plays now is dimmed, and its tip tells
 // why, as does one that plays only part of itself.
-func (s *shell) moodRows(c *ui.Context, open *bool) {
+func (s *shell) moodRows(open *bool) {
 	k := &s.lk
-	ui.Box(c).Height(1).Margin(4, 6).Background(k.border)
-	ui.Text(c, k.words(locales.MoodTitle())).FontSize(k.captionSize()).TextColor(k.muted).Padding(4, 10, 6).SingleLine()
+	// TODO(mygo 1.0): .Background(k.border) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Box().Style(style.Height(1), style.Margin(4, 6), style.Background(k.border))
+	// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+	ui.Text(k.words(locales.MoodTitle())).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.SingleLine(true)).Padding(4, 10, 6)
 	for _, m := range settings.Moods {
 		on := m == s.set.SoundMood.Mood || m == settings.MoodOff && !s.set.SoundMood.Mood.On()
 		name := moodTitle(m)
@@ -106,33 +111,43 @@ func (s *shell) moodRows(c *ui.Context, open *bool) {
 		if why := s.moodWhy(m); why != "" {
 			label = locales.MoodMenuLabel(name, why)
 		}
-		tip := ui.Box(c.Key("mood-tip-" + string(m)))
+		tip := ui.Box().Key("mood-tip-" + string(m))
 		if label != name {
 			tip.Tooltip(label)
 		}
 		tip.Children(func() {
-			b := s.buttonBase(c.Key("mood-" + string(m))).Height(32).PaddingX(10).Gap(10).Radius(k.radiusSm).
-				Justify(ui.Start).AlignItems(ui.Center).Label(label).Role(ui.RoleMenuItemRadio).Checked(on).
-				Disabled(locked != "").Cursor(ui.CursorPointer)
+			// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+			// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			b := s.buttonBase().Style(style.Height(32), style.Padding(0, 10, 0, 10), style.Gap(10), style.Radius(k.radiusSm), style.Justify(style.Start), style.Align(style.Center), style.Cursor(style.CursorPointer)).Label(label).Role(ui.RoleMenuItemRadio).Checked(on).
+				Disabled(locked != "")
+			// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			switch {
 			case locked != "":
-				b.Opacity(0.45)
+				// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+				b.Style(ui.LiveOpacity(0.45))
 			case b.Pressed():
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				b.Background(k.press)
 			case b.Hovered():
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				b.Background(k.hover)
 			}
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			if b.Clicked() && locked == "" {
 				s.setMood(m)
 				*open = false
 			}
 			b.Children(func() {
-				ui.Box(c).Size(16, 16).Shrink(0).Children(func() {
+				ui.Box().Style(style.Width(16), style.Height(16), style.NoShrink(true)).Children(func() {
+					// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 					if on {
-						ui.Icon(c, icon("check")).FontSize(16).TextColor(k.accent)
+						// TODO(mygo 1.0): .TextColor(k.accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Icon(icon("check")).Style(style.FontSize(16), style.TextColor(k.accent))
 					}
 				})
-				ui.Text(c, name).FontSize(k.bodySize()).SingleLine()
+				// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(name).Style(style.FontSize(k.bodySize()), style.SingleLine(true))
 			})
 		})
 	}
@@ -155,9 +170,9 @@ func (s *shell) moodItems(m *ui.Menu) {
 				label = locales.MoodMenuLabel(label, why)
 			}
 			on := mood == set || mood == settings.MoodOff && !set.On()
-			if m.Item(label).Radio(on).Disabled(s.moodLocked(mood) != "").Chosen() {
+			m.Item(label).Radio(on).Disabled(s.moodLocked(mood) != "").OnClick(func() {
 				s.setMood(mood)
-			}
+			})
 		}
 	})
 }
@@ -181,24 +196,32 @@ func (s *shell) moodCommands() []command {
 // moodName names the sound mood that plays after the artists, in the
 // player bar: a click on it turns it off. A phone's names it in its line
 // (artistsLine).
-func (s *shell) moodName(c *ui.Context) {
+func (s *shell) moodName() {
 	m := s.st.Mood
 	if !m.On() || onPhone {
 		return
 	}
 	k := &s.lk
 	name := moodTitle(m)
-	ui.Text(c, "·").FontSize(k.smallSize()).TextColor(k.muted).Shrink(0)
+	// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Text("·").Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.NoShrink(true))
 	off := locales.MoodTurnOff(name)
-	b := s.buttonBase(c.Key("player-mood")).Shrink(0).Label(off).Tooltip(off).Cursor(ui.CursorPointer)
+	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+	b := s.buttonBase().Style(style.NoShrink(true), style.Cursor(style.CursorPointer)).Label(off).Tooltip(off)
 	ink := k.muted
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if b.Hovered() {
 		ink = k.text
 	}
-	if b.Clicked() {
+	b.OnClick(func() {
 		s.setMood(settings.MoodOff)
-	}
-	b.Children(func() { ui.Text(c, name).FontSize(k.smallSize()).TextColor(ink).SingleLine() })
+	})
+	b.Children(func() {
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(name).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.SingleLine(true))
+	})
 }
 
 // heardSpeed is the speed the player bar shows the current track at: the

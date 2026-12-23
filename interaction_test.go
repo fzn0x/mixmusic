@@ -1079,8 +1079,8 @@ func TestSaveAsMix(t *testing.T) {
 	tt := tester(t, s)
 	show(s, tt, "/album/al-x")
 	menu := s.collectionMenu("Mezzanine", testTracks[:2], "", media.SourceYouTube, "")
-	tt2 := ui.NewTester(func(c *ui.Context) {
-		ui.Button(c, "More").Menu(menu)
+	tt2 := ui.NewTester(func() {
+		ui.Button("More").Menu(menu)
 	}, 200, 100)
 	if err := tt2.Click("More"); err != nil {
 		t.Fatal(err)
@@ -1108,7 +1108,7 @@ func TestCopyIntoMix(t *testing.T) {
 	s := newTestShell(t)
 	items := func(importID string) []string {
 		menu := s.collectionMenu("Chill", testTracks[:2], "", media.SourceYouTube, importID)
-		tt := ui.NewTester(func(c *ui.Context) { ui.Button(c, "More").Menu(menu) }, 200, 100)
+		tt := ui.NewTester(func() { ui.Button("More").Menu(menu) }, 200, 100)
 		if err := tt.Click("More"); err != nil {
 			t.Fatal(err)
 		}

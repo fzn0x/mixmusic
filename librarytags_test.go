@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/library"
@@ -18,7 +19,7 @@ import (
 
 // focusOnRole tabs to the control of role labelled label, until it has
 // the focus.
-func focusOnRole(t *testing.T, tt *ui.Tester, role ui.Role, label string) {
+func focusOnRole(t *testing.T, tt *ui.Tester, role ui.AccessRole, label string) {
 	t.Helper()
 	for range 300 {
 		if info, _ := tt.AccessByRole(role, label); info.Focused {
@@ -143,7 +144,7 @@ func TestTagColoursRead(t *testing.T) {
 			}
 		}
 	}
-	grey := ui.RGB(120, 120, 120)
+	grey := style.RGB(120, 120, 120)
 	for _, h := range tagPalette {
 		if r := contrast(nrgba(s.tagInk(h.name, grey)), nrgba(grey)); r < 3 {
 			t.Errorf("%s on grey at %.2f:1", h.name, r)

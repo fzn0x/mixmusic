@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/player"
@@ -96,7 +97,7 @@ func TestNowPlayingGround(t *testing.T) {
 	if g == home {
 		t.Error("the now playing page is on the theme's ground")
 	}
-	for _, ink := range []ui.Color{k.text, k.muted} {
+	for _, ink := range []style.Color{k.text, k.muted} {
 		if r := contrast(nrgba(ink), g); r < groundRatio-0.05 {
 			t.Errorf("%v reads at %.2f on the ground %v", ink, r, g)
 		}

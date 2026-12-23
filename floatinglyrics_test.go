@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -245,7 +246,7 @@ func TestFloatingColour(t *testing.T) {
 		t.Errorf("white: %v", got)
 	}
 	x.set(func(s *shell) { s.setPref(func(st *settings.Settings) { st.FloatingLyricsColor = "#ff8800" }) })
-	if got := x.f.lit(); got != ui.RGB(255, 136, 0) {
+	if got := x.f.lit(); got != style.RGB(255, 136, 0) {
 		t.Errorf("#ff8800: %v", got)
 	}
 }
@@ -294,7 +295,8 @@ func TestSungLook(t *testing.T) {
 	line := floatingSong.Lines[0]
 	key := sungKey{line.Text, ui.Font{Size: 32}, 800, ui.LeftToRight}
 	start := shapeSung(key, line.Words)
-	middle := shapeSungWith(key, sungLook{shadow: ui.NewTextShadow(0, 1, 3, floatingShadow), align: ui.Center}, line.Words)
+	// TODO(mygo 1.0): ui.NewTextShadow(x, y, blur, color) is the attribute ui.TextShadow(x, y, blur, color) in 1.0, given to Style
+	middle := shapeSungWith(key, sungLook{shadow: ui.NewTextShadow(0, 1, 3, floatingShadow), align: style.Center}, line.Words)
 	if len(start.rows) != 1 || len(middle.rows) != 1 {
 		t.Fatalf("%d and %d rows", len(start.rows), len(middle.rows))
 	}

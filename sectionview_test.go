@@ -23,7 +23,7 @@ import (
 // from the page's own path, and faded in across. Once the section shows,
 // the window rests.
 func TestSectionsHoldStill(t *testing.T) {
-	defer func(was func(*shell, *ui.Context) bool) { systemBarNames = was }(systemBarNames)
+	defer func(was func(*shell) bool) { systemBarNames = was }(systemBarNames)
 	pages := []struct {
 		path, title string
 		// first is the pivot the page's own path shows; pivots are pressed
@@ -46,7 +46,7 @@ func TestSectionsHoldStill(t *testing.T) {
 		// phone is set for an Android phone's, under the system's bar.
 		phone bool
 	}{{"phone", 390, 844, true}, {"narrow", 390, 844, false}, {"computer", 1280, 820, false}} {
-		systemBarNames = func(*shell, *ui.Context) bool { return size.phone }
+		systemBarNames = func(*shell) bool { return size.phone }
 		for _, layout := range []settings.Layout{settings.LayoutTiles, settings.LayoutBlend} {
 			for _, p := range pages {
 				t.Run(size.name+"-"+string(layout)+p.path, func(t *testing.T) {

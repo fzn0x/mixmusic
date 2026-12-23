@@ -183,10 +183,10 @@ func TestPhoneHeadsUnderTheSystemBar(t *testing.T) {
 		return n
 	}
 	bar := func(on bool) {
-		systemBarNames = func(*shell, *ui.Context) bool { return on }
+		systemBarNames = func(*shell) bool { return on }
 		tt.Frame()
 	}
-	defer func(was func(*shell, *ui.Context) bool) { systemBarNames = was }(systemBarNames)
+	defer func(was func(*shell) bool) { systemBarNames = was }(systemBarNames)
 	for _, page := range []struct{ path, title string }{
 		{"/settings", locales.SettingsTitle()},
 		{welcomePath, locales.WelcomeTitle()},

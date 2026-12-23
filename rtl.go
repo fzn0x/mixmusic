@@ -15,7 +15,9 @@ import "github.com/egoist/mygo/ui"
 // bar, at the side lines start and at the other: TitleBar tells them by
 // the window's left and right, which the start and the end swap right to
 // left.
-func barInsets(c *ui.Context) (start, end float32) {
+func barInsets() (start, end float32) {
+	c := ui.Current()
+	// TODO(mygo 1.0): c.TitleBar() returns a ui.Reader[ui.TitleBar] in 1.0: read it with Get in a binding to follow it
 	bar := c.TitleBar()
 	if c.Direction() == ui.RightToLeft {
 		return bar.Right, bar.Left
@@ -28,8 +30,8 @@ func barInsets(c *ui.Context) (start, end float32) {
 // the end of each: on macOS the buttons sit at the window's start, over the
 // sidebar's top, or over the top bar's with the sides swapped (#588), where
 // the sidebar is at the end; the top bar still drags the window.
-func (s *shell) windowInsets(c *ui.Context) (railStart, railEnd, topStart, topEnd float32) {
-	start, end := barInsets(c)
+func (s *shell) windowInsets() (railStart, railEnd, topStart, topEnd float32) {
+	start, end := barInsets()
 	if s.set.SwapSides {
 		return 0, end, start, 0
 	}
@@ -40,7 +42,8 @@ func (s *shell) windowInsets(c *ui.Context) (railStart, railEnd, topStart, topEn
 // arrows of history and of shelves point back to the right, and the sidebar
 // is on the right, right to left. The other icons show a shape, which reads
 // alike either way, or a direction of playback, which doesn't turn.
-func lineIcon(c *ui.Context, name string) *ui.SVG {
+func lineIcon(name string) *ui.SVG {
+	c := ui.Current()
 	if svg, ok := mirroredIcons[name]; ok && c.Direction() == ui.RightToLeft {
 		return svg
 	}

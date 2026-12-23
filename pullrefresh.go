@@ -17,6 +17,7 @@ package main
 import (
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/locales"
@@ -36,6 +37,7 @@ const (
 	pullBar, pullStretch = 56, 16
 )
 
+// TODO(mygo 1.0): ui.RefreshState is gone: .PullToRefresh(refreshing *ui.Signal[bool], fn)
 // pullState is a pull of the page shown, and the gesture it's of.
 type pullState struct {
 	// by is how far the page at is pulled, 0 while it isn't, and was how
@@ -156,6 +158,7 @@ func (s *shell) touchPull(page ui.Element) {
 	}
 }
 
+// TODO(mygo 1.0): ui.RefreshState is gone: .PullToRefresh(refreshing *ui.Signal[bool], fn)
 // pullToRefresh is MyGo's pull to refresh of page. Tests pull with it: a
 // desktop's scrolling, which tests run on, has no overscroll to pull.
 var pullToRefresh = func(page ui.Element, r *ui.RefreshState) bool { return page.PullToRefresh(r) }
@@ -164,6 +167,7 @@ var pullToRefresh = func(page ui.Element, r *ui.RefreshState) bool { return page
 // may pull it. What a pull takes, the page doesn't scroll by, which it
 // couldn't anyway, at its top.
 func (s *shell) pullInput(ev ui.InputEvent) bool {
+	// TODO(mygo 1.0): this ui.InputKind is gone: use OnPointer (ui.PointerEvent), OnPointerMove, OnKey (ui.KeyEvent), OnScroll, OnPinch and OnTouch
 	if ev.Kind != ui.InputScroll {
 		return false
 	}
@@ -182,6 +186,7 @@ func (s *shell) pullInput(ev ui.InputEvent) bool {
 // lyrics of the now playing page: the scrolling over it goes on to the
 // page's handler, and never pulls the page.
 func (s *shell) scrollsInside(ev ui.InputEvent) bool {
+	// TODO(mygo 1.0): this ui.InputKind is gone: use OnPointer (ui.PointerEvent), OnPointerMove, OnKey (ui.KeyEvent), OnScroll, OnPinch and OnTouch
 	if ev.Kind == ui.InputScroll {
 		s.pull.inside = true
 	}
@@ -204,7 +209,8 @@ func (s *shell) pullAt() {
 // the page refreshes when it does. While the computer asks for less
 // motion, it opens whole and closes at once, and its arrow stays still.
 // It builds nothing while it's closed.
-func (s *shell) pullStrip(c *ui.Context) {
+func (s *shell) pullStrip() {
+	c := ui.Current()
 	p := &s.pull
 	s.pullAt()
 	p.inside = false
@@ -213,27 +219,32 @@ func (s *shell) pullStrip(c *ui.Context) {
 	}
 	if p.by > 0 {
 		p.was = p.by
+		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 		c.After(pullRest - c.Now().Sub(p.last))
 	} else if p.shown == 0 {
 		return
 	}
 	k := &s.lk
 	still := c.Preferences().ReduceMotion
-	strip := ui.Column(c.Key("pull-strip")).Shrink(0).Clip().AlignItems(ui.Center).Justify(ui.Center)
+	strip := ui.Column().Key("pull-strip").Style(style.NoShrink(true), style.Overflow(style.Clip), style.Align(style.Center), style.Justify(style.Center))
 	var h float32
 	switch {
 	case p.by > 0 && still:
+		// TODO(mygo 1.0): animations keyed on an element are gone: Jump, Velocity and Settled are methods of the *ui.Animated made once (see docs/ui/migration.md#animation)
 		h = strip.Jump("open", pullBar)
 	case p.by > 0:
 		h = strip.Jump("open", pullHeight(p.by))
 	default:
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		h = strip.AnimateTo("open", 0, k.spring(true))
 	}
 	if h < 0.5 {
 		h = 0
 	}
 	p.shown = h
-	strip.Height(h).Opacity(min(1, h/(pullBar*0.75)))
+	// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
+	strip.Height(h).Style(ui.LiveOpacity(min(1, h/(pullBar*0.75))))
 	far, gone := p.was >= pullFar, min(p.was/pullFar, 1)
 	label, ink := locales.PullRefreshPull(), k.muted
 	switch {
@@ -243,28 +254,33 @@ func (s *shell) pullStrip(c *ui.Context) {
 		label, ink = locales.PullRefreshRefreshing(), k.accentText
 	}
 	strip.Children(func() {
-		ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
-			badge := ui.Box(c).Size(28, 28).Shrink(0).Radius(14).Center()
+		ui.Row().Style(style.Gap(10), style.Align(style.Center)).Children(func() {
+			badge := ui.Box().Style(style.Width(28), style.Height(28), style.NoShrink(true), style.Radius(14), style.Align(style.Center), style.Justify(style.Center))
 			if far {
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				badge.Background(k.accent)
 			} else {
 				track, fill := k.border, k.accent
 				badge.Draw(func(pt *ui.Painter, r ui.Rect) { pullRing(pt, r, gone, track, fill) })
 			}
 			badge.Children(func() {
-				arrow := ui.Icon(c, icon("refresh")).FontSize(16).TextColor(ink)
+				// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				arrow := ui.Icon(icon("refresh")).Style(style.FontSize(16), style.TextColor(ink))
 				if !still {
+					// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 					arrow.Rotate(gone * 270)
 				}
 			})
-			ui.Text(c, k.sentence(label)).FontSize(k.smallSize()).TextColor(k.muted)
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(k.sentence(label)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 		})
 	})
 }
 
 // pullRing paints the ring of a pull in r: its track, and from the top
 // round to gone of it, the part filled.
-func pullRing(p *ui.Painter, r ui.Rect, gone float32, track, fill ui.Color) {
+func pullRing(p *ui.Painter, r ui.Rect, gone float32, track, fill style.Color) {
 	const width = 2
 	cx, cy, rad := r.X+r.W/2, r.Y+r.H/2, min(r.W, r.H)/2-width/2
 	var ring ui.Path

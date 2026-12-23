@@ -58,7 +58,8 @@ func phoneFramesUntil(t *testing.T, tt *ui.Tester, what string, ok func() bool) 
 // Desktop: the QR code and the address, the port, Keep phones paired,
 // and no phone paired yet.
 func TestPhoneRemoteSettings(t *testing.T) {
-	s, tt, base := phoneShell(t)
+	// TODO(mygo 1.0): phoneShell reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
+	s, tt, base := phoneShell()
 	if !strings.HasPrefix(base, "http://127.0.0.1:") {
 		t.Fatalf("address %q", base)
 	}
@@ -79,7 +80,8 @@ func TestPhoneRemoteSettings(t *testing.T) {
 // TestPhoneAskAllowed pairs a phone that scanned the QR code once the
 // user allows it in the dialog, and lists it.
 func TestPhoneAskAllowed(t *testing.T) {
-	s, tt, base := phoneShell(t)
+	// TODO(mygo 1.0): phoneShell reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
+	s, tt, base := phoneShell()
 	url, _, _ := s.a.Remote().PhoneURL()
 	_, secret, _ := strings.Cut(url, "#")
 	done := make(chan int, 1)
@@ -105,7 +107,8 @@ func TestPhoneAskAllowed(t *testing.T) {
 
 // TestPhoneAskRefusedByEscape refuses a phone as the dialog closes.
 func TestPhoneAskRefusedByEscape(t *testing.T) {
-	s, tt, base := phoneShell(t)
+	// TODO(mygo 1.0): phoneShell reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
+	s, tt, base := phoneShell()
 	url, _, _ := s.a.Remote().PhoneURL()
 	_, secret, _ := strings.Cut(url, "#")
 	done := make(chan []byte, 1)
@@ -128,7 +131,8 @@ func TestPhoneAskRefusedByEscape(t *testing.T) {
 // TestPhoneCodeDialog shows the code a phone that typed the address types,
 // and Cancel refuses it.
 func TestPhoneCodeDialog(t *testing.T) {
-	s, tt, base := phoneShell(t)
+	// TODO(mygo 1.0): phoneShell reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
+	s, tt, base := phoneShell()
 	if code, body := phonePost(base, "/api/code", map[string]string{"name": "Kitchen"}); code != 200 {
 		t.Fatalf("asking a code: %d %s", code, body)
 	}

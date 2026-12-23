@@ -22,6 +22,7 @@ import (
 	"log"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -48,7 +49,7 @@ func clipKey(id string) string { return "clip:" + id }
 // its album that loops, and reports whether it did: not while the clip is
 // looked for, nor before a frame told the window's pixels, nor for a
 // track of none.
-func (s *shell) clipSleeve(c *ui.Context, t media.Track, size float32) bool {
+func (s *shell) clipSleeve(t media.Track, size float32) bool {
 	m := &s.moving.clips
 	if !s.set.MovingCovers || !s.svc.Player.HasClips() || m.broken[t.ID] || s.pixelScale <= 0 || s.videoProblem() != "" || s.svc.System.MiniPlayerOpen() {
 		return false
@@ -65,23 +66,30 @@ func (s *shell) clipSleeve(c *ui.Context, t media.Track, size float32) bool {
 	}
 	k := &s.lk
 	v := &s.video
-	asked := !s.still(c) || m.played[t.ID]
+	asked := !s.still() || m.played[t.ID]
 	playing := s.st.Playing && !s.st.Buffering
 	shown := v.status.Src == src.Src && v.status.Shown
-	ui.Box(c.Key("sleeve-clip")).Size(size, size).Shrink(0).Radius(k.radiusSm).Clip().Children(func() {
+	// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Box().Key("sleeve-clip").Style(style.Width(size), style.Height(size), style.NoShrink(true), style.Radius(k.radiusSm), style.Overflow(style.Clip)).Children(func() {
 		// A GIF cover holds still under the clip that shows.
-		s.movingCoverLarge(c, "sleeve", t.Artwork, size, playing && !shown, locales.CollectionMovingCover(t.Title))
+		s.movingCoverLarge("sleeve", t.Artwork, size, playing && !shown, locales.CollectionMovingCover(t.Title))
+		// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		switch {
 		case !asked:
-			b := s.buttonBase(c.Key("sleeve-clip-play")).Size(42, 42).Radius(21).Background(k.accent).Absolute().
-				End(8).Bottom(8).Label(locales.MovingClipPlay()).Tooltip(locales.MovingClipPlay()).Cursor(ui.CursorPointer)
-			if b.Clicked() {
+			// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+			// TODO(mygo 1.0): .Background(k.accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			b := s.buttonBase().Style(style.Width(42), style.Height(42), style.Radius(21), style.Background(k.accent), style.Position(style.Absolute), style.InsetEnd(8), style.Bottom(8), style.Cursor(style.CursorPointer)).Label(locales.MovingClipPlay()).Tooltip(locales.MovingClipPlay())
+			// TODO(mygo 1.0): this handler changes m.played, m.played[t.ID], which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			b.OnClick(func() {
 				if m.played == nil {
 					m.played = map[string]bool{}
 				}
 				m.played[t.ID] = true
-			}
-			b.Children(func() { ui.Icon(c, icon("play")).FontSize(18).TextColor(k.accentText) })
+			})
+			b.Children(func() {
+				// TODO(mygo 1.0): .TextColor(k.accentText) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Icon(icon("play")).Style(style.FontSize(18), style.TextColor(k.accentText))
+			})
 			return
 		case v.view == nil:
 			s.makeVideoView()
@@ -91,10 +99,12 @@ func (s *shell) clipSleeve(c *ui.Context, t media.Track, size float32) bool {
 		if shown {
 			target = 1
 		}
-		web := ui.WebView(c.Key("clip "+src.Src), v.view).Absolute().Left(0).Top(0).Size(size, size).Label(label)
+		web := ui.WebView(v.view).Key("clip "+src.Src).Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(size), style.Height(size)).Label(label)
 		// Until its first frame, the page shows nothing over the cover.
-		web.Opacity(web.Animate("fade", target, videoFade))
-		ui.Box(c.Key("sleeve-clip-over")).Absolute().Left(0).Top(0).Size(size, size).ContextMenu(func(m *ui.Menu) { s.trackMenu(m, t) })
+		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
+		web.Style(ui.LiveOpacity(web.Animate("fade", target, videoFade)))
+		ui.Box().Key("sleeve-clip-over").Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(size), style.Height(size)).ContextMenu(func(m *ui.Menu) { s.trackMenu(m, t) })
 		filter := ""
 		if k.fx.phosphor {
 			filter = videoFilter
@@ -174,12 +184,13 @@ func (s *shell) movingCoverItem(m *ui.Menu, t media.Track) {
 	if !s.set.MovingCovers || !s.svc.Player.HasClips() || t.IsEpisode() {
 		return
 	}
-	if m.Item(locales.MovingClipFindAgain()).Chosen() {
+	// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+	m.Item(locales.MovingClipFindAgain()).OnClick(func() {
 		s.svc.Player.ForgetMovingCover(t)
 		c := &s.moving.clips
 		delete(c.failed, t.ID)
 		delete(c.broken, t.ID)
 		s.forget(clipKey(t.ID))
 		s.notes = append(s.notes, notice(locales.MovingClipLooking(t.Title)))
-	}
+	})
 }

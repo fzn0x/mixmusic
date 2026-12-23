@@ -1,6 +1,7 @@
 package main
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -39,15 +40,19 @@ func shortListText(short *media.ShortList, noun string, source media.Source) str
 // again, which asks for it again with retry, but for a list that stopped
 // at the most the service gives. For another error it shows nothing. It
 // reports whether it showed, beside what came.
-func (s *shell) shortListLine(c *ui.Context, key, noun string, source media.Source, err error, retry func()) bool {
+func (s *shell) shortListLine(key, noun string, source media.Source, err error, retry func()) bool {
 	short, ok := media.Short(err)
 	if !ok {
 		return false
 	}
 	k := &s.lk
-	ui.Row(c).Gap(12).Margin(0, 0, 16).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, shortListText(short, noun, source)).FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(640)
-		if !short.Cut && s.button(c, key+"-retry", locales.WidgetsTryAgain(), false).Clicked() {
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Row().Style(style.Gap(12), style.Align(style.Center)).Margin(0, 0, 16).Children(func() {
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(shortListText(short, noun, source)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640))
+		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+		if !short.Cut && s.button(key+"-retry", locales.WidgetsTryAgain(), false).Clicked() {
 			retry()
 		}
 	})
@@ -68,7 +73,7 @@ func (s *shell) shortListItem(m *ui.Menu, key, noun string, source media.Source,
 		m.Item(text).Disabled(true)
 		return
 	}
-	if m.Item(locales.ShortListItemRetry(text)).Chosen() {
+	m.Item(locales.ShortListItemRetry(text)).OnClick(func() {
 		s.refetch(key)
-	}
+	})
 }

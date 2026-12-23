@@ -4,6 +4,7 @@ import (
 	"context"
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -54,13 +55,13 @@ func romajiKey(t media.Track) string { return "lyrics-romaji:" + lyricsTrackKey(
 // readings of their kanji download, or that they couldn't, with try again.
 // Where quiet is set, as for the full-screen lyrics, it says nothing: kanji
 // show as they are until the readings come.
-func (s *shell) lyricsRomaji(c *ui.Context, t media.Track, ly lyrics.Lyrics, where string, quiet bool) ([]string, [][]string) {
+func (s *shell) lyricsRomaji(t media.Track, ly lyrics.Lyrics, where string, quiet bool) ([]string, [][]string) {
 	key := romajiKey(t)
 	r := fetch(s, key, func(ctx context.Context) (romaji.Lines, error) { return s.svc.Catalog.LyricsRomaji(ctx, ly) })
 	switch {
 	case !r.done:
 		if !quiet {
-			s.lyricsNote(c, locales.LyricsRomajiWaiting())
+			s.lyricsNote(locales.LyricsRomajiWaiting())
 		}
 		return nil, nil
 	case r.err != nil || len(r.value.Romaji) != len(ly.Lines):
@@ -73,10 +74,11 @@ func (s *shell) lyricsRomaji(c *ui.Context, t media.Track, ly lyrics.Lyrics, whe
 		v.again = key
 		s.refetch(key)
 	}
+	// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	switch r.value.Readings {
 	case romaji.Downloading:
 		if !quiet {
-			s.lyricsNote(c, locales.LyricsKanjiDownloading())
+			s.lyricsNote(locales.LyricsKanjiDownloading())
 		}
 		s.awaitRomaji(key)
 	case romaji.Unavailable:
@@ -84,9 +86,12 @@ func (s *shell) lyricsRomaji(c *ui.Context, t media.Track, ly lyrics.Lyrics, whe
 			break
 		}
 		k := &s.lk
-		ui.Row(c).Padding(0, 24, 8).Gap(12).AlignItems(ui.Center).Shrink(0).Children(func() {
-			ui.Text(c, locales.LyricsKanjiUnavailable()).FontSize(k.smallSize()).TextColor(k.muted)
-			if s.link(c, "lyrics-romaji-again-"+where, locales.WidgetsTryAgain()) {
+		// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+		ui.Row().Padding(0, 24, 8).Style(style.Gap(12), style.Align(style.Center), style.NoShrink(true)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.LyricsKanjiUnavailable()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+			if s.link("lyrics-romaji-again-"+where, locales.WidgetsTryAgain()) {
 				s.svc.Catalog.RomajiAgain()
 				s.refetch(key)
 			}

@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -174,14 +175,14 @@ func TestCacheMarkStates(t *testing.T) {
 }
 
 func TestCacheMarkColumnReservation(t *testing.T) {
-	measureAfter := func(draw func(c *ui.Context)) float32 {
+	measureAfter := func(draw func()) float32 {
 		t.Helper()
-		tt := ui.NewTester(func(c *ui.Context) {
-			ui.Row(c).Gap(6).Children(func() {
+		tt := ui.NewTester(func() {
+			ui.Row().Style(style.Gap(6)).Children(func() {
 				if draw != nil {
-					draw(c)
+					draw()
 				}
-				ui.Text(c, "after")
+				ui.Text("after")
 			})
 		}, 200, 40)
 		tt.Frame()
@@ -206,14 +207,14 @@ func TestCacheMarkColumnReservation(t *testing.T) {
 	})
 	cacheOnly.cacheSnap = snap
 
-	if x := measureAfter(func(ctx *ui.Context) { cacheOnly.downloadMark(ctx, "m", uncached, false) }); x != baseline {
+	if x := measureAfter(func() { cacheOnly.downloadMark("m", uncached, false) }); x != baseline {
 		t.Errorf("uncached row reserved width without downloads: after.X=%v, baseline=%v", x, baseline)
 	}
-	if x := measureAfter(func(ctx *ui.Context) { cacheOnly.downloadMark(ctx, "m", cached, false) }); x <= baseline {
+	if x := measureAfter(func() { cacheOnly.downloadMark("m", cached, false) }); x <= baseline {
 		t.Errorf("cached row did not draw mark: after.X=%v, baseline=%v", x, baseline)
 	}
-	if x := measureAfter(func(ctx *ui.Context) {
-		cacheOnly.downloadMarkWith(ctx, "m", uncached, false, offlineMarkOptions{reserve: true})
+	if x := measureAfter(func() {
+		cacheOnly.downloadMarkWith("m", uncached, false, offlineMarkOptions{reserve: true})
 	}); x <= baseline {
 		t.Errorf("reserved uncached row did not keep mark width: after.X=%v, baseline=%v", x, baseline)
 	}
@@ -231,8 +232,8 @@ func TestCacheMarkColumnReservation(t *testing.T) {
 	albumPlain := testTrack("yt:fffffffffff", "Exchange", "Massive Attack", "AlbumPlain", media.SourceYouTube)
 	measureAlbumX := func(key string, list []media.Track, label string) float32 {
 		t.Helper()
-		tt := ui.NewTester(func(ctx *ui.Context) {
-			cacheOnly.trackList(ctx, key, list, trackListOptions{album: true})
+		tt := ui.NewTester(func() {
+			cacheOnly.trackList(key, list, trackListOptions{album: true})
 		}, 900, 300)
 		tt.Frame()
 		tt.Frame()
@@ -257,13 +258,13 @@ func TestCacheMarkColumnReservation(t *testing.T) {
 	withDL := newTestShellOf(t, func(o *app.Options) { o.DownloadsDir = dlDir })
 	withDL.cacheSnap = snap
 
-	xDone := measureAfter(func(ctx *ui.Context) { withDL.downloadMark(ctx, "m", keptTracks[0], false) })
-	xCached := measureAfter(func(ctx *ui.Context) { withDL.downloadMark(ctx, "m", cached, false) })
-	xUncached := measureAfter(func(ctx *ui.Context) { withDL.downloadMark(ctx, "m", uncached, false) })
+	xDone := measureAfter(func() { withDL.downloadMark("m", keptTracks[0], false) })
+	xCached := measureAfter(func() { withDL.downloadMark("m", cached, false) })
+	xUncached := measureAfter(func() { withDL.downloadMark("m", uncached, false) })
 	if xDone <= baseline || xCached != xDone || xUncached != xDone {
 		t.Errorf("download column misaligned: baseline=%v done=%v cached=%v uncached=%v", baseline, xDone, xCached, xUncached)
 	}
-	if x := measureAfter(func(ctx *ui.Context) { withDL.downloadMarkInline(ctx, "m", uncached, false) }); x != baseline {
+	if x := measureAfter(func() { withDL.downloadMarkInline("m", uncached, false) }); x != baseline {
 		t.Errorf("inline mark reserved width for uncached row: after.X=%v, baseline=%v", x, baseline)
 	}
 }
@@ -278,11 +279,11 @@ func TestCacheMarkNoWritingRingAndVariants(t *testing.T) {
 	trG := testTrack("yt:ggggggggggg", "Black Milk", "Massive Attack", "Mezzanine", media.SourceYouTube)
 
 	render := func(tr media.Track, inline bool) []string {
-		tt := ui.NewTester(func(ctx *ui.Context) {
+		tt := ui.NewTester(func() {
 			if inline {
-				s.downloadMarkInline(ctx, "mark", tr, false)
+				s.downloadMarkInline("mark", tr, false)
 			} else {
-				s.downloadMark(ctx, "mark", tr, false)
+				s.downloadMark("mark", tr, false)
 			}
 		}, 120, 40)
 		tt.Frame()

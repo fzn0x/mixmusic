@@ -466,6 +466,7 @@ func TestTouchpadNeverStartsFrom(t *testing.T) {
 // pad unit tests: the gesture's state, without a window.
 
 func padEvent(t time.Time, dx, dy float32) ui.InputEvent {
+	// TODO(mygo 1.0): this ui.InputKind is gone: use OnPointer (ui.PointerEvent), OnPointerMove, OnKey (ui.KeyEvent), OnScroll, OnPinch and OnTouch
 	return ui.InputEvent{Kind: ui.InputScroll, Time: t, DX: dx, DY: dy, Precise: true}
 }
 

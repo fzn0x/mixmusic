@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,7 @@ func TestSelawikLight(t *testing.T) {
 	registerFonts()
 	const line = "The quick brown fox jumps over the lazy dog 0123456789"
 	width := func(weight int) float32 {
-		w, _ := ui.ShapeText(line, ui.Font{Family: face, Size: 40, Weight: weight}, 0).Size()
+		w, _ := ui.ShapeText(line, s.Of(s.Font(face), s.FontSize(40), s.FontWeight(weight)), 0).Size()
 		return w
 	}
 	if r := width(300) / width(400); r > 0.96 {

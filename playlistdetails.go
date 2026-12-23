@@ -16,6 +16,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -62,12 +63,13 @@ func (s *shell) editItems(m *ui.Menu, p media.Playlist) {
 	}
 	m.Separator()
 	busy := s.keeping[editKey(p.ID)]
-	if m.Item(locales.EditPlaylistRenameItem()).Disabled(busy).Chosen() {
+	// TODO(mygo 1.0): this handler changes s.details, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+	m.Item(locales.EditPlaylistRenameItem()).Disabled(busy).OnClick(func() {
 		s.details = detailsEdit{open: true, p: p, name: p.Title}
-	}
-	if m.Item(locales.EditPlaylistDetailsItem()).Disabled(busy).Chosen() {
+	})
+	m.Item(locales.EditPlaylistDetailsItem()).Disabled(busy).OnClick(func() {
 		s.details = detailsEdit{open: true, details: true, p: p, name: p.Title, about: p.Description}
-	}
+	})
 }
 
 // deleteSpotifyItem ends the menu of a playlist of the user's on Spotify
@@ -77,9 +79,9 @@ func (s *shell) deleteSpotifyItem(m *ui.Menu, p media.Playlist) {
 		return
 	}
 	m.Separator()
-	if m.Item(locales.EditPlaylistDeleteSpotify()).Disabled(s.keeping["delete:"+p.ID]).Chosen() {
+	m.Item(locales.EditPlaylistDeleteSpotify()).Disabled(s.keeping["delete:"+p.ID]).OnClick(func() {
 		s.deleteSpotifyPlaylist(p)
-	}
+	})
 }
 
 // withEditItems is menu, the More menu of the page of p, with the items
@@ -97,31 +99,37 @@ func (s *shell) withEditItems(menu func(m *ui.Menu), p media.Playlist) func(m *u
 
 // detailsDialog shows the dialog that renames or describes a playlist,
 // while it's open.
-func (s *shell) detailsDialog(c *ui.Context) {
+func (s *shell) detailsDialog() {
 	e := &s.details
 	title := locales.EditPlaylistRenameTitle()
 	if e.details {
 		title = locales.EditPlaylistDetailsTitle()
 	}
 	var in ui.Element
-	s.dialog(c, &e.open, dialogOptions{key: "edit-details", title: title}, func() {
-		in = keyboard(ui.TextInput(c.Key("edit-name"), &e.name), fieldName).AutoFocus().Label(locales.RailName()).Width(360)
+	s.dialog(&e.open, dialogOptions{key: "edit-details", title: title}, func() {
+		// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep e.name in a *ui.Signal and pass it
+		in = keyboard(ui.TextInput(&e.name).Key("edit-name"), fieldName).AutoFocus().Label(locales.RailName()).Style(style.Width(360))
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if e.details {
-			about := keyboard(ui.TextArea(c.Key("edit-about"), &e.about), fieldName).Height(120).Width(360).Label(locales.EditPlaylistDescription())
+			// TODO(mygo 1.0): ui.TextArea takes a signal in 1.0, not a pointer: keep e.about in a *ui.Signal and pass it
+			about := keyboard(ui.TextArea(&e.about).Key("edit-about"), fieldName).Style(style.Height(120), style.Width(360)).Label(locales.EditPlaylistDescription())
 			// Spotify holds 300 characters of it, and stops the field there.
 			if e.p.Source == media.SourceSpotify {
 				about.MaxLength(spotify.MaxDescription)
 			}
 		}
 	}, func() {
-		if s.dialogButton(c, "edit-cancel", locales.LibraryCancel(), false).Clicked() {
+		// TODO(mygo 1.0): this handler changes e.open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		s.dialogButton("edit-cancel", locales.LibraryCancel(), false).OnClick(func() {
 			e.open = false
-		}
+		})
 		ok := locales.LibraryRename()
 		if e.details {
 			ok = locales.LibrarySave()
 		}
-		if s.dialogButton(c, "edit-ok", ok, true).Clicked() || in.Submitted() {
+		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+		// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
+		if s.dialogButton("edit-ok", ok, true).Clicked() || in.Submitted() {
 			if strings.TrimSpace(e.name) != "" {
 				s.changeDetails(e.p, e.name, e.about, e.details)
 				e.open = false

@@ -20,6 +20,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/library"
@@ -212,22 +213,29 @@ func init() {
 
 // folderRows are the header of the folder of e and, while it's open,
 // what it shows of what it holds, as the package's comment tells.
-func (s *shell) folderRows(c *ui.Context, e sideEntry, v folderView) {
+func (s *shell) folderRows(e sideEntry, v folderView) {
 	k := &s.lk
 	open := s.folderOpen(v, e.folder)
-	head := s.buttonBase(c.Key(e.key)).Gap(8).Padding(7, 0).Label(locales.FoldersHeader(e.title, e.count)).Expanded(open).
-		Cursor(ui.CursorPointer)
-	if head.Clicked() {
+	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+	head := s.buttonBase().Style(style.Gap(8), style.Padding(7, 0), style.Cursor(style.CursorPointer)).Label(locales.FoldersHeader(e.title, e.count)).Expanded(open)
+
+	// TODO(mygo 1.0): this handler changes open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+	head.OnClick(func() {
 		s.toggleFolder(e.folder, open, v.query)
 		open = !open
-	}
+	})
 	head.ContextMenu(func(m *ui.Menu) { s.folderMenu(m, e) })
 	s.orderable(head, "side", e.key, v.heads, false, s.sideMovable, func(from, onto string) { s.sideMove(v.all, v.keys, from, onto) })
+	// TODO(mygo 1.0): ui.DragOver is gone: use el.OnDragOver(func(v T, over bool) { … })
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if d, over := ui.DragOver[orderDrag](head); over && d.list == "side" && sideKind(d.key) != sideFolder && s.sideMovable(d.key, e.key) {
 		// What goes in the folder outlines it, rather than a line between.
+		// TODO(mygo 1.0): .InsetShadow is an attribute now: put s.Shadow(s.BoxShadow{X, Y, Blur, Spread, Color, Inset: true}) in the element's Style, given a signal or a function of the state; an element's shadows, outer and inset, are one s.Shadow(first, more…), in their order
+		// TODO(mygo 1.0): .NoShadow is an attribute now: put s.Shadow(s.BoxShadow{}), no shadow, in the element's Style, given a signal or a function of the state
 		head.NoShadow().InsetShadow(0, 0, 0, 2, k.accent)
 	}
 	ink := k.text
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if head.Hovered() {
 		ink = k.accent
 	}
@@ -236,9 +244,14 @@ func (s *shell) folderRows(c *ui.Context, e sideEntry, v folderView) {
 		chevron = "chevronDown"
 	}
 	head.Children(func() {
-		ui.Icon(c, lineIcon(c, chevron)).FontSize(14).TextColor(k.muted).Shrink(0)
-		ui.Text(c, e.title).FontSize(k.bodySize()).TextColor(ink).SingleLine().Grow(1).MinWidth(0)
-		ui.Text(c, count(e.count)).FontSize(k.smallSize()).TextColor(k.accent).FontFeatures("tnum")
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Icon(lineIcon(chevron)).Style(style.FontSize(14), style.TextColor(k.muted), style.NoShrink(true))
+		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(e.title).Style(style.FontSize(k.bodySize()), style.TextColor(ink), style.SingleLine(true), style.Grow(1), style.MinWidth(0))
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(count(e.count)).Style(style.FontSize(k.smallSize()), style.TextColor(k.accent), style.FontFeatures("tnum"))
 	})
 	if !open {
 		return
@@ -248,9 +261,9 @@ func (s *shell) folderRows(c *ui.Context, e sideEntry, v folderView) {
 	for i, f := range shown {
 		rows[i] = f.key
 	}
-	ui.Column(c.Key(e.key + "-in")).PaddingStart(22).Children(func() {
+	ui.Column().Key(e.key + "-in").Style(style.PaddingStart(22)).Children(func() {
 		for _, f := range shown {
-			s.sideEntryLink(c, f, v.path, v.all, v.keys, rows)
+			s.sideEntryLink(f, v.path, v.all, v.keys, rows)
 		}
 	})
 }
@@ -259,22 +272,23 @@ func (s *shell) folderRows(c *ui.Context, e sideEntry, v folderView) {
 // Rename folder… and Ungroup folder, which keeps what it holds.
 func (s *shell) folderMenu(m *ui.Menu, e sideEntry) {
 	col := s.svc.Collection
-	if m.Item(locales.FoldersPlay()).Disabled(len(e.filed) == 0).Chosen() {
+	m.Item(locales.FoldersPlay()).Disabled(len(e.filed) == 0).OnClick(func() {
 		s.playFolder(e.filed)
-	}
+	})
 	m.Separator()
-	if m.Item(locales.FoldersRenameItem()).Chosen() {
+	m.Item(locales.FoldersRenameItem()).OnClick(func() {
 		s.promptName(locales.FoldersRenameTitle(), locales.RailName(), e.title, locales.LibraryRename(), func(name string) {
 			if err := col.RenameFolder(e.folder, name); err != nil {
 				s.notes = append(s.notes, noticeOf(err))
 			}
 		})
-	}
-	if m.Item(locales.FoldersUngroup()).Chosen() {
+	})
+	// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+	m.Item(locales.FoldersUngroup()).OnClick(func() {
 		if err := col.UngroupFolder(e.folder); err != nil {
 			s.notes = append(s.notes, noticeOf(err))
 		}
-	}
+	})
 }
 
 // folderItems are the items of the menu of a mix or a playlist, of mark,
@@ -286,6 +300,7 @@ func (s *shell) folderItems(m *ui.Menu, mark library.Mark) {
 	m.Submenu(locales.FoldersMoveTo(), func(m *ui.Menu) {
 		folders := col.Folders()
 		for _, f := range folders {
+			// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
 			if m.Item(f.Name).ID(sideFolder+f.ID).Checked(f.ID == in).Chosen() && f.ID != in {
 				s.fileIn(f, mark)
 			}
@@ -293,12 +308,13 @@ func (s *shell) folderItems(m *ui.Menu, mark library.Mark) {
 		if len(folders) > 0 {
 			m.Separator()
 		}
-		if m.Item(locales.FoldersNewItem()).Chosen() {
+		m.Item(locales.FoldersNewItem()).OnClick(func() {
 			s.promptName(locales.FoldersNewTitle(), locales.RailName(), "", locales.RailCreate(), func(name string) {
 				s.newFolder(name, mark)
 			})
-		}
+		})
 	})
+	// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
 	if in != "" && m.Item(locales.FoldersRemoveFrom()).Chosen() {
 		if err := col.RemoveFromFolder(mark.ID); err != nil {
 			s.notes = append(s.notes, noticeOf(err))

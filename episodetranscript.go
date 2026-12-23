@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -40,12 +41,16 @@ func transcriptRows(tr lyrics.Lyrics) int {
 // transcriptRow builds row i of the transcript tr: its title, then its
 // lines, the one said now lit; those within limit play the episode from
 // their time.
-func (s *shell) transcriptRow(c *ui.Context, i int, tr lyrics.Lyrics, limit time.Duration) {
+func (s *shell) transcriptRow(i int, tr lyrics.Lyrics, limit time.Duration) {
 	k := &s.lk
 	if i == 0 {
-		ui.Column(c).Padding(16, 24, 4).Children(func() {
-			ui.Text(c, locales.EpisodeTranscriptTitle()).FontSize(k.bodySize()).FontWeight(600)
-			ui.Text(c, locales.EpisodeTranscriptSource()).FontSize(k.smallSize()).TextColor(k.muted)
+		// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+		ui.Column().Padding(16, 24, 4).Children(func() {
+			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.EpisodeTranscriptTitle()).Style(style.FontSize(k.bodySize()), style.FontWeight(600))
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.EpisodeTranscriptSource()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 		})
 		return
 	}
@@ -66,18 +71,24 @@ func (s *shell) transcriptRow(c *ui.Context, i int, tr lyrics.Lyrics, limit time
 		ink = k.accent
 	}
 	when := clock(ms(line.TimeMs))
-	row := ui.Row(c.Key("transcript-"+strconv.Itoa(at))).Gap(12).Padding(2, 24)
+	row := ui.Row().Key("transcript-"+strconv.Itoa(at)).Style(style.Gap(12), style.Padding(2, 24))
 	seeks := tr.Synced && ms(line.TimeMs) < limit
 	if seeks {
-		row.Label(locales.EpisodePlayFrom(when + ", " + line.Text)).Cursor(ui.CursorPointer).Focusable()
+		// TODO(mygo 1.0): .Cursor is an attribute now: put s.Cursor(…) in the element's Style, given a signal or a function of the state
+		row.Label(locales.EpisodePlayFrom(when + ", " + line.Text)).Cursor(style.CursorPointer).Focusable()
+		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 		if row.Clicked() && !s.st.Loading {
 			s.p.Seek(ms(line.TimeMs))
 		}
 	}
 	row.Children(func() {
 		if tr.Synced {
-			ui.Text(c, when).FontSize(k.smallSize()).TextColor(k.muted).Width(48).Shrink(0)
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(when).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Width(48), style.NoShrink(true))
 		}
-		ui.Text(c, line.Text).FontSize(k.bodySize()).TextColor(ink).Grow(1).MinWidth(0)
+		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(line.Text).Style(style.FontSize(k.bodySize()), style.TextColor(ink), style.Grow(1), style.MinWidth(0))
 	})
 }

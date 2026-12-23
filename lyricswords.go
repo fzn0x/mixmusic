@@ -7,6 +7,7 @@ import (
 	"time"
 	"unicode/utf16"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/player"
@@ -52,11 +53,13 @@ type sungOptions struct {
 // line lights so too (lyricsromanize.go), and so do its background vocals
 // (lyricsvocals.go). The text of the lyrics panel's lines is
 // lyricsTextWith's (lyricslook.go).
-func (s *shell) sungTextWith(c *ui.Context, e ui.Element, text string, font ui.Font, lit, dim ui.Color, words []lyrics.Word, padX, padY float32, o sungOptions) ui.Element {
+func (s *shell) sungTextWith(e ui.Element, text string, font ui.Font, lit, dim style.Color, words []lyrics.Word, padX, padY float32, o sungOptions) ui.Element {
+	c := ui.Current()
 	st := s.st
 	if o.state != nil {
 		st = *o.state
 	}
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	l := ui.Local(e, "sung", func() sungLine { return sungLine{} })
 	clock := s.songNow(c.Now())
 	if o.state != nil {
@@ -65,7 +68,10 @@ func (s *shell) sungTextWith(c *ui.Context, e ui.Element, text string, font ui.F
 	// The words light at the lyrics' time: the song's, moved by their
 	// timing, with no lead.
 	clock.pos += o.shift
-	dir, still := c.Direction(), s.still(c)
+	dir, still := c.Direction(), s.still()
+	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .FontWeight is an attribute now: put s.FontWeight(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Font is an attribute now: put s.Font(…) in the element's Style, given a signal or a function of the state
 	return e.Font(font.Family).FontWeight(font.Weight).TextColor(lit.Alpha(0)).Draw(func(p *ui.Painter, r ui.Rect) {
 		g := l.layout(sungKey{text, font, r.W - 2*padX, dir}, o.look, words)
 		at := clock.at(p.Now())
@@ -89,7 +95,7 @@ func (s *shell) sungTextWith(c *ui.Context, e ui.Element, text string, font ui.F
 			// A fill sweeps as slowly as a level meter moves.
 			p.AnimationFrameRate(60)
 		default:
-			p.After(clock.wall(wake))
+			p.RepaintAfter(clock.wall(wake))
 		}
 	})
 }
@@ -245,7 +251,7 @@ func (g *sungLayout) lays(key sungKey, look sungLook, words []lyrics.Word) bool 
 // they read from.
 type sungLook struct {
 	shadow ui.TextShadow
-	align  ui.Align
+	align  style.Alignment
 }
 
 // sungKey is what the layout of a line sung word by word is made of: its
@@ -257,6 +263,7 @@ type sungKey struct {
 	dir   ui.Direction
 }
 
+// TODO(mygo 1.0): a *ui.TextLayout is made by ui.ShapeText(s, style, width) (p.ShapeText in a Draw) and painted with p.Text(l, x, y, color); its Width, Height and Lines are fields, Caret and CaretAt return (x, y, h), IndexAt and PositionAt take (x, y), and its offsets count runes, not UTF-16 units
 // sungLayout is the layout of a line sung word by word, as its text lays
 // it out, and where its words are on its rows.
 type sungLayout struct {
@@ -301,6 +308,8 @@ func shapeSungWith(key sungKey, look sungLook, words []lyrics.Word) *sungLayout 
 		g.words[i] = w.Text
 		g.rise[i] = glyphRise(w.Text)
 	}
+	// TODO(mygo 1.0): ui.Span.Shadow is the attribute ui.TextShadow(…) in 1.0, given to Style
+	// TODO(mygo 1.0): ui.ShapeRichTextWith takes style attributes in place of a ui.Font in 1.0: s.Of(s.Font(family), s.FontSize(size), s.FontWeight(weight), s.Italic(…), s.FontFeatures(…), s.LineHeight(…))
 	g.tl = ui.ShapeRichTextWith([]ui.Span{{Text: key.text, Shadow: look.shadow}}, key.font, ui.TextShape{Width: key.width, Direction: key.dir, Align: look.align})
 	for _, line := range g.tl.Lines() {
 		g.rows = append(g.rows, sungRow{box: line.Rect, baseline: line.Baseline, rtl: line.RTL})
@@ -355,7 +364,7 @@ func utf16Len(s string) int {
 // paint draws the line from (x, y), each word as much lit as fill says:
 // the part lit in lit, the rest in dim. buf holds the stretches of its
 // rows.
-func (g *sungLayout) paint(p *ui.Painter, x, y float32, fill []float32, lit, dim ui.Color, buf *stretches) {
+func (g *sungLayout) paint(p *ui.Painter, x, y float32, fill []float32, lit, dim style.Color, buf *stretches) {
 	// Glyphs reach past their boxes, as an italic's or an accent's.
 	reach := g.key.font.Size
 	buf.on = false

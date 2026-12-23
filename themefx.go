@@ -9,11 +9,12 @@ import (
 	"math"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // nrgba is c as image/color has it.
-func nrgba(c ui.Color) color.NRGBA { return color.NRGBA{R: c.R, G: c.G, B: c.B, A: c.A} }
+func nrgba(c style.Color) color.NRGBA { return color.NRGBA{R: c.R, G: c.G, B: c.B, A: c.A} }
 
 // tintFade is how long the ground takes to change from one cover's
 // colour to the next: the motion scale's longest step.
@@ -22,7 +23,7 @@ const tintFade = 520 * time.Millisecond
 // tint is the colour of the cover the ground takes, changing from from to
 // to since at.
 type tint struct {
-	from, to ui.Color
+	from, to style.Color
 	at       time.Time
 }
 
@@ -51,18 +52,19 @@ func groundTone(dark bool) toning {
 // plays, toned for the ground, or the fallback's without a cover, changing
 // from the last over tintFade, at once while the computer asks for less
 // motion.
-func (s *shell) coverTint(c *ui.Context, fallback ui.Color, tone toning) tint {
+func (s *shell) coverTint(fallback style.Color, tone toning) tint {
 	from := nrgba(fallback)
 	if art, ok := parseColor(s.artColor); ok && s.artColor != "" {
 		from = art
 	}
-	return s.tint.follow(c, col(toned(from, tone.lo, tone.hi, tone.sat)), s.still(c))
+	return s.tint.follow(col(toned(from, tone.lo, tone.hi, tone.sat)), s.still())
 }
 
 // follow has the tint change to want, from the colour it shows now, over
 // tintFade; at once while still is set: while the computer asks for less
 // motion, or runs on battery (battery.go).
-func (t *tint) follow(c *ui.Context, want ui.Color, still bool) tint {
+func (t *tint) follow(want style.Color, still bool) tint {
+	c := ui.Current()
 	now := c.Now()
 	switch {
 	// A clock set back would hold the change halfway.
@@ -81,7 +83,7 @@ func (t tint) changing(now time.Time) bool {
 }
 
 // color is the tint's colour at now.
-func (t tint) color(now time.Time) ui.Color {
+func (t tint) color(now time.Time) style.Color {
 	f := float32(now.Sub(t.at)) / float32(tintFade)
 	if f >= 1 {
 		return t.to
@@ -93,7 +95,7 @@ func (t tint) color(now time.Time) ui.Color {
 
 // paintWash washes the top of Greenroom's ground in c, strongest at the
 // top and gone 60% of the way down.
-func paintWash(p *ui.Painter, r ui.Rect, c ui.Color) {
+func paintWash(p *ui.Painter, r ui.Rect, c style.Color) {
 	p.FillGradient(ui.Rect{X: r.X, Y: r.Y, W: r.W, H: min(0.6*r.H, 560)},
 		ui.LinearGradient{From: withAlpha(c, 0.55), To: withAlpha(c, 0), Angle: 180, Oklab: true}, 0)
 }
@@ -101,7 +103,7 @@ func paintWash(p *ui.Painter, r ui.Rect, c ui.Color) {
 // paintCover lights Glasshouse's ground, bg, with the cover's colour c in
 // two soft lights, and its accent in a third, at a strength from 0 to 1,
 // which the translucent panels over them frost.
-func (s *shell) paintCover(p *ui.Painter, r ui.Rect, bg, c, accent ui.Color, strength float64) {
+func (s *shell) paintCover(p *ui.Painter, r ui.Rect, bg, c, accent style.Color, strength float64) {
 	p.Image(s.lights.of(bg, [3]groundLight{
 		{0.12, 0.04, 0.85, 0.80, withAlpha(c, 0.5*strength)},
 		{0.94, 0.32, 0.60, 0.70, withAlpha(accent, 0.14*strength)},
@@ -122,7 +124,8 @@ type impact struct {
 // to play, or the zero time for none: while there's no track, and while
 // the computer asks for less motion. A track the window opens on, or one
 // that comes while paused, bursts them when it plays.
-func (s *shell) burstAt(c *ui.Context) time.Time {
+func (s *shell) burstAt() time.Time {
+	c := ui.Current()
 	id := ""
 	if cur, ok := s.st.Current(); ok {
 		id = cur.Track.ID
@@ -135,7 +138,7 @@ func (s *shell) burstAt(c *ui.Context) time.Time {
 		// A clock set back would hold the burst.
 		s.impact.at = now.Add(-burstFor)
 	}
-	if id == "" || s.still(c) {
+	if id == "" || s.still() {
 		return time.Time{}
 	}
 	return s.impact.at
@@ -185,7 +188,7 @@ var speedlines = func() (lines []speedline) {
 // at the window's far edges, each coming to a point on its way toward a
 // focus past the top right corner, as the lines drawn around a manga's
 // panel. A burst brings them nearer the focus, wider and darker.
-func paintSpeedlines(p *ui.Painter, r ui.Rect, ink ui.Color, burst float32) {
+func paintSpeedlines(p *ui.Painter, r ui.Rect, ink style.Color, burst float32) {
 	fx, fy := r.X+1.04*r.W, r.Y-0.12*r.H
 	diag := float32(math.Hypot(float64(r.W), float64(r.H)))
 	// From the bottom right corner to the top left, a little past both.
@@ -210,13 +213,13 @@ func paintSpeedlines(p *ui.Painter, r ui.Rect, ink ui.Color, burst float32) {
 // tone is Anime's screentone, drawn once for a size and an ink.
 type tone struct {
 	w, h int
-	ink  ui.Color
+	ink  style.Color
 	bmp  *ui.Bitmap
 }
 
 // paintScreentone prints Anime's screentone in the bottom left corner of
 // the ground, from a bitmap drawn once for its size.
-func (s *shell) paintScreentone(p *ui.Painter, r ui.Rect, ink ui.Color) {
+func (s *shell) paintScreentone(p *ui.Painter, r ui.Rect, ink style.Color) {
 	side := min(0.62*r.H, 0.42*r.W, 460)
 	box := ui.Rect{X: r.X, Y: r.Y + r.H - side, W: side, H: side}
 	scale := p.Scale()
@@ -322,7 +325,7 @@ var sparkles = func() (out []sparkle) {
 
 // sparkleInks are Mochi's tiles, deepened a quarter of the way to its
 // accent, to show on its ground.
-func sparkleInks(k *look) (inks [4]ui.Color) {
+func sparkleInks(k *look) (inks [4]style.Color) {
 	for i := range inks {
 		inks[i] = col(mix(nrgba(k.tile(i)), nrgba(k.accent), 0.25))
 	}
@@ -332,12 +335,12 @@ func sparkleInks(k *look) (inks [4]ui.Color) {
 // paintSparkles draws Mochi's sparkles and hearts rising up the ground,
 // fading in at its foot and out at its head, swaying and twinkling on the
 // way, as far as they rose.
-func paintSparkles(p *ui.Painter, r ui.Rect, inks [4]ui.Color, rise rise) {
+func paintSparkles(p *ui.Painter, r ui.Rect, inks [4]style.Color, rise rise) {
 	t := rise.at(p.Now()).Seconds()
 	if !rise.since.IsZero() {
 		// They rise a pixel or so a frame, which ten frames a second would
 		// show in steps: twenty will do.
-		p.After(50 * time.Millisecond)
+		p.RepaintAfter(50 * time.Millisecond)
 	}
 	for _, sp := range sparkles {
 		up := math.Mod(float64(sp.start)+t*float64(sp.rate)/60, 1)

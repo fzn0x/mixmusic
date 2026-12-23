@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/addons"
@@ -23,20 +24,20 @@ type look struct {
 	// follow it go by.
 	systemDark bool
 
-	bg, surface, surface2, surface3, border ui.Color
-	text, muted, accent, accentText         ui.Color
-	danger, success, youtube, spotify       ui.Color
-	tiles                                   [4]ui.Color
-	tileText                                ui.Color
+	bg, surface, surface2, surface3, border style.Color
+	text, muted, accent, accentText         style.Color
+	danger, success, youtube, spotify       style.Color
+	tiles                                   [4]style.Color
+	tileText                                style.Color
 	// themeAccent is the accent of the theme, or of the colour file, which
 	// the user's and the artwork's replace.
-	themeAccent ui.Color
+	themeAccent style.Color
 	// The tints derived from the tokens.
-	hover, press, rule, outline, scrim ui.Color
+	hover, press, rule, outline, scrim style.Color
 	// raised is the face of the menus that float over the page: surface-2
 	// over the ground, solid where the theme's surfaces show the page
 	// through, as Aurora's glass does.
-	raised ui.Color
+	raised style.Color
 
 	radius, radiusSm float32
 	body, display    string
@@ -63,8 +64,8 @@ type look struct {
 	// that plays, and selectedText and selectedSub ink it: the accent, or,
 	// with tonal controls, a quieter fill. tonalFill fills the secondary
 	// buttons of tonal controls, and tonalInk inks them.
-	selected, selectedText, selectedSub ui.Color
-	tonalFill, tonalInk                 ui.Color
+	selected, selectedText, selectedSub style.Color
+	tonalFill, tonalInk                 style.Color
 	// lowered are the words the light headings lowered, by the words.
 	lowered map[string]string
 	// capped are the labels the other styles capitalised, by the labels.
@@ -278,9 +279,9 @@ func (k *look) titleSize() float32    { return k.size(2.125) }
 func (k *look) pivotSize() float32    { return k.size(1.75) }
 
 // tile is the colour of the tile of tone i, which rotate.
-func (k *look) tile(i int) ui.Color { return k.tiles[((i%4)+4)%4] }
+func (k *look) tile(i int) style.Color { return k.tiles[((i%4)+4)%4] }
 
-func col(c color.NRGBA) ui.Color { return ui.RGBA(c.R, c.G, c.B, float32(c.A)/255) }
+func col(c color.NRGBA) style.Color { return style.RGBA(c.R, c.G, c.B, float32(c.A)/255) }
 
 // cssLength reads a length in pixels, as "12px", "0.75rem" or "0", a rem
 // or an em being 16 pixels.

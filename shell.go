@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/locales"
@@ -13,7 +14,8 @@ import (
 // view builds the main window: the rail, the top bar over the main pane
 // and the side panel, and the player bar across the bottom; or, in a
 // window as narrow as a phone's, the phone's layout (phoneShell).
-func (s *shell) view(c *ui.Context) {
+func (s *shell) view() {
+	c := ui.Current()
 	s.art.startFrame()
 	s.moving.frameAt = s.moving.clock()
 	s.shelfMore.focusFrame()
@@ -22,10 +24,11 @@ func (s *shell) view(c *ui.Context) {
 	s.startPage()
 	s.kept = s.svc.Downloads.Snapshot()
 	s.cacheSnap = s.svc.System.CacheSnapshot()
-	s.applyZoom(c)
-	s.usePhone(c)
+	s.applyZoom()
+	s.usePhone()
 	// A window that turns narrow or wide drops the fold the user gave
 	// its rail.
+	// TODO(mygo 1.0): c.Size() returns a ui.Reader[ui.Size] (.Get().Width, .Get().Height) in 1.0: read it with Get in a binding to follow it
 	w, _ := c.Size()
 	s.windowW = w
 	if (w <= narrowWidth) != s.narrow {
@@ -43,100 +46,105 @@ func (s *shell) view(c *ui.Context) {
 	// The private session's toast shows with this frame's (privatesession.go).
 	s.privateToast()
 	s.missingFontToast()
-	s.toasts(c)
-	s.fileToast(c)
-	s.runShortcuts(c)
-	s.remoteKeys(c)
+	s.toasts()
+	s.fileToast()
+	s.runShortcuts()
+	s.remoteKeys()
 	s.zoomInKey()
 	s.followOnTop()
 	k := &s.lk
-	root := ui.Column(c).Fill().Background(k.bg).TextColor(k.text).Font(k.body).DrawOver(s.notePixels)
-	s.noteKeyboard(c, root)
-	s.ground(c, root)
+	// TODO(mygo 1.0): .Background(k.bg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .TextColor(k.text) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Font(k.body) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Font(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(k.bg), style.TextColor(k.text), style.Font(k.body)).DrawOver(s.notePixels)
+	s.noteKeyboard(root)
+	s.ground(root)
 	root.Children(func() {
 		switch {
-		case s.fullPlayerShown(c):
+		case s.fullPlayerShown():
 			// The full-screen player, in place of the window's parts (#605).
-			s.fullPlayer(c)
+			s.fullPlayer()
 		case s.phone.on:
-			s.phoneShell(c)
+			s.phoneShell()
 		default:
-			s.computerShell(c)
+			s.computerShell()
 		}
 		if !s.full.open {
-			s.picksBar(c)
+			s.picksBar()
 		}
 		// Escape closes the full-screen player, or leaves full screen, once
 		// the bar of the tracks selected had it.
-		s.fullScreenEscape(c)
-		s.overlay(c)
+		s.fullScreenEscape()
+		s.overlay()
 	})
-	s.lyricStage(c)
-	s.palette(c)
-	s.coverDialog(c)
-	s.headphonesDialog(c)
-	s.updateOffer(c)
-	s.backupDialogs(c)
-	s.audioAsAccountOffer(c)
-	s.questionDialog(c)
-	s.detailsDialog(c)
-	s.trackInfoDialog(c)
-	s.identifyDialogs(c)
-	s.tagDialog(c)
-	s.moveDialog(c)
-	s.libraryTagDialogs(c)
-	s.copiesDialog(c)
-	s.ownFileDialog(c)
-	s.lyricsPickDialogs(c)
-	s.shareVideoPanel(c)
-	s.choosePlaylistsDialog(c)
-	s.promptDialog(c)
-	s.failureDialog(c)
-	s.remoteCodeDialog(c)
-	s.remoteSignInDialog(c)
-	s.phoneDialogs(c)
+	s.lyricStage()
+	s.palette()
+	s.coverDialog()
+	s.headphonesDialog()
+	s.updateOffer()
+	s.backupDialogs()
+	s.audioAsAccountOffer()
+	s.questionDialog()
+	s.detailsDialog()
+	s.trackInfoDialog()
+	s.identifyDialogs()
+	s.tagDialog()
+	s.moveDialog()
+	s.libraryTagDialogs()
+	s.copiesDialog()
+	s.ownFileDialog()
+	s.lyricsPickDialogs()
+	s.shareVideoPanel()
+	s.choosePlaylistsDialog()
+	s.promptDialog()
+	s.failureDialog()
+	s.remoteCodeDialog()
+	s.remoteSignInDialog()
+	s.phoneDialogs()
 	s.sweepDialogs()
 	s.sweepViews()
 	s.followVideo()
 	s.sweepMovingCovers()
-	s.keepShown(c)
+	s.keepShown()
 }
 
 // computerShell is the main window's layout on a computer: the rail, the
 // top bar over the main pane and the side panel, and the player bar
 // across the bottom. A tablet's two panes have no side panel: its lyrics
 // and queue are the now playing sheet's, over the window (tablet.go).
-func (s *shell) computerShell(c *ui.Context) {
+func (s *shell) computerShell() {
 	// Swapped, the sidebar is at the end of the window and the panel at
 	// its start (#588): the rows lay out the other way round.
-	body := ui.Row(c.Key(keyBody)).Grow(1).MinHeight(0).AlignItems(ui.Stretch)
+	body := ui.Row().Key(keyBody).Style(style.Grow(1), style.MinHeight(0), style.Align(style.Stretch))
 	if s.set.SwapSides {
+		// TODO(mygo 1.0): .Reverse is an attribute now: put s.Reverse(true) in the element's Style, given a signal or a function of the state
 		body.Reverse()
 	}
 	body.Children(func() {
-		s.rail(c)
-		ui.Column(c.Key(keyMain)).Grow(1).MinWidth(0).Children(func() {
-			s.topBar(c)
-			pane := ui.Row(c.Key(keyPane)).Grow(1).MinHeight(0).AlignItems(ui.Stretch)
+		s.rail()
+		ui.Column().Key(keyMain).Style(style.Grow(1), style.MinWidth(0)).Children(func() {
+			s.topBar()
+			pane := ui.Row().Key(keyPane).Style(style.Grow(1), style.MinHeight(0), style.Align(style.Stretch))
 			if s.set.SwapSides {
+				// TODO(mygo 1.0): .Reverse is an attribute now: put s.Reverse(true) in the element's Style, given a signal or a function of the state
 				pane.Reverse()
 			}
 			pane.Children(func() {
-				s.mainPane(c)
+				s.mainPane()
 				if s.sidePanelShown() {
 					// The panel's lyrics refresh with the page.
 					s.collecting = true
-					s.sidePanel(c)
+					s.sidePanel()
 					s.collecting = false
-					s.panelEdge(c)
+					s.panelEdge()
 				}
 			})
 		})
-		s.sidebarEdge(c)
+		s.sidebarEdge()
 	})
-	s.playerBar(c)
+	s.playerBar()
 	if s.twoPanes {
-		s.nowSheet(c)
+		s.nowSheet()
 	}
 }
 
@@ -156,8 +164,8 @@ const (
 
 // mainPane shows the page of the router's path. Pages scroll themselves,
 // as pageScroll does, or as lists, which build only the rows in view.
-func (s *shell) mainPane(c *ui.Context) {
-	s.router.View(c, func(r *ui.Route) { s.page(c, r) }).Grow(1).MinWidth(0)
+func (s *shell) mainPane() {
+	s.router.View(func(r *ui.Route) { s.page(r) }).Grow(1).MinWidth(0)
 }
 
 // titleByHead names the page of r, which is named by what it shows, as an
@@ -166,7 +174,7 @@ func (s *shell) mainPane(c *ui.Context) {
 func (s *shell) titleByHead(r *ui.Route) { r.Title(s.headTitle) }
 
 // page builds the page of a route.
-func (s *shell) page(c *ui.Context, r *ui.Route) {
+func (s *shell) page(r *ui.Route) {
 	s.pagePath = r.Path()
 	s.headTitle = ""
 	// The page shown, not one that slides away, is what a refresh asks
@@ -175,102 +183,110 @@ func (s *shell) page(c *ui.Context, r *ui.Route) {
 	switch {
 	case r.Match("/"):
 		r.Title(locales.ShellTitleHome())
-		s.homePage(c)
+		s.homePage()
 	case r.Match("/search"):
 		r.Title(locales.ShellTitleSearch())
-		s.searchPage(c, r.Query("q"))
+		s.searchPage(r.Query("q"))
 	case r.Match(welcomePath):
 		r.Title(locales.WelcomeTitle())
-		s.welcomePage(c)
+		s.welcomePage()
 	case r.Match("/album/{id}"):
-		s.albumPage(c, r.Param("id"))
+		s.albumPage(r.Param("id"))
 		s.titleByHead(r)
 	case r.Match("/artist/{id}"):
-		s.artistPage(c, r.Param("id"))
+		s.artistPage(r.Param("id"))
 		s.titleByHead(r)
 	case r.Match("/folder/{id}"):
-		s.folderPage(c, r.Param("id"))
+		s.folderPage(r.Param("id"))
 		s.titleByHead(r)
 	case r.Match("/playlist/{id}"):
-		s.playlistPage(c, r.Param("id"))
+		s.playlistPage(r.Param("id"))
 		s.titleByHead(r)
 	case r.Match("/podcast/{id}"):
-		s.podcastPage(c, r.Param("id"))
+		s.podcastPage(r.Param("id"))
 		s.titleByHead(r)
 	case r.Match(radioPagePath):
 		r.Title(locales.RadioTitle())
-		s.radioPage(c)
+		s.radioPage()
 	case r.Match("/station/{id}"):
-		s.stationPage(c, r.Param("id"))
+		s.stationPage(r.Param("id"))
 		s.titleByHead(r)
 	case r.Match("/library/{tab...}") && oneSection(r.Param("tab")):
 		r.Title(locales.RailLibrary())
-		s.libraryPage(c, r)
+		s.libraryPage(r)
 	case r.Match(importPagePath):
 		r.Title(locales.PlaylistImportTitle())
-		s.importPage(c)
+		s.importPage()
 	case r.Match("/now-playing"):
 		r.Title(locales.NowPlayingTitle())
-		s.nowPlayingPage(c)
+		s.nowPlayingPage()
 	case r.Match(remoteComputersPath):
 		r.Title(locales.RemoteTitle())
-		s.remoteComputersPage(c)
+		s.remoteComputersPage()
 	case r.Match("/remote/{id}"):
-		s.remotePage(c, r.Param("id"))
+		s.remotePage(r.Param("id"))
 		s.titleByHead(r)
 	case r.Match(roomsPath):
 		r.Title(roomsTitle())
-		s.roomPage(c)
+		s.roomPage()
 	case r.Match(roomsPath + "/{id}"):
-		s.roomFoundPage(c, r.Param("id"))
+		s.roomFoundPage(r.Param("id"))
 		s.titleByHead(r)
 	case r.Match("/settings/{tab...}") && oneSection(r.Param("tab")):
 		r.Title(locales.SettingsTitle())
-		s.settingsPage(c, r)
+		s.settingsPage(r)
 	case r.Match("/explore/{tab...}") && oneSection(r.Param("tab")):
 		r.Title(locales.ExploreTitle())
-		s.explorePage(c, r)
+		s.explorePage(r)
 	case r.Match("/mood/{params}"):
-		s.moodPage(c, r.Param("params"))
+		s.moodPage(r.Param("params"))
 		s.titleByHead(r)
 	case r.Match("/stats"):
 		r.Title(locales.StatsTitle())
-		s.statsPage(c)
+		s.statsPage()
 	case r.Match(morePath):
 		r.Title(locales.PhoneTabMore())
-		s.morePage(c)
+		s.morePage()
 	case r.Match("/plugin/{plugin}/{page}"):
-		s.pluginPage(c, "/plugin/"+r.Param("plugin")+"/"+r.Param("page"))
+		s.pluginPage("/plugin/" + r.Param("plugin") + "/" + r.Param("page"))
 		s.titleByHead(r)
 	case r.Match("/marketplace/{tab...}") && oneSection(r.Param("tab")):
 		r.Title(locales.MarketplaceTitle())
-		s.marketplacePage(c, r)
+		s.marketplacePage(r)
 	default:
-		s.lost(c, locales.ShellLostWhy())
+		s.lost(locales.ShellLostWhy())
 		s.titleByHead(r)
 	}
 	s.collecting = false
 }
 
 // lost stands for a page there is none of, saying why.
-func (s *shell) lost(c *ui.Context, why string) {
+func (s *shell) lost(why string) {
 	k := &s.lk
-	s.pageScroll(c, func() {
-		s.pageHeader(c, locales.ShellLost(), nil, nil)
-		ui.Text(c, k.words(locales.ShellNothingHere())).FontSize(k.bigSize()).FontWeight(k.displayWeight()).Font(k.display).TextColor(k.accent)
-		ui.Text(c, why).FontSize(k.subtitleSize()).FontWeight(k.leadWeight()).Margin(0, 0, 24)
-		if s.button(c, "go-home", locales.ShellGoHome(), true).Clicked() {
+	s.pageScroll(func() {
+		s.pageHeader(locales.ShellLost(), nil, nil)
+		// TODO(mygo 1.0): .FontSize(k.bigSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .FontWeight(k.displayWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Font(k.display) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Font(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(k.words(locales.ShellNothingHere())).Style(style.FontSize(k.bigSize()), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display), style.TextColor(k.accent))
+		// TODO(mygo 1.0): .FontSize(k.subtitleSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Text(why).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight()))).Margin(0, 0, 24)
+		s.button("go-home", locales.ShellGoHome(), true).OnClick(func() {
 			s.navigate("/")
-		}
+		})
 	})
 }
 
 // toasts shows what the player told, as toasts above the player bar.
-func (s *shell) toasts(c *ui.Context) {
+func (s *shell) toasts() {
+	c := ui.Current()
 	for _, n := range s.notes {
 		switch {
 		case n.Failure != 0:
-			s.failureToast(c, n)
+			s.failureToast(n)
 		case n.Proxy:
 			c.AddToast(ui.Toast{Title: n.Message, Type: "error", Action: locales.ShellToastProxySettings(), OnAction: s.openProxySettings})
 		case n.Settings:

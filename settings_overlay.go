@@ -8,6 +8,7 @@ import (
 	"errors"
 	"strconv"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -21,9 +22,11 @@ const overlayWords = "overlay obs stream streaming streamer browser source now p
 
 // overlayRows turn the server of overlays on and off, and, while it's on,
 // choose its port and show the addresses to copy.
-func (s *shell) overlayRows(c *ui.Context) {
-	s.row(c, locales.OverlayTitle(), locales.OverlayAbout(), func() {
-		if s.switchOf(c.Key("overlay-server"), &s.set.OverlayServer).Label(locales.OverlayLabel()).Changed() {
+func (s *shell) overlayRows() {
+	s.row(locales.OverlayTitle(), locales.OverlayAbout(), func() {
+		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.switchOf(&s.set.OverlayServer).Label(locales.OverlayLabel()).Changed() {
 			s.save()
 		}
 	}, overlayWords)
@@ -31,15 +34,15 @@ func (s *shell) overlayRows(c *ui.Context) {
 		return
 	}
 	k := &s.lk
-	s.rowWith(c, locales.OverlayPortTitle(), func() {
-		ui.Text(c, locales.OverlayPortDescription())
+	s.rowWith(locales.OverlayPortTitle(), func() {
+		ui.Text(locales.OverlayPortDescription())
 	}, func() {
-		if s.set.OverlayPort != settings.DefaultOverlayPort && s.link(c, "overlay-port-reset", locales.OverlayPortReset()) {
+		if s.set.OverlayPort != settings.DefaultOverlayPort && s.link("overlay-port-reset", locales.OverlayPortReset()) {
 			s.set.OverlayPort = settings.DefaultOverlayPort
 			delete(s.drafts, "overlay-port")
 			s.save()
 		}
-		in, _ := s.settingInput(c, "overlay-port", strconv.Itoa(s.set.OverlayPort), func(v string) {
+		in, _ := s.settingInput("overlay-port", strconv.Itoa(s.set.OverlayPort), func(v string) {
 			n, err := strconv.Atoi(v)
 			if err != nil || n < 1024 || n > 65535 {
 				s.notes = append(s.notes, noticeOf(errors.New(locales.OverlayPortRange())))
@@ -52,9 +55,11 @@ func (s *shell) overlayRows(c *ui.Context) {
 		in.Width(90).MaxLength(5).Label(locales.OverlayPortTitle())
 	}, overlayWords)
 	st := s.svc.System.OverlayStatus()
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if st.Err != "" {
-		s.rowWith(c, locales.OverlayAddressTitle(), func() {
-			ui.Text(c, locales.OverlayAddressProblem(st.Err)).TextColor(k.danger)
+		s.rowWith(locales.OverlayAddressTitle(), func() {
+			// TODO(mygo 1.0): .TextColor(k.danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.OverlayAddressProblem(st.Err)).Style(style.TextColor(k.danger))
 		}, func() {}, overlayWords)
 		return
 	}
@@ -66,13 +71,14 @@ func (s *shell) overlayRows(c *ui.Context) {
 		{"overlay-page", locales.OverlayBrowserSourceTitle(), "/overlay", locales.OverlayBrowserSourceNote()},
 		{"overlay-data", locales.OverlayDataTitle(), "/now-playing", locales.OverlayDataNote()},
 	} {
-		s.rowWith(c, a.title, func() {
-			ui.Text(c, base+a.path).TextColor(k.text)
-			ui.Text(c, a.what)
+		s.rowWith(a.title, func() {
+			// TODO(mygo 1.0): .TextColor(k.text) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(base + a.path).Style(style.TextColor(k.text))
+			ui.Text(a.what)
 		}, func() {
-			if s.button(c, a.key, locales.OverlayCopy(), false).Clicked() {
+			s.button(a.key, locales.OverlayCopy(), false).OnClick(func() {
 				copyText(base + a.path)
-			}
+			})
 		}, overlayWords)
 	}
 }

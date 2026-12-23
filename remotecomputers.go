@@ -9,6 +9,7 @@ package main
 import (
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/locales"
@@ -29,58 +30,85 @@ type remoteAdd struct {
 // address. It looks for them again as it shows, unless it did a moment ago,
 // and every while it shows: a computer turned on meanwhile, or one a look
 // missed, shows without the page being opened again.
-func (s *shell) remoteComputersPage(c *ui.Context) {
+func (s *shell) remoteComputersPage() {
+	c := ui.Current()
 	k := &s.lk
 	rc := s.a.Remote()
 	rc.Find()
+	// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 	c.After(rc.FindAgainIn())
 	v := &s.remote.add
-	s.pageScroll(c, func() {
-		s.pageHeader(c, locales.RemoteTitle(), nil, nil)
-		ui.Text(c, locales.RemotePhoneIntro()).FontSize(k.bodySize()).TextColor(k.muted).Margin(0, 0, 16).MaxWidth(640)
+	s.pageScroll(func() {
+		s.pageHeader(locales.RemoteTitle(), nil, nil)
+		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Text(locales.RemotePhoneIntro()).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.MaxWidth(640)).Margin(0, 0, 16)
 		computers := rc.Computers()
 		if len(computers) == 0 {
-			s.emptyLine(c, locales.RemotePhoneNone())
+			s.emptyLine(locales.RemotePhoneNone())
 		}
-		ui.Column(c).Gap(4).Children(func() {
+		ui.Column().Style(style.Gap(4)).Children(func() {
+			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for _, cm := range computers {
-				row := s.buttonBase(c.Key("computer-" + cm.ID)).Height(k.row).PaddingX(12).Gap(16).Justify(ui.Start).
-					Radius(k.radiusSm).Label(cm.Name).Cursor(ui.CursorPointer)
+				// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+				// TODO(mygo 1.0): .Height(k.row) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := s.buttonBase().Style(style.Height(k.row), style.Padding(0, 12, 0, 12), style.Gap(16), style.Justify(style.Start), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer)).Label(cm.Name)
+				// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
 				if row.Pressed() {
+					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					row.Background(k.press)
 				}
-				if row.Clicked() {
+				row.OnClick(func() {
 					s.navigate(remotePath(cm.ID))
-				}
+				})
 				row.Children(func() {
-					ui.Icon(c, icon("devices")).FontSize(20).TextColor(k.text).Shrink(0)
-					ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
-						ui.Text(c, cm.Name).FontSize(k.bodySize()).SingleLine().MinWidth(0)
+					// TODO(mygo 1.0): .TextColor(k.text) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Icon(icon("devices")).Style(style.FontSize(20), style.TextColor(k.text), style.NoShrink(true))
+					ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
+						// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(cm.Name).Style(style.FontSize(k.bodySize()), style.SingleLine(true), style.MinWidth(0))
 						if cm.Paired {
-							ui.Text(c, locales.RemoteControlled()).FontSize(k.smallSize()).TextColor(k.muted).SingleLine()
+							// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(locales.RemoteControlled()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
 						}
 					})
-					ui.Icon(c, lineIcon(c, "chevronRight")).FontSize(16).TextColor(k.muted).Shrink(0)
+					// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Icon(lineIcon("chevronRight")).Style(style.FontSize(16), style.TextColor(k.muted), style.NoShrink(true))
 				})
 			}
 		})
-		ui.Column(c).Gap(8).Margin(32, 0, 0).MaxWidth(520).Children(func() {
-			ui.Text(c, locales.RemotePhoneAddress()).FontSize(k.bodySize())
-			ui.Text(c, locales.RemotePhoneAddressHint()).FontSize(k.smallSize()).TextColor(k.muted)
-			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Column().Style(style.Gap(8), style.MaxWidth(520)).Margin(32, 0, 0).Children(func() {
+			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.RemotePhoneAddress()).Style(style.FontSize(k.bodySize()))
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.RemotePhoneAddressHint()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+			ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
 				typed := strings.TrimSpace(v.addr) != ""
 				// A phone's keyboard of addresses, as typed: no capitals, no
 				// corrections, and Go to add it.
-				in := ui.TextInput(c.Key("remote-address"), &v.addr).Grow(1).MinWidth(0).Placeholder("192.168.1.20:52341").
-					Label(locales.RemotePhoneAddress()).Keyboard(ui.KeyboardURL).Capitalize(ui.CapitalizeNone).Autocorrect(false).
-					ReturnKey(ui.ReturnGo)
-				add := s.button(c, "remote-add", locales.RemotePhoneAdd(), true).Disabled(v.busy || !typed)
+				// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep v.addr in a *ui.Signal and pass it
+				in := ui.TextInput(&v.addr).Placeholder("192.168.1.20:52341").
+					Keyboard(ui.KeyboardURL).Capitalize(ui.CapitalizeNone).Autocorrect(false).
+					ReturnKey(ui.ReturnGo).Key("remote-address").Style(style.Grow(1), style.MinWidth(0)).
+					Label(locales.RemotePhoneAddress())
+
+				add := s.button("remote-add", locales.RemotePhoneAdd(), true).Disabled(v.busy || !typed)
+				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+				// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
 				if (add.Clicked() || in.Submitted()) && typed && !v.busy {
 					s.addComputer(v.addr)
 				}
 			})
+			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if v.problem != "" {
-				ui.Text(c, v.problem).FontSize(k.smallSize()).TextColor(k.danger)
+				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(k.danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(v.problem).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
 			}
 		})
 	})

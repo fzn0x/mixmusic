@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -61,12 +62,13 @@ func TestThemeEffectsOptions(t *testing.T) {
 // back.
 func TestCoverTint(t *testing.T) {
 	s := newTestShell(t)
-	jade := ui.RGB(0x2b, 0xe0, 0x9c)
-	tone := func(c color.NRGBA) ui.Color { return col(toned(c, washTone.lo, washTone.hi, washTone.sat)) }
-	var got ui.Color
+	jade := style.RGB(0x2b, 0xe0, 0x9c)
+	tone := func(c color.NRGBA) style.Color { return col(toned(c, washTone.lo, washTone.hi, washTone.sat)) }
+	var got style.Color
 	var changing bool
-	tt := ui.NewTester(func(c *ui.Context) {
-		tn := s.coverTint(c, jade, washTone)
+	tt := ui.NewTester(func() {
+		c := ui.Current()
+		tn := s.coverTint(jade, washTone)
 		got, changing = tn.color(c.Now()), tn.changing(c.Now())
 	}, 10, 10)
 	tt.Frame()
@@ -236,9 +238,10 @@ func TestBurst(t *testing.T) {
 	s.p.Pause()
 	s.settle(t, func(st player.State) bool { return !st.Playing })
 	var b float32
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		s.setPlay(s.p.State())
-		b = burst(s.burstAt(c), c.Now())
+		b = burst(s.burstAt(), c.Now())
 	}, 10, 10)
 	tt.Frame()
 	if b != 0 {
@@ -311,9 +314,9 @@ func TestGroundSettles(t *testing.T) {
 	} {
 		wear(s, c.theme, nil)
 		s.artColor = ""
-		tt := ui.NewTester(func(ctx *ui.Context) {
+		tt := ui.NewTester(func() {
 			s.setPlay(s.p.State())
-			s.ground(ctx, ui.Column(ctx).Fill())
+			s.ground(ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)))
 		}, 200, 120)
 		tt.Frame()
 		tt.Advance(c.long + time.Second)
@@ -342,9 +345,9 @@ func TestSparklesRise(t *testing.T) {
 	s.p.PlayTracks(testTracks, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing })
 	wear(s, "mochi", nil)
-	tt := ui.NewTester(func(ctx *ui.Context) {
+	tt := ui.NewTester(func() {
 		s.setPlay(s.p.State())
-		s.ground(ctx, ui.Column(ctx).Fill())
+		s.ground(ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)))
 	}, 200, 160)
 	frame := func() []byte { return append([]byte(nil), tt.Image().Pix...) }
 	tt.Frame()
@@ -401,16 +404,16 @@ func TestDialogFace(t *testing.T) {
 		{"mix", nil},
 	} {
 		wear(s, c.theme, c.options)
-		face := func(under ui.Color) color.NRGBA {
-			tt := ui.NewTester(func(ctx *ui.Context) {
-				ui.Column(ctx).Fill().Background(under).Children(func() {
-					s.frosted(ui.Column(ctx)).Width(120).Height(80)
+		face := func(under style.Color) color.NRGBA {
+			tt := ui.NewTester(func() {
+				ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(under)).Children(func() {
+					s.frosted(ui.Column()).Style(style.Width(120), style.Height(80))
 				})
 			}, 200, 120)
 			tt.Frame()
 			return color.NRGBAModel.Convert(tt.Image().At(60, 40)).(color.NRGBA)
 		}
-		magenta, blue := face(ui.RGB(0xe1, 0x1d, 0x48)), face(ui.RGB(0x2a, 0x4b, 0xb8))
+		magenta, blue := face(style.RGB(0xe1, 0x1d, 0x48)), face(style.RGB(0x2a, 0x4b, 0xb8))
 		for _, f := range []color.NRGBA{magenta, blue} {
 			if r := contrast(nrgba(s.lk.text), f); r < 4.5 {
 				t.Errorf("%s with %v: ink on the dialog's face %v reads at %.2f:1", c.theme, c.options, f, r)

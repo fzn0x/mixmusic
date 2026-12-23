@@ -145,15 +145,16 @@ func (s *shell) fullScreenCommands() []command {
 // shows, leave full screen on Windows and Linux. It runs after the bar of
 // the tracks selected, whose Escape lets them go first; a dialog or a menu
 // takes it before any.
-func (s *shell) fullScreenEscape(c *ui.Context) {
+func (s *shell) fullScreenEscape() {
+	// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	switch {
 	case s.full.open:
-		if c.Shortcut(0, ui.KeyEscape) {
+		ui.Shortcut(0, ui.KeyEscape, func() {
 			s.closeFullPlayer()
-		}
+		})
 	case s.screen.on && escapeLeaves(runtime.GOOS):
-		if c.Shortcut(0, ui.KeyEscape) {
+		ui.Shortcut(0, ui.KeyEscape, func() {
 			s.setFullScreen(false)
-		}
+		})
 	}
 }

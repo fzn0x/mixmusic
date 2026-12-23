@@ -32,6 +32,7 @@ func (s *shell) albumLoudnessTagsItem(m *ui.Menu, source media.Source, id, name 
 // loudnessTagsOf is the item of either menu: wanted counts the songs it
 // writes, write writes them.
 func (s *shell) loudnessTagsOf(m *ui.Menu, name string, wanted func() int, write func() (int, error)) {
+	// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
 	if !m.Item(locales.LoudnessTagsWrite()).Chosen() {
 		return
 	}

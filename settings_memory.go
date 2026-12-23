@@ -5,8 +5,6 @@ package main
 // memory.go keeps them in the logs folder.
 
 import (
-	"github.com/egoist/mygo/ui"
-
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -14,12 +12,14 @@ func init() { addSettings("about", 15, (*shell).memorySettings) }
 
 // memorySettings record how MixMusic uses its memory, for a report of a
 // problem: Settings › About › Memory use.
-func (s *shell) memorySettings(c *ui.Context) {
+func (s *shell) memorySettings() {
 	sys := s.svc.System
-	s.group(c, locales.MemoryUse(), func() {
+	s.group(locales.MemoryUse(), func() {
 		on := sys.RecordingMemory()
-		s.row(c, locales.MemoryRecordTitle(), deviceWords(locales.MemoryRecordAbout, locales.MemoryRecordAboutDevice), func() {
-			if s.switchOf(c.Key("record-memory"), &on).Label(locales.MemoryRecordTitle()).Changed() {
+		s.row(locales.MemoryRecordTitle(), deviceWords(locales.MemoryRecordAbout, locales.MemoryRecordAboutDevice), func() {
+			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if s.switchOf(&on).Label(locales.MemoryRecordTitle()).Changed() {
 				if err := sys.RecordMemory(on); err != nil {
 					s.notes = append(s.notes, noticeOf(err))
 				}
@@ -30,26 +30,28 @@ func (s *shell) memorySettings(c *ui.Context) {
 			// report still asks a phone for the memory.log it left, which
 			// its folder keeps out of reach (#1418).
 			if !opensFolders() {
-				s.row(c, locales.MemorySaveLogTitle(), locales.MemorySaveLogAbout(), func() {
-					if s.button(c, "memory-save-left-log", locales.MemorySaveLog(), false).Clicked() {
+				s.row(locales.MemorySaveLogTitle(), locales.MemorySaveLogAbout(), func() {
+					s.button("memory-save-left-log", locales.MemorySaveLog(), false).OnClick(func() {
 						s.saveLogCopy("memory.log")
-					}
+					})
 				}, "memory log save report")
 			}
 			return
 		}
-		s.row(c, locales.MemoryHeapTitle(), deviceWords(locales.MemoryHeapAbout, locales.MemoryHeapAboutDevice), func() {
-			if s.button(c, "heap-profile", locales.MemorySaveHeap(), false).Clicked() {
+		s.row(locales.MemoryHeapTitle(), deviceWords(locales.MemoryHeapAbout, locales.MemoryHeapAboutDevice), func() {
+			s.button("heap-profile", locales.MemorySaveHeap(), false).OnClick(func() {
 				s.saveHeapProfile()
-			}
-			if opensFolders() && s.button(c, "memory-logs", locales.MemoryOpenLogs(), false).Clicked() {
+			})
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+			if opensFolders() && s.button("memory-logs", locales.MemoryOpenLogs(), false).Clicked() {
 				if err := sys.OpenLogsFolder(); err != nil {
 					s.notes = append(s.notes, noticeOf(err))
 				}
 			}
 			// A phone's logs folder can't be opened: the log goes to the
 			// system's save picker instead (#1287).
-			if !opensFolders() && s.button(c, "memory-save-log", locales.MemorySaveLog(), false).Clicked() {
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+			if !opensFolders() && s.button("memory-save-log", locales.MemorySaveLog(), false).Clicked() {
 				s.saveLogCopy("memory.log")
 			}
 		}, "memory heap profile pprof")

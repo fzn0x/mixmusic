@@ -14,6 +14,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -41,6 +42,7 @@ var commentsOf = func(s *shell, ctx context.Context, video, token string) (youtu
 // comments and Track info's likes share.
 func videoPageKey(video string) string { return "video-page:" + video }
 
+// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 // commentsView is what the comments keep from frame to frame: the video
 // they're of, in which order, what was read of them, and where the list
 // is.
@@ -115,7 +117,7 @@ const roomComments = 36
 // button waits for room; and always while the comments show, to hide them.
 // The palette's command shows them whatever the room, and in two panes the
 // now playing sheet's chip does too.
-func (s *shell) commentsButton(c *ui.Context, room *outputSlot) {
+func (s *shell) commentsButton(room *outputSlot) {
 	open, was := s.panelOpen(panelComments), room.comments
 	waits := s.outputChoice() && !room.shown
 	switch {
@@ -132,34 +134,35 @@ func (s *shell) commentsButton(c *ui.Context, room *outputSlot) {
 		// of yet: it takes its room from what the buttons after it have.
 		room.free -= roomComments
 	}
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if !room.comments {
 		// Without the gap before it.
-		ui.Row(c.Key("comments-slot")).Shrink(0).MarginEnd(-4)
+		ui.Row().Key("comments-slot").Style(style.NoShrink(true), style.MarginEnd(-4))
 		return
 	}
-	if s.iconButton(c, "comments", "comments", locales.CommentsTitle(), open, 18).Clicked() {
+	s.iconButton("comments", "comments", locales.CommentsTitle(), open, 18).OnClick(func() {
 		s.togglePanel(panelComments)
-	}
+	})
 }
 
 // commentsPanel is the side panel of the comments.
-func (s *shell) commentsPanel(c *ui.Context) {
-	s.panelHead(c, locales.CommentsTitle(), nil)
-	s.comments(c, "panel")
+func (s *shell) commentsPanel() {
+	s.panelHead(locales.CommentsTitle(), nil)
+	s.comments("panel")
 }
 
 // sheetCommentsPage is the now playing sheet's page of the comments.
-func (s *shell) sheetCommentsPage(c *ui.Context) {
-	ui.Column(c).Fill().Children(func() { s.comments(c, "sheet") })
+func (s *shell) sheetCommentsPage() {
+	ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() { s.comments("sheet") })
 }
 
 // comments shows the comments of the track that plays, where says in
 // which view: "panel" or "sheet".
-func (s *shell) comments(c *ui.Context, where string) {
+func (s *shell) comments(where string) {
 	v := &s.commentsView
 	cur, ok := s.st.Current()
 	if !ok {
-		s.emptyIn(c, locales.CommentsPlayToSee())
+		s.emptyIn(locales.CommentsPlayToSee())
 		return
 	}
 	t := cur.Track
@@ -167,9 +170,9 @@ func (s *shell) comments(c *ui.Context, where string) {
 	if video == "" {
 		v.video = ""
 		if t.Source == media.SourceSpotify && !t.IsEpisode() {
-			s.emptyIn(c, locales.CommentsWaitRecording())
+			s.emptyIn(locales.CommentsWaitRecording())
 		} else {
-			s.emptyIn(c, locales.CommentsNotOnYouTube())
+			s.emptyIn(locales.CommentsNotOnYouTube())
 		}
 		return
 	}
@@ -186,32 +189,32 @@ func (s *shell) comments(c *ui.Context, where string) {
 	}
 	switch {
 	case !page.done:
-		s.loading(c)
+		s.loading()
 		return
 	case page.err != nil:
-		s.commentsProblem(c, page.err, func() { s.forget(key) })
+		s.commentsProblem(page.err, func() { s.forget(key) })
 		return
 	case page.value.CommentsOff:
-		s.emptyIn(c, locales.CommentsOff())
+		s.emptyIn(locales.CommentsOff())
 		return
 	}
 	if !v.started {
 		v.started = true
 		s.askComments(video, s.sortToken(page.value))
 	}
-	s.commentsHead(c, page.value)
+	s.commentsHead(page.value)
 	switch {
 	case !v.read && v.failed != nil:
-		s.commentsProblem(c, v.failed, func() { s.askComments(video, s.sortToken(page.value)) })
+		s.commentsProblem(v.failed, func() { s.askComments(video, s.sortToken(page.value)) })
 		return
 	case !v.read:
-		s.loading(c)
+		s.loading()
 		return
 	case len(v.threads) == 0:
-		s.emptyIn(c, locales.CommentsNoneYet())
+		s.emptyIn(locales.CommentsNoneYet())
 		return
 	}
-	s.commentsList(c, where, t)
+	s.commentsList(where, t)
 }
 
 // sortToken is the token of the first page of the comments in the order
@@ -226,26 +229,29 @@ func (s *shell) sortToken(page youtube.VideoPage) string {
 
 // commentsProblem tells why the comments couldn't be read, with Try
 // again.
-func (s *shell) commentsProblem(c *ui.Context, err error, retry func()) {
-	ui.Column(c).Padding(8, 16).Children(func() { s.problem(c, err, retry) })
+func (s *shell) commentsProblem(err error, retry func()) {
+	ui.Column().Style(style.Padding(8, 16)).Children(func() { s.problem(err, retry) })
 }
 
 // commentsHead is the line over the comments: how many there are, and the
 // switch of their order, from YouTube's sort menu, once a page told them.
-func (s *shell) commentsHead(c *ui.Context, page youtube.VideoPage) {
+func (s *shell) commentsHead(page youtube.VideoPage) {
 	k := &s.lk
 	v := &s.commentsView
 	if v.count < 0 && len(v.sorts) < 2 {
 		return
 	}
-	ui.Row(c).Shrink(0).Gap(12).Padding(0, 24, 8).AlignItems(ui.Center).Wrap().Children(func() {
+	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+	ui.Row().Style(style.NoShrink(true), style.Gap(12), style.Align(style.Center), style.Wrap(true)).Padding(0, 24, 8).Children(func() {
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if v.count >= 0 {
-			ui.Text(c, locales.CommentsCount(int(v.count), numeral(int(v.count)))).FontSize(k.smallSize()).TextColor(k.muted).
-				Grow(1).MinWidth(0)
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.CommentsCount(int(v.count), numeral(int(v.count)))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Grow(1), style.MinWidth(0))
 		}
 		if len(v.sorts) >= 2 {
 			sort := v.sort
-			if s.segmented(c, "comments-sort", locales.CommentsOrder(), &sort, locales.CommentsTop(), locales.CommentsNewest()) &&
+			if s.segmented("comments-sort", locales.CommentsOrder(), &sort, locales.CommentsTop(), locales.CommentsNewest()) &&
 				sort != v.sort {
 				v.reset(v.video, sort)
 				v.started = true
@@ -392,23 +398,27 @@ func (v *commentsView) commentRows() []commentRow {
 
 // commentsList is the list of the comments read, of t, which asks for
 // the next page as its last row shown comes near the end.
-func (s *shell) commentsList(c *ui.Context, where string, t media.Track) {
+func (s *shell) commentsList(where string, t media.Track) {
 	v := &s.commentsView
 	rows := v.commentRows()
 	v.list.Key = func(i int) any { return rows[i].key() }
-	ui.List(c.Key("comments-"+where+"-"+v.video), &v.list, len(rows), func(i int) {
+	// TODO(mygo 1.0): ui.List takes the items and a key in 1.0, not a *ListState: ui.List(items, func(it T) K { … }, func(it T, r ui.ListRow) { … }); what ListState held are the list's methods (.Select, .SelectMany, .FollowEnd, .RowHeight…)
+	// TODO(mygo 1.0): HandleInput is gone: use OnPointer, OnPointerMove, OnKey, OnScroll and OnTouch
+	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+	ui.List(&v.list, len(rows), func(i int) {
 		r := rows[i]
 		switch r.kind {
 		case rowComment:
-			s.commentRow(c, t, r.thread.c, r.thread)
+			s.commentRow(t, r.thread.c, r.thread)
 		case rowReply:
-			s.commentRow(c, t, r.thread.replies[r.reply], nil)
+			s.commentRow(t, r.thread.replies[r.reply], nil)
 		case rowRepliesFoot:
-			s.repliesFoot(c, r.thread)
+			s.repliesFoot(r.thread)
 		default:
-			s.commentsFoot(c)
+			s.commentsFoot()
 		}
-	}).Grow(1).MinHeight(0).Padding(0, 0, 16).HandleInput(func(ev ui.InputEvent) bool { return s.scrollsInside(ev) })
+	}).Key("comments-"+where+"-"+v.video).
+		Style(style.Grow(1), style.MinHeight(0)).Padding(0, 0, 16).HandleInput(func(ev ui.InputEvent) bool { return s.scrollsInside(ev) })
 	if _, last := v.list.Visible(); last >= len(rows)-1-commentsNear && v.next != "" && !v.asking && v.failed == nil {
 		s.askComments(v.video, v.next)
 	}
@@ -416,36 +426,40 @@ func (s *shell) commentsList(c *ui.Context, where string, t media.Track) {
 
 // commentsFoot is the foot of the list: a spinner while a page comes, and
 // why one failed, with Try again.
-func (s *shell) commentsFoot(c *ui.Context) {
+func (s *shell) commentsFoot() {
 	v := &s.commentsView
+	// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	switch {
 	case v.asking:
-		ui.Column(c).AlignItems(ui.Center).Children(func() { s.loading(c) })
+		ui.Column().Style(style.Align(style.Center)).Children(func() { s.loading() })
 	case v.failed != nil:
-		s.commentsProblem(c, v.failed, func() { s.askComments(v.video, v.next) })
+		s.commentsProblem(v.failed, func() { s.askComments(v.video, v.next) })
 	default:
-		ui.Box(c).Height(1)
+		ui.Box().Style(style.Height(1))
 	}
 }
 
 // repliesFoot is the foot of a thread's replies: a spinner while they
 // come, why they failed, with Try again, or Show more replies.
-func (s *shell) repliesFoot(c *ui.Context, th *commentThread) {
+func (s *shell) repliesFoot(th *commentThread) {
 	k := &s.lk
-	row := ui.Row(c.Key("replies-foot-" + th.c.ID)).PaddingStart(24 + 40 + 40).PaddingEnd(16).PaddingY(4)
+	row := ui.Row().Key("replies-foot-"+th.c.ID).Style(style.PaddingStart(24+40+40), style.PaddingEnd(16), style.Padding(4, 0, 4, 0))
 	row.Children(func() {
+		// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		switch {
 		case th.asking:
-			ui.Spinner(c).Label(locales.WidgetsLoading()).Size(16, 16)
+			ui.Spinner().Label(locales.WidgetsLoading()).Style(style.Width(16), style.Height(16))
 		case th.failed != nil:
-			ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-				s.problem(c, th.failed, func() { s.askReplies(th, th.next) })
+			ui.Column().Style(style.Grow(1), style.MinWidth(0)).Children(func() {
+				s.problem(th.failed, func() { s.askReplies(th, th.next) })
 			})
 		default:
-			more := s.linkOf(c.Key("more-replies-"+th.c.ID), k.sentence(locales.CommentsMoreReplies()), "").FontSize(k.smallSize())
-			if more.Clicked() {
+			// TODO(mygo 1.0): linkOf no longer takes a context: give the key to the element it makes with .Key
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			more := s.linkOf(k.sentence(locales.CommentsMoreReplies()), "").Style(style.FontSize(k.smallSize()))
+			more.OnClick(func() {
 				s.askReplies(th, th.next)
-			}
+			})
 		}
 	})
 }

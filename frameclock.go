@@ -63,6 +63,6 @@ func (f *frameClock) run(p *ui.Painter, playing bool, next func() (time.Duration
 		}
 		f.end = end
 	}
-	p.After(max(f.end-f.pos, 0))
+	p.RepaintAfter(max(f.end-f.pos, 0))
 	return true
 }

@@ -7,8 +7,6 @@ package main
 // downloadsadded.go).
 
 import (
-	"github.com/egoist/mygo/ui"
-
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/downloads"
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -62,9 +60,11 @@ func init() {
 
 // downloadAddedRow chooses whether the tracks added to the collections
 // downloaded download on their own, in Settings › Playback › Downloads.
-func (s *shell) downloadAddedRow(c *ui.Context) {
-	s.row(c, locales.DownloadAddedRowTitle(), downloadAddedAbout(), func() {
-		if s.switchOf(c.Key("download-added"), &s.set.DownloadAdded).Label(locales.DownloadAddedRowTitle()).Changed() {
+func (s *shell) downloadAddedRow() {
+	s.row(locales.DownloadAddedRowTitle(), downloadAddedAbout(), func() {
+		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.switchOf(&s.set.DownloadAdded).Label(locales.DownloadAddedRowTitle()).Changed() {
 			s.save()
 		}
 	}, "sync", "new", "automatically")
@@ -73,9 +73,11 @@ func (s *shell) downloadAddedRow(c *ui.Context) {
 // downloadLikedRow chooses whether every song liked from now on downloads,
 // in Settings › Playback › Downloads, even when the liked songs aren't
 // downloaded (#676).
-func (s *shell) downloadLikedRow(c *ui.Context) {
-	s.row(c, locales.DownloadLikedRowTitle(), locales.DownloadLikedAbout(), func() {
-		if s.switchOf(c.Key("download-liked"), &s.set.DownloadLiked).Label(locales.DownloadLikedRowTitle()).Changed() {
+func (s *shell) downloadLikedRow() {
+	s.row(locales.DownloadLikedRowTitle(), locales.DownloadLikedAbout(), func() {
+		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.switchOf(&s.set.DownloadLiked).Label(locales.DownloadLikedRowTitle()).Changed() {
 			s.save()
 		}
 	}, "like", "liked", "automatically")
@@ -88,9 +90,11 @@ func downloadAddedAbout() string { return locales.DownloadAddedAbout() }
 // the playlists and albums downloaded every 12 hours (#677), in Settings ›
 // Playback › Downloads. It is off at first, and greyed out while Download
 // songs added later is off, as what it finds goes through that.
-func (s *shell) downloadCheckRow(c *ui.Context) {
-	s.row(c, locales.DownloadCheckRowTitle(), locales.DownloadCheckAbout(), func() {
-		if s.switchOf(c.Key("download-check"), &s.set.CheckDownloadedLists).Label(locales.DownloadCheckRowTitle()).Disabled(!s.set.DownloadAdded).Changed() {
+func (s *shell) downloadCheckRow() {
+	s.row(locales.DownloadCheckRowTitle(), locales.DownloadCheckAbout(), func() {
+		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.switchOf(&s.set.CheckDownloadedLists).Label(locales.DownloadCheckRowTitle()).Disabled(!s.set.DownloadAdded).Changed() {
 			s.save()
 		}
 	}, "sync", "new", "playlists", "background", "12 hours")

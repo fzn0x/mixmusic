@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/library"
@@ -61,7 +62,7 @@ func recapLabelOf(year int) string {
 }
 
 // recapView is the recap of the year the user chose among years.
-func (s *shell) recapView(c *ui.Context, years []int) {
+func (s *shell) recapView(years []int) {
 	k := &s.lk
 	if s.recapPick >= len(years) {
 		s.recapPick = 0
@@ -71,20 +72,23 @@ func (s *shell) recapView(c *ui.Context, years []int) {
 		for i, y := range years {
 			labels[i] = recapLabelOf(y)
 		}
-		ui.Box(c).Margin(0, 0, 24).Children(func() { s.chips(c, labels, nil, &s.recapPick) })
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Box().Margin(0, 0, 24).Children(func() { s.chips(labels, nil, &s.recapPick) })
 	}
 	r := s.svc.Collection.Recap(years[s.recapPick])
 	// One message, whose bold parts are its placeholders.
 	size := k.subtitleSize()
-	bold := ui.Span{Size: size, Weight: 400}
+	bold := ui.Span{Style: style.Of(style.FontSize(size), style.FontWeight(400))}
 	tracks, minutes := mark(0, locales.RecapTracksPlayed(r.Plays)), mark(1, locales.RecapMinutes(r.Minutes))
 	headline := locales.RecapHeadline(r.Year, tracks, minutes)
 	if recapSoFar(r.Year) {
 		headline = locales.RecapHeadlineSoFar(r.Year, tracks, minutes)
 	}
-	ui.RichText(c, spansOf(headline, ui.Span{Size: size, Weight: 300}, bold, bold)...).MaxWidth(760).Margin(0, 0, 32)
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Spans(spansOf(headline, ui.Span{Style: style.Of(style.FontSize(size), style.FontWeight(300))}, bold, bold)).Style(style.MaxWidth(760)).Margin(0, 0, 32)
 
-	ui.Row(c).Gap(24).Wrap().AlignItems(ui.Start).Margin(0, 0, 40).Children(func() {
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Row().Style(style.Gap(24), style.Wrap(true), style.Align(style.Start)).Margin(0, 0, 40).Children(func() {
 		songs := make([]recapRow, len(r.TopTracks))
 		for i, t := range r.TopTracks {
 			songs[i] = recapRow{t.Track.Title, names(t.Track.Artists), t.Plays}
@@ -97,39 +101,43 @@ func (s *shell) recapView(c *ui.Context, years []int) {
 		for i, a := range r.TopAlbums {
 			albums[i] = recapRow{a.Album.Name, a.Artist, a.Plays}
 		}
-		s.recapList(c, locales.RecapTopSongs(), songs)
-		s.recapList(c, locales.RecapTopArtists(), artists)
-		s.recapList(c, locales.RecapTopAlbums(), albums)
+		s.recapList(locales.RecapTopSongs(), songs)
+		s.recapList(locales.RecapTopArtists(), artists)
+		s.recapList(locales.RecapTopAlbums(), albums)
 	})
 	// The year's every song and artist, ranked as the stats of the year
 	// rank them (#544).
 	year := s.svc.Collection.StatsOf(periodSpan(periodYear, time.Date(r.Year, 6, 1, 12, 0, 0, 0, recapClock().Location()), 0))
-	s.statsGenres(c, year.All.Artists)
-	s.statsTaste(c, year.All)
+	s.statsGenres(year.All.Artists)
+	s.statsTaste(year.All)
 
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if facts := recapFacts(r); len(facts) > 0 {
-		s.sectionTitle(c, locales.RecapMoments())
-		ui.Column(c).Gap(8).Margin(0, 0, 40).Children(func() {
+		s.sectionTitle(locales.RecapMoments())
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Column().Style(style.Gap(8)).Margin(0, 0, 40).Children(func() {
 			for _, f := range facts {
-				ui.Text(c, f).FontSize(k.bodySize()).MaxWidth(760)
+				// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(f).Style(style.FontSize(k.bodySize()), style.MaxWidth(760))
 			}
 		})
 	}
 
-	s.sectionTitle(c, locales.RecapShare())
-	ui.Row(c).Gap(8).Wrap().Margin(0, 0, 24).Children(func() {
+	s.sectionTitle(locales.RecapShare())
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Row().Style(style.Gap(8), style.Wrap(true)).Margin(0, 0, 24).Children(func() {
 		// A phone shares the recap's image through the system's sheet (#911).
 		save, story := locales.RecapSaveImage(), locales.RecapSaveStory()
 		if onPhone {
 			save, story = locales.LyricsShareSend(), locales.LyricsShareSendStory()
 		}
-		if s.button(c, "recap-save", save, true).Clicked() {
+		s.button("recap-save", save, true).OnClick(func() {
 			s.keepCard(recapFileName(r, sharecard.Square), nil, sharecard.Square, s.recapCard(r))
-		}
-		if s.button(c, "recap-save-story", story, false).Clicked() {
+		})
+		s.button("recap-save-story", story, false).OnClick(func() {
 			s.keepCard(recapFileName(r, sharecard.Story), nil, sharecard.Story, s.recapCard(r))
-		}
-		s.saveAsMixButton(c, "recap-mix", recapLabelOf(r.Year), year.All.Tracks)
+		})
+		s.saveAsMixButton("recap-mix", recapLabelOf(r.Year), year.All.Tracks)
 	})
 }
 
@@ -142,26 +150,33 @@ type recapRow struct {
 
 // recapList shows a ranking, the first row first, under its title unless
 // it's "".
-func (s *shell) recapList(c *ui.Context, title string, rows []recapRow) {
+func (s *shell) recapList(title string, rows []recapRow) {
 	k := &s.lk
-	ui.Column(c).Grow(1).Basis(240).MinWidth(0).Gap(10).Children(func() {
+	ui.Column().Style(style.Grow(1), style.Basis(240), style.MinWidth(0), style.Gap(10)).Children(func() {
 		if title != "" {
-			s.sectionTitle(c, title)
+			s.sectionTitle(title)
 		}
 		if len(rows) == 0 {
-			ui.Text(c, locales.RecapNothingToRank()).FontSize(k.smallSize()).TextColor(k.muted)
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.RecapNothingToRank()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			return
 		}
 		for i, row := range rows {
-			ui.Row(c).Gap(12).AlignItems(ui.Start).Children(func() {
-				ui.Text(c, strconv.Itoa(i+1)).FontSize(k.bodySize()).TextColor(k.muted).FontFeatures("tnum").Width(20)
-				ui.Column(c).Grow(1).Basis(0).MinWidth(0).Children(func() {
-					ui.Text(c, row.name).FontSize(k.bodySize()).SingleLine()
+			ui.Row().Style(style.Gap(12), style.Align(style.Start)).Children(func() {
+				// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(strconv.Itoa(i+1)).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(20))
+				ui.Column().Style(style.Grow(1), style.Basis(0), style.MinWidth(0)).Children(func() {
+					// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(row.name).Style(style.FontSize(k.bodySize()), style.SingleLine(true))
 					detail := locales.RecapPlays(row.plays)
 					if row.detail != "" {
 						detail = locales.RecapDetail(row.detail, row.plays)
 					}
-					ui.Text(c, detail).FontSize(k.smallSize()).TextColor(k.muted).SingleLine()
+					// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(detail).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
 				})
 			})
 		}

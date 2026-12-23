@@ -176,8 +176,10 @@ func (k *look) sentence(s string) string {
 func (k *look) labelWeight(t ui.Element) {
 	switch k.headings {
 	case headingsRegular:
+		// TODO(mygo 1.0): .FontWeight is an attribute now: put s.FontWeight(…) in the element's Style, given a signal or a function of the state
 		t.FontWeight(500)
 	case headingsBold:
+		// TODO(mygo 1.0): .FontWeight is an attribute now: put s.FontWeight(…) in the element's Style, given a signal or a function of the state
 		t.FontWeight(600)
 	}
 }

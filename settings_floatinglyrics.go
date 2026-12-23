@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -25,13 +26,15 @@ const floatingWords = "floating lyrics desktop lyrics karaoke overlay on top see
 
 // floatingLyricsRows turn the floating lyrics on and off, and choose how
 // they look while they're on. A phone shows one window: it has none.
-func (s *shell) floatingLyricsRows(c *ui.Context) {
+func (s *shell) floatingLyricsRows() {
 	if onPhone {
 		return
 	}
 	toggle := func(key, title, about string, v *bool) {
-		s.row(c, title, about, func() {
-			if s.switchOf(c.Key(key), v).Label(title).Changed() {
+		s.row(title, about, func() {
+			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if s.switchOf(v).Label(title).Changed() {
 				s.save()
 			}
 		}, floatingWords)
@@ -43,9 +46,11 @@ func (s *shell) floatingLyricsRows(c *ui.Context) {
 	toggle("floating-lyrics-lock", locales.FloatingLyricsLockTitle(), locales.FloatingLyricsLockAbout(), &s.set.FloatingLyricsLocked)
 	toggle("floating-lyrics-next", locales.FloatingLyricsNextTitle(), locales.FloatingLyricsNextAbout(), &s.set.FloatingLyricsNext)
 	slider := func(key, title, value string, v *int, lo, hi, step int) {
-		s.row(c, title, value, func() {
+		s.row(title, value, func() {
 			f := float64(*v)
-			if ui.StepSlider(c.Key(key), &f, float64(lo), float64(hi), float64(step)).Width(200).Label(title).Changed() {
+			// TODO(mygo 1.0): ui.StepSlider takes a signal in 1.0, not a pointer: keep f in a *ui.Signal and pass it
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if ui.StepSlider(&f, float64(lo), float64(hi), float64(step)).Key(key).Style(style.Width(200)).Label(title).Changed() {
 				*v = int(math.Round(f))
 				s.save()
 			}
@@ -57,7 +62,7 @@ func (s *shell) floatingLyricsRows(c *ui.Context) {
 		&s.set.FloatingLyricsOpacity, settings.MinFloatingLyricsOpacity, 100, settings.FloatingLyricsOpacityStep)
 	slider("floating-lyrics-backdrop", locales.FloatingLyricsBackdrop(), locales.LyricStyleSettingsSizePercent(s.set.FloatingLyricsBackdrop),
 		&s.set.FloatingLyricsBackdrop, 0, 100, settings.FloatingLyricsOpacityStep)
-	s.row(c, locales.LibraryTagsColour(), locales.FloatingLyricsColourAbout(), func() { s.floatingColorControl(c) }, floatingWords)
+	s.row(locales.LibraryTagsColour(), locales.FloatingLyricsColourAbout(), func() { s.floatingColorControl() }, floatingWords)
 }
 
 // floatingLyricsAbout describes the switch: on GNOME under Wayland it
@@ -96,7 +101,7 @@ func noLayerShell(goos string, getenv func(string) string) bool {
 // floatingColorControl chooses the colour of the floating lyrics' words
 // sung: the accent, white, or one of the listener's, from a colour well
 // beside the choice, which starts at the accent.
-func (s *shell) floatingColorControl(c *ui.Context) {
+func (s *shell) floatingColorControl() {
 	labels := []string{locales.AppearanceAccentColour(), locales.FloatingLyricsWhite(), locales.FloatingLyricsOwnColour()}
 	at := 0
 	switch s.set.FloatingLyricsColor {
@@ -107,7 +112,9 @@ func (s *shell) floatingColorControl(c *ui.Context) {
 		at = 2
 	}
 	chosen := labels[at]
-	if s.selectOf(c.Key("floating-lyrics-color"), &chosen, labels).Width(200).Label(locales.LibraryTagsColour()).Changed() {
+	// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
+	// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+	if s.selectOf(&chosen, labels).Style(style.Width(200)).Label(locales.LibraryTagsColour()).Changed() {
 		switch slices.Index(labels, chosen) {
 		case 0:
 			s.set.FloatingLyricsColor = ""
@@ -126,5 +133,5 @@ func (s *shell) floatingColorControl(c *ui.Context) {
 	if v, ok := parseColor(s.set.FloatingLyricsColor); ok {
 		current = col(v)
 	}
-	s.colorControl(c, "floating-lyrics-color-well", locales.FloatingLyricsOwnColour(), current, func(hex string) { s.set.FloatingLyricsColor = hex })
+	s.colorControl("floating-lyrics-color-well", locales.FloatingLyricsOwnColour(), current, func(hex string) { s.set.FloatingLyricsColor = hex })
 }

@@ -15,6 +15,7 @@ import (
 	"strings"
 
 	"github.com/egoist/mygo/i18n"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/libsearch"
@@ -515,79 +516,90 @@ func joinWhere(line, place string) string {
 }
 
 // librarySearch is the search page with Your library chosen.
-func (s *shell) librarySearch(c *ui.Context, q string, scopes []string) {
+func (s *shell) librarySearch(q string, scopes []string) {
 	s.syncLibrary()
 	f := s.libraryFind(q, s.libraryOrder(q))
 	counts := []int{-1, len(f.songs), len(f.videos), shelfCount(f.albums), shelfCount(f.artists), shelfCount(f.playlists), shelfCount(f.podcasts)}
-	s.pageHeaderCounts(c, q, searchPivotLabels(), counts, &s.searchPivot)
+	s.pageHeaderCounts(q, searchPivotLabels(), counts, &s.searchPivot)
 	pivot := searchPivots[s.searchPivot]
-	ui.Row(c).Margin(0, 0, 24).Wrap().GapX(16).GapY(12).AlignItems(ui.Center).Children(func() {
-		s.segmented(c, "scope", locales.SearchServices(), &s.searchScope, scopes...)
-		s.sortSelect(c, q, pivot, libraryScope)
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Row().Margin(0, 0, 24).Style(style.Wrap(true), style.GapX(16), style.GapY(12), style.Align(style.Center)).Children(func() {
+		s.segmented("scope", locales.SearchServices(), &s.searchScope, scopes...)
+		s.sortSelect(q, pivot, libraryScope)
 	})
 	if s.searchScope != libraryScope {
 		return
 	}
 	// The order chosen just now, as against the one the frame began with.
 	f = s.libraryFind(q, s.libraryOrder(q))
-	s.unreadLine(c)
+	s.unreadLine()
 	opts := trackListOptions{art: true, album: true, where: func(t media.Track) string { return f.where[t.ID] }}
+	// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	switch pivot {
 	case "all", "songs":
 		songs := f.songs
 		if pivot == "all" {
-			s.sectionTitle(c, locales.SearchSongs())
+			s.sectionTitle(locales.SearchSongs())
 			songs = songs[:min(len(songs), 10)]
 		}
 		opts.empty = locales.SearchLibraryNone()
-		ui.Column(c).Margin(0, 0, 48).Children(func() { s.trackList(c, "library-songs", songs, opts) })
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Column().Margin(0, 0, 48).Children(func() { s.trackList("library-songs", songs, opts) })
 	case "videos":
 		opts.empty = locales.SearchLibraryNone()
-		ui.Column(c).Margin(0, 0, 48).Children(func() { s.trackList(c, "library-videos", f.videos, opts) })
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Column().Margin(0, 0, 48).Children(func() { s.trackList("library-videos", f.videos, opts) })
 	}
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if pivot == "all" && len(f.videos) > 0 {
-		s.sectionTitle(c, locales.SearchVideos())
+		s.sectionTitle(locales.SearchVideos())
 		opts.empty = ""
-		ui.Column(c).Margin(0, 0, 48).Children(func() { s.trackList(c, "library-videos", f.videos[:min(len(f.videos), 5)], opts) })
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Column().Margin(0, 0, 48).Children(func() { s.trackList("library-videos", f.videos[:min(len(f.videos), 5)], opts) })
 	}
 	shelves := func(kind string, list []libraryShelf, tiles func(sh libraryShelf, key string)) {
 		for i, sh := range list {
 			key := "library-" + kind + "-" + count(i)
 			if pivot == "all" {
-				s.shelf(c, key, sh.title+" · "+searchTitle(kind), func() { tiles(sh, key) })
+				s.shelf(key, sh.title+" · "+searchTitle(kind), func() { tiles(sh, key) })
 				continue
 			}
-			s.sectionTitle(c, sh.title)
-			ui.Column(c).Margin(0, 0, 48).Children(func() { s.tileWrap(c, func() { tiles(sh, key) }) })
+			s.sectionTitle(sh.title)
+			// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+			ui.Column().Margin(0, 0, 48).Children(func() { s.tileWrap(func() { tiles(sh, key) }) })
 		}
 	}
 	if pivot == "all" || pivot == "artists" {
-		shelves("artists", f.artists, func(sh libraryShelf, key string) {
+		// TODO(mygo 1.0): shelves reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
+		shelves(f.artists, func(sh libraryShelf, key string) {
 			for i, a := range sh.artists {
-				s.artistTile(c, key+"-"+count(i), a)
+				s.artistTile(key+"-"+count(i), a)
 			}
 		})
 	}
 	if pivot == "all" || pivot == "albums" {
-		shelves("albums", f.albums, func(sh libraryShelf, key string) { s.albumTiles(c, key, sh.albums) })
+		// TODO(mygo 1.0): shelves reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
+		shelves(f.albums, func(sh libraryShelf, key string) { s.albumTiles(key, sh.albums) })
 	}
 	if pivot == "all" || pivot == "playlists" {
-		shelves("playlists", f.playlists, func(sh libraryShelf, key string) {
+		// TODO(mygo 1.0): shelves reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
+		shelves(f.playlists, func(sh libraryShelf, key string) {
 			for i, p := range sh.playlists {
-				s.playlistTile(c, key+"-"+count(i), p)
+				s.playlistTile(key+"-"+count(i), p)
 			}
 		})
 	}
 	if pivot == "all" || pivot == "podcasts" {
-		shelves("podcasts", f.podcasts, func(sh libraryShelf, key string) {
+		// TODO(mygo 1.0): shelves reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
+		shelves(f.podcasts, func(sh libraryShelf, key string) {
 			for i, p := range sh.podcasts {
-				s.podcastTile(c, key+"-"+count(i), p)
+				s.podcastTile(key+"-"+count(i), p)
 			}
 		})
 	}
 	if pivot != "all" && pivot != "songs" && pivot != "videos" && shelfCount(map[string][]libraryShelf{
 		"albums": f.albums, "artists": f.artists, "playlists": f.playlists, "podcasts": f.podcasts}[pivot]) == 0 {
-		s.emptyLine(c, locales.SearchLibraryNone())
+		s.emptyLine(locales.SearchLibraryNone())
 	}
 }
 
@@ -607,22 +619,27 @@ func searchTitle(kind string) string {
 // unreadLine tells how many lists of the services the search holds by
 // their names only, as their tracks weren't read, with a way to read
 // them; while they're read, how far it came.
-func (s *shell) unreadLine(c *ui.Context) {
+func (s *shell) unreadLine() {
 	l := &s.library
 	k := &s.lk
 	if len(l.unread) == 0 {
 		return
 	}
-	ui.Row(c).Wrap().GapX(12).GapY(4).AlignItems(ui.Center).Margin(0, 0, 16).Children(func() {
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Row().Style(style.Wrap(true), style.GapX(12), style.GapY(4), style.Align(style.Center)).Margin(0, 0, 16).Children(func() {
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if l.readNow {
-			ui.Spinner(c).Size(16, 16).Label(locales.SearchLibraryReading(numeral(max(l.total-len(l.unread), 0)), numeral(l.total)))
+			ui.Spinner().Style(style.Width(16), style.Height(16)).Label(locales.SearchLibraryReading(numeral(max(l.total-len(l.unread), 0)), numeral(l.total)))
 			return
 		}
-		ui.Text(c, locales.SearchLibraryUnread(len(l.unread))).FontSize(k.smallSize()).TextColor(k.muted)
-		if s.button(c, "library-read-now", locales.SearchLibraryReadNow(), false).Clicked() {
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.SearchLibraryUnread(len(l.unread))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+		// TODO(mygo 1.0): this handler changes l.readNow, l.total, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		s.button("library-read-now", locales.SearchLibraryReadNow(), false).OnClick(func() {
 			l.readNow, l.total = true, len(l.unread)
 			s.readLibraryLists()
-		}
+		})
 	})
 }
 

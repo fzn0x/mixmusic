@@ -20,6 +20,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -42,6 +43,7 @@ type marqueeKey struct {
 	lang string
 }
 
+// TODO(mygo 1.0): a *ui.TextLayout is made by ui.ShapeText(s, style, width) (p.ShapeText in a Draw) and painted with p.Text(l, x, y, color); its Width, Height and Lines are fields, Caret and CaretAt return (x, y, h), IndexAt and PositionAt take (x, y), and its offsets count runes, not UTF-16 units
 // marqueeLine keeps per-element hover timing and the cached unwrapped text
 // layout for an actively hovered queue line.
 type marqueeLine struct {
@@ -53,6 +55,7 @@ type marqueeLine struct {
 	rtl   bool
 }
 
+// TODO(mygo 1.0): a *ui.TextLayout is made by ui.ShapeText(s, style, width) (p.ShapeText in a Draw) and painted with p.Text(l, x, y, color); its Width, Height and Lines are fields, Caret and CaretAt return (x, y, h), IndexAt and PositionAt take (x, y), and its offsets count runes, not UTF-16 units
 func (m *marqueeLine) layout(key marqueeKey) *ui.TextLayout {
 	if m.tl != nil && m.key == key {
 		return m.tl
@@ -61,6 +64,7 @@ func (m *marqueeLine) layout(key marqueeKey) *ui.TextLayout {
 		m.since = time.Time{}
 	}
 	m.key = key
+	// TODO(mygo 1.0): ui.ShapeRichTextWith takes style attributes in place of a ui.Font in 1.0: s.Of(s.Font(family), s.FontSize(size), s.FontWeight(weight), s.Italic(…), s.FontFeatures(…), s.LineHeight(…))
 	m.tl = ui.ShapeRichTextWith([]ui.Span{{Text: key.text}}, key.font, ui.TextShape{Direction: key.dir})
 	m.width, _ = m.tl.Size()
 	m.lineX, m.rtl = 0, false
@@ -127,22 +131,26 @@ func marqueeOffset(overflow float32, elapsed time.Duration) (offset float32, mov
 // MyGo's Tooltip when the previous frame truncated the text. In "scroll" mode,
 // hovering paints the text inside a Draw closure that shifts it across once
 // using p.Now() and asks for no more frames once it returns to the start.
-func (s *shell) hoverScrollText(c *ui.Context, key, text string, size float32, weight int, color ui.Color, hovered bool) {
-	t := ui.Text(c.Key("mq-"+key), text).FontSize(size).TextColor(color).SingleLine().MinWidth(0)
+func (s *shell) hoverScrollText(key, text string, size float32, weight int, color style.Color, hovered bool) {
+	c := ui.Current()
+	t := ui.Text(text).Key("mq-"+key).Style(style.FontSize(size), style.TextColor(color), style.SingleLine(true), style.MinWidth(0))
 	if weight > 0 {
+		// TODO(mygo 1.0): .FontWeight is an attribute now: put s.FontWeight(…) in the element's Style, given a signal or a function of the state
 		t.FontWeight(weight)
 	}
 	if text == "" || onPhone || c.Preferences().NoHover {
 		return
 	}
 	mode := s.longTitlesMode()
-	if mode == settings.LongTitlesScroll && s.still(c) {
+	if mode == settings.LongTitlesScroll && s.still() {
 		mode = settings.LongTitlesTooltip
 	}
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	st := ui.Local(t, marqueeLocalKey{}, func() marqueeLine { return marqueeLine{} })
 	if mode != settings.LongTitlesScroll {
 		st.since = time.Time{}
 		st.tl = nil
+		// TODO(mygo 1.0): .Truncated() returns a ui.Reader[bool] in 1.0: read it with Get in a binding
 		if mode == settings.LongTitlesTooltip && t.Truncated() {
 			t.Tooltip(text)
 		}
@@ -160,6 +168,8 @@ func (s *shell) hoverScrollText(c *ui.Context, key, text string, size float32, w
 	font := ui.Font{Family: s.lk.body, Size: size, Weight: weight}
 	dir := c.Direction()
 	mkey := marqueeKey{text: single, font: font, dir: dir, lang: c.Locale()}
+	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Font is an attribute now: put s.Font(…) in the element's Style, given a signal or a function of the state
 	t.Font(font.Family).TextColor(color.Alpha(0)).Draw(func(p *ui.Painter, r ui.Rect) {
 		tl := st.layout(mkey)
 		rtl := dir == ui.RightToLeft || st.rtl
@@ -181,7 +191,7 @@ func (s *shell) hoverScrollText(c *ui.Context, key, text string, size float32, w
 		if moving {
 			p.AnimationFrame()
 		} else if wait > 0 {
-			p.After(wait)
+			p.RepaintAfter(wait)
 		}
 		x := r.X - st.lineX - offset
 		if rtl {

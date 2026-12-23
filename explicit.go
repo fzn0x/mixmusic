@@ -21,6 +21,7 @@ package main
 import (
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -165,9 +166,9 @@ func (s *shell) shownGroup(g []media.Album) []media.Album {
 }
 
 // explicitBadge is the "e" of an explicit track, in ink.
-func (s *shell) explicitBadge(c *ui.Context, ink ui.Color) {
-	ui.Text(c, locales.ExplicitBadge()).FontSize(s.lk.captionSize()).TextColor(ink).Padding(0, 4).Border(1, ink).
-		Radius(2).Label(locales.ExplicitTagLabel()).Shrink(0)
+func (s *shell) explicitBadge(ink style.Color) {
+	// TODO(mygo 1.0): .FontSize(s.lk.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Text(locales.ExplicitBadge()).Style(style.FontSize(s.lk.captionSize()), style.TextColor(ink), style.Padding(0, 4), style.BorderWidth(1), style.BorderColor(ink), style.Radius(2), style.NoShrink(true)).Label(locales.ExplicitTagLabel())
 }
 
 // hiddenNote is the note of a row of t, a track the settings hide: why,
@@ -188,37 +189,40 @@ func (s *shell) hiddenNote(t media.Track) string {
 
 // explicitMark marks the row of an explicit track, after its title: its
 // "e".
-func (s *shell) explicitMark(c *ui.Context, t media.Track, ink ui.Color) {
+func (s *shell) explicitMark(t media.Track, ink style.Color) {
 	if t.Explicit {
-		s.explicitBadge(c, ink)
+		s.explicitBadge(ink)
 	}
 }
 
 // artistLine is the line under the title of a track's row, of key: its
 // artists, and while the settings hide it, a note that they do.
-func (s *shell) artistLine(c *ui.Context, key string, t media.Track, ink ui.Color) {
+func (s *shell) artistLine(key string, t media.Track, ink style.Color) {
 	if !s.hides(t) {
-		s.artistLinks(c, key, t.Artists, ink)
+		s.artistLinks(key, t.Artists, ink)
 		return
 	}
 	k := &s.lk
-	ui.Row(c).MinWidth(0).Gap(k.smallSize() / 4).Children(func() {
-		s.artistLinks(c, key, t.Artists, ink)
-		ui.Text(c, "·").FontSize(k.smallSize()).TextColor(ink).Shrink(0)
-		ui.Text(c, s.hiddenNote(t)).FontSize(k.smallSize()).TextColor(ink).SingleLine().Shrink(0)
+	// TODO(mygo 1.0): .Gap(k.smallSize() / 4) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Row().Style(style.MinWidth(0), style.Gap(k.smallSize()/4)).Children(func() {
+		s.artistLinks(key, t.Artists, ink)
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text("·").Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.NoShrink(true))
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(s.hiddenNote(t)).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.SingleLine(true), style.NoShrink(true))
 	})
 }
 
 // queueTitle is the title of an entry of the queue, with its "e" while the
 // settings hide it, revealing truncated text on hover per settings.LongTitles.
-func (s *shell) queueTitle(c *ui.Context, key string, t media.Track, hidden bool, ink, sub ui.Color, hovered bool) {
+func (s *shell) queueTitle(key string, t media.Track, hidden bool, ink, sub style.Color, hovered bool) {
 	k := &s.lk
 	if !hidden {
-		s.hoverScrollText(c, key+"-title", t.Title, k.bodySize(), 0, ink, hovered)
+		s.hoverScrollText(key+"-title", t.Title, k.bodySize(), 0, ink, hovered)
 		return
 	}
-	ui.Row(c).Gap(6).MinWidth(0).Children(func() {
-		s.hoverScrollText(c, key+"-title", t.Title, k.bodySize(), 0, ink, hovered)
-		s.explicitBadge(c, sub)
+	ui.Row().Style(style.Gap(6), style.MinWidth(0)).Children(func() {
+		s.hoverScrollText(key+"-title", t.Title, k.bodySize(), 0, ink, hovered)
+		s.explicitBadge(sub)
 	})
 }

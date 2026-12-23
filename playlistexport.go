@@ -32,24 +32,24 @@ func (s *shell) exportListItem(m *ui.Menu, title string, tracks []media.Track) {
 		m.Submenu(locales.PlaylistExportList(), func(m *ui.Menu) { s.exportFormats(m, title, lists) })
 		return
 	}
-	if m.Item(locales.PlaylistExportList()).Chosen() {
+	m.Item(locales.PlaylistExportList()).OnClick(func() {
 		s.exportLists(title, lists)
-	}
+	})
 }
 
 // exportLikedButton is Export the list… on Liked songs: on a phone, its
 // menu of the formats to export them as.
-func (s *shell) exportLikedButton(c *ui.Context, liked []media.Track) {
+func (s *shell) exportLikedButton(liked []media.Track) {
 	name := locales.RailLikedSongs()
 	lists := func() []app.ExportList { return []app.ExportList{{Name: name, Tracks: liked}} }
-	b := s.button(c, "liked-export", locales.PlaylistExportList(), false)
+	b := s.button("liked-export", locales.PlaylistExportList(), false)
 	if onPhone {
-		s.rowMenu(c, b, "liked-export", func(m *ui.Menu) { s.exportFormats(m, name, lists()) })
+		s.rowMenu(b, "liked-export", func(m *ui.Menu) { s.exportFormats(m, name, lists()) })
 		return
 	}
-	if b.Clicked() {
+	b.OnClick(func() {
 		s.exportLists(name, lists())
-	}
+	})
 }
 
 // exportFormats fills m with the formats to export lists as, named name,
@@ -60,9 +60,9 @@ func (s *shell) exportFormats(m *ui.Menu, name string, lists []app.ExportList) {
 		{locales.PlaylistExportM3u(), ".m3u8"},
 		{locales.PlaylistExportJson(), ".json"},
 	} {
-		if m.Item(f.label).Chosen() {
+		m.Item(f.label).OnClick(func() {
 			s.exportListsAs(name, lists, f.ext)
-		}
+		})
 	}
 }
 

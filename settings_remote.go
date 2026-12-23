@@ -7,6 +7,7 @@ package main
 // (#560, remotephone.go).
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -17,15 +18,17 @@ func init() { addSettings("desktop", 15, (*shell).remoteSettings) }
 
 // remoteSettings turn remote control on and off, and list the computers
 // paired, with Remove.
-func (s *shell) remoteSettings(c *ui.Context) {
+func (s *shell) remoteSettings() {
 	rc := s.a.Remote()
-	s.group(c, locales.RemoteTitle(), func() {
+	s.group(locales.RemoteTitle(), func() {
 		on := rc.On()
 		if s.remote.turning != nil {
 			on = *s.remote.turning
 		}
-		s.row(c, locales.RemoteSwitch(), locales.RemoteAbout(rc.Name()), func() {
-			sw := s.switchOf(c.Key("remote-control"), &on).Label(locales.RemoteSwitch()).Disabled(s.remote.turning != nil)
+		s.row(locales.RemoteSwitch(), locales.RemoteAbout(rc.Name()), func() {
+			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+			sw := s.switchOf(&on).Label(locales.RemoteSwitch()).Disabled(s.remote.turning != nil)
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			if sw.Changed() {
 				s.setRemote(on)
 			}
@@ -33,32 +36,34 @@ func (s *shell) remoteSettings(c *ui.Context) {
 		if fw := s.a.Firewall(); on && fw != nil {
 			s.readFirewall(fw)
 			if s.firewallKeepsOut() {
-				s.hint(c, locales.RemoteFirewallHint())
+				s.hint(locales.RemoteFirewallHint())
 			}
 		}
 		// Where a phone that doesn't find it types it (#900).
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if addrs := rc.Addresses(); on && len(addrs) > 0 {
-			s.row(c, locales.RemoteAddresses(), locales.RemoteAddressesAbout(), func() {
-				ui.Column(c).AlignItems(ui.End).Gap(2).Children(func() {
+			s.row(locales.RemoteAddresses(), locales.RemoteAddressesAbout(), func() {
+				ui.Column().Style(style.Align(style.End), style.Gap(2)).Children(func() {
 					for _, a := range addrs {
-						ui.Text(c, a).FontSize(s.lk.smallSize()).FontFeatures("tnum").Selectable()
+						// TODO(mygo 1.0): .FontSize(s.lk.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(a).Style(style.FontSize(s.lk.smallSize()), style.FontFeatures("tnum")).Selectable()
 					}
 				})
 			}, "address ip port phone")
 		}
 		paired := rc.Paired()
 		if len(paired) == 0 {
-			s.hint(c, locales.RemoteNoPaired())
+			s.hint(locales.RemoteNoPaired())
 		}
 		for _, p := range paired {
-			s.row(c, p.Name, pairedAbout(p), func() {
-				if s.button(c, "remote-remove-"+p.ID, locales.RemoteRemove(), false).Label(locales.RemoteRemoveLabel(p.Name)).Clicked() {
+			s.row(p.Name, pairedAbout(p), func() {
+				s.button("remote-remove-"+p.ID, locales.RemoteRemove(), false).Label(locales.RemoteRemoveLabel(p.Name)).OnClick(func() {
 					s.forgetPaired(p)
-				}
+				})
 			}, "paired computer remove forget")
 		}
 		// A phone's browser (#560).
-		s.phoneSettings(c)
+		s.phoneSettings()
 	})
 }
 

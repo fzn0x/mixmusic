@@ -82,7 +82,8 @@ func shownCover(t *testing.T, s *shell, tt *ui.Tester, id string) string {
 	// it from its file.
 	until(t, s, tt, "the page's cover", func() bool {
 		l, _ := s.loads["playlist:"+id].(*loaded[media.Playlist])
-		return l != nil && len(l.value.Artwork) == 1 && l.value.Artwork[0].URL == url && s.art.get(nil, url, 64) != nil
+		// TODO(mygo 1.0): get reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
+		return l != nil && len(l.value.Artwork) == 1 && l.value.Artwork[0].URL == url && s.art.get(url, 64) != nil
 	})
 	return path
 }

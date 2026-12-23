@@ -14,6 +14,7 @@ package main
 import (
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -59,7 +60,7 @@ func init() { addSettings(lyricsRows, 10, (*shell).lyricsSourcesRow) }
 
 // lyricsSourcesRow lists the sources of lyrics, as the package's comment
 // tells.
-func (s *shell) lyricsSourcesRow(c *ui.Context) {
+func (s *shell) lyricsSourcesRow() {
 	k := &s.lk
 	order := s.svc.Catalog.LyricsSourceOrder(s.set.Lyrics)
 	words := []string{"reset to default", "order", "move", "switch off", "plugin"}
@@ -70,19 +71,24 @@ func (s *shell) lyricsSourcesRow(c *ui.Context) {
 	if !s.findable(locales.LyricsSourcesTitle(), s.lyricsSourcesAbout(), words...) {
 		return
 	}
-	s.show(c, func() {
-		list := ui.Column(c.Key("lyrics-sources")).Gap(4).Padding(14, 0)
+	s.show(func() {
+		list := ui.Column().Key("lyrics-sources").Style(style.Gap(4), style.Padding(14, 0))
+		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 		focus := ui.Local(list, "focus", func() string { return "" })
 		list.Children(func() {
-			ui.Row(c).Gap(24).Margin(0, 0, 8).Children(func() {
-				ui.Column(c).Grow(1).MinWidth(0).Gap(4).Children(func() {
-					ui.Text(c, locales.LyricsSourcesTitle()).FontSize(k.bodySize())
-					ui.Text(c, s.lyricsSourcesAbout()).FontSize(k.smallSize()).TextColor(k.muted)
+			// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+			ui.Row().Style(style.Gap(24)).Margin(0, 0, 8).Children(func() {
+				ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(4)).Children(func() {
+					// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(locales.LyricsSourcesTitle()).Style(style.FontSize(k.bodySize()))
+					// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(s.lyricsSourcesAbout()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 				})
-				ui.Row(c).Shrink(0).Children(func() {
-					if s.button(c, "lyrics-sources-reset", locales.LyricsSourcesReset(), false).Disabled(defaultSources(order, s.svc.Catalog.LyricsSourceOrder(settings.Lyrics{}))).Clicked() {
+				ui.Row().Style(style.NoShrink(true)).Children(func() {
+					s.button("lyrics-sources-reset", locales.LyricsSourcesReset(), false).Disabled(defaultSources(order, s.svc.Catalog.LyricsSourceOrder(settings.Lyrics{}))).OnClick(func() {
 						s.setLyricsSources(nil)
-					}
+					})
 				})
 			})
 			on := 0
@@ -92,7 +98,7 @@ func (s *shell) lyricsSourcesRow(c *ui.Context) {
 				}
 			}
 			for i := range order {
-				s.lyricsSourceRow(c, i, order, on, focus)
+				s.lyricsSourceRow(i, order, on, focus)
 			}
 		})
 	})
@@ -101,7 +107,7 @@ func (s *shell) lyricsSourcesRow(c *ui.Context) {
 // lyricsSourceRow is the row of the source at i of order, of which on are
 // on: it drags onto another, and moves with Alt+Up and Alt+Down while it
 // has the focus, which focus tells it takes once it moved.
-func (s *shell) lyricsSourceRow(c *ui.Context, i int, order []settings.LyricsSource, on int, focus *string) {
+func (s *shell) lyricsSourceRow(i int, order []settings.LyricsSource, on int, focus *string) {
 	k := &s.lk
 	src := order[i]
 	text := s.sourceText(src.Key)
@@ -109,24 +115,35 @@ func (s *shell) lyricsSourceRow(c *ui.Context, i int, order []settings.LyricsSou
 	if src.Off {
 		state = locales.LyricsSourceOff()
 	}
-	row := ui.Row(c.Key("lyrics-source-" + src.Key)).MinHeight(56).Padding(8).PaddingStart(16).Gap(12).Radius(k.radiusSm).
-		Background(k.surface2).Label(locales.LyricsSourceRowLabel(text.name, state)).Focusable().Cursor(ui.CursorGrab)
+	// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Background(k.surface2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	row := ui.Row().Key("lyrics-source-"+src.Key).Style(style.MinHeight(56), style.Padding(8), style.PaddingStart(16), style.Gap(12), style.Radius(k.radiusSm), style.Background(k.surface2), style.Cursor(style.CursorGrab)).Label(locales.LyricsSourceRowLabel(text.name, state)).Focusable()
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if row.Hovered() {
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		row.Background(k.surface2.Mix(k.text, 0.06))
 	}
 	row.Drag(lyricsSourceDrag{src.Key})
+	// TODO(mygo 1.0): Dragging() is gone: use .OnDragging(func(bool) { … })
 	if row.Dragging() {
-		row.Opacity(0.4)
+		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+		row.Style(ui.LiveOpacity(0.4))
 	}
+	// TODO(mygo 1.0): ui.DragOver is gone: use el.OnDragOver(func(v T, over bool) { … })
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if d, over := ui.DragOver[lyricsSourceDrag](row); over && d.key != src.Key {
 		// The accent's line shows where it goes: below, from above, and
 		// above, from below.
 		if shelfAt(order, d.key) < i {
+			// TODO(mygo 1.0): .InsetShadow is an attribute now: put s.Shadow(s.BoxShadow{X, Y, Blur, Spread, Color, Inset: true}) in the element's Style, given a signal or a function of the state; an element's shadows, outer and inset, are one s.Shadow(first, more…), in their order
 			row.InsetShadow(0, -2, 0, 0, k.accent)
 		} else {
+			// TODO(mygo 1.0): .InsetShadow is an attribute now: put s.Shadow(s.BoxShadow{X, Y, Blur, Spread, Color, Inset: true}) in the element's Style, given a signal or a function of the state; an element's shadows, outer and inset, are one s.Shadow(first, more…), in their order
 			row.InsetShadow(0, 2, 0, 0, k.accent)
 		}
 	}
+	// TODO(mygo 1.0): ui.Drop is gone: use el.OnDrop(func(v T, at ui.Point) { … })
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if d, ok := ui.Drop[lyricsSourceDrag](row); ok && d.key != src.Key {
 		s.setLyricsSources(movedOnto(order, d.key, src.Key))
 	}
@@ -140,24 +157,30 @@ func (s *shell) lyricsSourceRow(c *ui.Context, i int, order []settings.LyricsSou
 	row.OnShortcut(ui.Alt, ui.KeyDown, func() { step(i + 1) })
 	if *focus == src.Key {
 		*focus = ""
+		// TODO(mygo 1.0): .ScrollIntoView takes ui.ScrollIntoViewOptions{Align: …} in 1.0 (zero: as little as shows it) and returns nothing
+		// TODO(mygo 1.0): .Focus() gives the focus once and returns nothing in 1.0 (called every frame, it kept it): in a view, .AutoFocus(); from a handler, el.Focus()
 		row.Focus().ScrollIntoView()
 	}
 	row.Children(func() {
-		s.grip(c)
+		s.grip()
 		lit := !src.Off
 		// The last source on stays on: lyrics come from somewhere.
 		last := lit && on == 1
 		// The row drags: on a phone its words take the tap, which turns
 		// the source on or off as its switch does, so that a swipe from
 		// them scrolls (#1257).
-		tapped := s.dragFace(c, "lyrics-source-face-"+src.Key, text.name, nil, func() {
-			ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
+		tapped := s.dragFace("lyrics-source-face-"+src.Key, text.name, nil, func() {
+			ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
 				ink := k.text
 				if src.Off {
 					ink = k.muted
 				}
-				ui.Text(c, text.name).FontSize(k.bodySize()).TextColor(ink).SingleLine().MinWidth(0)
-				ui.Text(c, text.sent).FontSize(k.smallSize()).TextColor(k.muted)
+				// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(text.name).Style(style.FontSize(k.bodySize()), style.TextColor(ink), style.SingleLine(true), style.MinWidth(0))
+				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(text.sent).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			})
 		})
 		if tapped && !last {
@@ -167,12 +190,14 @@ func (s *shell) lyricsSourceRow(c *ui.Context, i int, order []settings.LyricsSou
 			s.setLyricsSources(next)
 		}
 		// The button keeps the focus, not the row, so OK again moves it on.
-		s.moveButtons(c, "lyrics-source-"+src.Key, i, len(order), func(by int) { step(i + by); *focus = "" })
+		s.moveButtons("lyrics-source-"+src.Key, i, len(order), func(by int) { step(i + by); *focus = "" })
 		label := text.name
 		if last {
 			label = locales.LyricsSourceLastOn(text.name)
 		}
-		if s.switchOf(c.Key("lyrics-source-on-"+src.Key), &lit).Label(label).Disabled(last).Changed() && !last {
+		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.switchOf(&lit).Label(label).Disabled(last).Changed() && !last {
 			next := slices.Clone(order)
 			next[i].Off = !lit
 			s.setLyricsSources(next)
@@ -210,9 +235,11 @@ func (s *shell) lyricsAgain() {
 func init() { addSettings(lyricsRows, 20, (*shell).preferWordsRow) }
 
 // preferWordsRow has lyrics timed word by word come first.
-func (s *shell) preferWordsRow(c *ui.Context) {
-	s.row(c, locales.LyricsPreferWords(), locales.LyricsPreferWordsDescription(), func() {
-		if s.switchOf(c.Key("lyrics-prefer-words"), &s.set.LyricsPreferWords).Label(locales.LyricsPreferWords()).Changed() {
+func (s *shell) preferWordsRow() {
+	s.row(locales.LyricsPreferWords(), locales.LyricsPreferWordsDescription(), func() {
+		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.switchOf(&s.set.LyricsPreferWords).Label(locales.LyricsPreferWords()).Changed() {
 			s.save()
 			s.lyricsAgain()
 		}
@@ -223,8 +250,8 @@ func init() { addSettings(lyricsRows, 30, (*shell).captionLanguageRow) }
 
 // captionLanguageRow chooses the language of the captions lyrics come
 // from: the video's own, or one Translate lyrics to offers.
-func (s *shell) captionLanguageRow(c *ui.Context) {
-	s.row(c, locales.LyricsCaptionLanguage(), locales.LyricsCaptionLanguageDescription(), func() {
+func (s *shell) captionLanguageRow() {
+	s.row(locales.LyricsCaptionLanguage(), locales.LyricsCaptionLanguageDescription(), func() {
 		options := make([]string, 0, len(translateLanguages)+1)
 		options = append(options, locales.LyricsCaptionLanguageOriginal())
 		chosen := options[0]
@@ -234,7 +261,9 @@ func (s *shell) captionLanguageRow(c *ui.Context) {
 				chosen = l.name()
 			}
 		}
-		if s.selectOf(c.Key("caption-language"), &chosen, options).Width(220).Label(locales.LyricsCaptionLanguage()).Changed() {
+		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.selectOf(&chosen, options).Style(style.Width(220)).Label(locales.LyricsCaptionLanguage()).Changed() {
 			s.set.LyricsCaptionLanguage = ""
 			if i := slices.Index(options, chosen); i > 0 {
 				s.set.LyricsCaptionLanguage = translateLanguages[i-1].code

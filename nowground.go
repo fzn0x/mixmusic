@@ -21,6 +21,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -111,7 +112,8 @@ type blurFade struct {
 
 // show has b fade in from now over the cover shown, at once while still is
 // set: while the computer asks for less motion, or runs on battery.
-func (f *blurFade) show(c *ui.Context, b *ui.Bitmap, still bool) blurFade {
+func (f *blurFade) show(b *ui.Bitmap, still bool) blurFade {
+	c := ui.Current()
 	now := c.Now()
 	switch {
 	case b == nil, b == f.cur:
@@ -136,7 +138,7 @@ func (f blurFade) shown(now time.Time) float32 {
 
 // nowGroundPaint paints the ground of the cover the settings choose on the
 // window's box: nil for the theme's, and while nothing plays.
-func (s *shell) nowGroundPaint(c *ui.Context) func(p *ui.Painter, r ui.Rect) {
+func (s *shell) nowGroundPaint() func(p *ui.Painter, r ui.Rect) {
 	cur, ok := s.st.Current()
 	ground := s.set.NowPlayingGround
 	if ground == settings.GroundTheme || !ok {
@@ -150,7 +152,7 @@ func (s *shell) nowGroundPaint(c *ui.Context) func(p *ui.Painter, r ui.Rect) {
 		from = art
 	}
 	tone := groundTone(k.dark)
-	t := s.coverGround.tint.follow(c, col(groundReadable(toned(from, tone.lo, tone.hi, tone.sat), inks)), s.still(c))
+	t := s.coverGround.tint.follow(col(groundReadable(toned(from, tone.lo, tone.hi, tone.sat), inks)), s.still())
 	fade := func(p *ui.Painter) {
 		if t.changing(p.Now()) {
 			p.AnimationFrame()
@@ -171,9 +173,9 @@ func (s *shell) nowGroundPaint(c *ui.Context) func(p *ui.Painter, r ui.Rect) {
 	case settings.GroundBlur, settings.GroundBlurGradient:
 		var b *ui.Bitmap
 		if len(cur.Track.Artwork) > 0 {
-			b = s.art.blurredOn(c, artworkURL(cur.Track.Artwork, 96), 96, inks)
+			b = s.art.blurredOn(artworkURL(cur.Track.Artwork, 96), 96, inks)
 		}
-		f := s.coverGround.blur.show(c, b, s.still(c))
+		f := s.coverGround.blur.show(b, s.still())
 		foot := ground == settings.GroundBlurGradient
 		return func(p *ui.Painter, r ui.Rect) {
 			// The cover's colour, until its blur comes.
@@ -183,7 +185,7 @@ func (s *shell) nowGroundPaint(c *ui.Context) func(p *ui.Painter, r ui.Rect) {
 				p.ImageRegion(f.prev, coverCrop(f.prev, r), r, ui.ImageOptions{})
 			}
 			if f.cur != nil {
-				tint := ui.Transparent
+				tint := style.Transparent
 				if shown < 1 {
 					tint = col(color.NRGBA{R: 255, G: 255, B: 255, A: uint8(255 * shown)})
 					p.AnimationFrame()
@@ -199,7 +201,7 @@ func (s *shell) nowGroundPaint(c *ui.Context) func(p *ui.Painter, r ui.Rect) {
 	// The lights: the cover's colour in two, the accent, as it reads on
 	// the ground, in a third.
 	accent := col(groundReadable(nrgba(k.accent), inks))
-	drift := ground == settings.GroundDrifting && !s.still(c) && s.groundMoves()
+	drift := ground == settings.GroundDrifting && !s.still() && s.groundMoves()
 	lights := &s.coverGround.lights
 	return func(p *ui.Painter, r ui.Rect) {
 		cc := t.color(p.Now())
@@ -221,7 +223,7 @@ func (s *shell) nowGroundPaint(c *ui.Context) func(p *ui.Painter, r ui.Rect) {
 		}
 		phase = ui.EaseInOut(phase)
 		x, y := phase, 0.6*phase
-		p.After(auroraFrame)
+		p.RepaintAfter(auroraFrame)
 		w, h := 1.4*r.W, 1.4*r.H
 		p.Clip(r, 0, func() { p.Image(ground, ui.Rect{X: r.X - (w-r.W)*x, Y: r.Y - (h-r.H)*y, W: w, H: h}, ui.FillBox) })
 	}
@@ -246,11 +248,12 @@ func coverCrop(b *ui.Bitmap, r ui.Rect) ui.Rect {
 
 // groundUnderBar lays the now playing ground under the player bar, as the
 // window shows it there, while Under the player bar too is on.
-func (s *shell) groundUnderBar(c *ui.Context, bar ui.Element) {
+func (s *shell) groundUnderBar(bar ui.Element) {
+	c := ui.Current()
 	if !s.set.GroundUnderBar {
 		return
 	}
-	paint := s.nowGroundPaint(c)
+	paint := s.nowGroundPaint()
 	if paint == nil {
 		return
 	}
@@ -258,6 +261,7 @@ func (s *shell) groundUnderBar(c *ui.Context, bar ui.Element) {
 	if s.lk.floating {
 		radius = s.lk.radius
 	}
+	// TODO(mygo 1.0): c.Size() returns a ui.Reader[ui.Size] (.Get().Width, .Get().Height) in 1.0: read it with Get in a binding to follow it
 	w, h := c.Size()
 	window := ui.Rect{W: w, H: h}
 	bar.Draw(func(p *ui.Painter, r ui.Rect) { p.Clip(r, radius, func() { paint(p, window) }) })
@@ -274,11 +278,13 @@ func init() { addSettings(colorTypeRows, 25, (*shell).groundRows) }
 
 // groundRows choose the now playing ground, and whether it lies under the
 // player bar too.
-func (s *shell) groundRows(c *ui.Context) {
+func (s *shell) groundRows() {
 	labels := groundChoices()
 	chosen := labels[max(slices.Index(settings.Grounds, s.set.NowPlayingGround), 0)]
-	s.row(c, locales.AppearanceGround(), locales.AppearanceGroundDescription(), func() {
-		if s.selectOf(c.Key("now-playing-ground"), &chosen, labels).Width(240).Label(locales.AppearanceGround()).Changed() {
+	s.row(locales.AppearanceGround(), locales.AppearanceGroundDescription(), func() {
+		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.selectOf(&chosen, labels).Style(style.Width(240)).Label(locales.AppearanceGround()).Changed() {
 			if i := slices.Index(labels, chosen); i >= 0 {
 				s.set.NowPlayingGround = settings.Grounds[i]
 				s.save()
@@ -288,8 +294,10 @@ func (s *shell) groundRows(c *ui.Context) {
 	if s.set.NowPlayingGround == settings.GroundTheme {
 		return
 	}
-	s.row(c, locales.AppearanceGroundUnderBar(), locales.AppearanceGroundUnderBarDescription(), func() {
-		if s.switchOf(c.Key("ground-under-bar"), &s.set.GroundUnderBar).Label(locales.AppearanceGroundUnderBar()).Changed() {
+	s.row(locales.AppearanceGroundUnderBar(), locales.AppearanceGroundUnderBarDescription(), func() {
+		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.switchOf(&s.set.GroundUnderBar).Label(locales.AppearanceGroundUnderBar()).Changed() {
 			s.save()
 		}
 	})

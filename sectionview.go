@@ -3,6 +3,7 @@ package main
 import (
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -39,21 +40,21 @@ func oneSection(tab string) bool { return !strings.Contains(tab, "/") }
 // "/settings/accounts". No section is deeper than another: the view fades
 // them all in, as the router's Transition, which it reads as it builds,
 // says while it does.
-func (s *shell) sectionView(c *ui.Context, r *ui.Route, section func(tab string)) {
+func (s *shell) sectionView(r *ui.Route, section func(tab string)) {
 	sp := &s.here
 	shown := sp.built && sp.path == s.pagePath && s.capScroll == nil
 	// Where the sections start down the page, and their sides, as laid out
 	// last: the view's, which follows.
-	mark := ui.Box(c.Key("sections-start")).AlignSelf(ui.Stretch)
+	mark := ui.Box().Key("sections-start").Style(style.AlignSelf(style.Stretch))
 	start, _, measured := s.downPage(mark)
 	if shown && measured {
 		b, in := mark.LayoutBounds(), sp.content.LayoutBounds()
 		sp.inset = sectionInset{left: b.X - in.X, top: start, right: in.X + in.W - b.X - b.W}
 	}
 	was := s.router.Transition
-	s.router.Transition = ui.TransitionFade
+	s.router.Transition = ui.PageFade
 	defer func() { s.router.Transition = was }()
-	r.View(c, func(in *ui.Route) {
+	r.View(func(in *ui.Route) {
 		if shown {
 			s.placeSection(in, start, measured)
 		}
@@ -80,6 +81,7 @@ type sectionPlaceKey struct{}
 // anew, to the page's top if the page showed further down than start,
 // where the sections start.
 func (s *shell) placeSection(in *ui.Route, start float32, measured bool) {
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	place := ui.Local(in.Page(), sectionPlaceKey{}, func() sectionPlace { return sectionPlace{} })
 	if place == nil {
 		return

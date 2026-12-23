@@ -10,6 +10,7 @@ package main
 import (
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -52,31 +53,33 @@ func (ch *playlistChoice) tick(p media.Playlist, on bool) {
 
 // choosePlaylistsDialog is the dialog of Choose playlists…, while it's
 // open.
-func (s *shell) choosePlaylistsDialog(c *ui.Context) {
+func (s *shell) choosePlaylistsDialog() {
 	ch := s.choosing
 	if ch == nil {
 		return
 	}
 	open := true
-	s.dialog(c, &open, dialogOptions{key: "save-choose", title: locales.SaveQueueChooseTitle()}, func() {
-		s.filterBox(c, "save-choose-search", locales.LibraryPlaylistsSearchPlaceholder(), locales.LibraryPlaylistsSearchLabel(),
+	s.dialog(&open, dialogOptions{key: "save-choose", title: locales.SaveQueueChooseTitle()}, func() {
+		s.filterBox("save-choose-search", locales.LibraryPlaylistsSearchPlaceholder(), locales.LibraryPlaylistsSearchLabel(),
 			&ch.query, false, func() { ch.query = "" })
 		words := strings.Fields(fold(ch.query))
-		s.chooseGroup(c, "mixes", locales.RailYourMixes(), s.svc.Collection.Playlists(), true, words)
+		s.chooseGroup("mixes", locales.RailYourMixes(), s.svc.Collection.Playlists(), true, words)
 		if s.signedIn(media.SourceYouTube) {
 			own := s.youtubePlaylists()
-			s.chooseGroup(c, "youtube", sourceName(media.SourceYouTube), own.shown(), !own.waiting(), words)
+			s.chooseGroup("youtube", sourceName(media.SourceYouTube), own.shown(), !own.waiting(), words)
 		}
 		if s.signedIn(media.SourceSpotify) {
 			own := s.spotifyPlaylists()
-			s.chooseGroup(c, "spotify", sourceName(media.SourceSpotify), own.value, own.done, words)
+			s.chooseGroup("spotify", sourceName(media.SourceSpotify), own.value, own.done, words)
 		}
 	}, func() {
-		if s.dialogButton(c, "save-choose-cancel", locales.ShortcutsCancel(), false).Clicked() {
+		// TODO(mygo 1.0): this handler changes s.choosing, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		s.dialogButton("save-choose-cancel", locales.ShortcutsCancel(), false).OnClick(func() {
 			s.choosing = nil
-		}
+		})
 		some := len(ch.order) > 0
-		if s.dialogButton(c, "save-choose-save", locales.LibrarySave(), true).Disabled(!some).Clicked() && some {
+		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+		if s.dialogButton("save-choose-save", locales.LibrarySave(), true).Disabled(!some).Clicked() && some {
 			s.choosing = nil
 			for _, p := range ch.order {
 				s.saveTo(saveTarget{playlist: p}, ch.tracks)
@@ -91,13 +94,18 @@ func (s *shell) choosePlaylistsDialog(c *ui.Context) {
 // chooseGroup is a group of the dialog, titled title: the playlists of
 // lists the user may change, whose names hold every word of words, each
 // with its check box; or that they're still loading, until came.
-func (s *shell) chooseGroup(c *ui.Context, key, title string, lists []media.Playlist, came bool, words []string) {
+func (s *shell) chooseGroup(key, title string, lists []media.Playlist, came bool, words []string) {
 	k := &s.lk
 	ch := s.choosing
-	ui.Column(c.Key("save-choose-" + key)).Gap(8).Children(func() {
-		ui.Text(c, k.words(title)).FontSize(k.smallSize()).FontWeight(k.leadWeight()).TextColor(k.muted)
+	ui.Column().Key("save-choose-" + key).Style(style.Gap(8)).Children(func() {
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(k.words(title)).Style(style.FontSize(k.smallSize()), style.FontWeight(style.Weight(k.leadWeight())), style.TextColor(k.muted))
 		if !came {
-			ui.Text(c, locales.ExploreLoadingPlaylists()).FontSize(k.bodySize()).TextColor(k.muted)
+			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.ExploreLoadingPlaylists()).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
 			return
 		}
 		for _, p := range lists {
@@ -105,7 +113,10 @@ func (s *shell) chooseGroup(c *ui.Context, key, title string, lists []media.Play
 				continue
 			}
 			on := ch.ticked[p.ID]
-			if s.pointerKeys(ui.Checkbox(c.Key("save-choose-"+p.ID), &on, playlistLabel(p))).Changed() {
+			// TODO(mygo 1.0): ui.Checkbox takes a signal in 1.0, not a pointer: keep on in a *ui.Signal and pass it
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+			if s.pointerKeys(ui.Checkbox(&on, playlistLabel(p)).Key("save-choose-" + p.ID)).Changed() {
 				ch.tick(p, on)
 			}
 		}

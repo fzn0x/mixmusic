@@ -61,9 +61,9 @@ func (s *shell) remoteItems(m *ui.Menu) {
 	}
 	m.Separator()
 	for _, rc := range computers {
-		if m.Item(locales.RemoteComputerItem(rc.Name)).Chosen() {
+		m.Item(locales.RemoteComputerItem(rc.Name)).OnClick(func() {
 			s.navigate(remotePath(rc.ID))
-		}
+		})
 	}
 }
 

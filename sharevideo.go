@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"golang.org/x/image/draw"
 
@@ -212,7 +213,8 @@ func cardMark(on bool) *sharecard.Mark {
 // shareVideoLit returns the line, by its index in Lit, that the song
 // sings in the frame c builds, lit as the video lights it, and asks for a
 // frame as the next line starts: the first while the song is elsewhere.
-func (s *shell) shareVideoLit(c *ui.Context, v *shareVideo) int {
+func (s *shell) shareVideoLit(v *shareVideo) int {
+	c := ui.Current()
 	cur, ok := s.st.Current()
 	if !ok || cur.Track.ID != v.track.ID || len(v.tl.Lit) == 0 {
 		return 0
@@ -228,6 +230,7 @@ func (s *shell) shareVideoLit(c *ui.Context, v *shareVideo) int {
 		for _, st := range v.tl.Stretches {
 			if pos < st.From {
 				if clock.moving {
+					// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 					c.After(clock.wall(st.From - pos))
 				}
 				return v.tl.LitAt(done)
@@ -238,6 +241,7 @@ func (s *shell) shareVideoLit(c *ui.Context, v *shareVideo) int {
 	}
 	k := v.tl.LitAt(at)
 	if clock.moving {
+		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 		c.After(clock.wall(v.tl.Lit[k].To - at))
 	}
 	return k
@@ -280,7 +284,7 @@ func (s *shell) shareVideoFrame(v *shareVideo, key shareVideoKey) *ui.Bitmap {
 
 // shareVideoPanel shows the panel of a video of lyrics while it is open.
 // Closing it stops a video being made.
-func (s *shell) shareVideoPanel(c *ui.Context) {
+func (s *shell) shareVideoPanel() {
 	v := &s.shareVideo
 	if !v.open {
 		if v.cancel != nil {
@@ -295,55 +299,72 @@ func (s *shell) shareVideoPanel(c *ui.Context) {
 	}
 	k := &s.lk
 	ground, mark := s.set.LyricsVideoGround, s.set.LyricsCardMark
-	s.dialog(c, &v.open, dialogOptions{key: "share-video", title: locales.ShareVideoTitle(), width: 640}, func() {
-		ui.Row(c.Key("share-video-body")).Gap(24).AlignItems(ui.Start).Wrap().Children(func() {
+	s.dialog(&v.open, dialogOptions{key: "share-video", title: locales.ShareVideoTitle(), width: 640}, func() {
+		ui.Row().Key("share-video-body").Style(style.Gap(24), style.Align(style.Start), style.Wrap(true)).Children(func() {
+			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if len(v.tl.Lit) > 0 {
-				lit := s.shareVideoLit(c, v)
+				lit := s.shareVideoLit(v)
 				b := s.shareVideoFrame(v, shareVideoKey{ground, mark, lit})
-				box := ui.Box(c.Key("share-video-preview")).Size(shareVideoPreviewW, shareVideoPreviewH).Shrink(0).
-					Radius(k.radiusSm).Clip().Background(k.surface2).Label(v.texts[lit])
+				// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Background(k.surface2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				box := ui.Box().Key("share-video-preview").Style(style.Width(shareVideoPreviewW), style.Height(shareVideoPreviewH), style.NoShrink(true), style.Radius(k.radiusSm), style.Overflow(style.Clip), style.Background(k.surface2)).Label(v.texts[lit])
 				box.Children(func() {
 					if b != nil {
-						ui.Image(c, b).Size(shareVideoPreviewW, shareVideoPreviewH).Fit(ui.Contain)
+						ui.Image(b).Fit(ui.Contain).Style(style.Width(shareVideoPreviewW), style.Height(shareVideoPreviewH))
 					}
 				})
 			}
-			ui.Column(c.Key("share-video-options")).Gap(16).MinWidth(220).Shrink(1).Children(func() {
+			ui.Column().Key("share-video-options").Style(style.Gap(16), style.MinWidth(220), style.Shrink(1)).Children(func() {
+				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 				if len(v.tl.Lit) > 0 {
-					ui.Text(c, locales.ShareVideoAbout(len(v.tl.Lit), clock(v.tl.Length()))).FontSize(k.bodySize())
-					ui.Text(c, locales.ShareVideoGround()).FontSize(k.smallSize()).TextColor(k.muted)
+					// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(locales.ShareVideoAbout(len(v.tl.Lit), clock(v.tl.Length()))).Style(style.FontSize(k.bodySize()))
+					// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(locales.ShareVideoGround()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 					sel := slices.Index(settings.LyricsVideoGrounds, ground)
-					if s.segmented(c, "share-video-ground", locales.ShareVideoGround(), &sel,
+					if s.segmented("share-video-ground", locales.ShareVideoGround(), &sel,
 						locales.ShareVideoGroundCover(), locales.ShareVideoGroundTheme()) && sel >= 0 {
 						s.set.LyricsVideoGround = settings.LyricsVideoGrounds[sel]
 						s.save()
 					}
-					ui.Row(c.Key("share-video-mark-row")).Gap(10).AlignItems(ui.Center).Children(func() {
-						if s.switchOf(c.Key("share-video-mark"), &s.set.LyricsCardMark).Label(locales.LyricsCardMark()).Changed() {
+					ui.Row().Key("share-video-mark-row").Style(style.Gap(10), style.Align(style.Center)).Children(func() {
+						// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+						// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+						if s.switchOf(&s.set.LyricsCardMark).Label(locales.LyricsCardMark()).Changed() {
 							s.save()
 						}
-						ui.Text(c, locales.LyricsCardMark()).FontSize(k.bodySize())
+						// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(locales.LyricsCardMark()).Style(style.FontSize(k.bodySize()))
 					})
 				}
+				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 				if v.making {
-					ui.Text(c, locales.ShareVideoMaking(v.percent)).FontSize(k.bodySize()).Role(ui.RoleStatus)
+					// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(locales.ShareVideoMaking(v.percent)).Style(style.FontSize(k.bodySize())).Role(ui.RoleStatus)
 				}
+				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 				if v.needFFmpeg {
 					need := locales.ShareVideoNeedsFFmpeg()
 					if v.noH264 {
 						need = locales.ShareVideoFFmpegNoH264()
 					}
-					ui.Text(c, need).FontSize(k.bodySize())
-					s.ffmpegOffer(c)
+					// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(need).Style(style.FontSize(k.bodySize()))
+					s.ffmpegOffer()
 				}
+				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 				if v.failed != "" {
-					ui.Text(c, v.failed).FontSize(k.bodySize()).TextColor(k.danger).Role(ui.RoleAlert)
+					// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .TextColor(k.danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(v.failed).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger)).Role(ui.RoleAlert)
 				}
 			})
 		})
 	}, func() {
 		if v.making {
-			if s.dialogButton(c, "share-video-stop", locales.ShortcutsCancel(), false).Clicked() && v.cancel != nil {
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+			if s.dialogButton("share-video-stop", locales.ShortcutsCancel(), false).Clicked() && v.cancel != nil {
 				v.cancel()
 			}
 			return
@@ -351,27 +372,29 @@ func (s *shell) shareVideoPanel(c *ui.Context) {
 		g := &s.ffmpegGet
 		switch _, _, canGet := ffmpegDownload(s); {
 		case v.needFFmpeg && g.busy:
-			if s.dialogButton(c, "share-video-stop-download", locales.ShortcutsCancel(), false).Clicked() && g.cancel != nil {
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+			if s.dialogButton("share-video-stop-download", locales.ShortcutsCancel(), false).Clicked() && g.cancel != nil {
 				g.cancel()
 			}
 		case v.needFFmpeg && canGet:
-			if s.dialogButton(c, "share-video-get-ffmpeg", locales.ShareVideoDownloadFFmpeg(), true).AutoFocus().Clicked() {
+			s.dialogButton("share-video-get-ffmpeg", locales.ShareVideoDownloadFFmpeg(), true).AutoFocus().OnClick(func() {
 				gen := v.gen
 				s.getFFmpeg(func() {
 					if v.open && v.gen == gen {
 						s.makeShareVideo(v)
 					}
 				})
-			}
+			})
 		// Once the cover is known, so that the video is the preview.
 		case len(v.tl.Lit) > 0 && !v.needFFmpeg && v.covered:
-			if s.dialogButton(c, "share-video-save", locales.ShareVideoSave(), true).AutoFocus().Clicked() {
+			s.dialogButton("share-video-save", locales.ShareVideoSave(), true).AutoFocus().OnClick(func() {
 				s.makeShareVideo(v)
-			}
+			})
 		}
-		if s.dialogButton(c, "share-video-close", locales.TrackInfoClose(), false).Clicked() {
+		// TODO(mygo 1.0): this handler changes v.open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		s.dialogButton("share-video-close", locales.TrackInfoClose(), false).OnClick(func() {
 			v.open = false
-		}
+		})
 	})
 }
 
@@ -504,7 +527,8 @@ func (s *shell) writeShareVideo(ctx context.Context, w shareVideoWork, path stri
 			return err
 		}
 		cards = append(cards, card)
-		progress(0.15 * float64(k+1) / float64(len(w.tl.Lit)))
+		// TODO(mygo 1.0): progress reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
+		progress()
 	}
 	wav, err := os.Create(filepath.Join(dir, "audio.wav"))
 	if err != nil {
@@ -517,10 +541,14 @@ func (s *shell) writeShareVideo(ctx context.Context, w shareVideoWork, path stri
 	if err != nil {
 		return err
 	}
-	progress(0.3)
+	// TODO(mygo 1.0): progress reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
+	progress()
 	part := filepath.Join(filepath.Dir(path), "."+strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))+".part.mp4")
 	err = sharevideo.Encode(ctx, w.ffmpeg, sharevideo.Job{Timeline: w.tl, Cards: cards, Audio: wav.Name(), Out: part, Encoder: w.enc},
-		func(p float64) { progress(0.3 + 0.7*p) })
+		func(p float64) {
+			// TODO(mygo 1.0): progress reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
+			progress()
+		})
 	if err != nil {
 		os.Remove(part)
 		return err
@@ -591,16 +619,24 @@ func (s *shell) getFFmpeg(done func()) {
 
 // ffmpegOffer tells, under a want of ffmpeg, what downloading it brings,
 // and how a download goes.
-func (s *shell) ffmpegOffer(c *ui.Context) {
+func (s *shell) ffmpegOffer() {
 	k := &s.lk
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if site, size, ok := ffmpegDownload(s); ok {
-		ui.Text(c, locales.ShareVideoFFmpegOffer(site, int((size+(1<<20)-1)>>20))).FontSize(k.smallSize()).TextColor(k.muted)
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.ShareVideoFFmpegOffer(site, int((size+(1<<20)-1)>>20))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 	}
 	g := &s.ffmpegGet
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if g.busy {
-		ui.Text(c, locales.ShareVideoDownloading(g.percent)).FontSize(k.bodySize()).Role(ui.RoleStatus)
+		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.ShareVideoDownloading(g.percent)).Style(style.FontSize(k.bodySize())).Role(ui.RoleStatus)
 	}
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if g.failed != "" {
-		ui.Text(c, g.failed).FontSize(k.bodySize()).TextColor(k.danger).Role(ui.RoleAlert)
+		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(g.failed).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger)).Role(ui.RoleAlert)
 	}
 }

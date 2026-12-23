@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -40,7 +41,7 @@ func init() { addSettings(colorTypeRows, 10, (*shell).colorFileSettings) }
 // colorFileSettings chooses where the colours come from, and tells what
 // MixMusic read of the file. Phones have no such rows, as they follow no
 // colour file (colorsFromFile).
-func (s *shell) colorFileSettings(c *ui.Context) {
+func (s *shell) colorFileSettings() {
 	if onPhone {
 		return
 	}
@@ -53,8 +54,10 @@ func (s *shell) colorFileSettings(c *ui.Context) {
 			chosen = cs.label
 		}
 	}
-	s.row(c, locales.ColorFileSourceTitle(), locales.ColorFileSourceDescription(), func() {
-		if s.selectOf(c.Key("color-source"), &chosen, labels).Width(200).Label(locales.ColorFileSourceTitle()).Changed() {
+	s.row(locales.ColorFileSourceTitle(), locales.ColorFileSourceDescription(), func() {
+		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.selectOf(&chosen, labels).Style(style.Width(200)).Label(locales.ColorFileSourceTitle()).Changed() {
 			if i := slices.Index(labels, chosen); i >= 0 && sources[i].source != s.set.ColorSource {
 				s.set.ColorSource = sources[i].source
 				s.save()
@@ -82,29 +85,35 @@ func (s *shell) colorFileSettings(c *ui.Context) {
 	if !s.findable(locales.ColorFileTitle(), note, words...) {
 		return
 	}
-	s.show(c, func() { s.colorFileRow(c, source, shown, note, bad) })
+	s.show(func() { s.colorFileRow(source, shown, note, bad) })
 }
 
 // colorFileRow shows the colour file of source, shown where it is, note
 // what MixMusic read of it, which bad tells is a problem.
-func (s *shell) colorFileRow(c *ui.Context, source settings.ColorSource, shown, note string, bad bool) {
+func (s *shell) colorFileRow(source settings.ColorSource, shown, note string, bad bool) {
 	k := &s.lk
-	s.settingRow(c, func(text ui.Element) {
+	s.settingRow(func(text ui.Element) {
 		text.Children(func() {
-			ui.Text(c, locales.ColorFileTitle()).FontSize(k.bodySize())
+			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.ColorFileTitle()).Style(style.FontSize(k.bodySize()))
 			if shown != "" {
-				ui.Text(c, shown).FontSize(k.smallSize()).TextColor(k.muted)
+				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(shown).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			}
 			ink := k.muted
 			if bad {
 				ink = k.danger
 			}
-			ui.Text(c, note).FontSize(k.smallSize()).TextColor(ink)
-			ui.Row(c).Gap(16).Padding(4, 0, 0).Children(func() {
-				if s.link(c, "color-file-help", locales.ColorFileHelpLink()) {
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(note).Style(style.FontSize(k.smallSize()), style.TextColor(ink))
+			// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+			ui.Row().Style(style.Gap(16)).Padding(4, 0, 0).Children(func() {
+				if s.link("color-file-help", locales.ColorFileHelpLink()) {
 					s.openExternal(colorFileHelp)
 				}
-				if source == settings.ColorsMatugen && s.link(c, "copy-template", locales.ColorFileCopyTemplate()) {
+				if source == settings.ColorsMatugen && s.link("copy-template", locales.ColorFileCopyTemplate()) {
 					copyText(colorfile.MatugenTemplate)
 					s.notes = append(s.notes, notice(locales.ColorFileTemplateCopied()))
 				}
@@ -114,16 +123,16 @@ func (s *shell) colorFileRow(c *ui.Context, source settings.ColorSource, shown, 
 		if source != settings.ColorsFile {
 			return
 		}
-		in, _ := s.settingInput(c, "color-file", s.set.ColorFile, func(path string) {
+		in, _ := s.settingInput("color-file", s.set.ColorFile, func(path string) {
 			s.set.ColorFile = settings.CleanPath(path)
 			s.save()
 		})
 		// As narrow as a phone, the path gives up width to Choose beside
 		// it, which would run past the row's end (#1104).
 		in.Placeholder(k.sentence(locales.ColorFilePathPlaceholder())).Width(260).MinWidth(120).Label(locales.ColorFileTitle())
-		if s.button(c, "choose-color-file", locales.ColorFileChoose(), false).Label(locales.ColorFileChooseTitle()).Clicked() {
+		s.button("choose-color-file", locales.ColorFileChoose(), false).Label(locales.ColorFileChooseTitle()).OnClick(func() {
 			s.chooseColorFile()
-		}
+		})
 	})
 }
 

@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/player"
@@ -188,16 +189,16 @@ func TestAlignedSide(t *testing.T) {
 		a    settings.LyricAlign
 		text string
 		dir  ui.Direction
-		want ui.Align
+		want style.Alignment
 	}{
-		{settings.LyricAlignStart, "Hello", ui.LeftToRight, ui.Start},
-		{settings.LyricAlignEnd, "Hello", ui.LeftToRight, ui.End},
-		{settings.LyricAlignCenter, "שלום", ui.LeftToRight, ui.Center},
-		{settings.LyricAlignStart, "שלום", ui.LeftToRight, ui.End},
-		{settings.LyricAlignEnd, "«مرحبا»", ui.LeftToRight, ui.Start},
-		{settings.LyricAlignStart, "مرحبا", ui.RightToLeft, ui.Start},
-		{settings.LyricAlignStart, "Hello", ui.RightToLeft, ui.Start},
-		{settings.LyricAlignStart, "123 ♪", ui.LeftToRight, ui.Start},
+		{settings.LyricAlignStart, "Hello", ui.LeftToRight, style.Start},
+		{settings.LyricAlignEnd, "Hello", ui.LeftToRight, style.End},
+		{settings.LyricAlignCenter, "שלום", ui.LeftToRight, style.Center},
+		{settings.LyricAlignStart, "שלום", ui.LeftToRight, style.End},
+		{settings.LyricAlignEnd, "«مرحبا»", ui.LeftToRight, style.Start},
+		{settings.LyricAlignStart, "مرحبا", ui.RightToLeft, style.Start},
+		{settings.LyricAlignStart, "Hello", ui.RightToLeft, style.Start},
+		{settings.LyricAlignStart, "123 ♪", ui.LeftToRight, style.Start},
 	} {
 		if got := alignedSide(c.a, c.text, c.dir); got != c.want {
 			t.Errorf("%s %q in a view of direction %v lines up at %v, want %v", c.a, c.text, c.dir, got, c.want)
@@ -210,7 +211,7 @@ func TestAlignedSide(t *testing.T) {
 // middle; lines of lyrics of one singer, or of none, as Alignment says.
 func TestDuetSide(t *testing.T) {
 	ly := lyrics.Lyrics{Singers: []lyrics.Singer{{ID: "v1", Kind: "person"}, {ID: "v1000", Kind: "group"}, {ID: "v2", Kind: "person"}, {ID: "v3"}}}
-	for id, want := range map[string]ui.Align{"v1": ui.Start, "v2": ui.End, "v3": ui.Start, "v1000": ui.Center} {
+	for id, want := range map[string]style.Alignment{"v1": style.Start, "v2": style.End, "v3": style.Start, "v1000": style.Center} {
 		if got, ok := duetSide(ly, id); !ok || got != want {
 			t.Errorf("%s sings at %v (%v), want %v", id, got, ok, want)
 		}

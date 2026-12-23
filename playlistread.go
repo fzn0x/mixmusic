@@ -10,6 +10,7 @@ import (
 	"errors"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -149,9 +150,10 @@ func (s *shell) whenRead(r *playlistRead, does string, do func([]media.Track)) {
 // many of its tracks came while the rest come, and what plays once they're
 // here; how many could be read when a page failed, with a way to try
 // again; and where a list too long was cut.
-func (s *shell) readLine(c *ui.Context, r *playlistRead, noun string) {
+func (s *shell) readLine(r *playlistRead, noun string) {
 	k := &s.lk
 	n, count := len(r.p.Tracks), r.p.TrackCount
+	// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	switch {
 	case r.reading:
 		var text string
@@ -173,25 +175,32 @@ func (s *shell) readLine(c *ui.Context, r *playlistRead, noun string) {
 		default:
 			text = locales.PlaylistReadLoading(n)
 		}
-		ui.Row(c).Gap(8).Margin(0, 0, 16).Children(func() {
-			ui.Spinner(c).Size(16, 16).Label(locales.PlaylistReadLoadingLabel())
-			ui.Text(c, text).FontSize(k.smallSize()).TextColor(k.muted).FontFeatures("tnum")
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Row().Style(style.Gap(8)).Margin(0, 0, 16).Children(func() {
+			ui.Spinner().Style(style.Width(16), style.Height(16)).Label(locales.PlaylistReadLoadingLabel())
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(text).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
 		})
 	case r.err != nil:
 		msg := locales.PlaylistReadPartialFirst(n, noun, errorText(r.err))
 		if count > n {
 			msg = locales.PlaylistReadPartialOf(n, noun, count, errorText(r.err))
 		}
-		ui.Column(c).Margin(0, 0, 16).Children(func() {
-			s.problem(c, errors.New(msg), func() { s.readRest(r) })
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Column().Margin(0, 0, 16).Children(func() {
+			s.problem(errors.New(msg), func() { s.readRest(r) })
 		})
 	case r.p.Cut:
 		text := locales.PlaylistReadCut(media.MaxTracks, noun)
 		if count > n {
 			text = locales.PlaylistReadCutOf(noun, count, n)
 		}
-		ui.Text(c, text).FontSize(k.smallSize()).TextColor(k.muted).Margin(0, 0, 16).MaxWidth(640)
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Text(text).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640)).Margin(0, 0, 16)
 	case readShort(r.p):
-		s.shortLine(c, r, noun)
+		s.shortLine(r, noun)
 	}
 }

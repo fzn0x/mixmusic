@@ -111,38 +111,39 @@ func newArtworks(update func(func()), src artSource) *artworks {
 // while it loads, or when it can't, or when px is 0, as before the window
 // knows its pixels. One that couldn't load asks c for a frame when it
 // tries again.
-func (a *artworks) get(c *ui.Context, rawURL string, px int) *ui.Bitmap {
+func (a *artworks) get(rawURL string, px int) *ui.Bitmap {
 	if px <= 0 {
 		return nil
 	}
-	return a.lookup(c, artKey{url: rawURL, px: bucket(px), phosphor: a.phosphor})
+	return a.lookup(artKey{url: rawURL, px: bucket(px), phosphor: a.phosphor})
 }
 
 // getLarge is get for a cover shown on its own, as the now playing page
 // shows one: at the largest still the host keeps of it, where it keeps
 // more than one. Lists, tiles and the sidebar ask get, so scrolling asks
 // no still of its own.
-func (a *artworks) getLarge(c *ui.Context, rawURL string, px int) *ui.Bitmap {
+func (a *artworks) getLarge(rawURL string, px int) *ui.Bitmap {
 	if px <= 0 {
 		return nil
 	}
-	return a.lookup(c, artKey{url: rawURL, px: bucket(px), phosphor: a.phosphor, large: true})
+	return a.lookup(artKey{url: rawURL, px: bucket(px), phosphor: a.phosphor, large: true})
 }
 
 // blurred is get's image blurred once as it loads, by artBlur of its pixels,
 // for a ground that stretches it over a window: the GPU then only stretches
 // it, as blurring it each frame at the window's pixels costs (#764).
-func (a *artworks) blurred(c *ui.Context, rawURL string, px int) *ui.Bitmap {
-	return a.lookup(c, artKey{url: rawURL, px: bucket(px), phosphor: a.phosphor, blur: true})
+func (a *artworks) blurred(rawURL string, px int) *ui.Bitmap {
+	return a.lookup(artKey{url: rawURL, px: bucket(px), phosphor: a.phosphor, blur: true})
 }
 
 // blurredOn is blurred's image with each pixel moved toward the ground of
 // g until g's inks read on it (readableGround), once as it loads.
-func (a *artworks) blurredOn(c *ui.Context, rawURL string, px int, g groundInks) *ui.Bitmap {
-	return a.lookup(c, artKey{url: rawURL, px: bucket(px), phosphor: a.phosphor, blur: true, ground: g})
+func (a *artworks) blurredOn(rawURL string, px int, g groundInks) *ui.Bitmap {
+	return a.lookup(artKey{url: rawURL, px: bucket(px), phosphor: a.phosphor, blur: true, ground: g})
 }
 
-func (a *artworks) lookup(c *ui.Context, k artKey) *ui.Bitmap {
+func (a *artworks) lookup(k artKey) *ui.Bitmap {
+	c := ui.Current()
 	if k.url == "" {
 		return nil
 	}
@@ -160,6 +161,7 @@ func (a *artworks) lookup(c *ui.Context, k artKey) *ui.Bitmap {
 	case e.bmp != nil, e.loading:
 	case now.Before(e.retryAt):
 		if c != nil {
+			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 			c.After(e.retryAt.Sub(now))
 		}
 	default:

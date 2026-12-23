@@ -56,7 +56,10 @@ func (n nativeMini) limit(minW, minH, maxH int) {
 	n.win.SetMaximumSize(0, maxH)
 }
 func (n nativeMini) place(r mygo.Rectangle) { n.win.SetContentBounds(r) }
-func (n nativeMini) invalidate()            { n.win.Invalidate() }
+func (n nativeMini) invalidate() {
+	// TODO(mygo 1.0): w.Invalidate() only repaints in 1.0, and runs no view again: keep what the view shows in signals, and set them (from a goroutine, in c.Post or w.Update)
+	n.win.Invalidate()
+}
 
 // miniMove is the window's move as the panel opens or closes: from where
 // it was, to where it goes, from start on.
@@ -206,7 +209,8 @@ func (s *shell) shrinkMini() {
 // moveMini moves the window on its way, a frame at a time, and ends the
 // move once it's there: an opened panel's limits are set, and a closed
 // panel goes. Under Reduce Motion, the window takes its size at once.
-func (s *shell) moveMini(c *ui.Context) {
+func (s *shell) moveMini() {
+	c := ui.Current()
 	m := &s.mini
 	mv := m.move
 	if mv == nil {
@@ -225,6 +229,7 @@ func (s *shell) moveMini(c *ui.Context) {
 		m.win.later(func() { m.win.place(r) })
 	}
 	if t < 1 {
+		// TODO(mygo 1.0): c.AnimationFrame is gone: an animated value (ui.NewAnimated, ui.Spring) or ui.OnFrame asks for frames while it moves; in a Draw, p.RepaintNext()
 		c.AnimationFrame()
 		return
 	}
@@ -234,6 +239,7 @@ func (s *shell) moveMini(c *ui.Context) {
 		m.shown = ""
 	}
 	m.win.later(s.limitMini)
+	// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
 	c.Invalidate()
 }
 

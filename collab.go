@@ -78,9 +78,10 @@ func (s *shell) withCollab(menu func(m *ui.Menu), p *media.Playlist) func(m *ui.
 		busy := s.keeping[collabKey(p.ID)]
 		switch p.Source {
 		case media.SourceYouTube:
-			if m.Item(locales.CollabInviteItem()).Disabled(busy).Chosen() {
+			m.Item(locales.CollabInviteItem()).Disabled(busy).OnClick(func() {
 				s.inviteCollaborators(p)
-			}
+			})
+			// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
 			if p.Collaborative && m.Item(locales.CollabStopItem()).Disabled(busy).Chosen() {
 				s.stopCollaboration(p)
 			}
@@ -89,9 +90,9 @@ func (s *shell) withCollab(menu func(m *ui.Menu), p *media.Playlist) func(m *ui.
 			if p.Collaborative {
 				label = locales.CollabStopItem()
 			}
-			if m.Item(label).Disabled(busy).Chosen() {
+			m.Item(label).Disabled(busy).OnClick(func() {
 				s.setCollaborative(p, !p.Collaborative)
-			}
+			})
 		}
 	}
 }
@@ -221,7 +222,7 @@ func collaboration(p media.Playlist) bool { return p.Collaborative && !p.Mine &&
 // collaborationsShelf is the shelf of the playlists of others, among
 // playlists, that the user collaborates on, in the library of the service
 // of key, when there are any; more ends their tiles' menus, if set.
-func (s *shell) collaborationsShelf(c *ui.Context, key string, playlists []media.Playlist, more func(m *ui.Menu, p media.Playlist)) {
+func (s *shell) collaborationsShelf(key string, playlists []media.Playlist, more func(m *ui.Menu, p media.Playlist)) {
 	var ours []int
 	for i, p := range playlists {
 		if collaboration(p) {
@@ -231,10 +232,10 @@ func (s *shell) collaborationsShelf(c *ui.Context, key string, playlists []media
 	if len(ours) == 0 {
 		return
 	}
-	s.shelf(c, key+"-collaborations", locales.CollabShelfTitle(), func() {
-		s.nearShelfTiles(c, key+"-collaborations", len(ours), func(j int) {
+	s.shelf(key+"-collaborations", locales.CollabShelfTitle(), func() {
+		s.nearShelfTiles(key+"-collaborations", len(ours), func(j int) {
 			i := ours[j]
-			s.playlistTileWith(c, key+"-playlist-"+count(i), playlists[i], more)
+			s.playlistTileWith(key+"-playlist-"+count(i), playlists[i], more)
 		})
 	})
 }
@@ -291,9 +292,9 @@ func (s *shell) spotifyPlaylistItems(m *ui.Menu, chosen func(p media.Playlist)) 
 		if !p.Mine && p.Owner != "" {
 			label += " · " + p.Owner
 		}
-		if m.Item(label).Chosen() {
+		m.Item(label).OnClick(func() {
 			chosen(p)
-		}
+		})
 	}
 	if !some {
 		m.Item(locales.CollabNoneToAdd()).Disabled(true)
@@ -365,12 +366,12 @@ func (s *shell) mixShare(p media.Playlist, tracks []media.Track) shareTarget {
 	t := playlistShare(p)
 	if p.Source == media.SourceLocal && len(tracks) > 0 && s.signedIn(media.SourceYouTube) {
 		t.onService = func(m *ui.Menu) {
-			if m.Item(locales.CollabShareItem()).Chosen() {
+			m.Item(locales.CollabShareItem()).OnClick(func() {
 				s.promptName(locales.CollabShareAsTitle(), locales.CollabNameLabel(), p.Title, locales.CollabShareButton(), func(name string) {
 					s.shareMixOnYouTube(name, tracks)
 				})
 				s.offerKeepInStep(p, tracks, media.Unlisted)
-			}
+			})
 		}
 	}
 	return t

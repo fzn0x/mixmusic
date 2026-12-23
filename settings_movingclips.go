@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/egoist/mygo/style"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
@@ -15,7 +15,7 @@ func init() { addSettings(cacheRows, 10, (*shell).movingClipsRow) }
 // movingClipsRow shows the clips of moving covers kept, in Settings ›
 // Playback › Offline cache, with Clear moving covers, and bounds them,
 // once a plugin gives clips (movingclip.go): until then none is kept.
-func (s *shell) movingClipsRow(c *ui.Context) {
+func (s *shell) movingClipsRow() {
 	if !s.svc.Player.HasClips() {
 		return
 	}
@@ -23,10 +23,10 @@ func (s *shell) movingClipsRow(c *ui.Context) {
 	// shows: the search finds the row by what it always says.
 	if s.findable(locales.MovingClipsTitle(), locales.MovingClipsKept(), "clips animated") {
 		use := s.svc.System.MovingCoverUsage()
-		s.row(c, locales.MovingClipsTitle(), locales.MovingClipsLine(use.Clips, byteSize(use.Bytes)), func() {
-			if s.button(c, "clear-moving-covers", locales.CacheSettingsClear(), false).Label(locales.MovingClipsClearLabel()).Disabled(use.Clips == 0).Clicked() {
+		s.row(locales.MovingClipsTitle(), locales.MovingClipsLine(use.Clips, byteSize(use.Bytes)), func() {
+			s.button("clear-moving-covers", locales.CacheSettingsClear(), false).Label(locales.MovingClipsClearLabel()).Disabled(use.Clips == 0).OnClick(func() {
 				s.clearMovingClips()
-			}
+			})
 		}, "clips animated")
 	}
 	sizes := movingClipSizes
@@ -46,8 +46,10 @@ func (s *shell) movingClipsRow(c *ui.Context) {
 	case settings.UnlimitedMovingCovers:
 		what = locales.MovingClipsUnlimitedDesc()
 	}
-	s.row(c, locales.MovingClipsSize(), what, func() {
-		if s.selectOf(c.Key("moving-covers-size"), &chosen, labels).Width(160).Label(locales.MovingClipsSize()).Changed() {
+	s.row(locales.MovingClipsSize(), what, func() {
+		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.selectOf(&chosen, labels).Style(style.Width(160)).Label(locales.MovingClipsSize()).Changed() {
 			if i := slices.Index(labels, chosen); i >= 0 {
 				s.set.MovingCoversMB = sizes[i]
 				s.save()

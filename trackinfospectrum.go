@@ -19,6 +19,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -196,30 +197,40 @@ func forgetSpectra() {
 
 // trackSpectrum shows, under the facts of Track info, the spectrogram of
 // the file a track plays from, and what it finds of its audio.
-func (s *shell) trackSpectrum(c *ui.Context, info app.TrackInfo) {
+func (s *shell) trackSpectrum(info app.TrackInfo) {
 	f := info.File
 	if f == nil || f.Problem != "" {
 		return
 	}
 	k := &s.lk
 	e := s.spectrumFor(f.Path)
-	ui.Column(c.Key("track-spectrum")).Gap(8).Margin(8, 0, 0).Children(func() {
-		ui.Text(c, k.sentence(locales.TrackInfoSpectrogram())).FontSize(k.smallSize()).FontWeight(k.leadWeight())
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Column().Key("track-spectrum").Style(style.Gap(8)).Margin(8, 0, 0).Children(func() {
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(k.sentence(locales.TrackInfoSpectrogram())).Style(style.FontSize(k.smallSize()), style.FontWeight(style.Weight(k.leadWeight())))
+		// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		switch {
 		case e.err != nil:
-			ui.Text(c, spectrumError(e.err)).FontSize(k.smallSize()).TextColor(k.danger)
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(spectrumError(e.err)).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
 		case e.result == nil:
-			ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, locales.TrackInfoSpectrogramReading()).FontSize(k.smallSize()).TextColor(k.muted).Shrink(1).MinWidth(0)
+			ui.Row().Style(style.Gap(12), style.Align(style.Center)).Children(func() {
+				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(locales.TrackInfoSpectrogramReading()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Shrink(1), style.MinWidth(0))
 				if e.done > 0 {
-					ui.Progress(c, e.done).Width(120).Shrink(0).Label(locales.TrackInfoSpectrogramReading())
+					ui.ProgressBar(e.done).Style(style.Width(120), style.NoShrink(true)).Label(locales.TrackInfoSpectrogramReading())
 				}
 			})
 		default:
-			s.spectrogram(c, e)
+			s.spectrogram(e)
 			for _, l := range spectrumLines(*e.result) {
-				t := ui.Text(c, l.text).FontSize(k.smallSize()).Selectable()
+				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				t := ui.Text(l.text).Style(style.FontSize(k.smallSize())).Selectable()
 				if l.warn {
+					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 					t.TextColor(k.danger)
 				}
 			}
@@ -231,9 +242,10 @@ func (s *shell) trackSpectrum(c *ui.Context, info app.TrackInfo) {
 // the rate, labelled beside it, time across, from the start to the
 // length, under it, and the scale of its colours' levels, in dB, at its
 // side.
-func (s *shell) spectrogram(c *ui.Context, e *spectrumFile) {
+func (s *shell) spectrogram(e *spectrumFile) {
 	k := &s.lk
 	r := e.result
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if e.bmp == nil && r.Image != nil {
 		// The bitmap keeps a copy of the pixels of its own.
 		e.bmp, r.Image = ui.NewBitmap(r.Image), nil
@@ -241,32 +253,35 @@ func (s *shell) spectrogram(c *ui.Context, e *spectrumFile) {
 	if e.bmp == nil {
 		return
 	}
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if spectra.scale == nil {
 		spectra.scale = ui.NewBitmap(spectrum.Scale(spectrumHeight))
 	}
 	label := func(text string) ui.Element {
-		return ui.Text(c, text).FontSize(k.captionSize()).TextColor(k.muted).FontFeatures("tnum")
+		// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		return ui.Text(text).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
 	}
 	// The labels' columns, as wide on either side as their widest.
 	const freqWidth, levelWidth, gap = 56, 48, 6
 	top := r.Rate / 2
-	ui.Column(c).Gap(4).Children(func() {
-		ui.Row(c).Gap(gap).Height(spectrumShown).Children(func() {
-			ui.Column(c).Width(freqWidth).Height(spectrumShown).Shrink(0).Justify(ui.SpaceBetween).AlignItems(ui.End).Children(func() {
+	ui.Column().Style(style.Gap(4)).Children(func() {
+		ui.Row().Style(style.Gap(gap), style.Height(spectrumShown)).Children(func() {
+			ui.Column().Style(style.Width(freqWidth), style.Height(spectrumShown), style.NoShrink(true), style.Justify(style.SpaceBetween), style.Align(style.End)).Children(func() {
 				label(kilohertz(top))
 				label(kilohertz(int(math.Round(float64(top)/2/100)) * 100))
 				label("0")
 			})
-			ui.Image(c, e.bmp).Height(spectrumShown).Grow(1).MinWidth(0).Fit(ui.FillBox).
+			ui.Image(e.bmp).Fit(ui.FillBox).Style(style.Height(spectrumShown), style.Grow(1), style.MinWidth(0)).
 				Label(locales.TrackInfoSpectrogramLabel(kilohertz(top)))
-			ui.Image(c, spectra.scale).Width(8).Height(spectrumShown).Shrink(0).Fit(ui.FillBox)
-			ui.Column(c).Width(levelWidth).Height(spectrumShown).Shrink(0).Justify(ui.SpaceBetween).Children(func() {
+			ui.Image(spectra.scale).Fit(ui.FillBox).Style(style.Width(8), style.Height(spectrumShown), style.NoShrink(true))
+			ui.Column().Style(style.Width(levelWidth), style.Height(spectrumShown), style.NoShrink(true), style.Justify(style.SpaceBetween)).Children(func() {
 				for _, db := range []int{int(spectrum.Ceiling), int(spectrum.Ceiling+spectrum.Floor) / 2, int(spectrum.Floor)} {
 					label(locales.EqualizerBandDB(minusSign(db)))
 				}
 			})
 		})
-		ui.Row(c).Justify(ui.SpaceBetween).Padding(0, levelWidth+8+2*gap, 0, freqWidth+gap).Children(func() {
+		ui.Row().Style(style.Justify(style.SpaceBetween), style.Padding(0, levelWidth+8+2*gap, 0, freqWidth+gap)).Children(func() {
 			label(clock(0))
 			label(clockLength(r.Length))
 		})

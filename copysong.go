@@ -15,18 +15,22 @@ import (
 func (s *shell) copySongItems(m *ui.Menu, t media.Track) {
 	artists := names(t.Artists)
 	m.Submenu(locales.CopySongMenu(), func(m *ui.Menu) {
+		// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
 		if t.URL != "" && m.Item(locales.CopySongLink()).Chosen() {
 			copyText(t.URL)
 			s.notes = append(s.notes, notice(locales.CopySongLinkCopied()))
 		}
+		// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
 		if t.Title != "" && m.Item(locales.CopySongTitle()).Chosen() {
 			copyText(t.Title)
 			s.notes = append(s.notes, notice(locales.CopySongTitleCopied()))
 		}
+		// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
 		if artists != "" && m.Item(locales.CopySongArtist()).Chosen() {
 			copyText(artists)
 			s.notes = append(s.notes, notice(locales.CopySongArtistCopied()))
 		}
+		// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
 		if t.Title != "" && artists != "" && m.Item(locales.CopySongArtistTitle()).Chosen() {
 			copyText(artists + " - " + t.Title)
 			s.notes = append(s.notes, notice(locales.CopySongArtistTitleCopied()))

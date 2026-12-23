@@ -3,6 +3,7 @@ package main
 import (
 	"testing"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -11,8 +12,8 @@ import (
 // broken.
 func TestVisualizerOfSilence(t *testing.T) {
 	s := newTestShell(t)
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Box(c).Size(240, 240).Background(ui.RGB(0, 0, 0)).Children(func() { s.visualizer(c, 240) })
+	tt := ui.NewTester(func() {
+		ui.Box().Style(style.Width(240), style.Height(240), style.Background(style.RGB(0, 0, 0))).Children(func() { s.visualizer(240) })
 	}, 240, 240)
 	tt.Frame()
 	img := tt.Image()

@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/player"
@@ -42,7 +43,7 @@ func batteryShell(t *testing.T) (s *shell, plug func(on bool)) {
 func TestBatterySaving(t *testing.T) {
 	s, plug := batteryShell(t)
 	var still bool
-	tt := ui.NewTester(func(c *ui.Context) { still = s.still(c); ui.Column(c).Fill() }, 100, 100)
+	tt := ui.NewTester(func() { still = s.still(); ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)) }, 100, 100)
 	for _, c := range []struct {
 		battery, on, reduce, saving, still bool
 	}{
@@ -72,9 +73,9 @@ func TestBatteryGrounds(t *testing.T) {
 	s.p.PlayTracks(testTracks, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing })
 	ground := func() *ui.Tester {
-		tt := ui.NewTester(func(ctx *ui.Context) {
+		tt := ui.NewTester(func() {
 			s.setPlay(s.p.State())
-			s.ground(ctx, ui.Column(ctx).Fill())
+			s.ground(ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)))
 		}, 200, 160)
 		tt.Frame()
 		return tt
@@ -143,10 +144,10 @@ func TestBatteryDialogs(t *testing.T) {
 	s, plug := batteryShell(t)
 	for _, theme := range []string{"aurora", "glasshouse"} {
 		wear(s, theme, nil)
-		face := func(under ui.Color) color.NRGBA {
-			tt := ui.NewTester(func(ctx *ui.Context) {
-				ui.Column(ctx).Fill().Background(under).Children(func() {
-					s.frosted(ui.Column(ctx)).Width(120).Height(80)
+		face := func(under style.Color) color.NRGBA {
+			tt := ui.NewTester(func() {
+				ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(under)).Children(func() {
+					s.frosted(ui.Column()).Style(style.Width(120), style.Height(80))
 				})
 			}, 200, 120)
 			tt.Frame()
@@ -154,7 +155,7 @@ func TestBatteryDialogs(t *testing.T) {
 		}
 		for _, battery := range []bool{false, true, false} {
 			plug(battery)
-			magenta, blue := face(ui.RGB(0xe1, 0x1d, 0x48)), face(ui.RGB(0x2a, 0x4b, 0xb8))
+			magenta, blue := face(style.RGB(0xe1, 0x1d, 0x48)), face(style.RGB(0x2a, 0x4b, 0xb8))
 			if solid := magenta == blue; solid != battery {
 				t.Errorf("%s with battery %v: the dialog is solid %v (%v over one tile, %v over another)", theme, battery, solid, magenta, blue)
 			}

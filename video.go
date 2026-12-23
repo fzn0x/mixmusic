@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -460,8 +461,8 @@ func (s *shell) recordingOf(t media.Track) media.Track {
 // or the battery saving is on (#675), until the user asks for it. It is
 // the one check that stills pictures, and where the mini player's picture
 // will ask too (#685).
-func (s *shell) videoHeld(c *ui.Context, rec media.Track) bool {
-	return s.still(c) && !s.video.played[rec.ID]
+func (s *shell) videoHeld(rec media.Track) bool {
+	return s.still() && !s.video.played[rec.ID]
 }
 
 // sleeve is the now playing page's sleeve, size wide: the cover, which
@@ -469,26 +470,27 @@ func (s *shell) videoHeld(c *ui.Context, rec media.Track) bool {
 // the visualizer over its foot (not while the system asks for less
 // motion), the clip of its album that loops
 // (movingclip.go), or the picture of the music video that plays.
-func (s *shell) sleeve(c *ui.Context, t media.Track, size float32) {
+func (s *shell) sleeve(t media.Track, size float32) {
+	c := ui.Current()
 	if rec, ok := s.videoTrack(); ok {
-		s.videoSleeve(c, t, rec, size)
+		s.videoSleeve(t, rec, size)
 		return
 	}
-	if s.clipSleeve(c, t, size) {
+	if s.clipSleeve(t, size) {
 		return
 	}
-	ui.Box(c).Size(size, size).Shrink(0).Children(func() {
-		s.movingCoverLarge(c, "sleeve", t.Artwork, size, s.st.Playing && !s.st.Buffering, locales.CollectionMovingCover(t.Title))
+	ui.Box().Style(style.Width(size), style.Height(size), style.NoShrink(true)).Children(func() {
+		s.movingCoverLarge("sleeve", t.Artwork, size, s.st.Playing && !s.st.Buffering, locales.CollectionMovingCover(t.Title))
 		if s.st.Playing && !c.Preferences().ReduceMotion {
-			s.visualizer(c, size)
+			s.visualizer(size)
 		}
 	})
 }
 
 // videoSleeve is the sleeve of the music video rec, the recording of t
 // that plays, in the square of side size: videoSleeveIn's.
-func (s *shell) videoSleeve(c *ui.Context, t, rec media.Track, size float32) {
-	s.videoSleeveIn(c, t, rec, size, size, false)
+func (s *shell) videoSleeve(t, rec media.Track, size float32) {
+	s.videoSleeveIn(t, rec, size, size, false)
 }
 
 // videoSleeveIn is the sleeve of the music video rec, the recording of t
@@ -498,7 +500,7 @@ func (s *shell) videoSleeve(c *ui.Context, t, rec media.Track, size float32) {
 // with the line sung over its foot while Lyrics on the video is on. A box
 // over it keeps the pointer and the keyboard from the page, and opens the
 // track's menu.
-func (s *shell) videoSleeveIn(c *ui.Context, t, rec media.Track, boxW, boxH float32, larger bool) {
+func (s *shell) videoSleeveIn(t, rec media.Track, boxW, boxH float32, larger bool) {
 	k := &s.lk
 	v := &s.video
 	art := rec.Artwork
@@ -507,7 +509,7 @@ func (s *shell) videoSleeveIn(c *ui.Context, t, rec media.Track, boxW, boxH floa
 	}
 	// While the system asks for less motion, nothing loads until the user
 	// asks for the picture.
-	asked := !s.videoHeld(c, rec)
+	asked := !s.videoHeld(rec)
 	var res *loaded[app.VideoSource]
 	var src *app.VideoSource
 	ask := s.videoAskOf(rec, larger)
@@ -518,24 +520,33 @@ func (s *shell) videoSleeveIn(c *ui.Context, t, rec media.Track, boxW, boxH floa
 		src = &res.value
 	}
 	w, h := videoFit(videoAspect(art, src), boxW, boxH)
-	frame := ui.Box(c.Key("sleeve-video")).Size(w, h).Shrink(0).Radius(k.radiusSm).Clip()
+	// TODO(mygo 1.0): .Size(w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	frame := ui.Box().Key("sleeve-video").Style(style.Width(w), style.Height(h), style.NoShrink(true), style.Radius(k.radiusSm), style.Overflow(style.Clip))
 	if larger {
-		frame.AlignSelf(ui.Center)
+		// TODO(mygo 1.0): .AlignSelf is an attribute now: put s.AlignSelf(…) in the element's Style, given a signal or a function of the state
+		frame.AlignSelf(style.Center)
 	}
 	frame.Children(func() {
-		s.videoCover(c, art, w, h)
+		s.videoCover(art, w, h)
+		// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		switch {
 		case !asked:
 			// No motion the user didn't ask for: a play button asks.
-			b := s.buttonBase(c.Key("sleeve-video-play")).Size(42, 42).Radius(21).Background(k.accent).Absolute().
-				End(8).Bottom(8).Label(locales.VideoPlay()).Tooltip(locales.VideoPlay()).Cursor(ui.CursorPointer)
-			if b.Clicked() {
+			// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+			// TODO(mygo 1.0): .Background(k.accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			b := s.buttonBase().Style(style.Width(42), style.Height(42), style.Radius(21), style.Background(k.accent), style.Position(style.Absolute), style.InsetEnd(8), style.Bottom(8), style.Cursor(style.CursorPointer)).Label(locales.VideoPlay()).Tooltip(locales.VideoPlay())
+			// TODO(mygo 1.0): this handler changes v.played, v.played[rec.ID], which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			b.OnClick(func() {
 				if v.played == nil {
 					v.played = map[string]bool{}
 				}
 				v.played[rec.ID] = true
-			}
-			b.Children(func() { ui.Icon(c, icon("play")).FontSize(18).TextColor(k.accentText) })
+			})
+			b.Children(func() {
+				// TODO(mygo 1.0): .TextColor(k.accentText) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Icon(icon("play")).Style(style.FontSize(18), style.TextColor(k.accentText))
+			})
 			return
 		case v.view == nil:
 			s.makeVideoView()
@@ -549,14 +560,18 @@ func (s *shell) videoSleeveIn(c *ui.Context, t, rec media.Track, boxW, boxH floa
 		// A stream of the same video at another size, as on a display of
 		// another scale, takes over from the one that showed with no fade.
 		shown := videoOf(v.status.Src) == videoOf(src.Src) && v.status.Shown
-		web := ui.WebView(c.Key("video "+videoOf(src.Src)), v.view).Absolute().Left(0).Top(0).Size(w, h).Label(locales.VideoMusicVideo(t.Title))
+		// TODO(mygo 1.0): .Size(w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		web := ui.WebView(v.view).Key("video "+videoOf(src.Src)).Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(w), style.Height(h)).Label(locales.VideoMusicVideo(t.Title))
 		target := float32(0)
 		if shown {
 			target = 1
 		}
 		// Until its first frame, the page shows nothing over the cover.
-		web.Opacity(web.Animate("fade", target, videoFade))
-		over := ui.Box(c.Key("sleeve-video-over")).Absolute().Left(0).Top(0).Size(w, h)
+		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
+		web.Style(ui.LiveOpacity(web.Animate("fade", target, videoFade)))
+		// TODO(mygo 1.0): .Size(w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		over := ui.Box().Key("sleeve-video-over").Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(w), style.Height(h))
 		if s.isMini() {
 			// The mini player's menu, which its own picture has, as its
 			// cover has.
@@ -564,6 +579,7 @@ func (s *shell) videoSleeveIn(c *ui.Context, t, rec media.Track, boxW, boxH floa
 		} else {
 			over.ContextMenu(func(m *ui.Menu) { s.trackMenu(m, t) })
 			// A double click opens the full-screen player, or closes it (#605).
+			// TODO(mygo 1.0): DoubleClicked() is gone: use .OnPointer and the event's click count
 			if !onPhone && over.DoubleClicked() {
 				s.toggleFullPlayer()
 			}
@@ -571,7 +587,7 @@ func (s *shell) videoSleeveIn(c *ui.Context, t, rec media.Track, boxW, boxH floa
 		// The card's cover has the line sung under it, and only the video
 		// window shows it over the picture (#685).
 		if s.set.MusicVideoLyrics && (!s.isMini() || s.mini.video) {
-			s.videoLyrics(c, t, w, h)
+			s.videoLyrics(t, w, h)
 		}
 		filter := ""
 		if k.fx.phosphor {
@@ -730,18 +746,19 @@ func videoOf(src string) string {
 }
 
 // videoCover is the thumbnail of a music video, filling a frame of w × h.
-func (s *shell) videoCover(c *ui.Context, images []media.Image, w, h float32) {
-	frame := ui.Box(c.Key("sleeve")).Size(w, h).Shrink(0)
+func (s *shell) videoCover(images []media.Image, w, h float32) {
+	frame := ui.Box().Key("sleeve").Style(style.Width(w), style.Height(h), style.NoShrink(true))
 	var b *ui.Bitmap
-	if s.inView(c, frame) {
-		b = s.art.getLarge(c, s.artAt(images, w), s.artPixels(w))
+	if s.inView(frame) {
+		b = s.art.getLarge(s.artAt(images, w), s.artPixels(w))
 	}
 	if b == nil {
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		frame.Background(s.lk.surface3)
 	}
 	frame.Children(func() {
 		if b != nil {
-			ui.Image(c, b).Size(w, h).Fit(ui.Cover)
+			ui.Image(b).Fit(ui.Cover).Style(style.Width(w), style.Height(h))
 		}
 	})
 }
@@ -998,7 +1015,7 @@ func (s *shell) closeVideo() {
 
 // videoToggle shows or hides the picture of music videos, beside the
 // transport, while a music video plays where its picture can show.
-func (s *shell) videoToggle(c *ui.Context) {
+func (s *shell) videoToggle() {
 	if l, ok := s.songVideo(); ok {
 		// A song's music video: the switch between its cover and its
 		// picture is the song's own, and kept (#686).
@@ -1006,9 +1023,9 @@ func (s *shell) videoToggle(c *ui.Context) {
 		if !l.value.Hidden {
 			label = locales.VideoShowCover()
 		}
-		if s.iconButton(c, "now-video", "video", label, !l.value.Hidden, 18).Clicked() {
+		s.iconButton("now-video", "video", label, !l.value.Hidden, 18).OnClick(func() {
 			s.hideSongVideo(l, !l.value.Hidden)
-		}
+		})
 		return
 	}
 	if !hasPicture(s.st) || s.videoProblem() != "" {
@@ -1018,9 +1035,9 @@ func (s *shell) videoToggle(c *ui.Context) {
 	if s.set.MusicVideos {
 		label = locales.VideoShowCover()
 	}
-	if s.iconButton(c, "now-video", "video", label, s.set.MusicVideos, 18).Clicked() {
+	s.iconButton("now-video", "video", label, s.set.MusicVideos, 18).OnClick(func() {
 		s.toggleVideos()
-	}
+	})
 }
 
 // hideSongVideo shows the cover of the song that plays, or its picture,
@@ -1041,18 +1058,20 @@ func (s *shell) toggleVideos() {
 // it shows (#602): Larger view, on the now playing page alone, where
 // larger tells; the quality menu, while the video comes in more than one
 // height; and Lyrics on the video.
-func (s *shell) videoViewButtons(c *ui.Context, larger bool) {
+func (s *shell) videoViewButtons(larger bool) {
 	if _, ok := s.videoTrack(); !ok {
 		return
 	}
-	if larger && s.iconButton(c, "now-video-larger", "widen", locales.VideoLargerView(), s.set.MusicVideoLarger, 18).Clicked() {
+	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+	if larger && s.iconButton("now-video-larger", "widen", locales.VideoLargerView(), s.set.MusicVideoLarger, 18).Clicked() {
 		s.toggleLargerVideo()
 	}
-	s.videoQualityButton(c)
-	if s.iconButton(c, "now-video-lyrics", "captions", locales.VideoLyricsOnVideo(), s.set.MusicVideoLyrics, 18).Clicked() {
+	s.videoQualityButton()
+	// TODO(mygo 1.0): this handler changes s.set.MusicVideoLyrics, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+	s.iconButton("now-video-lyrics", "captions", locales.VideoLyricsOnVideo(), s.set.MusicVideoLyrics, 18).OnClick(func() {
 		s.set.MusicVideoLyrics = !s.set.MusicVideoLyrics
 		s.save()
-	}
+	})
 }
 
 // toggleLargerVideo widens the picture of music videos to the now playing
@@ -1066,22 +1085,22 @@ func (s *shell) toggleLargerVideo() {
 // shows: Auto, which names the height it plays, and each height the video
 // comes in, in a codec the page plays. It hides while the video comes in
 // one height, or data saver plays its smallest.
-func (s *shell) videoQualityButton(c *ui.Context) {
+func (s *shell) videoQualityButton() {
 	src := s.video.pictured
 	if src == nil || src.Saver || len(src.Heights) < 2 {
 		return
 	}
 	chosen := s.set.MusicVideoQuality
 	label := locales.VideoQualityOf(heightLabel(src.Lines))
-	b := s.iconButton(c, "now-video-quality", "quality", label, chosen > 0, 18)
+	b := s.iconButton("now-video-quality", "quality", label, chosen > 0, 18)
 	b.Menu(func(m *ui.Menu) {
-		if m.Item(locales.VideoQualityAutoAt(heightLabel(src.Lines))).Radio(chosen == 0).Chosen() {
+		m.Item(locales.VideoQualityAutoAt(heightLabel(src.Lines))).Radio(chosen == 0).OnClick(func() {
 			s.setVideoQuality(0)
-		}
+		})
 		for _, n := range src.Heights {
-			if m.Item(heightLabel(n)).Radio(chosen == n).Chosen() {
+			m.Item(heightLabel(n)).Radio(chosen == n).OnClick(func() {
 				s.setVideoQuality(n)
-			}
+			})
 		}
 	})
 }

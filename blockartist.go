@@ -55,9 +55,9 @@ func (s *shell) blockItem(m *ui.Menu, a media.Artist) {
 	if blocked {
 		label = locales.BlockUnblock()
 	}
-	if m.Item(label).Chosen() {
+	m.Item(label).OnClick(func() {
 		s.setArtistBlocked(a, !blocked)
-	}
+	})
 }
 
 // blockArtistMenu is the Block artist submenu of a track's menu, beside
@@ -91,9 +91,9 @@ func (s *shell) blockArtistMenu(m *ui.Menu, t media.Track) {
 			if blocked {
 				name = locales.BlockUnblockNamed(r.Name)
 			}
-			if m.Item(name).Chosen() {
+			m.Item(name).OnClick(func() {
 				s.setArtistBlocked(media.Artist{ID: r.ID, Source: t.Source, Name: r.Name}, !blocked)
-			}
+			})
 		}
 	})
 }
@@ -141,18 +141,18 @@ func (s *shell) setArtistBlocked(a media.Artist, on bool) {
 // blockedArtistsRow lists the artists the user blocked, the last blocked
 // first, in Settings › Playback › Sound, under Skip songs you dislike: each
 // with its service and an Unblock button.
-func (s *shell) blockedArtistsRow(c *ui.Context) {
+func (s *shell) blockedArtistsRow() {
 	blocked := s.svc.Collection.BlockedArtists()
 	desc := locales.BlockedDesc()
 	if len(blocked) == 0 {
 		desc = locales.BlockedDescNone()
 	}
-	s.row(c, locales.BlockedTitle(), desc, func() {}, "block", "mute", "ban", "hide")
+	s.row(locales.BlockedTitle(), desc, func() {}, "block", "mute", "ban", "hide")
 	for _, a := range blocked {
-		s.row(c, a.Name, sourceName(a.Source), func() {
-			if s.button(c, "unblock-"+a.ID+"-"+a.Name, locales.BlockedUnblock(), false).Label(locales.BlockedUnblockLabel(a.Name)).Clicked() {
+		s.row(a.Name, sourceName(a.Source), func() {
+			s.button("unblock-"+a.ID+"-"+a.Name, locales.BlockedUnblock(), false).Label(locales.BlockedUnblockLabel(a.Name)).OnClick(func() {
 				s.setArtistBlocked(media.Artist{ID: a.ID, Source: a.Source, Name: a.Name}, false)
-			}
+			})
 		}, "blocked", "block", "unblock")
 	}
 }

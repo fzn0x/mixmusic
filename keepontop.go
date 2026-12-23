@@ -5,7 +5,6 @@ import (
 	"runtime"
 
 	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -39,12 +38,14 @@ func waylandSession(goos string, env func(string) string) bool {
 var canKeepOnTop = func() bool { return !waylandSession(runtime.GOOS, os.Getenv) }
 
 // keepOnTopRow turns keeping the main window on top on and off.
-func (s *shell) keepOnTopRow(c *ui.Context) {
+func (s *shell) keepOnTopRow() {
 	if !canKeepOnTop() {
 		return
 	}
-	s.row(c, keepOnTopTitle(), keepOnTopDescription(), func() {
-		if s.switchOf(c.Key("keep-on-top"), &s.set.KeepOnTop).Label(keepOnTopTitle()).Changed() {
+	s.row(keepOnTopTitle(), keepOnTopDescription(), func() {
+		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.switchOf(&s.set.KeepOnTop).Label(keepOnTopTitle()).Changed() {
 			s.save()
 		}
 	}, "always on top float pin above other windows")

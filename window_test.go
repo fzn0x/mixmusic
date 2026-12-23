@@ -255,19 +255,23 @@ func TestResizeEdges(t *testing.T) {
 	}
 
 	// The panel's edge widens it as it moves toward the sidebar.
-	if got := s.panelWidth(nil); got != 340 {
+	// TODO(mygo 1.0): panelWidth reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
+	if got := s.panelWidth(); got != 340 {
 		t.Fatalf("the panel is %v wide", got)
 	}
 	dragEdge(t, s, tt, panel, -60)
-	if got := s.panelWidth(nil); got != 400 || s.svc.Preferences.Get().PanelWidth != 400 {
+	// TODO(mygo 1.0): panelWidth reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
+	if got := s.panelWidth(); got != 400 || s.svc.Preferences.Get().PanelWidth != 400 {
 		t.Errorf("dragged 60 wider, the panel is %v wide and settings.json keeps %d", got, s.svc.Preferences.Get().PanelWidth)
 	}
 	dragEdge(t, s, tt, panel, -900)
-	if got := s.panelWidth(nil); got != settings.MaxPanelWidth {
+	// TODO(mygo 1.0): panelWidth reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
+	if got := s.panelWidth(); got != settings.MaxPanelWidth {
 		t.Errorf("dragged past the limit, the panel is %v wide", got)
 	}
 	dragEdge(t, s, tt, panel, 900)
-	if got := s.panelWidth(nil); got != settings.MinPanelWidth {
+	// TODO(mygo 1.0): panelWidth reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
+	if got := s.panelWidth(); got != settings.MinPanelWidth {
 		t.Errorf("dragged back past the limit, the panel is %v wide", got)
 	}
 
@@ -278,8 +282,10 @@ func TestResizeEdges(t *testing.T) {
 		s.drain()
 		tt.Frame()
 	}
-	if st := s.svc.Preferences.Get(); st.SidebarWidth != 0 || st.PanelWidth != 0 || s.railWidth() != s.lk.rail || s.panelWidth(nil) != 340 {
-		t.Errorf("a double click left the sidebar at %v (%d) and the panel at %v (%d)", s.railWidth(), st.SidebarWidth, s.panelWidth(nil), st.PanelWidth)
+	// TODO(mygo 1.0): panelWidth reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
+	if st := s.svc.Preferences.Get(); st.SidebarWidth != 0 || st.PanelWidth != 0 || s.railWidth() != s.lk.rail || s.panelWidth() != 340 {
+		// TODO(mygo 1.0): panelWidth reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
+		t.Errorf("a double click left the sidebar at %v (%d) and the panel at %v (%d)", s.railWidth(), st.SidebarWidth, s.panelWidth(), st.PanelWidth)
 	}
 }
 
@@ -292,7 +298,8 @@ func TestResizeEdgesSwapped(t *testing.T) {
 		t.Errorf("the sidebar at the end, dragged 30 toward the main pane, is %v wide, want %v", got, want)
 	}
 	dragEdge(t, s, tt, locales.ArrangeResizePanel(), 50)
-	if got := s.panelWidth(nil); got != 390 {
+	// TODO(mygo 1.0): panelWidth reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
+	if got := s.panelWidth(); got != 390 {
 		t.Errorf("the panel at the start, dragged 50 toward the main pane, is %v wide", got)
 	}
 }
@@ -337,11 +344,13 @@ func TestResizeEdgesKeys(t *testing.T) {
 	click(t, s, tt, panel)
 	// Toward the main pane is left, for a panel at the end.
 	press(ui.KeyLeft)
-	if got := s.panelWidth(nil); got != 356 {
+	// TODO(mygo 1.0): panelWidth reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
+	if got := s.panelWidth(); got != 356 {
 		t.Errorf("Left: the panel is %v wide", got)
 	}
 	press(ui.KeyEnd)
-	if got := s.panelWidth(nil); got != settings.MaxPanelWidth {
+	// TODO(mygo 1.0): panelWidth reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
+	if got := s.panelWidth(); got != settings.MaxPanelWidth {
 		t.Errorf("End: the panel is %v wide", got)
 	}
 }
@@ -355,9 +364,9 @@ func TestWidthsGiveWay(t *testing.T) {
 	})
 	pane := func(w int) float32 {
 		var got float32
-		tt = ui.NewTester(func(c *ui.Context) {
-			s.view(c)
-			got = s.paneWidth(c)
+		tt = ui.NewTester(func() {
+			s.view()
+			got = s.paneWidth()
 		}, w, 900)
 		tt.Frame()
 		return got
@@ -372,7 +381,8 @@ func TestWidthsGiveWay(t *testing.T) {
 	}
 	// Under 1100 the panel is 300 at most, and the sidebar folds.
 	pane(1000)
-	if got := s.panelWidth(nil); got != 300 {
+	// TODO(mygo 1.0): panelWidth reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
+	if got := s.panelWidth(); got != 300 {
 		t.Errorf("in a window 1000 wide, the panel is %v wide", got)
 	}
 	if got := s.railWidth(); got != foldedRail {

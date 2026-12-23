@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/addons"
@@ -32,9 +33,9 @@ func layoutChoices() []choice {
 func init() { addSettings("appearance", 10, (*shell).layoutSettings) }
 
 // layoutSettings choose the layout design.
-func (s *shell) layoutSettings(c *ui.Context) {
+func (s *shell) layoutSettings() {
 	k := &s.lk
-	s.group(c, locales.AppearanceLayoutTitle(), func() {
+	s.group(locales.AppearanceLayoutTitle(), func() {
 		layout := slices.Index(settings.Layouts, s.set.Layout)
 		options := layoutChoices()
 		if k.headings == headingsLight {
@@ -46,7 +47,7 @@ func (s *shell) layoutSettings(c *ui.Context) {
 			}
 			s.lowLayoutChoices = options
 		}
-		if s.choices(c, "layout", locales.AppearanceLayoutTitle(), &layout, options) {
+		if s.choices("layout", locales.AppearanceLayoutTitle(), &layout, options) {
 			s.set.Layout = settings.Layouts[layout]
 			s.save()
 		}
@@ -56,13 +57,13 @@ func (s *shell) layoutSettings(c *ui.Context) {
 func init() { addSettings("appearance", 20, (*shell).themeSettings) }
 
 // themeSettings choose the theme, or one for each mode of the computer.
-func (s *shell) themeSettings(c *ui.Context) {
+func (s *shell) themeSettings() {
 	k := &s.lk
-	s.groupWith(c, locales.AppearanceThemeTitle(), func() {
-		if s.link(c, "more-themes", locales.AppearanceGetMoreThemes()) {
+	s.groupWith(locales.AppearanceThemeTitle(), func() {
+		if s.link("more-themes", locales.AppearanceGetMoreThemes()) {
 			s.navigate("/marketplace/themes")
 		}
-		if opensFolders() && s.link(c, "themes-folder", locales.AppearanceOpenThemesFolder()) {
+		if opensFolders() && s.link("themes-folder", locales.AppearanceOpenThemesFolder()) {
 			s.openFolder(addons.KindTheme)
 		}
 	}, func() {
@@ -71,17 +72,19 @@ func (s *shell) themeSettings(c *ui.Context) {
 			follow = locales.AppearanceFollowComputerOneModeDescription()
 		}
 		followLabel := deviceWords(locales.AppearanceFollowComputer, locales.AppearanceFollowDevice)
-		s.row(c, followLabel, follow, func() {
-			if s.switchOf(c.Key("follow"), &s.set.FollowSystem).Label(followLabel).Changed() {
+		s.row(followLabel, follow, func() {
+			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if s.switchOf(&s.set.FollowSystem).Label(followLabel).Changed() {
 				s.save()
 			}
 		})
 		if s.set.FollowSystem {
-			s.row(c, locales.AppearanceInLightMode(), "", func() { s.themeSelect(c, "light-theme", locales.AppearanceThemeInLightMode(), &s.set.LightTheme) })
-			s.row(c, locales.AppearanceInDarkMode(), "", func() { s.themeSelect(c, "dark-theme", locales.AppearanceThemeInDarkMode(), &s.set.DarkTheme) })
+			s.row(locales.AppearanceInLightMode(), "", func() { s.themeSelect("light-theme", locales.AppearanceThemeInLightMode(), &s.set.LightTheme) })
+			s.row(locales.AppearanceInDarkMode(), "", func() { s.themeSelect("dark-theme", locales.AppearanceThemeInDarkMode(), &s.set.DarkTheme) })
 		}
 		if !s.wornColors().Empty() {
-			s.hint(c, locales.AppearanceColourFileSetsColours())
+			s.hint(locales.AppearanceColourFileSetsColours())
 		}
 		// The search finds a theme's card by the theme's name, who made it,
 		// and whether it is light or dark.
@@ -94,17 +97,18 @@ func (s *shell) themeSettings(c *ui.Context) {
 				}
 			}
 		}
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if len(cards) > 0 {
-			s.show(c, func() {
-				ui.Row(c).Wrap().Gap(10).Padding(14, 0).Children(func() {
+			s.show(func() {
+				ui.Row().Style(style.Wrap(true), style.Gap(10), style.Padding(14, 0)).Children(func() {
 					active := s.set.ActiveTheme(k.systemDark)
 					for _, t := range cards {
-						s.themeCard(c, t, active == t.ID)
+						s.themeCard(t, active == t.ID)
 					}
 				})
 			})
 		}
-		s.problems(c, addons.KindTheme)
+		s.problems(addons.KindTheme)
 	})
 }
 
@@ -112,11 +116,11 @@ func init() { addSettings("appearance", 30, (*shell).themeOptionSettings) }
 
 // themeOptionSettings show the options of the built-in themes, whose
 // effects the native interface draws itself.
-func (s *shell) themeOptionSettings(c *ui.Context) {
+func (s *shell) themeOptionSettings() {
 	if th, ok := s.activeTheme(); ok && th.Builtin && len(th.Options) > 0 {
-		s.group(c, locales.AppearanceThemeOptions(th.Name), func() {
+		s.group(locales.AppearanceThemeOptions(th.Name), func() {
 			for _, o := range th.Options {
-				s.themeOption(c, th, o)
+				s.themeOption(th, o)
 			}
 		})
 	}
@@ -129,33 +133,38 @@ const colorTypeRows = "appearance › Colour and type"
 func init() { addSettings("appearance", 40, (*shell).colorTypeSettings) }
 
 // colorTypeSettings show the rows of colour and type.
-func (s *shell) colorTypeSettings(c *ui.Context) {
-	s.group(c, locales.AppearanceColourAndType(), func() { s.settingsOf(c, colorTypeRows) })
+func (s *shell) colorTypeSettings() {
+	s.group(locales.AppearanceColourAndType(), func() { s.settingsOf(colorTypeRows) })
 }
 
 func init() { addSettings(colorTypeRows, 20, (*shell).accentRows) }
 
 // accentRows choose where the accent colour comes from.
-func (s *shell) accentRows(c *ui.Context) {
+func (s *shell) accentRows() {
 	artwork, accent := locales.AppearanceArtworkAccent(), locales.AppearanceAccentFallback()
 	if s.colorsFromFile() {
 		artwork = locales.AppearanceArtworkAccentOverFile()
 		accent = locales.AppearanceAccentFallbackOverFile()
 	}
-	s.row(c, locales.AppearanceFollowArtwork(), artwork, func() {
-		if s.switchOf(c.Key("dynamic-accent"), &s.set.DynamicAccent).Label(locales.AppearanceFollowArtwork()).Changed() {
+	s.row(locales.AppearanceFollowArtwork(), artwork, func() {
+		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.switchOf(&s.set.DynamicAccent).Label(locales.AppearanceFollowArtwork()).Changed() {
 			s.save()
 		}
 	})
-	s.row(c, locales.AppearanceAccentColour(), accent, func() { s.accentControl(c) })
+	s.row(locales.AppearanceAccentColour(), accent, func() { s.accentControl() })
 }
 
 func init() { addSettings(colorTypeRows, 40, (*shell).textSizeRow) }
 
 // textSizeRow scales the text.
-func (s *shell) textSizeRow(c *ui.Context) {
-	s.row(c, locales.AppearanceTextSize(), fmt.Sprintf("%d%%", int(s.set.FontScale*100+0.5)), func() {
-		if ui.StepSlider(c.Key("font-scale"), &s.set.FontScale, 0.85, 1.3, 0.05).Width(200).Label(locales.AppearanceTextSize()).Changed() {
+func (s *shell) textSizeRow() {
+	s.row(locales.AppearanceTextSize(), fmt.Sprintf("%d%%", int(s.set.FontScale*100+0.5)), func() {
+		// TODO(mygo 1.0): ui.StepSlider takes a signal in 1.0, not a pointer: keep s.set.FontScale in a *ui.Signal and pass it
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if ui.StepSlider(&s.set.FontScale, 0.85, 1.3, 0.05).Key("font-scale").Style(style.Width(200)).Label(locales.AppearanceTextSize()).Changed() {
 			s.save()
 		}
 	}, "font")
@@ -164,13 +173,13 @@ func (s *shell) textSizeRow(c *ui.Context) {
 func init() { addSettings(colorTypeRows, 50, (*shell).densityRow) }
 
 // densityRow chooses how much room the interface gives each element.
-func (s *shell) densityRow(c *ui.Context) {
-	s.row(c, locales.AppearanceDensity(), locales.AppearanceDensityDescription(), func() {
+func (s *shell) densityRow() {
+	s.row(locales.AppearanceDensity(), locales.AppearanceDensityDescription(), func() {
 		compact := 0
 		if s.set.Density == settings.DensityCompact {
 			compact = 1
 		}
-		if s.segmented(c, "density", locales.AppearanceDensity(), &compact, locales.AppearanceDensityComfortable(), locales.AppearanceDensityCompact()) {
+		if s.segmented("density", locales.AppearanceDensity(), &compact, locales.AppearanceDensityComfortable(), locales.AppearanceDensityCompact()) {
 			s.set.Density = settings.DensityComfortable
 			if compact == 1 {
 				s.set.Density = settings.DensityCompact
@@ -184,12 +193,14 @@ func init() { addSettings(colorTypeRows, 60, (*shell).sidebarRow) }
 
 // sidebarRow shows the sidebar as icons only. A phone's window, which
 // has no sidebar (hasSidebar), leaves the row out.
-func (s *shell) sidebarRow(c *ui.Context) {
+func (s *shell) sidebarRow() {
 	if !s.hasSidebar() {
 		return
 	}
-	s.row(c, locales.AppearanceIconsOnlySidebar(), locales.AppearanceIconsOnlySidebarDescription(), func() {
-		if s.switchOf(c.Key("collapsed"), &s.set.SidebarCollapsed).Label(locales.AppearanceIconsOnlySidebar()).Changed() {
+	s.row(locales.AppearanceIconsOnlySidebar(), locales.AppearanceIconsOnlySidebarDescription(), func() {
+		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.switchOf(&s.set.SidebarCollapsed).Label(locales.AppearanceIconsOnlySidebar()).Changed() {
 			s.save()
 		}
 	}, "collapse")
@@ -211,7 +222,7 @@ func (s *shell) chooseTheme(id string) {
 
 // themeSelect chooses the theme of a mode of the computer, among the
 // themes, the light ones first.
-func (s *shell) themeSelect(c *ui.Context, key, label string, id *string) {
+func (s *shell) themeSelect(key, label string, id *string) {
 	themes := slices.Clone(s.inv.Themes)
 	rank := func(t addons.Theme) int {
 		if t.Scheme == "light" {
@@ -233,7 +244,9 @@ func (s *shell) themeSelect(c *ui.Context, key, label string, id *string) {
 			chosen = labels[i]
 		}
 	}
-	if s.selectOf(c.Key(key), &chosen, labels).Width(220).Label(label).Changed() {
+	// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
+	// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+	if s.selectOf(&chosen, labels).Style(style.Width(220)).Label(label).Changed() {
 		if i := slices.Index(labels, chosen); i >= 0 {
 			*id = themes[i].ID
 			s.save()
@@ -243,29 +256,40 @@ func (s *shell) themeSelect(c *ui.Context, key, label string, id *string) {
 
 // themeCard shows a theme in its own ground and ink, with its four tiles;
 // the current one wears an accent outline.
-func (s *shell) themeCard(c *ui.Context, t addons.Theme, current bool) {
+func (s *shell) themeCard(t addons.Theme, current bool) {
 	k := &s.lk
 	id, name := t.ID, t.Name
 	tk := s.cardLook(id)
-	card := s.buttonBase(c.Key("theme-"+id)).Width(200).Height(124).Column().AlignItems(ui.Start).Justify(ui.SpaceBetween).
-		Padding(14).Background(tk.bg).Border(1, tk.border).Label(name).Cursor(ui.CursorPointer)
+	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+	// TODO(mygo 1.0): .Background(tk.bg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Border(tk.border) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.BorderWidth(func() … {…}), s.BorderColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	card := s.buttonBase().Style(style.Width(200), style.Height(124), style.Direction(style.Vertical), style.Align(style.Start), style.Justify(style.SpaceBetween), style.Padding(14), style.Background(tk.bg), style.BorderWidth(1), style.BorderColor(tk.border), style.Cursor(style.CursorPointer)).Label(name)
 	if k.cards {
+		// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
 		card.Radius(k.radiusSm)
 	}
 	if current {
+		// TODO(mygo 1.0): .Border is an attribute now: put s.BorderWidth(…), s.BorderColor(…) in the element's Style, given a signal or a function of the state
 		card.Border(3, k.accent)
 	}
-	if card.Clicked() {
+	card.OnClick(func() {
 		s.chooseTheme(id)
-	}
+	})
 	card.Children(func() {
-		ui.Text(c, name).FontSize(k.size(1.5)).FontWeight(tk.titleWeight()).Font(tk.display).TextColor(tk.text).SingleLine()
-		ui.Row(c).Gap(4).Children(func() {
+		// TODO(mygo 1.0): .FontSize(k.size(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .FontWeight(tk.titleWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Font(tk.display) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Font(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(tk.text) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(name).Style(style.FontSize(k.size(1.5)), style.FontWeight(style.Weight(tk.titleWeight())), style.Font(tk.display), style.TextColor(tk.text), style.SingleLine(true))
+		ui.Row().Style(style.Gap(4)).Children(func() {
 			for i := range 4 {
-				ui.Box(c).Size(22, 22).Background(tk.tile(i))
+				// TODO(mygo 1.0): .Background(tk.tile(i)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Box().Style(style.Width(22), style.Height(22), style.Background(tk.tile(i)))
 			}
 		})
-		ui.Text(c, themeBy(t)).FontSize(k.captionSize()).TextColor(tk.muted).SingleLine()
+		// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(tk.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(themeBy(t)).Style(style.FontSize(k.captionSize()), style.TextColor(tk.muted), style.SingleLine(true))
 	})
 }
 
@@ -298,13 +322,13 @@ func (s *shell) cardLook(id string) *look {
 }
 
 // accentControl chooses the accent colour.
-func (s *shell) accentControl(c *ui.Context) {
-	s.colorControl(c, "accent", locales.AppearanceAccentColour(), s.chosenAccent(), func(hex string) { s.set.Accent = hex })
+func (s *shell) accentControl() {
+	s.colorControl("accent", locales.AppearanceAccentColour(), s.chosenAccent(), func(hex string) { s.set.Accent = hex })
 	whose := locales.AppearanceUseTheme()
 	if !s.wornColors().Empty() {
 		whose = locales.AppearanceUseFile()
 	}
-	if s.set.Accent != "" && s.link(c, "accent-theme", whose) {
+	if s.set.Accent != "" && s.link("accent-theme", whose) {
 		s.set.Accent = ""
 		s.wells["accent"].edits = 0
 		s.save()
@@ -318,7 +342,7 @@ var colorSaveAfter = 500 * time.Millisecond
 // colorWell is a colour well's colour, and how many of the user's changes
 // to it wait to be saved.
 type colorWell struct {
-	color ui.Color
+	color style.Color
 	edits int
 }
 
@@ -326,7 +350,7 @@ type colorWell struct {
 // the user changes it, and set puts in the settings. The look follows the
 // colour as it changes; the settings keep it once the user stops a moment,
 // rather than at every step of a drag.
-func (s *shell) colorControl(c *ui.Context, key, label string, current ui.Color, set func(hex string)) {
+func (s *shell) colorControl(key, label string, current style.Color, set func(hex string)) {
 	w := s.wells[key]
 	if w == nil {
 		w = &colorWell{}
@@ -335,7 +359,9 @@ func (s *shell) colorControl(c *ui.Context, key, label string, current ui.Color,
 	if w.edits == 0 {
 		w.color = current
 	}
-	if !s.colorWellOf(c.Key(key), &w.color).Label(label).Changed() {
+	// TODO(mygo 1.0): colorWellOf no longer takes a context: give the key to the element it makes with .Key
+	// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+	if !s.colorWellOf(&w.color).Label(label).Changed() {
 		return
 	}
 	set(hexColor(w.color))
@@ -379,7 +405,7 @@ func (s *shell) activeTheme() (addons.Theme, bool) {
 }
 
 // themeOption is the control of an option of a theme.
-func (s *shell) themeOption(c *ui.Context, th addons.Theme, o addons.Option) {
+func (s *shell) themeOption(th addons.Theme, o addons.Option) {
 	value := optionValue(th, s.set.ThemeOptions[th.ID], o.ID)
 	set := func(v string) {
 		s.setThemeOption(th.ID, o.ID, v)
@@ -391,11 +417,13 @@ func (s *shell) themeOption(c *ui.Context, th addons.Theme, o addons.Option) {
 	if o.Type == addons.OptionRange {
 		desc = value + o.Unit
 	}
-	s.row(c, label, desc, func() {
+	s.row(label, desc, func() {
 		switch o.Type {
 		case addons.OptionToggle:
 			on := value == "true"
-			if s.switchOf(c.Key(key), &on).Label(label).Changed() {
+			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if s.switchOf(&on).Label(label).Changed() {
 				set(strconv.FormatBool(on))
 			}
 		case addons.OptionSelect:
@@ -407,7 +435,9 @@ func (s *shell) themeOption(c *ui.Context, th addons.Theme, o addons.Option) {
 					chosen = labels[i]
 				}
 			}
-			if s.selectOf(c.Key(key), &chosen, labels).Width(200).Label(label).Changed() {
+			// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if s.selectOf(&chosen, labels).Style(style.Width(200)).Label(label).Changed() {
 				if i := slices.Index(labels, chosen); i >= 0 {
 					set(o.Choices[i].Value)
 				}
@@ -421,7 +451,10 @@ func (s *shell) themeOption(c *ui.Context, th addons.Theme, o addons.Option) {
 			if step <= 0 {
 				step = 1
 			}
-			if ui.StepSlider(c.Key(key), &v, o.Min, top, step).Width(200).Label(label).Changed() {
+			// TODO(mygo 1.0): ui.StepSlider takes a signal in 1.0, not a pointer: keep v in a *ui.Signal and pass it
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+			if ui.StepSlider(&v, o.Min, top, step).Key(key).Style(style.Width(200)).Label(label).Changed() {
 				set(strconv.FormatFloat(v, 'f', -1, 64))
 			}
 		case addons.OptionColor:
@@ -429,7 +462,7 @@ func (s *shell) themeOption(c *ui.Context, th addons.Theme, o addons.Option) {
 			if !ok {
 				current, _ = parseColor(o.Default)
 			}
-			s.colorControl(c, key, label, col(current), func(hex string) { s.setThemeOption(th.ID, o.ID, hex) })
+			s.colorControl(key, label, col(current), func(hex string) { s.setThemeOption(th.ID, o.ID, hex) })
 		}
 	})
 }
@@ -452,7 +485,7 @@ func (s *shell) setThemeOption(theme, id, value string) {
 
 // chosenAccent is the accent the user chose, or the active theme's, or
 // the colour file's.
-func (s *shell) chosenAccent() ui.Color {
+func (s *shell) chosenAccent() style.Color {
 	if a, ok := parseColor(s.set.Accent); ok && s.set.Accent != "" {
 		return col(a)
 	}

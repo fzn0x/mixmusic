@@ -40,21 +40,29 @@ type rowMoves struct {
 // shows where it goes: above, from below it, and below, from above.
 // lead, the row's play button, takes the focus once the keys moved the
 // track there, so that they move it on.
-func (s *shell) movable(c *ui.Context, row, lead ui.Element, key string, i, n int, move func(from, to int)) {
+func (s *shell) movable(row, lead ui.Element, key string, i, n int, move func(from, to int)) {
 	// With Shift held at the press the row slides instead (rowswipe.go).
-	if dragsRow(c, row) {
+	if dragsRow(row) {
 		row.Drag(rowDrag{key, i})
 	}
+	// TODO(mygo 1.0): Dragging() is gone: use .OnDragging(func(bool) { … })
 	if row.Dragging() {
-		row.Opacity(0.4)
+		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+		row.Style(ui.LiveOpacity(0.4))
 	}
+	// TODO(mygo 1.0): ui.DragOver is gone: use el.OnDragOver(func(v T, over bool) { … })
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if d, over := ui.DragOver[rowDrag](row); over && d.list == key && d.index != i {
 		if d.index > i {
+			// TODO(mygo 1.0): .InsetShadow is an attribute now: put s.Shadow(s.BoxShadow{X, Y, Blur, Spread, Color, Inset: true}) in the element's Style, given a signal or a function of the state; an element's shadows, outer and inset, are one s.Shadow(first, more…), in their order
 			row.InsetShadow(0, 2, 0, 0, s.lk.accent)
 		} else {
+			// TODO(mygo 1.0): .InsetShadow is an attribute now: put s.Shadow(s.BoxShadow{X, Y, Blur, Spread, Color, Inset: true}) in the element's Style, given a signal or a function of the state; an element's shadows, outer and inset, are one s.Shadow(first, more…), in their order
 			row.InsetShadow(0, -2, 0, 0, s.lk.accent)
 		}
 	}
+	// TODO(mygo 1.0): ui.Drop is gone: use el.OnDrop(func(v T, at ui.Point) { … })
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if d, ok := ui.Drop[rowDrag](row); ok && d.list == key && d.index != i {
 		move(d.index, i)
 	}
@@ -68,6 +76,8 @@ func (s *shell) movable(c *ui.Context, row, lead ui.Element, key string, i, n in
 	row.OnShortcut(ui.Alt, ui.KeyDown, func() { step(i + 1) })
 	if s.moves.focus && s.moves.list == key && s.moves.index == i {
 		s.moves.focus = false
+		// TODO(mygo 1.0): .ScrollIntoView takes ui.ScrollIntoViewOptions{Align: …} in 1.0 (zero: as little as shows it) and returns nothing
+		// TODO(mygo 1.0): .Focus() gives the focus once and returns nothing in 1.0 (called every frame, it kept it): in a view, .AutoFocus(); from a handler, el.Focus()
 		lead.Focus().ScrollIntoView()
 	}
 }

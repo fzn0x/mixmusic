@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"sync"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -164,45 +165,46 @@ func (s *shell) sweepViews() {
 }
 
 // pluginPage is a page a plugin adds, at path.
-func (s *shell) pluginPage(c *ui.Context, path string) {
+func (s *shell) pluginPage(path string) {
 	page := s.plugins.Page(path)
 	if page == nil {
-		s.lost(c, locales.PluginUILost())
+		s.lost(locales.PluginUILost())
 		return
 	}
-	s.pageScroll(c, func() {
-		s.pageHeader(c, page.Title, nil, nil)
-		s.pluginView(c, "plugin-page", page.View)
+	s.pageScroll(func() {
+		s.pageHeader(page.Title, nil, nil)
+		s.pluginView("plugin-page", page.View)
 	})
 }
 
 // pluginWidgets are the widgets plugins add to the now playing page.
-func (s *shell) pluginWidgets(c *ui.Context) {
+func (s *shell) pluginWidgets() {
+	// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	for _, w := range s.plugins.Widgets() {
-		ui.Column(c.Key("widget-" + w.ID)).Children(func() {
-			s.sectionTitle(c, w.Title)
-			s.pluginView(c, "widget-"+w.ID, w.View)
+		ui.Column().Key("widget-" + w.ID).Children(func() {
+			s.sectionTitle(w.Title)
+			s.pluginView("widget-"+w.ID, w.View)
 		})
 	}
 }
 
 // pluginView shows a view of a plugin: the elements it set last, in the
 // interface's own styles, which follow the theme.
-func (s *shell) pluginView(c *ui.Context, key string, v *plugins.View) {
+func (s *shell) pluginView(key string, v *plugins.View) {
 	s.showView(v)
 	nodes := v.Nodes()
-	ui.Column(c).Gap(16).AlignItems(ui.Start).Children(func() {
+	ui.Column().Style(style.Gap(16), style.Align(style.Start)).Children(func() {
 		for i, n := range nodes {
-			s.pluginNode(c, key+"-"+count(i), v, n)
+			s.pluginNode(key+"-"+count(i), v, n)
 		}
 	})
 }
 
-func (s *shell) pluginNode(c *ui.Context, key string, v *plugins.View, n plugins.Node) {
+func (s *shell) pluginNode(key string, v *plugins.View, n plugins.Node) {
 	k := &s.lk
 	children := func(nodes []plugins.Node) {
 		for i, child := range nodes {
-			s.pluginNode(c, key+"-"+count(i), v, child)
+			s.pluginNode(key+"-"+count(i), v, child)
 		}
 	}
 	gap := func(fallback float32) float32 {
@@ -213,31 +215,42 @@ func (s *shell) pluginNode(c *ui.Context, key string, v *plugins.View, n plugins
 	}
 	switch n.Kind {
 	case "text":
-		t := ui.Text(c, n.Text).FontSize(k.bodySize()).MaxWidth(720)
+		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		t := ui.Text(n.Text).Style(style.FontSize(k.bodySize()), style.MaxWidth(720))
 		switch n.Size {
 		case "small":
+			// TODO(mygo 1.0): .FontSize is an attribute now: put s.FontSize(…) in the element's Style, given a signal or a function of the state
 			t.FontSize(k.smallSize())
 		case "subtitle":
+			// TODO(mygo 1.0): .FontWeight is an attribute now: put s.FontWeight(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): .FontSize is an attribute now: put s.FontSize(…) in the element's Style, given a signal or a function of the state
 			t.FontSize(k.subtitleSize()).FontWeight(k.leadWeight())
 		case "title":
+			// TODO(mygo 1.0): .Font is an attribute now: put s.Font(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): .FontWeight is an attribute now: put s.FontWeight(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): .FontSize is an attribute now: put s.FontSize(…) in the element's Style, given a signal or a function of the state
 			t.FontSize(k.titleSize()).FontWeight(k.displayWeight()).Font(k.display)
 		}
 		switch n.Tone {
 		case "muted":
+			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			t.TextColor(k.muted)
 		case "accent":
+			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			t.TextColor(k.accent)
 		case "danger":
+			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			t.TextColor(k.danger)
 		}
 	case "heading":
-		ui.Column(c).AlignSelf(ui.Stretch).Children(func() { s.sectionTitle(c, n.Text) })
+		ui.Column().Style(style.AlignSelf(style.Stretch)).Children(func() { s.sectionTitle(n.Text) })
 	case "button":
-		if s.button(c, key, n.Text, n.Primary).Clicked() && n.Handler != 0 {
+		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+		if s.button(key, n.Text, n.Primary).Clicked() && n.Handler != 0 {
 			v.Click(n.Handler)
 		}
 	case "link":
-		if s.link(c, key, n.Text) {
+		if s.link(key, n.Text) {
 			if n.Path != "" {
 				s.open(n.Path)
 			} else if n.Handler != 0 {
@@ -245,38 +258,52 @@ func (s *shell) pluginNode(c *ui.Context, key string, v *plugins.View, n plugins
 			}
 		}
 	case "tiles":
-		ui.Row(c).Wrap().Gap(10).Children(func() { children(n.Children) })
+		ui.Row().Style(style.Wrap(true), style.Gap(10)).Children(func() { children(n.Children) })
 	case "tile":
-		s.pluginTile(c, key, v, n)
+		s.pluginTile(key, v, n)
 	case "row":
-		ui.Row(c).Wrap().Gap(gap(8)).AlignItems(ui.Center).Children(func() { children(n.Children) })
+		// TODO(mygo 1.0): .Gap(gap(8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Wrap(true), style.Gap(gap(8)), style.Align(style.Center)).Children(func() { children(n.Children) })
 	case "column":
-		ui.Column(c).Gap(gap(12)).Children(func() { children(n.Children) })
+		// TODO(mygo 1.0): .Gap(gap(12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(style.Gap(gap(12))).Children(func() { children(n.Children) })
 	case "canvas":
-		s.pluginCanvas(c, key, v, n)
+		s.pluginCanvas(key, v, n)
 	case "image":
 		size := n.Width
 		if size == 0 {
 			size = 160
 		}
-		frame := ui.Box(c.Key(key)).Size(size, size).Shrink(0).Radius(k.radiusSm).Clip().Background(k.surface3)
+		// TODO(mygo 1.0): .Size(size) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Background(k.surface3) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		frame := ui.Box().Key(key).Style(style.Width(size), style.Height(size), style.NoShrink(true), style.Radius(k.radiusSm), style.Overflow(style.Clip), style.Background(k.surface3))
 		if n.Round {
+			// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
 			frame.Radius(size / 2)
 		}
-		if b := s.art.get(c, n.URL, s.artPixels(size)); b != nil {
-			frame.Children(func() { ui.Image(c, b).Size(size, size).Fit(ui.Cover) })
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if b := s.art.get(n.URL, s.artPixels(size)); b != nil {
+			frame.Children(func() {
+				// TODO(mygo 1.0): .Size(size) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Image(b).Fit(ui.Cover).Style(style.Width(size), style.Height(size))
+			})
 		}
 	case "spacer":
-		ui.Box(c).Height(n.Height).Width(1)
+		// TODO(mygo 1.0): .Height(n.Height) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Box().Style(style.Height(n.Height), style.Width(1))
 	case "toggle":
 		// The plugin holds what it shows: a toggle shows the state the
 		// plugin set last, which its onChange sets again.
 		on := n.On
-		ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-			if s.switchOf(c.Key(key), &on).Label(n.Text).Changed() && n.Handler != 0 {
+		ui.Row().Style(style.Gap(12), style.Align(style.Center)).Children(func() {
+			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if s.switchOf(&on).Label(n.Text).Changed() && n.Handler != 0 {
 				v.Toggle(n.Handler, on)
 			}
-			ui.Text(c, n.Text).FontSize(k.bodySize())
+			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(n.Text).Style(style.FontSize(k.bodySize()))
 		})
 	case "input":
 		inputKey := key
@@ -290,11 +317,12 @@ func (s *shell) pluginNode(c *ui.Context, key string, v *plugins.View, n plugins
 			s.pluginInputs[inputKey] = draft
 		}
 		s.seenPluginInputs[inputKey] = true
-		in := ui.TextInput(c.Key(inputKey), draft).Placeholder(n.Text).Width(320).Label(n.Text)
+		in := ui.TextInput(draft).Placeholder(n.Text).Key(inputKey).Style(style.Width(320)).Label(n.Text)
 		if n.Password {
-			keyboard(in, fieldCode).Password()
+			keyboard(in, fieldCode).Password(true)
 		}
-		if in.Submitted() {
+		// TODO(mygo 1.0): this handler changes *draft, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		in.OnSubmit(func() {
 			text := *draft
 			if n.Password {
 				*draft = ""
@@ -302,34 +330,46 @@ func (s *shell) pluginNode(c *ui.Context, key string, v *plugins.View, n plugins
 			if n.Handler != 0 {
 				v.Submit(n.Handler, text)
 			}
-		}
+		})
 	}
 }
 
 // pluginTile is a tile of a plugin: a block of one of the theme's four
 // colours, with a title, which does what the plugin says when clicked.
-func (s *shell) pluginTile(c *ui.Context, key string, v *plugins.View, n plugins.Node) {
+func (s *shell) pluginTile(key string, v *plugins.View, n plugins.Node) {
 	k := &s.lk
 	tone := 0
 	if len(n.Tone) == 1 && n.Tone[0] >= '1' && n.Tone[0] <= '4' {
 		tone = int(n.Tone[0] - '1')
 	}
-	t := s.buttonBase(c.Key(key)).Size(172, 120).Padding(16).Column().AlignItems(ui.Start).Justify(ui.SpaceBetween).
-		Background(k.tile(tone)).Radius(k.radius).Label(n.Text).Cursor(ui.CursorPointer).Clip()
+	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
+	// TODO(mygo 1.0): .Background(k.tile(tone)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Radius(k.radius) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := s.buttonBase().Style(style.Width(172), style.Height(120), style.Padding(16), style.Direction(style.Vertical), style.Align(style.Start), style.Justify(style.SpaceBetween), style.Background(k.tile(tone)), style.Radius(k.radius), style.Cursor(style.CursorPointer), style.Overflow(style.Clip)).Label(n.Text)
+	// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
 	if t.Pressed() {
+		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		t.Scale(0.97, 0.97)
 	}
+	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 	if t.Clicked() && n.Handler != 0 {
 		v.Click(n.Handler)
 	}
 	t.Children(func() {
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if texture, ink := k.fx.texture, k.tileText; texture != "" {
-			ui.Box(c).Absolute().Top(0).Right(0).Bottom(0).Left(0).PassThrough().
+			ui.Box().Style(style.Position(style.Absolute), style.Top(0), style.Right(0), style.Bottom(0), style.Left(0)).PassThrough(true).
 				Draw(func(p *ui.Painter, r ui.Rect) { paintTexture(p, r, texture, ink) })
 		}
-		ui.Text(c, n.Text).FontSize(k.size(1.5)).FontWeight(k.titleWeight()).Font(k.display).TextColor(k.tileText).LineHeight(0.95)
+		// TODO(mygo 1.0): .FontSize(k.size(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .FontWeight(k.titleWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Font(k.display) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Font(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.tileText) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(n.Text).Style(style.FontSize(k.size(1.5)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.TextColor(k.tileText), style.LineHeight(0.95))
 		if n.Caption != "" {
-			ui.Text(c, n.Caption).FontSize(k.smallSize()).TextColor(k.tileText).MaxLines(2)
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.tileText) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(n.Caption).Style(style.FontSize(k.smallSize()), style.TextColor(k.tileText), style.MaxLines(2))
 		}
 	})
 }
@@ -338,10 +378,13 @@ func (s *shell) pluginTile(c *ui.Context, key string, v *plugins.View, n plugins
 // plugin drew last, and asks for another at every frame while it
 // animates, unless the computer asks for less motion, or else when its
 // size changes. On battery it asks for 15 a second at most.
-func (s *shell) pluginCanvas(c *ui.Context, key string, v *plugins.View, n plugins.Node) {
+func (s *shell) pluginCanvas(key string, v *plugins.View, n plugins.Node) {
+	c := ui.Current()
 	cv := v.Canvas(n.Canvas)
-	box := ui.Box(c.Key(key)).Height(n.Height).FillWidth().Label(locales.PluginUIDrawing())
+	// TODO(mygo 1.0): .Height(n.Height) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	box := ui.Box().Key(key).Style(style.Height(n.Height), style.Width(style.Fill)).Label(locales.PluginUIDrawing())
 	if n.Width > 0 {
+		// TODO(mygo 1.0): .MaxWidth is an attribute now: put s.MaxWidth(…) in the element's Style, given a signal or a function of the state
 		box.MaxWidth(n.Width)
 	}
 	animate := n.Animate && !c.Preferences().ReduceMotion

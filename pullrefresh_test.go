@@ -200,6 +200,7 @@ func TestPullMomentum(t *testing.T) {
 	clock := time.Unix(1, 0)
 	ev := func(dy float32, momentum bool) ui.InputEvent {
 		clock = clock.Add(16 * time.Millisecond)
+		// TODO(mygo 1.0): this ui.InputKind is gone: use OnPointer (ui.PointerEvent), OnPointerMove, OnKey (ui.KeyEvent), OnScroll, OnPinch and OnTouch
 		return ui.InputEvent{Kind: ui.InputScroll, DY: dy, Precise: true, Momentum: momentum, Time: clock}
 	}
 	var p pullState
@@ -264,6 +265,7 @@ func TestPullSideways(t *testing.T) {
 	var p pullState
 	for range 5 {
 		clock = clock.Add(50 * time.Millisecond)
+		// TODO(mygo 1.0): this ui.InputKind is gone: use OnPointer (ui.PointerEvent), OnPointerMove, OnKey (ui.KeyEvent), OnScroll, OnPinch and OnTouch
 		if taken, refresh := p.take(ui.InputEvent{Kind: ui.InputScroll, DY: -100, Mods: ui.Shift, Time: clock}, true, false); taken || refresh {
 			t.Fatal("Shift+wheel at the top pulled")
 		}

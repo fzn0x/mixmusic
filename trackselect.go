@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/downloads"
@@ -58,7 +59,7 @@ const (
 // it does once it's clicked.
 type pickAction struct {
 	order int
-	build func(s *shell, c *ui.Context, tracks []media.Track)
+	build func(s *shell, tracks []media.Track)
 }
 
 // pickActions are the bar's buttons, by their orders.
@@ -68,7 +69,7 @@ var pickActions []pickAction
 // init() in its feature's file, at order among the others. Orders go up in
 // tens, so that a new one slots in between; two at the same order stop
 // MixMusic at start-up, so that the tests catch it.
-func addPickAction(order int, build func(*shell, *ui.Context, []media.Track)) {
+func addPickAction(order int, build func(*shell, []media.Track)) {
 	i, taken := slices.BinarySearchFunc(pickActions, order, func(a pickAction, order int) int { return cmp.Compare(a.order, order) })
 	if taken {
 		panic(fmt.Sprintf("two actions of the selected tracks at %d", order))
@@ -161,6 +162,7 @@ func (s *shell) pickList(list ui.Element, key string, tracks []media.Track) {
 		p.seq++
 	}
 	if s.picking(key) {
+		// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
 		list.Padding(0, 0, pickBar+pickGap)
 	}
 }
@@ -170,16 +172,21 @@ func (s *shell) pickList(list ui.Element, key string, tracks []media.Track) {
 // but as the track that plays, which the accent floods.
 func (s *shell) pickRow(row ui.Element, key string, i int, t media.Track, tracks []media.Track, current, swiped bool) {
 	// A press that swiped the row is no click (rowswipe.go).
+	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 	if row.Clicked() && !swiped {
+		// TODO(mygo 1.0): ClickModifiers is gone: in the element's .OnClick, ui.Current().Modifiers() returns the keys its click was made with
 		s.pickClick(key, i, t, tracks, row.ClickModifiers())
 	}
 	if current || !s.picking(key) || !s.picks.ids[t.ID] {
 		return
 	}
 	k := &s.lk
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if row.Hovered() {
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		row.Background(k.accent.Alpha(0.24))
 	} else {
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		row.Background(k.accent.Alpha(0.16))
 	}
 }
@@ -188,15 +195,18 @@ func (s *shell) pickRow(row ui.Element, key string, i int, t media.Track, tracks
 // of key whose frame built tracks, while the list has tracks selected:
 // checked when t is. A click selects t or lets it go, and with Shift
 // selects the rows from the anchor to it.
-func (s *shell) pickBox(c *ui.Context, key string, i int, t media.Track, tracks []media.Track) {
+func (s *shell) pickBox(key string, i int, t media.Track, tracks []media.Track) {
 	if !s.picking(key) {
 		return
 	}
 	p := &s.picks
 	on := p.ids[t.ID]
-	box := s.pointerKeys(ui.CheckboxBase(c.Key(key+"-pick-"+count(i)), &on)).Label(locales.TrackSelectRow(t.Title)).
-		Size(24, 24).Center().Cursor(ui.CursorPointer)
+	// TODO(mygo 1.0): ui.CheckboxBase takes a signal in 1.0, not a pointer: keep on in a *ui.Signal and pass it
+	box := s.pointerKeys(ui.CheckboxBase(&on).Key(key+"-pick-"+count(i))).Label(locales.TrackSelectRow(t.Title)).
+		Style(style.Width(24), style.Height(24), style.Align(style.Center), style.Justify(style.Center), style.Cursor(style.CursorPointer))
+	// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 	if box.Changed() {
+		// TODO(mygo 1.0): ClickModifiers is gone: in the element's .OnClick, ui.Current().Modifiers() returns the keys its click was made with
 		if box.ClickModifiers()&ui.Shift != 0 {
 			s.pickRange(tracks, i)
 		} else {
@@ -204,24 +214,28 @@ func (s *shell) pickBox(c *ui.Context, key string, i int, t media.Track, tracks 
 			p.anchor = t.ID
 		}
 	}
-	s.pickFace(c, box, p.ids[t.ID])
+	s.pickFace(box, p.ids[t.ID])
 }
 
 // pickFace draws the check box box of a row that can be selected: ticked
 // when on, and ringed while the keyboard's focus is on it. Up next's
 // entries have it too (queueselect.go).
-func (s *shell) pickFace(c *ui.Context, box ui.Element, on bool) {
+func (s *shell) pickFace(box ui.Element, on bool) {
 	k := &s.lk
 	box.Children(func() {
-		face := ui.Box(c).Size(18, 18).Radius(4).Center()
+		face := ui.Box().Style(style.Width(18), style.Height(18), style.Radius(4), style.Align(style.Center), style.Justify(style.Center))
 		if on {
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			face.Background(k.accent).Children(func() {
-				ui.Icon(c, icon("check")).FontSize(14).TextColor(k.accentText)
+				// TODO(mygo 1.0): .TextColor(k.accentText) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Icon(icon("check")).Style(style.FontSize(14), style.TextColor(k.accentText))
 			})
 		} else {
+			// TODO(mygo 1.0): .Border is an attribute now: put s.BorderWidth(…), s.BorderColor(…) in the element's Style, given a signal or a function of the state
 			face.Border(2, k.outline)
 		}
 		if box.FocusVisible() {
+			// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(s.BoxShadow{X, Y, Blur, Spread, Color}) in the element's Style, given a signal or a function of the state; an element's shadows, outer and inset, are one s.Shadow(first, more…), in their order
 			face.Shadow(0, 0, 0, 2, k.accent)
 		}
 	})
@@ -232,16 +246,17 @@ func (s *shell) pickFace(c *ui.Context, box ui.Element, on bool) {
 func (s *shell) pickItem(m *ui.Menu, key string, t media.Track) {
 	m.Separator()
 	if s.picking(key) && s.picks.ids[t.ID] {
-		if m.Item(locales.TrackSelectDeselect()).Chosen() {
+		m.Item(locales.TrackSelectDeselect()).OnClick(func() {
 			s.picks.set(t, false)
-		}
+		})
 		return
 	}
-	if m.Item(locales.TrackSelectItem()).Chosen() {
+	// TODO(mygo 1.0): this handler changes s.picks.anchor, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+	m.Item(locales.TrackSelectItem()).OnClick(func() {
 		s.pickIn(key)
 		s.picks.set(t, true)
 		s.picks.anchor = t.ID
-	}
+	})
 }
 
 // inOrder returns the tracks selected in their list's order, those the
@@ -281,7 +296,8 @@ func (s *shell) clearPicks() { s.picks = trackPicks{seq: s.picks.seq + 1} }
 // picksBar is the bar of the tracks selected, above the player bar: how
 // many, Select all while the list shows more, the actions, and a button
 // that lets them go, as Escape does. Another page lets them go too.
-func (s *shell) picksBar(c *ui.Context) {
+func (s *shell) picksBar() {
+	c := ui.Current()
 	p := &s.picks
 	if len(p.ids) == 0 {
 		return
@@ -290,6 +306,9 @@ func (s *shell) picksBar(c *ui.Context) {
 		s.clearPicks()
 		return
 	}
+	// TODO(mygo 1.0):  (left as it is: the if has an init, an else, or leaves the function)
+	// TODO(mygo 1.0): c.Shortcut(mods, key) is gone: use ui.Shortcut(mods, key, func() { … })
+	// TODO(mygo 1.0): c.Shortcut is gone: use ui.Shortcut(mods, key, func() { … })
 	if c.Shortcut(0, ui.KeyEscape) {
 		s.clearPicks()
 		return
@@ -304,7 +323,7 @@ func (s *shell) picksBar(c *ui.Context) {
 	case s.phone.on:
 		foot = s.phone.foot
 	case s.sidePanelShown():
-		panel = s.panelWidth(c)
+		panel = s.panelWidth()
 		if k.floating {
 			panel += floatMargin
 		}
@@ -313,34 +332,36 @@ func (s *shell) picksBar(c *ui.Context) {
 	if s.set.SwapSides {
 		start, end = panel, s.railWidth()
 	}
-	ui.Row(c.Key("picks")).Absolute().Start(start).End(end).Bottom(foot+pickGap).Padding(0, 16).
-		Justify(ui.Center).PassThrough().Children(func() {
-		s.pickBarRow(c, "picks-bar", len(tracks), func() {
-			if p.inShown < len(p.shown) && s.link(c, "picks-all", locales.TrackSelectAll()) {
+	// TODO(mygo 1.0): .Start(start) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.InsetStart(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Bottom(foot + pickGap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Bottom(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Row().Key("picks").Style(style.Position(style.Absolute), style.InsetStart(start), style.InsetEnd(end), style.Bottom(foot+pickGap), style.Padding(0, 16), style.Justify(style.Center)).PassThrough(true).Children(func() {
+		s.pickBarRow("picks-bar", len(tracks), func() {
+			if p.inShown < len(p.shown) && s.link("picks-all", locales.TrackSelectAll()) {
 				for _, t := range p.shown {
 					p.set(t, true)
 				}
 			}
 			for _, a := range pickActions {
-				a.build(s, c, tracks)
+				a.build(s, tracks)
 			}
-			if s.iconButton(c, "picks-clear", "close", locales.TrackSelectClear(), false, 16).Clicked() {
+			s.iconButton("picks-clear", "close", locales.TrackSelectClear(), false, 16).OnClick(func() {
 				s.clearPicks()
-			}
+			})
 		})
 	})
 }
 
 // pickBarRow is the bar of the rows selected, of key: how many, n, then
 // what actions builds. Up next's has it too (queueselect.go).
-func (s *shell) pickBarRow(c *ui.Context, key string, n int, actions func()) {
+func (s *shell) pickBarRow(key string, n int, actions func()) {
 	k := &s.lk
-	bar := ui.Row(c.Key(key)).MinHeight(pickBar).Padding(8).PaddingStart(20).Gap(8).Wrap().AlignItems(ui.Center).
-		Justify(ui.Center).Radius(k.round(pickBar)).Background(k.raised).Border(1, k.border).
-		Shadow(0, 6, 20, -6, ui.RGBA(0, 0, 0, 0.3)).Shrink(1).MinWidth(0).Label(locales.TrackSelectBar())
+	// TODO(mygo 1.0): .Radius(k.round(pickBar)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Background(k.raised) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Border(k.border) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.BorderWidth(func() … {…}), s.BorderColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	bar := ui.Row().Key(key).Style(style.MinHeight(pickBar), style.Padding(8), style.PaddingStart(20), style.Gap(8), style.Wrap(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(k.round(pickBar)), style.Background(k.raised), style.BorderWidth(1), style.BorderColor(k.border), style.Shadow(style.BoxShadow{X: 0, Y: 6, Blur: 20, Spread: -6, Color: style.RGBA(0, 0, 0, 0.3)}), style.Shrink(1), style.MinWidth(0)).Label(locales.TrackSelectBar())
 	bar.Children(func() {
-		ui.Text(c, k.sentence(locales.TrackSelectCount(n))).FontSize(k.bodySize()).FontFeatures("tnum").
-			SingleLine().Shrink(0).MarginEnd(8)
+		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(k.sentence(locales.TrackSelectCount(n))).Style(style.FontSize(k.bodySize()), style.FontFeatures("tnum"), style.SingleLine(true), style.NoShrink(true), style.MarginEnd(8))
 		actions()
 	})
 }
@@ -348,25 +369,25 @@ func (s *shell) pickBarRow(c *ui.Context, key string, n int, actions func()) {
 func init() { addPickAction(10, (*shell).queuePicked) }
 
 // queuePicked is the bar's Add to queue.
-func (s *shell) queuePicked(c *ui.Context, tracks []media.Track) {
-	if s.button(c, "picks-queue", locales.TrackSelectAddQueue(), false).Label(locales.TrackSelectAddQueueLabel()).Clicked() {
+func (s *shell) queuePicked(tracks []media.Track) {
+	s.button("picks-queue", locales.TrackSelectAddQueue(), false).Label(locales.TrackSelectAddQueueLabel()).OnClick(func() {
 		s.addToQueue(tracks, locales.TrackSelectQueued(len(tracks)), locales.QueueButtonPlayingTracks(len(tracks)))
-	}
+	})
 }
 
 func init() { addPickAction(20, (*shell).mixPicked) }
 
 // mixPicked is the bar's Add to mix: a new mix of the tracks, or one of
 // the user's.
-func (s *shell) mixPicked(c *ui.Context, tracks []media.Track) {
-	s.button(c, "picks-mix", locales.TrackSelectAddMix(), false).Label(locales.TrackSelectAddMixLabel()).Menu(func(m *ui.Menu) { s.mixItems(m, tracks) })
+func (s *shell) mixPicked(tracks []media.Track) {
+	s.button("picks-mix", locales.TrackSelectAddMix(), false).Label(locales.TrackSelectAddMixLabel()).Menu(func(m *ui.Menu) { s.mixItems(m, tracks) })
 }
 
 func init() { addPickAction(30, (*shell).downloadPicked) }
 
 // downloadPicked is the bar's Download, while some of the tracks download
 // and aren't downloaded, nor waiting to be.
-func (s *shell) downloadPicked(c *ui.Context, tracks []media.Track) {
+func (s *shell) downloadPicked(tracks []media.Track) {
 	p := &s.picks
 	if v := s.kept.Version(); p.todoAt != p.seq || p.todoKept != v || p.todo == nil {
 		p.todo = slices.DeleteFunc(s.downloadableOf(tracks), func(t media.Track) bool {
@@ -374,7 +395,8 @@ func (s *shell) downloadPicked(c *ui.Context, tracks []media.Track) {
 		})
 		p.todoAt, p.todoKept = p.seq, v
 	}
-	if len(p.todo) > 0 && s.button(c, "picks-download", locales.TrackSelectDownload(), false).Label(locales.TrackSelectDownloadLabel()).Clicked() {
+	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+	if len(p.todo) > 0 && s.button("picks-download", locales.TrackSelectDownload(), false).Label(locales.TrackSelectDownloadLabel()).Clicked() {
 		s.download(p.todo)
 	}
 }

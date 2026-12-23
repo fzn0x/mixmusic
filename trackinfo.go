@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -49,9 +50,9 @@ var trackInfoOf = func(s *shell, ctx context.Context, t media.Track, now *player
 
 // trackInfoItem is the item of a track's menu that shows its Track info.
 func (s *shell) trackInfoItem(m *ui.Menu, t media.Track) {
-	if m.Item(locales.TrackInfoMenuItem()).Chosen() {
+	m.Item(locales.TrackInfoMenuItem()).OnClick(func() {
 		s.showTrackInfo(t)
-	}
+	})
 }
 
 // showTrackInfo shows the Track info of t, read anew, and its likes once
@@ -77,7 +78,8 @@ func (s *shell) playingSource(t media.Track) *player.Source {
 
 // trackInfoDialog shows the Track info of the track the dialog tells of,
 // over the window, with Close, and Show in Explorer or Finder for a file.
-func (s *shell) trackInfoDialog(c *ui.Context) {
+func (s *shell) trackInfoDialog() {
+	c := ui.Current()
 	v := &s.trackInfo
 	if !v.open {
 		stopSpectra()
@@ -98,17 +100,18 @@ func (s *shell) trackInfoDialog(c *ui.Context) {
 		v.asked = at
 		s.refetch(key)
 	}
-	s.dialog(c, &v.open, dialogOptions{key: "track-info", title: locales.TrackInfoTitle(), width: 560}, func() {
-		s.trackInfoBody(c, t, l)
+	s.dialog(&v.open, dialogOptions{key: "track-info", title: locales.TrackInfoTitle(), width: 560}, func() {
+		s.trackInfoBody(t, l)
 	}, func() {
 		if f := l.value.File; l.done && f != nil && f.Kind != app.FileCache && f.Problem != locales.TrackInfoFileNotFound() {
-			if s.dialogButton(c, "track-info-show", strings.ToLower(showInFolderLabel()), false).Clicked() {
+			s.dialogButton("track-info-show", strings.ToLower(showInFolderLabel()), false).OnClick(func() {
 				showInFolder(f.Path)
-			}
+			})
 		}
-		if s.dialogButton(c, "track-info-close", locales.TrackInfoClose(), true).AutoFocus().Clicked() {
+		// TODO(mygo 1.0): this handler changes v.open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		s.dialogButton("track-info-close", locales.TrackInfoClose(), true).AutoFocus().OnClick(func() {
 			v.open = false
-		}
+		})
 	})
 }
 
@@ -137,44 +140,58 @@ func showInFolderLabel() string {
 
 // trackInfoBody is what the dialog of Track info tells of t: its title
 // and artists, then the facts of l, its tags, and its copies.
-func (s *shell) trackInfoBody(c *ui.Context, t media.Track, l *loaded[app.TrackInfo]) {
+func (s *shell) trackInfoBody(t media.Track, l *loaded[app.TrackInfo]) {
 	k := &s.lk
-	ui.Column(c).Gap(4).Children(func() {
-		ui.Text(c, t.Title).FontSize(k.bodySize()).FontWeight(k.leadWeight()).Selectable()
+	ui.Column().Style(style.Gap(4)).Children(func() {
+		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(t.Title).Style(style.FontSize(k.bodySize()), style.FontWeight(style.Weight(k.leadWeight()))).Selectable()
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if line := trackByline(t); line != "" {
-			ui.Text(c, line).FontSize(k.smallSize()).TextColor(k.muted).Selectable()
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(line).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted)).Selectable()
 		}
 	})
+	// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	switch {
 	case !l.done:
-		ui.Text(c, locales.TrackInfoReading()).FontSize(k.smallSize()).TextColor(k.muted)
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.TrackInfoReading()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 		return
 	case l.err != nil:
-		ui.Text(c, errorText(l.err)).FontSize(k.smallSize()).TextColor(k.danger)
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(errorText(l.err)).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
 		return
 	}
-	s.infoRows(c, trackFacts(t, l.value))
+	s.infoRows(trackFacts(t, l.value))
 	// Steinberg's logo beside the row that names ASIO (asio.go), which
 	// shows while the track plays.
 	if l.value.Playing && asioLine(l.value) {
-		asioLogo(c, 64)
+		asioLogo(64)
 	}
 	// What the audio of its file really holds (trackinfospectrum.go).
-	s.trackSpectrum(c, l.value)
-	s.dislikeRows(c, t)
+	s.trackSpectrum(l.value)
+	s.dislikeRows(t)
 	if rows := s.automixRows(t); len(rows) > 0 {
-		s.infoRows(c, rows)
+		s.infoRows(rows)
 	}
 	// How many like it on YouTube (trackinfolikes.go).
 	if rows := s.likesRows(t); len(rows) > 0 {
-		s.infoRows(c, rows)
+		s.infoRows(rows)
 	}
-	s.streamCopy(c, l.value.Stream)
+	s.streamCopy(l.value.Stream)
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if rows := tagRows(l.value); len(rows) > 0 {
-		ui.Text(c, k.sentence(locales.TrackInfoTags())).FontSize(k.smallSize()).FontWeight(k.leadWeight()).Margin(8, 0, 0)
-		s.infoRows(c, rows)
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+		ui.Text(k.sentence(locales.TrackInfoTags())).Style(style.FontSize(k.smallSize()), style.FontWeight(style.Weight(k.leadWeight()))).Margin(8, 0, 0)
+		s.infoRows(rows)
 	}
-	s.trackCopies(c, t, l.value)
+	s.trackCopies(t, l.value)
 }
 
 // trackByline is the artists and the album of t, as "M83 · Hurry Up,
@@ -199,14 +216,18 @@ type infoRow struct {
 
 // infoRows shows rows of facts, each label beside its value, which can be
 // selected and copied.
-func (s *shell) infoRows(c *ui.Context, rows []infoRow) {
+func (s *shell) infoRows(rows []infoRow) {
 	k := &s.lk
-	ui.Column(c).Gap(8).Children(func() {
+	ui.Column().Style(style.Gap(8)).Children(func() {
 		for _, r := range rows {
-			ui.Row(c).Gap(16).AlignItems(ui.Start).Children(func() {
-				ui.Text(c, r.label).FontSize(k.smallSize()).TextColor(k.muted).Width(112).Shrink(0)
-				v := ui.Text(c, r.value).FontSize(k.smallSize()).Grow(1).Shrink(1).MinWidth(0).Selectable()
+			ui.Row().Style(style.Gap(16), style.Align(style.Start)).Children(func() {
+				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(r.label).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Width(112), style.NoShrink(true))
+				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				v := ui.Text(r.value).Style(style.FontSize(k.smallSize()), style.Grow(1), style.Shrink(1), style.MinWidth(0)).Selectable()
 				if r.problem {
+					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 					v.TextColor(k.danger)
 				}
 			})

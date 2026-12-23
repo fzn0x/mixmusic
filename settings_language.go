@@ -6,6 +6,7 @@ import (
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/i18n"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/locales"
@@ -16,9 +17,10 @@ func init() { addSettings("appearance", 5, (*shell).languageSettings) }
 // languageSettings choose the language MixMusic shows: System, which
 // follows the computer's languages, or one of its catalogs' (locales/ and
 // locales/more), each named in itself. MyGo keeps the choice.
-func (s *shell) languageSettings(c *ui.Context) {
-	s.group(c, locales.LanguageTitle(), func() {
-		s.row(c, locales.LanguageTitle(), deviceWords(locales.LanguageDescription, locales.LanguageDescriptionDevice), func() {
+func (s *shell) languageSettings() {
+	c := ui.Current()
+	s.group(locales.LanguageTitle(), func() {
+		s.row(locales.LanguageTitle(), deviceWords(locales.LanguageDescription, locales.LanguageDescriptionDevice), func() {
 			tags := append([]string{""}, mygo.App.Languages()...)
 			names := []string{locales.LanguageSystem()}
 			for _, t := range tags[1:] {
@@ -32,7 +34,9 @@ func (s *shell) languageSettings(c *ui.Context) {
 			if i := slices.Index(tags, c.Locale()); i > 0 && tags[i] != system {
 				chosen = names[i]
 			}
-			if s.selectOf(c.Key("language"), &chosen, names).Width(220).Label(locales.LanguageTitle()).Changed() {
+			// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if s.selectOf(&chosen, names).Style(style.Width(220)).Label(locales.LanguageTitle()).Changed() {
 				if i := slices.Index(names, chosen); i >= 0 {
 					mygo.App.SetLocale(tags[i])
 				}

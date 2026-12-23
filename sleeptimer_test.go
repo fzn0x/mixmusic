@@ -165,7 +165,7 @@ func TestSleepMenuScrolls(t *testing.T) {
 // the player bar. (An element's box isn't clipped to the scroll it is in,
 // so the rows scrolled out of view can't be told apart from those that
 // run over the bar.)
-func menuScrollsAbove(t *testing.T, tt *ui.Tester, first string, role ui.Role, name, button string) {
+func menuScrollsAbove(t *testing.T, tt *ui.Tester, first string, role ui.AccessRole, name, button string) {
 	t.Helper()
 	b, ok := tt.Access(button)
 	if !ok {

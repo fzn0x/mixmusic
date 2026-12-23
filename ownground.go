@@ -32,6 +32,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/ownbg"
@@ -100,7 +101,7 @@ func (b *ownBuilt) show(p *ui.Painter, r ui.Rect, alpha float32) {
 		scale := min(r.W/bw, r.H/bh)
 		dst = ui.Rect{X: r.X + (r.W-bw*scale)/2, Y: r.Y + (r.H-bh*scale)/2, W: bw * scale, H: bh * scale}
 	}
-	var tint ui.Color
+	var tint style.Color
 	if alpha < 1 {
 		tint = col(color.NRGBA{R: 255, G: 255, B: 255, A: uint8(255 * alpha)})
 	}
@@ -236,7 +237,8 @@ func (s *shell) forgetBackground(file, why string) {
 
 // ownPaint paints the picture on the window's box, or is nil while it
 // doesn't show there.
-func (s *shell) ownPaint(c *ui.Context, mini bool) func(p *ui.Painter, r ui.Rect) {
+func (s *shell) ownPaint(mini bool) func(p *ui.Painter, r ui.Rect) {
+	c := ui.Current()
 	b := s.set.Background
 	g := &s.own
 	if !b.Shows() {
@@ -254,10 +256,11 @@ func (s *shell) ownPaint(c *ui.Context, mini bool) func(p *ui.Painter, r ui.Rect
 	if mini {
 		v = &g.mini
 	}
+	// TODO(mygo 1.0): c.Size() returns a ui.Reader[ui.Size] (.Get().Width, .Get().Height) in 1.0: read it with Get in a binding to follow it
 	w, h := c.Size()
 	still := c.Preferences().ReduceMotion
 	if cp != nil {
-		v.ensure(s, c, ownKeyOf(b, int(w), int(h)), still)
+		v.ensure(s, ownKeyOf(b, int(w), int(h)), still)
 	}
 	cur := v.built
 	if cur == nil {
@@ -319,7 +322,7 @@ func (s *shell) pictureDim(b *ownBuilt) float64 {
 // frame at once, when there is none yet or it is another picture, and the
 // rest of its frames beside the main thread, where the one shown stays
 // until they come.
-func (v *ownView) ensure(s *shell, c *ui.Context, key ownKey, still bool) {
+func (v *ownView) ensure(s *shell, key ownKey, still bool) {
 	cp := s.own.src.copy
 	animated := cp.Info().Animated()
 	if v.built != nil && v.built.key == key && (v.built.full || !animated) || v.busy {
@@ -332,7 +335,7 @@ func (v *ownView) ensure(s *shell, c *ui.Context, key ownKey, still bool) {
 			s.forgetBackground(key.file, locales.BackgroundUnreadable())
 			return
 		}
-		v.install(s, c, newOwnBuilt(key, r, !animated), still)
+		v.install(s, newOwnBuilt(key, r, !animated), still)
 		if !animated {
 			return
 		}
@@ -367,7 +370,8 @@ func (v *ownView) ensure(s *shell, c *ui.Context, key ownKey, still bool) {
 // install shows b, fading in over the picture before it, or over the
 // theme's ground when it is a picture the user just chose; at once while
 // the computer asks for less motion, and for the picture at start.
-func (v *ownView) install(s *shell, c *ui.Context, b *ownBuilt, still bool) {
+func (v *ownView) install(s *shell, b *ownBuilt, still bool) {
+	c := ui.Current()
 	g := &s.own
 	fade := !still && (v.built != nil && v.built.key.file != b.key.file || g.chosen == b.key.file)
 	if fade {
@@ -381,7 +385,7 @@ func (v *ownView) install(s *shell, c *ui.Context, b *ownBuilt, still bool) {
 // panelFill is fill, the fill of a panel over the ground, as translucent
 // as Panels says while the picture shows behind it, so that the picture
 // shows through; fill as it is otherwise.
-func (s *shell) panelFill(fill ui.Color) ui.Color {
+func (s *shell) panelFill(fill style.Color) style.Color {
 	b := s.set.Background
 	if !b.Shows() || s.own.main.built == nil {
 		return fill

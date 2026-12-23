@@ -470,9 +470,9 @@ func TestShelfMoreGridBuildsNearRows(t *testing.T) {
 	var built []string
 	orig := moreGridTile
 	t.Cleanup(func() { moreGridTile = orig })
-	moreGridTile = func(sh *shell, c *ui.Context, key string, it media.Item, tracks []media.Track) {
+	moreGridTile = func(sh *shell, key string, it media.Item, tracks []media.Track) {
 		built = append(built, key)
-		orig(sh, c, key, it, tracks)
+		orig(sh, key, it, tracks)
 	}
 	captureFrame := func() map[string]bool {
 		t.Helper()

@@ -10,7 +10,7 @@ import (
 	"errors"
 	"slices"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/egoist/mygo/style"
 
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/downloads"
@@ -19,7 +19,7 @@ import (
 
 // downloadPlaceRow shows where the downloads are kept, with the room each
 // place has, to move them: no row without a card.
-func (s *shell) downloadPlaceRow(c *ui.Context, st downloads.Status) {
+func (s *shell) downloadPlaceRow(st downloads.Status) {
 	places := s.svc.Downloads.Places()
 	if len(places) == 0 {
 		return
@@ -37,8 +37,10 @@ func (s *shell) downloadPlaceRow(c *ui.Context, st downloads.Status) {
 	}
 	was := chosen
 	title := locales.DownloadSettingsPlace()
-	s.row(c, title, locales.DownloadSettingsPlaceDesc(), func() {
-		if s.selectOf(c.Key("download-place"), &chosen, labels).Width(240).Label(title).Disabled(s.movingDownloads || s.cache.moving).Changed() && chosen != was {
+	s.row(title, locales.DownloadSettingsPlaceDesc(), func() {
+		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.selectOf(&chosen, labels).Style(style.Width(240)).Label(title).Disabled(s.movingDownloads || s.cache.moving).Changed() && chosen != was {
 			i := slices.Index(labels, chosen)
 			if i >= 0 && !places[i].Away {
 				s.askMovePlace(places[i], st, leaving)

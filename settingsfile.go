@@ -67,7 +67,8 @@ func (s *shell) followSettings(old settings.Settings) {
 }
 
 // fileToast tells, in the main window, what became of settings.json.
-func (s *shell) fileToast(c *ui.Context) {
+func (s *shell) fileToast() {
+	c := ui.Current()
 	n := s.fileNotice
 	if n == nil {
 		return
@@ -137,14 +138,15 @@ func upperFirst(text string) string {
 
 // settingsFileProblem is the problem panel at the top of the settings,
 // while settings.json has a mistake.
-func (s *shell) settingsFileProblem(c *ui.Context) {
+func (s *shell) settingsFileProblem() {
 	p := s.file.Problem
 	if p == "" {
 		return
 	}
-	s.alert(c, locales.SettingsFileMistake(), locales.SettingsFileGoesOn(sentence(p)), func() {
-		if s.button(c, "settings-file-fix", locales.SettingsFileOpenJSON(), true).Clicked() {
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	s.alert(locales.SettingsFileMistake(), locales.SettingsFileGoesOn(sentence(p)), func() {
+		s.button("settings-file-fix", locales.SettingsFileOpenJSON(), true).OnClick(func() {
 			s.openSettingsFile()
-		}
+		})
 	}).Margin(0, 0, 32)
 }

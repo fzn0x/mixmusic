@@ -1,6 +1,7 @@
 package main
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -20,7 +21,7 @@ import (
 const miniStripVolume = 290
 
 // miniStrip is the strip's row, w wide.
-func (s *shell) miniStrip(c *ui.Context, w float32) {
+func (s *shell) miniStrip(w float32) {
 	k := &s.lk
 	title, line, ok := s.miniNowPlaying()
 	skips := s.skipsShow()
@@ -33,18 +34,24 @@ func (s *shell) miniStrip(c *ui.Context, w float32) {
 		hidden |= miniMute
 	}
 	s.mini.hidden = hidden
-	ui.Row(c).Grow(1).MinWidth(0).AlignItems(ui.Center).Gap(4).Padding(0, 6, miniSeekRoom-4).PaddingStart(12).Children(func() {
+	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+	ui.Row().Style(style.Grow(1), style.MinWidth(0), style.Align(style.Center), style.Gap(4), style.PaddingStart(12)).Padding(0, 6, miniSeekRoom-4).Children(func() {
 		// What plays, on a line: the title gives way before the artists do.
-		ui.Row(c).Grow(1).MinWidth(0).Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, title).FontSize(k.size(1.1)).FontWeight(k.titleWeight()).Font(k.display).
-				LetterSpacing(k.tracking(-0.02, k.size(1.1))).SingleLine().Shrink(4).MinWidth(0)
-			ui.Text(c, line).FontSize(k.smallSize()).TextColor(k.muted).SingleLine().Shrink(1).MinWidth(0)
+		ui.Row().Style(style.Grow(1), style.MinWidth(0), style.Gap(8), style.Align(style.Center)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(k.size(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .FontWeight(k.titleWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Font(k.display) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Font(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .LetterSpacing(k.tracking(-0.02, k.size(1.1))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.LetterSpacing(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(title).Style(style.FontSize(k.size(1.1)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.LetterSpacing(k.tracking(-0.02, k.size(1.1))), style.SingleLine(true), style.Shrink(4), style.MinWidth(0))
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(line).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true), style.Shrink(1), style.MinWidth(0))
 		})
-		s.miniTransport(c, miniRow{hidden: hidden, gap: 2}, ok, skips)
+		s.miniTransport(miniRow{hidden: hidden, gap: 2}, ok, skips)
 		if volume {
-			s.miniVolume(c)
+			s.miniVolume()
 		}
-		s.miniWindowButtons(c, 26, 15)
+		s.miniWindowButtons(26, 15)
 	})
 }
 
@@ -57,9 +64,9 @@ func (s *shell) miniPanelItems(m *ui.Menu) {
 		return
 	}
 	item := func(key, label string) {
-		if m.Item(label).Checked(st.panel == key).Chosen() {
+		m.Item(label).Checked(st.panel == key).OnClick(func() {
 			s.toggleMiniAt(st.height, key)
-		}
+		})
 	}
 	item(settings.MiniQueue, locales.PlayerQueue())
 	item(settings.MiniLyrics, s.lyricsTitle())

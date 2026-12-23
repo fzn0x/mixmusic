@@ -130,8 +130,8 @@ func (s *shell) skipIcon(forward bool) string {
 
 // skipRound is a skip button of the transport, a round one size wide,
 // which skips back, or forward, when clicked.
-func (s *shell) skipRound(c *ui.Context, key string, forward bool, size float32) {
-	if s.round(c, key, s.skipIcon(forward), s.skipLabel(forward), false, s.st.Loading, size, size*0.62).Clicked() {
+func (s *shell) skipRound(key string, forward bool, size float32) {
+	s.round(key, s.skipIcon(forward), s.skipLabel(forward), false, s.st.Loading, size, size*0.62).OnClick(func() {
 		s.skip(forward)
-	}
+	})
 }

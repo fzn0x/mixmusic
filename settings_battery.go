@@ -3,8 +3,6 @@ package main
 import (
 	"runtime"
 
-	"github.com/egoist/mygo/ui"
-
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -13,13 +11,15 @@ func init() { addSettings(colorTypeRows, 71, (*shell).batteryRow) }
 // batteryRow eases the effects off while the computer runs on battery
 // (battery.go), in Settings › Appearance › Colour and type, after Wavy
 // progress bar. Its description says so while the computer does.
-func (s *shell) batteryRow(c *ui.Context) {
+func (s *shell) batteryRow() {
 	state := ""
 	if s.svc.System.OnBattery() {
 		state = "battery"
 	}
-	s.row(c, locales.LighterBatteryTitle(), batteryWords(state), func() {
-		if s.switchOf(c.Key("lighter-battery"), &s.set.LighterOnBattery).Label(locales.LighterBatteryTitle()).Changed() {
+	s.row(locales.LighterBatteryTitle(), batteryWords(state), func() {
+		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if s.switchOf(&s.set.LighterOnBattery).Label(locales.LighterBatteryTitle()).Changed() {
 			s.save()
 		}
 	}, "battery", "power", "saver", "motion", "blur", "visualizer")

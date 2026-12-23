@@ -4,8 +4,6 @@ import (
 	"runtime"
 	"slices"
 
-	"github.com/egoist/mygo/ui"
-
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
@@ -28,7 +26,7 @@ func init() { addSettings(soundRows, 7, (*shell).exclusiveRow) }
 // shows Output device, as a USB DAC is plugged in or chosen; not while an
 // ASIO driver is chosen, which plays so whatever it says, as Output
 // device's row tells (asio.go).
-func (s *shell) exclusiveRow(c *ui.Context) {
+func (s *shell) exclusiveRow() {
 	if !settings.ExclusiveModes || onPhone && !s.deviceChoice() || s.set.OutputDevice.PlaysASIO() {
 		return
 	}
@@ -36,9 +34,11 @@ func (s *shell) exclusiveRow(c *ui.Context) {
 	none := device.ID == ""
 	description := exclusiveRowWords(s.svc.Player.Exclusive(), none, s.set.ExclusiveMode, runtime.GOOS, onPhone)
 	ask := exclusiveAskBody(runtime.GOOS, onPhone)
-	s.row(c, locales.ExclusiveTitle(), description, func() {
+	s.row(locales.ExclusiveTitle(), description, func() {
 		on := s.set.ExclusiveMode
-		if !s.switchOf(c.Key("exclusive-mode"), &on).Label(locales.ExclusiveTitle()).Disabled(none).Changed() || none {
+		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if !s.switchOf(&on).Label(locales.ExclusiveTitle()).Disabled(none).Changed() || none {
 			return
 		}
 		if !on {

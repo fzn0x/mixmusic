@@ -23,6 +23,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -105,10 +106,10 @@ func (s *shell) openMicrophoneSettings() {
 }
 
 // identifyButton is the button in the search box that opens the sheet.
-func (s *shell) identifyButton(c *ui.Context) {
-	if s.iconButton(c, "identify-open", "identify", locales.CmdIdentify(), s.identify.open, 18).Size(28, 28).Clicked() {
+func (s *shell) identifyButton() {
+	s.iconButton("identify-open", "identify", locales.CmdIdentify(), s.identify.open, 18).Style(style.Width(28), style.Height(28)).OnClick(func() {
 		s.openIdentify()
-	}
+	})
 }
 
 // openIdentified opens what the app's pages of song recognition name, as
@@ -143,25 +144,27 @@ func (s *shell) showCard(e app.Identified) {
 }
 
 // identifyDialogs are the sheet and the card, over the window.
-func (s *shell) identifyDialogs(c *ui.Context) {
-	s.identifySheet(c)
+func (s *shell) identifyDialogs() {
+	s.identifySheet()
 	v := &s.identify
 	if !v.cardOpen {
 		return
 	}
-	s.dialog(c, &v.cardOpen, dialogOptions{key: "identified-card", title: v.card.Song.Title, width: 560}, func() {
-		s.identifiedCard(c, v.card, false)
+	s.dialog(&v.cardOpen, dialogOptions{key: "identified-card", title: v.card.Song.Title, width: 560}, func() {
+		s.identifiedCard(v.card, false)
 	}, func() {
-		if s.dialogButton(c, "identified-close", locales.TrackInfoClose(), true).AutoFocus().Clicked() {
+		// TODO(mygo 1.0): this handler changes v.cardOpen, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		s.dialogButton("identified-close", locales.TrackInfoClose(), true).AutoFocus().OnClick(func() {
 			v.cardOpen = false
-		}
+		})
 	})
 }
 
 // identifySheet is the sheet of a take: the source picker, then the level
 // meter while it listens, the card of the song it named, or why it named
 // none.
-func (s *shell) identifySheet(c *ui.Context) {
+func (s *shell) identifySheet() {
+	c := ui.Current()
 	v := &s.identify
 	if !v.open {
 		return
@@ -169,35 +172,44 @@ func (s *shell) identifySheet(c *ui.Context) {
 	k := &s.lk
 	t := s.a.IdentifyState()
 	key := s.a.IdentifyKeyStatus()
-	s.dialog(c, &v.open, dialogOptions{key: "identify", title: locales.IdentifyTitle(), width: 560}, func() {
+	s.dialog(&v.open, dialogOptions{key: "identify", title: locales.IdentifyTitle(), width: 560}, func() {
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if key.Service == "" {
-			ui.Text(c, locales.IdentifyErrorNoKey()).FontSize(k.bodySize())
+			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(locales.IdentifyErrorNoKey()).Style(style.FontSize(k.bodySize()))
 			return
 		}
-		s.identifySources(c, t)
+		s.identifySources(t)
+		// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		switch {
 		case t.Running:
-			s.identifyListening(c, t)
+			s.identifyListening(t)
 		case t.Found != nil:
-			s.identifiedCard(c, *t.Found, true)
+			s.identifiedCard(*t.Found, true)
 		case t.Err != nil:
-			ui.Text(c, app.IdentifyErrorText(t.Err, t.Source)).FontSize(k.bodySize()).TextColor(k.danger).Role(ui.RoleAlert)
+			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(app.IdentifyErrorText(t.Err, t.Source)).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger)).Role(ui.RoleAlert)
 		}
-		ui.Text(c, locales.IdentifySends(app.IdentifyServiceName(key.Service))).FontSize(k.smallSize()).TextColor(k.muted)
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.IdentifySends(app.IdentifyServiceName(key.Service))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 	}, func() {
 		switch {
 		case key.Service == "":
-			if s.dialogButton(c, "identify-settings", locales.ShellToastSettings(), true).AutoFocus().Clicked() {
+			// TODO(mygo 1.0): this handler changes v.open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			s.dialogButton("identify-settings", locales.ShellToastSettings(), true).AutoFocus().OnClick(func() {
 				v.open = false
 				s.navigate("/settings/playback")
-			}
+			})
 		case t.Running:
-			if s.dialogButton(c, "identify-cancel", locales.ShortcutsCancel(), false).AutoFocus().Clicked() {
+			s.dialogButton("identify-cancel", locales.ShortcutsCancel(), false).AutoFocus().OnClick(func() {
 				s.a.IdentifyCancel()
-			}
+			})
 		case t.Err != nil || t.Found != nil:
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			if app.IdentifyMicrophoneSettings(t.Err, t.Source) &&
-				s.dialogButton(c, "identify-mic-settings", locales.IdentifyOpenSettings(), false).Clicked() {
+				s.dialogButton("identify-mic-settings", locales.IdentifyOpenSettings(), false).Clicked() {
 				s.openMicrophoneSettings()
 			}
 			label := locales.WidgetsTryAgain()
@@ -205,13 +217,14 @@ func (s *shell) identifySheet(c *ui.Context) {
 				label = locales.IdentifyAnother()
 			}
 			if t.Source != settings.IdentifyFile || t.File != "" {
-				if s.dialogButton(c, "identify-again", label, t.Err != nil).Clicked() {
+				s.dialogButton("identify-again", label, t.Err != nil).OnClick(func() {
 					s.startTake(t.Source, t.File)
-				}
+				})
 			}
 		}
 		// Close leads where no other button does.
-		if !t.Running && s.dialogButton(c, "identify-close", locales.TrackInfoClose(), key.Service != "" && t.Err == nil).Clicked() {
+		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+		if !t.Running && s.dialogButton("identify-close", locales.TrackInfoClose(), key.Service != "" && t.Err == nil).Clicked() {
 			v.open = false
 		}
 	})
@@ -221,6 +234,7 @@ func (s *shell) identifySheet(c *ui.Context) {
 	}
 	if t.Running {
 		// The level meter moves.
+		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 		c.After(66 * time.Millisecond)
 	}
 }
@@ -230,11 +244,16 @@ func (s *shell) identifySheet(c *ui.Context) {
 // the four sources' names side by side would be wider than the sheet in
 // many languages. The microphone warns of what it does to a Bluetooth
 // headset. A phone has no picker: it hears its microphone (#1305).
-func (s *shell) identifySources(c *ui.Context, t app.IdentifyTake) {
+func (s *shell) identifySources(t app.IdentifyTake) {
 	k := &s.lk
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if onPhone {
-		ui.Text(c, locales.IdentifyAboutMicrophonePhone()).FontSize(k.smallSize()).TextColor(k.muted)
-		ui.Text(c, locales.IdentifyMicrophoneBluetooth()).FontSize(k.smallSize()).TextColor(k.muted)
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.IdentifyAboutMicrophonePhone()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.IdentifyMicrophoneBluetooth()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 		return
 	}
 	var sources, labels []string
@@ -242,9 +261,12 @@ func (s *shell) identifySources(c *ui.Context, t app.IdentifyTake) {
 		sources, labels = append(sources, src), append(labels, identifySourceName(src))
 	}
 	chosen := identifySourceName(s.set.Identify.Source)
-	ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, locales.TrackInfoSource()).FontSize(k.bodySize()).Shrink(0)
-		sel := s.selectOf(c.Key("identify-source"), &chosen, labels).Label(locales.TrackInfoSource()).MinWidth(0).Shrink(1)
+	ui.Row().Style(style.Gap(12), style.Align(style.Center)).Children(func() {
+		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.TrackInfoSource()).Style(style.FontSize(k.bodySize()), style.NoShrink(true))
+		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
+		sel := s.selectOf(&chosen, labels).Label(locales.TrackInfoSource()).Style(style.MinWidth(0), style.Shrink(1))
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if at := slices.Index(labels, chosen); sel.Changed() && at >= 0 {
 			switch src := sources[at]; src {
 			case settings.IdentifyFile:
@@ -265,17 +287,24 @@ func (s *shell) identifySources(c *ui.Context, t app.IdentifyTake) {
 	case settings.IdentifyFile:
 		about = locales.IdentifyAboutFile()
 	}
-	ui.Text(c, about).FontSize(k.smallSize()).TextColor(k.muted)
+	// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Text(about).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if s.set.Identify.Source == settings.IdentifyMicrophone {
-		ui.Text(c, locales.IdentifyMicrophoneBluetooth()).FontSize(k.smallSize()).TextColor(k.muted)
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.IdentifyMicrophoneBluetooth()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 	}
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if s.set.Identify.Source == settings.IdentifyFile {
-		ui.Row(c).Gap(12).AlignItems(ui.Center).Wrap().Children(func() {
-			if s.button(c, "identify-choose", locales.IdentifyChooseFile(), s.identify.file == "").Disabled(t.Running).Clicked() {
+		ui.Row().Style(style.Gap(12), style.Align(style.Center), style.Wrap(true)).Children(func() {
+			s.button("identify-choose", locales.IdentifyChooseFile(), s.identify.file == "").Disabled(t.Running).OnClick(func() {
 				s.chooseIdentifyFile()
-			}
+			})
 			if f := s.identify.file; f != "" {
-				ui.Text(c, filepath.Base(f)).FontSize(k.smallSize()).SingleLine().MinWidth(0).Shrink(1)
+				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(filepath.Base(f)).Style(style.FontSize(k.smallSize()), style.SingleLine(true), style.MinWidth(0), style.Shrink(1))
 			}
 		})
 	}
@@ -283,46 +312,55 @@ func (s *shell) identifySources(c *ui.Context, t app.IdentifyTake) {
 
 // identifyListening is the take while it listens: what it does, its level
 // meter, and that MixMusic paused what it played for it.
-func (s *shell) identifyListening(c *ui.Context, t app.IdentifyTake) {
+func (s *shell) identifyListening(t app.IdentifyTake) {
 	k := &s.lk
 	doing := locales.IdentifyListening()
 	if t.Source == settings.IdentifyFile {
 		doing = locales.IdentifyReading()
 	}
-	ui.Text(c.Key("identify-doing"), doing).FontSize(k.bodySize()).FontWeight(k.leadWeight()).Role(ui.RoleStatus)
+	// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Text(doing).Key("identify-doing").Style(style.FontSize(k.bodySize()), style.FontWeight(style.Weight(k.leadWeight()))).Role(ui.RoleStatus)
 	if t.Source != settings.IdentifyFile {
 		// The level in decibels, from -60.
 		db := -60.0
 		if t.Level > 0 {
 			db = max(-60, 20*math.Log10(t.Level))
 		}
-		ui.Meter(c.Key("identify-meter"), db, -60, 0, nil).Label(locales.IdentifyLevel()).Height(8)
+		ui.Meter(db, -60, 0, nil).Key("identify-meter").Label(locales.IdentifyLevel()).Style(style.Height(8))
 	}
 	if t.Paused {
-		ui.Text(c, locales.IdentifyPaused()).FontSize(k.smallSize()).TextColor(k.muted)
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(locales.IdentifyPaused()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 	}
 }
 
 // identifiedCard is the card of a song named: its cover, title, artist and
 // facts, and what to do with it. The title shows unless the dialog's
 // title is the song's.
-func (s *shell) identifiedCard(c *ui.Context, e app.Identified, titled bool) {
+func (s *shell) identifiedCard(e app.Identified, titled bool) {
 	k := &s.lk
 	song := e.Song
-	ui.Row(c).Gap(16).AlignItems(ui.Center).Children(func() {
+	ui.Row().Style(style.Gap(16), style.Align(style.Center)).Children(func() {
 		var art []media.Image
 		if song.Cover != "" {
 			art = []media.Image{{URL: song.Cover, Width: 600, Height: 600}}
 		}
-		s.cover(c, "identified-cover-"+e.ID, art, 96, false)
-		ui.Column(c).Gap(4).Grow(1).MinWidth(0).Children(func() {
+		s.cover("identified-cover-"+e.ID, art, 96, false)
+		ui.Column().Style(style.Gap(4), style.Grow(1), style.MinWidth(0)).Children(func() {
 			if titled {
-				ui.Text(c, song.Title).FontSize(k.size(1.25)).FontWeight(k.titleWeight()).Selectable()
+				// TODO(mygo 1.0): .FontSize(k.size(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .FontWeight(k.titleWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(song.Title).Style(style.FontSize(k.size(1.25)), style.FontWeight(style.Weight(k.titleWeight()))).Selectable()
 			}
 			if song.Artist != "" {
-				ui.Text(c, song.Artist).FontSize(k.bodySize()).Selectable()
+				// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(song.Artist).Style(style.FontSize(k.bodySize())).Selectable()
 			}
-			ui.Text(c, identifiedFrom(e)).FontSize(k.smallSize()).TextColor(k.muted)
+			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(identifiedFrom(e)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 		})
 	})
 	var rows []infoRow
@@ -336,9 +374,9 @@ func (s *shell) identifiedCard(c *ui.Context, e app.Identified, titled bool) {
 		}
 	}
 	if len(rows) > 0 {
-		s.infoRows(c, rows)
+		s.infoRows(rows)
 	}
-	s.identifiedActions(c, e)
+	s.identifiedActions(e)
 }
 
 // identifiedFrom says what the take of e heard, and when.
@@ -377,54 +415,59 @@ func (s *shell) identifiedTrack(e app.Identified) *loaded[media.Track] {
 // found, Play now, Play next, Add to queue, Like and Add to playlist; then
 // Search; Share, Copy and Open on the service in a menu; and Fill tags for
 // a file on this computer.
-func (s *shell) identifiedActions(c *ui.Context, e app.Identified) {
+func (s *shell) identifiedActions(e app.Identified) {
 	k := &s.lk
 	l := s.identifiedTrack(e)
 	t, found := l.value, l.done && l.err == nil
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if l.done && l.err != nil {
 		text := locales.IdentifyNoTrack()
 		if !errors.Is(l.err, app.ErrNoIdentifiedTrack) {
 			text = errorText(l.err)
 		}
-		ui.Text(c, text).FontSize(k.smallSize()).TextColor(k.muted)
+		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(text).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 	}
-	ui.Row(c.Key("identified-actions")).Gap(8).Wrap().Children(func() {
-		if s.button(c, "identified-play", locales.LibraryPlay(), true).Disabled(!found).Clicked() {
+	ui.Row().Key("identified-actions").Style(style.Gap(8), style.Wrap(true)).Children(func() {
+		s.button("identified-play", locales.LibraryPlay(), true).Disabled(!found).OnClick(func() {
 			s.p.PlayTracks([]media.Track{t}, 0)
-		}
-		if s.button(c, "identified-next", strings.ToLower(locales.PanelPlayNext()), false).Disabled(!found).Clicked() {
+		})
+		s.button("identified-next", strings.ToLower(locales.PanelPlayNext()), false).Disabled(!found).OnClick(func() {
 			s.playNextTrack(t)
-		}
-		if s.button(c, "identified-queue", strings.ToLower(locales.PanelAddToQueue()), false).Disabled(!found).Clicked() {
+		})
+		s.button("identified-queue", strings.ToLower(locales.PanelAddToQueue()), false).Disabled(!found).OnClick(func() {
 			s.queueTrack(t)
-		}
+		})
 		liked := found && s.a.IsLiked(t.ID)
 		label := locales.PanelLike()
 		if liked {
 			label = locales.PanelUnlike()
 		}
-		if s.button(c, "identified-like", strings.ToLower(label), false).Disabled(!found).Clicked() {
+		s.button("identified-like", strings.ToLower(label), false).Disabled(!found).OnClick(func() {
 			s.setLiked(t, !liked)
-		}
+		})
 		if found {
-			s.button(c, "identified-add", locales.IdentifyAddTo(), false).Menu(func(m *ui.Menu) { s.addToMenus(m, []media.Track{t}) })
+			s.button("identified-add", locales.IdentifyAddTo(), false).Menu(func(m *ui.Menu) { s.addToMenus(m, []media.Track{t}) })
 		}
-		if s.button(c, "identified-search", locales.LyricsSearchGo(), !found && l.done).Clicked() {
+		// TODO(mygo 1.0): this handler changes s.identify.open, s.identify.cardOpen, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		s.button("identified-search", locales.LyricsSearchGo(), !found && l.done).OnClick(func() {
 			s.identify.open, s.identify.cardOpen = false, false
 			s.open(searchPath(strings.TrimSpace(e.Song.Title + " " + e.Song.Artist)))
-		}
+		})
 		card := s.identifiedShareTrack(e, t, found)
-		s.iconButton(c, "identified-more", "more", locales.CompactHeadMore(e.Song.Title), false, 18).Menu(func(m *ui.Menu) {
+		s.iconButton("identified-more", "more", locales.CompactHeadMore(e.Song.Title), false, 18).Menu(func(m *ui.Menu) {
 			s.shareItem(m, s.identifiedShare(e, t, found))
 			s.copySongItems(m, card)
+			// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
 			if u := e.Song.Link; u != "" && m.Item(locales.PanelOpenIn(e.Song.LinkName)).Chosen() {
 				s.openExternal(u)
 			}
 		})
 		if e.Source == settings.IdentifyFile && s.identify.file != "" && filepath.Base(s.identify.file) == e.File {
-			if s.button(c, "identified-tags", locales.IdentifyFillTags(), false).Clicked() {
+			s.button("identified-tags", locales.IdentifyFillTags(), false).OnClick(func() {
 				s.fillTags(s.identify.file, e.Song)
-			}
+			})
 		}
 	})
 }

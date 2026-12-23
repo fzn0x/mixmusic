@@ -15,6 +15,7 @@ package main
 import (
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -38,34 +39,37 @@ const windowWords = "arrange player bar buttons sidebar pages move hide order le
 
 // windowSettings are the group of Settings › Appearance that arranges the
 // window. A phone's window has neither a sidebar nor this player bar.
-func (s *shell) windowSettings(c *ui.Context) {
+func (s *shell) windowSettings() {
 	if s.phoneWindow() {
 		return
 	}
-	s.group(c, locales.ArrangeTitle(), func() {
-		s.row(c, locales.ArrangeSwap(), locales.ArrangeSwapAbout(), func() {
-			if s.switchOf(c.Key("swap-sides"), &s.set.SwapSides).Label(locales.ArrangeSwap()).Changed() {
+	s.group(locales.ArrangeTitle(), func() {
+		s.row(locales.ArrangeSwap(), locales.ArrangeSwapAbout(), func() {
+			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if s.switchOf(&s.set.SwapSides).Label(locales.ArrangeSwap()).Changed() {
 				s.save()
 			}
 		}, windowWords)
 		reveal := s.arr.reveal && !s.find.on()
 		s.arr.reveal = false
-		s.found(c, locales.ArrangePlayerBar(), windowWords, func() {
-			col := ui.Column(c.Key("arrange-bar"))
+		s.found(locales.ArrangePlayerBar(), windowWords, func() {
+			col := ui.Column().Key("arrange-bar")
 			if reveal {
+				// TODO(mygo 1.0): .ScrollIntoView takes ui.ScrollIntoViewOptions{Align: …} in 1.0 (zero: as little as shows it) and returns nothing
 				col.ScrollIntoView()
 			}
 			col.Children(func() {
-				s.windowEditor(c, windowEditor{
+				s.windowEditor(windowEditor{
 					list: "bar", title: locales.ArrangePlayerBar(), parts: s.barParts(), stored: s.set.PlayerBar,
 					set: func(l []settings.Arranged) { s.set.PlayerBar = l; s.save() }, focus: &s.arr.barFocus, resetting: &s.arr.resetBar,
 					resetLabel: locales.ArrangeResetBar(), resetBody: locales.ArrangeResetBarBody(),
 				})
 			})
 		})
-		s.found(c, locales.ArrangeSidebar(), windowWords, func() {
-			ui.Column(c.Key("arrange-side")).Children(func() {
-				s.windowEditor(c, windowEditor{
+		s.found(locales.ArrangeSidebar(), windowWords, func() {
+			ui.Column().Key("arrange-side").Children(func() {
+				s.windowEditor(windowEditor{
 					list: "side", title: locales.ArrangeSidebar(), parts: s.sidebarParts(), stored: s.set.SidebarPages,
 					set: func(l []settings.Arranged) { s.set.SidebarPages = l; s.save() }, focus: &s.arr.sideFocus, resetting: &s.arr.resetSide,
 					resetLabel: locales.ArrangeResetSidebar(), resetBody: locales.ArrangeResetSidebarBody(),
@@ -115,7 +119,8 @@ func atDefault(full []settings.Arranged, parts []windowPart) bool {
 
 // windowEditor builds the list w: its title, its Reset, its hint, the
 // parts that show, those hidden, and Reset's question.
-func (s *shell) windowEditor(c *ui.Context, w windowEditor) {
+func (s *shell) windowEditor(w windowEditor) {
+	c := ui.Current()
 	k := &s.lk
 	full := windowFull(w.stored, w.parts)
 	partOf := func(key string) windowPart {
@@ -146,71 +151,85 @@ func (s *shell) windowEditor(c *ui.Context, w windowEditor) {
 		w.set(windowKept(w.stored, layout, w.parts))
 	}
 	a := arrangement{list: w.list, full: full, shown: shown, set: set, focus: w.focus}
-	s.sectionTitle(c, w.title)
-	ui.Row(c).Gap(8).Wrap().Margin(0, 0, 16).Children(func() {
-		if s.button(c, w.list+"-reset", w.resetLabel, false).Disabled(atDefault(full, w.parts) && len(w.stored) == 0).Clicked() {
+	s.sectionTitle(w.title)
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Row().Style(style.Gap(8), style.Wrap(true)).Margin(0, 0, 16).Children(func() {
+		// TODO(mygo 1.0): this handler changes *w.resetting, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		s.button(w.list+"-reset", w.resetLabel, false).Disabled(atDefault(full, w.parts) && len(w.stored) == 0).OnClick(func() {
 			*w.resetting = true
-		}
+		})
 	})
-	ui.Text(c, s.hintFor(locales.ArrangeHint, locales.ArrangeHintTouch, locales.ArrangeHintRemote)).
-		FontSize(k.bodySize()).TextColor(k.muted).MaxWidth(640).Margin(0, 0, 24)
-	ui.Column(c.Key(w.list+"-parts")).Gap(4).Margin(0, 0, k.sections()).Children(func() {
+	// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Text(s.hintFor(locales.ArrangeHint, locales.ArrangeHintTouch, locales.ArrangeHintRemote)).
+		Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.MaxWidth(640)).Margin(0, 0, 24)
+	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
+	ui.Column().Key(w.list+"-parts").Style(style.Gap(4)).Margin(0, 0, k.sections()).Children(func() {
 		for i, e := range shown {
 			p := partOf(e.Key)
-			s.arrangeRow(c, a, i, e, locales.HomeEditRowLabel(e.Title, w.title), p.about, func() {
+			s.arrangeRow(a, i, e, locales.HomeEditRowLabel(e.Title, w.title), p.about, func() {
 				if !p.keep {
-					s.hideButton(c, a, e)
+					s.hideButton(a, e)
 				}
 			})
 		}
 		// The parts that keep their places can only be hidden.
 		for _, e := range fixed {
-			s.arrangeFixedRow(c, a, e, locales.HomeEditRowLabel(e.Title, w.title), partOf(e.Key).about)
+			s.arrangeFixedRow(a, e, locales.HomeEditRowLabel(e.Title, w.title), partOf(e.Key).about)
 		}
 	})
 	if len(hidden) > 0 {
-		s.sectionTitle(c, locales.HomeEditHidden())
-		ui.Column(c.Key(w.list + "-hidden")).Gap(4).Children(func() {
+		s.sectionTitle(locales.HomeEditHidden())
+		ui.Column().Key(w.list + "-hidden").Style(style.Gap(4)).Children(func() {
 			for _, e := range hidden {
-				s.arrangeHiddenRow(c, a, e, partOf(e.Key).about)
+				s.arrangeHiddenRow(a, e, partOf(e.Key).about)
 			}
 		})
 	}
-	if s.confirm(c, w.list+"-reset", w.resetting, w.resetLabel, w.resetBody, locales.HomeEditResetButton()) {
+	if s.confirm(w.list+"-reset", w.resetting, w.resetLabel, w.resetBody, locales.HomeEditResetButton()) {
 		a.set(nil)
 		c.Announce(locales.ArrangeResetDone(w.title))
 	}
 }
 
 // hideButton is the × of the row of e, which hides it.
-func (s *shell) hideButton(c *ui.Context, a arrangement, e settings.Arranged) {
-	if s.iconButton(c, a.list+"-hide-"+e.Key, "close", locales.HomeEditHide(e.Title), false, 16).Clicked() {
-		s.arrangeHidden(c, a, e, true)
-	}
+func (s *shell) hideButton(a arrangement, e settings.Arranged) {
+	s.iconButton(a.list+"-hide-"+e.Key, "close", locales.HomeEditHide(e.Title), false, 16).OnClick(func() {
+		s.arrangeHidden(a, e, true)
+	})
 }
 
 // arrangeFixedRow is the row of e, a part that keeps its place and which
 // the user can only hide.
-func (s *shell) arrangeFixedRow(c *ui.Context, a arrangement, e settings.Arranged, label string, sub []string) {
+func (s *shell) arrangeFixedRow(a arrangement, e settings.Arranged, label string, sub []string) {
 	k := &s.lk
 	padStart, gap, leadW := arrangeLead()
-	row := ui.Row(c.Key(a.list + "-row-" + e.Key)).Height(rowHeight(sub)).PaddingStart(padStart).PaddingEnd(8).Gap(gap).Radius(k.radiusSm).
-		Background(k.surface2).Label(label)
+	// TODO(mygo 1.0): .PaddingStart(padStart) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.PaddingStart(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Gap(gap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Background(k.surface2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	row := ui.Row().Key(a.list+"-row-"+e.Key).Style(style.Height(rowHeight(sub)), style.PaddingStart(padStart), style.PaddingEnd(8), style.Gap(gap), style.Radius(k.radiusSm), style.Background(k.surface2)).Label(label)
 	row.Children(func() {
-		ui.Box(c).Size(leadW, 16).Shrink(0)
-		ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
-			ui.Text(c, e.Title).FontSize(k.bodySize()).SingleLine().MinWidth(0)
+		// TODO(mygo 1.0): .Size(leadW) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Box().Style(style.Width(leadW), style.Height(16), style.NoShrink(true))
+		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(e.Title).Style(style.FontSize(k.bodySize()), style.SingleLine(true), style.MinWidth(0))
 			for _, line := range sub {
-				ui.Text(c, line).FontSize(k.smallSize()).TextColor(k.muted).SingleLine()
+				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(line).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
 			}
 		})
-		s.hideButton(c, a, e)
+		s.hideButton(a, e)
 	})
 }
 
 // arrangeMoved moves the row of key onto the row of onto, as the drag and
 // the keys do, and tells screen readers where it went.
-func (s *shell) arrangeMoved(c *ui.Context, a arrangement, key, onto string) {
+func (s *shell) arrangeMoved(a arrangement, key, onto string) {
+	c := ui.Current()
 	layout := movedOnto(a.full, key, onto)
 	a.set(layout)
 	title := key
@@ -223,7 +242,8 @@ func (s *shell) arrangeMoved(c *ui.Context, a arrangement, key, onto string) {
 
 // arrangeHidden hides the row of e, or shows it again where it was, and
 // tells screen readers.
-func (s *shell) arrangeHidden(c *ui.Context, a arrangement, e settings.Arranged, hide bool) {
+func (s *shell) arrangeHidden(a arrangement, e settings.Arranged, hide bool) {
+	c := ui.Current()
 	a.set(withHidden(a.full, e.Key, hide))
 	if hide {
 		c.Announce(locales.ArrangeHidden(e.Title))
@@ -235,9 +255,9 @@ func (s *shell) arrangeHidden(c *ui.Context, a arrangement, e settings.Arranged,
 // arrangeMenu is the menu of the player bar's end and of the sidebar,
 // which a right click opens: Arrange… opens the editor.
 func (s *shell) arrangeMenu(m *ui.Menu) {
-	if m.Item(locales.ArrangeMenu()).Chosen() {
+	m.Item(locales.ArrangeMenu()).OnClick(func() {
 		s.openArrange()
-	}
+	})
 }
 
 // openArrange opens the editor, Settings › Appearance, at its group.

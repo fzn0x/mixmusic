@@ -86,8 +86,8 @@ func TestArtworkTriesAgainSooner(t *testing.T) {
 	src := &scriptedArt{fails: map[string][]error{u: errs}}
 	a := newTestArt(src)
 	for _, want := range []time.Duration{2, 4, 8, 16, 32, 64, 120, 120} {
-		a.get(nil, u, 64)
-		a.get(nil, u, 64) // loading: no second fetch
+		a.get(u, 64)
+		a.get(u, 64) // loading: no second fetch
 		a.settle(t)
 		e := a.entry(u)
 		if got := e.retryAt.Sub(a.at); got != want*time.Second {
@@ -95,14 +95,14 @@ func TestArtworkTriesAgainSooner(t *testing.T) {
 		}
 		asked := src.count(u)
 		a.at = e.retryAt.Add(-time.Millisecond)
-		if a.get(nil, u, 64); src.count(u) != asked || e.loading {
+		if a.get(u, 64); src.count(u) != asked || e.loading {
 			t.Fatalf("it tried again %v early", time.Millisecond)
 		}
 		a.at = e.retryAt
 	}
-	a.get(nil, u, 64)
+	a.get(u, 64)
 	a.settle(t)
-	if a.get(nil, u, 64) == nil {
+	if a.get(u, 64) == nil {
 		t.Error("the image that loaded at last doesn't show")
 	}
 }
@@ -112,7 +112,7 @@ func TestArtworkTriesAgainSooner(t *testing.T) {
 func TestArtworkWaitsOnMissingImages(t *testing.T) {
 	const u = "https://i.ytimg.com/vi/gone/hq.jpg"
 	a := newTestArt(&scriptedArt{fails: map[string][]error{u: {&artwork.Error{Host: "i.ytimg.com", Status: 404, Err: errors.New("HTTP 404")}}}})
-	a.get(nil, u, 64)
+	a.get(u, 64)
 	a.settle(t)
 	if got := a.entry(u).retryAt.Sub(a.at); got != artMissingRetry {
 		t.Errorf("a missing image waits %v", got)
@@ -124,7 +124,7 @@ func TestArtworkHonoursRetryAfter(t *testing.T) {
 	const u = "https://i.ytimg.com/vi/busy/hq.jpg"
 	busy := &artwork.Error{Host: "i.ytimg.com", Status: 503, Temporary: true, RetryAfter: 7 * time.Second, Err: errors.New("HTTP 503")}
 	a := newTestArt(&scriptedArt{fails: map[string][]error{u: {busy}}})
-	a.get(nil, u, 64)
+	a.get(u, 64)
 	a.settle(t)
 	if got := a.entry(u).retryAt.Sub(a.at); got != 7*time.Second {
 		t.Errorf("it waits %v", got)
@@ -148,13 +148,13 @@ func TestArtworkHostLoadsAgain(t *testing.T) {
 	}}
 	a := newTestArt(src)
 	for _, u := range []string{one, two, other, missing} {
-		a.get(nil, u, 64)
+		a.get(u, 64)
 		a.settle(t)
 	}
-	a.get(nil, loads, 64)
+	a.get(loads, 64)
 	a.settle(t)
 	for u, want := range map[string]bool{one: true, two: true, other: false, missing: false} {
-		a.get(nil, u, 64)
+		a.get(u, 64)
 		if got := a.entry(u).loading; got != want {
 			t.Errorf("%s tries again %v", u, got)
 		}
@@ -259,17 +259,20 @@ func TestArtworkWaitsForTheWindowsPixels(t *testing.T) {
 	track.Artwork = []media.Image{{URL: "https://example.com/cover.jpg", Width: 600, Height: 600}}
 	s.p.PlayTracks([]media.Track{track}, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing && !st.Loading })
-	tt := testerOf(t, s, 1280, 820)
-	first := s.art.clock
-	s.drain()
-	tt.Frame()
-	if s.art.clock == first {
-		t.Fatal("no cover asked for once the window's pixels are known")
-	}
-	for k, e := range s.art.m {
-		if e.used <= first {
-			t.Errorf("%s loaded at %d px for the first frame only", k.url, k.px)
+	tt := newTester(t, s, s.view, 1280, 820)
+	// The view is made and nothing painted yet. Home's tile prints its cover
+	// at a size of its own, whatever the window's pixels.
+	for k := range s.art.m {
+		if k.px != bucket(600) {
+			t.Errorf("%s loads at %d px before the window's pixels are known", k.url, k.px)
 		}
+	}
+	asked := len(s.art.m)
+	tt.Frame()
+	drain(s)
+	tt.Frame()
+	if len(s.art.m) == asked {
+		t.Fatal("no cover asked for once the window's pixels are known")
 	}
 }
 
@@ -302,8 +305,8 @@ func (s *stillArt) LargeImage(_ context.Context, _ string) (image.Image, error) 
 func TestArtworkAsksTheLargeStillOnItsOwn(t *testing.T) {
 	src := &stillArt{}
 	a := newTestArt(src)
-	a.get(nil, "https://i.ytimg.com/vi/a/hqdefault.jpg", 40)
-	a.getLarge(nil, "https://i.ytimg.com/vi/a/hqdefault.jpg", 512)
+	a.get("https://i.ytimg.com/vi/a/hqdefault.jpg", 40)
+	a.getLarge("https://i.ytimg.com/vi/a/hqdefault.jpg", 512)
 	deadline := time.After(5 * time.Second)
 	for range 2 {
 		select {

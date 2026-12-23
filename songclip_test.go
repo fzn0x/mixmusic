@@ -107,7 +107,7 @@ func TestNowPlayingSongClip(t *testing.T) {
 		t.Errorf("loads %s", js)
 	}
 	framesUntil(t, s, tt, page, "playing: true, active: true")
-	tt.Frame()
+	redraw(s)
 	r, ok := tt.Find("Song clip: " + testTracks[0].Title)
 	if !ok {
 		t.Fatalf("no clip: %q", tt.Texts())
@@ -138,7 +138,7 @@ func TestNowPlayingSongClip(t *testing.T) {
 // plugin that failed three times in a row is told of.
 func TestSongClipsRow(t *testing.T) {
 	s, tt, _ := songClipShell(t)
-	tt.SetSize(1280, 5000)
+	tt.Resize(1280, 5000)
 	show(s, tt, "/settings/playback")
 	if tt.HasText("Show songs' and albums' clips") {
 		t.Error("the row shows with no plugin that gives clips")
@@ -164,7 +164,7 @@ func TestSongClipsRow(t *testing.T) {
 	if !ok || !sw.Checked || sw.Disabled {
 		t.Fatalf("the switch is %+v", sw)
 	}
-	tt.ClickAt(sw.Bounds.X+sw.Bounds.W/2, sw.Bounds.Y+sw.Bounds.H/2)
+	tt.ClickAt(pt(sw.Bounds.X+sw.Bounds.W/2, sw.Bounds.Y+sw.Bounds.H/2))
 	until(t, s, tt, "songs' clips off", func() bool { return !s.svc.Preferences.Get().SongClips })
 
 	set := s.svc.Preferences.Get()
@@ -173,7 +173,7 @@ func TestSongClipsRow(t *testing.T) {
 		t.Fatal(err)
 	}
 	s.refresh()
-	tt.Frame()
+	redraw(s)
 	if sw, _ := tt.AccessByRole(ui.RoleSwitch, "Show songs' and albums' clips"); !sw.Disabled {
 		t.Errorf("with moving covers off, the switch is %+v", sw)
 	}
@@ -196,7 +196,7 @@ func TestSongClipsRow(t *testing.T) {
 func TestAlbumClipsRow(t *testing.T) {
 	s, tt, _ := songClipShell(t)
 	installPlugin(t, s, "albums", albumsPlugin, nil)
-	tt.SetSize(1280, 5000)
+	tt.Resize(1280, 5000)
 	show(s, tt, "/settings/playback")
 	if tt.HasText("Show songs' and albums' clips") {
 		t.Error("the row shows with no plugin that gives clips")

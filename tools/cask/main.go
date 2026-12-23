@@ -5,7 +5,7 @@
 // release.yml runs it once the release is out, and puts the cask in the
 // tap.
 //
-//	go run ./tools/cask -version 0.5.9 -dmg release/mixmusic-0.5.9-macos-universal.dmg -notarized=false -o mixmusic.rb
+//	go run ./tools/cask -version 0.5.9 -dmg release/mixmusic-0.5.9-macos13-universal.dmg -notarized=false -o mixmusic.rb
 package main
 
 import (
@@ -38,7 +38,7 @@ type release struct {
 func main() {
 	root := flag.String("root", ".", "the repository's root")
 	version := flag.String("version", "", "the version released, as 0.5.9")
-	dmg := flag.String("dmg", "", "the release's disk image, mixmusic-<version>-macos-universal.dmg")
+	dmg := flag.String("dmg", "", "the release's disk image, mixmusic-<version>-macos13-universal.dmg")
 	notarized := flag.Bool("notarized", false, "the app is notarized: no caveats on its first launch")
 	out := flag.String("o", "", "the file to write; standard output when empty")
 	flag.Parse()
@@ -73,7 +73,7 @@ func releaseOf(version, dmg string, notarized bool) (release, error) {
 	if !semver.MatchString(version) {
 		return release{}, fmt.Errorf("-version %q is not a version, as 0.5.9", version)
 	}
-	if want := "mixmusic-" + version + "-macos-universal.dmg"; filepath.Base(dmg) != want {
+	if want := "mixmusic-" + version + "-macos13-universal.dmg"; filepath.Base(dmg) != want {
 		return release{}, fmt.Errorf("-dmg %q is not the release's %s", dmg, want)
 	}
 	f, err := os.Open(dmg)

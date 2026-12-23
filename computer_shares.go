@@ -17,6 +17,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -42,99 +43,118 @@ const (
 	shareCheckTimeout = time.Minute
 )
 
+// shareDraft is the signal of the draft of key, and shareSet sets it as a
+// handler does, and has the settings' rows made again, which tell what
+// the flags of the form say.
+func (s *shell) shareDraft(key string) *ui.Signal[string] { return s.listenbrainzDraft(key).text }
+
+func (s *shell) shareSet(key, v string) {
+	s.shareDraft(key).Set(v)
+	s.touch()
+}
+
 // addShareButton opens the form that adds a network folder.
-func (s *shell) addShareButton(c *ui.Context) {
-	if s.button(c, "computer-share-add", locales.ComputerSettingsAddShare(), false).Label(locales.ComputerSettingsAddShareLabel()).Clicked() {
-		s.listenbrainzDraft(shareOpenKey).text = "1"
-	}
+func (s *shell) addShareButton() {
+	s.button("computer-share-add", locales.ComputerSettingsAddShare(), false).Label(locales.ComputerSettingsAddShareLabel()).OnClick(func() {
+		s.shareSet(shareOpenKey, "1")
+	})
 }
 
 // shareRows are the rows of the network folders, and the form that adds
 // one while it's open.
-func (s *shell) shareRows(c *ui.Context, st localfiles.Status) {
+func (s *shell) shareRows(st localfiles.Status) {
 	for i, n := range s.set.NetworkShares {
 		name := n.Name()
 		f := folderStatus(st, localfiles.ShareRoot(n.ID))
-		s.rowWith(c, name, func() { s.folderLine(c, st, f) }, func() {
+		s.rowWith(name, func() { s.folderLine(st, f) }, func() {
 			// A guest's keeps no password.
-			if !n.Guest && s.button(c, "computer-share-password-"+count(i), locales.ComputerShareChangePassword(), false).
-				Label(locales.ComputerShareChangePasswordLabel(name)).Clicked() {
-				s.listenbrainzDraft(sharePasswordFor).text = n.ID
-				s.listenbrainzDraft(shareNewPassword).text = ""
+			if !n.Guest {
+				s.button("computer-share-password-"+count(i), locales.ComputerShareChangePassword(), false).
+					Label(locales.ComputerShareChangePasswordLabel(name)).OnClick(func() {
+					s.shareDraft(sharePasswordFor).Set(n.ID)
+					s.shareSet(shareNewPassword, "")
+				})
 			}
 			// Not while its password is checked, which would keep it for a
 			// folder taken out.
-			busy := s.listenbrainzDraft(shareBusyKey).text == n.ID
-			if s.button(c, "computer-share-remove-"+count(i), locales.ComputerSettingsRemove(), false).Disabled(busy).
-				Label(locales.ComputerSettingsRemoveLabel(name)).Clicked() {
+			busy := s.shareDraft(shareBusyKey).Peek() == n.ID
+			s.button("computer-share-remove-"+count(i), locales.ComputerSettingsRemove(), false).Disabled(busy).
+				Label(locales.ComputerSettingsRemoveLabel(name)).OnClick(func() {
 				s.removeShare(n)
-			}
+			})
 		}, name, "webdav", "nextcloud", "smb", "samba", "windows", "nas", "network", "share")
-		if s.listenbrainzDraft(sharePasswordFor).text == n.ID {
-			s.sharePasswordRow(c, n)
+		if s.shareDraft(sharePasswordFor).Peek() == n.ID {
+			s.sharePasswordRow(n)
 		}
 	}
-	if s.listenbrainzDraft(shareOpenKey).text == "1" {
-		s.shareForm(c)
+	if s.shareDraft(shareOpenKey).Peek() == "1" {
+		s.shareForm()
 	}
 }
 
 // shareForm is the form that adds a network folder: its address, the user
 // and the password, with the warning of plain http, or of an SMB share's,
 // which may be a guest's, of neither, and add, which checks them first.
-func (s *shell) shareForm(c *ui.Context) {
+// What the user types follows the drafts' signals, so that the rows made
+// again by the settings keep what was typed.
+func (s *shell) shareForm() {
 	k := &s.lk
 	about := locales.ComputerShareAbout(secretWhere())
-	s.found(c, locales.ComputerSettingsAddShareLabel(), about+" WebDAV Nextcloud SMB Samba NAS", func() {
-		ui.Text(c, about).FontSize(k.smallSize()).TextColor(k.muted).Padding(12, 0).MaxWidth(720)
-		addr, user, password := s.listenbrainzDraft(shareAddressKey), s.listenbrainzDraft(shareUserKey), s.listenbrainzDraft(sharePasswordKey)
-		s.rowOf(c, locales.LibrefmSettingsAddress(), locales.ComputerShareAddressHint(), func() {
-			keyboard(ui.TextInput(c.Key(shareAddressKey), &addr.text), fieldURL).Placeholder("https://nas.example.com/dav/music").Width(260).
-				Label(locales.LibrefmSettingsAddress())
+	s.found(locales.ComputerSettingsAddShareLabel(), about+" WebDAV Nextcloud SMB Samba NAS", func() {
+		ui.Text(about).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Padding(12, 0), style.MaxWidth(720))
+		addr, user, password := s.shareDraft(shareAddressKey), s.shareDraft(shareUserKey), s.shareDraft(sharePasswordKey)
+		guestDraft := s.shareDraft(shareGuestKey)
+		smb := func() bool { return app.SMBAddress(addr.Get()) }
+		guest := func() bool { return smb() && guestDraft.Get() == "1" }
+		s.rowOf(locales.LibrefmSettingsAddress(), locales.ComputerShareAddressHint(), func() {
+			in := keyboard(ui.TextInput(addr), fieldURL).Placeholder("https://nas.example.com/dav/music")
+			in.Key(shareAddressKey).Style(style.Width(260)).Label(locales.LibrefmSettingsAddress())
 		})
-		smb := app.SMBAddress(addr.text)
-		guestDraft := s.listenbrainzDraft(shareGuestKey)
-		guest := smb && guestDraft.text == "1"
-		if smb {
-			s.rowOf(c, locales.ComputerShareGuest(), locales.ComputerShareGuestHint(), func() {
-				on := guest
-				if s.switchOf(c.Key(shareGuestKey), &on).Label(locales.ComputerShareGuest()).Changed() {
-					guestDraft.text = ""
-					if on {
-						guestDraft.text = "1"
+		ui.Show(smb, func() {
+			s.rowOf(locales.ComputerShareGuest(), locales.ComputerShareGuestHint(), func() {
+				on := ui.NewSignal(guestDraft.Peek() == "1")
+				s.switchOf(on, locales.ComputerShareGuest()).Key(shareGuestKey).OnChange(func() {
+					guestDraft.Set("")
+					if on.Peek() {
+						guestDraft.Set("1")
 					}
-				}
+				})
 			})
-		}
-		if !guest {
-			s.rowOf(c, locales.ServerSettingsUser(), "", func() {
-				keyboard(ui.TextInput(c.Key(shareUserKey), &user.text), fieldCode).Width(260).Label(locales.ServerSettingsUser())
+		})
+		ui.Show(func() bool { return !guest() }, func() {
+			s.rowOf(locales.ServerSettingsUser(), "", func() {
+				in := keyboard(ui.TextInput(user), fieldCode)
+				in.Key(shareUserKey).Style(style.Width(260)).Label(locales.ServerSettingsUser())
 			})
-			s.rowOf(c, locales.NetworkPassword(), locales.ComputerShareAppPassword(), func() {
-				keyboard(ui.TextInput(c.Key(sharePasswordKey), &password.text), fieldCode).Password().Width(260).Label(locales.NetworkPassword())
+			s.rowOf(locales.NetworkPassword(), locales.ComputerShareAppPassword(), func() {
+				in := keyboard(ui.TextInput(password), fieldCode).Password(true)
+				in.Key(sharePasswordKey).Style(style.Width(260)).Label(locales.NetworkPassword())
 			})
-		}
-		switch {
-		case plainHTTP(addr.text):
-			ui.Text(c, locales.ServerSettingsPlain()).FontSize(k.smallSize()).TextColor(k.danger).Padding(8, 0).MaxWidth(720)
-		case smb && !guest:
-			ui.Text(c, locales.ComputerShareSMBPlain()).FontSize(k.smallSize()).TextColor(k.muted).Padding(8, 0).MaxWidth(720)
-		}
-		busy := s.listenbrainzDraft(shareBusyKey).text == "add"
+		})
+		ui.Dynamic(func() {
+			switch {
+			case plainHTTP(addr.Get()):
+				ui.Text(locales.ServerSettingsPlain()).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.Padding(8, 0), style.MaxWidth(720))
+			case smb() && !guest():
+				ui.Text(locales.ComputerShareSMBPlain()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Padding(8, 0), style.MaxWidth(720))
+			}
+		})
+		busy := s.shareDraft(shareBusyKey).Peek() == "add"
 		label := locales.SuggestionsAdd()
 		if busy {
 			label = locales.ServerSettingsTesting()
 		}
-		a, u, p := strings.TrimSpace(addr.text), strings.TrimSpace(user.text), password.text
 		// An SMB share is read as a user, or as a guest.
-		missing := a == "" || smb && !guest && u == ""
-		ui.Row(c).Gap(8).Padding(12, 0).Children(func() {
-			if s.button(c, "computer-share-in", label, true).Disabled(busy || missing).Clicked() {
-				s.addShare(a, u, p, guest)
-			}
-			if s.button(c, "computer-share-cancel", locales.LibraryCancel(), false).Disabled(busy).Clicked() {
+		missing := func() bool {
+			return strings.TrimSpace(addr.Get()) == "" || smb() && !guest() && strings.TrimSpace(user.Get()) == ""
+		}
+		ui.Row().Style(style.Gap(8), style.Padding(12, 0)).Children(func() {
+			s.button("computer-share-in", label, true).Disabled(func() bool { return busy || missing() }).OnClick(func() {
+				s.addShare(strings.TrimSpace(addr.Peek()), strings.TrimSpace(user.Peek()), password.Peek(), guest())
+			})
+			s.button("computer-share-cancel", locales.LibraryCancel(), false).Disabled(busy).OnClick(func() {
 				s.closeShareForm()
-			}
+			})
 		})
 	})
 }
@@ -142,15 +162,16 @@ func (s *shell) shareForm(c *ui.Context) {
 // closeShareForm closes the form, forgetting what it held.
 func (s *shell) closeShareForm() {
 	for _, key := range []string{shareOpenKey, shareAddressKey, shareUserKey, sharePasswordKey, shareGuestKey} {
-		s.listenbrainzDraft(key).text = ""
+		s.shareDraft(key).Set("")
 	}
+	s.touch()
 }
 
 // addShare checks the network folder at address, as user with password,
 // or as a guest when guest is set, beside the main thread, and adds it to
 // the library once it answers.
 func (s *shell) addShare(address, user, password string, guest bool) {
-	s.listenbrainzDraft(shareBusyKey).text = "add"
+	s.shareSet(shareBusyKey, "add")
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), shareCheckTimeout)
 		defer cancel()
@@ -162,48 +183,49 @@ func (s *shell) addShare(address, user, password string, guest bool) {
 			n, err = s.svc.LocalFiles.AddShare(ctx, address, user, password)
 		}
 		s.update(func() {
-			s.listenbrainzDraft(shareBusyKey).text = ""
+			s.shareSet(shareBusyKey, "")
 			if err != nil {
-				s.notes = append(s.notes, wordsNotice(err))
+				s.tell(wordsNotice(err))
 				return
 			}
 			if slices.ContainsFunc(s.set.NetworkShares, func(o settings.NetworkShare) bool { return o.Address == n.Address && o.User == n.User }) {
 				// The password kept for the new one goes, beside the main
 				// thread: the folder's own stays.
 				go s.svc.LocalFiles.ForgetShare(n.ID)
-				s.notes = append(s.notes, notice(locales.ComputerInLibrary(n.Name())))
+				s.tell(notice(locales.ComputerInLibrary(n.Name())))
 				return
 			}
 			s.closeShareForm()
 			s.set.NetworkShares = append(slices.Clone(s.set.NetworkShares), n)
 			s.save()
-			s.notes = append(s.notes, notice(locales.ComputerReadingFolder(n.Name())))
+			s.tell(notice(locales.ComputerReadingFolder(n.Name())))
 		})
 	}()
 }
 
 // sharePasswordRow is the field of the password of the network folder n,
 // typed again, with save, which checks it first, and cancel.
-func (s *shell) sharePasswordRow(c *ui.Context, n settings.NetworkShare) {
-	password := s.listenbrainzDraft(shareNewPassword)
-	busy := s.listenbrainzDraft(shareBusyKey).text == n.ID
+func (s *shell) sharePasswordRow(n settings.NetworkShare) {
+	password := s.shareDraft(shareNewPassword)
+	busy := s.shareDraft(shareBusyKey).Peek() == n.ID
 	save := locales.LibrarySave()
 	if busy {
 		save = locales.ServerSettingsTesting()
 	}
 	// Under the search of the settings, as its folder's row is.
-	s.found(c, n.Name(), locales.NetworkPassword(), func() {
-		s.rowOf(c, locales.NetworkPassword(), locales.ComputerShareAppPassword(), func() {
-			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-				keyboard(ui.TextInput(c.Key(shareNewPassword), &password.text), fieldCode).Password().Width(200).
+	s.found(n.Name(), locales.NetworkPassword(), func() {
+		s.rowOf(locales.NetworkPassword(), locales.ComputerShareAppPassword(), func() {
+			ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
+				in := keyboard(ui.TextInput(password), fieldCode).Password(true)
+				in.Key(shareNewPassword).Style(style.Width(200)).
 					Label(locales.ComputerShareChangePasswordLabel(n.Name()))
-				if s.button(c, "computer-share-password-save", save, true).Disabled(busy).Clicked() {
-					s.setSharePassword(n, password.text)
-				}
-				if s.button(c, "computer-share-password-cancel", locales.LibraryCancel(), false).Disabled(busy).Clicked() {
-					s.listenbrainzDraft(sharePasswordFor).text = ""
-					password.text = ""
-				}
+				s.button("computer-share-password-save", save, true).Disabled(busy).OnClick(func() {
+					s.setSharePassword(n, password.Peek())
+				})
+				s.button("computer-share-password-cancel", locales.LibraryCancel(), false).Disabled(busy).OnClick(func() {
+					s.shareDraft(sharePasswordFor).Set("")
+					s.shareSet(shareNewPassword, "")
+				})
 			})
 		})
 	})
@@ -212,20 +234,20 @@ func (s *shell) sharePasswordRow(c *ui.Context, n settings.NetworkShare) {
 // setSharePassword checks password with the network folder n, beside the
 // main thread, and keeps it in place of its password once it's taken.
 func (s *shell) setSharePassword(n settings.NetworkShare, password string) {
-	s.listenbrainzDraft(shareBusyKey).text = n.ID
+	s.shareSet(shareBusyKey, n.ID)
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), shareCheckTimeout)
 		defer cancel()
 		err := s.svc.LocalFiles.SetSharePassword(ctx, n.ID, password)
 		s.update(func() {
-			s.listenbrainzDraft(shareBusyKey).text = ""
+			s.shareSet(shareBusyKey, "")
 			if err != nil {
-				s.notes = append(s.notes, wordsNotice(err))
+				s.tell(wordsNotice(err))
 				return
 			}
-			s.listenbrainzDraft(sharePasswordFor).text = ""
-			s.listenbrainzDraft(shareNewPassword).text = ""
-			s.notes = append(s.notes, notice(locales.ComputerReadingFolder(n.Name())))
+			s.shareDraft(sharePasswordFor).Set("")
+			s.shareSet(shareNewPassword, "")
+			s.tell(notice(locales.ComputerReadingFolder(n.Name())))
 		})
 	}()
 }
@@ -238,6 +260,7 @@ func (s *shell) removeShare(n settings.NetworkShare) {
 		locales.LibraryRemove(), func() {
 			s.set.NetworkShares = slices.DeleteFunc(slices.Clone(s.set.NetworkShares), func(o settings.NetworkShare) bool { return o.ID == n.ID })
 			s.save()
+			s.touch()
 		})
 }
 

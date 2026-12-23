@@ -30,7 +30,7 @@ func TestBlockArtist(t *testing.T) {
 	if err := tt.ChooseMenuItem("Block artist", "Aphex Twin"); err != nil {
 		t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 	}
-	s.drain()
+	drain(s)
 	if !s.svc.Collection.IsBlocked(media.Artist{Name: "Aphex Twin"}) {
 		t.Fatal("the artist isn't blocked")
 	}
@@ -110,7 +110,7 @@ func TestBlockedArtistsList(t *testing.T) {
 	if err := tt.Click("Unblock Alpha"); err != nil {
 		t.Fatalf("%v: %q", err, tt.Texts())
 	}
-	s.drain()
+	drain(s)
 	if s.svc.Collection.IsBlocked(media.Artist{ID: "yt:UC1", Name: "Alpha"}) || !s.svc.Collection.IsBlocked(media.Artist{ID: "spotify:2", Name: "Beta"}) {
 		t.Error("Unblock took back the wrong block")
 	}
@@ -137,7 +137,7 @@ func TestBlockedArtistInSearch(t *testing.T) {
 	if err := tt.ChooseMenuItem("Block artist"); err != nil {
 		t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if tt.HasText("Low Tide") || !tt.HasText("High Tide") || !tt.HasText(artist.Name) {
 		t.Errorf("after the block, the search shows %q", tt.Texts())
@@ -148,7 +148,7 @@ func TestBlockedArtistInSearch(t *testing.T) {
 	if err := tt.ChooseMenuItem("Unblock artist"); err != nil {
 		t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !tt.HasText("Low Tide") {
 		t.Errorf("after the unblock, the search shows %q", tt.Texts())

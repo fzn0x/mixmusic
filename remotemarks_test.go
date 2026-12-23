@@ -4,8 +4,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/ui"
-
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/remote"
@@ -69,11 +67,11 @@ func TestRemotePageMarksParts(t *testing.T) {
 		return ok && lt.HasText("Type the code Desktop shows.")
 	})
 	lt.Type(code)
-	lap.drain()
+	drain(lap)
 	lt.Frame()
 	click(t, lap, lt, "pair")
 	untilBoth(t, desk, dt, lap, lt, "the highlight there", func() bool {
-		_, ok := lt.Access("Jump to the highlight")
+		_, ok := lt.AccessNamed("Jump to the highlight")
 		return ok && lt.HasText("Midnight City")
 	})
 
@@ -97,7 +95,7 @@ func TestRemotePageMarksParts(t *testing.T) {
 	if n := inked(bar, lap.lk.danger, at(148*time.Second), at(152*time.Second)); n == 0 {
 		t.Error("the highlight isn't marked on the remote page")
 	}
-	lt.Move(r.X+float32(pad)+(r.W-float32(2*pad))*40/211, r.Y+r.H/2)
+	lt.MoveTo(pt(r.X+float32(pad)+(r.W-float32(2*pad))*40/211, r.Y+r.H/2))
 	lt.Frame()
 	lt.Advance(time.Second)
 	lt.Frame()
@@ -113,15 +111,15 @@ func TestRemotePageMarksParts(t *testing.T) {
 // the highlight, of a computer that tells no parts, as an older MixMusic.
 func TestRemotePageWithoutMarks(t *testing.T) {
 	s := newTestShell(t)
-	tt := ui.NewTester(func(c *ui.Context) {
-		s.remotePlayer(c, "desk", app.RemoteView{HasState: true, Step: app.RemoteConnected,
+	tt := partTester(t, s, func() {
+		s.remotePlayer("desk", app.RemoteView{HasState: true, Step: app.RemoteConnected,
 			State: remote.State{Track: &remote.Track{Title: "Low Tide"}, Playing: true, PositionMs: 100_000, DurationMs: 211_000}})
 	}, 900, 600)
 	tt.Frame()
 	if _, ok := tt.Find("Seek"); !ok {
 		t.Fatalf("no seek bar: %q", tt.Texts())
 	}
-	if _, ok := tt.Access("Jump to the highlight"); ok {
+	if _, ok := tt.AccessNamed("Jump to the highlight"); ok {
 		t.Error("a computer that tells no highlight offers to jump to it")
 	}
 }

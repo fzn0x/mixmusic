@@ -14,6 +14,7 @@ import (
 	"sync"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -68,11 +69,11 @@ func chosenFace(name string) string {
 func init() { addSettings(colorTypeRows, 45, (*shell).typefaceRow) }
 
 // typefaceRow chooses the face of the text and that of the titles.
-func (s *shell) typefaceRow(c *ui.Context) {
-	s.row(c, locales.AppearanceTypeface(), deviceWords(locales.AppearanceTypefaceDescription, locales.AppearanceTypefaceDescriptionDevice), func() {
-		ui.Row(c).Gap(12).Wrap().Children(func() {
-			s.faceSelect(c, "text-face", locales.AppearanceTypefaceText(), &s.set.TextFont)
-			s.faceSelect(c, "title-face", locales.AppearanceTypefaceTitles(), &s.set.TitleFont)
+func (s *shell) typefaceRow() {
+	s.row(locales.AppearanceTypeface(), deviceWords(locales.AppearanceTypefaceDescription, locales.AppearanceTypefaceDescriptionDevice), func() {
+		ui.Row().Style(style.Gap(12), style.Wrap(true)).Children(func() {
+			s.faceSelect("text-face", locales.AppearanceTypefaceText(), &s.set.TextFont)
+			s.faceSelect("title-face", locales.AppearanceTypefaceTitles(), &s.set.TitleFont)
 		})
 	}, "font", "typeface")
 }
@@ -80,7 +81,7 @@ func (s *shell) typefaceRow(c *ui.Context) {
 // faceSelect is a menu of faces, under label, for the setting name: the
 // theme's, MixMusic's own, the computer's and those of the files the user
 // added, then a font file, which it asks for.
-func (s *shell) faceSelect(c *ui.Context, key, label string, name *string) {
+func (s *shell) faceSelect(key, label string, name *string) {
 	k := &s.lk
 	theme, file := locales.AppearanceTypefaceTheme(), locales.AppearanceTypefaceFile()
 	labels := faceChoices(theme, file, *name)
@@ -88,9 +89,11 @@ func (s *shell) faceSelect(c *ui.Context, key, label string, name *string) {
 	if *name != "" {
 		chosen = *name
 	}
-	ui.Column(c).Gap(4).Children(func() {
-		ui.Text(c, label).FontSize(k.smallSize()).TextColor(k.muted)
-		if s.selectOf(c.Key(key), &chosen, labels).Width(220).Label(label).Changed() {
+	ui.Column().Style(style.Gap(4)).Children(func() {
+		ui.Text(label).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+		picked := ui.NewSignal(chosen)
+		s.selectOf(picked, labels).Style(style.Width(220)).Label(label).OnChange(func() {
+			chosen := picked.Peek()
 			switch chosen {
 			case file:
 				s.chooseFontFile(name)
@@ -101,7 +104,7 @@ func (s *shell) faceSelect(c *ui.Context, key, label string, name *string) {
 				*name = chosen
 				s.save()
 			}
-		}
+		})
 	})
 }
 
@@ -142,7 +145,7 @@ func (s *shell) chooseFontFile(name *string) {
 		}
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, player.Notice{Message: locales.AppearanceTypefaceFileFailed(errorText(err)), Error: true})
+				s.tell(player.Notice{Message: locales.AppearanceTypefaceFileFailed(errorText(err)), Error: true})
 				return
 			}
 			*name = f.Family

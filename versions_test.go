@@ -122,6 +122,7 @@ func TestAlbumVersionsUntold(t *testing.T) {
 		t.Errorf("the switch: %q", tt.Texts())
 	}
 	show(s, tt, artistPath("sp:ada"))
+	reveal(tt, "Kites") // the player bar covers its middle
 	if err := tt.RightClick("Kites"); err != nil {
 		t.Fatal(err)
 	}

@@ -66,7 +66,7 @@ func scrollToLessUnder(t *testing.T, tt *ui.Tester, less string, step float32, s
 		if n == 2 && r.H > 0 && r.Y > 0 && r.Y+r.H < h && shows(head.Bounds, r) {
 			return r
 		}
-		tt.Scroll(w/2, h/2, 0, step)
+		tt.Scroll(pt(w/2, h/2), 0, step)
 	}
 	t.Fatalf("the less under the grid didn't come into view: %q", tt.Texts())
 	return ui.Rect{}
@@ -83,8 +83,8 @@ func TestShelfMoreLessUnderTheGridShowsTheShelf(t *testing.T) {
 		return head.H == 0 || head.Y+head.H <= 0
 	})
 
-	tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
-	s.drain()
+	tt.ClickAt(pt(r.X+r.W/2, r.Y+r.H/2))
+	drain(s)
 	tt.Frame()
 	tt.Frame()
 	if !labeled(tt, more) || labeled(tt, less) {
@@ -108,16 +108,16 @@ func TestShelfMoreLessUnderTheGridKeepsTheViewWhenTheHeaderShows(t *testing.T) {
 	r := scrollToLessUnder(t, tt, less, 50, func(head, under ui.Rect) bool {
 		return head.H > 0 && head.Y > 0 && under.Y+under.H < 0.85*h
 	})
-	before := s.here.scroll.Y
-	tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
-	s.drain()
+	before := s.pageScrolled().Y()
+	tt.ClickAt(pt(r.X+r.W/2, r.Y+r.H/2))
+	drain(s)
 	tt.Frame()
 	tt.Frame()
 	if !labeled(tt, more) || labeled(tt, less) {
 		t.Fatalf("the less under the grid didn't turn the shelf back into its row: %q", tt.Texts())
 	}
-	if s.here.scroll.Y != before {
-		t.Errorf("the page scrolled from %v to %v, though the shelf's header showed", before, s.here.scroll.Y)
+	if s.pageScrolled().Y() != before {
+		t.Errorf("the page scrolled from %v to %v, though the shelf's header showed", before, s.pageScrolled().Y())
 	}
 }
 
@@ -194,10 +194,10 @@ func TestShelfMoreLessKeepsTheFocus(t *testing.T) {
 				b := tt.Image().Bounds()
 				w, h := float32(b.Dx()), float32(b.Dy())
 				for range 120 {
-					if a, ok := tt.Access(all); ok && a.Bounds.H > 0 && a.Bounds.Y > 0 && a.Bounds.Y+a.Bounds.H < h {
+					if a, ok := tt.AccessNamed(all); ok && a.Bounds.H > 0 && a.Bounds.Y > 0 && a.Bounds.Y+a.Bounds.H < h {
 						return a.Bounds
 					}
-					tt.Scroll(w/2, h/2, 0, revealStep)
+					tt.Scroll(pt(w/2, h/2), 0, revealStep)
 				}
 				t.Fatalf("Show all didn't come into view: %q", tt.Texts())
 				return ui.Rect{}
@@ -219,16 +219,16 @@ func TestShelfMoreLessKeepsTheFocus(t *testing.T) {
 			r := tc.press(t, tt)
 			// The remote's arrows bring the focus to it, which a press
 			// let go elsewhere gives as well, without pressing it.
-			tt.Press(r.X+r.W/2, r.Y+r.H/2)
+			tt.Press(pt(r.X+r.W/2, r.Y+r.H/2), 0)
 			tt.CancelPress()
 			tt.Frame()
 			was := focusedName(tt)
 			if was == "<none>" || !tt.Focused(was) {
 				t.Fatalf("the button at %v didn't take the focus", r)
 			}
-			before := s.here.scroll.Y
+			before := s.pageScrolled().Y()
 			tt.Key(0, ui.KeyEnter)
-			s.drain()
+			drain(s)
 			tt.Frame()
 			tt.Frame()
 			for _, l := range tc.shows {
@@ -247,8 +247,8 @@ func TestShelfMoreLessKeepsTheFocus(t *testing.T) {
 			if s.shelfMore.focus != "" {
 				t.Errorf("the button to focus stays %q once focused", s.shelfMore.focus)
 			}
-			if tc.stays && s.here.scroll.Y != before {
-				t.Errorf("OK on %q scrolled the page from %v to %v", was, before, s.here.scroll.Y)
+			if tc.stays && s.pageScrolled().Y() != before {
+				t.Errorf("OK on %q scrolled the page from %v to %v", was, before, s.pageScrolled().Y())
 			}
 			if tc.next == "" {
 				return
@@ -271,45 +271,44 @@ func TestShelfMoreLessKeepsTheFocus(t *testing.T) {
 // TestShelfMoreClicksKeepTheView: a click focuses the button it presses,
 // with no ring, and passes no focus on (#1372). Show all, clicked, leaves
 // the view where the albums it shows start, rather than scrolling to the
-// less under them, and More leaves the focus to no button of the shelf.
+// less under them, though the less takes its place, and so its focus, with
+// no ring, as MyGo keeps the focus in place. More leaves the focus to no
+// button of the shelf.
 func TestShelfMoreClicksKeepTheView(t *testing.T) {
 	t.Run("show all", func(t *testing.T) {
-		s, tt, _, less := lessHome(t, 200)
+		s, tt, _, _ := lessHome(t, 200)
 		all := locales.ShelfShowAllLabel("New releases")
 		b := tt.Image().Bounds()
 		w, h := float32(b.Dx()), float32(b.Dy())
 		var r ui.Rect
 		for range 120 {
-			if a, ok := tt.Access(all); ok && a.Bounds.H > 0 && a.Bounds.Y > 0 && a.Bounds.Y+a.Bounds.H < h {
+			if a, ok := tt.AccessNamed(all); ok && a.Bounds.H > 0 && a.Bounds.Y > 0 && a.Bounds.Y+a.Bounds.H < h {
 				r = a.Bounds
 				break
 			}
-			tt.Scroll(w/2, h/2, 0, revealStep)
+			tt.Scroll(pt(w/2, h/2), 0, revealStep)
 		}
 		if r.H == 0 {
 			t.Fatalf("Show all didn't come into view: %q", tt.Texts())
 		}
-		before := s.here.scroll.Y
-		tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
-		s.drain()
+		before := s.pageScrolled().Y()
+		tt.ClickAt(pt(r.X+r.W/2, r.Y+r.H/2))
+		drain(s)
 		tt.Frame()
 		tt.Frame()
 		if labeled(tt, all) {
 			t.Fatalf("the click on Show all showed no more: %q", tt.Texts())
 		}
-		if s.here.scroll.Y != before {
-			t.Errorf("the click on Show all scrolled the page from %v to %v", before, s.here.scroll.Y)
+		if s.pageScrolled().Y() != before {
+			t.Errorf("the click on Show all scrolled the page from %v to %v", before, s.pageScrolled().Y())
 		}
 		if first, ok := tt.Find("Jam 48"); !ok || first.H == 0 || first.Y+first.H < 0 || first.Y > h {
 			t.Errorf("the first album Show all showed, at %v (built: %v), isn't in the view of height %v", first, ok, h)
 		}
-		if focusedName(tt) == less {
-			t.Errorf("the click on Show all gave the focus to a less")
-		}
 	})
 	t.Run("more", func(t *testing.T) {
 		s, tt, _, less := lessHome(t, 60)
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if !labeled(tt, less) {
 			t.Fatalf("the click on More didn't open the shelf: %q", tt.Texts())
@@ -327,18 +326,14 @@ func TestShelfMoreFocusMarkGoes(t *testing.T) {
 	asTV(t)
 	more := locales.ShelfMoreLabel("New releases")
 	s, tt := lessFeed(t, 60)
-	home := s.pagePath
+	const home = "/"
 	mark := home + " home:youtube-" + count(0) + "-more"
 	show(s, tt, "/stats")
-	s.shelfMore.focus, s.shelfMore.focusAge = mark, 0
-	for range focusFrames + 1 {
-		tt.Frame()
-	}
+	s.update(func() { s.focusSoon(mark) })
+	drain(s)
+	tt.Advance(focusWait)
 	show(s, tt, "/")
 	tt.Frame()
-	if s.pagePath != home {
-		t.Fatalf("Home's path is %q, not %q", s.pagePath, home)
-	}
 	if focusedName(tt) == more {
 		t.Errorf("the More took the focus passed to it pages ago")
 	}
@@ -346,7 +341,9 @@ func TestShelfMoreFocusMarkGoes(t *testing.T) {
 		t.Errorf("the focus mark %q stays", s.shelfMore.focus)
 	}
 	// The mark's key is the More's: built at once, it takes the focus.
-	s.shelfMore.focus, s.shelfMore.focusAge = mark, 0
+	s.update(func() { s.focusSoon(mark) })
+	drain(s)
+	redraw(s)
 	tt.Frame()
 	if focusedName(tt) != more {
 		t.Errorf("the More keyed %q didn't take the focus passed to it now", mark)

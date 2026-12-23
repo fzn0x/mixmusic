@@ -5,8 +5,7 @@ package main
 // videos of lyrics, which the user can leave off.
 
 import (
-	"github.com/egoist/mygo/ui"
-
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -14,10 +13,9 @@ func init() { addSettings(lyricsRows, 40, (*shell).lyricsCardMarkRow) }
 
 // lyricsCardMarkRow switches MixMusic's mark on the cards and videos of
 // lyrics.
-func (s *shell) lyricsCardMarkRow(c *ui.Context) {
-	s.row(c, locales.LyricsCardMark(), locales.LyricsCardMarkHelp(), func() {
-		if s.switchOf(c.Key("lyrics-card-mark"), &s.set.LyricsCardMark).Label(locales.LyricsCardMark()).Changed() {
-			s.save()
-		}
+func (s *shell) lyricsCardMarkRow() {
+	s.row(locales.LyricsCardMark(), locales.LyricsCardMarkHelp(), func() {
+		s.toggle(func(st *settings.Settings) *bool { return &st.LyricsCardMark }, locales.LyricsCardMark()).Key("lyrics-card-mark")
+
 	}, "share", "logo", "watermark", "card", "video")
 }

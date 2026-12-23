@@ -49,7 +49,7 @@ func hidingExplicit(t *testing.T, s *shell) {
 	}
 	s.p.SettingsChanged(s.svc.Preferences.Get())
 	// The window shows the player's notices, as it does once open.
-	t.Cleanup(s.p.Notices(func(n player.Notice) { s.update(func() { s.notes = append(s.notes, n) }) }))
+	t.Cleanup(s.p.Notices(func(n player.Notice) { s.update(func() { s.tell(n) }) }))
 }
 
 // playingTrack reports whether the player plays t.
@@ -328,7 +328,7 @@ func TestHideExplicitSetting(t *testing.T) {
 	// The app tells its player of the settings saved, and the window
 	// shows its notices.
 	s.p.SettingsChanged(s.svc.Preferences.Get())
-	t.Cleanup(s.p.Notices(func(n player.Notice) { s.update(func() { s.notes = append(s.notes, n) }) }))
+	t.Cleanup(s.p.Notices(func(n player.Notice) { s.update(func() { s.tell(n) }) }))
 	until(t, s, tt, "the player told", func() bool {
 		s.p.PlayTracks([]media.Track{saltWind}, 0)
 		return tt.HasText("Salt on the Wind is explicit, and your settings hide explicit content")

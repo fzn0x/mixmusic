@@ -38,7 +38,7 @@ func TestSettingsViewed(t *testing.T) {
 			for _, tab := range settingsTabs {
 				for _, q := range []string{"", "a"} {
 					s.navigate(settingsPath(tab, q))
-					s.drain()
+					drain(s)
 					tt.Frame()
 					tt.Advance(time.Second)
 				}
@@ -178,7 +178,7 @@ func TestCacheOff(t *testing.T) {
 	click(t, s, tt, "Cache size")
 	tt.Key(0, ui.KeyHome)
 	tt.Key(0, ui.KeyEnter)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got := s.svc.Preferences.Get().CacheSizeMB; got != 0 {
 		t.Errorf("the cache keeps %d MB, not none", got)
@@ -207,7 +207,7 @@ func TestTitleSwitch(t *testing.T) {
 	}
 	for _, want := range []bool{false, true} {
 		tt.Key(0, ui.KeySpace)
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if got := s.svc.Preferences.Get().ShowInTitle; got != want {
 			t.Errorf("the switch left the title showing what plays %v, not %v", got, want)
@@ -239,7 +239,7 @@ func TestSkipAISwitch(t *testing.T) {
 	}
 	for _, want := range []bool{true, false} {
 		tt.Key(0, ui.KeySpace)
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if got := s.svc.Preferences.Get().SkipAI; got != want {
 			t.Errorf("the switch left skipping %v, not %v", got, want)
@@ -296,7 +296,7 @@ func TestCoversKept(t *testing.T) {
 			t.Fatalf("clearing doesn't say so: %q", tt.Texts())
 		}
 		time.Sleep(10 * time.Millisecond)
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 	if use := s.svc.System.ArtworkUsage(); use.Images != 0 || use.Bytes != 0 {
@@ -414,8 +414,8 @@ func TestEvenLoudness(t *testing.T) {
 	for x := title.X + title.W; x < 1280 && s.svc.Preferences.Get().Loudness; x += 6 {
 		for _, y := range []float32{title.Y + title.H/2, (title.Y + desc.Y + desc.H) / 2} {
 			if s.svc.Preferences.Get().Loudness {
-				tt.ClickAt(x, y)
-				s.drain()
+				tt.ClickAt(pt(x, y))
+				drain(s)
 				tt.Frame()
 			}
 		}

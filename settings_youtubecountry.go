@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/egoist/mygo/i18n"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -20,22 +21,24 @@ import (
 // Explore ask again (followCountry).
 
 // youtubeCountryRow chooses the country of YouTube Music's content.
-func (s *shell) youtubeCountryRow(c *ui.Context) {
+func (s *shell) youtubeCountryRow() {
 	title := locales.AccountSettingsYouTubeCountryTitle()
 	_, system := s.svc.Accounts.YouTubeCountry()
 	codes, labels := s.countries.of(system)
-	chosen := labels[0]
+	first := labels[0]
 	if i := slices.Index(codes, s.set.YouTubeCountry); i > 0 {
-		chosen = labels[i]
+		first = labels[i]
 	}
-	s.row(c, title, locales.AccountSettingsYouTubeCountryDesc(), func() {
-		if s.selectOf(c.Key("youtube-country"), &chosen, labels).Width(260).Label(title).Changed() {
-			if i := slices.Index(labels, chosen); i >= 0 {
+	chosen := ui.NewSignal(first)
+	s.row(title, locales.AccountSettingsYouTubeCountryDesc(), func() {
+		s.selectOf(chosen, labels).Key("youtube-country").Style(style.Width(260)).Label(title).OnChange(func() {
+			if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 				s.set.YouTubeCountry = codes[i]
 				s.save()
 				s.followCountry()
 			}
-		}
+		})
+
 	}, "country", "region", "location", "charts", "explore")
 }
 

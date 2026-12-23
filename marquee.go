@@ -20,6 +20,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -33,13 +34,12 @@ const (
 	marqueeTailPad     = float32(10) // breathing room past the final glyph
 )
 
-type marqueeLocalKey struct{}
-
 type marqueeKey struct {
-	text string
-	font ui.Font
-	dir  ui.Direction
-	lang string
+	text   string
+	family string
+	size   float32
+	weight int
+	rtl    bool
 }
 
 // marqueeLine keeps per-element hover timing and the cached unwrapped text
@@ -61,12 +61,13 @@ func (m *marqueeLine) layout(key marqueeKey) *ui.TextLayout {
 		m.since = time.Time{}
 	}
 	m.key = key
-	m.tl = ui.ShapeRichTextWith([]ui.Span{{Text: key.text}}, key.font, ui.TextShape{Direction: key.dir})
-	m.width, _ = m.tl.Size()
+	look := style.Of(style.Font(key.family), style.FontSize(key.size), style.FontWeight(style.Weight(key.weight)))
+	m.tl = ui.ShapeRichTextWith([]ui.Span{{Text: key.text}}, look, ui.TextShape{RTL: key.rtl})
+	m.width = m.tl.Width
 	m.lineX, m.rtl = 0, false
-	if lines := m.tl.Lines(); len(lines) > 0 {
-		m.width = lines[0].Rect.W
-		m.lineX = lines[0].Rect.X
+	if lines := m.tl.Lines; len(lines) > 0 {
+		m.width = lines[0].Width
+		m.lineX = lines[0].X
 		m.rtl = lines[0].RTL
 	}
 	return m.tl
@@ -123,53 +124,80 @@ func marqueeOffset(overflow float32, elapsed time.Duration) (offset float32, mov
 
 // hoverScrollText renders single-line text without a Clip wrapper when idle,
 // revealing truncated queue text on hover according to settings.LongTitles.
-// In "tooltip" mode (and in "scroll" mode while s.still(c) is true), it sets
-// MyGo's Tooltip when the previous frame truncated the text. In "scroll" mode,
-// hovering paints the text inside a Draw closure that shifts it across once
-// using p.Now() and asks for no more frames once it returns to the start.
-func (s *shell) hoverScrollText(c *ui.Context, key, text string, size float32, weight int, color ui.Color, hovered bool) {
-	t := ui.Text(c.Key("mq-"+key), text).FontSize(size).TextColor(color).SingleLine().MinWidth(0)
+// In "tooltip" mode (and in "scroll" mode while s.still() is true), it sets
+// MyGo's Tooltip while the text is truncated. In "scroll" mode, hovering
+// (hovered, a function of the signals the row's hover sets, nil for never)
+// paints the text inside a Draw closure that shifts it across once using
+// p.Now() and asks for no more frames once it returns to the start.
+func (s *shell) hoverScrollText(key, text string, size float32, weight int, color style.Color, hovered func() bool) {
+	ui.DynamicOn(func() string {
+		s.prefs.Get()
+		if mode := s.longTitlesMode(); mode != settings.LongTitlesScroll || !s.still() {
+			return mode
+		}
+		return settings.LongTitlesTooltip
+	}, func(mode string) { s.hoverTextAs(mode, key, text, size, weight, color, hovered) })
+}
+
+// hoverTextAs is hoverScrollText in mode, one of the settings' LongTitles.
+func (s *shell) hoverTextAs(mode, key, text string, size float32, weight int, color style.Color, hovered func() bool) {
+	c := ui.Current()
+	t := ui.Text(text).Key("mq-"+key).Style(style.FontSize(size), style.SingleLine(true), style.MinWidth(0))
 	if weight > 0 {
-		t.FontWeight(weight)
+		t.Style(style.FontWeight(style.Weight(weight)))
 	}
-	if text == "" || onPhone || c.Preferences().NoHover {
+	// Whether the pointer can hover, read once: the window is made again
+	// as a mouse comes or goes on a tablet.
+	if text == "" || onPhone || ui.Untrack(c.Preferences).NoHover || hovered == nil && mode == settings.LongTitlesScroll {
+		t.Style(style.TextColor(color))
 		return
 	}
-	mode := s.longTitlesMode()
-	if mode == settings.LongTitlesScroll && s.still(c) {
-		mode = settings.LongTitlesTooltip
-	}
-	st := ui.Local(t, marqueeLocalKey{}, func() marqueeLine { return marqueeLine{} })
 	if mode != settings.LongTitlesScroll {
-		st.since = time.Time{}
-		st.tl = nil
-		if mode == settings.LongTitlesTooltip && t.Truncated() {
-			t.Tooltip(text)
+		t.Style(style.TextColor(color))
+		if mode == settings.LongTitlesTooltip {
+			cut := t.Truncated()
+			t.Tooltip(func() string {
+				if cut.Get() {
+					return text
+				}
+				return ""
+			})
 		}
 		return
 	}
-	if !hovered {
-		st.since = time.Time{}
-		st.tl = nil
-		return
-	}
+	st := &marqueeLine{}
+	// The text is painted by the draw below while it is hovered.
+	t.Style(style.TextColor(func() style.Color {
+		if hovered() {
+			return color.Alpha(0)
+		}
+		return color
+	}))
 	single := text
 	if i := strings.IndexAny(single, "\r\n"); i >= 0 {
 		single = single[:i]
 	}
-	font := ui.Font{Family: s.lk.body, Size: size, Weight: weight}
-	dir := c.Direction()
-	mkey := marqueeKey{text: single, font: font, dir: dir, lang: c.Locale()}
-	t.Font(font.Family).TextColor(color.Alpha(0)).Draw(func(p *ui.Painter, r ui.Rect) {
+	dir := lineWay()
+	mkey := marqueeKey{text: single, family: s.lk.body, size: size, weight: weight, rtl: dir == ui.RightToLeft}
+	ui.Effect(func() {
+		hovered()
+		t.Repaint()
+	})
+	t.Draw(func(p *ui.Painter, r ui.Rect) {
+		if !hovered() {
+			st.since = time.Time{}
+			st.tl = nil
+			return
+		}
 		tl := st.layout(mkey)
-		rtl := dir == ui.RightToLeft || st.rtl
+		rtl := mkey.rtl || st.rtl
 		if r.W <= 0 || st.width <= r.W+0.5 {
 			st.since = time.Time{}
 			x := r.X - st.lineX
 			if rtl {
 				x = r.X + r.W - st.width - st.lineX
 			}
-			p.TextLayout(tl, x, r.Y, color)
+			p.Text(tl, x, r.Y, color)
 			return
 		}
 		now := p.Now()
@@ -181,7 +209,7 @@ func (s *shell) hoverScrollText(c *ui.Context, key, text string, size float32, w
 		if moving {
 			p.AnimationFrame()
 		} else if wait > 0 {
-			p.After(wait)
+			p.RepaintAfter(wait)
 		}
 		x := r.X - st.lineX - offset
 		if rtl {
@@ -191,7 +219,7 @@ func (s *shell) hoverScrollText(c *ui.Context, key, text string, size float32, w
 		// tall diacritics (as in Thai or Vietnamese) and descenders.
 		reach := size
 		p.Clip(ui.Rect{X: r.X, Y: r.Y - reach, W: r.W, H: r.H + 2*reach}, 0, func() {
-			p.TextLayout(tl, x, r.Y, color)
+			p.Text(tl, x, r.Y, color)
 		})
 	})
 }

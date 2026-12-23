@@ -3,8 +3,6 @@ package main
 import (
 	"testing"
 
-	"github.com/egoist/mygo/ui"
-
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -25,7 +23,7 @@ func TestCastHereNamesTheDevice(t *testing.T) {
 			t.Errorf("phone %v: %q, want %q", tc.phone, got, tc.want)
 		}
 		s := newTestShell(t)
-		tt := ui.NewTester(func(c *ui.Context) { s.miniCastDevices(c) }, 320, 400)
+		tt := partTester(t, s, func() { s.miniCastDevices() }, 320, 400)
 		tt.Frame()
 		if !tt.HasText(tc.want) || tt.HasText(tc.other) {
 			t.Errorf("phone %v: miniCastDevices wants %q, not %q: %q", tc.phone, tc.want, tc.other, tt.Texts())

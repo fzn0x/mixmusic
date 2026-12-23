@@ -39,7 +39,7 @@ type miniWindow interface {
 	limit(minW, minH, maxH int)
 	// place moves and sizes the window's content to r.
 	place(r mygo.Rectangle)
-	// invalidate asks for a frame.
+	// invalidate asks for the window to paint again.
 	invalidate()
 }
 
@@ -56,7 +56,10 @@ func (n nativeMini) limit(minW, minH, maxH int) {
 	n.win.SetMaximumSize(0, maxH)
 }
 func (n nativeMini) place(r mygo.Rectangle) { n.win.SetContentBounds(r) }
-func (n nativeMini) invalidate()            { n.win.Invalidate() }
+func (n nativeMini) invalidate() {
+	// It only paints again: what the view shows follows signals (miniMoved).
+	n.win.Invalidate()
+}
 
 // miniMove is the window's move as the panel opens or closes: from where
 // it was, to where it goes, from start on.
@@ -180,6 +183,7 @@ func (s *shell) growMini(part float32) {
 		m.move = &miniMove{from: from, to: to, opening: true, placed: from}
 		s.limitMini()
 		m.win.invalidate()
+		s.update(s.miniMoved)
 	})
 }
 
@@ -200,24 +204,40 @@ func (s *shell) shrinkMini() {
 		m.move = &miniMove{from: from, to: to, placed: from}
 		s.limitMini()
 		m.win.invalidate()
+		s.update(s.miniMoved)
 	})
 }
 
-// moveMini moves the window on its way, a frame at a time, and ends the
+// miniMoved tells the mini player's parts that its window starts a move, and
+// moves the window on its way, a frame at a time (stepMoveMini).
+func (s *shell) miniMoved() {
+	s.miniChanged()
+	if s.mini.move == nil {
+		return
+	}
+	if s.miniMoving == nil {
+		s.miniMoving = ui.OnFrame(func(f ui.Frame) bool { return s.stepMoveMini(f.Now) })
+		return
+	}
+	s.miniMoving.Start()
+}
+
+// stepMoveMini moves the window on its way, a frame at a time, and ends the
 // move once it's there: an opened panel's limits are set, and a closed
-// panel goes. Under Reduce Motion, the window takes its size at once.
-func (s *shell) moveMini(c *ui.Context) {
+// panel goes. Under Reduce Motion, the window takes its size at once. It
+// returns false once the move is done.
+func (s *shell) stepMoveMini(now time.Time) bool {
 	m := &s.mini
 	mv := m.move
 	if mv == nil {
-		return
+		return false
 	}
 	if mv.start.IsZero() {
-		mv.start = c.Now()
+		mv.start = now
 	}
 	t := 1.0
-	if !c.Preferences().ReduceMotion {
-		t = min(float64(c.Now().Sub(mv.start))/float64(miniGrow), 1)
+	if !ui.Current().Preferences().ReduceMotion {
+		t = min(float64(now.Sub(mv.start))/float64(miniGrow), 1)
 	}
 	r := between(mv.from, mv.to, float64(ui.EaseOut(float32(t))))
 	if r != mv.placed {
@@ -225,8 +245,7 @@ func (s *shell) moveMini(c *ui.Context) {
 		m.win.later(func() { m.win.place(r) })
 	}
 	if t < 1 {
-		c.AnimationFrame()
-		return
+		return true
 	}
 	m.move = nil
 	if !mv.opening && m.panel == "" {
@@ -234,7 +253,8 @@ func (s *shell) moveMini(c *ui.Context) {
 		m.shown = ""
 	}
 	m.win.later(s.limitMini)
-	c.Invalidate()
+	s.miniChanged()
+	return false
 }
 
 // compactMini takes the panel out of the window at once, as it closes: the

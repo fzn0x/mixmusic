@@ -4,8 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/egoist/mygo/ui"
-
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -16,7 +15,15 @@ func init() { addSettings(movingRows, 20, (*shell).songClipsRow) }
 // › Playback › Moving covers (#635). It names those plugins and what they're given, or
 // why MixMusic stopped asking one, and shows only while a plugin gives
 // clips; greyed while moving covers don't show.
-func (s *shell) songClipsRow(c *ui.Context) {
+func (s *shell) songClipsRow() {
+	// Made again as a plugin that gives clips comes, goes or fails for good.
+	s.followPlugins(func() string {
+		var b strings.Builder
+		for _, src := range s.plugins.ClipSources() {
+			b.WriteString(src.Name + "\n" + src.Failed() + "\n")
+		}
+		return b.String()
+	})
 	sources := s.plugins.ClipSources()
 	if len(sources) == 0 {
 		return
@@ -36,9 +43,7 @@ func (s *shell) songClipsRow(c *ui.Context) {
 			break
 		}
 	}
-	s.row(c, locales.SongClipsShow(), desc, func() {
-		if s.switchOf(c.Key("song-clips"), &s.set.SongClips).Label(locales.SongClipsShow()).Disabled(!s.set.MovingCovers).Changed() {
-			s.save()
-		}
+	s.row(locales.SongClipsShow(), desc, func() {
+		s.toggle(func(st *settings.Settings) *bool { return &st.SongClips }, locales.SongClipsShow()).Key("song-clips").Disabled(!s.set.MovingCovers)
 	}, "canvas clips video loop animated")
 }

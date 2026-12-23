@@ -31,7 +31,7 @@ func TestLyricSizeSliderReachesTheEnds(t *testing.T) {
 		return a.Bounds
 	}
 	b := slider()
-	tt.ClickAt(b.X+b.W/2, b.Y+b.H/2)
+	tt.ClickAt(pt(b.X+b.W/2, b.Y+b.H/2))
 	tt.Key(0, ui.KeyEnd)
 	if got := s.set.LyricsSize; got != settings.MaxLyricsSize {
 		t.Errorf("End takes the size to %v, not %v", got, settings.MaxLyricsSize)
@@ -42,7 +42,7 @@ func TestLyricSizeSliderReachesTheEnds(t *testing.T) {
 	}
 	// Dragged to the far right.
 	b = slider()
-	tt.ClickAt(b.X+b.W-1, b.Y+b.H/2)
+	tt.ClickAt(pt(b.X+b.W-1, b.Y+b.H/2))
 	if got := s.set.LyricsSize; got != settings.MaxLyricsSize {
 		t.Errorf("a click at the far right takes the size to %v, not %v", got, settings.MaxLyricsSize)
 	}
@@ -57,6 +57,8 @@ func TestLyricSizeSliderReachesTheEnds(t *testing.T) {
 			t.Errorf("%d steps from the start the size is %v, not %v", i, got, want)
 		}
 	}
+	// The slider saves once it rests (saveSoon).
+	tt.Advance(time.Second)
 	if got := newShell(s.a, s.p).set.LyricsSize; got != 1.7 {
 		t.Errorf("the size kept is %v", got)
 	}
@@ -75,12 +77,12 @@ func TestStageRomajiNotes(t *testing.T) {
 	// The stage, over a page with no lyrics of its own, and with the panel of
 	// the lyrics closed, whose notes they would be, doesn't.
 	show(s, tt, "/settings/shortcuts")
-	s.panel = ""
+	s.panel.Set("")
 	s.toggleStage()
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Advance(time.Second)
-	if !s.stage.open {
+	if !s.stageOpen().Peek() {
 		t.Fatal("the stage didn't open")
 	}
 	if !tt.HasText("紙の凧") || !tt.HasText("紙 no 凧") {
@@ -115,7 +117,7 @@ func TestStageBallRoomNeedsSyncedLyrics(t *testing.T) {
 			st.LyricsPlain = true
 			st.LyricsBall = ball
 		})
-		s.drain()
+		drain(s)
 		tt.Frame()
 		tt.Advance(time.Second)
 		return stageMid(t, tt, "Quiet as the harbour light") - stageMid(t, tt, "Sand keeps the shape of it")
@@ -153,16 +155,16 @@ func TestStageShortcutCanBeChanged(t *testing.T) {
 		t.Fatalf("the shortcut is %q, not Mod+Alt+F; shortcuts %v", got, s.set.Shortcuts)
 	}
 	tt.Key(ui.Cmd|ui.Shift, ui.KeyF)
-	s.drain()
+	drain(s)
 	tt.Frame()
-	if s.stage.open || !s.full.open {
-		t.Errorf("Ctrl+Shift+F opened the full-screen lyrics %v, the full-screen player %v", s.stage.open, s.full.open)
+	if s.stageOpen().Peek() || !s.full.open {
+		t.Errorf("Ctrl+Shift+F opened the full-screen lyrics %v, the full-screen player %v", s.stageOpen().Peek(), s.full.open)
 	}
 	s.closeFullPlayer()
 	tt.Key(ui.Cmd|ui.Alt, ui.KeyF)
-	s.drain()
+	drain(s)
 	tt.Frame()
-	if !s.stage.open {
+	if !s.stageOpen().Peek() {
 		t.Error("the new keys don't open the full-screen lyrics")
 	}
 }

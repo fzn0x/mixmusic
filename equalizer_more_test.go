@@ -30,15 +30,15 @@ func eqButton(t *testing.T, s *shell, tt *ui.Tester, name string) {
 	if !ok {
 		t.Fatalf("no button %q: %q", name, tt.Texts())
 	}
-	tt.ClickAt(a.Bounds.X+a.Bounds.W/2, a.Bounds.Y+a.Bounds.H/2)
-	s.drain()
+	tt.ClickAt(pt(a.Bounds.X+a.Bounds.W/2, a.Bounds.Y+a.Bounds.H/2))
+	drain(s)
 	tt.Frame()
 }
 
 // eqTypeName empties the field of the dialog that asks for a name, and
 // types name there.
 func eqTypeName(s *shell, tt *ui.Tester, name string) {
-	for range len([]rune(s.naming.value)) {
+	for range len([]rune(s.naming.Peek().value.Peek())) {
 		tt.Key(0, ui.KeyBackspace)
 	}
 	tt.Type(name)
@@ -93,7 +93,7 @@ func TestEqualizerPresetsOfYourOwn(t *testing.T) {
 	s.save()
 	tt.Frame()
 	click(t, s, tt, "Save as…")
-	if s.naming == nil || s.naming.value != "Desk" {
+	if s.naming.Peek() == nil || s.naming.Peek().value.Peek() != "Desk" {
 		t.Fatalf("the dialog doesn't start from the preset's name: %+v", s.naming)
 	}
 	eqTypeName(s, tt, "DESK")
@@ -115,11 +115,11 @@ func TestEqualizerPresetsOfYourOwn(t *testing.T) {
 		click(t, s, tt, "Save as…")
 		eqTypeName(s, tt, c.name)
 		eqButton(t, s, tt, "Save")
-		if !tt.HasText(c.why) || s.naming == nil || s.naming.value != c.name {
+		if !tt.HasText(c.why) || s.naming.Peek() == nil || s.naming.Peek().value.Peek() != c.name {
 			t.Errorf("%q: the window shows %q", c.name, tt.Texts())
 		}
 		tt.Key(0, ui.KeyEscape)
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 	if n := len(eqSaved(s).Presets); n != 1 {
@@ -215,7 +215,7 @@ func TestEqualizerSimpleMode(t *testing.T) {
 	}
 	reveal(tt, "Bass dB")
 	a, _ := tt.AccessByRole(ui.RoleSlider, "Bass dB")
-	tt.ClickAt(a.Bounds.X+a.Bounds.W/2, a.Bounds.Y+a.Bounds.H/2)
+	tt.ClickAt(pt(a.Bounds.X+a.Bounds.W/2, a.Bounds.Y+a.Bounds.H/2))
 	tt.Key(0, ui.KeyEnd)
 	until(t, s, tt, "the bass up", func() bool { return eqSaved(s).Bass == 12 })
 	if q := eqSaved(s); !slices.Equal(q.Gains, settings.ToneGains(12, 0, -3)) || q.Preset != "custom" {
@@ -252,7 +252,7 @@ func TestEqualizerAutoHeadroom(t *testing.T) {
 	until(t, s, tt, "Auto headroom on", func() bool { return eqSaved(s).AutoHeadroom })
 	reveal(tt, "pre dB")
 	a, _ := tt.AccessByRole(ui.RoleSlider, "pre dB")
-	tt.ClickAt(a.Bounds.X+a.Bounds.W/2, a.Bounds.Y+a.Bounds.H/2)
+	tt.ClickAt(pt(a.Bounds.X+a.Bounds.W/2, a.Bounds.Y+a.Bounds.H/2))
 	tt.Key(0, ui.KeyHome)
 	until(t, s, tt, "the preamp moved", func() bool { q := eqSaved(s); return !q.AutoHeadroom && q.Preamp == settings.MinPreamp })
 }
@@ -291,9 +291,9 @@ func TestSoundRows(t *testing.T) {
 		if !ok {
 			t.Fatalf("no slider %q", name)
 		}
-		tt.ClickAt(a.Bounds.X+a.Bounds.W/2, a.Bounds.Y+a.Bounds.H/2)
+		tt.ClickAt(pt(a.Bounds.X+a.Bounds.W/2, a.Bounds.Y+a.Bounds.H/2))
 		tt.Key(0, key)
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 	slide("Balance", ui.KeyHome)
@@ -329,15 +329,15 @@ func TestSoundRows(t *testing.T) {
 // leans it left.
 func TestBalanceLeftToRight(t *testing.T) {
 	s := rtlShell(t, settings.LayoutTiles)
-	tt := rtlTester(s, 1280, 1000, ui.RightToLeft)
+	tt := rtlTester(t, s, 1280, 1000, ui.RightToLeft)
 	show(s, tt, "/settings/playback")
 	reveal(tt, locales.EqualizerBalance())
 	a, ok := tt.AccessByRole(ui.RoleSlider, locales.EqualizerBalance())
 	if !ok {
 		t.Fatalf("no slider: %q", tt.Texts())
 	}
-	tt.ClickAt(a.Bounds.X+a.Bounds.W/4, a.Bounds.Y+a.Bounds.H/2)
-	s.drain()
+	tt.ClickAt(pt(a.Bounds.X+a.Bounds.W/4, a.Bounds.Y+a.Bounds.H/2))
+	drain(s)
 	tt.Frame()
 	until(t, s, tt, "the balance to the left", func() bool { b := eqSaved(s).Balance; return b < -30 && b > -70 })
 }

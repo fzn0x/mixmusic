@@ -121,6 +121,8 @@ type playLog struct {
 	// rewrites counts the changes to the plays that don't come with a
 	// change to the history: of the tracks a retarget moved.
 	rewrites uint64
+	// told, if set, is told of each rewrite, once it is written.
+	told func()
 
 	io sync.Mutex
 	// pending holds the lines whose append failed, which go with the next.
@@ -430,6 +432,7 @@ func (g *playLog) remove(id string) (int, error) {
 	g.plays = keep
 	g.changes++
 	g.rewrites++
+	defer g.tell()
 	v, done := g.write()
 	defer done()
 	g.whole = true

@@ -46,7 +46,7 @@ func TestComputerLeaveOut(t *testing.T) {
 	s.setPref(func(st *settings.Settings) { st.LeftOutFolders = []string{filepath.Join(music, "Ada Field")} })
 	s.save()
 	waitScanned(t, s)
-	tt.Frame()
+	redraw(s)
 	for _, want := range []string{"Left out: Ada Field", "Leaves out 2 tracks", "4 tracks"} {
 		if !tt.HasText(want) {
 			t.Errorf("no %q in Settings: %q", want, tt.Texts())

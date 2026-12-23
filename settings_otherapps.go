@@ -3,11 +3,11 @@ package main
 import (
 	"runtime"
 
-	"github.com/egoist/mygo/ui"
-
 	"github.com/fzn0x/mixmusic/internal/audio/output"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
+
+	"github.com/egoist/mygo/ui"
 )
 
 // Pausing or lowering the music while another app plays sound, in Settings
@@ -41,55 +41,59 @@ func otherAppsDescription(goos string) string {
 }
 
 // otherAppsRow is the switch that has the music give way.
-func (s *shell) otherAppsRow(c *ui.Context) {
+func (s *shell) otherAppsRow() {
 	if !otherAppsShown() {
 		return
 	}
-	s.row(c, locales.OtherAppsPauseTitle(), otherAppsDescription(runtime.GOOS), func() {
-		on := s.set.OtherApps.Pause
-		if s.switchOf(c.Key("other-apps"), &on).Label(locales.OtherAppsPauseTitle()).Changed() {
-			s.set.OtherApps.Pause = on
-			if !on {
+	s.row(locales.OtherAppsPauseTitle(), otherAppsDescription(runtime.GOOS), func() {
+		on := ui.NewSignal(s.set.OtherApps.Pause)
+		s.switchOf(on, locales.OtherAppsPauseTitle()).Key("other-apps").OnChange(func() {
+			s.set.OtherApps.Pause = on.Peek()
+			if !on.Peek() {
 				s.set.OtherApps.Resume = false
 			}
 			s.save()
-		}
+			s.touch()
+		})
 	}, "pause", "duck", "lower", "call", "video", "game", "another app", "other app")
 }
 
 // otherAppsActionRow chooses between pausing the music and lowering it,
 // under the switch, while it is on.
-func (s *shell) otherAppsActionRow(c *ui.Context) {
+func (s *shell) otherAppsActionRow() {
 	if !otherAppsShown() || !s.set.OtherApps.Pause {
 		return
 	}
-	s.row(c, locales.OtherAppsActionTitle(), locales.OtherAppsActionDescription(), func() {
-		at := 0
+	s.row(locales.OtherAppsActionTitle(), locales.OtherAppsActionDescription(), func() {
+		first := 0
 		if s.set.OtherApps.Action == settings.OtherAppsLower {
-			at = 1
+			first = 1
 		}
-		if s.segmented(c, "other-apps-action", locales.OtherAppsActionTitle(), &at,
-			locales.OtherAppsActionPause(), locales.OtherAppsActionLower()) {
+		at := ui.NewSignal(first)
+		s.segmented("other-apps-action", locales.OtherAppsActionTitle(), at, func() {
 			s.set.OtherApps.Action = settings.OtherAppsPause
-			if at == 1 {
+			if at.Peek() == 1 {
 				s.set.OtherApps.Action = settings.OtherAppsLower
 			}
 			s.save()
-		}
+		}, locales.OtherAppsActionPause(), locales.OtherAppsActionLower())
 	}, "pause", "lower", "duck", "quieter")
 }
 
 // otherAppsResumeRow plays the music again when the other app goes quiet.
-func (s *shell) otherAppsResumeRow(c *ui.Context) {
+func (s *shell) otherAppsResumeRow() {
 	if !otherAppsShown() {
 		return
 	}
-	s.row(c, locales.OtherAppsResumeTitle(), locales.OtherAppsResumeDescription(), func() {
+	s.row(locales.OtherAppsResumeTitle(), locales.OtherAppsResumeDescription(), func() {
 		off := !s.set.OtherApps.Pause
-		on := s.set.OtherApps.Resume
-		if s.switchOf(c.Key("other-apps-resume"), &on).Label(locales.OtherAppsResumeTitle()).Disabled(off).Changed() && !off {
-			s.set.OtherApps.Resume = on
-			s.save()
-		}
+		on := ui.NewSignal(s.set.OtherApps.Resume)
+		s.switchOf(on, locales.OtherAppsResumeTitle()).Key("other-apps-resume").Disabled(off).OnChange(func() {
+			if !off {
+				s.set.OtherApps.Resume = on.Peek()
+				s.save()
+			}
+		})
+
 	}, "resume", "play again", "quiet")
 }

@@ -42,7 +42,7 @@ func (f *fakeMini) run() {
 	}
 	if size := [2]int{f.rect.Width, f.rect.Height}; size != f.size {
 		f.size = size
-		f.tt.SetSize(size[0], size[1])
+		f.tt.Resize(float32(size[0]), float32(size[1]))
 	}
 	if f.dirty {
 		f.dirty = false
@@ -54,17 +54,17 @@ func (f *fakeMini) run() {
 // they asked, until it stopped moving.
 func (f *fakeMini) settle(t *testing.T, s *shell) {
 	t.Helper()
-	s.drain()
+	drain(s)
 	f.run()
 	for i := 0; s.mini.move != nil || len(f.queue) > 0; i++ {
 		if i > 200 {
 			t.Fatalf("the mini player's window never stops moving: at %+v, going to %+v", f.rect, s.mini.move.to)
 		}
-		s.drain()
+		drain(s)
 		f.tt.Advance(16 * time.Millisecond)
 		f.run()
 	}
-	s.drain()
+	drain(s)
 	f.tt.Frame()
 	f.run()
 }
@@ -80,7 +80,7 @@ func miniAt(t *testing.T, s *shell, x, y, w, h int) (*ui.Tester, *fakeMini) {
 	t.Helper()
 	f := &fakeMini{rect: mygo.Rectangle{X: x, Y: y, Width: w, Height: h}, work: workArea, size: [2]int{w, h}}
 	s.mini.win = f
-	tt := ui.NewTester(s.miniView, w, h)
+	tt := newTester(t, s, s.miniView, float32(w), float32(h))
 	f.tt = tt
 	tt.Frame()
 	f.settle(t, s)

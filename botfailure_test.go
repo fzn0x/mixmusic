@@ -102,7 +102,7 @@ func TestBotCheckFailureToastAndDetails(t *testing.T) {
 			if err := tt.Click("details"); err != nil {
 				t.Fatalf("click details: %v", err)
 			}
-			s.drain()
+			drain(s)
 			tt.Frame()
 			if !tt.HasText(locales.FailureBotTryTitle()) {
 				t.Fatalf("details miss %q: %q", locales.FailureBotTryTitle(), tt.Texts())
@@ -123,7 +123,7 @@ func TestBotCheckFailureToastAndDetails(t *testing.T) {
 			if err := tt.Click("copy the details"); err != nil {
 				t.Fatalf("click copy: %v", err)
 			}
-			s.drain()
+			drain(s)
 			tt.Frame()
 			if len(copied) != 1 {
 				t.Fatalf("copied %d reports, want 1", len(copied))

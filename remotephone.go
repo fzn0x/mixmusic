@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"rsc.io/qr"
 
@@ -25,7 +26,7 @@ type phoneView struct {
 	askOpen  bool
 	codeOpen bool
 	codeOf   string
-	port     string
+	port     *ui.Signal[string]
 	portSet  bool
 	portBad  bool
 	qrFor    string
@@ -36,18 +37,19 @@ type phoneView struct {
 
 // phoneSettings are control from a phone's rows, in the group of remote
 // control.
-func (s *shell) phoneSettings(c *ui.Context) {
+func (s *shell) phoneSettings() {
+	c := ui.Current()
 	rc := s.a.Remote()
 	v := &s.remote.phone
 	on := rc.PhoneOn()
 	if v.turning != nil {
 		on = *v.turning
 	}
-	s.row(c, locales.PhoneRemoteSwitch(), locales.PhoneRemoteAbout(), func() {
-		sw := s.switchOf(c.Key("phone-remote"), &on).Label(locales.PhoneRemoteSwitch()).Disabled(v.turning != nil)
-		if sw.Changed() {
-			s.setPhoneRemote(on)
-		}
+	s.row(locales.PhoneRemoteSwitch(), locales.PhoneRemoteAbout(), func() {
+		onSig := ui.NewSignal(on)
+		s.switchOf(onSig, locales.PhoneRemoteSwitch()).Key("phone-remote").Disabled(v.turning != nil).OnChange(func() {
+			s.setPhoneRemote(onSig.Peek())
+		})
 	}, "phone browser qr code mobile control remote")
 	if !on || v.turning != nil {
 		return
@@ -55,15 +57,15 @@ func (s *shell) phoneSettings(c *ui.Context) {
 	if fw := s.a.Firewall(); fw != nil {
 		s.readFirewall(fw)
 		if s.firewallKeepsOut() {
-			s.hint(c, locales.PhoneRemoteFirewallHint())
+			s.hint(locales.PhoneRemoteFirewallHint())
 		}
 	}
 	if problem := rc.PhoneProblem(); problem != "" {
-		s.hint(c, problem)
+		s.hint(problem)
 	} else if url, until, ok := rc.PhoneURL(); ok {
 		// A new secret once this one runs out.
-		c.After(time.Until(until))
-		s.phoneQR(c, url, rc.PhoneAddress())
+		ui.OnCleanup(c.After(time.Until(until), s.touch))
+		s.phoneQR(url, rc.PhoneAddress())
 	}
 	if nets, chosen := rc.PhoneNetworks(); len(nets) > 1 {
 		labels := make([]string, len(nets))
@@ -74,64 +76,69 @@ func (s *shell) phoneSettings(c *ui.Context) {
 				pick = labels[i]
 			}
 		}
-		s.row(c, locales.PhoneRemoteNetwork(), locales.PhoneRemoteNetworkAbout(), func() {
-			if s.selectOf(c.Key("phone-network"), &pick, labels).Width(240).Label(locales.PhoneRemoteNetwork()).Changed() {
-				addr, _, _ := strings.Cut(pick, " ")
+		s.row(locales.PhoneRemoteNetwork(), locales.PhoneRemoteNetworkAbout(), func() {
+			picked := ui.NewSignal(pick)
+			s.selectOf(picked, labels).Key("phone-network").Style(style.Width(240)).Label(locales.PhoneRemoteNetwork()).OnChange(func() {
+				addr, _, _ := strings.Cut(picked.Peek(), " ")
 				s.phoneSet(func() error { return rc.SetPhoneNetwork(addr) })
-			}
+			})
 		}, "network address wifi ethernet phone")
 	}
 	if !v.portSet {
-		v.port, v.portSet = strconv.Itoa(rc.PhonePort()), true
+		v.port, v.portSet = ui.NewSignal(strconv.Itoa(rc.PhonePort())), true
 	}
-	s.row(c, locales.PhoneRemotePort(), locales.PhoneRemotePortAbout(), func() {
-		in := keyboard(ui.TextInput(c.Key("phone-port"), &v.port), fieldDigits).Width(100).Label(locales.PhoneRemotePort())
-		if in.Submitted() || in.Changed() && !in.Focused() {
-			s.setPhonePort(v.port)
-		}
+	s.row(locales.PhoneRemotePort(), locales.PhoneRemotePortAbout(), func() {
+		in := keyboard(ui.TextInput(v.port), fieldDigits)
+		in.OnSubmit(func() { s.setPhonePort(v.port.Peek()) })
+		in.Key("phone-port").Style(style.Width(100)).Label(locales.PhoneRemotePort()).OnFocus(func(on bool) {
+			if !on {
+				s.setPhonePort(v.port.Peek())
+			}
+		})
 	}, "port phone firewall")
 	if v.portBad {
-		s.hint(c, locales.PhoneRemotePortInvalid())
+		s.hint(locales.PhoneRemotePortInvalid())
 	}
 	keep := rc.KeepPhones()
-	s.row(c, locales.PhoneRemoteKeep(), locales.PhoneRemoteKeepAbout(), func() {
-		if s.switchOf(c.Key("phone-keep"), &keep).Label(locales.PhoneRemoteKeep()).Changed() {
-			s.phoneSet(func() error { return rc.SetKeepPhones(keep) })
-		}
+	s.row(locales.PhoneRemoteKeep(), locales.PhoneRemoteKeepAbout(), func() {
+		kept := ui.NewSignal(keep)
+		s.switchOf(kept, locales.PhoneRemoteKeep()).Key("phone-keep").OnChange(func() {
+			s.phoneSet(func() error { return rc.SetKeepPhones(kept.Peek()) })
+		})
 	}, "keep phones paired")
 	phones := rc.Phones()
 	if len(phones) == 0 {
-		s.hint(c, locales.PhoneRemoteNoPhones())
+		s.hint(locales.PhoneRemoteNoPhones())
 		return
 	}
 	for _, p := range phones {
-		s.row(c, p.Name, locales.RemotePaired(locales.PhoneRemoteControls(), p.Paired.Local()), func() {
-			if s.button(c, "phone-remove-"+p.ID, locales.RemoteRemove(), false).Label(locales.RemoteRemoveLabel(p.Name)).Clicked() {
+		s.row(p.Name, locales.RemotePaired(locales.PhoneRemoteControls(), p.Paired.Local()), func() {
+			s.button("phone-remove-"+p.ID, locales.RemoteRemove(), false).Label(locales.RemoteRemoveLabel(p.Name)).OnClick(func() {
 				rc.RemovePhone(p.ID)
-				s.notes = append(s.notes, notice(locales.RemoteRemoved(p.Name)))
-			}
+				s.tell(notice(locales.RemoteRemoved(p.Name)))
+			})
 		}, "paired phone remove")
 	}
 }
 
 // phoneQR shows the QR code of url, which a phone's camera scans, and the
 // address a phone types.
-func (s *shell) phoneQR(c *ui.Context, url, address string) {
+func (s *shell) phoneQR(url, address string) {
 	k := &s.lk
 	v := &s.remote.phone
 	if v.qrFor != url {
 		v.qrFor, v.qr = url, qrSVG(url)
 	}
-	ui.Row(c.Key("phone-qr")).Gap(18).AlignItems(ui.Center).Padding(8, 0).Children(func() {
+	ui.Row().Key("phone-qr").Style(style.Gap(18), style.Align(style.Center), style.Padding(8, 0)).Children(func() {
 		if v.qr != nil {
 			// The code stays dark on light, as cameras read it, in any theme.
-			ui.Box(c).Size(184, 184).Padding(8).Radius(k.radiusSm).Background(ui.RGBA(255, 255, 255, 1)).Shrink(0).Children(func() {
-				ui.Image(c, v.qr).Size(168, 168).Label(locales.PhoneRemoteQRLabel(address))
+			ui.Box().Style(style.Width(184), style.Height(184), style.Padding(8), style.Radius(k.radiusSm), style.Background(style.RGBA(255, 255, 255, 1)), style.NoShrink(true)).Children(func() {
+				ui.Image(v.qr).Style(style.Width(168), style.Height(168)).Label(locales.PhoneRemoteQRLabel(address))
 			})
 		}
-		ui.Column(c).Gap(8).Grow(1).MinWidth(0).Children(func() {
-			ui.Text(c, locales.PhoneRemoteScan()).FontSize(k.bodySize()).TextColor(k.muted)
-			ui.Text(c, address).FontSize(k.size(1.2)).FontWeight(k.titleWeight()).FontFeatures("tnum").Selectable()
+		ui.Column().Style(style.Gap(8), style.Grow(1), style.MinWidth(0)).Children(func() {
+			ui.Text(locales.PhoneRemoteScan()).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
+			ui.Text(address).Style(style.FontSize(k.size(1.2)), style.FontWeight(style.Weight(k.titleWeight())), style.FontFeatures("tnum")).Selectable()
 		})
 	})
 }
@@ -167,13 +174,15 @@ func qrSVG(text string) *ui.SVG {
 func (s *shell) setPhoneRemote(on bool) {
 	v := &s.remote.phone
 	v.turning = &on
+	s.touch()
 	go func() {
 		err := s.a.Remote().SetPhoneOn(on)
 		s.update(func() {
 			v.turning = nil
+			s.touch()
 			s.firewall.reread()
 			if err != nil {
-				s.notes = append(s.notes, remoteNotice(err))
+				s.tell(remoteNotice(err))
 			}
 		})
 	}()
@@ -202,7 +211,7 @@ func (s *shell) phoneSet(change func() error) {
 		err := change()
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, remoteNotice(err))
+				s.tell(remoteNotice(err))
 			}
 		})
 	}()
@@ -211,52 +220,65 @@ func (s *shell) phoneSet(change func() error) {
 // phoneDialogs ask the user whether a phone may control this computer,
 // and show the code one types; and give the page the window's colors as
 // they change.
-func (s *shell) phoneDialogs(c *ui.Context) {
-	s.phonePageLook()
-	s.phoneAskDialog(c)
-	v := &s.remote.phone
-	code, ok := s.a.Remote().PhoneCode()
-	s.pairingCodeDialog(c, "phone-code", code, ok, &v.codeOpen, &v.codeOf, s.a.Remote().CancelPhoneCode)
+func (s *shell) phoneDialogs() {
+	ui.Watch(s.look.Get, func(k, _ *look) { s.phonePageLook(k) })
+	s.phoneAskDialog()
+	rc := s.a.Remote()
+	s.pairingCodeDialog("phone-code", rc.PhoneCode, rc.CancelPhoneCode)
 }
 
 // phoneAskDialog asks the user whether the phone that scanned the QR code
 // may control this computer: Allow lets it, and Don't allow, Escape or
-// closing refuses it.
-func (s *shell) phoneAskDialog(c *ui.Context) {
-	v := &s.remote.phone
+// closing refuses it. It follows remoteVer.
+func (s *shell) phoneAskDialog() {
 	rc := s.a.Remote()
-	ask, ok := rc.PhoneAsk()
-	if !ok {
-		v.askOpen = false
-		return
-	}
-	v.askOpen = true
-	answered := false
-	message := locales.PhoneAskMessage(ask.Name)
-	s.dialog(c, &v.askOpen, dialogOptions{key: "phone-ask", title: locales.PhoneAskTitle(), width: 460, alert: true, message: message}, func() {
-		ui.Text(c, message).FontSize(s.lk.bodySize())
-	}, func() {
-		if s.dialogButton(c, "phone-ask-deny", locales.RemoteSignInDeny(), false).AutoFocus().Clicked() {
-			v.askOpen = false
+	open := ui.NewSignal(false)
+	// Which ask shows, "" for none.
+	which := ui.NewMemo(func() string {
+		s.remoteVer().Get()
+		ask, ok := rc.PhoneAsk()
+		if !ok {
+			return ""
 		}
-		if s.dialogButton(c, "phone-ask-allow", locales.RemoteSignInAllow(), true).Clicked() {
-			answered = true
-			v.askOpen = false
-			rc.AnswerPhone(true)
+		return "ask\x00" + ask.Name
+	})
+	shown, answered := "", false
+	ui.Watch(which.Get, func(v, _ string) {
+		shown, answered = v, false
+		open.Set(v != "")
+	})
+	ui.Watch(open.Get, func(on, was bool) {
+		if !on && was && shown != "" && !answered {
+			rc.AnswerPhone(false)
 		}
 	})
-	if !v.askOpen && !answered {
-		rc.AnswerPhone(false)
-	}
+	ui.DynamicOn(which.Get, func(v string) {
+		ask, ok := rc.PhoneAsk()
+		if v == "" || !ok {
+			return
+		}
+		message := locales.PhoneAskMessage(ask.Name)
+		s.dialog(open, dialogOptions{key: "phone-ask", title: locales.PhoneAskTitle(), width: 460, alert: true, message: message}, func() {
+			ui.Text(message).Style(style.FontSize(s.lk.bodySize()))
+		}, func() {
+			s.dialogButton("phone-ask-deny", locales.RemoteSignInDeny(), false).AutoFocus().OnClick(func() {
+				s.closeDialog(open)
+			})
+			s.dialogButton("phone-ask-allow", locales.RemoteSignInAllow(), true).OnClick(func() {
+				answered = true
+				rc.AnswerPhone(true)
+				s.closeDialog(open)
+			})
+		})
+	})
 }
 
 // phonePageLook gives the page the window's colors, by the names of
 // page/app.css's variables, as they change.
-func (s *shell) phonePageLook() {
-	k := &s.lk
-	hex := func(col ui.Color) string { return fmt.Sprintf("#%02x%02x%02x", col.R, col.G, col.B) }
+func (s *shell) phonePageLook(k *look) {
+	hex := hexColor
 	colors := map[string]string{"bg": hex(k.bg), "raised": hex(k.raised), "text": hex(k.text), "muted": hex(k.muted),
-		"accent": hex(k.accent), "on-accent": hex(k.accentText), "border": hex(k.border)}
+		"accent": hex(k.accentRaw), "on-accent": hex(k.accentTextRaw), "border": hex(k.border)}
 	key := fmt.Sprint(colors)
 	v := &s.remote.phone
 	if v.lookSent && key == v.lookWas {

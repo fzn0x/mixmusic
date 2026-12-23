@@ -66,10 +66,9 @@ flatpak run --user --command=python3 "$id" -c '
 import ctypes
 for lib in [
     "libglib-2.0.so.0", "libgobject-2.0.so.0", "libgio-2.0.so.0",
-    "libgtk-3.so.0", "libgdk-3.so.0", "libcairo.so.2", "libgdk_pixbuf-2.0.so.0", "libepoxy.so.0",
-    "libayatana-appindicator3.so.1", "libdbusmenu-glib.so.4", "libdbusmenu-gtk3.so.4",
-    "libwebkit2gtk-4.1.so.0", "libjavascriptcoregtk-4.1.so.0", "libsoup-3.0.so.0",
-    "libsecret-1.so.0", "libpulse-simple.so.0", "libgtk-layer-shell.so.0",
+    "libgtk-4.so.1", "libcairo.so.2", "libgdk_pixbuf-2.0.so.0", "libepoxy.so.0",
+    "libwebkitgtk-6.0.so.4", "libjavascriptcoregtk-6.0.so.1", "libsoup-3.0.so.0",
+    "libsecret-1.so.0", "libpulse-simple.so.0", "libgtk4-layer-shell.so.0", "libvulkan.so.1",
 ]:
     ctypes.CDLL(lib)
     print("loaded", lib)

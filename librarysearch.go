@@ -15,6 +15,7 @@ import (
 	"strings"
 
 	"github.com/egoist/mygo/i18n"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/libsearch"
@@ -178,9 +179,10 @@ func (s *shell) playlistKept(key string) (tracks []media.Track, st partStamp, re
 }
 
 // keepLibrary makes the index current on the pages that search it, once
-// one showed it, and while the search page is there.
+// one showed it, and while the search page is there (the keepers run as
+// handlers do, which know the page shown by the router, not by pagePath).
 func (s *shell) keepLibrary() {
-	if s.library.idx != nil || strings.HasPrefix(s.pagePath, "/search") {
+	if s.library.idx != nil || strings.HasPrefix(s.router.Path(), "/search") {
 		s.syncLibrary()
 	}
 }
@@ -515,79 +517,77 @@ func joinWhere(line, place string) string {
 }
 
 // librarySearch is the search page with Your library chosen.
-func (s *shell) librarySearch(c *ui.Context, q string, scopes []string) {
+func (s *shell) librarySearch(q string, scopes []string) {
 	s.syncLibrary()
 	f := s.libraryFind(q, s.libraryOrder(q))
 	counts := []int{-1, len(f.songs), len(f.videos), shelfCount(f.albums), shelfCount(f.artists), shelfCount(f.playlists), shelfCount(f.podcasts)}
-	s.pageHeaderCounts(c, q, searchPivotLabels(), counts, &s.searchPivot)
-	pivot := searchPivots[s.searchPivot]
-	ui.Row(c).Margin(0, 0, 24).Wrap().GapX(16).GapY(12).AlignItems(ui.Center).Children(func() {
-		s.segmented(c, "scope", locales.SearchServices(), &s.searchScope, scopes...)
-		s.sortSelect(c, q, pivot, libraryScope)
+	pivotSig, scope := s.searchPivotOf(), s.searchScopeOf()
+	s.pageHeaderCounts(q, searchPivotLabels(), counts, pivotSig)
+	pivot := searchPivots[max(min(pivotSig.Get(), len(searchPivots)-1), 0)]
+	ui.Row().Style(style.Margin(0, 0, 24)).Style(style.Wrap(true), style.GapX(16), style.GapY(12), style.Align(style.Center)).Children(func() {
+		s.segmented("scope", locales.SearchServices(), scope, func() { s.searchScope = scope.Peek() }, scopes...)
+		s.sortSelect(q, pivot, libraryScope)
 	})
-	if s.searchScope != libraryScope {
-		return
-	}
-	// The order chosen just now, as against the one the frame began with.
+	// The order chosen just now, as against the one the page began with.
 	f = s.libraryFind(q, s.libraryOrder(q))
-	s.unreadLine(c)
+	s.unreadLine()
 	opts := trackListOptions{art: true, album: true, where: func(t media.Track) string { return f.where[t.ID] }}
 	switch pivot {
 	case "all", "songs":
 		songs := f.songs
 		if pivot == "all" {
-			s.sectionTitle(c, locales.SearchSongs())
+			s.sectionTitle(locales.SearchSongs())
 			songs = songs[:min(len(songs), 10)]
 		}
 		opts.empty = locales.SearchLibraryNone()
-		ui.Column(c).Margin(0, 0, 48).Children(func() { s.trackList(c, "library-songs", songs, opts) })
+		ui.Column().Style(style.Margin(0, 0, 48)).Children(func() { s.trackList("library-songs", songs, opts) })
 	case "videos":
 		opts.empty = locales.SearchLibraryNone()
-		ui.Column(c).Margin(0, 0, 48).Children(func() { s.trackList(c, "library-videos", f.videos, opts) })
+		ui.Column().Style(style.Margin(0, 0, 48)).Children(func() { s.trackList("library-videos", f.videos, opts) })
 	}
 	if pivot == "all" && len(f.videos) > 0 {
-		s.sectionTitle(c, locales.SearchVideos())
+		s.sectionTitle(locales.SearchVideos())
 		opts.empty = ""
-		ui.Column(c).Margin(0, 0, 48).Children(func() { s.trackList(c, "library-videos", f.videos[:min(len(f.videos), 5)], opts) })
+		ui.Column().Style(style.Margin(0, 0, 48)).Children(func() { s.trackList("library-videos", f.videos[:min(len(f.videos), 5)], opts) })
 	}
 	shelves := func(kind string, list []libraryShelf, tiles func(sh libraryShelf, key string)) {
 		for i, sh := range list {
 			key := "library-" + kind + "-" + count(i)
 			if pivot == "all" {
-				s.shelf(c, key, sh.title+" · "+searchTitle(kind), func() { tiles(sh, key) })
+				s.shelf(key, sh.title+" · "+searchTitle(kind), func() { tiles(sh, key) })
 				continue
 			}
-			s.sectionTitle(c, sh.title)
-			ui.Column(c).Margin(0, 0, 48).Children(func() { s.tileWrap(c, func() { tiles(sh, key) }) })
+			s.sectionTitle(sh.title)
+			ui.Column().Style(style.Margin(0, 0, 48)).Children(func() { s.tileWrap(func() { tiles(sh, key) }) })
 		}
 	}
 	if pivot == "all" || pivot == "artists" {
 		shelves("artists", f.artists, func(sh libraryShelf, key string) {
 			for i, a := range sh.artists {
-				s.artistTile(c, key+"-"+count(i), a)
+				s.artistTile(key+"-"+count(i), a)
 			}
 		})
 	}
 	if pivot == "all" || pivot == "albums" {
-		shelves("albums", f.albums, func(sh libraryShelf, key string) { s.albumTiles(c, key, sh.albums) })
+		shelves("albums", f.albums, func(sh libraryShelf, key string) { s.albumTiles(key, sh.albums) })
 	}
 	if pivot == "all" || pivot == "playlists" {
 		shelves("playlists", f.playlists, func(sh libraryShelf, key string) {
 			for i, p := range sh.playlists {
-				s.playlistTile(c, key+"-"+count(i), p)
+				s.playlistTile(key+"-"+count(i), p)
 			}
 		})
 	}
 	if pivot == "all" || pivot == "podcasts" {
 		shelves("podcasts", f.podcasts, func(sh libraryShelf, key string) {
 			for i, p := range sh.podcasts {
-				s.podcastTile(c, key+"-"+count(i), p)
+				s.podcastTile(key+"-"+count(i), p)
 			}
 		})
 	}
 	if pivot != "all" && pivot != "songs" && pivot != "videos" && shelfCount(map[string][]libraryShelf{
 		"albums": f.albums, "artists": f.artists, "playlists": f.playlists, "podcasts": f.podcasts}[pivot]) == 0 {
-		s.emptyLine(c, locales.SearchLibraryNone())
+		s.emptyLine(locales.SearchLibraryNone())
 	}
 }
 
@@ -607,22 +607,23 @@ func searchTitle(kind string) string {
 // unreadLine tells how many lists of the services the search holds by
 // their names only, as their tracks weren't read, with a way to read
 // them; while they're read, how far it came.
-func (s *shell) unreadLine(c *ui.Context) {
+func (s *shell) unreadLine() {
 	l := &s.library
 	k := &s.lk
 	if len(l.unread) == 0 {
 		return
 	}
-	ui.Row(c).Wrap().GapX(12).GapY(4).AlignItems(ui.Center).Margin(0, 0, 16).Children(func() {
+	ui.Row().Style(style.Wrap(true), style.GapX(12), style.GapY(4), style.Align(style.Center)).Style(style.Margin(0, 0, 16)).Children(func() {
 		if l.readNow {
-			ui.Spinner(c).Size(16, 16).Label(locales.SearchLibraryReading(numeral(max(l.total-len(l.unread), 0)), numeral(l.total)))
+			ui.Spinner().Style(style.Width(16), style.Height(16)).Label(locales.SearchLibraryReading(numeral(max(l.total-len(l.unread), 0)), numeral(l.total)))
 			return
 		}
-		ui.Text(c, locales.SearchLibraryUnread(len(l.unread))).FontSize(k.smallSize()).TextColor(k.muted)
-		if s.button(c, "library-read-now", locales.SearchLibraryReadNow(), false).Clicked() {
+		ui.Text(locales.SearchLibraryUnread(len(l.unread))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+		s.button("library-read-now", locales.SearchLibraryReadNow(), false).OnClick(func() {
 			l.readNow, l.total = true, len(l.unread)
 			s.readLibraryLists()
-		}
+			s.touch()
+		})
 	})
 }
 

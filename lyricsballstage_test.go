@@ -54,7 +54,7 @@ func TestStageBallFliesToTheNextLine(t *testing.T) {
 		t.Run(string(m.id), func(t *testing.T) {
 			s, tt := stageOn(t, ballSong, 4000*time.Millisecond, false)
 			s.setPref(func(st *settings.Settings) { st.LyricsBallMotion = m.id })
-			s.drain()
+			drain(s)
 			rig := &s.stage.ball
 			// In the middle of the flight, the ball is on its way, in the line's
 			// own plan, a good way from the word it left and the one it goes to.
@@ -132,7 +132,7 @@ func ballDist(x0, y0, x1, y1 float32) float32 {
 func TestStageBoomerangLeavesTheLyrics(t *testing.T) {
 	s, tt := stageOn(t, ballSong, 4000*time.Millisecond, false)
 	s.setPref(func(st *settings.Settings) { st.LyricsBallMotion = settings.LyricBallBoomerang })
-	s.drain()
+	drain(s)
 	m := ballMotionOf(settings.LyricBallBoomerang)
 	rig := &s.stage.ball
 	ballAt(t, s, tt, 8000*time.Millisecond-m.takes/2)
@@ -176,7 +176,7 @@ func TestStageBallMotions(t *testing.T) {
 		{settings.LyricBallMix, 12000 * time.Millisecond, 1, settings.LyricBallBoomerang},
 	} {
 		s.setPref(func(st *settings.Settings) { st.LyricsBallMotion = c.set })
-		s.drain()
+		drain(s)
 		ballAt(t, s, tt, c.pos)
 		got := settings.LyricBallMotion("none")
 		if rig.cur.motion != nil {
@@ -197,11 +197,10 @@ func TestStageBallNeedsTheNextLineTimedByWords(t *testing.T) {
 	if rig.cur.line != 2 || rig.cur.hasNext {
 		t.Errorf("the last line sung word by word has a flight to a line without words: line %d, %v", rig.cur.line, rig.cur.hasNext)
 	}
-	was := rig.stamp
 	ballAt(t, s, tt, 21000*time.Millisecond)
 	tt.Advance(300 * time.Millisecond)
-	if !rig.stamp.Equal(was) {
-		t.Error("a line timed by line gave the ball a plan")
+	if rig.cur.line != 2 {
+		t.Errorf("a line timed by line gave the ball a plan: line %d", rig.cur.line)
 	}
 }
 
@@ -216,7 +215,7 @@ func TestLyricBallMotionSettings(t *testing.T) {
 		t.Fatalf("Settings doesn't offer the motion between lines: %q", tt.Texts())
 	}
 	s.setPref(func(st *settings.Settings) { st.LyricsBallMotion = settings.LyricBallBoomerang })
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !tt.HasText(ballMotionOf(settings.LyricBallBoomerang).about()) {
 		t.Errorf("Settings doesn't say what the boomerang does: %q", tt.Texts())
@@ -231,7 +230,7 @@ func TestLyricBallMotionSettings(t *testing.T) {
 	}
 	// With the ball off there is no motion to choose.
 	s.setPref(func(st *settings.Settings) { st.LyricsBall = false })
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if tt.HasText("Ball between lines") {
 		t.Errorf("Settings offers a motion for a ball that is off: %q", tt.Texts())
@@ -255,7 +254,7 @@ func TestStageBallRender(t *testing.T) {
 	tt.Advance(time.Second)
 	for _, m := range ballMotions[1:] {
 		s.setPref(func(st *settings.Settings) { st.LyricsBallMotion = m.id })
-		s.drain()
+		drain(s)
 		sheet := image.NewRGBA(image.Rect(0, 0, 4*342, 430))
 		for i, u := range []float64{0.12, 0.4, 0.68, 0.96} {
 			ballAt(t, s, tt, 8000*time.Millisecond-m.takes+time.Duration(u*float64(m.takes)))

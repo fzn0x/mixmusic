@@ -4,6 +4,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/lyrics"
@@ -57,11 +58,11 @@ func leadOf(line lyrics.Line, text string, words []lyrics.Word) (string, []lyric
 // its size, in dim, lined up on its side: the words of those of the line
 // sung now (lit) light in lit as they're sung, by the lyrics' time, which
 // shift moves.
-func (s *shell) vocalRow(c *ui.Context, v *lineVocal, size float32, lit bool, litInk, dim ui.Color, family string, shift time.Duration, side ui.Align) ui.Element {
+func (s *shell) vocalRow(v *lineVocal, size float32, lit bool, litInk, dim style.Color, family string, shift time.Duration, side style.Alignment) ui.Element {
 	size *= vocalScale
-	e := textAlign(ui.Text(c, v.text).Font(family).FontSize(size).TextColor(dim), side)
+	e := textAlign(ui.Text(v.text).Style(style.Font(family), style.FontSize(size), style.TextColor(dim)), side)
 	if !lit || len(v.words) == 0 {
 		return e
 	}
-	return s.sungTextWith(c, e, v.text, ui.Font{Family: family, Size: size, Weight: 400}, litInk, dim, v.words, 0, 0, sungOptions{shift: shift, look: sungLook{align: side}})
+	return s.sungTextWith(e, v.text, ui.Font{Family: family, Size: size, Weight: 400}, litInk, dim, v.words, 0, 0, sungOptions{shift: shift, look: sungLook{align: side}})
 }

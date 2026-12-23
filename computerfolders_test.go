@@ -21,7 +21,7 @@ func TestComputerFolders(t *testing.T) {
 	if !tt.HasText("Folders") {
 		t.Errorf("no section Folders in %q", tt.Texts())
 	}
-	s.computer.view = 3
+	s.computer.view.Set(3)
 	tt.Frame()
 	for _, want := range []string{"Shore", filepath.Join("Harbour Lights", "Shore") + " · 3 tracks", "Kites", music + " · 6 tracks"} {
 		if !tt.HasText(want) {

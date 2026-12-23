@@ -70,7 +70,7 @@ func tastePlays() []library.Play {
 // showTaste shows the stats of all time, which the plays of tastePlays
 // fill whatever day it is.
 func showTaste(s *shell, tt *ui.Tester) {
-	s.statsRange = 2
+	s.statsPicked().Set(2)
 	show(s, tt, "/stats")
 }
 
@@ -134,7 +134,7 @@ func TestTasteMapTip(t *testing.T) {
 	}
 	star := m.Stars[0]
 	x, y := plot.X+star.X/taste.FieldW*plot.W, plot.Y+star.Y/taste.FieldH*plot.H
-	tt.Move(x, y)
+	tt.MoveTo(pt(x, y))
 	tt.Frame()
 	line, linked := tasteTip(m, 0)
 	if star.Artist.Name != "Alpha" && star.Artist.Name != "Beta" {
@@ -143,14 +143,14 @@ func TestTasteMapTip(t *testing.T) {
 	if !tt.HasText(line) || !tt.HasText(linked) || linked == "" {
 		t.Fatalf("the pointer on %s doesn't tell %q and %q: %q", star.Artist.Name, line, linked, tt.Texts())
 	}
-	tt.Move(plot.X+1, plot.Y+1)
-	tt.Move(plot.X+2, plot.Y+2)
+	tt.MoveTo(pt(plot.X+1, plot.Y+1))
+	tt.MoveTo(pt(plot.X+2, plot.Y+2))
 	tt.Frame()
 	if tt.HasText(line) {
 		t.Error("the tip stays as the pointer leaves the star")
 	}
-	tt.ClickAt(x, y)
-	s.drain()
+	tt.ClickAt(pt(x, y))
+	drain(s)
 	tt.Frame()
 	if got := s.router.Path(); got != artistPath(star.Artist.ID) {
 		t.Errorf("a click opened %q, want the artist's page", got)
@@ -165,23 +165,23 @@ func TestTasteMapKeys(t *testing.T) {
 	showTaste(s, tt)
 	m := tasteMap(t, s, tt)
 	plot, _ := tt.Find(locales.StatsTasteLabel(4))
-	tt.ClickAt(plot.X+2, plot.Y+2)
-	s.drain()
+	tt.ClickAt(pt(plot.X+2, plot.Y+2))
+	drain(s)
 	tt.Frame()
-	if s.taste.focus != 1 {
-		t.Fatalf("the focus is on star %d, want the most played", s.taste.focus-1)
+	if s.taste.focus.Peek() != 1 {
+		t.Fatalf("the focus is on star %d, want the most played", s.taste.focus.Peek()-1)
 	}
 	for _, dir := range []struct {
 		key    ui.Key
 		dx, dy float32
 	}{{ui.KeyRight, 1, 0}, {ui.KeyLeft, -1, 0}, {ui.KeyDown, 0, 1}, {ui.KeyUp, 0, -1}} {
-		from := s.taste.focus - 1
+		from := s.taste.focus.Peek() - 1
 		want := m.Near(from, dir.dx, dir.dy)
 		tt.Key(0, dir.key)
 		if want < 0 {
 			want = from
 		}
-		if got := s.taste.focus - 1; got != want {
+		if got := s.taste.focus.Peek() - 1; got != want {
 			t.Errorf("%v from star %d went to %d, want %d", dir.key, from, got, want)
 		}
 		line, _ := tasteTip(m, want)
@@ -193,8 +193,8 @@ func TestTasteMapKeys(t *testing.T) {
 		t.Error("the keys told nothing")
 	}
 	tt.Key(0, ui.KeyEscape)
-	if s.taste.focus != 0 {
-		t.Errorf("Escape left the focus on star %d", s.taste.focus-1)
+	if s.taste.focus.Peek() != 0 {
+		t.Errorf("Escape left the focus on star %d", s.taste.focus.Peek()-1)
 	}
 }
 
@@ -210,25 +210,25 @@ func TestTasteConstellations(t *testing.T) {
 	if !ok {
 		t.Fatalf("no row for Gamma's group: %q", tt.Texts())
 	}
-	tt.Move(row.X+row.W/2, row.Y+row.H/2)
+	tt.MoveTo(pt(row.X+row.W/2, row.Y+row.H/2))
 	tt.Frame()
-	if s.taste.hover != 2 {
+	if s.taste.hover.Peek() != 2 {
 		t.Errorf("the pointer on the second row lights group %d, want 2", s.taste.hover)
 	}
 	click(t, s, tt, locales.StatsTasteGroup("Gamma"))
-	if s.taste.group != 2 {
+	if s.taste.group.Peek() != 2 {
 		t.Fatalf("a click focuses group %d, want 2", s.taste.group)
 	}
 	click(t, s, tt, locales.StatsTasteGroup("Gamma"))
-	if s.taste.group != 0 {
+	if s.taste.group.Peek() != 0 {
 		t.Errorf("a second click leaves group %d focused", s.taste.group)
 	}
 	click(t, s, tt, locales.StatsTasteGroup("Alpha"))
 	plot, _ := tt.Find(locales.StatsTasteLabel(4))
-	tt.ClickAt(plot.X+2, plot.Y+2)
-	s.drain()
+	tt.ClickAt(pt(plot.X+2, plot.Y+2))
+	drain(s)
 	tt.Frame()
-	if s.taste.group != 0 {
+	if s.taste.group.Peek() != 0 {
 		t.Errorf("a click on empty space leaves group %d focused", s.taste.group)
 	}
 }
@@ -261,11 +261,11 @@ func TestTasteMapStill(t *testing.T) {
 		if got := !s.taste.since.IsZero(); got == still {
 			t.Errorf("still %v: the reveal started is %v", still, got)
 		}
-		if !still && !tt.FramePending() {
+		if !still && !tt.FrameRequested() {
 			t.Error("the reveal asks for no frames")
 		}
 		tt.Advance(2 * time.Second)
-		if !still && tt.FramePending() {
+		if !still && tt.FrameRequested() {
 			t.Error("the reveal goes on past two seconds")
 		}
 	}
@@ -281,7 +281,7 @@ func TestTasteMapOfYear(t *testing.T) {
 	s := tasteShell(t, plays)
 	tt := testerOf(t, s, 1280, 3200)
 	show(s, tt, "/stats")
-	s.statsRange = len(statsRanges)
+	s.statsPicked().Set(len(statsRanges))
 	tt.Frame()
 	tasteMap(t, s, tt)
 	if _, ok := tt.Find(locales.StatsTasteLabel(4)); !ok {

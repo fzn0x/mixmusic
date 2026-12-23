@@ -10,8 +10,7 @@
 //	go run ./tools/flathub -check   fails when go-modules.json isn't go.sum's
 //
 // With -o, it writes the folder of a Flathub repository instead: the
-// manifest, go-modules.json, and Flathub's shared modules, of the git
-// submodule of packaging/flatpak. The manifest's MixMusic is this checkout,
+// manifest and go-modules.json. The manifest's MixMusic is this checkout,
 // in that folder too, unless -commit or -tag names a commit of GitHub's
 // repository, as Flathub builds; -tag adds the check of Flathub's bot for
 // the next release. The flathub workflow builds such a folder.
@@ -31,7 +30,6 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"io/fs"
 	"log"
 	"net/http"
 	"os"
@@ -51,9 +49,6 @@ const (
 	manifest = "io.github.fzn0x.mixmusic.yml"
 	// sourcesFile is the file of the Go modules' sources, beside it.
 	sourcesFile = "go-modules.json"
-	// sharedModules is the folder of Flathub's shared modules, the git
-	// submodule the release's Flatpak takes the tray's library from.
-	sharedModules = "packaging/flatpak/shared-modules"
 	// repository is MixMusic's, which Flathub's copy builds a commit of.
 	repository = "https://github.com/fzn0x/mixmusic.git"
 	// proxy serves the modules' zip files, as go.sum hashes them.
@@ -441,11 +436,7 @@ func writeRepo(root, out, commit, tag string) error {
 	if err := os.WriteFile(filepath.Join(out, sourcesFile), sources, 0o644); err != nil {
 		return err
 	}
-	shared := filepath.Join(root, sharedModules)
-	if _, err := os.Stat(filepath.Join(shared, "libayatana-appindicator")); err != nil {
-		return fmt.Errorf("%s is empty: git submodule update --init %s", sharedModules, sharedModules)
-	}
-	return copyTree(shared, filepath.Join(out, "shared-modules"))
+	return nil
 }
 
 // gitSource is the source of MixMusic at commit of GitHub's repository,
@@ -495,32 +486,4 @@ func withSource(text string, src []string) (string, error) {
 		b.WriteString(l)
 	}
 	return b.String(), nil
-}
-
-// copyTree copies the folder from into to, without git's files.
-func copyTree(from, to string) error {
-	return filepath.WalkDir(from, func(path string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		if d.Name() == ".git" {
-			if d.IsDir() {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-		rel, err := filepath.Rel(from, path)
-		if err != nil {
-			return err
-		}
-		dst := filepath.Join(to, rel)
-		if d.IsDir() {
-			return os.MkdirAll(dst, 0o755)
-		}
-		data, err := os.ReadFile(path)
-		if err != nil {
-			return err
-		}
-		return os.WriteFile(dst, data, 0o644)
-	})
 }

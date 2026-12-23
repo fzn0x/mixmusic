@@ -1,8 +1,7 @@
 package main
 
 import (
-	"github.com/egoist/mygo/ui"
-
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -14,13 +13,12 @@ func init() { addSettings(partRows, 35, (*shell).partExportsRow) }
 
 // partExportsRow leaves the parts skipped out of exports, while parts are
 // skipped.
-func (s *shell) partExportsRow(c *ui.Context) {
+func (s *shell) partExportsRow() {
 	if !s.set.SkipParts.On {
 		return
 	}
-	s.row(c, locales.SkipPartsExportsTitle(), locales.SkipPartsExportsAbout(), func() {
-		if s.switchOf(c.Key("part-exports"), &s.set.SkipParts.Exports).Label(locales.SkipPartsExportsTitle()).Changed() {
-			s.save()
-		}
+	s.row(locales.SkipPartsExportsTitle(), locales.SkipPartsExportsAbout(), func() {
+		s.toggle(func(st *settings.Settings) *bool { return &st.SkipParts.Exports }, locales.SkipPartsExportsTitle()).Key("part-exports")
+
 	}, "sponsorblock export copy cut")
 }

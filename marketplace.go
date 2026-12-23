@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/addons"
@@ -21,57 +22,63 @@ var marketTabs = []string{"themes", "plugins"}
 // marketplacePage shows the themes and plugins of the community registry:
 // the page of route r, of the tab its tab names. The header, its tabs and
 // the line under them stay as the tabs change (sectionView).
-func (s *shell) marketplacePage(c *ui.Context, r *ui.Route) {
+func (s *shell) marketplacePage(r *ui.Route) {
 	k := &s.lk
-	selected := max(slices.Index(marketTabs, r.Param("tab")), 0)
+	pick, follow := s.sectionPivot("/marketplace", r.Param("tab"), func() []string { return marketTabs })
 	// A refresh asks the registry itself, past the answer the app keeps
 	// for ten minutes.
-	fresh := s.refreshingKey("registry")
-	reg := fetch(s, "registry", func(ctx context.Context) (addons.Registry, error) { return s.svc.Addons.Registry(ctx, fresh) })
-	s.pageScroll(c, func() {
-		before := selected
-		var counts []int
-		if reg.done && reg.err == nil {
-			counts = []int{len(reg.value.Themes), len(reg.value.Plugins)}
-		}
-		s.pageHeaderCounts(c, locales.MarketplaceTitle(), marketTabLabels(), counts, &selected)
-		if selected != before {
-			s.router.Replace("/marketplace/" + marketTabs[selected])
-		}
-		ui.RichText(c).FontSize(k.smallSize()).TextColor(k.muted).Margin(0, 0, 24).Children(func() {
-			inlineMessage(c, locales.MarketplaceCommunity(mark(0, locales.MarketplaceShareYours())), func(text string) {
-				s.linkOf(c, text, "https://github.com/fzn0x/mixmusic/blob/main/community/README.md")
-			})
+	registry := func() *loaded[addons.Registry] {
+		fresh := s.refreshingKey("registry")
+		return fetch(s, "registry", func(ctx context.Context) (addons.Registry, error) { return s.svc.Addons.Registry(ctx, fresh) })
+	}
+	s.pageScroll(func() {
+		s.island(func() {
+			reg := registry()
+			var counts []int
+			if reg.done && reg.err == nil {
+				counts = []int{len(reg.value.Themes), len(reg.value.Plugins)}
+			}
+			s.pageHeaderCounts(locales.MarketplaceTitle(), marketTabLabels(), counts, pick)
 		})
-		s.sectionView(c, r, func(tab string) {
-			switch {
-			case !reg.done:
-				s.loading(c)
-				return
-			case reg.err != nil:
-				s.problem(c, reg.err, func() { s.forget("registry") })
-				return
-			}
-			kind, entries := addons.KindTheme, reg.value.Themes
-			if marketTabs[max(slices.Index(marketTabs, tab), 0)] == "plugins" {
-				kind, entries = addons.KindPlugin, reg.value.Plugins
-			}
-			if len(entries) == 0 {
-				s.emptyLine(c, locales.MarketplaceNothingHere())
-				return
-			}
-			ui.Row(c).Wrap().Gap(10).AlignItems(ui.Start).Children(func() {
-				for _, e := range entries {
-					s.marketCard(c, kind, e, reg.value.BaseURL)
+		ui.RichText(func() {
+			inlineMessage(locales.MarketplaceCommunity(mark(0, locales.MarketplaceShareYours())), func(text string) {
+				s.linkOf(text, "https://github.com/fzn0x/mixmusic/blob/main/community/README.md")
+			})
+		}).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Margin(0, 0, 24))
+		s.sectionView(r, func(tab string) {
+			follow(tab)
+			s.island(func() {
+				reg := registry()
+				switch {
+				case !reg.done:
+					s.loading()
+					return
+				case reg.err != nil:
+					s.problem(reg.err, func() { s.forget("registry") })
+					return
 				}
+				kind, entries := addons.KindTheme, reg.value.Themes
+				if marketTabs[max(slices.Index(marketTabs, tab), 0)] == "plugins" {
+					kind, entries = addons.KindPlugin, reg.value.Plugins
+				}
+				if len(entries) == 0 {
+					s.emptyLine(locales.MarketplaceNothingHere())
+					return
+				}
+				ui.Row().Style(style.Wrap(true), style.Gap(10), style.Align(style.Start)).Children(func() {
+					for _, e := range entries {
+						s.marketCard(kind, e, reg.value.BaseURL)
+					}
+				})
 			})
 		})
 	})
-	if s.confirm(c, "install-plugin", &s.confirmingPlugin, locales.MarketplaceInstallTitle(s.pluginToInstall.Name),
-		warningOf(s.pluginToInstall),
-		locales.MarketplaceInstall()) {
-		s.install(addons.KindPlugin, s.pluginToInstall)
-	}
+	dialogOf(s.installAsk(), func(id string, open *ui.Signal[bool]) {
+		e := s.pluginToInstall
+		s.confirm("install-plugin", open, locales.MarketplaceInstallTitle(e.Name), warningOf(e), locales.MarketplaceInstall(), func() {
+			s.install(addons.KindPlugin, e)
+		})
+	})
 }
 
 // warningOf is what installing a plugin asks, with what it asks for.
@@ -102,61 +109,64 @@ func (s *shell) installed(kind addons.Kind, id string) (version string, builtin,
 }
 
 // marketCard shows an add-on of the registry, a theme in its own colours.
-func (s *shell) marketCard(c *ui.Context, kind addons.Kind, e addons.Entry, baseURL string) {
+func (s *shell) marketCard(kind addons.Kind, e addons.Entry, baseURL string) {
 	k := &s.lk
 	version, builtin, has := s.installed(kind, e.ID)
 	outdated := has && !builtin && version != e.Version
-	ui.Column(c.Key(string(kind)+"-"+e.ID)).Width(300).Border(1, k.border).Radius(k.radius).Clip().Children(func() {
-		preview := ui.Box(c.Key("preview")).Height(120).FillWidth().Center()
-		shows := s.inView(c, preview)
+	ui.Column().Key(string(kind)+"-"+e.ID).Style(style.Width(300), style.BorderWidth(1), style.BorderColor(k.border), style.Radius(k.radius), style.Overflow(style.Clip)).Children(func() {
+		preview := ui.Box().Key("preview").Style(style.Height(120), style.Width(style.Fill), style.Align(style.Center), style.Justify(style.Center))
+		shows := preview.InView(ui.InViewOptions{})
 		if kind == addons.KindTheme {
 			if bg, ok := parseColor(e.Colors["bg"]); ok {
-				preview.Background(col(bg))
+				preview.Style(style.Background(col(bg)))
 			}
 		} else {
-			preview.Background(k.surface2)
+			preview.Style(style.Background(k.surface2))
 		}
 		preview.Children(func() {
 			switch {
 			case kind == addons.KindPlugin:
-				ui.Icon(c, icon("puzzle")).FontSize(40).TextColor(k.muted)
+				ui.Icon(icon("puzzle")).Style(style.FontSize(40), style.TextColor(k.muted))
 			case e.Preview != "":
 				// Only a preview in view downloads, and tries again.
-				if shows {
-					if b := s.art.get(c, baseURL+e.Path+"/"+e.Preview, 600); b != nil {
-						ui.Image(c, b).Fill().Fit(ui.Cover)
+				ui.Image(func() ui.ImageSource {
+					if shows.Get() {
+						if b := s.art.get(baseURL+e.Path+"/"+e.Preview, 600); b != nil {
+							return b
+						}
 					}
-				}
+					return nil
+				}).Fit(ui.Cover).Style(style.Width(style.Fill), style.Height(style.Fill))
 			default:
-				ui.Row(c).Gap(4).Children(func() {
+				ui.Row().Style(style.Gap(4)).Children(func() {
 					for i := 1; i <= 4; i++ {
 						if t, ok := parseColor(e.Colors["tile-"+count(i)]); ok {
-							ui.Box(c).Size(22, 22).Background(col(t))
+							ui.Box().Style(style.Width(22), style.Height(22), style.Background(col(t)))
 						}
 					}
 				})
 			}
 		})
-		ui.Column(c).Padding(16).Gap(6).Children(func() {
-			ui.Text(c, k.words(e.Name)).FontSize(k.size(1.5)).FontWeight(k.titleWeight()).Font(k.display).SingleLine()
-			ui.Text(c, locales.MarketplaceByAuthor(e.Version, e.Author)).FontSize(k.captionSize()).TextColor(k.muted)
+		ui.Column().Style(style.Padding(16), style.Gap(6)).Children(func() {
+			ui.Text(k.words(e.Name)).Style(style.FontSize(k.size(1.5)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.SingleLine(true))
+			ui.Text(locales.MarketplaceByAuthor(e.Version, e.Author)).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted))
 			if e.Description != "" {
-				ui.Text(c, e.Description).FontSize(k.smallSize()).MaxLines(3)
+				ui.Text(e.Description).Style(style.FontSize(k.smallSize()), style.MaxLines(3))
 			}
 			if len(e.Permissions) > 0 {
-				ui.Text(c, k.sentence(locales.MarketplaceAsksForList(strings.Join(e.Permissions, ", ")))).FontSize(k.captionSize()).TextColor(k.muted)
+				ui.Text(k.sentence(locales.MarketplaceAsksForList(strings.Join(e.Permissions, ", ")))).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted))
 			}
-			ui.Row(c).Gap(8).Margin(8, 0, 0).Children(func() {
+			ui.Row().Style(style.Gap(8), style.Margin(8, 0, 0)).Children(func() {
 				busy := s.installingAddon == e.ID
 				switch {
 				case builtin:
-					ui.Text(c, k.sentence(locales.MarketplaceBuiltIn())).FontSize(k.smallSize()).TextColor(k.muted)
+					ui.Text(k.sentence(locales.MarketplaceBuiltIn())).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 				case has && !outdated:
-					if s.button(c, "remove-"+e.ID, locales.MarketplaceRemove(), false).Disabled(busy).Clicked() {
+					s.button("remove-"+e.ID, locales.MarketplaceRemove(), false).Disabled(busy).OnClick(func() {
 						s.uninstall(kind, e)
-					}
+					})
 				case kind == addons.KindPlugin && e.API != addons.PluginAPI:
-					ui.Text(c, k.sentence(locales.MarketplaceOlder())).FontSize(k.smallSize()).TextColor(k.muted)
+					ui.Text(k.sentence(locales.MarketplaceOlder())).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 				default:
 					label := locales.MarketplaceInstall()
 					switch {
@@ -165,22 +175,30 @@ func (s *shell) marketCard(c *ui.Context, kind addons.Kind, e addons.Entry, base
 					case outdated:
 						label = locales.MarketplaceUpdateTo(e.Version)
 					}
-					if s.button(c, "install-"+e.ID, label, true).Disabled(busy).Clicked() {
+					s.button("install-"+e.ID, label, true).Disabled(busy).OnClick(func() {
 						if kind == addons.KindPlugin && !outdated {
-							s.pluginToInstall, s.confirmingPlugin = e, true
+							s.pluginToInstall = e
+							s.installAsk().Set(e.ID)
 						} else {
 							s.install(kind, e)
 						}
-					}
+					})
 				}
 				// The theme shown, which, while the themes follow the system,
 				// is the light or the dark one.
-				if has && kind == addons.KindTheme && s.set.ActiveTheme(s.lk.systemDark) != e.ID {
-					use := s.buttonBase(c.Key("use-" + e.ID)).Label(locales.MarketplaceUse(e.Name)).Cursor(ui.CursorPointer)
-					if use.Clicked() {
-						s.chooseTheme(e.ID)
-					}
-					use.Children(func() { ui.Text(c, k.sentence(locales.MarketplaceUseIt())).FontSize(k.smallSize()).TextColor(k.accent) })
+				if has && kind == addons.KindTheme {
+					ui.Show(func() bool {
+						set := s.prefs.Get()
+						return set.ActiveTheme(s.look.Get().systemDark) != e.ID
+					}, func() {
+						use := s.buttonBase().Key("use-" + e.ID).Label(locales.MarketplaceUse(e.Name)).Style(style.Cursor(style.CursorPointer))
+						use.OnClick(func() {
+							s.chooseTheme(e.ID)
+						})
+						use.Children(func() {
+							ui.Text(k.sentence(locales.MarketplaceUseIt())).Style(style.FontSize(k.smallSize()), style.TextColor(k.accent))
+						})
+					})
 				}
 			})
 		})
@@ -190,13 +208,15 @@ func (s *shell) marketCard(c *ui.Context, kind addons.Kind, e addons.Entry, base
 // install installs or updates an add-on of the registry.
 func (s *shell) install(kind addons.Kind, e addons.Entry) {
 	s.installingAddon = e.ID
+	s.touch()
 	_, _, had := s.installed(kind, e.ID)
 	go func() {
 		_, err := s.svc.Addons.Install(context.Background(), kind, e.ID)
 		s.update(func() {
 			s.installingAddon = ""
+			s.touch()
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
 			message := locales.MarketplaceInstalled(e.Name)
@@ -214,7 +234,7 @@ func (s *shell) install(kind addons.Kind, e addons.Entry) {
 					}
 				}
 			}
-			s.actionToasts = append(s.actionToasts, use)
+			s.tellAction(use)
 		})
 	}()
 }
@@ -232,8 +252,9 @@ func (s *shell) uninstall(kind addons.Kind, e addons.Entry) {
 		s.save()
 	}
 	if _, err := s.svc.Addons.Uninstall(kind, e.ID); err != nil {
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 		return
 	}
-	s.notes = append(s.notes, notice(locales.MarketplaceRemoved(e.Name)))
+	s.tell(notice(locales.MarketplaceRemoved(e.Name)))
+	s.touch()
 }

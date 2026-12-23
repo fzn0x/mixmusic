@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -16,7 +17,7 @@ func init() { addSettings(soundRows, 20, (*shell).crossfadeRow) }
 // crossfadeRow overlaps the tracks, in Settings › Playback › Sound, with
 // the switch of Automix under the seconds (#551), and its longest blend
 // and Match keys (#653) while it's on.
-func (s *shell) crossfadeRow(c *ui.Context) {
+func (s *shell) crossfadeRow() {
 	k := &s.lk
 	desc := locales.CrossfadeOff()
 	secs := s.set.CrossfadeSecs()
@@ -33,27 +34,23 @@ func (s *shell) crossfadeRow(c *ui.Context) {
 	case secs > 0:
 		desc = locales.CrossfadeOverlapFraction(halves(secs))
 	}
-	s.row(c, locales.CrossfadeTitle(), desc, func() {
-		ui.Column(c).Gap(10).AlignItems(ui.End).Children(func() {
-			v := secs
-			if ui.StepSlider(c.Key("crossfade"), &v, 0, settings.MaxCrossfade, settings.CrossfadeStep).Width(200).Label(locales.CrossfadeTitle()).Changed() {
-				s.set.SetCrossfade(v)
-				s.save()
-			}
-			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, locales.CrossfadeAutomix()).FontSize(k.smallSize())
-				if s.switchOf(c.Key("automix"), &s.set.Automix).Label(locales.CrossfadeAutomix()).Changed() {
-					s.save()
-				}
+	s.row(locales.CrossfadeTitle(), desc, func() {
+		ui.Column().Style(style.Gap(10), style.Align(style.End)).Children(func() {
+			v := ui.NewSignal(secs)
+			ui.StepSlider(v, 0, settings.MaxCrossfade, settings.CrossfadeStep).Key("crossfade").Style(style.Width(200)).Label(locales.CrossfadeTitle()).OnPress(s.slideHold()).OnChange(func() {
+				s.set.SetCrossfade(v.Peek())
+				s.saveSoon("crossfade")
+			})
+			ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
+				ui.Text(locales.CrossfadeAutomix()).Style(style.FontSize(k.smallSize()))
+				s.toggle(func(st *settings.Settings) *bool { return &st.Automix }, locales.CrossfadeAutomix()).Key("automix")
 			})
 			if s.set.Automix {
-				ui.Text(c, locales.CrossfadeLongestBlend()).FontSize(k.smallSize()).TextColor(k.muted)
-				s.longestBlend(c)
-				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-					ui.Text(c, locales.CrossfadeMatchKeys()).FontSize(k.smallSize())
-					if s.switchOf(c.Key("automix-keys"), &s.set.AutomixKeys).Label(locales.CrossfadeMatchKeys()).Changed() {
-						s.save()
-					}
+				ui.Text(locales.CrossfadeLongestBlend()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+				s.longestBlend()
+				ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
+					ui.Text(locales.CrossfadeMatchKeys()).Style(style.FontSize(k.smallSize()))
+					s.toggle(func(st *settings.Settings) *bool { return &st.AutomixKeys }, locales.CrossfadeMatchKeys()).Key("automix-keys")
 				})
 			}
 		})
@@ -66,15 +63,17 @@ func (s *shell) crossfadeRow(c *ui.Context) {
 func halves(secs float64) string { return strconv.FormatFloat(secs, 'f', 1, 64) }
 
 // longestBlend chooses Automix's longest blend, in bars.
-func (s *shell) longestBlend(c *ui.Context) {
+func (s *shell) longestBlend() {
 	choices := settings.AutomixBarChoices
 	labels := make([]string, len(choices))
 	for i, bars := range choices {
 		labels[i] = locales.CrossfadeBars(bars)
 	}
-	at := slices.Index(choices, s.set.AutomixBars)
-	if s.segmented(c, "automix-bars", locales.CrossfadeLongestBlend(), &at, labels...) && at >= 0 {
-		s.set.AutomixBars = choices[at]
-		s.save()
-	}
+	at := ui.NewSignal(slices.Index(choices, s.set.AutomixBars))
+	s.segmented("automix-bars", locales.CrossfadeLongestBlend(), at, func() {
+		if i := at.Peek(); i >= 0 {
+			s.set.AutomixBars = choices[i]
+			s.save()
+		}
+	}, labels...)
 }

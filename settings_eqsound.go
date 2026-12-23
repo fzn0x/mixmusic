@@ -3,8 +3,10 @@ package main
 import (
 	"math"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -29,7 +31,7 @@ func balanceAt(was int, v float64) int {
 }
 
 // balanceRow weighs the left side of the sound against the right.
-func (s *shell) balanceRow(c *ui.Context) {
+func (s *shell) balanceRow() {
 	eq := &s.set.Equalizer
 	desc := locales.EqualizerBalanceCentre()
 	switch {
@@ -38,14 +40,16 @@ func (s *shell) balanceRow(c *ui.Context) {
 	case eq.Balance > 0:
 		desc = locales.EqualizerBalanceRight(eq.Balance)
 	}
-	s.row(c, locales.EqualizerBalance(), desc, func() {
+	s.row(locales.EqualizerBalance(), desc, func() {
 		// Its left is the left side, in every language.
-		ui.Row(c).Direction(ui.LeftToRight).Children(func() {
-			v := float64(eq.Balance)
-			if ui.Slider(c.Key("balance"), &v, -100, 100).Step(1).Width(200).Label(locales.EqualizerBalance()).Changed() {
-				eq.Balance = balanceAt(eq.Balance, v)
-				s.save()
-			}
+		ui.Row().Direction(ui.LeftToRight).Children(func() {
+			v := ui.NewSignal(float64(eq.Balance))
+			ui.StepSlider(v, -100, 100, 1).Key("balance").Style(style.Width(200)).Label(locales.EqualizerBalance()).OnPress(s.slideHold()).OnChange(func() {
+				eq.Balance = balanceAt(eq.Balance, v.Peek())
+				// It rests at the centre, whatever the slider was moved to.
+				v.Set(float64(eq.Balance))
+				s.saveSoon("balance")
+			})
 		})
 	}, "left right")
 }
@@ -53,11 +57,9 @@ func (s *shell) balanceRow(c *ui.Context) {
 func init() { addSettings(soundRows, 53, (*shell).monoRow) }
 
 // monoRow plays both sides of the sound mixed on each.
-func (s *shell) monoRow(c *ui.Context) {
-	s.row(c, locales.EqualizerMono(), locales.EqualizerMonoDesc(), func() {
-		if s.switchOf(c.Key("mono"), &s.set.Equalizer.Mono).Label(locales.EqualizerMono()).Changed() {
-			s.save()
-		}
+func (s *shell) monoRow() {
+	s.row(locales.EqualizerMono(), locales.EqualizerMonoDesc(), func() {
+		s.toggle(func(st *settings.Settings) *bool { return &st.Equalizer.Mono }, locales.EqualizerMono()).Key("mono")
 	})
 }
 
@@ -65,18 +67,18 @@ func init() { addSettings(soundRows, 56, (*shell).crossfeedRow) }
 
 // crossfeedRow mixes a softened copy of each side into the other, for
 // headphones.
-func (s *shell) crossfeedRow(c *ui.Context) {
+func (s *shell) crossfeedRow() {
 	eq := &s.set.Equalizer
 	desc := locales.EqualizerCrossfeedOff()
 	if eq.Crossfeed > 0 {
 		desc = locales.EqualizerCrossfeedAt(eq.Crossfeed)
 	}
-	s.row(c, locales.EqualizerCrossfeed(), desc, func() {
-		v := float64(eq.Crossfeed)
-		if ui.Slider(c.Key("crossfeed"), &v, 0, 100).Step(5).Width(200).Label(locales.EqualizerCrossfeed()).Changed() {
-			eq.Crossfeed = int(math.Round(v))
-			s.save()
-		}
+	s.row(locales.EqualizerCrossfeed(), desc, func() {
+		v := ui.NewSignal(float64(eq.Crossfeed))
+		ui.StepSlider(v, 0, 100, 5).Key("crossfeed").Style(style.Width(200)).Label(locales.EqualizerCrossfeed()).OnPress(s.slideHold()).OnChange(func() {
+			eq.Crossfeed = int(math.Round(v.Peek()))
+			s.saveSoon("crossfeed")
+		})
 	}, "headphones")
 }
 
@@ -84,19 +86,19 @@ func init() { addSettings(soundRows, 57, (*shell).widthRow) }
 
 // widthRow sets how far apart the sides sound, and tells when it and the
 // crossfeed wait: while Sound effects is off, and on 5.1.
-func (s *shell) widthRow(c *ui.Context) {
+func (s *shell) widthRow() {
 	eq := &s.set.Equalizer
-	s.row(c, locales.EqualizerWidth(), locales.EqualizerWidthAt(eq.Width), func() {
-		v := float64(eq.Width)
-		if ui.Slider(c.Key("width"), &v, 0, 200).Step(5).Width(200).Label(locales.EqualizerWidth()).Changed() {
-			eq.Width = int(math.Round(v))
-			s.save()
-		}
+	s.row(locales.EqualizerWidth(), locales.EqualizerWidthAt(eq.Width), func() {
+		v := ui.NewSignal(float64(eq.Width))
+		ui.StepSlider(v, 0, 200, 5).Key("width").Style(style.Width(200)).Label(locales.EqualizerWidth()).OnPress(s.slideHold()).OnChange(func() {
+			eq.Width = int(math.Round(v.Peek()))
+			s.saveSoon("width")
+		})
 	}, "stereo wide narrow")
 	if !eq.Effects {
-		s.hint(c, locales.EqualizerEffectsOff())
+		s.hint(locales.EqualizerEffectsOff())
 	}
 	if s.set.Surround {
-		s.hint(c, locales.EqualizerSurroundNote())
+		s.hint(locales.EqualizerSurroundNote())
 	}
 }

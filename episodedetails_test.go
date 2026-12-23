@@ -9,6 +9,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/locales"
 	"github.com/fzn0x/mixmusic/lyrics"
 )
 
@@ -66,7 +67,7 @@ func TestEpisodeDetailsTab(t *testing.T) {
 	tt := testerOf(t, s, 1280, 1800)
 	show(s, tt, "/now-playing")
 	s.open("/lyrics")
-	tt.Frame()
+	redraw(s)
 	tt.Advance(time.Second)
 	texts := tt.Texts()
 	if n := countText(texts, "Why we dream, and what the owls know."); n != 2 {
@@ -86,7 +87,7 @@ func TestEpisodeDetailsTab(t *testing.T) {
 
 	s.p.Next()
 	s.settle(t, func(st player.State) bool { cur, ok := st.Current(); return ok && cur.Track.ID == testTracks[0].ID })
-	tt.Frame()
+	redraw(s)
 	tt.Advance(time.Second)
 	texts = tt.Texts()
 	if countText(texts, "Paper boats on the river") != 2 || !slices.Contains(texts, "lyrics") || showsText(texts, "owls know") {
@@ -97,6 +98,29 @@ func TestEpisodeDetailsTab(t *testing.T) {
 	}
 }
 
+// TestSheetNamesWhatPlays has the now playing sheet's chip of the lyrics
+// name an episode's details as one starts under the open sheet, and the
+// lyrics again on a song.
+func TestSheetNamesWhatPlays(t *testing.T) {
+	asDevice(t, "android", 390, 844)
+	s := detailsShell(t, &loaded[media.EpisodeDetails]{done: true, value: testDetails()})
+	tt := testerOf(t, s, 390, 844)
+	s.openNowSheet()
+	drain(s)
+	tt.Advance(time.Second)
+	details, song := s.lk.words(locales.EpisodeDetails()), s.lk.words(locales.EpisodeLyrics())
+	if texts := tt.Texts(); countText(texts, details) != 1 || countText(texts, song) != 0 {
+		t.Fatalf("on an episode the sheet's chips are %q", texts)
+	}
+	s.p.Next()
+	s.settle(t, func(st player.State) bool { cur, _ := st.Current(); return cur.Track.ID == testTracks[0].ID })
+	drain(s)
+	tt.Advance(time.Second)
+	if texts := tt.Texts(); countText(texts, song) != 1 || countText(texts, details) != 0 {
+		t.Errorf("on a song the sheet's chips are %q", texts)
+	}
+}
+
 // TestEpisodeDetailsSeek plays the episode from a time of its description,
 // lights the line of the chapter that plays, and leaves a time past the
 // episode's end as text.
@@ -104,7 +128,7 @@ func TestEpisodeDetailsSeek(t *testing.T) {
 	s := detailsShell(t, &loaded[media.EpisodeDetails]{done: true, value: testDetails()})
 	tt := testerOf(t, s, 1280, 1000)
 	s.open("/lyrics")
-	tt.Frame()
+	redraw(s)
 	// The accent's ink of the lines of the first two chapters: a line lit
 	// is all of it, one that isn't only its time. Each line is measured
 	// against itself, as glyphs draw apart on each system.
@@ -118,7 +142,7 @@ func TestEpisodeDetailsSeek(t *testing.T) {
 			if !ok {
 				t.Fatalf("%q doesn't show: %q", l.text, tt.Texts())
 			}
-			*l.n = inkIn(img, r, s.lk.accent)
+			*l.n = inkIn(img, r, s.lk.accentRaw)
 		}
 		return dusk, barn
 	}
@@ -171,18 +195,18 @@ func TestEpisodeDetailsLoading(t *testing.T) {
 	s := detailsShell(t, &loaded[media.EpisodeDetails]{})
 	tt := testerOf(t, s, 1280, 1000)
 	s.open("/lyrics")
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("Looking for the details…") || !showsText(tt.Texts(), "Night Science") || !showsText(tt.Texts(), "34 min") {
 		t.Errorf("while the details load, the panel shows %q", tt.Texts())
 	}
 	s.loads[key] = &loaded[media.EpisodeDetails]{done: true, err: fmt.Errorf("No details found for this episode.: %w", app.ErrNoEpisodeDetails)}
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("No details found for this episode.") || tt.HasText("try again") {
 		t.Errorf("an episode without details shows %q", tt.Texts())
 	}
 	failed := &loaded[media.EpisodeDetails]{done: true, err: fmt.Errorf("The episode's details can't be loaded right now.")}
 	s.loads[key] = failed
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("can't be loaded right now") {
 		t.Fatalf("the failure shows %q", tt.Texts())
 	}

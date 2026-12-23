@@ -39,7 +39,7 @@ const pullX, pullY = 640, 400
 // swipe scrolls by each of dys at x, y as a touchpad does, a frame apart.
 func swipe(tt *ui.Tester, x, y float32, dys ...float32) {
 	for _, dy := range dys {
-		tt.Scroll(x, y, 0, dy)
+		tt.Scroll(pt(x, y), 0, dy)
 		tt.Advance(16 * time.Millisecond)
 	}
 }
@@ -47,7 +47,7 @@ func swipe(tt *ui.Tester, x, y float32, dys ...float32) {
 // notches turns the wheel up by n notches at x, y, 50 ms apart.
 func notches(tt *ui.Tester, x, y float32, n int) {
 	for range n {
-		tt.Wheel(x, y, 0, -100)
+		tt.Wheel(pt(x, y), 0, -100, false, 0)
 		tt.Advance(50 * time.Millisecond)
 	}
 }
@@ -55,7 +55,7 @@ func notches(tt *ui.Tester, x, y float32, n int) {
 // rested lets the gesture end, and takes in what the page fetched.
 func rested(s *shell, tt *ui.Tester) {
 	tt.Advance(pullRest)
-	s.drain()
+	drain(s)
 	tt.Frame()
 }
 
@@ -96,7 +96,7 @@ func TestPullThreshold(t *testing.T) {
 	if shown, far := pulling(tt); !shown || far {
 		t.Errorf("pulled back to 100 DIPs, the strip shows %v, far %v", shown, far)
 	}
-	if y := s.pageScrolled().Y; y != 0 {
+	if y := s.pageScrolled().Y(); y != 0 {
 		t.Errorf("the pull going back scrolled the page to %v", y)
 	}
 	rested(s, tt)
@@ -106,8 +106,8 @@ func TestPullThreshold(t *testing.T) {
 
 	// Past it: the refresh, with the button's spinner, and its toast.
 	tt.Advance(time.Second)
+	answer := holdLoads(t)
 	swipe(tt, pullX, pullY, -50, -50, -50)
-	// The answer waits for drain.
 	tt.Advance(pullRest)
 	tt.Frame()
 	if l.asks != 1 || !l.refreshing {
@@ -119,6 +119,7 @@ func TestPullThreshold(t *testing.T) {
 	if !tt.HasText("refreshing") {
 		t.Errorf("the strip doesn't say the page refreshes as it closes: %q", tt.Texts())
 	}
+	answer()
 	waitRefreshed(t, s, tt)
 	if got := refreshToasts(tt); !slices.Equal(got, []string{"Couldn't refresh: media: malformed id"}) {
 		t.Errorf("the toasts are %q", got)
@@ -167,7 +168,7 @@ func TestPullMomentum(t *testing.T) {
 	show(s, tt, "/album/al-x")
 	swipe(tt, pullX, pullY, 900)
 	tt.Advance(time.Second)
-	if y := s.pageScrolled().Y; y < 800 {
+	if y := s.pageScrolled().Y(); y < 800 {
 		t.Fatalf("the album scrolled to %v", y)
 	}
 	// A fling up, which goes on past the top for several times the
@@ -177,7 +178,7 @@ func TestPullMomentum(t *testing.T) {
 		fling[i] = -60
 	}
 	swipe(tt, pullX, pullY, fling...)
-	if y := s.pageScrolled().Y; y != 0 {
+	if y := s.pageScrolled().Y(); y != 0 {
 		t.Fatalf("the fling stopped at %v", y)
 	}
 	if shown, _ := pulling(tt); shown {
@@ -198,13 +199,13 @@ func TestPullMomentum(t *testing.T) {
 	// macOS marks momentum: it never pulls, and lets go of the fingers'
 	// pull, once.
 	clock := time.Unix(1, 0)
-	ev := func(dy float32, momentum bool) ui.InputEvent {
-		clock = clock.Add(16 * time.Millisecond)
-		return ui.InputEvent{Kind: ui.InputScroll, DY: dy, Precise: true, Momentum: momentum, Time: clock}
-	}
 	var p pullState
+	take := func(dy float32, momentum bool) (taken, refresh bool) {
+		clock = clock.Add(16 * time.Millisecond)
+		return p.take(ui.ScrollEvent{DY: dy, Precise: true, Momentum: momentum}, clock, true, false)
+	}
 	for range 20 {
-		if taken, refresh := p.take(ev(-40, true), true, false); taken || refresh {
+		if taken, refresh := take(-40, true); taken || refresh {
 			t.Fatal("momentum at the top pulled")
 		}
 	}
@@ -212,14 +213,14 @@ func TestPullMomentum(t *testing.T) {
 		t.Fatalf("momentum pulled %v", p.by)
 	}
 	// The fingers come back, the momentum gone: they pull.
-	p.take(ev(-80, false), true, false)
-	p.take(ev(-80, false), true, false)
+	take(-80, false)
+	take(-80, false)
 	if p.by != 160 {
 		t.Fatalf("the fingers pulled %v", p.by)
 	}
 	refreshes := 0
 	for range 20 {
-		if _, refresh := p.take(ev(-40, true), true, false); refresh {
+		if _, refresh := take(-40, true); refresh {
 			refreshes++
 		}
 	}
@@ -242,13 +243,13 @@ func TestPullSideways(t *testing.T) {
 	if !ok {
 		t.Fatalf("no shelf: %q", tt.Texts())
 	}
-	x, y := r.X+r.W/2, r.Y+r.H/2
+	x, y := r.X+20, r.Y+r.H/2
 	// A touchpad's scrolling sideways, a little up as fingers go.
 	for range 8 {
-		tt.Scroll(x, y, 60, -20)
+		tt.Scroll(pt(x, y), 60, -20)
 		tt.Advance(16 * time.Millisecond)
 	}
-	if st := s.shelfScroll["/ home:youtube-0"]; st == nil || st.X <= 0 {
+	if st := s.shelfScroll["/ home:youtube-0"]; st == nil || st.X() <= 0 {
 		t.Errorf("the shelf didn't scroll sideways: %+v", st)
 	}
 	if shown, _ := pulling(tt); shown {
@@ -264,17 +265,17 @@ func TestPullSideways(t *testing.T) {
 	var p pullState
 	for range 5 {
 		clock = clock.Add(50 * time.Millisecond)
-		if taken, refresh := p.take(ui.InputEvent{Kind: ui.InputScroll, DY: -100, Mods: ui.Shift, Time: clock}, true, false); taken || refresh {
+		if taken, refresh := p.take(ui.ScrollEvent{DY: -100, Mods: ui.Shift}, clock, true, false); taken || refresh {
 			t.Fatal("Shift+wheel at the top pulled")
 		}
 	}
 	// Shift let go of, the gesture goes on sideways: it pulls once it ended.
 	clock = clock.Add(50 * time.Millisecond)
-	if taken, _ := p.take(ui.InputEvent{Kind: ui.InputScroll, DY: -100, Time: clock}, true, false); taken {
+	if taken, _ := p.take(ui.ScrollEvent{DY: -100}, clock, true, false); taken {
 		t.Error("the wheel turned on after Shift+wheel pulled")
 	}
 	clock = clock.Add(pullRest)
-	if taken, _ := p.take(ui.InputEvent{Kind: ui.InputScroll, DY: -100, Time: clock}, true, false); !taken {
+	if taken, _ := p.take(ui.ScrollEvent{DY: -100}, clock, true, false); !taken {
 		t.Error("the wheel after the gesture ended didn't pull")
 	}
 	// Shift pressed in a pull lets go of it, without refreshing.
@@ -282,10 +283,10 @@ func TestPullSideways(t *testing.T) {
 	clock = clock.Add(time.Second)
 	for range 4 {
 		clock = clock.Add(16 * time.Millisecond)
-		p.take(ui.InputEvent{Kind: ui.InputScroll, DY: -60, Precise: true, Time: clock}, true, false)
+		p.take(ui.ScrollEvent{DY: -60, Precise: true}, clock, true, false)
 	}
 	clock = clock.Add(16 * time.Millisecond)
-	if taken, refresh := p.take(ui.InputEvent{Kind: ui.InputScroll, DY: -60, Precise: true, Mods: ui.Shift, Time: clock}, true, false); taken || refresh || p.by != 0 {
+	if taken, refresh := p.take(ui.ScrollEvent{DY: -60, Precise: true, Mods: ui.Shift}, clock, true, false); taken || refresh || p.by != 0 {
 		t.Errorf("Shift in a pull: taken %v, refresh %v, pulled %v", taken, refresh, p.by)
 	}
 	if p.rest(clock.Add(time.Second)) {
@@ -327,12 +328,12 @@ func TestPullInside(t *testing.T) {
 	swipe(tt, lx, ly, 200)
 	tt.Advance(time.Second)
 	swipe(tt, lx, ly, -60, -60, -60, -60, -60, -60)
-	if y := s.pageScrolled().Y; y != 0 {
+	if y := s.pageScrolled().Y(); y != 0 {
 		t.Fatalf("scrolling the lyrics scrolled the page to %v", y)
 	}
 	quiet("the lyrics")
 	// The queue, in the side panel.
-	if s.panel != "queue" {
+	if s.panel.Peek() != "queue" {
 		t.Fatalf("the side panel is %q", s.panel)
 	}
 	r, ok = tt.Find(testTracks[3].Title)
@@ -362,7 +363,7 @@ func TestPullDimmed(t *testing.T) {
 	tt := tester(t, s)
 	for _, path := range []string{"/stats", "/library/liked", "/settings/appearance"} {
 		show(s, tt, path)
-		if !s.refreshOff {
+		if !s.nothingToRefresh() {
 			t.Fatalf("the button isn't dimmed on %s", path)
 		}
 		swipe(tt, pullX, pullY, -80, -80, -80)
@@ -393,7 +394,7 @@ func TestPullOnce(t *testing.T) {
 	}
 	swipe(tt, pullX, pullY, far...)
 	// The fingers leave, which an event that scrolls nothing tells.
-	tt.Scroll(pullX, pullY, 0, 0)
+	tt.Scroll(pt(pullX, pullY), 0, 0)
 	tt.Frame()
 	if l.asks != 1 {
 		t.Fatalf("letting go of a long pull asked %d times", l.asks)
@@ -414,6 +415,7 @@ func TestPullOnce(t *testing.T) {
 	tt.Advance(time.Second)
 
 	// While a refresh is out, a pull does nothing.
+	answer := holdLoads(t)
 	s.refreshPage()
 	tt.Frame()
 	if !s.refreshing() {
@@ -427,6 +429,7 @@ func TestPullOnce(t *testing.T) {
 	if l.asks != 2 {
 		t.Errorf("a pull while a refresh is out asked: %d in all", l.asks)
 	}
+	answer()
 	waitRefreshed(t, s, tt)
 	tt.Advance(time.Second)
 	swipe(tt, pullX, pullY, far...)
@@ -445,14 +448,17 @@ func TestPullStill(t *testing.T) {
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	pullAlbum(s, 40)
 	show(s, tt, "/album/al-x")
+	// The strip opens above the page, which goes down by its height.
+	top, _ := tt.Find("Lantern 0")
+	open := func() float32 { r, _ := tt.Find("Lantern 0"); return r.Y - top.Y }
 	swipe(tt, pullX, pullY, -10)
-	if s.pull.shown != pullBar {
-		t.Errorf("a pull of 10 DIPs opened the strip %v tall", s.pull.shown)
+	if open() != pullBar {
+		t.Errorf("a pull of 10 DIPs opened the strip %v tall", open())
 	}
 	rested(s, tt)
 	tt.Frame()
-	if shown, _ := pulling(tt); shown || s.pull.shown != 0 {
-		t.Errorf("the strip didn't close at once: %v tall", s.pull.shown)
+	if shown, _ := pulling(tt); shown || open() != 0 {
+		t.Errorf("the strip didn't close at once: %v tall", open())
 	}
 }
 

@@ -38,7 +38,7 @@ func TestWavyProgressRow(t *testing.T) {
 	}
 	for _, want := range []bool{true, false} {
 		tt.Key(0, ui.KeySpace)
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if got := s.svc.Preferences.Get().WavyProgress; got != want {
 			t.Errorf("the switch saved wavyProgress %v, not %v", got, want)

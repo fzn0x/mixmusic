@@ -48,6 +48,7 @@ func TestPlaceComesBack(t *testing.T) {
 		t.Fatal("the scroll was given up before the playlist loaded")
 	}
 	longPlaylist(next, p.ID, p.Title, 80)
+	redraw(next)
 	for range 3 {
 		ntt.Frame()
 	}
@@ -77,6 +78,7 @@ func TestPlaceLeftAlone(t *testing.T) {
 	scrollBy(tt, 100)
 	scrolled := s.pageY()
 	longPlaylist(s, "yt:PLlong", "Late night drive", 80)
+	redraw(s)
 	for range 3 {
 		tt.Frame()
 	}
@@ -94,11 +96,7 @@ func TestPlaceLeftAlone(t *testing.T) {
 	if s.back == nil {
 		t.Fatal("20 tracks scrolled as far as 3000")
 	}
-	// Over before the frames: Windows' clock moves in steps, and in
-	// the same step time.Now() is not after the wait's end.
-	s.back.until = time.Now().Add(-time.Millisecond)
-	tt.Frame()
-	tt.Frame()
+	tt.Advance(placeWait)
 	if s.back != nil || s.pageY() == 0 {
 		t.Errorf("after placeWait, the page went to %v", s.pageY())
 	}

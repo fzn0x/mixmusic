@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/i18n"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -48,21 +49,33 @@ func (s *shell) lyricsShift(t media.Track, ly lyrics.Lyrics) time.Duration {
 	return s.svc.Catalog.LyricsOffset(t, ly) + every
 }
 
-// sungAt returns the line of ly, the lyrics of the track t, sung in the
-// frame c builds, -1 before the first: by the song's clock (songNow),
-// lyricsLead ahead, moved by lyricsShift. While the song plays, the view
-// is built again as the next line starts, rather than at the player's next
-// report, which a Spotify device's sends once a second: the line changed
-// with it, its first words sung already (#1034).
-func (s *shell) sungAt(c *ui.Context, t media.Track, ly lyrics.Lyrics) int {
+// sungAt returns the line of ly, the lyrics of the track t, sung now, -1
+// before the first: by the song's clock (songNow), lyricsLead ahead, moved
+// by lyricsShift. While the song plays, a binding reading it, as the line
+// sung that the rows of the lyrics follow, is run again as the next line
+// starts (wakeAt), rather than at the player's next report, which a
+// Spotify device's sends once a second: the line changed with it, its
+// first words sung already (#1034).
+func (s *shell) sungAt(t media.Track, ly lyrics.Lyrics) int {
+	c := ui.Current()
 	clock := s.songNow(c.Now())
 	pos := clock.at(c.Now()) + lyricsLead(s.st.Speed) + s.lyricsShift(t, ly)
 	lines := ly.Lines
 	at := sort.Search(len(lines), func(i int) bool { return ms(lines[i].TimeMs) > pos }) - 1
 	if clock.moving && at+1 < len(lines) {
-		c.After(clock.wall(ms(lines[at+1].TimeMs) - pos))
+		s.wakeAt(clock.wall(ms(lines[at+1].TimeMs) - pos))
 	}
 	return at
+}
+
+// wakeAt has a binding that reads where the lyrics are run again once d
+// has passed (wake), as the next line or a break starts between the
+// player's reports. A page's body, as an island that reads the line sung
+// to make the lyrics, is left alone: it would be made again at every line.
+func (s *shell) wakeAt(d time.Duration) {
+	if s.cur == nil {
+		s.wake(d)
+	}
 }
 
 // seekLine plays the song from a line of lyrics moved by shift: from its
@@ -77,21 +90,25 @@ func (s *shell) seekLine(line lyrics.Line, shift time.Duration) {
 // reset while it isn't 0. The arrows and the words between them say what
 // it is, with no label, so that it goes on one line with the other
 // choices on the now playing page, which leaves the lyrics their room.
-func (s *shell) songTiming(c *ui.Context, ly lyrics.Lyrics, where string) {
+func (s *shell) songTiming(ly lyrics.Lyrics, where string) {
 	cur, ok := s.st.Current()
 	if !ok || !ly.Synced || s.set.LyricsPlain {
 		return
 	}
 	t := cur.Track
 	d := s.svc.Catalog.LyricsOffset(t, ly)
-	set := func(v time.Duration) { s.svc.Catalog.SetLyricsOffset(t, ly, v) }
+	now := func() time.Duration { return s.svc.Catalog.LyricsOffset(t, ly) }
+	set := func(v time.Duration) {
+		s.svc.Catalog.SetLyricsOffset(t, ly, v)
+		s.touch()
+	}
 	// Reset goes under the rest where there's no room beside it.
-	ui.Row(c).GapX(4).GapY(8).Wrap().AlignItems(ui.Center).MinWidth(0).Children(func() {
-		s.timingStep(c, "lyrics-earlier-"+where, "back", locales.LyricsTimingEarlier(), s.hintFor(locales.LyricsTimingEarlierTip, locales.LyricsTimingEarlierTipTouch, locales.LyricsTimingEarlierTipRemote), d, 1, set)
-		s.timingField(c, "lyrics-timing-"+where, locales.LyricsTimingField(), d, set).Width(100).FontSize(s.lk.smallSize())
-		s.timingStep(c, "lyrics-later-"+where, "forward", locales.LyricsTimingLater(), s.hintFor(locales.LyricsTimingLaterTip, locales.LyricsTimingLaterTipTouch, locales.LyricsTimingLaterTipRemote), d, -1, set)
-		if d != 0 && s.link(c, "lyrics-timing-reset-"+where, locales.LyricsTimingReset()) {
-			set(0)
+	ui.Row().Style(style.GapX(4), style.GapY(8), style.Wrap(true), style.Align(style.Center), style.MinWidth(0)).Children(func() {
+		s.timingStep("lyrics-earlier-"+where, "back", locales.LyricsTimingEarlier(), s.hintFor(locales.LyricsTimingEarlierTip, locales.LyricsTimingEarlierTipTouch, locales.LyricsTimingEarlierTipRemote), d, 1, set)
+		s.timingField("lyrics-timing-"+where, locales.LyricsTimingField(), now, set).Style(style.Width(100), style.FontSize(s.lk.smallSize()))
+		s.timingStep("lyrics-later-"+where, "forward", locales.LyricsTimingLater(), s.hintFor(locales.LyricsTimingLaterTip, locales.LyricsTimingLaterTipTouch, locales.LyricsTimingLaterTipRemote), d, -1, set)
+		if d != 0 {
+			s.link("lyrics-timing-reset-"+where, locales.LyricsTimingReset(), func() { set(0) })
 		}
 	})
 }
@@ -100,65 +117,74 @@ func (s *shell) songTiming(c *ui.Context, ly lyrics.Lyrics, where string) {
 // or a second with Shift, earlier (dir 1) or later (-1), as far as
 // maxTiming, and set takes: its icon, its name, and its tip, which names
 // Shift where the window shows keys.
-func (s *shell) timingStep(c *ui.Context, key, icon, name, tip string, d time.Duration, dir int, set func(time.Duration)) {
+func (s *shell) timingStep(key, icon, name, tip string, d time.Duration, dir int, set func(time.Duration)) {
 	end := time.Duration(dir) * maxTiming
-	b := s.untippedIconButton(c, key, icon, name, false, 18).Tooltip(tip).Disabled(d == end)
+	b := s.untippedIconButton(key, icon, name, false, 18).Tooltip(tip).Disabled(d == end)
 	if d == end {
-		b.Opacity(0.4)
+		b.Style(style.Opacity(0.4))
 	}
-	if !b.Clicked() {
-		return
-	}
-	step := lyricsStep
-	if (b.ClickModifiers()|c.Modifiers())&ui.Shift != 0 {
-		step = time.Second
-	}
-	if dir > 0 {
-		set(min(d+step, end))
-	} else {
-		set(max(d-step, end))
-	}
+	b.OnClick(func() {
+		step := lyricsStep
+		if ui.Current().Modifiers()&ui.Shift != 0 {
+			step = time.Second
+		}
+		if dir > 0 {
+			set(min(d+step, end))
+		} else {
+			set(max(d-step, end))
+		}
+	})
 }
 
-// timingField is the timing d of lyrics as a text input named label, as
-// wide as its caller sets: in words while it hasn't the focus, as "0.35 s
-// earlier", and in milliseconds while it has, earlier above 0 and later
-// below. What is typed, set takes as Enter is pressed or the focus
+// timingField is the timing of lyrics, which d tells, as a text input named
+// label, as wide as its caller sets: in words while it hasn't the focus, as
+// "0.35 s earlier", and in milliseconds while it has, earlier above 0 and
+// later below. What is typed, set takes as Enter is pressed or the focus
 // leaves, within maxTiming either way, as it is: nothing rounds it to a
 // step.
-func (s *shell) timingField(c *ui.Context, key, label string, d time.Duration, set func(time.Duration)) ui.Element {
+func (s *shell) timingField(key, label string, d func() time.Duration, set func(time.Duration)) ui.Element {
 	k := &s.lk
+	words := func(d time.Duration) string { return k.sentence(timingWords(d)) }
+	millis := func(d time.Duration) string { return strconv.Itoa(int(d / time.Millisecond)) }
 	f := s.drafts[key]
-	if f == nil {
-		f = &draft{}
-		s.drafts[key] = f
-	}
-	if !f.focused {
-		f.text = k.sentence(timingWords(d))
-	}
-	in := ui.TextInput(c.Key(key), &f.text).Label(label).Tooltip(locales.LyricsTimingFieldTip())
-	focused := in.Focused()
 	switch {
-	case focused && !f.focused:
-		// The focus came: the timing shows in milliseconds, to type.
-		f.text = strconv.Itoa(int(d / time.Millisecond))
-		c.AnimationFrame()
-	case in.Submitted() || f.focused && !focused:
-		if v, ok := parseTiming(f.text); ok {
-			if v != d {
-				set(v)
+	case f == nil:
+		f = &draft{text: ui.NewSignal(words(d()))}
+		s.drafts[key] = f
+	case !f.focused && f.text.Peek() != words(d()):
+		// The timing changed meanwhile: a signal of its own, as the view may
+		// not write one.
+		f.text = ui.NewSignal(words(d()))
+	}
+	text := f.text
+	// What is typed is taken, and shows again in milliseconds while the
+	// input has the focus, and in words once it left.
+	done := func() {
+		v := d()
+		if typed, ok := parseTiming(text.Peek()); ok {
+			if typed != v {
+				set(typed)
 			}
-			d = v
+			v = typed
 		}
-		if focused {
-			f.text = strconv.Itoa(int(d / time.Millisecond))
+		if f.focused {
+			text.Set(millis(v))
 		} else {
-			f.text = k.sentence(timingWords(d))
-			c.AnimationFrame()
+			text.Set(words(v))
 		}
 	}
-	f.focused = focused
-	return in
+	in := ui.TextInput(text)
+	in.OnSubmit(done)
+	return in.Key(key).Label(label).Tooltip(locales.LyricsTimingFieldTip()).OnFocus(func(on bool) {
+		if on {
+			// The focus came: the timing shows in milliseconds, to type.
+			f.focused = true
+			text.Set(millis(d()))
+			return
+		}
+		f.focused = false
+		done()
+	})
 }
 
 // parseTiming reads a timing typed in milliseconds, as "350", "-1200" or
@@ -198,43 +224,56 @@ func init() { addSettings(lyricsRows, 27, (*shell).lyricsTimingRow) }
 // a timing past its ends where it is, and reset shows while it isn't 0.
 // As narrow as a phone, the slider gives up width to the field beside it,
 // rather than the two run past the screen's edge (#1117).
-func (s *shell) lyricsTimingRow(c *ui.Context) {
-	s.row(c, locales.LyricsTimingTitle(), locales.LyricsTimingDescription(), func() {
-		d := ms(s.set.LyricsOffset)
+func (s *shell) lyricsTimingRow() {
+	size := ui.Current().Size()
+	s.row(locales.LyricsTimingTitle(), locales.LyricsTimingDescription(), func() {
+		k := &s.lk
+		d := func() time.Duration { return ms(s.set.LyricsOffset) }
 		set := func(v time.Duration) {
 			s.set.LyricsOffset = int(v / time.Millisecond)
 			s.save()
+			s.touch()
 		}
+		edge := float64(settings.LyricsOffsetSlider)
+		x := ui.NewSignal(min(max(-float64(s.set.LyricsOffset), -edge), edge))
+		// Reset shows while the timing isn't 0, as the slider moves too.
 		reset := func() {
-			if d != 0 && s.link(c, "lyrics-offset-reset", locales.LyricsTimingReset()) {
-				set(0)
-				d = 0
-			}
+			ui.Show(func() bool {
+				x.Get()
+				return d() != 0
+			}, func() {
+				s.link("lyrics-offset-reset", locales.LyricsTimingReset(), func() { set(0) })
+			})
 		}
 		// The slider stays where it is as reset comes: reset goes before it
 		// where the row's controls end at the row's end, and after the
 		// field, under it where there's no room beside, where they start at
 		// the row's start, as on a phone (settingRow).
-		w, _ := c.Size()
-		narrow := w < phoneWidth
-		ui.Row(c).GapX(16).GapY(8).Wrap().AlignItems(ui.Center).MinWidth(0).Children(func() {
-			if !narrow {
-				reset()
-			}
-			ui.Row(c).Gap(16).AlignItems(ui.Center).MinWidth(0).Children(func() {
-				edge := float64(settings.LyricsOffsetSlider)
-				x := min(max(-float64(s.set.LyricsOffset), -edge), edge)
-				slider := ui.StepSlider(c.Key("lyrics-offset"), &x, -edge, edge, settings.LyricsOffsetStep).Width(200).MinWidth(100).
-					Label(locales.LyricsTimingEvery()).Value(timingWords(d))
-				if slider.Changed() {
-					set(ms(-int(x)))
-					d = ms(-int(x))
+		ui.DynamicOn(func() bool { return size.Get().Width < phoneWidth }, func(narrow bool) {
+			ui.Row().Style(style.GapX(16), style.GapY(8), style.Wrap(true), style.Align(style.Center), style.MinWidth(0)).Children(func() {
+				if !narrow {
+					reset()
 				}
-				s.timingField(c, "lyrics-offset-ms", locales.LyricsTimingEveryField(), d, set).Width(132).Shrink(0)
+				ui.Row().Style(style.Gap(16), style.Align(style.Center), style.MinWidth(0)).Children(func() {
+					// The slider saves as it rests, and shows the field the timing
+					// it moves to, without making the row again under the hand. It
+					// reads the timing, which may lie past its ends, where it stays.
+					ui.StepSlider(x, -edge, edge, settings.LyricsOffsetStep).Key("lyrics-offset").Style(style.Width(200), style.MinWidth(100)).
+						Label(locales.LyricsTimingEvery()).Value(func() string { x.Get(); return timingWords(d()) }).
+						OnPress(s.slideHold()).OnChange(func() {
+						v := ms(-int(x.Peek()))
+						s.set.LyricsOffset = int(v / time.Millisecond)
+						s.saveSoon("lyrics-offset")
+						if f := s.drafts["lyrics-offset-ms"]; f != nil && !f.focused {
+							f.text.Set(k.sentence(timingWords(v)))
+						}
+					})
+					s.timingField("lyrics-offset-ms", locales.LyricsTimingEveryField(), d, set).Style(style.Width(132), style.NoShrink(true))
+				})
+				if narrow {
+					reset()
+				}
 			})
-			if narrow {
-				reset()
-			}
 		})
 	}, "offset", "sync", "delay", "latency", "bluetooth", "headphones", "earlier", "later")
 }

@@ -26,7 +26,7 @@ func TestPseudoLocaleLibrefm(t *testing.T) {
 		s := newTestShell(t)
 		s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{Librefm: c.st}}
 		s.librefm.other, s.librefm.own = true, true
-		s.librefmDraft(librefmAddressKey).text = "http://" + host
+		s.librefmDraft(librefmAddressKey).text.Set("http://" + host)
 		tt := testerOf(t, s, 1280, 4800) // the whole page, for MIXMUSIC_RENDER
 		tt.SetLocale("en-XA")
 		show(s, tt, "/settings/accounts")

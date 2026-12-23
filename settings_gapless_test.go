@@ -40,7 +40,7 @@ func TestGaplessAlbumsRow(t *testing.T) {
 	if !ok || !sw.Checked {
 		t.Fatalf("the switch is %+v", sw)
 	}
-	tt.ClickAt(sw.Bounds.X+sw.Bounds.W/2, sw.Bounds.Y+sw.Bounds.H/2)
+	tt.ClickAt(pt(sw.Bounds.X+sw.Bounds.W/2, sw.Bounds.Y+sw.Bounds.H/2))
 	until(t, s, tt, "Keep albums gapless off", func() bool { return !s.svc.Preferences.Get().GaplessAlbums })
 	show(s, tt, settingsPath("", "gapless"))
 	showsOnly(t, tt, "searching gapless", []string{"Keep albums gapless"}, []string{"Even loudness", "Autoplay"})
@@ -55,6 +55,7 @@ func TestGaplessAlbumsRowInTheLanguage(t *testing.T) {
 	s.save()
 	tt := testerOf(t, s, 1280, 4000)
 	tt.SetLocale("en-XA")
+	t.Cleanup(func() { tt.SetLocale("") })
 	show(s, tt, "/settings/playback")
 	xa := locales.In("en-XA")
 	for _, text := range []string{xa.CrossfadeGapless(), xa.CrossfadeGaplessDesc()} {

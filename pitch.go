@@ -5,6 +5,7 @@ import (
 	"strconv"
 
 	"github.com/egoist/mygo/i18n"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -77,7 +78,7 @@ func (s *shell) changePitch(v float64) {
 	default:
 		msg = locales.CmdPitchAtWhy(pitchWords(p), why)
 	}
-	s.notes = append(s.notes, notice(msg))
+	s.tell(notice(msg))
 }
 
 // pitchLocked tells why the pitch set can't play what plays now, or ""
@@ -118,14 +119,25 @@ const (
 
 // pitchSlider is a slider of the pitch of songs, labeled label. A drag
 // and the arrows move it by pitchSliderStep. It is dimmed while locked.
-func (s *shell) pitchSlider(c *ui.Context, key, label string, locked bool) ui.Element {
-	v := s.set.Pitch
-	at := min(max(v, pitchSliderMin), pitchSliderMax)
-	u := at
-	slider := ui.Slider(c.Key(key), &u, pitchSliderMin, pitchSliderMax).Step(pitchSliderStep).Label(label).Value(pitchWords(v)).Disabled(locked)
-	if slider.Changed() && !locked && u != at {
-		s.setPitch(u)
-	}
+func (s *shell) pitchSlider(key, label string, locked bool) ui.Element {
+	clamp := func(v float64) float64 { return min(max(v, pitchSliderMin), pitchSliderMax) }
+	u := ui.NewSignal(clamp(s.set.Pitch))
+	// The slider follows the pitch the steps and the presets set.
+	ui.Watch(func() float64 { return clamp(s.prefs.Get().Pitch) }, func(p, _ float64) {
+		if u.Peek() != p {
+			u.Set(p)
+		}
+	})
+	slider := ui.StepSlider(u, pitchSliderMin, pitchSliderMax, pitchSliderStep).Key(key).Label(label).Disabled(locked)
+	slider.Value(func() string { return pitchWords(s.prefs.Get().Pitch) })
+	slider.OnPress(s.slideHold()).OnChange(func() {
+		if !locked && u.Peek() != clamp(s.set.Pitch) {
+			// The save waits for the slider to rest, which makes the page of
+			// the settings again.
+			s.set.Pitch = settings.CleanPitch(u.Peek())
+			s.saveSoon("pitch")
+		}
+	})
 	return slider
 }
 
@@ -133,49 +145,44 @@ func (s *shell) pitchSlider(c *ui.Context, key, label string, locked bool) ui.El
 // speed: its slider between a semitone down and one up, its value, and
 // the presets. While the pitch can't play what plays now, they're dimmed,
 // and their tip tells why.
-func (s *shell) pitchRows(c *ui.Context) {
+func (s *shell) pitchRows() {
 	k := &s.lk
 	why := s.pitchLocked()
 	locked := why != ""
-	ui.Box(c).Height(1).Margin(4, 6).Background(k.border)
-	ui.Text(c, k.words(locales.PitchOfSongs())).FontSize(k.captionSize()).TextColor(k.muted).Padding(4, 10, 6).SingleLine()
-	tip := ui.Column(c.Key("pitch-tip")).Gap(2)
+	ui.Box().Style(style.Height(1), style.Margin(4, 6), style.Background(k.border))
+	ui.Text(k.words(locales.PitchOfSongs())).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.SingleLine(true), style.Padding(4, 10, 6))
+	tip := ui.Column().Key("pitch-tip").Style(style.Gap(2))
 	if locked {
-		tip.Tooltip(locales.PitchMenuLabel(why)).Opacity(0.45)
+		tip.Tooltip(locales.PitchMenuLabel(why)).Style(style.Opacity(0.45))
 	}
 	tip.Children(func() {
-		ui.Row(c).Gap(4).AlignItems(ui.Center).Padding(0, 4).Children(func() {
-			s.pitchStep(c, "pitch-menu-down", -1, locked)
-			s.pitchSlider(c, "pitch-slider", locales.PitchOfSongs(), locked).KeepFocus().Grow(1).MinWidth(0)
-			s.pitchStep(c, "pitch-menu-up", 1, locked)
-			ui.Text(c, pitchNumber(s.set.Pitch)).FontSize(k.smallSize()).FontFeatures("tnum").TextColor(k.muted).
-				Width(40).TextAlign(ui.End).SingleLine()
+		ui.Row().Style(style.Gap(4), style.Align(style.Center), style.Padding(0, 4)).Children(func() {
+			s.pitchStep("pitch-menu-down", -1, locked)
+			s.pitchSlider("pitch-slider", locales.PitchOfSongs(), locked).KeepFocus().Style(style.Grow(1), style.MinWidth(0))
+			s.pitchStep("pitch-menu-up", 1, locked)
+			ui.Text(func() string { return pitchNumber(s.prefs.Get().Pitch) }).Style(style.FontSize(k.smallSize()), style.FontFeatures("tnum"), style.TextColor(k.muted), style.Width(40), style.TextAlign(style.End), style.SingleLine(true))
 		})
-		ui.Row(c).Gap(2).Padding(2, 6, 4).Children(func() {
+		ui.Row().Style(style.Gap(2), style.Padding(2, 6, 4)).Children(func() {
 			for _, p := range pitchPresets {
 				label := pitchNumber(p)
-				on := p == s.set.Pitch
-				b := s.buttonBase(c.Key("pitch-preset-" + strconv.FormatFloat(p, 'f', -1, 64))).Height(26).Grow(1).MinWidth(0).
-					Radius(k.radiusSm).Label(pitchWords(p)).Role(ui.RoleMenuItemRadio).Checked(on).Disabled(locked).
-					Cursor(ui.CursorPointer)
-				switch {
-				case locked:
-				case on:
-					b.Background(k.hover)
-				case b.Pressed():
-					b.Background(k.press)
-				case b.Hovered():
-					b.Background(k.hover)
+				on := func() bool { return p == s.prefs.Get().Pitch }
+				b := s.buttonBase().Key("pitch-preset-"+strconv.FormatFloat(p, 'f', -1, 64)).Style(style.Height(26), style.Grow(1), style.MinWidth(0), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer)).
+					Label(pitchWords(p)).Role(ui.RoleMenuItemRadio).Checked(on).Disabled(locked)
+				if !locked {
+					b.Style(style.When(on, style.Background(k.hover)), s.hover(style.Background(k.hover)), style.Pressed(style.Background(k.press)))
 				}
-				if b.Clicked() && !locked {
-					s.setPitch(p)
-				}
-				ink := k.muted
-				if on {
-					ink = k.accent
-				}
+				b.OnClick(func() {
+					if !locked {
+						s.setPitch(p)
+					}
+				})
 				b.Children(func() {
-					ui.Text(c, label).FontSize(k.captionSize()).FontFeatures("tnum").TextColor(ink).SingleLine()
+					ui.Text(label).Style(style.FontSize(k.captionSize()), style.FontFeatures("tnum"), style.SingleLine(true), style.TextColor(func() style.Color {
+						if on() {
+							return k.accent
+						}
+						return k.muted
+					}))
 				})
 			}
 		})
@@ -184,19 +191,22 @@ func (s *shell) pitchRows(c *ui.Context) {
 
 // pitchStep is a button that moves the pitch of songs a semitone, up for
 // a positive dir.
-func (s *shell) pitchStep(c *ui.Context, key string, dir float64, locked bool) {
+func (s *shell) pitchStep(key string, dir float64, locked bool) {
 	name, label := "plus", locales.CmdPitchUp()
 	if dir < 0 {
 		name, label = "minus", locales.CmdPitchDown()
 	}
-	end := s.set.Pitch >= settings.MaxPitch
-	if dir < 0 {
-		end = s.set.Pitch <= settings.MinPitch
+	end := func() bool {
+		if dir < 0 {
+			return s.prefs.Get().Pitch <= settings.MinPitch
+		}
+		return s.prefs.Get().Pitch >= settings.MaxPitch
 	}
-	b := s.iconButton(c, key, name, label, false, 16).Disabled(locked || end)
-	if b.Clicked() && !locked {
-		s.setPitch(s.set.Pitch + dir)
-	}
+	s.iconButton(key, name, label, false, 16).Disabled(func() bool { return locked || end() }).OnClick(func() {
+		if !locked {
+			s.setPitch(s.set.Pitch + dir)
+		}
+	})
 }
 
 // pitchItems are the pitch of songs in a menu, as the mini player's: a
@@ -211,9 +221,9 @@ func (s *shell) pitchItems(m *ui.Menu) {
 	set := s.set.Pitch
 	m.Submenu(locales.PitchOfSongs(), func(m *ui.Menu) {
 		for _, v := range menuPitches(set) {
-			if m.Item(pitchWords(v)).Radio(v == set).Chosen() {
+			m.Item(pitchWords(v)).Radio(v == set).OnClick(func() {
 				s.setPitch(v)
-			}
+			})
 		}
 	})
 }

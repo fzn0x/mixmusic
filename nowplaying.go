@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -12,99 +13,113 @@ import (
 // nowPlayingPage gives the track playing the whole pane: its sleeve under
 // a visualizer, or the picture of a music video, its credits, the
 // transport, its lyrics, and what relates to it.
-func (s *shell) nowPlayingPage(c *ui.Context) {
+func (s *shell) nowPlayingPage() {
 	k := &s.lk
-	cur, ok := s.st.Current()
-	s.loopEscape(c)
-	s.pageScroll(c, func() {
-		if !ok {
-			s.pageHeader(c, locales.NowPlayingTitle(), nil, nil)
-			ui.Text(c, k.words(locales.NowPlayingNothing())).FontSize(k.bigSize()).FontWeight(k.displayWeight()).Font(k.display).TextColor(k.accent)
-			ui.Text(c, locales.NowPlayingEmpty()).FontSize(k.subtitleSize()).FontWeight(k.leadWeight())
-			return
-		}
-		t := cur.Track
-		s.pageHeader(c, t.Title, nil, nil)
-		pane := s.paneWidth(c) - 2*k.gutter
-		sleeve := min(max(260, pane*0.4), 420)
-		// The larger view of a music video's picture takes the pane's
-		// width, the rest under it (#602).
-		rec, video := s.videoTrack()
-		larger := video && s.set.MusicVideoLarger
-		stack := larger || pane < 1100-s.railWidth()
-		grid := ui.Row(c).Gap(48).AlignItems(ui.Start)
-		if stack {
-			grid.Column()
-		}
-		if larger {
-			grid.Gap(24).AlignItems(ui.Stretch)
-		}
-		grid.Children(func() {
-			if larger {
-				_, h := c.Size()
-				s.videoSleeveIn(c, t, rec, pane, max(h-k.barRoom()-2*k.gutter, videoFrame/2), true)
-			} else {
-				s.sleeve(c, t, sleeve)
+	s.loopEscape()
+	s.pageScroll(func() {
+		// Made again as the queue entry that plays changes, and as the
+		// settings and the window's size change.
+		s.island(func() {
+			s.curUID.Get()
+			s.prefs.Get()
+			cur, ok := s.st.Current()
+			if !ok {
+				s.pageHeader(locales.NowPlayingTitle(), nil, nil)
+				ui.Text(k.words(locales.NowPlayingNothing())).Style(style.FontSize(k.bigSize()), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display), style.TextColor(k.accent))
+				ui.Text(locales.NowPlayingEmpty()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
+				return
 			}
-			ui.Column(c).Grow(1).MinWidth(0).Gap(24).Children(func() {
-				ui.Row(c).Gap(8).Wrap().Children(func() {
-					s.sourceMark(c, t.Source, false)
-					s.artistLinks(c, "now-artists", t.Artists, k.text)
-					if t.Album != nil && t.Album.Name != "" {
-						ui.Text(c, "·").FontSize(k.smallSize()).TextColor(k.muted)
-						if t.Album.ID == "" {
-							ui.Text(c, t.Album.Name).FontSize(k.smallSize()).TextColor(k.muted)
-						} else {
-							link := s.buttonBase(c.Key("now-album")).Label(t.Album.Name).Cursor(ui.CursorPointer)
-							if link.Clicked() {
-								s.navigate(albumPath(t.Album.ID))
+			t := cur.Track
+			s.pageHeader(t.Title, nil, nil)
+			pane := s.paneWidth() - 2*k.gutter
+			sleeve := min(max(260, pane*0.4), 420)
+			// The larger view of a music video's picture takes the pane's
+			// width, the rest under it (#602).
+			rec, video := s.videoTrack()
+			larger := video && s.set.MusicVideoLarger
+			stack := larger || pane < 1100-s.railWidth()
+			grid := ui.Row().Style(style.Gap(48), style.Align(style.Start))
+			if stack {
+				grid.Style(style.Direction(style.Vertical))
+			}
+			if larger {
+				grid.Style(style.Gap(24), style.Align(style.Stretch))
+			}
+			grid.Children(func() {
+				if larger {
+					// The video follows the window's height.
+					ui.DynamicOn(func() float32 { return ui.Current().Size().Get().Height }, func(h float32) {
+						s.videoSleeveIn(t, rec, pane, max(h-k.barRoom()-2*k.gutter, videoFrame/2), true)
+					})
+				} else {
+					s.sleeve(t, sleeve)
+				}
+				ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(24)).Children(func() {
+					ui.Row().Style(style.Gap(8), style.Wrap(true)).Children(func() {
+						s.sourceMark(t.Source, false)
+						s.artistLinks("now-artists", t.Artists, k.text)
+						if t.Album != nil && t.Album.Name != "" {
+							ui.Text("·").Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+							if t.Album.ID == "" {
+								ui.Text(t.Album.Name).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+							} else {
+								link := s.buttonBase().Key("now-album").Label(t.Album.Name).Style(style.Cursor(style.CursorPointer))
+								link.OnClick(func() {
+									s.navigate(albumPath(t.Album.ID))
+								})
+								link.Children(func() {
+									ui.Text(t.Album.Name).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+								})
 							}
-							link.Children(func() { ui.Text(c, t.Album.Name).FontSize(k.smallSize()).TextColor(k.muted) })
 						}
-					}
-					if s.st.Waiting {
-						ui.Text(c, "·").FontSize(k.smallSize()).TextColor(k.muted)
-						ui.Text(c, k.sentence(locales.NowPlayingWaiting())).FontSize(k.smallSize()).TextColor(k.muted)
-					}
-				})
-				s.progress(c)
-				ui.Row(c).Gap(12).Children(func() {
-					// Play and next read left to right in every language.
-					ui.Row(c).Direction(ui.LeftToRight).Gap(12).Children(func() {
-						name, label := toggleOf(s.st)
-						if s.roundButton(c, "now-toggle", name, label, true, s.st.Loading).Clicked() {
-							s.p.Toggle()
-						}
-						if s.roundButton(c, "now-next", "next", locales.PlayerNext(), false, false).Clicked() {
-							s.p.Next()
-						}
+						ui.Show(func() bool { return s.play.Get().Waiting }, func() {
+							ui.Text("·").Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+							ui.Text(k.sentence(locales.NowPlayingWaiting())).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+						})
 					})
-					ui.Row(c).Children(func() {
-						s.likeButton(c, "now-like", t, 18)
-						s.dislikeButton(c, "now-dislike", t, 18)
+					s.progress()
+					ui.Row().Style(style.Gap(12)).Children(func() {
+						// Play and next read left to right in every language.
+						ui.Row().Direction(ui.LeftToRight).Style(style.Gap(12)).Children(func() {
+							s.roundButtonLive("now-toggle",
+								func() string { name, _ := toggleOf(s.play.Get()); return name },
+								func() string { _, label := toggleOf(s.play.Get()); return label },
+								true, func() bool { return s.play.Get().Loading }).OnClick(func() {
+								s.p.Toggle()
+							})
+							s.roundButton("now-next", "next", locales.PlayerNext(), false, false).OnClick(func() {
+								s.p.Next()
+							})
+						})
+						ui.Row().Children(func() {
+							s.likeButton("now-like", t, 18)
+							s.dislikeButton("now-dislike", t, 18)
+						})
+						s.videoToggle()
+						s.videoViewButtons(true)
+						s.highlightButton()
+						s.fullPlayerButton("now-full", 18)
+						// An episode has details, not lyrics: nothing to show full screen.
+						if !t.IsEpisode() {
+							s.iconButton("now-stage", "expand", locales.LyricsFullScreen(), false, 18).OnClick(func() {
+								s.toggleStage()
+							})
+						}
+						s.nowMore(t)
 					})
-					s.videoToggle(c)
-					s.videoViewButtons(c, true)
-					s.highlightButton(c)
-					s.fullPlayerButton(c, "now-full", 18)
-					// An episode has details, not lyrics: nothing to show full screen.
-					if !t.IsEpisode() && s.iconButton(c, "now-stage", "expand", locales.LyricsFullScreen(), false, 18).Clicked() {
-						s.toggleStage()
-					}
-					s.nowMore(c, t)
+					ui.Column().Style(style.Height(420)).Children(func() { s.lyrics(true) })
+					s.pluginWidgets()
 				})
-				ui.Column(c).Height(420).Children(func() { s.lyrics(c, true) })
-				s.pluginWidgets(c)
 			})
+			s.related(t)
 		})
-		s.related(c, t)
 	})
 }
 
 // related shows what YouTube Music relates to the track, under the player:
 // songs, playlists and artists like it. When it fails, the page goes
 // without it.
-func (s *shell) related(c *ui.Context, t media.Track) {
+func (s *shell) related(t media.Track) {
 	key := "related-" + t.ID
 	// A refresh asks YouTube Music again, past the shelves memoized for the session.
 	fresh := s.refreshingKey(key)
@@ -117,16 +132,16 @@ func (s *shell) related(c *ui.Context, t media.Track) {
 	if !res.done || res.err != nil || len(res.value) == 0 {
 		return
 	}
-	ui.Column(c).Margin(48, 0, 0).Children(func() { s.shelves(c, "now-related", res.value) })
+	ui.Column().Style(style.Margin(48, 0, 0)).Children(func() { s.shelves("now-related", res.value) })
 }
 
 // visualizer draws the spectrum of what plays over the foot of the sleeve,
 // in the accent, at every frame while it plays, and at 15 a second on
 // battery. Where MixMusic hears
 // nothing, as of a Spotify device elsewhere, it draws nothing.
-func (s *shell) visualizer(c *ui.Context, size float32) {
+func (s *shell) visualizer(size float32) {
 	k := &s.lk
-	ui.Box(c).Absolute().Left(0).Bottom(0).Size(size, size/3).PassThrough().Label(locales.NowPlayingVisualizer()).Draw(func(p *ui.Painter, r ui.Rect) {
+	ui.Box().Style(style.Position(style.Absolute), style.Left(0), style.Bottom(0), style.Width(size), style.Height(size/3)).PassThrough(true).Label(locales.NowPlayingVisualizer()).Draw(func(p *ui.Painter, r ui.Rect) {
 		s.animate(p)
 		bins := s.svc.Player.NativeAnalyser(false, false).Bytes
 		const bars = 48

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -85,7 +86,7 @@ func TestMiniPanelQueue(t *testing.T) {
 		t.Errorf("the player moved down with the panel below it: its button is at %+v", r)
 	}
 	showsAll(t, tt, "the queue", s.lk.words("Up next"), "1 of 6", testTracks[0].Title+", playing", "Play Teardrop", "Massive Attack")
-	if a, ok := tt.Access("Queue"); !ok || !a.Expanded {
+	if a, ok := tt.AccessNamed("Queue"); !ok || !a.Expanded {
 		t.Errorf("the queue's button doesn't tell it shows its panel: %+v", a)
 	}
 
@@ -200,7 +201,7 @@ func TestMiniPanelKept(t *testing.T) {
 	if f2.rect.Height != 132+miniPanelHeight || next.mini.panel != settings.MiniLyrics {
 		t.Fatalf("the next mini player opens at %+v, with the panel %q", f2.rect, next.mini.panel)
 	}
-	if a, ok := tt2.Access("Lyrics"); !ok || !a.Expanded {
+	if a, ok := tt2.AccessNamed("Lyrics"); !ok || !a.Expanded {
 		t.Errorf("the lyrics' button doesn't tell its panel shows: %+v", a)
 	}
 	click(t, next, tt2, "Close the lyrics")
@@ -279,7 +280,7 @@ func TestMiniPanelSwitch(t *testing.T) {
 	if tt.HasText("1 of 6") || !tt.HasText("System default") {
 		t.Errorf("the output devices don't show in the queue's place: %q", tt.Texts())
 	}
-	if a, _ := tt.Access("Queue"); a.Expanded {
+	if a, _ := tt.AccessNamed("Queue"); a.Expanded {
 		t.Error("the queue's button tells its panel shows in the output devices'")
 	}
 }
@@ -308,7 +309,7 @@ func TestMiniPanelKeys(t *testing.T) {
 	for _, label := range []string{"Open MixMusic", "Close the mini player", "Queue", "Lyrics", "Output device",
 		"Shuffle", "Previous", "Pause", "Next", "Repeat: off", "Like", "Dislike", "Mute", "Volume", "Seek"} {
 		tabTo(t, tt, label, "")
-		if _, ok := tt.Access(label); !ok {
+		if _, ok := tt.AccessNamed(label); !ok {
 			t.Errorf("screen readers don't find %q", label)
 		}
 	}
@@ -328,7 +329,7 @@ func TestMiniPanelKeys(t *testing.T) {
 	tabTo(t, tt, "Play Teardrop", "")
 	// The volume's slider, which Tab passed by, and the tip under the
 	// pointer go: each would take Escape first.
-	tt.Move(2, 2)
+	tt.MoveTo(pt(2, 2))
 	tt.Advance(time.Second)
 	tt.Key(0, ui.KeyEscape)
 	f.settle(t, s)
@@ -341,6 +342,9 @@ func TestMiniPanelKeys(t *testing.T) {
 
 	click(t, s, tt, "Lyrics")
 	f.settle(t, s)
+	// The tip of the button clicked goes too.
+	tt.MoveTo(pt(2, 2))
+	tt.Advance(time.Second)
 	tabTo(t, tt, "Mute", "")
 	tt.Key(0, ui.KeyTab)
 	tt.Frame()
@@ -387,8 +391,8 @@ func TestMiniLyricsPanel(t *testing.T) {
 // player's lyrics, at r, which has no padding.
 func miniWordsOf(s *shell, r ui.Rect, text string, words ...string) []ui.Rect {
 	k := &s.lk
-	font := ui.Font{Family: k.body, Size: k.size(1.25), Weight: k.leadWeight()}
-	width := func(s string) float32 { w, _ := ui.ShapeText(s, font, 0).Size(); return w }
+	font := style.Of(style.Font(k.body), style.FontSize(k.size(1.25)), style.FontWeight(style.Weight(k.leadWeight())))
+	width := func(s string) float32 { return ui.ShapeText(s, font, 0).Width }
 	var out []ui.Rect
 	for _, w := range words {
 		before := text[:strings.Index(text, w)]
@@ -422,7 +426,7 @@ func TestMiniOutputPanel(t *testing.T) {
 			t.Errorf("choosing the headphones chose %+v", s.set.OutputDevice)
 		}
 		tt.Frame()
-		if a, _ := tt.Access("Headphones"); !a.Checked {
+		if a, _ := tt.AccessNamed("Headphones"); !a.Checked {
 			t.Error("the headphones chosen don't show it")
 		}
 	}
@@ -505,11 +509,11 @@ func TestMiniPanelButtonAsATrackShows(t *testing.T) {
 		t.Fatalf("no Queue button: %q", tt.Texts())
 	}
 	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
+	tt.Press(pt(x, y), 0)
 	s.p.PlayTracks(testTracks[:1], 0)
 	until(t, s, tt, "the track", current)
-	tt.Release(x, y)
-	s.drain()
+	tt.Release(pt(x, y))
+	drain(s)
 	tt.Frame()
 	f.settle(t, s)
 	if s.mini.panel != settings.MiniQueue {
@@ -530,7 +534,7 @@ func TestMiniPages(t *testing.T) {
 	if err := tt.ChooseMenuItem("Go to album"); err != nil {
 		t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if at := s.router.Location(); at != "/" {
 		t.Errorf("the mini player went to %q", at)
@@ -555,7 +559,7 @@ func TestMiniTrackInfo(t *testing.T) {
 	}
 	until(t, s, tt, "the dialog", func() bool { return tt.HasText("Opus in WebM") })
 	tt.Key(0, ui.KeyEscape)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if tt.HasText("Opus in WebM") || s.mini.panel != settings.MiniQueue {
 		t.Errorf("Escape over Track info: the dialog shows %v, the panel is %q", tt.HasText("Opus in WebM"), s.mini.panel)

@@ -85,8 +85,8 @@ func TestRailTopOnMac(t *testing.T) {
 		switch {
 		case !ok:
 			t.Errorf("%s: no %q in %q", what, label, tt.Texts())
-		case r.X+r.W > s.railWidth() || r.X < macTitleBar.Left && r.Y < macTitleBar.Height:
-			t.Errorf("%s: %q is at %+v, in a rail %v wide under window buttons %+v", what, label, r, s.railWidth(), macTitleBar)
+		case r.X+r.W > inWindow(s, s.railWidth) || r.X < macTitleBar.Left && r.Y < macTitleBar.Height:
+			t.Errorf("%s: %q is at %+v, in a rail %v wide under window buttons %+v", what, label, r, inWindow(s, s.railWidth), macTitleBar)
 		}
 	}
 	for _, th := range s.inv.Themes {
@@ -110,7 +110,7 @@ func TestRailTopOnMac(t *testing.T) {
 			}
 		}
 	}
-	tt.SetSize(1100, 800)
+	tt.Resize(1100, 800)
 	inRail("the narrow window", "Expand the sidebar")
 	if err := tt.Click("Expand the sidebar"); err != nil || s.railFolded() {
 		t.Errorf("the narrow window's rail doesn't unfold: %v", err)

@@ -283,14 +283,14 @@ func TestPhoneDiscordLinkRows(t *testing.T) {
 
 	// Unlink asks first, as the other sign-outs do.
 	clickRole(t, s, tt, ui.RoleButton, locales.DiscordUnlink())
-	q := s.asking
+	q := s.asking.Peek()
 	if q == nil || q.title != locales.DiscordUnlinkTitle() || q.message != locales.DiscordUnlinkBody("ada") || q.ok != locales.DiscordUnlink() {
 		t.Fatalf("unlink asks %+v", q)
 	}
 	if unlinks != 0 {
 		t.Fatal("unlink unlinked before the user agreed")
 	}
-	s.asking = nil
+	s.asking.Set(nil)
 	q.run()
 	until(t, s, tt, "the unlinked account", func() bool { return slices.Contains(tt.Texts(), locales.DiscordAccount()) })
 	if unlinks != 1 {

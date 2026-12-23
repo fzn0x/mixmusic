@@ -3,7 +3,9 @@ package main
 import (
 	"context"
 	"slices"
+	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -54,13 +56,13 @@ func romajiKey(t media.Track) string { return "lyrics-romaji:" + lyricsTrackKey(
 // readings of their kanji download, or that they couldn't, with try again.
 // Where quiet is set, as for the full-screen lyrics, it says nothing: kanji
 // show as they are until the readings come.
-func (s *shell) lyricsRomaji(c *ui.Context, t media.Track, ly lyrics.Lyrics, where string, quiet bool) ([]string, [][]string) {
+func (s *shell) lyricsRomaji(t media.Track, ly lyrics.Lyrics, where string, quiet bool) ([]string, [][]string) {
 	key := romajiKey(t)
 	r := fetch(s, key, func(ctx context.Context) (romaji.Lines, error) { return s.svc.Catalog.LyricsRomaji(ctx, ly) })
 	switch {
 	case !r.done:
 		if !quiet {
-			s.lyricsNote(c, locales.LyricsRomajiWaiting())
+			s.lyricsNote(locales.LyricsRomajiWaiting())
 		}
 		return nil, nil
 	case r.err != nil || len(r.value.Romaji) != len(ly.Lines):
@@ -68,15 +70,21 @@ func (s *shell) lyricsRomaji(c *ui.Context, t media.Track, ly lyrics.Lyrics, whe
 		return nil, nil
 	}
 	// Romaji made before the dictionary came, for another track since, is
-	// made again, once.
-	if v := &s.lyricsView.romaji; r.value.Readings != romaji.Read && v.again != key && s.svc.Catalog.RomajiReady() {
-		v.again = key
-		s.refetch(key)
+	// made again, once: after the view, which may not write what it reads.
+	// Nothing tells the window the dictionary came for other lyrics: while
+	// these show without it, it looks again every second.
+	if v := &s.lyricsView.romaji; r.value.Readings != romaji.Read && v.again != key {
+		if s.svc.Catalog.RomajiReady() {
+			v.again = key
+			ui.Current().Post(func() { s.refetch(key) })
+		} else if r.value.Readings == romaji.Unavailable {
+			s.romajiLater(key)
+		}
 	}
 	switch r.value.Readings {
 	case romaji.Downloading:
 		if !quiet {
-			s.lyricsNote(c, locales.LyricsKanjiDownloading())
+			s.lyricsNote(locales.LyricsKanjiDownloading())
 		}
 		s.awaitRomaji(key)
 	case romaji.Unavailable:
@@ -84,12 +92,12 @@ func (s *shell) lyricsRomaji(c *ui.Context, t media.Track, ly lyrics.Lyrics, whe
 			break
 		}
 		k := &s.lk
-		ui.Row(c).Padding(0, 24, 8).Gap(12).AlignItems(ui.Center).Shrink(0).Children(func() {
-			ui.Text(c, locales.LyricsKanjiUnavailable()).FontSize(k.smallSize()).TextColor(k.muted)
-			if s.link(c, "lyrics-romaji-again-"+where, locales.WidgetsTryAgain()) {
+		ui.Row().Style(style.Padding(0, 24, 8), style.Gap(12), style.Align(style.Center), style.NoShrink(true)).Children(func() {
+			ui.Text(locales.LyricsKanjiUnavailable()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+			s.link("lyrics-romaji-again-"+where, locales.WidgetsTryAgain(), func() {
 				s.svc.Catalog.RomajiAgain()
 				s.refetch(key)
-			}
+			})
 		})
 	}
 	return r.value.Romaji, r.value.Words
@@ -125,6 +133,26 @@ func timedRomaji(line lyrics.Line, romaji []string) []lyrics.Word {
 		return nil
 	}
 	return out
+}
+
+// romajiLater makes the romaji of key, made while the dictionary of the
+// readings of kanji couldn't be downloaded, again once it has downloaded
+// for other lyrics: it looks every second while the lyrics that call it
+// show.
+func (s *shell) romajiLater(key string) {
+	c := ui.Current()
+	var stop func()
+	var look func()
+	look = func() {
+		if v := &s.lyricsView.romaji; v.again != key && s.svc.Catalog.RomajiReady() {
+			v.again = key
+			s.refetch(key)
+			return
+		}
+		stop = c.After(time.Second, look)
+	}
+	stop = c.After(time.Second, look)
+	ui.OnCleanup(func() { stop() })
 }
 
 // awaitRomaji makes the romaji of key again once the dictionary of the

@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -34,41 +35,82 @@ type rowMoves struct {
 	last  chan struct{}
 }
 
+// orderLine is where the accent's line shows on an item that a dragged one
+// would take the place of.
+type orderLine int
+
+const (
+	lineNone   orderLine = iota
+	lineBottom           // the dragged one comes from above
+	lineTop              // the dragged one comes from below
+	lineAround           // a tile: the line goes around it
+)
+
+// dragOrder makes el take the values of type T dragged onto it, as the
+// items of a list the user puts in order do: line says where the accent's
+// line shows while one is over it, none where the one dragged may not go
+// there, and drop moves it. While el itself is dragged it looks lifted.
+func dragOrder[T any](s *shell, el ui.Element, line func(d T) orderLine, drop func(d T)) {
+	dragging := ui.NewSignal(false)
+	over := ui.NewSignal(lineNone)
+	el.OnDragging(func(on bool) { dragging.Set(on) })
+	el.OnDragOver(func(d T, in bool) {
+		if in {
+			over.Set(line(d))
+		} else {
+			over.Set(lineNone)
+		}
+	})
+	el.OnDrop(func(d T, at ui.Point) {
+		over.Set(lineNone)
+		if line(d) != lineNone {
+			drop(d)
+		}
+	})
+	accent := s.lk.accent
+	is := func(l orderLine) func() bool { return func() bool { return over.Get() == l } }
+	el.Style(s.lifted(dragging.Get),
+		style.When(is(lineBottom), style.Shadow(style.BoxShadow{Y: -2, Color: accent, Inset: true})),
+		style.When(is(lineTop), style.Shadow(style.BoxShadow{Y: 2, Color: accent, Inset: true})),
+		style.When(is(lineAround), style.Shadow(style.BoxShadow{Spread: 3, Color: accent, Inset: true})))
+}
+
 // movable lets the user move the track at i of the list of key, of n
 // tracks, as the package's comment tells: move moves it from its place to
 // another's. A line of the accent on the row the pointer drags it over
 // shows where it goes: above, from below it, and below, from above.
 // lead, the row's play button, takes the focus once the keys moved the
 // track there, so that they move it on.
-func (s *shell) movable(c *ui.Context, row, lead ui.Element, key string, i, n int, move func(from, to int)) {
-	// With Shift held at the press the row slides instead (rowswipe.go).
-	if dragsRow(c, row) {
-		row.Drag(rowDrag{key, i})
-	}
-	if row.Dragging() {
-		row.Opacity(0.4)
-	}
-	if d, over := ui.DragOver[rowDrag](row); over && d.list == key && d.index != i {
-		if d.index > i {
-			row.InsetShadow(0, 2, 0, 0, s.lk.accent)
-		} else {
-			row.InsetShadow(0, -2, 0, 0, s.lk.accent)
+func (s *shell) movable(row, lead ui.Element, key string, i, n int, move func(from, to int)) {
+	// With Shift held as the drag starts the row slides instead
+	// (rowswipe.go), and nothing is dragged.
+	c := ui.Current()
+	row.DragFrom(func() any {
+		if c.Modifiers()&ui.Shift != 0 {
+			return nil
 		}
-	}
-	if d, ok := ui.Drop[rowDrag](row); ok && d.list == key && d.index != i {
-		move(d.index, i)
-	}
+		return rowDrag{key, i}
+	})
+	dragOrder(s, row, func(d rowDrag) orderLine {
+		switch {
+		case d.list != key || d.index == i:
+			return lineNone
+		case d.index > i:
+			return lineTop
+		}
+		return lineBottom
+	}, func(d rowDrag) { move(d.index, i) })
 	step := func(to int) {
 		if to >= 0 && to < n {
-			move(i, to)
 			s.moves.list, s.moves.index, s.moves.focus = key, to, true
+			move(i, to)
 		}
 	}
 	row.OnShortcut(ui.Alt, ui.KeyUp, func() { step(i - 1) })
 	row.OnShortcut(ui.Alt, ui.KeyDown, func() { step(i + 1) })
 	if s.moves.focus && s.moves.list == key && s.moves.index == i {
 		s.moves.focus = false
-		lead.Focus().ScrollIntoView()
+		lead.AutoFocus()
 	}
 }
 
@@ -107,11 +149,12 @@ func movedTo(tracks []media.Track, from, to int) []media.Track {
 // moveInMix moves the track at from of the mix id to to, and the page,
 // whose reading of it is r, shows it there at once.
 func (s *shell) moveInMix(r *playlistRead, id string, from, to int) {
+	defer s.touch()
 	if from < 0 || from >= len(r.p.Tracks) || to < 0 || to >= len(r.p.Tracks) {
 		return
 	}
 	if err := s.svc.Collection.MoveInPlaylist(id, from, to); err != nil {
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 		return
 	}
 	r.p.Tracks = movedTo(r.p.Tracks, from, to)
@@ -134,6 +177,7 @@ func (s *shell) moveOnYouTubePlaylist(key string, r *playlistRead, p media.Playl
 	}
 	tracks := movedTo(r.p.Tracks, from, to)
 	r.p.Tracks = tracks
+	s.touch()
 	t, before := tracks[to], media.Track{}
 	if to+1 < len(tracks) {
 		before = tracks[to+1]
@@ -149,7 +193,7 @@ func (s *shell) moveOnYouTubePlaylist(key string, r *playlistRead, p media.Playl
 		defer cancel()
 		if err := moveOnYouTube(s, ctx, p.ID, t, before); err != nil {
 			s.update(func() {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				s.refetch(key)
 			})
 		}

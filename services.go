@@ -32,13 +32,15 @@ func (s *shell) musicServices() []musicService {
 
 // serviceSettings are the switches of the music services, in Settings ›
 // Accounts.
-func (s *shell) serviceSettings(c *ui.Context) {
-	s.group(c, locales.ServicesTitle(), func() {
+func (s *shell) serviceSettings() {
+	s.group(locales.ServicesTitle(), func() {
 		for _, m := range s.musicServices() {
-			s.row(c, m.name, m.description, func() {
-				if s.switchOf(c.Key(m.key), m.on).Label(m.name).Changed() {
+			s.row(m.name, m.description, func() {
+				on := ui.NewSignal(*m.on)
+				s.switchOf(on, m.name).Key(m.key).OnChange(func() {
+					*m.on = on.Peek()
 					s.servicesChanged()
-				}
+				})
 			}, "music services", "turn off", "disable", "hide", "drm", "widevine")
 		}
 	})
@@ -48,7 +50,7 @@ func (s *shell) serviceSettings(c *ui.Context) {
 // what they hold is of the services shown before.
 func (s *shell) servicesChanged() {
 	s.save()
-	clear(s.loads)
+	s.forgetLoads()
 }
 
 // uses reports whether the service of source shows: music on this computer

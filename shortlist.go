@@ -1,6 +1,7 @@
 package main
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -39,16 +40,16 @@ func shortListText(short *media.ShortList, noun string, source media.Source) str
 // again, which asks for it again with retry, but for a list that stopped
 // at the most the service gives. For another error it shows nothing. It
 // reports whether it showed, beside what came.
-func (s *shell) shortListLine(c *ui.Context, key, noun string, source media.Source, err error, retry func()) bool {
+func (s *shell) shortListLine(key, noun string, source media.Source, err error, retry func()) bool {
 	short, ok := media.Short(err)
 	if !ok {
 		return false
 	}
 	k := &s.lk
-	ui.Row(c).Gap(12).Margin(0, 0, 16).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, shortListText(short, noun, source)).FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(640)
-		if !short.Cut && s.button(c, key+"-retry", locales.WidgetsTryAgain(), false).Clicked() {
-			retry()
+	ui.Row().Style(style.Gap(12), style.Align(style.Center)).Style(style.Margin(0, 0, 16)).Children(func() {
+		ui.Text(shortListText(short, noun, source)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640))
+		if !short.Cut {
+			s.button(key+"-retry", locales.WidgetsTryAgain(), false).OnClick(retry)
 		}
 	})
 	return true
@@ -68,7 +69,7 @@ func (s *shell) shortListItem(m *ui.Menu, key, noun string, source media.Source,
 		m.Item(text).Disabled(true)
 		return
 	}
-	if m.Item(locales.ShortListItemRetry(text)).Chosen() {
+	m.Item(locales.ShortListItemRetry(text)).OnClick(func() {
 		s.refetch(key)
-	}
+	})
 }

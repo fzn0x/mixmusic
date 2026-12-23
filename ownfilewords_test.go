@@ -4,6 +4,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/egoist/mygo/ui"
+
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -21,7 +23,7 @@ func TestOwnFileDialogNamesTheDevice(t *testing.T) {
 			onPhone = phone
 			s, _, sp := ownShell(t)
 			tt := testerOf(t, s, 1280, 1800)
-			s.ownFile = ownFileView{open: true, track: sp, query: "zzzqqq"}
+			s.ownFileSubject().Set(&ownFileView{track: sp, query: ui.NewSignal("zzzqqq"), busy: ui.NewSignal(false), problem: ui.NewSignal("")})
 			show(s, tt, "/")
 			until(t, s, tt, "the dialog", func() bool { return tt.HasText(deviceWords(locales.OwnFileNoMatch, locales.OwnFileNoMatchDevice)) })
 			wantHas := []string{deviceWords(locales.OwnFileAbout, locales.OwnFileAboutDevice), deviceWords(locales.OwnFileNoMatch, locales.OwnFileNoMatchDevice)}
@@ -63,8 +65,8 @@ func TestCopiesNoMatchNamesTheDevice(t *testing.T) {
 			show(s, tt, "/library/computer")
 			until(t, s, tt, "the songs", func() bool { return tt.HasText("Low Water") })
 			choose(t, s, tt, "Low Water", "Link a copy…")
-			until(t, s, tt, "the dialog", func() bool { return s.copies.open && tt.HasText("copies of Low Water") })
-			s.copies.query = "zzzqqq"
+			until(t, s, tt, "the dialog", func() bool { return s.copiesSubject().Peek() != nil && tt.HasText("copies of Low Water") })
+			s.copiesSubject().Peek().query.Set("zzzqqq")
 			want, other := locales.CopiesNoMatch(), locales.CopiesNoMatchDevice()
 			if phone {
 				want, other = other, want
@@ -116,14 +118,14 @@ func TestOwnFileSearchBoxNamesTheDevice(t *testing.T) {
 			onPhone = phone
 			s, _, sp := ownShell(t)
 			tt := testerOf(t, s, 1280, 1800)
-			s.ownFile = ownFileView{open: true, track: sp}
+			s.ownFileSubject().Set(&ownFileView{track: sp, query: ui.NewSignal(""), busy: ui.NewSignal(false), problem: ui.NewSignal("")})
 			show(s, tt, "/")
 			label, place := locales.CopiesFindLabel(), s.lk.sentence(locales.CopiesFindPlaceholder())
 			if phone {
 				label, place = locales.CopiesFindLabelDevice(), s.lk.sentence(locales.CopiesFindPlaceholderDevice())
 			}
-			until(t, s, tt, "the box", func() bool { _, ok := tt.Access(label); return ok })
-			if info, _ := tt.Access(label); info.Placeholder != place {
+			until(t, s, tt, "the box", func() bool { _, ok := tt.AccessNamed(label); return ok })
+			if info, _ := tt.AccessNamed(label); info.Placeholder != place {
 				t.Errorf("the box's placeholder is %q, want %q", info.Placeholder, place)
 			}
 		})

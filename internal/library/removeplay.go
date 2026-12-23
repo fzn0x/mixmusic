@@ -46,6 +46,7 @@ func (g *playLog) removeAt(id string, at int64) error {
 	// The library's version moves, though the history may not hold the
 	// play.
 	g.rewrites++
+	defer g.tell()
 	v, done := g.write()
 	defer done()
 	g.whole = true

@@ -59,8 +59,8 @@ func TestPseudoLocaleQueueButton(t *testing.T) {
 	if !ok {
 		t.Fatalf("no tile of %q; the window shows %q", strobe.Title, tt.Texts())
 	}
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
-	s.drain()
+	tt.MoveTo(pt(r.X+r.W/2, r.Y+r.H/2))
+	drain(s)
 	tt.Frame()
 	tt.Advance(time.Second)
 	added = newTexts(tt, before)

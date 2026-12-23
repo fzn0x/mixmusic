@@ -9,6 +9,7 @@ package main
 import (
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/locales"
@@ -29,59 +30,65 @@ type remoteAdd struct {
 // address. It looks for them again as it shows, unless it did a moment ago,
 // and every while it shows: a computer turned on meanwhile, or one a look
 // missed, shows without the page being opened again.
-func (s *shell) remoteComputersPage(c *ui.Context) {
+func (s *shell) remoteComputersPage() {
+	c := ui.Current()
 	k := &s.lk
 	rc := s.a.Remote()
-	rc.Find()
-	c.After(rc.FindAgainIn())
 	v := &s.remote.add
-	s.pageScroll(c, func() {
-		s.pageHeader(c, locales.RemoteTitle(), nil, nil)
-		ui.Text(c, locales.RemotePhoneIntro()).FontSize(k.bodySize()).TextColor(k.muted).Margin(0, 0, 16).MaxWidth(640)
-		computers := rc.Computers()
-		if len(computers) == 0 {
-			s.emptyLine(c, locales.RemotePhoneNone())
-		}
-		ui.Column(c).Gap(4).Children(func() {
-			for _, cm := range computers {
-				row := s.buttonBase(c.Key("computer-" + cm.ID)).Height(k.row).PaddingX(12).Gap(16).Justify(ui.Start).
-					Radius(k.radiusSm).Label(cm.Name).Cursor(ui.CursorPointer)
-				if row.Pressed() {
-					row.Background(k.press)
-				}
-				if row.Clicked() {
-					s.navigate(remotePath(cm.ID))
-				}
-				row.Children(func() {
-					ui.Icon(c, icon("devices")).FontSize(20).TextColor(k.text).Shrink(0)
-					ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
-						ui.Text(c, cm.Name).FontSize(k.bodySize()).SingleLine().MinWidth(0)
-						if cm.Paired {
-							ui.Text(c, locales.RemoteControlled()).FontSize(k.smallSize()).TextColor(k.muted).SingleLine()
-						}
-					})
-					ui.Icon(c, lineIcon(c, "chevronRight")).FontSize(16).TextColor(k.muted).Shrink(0)
-				})
+	addr := s.remoteAddrText()
+	s.pageScroll(func() {
+		s.island(func() {
+			s.remoteVer().Get()
+			rc.Find()
+			ui.OnCleanup(c.After(rc.FindAgainIn(), s.touch))
+			s.pageHeader(locales.RemoteTitle(), nil, nil)
+			ui.Text(locales.RemotePhoneIntro()).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.MaxWidth(640), style.Margin(0, 0, 16))
+			computers := rc.Computers()
+			if len(computers) == 0 {
+				s.emptyLine(locales.RemotePhoneNone())
 			}
-		})
-		ui.Column(c).Gap(8).Margin(32, 0, 0).MaxWidth(520).Children(func() {
-			ui.Text(c, locales.RemotePhoneAddress()).FontSize(k.bodySize())
-			ui.Text(c, locales.RemotePhoneAddressHint()).FontSize(k.smallSize()).TextColor(k.muted)
-			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-				typed := strings.TrimSpace(v.addr) != ""
-				// A phone's keyboard of addresses, as typed: no capitals, no
-				// corrections, and Go to add it.
-				in := ui.TextInput(c.Key("remote-address"), &v.addr).Grow(1).MinWidth(0).Placeholder("192.168.1.20:52341").
-					Label(locales.RemotePhoneAddress()).Keyboard(ui.KeyboardURL).Capitalize(ui.CapitalizeNone).Autocorrect(false).
-					ReturnKey(ui.ReturnGo)
-				add := s.button(c, "remote-add", locales.RemotePhoneAdd(), true).Disabled(v.busy || !typed)
-				if (add.Clicked() || in.Submitted()) && typed && !v.busy {
-					s.addComputer(v.addr)
+			ui.Column().Style(style.Gap(4)).Children(func() {
+				for _, cm := range computers {
+					row := s.buttonBase().Key("computer-"+cm.ID).Style(style.Height(k.row), style.Padding(0, 12, 0, 12), style.Gap(16), style.Justify(style.Start), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer),
+						style.Pressed(style.Background(k.press))).Label(cm.Name)
+					row.OnClick(func() {
+						s.navigate(remotePath(cm.ID))
+					})
+					row.Children(func() {
+						ui.Icon(icon("devices")).Style(style.FontSize(20), style.TextColor(k.text), style.NoShrink(true))
+						ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
+							ui.Text(cm.Name).Style(style.FontSize(k.bodySize()), style.SingleLine(true), style.MinWidth(0))
+							if cm.Paired {
+								ui.Text(locales.RemoteControlled()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
+							}
+						})
+						ui.Icon(lineIcon("chevronRight")).Style(style.FontSize(16), style.TextColor(k.muted), style.NoShrink(true))
+					})
 				}
 			})
-			if v.problem != "" {
-				ui.Text(c, v.problem).FontSize(k.smallSize()).TextColor(k.danger)
-			}
+			ui.Column().Style(style.Gap(8), style.MaxWidth(520), style.Margin(32, 0, 0)).Children(func() {
+				ui.Text(locales.RemotePhoneAddress()).Style(style.FontSize(k.bodySize()))
+				ui.Text(locales.RemotePhoneAddressHint()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+				ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
+					typed := func() bool { return strings.TrimSpace(addr.Get()) != "" }
+					add := func() {
+						if strings.TrimSpace(addr.Peek()) != "" && !v.busy {
+							s.addComputer(addr.Peek())
+						}
+					}
+					// A phone's keyboard of addresses, as typed: no capitals, no
+					// corrections, and Go to add it.
+					in := ui.TextInput(addr).Placeholder("192.168.1.20:52341").
+						Keyboard(ui.KeyboardURL).Capitalize(ui.CapitalizeNone).Autocorrect(false).
+						ReturnKey(ui.ReturnGo)
+					in.OnSubmit(add)
+					in.Key("remote-address").Style(style.Grow(1), style.MinWidth(0)).Label(locales.RemotePhoneAddress())
+					s.button("remote-add", locales.RemotePhoneAdd(), true).Disabled(func() bool { return v.busy || !typed() }).OnClick(add)
+				})
+				if v.problem != "" {
+					ui.Text(v.problem).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
+				}
+			})
 		})
 	})
 }
@@ -91,15 +98,17 @@ func (s *shell) remoteComputersPage(c *ui.Context) {
 func (s *shell) addComputer(addr string) {
 	v := &s.remote.add
 	v.busy, v.problem = true, ""
+	s.touch()
 	go func() {
 		id, err := s.a.Remote().AddAddress(addr)
 		s.update(func() {
 			v.busy = false
+			s.touch()
 			if err != nil {
 				v.problem = errorText(err)
 				return
 			}
-			v.addr = ""
+			s.remoteAddrText().Set("")
 			s.navigate(remotePath(id))
 		})
 	}()

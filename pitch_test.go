@@ -55,8 +55,9 @@ func TestPitchSliderSteps(t *testing.T) {
 	}
 	r := slider().Bounds
 	for _, f := range []float32{0.1, 0.237, 0.4, 0.61, 0.83, 0.97} {
-		tt.ClickAt(r.X+f*r.W, r.Y+r.H/2)
-		s.drain()
+		tt.ClickAt(pt(r.X+f*r.W, r.Y+r.H/2))
+		tt.Advance(slideSaveAfter)
+		drain(s)
 		tt.Frame()
 		got := pitch()
 		if n := got / pitchSliderStep; n != math.Round(n) || got < pitchSliderMin || got > pitchSliderMax {
@@ -128,22 +129,25 @@ func TestPitchSettings(t *testing.T) {
 	if !ok {
 		t.Fatalf("no slider of the pitch: %q", tt.Texts())
 	}
-	tt.ClickAt(r.X+r.W*3/4, r.Y+r.H/2)
-	s.drain()
+	tt.ClickAt(pt(r.X+r.W*3/4, r.Y+r.H/2))
+	tt.Advance(slideSaveAfter)
+	drain(s)
 	tt.Frame()
 	if got := pitch(); math.Abs(got-6) > 0.6 {
 		t.Errorf("three quarters along the slider keeps %v", got)
 	}
 	was := pitch()
 	tt.Key(0, ui.KeyRight)
-	s.drain()
+	tt.Advance(slideSaveAfter)
+	drain(s)
 	tt.Frame()
 	if got := pitch(); got != was+pitchSliderStep {
 		t.Errorf("→ moves %v to %v", was, got)
 	}
 	tt.Key(0, ui.KeyLeft)
 	tt.Key(0, ui.KeyLeft)
-	s.drain()
+	tt.Advance(slideSaveAfter)
+	drain(s)
 	tt.Frame()
 	if got := pitch(); got != was-pitchSliderStep {
 		t.Errorf("← twice moves %v to %v", was, got)
@@ -284,7 +288,7 @@ func TestPitchMenuOfEpisode(t *testing.T) {
 	if a, ok := tt.AccessByRole(ui.RoleSlider, "Pitch of songs"); !ok || !a.Disabled {
 		t.Errorf("an episode's pitch slider is %+v", a)
 	}
-	mini := ui.NewTester(s.miniView, 420, 132)
+	mini := newTester(t, s, s.miniView, 420, 132)
 	mini.Frame()
 	if err := mini.RightClick(s.st.Queue[s.st.Index].Track.Title); err != nil {
 		t.Fatal(err)
@@ -298,7 +302,7 @@ func TestPitchMenuOfEpisode(t *testing.T) {
 // of the presets, and of the pitch set when it's none of them.
 func TestMiniPitchMenu(t *testing.T) {
 	s := playing(t)
-	tt := ui.NewTester(s.miniView, 420, 132)
+	tt := newTester(t, s, s.miniView, 420, 132)
 	tt.Frame()
 	choose := func(path ...string) {
 		t.Helper()
@@ -308,7 +312,7 @@ func TestMiniPitchMenu(t *testing.T) {
 		if err := tt.ChooseMenuItem(path...); err != nil {
 			t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 	choose("Pitch of songs", "+5 semitones")
@@ -316,7 +320,7 @@ func TestMiniPitchMenu(t *testing.T) {
 		t.Errorf("+5 keeps %v", got)
 	}
 	s.setPitch(2.5)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	choose("Pitch of songs", "+2.5 semitones")
 	choose("Pitch of songs", "-12 semitones")

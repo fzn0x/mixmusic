@@ -76,7 +76,7 @@ func failedShellOf(t *testing.T, err error) (*shell, *ui.Tester) {
 	t.Helper()
 	s := newTestShellWith(t, nil, func(a *app.App) player.Services { return failingWith{testPlayer{a: a}, err} }, player.Saved{})
 	s.main = true
-	t.Cleanup(s.p.Notices(func(n player.Notice) { s.update(func() { s.notes = append(s.notes, n) }) }))
+	t.Cleanup(s.p.Notices(func(n player.Notice) { s.update(func() { s.tell(n) }) }))
 	tt := tester(t, s)
 	s.p.PlayTracks([]media.Track{brokenTrack}, 0)
 	for deadline := time.Now().Add(5 * time.Second); len(s.p.Failures()) == 0; time.Sleep(time.Millisecond) {
@@ -109,7 +109,7 @@ func TestFailureDetails(t *testing.T) {
 		t.Fatalf("Tab doesn't reach Details: %q", tt.Texts())
 	}
 	tt.Key(0, ui.KeyEnter)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Advance(time.Second)
 	for _, text := range []string{
@@ -128,7 +128,7 @@ func TestFailureDetails(t *testing.T) {
 		t.Fatalf("Copy doesn't have the focus: %q", tt.Texts())
 	}
 	tt.Key(0, ui.KeySpace)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if len(copied) != 1 {
 		t.Fatalf("copied %q", copied)
@@ -166,7 +166,7 @@ func TestRecentPlaybackErrors(t *testing.T) {
 	}
 
 	s, tt = failedShell(t)
-	tt.SetSize(1280, 2400)
+	tt.Resize(1280, 2400)
 	show(s, tt, "/settings/about")
 	// Updates show only in builds that update themselves.
 	var above float32
@@ -185,7 +185,7 @@ func TestRecentPlaybackErrors(t *testing.T) {
 	if !tt.HasText("2. yt-dlp: this track is private") {
 		t.Errorf("no details: %q", tt.Texts())
 	}
-	s.failure.open = false
+	s.failureSubject().Set(0)
 	for _, q := range []string{"playback errors", "couldn't play"} {
 		show(s, tt, settingsPath("", q))
 		if !tt.HasText("Broken Song, by The Band") {

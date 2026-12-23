@@ -54,7 +54,7 @@ func TestMiniStrip(t *testing.T) {
 	if err := tt.ChooseMenuItem("Queue"); err != nil {
 		t.Fatal(err)
 	}
-	s.drain()
+	drain(s)
 	f.settle(t, s)
 	if want := (mygo.Rectangle{X: 100, Y: 100, Width: 360, Height: 64 + miniPanelHeight}); f.rect != want {
 		t.Errorf("with the queue open, the strip's window is at %+v, not %+v", f.rect, want)
@@ -160,8 +160,9 @@ func dragMini(t *testing.T, s *shell, f *fakeMini, w, h int, d time.Duration) {
 	t.Helper()
 	f.rect.Width, f.rect.Height = w, h
 	f.run()
-	for elapsed := time.Duration(0); elapsed < d; elapsed += 16 * time.Millisecond {
-		s.drain()
+	// By the window's clock: a drain and an Advance move it more than once.
+	for start := s.ctx.Now(); s.ctx.Now().Sub(start) < d; {
+		drain(s)
 		f.tt.Advance(16 * time.Millisecond)
 		f.run()
 	}
@@ -194,7 +195,7 @@ func TestMiniShapePick(t *testing.T) {
 		if err := tt.ChooseMenuItem("Shape", miniShapeLabel(c.shape)); err != nil {
 			t.Fatal(err)
 		}
-		s.drain()
+		drain(s)
 		f.settle(t, s)
 		if f.rect != c.want || s.mini.live != c.shape {
 			t.Errorf("picked the %s, the window is at %+v as a %s, want %+v", c.shape, f.rect, s.mini.live, c.want)

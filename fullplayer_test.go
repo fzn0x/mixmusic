@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -54,7 +55,7 @@ func fullShell(t *testing.T, w, h int) (*shell, *ui.Tester, *fakeScreen) {
 // openFull opens the full-screen player as its command does.
 func openFull(s *shell, tt *ui.Tester) {
 	s.toggleFullPlayer()
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Advance(time.Second)
 }
@@ -68,7 +69,7 @@ func TestFullPlayerFillsTheScreen(t *testing.T) {
 	if err := tt.Click(locales.FullPlayerTitle()); err != nil {
 		t.Fatalf("the now playing page has no Full-screen player button: %v", err)
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !s.full.open || !screen.on || !slices.Equal(screen.asked, []bool{true}) {
 		t.Fatalf("the player opened %v, the window in full screen %v (asked %v)", s.full.open, screen.on, screen.asked)
@@ -90,7 +91,7 @@ func TestFullPlayerFillsTheScreen(t *testing.T) {
 	}
 	unnamed(t, "the full-screen player", tt)
 	tt.Key(0, ui.KeyEscape)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if s.full.open || screen.on || !slices.Equal(screen.asked, []bool{true, false}) {
 		t.Errorf("Escape left the player open %v, the window in full screen %v (asked %v)", s.full.open, screen.on, screen.asked)
@@ -111,7 +112,7 @@ func TestFullPlayerFollowsFullScreen(t *testing.T) {
 		t.Fatalf("over a window in full screen, the player opened %v and asked %v", s.full.open, screen.asked)
 	}
 	s.closeFullPlayer()
-	s.drain()
+	drain(s)
 	if !screen.on || len(screen.asked) != 0 {
 		t.Errorf("closed, the player took the window out of the full screen it was in: %v", screen.asked)
 	}
@@ -121,7 +122,7 @@ func TestFullPlayerFollowsFullScreen(t *testing.T) {
 		t.Fatal("no command of full screen")
 	}
 	s.commands()[i].run()
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if screen.on || s.full.open {
 		t.Errorf("leaving full screen left the window in it %v, the player open %v", screen.on, s.full.open)
@@ -133,7 +134,7 @@ func TestFullPlayerFollowsFullScreen(t *testing.T) {
 		t.Errorf("refused full screen, the player didn't fill the window: %q", tt.Texts())
 	}
 	tt.Key(ui.Cmd|ui.Shift, ui.KeyF)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if s.full.open {
 		t.Error("its key doesn't close the player")
@@ -154,31 +155,31 @@ func TestFullPlayerWaysIn(t *testing.T) {
 	s, tt, _ := fullShell(t, 1600, 1000)
 	show(s, tt, "/")
 	tt.Key(ui.Cmd|ui.Shift, ui.KeyF)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !s.full.open {
 		t.Fatal("Ctrl+Shift+F doesn't open the full-screen player")
 	}
 	s.closeFullPlayer()
-	s.drain()
+	drain(s)
 	tt.Frame()
 	cover, ok := tt.Find(locales.PlayerOpenNowPlaying())
 	if !ok {
 		t.Fatal("the player bar has no cover")
 	}
-	tt.Move(cover.X+cover.W/2, cover.Y+cover.H/2)
+	tt.MoveTo(pt(cover.X+cover.W/2, cover.Y+cover.H/2))
 	tt.Frame()
 	if err := tt.Click(locales.FullPlayerTitle()); err != nil {
 		t.Fatalf("the player bar's cover has no Full-screen player button on hover: %v", err)
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !s.full.open {
 		t.Fatal("the button over the player bar's cover doesn't open the full-screen player")
 	}
 	s.closeFullPlayer()
 	s.open(app.FullPlayerPath)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !s.full.open {
 		t.Fatal("the tray's Full-screen player doesn't open it")
@@ -187,7 +188,7 @@ func TestFullPlayerWaysIn(t *testing.T) {
 	if err := tt.Click(testTracks[0].Album.Name); err != nil {
 		t.Fatal(err)
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if s.full.open {
 		t.Error("the album's link left the full-screen player open")
@@ -211,7 +212,7 @@ func TestFullPlayerColumn(t *testing.T) {
 	if err := tt.Click(locales.FloatingLyricsLarger()); err != nil {
 		t.Fatal(err)
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got := s.svc.Preferences.Get().FullPlayerLyricsMove; got != settings.FullPlayerLyricsStep {
 		t.Errorf("Larger moved the lyrics by %d points", got)
@@ -220,7 +221,7 @@ func TestFullPlayerColumn(t *testing.T) {
 		if err := tt.Click(locales.FloatingLyricsSmaller()); err != nil {
 			t.Fatal(err)
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 	if got := s.svc.Preferences.Get().FullPlayerLyricsMove; got != -settings.FullPlayerLyricsStep {
@@ -229,13 +230,13 @@ func TestFullPlayerColumn(t *testing.T) {
 	if err := tt.Click(locales.PanelUpNext()); err != nil {
 		t.Fatal(err)
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !tt.HasText(testTracks[1].Title) || tt.HasText(stageSong[0].Text) {
 		t.Errorf("Up next shows %q", tt.Texts())
 	}
 	clickButton(t, tt, locales.PanelUpNext())
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if s.full.column != fullNone || tt.HasText(testTracks[1].Title) {
 		t.Errorf("Up next again left the column %v: %q", s.full.column, tt.Texts())
@@ -277,16 +278,16 @@ func TestFullLyricsSize(t *testing.T) {
 func TestFullPlayerFades(t *testing.T) {
 	s, tt, _ := fullShell(t, 1600, 1000)
 	openFull(s, tt)
-	tt.Move(400, 400)
+	tt.MoveTo(pt(400, 400))
 	tt.Frame()
 	tt.Advance(fullIdle + time.Second)
 	tt.Frame()
-	if tt.Cursor() != ui.CursorNone {
+	if tt.Cursor() != style.CursorNone {
 		t.Errorf("3 seconds without a move, the pointer is %v", tt.Cursor())
 	}
-	tt.Move(420, 400)
+	tt.MoveTo(pt(420, 400))
 	tt.Frame()
-	if tt.Cursor() == ui.CursorNone {
+	if tt.Cursor() == style.CursorNone {
 		t.Error("a move doesn't bring the pointer back")
 	}
 	s.p.Toggle()
@@ -294,7 +295,7 @@ func TestFullPlayerFades(t *testing.T) {
 	tt.Frame()
 	tt.Advance(2 * fullIdle)
 	tt.Frame()
-	if tt.Cursor() == ui.CursorNone {
+	if tt.Cursor() == style.CursorNone {
 		t.Error("paused, the controls fade")
 	}
 	s.p.Toggle()
@@ -303,7 +304,7 @@ func TestFullPlayerFades(t *testing.T) {
 	tt.Frame()
 	tt.Advance(2 * fullIdle)
 	tt.Frame()
-	if tt.Cursor() == ui.CursorNone || !s.full.held {
+	if tt.Cursor() == style.CursorNone || !s.full.held {
 		t.Errorf("with a control's focus from Tab, the controls fade (held %v)", s.full.held)
 	}
 }
@@ -386,13 +387,13 @@ func TestFullScreenKeys(t *testing.T) {
 	s.screen.win = screen
 	tt := testerOf(t, s, 1280, 820)
 	tt.Key(parseShortcutOrFail(t, fullScreenKeys))
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !screen.on || !s.screen.on {
 		t.Fatal("its key doesn't put the window in full screen")
 	}
 	tt.Key(0, ui.KeyEscape)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if screen.on == escapeLeaves(runtime.GOOS) {
 		t.Errorf("Escape left full screen %v here", !screen.on)
@@ -407,7 +408,7 @@ func clickButton(t *testing.T, tt *ui.Tester, label string) {
 	if !ok {
 		t.Fatalf("no button %q", label)
 	}
-	tt.ClickAt(a.Bounds.X+a.Bounds.W/2, a.Bounds.Y+a.Bounds.H/2)
+	tt.ClickAt(pt(a.Bounds.X+a.Bounds.W/2, a.Bounds.Y+a.Bounds.H/2))
 }
 
 // parseShortcutOrFail is the keys of a shortcut, as Tester.Key takes them.
@@ -475,16 +476,17 @@ func TestFullPlayerVideo(t *testing.T) {
 	if !ok {
 		t.Fatalf("no picture: %q", tt.Texts())
 	}
-	for range 2 {
-		tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
-	}
-	s.drain()
+	// A double click: its second press tells the system's count.
+	tt.ClickAt(pt(r.X+r.W/2, r.Y+r.H/2))
+	tt.ClickCount(pt(r.X+r.W/2, r.Y+r.H/2), 2)
+	drain(s)
 	tt.Frame()
 	if !s.full.open {
 		t.Fatal("a double click on the picture doesn't open the full-screen player")
 	}
-	s.full.column = fullNone
-	tt.Frame()
+	s.setFullColumn(fullNone)
+	drain(s)
+	tt.Advance(time.Second)
 	if r, ok := tt.Find("Music video: " + track.Title); !ok || r.W != 1600 || r.H != 900 {
 		t.Errorf("with no column, the picture is %v × %v, not the window's width", r.W, r.H)
 	}

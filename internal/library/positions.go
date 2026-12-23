@@ -75,6 +75,9 @@ type Positions struct {
 	dirty   bool
 	timer   *time.Timer
 	version uint64
+	// told is told of what the user marked, and of the episodes that come
+	// and go (OnChange).
+	told func()
 	// recent is held, the latest first, as of sortedAt's version.
 	recent   []Position
 	sortedAt uint64
@@ -104,6 +107,8 @@ func (p *Positions) Keep(t media.Track, at, dur time.Duration) {
 	if dur <= 0 {
 		dur = time.Duration(t.DurationMs) * time.Millisecond
 	}
+	tell := false
+	defer func() { p.tell(tell) }()
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	was, had := p.held[t.ID]
@@ -123,6 +128,7 @@ func (p *Positions) Keep(t media.Track, at, dur time.Duration) {
 		}
 		delete(p.held, t.ID)
 		p.changed()
+		tell = true
 		return
 	case had && !was.Played && abs(was.PositionMs-next.PositionMs) < 1000:
 		return
@@ -132,11 +138,14 @@ func (p *Positions) Keep(t media.Track, at, dur time.Duration) {
 		p.trim()
 	}
 	p.changed()
+	tell = !had || was.Played != next.Played
 }
 
 // SetPlayed marks an episode played, which plays from its start again, or
 // forgets that it was, and where it was left.
 func (p *Positions) SetPlayed(t media.Track, played bool) {
+	at := p.Version()
+	defer func() { p.tell(p.Version() != at) }()
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if !played {
@@ -182,6 +191,8 @@ func (p *Positions) ResumeAt(t media.Track) time.Duration {
 // SetHidden takes an episode out of Keep listening, keeping where it was
 // left, or brings it back. It does nothing to an episode not left partway.
 func (p *Positions) SetHidden(id string, hidden bool) {
+	at := p.Version()
+	defer func() { p.tell(p.Version() != at) }()
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	pos, ok := p.held[id]
@@ -213,6 +224,25 @@ func (p *Positions) InProgress(limit int) []Position {
 		n = min(n, limit)
 	}
 	return slices.Clone(p.recent[:n])
+}
+
+// OnChange has fn told, from any goroutine, once an episode is marked
+// played or not, or taken out of Keep listening, and as one comes to be in
+// progress or was played: not of each second it plays.
+func (p *Positions) OnChange(fn func()) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.told = fn
+}
+
+// tell tells of a change, if there was one, without the lock held.
+func (p *Positions) tell(changed bool) {
+	p.mu.Lock()
+	fn := p.told
+	p.mu.Unlock()
+	if changed && fn != nil {
+		fn()
+	}
 }
 
 // Version counts the changes of the places: what was made of them holds

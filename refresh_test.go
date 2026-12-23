@@ -19,6 +19,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/plugins"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/youtube"
+	"github.com/fzn0x/mixmusic/locales"
 	"github.com/fzn0x/mixmusic/lyrics"
 )
 
@@ -32,7 +33,7 @@ import (
 func waitRefreshed(t *testing.T, s *shell, tt *ui.Tester) {
 	t.Helper()
 	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(5 * time.Millisecond) {
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if !s.refreshing() {
 			return
@@ -88,13 +89,13 @@ func TestRefreshMix(t *testing.T) {
 		if time.Now().After(deadline) {
 			t.Fatalf("the mix didn't show: %q", tt.Texts())
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 	if err := s.svc.Collection.AddToPlaylist(context.Background(), mix.ID, testTracks[2:3]); err != nil {
 		t.Fatal(err)
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if tt.HasText(testTracks[2].Title) {
 		t.Fatal("the page followed the mix by itself: nothing to refresh")
@@ -117,9 +118,10 @@ func TestRefreshKeepsWhatFails(t *testing.T) {
 	tt := tester(t, s)
 	l := badAlbum(s)
 	show(s, tt, "/album/al-x")
-	if !s.shown["album:al-x"] {
-		t.Fatalf("the album isn't what the page shows: %v", s.shown)
+	if !s.shownKeys()["album:al-x"] {
+		t.Fatalf("the album isn't what the page shows: %v", s.shownKeys())
 	}
+	release := holdLoads(t)
 	pressRefresh(t, tt)
 	if !l.refreshing || l.asks != 1 {
 		t.Fatalf("F5 didn't ask again: refreshing %v, asks %d", l.refreshing, l.asks)
@@ -131,6 +133,7 @@ func TestRefreshKeepsWhatFails(t *testing.T) {
 		t.Errorf("the page didn't keep the album while it refreshed: %q", tt.Texts())
 	}
 	tt.Announcements()
+	release()
 	waitRefreshed(t, s, tt)
 	if !tt.HasText("mezzanine") || l.err != nil || !l.done {
 		t.Errorf("the refresh that failed dropped the album: err %v, the window shows %q", l.err, tt.Texts())
@@ -152,14 +155,14 @@ func TestRefreshOneToast(t *testing.T) {
 	s := newTestShell(t)
 	s.p.PlayTracks(testTracks, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing })
-	s.panel = "lyrics"
+	s.panel.Set("lyrics")
 	lyricsKey := "lyrics:" + testTracks[0].ID
 	s.loads[lyricsKey] = &loaded[lyrics.Lyrics]{done: true, value: lyrics.Lyrics{Source: "LRCLIB", Lines: []lyrics.Line{{Text: "Paper boats on the river"}}}}
 	tt := tester(t, s)
 	badAlbum(s)
 	show(s, tt, "/album/al-x")
-	if !s.shown["album:al-x"] || !s.shown[lyricsKey] {
-		t.Fatalf("the page and the panel show %v", s.shown)
+	if !s.shownKeys()["album:al-x"] || !s.shownKeys()[lyricsKey] {
+		t.Fatalf("the page and the panel show %v", s.shownKeys())
 	}
 	pressRefresh(t, tt)
 	if !s.refreshingKey(lyricsKey) {
@@ -181,6 +184,7 @@ func TestRefreshOnce(t *testing.T) {
 	tt := tester(t, s)
 	l := badAlbum(s)
 	show(s, tt, "/album/al-x")
+	release := holdLoads(t)
 	pressRefresh(t, tt)
 	pressRefresh(t, tt)
 	tt.Click("Refresh this page")
@@ -188,6 +192,7 @@ func TestRefreshOnce(t *testing.T) {
 	if l.asks != 1 {
 		t.Errorf("three presses while the answer comes asked %d times", l.asks)
 	}
+	release()
 	waitRefreshed(t, s, tt)
 	// Once it came, the button refreshes again.
 	tt.Click("Refresh this page")
@@ -207,23 +212,23 @@ func TestRefreshKeys(t *testing.T) {
 	tt := testerOf(t, s, 1280, 4800)
 	show(s, tt, "/stats")
 	pressRefresh(t, tt)
-	s.drain()
+	drain(s)
 	if st := s.p.State(); st.Repeat != player.RepeatOff {
 		t.Errorf("F5 changed repeat to %v", st.Repeat)
 	}
 	tt.Key(ui.Cmd, ui.KeyR)
 	s.settle(t, func(st player.State) bool { return st.Repeat == player.RepeatAll })
 
-	s.paletteOpen = true
+	s.paletteOpen.Set(true)
 	tt.Frame()
 	if !tt.HasText("Refresh this page") || !tt.HasText(shortcutLabel(refreshKeys)) {
 		t.Errorf("the palette doesn't list Refresh this page with its key: %q", tt.Texts())
 	}
-	s.paletteOpen = false
+	s.paletteOpen.Set(false)
 	show(s, tt, "/settings/shortcuts")
 	click(t, s, tt, "change the shortcut of Refresh this page")
 	tt.Key(ui.Cmd, ui.KeyR)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if s.set.Shortcuts["view.refresh"] != "Mod+R" || s.set.Shortcuts["player.repeat"] != "" || !tt.HasText("Repeat has no shortcut now") {
 		t.Errorf("Mod+R given to Refresh: %v", s.set.Shortcuts)
@@ -262,8 +267,8 @@ func TestRefreshShown(t *testing.T) {
 	for _, path := range []string{"/library/liked", "/library/mixes", "/library/history", "/stats", "/settings/appearance", "/settings/shortcuts"} {
 		show(s, tt, path)
 		tt.Frame()
-		if len(s.shown) != 0 {
-			t.Errorf("%s refreshes %v", path, s.shown)
+		if len(s.shownKeys()) != 0 {
+			t.Errorf("%s refreshes %v", path, s.shownKeys())
 		}
 		s.refreshPage()
 		if s.refreshAt != "" {
@@ -278,13 +283,61 @@ func TestRefreshShown(t *testing.T) {
 		show(s, tt, path)
 		tt.Frame()
 		var got []string
-		for key := range s.shown {
+		for key := range s.shownKeys() {
 			got = append(got, key)
 		}
 		slices.Sort(got)
 		if !slices.Equal(got, want) {
 			t.Errorf("%s refreshes %v, want %v", path, got, want)
 		}
+	}
+}
+
+// TestRefreshLeavesWhatWent has a refresh ask for the comments of the track
+// that plays alone, not of those before it, and dims the button once the
+// window is too narrow for the panel that showed them.
+func TestRefreshLeavesWhatWent(t *testing.T) {
+	s := newTestShell(t)
+	for _, tr := range testTracks[:3] {
+		s.loads[videoPageKey(strings.TrimPrefix(tr.ID, "yt:"))] = &loaded[youtube.VideoPage]{done: true, value: youtube.VideoPage{CommentsOff: true}}
+	}
+	s.p.PlayTracks([]media.Track{testTracks[0], testTracks[2]}, 0)
+	s.settle(t, func(st player.State) bool { return st.Playing })
+	tt := tester(t, s)
+	show(s, tt, "/stats")
+	s.showPanel(panelComments)
+	drain(s)
+	tt.Advance(time.Second)
+	if keys := s.shownKeys(); len(keys) != 1 {
+		t.Fatalf("a refresh asks for %v, want the comments' page", keys)
+	}
+	s.p.Next()
+	s.settle(t, func(st player.State) bool { cur, _ := st.Current(); return cur.Track.ID == testTracks[2].ID })
+	drain(s)
+	tt.Advance(time.Second)
+	if keys := s.shownKeys(); len(keys) != 1 || !keys[videoPageKey(strings.TrimPrefix(testTracks[2].ID, "yt:"))] {
+		t.Errorf("on the next track, a refresh asks for %v", keys)
+	}
+	dimmed := func() bool {
+		for _, a := range tt.AccessAll() {
+			if a.Name == locales.RefreshThisPage() {
+				return a.Disabled
+			}
+		}
+		t.Fatal("no button")
+		return false
+	}
+	if dimmed() {
+		t.Error("the button is dimmed beside the comments")
+	}
+	tt.Resize(760, 700)
+	drain(s)
+	tt.Advance(time.Second)
+	if keys := s.shownKeys(); len(keys) != 0 {
+		t.Errorf("with the panel gone, a refresh asks for %v", keys)
+	}
+	if !dimmed() {
+		t.Error("the button isn't dimmed once the panel has gone")
 	}
 }
 
@@ -297,21 +350,23 @@ func TestRefreshButtonFollows(t *testing.T) {
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	badAlbum(s)
 	show(s, tt, "/stats")
-	if !s.refreshOff {
+	if !s.nothingToRefresh() {
 		t.Fatal("the button isn't dimmed on the stats")
 	}
 	s.navigate("/album/al-x")
-	tt.Frame()
-	if s.refreshOff {
+	redraw(s)
+	if s.nothingToRefresh() {
 		t.Error("the button stays dimmed on the album")
 	}
+	release := holdLoads(t)
 	tt.Click("Refresh this page")
 	tt.Frame()
-	if !s.refreshBusy {
+	if _, ok := tt.Find("Refreshing"); !ok {
 		t.Error("the button isn't a spinner while the refresh is out")
 	}
+	release()
 	waitRefreshed(t, s, tt)
-	if s.refreshBusy {
+	if _, ok := tt.Find("Refreshing"); ok {
 		t.Error("the spinner stays")
 	}
 }
@@ -328,7 +383,7 @@ func TestPhonePagesRest(t *testing.T) {
 	for _, path := range []string{"/", "/more", "/settings", "/library", "/search"} {
 		show(s, tt, path)
 		tt.Advance(3 * time.Second)
-		if tt.FramePending() {
+		if tt.FrameRequested() {
 			t.Errorf("%s asks for frames once it settled", path)
 		}
 	}
@@ -342,10 +397,10 @@ func TestRefreshShownPageOnly(t *testing.T) {
 	s.loads["moods"] = &loaded[[]youtube.MoodGroup]{done: true}
 	show(s, tt, "/explore")
 	s.navigate("/explore/moods")
-	s.drain()
+	drain(s)
 	tt.Frame() // the new releases slide away, the moods come over them
-	if !s.shown["moods"] || s.shown["explore"] {
-		t.Errorf("the moods, as the new releases slide away, refresh %v", s.shown)
+	if !s.shownKeys()["moods"] || s.shownKeys()["explore"] {
+		t.Errorf("the moods, as the new releases slide away, refresh %v", s.shownKeys())
 	}
 }
 
@@ -450,26 +505,27 @@ func TestSpotifyLikedStartsAgain(t *testing.T) {
 	}
 	// The second page, as load more brings it.
 	s.tookSpotifyLiked(first, first.answers, app.TrackPage{Tracks: testTracks[2:4], Total: 4}, nil)
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText(testTracks[3].Title) || tt.HasText("load more") {
 		t.Fatalf("load more didn't add the second page: %q", tt.Texts())
 	}
 
 	// A refresh's first page.
 	first.value, first.answers = app.TrackPage{Tracks: testTracks[4:5], Total: 4}, first.answers+1
-	tt.Frame()
+	first.changed()
+	redraw(s)
 	if tt.HasText(testTracks[3].Title) || !tt.HasText(testTracks[4].Title) || !tt.HasText("load more · 1 of 4") {
 		t.Errorf("the refresh's first page didn't start the list again: %q", tt.Texts())
 	}
 	s.tookSpotifyLiked(first, first.answers-1, app.TrackPage{Tracks: testTracks[2:4], Total: 4}, nil)
-	tt.Frame()
+	redraw(s)
 	if tt.HasText(testTracks[3].Title) {
 		t.Errorf("a page of load more of the first page before stayed: %q", tt.Texts())
 	}
 
 	// Another account's, after signing in, as clear(s.loads) leaves it.
 	s.loads["spotify:liked"] = &loaded[app.TrackPage]{done: true, value: app.TrackPage{Tracks: testTracks[5:6], Total: 1}}
-	tt.Frame()
+	redraw(s)
 	if tt.HasText(testTracks[4].Title) || !tt.HasText(testTracks[5].Title) {
 		t.Errorf("another first page didn't start the list again: %q", tt.Texts())
 	}

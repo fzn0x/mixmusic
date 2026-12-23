@@ -17,6 +17,7 @@ import (
 // keeps its place while its plugin is off, as the others move.
 func TestLyricsSourcesOfPlugins(t *testing.T) {
 	s, tt := lyricsSourcesShell(t)
+	followApp(t, s)
 	add := func() func() {
 		return s.a.AddLyricsSource(app.PluginLyricsSource{Plugin: "more-lyrics", PluginName: "More Lyrics", ID: "archive", Name: "Archive",
 			Get: func(context.Context, media.Track, lyrics.Query) (lyrics.Lyrics, error) {
@@ -25,6 +26,8 @@ func TestLyricsSourcesOfPlugins(t *testing.T) {
 	}
 	remove := add()
 	t.Cleanup(func() { remove() })
+	drain(s)
+	tt.Frame()
 	tt.Frame()
 	row := "Archive (More Lyrics), on"
 	if !reveal(tt, row) || !tt.HasText(locales.LyricsSourcePluginSent()) {
@@ -35,7 +38,7 @@ func TestLyricsSourcesOfPlugins(t *testing.T) {
 	if got := rows(); got[len(got)-1] != row {
 		t.Errorf("the plugin's source isn't last: %q", got)
 	}
-	if info, ok := tt.Access("reset to default"); !ok || !info.Disabled {
+	if info, ok := tt.AccessNamed("reset to default"); !ok || !info.Disabled {
 		t.Errorf("reset to default, of the sources as they come with a plugin's: %+v, %v", info, ok)
 	}
 	dragSourceRow(t, s, tt, row, "Better Lyrics, on")

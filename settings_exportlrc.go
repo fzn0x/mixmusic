@@ -1,8 +1,7 @@
 package main
 
 import (
-	"github.com/egoist/mygo/ui"
-
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -14,10 +13,8 @@ import (
 func init() { addSettings(downloadRows, 31, (*shell).exportLRCRow) }
 
 // exportLRCRow writes .lrc files beside the copies of exports.
-func (s *shell) exportLRCRow(c *ui.Context) {
-	s.row(c, locales.ExportLrcTitle(), locales.ExportLrcAbout(), func() {
-		if s.switchOf(c.Key("export-lrc"), &s.set.ExportLRC).Label(locales.ExportLrcTitle()).Changed() {
-			s.save()
-		}
+func (s *shell) exportLRCRow() {
+	s.row(locales.ExportLrcTitle(), locales.ExportLrcAbout(), func() {
+		s.toggle(func(st *settings.Settings) *bool { return &st.ExportLRC }, locales.ExportLrcTitle()).Key("export-lrc")
 	}, "lyrics lrc export copy files")
 }

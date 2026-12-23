@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"testing"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -31,11 +32,22 @@ func TestMessageParts(t *testing.T) {
 // TestSpansOf gives the message's own words the base span and each part
 // its own, with the same size and weight.
 func TestSpansOf(t *testing.T) {
-	base, bold := ui.Span{Size: 20, Weight: 300}, ui.Span{Size: 20, Weight: 400}
+	base, bold := ui.Span{Style: s.Of(s.FontSize(20), s.FontWeight(300))}, ui.Span{Style: s.Of(s.FontSize(20), s.FontWeight(400))}
 	got := spansOf("In 2025 you played "+mark(0, "3 tracks")+" for "+mark(1, "12 minutes")+".", base, bold, bold)
-	want := []ui.Span{{Text: "In 2025 you played ", Size: 20, Weight: 300}, {Text: "3 tracks", Size: 20, Weight: 400},
-		{Text: " for ", Size: 20, Weight: 300}, {Text: "12 minutes", Size: 20, Weight: 400}, {Text: ".", Size: 20, Weight: 300}}
-	if fmt.Sprint(got) != fmt.Sprint(want) {
-		t.Errorf("spans %v, want %v", got, want)
+	want := []ui.Span{{Text: "In 2025 you played ", Style: s.Of(s.FontSize(20), s.FontWeight(300))}, {Text: "3 tracks", Style: s.Of(s.FontSize(20), s.FontWeight(400))},
+		{Text: " for ", Style: s.Of(s.FontSize(20), s.FontWeight(300))}, {Text: "12 minutes", Style: s.Of(s.FontSize(20), s.FontWeight(400))}, {Text: ".", Style: s.Of(s.FontSize(20), s.FontWeight(300))}}
+	// A style tells what it sets only as it's laid out: two of the same are
+	// told by what they were made of.
+	if len(got) != len(want) {
+		t.Fatalf("spans %+v, want %+v", got, want)
+	}
+	for i, sp := range got {
+		wants := base
+		if i%2 == 1 {
+			wants = bold
+		}
+		if sp.Text != want[i].Text || sp.Style != wants.Style {
+			t.Errorf("span %d is %+v, want %q with %+v", i, sp, want[i].Text, wants.Style)
+		}
 	}
 }

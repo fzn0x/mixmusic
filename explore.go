@@ -5,6 +5,7 @@ import (
 	"net/url"
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -27,107 +28,104 @@ func moodPath(params string) string { return "/mood/" + url.PathEscape(params) }
 // moods and genres, each opening on playlists of its own: the page of
 // route r, of the tab its tab names. The header and its tabs stay as the
 // tabs change (sectionView).
-func (s *shell) explorePage(c *ui.Context, r *ui.Route) {
-	selected := max(slices.Index(exploreTabs, r.Param("tab")), 0)
-	s.pageScroll(c, func() {
-		before := selected
-		s.pageHeader(c, locales.ExploreTitle(), exploreTabLabels(), &selected)
-		if selected != before {
-			s.router.Replace("/explore/" + exploreTabs[selected])
-		}
-		s.sectionView(c, r, func(tab string) {
-			switch exploreTabs[max(slices.Index(exploreTabs, tab), 0)] {
-			case "new":
-				s.shelvesOf(c, "explore", "what is new", s.svc.Catalog.Explore)
-			case "charts":
-				s.shelvesOf(c, "charts", "the charts", s.svc.Catalog.Charts)
-			case "moods":
-				s.moods(c)
-			}
+func (s *shell) explorePage(r *ui.Route) {
+	pick, follow := s.sectionPivot("/explore", r.Param("tab"), func() []string { return exploreTabs })
+	s.pageScroll(func() {
+		s.pageHeader(locales.ExploreTitle(), exploreTabLabels(), pick)
+		s.sectionView(r, func(tab string) {
+			follow(tab)
+			s.island(func() {
+				switch exploreTabs[max(slices.Index(exploreTabs, tab), 0)] {
+				case "new":
+					s.shelvesOf("explore", "what is new", s.svc.Catalog.Explore)
+				case "charts":
+					s.shelvesOf("charts", "the charts", s.svc.Catalog.Charts)
+				case "moods":
+					s.moods()
+				}
+			})
 		})
 	})
 }
 
 // shelvesOf shows the shelves load gives.
-func (s *shell) shelvesOf(c *ui.Context, key, what string, load func(ctx context.Context) ([]media.Shelf, error)) {
+func (s *shell) shelvesOf(key, what string, load func(ctx context.Context) ([]media.Shelf, error)) {
 	res := fetch(s, key, load)
 	switch {
 	case !res.done:
-		s.loading(c)
+		s.loading()
 	case res.err != nil:
-		s.problem(c, res.err, func() { s.forget(key) })
+		s.problem(res.err, func() { s.forget(key) })
 	case len(res.value) == 0:
-		s.emptyLine(c, locales.ExploreNothingHere())
+		s.emptyLine(locales.ExploreNothingHere())
 	default:
-		s.shelves(c, key, res.value)
+		s.shelves(key, res.value)
 	}
 	_ = what
 }
 
 // moods shows the moods and genres as flat tiles, by group.
-func (s *shell) moods(c *ui.Context) {
+func (s *shell) moods() {
 	res := fetch(s, "moods", s.svc.Catalog.Moods)
 	switch {
 	case !res.done:
-		s.loading(c)
+		s.loading()
 		return
 	case res.err != nil:
-		s.problem(c, res.err, func() { s.forget("moods") })
+		s.problem(res.err, func() { s.forget("moods") })
 		return
 	}
 	n := 0
 	for gi, g := range res.value {
-		s.sectionTitle(c, g.Title)
-		ui.Grid(c.Key("moods-"+count(gi))).Columns(s.moodColumns(c)).GapX(8).GapY(8).Margin(0, 0, 48).Children(func() {
+		s.sectionTitle(g.Title)
+		ui.Box().Key("moods-"+count(gi)).Style(style.Dynamic(func() style.Attr { return style.Columns(style.Repeat(s.moodColumns(), style.Fr(1))) }), style.GapX(8), style.GapY(8)).Style(style.Margin(0, 0, 48)).Children(func() {
 			for mi, m := range g.Moods {
 				tone := n % 4
 				n++
-				if s.moodTile(c, "mood-"+count(gi)+"-"+count(mi), tone, m.Title, locales.ExploreMoodPlaylists(m.Title)) {
+				s.moodTile("mood-"+count(gi)+"-"+count(mi), tone, m.Title, locales.ExploreMoodPlaylists(m.Title), func() {
 					s.navigate(moodPath(m.Params))
-				}
+				})
 			}
 		})
 	}
 }
 
-func (s *shell) moodColumns(c *ui.Context) int {
-	return max(2, int(s.paneWidth(c)-2*s.lk.gutter)/180)
+func (s *shell) moodColumns() int {
+	return max(2, int(s.paneWidth()-2*s.lk.gutter)/180)
 }
 
-// moodTile is a flat tile of title, label telling what it opens.
-func (s *shell) moodTile(c *ui.Context, key string, tone int, title, label string) bool {
+// moodTile is a flat tile of title, label telling what it opens, which
+// runs onClick.
+func (s *shell) moodTile(key string, tone int, title, label string, onClick func()) {
 	k := &s.lk
-	t := s.buttonBase(c.Key(key)).Height(96).Padding(12).AlignItems(ui.Start).Justify(ui.Start).Background(k.tile(tone)).
-		Radius(k.radius).Label(label).Cursor(ui.CursorPointer)
-	if k.moves() {
-		s.pressMotion(t, 0.97)
-	} else if t.Pressed() {
-		t.Scale(0.97, 0.97)
-	}
+	t := s.buttonBase().Key(key).Style(style.Height(96), style.Padding(12), style.Align(style.Start), style.Justify(style.Start), style.Background(k.tile(tone)), style.Radius(k.radius), style.Cursor(style.CursorPointer),
+		s.pressLook(0.97, 0.97)).Label(label)
+	t.OnClick(onClick)
 	t.Children(func() {
-		ui.Text(c, k.words(title)).FontSize(k.size(1.375)).FontWeight(k.titleWeight()).Font(k.display).TextColor(k.tileText).MaxLines(2)
+		ui.Text(k.words(title)).Style(style.FontSize(k.size(1.375)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.TextColor(k.tileText), style.MaxLines(2))
 	})
-	return t.Clicked()
 }
 
 // moodPage shows the playlists of a mood or a genre.
-func (s *shell) moodPage(c *ui.Context, params string) {
+func (s *shell) moodPage(params string) {
 	key := "mood:" + params
-	res := fetch(s, key, func(ctx context.Context) (app.MoodPage, error) { return s.svc.Catalog.Mood(ctx, params) })
-	s.pageScroll(c, func() {
-		title := locales.ExploreMood()
-		if res.done && res.err == nil && res.value.Title != "" {
-			title = res.value.Title
-		}
-		s.pageHeader(c, title, nil, nil)
-		switch {
-		case !res.done:
-			s.loading(c)
-		case res.err != nil:
-			s.problem(c, res.err, func() { s.forget(key) })
-		default:
-			s.shelves(c, key, res.value.Shelves)
-		}
+	s.pageScroll(func() {
+		s.island(func() {
+			res := fetch(s, key, func(ctx context.Context) (app.MoodPage, error) { return s.svc.Catalog.Mood(ctx, params) })
+			title := locales.ExploreMood()
+			if res.done && res.err == nil && res.value.Title != "" {
+				title = res.value.Title
+			}
+			s.pageHeader(title, nil, nil)
+			switch {
+			case !res.done:
+				s.loading()
+			case res.err != nil:
+				s.problem(res.err, func() { s.forget(key) })
+			default:
+				s.shelves(key, res.value.Shelves)
+			}
+		})
 	})
 }
 
@@ -165,11 +163,11 @@ func (s *shell) addToMenus(m *ui.Menu, tracks []media.Track) {
 	}
 	t := tracks[0]
 	m.Submenu(locales.ExploreAddToYouTube(), func(m *ui.Menu) {
-		if m.Item(locales.ExploreNewPlaylist()).Chosen() {
+		m.Item(locales.ExploreNewPlaylist()).OnClick(func() {
 			s.promptName(locales.ExploreNewYouTubePlaylist(), locales.RailName(), t.Title, locales.RailCreate(), func(name string) {
 				s.createYouTubePlaylist(name, []media.Track{t}, nil)
 			})
-		}
+		})
 		s.youtubePlaylistItems(m, func(p media.Playlist) { s.addToYouTubePlaylist(p, t) })
 	})
 }
@@ -196,9 +194,9 @@ func (s *shell) youtubePlaylistItems(m *ui.Menu, chosen func(p media.Playlist)) 
 		m.Separator()
 	}
 	for _, p := range editable {
-		if m.Item(playlistLabel(p)).Chosen() {
+		m.Item(playlistLabel(p)).OnClick(func() {
 			chosen(p)
-		}
+		})
 	}
 	if len(editable) == 0 && !own.growing() {
 		m.Item(locales.ExploreNoPlaylists()).Disabled(true)
@@ -224,9 +222,9 @@ func playlistLabel(p media.Playlist) string {
 // mixItems are the items of Add to mix, of a track's menu or of the bar
 // of the tracks selected: New mix…, then the user's mixes.
 func (s *shell) mixItems(m *ui.Menu, tracks []media.Track) {
-	if m.Item(locales.ExploreNewMixItem()).Chosen() {
+	m.Item(locales.ExploreNewMixItem()).OnClick(func() {
 		s.newMixOf(tracks)
-	}
+	})
 	mixes := s.svc.Collection.Playlists()
 	if len(mixes) > 0 {
 		m.Separator()
@@ -236,9 +234,7 @@ func (s *shell) mixItems(m *ui.Menu, tracks []media.Track) {
 		if s.pinned(p.ID) {
 			item.Icon(pinMenuIcon())
 		}
-		if item.Chosen() {
-			s.addToMix(p, tracks)
-		}
+		item.OnClick(func() { s.addToMix(p, tracks) })
 	}
 }
 
@@ -247,7 +243,10 @@ func (s *shell) mixItems(m *ui.Menu, tracks []media.Track) {
 func (s *shell) addToMix(p media.Playlist, tracks []media.Track) {
 	go func() {
 		held, err := s.svc.Collection.AddToMix(p.ID, tracks)
-		s.update(func() { s.toldMixAdd(p, tracks, held, err) })
+		s.update(func() {
+			s.touch()
+			s.toldMixAdd(p, tracks, held, err)
+		})
 	}()
 }
 
@@ -272,9 +271,10 @@ func (s *shell) newMixOf(tracks []media.Track) {
 	s.promptName(locales.RailNewMix(), locales.RailName(), value, locales.RailCreate(), func(name string) {
 		p, err := s.svc.Collection.CreatePlaylist(name, "", tracks)
 		if err != nil {
-			s.notes = append(s.notes, noticeOf(err))
+			s.tell(noticeOf(err))
 			return
 		}
-		s.notes = append(s.notes, notice(locales.ExploreCreated(p.Title)))
+		s.touch()
+		s.tell(notice(locales.ExploreCreated(p.Title)))
 	})
 }

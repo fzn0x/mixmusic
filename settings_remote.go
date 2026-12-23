@@ -7,6 +7,7 @@ package main
 // (#560, remotephone.go).
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -17,48 +18,49 @@ func init() { addSettings("desktop", 15, (*shell).remoteSettings) }
 
 // remoteSettings turn remote control on and off, and list the computers
 // paired, with Remove.
-func (s *shell) remoteSettings(c *ui.Context) {
+func (s *shell) remoteSettings() {
 	rc := s.a.Remote()
-	s.group(c, locales.RemoteTitle(), func() {
-		on := rc.On()
-		if s.remote.turning != nil {
-			on = *s.remote.turning
+	s.group(locales.RemoteTitle(), func() {
+		turning := s.remote.turning != nil
+		first := rc.On()
+		if turning {
+			first = *s.remote.turning
 		}
-		s.row(c, locales.RemoteSwitch(), locales.RemoteAbout(rc.Name()), func() {
-			sw := s.switchOf(c.Key("remote-control"), &on).Label(locales.RemoteSwitch()).Disabled(s.remote.turning != nil)
-			if sw.Changed() {
-				s.setRemote(on)
-			}
+		on := ui.NewSignal(first)
+		s.row(locales.RemoteSwitch(), locales.RemoteAbout(rc.Name()), func() {
+			s.switchOf(on, locales.RemoteSwitch()).Key("remote-control").Disabled(turning).OnChange(func() {
+				s.setRemote(on.Peek())
+			})
 		}, "remote control another computer laptop desktop network pair")
-		if fw := s.a.Firewall(); on && fw != nil {
+		if fw := s.a.Firewall(); first && fw != nil {
 			s.readFirewall(fw)
 			if s.firewallKeepsOut() {
-				s.hint(c, locales.RemoteFirewallHint())
+				s.hint(locales.RemoteFirewallHint())
 			}
 		}
 		// Where a phone that doesn't find it types it (#900).
-		if addrs := rc.Addresses(); on && len(addrs) > 0 {
-			s.row(c, locales.RemoteAddresses(), locales.RemoteAddressesAbout(), func() {
-				ui.Column(c).AlignItems(ui.End).Gap(2).Children(func() {
+		if addrs := rc.Addresses(); first && len(addrs) > 0 {
+			s.row(locales.RemoteAddresses(), locales.RemoteAddressesAbout(), func() {
+				ui.Column().Style(style.Align(style.End), style.Gap(2)).Children(func() {
 					for _, a := range addrs {
-						ui.Text(c, a).FontSize(s.lk.smallSize()).FontFeatures("tnum").Selectable()
+						ui.Text(a).Style(style.FontSize(s.lk.smallSize()), style.FontFeatures("tnum")).Selectable()
 					}
 				})
 			}, "address ip port phone")
 		}
 		paired := rc.Paired()
 		if len(paired) == 0 {
-			s.hint(c, locales.RemoteNoPaired())
+			s.hint(locales.RemoteNoPaired())
 		}
 		for _, p := range paired {
-			s.row(c, p.Name, pairedAbout(p), func() {
-				if s.button(c, "remote-remove-"+p.ID, locales.RemoteRemove(), false).Label(locales.RemoteRemoveLabel(p.Name)).Clicked() {
+			s.row(p.Name, pairedAbout(p), func() {
+				s.button("remote-remove-"+p.ID, locales.RemoteRemove(), false).Label(locales.RemoteRemoveLabel(p.Name)).OnClick(func() {
 					s.forgetPaired(p)
-				}
+				})
 			}, "paired computer remove forget")
 		}
 		// A phone's browser (#560).
-		s.phoneSettings(c)
+		s.phoneSettings()
 	})
 }
 
@@ -84,15 +86,18 @@ func pairedAbout(p app.PairedComputer) string {
 // may be made, and the system asked to keep it, the first time.
 func (s *shell) setRemote(on bool) {
 	s.remote.turning = &on
+	s.touch()
 	go func() {
 		err := s.a.Remote().SetOn(on)
 		s.update(func() {
 			s.remote.turning = nil
+			s.touch()
+
 			// Listening, MixMusic may have been let in or kept out, by
 			// Windows Firewall's question: it's read again.
 			s.firewall.reread()
 			if err != nil {
-				s.notes = append(s.notes, remoteNotice(err))
+				s.tell(remoteNotice(err))
 			}
 		})
 	}()
@@ -105,10 +110,10 @@ func (s *shell) forgetPaired(p app.PairedComputer) {
 		err := s.a.Remote().Forget(p.ID)
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, remoteNotice(err))
+				s.tell(remoteNotice(err))
 				return
 			}
-			s.notes = append(s.notes, notice(locales.RemoteRemoved(p.Name)))
+			s.tell(notice(locales.RemoteRemoved(p.Name)))
 		})
 	}()
 }

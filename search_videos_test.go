@@ -36,7 +36,7 @@ func TestSearchShowsVideos(t *testing.T) {
 	}
 
 	s = searchVideosShell(t)
-	s.searchPivot = slices.Index(searchPivots, "videos")
+	s.searchPivotOf().Set(slices.Index(searchPivots, "videos"))
 	tt = testerOf(t, s, 1280, 1800)
 	show(s, tt, searchPath("boiler room"))
 	if !showsText(tt.Texts(), "DJ Set | Boiler Room London") {
@@ -51,8 +51,8 @@ func TestSearchShowsVideos(t *testing.T) {
 // the search is Spotify's alone.
 func TestSearchVideosOfSpotify(t *testing.T) {
 	s := searchVideosShell(t)
-	s.searchPivot = slices.Index(searchPivots, "videos")
-	s.searchScope = 1
+	s.searchPivotOf().Set(slices.Index(searchPivots, "videos"))
+	s.searchScopeOf().Set(1)
 	tt := testerOf(t, s, 1280, 1800)
 	show(s, tt, searchPath("boiler room"))
 	if !showsText(tt.Texts(), "Only YouTube Music has videos.") {

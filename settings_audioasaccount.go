@@ -3,6 +3,7 @@ package main
 import (
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -44,7 +45,7 @@ func audioAsAccountChoice(set settings.Settings) int {
 // Music's tracks as the user's account, in Settings › Playback › Sound,
 // beside Quality, while YouTube Music is on. Phones have no such row:
 // asking as the account takes yt-dlp, which they don't run (#887).
-func (s *shell) audioAsAccountRow(c *ui.Context) {
+func (s *shell) audioAsAccountRow() {
 	if !s.set.YouTubeMusicOn || onPhone {
 		return
 	}
@@ -58,12 +59,12 @@ func (s *shell) audioAsAccountRow(c *ui.Context) {
 		description += " " + locales.AudioAsAccountNotFirst()
 	}
 	choices := audioAsAccountChoices()
-	chosen := choices[audioAsAccountChoice(s.set)]
-	s.row(c, audioAsAccountTitle(), description, func() {
-		if s.selectOf(c.Key("audio-as-account"), &chosen, choices).Width(260).Label(audioAsAccountTitle()).Changed() {
-			i := slices.Index(choices, chosen)
+	chosen := ui.NewSignal(choices[audioAsAccountChoice(s.set)])
+	s.row(audioAsAccountTitle(), description, func() {
+		s.selectOf(chosen, choices).Style(style.Width(260)).Key("audio-as-account").Label(audioAsAccountTitle()).OnChange(func() {
+			i := slices.Index(choices, chosen.Peek())
 			s.set.AudioAsAccount, s.set.AudioAsAccountWhenAsked = i == 2, i == 1
 			s.save()
-		}
+		})
 	}, "premium", "bitrate", "signed in", "sign in", "youtube music")
 }

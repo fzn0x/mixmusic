@@ -11,13 +11,21 @@ package main
 
 import "github.com/egoist/mygo/ui"
 
+// lineWay is the direction of the element being made, read once: the window
+// is made again as the language, which gives it, changes. An island that
+// followed it would be made again without end, as MyGo tells all that read
+// the window's direction of each element given its own (Element.Direction),
+// such as the seek bar's row.
+func lineWay() ui.Direction { return ui.Untrack(ui.Current().Direction) }
+
 // barInsets are the room the window's buttons take, under a hidden title
 // bar, at the side lines start and at the other: TitleBar tells them by
 // the window's left and right, which the start and the end swap right to
 // left.
-func barInsets(c *ui.Context) (start, end float32) {
-	bar := c.TitleBar()
-	if c.Direction() == ui.RightToLeft {
+func barInsets() (start, end float32) {
+	c := ui.Current()
+	bar := c.TitleBar().Get()
+	if lineWay() == ui.RightToLeft {
 		return bar.Right, bar.Left
 	}
 	return bar.Left, bar.Right
@@ -28,8 +36,8 @@ func barInsets(c *ui.Context) (start, end float32) {
 // the end of each: on macOS the buttons sit at the window's start, over the
 // sidebar's top, or over the top bar's with the sides swapped (#588), where
 // the sidebar is at the end; the top bar still drags the window.
-func (s *shell) windowInsets(c *ui.Context) (railStart, railEnd, topStart, topEnd float32) {
-	start, end := barInsets(c)
+func (s *shell) windowInsets() (railStart, railEnd, topStart, topEnd float32) {
+	start, end := barInsets()
 	if s.set.SwapSides {
 		return 0, end, start, 0
 	}
@@ -40,8 +48,8 @@ func (s *shell) windowInsets(c *ui.Context) (railStart, railEnd, topStart, topEn
 // arrows of history and of shelves point back to the right, and the sidebar
 // is on the right, right to left. The other icons show a shape, which reads
 // alike either way, or a direction of playback, which doesn't turn.
-func lineIcon(c *ui.Context, name string) *ui.SVG {
-	if svg, ok := mirroredIcons[name]; ok && c.Direction() == ui.RightToLeft {
+func lineIcon(name string) *ui.SVG {
+	if svg, ok := mirroredIcons[name]; ok && lineWay() == ui.RightToLeft {
 		return svg
 	}
 	return icon(name)

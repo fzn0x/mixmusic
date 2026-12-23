@@ -18,6 +18,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/fontcover"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -30,14 +31,12 @@ func init() { addSettings(desktopRows, 25, (*shell).missingFontRow) }
 
 // missingFontRow turns the toast of missing fonts on and off, on Linux
 // only.
-func (s *shell) missingFontRow(c *ui.Context) {
+func (s *shell) missingFontRow() {
 	if !fontcover.Supported() {
 		return
 	}
-	s.row(c, locales.MissingFontTitle(), locales.MissingFontDesc(), func() {
-		if s.switchOf(c.Key("missing-font"), &s.set.FontNotice).Label(locales.MissingFontTitle()).Changed() {
-			s.save()
-		}
+	s.row(locales.MissingFontTitle(), locales.MissingFontDesc(), func() {
+		s.toggle(func(st *settings.Settings) *bool { return &st.FontNotice }, locales.MissingFontTitle()).Key("missing-font")
 	}, "fonts letters blank tofu missing cjk chinese japanese korean emoji")
 }
 
@@ -53,12 +52,17 @@ func (s *shell) seeLetters(texts ...string) {
 		if !fontcover.Supported() {
 			return
 		}
-		s.letters = fontcover.NewWatch(func() { s.update(func() {}) })
+		s.letters = fontcover.NewWatch(s.lettersAnswered)
 	}
 	for _, t := range texts {
 		s.letters.See(t)
 	}
 }
+
+// lettersAnswered tells, on the main thread, of the letters fontconfig
+// found no font for, as its answer comes off the thread: the toast's
+// keeper runs as the window's state changes, and an answer changes none.
+func (s *shell) lettersAnswered() { s.update(s.missingFontToast) }
 
 // seeTrack notes the letters of a track's title, artists and album.
 func (s *shell) seeTrack(t media.Track) {
@@ -98,7 +102,7 @@ func (s *shell) missingFontToast() {
 	}
 	distro := fontcover.DistroOf(osRelease())
 	for _, g := range groups {
-		s.keyedToasts = append(s.keyedToasts, ui.Toast{
+		s.tellKeyed(ui.Toast{
 			ID:       "missing-font-" + count(int(g)),
 			Title:    missingFontMessage(g, distro),
 			Timeout:  20 * time.Second,

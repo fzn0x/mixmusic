@@ -35,7 +35,7 @@ func TestHomeFollowsPlays(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	tt.Frame()
+	redraw(s)
 	if _, ok := tt.Find("Play " + testTracks[2].Title + " again"); !ok {
 		t.Errorf("jump back in doesn't offer what played last: %q", tt.Texts())
 	}
@@ -46,7 +46,7 @@ func TestHomeFollowsPlays(t *testing.T) {
 	if err := col.DeletePlaylist(mix.ID); err != nil {
 		t.Fatal(err)
 	}
-	tt.Frame()
+	redraw(s)
 	if shelfShows(tt, "Your mixes") {
 		t.Errorf("the mix deleted stays on Home: %q", tt.Texts())
 	}
@@ -61,7 +61,7 @@ func TestHomeYoursAlone(t *testing.T) {
 	}
 	tt := tester(t, s)
 	s.loads["home:youtube"] = &loaded[[]media.Shelf]{}
-	s.homeFilter = 1
+	s.homePivot().Set(1)
 	show(s, tt, "/")
 	if !shelfShows(tt, "Recently played") {
 		t.Errorf("yours doesn't show what played: %q", tt.Texts())

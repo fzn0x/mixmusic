@@ -10,6 +10,7 @@ package main
 import (
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -29,7 +30,7 @@ func (s *shell) addToQueue(tracks []media.Track, queued, playing string) {
 		msg = playing
 	}
 	s.p.AddToQueue(tracks)
-	s.notes = append(s.notes, notice(msg))
+	s.tell(notice(msg))
 }
 
 // playsAdded reports whether Add to queue plays tracks, as the player
@@ -55,7 +56,7 @@ func (s *shell) queueTrack(t media.Track) {
 // row and its tile's button.
 func (s *shell) playNextTrack(t media.Track) {
 	s.p.PlayNext([]media.Track{t})
-	s.notes = append(s.notes, notice(locales.PanelPlaysNext(t.Title)))
+	s.tell(notice(locales.PanelPlaysNext(t.Title)))
 }
 
 // queueKeys are the keys of the row of t while the keyboard's focus is in
@@ -78,78 +79,93 @@ func (s *shell) queueButtonShows(key string, hovered bool) bool {
 // the queue, in the length's slot, slot wide: a 32px icon, as the other
 // icon buttons are, whose pointer target is 48px square, or as tall as a
 // shorter row. Built only while it shows, it adds no Tab stop.
-func (s *shell) rowQueueButton(c *ui.Context, key string, t media.Track, slot, rowHeight float32) {
+func (s *shell) rowQueueButton(key string, t media.Track, slot, rowHeight float32) {
 	k := &s.lk
 	label := locales.QueueButtonAdd(t.Title)
-	ui.Row(c).Width(slot).Shrink(0).Justify(ui.End).Children(func() {
-		b := s.buttonBase(c.Key(key)).Size(48, min(48, rowHeight)).Shrink(0).Center().Label(label).Tooltip(label).
-			Cursor(ui.CursorPointer)
-		if b.Clicked() {
+	ui.Row().Style(style.Width(slot), style.NoShrink(true), style.Justify(style.End)).Children(func() {
+		b := s.buttonBase().Key(key).Style(style.Width(48), style.Height(min(48, rowHeight)), style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center),
+			style.Cursor(style.CursorPointer), style.TextColor(k.muted), s.hover(style.TextColor(k.text)), s.pressLook(0.9, 0)).Label(label).Tooltip(label)
+		b.OnClick(func() {
 			s.queueTrack(t)
-		}
-		s.pressMotion(b, 0.9)
-		ink := k.muted
-		if b.Hovered() {
-			ink = k.text
-		}
+		})
 		b.Children(func() {
-			face := ui.Box(c).Size(32, 32).Radius(k.round(32)).Center()
-			switch {
-			case b.Pressed():
-				face.Background(k.press)
-			case b.Hovered():
-				face.Background(k.hover)
-			}
-			face.Children(func() { ui.Icon(c, lineIcon(c, "queueAdd")).FontSize(18).TextColor(ink) })
+			face := ui.Box().Style(style.Width(32), style.Height(32), style.Radius(k.round(32)), style.Align(style.Center), style.Justify(style.Center),
+				style.Pressed(style.Background(k.press)), s.hover(style.Background(k.hover)))
+			face.Children(func() {
+				ui.Icon(lineIcon("queueAdd")).Style(style.FontSize(18))
+			})
 		})
 	})
 }
 
 // songTileButtons are the buttons that rise beside the play circle of the
-// tile of the song t, keyed key, as the circle rises (rise), or while the
-// keyboard's focus in the tile shows its ring: Add to queue and Play next.
-// A click on either neither opens the tile nor plays it.
-func (s *shell) songTileButtons(c *ui.Context, tile ui.Element, key string, t media.Track, rise float32) {
+// tile of the song t, keyed key, as the circle rises (rise, from 0 to 1,
+// which they follow), or while the keyboard's focus in the tile shows its
+// ring: Add to queue and Play next. A click on either neither opens the
+// tile nor plays it.
+func (s *shell) songTileButtons(tile ui.Element, key string, t media.Track, rise func() float32) {
 	// The focus Tab gives the tile, then its buttons, keeps them; the one a
 	// click leaves shows no ring, and they go with the pointer.
-	ring := ui.Local(tile, "queue-ring", func() bool { return false })
-	if tile.FocusVisible() || *ring && tile.FocusWithin() {
-		rise = 1
-	}
-	*ring = tile.FocusVisible()
-	if rise <= 0.01 {
-		return
-	}
-	// Beside the circle, 42px wide and 8px from the artwork's end and
-	// foot, and centred on it.
-	row := ui.Row(c).Absolute().End(8 + 42 + 6).Bottom(8 + 5).Gap(6)
-	if rise < 1 {
-		row.Translate(0, 12*(1-rise)).Opacity(min(1, rise))
-	}
-	row.Children(func() {
-		add := s.tileButton(c, key+"-queue", "queueAdd", locales.QueueButtonAdd(t.Title))
-		next := s.tileButton(c, key+"-next", "queueNext", locales.QueueButtonPlayNext(t.Title))
-		if add.Clicked() {
-			s.queueTrack(t)
+	ring := ui.NewSignal(false)
+	ui.Watch(func() int {
+		switch {
+		case tile.FocusVisible():
+			return 1
+		case tile.FocusWithin():
+			return 2
 		}
-		if next.Clicked() {
-			s.playNextTrack(t)
+		return 0
+	}, func(v, _ int) {
+		switch v {
+		case 1:
+			ring.Set(true)
+		case 0:
+			ring.Set(false)
 		}
-		*ring = *ring || add.FocusVisible() || next.FocusVisible()
+	})
+	shown := func() float32 {
+		if tile.FocusVisible() || ring.Get() && tile.FocusWithin() {
+			return 1
+		}
+		return rise()
+	}
+	ui.Show(func() bool { return shown() > 0.01 }, func() {
+		// Beside the circle, 42px wide and 8px from the artwork's end and
+		// foot, and centred on it.
+		row := ui.Row().Style(style.Position(style.Absolute), style.InsetEnd(8+42+6), style.Bottom(8+5), style.Gap(6),
+			style.Y(func() float32 { return 12 * (1 - min(1, shown())) }), style.Opacity(func() float32 { return min(1, shown()) }))
+		row.Children(func() {
+			add := s.tileButton(key+"-queue", "queueAdd", locales.QueueButtonAdd(t.Title))
+			next := s.tileButton(key+"-next", "queueNext", locales.QueueButtonPlayNext(t.Title))
+			add.OnClick(func() {
+				s.queueTrack(t)
+			})
+			next.OnClick(func() {
+				s.playNextTrack(t)
+			})
+			// A button the keyboard's focus came to keeps the buttons.
+			add.OnFocus(func(in bool) {
+				if in && add.FocusVisible() {
+					ring.Set(true)
+				}
+			})
+			next.OnFocus(func(in bool) {
+				if in && next.FocusVisible() {
+					ring.Set(true)
+				}
+			})
+		})
 	})
 }
 
 // tileButton is a 32px round button over a tile's artwork, of the icon
 // name: ink on the scrim, which turns raised while hovered.
-func (s *shell) tileButton(c *ui.Context, key, name, label string) ui.Element {
+func (s *shell) tileButton(key, name, label string) ui.Element {
 	k := &s.lk
-	b := s.buttonBase(c.Key(key)).Size(32, 32).Radius(16).Center().Label(label).Tooltip(label).Cursor(ui.CursorPointer)
-	if b.Hovered() || b.Pressed() {
-		b.Background(k.raised)
-	} else {
-		b.Background(k.scrim)
-	}
-	s.pressMotion(b, 0.9)
-	b.Children(func() { ui.Icon(c, lineIcon(c, name)).FontSize(16).TextColor(k.text) })
+	b := s.buttonBase().Key(key).Style(style.Width(32), style.Height(32), style.Radius(16), style.Align(style.Center), style.Justify(style.Center), style.Cursor(style.CursorPointer),
+		style.Background(k.scrim), style.Hover(style.Background(k.raised)), style.Pressed(style.Background(k.raised)), s.pressLook(0.9, 0)).Label(label).Tooltip(label)
+	b.Children(func() {
+		ui.Icon(lineIcon(name)).Style(style.FontSize(16), style.TextColor(k.text))
+	})
 	return b
 }

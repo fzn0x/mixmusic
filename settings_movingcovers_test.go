@@ -30,7 +30,7 @@ func TestMovingCoverRow(t *testing.T) {
 	if !ok || sw.Checked {
 		t.Fatalf("the switch is %+v", sw)
 	}
-	tt.ClickAt(sw.Bounds.X+sw.Bounds.W/2, sw.Bounds.Y+sw.Bounds.H/2)
+	tt.ClickAt(pt(sw.Bounds.X+sw.Bounds.W/2, sw.Bounds.Y+sw.Bounds.H/2))
 	until(t, s, tt, "moving covers saved", func() bool { return s.svc.Preferences.Get().MovingCovers })
 	var found bool
 	for _, cmd := range s.commands() {

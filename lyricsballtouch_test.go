@@ -19,7 +19,7 @@ func TestStageBallTouchesTheLettersInEveryStyle(t *testing.T) {
 		t.Run(string(id), func(t *testing.T) {
 			s, tt := stageOn(t, stageSong, 14000*time.Millisecond, false)
 			s.setPref(func(st *settings.Settings) { st.LyricsStyle = id })
-			s.drain()
+			drain(s)
 			tt.Frame()
 			tt.Advance(time.Second)
 			// Still in the same line, with "Slow", "wind" and "over" sung and lit.
@@ -35,9 +35,9 @@ func TestStageBallTouchesTheLettersInEveryStyle(t *testing.T) {
 			size := rig.cur.size
 			st := lyricStyleOf(id)
 			words := stageSong[3].Words
-			font := ui.Font{Family: st.family, Size: size, Weight: st.weight, LineHeight: st.leading}
+			font := ui.Font{Family: st.family, Size: size, Weight: st.weight}
 			var dir ui.Direction
-			g := shapeSung(sungKey{stageSong[3].Text, font, r.W, dir}, words)
+			g := shapeSungWith(sungKey{stageSong[3].Text, font, r.W, dir}, sungLook{leading: st.leading}, words)
 			img := tt.Image()
 			for k := range 3 {
 				var cell *sungCell
@@ -76,7 +76,7 @@ func TestStageBallTouchesTheLettersInEveryStyle(t *testing.T) {
 func TestStageBallInAZoomedWindow(t *testing.T) {
 	s, tt := stageOn(t, stageSong, 14000*time.Millisecond, false)
 	s.setPref(func(st *settings.Settings) { st.Zoom = 1.25 })
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Advance(time.Second)
 	ballAt(t, s, tt, 14300*time.Millisecond)

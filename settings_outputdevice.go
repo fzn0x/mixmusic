@@ -3,6 +3,7 @@ package main
 import (
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/audio/output"
@@ -19,7 +20,7 @@ func init() { addSettings(soundRows, 5, (*shell).outputDeviceRow) }
 // DAC is plugged in, or chosen, which Android 14 and later play to
 // bit-perfect (#1198): its system routes its audio otherwise, to
 // headphones, Bluetooth or AirPlay.
-func (s *shell) outputDeviceRow(c *ui.Context) {
+func (s *shell) outputDeviceRow() {
 	if onPhone && !s.deviceChoice() {
 		return
 	}
@@ -43,10 +44,10 @@ func (s *shell) outputDeviceRow(c *ui.Context) {
 	if !s.findable(locales.OutputDevice(), description, words...) {
 		return
 	}
-	s.show(c, func() {
-		s.outputDeviceControl(c, description, drivers, driversListed)
+	s.show(func() {
+		s.outputDeviceControl(description, drivers, driversListed)
 		if asio {
-			s.asioSettings(c, drivers)
+			s.asioSettings(drivers)
 		}
 	})
 }
@@ -54,30 +55,32 @@ func (s *shell) outputDeviceRow(c *ui.Context) {
 // outputDeviceControl is the row of Output device, with description: the
 // list of the devices, and the ASIO drivers after them, and the button
 // that looks for them again.
-func (s *shell) outputDeviceControl(c *ui.Context, description string, drivers []output.ASIODriver, driversListed bool) {
-	s.rowOf(c, locales.OutputDevice(), description, func() {
+func (s *shell) outputDeviceControl(description string, drivers []output.ASIODriver, driversListed bool) {
+	s.rowOf(locales.OutputDevice(), description, func() {
 		devices := s.outputDevices()
 		choices := append(outputChoices(devices.value, devices.done && devices.err == nil, s.set.OutputDevice),
 			asioChoices(drivers, driversListed, s.set.OutputDevice, true)...)
 		titles := make([]string, len(choices))
-		chosen := ""
+		first := ""
 		for i, o := range choices {
 			titles[i] = o.title()
 			if o.Chosen {
-				chosen = titles[i]
+				first = titles[i]
 			}
 		}
+		chosen := ui.NewSignal(first)
 		// In a window as narrow as a phone's, the menu gives up width to
 		// the button beside it, which would run past the row's end (#1117).
-		if s.selectOf(c.Key("output-device"), &chosen, titles).Width(260).MinWidth(120).Shrink(1).Label(locales.OutputDevice()).Changed() {
-			if i := slices.Index(titles, chosen); i >= 0 {
+		s.selectOf(chosen, titles).Key("output-device").Style(style.Width(260), style.MinWidth(120), style.Shrink(1)).Label(locales.OutputDevice()).OnChange(func() {
+			if i := slices.Index(titles, chosen.Peek()); i >= 0 {
 				s.chooseOutput(choices[i].Device)
 			}
-		}
-		if s.iconButton(c, "output-again", "refresh", locales.OutputLookAgain(), false, 16).Clicked() {
+		})
+
+		s.iconButton("output-again", "refresh", locales.OutputLookAgain(), false, 16).OnClick(func() {
 			s.refetch(outputDevicesKey)
 			s.refetch(asioDriversKey)
-		}
+		})
 	})
 }
 

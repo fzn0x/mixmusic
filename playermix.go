@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/automix"
@@ -41,7 +42,7 @@ func automixMark(st player.State) time.Duration {
 // automixCountdown shows how many beats are left before the song that
 // plays blends into the next, beside the time of the player bar, through
 // the last 16.
-func (s *shell) automixCountdown(c *ui.Context) {
+func (s *shell) automixCountdown() {
 	m, ok := automixOf(s.st)
 	if !ok || s.seeking {
 		return
@@ -51,8 +52,7 @@ func (s *shell) automixCountdown(c *ui.Context) {
 		return
 	}
 	k := &s.lk
-	ui.Text(c, strconv.Itoa(n)).FontSize(k.captionSize()).TextColor(k.accent).FontFeatures("tnum").
-		Width(22).TextAlign(ui.End).Tooltip(locales.PlayerMixCountdown(n))
+	ui.Text(strconv.Itoa(n)).Style(style.FontSize(k.captionSize()), style.TextColor(k.accent), style.FontFeatures("tnum"), style.Width(22), style.TextAlign(style.End)).Tooltip(locales.PlayerMixCountdown(n))
 }
 
 // automixRows are the rows of Track info of t, while it plays, of its

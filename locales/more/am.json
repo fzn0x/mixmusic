@@ -4758,7 +4758,7 @@
   "wavyProgressDescription": "የሂደት አሞሌው የተጫወተው ክፍል ሙዚቃ ሲጫወት የሚንቀሳቀስ ረጋ ያለ ሞገድ ነው፣ ለአፍታ ሲቆም ደግሞ ጠፍጣፋ ይሆናል። ሲስተምዎ ያነሰ እንቅስቃሴ ሲጠይቅ ዝም ብሎ ይቆማል።",
   "wavyProgressTitle": "ሞገዳማ የሂደት አሞሌ",
   "webViewMissing": "{feature, select, signIn {ወደ YouTube Music መግባት} spotifySignIn {ወደ Spotify መግባት} spotify {Spotify ን በMixMusic ውስጥ ማጫወት} videos {የሙዚቃ ቪዲዮዎችን ማሳየት} other {ይህ}} የሲስተሙን ዌብቪው ያስፈልገዋል፣ ይህ ኮምፒውተር ግን የለውም",
-  "webViewMissingLinux": "{feature, select, signIn {ወደ YouTube Music መግባት} spotifySignIn {ወደ Spotify መግባት} spotify {Spotify ን በMixMusic ውስጥ ማጫወት} videos {የሙዚቃ ቪዲዮዎችን ማሳየት} other {ይህ}} WebKitGTK ያስፈልገዋል፣ ይህ ኮምፒውተር ግን የለውም፦ በDebian እና Ubuntu ላይ libwebkit2gtk-4.1-0 ን፣ በFedora ላይ webkit2gtk4.1 ን ይጫኑ",
+  "webViewMissingLinux": "{feature, select, signIn {ወደ YouTube Music መግባት} spotifySignIn {ወደ Spotify መግባት} spotify {Spotify ን በMixMusic ውስጥ ማጫወት} videos {የሙዚቃ ቪዲዮዎችን ማሳየት} other {ይህ}} WebKitGTK ያስፈልገዋል፣ ይህ ኮምፒውተር ግን የለውም፦ በDebian እና Ubuntu ላይ libwebkitgtk-6.0-4 ን፣ በFedora ላይ webkitgtk6.0 ን ይጫኑ",
   "webViewMissingWindows": "{feature, select, signIn {ወደ YouTube Music መግባት} spotifySignIn {ወደ Spotify መግባት} spotify {Spotify ን በMixMusic ውስጥ ማጫወት} videos {የሙዚቃ ቪዲዮዎችን ማሳየት} other {ይህ}} የMicrosoft WebView2 Runtime ያስፈልገዋል፣ ይህ ኮምፒውተር ግን የለውም፦ ከhttps://go.microsoft.com/fwlink/p/?LinkId=2124703 ያግኙት",
   "welcomeChange": "ይህን በማንኛውም ጊዜ በቅንብሮች › መለያዎች ውስጥ መቀየር ይችላሉ።",
   "welcomeContinue": "ቀጥል",

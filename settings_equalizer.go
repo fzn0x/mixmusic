@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -99,52 +100,48 @@ func init() { addSettings("playback", 50, (*shell).equalizerSettings) }
 // effects, which turns the equalizer and the effects after it on and off
 // at once, the equalizer's switch, its presets, its simple mode, Auto
 // headroom, and its sliders.
-func (s *shell) equalizerSettings(c *ui.Context) {
+func (s *shell) equalizerSettings() {
 	k := &s.lk
 	eq := &s.set.Equalizer
-	s.group(c, locales.EqualizerTitle(), func() {
-		s.row(c, locales.EqualizerEffects(), locales.EqualizerEffectsDesc(), func() {
-			if s.switchOf(c.Key("eq-effects"), &eq.Effects).Label(locales.EqualizerEffects()).Changed() {
-				s.save()
-			}
+	s.group(locales.EqualizerTitle(), func() {
+		s.row(locales.EqualizerEffects(), locales.EqualizerEffectsDesc(), func() {
+			s.toggle(func(st *settings.Settings) *bool { return &st.Equalizer.Effects }, locales.EqualizerEffects()).Key("eq-effects")
 		}, "bypass")
-		s.row(c, locales.EqualizerTitle(), locales.EqualizerDesc(), func() {
-			if s.switchOf(c.Key("eq-on"), &eq.Enabled).Label(locales.EqualizerTitle()).Changed() {
-				s.save()
-			}
+		s.row(locales.EqualizerTitle(), locales.EqualizerDesc(), func() {
+			s.toggle(func(st *settings.Settings) *bool { return &st.Equalizer.Enabled }, locales.EqualizerTitle()).Key("eq-on")
 		})
-		s.eqPresetRow(c)
-		s.row(c, locales.EqualizerSimple(), locales.EqualizerSimpleDesc(), func() {
-			if s.switchOf(c.Key("eq-simple"), &eq.Simple).Label(locales.EqualizerSimple()).Changed() {
+		s.eqPresetRow()
+		s.row(locales.EqualizerSimple(), locales.EqualizerSimpleDesc(), func() {
+			s.toggle(func(st *settings.Settings) *bool { return &st.Equalizer.Simple }, locales.EqualizerSimple(), func() {
 				// The three show what the bands are, which stay until
 				// one of them moves.
 				eq.Bass, eq.Mid, eq.Treble = settings.ToneOf(eq.Gains)
 				s.save()
-			}
+			}).Key("eq-simple")
 		})
-		s.row(c, locales.EqualizerAutoHeadroom(), locales.EqualizerAutoHeadroomDesc(), func() {
+		s.row(locales.EqualizerAutoHeadroom(), locales.EqualizerAutoHeadroomDesc(), func() {
 			auto := eq.AutoHeadroom
-			if s.switchOf(c.Key("eq-headroom"), &eq.AutoHeadroom).Label(locales.EqualizerAutoHeadroom()).Changed() {
+			s.toggle(func(st *settings.Settings) *bool { return &st.Equalizer.AutoHeadroom }, locales.EqualizerAutoHeadroom(), func() {
 				if auto {
 					// The preamp stays where Auto headroom had it.
 					eq.Preamp = app.Headroom(eq.Gains)
+					s.save()
 				}
-				s.save()
-			}
+			}).Key("eq-headroom")
 		}, "clipping")
-		s.found(c, locales.EqualizerBands(), locales.EqualizerBandsDesc(), func() { s.eqSliders(c) })
-		s.headphonesRow(c)
+		s.found(locales.EqualizerBands(), locales.EqualizerBandsDesc(), func() { s.eqSliders() })
+		s.headphonesRow()
 		// Spotify's audio plays in Spotify's own player, which no app may
 		// change: only the system's equalizer reaches it.
 		note := func(link string) string {
 			return deviceWords(func() string { return locales.EqualizerSpotifyNote(link) }, func() string { return locales.EqualizerSpotifyNoteDevice(link) })
 		}
-		s.found(c, "", note(locales.EqualizerSpotifyNotes()), func() {
-			ui.RichText(c).FontSize(k.smallSize()).TextColor(k.muted).Padding(12, 0).MaxWidth(720).Children(func() {
-				inlineMessage(c, note(mark(0, locales.EqualizerSpotifyNotes())), func(text string) {
-					s.linkOf(c, text, spotifyEqualizer)
+		s.found("", note(locales.EqualizerSpotifyNotes()), func() {
+			ui.RichText(func() {
+				inlineMessage(note(mark(0, locales.EqualizerSpotifyNotes())), func(text string) {
+					s.linkOf(text, spotifyEqualizer)
 				})
-			})
+			}).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Padding(12, 0), style.MaxWidth(720))
 		})
 	})
 }
@@ -155,52 +152,54 @@ func (s *shell) equalizerSettings(c *ui.Context) {
 // preamp and the ten bands, 428 DIPs side by side, share the row's width,
 // as far as they'd take beside each other, rather than run past the
 // screen's edge (#1117).
-func (s *shell) eqSliders(c *ui.Context) {
+func (s *shell) eqSliders() {
 	k := &s.lk
 	eq := &s.set.Equalizer
-	w, _ := c.Size()
-	share := w < phoneWidth && !eq.Simple
+	size := ui.Current().Size()
+	narrow := func() bool { return size.Get().Width < phoneWidth }
+	share := !eq.Simple
 	// The bands go from the low notes up, left to right, in every
 	// language.
-	bands := ui.Row(c).Direction(ui.LeftToRight).Gap(12).Padding(16, 0)
+	bands := ui.Row().Direction(ui.LeftToRight).Style(style.Gap(12), style.Padding(16, 0))
 	if share {
-		bands.Gap(0)
+		bands.Style(style.When(narrow, style.Gap(0)))
 	}
 	bands.Children(func() {
-		band := func(key, label string, v *float64, lo, hi float64, moved func()) {
-			col := ui.Column(c).Gap(6).AlignItems(ui.Center)
+		band := func(key, label string, now, lo, hi float64, moved func(v float64)) {
+			v := ui.NewSignal(now)
+			col := ui.Column().Style(style.Gap(6), style.Align(style.Center))
 			if share {
 				// A slider and the gap beside it, at most.
-				col.Basis(0).Grow(1).MinWidth(0).MaxWidth(40)
+				col.Style(style.When(narrow, style.Basis(0), style.Grow(1), style.MinWidth(0), style.MaxWidth(40)))
 			}
 			col.Children(func() {
-				ui.Text(c, eqGainLabel(*v)).FontSize(k.captionSize()).TextColor(k.muted).FontFeatures("tnum")
-				sl := s.bandSlider(c, key, locales.EqualizerBandDB(label), v, lo, hi)
+				ui.Text(func() string { return eqGainLabel(v.Get()) }).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
+				sl := s.bandSlider(key, locales.EqualizerBandDB(label), v, lo, hi)
 				if share {
-					sl.MaxWidthPercent(100)
+					sl.Style(style.When(narrow, style.MaxWidth(style.Percent(100))))
 				}
-				if sl.Changed() {
-					moved()
-					s.save()
-				}
-				ui.Text(c, label).FontSize(k.captionSize()).TextColor(k.muted)
+				sl.OnPress(s.slideHold()).OnChange(func() {
+					moved(v.Peek())
+					s.saveSoon("eq")
+				})
+				ui.Text(label).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted))
 			})
 		}
 		preamp := eq.Preamp
 		if eq.AutoHeadroom {
 			preamp = app.Headroom(eq.Gains)
 		}
-		band("eq-preamp", locales.EqualizerPreamp(), &preamp, settings.MinPreamp, settings.MaxPreamp, func() {
-			eq.Preamp, eq.AutoHeadroom = preamp, false
+		band("eq-preamp", locales.EqualizerPreamp(), preamp, settings.MinPreamp, settings.MaxPreamp, func(v float64) {
+			eq.Preamp, eq.AutoHeadroom = v, false
 		})
 		if eq.Simple {
 			tone := func() {
 				eq.Gains = settings.ToneGains(eq.Bass, eq.Mid, eq.Treble)
 				eq.Preset = "custom"
 			}
-			band("eq-bass", locales.EqualizerBass(), &eq.Bass, -settings.MaxGain, settings.MaxGain, tone)
-			band("eq-mid", locales.EqualizerMid(), &eq.Mid, -settings.MaxGain, settings.MaxGain, tone)
-			band("eq-treble", locales.EqualizerTreble(), &eq.Treble, -settings.MaxGain, settings.MaxGain, tone)
+			band("eq-bass", locales.EqualizerBass(), eq.Bass, -settings.MaxGain, settings.MaxGain, func(v float64) { eq.Bass = v; tone() })
+			band("eq-mid", locales.EqualizerMid(), eq.Mid, -settings.MaxGain, settings.MaxGain, func(v float64) { eq.Mid = v; tone() })
+			band("eq-treble", locales.EqualizerTreble(), eq.Treble, -settings.MaxGain, settings.MaxGain, func(v float64) { eq.Treble = v; tone() })
 			return
 		}
 		for i := range eq.Gains {
@@ -209,7 +208,7 @@ func (s *shell) eqSliders(c *ui.Context) {
 			if hz >= 1000 {
 				label = fmt.Sprintf("%dk", hz/1000)
 			}
-			band("eq-"+count(i), label, &eq.Gains[i], -settings.MaxGain, settings.MaxGain, func() { eq.Preset = "custom" })
+			band("eq-"+count(i), label, eq.Gains[i], -settings.MaxGain, settings.MaxGain, func(v float64) { eq.Gains[i] = v; eq.Preset = "custom" })
 		}
 	})
 }
@@ -235,33 +234,33 @@ func eqGainLabel(v float64) string {
 // of itself: it is drawn as the theme draws its sliders across, standing
 // up, a track of the border's colour, the accent filling it from 0 dB to
 // the value, either way, and the theme's white knob.
-func (s *shell) bandSlider(c *ui.Context, key, label string, v *float64, lo, hi float64) ui.Element {
+func (s *shell) bandSlider(key, label string, v *ui.Signal[float64], lo, hi float64) ui.Element {
 	t := &s.lk.theme
 	kw, kh := t.Space(5), t.Space(4)
 	// Half the knob's height pads it, to keep the knob on the track.
-	sl := ui.SliderBase(c.Key(key), v, lo, hi).Step(0.5).Vertical().Height(140).Width(28).PaddingY(kh / 2).Label(label)
-	focused := sl.FocusVisible()
+	sl := ui.SliderBase(v, lo, hi, ui.SliderOptions{Step: 0.5, Orientation: ui.Vertical}).Key(key).Style(style.Height(140), style.Width(28), style.Padding(kh/2, 0, kh/2, 0)).Label(label)
+	ui.Effect(func() { v.Get(); sl.Repaint() })
 	sl.Draw(func(p *ui.Painter, r ui.Rect) {
 		at := func(x float64) float32 {
 			f := float32(max(0, min(1, (x-lo)/(hi-lo))))
 			return r.Y + kh/2 + (r.H-kh)*(1-f)
 		}
 		w, cx := t.Space(1.5), r.X+r.W/2
-		y, zero := at(*v), at(0)
+		y, zero := at(v.Peek()), at(0)
 		p.Fill(ui.Rect{X: cx - w/2, Y: r.Y, W: w, H: r.H}, t.Border, w/2)
 		p.Fill(ui.Rect{X: cx - w/2, Y: min(y, zero), W: w, H: max(y, zero) - min(y, zero)}, t.Accent, w/2)
 		knob, rad := ui.Rect{X: cx - kw/2, Y: y - kh/2, W: kw, H: kh}, kh/2
-		face := ui.RGB(255, 255, 255)
+		face := style.RGB(255, 255, 255)
 		if t.Dark {
-			face = ui.RGB(224, 225, 225)
+			face = style.RGB(224, 225, 225)
 		}
 		// A tight shadow edges the knob, a soft one lifts it, as the
 		// theme's do.
-		p.Shadow(knob, rad, 0, 0.5, 1, 0, ui.RGBA(0, 0, 0, 0.08))
-		p.Shadow(knob, rad, 0, 1.5, 7, 0, ui.RGBA(0, 0, 0, 0.1))
+		p.Shadow(knob, rad, 0, 0.5, 1, 0, style.RGBA(0, 0, 0, 0.08))
+		p.Shadow(knob, rad, 0, 1.5, 7, 0, style.RGBA(0, 0, 0, 0.1))
 		p.Fill(knob, face, rad)
-		if focused {
-			p.FocusRing(knob, [4]float32{rad, rad, rad, rad})
+		if sl.FocusVisible() {
+			p.FocusRing(knob, rad)
 		}
 	})
 	return sl

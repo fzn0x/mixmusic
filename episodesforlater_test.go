@@ -27,7 +27,7 @@ func TestEpisodesForLaterLibrary(t *testing.T) {
 	if err := tt.Click("New episodes"); err != nil {
 		t.Fatalf("no card of YouTube Music's New episodes: %v", err)
 	}
-	s.drain()
+	drain(s)
 	if got := s.router.Path(); got != playlistPath("yt:RDPN") {
 		t.Errorf("the card opens %q", got)
 	}

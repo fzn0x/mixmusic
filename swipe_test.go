@@ -50,7 +50,7 @@ func TestPhoneTrackSwipes(t *testing.T) {
 	}
 	tapOn(t, s, tt, locales.PlayerLike())
 	for range 50 {
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if s.a.IsLiked(tr.ID) {
 			break

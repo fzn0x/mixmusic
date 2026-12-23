@@ -47,9 +47,7 @@ What the maintainer does, by hand:
    and `flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest <manifest>`,
    then `... repo repo`.
 3. Fork [flathub/flathub](https://github.com/flathub/flathub) with all of
-   its branches, branch off `new-pr`, add the manifest, its `go-modules.json`
-   and Flathub's shared modules
-   (`git submodule add https://github.com/flathub/shared-modules.git`),
+   its branches, branch off `new-pr`, add the manifest and its `go-modules.json`,
    and open a pull request to `new-pr` titled `Add io.github.fzn0x.mixmusic`,
    filling in Flathub's template yourself. Then comment `bot, build`.
 4. Answer the reviewers, and accept the invitation to
@@ -170,7 +168,6 @@ On Linux, with [Flatpak](https://flatpak.org/setup/) and
 `flatpak install flathub org.flatpak.Builder`:
 
 ```sh
-git submodule update --init packaging/flatpak/shared-modules
 go run ./tools/flathub -o build/flathub
 flatpak run --command=flathub-build org.flatpak.Builder --install build/flathub/io.github.fzn0x.mixmusic.yml
 flatpak run io.github.fzn0x.mixmusic

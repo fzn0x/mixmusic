@@ -19,7 +19,7 @@ func TestMiniVolume(t *testing.T) {
 	s.p.PlayTracks(testTracks, 0)
 	s.p.SetVolume(0.5)
 	s.settle(t, func(st player.State) bool { return st.Playing && st.Volume == 0.5 })
-	mini := ui.NewTester(s.miniView, miniWidth, miniHeight)
+	mini := newTester(t, s, s.miniView, miniWidth, miniHeight)
 	mini.Frame()
 	if _, ok := mini.Find("Volume"); ok {
 		t.Error("the mini player's volume slider shows before the pointer came")
@@ -36,10 +36,10 @@ func TestMiniVolume(t *testing.T) {
 		t.Fatalf("no mute button in the mini player: %q", mini.Texts())
 	}
 	x, y := b.X+b.W/2, b.Y+b.H/2
-	mini.Wheel(x, y, 0, -100)
+	mini.Wheel(pt(x, y), 0, -100, false, 0)
 	s.settle(t, volumeNear(0.55))
-	mini.Wheel(x, y, 0, 100)
-	mini.Wheel(x, y, 0, 100)
+	mini.Wheel(pt(x, y), 0, 100, false, 0)
+	mini.Wheel(pt(x, y), 0, 100, false, 0)
 	s.settle(t, volumeNear(0.45))
 	mini.Frame()
 
@@ -49,11 +49,11 @@ func TestMiniVolume(t *testing.T) {
 	if !ok || r.Y+r.H > b.Y {
 		t.Fatalf("hovering the volume button, the slider is at %+v (%v), the button at %+v", r, ok, b)
 	}
-	mini.Move(r.X+r.W/2, r.Y+r.H/2)
+	mini.MoveTo(pt(r.X+r.W/2, r.Y+r.H/2))
 	mini.Frame()
 	at := r.X + r.W*0.85
-	mini.Press(at, r.Y+r.H/2)
-	mini.Release(at, r.Y+r.H/2)
+	mini.Press(pt(at, r.Y+r.H/2), 0)
+	mini.Release(pt(at, r.Y+r.H/2))
 	s.settle(t, func(st player.State) bool { return st.Volume > 0.75 && st.Volume < 0.95 })
 	mini.Frame()
 	if _, ok := mini.Find("Volume"); !ok {
@@ -61,7 +61,7 @@ func TestMiniVolume(t *testing.T) {
 	}
 
 	// Away from both, it goes a moment after.
-	mini.Move(4, 4)
+	mini.MoveTo(pt(4, 4))
 	mini.Frame()
 	if _, ok := mini.Find("Volume"); !ok {
 		t.Error("the slider went at once as the pointer left it")
@@ -81,7 +81,7 @@ func TestMiniVolumeKeys(t *testing.T) {
 	s.p.PlayTracks(testTracks, 0)
 	s.p.SetVolume(0.5)
 	s.settle(t, func(st player.State) bool { return st.Playing && st.Volume == 0.5 })
-	mini := ui.NewTester(s.miniView, miniWidth, miniHeight)
+	mini := newTester(t, s, s.miniView, miniWidth, miniHeight)
 	mini.Frame()
 	for range 30 {
 		if mini.Focused("Mute") {
@@ -96,8 +96,10 @@ func TestMiniVolumeKeys(t *testing.T) {
 	if !mini.Focused("Volume") {
 		t.Fatal("Tab from the volume button doesn't go into its slider")
 	}
+	// MyGo 1.0's sliders step by a twentieth of their range, as the player
+	// bar's volume does.
 	mini.Key(0, ui.KeyUp)
-	s.settle(t, volumeNear(0.51))
+	s.settle(t, volumeNear(0.55))
 	mini.Frame()
 
 	mini.Key(0, ui.KeyEscape)
@@ -141,7 +143,7 @@ func TestMiniVolumeFits(t *testing.T) {
 		for _, z := range settings.ZoomSteps {
 			s.setPref(func(st *settings.Settings) { st.Zoom = z })
 			w, h := int(miniMinWidth*z+0.5)-2*border, int(miniMinHeight*z+0.5)-border
-			mini := ui.NewTester(s.miniView, w, h)
+			mini := newTester(t, s, s.miniView, float32(w), float32(h))
 			mini.Frame()
 			inside := func(r ui.Rect) bool {
 				return r.X >= 0 && r.Y >= 0 && r.X+r.W <= float32(w)+0.01 && r.Y+r.H <= float32(h)+0.01
@@ -164,13 +166,13 @@ func TestMiniVolumeFits(t *testing.T) {
 			}
 			_, windowFoot := row("Open MixMusic", "Close the mini player")
 			panelsTop, panelsFoot := row("Queue", "Lyrics", "Output device")
-			transportTop, _ := row("Shuffle", "Previous", "Pause", "Next", "Repeat: off", "Like", "Dislike", "Mute")
+			transportTop, _ := row("Previous", "Pause", "Next", "Repeat: off", "Like", "Dislike", "Mute")
 			if panelsTop < windowFoot-0.01 || transportTop < panelsFoot-0.01 {
 				t.Errorf("at %s in %dx%d, the rows run into each other: the window's buttons end at %v, the panels' go from %v to %v, the transport starts at %v",
 					percent(z), w, h, windowFoot, panelsTop, panelsFoot, transportTop)
 			}
 			b, _ := mini.Find("Mute")
-			mini.Move(b.X+b.W/2, b.Y+b.H/2)
+			mini.MoveTo(pt(b.X+b.W/2, b.Y+b.H/2))
 			mini.Frame()
 			if r, ok := mini.Find("Volume"); !ok || !inside(r) || r.Y+r.H > b.Y {
 				t.Errorf("at %s in %dx%d, the volume slider is at %+v (%v), its button at %+v", percent(z), w, h, r, ok, b)
@@ -178,7 +180,7 @@ func TestMiniVolumeFits(t *testing.T) {
 		}
 		s.setPref(func(st *settings.Settings) { st.Zoom = 1 })
 		w, h := miniWidth-2*border, miniHeight-border
-		mini := ui.NewTester(s.miniView, w, h)
+		mini := newTester(t, s, s.miniView, float32(w), float32(h))
 		mini.Frame()
 		// The transport starts 12 DIPs after the artwork.
 		if r, _ := mini.Find("Shuffle"); r.X < float32(h)+12 {

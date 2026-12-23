@@ -4759,7 +4759,7 @@
   "wavyProgressDescription": "Den afspillede del af tidslinjen er en blid bølge, der bevæger sig, mens musik afspilles, og ligger fladt, når der er pause. Den holder sig stille, mens dit system beder om mindre bevægelse.",
   "wavyProgressTitle": "Bølgende statuslinje",
   "webViewMissing": "{feature, select, signIn {Login på YouTube Music} spotifySignIn {Login på Spotify} spotify {Afspilning af Spotify i MixMusic} videos {Visning af musikvideoer} other {Dette}} kræver systemets webview, som denne computer ikke har",
-  "webViewMissingLinux": "{feature, select, signIn {Login på YouTube Music} spotifySignIn {Login på Spotify} spotify {Afspilning af Spotify i MixMusic} videos {Visning af musikvideoer} other {Dette}} kræver WebKitGTK, som denne computer ikke har: installer libwebkit2gtk-4.1-0 på Debian og Ubuntu, webkit2gtk4.1 på Fedora",
+  "webViewMissingLinux": "{feature, select, signIn {Login på YouTube Music} spotifySignIn {Login på Spotify} spotify {Afspilning af Spotify i MixMusic} videos {Visning af musikvideoer} other {Dette}} kræver WebKitGTK, som denne computer ikke har: installer libwebkitgtk-6.0-4 på Debian og Ubuntu, webkitgtk6.0 på Fedora",
   "webViewMissingWindows": "{feature, select, signIn {Login på YouTube Music} spotifySignIn {Login på Spotify} spotify {Afspilning af Spotify i MixMusic} videos {Visning af musikvideoer} other {Dette}} kræver Microsofts WebView2 Runtime, som denne computer ikke har: hent det fra https://go.microsoft.com/fwlink/p/?LinkId=2124703",
   "welcomeChange": "Du kan altid ændre dette under Indstillinger › Konti.",
   "welcomeContinue": "Fortsæt",

@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -37,47 +38,58 @@ func transcriptRows(tr lyrics.Lyrics) int {
 	return 1 + len(tr.Lines)
 }
 
+// transcriptSaid is the line of the transcript tr said now, -1 before the
+// first and for one that isn't synced, which follows the position.
+func (s *shell) transcriptSaid(tr lyrics.Lyrics) *ui.Memo[int] {
+	return ui.NewMemo(func() int {
+		said := -1
+		if tr.Synced {
+			pos := s.pos.Get() + lyricsLead(s.play.Get().Speed)
+			for j, l := range tr.Lines {
+				if ms(l.TimeMs) > pos {
+					break
+				}
+				said = j
+			}
+		}
+		return said
+	})
+}
+
 // transcriptRow builds row i of the transcript tr: its title, then its
 // lines, the one said now lit; those within limit play the episode from
 // their time.
-func (s *shell) transcriptRow(c *ui.Context, i int, tr lyrics.Lyrics, limit time.Duration) {
+func (s *shell) transcriptRow(i int, tr lyrics.Lyrics, limit time.Duration, said *ui.Memo[int]) {
 	k := &s.lk
 	if i == 0 {
-		ui.Column(c).Padding(16, 24, 4).Children(func() {
-			ui.Text(c, locales.EpisodeTranscriptTitle()).FontSize(k.bodySize()).FontWeight(600)
-			ui.Text(c, locales.EpisodeTranscriptSource()).FontSize(k.smallSize()).TextColor(k.muted)
+		ui.Column().Style(style.Padding(16, 24, 4)).Children(func() {
+			ui.Text(locales.EpisodeTranscriptTitle()).Style(style.FontSize(k.bodySize()), style.FontWeight(600))
+			ui.Text(locales.EpisodeTranscriptSource()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 		})
 		return
 	}
 	at := i - 1
 	line := tr.Lines[at]
-	said := -1
-	if tr.Synced {
-		pos := s.st.Position + lyricsLead(s.st.Speed)
-		for j, l := range tr.Lines {
-			if ms(l.TimeMs) > pos {
-				break
-			}
-			said = j
-		}
-	}
-	ink := k.text
-	if at == said {
-		ink = k.accent
-	}
 	when := clock(ms(line.TimeMs))
-	row := ui.Row(c.Key("transcript-"+strconv.Itoa(at))).Gap(12).Padding(2, 24)
+	row := ui.Row().Key("transcript-"+strconv.Itoa(at)).Style(style.Gap(12), style.Padding(2, 24))
 	seeks := tr.Synced && ms(line.TimeMs) < limit
 	if seeks {
-		row.Label(locales.EpisodePlayFrom(when + ", " + line.Text)).Cursor(ui.CursorPointer).Focusable()
-		if row.Clicked() && !s.st.Loading {
-			s.p.Seek(ms(line.TimeMs))
-		}
+		row.Label(locales.EpisodePlayFrom(when + ", " + line.Text)).Style(style.Cursor(style.CursorPointer)).Focusable()
+		row.OnClick(func() {
+			if !s.st.Loading {
+				s.p.Seek(ms(line.TimeMs))
+			}
+		})
 	}
 	row.Children(func() {
 		if tr.Synced {
-			ui.Text(c, when).FontSize(k.smallSize()).TextColor(k.muted).Width(48).Shrink(0)
+			ui.Text(when).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Width(48), style.NoShrink(true))
 		}
-		ui.Text(c, line.Text).FontSize(k.bodySize()).TextColor(ink).Grow(1).MinWidth(0)
+		ui.Text(line.Text).Style(style.FontSize(k.bodySize()), style.TextColor(func() style.Color {
+			if said.Get() == at {
+				return k.accent
+			}
+			return k.text
+		}), style.Grow(1), style.MinWidth(0))
 	})
 }

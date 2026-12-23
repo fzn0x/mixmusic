@@ -51,7 +51,7 @@ func TestCachedList(t *testing.T) {
 
 	show(s, tt, "/settings/playback")
 	click(t, s, tt, "Show the tracks the offline cache keeps")
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got := s.router.Path(); got != "/library/downloads" {
 		t.Errorf("Show opened %s", got)

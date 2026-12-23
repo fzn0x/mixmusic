@@ -10,8 +10,6 @@ import (
 	"context"
 	"time"
 
-	"github.com/egoist/mygo/ui"
-
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -24,7 +22,7 @@ var playAllSongs = func(s *shell, a media.Artist, shuffled bool) {
 		ctx, cancel := context.WithTimeout(context.Background(), artistSongsWait)
 		defer cancel()
 		if err := s.svc.Catalog.PlayArtist(ctx, s.p, a, shuffled); err != nil {
-			s.update(func() { s.notes = append(s.notes, wordsNotice(err)) })
+			s.update(func() { s.tell(wordsNotice(err)) })
 		}
 	}()
 }
@@ -39,7 +37,7 @@ var playArtistID = func(s *shell, id string, shuffled bool) {
 		ctx, cancel := context.WithTimeout(context.Background(), artistSongsWait)
 		defer cancel()
 		if err := s.svc.Catalog.PlayArtistID(ctx, s.p, id, shuffled); err != nil {
-			s.update(func() { s.notes = append(s.notes, wordsNotice(err)) })
+			s.update(func() { s.tell(wordsNotice(err)) })
 		}
 	}()
 }
@@ -58,15 +56,13 @@ func (s *shell) artistPlay(h *headProps, a media.Artist) {
 
 // topSongsTitle heads an artist's top songs, with Show all, which opens
 // the list of all their songs, where they have one.
-func (s *shell) topSongsTitle(c *ui.Context, a media.Artist) {
+func (s *shell) topSongsTitle(a media.Artist) {
 	if a.SongsID == "" {
-		s.sectionTitle(c, locales.CollectionTopSongs())
+		s.sectionTitle(locales.CollectionTopSongs())
 		return
 	}
-	s.sectionHead(c, locales.CollectionTopSongs(), func() {
-		if s.link(c, "artist-songs", locales.DownloadsShowAll()) {
-			s.navigate(playlistPath(a.SongsID))
-		}
+	s.sectionHead(locales.CollectionTopSongs(), func() {
+		s.link("artist-songs", locales.DownloadsShowAll(), func() { s.navigate(playlistPath(a.SongsID)) })
 	})
 }
 

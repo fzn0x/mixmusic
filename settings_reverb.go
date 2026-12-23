@@ -4,6 +4,7 @@ import (
 	"math"
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -28,35 +29,34 @@ func roomChoices() []choice {
 
 // reverbSettings play the music in a room: the switch, the rooms, of which
 // choosing one turns the reverb on, and the mix.
-func (s *shell) reverbSettings(c *ui.Context) {
+func (s *shell) reverbSettings() {
 	r := &s.set.Equalizer.Reverb
-	s.group(c, locales.ReverbTitle(), func() {
-		s.row(c, locales.ReverbTitle(), locales.ReverbDesc(), func() {
-			if s.switchOf(c.Key("reverb-on"), &r.On).Label(locales.ReverbTitle()).Changed() {
-				s.save()
-			}
+	s.group(locales.ReverbTitle(), func() {
+		s.row(locales.ReverbTitle(), locales.ReverbDesc(), func() {
+			s.toggle(func(st *settings.Settings) *bool { return &st.Equalizer.Reverb.On }, locales.ReverbTitle()).Key("reverb-on")
 		}, "room hall ambience")
-		room := slices.Index(settings.Rooms, r.Room)
-		if s.choices(c, "reverb-room", locales.ReverbRoom(), &room, roomChoices()) {
-			r.Room, r.On = settings.Rooms[room], true
+		room := ui.NewSignal(slices.Index(settings.Rooms, r.Room))
+		s.choices("reverb-room", locales.ReverbRoom(), room, roomChoices(), func() {
+			r.Room, r.On = settings.Rooms[room.Peek()], true
 			s.save()
-		}
-		s.row(c, locales.ReverbMix(), locales.ReverbMixAt(r.Mix), func() {
-			v := float64(r.Mix)
-			if ui.Slider(c.Key("reverb-mix"), &v, 0, settings.MaxMix).Step(1).Width(200).Label(locales.ReverbMixLabel()).Changed() {
-				r.Mix = int(math.Round(v))
-				s.save()
-			}
+			s.touch()
+		})
+		s.row(locales.ReverbMix(), locales.ReverbMixAt(r.Mix), func() {
+			v := ui.NewSignal(float64(r.Mix))
+			ui.StepSlider(v, 0, settings.MaxMix, 1).Key("reverb-mix").Style(style.Width(200)).Label(locales.ReverbMixLabel()).OnPress(s.slideHold()).OnChange(func() {
+				r.Mix = int(math.Round(v.Peek()))
+				s.saveSoon("reverb-mix")
+			})
 		}, "wet dry")
-		s.effectsWait(c)
+		s.effectsWait()
 	})
 }
 
 // effectsWait tells, under the reverb's and the echo's rows, that they
 // wait while Sound effects is off.
-func (s *shell) effectsWait(c *ui.Context) {
+func (s *shell) effectsWait() {
 	if !s.set.Equalizer.Effects {
-		s.hint(c, locales.ReverbEffectsOff())
+		s.hint(locales.ReverbEffectsOff())
 	}
 }
 
@@ -82,42 +82,42 @@ func echoPresetText(id string) string {
 // echoSettings repeat the music: the switch, the presets, of which
 // choosing one turns the echo on, and the time, feedback and mix, which
 // make it Custom as they move.
-func (s *shell) echoSettings(c *ui.Context) {
+func (s *shell) echoSettings() {
 	x := &s.set.Equalizer.Echo
-	s.group(c, locales.EchoTitle(), func() {
-		s.row(c, locales.EchoTitle(), locales.EchoDesc(), func() {
-			if s.switchOf(c.Key("echo-on"), &x.On).Label(locales.EchoTitle()).Changed() {
-				s.save()
-			}
+	s.group(locales.EchoTitle(), func() {
+		s.row(locales.EchoTitle(), locales.EchoDesc(), func() {
+			s.toggle(func(st *settings.Settings) *bool { return &st.Equalizer.Echo.On }, locales.EchoTitle()).Key("echo-on")
 		}, "delay repeat")
-		s.row(c, locales.EchoPreset(), echoPresetText(x.Preset), func() {
-			chosen := slices.IndexFunc(settings.EchoPresets, func(p settings.EchoPreset) bool { return p.ID == x.Preset })
-			if s.segmented(c, "echo-preset", locales.EchoPreset(), &chosen, locales.EchoSlapback(), locales.EchoQuarter(), locales.EchoTail()) {
-				x.Apply(settings.EchoPresets[chosen])
+		s.row(locales.EchoPreset(), echoPresetText(x.Preset), func() {
+			chosen := ui.NewSignal(slices.IndexFunc(settings.EchoPresets, func(p settings.EchoPreset) bool { return p.ID == x.Preset }))
+			s.segmented("echo-preset", locales.EchoPreset(), chosen, func() {
+				x.Apply(settings.EchoPresets[chosen.Peek()])
 				x.On = true
 				s.save()
-			}
+				s.touch()
+			}, locales.EchoSlapback(), locales.EchoQuarter(), locales.EchoTail())
 		}, locales.EchoSlapback(), locales.EchoQuarter(), locales.EchoTail())
 		slider := func(key, label string, v *int, lo, hi, step int) {
-			f := float64(*v)
-			if ui.Slider(c.Key(key), &f, float64(lo), float64(hi)).Step(float64(step)).Width(200).Label(label).Changed() {
-				*v, x.Preset = int(math.Round(f)), settings.EchoCustom
-				s.save()
-			}
+			f := ui.NewSignal(float64(*v))
+			ui.StepSlider(f, float64(lo), float64(hi), float64(step)).Key(key).Style(style.Width(200)).Label(label).OnPress(s.slideHold()).OnChange(func() {
+				*v, x.Preset = int(math.Round(f.Peek())), settings.EchoCustom
+				s.saveSoon("echo")
+			})
+
 		}
-		s.row(c, locales.EchoTime(), locales.EchoTimeAt(x.Time), func() {
+		s.row(locales.EchoTime(), locales.EchoTimeAt(x.Time), func() {
 			slider("echo-time", locales.EchoTime(), &x.Time, settings.MinEchoTime, settings.MaxEchoTime, settings.EchoTimeStep)
 		}, "delay")
 		feedback := locales.EchoFeedbackOff()
 		if x.Feedback > 0 {
 			feedback = locales.EchoFeedbackAt(x.Feedback)
 		}
-		s.row(c, locales.EchoFeedback(), feedback, func() {
+		s.row(locales.EchoFeedback(), feedback, func() {
 			slider("echo-feedback", locales.EchoFeedback(), &x.Feedback, 0, settings.MaxEchoFeedback, 1)
 		}, "repeats")
-		s.row(c, locales.ReverbMix(), locales.EchoMixAt(x.Mix), func() {
+		s.row(locales.ReverbMix(), locales.EchoMixAt(x.Mix), func() {
 			slider("echo-mix", locales.EchoMixLabel(), &x.Mix, 0, settings.MaxMix, 1)
 		}, "wet dry")
-		s.effectsWait(c)
+		s.effectsWait()
 	})
 }

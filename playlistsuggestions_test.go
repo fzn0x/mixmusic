@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"slices"
-	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -178,6 +177,7 @@ func TestPlaylistSuggestions(t *testing.T) {
 	// Added, a song leaves the suggestions and ends the playlist's tracks
 	// at once, and the playlist is read again, for its place there.
 	key := "playlist:" + ownPlaylistID
+	holdLoads(t) // YouTube Music's answer of the playlist
 	click(t, s, tt, "Add Paper Kites to Road trip")
 	if !sg.adding["yt:s2"] {
 		t.Error("the song is not on its way")
@@ -188,12 +188,10 @@ func TestPlaylistSuggestions(t *testing.T) {
 	if got := f.adds(); len(got) != 1 || got[0] != ownPlaylistID+" yt:s2" {
 		t.Errorf("added %q", got)
 	}
-	if !head.again {
+	redraw(s)
+	if !readAgain(head) {
 		t.Error("the playlist isn't read again")
 	}
-	// The test answers that, as YouTube Music would.
-	head.again = false
-	tt.Frame()
 	if _, ok := tt.Find("Add Paper Kites to Road trip"); ok || len(sg.tracks) != 4 {
 		t.Errorf("a song added is still suggested: %d suggestions", len(sg.tracks))
 	}
@@ -220,8 +218,7 @@ func TestPlaylistSuggestions(t *testing.T) {
 		click(t, s, tt, "Add "+title+" to Road trip")
 		f.let(t)
 		waitFor(t, s, func() bool { return len(f.adds()) == 2+i && !sg.adding[suggestedTrack("s"+count(6+i), title).ID] })
-		head.again = false
-		tt.Frame()
+		redraw(s)
 	}
 	if !sg.asking {
 		t.Fatal("the last suggestion added, no more are asked for")
@@ -260,17 +257,17 @@ func TestPlaylistSuggestionsFail(t *testing.T) {
 	click(t, s, tt, "Refresh the suggestions")
 	f.let(t)
 	waitFor(t, s, func() bool { return !sg.asking })
-	if len(s.notes) != 1 || !strings.Contains(s.notes[0].Message, "Couldn't refresh the suggestions: youtube music: HTTP 503") {
-		t.Errorf("the toasts say %+v", s.notes)
+	if !told(s, "Couldn't refresh the suggestions: youtube music: HTTP 503", true) {
+		t.Errorf("the toasts say %+v", notesSeen[s])
 	}
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("Harbour Lights") {
 		t.Errorf("a failed refresh lost the suggestions: %q", tt.Texts())
 	}
 
 	// The first failing says so.
 	s.forget("playlist:" + ownPlaylistID + " suggestions")
-	tt.Frame()
+	redraw(s)
 	sg = suggestionsShown(s)
 	f.answer(t, s, tt, func() bool { return sg.done })
 	if !tt.HasText("Couldn't load the suggestions: youtube music: HTTP 503") {

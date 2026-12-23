@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/brand"
@@ -74,6 +75,13 @@ func (s *shell) railWidth() float32 {
 // and 300 at most in a window under 1100 wide; and what the main pane
 // takes from them where it would be narrower than 560 (fitWidths).
 func (s *shell) paneWidths() paneWidths {
+	// What a binding that reads them follows: the settings, the look, the
+	// edges dragged, the window.
+	s.prefs.Get()
+	s.look.Get()
+	s.layout.Get()
+	s.edgeSig().Get()
+	ui.Current().Size().Get()
 	rail, base := s.lk.rail, s.lk.rail
 	if s.railFolded() {
 		rail, base = foldedRail, foldedRail
@@ -105,7 +113,7 @@ func (s *shell) toggleRail() {
 		return
 	}
 	if _, err := s.svc.Preferences.Update(func(st *settings.Settings) { st.SidebarCollapsed = folded }); err != nil {
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 	}
 }
 
@@ -122,26 +130,26 @@ const (
 )
 
 // railEntry is a page of the rail as it shows: the key of its entry, its
-// label, icon and path, and whether it is the page open now.
+// label, icon and path, and whether it is the page open now, which a
+// binding follows.
 type railEntry struct {
 	key, label, path string
 	svg              *ui.SVG
-	current          bool
+	current          func() bool
 }
 
 // railEntries returns the entries of the pages of keys, in their order: the
 // pages of nav, and those plugins add.
-func (s *shell) railEntries(keys []string, path string) []railEntry {
-	current := section(path)
+func (s *shell) railEntries(keys []string) []railEntry {
 	items, pages := s.plugins.SidebarItems(), s.navShown()
 	entries := make([]railEntry, 0, len(keys))
 	for _, key := range keys {
 		if i := slices.IndexFunc(pages, func(n navItem) bool { return n.id == key }); i >= 0 {
 			n := pages[i]
-			entries = append(entries, railEntry{"nav-" + n.id, s.lk.words(n.label()), n.path, icon(n.icon), n.id == current})
+			entries = append(entries, railEntry{"nav-" + n.id, s.lk.words(n.label()), n.path, icon(n.icon), func() bool { return n.id == section(s.router.Path()) }})
 		} else if i := slices.IndexFunc(items, func(it plugins.SidebarItem) bool { return sidePlugin+it.ID == key }); i >= 0 {
 			it := items[i]
-			entries = append(entries, railEntry{"plugin-" + it.ID, s.lk.words(it.Label), it.Path, s.svgOf(it.Icon), path == it.Path})
+			entries = append(entries, railEntry{"plugin-" + it.ID, s.lk.words(it.Label), it.Path, s.svgOf(it.Icon), func() bool { return s.router.Path() == it.Path }})
 		}
 	}
 	return entries
@@ -149,43 +157,74 @@ func (s *shell) railEntries(keys []string, path string) []railEntry {
 
 // rail is the sidebar: where to go, the user's mixes, and a live tile of
 // what plays; the user arranged them, hid some and put the sidebar on the
-// other side (windowedit.go). Right-clicking it offers to arrange it.
-func (s *shell) rail(c *ui.Context) {
+// other side (windowedit.go). Right-clicking it offers to arrange it. It
+// is made again as what it shows changes in kind: the entries, whether it
+// is folded, and its mixes and live tile; its width, and which page is
+// open, it follows.
+func (s *shell) rail() {
+	c := ui.Current()
+	bar := c.TitleBar()
+	type shape struct {
+		folded       bool
+		order        string
+		mixes, live  bool
+		tall         float32
+		hasBar       bool
+		start, endIn float32
+	}
+	ui.DynamicOn(func() shape {
+		s.look.Get()
+		s.prefs.Get()
+		s.pluginSignal().Get()
+		pages, mixes, live := s.sidebarOrder()
+		var order strings.Builder
+		for _, e := range s.railEntries(pages) {
+			order.WriteString(e.key + "=" + e.label + ";")
+		}
+		start, end, _, _ := s.windowInsets()
+		b := bar.Get()
+		return shape{s.railFolded(), order.String(), mixes, live, max(b.Height, 48), b.Height > 0, start, end}
+	}, func(sh shape) { s.railOf(sh.folded, sh.mixes, sh.live) })
+}
+
+// railOf builds the rail, folded or not, with its mixes and live tile as
+// they are asked for.
+func (s *shell) railOf(collapsed, showMixes, showLive bool) {
+	c := ui.Current()
 	k := &s.lk
-	collapsed := s.railFolded()
-	path := s.router.Path()
 	pad := float32(16)
 	if collapsed {
 		pad = 17
 	}
-	pages, showMixes, showLive := s.sidebarOrder()
-	entries := s.railEntries(pages, path)
+	pages, _, _ := s.sidebarOrder()
+	entries := s.railEntries(pages)
 	// Its height check counts the pages shown only.
 	navLeast := float32(len(entries))*s.leastEntry() + float32(max(len(entries)-1, 0))*4
-	rail := ui.Column(c).Width(s.railWidth()).Shrink(0).Padding(0, pad, railFoot).Gap(railGap).Background(s.panelFill(k.bg)).Clip()
+	rail := ui.Column().Style(style.Width(s.railWidth), style.NoShrink(true), style.Gap(railGap),
+		style.Background(func() style.Color { s.prefs.Get(); return s.panelFill(k.bg) }), style.Overflow(style.Clip), style.Padding(0, pad, railFoot))
 	rail.ContextMenu(s.arrangeMenu)
 	rail.Children(func() {
-		least := s.brand(c, collapsed, s.railWidth()-2*pad) + railGap + navLeast + railGap + railFoot
+		least := s.brand(collapsed, func() float32 { return s.railWidth() - 2*pad }) + railGap + navLeast + railGap + railFoot
 		// Where the rail is short, and only there, as the mixes grow from
 		// nothing into the rest, the entries give some of their height.
-		ui.Column(c).Gap(4).MinHeight(navLeast).Children(func() {
+		ui.Column().Style(style.Gap(4), style.MinHeight(navLeast)).Children(func() {
 			for _, e := range entries {
-				s.navEntry(c, e.key, e.label, e.svg, e.path, e.current)
+				s.navEntry(e.key, e.label, e.svg, e.path, e.current)
 			}
 		})
 		if !collapsed && showMixes {
-			s.mixes(c, path)
+			s.mixes()
 			least += mixesLeast
 		} else {
-			ui.Spacer(c)
+			ui.Spacer()
 		}
 		// The live tile shows where the rail has room for it whole, with
 		// the entries tight and the mixes short, above the player bar,
 		// which covered it in a short window when the rail ran on (#258).
-		_, h := c.Size()
-		if showLive && h-k.barRoom()-least >= railGap+liveSize(collapsed) {
-			s.liveTile(c, collapsed)
-		}
+		size := c.Size()
+		ui.Show(func() bool { return showLive && size.Get().Height-k.barRoom()-least >= railGap+liveSize(collapsed) }, func() {
+			s.liveTile(collapsed)
+		})
 	})
 }
 
@@ -193,7 +232,7 @@ func (s *shell) rail(c *ui.Context) {
 // icon, and brandPink their colour.
 var (
 	brandMark = mustSVG(brand.Mark)
-	brandPink = ui.RGB(0xe6, 0x00, 0x7e)
+	brandPink = style.RGB(0xe6, 0x00, 0x7e)
 )
 
 // mustSVG parses an SVG MixMusic ships.
@@ -211,15 +250,16 @@ func mustSVG(data []byte) *ui.SVG {
 // the left of that row, where the name doesn't fit beside them, nor the
 // button in the folded rail (#247): the row keeps them, and the button
 // where it fits, and the mark and name go under it. It tells its height.
-func (s *shell) brand(c *ui.Context, collapsed bool, inner float32) float32 {
-	bar := c.TitleBar()
+func (s *shell) brand(collapsed bool, inner func() float32) float32 {
+	c := ui.Current()
+	bar := c.TitleBar().Peek()
 	// Right to left, the rail is at the window's right; swapped, at its
 	// other side, where the window's buttons are not.
-	start, end, _, _ := s.windowInsets(c)
-	inner -= end
+	start, end, _, _ := s.windowInsets()
+	room := func() float32 { return inner() - end }
 	tall := max(bar.Height, 48)
 	band := func(children func()) {
-		row := ui.Row(c).Height(tall).Shrink(0).PaddingStart(start).PaddingEnd(end).Gap(12)
+		row := ui.Row().Style(style.Height(tall), style.NoShrink(true), style.PaddingStart(start), style.PaddingEnd(end), style.Gap(12))
 		if bar.Height > 0 {
 			row.DragWindow()
 		}
@@ -230,33 +270,35 @@ func (s *shell) brand(c *ui.Context, collapsed bool, inner float32) float32 {
 			if !collapsed {
 				// The mark, the two gaps and the button leave the name the
 				// rest.
-				s.logo(c, inner-26-2*12-32)
+				s.logo(func() float32 { return room() - 26 - 2*12 - 32 })
 			}
-			s.railButton(c, collapsed)
+			s.railButton(collapsed)
 		})
 		return tall
 	}
-	beside := inner-start >= 12+32
-	ui.Column(c).Shrink(0).Children(func() {
+	beside := room()-start >= 12+32
+	ui.Column().Style(style.NoShrink(true)).Children(func() {
 		band(func() {
 			if beside {
-				ui.Spacer(c)
-				s.railButton(c, collapsed)
+				ui.Spacer()
+				s.railButton(collapsed)
 			}
 		})
 		if collapsed && beside {
 			return
 		}
-		ui.Row(c).Height(40).Shrink(0).Gap(12).Children(func() {
+		ui.Row().Style(style.Height(40), style.NoShrink(true), style.Gap(12)).Children(func() {
 			if !collapsed {
-				room := inner - 26 - 12
-				if !beside {
-					room -= 12 + 32
-				}
-				s.logo(c, room)
+				s.logo(func() float32 {
+					r := room() - 26 - 12
+					if !beside {
+						r -= 12 + 32
+					}
+					return r
+				})
 			}
 			if !beside {
-				s.railButton(c, collapsed)
+				s.railButton(collapsed)
 			}
 		})
 	})
@@ -267,24 +309,24 @@ func (s *shell) brand(c *ui.Context, collapsed bool, inner float32) float32 {
 }
 
 // logo is MixMusic's mark, and its name in what is left of room DIPs.
-func (s *shell) logo(c *ui.Context, room float32) {
+func (s *shell) logo(room func() float32) {
 	k := &s.lk
 	// The mark keeps its pink in every theme, as the app's icon does.
-	ui.Icon(c, brandMark).Size(26, 26).Shrink(0).TextColor(brandPink)
-	size := s.wordmarkSize(c, room)
-	ui.Text(c, "mixmusic").FontSize(size).FontWeight(k.displayWeight()).Font(k.display).LetterSpacing(k.tracking(-0.03, size)).
-		SingleLine().Grow(1).MinWidth(0)
+	ui.Icon(brandMark).Style(style.Width(26), style.Height(26), style.NoShrink(true), style.TextColor(brandPink))
+	size := func() float32 { return s.wordmarkSize(room()) }
+	ui.Text("mixmusic").Style(style.FontSize(size), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display),
+		style.LetterSpacing(func() float32 { return k.tracking(-0.03, size()) }), style.SingleLine(true), style.Grow(1), style.MinWidth(0))
 }
 
 // railButton folds or unfolds the rail.
-func (s *shell) railButton(c *ui.Context, collapsed bool) {
+func (s *shell) railButton(collapsed bool) {
 	label := locales.RailCollapse()
 	if collapsed {
 		label = locales.RailExpand()
 	}
-	if s.iconButton(c, "collapse", "sidebar", label, false, 18).Clicked() {
+	s.iconButton("collapse", "sidebar", label, false, 18).OnClick(func() {
 		s.toggleRail()
-	}
+	})
 }
 
 // wordmarkFit is the size of MixMusic's name in the rail, the face, weight
@@ -301,13 +343,14 @@ type wordmarkFit struct {
 // when the theme's face is too wide for it there, as Sakura's Georgia is,
 // so that the name never shows cut. It measures the name once for each
 // face, weight and room, not every frame.
-func (s *shell) wordmarkSize(c *ui.Context, room float32) float32 {
+func (s *shell) wordmarkSize(room float32) float32 {
 	k := &s.lk
 	f := wordmarkFit{font: k.display, weight: k.displayWeight(), room: room}
 	if s.wordmark.size > 0 && s.wordmark.font == f.font && s.wordmark.weight == f.weight && s.wordmark.room == f.room {
 		return s.wordmark.size
 	}
-	f.width, _ = c.MeasureText(0, ui.Span{Text: "mixmusic", Font: f.font, Size: 24, Weight: f.weight, LetterSpacing: k.tracking(-0.03, 24)})
+	l := ui.ShapeText("mixmusic", style.Of(style.Font(f.font), style.FontSize(24), style.FontWeight(style.Weight(f.weight)), style.LetterSpacing(k.tracking(-0.03, 24))), 0)
+	f.width = l.Width
 	f.size = fitSize(24, f.width, room)
 	s.wordmark = f
 	return f.size
@@ -326,49 +369,49 @@ func fitSize(size, w, room float32) float32 {
 
 // navEntry is an outlined box of an icon with its lowercase label; the
 // current page floods its box with the accent. Tonal controls show it as
-// an icon and its label on an indicator (tonalNav).
-func (s *shell) navEntry(c *ui.Context, key, label string, svg *ui.SVG, path string, current bool) {
+// an icon and its label on an indicator (tonalNav). current tells, as a
+// binding follows it, whether the page is the one open.
+func (s *shell) navEntry(key, label string, svg *ui.SVG, path string, current func() bool) {
 	k := &s.lk
 	if k.tonal {
-		s.tonalNav(c, key, label, svg, path, current)
+		s.tonalNav(key, label, svg, path, current)
 		return
 	}
-	row := s.buttonBase(c.Key(key)).Gap(12).Justify(ui.Start).Label(label).Cursor(ui.CursorPointer)
+	row := s.buttonBase().Key(key).Style(style.Gap(12), style.Justify(style.Start), style.Cursor(style.CursorPointer)).Label(label)
 	if s.railFolded() {
 		row.Tooltip(label)
 	}
-	if row.Clicked() {
+	row.OnClick(func() {
 		s.navigate(path)
-	}
-	hovered, pressed := row.Hovered(), row.Pressed()
+	})
 	row.Children(func() {
-		box := ui.Box(c).Size(42, 42).Shrink(0).Center().Radius(k.radiusSm)
-		ink := k.text
-		switch {
-		case current:
-			box.Background(k.accent).Border(2, k.accent)
-			ink = k.accentText
-		case pressed:
-			box.Background(k.text).Border(2, k.text)
-			ink = k.bg
-		case hovered:
-			box.Background(k.hover).Border(2, k.outline)
-		default:
-			box.Border(2, k.outline)
-		}
-		box.Children(func() { ui.Icon(c, svg).FontSize(20).TextColor(ink) })
+		box := ui.Box().Style(style.Width(42), style.Height(42), style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(k.radiusSm),
+			style.BorderWidth(2), style.BorderColor(k.outline),
+			// The row's own states: the box is inside the button.
+			s.hoverWhile(func() bool { return !current() }, style.Background(k.hover)),
+			style.When(current, style.Background(k.accent), style.BorderColor(k.accent)),
+			style.Pressed(style.Background(k.text), style.BorderColor(k.text)))
+		box.Children(func() {
+			ui.Icon(svg).Style(style.FontSize(20), style.TextColor(func() style.Color {
+				if current() {
+					return k.accentText
+				}
+				return k.text
+			}), style.Pressed(style.TextColor(k.bg)))
+		})
 		if !s.railFolded() {
-			ink := k.text
-			if current {
-				ink = k.accent
-			}
 			// Selawik's labels weigh 350, in a family of their own; a
 			// theme's face of its own sets them at its regular weight.
 			font := faceSemilight
 			if k.body != face {
 				font = k.body
 			}
-			ui.Text(c, label).FontSize(17 * k.scale).Font(font).TextColor(ink).SingleLine()
+			ui.Text(label).Style(style.FontSize(17*k.scale), style.Font(font), style.SingleLine(true), style.TextColor(func() style.Color {
+				if current() {
+					return k.accent
+				}
+				return k.text
+			}))
 		}
 	})
 }
@@ -390,45 +433,50 @@ func (s *shell) leastEntry() float32 {
 // tonalNav is a page of the rail as tonal controls show it: its icon and
 // label, the current one on an indicator in the fill of what is chosen,
 // which grows from the middle on the theme's spring as it becomes current.
-func (s *shell) tonalNav(c *ui.Context, key, label string, svg *ui.SVG, path string, current bool) {
+func (s *shell) tonalNav(key, label string, svg *ui.SVG, path string, current func() bool) {
 	k := &s.lk
 	folded := s.railFolded()
 	h := k.tonalEntry()
-	row := s.buttonBase(c.Key(key)).Height(h).MinHeight(s.leastEntry()).Shrink(1).Gap(14).Padding(0, 16).Justify(ui.Start).Label(label).Cursor(ui.CursorPointer)
+	row := s.buttonBase().Key(key).Style(style.Height(h), style.MinHeight(s.leastEntry()), style.Shrink(1), style.Gap(14), style.Padding(0, 16), style.Justify(style.Start), style.Cursor(style.CursorPointer),
+		style.When(func() bool { return !current() }, style.Pressed(style.Background(k.press), style.Radius(k.round(h)))), s.hoverWhile(func() bool { return !current() }, style.Background(k.hover), style.Radius(k.round(h)))).Label(label)
 	if folded {
-		row.Tooltip(label).Padding(0).Justify(ui.Center)
+		row.Tooltip(label).Style(style.Padding(0), style.Justify(style.Center))
 	}
-	if row.Clicked() {
+	row.OnClick(func() {
 		s.navigate(path)
-	}
-	switch {
-	case row.Pressed() && !current:
-		row.Background(k.press).Radius(k.round(h))
-	case row.Hovered() && !current:
-		row.Background(k.hover).Radius(k.round(h))
-	}
-	grown := float32(0)
-	if current {
-		grown = 1
+	})
+	grown := func() float32 {
+		if current() {
+			return 1
+		}
+		return 0
 	}
 	if k.moves() {
-		grown = row.AnimateTo("indicator", grown, k.spring(true))
+		grown = ui.AnimateTo(grown, k.spring(true)).Get
 	}
-	if grown > 0.01 {
-		fill, radius := k.selected, k.round(h)
-		row.Draw(func(p *ui.Painter, r ui.Rect) {
-			w := r.W * (0.5 + 0.5*grown)
-			p.Fill(ui.Rect{X: r.X + (r.W-w)/2, Y: r.Y, W: w, H: r.H}, withAlpha(fill, float64(min(1, 2*grown))), min(radius, w/2))
-		})
-	}
-	ink := k.text
-	if current {
-		ink = k.selectedText
+	fill, radius := k.selected, k.round(h)
+	ui.Effect(func() {
+		grown()
+		row.Repaint()
+	})
+	row.Draw(func(p *ui.Painter, r ui.Rect) {
+		g := grown()
+		if g <= 0.01 {
+			return
+		}
+		w := r.W * (0.5 + 0.5*g)
+		p.Fill(ui.Rect{X: r.X + (r.W-w)/2, Y: r.Y, W: w, H: r.H}, withAlpha(fill, float64(min(1, 2*g))), min(radius, w/2))
+	})
+	ink := func() style.Color {
+		if current() {
+			return k.selectedText
+		}
+		return k.text
 	}
 	row.Children(func() {
-		ui.Icon(c, svg).FontSize(22).TextColor(ink)
+		ui.Icon(svg).Style(style.FontSize(22), style.TextColor(ink))
 		if !folded {
-			t := ui.Text(c, label).FontSize(k.size(0.875)).TextColor(ink).SingleLine()
+			t := ui.Text(label).Style(style.FontSize(k.size(0.875)), style.TextColor(ink), style.SingleLine(true))
 			k.labelWeight(t)
 		}
 	})
@@ -439,10 +487,10 @@ func (s *shell) newMix() {
 	s.promptName(locales.RailNewMix(), locales.RailName(), "", locales.RailCreate(), func(name string) {
 		p, err := s.svc.Collection.CreatePlaylist(name, "", nil)
 		if err != nil {
-			s.notes = append(s.notes, noticeOf(err))
+			s.tell(noticeOf(err))
 			return
 		}
-		s.notes = append(s.notes, player.Notice{Message: locales.RailMixCreated(p.Title)})
+		s.tell(player.Notice{Message: locales.RailMixCreated(p.Title)})
 		s.navigate(playlistPath(p.ID))
 	})
 }
@@ -456,46 +504,46 @@ func liveSize(collapsed bool) float32 {
 	return 76
 }
 
-// liveTile shows what plays, and opens now playing.
-func (s *shell) liveTile(c *ui.Context, collapsed bool) {
+// liveTile shows what plays, and opens now playing. It follows the track.
+func (s *shell) liveTile(collapsed bool) {
 	k := &s.lk
-	cur, ok := s.st.Current()
-	if !ok {
-		if !collapsed {
-			ui.Column(c).Padding(12, 0).BorderWidth(1, 0, 0, 0).BorderColor(k.rule).Shrink(0).Children(func() {
-				ui.Text(c, k.words(locales.RailNothingPlaying())).FontSize(k.smallSize()).TextColor(k.muted)
+	ui.DynamicOn(s.curTrack.Get, func(id string) {
+		if id == "" {
+			if !collapsed {
+				ui.Column().Style(style.Padding(12, 0), style.BorderColor(k.rule), style.NoShrink(true), style.BorderWidth(1, 0, 0, 0)).Children(func() {
+					ui.Text(k.words(locales.RailNothingPlaying())).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+				})
+			}
+			return
+		}
+		cur, _ := s.st.Current()
+		size := liveSize(collapsed)
+		t := cur.Track
+		// While a track plays with another up next, the artwork turns over to
+		// it now and then.
+		flips := func() bool {
+			st := s.play.Get()
+			next, ok := st.UpNext()
+			return ok && st.Playing && next.Track.ID != t.ID && !collapsed && !s.still()
+		}
+		tile := s.buttonBase().Key("live").Style(style.Gap(12), style.Justify(style.Start), style.NoShrink(true), style.Cursor(style.CursorPointer)).Label(locales.RailOpenNowPlaying())
+		tile.OnClick(func() {
+			s.navigate("/now-playing")
+		})
+		tile.Children(func() {
+			ui.Show(flips, func() {
+				next, _ := s.play.Peek().UpNext()
+				s.liveCard(t, next.Track, size)
+			}, func() {
+				s.cover("live-cover", t.Artwork, size, false)
 			})
-		}
-		return
-	}
-	size := liveSize(collapsed)
-	t := cur.Track
-	// While a track plays with another up next, the artwork turns over to
-	// it now and then.
-	next, flips := s.st.UpNext()
-	flips = flips && s.st.Playing && next.Track.ID != t.ID && !collapsed && !s.still(c)
-	switch {
-	case !flips:
-		s.liveSince = time.Time{}
-	case s.liveSince.IsZero():
-		s.liveSince = c.Now()
-	}
-	tile := s.buttonBase(c.Key("live")).Gap(12).Justify(ui.Start).Shrink(0).Label(locales.RailOpenNowPlaying()).Cursor(ui.CursorPointer)
-	if tile.Clicked() {
-		s.navigate("/now-playing")
-	}
-	tile.Children(func() {
-		if !flips {
-			s.cover(c, "live-cover", t.Artwork, size, false)
-		} else {
-			s.liveCard(c, t, next.Track, size)
-		}
-		if !collapsed {
-			ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-				ui.Text(c, t.Title).FontSize(k.bodySize()).SingleLine()
-				ui.Text(c, names(t.Artists)).FontSize(k.smallSize()).TextColor(k.muted).SingleLine()
-			})
-		}
+			if !collapsed {
+				ui.Column().Style(style.Grow(1), style.MinWidth(0)).Children(func() {
+					ui.Text(t.Title).Style(style.FontSize(k.bodySize()), style.SingleLine(true))
+					ui.Text(names(t.Artists)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
+				})
+			}
+		})
 	})
 }
 
@@ -507,39 +555,50 @@ const (
 )
 
 // liveCard is the live tile's artwork, which turns over to what plays
-// next, a tile of the accent, and back, since liveSince.
-func (s *shell) liveCard(c *ui.Context, t, next media.Track, size float32) {
+// next, a tile of the accent, and back, from as it is made.
+func (s *shell) liveCard(t, next media.Track, size float32) {
+	c := ui.Current()
 	k := &s.lk
-	// The card turns half over at the end of each rest, and the next turn
-	// wakes the window.
-	half := liveRest + liveTurn
-	at := c.Now().Sub(s.liveSince)
-	turns := int(at / half)
-	if at%half >= liveRest {
-		turns++
-	} else {
-		c.After(liveRest - at%half)
+	// The card turns half over at the end of each rest, and again each
+	// rest and turn after.
+	turns := ui.NewSignal(0)
+	var cancel func()
+	var tick func()
+	tick = func() {
+		turns.Set(turns.Peek() + 1)
+		cancel = c.After(liveRest+liveTurn, tick)
+	}
+	cancel = c.After(liveRest, tick)
+	ui.OnCleanup(func() {
+		if cancel != nil {
+			cancel()
+		}
+	})
+	angle := ui.AnimateTo(func() float32 { return 180 * float32(turns.Get()) }, ui.Animation{Duration: liveTurn, Ease: ui.EaseInOut})
+	turned := func() float64 {
+		v := math.Mod(float64(angle.Get()), 360)
+		if v > 90 && v < 270 {
+			v -= 180
+		}
+		return v
+	}
+	back := func() bool {
+		v := math.Mod(float64(angle.Get()), 360)
+		return v > 90 && v < 270
 	}
 	// Neither face clips: each rounds its own corners. A clip turning in 3D
 	// is drawn through a mask, which MyGo made anew for frames of each turn
 	// and kept: a hundred megabytes and more while something played (#309).
-	card := ui.Box(c.Key("live-card")).Size(size, size).Shrink(0)
-	// A new run of turns starts from the artwork.
-	angle := card.AnimateWith(s.liveSince, 180*float32(turns), liveTurn, ui.EaseInOut)
-	turned := math.Mod(float64(angle), 360)
-	back := turned > 90 && turned < 270
-	if back {
-		turned -= 180
-	}
-	card.RotateX(float32(turned)).Perspective(600)
+	card := ui.Box().Key("live-card").Style(style.Width(size), style.Height(size), style.NoShrink(true),
+		style.RotateX(func() float32 { return float32(turned()) }), style.Perspective(600))
 	card.Children(func() {
-		if !back {
-			s.liveFace(c, t.Artwork, size)
-			return
-		}
-		ui.Column(c).Fill().Radius(k.radiusSm).Justify(ui.SpaceBetween).Padding(6, 7).Background(k.tile(0)).Children(func() {
-			ui.Text(c, k.words(locales.RailUpNext())).FontSize(11).LineHeight(1).TextColor(k.tileText)
-			ui.Text(c, next.Title).FontSize(12).LineHeight(1.15).MaxLines(3).TextColor(k.tileText)
+		ui.Show(back, func() {
+			ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Radius(k.radiusSm), style.Justify(style.SpaceBetween), style.Padding(6, 7), style.Background(k.tile(0))).Children(func() {
+				ui.Text(k.words(locales.RailUpNext())).Style(style.FontSize(11), style.LineHeight(1), style.TextColor(k.tileText))
+				ui.Text(next.Title).Style(style.FontSize(12), style.LineHeight(1.15), style.MaxLines(3), style.TextColor(k.tileText))
+			})
+		}, func() {
+			s.liveFace(t.Artwork, size)
 		})
 	})
 }
@@ -547,13 +606,16 @@ func (s *shell) liveCard(c *ui.Context, t, next media.Track, size float32) {
 // liveFace is the artwork on the live card's face, as cover shows it but
 // without its clip: the image rounds its own corners, and crops to fill
 // the square.
-func (s *shell) liveFace(c *ui.Context, art []media.Image, size float32) {
+func (s *shell) liveFace(art []media.Image, size float32) {
 	k := &s.lk
-	if b := s.art.get(c, s.artAt(art, size), s.artPixels(size)); b != nil {
-		ui.Image(c, b).Size(size, size).Fit(ui.Cover).Radius(k.radiusSm)
-		return
-	}
-	ui.Box(c).Size(size, size).Radius(k.radiusSm).Background(k.surface3)
+	ui.Box().Style(style.Width(size), style.Height(size), style.Radius(k.radiusSm), style.Background(k.surface3)).Children(func() {
+		ui.Image(func() ui.ImageSource {
+			if b := s.art.get(s.artAt(art, size), s.artPixels(size)); b != nil {
+				return b
+			}
+			return nil
+		}).Fit(ui.Cover).Style(style.Width(size), style.Height(size), style.Radius(k.radiusSm))
+	})
 }
 
 // noticeOf tells an error as a notice.

@@ -109,7 +109,7 @@ func TestProxyPasswordSaysWhere(t *testing.T) {
 		clickRole(t, s, tt, ui.RoleTextField, locales.NetworkPassword())
 		tt.Type("hunter2")
 		tt.Key(0, ui.KeyEnter)
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if toast := locales.NetworkPasswordSaved(where); !tt.HasText(toast) {
 			t.Errorf("phone %v: no toast %q: %q", phone, toast, tt.Texts())

@@ -43,8 +43,8 @@ func TestIdentifyCommand(t *testing.T) {
 		}
 	}
 	click(t, s, tt, "settings")
-	if s.identify.open || s.router.Path() != "/settings/playback" {
-		t.Errorf("the sheet is open: %v, at %s", s.identify.open, s.router.Path())
+	if s.identifyOpen().Peek() || s.router.Path() != "/settings/playback" {
+		t.Errorf("the sheet is open: %v, at %s", s.identifyOpen().Peek(), s.router.Path())
 	}
 }
 
@@ -71,7 +71,7 @@ func TestIdentifySettings(t *testing.T) {
 			t.Errorf("the form lacks %q", want)
 		}
 	}
-	s.identifyDraft(identifyTokenKey).text = " abc-1234 "
+	s.identifyDraft(identifyTokenKey).text.Set(" abc-1234 ")
 	click(t, s, tt, "save key")
 	if got := s.a.IdentifyKeyStatus(); got != (app.IdentifyKeyStatus{Service: app.IdentifyAudD, Hint: "1234"}) {
 		t.Fatalf("kept %+v", got)
@@ -80,7 +80,7 @@ func TestIdentifySettings(t *testing.T) {
 	if !tt.HasText("Your key, ending in 1234, is kept " + secretWhere() + ". Takes send their sound to AudD.") {
 		t.Errorf("no word of the key kept: %q", tt.Texts())
 	}
-	if s.identifyDraft(identifyTokenKey).text != "" {
+	if s.identifyDraft(identifyTokenKey).text.Peek() != "" {
 		t.Error("the token stayed in its field")
 	}
 	click(t, s, tt, "remove")
@@ -88,10 +88,10 @@ func TestIdentifySettings(t *testing.T) {
 		t.Errorf("kept %+v once removed", got)
 	}
 	// ACRCloud's host is checked.
-	s.identifyDraft(identifyServiceAt).text = app.IdentifyACRCloud
-	s.identifyDraft(identifyHostKey).text = "example.com"
-	s.identifyDraft(identifyAccessKey).text = "k"
-	s.identifyDraft(identifySecretKey).text = "secret"
+	s.identifyDraft(identifyServiceAt).text.Set(app.IdentifyACRCloud)
+	s.identifyDraft(identifyHostKey).text.Set("example.com")
+	s.identifyDraft(identifyAccessKey).text.Set("k")
+	s.identifyDraft(identifySecretKey).text.Set("secret")
 	tt.Frame()
 	click(t, s, tt, "save key")
 	if got := s.a.IdentifyKeyStatus(); got.Service != "" {
@@ -128,18 +128,18 @@ func TestIdentifiedTab(t *testing.T) {
 			t.Errorf("the tab lacks %q: %q", want, got)
 		}
 	}
-	s.identify.query = "dragons"
-	tt.Frame()
+	s.identifyQuery().Set("dragons")
+	redraw(s)
 	if tt.HasText("Hello") || !tt.HasText("Warriors") {
 		t.Errorf("searching dragons shows %q", tt.Texts())
 	}
-	s.identify.query = ""
+	s.identifyQuery().Set("")
 	// The card's track, as YouTube Music would find it.
 	hello := testTrack("yt:hello", "Hello", "Adele", "25", media.SourceYouTube)
 	s.loads[identifiedTrackKey(songs[0])] = &loaded[media.Track]{done: true, value: hello}
-	tt.Frame()
+	redraw(s)
 	click(t, s, tt, "Hello")
-	if !s.identify.cardOpen || s.identify.card.ID != "b" {
+	if s.identifyCard().Peek() == "" || s.identify.card.ID != "b" {
 		t.Fatalf("the card is %+v", s.identify)
 	}
 	got = strings.Join(tt.Texts(), " ")
@@ -149,17 +149,18 @@ func TestIdentifiedTab(t *testing.T) {
 		}
 	}
 	click(t, s, tt, "add to queue")
+	s.p.Await()
 	if q := s.p.State().Queue; len(q) != 1 || q[0].Track.ID != "yt:hello" {
 		t.Errorf("the queue holds %+v", q)
 	}
 	click(t, s, tt, "close")
 	click(t, s, tt, "clear identified songs")
-	if !s.identify.clearing {
+	if !s.identifyClearing().Peek() {
 		t.Fatal("Clear didn't ask")
 	}
 	// The question's Clear has the focus.
 	tt.Key(0, ui.KeyEnter)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if n := len(s.a.Identified()); n != 0 {
 		t.Errorf("%d songs left", n)
@@ -171,10 +172,10 @@ func TestIdentifiedTab(t *testing.T) {
 func TestOpenIdentified(t *testing.T) {
 	songs := []app.Identified{{ID: "x1", Song: recognize.Song{Title: "Hello"}, At: time.Now()}}
 	s := newTestShellOf(t, identifiedSongs(songs))
-	if !s.openIdentified(app.IdentifiedPage("x1")) || !s.identify.cardOpen || s.identify.card.Song.Title != "Hello" {
+	if !s.openIdentified(app.IdentifiedPage("x1")) || s.identifyCard().Peek() == "" || s.identify.card.Song.Title != "Hello" {
 		t.Errorf("the card is %+v", s.identify)
 	}
-	if !s.openIdentified(app.IdentifyPage) || !s.identify.open {
+	if !s.openIdentified(app.IdentifyPage) || !s.identifyOpen().Peek() {
 		t.Error("the sheet didn't open")
 	}
 	if s.openIdentified("/identifying") || s.openIdentified("/library") {

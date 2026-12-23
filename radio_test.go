@@ -119,7 +119,7 @@ func TestRadioCommands(t *testing.T) {
 	tt := testerOf(t, s, 1280, 1000)
 	show(s, tt, "/")
 	s.openAddressPage()
-	s.drain()
+	drain(s)
 	if s.router.Path() != radioPagePath {
 		t.Errorf("Open a stream address… opened %s", s.router.Path())
 	}
@@ -165,7 +165,7 @@ func TestRadioIsOnThePhonesMorePage(t *testing.T) {
 	if err := tt.Click(s.lk.words(locales.RadioTitle())); err != nil {
 		t.Fatal(err)
 	}
-	s.drain()
+	drain(s)
 	if s.router.Path() != radioPagePath {
 		t.Fatalf("Radio opened %s", s.router.Path())
 	}
@@ -186,7 +186,7 @@ func TestAStationNotSavedOpensItsPage(t *testing.T) {
 	if err := tt.Click(st.Name); err != nil {
 		t.Fatal(err)
 	}
-	s.drain()
+	drain(s)
 	if s.router.Path() != stationPath(st.ID) {
 		t.Fatalf("the tile opened %s", s.router.Path())
 	}
@@ -262,7 +262,7 @@ func TestDislikingWhatPlaysLeavesAStation(t *testing.T) {
 			}
 		}
 	}
-	s.drain()
+	drain(s)
 	time.Sleep(50 * time.Millisecond)
 	cur, ok := s.p.State().Current()
 	if !ok || cur.Track.ID != station.ID || !s.p.State().Playing {
@@ -312,7 +312,7 @@ func TestRadioIsReachedOnEachDevice(t *testing.T) {
 	if err := tt.Click(s.lk.words(locales.RadioTitle())); err != nil {
 		t.Fatalf("no Radio tile among the mixes: %v", err)
 	}
-	s.drain()
+	drain(s)
 	if s.router.Path() != radioPagePath {
 		t.Errorf("the tile opened %s", s.router.Path())
 	}

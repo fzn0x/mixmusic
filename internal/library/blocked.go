@@ -49,4 +49,5 @@ func (l *Library) indexBlocked() {
 	l.indexing.Lock()
 	defer l.indexing.Unlock()
 	l.blocked.Store(media.NewBlocklist(slices.Clone(l.file.Get().BlockedArtists)))
+	l.Tell()
 }

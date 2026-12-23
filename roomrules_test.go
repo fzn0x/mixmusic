@@ -109,7 +109,7 @@ func TestRoomSongFromTheMenu(t *testing.T) {
 	if err := lt.ChooseMenuItem("Ask to add to the room"); err != nil {
 		t.Fatal(err)
 	}
-	lap.drain()
+	drain(lap)
 	show(desk, dt, roomsPath)
 	untilBoth(t, desk, dt, lap, lt, "the song on the host's page", func() bool {
 		return dt.HasText("Room song · Band") && dt.HasText("From Lap")

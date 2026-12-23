@@ -2,12 +2,17 @@ package main
 
 import (
 	"context"
+	"reflect"
+	"slices"
 	"strconv"
+	"strings"
 	"sync"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/plugins"
 	"github.com/fzn0x/mixmusic/locales"
@@ -46,7 +51,7 @@ func (u pluginUI) Toast(message, tone string) {
 	u.s.update(func() {
 		n := notice(message)
 		n.Error = tone == "error"
-		u.s.notes = append(u.s.notes, n)
+		u.s.tell(n)
 	})
 }
 
@@ -84,9 +89,11 @@ func (u pluginUI) AskPort(ctx context.Context, plugin, name string, port int) (a
 func (u pluginUI) Navigate(path string) { u.s.update(func() { u.s.open(path) }) }
 
 func (u pluginUI) Changed() {
-	if u.s.win != nil {
-		u.s.win.Invalidate()
-	}
+	u.s.update(func() {
+		if v := u.s.pluginVer; v != nil {
+			v.Set(v.Peek() + 1)
+		}
+	})
 }
 
 // usePlugins has the main window show the plugins of its app, until it
@@ -102,8 +109,7 @@ func (s *shell) usePlugins() {
 			v.Unmount()
 		}
 		clear(s.mountedViews)
-		clear(s.pluginInputs)
-		clear(s.seenPluginInputs)
+		clear(s.viewUses)
 	})
 }
 
@@ -136,73 +142,157 @@ func pluginTheme(k *look) plugins.Theme {
 	return t
 }
 
-// showView mounts a view of a plugin the window shows, which the end of
-// the frame unmounts unless it shows still.
-func (s *shell) showView(v *plugins.View) {
-	if !s.mountedViews[v] {
-		v.Mount()
-		s.mountedViews[v] = true
+// pluginSignal is what counts the plugins' changes, made with the first
+// view that follows them.
+func (s *shell) pluginSignal() *ui.Signal[int] {
+	if s.pluginVer == nil {
+		s.pluginVer = ui.NewSignal(0)
 	}
-	s.seenViews[v] = true
+	return s.pluginVer
 }
 
-// sweepViews unmounts the views of plugins the frame no longer showed.
-func (s *shell) sweepViews() {
-	for v := range s.mountedViews {
-		if !s.seenViews[v] {
-			v.Unmount()
-			delete(s.mountedViews, v)
-		}
+// followPlugins has what is being made, in a binding, made again once what
+// told tells of the plugins changes, rather than at each frame that one's
+// canvas draws.
+func (s *shell) followPlugins(told func() string) {
+	ver := s.pluginSignal()
+	ui.NewMemo(func() string { ver.Get(); return told() }).Get()
+}
+
+// mountView mounts a view of a plugin, shown as key, while the page being
+// made shows, and unmounts it as the last of what shows it goes: the
+// router keeps a page made that another took the place of. It counts the
+// times it came to show. The texts of its inputs go with it, unless it is
+// made again at once.
+func (s *shell) mountView(key string, v *plugins.View) *ui.Signal[int] {
+	if s.viewUses == nil {
+		s.viewUses = map[*plugins.View]int{}
 	}
-	clear(s.seenViews)
-	for k := range s.pluginInputs {
-		if !s.seenPluginInputs[k] {
-			delete(s.pluginInputs, k)
+	c, pg, times, on := ui.Current(), s.cur, ui.NewSignal(0), false
+	mount := func() {
+		on = true
+		if s.viewUses[v] == 0 && !s.mountedViews[v] {
+			v.Mount()
+			s.mountedViews[v] = true
 		}
+		s.viewUses[v]++
 	}
-	clear(s.seenPluginInputs)
+	unmount := func() {
+		on = false
+		s.viewUses[v]--
+		c.Post(func() {
+			if s.viewUses[v] <= 0 && s.mountedViews[v] {
+				delete(s.viewUses, v)
+				v.Unmount()
+				delete(s.mountedViews, v)
+				s.dropDrafts(key, nil)
+			}
+		})
+	}
+	shown := func() bool { return pg == nil || s.showsPage(pg) }
+	if ui.Untrack(shown) {
+		mount()
+	}
+	ui.Watch(shown, func(show, _ bool) {
+		switch {
+		case show && !on:
+			mount()
+			times.Set(times.Peek() + 1)
+		case !show && on:
+			unmount()
+		}
+	})
+	ui.OnCleanup(func() {
+		if on {
+			unmount()
+		}
+	})
+	return times
 }
 
 // pluginPage is a page a plugin adds, at path.
-func (s *shell) pluginPage(c *ui.Context, path string) {
-	page := s.plugins.Page(path)
-	if page == nil {
-		s.lost(c, locales.PluginUILost())
-		return
-	}
-	s.pageScroll(c, func() {
-		s.pageHeader(c, page.Title, nil, nil)
-		s.pluginView(c, "plugin-page", page.View)
+func (s *shell) pluginPage(path string) {
+	// The plugin may start after the page shows, and stop.
+	ver, pg := s.pluginSignal(), s.cur
+	view := ui.NewMemo(func() *plugins.View {
+		ver.Get()
+		if page := s.plugins.Page(path); page != nil {
+			return page.View
+		}
+		return nil
+	})
+	ui.DynamicOn(view.Get, func(*plugins.View) {
+		s.inPage(pg, func() {
+			page := s.plugins.Page(path)
+			if page == nil {
+				s.lost(locales.PluginUILost())
+				return
+			}
+			s.pageScroll(func() {
+				s.pageHeader(page.Title, nil, nil)
+				s.pluginView("plugin-page", page.View)
+			})
+		})
 	})
 }
 
-// pluginWidgets are the widgets plugins add to the now playing page.
-func (s *shell) pluginWidgets(c *ui.Context) {
-	for _, w := range s.plugins.Widgets() {
-		ui.Column(c.Key("widget-" + w.ID)).Children(func() {
-			s.sectionTitle(c, w.Title)
-			s.pluginView(c, "widget-"+w.ID, w.View)
+// pluginWidgets are the widgets plugins add to the now playing page, made
+// again as the plugins that add them come and go.
+func (s *shell) pluginWidgets() {
+	ver := s.pluginSignal()
+	widgets := ui.NewMemoFunc(func() []*plugins.Widget { ver.Get(); return s.plugins.Widgets() }, func(a, b []*plugins.Widget) bool {
+		return slices.EqualFunc(a, b, func(x, y *plugins.Widget) bool {
+			return x == y || x.ID == y.ID && x.Title == y.Title && x.View == y.View
 		})
-	}
-}
-
-// pluginView shows a view of a plugin: the elements it set last, in the
-// interface's own styles, which follow the theme.
-func (s *shell) pluginView(c *ui.Context, key string, v *plugins.View) {
-	s.showView(v)
-	nodes := v.Nodes()
-	ui.Column(c).Gap(16).AlignItems(ui.Start).Children(func() {
-		for i, n := range nodes {
-			s.pluginNode(c, key+"-"+count(i), v, n)
+	})
+	ui.Dynamic(func() {
+		for _, w := range widgets.Get() {
+			ui.Column().Key("widget-" + w.ID).Children(func() {
+				s.sectionTitle(w.Title)
+				s.pluginView("widget-"+w.ID, w.View)
+			})
 		}
 	})
 }
 
-func (s *shell) pluginNode(c *ui.Context, key string, v *plugins.View, n plugins.Node) {
+// pluginView shows a view of a plugin: the elements it set last, in the
+// interface's own styles, which follow the theme. It is made again as the
+// elements change.
+func (s *shell) pluginView(key string, v *plugins.View) {
+	shows := s.mountView(key, v)
+	ver := s.pluginSignal()
+	nodes := ui.NewMemoFunc(func() []plugins.Node { ver.Get(); return v.Nodes() }, func(a, b []plugins.Node) bool { return reflect.DeepEqual(a, b) })
+	ui.Column().Style(style.Gap(16), style.Align(style.Start)).Children(func() {
+		ui.Dynamic(func() {
+			shows.Get()
+			was := s.pluginInputs
+			s.pluginInputs = map[string]bool{}
+			for i, n := range nodes.Get() {
+				s.pluginNode(key+"-"+count(i), v, n)
+			}
+			// An input the plugin took away keeps no text for the next in
+			// its place.
+			s.dropDrafts(key, s.pluginInputs)
+			s.pluginInputs = was
+		})
+	})
+}
+
+// dropDrafts forgets the texts of the inputs of the view shown as key, but
+// for those kept.
+func (s *shell) dropDrafts(key string, kept map[string]bool) {
+	for k := range s.pluginDrafts {
+		if strings.HasPrefix(k, key+"-") && !kept[k] {
+			delete(s.pluginDrafts, k)
+		}
+	}
+}
+
+func (s *shell) pluginNode(key string, v *plugins.View, n plugins.Node) {
 	k := &s.lk
 	children := func(nodes []plugins.Node) {
 		for i, child := range nodes {
-			s.pluginNode(c, key+"-"+count(i), v, child)
+			s.pluginNode(key+"-"+count(i), v, child)
 		}
 	}
 	gap := func(fallback float32) float32 {
@@ -213,123 +303,124 @@ func (s *shell) pluginNode(c *ui.Context, key string, v *plugins.View, n plugins
 	}
 	switch n.Kind {
 	case "text":
-		t := ui.Text(c, n.Text).FontSize(k.bodySize()).MaxWidth(720)
+		look := []style.Attr{style.FontSize(k.bodySize()), style.MaxWidth(720)}
 		switch n.Size {
 		case "small":
-			t.FontSize(k.smallSize())
+			look = append(look, style.FontSize(k.smallSize()))
 		case "subtitle":
-			t.FontSize(k.subtitleSize()).FontWeight(k.leadWeight())
+			look = append(look, style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
 		case "title":
-			t.FontSize(k.titleSize()).FontWeight(k.displayWeight()).Font(k.display)
+			look = append(look, style.FontSize(k.titleSize()), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display))
 		}
 		switch n.Tone {
 		case "muted":
-			t.TextColor(k.muted)
+			look = append(look, style.TextColor(k.muted))
 		case "accent":
-			t.TextColor(k.accent)
+			look = append(look, style.TextColor(k.accent))
 		case "danger":
-			t.TextColor(k.danger)
+			look = append(look, style.TextColor(k.danger))
 		}
+		ui.Text(n.Text).Style(look...)
 	case "heading":
-		ui.Column(c).AlignSelf(ui.Stretch).Children(func() { s.sectionTitle(c, n.Text) })
+		ui.Column().Style(style.AlignSelf(style.Stretch)).Children(func() { s.sectionTitle(n.Text) })
 	case "button":
-		if s.button(c, key, n.Text, n.Primary).Clicked() && n.Handler != 0 {
-			v.Click(n.Handler)
-		}
+		s.button(key, n.Text, n.Primary).OnClick(func() {
+			if n.Handler != 0 {
+				v.Click(n.Handler)
+			}
+		})
 	case "link":
-		if s.link(c, key, n.Text) {
+		s.link(key, n.Text, func() {
 			if n.Path != "" {
 				s.open(n.Path)
 			} else if n.Handler != 0 {
 				v.Click(n.Handler)
 			}
-		}
+		})
 	case "tiles":
-		ui.Row(c).Wrap().Gap(10).Children(func() { children(n.Children) })
+		ui.Row().Style(style.Wrap(true), style.Gap(10)).Children(func() { children(n.Children) })
 	case "tile":
-		s.pluginTile(c, key, v, n)
+		s.pluginTile(key, v, n)
 	case "row":
-		ui.Row(c).Wrap().Gap(gap(8)).AlignItems(ui.Center).Children(func() { children(n.Children) })
+		ui.Row().Style(style.Wrap(true), style.Gap(gap(8)), style.Align(style.Center)).Children(func() { children(n.Children) })
 	case "column":
-		ui.Column(c).Gap(gap(12)).Children(func() { children(n.Children) })
+		ui.Column().Style(style.Gap(gap(12))).Children(func() { children(n.Children) })
 	case "canvas":
-		s.pluginCanvas(c, key, v, n)
+		s.pluginCanvas(key, v, n)
 	case "image":
 		size := n.Width
 		if size == 0 {
 			size = 160
 		}
-		frame := ui.Box(c.Key(key)).Size(size, size).Shrink(0).Radius(k.radiusSm).Clip().Background(k.surface3)
-		if n.Round {
-			frame.Radius(size / 2)
-		}
-		if b := s.art.get(c, n.URL, s.artPixels(size)); b != nil {
-			frame.Children(func() { ui.Image(c, b).Size(size, size).Fit(ui.Cover) })
-		}
+		s.cover(key, []media.Image{{URL: n.URL}}, size, n.Round)
 	case "spacer":
-		ui.Box(c).Height(n.Height).Width(1)
+		ui.Box().Style(style.Height(n.Height), style.Width(1))
 	case "toggle":
 		// The plugin holds what it shows: a toggle shows the state the
 		// plugin set last, which its onChange sets again.
-		on := n.On
-		ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-			if s.switchOf(c.Key(key), &on).Label(n.Text).Changed() && n.Handler != 0 {
-				v.Toggle(n.Handler, on)
-			}
-			ui.Text(c, n.Text).FontSize(k.bodySize())
+		on := ui.NewSignal(n.On)
+		ui.Row().Style(style.Gap(12), style.Align(style.Center)).Children(func() {
+			s.switchOf(on, n.Text).Key(key).OnChange(func() {
+				if n.Handler != 0 {
+					v.Toggle(n.Handler, on.Peek())
+				}
+			})
+			ui.Text(n.Text).Style(style.FontSize(k.bodySize()))
 		})
 	case "input":
 		inputKey := key
 		if n.Password {
 			inputKey += ":pw"
 		}
-		draft, ok := s.pluginInputs[inputKey]
+		if s.pluginDrafts == nil {
+			s.pluginDrafts = map[string]*ui.Signal[string]{}
+		}
+		s.pluginInputs[inputKey] = true
+		draft, ok := s.pluginDrafts[inputKey]
 		if !ok {
-			draft = new(string)
-			*draft = n.Value
-			s.pluginInputs[inputKey] = draft
+			draft = ui.NewSignal(n.Value)
+			s.pluginDrafts[inputKey] = draft
 		}
-		s.seenPluginInputs[inputKey] = true
-		in := ui.TextInput(c.Key(inputKey), draft).Placeholder(n.Text).Width(320).Label(n.Text)
+		in := ui.TextInput(draft).Placeholder(n.Text)
 		if n.Password {
-			keyboard(in, fieldCode).Password()
+			keyboard(in, fieldCode).Password(true)
 		}
-		if in.Submitted() {
-			text := *draft
+		in.OnSubmit(func() {
+			text := draft.Peek()
 			if n.Password {
-				*draft = ""
+				draft.Set("")
 			}
 			if n.Handler != 0 {
 				v.Submit(n.Handler, text)
 			}
-		}
+		})
+		in.Key(inputKey).Style(style.Width(320)).Label(n.Text)
 	}
 }
 
 // pluginTile is a tile of a plugin: a block of one of the theme's four
 // colours, with a title, which does what the plugin says when clicked.
-func (s *shell) pluginTile(c *ui.Context, key string, v *plugins.View, n plugins.Node) {
+func (s *shell) pluginTile(key string, v *plugins.View, n plugins.Node) {
 	k := &s.lk
 	tone := 0
 	if len(n.Tone) == 1 && n.Tone[0] >= '1' && n.Tone[0] <= '4' {
 		tone = int(n.Tone[0] - '1')
 	}
-	t := s.buttonBase(c.Key(key)).Size(172, 120).Padding(16).Column().AlignItems(ui.Start).Justify(ui.SpaceBetween).
-		Background(k.tile(tone)).Radius(k.radius).Label(n.Text).Cursor(ui.CursorPointer).Clip()
-	if t.Pressed() {
-		t.Scale(0.97, 0.97)
-	}
-	if t.Clicked() && n.Handler != 0 {
-		v.Click(n.Handler)
-	}
+	t := s.buttonBase().Key(key).Style(style.Width(172), style.Height(120), style.Padding(16), style.Direction(style.Vertical), style.Align(style.Start), style.Justify(style.SpaceBetween), style.Background(k.tile(tone)), style.Radius(k.radius), style.Cursor(style.CursorPointer), style.Overflow(style.Clip),
+		style.Pressed(style.Scale(0.97))).Label(n.Text)
+	t.OnClick(func() {
+		if n.Handler != 0 {
+			v.Click(n.Handler)
+		}
+	})
 	t.Children(func() {
 		if texture, ink := k.fx.texture, k.tileText; texture != "" {
-			ui.Box(c).Absolute().Top(0).Right(0).Bottom(0).Left(0).PassThrough().
+			ui.Box().Style(style.Position(style.Absolute), style.Top(0), style.Right(0), style.Bottom(0), style.Left(0)).PassThrough(true).
 				Draw(func(p *ui.Painter, r ui.Rect) { paintTexture(p, r, texture, ink) })
 		}
-		ui.Text(c, n.Text).FontSize(k.size(1.5)).FontWeight(k.titleWeight()).Font(k.display).TextColor(k.tileText).LineHeight(0.95)
+		ui.Text(n.Text).Style(style.FontSize(k.size(1.5)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.TextColor(k.tileText), style.LineHeight(0.95))
 		if n.Caption != "" {
-			ui.Text(c, n.Caption).FontSize(k.smallSize()).TextColor(k.tileText).MaxLines(2)
+			ui.Text(n.Caption).Style(style.FontSize(k.smallSize()), style.TextColor(k.tileText), style.MaxLines(2))
 		}
 	})
 }
@@ -338,13 +429,20 @@ func (s *shell) pluginTile(c *ui.Context, key string, v *plugins.View, n plugins
 // plugin drew last, and asks for another at every frame while it
 // animates, unless the computer asks for less motion, or else when its
 // size changes. On battery it asks for 15 a second at most.
-func (s *shell) pluginCanvas(c *ui.Context, key string, v *plugins.View, n plugins.Node) {
+func (s *shell) pluginCanvas(key string, v *plugins.View, n plugins.Node) {
+	c := ui.Current()
 	cv := v.Canvas(n.Canvas)
-	box := ui.Box(c.Key(key)).Height(n.Height).FillWidth().Label(locales.PluginUIDrawing())
+	box := ui.Box().Key(key).Style(style.Height(n.Height), style.Width(style.Fill)).Label(locales.PluginUIDrawing())
 	if n.Width > 0 {
-		box.MaxWidth(n.Width)
+		box.Style(style.MaxWidth(n.Width))
 	}
 	animate := n.Animate && !c.Preferences().ReduceMotion
+	// A frame the plugin drew paints again.
+	ver := s.pluginSignal()
+	ui.Effect(func() {
+		ver.Get()
+		box.Repaint()
+	})
 	box.Draw(func(p *ui.Painter, r ui.Rect) {
 		if cv == nil {
 			return

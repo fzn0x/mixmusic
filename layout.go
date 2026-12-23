@@ -10,6 +10,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -173,13 +174,17 @@ func (k *look) sentence(s string) string {
 // labelWeight sets the weight of the labels of buttons and chips: the
 // face's regular one in the light style, as before, and heavier in the
 // others, as Material's labels are.
-func (k *look) labelWeight(t ui.Element) {
+func (k *look) labelWeight(t ui.Element) { t.Style(k.labelAttr()) }
+
+// labelAttr is labelWeight's weight, as an attribute.
+func (k *look) labelAttr() style.Attr {
 	switch k.headings {
 	case headingsRegular:
-		t.FontWeight(500)
+		return style.FontWeight(500)
 	case headingsBold:
-		t.FontWeight(600)
+		return style.FontWeight(600)
 	}
+	return style.Attr{}
 }
 
 // displayWeight is the weight of the largest words, as the pages' titles;

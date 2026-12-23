@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -135,9 +136,7 @@ func (s *shell) outputMenu(m *ui.Menu) {
 		if o.Detail != "" {
 			item.Subtitle(o.Detail)
 		}
-		if item.Chosen() {
-			s.chooseOutput(o.Device)
-		}
+		item.OnClick(func() { s.chooseOutput(o.Device) })
 	}
 	s.asioPanelMenu(m)
 	switch {
@@ -180,28 +179,36 @@ func outputButtonLabel(d settings.OutputDevice, fallback bool) string {
 // the player bar, with its gap.
 const roomOutput = 36
 
-// outputRoom is the device button's room in the player bar, as the frame
-// before left it: the room its side has to spare with every other button
-// at its full size, which a box that grows into it measures, as the first
-// of the side.
-func (s *shell) outputRoom(c *ui.Context) *outputSlot {
-	room := ui.Box(c.Key("output-room")).Grow(1).Basis(0).MinWidth(0).MarginEnd(-4)
-	slot := ui.Local(room, "slot", func() outputSlot { return outputSlot{} })
-	slot.free = room.Bounds().W
-	// In the frame a timer ends, the room measured still leaves out what
-	// its button took beyond the moon's: given back before any button asks
-	// for room, the moon and the buttons the timer pushed out show again
-	// in this frame (sleeptimer.go).
-	timer := slot.timer
-	slot.timer = 0
-	if _, on := s.st.SleepLeft(time.Now()); !on && timer > 0 {
-		slot.free += max(timer+4-roomSleep, 0)
-	}
+// outputRoom is the device button's room in the player bar: the room its
+// side has to spare with every other button at its full size, which a box
+// that grows into it measures, as the first of the side. The room follows
+// the box as it lays out: ver counts the times it changed, for the buttons
+// that give way to each other to follow (outputButton).
+func (s *shell) outputRoom() *outputSlot {
+	room := ui.Box().Key("output-room").Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.MarginEnd(-4))
+	slot := &outputSlot{ver: ui.NewSignal(0)}
+	size := room.Size()
+	ui.Watch(func() float32 { return size.Get().Width }, func(w, _ float32) {
+		slot.free = w
+		// In the layout a timer ends, the room measured still leaves out what
+		// its button took beyond the moon's: given back before any button asks
+		// for room, the moon and the buttons the timer pushed out show again
+		// (sleeptimer.go).
+		timer := slot.timer
+		slot.timer = 0
+		if _, on := s.st.SleepLeft(time.Now()); !on && timer > 0 {
+			slot.free += max(timer+4-roomSleep, 0)
+		}
+		slot.ver.Set(slot.ver.Peek() + 1)
+	})
 	return slot
 }
 
 // outputSlot is the device button's room, and whether it showed.
 type outputSlot struct {
+	// ver counts the changes of the room, which the buttons that share it
+	// read in their bindings.
+	ver   *ui.Signal[int]
 	free  float32
 	shown bool
 	// moon tells that the sleep timer's button showed with no timer: it
@@ -259,21 +266,28 @@ func (s *shell) deviceChoice() bool {
 // looks for the devices again, for the next time it opens. It's in the
 // accent while a device is chosen. Its slot is there without it, so that
 // the controls after it keep what they hold as it comes and goes.
-func (s *shell) outputButton(c *ui.Context, room *outputSlot) {
-	choice := s.outputChoice()
-	room.shown = choice && room.fits()
-	slot := ui.Row(c.Key("output-slot")).Shrink(0)
-	if !room.shown {
-		// Without the gap before it.
-		slot.MarginEnd(-4)
-		return
-	}
-	slot.Children(func() {
-		b := s.iconButton(c, "output", "speaker", s.outputLabel(), s.set.OutputDevice.ID != "", 18)
-		b.Menu(s.outputMenu)
-		if b.Clicked() {
-			s.refetch(outputDevicesKey)
+func (s *shell) outputButton(room *outputSlot) {
+	shown := ui.NewMemo(func() bool {
+		room.ver.Get()
+		s.prefs.Get()
+		choice := s.outputChoice()
+		room.shown = choice && room.fits()
+		return room.shown
+	})
+	// Without the button, no gap before it.
+	slot := ui.Row().Key("output-slot").Style(style.NoShrink(true), style.MarginEnd(func() float32 {
+		if shown.Get() {
+			return 0
 		}
+		return -4
+	}))
+	slot.Children(func() {
+		ui.Show(shown, func() {
+			b := s.iconButtonLive("output", is("speaker"), func() string { s.prefs.Get(); return s.outputLabel() },
+				func() bool { return s.prefs.Get().OutputDevice.ID != "" }, 18)
+			b.Menu(s.outputMenu)
+			asksAsMenuOpens(b, func() { s.refetch(outputDevicesKey) })
+		})
 	})
 }
 
@@ -293,7 +307,7 @@ func (s *shell) followOutput() func() {
 	return s.a.OnOutputDevice(func(note string) {
 		s.update(func() {
 			s.refetch(outputDevicesKey)
-			s.notes = append(s.notes, player.Notice{Message: note})
+			s.tell(player.Notice{Message: note})
 		})
 	})
 }

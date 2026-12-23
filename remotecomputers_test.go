@@ -22,7 +22,7 @@ func untilShown(t *testing.T, s *shell, tt *ui.Tester, text string) {
 		if time.Now().After(deadline) {
 			t.Fatalf("no %q: %q", text, tt.Texts())
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 }
@@ -42,8 +42,8 @@ func TestPhoneRemoteComputers(t *testing.T) {
 	tt := testerOf(t, s, 390, 844)
 	show(s, tt, morePath)
 	tapOn(t, s, tt, s.lk.words(locales.RemoteTitle()))
-	if s.router.Path() != remoteComputersPath || s.phone.tab != 3 {
-		t.Fatalf("More's remote control went to %q, tab %d", s.router.Path(), s.phone.tab)
+	if s.router.Path() != remoteComputersPath || s.phone.tab.Peek() != 3 {
+		t.Fatalf("More's remote control went to %q, tab %d", s.router.Path(), s.phone.tab.Peek())
 	}
 	found, err := n.Browse(context.Background())
 	if err != nil || len(found) < 1 {
@@ -80,8 +80,8 @@ func TestPhoneRemoteByAddress(t *testing.T) {
 	// As typed in the box, then added with its button.
 	add := func(addr string) {
 		t.Helper()
-		s.remote.add.addr = addr
-		tt.Frame()
+		s.remoteAddrText().Set(addr)
+		redraw(s)
 		if err := tt.Click(locales.RemotePhoneAdd()); err != nil {
 			t.Fatal(err)
 		}
@@ -94,7 +94,7 @@ func TestPhoneRemoteByAddress(t *testing.T) {
 		if time.Now().After(deadline) {
 			t.Fatalf("adding %s stayed on %q: %q", found[0].Addr, s.router.Path(), tt.Texts())
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 	if want := remotePath(found[0].ID); s.router.Path() != want {
@@ -157,7 +157,7 @@ func TestPhoneRemoteComputersLookAgain(t *testing.T) {
 			t.Fatalf("the page looked %d times more, and shows %q", d.count()-start, tt.Texts())
 		}
 		time.Sleep(every / 2)
-		s.drain()
+		drain(s)
 		tt.Advance(every)
 	}
 }

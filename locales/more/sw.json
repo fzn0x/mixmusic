@@ -4758,7 +4758,7 @@
   "wavyProgressDescription": "Sehemu iliyochezwa ya upau wa kusogeza ni wimbi tulivu linalosonga muziki ukicheza na kutulia bapa ukisitishwa. Hutulia wakati mfumo wako unaomba mwendo mdogo.",
   "wavyProgressTitle": "Upau wa maendeleo wenye mawimbi",
   "webViewMissing": "{feature, select, signIn {Kuingia kwenye YouTube Music} spotifySignIn {Kuingia kwenye Spotify} spotify {Kucheza Spotify ndani ya MixMusic} videos {Kuonyesha video za muziki} other {Hiki}} kunahitaji webview ya mfumo, ambayo kompyuta hii haina",
-  "webViewMissingLinux": "{feature, select, signIn {Kuingia kwenye YouTube Music} spotifySignIn {Kuingia kwenye Spotify} spotify {Kucheza Spotify ndani ya MixMusic} videos {Kuonyesha video za muziki} other {Hiki}} kunahitaji WebKitGTK, ambayo kompyuta hii haina: sakinisha libwebkit2gtk-4.1-0 kwenye Debian na Ubuntu, webkit2gtk4.1 kwenye Fedora",
+  "webViewMissingLinux": "{feature, select, signIn {Kuingia kwenye YouTube Music} spotifySignIn {Kuingia kwenye Spotify} spotify {Kucheza Spotify ndani ya MixMusic} videos {Kuonyesha video za muziki} other {Hiki}} kunahitaji WebKitGTK, ambayo kompyuta hii haina: sakinisha libwebkitgtk-6.0-4 kwenye Debian na Ubuntu, webkitgtk6.0 kwenye Fedora",
   "webViewMissingWindows": "{feature, select, signIn {Kuingia kwenye YouTube Music} spotifySignIn {Kuingia kwenye Spotify} spotify {Kucheza Spotify ndani ya MixMusic} videos {Kuonyesha video za muziki} other {Hiki}} kunahitaji WebView2 Runtime ya Microsoft, ambayo kompyuta hii haina: ipate kutoka https://go.microsoft.com/fwlink/p/?LinkId=2124703",
   "welcomeChange": "Unaweza kubadilisha hili wakati wowote katika Mipangilio › Akaunti.",
   "welcomeContinue": "Endelea",

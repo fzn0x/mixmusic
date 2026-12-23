@@ -12,24 +12,21 @@ func init() { addSettings(colorTypeRows, 75, (*shell).longTitlesRow) }
 // longTitlesRow picks how hovering a truncated song title or artist reveals its
 // full text, in Settings › Appearance › Colour and type. Phones have no hover,
 // so they leave the row out.
-func (s *shell) longTitlesRow(c *ui.Context) {
+func (s *shell) longTitlesRow() {
 	if onPhone {
 		return
 	}
-	chosen := 1
+	first := 1
 	switch s.longTitlesMode() {
 	case settings.LongTitlesScroll:
-		chosen = 0
+		first = 0
 	case settings.LongTitlesOff:
-		chosen = 2
+		first = 2
 	}
-	s.row(c, locales.AppearanceLongTitles(), locales.AppearanceLongTitlesDescription(), func() {
-		if s.segmented(c, "long-titles", locales.AppearanceLongTitles(), &chosen,
-			locales.AppearanceLongTitlesScroll(),
-			locales.AppearanceLongTitlesTooltip(),
-			locales.AppearanceLongTitlesOff(),
-		) {
-			switch chosen {
+	chosen := ui.NewSignal(first)
+	s.row(locales.AppearanceLongTitles(), locales.AppearanceLongTitlesDescription(), func() {
+		s.segmented("long-titles", locales.AppearanceLongTitles(), chosen, func() {
+			switch chosen.Peek() {
 			case 0:
 				s.set.LongTitles = settings.LongTitlesScroll
 			case 2:
@@ -38,6 +35,10 @@ func (s *shell) longTitlesRow(c *ui.Context) {
 				s.set.LongTitles = settings.LongTitlesTooltip
 			}
 			s.save()
-		}
+		},
+			locales.AppearanceLongTitlesScroll(),
+			locales.AppearanceLongTitlesTooltip(),
+			locales.AppearanceLongTitlesOff(),
+		)
 	}, "marquee", "scroll", "tooltip", "truncated", "hover", "queue", "overflow")
 }

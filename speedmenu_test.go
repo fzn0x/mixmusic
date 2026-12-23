@@ -117,8 +117,8 @@ func TestSpeedMenuSlider(t *testing.T) {
 		x        float32
 		from, to float64
 	}{{r.X + r.W - 1, 3, 3}, {r.X + 1, 0.2, 0.2}, {r.X + 0.4*r.W, 1.2, 1.45}} {
-		tt.ClickAt(c.x, r.Y+r.H/2)
-		s.drain()
+		tt.ClickAt(pt(c.x, r.Y+r.H/2))
+		drain(s)
 		tt.Frame()
 		got = s.svc.Preferences.Get().SongSpeed
 		if got < c.from || got > c.to || settings.CleanSpeed(got) != got {
@@ -141,9 +141,9 @@ func TestSpeedMenuSlider(t *testing.T) {
 		t.Fatalf("the button isn't %q: %q", label, tt.Texts())
 	}
 	tips := func() int {
-		tt.Move(0, 0)
+		tt.MoveTo(pt(0, 0))
 		tt.Frame()
-		tt.Move(b.X+b.W/2, b.Y+b.H/2)
+		tt.MoveTo(pt(b.X+b.W/2, b.Y+b.H/2))
 		tt.Advance(time.Second)
 		tt.Frame()
 		return textCount(tt, label)
@@ -182,8 +182,8 @@ func TestSpeedMenuStaysPut(t *testing.T) {
 	}
 	var button ui.Rect
 	for _, x := range []float32{r.X + r.W - 1, r.X + 1, r.X + 0.45*r.W, r.X + 0.2*r.W} {
-		tt.ClickAt(x, r.Y+r.H/2)
-		s.drain()
+		tt.ClickAt(pt(x, r.Y+r.H/2))
+		drain(s)
 		tt.Frame()
 		tt.Advance(200 * time.Millisecond)
 		speed := s.svc.Preferences.Get().SongSpeed
@@ -284,24 +284,24 @@ func TestSpeedButtonOnSpotify(t *testing.T) {
 	if !ok {
 		t.Fatalf("the speed button isn't dimmed: %q", tt.Texts())
 	}
-	tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
-	s.drain()
+	tt.ClickAt(pt(r.X+r.W/2, r.Y+r.H/2))
+	drain(s)
 	tt.Frame()
 	if showsExactly(tt, "speed of songs") || showsExactly(tt, "0.75×") {
 		t.Errorf("the dimmed button opened its menu: %q", tt.Texts())
 	}
 	// The click hid the tip until the pointer leaves: it comes back.
-	tt.Move(0, 0)
+	tt.MoveTo(pt(0, 0))
 	tt.Frame()
 	before := textCount(tt, label)
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
+	tt.MoveTo(pt(r.X+r.W/2, r.Y+r.H/2))
 	tt.Advance(time.Second)
 	tt.Frame()
 	if got := textCount(tt, label); got != before+1 {
 		t.Errorf("hovering the dimmed button shows %d of %q, not its tip too: %q", got, label, tt.Texts())
 	}
 
-	mini := ui.NewTester(s.miniView, 420, 132)
+	mini := newTester(t, s, s.miniView, 420, 132)
 	mini.Frame()
 	if err := mini.RightClick(testTracks[1].Title); err != nil {
 		t.Fatal(err)
@@ -361,7 +361,7 @@ func TestMiniSpeedMenu(t *testing.T) {
 	s := newTestShell(t)
 	s.p.PlayTracks([]media.Track{testShow.Episodes[0], testTracks[0]}, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing })
-	tt := ui.NewTester(s.miniView, 420, 132)
+	tt := newTester(t, s, s.miniView, 420, 132)
 	tt.Frame()
 	choose := func(path ...string) {
 		t.Helper()
@@ -371,7 +371,7 @@ func TestMiniSpeedMenu(t *testing.T) {
 		if err := tt.ChooseMenuItem(path...); err != nil {
 			t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 	choose("Speed of podcasts", "1.25×")
@@ -379,7 +379,7 @@ func TestMiniSpeedMenu(t *testing.T) {
 		t.Errorf("with an episode, podcasts play at %v and songs at %v", got.PodcastSpeed, got.SongSpeed)
 	}
 	s.setSpeed(1.35)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	choose("Speed of podcasts", "1.35×")
 	choose("Speed of podcasts", "2×")

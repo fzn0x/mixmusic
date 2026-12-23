@@ -24,14 +24,14 @@ func dragHomeGrip(t *testing.T, s *shell, tt *ui.Tester, from, onto string) {
 	x := a.X + 22
 	y0 := a.Y + a.H/2
 	y1 := b.Y + b.H/2
-	tt.FingerDown(x, y0)
+	tt.FingerDown(pt(x, y0))
 	for step := float32(1); step <= 8; step++ {
-		tt.FingerMove(x, y0+(y1-y0)*step/8)
+		tt.FingerMove(pt(x, y0+(y1-y0)*step/8))
 		tt.Advance(16 * time.Millisecond)
 	}
-	tt.FingerUp(x, y1)
+	tt.FingerUp(pt(x, y1))
 	settle(tt)
-	s.drain()
+	drain(s)
 	tt.Frame()
 }
 
@@ -55,33 +55,33 @@ func TestPhoneEditHomeScrollsOverCardsAndDragsByGrip(t *testing.T) {
 		t.Fatalf("Shelf 3 doesn't show: %q", tt.Texts())
 	}
 	fingerSwipe(tt, row.X+row.W/2, row.Y+row.H/2, row.X+row.W/2, row.Y+row.H/2-260)
-	s.drain()
+	drain(s)
 	tt.Frame()
-	if s.here.scroll.Y <= 100 {
-		t.Fatalf("swiping the middle of a card scrolled to %v, want > 100", s.here.scroll.Y)
+	if s.pageScrolled().Y() <= 100 {
+		t.Fatalf("swiping the middle of a card scrolled to %v, want > 100", s.pageScrolled().Y())
 	}
 	if got := homeKept(t, s); len(got) != 0 {
 		t.Fatalf("swiping the middle of a card reordered shelves: %v", keysOf(got))
 	}
 
 	// Swipe back down from the right side of a visible card (clear of Hide).
-	beforeY := s.here.scroll.Y
+	beforeY := s.pageScrolled().Y()
 	row, ok = tt.Find("Shelf 10, YouTube Music")
 	if !ok {
 		t.Fatalf("Shelf 10 doesn't show after scrolling to %v: %q", beforeY, tt.Texts())
 	}
 	fingerSwipe(tt, row.X+row.W*0.65, row.Y+row.H/2, row.X+row.W*0.65, row.Y+row.H/2+220)
-	s.drain()
+	drain(s)
 	tt.Frame()
-	if s.here.scroll.Y >= beforeY-60 {
-		t.Fatalf("swiping the right side of a card scrolled from %v to %v", beforeY, s.here.scroll.Y)
+	if s.pageScrolled().Y() >= beforeY-60 {
+		t.Fatalf("swiping the right side of a card scrolled from %v to %v", beforeY, s.pageScrolled().Y())
 	}
 	if got := homeKept(t, s); len(got) != 0 {
 		t.Fatalf("swiping the right side of a card reordered shelves: %v", keysOf(got))
 	}
 
 	// Return to the top and drag by the leading grip handle.
-	s.here.scroll.Y = 0
+	s.pageScrolled().ScrollTo(0, 0)
 	tt.Frame()
 	tt.Advance(time.Second)
 	dragHomeGrip(t, s, tt, "Shelf 2", "Shelf 0")
@@ -99,7 +99,7 @@ func TestPhoneEditHomeScrollsOverCardsAndDragsByGrip(t *testing.T) {
 func TestPhoneEditHomeHeaderSpacingAndPin(t *testing.T) {
 	wasPhone, wasBar := onPhone, systemBarNames
 	onPhone = true
-	systemBarNames = func(*shell, *ui.Context) bool { return true }
+	systemBarNames = func(*shell) bool { return true }
 	t.Cleanup(func() { onPhone, systemBarNames = wasPhone, wasBar })
 	s := newTestShell(t)
 	tt := testerOf(t, s, 390, 844)
@@ -120,21 +120,25 @@ func TestPhoneEditHomeHeaderSpacingAndPin(t *testing.T) {
 		t.Fatalf("Shelf 3 doesn't show: %q", tt.Texts())
 	}
 	fingerSwipe(tt, row.X+row.W/2, row.Y+row.H/2, row.X+row.W/2, row.Y+row.H/2-300)
-	s.drain()
+	drain(s)
 	tt.Frame()
-	if s.here.scroll.Y <= 150 {
-		t.Fatalf("scrolled to %v, want > 150", s.here.scroll.Y)
+	if s.pageScrolled().Y() <= 150 {
+		t.Fatalf("scrolled to %v, want > 150", s.pageScrolled().Y())
+	}
+	// A tap while the page still glides only stops it.
+	for y := float32(-1); y != s.pageScrolled().Y(); tt.Advance(100 * time.Millisecond) {
+		y = s.pageScrolled().Y()
 	}
 	pinned, ok := tt.Find(locales.HomeEditDone())
 	if !ok || pinned.Y < pinPad-1 || pinned.Y > pinPad+1 {
 		t.Errorf("scrolled, Done is at %v (ok=%v), want y near %d", pinned, ok, pinPad)
 	}
 	tapOn(t, s, tt, locales.HomeEditDone())
-	if s.home.editing {
+	if s.homeEditing().Peek() {
 		t.Error("tapping pinned Done left Edit home open")
 	}
-	if s.here.scroll.Y != 0 {
-		t.Errorf("exiting Edit home left scroll.Y=%v, want 0", s.here.scroll.Y)
+	if s.pageScrolled().Y() != 0 {
+		t.Errorf("exiting Edit home left scroll.Y=%v, want 0", s.pageScrolled().Y())
 	}
 }
 
@@ -143,12 +147,12 @@ func TestPhoneEditHomeHeaderSpacingAndPin(t *testing.T) {
 func TestPhoneEditTabsScrollsAndPins(t *testing.T) {
 	wasPhone, wasBar := onPhone, systemBarNames
 	onPhone = true
-	systemBarNames = func(*shell, *ui.Context) bool { return true }
+	systemBarNames = func(*shell) bool { return true }
 	t.Cleanup(func() { onPhone, systemBarNames = wasPhone, wasBar })
 	s := libraryShell(t)
 	tt := testerOf(t, s, 390, 520)
 	s.toTab("/library")
-	s.drain()
+	drain(s)
 	tt.Frame()
 	settle(tt)
 	openEditTabs(t, s, tt)
@@ -167,34 +171,34 @@ func TestPhoneEditTabsScrollsAndPins(t *testing.T) {
 	if !ok || !ok2 {
 		t.Fatalf("Edit tabs missing Mixes or Liked: %q", tt.Texts())
 	}
-	tt.FingerDown(a.X+a.W/2, a.Y+a.H/2)
+	tt.FingerDown(pt(a.X+a.W/2, a.Y+a.H/2))
 	for step := float32(1); step <= 8; step++ {
-		tt.FingerMove(a.X+a.W/2, a.Y+a.H/2+(b.Y-a.Y)*step/8)
+		tt.FingerMove(pt(a.X+a.W/2, a.Y+a.H/2+(b.Y-a.Y)*step/8))
 		tt.Advance(16 * time.Millisecond)
 	}
-	tt.FingerUp(a.X+a.W/2, b.Y+b.H/2)
+	tt.FingerUp(pt(a.X+a.W/2, b.Y+b.H/2))
 	settle(tt)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got := tabsKept(s); len(got) != 0 {
 		t.Fatalf("touch-dragging the middle of Mixes reordered tabs: %v", got)
 	}
 
 	// Return to the top, then drag from the leading grip handle to reorder.
-	s.here.scroll.Y = 0
+	s.pageScrolled().ScrollTo(0, 0)
 	tt.Frame()
 	tt.Advance(time.Second)
 	a, _ = tt.Find("Mixes")
 	b, _ = tt.Find("Liked")
 	x := a.X + 22
-	tt.FingerDown(x, a.Y+a.H/2)
+	tt.FingerDown(pt(x, a.Y+a.H/2))
 	for step := float32(1); step <= 8; step++ {
-		tt.FingerMove(x, a.Y+a.H/2+(b.Y-a.Y)*step/8)
+		tt.FingerMove(pt(x, a.Y+a.H/2+(b.Y-a.Y)*step/8))
 		tt.Advance(16 * time.Millisecond)
 	}
-	tt.FingerUp(x, b.Y+b.H/2)
+	tt.FingerUp(pt(x, b.Y+b.H/2))
 	settle(tt)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got := tabsKept(s); len(got) < 2 || !slices.Equal(got[:2], []string{"mixes", "liked"}) {
 		t.Errorf("grip drag kept %q, want mixes then liked first", got)
@@ -206,21 +210,21 @@ func TestPhoneEditTabsScrollsAndPins(t *testing.T) {
 		t.Fatalf("Artists doesn't show: %q", tt.Texts())
 	}
 	fingerSwipe(tt, row.X+row.W/2, row.Y+row.H/2, row.X+row.W/2, row.Y+row.H/2-260)
-	s.drain()
+	drain(s)
 	tt.Frame()
-	if s.here.scroll.Y <= 40 {
-		t.Fatalf("swiping Artists scrolled to %v, want > 40", s.here.scroll.Y)
+	if s.pageScrolled().Y() <= 40 {
+		t.Fatalf("swiping Artists scrolled to %v, want > 40", s.pageScrolled().Y())
 	}
 	pinned, ok := tt.Find(locales.HomeEditDone())
 	if !ok || pinned.Y < pinPad-1 || pinned.Y > pinPad+1 {
 		t.Errorf("scrolled, Done is at %v (ok=%v), want y near %d", pinned, ok, pinPad)
 	}
 	tapOn(t, s, tt, locales.HomeEditDone())
-	if s.tabs.editing {
+	if s.tabsEditing().Peek() {
 		t.Error("tapping pinned Done left Edit tabs open")
 	}
-	if s.here.scroll.Y != 0 {
-		t.Errorf("exiting Edit tabs left scroll.Y=%v, want 0", s.here.scroll.Y)
+	if s.pageScrolled().Y() != 0 {
+		t.Errorf("exiting Edit tabs left scroll.Y=%v, want 0", s.pageScrolled().Y())
 	}
 }
 
@@ -231,7 +235,7 @@ func TestPhoneEditTabsScrollsAndPins(t *testing.T) {
 func TestPhoneEditRowAlignmentAndEnterScroll(t *testing.T) {
 	wasPhone, wasBar := onPhone, systemBarNames
 	onPhone = true
-	systemBarNames = func(*shell, *ui.Context) bool { return true }
+	systemBarNames = func(*shell) bool { return true }
 	t.Cleanup(func() { onPhone, systemBarNames = wasPhone, wasBar })
 
 	// Edit home: entering from a small scroll offset resets to 0, and the
@@ -240,10 +244,10 @@ func TestPhoneEditRowAlignmentAndEnterScroll(t *testing.T) {
 	tt := testerOf(t, s, 390, 844)
 	s.loads["home:youtube"] = &loaded[[]media.Shelf]{done: true, value: shelves(16, 2)}
 	show(s, tt, "/")
-	s.pageScrolled().Y = 30
+	s.pageScrolled().ScrollTo(0, 30)
 	tt.Frame()
 	openHomeEdit(t, s, tt, "Shelf 0", "Shelf 1")
-	if got := s.pageScrolled().Y; got != 0 {
+	if got := s.pageScrolled().Y(); got != 0 {
 		t.Errorf("entering Edit home kept scroll.Y=%v, want 0", got)
 	}
 	if done, ok := tt.Find(locales.HomeEditDone()); !ok || done.Y < 16 {
@@ -261,7 +265,7 @@ func TestPhoneEditRowAlignmentAndEnterScroll(t *testing.T) {
 	// Settings > Appearance on a tablet (onPhone=true, width>=600): fixed
 	// rows (arrangeFixedRow) must align with draggable rows (arrangeRow).
 	s2, tt2 := arrangedShell(t, settings.LayoutTiles, 1024, nil)
-	tt2.SetSize(1024, 768)
+	tt2.Resize(1024, 768)
 	openArrangeEditor(t, s2, tt2)
 	fixedBarTitle, ok := tt2.Find(locales.PlayerLike())
 	dragBarTitle, ok2 := tt2.Find(locales.EpisodeLyrics())

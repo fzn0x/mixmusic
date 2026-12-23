@@ -73,25 +73,25 @@ func (s *shell) roomItems(m *ui.Menu) {
 		if n := len(hosted.Guests); n > 0 {
 			label += " · " + listening(n)
 		}
-		if m.Item(label).Chosen() {
+		m.Item(label).OnClick(func() {
 			s.navigate(roomsPath)
-		}
+		})
 	case in:
-		if m.Item(locales.RoomPageInRoom(guest.Host)).Chosen() {
+		m.Item(locales.RoomPageInRoom(guest.Host)).OnClick(func() {
 			s.navigate(roomsPath)
-		}
+		})
 	default:
-		if m.Item(locales.RoomSettingsStartRoom()).Disabled(s.rooms.starting).Chosen() {
+		m.Item(locales.RoomSettingsStartRoom()).Disabled(s.rooms.starting).OnClick(func() {
 			s.startRoom()
-		}
+		})
 	}
 	for _, f := range rs.Found() {
 		if in && f.ID == guest.ID {
 			continue
 		}
-		if m.Item(locales.RoomPageNameRoom(f.Name)).Disabled(hosts || in).Chosen() {
+		m.Item(locales.RoomPageNameRoom(f.Name)).Disabled(hosts || in).OnClick(func() {
 			s.navigate(roomPath(f.ID))
-		}
+		})
 	}
 }
 
@@ -104,12 +104,14 @@ func listening(n int) string {
 // and shows its page.
 func (s *shell) startRoom() {
 	s.rooms.starting = true
+	s.roomsChanged()
 	go func() {
 		err := s.a.Rooms().Start()
 		s.update(func() {
 			s.rooms.starting = false
+			s.roomsChanged()
 			if err != nil {
-				s.notes = append(s.notes, roomNotice(err))
+				s.tell(roomNotice(err))
 				return
 			}
 			// Listening, MixMusic may have been let in or kept out, by
@@ -127,21 +129,27 @@ func (s *shell) newRoomCode() {
 		err := s.a.Rooms().NewCode()
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, roomNotice(err))
+				s.tell(roomNotice(err))
 				return
 			}
-			s.notes = append(s.notes, notice(locales.RoomMenuNewCode()))
+			s.tell(notice(locales.RoomMenuNewCode()))
 		})
 	}()
 }
 
-// followRooms redraws the window as rooms change, and tells what they
-// say, as a guest that joined.
+// followRooms tells the window's parts that follow the rooms that they
+// changed (roomsChanged), and tells what they say, as a guest that joined.
 func (s *shell) followRooms() func() {
 	return s.a.OnRooms(func(note string) {
 		s.update(func() {
+			s.roomsChanged()
+			// The player bar has the cast button while a room is found.
+			if now := s.roomsShown(); now != s.roomsWere {
+				s.roomsWere = now
+				s.touch()
+			}
 			if note != "" {
-				s.notes = append(s.notes, notice(note))
+				s.tell(notice(note))
 			}
 		})
 	})

@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -29,43 +30,47 @@ func aboutDescriptionWords(dataDir string, gpl bool) string {
 }
 
 // mixmusicSettings tell of this copy of MixMusic, and of a newer one.
-func (s *shell) mixmusicSettings(c *ui.Context) {
+func (s *shell) mixmusicSettings() {
 	k := &s.lk
 	info := s.svc.System.Info()
 	u := s.svc.System.Updates()
-	s.group(c, "MixMusic", func() {
+	s.group("MixMusic", func() {
 		version := "MixMusic " + info.Version + " · " + info.Platform + " " + info.Arch
 		if build, ok := buildName(u.Kind); ok {
 			version += " · " + build
 		}
-		s.row(c, locales.AboutVersion(), version, func() {})
-		s.releaseRow(c, u)
+		s.row(locales.AboutVersion(), version, func() {})
+		s.releaseRow(u)
 		// Its links go under it, as they are many.
 		about := aboutDescriptionWords(info.DataDir, info.GPL)
-		s.found(c, "MixMusic", about+" source code, contribute, report a problem, a bug, open logs folder, save the log", func() {
-			ui.Column(c).Gap(4).Padding(14, 0).Children(func() {
-				ui.Text(c, "MixMusic").FontSize(k.bodySize())
-				ui.Text(c, about).FontSize(k.smallSize()).TextColor(k.muted)
-				ui.Row(c).Gap(8).Wrap().Margin(12, 0, 0).Children(func() {
+		s.found("MixMusic", about+" source code, contribute, report a problem, a bug, open logs folder, save the log", func() {
+			ui.Column().Style(style.Gap(4), style.Padding(14, 0)).Children(func() {
+				ui.Text("MixMusic").Style(style.FontSize(k.bodySize()))
+				ui.Text(about).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+				ui.Row().Style(style.Gap(8), style.Wrap(true), style.Margin(12, 0, 0)).Children(func() {
 					const repo = "https://github.com/fzn0x/mixmusic"
-					if s.button(c, "source", locales.AboutSourceCode(), false).Clicked() {
+					s.button("source", locales.AboutSourceCode(), false).OnClick(func() {
 						s.openExternal(repo)
-					}
-					if s.button(c, "contribute", locales.AboutContribute(), false).Clicked() {
+					})
+					s.button("contribute", locales.AboutContribute(), false).OnClick(func() {
 						s.openExternal(repo + "/blob/main/CONTRIBUTING.md")
-					}
-					if s.button(c, "report", locales.AboutReport(), false).Clicked() {
+					})
+					s.button("report", locales.AboutReport(), false).OnClick(func() {
 						go func() { s.opened(s.svc.System.OpenExternal(s.svc.System.ReportURL(context.Background()))) }()
-					}
-					if opensFolders() && s.button(c, "logs", locales.AboutOpenLogs(), false).Clicked() {
-						if err := s.svc.System.OpenLogsFolder(); err != nil {
-							s.notes = append(s.notes, noticeOf(err))
-						}
+					})
+					if opensFolders() {
+						s.button("logs", locales.AboutOpenLogs(), false).OnClick(func() {
+							if err := s.svc.System.OpenLogsFolder(); err != nil {
+								s.tell(noticeOf(err))
+							}
+						})
 					}
 					// A phone's logs folder can't be opened: the log goes to
 					// the system's save picker, to attach to a report (#1418).
-					if !opensFolders() && s.button(c, "save-log", locales.AboutSaveLog(), false).Clicked() {
-						s.saveLogCopy(app.LogName)
+					if !opensFolders() {
+						s.button("save-log", locales.AboutSaveLog(), false).OnClick(func() {
+							s.saveLogCopy(app.LogName)
+						})
 					}
 				})
 			})
@@ -73,11 +78,11 @@ func (s *shell) mixmusicSettings(c *ui.Context) {
 		// A phone has no On the desktop section, where computers reset
 		// the settings (#893).
 		if onPhone {
-			s.resetRow(c)
+			s.resetRow()
 		}
 	})
 	if onPhone {
-		s.resetDialog(c)
+		s.resetDialog()
 	}
 }
 
@@ -86,31 +91,32 @@ func init() { addSettings("about", 30, (*shell).licenseSettings) }
 // licenseSettings show the licenses of what MixMusic is made of, and
 // Steinberg's ASIO Compatible logo with the ASIO SDK's, in a build that
 // has it (asio.go).
-func (s *shell) licenseSettings(c *ui.Context) {
+func (s *shell) licenseSettings() {
 	k := &s.lk
-	s.group(c, locales.AboutLicenses(), func() {
+	s.group(locales.AboutLicenses(), func() {
 		for i, n := range append(s.svc.System.Notices(), fontNotices()...) {
 			open := s.licenseOpen == i
 			// A license's text shows with its row.
-			s.found(c, noticeName(n), "", func() {
-				s.row(c, noticeName(n), "", func() {
+			s.found(noticeName(n), "", func() {
+				s.row(noticeName(n), "", func() {
 					label := locales.AboutShow()
 					if open {
 						label = locales.AboutHide()
 					}
-					if s.button(c, "license-"+count(i), label, false).Clicked() {
+					s.button("license-"+count(i), label, false).OnClick(func() {
 						if open {
 							s.licenseOpen = -1
 						} else {
 							s.licenseOpen = i
 						}
-					}
+						s.touch()
+					})
 				})
 				if n.Name == app.ASIONotice {
-					s.asioAbout(c)
+					s.asioAbout()
 				}
 				if open {
-					ui.Text(c, n.Text).FontSize(k.captionSize()).Font(monospace()).TextColor(k.muted).Padding(8, 0).Selectable()
+					ui.Text(n.Text).Style(style.FontSize(k.captionSize()), style.Font(monospace()), style.TextColor(k.muted), style.Padding(8, 0)).Selectable()
 				}
 			})
 		}

@@ -38,7 +38,7 @@ func TestUseThemeFollowingSystem(t *testing.T) {
 				t.Fatalf("Aurora's card doesn't offer it, while %s shows: %q", s.set.ActiveTheme(dark), tt.Texts())
 			}
 			click(t, s, tt, "use it")
-			s.drain()
+			drain(s)
 			tt.Frame()
 
 			got := s.svc.Preferences.Get()

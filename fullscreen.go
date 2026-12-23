@@ -89,6 +89,7 @@ func (s *shell) setFullScreen(on bool) {
 // out of full screen (windowstates.go).
 func (s *shell) followFullScreen() (stop func()) {
 	s.screen.on = s.win.IsFullScreen()
+	s.update(func() { s.screenSig().Set(s.screen.on) })
 	enter := s.win.OnEnterFullScreen(func() { s.update(func() { s.fullScreenChanged(true) }) })
 	leave := s.win.OnLeaveFullScreen(func() { s.update(func() { s.fullScreenChanged(false) }) })
 	return func() {
@@ -105,6 +106,7 @@ func (s *shell) followFullScreen() (stop func()) {
 func (s *shell) fullScreenChanged(on bool) {
 	was := s.screen.on
 	s.screen.on = on
+	s.screenSig().Set(on)
 	if s.screen.item != nil {
 		s.screen.item.SetLabel(fullScreenLabel(on))
 	}
@@ -145,15 +147,17 @@ func (s *shell) fullScreenCommands() []command {
 // shows, leave full screen on Windows and Linux. It runs after the bar of
 // the tracks selected, whose Escape lets them go first; a dialog or a menu
 // takes it before any.
-func (s *shell) fullScreenEscape(c *ui.Context) {
-	switch {
-	case s.full.open:
-		if c.Shortcut(0, ui.KeyEscape) {
+func (s *shell) fullScreenEscape() {
+	s.keepFullPlayer()
+	ui.Show(s.fullSig().Get, func() {
+		ui.Shortcut(0, ui.KeyEscape, func() {
 			s.closeFullPlayer()
-		}
-	case s.screen.on && escapeLeaves(runtime.GOOS):
-		if c.Shortcut(0, ui.KeyEscape) {
-			s.setFullScreen(false)
-		}
-	}
+		})
+	}, func() {
+		ui.Show(func() bool { return s.screenSig().Get() && escapeLeaves(runtime.GOOS) }, func() {
+			ui.Shortcut(0, ui.KeyEscape, func() {
+				s.setFullScreen(false)
+			})
+		})
+	})
 }

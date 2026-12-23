@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -34,8 +35,107 @@ var librarySections = []librarySection{
 // tabs' order the user chose, without those they hid but the one a link
 // opened (librarytabs.go): the page of route r, of the tab its tab names.
 // The header and its tabs stay as the tabs change (sectionView).
-func (s *shell) libraryPage(c *ui.Context, r *ui.Route) {
-	tab := r.Param("tab")
+func (s *shell) libraryPage(r *ui.Route) {
+	// current is the tab shown, as the router's view of it says; pick is
+	// the pivot chosen, as its index among the tabs shown; ids are those
+	// tabs, as the header made them last.
+	current := ui.NewSignal(r.Param("tab"))
+	first := s.libraryOf(current.Peek())
+	ids := first.ids
+	pick, follow := s.sectionPivot("/library", current.Peek(), func() []string { return ids })
+	// A tab hidden, and Radio, show among the tabs while one opens them:
+	// the header follows only a change to or from one of them.
+	kept := ui.NewMemo(func() string {
+		tab := current.Get()
+		if tab == "radio" || slices.ContainsFunc(s.libraryTabs(), func(e settings.Arranged) bool { return e.Key == tab && e.Hidden }) {
+			return tab
+		}
+		return ""
+	})
+	editing, page := s.tabsEditing(), s.cur
+	s.pageScroll(func() {
+		s.island(func() {
+			s.prefs.Get()
+			s.localVer.Get()
+			v := s.libraryOf(kept.Get())
+			ids = v.ids
+			if editing.Get() {
+				s.pageHeader(locales.RailLibrary(), nil, nil)
+				s.tabsEditor(v.applies)
+				return
+			}
+			s.pageHeaderWith(locales.RailLibrary(), v.labels, v.counts, pick, func() { s.editTabsButton() })
+		})
+		ui.Show(func() bool { return !editing.Get() }, func() {
+			s.inPage(page, func() {
+				s.sectionView(r, func(tab string) {
+					// A hidden tab a link opens is among the tabs before the
+					// header shows them.
+					ids = ui.Untrack(func() []string { return s.libraryOf(tab).ids })
+					ui.Current().Post(func() { current.Set(tab) })
+					follow(tab)
+					s.island(func() {
+						v := s.libraryOf(tab)
+						switch v.ids[max(slices.Index(v.ids, tab), 0)] {
+						case "liked":
+							s.likedSongs()
+						case "mixes":
+							s.mixTiles()
+						case "tags":
+							s.tagsLibrary()
+						case "podcasts":
+							s.podcastLibrary()
+						case "radio":
+							s.radioLibrary()
+						case "artists":
+							s.artistLibrary()
+						case "downloads":
+							s.downloadsLibrary()
+						case "computer":
+							s.computerLibrary()
+						case "history":
+							s.history()
+						case "identified":
+							s.identifiedHistory()
+						case "disliked":
+							s.dislikedSongs(s.svc.Collection.Disliked())
+						case "spotify":
+							s.spotifyLibrary()
+						case "youtube":
+							s.youtubeLibrary()
+						case "server":
+							s.serverLibrary()
+						}
+					})
+				})
+			})
+		})
+	})
+	// Clear history, in the History tab, asks here, where the dialog stays
+	// as the tab is made again.
+	s.confirm("clear-history", s.clearHistoryAsks(), locales.LibraryClearHistory(), locales.LibraryClearHistoryQuestion(), locales.LibraryClear(), func() {
+		if err := s.svc.Collection.ClearHistory(); err != nil {
+			s.tell(noticeOf(err))
+		}
+		s.touch()
+	})
+	s.confirm("tabs-reset", s.tabsResetting(), locales.LibraryEditTabsReset(), locales.LibraryEditTabsResetBody(), locales.HomeEditResetButton(), func() {
+		s.setLibraryTabs(nil)
+		ui.Current().Announce(locales.ArrangeResetDone(locales.RailLibrary()))
+	})
+}
+
+// libraryTabsShown are the Library's tabs as they show now: the tabs shown
+// by their ids, labels and counts, and which tabs apply.
+type libraryTabsShown struct {
+	ids, labels []string
+	counts      []int
+	applies     func(id string) bool
+}
+
+// libraryOf returns the tabs the Library shows, the tab open among them,
+// as its link names it: the first one if it names none.
+func (s *shell) libraryOf(tab string) libraryTabsShown {
 	accounts := s.accounts()
 	disliked := s.svc.Collection.Disliked()
 	tags := s.svc.Collection.Tags()
@@ -44,13 +144,6 @@ func (s *shell) libraryPage(c *ui.Context, r *ui.Route) {
 		return (id != "spotify" || accounts.Spotify.SignedIn) && (id != "youtube" || accounts.YouTube.SignedIn) &&
 			(id != "server" || accounts.Server.SignedIn) && (id != "disliked" || len(disliked) > 0) && (id != "tags" || len(tags) > 0) &&
 			(id != "identified" || len(identified) > 0) && (id != "radio" || len(s.svc.Radio.Stations()) > 0 || tab == "radio")
-	}
-	if s.tabs.editing {
-		s.pageScroll(c, func() {
-			s.pageHeader(c, locales.RailLibrary(), nil, nil)
-			s.tabsEditor(c, applies)
-		})
-		return
 	}
 	var ids, labels []string
 	for _, e := range s.libraryTabs() {
@@ -63,77 +156,34 @@ func (s *shell) libraryPage(c *ui.Context, r *ui.Route) {
 		// Every tab that applies hidden: the first shows.
 		ids, labels = []string{"liked"}, []string{locales.LibraryLiked()}
 	}
-	// The tab tab names, or the first.
-	shown := func(tab string) int {
-		return max(slices.Index(ids, tab), 0)
+	counts := make([]int, len(ids))
+	for i, id := range ids {
+		switch id {
+		case "liked":
+			counts[i] = len(s.svc.Collection.Liked())
+		case "mixes":
+			counts[i] = len(s.svc.Collection.Playlists())
+		case "tags":
+			counts[i] = len(tags)
+		case "podcasts":
+			counts[i] = len(s.svc.Collection.Podcasts())
+		case "radio":
+			counts[i] = len(s.svc.Radio.Stations())
+		case "artists":
+			counts[i] = len(s.svc.Collection.FollowedArtists())
+		case "downloads":
+			counts[i] = s.kept.Status().Tracks
+		case "computer":
+			counts[i] = len(s.svc.LocalFiles.Tracks())
+		case "disliked":
+			counts[i] = len(disliked)
+		case "identified":
+			counts[i] = len(identified)
+		default:
+			counts[i] = -1
+		}
 	}
-	selected := shown(tab)
-	s.pageScroll(c, func() {
-		before := selected
-		counts := make([]int, len(ids))
-		for i, id := range ids {
-			switch id {
-			case "liked":
-				counts[i] = len(s.svc.Collection.Liked())
-			case "mixes":
-				counts[i] = len(s.svc.Collection.Playlists())
-			case "tags":
-				counts[i] = len(tags)
-			case "podcasts":
-				counts[i] = len(s.svc.Collection.Podcasts())
-			case "radio":
-				counts[i] = len(s.svc.Radio.Stations())
-			case "artists":
-				counts[i] = len(s.svc.Collection.FollowedArtists())
-			case "downloads":
-				counts[i] = s.kept.Status().Tracks
-			case "computer":
-				counts[i] = len(s.svc.LocalFiles.Tracks())
-			case "disliked":
-				counts[i] = len(disliked)
-			case "identified":
-				counts[i] = len(identified)
-			default:
-				counts[i] = -1
-			}
-		}
-		s.pageHeaderWith(c, locales.RailLibrary(), labels, counts, &selected, func() { s.editTabsButton(c) })
-		if selected != before {
-			s.router.Replace("/library/" + ids[selected])
-		}
-		s.sectionView(c, r, func(tab string) {
-			switch ids[shown(tab)] {
-			case "liked":
-				s.likedSongs(c)
-			case "mixes":
-				s.mixTiles(c)
-			case "tags":
-				s.tagsLibrary(c)
-			case "podcasts":
-				s.podcastLibrary(c)
-			case "radio":
-				s.radioLibrary(c)
-			case "artists":
-				s.artistLibrary(c)
-			case "downloads":
-				s.downloadsLibrary(c)
-			case "computer":
-				s.computerLibrary(c)
-			case "history":
-				s.history(c)
-			case "identified":
-				s.identifiedHistory(c)
-			case "disliked":
-				s.dislikedSongs(c, disliked)
-			case "spotify":
-				s.spotifyLibrary(c)
-			case "youtube":
-				s.youtubeLibrary(c)
-			case "server":
-				s.serverLibrary(c)
-			}
-		})
-	})
+	return libraryTabsShown{ids: ids, labels: labels, counts: counts, applies: applies}
 }
 
 // accounts returns the accounts' state, kept until they change.
@@ -141,120 +191,111 @@ func (s *shell) accounts() app.AccountsStatus {
 	return fetch(s, "accounts", func(ctx context.Context) (app.AccountsStatus, error) { return s.svc.Accounts.Status(ctx), nil }).value
 }
 
-func (s *shell) likedSongs(c *ui.Context) {
+func (s *shell) likedSongs() {
 	k := &s.lk
 	liked := s.svc.Collection.Liked()
 	if len(liked) == 0 {
-		ui.Text(c, k.words(locales.LibraryNothingLiked())).FontSize(k.bigSize()).FontWeight(k.displayWeight()).Font(k.display).TextColor(k.accent)
-		ui.Text(c, locales.LibraryLikedHint()).
-			FontSize(k.subtitleSize()).FontWeight(k.leadWeight()).MaxWidth(640)
+		ui.Text(k.words(locales.LibraryNothingLiked())).Style(style.FontSize(k.bigSize()), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display), style.TextColor(k.accent))
+		ui.Text(locales.LibraryLikedHint()).
+			Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.MaxWidth(640))
 		return
 	}
-	s.likedHead(c, liked)
-	view := s.trackTools(c, "liked", "list", liked)
-	s.trackList(c, "liked", view.tracks, trackListOptions{art: true, album: true,
+	s.likedHead(liked)
+	view := s.trackTools("liked", "list", liked)
+	s.trackList("liked", view.tracks, trackListOptions{art: true, album: true,
 		empty: locales.LibraryNoLikedMatch(s.searching("liked"))})
 }
 
 // likedHead plays, shuffles and downloads the liked songs, as a
 // collection's head does, and tells the top bar of it (headed).
-func (s *shell) likedHead(c *ui.Context, liked []media.Track) {
+func (s *shell) likedHead(liked []media.Track) {
 	d := likedDownload(liked)
 	h := barHead{title: locales.RailLikedSongs(), glyph: solidIcons["heart"], download: d,
 		play:    func() { s.p.PlayAll(liked, false) },
 		shuffle: func() { s.shuffled(liked) },
 	}
-	row := ui.Row(c).Gap(8).Wrap().Margin(0, 0, 16)
+	row := ui.Row().Style(style.Gap(8), style.Wrap(true)).Style(style.Margin(0, 0, 16))
 	s.headed(row, h)
 	row.Children(func() {
-		if s.button(c, "liked-play", locales.LibraryPlay(), true).Clicked() {
+		s.button("liked-play", locales.LibraryPlay(), true).OnClick(func() {
 			h.play()
-		}
-		if s.button(c, "liked-shuffle", locales.LibraryShuffle(), false).Clicked() {
+		})
+		s.button("liked-shuffle", locales.LibraryShuffle(), false).OnClick(func() {
 			h.shuffle()
-		}
-		s.downloadButton(c, d)
-		s.exportLikedButton(c, liked)
+		})
+		s.downloadButton(d)
+		s.exportLikedButton(liked)
 	})
 }
 
 // dislikedSongs lists the songs the user dislikes, whose menus take the
 // dislike back.
-func (s *shell) dislikedSongs(c *ui.Context, disliked []media.Track) {
-	view := s.trackTools(c, "disliked", "list", disliked)
-	s.trackList(c, "disliked", view.tracks, trackListOptions{art: true, album: true,
+func (s *shell) dislikedSongs(disliked []media.Track) {
+	view := s.trackTools("disliked", "list", disliked)
+	s.trackList("disliked", view.tracks, trackListOptions{art: true, album: true,
 		empty: locales.LibraryNoDislikedMatch(s.searching("disliked"))})
 }
 
-// newMixTile makes a new mix when clicked: a flat tile in the Tiles
-// layout, and in the layouts of cards a card as the mixes' beside it, a
-// plus where their covers are. It returns whether it was clicked.
-func (s *shell) newMixTile(c *ui.Context) bool {
+// newMixTile is a tile that runs onClick, to make a new mix: a flat tile
+// in the Tiles layout, and in the layouts of cards a card as the mixes'
+// beside it, a plus where their covers are.
+func (s *shell) newMixTile(onClick func()) {
 	// Import a playlist goes beside it (playlistimport.go).
-	defer s.importTile(c)
+	defer s.importTile()
 	k := &s.lk
 	about := k.sentence(locales.LibraryNewMixAbout())
-	t := s.buttonBase(c.Key("new-mix-tile")).Width(k.tileWidth()).Shrink(0).Column().AlignItems(ui.Start).Label(locales.RailNewMix()).Cursor(ui.CursorPointer)
+	t := s.buttonBase().Key("new-mix-tile").Style(style.Width(k.tileWidth()), style.NoShrink(true), style.Direction(style.Vertical), style.Align(style.Start), style.Cursor(style.CursorPointer)).Label(locales.RailNewMix())
+	t.OnClick(onClick)
 	if !k.cards {
-		t.Height(k.tileWidth()).Justify(ui.SpaceBetween).Padding(16).Background(k.tile(2)).Radius(k.radius).Children(func() {
-			ui.Text(c, k.words(locales.RailNewMix())).FontSize(k.size(1.5)).FontWeight(k.titleWeight()).Font(k.display).TextColor(k.tileText)
-			ui.Text(c, about).FontSize(k.smallSize()).TextColor(k.tileText)
+		t.Style(style.Height(k.tileWidth()), style.Justify(style.SpaceBetween), style.Padding(16), style.Background(k.tile(2)), style.Radius(k.radius)).Children(func() {
+			ui.Text(k.words(locales.RailNewMix())).Style(style.FontSize(k.size(1.5)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.TextColor(k.tileText))
+			ui.Text(about).Style(style.FontSize(k.smallSize()), style.TextColor(k.tileText))
 		})
-		return t.Clicked()
-	}
-	fill := k.surface
-	if t.Hovered() {
-		fill = k.surface2
+		return
 	}
 	pad := k.cardPad()
-	t.Gap(8).Padding(pad, pad, pad+4).Radius(k.radiusSm + pad).Background(fill).Children(func() {
-		ui.Box(c).Size(k.cover, k.cover).Radius(k.radiusSm).Background(k.tile(2)).Center().Children(func() {
-			ui.Icon(c, icon("plus")).FontSize(k.cover / 4).TextColor(k.tileText)
+	t.Style(style.Gap(8), style.Padding(pad, pad, pad+4), style.Radius(k.radiusSm+pad), style.Background(k.surface), s.hover(style.Background(k.surface2))).Children(func() {
+		ui.Box().Style(style.Width(k.cover), style.Height(k.cover), style.Radius(k.radiusSm), style.Background(k.tile(2)), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
+			ui.Icon(icon("plus")).Style(style.FontSize(k.cover/4), style.TextColor(k.tileText))
 		})
-		ui.Column(c).Width(k.cover).Gap(2).Children(func() {
-			k.labelWeight(ui.Text(c, locales.RailNewMix()).FontSize(k.bodySize()).SingleLine())
-			ui.Text(c, about).FontSize(k.smallSize()).TextColor(k.muted).SingleLine()
+		ui.Column().Style(style.Width(k.cover), style.Gap(2)).Children(func() {
+			k.labelWeight(ui.Text(locales.RailNewMix()).Style(style.FontSize(k.bodySize()), style.SingleLine(true)))
+			ui.Text(about).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
 		})
 	})
-	return t.Clicked()
 }
 
-func (s *shell) history(c *ui.Context) {
+func (s *shell) history() {
 	k := &s.lk
 	plays := s.svc.Collection.History(300)
 	if len(plays) == 0 {
-		ui.Text(c, k.words(locales.LibraryNoHistory())).FontSize(k.bigSize()).FontWeight(k.displayWeight()).Font(k.display).TextColor(k.accent)
-		ui.Text(c, locales.LibraryHistoryHint()).FontSize(k.subtitleSize()).FontWeight(k.leadWeight())
+		ui.Text(k.words(locales.LibraryNoHistory())).Style(style.FontSize(k.bigSize()), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display), style.TextColor(k.accent))
+		ui.Text(locales.LibraryHistoryHint()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
 		return
 	}
 	tracks := make([]media.Track, len(plays))
 	for i, p := range plays {
 		tracks[i] = p.Track
 	}
-	ui.Row(c).Margin(0, 0, 16).Children(func() {
-		if s.button(c, "clear-history", locales.LibraryClearHistory(), false).Clicked() {
-			s.clearingHistory = true
-		}
+	ui.Row().Style(style.Margin(0, 0, 16)).Children(func() {
+		s.button("clear-history", locales.LibraryClearHistory(), false).OnClick(func() {
+			s.clearHistoryAsks().Set(true)
+		})
 	})
-	if s.confirm(c, "clear-history", &s.clearingHistory, locales.LibraryClearHistory(), locales.LibraryClearHistoryQuestion(), locales.LibraryClear()) {
-		if err := s.svc.Collection.ClearHistory(); err != nil {
-			s.notes = append(s.notes, noticeOf(err))
-		}
-	}
 	// Each play's menu takes it out of the history (privatesession.go).
-	s.trackList(c, "history", tracks, trackListOptions{art: true, album: true,
+	s.trackList("history", tracks, trackListOptions{art: true, album: true,
 		menu: func(m *ui.Menu, i int, t media.Track) { s.removeFromHistoryItem(m, plays[i], t) }})
 }
 
 // serviceLibrary shows a service's playlists, albums and followed artists,
 // then its liked songs. A list that came in part shows what came, and
 // says how much, with Try again.
-func (s *shell) serviceLibrary(c *ui.Context, key string,
+func (s *shell) serviceLibrary(key string,
 	playlists *loaded[[]media.Playlist], albums *loaded[[]media.Album], artists *loaded[[]media.Artist],
-	liked func(c *ui.Context)) {
+	liked func()) {
 	for _, l := range []error{playlists.err, albums.err, artists.err} {
 		if _, short := media.Short(l); l != nil && !short {
-			s.problem(c, l, func() {
+			s.problem(l, func() {
 				s.forget(key + ":playlists")
 				s.forget(key + ":albums")
 				s.forget(key + ":artists")
@@ -263,22 +304,22 @@ func (s *shell) serviceLibrary(c *ui.Context, key string,
 		}
 	}
 	source := media.Source(key)
-	s.shortListLine(c, key+"-playlists", "playlists", source, playlists.err, func() { s.refetch(key + ":playlists") })
-	s.shortListLine(c, key+"-albums", "albums", source, albums.err, func() { s.refetch(key + ":albums") })
-	s.shortListLine(c, key+"-artists", "artists", source, artists.err, func() { s.refetch(key + ":artists") })
+	s.shortListLine(key+"-playlists", "playlists", source, playlists.err, func() { s.refetch(key + ":playlists") })
+	s.shortListLine(key+"-albums", "albums", source, albums.err, func() { s.refetch(key + ":albums") })
+	s.shortListLine(key+"-artists", "artists", source, artists.err, func() { s.refetch(key + ":artists") })
 	if playlists.waiting() || albums.waiting() || artists.waiting() {
-		s.loading(c)
+		s.loading()
 	}
 	// The user makes playlists on YouTube Music: theirs show, if none yet,
 	// or those that came of a list that came in part.
 	var links func()
 	if key == "youtube" && playlists.done && listCame(playlists.err) {
 		links = func() {
-			if s.link(c, "new-youtube-playlist", locales.LibraryNewPlaylist()) {
+			s.link("new-youtube-playlist", locales.LibraryNewPlaylist(), func() {
 				s.promptName(locales.LibraryNewYouTubePlaylist(), locales.RailName(), "", locales.RailCreate(), func(name string) {
 					s.createYouTubePlaylist(name, nil, func(p media.Playlist) { s.navigate(playlistPath(p.ID)) })
 				})
-			}
+			})
 		}
 	}
 	// The tiles of the playlists and albums pin them, tag them
@@ -296,44 +337,49 @@ func (s *shell) serviceLibrary(c *ui.Context, key string,
 	// ones first.
 	playlistList, albumList, artistList := playlists.shown(), albums.shown(), artists.shown()
 	query := s.order.playlistsQuery(key)
-	view := s.playlistsView(key, playlistList, strings.TrimSpace(*query))
+	viewOf := func() []media.Playlist { return s.playlistsView(key, playlistList, strings.TrimSpace(query.Get())) }
 	if len(playlistList) > 0 {
-		s.sortTools(c, key+"-playlists", locales.LibraryPlaylistsSearchPlaceholder(), locales.LibraryPlaylistsSearchLabel(), query,
-			settings.PlaylistsSorts, playlistSortLabels(sourceName(source)), &s.set.PlaylistsSort, &s.set.PlaylistsDescending, len(view), len(playlistList))
+		s.sortTools(key+"-playlists", locales.LibraryPlaylistsSearchPlaceholder(), locales.LibraryPlaylistsSearchLabel(), query,
+			settings.PlaylistsSorts, playlistSortLabels(sourceName(source)), &s.set.PlaylistsSort, &s.set.PlaylistsDescending,
+			func() int { return len(viewOf()) }, len(playlistList))
 	}
-	var own []int
-	for i, p := range view {
-		if !collaboration(p) {
-			own = append(own, i)
+	// The search leaves its box as it is: only the shelves follow it.
+	s.island(func() {
+		view := viewOf()
+		var own []int
+		for i, p := range view {
+			if !collaboration(p) {
+				own = append(own, i)
+			}
 		}
-	}
-	if len(own) > 0 || links != nil {
-		s.shelfWith(c, key+"-playlists", locales.LibraryPlaylists(), links, func() {
-			s.nearShelfTiles(c, key+"-playlists", len(own), func(j int) {
-				i := own[j]
-				s.playlistTileWith(c, key+"-playlist-"+count(i), view[i], more)
+		if len(own) > 0 || links != nil {
+			s.shelfWith(key+"-playlists", locales.LibraryPlaylists(), links, func() {
+				s.nearShelfTiles(key+"-playlists", len(own), func(j int) {
+					i := own[j]
+					s.playlistTileWith(key+"-playlist-"+count(i), view[i], more)
+				})
 			})
-		})
-	}
-	s.collaborationsShelf(c, key, view, more)
-	if q := strings.TrimSpace(*query); q != "" && len(view) == 0 && len(playlistList) > 0 {
-		s.emptyLine(c, locales.LibraryNoPlaylistMatch(q))
-	}
+		}
+		s.collaborationsShelf(key, view, more)
+		if q := strings.TrimSpace(query.Get()); q != "" && len(view) == 0 && len(playlistList) > 0 {
+			s.emptyLine(locales.LibraryNoPlaylistMatch(q))
+		}
+	})
 	if playlists.growing() {
-		s.moreComing(c, key+"-playlists")
+		s.moreComing(key + "-playlists")
 	}
 	albumList = pinnedFirst(s, albumList, func(a media.Album) string { return a.ID }, true)
 	if len(albumList) > 0 {
-		s.shelf(c, key+"-albums", locales.LibraryAlbums(), func() {
+		s.shelf(key+"-albums", locales.LibraryAlbums(), func() {
 			groups := s.albumGroups(key+"-album", albumList)
-			s.nearShelfTiles(c, key+"-albums", len(groups), func(i int) {
+			s.nearShelfTiles(key+"-albums", len(groups), func(i int) {
 				a := s.preferredVersion(groups[i])
-				s.albumTileWith(c, key+"-album-"+count(i), a, s.albumLibraryItems(a))
+				s.albumTileWith(key+"-album-"+count(i), a, s.albumLibraryItems(a))
 			})
 		})
 	}
 	if albums.growing() {
-		s.moreComing(c, key+"-albums")
+		s.moreComing(key + "-albums")
 	}
 	artistList = pinnedFirst(s, artistList, func(a media.Artist) string { return a.ID }, false)
 	// A music server lists all its artists, not those the user follows.
@@ -342,34 +388,34 @@ func (s *shell) serviceLibrary(c *ui.Context, key string,
 		artistsTitle = locales.LibraryArtists()
 	}
 	if len(artistList) > 0 {
-		s.shelf(c, key+"-artists", artistsTitle, func() {
-			s.nearShelfTiles(c, key+"-artists", len(artistList), func(i int) {
-				s.artistTile(c, key+"-artist-"+count(i), artistList[i])
+		s.shelf(key+"-artists", artistsTitle, func() {
+			s.nearShelfTiles(key+"-artists", len(artistList), func(i int) {
+				s.artistTile(key+"-artist-"+count(i), artistList[i])
 			})
 		})
 	}
 	if artists.growing() {
-		s.moreComing(c, key+"-artists")
+		s.moreComing(key + "-artists")
 	}
-	liked(c)
-	s.hiddenSection(c, key, source)
+	liked()
+	s.hiddenSection(key, source)
 }
 
-func (s *shell) spotifyLibrary(c *ui.Context) {
+func (s *shell) spotifyLibrary() {
 	col := s.svc.Collection
-	s.serviceLibrary(c, "spotify",
+	s.serviceLibrary("spotify",
 		fetch(s, "spotify:playlists", col.SpotifyPlaylists),
 		fetch(s, "spotify:albums", col.SpotifyAlbums),
 		fetch(s, "spotify:artists", col.SpotifyArtists),
-		func(c *ui.Context) {
-			s.sectionTitle(c, locales.LibraryLikedOnSpotify())
+		func() {
+			s.sectionTitle(locales.LibraryLikedOnSpotify())
 			first := fetch(s, "spotify:liked", func(ctx context.Context) (app.TrackPage, error) { return col.SpotifyLikedTracks(ctx, 0) })
 			switch {
 			case !first.done:
-				s.loading(c)
+				s.loading()
 				return
 			case first.err != nil:
-				s.problem(c, first.err, func() { s.forget("spotify:liked") })
+				s.problem(first.err, func() { s.forget("spotify:liked") })
 				return
 			}
 			// The pages loaded past the first follow the first page that
@@ -379,16 +425,16 @@ func (s *shell) spotifyLibrary(c *ui.Context) {
 				s.spotifyLiked, s.spotifyLikedOf, s.spotifyLikedAt = slices.Clip(first.value.Tracks), first, first.answers
 			}
 			tracks := s.spotifyLiked
-			s.trackList(c, "spotify-liked", tracks, trackListOptions{art: true, album: true, empty: locales.LibraryNoSpotifyLiked()})
+			s.trackList("spotify-liked", tracks, trackListOptions{art: true, album: true, empty: locales.LibraryNoSpotifyLiked()})
 			if len(tracks) < first.value.Total {
 				label := locales.LibraryLoadMore(len(tracks), first.value.Total)
-				if s.button(c, "spotify-more", label, false).Disabled(s.loadingMore).Clicked() {
-					s.loadingMore = true
+				s.button("spotify-more", label, false).Disabled(s.loadingMoreOf().Get).OnClick(func() {
+					s.loadingMoreOf().Set(true)
 					go func(at, offset int) {
 						page, err := col.SpotifyLikedTracks(context.Background(), offset)
 						s.update(func() { s.tookSpotifyLiked(first, at, page, err) })
 					}(first.answers, len(tracks))
-				}
+				})
 			}
 		})
 }
@@ -397,36 +443,37 @@ func (s *shell) spotifyLibrary(c *ui.Context) {
 // brought, unless the first page it came after is gone: answer at of
 // first.
 func (s *shell) tookSpotifyLiked(first *loaded[app.TrackPage], at int, page app.TrackPage, err error) {
-	s.loadingMore = false
+	s.loadingMoreOf().Set(false)
+	defer s.touch()
 	switch {
 	case err != nil:
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 	case s.spotifyLikedOf == first && s.spotifyLikedAt == at:
 		s.spotifyLiked = append(s.spotifyLiked, page.Tracks...)
 	}
 }
 
-func (s *shell) youtubeLibrary(c *ui.Context) {
+func (s *shell) youtubeLibrary() {
 	col := s.svc.Collection
-	s.serviceLibrary(c, "youtube",
+	s.serviceLibrary("youtube",
 		s.youtubePlaylists(),
 		s.youtubeAlbums(),
 		s.youtubeArtists(),
-		func(c *ui.Context) {
-			s.youtubeSongsList(c)
-			s.sectionTitle(c, locales.LibraryLikedOnYouTube())
+		func() {
+			s.youtubeSongsList()
+			s.sectionTitle(locales.LibraryLikedOnYouTube())
 			liked := fetch(s, "youtube:liked", col.YouTubeLiked)
 			switch {
 			case !liked.done:
-				s.loading(c)
+				s.loading()
 			case liked.err != nil:
-				s.problem(c, liked.err, func() { s.forget("youtube:liked") })
+				s.problem(liked.err, func() { s.forget("youtube:liked") })
 			default:
 				// The first page shows at once, and the rest as they come.
 				r := s.readOn("youtube:liked", liked)
-				s.readLine(c, r, "list")
+				s.readLine(r, "list")
 				if len(r.p.Tracks) > 0 || !r.reading {
-					s.trackList(c, "youtube-liked", r.p.Tracks, trackListOptions{art: true, album: true, empty: locales.LibraryNoLikedOnYouTube()})
+					s.trackList("youtube-liked", r.p.Tracks, trackListOptions{art: true, album: true, empty: locales.LibraryNoLikedOnYouTube()})
 				}
 			}
 		})

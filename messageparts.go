@@ -93,12 +93,12 @@ func spansOf(msg string, base ui.Span, parts ...ui.Span) []ui.Span {
 // inlineMessage writes msg, said with marked parts, into the children of
 // a rich text: its own words as text, and the part of index i by
 // parts[i], as a link. A part with no function shows as text.
-func inlineMessage(c *ui.Context, msg string, parts ...func(text string)) {
+func inlineMessage(msg string, parts ...func(text string)) {
 	for _, p := range messageParts(msg) {
 		if p.part >= 0 && p.part < len(parts) {
 			parts[p.part](p.text)
 			continue
 		}
-		ui.Text(c, p.text)
+		ui.Text(p.text)
 	}
 }

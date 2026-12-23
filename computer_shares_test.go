@@ -106,9 +106,9 @@ func TestComputerShares(t *testing.T) {
 	show(s, tt, "/settings/playback")
 	click(t, s, tt, "add a network folder")
 	until(t, s, tt, "the form", func() bool { return tt.HasText(locales.ComputerShareAbout(secretWhere())) })
-	s.drafts[shareAddressKey].text = srv.URL + "/dav/music"
-	s.drafts[shareUserKey].text = "alice"
-	s.drafts[sharePasswordKey].text = "sesame"
+	s.drafts[shareAddressKey].text.Set(srv.URL + "/dav/music")
+	s.drafts[shareUserKey].text.Set("alice")
+	s.drafts[sharePasswordKey].text.Set("sesame")
 	until(t, s, tt, "the warning of plain http", func() bool { return tt.HasText(locales.ServerSettingsPlain()) })
 	click(t, s, tt, "add")
 	name := host + "/dav/music"
@@ -129,7 +129,7 @@ func TestComputerShares(t *testing.T) {
 
 	// A wrong password, typed again, is refused, in the window's words.
 	click(t, s, tt, "change password")
-	s.drafts[shareNewPassword].text = "guess"
+	s.drafts[shareNewPassword].text.Set("guess")
 	click(t, s, tt, "save")
 	until(t, s, tt, "the password refused", func() bool { return tt.HasText(locales.ServerErrorPassword(host)) })
 	if keep.has("guess") {
@@ -187,19 +187,19 @@ func TestComputerShareSMB(t *testing.T) {
 	click(t, s, tt, "add a network folder")
 	until(t, s, tt, "the form", func() bool { return tt.HasText(locales.ComputerShareAbout(secretWhere())) })
 	for _, address := range []string{"smb://nas.local/music", `\\nas\music`} {
-		s.drafts[shareAddressKey].text = address
+		s.drafts[shareAddressKey].text.Set(address)
 		until(t, s, tt, "the guest's switch of "+address, func() bool {
 			return tt.HasText(locales.ComputerShareGuest()) && tt.HasText(locales.ComputerShareSMBPlain()) && !tt.HasText(locales.ServerSettingsPlain())
 		})
 	}
-	s.drafts[shareAddressKey].text = "https://nas.example.com/dav/music"
+	s.drafts[shareAddressKey].text.Set("https://nas.example.com/dav/music")
 	until(t, s, tt, "no guest's switch", func() bool {
 		return !tt.HasText(locales.ComputerShareGuest()) && !tt.HasText(locales.ComputerShareSMBPlain())
 	})
 
-	s.drafts[shareAddressKey].text = "smb://93.184.215.14/music"
+	s.drafts[shareAddressKey].text.Set("smb://93.184.215.14/music")
 	until(t, s, tt, "the guest's switch", func() bool { return tt.HasText(locales.ComputerShareGuest()) })
-	s.drafts[shareGuestKey].text = "1"
+	s.drafts[shareGuestKey].text.Set("1")
 	until(t, s, tt, "no user name or password asked", func() bool {
 		return !tt.HasText(locales.ServerSettingsUser()) && !tt.HasText(locales.ComputerShareAppPassword())
 	})

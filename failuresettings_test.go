@@ -18,7 +18,7 @@ func TestFailureToastOffersSettings(t *testing.T) {
 	show(s, tt, "/")
 	needs := player.Notice{Message: "Couldn't play Midnight City: YouTube plays this track only to signed-in viewers",
 		Error: true, Failure: 1, Settings: true}
-	s.notes = append(s.notes, needs)
+	s.tell(needs)
 	tt.Frame()
 	if !tt.HasText(needs.Message) || tt.HasText("details") {
 		t.Errorf("the toast shows %q", tt.Texts())
@@ -28,7 +28,7 @@ func TestFailureToastOffersSettings(t *testing.T) {
 		t.Fatalf("the toast %+v", toast)
 	}
 	toast.OnAction()
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got := s.router.Path(); got != "/settings/playback" {
 		t.Errorf("settings opened %q", got)

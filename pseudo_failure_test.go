@@ -17,7 +17,7 @@ func TestPseudoLocaleFailureDetails(t *testing.T) {
 	usePseudoLocale(t)
 	s, tt := failedShellOf(t, bothFailed{loginRequired, stream.ErrNoAudio})
 	tt.SetLocale("en-XA")
-	tt.SetSize(1280, 2400)
+	tt.Resize(1280, 2400)
 	show(s, tt, "/settings/about")
 	if !tt.HasText(" · " + locales.ErrorStreamNoAudio()) {
 		t.Errorf("the failure's row doesn't tell why in the language: %q", tt.Texts())

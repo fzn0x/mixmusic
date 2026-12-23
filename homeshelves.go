@@ -64,7 +64,7 @@ type homeShelf struct {
 	shelf  media.Shelf
 	// build, if set, shows it, of the pivot's source, and returns how
 	// many items it shows.
-	build func(c *ui.Context, key string, source media.Source) int
+	build func(key string, source media.Source) int
 }
 
 // homeGroups returns Home's groups in their own order: the user's own
@@ -396,10 +396,10 @@ func (s *shell) pickedPlace() homeShelf {
 		sh.Items[i] = media.Item{Kind: media.ItemTrack, Track: &media.Track{}}
 	}
 	return homeShelf{key: homePicked, ui: "home-picked", title: title, source: media.SourceLocal,
-		build: func(c *ui.Context, key string, _ media.Source) int {
-			ui.Column(c.Key(key + "-place")).Disabled(true).IgnoreInput(true).Busy(true).Role(ui.RoleStatus).
+		build: func(key string, _ media.Source) int {
+			ui.Column().Key(key + "-place").Disabled(true).IgnoreInput(true).Busy(true).Role(ui.RoleStatus).
 				Label(locales.WidgetsLoading()).Children(func() {
-				ui.Column(c).AccessHidden(true).Children(func() { s.itemShelf(c, key, sh) })
+				ui.Column().AccessHidden(true).Children(func() { s.itemShelf(key, sh) })
 			})
 			return 1
 		}}

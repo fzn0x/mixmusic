@@ -91,8 +91,8 @@ func releaseOf(root, version, dir string) (release, error) {
 		path string
 		sum  *string
 	}{
-		{filepath.Join(dir, "mixmusic-"+version+"-linux-amd64.deb"), &r.AMD64SHA256},
-		{filepath.Join(dir, "mixmusic-"+version+"-linux-arm64.deb"), &r.ARM64SHA256},
+		{filepath.Join(dir, "mixmusic-"+version+"-linux-gtk4-amd64.deb"), &r.AMD64SHA256},
+		{filepath.Join(dir, "mixmusic-"+version+"-linux-gtk4-arm64.deb"), &r.ARM64SHA256},
 		{filepath.Join(root, "LICENSE-MIT"), &r.LicenseSHA256},
 	} {
 		sum, err := sha256Of(f.path)

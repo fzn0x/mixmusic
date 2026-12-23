@@ -4759,7 +4759,7 @@
   "wavyProgressDescription": "החלק שהושמע בסרגל ההתקדמות הוא גל עדין שנע בזמן שהמוזיקה מושמעת ושוכב שטוח כשהיא מושהית. הוא נשאר במקומו כשהמערכת מבקשת פחות תנועה.",
   "wavyProgressTitle": "סרגל התקדמות גלי",
   "webViewMissing": "{feature, select, signIn {התחברות ל-YouTube Music} spotifySignIn {התחברות ל-Spotify} spotify {השמעת Spotify ב-MixMusic} videos {הצגת קליפים} other {זה}} דורש את תצוגת האינטרנט של המערכת, שאין במחשב הזה",
-  "webViewMissingLinux": "{feature, select, signIn {התחברות ל-YouTube Music} spotifySignIn {התחברות ל-Spotify} spotify {השמעת Spotify ב-MixMusic} videos {הצגת קליפים} other {זה}} דורש WebKitGTK, שאין במחשב הזה: יש להתקין את libwebkit2gtk-4.1-0 ב-Debian וב-Ubuntu, ואת webkit2gtk4.1 ב-Fedora",
+  "webViewMissingLinux": "{feature, select, signIn {התחברות ל-YouTube Music} spotifySignIn {התחברות ל-Spotify} spotify {השמעת Spotify ב-MixMusic} videos {הצגת קליפים} other {זה}} דורש WebKitGTK, שאין במחשב הזה: יש להתקין את libwebkitgtk-6.0-4 ב-Debian וב-Ubuntu, ואת webkitgtk6.0 ב-Fedora",
   "webViewMissingWindows": "{feature, select, signIn {התחברות ל-YouTube Music} spotifySignIn {התחברות ל-Spotify} spotify {השמעת Spotify ב-MixMusic} videos {הצגת קליפים} other {זה}} דורש את WebView2 Runtime של Microsoft, שאין במחשב הזה: אפשר להוריד אותו מ-https://go.microsoft.com/fwlink/p/?LinkId=2124703",
   "welcomeChange": "אפשר לשנות זאת בכל עת ב\"הגדרות › חשבונות\".",
   "welcomeContinue": "המשך",

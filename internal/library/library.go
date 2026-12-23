@@ -104,6 +104,9 @@ type Library struct {
 	// memo keeps the stats until the log or the library changes.
 	memo statsMemo
 	now  func() time.Time
+	// watchers are told of its changes (Watch).
+	watchMu  sync.Mutex
+	watchers []*func()
 	// disliked holds the IDs of the disliked tracks, for lists to ask of
 	// each of their rows as they draw; indexing orders its changes.
 	disliked atomic.Pointer[map[string]bool]
@@ -141,6 +144,8 @@ func Open(path string) (*Library, error) {
 		}
 	}
 	l := &Library{file: f, plays: plays, now: time.Now}
+	f.OnChange(l.Tell)
+	plays.told = l.Tell
 	l.indexDisliked()
 	l.indexBlocked()
 	l.indexMarks()
@@ -150,6 +155,31 @@ func Open(path string) (*Library, error) {
 // Version counts the library's changes: what was made of it holds until
 // the version changes.
 func (l *Library) Version() uint64 { return l.file.Version() + l.plays.rewritten() }
+
+// Watch has fn told, from any goroutine, as the library changes, until
+// cancel: once its version moved, and what it keeps of the change is made.
+func (l *Library) Watch(fn func()) (cancel func()) {
+	f := &fn
+	l.watchMu.Lock()
+	l.watchers = append(slices.Clone(l.watchers), f)
+	l.watchMu.Unlock()
+	return func() {
+		l.watchMu.Lock()
+		l.watchers = slices.DeleteFunc(slices.Clone(l.watchers), func(g *func()) bool { return g == f })
+		l.watchMu.Unlock()
+	}
+}
+
+// Tell tells the watchers that what the library shows changed, as where
+// the episodes were left, which it doesn't hold itself.
+func (l *Library) Tell() {
+	l.watchMu.Lock()
+	fns := l.watchers
+	l.watchMu.Unlock()
+	for _, fn := range fns {
+		(*fn)()
+	}
+}
 
 // Liked returns the liked tracks, the last liked first.
 func (l *Library) Liked() []media.Track {
@@ -257,6 +287,7 @@ func (l *Library) indexDisliked() {
 		ids[t.ID] = true
 	}
 	l.disliked.Store(&ids)
+	l.Tell()
 }
 
 // Playlists returns the playlists, without their tracks, in the user's

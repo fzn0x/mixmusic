@@ -96,12 +96,14 @@ func TestYouTubeLibraryFootChangesToInPart(t *testing.T) {
 	}
 
 	songs.value, songs.err, songs.done, songs.part, songs.coming = []media.Track{testTracks[2]}, firstOf(1), true, nil, false
-	tt.Frame()
+	songs.changed()
+	redraw(s)
 	if !tt.HasText("Showing the first 1 songs") || !tt.HasText("try again") || countTexts(tt, "Loading more…") != 1 {
 		t.Errorf("a song list in part shows %q", tt.Texts())
 	}
 	playlists.value, playlists.done, playlists.part, playlists.coming = []media.Playlist{lateNight}, true, nil, false
-	tt.Frame()
+	playlists.changed()
+	redraw(s)
 	if tt.HasText("Loading more…") || !tt.HasText(lateNight.Title) {
 		t.Errorf("whole lists show %q", tt.Texts())
 	}
@@ -153,7 +155,7 @@ func TestYouTubeAlbumsShowAsTheyCome(t *testing.T) {
 		t.Errorf("the albums show %q", tt.Texts())
 	}
 	s.loads["youtube:albums"] = &loaded[[]media.Album]{}
-	tt.Frame()
+	redraw(s)
 	if tt.HasText("Blue Hour") || !tt.HasText("Loading") || tt.HasText("Loading more…") {
 		t.Errorf("before the first page the library shows %q", tt.Texts())
 	}
@@ -181,7 +183,7 @@ func TestAddToYouTubePlaylistShowsThoseReadSoFar(t *testing.T) {
 	}
 
 	l.value, l.done, l.part, l.coming = []media.Playlist{lateNight}, true, nil, false
-	if err := trackMenuChoice(t, tt, "Add to YouTube Music playlist", "Loading more…"); err == nil || !strings.Contains(err.Error(), "no item") {
+	if err := trackMenuChoice(t, tt, "Add to YouTube Music playlist", "Loading more…"); err == nil || !strings.Contains(err.Error(), "no menu item") {
 		t.Errorf("a list that came whole still says Loading more…: %v", err)
 	}
 }

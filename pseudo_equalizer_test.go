@@ -50,7 +50,7 @@ func TestPseudoLocaleEqualizer(t *testing.T) {
 	}
 	checkPseudo(t, "The question before a preset is replaced", tt.Texts(), "Desk")
 	tt.Key(0, ui.KeyEscape)
-	s.drain()
+	drain(s)
 	tt.Frame()
 
 	// A name too long says so.
@@ -62,7 +62,7 @@ func TestPseudoLocaleEqualizer(t *testing.T) {
 	}
 	checkPseudo(t, "A preset's name too long", tt.Texts(), "Desk")
 	tt.Key(0, ui.KeyEscape)
-	s.drain()
+	drain(s)
 	tt.Frame()
 
 	click(t, s, tt, xa.EqualizerDelete())

@@ -28,6 +28,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/artwork"
@@ -74,6 +75,8 @@ type gifCover struct {
 	frameClock
 	// built is when a frame last built it.
 	built time.Time
+	// ver counts what is told of it: that it decoded, or stays still.
+	ver *ui.Signal[int]
 }
 
 // errStill is a cover that doesn't move.
@@ -81,8 +84,8 @@ var errStill = errors.New("it doesn't move")
 
 // movingOn tells whether covers move: with the setting on, and while the
 // desktop doesn't ask for less motion.
-func (s *shell) movingOn(c *ui.Context) bool {
-	return s.set.MovingCovers && !s.still(c)
+func (s *shell) movingOn() bool {
+	return s.set.MovingCovers && !s.still()
 }
 
 // gifOf returns the GIF of the cover at url once it decoded, or nil while
@@ -99,11 +102,14 @@ func (s *shell) gifOf(url string) *gifCover {
 	now := m.clock()
 	g, ok := m.m[url]
 	if !ok {
-		g = &gifCover{loading: true}
+		g = &gifCover{loading: true, ver: ui.NewSignal(0)}
 		m.m[url] = g
 		go s.decodeGIF(url, g)
 	}
 	g.built = now
+	if g.ver != nil {
+		g.ver.Get()
+	}
 	if g.loading || g.still {
 		return nil
 	}
@@ -126,6 +132,7 @@ func (s *shell) decodeGIF(url string, g *gifCover) {
 	}
 	s.update(func() {
 		g.loading = false
+		g.ver.Set(g.ver.Peek() + 1)
 		if err != nil {
 			g.still = true
 			if !errors.Is(err, errStill) {
@@ -220,34 +227,51 @@ func (g *gifCover) next() (time.Duration, bool) {
 
 // movingCover is the cover images at size, as cover draws it, which plays
 // while playing when it is a GIF that moves: label names it then.
-func (s *shell) movingCover(c *ui.Context, key string, images []media.Image, size float32, playing bool, label string) {
-	s.movingCoverAt(c, key, images, size, playing, label, false)
+func (s *shell) movingCover(key string, images []media.Image, size float32, playing bool, label string) {
+	s.movingCoverAt(key, images, size, playing, label, false)
 }
 
 // movingCoverLarge is movingCover for the cover of what plays, shown on its
 // own: at the largest still its host keeps of it.
-func (s *shell) movingCoverLarge(c *ui.Context, key string, images []media.Image, size float32, playing bool, label string) {
-	s.movingCoverAt(c, key, images, size, playing, label, true)
+func (s *shell) movingCoverLarge(key string, images []media.Image, size float32, playing bool, label string) {
+	s.movingCoverAt(key, images, size, playing, label, true)
 }
 
-func (s *shell) movingCoverAt(c *ui.Context, key string, images []media.Image, size float32, playing bool, label string, large bool) {
+func (s *shell) movingCoverAt(key string, images []media.Image, size float32, playing bool, label string, large bool) {
 	draw := s.cover
 	if large {
 		draw = s.coverLarge
 	}
-	var g *gifCover
-	if s.movingOn(c) {
-		g = s.gifOf(s.artAt(images, size))
-	}
+	// The cover is made again once its GIF decoded, and as covers may move
+	// or not.
+	ui.Dynamic(func() {
+		s.prefs.Get()
+		var g *gifCover
+		if s.movingOn() {
+			g = s.gifOf(s.artAt(images, size))
+		}
+		s.movingCoverOf(g, draw, key, images, size, playing, label)
+	})
+}
+
+// movingCoverOf is the cover images as draw draws it, under the frames of
+// g, or still without.
+func (s *shell) movingCoverOf(g *gifCover, draw func(key string, images []media.Image, size float32, round bool) ui.Element, key string, images []media.Image, size float32, playing bool, label string) {
 	if g == nil {
-		draw(c, key, images, size, false)
+		draw(key, images, size, false)
 		return
 	}
-	ui.Box(c.Key(key+"-moving")).Size(size, size).Radius(s.lk.radiusSm).Shrink(0).Clip().Children(func() {
-		draw(c, key, images, size, false)
-		ui.Box(c.Key(key+"-frames")).Absolute().Left(0).Top(0).Size(size, size).PassThrough().Label(label).
-			Draw(func(p *ui.Painter, r ui.Rect) { g.paint(p, r, playing) })
+	ui.Box().Key(key+"-moving").Style(style.Width(size), style.Height(size), style.Radius(s.lk.radiusSm), style.NoShrink(true), style.Overflow(style.Clip)).Children(func() {
+		draw(key, images, size, false)
+		ui.Box().Key(key+"-frames").Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(size), style.Height(size)).PassThrough(true).Label(label).
+			Draw(func(p *ui.Painter, r ui.Rect) {
+				// What shows is held, as the page that built it held it.
+				g.built = s.moving.clock()
+				g.paint(p, r, playing)
+			})
 	})
+	// A cover that goes lets the GIFs no page shows go, after a while.
+	ui.OnCleanup(s.sweepMovingCovers)
 }
 
 // sweepMovingCovers lets go of the GIFs no page built for movingCoverKeep,

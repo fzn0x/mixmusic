@@ -6,6 +6,7 @@ package main
 // tile.
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -40,14 +41,14 @@ func (s *shell) newCountOf(id string) int {
 // newEpisodesSection lists the new episodes not played, under their
 // title, while there are any; it has the shows checked, as Library ›
 // Podcasts shows, app.NewEpisodesStale after the last check.
-func (s *shell) newEpisodesSection(c *ui.Context) {
+func (s *shell) newEpisodesSection() {
 	s.svc.Collection.CheckNewEpisodes(app.NewEpisodesStale)
 	news := s.newEpisodesShown()
 	if len(news) == 0 {
 		return
 	}
-	s.sectionTitle(c, locales.PodcastsNewEpisodes())
-	ui.Column(c).Margin(0, 0, 48).Children(func() {
-		s.episodeList(c, "new-episodes", news, episodeListOptions{show: true})
+	s.sectionTitle(locales.PodcastsNewEpisodes())
+	ui.Column().Style(style.Margin(0, 0, 48)).Children(func() {
+		s.episodeList("new-episodes", news, episodeListOptions{show: true})
 	})
 }

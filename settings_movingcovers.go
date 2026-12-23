@@ -1,8 +1,7 @@
 package main
 
 import (
-	"github.com/egoist/mygo/ui"
-
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -17,16 +16,14 @@ const movingRows = "playback › Moving covers"
 
 // movingCoverSettings play the covers that move, in Settings › Playback,
 // beside the picture of music videos (movingcover.go).
-func (s *shell) movingCoverSettings(c *ui.Context) {
-	s.group(c, locales.MovingCoversGroup(), func() { s.settingsOf(c, movingRows) })
+func (s *shell) movingCoverSettings() {
+	s.group(locales.MovingCoversGroup(), func() { s.settingsOf(movingRows) })
 }
 
 // movingCoversRow is Show moving covers.
-func (s *shell) movingCoversRow(c *ui.Context) {
-	s.row(c, locales.MovingCoversShow(), deviceWords(locales.MovingCoversDesc, locales.MovingCoversDescDevice), func() {
-		if s.switchOf(c.Key("moving-covers"), &s.set.MovingCovers).Label(locales.MovingCoversShow()).Changed() {
-			s.save()
-		}
+func (s *shell) movingCoversRow() {
+	s.row(locales.MovingCoversShow(), deviceWords(locales.MovingCoversDesc, locales.MovingCoversDescDevice), func() {
+		s.toggle(func(st *settings.Settings) *bool { return &st.MovingCovers }, locales.MovingCoversShow()).Key("moving-covers")
 	}, "gif animated animation")
 }
 
@@ -34,4 +31,6 @@ func (s *shell) movingCoversRow(c *ui.Context) {
 func (s *shell) toggleMovingCovers() {
 	s.set.MovingCovers = !s.set.MovingCovers
 	s.save()
+	s.touch()
+
 }

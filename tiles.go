@@ -2,9 +2,9 @@ package main
 
 import (
 	"context"
-	"math"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -23,70 +23,84 @@ var (
 )
 
 // tileGrid lays tiles on four columns of rows of at least 150px, capped at
-// 1040px, two columns under a 640px pane, half the theme's gap apart.
-func (s *shell) tileGrid(c *ui.Context, tiles func(columns int)) {
-	columns := 4
-	if s.paneWidth(c) < 640 {
-		columns = 2
-	}
+// 1040px, two columns under a 640px pane, half the theme's gap apart. The
+// tiles are made again as the pane crosses 640px.
+func (s *shell) tileGrid(tiles func(columns int)) {
 	k := &s.lk
-	ui.Grid(c).Columns(columns).GapX(k.gap/2).GapY(k.gap/2).MaxWidth(1040).Margin(0, 0, k.sections()).Children(func() { tiles(columns) })
+	ui.DynamicOn(func() int {
+		if s.paneWidth() < 640 {
+			return 2
+		}
+		return 4
+	}, func(columns int) {
+		ui.Box().Style(style.Columns(style.Repeat(columns, style.Fr(1))), style.GapX(k.gap/2), style.GapY(k.gap/2), style.MaxWidth(1040), style.Margin(0, 0, k.sections())).Children(func() { tiles(columns) })
+	})
 }
 
 // flatTile is a tile of the user's own, as "Liked songs". In the Tiles
 // layout it is a flat field of one tile colour with a lowercase light
 // title at its top left and a small caption at its foot; art, when given,
 // prints faintly under the words. In the layouts of cards it is a card
-// (cardTile). It returns whether it was clicked.
-func (s *shell) flatTile(c *ui.Context, key string, tone int, span tileSpan, columns int, title, caption, label string, glyph *ui.SVG, art []media.Image) bool {
+// (cardTile). onClick runs as it is clicked.
+func (s *shell) flatTile(key string, tone int, span tileSpan, columns int, title, caption, label string, glyph *ui.SVG, art []media.Image, onClick func()) {
 	k := &s.lk
 	if columns < 4 && span.cols > 1 {
 		span.cols = min(span.cols, columns)
 	}
-	t := s.buttonBase(c.Key(key)).ColumnSpan(span.cols).RowSpan(span.rows).MinHeight(150).Radius(k.radius).
-		Label(label).Cursor(ui.CursorPointer).Clip()
-	if k.moves() {
-		s.pressMotion(t, 0.97)
-	} else if t.Pressed() {
-		t.Scale(0.97, 0.97)
-	}
+	// A tile of two rows is as tall as two, also where it stands alone in
+	// them, as on a phone.
+	tall := float32(span.rows)*150 - float32(span.rows-1)*k.gap/2
+	t := s.buttonBase().Key(key).Style(style.ColumnSpan(int16(span.cols)), style.RowSpan(int16(span.rows)), style.MinHeight(tall), style.Radius(k.radius), style.Cursor(style.CursorPointer), style.Overflow(style.Clip),
+		s.pressLook(0.97, 0.97)).Label(label)
+	t.OnClick(onClick)
 	large := span.cols > 1 && span.rows > 1
-	pane := s.paneWidth(c)
-	size := min(max(24, 0.034*pane), 38) * k.scale
-	if large {
-		size = min(max(32, 0.056*pane), 60) * k.scale
+	// The words size with the pane.
+	sizeOf := func() float32 {
+		pane := s.paneWidth()
+		size := min(max(24, 0.034*pane), 38) * k.scale
+		if large {
+			size = min(max(32, 0.056*pane), 60) * k.scale
+		}
+		if k.headings != headingsLight {
+			// Smaller, and as written: Material's headline sizes.
+			size = min(max(20, 0.022*pane), 28) * k.scale
+			if large {
+				size = min(max(28, 0.036*pane), 44) * k.scale
+			}
+		}
+		return size
 	}
 	leading := float32(0.95)
 	if k.headings != headingsLight {
-		// Smaller, and as written: Material's headline sizes.
-		size, leading = min(max(20, 0.022*pane), 28)*k.scale, 1.1
-		if large {
-			size = min(max(28, 0.036*pane), 44) * k.scale
-		}
+		leading = 1.1
 	}
 	if k.cards {
-		s.cardTile(c, t, tone, large, k.words(title), caption, glyph, art, size)
-		return t.Clicked()
+		s.cardTile(t, tone, large, k.words(title), caption, glyph, art, sizeOf)
+		return
 	}
-	t.Padding(16).AlignItems(ui.Start).Justify(ui.SpaceBetween).Column().Background(k.tile(tone))
-	shows := len(art) > 0 && s.inView(c, t)
+	t.Style(style.Padding(16), style.Align(style.Start), style.Justify(style.SpaceBetween), style.Direction(style.Vertical), style.Background(k.tile(tone)))
+	shows := t.InView(ui.InViewOptions{})
 	t.Children(func() {
-		if !shows {
-			// Nothing to print under the words.
-		} else if b := s.art.get(c, artworkURL(art, 600), 600); b != nil {
-			ui.Image(c, b).Absolute().Top(0).Right(0).Bottom(0).Left(0).Fit(ui.Cover).Grayscale().Opacity(0.22)
+		if len(art) > 0 {
+			ui.Image(func() ui.ImageSource {
+				if shows.Get() {
+					if b := s.art.get(artworkURL(art, 600), 600); b != nil {
+						return b
+					}
+				}
+				return nil
+			}).Fit(ui.Cover).Grayscale(true).Style(style.Position(style.Absolute), style.Top(0), style.Right(0), style.Bottom(0), style.Left(0), style.Opacity(0.22))
 		}
 		if texture, ink := k.fx.texture, k.tileText; texture != "" {
-			ui.Box(c).Absolute().Top(0).Right(0).Bottom(0).Left(0).PassThrough().
+			ui.Box().Style(style.Position(style.Absolute), style.Top(0), style.Right(0), style.Bottom(0), style.Left(0)).PassThrough(true).
 				Draw(func(p *ui.Painter, r ui.Rect) { paintTexture(p, r, texture, ink) })
 		}
-		ui.Text(c, k.words(title)).FontSize(size).FontWeight(k.titleWeight()).Font(k.display).LineHeight(leading).
-			LetterSpacing(k.tracking(-0.02, size)).TextColor(k.tileText)
+		ui.Text(k.words(title)).Style(style.FontSize(sizeOf), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.LineHeight(leading),
+			style.LetterSpacing(func() float32 { return k.tracking(-0.02, sizeOf()) }), style.TextColor(k.tileText))
 		if caption != "" {
-			ui.Text(c, caption).FontSize(k.smallSize()).TextColor(k.tileText).MaxWidthPercent(66).MaxLines(4)
+			ui.Text(caption).Style(style.FontSize(k.smallSize()), style.TextColor(k.tileText), style.MaxWidth(style.Percent(66)), style.MaxLines(4))
 		}
 	})
-	return t.Clicked()
 }
 
 // cardTile fills t, a tile of the user's own, as the layouts of cards
@@ -94,38 +108,35 @@ func (s *shell) flatTile(c *ui.Context, key string, tone int, span tileSpan, col
 // fills its right side as it is, beside the title and a play button over
 // the caption; without art, glyph shows in a shape of tile colour tone,
 // over the title of size and the caption.
-func (s *shell) cardTile(c *ui.Context, t ui.Element, tone int, large bool, title, caption string, glyph *ui.SVG, art []media.Image, size float32) {
+func (s *shell) cardTile(t ui.Element, tone int, large bool, title, caption string, glyph *ui.SVG, art []media.Image, size func() float32) {
 	k := &s.lk
-	fill := k.surface
-	if hovers(c, t) {
-		fill = k.surface2
-	}
-	t.Background(fill)
 	pad := max(16, 1.25*k.gap)
+	t.Style(style.Background(k.surface), s.hover(style.Background(k.surface2)), style.Direction(style.Vertical), style.Align(style.Start), style.Justify(style.SpaceBetween), style.Padding(pad))
 	heading := func() {
-		ui.Text(c, title).FontSize(size).FontWeight(k.titleWeight()).Font(k.display).LineHeight(1.1).
-			LetterSpacing(k.tracking(-0.02, size)).TextColor(k.text)
+		ui.Text(title).Style(style.FontSize(size), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.LineHeight(1.1),
+			style.LetterSpacing(func() float32 { return k.tracking(-0.02, size()) }), style.TextColor(k.text))
 	}
-	t.Column().AlignItems(ui.Start).Justify(ui.SpaceBetween).Padding(pad)
 	if len(art) > 0 {
-		shows := s.inView(c, t)
+		shows := t.InView(ui.InViewOptions{})
 		t.Children(func() {
 			heading()
-			ui.Row(c).Gap(16).AlignItems(ui.End).MinWidth(0).Children(func() {
+			ui.Row().Style(style.Gap(16), style.Align(style.End), style.MinWidth(0)).Children(func() {
 				const side = 136
-				frame := ui.Box(c).Size(side, side).Shrink(0).Radius(k.radiusSm).Background(k.surface3).Clip()
+				frame := ui.Box().Style(style.Width(side), style.Height(side), style.NoShrink(true), style.Radius(k.radiusSm), style.Background(k.surface3), style.Overflow(style.Clip))
 				frame.Children(func() {
-					if !shows {
-						return
-					}
-					if b := s.art.get(c, artworkURL(art, 300), 300); b != nil {
-						ui.Image(c, b).Size(side, side).Fit(ui.Cover)
-					}
+					ui.Image(func() ui.ImageSource {
+						if shows.Get() {
+							if b := s.art.get(artworkURL(art, 300), 300); b != nil {
+								return b
+							}
+						}
+						return nil
+					}).Fit(ui.Cover).Style(style.Width(side), style.Height(side))
 				})
-				ui.Column(c).Gap(12).MinWidth(0).AlignItems(ui.Start).Children(func() {
-					k.labelWeight(ui.Text(c, caption).FontSize(k.bodySize()).TextColor(k.text).MaxLines(3))
-					ui.Box(c).Size(44, 44).Radius(k.round(44)).Background(k.accent).Center().Children(func() {
-						ui.Icon(c, icon("play")).FontSize(18).TextColor(k.accentText)
+				ui.Column().Style(style.Gap(12), style.MinWidth(0), style.Align(style.Start)).Children(func() {
+					k.labelWeight(ui.Text(caption).Style(style.FontSize(k.bodySize()), style.TextColor(k.text), style.MaxLines(3)))
+					ui.Box().Style(style.Width(44), style.Height(44), style.Radius(k.round(44)), style.Background(k.accent), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
+						ui.Icon(icon("play")).Style(style.FontSize(18), style.TextColor(k.accentText))
 					})
 				})
 			})
@@ -137,13 +148,13 @@ func (s *shell) cardTile(c *ui.Context, t ui.Element, tone int, large bool, titl
 		badge = 56
 	}
 	t.Children(func() {
-		ui.Box(c).Size(badge, badge).Radius(k.round(badge)).Background(k.tile(tone)).Center().Children(func() {
-			ui.Icon(c, glyph).FontSize(badge / 2).TextColor(k.tileText)
+		ui.Box().Style(style.Width(badge), style.Height(badge), style.Radius(k.round(badge)), style.Background(k.tile(tone)), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
+			ui.Icon(glyph).Style(style.FontSize(badge/2), style.TextColor(k.tileText))
 		})
-		ui.Column(c).Gap(4).Children(func() {
+		ui.Column().Style(style.Gap(4)).Children(func() {
 			heading()
 			if caption != "" {
-				ui.Text(c, caption).FontSize(k.smallSize()).TextColor(k.muted).MaxLines(2)
+				ui.Text(caption).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxLines(2))
 			}
 		})
 	})
@@ -166,16 +177,16 @@ func (k *look) sections() float32 { return 3 * k.gap }
 
 // artTile is a square frame of artwork with its title and a subtitle that
 // starts with the source mark; round for artists. Hovering shows a play
-// circle. It tells whether it was opened or its play circle clicked. In a
-// theme of filled cards, it is a card, a step lighter while hovered.
-func (s *shell) artTile(c *ui.Context, key string, art []media.Image, title, subtitle string, source media.Source, round, active, playable bool, menu func(m *ui.Menu)) (open, play bool) {
-	return s.artTileWith(c, key, art, title, subtitle, source, round, active, playable, "play", locales.TilesPlay(title), menu)
+// circle. open runs as it is opened, play as its play circle is clicked.
+// In a theme of filled cards, it is a card, a step lighter while hovered.
+func (s *shell) artTile(key string, art []media.Image, title, subtitle string, source media.Source, round, active, playable bool, menu func(m *ui.Menu), open, play func()) {
+	s.artTileWith(key, art, title, subtitle, source, round, active, playable, "play", locales.TilesPlay(title), menu, open, play)
 }
 
 // artTileWith is artTile with the icon and the label of its circle: the
 // label, with the title after it, is what screen readers hear.
-func (s *shell) artTileWith(c *ui.Context, key string, art []media.Image, title, subtitle string, source media.Source, round, active, playable bool, circle, circleLabel string, menu func(m *ui.Menu)) (open, play bool) {
-	return s.artTileOf(c, key, art, title, subtitle, source, round, active, playable, circle, circleLabel, menu, tileExtras{})
+func (s *shell) artTileWith(key string, art []media.Image, title, subtitle string, source media.Source, round, active, playable bool, circle, circleLabel string, menu func(m *ui.Menu), open, play func()) {
+	s.artTileOf(key, art, title, subtitle, source, round, active, playable, circle, circleLabel, menu, tileExtras{}, open, play)
 }
 
 // tileExtras are what a tile of the user's library adds to an art tile:
@@ -190,172 +201,199 @@ type tileExtras struct {
 	// song is the song of a song's tile, whose play circle has the queue's
 	// buttons beside it (queuebutton.go).
 	song *media.Track
+	// current, if set, tells whether the tile's song plays now, as a
+	// binding follows it, for the frame that rings it.
+	current func() bool
 }
 
 // artTileOf is artTileWith with the extras x.
-func (s *shell) artTileOf(c *ui.Context, key string, art []media.Image, title, subtitle string, source media.Source, round, active, playable bool, circle, circleLabel string, menu func(m *ui.Menu), x tileExtras) (open, play bool) {
+func (s *shell) artTileOf(key string, art []media.Image, title, subtitle string, source media.Source, round, active, playable bool, circle, circleLabel string, menu func(m *ui.Menu), x tileExtras, open, play func()) {
 	k := &s.lk
 	size := k.cover
 	label := title
 	if x.pinned {
 		label = locales.LibraryPinnedTile(title)
 	}
-	tile := s.buttonBase(c.Key(key)).Width(k.tileWidth()).Shrink(0).Column().AlignItems(ui.Start).Gap(8).Label(label).Cursor(ui.CursorPointer)
+	tile := s.buttonBase().Key(key).Style(style.Width(k.tileWidth()), style.NoShrink(true), style.Direction(style.Vertical), style.Align(style.Start), style.Gap(8), style.Cursor(style.CursorPointer)).Label(label)
 	if menu != nil {
 		tile.ContextMenu(menu)
 	}
 	if x.moves != nil {
 		x.moves(tile)
 	}
-	open = tile.Clicked()
-	hovered := hovers(c, tile)
-	if pad := k.cardPad(); pad > 0 {
-		fill := k.surface
-		if hovered {
-			fill = k.surface2
+	// A click on the play circle is no click on the tile: the circle
+	// tells first, and the tile skips the click.
+	circleClicked := false
+	tile.OnClick(func() {
+		if circleClicked {
+			circleClicked = false
+			return
 		}
-		tile.Padding(pad, pad, pad+4).Radius(k.radiusSm + pad).Background(fill)
+		if open != nil {
+			open()
+		}
+	})
+	hov := ui.NewSignal(false)
+	s.rowHover(tile, hov)
+	if pad := k.cardPad(); pad > 0 {
+		tile.Style(style.Padding(pad, pad, pad+4), style.Radius(k.radiusSm+pad), style.Background(k.surface), s.hover(style.Background(k.surface2)))
 	}
 	// The play circle rises into place on the theme's spring as the
 	// pointer comes, and sinks as it goes.
-	rise := float32(0)
-	if hovered {
-		rise = 1
+	rise := func() float32 {
+		if hov.Get() {
+			return 1
+		}
+		return 0
 	}
-	if k.moves() && (hovered || !tile.Settled("play")) {
-		rise = tile.AnimateTo("play", rise, k.spring(true))
+	if k.moves() {
+		rise = ui.AnimateTo(rise, k.spring(true)).Get
 	}
 	// A finger has no pointer to bring the circle: on a phone it stays,
 	// and the queue's buttons are in the menu a long press opens (#891).
 	playRise := rise
 	if onPhone {
-		playRise = 1
+		playRise = func() float32 { return 1 }
 	}
 	// A tile that moves drags: on a phone its cover and words take the
 	// tap, so that a swipe from them scrolls (#1257).
 	body := func() {
-		frame := ui.Box(c).Size(size, size).Shrink(0)
+		frame := ui.Box().Style(style.Width(size), style.Height(size), style.NoShrink(true))
 		frame.Children(func() {
-			s.cover(c, key+"-cover", art, size, round)
-			if active {
-				ui.Box(c).Absolute().Top(0).Left(0).Size(size, size).InsetShadow(0, 0, 0, 3, k.accent).Radius(k.radiusSm)
+			s.cover(key+"-cover", art, size, round)
+			if active || x.current != nil {
+				ring := ui.Box().Style(style.Position(style.Absolute), style.Top(0), style.Left(0), style.Width(size), style.Height(size), style.Shadow(style.BoxShadow{X: 0, Y: 0, Blur: 0, Spread: 3, Color: k.accent, Inset: true}), style.Radius(k.radiusSm))
+				if !active {
+					ring.Style(style.Opacity(func() float32 {
+						if x.current() {
+							return 1
+						}
+						return 0
+					}))
+				}
 			}
 			if x.badge > 0 {
-				s.tileBadge(c, x.badge)
+				s.tileBadge(x.badge)
 			}
 			if x.song != nil {
-				s.songTileButtons(c, tile, key, *x.song, rise)
+				s.songTileButtons(tile, key, *x.song, rise)
 			}
-			if playable && playRise > 0.01 {
-				p := s.buttonBase(c.Key(key+"-play")).Size(42, 42).Radius(21).Background(k.accent).Absolute().End(8).Bottom(8).
-					Label(circleLabel).Cursor(ui.CursorPointer)
-				if playRise < 1 {
-					p.Translate(0, 12*(1-playRise)).Opacity(min(1, playRise))
-				}
-				if p.Clicked() {
-					play = true
-				}
-				p.Children(func() { ui.Icon(c, icon(circle)).FontSize(18).TextColor(k.accentText) })
+			if playable {
+				ui.Show(func() bool { return playRise() > 0.01 }, func() {
+					p := s.buttonBase().Key(key+"-play").Style(style.Width(42), style.Height(42), style.Radius(21), style.Background(k.accent), style.Position(style.Absolute), style.InsetEnd(8), style.Bottom(8), style.Cursor(style.CursorPointer),
+						style.Y(func() float32 { return 12 * (1 - min(playRise(), 1)) }), style.Opacity(func() float32 { return min(1, playRise()) })).Label(circleLabel)
+					p.OnClick(func() {
+						circleClicked = true
+						ui.Current().Post(func() { circleClicked = false })
+						if play != nil {
+							play()
+						}
+					})
+					p.Children(func() {
+						ui.Icon(icon(circle)).Style(style.FontSize(18), style.TextColor(k.accentText))
+					})
+				})
 			}
 		})
-		ui.Column(c).Width(size).Gap(2).Children(func() {
-			k.labelWeight(ui.Text(c, title).FontSize(k.bodySize()).SingleLine())
-			ui.Row(c).Gap(6).MinWidth(0).Children(func() {
+		ui.Column().Style(style.Width(size), style.Gap(2)).Children(func() {
+			k.labelWeight(ui.Text(title).Style(style.FontSize(k.bodySize()), style.SingleLine(true)))
+			ui.Row().Style(style.Gap(6), style.MinWidth(0)).Children(func() {
 				if x.pinned {
-					s.pinMark(c)
+					s.pinMark()
 				}
-				s.sourceMark(c, source, false)
-				ui.Text(c, subtitle).FontSize(k.smallSize()).TextColor(k.muted).SingleLine().MinWidth(0)
+				s.sourceMark(source, false)
+				ui.Text(subtitle).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true), style.MinWidth(0))
 			})
 		})
 	}
 	tile.Children(func() {
 		if x.moves == nil {
 			body()
-		} else if s.dragFace(c, key+"-face", label, func(face ui.Element) { face.Column().AlignItems(ui.Start).Gap(8) }, body) {
-			open = true
+			return
 		}
+		s.dragFace(key+"-face", label, func(face ui.Element) {
+			face.Style(style.Direction(style.Vertical), style.Align(style.Start), style.Gap(8))
+		}, func() {
+			if open != nil {
+				open()
+			}
+		}, body)
 	})
-	return open && !play, play
 }
 
 // tileBadge is a count at the top end of a tile's cover, in the accent.
-func (s *shell) tileBadge(c *ui.Context, n int) {
+func (s *shell) tileBadge(n int) {
 	k := &s.lk
 	label := locales.PodcastsNewCount(n)
-	ui.Box(c).Absolute().Top(8).End(8).Height(24).MinWidth(24).PaddingX(7).Radius(12).Background(k.accent).Center().
+	ui.Box().Style(style.Position(style.Absolute), style.Top(8), style.InsetEnd(8), style.Height(24), style.MinWidth(24), style.Padding(0, 7, 0, 7), style.Radius(12), style.Background(k.accent), style.Align(style.Center), style.Justify(style.Center)).
 		Label(label).Tooltip(label).Children(func() {
-		ui.Text(c, numeral(n)).FontSize(k.captionSize()).FontWeight(700).FontFeatures("tnum").TextColor(k.accentText).SingleLine().AccessHidden(true)
+		ui.Text(numeral(n)).Style(style.FontSize(k.captionSize()), style.FontWeight(700), style.FontFeatures("tnum"), style.TextColor(k.accentText), style.SingleLine(true)).AccessHidden(true)
 	})
 }
 
 // shelf is a titled row of tiles that scrolls sideways.
-func (s *shell) shelf(c *ui.Context, key, title string, tiles func()) {
-	s.shelfWith(c, key, title, nil, tiles)
+func (s *shell) shelf(key, title string, tiles func()) {
+	s.shelfWith(key, title, nil, tiles)
 }
 
 // shelfWith is a shelf with links in its title's row, as to make what it
 // shows. Its arrows scroll it by most of its width.
-func (s *shell) shelfWith(c *ui.Context, key, title string, links, tiles func()) {
+func (s *shell) shelfWith(key, title string, links, tiles func()) {
 	k := &s.lk
 	// A shelf of each page keeps its own place: two pages of a kind show
 	// at once as one slides in.
 	at := s.pagePath + " " + key
 	st := s.shelfScroll[at]
 	if st == nil {
-		st = &ui.ScrollState{}
+		st = ui.NewScrollState()
 		s.shelfScroll[at] = st
 	}
-	step := 0.8 * (s.paneWidth(c) - 2*k.gutter)
-	col := ui.Column(c.Key(key)).Margin(0, 0, k.sections())
+	col := ui.Column().Key(key).Style(style.Margin(0, 0, k.sections()))
 	if s.shelfMore.reveal == at {
 		// A shelf turned back into its row from under its grid shows
 		// again, scrolled to as little as shows it whole (#1372); its
 		// More, when it takes the focus, shows with it.
 		s.shelfMore.reveal = ""
-		col.ScrollIntoView()
+		col.ScrollIntoView(ui.ScrollIntoViewOptions{})
 	}
-	if h, far := s.farFromView(c, "shelf "+at, col); far {
-		col.Height(h) // its tiles build once it nears the view
-		return
-	}
-	col.Children(func() {
-		s.sectionHead(c, title, func() {
+	s.nearBuilds("shelf "+key, col, k.shelfHeight(), func() {
+		s.sectionHead(title, func() {
 			if links != nil {
 				links()
 			}
-			if s.iconButton(c, key+"-back", "back", locales.TilesScrollBack(title), false, 18).Clicked() {
-				st.ScrollTo(max(st.X-step, 0), 0, ui.Smooth)
-			}
-			if s.iconButton(c, key+"-on", "forward", locales.TilesScrollOn(title), false, 18).Clicked() {
-				st.ScrollTo(min(st.X+step, st.MaxX), 0, ui.Smooth)
-			}
+			step := func() float32 { return 0.8 * (s.paneWidth() - 2*k.gutter) }
+			s.iconButton(key+"-back", "back", locales.TilesScrollBack(title), false, 18).OnClick(func() {
+				st.ScrollTo(max(st.X()-step(), 0), 0, ui.Smooth)
+			})
+			s.iconButton(key+"-on", "forward", locales.TilesScrollOn(title), false, 18).OnClick(func() {
+				st.ScrollTo(min(st.X()+step(), st.MaxX()), 0, ui.Smooth)
+			})
 		})
-		ui.ScrollHorizontal(c).TrackScroll(st).Gap(k.gap).Padding(0, 0, 12).Children(tiles)
+		ui.ScrollView().Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX), style.Gap(k.gap), style.Padding(0, 0, 12)).TrackScroll(st).Children(tiles)
 	})
 }
 
 // itemTile shows any item of a shelf; tracks are the shelf's, which play
 // in order.
-func (s *shell) itemTile(c *ui.Context, key string, it media.Item, tracks []media.Track) {
+func (s *shell) itemTile(key string, it media.Item, tracks []media.Track) {
 	switch {
 	case it.Album != nil:
-		s.albumTile(c, key, *it.Album)
+		s.albumTile(key, *it.Album)
 	case it.Playlist != nil:
-		s.playlistTile(c, key, *it.Playlist)
+		s.playlistTile(key, *it.Playlist)
 	case it.Artist != nil:
-		s.artistTile(c, key, *it.Artist)
+		s.artistTile(key, *it.Artist)
 	case it.Podcast != nil:
-		s.podcastTile(c, key, *it.Podcast)
+		s.podcastTile(key, *it.Podcast)
 	case it.Track != nil:
-		s.trackTileNote(c, key, *it.Track, tracks, it.Note)
+		s.trackTileNote(key, *it.Track, tracks, it.Note)
 	}
 }
 
-func (s *shell) albumTile(c *ui.Context, key string, a media.Album) { s.albumTileWith(c, key, a, nil) }
+func (s *shell) albumTile(key string, a media.Album) { s.albumTileWith(key, a, nil) }
 
 // albumTileWith is an album's tile whose menu more ends, if set.
-func (s *shell) albumTileWith(c *ui.Context, key string, a media.Album, more func(m *ui.Menu)) {
+func (s *shell) albumTileWith(key string, a media.Album, more func(m *ui.Menu)) {
 	var parts []string
 	if a.Kind != "" && a.Kind != media.AlbumKindAlbum {
 		parts = append(parts, string(a.Kind))
@@ -370,14 +408,16 @@ func (s *shell) albumTileWith(c *ui.Context, key string, a media.Album, more fun
 		parts = append(parts, n)
 	}
 	menu := func(m *ui.Menu) {
-		if m.Item(locales.TilesOpen()).Chosen() {
+		m.Item(locales.TilesOpen()).OnClick(func() {
 			s.openAlbum(a.ID)
-		}
-		if m.Item(locales.PlayerPlay()).Chosen() {
+		})
+		m.Item(locales.PlayerPlay()).OnClick(func() {
 			s.playAlbum(a.ID)
-		}
-		if a.Source != media.SourceLocal && !media.Owned(a.Source) && m.Item(locales.TilesDownload()).Chosen() {
-			s.downloadAlbum(a.ID)
+		})
+		if a.Source != media.SourceLocal && !media.Owned(a.Source) {
+			m.Item(locales.TilesDownload()).OnClick(func() {
+				s.downloadAlbum(a.ID)
+			})
 		}
 		s.editAlbumItem(m, a)
 		s.copyLinkItem(m, a.URL)
@@ -392,29 +432,24 @@ func (s *shell) albumTileWith(c *ui.Context, key string, a media.Album, more fun
 			more(m)
 		}
 	}
-	open, play := s.artTileOf(c, key, a.Artwork, a.Title, strings.Join(parts, " · "), a.Source, false, false, true,
-		"play", locales.TilesPlay(a.Title), menu, tileExtras{pinned: s.pinned(a.ID)})
-	switch {
-	case play:
-		s.playAlbum(a.ID)
-	case open:
-		s.openAlbum(a.ID)
-	}
+	s.artTileOf(key, a.Artwork, a.Title, strings.Join(parts, " · "), a.Source, false, false, true,
+		"play", locales.TilesPlay(a.Title), menu, tileExtras{pinned: s.pinned(a.ID)},
+		func() { s.openAlbum(a.ID) }, func() { s.playAlbum(a.ID) })
 }
 
-func (s *shell) playlistTile(c *ui.Context, key string, p media.Playlist) {
-	s.playlistTileWith(c, key, p, nil)
+func (s *shell) playlistTile(key string, p media.Playlist) {
+	s.playlistTileWith(key, p, nil)
 }
 
 // playlistTileWith is a playlist's tile whose menu more ends, if set.
-func (s *shell) playlistTileWith(c *ui.Context, key string, p media.Playlist, more func(m *ui.Menu, p media.Playlist)) {
-	s.playlistTileOf(c, key, p, more, nil)
+func (s *shell) playlistTileWith(key string, p media.Playlist, more func(m *ui.Menu, p media.Playlist)) {
+	s.playlistTileOf(key, p, more, nil)
 }
 
 // playlistTileOf is playlistTileWith, which moves lets the user move, if
 // set (tileExtras). A mix's menu pins it, or unpins it, puts it in a
 // folder of the sidebar (railfolders.go) and tags it (librarytags.go).
-func (s *shell) playlistTileOf(c *ui.Context, key string, p media.Playlist, more func(m *ui.Menu, p media.Playlist), moves func(tile ui.Element)) {
+func (s *shell) playlistTileOf(key string, p media.Playlist, more func(m *ui.Menu, p media.Playlist), moves func(tile ui.Element)) {
 	var parts []string
 	if p.Owner != "" {
 		parts = append(parts, p.Owner)
@@ -423,15 +458,17 @@ func (s *shell) playlistTileOf(c *ui.Context, key string, p media.Playlist, more
 		parts = append(parts, locales.TilesTracks(p.TrackCount))
 	}
 	hidden := s.tracksHidden(p)
-	open, play := s.artTileOf(c, key, p.Artwork, p.Title, strings.Join(parts, " · "), p.Source, false, false, !hidden, "play", locales.TilesPlay(p.Title), func(m *ui.Menu) {
-		if m.Item(locales.TilesOpen()).Chosen() {
+	s.artTileOf(key, p.Artwork, p.Title, strings.Join(parts, " · "), p.Source, false, false, !hidden, "play", locales.TilesPlay(p.Title), func(m *ui.Menu) {
+		m.Item(locales.TilesOpen()).OnClick(func() {
 			s.navigate(playlistPath(p.ID))
-		}
-		if !hidden && m.Item(locales.PlayerPlay()).Chosen() {
-			s.playPlaylist(p.ID)
-		}
-		if !hidden && m.Item(locales.TilesDownload()).Chosen() {
-			s.downloadPlaylist(p.ID)
+		})
+		if !hidden {
+			m.Item(locales.PlayerPlay()).OnClick(func() {
+				s.playPlaylist(p.ID)
+			})
+			m.Item(locales.TilesDownload()).OnClick(func() {
+				s.downloadPlaylist(p.ID)
+			})
 		}
 		s.copyLinkItem(m, p.URL)
 		s.shareItem(m, playlistShare(p))
@@ -444,73 +481,60 @@ func (s *shell) playlistTileOf(c *ui.Context, key string, p media.Playlist, more
 		if more != nil {
 			more(m, p)
 		}
-	}, tileExtras{pinned: s.pinned(p.ID), moves: moves})
-	switch {
-	case play:
-		s.playPlaylist(p.ID)
-	case open:
-		s.navigate(playlistPath(p.ID))
-	}
+	}, tileExtras{pinned: s.pinned(p.ID), moves: moves},
+		func() { s.navigate(playlistPath(p.ID)) }, func() { s.playPlaylist(p.ID) })
 }
 
 // artistTile is an artist's tile, whose menu pins them while the user
 // follows them.
-func (s *shell) artistTile(c *ui.Context, key string, a media.Artist) {
+func (s *shell) artistTile(key string, a media.Artist) {
 	sub := a.Subtitle
 	if sub == "" {
 		sub = locales.TopbarKindArtist()
 	}
 	// The circle shuffles all the artist's songs, as their page's does.
-	open, shuffle := s.artTileOf(c, key, a.Artwork, a.Name, sub, a.Source, true, false, true, "shuffle", locales.TilesShuffle(a.Name), func(m *ui.Menu) {
-		if m.Item(locales.TilesOpen()).Chosen() {
+	s.artTileOf(key, a.Artwork, a.Name, sub, a.Source, true, false, true, "shuffle", locales.TilesShuffle(a.Name), func(m *ui.Menu) {
+		m.Item(locales.TilesOpen()).OnClick(func() {
 			s.navigate(artistPath(a.ID))
-		}
-		if m.Item(locales.PlayerPlay()).Chosen() {
+		})
+		m.Item(locales.PlayerPlay()).OnClick(func() {
 			playArtistID(s, a.ID, false)
-		}
-		if m.Item(locales.PlayerShuffle()).Chosen() {
+		})
+		m.Item(locales.PlayerShuffle()).OnClick(func() {
 			playArtistID(s, a.ID, true)
-		}
+		})
 		s.followItem(m, a)
 		s.blockItem(m, a)
 		s.copyLinkItem(m, a.URL)
 		if s.pinned(a.ID) || s.followsArtist(a) {
 			s.pinItem(m, artistMark(a))
 		}
-	}, tileExtras{pinned: s.pinned(a.ID)})
-	switch {
-	case shuffle:
-		playArtistID(s, a.ID, true)
-	case open:
-		s.navigate(artistPath(a.ID))
-	}
+	}, tileExtras{pinned: s.pinned(a.ID)},
+		func() { s.navigate(artistPath(a.ID)) }, func() { playArtistID(s, a.ID, true) })
 }
 
-func (s *shell) trackTile(c *ui.Context, key string, t media.Track, queue []media.Track) {
-	s.trackTileNote(c, key, t, queue, "")
+func (s *shell) trackTile(key string, t media.Track, queue []media.Track) {
+	s.trackTileNote(key, t, queue, "")
 }
 
 // trackTileNote is a track's tile with a line under its artists, as why a
 // song is on Picked for you (#593): the song of such a tile can be hidden
 // from suggestions.
-func (s *shell) trackTileNote(c *ui.Context, key string, t media.Track, queue []media.Track, note string) {
-	cur, ok := s.st.Current()
-	active := ok && cur.Track.ID == t.ID
+func (s *shell) trackTileNote(key string, t media.Track, queue []media.Track, note string) {
 	subtitle := names(t.Artists)
 	if note != "" {
 		subtitle = strings.Join([]string{subtitle, note}, " · ")
 	}
-	open, play := s.artTileOf(c, key, t.Artwork, t.Title, subtitle, t.Source, false, active, true, "play", locales.TilesPlay(t.Title), func(m *ui.Menu) {
+	s.artTileOf(key, t.Artwork, t.Title, subtitle, t.Source, false, false, true, "play", locales.TilesPlay(t.Title), func(m *ui.Menu) {
 		s.trackMenuOf(m, t, -1, note != "")
-	}, tileExtras{song: &t})
-	switch {
-	case play:
-		s.playFrom(queue, t)
-	case open && t.Album != nil && t.Album.ID != "":
-		s.navigate(albumPath(t.Album.ID))
-	case open:
-		s.playFrom(queue, t)
-	}
+	}, tileExtras{song: &t, current: func() bool { return s.isCur.Is(t.ID) }},
+		func() {
+			if t.Album != nil && t.Album.ID != "" {
+				s.navigate(albumPath(t.Album.ID))
+			} else {
+				s.playFrom(queue, t)
+			}
+		}, func() { s.playFrom(queue, t) })
 }
 
 // playFrom plays tracks from t.
@@ -546,9 +570,9 @@ func (s *shell) playCollection(load func(ctx context.Context) ([]media.Track, er
 		s.update(func() {
 			switch {
 			case err != nil:
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			case len(tracks) == 0:
-				s.notes = append(s.notes, player.Notice{Message: locales.TilesNothingToPlay()})
+				s.tell(player.Notice{Message: locales.TilesNothingToPlay()})
 			default:
 				s.p.PlayAll(tracks, false)
 			}
@@ -558,15 +582,15 @@ func (s *shell) playCollection(load func(ctx context.Context) ([]media.Track, er
 
 // shelves shows shelves, each a row of tiles; a shelf's tracks play as one
 // queue.
-func (s *shell) shelves(c *ui.Context, key string, shelves []media.Shelf) {
+func (s *shell) shelves(key string, shelves []media.Shelf) {
 	for i, sh := range shelves {
-		s.itemShelf(c, key+"-"+count(i), sh)
+		s.itemShelf(key+"-"+count(i), sh)
 	}
 }
 
 // itemShelf shows the shelf sh, keyed key: a row of its tiles, whose
 // tracks play as one queue.
-func (s *shell) itemShelf(c *ui.Context, key string, sh media.Shelf) {
+func (s *shell) itemShelf(key string, sh media.Shelf) {
 	// What the settings hide doesn't show (explicit.go).
 	sh, shows := s.shownShelf(sh)
 	if !shows {
@@ -588,67 +612,24 @@ func (s *shell) itemShelf(c *ui.Context, key string, sh media.Shelf) {
 	if len(tracks) > 0 {
 		// The buttons play what the page's buttons do: PlayAll, in order.
 		links = func() {
-			if s.iconButton(c, key+"-play", "play", locales.TilesPlay(sh.Title), false, 18).Clicked() {
+			s.iconButton(key+"-play", "play", locales.TilesPlay(sh.Title), false, 18).OnClick(func() {
 				s.p.PlayAll(tracks, false)
-			}
-			if len(tracks) > 1 && s.iconButton(c, key+"-shuffle", "shuffle", locales.TilesShuffle(sh.Title), false, 18).Clicked() {
-				s.shuffled(tracks)
+			})
+			if len(tracks) > 1 {
+				s.iconButton(key+"-shuffle", "shuffle", locales.TilesShuffle(sh.Title), false, 18).OnClick(func() {
+					s.shuffled(tracks)
+				})
 			}
 		}
 	}
 	if more {
 		if _, isPL := morePlaylistID(sh); !isPL && s.shelfMore.expanded[s.shelfMoreAt(key, sh)] {
-			s.expandedShelf(c, key, sh)
+			s.expandedShelf(key, sh)
 			return
 		}
-		links = s.moreLink(c, key, sh, links)
+		links = s.moreLink(key, sh, links)
 	}
-	s.shelfWith(c, key, sh.Title, links, func() {
-		// The tiles far to either side take their room, and build nothing.
-		n := len(sh.Items)
-		from, to := s.nearTiles(c, key, n)
-		step := s.lk.tileWidth() + s.lk.gap
-		if from > 0 {
-			ui.Box(c).Width(float32(from)*step - s.lk.gap).Shrink(0)
-		}
-		for j := from; j < to; j++ {
-			s.itemTile(c, key+"-"+count(j), sh.Items[j], tracks)
-		}
-		if to < n {
-			ui.Box(c).Width(float32(n-to)*step - s.lk.gap).Shrink(0)
-		}
+	s.shelfWith(key, sh.Title, links, func() {
+		s.nearShelfTiles(key, len(sh.Items), func(j int) { s.itemTile(key+"-"+count(j), sh.Items[j], tracks) })
 	})
-}
-
-// nearTiles returns the tiles, of the n art tiles of the shelf keyed key,
-// that showed in the frame before, or within the pane's width of them. A
-// shelf that scrolled since asks for another frame, as followMoves does.
-func (s *shell) nearTiles(c *ui.Context, key string, n int) (from, to int) {
-	at := s.pagePath + " " + key
-	x := float32(0)
-	if st := s.shelfScroll[at]; st != nil {
-		x = st.X
-	}
-	s.moved(c, "tiles "+at, x)
-	w, step := s.paneWidth(c), s.lk.tileWidth()+s.lk.gap
-	from = min(max(int((x-w)/step), 0), n)
-	to = min(max(int(math.Ceil(float64((x+2*w)/step))), from), n)
-	return from, to
-}
-
-// nearShelfTiles builds, of the n art tiles of the shelf keyed key, those
-// near the view (nearTiles) with tile, which is given each one's place:
-// those far to either side take their room, and build nothing.
-func (s *shell) nearShelfTiles(c *ui.Context, key string, n int, tile func(i int)) {
-	from, to := s.nearTiles(c, key, n)
-	step := s.lk.tileWidth() + s.lk.gap
-	if from > 0 {
-		ui.Box(c).Width(float32(from)*step - s.lk.gap).Shrink(0)
-	}
-	for i := from; i < to; i++ {
-		tile(i)
-	}
-	if to < n {
-		ui.Box(c).Width(float32(n-to)*step - s.lk.gap).Shrink(0)
-	}
 }

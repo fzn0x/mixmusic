@@ -4759,7 +4759,7 @@
   "wavyProgressDescription": "İlerleme çubuğunun çalınan kısmı, müzik çalarken hareket eden ve duraklatılınca düz duran hafif bir dalgadır. Sisteminiz daha az hareket isterken durağan kalır.",
   "wavyProgressTitle": "Dalgalı ilerleme çubuğu",
   "webViewMissing": "{feature, select, signIn {YouTube Music'te oturum açmak} spotifySignIn {Spotify'da oturum açmak} spotify {MixMusic'te Spotify çalmak} videos {Müzik videolarını göstermek} other {Bu}} için sistemin web görünümü gerekir ve bu bilgisayarda yok",
-  "webViewMissingLinux": "{feature, select, signIn {YouTube Music'te oturum açmak} spotifySignIn {Spotify'da oturum açmak} spotify {MixMusic'te Spotify çalmak} videos {Müzik videolarını göstermek} other {Bu}} için WebKitGTK gerekir ve bu bilgisayarda yok: Debian ve Ubuntu'da libwebkit2gtk-4.1-0, Fedora'da webkit2gtk4.1 paketini kurun",
+  "webViewMissingLinux": "{feature, select, signIn {YouTube Music'te oturum açmak} spotifySignIn {Spotify'da oturum açmak} spotify {MixMusic'te Spotify çalmak} videos {Müzik videolarını göstermek} other {Bu}} için WebKitGTK gerekir ve bu bilgisayarda yok: Debian ve Ubuntu'da libwebkitgtk-6.0-4, Fedora'da webkitgtk6.0 paketini kurun",
   "webViewMissingWindows": "{feature, select, signIn {YouTube Music'te oturum açmak} spotifySignIn {Spotify'da oturum açmak} spotify {MixMusic'te Spotify çalmak} videos {Müzik videolarını göstermek} other {Bu}} için Microsoft'un WebView2 Runtime bileşeni gerekir ve bu bilgisayarda yok: https://go.microsoft.com/fwlink/p/?LinkId=2124703 adresinden edinin",
   "welcomeChange": "Bunu istediğiniz zaman Ayarlar › Hesaplar bölümünden değiştirebilirsiniz.",
   "welcomeContinue": "Devam",

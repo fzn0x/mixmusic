@@ -16,9 +16,9 @@ func slideTo(t *testing.T, s *shell, tt *ui.Tester, name string, key ui.Key) {
 	if !ok {
 		t.Fatalf("no slider %q: %q", name, tt.Texts())
 	}
-	tt.ClickAt(a.Bounds.X+a.Bounds.W/2, a.Bounds.Y+a.Bounds.H/2)
+	tt.ClickAt(pt(a.Bounds.X+a.Bounds.W/2, a.Bounds.Y+a.Bounds.H/2))
 	tt.Key(0, key)
-	s.drain()
+	drain(s)
 	tt.Frame()
 }
 

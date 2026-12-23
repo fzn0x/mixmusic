@@ -15,7 +15,7 @@ func (s *shell) takeFromQueue(uid, title string) {
 			return
 		}
 		s.update(func() {
-			s.actionToasts = append(s.actionToasts, actionToast{locales.PanelRemovedFromQueue(title), locales.PlayerUndo(), func() {
+			s.tellAction(actionToast{locales.PanelRemovedFromQueue(title), locales.PlayerUndo(), func() {
 				s.putBack(t, title)
 			}})
 		})
@@ -37,6 +37,6 @@ func (s *shell) putBack(t player.Taken, title string) {
 		if ok {
 			return
 		}
-		s.update(func() { s.notes = append(s.notes, notice(locales.PanelQueueChanged(title))) })
+		s.update(func() { s.tell(notice(locales.PanelQueueChanged(title))) })
 	})
 }

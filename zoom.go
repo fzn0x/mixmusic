@@ -10,6 +10,7 @@ import (
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/i18n"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -58,12 +59,11 @@ func percent(z float64) string {
 	return i18n.FormatNumber(i18n.Locale(), math.Floor(z*100+1e-6)/100, i18n.NumberOptions{Percent: true})
 }
 
-// applyZoom zooms the main window by the zoom chosen, as far as it has
-// room for, and shows the toast of a change. It runs first in the frame,
-// which then builds at the new size.
-func (s *shell) applyZoom(c *ui.Context) {
-	w, h := c.Size()
-	z := c.Zoom()
+// applyZoom zooms the main window, w by h DIPs at zoom z, by the zoom
+// chosen, as far as it has room for, and shows the toast of a change. It
+// runs as the window's size or zoom, or the zoom chosen, changes.
+func (s *shell) applyZoom(w, h, z float32) {
+	c := ui.Current()
 	if z <= 0 {
 		z = 1
 	}
@@ -115,7 +115,8 @@ func (s *shell) zoomBy(dir int) {
 	s.setZoom(next)
 }
 
-// setZoom chooses the zoom z, keeps it, and has the next frame tell it.
+// setZoom chooses the zoom z, keeps it, and has the window take it and
+// tell it (applyZoom), at once.
 func (s *shell) setZoom(z float64) {
 	s.set.Zoom = z
 	s.zoomToast = true
@@ -124,9 +125,7 @@ func (s *shell) setZoom(z float64) {
 		s.miniChoose(z)
 	}
 	s.save()
-	if s.win != nil {
-		s.win.Invalidate()
-	}
+	s.prefs.Set(s.set.Clean())
 }
 
 // miniZooms are the zooms the apps' mini players chose, one each, until
@@ -202,7 +201,7 @@ func init() { addSettings(colorTypeRows, 30, (*shell).zoomRow) }
 
 // zoomRow is the setting of the zoom, in Settings › Appearance. Its keys
 // show where the window shows keys (showsKeys).
-func (s *shell) zoomRow(c *ui.Context) {
+func (s *shell) zoomRow() {
 	description := locales.MenuZoomDescription()
 	if keys := s.zoomKeys(); keys != "" && s.showsKeys() {
 		description += " " + keys
@@ -210,7 +209,7 @@ func (s *shell) zoomRow(c *ui.Context) {
 	if limit := s.zoomLimit(); limit != "" {
 		description += " " + limit
 	}
-	s.row(c, locales.MenuZoomLabel(), description, func() {
+	s.row(locales.MenuZoomLabel(), description, func() {
 		labels := make([]string, len(settings.ZoomSteps))
 		chosen := ""
 		for i, z := range settings.ZoomSteps {
@@ -219,13 +218,14 @@ func (s *shell) zoomRow(c *ui.Context) {
 				chosen = labels[i]
 			}
 		}
-		if s.selectOf(c.Key("zoom"), &chosen, labels).Width(120).Label(locales.MenuZoomLabel()).Changed() {
+		picked := ui.NewSignal(chosen)
+		s.selectOf(picked, labels).Key("zoom").Style(style.Width(120)).Label(locales.MenuZoomLabel()).OnChange(func() {
 			for i, l := range labels {
-				if l == chosen {
+				if l == picked.Peek() {
 					s.setZoom(settings.ZoomSteps[i])
 				}
 			}
-		}
+		})
 	}, "scale")
 }
 

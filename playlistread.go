@@ -10,6 +10,7 @@ import (
 	"errors"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -95,6 +96,7 @@ func (s *shell) readRest(r *playlistRead) {
 				return
 			}
 			r.waiting = left > 0
+			s.touch()
 		})
 	})
 	go func() {
@@ -106,12 +108,15 @@ func (s *shell) readRest(r *playlistRead) {
 					return
 				}
 				r.p = p
-				s.loadStamp++
+				s.loadsChanged()
+				s.touch()
 			})
 		})
 		s.update(func() {
 			if s.loads[r.key] == r {
 				s.readDone(r, p, err)
+				s.loadsChanged()
+				s.touch()
 			}
 		})
 	}()
@@ -143,13 +148,14 @@ func (s *shell) whenRead(r *playlistRead, does string, do func([]media.Track)) {
 	}
 	cur, _ := s.st.Current()
 	r.then, r.from, r.does = do, cur.UID, does
+	s.touch()
 }
 
 // readLine tells how the reading of r, a list that noun names, goes: how
 // many of its tracks came while the rest come, and what plays once they're
 // here; how many could be read when a page failed, with a way to try
 // again; and where a list too long was cut.
-func (s *shell) readLine(c *ui.Context, r *playlistRead, noun string) {
+func (s *shell) readLine(r *playlistRead, noun string) {
 	k := &s.lk
 	n, count := len(r.p.Tracks), r.p.TrackCount
 	switch {
@@ -173,25 +179,25 @@ func (s *shell) readLine(c *ui.Context, r *playlistRead, noun string) {
 		default:
 			text = locales.PlaylistReadLoading(n)
 		}
-		ui.Row(c).Gap(8).Margin(0, 0, 16).Children(func() {
-			ui.Spinner(c).Size(16, 16).Label(locales.PlaylistReadLoadingLabel())
-			ui.Text(c, text).FontSize(k.smallSize()).TextColor(k.muted).FontFeatures("tnum")
+		ui.Row().Style(style.Gap(8)).Style(style.Margin(0, 0, 16)).Children(func() {
+			ui.Spinner().Style(style.Width(16), style.Height(16)).Label(locales.PlaylistReadLoadingLabel())
+			ui.Text(text).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
 		})
 	case r.err != nil:
 		msg := locales.PlaylistReadPartialFirst(n, noun, errorText(r.err))
 		if count > n {
 			msg = locales.PlaylistReadPartialOf(n, noun, count, errorText(r.err))
 		}
-		ui.Column(c).Margin(0, 0, 16).Children(func() {
-			s.problem(c, errors.New(msg), func() { s.readRest(r) })
+		ui.Column().Style(style.Margin(0, 0, 16)).Children(func() {
+			s.problem(errors.New(msg), func() { s.readRest(r); s.touch() })
 		})
 	case r.p.Cut:
 		text := locales.PlaylistReadCut(media.MaxTracks, noun)
 		if count > n {
 			text = locales.PlaylistReadCutOf(noun, count, n)
 		}
-		ui.Text(c, text).FontSize(k.smallSize()).TextColor(k.muted).Margin(0, 0, 16).MaxWidth(640)
+		ui.Text(text).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640)).Style(style.Margin(0, 0, 16))
 	case readShort(r.p):
-		s.shortLine(c, r, noun)
+		s.shortLine(r, noun)
 	}
 }

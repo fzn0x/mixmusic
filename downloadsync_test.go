@@ -73,6 +73,7 @@ func newRoadTripShell(t *testing.T, more ...media.Track) (*shell, *loaded[media.
 func answerAgain(l *loaded[media.Playlist], tracks []media.Track) {
 	l.value.Tracks = tracks
 	l.answers++
+	l.changed()
 }
 
 // TestDownloadAddedOnLoad downloads the tracks added to a playlist
@@ -108,7 +109,7 @@ func TestDownloadAddedOnLoad(t *testing.T) {
 	// The user removes the download of the track added: the head offers it
 	// again, with the failed track, once nothing waits.
 	s.svc.Downloads.Remove(added.ID)
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("download 2 more") {
 		t.Errorf("the page shows %q", tt.Texts())
 	}
@@ -116,7 +117,7 @@ func TestDownloadAddedOnLoad(t *testing.T) {
 	// A refresh brings another track.
 	another := testTrack("yt:ddddddddddd", "Low Tide Choir", "Made-up Band", "Night Drives", media.SourceYouTube)
 	answerAgain(l, append(slices.Clone(l.value.Tracks), another))
-	tt.Frame()
+	drain(s)
 	tt.Frame()
 	if k := s.kept.State(another.ID).Kind; k != downloads.Waiting {
 		t.Errorf("after a refresh, the track added is %v", k)
@@ -135,7 +136,7 @@ func TestDownloadAddedOffer(t *testing.T) {
 	tt := tester(t, s)
 	show(s, tt, "/playlist/pl-road")
 	s.svc.Downloads.Remove(added.ID)
-	tt.Frame()
+	redraw(s)
 	click(t, s, tt, "download 2 more")
 	tt.Frame()
 	if s.kept.State(added.ID).Kind != downloads.Waiting || s.kept.State(roadTripFailed.ID).Kind != downloads.Waiting {
@@ -213,7 +214,7 @@ func TestDownloadAddedMany(t *testing.T) {
 		t.Errorf("still told %d times, a while after", n)
 	}
 	click(t, s, tt, "download 151 more")
-	if s.asking == nil || s.asking.title != "download 153 tracks" {
+	if s.asking.Peek() == nil || s.asking.Peek().title != "download 153 tracks" {
 		t.Errorf("download 151 more asks %+v", s.asking)
 	}
 }
@@ -232,7 +233,7 @@ func TestDownloadAddedLiked(t *testing.T) {
 	if err := s.svc.Collection.SetLiked(ctx, roadTripDone[1], true); err != nil {
 		t.Fatal(err)
 	}
-	tt.Frame()
+	redraw(s)
 	tt.Frame()
 	if k := s.kept.State(roadTripDone[1].ID).Kind; k != downloads.Waiting {
 		t.Errorf("the song liked is %v", k)
@@ -255,7 +256,7 @@ func TestDownloadAddedSetting(t *testing.T) {
 		t.Fatalf("Tab doesn't reach the switch: the page shows %q", tt.Texts())
 	}
 	tt.Key(0, ui.KeySpace)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if s.svc.Preferences.Get().DownloadAdded {
 		t.Error("the switch wasn't kept")
@@ -278,7 +279,7 @@ func TestDownloadLikedSetting(t *testing.T) {
 		t.Fatalf("Tab doesn't reach the switch: the page shows %q", tt.Texts())
 	}
 	tt.Key(0, ui.KeySpace)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !s.svc.Preferences.Get().DownloadLiked {
 		t.Fatal("the switch wasn't kept")
@@ -287,7 +288,7 @@ func TestDownloadLikedSetting(t *testing.T) {
 	if err := s.svc.Collection.SetLiked(context.Background(), song, true); err != nil {
 		t.Fatal(err)
 	}
-	tt.Frame()
+	redraw(s)
 	tt.Frame()
 	if k := s.kept.State(song.ID).Kind; k == downloads.None {
 		t.Error("the song liked doesn't download")
@@ -313,7 +314,7 @@ func TestDownloadCheckSetting(t *testing.T) {
 		t.Fatalf("Tab doesn't reach the switch: the page shows %q", tt.Texts())
 	}
 	tt.Key(0, ui.KeySpace)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !s.svc.Preferences.Get().CheckDownloadedLists {
 		t.Error("the switch wasn't kept")

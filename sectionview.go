@@ -1,9 +1,13 @@
 package main
 
 import (
+	"slices"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
+
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // The pages whose pivots switch their sections, Settings, the Library,
@@ -22,6 +26,28 @@ import (
 // no page.
 func oneSection(tab string) bool { return !strings.Contains(tab, "/") }
 
+// sectionPivot is the pivot of a page of sections at path, whose tabs are
+// the ones ids tells: at first the one tab names, or the first where it
+// names none of them, as the page's own path. One chosen goes to its path.
+// follow moves the pivot to the tab of the section the router shows, as a
+// link or Back changes it.
+func (s *shell) sectionPivot(path, tab string, ids func() []string) (pick *ui.Signal[int], follow func(tab string)) {
+	at := func(tab string) int { return max(slices.Index(ids(), tab), 0) }
+	current := tab
+	pick = ui.NewSignal(at(tab))
+	ui.Watch(pick.Get, func(i, was int) {
+		if tabs := ids(); i != was && i >= 0 && i < len(tabs) && i != at(current) {
+			s.router.Replace(path + "/" + tabs[i])
+		}
+	})
+	return pick, func(tab string) {
+		ui.Current().Post(func() {
+			current = tab
+			pick.Set(at(tab))
+		})
+	}
+}
+
 // sectionView builds the section shown of a page of sections, r, under
 // what the page built of itself: section builds the section named tab, ""
 // for the page's own path.
@@ -39,25 +65,43 @@ func oneSection(tab string) bool { return !strings.Contains(tab, "/") }
 // "/settings/accounts". No section is deeper than another: the view fades
 // them all in, as the router's Transition, which it reads as it builds,
 // says while it does.
-func (s *shell) sectionView(c *ui.Context, r *ui.Route, section func(tab string)) {
-	sp := &s.here
-	shown := sp.built && sp.path == s.pagePath && s.capScroll == nil
+func (s *shell) sectionView(r *ui.Route, section func(tab string)) {
+	pg := s.hereNow()
+	sc := s.scrollOf(pg)
 	// Where the sections start down the page, and their sides, as laid out
 	// last: the view's, which follows.
-	mark := ui.Box(c.Key("sections-start")).AlignSelf(ui.Stretch)
-	start, _, measured := s.downPage(mark)
-	if shown && measured {
-		b, in := mark.LayoutBounds(), sp.content.LayoutBounds()
-		sp.inset = sectionInset{left: b.X - in.X, top: start, right: in.X + in.W - b.X - b.W}
-	}
-	was := s.router.Transition
-	s.router.Transition = ui.TransitionFade
-	defer func() { s.router.Transition = was }()
-	r.View(c, func(in *ui.Route) {
-		if shown {
-			s.placeSection(in, start, measured)
+	mark := ui.Box().Key("sections-start").Style(style.AlignSelf(style.Stretch))
+	var start float32
+	var measured bool
+	ui.Watch(mark.Size().Get, func(ui.Size, ui.Size) {
+		top, _, ok := downPageOf(pg, mark)
+		if !ok {
+			return
 		}
-		section(strings.TrimPrefix(in.Path(), "/"))
+		start, measured = top, true
+		b, in := mark.LayoutBounds(), pg.content.LayoutBounds()
+		pg.inset.Set(sectionInset{left: b.X - in.X, top: top, right: in.X + in.W - b.X - b.W})
+	})
+	// The first section is made with the page, which shows where it
+	// starts: only the sections after it place the page.
+	first := true
+	ui.Current().Post(func() { first = false })
+	page := s.cur
+	r.View(func(in *ui.Route) {
+		in.Transition(ui.PageFade)
+		// It takes the focus as it shows: screen readers read the page's name.
+		in.Title(page.title)
+		s.placeSection(in, sc, !first && s.capScroll == nil, func() (float32, bool) { return start, measured })
+		// The page is at the section's path while the section shows.
+		path := ui.Untrack(s.router.Path)
+		s.alsoAt(pg, path)
+		s.inPage(s.sectionOf(page, path), func() {
+			if tab := strings.TrimPrefix(in.Path(), "/"); oneSection(tab) {
+				section(tab)
+			} else {
+				s.nothingHere(locales.ShellLostWhy())
+			}
+		})
 	})
 }
 
@@ -66,34 +110,34 @@ func (s *shell) sectionView(c *ui.Context, r *ui.Route, section func(tab string)
 type sectionInset struct{ left, top, right float32 }
 
 // sectionPlace is where the page scrolled while a section showed, which
-// the section's page keeps while the history holds it.
+// the section keeps while the history holds it.
 type sectionPlace struct {
 	y     float32
 	shown bool
 }
 
-// sectionPlaceKey keys a section's place among the states of its page.
-type sectionPlaceKey struct{}
-
-// placeSection scrolls the page for the section of route in as it shows:
-// to where the page was, for a section shown again, and for one shown
-// anew, to the page's top if the page showed further down than start,
-// where the sections start.
-func (s *shell) placeSection(in *ui.Route, start float32, measured bool) {
-	place := ui.Local(in.Page(), sectionPlaceKey{}, func() sectionPlace { return sectionPlace{} })
-	if place == nil {
-		return
-	}
-	sp := &s.here
-	if sp.section != place {
-		sp.section = place
-		sc := s.pageScrolled()
-		switch {
-		case place.shown:
-			sc.Y = place.y
-		case measured && s.pageY() > start:
-			sc.Y = 0
+// placeSection scrolls the page sc for the section of route in as it
+// shows, if place is set: to where the page was, for a section shown
+// again, and for one shown anew, to the page's top if the page showed
+// further down than where the sections start, which where tells.
+func (s *shell) placeSection(in *ui.Route, sc *ui.ScrollState, place bool, where func() (float32, bool)) {
+	at := &sectionPlace{}
+	active := false
+	ui.Watch(in.Active, func(on, _ bool) {
+		active = on
+		if !on || !place {
+			return
 		}
-	}
-	place.y, place.shown = s.pageY(), true
+		switch start, measured := where(); {
+		case at.shown:
+			sc.ScrollTo(0, at.y)
+		case measured && max(sc.Y(), 0) > start:
+			sc.ScrollTo(0, 0)
+		}
+	})
+	ui.Watch(sc.Y, func(y, _ float32) {
+		if active {
+			at.y, at.shown = max(y, 0), true
+		}
+	})
 }

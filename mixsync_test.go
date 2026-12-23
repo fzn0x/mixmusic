@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 
@@ -34,6 +35,12 @@ func (a *mixSyncAsks) got() []string {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	return slices.Clone(a.asked)
+}
+
+// linked are the asks but the bring-backs, which a page of a mix kept in
+// step asks once it shows it is.
+func (a *mixSyncAsks) linked() []string {
+	return slices.DeleteFunc(a.got(), func(q string) bool { return strings.HasPrefix(q, "bring back ") })
 }
 
 func (a *mixSyncAsks) link(id string, l app.MixLink) {
@@ -129,7 +136,7 @@ func TestShareKeepsInStep(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if s.naming == nil || s.naming.check == nil || !s.naming.check.on || !tt.HasText("Keep it in step") {
+	if s.naming.Peek() == nil || s.naming.Peek().check == nil || !s.naming.Peek().check.on.Peek() || !tt.HasText("Keep it in step") {
 		t.Fatalf("sharing asks %+v", s.naming)
 	}
 	asks.gate.Lock()
@@ -137,13 +144,13 @@ func TestShareKeepsInStep(t *testing.T) {
 	asks.gate.Unlock()
 	heard(t, s, "Night walk keeps in step with YouTube Music now, with 2 tracks", false)
 	heard(t, s, "Made Night walk on YouTube Music: copied its link, which anyone can open", false)
-	if got := asks.got(); !slices.Equal(got, []string{"link " + mix.ID + " Night walk unlisted"}) {
+	if got := asks.linked(); !slices.Equal(got, []string{"link " + mix.ID + " Night walk unlisted"}) {
 		t.Errorf("asked %q", got)
 	}
 	if got := copied(); !slices.Equal(got, []string{"https://music.youtube.com/playlist?list=PLkept"}) {
 		t.Errorf("copied %q", got)
 	}
-	tt.Frame()
+	redraw(s)
 	if got := s.router.Path(); got != playlistPath("yt:PLkept") {
 		t.Errorf("linked, the window shows %q", got)
 	}
@@ -167,7 +174,7 @@ func TestSaveAsCopiesOnce(t *testing.T) {
 			t.Fatal(err)
 		}
 		tt.Frame()
-		if s.naming == nil || s.naming.check == nil || !s.naming.check.on {
+		if s.naming.Peek() == nil || s.naming.Peek().check == nil || !s.naming.Peek().check.on.Peek() {
 			t.Fatalf("saving asks %+v", s.naming)
 		}
 	}
@@ -186,8 +193,8 @@ func TestSaveAsCopiesOnce(t *testing.T) {
 	show(s, tt, playlistPath(mix.ID))
 	save()
 	click(t, s, tt, "create")
-	until(t, s, tt, "the link", func() bool { return len(asks.got()) == 1 })
-	if got := asks.got(); got[0] != "link "+mix.ID+" Night walk private" {
+	until(t, s, tt, "the link", func() bool { return len(asks.linked()) == 1 })
+	if got := asks.linked(); got[0] != "link "+mix.ID+" Night walk private" {
 		t.Errorf("asked %q", got)
 	}
 }
@@ -210,7 +217,7 @@ func TestMixSyncMenu(t *testing.T) {
 	}
 	asks.gate.Unlock()
 	heard(t, s, "Night walk keeps in step with YouTube Music now, with 2 tracks", false)
-	if got := asks.got(); !slices.Equal(got, []string{"link " + mix.ID + " Night walk private"}) {
+	if got := asks.linked(); !slices.Equal(got, []string{"link " + mix.ID + " Night walk private"}) {
 		t.Errorf("asked %q", got)
 	}
 	until(t, s, tt, "the fact", func() bool { return textHolds(tt, "linked to YouTube Music") })
@@ -218,6 +225,7 @@ func TestMixSyncMenu(t *testing.T) {
 		t.Errorf("linked from its page, the window shows %q", got)
 	}
 	asks.link(mix.ID, app.MixLink{Playlist: "yt:PLkept", Out: 1})
+	redraw(s)
 	until(t, s, tt, "the tracks that stay out", func() bool { return textHolds(tt, "linked to YouTube Music, 1 track stays out") })
 	items := mixMoreMenu(t, tt)
 	if !slices.Contains(items, "Open on YouTube Music") || !slices.Contains(items, "Stop keeping in step") || slices.Contains(items, "Keep in step with YouTube Music") {
@@ -260,8 +268,8 @@ func TestDeleteLinkedMix(t *testing.T) {
 			t.Fatal(err)
 		}
 		tt.Frame()
-		if !tt.HasText("Also delete its playlist on YouTube Music") || s.mixSync.deleteToo {
-			t.Fatalf("the delete asks %q, ticked %v", tt.Texts(), s.mixSync.deleteToo)
+		if !tt.HasText("Also delete its playlist on YouTube Music") || tt.Checked("Also delete its playlist on YouTube Music") {
+			t.Fatalf("the delete asks %q, ticked or not", tt.Texts())
 		}
 		if too {
 			click(t, s, tt, "Also delete its playlist on YouTube Music")

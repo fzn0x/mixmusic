@@ -3,17 +3,17 @@
 | System | Download |
 | --- | --- |
 | **Windows** 10 and 11 | [Installer](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-windows-amd64-setup.exe), or [for Arm](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-windows-arm64-setup.exe). Without installing: [portable zip](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-windows-amd64-portable.zip), or [for Arm](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-windows-arm64-portable.zip) |
-| **macOS** 12 and later | [Disk image](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-macos-universal.dmg), Apple silicon and Intel |
-| **Debian, Ubuntu** | [`.deb`](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-linux-amd64.deb), or [for Arm64](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-linux-arm64.deb) |
-| **Fedora, openSUSE** | [`.rpm`](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-linux-amd64.rpm), or [for Arm64](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-linux-arm64.rpm) |
-| **Any Linux** | [AppImage](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-linux-amd64.AppImage), or [for Arm64](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-linux-arm64.AppImage): make it executable and open it |
+| **macOS** 13 and later | [Disk image](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-macos13-universal.dmg), Apple silicon and Intel |
+| **Debian** 13 and **Ubuntu** 24.04, and later | [`.deb`](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-linux-gtk4-amd64.deb), or [for Arm64](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-linux-gtk4-arm64.deb) |
+| **Fedora** 40 and **openSUSE**, and later | [`.rpm`](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-linux-gtk4-amd64.rpm), or [for Arm64](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-linux-gtk4-arm64.rpm) |
+| **Any Linux** with GTK 4.14 and WebKitGTK 6.0 or later | [AppImage](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-linux-gtk4-amd64.AppImage), or [for Arm64](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-linux-gtk4-arm64.AppImage): make it executable and open it |
 | **Flatpak**, x64 | [`.flatpak`](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-linux-amd64.flatpak), then `flatpak install ./mixmusic-{version}-linux-amd64.flatpak` |
 | **Flatpak**, Arm64 | [`.flatpak`](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-linux-arm64.flatpak), then `flatpak install ./mixmusic-{version}-linux-arm64.flatpak` |
 | **Android** 8 and later | [For every phone](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-android.apk), or smaller: [arm64-v8a](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-android-arm64-v8a.apk) for nearly every phone, [armeabi-v7a](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-android-armeabi-v7a.apk) for older ones, [x86_64](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-android-x86_64.apk) for Chromebooks |
 | **Android TV** | [For every TV](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-android-tv.apk), or smaller: [armeabi-v7a](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-android-tv-armeabi-v7a.apk) for most boxes and sticks, [arm64-v8a](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-android-tv-arm64-v8a.apk), [x86_64](https://github.com/{repo}/releases/download/{tag}/mixmusic-{version}-android-tv-x86_64.apk) |
 | **iPhone and iPad** | No download yet: [build it on a Mac](https://github.com/{repo}/blob/{tag}/docs/architecture/phones.md) with a free Apple ID |
 
-Already using MixMusic? It offers this version in Settings › About. Any Linux also takes `mixmusic-{version}-linux-<arch>.tar.gz` with [`install.sh`](https://github.com/{repo}/releases/download/{tag}/install.sh).
+Already using MixMusic? It offers this version in Settings › About. Any Linux also takes `mixmusic-{version}-linux-gtk4-<arch>.tar.gz` with [`install.sh`](https://github.com/{repo}/releases/download/{tag}/install.sh).
 
 **First launch on macOS.** The app isn't notarized yet: open it once from System Settings › Privacy & Security › Open Anyway.
 

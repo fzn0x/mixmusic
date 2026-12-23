@@ -22,6 +22,7 @@ import (
 	"log"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -48,8 +49,10 @@ func clipKey(id string) string { return "clip:" + id }
 // its album that loops, and reports whether it did: not while the clip is
 // looked for, nor before a frame told the window's pixels, nor for a
 // track of none.
-func (s *shell) clipSleeve(c *ui.Context, t media.Track, size float32) bool {
+func (s *shell) clipSleeve(t media.Track, size float32) bool {
 	m := &s.moving.clips
+	// Made again as a plugin that gives clips starts or stops.
+	s.followPlugins(s.svc.Player.ClipSources)
 	if !s.set.MovingCovers || !s.svc.Player.HasClips() || m.broken[t.ID] || s.pixelScale <= 0 || s.videoProblem() != "" || s.svc.System.MiniPlayerOpen() {
 		return false
 	}
@@ -65,23 +68,25 @@ func (s *shell) clipSleeve(c *ui.Context, t media.Track, size float32) bool {
 	}
 	k := &s.lk
 	v := &s.video
-	asked := !s.still(c) || m.played[t.ID]
+	asked := !s.still() || m.played[t.ID]
 	playing := s.st.Playing && !s.st.Buffering
 	shown := v.status.Src == src.Src && v.status.Shown
-	ui.Box(c.Key("sleeve-clip")).Size(size, size).Shrink(0).Radius(k.radiusSm).Clip().Children(func() {
+	ui.Box().Key("sleeve-clip").Style(style.Width(size), style.Height(size), style.NoShrink(true), style.Radius(k.radiusSm), style.Overflow(style.Clip)).Children(func() {
 		// A GIF cover holds still under the clip that shows.
-		s.movingCoverLarge(c, "sleeve", t.Artwork, size, playing && !shown, locales.CollectionMovingCover(t.Title))
+		s.movingCoverLarge("sleeve", t.Artwork, size, playing && !shown, locales.CollectionMovingCover(t.Title))
 		switch {
 		case !asked:
-			b := s.buttonBase(c.Key("sleeve-clip-play")).Size(42, 42).Radius(21).Background(k.accent).Absolute().
-				End(8).Bottom(8).Label(locales.MovingClipPlay()).Tooltip(locales.MovingClipPlay()).Cursor(ui.CursorPointer)
-			if b.Clicked() {
+			b := s.buttonBase().Key("sleeve-clip-play").Style(style.Width(42), style.Height(42), style.Radius(21), style.Background(k.accent), style.Position(style.Absolute), style.InsetEnd(8), style.Bottom(8), style.Cursor(style.CursorPointer)).Label(locales.MovingClipPlay()).Tooltip(locales.MovingClipPlay())
+			b.OnClick(func() {
 				if m.played == nil {
 					m.played = map[string]bool{}
 				}
 				m.played[t.ID] = true
-			}
-			b.Children(func() { ui.Icon(c, icon("play")).FontSize(18).TextColor(k.accentText) })
+				s.touch()
+			})
+			b.Children(func() {
+				ui.Icon(icon("play")).Style(style.FontSize(18), style.TextColor(k.accentText))
+			})
 			return
 		case v.view == nil:
 			s.makeVideoView()
@@ -91,16 +96,18 @@ func (s *shell) clipSleeve(c *ui.Context, t media.Track, size float32) bool {
 		if shown {
 			target = 1
 		}
-		web := ui.WebView(c.Key("clip "+src.Src), v.view).Absolute().Left(0).Top(0).Size(size, size).Label(label)
+		web := ui.WebView(v.view).Key("clip "+src.Src).Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(size), style.Height(size)).Label(label)
 		// Until its first frame, the page shows nothing over the cover.
-		web.Opacity(web.Animate("fade", target, videoFade))
-		ui.Box(c.Key("sleeve-clip-over")).Absolute().Left(0).Top(0).Size(size, size).ContextMenu(func(m *ui.Menu) { s.trackMenu(m, t) })
+		fade := ui.NewAnimated(target, ui.Animation{Duration: videoFade, Ease: ui.EaseOut})
+		web.Style(style.Opacity(fade.Get))
+		ui.Box().Key("sleeve-clip-over").Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(size), style.Height(size)).ContextMenu(func(m *ui.Menu) { s.trackMenu(m, t) })
 		filter := ""
 		if k.fx.phosphor {
 			filter = videoFilter
 		}
-		v.want = videoWant{src: src, track: t.ID, active: true, playing: playing, filter: filter}
-		v.built = true
+		s.wantVideo(src, func() videoWant {
+			return videoWant{src: src, track: t.ID, active: true, playing: s.st.Playing && !s.st.Buffering, filter: filter}
+		})
 	})
 	return true
 }
@@ -130,7 +137,7 @@ func (s *shell) clipSource(t media.Track) *loaded[app.VideoSource] {
 	key := clipKey(t.ID)
 	o := app.CoverClipOptions{Px: s.artPixels(videoFrame), Failed: s.moving.clips.failed[t.ID]}
 	l := fetch(s, key, func(ctx context.Context) (app.VideoSource, error) { return s.svc.Player.MovingCover(ctx, t, o) })
-	delete(s.showing, key)
+	s.notRefreshed(key)
 	return l
 }
 
@@ -156,6 +163,7 @@ func (s *shell) clipTold(st videoStatus) bool {
 			m.broken[t.ID] = true
 			log.Printf("mixmusic: the moving cover of %s doesn't play: %s", t.ID, st.Failed)
 			s.svc.Player.BreakMovingCover(t, st.Src)
+			s.touch()
 		}
 		return true
 	}
@@ -174,12 +182,12 @@ func (s *shell) movingCoverItem(m *ui.Menu, t media.Track) {
 	if !s.set.MovingCovers || !s.svc.Player.HasClips() || t.IsEpisode() {
 		return
 	}
-	if m.Item(locales.MovingClipFindAgain()).Chosen() {
+	m.Item(locales.MovingClipFindAgain()).OnClick(func() {
 		s.svc.Player.ForgetMovingCover(t)
 		c := &s.moving.clips
 		delete(c.failed, t.ID)
 		delete(c.broken, t.ID)
 		s.forget(clipKey(t.ID))
-		s.notes = append(s.notes, notice(locales.MovingClipLooking(t.Title)))
-	}
+		s.tell(notice(locales.MovingClipLooking(t.Title)))
+	})
 }

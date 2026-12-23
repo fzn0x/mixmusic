@@ -4759,7 +4759,7 @@
   "wavyProgressDescription": "Проигранная часть шкалы перемотки это плавная волна, которая движется, пока играет музыка, и выпрямляется на паузе. Она замирает, пока система просит меньше анимации.",
   "wavyProgressTitle": "Волнистая шкала прогресса",
   "webViewMissing": "{feature, select, signIn {Для входа в YouTube Music} spotifySignIn {Для входа в Spotify} spotify {Для воспроизведения Spotify в MixMusic} videos {Для показа музыкальных видео} other {Для этого}} нужен системный WebView, которого на этом компьютере нет",
-  "webViewMissingLinux": "{feature, select, signIn {Для входа в YouTube Music} spotifySignIn {Для входа в Spotify} spotify {Для воспроизведения Spotify в MixMusic} videos {Для показа музыкальных видео} other {Для этого}} нужен WebKitGTK, которого на этом компьютере нет: установите libwebkit2gtk-4.1-0 в Debian и Ubuntu, webkit2gtk4.1 в Fedora",
+  "webViewMissingLinux": "{feature, select, signIn {Для входа в YouTube Music} spotifySignIn {Для входа в Spotify} spotify {Для воспроизведения Spotify в MixMusic} videos {Для показа музыкальных видео} other {Для этого}} нужен WebKitGTK, которого на этом компьютере нет: установите libwebkitgtk-6.0-4 в Debian и Ubuntu, webkitgtk6.0 в Fedora",
   "webViewMissingWindows": "{feature, select, signIn {Для входа в YouTube Music} spotifySignIn {Для входа в Spotify} spotify {Для воспроизведения Spotify в MixMusic} videos {Для показа музыкальных видео} other {Для этого}} нужна среда выполнения Microsoft WebView2, которой на этом компьютере нет: скачайте её с https://go.microsoft.com/fwlink/p/?LinkId=2124703",
   "welcomeChange": "Это можно изменить в любое время в Настройки › Учётные записи.",
   "welcomeContinue": "Продолжить",

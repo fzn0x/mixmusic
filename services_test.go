@@ -37,7 +37,7 @@ func TestServiceSwitches(t *testing.T) {
 		t.Fatalf("Tab doesn't reach Spotify's switch: %q", tt.Texts())
 	}
 	tt.Key(0, ui.KeySpace)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if s.svc.Preferences.Get().SpotifyOn {
 		t.Fatal("the switch didn't turn Spotify off")

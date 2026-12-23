@@ -24,7 +24,7 @@ func newZoomShell(t *testing.T) *shell {
 	if _, err := s.svc.Preferences.Set(set); err != nil {
 		t.Fatal(err)
 	}
-	s.drain()
+	drain(s)
 	s.setPref(func(st *settings.Settings) { *st = set })
 	return s
 }
@@ -33,7 +33,7 @@ func newZoomShell(t *testing.T) *shell {
 // shows after the frames that follow.
 func zoomed(s *shell, tt *ui.Tester, mods ui.Modifiers, key ui.Key) (chosen, shown float64) {
 	tt.Key(mods, key)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Frame()
 	return s.set.Zoom, s.zoom
@@ -83,7 +83,7 @@ func TestZoomKeys(t *testing.T) {
 func TestZoomInDialogs(t *testing.T) {
 	s := newZoomShell(t)
 	tt := tester(t, s)
-	s.paletteOpen = true
+	s.paletteOpen.Set(true)
 	tt.Frame()
 	if chosen, _ := zoomed(s, tt, ui.Cmd, ui.KeyEqual); chosen != 1 {
 		t.Errorf("Mod+= with the palette open zoomed to %v", chosen)
@@ -96,7 +96,7 @@ func TestZoomRoom(t *testing.T) {
 	s := newZoomShell(t)
 	tt := tester(t, s)
 	s.setZoom(2)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Frame()
 	// The window MixMusic first opens has room for about 140%.
@@ -128,7 +128,7 @@ func TestZoomKeysGivenAway(t *testing.T) {
 	s.setPref(func(st *settings.Settings) { st.Shortcuts = map[string]string{"player.mute": "Mod+0"} })
 	tt := tester(t, s)
 	s.setZoom(1.25)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if chosen, _ := zoomed(s, tt, ui.Cmd, ui.Key0); chosen != 1.25 {
 		t.Errorf("Mod+0, given to Mute, reset the zoom to %v", chosen)
@@ -187,16 +187,16 @@ func TestZoomSetting(t *testing.T) {
 // shortcuts.
 func TestMiniZoom(t *testing.T) {
 	s := newZoomShell(t)
-	mini := ui.NewTester(s.miniView, miniWidth, miniHeight)
+	mini := newTester(t, s, s.miniView, miniWidth, miniHeight)
 	mini.Frame()
 	mini.Key(ui.Cmd, ui.KeyEqual)
-	s.drain()
+	drain(s)
 	mini.Frame()
 	if s.set.Zoom != 1.1 || s.zoom != 1.1 {
 		t.Errorf("Mod+= in the mini player: zoom %v, shown %v", s.set.Zoom, s.zoom)
 	}
 	mini.Key(ui.Cmd, ui.KeyS)
-	s.drain()
+	drain(s)
 	if s.p.State().Shuffle {
 		t.Error("Mod+S shuffled in the mini player")
 	}
@@ -208,11 +208,11 @@ func TestMiniZoom(t *testing.T) {
 func TestMiniZoomToldOnce(t *testing.T) {
 	s := fileShell(t)
 	mini := newShell(s.a, s.p)
-	tt := ui.NewTester(mini.miniView, miniWidth, miniHeight)
+	tt := newTester(t, mini, mini.miniView, miniWidth, miniHeight)
 	tt.Frame()
 	tt.Announcements()
 	tt.Key(ui.Cmd, ui.KeyEqual)
-	mini.drain()
+	drain(mini)
 	tt.Frame()
 	// The main window hears of it, as the app tells the windows.
 	s.refresh()
@@ -252,6 +252,6 @@ func TestRenderZoom(t *testing.T) {
 	s.setZoom(1)
 	renderTo(t, s, tall, dir, "zoom-setting")
 	s.setZoom(1.5)
-	mini := ui.NewTester(s.miniView, int(miniWidth*1.5), int(miniHeight*1.5))
+	mini := newTester(t, s, s.miniView, float32(miniWidth*1.5), float32(miniHeight*1.5))
 	renderTo(t, s, mini, dir, "zoom-mini-150")
 }

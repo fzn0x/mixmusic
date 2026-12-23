@@ -115,7 +115,7 @@ func TestPlaylistImportTile(t *testing.T) {
 			c.run()
 		}
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got := s.router.Path(); got != importPagePath {
 		t.Errorf("the command opened %q", got)
@@ -141,13 +141,13 @@ func TestPlaylistImportReview(t *testing.T) {
 	}
 	// Replace… of the song not found searches it by its title and artist,
 	// and the user searches by its title alone.
-	s.openImportReplace(0, 2, "Nobody Known - Salt Wind", s.imports.lists[0].Rows[2])
+	s.openImportReplace(importPlace{0, 2}, "Nobody Known - Salt Wind", s.importsOf().Lists()[0].Rows[2])
 	until(t, s, tt, "the search", func() bool { return tt.HasText("Nothing found for Salt Wind Nobody Known") })
 	if !tt.HasText("Replace Nobody Known - Salt Wind") {
 		t.Errorf("the dialog shows %q", tt.Texts())
 	}
-	s.imports.replace.query = "Salt Wind"
-	s.searchImportReplace()
+	s.replaceSubject().Peek().query.Set("Salt Wind")
+	s.searchImportReplace(s.replaceSubject().Peek())
 	until(t, s, tt, "the search", func() bool { return tt.HasText("Salt Wind · Tam Reed") })
 	click(t, s, tt, "Salt Wind · Tam Reed")
 	until(t, s, tt, "the song replaced", func() bool { return tt.HasText("Import 2 songs") })
@@ -193,7 +193,9 @@ func TestPlaylistImportColumns(t *testing.T) {
 			t.Errorf("the page doesn't show %q: %q", want, tt.Texts())
 		}
 	}
-	s.imports.fields = []string{"Title", "Artists"}
+	for i, field := range []string{"Title", "Artists"} {
+		s.importState().Peek().fields[i].Set(field)
+	}
 	tt.Frame()
 	click(t, s, tt, "Continue")
 	until(t, s, tt, "the review", func() bool { return tt.HasText("Found 1 · To check 0 · In your library already 0 · Not found 1") })
@@ -238,7 +240,7 @@ func TestPlaylistImportFailures(t *testing.T) {
 	s.importFiles([]string{empty})
 	until(t, s, tt, "the failure", func() bool { return tt.HasText("Couldn't import empty.m3u8: it holds no songs") })
 	show(s, tt, importPagePath)
-	s.imports.pasted = "# nothing but a comment"
+	s.importState().Peek().pasted.Set("# nothing but a comment")
 	tt.Frame()
 	click(t, s, tt, "Import the text")
 	until(t, s, tt, "the failure", func() bool { return tt.HasText("Couldn't import the text: it holds no songs") })

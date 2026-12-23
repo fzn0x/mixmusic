@@ -88,7 +88,6 @@ func lyricsPickShell(t *testing.T, none bool) (*shell, *ui.Tester, *lyricsServer
 			t.Fatal(err)
 		}
 	})
-	t.Cleanup(s.followLyricsPicks())
 	s.p.PlayTracks(testTracks, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing })
 	tt := testerOf(t, s, 1280, 900)
@@ -115,7 +114,7 @@ func chooseSource(t *testing.T, s *shell, tt *ui.Tester, label string) {
 	if err := tt.ChooseMenuItem(label); err != nil {
 		t.Fatalf("choosing %q of %q: %v", label, tt.Menu(), err)
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 }
 
@@ -127,8 +126,8 @@ func pressButton(t *testing.T, s *shell, tt *ui.Tester, name string) {
 	if !ok {
 		t.Fatalf("no button %q: %q", name, tt.Texts())
 	}
-	tt.ClickAt(a.Bounds.X+a.Bounds.W/2, a.Bounds.Y+a.Bounds.H/2)
-	s.drain()
+	tt.ClickAt(pt(a.Bounds.X+a.Bounds.W/2, a.Bounds.Y+a.Bounds.H/2))
+	drain(s)
 	tt.Frame()
 }
 
@@ -213,13 +212,14 @@ func TestLyricsSearchDialog(t *testing.T) {
 	openSourceMenu(t, s, tt, "Automatic (Unison)")
 	chooseSource(t, s, tt, "Search by title and artist…")
 	v := &s.lyricsView.pick.search
-	if !v.open || v.title != "Midnight City" || v.artist != "M83" {
-		t.Fatalf("the search asks for %q by %q", v.title, v.artist)
+	if !s.pickSearchOpen().Peek() || s.pickSearchTitle().Peek() != "Midnight City" || s.pickSearchArtist().Peek() != "M83" {
+		t.Fatalf("the search asks for %q by %q", s.pickSearchTitle().Peek(), s.pickSearchArtist().Peek())
 	}
-	until(t, s, tt, "the first answers", func() bool { return !v.searching && len(v.found) == 3 })
-	v.title, v.artist = "Other Song", "Other Artist"
+	until(t, s, tt, "the first answers", func() bool { return !s.pickSearching().Peek() && len(v.found) == 3 })
+	s.pickSearchTitle().Set("Other Song")
+	s.pickSearchArtist().Set("Other Artist")
 	pressButton(t, s, tt, "search")
-	until(t, s, tt, "the answers", func() bool { return !v.searching && tt.HasText("Plain from Unison") })
+	until(t, s, tt, "the answers", func() bool { return !s.pickSearching().Peek() && tt.HasText("Plain from Unison") })
 	for _, want := range []string{"Better Lyrics", "lyrics from Unison", "Found, not timed, 4 lines", "Another verse", "A third",
 		"LRCLIB", "Can't be reached", "Not found"} {
 		if !tt.HasText(want) {
@@ -231,7 +231,7 @@ func TestLyricsSearchDialog(t *testing.T) {
 	}
 	pressButton(t, s, tt, "Show the lyrics from Unison")
 	waitText(t, s, tt, "A fourth")
-	if v.open {
+	if s.pickSearchOpen().Peek() {
 		t.Error("the dialog stays open")
 	}
 	items := openSourceMenu(t, s, tt, "Unison")
@@ -248,17 +248,16 @@ func TestLyricsEditDialog(t *testing.T) {
 	waitText(t, s, tt, "From Unison")
 	openSourceMenu(t, s, tt, "Automatic (Unison)")
 	chooseSource(t, s, tt, "Edit lyrics…")
-	e := &s.lyricsView.pick.edit
-	if !e.open || e.text != "[00:01.00]From Unison\n[00:04.00]Second line\n" {
-		t.Fatalf("editing %q", e.text)
+	if !s.pickEditOpen().Peek() || s.pickEditText().Peek() != "[00:01.00]From Unison\n[00:04.00]Second line\n" {
+		t.Fatalf("editing %q", s.pickEditText().Peek())
 	}
-	e.text = " "
+	s.pickEditText().Set(" ")
 	pressButton(t, s, tt, "save")
 	until(t, s, tt, "why it isn't kept", func() bool { return tt.HasText("These lyrics have no words to keep.") })
-	e.text = "[00:01.00]From Unison\n[00:04.00]Second lime\n"
+	s.pickEditText().Set("[00:01.00]From Unison\n[00:04.00]Second lime\n")
 	pressButton(t, s, tt, "save")
 	waitText(t, s, tt, "Second lime")
-	if e.open || !tt.HasText("lyrics from Unison") {
+	if s.pickEditOpen().Peek() || !tt.HasText("lyrics from Unison") {
 		t.Errorf("after the edit, the window shows %q", tt.Texts())
 	}
 	if _, ok := tt.Find(locales.LyricsSourceLabel("Your edit")); !ok {
@@ -281,7 +280,7 @@ func TestLyricsPickedElsewhere(t *testing.T) {
 	if err := s.svc.Catalog.PickLyrics(testTracks[0], app.LyricsPick{Source: "lrclib"}, nil); err != nil {
 		t.Fatal(err)
 	}
-	other.drain()
+	drain(other)
 	for _, key := range []string{"lyrics:" + id, "lyrics-translation:" + id + ":en", romajiKey(testTracks[0])} {
 		if _, ok := other.loads[key]; ok {
 			t.Errorf("the other window keeps %s", key)
@@ -310,17 +309,17 @@ func TestPseudoLocaleLyricsPick(t *testing.T) {
 	}
 	checkPseudo(t, "What the sources answered", details, names...)
 	chooseSource(t, s, tt, xa.LyricsSourceSearch())
-	v := &s.lyricsView.pick.search
-	v.title, v.artist = "Other Song", "Other Artist"
+	s.pickSearchTitle().Set("Other Song")
+	s.pickSearchArtist().Set("Other Artist")
 	pressButton(t, s, tt, xa.LyricsSearchGo())
-	until(t, s, tt, "the answers", func() bool { return !v.searching && tt.HasText("Plain from Unison") })
+	until(t, s, tt, "the answers", func() bool { return !s.pickSearching().Peek() && tt.HasText("Plain from Unison") })
 	checkPseudo(t, "The search dialog", tt.Texts(), append(names, "Other Song", "Other Artist")...)
-	v.open = false
+	s.pickSearchOpen().Set(false)
 	tt.Frame()
 	openSourceMenu(t, s, tt, xa.LyricsSourceAutomaticFrom("Unison"))
 	chooseSource(t, s, tt, xa.LyricsSourceEdit())
 	checkPseudo(t, "The edit dialog", tt.Texts(), names...)
-	s.lyricsView.pick.edit.open = false
+	s.pickEditOpen().Set(false)
 	show(s, tt, "/now-playing")
 	checkPseudo(t, "The now playing page", tt.Texts(), names...)
 	if _, ok := tt.Find(xa.LyricsSourceLabel(xa.LyricsSourceAutomaticFrom("Unison"))); !ok {
@@ -389,7 +388,6 @@ func TestLyricsSearchMultipleCandidatesAndFilter(t *testing.T) {
 			t.Fatal(err)
 		}
 	})
-	t.Cleanup(s.followLyricsPicks())
 	s.p.PlayTracks(testTracks, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing })
 	tt := testerOf(t, s, 1280, 1300)
@@ -400,7 +398,7 @@ func TestLyricsSearchMultipleCandidatesAndFilter(t *testing.T) {
 	openSourceMenu(t, s, tt, "Automatic (LRCLIB)")
 	chooseSource(t, s, tt, "Search by title and artist…")
 	v := &s.lyricsView.pick.search
-	until(t, s, tt, "all candidates", func() bool { return !v.searching && len(v.found) == 7 })
+	until(t, s, tt, "all candidates", func() bool { return !s.pickSearching().Peek() && len(v.found) == 7 })
 
 	if !tt.HasText("All (7)") || !tt.HasText("LRCLIB (3)") || !tt.HasText("QQ Music (4)") {
 		t.Fatalf("filter pills missing: %q", tt.Texts())
@@ -418,7 +416,7 @@ func TestLyricsSearchMultipleCandidatesAndFilter(t *testing.T) {
 	// Pick the lazy-previewed QQ Music candidate.
 	pressButton(t, s, tt, "Show the lyrics from QQ Music · Midnight City Acoustic")
 	waitText(t, s, tt, "QQ Lazy Preview")
-	if v.open {
+	if s.pickSearchOpen().Peek() {
 		t.Error("search dialog stayed open after picking candidate")
 	}
 }

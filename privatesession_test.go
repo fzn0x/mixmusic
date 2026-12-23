@@ -90,6 +90,8 @@ func TestPrivateSessionHome(t *testing.T) {
 	if err := s.svc.Collection.RecordPlay(played); err != nil {
 		t.Fatal(err)
 	}
+	// Home is made again as what plays changes, which the plays kept tell.
+	s.touch()
 	show(s, tt, "/")
 	again, recent := locales.HomePlayAgain("Moss"), "Play "+locales.HomeShelfRecent()
 	if !tt.HasText(again) || !tt.HasText(recent) {
@@ -129,7 +131,7 @@ func TestRemoveFromHistory(t *testing.T) {
 	// test waits for the file, or its folder could go as it's written.
 	plays := filepath.Join(s.svc.System.Info().DataDir, "plays.jsonl")
 	eventually(t, s, "the play gone", func() bool {
-		s.drain()
+		drain(s)
 		n, err := library.CountPlays(plays)
 		return len(s.svc.Collection.History(0)) == 1 && err == nil && n == 1
 	})

@@ -42,7 +42,7 @@ func (s *shell) addToYouTubePlaylist(p media.Playlist, t media.Track) {
 			case errors.Is(err, app.ErrAlreadyInPlaylist):
 				s.alreadyIn(p, func() { s.addToYouTubePlaylistAnyway(p, t) })
 			case err != nil:
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			default:
 				s.added(p, t.Title, false)
 			}
@@ -59,7 +59,7 @@ func (s *shell) addToYouTubePlaylistAnyway(p media.Playlist, t media.Track) {
 		err := addAnywayOnYouTube(s, ctx, p.ID, t)
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
 			s.added(p, t.Title, true)
@@ -76,9 +76,9 @@ func (s *shell) toldMixAdd(p media.Playlist, tracks, held []media.Track, err err
 	case errors.Is(err, app.ErrAlreadyInPlaylist):
 		s.alreadyIn(p, func() { s.addToMixAnyway(p, tracks) })
 	case err != nil:
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 	case len(held) > 0:
-		s.actionToasts = append(s.actionToasts, actionToast{
+		s.tellAction(actionToast{
 			message: locales.AlreadyInHeld(len(tracks)-len(held), p.Title, len(held)),
 			action:  locales.AlreadyInAddAnyway(),
 			run:     func() { s.addToMixAnyway(p, held) },
@@ -96,7 +96,7 @@ func (s *shell) toldMixAdd(p media.Playlist, tracks, held []media.Track, err err
 // addToMixAnyway adds tracks to the mix p, those it holds already too.
 func (s *shell) addToMixAnyway(p media.Playlist, tracks []media.Track) {
 	if err := s.svc.Collection.AddToMixAnyway(p.ID, tracks); err != nil {
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 		return
 	}
 	what := locales.AlreadyInTracks(len(tracks))
@@ -109,7 +109,7 @@ func (s *shell) addToMixAnyway(p media.Playlist, tracks []media.Track) {
 // alreadyIn tells that p holds what was added already, with Add anyway,
 // which anyway does.
 func (s *shell) alreadyIn(p media.Playlist, anyway func()) {
-	s.actionToasts = append(s.actionToasts, actionToast{message: locales.AlreadyInMessage(p.Title), action: locales.AlreadyInAddAnyway(), run: anyway})
+	s.tellAction(actionToast{message: locales.AlreadyInMessage(p.Title), action: locales.AlreadyInAddAnyway(), run: anyway})
 }
 
 // added tells that what went into p, again when p held it already, and
@@ -119,6 +119,6 @@ func (s *shell) added(p media.Playlist, what string, again bool) {
 	if again {
 		message = locales.AlreadyInAddedAgain(what, p.Title)
 	}
-	s.notes = append(s.notes, notice(message))
+	s.tell(notice(message))
 	s.forget("playlist:" + p.ID)
 }

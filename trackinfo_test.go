@@ -93,7 +93,7 @@ func TestTrackInfoFromTheMenu(t *testing.T) {
 		t.Errorf("a stream, not playing: %q", tt.Texts())
 	}
 	click(t, s, tt, "close")
-	if tt.HasText("Opus in WebM") || s.trackInfo.open {
+	if tt.HasText("Opus in WebM") || s.trackInfoSubject().Peek() != "" {
 		t.Errorf("closed, the window shows %q", tt.Texts())
 	}
 }
@@ -185,7 +185,7 @@ func TestTrackInfoOfTheTrackPlaying(t *testing.T) {
 	// Once it has, it doesn't ask again.
 	n := len(asks)
 	tt.Advance(3 * time.Second)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got := len(f.asks()); got != n {
 		t.Errorf("asked %d times, then %d", n, got)

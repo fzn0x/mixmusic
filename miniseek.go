@@ -3,6 +3,7 @@ package main
 import (
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/locales"
@@ -27,39 +28,86 @@ const (
 	miniWaveHeightActive = 1.5
 )
 
+// miniTip is the time shown above the mini player's progress: its text, its
+// width and where it starts.
+type miniTip struct {
+	label string
+	w, x  float32
+}
+
 // miniSeek is the progress along the foot of the player, w wide, which
 // seeks.
-func (s *shell) miniSeek(c *ui.Context, w float32) {
+func (s *shell) miniSeek(w float32) {
 	k := &s.lk
-	dur := s.miniDuration()
-	if !s.seeking {
-		s.seekTo = s.st.Position.Seconds()
-	}
-	hi := max(dur.Seconds(), 1)
-	at := time.Duration(s.seekTo * float64(time.Second))
-	seek := ui.SliderBase(c.Key("mini-seek"), &s.seekTo, 0, hi).Absolute().Left(0).Bottom(0).Size(w, miniSeekRoom).
-		Label(locales.PlayerSeek()).Value(locales.MiniSeekValue(clock(at), clockLength(dur))).Disabled(s.st.Loading).Cursor(ui.CursorPointer)
-	_, _, held := seek.Dragged()
-	if !held && (s.seeking || seek.Changed()) {
-		s.p.Seek(time.Duration(s.seekTo * float64(time.Second)))
-	}
-	s.seeking = held
-	px, _, over := seek.PointerPosition()
-	over = over && !s.st.Loading
-	active := held || over || seek.FocusVisible()
-	done := float32(min(max(s.seekTo/hi, 0), 1))
-	rtl := c.Direction() == ui.RightToLeft
+	at := s.seekSig()
+	dur := ui.NewMemo(func() time.Duration { return miniDurationOf(s.play.Get()) })
+	hi := func() float64 { return max(dur.Get().Seconds(), 1) }
+	loading := ui.NewMemo(func() bool { return s.play.Get().Loading })
+	// held is whether a press holds the bar, over whether the pointer is on
+	// it, and px where.
+	held, over, px := ui.NewSignal(false), ui.NewSignal(false), ui.NewSignal(float32(0))
+	ui.Watch(s.pos.Get, func(v, _ time.Duration) {
+		if !s.seeking {
+			at.Set(v.Seconds())
+		}
+	})
+	ui.OnCleanup(func() { s.seeking = false })
+	seek := ui.SliderBase(at, 0, hi).Key("mini-seek").Style(style.Position(style.Absolute), style.Left(0), style.Bottom(0), style.Width(w), style.Height(miniSeekRoom), style.Cursor(style.CursorPointer)).
+		Label(locales.PlayerSeek()).Value(func() string {
+		return locales.MiniSeekValue(clock(time.Duration(at.Get()*float64(time.Second))), clockLength(dur.Get()))
+	}).Disabled(loading.Get)
+	seek.OnPointer(func(ev ui.PointerEvent) {
+		switch ev.Kind {
+		case ui.PointerPress:
+			if ev.Button == 0 {
+				held.Set(true)
+				s.seeking = true
+			}
+		case ui.PointerRelease, ui.PointerCancel:
+			if !held.Peek() {
+				return
+			}
+			held.Set(false)
+			s.seeking = false
+			if ev.Kind == ui.PointerRelease {
+				s.p.Seek(time.Duration(at.Peek() * float64(time.Second)))
+			}
+		}
+	})
+	seek.OnPointerMove(func(x, _ float32) { px.Set(x) })
+	seek.OnHover(over.Set)
+	// The keys step it, with no press on it.
+	seek.OnChange(func() {
+		if !held.Peek() {
+			s.p.Seek(time.Duration(at.Peek() * float64(time.Second)))
+		}
+	})
+	rtl := lineWay() == ui.RightToLeft
 	rest, thick := k.accent, k.border
 	// With Wavy progress bar on, the played part is a wave while the track
 	// plays, and lies flat as it pauses, as the seek bar's does.
-	wavy := s.set.WavyProgress
-	rise := float32(0)
-	if wavy {
-		rise = seek.Animate("wave", b2f(s.st.Playing && !s.st.Loading), waveEase)
-	}
-	still := s.still(c)
-	points := ui.Local(seek, "wave", func() [][2]float32 { return nil })
+	rise := ui.AnimateTo(func() float32 {
+		st := s.play.Get()
+		return b2f(s.prefs.Get().WavyProgress && st.Playing && !st.Loading)
+	}, ui.Animation{Duration: waveEase})
+	points := new([][2]float32)
+	ui.Effect(func() {
+		at.Get()
+		hi()
+		held.Get()
+		over.Get()
+		rise.Get()
+		s.loopTicks().Get()
+		s.play.Get()
+		s.prefs.Get()
+		s.still()
+		seek.Repaint()
+	})
 	seek.Draw(func(p *ui.Painter, r ui.Rect) {
+		d := dur.Peek()
+		done := float32(min(max(at.Peek()/hi(), 0), 1))
+		active := held.Peek() || over.Peek() && !loading.Peek() || seek.FocusVisible()
+		rise, still := rise.Peek(), s.still()
 		x, part := r.X, r.W*done
 		if rtl {
 			x = r.X + r.W - part
@@ -92,14 +140,14 @@ func (s *shell) miniSeek(c *ui.Context, w float32) {
 			if !waving {
 				p.Fill(ui.Rect{X: x, Y: y, W: part, H: 2}, rest, 0)
 			}
-			s.paintMarks(p, ui.Rect{X: r.X, Y: y, W: r.W, H: 2}, dur, rtl)
+			s.paintMarks(p, ui.Rect{X: r.X, Y: y, W: r.W, H: 2}, d, rtl)
 			return
 		}
 		if !waving {
 			p.Fill(ui.Rect{X: r.X, Y: y, W: r.W, H: 4}, thick, 2)
 			p.Fill(ui.Rect{X: x, Y: y, W: part, H: 4}, rest, 2)
 		}
-		s.paintMarks(p, ui.Rect{X: r.X, Y: y, W: r.W, H: line}, dur, rtl)
+		s.paintMarks(p, ui.Rect{X: r.X, Y: y, W: r.W, H: line}, d, rtl)
 		knob := r.X + part
 		if rtl {
 			knob = r.X + r.W - part
@@ -107,27 +155,31 @@ func (s *shell) miniSeek(c *ui.Context, w float32) {
 		knob = min(max(knob, r.X+5), r.X+r.W-5)
 		p.Fill(ui.Rect{X: knob - 5, Y: y - 3, W: 10, H: 10}, rest, 5)
 	})
-	if !over && !held {
-		return
-	}
 	// The time where the pointer is, or where the drag would seek.
-	tip := at
-	if !held {
-		f := min(max(px/max(w, 1), 0), 1)
-		if rtl {
-			f = 1 - f
+	tip := ui.NewMemo(func() miniTip {
+		s.play.Get()
+		s.loopTicks().Get()
+		d := dur.Get()
+		t := time.Duration(at.Get() * float64(time.Second))
+		x := px.Get()
+		if !held.Get() {
+			f := min(max(x/max(w, 1), 0), 1)
+			if rtl {
+				f = 1 - f
+			}
+			t = time.Duration(float64(f) * float64(d))
 		}
-		tip = time.Duration(float64(f) * float64(dur))
-	}
-	tw, th := float32(52), float32(20)
-	label := clock(tip)
-	// Over a part the player passes over, its kind too.
-	if mark, ok := s.markAt(float64(tip)/float64(max(dur, 1)), dur, float64(6/max(w, 1))); ok {
-		label, tw = mark, max(min(220, w-4), tw)
-	}
-	x := min(max(px-tw/2, 2), w-tw-2)
-	ui.Box(c.Key("mini-seek-time")).Absolute().Left(x).Bottom(miniSeekRoom+2).Size(tw, th).Radius(k.radiusSm).
-		Background(k.raised).Border(1, k.border).Center().PassThrough().AccessHidden(true).Children(func() {
-		ui.Text(c, label).FontSize(k.captionSize()).FontFeatures("tnum").TextColor(k.text).SingleLine()
+		tw := float32(52)
+		label := clock(t)
+		// Over a part the player passes over, its kind too.
+		if mark, ok := s.markAt(float64(t)/float64(max(d, 1)), d, float64(6/max(w, 1))); ok {
+			label, tw = mark, max(min(220, w-4), tw)
+		}
+		return miniTip{label, tw, min(max(x-tw/2, 2), w-tw-2)}
+	})
+	ui.Show(func() bool { return held.Get() || over.Get() && !loading.Get() }, func() {
+		ui.Box().Key("mini-seek-time").Style(style.Position(style.Absolute), style.Left(func() float32 { return tip.Get().x }), style.Bottom(miniSeekRoom+2), style.Width(func() float32 { return tip.Get().w }), style.Height(20), style.Radius(k.radiusSm), style.Background(k.raised), style.BorderWidth(1), style.BorderColor(k.border), style.Align(style.Center), style.Justify(style.Center)).PassThrough(true).AccessHidden(true).Children(func() {
+			ui.Text(func() string { return tip.Get().label }).Style(style.FontSize(k.captionSize()), style.FontFeatures("tnum"), style.TextColor(k.text), style.SingleLine(true))
+		})
 	})
 }

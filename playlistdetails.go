@@ -16,6 +16,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -36,11 +37,11 @@ var (
 )
 
 // detailsEdit is the dialog that renames a playlist, and with details set
-// also describes it.
+// also describes it: name and about are what its fields start with.
 type detailsEdit struct {
-	open, details bool
-	p             media.Playlist
-	name, about   string
+	details     bool
+	p           media.Playlist
+	name, about string
 }
 
 // editKey is the key of s.keeping that is set while a service changes the
@@ -62,12 +63,12 @@ func (s *shell) editItems(m *ui.Menu, p media.Playlist) {
 	}
 	m.Separator()
 	busy := s.keeping[editKey(p.ID)]
-	if m.Item(locales.EditPlaylistRenameItem()).Disabled(busy).Chosen() {
-		s.details = detailsEdit{open: true, p: p, name: p.Title}
-	}
-	if m.Item(locales.EditPlaylistDetailsItem()).Disabled(busy).Chosen() {
-		s.details = detailsEdit{open: true, details: true, p: p, name: p.Title, about: p.Description}
-	}
+	m.Item(locales.EditPlaylistRenameItem()).Disabled(busy).OnClick(func() {
+		s.detailsOf().Set(&detailsEdit{p: p, name: p.Title})
+	})
+	m.Item(locales.EditPlaylistDetailsItem()).Disabled(busy).OnClick(func() {
+		s.detailsOf().Set(&detailsEdit{details: true, p: p, name: p.Title, about: p.Description})
+	})
 }
 
 // deleteSpotifyItem ends the menu of a playlist of the user's on Spotify
@@ -77,9 +78,9 @@ func (s *shell) deleteSpotifyItem(m *ui.Menu, p media.Playlist) {
 		return
 	}
 	m.Separator()
-	if m.Item(locales.EditPlaylistDeleteSpotify()).Disabled(s.keeping["delete:"+p.ID]).Chosen() {
+	m.Item(locales.EditPlaylistDeleteSpotify()).Disabled(s.keeping["delete:"+p.ID]).OnClick(func() {
 		s.deleteSpotifyPlaylist(p)
-	}
+	})
 }
 
 // withEditItems is menu, the More menu of the page of p, with the items
@@ -96,37 +97,42 @@ func (s *shell) withEditItems(menu func(m *ui.Menu), p media.Playlist) func(m *u
 }
 
 // detailsDialog shows the dialog that renames or describes a playlist,
-// while it's open.
-func (s *shell) detailsDialog(c *ui.Context) {
-	e := &s.details
-	title := locales.EditPlaylistRenameTitle()
-	if e.details {
-		title = locales.EditPlaylistDetailsTitle()
-	}
-	var in ui.Element
-	s.dialog(c, &e.open, dialogOptions{key: "edit-details", title: title}, func() {
-		in = keyboard(ui.TextInput(c.Key("edit-name"), &e.name), fieldName).AutoFocus().Label(locales.RailName()).Width(360)
+// while it's open. The dialogs of the mixes (collection.go) are made here
+// too, where the window makes this one.
+func (s *shell) detailsDialog() {
+	s.mixDialogs()
+	dialogOf(s.detailsOf(), func(e *detailsEdit, open *ui.Signal[bool]) {
+		title := locales.EditPlaylistRenameTitle()
 		if e.details {
-			about := keyboard(ui.TextArea(c.Key("edit-about"), &e.about), fieldName).Height(120).Width(360).Label(locales.EditPlaylistDescription())
-			// Spotify holds 300 characters of it, and stops the field there.
-			if e.p.Source == media.SourceSpotify {
-				about.MaxLength(spotify.MaxDescription)
+			title = locales.EditPlaylistDetailsTitle()
+		}
+		name, about := ui.NewSignal(e.name), ui.NewSignal(e.about)
+		save := func() {
+			if strings.TrimSpace(name.Peek()) != "" {
+				s.changeDetails(e.p, name.Peek(), about.Peek(), e.details)
+				s.closeDialog(open)
 			}
 		}
-	}, func() {
-		if s.dialogButton(c, "edit-cancel", locales.LibraryCancel(), false).Clicked() {
-			e.open = false
-		}
-		ok := locales.LibraryRename()
-		if e.details {
-			ok = locales.LibrarySave()
-		}
-		if s.dialogButton(c, "edit-ok", ok, true).Clicked() || in.Submitted() {
-			if strings.TrimSpace(e.name) != "" {
-				s.changeDetails(e.p, e.name, e.about, e.details)
-				e.open = false
+		s.dialog(open, dialogOptions{key: "edit-details", title: title}, func() {
+			keyboard(ui.TextInput(name).OnSubmit(save), fieldName).Key("edit-name").AutoFocus().Label(locales.RailName()).Style(style.Width(360))
+			if e.details {
+				area := keyboardArea(ui.TextArea(about), fieldName)
+				// Spotify holds 300 characters of it, and stops the field there.
+				if e.p.Source == media.SourceSpotify {
+					area.MaxLength(spotify.MaxDescription)
+				}
+				area.Key("edit-about").Style(style.Height(120), style.Width(360)).Label(locales.EditPlaylistDescription())
 			}
-		}
+		}, func() {
+			s.dialogButton("edit-cancel", locales.LibraryCancel(), false).OnClick(func() {
+				s.closeDialog(open)
+			})
+			ok := locales.LibraryRename()
+			if e.details {
+				ok = locales.LibrarySave()
+			}
+			s.dialogButton("edit-ok", ok, true).OnClick(save)
+		})
 	})
 }
 
@@ -157,11 +163,11 @@ func (s *shell) changeDetails(p media.Playlist, name, about string, details bool
 		s.update(func() {
 			delete(s.keeping, key)
 			if err != nil {
-				s.notes = append(s.notes, player.Notice{Message: locales.EditPlaylistFailed(p.Title, errorText(err)), Error: true})
+				s.tell(player.Notice{Message: locales.EditPlaylistFailed(p.Title, errorText(err)), Error: true})
 				return
 			}
 			s.retitle(p, newName, newAbout)
-			s.notes = append(s.notes, notice(locales.EditPlaylistSaved(name)))
+			s.tell(notice(locales.EditPlaylistSaved(name)))
 		})
 	}()
 }
@@ -181,6 +187,7 @@ func (s *shell) retitle(p media.Playlist, name, about *string) {
 	}
 	if l, ok := s.loads["playlist:"+p.ID].(*loaded[media.Playlist]); ok && l.done {
 		set(&l.value)
+		l.changed()
 	}
 	if l, ok := s.loads[string(p.Source)+":playlists"].(*loaded[[]media.Playlist]); ok && l.done {
 		l.value = slices.Clone(l.value)
@@ -189,7 +196,9 @@ func (s *shell) retitle(p media.Playlist, name, about *string) {
 				set(&l.value[i])
 			}
 		}
+		l.changed()
 	}
+	s.loadsChanged()
 }
 
 // deleteSpotifyPlaylist asks, then deletes a playlist the user made on
@@ -207,13 +216,13 @@ func (s *shell) deleteSpotifyPlaylist(p media.Playlist) {
 			s.update(func() {
 				delete(s.keeping, key)
 				if err != nil {
-					s.notes = append(s.notes, player.Notice{Message: locales.CollectionDeleteFailed(p.Title, errorText(err)), Error: true})
+					s.tell(player.Notice{Message: locales.CollectionDeleteFailed(p.Title, errorText(err)), Error: true})
 					s.refetch("spotify:playlists")
 					return
 				}
 				s.dropPlaylist("spotify:playlists", p.ID)
 				s.forget("playlist:" + p.ID)
-				s.notes = append(s.notes, notice(locales.EditPlaylistDeletedSpotify(p.Title)))
+				s.tell(notice(locales.EditPlaylistDeletedSpotify(p.Title)))
 				if s.router.Path() == playlistPath(p.ID) {
 					s.router.Replace("/library/spotify")
 				}

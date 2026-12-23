@@ -15,6 +15,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -45,13 +46,14 @@ func (s *shell) youtubeInUseSession() string {
 func (s *shell) startAdding() {
 	s.youtubeAdd = youtubeAdding{on: true, from: s.youtubeInUseSession()}
 	s.youtubeCookies.problem = ""
+	s.touch()
 }
 
 // youtubeSessions shows the YouTube Music sessions kept: a row of each,
 // with its sign out, add account beside the first, sign out of all after
 // them while there are several, and the ways to sign in once add account
 // was chosen.
-func (s *shell) youtubeSessions(c *ui.Context, yt app.YouTubeAccount) {
+func (s *shell) youtubeSessions(yt app.YouTubeAccount) {
 	sessions := yt.Sessions
 	if len(sessions) == 0 {
 		sessions = []app.YouTubeSession{{Current: true}}
@@ -85,40 +87,45 @@ func (s *shell) youtubeSessions(c *ui.Context, yt app.YouTubeAccount) {
 		if several {
 			out += "-" + id
 		}
-		s.row(c, who, desc, func() {
-			ui.Row(c).Gap(8).Children(func() {
-				if ss.AsksRenew && s.button(c, "youtube-renew-"+id, locales.AccountSettingsYouTubeRenewButton(), true).Disabled(s.signingIn != "").Clicked() {
-					s.renewYouTube(id)
+		s.row(who, desc, func() {
+			ui.Row().Style(style.Gap(8)).Children(func() {
+				if ss.AsksRenew {
+					s.button("youtube-renew-"+id, locales.AccountSettingsYouTubeRenewButton(), true).Disabled(s.signingIn != "").OnClick(func() {
+						s.renewYouTube(id)
+					})
 				}
-				if i == 0 && s.button(c, "youtube-add", locales.AccountSettingsYouTubeAddAccount(), false).Disabled(s.youtubeAdd.on).Clicked() {
-					s.startAdding()
+				if i == 0 {
+					s.button("youtube-add", locales.AccountSettingsYouTubeAddAccount(), false).Disabled(s.youtubeAdd.on).OnClick(func() {
+						s.startAdding()
+					})
 				}
-				if s.button(c, out, locales.AccountSettingsSignOut(), false).Clicked() {
+				s.button(out, locales.AccountSettingsSignOut(), false).OnClick(func() {
 					if several {
 						s.signOutOfYouTubeSession(id, name)
 					} else {
 						s.signOutOfYouTube()
 					}
-				}
+				})
 			})
 		}, "sign out, log out, add account, another account, switch account", locales.AccountSettingsYouTubeAddTitle())
 	}
 	if several {
-		s.found(c, locales.AccountSettingsYouTubeSignOutAll(), "sign out log out", func() {
-			ui.Row(c).Padding(12, 0).Children(func() {
-				if s.button(c, "youtube-out-all", locales.AccountSettingsYouTubeSignOutAll(), false).Clicked() {
+		s.found(locales.AccountSettingsYouTubeSignOutAll(), "sign out log out", func() {
+			ui.Row().Style(style.Padding(12, 0)).Children(func() {
+				s.button("youtube-out-all", locales.AccountSettingsYouTubeSignOutAll(), false).OnClick(func() {
 					s.signOutOfYouTube()
-				}
+				})
 			})
 		})
 	}
 	if s.youtubeAdd.on {
-		s.row(c, locales.AccountSettingsYouTubeAddTitle(), locales.AccountSettingsYouTubeAddDesc(), func() {
-			if s.button(c, "youtube-add-cancel", locales.LibraryCancel(), false).Disabled(strings.HasPrefix(s.signingIn, "youtube")).Clicked() {
+		s.row(locales.AccountSettingsYouTubeAddTitle(), locales.AccountSettingsYouTubeAddDesc(), func() {
+			s.button("youtube-add-cancel", locales.LibraryCancel(), false).Disabled(strings.HasPrefix(s.signingIn, "youtube")).OnClick(func() {
 				s.youtubeAdd = youtubeAdding{}
-			}
+				s.touch()
+			})
 		})
-		s.youtubeSignInWays(c)
+		s.youtubeSignInWays()
 	}
 }
 
@@ -162,7 +169,7 @@ func (s *shell) askRenew(yt app.YouTubeAccount) {
 		}
 		s.renewAsked[ss.ID] = true
 		id := ss.ID
-		s.actionToasts = append(s.actionToasts, actionToast{locales.AccountSettingsYouTubeRenewAsk(ss.Browser, passwordPrompt()), locales.AccountSettingsYouTubeRenewButton(), func() { s.renewYouTube(id) }})
+		s.tellAction(actionToast{locales.AccountSettingsYouTubeRenewAsk(ss.Browser, passwordPrompt()), locales.AccountSettingsYouTubeRenewButton(), func() { s.renewYouTube(id) }})
 	}
 }
 
@@ -182,31 +189,35 @@ func (s *shell) useYouTubeChannel(ch app.YouTubeChannel) {
 // menu of every account and channel of the sessions kept: choosing one
 // switches to it, and add account, last, adds a session in Settings ›
 // Accounts.
-func (s *shell) youtubeAccountButton(c *ui.Context) {
-	yt := s.accounts().YouTube
-	if !yt.SignedIn {
-		s.youtubeMenuOpen = false
-		return
-	}
-	s.askRenew(yt)
-	k := &s.lk
-	label := locales.CmdSwitchYouTubeAccount()
-	b := s.buttonBase(c.Key("youtube-account")).Size(32, 32).Shrink(0).Radius(16).Label(label).Tooltip(label).Cursor(ui.CursorPointer)
-	if b.Hovered() || s.youtubeMenuOpen {
-		b.Background(k.hover)
-	}
-	photo, name := "", ""
-	if yt.Account != nil {
-		photo, name = yt.Account.Photo, yt.Account.Name
-	}
-	b.Children(func() { s.accountPicture(c, "youtube-account-photo", photo, name, 26) })
-	b.PopoverMenuButton(s.youtubeAccountMenu, ui.PopoverMenuButtonOptions{At: ui.AnchorBottomEnd, Self: ui.AnchorTopEnd, Open: &s.youtubeMenuOpen})
+func (s *shell) youtubeAccountButton() {
+	open := s.youtubeMenu()
+	// The button comes and goes as the account does, and shows its picture:
+	// an island, as the top bar builds once.
+	s.island(func() {
+		yt := s.accounts().YouTube
+		if !yt.SignedIn {
+			return
+		}
+		s.askRenew(yt)
+		k := &s.lk
+		label := locales.CmdSwitchYouTubeAccount()
+		b := s.buttonBase().Key("youtube-account").Style(style.Width(32), style.Height(32), style.NoShrink(true), style.Radius(16), style.Cursor(style.CursorPointer),
+			s.hover(style.Background(k.hover)), style.When(open, style.Background(k.hover))).Label(label).Tooltip(label)
+		photo, name := "", ""
+		if yt.Account != nil {
+			photo, name = yt.Account.Photo, yt.Account.Name
+		}
+		b.Children(func() { s.accountPicture("youtube-account-photo", photo, name, 26) })
+		b.PopoverMenuButton(s.youtubeAccountMenu, ui.PopoverMenuButtonOptions{Placement: ui.Placement{Side: ui.SideBottom, Align: style.End}, Open: open})
+	})
 }
 
 // youtubeAccountMenu lists every account and channel of the sessions kept,
 // each with its picture, its name, its handle and, for several accounts,
 // its email, the one in use checked. Those MixMusic can't switch to show
-// disabled, saying why. Add account comes last.
+// disabled, saying why. Add account comes last. It asks for them as it
+// opens, not as the window starts, and shows them as they come: a menu
+// drawn in the window is made again as what it read changes.
 func (s *shell) youtubeAccountMenu(m *ui.Menu) {
 	k := &s.lk
 	list := fetch(s, "channels", s.svc.Accounts.YouTubeChannels).value
@@ -228,52 +239,53 @@ func (s *shell) youtubeAccountMenu(m *ui.Menu) {
 		}
 		line := strings.Join(said, " · ")
 		id := ch.Session + "|" + strconv.Itoa(ch.AuthUser) + "|" + ch.PageID + "|" + ch.Name
-		item := m.Item(ch.Name).ID(id).Radio(ch.Current).Disabled(why != "")
+		item := m.Item(ch.Name).ID(id).Radio(ch.Current).Disabled(why != "").OnClick(func() {
+			if !ch.Current {
+				s.useYouTubeChannel(ch)
+			}
+		})
 		if line != "" {
 			item.Subtitle(line)
 		}
 		if why != "" {
 			item.Tooltip(why)
 		}
-		item.Content(func(x ui.MenuItemContent) {
-			ui.Row(x.Context).Gap(10).AlignItems(ui.Center).MinWidth(0).Children(func() {
-				s.accountPicture(x.Context, "youtube-menu-photo-"+id, ch.Photo, ch.Name, 28)
-				ui.Column(x.Context).Gap(2).MinWidth(0).Children(func() {
-					ui.Text(x.Context, ch.Name).FontSize(k.bodySize()).SingleLine().MinWidth(0)
+		item.Content(func(ui.MenuItemContent) {
+			ui.Row().Style(style.Gap(10), style.Align(style.Center), style.MinWidth(0)).Children(func() {
+				s.accountPicture("youtube-menu-photo-"+id, ch.Photo, ch.Name, 28)
+				ui.Column().Style(style.Gap(2), style.MinWidth(0)).Children(func() {
+					ui.Text(ch.Name).Style(style.FontSize(k.bodySize()), style.SingleLine(true), style.MinWidth(0))
 					if line != "" {
-						ui.Text(x.Context, line).FontSize(k.captionSize()).TextColor(x.Muted).SingleLine().MinWidth(0)
+						ui.Text(line).Style(style.FontSize(k.captionSize()), style.Opacity(0.7), style.SingleLine(true), style.MinWidth(0))
 					}
 					if why != "" {
-						ui.Text(x.Context, why).FontSize(k.captionSize()).TextColor(x.Muted).SingleLine().MinWidth(0)
+						ui.Text(why).Style(style.FontSize(k.captionSize()), style.Opacity(0.7), style.SingleLine(true), style.MinWidth(0))
 					}
 				})
 			})
 		})
-		if item.Chosen() && !ch.Current {
-			s.useYouTubeChannel(ch)
-		}
 	}
 	if len(list) > 0 {
 		m.Separator()
 	}
-	if m.Item(k.sentence(locales.AccountSettingsYouTubeAddAccount())).ID("youtube-add-account").Chosen() {
+	m.Item(k.sentence(locales.AccountSettingsYouTubeAddAccount())).ID("youtube-add-account").OnClick(func() {
 		s.startAdding()
 		s.navigate("/settings/accounts")
-	}
+	})
 }
 
 // accountPicture is the round picture of an account or a channel, of the
 // URL photo, or the first letter of its name without one.
-func (s *shell) accountPicture(c *ui.Context, key, photo, name string, size float32) {
+func (s *shell) accountPicture(key, photo, name string, size float32) {
 	if photo != "" {
-		s.cover(c, key, []media.Image{{URL: photo}}, size, true)
+		s.cover(key, []media.Image{{URL: photo}}, size, true)
 		return
 	}
 	k := &s.lk
 	r, _ := utf8.DecodeRuneInString(strings.TrimSpace(name))
-	ui.Box(c.Key(key)).Size(size, size).Radius(size / 2).Shrink(0).Background(k.surface3).AlignItems(ui.Center).Justify(ui.Center).Children(func() {
+	ui.Box().Key(key).Style(style.Width(size), style.Height(size), style.Radius(size/2), style.NoShrink(true), style.Background(k.surface3), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
 		if r != utf8.RuneError {
-			ui.Text(c, string(unicode.ToUpper(r))).FontSize(size * 0.45).TextColor(k.text)
+			ui.Text(string(unicode.ToUpper(r))).Style(style.FontSize(size*0.45), style.TextColor(k.text))
 		}
 	})
 }
@@ -290,6 +302,6 @@ func (s *shell) youtubeAccountCommands() []command {
 			s.navigate("/settings/accounts")
 			return
 		}
-		s.youtubeMenuOpen = true
+		s.youtubeMenu().Set(true)
 	}}}
 }

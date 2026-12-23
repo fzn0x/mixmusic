@@ -1,6 +1,7 @@
 package main
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/locales"
@@ -28,25 +29,27 @@ func (s *shell) offerServices() {
 
 // welcomePage is the page of the first start: a tickbox for each service,
 // which takes effect at once, and Continue, which goes to Home.
-func (s *shell) welcomePage(c *ui.Context) {
+func (s *shell) welcomePage() {
 	k := &s.lk
-	s.pageScroll(c, func() {
-		s.pageHeader(c, locales.WelcomeTitle(), nil, nil)
-		ui.Column(c).Gap(20).MaxWidth(560).Children(func() {
-			ui.Text(c, deviceWords(locales.WelcomeLead, locales.WelcomeLeadDevice)).FontSize(k.bodySize())
+	s.pageScroll(func() {
+		s.pageHeader(locales.WelcomeTitle(), nil, nil)
+		ui.Column().Style(style.Gap(20), style.MaxWidth(560)).Children(func() {
+			ui.Text(deviceWords(locales.WelcomeLead, locales.WelcomeLeadDevice)).Style(style.FontSize(k.bodySize()))
 			for _, m := range s.musicServices() {
-				ui.Column(c).Gap(4).Children(func() {
-					if s.pointerKeys(ui.Checkbox(c.Key("welcome-"+m.key), m.on, m.name)).Changed() {
+				ui.Column().Style(style.Gap(4)).Children(func() {
+					on := ui.NewSignal(*m.on)
+					s.pointerKeys(ui.Checkbox(on, m.name).Key("welcome-" + m.key)).OnChange(func() {
+						*m.on = on.Peek()
 						s.servicesChanged()
-					}
-					ui.Text(c, m.description).FontSize(k.smallSize()).TextColor(k.muted).Margin(0, 0, 0, 28)
+					})
+					ui.Text(m.description).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Margin(0, 0, 0, 28))
 				})
 			}
-			ui.Text(c, locales.WelcomeChange()).FontSize(k.smallSize()).TextColor(k.muted)
-			ui.Row(c).Children(func() {
-				if s.button(c, "welcome-continue", locales.WelcomeContinue(), true).Clicked() {
+			ui.Text(locales.WelcomeChange()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+			ui.Row().Children(func() {
+				s.button("welcome-continue", locales.WelcomeContinue(), true).OnClick(func() {
 					s.router.Replace("/")
-				}
+				})
 			})
 		})
 	})

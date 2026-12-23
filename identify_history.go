@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -21,42 +22,44 @@ import (
 )
 
 // identifiedHistory is the tab's content.
-func (s *shell) identifiedHistory(c *ui.Context) {
+func (s *shell) identifiedHistory() {
 	k := &s.lk
-	v := &s.identify
+	query := s.identifyQuery()
 	all := s.a.Identified()
 	if len(all) == 0 {
 		return // the tab goes as its last song does
 	}
-	ui.Row(c).Gap(8).Wrap().AlignItems(ui.Center).Margin(0, 0, 16).Children(func() {
-		if s.button(c, "identified-new", locales.CmdIdentify(), true).Clicked() {
+	ui.Row().Style(style.Gap(8), style.Wrap(true), style.Align(style.Center), style.Margin(0, 0, 16)).Children(func() {
+		s.button("identified-new", locales.CmdIdentify(), true).OnClick(func() {
 			s.openIdentify()
-		}
-		keyboard(ui.TextInput(c.Key("identified-search"), &v.query), fieldFind).Placeholder(locales.IdentifiedSearch()).
-			Label(locales.IdentifiedSearch()).Width(260)
-		if s.button(c, "identified-clear", locales.IdentifiedClear(), false).Clicked() {
-			v.clearing = true
+		})
+		keyboard(ui.TextInput(query), fieldFind).Placeholder(locales.IdentifiedSearch()).
+			Key("identified-search").Label(locales.IdentifiedSearch()).Style(style.Width(260))
+		s.button("identified-clear", locales.IdentifiedClear(), false).OnClick(func() {
+			s.identifyClearing().Set(true)
+		})
+	})
+	s.confirm("identified-clear", s.identifyClearing(), locales.IdentifiedClear(), locales.IdentifiedClearQuestion(), locales.LibraryClear(), func() {
+		if err := s.a.ClearIdentified(); err != nil {
+			s.tell(noticeOf(err))
 		}
 	})
-	if s.confirm(c, "identified-clear", &v.clearing, locales.IdentifiedClear(), locales.IdentifiedClearQuestion(), locales.LibraryClear()) {
-		if err := s.a.ClearIdentified(); err != nil {
-			s.notes = append(s.notes, noticeOf(err))
+	ui.Dynamic(func() {
+		shown := searchIdentified(all, query.Get())
+		if len(shown) == 0 {
+			ui.Text(locales.IdentifiedNoMatch(strings.TrimSpace(query.Peek()))).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
+			return
 		}
-	}
-	shown := searchIdentified(all, v.query)
-	if len(shown) == 0 {
-		ui.Text(c, locales.IdentifiedNoMatch(strings.TrimSpace(v.query))).FontSize(k.bodySize()).TextColor(k.muted)
-		return
-	}
-	now := time.Now()
-	last := ""
-	for _, e := range shown {
-		if g := identifiedGroup(e.At, now); g != last {
-			last = g
-			s.sectionTitle(c, g)
+		now := time.Now()
+		last := ""
+		for _, e := range shown {
+			if g := identifiedGroup(e.At, now); g != last {
+				last = g
+				s.sectionTitle(g)
+			}
+			s.identifiedRow(e)
 		}
-		s.identifiedRow(c, e)
-	}
+	})
 }
 
 // searchIdentified returns the songs of all that hold every word of query,
@@ -113,48 +116,44 @@ func identifiedGroup(at, now time.Time) string {
 // identifiedRow is a song of the tab: its cover, title, artist, what the
 // take heard and when; Play and Like; and a menu that deletes it. A click
 // opens its card.
-func (s *shell) identifiedRow(c *ui.Context, e app.Identified) {
+func (s *shell) identifiedRow(e app.Identified) {
 	k := &s.lk
 	song := e.Song
-	row := s.buttonBase(c.Key("identified-row-"+e.ID)).Row().Gap(12).AlignItems(ui.Center).Padding(6, 8).Radius(k.radiusSm).
-		Label(song.Title).Cursor(ui.CursorPointer)
-	if row.Hovered() {
-		row.Background(k.hover)
-	}
-	if row.Clicked() {
+	row := s.buttonBase().Key("identified-row-"+e.ID).Style(style.Direction(style.Horizontal), style.Gap(12), style.Align(style.Center), style.Padding(6, 8), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer), s.hover(style.Background(k.hover))).Label(song.Title)
+	row.OnClick(func() {
 		s.showCard(e)
-	}
+	})
 	row.Children(func() {
 		var art []media.Image
 		if song.Cover != "" {
 			art = []media.Image{{URL: song.Cover, Width: 600, Height: 600}}
 		}
-		s.cover(c, "identified-art-"+e.ID, art, 40, false)
-		ui.Column(c).Gap(2).Grow(1).MinWidth(0).Children(func() {
-			ui.Text(c, song.Title).FontSize(k.bodySize()).FontWeight(k.leadWeight()).SingleLine()
+		s.cover("identified-art-"+e.ID, art, 40, false)
+		ui.Column().Style(style.Gap(2), style.Grow(1), style.MinWidth(0)).Children(func() {
+			ui.Text(song.Title).Style(style.FontSize(k.bodySize()), style.FontWeight(style.Weight(k.leadWeight())), style.SingleLine(true))
 			line := identifiedFrom(e)
 			if song.Artist != "" {
 				line = song.Artist + " · " + line
 			}
-			ui.Text(c, line).FontSize(k.smallSize()).TextColor(k.muted).SingleLine()
+			ui.Text(line).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
 		})
-		if s.iconButton(c, "identified-play-"+e.ID, "play", locales.PlayerPlay(), false, 18).Clicked() {
+		s.iconButton("identified-play-"+e.ID, "play", locales.PlayerPlay(), false, 18).OnClick(func() {
 			s.onIdentifiedTrack(e, func(t media.Track) { s.p.PlayTracks([]media.Track{t}, 0) })
-		}
-		if s.iconButton(c, "identified-like-"+e.ID, "heart", locales.PlayerLike(), false, 18).Clicked() {
+		})
+		s.iconButton("identified-like-"+e.ID, "heart", locales.PlayerLike(), false, 18).OnClick(func() {
 			s.onIdentifiedTrack(e, func(t media.Track) {
 				if !s.a.IsLiked(t.ID) {
 					s.setLiked(t, true)
 				}
-				s.notes = append(s.notes, notice(locales.IdentifiedLiked(t.Title)))
+				s.tell(notice(locales.IdentifiedLiked(t.Title)))
 			})
-		}
-		s.rowMenu(c, s.iconButton(c, "identified-menu-"+e.ID, "more", locales.CompactHeadMore(song.Title), false, 18), "identified-menu-"+e.ID, func(m *ui.Menu) {
-			if m.Item(locales.LibraryDeleteItem()).Chosen() {
+		})
+		s.rowMenu(s.iconButton("identified-menu-"+e.ID, "more", locales.CompactHeadMore(song.Title), false, 18), "identified-menu-"+e.ID, func(m *ui.Menu) {
+			m.Item(locales.LibraryDeleteItem()).OnClick(func() {
 				if err := s.a.DeleteIdentified(e.ID); err != nil {
-					s.notes = append(s.notes, noticeOf(err))
+					s.tell(noticeOf(err))
 				}
-			}
+			})
 		})
 	})
 }
@@ -171,7 +170,7 @@ func (s *shell) onIdentifiedTrack(e app.Identified, do func(t media.Track)) {
 			case errors.Is(err, app.ErrNoIdentifiedTrack):
 				s.open(searchPath(strings.TrimSpace(e.Song.Title + " " + e.Song.Artist)))
 			case err != nil:
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			default:
 				do(t)
 			}

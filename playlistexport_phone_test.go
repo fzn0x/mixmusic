@@ -71,9 +71,9 @@ func TestPhoneExportsToThePicker(t *testing.T) {
 	show(s, tt, "/library/liked")
 	until(t, s, tt, "Liked songs", func() bool { return tt.HasText("Salt Wind") })
 	click(t, s, tt, "Export the list…")
-	if err := tt.ChooseMenuItem("JSON"); err != nil {
-		t.Fatalf("%v: the menu holds %q", err, tt.Menu())
-	}
+	// The menu is drawn in the window (rowMenu).
+	settle(tt)
+	click(t, s, tt, "JSON")
 	until(t, s, tt, "the export of Liked songs", func() bool { return tt.HasText("Exported Liked songs to Liked songs.json") })
 	holds("Liked songs.json", "Salt Wind")
 

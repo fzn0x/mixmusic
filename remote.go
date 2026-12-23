@@ -7,7 +7,9 @@ package main
 // control (settings_remote.go). internal/app's remote*.go runs it.
 
 import (
+	"fmt"
 	"net/url"
+	"strings"
 	"time"
 
 	"github.com/egoist/mygo/ui"
@@ -61,9 +63,9 @@ func (s *shell) remoteItems(m *ui.Menu) {
 	}
 	m.Separator()
 	for _, rc := range computers {
-		if m.Item(locales.RemoteComputerItem(rc.Name)).Chosen() {
+		m.Item(locales.RemoteComputerItem(rc.Name)).OnClick(func() {
 			s.navigate(remotePath(rc.ID))
-		}
+		})
 	}
 }
 
@@ -72,18 +74,42 @@ func (s *shell) remoteItems(m *ui.Menu) {
 func (s *shell) remoteDo(id string, cmd remote.Command) {
 	go func() {
 		if err := s.a.Remote().Do(id, cmd); err != nil {
-			s.update(func() { s.notes = append(s.notes, remoteNotice(err)) })
+			s.update(func() { s.tell(remoteNotice(err)) })
 		}
 	}()
 }
 
-// followRemote redraws the window as remote control changes, and tells
-// what it says, as a pairing that ended.
+// remotesListed names what remote control found and paired with: the
+// computers and the phones.
+func (s *shell) remotesListed() string {
+	rc := s.a.Remote()
+	var b strings.Builder
+	for _, c := range rc.Computers() {
+		fmt.Fprintf(&b, "%s\x00%s\x00", c.ID, c.Name)
+	}
+	for _, c := range rc.Paired() {
+		fmt.Fprintf(&b, "\x01%s\x00%s\x00", c.ID, c.Name)
+	}
+	for _, p := range rc.Phones() {
+		fmt.Fprintf(&b, "\x02%s\x00%s\x00", p.ID, p.Name)
+	}
+	return b.String()
+}
+
+// followRemote tells the window's parts that follow remote control that
+// it changed (remoteChanged), and tells what it says, as a pairing that
+// ended.
 func (s *shell) followRemote() func() {
 	return s.a.OnRemote(func(note string) {
 		s.update(func() {
+			s.remoteChanged()
+			// The settings and the player bar show them.
+			if now := s.remotesListed(); now != s.remotesWere {
+				s.remotesWere = now
+				s.touch()
+			}
 			if note != "" {
-				s.notes = append(s.notes, notice(note))
+				s.tell(notice(note))
 			}
 		})
 	})

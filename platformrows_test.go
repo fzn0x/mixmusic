@@ -41,7 +41,7 @@ func TestOpenExternalToastsFailure(t *testing.T) {
 				t.Fatalf("no toast said %q: %q", want, tt.Texts())
 			}
 			time.Sleep(10 * time.Millisecond)
-			s.drain()
+			drain(s)
 			tt.Frame()
 		}
 		for _, x := range tt.Texts() {
@@ -61,7 +61,7 @@ func TestNoAppToastWords(t *testing.T) {
 		s := newTestShell(t)
 		s.opened(fmt.Errorf("mygo: no app opens https://example.com: %w", app.ErrNoWebApp))
 		want := deviceWords(locales.ShellOpenFailedComputer, locales.ShellOpenNoAppDevice)
-		s.drain()
+		drain(s)
 		if !told(s, want, true) || len(s.notes) != 1 {
 			t.Errorf("on a phone %v, the toasts say %+v, want %q", phone, s.notes, want)
 		}
@@ -88,7 +88,7 @@ func TestProxySettingsOpenSystemSettings(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("Proxy settings opened nothing")
 	}
-	s.drain()
+	drain(s)
 	if len(s.notes) != 0 {
 		t.Errorf("toasts %+v", s.notes)
 	}
@@ -137,7 +137,7 @@ func TestTVUpdateIsSideloaded(t *testing.T) {
 			t.Errorf("on a TV, About offers a download button: %q", tt.Texts())
 		}
 		// The dialog that offers the version, which shows beside any page.
-		s.offer = &app.Release{Version: "9.9.9", Newer: true, Download: url, File: apk}
+		s.setOffer(&app.Release{Version: "9.9.9", Newer: true, Download: url, File: apk})
 		show(s, tt, "/")
 		if got := tt.HasText(url); got != tv {
 			t.Errorf("on a TV %v, the offer shows the address %v: %q", tv, got, tt.Texts())
@@ -145,7 +145,7 @@ func TestTVUpdateIsSideloaded(t *testing.T) {
 		if u := s.svc.System.Updates(); tv && tt.HasText(downloadLabel(u.Kind)) {
 			t.Errorf("on a TV, the offer has a download button: %q", tt.Texts())
 		}
-		s.offer = nil
+		s.setOffer(nil)
 		// A search for what the row doesn't hold leaves the address out, and
 		// one for its words finds it.
 		if got := paneTexts(t, s, settingsPath("", "zzzz")); slices.Contains(got, url) {
@@ -174,12 +174,12 @@ func TestTVQRCodePerAddress(t *testing.T) {
 	const one, two = "https://example.com/one.apk", "https://example.com/two.apk"
 	s.loads["release"] = &loaded[app.Release]{done: true, value: app.Release{Version: "9.9.9", Newer: true, Download: one, File: "one.apk"}}
 	show(s, tt, "/settings/about")
-	s.offer = &app.Release{Version: "9.9.9", Newer: true, Download: one, File: "one.apk"}
+	s.setOffer(&app.Release{Version: "9.9.9", Newer: true, Download: one, File: "one.apk"})
 	show(s, tt, "/settings/about")
 	if len(s.tvQR) != 1 || s.tvQR[one] == nil {
 		t.Errorf("About and the offer drew %d codes: %v", len(s.tvQR), s.tvQR)
 	}
-	s.offer = &app.Release{Version: "9.9.9", Newer: true, Download: two, File: "two.apk"}
+	s.setOffer(&app.Release{Version: "9.9.9", Newer: true, Download: two, File: "two.apk"})
 	show(s, tt, "/settings/about")
 	if len(s.tvQR) != 2 || s.tvQR[two] == nil {
 		t.Errorf("a second address drew %d codes: %v", len(s.tvQR), s.tvQR)

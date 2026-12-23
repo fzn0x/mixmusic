@@ -319,6 +319,16 @@ jobs:
       - name: Package the portable zips, the RPMs and the AppImages
         if: matrix.name != 'macOS'
         run: nix develop --command bash .github/scripts/package.sh "${TAG#v}" release
+      # mygo build names the Linux and macOS files for its targets, as
+      # mixmusic-<version>-linux-amd64.tar.gz and update-darwin-universal.json.
+      # 0.5.15 needs GTK 4.14 with WebKitGTK 6.0, and macOS 13, so these
+      # downloads and update files have names of their own, which the app
+      # reads (internal/app/updates.go): copies of 0.5.14 and before look
+      # for the old names, find none, and offer no download that their
+      # systems, as Ubuntu 22.04 or macOS 12, can't start. Each manifest
+      # names its files, so its url and its deltas' are renamed too: the
+      # signatures are of the files' contents and of the target, not of
+      # their names.
       - name: Name the downloads
         shell: bash
         run: |
@@ -329,24 +339,61 @@ jobs:
           for dir in build/*/; do
             target="$(basename "$dir")" # darwin-universal, windows-arm64, linux-amd64
             arch="${target#*-}"
+            case "$target" in
+              linux-*) files="linux-gtk4-$arch" ;;
+              darwin-*) files="darwin-macos13-$arch" ;;
+              *) files="$target" ;;
+            esac
             # What installed apps update from, under the names their manifests use.
-            for f in "$dir"update-*.json "$dir"*.delta "$dir"mixmusic-"$v"-"$target".tar.g[z]; do cp "$f" release/; done
+            for f in "$dir"mixmusic-"$v"-"$target".tar.g[z]; do cp "$f" "release/mixmusic-$v-$files.tar.gz"; done
+            for f in "$dir"*-"$target".delta; do
+              b="$(basename "$f")"
+              cp "$f" "release/${b%-"$target".delta}-$files.delta"
+            done
+            for f in "$dir"update-"$target".json; do
+              if [ "$files" = "$target" ]; then
+                cp "$f" "release/update-$files.json"
+                continue
+              fi
+              jq --arg t "$target" --arg n "$files" '
+                def renamed: sub("-" + $t + "\\.(?<e>tar\\.gz|delta)$"; "-" + $n + ".\(.e)");
+                (if .url then .url |= renamed else . end)
+                | (if .deltas then .deltas |= map(.url |= renamed) else . end)
+              ' "$f" > "release/update-$files.json"
+              if ! jq -e --arg n "$files" '.url | endswith("-" + $n + ".tar.gz")' "release/update-$files.json" >/dev/null; then
+                echo "update-$files.json does not name its archive as mixmusic-$v-$files.tar.gz" >&2
+                exit 1
+              fi
+            done
             case "$target" in
               darwin-*)
-                for f in "$dir"*.dmg; do cp "$f" "release/mixmusic-$v-macos-$arch.dmg"; done ;;
+                for f in "$dir"*.dmg; do cp "$f" "release/mixmusic-$v-macos13-$arch.dmg"; done ;;
               windows-*)
                 # mygo build names it mixmusic-setup-<version>-<arch>.exe.
                 for f in "$dir"*-setup-*.exe; do cp "$f" "release/mixmusic-$v-windows-$arch-setup.exe"; done ;;
               linux-*)
-                for f in "$dir"*.deb; do cp "$f" "release/mixmusic-$v-linux-$arch.deb"; done
-                # install.sh finds the archive next to it by this name.
-                cp "${dir}mixmusic-$v-linux-$arch.tar.gz" release/
-                cp "${dir}install.sh" release/install.sh ;;
+                for f in "$dir"*.deb; do cp "$f" "release/mixmusic-$v-linux-gtk4-$arch.deb"; done
+                # install.sh finds the archive next to it, and the manifests
+                # of the machine, by the names of the Linux and macOS files.
+                cp "${dir}install.sh" release/install.sh
+                sed -i \
+                  -e 's/target=linux-amd64 ;;/target=linux-gtk4-amd64 ;;/' \
+                  -e 's/target=linux-arm64 ;;/target=linux-gtk4-arm64 ;;/' \
+                  -e 's/update-darwin-/update-darwin-macos13-/g' \
+                  -e 's/target="darwin-\$arch"/target="darwin-macos13-$arch"/' \
+                  -e 's/target=darwin-universal$/target=darwin-macos13-universal/' \
+                  release/install.sh
+                for want in 'target=linux-gtk4-amd64 ;;' 'target=linux-gtk4-arm64 ;;' 'update-darwin-macos13-$arch.json' 'update-darwin-macos13-universal.json' 'target="darwin-macos13-$arch"' 'target=darwin-macos13-universal'; do
+                  if ! grep -qF -- "$want" release/install.sh; then
+                    echo "install.sh has no $want after renaming: MyGo's script changed" >&2
+                    exit 1
+                  fi
+                done ;;
             esac
           done
           ls -l release
           # The downloads, not counting the update files, which only signed builds make.
-          count="$(ls release | { grep -v -E '^update-|\.delta$|-(darwin|windows)-[a-z0-9]+\.tar\.gz$' || true; } | wc -l | tr -d ' ')"
+          count="$(ls release | { grep -v -E '^update-|\.delta$|-(darwin|windows)-[a-z0-9-]+\.tar\.gz$' || true; } | wc -l | tr -d ' ')"
           if [ "$count" -ne "${{ matrix.files }}" ]; then
             echo "Expected ${{ matrix.files }} downloads for ${{ matrix.name }}, made $count" >&2
             exit 1
@@ -616,7 +663,6 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ env.REF }}
-          submodules: true # Flathub's shared modules
       # For the metadata's releases, which tools/metainfo writes.
       - uses: actions/setup-go@v6
         with:
@@ -632,7 +678,7 @@ jobs:
           v="${TAG#v}"
           echo "version=$v" >> "$GITHUB_OUTPUT"
           mkdir -p packaging/flatpak/dist
-          cp "linux/mixmusic-$v-linux-${{ matrix.arch }}.tar.gz" packaging/flatpak/dist/mixmusic-linux-${{ matrix.arch }}.tar.gz
+          cp "linux/mixmusic-$v-linux-gtk4-${{ matrix.arch }}.tar.gz" packaging/flatpak/dist/mixmusic-linux-${{ matrix.arch }}.tar.gz
           go run ./tools/metainfo -o packaging/flatpak/dist/io.github.fzn0x.mixmusic.metainfo.xml
           appstreamcli validate --no-net --explain packaging/flatpak/dist/io.github.fzn0x.mixmusic.metainfo.xml
       - uses: flatpak/flatpak-github-actions/flatpak-builder@v6.8
@@ -671,12 +717,12 @@ jobs:
         working-directory: release
         run: |
           # On a Mac, `mygo build` makes an app of that Mac's architecture,
-          # which asks for update-darwin-arm64.json or
-          # update-darwin-amd64.json (#33). The universal app runs on both;
-          # its deltas update only the universal app.
-          if [ -f update-darwin-universal.json ]; then
+          # which asks for update-darwin-macos13-arm64.json or
+          # update-darwin-macos13-amd64.json (#33). The universal app runs
+          # on both; its deltas update only the universal app.
+          if [ -f update-darwin-macos13-universal.json ]; then
             for arch in arm64 amd64; do
-              jq 'del(.deltas)' update-darwin-universal.json > "update-darwin-$arch.json"
+              jq 'del(.deltas)' update-darwin-macos13-universal.json > "update-darwin-macos13-$arch.json"
             done
           fi
       - name: Every app finds its update
@@ -690,7 +736,17 @@ jobs:
             echo "No update files: the build was not signed"
             exit 0
           fi
-          # The target of each archive, as darwin-universal, has a manifest
+          # An old name would let a copy of 0.5.14 find a version its system
+          # may not start: Linux's files have gtk4 in them, macOS's macos13.
+          for m in "${manifests[@]}"; do
+            case "$m" in
+              update-linux-gtk4-*.json | update-darwin-macos13-*.json | update-windows-*.json) ;;
+              *)
+                echo "$m has no name of 0.5.15's: 0.5.14 would offer it" >&2
+                exit 1 ;;
+            esac
+          done
+          # The target of each archive, as darwin-macos13-universal, has a manifest
           # of this version, which names files of this release.
           for archive in mixmusic-"$v"-*.tar.gz; do
             target="${archive#mixmusic-"$v"-}"
@@ -855,7 +911,7 @@ jobs:
           fi
           cask="$RUNNER_TEMP/mixmusic.rb"
           nix develop --command go run ./tools/cask -version "$v" \
-            -dmg "release/mixmusic-$v-macos-universal.dmg" -notarized="$NOTARIZED" -o "$cask"
+            -dmg "release/mixmusic-$v-macos13-universal.dmg" -notarized="$NOTARIZED" -o "$cask"
           cat "$cask"
           # Replacing the cask takes the SHA of the file it replaces.
           path=Casks/mixmusic.rb

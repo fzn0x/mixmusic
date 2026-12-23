@@ -28,7 +28,7 @@ func init() { addSettings(soundRows, 7, (*shell).exclusiveRow) }
 // shows Output device, as a USB DAC is plugged in or chosen; not while an
 // ASIO driver is chosen, which plays so whatever it says, as Output
 // device's row tells (asio.go).
-func (s *shell) exclusiveRow(c *ui.Context) {
+func (s *shell) exclusiveRow() {
 	if !settings.ExclusiveModes || onPhone && !s.deviceChoice() || s.set.OutputDevice.PlaysASIO() {
 		return
 	}
@@ -36,22 +36,25 @@ func (s *shell) exclusiveRow(c *ui.Context) {
 	none := device.ID == ""
 	description := exclusiveRowWords(s.svc.Player.Exclusive(), none, s.set.ExclusiveMode, runtime.GOOS, onPhone)
 	ask := exclusiveAskBody(runtime.GOOS, onPhone)
-	s.row(c, locales.ExclusiveTitle(), description, func() {
-		on := s.set.ExclusiveMode
-		if !s.switchOf(c.Key("exclusive-mode"), &on).Label(locales.ExclusiveTitle()).Disabled(none).Changed() || none {
-			return
-		}
-		if !on {
-			s.set.ExclusiveMode = false
-			s.save()
-			s.refetch(outputDevicesKey)
-			return
-		}
-		name := deviceName(device)
-		s.ask(locales.ExclusiveAskTitle(name), ask(name), locales.ExclusiveAskOk(), func() {
-			s.set.ExclusiveMode = true
-			s.save()
-			s.refetch(outputDevicesKey)
+	s.row(locales.ExclusiveTitle(), description, func() {
+		on := ui.NewSignal(s.set.ExclusiveMode)
+		s.switchOf(on, locales.ExclusiveTitle()).Key("exclusive-mode").Disabled(none).OnChange(func() {
+			if none {
+				return
+			}
+			if !on.Peek() {
+				s.set.ExclusiveMode = false
+				s.save()
+				s.refetch(outputDevicesKey)
+				return
+			}
+			name := deviceName(device)
+			// Turned down, the switch goes back off.
+			s.asking.Set(&question{title: locales.ExclusiveAskTitle(name), message: ask(name), ok: locales.ExclusiveAskOk(), run: func() {
+				s.set.ExclusiveMode = true
+				s.save()
+				s.refetch(outputDevicesKey)
+			}, cancel: func() { on.Set(false) }})
 		})
 	}, "bit-perfect", "bitperfect", "wasapi", "hog", "alsa", "dac", "usb", "exclusive")
 }

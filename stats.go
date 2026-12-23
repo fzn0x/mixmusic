@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/i18n"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/library"
@@ -44,7 +45,7 @@ type statsShown struct {
 
 // statsPage shows what the user listened to: artists rank as circles on
 // one fixed size ramp, and each service's share shows as two rings.
-func (s *shell) statsPage(c *ui.Context) {
+func (s *shell) statsPage() {
 	k := &s.lk
 	labels := make([]string, len(statsRanges))
 	for i, r := range statsRanges {
@@ -54,45 +55,49 @@ func (s *shell) statsPage(c *ui.Context) {
 	if len(years) > 0 {
 		labels = append(labels, recapLabel())
 	}
-	if s.statsRange >= len(labels) {
-		s.statsRange = 0
-	}
-	s.pageScroll(c, func() {
-		s.pageHeader(c, locales.StatsTitle(), labels, &s.statsRange)
-		if len(years) > 0 && s.statsRange == len(statsRanges) {
-			s.recapView(c, years)
-			return
-		}
-		r := statsRanges[s.statsRange]
-		now := recapClock()
-		first, played := s.svc.Collection.FirstPlayed()
-		var v statsShown
-		switch {
-		case r.period != periodNone:
-			sp := s.statsPeriodNav(c, r.period, first, played)
-			v = statsShown{st: s.svc.Collection.StatsOf(sp), name: periodLabel(r.period, sp)}
-			if r.period != periodWeek {
-				v.dates = spanDates(sp, first, now)
+	pick := s.statsPicked()
+	s.pageScroll(func() {
+		s.pageHeader(locales.StatsTitle(), labels, pick)
+		s.island(func() {
+			at := pick.Get()
+			if at >= len(labels) {
+				at = 0
 			}
-			v.change = [...]string{periodWeek: "week", periodMonth: "month", periodYear: "year"}[r.period]
-		default:
-			v = statsShown{st: s.svc.Collection.Stats(r.days), name: r.label()}
-			v.dates = spanDates(library.Span{From: v.st.From, Until: v.st.Until}, first, now)
-			if r.days > 0 {
-				v.change = "days" + count(r.days)
+			if len(years) > 0 && at == len(statsRanges) {
+				s.recapView(years)
+				return
 			}
-		}
-		if v.st.Plays == 0 {
-			ui.Text(c, k.words(locales.StatsNothingCounted())).FontSize(k.bigSize()).FontWeight(k.displayWeight()).Font(k.display).TextColor(k.accent)
-			ui.Text(c, locales.StatsCountRule()).FontSize(k.subtitleSize()).FontWeight(k.leadWeight())
-			return
-		}
-		s.statsView(c, v)
+			r := statsRanges[at]
+			now := recapClock()
+			first, played := s.svc.Collection.FirstPlayed()
+			var v statsShown
+			switch {
+			case r.period != periodNone:
+				sp := s.statsPeriodNav(r.period, first, played)
+				v = statsShown{st: s.svc.Collection.StatsOf(sp), name: periodLabel(r.period, sp)}
+				if r.period != periodWeek {
+					v.dates = spanDates(sp, first, now)
+				}
+				v.change = [...]string{periodWeek: "week", periodMonth: "month", periodYear: "year"}[r.period]
+			default:
+				v = statsShown{st: s.svc.Collection.Stats(r.days), name: r.label()}
+				v.dates = spanDates(library.Span{From: v.st.From, Until: v.st.Until}, first, now)
+				if r.days > 0 {
+					v.change = "days" + count(r.days)
+				}
+			}
+			if v.st.Plays == 0 {
+				ui.Text(k.words(locales.StatsNothingCounted())).Style(style.FontSize(k.bigSize()), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display), style.TextColor(k.accent))
+				ui.Text(locales.StatsCountRule()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
+				return
+			}
+			s.statsView(v)
+		})
 	})
 }
 
 // statsView shows the sums of a range or a period.
-func (s *shell) statsView(c *ui.Context, v statsShown) {
+func (s *shell) statsView(v statsShown) {
 	k := &s.lk
 	st := v.st
 	hours := st.Minutes / 60
@@ -102,35 +107,35 @@ func (s *shell) statsView(c *ui.Context, v statsShown) {
 	}
 	// One message, whose bold and coloured parts are its placeholders.
 	size := k.subtitleSize()
-	bold := ui.Span{Size: size, Weight: 400}
+	bold := ui.Span{Style: style.Of(style.FontSize(size), style.FontWeight(400))}
 	headline := locales.StatsHeadline(mark(0, locales.StatsPlayedTracks(st.Plays)), mark(1, spent),
 		mark(2, locales.StatsFromSpotify(st.Spotify)), mark(3, locales.StatsFromYouTube(st.YouTube)))
-	ui.RichText(c, spansOf(headline, ui.Span{Size: size, Weight: 300}, bold, bold,
-		ui.Span{Size: size, Weight: 300, Color: k.spotify}, ui.Span{Size: size, Weight: 300, Color: k.youtube})...,
-	).MaxWidth(760).Margin(0, 0, 32)
-	s.statsTotals(c, st, v.change)
-	s.dayChart(c, st)
-	ui.Row(c).Gap(48).Wrap().AlignItems(ui.Start).Margin(0, 0, 8).Children(func() {
-		ui.Column(c).Width(320).Children(func() {
-			s.sectionTitle(c, locales.StatsTheMix())
-			s.venn(c, st.Spotify, st.YouTube)
+	ui.Spans(spansOf(headline, ui.Span{Style: style.Of(style.FontSize(size), style.FontWeight(300))}, bold, bold,
+		ui.Span{Style: style.Of(style.FontSize(size), style.FontWeight(300), style.TextColor(k.spotify))}, ui.Span{Style: style.Of(style.FontSize(size), style.FontWeight(300), style.TextColor(k.youtube))}),
+	).Style(style.MaxWidth(760), style.Margin(0, 0, 32))
+	s.statsTotals(st, v.change)
+	s.dayChart(st)
+	ui.Row().Style(style.Gap(48), style.Wrap(true), style.Align(style.Start), style.Margin(0, 0, 8)).Children(func() {
+		ui.Column().Style(style.Width(320)).Children(func() {
+			s.sectionTitle(locales.StatsTheMix())
+			s.venn(st.Spotify, st.YouTube)
 		})
-		ui.Column(c).Grow(1).Basis(320).Children(func() {
-			s.sectionTitle(c, locales.StatsTopArtists())
-			s.artistCircles(c, s.keptArtists(st.All.Artists, statsTop))
+		ui.Column().Style(style.Grow(1), style.Basis(320)).Children(func() {
+			s.sectionTitle(locales.StatsTopArtists())
+			s.artistCircles(s.keptArtists(st.All.Artists, statsTop))
 		})
 	})
-	s.statsAllArtists(c, st)
-	s.statsTaste(c, st.All)
-	s.statsLists(c, st)
-	s.statsHabits(c, st)
-	s.statsShare(c, v)
+	s.statsAllArtists(st)
+	s.statsTaste(st.All)
+	s.statsLists(st)
+	s.statsHabits(st)
+	s.statsShare(v)
 }
 
 // statsTotals shows the sums of a span: minutes, plays, and the different
 // songs, artists and albums, each with its change from the span before,
 // which change names, unless that one had no plays.
-func (s *shell) statsTotals(c *ui.Context, st library.Stats, change string) {
+func (s *shell) statsTotals(st library.Stats, change string) {
 	k := &s.lk
 	var before library.Totals
 	known := st.Before != nil && st.Before.Plays > 0 && change != ""
@@ -147,7 +152,7 @@ func (s *shell) statsTotals(c *ui.Context, st library.Stats, change string) {
 		{st.Artists, before.Artists, locales.StatsTotalArtists(st.Artists)},
 		{st.Albums, before.Albums, locales.StatsTotalAlbums(st.Albums)},
 	}
-	ui.Row(c).Gap(32).Wrap().Margin(0, 0, 8).Children(func() {
+	ui.Row().Style(style.Gap(32), style.Wrap(true), style.Margin(0, 0, 8)).Children(func() {
 		for i, t := range totals {
 			moved := ""
 			if known && t.was > 0 {
@@ -157,23 +162,23 @@ func (s *shell) statsTotals(c *ui.Context, st library.Stats, change string) {
 			if moved != "" {
 				label += ", " + moved
 			}
-			ui.Column(c.Key("stats-total-" + count(i))).Gap(2).MinWidth(88).Label(label).Children(func() {
-				ui.Text(c, numeral(t.n)).FontSize(k.titleSize()).FontWeight(k.displayWeight()).Font(k.display).FontFeatures("tnum").SingleLine()
-				ui.Text(c, t.name).FontSize(k.smallSize()).TextColor(k.muted).SingleLine()
+			ui.Column().Key("stats-total-"+count(i)).Style(style.Gap(2), style.MinWidth(88)).Label(label).Children(func() {
+				ui.Text(numeral(t.n)).Style(style.FontSize(k.titleSize()), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display), style.FontFeatures("tnum"), style.SingleLine(true))
+				ui.Text(t.name).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
 				if moved != "" {
 					ink := k.muted
 					if t.n > t.was {
 						ink = k.accent
 					}
-					ui.Text(c, moved).FontSize(k.captionSize()).TextColor(ink).FontFeatures("tnum").SingleLine()
+					ui.Text(moved).Style(style.FontSize(k.captionSize()), style.TextColor(ink), style.FontFeatures("tnum"), style.SingleLine(true))
 				}
 			})
 		}
 	})
 	if known {
-		ui.Text(c, locales.StatsChangeFrom(change)).FontSize(k.captionSize()).TextColor(k.muted)
+		ui.Text(locales.StatsChangeFrom(change)).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted))
 	}
-	ui.Box(c).Height(40)
+	ui.Box().Style(style.Height(40))
 }
 
 // changeOf writes how much now moved from was, which isn't 0, as a
@@ -199,15 +204,26 @@ func niceCeil(v float64) float64 {
 }
 
 // dayTip is the column of a chart whose minutes show above it: the one the
-// pointer came on, or the arrow keys went to.
+// pointer came on, or the arrow keys went to. Its day and whether it shows
+// are signals, made as the chart is first: the bars repaint and the tip
+// follows them.
 type dayTip struct {
-	day            int
-	shown, pointer bool
-	// over is the column under the pointer, from 1, and focused whether
-	// the chart had the focus, in the last frame; told asks to read the
-	// column out, as the keys went to it.
-	over          int
-	focused, told bool
+	dayS   *ui.Signal[int]
+	shownS *ui.Signal[bool]
+	// pointer is set while the tip is where the pointer is, over the
+	// column under it, from 1, and focused whether the chart had the
+	// focus.
+	pointer bool
+	over    int
+	focused bool
+}
+
+// sigs makes the signals of the tip, once.
+func (t *dayTip) sigs() (*ui.Signal[int], *ui.Signal[bool]) {
+	if t.dayS == nil {
+		t.dayS, t.shownS = ui.NewSignal(0), ui.NewSignal(false)
+	}
+	return t.dayS, t.shownS
 }
 
 // dayLabel writes a date of the stats as "Tue, Oct 20", in the language's
@@ -244,7 +260,7 @@ type chartBar struct {
 
 // dayChart draws the minutes listened each day of the span, or each month
 // of a year, as columns in the accent, with a table of them, newest first.
-func (s *shell) dayChart(c *ui.Context, st library.Stats) {
+func (s *shell) dayChart(st library.Stats) {
 	k := &s.lk
 	days := st.Daily
 	n := len(days)
@@ -252,7 +268,7 @@ func (s *shell) dayChart(c *ui.Context, st library.Stats) {
 		return
 	}
 	today := recapClock().Format(time.DateOnly)
-	wide := s.paneWidth(c) >= 600
+	wide := s.paneWidth() >= 600
 	bars := make([]chartBar, n)
 	for i, d := range days {
 		b := chartBar{minutes: d.Minutes, tip: describeDay(d)}
@@ -278,28 +294,30 @@ func (s *shell) dayChart(c *ui.Context, st library.Stats) {
 	if st.Months {
 		title, caption, label, unit = locales.StatsMonthByMonth(), locales.StatsMinutesEachMonth(), locales.StatsMinutesEachMonth(), locales.StatsColMonth()
 	}
-	s.sectionTitle(c, title)
-	ui.Text(c, caption).FontSize(k.smallSize()).TextColor(k.muted).Margin(0, 0, 12)
-	s.barChart(c, "stats-days", bars, &s.statsDay, label, locales.StatsArrowKeys())
+	s.sectionTitle(title)
+	ui.Text(caption).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Margin(0, 0, 12))
+	s.barChart("stats-days", bars, &s.statsDay, label, locales.StatsArrowKeys())
 	// MyGo's Collapsible, built of its parts for pointerKeys to reach its
 	// trigger: a click on it leaves Space to play or pause.
-	ui.Column(c).Shrink(0).Margin(0, 0, 48).Children(func() {
+	ui.Column().Style(style.NoShrink(true), style.Margin(0, 0, 48)).Children(func() {
 		t := &k.theme
-		table := ui.CollapsibleBase(c, &s.statsTable)
-		trigger := s.pointerKeys(table.Trigger).AlignSelf(ui.Start).AlignItems(ui.Center).Gap(t.Space(1)).
-			Padding(t.Space(1), 0).PaddingStart(t.Space(0.5)).PaddingEnd(t.Space(2)).Radius(t.Radius)
-		if trigger.Hovered() {
-			trigger.Background(t.SurfaceHover)
-		}
+		table := ui.CollapsibleBase(s.statsTableOpen())
+		trigger := s.pointerKeys(table.Trigger).Style(style.AlignSelf(style.Start), style.Align(style.Center), style.Gap(t.Space(1)), style.Padding(t.Space(1), 0), style.PaddingStart(t.Space(0.5)), style.PaddingEnd(t.Space(2)), style.Radius(t.Radius),
+			s.hover(style.Background(t.SurfaceHover)))
 		trigger.Children(func() {
-			disclosure(c, 90*table.Progress(), t.TextMuted)
-			ui.Text(c, k.words(locales.StatsShowTable())).SingleLine()
+			disclosure(s.statsTableOpen().Get, t.TextMuted)
+			ui.Text(k.words(locales.StatsShowTable())).Style(style.SingleLine(true))
 		})
-		table.Panel(func() {
-			columns := []ui.TableColumn{{Title: unit}, {Title: locales.StatsColMinutes(), Width: 110, Align: ui.End}, {Title: locales.StatsColPlays(), Width: 90, Align: ui.End}}
+		table.Panel(func(panel ui.Element) {
+			panel.Style(style.Padding(t.Space(1), 0), style.PaddingStart(t.Space(5.5)), style.Gap(t.Space(2)))
+			columns := []ui.TableColumn{{Title: unit}, {Title: locales.StatsColMinutes(), Width: 110, Align: style.End}, {Title: locales.StatsColPlays(), Width: 90, Align: style.End}}
 			// Ten rows show at once, under the header.
 			row := k.theme.Space(8)
-			ui.Table(c, &s.statsRows, columns, n, func(i, col int) {
+			order := make([]int, n)
+			for i := range order {
+				order[i] = i
+			}
+			ui.Table(order, func(i int) int { return i }, columns, func(i, col int) {
 				d := days[n-1-i]
 				switch col {
 				case 0:
@@ -307,14 +325,14 @@ func (s *shell) dayChart(c *ui.Context, st library.Stats) {
 					if st.Months {
 						name = monthLabel(d.Date)
 					}
-					ui.Text(c, name).SingleLine()
+					ui.Text(name).Style(style.SingleLine(true))
 				case 1:
-					ui.Text(c, numeral(d.Minutes)).FontFeatures("tnum")
+					ui.Text(numeral(d.Minutes)).Style(style.FontFeatures("tnum"))
 				case 2:
-					ui.Text(c, numeral(d.Plays)).FontFeatures("tnum")
+					ui.Text(numeral(d.Plays)).Style(style.FontFeatures("tnum"))
 				}
-			}).Height(row*float32(min(n, 10)+1)+1).MaxWidth(520).Margin(8, 0, 0)
-		}).Padding(t.Space(1), 0).PaddingStart(t.Space(5.5)).Gap(t.Space(2))
+			}).Style(style.Height(row*float32(min(n, 10)+1)+1), style.MaxWidth(520), style.Margin(8, 0, 0))
+		})
 	})
 }
 
@@ -323,7 +341,8 @@ func (s *shell) dayChart(c *ui.Context, st library.Stats) {
 // arrow keys go to it while the chart has the focus, which reads it out;
 // tip keeps which. keys tells screen readers of the arrow keys, where the
 // window shows keys.
-func (s *shell) barChart(c *ui.Context, key string, bars []chartBar, tip *dayTip, label, keys string) {
+func (s *shell) barChart(key string, bars []chartBar, tip *dayTip, label, keys string) {
+	c := ui.Current()
 	k := &s.lk
 	n := len(bars)
 	if n == 0 {
@@ -332,7 +351,10 @@ func (s *shell) barChart(c *ui.Context, key string, bars []chartBar, tip *dayTip
 	if !s.showsKeys() {
 		keys = ""
 	}
-	tip.day = min(tip.day, n-1)
+	dayS, shownS := tip.sigs()
+	// The column the tip is on, which a chart of fewer bars than before
+	// clamps.
+	dayAt := func() int { return min(dayS.Get(), n-1) }
 	peak, most := 0, 0
 	for i, b := range bars {
 		if b.minutes > most {
@@ -340,13 +362,14 @@ func (s *shell) barChart(c *ui.Context, key string, bars []chartBar, tip *dayTip
 		}
 	}
 	top := niceCeil(float64(most))
-	ui.Text(c, locales.FormatMinutes(int(math.Round(top)))).FontSize(k.captionSize()).TextColor(k.muted).FontFeatures("tnum")
+	ui.Text(locales.FormatMinutes(int(math.Round(top)))).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
 	// The chart reads left to right in every language, as it draws, and
 	// so do its labels under it.
-	plot := ui.Box(c.Key(key)).Direction(ui.LeftToRight).Height(160).FillWidth().Margin(4, 0, 0).BorderWidth(0, 0, 1, 0).BorderColor(k.border).
+	plot := ui.Box().Key(key).Direction(ui.LeftToRight).Style(style.Height(160), style.Width(style.Fill), style.BorderColor(k.border), style.BorderWidth(0, 0, 1, 0), style.Margin(4, 0, 0)).
 		Label(label).Description(keys).Focusable().
 		Draw(func(p *ui.Painter, r ui.Rect) {
 			w := r.W / float32(n)
+			on, day := shownS.Peek(), min(dayS.Peek(), n-1)
 			for i, b := range bars {
 				h := float32(0)
 				if top > 0 {
@@ -354,98 +377,114 @@ func (s *shell) barChart(c *ui.Context, key string, bars []chartBar, tip *dayTip
 				}
 				if h > 0 {
 					fill := k.accent
-					if tip.shown && i == tip.day {
-						fill = k.accent.Mix(k.text, 0.28)
+					if on && i == day {
+						fill = k.accentRaw.Mix(k.text, 0.28)
 					}
 					p.Fill(ui.Rect{X: r.X + float32(i)*w + max(1, w*0.15), Y: r.Y + r.H - h, W: max(1, w*0.7), H: h}, fill, 0)
 				}
 				if i == peak && b.minutes > 0 {
-					p.Text(r.X+float32(i)*w, r.Y+r.H-h-16, locales.FormatMinutes(b.minutes), k.captionSize(), k.text)
+					p.Text(p.ShapeText(locales.FormatMinutes(b.minutes), style.Of(style.FontSize(k.captionSize())), 0), r.X+float32(i)*w, r.Y+r.H-h-16, k.text)
 				}
 			}
 		})
+	ui.Effect(func() {
+		dayS.Get()
+		shownS.Get()
+		plot.Repaint()
+	})
 	// The chart's own shortcuts, which go before the window's arrows.
 	for _, nav := range []struct {
 		key  ui.Key
 		step int
 	}{{ui.KeyLeft, -1}, {ui.KeyRight, 1}, {ui.KeyHome, -n}, {ui.KeyEnd, n}} {
-		if plot.Shortcut(0, nav.key) {
-			if !tip.shown {
-				tip.day = n - 1
+		plot.OnShortcut(0, nav.key, func() {
+			if !shownS.Peek() {
+				dayS.Set(n - 1)
 			}
-			tip.day, tip.shown, tip.pointer, tip.told = min(max(tip.day+nav.step, 0), n-1), true, false, true
-		}
+			day := min(max(min(dayS.Peek(), n-1)+nav.step, 0), n-1)
+			dayS.Set(day)
+			shownS.Set(true)
+			tip.pointer = false
+			c.Announce(bars[day].tip)
+		})
 	}
+	plot.OnFocus(func(on bool) {
+		switch {
+		case on && !tip.focused && !shownS.Peek():
+			dayS.Set(n - 1)
+			shownS.Set(true)
+		case !on && tip.focused && !tip.pointer:
+			shownS.Set(false)
+		}
+		tip.focused = on
+	})
 	// A column of the plot for each bar, which the pointer comes on and
 	// the tip goes above.
 	columns := make([]ui.Element, n)
-	over := 0
 	plot.Children(func() {
-		ui.Row(c).Absolute().Top(0).Right(0).Bottom(0).Left(0).AlignItems(ui.Stretch).Children(func() {
+		ui.Row().Style(style.Position(style.Absolute), style.Top(0), style.Right(0), style.Bottom(0), style.Left(0), style.Align(style.Stretch)).Children(func() {
 			for i := range bars {
-				columns[i] = ui.Box(c).Grow(1).Basis(0).MinWidth(0)
-				if columns[i].Hovered() {
-					over = i + 1
-				}
+				columns[i] = ui.Box().Style(style.Grow(1), style.Basis(0), style.MinWidth(0))
+				columns[i].OnHover(func(in bool) {
+					switch {
+					case in:
+						tip.over = i + 1
+						dayS.Set(i)
+						shownS.Set(true)
+						tip.pointer = true
+					case tip.over == i+1:
+						tip.over = 0
+						if tip.pointer {
+							shownS.Set(false)
+							tip.pointer = false
+						}
+					}
+				})
 			}
 		})
 	})
-	if over != tip.over {
-		switch {
-		case over > 0:
-			tip.day, tip.shown, tip.pointer = over-1, true, true
-		case tip.pointer:
-			tip.shown, tip.pointer = false, false
-		}
-		tip.over = over
-	}
-	switch focused := plot.Focused(); {
-	case focused && !tip.focused && !tip.shown:
-		tip.day, tip.shown = n-1, true
-	case !focused && tip.focused && !tip.pointer:
-		tip.shown = false
-	}
-	tip.focused = plot.Focused()
-	if tip.shown {
-		told := bars[tip.day].tip
-		if tip.told {
-			c.Announce(told)
-			tip.told = false
-		}
-		// The tip of a column at an end of the chart goes along it, not
-		// past.
-		at, self := ui.AnchorTop, ui.AnchorBottom
-		switch f := (float32(tip.day) + 0.5) / float32(n); {
-		case f < 0.1:
-			at, self = ui.AnchorTopLeft, ui.AnchorBottomLeft
-		case f > 0.9:
-			at, self = ui.AnchorTopRight, ui.AnchorBottomRight
-		}
-		ui.Overlay(c, func() {
-			ui.Box(c).AttachTo(columns[tip.day], at, self).MarginY(6).Padding(6, 10).Radius(k.radiusSm).
-				Background(k.text).TextColor(k.bg).PassThrough().Children(func() {
-				ui.Text(c, told).FontSize(k.smallSize()).FontFeatures("tnum").NoWrap()
+	ui.Show(shownS, func() {
+		ui.DynamicOn(dayAt, func(day int) {
+			// The tip of a column at an end of the chart goes along it, not
+			// past.
+			place := ui.Placement{Side: ui.SideTop, Align: style.Center, Offset: 6}
+			switch f := (float32(day) + 0.5) / float32(n); {
+			case f < 0.1:
+				place.Align = style.Start
+			case f > 0.9:
+				place.Align = style.End
+			}
+			ui.AttachTo(columns[day], place, func(panel ui.Element) {
+				panel.Style(style.Padding(6, 10), style.Radius(k.radiusSm), style.Background(k.text), style.TextColor(k.bg)).PassThrough(true).Children(func() {
+					ui.Text(bars[day].tip).Style(style.FontSize(k.smallSize()), style.FontFeatures("tnum"), style.NoWrap(true))
+				})
 			})
 		})
-	}
-	ui.Row(c).Direction(ui.LeftToRight).FillWidth().Margin(4, 0, 12).Children(func() {
+	})
+	ui.Row().Direction(ui.LeftToRight).Style(style.Width(style.Fill), style.Margin(4, 0, 12)).Children(func() {
 		for _, b := range bars {
-			ui.Text(c, b.axis).FontSize(k.captionSize()).TextColor(k.muted).Grow(1).Basis(0).MinWidth(0).NoWrap()
+			ui.Text(b.axis).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.Grow(1), style.Basis(0), style.MinWidth(0), style.NoWrap(true))
 		}
 	})
 }
 
 // disclosure draws the arrow of a disclosure as MyGo's Collapsible draws
-// its own: pointing right, turned by deg degrees clockwise, or right to
-// left mirrored, pointing left.
-func disclosure(c *ui.Context, deg float32, ink ui.Color) {
+// its own: pointing right, turned a quarter clockwise while open reports
+// true, or right to left mirrored, pointing left.
+func disclosure(open func() bool, ink style.Color) {
 	mirror := float32(1)
-	if c.Direction() == ui.RightToLeft {
+	if lineWay() == ui.RightToLeft {
 		mirror = -1
 	}
-	ui.Box(c).Size(16, 16).Shrink(0).Draw(func(p *ui.Painter, r ui.Rect) {
+	deg := ui.AnimateTo(func() float32 {
+		if open() {
+			return 90
+		}
+		return 0
+	}, ui.Smooth)
+	arrow := ui.Box().Style(style.Width(16), style.Height(16), style.NoShrink(true)).Draw(func(p *ui.Painter, r ui.Rect) {
 		cx, cy, d := r.X+r.W/2, r.Y+r.H/2, r.W/8
-		sin, cos := math.Sincos(float64(deg) * math.Pi / 180)
+		sin, cos := math.Sincos(float64(deg.Peek()) * math.Pi / 180)
 		at := func(x, y float32) (float32, float32) {
 			return cx + mirror*(x*float32(cos)-y*float32(sin)), cy + x*float32(sin) + y*float32(cos)
 		}
@@ -453,16 +492,20 @@ func disclosure(c *ui.Context, deg float32, ink ui.Color) {
 		path.MoveTo(at(-d, -2*d)).LineTo(at(d, 0)).LineTo(at(-d, 2*d))
 		p.StrokePath(&path, 1.5, ink)
 	})
+	ui.Effect(func() {
+		deg.Get()
+		arrow.Repaint()
+	})
 }
 
 // venn draws the plays of each service as rings whose areas match,
 // overlapping as the icon's.
-func (s *shell) venn(c *ui.Context, spotify, youtube int) {
+func (s *shell) venn(spotify, youtube int) {
 	k := &s.lk
 	most := float64(max(spotify, youtube, 1))
 	rs := float32(20 + 70*math.Sqrt(float64(spotify)/most))
 	ry := float32(20 + 70*math.Sqrt(float64(youtube)/most))
-	ui.Box(c).Size(300, 200).Label(locales.StatsVennLabel(spotify, youtube)).
+	ui.Box().Style(style.Width(300), style.Height(200)).Label(locales.StatsVennLabel(spotify, youtube)).
 		Draw(func(p *ui.Painter, r ui.Rect) {
 			cy := r.Y + 100
 			sx, yx := r.X+150-rs*0.55, r.X+150+ry*0.55
@@ -473,8 +516,8 @@ func (s *shell) venn(c *ui.Context, spotify, youtube int) {
 			p.StrokePath(&b, 2, k.youtube)
 			label := func(x float32, n int) {
 				t := numeral(n)
-				w, h := p.MeasureText(0, ui.Span{Text: t, Size: k.subtitleSize(), Weight: 300})
-				p.Text(x-w/2, cy-h/2, t, k.subtitleSize(), k.text)
+				l := p.ShapeText(t, style.Of(style.FontSize(k.subtitleSize()), style.FontWeight(300)), 0)
+				p.Text(l, x-l.Width/2, cy-l.Height/2, k.text)
 			}
 			label(sx, spotify)
 			label(yx, youtube)
@@ -483,29 +526,28 @@ func (s *shell) venn(c *ui.Context, spotify, youtube int) {
 
 // artistCircles ranks the top artists as circles whose areas grow with
 // their plays.
-func (s *shell) artistCircles(c *ui.Context, artists []library.ArtistPlays) {
+func (s *shell) artistCircles(artists []library.ArtistPlays) {
 	k := &s.lk
 	if len(artists) == 0 {
 		return
 	}
 	top := float64(max(artists[0].Plays, 1))
-	ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
+	ui.Row().Style(style.Wrap(true), style.Gap(8), style.Align(style.Center)).Children(func() {
 		for i, a := range artists {
 			r := float32(14 + 46*math.Sqrt(float64(a.Plays)/top))
-			b := s.buttonBase(c.Key("stat-artist-"+count(i))).Size(2*r, 2*r).Radius(r).Background(k.tile(i)).Column().Center().
-				Padding(4).Label(locales.StatsArtistPlays(a.Artist.Name, a.Plays)).Tooltip(a.Artist.Name).
+			b := s.buttonBase().Key("stat-artist-"+count(i)).Style(style.Width(2*r), style.Height(2*r), style.Radius(r), style.Background(k.tile(i)), style.Direction(style.Vertical), style.Align(style.Center), style.Justify(style.Center), style.Padding(4)).Label(locales.StatsArtistPlays(a.Artist.Name, a.Plays)).Tooltip(a.Artist.Name).
 				Disabled(a.Artist.ID == "")
 			if a.Artist.ID != "" {
-				b.Cursor(ui.CursorPointer)
-				if b.Clicked() {
+				b.Style(style.Cursor(style.CursorPointer))
+				b.OnClick(func() {
 					s.navigate(artistPath(a.Artist.ID))
-				}
+				})
 			}
 			b.Children(func() {
 				if r >= 30 {
-					ui.Text(c, a.Artist.Name).FontSize(k.captionSize()).TextColor(k.tileText).SingleLine().MaxWidth(2*r - 12)
+					ui.Text(a.Artist.Name).Style(style.FontSize(k.captionSize()), style.TextColor(k.tileText), style.SingleLine(true), style.MaxWidth(2*r-12))
 				}
-				ui.Text(c, numeral(a.Plays)).FontSize(k.captionSize()).TextColor(k.tileText).FontFeatures("tnum")
+				ui.Text(numeral(a.Plays)).Style(style.FontSize(k.captionSize()), style.TextColor(k.tileText), style.FontFeatures("tnum"))
 			})
 		}
 	})

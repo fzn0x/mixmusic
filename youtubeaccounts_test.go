@@ -74,9 +74,36 @@ func TestYouTubeSessionRows(t *testing.T) {
 	st.YouTube.Sessions = append(st.YouTube.Sessions, app.YouTubeSession{ID: "c", Name: "Cy", Current: true})
 	st.YouTube.Sessions[0].Current = false
 	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: st}
+	drain(s)
 	tt.Frame()
 	if tt.HasText("Add a Google account") || s.youtubeAdd.on {
 		t.Error("the ways to sign in stay once signed in with another account")
+	}
+}
+
+// TestYouTubeAccountMenuAsksAsItOpens asks YouTube for the channels as the
+// menu opens, not as the window starts, and shows them in the open menu as
+// they come.
+func TestYouTubeAccountMenuAsksAsItOpens(t *testing.T) {
+	s := newTestShell(t)
+	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: twoSessions()}
+	tt := testerOf(t, s, 1280, 1000)
+	show(s, tt, "/")
+	if _, asked := s.loads["channels"]; asked {
+		t.Fatal("the window asked for the channels as it started")
+	}
+	click(t, s, tt, "Switch YouTube Music account")
+	if _, asked := s.loads["channels"]; !asked {
+		t.Fatal("the menu didn't ask for the channels as it opened")
+	}
+	if tt.HasText("Ada Records") {
+		t.Fatal("the menu shows channels before they came")
+	}
+	s.loads["channels"] = &loaded[[]app.YouTubeChannel]{done: true, value: twoSessionsChannels()}
+	drain(s)
+	tt.Frame()
+	if !tt.HasText("Ada Records") || !s.youtubeMenu().Peek() {
+		t.Errorf("the open menu doesn't show the channels as they come: %q", tt.Texts())
 	}
 }
 
@@ -116,12 +143,13 @@ func TestYouTubeAccountMenu(t *testing.T) {
 	}
 	tt.Frame()
 	tt.Frame()
-	if !tt.HasText("Ada Records") || !s.youtubeMenuOpen {
+	if !tt.HasText("Ada Records") || !s.youtubeMenu().Peek() {
 		t.Errorf("the command doesn't open the menu: %q", tt.Texts())
 	}
 
 	// Signed out, neither shows.
 	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true}
+	drain(s)
 	tt.Frame()
 	tt.Frame()
 	if _, ok := tt.Find("Switch YouTube Music account"); ok || tt.HasText("Ada Records") {

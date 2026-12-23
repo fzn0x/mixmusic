@@ -5,8 +5,9 @@ import (
 	"slices"
 	"strings"
 	"time"
-	"unicode/utf16"
+	"unicode/utf8"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/player"
@@ -25,7 +26,7 @@ import (
 // width, cut where the song is, the part sung in the accent. The song's
 // time moves on from where the player last told it was, at the speed the
 // track plays at, so the words fill between the player's reports, every
-// 250 ms, in frames that only paint again: the view isn't built for them.
+// 250 ms, in frames that only paint again: nothing is made again for them.
 
 // sungOptions say what more a line lit word by word does (sungTextWith).
 // Its zero value lights it at the song's time, from the side it reads
@@ -52,21 +53,31 @@ type sungOptions struct {
 // line lights so too (lyricsromanize.go), and so do its background vocals
 // (lyricsvocals.go). The text of the lyrics panel's lines is
 // lyricsTextWith's (lyricslook.go).
-func (s *shell) sungTextWith(c *ui.Context, e ui.Element, text string, font ui.Font, lit, dim ui.Color, words []lyrics.Word, padX, padY float32, o sungOptions) ui.Element {
-	st := s.st
-	if o.state != nil {
-		st = *o.state
+func (s *shell) sungTextWith(e ui.Element, text string, font ui.Font, lit, dim style.Color, words []lyrics.Word, padX, padY float32, o sungOptions) ui.Element {
+	l := &sungLine{}
+	dir := lineWay()
+	if o.state == nil {
+		// The line paints again as the player tells where the song is, or
+		// that it stopped or went on; in between, it asks for the frames it
+		// needs itself.
+		ui.Effect(func() {
+			s.pos.Get()
+			s.play.Get()
+			s.still()
+			e.Repaint()
+		})
 	}
-	l := ui.Local(e, "sung", func() sungLine { return sungLine{} })
-	clock := s.songNow(c.Now())
-	if o.state != nil {
-		clock = l.follow(st, c.Now())
-	}
-	// The words light at the lyrics' time: the song's, moved by their
-	// timing, with no lead.
-	clock.pos += o.shift
-	dir, still := c.Direction(), s.still(c)
-	return e.Font(font.Family).FontWeight(font.Weight).TextColor(lit.Alpha(0)).Draw(func(p *ui.Painter, r ui.Rect) {
+	return e.Style(style.Font(font.Family), style.FontWeight(style.Weight(font.Weight)), style.TextColor(lit.Alpha(0))).Draw(func(p *ui.Painter, r ui.Rect) {
+		still := s.still()
+		var clock songClock
+		if o.state != nil {
+			clock = l.follow(*o.state, p.Now())
+		} else {
+			clock = s.songNow(p.Now())
+		}
+		// The words light at the lyrics' time: the song's, moved by their
+		// timing, with no lead.
+		clock.pos += o.shift
 		g := l.layout(sungKey{text, font, r.W - 2*padX, dir}, o.look, words)
 		at := clock.at(p.Now())
 		fill, next := l.light(words, at, still)
@@ -89,7 +100,7 @@ func (s *shell) sungTextWith(c *ui.Context, e ui.Element, text string, font ui.F
 			// A fill sweeps as slowly as a level meter moves.
 			p.AnimationFrameRate(60)
 		default:
-			p.After(clock.wall(wake))
+			p.RepaintAfter(clock.wall(wake))
 		}
 	})
 }
@@ -135,14 +146,15 @@ const glide = 1500 * time.Millisecond
 // Further back, as a seek, the clock jumps.
 const catchUp = time.Second
 
-// follow takes in what the player does, as the view built at now sees
+// follow takes in what the player does, as the frame painted at now sees
 // it, and returns the song's clock.
 func (l *sungLine) follow(st player.State, now time.Time) songClock {
 	l.clock.follow(st, now)
 	return l.clock
 }
 
-// follow takes in what the player does, as the view built at now sees it.
+// follow takes in what the player does, as the frame painted at now sees
+// it.
 func (c *songClock) follow(st player.State, now time.Time) {
 	moving := st.Playing && !st.Buffering && !st.Loading && !st.Waiting
 	if c.seen.IsZero() || st.Position != c.pos || moving != c.moving {
@@ -240,12 +252,16 @@ func (g *sungLayout) lays(key sungKey, look sungLook, words []lyrics.Word) bool 
 }
 
 // sungLook is how a line sung word by word is set beside its font: the
-// shadow its glyphs cast, lit or not, and how its rows line up in its
-// width. The zero sungLook casts none, and starts the rows at the side
-// they read from.
+// shadow its glyphs cast, lit or not (a ui.TextShadow, made once for the
+// line: one made again is another, and the line would be laid out again),
+// how its rows line up in its width, and the height of its rows, a
+// multiple of its size, as its text's line height: 0 for the font's own.
+// The zero sungLook casts none, and starts the rows at the side they read
+// from.
 type sungLook struct {
-	shadow ui.TextShadow
-	align  ui.Align
+	shadow  style.Attr
+	align   style.Alignment
+	leading float32
 }
 
 // sungKey is what the layout of a line sung word by word is made of: its
@@ -258,12 +274,14 @@ type sungKey struct {
 }
 
 // sungLayout is the layout of a line sung word by word, as its text lays
-// it out, and where its words are on its rows.
+// it out, and where its words are on its rows. spans are what it was laid
+// out of, which paint its shadow, where it casts one.
 type sungLayout struct {
-	key  sungKey
-	look sungLook
-	tl   *ui.TextLayout
-	rows []sungRow
+	key   sungKey
+	look  sungLook
+	tl    *ui.TextLayout
+	spans []ui.Span
+	rows  []sungRow
 	// words is the text of each word it lays out.
 	words []string
 	// width is that of each word, on all its rows, and rise how high the
@@ -301,21 +319,26 @@ func shapeSungWith(key sungKey, look sungLook, words []lyrics.Word) *sungLayout 
 		g.words[i] = w.Text
 		g.rise[i] = glyphRise(w.Text)
 	}
-	g.tl = ui.ShapeRichTextWith([]ui.Span{{Text: key.text, Shadow: look.shadow}}, key.font, ui.TextShape{Width: key.width, Direction: key.dir, Align: look.align})
-	for _, line := range g.tl.Lines() {
-		g.rows = append(g.rows, sungRow{box: line.Rect, baseline: line.Baseline, rtl: line.RTL})
+	spans := []ui.Span{{Text: key.text}}
+	if look.shadow != (style.Attr{}) {
+		spans[0].Style = look.shadow
+		g.spans = spans
 	}
-	// The layout counts in UTF-16.
-	from, units := 0, 0
+	g.tl = ui.ShapeRichTextWith(spans, sungFont(key.font, look.leading), ui.TextShape{Width: key.width, RTL: key.dir == ui.RightToLeft, Align: look.align})
+	for _, line := range g.tl.Lines {
+		g.rows = append(g.rows, sungRow{box: ui.Rect{X: line.X, Y: line.Y, W: line.Width, H: line.Height}, baseline: line.Baseline, rtl: line.RTL})
+	}
+	// The layout counts in runes.
+	from, runes := 0, 0
 	for i, w := range words {
 		at := strings.Index(key.text[from:], w.Text)
 		if at < 0 {
 			break
 		}
-		start := units + utf16Len(key.text[from:from+at])
-		end := start + utf16Len(w.Text)
-		from, units = from+at+len(w.Text), end
-		for _, r := range g.tl.SelectionRects(ui.TextInputRange{Start: start, End: end}) {
+		start := runes + utf8.RuneCountInString(key.text[from:from+at])
+		end := start + utf8.RuneCountInString(w.Text)
+		from, runes = from+at+len(w.Text), end
+		for _, r := range g.tl.Selection(start, end) {
 			if row := g.rowAt(r.Y + r.H/2); row >= 0 {
 				g.rows[row].cells = append(g.rows[row].cells, sungCell{word: i, x0: r.X, x1: r.X + r.W, before: g.width[i]})
 				g.width[i] += r.W
@@ -344,18 +367,29 @@ func (g *sungLayout) rowAt(y float32) int {
 	return -1
 }
 
-func utf16Len(s string) int {
-	n := 0
-	for _, r := range s {
-		n += utf16.RuneLen(r)
+// sungFont is the look of the text of a line sung in font, its rows leading
+// times its size high, or as high as the font has them for 0.
+func sungFont(font ui.Font, leading float32) style.Attr {
+	attrs := []style.Attr{style.FontSize(font.Size), style.FontWeight(style.Weight(font.Weight))}
+	if font.Family != "" {
+		attrs = append(attrs, style.Font(font.Family))
 	}
-	return n
+	if font.Italic {
+		attrs = append(attrs, style.Italic(true))
+	}
+	if font.Features != "" {
+		attrs = append(attrs, style.FontFeatures(font.Features))
+	}
+	if leading > 0 {
+		attrs = append(attrs, style.LineHeight(leading))
+	}
+	return style.Of(attrs...)
 }
 
 // paint draws the line from (x, y), each word as much lit as fill says:
 // the part lit in lit, the rest in dim. buf holds the stretches of its
 // rows.
-func (g *sungLayout) paint(p *ui.Painter, x, y float32, fill []float32, lit, dim ui.Color, buf *stretches) {
+func (g *sungLayout) paint(p *ui.Painter, x, y float32, fill []float32, lit, dim style.Color, buf *stretches) {
 	// Glyphs reach past their boxes, as an italic's or an accent's.
 	reach := g.key.font.Size
 	buf.on = false
@@ -373,7 +407,13 @@ func (g *sungLayout) paint(p *ui.Painter, x, y float32, fill []float32, lit, dim
 			if st.lit {
 				ink = lit
 			}
-			p.Clip(ui.Rect{X: x + st.x0, Y: y + top, W: st.x1 - st.x0, H: bottom - top}, 0, func() { p.TextLayout(g.tl, x, y, ink) })
+			p.Clip(ui.Rect{X: x + st.x0, Y: y + top, W: st.x1 - st.x0, H: bottom - top}, 0, func() {
+				if g.spans != nil {
+					p.TextSpans(g.tl, g.spans, x, y, ink)
+				} else {
+					p.Text(g.tl, x, y, ink)
+				}
+			})
 		}
 	}
 }

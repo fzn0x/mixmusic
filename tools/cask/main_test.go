@@ -90,9 +90,9 @@ func TestURLNamesTheDownload(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	link := regexp.MustCompile(`\(([^)]*-macos-universal\.dmg)\)`).FindStringSubmatch(string(notes))
+	link := regexp.MustCompile(`\(([^)]*-macos13-universal\.dmg)\)`).FindStringSubmatch(string(notes))
 	if link == nil {
-		t.Fatal(".github/release-notes.md links to no -macos-universal.dmg")
+		t.Fatal(".github/release-notes.md links to no -macos13-universal.dmg")
 	}
 	want := strings.NewReplacer("{repo}", "fzn0x/mixmusic", "{tag}", "v1.2.3", "{version}", "1.2.3").Replace(link[1])
 	if url != want {
@@ -102,7 +102,7 @@ func TestURLNamesTheDownload(t *testing.T) {
 
 func TestReleaseOf(t *testing.T) {
 	dir := t.TempDir()
-	dmg := filepath.Join(dir, "mixmusic-1.2.3-macos-universal.dmg")
+	dmg := filepath.Join(dir, "mixmusic-1.2.3-macos13-universal.dmg")
 	if err := os.WriteFile(dmg, []byte("a disk image"), 0o644); err != nil {
 		t.Fatal(err)
 	}

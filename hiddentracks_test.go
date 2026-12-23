@@ -43,7 +43,7 @@ func TestHiddenTracksPage(t *testing.T) {
 
 	// Another error is still one, with its way to try again.
 	s.loads["playlist:"+p.ID] = &loaded[media.Playlist]{done: true, value: p, err: errors.New("spotify: HTTP 500")}
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("try again") {
 		t.Errorf("another error shows %q", tt.Texts())
 	}
@@ -238,11 +238,10 @@ func TestCopyLinkedPlaylist(t *testing.T) {
 	pasteInSearch(t, s, tt, link)
 	tt.Key(0, ui.KeyEnter)
 	waitLink(t, s, link)
-	s.followLink()
-	if n := len(s.actionToasts); n != 1 {
+	if n := len(actionsSeen[s]); n != 1 {
 		t.Fatalf("%d toasts with a button", n)
 	}
-	toast := s.actionToasts[0]
+	toast := actionsSeen[s][0]
 	if toast.message != locales.TopbarLinkSpotifyCopy("Kite Reader") || toast.action != locales.PlaylistCopyAction() {
 		t.Errorf("the toast says %q, its button %q", toast.message, toast.action)
 	}

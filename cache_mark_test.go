@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -164,7 +165,7 @@ func TestCacheMarkStates(t *testing.T) {
 	waitShellCache(t, s, "cleared", func(snap *stream.CacheSnapshot) bool {
 		return !snap.Has("ccccccccccc")
 	})
-	tt.Frame()
+	s.settle(t, nil)
 	if got := countLabel(locales.DownloadsMarkCached()); got != 0 {
 		t.Errorf("Cached marks after ClearCache = %d, want 0", got)
 	}
@@ -174,14 +175,14 @@ func TestCacheMarkStates(t *testing.T) {
 }
 
 func TestCacheMarkColumnReservation(t *testing.T) {
-	measureAfter := func(draw func(c *ui.Context)) float32 {
+	measureAfter := func(s *shell, draw func()) float32 {
 		t.Helper()
-		tt := ui.NewTester(func(c *ui.Context) {
-			ui.Row(c).Gap(6).Children(func() {
+		tt := partTester(t, s, func() {
+			ui.Row().Style(style.Gap(6)).Children(func() {
 				if draw != nil {
-					draw(c)
+					draw()
 				}
-				ui.Text(c, "after")
+				ui.Text("after")
 			})
 		}, 200, 40)
 		tt.Frame()
@@ -192,7 +193,7 @@ func TestCacheMarkColumnReservation(t *testing.T) {
 		return r.X
 	}
 
-	baseline := measureAfter(nil)
+	baseline := measureAfter(newTestShell(t), nil)
 	cached := testTrack("yt:ccccccccccc", "Risingson", "Massive Attack", "Mezzanine", media.SourceYouTube)
 	uncached := testTrack("yt:ddddddddddd", "Inertia Creeps", "Massive Attack", "Mezzanine", media.SourceYouTube)
 
@@ -204,16 +205,16 @@ func TestCacheMarkColumnReservation(t *testing.T) {
 	snap := waitLocalCache(t, c, "cached track", func(s *stream.CacheSnapshot) bool {
 		return s.Has("ccccccccccc")
 	})
-	cacheOnly.cacheSnap = snap
+	setCache(cacheOnly, snap)
 
-	if x := measureAfter(func(ctx *ui.Context) { cacheOnly.downloadMark(ctx, "m", uncached, false) }); x != baseline {
+	if x := measureAfter(cacheOnly, func() { cacheOnly.downloadMark("m", uncached, false) }); x != baseline {
 		t.Errorf("uncached row reserved width without downloads: after.X=%v, baseline=%v", x, baseline)
 	}
-	if x := measureAfter(func(ctx *ui.Context) { cacheOnly.downloadMark(ctx, "m", cached, false) }); x <= baseline {
+	if x := measureAfter(cacheOnly, func() { cacheOnly.downloadMark("m", cached, false) }); x <= baseline {
 		t.Errorf("cached row did not draw mark: after.X=%v, baseline=%v", x, baseline)
 	}
-	if x := measureAfter(func(ctx *ui.Context) {
-		cacheOnly.downloadMarkWith(ctx, "m", uncached, false, offlineMarkOptions{reserve: true})
+	if x := measureAfter(cacheOnly, func() {
+		cacheOnly.downloadMarkWith("m", uncached, false, offlineMarkOptions{reserve: constant(true)})
 	}); x <= baseline {
 		t.Errorf("reserved uncached row did not keep mark width: after.X=%v, baseline=%v", x, baseline)
 	}
@@ -231,8 +232,8 @@ func TestCacheMarkColumnReservation(t *testing.T) {
 	albumPlain := testTrack("yt:fffffffffff", "Exchange", "Massive Attack", "AlbumPlain", media.SourceYouTube)
 	measureAlbumX := func(key string, list []media.Track, label string) float32 {
 		t.Helper()
-		tt := ui.NewTester(func(ctx *ui.Context) {
-			cacheOnly.trackList(ctx, key, list, trackListOptions{album: true})
+		tt := partTester(t, cacheOnly, func() {
+			cacheOnly.trackList(key, list, trackListOptions{album: true})
 		}, 900, 300)
 		tt.Frame()
 		tt.Frame()
@@ -255,15 +256,15 @@ func TestCacheMarkColumnReservation(t *testing.T) {
 	// With downloads, rows still reserve the column so icons stay aligned.
 	dlDir := seedDownloads(t, keptTracks[0])
 	withDL := newTestShellOf(t, func(o *app.Options) { o.DownloadsDir = dlDir })
-	withDL.cacheSnap = snap
+	setCache(withDL, snap)
 
-	xDone := measureAfter(func(ctx *ui.Context) { withDL.downloadMark(ctx, "m", keptTracks[0], false) })
-	xCached := measureAfter(func(ctx *ui.Context) { withDL.downloadMark(ctx, "m", cached, false) })
-	xUncached := measureAfter(func(ctx *ui.Context) { withDL.downloadMark(ctx, "m", uncached, false) })
+	xDone := measureAfter(withDL, func() { withDL.downloadMark("m", keptTracks[0], false) })
+	xCached := measureAfter(withDL, func() { withDL.downloadMark("m", cached, false) })
+	xUncached := measureAfter(withDL, func() { withDL.downloadMark("m", uncached, false) })
 	if xDone <= baseline || xCached != xDone || xUncached != xDone {
 		t.Errorf("download column misaligned: baseline=%v done=%v cached=%v uncached=%v", baseline, xDone, xCached, xUncached)
 	}
-	if x := measureAfter(func(ctx *ui.Context) { withDL.downloadMarkInline(ctx, "m", uncached, false) }); x != baseline {
+	if x := measureAfter(withDL, func() { withDL.downloadMarkInline("m", uncached, false) }); x != baseline {
 		t.Errorf("inline mark reserved width for uncached row: after.X=%v, baseline=%v", x, baseline)
 	}
 }
@@ -278,11 +279,11 @@ func TestCacheMarkNoWritingRingAndVariants(t *testing.T) {
 	trG := testTrack("yt:ggggggggggg", "Black Milk", "Massive Attack", "Mezzanine", media.SourceYouTube)
 
 	render := func(tr media.Track, inline bool) []string {
-		tt := ui.NewTester(func(ctx *ui.Context) {
+		tt := partTester(t, s, func() {
 			if inline {
-				s.downloadMarkInline(ctx, "mark", tr, false)
+				s.downloadMarkInline("mark", tr, false)
 			} else {
-				s.downloadMark(ctx, "mark", tr, false)
+				s.downloadMark("mark", tr, false)
 			}
 		}, 120, 40)
 		tt.Frame()
@@ -295,7 +296,7 @@ func TestCacheMarkNoWritingRingAndVariants(t *testing.T) {
 		t.Fatal("Begin returned nil")
 	}
 	t.Cleanup(cp.Abort)
-	s.cacheSnap = c.Snapshot()
+	setCache(s, c.Snapshot())
 	if texts := render(trF, false); len(texts) != 0 {
 		t.Fatalf("at Begin: texts = %q, want empty", texts)
 	}
@@ -304,11 +305,11 @@ func TestCacheMarkNoWritingRingAndVariants(t *testing.T) {
 	cp.Commit()
 	c.Put(stream.AudioKey("eeeeeeeeeee", "es-US"), "audio/webm", []byte("data"))
 	c.Put(stream.AACKey("ggggggggggg"), "audio/mp4", []byte("data"))
-	s.cacheSnap = waitLocalCache(t, c, "variants committed", func(snap *stream.CacheSnapshot) bool {
+	setCache(s, waitLocalCache(t, c, "variants committed", func(snap *stream.CacheSnapshot) bool {
 		return snap.Has(stream.SurroundKey("fffffffffff")) &&
 			snap.Has(stream.AudioKey("eeeeeeeeeee", "es-US")) &&
 			snap.Has(stream.AACKey("ggggggggggg"))
-	})
+	}))
 
 	// Under default settings (original audio, surround off), none match.
 	for _, tr := range []media.Track{trF, trE, trG} {

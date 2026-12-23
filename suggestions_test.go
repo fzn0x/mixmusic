@@ -35,8 +35,8 @@ func TestSuggestedItems(t *testing.T) {
 	tt := tester(t, s)
 	open := func() []string {
 		t.Helper()
-		s.query = ""
-		tt.Frame()
+		s.searchText().Set("")
+		redraw(s)
 		if err := tt.Click("Search"); err != nil {
 			t.Fatal(err)
 		}
@@ -103,10 +103,11 @@ func TestSuggestedItemsFit(t *testing.T) {
 	}
 	tt.Type("daft")
 	tt.Advance(time.Second)
-	// The box holds the input 38 from its left (padding, icon and gap) and
-	// 12 from its right; the popup is as wide, or 360 in a narrower box.
+	// The box holds the input 40 from its left (edge, padding, icon and gap)
+	// and 50 from its right, after the button that identifies a song; the
+	// popup is as wide, or 360 in a narrower box.
 	in, _ := tt.Find("Search")
-	if row, ok := tt.Find(long); !ok || row.X+row.W > in.X-38+max(in.W+50, 360) {
+	if row, ok := tt.Find(long); !ok || row.X+row.W > in.X-40+max(in.W+90, 360) {
 		t.Errorf("the long title shows at %v, the box's input at %v", row, in)
 	}
 	last, ok := tt.Find("Song e")

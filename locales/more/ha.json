@@ -4758,7 +4758,7 @@
   "wavyProgressDescription": "Ɓangaren da aka kunna na sandar matsawa raƙumin ruwa ne mai laushi da yake motsi yayin da kiɗa yake kunnawa kuma yake kwanciya lebur idan an dakata. Yana tsayawa cak yayin da tsarinka yake neman ƙarancin motsi.",
   "wavyProgressTitle": "Sandar ci gaba mai raƙuman ruwa",
   "webViewMissing": "{feature, select, signIn {Shiga YouTube Music} spotifySignIn {Shiga Spotify} spotify {Kunna Spotify a MixMusic} videos {Nuna bidiyon waƙoƙi} other {Wannan}} yana buƙatar webview na tsarin, wanda wannan kwamfuta ba ta da shi",
-  "webViewMissingLinux": "{feature, select, signIn {Shiga YouTube Music} spotifySignIn {Shiga Spotify} spotify {Kunna Spotify a MixMusic} videos {Nuna bidiyon waƙoƙi} other {Wannan}} yana buƙatar WebKitGTK, wanda wannan kwamfuta ba ta da shi: shigar da libwebkit2gtk-4.1-0 a Debian da Ubuntu, webkit2gtk4.1 a Fedora",
+  "webViewMissingLinux": "{feature, select, signIn {Shiga YouTube Music} spotifySignIn {Shiga Spotify} spotify {Kunna Spotify a MixMusic} videos {Nuna bidiyon waƙoƙi} other {Wannan}} yana buƙatar WebKitGTK, wanda wannan kwamfuta ba ta da shi: shigar da libwebkitgtk-6.0-4 a Debian da Ubuntu, webkitgtk6.0 a Fedora",
   "webViewMissingWindows": "{feature, select, signIn {Shiga YouTube Music} spotifySignIn {Shiga Spotify} spotify {Kunna Spotify a MixMusic} videos {Nuna bidiyon waƙoƙi} other {Wannan}} yana buƙatar WebView2 Runtime na Microsoft, wanda wannan kwamfuta ba ta da shi: samo shi daga https://go.microsoft.com/fwlink/p/?LinkId=2124703",
   "welcomeChange": "Za ka iya sauya wannan a kowane lokaci a Saituna › Asusu.",
   "welcomeContinue": "Ci gaba",

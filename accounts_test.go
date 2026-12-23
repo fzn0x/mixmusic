@@ -27,11 +27,18 @@ func TestRefreshKeepsAccounts(t *testing.T) {
 	if !tt.HasText("spotify") {
 		t.Fatalf("the library has no Spotify tab: %q", tt.Texts())
 	}
+	// The answer waits as the shell asks again, as it does while the app
+	// is slow: it comes with the next frame otherwise, which may be this.
+	s.pendingMu.Lock()
+	ctx := s.ctx
+	s.ctx = nil
+	s.pendingMu.Unlock()
 	s.refresh()
 	tt.Frame()
 	if !tt.HasText("spotify") {
 		t.Errorf("asking for the accounts again hides the Spotify tab: %q", tt.Texts())
 	}
+	s.setCtx(ctx)
 	// The answer replaces them: the test's app has no Spotify sign-in.
 	deadline := time.Now().Add(5 * time.Second)
 	for tt.HasText("spotify") {
@@ -39,7 +46,7 @@ func TestRefreshKeepsAccounts(t *testing.T) {
 			t.Fatal("the accounts' answer never showed")
 		}
 		time.Sleep(10 * time.Millisecond)
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 }
@@ -58,7 +65,7 @@ func TestRefusedSpotifySignOut(t *testing.T) {
 		t.Fatalf("the refusal isn't shown: %q", tt.Texts())
 	}
 	click(t, s, tt, "sign out")
-	if s.asking == nil || s.asking.title != "sign out of Spotify" {
+	if s.asking.Peek() == nil || s.asking.Peek().title != "sign out of Spotify" {
 		t.Errorf("signing out asks %+v", s.asking)
 	}
 }
@@ -69,8 +76,9 @@ func TestRefusedSpotifySignOut(t *testing.T) {
 func TestAccountFaultsInTheLanguage(t *testing.T) {
 	s := newTestShell(t)
 	tt := testerOf(t, s, 1280, 1800)
-	tt.SetLocale("en-XA")
 	usePseudoLocale(t)
+	tt.SetLocale("en-XA")
+	t.Cleanup(func() { tt.SetLocale("") })
 	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{
 		Spotify: app.SpotifyAccount{SignedIn: true, Error: spotify.ErrSignInExpired.Error(), Fault: spotify.ErrSignInExpired},
 		YouTube: app.YouTubeAccount{SignedIn: true, Error: youtube.ErrSessionRejected.Error(), Fault: youtube.ErrSessionRejected},
@@ -121,7 +129,7 @@ func waitText(t *testing.T, s *shell, tt *ui.Tester, text string) {
 			t.Fatalf("the window never showed %q: %q", text, tt.Texts())
 		}
 		time.Sleep(10 * time.Millisecond)
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 }
@@ -142,10 +150,10 @@ func TestYouTubeCookieSignIn(t *testing.T) {
 		}
 	}
 
-	s.youtubeCookies.pasted = "PREF=f6=40000000; VISITOR_INFO1_LIVE=v"
+	s.youtubeCookies.pasted.Set("PREF=f6=40000000; VISITOR_INFO1_LIVE=v")
 	tt.Frame()
 	click(t, s, tt, "sign in with it")
-	if s.youtubeCookies.pasted != "" {
+	if s.youtubeCookies.pasted.Peek() != "" {
 		t.Error("the pasted header stayed in the field")
 	}
 	waitText(t, s, tt, "That isn't a signed-in YouTube Music cookie header: copy the Cookie header of a request to music.youtube.com, from a tab signed in to it")
@@ -184,11 +192,13 @@ func TestYouTubeAccountPicker(t *testing.T) {
 
 	// The channel used is gone: what remains is offered, even alone.
 	s.loads["channels"] = &loaded[[]app.YouTubeChannel]{done: true, value: channelsOf([]youtube.AccountChannel{{Name: "Ada", Email: "ada@example.com"}})}
+	drain(s)
 	tt.Frame()
 	if !tt.HasText("The account or channel MixMusic used is no longer one of this session: choose one.") || !tt.HasText("Channel") {
 		t.Errorf("a channel gone isn't told: %q", tt.Texts())
 	}
 	s.loads["channels"] = &loaded[[]app.YouTubeChannel]{done: true, value: channelsOf([]youtube.AccountChannel{{Name: "Ada", Current: true}})}
+	drain(s)
 	tt.Frame()
 	if tt.HasText("Channel") || tt.HasText("Account and channel") {
 		t.Errorf("a session of one channel offers a choice: %q", tt.Texts())

@@ -8,6 +8,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
@@ -19,6 +20,14 @@ func shownLyrics(s *shell) lyrics.Lyrics {
 	return s.loads["lyrics:"+testTracks[0].ID].(*loaded[lyrics.Lyrics]).value
 }
 
+// setTiming moves the lyrics ly of the track t by d, as the timing's
+// controls above them do, which tell the window (touch).
+func setTiming(s *shell, t media.Track, ly lyrics.Lyrics, d time.Duration) {
+	s.svc.Catalog.SetLyricsOffset(t, ly, d)
+	s.touch()
+	drain(s)
+}
+
 // pressNamed clicks the element named name, with the modifier keys mods
 // held.
 func pressNamed(t *testing.T, s *shell, tt *ui.Tester, mods ui.Modifiers, name string) {
@@ -27,8 +36,10 @@ func pressNamed(t *testing.T, s *shell, tt *ui.Tester, mods ui.Modifiers, name s
 	if !ok {
 		t.Fatalf("no button %q: %q", name, tt.Texts())
 	}
-	tt.ClickAtWith(mods, a.Bounds.X+a.Bounds.W/2, a.Bounds.Y+a.Bounds.H/2)
-	s.drain()
+	tt.HoldModifiers(mods)
+	tt.ClickAt(pt(a.Bounds.X+a.Bounds.W/2, a.Bounds.Y+a.Bounds.H/2))
+	tt.HoldModifiers(0)
+	drain(s)
 	tt.Frame()
 	tt.Frame()
 }
@@ -47,7 +58,7 @@ func lineLit(t *testing.T, s *shell, tt *ui.Tester, text string) bool {
 
 // timingShown is what the timing field above the lyrics in the panel
 // shows.
-func timingShown(s *shell) string { return s.drafts["lyrics-timing-panel"].text }
+func timingShown(s *shell) string { return s.drafts["lyrics-timing-panel"].text.Peek() }
 
 // TestLyricsTimingMovesTheLines moves the song's lyrics earlier and later
 // above them: the line sung now changes at once, the field says how far in
@@ -106,7 +117,7 @@ func TestLyricsTimingMovesTheLines(t *testing.T) {
 	if got := s.svc.Catalog.LyricsOffset(t0, ly); got != -2*time.Second || timingShown(s) != "2 s later" {
 		t.Errorf("twice a second later: %v, showing %q", got, timingShown(s))
 	}
-	s.svc.Catalog.SetLyricsOffset(t0, ly, -119900*time.Millisecond)
+	setTiming(s, t0, ly, -119900*time.Millisecond)
 	pressNamed(t, s, tt, ui.Shift, locales.LyricsTimingLater())
 	if got := s.svc.Catalog.LyricsOffset(t0, ly); got != -120*time.Second {
 		t.Errorf("Later went past 120 s: %v", got)
@@ -132,7 +143,7 @@ func TestLyricsTimingTyped(t *testing.T) {
 		}
 		tt.Type(text)
 		tt.Key(0, ui.KeyEnter)
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 	click(t, s, tt, locales.LyricsTimingField())
@@ -180,7 +191,7 @@ func TestLyricsTimingClick(t *testing.T) {
 		{-3 * time.Second, "Quiet harbour", 63 * time.Second},
 		{5 * time.Second, "Lanterns drifting home", 0},
 	} {
-		s.svc.Catalog.SetLyricsOffset(t0, ly, c.shift)
+		setTiming(s, t0, ly, c.shift)
 		tt.Frame()
 		click(t, s, tt, c.line)
 		s.settle(t, func(st player.State) bool { return st.Position == c.want })
@@ -199,7 +210,7 @@ func TestLyricsTimingWords(t *testing.T) {
 	if lit(t, s, tt.Image(), wordsAt(t, s, tt, "Lanterns drifting home", "Lanterns", "drifting", "home")[2], "home") {
 		t.Fatal("home lights at 0:02.5")
 	}
-	s.svc.Catalog.SetLyricsOffset(testTracks[0], shownLyrics(s), 2*time.Second)
+	setTiming(s, testTracks[0], shownLyrics(s), 2*time.Second)
 	tt.Frame()
 	if !lit(t, s, tt.Image(), wordsAt(t, s, tt, "Lanterns drifting home", "Lanterns", "drifting", "home")[2], "home") {
 		t.Error("home doesn't light 2 s earlier")
@@ -219,7 +230,11 @@ func TestLyricsTimingFollows(t *testing.T) {
 	if !tt.HasText("Lanterns drifting home") {
 		t.Fatalf("the mini player doesn't show the line sung: %q", tt.Texts())
 	}
+	// Set in the main window: the mini player follows it as the song goes
+	// on.
 	s.svc.Catalog.SetLyricsOffset(testTracks[0], shownLyrics(s), 58*time.Second)
+	s.p.Time(2600*time.Millisecond, 200*time.Second)
+	s.settle(t, func(st player.State) bool { return st.Position == 2600*time.Millisecond })
 	tt.Frame()
 	if tt.HasText("Lanterns drifting home") || !tt.HasText("Quiet harbour") {
 		t.Errorf("the mini player's lyrics don't move earlier: %q", tt.Texts())
@@ -240,7 +255,10 @@ func TestLyricsTimingNotch(t *testing.T) {
 		t.Fatalf("the notch shows the third line at the start: %q", x.tt.Texts())
 	}
 	// The line of 1:00 is sung, after the one of 0:30.
+	// Set in the main window: the notch follows it as the song goes on.
 	s.svc.Catalog.SetLyricsOffset(testTracks[0], shownLyrics(s), 65*time.Second)
+	s.p.Time(500*time.Millisecond, 200*time.Second)
+	s.settle(t, func(st player.State) bool { return st.Position == 500*time.Millisecond })
 	x.tt.Frame()
 	if x.tt.HasText("Paper boats on the river") || !x.tt.HasText("Down to the open sea") {
 		t.Errorf("the notch's lyrics don't move earlier: %q", x.tt.Texts())
@@ -253,10 +271,10 @@ func TestLyricsTimingNotch(t *testing.T) {
 // the speed, and it adds to the song's own.
 func TestLyricsTimingEverySong(t *testing.T) {
 	s, tt := sungIn(t, "en", lanternLines, 59*time.Second)
-	tt.SetSize(1280, 2400)
+	tt.Resize(1280, 2400)
 	show(s, tt, "/settings/playback")
 	showsAll(t, tt, "Settings › Playback", "Lyrics timing", locales.LyricsTimingDescription())
-	if got := s.drafts["lyrics-offset-ms"].text; got != "as timed" {
+	if got := s.drafts["lyrics-offset-ms"].text.Peek(); got != "as timed" {
 		t.Errorf("the field shows %q at first", got)
 	}
 	click(t, s, tt, locales.LyricsTimingEveryField())
@@ -265,7 +283,7 @@ func TestLyricsTimingEverySong(t *testing.T) {
 	tt.Key(0, ui.KeyBackspace)
 	tt.Type("-15000")
 	tt.Key(0, ui.KeyEnter)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Frame()
 	if got := s.svc.Preferences.Get().LyricsOffset; got != -15000 {
@@ -303,7 +321,7 @@ func TestPseudoLocaleLyricsTiming(t *testing.T) {
 	s, tt := sungIn(t, "en", lanternLines, 59*time.Second)
 	tt.SetLocale("en-XA")
 	xa := locales.In("en-XA")
-	s.svc.Catalog.SetLyricsOffset(testTracks[0], shownLyrics(s), 350*time.Millisecond)
+	setTiming(s, testTracks[0], shownLyrics(s), 350*time.Millisecond)
 	tt.Frame()
 	tt.Frame()
 	names := []string{"Lanterns drifting home", "Quiet harbour", "Midnight City", "M83", "Hurry Up, We're Dreaming"}
@@ -325,10 +343,10 @@ func TestPseudoLocaleLyricsTiming(t *testing.T) {
 		t.Fatal(err)
 	}
 	s.refresh()
-	tt.SetSize(1280, 2400)
+	tt.Resize(1280, 2400)
 	show(s, tt, "/settings/playback")
 	checkPseudo(t, "Settings › Playback", tt.Texts(), names...)
-	if got := s.drafts["lyrics-offset-ms"].text; !strings.HasPrefix(got, "[") || !strings.Contains(got, "1.2") {
+	if got := s.drafts["lyrics-offset-ms"].text.Peek(); !strings.HasPrefix(got, "[") || !strings.Contains(got, "1.2") {
 		t.Errorf("the timing of every song shows %q", got)
 	}
 }
@@ -350,11 +368,11 @@ func TestRenderLyricsTiming(t *testing.T) {
 		}
 		s.refresh()
 		name := string(layout) + "-lyrics-timing-"
-		tt.SetSize(1000, 700)
+		tt.Resize(1000, 700)
 		renderTo(t, s, tt, dir, name+"panel")
-		s.svc.Catalog.SetLyricsOffset(testTracks[0], shownLyrics(s), 350*time.Millisecond)
+		setTiming(s, testTracks[0], shownLyrics(s), 350*time.Millisecond)
 		renderTo(t, s, tt, dir, name+"panel-moved")
-		tt.SetSize(1280, 900)
+		tt.Resize(1280, 900)
 		show(s, tt, "/now-playing")
 		renderTo(t, s, tt, dir, name+"page")
 		st = s.svc.Preferences.Get()

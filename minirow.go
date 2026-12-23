@@ -109,46 +109,46 @@ func (s *shell) miniHiddenItems(m *ui.Menu) {
 	hid := false
 	if !r.shows(miniShuffle) {
 		hid = true
-		if m.Item(locales.PlayerShuffle()).Checked(s.st.Shuffle).Chosen() {
+		m.Item(locales.PlayerShuffle()).Checked(s.st.Shuffle).OnClick(func() {
 			s.p.ToggleShuffle()
-		}
+		})
 	}
 	if !r.shows(miniRepeat) {
 		hid = true
 		_, label := repeatOf(s.st.Repeat)
-		if m.Item(label).Chosen() {
+		m.Item(label).OnClick(func() {
 			s.p.CycleRepeat()
-		}
+		})
 	}
 	if ok && cur.Track.Source != media.SourceRadio && !r.shows(miniLike) {
 		hid = true
 		liked := s.a.IsLiked(cur.Track.ID)
-		if m.Item(locales.PlayerLike()).Checked(liked).Chosen() {
+		m.Item(locales.PlayerLike()).Checked(liked).OnClick(func() {
 			s.setLiked(cur.Track, !liked)
-		}
+		})
 	}
 	if ok && cur.Track.Source != media.SourceRadio && !r.shows(miniDislike) {
 		hid = true
 		disliked := s.a.IsDisliked(cur.Track.ID)
-		if m.Item(locales.PlayerDislike()).Checked(disliked).Chosen() {
+		m.Item(locales.PlayerDislike()).Checked(disliked).OnClick(func() {
 			s.setDisliked(cur.Track, !disliked)
-		}
+		})
 	}
 	if s.skipsShow() && !r.shows(miniSkips) {
 		hid = true
-		if m.Item(s.skipLabel(false)).Chosen() {
+		m.Item(s.skipLabel(false)).OnClick(func() {
 			s.skip(false)
-		}
-		if m.Item(s.skipLabel(true)).Chosen() {
+		})
+		m.Item(s.skipLabel(true)).OnClick(func() {
 			s.skip(true)
-		}
+		})
 	}
 	if !r.shows(miniMute) {
 		hid = true
 		_, label := muteOf(s.st)
-		if m.Item(label).Chosen() {
+		m.Item(label).OnClick(func() {
 			s.p.ToggleMute()
-		}
+		})
 	}
 	if hid {
 		m.Separator()

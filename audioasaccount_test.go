@@ -56,7 +56,7 @@ func TestAudioAsAccountRow(t *testing.T) {
 	} {
 		clickRole(t, s, tt, ui.RolePopUpButton, audioAsAccountTitle())
 		click(t, s, tt, c.choice)
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if set := s.svc.Preferences.Get(); set.AudioAsAccount != c.every || set.AudioAsAccountWhenAsked != c.whenAsked {
 			t.Errorf("%s saved audioAsAccount %v, audioAsAccountWhenAsked %v", c.choice, set.AudioAsAccount, set.AudioAsAccountWhenAsked)
@@ -68,13 +68,13 @@ func TestAudioAsAccountRow(t *testing.T) {
 	// The settings of before, whose switch was on, choose Every track.
 	s.setPref(func(st *settings.Settings) { st.AudioAsAccount = true })
 	s.save()
-	tt.Frame()
+	redraw(s)
 	if got := chosenAudioAsAccount(tt); got != locales.AudioAsAccountEvery() {
 		t.Errorf("audioAsAccount on shows %q as chosen", got)
 	}
 
 	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{YouTube: app.YouTubeAccount{SignedIn: true}}}
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText(audioAsAccountDescription()) || tt.HasText(signedOut) {
 		t.Errorf("signed in, the row asks to sign in: %q", tt.Texts())
 	}
@@ -124,7 +124,7 @@ func TestAudioAsAccountOffer(t *testing.T) {
 		default:
 			click(t, s, tt, answer)
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 		set := s.svc.Preferences.Get()
 		if set.AudioAsAccount != (answer == "turn on") || !set.AudioAsAccountOffered {
@@ -198,7 +198,7 @@ func TestAudioAsAccountOfNotTheFirstAccount(t *testing.T) {
 	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{
 		YouTube: app.YouTubeAccount{SignedIn: true, Premium: true, AuthUser: 1}}}
 	tt := tester(t, s)
-	tt.Frame()
+	redraw(s)
 	if tt.HasText(audioAsAccountOfferText()) {
 		t.Error("offered for another Google account than the first")
 	}
@@ -208,7 +208,7 @@ func TestAudioAsAccountOfNotTheFirstAccount(t *testing.T) {
 	}
 
 	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{YouTube: app.YouTubeAccount{SignedIn: true}}}
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText(audioAsAccountDescription()) || tt.HasText(locales.AudioAsAccountNotFirst()) {
 		t.Errorf("the first account's row: %q", tt.Texts())
 	}
@@ -247,7 +247,7 @@ func TestFailureToastPlaysAsAccount(t *testing.T) {
 	f := s.p.Failures()[0]
 	n := player.Notice{Message: "Couldn't play Broken Song: YouTube plays this track only to signed-in viewers",
 		Error: true, Failure: f.ID, Settings: true, AsAccount: true}
-	s.notes = append(s.notes, n)
+	s.tell(n)
 	tt.Frame()
 	if !tt.HasText(n.Message) || !tt.HasText(locales.ShellToastAsAccount()) {
 		t.Errorf("the toast shows %q", tt.Texts())

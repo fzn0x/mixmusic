@@ -45,16 +45,18 @@ func TestOwnFileChoose(t *testing.T) {
 	if err := tt.ChooseMenuItem("Play my own file…"); err != nil {
 		t.Fatal(err)
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
-	until(t, s, tt, "the dialog", func() bool { return s.ownFile.open && tt.HasText("your own file of Paper Kites (single)") })
-	s.ownFile.query = "kites"
+	until(t, s, tt, "the dialog", func() bool {
+		return s.ownFileSubject().Peek() != nil && tt.HasText("your own file of Paper Kites (single)")
+	})
+	s.ownFileSubject().Peek().query.Set("kites")
 	until(t, s, tt, "the search", func() bool { return tt.HasText("Play Paper Kites, Ada Field for this song") })
 	if !hasAll(t, tt, "0:01, but the song lasts 3:00") {
 		t.Errorf("a file of another length shows %q", tt.Texts())
 	}
 	click(t, s, tt, "Play Paper Kites, Ada Field for this song")
-	until(t, s, tt, "the choice", func() bool { return !s.ownFile.open })
+	until(t, s, tt, "the choice", func() bool { return s.ownFileSubject().Peek() == nil })
 	o := s.svc.LocalFiles.OwnFile(yt.ID)
 	if o.Status != localfiles.OwnReady || o.Path == "" {
 		t.Fatalf("the choice is %+v", o)
@@ -83,7 +85,7 @@ func TestOwnFileChoose(t *testing.T) {
 func TestOwnFileLength(t *testing.T) {
 	s, _, sp := ownShell(t)
 	tt := testerOf(t, s, 1280, 1800)
-	s.ownFile = ownFileView{open: true, track: sp, query: "water"}
+	s.ownFileSubject().Set(&ownFileView{track: sp, query: ui.NewSignal("water"), busy: ui.NewSignal(false), problem: ui.NewSignal("")})
 	show(s, tt, "/")
 	until(t, s, tt, "the search", func() bool { return tt.HasText("Play Low Water, The Harbour Lights for this song") })
 	if tt.HasText("but the song lasts") {
@@ -126,7 +128,7 @@ func TestOwnFilesSwitch(t *testing.T) {
 		t.Fatalf("Tab doesn't reach the switch: %q", tt.Texts())
 	}
 	tt.Key(0, ui.KeySpace)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if s.svc.Preferences.Get().OwnFiles {
 		t.Error("the switch left it on")

@@ -173,10 +173,8 @@ func (s *shell) handleAt(seek ui.Element, x float32, dur time.Duration) int {
 	if l == nil || dur <= 0 || w <= 0 {
 		return 0
 	}
+	// The bars run left to right in every language (rtl.go).
 	f := float64(min(max((x-pad)/w, 0), 1))
-	if c.Direction() == ui.RightToLeft {
-		f = 1 - f
-	}
 	reach := float64(loopHandleReach / w)
 	near := func(t time.Duration) float64 { return math.Abs(f - float64(t)/float64(dur)) }
 	a := near(l.From)

@@ -90,6 +90,9 @@ func wavySliderOf(v *ui.Signal[float64], lo, hi func() float64, moving, saving f
 	sl.OnPress(pressed.Set)
 	held := ui.AnimateTo(func() float32 { return b2f(pressed.Get()) }, ui.Animation{Duration: 150 * time.Millisecond})
 	points := new([][2]float32)
+	// The way of the row around it, read here: as the slider paints, MyGo
+	// tells the window's.
+	rtl := lineWay() == ui.RightToLeft
 	ui.Effect(func() {
 		v.Get()
 		lo()
@@ -104,7 +107,6 @@ func wavySliderOf(v *ui.Signal[float64], lo, hi func() float64, moving, saving f
 		sl.Repaint()
 	})
 	sl.Draw(func(p *ui.Painter, r ui.Rect) {
-		rtl := c.Direction() == ui.RightToLeft
 		still := c.Preferences().ReduceMotion || saving()
 		from, to := lo(), hi()
 		frac := float32(0)

@@ -187,6 +187,30 @@ func TestRightToLeftMediaControls(t *testing.T) {
 	seek := placeOf(t, tt, locales.PlayerSeek())
 	tt.ClickAt(pt(seek.X+seek.W/4, seek.Y+seek.H/2))
 	s.settle(t, func(st player.State) bool { return st.Position > 40*time.Second && st.Position < 60*time.Second })
+	// The knob is under the click, and none is at the bar's other side.
+	tt.MoveTo(pt(1, 1))
+	tt.Advance(time.Second)
+	knob := func(x float32) int {
+		return brightIn(tt.Image(), ui.Rect{X: seek.X + seek.W*x - 6, Y: seek.Y, W: 12, H: seek.H})
+	}
+	if at, across := knob(0.25), knob(0.75); at < 50 || across > 0 {
+		t.Errorf("the seek bar's knob has %d bright pixels where the track plays, and %d across", at, across)
+	}
+	// So are the handles of a loop where a press takes them.
+	defer testLoops.Store(testLoops.Load())
+	testLoops.Store(true)
+	s.p.SetLoop(20*time.Second, 60*time.Second)
+	s.settle(t, func(st player.State) bool { return st.Loop.Active() })
+	tt.Frame()
+	pad := s.lk.theme.Space(5) / 2
+	from := pt(seek.X+pad+(seek.W-2*pad)*20/211, seek.Y+seek.H/2)
+	tt.PressButton(from, 0, 1)
+	if s.loopDrag.grab != 1 {
+		t.Errorf("a press on the loop's start took handle %d", s.loopDrag.grab)
+	}
+	tt.ReleaseButton(from, 0)
+	s.p.ClearLoop()
+	drain(s)
 	volume := placeOf(t, tt, locales.PlayerVolume())
 	tt.ClickAt(pt(volume.X+volume.W/4, volume.Y+volume.H/2))
 	s.settle(t, func(st player.State) bool { return st.Volume > 0.1 && st.Volume < 0.4 })

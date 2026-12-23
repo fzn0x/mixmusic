@@ -167,7 +167,6 @@ func (s *shell) groundPaint() func(p *ui.Painter, r ui.Rect) {
 // player. The picture of the user's own, while it shows, is the ground
 // of every theme.
 func (s *shell) groundPaintOf(mini bool) func(p *ui.Painter, r ui.Rect) {
-	c := ui.Current()
 	k := &s.lk
 	if s.router.Path() == "/now-playing" || s.full.open {
 		if paint := s.nowGroundPaint(); paint != nil {
@@ -222,9 +221,11 @@ func (s *shell) groundPaintOf(mini bool) func(p *ui.Painter, r ui.Rect) {
 	case k.fx.sparkles:
 		// They rise while something plays, and hold still where they are
 		// otherwise, as while the computer asks for less motion.
-		s.rise.set(c.Now(), s.st.Playing && !s.still())
-		inks, rise := sparkleInks(k), s.rise
-		return func(p *ui.Painter, r ui.Rect) { paintSparkles(p, r, inks, rise) }
+		moving, inks := s.st.Playing && !s.still(), sparkleInks(k)
+		return func(p *ui.Painter, r ui.Rect) {
+			s.rise.set(p.Now(), moving)
+			paintSparkles(p, r, inks, s.rise)
+		}
 	}
 	return nil
 }

@@ -283,6 +283,8 @@ type rise struct {
 	// last started rising, or zero while they hold still.
 	before time.Duration
 	since  time.Time
+	// drawn is when they were painted last: they hold still as they were.
+	drawn time.Time
 }
 
 // set has the sparkles rise from now, or hold still there.
@@ -292,9 +294,10 @@ func (r *rise) set(now time.Time, moving bool) {
 	case moving && (r.since.IsZero() || now.Before(r.since)):
 		r.since = now
 	case !moving && !r.since.IsZero():
-		r.before += max(now.Sub(r.since), 0)
+		r.before += max(r.drawn.Sub(r.since), 0)
 		r.since = time.Time{}
 	}
+	r.drawn = now
 }
 
 // at is how long the sparkles have risen for at now.

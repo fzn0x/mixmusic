@@ -70,7 +70,7 @@ func (s *shell) captureFromEnv() {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		log.Fatal(err)
 	}
-	s.win.Update(func() { s.capScroll = &ui.ScrollState{} })
+	s.win.Update(func() { s.capScroll = ui.NewScrollState() })
 	// mayPlay tells whether playing can't be heard.
 	mayPlay := func(what string) bool {
 		if s.p.State().Muted || app.Silent() {
@@ -188,7 +188,7 @@ func (s *shell) captureFromEnv() {
 					y, err = math.MaxFloat32, nil
 				}
 				if err == nil {
-					s.win.Update(func() { s.capScroll.Y = float32(y) })
+					s.win.Update(func() { s.capScroll.ScrollTo(0, float32(y)) })
 				}
 			case "theme":
 				s.win.Update(func() {
@@ -205,7 +205,7 @@ func (s *shell) captureFromEnv() {
 				save(arg)
 			default:
 				s.win.Update(func() {
-					s.capScroll.Y = 0
+					s.capScroll.ScrollTo(0, 0)
 					s.paletteOpen.Set(false)
 					s.open(step)
 				})

@@ -33,30 +33,35 @@ const (
 	waveStep = 2
 )
 
-// seekSlider is the seek bar's slider of *at, from 0 to most seconds: the
-// theme's, or the wavy one while the settings ask for it, which waves
-// while the track plays, and which marks the parts the player passes over
-// (seekparts.go), flat unless it waves.
-func (s *shell) seekSlider(at *float64, most float64) ui.Element {
+// seekSlider is the seek bar's slider of at, from 0 to most seconds, which
+// it follows as the track changes: the theme's look, with the wave while
+// the settings ask for it, which waves while the track plays, and which
+// marks the parts the player passes over (seekparts.go), flat unless it
+// waves.
+func (s *shell) seekSlider(at *ui.Signal[float64], most func() float64) ui.Element {
 	c := ui.Current()
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if !s.set.WavyProgress && !s.hasMarks() {
-		return ui.Slider(at, 0, most).Key("seek")
+	dur := func() time.Duration { return time.Duration(most() * float64(time.Second)) }
+	marks := func(p *ui.Painter, line ui.Rect, rtl bool) { s.paintMarks(p, line, dur(), rtl) }
+	moving := func() bool {
+		st := s.play.Get()
+		return s.prefs.Get().WavyProgress && st.Playing && !st.Loading
 	}
-	dur := time.Duration(most * float64(time.Second))
-	marks := func(p *ui.Painter, line ui.Rect, rtl bool) { s.paintMarks(p, line, dur, rtl) }
-	// TODO(mygo 1.0): wavySliderMarked no longer takes a context: give the key to the element it makes with .Key
-	sl := wavySliderMarked(at, 0, most, s.set.WavyProgress && s.st.Playing && !s.st.Loading, s.saving(), marks)
+	sl := wavySliderOf(at, func() float64 { return 0 }, most, moving, s.saving, marks, func() {
+		// What the marks show: the loops, the track, the settings.
+		s.loopTicks().Get()
+		s.play.Get()
+		s.prefs.Get()
+	})
 	s.markTip(sl, dur, c.Theme().Space(5)/2, c.Direction() == ui.RightToLeft)
 	return sl
 }
 
-// wavySlider is a slider of *v from lo to hi, which looks as the theme's
+// wavySlider is a slider of v from lo to hi, which looks as the theme's
 // sliders do, its track and its knob, but for the part of the track the
 // accent fills: while moving is set, that is a wave, which moves along
 // unless the computer asks for less motion, and lies flat once it isn't.
 // It drags and takes the keys as the theme's does.
-func wavySlider(v *float64, lo, hi float64, moving bool) ui.Element {
+func wavySlider(v *ui.Signal[float64], lo, hi float64, moving func() bool) ui.Element {
 	return wavySliderMarked(v, lo, hi, moving, false, nil)
 }
 
@@ -64,31 +69,47 @@ func wavySlider(v *float64, lo, hi float64, moving bool) ui.Element {
 // and under its knob: line is where the knob's centre goes, from lo to
 // hi. The wave holds still under Reduced motion, and while saving is set:
 // while the computer runs on battery and the settings ease effects off.
-func wavySliderMarked(v *float64, lo, hi float64, moving, saving bool, marks func(p *ui.Painter, line ui.Rect, rtl bool)) ui.Element {
+func wavySliderMarked(v *ui.Signal[float64], lo, hi float64, moving func() bool, saving bool, marks func(p *ui.Painter, line ui.Rect, rtl bool)) ui.Element {
+	return wavySliderOf(v, func() float64 { return lo }, func() float64 { return hi }, moving, func() bool { return saving }, marks, nil)
+}
+
+// wavySliderOf is wavySliderMarked of a range and a saving that are read
+// as the slider paints, and a follow that reads what the marks show, so
+// that it paints again as that changes.
+func wavySliderOf(v *ui.Signal[float64], lo, hi func() float64, moving, saving func() bool, marks func(p *ui.Painter, line ui.Rect, rtl bool), follow func()) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
 	kw := t.Space(5)
 	// The knob moves across the content box, half of it inside the
 	// padding on each side, as the theme's slider has it.
-	// TODO(mygo 1.0): .Height(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .MinWidth(t.Space(20)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .PaddingX(kw / 2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	sl := ui.SliderBase(v, lo, hi).Style(style.Height(t.Space(5)), style.MinWidth(t.Space(20)), style.Padding(0, kw/2, 0, kw/2)).FocusRing(false)
-	frac := float32(0)
-	if hi > lo {
-		frac = float32(min(max((*v-lo)/(hi-lo), 0), 1))
-	}
-	rtl := c.Direction() == ui.RightToLeft
-	still := c.Preferences().ReduceMotion || saving
-	// Under Reduce Motion, both go to their ends at once.
-	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	rise := sl.Animate("wave", b2f(moving), waveEase)
-	// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
-	held := sl.Animate("held", b2f(sl.Pressed()), 150*time.Millisecond)
-	focus := sl.FocusVisible()
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	points := ui.Local(sl, "wave", func() [][2]float32 { return nil })
+	sl := ui.SliderBase(v, lo, hi).Key("seek").Style(style.Height(t.Space(5)), style.MinWidth(t.Space(20)), style.Padding(0, kw/2, 0, kw/2)).FocusRing(false)
+	// The wave rises as the track plays and lies flat as it pauses; the
+	// knob grows into a lens as it is held.
+	rise := ui.AnimateTo(func() float32 { return b2f(moving()) }, ui.Animation{Duration: waveEase})
+	pressed := ui.NewSignal(false)
+	sl.OnPress(pressed.Set)
+	held := ui.AnimateTo(func() float32 { return b2f(pressed.Get()) }, ui.Animation{Duration: 150 * time.Millisecond})
+	points := new([][2]float32)
+	ui.Effect(func() {
+		v.Get()
+		lo()
+		hi()
+		rise.Get()
+		held.Get()
+		if follow != nil {
+			follow()
+		}
+		sl.Repaint()
+	})
 	sl.Draw(func(p *ui.Painter, r ui.Rect) {
+		rtl := c.Direction() == ui.RightToLeft
+		still := c.Preferences().ReduceMotion || saving()
+		from, to := lo(), hi()
+		frac := float32(0)
+		if to > from {
+			frac = float32(min(max((v.Peek()-from)/(to-from), 0), 1))
+		}
+		rise, held := rise.Peek(), held.Peek()
 		h := t.Space(1.5)
 		cy := r.Y + t.Space(2.5)
 		track := ui.Rect{X: r.X, Y: cy - h/2, W: r.W, H: h}
@@ -123,7 +144,7 @@ func wavySliderMarked(v *float64, lo, hi float64, moving, saving bool, marks fun
 		if marks != nil {
 			marks(p, ui.Rect{X: r.X + kw/2, Y: track.Y, W: r.W - kw, H: h}, rtl)
 		}
-		paintKnob(p, t, k, held, focus)
+		paintKnob(p, t, k, held, sl.FocusVisible())
 	})
 	return sl
 }
@@ -202,7 +223,6 @@ func paintKnob(p *ui.Painter, t *ui.Theme, k ui.Rect, held float32, focus bool) 
 		p.Border(ui.Rect{X: k.X + 1, Y: k.Y + 1, W: k.W - 2, H: k.H - 2}, style.RGBA(255, 255, 255, 0.25*held), 1, rad-1)
 	}
 	if focus {
-		// TODO(mygo 1.0): p.FocusRing takes one radius in 1.0, not four: p.FocusRing(r, radius) (was [4]float32{rad, rad, rad, rad})
-		p.FocusRing(k, [4]float32{rad, rad, rad, rad})
+		p.FocusRing(k, rad)
 	}
 }

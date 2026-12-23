@@ -196,9 +196,14 @@ func (s *shell) outputRoom() *outputSlot {
 
 // outputSlot is the device button's room, and whether it showed.
 type outputSlot struct {
-	// ver counts the changes of the room, which the buttons that share it
-	// read in their bindings.
-	ver   *ui.Signal[int]
+	// ver counts the changes of the room, and of the buttons that share it,
+	// which read it in their bindings. The user chooses the order they are
+	// made in (#588), so the device button may run after those that give way
+	// to it.
+	ver *ui.Signal[int]
+	// free is the room beside the buttons that show: as measured, and until
+	// it is measured again, less what a button took as it came, and with
+	// what one gave back as it went (take).
 	free  float32
 	shown bool
 	// moon tells that the sleep timer's button showed with no timer: it
@@ -211,6 +216,28 @@ type outputSlot struct {
 	// off tells that the user hid the device button (#588), which then
 	// keeps the moon from giving way to it.
 	off bool
+}
+
+// take keeps free as a button of width w, which showed or not, now shows
+// or not, in the frames before the room is measured with that.
+func (o *outputSlot) take(was, now bool, w float32) {
+	switch {
+	case now && !was:
+		o.free -= w
+	case was && !now:
+		o.free += w
+	}
+}
+
+// tell has the buttons share the room again as the one that shown tells of
+// comes or goes: those made before it ran without knowing, and when one
+// takes the place of another as wide, the room measures the same.
+func (o *outputSlot) tell(shown *ui.Memo[bool]) {
+	ui.Watch(shown.Get, func(now, was bool) {
+		if now != was {
+			o.ver.Set(o.ver.Peek() + 1)
+		}
+	})
 }
 
 // fits reports whether the device button fits beside the others: once
@@ -257,10 +284,12 @@ func (s *shell) outputButton(room *outputSlot) {
 	shown := ui.NewMemo(func() bool {
 		room.ver.Get()
 		s.prefs.Get()
-		choice := s.outputChoice()
+		choice, was := s.outputChoice(), room.shown
 		room.shown = choice && room.fits()
+		room.take(was, room.shown, roomOutput)
 		return room.shown
 	})
+	room.tell(shown)
 	// Without the button, no gap before it.
 	slot := ui.Row().Key("output-slot").Style(style.NoShrink(true), style.MarginEnd(func() float32 {
 		if shown.Get() {

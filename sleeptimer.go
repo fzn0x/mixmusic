@@ -68,19 +68,21 @@ func (s *shell) sleepButton(room *outputSlot) {
 	// the device button waits for room, nor the comments' button
 	// (comments.go). A timer that runs always shows, as its time left. Its
 	// menu is also in the palette, the mini player and the tray.
-	shown := func() bool {
+	shown := ui.NewMemo(func() bool {
 		if _, on := left(); on {
 			return true
 		}
 		room.ver.Get()
-		waits := s.outputChoice() && !room.off && !room.shown || room.commentsWait
-		if room.moon {
+		waits, was := s.outputChoice() && !room.off && !room.shown || room.commentsWait, room.moon
+		if was {
 			room.moon = !waits && room.free >= 1
 		} else {
 			room.moon = !waits && room.free >= roomSleep+4
 		}
+		room.take(was, room.moon, roomSleep)
 		return room.moon
-	}
+	})
+	room.tell(shown)
 	ui.Show(shown, func() {
 		label := func() string {
 			if d, on := left(); on {

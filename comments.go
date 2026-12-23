@@ -116,10 +116,7 @@ const roomComments = 36
 // The palette's command shows them whatever the room, and in two panes the
 // now playing sheet's chip does too.
 func (s *shell) commentsButton(room *outputSlot) {
-	// The buttons share the room in the order they're made, as their
-	// bindings run again as it changes (room.ver): the device button's, the
-	// comments', the moon's.
-	ui.Show(func() bool {
+	shown := ui.NewMemo(func() bool {
 		room.ver.Get()
 		open, was := s.panelOpenNow(panelComments), room.comments
 		waits := s.outputChoice() && !room.shown
@@ -132,13 +129,11 @@ func (s *shell) commentsButton(room *outputSlot) {
 			room.comments = !waits && room.free >= roomComments+4
 		}
 		room.commentsWait = !room.comments
-		if room.comments && !was {
-			// It comes in this frame, which the room measured knows nothing
-			// of yet: it takes its room from what the buttons after it have.
-			room.free -= roomComments
-		}
+		room.take(was, room.comments, roomComments)
 		return room.comments
-	}, func() {
+	})
+	room.tell(shown)
+	ui.Show(shown, func() {
 		s.iconButtonLive("comments", is("comments"), is(locales.CommentsTitle()), func() bool { return s.panelOpenNow(panelComments) }, 18).OnClick(func() {
 			s.togglePanel(panelComments)
 		})

@@ -213,7 +213,7 @@ func TestDownloadAddedMany(t *testing.T) {
 		t.Errorf("still told %d times, a while after", n)
 	}
 	click(t, s, tt, "download 151 more")
-	if s.asking == nil || s.asking.Peek().title != "download 153 tracks" {
+	if s.asking.Peek() == nil || s.asking.Peek().title != "download 153 tracks" {
 		t.Errorf("download 151 more asks %+v", s.asking)
 	}
 }

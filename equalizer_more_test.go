@@ -93,7 +93,7 @@ func TestEqualizerPresetsOfYourOwn(t *testing.T) {
 	s.save()
 	tt.Frame()
 	click(t, s, tt, "Save as…")
-	if s.naming == nil || s.naming.Peek().value.Peek() != "Desk" {
+	if s.naming.Peek() == nil || s.naming.Peek().value.Peek() != "Desk" {
 		t.Fatalf("the dialog doesn't start from the preset's name: %+v", s.naming)
 	}
 	eqTypeName(s, tt, "DESK")
@@ -115,7 +115,7 @@ func TestEqualizerPresetsOfYourOwn(t *testing.T) {
 		click(t, s, tt, "Save as…")
 		eqTypeName(s, tt, c.name)
 		eqButton(t, s, tt, "Save")
-		if !tt.HasText(c.why) || s.naming == nil || s.naming.Peek().value.Peek() != c.name {
+		if !tt.HasText(c.why) || s.naming.Peek() == nil || s.naming.Peek().value.Peek() != c.name {
 			t.Errorf("%q: the window shows %q", c.name, tt.Texts())
 		}
 		tt.Key(0, ui.KeyEscape)

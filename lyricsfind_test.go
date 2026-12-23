@@ -111,7 +111,7 @@ func inView(tt *ui.Tester, text string) bool {
 // once typing pauses, and each line a step goes to.
 func TestLyricsFindSteps(t *testing.T) {
 	s, tt := sungIn(t, "en", harbourLines, 35*time.Second)
-	if tt.HasText(locales.LyricsFindNone()) || s.lyricsView.panel.find.open {
+	if tt.HasText(locales.LyricsFindNone()) || s.lyricsView.panel.find.open.Peek() {
 		t.Fatal("the box shows before the button is pressed")
 	}
 	openFind(t, s, tt, locales.LyricsFind())
@@ -268,15 +268,15 @@ func TestLyricsFindHoldsTheLine(t *testing.T) {
 	}
 	press(s, tt, 0, ui.KeyEscape)
 	tt.Advance(time.Second)
-	if s.lyricsView.panel.find.query != "" || !s.lyricsView.panel.find.open {
-		t.Fatalf("Escape left %q in the box, open %v", s.lyricsView.panel.find.query, s.lyricsView.panel.find.open)
+	if s.lyricsView.panel.find.query.Peek() != "" || !s.lyricsView.panel.find.open.Peek() {
+		t.Fatalf("Escape left %q in the box, open %v", s.lyricsView.panel.find.query.Peek(), s.lyricsView.panel.find.open.Peek())
 	}
 	if inView(tt, "The lantern by the door") || !inView(tt, "Wave number 58") {
 		t.Error("the lyrics don't follow the song again once the box is empty")
 	}
 	press(s, tt, 0, ui.KeyEscape)
-	if s.lyricsView.panel.find.open || s.panel.Peek() != "lyrics" {
-		t.Errorf("a second Escape left the box open %v, the panel %q", s.lyricsView.panel.find.open, s.panel)
+	if s.lyricsView.panel.find.open.Peek() || s.panel.Peek() != "lyrics" {
+		t.Errorf("a second Escape left the box open %v, the panel %q", s.lyricsView.panel.find.open.Peek(), s.panel)
 	}
 	if tt.Focused(locales.LyricsFind()) {
 		t.Error("the box closed with the focus")
@@ -402,8 +402,8 @@ func TestLyricsFindPalette(t *testing.T) {
 	}
 	runCommand(t, s, tt, "view.lyricsFind")
 	tt.Frame()
-	if s.panel.Peek() != "lyrics" || !s.lyricsView.panel.find.open || !tt.Focused(locales.LyricsFind()) {
-		t.Fatalf("the palette left the panel %q, its box open %v: %q", s.panel, s.lyricsView.panel.find.open, tt.Texts())
+	if s.panel.Peek() != "lyrics" || !s.lyricsView.panel.find.open.Peek() || !tt.Focused(locales.LyricsFind()) {
+		t.Fatalf("the palette left the panel %q, its box open %v: %q", s.panel, s.lyricsView.panel.find.open.Peek(), tt.Texts())
 	}
 	findWords(s, tt, "light")
 	if !tt.HasText("2 of 4") {
@@ -412,12 +412,12 @@ func TestLyricsFindPalette(t *testing.T) {
 	show(s, tt, "/now-playing")
 	runCommand(t, s, tt, "view.lyricsFind")
 	tt.Frame()
-	if !s.lyricsView.page.find.open {
+	if !s.lyricsView.page.find.open.Peek() {
 		t.Fatal("the palette didn't open the box of the now playing page")
 	}
 	findWords(s, tt, "gulls")
-	if s.lyricsView.page.find.query != "gulls" || s.lyricsView.panel.find.query != "light" {
-		t.Errorf("the page's box holds %q, the panel's %q", s.lyricsView.page.find.query, s.lyricsView.panel.find.query)
+	if s.lyricsView.page.find.query.Peek() != "gulls" || s.lyricsView.panel.find.query.Peek() != "light" {
+		t.Errorf("the page's box holds %q, the panel's %q", s.lyricsView.page.find.query.Peek(), s.lyricsView.panel.find.query.Peek())
 	}
 	if _, ok := tt.AccessByRole(ui.RoleButton, locales.LyricsFind()); !ok {
 		t.Error("no search button beside Share lines")

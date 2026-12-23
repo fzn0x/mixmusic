@@ -282,7 +282,7 @@ func TestInviteCollaborators(t *testing.T) {
 
 	// Unlisted now, it invites again without asking.
 	choosePage(t, s, tt, "Invite collaborators")
-	if s.asking != nil {
+	if s.asking.Peek() != nil {
 		t.Fatalf("inviting to an unlisted playlist asks %+v", s.asking)
 	}
 	until(t, s, tt, "the second invite", func() bool { return len(asks.asked()) == 2 })
@@ -379,7 +379,7 @@ func TestMakeCollaborative(t *testing.T) {
 
 	asks.hold()
 	choosePage(t, s, tt, "Stop collaboration")
-	if s.asking != nil {
+	if s.asking.Peek() != nil {
 		t.Fatalf("stopping asks %+v", s.asking)
 	}
 	asks.release()
@@ -394,7 +394,7 @@ func TestMakeCollaborative(t *testing.T) {
 	s, tt = collabShell(t, signedInTo(false, true), private)
 	asks.hold()
 	choosePage(t, s, tt, "Make collaborative")
-	if s.asking != nil {
+	if s.asking.Peek() != nil {
 		t.Fatalf("a playlist off the profile asks %+v", s.asking)
 	}
 	asks.release()
@@ -562,7 +562,7 @@ func TestShareMixOnYouTube(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if s.naming == nil || s.naming.Peek().value.Peek() != "Night walk" || s.naming.Peek().confirm != "share" {
+	if s.naming.Peek() == nil || s.naming.Peek().value.Peek() != "Night walk" || s.naming.Peek().confirm != "share" {
 		t.Fatalf("sharing asks %+v", s.naming)
 	}
 	// Cleared, Keep it in step copies the mix once (mixsync_test.go).

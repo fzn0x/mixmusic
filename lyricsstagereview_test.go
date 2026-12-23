@@ -80,7 +80,7 @@ func TestStageRomajiNotes(t *testing.T) {
 	drain(s)
 	tt.Frame()
 	tt.Advance(time.Second)
-	if !s.stage.open {
+	if !s.stageOpen().Peek() {
 		t.Fatal("the stage didn't open")
 	}
 	if !tt.HasText("紙の凧") || !tt.HasText("紙 no 凧") {
@@ -155,14 +155,14 @@ func TestStageShortcutCanBeChanged(t *testing.T) {
 	tt.Key(ui.Cmd|ui.Shift, ui.KeyF)
 	drain(s)
 	tt.Frame()
-	if s.stage.open || !s.full.open {
-		t.Errorf("Ctrl+Shift+F opened the full-screen lyrics %v, the full-screen player %v", s.stage.open, s.full.open)
+	if s.stageOpen().Peek() || !s.full.open {
+		t.Errorf("Ctrl+Shift+F opened the full-screen lyrics %v, the full-screen player %v", s.stageOpen().Peek(), s.full.open)
 	}
 	s.closeFullPlayer()
 	tt.Key(ui.Cmd|ui.Alt, ui.KeyF)
 	drain(s)
 	tt.Frame()
-	if !s.stage.open {
+	if !s.stageOpen().Peek() {
 		t.Error("the new keys don't open the full-screen lyrics")
 	}
 }

@@ -520,7 +520,7 @@ func TestNewMix(t *testing.T) {
 	s := newTestShell(t)
 	tt := tester(t, s)
 	click(t, s, tt, "New mix")
-	if s.naming == nil {
+	if s.naming.Peek() == nil {
 		t.Fatal("New mix asked for no name")
 	}
 	tt.Type("late night drive")
@@ -537,7 +537,7 @@ func TestNewMix(t *testing.T) {
 	}
 	s.newMixOf(testTracks[:1])
 	tt.Frame()
-	if s.naming == nil || s.naming.Peek().value.Peek() != testTracks[0].Title {
+	if s.naming.Peek() == nil || s.naming.Peek().value.Peek() != testTracks[0].Title {
 		t.Fatalf("a track's new mix starts from %+v", s.naming)
 	}
 	tt.Key(0, ui.KeyEnter)
@@ -567,13 +567,13 @@ func TestNewYouTubePlaylist(t *testing.T) {
 		t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 	}
 	tt.Frame()
-	if s.naming == nil || s.naming.Peek().value.Peek() != testTracks[0].Title || !strings.Contains(s.naming.Peek().title, "YouTube Music") {
+	if s.naming.Peek() == nil || s.naming.Peek().value.Peek() != testTracks[0].Title || !strings.Contains(s.naming.Peek().title, "YouTube Music") {
 		t.Fatalf("the new playlist asks %+v", s.naming)
 	}
 	s.naming = nil
 	show(s, tt, "/library/youtube")
 	click(t, s, tt, "new playlist")
-	if s.naming == nil || s.naming.Peek().value.Peek() != "" {
+	if s.naming.Peek() == nil || s.naming.Peek().value.Peek() != "" {
 		t.Errorf("the library's new playlist asks %+v", s.naming)
 	}
 }
@@ -994,7 +994,7 @@ func TestRemoveFromLibrary(t *testing.T) {
 	if err := tt.ChooseMenuItem("Remove from library"); err != nil {
 		t.Fatal(err)
 	}
-	if s.asking != nil {
+	if s.asking.Peek() != nil {
 		t.Errorf("removing asks %+v", s.asking)
 	}
 	s.settle(t, func(player.State) bool { return !s.keeping["remove:"+savedPlaylist.ID] })
@@ -1089,7 +1089,7 @@ func TestSaveAsMix(t *testing.T) {
 		t.Fatalf("%v: the menu holds %q", err, tt2.Menu())
 	}
 	tt2.Frame()
-	if s.naming == nil || s.naming.Peek().value.Peek() != "Mezzanine" {
+	if s.naming.Peek() == nil || s.naming.Peek().value.Peek() != "Mezzanine" {
 		t.Fatalf("saving as a mix asks %+v", s.naming)
 	}
 	tt.Frame()
@@ -1492,8 +1492,8 @@ func TestCrashReport(t *testing.T) {
 		t.Fatalf("the offer doesn't name the report: %q", tt.Texts())
 	}
 	click(t, s, tt, "cancel")
-	if s.asking != nil || s.svc.System.LastCrash() != "" {
-		t.Errorf("turning the offer down left it: asking %v, crash %q", s.asking != nil, s.svc.System.LastCrash())
+	if s.asking.Peek() != nil || s.svc.System.LastCrash() != "" {
+		t.Errorf("turning the offer down left it: asking %v, crash %q", s.asking.Peek() != nil, s.svc.System.LastCrash())
 	}
 }
 

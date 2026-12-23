@@ -319,7 +319,7 @@ func TestStatsSave(t *testing.T) {
 		t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 	}
 	tt.Frame()
-	if s.naming == nil || s.naming.Peek().value.Peek() != locales.StatsMixName(month) {
+	if s.naming.Peek() == nil || s.naming.Peek().value.Peek() != locales.StatsMixName(month) {
 		t.Fatalf("the name asked starts as %+v", s.naming)
 	}
 	click(t, s, tt, "create")

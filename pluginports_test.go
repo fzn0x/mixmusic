@@ -18,7 +18,7 @@ func TestQuestionsWait(t *testing.T) {
 		t.Errorf("the queue is %v, want c alone", s.queued)
 	}
 	s.withdraw(a)
-	if s.asking != nil || len(s.queued) != 1 {
+	if s.asking.Peek() != nil || len(s.queued) != 1 {
 		t.Errorf("asking %v with %d waiting after a was withdrawn", s.asking, len(s.queued))
 	}
 }

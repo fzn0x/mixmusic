@@ -199,7 +199,7 @@ func TestCollectionDownloadButton(t *testing.T) {
 
 	show(s, tt, "/album/al-big")
 	click(t, s, tt, "download")
-	if s.asking == nil || !strings.Contains(s.asking.Peek().message, "That's about") || s.asking.Peek().title != "download 150 tracks" {
+	if s.asking.Peek() == nil || !strings.Contains(s.asking.Peek().message, "That's about") || s.asking.Peek().title != "download 150 tracks" {
 		t.Fatalf("a big album asks %+v", s.asking)
 	}
 }

@@ -291,14 +291,14 @@ func TestPhoneSheetFillsTheScreen(t *testing.T) {
 func TestPhoneNowPlayingSheetStage(t *testing.T) {
 	s, tt := sheetShell(t)
 	tapOn(t, s, tt, locales.LyricsFullScreen())
-	if !s.stage.open {
+	if !s.stageOpen().Peek() {
 		t.Error("the sheet's full screen button left the lyrics closed")
 	}
-	s.stage.open = false
+	s.stageOpen().Set(false)
 	s.phone.pages.Set(sheetLyrics)
 	settle(tt)
 	tapOn(t, s, tt, locales.LyricsFullScreen())
-	if !s.stage.open {
+	if !s.stageOpen().Peek() {
 		t.Error("the sheet's lyrics' full screen button left them closed")
 	}
 }

@@ -35,9 +35,9 @@ func TestStageBallTouchesTheLettersInEveryStyle(t *testing.T) {
 			size := rig.cur.size
 			st := lyricStyleOf(id)
 			words := stageSong[3].Words
-			font := ui.Font{Family: st.family, Size: size, Weight: st.weight, LineHeight: st.leading}
+			font := ui.Font{Family: st.family, Size: size, Weight: st.weight}
 			var dir ui.Direction
-			g := shapeSung(sungKey{stageSong[3].Text, font, r.W, dir}, words)
+			g := shapeSungWith(sungKey{stageSong[3].Text, font, r.W, dir}, sungLook{leading: st.leading}, words)
 			img := tt.Image()
 			for k := range 3 {
 				var cell *sungCell

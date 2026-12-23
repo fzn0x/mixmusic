@@ -145,7 +145,7 @@ func TestLyricStylesTable(t *testing.T) {
 // clicked.
 func TestStageShowsTheLyrics(t *testing.T) {
 	s, tt := stageOn(t, stageSong, 15200*time.Millisecond, false)
-	if !s.stage.open {
+	if !s.stageOpen().Peek() {
 		t.Fatal("the stage didn't open")
 	}
 	for _, want := range []string{"Midnight City", "Stones remember every tide", "Slow wind over the pier"} {
@@ -182,7 +182,7 @@ func TestStageKeys(t *testing.T) {
 	drain(s)
 	s.settle(t, func(st player.State) bool { return st.Position < forward })
 	tt.Frame()
-	if !s.stage.open {
+	if !s.stageOpen().Peek() {
 		t.Fatal("an arrow closed the stage")
 	}
 	// The keys that used to change the style and the size do nothing now.
@@ -206,14 +206,14 @@ func TestStageKeys(t *testing.T) {
 	drain(s)
 	s.settle(t, func(st player.State) bool { return st.Playing != was })
 	tt.Frame()
-	if !s.stage.open {
+	if !s.stageOpen().Peek() {
 		t.Fatal("Space closed the stage")
 	}
 
 	tt.Key(0, ui.KeyEscape)
 	drain(s)
 	tt.Frame()
-	if s.stage.open {
+	if s.stageOpen().Peek() {
 		t.Error("Escape didn't close the stage")
 	}
 }
@@ -231,13 +231,13 @@ func TestStagePaletteOverStage(t *testing.T) {
 	tt.Key(0, ui.KeyEscape)
 	drain(s)
 	tt.Frame()
-	if s.paletteOpen.Peek() || !s.stage.open {
-		t.Fatalf("Escape leaves the palette %v and the stage %v: the palette goes first", s.paletteOpen, s.stage.open)
+	if s.paletteOpen.Peek() || !s.stageOpen().Peek() {
+		t.Fatalf("Escape leaves the palette %v and the stage %v: the palette goes first", s.paletteOpen, s.stageOpen().Peek())
 	}
 	tt.Key(0, ui.KeyEscape)
 	drain(s)
 	tt.Frame()
-	if s.stage.open {
+	if s.stageOpen().Peek() {
 		t.Error("a second Escape didn't close the stage")
 	}
 }
@@ -253,19 +253,19 @@ func TestStageOpensFromTheLyrics(t *testing.T) {
 	}
 	drain(s)
 	tt.Frame()
-	if !s.stage.open {
+	if !s.stageOpen().Peek() {
 		t.Fatal("the button didn't open the stage")
 	}
 	tt.Key(ui.Cmd|ui.Alt, ui.KeyF)
 	drain(s)
 	tt.Frame()
-	if s.stage.open {
+	if s.stageOpen().Peek() {
 		t.Fatal("the shortcut didn't close the stage")
 	}
 	tt.Key(ui.Cmd|ui.Alt, ui.KeyF)
 	drain(s)
 	tt.Frame()
-	if !s.stage.open {
+	if !s.stageOpen().Peek() {
 		t.Fatal("the shortcut didn't open the stage")
 	}
 }
@@ -307,7 +307,7 @@ func TestStageKeyboardOpen(t *testing.T) {
 	tt.Key(ui.Cmd|ui.Alt, ui.KeyF)
 	drain(s)
 	tt.Frame()
-	if !s.stage.open {
+	if !s.stageOpen().Peek() {
 		t.Fatal("the shortcut didn't open the stage")
 	}
 	for _, key := range []struct {
@@ -318,7 +318,7 @@ func TestStageKeyboardOpen(t *testing.T) {
 		tt.Key(0, key.key)
 		drain(s)
 		tt.Frame()
-		if !s.stage.open {
+		if !s.stageOpen().Peek() {
 			t.Fatalf("%s closed the stage", key.name)
 		}
 		if key.key == ui.KeySpace {
@@ -645,8 +645,8 @@ func TestStageUpright(t *testing.T) {
 		t.Fatalf("closing: %v", err)
 	}
 	tt.Frame()
-	if s.stage.open || !s.router.SystemStack {
-		t.Errorf("closed, the stage shows %v, the system's bar %v", s.stage.open, s.router.SystemStack)
+	if s.stageOpen().Peek() || !s.router.SystemStack {
+		t.Errorf("closed, the stage shows %v, the system's bar %v", s.stageOpen().Peek(), s.router.SystemStack)
 	}
 }
 
@@ -654,7 +654,7 @@ func TestStageUpright(t *testing.T) {
 func TestStageWithoutATrack(t *testing.T) {
 	s := newTestShell(t)
 	s.toggleStage()
-	if s.stage.open {
+	if s.stageOpen().Peek() {
 		t.Error("the stage opened with nothing playing")
 	}
 	if len(s.notes) == 0 {
@@ -687,7 +687,7 @@ func TestStageRender(t *testing.T) {
 	coversLoad(t, qs, qtt)
 	renderTo(t, qs, qtt, dir, "stage-queue")
 	// The preview in Settings.
-	s.stage.open = false
+	s.stageOpen().Set(false)
 	for _, id := range []settings.LyricStyle{settings.LyricStyleSpotlight, settings.LyricStyleGlow, settings.LyricStyleCalm} {
 		s.setPref(func(st *settings.Settings) { st.LyricsStyle = id })
 		show(s, tt, "/settings/appearance")

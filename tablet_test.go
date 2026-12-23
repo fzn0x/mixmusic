@@ -167,8 +167,8 @@ func TestTabletPanelsAsSheets(t *testing.T) {
 	// Find in the lyrics opens the sheet at them, with their box.
 	s.findInLyrics()
 	settle(tt)
-	if !s.phone.sheet.Peek() || s.phone.pages.Peek() != sheetLyrics || !s.lyricsFindOf("sheet").open {
-		t.Errorf("find in the lyrics: sheet %v at page %d, its box open %v", s.phone.sheet.Peek(), s.phone.pages.Peek(), s.lyricsFindOf("sheet").open)
+	if !s.phone.sheet.Peek() || s.phone.pages.Peek() != sheetLyrics || !s.lyricsFindOf("sheet").open.Peek() {
+		t.Errorf("find in the lyrics: sheet %v at page %d, its box open %v", s.phone.sheet.Peek(), s.phone.pages.Peek(), s.lyricsFindOf("sheet").open.Peek())
 	}
 }
 

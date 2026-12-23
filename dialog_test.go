@@ -449,21 +449,21 @@ func TestQuestionKeeps(t *testing.T) {
 	tt.ClickAt(pt(5, 5))
 	drain(s)
 	tt.Frame()
-	if s.asking == nil || canceled {
+	if s.asking.Peek() == nil || canceled {
 		t.Fatal("a click outside the question turned it down")
 	}
 	tt.Key(0, ui.KeyEscape)
 	drain(s)
 	tt.Frame()
-	if s.asking != nil || !canceled || ran {
-		t.Errorf("Escape left the question: asking %v, canceled %v, ran %v", s.asking != nil, canceled, ran)
+	if s.asking.Peek() != nil || !canceled || ran {
+		t.Errorf("Escape left the question: asking %v, canceled %v, ran %v", s.asking.Peek() != nil, canceled, ran)
 	}
 
 	s.promptName("New mix", "Name", "", "create", func(string) {})
 	tt.Frame()
 	tt.ClickAt(pt(5, 5))
 	tt.Frame()
-	if s.naming != nil {
+	if s.naming.Peek() != nil {
 		t.Error("a click outside the name asked for left it")
 	}
 	s.paletteOpen.Set(true)

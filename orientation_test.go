@@ -148,8 +148,8 @@ func TestLyricsStageTurnsThePhone(t *testing.T) {
 	screen = [2]int{844, 390}
 	tt.Resize(844, 390)
 	tt.Frame()
-	if !s.stage.open || s.phone.on {
-		t.Errorf("on its side: the stage open %v, the phone's layout %v", s.stage.open, s.phone.on)
+	if !s.stageOpen().Peek() || s.phone.on {
+		t.Errorf("on its side: the stage open %v, the phone's layout %v", s.stageOpen().Peek(), s.phone.on)
 	}
 	if want := []mygo.Orientation{upright, free}; !slices.Equal(*asked, want) {
 		t.Errorf("turned on its side, the screen was asked %v, want %v", *asked, want)

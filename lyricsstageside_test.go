@@ -66,7 +66,7 @@ func TestStageQueueCovers(t *testing.T) {
 	drain(s)
 	s.settle(t, func(st player.State) bool { return st.Index == 4 })
 	tt.Frame()
-	if !s.stage.open {
+	if !s.stageOpen().Peek() {
 		t.Error("a cover closed the stage")
 	}
 }
@@ -121,7 +121,7 @@ func TestStageControls(t *testing.T) {
 	drain(s)
 	s.settle(t, func(st player.State) bool { return st.Playing != was })
 	tt.Frame()
-	if !s.stage.open {
+	if !s.stageOpen().Peek() {
 		t.Error("a button closed the stage")
 	}
 }

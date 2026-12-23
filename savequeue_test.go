@@ -73,7 +73,7 @@ func TestSaveQueueAsNewMix(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if s.naming == nil || s.naming.Peek().value.Peek() != "Queue, November 13" && s.naming.Peek().value.Peek() != "Queue, 13 November" {
+	if s.naming.Peek() == nil || s.naming.Peek().value.Peek() != "Queue, November 13" && s.naming.Peek().value.Peek() != "Queue, 13 November" {
 		t.Fatalf("the name asked starts as %+v", s.naming)
 	}
 	click(t, s, tt, "create")
@@ -115,7 +115,7 @@ func TestSaveQueueCommand(t *testing.T) {
 		t.Errorf("the command is %q", cmd.title)
 	}
 	s.commands()[i].run()
-	if s.naming == nil || !strings.HasPrefix(s.naming.Peek().value.Peek(), "Queue, ") {
+	if s.naming.Peek() == nil || !strings.HasPrefix(s.naming.Peek().value.Peek(), "Queue, ") {
 		t.Fatalf("the command asks %+v", s.naming)
 	}
 }
@@ -196,7 +196,7 @@ func TestSaveQueueToYouTube(t *testing.T) {
 		t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 	}
 	tt.Frame()
-	if s.naming == nil || s.naming.Peek().title != "New playlist on YouTube Music" {
+	if s.naming.Peek() == nil || s.naming.Peek().title != "New playlist on YouTube Music" {
 		t.Fatalf("asks %+v", s.naming)
 	}
 	name := s.naming.Peek().value.Peek()

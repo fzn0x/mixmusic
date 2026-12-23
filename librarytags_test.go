@@ -188,7 +188,7 @@ func TestTagsFromMenus(t *testing.T) {
 	}
 	clickRole(t, s, tt, ui.RoleCheckBox, "Work out")
 	click(t, s, tt, "Done")
-	if s.order.tags.item != nil {
+	if s.order.tags.item().Peek() != nil {
 		t.Error("Done left Tags… open")
 	}
 
@@ -204,7 +204,7 @@ func TestTagsFromMenus(t *testing.T) {
 	tt.Frame()
 	clickRole(t, s, tt, ui.RoleCheckBox, "Work out")
 	pressKey(s, tt, 0, ui.KeyEscape)
-	if s.order.tags.item != nil {
+	if s.order.tags.item().Peek() != nil {
 		t.Error("Escape left Tags… open")
 	}
 	if got, want := tagNames(s), []string{"Work out: Run, Sleep"}; !slices.Equal(got, want) {

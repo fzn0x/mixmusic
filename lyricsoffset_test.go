@@ -258,7 +258,7 @@ func TestLyricsTimingEverySong(t *testing.T) {
 	tt.Resize(1280, 2400)
 	show(s, tt, "/settings/playback")
 	showsAll(t, tt, "Settings › Playback", "Lyrics timing", locales.LyricsTimingDescription())
-	if got := s.drafts["lyrics-offset-ms"].text.Peek(); got.Peek() != "as timed" {
+	if got := s.drafts["lyrics-offset-ms"].text.Peek(); got != "as timed" {
 		t.Errorf("the field shows %q at first", got)
 	}
 	click(t, s, tt, locales.LyricsTimingEveryField())

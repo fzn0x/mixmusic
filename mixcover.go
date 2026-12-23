@@ -24,11 +24,10 @@ import (
 // coverChoices is how many of a mix's tracks' covers the dialog offers.
 const coverChoices = 12
 
-// mixCovering is the dialog that changes the cover of a mix: whether it's
-// open, the mix's ID and title, and whether the mix shows a cover the
-// user chose.
+// mixCovering is what the dialog that changes the cover of a mix is of:
+// the mix's ID and title, and whether the mix shows a cover the user
+// chose.
 type mixCovering struct {
-	open      bool
 	id, title string
 	chosen    bool
 }
@@ -48,52 +47,49 @@ func (s *shell) changeCoverItem(m *ui.Menu, p media.Playlist) {
 	if p.Source != media.SourceLocal {
 		return
 	}
-	// TODO(mygo 1.0): this handler changes s.covering, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 	m.Item(locales.MixCoverChange()).OnClick(func() {
-		s.covering = mixCovering{open: true, id: p.ID, title: p.Title, chosen: chosenCover(p.Artwork)}
+		s.coverSubject().Set(&mixCovering{id: p.ID, title: p.Title, chosen: chosenCover(p.Artwork)})
 	})
 }
 
-// coverDialog changes the cover of the mix s.covering names: to an image
+// coverDialog changes the cover of the mix coverSubject names: to an image
 // file the system's dialog opens, to the cover of one of its tracks, or
 // back to its tracks' covers.
 func (s *shell) coverDialog() {
-	k := &s.lk
-	cv := s.covering
-	key := "playlist:" + cv.id
-	s.dialog(&s.covering.open, dialogOptions{key: "mix-cover", title: locales.MixCoverTitle(), width: 560}, func() {
-		ui.Text(locales.MixCoverIntro(cv.title)).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
-		res := fetch(s, key, func(ctx context.Context) (media.Playlist, error) { return s.svc.Catalog.PlaylistStart(ctx, cv.id) })
-		covers := songCovers(res.value.Tracks)
-		if len(covers) == 0 {
-			return
-		}
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		ui.Row().Style(style.Wrap(true), style.Gap(8)).Margin(16, 0, 0).Children(func() {
-			for i, t := range covers {
-				// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-				b := s.buttonBase().Style(style.Radius(k.radiusSm), style.Cursor(style.CursorPointer)).Label(locales.MixCoverUse(t.Title))
-
-				// TODO(mygo 1.0): this handler changes s.covering.open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-				b.OnClick(func() {
-					s.covering.open = false
-					s.coverOfTrack(cv, t)
+	dialogOf(s.coverSubject(), func(v *mixCovering, open *ui.Signal[bool]) {
+		k := &s.lk
+		cv := *v
+		s.dialog(open, dialogOptions{key: "mix-cover", title: locales.MixCoverTitle(), width: 560}, func() {
+			ui.Text(locales.MixCoverIntro(cv.title)).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
+			ui.Dynamic(func() {
+				res := fetch(s, "playlist:"+cv.id, func(ctx context.Context) (media.Playlist, error) { return s.svc.Catalog.PlaylistStart(ctx, cv.id) })
+				covers := songCovers(res.value.Tracks)
+				if len(covers) == 0 {
+					return
+				}
+				ui.Row().Style(style.Wrap(true), style.Gap(8), style.Margin(16, 0, 0)).Children(func() {
+					for i, t := range covers {
+						b := s.buttonBase().Key("mix-cover-"+count(i)).Style(style.Radius(k.radiusSm), style.Cursor(style.CursorPointer)).Label(locales.MixCoverUse(t.Title))
+						b.OnClick(func() {
+							s.closeDialog(open)
+							s.coverOfTrack(cv, t)
+						})
+						b.Children(func() { s.cover("mix-cover-art-"+count(i), t.Artwork, 72, false) })
+					}
 				})
-				b.Children(func() { s.cover("mix-cover-art-"+count(i), t.Artwork, 72, false) })
+			})
+		}, func() {
+			if cv.chosen {
+				s.dialogButton("mix-cover-songs", locales.MixCoverSongs(), false).OnClick(func() {
+					s.closeDialog(open)
+					s.useSongsCovers(cv)
+				})
 			}
-		})
-	}, func() {
-		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		if cv.chosen && s.dialogButton("mix-cover-songs", locales.MixCoverSongs(), false).Clicked() {
-			s.covering.open = false
-			s.useSongsCovers(cv)
-		}
-		s.dialogButton("mix-cover-cancel", locales.MixCoverCancel(), false).OnClick(func() {
-			s.covering.open = false
-		})
-		s.dialogButton("mix-cover-file", locales.MixCoverChooseImage(), true).OnClick(func() {
-			s.covering.open = false
-			s.coverOfFile(cv)
+			s.dialogButton("mix-cover-cancel", locales.MixCoverCancel(), false).OnClick(func() { s.closeDialog(open) })
+			s.dialogButton("mix-cover-file", locales.MixCoverChooseImage(), true).OnClick(func() {
+				s.closeDialog(open)
+				s.coverOfFile(cv)
+			})
 		})
 	})
 }

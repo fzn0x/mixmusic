@@ -71,6 +71,7 @@ func TestAssistantRows(t *testing.T) {
 		// The tools reach the window's player, as remote control's do.
 		o.Remote = &app.RemoteOptions{Player: func() *player.Player { return s.p }}
 	})
+	followApp(t, s)
 	t.Cleanup(s.p.Notices(func(n player.Notice) { s.update(func() { s.tell(n) }) }))
 	tt := testerOf(t, s, 1280, 4000)
 	show(s, tt, "/settings/desktop")

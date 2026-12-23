@@ -27,6 +27,10 @@ type pageHere struct {
 	// down from; view is how tall the page shows, as laid out last.
 	content ui.Element
 	view    float32
+	// layout is the shell's layout the page was made in, and at how far
+	// it scrolled there.
+	layout int
+	at     float32
 	// bar is what the top bar shows of the page's head once it scrolled
 	// away, nil for a page without one, and barAt how far the page
 	// scrolls before it does: until the head's buttons are half under
@@ -47,9 +51,6 @@ type pageHere struct {
 // the shell's here. The page shown is the one of the router's path.
 type shownPage struct {
 	pages map[string]*pageHere
-	// left is where the pages were as the layout changed, by path, for
-	// them to go on from once they are laid out again.
-	left map[string]float32
 	// ver counts the pages made and gone, which the top bar follows.
 	ver *ui.Signal[int]
 	// none stands for the page shown while no page told of itself.
@@ -105,30 +106,32 @@ func (s *shell) showPage(page ui.Element) *ui.ScrollState {
 	sp.ready()
 	path := s.pagePath
 	pg := newPageHere(path, s.lk.gutter)
+	pg.layout = s.layout.Peek()
+	// Laid out again, for a phone or a computer, the page goes on from
+	// where the one before it is (#896).
+	if was := sp.pages[path]; was != nil && was.layout != pg.layout && was.at > 0 {
+		back := was.at
+		done := false
+		// There is no room to scroll until it is laid out as tall.
+		ui.Watch(pg.scroll.MaxY, func(most, _ float32) {
+			if done || most <= 0 {
+				return
+			}
+			done = most >= back
+			pg.scroll.ScrollTo(0, min(back, most))
+		})
+	}
 	sp.pages[path] = pg
 	c := ui.Current()
-	// Laid out again, for a phone or a computer, the page goes on from
-	// where it was (#896).
-	if y, ok := sp.left[path]; ok {
-		delete(sp.left, path)
-		pg.scroll.ScrollTo(0, y)
-	}
-	layout, at := s.layout.Peek(), float32(0)
 	ui.Watch(pg.scroll.Y, func(y, _ float32) {
-		if page.Valid() && s.layout.Peek() == layout {
-			at = max(y, 0)
+		if s.layout.Peek() == pg.layout {
+			pg.at = max(y, 0)
 		}
 	})
 	c.Post(func() { sp.ver.Set(sp.ver.Peek() + 1) })
 	ui.OnCleanup(func() {
 		if sp.pages[path] == pg {
 			delete(sp.pages, path)
-		}
-		if s.layout.Peek() != layout {
-			if sp.left == nil {
-				sp.left = map[string]float32{}
-			}
-			sp.left[path] = at
 		}
 		c.Post(func() { sp.ver.Set(sp.ver.Peek() + 1) })
 	})
@@ -382,15 +385,20 @@ func (s *shell) pinRow(key string) (ui.Element, *pin) {
 	sc := s.scrollOf(pg)
 	// It pins by its margin's edge, which its top's margin puts above it.
 	// Where the page scrolled to meet it, as laid out while it's in its place.
-	ui.Watch(sc.Y, func(y, _ float32) {
-		if !p.pinned.Peek() {
-			if top, bottom, ok := downPageOf(pg, row); ok {
-				p.top, p.h = top+pinPad, bottom-top
-			}
+	follow := func(y, was float32) {
+		// Laid out at the page's top, it is held there, not in its place,
+		// which is no lower.
+		if top, bottom, ok := downPageOf(pg, row); ok && (top > max(y, was, 0)+0.5 || p.h == 0 || top+pinPad < p.top) {
+			p.top, p.h = top+pinPad, bottom-top
 		}
 		if on := p.h > 0 && y >= p.at()-0.5; on != p.pinned.Peek() {
 			p.pinned.Set(on)
 		}
+	}
+	ui.Watch(sc.Y, follow)
+	ui.Watch(row.Size().Get, func(ui.Size, ui.Size) {
+		y := ui.Untrack(sc.Y)
+		follow(y, y)
 	})
 	return row, p
 }

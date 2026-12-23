@@ -247,8 +247,7 @@ func TestStagePaletteOverStage(t *testing.T) {
 // (#605), and closes it with the shortcut again.
 func TestStageOpensFromTheLyrics(t *testing.T) {
 	s, tt := sungIn(t, "en", stageSong, 15200*time.Millisecond)
-	// TODO(mygo 1.0): stageKeys reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
-	stageKeys()
+	stageKeys(s)
 	if err := tt.Click("Full-screen lyrics"); err != nil {
 		t.Fatalf("the lyrics panel has no button for the stage: %v; the window shows %q", err, tt.Texts())
 	}
@@ -304,8 +303,7 @@ func TestStageInkReadsOnAnyCover(t *testing.T) {
 // takes them.
 func TestStageKeyboardOpen(t *testing.T) {
 	s, tt := sungIn(t, "en", stageSong, 15200*time.Millisecond)
-	// TODO(mygo 1.0): stageKeys reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
-	stageKeys()
+	stageKeys(s)
 	tt.Key(ui.Cmd|ui.Alt, ui.KeyF)
 	drain(s)
 	tt.Frame()

@@ -88,8 +88,8 @@ func TestTabletLayoutFollowsWidth(t *testing.T) {
 		if want := c.layout == computerLayout; panel != want {
 			t.Errorf("%s: the side panel shows %v, want %v", c.name, panel, want)
 		}
-		if c.layout == twoPanesLayout && s.railWidth() != 76 {
-			t.Errorf("%s: the rail is %v wide, not folded to its icons", c.name, s.railWidth())
+		if c.layout == twoPanesLayout && inWindow(s, s.railWidth) != 76 {
+			t.Errorf("%s: the rail is %v wide, not folded to its icons", c.name, inWindow(s, s.railWidth))
 		}
 		if c.layout == phoneLayout {
 			continue

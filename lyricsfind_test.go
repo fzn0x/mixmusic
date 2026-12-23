@@ -250,23 +250,20 @@ func TestLyricsFindHoldsTheLine(t *testing.T) {
 	s, tt := sungIn(t, "en", lines, 170*time.Second)
 	tt.Frame()
 	tt.Frame()
-	// TODO(mygo 1.0): inView reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
-	if inView("The lantern by the door") {
+	if inView(tt, "The lantern by the door") {
 		t.Fatal("the third line shows while the 57th is sung")
 	}
 	openFind(t, s, tt, locales.LyricsFind())
 	findWords(s, tt, "lantern")
 	tt.Advance(time.Second)
-	// TODO(mygo 1.0): inView reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
-	if !inView("The lantern by the door") || !tt.HasText("1 of 1") {
+	if !inView(tt, "The lantern by the door") || !tt.HasText("1 of 1") {
 		t.Fatalf("the line found, wrapping to the top, doesn't show: %q", tt.Texts())
 	}
 	s.p.Time(176*time.Second, 200*time.Second)
 	s.settle(t, func(st player.State) bool { return st.Position == 176*time.Second })
 	tt.Frame()
 	tt.Advance(lyricsPause() + time.Second)
-	// TODO(mygo 1.0): inView reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
-	if !inView("The lantern by the door") {
+	if !inView(tt, "The lantern by the door") {
 		t.Error("the lyrics followed the song away from the line found")
 	}
 	press(s, tt, 0, ui.KeyEscape)
@@ -274,8 +271,7 @@ func TestLyricsFindHoldsTheLine(t *testing.T) {
 	if s.lyricsView.panel.find.query != "" || !s.lyricsView.panel.find.open {
 		t.Fatalf("Escape left %q in the box, open %v", s.lyricsView.panel.find.query, s.lyricsView.panel.find.open)
 	}
-	// TODO(mygo 1.0): inView reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
-	if inView("The lantern by the door") || !inView("Wave number 58") {
+	if inView(tt, "The lantern by the door") || !inView(tt, "Wave number 58") {
 		t.Error("the lyrics don't follow the song again once the box is empty")
 	}
 	press(s, tt, 0, ui.KeyEscape)

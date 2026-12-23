@@ -151,3 +151,11 @@ func (s *shell) setOffer(r *app.Release) {
 	s.offer = r
 	s.offering.Set(r)
 }
+
+// inWindow returns what read gives in the shell's window, as its handlers
+// read it: what depends on the window's size, which nothing outside knows.
+func inWindow[T any](s *shell, read func() T) (v T) {
+	s.update(func() { v = read() })
+	drain(s)
+	return v
+}

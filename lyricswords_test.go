@@ -72,12 +72,8 @@ func wordsOf(t *testing.T, s *shell, tt *ui.Tester, size float32, text string, w
 		t.Fatalf("%q doesn't show: %q", text, tt.Texts())
 	}
 	k := &s.lk
-	font := ui.Font{Family: k.body, Size: size, Weight: k.leadWeight()}
-	width := func(s string) float32 {
-		// TODO(mygo 1.0): ui.ShapeText takes style attributes in place of a ui.Font in 1.0: s.Of(s.Font(family), s.FontSize(size), s.FontWeight(weight), s.Italic(…), s.FontFeatures(…), s.LineHeight(…))
-		w, _ := ui.ShapeText(s, font, 0).Size()
-		return w
-	}
+	font := style.Of(style.Font(k.body), style.FontSize(size), style.FontWeight(style.Weight(k.leadWeight())))
+	width := func(s string) float32 { return ui.ShapeText(s, font, 0).Width }
 	var out []ui.Rect
 	before := ""
 	for _, w := range words {

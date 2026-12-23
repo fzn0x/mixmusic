@@ -28,14 +28,12 @@ func TestProto(t *testing.T) {
 			ui.Text("home").Style(s.FontSize(96), s.FontWeight(300), s.LetterSpacing(-0.045*96), s.TextColor(ink))
 			ui.Row().Style(s.Gap(24)).Children(func() {
 				for _, w := range []int{300, 400, 600, 700} {
-					// TODO(mygo 1.0): .FontWeight(w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Textf("Selawik %d", w).Style(s.FontSize(22), s.FontWeight(s.Weight(w)), s.TextColor(ink))
 				}
 				ui.Text("Semilight").Style(s.Font(faceSemilight), s.FontSize(22), s.TextColor(ink))
 			})
 			ui.Row().Style(s.Gap(12)).Children(func() {
 				for _, n := range []string{"home", "search", "compass", "library", "stats", "store", "settings", "play", "pause", "shuffle", "repeat", "heart", "queue", "lyrics", "volume"} {
-					// TODO(mygo 1.0): .Border(ink.Alpha(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.BorderWidth(func() … {…}), s.BorderColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Box().Style(s.Width(42), s.Height(42), s.BorderWidth(2), s.BorderColor(ink.Alpha(0.85)), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
 						ui.Icon(icon(n)).Style(s.FontSize(20), s.TextColor(ink))
 					})

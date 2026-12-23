@@ -120,12 +120,12 @@ func TestHomeTilesLayOut(t *testing.T) {
 func indicatorWidth(t *testing.T, s *shell, tt *ui.Tester, label string) int {
 	t.Helper()
 	r, ok := tt.Find(label)
-	if !ok || r.X > s.railWidth() {
+	if !ok || r.X > inWindow(s, s.railWidth) {
 		t.Fatalf("no %q in the rail: %v, %q", label, r, tt.Texts())
 	}
 	img := tt.Image()
 	y, n := int(r.Y+6), 0
-	for x := range int(s.railWidth()) {
+	for x := range int(inWindow(s, s.railWidth)) {
 		if at(img, x, y) != s.lk.bg {
 			n++
 		}
@@ -226,13 +226,9 @@ func TestFloatingPanelRoom(t *testing.T) {
 	}{{settings.LayoutTiles, 0}, {settings.LayoutCrate, 0}, {settings.LayoutExpressive, floatMargin}, {settings.LayoutBlend, floatMargin}} {
 		s, tt := themed(t, "mix", c.layout)
 		s.panel.Set("queue")
-		var got, want float32
-		tt = partTester(t, s, func() {
-			s.view()
-			got = s.paneWidth()
-			want = 1280 - s.railWidth() - s.panelWidth() - c.margin
-		}, 1280, 820)
 		tt.Frame()
+		got := inWindow(s, s.paneWidth)
+		want := 1280 - inWindow(s, s.railWidth) - inWindow(s, s.panelWidth) - c.margin
 		if got != want {
 			t.Errorf("%s: the pane is %v wide, want %v", c.layout, got, want)
 		}

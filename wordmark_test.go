@@ -85,8 +85,8 @@ func TestRailTopOnMac(t *testing.T) {
 		switch {
 		case !ok:
 			t.Errorf("%s: no %q in %q", what, label, tt.Texts())
-		case r.X+r.W > s.railWidth() || r.X < macTitleBar.Left && r.Y < macTitleBar.Height:
-			t.Errorf("%s: %q is at %+v, in a rail %v wide under window buttons %+v", what, label, r, s.railWidth(), macTitleBar)
+		case r.X+r.W > inWindow(s, s.railWidth) || r.X < macTitleBar.Left && r.Y < macTitleBar.Height:
+			t.Errorf("%s: %q is at %+v, in a rail %v wide under window buttons %+v", what, label, r, inWindow(s, s.railWidth), macTitleBar)
 		}
 	}
 	for _, th := range s.inv.Themes {

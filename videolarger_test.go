@@ -89,7 +89,7 @@ func TestNowPlayingVideoLarger(t *testing.T) {
 		t.Fatalf("no picture: %q", tt.Texts())
 	}
 	// The page shows its top, under the page's title: the rest scrolls.
-	if r.W != 1600-s.railWidth()-2*s.lk.gutter || r.H <= 236 {
+	if r.W != 1600-inWindow(s, s.railWidth)-2*s.lk.gutter || r.H <= 236 {
 		t.Errorf("the larger frame is %v × %v", r.W, r.H)
 	}
 	if like, ok := tt.Find("Like"); !ok || like.Y < r.Y+r.H {

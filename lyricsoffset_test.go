@@ -27,7 +27,9 @@ func pressNamed(t *testing.T, s *shell, tt *ui.Tester, mods ui.Modifiers, name s
 	if !ok {
 		t.Fatalf("no button %q: %q", name, tt.Texts())
 	}
-	tt.ClickAtWith(mods, a.Bounds.X+a.Bounds.W/2, a.Bounds.Y+a.Bounds.H/2)
+	tt.HoldModifiers(mods)
+	tt.ClickAt(pt(a.Bounds.X+a.Bounds.W/2, a.Bounds.Y+a.Bounds.H/2))
+	tt.HoldModifiers(0)
 	drain(s)
 	tt.Frame()
 	tt.Frame()
@@ -47,7 +49,7 @@ func lineLit(t *testing.T, s *shell, tt *ui.Tester, text string) bool {
 
 // timingShown is what the timing field above the lyrics in the panel
 // shows.
-func timingShown(s *shell) string { return s.drafts["lyrics-timing-panel"].text }
+func timingShown(s *shell) string { return s.drafts["lyrics-timing-panel"].text.Peek() }
 
 // TestLyricsTimingMovesTheLines moves the song's lyrics earlier and later
 // above them: the line sung now changes at once, the field says how far in
@@ -256,7 +258,7 @@ func TestLyricsTimingEverySong(t *testing.T) {
 	tt.Resize(1280, 2400)
 	show(s, tt, "/settings/playback")
 	showsAll(t, tt, "Settings › Playback", "Lyrics timing", locales.LyricsTimingDescription())
-	if got := s.drafts["lyrics-offset-ms"].text; got.Peek() != "as timed" {
+	if got := s.drafts["lyrics-offset-ms"].text.Peek(); got.Peek() != "as timed" {
 		t.Errorf("the field shows %q at first", got)
 	}
 	click(t, s, tt, locales.LyricsTimingEveryField())
@@ -328,7 +330,7 @@ func TestPseudoLocaleLyricsTiming(t *testing.T) {
 	tt.Resize(1280, 2400)
 	show(s, tt, "/settings/playback")
 	checkPseudo(t, "Settings › Playback", tt.Texts(), names...)
-	if got := s.drafts["lyrics-offset-ms"].text; !strings.HasPrefix(got, "[") || !strings.Contains(got, "1.2") {
+	if got := s.drafts["lyrics-offset-ms"].text.Peek(); !strings.HasPrefix(got, "[") || !strings.Contains(got, "1.2") {
 		t.Errorf("the timing of every song shows %q", got)
 	}
 }

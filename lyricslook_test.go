@@ -13,9 +13,9 @@ import (
 	"github.com/fzn0x/mixmusic/lyrics"
 )
 
-// numbered are 40 made-up lines synced line by line, "Line number one"
+// numberedLines are 40 made-up lines synced line by line, "Line number one"
 // on, each sung for two seconds.
-func numbered() []lyrics.Line {
+func numberedLines() []lyrics.Line {
 	var lines []lyrics.Line
 	for i := range 40 {
 		lines = append(lines, lyrics.Line{TimeMs: i * 2000, Text: "Line number " + count(i)})
@@ -40,7 +40,7 @@ func nearly(a, b float32) bool { return a-b < 0.01*max(a, b, 1) && b-a < 0.01*ma
 // TestLyricsSize sets the lyrics' text larger in the panel, on top of
 // Text size and Zoom, the room around each line as it was.
 func TestLyricsSize(t *testing.T) {
-	s, tt := sungIn(t, "en", numbered(), 20*time.Second)
+	s, tt := sungIn(t, "en", numberedLines(), 20*time.Second)
 	was := lineAt(t, tt, "Line number 5").H - 8
 	s.setPref(func(st *settings.Settings) { st.LyricsTextSize = 2 })
 	tt.Frame()
@@ -53,7 +53,7 @@ func TestLyricsSize(t *testing.T) {
 // TestLyricsSpacing puts more room between the lines of the panel's
 // lyrics: at 3×, three times the 8 DIPs between them.
 func TestLyricsSpacing(t *testing.T) {
-	s, tt := sungIn(t, "en", numbered(), 20*time.Second)
+	s, tt := sungIn(t, "en", numberedLines(), 20*time.Second)
 	gap := func() float32 { return lineAt(t, tt, "Line number 6").Y - lineAt(t, tt, "Line number 5").Y }
 	was := gap()
 	s.setPref(func(st *settings.Settings) { st.LyricsSpacing = 3 })
@@ -96,7 +96,7 @@ func TestOthersAt(t *testing.T) {
 // Other lines' Dim says, about the start of their words; while the box
 // that finds lines holds words, none.
 func TestLyricsDim(t *testing.T) {
-	s, tt := sungIn(t, "en", numbered(), 20*time.Second)
+	s, tt := sungIn(t, "en", numberedLines(), 20*time.Second)
 	s.setPref(func(st *settings.Settings) { st.LyricsOthers = settings.LyricOthersDim })
 	tt.Frame()
 	tt.Advance(time.Second)
@@ -231,7 +231,7 @@ func TestDuetSide(t *testing.T) {
 // motion, they jump.
 func TestLyricsGlide(t *testing.T) {
 	for _, still := range []bool{false, true} {
-		s, tt := sungIn(t, "en", numbered(), 20*time.Second)
+		s, tt := sungIn(t, "en", numberedLines(), 20*time.Second)
 		tt.SetPreferences(ui.Preferences{ReduceMotion: still})
 		tt.Advance(time.Second)
 		s.p.Time(22*time.Second, 200*time.Second)
@@ -247,7 +247,7 @@ func TestLyricsGlide(t *testing.T) {
 	}
 	// On the now playing page, the lyrics glide in their box, and the page
 	// stays where it is.
-	s, tt := sungOn(t, "/now-playing", "en", numbered(), 20*time.Second)
+	s, tt := sungOn(t, "/now-playing", "en", numberedLines(), 20*time.Second)
 	tt.Advance(time.Second)
 	button, ok := tt.AccessByRole(ui.RoleButton, "Full-screen lyrics")
 	if !ok {

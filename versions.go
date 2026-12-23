@@ -10,6 +10,7 @@ import (
 	"slices"
 	"sync"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -157,6 +158,9 @@ func (s *shell) loadedVersions(versions []media.Album, load bool) ([]media.Album
 		l, _ := s.loads["album:"+a.ID].(*loaded[media.Album])
 		if load {
 			l = s.albumLoad(a.ID)
+		} else if l != nil {
+			// What shows them follows their pages, which it didn't ask for.
+			l.ver.Get()
 		}
 		switch {
 		case l == nil || !l.done:
@@ -186,16 +190,20 @@ func (s *shell) versionSwitch(id, shown string) {
 	if g, versions = s.shownVersions(g, versions); len(g) < 2 {
 		return
 	}
-	at := slices.IndexFunc(g, func(a media.Album) bool { return a.ID == shown })
+	at := ui.NewSignal(slices.IndexFunc(g, func(a media.Album) bool { return a.ID == shown }))
 	labels := media.VersionLabels(versions)
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Row().Margin(0, 0, 24).Children(func() {
-		if s.segmented("versions", locales.VersionsSwitch(), &at, labels...) && at >= 0 {
+	ui.Row().Style(style.Margin(0, 0, 24)).Children(func() {
+		s.segmented("versions", locales.VersionsSwitch(), at, func() {
+			i := at.Peek()
+			if i < 0 {
+				return
+			}
 			if s.versions.shown == nil {
 				s.versions.shown = map[string]string{}
 			}
-			s.versions.shown[id] = g[at].ID
-		}
+			s.versions.shown[id] = g[i].ID
+			s.touch()
+		}, labels...)
 	})
 }
 

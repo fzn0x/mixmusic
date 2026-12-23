@@ -8,9 +8,6 @@ import (
 	"slices"
 	"time"
 
-	"github.com/egoist/mygo/style"
-	"github.com/egoist/mygo/ui"
-
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -41,24 +38,10 @@ func (s *shell) releasesShelf(key string, source media.Source) int {
 		return 0
 	}
 	s.shelf(key, locales.ReleasesNewFrom(), func() {
-		// The tiles far to either side take their room, and build nothing.
-		n := len(shown)
-		from, to := s.nearTiles(key, n)
-		step := s.lk.tileWidth() + s.lk.gap
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if from > 0 {
-			// TODO(mygo 1.0): .Width(float32(from)*step - s.lk.gap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Box().Style(style.Width(float32(from)*step-s.lk.gap), style.NoShrink(true))
-		}
 		now := time.Now()
-		for i := from; i < to; i++ {
+		s.nearShelfTiles(key, len(shown), func(i int) {
 			s.releaseTile(key+"-"+count(i), shown[i], now)
-		}
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if to < n {
-			// TODO(mygo 1.0): .Width(float32(n-to)*step - s.lk.gap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Box().Style(style.Width(float32(n-to)*step-s.lk.gap), style.NoShrink(true))
-		}
+		})
 	})
 	return len(shown)
 }
@@ -83,6 +66,7 @@ func (s *shell) releasesFollowed(a media.Artist, on bool) {
 	for _, key := range []string{"releases", "releases:known"} {
 		if l, ok := s.loads[key].(*loaded[[]media.Release]); ok && l.done {
 			l.value = slices.DeleteFunc(slices.Clone(l.value), func(r media.Release) bool { return r.Of.ID == a.ID })
+			l.changed()
 		}
 	}
 }

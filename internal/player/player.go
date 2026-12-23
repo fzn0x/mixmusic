@@ -95,8 +95,9 @@ type Item struct {
 	// played or queued by itself: it plays, though the queue would pass
 	// over it otherwise.
 	Chosen bool
-	// Tags counts the changes of the tags of its file since it was queued:
-	// what shows the entry is made again with it.
+	// Tags counts the changes of what its track says since it was queued,
+	// as its file's tags, or what a station has on air (Retagged): what
+	// shows the entry is made again with it.
 	Tags int
 }
 

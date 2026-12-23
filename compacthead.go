@@ -6,6 +6,8 @@ package main
 // tells where they are down it, and the frame where it scrolled.
 
 import (
+	"runtime"
+
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
@@ -363,6 +365,26 @@ type pin struct {
 // pinPad is the room above and below a row pinned under the top bar.
 const pinPad = 12
 
+// titleScrolls is set where MyGo has a page that starts at the window's
+// top inset go on up under it, its content moved down by the inset, so
+// that it scrolls under the status bar: on iOS (extendUnderTop). Tests
+// set it.
+var titleScrolls = runtime.GOOS == "ios"
+
+// underTop tells whether the page of path goes on up under the window's
+// top inset: in the phone's layout on iOS, on an iPhone or in an iPad
+// window as narrow as a phone's, where the system's stack of pages leaves
+// the page at the top inset; over the search's page, the search box keeps
+// it clear. MyGo sticks a row from the page's top, under the status bar,
+// not from where its content starts: a row pinned there is placed the
+// inset lower. While the full-screen lyrics show, the system's bar is
+// away (usePhone) and the page may be below a bar of the app's own, but
+// they cover it, and the page goes under the inset again as they close:
+// this doesn't follow them, so that a page made meanwhile is right then.
+func (s *shell) underTop(path string) bool {
+	return titleScrolls && s.phone.on && section(path) != "search"
+}
+
 // pinRow is a row of the page being built, keyed key, that stays under the
 // top bar once the page scrolls past it, on the ground, over what scrolls
 // under it, as the search and the sort of a playlist's tracks do: sticky,
@@ -371,6 +393,13 @@ const pinPad = 12
 func (s *shell) pinRow(key string) (ui.Element, *pin) {
 	k := &s.lk
 	pg := s.hereNow()
+	safe, under := ui.Current().SafeArea(), s.underTop(pg.path)
+	top := func() float32 {
+		if under {
+			return pinPad + safe.Get().Top
+		}
+		return pinPad
+	}
 	p := pg.pins[key]
 	if p == nil {
 		p = &pin{pinned: ui.NewSignal(false), pg: pg}
@@ -380,7 +409,7 @@ func (s *shell) pinRow(key string) (ui.Element, *pin) {
 	// is in the section, under the page's header (sectionView). It pads
 	// as the page does, and takes the room above and below it from its
 	// margins, so that it takes the room it did in place.
-	row := ui.Row().Key(key).Style(style.Position(style.Sticky), style.Top(pinPad), style.Padding(pinPad, k.gutter), style.MarginTop(-pinPad), style.MarginBottom(16-pinPad),
+	row := ui.Row().Key(key).Style(style.Position(style.Sticky), style.Top(top), style.Padding(pinPad, k.gutter), style.MarginTop(-pinPad), style.MarginBottom(16-pinPad),
 		style.MarginLeft(func() float32 { return -pg.inset.Get().left }), style.MarginRight(func() float32 { return -pg.inset.Get().right }),
 		style.BorderColor(k.border), style.When(p.pinned, style.BorderWidth(0, 0, 1, 0)))
 	s.groundOn(row)

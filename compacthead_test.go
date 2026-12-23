@@ -118,6 +118,73 @@ func sameColor(a, b color.Color) bool {
 	return r1 == r2 && g1 == g2 && b1 == b2 && a1 == a2
 }
 
+// TestUnderTop tells where a page goes on up under the window's top
+// inset, so that a row it pins is placed the inset lower (#1529): in the
+// phone's layout on iOS, but not over the search's page, whose search box
+// keeps it clear, nor in a wider window or off iOS.
+func TestUnderTop(t *testing.T) {
+	wasTitle := titleScrolls
+	t.Cleanup(func() { titleScrolls = wasTitle })
+	s := newTestShell(t)
+	for _, c := range []struct {
+		title, phone bool
+		path         string
+		want         bool
+	}{
+		{true, true, playlistPath("yt:PLlong"), true},
+		{true, true, "/", true},
+		{true, true, "/search", false},
+		{true, false, playlistPath("yt:PLlong"), false},
+		{false, true, playlistPath("yt:PLlong"), false},
+	} {
+		titleScrolls, s.phone.on = c.title, c.phone
+		if got := s.underTop(c.path); got != c.want {
+			t.Errorf("title scrolls %v, phone %v, %s: under the top %v, want %v", c.title, c.phone, c.path, got, c.want)
+		}
+	}
+}
+
+// TestPinnedRowBelowTheInset places the search and the sort of a
+// playlist's tracks, pinned on iOS, the window's top inset lower than
+// elsewhere, and follows the inset as it changes (#1529). The Tester
+// doesn't have the page go on up under the inset, as iOS does: it checks
+// where the row is placed, not that it pins.
+func TestPinnedRowBelowTheInset(t *testing.T) {
+	const label = "Search this playlist"
+	wasPhone, wasTitle := onPhone, titleScrolls
+	onPhone = true
+	t.Cleanup(func() { onPhone, titleScrolls = wasPhone, wasTitle })
+	at := func(iOS bool) (first, second float32) {
+		titleScrolls = iOS
+		s := newTestShell(t)
+		p := longPlaylist(s, "yt:PLlong", "Late night drive", 80)
+		tt := testerOf(t, s, 390, 844)
+		tt.SetInsets(47, 0, 34, 0)
+		show(s, tt, playlistPath(p.ID))
+		scrollBy(tt, 1500)
+		r, ok := tt.Find(label)
+		if !ok {
+			t.Fatalf("iOS %v: no search, scrolled: %q", iOS, tt.Texts())
+		}
+		first = r.Y
+		tt.SetInsets(59, 0, 34, 0)
+		drain(s)
+		tt.Frame()
+		if r, ok = tt.Find(label); !ok {
+			t.Fatalf("iOS %v: no search, the inset changed: %q", iOS, tt.Texts())
+		}
+		return first, r.Y
+	}
+	ios47, ios59 := at(true)
+	other47, other59 := at(false)
+	if d := ios47 - other47; math.Abs(float64(d-47)) > 0.5 {
+		t.Errorf("pinned on iOS at y=%v, elsewhere at y=%v: %v lower, want the inset, 47", ios47, other47, d)
+	}
+	if d := ios59 - other59; math.Abs(float64(d-59)) > 0.5 {
+		t.Errorf("the inset changed, pinned on iOS at y=%v, elsewhere at y=%v: %v lower, want 59", ios59, other59, d)
+	}
+}
+
 // TestPinnedSearch keeps the search and the sort of a playlist's tracks
 // under the top bar once the page scrolled past them, in every layout
 // design, the box keeping the focus. What the user types there shows the

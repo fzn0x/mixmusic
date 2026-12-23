@@ -32,9 +32,20 @@ type trackListOptions struct {
 	markRoom bool
 }
 
+// trackItem is a track of a list, and where it is in it: the same track
+// may be in a list twice.
+type trackItem struct {
+	i   int
+	t   media.Track
+	key string
+}
+
 // trackList lists tracks: number or art, title and artists, album, source,
 // like and duration. Playing a track plays the list from it; the playing
-// row floods with the accent.
+// row floods with the accent. The list makes the rows in view only, as
+// the page scrolls it; what a row shows of the player, the selection and
+// the downloads follows their signals, so that the list isn't made again
+// for them.
 func (s *shell) trackList(key string, tracks []media.Track, o trackListOptions) {
 	if len(tracks) == 0 {
 		empty := o.empty
@@ -45,41 +56,33 @@ func (s *shell) trackList(key string, tracks []media.Track, o trackListOptions) 
 		return
 	}
 	cur, hasCur := s.st.Current()
-	list := ui.Column().Key(key)
-	s.pickList(list, key, tracks)
-	from, to := s.nearRows(key, list, len(tracks), s.lk.row)
 	o.markRoom = s.downloadMarkRoom(key, tracks, cur.Track.ID, hasCur)
-	list.Children(func() {
-		// The rows far from the view take their room, and build nothing.
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if from > 0 {
-			// TODO(mygo 1.0): .Height(float32(from) * s.lk.row) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Box().Style(style.Height(float32(from) * s.lk.row))
-		}
-		for i := from; i < to; i++ {
-			t := tracks[i]
-			s.trackRow(key, i, t, tracks, hasCur && cur.Track.ID == t.ID, o)
-		}
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if to < len(tracks) {
-			// TODO(mygo 1.0): .Height(float32(len(tracks)-to) * s.lk.row) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Box().Style(style.Height(float32(len(tracks)-to) * s.lk.row))
-		}
-	})
+	items := make([]trackItem, len(tracks))
+	for i, t := range tracks {
+		items[i] = trackItem{i: i, t: t, key: key + "-" + count(i) + "-" + t.ID}
+	}
+	k := &s.lk
+	ui.List(items, func(it trackItem) string { return it.key }, func(it trackItem, _ ui.ListRow) {
+		s.trackRow(key, it.i, it.t, tracks, o)
+	}).RowHeight(k.row).MadeWhileShown(func(trackItem) bool { return true }).Style(s.pickList(key, tracks))
 }
 
-func (s *shell) trackRow(key string, i int, t media.Track, tracks []media.Track, current bool, o trackListOptions) {
+func (s *shell) trackRow(key string, i int, t media.Track, tracks []media.Track, o trackListOptions) {
 	// A finger swipes a phone's row aside to like the track, or to queue
 	// it (#912), but while tracks are picked, when a tap picks.
-	c := ui.Current()
-	if onPhone && !s.picking(key) {
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		mobile.SwipeRow(c.Key(key+"-swipe-"+count(i)+"-"+t.ID), nil, s.trackSwipes(t), func() {
-			s.trackRowBody(key, i, t, tracks, current, o)
-		})
+	if !onPhone {
+		s.trackRowBody(key, i, t, tracks, o)
 		return
 	}
-	s.trackRowBody(key, i, t, tracks, current, o)
+	ui.DynamicOn(func() bool { return s.picking(key) }, func(picking bool) {
+		if picking {
+			s.trackRowBody(key, i, t, tracks, o)
+			return
+		}
+		mobile.SwipeRow(nil, s.trackSwipes(t), func() {
+			s.trackRowBody(key, i, t, tracks, o)
+		}).Key(key + "-swipe-" + count(i) + "-" + t.ID)
+	})
 }
 
 // trackSwipes are the actions a finger reveals behind a track's row: going
@@ -100,29 +103,50 @@ func (s *shell) trackSwipes(t media.Track) mobile.SwipeOptions {
 	}
 }
 
-// trackRowBody is the row of a track itself, as trackRow shows it.
-func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Track, current bool, o trackListOptions) {
+// trackRowBody is the row of a track itself, as trackRow shows it. What the
+// player and the pointer do to it are bound: the row is made once.
+func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Track, o trackListOptions) {
 	k := &s.lk
 	s.seeTrack(t)
 	rowKey := key + "-" + count(i) + "-" + t.ID
-	row := ui.Row().Key(rowKey).Style(style.Height(k.row), style.Padding(0, 8), style.Gap(16), style.Radius(k.radiusSm))
-	ink, sub := k.text, k.muted
+	current := func() bool { return s.isCur.Is(t.ID) }
+	playing := func() bool { return current() && s.playing.Get() }
+	hov := ui.NewSignal(false)
+	hovered := func() bool { return hov.Get() }
 	disliked := s.a.IsDisliked(t.ID)
 	missing := s.missingFile(t)
-	if disliked || missing || s.hides(t) {
-		ink = k.muted
+	// The ink of the words, and of what is under them: the playing track
+	// floods with the accent.
+	dimmed := disliked || missing || s.hides(t)
+	ink := func() style.Color {
+		switch {
+		case current():
+			return k.selectedText
+		case dimmed:
+			return k.muted
+		}
+		return k.text
 	}
-	switch {
-	case current:
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		row.Background(k.selected)
-		ink, sub = k.selectedText, k.selectedSub
-	case hovers(row):
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		row.Background(k.hover)
+	sub := func() style.Color {
+		if current() {
+			return k.selectedSub
+		}
+		return k.muted
 	}
+	row := ui.Row().Key(rowKey).Style(style.Height(k.row), style.Padding(0, 8), style.Gap(16), style.Radius(k.radiusSm),
+		style.Background(func() style.Color {
+			if current() {
+				return k.selected
+			}
+			if tint, ok := s.pickTint(key, t.ID, hovered); ok {
+				return tint
+			}
+			return style.Transparent
+		}),
+		style.When(func() bool { return !current() && !s.pickedRow(key, t.ID) }, s.hover(style.Background(k.hover))))
+	row.OnHover(func(in bool) { hov.Set(in) })
 	play := func() {
-		if current {
+		if s.curTrack.Peek() == t.ID {
 			s.p.Toggle()
 		} else {
 			s.p.PlayTracks(tracks, i)
@@ -132,13 +156,21 @@ func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Tr
 	// click is two of them. On a phone or a tablet a tap plays, as a
 	// finger has no double click (#891); held, it opens the menu, and
 	// lifted then, it taps nothing.
-	swiped := s.swipe.swiped(rowKey)
-	// TODO(mygo 1.0): DoubleClicked() is gone: use .OnPointer and the event's click count
-	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-	if (row.DoubleClicked() || onPhone && row.Clicked()) && !s.picking(key) && !swiped {
-		play()
+	swiped := func() bool { return s.swipe.swiped(rowKey) }
+	if onPhone {
+		row.OnClick(func() {
+			if !s.picking(key) && !swiped() {
+				play()
+			}
+		})
+	} else {
+		row.OnPointer(func(ev ui.PointerEvent) {
+			if ev.Kind == ui.PointerPress && ev.Clicks == 2 && !s.picking(key) && !swiped() {
+				play()
+			}
+		})
 	}
-	s.pickRow(row, key, i, t, tracks, current, swiped)
+	s.pickRow(row, key, i, t, tracks, swiped)
 	menu := func(m *ui.Menu) {
 		s.trackMenu(m, t)
 		if o.menu != nil {
@@ -148,12 +180,8 @@ func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Tr
 	}
 	row.ContextMenu(menu)
 	s.queueKeys(row, t)
-	slid := s.swipeTrack(row, rowKey, t)
-	if slid != 0 {
-		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		row.Translate(slid, 0)
-	}
-	hovered := hovers(row)
+	slid := s.slideOf(row, rowKey, t)
+	row.Style(style.X(slid))
 	// A phone's row has no room for a computer's columns of the album and
 	// the plays: with them, the title's column, which starts from nothing,
 	// got none, and only the "e" of an explicit song showed. The plays go
@@ -178,140 +206,132 @@ func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Tr
 		art = 48
 	}
 	row.Children(func() {
-		if slid != 0 {
+		ui.Show(func() bool { return slid() != 0 }, func() {
 			s.swipeStrip(rowKey, slid, s.trackSwipeActs(t))
-		}
-		s.pickBox(key, i, t, tracks)
-		// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-		lead := s.buttonBase().Style(style.Width(art), style.Height(art), style.NoShrink(true), style.Cursor(style.CursorPointer))
-		label := locales.TracksPlay(t.Title)
-		if current && s.st.Playing {
-			label = locales.TracksPause(t.Title)
-		}
-		lead.Label(label)
-		lead.OnClick(func() {
-			play()
 		})
+		s.pickBox(key, i, t, tracks)
+		lead := s.buttonBase().Style(style.Width(art), style.Height(art), style.NoShrink(true), style.Cursor(style.CursorPointer))
+		lead.Label(func() string {
+			if playing() {
+				return locales.TracksPause(t.Title)
+			}
+			return locales.TracksPlay(t.Title)
+		})
+		lead.OnClick(play)
 		if o.move != nil {
 			s.movable(row, lead, key, i, len(tracks), o.move)
 		}
-		lead.Children(func() {
-			// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			switch {
-			case o.art:
-				s.cover(key+"-cover-"+count(i), t.Artwork, art, false)
-				if hovered || current {
-					name := "play"
-					if current && s.st.Playing {
-						name = "pause"
-					}
-					ui.Box().Style(style.Position(style.Absolute), style.Top(0), style.Left(0), style.Width(art), style.Height(art), style.Background(k.scrim), style.Radius(k.scrimRadius()), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
-						ui.Icon(icon(name)).Style(style.FontSize(16), style.TextColor(k.text))
-					})
-				}
-			case hovered || current:
-				name := "play"
-				if current && s.st.Playing {
-					name = "pause"
-				}
-				// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Icon(icon(name)).Style(style.FontSize(16), style.TextColor(ink))
-			default:
-				// TODO(mygo 1.0): .TextColor(sub) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Text(count(i+1)).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.FontFeatures("tnum"))
+		// The play or pause glyph, where the pointer is or the track plays.
+		glyph := func() *ui.SVG {
+			if playing() {
+				return icon("pause")
 			}
+			return icon("play")
+		}
+		lead.Children(func() {
+			if o.art {
+				s.cover(key+"-cover-"+count(i), t.Artwork, art, false)
+				ui.Show(func() bool { return hov.Get() || current() }, func() {
+					ui.Box().Style(style.Position(style.Absolute), style.Top(0), style.Left(0), style.Width(art), style.Height(art), style.Background(k.scrim), style.Radius(k.scrimRadius()), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
+						ui.Icon(glyph).Style(style.FontSize(16), style.TextColor(k.text))
+					})
+				})
+				return
+			}
+			ui.Show(func() bool { return hov.Get() || current() }, func() {
+				ui.Icon(glyph).Style(style.FontSize(16), style.TextColor(ink))
+			}, func() {
+				ui.Text(count(i+1)).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.FontFeatures("tnum"))
+			})
 		})
 		// While the list is ordered by hand, its rows drag: on a phone the
 		// words take the tap, so that a swipe from them scrolls (#1257).
 		words := func() {
 			ui.Column().Style(style.Grow(2), style.Basis(0), style.MinWidth(0), style.Gap(2)).Children(func() {
 				ui.Row().Style(style.Gap(6), style.MinWidth(0)).Children(func() {
-					// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(t.Title).Style(style.FontSize(k.bodySize()), style.TextColor(ink), style.SingleLine(true), style.MinWidth(0))
-					s.explicitMark(t, sub)
+					s.explicitMarkLive(t, sub)
 				})
 				switch {
 				case missing:
-					// TODO(mygo 1.0): .TextColor(sub) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(locales.TracksFileNotFound()).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.SingleLine(true))
 				case playsAfter != "":
 					// The artists give way; the plays keep their width.
-					// TODO(mygo 1.0): .Gap(k.smallSize() / 4) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(style.MinWidth(0), style.Gap(k.smallSize()/4)).Children(func() {
-						s.artistLine(key+"-artists-"+count(i), t, sub)
-						// TODO(mygo 1.0): .TextColor(sub) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						s.artistLineLive(key+"-artists-"+count(i), t, sub)
 						ui.Text("·").Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.NoShrink(true))
-						// TODO(mygo 1.0): .TextColor(sub) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(playsAfter).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.FontFeatures("tnum"), style.SingleLine(true), style.NoShrink(true))
 					})
 				default:
-					s.artistLine(key+"-artists-"+count(i), t, sub)
+					s.artistLineLive(key+"-artists-"+count(i), t, sub)
 				}
 			})
 		}
 		if o.move == nil {
 			words()
-		} else if s.dragFace(key+"-face-"+count(i), t.Title, func(face ui.Element) {
-			// TODO(mygo 1.0): .Basis is an attribute now: put s.Basis(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
-			face.Grow(2).Basis(0)
-		}, words) && !swiped {
-			if s.picking(key) {
-				s.pickClick(key, i, t, tracks, 0)
-			} else {
-				play()
-			}
+		} else {
+			s.dragFace(key+"-face-"+count(i), t.Title, func(face ui.Element) {
+				face.Style(style.Grow(2), style.Basis(0))
+			}, func() {
+				if swiped() {
+					return
+				}
+				if s.picking(key) {
+					s.pickClick(key, i, t, tracks, 0)
+				} else {
+					play()
+				}
+			}, words)
 		}
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if where != "" && !s.phone.on {
 			// Where the track is kept, in a column of its own, as the
 			// album's.
-			// TODO(mygo 1.0): .TextColor(sub) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(where).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.SingleLine(true), style.Grow(1), style.Basis(0), style.MinWidth(0))
 		}
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if album {
 			ui.Row().Style(style.Grow(1), style.Basis(0), style.MinWidth(0)).Children(func() {
 				if t.Album == nil {
 					return
 				}
 				if t.Album.ID == "" {
-					// TODO(mygo 1.0): .TextColor(sub) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(t.Album.Name).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.SingleLine(true), style.MinWidth(0))
 					return
 				}
 				// A button keeps its width; the link gives way, as its name.
-				// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
 				link := s.buttonBase().Style(style.Shrink(1), style.MinWidth(0), style.Justify(style.Start), style.Cursor(style.CursorPointer)).Label(t.Album.Name)
 				link.OnClick(func() {
 					s.navigate(albumPath(t.Album.ID))
 				})
 				link.Children(func() {
-					// TODO(mygo 1.0): .TextColor(sub) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(t.Album.Name).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.SingleLine(true), style.MinWidth(0))
 				})
 			})
 		}
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if plays {
 			// Its column stays where none is said, to keep the others in
 			// line.
-			// TODO(mygo 1.0): .TextColor(sub) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(playsLabel(t)).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.FontFeatures("tnum"), style.Width(88), style.TextAlign(style.End), style.NoShrink(true))
 		}
-		s.sourceMark(t.Source, current)
-		s.downloadMarkWith(key+"-dl-"+count(i), t, current, offlineMarkOptions{reserve: o.markRoom})
+		ui.Dynamic(func() { s.sourceMark(t.Source, current()) })
+		ui.Dynamic(func() {
+			s.downloadMarkWith(key+"-dl-"+count(i), t, current(), offlineMarkOptions{reserve: o.markRoom})
+		})
 		// The thumb takes the heart's place on a disliked song. A phone
 		// keeps no room for a heart it doesn't show: a finger likes with a
 		// swipe (#912), and the title needs the room.
-		// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		switch {
 		case disliked:
 			s.dislikeButton(key+"-dislike-"+count(i), t, 16)
-		case hovered || s.a.IsLiked(t.ID):
-			s.likeButton(key+"-like-"+count(i), t, 16)
 		case !s.phone.on:
-			ui.Box().Style(style.Width(32), style.Height(32), style.NoShrink(true))
+			ui.Show(func() bool { s.viewVer.Get(); return hov.Get() || s.a.IsLiked(t.ID) }, func() {
+				s.likeButton(key+"-like-"+count(i), t, 16)
+			}, func() {
+				ui.Box().Style(style.Width(32), style.Height(32), style.NoShrink(true))
+			})
+		default:
+			ui.Show(func() bool { s.viewVer.Get(); return s.a.IsLiked(t.ID) }, func() {
+				s.likeButton(key+"-like-"+count(i), t, 16)
+			})
 		}
 		duration := ""
 		if t.DurationMs > 0 {
@@ -319,31 +339,38 @@ func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Tr
 		}
 		// Under the pointer, the queue's button takes the length's place
 		// (queuebutton.go).
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if s.queueButtonShows(key, hovered) {
+		ui.Show(func() bool { return s.queueButtonShows(key, hov.Get()) }, func() {
 			s.rowQueueButton(key+"-queue-"+count(i), t, 48, k.row)
-		} else {
-			// TODO(mygo 1.0): .TextColor(sub) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		}, func() {
 			ui.Text(duration).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.FontFeatures("tnum"), style.Width(48), style.TextAlign(style.End))
-		}
+		})
 		// The menu, without a right click: shown on the row the pointer is
 		// on, or while its focus shows a ring, as Tab's does, and kept in
 		// its place on the others. The focus a click leaves on it shows
 		// none, and it goes with the pointer.
 		// A finger has no pointer to show it: on a phone it always shows.
 		more := s.rowMenu(s.iconButton(key+"-more-"+count(i), "more", locales.TracksMoreFor(t.Title), false, 18), key+"-more-"+count(i), menu)
-		if !hovered && !more.FocusVisible() && !onPhone {
-			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-			more.Style(ui.LiveOpacity(0))
+		if !onPhone {
+			more.Style(style.Opacity(func() float32 {
+				if hov.Get() || more.FocusVisible() {
+					return 1
+				}
+				return 0
+			}))
 		}
 	})
 }
 
 // artistLinks writes artists, each a link to its page when it has one.
 func (s *shell) artistLinks(key string, artists []media.Ref, ink style.Color) {
+	s.artistLinksLive(key, artists, func() style.Color { return ink })
+}
+
+// artistLinksLive is artistLinks for ink that changes, as the playing
+// row's.
+func (s *shell) artistLinksLive(key string, artists []media.Ref, ink func() style.Color) {
 	k := &s.lk
 	// A text drops the space it ends with: the gap spaces the names.
-	// TODO(mygo 1.0): .Gap(k.smallSize() / 4) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Row().Style(style.MinWidth(0), style.Gap(k.smallSize()/4), style.Overflow(style.Clip)).Children(func() {
 		for j, a := range artists {
 			name := a.Name
@@ -354,20 +381,21 @@ func (s *shell) artistLinks(key string, artists []media.Ref, ink style.Color) {
 				ui.Text(name).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.SingleLine(true), style.NoShrink(true))
 				continue
 			}
-			// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
 			link := s.buttonBase().Style(style.NoShrink(true), style.Cursor(style.CursorPointer)).Label(a.Name)
 			link.OnClick(func() {
 				s.navigate(artistPath(a.ID))
 			})
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			hovered := link.Hovered()
 			link.Children(func() {
-				t := ui.Text(name).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.SingleLine(true))
-				if hovered {
-					// TODO(mygo 1.0): .Underline is an attribute now: put s.Underline(true) in the element's Style, given a signal or a function of the state
-					t.Underline()
-				}
+				ui.Text(name).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.SingleLine(true), s.hover(style.Underline(true)))
 			})
 		}
 	})
+}
+
+// slideOf is how far the row of the track t, keyed rowKey, is swiped aside,
+// as a function a binding follows. It takes what swipeTrack (rowswipe.go)
+// tells of it.
+func (s *shell) slideOf(row ui.Element, rowKey string, t media.Track) func() float32 {
+	x := s.swipeTrack(row, rowKey, t)
+	return func() float32 { return x }
 }

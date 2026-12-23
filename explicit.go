@@ -167,6 +167,11 @@ func (s *shell) shownGroup(g []media.Album) []media.Album {
 
 // explicitBadge is the "e" of an explicit track, in ink.
 func (s *shell) explicitBadge(ink style.Color) {
+	s.explicitBadgeLive(func() style.Color { return ink })
+}
+
+// explicitBadgeLive is explicitBadge in ink that changes.
+func (s *shell) explicitBadgeLive(ink func() style.Color) {
 	ui.Text(locales.ExplicitBadge()).Style(style.FontSize(s.lk.captionSize()), style.TextColor(ink), style.Padding(0, 4), style.BorderWidth(1), style.BorderColor(ink), style.Radius(2), style.NoShrink(true)).Label(locales.ExplicitTagLabel())
 }
 
@@ -189,21 +194,31 @@ func (s *shell) hiddenNote(t media.Track) string {
 // explicitMark marks the row of an explicit track, after its title: its
 // "e".
 func (s *shell) explicitMark(t media.Track, ink style.Color) {
+	s.explicitMarkLive(t, func() style.Color { return ink })
+}
+
+// explicitMarkLive is explicitMark in ink that changes.
+func (s *shell) explicitMarkLive(t media.Track, ink func() style.Color) {
 	if t.Explicit {
-		s.explicitBadge(ink)
+		s.explicitBadgeLive(ink)
 	}
 }
 
 // artistLine is the line under the title of a track's row, of key: its
 // artists, and while the settings hide it, a note that they do.
 func (s *shell) artistLine(key string, t media.Track, ink style.Color) {
+	s.artistLineLive(key, t, func() style.Color { return ink })
+}
+
+// artistLineLive is artistLine in ink that changes.
+func (s *shell) artistLineLive(key string, t media.Track, ink func() style.Color) {
 	if !s.hides(t) {
-		s.artistLinks(key, t.Artists, ink)
+		s.artistLinksLive(key, t.Artists, ink)
 		return
 	}
 	k := &s.lk
 	ui.Row().Style(style.MinWidth(0), style.Gap(k.smallSize()/4)).Children(func() {
-		s.artistLinks(key, t.Artists, ink)
+		s.artistLinksLive(key, t.Artists, ink)
 		ui.Text("·").Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.NoShrink(true))
 		ui.Text(s.hiddenNote(t)).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.SingleLine(true), style.NoShrink(true))
 	})

@@ -129,6 +129,8 @@ type miniFrame struct {
 	videoButton bool
 	// failed is whether the Error button shows.
 	failed bool
+	// loads counts what the window fetched as it landed (loadsChanged).
+	loads uint64
 }
 
 // miniFrameOf is the frame of a window the size given, as the settings, the
@@ -140,7 +142,9 @@ func (s *shell) miniFrameOf(size ui.Size) miniFrame {
 	m := &s.mini
 	w, h := size.Width, size.Height
 	part, room := s.miniHeights(h)
-	f := miniFrame{w: w, h: h, part: part, room: room, below: m.below, shown: m.shown}
+	// What the parts fetched lands, as the stream of a music video's
+	// picture: the parts are made again for it.
+	f := miniFrame{w: w, h: h, part: part, room: room, below: m.below, shown: m.shown, loads: s.loadsVer.Get()}
 	f.video = s.miniVideoNow()
 	if f.video {
 		f.room = 0

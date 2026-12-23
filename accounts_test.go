@@ -27,11 +27,18 @@ func TestRefreshKeepsAccounts(t *testing.T) {
 	if !tt.HasText("spotify") {
 		t.Fatalf("the library has no Spotify tab: %q", tt.Texts())
 	}
+	// The answer waits as the shell asks again, as it does while the app
+	// is slow: it comes with the next frame otherwise, which may be this.
+	s.pendingMu.Lock()
+	ctx := s.ctx
+	s.ctx = nil
+	s.pendingMu.Unlock()
 	s.refresh()
 	tt.Frame()
 	if !tt.HasText("spotify") {
 		t.Errorf("asking for the accounts again hides the Spotify tab: %q", tt.Texts())
 	}
+	s.setCtx(ctx)
 	// The answer replaces them: the test's app has no Spotify sign-in.
 	deadline := time.Now().Add(5 * time.Second)
 	for tt.HasText("spotify") {
@@ -184,11 +191,13 @@ func TestYouTubeAccountPicker(t *testing.T) {
 
 	// The channel used is gone: what remains is offered, even alone.
 	s.loads["channels"] = &loaded[[]app.YouTubeChannel]{done: true, value: channelsOf([]youtube.AccountChannel{{Name: "Ada", Email: "ada@example.com"}})}
+	drain(s)
 	tt.Frame()
 	if !tt.HasText("The account or channel MixMusic used is no longer one of this session: choose one.") || !tt.HasText("Channel") {
 		t.Errorf("a channel gone isn't told: %q", tt.Texts())
 	}
 	s.loads["channels"] = &loaded[[]app.YouTubeChannel]{done: true, value: channelsOf([]youtube.AccountChannel{{Name: "Ada", Current: true}})}
+	drain(s)
 	tt.Frame()
 	if tt.HasText("Channel") || tt.HasText("Account and channel") {
 		t.Errorf("a session of one channel offers a choice: %q", tt.Texts())

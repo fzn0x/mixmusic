@@ -40,6 +40,7 @@ func TestSpotifySPDCPasteUI(t *testing.T) {
 	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{
 		Spotify: app.SpotifyAccount{SignedIn: true, WebSession: true, Profile: &spotify.Profile{ID: "u1", Name: "Web User"}},
 	}}
+	drain(s)
 	tt.Frame()
 	for _, want := range []string{locales.AccountSettingsSpotifyMethodWeb(), locales.AccountSettingsSpotifyWebSignedInDesc()} {
 		if !tt.HasText(want) {
@@ -51,6 +52,7 @@ func TestSpotifySPDCPasteUI(t *testing.T) {
 	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{
 		Spotify: app.SpotifyAccount{SignedIn: true, WebSession: false, Profile: &spotify.Profile{ID: "u2", Name: "Dev User"}},
 	}}
+	drain(s)
 	tt.Frame()
 	for _, want := range []string{locales.AccountSettingsSpotifyMethodClientID(), locales.AccountSettingsSpotifyDesc()} {
 		if !tt.HasText(want) {

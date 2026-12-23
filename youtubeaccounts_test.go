@@ -74,6 +74,7 @@ func TestYouTubeSessionRows(t *testing.T) {
 	st.YouTube.Sessions = append(st.YouTube.Sessions, app.YouTubeSession{ID: "c", Name: "Cy", Current: true})
 	st.YouTube.Sessions[0].Current = false
 	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: st}
+	drain(s)
 	tt.Frame()
 	if tt.HasText("Add a Google account") || s.youtubeAdd.on {
 		t.Error("the ways to sign in stay once signed in with another account")
@@ -122,6 +123,7 @@ func TestYouTubeAccountMenu(t *testing.T) {
 
 	// Signed out, neither shows.
 	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true}
+	drain(s)
 	tt.Frame()
 	tt.Frame()
 	if _, ok := tt.Find("Switch YouTube Music account"); ok || tt.HasText("Ada Records") {

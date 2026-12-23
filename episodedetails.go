@@ -58,7 +58,6 @@ func (s *shell) episodeDetails(t media.Track, large bool) {
 	k := &s.lk
 	where := pick(large, "page", "panel")
 	key, l := s.episodeDetailsOf(t)
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if !l.done || l.err != nil {
 		s.episodeFacts(t, media.EpisodeDetails{})
 		if !l.done {
@@ -68,8 +67,7 @@ func (s *shell) episodeDetails(t media.Track, large bool) {
 		s.emptyIn(errorText(l.err))
 		// An episode without details stays so; a failure may pass.
 		if !errors.Is(l.err, app.ErrNoEpisodeDetails) {
-			// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-			ui.Row().Padding(0, 24, 8).Children(func() {
+			ui.Row().Style(style.Padding(0, 24, 8)).Children(func() {
 				s.button("details-retry-"+where, locales.EpisodeTryAgain(), false).OnClick(func() {
 					s.forget(key)
 				})
@@ -79,23 +77,27 @@ func (s *shell) episodeDetails(t media.Track, large bool) {
 	}
 	d := l.value
 	limit := s.seekLimit(t, d)
-	playing := -1
-	if at := chapterAt(d.Chapters, s.st.Position+lyricsLead(s.st.Speed), limit); at >= 0 {
-		playing = d.Chapters[at].Line
-	}
+	// The chapter that plays, which follows the position.
+	playing := ui.NewMemo(func() int {
+		if at := chapterAt(d.Chapters, s.pos.Get()+lyricsLead(s.play.Get().Speed), limit); at >= 0 {
+			return d.Chapters[at].Line
+		}
+		return -1
+	})
 	lines := d.Description
 	// The transcript, from the episode's captions, follows the description.
 	tr, desc := s.transcriptOf(t), max(len(lines), 1)
+	said := s.transcriptSaid(tr)
+	rows := make([]int, 1+desc+transcriptRows(tr))
+	for i := range rows {
+		rows[i] = i
+	}
 	box := ui.Column().Key("details-"+where+"-"+t.ID).Style(style.Grow(1), style.MinHeight(0))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
-	list := ui.Local(box, "list", func() ui.ListState { return ui.ListState{} })
 	box.Children(func() {
-		ui.List(list, 1+desc+transcriptRows(tr), func(i int) {
-			// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		ui.List(rows, func(i int) int { return i }, func(i int, _ ui.ListRow) {
 			switch {
 			case i > desc:
-				s.transcriptRow(i-1-desc, tr, limit)
+				s.transcriptRow(i-1-desc, tr, limit, said)
 			case i == 0:
 				s.episodeFacts(t, d)
 			case len(lines) == 0:
@@ -103,9 +105,11 @@ func (s *shell) episodeDetails(t media.Track, large bool) {
 			case blankLine(lines[i-1]):
 				ui.Box().Style(style.Height(8))
 			default:
-				ink := k.text
-				if i-1 == playing {
-					ink = k.accent
+				ink := func() style.Color {
+					if playing.Get() == i-1 {
+						return k.accent
+					}
+					return k.text
 				}
 				s.descriptionLine(lines[i-1], ink, limit)
 			}
@@ -144,15 +148,15 @@ func (s *shell) episodeFacts(t media.Track, d media.EpisodeDetails) {
 	if length > 0 {
 		facts = append(facts, longDuration(ms(length)))
 	}
-	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
 	ui.RichText(func() {
 		sep := ""
 		if show.Name != "" {
-			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			if show.ID == "" {
 				ui.Text(show.Name)
-			} else if s.linkOf(show.Name, "").Clicked() {
-				s.navigate(podcastPath(show.ID))
+			} else {
+				s.linkOf(show.Name, "").OnClick(func() {
+					s.navigate(podcastPath(show.ID))
+				})
 			}
 			sep = " · "
 		}
@@ -160,17 +164,16 @@ func (s *shell) episodeFacts(t media.Track, d media.EpisodeDetails) {
 			ui.Text(sep + f)
 			sep = " · "
 		}
-	}).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted)).Padding(4, 24, 12)
+	}).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Padding(4, 24, 12))
 }
 
 // descriptionLine is a line of a description: its links to web pages open
 // them in the browser, and its times within limit play the episode from
 // there, once it plays; the rest is plain text.
-func (s *shell) descriptionLine(line []media.TextRun, ink style.Color, limit time.Duration) {
+func (s *shell) descriptionLine(line []media.TextRun, ink func() style.Color, limit time.Duration) {
 	k := &s.lk
 	ui.RichText(func() {
 		for _, r := range line {
-			// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			switch {
 			case strings.HasPrefix(r.Link, "https://") || strings.HasPrefix(r.Link, "http://"):
 				s.linkOf(r.Text, "").Tooltip(r.Link).OnClick(func() {
@@ -181,10 +184,11 @@ func (s *shell) descriptionLine(line []media.TextRun, ink style.Color, limit tim
 			case r.Seek && ms(r.AtMs) < limit:
 				// An episode that loads isn't moved, as the lyrics don't move a
 				// song that loads.
-				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if s.linkOf(r.Text, "").Label(locales.EpisodePlayFrom(r.Text)).Clicked() && !s.st.Loading {
-					s.p.Seek(ms(r.AtMs))
-				}
+				s.linkOf(r.Text, "").Label(locales.EpisodePlayFrom(r.Text)).OnClick(func() {
+					if !s.st.Loading {
+						s.p.Seek(ms(r.AtMs))
+					}
+				})
 			default:
 				ui.Text(r.Text)
 			}
@@ -235,39 +239,42 @@ func (n *notch) chapters(t media.Track) {
 	note := func(text string) {
 		ui.Text(text).Style(style.FontSize(12), style.TextColor(notchMuted), style.MaxLines(3))
 	}
-	key, l := s.episodeDetailsOf(t)
-	// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	switch {
-	case !l.done:
-		note(locales.EpisodeLooking())
-		return
-	case l.err != nil:
-		note(errorText(l.err))
-		if !errors.Is(l.err, app.ErrNoEpisodeDetails) {
-			// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-			again := s.buttonBase().Style(style.Padding(4, 10), style.Radius(12), style.BorderWidth(1), style.BorderColor(notchMuted), style.AlignSelf(style.Start), style.Cursor(style.CursorPointer)).Label(locales.EpisodeTryAgain())
-			n.buttonLook(again, false, false)
-			again.Children(func() { ui.Text(locales.EpisodeTryAgain()).Style(style.FontSize(12), style.TextColor(notchWhite)) })
-			again.OnClick(func() {
-				s.forget(key)
-			})
+	// The details load, or fail, as the lyrics do; the chapter shown follows
+	// the position.
+	ui.Dynamic(func() {
+		key, l := s.episodeDetailsOf(t)
+		switch {
+		case !l.done:
+			note(locales.EpisodeLooking())
+			return
+		case l.err != nil:
+			note(errorText(l.err))
+			if !errors.Is(l.err, app.ErrNoEpisodeDetails) {
+				again := s.buttonBase().Key("notch-details-retry").Style(style.Padding(4, 10), style.Radius(12), style.BorderWidth(1), style.BorderColor(notchMuted), style.AlignSelf(style.Start), style.Cursor(style.CursorPointer)).Label(locales.EpisodeTryAgain())
+				n.buttonLook(again, false, false)
+				again.Children(func() { ui.Text(locales.EpisodeTryAgain()).Style(style.FontSize(12), style.TextColor(notchWhite)) })
+				again.OnClick(func() {
+					s.forget(key)
+				})
+			}
+			return
 		}
-		return
-	}
-	chapters, limit := l.value.Chapters, s.seekLimit(t, l.value)
-	in := chapterAt(chapters, max(limit, 0), limit) + 1
-	if in == 0 {
-		note(locales.EpisodeNoChapters())
-		return
-	}
-	at := max(chapterAt(chapters[:in], s.st.Position+lyricsLead(s.st.Speed), limit), 0)
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if at > 0 {
-		ui.Text(chapters[at-1].Title).Style(style.FontSize(12), style.TextColor(notchMuted), style.SingleLine(true), style.MinWidth(0))
-	}
-	ui.Text(chapters[at].Title).Style(style.FontSize(15), style.FontWeight(600), style.TextColor(notchWhite), style.MaxLines(2), style.MinWidth(0))
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if at+1 < in {
-		ui.Text(chapters[at+1].Title).Style(style.FontSize(12), style.TextColor(notchMuted), style.SingleLine(true), style.MinWidth(0))
-	}
+		chapters, limit := l.value.Chapters, s.seekLimit(t, l.value)
+		in := chapterAt(chapters, max(limit, 0), limit) + 1
+		if in == 0 {
+			note(locales.EpisodeNoChapters())
+			return
+		}
+		ui.DynamicOn(func() int {
+			return max(chapterAt(chapters[:in], s.pos.Get()+lyricsLead(s.play.Get().Speed), limit), 0)
+		}, func(at int) {
+			if at > 0 {
+				ui.Text(chapters[at-1].Title).Style(style.FontSize(12), style.TextColor(notchMuted), style.SingleLine(true), style.MinWidth(0))
+			}
+			ui.Text(chapters[at].Title).Style(style.FontSize(15), style.FontWeight(600), style.TextColor(notchWhite), style.MaxLines(2), style.MinWidth(0))
+			if at+1 < in {
+				ui.Text(chapters[at+1].Title).Style(style.FontSize(12), style.TextColor(notchMuted), style.SingleLine(true), style.MinWidth(0))
+			}
+		})
+	})
 }

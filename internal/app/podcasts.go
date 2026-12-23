@@ -112,7 +112,7 @@ func (c *Catalog) MoreEpisodes(ctx context.Context, show media.Ref, more string)
 // settings play Spotify: from Spotify, not from YouTube Music, which a
 // Spotify that's off plays from too.
 func (c *Catalog) SpotifyEpisodesPlay() bool {
-	return c.a.settings.Get().SpotifyPlays() != settings.SpotifyPlaybackMatch
+	return c.a.spotifyPlays(c.a.settings.Get()) != settings.SpotifyPlaybackMatch
 }
 
 // Podcasts returns the podcasts the user follows in MixMusic, the last

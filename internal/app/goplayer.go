@@ -272,7 +272,7 @@ func (s playerServices) KickOnline()                          { s.a.online.Kick(
 // (roomfollow.go), with what exclusive mode sets aside set aside: the
 // player then plays no crossfade, no speed and no sound mood.
 func (s playerServices) Settings() settings.Settings {
-	return s.a.roomSettings(s.a.settings.Get().Clean()).SetAside()
+	return s.a.roomSettings(s.a.playSettings(s.a.settings.Get().Clean())).SetAside()
 }
 
 func (s playerServices) SaveVolume(v float64) {

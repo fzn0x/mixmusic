@@ -146,6 +146,7 @@ func (a *App) spotifySignInSPDC(ctx context.Context, spDC, spKey, spT string) (A
 	// A phone keeps no other copy, whichever way it signed in, as from a
 	// computer after its window's sign-in failed on the network.
 	forgetPhoneSpotifyWindow()
+	a.forgetWebSessionTold()
 	if a.settings != nil && a.webSessionHidesSpotify(a.settings.Get().SpotifyPlays()) {
 		a.tellWebSessionPlays()
 	}

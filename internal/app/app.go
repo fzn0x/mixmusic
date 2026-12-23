@@ -727,12 +727,14 @@ func (a *App) apply(s settings.Settings) {
 	if p := a.goPlayer.Load(); p != nil {
 		// A guest of a room plays as its host does (roomfollow.go), with
 		// what exclusive mode sets aside set aside (exclusive.go).
-		p.SettingsChanged(a.roomSettings(s).SetAside())
+		// A web session plays Spotify tracks from YouTube Music where they
+		// would play in MixMusic (spotifywebsession.go).
+		p.SettingsChanged(a.roomSettings(a.playSettings(s)).SetAside())
 		a.applyEngine(s)
 	}
 	// Spotify's player in MixMusic, and its DRM, go once Spotify plays
 	// otherwise, or is off.
-	if s.SpotifyPlays() != settings.SpotifyPlaybackHere {
+	if a.spotifyPlays(s) != settings.SpotifyPlaybackHere {
 		a.here.close()
 	}
 	a.followColorFile(s)

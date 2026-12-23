@@ -1,6 +1,12 @@
 package app
 
 import (
+	"errors"
+	"io/fs"
+	"log"
+	"os"
+	"path/filepath"
+
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
@@ -9,31 +15,106 @@ import (
 // Signed in to Spotify with a web session (sp_dc), MixMusic has no
 // permission to stream Spotify's audio, so the Spotify tracks the user
 // chose to play in MixMusic play from their recording on YouTube Music
-// instead (#948). The player tells so once a run, with how to play them
-// from Spotify: a sign-in with a Client ID (#1513).
+// instead (#948). The choice stays as the user set it, for a sign-in with
+// a Client ID later; what plays follows the session: the player, the
+// podcasts and the track's details take the choice that applies
+// (playSettings). The player tells why, once a web session, with how to
+// play them from Spotify (#1513).
 
-// webSessionHidesSpotify reports whether Spotify tracks play from YouTube
-// Music only because MixMusic is signed in with a web session: mode, as
-// the settings play Spotify tracks, plays them in MixMusic, which this
-// system does, and the session can't stream.
-func (a *App) webSessionHidesSpotify(mode settings.SpotifyPlayback) bool {
-	return mode == settings.SpotifyPlaybackHere && spotifyPlaysHere && a.webSessionCantStream()
-}
+// webSessionToldName is the file in the data folder that says the player
+// told so for the web session signed in now.
+const webSessionToldName = "spotify-web-session-told"
 
 // webSessionCantStream reports whether MixMusic is signed in to Spotify
 // with a web session that has no permission to stream.
 func (a *App) webSessionCantStream() bool {
-	return a.spotify.IsWebSession() && !a.spotify.Granted("streaming")
+	return a.spotify != nil && a.spotify.IsWebSession() && !a.spotify.Granted("streaming")
 }
 
-// tellWebSessionPlays has the player tell, once a run, that Spotify tracks
-// play from YouTube Music while signed in with a web session, and how to
-// play them from Spotify. Before the player is there, it waits for the
-// next time.
-func (a *App) tellWebSessionPlays() {
-	p := a.goPlayer.Load()
-	if p == nil || a.webSessionTold.Swap(true) {
+// spotifyPlays is how Spotify tracks play with the settings s: as
+// s.SpotifyPlays chooses, but from YouTube Music where they would play in
+// MixMusic while the web session signed in can't stream.
+func (a *App) spotifyPlays(s settings.Settings) settings.SpotifyPlayback {
+	mode := s.SpotifyPlays()
+	if mode == settings.SpotifyPlaybackHere && a.webSessionCantStream() {
+		return settings.SpotifyPlaybackMatch
+	}
+	return mode
+}
+
+// playSettings is s with the choice of how Spotify tracks play that
+// applies, spotifyPlays, for what follows what plays: never saved.
+func (a *App) playSettings(s settings.Settings) settings.Settings {
+	if mode := a.spotifyPlays(s); mode != s.SpotifyPlays() {
+		s.SpotifyPlayback = mode
+	}
+	return s
+}
+
+// followSpotifySession has the player follow a sign-in to Spotify or out
+// of it, which can change how Spotify tracks play: a web session's play
+// from YouTube Music.
+func (a *App) followSpotifySession() {
+	if a.settings == nil {
 		return
 	}
-	p.Tell(player.Notice{Message: locales.PlaybackSpotifyWebSessionHint()})
+	if p := a.goPlayer.Load(); p != nil {
+		p.SettingsChanged(a.roomSettings(a.playSettings(a.settings.Get())).SetAside())
+	}
+}
+
+// webSessionHidesSpotify reports whether Spotify tracks play from YouTube
+// Music only because MixMusic is signed in with a web session: mode, as
+// the settings play them, plays them in MixMusic, which this system does,
+// and the session can't stream.
+func (a *App) webSessionHidesSpotify(mode settings.SpotifyPlayback) bool {
+	return mode == settings.SpotifyPlaybackHere && spotifyPlaysHere && a.webSessionCantStream()
+}
+
+// tellWebSessionPlays has the player tell that Spotify tracks play from
+// YouTube Music while signed in with a web session, and how to play them
+// from Spotify, once a web session: a file in the data folder keeps that
+// it did across runs, until the next sign-in or sign-out. Before the
+// player is there, it waits for the next time.
+func (a *App) tellWebSessionPlays() {
+	p := a.goPlayer.Load()
+	if p == nil || a.webSessionTold.Load() {
+		return
+	}
+	path := a.webSessionToldPath()
+	if path != "" {
+		if _, err := os.Stat(path); err == nil {
+			a.webSessionTold.Store(true)
+			return
+		}
+	}
+	if a.webSessionTold.Swap(true) {
+		return
+	}
+	p.Tell(player.Notice{Message: locales.PlaybackSpotifyWebSessionHint(), Settings: true})
+	if path != "" {
+		if err := os.WriteFile(path, nil, 0o600); err != nil {
+			log.Printf("mixmusic: keeping that the web session was told: %v", err)
+		}
+	}
+}
+
+// forgetWebSessionTold lets the player tell again, as MixMusic signs in to
+// Spotify or out of it.
+func (a *App) forgetWebSessionTold() {
+	a.webSessionTold.Store(false)
+	if path := a.webSessionToldPath(); path != "" {
+		if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			log.Printf("mixmusic: forgetting that the web session was told: %v", err)
+		}
+	}
+}
+
+// webSessionToldPath is the path of webSessionToldName, or "" without a
+// data folder.
+func (a *App) webSessionToldPath() string {
+	if a.opts.DataDir == "" {
+		return ""
+	}
+	return filepath.Join(a.opts.DataDir, webSessionToldName)
 }

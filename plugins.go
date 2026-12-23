@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/egoist/mygo/ui"
+
 	"github.com/fzn0x/mixmusic/internal/addons"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -16,16 +18,15 @@ func init() { addSettings("plugins", 10, (*shell).pluginSettings) }
 // removes. The web interface runs them, for now.
 func (s *shell) pluginSettings() {
 	s.groupWith(locales.PluginSettingsGroup(), func() {
-		if s.link("get-plugins", locales.PluginSettingsGetPlugins()) {
-			s.navigate("/marketplace/plugins")
+		s.link("get-plugins", locales.PluginSettingsGetPlugins(), func() { s.navigate("/marketplace/plugins") })
+		if opensFolders() {
+			s.link("plugins-folder", locales.PluginSettingsOpenFolder(), func() { s.openFolder(addons.KindPlugin) })
 		}
-		if opensFolders() && s.link("plugins-folder", locales.PluginSettingsOpenFolder()) {
-			s.openFolder(addons.KindPlugin)
-		}
-		if s.link("reload-plugins", locales.PluginSettingsReload()) {
+		s.link("reload-plugins", locales.PluginSettingsReload(), func() {
 			s.plugins.Retry()
 			s.inv = s.svc.Addons.Reload()
-		}
+			s.touch()
+		})
 	}, func() {
 		if len(s.inv.Plugins) == 0 {
 			s.hint(locales.PluginSettingsNone())
@@ -36,16 +37,19 @@ func (s *shell) pluginSettings() {
 				desc = locales.PluginSettingsFailed(desc, f)
 			}
 			s.row(p.Name+" "+p.Version, desc, func() {
-				on := slices.Contains(s.set.EnabledPlugins, p.ID)
-				// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-				if s.switchOf(&on).Label(locales.PluginSettingsEnable(p.Name)).Changed() {
-					s.enablePlugin(p, on)
-				}
-				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if !p.Builtin && s.iconButton("remove-plugin-"+p.ID, "trash", locales.PluginSettingsRemoveLabel(p.Name), false, 16).Clicked() {
-					s.ask(locales.PluginSettingsRemoveTitle(p.Name), locales.PluginSettingsRemoveBody(), locales.PluginSettingsRemove(), func() {
-						s.uninstall(addons.KindPlugin, addons.Entry{ID: p.ID, Name: p.Name})
+				on := ui.NewSignal(slices.Contains(s.set.EnabledPlugins, p.ID))
+				s.switchOf(on, locales.PluginSettingsEnable(p.Name)).OnChange(func() { s.enablePlugin(p, on.Peek()) })
+				// A question the user turned down leaves the plugin as it was.
+				ui.Watch(s.asking.Get, func(q, _ *question) {
+					if q == nil {
+						on.Set(slices.Contains(s.set.EnabledPlugins, p.ID))
+					}
+				})
+				if !p.Builtin {
+					s.iconButton("remove-plugin-"+p.ID, "trash", locales.PluginSettingsRemoveLabel(p.Name), false, 16).OnClick(func() {
+						s.ask(locales.PluginSettingsRemoveTitle(p.Name), locales.PluginSettingsRemoveBody(), locales.PluginSettingsRemove(), func() {
+							s.uninstall(addons.KindPlugin, addons.Entry{ID: p.ID, Name: p.Name})
+						})
 					})
 				}
 			})
@@ -89,11 +93,12 @@ func (s *shell) pluginPorts() {
 				text = locales.PluginPortRefused(strconv.Itoa(port))
 			}
 			s.row(p.Name, text, func() {
-				// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 				s.iconButton("forget-port-"+p.ID+"-"+strconv.Itoa(port), "close",
 					locales.PluginPortForgetLabel(p.Name, strconv.Itoa(port)), false, 16).OnClick(func() {
 					if err := s.svc.Addons.ForgetPluginPort(p.ID, port); err != nil {
-						s.notes = append(s.notes, noticeOf(err))
+						s.tell(noticeOf(err))
+					} else {
+						s.touch()
 					}
 				})
 			})

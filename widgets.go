@@ -204,7 +204,9 @@ func (s *shell) pointerKeys(e ui.Element) ui.Element {
 // (pointerKeys).
 func (s *shell) buttonBase() ui.Element { return s.pointerKeys(ui.ButtonBase()) }
 func (s *shell) switchOf(on *ui.Signal[bool], label string) ui.Element {
-	return s.pointerKeys(ui.Switch(on, label))
+	// MyGo's draws the label it is given beside it, which the app's rows
+	// show already: this one only names it.
+	return s.pointerKeys(ui.Switch(on, "")).Label(label)
 }
 func (s *shell) selectOf(chosen *ui.Signal[string], options []string) ui.Element {
 	return s.pointerKeys(ui.Select(chosen, options))

@@ -498,7 +498,6 @@ func (s *shell) fillTags(path string, song recognize.Song) {
 				s.tell(noticeOf(err))
 				return
 			}
-			s.tagDialogs.seq++
 			was := formOf(ft.Tags)
 			form := was
 			form.title, form.artists = keep(song.Title, form.title), keep(song.Artist, form.artists)
@@ -508,8 +507,7 @@ func (s *shell) fillTags(path string, song recognize.Song) {
 			}
 			s.identifyOpen().Set(false)
 			s.identifyCard().Set("")
-			s.tagDialogs.edit = tagEditor{open: true, ids: []string{t.ID}, name: t.Title, form: form, was: was,
-				cover: ft.Tags.Cover, coverURL: ft.CoverURL, seq: s.tagDialogs.seq}
+			s.openTags(&tagEditor{ids: []string{t.ID}, name: t.Title, was: was}, form, ft.Tags.Cover, ft.CoverURL)
 		})
 	}()
 }

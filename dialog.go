@@ -16,18 +16,21 @@ const dialogMargin = 24
 // width is its panel's, or 0 for as wide as what it holds. An alert, as a
 // question asked before an action, is one to assistive technology too,
 // which reads message after the title; a click outside it does nothing.
+// busy, if set, tells while the dialog does what it was asked: a click
+// outside it does nothing then either.
 type dialogOptions struct {
 	key, title string
 	width      float32
 	alert      bool
 	message    string
+	busy       func() bool
 }
 
 // dialogFrame shows a dialog's panel over the dimmed window while open is
 // true, fn building what it holds as it opens. The panel is never wider or
 // taller than the window less dialogMargin at each edge, and cuts what it
 // holds there. Escape closes it, setting open to false, and so does a
-// click outside it, but for an alert's.
+// click outside it, but for an alert's and a busy dialog's.
 func (s *shell) dialogFrame(open *ui.Signal[bool], o dialogOptions, fn func(panel ui.Element)) {
 	c := ui.Current()
 	k := &s.lk
@@ -44,17 +47,17 @@ func (s *shell) dialogFrame(open *ui.Signal[bool], o dialogOptions, fn func(pane
 			in := safe.Get()
 			return style.Pad(in.Top, in.Right, in.Bottom, in.Left)
 		}))
-		if o.alert {
-			// DialogBase closes it for a press outside, which an alert
-			// doesn't heed: it stays open, as the app refuses the close.
-			// Escape closes it.
-			outside := false
-			panel.OnPressOutside(func() { outside = true })
-			ui.Watch(open.Get, func(on, was bool) {
-				if !on && was && outside {
-					open.Set(true)
-				}
-				outside = false
+		if o.alert || o.busy != nil {
+			// DialogBase closes it for a press outside before the app can
+			// tell that from Escape: what lies under the panel takes the
+			// press instead, and leaves the focus where it is.
+			panel.Style(style.ZIndex(1))
+			back.Children(func() {
+				ui.Box().Style(style.Position(style.Absolute), style.Top(0), style.Right(0), style.Bottom(0), style.Left(0)).KeepFocus().OnPointer(func(ev ui.PointerEvent) {
+					if ev.Kind == ui.PointerPress && !o.alert && !ui.Untrack(o.busy) {
+						open.Set(false)
+					}
+				})
 			})
 		}
 		if o.width > 0 {

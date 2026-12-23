@@ -141,7 +141,7 @@ func (s *shell) copyPlaylist(q app.PlaylistQuery) {
 					s.tell(player.Notice{Message: locales.PlaylistCopyFailed(title, errorText(err)), Error: true})
 					return
 				}
-				s.imports = importView{watching: s.imports.watching}
+				s.resetImport()
 				s.openImport()
 			})
 		}()

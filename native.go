@@ -409,8 +409,6 @@ type shell struct {
 	// details is the dialog that renames and describes a playlist of the
 	// user's on a service (playlistdetails.go).
 	details detailsEdit
-	// covering changes the cover of a mix (mixcover.go).
-	covering mixCovering
 	// mixSync is what the window holds of the mixes kept in step with
 	// YouTube Music (mixsync.go).
 	mixSync mixSyncView
@@ -419,8 +417,6 @@ type shell struct {
 	headphones headphonesPicker
 	// lyricPick is the lines of lyrics being chosen to share (lyricsshare.go).
 	lyricPick lyricsPick
-	// shareVideo is the panel of a video of the lines chosen (sharevideo.go).
-	shareVideo shareVideo
 	// ffmpegGet is a download of ffmpeg (sharevideo.go).
 	ffmpegGet ffmpegGet
 	// spotifyLiked are the liked songs on Spotify the library shows: the
@@ -482,15 +478,9 @@ type shell struct {
 	picks trackPicks
 	// queuePicks are the entries selected in Up next (queueselect.go).
 	queuePicks queuePicks
-	// choosing is the dialog of Choose playlists…, which saves tracks to
-	// several (savechoose.go).
-	choosing *playlistChoice
 	// exports is whether the tracks selected have any to export
 	// (export.go).
 	exports exportMemo
-	// imports is what the page that imports playlists keeps
-	// (playlistimport.go).
-	imports importView
 	// copying is the ID of the playlist someone else made that plugins
 	// read, to copy into a mix, "" while none is (hiddentracks.go).
 	copying string
@@ -526,14 +516,6 @@ type shell struct {
 	licenseOpen int
 	// trackInfo is the dialog of a track's Track info (trackinfo.go).
 	trackInfo trackInfoView
-	// tagDialogs edit the tags of the music on this computer
-	// (localtags.go).
-	tagDialogs tagDialogs
-	// copies is the dialog of a song's copies (copies.go).
-	copies copiesView
-	// ownFile is the dialog of the file chosen for a track of a service
-	// (ownfile.go).
-	ownFile ownFileView
 	// installing is set while yt-dlp installs, which installDone of
 	// installTotal bytes came of.
 	installing                bool

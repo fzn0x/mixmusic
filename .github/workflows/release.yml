@@ -45,13 +45,20 @@ jobs:
   check:
     name: Check the version
     runs-on: ubuntu-latest
+    # What desktop-apps.yml builds, as a job that calls a workflow reads no
+    # `env`.
+    outputs:
+      ref: ${{ env.REF }}
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ env.REF }}
       - name: The tag matches package.json and CHANGELOG.md
+        id: version
         run: |
           version="$(jq -r .version package.json)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
           if [ "v$version" != "$TAG" ]; then
             echo "The tag is $TAG but package.json says $version" >&2
             exit 1
@@ -104,305 +111,19 @@ jobs:
       - name: The messages each language lacks
         run: go run ./tools/translations
 
+  # The apps for Windows, macOS and Linux, in desktop-apps.yml, which the
+  # betas and the nightly build with too. Only the release hands it the key
+  # that signs the update files.
   build:
     needs: check
-    name: ${{ matrix.name }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          # The disk image needs macOS. Ubuntu cross-compiles the others.
-          - { name: macOS, os: macos-latest, platform: "darwin/universal", files: 1 }
-          # Two installers and two portable zips.
-          - { name: Windows, os: ubuntu-latest, platform: "windows/amd64,windows/arm64", files: 4 }
-          # For each of two architectures a .deb, an .rpm, an AppImage and an
-          # archive, and install.sh.
-          - { name: Linux, os: ubuntu-latest, platform: "linux/amd64,linux/arm64", files: 9 }
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ env.REF }}
-      # The tools of flake.nix's shell, at the versions of flake.lock.
-      # From main rather than the checkout: a tag rebuilt from before the
-      # action came has none of its own.
-      - uses: fzn0x/mixmusic/.github/actions/install-nix@main
-        with:
-          github_access_token: ${{ secrets.GITHUB_TOKEN }}
-      # The shell's tools, fetched once, again if a download breaks off. A
-      # tag rebuilt from before the script fetches them once.
-      - name: The Nix shell
-        run: |
-          if [ -f .github/scripts/nix-retry.sh ]; then
-            bash .github/scripts/nix-retry.sh nix develop --command true
-          else
-            nix develop --command true
-          fi
-      # Bun's and Go's packages, again if a download breaks off. A tag
-      # rebuilt from before the script installs them once.
-      - name: Bun's and Go's packages
-        run: |
-          if [ -f .github/scripts/retry.sh ]; then
-            nix develop --command bash .github/scripts/retry.sh 45 bun install --frozen-lockfile
-            nix develop --command bash .github/scripts/retry.sh 45 go mod download
-          else
-            nix develop --command bun install --frozen-lockfile
-          fi
-      # The certificate that signs the app, in a keychain of its own, which
-      # mygo build signs with (mygo.config.ts): a Developer ID, with the App
-      # Store Connect key that notarizes, or a certificate of our own,
-      # self-signed, alone. Either signs every release alike, so that the
-      # Keychain, which asks again of an app signed otherwise, lets each
-      # update read what the one before kept, as the Spotify sign-in, and
-      # macOS's privacy settings hold. Ad hoc, each build is another app to
-      # them. Without the secrets the app is signed ad hoc, as before; with
-      # the notary key or the certificate only in part, the build stops.
-      - name: The signing certificate and the notary key
-        if: matrix.name == 'macOS'
-        env:
-          MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
-          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
-          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
-          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
-          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
-        run: |
-          have=""
-          for name in MACOS_CERTIFICATE MACOS_CERTIFICATE_PASSWORD APPLE_API_KEY APPLE_API_KEY_ID APPLE_API_ISSUER; do
-            [ -z "${!name}" ] || have="$have $name"
-          done
-          case "$have" in
-          "")
-            echo "::notice::No macOS signing secrets: the macOS app is signed ad hoc, and not notarized"
-            exit 0
-            ;;
-          " MACOS_CERTIFICATE MACOS_CERTIFICATE_PASSWORD")
-            notarize=false
-            ;;
-          " MACOS_CERTIFICATE MACOS_CERTIFICATE_PASSWORD APPLE_API_KEY APPLE_API_KEY_ID APPLE_API_ISSUER")
-            notarize=true
-            ;;
-          *)
-            echo "::error::The macOS secrets are MACOS_CERTIFICATE and MACOS_CERTIFICATE_PASSWORD, which sign, and APPLE_API_KEY, APPLE_API_KEY_ID and APPLE_API_ISSUER with them, which notarize: there are only$have"
-            exit 1
-            ;;
-          esac
-          umask 077
-          keychain="$RUNNER_TEMP/signing.keychain-db"
-          password="$(openssl rand -base64 24)"
-          echo "::add-mask::$password"
-          security create-keychain -p "$password" "$keychain"
-          security set-keychain-settings -lut 21600 "$keychain"
-          security unlock-keychain -p "$password" "$keychain"
-          p12="$RUNNER_TEMP/signing.p12"
-          echo "$MACOS_CERTIFICATE" | base64 --decode > "$p12"
-          security import "$p12" -k "$keychain" -P "$MACOS_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
-          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
-          security list-keychains -d user -s "$keychain" login.keychain
-          if [ "$notarize" = true ]; then
-            identity="$(security find-identity -v -p codesigning "$keychain" | awk '/"Developer ID Application: /{ print $2; exit }')"
-            what="Developer ID Application"
-          else
-            # codesign takes only an identity the Mac trusts, which Apple's
-            # are, and one of our own once the runner trusts it: a user's
-            # Mac needs not, as it checks the app against the certificate
-            # it was signed with, by its hash, rather than Apple's.
-            identity="$(security find-identity -v -p codesigning "$keychain" | awk '/"/{ print $2; exit }')"
-            if [ -z "$identity" ]; then
-              cert="$RUNNER_TEMP/signing.pem"
-              security find-certificate -a -p "$keychain" > "$cert"
-              # A trust of the user's own asks in a window: the system's
-              # doesn't, with sudo. Without an answer in a minute, none.
-              perl -e 'alarm 60; exec @ARGV' sudo security add-trusted-cert -d -r trustRoot -p codeSign \
-                -k /Library/Keychains/System.keychain "$cert"
-              identity="$(security find-identity -v -p codesigning "$keychain" | awk '/"/{ print $2; exit }')"
-            fi
-            what="code signing"
-          fi
-          rm "$p12"
-          # codesign signs with the identity's SHA-1, which names no other.
-          if [ -z "$identity" ]; then
-            echo "::error::MACOS_CERTIFICATE holds no $what identity this Mac takes"
-            security find-identity -p codesigning "$keychain"
-            exit 1
-          fi
-          security find-identity -v -p codesigning "$keychain" | grep "$identity"
-          if [ "$notarize" = true ]; then
-            # The profile that mygo build notarizes with, checked with Apple.
-            printf '%s\n' "$APPLE_API_KEY" > "$RUNNER_TEMP/notary-key.p8"
-            xcrun notarytool store-credentials mixmusic-notary --keychain "$keychain" \
-              --key "$RUNNER_TEMP/notary-key.p8" --key-id "$APPLE_API_KEY_ID" --issuer "$APPLE_API_ISSUER"
-            echo "NOTARY_KEYCHAIN=$keychain" >> "$GITHUB_ENV"
-          else
-            echo "::notice::MACOS_CERTIFICATE signs the macOS app, without notarizing it: no APPLE_API_KEY"
-          fi
-          # Nix's shell has an xcrun of its own, with the SDK of nixpkgs as
-          # DEVELOPER_DIR: build.sh puts the Mac's own first, with Xcode's.
-          tools="$RUNNER_TEMP/apple-tools"
-          mkdir -p "$tools"
-          ln -s /usr/bin/codesign "$tools/codesign"
-          printf '#!/bin/sh\nexport DEVELOPER_DIR=%s\nexec /usr/bin/xcrun "$@"\n' "'$(xcode-select -p)'" > "$tools/xcrun"
-          chmod 755 "$tools" "$tools/xcrun"
-          {
-            echo "MACOS_SIGNING_IDENTITY=$identity"
-            echo "APPLE_TOOLS=$tools"
-          } >> "$GITHUB_ENV"
-      # The code signing certificate, which mygo build signs the apps, the
-      # installers and their uninstallers with, through osslsigncode
-      # (mygo.config.ts). Without the secret they are not signed, as before.
-      - name: The code signing certificate
-        if: matrix.name == 'Windows'
-        env:
-          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
-        run: |
-          if [ -z "$WINDOWS_CERTIFICATE" ]; then
-            echo "::notice::No WINDOWS_CERTIFICATE secret: the Windows apps are not signed"
-            exit 0
-          fi
-          umask 077
-          echo "$WINDOWS_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/code-signing.pfx"
-          echo "WINDOWS_CERTIFICATE_FILE=$RUNNER_TEMP/code-signing.pfx" >> "$GITHUB_ENV"
-      - name: Build
-        env:
-          # Signs the update files; without it the build skips them.
-          MYGO_UPDATER_PRIVATE_KEY: ${{ secrets.MYGO_UPDATER_PRIVATE_KEY }}
-          # MixMusic's Discord application, linked in (discordapp.sh).
-          DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}
-          # Opens the code signing certificate, when it has a password.
-          MYGO_WINDOWS_CERTIFICATE_PASSWORD: ${{ matrix.name == 'Windows' && secrets.WINDOWS_CERTIFICATE_PASSWORD || '' }}
-        # A build per platform, each Linux one asking for the system's loader.
-        run: nix develop --command bash .github/scripts/build.sh "${{ matrix.platform }}"
-      # The app the build signed with a certificate of our own: a valid
-      # signature, whose designated requirement names the certificate, not
-      # the build, so that the Keychain lets each update read what the one
-      # before kept. Gatekeeper still asks before its first launch.
-      - name: The app's signature
-        if: matrix.name == 'macOS' && env.MACOS_SIGNING_IDENTITY != '' && env.NOTARY_KEYCHAIN == ''
-        run: |
-          app=build/darwin-universal/MixMusic.app
-          # A tag from before signing, built again, signs ad hoc.
-          if codesign -dv "$app" 2>&1 | grep -q '^Signature=adhoc'; then
-            echo "::warning::The mygo.config.ts of $TAG signs ad hoc"
-            exit 0
-          fi
-          codesign --verify --deep --strict --verbose=2 "$app"
-          requirement="$(codesign -d -r- "$app" 2>&1 | grep '^designated => ')"
-          echo "$requirement"
-          case "$requirement" in
-          *'certificate leaf = H"'*) ;;
-          *)
-            echo "::error::The app's designated requirement doesn't name its certificate"
-            exit 1
-            ;;
-          esac
-      # Gatekeeper's verdict on the app the build signed with the Developer
-      # ID: a valid signature, and the ticket of its notarization stapled to
-      # the app and to the disk image.
-      - name: Gatekeeper accepts the app
-        if: matrix.name == 'macOS' && env.NOTARY_KEYCHAIN != ''
-        run: |
-          app=build/darwin-universal/MixMusic.app
-          dmg="$(ls build/darwin-universal/*.dmg)"
-          # A tag from before signing, built again, signs ad hoc.
-          if codesign -dv "$app" 2>&1 | grep -q '^Signature=adhoc'; then
-            echo "::warning::The mygo.config.ts of $TAG signs ad hoc: the macOS app is not notarized"
-            exit 0
-          fi
-          codesign --verify --deep --strict --verbose=2 "$app"
-          xcrun stapler validate "$app"
-          xcrun stapler validate "$dmg"
-          spctl --assess --type execute --verbose=4 "$app"
-          spctl --assess --type open --context context:primary-signature --verbose=4 "$dmg"
-      # Nix's own loader would keep them from starting outside NixOS (#166).
-      - name: The Linux builds ask for the system's loader
-        if: matrix.name == 'Linux'
-        run: nix develop --command go run ./tools/elfloader build/linux-amd64 build/linux-arm64
-      - name: Package the portable zips, the RPMs and the AppImages
-        if: matrix.name != 'macOS'
-        run: nix develop --command bash .github/scripts/package.sh "${TAG#v}" release
-      # mygo build names the Linux and macOS files for its targets, as
-      # mixmusic-<version>-linux-amd64.tar.gz and update-darwin-universal.json.
-      # 0.5.15 needs GTK 4.14 with WebKitGTK 6.0, and macOS 13, so these
-      # downloads and update files have names of their own, which the app
-      # reads (internal/app/updates.go): copies of 0.5.14 and before look
-      # for the old names, find none, and offer no download that their
-      # systems, as Ubuntu 22.04 or macOS 12, can't start. Each manifest
-      # names its files, so its url and its deltas' are renamed too: the
-      # signatures are of the files' contents and of the target, not of
-      # their names.
-      - name: Name the downloads
-        shell: bash
-        run: |
-          set -euo pipefail
-          shopt -s nullglob
-          v="${TAG#v}"
-          mkdir -p release
-          for dir in build/*/; do
-            target="$(basename "$dir")" # darwin-universal, windows-arm64, linux-amd64
-            arch="${target#*-}"
-            case "$target" in
-              linux-*) files="linux-gtk4-$arch" ;;
-              darwin-*) files="darwin-macos13-$arch" ;;
-              *) files="$target" ;;
-            esac
-            # What installed apps update from, under the names their manifests use.
-            for f in "$dir"mixmusic-"$v"-"$target".tar.g[z]; do cp "$f" "release/mixmusic-$v-$files.tar.gz"; done
-            for f in "$dir"*-"$target".delta; do
-              b="$(basename "$f")"
-              cp "$f" "release/${b%-"$target".delta}-$files.delta"
-            done
-            for f in "$dir"update-"$target".json; do
-              if [ "$files" = "$target" ]; then
-                cp "$f" "release/update-$files.json"
-                continue
-              fi
-              jq --arg t "$target" --arg n "$files" '
-                def renamed: sub("-" + $t + "\\.(?<e>tar\\.gz|delta)$"; "-" + $n + ".\(.e)");
-                (if .url then .url |= renamed else . end)
-                | (if .deltas then .deltas |= map(.url |= renamed) else . end)
-              ' "$f" > "release/update-$files.json"
-              if ! jq -e --arg n "$files" '.url | endswith("-" + $n + ".tar.gz")' "release/update-$files.json" >/dev/null; then
-                echo "update-$files.json does not name its archive as mixmusic-$v-$files.tar.gz" >&2
-                exit 1
-              fi
-            done
-            case "$target" in
-              darwin-*)
-                for f in "$dir"*.dmg; do cp "$f" "release/mixmusic-$v-macos13-$arch.dmg"; done ;;
-              windows-*)
-                # mygo build names it mixmusic-setup-<version>-<arch>.exe.
-                for f in "$dir"*-setup-*.exe; do cp "$f" "release/mixmusic-$v-windows-$arch-setup.exe"; done ;;
-              linux-*)
-                for f in "$dir"*.deb; do cp "$f" "release/mixmusic-$v-linux-gtk4-$arch.deb"; done
-                # install.sh finds the archive next to it, and the manifests
-                # of the machine, by the names of the Linux and macOS files.
-                cp "${dir}install.sh" release/install.sh
-                sed -i \
-                  -e 's/target=linux-amd64 ;;/target=linux-gtk4-amd64 ;;/' \
-                  -e 's/target=linux-arm64 ;;/target=linux-gtk4-arm64 ;;/' \
-                  -e 's/update-darwin-/update-darwin-macos13-/g' \
-                  -e 's/target="darwin-\$arch"/target="darwin-macos13-$arch"/' \
-                  -e 's/target=darwin-universal$/target=darwin-macos13-universal/' \
-                  release/install.sh
-                for want in 'target=linux-gtk4-amd64 ;;' 'target=linux-gtk4-arm64 ;;' 'update-darwin-macos13-$arch.json' 'update-darwin-macos13-universal.json' 'target="darwin-macos13-$arch"' 'target=darwin-macos13-universal'; do
-                  if ! grep -qF -- "$want" release/install.sh; then
-                    echo "install.sh has no $want after renaming: MyGo's script changed" >&2
-                    exit 1
-                  fi
-                done ;;
-            esac
-          done
-          ls -l release
-          # The downloads, not counting the update files, which only signed builds make.
-          count="$(ls release | { grep -v -E '^update-|\.delta$|-(darwin|windows)-[a-z0-9-]+\.tar\.gz$' || true; } | wc -l | tr -d ' ')"
-          if [ "$count" -ne "${{ matrix.files }}" ]; then
-            echo "Expected ${{ matrix.files }} downloads for ${{ matrix.name }}, made $count" >&2
-            exit 1
-          fi
-      - uses: actions/upload-artifact@v7
-        with:
-          name: ${{ matrix.name }}
-          path: release/*
-          if-no-files-found: error
+    name: Apps
+    permissions:
+      contents: read
+    uses: ./.github/workflows/desktop-apps.yml
+    with:
+      ref: ${{ needs.check.outputs.ref }}
+      version: ${{ needs.check.outputs.version }}
+    secrets: inherit
 
   # The Android app, as four APKs for phones and tablets (#1012): one of
   # every ABI, for whoever doesn't know their chip, and one of each ABI,

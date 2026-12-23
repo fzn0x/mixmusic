@@ -31,10 +31,10 @@
       # The tools releases are built and published with, at the versions
       # flake.lock pins: Go, Bun for `mygo build`, NSIS for the Windows
       # installers, osslsigncode, which signs the Windows apps when
-      # release.yml has a certificate, and GoReleaser; and Zola, which
+      # desktop-apps.yml has a certificate, and GoReleaser; and Zola, which
       # builds the website.
-      # release.yml, ci.yml and pages.yml run in it, as `nix develop` does
-      # here.
+      # release.yml, desktop-apps.yml, ci.yml and pages.yml run in it, as
+      # `nix develop` does here.
       devShells = each systems (pkgs: {
         default = pkgs.mkShell {
           packages =

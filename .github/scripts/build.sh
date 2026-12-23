@@ -14,7 +14,7 @@
 #
 # On a Mac, Nix's shell has an xcrun of its own, which finds tools in the
 # SDK of nixpkgs (its DEVELOPER_DIR), without notarytool or stapler. When
-# release.yml signs, APPLE_TOOLS holds the Mac's own xcrun and codesign,
+# desktop-apps.yml signs, APPLE_TOOLS holds the Mac's own xcrun and codesign,
 # which mygo build signs and notarizes with: they come first.
 set -euo pipefail
 

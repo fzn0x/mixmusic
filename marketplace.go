@@ -191,13 +191,18 @@ func (s *shell) marketCard(kind addons.Kind, e addons.Entry, baseURL string) {
 				}
 				// The theme shown, which, while the themes follow the system,
 				// is the light or the dark one.
-				if has && kind == addons.KindTheme && s.set.ActiveTheme(s.lk.systemDark) != e.ID {
-					use := s.buttonBase().Key("use-" + e.ID).Label(locales.MarketplaceUse(e.Name)).Style(style.Cursor(style.CursorPointer))
-					use.OnClick(func() {
-						s.chooseTheme(e.ID)
-					})
-					use.Children(func() {
-						ui.Text(k.sentence(locales.MarketplaceUseIt())).Style(style.FontSize(k.smallSize()), style.TextColor(k.accent))
+				if has && kind == addons.KindTheme {
+					ui.Show(func() bool {
+						set := s.prefs.Get()
+						return set.ActiveTheme(s.look.Get().systemDark) != e.ID
+					}, func() {
+						use := s.buttonBase().Key("use-" + e.ID).Label(locales.MarketplaceUse(e.Name)).Style(style.Cursor(style.CursorPointer))
+						use.OnClick(func() {
+							s.chooseTheme(e.ID)
+						})
+						use.Children(func() {
+							ui.Text(k.sentence(locales.MarketplaceUseIt())).Style(style.FontSize(k.smallSize()), style.TextColor(k.accent))
+						})
 					})
 				}
 			})

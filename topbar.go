@@ -87,6 +87,19 @@ func (s *shell) searchText() *ui.Signal[string] {
 	return s.queryText
 }
 
+// sameField has field, the text field name of the window's, take the focus
+// of the one it stands in for as the window is laid out again, for a phone
+// or a computer: the user types on (#896).
+func (s *shell) sameField(name string, field ui.Element) {
+	if was, ok := s.fields[name]; ok && was.Valid() && was.Focused() {
+		field.AutoFocus(ui.FocusOptions{PreventScroll: true})
+	}
+	if s.fields == nil {
+		s.fields = map[string]ui.Element{}
+	}
+	s.fields[name] = field
+}
+
 // searchField is the 36px outlined box that searches both services, or,
 // with tonal controls, a filled one, outlined in the accent while focused. It
 // suggests searches below it: what was typed, which Enter searches, then
@@ -135,6 +148,7 @@ func (s *shell) searchField() {
 		cb := ui.ComboboxBase(text)
 		cb.Input = keyboard(cb.Input, fieldFind).Placeholder(k.words(locales.TopbarSearchPlaceholder()))
 		cb.Input.Key("search")
+		s.sameField("search", cb.Input.Element)
 		s.searchCombo, s.searchIn = cb, cb.Input
 		// What was typed, after the typing paused, is what the suggestions
 		// ask for.
@@ -167,7 +181,13 @@ func (s *shell) searchField() {
 			// a long title ends in an ellipsis rather than widen it, but in a
 			// box too narrow to read one.
 			size := box.Size()
-			panel.Style(style.MarginY(6), style.MarginStart(-12), style.MinWidth(func() float32 { return size.Get().Width }), style.MaxWidth(func() float32 { return max(size.Get().Width, 360) }), style.Padding(4),
+			panel.Style(style.MarginY(6), style.X(func() float32 {
+				b, in := box.LayoutBounds(), cb.Input.LayoutBounds()
+				if lineWay() == ui.RightToLeft {
+					return b.X + b.W - in.X - in.W
+				}
+				return b.X - in.X
+			}), style.MinWidth(func() float32 { return size.Get().Width }), style.MaxWidth(func() float32 { return max(size.Get().Width, 360) }), style.Padding(4),
 				style.Radius(k.radiusSm), style.Background(k.raised), style.BorderWidth(1), style.BorderColor(k.border), style.Shadow(style.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: -8, Color: style.RGBA(0, 0, 0, 0.55)}))
 			// In a window too short for them all, the rows scroll, and the
 			// one the arrows reach comes into view.

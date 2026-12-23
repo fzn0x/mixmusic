@@ -5,7 +5,8 @@ package main
 // a tablet's two panes do at their pages (#892). Its four pages, which a
 // finger swipes between or its chips choose, hold the cover and the
 // controls, the lyrics, the queue, and the comments (comments.go). A swipe
-// down, a tap above it and back close it.
+// down and back close it, and so does a tap above it, where some of the
+// page shows there (sheetGap).
 
 import (
 	"github.com/egoist/mygo/style"
@@ -27,6 +28,8 @@ const (
 )
 
 // sheetGap is the room the sheet leaves above it, under the status bar.
+// Under the system's bar over the pages (systemBarNames) it leaves none: a
+// strip of the page showed between them (#1226).
 const sheetGap = 8
 
 // sheetRoom is the room the sleep timer's button has in the sheet: always
@@ -42,7 +45,7 @@ func (s *shell) openNowSheet() {
 }
 
 // nowSheet is the now playing sheet, while it's open: as tall as the
-// window under its status bar. A link in it to another page, as an
+// window under its status bar, or the system's bar. A link in it to another page, as an
 // album's, closes it as that page shows.
 func (s *shell) nowSheet() {
 	c := ui.Current()
@@ -58,7 +61,11 @@ func (s *shell) nowSheet() {
 		if h <= 0 {
 			return []float32{0.5}
 		}
-		return []float32{max((h-safe.Get().Top-sheetGap)/h, 0.5)}
+		gap := float32(sheetGap)
+		if systemBarNames(s) {
+			gap = 0
+		}
+		return []float32{max((h-safe.Get().Top-gap)/h, 0.5)}
 	}, Background: s.lk.bg, Label: locales.NowPlayingTitle()}, func() {
 		s.nowSheetContent()
 	})

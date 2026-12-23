@@ -67,6 +67,30 @@ func TestPhoneSheetQueueCovers(t *testing.T) {
 	}
 }
 
+// TestSheetUnderTheSystemBar has the now playing sheet reach the system's
+// bar over the pages, with no strip of the page between them (#1226),
+// whether the bar is over the window, as an iPhone's, or above it, as
+// Android's, and leave a gap under a status bar alone.
+func TestSheetUnderTheSystemBar(t *testing.T) {
+	defer func(was func(*shell) bool) { systemBarNames = was }(systemBarNames)
+	for _, c := range []struct {
+		bar      bool
+		top, gap float32
+	}{{true, 91, 0}, {true, 0, 0}, {false, 47, sheetGap}} {
+		systemBarNames = func(*shell) bool { return c.bar }
+		_, tt := sheetShell(t)
+		tt.SetInsets(c.top, 0, 34, 0)
+		settle(tt)
+		a, ok := tt.AccessByRole(ui.RoleDialog, locales.NowPlayingTitle())
+		if !ok {
+			t.Fatalf("no sheet: %q", tt.Texts())
+		}
+		if gap := a.Bounds.Y - c.top; gap < c.gap-0.5 || gap > c.gap+0.5 {
+			t.Errorf("the system's bar %v, %v down: the sheet starts %v under it, not %v", c.bar, c.top, gap, c.gap)
+		}
+	}
+}
+
 // settle lets what moves, as the sheet and its pages, come to rest.
 func settle(tt *ui.Tester) {
 	for range 10 {

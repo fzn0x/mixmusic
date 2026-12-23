@@ -30,11 +30,17 @@ import (
 )
 
 // lyricsFind is the box that finds lines of a lyrics view by their words.
+// Its signals, which the lyrics follow, are made as it is first asked for
+// (ready).
 type lyricsFind struct {
 	// open is set while the box shows, and focus has it take the focus once
 	// it does.
-	open, focus bool
-	query       string
+	open  *ui.Signal[bool]
+	focus bool
+	query *ui.Signal[string]
+	// steps counts the steps to another line found, and the lines chosen
+	// from the box, which the lyrics are made again for.
+	steps *ui.Signal[int]
 	// matches are the lines that hold the words typed, as worked out for
 	// key, in order, and at which of them is the current one (current).
 	key     lyricsFindKey
@@ -43,14 +49,39 @@ type lyricsFind struct {
 	// moved has the lyrics scroll the current line found into view, and
 	// stepped has screen readers hear it, after a step to it.
 	moved, stepped bool
-	// finding is whether the box held text in the last frame: once it
-	// doesn't, synced lyrics follow the song again.
+	// finding is whether the box held text as the lyrics were made last:
+	// once it doesn't, synced lyrics follow the song again.
 	finding bool
-	// typedAt is when the text changed, and told the text whose count
-	// screen readers heard.
+	// typed is the text the box held as the lyrics were made last, which
+	// changed at typedAt, and told the text whose count screen readers
+	// heard.
+	typed   string
 	typedAt time.Time
 	told    string
 }
+
+// ready makes the box's signals, once.
+func (f *lyricsFind) ready() {
+	if f.open == nil {
+		f.open, f.query, f.steps = ui.NewSignal(false), ui.NewSignal(""), ui.NewSignal(0)
+	}
+}
+
+// show opens the box, which takes the focus: made again for it, if it
+// shows already.
+func (f *lyricsFind) show() {
+	f.ready()
+	f.focus = true
+	if f.open.Peek() {
+		f.remake()
+		return
+	}
+	f.open.Set(true)
+}
+
+// remake has the lyrics made again, with the box, for a step to another
+// line found.
+func (f *lyricsFind) remake() { f.steps.Set(f.steps.Peek() + 1) }
 
 // lyricsFindKey is what the lines found are worked out from: the text
 // typed, the lyrics, and what their lines show besides their words. The
@@ -84,17 +115,25 @@ func findKeyOf(query, track string, ly lyrics.Lyrics, x lyricsExtra) lyricsFindK
 // lyricsFindOf is the box of the lyrics view where: the panel's, the now
 // playing page's, or the phone's now playing sheet's.
 func (s *shell) lyricsFindOf(where string) *lyricsFind {
+	f := &s.lyricsView.panel.find
 	switch where {
 	case "page":
-		return &s.lyricsView.page.find
+		f = &s.lyricsView.page.find
 	case "sheet":
-		return &s.lyricsView.sheet.find
+		f = &s.lyricsView.sheet.find
 	}
-	return &s.lyricsView.panel.find
+	f.ready()
+	return f
 }
 
 // close closes the box, and lets its text and its lines found go.
-func (f *lyricsFind) close() { *f = lyricsFind{finding: f.finding} }
+func (f *lyricsFind) close() {
+	f.ready()
+	f.focus, f.key, f.matches, f.at = false, lyricsFindKey{}, nil, 0
+	f.moved, f.stepped, f.typed, f.typedAt, f.told = false, false, "", time.Time{}, ""
+	f.query.Set("")
+	f.open.Set(false)
+}
 
 // sync works the lines found out again, by match, when the key changed:
 // the current one stays while only what the lines show besides their words
@@ -268,15 +307,13 @@ func (s *shell) findableLyrics(t media.Track) bool {
 // focused, or closes it, as it shows on.
 func (s *shell) lyricsFindButton(where string, size float32) {
 	f := s.lyricsFindOf(where)
-	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-	if !s.iconButton("lyrics-find-button-"+where, "search", locales.LyricsFind(), f.open, size).Clicked() {
-		return
-	}
-	if f.open {
-		f.close()
-	} else {
-		f.open, f.focus = true, true
-	}
+	s.iconButtonLive("lyrics-find-button-"+where, is("search"), is(locales.LyricsFind()), f.open.Get, size).OnClick(func() {
+		if f.open.Peek() {
+			f.close()
+		} else {
+			f.show()
+		}
+	})
 }
 
 // findInLyrics is the palette's Find in the lyrics: it focuses the box of
@@ -293,7 +330,7 @@ func (s *shell) findInLyrics() {
 		s.tell(notice(locales.LyricsStagePodcast()))
 		return
 	}
-	s.stage.open = false
+	s.stageOpen().Set(false)
 	where := "page"
 	switch {
 	case s.router.Path() == "/now-playing":
@@ -308,8 +345,7 @@ func (s *shell) findInLyrics() {
 			s.showPanel(panelLyrics)
 		}
 	}
-	f := s.lyricsFindOf(where)
-	f.open, f.focus = true, true
+	s.lyricsFindOf(where).show()
 }
 
 // lyricsFindIn is what the box of a lyrics view finds in: the view's key;
@@ -339,28 +375,26 @@ func (in lyricsFindIn) text(i int) string {
 // lyricsFindOn shows the box of a lyrics view, view, while it's open, and
 // tells whether it holds words: while it does, the lines found show tinted,
 // none dims, and the lyrics don't follow the song. Once it holds none again,
-// synced lyrics follow it again, at once.
+// synced lyrics follow it again, at once. The lyrics, which call it as they
+// are made, are made again as the box opens or closes, as what it holds
+// changes, and for a step to another line found.
 func (s *shell) lyricsFindOn(view *lyricsScroll, in lyricsFindIn) bool {
 	f := &view.find
-	if f.open {
+	f.ready()
+	open, query := f.open.Get(), f.query.Get()
+	f.steps.Get()
+	if query != f.typed {
+		f.typed, f.typedAt = query, ui.Current().Now()
+	}
+	if open {
 		s.lyricsFindBox(f, in)
 	}
-	finding := f.open && strings.TrimSpace(f.query) != ""
+	finding := open && strings.TrimSpace(query) != ""
 	if f.finding && !finding {
 		view.scrolled = -1
 	}
 	f.finding = finding
 	return finding
-}
-
-// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
-// scroll scrolls list, the lyrics', to the current line found, after a step
-// to it, or as it is found.
-func (f *lyricsFind) scroll(list *ui.ListState) {
-	if line, ok := f.current(); ok && f.moved {
-		list.ScrollTo(line, style.Center)
-	}
-	f.moved = false
 }
 
 // findEnter is Enter in the box, on line i, the line found, as a click on
@@ -386,52 +420,65 @@ func (s *shell) findEnter(in lyricsFindIn, i int) {
 func (s *shell) lyricsFindBox(f *lyricsFind, in lyricsFindIn) {
 	c := ui.Current()
 	k := &s.lk
-	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-	ui.Column().Key("lyrics-find-"+in.where).Padding(0, 24, 8).Style(style.Gap(6), style.NoShrink(true)).Children(func() {
+	query := f.query.Peek()
+	// The lines found, of what the box holds now.
+	f.sync(findKeyOf(query, in.t.ID, in.ly, in.x), func() []int { return lyricsMatching(in.ly, in.x, query) }, in.active)
+	// Up and Down step through the lines found, and screen readers hear the
+	// line each goes to.
+	step := func(by int) {
+		f.step(by)
+		if line, ok := f.current(); ok && f.stepped {
+			c.Announce(locales.LyricsFindAt(f.at+1, len(f.matches), in.text(line)))
+		}
+		f.stepped = false
+		f.remake()
+	}
+	ui.Column().Key("lyrics-find-"+in.where).Style(style.Padding(0, 24, 8), style.Gap(6), style.NoShrink(true)).Children(func() {
 		ui.Row().Style(style.GapX(12), style.GapY(6), style.Wrap(true), style.Align(style.Center)).Children(func() {
 			focus := f.focus
 			f.focus = false
-			box := s.filterBox("lyrics-find-input-"+in.where, locales.LyricsFindPlaceholder(), locales.LyricsFind(), &f.query, focus, func() { f.query = "" })
+			box := s.filterBox("lyrics-find-input-"+in.where, locales.LyricsFindPlaceholder(), locales.LyricsFind(), f.query, focus, func() { f.query.Set("") })
 			if focus {
-				// TODO(mygo 1.0): .ScrollIntoView takes ui.ScrollIntoViewOptions{Align: …} in 1.0 (zero: as little as shows it) and returns nothing
-				box.ScrollIntoView()
+				c.Post(func() { box.ScrollIntoView(ui.ScrollIntoViewOptions{}) })
 			}
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if box.Changed() {
-				f.typedAt = c.Now()
-			}
-			// The lines found, of what the box holds now.
-			f.sync(findKeyOf(f.query, in.t.ID, in.ly, in.x), func() []int { return lyricsMatching(in.ly, in.x, f.query) }, in.active)
-			// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
-			switch {
-			case f.query == "" && box.Shortcut(0, ui.KeyEscape):
-				f.close()
-				return
-			case box.Shortcut(0, ui.KeyDown):
-				f.step(1)
-			case box.Shortcut(0, ui.KeyUp):
-				f.step(-1)
-			}
-			// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
-			if line, ok := f.current(); ok && box.Submitted() {
-				s.findEnter(in, line)
-				f.moved = true
-			}
-			if strings.TrimSpace(f.query) == "" {
+			box.OnSubmit(func() {
+				if line, ok := f.current(); ok {
+					s.findEnter(in, line)
+					f.moved = true
+					f.remake()
+				}
+			})
+			// Escape, once the box is clear, closes it: the box clears it first
+			// (filterBox).
+			box.OnKey(func(ev ui.KeyEvent) bool {
+				if ev.Mods != 0 {
+					return false
+				}
+				switch ev.Key {
+				case ui.KeyEscape:
+					if f.query.Peek() != "" {
+						return false
+					}
+					f.close()
+				case ui.KeyDown:
+					step(1)
+				case ui.KeyUp:
+					step(-1)
+				default:
+					return false
+				}
+				return true
+			})
+			if strings.TrimSpace(query) == "" {
 				return
 			}
 			count := locales.LyricsFindNone()
-			if line, ok := f.current(); ok {
+			if _, ok := f.current(); ok {
 				count = locales.LyricsFindCount(f.at+1, len(f.matches))
-				if f.stepped {
-					c.Announce(locales.LyricsFindAt(f.at+1, len(f.matches), in.text(line)))
-				}
 			}
 			ui.Text(count).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
 		})
-		f.stepped = false
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if f.open && !in.synced && !s.lyricPick.picking(in.t.ID) {
+		if !in.synced && !s.lyricPick.picking(in.t.ID) {
 			ui.Text(locales.LyricsFindPlain()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 		}
 	})
@@ -440,24 +487,27 @@ func (s *shell) lyricsFindBox(f *lyricsFind, in lyricsFindIn) {
 
 // lyricsFindTell tells screen readers how many lines hold the words typed,
 // once the typing pauses for tellAfter: "3 lines hold these words", or that
-// none does.
+// none does. The box made again for what is typed next tells nothing of
+// this.
 func (s *shell) lyricsFindTell(f *lyricsFind) {
 	c := ui.Current()
-	q := strings.TrimSpace(f.query)
+	q := strings.TrimSpace(f.typed)
 	if f.told == q {
 		return
 	}
+	tell := func() {
+		f.told = q
+		switch {
+		case q == "":
+		case len(f.matches) == 0:
+			c.Announce(locales.LyricsFindNone())
+		default:
+			c.Announce(locales.LyricsFindSpoken(len(f.matches)))
+		}
+	}
 	if wait := tellAfter - c.Now().Sub(f.typedAt); wait > 0 {
-		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-		c.After(wait)
+		ui.OnCleanup(c.After(wait, tell))
 		return
 	}
-	f.told = q
-	switch {
-	case q == "":
-	case len(f.matches) == 0:
-		c.Announce(locales.LyricsFindNone())
-	default:
-		c.Announce(locales.LyricsFindSpoken(len(f.matches)))
-	}
+	tell()
 }

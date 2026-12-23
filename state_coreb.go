@@ -26,4 +26,10 @@ type stateCoreB struct {
 	picksVer *ui.Signal[int]
 	// sideQuery is what the sidebar's search holds (sideText).
 	sideQuery *ui.Signal[string]
+	// queryText is what the search box holds, queryTyped what it held as the
+	// typing paused, which the suggestions ask for (searchText); searchCombo
+	// and searchIn are its parts.
+	queryText, queryTyped *ui.Signal[string]
+	searchCombo           *ui.ComboboxParts
+	searchIn              *ui.TextInputElement
 }

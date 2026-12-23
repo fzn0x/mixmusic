@@ -35,6 +35,13 @@ func (x *Index) scanningNow() bool {
 	return x.scanning
 }
 
+// ScannedLast reports whether the last scan was of folders, and none runs.
+func (x *Index) ScannedLast(folders []string) bool {
+	x.mu.Lock()
+	defer x.mu.Unlock()
+	return !x.scanning && slices.EqualFunc(x.folders, folders, func(f Folder, path string) bool { return f.Path == path })
+}
+
 // ScanSome scans the folders of some again, of folders, the folders of
 // music, as Scan does: the others, and their files, stay as the last scan
 // found them, unread, so that a rescan of the folders on a network drive

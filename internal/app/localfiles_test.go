@@ -7,7 +7,9 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -233,5 +235,73 @@ func TestLocalControlsCover(t *testing.T) {
 	_, file := files.get(info.Artwork)
 	if b, err := os.ReadFile(file); err != nil || !bytes.Equal(b, cover) || filepath.Ext(file) != ".png" {
 		t.Errorf("the cover's file %q: %v", file, err)
+	}
+}
+
+// TestScansEndAtTheLastFolders scans the folders of the settings as they
+// changed last, however close together the changes came: a scan starts
+// beside its caller, and one asked for before may start after it.
+func TestScansEndAtTheLastFolders(t *testing.T) {
+	a, music := localApp(t)
+	other := t.TempDir()
+	for i := range 100 {
+		want := []string{music, other}
+		a.scanLocalFiles([]string{music}, true)
+		a.scanLocalFiles(want, true)
+		a.localScans.wg.Wait()
+		var got []string
+		for _, f := range a.localFiles.Status().Folders {
+			got = append(got, f.Path)
+		}
+		if !slices.Equal(got, want) {
+			t.Fatalf("round %d: the folders %q were scanned last, not %q", i, got, want)
+		}
+	}
+}
+
+// TestScansFollowAChange has the folders change as a scan runs, of them all
+// or of those on a network drive: the index ends at the new ones, after one
+// scan more.
+func TestScansFollowAChange(t *testing.T) {
+	for _, network := range []bool{false, true} {
+		a, music := localApp(t)
+		want := []string{music, t.TempDir()}
+		a.scanLocalFiles(want[:1], true)
+		a.localScans.wg.Wait()
+		began, changed := make(chan struct{}), make(chan struct{})
+		var once sync.Once
+		cancel := a.localFiles.Watch(func() {
+			if a.localFiles.Status().Scanning {
+				once.Do(func() {
+					close(began)
+					<-changed
+				})
+			}
+		})
+		if network {
+			a.scanNetworkFolders(want[:1])
+			<-began
+			a.localScans.mu.Lock()
+			a.localScans.folders = want
+			a.localScans.mu.Unlock()
+		} else {
+			a.scanLocalFiles(want[:1], true)
+			<-began
+			version := a.localFiles.Version()
+			defer func() {
+				if n := a.localFiles.Version() - version; n != 2 {
+					t.Errorf("%d scans, of the folders before the change and after it, not 2", n)
+				}
+			}()
+			a.scanLocalFiles(want, true)
+			// Its scan is asked for before the one that runs goes on.
+			time.Sleep(50 * time.Millisecond)
+		}
+		close(changed)
+		a.localScans.wg.Wait()
+		cancel()
+		if got := a.localFiles.Status().Folders; len(got) != 2 {
+			t.Errorf("on a network drive %v: the folders scanned last are %+v, not %q", network, got, want)
+		}
 	}
 }

@@ -135,10 +135,30 @@ func (a *App) scanLocalFiles(folders []string, force bool) {
 	sc.wg.Add(1)
 	go func() {
 		defer sc.wg.Done()
-		if err := a.localFiles.Scan(sc.ctx, folders); err != nil && !errors.Is(err, context.Canceled) {
-			log.Printf("mixmusic: scanning the music on this computer: %v", err)
-		}
+		a.scanFolders(func(folders []string) {
+			if err := a.localFiles.Scan(sc.ctx, folders); err != nil && !errors.Is(err, context.Canceled) {
+				log.Printf("mixmusic: scanning the music on this computer: %v", err)
+			}
+		})
 	}()
+}
+
+// scanFolders runs a scan of the folders. A later change's scan may start
+// before this one, so it takes the folders as they are by now, and runs
+// again if they changed since, unless a scan of them came meanwhile: the
+// index ends at those of the last change.
+func (a *App) scanFolders(run func(folders []string)) {
+	sc := &a.localScans
+	now := func() []string {
+		sc.mu.Lock()
+		defer sc.mu.Unlock()
+		return sc.folders
+	}
+	for folders, same := now(), false; !same && sc.ctx.Err() == nil; {
+		run(folders)
+		last := now()
+		same, folders = slices.Equal(last, folders) || a.localFiles.ScannedLast(last), last
+	}
 }
 
 // closeLocalFiles stops a scan and the watch of the folders, and waits for

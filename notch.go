@@ -183,6 +183,8 @@ func (n *notch) toggle() {
 		return
 	}
 	n.open, n.big = true, true
+	// The window takes the open size as the panel starts to grow in it.
+	n.place(n.housing.open())
 	n.openSig().Set(true)
 	n.bigSig().Set(true)
 	n.host.keyboard(true)

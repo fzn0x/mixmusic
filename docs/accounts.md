@@ -133,7 +133,7 @@ phone. It closes once you're in. A phone, a tablet or a TV keeps no other
 copy: once MixMusic keeps its own, the window forgets Google's session.
 
 The window needs the system's web view: WebView2 on Windows, which Windows
-11 includes, WebKitGTK 4.1 on Linux, Android's WebView, and WebKit on an
+11 includes, WebKitGTK 6.0 on Linux, Android's WebView, and WebKit on an
 iPhone or iPad. Google sometimes refuses it with "This browser or app may
 not be secure". That's Google's decision: try again later or from another
 network, or use one of the ways below.

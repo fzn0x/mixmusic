@@ -119,9 +119,9 @@ Settings › Playback; its details stay in Settings › About.
   report names `memory.log` alone there, as the profile made past 1 GB
   stays on the device.
 - **No tray icon on Linux.** The [tray](desktop.md#the-tray) needs
-  `libayatana-appindicator3` and a desktop that shows AppIndicator icons;
-  GNOME needs its AppIndicator extension. Without it, closing the window
-  quits MixMusic.
+  a desktop that shows tray icons, which it asks over D-Bus, with no
+  library of its own; GNOME needs its AppIndicator extension. Without it,
+  closing the window quits MixMusic.
 - **Chinese, Japanese or Korean letters are blank on Linux.** No font on
   the system has them, and MixMusic bundles none. Install one, such as
   `fonts-noto-cjk` on Debian and Ubuntu, `google-noto-sans-cjk-vf-fonts` on
@@ -138,8 +138,13 @@ Settings › Playback; its details stay in Settings › About.
   and `google-noto-color-emoji-fonts` or `google-noto-coloremoji-fonts`.
   To stop the toast for good, turn off **Tell me about missing fonts** in
   Settings › Desktop.
-- **Linux does not start it.** Install GTK 3, as
-  [Getting started](getting-started.md#the-first-launch) says.
+- **Linux does not start it.** MixMusic needs GTK 4.14 and WebKitGTK 6.0:
+  Ubuntu 24.04, Debian 13 and Fedora 40 have them, and Ubuntu 22.04,
+  Debian 12 and Linux Mint 21 don't. Install them, as
+  [Getting started](getting-started.md#the-first-launch) says, or use the
+  Flatpak, which brings its own.
+- **macOS 12 or older does not start it.** MixMusic 0.5.15 and later need
+  macOS 13 or later; 0.5.14 is the last for older Macs.
 - **Linux x64 copy on 0.5.6 does not start, or does not update.** 0.5.6's x64 downloads, the `.deb`, the `.rpm`, the AppImage and the archive, asked for a program loader that only NixOS has, so they started only there. 0.5.7 and later ask for the system's. A copy that updated itself to 0.5.6 can't update on its own: install the newest version from the [release page](https://github.com/fzn0x/mixmusic/releases/latest), or run `install.sh` of the archive again. Your settings and library in `~/.config/MixMusic` are kept.
 - **macOS cannot check the app,** as it is not notarized yet: open it from
   System Settings › Privacy & Security › Open Anyway, as

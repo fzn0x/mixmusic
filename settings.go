@@ -64,16 +64,24 @@ func (s *shell) settingsPage(r *ui.Route) {
 	// While the user searches, no section is chosen; choosing one leaves
 	// the search.
 	searching := func() bool { return strings.TrimSpace(r.Query("q")) != "" }
+	// The section shown now, which links and the address change under the
+	// page: tab is the one it was made for.
+	shown := func() string {
+		if p := s.router.Path(); p == "/settings" || strings.HasPrefix(p, "/settings/") {
+			return strings.TrimPrefix(strings.TrimPrefix(p, "/settings"), "/")
+		}
+		return tab
+	}
 	pick := ui.NewSignal(max(slices.Index(tabs, tab), 0))
 	ui.Watch(searching, func(on, _ bool) {
 		if on {
 			pick.Set(-1)
 		} else {
-			pick.Set(max(slices.Index(tabs, tab), 0))
+			pick.Set(max(slices.Index(tabs, shown()), 0))
 		}
 	})
 	ui.Watch(pick.Get, func(i, was int) {
-		if i >= 0 && i != was && (tabs[i] != tab || searching()) {
+		if i >= 0 && i != was && (i != max(slices.Index(tabs, shown()), 0) || searching()) {
 			s.router.Replace(settingsPath(tabs[i], ""))
 		}
 	})

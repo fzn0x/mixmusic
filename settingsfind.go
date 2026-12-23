@@ -252,9 +252,16 @@ func settingsPath(tab, query string) string {
 // on the page of the settings' section tab, of route r: what the user types
 // goes to the location, which the page searches, and a search the location
 // takes, as a link, Back or the palette set it, shows in the box.
-func (s *shell) findBox(r *ui.Route, tab string) {
+func (s *shell) findBox(r *ui.Route, first string) {
 	c := ui.Current()
 	f := &s.find
+	// The section shown, which the sections' pivots change under the box.
+	tab := func() string {
+		if p := s.router.Path(); p == "/settings" || strings.HasPrefix(p, "/settings/") {
+			return strings.TrimPrefix(strings.TrimPrefix(p, "/settings"), "/")
+		}
+		return first
+	}
 	query := ui.NewSignal(ui.Untrack(func() string { return r.Query("q") }))
 	ui.Watch(func() string { return r.Query("q") }, func(q, _ string) {
 		if q != query.Peek() {
@@ -266,14 +273,14 @@ func (s *shell) findBox(r *ui.Route, tab string) {
 		f.focus = false
 		in := s.filterBox("settings-find", locales.SettingsSearchPlaceholder(), locales.SettingsSearchLabel(), query, focus, func() {
 			query.Set("")
-			s.router.Replace(settingsPath(tab, ""))
+			s.router.Replace(settingsPath(tab(), ""))
 		})
 		f.box = in
 		in.OnChange(func() {
 			f.typedAt = c.Now()
 			// A shortcut being recorded stops: its row may go.
 			s.recording.Set("")
-			s.router.Replace(settingsPath(tab, query.Peek()))
+			s.router.Replace(settingsPath(tab(), query.Peek()))
 		})
 	})
 }

@@ -357,7 +357,7 @@ type shell struct {
 	recapPick int
 	// paletteOpen is set while the command palette shows.
 	paletteOpen *ui.Signal[bool]
-	lyricsView   lyricsState
+	lyricsView  lyricsState
 	// commentsView is the comments' (comments.go).
 	commentsView commentsView
 	// stage is the full-screen lyrics' (lyricsstage.go).

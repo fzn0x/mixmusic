@@ -143,7 +143,7 @@ func (s *shell) dialog(open *ui.Signal[bool], o dialogOptions, body, actions fun
 			}
 			// The body keeps room for the focus ring, drawn outside it, which
 			// the panel would cut.
-			ui.ScrollView().Key(o.key+"-body").Style(style.Margin(0, 4, 0, 4)).TrackScroll(sc).
+			ui.ScrollView().Key(o.key + "-body").Style(style.Margin(0, 4, 0, 4)).TrackScroll(sc).
 				Focusable().Label(func() string {
 				if over() {
 					return locales.DialogMoreOf(o.title)

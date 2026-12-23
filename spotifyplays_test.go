@@ -4,24 +4,38 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/egoist/mygo/ui"
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/internal/spotify"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
 // spotifySignIns are the sign-ins the windows tell apart, with whether
-// In MixMusic plays Spotify tracks from Spotify with each: a web session
-// can't stream, and signed out they fall back to their recording.
+// In MixMusic, and On Spotify Connect, play Spotify tracks from Spotify
+// with each: a web session can't stream, and Spotify Connect refuses it
+// (#1518); signed out, In MixMusic falls back to their recording, and
+// Connect is left to tell why it can't.
 var spotifySignIns = []struct {
-	name    string
-	sp      app.SpotifyAccount
-	spotify bool
+	name          string
+	sp            app.SpotifyAccount
+	here, connect bool
 }{
-	{"a Client ID", app.SpotifyAccount{SignedIn: true, Streaming: true}, true},
-	{"a web session", app.SpotifyAccount{SignedIn: true, WebSession: true}, false},
-	{"signed out", app.SpotifyAccount{}, false},
+	{"a Client ID", app.SpotifyAccount{SignedIn: true, Streaming: true}, true, true},
+	{"a web session", app.SpotifyAccount{SignedIn: true, WebSession: true}, false, false},
+	{"signed out", app.SpotifyAccount{}, false, true},
+}
+
+// spotifyModes are the choices that play Spotify tracks from Spotify,
+// and which of spotifySignIns' columns says whether they do.
+var spotifyModes = []struct {
+	mode   settings.SpotifyPlayback
+	column func(here, connect bool) bool
+}{
+	{settings.SpotifyPlaybackHere, func(here, _ bool) bool { return here }},
+	{settings.SpotifyPlaybackConnect, func(_, connect bool) bool { return connect }},
 }
 
 // signedInAs shows the window signed in to Spotify as sp.
@@ -31,58 +45,68 @@ func signedInAs(s *shell, sp app.SpotifyAccount) {
 
 // TestSoundNotesFollowSignIn has Even loudness and Skip silence say they
 // don't reach Spotify tracks only while Spotify plays them, with In
-// MixMusic chosen: with a web session, or signed out, those tracks play
-// from YouTube Music in MixMusic's engine, which they reach (#1516).
+// MixMusic or On Spotify Connect chosen: with a web session, or signed out
+// under In MixMusic, those tracks play from YouTube Music in MixMusic's
+// engine, which they reach (#1516, #1518).
 func TestSoundNotesFollowSignIn(t *testing.T) {
 	was := spotifyPlaysHere
 	spotifyPlaysHere = true
 	t.Cleanup(func() { spotifyPlaysHere = was })
 	s := newTestShell(t)
-	s.setPref(func(st *settings.Settings) { st.SpotifyOn, st.SpotifyPlayback = true, settings.SpotifyPlaybackHere })
-	s.save()
 	tt := testerOf(t, s, 1280, 4000)
-	show(s, tt, "/settings/playback")
-	for _, c := range spotifySignIns {
-		signedInAs(s, c.sp)
-		tt.Frame()
-		// The words for Spotify go on from those without: a note is
-		// one or the other, whole.
-		for _, note := range [][2]string{
-			{locales.LoudnessEvenDesc(), locales.LoudnessEvenDescSpotify()},
-			{locales.SkipSilenceDesc(), locales.SkipSilenceDescSpotify()},
-		} {
-			want, not := note[0], note[1]
-			if c.spotify {
-				want, not = not, want
-			}
-			if texts := tt.Texts(); !slices.Contains(texts, want) || slices.Contains(texts, not) {
-				t.Errorf("%s, the settings don't say %q alone: %q", c.name, want, texts)
-			}
+	for _, m := range spotifyModes {
+		s.setPref(func(st *settings.Settings) { st.SpotifyOn, st.SpotifyPlayback = true, m.mode })
+		s.save()
+		show(s, tt, "/settings/playback")
+		for _, c := range spotifySignIns {
+			soundNotes(t, s, tt, string(m.mode)+", "+c.name, c.sp, m.column(c.here, c.connect))
 		}
-		if got := s.svc.Preferences.Get().SpotifyPlayback; got != settings.SpotifyPlaybackHere {
-			t.Errorf("%s, the settings keep %q", c.name, got)
+	}
+}
+
+// soundNotes checks, signed in as sp, that Even loudness and Skip silence
+// say they don't reach Spotify tracks only where Spotify plays them. The
+// words for Spotify go on from those without: a note is one or the other,
+// whole.
+func soundNotes(t *testing.T, s *shell, tt *ui.Tester, name string, sp app.SpotifyAccount, spotify bool) {
+	t.Helper()
+	signedInAs(s, sp)
+	tt.Frame()
+	for _, note := range [][2]string{
+		{locales.LoudnessEvenDesc(), locales.LoudnessEvenDescSpotify()},
+		{locales.SkipSilenceDesc(), locales.SkipSilenceDescSpotify()},
+	} {
+		want, not := note[0], note[1]
+		if spotify {
+			want, not = not, want
+		}
+		if texts := tt.Texts(); !slices.Contains(texts, want) || slices.Contains(texts, not) {
+			t.Errorf("%s, the settings don't say %q alone: %q", name, want, texts)
 		}
 	}
 }
 
 // TestSpotifyLocksFollowSignIn has speed, pitch and the sound moods locked
 // for a Spotify track whose source isn't known yet only while Spotify
-// plays it, with In MixMusic chosen: with a web session, or signed out, it
-// plays from YouTube Music, at the speed and pitch set (#1516).
+// plays it, with In MixMusic or On Spotify Connect chosen: with a web
+// session, or signed out under In MixMusic, it plays from YouTube Music,
+// at the speed and pitch set (#1516, #1518).
 func TestSpotifyLocksFollowSignIn(t *testing.T) {
 	s := newTestShell(t)
-	s.setPref(func(st *settings.Settings) { st.SpotifyOn, st.SpotifyPlayback = true, settings.SpotifyPlaybackHere })
 	song := testTrack("sp:t1", "Song", "Artist", "Album", media.SourceSpotify)
 	s.editPlay(func(st *player.State) {
 		st.Queue, st.Index, st.Playing, st.Source = []player.Item{{UID: "1", Track: song}}, 0, true, nil
 	})
-	for _, c := range spotifySignIns {
-		signedInAs(s, c.sp)
-		speed, pitch, mood := s.speedLocked(), s.pitchLocked(), s.moodLocked(settings.MoodNightcore)
-		locked := speed == locales.SpeedMenuLockedSpotify() && pitch == locales.MoodLockedSpotify() && mood == locales.MoodLockedSpotify()
-		open := speed != locales.SpeedMenuLockedSpotify() && pitch != locales.MoodLockedSpotify() && mood != locales.MoodLockedSpotify()
-		if c.spotify && !locked || !c.spotify && !open {
-			t.Errorf("%s: speed %q, pitch %q, Nightcore %q", c.name, speed, pitch, mood)
+	for _, m := range spotifyModes {
+		s.setPref(func(st *settings.Settings) { st.SpotifyOn, st.SpotifyPlayback = true, m.mode })
+		for _, c := range spotifySignIns {
+			signedInAs(s, c.sp)
+			speed, pitch, mood := s.speedLocked(), s.pitchLocked(), s.moodLocked(settings.MoodNightcore)
+			locked := speed == locales.SpeedMenuLockedSpotify() && pitch == locales.MoodLockedSpotify() && mood == locales.MoodLockedSpotify()
+			open := speed != locales.SpeedMenuLockedSpotify() && pitch != locales.MoodLockedSpotify() && mood != locales.MoodLockedSpotify()
+			if spotify := m.column(c.here, c.connect); spotify && !locked || !spotify && !open {
+				t.Errorf("%s, %s: speed %q, pitch %q, Nightcore %q", m.mode, c.name, speed, pitch, mood)
+			}
 		}
 	}
 }
@@ -121,5 +145,44 @@ func TestSpotifyPodcastWebSession(t *testing.T) {
 	show(s, tt, podcastPath("sp:s1"))
 	if showsText(tt.Texts(), "Client ID") || showsText(tt.Texts(), "Settings ›") {
 		t.Errorf("with a Client ID, the page shows %q", tt.Texts())
+	}
+}
+
+// TestConnectFollowsSignIn has On Spotify Connect, with a web session that
+// can't stream, show the web session's hint in Settings › Playback in
+// place of Spotify Connect's devices, which the player bar and the now
+// playing sheet don't offer either: Spotify Connect refuses the session,
+// and Spotify tracks play from YouTube Music (#1518). With a Client ID,
+// the devices show, and no hint.
+func TestConnectFollowsSignIn(t *testing.T) {
+	s := newTestShell(t)
+	s.setPref(func(st *settings.Settings) { st.SpotifyOn, st.SpotifyPlayback = true, settings.SpotifyPlaybackConnect })
+	s.save()
+	s.loads["devices"] = &loaded[[]spotify.Device]{done: true}
+	tt := testerOf(t, s, 1280, 4000)
+	show(s, tt, "/settings/playback")
+	for _, c := range []struct {
+		name    string
+		sp      app.SpotifyAccount
+		connect bool
+	}{
+		{"a Client ID", app.SpotifyAccount{SignedIn: true}, true},
+		{"a web session", app.SpotifyAccount{SignedIn: true, WebSession: true}, false},
+	} {
+		signedInAs(s, c.sp)
+		tt.Frame()
+		hint, devices := tt.HasText(locales.PlaybackSpotifyWebSessionHint()), tt.HasText(locales.PlaybackDevice())
+		if devices != c.connect || hint == c.connect {
+			t.Errorf("%s: the devices show %v, the web session's hint %v: %q", c.name, devices, hint, tt.Texts())
+		}
+		if lossless := tt.HasText(locales.PlaybackLosslessConnect()); lossless != c.connect {
+			t.Errorf("%s: Spotify Connect's lossless note shows %v", c.name, lossless)
+		}
+		if got := s.spotifyPlays() == settings.SpotifyPlaybackConnect; got != c.connect {
+			t.Errorf("%s: the windows offer Spotify Connect's devices: %v", c.name, got)
+		}
+		if got := s.svc.Preferences.Get().SpotifyPlayback; got != settings.SpotifyPlaybackConnect {
+			t.Errorf("%s, the settings keep %q", c.name, got)
+		}
 	}
 }

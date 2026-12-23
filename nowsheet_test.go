@@ -456,4 +456,12 @@ func TestPhoneSheetConnectDevices(t *testing.T) {
 	if got := tt.Menu(); !slices.Equal(got, want) {
 		t.Errorf("menu %q, want %q", got, want)
 	}
+	// A web session can't reach Spotify Connect: no devices button (#1518).
+	signedInAs(s, app.SpotifyAccount{SignedIn: true, WebSession: true})
+	s.drain()
+	tt.Frame()
+	settle(tt)
+	if _, ok := tt.Find(label); ok {
+		t.Error("Spotify Connect's devices button with a web session")
+	}
 }

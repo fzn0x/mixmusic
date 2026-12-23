@@ -14242,7 +14242,7 @@
   "playbackSpotifyTracks": "Spotify tracks",
   "playbackSpotifyWebSessionHint": "Signed in with a Spotify web session (sp_dc): Spotify tracks play from YouTube Music. To play them from Spotify, sign in with a Client ID instead.",
   "@playbackSpotifyWebSessionHint": {
-    "description": "Hint in Settings › Playback › Spotify tracks when signed in with a Spotify web session (sp_dc) and In MixMusic is chosen; also the toast the player shows once a web session, as it signs in or as the first Spotify track plays from YouTube Music for that reason."
+    "description": "Hint in Settings › Playback › Spotify tracks when signed in with a Spotify web session (sp_dc) and In MixMusic or On Spotify Connect is chosen, neither of which a web session can play; also the toast the player shows once a web session, as it signs in or as the first Spotify track plays from YouTube Music for that reason."
   },
   "playbackWaitingBrowser": "waiting for the browser…",
   "playerAllDisliked": "You dislike every song here",

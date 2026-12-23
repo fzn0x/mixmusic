@@ -45296,7 +45296,8 @@ func (msgs Messages) PlaybackSpotifyTracks() string {
 // in the language the app shows.
 //
 // Hint in Settings › Playback › Spotify tracks when signed in with a
-// Spotify web session (sp_dc) and In MixMusic is chosen; also the toast the
+// Spotify web session (sp_dc) and In MixMusic or On Spotify Connect is
+// chosen, neither of which a web session can play; also the toast the
 // player shows once a web session, as it signs in or as the first Spotify
 // track plays from YouTube Music for that reason.
 func PlaybackSpotifyWebSessionHint() string { return In(i18n.Locale()).PlaybackSpotifyWebSessionHint() }
@@ -45305,7 +45306,8 @@ func PlaybackSpotifyWebSessionHint() string { return In(i18n.Locale()).PlaybackS
 // in the language of msgs.
 //
 // Hint in Settings › Playback › Spotify tracks when signed in with a
-// Spotify web session (sp_dc) and In MixMusic is chosen; also the toast the
+// Spotify web session (sp_dc) and In MixMusic or On Spotify Connect is
+// chosen, neither of which a web session can play; also the toast the
 // player shows once a web session, as it signs in or as the first Spotify
 // track plays from YouTube Music for that reason.
 func (msgs Messages) PlaybackSpotifyWebSessionHint() string {

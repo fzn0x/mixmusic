@@ -121,6 +121,12 @@ func TestOutputButtonBesideSpotifyConnect(t *testing.T) {
 	if !ok || output.X <= devices.X+devices.W {
 		t.Errorf("the device button is at %v, Spotify Connect's at %v", output, devices)
 	}
+	// A web session can't reach Spotify Connect: no devices button (#1518).
+	signedInAs(s, app.SpotifyAccount{SignedIn: true, WebSession: true})
+	settleOutput(t, s, tt)
+	if _, ok := tt.Find("Spotify Connect devices"); ok {
+		t.Error("Spotify Connect's devices button with a web session")
+	}
 }
 
 // settleOutput lets the player bar find its room, and the window list the

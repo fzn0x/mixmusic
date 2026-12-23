@@ -34,7 +34,7 @@ const (
 // the window.
 func (s *shell) room(w, h float32) float64 {
 	width := float32(roomWidth)
-	if s.set.SpotifyPlays() == settings.SpotifyPlaybackConnect {
+	if s.spotifyPlays() == settings.SpotifyPlaybackConnect {
 		width = roomWidthDevices
 	}
 	if s.castShown() && !onPhone {

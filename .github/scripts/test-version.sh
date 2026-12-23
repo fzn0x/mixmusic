@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Prints the version a beta's or a nightly's APKs carry: the next release's,
+# Prints the version a beta's or a nightly's files carry: the next release's,
 # as a pre-release of it, <next>-beta.<UTC YYYYMMDDHHMM> or
-# <next>-nightly.<UTC YYYYMMDD>. A fixed-width stamp, as MixMusic compares
-# the part after "-" as text. MyGo's versionCode drops that part, so a
+# <next>-nightly.<UTC YYYYMMDDHHMM>: to the minute, as dnf and apt skip a
+# version they have, and two nightlies can be of one day. A fixed-width
+# stamp, as MixMusic compares the part after "-" as text. MyGo's versionCode drops that part, so a
 # 0.5.15 test build is 515, as 0.5.15 is: that release installs over it,
 # and 0.5.14 doesn't.
 #
@@ -109,9 +110,4 @@ else
 	fi
 fi
 
-if [ "$channel" = beta ]; then
-	stamp="$(date -u +%Y%m%d%H%M)"
-else
-	stamp="$(date -u +%Y%m%d)"
-fi
-echo "$next-$channel.$stamp"
+echo "$next-$channel.$(date -u +%Y%m%d%H%M)"

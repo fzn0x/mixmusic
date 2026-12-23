@@ -57,25 +57,26 @@ func (s *shell) failureToastOf(n player.Notice) ui.Toast {
 }
 
 // showFailure shows the details of the failure id.
-func (s *shell) showFailure(id int) { s.failure = failureView{open: true, id: id} }
+func (s *shell) showFailure(id int) {
+	s.failure = failureView{open: true, id: id}
+	s.failureSubject().Set(id)
+}
 
 // failureDialog shows the details of the failure the window shows, over
 // it, with Copy, which has the focus as it opens.
 func (s *shell) failureDialog() {
-	if !s.failure.open {
-		return
-	}
-	f, ok := s.p.FailureOf(s.failure.id)
-	if !ok {
-		s.failure.open = false
-		return
-	}
-	s.dialog(&s.failure.open, dialogOptions{key: "failure", title: locales.FailureTitle(), width: 560}, func() {
-		s.failureDetails(f).AutoFocus()
-	}, func() {
-		// TODO(mygo 1.0): this handler changes s.failure.open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		s.dialogButton("failure-close", locales.FailureClose(), false).OnClick(func() {
-			s.failure.open = false
+	dialogOf(s.failureSubject(), func(id int, open *ui.Signal[bool]) {
+		f, ok := s.p.FailureOf(id)
+		if !ok {
+			open.Set(false)
+			return
+		}
+		s.dialog(open, dialogOptions{key: "failure", title: locales.FailureTitle(), width: 560}, func() {
+			s.failureDetails(f).AutoFocus()
+		}, func() {
+			s.dialogButton("failure-close", locales.FailureClose(), false).OnClick(func() {
+				s.closeDialog(open)
+			})
 		})
 	})
 }
@@ -109,7 +110,6 @@ func (s *shell) failureDetails(f player.Failure) ui.Element {
 				ui.Text(locales.FailureStopped()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			}
 		})
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if isBotFailure(f) {
 			ui.Column().Style(style.Gap(6)).Children(func() {
 				ui.Text(locales.FailureBotTryTitle()).Style(style.FontSize(k.smallSize()), style.FontWeight(style.Weight(k.leadWeight())))

@@ -19,6 +19,8 @@ type statePlayer struct {
 	commentsN *ui.Signal[int]
 	// trackInfoID backs trackInfoSubject.
 	trackInfoID *ui.Signal[string]
+	// failureID backs failureSubject.
+	failureID *ui.Signal[int]
 }
 
 // seekSig is the signal of the seek bars' value, made as the first bar is.
@@ -55,4 +57,13 @@ func (s *shell) trackInfoSubject() *ui.Signal[string] {
 		s.trackInfoID = ui.NewSignal("")
 	}
 	return s.trackInfoID
+}
+
+// failureSubject is the ID of the failure whose details show, 0 for none
+// (playbackerrors.go).
+func (s *shell) failureSubject() *ui.Signal[int] {
+	if s.failureID == nil {
+		s.failureID = ui.NewSignal(0)
+	}
+	return s.failureID
 }

@@ -668,7 +668,7 @@ func (s *shell) miniChoice(key, label, detail string, on, disabled bool, chosen 
 		name += ", " + detail
 	}
 	b := s.buttonBase().Key(key).Style(style.Justify(style.Start), style.Gap(8), style.Padding(5, 8), style.MinHeight(34), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer),
-		s.hover(style.Background(k.hover)), style.Disabled(style.Opacity(0.5))).Role(ui.RoleRadio).Checked(on).Label(name).Disabled(disabled)
+		s.hover(style.Background(k.hover)), style.Disabled(style.Opacity(0.25))).Role(ui.RoleRadio).Checked(on).Label(name).Disabled(disabled)
 	b.Children(func() {
 		ui.Box().Style(style.Width(16), style.Height(16), style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
 			if on {

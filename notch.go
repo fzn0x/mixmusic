@@ -584,7 +584,7 @@ func (n *notch) buttonLook(b ui.Element, main bool) {
 	} else {
 		b.Style(style.Hover(style.Background(style.RGBA(255, 255, 255, 0.12))), style.Pressed(style.Background(style.RGBA(255, 255, 255, 0.24))))
 	}
-	b.Style(style.Disabled(style.Opacity(0.45)))
+	b.Style(style.Disabled(style.Opacity(0.225)))
 	n.keyed(b)
 }
 

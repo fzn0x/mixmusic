@@ -245,8 +245,6 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 		t = *ui.LightTheme()
 	}
 	t.Dark = k.dark
-	// MixMusic dims its disabled controls itself (dim).
-	t.DisableAutoDimming = true
 	t.Background, t.Surface = k.bg, k.surface
 	t.SurfaceHover, t.SurfacePressed = col(over(alpha(text, 0.07), bg)), col(over(alpha(text, 0.13), bg))
 	t.Border, t.Text, t.TextMuted = k.border, k.text, k.muted

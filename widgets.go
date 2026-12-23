@@ -58,9 +58,9 @@ func (s *shell) pressLook(scale, still float32) style.Attr {
 	return style.Of(style.Pressed(style.Scale(scale)), ui.Animate(&ui.Transition{Pose: true, Animation: k.spring(true)}))
 }
 
-// dim is the look of a disabled control: the app dims it itself, as MyGo
-// doesn't (look's theme, DisableAutoDimming).
-var dim = style.Disabled(style.Opacity(0.45))
+// dim is the look of a disabled button that shows less than MyGo's other
+// disabled controls, which show at half their opacity.
+var dim = style.Disabled(style.Opacity(0.225))
 
 // iconButton is a 32px button of an icon, in muted ink, which turns to ink
 // over a tint on hover, and to the accent when on.
@@ -715,7 +715,7 @@ func (s *shell) choicesOf(key, label string, selected *ui.Signal[int], options [
 		for i, o := range options {
 			on := func() bool { return selected.Get() == i }
 			b := s.buttonBase().Style(style.Gap(14), style.Padding(10, 12), style.Radius(k.radiusSm), style.Justify(style.Start), style.Align(style.Start), style.Cursor(style.CursorPointer),
-				style.Disabled(style.Opacity(0.5))).Label(o.title).Disabled(o.disabled)
+				style.Disabled(style.Opacity(0.25))).Label(o.title).Disabled(o.disabled)
 			if !o.disabled {
 				b.Style(s.hover(style.Background(k.hover)))
 			}

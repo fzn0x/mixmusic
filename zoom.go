@@ -115,7 +115,8 @@ func (s *shell) zoomBy(dir int) {
 	s.setZoom(next)
 }
 
-// setZoom chooses the zoom z, keeps it, and has the next frame tell it.
+// setZoom chooses the zoom z, keeps it, and has the window take it and
+// tell it (applyZoom), at once.
 func (s *shell) setZoom(z float64) {
 	s.set.Zoom = z
 	s.zoomToast = true
@@ -124,10 +125,7 @@ func (s *shell) setZoom(z float64) {
 		s.miniChoose(z)
 	}
 	s.save()
-	if s.win != nil {
-		// TODO(mygo 1.0): w.Invalidate() only repaints in 1.0, and runs no view again: keep what the view shows in signals, and set them (from a goroutine, in c.Post or w.Update)
-		s.win.Invalidate()
-	}
+	s.prefs.Set(s.set.Clean())
 }
 
 // miniZooms are the zooms the apps' mini players chose, one each, until
@@ -220,15 +218,14 @@ func (s *shell) zoomRow() {
 				chosen = labels[i]
 			}
 		}
-		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.selectOf(&chosen, labels).Style(style.Width(120)).Label(locales.MenuZoomLabel()).Changed() {
+		picked := ui.NewSignal(chosen)
+		s.selectOf(picked, labels).Style(style.Width(120)).Label(locales.MenuZoomLabel()).OnChange(func() {
 			for i, l := range labels {
-				if l == chosen {
+				if l == picked.Peek() {
 					s.setZoom(settings.ZoomSteps[i])
 				}
 			}
-		}
+		})
 	}, "scale")
 }
 

@@ -42,16 +42,39 @@ func (l *loaded[T]) refresh() bool {
 
 func (l *loaded[T]) isRefreshing() bool { return l.refreshing }
 
+// panelPath is the path of the side panel's own page (pageCtx), whose
+// loads a refresh asks again for with the page shown's.
+const panelPath = ""
+
+// shownKeys are the keys of what the page shown and the side panel fetched,
+// which a refresh asks again for. Read in a binding, it follows the page
+// shown.
+func (s *shell) shownKeys() map[string]bool {
+	keys := map[string]bool{}
+	path := s.router.Path()
+	for pg := range s.pages {
+		if pg.path != path && pg.path != panelPath {
+			continue
+		}
+		for key := range pg.keys {
+			if _, ok := s.loads[key]; ok {
+				keys[key] = true
+			}
+		}
+	}
+	return keys
+}
+
 // refreshPage asks again for what the page shown and the side panel
-// fetched in the frame before, which they go on showing until the answers
-// come, and renders again the views of plugins the window shows. While a
-// refresh is out, it does nothing.
+// fetched, which they go on showing until the answers come, and renders
+// again the views of plugins the window shows. While a refresh is out, it
+// does nothing.
 func (s *shell) refreshPage() {
 	if s.refreshing() {
 		return
 	}
 	asked := false
-	for key := range s.shown {
+	for key := range s.shownKeys() {
 		if l, ok := s.loads[key].(refresher); ok && l.refresh() {
 			asked = true
 		}
@@ -63,12 +86,15 @@ func (s *shell) refreshPage() {
 	if asked {
 		s.refreshAt, s.refreshTold = s.router.Location(), false
 		s.ai.reload()
+		s.loadsChanged()
 	}
 }
 
 // refreshing tells whether a refresh asks again for what the page shows.
+// Read in a binding, it follows the loads.
 func (s *shell) refreshing() bool {
-	for key := range s.shown {
+	s.loadsVer.Get()
+	for key := range s.shownKeys() {
 		if s.refreshingKey(key) {
 			return true
 		}
@@ -89,34 +115,26 @@ func (s *shell) refreshFailed(err error) {
 		return
 	}
 	s.refreshTold = true
-	s.notes = append(s.notes, player.Notice{Message: locales.RefreshFailed(errorText(err)), Error: true})
+	s.tell(player.Notice{Message: locales.RefreshFailed(errorText(err)), Error: true})
 }
 
 // nothingToRefresh tells whether the page shows only what is always
-// current: it fetched nothing, and shows no plugin's view.
-func (s *shell) nothingToRefresh() bool { return len(s.shown) == 0 && len(s.mountedViews) == 0 }
+// current: it fetched nothing, and shows no plugin's view. Read in a
+// binding, it follows the loads.
+func (s *shell) nothingToRefresh() bool {
+	s.loadsVer.Get()
+	return len(s.shownKeys()) == 0 && len(s.mountedViews) == 0
+}
 
-// keepShown keeps what the page shown and the side panel fetched in the
-// frame, which a refresh asks again for, and tells screen readers that a
-// refresh ended: not one whose toast told it failed, which they hear, nor
-// one of a page the user left meanwhile. The refresh button, built before
-// the page, shows what this frame found in the next, which it asks for.
+// keepShown tells screen readers that a refresh ended: not one whose toast
+// told it failed, which they hear, nor one of a page the user left
+// meanwhile. It runs as the loads change (keepUp).
 func (s *shell) keepShown() {
-	c := ui.Current()
-	s.shown, s.showing = s.showing, s.shown
-	clear(s.showing)
-	// It keeps what it found too: a phone builds no refresh button, and a
-	// frame asked for each frame would never let the window rest.
-	if off, busy := s.nothingToRefresh(), s.refreshing(); off != s.refreshOff || busy != s.refreshBusy {
-		s.refreshOff, s.refreshBusy = off, busy
-		// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
-		c.Invalidate()
-	}
 	if s.refreshAt == "" || s.refreshing() {
 		return
 	}
 	if s.refreshAt == s.router.Location() && !s.refreshTold {
-		c.Announce(locales.RefreshPageRefreshed())
+		ui.Current().Announce(locales.RefreshPageRefreshed())
 	}
 	s.refreshAt = ""
 }
@@ -127,48 +145,27 @@ func (s *shell) keepShown() {
 // songs: there, it keeps its place.
 func (s *shell) refreshButton() {
 	k := &s.lk
-	busy, off := s.refreshing(), s.nothingToRefresh()
-	s.refreshBusy, s.refreshOff = busy, off
-	// The tooltip names the keys where the window shows keys (showsKeys),
-	// written again once they changed.
-	keys := ""
+	// The tooltip names the keys where the window shows keys (showsKeys).
+	tip := locales.RefreshThisPage()
 	if s.showsKeys() {
-		keys = s.shortcutOf(command{id: "view.refresh", shortcut: refreshKeys})
-	}
-	if keys != s.refreshTipOf || s.refreshTip == "" {
-		s.refreshTip, s.refreshTipOf = locales.RefreshThisPage(), keys
-		if label := shortcutLabel(keys); label != "" {
-			s.refreshTip = locales.RefreshTipShortcut(label)
+		if label := shortcutLabel(s.shortcutOf(command{id: "view.refresh", shortcut: refreshKeys})); label != "" {
+			tip = locales.RefreshTipShortcut(label)
 		}
 	}
-	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-	b := s.buttonBase().Style(style.Width(32), style.Height(32), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer)).Label(locales.RefreshThisPage()).Tooltip(s.refreshTip).
-		Disabled(off)
-	ink := k.muted
-	// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	switch {
-	case busy:
-	case b.Pressed():
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		b.Background(k.press)
-	case b.Hovered():
-		ink = k.text
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		b.Background(k.hover)
-	}
-	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-	if b.Clicked() && !busy {
-		s.refreshPage()
-	}
+	b := s.buttonBase().Style(style.Width(32), style.Height(32), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer),
+		style.TextColor(k.muted), style.When(func() bool { return !s.refreshing() }, s.hover(style.Background(k.hover), style.TextColor(k.text)), style.Pressed(style.Background(k.press))), dim).
+		Label(locales.RefreshThisPage()).Tooltip(tip).Disabled(s.nothingToRefresh)
+	b.OnClick(func() {
+		if !s.refreshing() {
+			s.refreshPage()
+		}
+	})
 	// The same button, either way: the keyboard's focus stays on it.
 	b.Children(func() {
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if busy {
+		ui.Show(s.refreshing, func() {
 			ui.Spinner().Style(style.Width(16), style.Height(16)).Label(locales.RefreshRefreshing())
-			return
-		}
-		// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.Icon(icon("refresh")).Style(style.FontSize(18), style.TextColor(ink))
+		}, func() {
+			ui.Icon(icon("refresh")).Style(style.FontSize(18))
+		})
 	})
 }

@@ -41,6 +41,10 @@ type signals struct {
 	localVer *ui.Signal[int]
 	// identifyVer counts what song recognition told (app.OnIdentify).
 	identifyVer *ui.Signal[int]
+	// tick counts the waits wake asked for that ended; tickAt is when the
+	// next ends, zero while none waits.
+	tick   *ui.Signal[int]
+	tickAt time.Time
 	// viewVer counts the changes handlers made to the plain state the
 	// islands of the page shown read (touch).
 	viewVer *ui.Signal[int]
@@ -82,6 +86,7 @@ func (s *shell) newSignals() {
 	s.loadsVer = ui.NewSignal(uint64(0))
 	s.scale = ui.NewSignal(float32(0))
 	s.viewVer = ui.NewSignal(0)
+	s.tick = ui.NewSignal(0)
 }
 
 // mount makes what the window's parts follow of the shell, as its view
@@ -220,6 +225,25 @@ func (s *shell) keepUp(fns ...func()) {
 // island shows calls it, and the island is made again. The pages the router
 // keeps hidden are made again as they show.
 func (s *shell) touch() { s.viewVer.Set(s.viewVer.Peek() + 1) }
+
+// wake has what reads it, a binding or an island, run again once d has
+// passed: as the view asked for a frame later before MyGo 1.0 (c.After(d)),
+// to tell again once the typing pauses.
+func (s *shell) wake(d time.Duration) {
+	s.tick.Get()
+	c := ui.Current()
+	at := c.Now().Add(d)
+	if !s.tickAt.IsZero() && !s.tickAt.After(at) {
+		return
+	}
+	s.tickAt = at
+	c.After(d, func() {
+		if s.tickAt.Equal(at) {
+			s.tickAt = time.Time{}
+		}
+		s.tick.Set(s.tick.Peek() + 1)
+	})
+}
 
 // tell shows notices as toasts, above the player bar.
 func (s *shell) tell(ns ...player.Notice) {

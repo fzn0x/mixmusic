@@ -73,10 +73,10 @@ func (s *shell) linkFailed(l media.Link, err error) {
 				locales.PlaylistCopyAction(), func() { s.copyPlaylist(q) }})
 			return
 		}
-		s.actionToasts = append(s.actionToasts, actionToast{errorText(err), locales.ShellToastSettings(), func() { s.navigate("/settings/accounts") }})
+		s.tellAction(actionToast{errorText(err), locales.ShellToastSettings(), func() { s.navigate("/settings/accounts") }})
 		return
 	}
-	s.notes = append(s.notes, player.Notice{Message: locales.TopbarLinkCantOpen(errorText(err)), Error: true})
+	s.tell(player.Notice{Message: locales.TopbarLinkCantOpen(errorText(err)), Error: true})
 }
 
 // linkSuggestion is what the search box suggests for l, a link it opens:
@@ -85,8 +85,7 @@ func (s *shell) linkFailed(l media.Link, err error) {
 func (s *shell) linkSuggestion(l media.Link) *app.Linked {
 	c := ui.Current()
 	if wait := suggestPause - c.Now().Sub(s.queryAt); wait > 0 {
-		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-		c.After(wait)
+		s.wake(wait)
 		return nil
 	}
 	if res := s.readLink(l); res.done && res.err == nil {

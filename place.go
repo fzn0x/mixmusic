@@ -2,7 +2,6 @@ package main
 
 import (
 	"encoding/json"
-	"sync/atomic"
 	"time"
 
 	"github.com/egoist/mygo"
@@ -55,11 +54,9 @@ func (s *shell) place() []byte {
 }
 
 // backTo is the scroll of the page that comes back, until it applies.
-// asked is set while a frame is asked for.
 type backTo struct {
 	place
 	until time.Time
-	asked atomic.Bool
 }
 
 // comeBack shows the page of data, a place kept, and has it scroll as far
@@ -77,31 +74,31 @@ func (s *shell) comeBack(data []byte) {
 	}
 }
 
-// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 // scrollBack scrolls the page shown, which sc keeps, as far as it was
 // before the system ended MixMusic, once the page is that tall: not once
 // another page shows, nor once the user scrolled it. After placeWait, it
-// goes as far as it can. Until then, a frame comes now and then, as the
-// page loads, for the one after its content grew.
+// goes as far as it can.
 func (s *shell) scrollBack(sc *ui.ScrollState) {
-	c := ui.Current()
 	b := s.back
-	switch {
-	case b == nil:
+	if b == nil {
 		return
-	case s.router.Location() != b.Location || sc.Y > 0:
-		s.back = nil
-	case sc.MaxY >= b.Y:
-		sc.Y, s.back = b.Y, nil
-	case time.Now().After(b.until):
-		sc.Y, s.back = sc.MaxY, nil
-	default:
-		if b.asked.CompareAndSwap(false, true) {
-			time.AfterFunc(100*time.Millisecond, func() {
-				b.asked.Store(false)
-				// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
-				c.Invalidate()
-			})
-		}
 	}
+	type at struct{ y, maxY float32 }
+	ui.Watch(func() at { return at{sc.Y(), sc.MaxY()} }, func(v, _ at) {
+		switch {
+		case s.back != b:
+		case s.router.Location() != b.Location || v.y > 0:
+			s.back = nil
+		case v.maxY >= b.Y:
+			sc.ScrollTo(sc.X(), b.Y)
+			s.back = nil
+		}
+	})
+	c := ui.Current()
+	ui.OnCleanup(c.After(max(time.Until(b.until), 0), func() {
+		if s.back == b {
+			sc.ScrollTo(sc.X(), sc.MaxY())
+			s.back = nil
+		}
+	}))
 }

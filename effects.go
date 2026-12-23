@@ -113,28 +113,43 @@ func themeEffects(th addons.Theme, chosen map[string]string) effects {
 // the view.
 func (s *shell) ground(root ui.Element) { s.groundOf(root, false) }
 
-// groundOf is ground for the main window, or for the mini player.
+// groundOf is ground for the main window, or for the mini player. It is
+// painted again as what it shows of changes: the track and its cover's
+// colour, whether it plays, the page, the look and the settings.
 func (s *shell) groundOf(root ui.Element, mini bool) {
-	if paint := s.groundPaintOf(mini); paint != nil {
-		root.Draw(paint)
-	}
+	root.Draw(func(p *ui.Painter, r ui.Rect) {
+		if paint := s.groundPaintOf(mini); paint != nil {
+			paint(p, r)
+		}
+	})
+	ui.Effect(func() {
+		s.play.Get()
+		s.look.Get()
+		s.prefs.Get()
+		s.router.Path()
+		root.Repaint()
+	})
 }
 
 // groundOn fills e with the ground as the window shows it where e is, over
 // what scrolls under e: a row pinned over a page shows as the ground
 // around it does.
 func (s *shell) groundOn(e ui.Element) {
-	c := ui.Current()
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	e.Background(s.lk.bg)
-	paint := s.groundPaint()
-	if paint == nil {
-		return
-	}
-	// TODO(mygo 1.0): c.Size() returns a ui.Reader[ui.Size] (.Get().Width, .Get().Height) in 1.0: read it with Get in a binding to follow it
-	w, h := c.Size()
-	window := ui.Rect{W: w, H: h}
-	e.Draw(func(p *ui.Painter, r ui.Rect) { p.Clip(r, 0, func() { paint(p, window) }) })
+	e.Style(style.Background(s.lk.bg))
+	size := ui.Current().Size()
+	e.Draw(func(p *ui.Painter, r ui.Rect) {
+		paint := s.groundPaint()
+		if paint == nil {
+			return
+		}
+		w := size.Peek()
+		p.Clip(r, 0, func() { paint(p, ui.Rect{W: w.Width, H: w.Height}) })
+	})
+	ui.Effect(func() {
+		s.play.Get()
+		s.look.Get()
+		e.Repaint()
+	})
 }
 
 // groundPaint paints the theme's ground on the window's box, or is nil
@@ -225,8 +240,7 @@ func (s *shell) frosted(panel ui.Element) ui.Element {
 	case k.fx.blur > 0:
 		return panel.Material(glass.Blur{Radius: k.fx.blur})
 	}
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	return panel.Background(s.panelFill(col(over(nrgba(k.surface), nrgba(k.bg)))))
+	return panel.Style(style.Background(s.panelFill(col(over(nrgba(k.surface), nrgba(k.bg))))))
 }
 
 // frost is frosted glass of a colour: what is under it blurred, under its

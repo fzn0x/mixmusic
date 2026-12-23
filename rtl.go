@@ -17,8 +17,7 @@ import "github.com/egoist/mygo/ui"
 // left.
 func barInsets() (start, end float32) {
 	c := ui.Current()
-	// TODO(mygo 1.0): c.TitleBar() returns a ui.Reader[ui.TitleBar] in 1.0: read it with Get in a binding to follow it
-	bar := c.TitleBar()
+	bar := c.TitleBar().Get()
 	if c.Direction() == ui.RightToLeft {
 		return bar.Right, bar.Left
 	}

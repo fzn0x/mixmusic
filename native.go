@@ -540,7 +540,7 @@ type shell struct {
 	// resetting asks to reset the settings; recording is the command whose
 	// shortcut the user presses the keys of, recordingFocused whether its
 	// button had the focus in the last frame.
-	resetting        bool
+	resetting        *ui.Signal[bool]
 	recording        *ui.Signal[string]
 	recordingFocused bool
 	// plainKeys are the commands' keys without modifiers that a focused
@@ -554,6 +554,7 @@ type shell struct {
 	// offer is the new version the window offers, until the user answers;
 	// updating is set while it downloads, updated once it is installed.
 	offer                   *app.Release
+	offering                *ui.Signal[*app.Release]
 	updating                bool
 	updateDone, updateTotal int64
 	updated                 string
@@ -616,6 +617,8 @@ func newShell(a *app.App, p *player.Player) *shell {
 	s.panel = ui.NewSignal("")
 	s.paletteOpen = ui.NewSignal(false)
 	s.recording = ui.NewSignal("")
+	s.resetting = ui.NewSignal(false)
+	s.offering = ui.NewSignal[*app.Release](nil)
 	// The faces of the font files the user added, before the first look.
 	s.registerUserFonts()
 	// The player's notices say the errors they know in the language.
@@ -769,6 +772,7 @@ func (s *shell) refresh() {
 	s.followCountry()
 	if s.offer == nil {
 		s.offer = s.svc.System.UpdateOffer()
+		s.offering.Set(s.offer)
 	}
 	s.restyle()
 	s.syncPlugins()

@@ -26,7 +26,7 @@ func (s *shell) view() {
 	// What the view did in every frame before MyGo 1.0, which does nothing
 	// while what it reads didn't change.
 	s.keepUp(s.seekFrame, s.followArtwork, s.keepYouTubePlaylists, s.keepSpotifyPlaylists, s.keepYouTubeSongs,
-		s.keepLibrary, s.followLink, s.privateToast, s.missingFontToast, s.fileToast, s.followOnTop, s.zoomInKey)
+		s.keepLibrary, s.followLink, s.privateToast, s.missingFontToast, s.fileToast, s.followOnTop, s.zoomInKey, s.keepShown)
 	s.shortcuts()
 	// What was told before the window, as at its start.
 	s.toastSoon()
@@ -60,6 +60,7 @@ func (s *shell) window() {
 	s.coverDialog()
 	s.headphonesDialog()
 	s.updateOffer()
+	s.resetDialog()
 	s.backupDialogs()
 	s.audioAsAccountOffer()
 	s.questionDialog()
@@ -125,9 +126,12 @@ func (s *shell) computerShell() {
 			s.topBar()
 			ui.Row().Key(keyPane).Style(style.Grow(1), style.MinHeight(0), style.Align(style.Stretch), style.Reverse(swapped)).Children(func() {
 				s.mainPane()
+				// The panel's loads refresh with the page's (shownKeys).
 				ui.Show(s.sidePanelShown, func() {
-					s.sidePanel()
-					s.panelEdge()
+					s.inPage(s.newPage(panelPath), func() {
+						s.sidePanel()
+						s.panelEdge()
+					})
 				})
 			})
 		})
@@ -208,7 +212,7 @@ func (s *shell) inPage(pg *pageCtx, fn func()) {
 func (s *shell) island(fn func()) {
 	pg := s.cur
 	ui.Dynamic(func() {
-		if pg == nil || s.router.Path() == pg.path {
+		if pg == nil || pg.path == panelPath || s.router.Path() == pg.path {
 			s.viewVer.Get()
 		}
 		s.inPage(pg, fn)

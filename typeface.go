@@ -91,9 +91,9 @@ func (s *shell) faceSelect(key, label string, name *string) {
 	}
 	ui.Column().Style(style.Gap(4)).Children(func() {
 		ui.Text(label).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
-		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.selectOf(&chosen, labels).Style(style.Width(220)).Label(label).Changed() {
+		picked := ui.NewSignal(chosen)
+		s.selectOf(picked, labels).Style(style.Width(220)).Label(label).OnChange(func() {
+			chosen := picked.Peek()
 			switch chosen {
 			case file:
 				s.chooseFontFile(name)
@@ -104,7 +104,7 @@ func (s *shell) faceSelect(key, label string, name *string) {
 				*name = chosen
 				s.save()
 			}
-		}
+		})
 	})
 }
 

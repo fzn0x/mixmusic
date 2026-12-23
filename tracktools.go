@@ -42,8 +42,12 @@ type trackToolsOptions struct {
 // trackTool is how the user sorted a list of tracks, and what they search
 // in it.
 type trackTool struct {
-	sort  string
+	sort string
+	// query is what the box holds, as text last made the view; ver counts the
+	// changes of the sort that the lists follow.
 	query string
+	text  *ui.Signal[string]
+	ver   *ui.Signal[int]
 	// reverse turns the sort the other way, and added is what the sort by
 	// Date added ranks by (trackToolsOptions).
 	reverse bool
@@ -103,35 +107,46 @@ func (s *shell) trackToolsWith(key, noun string, tracks []media.Track, opts trac
 	k := &s.lk
 	tool := s.tools[key]
 	if tool == nil {
-		tool = &trackTool{sort: "order"}
+		tool = &trackTool{sort: "order", text: ui.NewSignal(""), ver: ui.NewSignal(0)}
 		s.tools[key] = tool
 	}
 	if len(tracks) < 2 {
 		return viewTracks(tracks, "order", "", nil)
 	}
 	tool.added = opts.added
+	// The lists follow what the user typed and chose.
+	tool.ver.Get()
+	query := tool.text.Get()
+	changed := !tool.viewMade() || tool.viewSort != tool.sort || tool.viewQuery != query || tool.viewReverse != tool.reverse
+	tool.query = query
 	view := tool.viewOf(tracks, s.svc.Collection)
 	row, pin := s.pinRow(key + "-tools")
-	query, sort, reverse := tool.query, tool.sort, tool.reverse
-	row.Gap(12).Children(func() {
-		s.filterBox(key+"-search", locales.TrackToolsSearchPlaceholder(noun), locales.TrackToolsSearchLabel(noun), &tool.query, false, func() { tool.query = "" })
+	row.Style(style.Gap(12)).Children(func() {
+		s.filterBox(key+"-search", locales.TrackToolsSearchPlaceholder(noun), locales.TrackToolsSearchLabel(noun), tool.text, false, func() { tool.text.Set("") })
 		s.trackSortSelect(key, noun, tool, opts)
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if strings.TrimSpace(tool.query) != "" {
+		if strings.TrimSpace(query) != "" {
 			ui.Text(locales.TrackToolsShown(len(view.tracks), len(tracks))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
 		}
 	})
-	if pin != nil && pin.pinned {
-		if tool.query != query || tool.sort != sort || tool.reverse != reverse {
-			// The page builds again from there (pageScroll).
-			s.pageScrolled().Y = pin.at()
-		}
-		if strings.TrimSpace(tool.query) != "" {
-			s.here.room = max(s.here.room, pin.at()+s.here.view)
-		}
+	pg := pin.pg
+	if pin.pinned.Peek() {
+		// The page scrolls from there, and keeps the room for the row to
+		// stay pinned while few tracks match (pageRoom): the view may not
+		// write signals as it is made.
+		ui.Current().Post(func() {
+			if changed {
+				s.scrollOf(pg).ScrollTo(0, pin.at())
+			}
+			if strings.TrimSpace(query) != "" {
+				pg.room.Set(max(pg.room.Peek(), pin.at()+pg.view))
+			}
+		})
 	}
 	return view
 }
+
+// viewMade reports whether a view was made before.
+func (t *trackTool) viewMade() bool { return t.of != nil }
 
 // trackSortSelect is the menu of the sorts of the list of key, which noun
 // names, as tool has them, and those opts offers: Date added, after the
@@ -156,18 +171,19 @@ func (s *shell) trackSortSelect(key, noun string, tool *trackTool, opts trackToo
 	if opts.reverse {
 		options = append(slices.Clone(labels), locales.TrackToolsReverse())
 	}
-	chosen := labels[at]
-	// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-	// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-	if !s.selectOf(&chosen, options).Style(style.Width(180)).Label(locales.TrackToolsSortBy()).Changed() {
-		return
-	}
-	switch i := slices.Index(options, chosen); {
-	case opts.reverse && i == len(options)-1:
-		tool.reverse = !tool.reverse
-	case i >= 0 && i < len(sorts) && sorts[i] != tool.sort:
-		tool.sort, tool.reverse = sorts[i], false
-	}
+	chosen := ui.NewSignal(labels[at])
+	s.selectOf(chosen, options).Style(style.Width(180)).Label(locales.TrackToolsSortBy()).OnChange(func() {
+		switch i := slices.Index(options, chosen.Peek()); {
+		case opts.reverse && i == len(options)-1:
+			tool.reverse = !tool.reverse
+		case i >= 0 && i < len(sorts) && sorts[i] != tool.sort:
+			tool.sort, tool.reverse = sorts[i], false
+		default:
+			return
+		}
+		// The lists show it as they are made again.
+		tool.ver.Set(tool.ver.Peek() + 1)
+	})
 }
 
 // filterBox is the 36px box, outlined or, with tonal controls, filled,
@@ -215,8 +231,8 @@ func (s *shell) filterBox(key, placeholder, label string, query *ui.Signal[strin
 
 // searching is what the user searches in the list of key, if anything.
 func (s *shell) searching(key string) string {
-	if tool := s.tools[key]; tool != nil {
-		return strings.TrimSpace(tool.query)
+	if tool := s.tools[key]; tool != nil && tool.text != nil {
+		return strings.TrimSpace(tool.text.Get())
 	}
 	return ""
 }

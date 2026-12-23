@@ -318,7 +318,9 @@ jobs:
               b="$(basename "$f")"
               cp "$f" "release/${b%-"$target".delta}-$files.delta"
             done
-            for f in "$dir"update-"$target".json; do
+            # None of a build without the key: a pattern, so that nullglob
+            # leaves it out.
+            for f in "$dir"update-"$target".jso[n]; do
               if [ "$files" = "$target" ]; then
                 cp "$f" "release/update-$files.json"
                 continue

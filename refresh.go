@@ -37,6 +37,8 @@ func (l *loaded[T]) refresh() bool {
 		return false
 	}
 	l.again, l.refreshing = true, true
+	// What shows it asks again (fetch).
+	l.changed()
 	return true
 }
 

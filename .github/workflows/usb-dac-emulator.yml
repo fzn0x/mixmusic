@@ -1,0 +1,96 @@
+name: USB DAC in the emulator
+
+# An experiment for #1209, MixMusic's own driver for USB audio DACs on
+# Android: does Android's emulator show a USB DAC when QEMU gives it one?
+# QEMU's usb-audio is a USB Audio Class 1 DAC, at full speed, 48 kHz and
+# synchronous, on an xHCI controller (qemu-xhci) added with -qemu. The
+# probe (.github/scripts/usb-dac-probe.sh) only reads, and says in the log
+# and the job's summary what each level sees: the kernel (the DAC's node
+# under /dev/bus/usb), and apps (Android's USB host feature, which an app
+# needs to ask for it). Then the drive (.github/scripts/usb-dac-drive.sh)
+# runs two tests as root over adb, which drive the DAC through that node.
+# The usbfs package's TestEmulatorDAC plays to it, gives it back to the
+# kernel's driver, sets its volume, and kills a program that holds it.
+# The output package's TestEmulatorDriver plays to it through MixMusic's
+# driver itself, as Exclusive mode does on a phone, and gives it back.
+# CI only: never an emulator on a maintainer's PC.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/usb-dac-emulator.yml
+      - .github/scripts/usb-dac-probe.sh
+      - .github/scripts/usb-dac-drive.sh
+      - internal/audio/usbaudio/**
+      - internal/audio/output/usbdac*
+
+permissions:
+  contents: read
+
+# A new push to the pull request stops the older run's emulators.
+concurrency:
+  group: usb-dac-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    name: Android API ${{ matrix.api }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # Android 15 on pull requests, as 11, 13 and 15 have answered
+        # alike in every run; all three when run by hand. The emulator's
+        # images of Android 8 and 9 (kernels 3.18 and 4.4) have no xHCI
+        # driver: QEMU's controller shows on PCI, unbound, and the DAC
+        # never appears.
+        api: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '[30, 33, 35]' || '[35]') }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - run: bash .github/scripts/retry.sh 45 go mod download
+      # A static binary for linux/amd64 runs on Android's x86_64 images as
+      # it is.
+      - name: The test that drives the DAC
+        run: CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go test -c -o "$RUNNER_TEMP/usbfs.test" ./internal/audio/usbaudio/usbfs
+      # The output package builds for Android with the NDK's clang (cgo),
+      # as the app does, which the runner has with the SDK: a binary
+      # Android's linker runs from adb's shell.
+      - name: The test that plays through the driver
+        run: |
+          ndk="${ANDROID_NDK_LATEST_HOME:-${ANDROID_NDK_HOME:-}}"
+          if [ ! -d "$ndk" ]; then
+            echo "::error::The runner has no NDK"
+            exit 1
+          fi
+          CGO_ENABLED=1 CC="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android26-clang" GOOS=android GOARCH=amd64 \
+            go test -c -o "$RUNNER_TEMP/output.test" ./internal/audio/output
+      # Android's emulator runs on KVM, which the runner has for root alone.
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      # -show-kernel puts Android's kernel messages in the log, the USB
+      # enumeration among them. Everything after -qemu goes to QEMU. The
+      # action runs the script line by line.
+      - name: The DAC as Android sees it, then driven
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none -show-kernel -qemu -device qemu-xhci -device usb-audio
+          # QEMU stops at once on a device it doesn't know; the action then
+          # waits for a boot that never comes.
+          emulator-boot-timeout: 300
+          disable-animations: true
+          script: |
+            bash .github/scripts/usb-dac-probe.sh
+            bash .github/scripts/usb-dac-drive.sh ${{ runner.temp }}/usbfs.test TestEmulatorDAC
+            bash .github/scripts/usb-dac-drive.sh ${{ runner.temp }}/output.test TestEmulatorDriver

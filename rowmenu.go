@@ -3,13 +3,13 @@ package main
 import (
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
-	// rowMenuOpen is the menu of a row's more button opened by a tap on a
-	// phone or a tablet (rowMenu): the button's key, and whether it shows.
 )
 
+// rowMenuOpen is the menu of a row's more button opened by a tap on a
+// phone or a tablet (rowMenu): the button's key, and whether it shows.
 type rowMenuOpen struct {
-	key  string
-	open bool
+	key  *ui.Signal[string]
+	open *ui.Signal[bool]
 }
 
 // rowMenu gives b, the more button of a row in a list, keyed key, the menu
@@ -23,17 +23,21 @@ func (s *shell) rowMenu(b ui.Element, key string, build func(m *ui.Menu)) ui.Ele
 	if !onPhone {
 		return b.Menu(build)
 	}
-	// TODO(mygo 1.0): this handler changes s.rowMenus, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-	b.OnClick(func() {
-		s.rowMenus = rowMenuOpen{key: key, open: true}
-	})
-	b.Role(ui.RoleMenuButton).Expanded(s.rowMenus.key == key && s.rowMenus.open)
-	if s.rowMenus.key != key {
-		return b
+	rm := &s.rowMenus
+	if rm.key == nil {
+		rm.key, rm.open = ui.NewSignal(""), ui.NewSignal(false)
 	}
+	mine := func() bool { return rm.key.Get() == key }
+	b.OnClick(func() {
+		rm.key.Set(key)
+		rm.open.Set(true)
+	})
+	b.Role(ui.RoleMenuButton).Expanded(func() bool { return mine() && rm.open.Get() })
 	b.Children(func() {
-		ui.Box().Key("menu").Style(style.Position(style.Absolute), style.Top(0), style.Right(0), style.Bottom(0), style.Left(0)).PassThrough(true).AccessHidden(true).TabStop(false).
-			PopoverMenuButton(build, ui.PopoverMenuButtonOptions{At: style.AnchorBottomEnd, Self: style.AnchorTopEnd, Open: &s.rowMenus.open})
+		ui.Show(mine, func() {
+			ui.Box().Key("menu").Style(style.Position(style.Absolute), style.Top(0), style.Right(0), style.Bottom(0), style.Left(0)).PassThrough(true).AccessHidden(true).TabStop(false).
+				PopoverMenuButton(build, ui.PopoverMenuButtonOptions{Placement: ui.Placement{Side: ui.SideBottom, Align: style.End}, Open: rm.open})
+		})
 	})
 	return b
 }

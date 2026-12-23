@@ -87,8 +87,6 @@ jobs:
       REF: refs/heads/master
     steps:
       - uses: actions/checkout@v7
-        with:
-          submodules: true # Flathub's shared modules
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod

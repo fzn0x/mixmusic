@@ -607,7 +607,7 @@ language lacks.
 
 [packaging/flatpak](packaging/flatpak) packs the app of the Linux build
 into a Flatpak, `io.github.fzn0x.mixmusic`, on the GNOME runtime, with the
-tray's library from Flathub's shared modules (a git submodule) and Node.js
+the layer shell's library and Node.js
 from the SDK's extension, for x64 and Arm64: the manifest takes the
 Linux archive of the architecture it builds for. CI builds both on every
 pull request, each on a runner of its architecture, installs them and
@@ -618,7 +618,6 @@ artifacts are the bundles. To build it on Linux, with
 same with `arm64` for `amd64`):
 
 ```sh
-git submodule update --init
 bun run build -- -platform linux/amd64
 mkdir -p packaging/flatpak/dist
 cp build/linux-amd64/mixmusic-*-linux-amd64.tar.gz packaging/flatpak/dist/mixmusic-linux-amd64.tar.gz

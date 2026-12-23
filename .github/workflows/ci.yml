@@ -757,8 +757,6 @@ jobs:
           cp -a /var/lib/flatpak "$RUNNER_TEMP/flatpak"
           echo "FLATPAK_SYSTEM_DIR=$RUNNER_TEMP/flatpak" >> "$GITHUB_ENV"
       - uses: actions/checkout@v7
-        with:
-          submodules: true # Flathub's shared modules
       # For the metadata's releases, which tools/metainfo writes.
       - uses: actions/setup-go@v6
         with:

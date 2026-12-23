@@ -616,7 +616,6 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ env.REF }}
-          submodules: true # Flathub's shared modules
       # For the metadata's releases, which tools/metainfo writes.
       - uses: actions/setup-go@v6
         with:

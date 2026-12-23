@@ -185,7 +185,7 @@ func (s *shell) orderable(el ui.Element, list, key string, keys []string, tiles 
 		return func() {
 			if to := i + by; to >= 0 && to < len(keys) && can(key, keys[to]) {
 				move(key, keys[to])
-				s.order.focus = list + " " + key
+				s.orderFocus(list + " " + key)
 				s.touch()
 			}
 		}
@@ -197,9 +197,21 @@ func (s *shell) orderable(el ui.Element, list, key string, keys []string, tiles 
 		el.OnShortcut(ui.Alt, ui.KeyRight, step(1))
 	}
 	if s.order.focus == list+" "+key {
-		s.order.focus = ""
 		el.AutoFocus()
 	}
+}
+
+// orderFocus has the item mark names, by its list and key, take the focus
+// as it's built where the keys moved it to. The list may be built more
+// than once for a move, as what keeps it changes too: the mark holds a
+// moment, and then the item never takes the focus unasked.
+func (s *shell) orderFocus(mark string) {
+	s.order.focus = mark
+	ui.Current().After(focusWait, func() {
+		if s.order.focus == mark {
+			s.order.focus = ""
+		}
+	})
 }
 
 // natural is whether a sort of the mixes lists the other way round at

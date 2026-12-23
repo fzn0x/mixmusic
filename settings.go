@@ -332,6 +332,8 @@ func (s *shell) settingInput(key, saved string, commit func(string)) (*ui.TextIn
 	in := ui.TextInput(d.text)
 	if kind, ok := settingKeyboards[key]; ok {
 		keyboard(in, kind)
+	} else {
+		unhovered(in.Element)
 	}
 	done := func() {
 		if v := strings.TrimSpace(d.text.Peek()); v != saved {

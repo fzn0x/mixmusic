@@ -265,7 +265,7 @@ func (s *shell) tasteMap(m *taste.Map) {
 			if st.Artist.ID != "" {
 				hit.Style(style.Cursor(style.CursorPointer))
 			}
-			hit.OnHover(func(in bool) {
+			pointedAt(hit, func(in bool) {
 				switch {
 				case in:
 					over.Set(i + 1)
@@ -475,7 +475,7 @@ func (s *shell) tasteGroups(m *taste.Map) {
 				return style.Transparent
 			}),
 			s.hoverWhile(func() bool { return !on() }, style.Background(k.theme.SurfaceHover))).Label(title + ": " + listed + ", " + members)
-		row.OnHover(func(in bool) {
+		pointedAt(row, func(in bool) {
 			switch {
 			case in:
 				t.hover.Set(g + 1)

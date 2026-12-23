@@ -163,7 +163,7 @@ func (s *shell) songTileButtons(tile ui.Element, key string, t media.Track, rise
 func (s *shell) tileButton(key, name, label string) ui.Element {
 	k := &s.lk
 	b := s.buttonBase().Key(key).Style(style.Width(32), style.Height(32), style.Radius(16), style.Align(style.Center), style.Justify(style.Center), style.Cursor(style.CursorPointer),
-		style.Background(k.scrim), style.Hover(style.Background(k.raised)), style.Pressed(style.Background(k.raised)), s.pressLook(0.9, 0)).Label(label).Tooltip(label)
+		style.Background(k.scrim), s.hover(style.Background(k.raised)), style.Pressed(style.Background(k.raised)), s.pressLook(0.9, 0)).Label(label).Tooltip(label)
 	b.Children(func() {
 		ui.Icon(lineIcon(name)).Style(style.FontSize(16), style.TextColor(k.text))
 	})

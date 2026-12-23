@@ -230,7 +230,7 @@ func (s *shell) folderRows(e sideEntry, v folderView) {
 	})
 	head.Style(style.When(over.Get, style.Shadow(style.BoxShadow{Spread: 2, Color: k.accent, Inset: true})))
 	hov := ui.NewSignal(false)
-	head.OnHover(func(in bool) { hov.Set(in) })
+	s.rowHover(head, hov)
 	head.Children(func() {
 		ui.Icon(func() *ui.SVG {
 			if open.Get() {

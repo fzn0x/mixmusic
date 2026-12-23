@@ -425,7 +425,7 @@ func (s *shell) barChart(key string, bars []chartBar, tip *dayTip, label, keys s
 		ui.Row().Style(style.Position(style.Absolute), style.Top(0), style.Right(0), style.Bottom(0), style.Left(0), style.Align(style.Stretch)).Children(func() {
 			for i := range bars {
 				columns[i] = ui.Box().Style(style.Grow(1), style.Basis(0), style.MinWidth(0))
-				columns[i].OnHover(func(in bool) {
+				pointedAt(columns[i], func(in bool) {
 					switch {
 					case in:
 						tip.over = i + 1

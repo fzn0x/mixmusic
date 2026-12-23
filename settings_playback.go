@@ -21,8 +21,9 @@ var spotifyPlaysHere = app.SpotifyPlaysHere()
 // spotifyPlays is how the player plays Spotify tracks, the choice that
 // applies with the sign-in (app.PlayerSpotifyPlays), not the one stored:
 // signed out, or with a web session that can't stream, In MixMusic plays
-// them from YouTube Music, in MixMusic's engine. It changes with the
-// settings and the sign-in alone (#1516).
+// them from YouTube Music, in MixMusic's engine, and so does On Spotify
+// Connect with such a web session (#1518). It changes with the settings
+// and the sign-in alone (#1516).
 func (s *shell) spotifyPlays() settings.SpotifyPlayback {
 	return app.PlayerSpotifyPlays(s.set.SpotifyPlays(), s.accounts().Spotify)
 }
@@ -97,7 +98,10 @@ func (s *shell) spotifyTrackSettings(c *ui.Context) {
 		case s.set.SpotifyPlayback == settings.SpotifyPlaybackConnect:
 			s.deviceRow(c)
 		}
-		s.hint(c, spotifyLossless(s.set.SpotifyPlayback))
+		// A web session plays no lossless audio: Spotify plays nothing to it.
+		if !sp.WebSession || sp.Streaming {
+			s.hint(c, spotifyLossless(s.set.SpotifyPlayback))
+		}
 	})
 }
 

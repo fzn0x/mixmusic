@@ -96,7 +96,7 @@ func (s *shell) linkSuggestion(l media.Link) *app.Linked {
 
 // linkedItem is the row of v, what the link l names, among the search
 // box's suggestions: as a suggested item's, but that of a radio says so.
-func (s *shell) linkedItem(cb ui.ComboboxParts, l media.Link, v app.Linked) {
+func (s *shell) linkedItem(cb *ui.ComboboxParts, l media.Link, v app.Linked) {
 	it := v.Item
 	title, line, art := s.suggestedLine(it)
 	if t := it.Track; t != nil && l.Kind == media.LinkRadio {

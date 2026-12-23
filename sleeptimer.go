@@ -73,7 +73,7 @@ func (s *shell) sleepButton(room *outputSlot) {
 		if _, on := left(); on {
 			return true
 		}
-		size.Get()
+		room.ver.Get()
 		waits := s.outputChoice() && !room.off && !room.shown || room.commentsWait
 		if room.moon {
 			room.moon = !waits && room.free >= 1

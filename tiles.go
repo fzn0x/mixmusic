@@ -273,7 +273,7 @@ func (s *shell) artTileOf(key string, art []media.Image, title, subtitle string,
 				s.tileBadge(x.badge)
 			}
 			if x.song != nil {
-				s.songTileButtons(tile, key, *x.song, rise())
+				s.songTileButtons(tile, key, *x.song, rise)
 			}
 			if playable {
 				ui.Show(func() bool { return playRise() > 0.01 }, func() {

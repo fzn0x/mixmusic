@@ -184,7 +184,7 @@ func (s *shell) searchField() {
 					)
 					if isLink {
 						if linked := s.linkSuggestion(link); linked != nil {
-							s.linkedItem(*cb, link, *linked)
+							s.linkedItem(cb, link, *linked)
 						}
 					} else {
 						options, items = s.suggestions()

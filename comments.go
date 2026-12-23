@@ -116,9 +116,11 @@ const roomComments = 36
 // The palette's command shows them whatever the room, and in two panes the
 // now playing sheet's chip does too.
 func (s *shell) commentsButton(room *outputSlot) {
-	size := ui.Current().Size()
+	// The buttons share the room in the order they're made, as their
+	// bindings run again as it changes (room.ver): the device button's, the
+	// comments', the moon's.
 	ui.Show(func() bool {
-		size.Get()
+		room.ver.Get()
 		open, was := s.panelOpenNow(panelComments), room.comments
 		waits := s.outputChoice() && !room.shown
 		switch {

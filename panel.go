@@ -316,9 +316,7 @@ func (s *shell) queueRow(it player.Item, kind int) {
 			}
 		})
 		s.queueWords(at, it, current, func() {
-			ui.DynamicOn(hov.Get, func(hovered bool) {
-				s.queueTitle(rowKey, t, skipped && it.Skip == player.SkipExplicit, ink, sub, hovered)
-			})
+			s.queueTitle(rowKey, t, skipped && it.Skip == player.SkipExplicit, ink, sub, hov.Get)
 			ui.Row().Style(mygostyle.Gap(6), mygostyle.MinWidth(0)).Children(func() {
 				s.sourceMark(t.Source, current)
 				s.downloadMark("q-dl-"+uid, t, current)
@@ -346,9 +344,7 @@ func (s *shell) queueRow(it player.Item, kind int) {
 				case skipped:
 					line = locales.PanelSkipped(line)
 				}
-				ui.DynamicOn(hov.Get, func(hovered bool) {
-					s.hoverScrollText(rowKey+"-sub", line, k.smallSize(), 0, sub, hovered)
-				})
+				s.hoverScrollText(rowKey+"-sub", line, k.smallSize(), 0, sub, hov.Get)
 			})
 		}, func() {
 			if t.DurationMs > 0 {

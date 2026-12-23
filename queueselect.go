@@ -30,8 +30,8 @@ type queuePicks struct {
 	anchor string
 }
 
-// pickSet is the set of the entries selected, made as the first is.
-func (s *shell) pickSet() *ui.Set[string] {
+// queuePickSet is the set of the entries selected, made as the first is.
+func (s *shell) queuePickSet() *ui.Set[string] {
 	if s.queuePicks.sel == nil {
 		s.queuePicks.sel = ui.NewSet[string]()
 	}
@@ -40,17 +40,17 @@ func (s *shell) pickSet() *ui.Set[string] {
 
 // queuePicking reports whether entries of the queue are selected: a binding
 // that reads it follows the selection.
-func (s *shell) queuePicking() bool { return s.pickSet().Len() > 0 }
+func (s *shell) queuePicking() bool { return s.queuePickSet().Len() > 0 }
 
 // queuePick selects the entry uid, or lets it go, and makes it the anchor.
 func (s *shell) queuePick(uid string, on bool) {
-	s.pickSet().Set(uid, on)
+	s.queuePickSet().Set(uid, on)
 	s.queuePicks.anchor = uid
 }
 
 // clearQueuePicks lets the entries selected go.
 func (s *shell) clearQueuePicks() {
-	s.pickSet().Clear()
+	s.queuePickSet().Clear()
 	s.queuePicks.anchor = ""
 }
 
@@ -67,7 +67,7 @@ func (s *shell) queuePickClick(i int, uid string, mods ui.Modifiers) {
 	case mods&ui.Shift != 0:
 		s.queuePickRange(i)
 	case mods&ui.Cmd != 0, s.queuePicking():
-		s.queuePick(uid, !s.pickSet().Has(uid))
+		s.queuePick(uid, !s.queuePickSet().Has(uid))
 	}
 }
 
@@ -85,7 +85,7 @@ func (s *shell) queuePickRange(i int) {
 		from, p.anchor = i, q[i].UID
 	}
 	for _, it := range q[min(from, i) : max(from, i)+1] {
-		s.pickSet().Add(it.UID)
+		s.queuePickSet().Add(it.UID)
 	}
 }
 
@@ -105,7 +105,7 @@ func (s *shell) queuePickRow(row ui.Element, uid, rowKey string, current bool) {
 	if current {
 		return
 	}
-	picked := func() bool { return s.pickSet().Has(uid) }
+	picked := func() bool { return s.queuePickSet().Has(uid) }
 	row.Style(style.When(picked, style.Background(k.accent.Alpha(0.16)), s.hover(style.Background(k.accent.Alpha(0.24)))))
 }
 
@@ -114,8 +114,8 @@ func (s *shell) queuePickRow(row ui.Element, uid, rowKey string, current bool) {
 // go, and with Shift selects those from the anchor to it.
 func (s *shell) queuePickBox(uid string, it player.Item) {
 	ui.Show(s.queuePicking, func() {
-		on := ui.NewSignal(s.pickSet().Has(uid))
-		ui.Watch(func() bool { return s.pickSet().Has(uid) }, func(v, _ bool) { on.Set(v) })
+		on := ui.NewSignal(s.queuePickSet().Has(uid))
+		ui.Watch(func() bool { return s.queuePickSet().Has(uid) }, func(v, _ bool) { on.Set(v) })
 		box := s.pointerKeys(ui.CheckboxBase(on).Key("q-pick-"+uid)).Label(locales.TrackSelectRow(it.Track.Title)).
 			Style(style.Width(24), style.Height(24), style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Cursor(style.CursorPointer))
 		box.OnChange(func() {
@@ -151,7 +151,7 @@ func (s *shell) queuePickFace(box ui.Element, on func() bool) {
 // finger.
 func (s *shell) queuePickItem(m *ui.Menu, it player.Item) {
 	m.Separator()
-	if s.pickSet().PeekHas(it.UID) {
+	if s.queuePickSet().PeekHas(it.UID) {
 		m.Item(locales.TrackSelectDeselect()).OnClick(func() {
 			s.queuePick(it.UID, false)
 		})
@@ -167,7 +167,7 @@ func (s *shell) queuePickItem(m *ui.Menu, it player.Item) {
 func (s *shell) queueSelected() []player.Item {
 	var out []player.Item
 	for _, it := range s.play.Get().Queue {
-		if s.pickSet().Has(it.UID) {
+		if s.queuePickSet().Has(it.UID) {
 			out = append(out, it)
 		}
 	}
@@ -210,7 +210,7 @@ func (s *shell) queuePickBar() {
 					if len(picked) < len(queue) {
 						s.link("queue-picks-all", locales.TrackSelectAll(), func() {
 							for _, it := range s.st.Queue {
-								s.pickSet().Add(it.UID)
+								s.queuePickSet().Add(it.UID)
 							}
 						})
 					}

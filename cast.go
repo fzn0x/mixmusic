@@ -76,7 +76,7 @@ func (s *shell) castButton() {
 				s.joinRoomItem(m)
 			}
 		})
-		b.OnClick(func() {
+		asksAsMenuOpens(b, func() {
 			// The menu opens on what was found, and finds again beside it.
 			s.svc.Player.FindCastDevices()
 			s.a.Remote().Find()

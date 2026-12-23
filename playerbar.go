@@ -945,9 +945,7 @@ func (s *shell) devicesButton() {
 			})
 		}
 	})
-	b.OnClick(func() {
-		s.forget("devices")
-	})
+	asksAsMenuOpens(b, func() { s.refetch("devices") })
 }
 
 func (s *shell) setDevice(id string) {

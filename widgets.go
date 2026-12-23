@@ -44,6 +44,27 @@ func (s *shell) hoverWhile(on func() bool, attrs ...style.Attr) style.Attr {
 	return style.When(func() bool { return on() && !c.Preferences().NoHover }, style.Hover(attrs...))
 }
 
+// asksAsMenuOpens runs ask as the menu button b is pressed, or opened with a
+// key, for a menu that opens on what was found and finds again beside it. An
+// OnClick of its own would take the place of the menu's, which a finger's
+// tap opens it with, and a mouse's press clicks nothing.
+func asksAsMenuOpens(b ui.Element, ask func()) {
+	b.OnPress(func(down bool) {
+		if down {
+			ask()
+		}
+	})
+	b.OnKey(func(k ui.KeyEvent) bool {
+		switch k.Key {
+		case ui.KeyEnter, ui.KeySpace, ui.KeyDown, ui.KeyUp:
+			if k.Mods == 0 {
+				ask()
+			}
+		}
+		return false
+	})
+}
+
 // rowHover tells hov while the pointer is over e, what the user scrolls, for
 // the buttons it shows then, where hover would light it up.
 func (s *shell) rowHover(e ui.Element, hov *ui.Signal[bool]) {

@@ -207,7 +207,7 @@ func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Tr
 	}
 	row.Children(func() {
 		ui.Show(func() bool { return slid() != 0 }, func() {
-			s.swipeStrip(rowKey, slid, s.trackSwipeActs(t))
+			s.swipeStrip(rowKey, slid(), s.trackSwipeActs(t))
 		})
 		s.pickBox(key, i, t, tracks)
 		lead := s.buttonBase().Style(style.Width(art), style.Height(art), style.NoShrink(true), style.Cursor(style.CursorPointer))

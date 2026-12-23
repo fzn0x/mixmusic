@@ -6,8 +6,9 @@
 #   .github/scripts/package.sh <version> [out]
 #
 # The RPM installs the files the .deb installs. The AppImage holds the app
-# alone and runs on the system's GTK 3 and WebKitGTK 4.1, as the other
-# Linux downloads do.
+# alone and runs on the system's GTK 4.14 or later and WebKitGTK 6.0, as the
+# other Linux downloads do. Their names have gtk4 in them: the downloads
+# of 0.5.14 and before, for GTK 3, find no file of the new name.
 set -euo pipefail
 shopt -s nullglob
 
@@ -92,8 +93,8 @@ for dir in "${linux[@]}"; do
 	tar --force-local -xf "$work/deb-$arch"/data.tar.* -C "$root"
 
 	# RPM: the same files, the same paths, and the libraries of Fedora's
-	# names; the tray icon, the keyring and the AAC decoder are wanted, not
-	# needed.
+	# names; the keyring and the AAC decoder are wanted, not needed. The tray
+	# needs no library: MyGo serves it on D-Bus.
 	config="$work/nfpm-$arch.yaml"
 	{
 		echo "name: mixmusic"
@@ -105,8 +106,8 @@ for dir in "${linux[@]}"; do
 		echo "description: Spotify and YouTube Music in one customizable player"
 		echo "homepage: https://github.com/fzn0x/mixmusic"
 		echo "license: MIT"
-		echo "depends: [gtk3, webkit2gtk4.1, '(pulseaudio-libs or alsa-lib)']"
-		echo "recommends: [libayatana-appindicator-gtk3, libsecret, gtk-layer-shell, '$cjk_font_rpm']"
+		echo "depends: ['(gtk4 >= 4.14 or libgtk-4-1 >= 4.14)', webkitgtk6.0, '(pulseaudio-libs or alsa-lib)']"
+		echo "recommends: [libsecret, gtk4-layer-shell, '$cjk_font_rpm']"
 		echo "rpm: {compression: xz}"
 		echo "contents:"
 		echo "  - dst: /opt/mixmusic"
@@ -125,13 +126,13 @@ for dir in "${linux[@]}"; do
 		echo "    type: symlink"
 	} >"$config"
 	cat "$config"
-	"$work/nfpm" package --config "$config" --packager rpm --target "$out/mixmusic-$v-linux-$arch.rpm"
+	"$work/nfpm" package --config "$config" --packager rpm --target "$out/mixmusic-$v-linux-gtk4-$arch.rpm"
 	# The header of an RPM keeps its dependencies as plain text.
-	grep -aqF "$cjk_font_rpm" "$out/mixmusic-$v-linux-$arch.rpm" || {
-		echo "package.sh: mixmusic-$v-linux-$arch.rpm does not recommend $cjk_font_rpm" >&2
+	grep -aqF "$cjk_font_rpm" "$out/mixmusic-$v-linux-gtk4-$arch.rpm" || {
+		echo "package.sh: mixmusic-$v-linux-gtk4-$arch.rpm does not recommend $cjk_font_rpm" >&2
 		exit 1
 	}
-	echo "made mixmusic-$v-linux-$arch.rpm"
+	echo "made mixmusic-$v-linux-gtk4-$arch.rpm"
 
 	# AppImage: the app and the files beside it in usr/bin, and its entry
 	# and icon at the top, as AppImages keep them.
@@ -159,6 +160,6 @@ EOF
 	fetch "$runtime_url/runtime-$appimage_arch" "${runtime_sha256[$appimage_arch]}" "$work/runtime-$appimage_arch"
 	# The tool is an AppImage itself; runners have no FUSE to mount it.
 	APPIMAGE_EXTRACT_AND_RUN=1 ARCH="$appimage_arch" "$work/appimagetool" --no-appstream \
-		--runtime-file "$work/runtime-$appimage_arch" "$appdir" "$out/mixmusic-$v-linux-$arch.AppImage"
-	echo "made mixmusic-$v-linux-$arch.AppImage"
+		--runtime-file "$work/runtime-$appimage_arch" "$appdir" "$out/mixmusic-$v-linux-gtk4-$arch.AppImage"
+	echo "made mixmusic-$v-linux-gtk4-$arch.AppImage"
 done

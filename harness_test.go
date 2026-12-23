@@ -2,6 +2,8 @@ package main
 
 import (
 	"maps"
+	"reflect"
+	"slices"
 	"testing"
 	"time"
 
@@ -39,6 +41,7 @@ func newTester(t testing.TB, s *shell, view func(), w, h float32) *ui.Tester {
 		if s != nil {
 			delete(shownOf, s)
 			delete(loadsSeen, s)
+			delete(notesSeen, s)
 		}
 		tt.Close()
 		for _, found := range []struct {
@@ -78,11 +81,34 @@ func partTester(t testing.TB, s *shell, view func(), w, h float32) *ui.Tester {
 // player, the app and what it fetched, and shows it in its windows.
 func drain(s *shell) {
 	followLoads(s)
+	followPrefs(s)
+	sawNotes(s)
 	s.drain()
+	sawNotes(s)
 	for _, tt := range shownOf[s] {
 		tt.Frame()
 	}
 	sawLoads(s)
+}
+
+// followPrefs tells the windows of s of the settings a control or a test
+// changed, as the app tells the window that saved them (refresh).
+func followPrefs(s *shell) {
+	if now := s.set.Clean(); s.prefs != nil && !reflect.DeepEqual(now, s.prefs.Peek()) {
+		s.prefs.Set(now)
+	}
+}
+
+// notesSeen are the notices each shell told, which its window takes as it
+// shows them (told).
+var notesSeen = map[*shell][]player.Notice{}
+
+func sawNotes(s *shell) {
+	for _, n := range s.notes {
+		if !slices.ContainsFunc(notesSeen[s], func(m player.Notice) bool { return m.Message == n.Message && m.Error == n.Error }) {
+			notesSeen[s] = append(notesSeen[s], n)
+		}
+	}
 }
 
 // loadsSeen are the loads each shell's windows showed last.
@@ -130,6 +156,12 @@ func (s *shell) followAll(t testing.TB) {
 		s.svc.System.WatchCache(func() { s.update(s.cacheChanged) }),
 		s.svc.LocalFiles.Watch(func() { s.update(s.localChanged) }),
 		s.a.OnIdentify(func() { s.update(s.identifyChanged) }),
+		s.followCast(),
+		s.followRemote(),
+		s.followRooms(),
+		s.followOutput(),
+		s.followDevices(),
+		s.followExclusive(),
 	} {
 		t.Cleanup(stop)
 	}

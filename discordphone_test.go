@@ -290,7 +290,7 @@ func TestPhoneDiscordLinkRows(t *testing.T) {
 	if unlinks != 0 {
 		t.Fatal("unlink unlinked before the user agreed")
 	}
-	s.asking = nil
+	s.asking.Set(nil)
 	q.run()
 	until(t, s, tt, "the unlinked account", func() bool { return slices.Contains(tt.Texts(), locales.DiscordAccount()) })
 	if unlinks != 1 {

@@ -570,7 +570,7 @@ func TestNewYouTubePlaylist(t *testing.T) {
 	if s.naming.Peek() == nil || s.naming.Peek().value.Peek() != testTracks[0].Title || !strings.Contains(s.naming.Peek().title, "YouTube Music") {
 		t.Fatalf("the new playlist asks %+v", s.naming)
 	}
-	s.naming = nil
+	s.naming.Set(nil)
 	show(s, tt, "/library/youtube")
 	click(t, s, tt, "new playlist")
 	if s.naming.Peek() == nil || s.naming.Peek().value.Peek() != "" {
@@ -816,8 +816,16 @@ func menuOf(t *testing.T, tt *ui.Tester, label string) []string {
 
 // told reports whether a toast says message, an error's if error is set.
 func told(s *shell, message string, error bool) bool {
-	return slices.ContainsFunc(s.notes, func(n player.Notice) bool { return n.Message == message && n.Error == error }) ||
-		slices.ContainsFunc(s.keyedToasts, func(t ui.Toast) bool { return t.Title == message && (t.Type == "error") == error })
+	sawNotes(s)
+	for _, n := range notesSeen[s] {
+		if n.Message == message {
+			return n.Error == error
+		}
+	}
+	if slices.ContainsFunc(s.keyedToasts, func(t ui.Toast) bool { return t.Title == message && (t.Type == "error") == error }) {
+		return true
+	}
+	return slices.ContainsFunc(shownOf[s], func(tt *ui.Tester) bool { return tt.HasText(message) })
 }
 
 // TestYouTubePlaylistMenus offers to delete the playlists the user made on

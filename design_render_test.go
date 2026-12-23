@@ -201,7 +201,7 @@ func renderDesign(t *testing.T, dir string, layout settings.Layout, theme string
 	s.paletteOpen.Set(false)
 	s.ask("enable Hello", enableMessage, "enable", func() {})
 	renderTo(t, s, tt, dir, name+"-dialog")
-	s.asking = nil
+	s.asking.Set(nil)
 	renderTo(t, s, newTester(t, s, s.miniView, 420, 132), dir, name+"-mini")
 	renderTo(t, s, newTester(t, s, s.view, 960, 640), dir, name+"-narrow")
 }

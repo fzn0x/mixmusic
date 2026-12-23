@@ -186,6 +186,12 @@ func (s *shell) roomRising() {
 // hostPlaying shows the host what plays in its room, with the reactions
 // beside it.
 func (s *shell) hostPlaying() {
+	pg := s.cur
+	ui.DynamicOn(s.curUID.Get, func(string) { s.inPage(pg, s.hostSong) })
+}
+
+// hostSong is the song that plays, or that none does, as it is now.
+func (s *shell) hostSong() {
 	k := &s.lk
 	cur, ok := s.st.Current()
 	if !ok {

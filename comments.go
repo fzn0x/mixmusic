@@ -199,7 +199,14 @@ const (
 // what failed; the list shows what comes in place.
 func (s *shell) comments(where string) {
 	v := &s.commentsView
-	ver := s.commentsVer()
+	ver, pg := s.commentsVer(), s.cur
+	// A refresh of the page, or of the panel, reads the video's again.
+	pageOf := func(video string) (page *loaded[youtube.VideoPage]) {
+		s.inPage(pg, func() {
+			page = fetch(s, videoPageKey(video), func(ctx context.Context) (youtube.VideoPage, error) { return videoPageOf(s, ctx, video) })
+		})
+		return page
+	}
 	phase := func() commentsPhase {
 		s.curUID.Get()
 		ver.Get()
@@ -219,8 +226,7 @@ func (s *shell) comments(where string) {
 		if v.video != video {
 			v.reset(video, 0)
 		}
-		key := videoPageKey(video)
-		page := fetch(s, key, func(ctx context.Context) (youtube.VideoPage, error) { return videoPageOf(s, ctx, video) })
+		page := pageOf(video)
 		if page.done && page.answers != v.answers {
 			if v.answers != 0 {
 				v.reset(video, v.sort)
@@ -257,7 +263,7 @@ func (s *shell) comments(where string) {
 		key := videoPageKey(ph.video)
 		page := &loaded[youtube.VideoPage]{}
 		if ph.video != "" {
-			page = fetch(s, key, func(ctx context.Context) (youtube.VideoPage, error) { return videoPageOf(s, ctx, ph.video) })
+			page = pageOf(ph.video)
 		}
 		switch ph.kind {
 		case cmNoTrack:

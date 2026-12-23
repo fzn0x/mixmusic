@@ -143,6 +143,11 @@ func (s *shell) followRooms() func() {
 	return s.a.OnRooms(func(note string) {
 		s.update(func() {
 			s.roomsChanged()
+			// The player bar has the cast button while a room is found.
+			if now := s.roomsShown(); now != s.roomsWere {
+				s.roomsWere = now
+				s.touch()
+			}
 			if note != "" {
 				s.tell(notice(note))
 			}

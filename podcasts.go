@@ -345,7 +345,7 @@ type episodeListOptions struct {
 	all []media.Track
 	// markRoom reserves the offline-mark column when any row of the list
 	// shows a mark.
-	markRoom bool
+	markRoom func() bool
 }
 
 // episodeList lists episodes: their artwork, title, day, length and what
@@ -357,8 +357,7 @@ func (s *shell) episodeList(key string, episodes []media.Track, o episodeListOpt
 		s.emptyLine(o.empty)
 		return
 	}
-	cur, hasCur := s.st.Current()
-	o.markRoom = s.downloadMarkRoom(key, episodes, cur.Track.ID, hasCur)
+	o.markRoom = s.markRoomNow(key, episodes)
 	now := time.Now()
 	type item struct {
 		i   int

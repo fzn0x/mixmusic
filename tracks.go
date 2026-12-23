@@ -29,7 +29,7 @@ type trackListOptions struct {
 	empty string
 	// markRoom reserves the offline-mark column when any row of the list
 	// shows a mark.
-	markRoom bool
+	markRoom func() bool
 }
 
 // trackItem is a track of a list, and where it is in it: the same track
@@ -55,8 +55,7 @@ func (s *shell) trackList(key string, tracks []media.Track, o trackListOptions) 
 		s.emptyLine(empty)
 		return
 	}
-	cur, hasCur := s.st.Current()
-	o.markRoom = s.downloadMarkRoom(key, tracks, cur.Track.ID, hasCur)
+	o.markRoom = s.markRoomNow(key, tracks)
 	items := make([]trackItem, len(tracks))
 	for i, t := range tracks {
 		items[i] = trackItem{i: i, t: t, key: key + "-" + count(i) + "-" + t.ID}
@@ -167,20 +166,23 @@ func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Tr
 	// finger has no double click (#891); held, it opens the menu, and
 	// lifted then, it taps nothing.
 	swiped := func() bool { return s.swipe.swiped(rowKey) }
-	if onPhone {
-		row.OnClick(func() {
-			if !s.picking(key) && !swiped() {
-				play()
-			}
-		})
-	} else {
+	row.OnClick(func() {
+		switch {
+		case swiped():
+			// A press that swiped the row is no click (rowswipe.go).
+		case onPhone && !s.picking(key):
+			play()
+		default:
+			s.pickClick(key, i, t, tracks, ui.Current().Modifiers())
+		}
+	})
+	if !onPhone {
 		row.OnPointer(func(ev ui.PointerEvent) {
 			if ev.Kind == ui.PointerPress && ev.Clicks == 2 && !s.picking(key) && !swiped() {
 				play()
 			}
 		})
 	}
-	s.pickRow(row, key, i, t, tracks, swiped)
 	menu := func(m *ui.Menu) {
 		s.trackMenu(m, t)
 		if o.menu != nil {

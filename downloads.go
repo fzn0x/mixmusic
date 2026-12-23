@@ -339,8 +339,8 @@ func (s *shell) downloadPlaylist(id string) {
 type offlineMarkOptions struct {
 	// reserve keeps the 14 px column on rows with no offline mark even while
 	// downloads are empty, so columnar lists stay aligned when any row of
-	// the list is cached.
-	reserve bool
+	// the list is cached; nil for never.
+	reserve func() bool
 }
 
 // downloadMark tells, after a track's source mark, where its offline copy is:
@@ -357,7 +357,7 @@ func (s *shell) downloadMarkWith(key string, t media.Track, on bool, o offlineMa
 	if on {
 		now = s.playingSource(t)
 	}
-	s.drawOfflineMark(key, t, now, on, o.reserve || s.kept.Any())
+	s.drawOfflineMark(key, t, now, on, o.reserve != nil && o.reserve() || s.kept.Any())
 }
 
 // downloadMarkInline draws the same offline mark as downloadMark without
@@ -453,6 +453,24 @@ func (s *shell) downloadMarkRoom(key string, tracks []media.Track, curID string,
 	}
 	s.markRooms[at] = want
 	return want.room || curMark
+}
+
+// markRoomNow is downloadMarkRoom as the rows of the list follow it: as the
+// player learns the source of what plays, and as the downloads, the cache
+// and the settings change.
+func (s *shell) markRoomNow(key string, tracks []media.Track) func() bool {
+	pg := s.cur
+	return ui.NewMemo(func() (room bool) {
+		s.play.Get()
+		s.keptNow.Get()
+		s.cacheNow.Get()
+		s.prefs.Get()
+		s.inPage(pg, func() {
+			cur, playing := s.st.Current()
+			room = s.downloadMarkRoom(key, tracks, cur.Track.ID, playing)
+		})
+		return room
+	}).Get
 }
 
 // markRoomSeed seeds trackIDsHash.

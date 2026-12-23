@@ -704,7 +704,10 @@ bar or side panel:
   More. More lists the rail's other pages, with Podcasts. A tab starts the
   history afresh at its page, as phones' tabs do. A page any tab reaches,
   as an album's, keeps lit the tab it was reached from.
-- Search shows the search box over its page.
+- Search shows the search box over its page. Before a search, the page has
+  the recent ones right under the box, then Explore's New and Charts and the
+  moods and genres, which it asks YouTube Music for as Explore does, and
+  asks again as it opens when they couldn't load (`phoneSearch`).
 - A finger swipes a track's row aside (#912, `trackSwipes`, MyGo's
   `mobile.SwipeRow`): to the right, Like, or Unlike for a song liked; to
   the left, Play next and Add to queue. The row closes after its action.

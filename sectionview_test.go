@@ -9,6 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/internal/youtube"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -60,6 +61,8 @@ func TestSectionsHoldStill(t *testing.T) {
 						t.Fatal(err)
 					}
 					s.refresh()
+					// A section with nothing in it would have nothing to fade.
+					s.loads["moods"] = &loaded[[]youtube.MoodGroup]{done: true, value: []youtube.MoodGroup{{Title: "Genres", Moods: []youtube.Mood{{Title: "Jazz", Params: "jazz"}}}}}
 					tt := testerOf(t, s, size.w, size.h)
 					show(s, tt, p.path)
 					for i, pivot := range p.pivots {

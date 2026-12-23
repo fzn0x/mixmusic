@@ -20,6 +20,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/tools"
+	"github.com/fzn0x/mixmusic/internal/youtube"
 	"github.com/fzn0x/mixmusic/lyrics"
 )
 
@@ -31,6 +32,10 @@ func testerOf(t testing.TB, s *shell, w, h int) *ui.Tester {
 	t.Helper()
 	for _, key := range []string{"home:spotify", "home:youtube", "explore", "charts"} {
 		s.loads[key] = &loaded[[]media.Shelf]{done: true}
+	}
+	// A phone's Search shows the moods too.
+	if _, ok := s.loads["moods"]; !ok {
+		s.loads["moods"] = &loaded[[]youtube.MoodGroup]{done: true}
 	}
 	// About asks GitHub for the newest release, unless the test tells it.
 	if _, ok := s.loads["release"]; !ok {

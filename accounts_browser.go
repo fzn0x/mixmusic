@@ -58,8 +58,12 @@ func (s *shell) youtubeBrowserSignIn(busy bool) {
 			return
 		}
 		s.row(locales.YoutubeBrowserTitle(), locales.YoutubeBrowserAbout(), func() {
-			// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-			s.selectOf(&yb.chosen, yb.names).Style(style.Width(200)).Label(locales.YoutubeBrowserChoose())
+			chosen := ui.NewSignal(yb.chosen)
+			s.selectOf(chosen, yb.names).Key("youtube-sign-in-browser").Style(style.Width(200)).Label(locales.YoutubeBrowserChoose()).OnChange(func() {
+				yb.chosen = chosen.Peek()
+				// The sign-in button names it.
+				s.touch()
+			})
 		})
 		ui.Row().Style(style.Gap(8), style.Padding(12, 0)).Children(func() {
 			waiting := s.signingIn == "youtube-browser"
@@ -70,9 +74,12 @@ func (s *shell) youtubeBrowserSignIn(busy bool) {
 			s.button("youtube-browser-in", label, false).Disabled(busy).OnClick(func() {
 				s.signInWithBrowser()
 			})
-			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if waiting && yb.cancel != nil && s.button("youtube-browser-cancel", locales.LibraryCancel(), false).Clicked() {
-				yb.cancel()
+			if waiting && yb.cancel != nil {
+				s.button("youtube-browser-cancel", locales.LibraryCancel(), false).OnClick(func() {
+					if yb.cancel != nil {
+						yb.cancel()
+					}
+				})
 			}
 		})
 		s.hint(locales.YoutubeBrowserHint(secretWhere()))
@@ -94,7 +101,8 @@ func (s *shell) signInWithBrowser() {
 	s.signingIn = "youtube-browser"
 	yb.waiting, yb.cancel, yb.problem = b.Name, cancel, ""
 	s.youtubeCookies.problem, s.youtubePick = "", false
-	s.notes = append(s.notes, notice(locales.YoutubeBrowserSignInNotice(b.Name)))
+	s.tell(notice(locales.YoutubeBrowserSignInNotice(b.Name)))
+	s.touch()
 	go func() {
 		defer cancel()
 		_, err := s.svc.Accounts.YouTubeBrowserLogin(ctx, b.ID)
@@ -103,6 +111,7 @@ func (s *shell) signInWithBrowser() {
 				s.signingIn = ""
 			}
 			yb.cancel = nil
+			s.touch()
 			switch {
 			case errors.Is(err, context.Canceled):
 				// The user cancelled, which tells itself.
@@ -115,8 +124,8 @@ func (s *shell) signInWithBrowser() {
 				s.forget("accounts")
 			default:
 				s.youtubePick = true
-				s.notes = append(s.notes, notice(locales.YoutubeBrowserSignedIn()))
-				clear(s.loads)
+				s.tell(notice(locales.YoutubeBrowserSignedIn()))
+				s.forgetLoads()
 			}
 		})
 	}()
@@ -148,8 +157,12 @@ func (s *shell) spotifyBrowserSignIn(busy bool) {
 			return
 		}
 		s.row(locales.AccountSettingsSpotifyBrowserTitle(), locales.AccountSettingsSpotifyBrowserAbout(), func() {
-			// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-			s.selectOf(&sb.chosen, sb.names).Style(style.Width(200)).Label(locales.YoutubeBrowserChoose())
+			chosen := ui.NewSignal(sb.chosen)
+			s.selectOf(chosen, sb.names).Key("spotify-sign-in-browser").Style(style.Width(200)).Label(locales.YoutubeBrowserChoose()).OnChange(func() {
+				sb.chosen = chosen.Peek()
+				// The sign-in button names it.
+				s.touch()
+			})
 		})
 		ui.Row().Style(style.Gap(8), style.Padding(12, 0)).Children(func() {
 			waiting := s.signingIn == "spotify-browser"
@@ -160,9 +173,12 @@ func (s *shell) spotifyBrowserSignIn(busy bool) {
 			s.button("spotify-browser-in", label, false).Disabled(busy).OnClick(func() {
 				s.signInSpotifyWithBrowser()
 			})
-			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if waiting && sb.cancel != nil && s.button("spotify-browser-cancel", locales.LibraryCancel(), false).Clicked() {
-				sb.cancel()
+			if waiting && sb.cancel != nil {
+				s.button("spotify-browser-cancel", locales.LibraryCancel(), false).OnClick(func() {
+					if sb.cancel != nil {
+						sb.cancel()
+					}
+				})
 			}
 		})
 		s.hint(locales.YoutubeBrowserHint(secretWhere()))
@@ -180,7 +196,8 @@ func (s *shell) signInSpotifyWithBrowser() {
 	s.signingIn = "spotify-browser"
 	sb.waiting, sb.cancel, sb.problem = b.Name, cancel, ""
 	s.spotifyCookies.problem, s.spotifyWebProblem = "", ""
-	s.notes = append(s.notes, notice(locales.AccountSettingsSpotifyBrowserNotice(b.Name)))
+	s.tell(notice(locales.AccountSettingsSpotifyBrowserNotice(b.Name)))
+	s.touch()
 	go func() {
 		defer cancel()
 		_, err := s.svc.Accounts.SpotifyBrowserLogin(ctx, b.ID)
@@ -189,6 +206,7 @@ func (s *shell) signInSpotifyWithBrowser() {
 				s.signingIn = ""
 			}
 			sb.cancel = nil
+			s.touch()
 			switch {
 			case errors.Is(err, context.Canceled):
 			case err != nil:
@@ -199,8 +217,8 @@ func (s *shell) signInSpotifyWithBrowser() {
 				sb.problem = msg
 				s.forget("accounts")
 			default:
-				s.notes = append(s.notes, notice(locales.AccountSettingsSignedInSpotify()))
-				clear(s.loads)
+				s.tell(notice(locales.AccountSettingsSignedInSpotify()))
+				s.forgetLoads()
 			}
 		})
 	}()

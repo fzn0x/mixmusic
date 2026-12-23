@@ -1,6 +1,8 @@
 package main
 
 import (
+	"github.com/egoist/mygo/ui"
+
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -34,11 +36,11 @@ func (s *shell) serviceSettings() {
 	s.group(locales.ServicesTitle(), func() {
 		for _, m := range s.musicServices() {
 			s.row(m.name, m.description, func() {
-				// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-				if s.switchOf(m.on).Label(m.name).Changed() {
+				on := ui.NewSignal(*m.on)
+				s.switchOf(on, m.name).Key(m.key).OnChange(func() {
+					*m.on = on.Peek()
 					s.servicesChanged()
-				}
+				})
 			}, "music services", "turn off", "disable", "hide", "drm", "widevine")
 		}
 	})
@@ -48,7 +50,7 @@ func (s *shell) serviceSettings() {
 // what they hold is of the services shown before.
 func (s *shell) servicesChanged() {
 	s.save()
-	clear(s.loads)
+	s.forgetLoads()
 }
 
 // uses reports whether the service of source shows: music on this computer

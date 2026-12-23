@@ -12,6 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -33,11 +34,21 @@ func (s *shell) accountSettings() {
 }
 
 type cookieSignInForm struct {
-	browsers         []app.YouTubeBrowser
-	names            []string
-	words            string
-	browser, profile string
-	pasted, problem  string
+	browsers []app.YouTubeBrowser
+	names    []string
+	words    string
+	browser  string
+	problem  string
+	// profile and pasted are the texts of the form, signals made as it first
+	// shows (texts), which outlive the page made again.
+	profile, pasted *ui.Signal[string]
+}
+
+// texts makes the signals of the form's fields, the first time.
+func (f *cookieSignInForm) texts() {
+	if f.profile == nil {
+		f.profile, f.pasted = ui.NewSignal(""), ui.NewSignal("")
+	}
 }
 
 func (s *shell) spotifyAccount(sp app.SpotifyAccount) {
@@ -86,11 +97,13 @@ func (s *shell) spotifyAccount(sp app.SpotifyAccount) {
 		if s.spotifyMethod == 1 {
 			methodDesc = locales.AccountSettingsSpotifyMethodClientIDDesc()
 		}
+		method := ui.NewSignal(s.spotifyMethod)
 		s.row(locales.AccountSettingsSpotifyMethodTitle(), methodDesc, func() {
-			if s.segmented("spotify-method", locales.AccountSettingsSpotifyMethodTitle(), &s.spotifyMethod,
-				locales.AccountSettingsSpotifyMethodWeb(), locales.AccountSettingsSpotifyMethodClientID()) {
-				s.spotifyMethodPicked = true
-			}
+			s.segmented("spotify-method", locales.AccountSettingsSpotifyMethodTitle(), method, func() {
+				s.spotifyMethod, s.spotifyMethodPicked = method.Peek(), true
+				// The sign-in of the method shows.
+				s.touch()
+			}, locales.AccountSettingsSpotifyMethodWeb(), locales.AccountSettingsSpotifyMethodClientID())
 		}, locales.AccountSettingsSpotifyMethodWords())
 		busy := strings.HasPrefix(s.signingIn, "spotify")
 		if s.spotifyMethod == 0 || s.find.on() {
@@ -106,7 +119,6 @@ func (s *shell) spotifyAccount(sp app.SpotifyAccount) {
 					if s.signingIn == "spotify-web" {
 						label = deviceWords(locales.AccountSettingsWaitingWindow, locales.AccountSettingsWaitingWindowDevice)
 					}
-					// TODO(mygo 1.0): this handler changes s.spotifyCookies.problem, s.spotifyWebProblem, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 					s.button("spotify-web-in", label, true).Disabled(busy).OnClick(func() {
 						s.spotifyCookies.problem, s.spotifyWebProblem = "", ""
 						s.spotifySignIn("spotify-web", &s.spotifyWebProblem, func(ctx context.Context) error {
@@ -114,9 +126,10 @@ func (s *shell) spotifyAccount(sp app.SpotifyAccount) {
 							return err
 						})
 					})
-					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if sp.SignedIn && s.button("spotify-web-out", locales.AccountSettingsSignOut(), false).Disabled(busy).Clicked() {
-						s.signOutOfSpotify()
+					if sp.SignedIn {
+						s.button("spotify-web-out", locales.AccountSettingsSignOut(), false).Disabled(busy).OnClick(func() {
+							s.signOutOfSpotify()
+						})
 					}
 				})
 			})
@@ -131,7 +144,6 @@ func (s *shell) spotifyAccount(sp app.SpotifyAccount) {
 				s.spotifyCookieSignIn(busy)
 			}
 		}
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if s.spotifyMethod == 1 || s.find.on() {
 			// The form shows whole, as its button needs its field.
 			s.found(locales.AccountSettingsSpotifySignIn(), locales.AccountSettingsSpotifyForm(), func() {
@@ -148,10 +160,9 @@ func (s *shell) spotifyAccount(sp app.SpotifyAccount) {
 						inlineMessage(locales.AccountSettingsSpotifyRedirect(mark(0, sp.RedirectURI), mark(1, locales.AccountSettingsCopy())),
 							func(text string) { ui.Text(text).Style(style.Font(monospace())) },
 							func(text string) {
-								// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 								s.linkOf(text, "").OnClick(func() {
 									c.WriteClipboard(sp.RedirectURI)
-									s.notes = append(s.notes, notice(locales.AccountSettingsCopiedRedirect()))
+									s.tell(notice(locales.AccountSettingsCopiedRedirect()))
 								})
 							})
 					},
@@ -162,13 +173,12 @@ func (s *shell) spotifyAccount(sp app.SpotifyAccount) {
 				)
 				var clientID *draft
 				s.row(locales.AccountsClientID(), "", func() {
-					var in ui.Element
+					var in *ui.TextInputElement
 					in, clientID = s.settingInput("client-id", s.set.SpotifyClientID, func(id string) {
 						s.set.SpotifyClientID = id
 						s.save()
 					})
-					// TODO(mygo 1.0): .Width is an attribute now: put s.Width(…) in the element's Style, given a signal or a function of the state
-					in.Placeholder(locales.AccountSettingsCharsPlaceholder()).Width(260).Label(locales.AccountsClientID())
+					in.Placeholder(locales.AccountSettingsCharsPlaceholder()).Style(style.Width(260)).Label(locales.AccountsClientID())
 				})
 				label := locales.AccountSettingsSignInSpotify()
 				if s.signingIn == "spotify" {
@@ -177,22 +187,24 @@ func (s *shell) spotifyAccount(sp app.SpotifyAccount) {
 				ui.Row().Style(style.Gap(8), style.Padding(12, 0)).Children(func() {
 					// The Client ID's draft, which its row's control made, unless
 					// the search of the settings left the row out.
-					id := s.set.SpotifyClientID
 					if clientID == nil {
 						clientID = s.drafts["client-id"]
 					}
-					if clientID != nil {
-						id = strings.TrimSpace(clientID.text)
+					id := func() string {
+						if clientID != nil {
+							return strings.TrimSpace(clientID.text.Get())
+						}
+						return s.set.SpotifyClientID
 					}
-					// TODO(mygo 1.0): this handler changes s.set.SpotifyClientID, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-					s.button("spotify-in", label, true).Disabled(busy || id == "").OnClick(func() {
+					s.button("spotify-in", label, true).Disabled(func() bool { return busy || id() == "" }).OnClick(func() {
+						id := id()
 						if id != s.set.SpotifyClientID {
 							s.set.SpotifyClientID = id
 							s.save()
 						}
 						if !onPhone {
 							// A phone's page of MixMusic is already in front.
-							s.notes = append(s.notes, notice(locales.AccountSettingsFinishSpotify()))
+							s.tell(notice(locales.AccountSettingsFinishSpotify()))
 						}
 						s.account("spotify", locales.AccountSettingsSignedInSpotify(), func(ctx context.Context) error {
 							_, err := s.svc.Accounts.SpotifyLogin(ctx)
@@ -201,9 +213,10 @@ func (s *shell) spotifyAccount(sp app.SpotifyAccount) {
 					})
 					// A sign-in Spotify refused stays until the user drops it: every
 					// request of Spotify fails meanwhile.
-					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if sp.SignedIn && s.button("spotify-out", locales.AccountSettingsSignOut(), false).Disabled(busy).Clicked() {
-						s.signOutOfSpotify()
+					if sp.SignedIn {
+						s.button("spotify-out", locales.AccountSettingsSignOut(), false).Disabled(busy).OnClick(func() {
+							s.signOutOfSpotify()
+						})
 					}
 				})
 				s.hint(locales.AccountSettingsSpotifyHint())
@@ -214,6 +227,7 @@ func (s *shell) spotifyAccount(sp app.SpotifyAccount) {
 
 func (s *shell) spotifyCookieSignIn(busy bool) {
 	k, sc := &s.lk, &s.spotifyCookies
+	sc.texts()
 	// A computer's alone: a phone reads no browser's cookies (#1210), nor
 	// can its browser copy an sp_dc to paste (#1217).
 	if sc.browsers == nil {
@@ -233,15 +247,15 @@ func (s *shell) spotifyCookieSignIn(busy bool) {
 		if sc.problem != "" {
 			s.alert(locales.AccountSettingsSpotifyDidntSignIn(), sc.problem, nil).Style(style.Margin(12, 0))
 		}
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if len(sc.names) > 0 {
 			s.row(locales.AccountSettingsSpotifyImportTitle(), locales.AccountSettingsSpotifyImportDesc(), func() {
-				// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-				s.selectOf(&sc.browser, sc.names).Style(style.Width(200)).Label(locales.AccountSettingsYouTubeBrowser())
+				chosen := ui.NewSignal(sc.browser)
+				s.selectOf(chosen, sc.names).Key("spotify-browser").Style(style.Width(200)).Label(locales.AccountSettingsYouTubeBrowser()).OnChange(func() {
+					sc.browser = chosen.Peek()
+				})
 			})
 			s.row(locales.AccountSettingsYouTubeProfileTitle(), locales.AccountSettingsYouTubeProfileDesc(), func() {
-				// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep sc.profile in a *ui.Signal and pass it
-				keyboard(ui.TextInput(&sc.profile).Key("spotify-profile"), fieldCode).Placeholder(k.sentence(locales.AccountSettingsYouTubeProfilePlaceholder())).Style(style.Width(260)).Label(locales.AccountSettingsYouTubeProfileTitle())
+				keyboard(ui.TextInput(sc.profile), fieldCode).Placeholder(k.sentence(locales.AccountSettingsYouTubeProfilePlaceholder())).Key("spotify-profile").Style(style.Width(260)).Label(locales.AccountSettingsYouTubeProfileTitle())
 			})
 			ui.Row().Style(style.Padding(12, 0)).Children(func() {
 				label := locales.AccountSettingsSpotifyImportButton()
@@ -249,7 +263,7 @@ func (s *shell) spotifyCookieSignIn(busy bool) {
 					label = locales.AccountSettingsYouTubeImporting()
 				}
 				s.button("spotify-import", label, false).Disabled(busy).OnClick(func() {
-					browserID, profile := "", sc.profile
+					browserID, profile := "", sc.profile.Peek()
 					if i := slices.Index(sc.names, sc.browser); i >= 0 {
 						browserID = sc.browsers[i].ID
 					}
@@ -264,18 +278,18 @@ func (s *shell) spotifyCookieSignIn(busy bool) {
 		ui.Column().Style(style.Gap(8), style.Padding(14, 0)).Children(func() {
 			ui.Text(locales.AccountSettingsSpotifyPasteSPDCTitle()).Style(style.FontSize(k.bodySize()))
 			ui.Text(locales.AccountSettingsSpotifyPasteSPDCDesc()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(720))
-			// TODO(mygo 1.0): ui.TextArea takes a signal in 1.0, not a pointer: keep sc.pasted in a *ui.Signal and pass it
-			// TODO(mygo 1.0): HandleInput is gone: use OnPointer, OnPointerMove, OnKey, OnScroll and OnTouch
-			keyboard(ui.TextArea(&sc.pasted).Key("spotify-spdc"), fieldCode).Placeholder("sp_dc=…").Style(style.Height(88), style.MaxWidth(720)).Label(locales.AccountSettingsSpotifyPasteSPDCLabel()).
-				HandleInput(s.scrollsInside)
+			// A text area of a code, as keyboard gives a text field. Scrolling
+			// in it goes on to the page without pulling it.
+			ui.TextArea(sc.pasted).Capitalize(ui.CapitalizeNone).Autocorrect(false).Placeholder("sp_dc=…").
+				Key("spotify-spdc").Style(style.Height(88), style.MaxWidth(720)).Label(locales.AccountSettingsSpotifyPasteSPDCLabel()).
+				OnScroll(s.scrolledInside)
 			label := locales.AccountSettingsSpotifyPasteSPDCButton()
 			if s.signingIn == "spotify-spdc" {
 				label = locales.AccountSettingsYouTubeSigningIn()
 			}
-			// TODO(mygo 1.0): this handler changes sc.pasted, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-			s.button("spotify-spdc-in", label, false).Disabled(busy || strings.TrimSpace(sc.pasted) == "").OnClick(func() {
-				pasted := sc.pasted
-				sc.pasted = ""
+			s.button("spotify-spdc-in", label, false).Disabled(func() bool { return busy || strings.TrimSpace(sc.pasted.Get()) == "" }).OnClick(func() {
+				pasted := sc.pasted.Peek()
+				sc.pasted.Set("")
 				s.spotifySignIn("spotify-spdc", &sc.problem, func(ctx context.Context) error {
 					_, err := s.svc.Accounts.SpotifyPasteSPDC(ctx, pasted)
 					return err
@@ -288,6 +302,7 @@ func (s *shell) spotifyCookieSignIn(busy bool) {
 func (s *shell) spotifySignIn(kind string, problem *string, do func(ctx context.Context) error) {
 	s.signingIn = kind
 	*problem = ""
+	s.touch()
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 		defer cancel()
@@ -296,6 +311,7 @@ func (s *shell) spotifySignIn(kind string, problem *string, do func(ctx context.
 			if s.signingIn == kind {
 				s.signingIn = ""
 			}
+			s.touch()
 			if err != nil {
 				msg := app.ErrorWords(err)
 				if msg != "" && !strings.HasPrefix(msg, "yt-dlp") {
@@ -308,8 +324,8 @@ func (s *shell) spotifySignIn(kind string, problem *string, do func(ctx context.
 			s.spotifyWebProblem = ""
 			s.spotifyCookies.problem = ""
 			s.spotifyBrowser.problem = ""
-			s.notes = append(s.notes, notice(locales.AccountSettingsSignedInSpotify()))
-			clear(s.loads)
+			s.tell(notice(locales.AccountSettingsSignedInSpotify()))
+			s.forgetLoads()
 		})
 	}()
 }
@@ -340,11 +356,7 @@ func (s *shell) youtubeAccount(yt app.YouTubeAccount) {
 		s.youtubeSessions(yt)
 		s.youtubeChannels()
 		s.row(locales.AccountSettingsYouTubeHistoryTitle(), locales.AccountSettingsYouTubeHistoryDesc(), func() {
-			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if s.switchOf(&s.set.YouTubeHistory).Label(locales.AccountSettingsYouTubeHistoryLabel()).Changed() {
-				s.save()
-			}
+			s.toggle(func(st *settings.Settings) *bool { return &st.YouTubeHistory }, locales.AccountSettingsYouTubeHistoryLabel()).Key("youtube-history")
 		})
 	})
 }
@@ -363,7 +375,6 @@ func (s *shell) youtubeSignInWays() {
 		if s.signingIn == "youtube" {
 			label = deviceWords(locales.AccountSettingsWaitingWindow, locales.AccountSettingsWaitingWindowDevice)
 		}
-		// TODO(mygo 1.0): this handler changes s.youtubeCookies.problem, s.youtubePick, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		s.button("youtube-in", label, true).Disabled(busy).OnClick(func() {
 			s.youtubeCookies.problem, s.youtubePick = "", false
 			s.account("youtube", locales.AccountSettingsYouTubeSignedIn(), func(ctx context.Context) error {
@@ -393,6 +404,7 @@ func (s *shell) youtubeSignInWays() {
 // computer's alone: a phone has neither (#1216).
 func (s *shell) youtubeCookieSignIn(busy bool) {
 	k, yc := &s.lk, &s.youtubeCookies
+	yc.texts()
 	if yc.browsers == nil {
 		yc.browsers = s.svc.Accounts.YouTubeBrowsers()
 		for _, b := range yc.browsers {
@@ -410,12 +422,13 @@ func (s *shell) youtubeCookieSignIn(busy bool) {
 		}
 		s.row(locales.AccountSettingsYouTubeImportTitle(), locales.AccountSettingsYouTubeImportDesc(), func() {
 			// Wide enough for "Chromium (Flatpak)".
-			// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-			s.selectOf(&yc.browser, yc.names).Style(style.Width(200)).Label(locales.AccountSettingsYouTubeBrowser())
+			chosen := ui.NewSignal(yc.browser)
+			s.selectOf(chosen, yc.names).Key("youtube-browser").Style(style.Width(200)).Label(locales.AccountSettingsYouTubeBrowser()).OnChange(func() {
+				yc.browser = chosen.Peek()
+			})
 		})
 		s.row(locales.AccountSettingsYouTubeProfileTitle(), locales.AccountSettingsYouTubeProfileDesc(), func() {
-			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep yc.profile in a *ui.Signal and pass it
-			keyboard(ui.TextInput(&yc.profile).Key("youtube-profile"), fieldCode).Placeholder(k.sentence(locales.AccountSettingsYouTubeProfilePlaceholder())).Style(style.Width(260)).Label(locales.AccountSettingsYouTubeProfileTitle())
+			keyboard(ui.TextInput(yc.profile), fieldCode).Placeholder(k.sentence(locales.AccountSettingsYouTubeProfilePlaceholder())).Key("youtube-profile").Style(style.Width(260)).Label(locales.AccountSettingsYouTubeProfileTitle())
 		})
 		ui.Row().Style(style.Padding(12, 0)).Children(func() {
 			label := locales.AccountSettingsYouTubeImportButton()
@@ -423,7 +436,7 @@ func (s *shell) youtubeCookieSignIn(busy bool) {
 				label = locales.AccountSettingsYouTubeImporting()
 			}
 			s.button("youtube-import", label, false).Disabled(busy).OnClick(func() {
-				browser, profile := "", yc.profile
+				browser, profile := "", yc.profile.Peek()
 				if i := slices.Index(yc.names, yc.browser); i >= 0 {
 					browser = yc.browsers[i].ID
 				}
@@ -437,18 +450,16 @@ func (s *shell) youtubeCookieSignIn(busy bool) {
 		ui.Column().Style(style.Gap(8), style.Padding(14, 0)).Children(func() {
 			ui.Text(locales.AccountSettingsYouTubePasteTitle()).Style(style.FontSize(k.bodySize()))
 			ui.Text(locales.AccountSettingsYouTubePasteDesc()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(720))
-			// TODO(mygo 1.0): ui.TextArea takes a signal in 1.0, not a pointer: keep yc.pasted in a *ui.Signal and pass it
-			// TODO(mygo 1.0): HandleInput is gone: use OnPointer, OnPointerMove, OnKey, OnScroll and OnTouch
-			keyboard(ui.TextArea(&yc.pasted).Key("youtube-cookies"), fieldCode).Placeholder("SAPISID=…; SID=…").Style(style.Height(88), style.MaxWidth(720)).Label(locales.AccountSettingsYouTubeCookieLabel()).
-				HandleInput(s.scrollsInside)
+			ui.TextArea(yc.pasted).Capitalize(ui.CapitalizeNone).Autocorrect(false).Placeholder("SAPISID=…; SID=…").
+				Key("youtube-cookies").Style(style.Height(88), style.MaxWidth(720)).Label(locales.AccountSettingsYouTubeCookieLabel()).
+				OnScroll(s.scrolledInside)
 			label := locales.AccountSettingsYouTubePasteButton()
 			if s.signingIn == "youtube-paste" {
 				label = locales.AccountSettingsYouTubeSigningIn()
 			}
-			// TODO(mygo 1.0): this handler changes yc.pasted, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-			s.button("youtube-paste", label, false).Disabled(busy || strings.TrimSpace(yc.pasted) == "").OnClick(func() {
-				pasted := yc.pasted
-				yc.pasted = "" // it holds the session: it stays no longer than this try
+			s.button("youtube-paste", label, false).Disabled(func() bool { return busy || strings.TrimSpace(yc.pasted.Get()) == "" }).OnClick(func() {
+				pasted := yc.pasted.Peek()
+				yc.pasted.Set("") // it holds the session: it stays no longer than this try
 				s.youtubeSignIn("youtube-paste", func(ctx context.Context) error {
 					_, err := s.svc.Accounts.YouTubePasteCookies(ctx, pasted)
 					return err
@@ -465,6 +476,7 @@ func (s *shell) youtubeCookieSignIn(busy bool) {
 // for the account and channel, when the session has more than one.
 func (s *shell) youtubeSignIn(kind string, do func(ctx context.Context) error) {
 	s.signingIn, s.youtubeCookies.problem = kind, ""
+	s.touch()
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 		defer cancel()
@@ -473,6 +485,7 @@ func (s *shell) youtubeSignIn(kind string, do func(ctx context.Context) error) {
 			if s.signingIn == kind {
 				s.signingIn = ""
 			}
+			s.touch()
 			if err != nil {
 				// A sentence of the alert, but yt-dlp's name as it is.
 				msg := app.ErrorWords(err)
@@ -484,8 +497,8 @@ func (s *shell) youtubeSignIn(kind string, do func(ctx context.Context) error) {
 				return
 			}
 			s.youtubePick = true
-			s.notes = append(s.notes, notice(locales.AccountSettingsYouTubeSignedIn()))
-			clear(s.loads)
+			s.tell(notice(locales.AccountSettingsYouTubeSignedIn()))
+			s.forgetLoads()
 		})
 	}()
 }
@@ -511,7 +524,7 @@ func (s *shell) youtubeChannels() {
 	inUseEnded := slices.ContainsFunc(list, func(ch app.YouTubeChannel) bool { return ch.Ended && ch.Session == s.youtubeInUseSession() })
 	accounts := slices.ContainsFunc(list, func(ch app.YouTubeChannel) bool { return ch.Email != list[0].Email })
 	labels := make([]string, len(list))
-	chosen := ""
+	current0 := ""
 	for i, ch := range list {
 		labels[i] = ch.Name
 		if ch.Handle != "" {
@@ -527,7 +540,7 @@ func (s *shell) youtubeChannels() {
 			labels[i] += " · " + locales.AccountSettingsYouTubeUnswitchable()
 		}
 		if i == current {
-			chosen = labels[i]
+			current0 = labels[i]
 		}
 	}
 	title, about := locales.AccountSettingsYouTubeChannelTitle(), locales.AccountSettingsYouTubeChannelAbout()
@@ -540,21 +553,22 @@ func (s *shell) youtubeChannels() {
 	case s.youtubePick:
 		about = locales.AccountSettingsYouTubeMultiple()
 	}
+	chosen := ui.NewSignal(current0)
 	s.row(title, about, func() {
-		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.selectOf(&chosen, labels).Style(style.Width(260)).Label(title).Changed() {
-			switch i := slices.Index(labels, chosen); {
+		s.selectOf(chosen, labels).Key("channel").Style(style.Width(260)).Label(title).OnChange(func() {
+			switch i := slices.Index(labels, chosen.Peek()); {
 			case i < 0:
 			case list[i].Unswitchable:
 				// It stays listed, and the one used stays chosen.
-				s.notes = append(s.notes, noticeOf(errors.New(locales.AccountSettingsYouTubeSwitchNamed(list[i].Name))))
+				s.tell(noticeOf(errors.New(locales.AccountSettingsYouTubeSwitchNamed(list[i].Name))))
+				chosen.Set(current0)
 			case list[i].Ended:
-				s.notes = append(s.notes, noticeOf(errors.New(locales.AccountSettingsYouTubeAgain(locales.ErrorYouTubeSessionRejected()))))
+				s.tell(noticeOf(errors.New(locales.AccountSettingsYouTubeAgain(locales.ErrorYouTubeSessionRejected()))))
+				chosen.Set(current0)
 			default:
 				s.useYouTubeChannel(list[i])
 			}
-		}
+		})
 	}, words)
 }
 
@@ -616,37 +630,24 @@ func (s *shell) lastfmAccount(lf app.LastfmAccount) {
 						if busy {
 							label = locales.AccountSettingsWaitingLastfm()
 						}
-						// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 						s.button("lastfm-again", label, true).Disabled(busy).OnClick(func() {
-							s.notes = append(s.notes, notice(locales.AccountSettingsApproveLastfm()))
+							s.tell(notice(locales.AccountSettingsApproveLastfm()))
 							s.account("lastfm", locales.AccountSettingsConnectedLastfm(), func(ctx context.Context) error { return s.svc.Accounts.LastfmReconnect(ctx) })
 						})
 					}).Style(style.Margin(12, 0))
 				})
 			}
 			s.row(locales.AccountSettingsScrobblingAs(lf.Name), locales.AccountSettingsScrobbleDesc(), func() {
-				// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-				if s.switchOf(&s.set.Scrobbling).Label(locales.AccountSettingsScrobbleSwitch()).Changed() {
-					s.save()
-				}
+				s.toggle(func(st *settings.Settings) *bool { return &st.Scrobbling }, locales.AccountSettingsScrobbleSwitch()).Key("scrobbling")
 			})
 			if lf.Waiting > 0 && !lf.Expired && lf.Other == "" {
 				s.hint(waitingText(lf.Waiting, "scrobble", "Last.fm"))
 			}
 			s.row(locales.AccountSettingsLastfmNowPlaying(), locales.AccountSettingsLastfmNowPlayingDesc(), func() {
-				// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-				if s.switchOf(&s.set.LastfmNowPlaying).Label(locales.AccountSettingsLastfmNowPlayingLabel()).Changed() {
-					s.save()
-				}
+				s.toggle(func(st *settings.Settings) *bool { return &st.LastfmNowPlaying }, locales.AccountSettingsLastfmNowPlayingLabel()).Key("lastfm-now-playing")
 			}, "now playing update profile scrobble")
 			s.row(locales.AccountSettingsLastfmLoves(), locales.AccountSettingsLastfmLovesDesc(), func() {
-				// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-				if s.switchOf(&s.set.LastfmLoves).Label(locales.AccountSettingsLastfmLovesLabel()).Changed() {
-					s.save()
-				}
+				s.toggle(func(st *settings.Settings) *bool { return &st.LastfmLoves }, locales.AccountSettingsLastfmLovesLabel()).Key("lastfm-loves")
 			})
 			s.found(locales.AccountSettingsDisconnect(), "sign out log out of Last.fm", func() {
 				ui.Row().Style(style.Padding(12, 0)).Children(func() {
@@ -683,14 +684,21 @@ func (s *shell) lastfmAccount(lf app.LastfmAccount) {
 				})
 			})
 			// A block copied whole from Last.fm's page fills both boxes.
-			s.lastfmKey, s.lastfmSecret = app.SplitLastfmKeys(s.lastfmKey, s.lastfmSecret)
+			lfKey, lfSecret := s.textDraft("lastfm-key"), s.textDraft("lastfm-secret")
+			ui.Watch(func() [2]string { return [2]string{lfKey.text.Get(), lfSecret.text.Get()} }, func(v, _ [2]string) {
+				key, secret := app.SplitLastfmKeys(v[0], v[1])
+				if key != v[0] {
+					lfKey.text.Set(key)
+				}
+				if secret != v[1] {
+					lfSecret.text.Set(secret)
+				}
+			})
 			s.row(locales.AccountSettingsAPIKey(), "", func() {
-				// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep s.lastfmKey in a *ui.Signal and pass it
-				keyboard(ui.TextInput(&s.lastfmKey).Key("lastfm-key"), fieldCode).Placeholder(locales.AccountSettingsCharsPlaceholder()).Style(style.Width(260)).Label(locales.AccountSettingsAPIKey())
+				keyboard(ui.TextInput(lfKey.text), fieldCode).Placeholder(locales.AccountSettingsCharsPlaceholder()).Key("lastfm-key").Style(style.Width(260)).Label(locales.AccountSettingsAPIKey())
 			})
 			s.row(locales.AccountSettingsSharedSecret(), "", func() {
-				// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep s.lastfmSecret in a *ui.Signal and pass it
-				keyboard(ui.TextInput(&s.lastfmSecret).Key("lastfm-secret"), fieldCode).Password(true).Placeholder(locales.AccountSettingsCharsPlaceholder()).Style(style.Width(260)).Label(locales.AccountSettingsSharedSecret())
+				keyboard(ui.TextInput(lfSecret.text), fieldCode).Password(true).Placeholder(locales.AccountSettingsCharsPlaceholder()).Key("lastfm-secret").Style(style.Width(260)).Label(locales.AccountSettingsSharedSecret())
 			})
 			busy := s.signingIn == "lastfm"
 			label := locales.AccountSettingsConnectButton()
@@ -698,9 +706,13 @@ func (s *shell) lastfmAccount(lf app.LastfmAccount) {
 				label = locales.AccountSettingsWaitingLastfm()
 			}
 			ui.Row().Style(style.Padding(12, 0)).Children(func() {
-				key, secret := app.SplitLastfmKeys(s.lastfmKey, s.lastfmSecret)
-				s.button("lastfm-in", label, true).Disabled(busy || key == "" || secret == "").OnClick(func() {
-					s.notes = append(s.notes, notice(locales.AccountSettingsApproveLastfm()))
+				keys := func() (string, string) { return app.SplitLastfmKeys(lfKey.text.Get(), lfSecret.text.Get()) }
+				s.button("lastfm-in", label, true).Disabled(func() bool {
+					key, secret := keys()
+					return busy || key == "" || secret == ""
+				}).OnClick(func() {
+					key, secret := keys()
+					s.tell(notice(locales.AccountSettingsApproveLastfm()))
 					s.account("lastfm", locales.AccountSettingsConnectedLastfm(), func(ctx context.Context) error {
 						_, err := s.svc.Accounts.LastfmLogin(ctx, key, secret)
 						return err
@@ -731,6 +743,7 @@ func (s *shell) steps(steps ...func()) {
 // they show, which the accounts change.
 func (s *shell) account(kind, done string, do func(ctx context.Context) error) {
 	s.signingIn = kind
+	s.touch()
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 		defer cancel()
@@ -739,18 +752,19 @@ func (s *shell) account(kind, done string, do func(ctx context.Context) error) {
 			if s.signingIn == kind {
 				s.signingIn = ""
 			}
+			s.touch()
 			if err != nil {
-				s.notes = append(s.notes, wordsNotice(err))
+				s.tell(wordsNotice(err))
 				s.forget("accounts")
 				return
 			}
 			if done != "" {
-				s.notes = append(s.notes, notice(done))
+				s.tell(notice(done))
 			}
 			if kind == "lastfm" {
-				s.lastfmSecret = ""
+				s.textDraft("lastfm-secret").text.Set("")
 			}
-			clear(s.loads)
+			s.forgetLoads()
 		})
 	}()
 }

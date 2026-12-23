@@ -120,6 +120,7 @@ func (s *shell) withPin(base func(m *ui.Menu), mark library.Mark) func(m *ui.Men
 
 // setPinned pins mark's item, or unpins it.
 func (s *shell) setPinned(mark library.Mark, on bool) {
+	defer s.touch()
 	if err := s.svc.Collection.SetPinned(mark, on); err != nil {
 		s.tell(noticeOf(err))
 	}
@@ -136,6 +137,7 @@ func (s *shell) hideItem(m *ui.Menu, mark library.Mark) {
 
 // setHidden hides mark's item from the library, or shows it again.
 func (s *shell) setHidden(mark library.Mark, on bool) {
+	defer s.touch()
 	if err := s.svc.Collection.SetHidden(mark, on); err != nil {
 		s.tell(noticeOf(err))
 		return
@@ -350,6 +352,7 @@ func (s *shell) mixTiles() {
 // moveMix moves the mix from onto the mix onto, among the mixes of among
 // a list shows: among the pins, if pins, else in the user's own order.
 func (s *shell) moveMix(pins bool, from, onto string, among []string) {
+	defer s.touch()
 	var err error
 	if pins {
 		err = s.svc.Collection.MovePin(from, onto, among)

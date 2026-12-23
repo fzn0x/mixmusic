@@ -254,7 +254,10 @@ func (s *shell) mixItems(m *ui.Menu, tracks []media.Track) {
 func (s *shell) addToMix(p media.Playlist, tracks []media.Track) {
 	go func() {
 		held, err := s.svc.Collection.AddToMix(p.ID, tracks)
-		s.update(func() { s.toldMixAdd(p, tracks, held, err) })
+		s.update(func() {
+			s.touch()
+			s.toldMixAdd(p, tracks, held, err)
+		})
 	}()
 }
 
@@ -282,6 +285,7 @@ func (s *shell) newMixOf(tracks []media.Track) {
 			s.tell(noticeOf(err))
 			return
 		}
+		s.touch()
 		s.tell(notice(locales.ExploreCreated(p.Title)))
 	})
 }

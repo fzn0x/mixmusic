@@ -228,6 +228,7 @@ func (s *shell) mixDeleteDialog() {
 				s.tell(noticeOf(err))
 				return
 			}
+			s.touch()
 			s.tell(player.Notice{Message: locales.LibraryDeleted(m.title)})
 			if linked && also.Peek() {
 				s.deleteLinkedPlaylist(m.title, link.Playlist)

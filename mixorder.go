@@ -142,6 +142,7 @@ func movedTo(tracks []media.Track, from, to int) []media.Track {
 // moveInMix moves the track at from of the mix id to to, and the page,
 // whose reading of it is r, shows it there at once.
 func (s *shell) moveInMix(r *playlistRead, id string, from, to int) {
+	defer s.touch()
 	if from < 0 || from >= len(r.p.Tracks) || to < 0 || to >= len(r.p.Tracks) {
 		return
 	}
@@ -169,6 +170,7 @@ func (s *shell) moveOnYouTubePlaylist(key string, r *playlistRead, p media.Playl
 	}
 	tracks := movedTo(r.p.Tracks, from, to)
 	r.p.Tracks = tracks
+	s.touch()
 	t, before := tracks[to], media.Track{}
 	if to+1 < len(tracks) {
 		before = tracks[to+1]

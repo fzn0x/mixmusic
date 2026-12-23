@@ -487,6 +487,7 @@ func (s *shell) mixDialogs() {
 					s.tell(noticeOf(err))
 				}
 				s.forget("playlist:" + m.id)
+				s.touch()
 			}
 			s.closeDialog(open)
 		}
@@ -657,6 +658,7 @@ func (s *shell) collectionMenu(title string, tracks []media.Track, rawURL string
 						s.tell(noticeOf(err))
 						return
 					}
+					s.touch()
 					s.tell(notice(locales.LibraryCreated(p.Title)))
 				})
 			})

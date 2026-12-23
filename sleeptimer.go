@@ -92,13 +92,6 @@ func (s *shell) sleepButton(room *outputSlot) {
 		open := ui.NewSignal(false)
 		menu := &sleepMenuState{tracks: ui.NewSignal(2), minutes: ui.NewSignal(""), bad: ui.NewSignal(false)}
 		tip := ui.Box().Key("sleep-tip").Style(style.NoShrink(true))
-		wide := tip.Size()
-		ui.Effect(func() {
-			w := wide.Get().Width
-			if on() {
-				room.timer = w
-			}
-		})
 		// The tip would cover the menu.
 		tip.Tooltip(func() string {
 			if open.Get() {

@@ -43,7 +43,10 @@ type signals struct {
 	// keptNow is what the downloads hold and do, cacheNow what the offline
 	// cache holds, and localVer counts the changes of the music on this
 	// computer.
-	keptNow  *ui.Signal[*downloads.Snapshot]
+	keptNow *ui.Signal[*downloads.Snapshot]
+	// keptTick counts what the downloads told, how far those under way came
+	// too, which leaves keptNow as it was.
+	keptTick *ui.Signal[int]
 	cacheNow *ui.Signal[*stream.CacheSnapshot]
 	localVer *ui.Signal[int]
 	// identifyVer counts what song recognition told (app.OnIdentify).
@@ -91,6 +94,7 @@ func (s *shell) newSignals() {
 	s.play = ui.NewSignalFunc(player.State{}, nil)
 	s.pos = ui.NewSignal(time.Duration(0))
 	s.keptNow = ui.NewSignal[*downloads.Snapshot](nil)
+	s.keptTick = ui.NewSignal(0)
 	s.cacheNow = ui.NewSignal[*stream.CacheSnapshot](nil)
 	s.localVer = ui.NewSignal(0)
 	s.identifyVer = ui.NewSignal(0)
@@ -192,6 +196,7 @@ func (s *shell) playChanged() {
 func (s *shell) keptChanged() {
 	s.kept = s.svc.Downloads.Snapshot()
 	s.keptNow.Set(s.kept)
+	s.keptTick.Set(s.keptTick.Peek() + 1)
 }
 
 func (s *shell) cacheChanged() {
@@ -214,8 +219,12 @@ func (s *shell) followLibrary() func() {
 	})
 }
 
-// localChanged counts a change of the music on this computer.
-func (s *shell) localChanged() { s.localVer.Set(s.localVer.Peek() + 1) }
+// localChanged counts a change of the music on this computer, and shows it
+// in the page shown, the side panel and the sidebar.
+func (s *shell) localChanged() {
+	s.localVer.Set(s.localVer.Peek() + 1)
+	s.touch()
+}
 
 // identifyChanged counts what song recognition told.
 func (s *shell) identifyChanged() { s.identifyVer.Set(s.identifyVer.Peek() + 1) }

@@ -110,11 +110,7 @@ func (s *shell) pickIn(key string) {
 	if p.list == key && p.page == s.router.Location() {
 		return
 	}
-	shown := p.shown
-	if p.list != key {
-		shown = nil
-	}
-	*p = trackPicks{list: key, page: s.router.Location(), ids: map[string]bool{}, shown: shown, seq: p.seq + 1}
+	*p = trackPicks{list: key, page: s.router.Location(), ids: map[string]bool{}, shown: s.pickLists[key], seq: p.seq + 1}
 	s.picked()
 }
 
@@ -182,6 +178,10 @@ func (s *shell) pickRange(tracks []media.Track, i int) {
 // style.
 func (s *shell) pickList(key string, tracks []media.Track) style.Attr {
 	p := &s.picks
+	if s.pickLists == nil {
+		s.pickLists = map[string][]media.Track{}
+	}
+	s.pickLists[key] = tracks
 	if p.list == key && (len(p.shown) != len(tracks) || len(tracks) > 0 && &p.shown[0] != &tracks[0]) {
 		p.shown = tracks
 		p.seq++

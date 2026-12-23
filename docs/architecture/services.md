@@ -190,9 +190,11 @@
   cookie text. It leaves the stored choice of how Spotify tracks play
   alone: while the session can't stream, `spotifywebsession.go` gives the
   player and the track's details `SpotifyPlaybackMatch` in place of
-  `SpotifyPlaybackHere` (`PlayerSpotifyPlays`, which the windows' notes
-  and locks read too, #1516), and the player tells why once a web session,
-  a file in the data folder keeping that it did (#1513). Spotify's
+  `SpotifyPlaybackHere` or `SpotifyPlaybackConnect`, whose Web API refuses
+  the session's token (`PlayerSpotifyPlays`, which the windows' notes,
+  locks and Connect devices read too, #1516, #1518), and the player tells
+  why once a web session, a file in the data folder keeping that it did
+  (#1513). Spotify's
   episodes play no way with such a session, On Spotify Connect neither,
   whose Web API refuses its token: they ask for a sign-in with a Client ID
   (`errSpotifyEpisodeWebSession`).

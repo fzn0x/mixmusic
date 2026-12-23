@@ -17,6 +17,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/lyrics"
 )
 
 // TestThemeEffectsOptions turns the effects of Greenroom, Glasshouse,
@@ -321,6 +322,53 @@ func TestGroundTakesTheAccent(t *testing.T) {
 			if l := s.lights.all[1].c; l.Themed() || l.R != want.R || l.G != want.G || l.B != want.B {
 				t.Errorf("aurora's light is %v, want the accent %v", l, want)
 			}
+		}
+	}
+}
+
+// TestSungLineFollowsTheAccent lights the line sung in the accent as it
+// changes in place, as each cover's colour does, in the side panel and in
+// the mini player.
+func TestSungLineFollowsTheAccent(t *testing.T) {
+	for _, mini := range []bool{false, true} {
+		s := newTestShell(t)
+		tr := testTracks[0]
+		s.loads["lyrics:"+tr.ID] = &loaded[lyrics.Lyrics]{done: true, value: lyrics.Lyrics{Synced: true, Source: "LRCLIB", Lines: []lyrics.Line{{TimeMs: 0, Text: "Paper boats"}}}}
+		s.p.PlayTracks([]media.Track{tr}, 0)
+		s.settle(t, func(st player.State) bool { return st.Playing })
+		var tt *ui.Tester
+		if mini {
+			tt, _ = miniAt(t, s, 100, 100, 300, 500)
+		} else {
+			s.showPanel(panelLyrics)
+			tt = tester(t, s)
+		}
+		s.p.Time(10*time.Second, 200*time.Second)
+		s.settle(t, func(st player.State) bool { return st.Position == 10*time.Second })
+		tt.Advance(time.Second)
+		s.setPref(func(st *settings.Settings) { st.Accent = "#00ff00" })
+		s.restyle()
+		drain(s)
+		tt.Advance(time.Second)
+		r, ok := tt.Find("Paper boats")
+		if !ok {
+			t.Fatalf("mini %v: no line: %q", mini, tt.Texts())
+		}
+		// The smoothing of the letters' edges lights each channel by itself:
+		// in pure green, only green is ever lit.
+		img, lit, other := tt.Image(), 0, 0
+		for y := int(r.Y); y < int(r.Y+r.H); y++ {
+			for x := int(r.X); x < int(r.X+r.W); x++ {
+				switch p := img.RGBAAt(x, y); {
+				case int(p.G) > int(max(p.R, p.B))+100:
+					lit++
+				case int(max(p.R, p.B)) > int(p.G)+40:
+					other++
+				}
+			}
+		}
+		if lit < 50 || other > 0 {
+			t.Errorf("mini %v: the line sung has %d pixels in the new accent, and %d in another colour", mini, lit, other)
 		}
 	}
 }

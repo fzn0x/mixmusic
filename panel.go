@@ -586,6 +586,8 @@ type lyricState struct {
 	// found counts the changes of the lines it found (lyricsfind.go).
 	finding bool
 	found   int
+	// ink is the ink of the line sung, which follows the accent.
+	ink mygostyle.Color
 }
 
 // lyricsWith is lyrics for the options o. It is made again as the track,
@@ -688,7 +690,7 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 		finding = s.lyricsFindOn(view, lyricsFindIn{where: where, t: t, ly: ly, x: x, synced: synced, shift: shift})
 	}
 	state := ui.NewMemo(func() lyricState {
-		st := lyricState{active: -1, finding: finding(), found: f.steps.Get()}
+		st := lyricState{active: -1, finding: finding(), found: f.steps.Get(), ink: s.look.Get().lyricsLitInk()}
 		if !synced {
 			return st
 		}
@@ -718,7 +720,6 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 	// The ball, and the room each line keeps for it, are for synced lyrics with
 	// words timed: the others have no ball to keep room for.
 	ball := o.stage != nil && s.set.LyricsBall && synced && slices.ContainsFunc(ly.Lines, func(l lyrics.Line) bool { return len(l.Words) > 0 })
-	litInk := k.lyricsLitInk()
 	still := c.Preferences().ReduceMotion
 	lines := make([]lyricLine, len(ly.Lines)+1)
 	for i := range lines {
@@ -751,7 +752,7 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 				ui.DynamicOn(state.Get, func(st lyricState) {
 					s.lyricLineBody(lyricLineOf{
 						was: was, o: o, t: t, ly: ly, x: x, f: f, i: i, st: st, synced: synced, finding: st.finding, picking: picking, ball: ball,
-						shift: shift, size: size, sub: sub, padY: padY, litInk: litInk, still: still, reading: readingLyrics(view), where: where,
+						shift: shift, size: size, sub: sub, padY: padY, litInk: st.ink, still: still, reading: readingLyrics(view), where: where,
 						readingNow: view.reading.Get,
 					})
 				})

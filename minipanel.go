@@ -556,12 +556,10 @@ func (s *shell) miniLyrics() {
 		lines := ly.Lines
 		latin, how := s.latinLines(t, ly)
 		line := func(i int) string { return notchLine(lines, latin, how, i) }
-		at := ui.NewMemo(func() int {
-			s.pos.Get()
-			return s.sungAt(t, ly)
-		})
+		now := s.sungNow(func() int { return s.sungAt(t, ly) })
 		ui.Column().Style(style.Grow(1), style.MinHeight(0), style.Gap(6*spacing), style.Justify(style.Center), style.Padding(4, 12, 8)).Children(func() {
-			ui.DynamicOn(at.Get, func(at int) {
+			ui.DynamicOn(now.Get, func(now sungNow) {
+				at := now.at
 				text := line(at)
 				var words []lyrics.Word
 				var sung lyrics.Line
@@ -572,7 +570,7 @@ func (s *shell) miniLyrics() {
 					words = lines[at].Words
 				}
 				side := s.lineSide(ly, sung, text, dir)
-				s.lyricsTextWith(text, words, lyricsTextOptions{size: k.size(1.25) * scale, ink: k.lyricsLitInk(), shift: s.lyricsShift(t, ly), side: side}).Style(style.MinWidth(0))
+				s.lyricsTextWith(text, words, lyricsTextOptions{size: k.size(1.25) * scale, ink: now.ink, shift: s.lyricsShift(t, ly), side: side}).Style(style.MinWidth(0))
 				if under := notchUnder(latin, how, at); under != "" {
 					textAlign(ui.Text(under).Style(style.FontSize(k.smallSize()*scale), style.TextColor(k.lyricsDimInk()), style.MinWidth(0)), side)
 				}

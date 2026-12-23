@@ -70,13 +70,11 @@ func (s *shell) miniCardLine() {
 		k := &s.lk
 		ly := l.value
 		lines := ly.Lines
-		at := ui.NewMemo(func() int {
-			s.pos.Get()
-			return s.sungAt(t, ly)
-		})
+		now := s.sungNow(func() int { return s.sungAt(t, ly) })
 		latin, how := s.latinLines(t, ly)
 		ui.Column().Key("mini-card-line").Style(style.MinWidth(0), style.Height(miniCardLineRoom), style.Overflow(style.Clip)).Children(func() {
-			ui.DynamicOn(at.Get, func(at int) {
+			ui.DynamicOn(now.Get, func(now sungNow) {
+				at := now.at
 				if at < 0 {
 					return
 				}
@@ -86,7 +84,7 @@ func (s *shell) miniCardLine() {
 					words = lines[at].Words
 				}
 				side := s.lineSide(ly, lines[at], text, lineWay())
-				s.lyricsTextWith(text, words, lyricsTextOptions{size: k.bodySize(), ink: k.lyricsLitInk(), shift: s.lyricsShift(t, ly), side: side}).Style(style.MinWidth(0))
+				s.lyricsTextWith(text, words, lyricsTextOptions{size: k.bodySize(), ink: now.ink, shift: s.lyricsShift(t, ly), side: side}).Style(style.MinWidth(0))
 			})
 			// The credit shows for the first seconds of the song.
 			ui.Show(func() bool { return miniCreditFor-s.pos.Get() > 0 && ly.Source != "" }, func() {

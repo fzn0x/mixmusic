@@ -293,6 +293,21 @@ func (k *look) lyricsLitInk() style.Color {
 	return col(readableAt(c, over(nrgba(k.surface), bg), 4.5))
 }
 
+// sungNow is the line of synced lyrics sung now, as a view of one line
+// follows it: its index at, and its ink, which follows the accent.
+type sungNow struct {
+	at  int
+	ink style.Color
+}
+
+// sungNow follows the line sung now, which at finds in the lyrics.
+func (s *shell) sungNow(at func() int) *ui.Memo[sungNow] {
+	return ui.NewMemo(func() sungNow {
+		s.pos.Get()
+		return sungNow{at(), s.look.Get().lyricsLitInk()}
+	})
+}
+
 // lyricsDimInk returns the subordinate ink for unsung words and upcoming
 // synced lines, keeping them softer than lyricsLitInk (#1245).
 func (k *look) lyricsDimInk() style.Color { return k.text.Alpha(0.38) }

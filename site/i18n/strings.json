@@ -105,7 +105,7 @@
     "where": "structured data SoftwareApplication.description"
   },
   {
-    "text": "Yes, for any purpose. MixMusic is free and open source, under the MIT license or the GNU GPL, version 3, whichever you choose. \u003ca href=\"https://mixmusic.functionx.dev/docs/license/\"\u003eLicense\u003c/a\u003e tells what each allows, and what else MixMusic includes.",
+    "text": "Yes, for any purpose. MixMusic is free and open source, under the MIT license or the GNU GPL, version 3, whichever you choose. <a href=\"https://mixmusic.functionx.dev/docs/license/\">License</a> tells what each allows, and what else MixMusic includes.",
     "kind": "text",
     "where": "structured data Answer.text"
   },
@@ -115,7 +115,7 @@
     "where": "structured data Question.name"
   },
   {
-    "text": "No. YouTube Music's search, home, Explore, artists, albums, playlists, podcasts and radios play with no account, and your liked songs, mixes and history stay on your computer. Sign in to YouTube Music for your own library and recommendations: \u003ca href=\"https://mixmusic.functionx.dev/docs/accounts/\"\u003eAccounts\u003c/a\u003e tells how.",
+    "text": "No. YouTube Music's search, home, Explore, artists, albums, playlists, podcasts and radios play with no account, and your liked songs, mixes and history stay on your computer. Sign in to YouTube Music for your own library and recommendations: <a href=\"https://mixmusic.functionx.dev/docs/accounts/\">Accounts</a> tells how.",
     "kind": "text",
     "where": "structured data Answer.text"
   },
@@ -125,7 +125,7 @@
     "where": "structured data Question.name"
   },
   {
-    "text": "No. Sign in to Spotify with your web session, free or Premium, and Spotify tracks play from their recording on YouTube Music. Premium is only for Spotify's own audio, in MixMusic itself, on Windows and macOS, or on Spotify Connect: that takes a Spotify app of your own, made with an account that has Premium, as Spotify lets an app serve up to five accounts, and only while its owner has Premium. \u003ca href=\"https://mixmusic.functionx.dev/docs/spotify/\"\u003eSpotify\u003c/a\u003e walks through both.",
+    "text": "No. Sign in to Spotify with your web session, free or Premium, and Spotify tracks play from their recording on YouTube Music. Premium is only for Spotify's own audio, in MixMusic itself, on Windows and macOS, or on Spotify Connect: that takes a Spotify app of your own, made with an account that has Premium, as Spotify lets an app serve up to five accounts, and only while its owner has Premium. <a href=\"https://mixmusic.functionx.dev/docs/spotify/\">Spotify</a> walks through both.",
     "kind": "text",
     "where": "structured data Answer.text"
   },
@@ -135,7 +135,7 @@
     "where": "structured data Question.name"
   },
   {
-    "text": "Nothing for itself: MixMusic has no account, server, analytics or telemetry of its own. It talks to the services you use: YouTube Music, Spotify and Last.fm, Better Lyrics, Unison and LRCLIB for the lyrics of the track that plays, and GitHub for updates, yt-dlp and the marketplace. Your library, history and searches stay on your computer. \u003ca href=\"https://mixmusic.functionx.dev/docs/data-and-privacy/#what-each-feature-sends-where\"\u003eYour data and privacy\u003c/a\u003e lists what each feature sends, and where.",
+    "text": "Nothing for itself: MixMusic has no account, server, analytics or telemetry of its own. It talks to the services you use: YouTube Music, Spotify and Last.fm, Better Lyrics, Unison and LRCLIB for the lyrics of the track that plays, and GitHub for updates, yt-dlp and the marketplace. Your library, history and searches stay on your computer. <a href=\"https://mixmusic.functionx.dev/docs/data-and-privacy/#what-each-feature-sends-where\">Your data and privacy</a> lists what each feature sends, and where.",
     "kind": "text",
     "where": "structured data Answer.text"
   },
@@ -145,7 +145,7 @@
     "where": "structured data Question.name"
   },
   {
-    "text": "In a data folder on your computer, which Settings › About names: \u003ccode\u003e%AppData%\\MixMusic\u003c/code\u003e on Windows, \u003ccode\u003e~/Library/Application Support/MixMusic\u003c/code\u003e on macOS and \u003ccode\u003e~/.config/MixMusic\u003c/code\u003e on Linux. Your sign-ins stay in your system's credential store. \u003ca href=\"https://mixmusic.functionx.dev/docs/data-and-privacy/#where-mixmusic-keeps-its-data\"\u003eYour data and privacy\u003c/a\u003e tells what each file holds, and how to move or clear it.",
+    "text": "In a data folder on your computer, which Settings › About names: <code>%AppData%\\MixMusic</code> on Windows, <code>~/Library/Application Support/MixMusic</code> on macOS and <code>~/.config/MixMusic</code> on Linux. Your sign-ins stay in your system's credential store. <a href=\"https://mixmusic.functionx.dev/docs/data-and-privacy/#where-mixmusic-keeps-its-data\">Your data and privacy</a> tells what each file holds, and how to move or clear it.",
     "kind": "text",
     "where": "structured data Answer.text"
   },
@@ -155,7 +155,7 @@
     "where": "structured data Question.name"
   },
   {
-    "text": "The installers, the portable zip, the macOS app and the Linux archive update themselves: MixMusic looks for a new version when it starts and every 6 hours, and asks before it installs one, unless you turn on Install updates without asking in Settings › About. Each update is signed, and one whose signature doesn't match is never installed. The \u003ccode\u003e.deb\u003c/code\u003e, the \u003ccode\u003e.rpm\u003c/code\u003e, the AppImage and the Flatpak can't replace their own files, so MixMusic tells you of a new version and downloads its file for you. \u003ca href=\"https://mixmusic.functionx.dev/docs/how-it-works/#mixmusic-itself\"\u003eHow MixMusic works\u003c/a\u003e tells more.",
+    "text": "The installers, the portable zip, the macOS app and the Linux archive update themselves: MixMusic looks for a new version when it starts and every 6 hours, and asks before it installs one, unless you turn on Install updates without asking in Settings › About. Each update is signed, and one whose signature doesn't match is never installed. The <code>.deb</code>, the <code>.rpm</code>, the AppImage and the Flatpak can't replace their own files, so MixMusic tells you of a new version and downloads its file for you. <a href=\"https://mixmusic.functionx.dev/docs/how-it-works/#mixmusic-itself\">How MixMusic works</a> tells more.",
     "kind": "text",
     "where": "structured data Answer.text"
   },
@@ -165,7 +165,7 @@
     "where": "structured data Question.name"
   },
   {
-    "text": "A \u003ccode\u003e.deb\u003c/code\u003e for Debian, Ubuntu and their derivatives, an \u003ccode\u003e.rpm\u003c/code\u003e for Fedora and openSUSE, and for any Linux an AppImage, a Flatpak and a \u003ccode\u003e.tar.gz\u003c/code\u003e archive whose \u003ccode\u003einstall.sh\u003c/code\u003e installs MixMusic in your home folder, each for x64 and Arm64. The \u003ccode\u003e.deb\u003c/code\u003e and the \u003ccode\u003e.rpm\u003c/code\u003e install what MixMusic needs, and the Flatpak brings it along. \u003ca href=\"https://mixmusic.functionx.dev/docs/getting-started/#install\"\u003eGetting started\u003c/a\u003e tells what the others need.",
+    "text": "A <code>.deb</code> for Debian, Ubuntu and their derivatives, an <code>.rpm</code> for Fedora and openSUSE, and for any Linux an AppImage, a Flatpak and a <code>.tar.gz</code> archive whose <code>install.sh</code> installs MixMusic in your home folder, each for x64 and Arm64. The <code>.deb</code> and the <code>.rpm</code> install what MixMusic needs, and the Flatpak brings it along. <a href=\"https://mixmusic.functionx.dev/docs/getting-started/#install\">Getting started</a> tells what the others need.",
     "kind": "text",
     "where": "structured data Answer.text"
   },
@@ -175,7 +175,7 @@
     "where": "structured data Question.name"
   },
   {
-    "text": "The macOS app isn't notarized by Apple yet, and the Windows installer isn't signed yet. On macOS, open it once from System Settings › Privacy \u0026amp; Security › Open Anyway; on Windows, if SmartScreen warns, choose More info, then Run anyway. MixMusic's code is open on GitHub, and each release lists \u003ccode\u003eSHA256SUMS\u003c/code\u003e to check the downloads with. \u003ca href=\"https://mixmusic.functionx.dev/docs/getting-started/#the-first-launch\"\u003eGetting started\u003c/a\u003e has the rest.",
+    "text": "The macOS app isn't notarized by Apple yet, and the Windows installer isn't signed yet. On macOS, open it once from System Settings › Privacy &amp; Security › Open Anyway; on Windows, if SmartScreen warns, choose More info, then Run anyway. MixMusic's code is open on GitHub, and each release lists <code>SHA256SUMS</code> to check the downloads with. <a href=\"https://mixmusic.functionx.dev/docs/getting-started/#the-first-launch\">Getting started</a> has the rest.",
     "kind": "text",
     "where": "structured data Answer.text"
   },
@@ -185,7 +185,7 @@
     "where": "structured data Question.name"
   },
   {
-    "text": "In MixMusic, Settings › About › Report a problem opens a new issue on GitHub in your browser, with your version, system, tools, theme and plugins filled in; nothing goes until you send it. Open logs folder, beside it, shows the log to attach, once you've read it. Or open an \u003ca rel=\"external\" href=\"https://github.com/fzn0x/mixmusic/issues\"\u003eissue\u003c/a\u003e yourself. \u003ca href=\"https://mixmusic.functionx.dev/docs/troubleshooting/\"\u003eTroubleshooting\u003c/a\u003e covers the common problems first.",
+    "text": "In MixMusic, Settings › About › Report a problem opens a new issue on GitHub in your browser, with your version, system, tools, theme and plugins filled in; nothing goes until you send it. Open logs folder, beside it, shows the log to attach, once you've read it. Or open an <a rel=\"external\" href=\"https://github.com/fzn0x/mixmusic/issues\">issue</a> yourself. <a href=\"https://mixmusic.functionx.dev/docs/troubleshooting/\">Troubleshooting</a> covers the common problems first.",
     "kind": "text",
     "where": "structured data Answer.text"
   },
@@ -255,7 +255,7 @@
     "where": "span"
   },
   {
-    "text": "Spotify and YouTube Music \u003cbr class=\"hero-break\"/\u003ein one player.",
+    "text": "Spotify and YouTube Music <br class=\"hero-break\"/>in one player.",
     "kind": "html",
     "where": "h1#hero-title"
   },
@@ -265,7 +265,7 @@
     "where": "#top p"
   },
   {
-    "text": "Version \u003cspan data-version=\"\"\u003e0.5.14\u003c/span\u003e · MIT or GPLv3 · macOS, Windows, Linux, Android, iPhone and iPad · YouTube Music needs no account",
+    "text": "Version <span data-version=\"\">0.5.14</span> · MIT or GPLv3 · macOS, Windows, Linux, Android, iPhone and iPad · YouTube Music needs no account",
     "kind": "html",
     "where": "#top p"
   },
@@ -290,7 +290,7 @@
     "where": "#top div @aria-label"
   },
   {
-    "text": "A working copy of MixMusic's player in its default look: the Blend layout, the Mix theme, and an accent that follows the cover playing. \u003cspan class=\"note-full\"\u003ePlay, skip, seek, like or dislike, change the speed, search, or open the mini player.\u003c/span\u003e\u003cspan class=\"note-mini\"\u003ePlay, skip, or pick a song from up next.\u003c/span\u003e Music: “Local Forecast - Elevator”, “Carefree”, “Wallpaper”, “Inspired”, “Fluffing a Duck” and “Monkeys Spinning Monkeys” by Kevin MacLeod (\u003ca href=\"https://incompetech.com/\"\u003eincompetech.com\u003c/a\u003e), licensed under \u003ca href=\"https://creativecommons.org/licenses/by/4.0/\"\u003eCC BY 4.0\u003c/a\u003e, converted to AAC for this page. The covers are made for this page. In the app, every track carries the mark of the service it plays from; these songs play from this site, so they have none.",
+    "text": "A working copy of MixMusic's player in its default look: the Blend layout, the Mix theme, and an accent that follows the cover playing. <span class=\"note-full\">Play, skip, seek, like or dislike, change the speed, search, or open the mini player.</span><span class=\"note-mini\">Play, skip, or pick a song from up next.</span> Music: “Local Forecast - Elevator”, “Carefree”, “Wallpaper”, “Inspired”, “Fluffing a Duck” and “Monkeys Spinning Monkeys” by Kevin MacLeod (<a href=\"https://incompetech.com/\">incompetech.com</a>), licensed under <a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>, converted to AAC for this page. The covers are made for this page. In the app, every track carries the mark of the service it plays from; these songs play from this site, so they have none.",
     "kind": "html",
     "where": "#top p"
   },
@@ -300,7 +300,7 @@
     "where": "h2#new-title"
   },
   {
-    "text": "Remote control, AI assistants, the music on your computer and a look back at your year came with the latest releases, beside lyrics in your language, podcasts and layouts. The \u003ca href=\"https://github.com/fzn0x/mixmusic/blob/main/CHANGELOG.md\"\u003echangelog\u003c/a\u003e has all of it.",
+    "text": "Remote control, AI assistants, the music on your computer and a look back at your year came with the latest releases, beside lyrics in your language, podcasts and layouts. The <a href=\"https://github.com/fzn0x/mixmusic/blob/main/CHANGELOG.md\">changelog</a> has all of it.",
     "kind": "html",
     "where": "#new p"
   },
@@ -570,7 +570,7 @@
     "where": "#panel-search li"
   },
   {
-    "text": "YouTube Music needs no account. Spotify joins the same search once you sign in, with no developer app and no Premium; \u003ca href=\"https://mixmusic.functionx.dev/docs/spotify/\"\u003ethe guide\u003c/a\u003e shows how.",
+    "text": "YouTube Music needs no account. Spotify joins the same search once you sign in, with no developer app and no Premium; <a href=\"https://mixmusic.functionx.dev/docs/spotify/\">the guide</a> shows how.",
     "kind": "html",
     "where": "#panel-search p"
   },
@@ -1025,7 +1025,7 @@
     "where": "#customize h3"
   },
   {
-    "text": "A theme is a folder with a \u003ccode\u003etheme.json\u003c/code\u003e: eighteen colours, the fonts and a corner radius. MixMusic draws everything with them, in every layout, so a theme keeps working as the app changes. Let it follow your computer, with one theme for light mode and one for dark, or wear the colours pywal or matugen make of your wallpaper.",
+    "text": "A theme is a folder with a <code>theme.json</code>: eighteen colours, the fonts and a corner radius. MixMusic draws everything with them, in every layout, so a theme keeps working as the app changes. Let it follow your computer, with one theme for light mode and one for dark, or wear the colours pywal or matugen make of your wallpaper.",
     "kind": "html",
     "where": "#customize p"
   },
@@ -1090,7 +1090,7 @@
     "where": "h2#download-title"
   },
   {
-    "text": "Free for macOS, Windows, Linux and Android, and for iPhone and iPad built on a Mac. Version \u003cspan data-version=\"\"\u003e0.5.14\u003c/span\u003e; every file is on the GitHub releases page.",
+    "text": "Free for macOS, Windows, Linux and Android, and for iPhone and iPad built on a Mac. Version <span data-version=\"\">0.5.14</span>; every file is on the GitHub releases page.",
     "kind": "html",
     "where": "#download p"
   },
@@ -1105,7 +1105,7 @@
     "where": "#download h3"
   },
   {
-    "text": "macOS 12 and later, Apple silicon and Intel.",
+    "text": "macOS 13 and later, Apple silicon and Intel.",
     "kind": "text",
     "where": "#download p"
   },
@@ -1200,7 +1200,7 @@
     "where": "#download dt"
   },
   {
-    "text": "Only your Spotify account, free or Premium: MixMusic signs in with your web session, and Spotify tracks play from their recording on YouTube Music. To play Spotify's own audio, an app of your own from the Spotify developer dashboard, made with an account that has Premium. \u003ca href=\"https://mixmusic.functionx.dev/docs/spotify/\"\u003eThe guide\u003c/a\u003e walks through both.",
+    "text": "Only your Spotify account, free or Premium: MixMusic signs in with your web session, and Spotify tracks play from their recording on YouTube Music. To play Spotify's own audio, an app of your own from the Spotify developer dashboard, made with an account that has Premium. <a href=\"https://mixmusic.functionx.dev/docs/spotify/\">The guide</a> walks through both.",
     "kind": "html",
     "where": "#download dd"
   },
@@ -1210,17 +1210,17 @@
     "where": "#download dt"
   },
   {
-    "text": "The macOS app is not notarized yet: open it once from System Settings › Privacy \u0026 Security › Open Anyway. The Windows installer is not signed yet: if SmartScreen warns, choose More info › Run anyway.",
+    "text": "The macOS app is not notarized yet: open it once from System Settings › Privacy & Security › Open Anyway. The Windows installer is not signed yet: if SmartScreen warns, choose More info › Run anyway.",
     "kind": "text",
     "where": "#download dd"
   },
   {
-    "text": "GTK 3, and PulseAudio (which PipeWire serves too) or ALSA; signing in to YouTube Music takes WebKitGTK 4.1. The Flatpak needs only Flatpak, and brings the rest with it. On Debian and Ubuntu:",
+    "text": "GTK 4.14 and WebKitGTK 6.0, as Ubuntu 24.04, Debian 13 and Fedora 40 have, a Vulkan driver, and PulseAudio (which PipeWire serves too) or ALSA. The Flatpak needs only Flatpak, and brings the rest with it. On Debian and Ubuntu:",
     "kind": "text",
     "where": "#download dd"
   },
   {
-    "text": "Check each file against \u003ccode\u003eSHA256SUMS\u003c/code\u003e in the release. Older versions are on the \u003ca href=\"https://github.com/fzn0x/mixmusic/releases\"\u003ereleases page\u003c/a\u003e too. \u003ca href=\"https://mixmusic.functionx.dev/docs/troubleshooting/\"\u003eTroubleshooting\u003c/a\u003e helps when something doesn't work.",
+    "text": "Check each file against <code>SHA256SUMS</code> in the release. Older versions are on the <a href=\"https://github.com/fzn0x/mixmusic/releases\">releases page</a> too. <a href=\"https://mixmusic.functionx.dev/docs/troubleshooting/\">Troubleshooting</a> helps when something doesn't work.",
     "kind": "html",
     "where": "#download p"
   },
@@ -1235,7 +1235,7 @@
     "where": "#faq p"
   },
   {
-    "text": "In MixMusic, Settings › About › Report a problem opens a new issue on GitHub in your browser, with your version, system, tools, theme and plugins filled in; nothing goes until you send it. Open logs folder, beside it, shows the log to attach, once you've read it. Or open an \u003ca href=\"https://github.com/fzn0x/mixmusic/issues\" rel=\"external\"\u003eissue\u003c/a\u003e yourself. \u003ca href=\"https://mixmusic.functionx.dev/docs/troubleshooting/\"\u003eTroubleshooting\u003c/a\u003e covers the common problems first.",
+    "text": "In MixMusic, Settings › About › Report a problem opens a new issue on GitHub in your browser, with your version, system, tools, theme and plugins filled in; nothing goes until you send it. Open logs folder, beside it, shows the log to attach, once you've read it. Or open an <a href=\"https://github.com/fzn0x/mixmusic/issues\" rel=\"external\">issue</a> yourself. <a href=\"https://mixmusic.functionx.dev/docs/troubleshooting/\">Troubleshooting</a> covers the common problems first.",
     "kind": "html",
     "where": "#faq p"
   },
@@ -1315,7 +1315,7 @@
     "where": "#open-source span"
   },
   {
-    "text": "Free and open source under the \u003ca href=\"https://github.com/fzn0x/mixmusic/blob/main/LICENSE-MIT\"\u003eMIT license\u003c/a\u003e or the \u003ca href=\"https://github.com/fzn0x/mixmusic/blob/main/LICENSE-GPL\"\u003eGNU GPL, version 3\u003c/a\u003e. Spotify and YouTube Music are trademarks of their owners; MixMusic is not made by either.",
+    "text": "Free and open source under the <a href=\"https://github.com/fzn0x/mixmusic/blob/main/LICENSE-MIT\">MIT license</a> or the <a href=\"https://github.com/fzn0x/mixmusic/blob/main/LICENSE-GPL\">GNU GPL, version 3</a>. Spotify and YouTube Music are trademarks of their owners; MixMusic is not made by either.",
     "kind": "html",
     "where": "p"
   },

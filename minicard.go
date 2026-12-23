@@ -38,7 +38,7 @@ func (s *shell) miniCard(w, part float32) {
 			s.miniWindowButtons(26, 15)
 		})
 	})
-	ui.Column().Style(style.NoShrink(true), style.MinWidth(0), style.PaddingStart(12), style.Gap(4), style.Padding(8, 8, miniSeekRoom-4)).Children(func() {
+	ui.Column().Style(style.NoShrink(true), style.MinWidth(0), style.Padding(8, 8, miniSeekRoom-4), style.PaddingStart(12), style.Gap(4)).Children(func() {
 		s.miniTitleRow(false)
 		s.miniLineRow()
 		s.miniCardLine()

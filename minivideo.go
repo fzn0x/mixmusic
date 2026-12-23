@@ -317,7 +317,7 @@ func (s *shell) miniVideoControls(w, h float32, shown func() bool) {
 	fade := ui.AnimateTo(func() float32 { return b2f(shown()) }, ui.Animation{Duration: miniVideoFade})
 	over := ui.Box().Key("mini-video-controls").Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(w), style.Height(h), style.Opacity(fade.Get)).PassThrough(true)
 	over.Children(func() {
-		top := ui.Row().Key("mini-video-top").Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(w), style.PaddingStart(12), style.Gap(4), style.Align(style.Center), style.Padding(6, 4, 14)).
+		top := ui.Row().Key("mini-video-top").Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(w), style.Padding(6, 4, 14), style.PaddingStart(12), style.Gap(4), style.Align(style.Center)).
 			PassThrough(true)
 		top.Draw(func(p *ui.Painter, r ui.Rect) {
 			p.FillGradient(r, ui.LinearGradient{From: shade, To: clear, Angle: 180}, 0)

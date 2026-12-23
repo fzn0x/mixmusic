@@ -358,7 +358,7 @@ func (s *shell) miniHead() {
 	m := &s.mini
 	title := s.miniTitle(m.shown)
 	queue := m.shown == settings.MiniQueue
-	ui.Row().Style(style.NoShrink(true), style.PaddingStart(12), style.Gap(8), style.Align(style.Center), style.Padding(6, 6, 2)).Children(func() {
+	ui.Row().Style(style.NoShrink(true), style.Padding(6, 6, 2), style.PaddingStart(12), style.Gap(8), style.Align(style.Center)).Children(func() {
 		ui.Text(k.words(title)).Style(style.FontSize(k.bodySize()), style.FontWeight(style.Weight(k.titleWeight())), style.SingleLine(true), style.MinWidth(0), style.Shrink(1))
 		if queue {
 			// The queue's name, once the player keeps more than one.

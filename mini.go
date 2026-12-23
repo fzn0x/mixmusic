@@ -311,7 +311,7 @@ func (s *shell) miniPicture(w, h, px, pic float32, over func()) {
 // title with the window's buttons, the artists and the time with the
 // panels' buttons, and the transport.
 func (s *shell) miniBody(w float32) {
-	ui.Column().Style(style.Grow(1), style.MinWidth(0), style.PaddingStart(12), style.PaddingEnd(4), style.Gap(4), style.Justify(style.Center), style.Padding(2, 0, miniSeekRoom-4)).
+	ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Padding(2, 0, miniSeekRoom-4), style.PaddingStart(12), style.PaddingEnd(4), style.Gap(4), style.Justify(style.Center)).
 		Children(func() {
 			ui.Column().Style(style.MinWidth(0)).Children(func() {
 				s.miniTitleRow(true)

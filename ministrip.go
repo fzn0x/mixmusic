@@ -34,7 +34,7 @@ func (s *shell) miniStrip(w float32) {
 		hidden |= miniMute
 	}
 	s.mini.hidden = hidden
-	ui.Row().Style(style.Grow(1), style.MinWidth(0), style.Align(style.Center), style.Gap(4), style.PaddingStart(12), style.Padding(0, 6, miniSeekRoom-4)).Children(func() {
+	ui.Row().Style(style.Grow(1), style.MinWidth(0), style.Align(style.Center), style.Gap(4), style.Padding(0, 6, miniSeekRoom-4), style.PaddingStart(12)).Children(func() {
 		// What plays, on a line: the title gives way before the artists do.
 		ui.Row().Style(style.Grow(1), style.MinWidth(0), style.Gap(8), style.Align(style.Center)).Children(func() {
 			ui.Text(func() string { title, _, _ := s.miniWords(s.play.Get()); return title }).Style(style.FontSize(k.size(1.1)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.LetterSpacing(k.tracking(-0.02, k.size(1.1))), style.SingleLine(true), style.Shrink(4), style.MinWidth(0))

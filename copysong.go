@@ -15,25 +15,23 @@ import (
 func (s *shell) copySongItems(m *ui.Menu, t media.Track) {
 	artists := names(t.Artists)
 	m.Submenu(locales.CopySongMenu(), func(m *ui.Menu) {
-		// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
-		if t.URL != "" && m.Item(locales.CopySongLink()).Chosen() {
-			copyText(t.URL)
-			s.tell(notice(locales.CopySongLinkCopied()))
+		copies := func(label, text, copied string) {
+			m.Item(label).OnClick(func() {
+				copyText(text)
+				s.tell(notice(copied))
+			})
 		}
-		// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
-		if t.Title != "" && m.Item(locales.CopySongTitle()).Chosen() {
-			copyText(t.Title)
-			s.tell(notice(locales.CopySongTitleCopied()))
+		if t.URL != "" {
+			copies(locales.CopySongLink(), t.URL, locales.CopySongLinkCopied())
 		}
-		// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
-		if artists != "" && m.Item(locales.CopySongArtist()).Chosen() {
-			copyText(artists)
-			s.tell(notice(locales.CopySongArtistCopied()))
+		if t.Title != "" {
+			copies(locales.CopySongTitle(), t.Title, locales.CopySongTitleCopied())
 		}
-		// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
-		if t.Title != "" && artists != "" && m.Item(locales.CopySongArtistTitle()).Chosen() {
-			copyText(artists + " - " + t.Title)
-			s.tell(notice(locales.CopySongArtistTitleCopied()))
+		if artists != "" {
+			copies(locales.CopySongArtist(), artists, locales.CopySongArtistCopied())
+		}
+		if t.Title != "" && artists != "" {
+			copies(locales.CopySongArtistTitle(), artists+" - "+t.Title, locales.CopySongArtistTitleCopied())
 		}
 	})
 }

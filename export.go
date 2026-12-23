@@ -48,9 +48,8 @@ type exportMemo struct {
 // exportItem is Export… in the menu of a track downloaded or on this
 // computer.
 func (s *shell) exportItem(m *ui.Menu, t media.Track) {
-	// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
-	if s.svc.Downloads.Exportable(t) && m.Item(locales.ExportMenu()).Chosen() {
-		s.exportTracks([]media.Track{t})
+	if s.svc.Downloads.Exportable(t) {
+		m.Item(locales.ExportMenu()).OnClick(func() { s.exportTracks([]media.Track{t}) })
 	}
 }
 
@@ -60,6 +59,7 @@ func init() { addPickAction(40, (*shell).exportPicked) }
 // downloaded or on this computer.
 func (s *shell) exportPicked(tracks []media.Track) {
 	e := &s.exports
+	s.localVer.Get()
 	if kept, local := s.kept.Version(), s.svc.LocalFiles.Version(); !e.known || e.seq != s.picks.seq || e.kept != kept || e.local != local {
 		e.any = false
 		for _, t := range tracks {
@@ -70,9 +70,8 @@ func (s *shell) exportPicked(tracks []media.Track) {
 		}
 		e.seq, e.kept, e.local, e.known = s.picks.seq, kept, local, true
 	}
-	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-	if e.any && s.button("picks-export", locales.ExportButton(), false).Label(locales.ExportSelected()).Clicked() {
-		s.exportTracks(tracks)
+	if e.any {
+		s.button("picks-export", locales.ExportButton(), false).Label(locales.ExportSelected()).OnClick(func() { s.exportTracks(tracks) })
 	}
 }
 
@@ -151,7 +150,7 @@ func (s *shell) exportTo(tracks []media.Track, dir, playlist string) {
 	if len(tracks) == 1 {
 		title = locales.ExportingTo(tracks[0].Title, dir)
 	}
-	s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: title, Timeout: -1,
+	s.tellKeyed(ui.Toast{ID: id, Title: title, Timeout: -1,
 		Action: locales.ExportStop(), OnAction: stop})
 	go func() {
 		res := s.svc.Downloads.Export(context.Background(), tracks, dir, app.ExportOptions{
@@ -161,7 +160,7 @@ func (s *shell) exportTo(tracks []media.Track, dir, playlist string) {
 			Progress: func(done, total int) {
 				if done < total {
 					s.update(func() {
-						s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: locales.ExportProgress(done, total), Timeout: -1,
+						s.tellKeyed(ui.Toast{ID: id, Title: locales.ExportProgress(done, total), Timeout: -1,
 							Action: locales.ExportStop(), OnAction: stop})
 					})
 				}
@@ -228,7 +227,7 @@ func (s *shell) exportToPicker(tracks []media.Track, playlist string) {
 				break
 			}
 			s.update(func() {
-				s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: locales.ExportProgress(i+1, len(tracks)), Timeout: -1,
+				s.tellKeyed(ui.Toast{ID: id, Title: locales.ExportProgress(i+1, len(tracks)), Timeout: -1,
 					Action: locales.ExportStop(), OnAction: stop})
 			})
 			kept, canceled, err := s.exportOnePhone(t, playlist, lookups, stopped.Load)

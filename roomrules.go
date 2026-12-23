@@ -28,25 +28,19 @@ var roomSongChoices = []string{settings.RoomSongsAdd, settings.RoomSongsAsk, set
 // can control playback, and Ask me before someone joins.
 func (s *shell) roomRuleRows() {
 	s.row(locales.RoomRulesSongsTitle(), locales.RoomRulesSongsAbout(), func() {
-		chosen := slices.Index(roomSongChoices, s.set.RoomSongs)
-		if s.segmented("room-songs", locales.RoomRulesSongsTitle(), &chosen, locales.RoomRulesSongsAdd(), locales.RoomRulesSongsAsk(), locales.RoomRulesSongsOff()) && chosen >= 0 {
-			s.set.RoomSongs = roomSongChoices[chosen]
-			s.saveRoomRules()
-		}
+		chosen := ui.NewSignal(slices.Index(roomSongChoices, s.set.RoomSongs))
+		s.segmented("room-songs", locales.RoomRulesSongsTitle(), chosen, func() {
+			if at := chosen.Peek(); at >= 0 {
+				s.set.RoomSongs = roomSongChoices[at]
+				s.saveRoomRules()
+			}
+		}, locales.RoomRulesSongsAdd(), locales.RoomRulesSongsAsk(), locales.RoomRulesSongsOff())
 	}, "guests songs requests queue add room")
 	s.row(locales.RoomRulesControlTitle(), locales.RoomRulesControlAbout(), func() {
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.switchOf(&s.set.RoomGuestControl).Label(locales.RoomRulesControlTitle()).Changed() {
-			s.saveRoomRules()
-		}
+		s.toggle(func(st *settings.Settings) *bool { return &st.RoomGuestControl }, locales.RoomRulesControlTitle(), s.saveRoomRulesOnly).Key("room-guest-control")
 	}, "guests control play pause skip room")
 	s.row(locales.RoomRulesAskTitle(), locales.RoomRulesAskAbout(), func() {
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.switchOf(&s.set.RoomAskJoin).Label(locales.RoomRulesAskTitle()).Changed() {
-			s.saveRoomRules()
-		}
+		s.toggle(func(st *settings.Settings) *bool { return &st.RoomAskJoin }, locales.RoomRulesAskTitle(), s.saveRoomRulesOnly).Key("room-ask-join")
 	}, "join ask let in knock guests room")
 }
 
@@ -56,16 +50,18 @@ func (s *shell) saveRoomRules() {
 	s.a.Rooms().RulesChanged()
 }
 
+// saveRoomRulesOnly tells the guests of rules a switch of the settings
+// kept already.
+func (s *shell) saveRoomRulesOnly() { s.a.Rooms().RulesChanged() }
+
 // roomWaiting shows the host what waits for them: computers to let in,
 // and songs to accept; and the room moving to a guest, while it does.
 func (s *shell) roomWaiting() {
 	k := &s.lk
 	rs := s.a.Rooms()
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if name, ok := rs.Moving(); ok {
 		ui.Text(locales.RoomRulesMoving(name)).Style(style.FontSize(k.bodySize()))
 	}
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if knocks := rs.Knocks(); len(knocks) > 0 {
 		ui.Text(locales.RoomRulesAskingJoin()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
 		for _, kn := range knocks {
@@ -88,7 +84,6 @@ func (s *shell) roomWaiting() {
 			})
 		}
 	}
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if reqs := rs.Requests(); len(reqs) > 0 {
 		ui.Text(locales.RoomRulesSongsTitle()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
 		for _, r := range reqs {
@@ -160,7 +155,6 @@ func (s *shell) makeHostButton(g app.RoomMember) {
 func (s *shell) roomGuestRows(g app.GuestView) {
 	k := &s.lk
 	rs := s.a.Rooms()
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if host, ok := rs.HostAsk(); ok {
 		ui.Text(locales.RoomRulesHostAsk(host)).
 			Style(style.FontSize(k.bodySize()), style.MaxWidth(640))
@@ -177,7 +171,6 @@ func (s *shell) roomGuestRows(g app.GuestView) {
 	if !ok || g.Step != app.RoomIn {
 		return
 	}
-	// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	switch r.Songs {
 	case room.SongsAdd:
 		ui.Text(locales.RoomRulesAddSongs()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640))
@@ -188,7 +181,6 @@ func (s *shell) roomGuestRows(g app.GuestView) {
 		return
 	}
 	control := func(key, label, do string) {
-		// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		s.button(key, label, false).OnClick(func() {
 			if err := rs.Control(do); err != nil {
 				s.tell(roomNotice(err))
@@ -217,7 +209,6 @@ func (s *shell) roomSongItem(m *ui.Menu, t media.Track) {
 	if r.Songs == room.SongsAsk {
 		label = locales.RoomRulesAskToAddToRoom()
 	}
-	// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 	m.Item(label).OnClick(func() {
 		if err := s.a.Rooms().AddSong(t); err != nil {
 			s.tell(roomNotice(err))

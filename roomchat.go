@@ -18,18 +18,41 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/room"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
-// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 // roomChatView is what the window keeps of the chat from frame to frame:
 // what the user writes, the message it answers, or 0, whether the text
-// field takes the focus in the next frame, and where the messages scroll.
+// field takes the focus as the chat is made again, and where the messages
+// scroll. The window shows the field again as the room tells of a change:
+// typing is whether it has the focus, and keep that it had as it went.
 type roomChatView struct {
-	draft string
+	draft *ui.Signal[string]
 	reply int64
-	focus bool
-	log   ui.ScrollState
+	// wantFocus asks the field made next for the focus, as a reply, or a
+	// message sent, does.
+	wantFocus, typing, keep bool
+	log                     *ui.ScrollState
+	// rise is when each reaction was first shown, by its ID, for the
+	// rising to go on as the page is made again.
+	rise map[int64]time.Time
+}
+
+// text is the signal of what the user writes.
+func (v *roomChatView) text() *ui.Signal[string] {
+	if v.draft == nil {
+		v.draft = ui.NewSignal("")
+	}
+	return v.draft
+}
+
+// scroll is the state of the messages' scroller.
+func (v *roomChatView) scroll() *ui.ScrollState {
+	if v.log == nil {
+		v.log = ui.NewScrollState()
+	}
+	return v.log
 }
 
 func init() { addSettings(roomRows, 40, (*shell).roomChatRow) }
@@ -37,11 +60,7 @@ func init() { addSettings(roomRows, 40, (*shell).roomChatRow) }
 // roomChatRow is Show chat, in Settings › Desktop › Listen with friends.
 func (s *shell) roomChatRow() {
 	s.row(locales.RoomSettingsShowChat(), locales.RoomSettingsShowChatDesc(), func() {
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.switchOf(&s.set.RoomChat).Label(locales.RoomSettingsShowChat()).Changed() {
-			s.save()
-		}
+		s.toggle(func(st *settings.Settings) *bool { return &st.RoomChat }, locales.RoomSettingsShowChat()).Key("room-show-chat")
 	}, "chat messages reactions emoji room listen")
 }
 
@@ -50,6 +69,7 @@ func (s *shell) roomChatRow() {
 func (s *shell) showRoomChat(on bool) {
 	s.set.RoomChat = on
 	s.save()
+	s.touch()
 }
 
 // roomReactions are the reactions beside the song that plays, while the
@@ -63,23 +83,12 @@ func (s *shell) roomReactions() {
 	ui.Row().Style(style.Gap(4), style.Wrap(true)).Children(func() {
 		for i, emoji := range room.Reactions {
 			label := locales.RoomChatReactWith(emoji)
-			// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-			b := s.buttonBase().Style(style.Width(36), style.Height(36), style.Radius(18), style.Cursor(style.CursorPointer)).Label(label).Tooltip(label).
+			b := s.buttonBase().Key("room-react-"+strconv.Itoa(i)).Style(style.Width(36), style.Height(36), style.Radius(18), style.Cursor(style.CursorPointer),
+				style.Pressed(style.Background(k.press)), s.hover(style.Background(k.hover)), s.pressLook(0.85, 0)).Label(label).Tooltip(label).
 				Disabled(ch.Muted || ch.Away)
-			// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			if b.Pressed() {
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				b.Background(k.press)
-			} else if b.Hovered() {
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				b.Background(k.hover)
-			}
-			s.pressMotion(b, 0.85)
 			b.Children(func() {
 				ui.Text(emoji).Style(style.FontSize(k.size(1.25)), style.SingleLine(true))
 			})
-			// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			b.OnClick(func() {
 				if err := s.a.Rooms().React(emoji); err != nil {
 					s.tell(roomNotice(err))
@@ -94,37 +103,78 @@ const rising = 110
 
 // roomRising shows the reactions that rise now over the song that plays,
 // in the element it is a child of: each from its foot, fading as it goes,
-// in place while the system asks for less motion. Clicks go through.
+// in place while the system asks for less motion. Clicks go through. A
+// reaction that rises as the page is made again goes on from where it was.
 func (s *shell) roomRising() {
 	c := ui.Current()
 	reactions := s.a.Rooms().Reactions()
+	v := &s.rooms.chat
+	if v.rise == nil {
+		v.rise = map[int64]time.Time{}
+	}
+	live := map[int64]bool{}
+	for _, r := range reactions {
+		live[r.ID] = true
+	}
+	for id := range v.rise {
+		if !live[id] {
+			delete(v.rise, id)
+		}
+	}
 	if !s.set.RoomChat || len(reactions) == 0 {
 		return
 	}
 	k := &s.lk
 	still := c.Preferences().ReduceMotion
 	ui.Box().Key("room-rising").Style(style.Position(style.Absolute), style.Left(0), style.Right(0), style.Top(0), style.Bottom(0)).PassThrough(true).Children(func() {
-		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for _, r := range reactions {
-			// TODO(mygo 1.0): .LeftPercent(float32(5 + r.ID*37%80)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			e := ui.Column().Key("room-rise-"+strconv.FormatInt(r.ID, 10)).Style(style.Position(style.Absolute), style.Bottom(0), style.Left(style.Percent(float32(5+r.ID*37%80))), style.Align(style.Center)).PassThrough(true)
-			// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-			risen := ui.Local(e, "risen", func() bool { return false })
-			pose := style.Transform{}
-			if *risen {
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-				pose = style.Transform{Y: -rising, Scale: 1.2}
-				if still {
-					// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-					pose = style.Transform{}
-				}
-			} else {
-				*risen = true
-				// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
-				c.Invalidate()
+			now := c.Now()
+			at, seen := v.rise[r.ID]
+			if !seen {
+				at = now
+				v.rise[r.ID] = at
 			}
-			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			e.AnimatePose(pose, ui.Animation{Duration: app.ReactionRises, Ease: ui.EaseOut})
+			left := app.ReactionRises - now.Sub(at)
+			if left <= 0 {
+				continue
+			}
+			// How far it rose already, as it was shown before.
+			done := float32(1 - float64(left)/float64(app.ReactionRises))
+			risen := ui.NewSignal(false)
+			target := func(to, from float32) func() float32 {
+				return func() float32 {
+					switch {
+					case still:
+						return 0
+					case risen.Get():
+						return to
+					}
+					return from
+				}
+			}
+			e := ui.Column().Key("room-rise-"+strconv.FormatInt(r.ID, 10)).Style(style.Position(style.Absolute), style.Bottom(0), style.Left(style.Percent(float32(5+r.ID*37%80))), style.Align(style.Center),
+				style.Y(target(-rising, -rising*done)),
+				style.Scale(func() float32 {
+					switch {
+					case still:
+						return 1
+					case risen.Get():
+						return 1.2
+					}
+					return 1 + 0.2*done
+				}),
+				style.Opacity(func() float32 {
+					switch {
+					case still:
+						return 1
+					case risen.Get():
+						return 0
+					}
+					return 1 - done
+				}),
+				ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: left, Ease: ui.EaseOut}, Pose: true, Opacity: true})).PassThrough(true)
+			// It starts to rise once it showed.
+			c.Post(func() { risen.Set(true) })
 			e.Children(func() {
 				ui.Text(r.Emoji).Style(style.FontSize(k.size(2)), style.SingleLine(true))
 				ui.Text(r.Name).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
@@ -138,7 +188,6 @@ func (s *shell) roomRising() {
 func (s *shell) hostPlaying() {
 	k := &s.lk
 	cur, ok := s.st.Current()
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if !ok {
 		ui.Text(locales.RoomPageNothingPlays()).Style(style.FontSize(k.bodySize()))
 		return
@@ -162,14 +211,12 @@ func (s *shell) roomChat() {
 	k := &s.lk
 	rs := s.a.Rooms()
 	ch := rs.Chat()
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if !ch.On {
 		if !ch.Hosts && ch.Host != "" {
 			ui.Text(locales.RoomChatHostOld(ch.Host)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640))
 		}
 		return
 	}
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if !s.set.RoomChat {
 		ui.Row().Style(style.Gap(12), style.Align(style.Center)).Children(func() {
 			ui.Text(locales.RoomChatHidden()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Grow(1), style.MinWidth(0))
@@ -186,21 +233,21 @@ func (s *shell) roomChat() {
 			s.showRoomChat(false)
 		})
 	})
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if len(ch.Lines) == 0 {
 		ui.Text(locales.RoomChatEmpty()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 	} else {
 		// The messages follow the latest, unless the user scrolled up.
-		if v.log.Y >= v.log.MaxY {
-			v.log.Y = math.MaxFloat32
-		}
-		ui.ScrollView().Key("room-chat-log").TrackScroll(&v.log).Style(style.MaxHeight(360), style.MaxWidth(720), style.Gap(12)).Children(func() {
+		sc := v.scroll()
+		atEnd := sc.Y() >= sc.MaxY()
+		ui.ScrollView().Key("room-chat-log").TrackScroll(sc).Style(style.MaxHeight(360), style.MaxWidth(720), style.Gap(12)).Children(func() {
 			for _, l := range ch.Lines {
 				s.roomChatLine(l, ch)
 			}
 		})
+		if atEnd {
+			ui.Current().Post(func() { sc.ScrollTo(0, math.MaxFloat32) })
+		}
 	}
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if ch.Muted {
 		ui.Text(locales.RoomChatMutedYou(ch.Host)).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger), style.MaxWidth(640))
 		return
@@ -208,29 +255,32 @@ func (s *shell) roomChat() {
 	if v.reply != 0 {
 		s.roomChatReplying(ch)
 	}
+	draft := v.text()
 	ui.Row().Style(style.Gap(8), style.Align(style.Center), style.MaxWidth(720)).Children(func() {
-		// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep v.draft in a *ui.Signal and pass it
-		in := keyboard(ui.TextInput(&v.draft).Key("room-chat-input"), fieldName).MaxLength(room.MaxChat).
-			Label(locales.RoomChatMessage()).Placeholder(locales.RoomChatMessage()).Style(style.Grow(1), style.MinWidth(0)).Disabled(ch.Away)
-		if v.focus {
-			v.focus = false
-			// TODO(mygo 1.0): .Focus() gives the focus once and returns nothing in 1.0 (called every frame, it kept it): in a view, .AutoFocus(); from a handler, el.Focus()
-			in.Focus()
-		}
-		// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
-		send := in.Submitted()
-		// TODO(mygo 1.0): this handler changes send, v.focus, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		s.button("room-chat-send", locales.RoomChatSend(), true).Disabled(ch.Away || strings.TrimSpace(v.draft) == "").OnClick(func() {
-			send, v.focus = true, true
-		})
-		if send && !ch.Away && strings.TrimSpace(v.draft) != "" {
-			if err := rs.Say(v.draft, v.reply); err != nil {
+		send := func() {
+			if ch.Away || strings.TrimSpace(draft.Peek()) == "" {
+				return
+			}
+			if err := rs.Say(draft.Peek(), v.reply); err != nil {
 				s.tell(roomNotice(err))
 				return
 			}
-			v.draft, v.reply = "", 0
-			v.log.Y = math.MaxFloat32
+			draft.Set("")
+			v.reply, v.wantFocus = 0, true
+			v.scroll().ScrollTo(0, math.MaxFloat32)
+			s.touch()
 		}
+		in := keyboard(ui.TextInput(draft), fieldName).MaxLength(room.MaxChat).Placeholder(locales.RoomChatMessage())
+		in.OnSubmit(send)
+		in.OnFocus(func(on bool) { v.typing = on })
+		in.Key("room-chat-input").Label(locales.RoomChatMessage()).Style(style.Grow(1), style.MinWidth(0)).Disabled(ch.Away)
+		// The field the page made again takes the focus the last one had.
+		if v.wantFocus || v.keep {
+			v.wantFocus, v.keep = false, false
+			in.AutoFocus()
+		}
+		ui.OnCleanup(func() { v.keep = v.typing })
+		s.button("room-chat-send", locales.RoomChatSend(), true).Disabled(func() bool { return ch.Away || strings.TrimSpace(draft.Get()) == "" }).OnClick(send)
 	})
 }
 
@@ -245,9 +295,9 @@ func (s *shell) roomChatReplying(ch app.RoomChat) {
 		}
 		ui.Row().Style(style.Gap(8), style.Align(style.Center), style.MaxWidth(720)).Children(func() {
 			ui.Text(locales.RoomChatReplying(l.Name, quoteStart(l.Text))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxLines(1), style.Grow(1), style.MinWidth(0))
-			// TODO(mygo 1.0): this handler changes v.reply, v.focus, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			s.button("room-chat-unreply", locales.LibraryCancel(), false).OnClick(func() {
-				v.reply, v.focus = 0, true
+				v.reply, v.wantFocus = 0, true
+				s.touch()
 			})
 		})
 		return
@@ -303,21 +353,22 @@ func chatTime(at time.Time) time.Time {
 func (s *shell) roomChatMenu(m *ui.Menu, l app.RoomChatLine, ch app.RoomChat) {
 	rs := s.a.Rooms()
 	v := &s.rooms.chat
-	// TODO(mygo 1.0): this handler changes v.reply, v.focus, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 	m.Item(locales.RoomChatReply()).Disabled(ch.Muted).OnClick(func() {
-		v.reply, v.focus = l.ID, true
+		v.reply, v.wantFocus = l.ID, true
+		s.touch()
 	})
 	if !ch.Hosts || l.Key == "" {
 		return
 	}
 	m.Separator()
-	// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
 	if l.Muted {
 		m.Item(locales.RoomChatUnmute(l.Name)).OnClick(func() {
 			rs.Unmute(l.Key)
 		})
-	} else if m.Item(locales.RoomChatMute(l.Name)).Chosen() {
-		rs.Mute(l.Key)
+	} else {
+		m.Item(locales.RoomChatMute(l.Name)).OnClick(func() {
+			rs.Mute(l.Key)
+		})
 	}
 	h, _ := rs.Hosted()
 	for _, g := range h.Guests {

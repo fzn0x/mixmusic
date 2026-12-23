@@ -25,20 +25,29 @@ func (s *shell) roomPage() {
 		s.lost(locales.RoomPageNotOnPhones())
 		return
 	}
-	rs := s.a.Rooms()
 	s.pageScroll(func() {
-		s.pageHeader(roomsTitle(), nil, nil)
-		ui.Column().Style(style.MaxWidth(720), style.Gap(16)).Children(func() {
-			if h, ok := rs.Hosted(); ok {
-				s.hostedRoom(h)
-				return
-			}
-			if g, ok := rs.Guest(); ok {
-				s.guestRoom(g)
-				return
-			}
-			s.roomsLanding()
+		s.island(func() {
+			s.roomsVer().Get()
+			s.roomBody()
 		})
+	})
+}
+
+// roomBody is what the page of rooms shows: its header, and the room
+// hosted, the one joined or the landing.
+func (s *shell) roomBody() {
+	rs := s.a.Rooms()
+	s.pageHeader(roomsTitle(), nil, nil)
+	ui.Column().Style(style.MaxWidth(720), style.Gap(16)).Children(func() {
+		if h, ok := rs.Hosted(); ok {
+			s.hostedRoom(h)
+			return
+		}
+		if g, ok := rs.Guest(); ok {
+			s.guestRoom(g)
+			return
+		}
+		s.roomsLanding()
 	})
 }
 
@@ -50,36 +59,39 @@ func (s *shell) roomFoundPage(id string) {
 		return
 	}
 	rs := s.a.Rooms()
-	if g, ok := rs.Guest(); ok && g.ID == id {
-		s.roomPage()
-		return
-	}
-	name := locales.RoomPageThatComputer()
-	for _, f := range rs.Found() {
-		if f.ID == id {
-			name = f.Name
-		}
-	}
 	k := &s.lk
 	s.pageScroll(func() {
-		s.pageHeader(locales.RoomPageNameRoom(name), nil, nil)
-		ui.Column().Style(style.MaxWidth(720), style.Gap(16)).Children(func() {
-			ui.Text(locales.RoomPageTypeCode(name)).Style(style.FontSize(k.bodySize()), style.MaxWidth(640))
-			v := &s.rooms
-			ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
-				// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep v.code in a *ui.Signal and pass it
-				in := keyboard(ui.TextInput(&v.code).Key("room-code"), fieldLetters).Style(style.Width(160)).Label(locales.RoomPageRoomCode()).Placeholder("ABC 123").AutoFocus()
-				_, ok := room.ParseCode(v.code)
-				// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
-				knock := in.Submitted()
-				// TODO(mygo 1.0): this handler changes knock, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-				s.button("room-knock", locales.RoomPageJoin(), true).Disabled(!ok).OnClick(func() {
-					knock = true
-				})
-				if knock && ok {
-					rs.Knock(id, v.code)
-					v.code = ""
+		s.island(func() {
+			s.roomsVer().Get()
+			if g, ok := rs.Guest(); ok && g.ID == id {
+				s.roomBody()
+				return
+			}
+			name := locales.RoomPageThatComputer()
+			for _, f := range rs.Found() {
+				if f.ID == id {
+					name = f.Name
 				}
+			}
+			s.pageHeader(locales.RoomPageNameRoom(name), nil, nil)
+			ui.Column().Style(style.MaxWidth(720), style.Gap(16)).Children(func() {
+				ui.Text(locales.RoomPageTypeCode(name)).Style(style.FontSize(k.bodySize()), style.MaxWidth(640))
+				code := s.roomCodeText()
+				knock := func() {
+					if _, ok := room.ParseCode(code.Peek()); ok {
+						rs.Knock(id, code.Peek())
+						code.Set("")
+					}
+				}
+				ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
+					in := keyboard(ui.TextInput(code), fieldLetters).Placeholder("ABC 123")
+					in.OnSubmit(knock)
+					in.Key("room-code").Style(style.Width(160)).Label(locales.RoomPageRoomCode()).AutoFocus()
+					s.button("room-knock", locales.RoomPageJoin(), true).Disabled(func() bool {
+						_, ok := room.ParseCode(code.Get())
+						return !ok
+					}).OnClick(knock)
+				})
 			})
 		})
 	})
@@ -96,32 +108,30 @@ func (s *shell) roomsLanding() {
 		s.startRoom()
 	})
 	ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
-		v := &s.rooms
-		// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep v.link in a *ui.Signal and pass it
-		in := keyboard(ui.TextInput(&v.link).Key("room-link"), fieldURL).Style(style.Width(320)).Label(locales.RoomPageInviteLink()).Placeholder("mixmusic://join/…")
-		_, err := room.ParseLink(v.link)
-		// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
-		open := in.Submitted()
-		// TODO(mygo 1.0): this handler changes open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		s.button("room-open-link", locales.RoomPageOpenLink(), false).Disabled(err != nil).OnClick(func() {
-			open = true
-		})
-		if open && err == nil {
-			if rs.OpenLink(v.link) == nil {
-				v.link = ""
+		link := s.roomLinkText()
+		open := func() {
+			if _, err := room.ParseLink(link.Peek()); err == nil {
+				if rs.OpenLink(link.Peek()) == nil {
+					link.Set("")
+				}
 			}
 		}
+		in := keyboard(ui.TextInput(link), fieldURL).Placeholder("mixmusic://join/…")
+		in.OnSubmit(open)
+		in.Key("room-link").Style(style.Width(320)).Label(locales.RoomPageInviteLink())
+		s.button("room-open-link", locales.RoomPageOpenLink(), false).Disabled(func() bool {
+			_, err := room.ParseLink(link.Get())
+			return err != nil
+		}).OnClick(open)
 	})
 	s.joinAtAddress()
 	found := rs.Found()
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if len(found) == 0 {
 		ui.Text(locales.RoomPageNoRooms()).
 			Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640))
 		return
 	}
 	ui.Text(locales.RoomPageRoomsOnNetwork()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
-	// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	for _, f := range found {
 		ui.Row().Style(style.Gap(12), style.Align(style.Center)).Children(func() {
 			ui.Text(locales.RoomPageNameRoom(f.Name)).Style(style.FontSize(k.bodySize()), style.Grow(1))
@@ -143,7 +153,6 @@ func (s *shell) hostedRoom(h app.HostedRoom) {
 	shown := room.ShowCode(h.Code)
 	ui.Text(shown).Style(style.FontSize(k.size(2.5)), style.FontWeight(style.Weight(k.titleWeight())), style.FontFeatures("tnum")).Selectable().Label(locales.RoomPageCodeLabel(shown))
 	ui.Row().Style(style.Gap(8)).Children(func() {
-		// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		s.button("room-copy-link", locales.RoomPageCopyLink(), true).OnClick(func() {
 			copyText(h.Link)
 			rs.LinkCopied()

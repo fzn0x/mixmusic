@@ -17,6 +17,10 @@ type statePages2 struct {
 	remoteCodeIn          *ui.Signal[string]
 	// remoteAddr is the phone's box of an address.
 	remoteAddr *ui.Signal[string]
+	// roomsN backs roomsVer; roomCode, roomLink, roomAddr and roomAddrCode
+	// are what the rooms' pages hold typed.
+	roomsN                                        *ui.Signal[int]
+	roomCode, roomLink, roomAddr, roomAddrCodeSig *ui.Signal[string]
 	// installID backs installAsk.
 	installID *ui.Signal[string]
 	// statsPick and recapPickSig back statsPicked and recapPicked.
@@ -59,6 +63,35 @@ func (s *shell) recapPicked() *ui.Signal[int] {
 	}
 	return s.recapPickSig
 }
+
+// roomsVer counts what rooms told (the room's page follows it):
+// followRooms calls roomsChanged as the app tells.
+func (s *shell) roomsVer() *ui.Signal[int] {
+	if s.roomsN == nil {
+		s.roomsN = ui.NewSignal(0)
+	}
+	return s.roomsN
+}
+
+// roomsChanged counts a change of rooms, on the main thread.
+func (s *shell) roomsChanged() { s.roomsVer().Set(s.roomsVer().Peek() + 1) }
+
+// roomText is the signal of what the rooms' page holds typed, made as
+// first asked for in *at.
+func roomText(at **ui.Signal[string]) *ui.Signal[string] {
+	if *at == nil {
+		*at = ui.NewSignal("")
+	}
+	return *at
+}
+
+// roomCodeText is the code of a room typed, roomLinkText the invite link
+// pasted, roomAddrText the address of a room joined at an address, and
+// roomAddrCodeText its code.
+func (s *shell) roomCodeText() *ui.Signal[string]     { return roomText(&s.roomCode) }
+func (s *shell) roomLinkText() *ui.Signal[string]     { return roomText(&s.roomLink) }
+func (s *shell) roomAddrText() *ui.Signal[string]     { return roomText(&s.roomAddr) }
+func (s *shell) roomAddrCodeText() *ui.Signal[string] { return roomText(&s.roomAddrCodeSig) }
 
 // installAsk is the ID of the plugin whose install the Marketplace asks to
 // confirm, "" for none: pluginToInstall is its entry.

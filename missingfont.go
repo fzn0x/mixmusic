@@ -52,12 +52,17 @@ func (s *shell) seeLetters(texts ...string) {
 		if !fontcover.Supported() {
 			return
 		}
-		s.letters = fontcover.NewWatch(func() { s.update(func() {}) })
+		s.letters = fontcover.NewWatch(s.lettersAnswered)
 	}
 	for _, t := range texts {
 		s.letters.See(t)
 	}
 }
+
+// lettersAnswered tells, on the main thread, of the letters fontconfig
+// found no font for, as its answer comes off the thread: the toast's
+// keeper runs as the window's state changes, and an answer changes none.
+func (s *shell) lettersAnswered() { s.update(s.missingFontToast) }
 
 // seeTrack notes the letters of a track's title, artists and album.
 func (s *shell) seeTrack(t media.Track) {

@@ -74,6 +74,34 @@ func TestMissingFontToastNamesThePackage(t *testing.T) {
 	}
 }
 
+// TestMissingFontToastAsFontconfigAnswers tells of the letters without a
+// font as fontconfig's answer comes, off the main thread, with nothing
+// else changing in the window: the keepers run only as its state changes.
+func TestMissingFontToastAsFontconfigAnswers(t *testing.T) {
+	s := newTestShell(t)
+	s.main = true
+	tt := tester(t, s)
+	show(s, tt, "/")
+	answer := make(chan struct{})
+	s.letters = fontcover.NewWatchOf(func(fontcover.Script) (bool, bool) {
+		<-answer
+		return false, true
+	}, s.lettersAnswered)
+	want := missingFontMessage(fontcover.CJK, fontcover.DistroOf(osRelease()))
+	s.seeLetters("夜に駆ける")
+	drain(s)
+	if tt.HasText(want) {
+		t.Fatal("a toast before fontconfig answered")
+	}
+	close(answer)
+	for deadline := time.Now().Add(5 * time.Second); !tt.HasText(want); time.Sleep(5 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatalf("no toast once fontconfig answered: %q", tt.Texts())
+		}
+		drain(s)
+	}
+}
+
 // TestMissingFontToastWithoutAKnownPackage gives the general advice on a
 // system whose packages MixMusic doesn't know.
 func TestMissingFontToastWithoutAKnownPackage(t *testing.T) {

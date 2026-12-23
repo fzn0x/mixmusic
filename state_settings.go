@@ -55,6 +55,8 @@ func (s *shell) saveSoon(key string) {
 	s.slideSaves[key] = s.ctx.After(slideSaveAfter, func() {
 		delete(s.slideSaves, key)
 		s.save()
+		// The rows tell what it rests at, as the speed's description does.
+		s.touch()
 	})
 }
 

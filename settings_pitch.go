@@ -35,9 +35,12 @@ func (s *shell) pitchRow() {
 	s.row(locales.PitchTitle(), desc, func() {
 		ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
 			// Left of the controls, which stay where they are as it comes.
-			if s.set.Pitch != 0 && why == "" {
+			// It shows in a place of its own, so that the controls keep theirs, and
+			// the keyboard, as it comes.
+			own := s.set.Pitch != 0 && why == ""
+			ui.Show(func() bool { return own }, func() {
 				s.link("pitch-normal", locales.PitchNormal(), func() { s.setPitch(0); s.touch() })
-			}
+			})
 			s.pitchStep("pitch-down", -1, why != "")
 			s.pitchSlider("pitch", locales.PitchOfSongs(), why != "").Style(style.Width(200))
 			s.pitchStep("pitch-up", 1, why != "")
@@ -61,6 +64,7 @@ func (s *shell) keepPitchRow() {
 			if why == "" {
 				s.set.KeepPitch = on.Peek()
 				s.save()
+				s.touch()
 			}
 		})
 

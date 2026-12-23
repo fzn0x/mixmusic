@@ -49,13 +49,16 @@ func (s *shell) speedRow(key, title, label string, v *float64, words string) {
 	s.row(title, desc, func() {
 		ui.Row().Style(style.Gap(16), style.Align(style.Center)).Children(func() {
 			// Left of the slider, which stays where it is as it comes.
-			if *v != 1 {
+			// It shows in a place of its own, so that the slider keeps its own, and
+			// the keyboard, as it comes.
+			own := *v != 1
+			ui.Show(func() bool { return own }, func() {
 				s.link(key+"-normal", locales.SpeedNormal(), func() {
 					*v = 1
 					s.save()
 					s.touch()
 				})
-			}
+			})
 			x := ui.NewSignal(*v)
 			ui.StepSlider(x, settings.MinSpeed, settings.MaxSpeed, settings.SpeedStep).Key(key).Style(style.Width(200)).Label(label).OnChange(func() {
 				*v = settings.CleanSpeed(x.Peek())

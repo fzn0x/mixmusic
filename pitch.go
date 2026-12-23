@@ -60,6 +60,8 @@ func pitchDescription(v float64) string {
 func (s *shell) setPitch(v float64) {
 	s.set.Pitch = settings.CleanPitch(v)
 	s.save()
+	// The pitch's rows say it.
+	s.touch()
 }
 
 // changePitch sets the pitch of songs and tells it, as the commands do: a

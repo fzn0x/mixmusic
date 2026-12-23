@@ -388,7 +388,7 @@ func (s *shell) navEntry(key, label string, svg *ui.SVG, path string, current fu
 		box := ui.Box().Style(style.Width(42), style.Height(42), style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(k.radiusSm),
 			style.BorderWidth(2), style.BorderColor(k.outline),
 			// The row's own states: the box is inside the button.
-			style.When(func() bool { return !current() }, s.hover(style.Background(k.hover))),
+			s.hoverWhile(func() bool { return !current() }, style.Background(k.hover)),
 			style.When(current, style.Background(k.accent), style.BorderColor(k.accent)),
 			style.Pressed(style.Background(k.text), style.BorderColor(k.text)))
 		box.Children(func() {
@@ -438,7 +438,7 @@ func (s *shell) tonalNav(key, label string, svg *ui.SVG, path string, current fu
 	folded := s.railFolded()
 	h := k.tonalEntry()
 	row := s.buttonBase().Key(key).Style(style.Height(h), style.MinHeight(s.leastEntry()), style.Shrink(1), style.Gap(14), style.Padding(0, 16), style.Justify(style.Start), style.Cursor(style.CursorPointer),
-		style.When(func() bool { return !current() }, style.Pressed(style.Background(k.press), style.Radius(k.round(h))), s.hover(style.Background(k.hover), style.Radius(k.round(h))))).Label(label)
+		style.When(func() bool { return !current() }, style.Pressed(style.Background(k.press), style.Radius(k.round(h)))), s.hoverWhile(func() bool { return !current() }, style.Background(k.hover), style.Radius(k.round(h)))).Label(label)
 	if folded {
 		row.Tooltip(label).Style(style.Padding(0), style.Justify(style.Center))
 	}

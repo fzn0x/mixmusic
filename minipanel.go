@@ -455,7 +455,7 @@ func (s *shell) miniQueueEntry(e miniEntry) {
 			return k.text
 		}),
 		s.hover(style.Background(k.hover)),
-		style.When(current, style.Background(k.selected), style.TextColor(k.selectedText), s.hover(style.Background(k.selected)))).
+		style.When(current, style.Background(k.selected), style.TextColor(k.selectedText)), s.hoverWhile(current, style.Background(k.selected))).
 		Label(func() string {
 			if current() {
 				return locales.MiniPanelPlaying(t.Title)

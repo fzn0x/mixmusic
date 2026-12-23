@@ -153,7 +153,7 @@ func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Tr
 			}
 			return style.Transparent
 		}),
-		style.When(func() bool { return !current() && !s.pickedRow(key, t.ID) }, s.hover(style.Background(k.hover))))
+		s.hoverWhile(func() bool { return !current() && !s.pickedRow(key, t.ID) }, style.Background(k.hover)))
 	row.OnHover(func(in bool) { hov.Set(in) })
 	play := func() {
 		if s.curTrack.Peek() == t.ID {

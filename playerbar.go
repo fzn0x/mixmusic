@@ -242,7 +242,7 @@ func (s *shell) ratingButtonLive(key, name string, label func() string, on func(
 	k := &s.lk
 	b := s.buttonBase().Key(key).Style(style.Width(32), style.Height(32), style.Radius(k.round(32)), style.Cursor(style.CursorPointer),
 		style.TextColor(k.muted), s.hover(style.Background(k.hover), style.TextColor(k.text)),
-		style.When(on, style.TextColor(k.accent), s.hover(style.TextColor(k.accent)))).Label(label).Tooltip(label)
+		style.When(on, style.TextColor(k.accent)), s.hoverWhile(on, style.TextColor(k.accent))).Label(label).Tooltip(label)
 	b.Children(func() {
 		ui.Icon(func() *ui.SVG {
 			if on() {
@@ -777,7 +777,7 @@ func (s *shell) surroundButton() {
 	}
 	b := s.buttonBase().Key("surround").Style(style.Height(32), style.Padding(0, 6, 0, 6), style.Radius(k.round(32)), style.Cursor(style.CursorPointer),
 		style.TextColor(k.muted), s.hover(style.Background(k.hover), style.TextColor(k.text)), style.Pressed(style.Background(k.press)),
-		style.When(on, style.TextColor(k.accent), s.hover(style.TextColor(k.accent))), s.pressLook(0.9, 0)).Label(label).Tooltip(label)
+		style.When(on, style.TextColor(k.accent)), s.hoverWhile(on, style.TextColor(k.accent)), s.pressLook(0.9, 0)).Label(label).Tooltip(label)
 	b.Children(func() {
 		ui.Text("5.1").Style(style.FontSize(k.smallSize()), style.FontWeight(600), style.FontFeatures("tnum"), style.SingleLine(true), style.NoShrink(true))
 	})

@@ -111,8 +111,12 @@ func (s *shell) saveSong(t media.Track, on bool) {
 // or takes it out of them. Songs still on their way are asked for again.
 func (s *shell) listSong(t media.Track, on bool) {
 	// What YouTube Music told of the song apart from them follows too.
-	if _, asked := s.loads[songSavedKey(t.ID)]; asked {
-		s.loads[songSavedKey(t.ID)] = &loaded[bool]{value: on, done: true}
+	if saved, asked := s.loads[songSavedKey(t.ID)].(*loaded[bool]); asked {
+		// Any answer still on its way is older than this one.
+		saved.asks++
+		saved.again, saved.refreshing = false, false
+		saved.value, saved.err, saved.done = on, nil, true
+		saved.changed()
 	}
 	l, ok := s.loads[youtubeSongsKey].(*loaded[[]media.Track])
 	switch {
@@ -125,7 +129,9 @@ func (s *shell) listSong(t media.Track, on bool) {
 			songs = slices.Insert(songs, 0, t)
 		}
 		l.value = songs
+		l.changed()
 	}
+	s.loadsChanged()
 }
 
 // youtubeSongsList lists the songs of the user's library on YouTube

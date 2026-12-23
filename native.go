@@ -1025,8 +1025,8 @@ func (s *shell) open(target string) {
 
 // loaded is what a page shows that comes from the network.
 type loaded[T any] struct {
-	// ver counts its changes: fetch reads it, for what is built of it, as
-	// an island, to follow it.
+	// ver counts its changes, made as it is first followed (follow): fetch
+	// reads it, for what is built of it, as an island, to follow it.
 	ver   *ui.Signal[int]
 	value T
 	err   error
@@ -1065,17 +1065,17 @@ func fetchAs[T any](s *shell, key string, get func(ctx context.Context) (T, erro
 	}
 	l, ok := s.loads[key].(*loaded[T])
 	if ok && !l.again {
-		l.ver.Get()
+		l.follow()
 		return l
 	}
 	if strings.HasPrefix(key, "search") || strings.HasPrefix(key, "suggest") {
 		s.ai.reload() // a new search is a new load: the labels learned since count
 	}
 	if !ok {
-		l = &loaded[T]{ver: ui.NewSignal(0)}
+		l = &loaded[T]{}
 		s.loads[key] = l
 	}
-	l.ver.Get()
+	l.follow()
 	l.again = false
 	l.asks++
 	ask, refreshing := l.asks, l.refreshing
@@ -1153,7 +1153,19 @@ func (l *loaded[T]) askAgain() {
 	l.changed()
 }
 
+// follow has what reads l follow its changes.
+func (l *loaded[T]) follow() {
+	if l.ver == nil {
+		l.ver = ui.NewSignal(0)
+	}
+	l.ver.Get()
+}
+
 // changed tells what was built of l that it changed.
-func (l *loaded[T]) changed() { l.ver.Set(l.ver.Peek() + 1) }
+func (l *loaded[T]) changed() {
+	if l.ver != nil {
+		l.ver.Set(l.ver.Peek() + 1)
+	}
+}
 
 func hexColor(c style.Color) string { return fmt.Sprintf("#%02x%02x%02x", c.R, c.G, c.B) }

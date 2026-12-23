@@ -31,11 +31,17 @@ func is(s string) func() string { return func() string { return s } }
 // their buttons (#1040). MyGo's phones don't tell that their pointer can't
 // hover (Preferences.NoHover), which a computer's touch screen does.
 func (s *shell) hover(attrs ...style.Attr) style.Attr {
+	return s.hoverWhile(always, attrs...)
+}
+
+// hoverWhile is hover while on says so, as for the entry chosen: a hover in
+// a style.When panics, as hover is one itself.
+func (s *shell) hoverWhile(on func() bool, attrs ...style.Attr) style.Attr {
 	if onPhone {
 		return style.Attr{}
 	}
 	c := ui.Current()
-	return style.When(func() bool { return !c.Preferences().NoHover }, style.Hover(attrs...))
+	return style.When(func() bool { return on() && !c.Preferences().NoHover }, style.Hover(attrs...))
 }
 
 // pressLook squeezes a pressed control to scale on the theme's spring, and
@@ -77,7 +83,7 @@ func (s *shell) untippedIconButtonLive(key string, name, label func() string, on
 	k := &s.lk
 	b := s.buttonBase().Style(style.Width(32), style.Height(32), style.Radius(k.round(32)), style.Cursor(style.CursorPointer),
 		style.TextColor(k.muted), s.hover(style.Background(k.hover), style.TextColor(k.text)), style.Pressed(style.Background(k.press)),
-		style.When(on, style.TextColor(k.accent), s.hover(style.TextColor(k.accent))), s.pressLook(0.9, 0)).Label(label)
+		style.When(on, style.TextColor(k.accent)), s.hoverWhile(on, style.TextColor(k.accent)), s.pressLook(0.9, 0)).Label(label)
 	if key != "" {
 		b = b.Key(key)
 	}
@@ -370,7 +376,7 @@ func (s *shell) pageHeaderWith(title string, pivots []string, counts []int, sele
 					p := k.words(p)
 					on := func() bool { return selected.Get() == i }
 					b := s.buttonBase().Key("pivot-"+p).Label(p).Style(style.Cursor(style.CursorPointer), style.TextColor(k.text.Alpha(0.38)),
-						s.hover(style.TextColor(k.text.Alpha(0.7))), style.When(on, style.TextColor(k.text), s.hover(style.TextColor(k.text))))
+						s.hover(style.TextColor(k.text.Alpha(0.7))), style.When(on, style.TextColor(k.text)), s.hoverWhile(on, style.TextColor(k.text)))
 					b.OnClick(func() { selected.Set(i) })
 					b.Children(func() {
 						ui.Text(p).Style(style.FontSize(k.pivotSize()), style.FontWeight(300), style.Font(k.display), style.LetterSpacing(-0.02*k.pivotSize()), style.SingleLine(true))
@@ -442,7 +448,7 @@ func (s *shell) chipsWith(pivots []string, counts []int, selected *ui.Signal[int
 			on := func() bool { return selected.Get() == i }
 			b := s.buttonBase().Key("pivot-"+p).Style(style.Height(32), style.Padding(0, 16, 0, 16), style.Gap(6), style.Radius(k.round(32)), style.Cursor(style.CursorPointer),
 				style.Background(k.surface2), style.TextColor(k.text), s.hover(style.Background(k.surface2.Mix(k.text, 0.08))), style.Pressed(style.Background(k.surface3)),
-				style.When(on, style.Background(k.selected), style.TextColor(k.selectedText), s.hover(style.Background(k.selected)), style.Pressed(style.Background(k.selected))),
+				s.hoverWhile(on, style.Background(k.selected)), style.When(on, style.Background(k.selected), style.TextColor(k.selectedText), style.Pressed(style.Background(k.selected))),
 				s.pressLook(0.95, 0)).Label(p)
 			b.OnClick(func() { selected.Set(i) })
 			b.Children(func() {
@@ -782,7 +788,7 @@ func (s *shell) segmented(key, label string, selected *ui.Signal[int], changed f
 			on := func() bool { return at.Get() == n }
 			part := s.pointerKeys(seg.Segment()).Style(style.Padding(0, 14, 0, 14), style.Height(style.Fill), style.Cursor(style.CursorPointer),
 				style.TextColor(k.text), s.hover(style.Background(k.hover)),
-				style.When(on, style.Background(k.selected), style.TextColor(k.selectedText), s.hover(style.Background(k.selected))),
+				style.When(on, style.Background(k.selected), style.TextColor(k.selectedText)), s.hoverWhile(on, style.Background(k.selected)),
 				style.When(narrow, style.Shrink(1), style.MinWidth(0), style.PaddingY(4))).Label(l)
 			if k.pill {
 				part.Style(style.Radius(17))

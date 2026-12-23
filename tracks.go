@@ -153,7 +153,7 @@ func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Tr
 			return style.Transparent
 		}),
 		s.hoverWhile(func() bool { return !current() && !s.pickedRow(key, t.ID) }, style.Background(k.hover)))
-	row.OnHover(func(in bool) { hov.Set(in) })
+	s.rowHover(row, hov)
 	play := func() {
 		if s.curTrack.Peek() == t.ID {
 			s.p.Toggle()
@@ -341,7 +341,7 @@ func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Tr
 				ui.Box().Style(style.Width(32), style.Height(32), style.NoShrink(true))
 			})
 		default:
-			ui.Show(func() bool { s.viewVer.Get(); return s.a.IsLiked(t.ID) }, func() {
+			ui.Show(func() bool { s.viewVer.Get(); return hov.Get() || s.a.IsLiked(t.ID) }, func() {
 				s.likeButton(key+"-like-"+count(i), t, 16)
 			})
 		}

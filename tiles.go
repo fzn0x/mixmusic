@@ -231,7 +231,7 @@ func (s *shell) artTileOf(key string, art []media.Image, title, subtitle string,
 		}
 	})
 	hov := ui.NewSignal(false)
-	tile.OnHover(func(in bool) { hov.Set(in) })
+	s.rowHover(tile, hov)
 	if pad := k.cardPad(); pad > 0 {
 		tile.Style(style.Padding(pad, pad, pad+4), style.Radius(k.radiusSm+pad), style.Background(k.surface), s.hover(style.Background(k.surface2)))
 	}

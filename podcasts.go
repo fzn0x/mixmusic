@@ -389,7 +389,7 @@ func (s *shell) episodeRow(key string, i int, episodes []media.Track, o episodeL
 			return style.Transparent
 		}),
 		s.hoverWhile(func() bool { return !current() }, style.Background(k.hover)))
-	row.OnHover(func(in bool) { hov.Set(in) })
+	s.rowHover(row, hov)
 	ink := func() style.Color {
 		if current() {
 			return k.selectedText

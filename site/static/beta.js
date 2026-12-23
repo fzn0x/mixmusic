@@ -23,14 +23,67 @@
     status.hidden = false;
   };
 
-  // The ABIs, as the builds' APKs name them, in the order shown: the arm64
-  // phones most people have first.
-  const files = [
-    { suffix: "-android-arm64-v8a.apk", name: "arm64-v8a", help: "Most phones and tablets" },
-    { suffix: "-android-armeabi-v7a.apk", name: "armeabi-v7a", help: "Older 32-bit phones and tablets" },
-    { suffix: "-android-x86_64.apk", name: "x86_64", help: "Emulators and Chromebooks" },
-    { suffix: "-android.apk", name: "Universal", help: "Every chip, a larger download" },
+  // The systems and their files, as the builds name them (desktop-apps.yml,
+  // android-apks.yml), in the order shown: what most people need first.
+  const systems = [
+    {
+      id: "windows",
+      name: "Windows",
+      files: [
+        { suffix: "-windows-amd64-setup.exe", name: "Installer", help: "Most PCs, with an Intel or AMD chip" },
+        { suffix: "-windows-arm64-setup.exe", name: "Installer for Arm", help: "PCs with a Snapdragon chip" },
+        { suffix: "-windows-amd64-portable.zip", name: "Portable", help: "Runs without installing" },
+        { suffix: "-windows-arm64-portable.zip", name: "Portable for Arm", help: "Runs without installing" },
+      ],
+    },
+    {
+      id: "mac",
+      name: "macOS",
+      files: [{ suffix: "-macos13-universal.dmg", name: "Disk image", help: "macOS 13 and later, Apple silicon and Intel" }],
+    },
+    {
+      id: "linux",
+      name: "Linux",
+      files: [
+        { suffix: "-linux-gtk4-amd64.deb", name: ".deb", help: "Debian 13, Ubuntu 24.04 and later" },
+        { suffix: "-linux-gtk4-amd64.rpm", name: ".rpm", help: "Fedora 40, openSUSE and later" },
+        { suffix: "-linux-gtk4-amd64.AppImage", name: "AppImage", help: "Any with GTK 4.14 and WebKitGTK 6.0" },
+        { suffix: "-linux-gtk4-amd64.tar.gz", name: "Archive", help: "Unpack it and run mixmusic" },
+        { suffix: "-linux-gtk4-arm64.deb", name: ".deb for Arm64", help: "Debian 13, Ubuntu 24.04 and later" },
+        { suffix: "-linux-gtk4-arm64.rpm", name: ".rpm for Arm64", help: "Fedora 40, openSUSE and later" },
+        { suffix: "-linux-gtk4-arm64.AppImage", name: "AppImage for Arm64", help: "Any with GTK 4.14 and WebKitGTK 6.0" },
+        { suffix: "-linux-gtk4-arm64.tar.gz", name: "Archive for Arm64", help: "Unpack it and run mixmusic" },
+      ],
+    },
+    {
+      id: "android",
+      name: "Android",
+      files: [
+        { suffix: "-android-arm64-v8a.apk", name: "arm64-v8a", help: "Most phones and tablets" },
+        { suffix: "-android-armeabi-v7a.apk", name: "armeabi-v7a", help: "Older 32-bit phones and tablets" },
+        { suffix: "-android-x86_64.apk", name: "x86_64", help: "Emulators and Chromebooks" },
+        { suffix: "-android.apk", name: "Universal", help: "Every chip, a larger download" },
+      ],
+    },
   ];
+
+  // The visitor's system, whose downloads show open; "" for one that has
+  // none, as an iPhone, or that the browser doesn't tell. Android first, as
+  // it names itself Linux too. An iPad names itself a Mac, which has no
+  // touch screen.
+  const ua = navigator.userAgent;
+  const platform = navigator.userAgentData?.platform || navigator.platform || ua;
+  const yours = /Android/.test(ua)
+    ? "android"
+    : /iPhone|iPad/.test(ua) || (/Mac/.test(platform) && navigator.maxTouchPoints > 1)
+      ? ""
+      : /Mac/.test(platform)
+        ? "mac"
+        : /Win/.test(platform)
+          ? "windows"
+          : /Linux|X11/.test(platform)
+            ? "linux"
+            : "";
 
   // A link only to the repository's own release downloads and pages.
   const own = (url, prefix) => typeof url === "string" && url.startsWith(prefix);
@@ -87,26 +140,42 @@
     }
     if (!items.length) holds.parentElement.querySelectorAll("h3")[0].hidden = true;
 
-    const list = card.querySelector("[data-beta-files]");
+    // Each system's downloads fold under its name, but the visitor's own; a
+    // build that holds one system's alone, as those before #1526, shows them.
+    const groups = card.querySelector("[data-beta-files]");
     const checks = sums(body);
-    for (const f of files) {
-      const asset = assets.find((a) => a.name.endsWith(f.suffix));
-      if (!asset || !own(asset.browser_download_url, DOWNLOADS)) continue;
-      const li = document.createElement("li");
-      const a = document.createElement("a");
-      a.className = `btn ${list.children.length ? "btn-tonal" : "btn-filled"}`;
-      a.href = asset.browser_download_url;
-      a.textContent = `${f.name}: ${f.help}`;
-      li.append(a);
-      const sum = checks[asset.name] || (typeof asset.digest === "string" && asset.digest.startsWith("sha256:") ? asset.digest.slice(7) : "");
-      if (sum) {
-        const code = document.createElement("code");
-        code.className = "beta-sum";
-        code.textContent = `SHA-256 ${sum}`;
-        li.append(code);
+    for (const system of systems) {
+      const list = document.createElement("ul");
+      list.className = "beta-files";
+      for (const f of system.files) {
+        const asset = assets.find((a) => a.name.endsWith(f.suffix));
+        if (!asset || !own(asset.browser_download_url, DOWNLOADS)) continue;
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.className = `btn ${list.children.length ? "btn-tonal" : "btn-filled"}`;
+        a.href = asset.browser_download_url;
+        a.textContent = `${f.name}: ${f.help}`;
+        li.append(a);
+        const sum = checks[asset.name] || (typeof asset.digest === "string" && asset.digest.startsWith("sha256:") ? asset.digest.slice(7) : "");
+        if (sum) {
+          const code = document.createElement("code");
+          code.className = "beta-sum";
+          code.textContent = `SHA-256 ${sum}`;
+          li.append(code);
+        }
+        list.append(li);
       }
-      list.append(li);
+      if (!list.children.length) continue;
+      const group = document.createElement("details");
+      group.className = "beta-system";
+      group.dataset.system = system.id;
+      group.open = system.id === yours;
+      const name = document.createElement("summary");
+      name.textContent = system.name;
+      group.append(name, list);
+      groups.append(group);
     }
+    if (groups.children.length === 1) groups.firstElementChild.open = true;
     const page = card.querySelector("[data-beta-page]");
     if (own(rel.html_url, DOWNLOADS)) page.href = rel.html_url;
     card.querySelector("[data-beta-status]").hidden = true;

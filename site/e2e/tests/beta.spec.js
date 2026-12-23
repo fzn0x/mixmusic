@@ -1,10 +1,17 @@
-import { beta, expect, load, nightly, test } from "./page.js";
+import { beta, downloads, expect, load, nightly, test } from "./page.js";
 
 // The page of the test builds: the nightly (#1462) and the newest beta
 // (#1281). It reads GitHub's releases, which `seen` answers: each test asks
 // for it, so that none reaches the live api.github.com.
 const card = (page, kind) => page.locator(`[data-build="${kind}"]`);
-const files = (page, kind) => card(page, kind).locator("[data-beta-files] a").evaluateAll((as) => as.map((a) => a.textContent.split(":")[0]));
+// The files a card lists under a system, and a click on the system's name.
+const system = (page, kind, id) => card(page, kind).locator(`[data-system="${id}"]`);
+const files = (page, kind, id) => system(page, kind, id).locator("a").evaluateAll((as) => as.map((a) => a.textContent.split(":")[0]));
+// Opens a system's downloads, which the visitor's own are already.
+const unfold = async (page, kind, id) => {
+  if (!(await system(page, kind, id).evaluate((d) => d.open))) await system(page, kind, id).locator("summary").click();
+};
+const abis = ["arm64-v8a", "armeabi-v7a", "x86_64", "Universal"];
 
 test.describe("beta builds", () => {
   test("shows the newest beta, its files and checksums", async ({ page, seen }) => {
@@ -14,7 +21,8 @@ test.describe("beta builds", () => {
     // Its date, the release's, as its files have none.
     await expect(b.locator("[data-beta-date]")).toHaveText(", December 12, 2026");
     await expect(b.getByText("fix: the story card shows its title (#1280)")).toBeVisible();
-    expect(await files(page, "beta")).toEqual(["arm64-v8a", "armeabi-v7a", "x86_64", "Universal"]);
+    expect(await files(page, "beta", "android")).toEqual(abis);
+    await unfold(page, "beta", "android");
     await expect(b.getByText(`SHA-256 ${"a".repeat(64)}`)).toBeVisible();
     expect(seen.console, "console errors").toEqual([]);
   });
@@ -27,8 +35,9 @@ test.describe("beta builds", () => {
     await expect(n.locator("[data-beta-date]")).toHaveText(", December 22, 2026");
     await expect(n.getByText("Built from main, commit 1234567.")).toBeVisible();
     await expect(n.getByText("feat: a nightly of main every day (#1462)")).toBeVisible();
-    expect(await files(page, "nightly")).toEqual(["arm64-v8a", "armeabi-v7a", "x86_64", "Universal"]);
-    await expect(n.locator("[data-beta-files] a").first()).toHaveAttribute(
+    expect(await files(page, "nightly", "android")).toEqual(abis);
+    await unfold(page, "nightly", "android");
+    await expect(system(page, "nightly", "android").locator("a").first()).toHaveAttribute(
       "href",
       "https://github.com/fzn0x/mixmusic/releases/download/nightly/mixmusic-nightly-android-arm64-v8a.apk",
     );
@@ -64,6 +73,60 @@ test.describe("beta builds", () => {
     await expect(page.getByRole("link", { name: "the nightly and the betas are listed there" })).toBeVisible();
   });
 
+  test("lists the computers' downloads by system", async ({ page, seen }) => {
+    await load(page, "/beta/");
+    for (const kind of ["nightly", "beta"]) {
+      const names = await card(page, kind).locator("summary").allTextContents();
+      expect(names).toEqual(["Windows", "macOS", "Linux", "Android"]);
+      expect(await files(page, kind, "windows")).toEqual(["Installer", "Installer for Arm", "Portable", "Portable for Arm"]);
+      expect(await files(page, kind, "mac")).toEqual(["Disk image"]);
+      expect(await files(page, kind, "linux")).toEqual([".deb", ".rpm", "AppImage", "Archive", ".deb for Arm64", ".rpm for Arm64", "AppImage for Arm64", "Archive for Arm64"]);
+      // Every download of the build has its link.
+      await expect(card(page, kind).locator("[data-beta-files] a")).toHaveCount(downloads.length);
+    }
+    await unfold(page, "nightly", "linux");
+    const deb = system(page, "nightly", "linux").getByRole("link", { name: ".deb: Debian 13, Ubuntu 24.04 and later" });
+    await expect(deb).toBeVisible();
+    await expect(deb).toHaveAttribute("href", "https://github.com/fzn0x/mixmusic/releases/download/nightly/mixmusic-nightly-linux-gtk4-amd64.deb");
+    expect(seen.console, "console errors").toEqual([]);
+  });
+
+  // The browsers of the checks run on more than one system, so the page is
+  // told which one it is on.
+  for (const [name, userAgent, platform, maxTouchPoints, id] of [
+    ["Windows", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Win32", 10, "windows"],
+    ["macOS", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", "MacIntel", 0, "mac"],
+    ["Linux", "Mozilla/5.0 (X11; Linux x86_64)", "Linux x86_64", 0, "linux"],
+    ["Android", "Mozilla/5.0 (Linux; Android 15; Pixel 9)", "Linux aarch64", 5, "android"],
+    ["an iPhone", "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X)", "iPhone", 5, null],
+    ["an iPad", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", "MacIntel", 5, null],
+  ]) {
+    test(`opens the visitor's own downloads on ${name}`, async ({ page, seen }) => {
+      await page.addInitScript(
+        ([ua, p, touch]) => {
+          for (const [k, v] of Object.entries({ userAgent: ua, platform: p, maxTouchPoints: touch, userAgentData: undefined })) {
+            Object.defineProperty(Navigator.prototype, k, { get: () => v, configurable: true });
+          }
+        },
+        [userAgent, platform, maxTouchPoints],
+      );
+      await load(page, "/beta/");
+      for (const kind of ["nightly", "beta"]) {
+        await expect(card(page, kind).locator("details")).toHaveCount(4);
+        const open = await card(page, kind).locator("details[open]").evaluateAll((ds) => ds.map((d) => d.dataset.system));
+        expect(open).toEqual(id ? [id] : []);
+      }
+    });
+  }
+
+  test("shows a build that holds the APKs alone", async ({ page, seen }) => {
+    const apks = { ...nightly, assets: nightly.assets.filter((a) => a.name.endsWith(".apk")) };
+    await page.route("https://api.github.com/repos/fzn0x/mixmusic/releases/tags/nightly", (route) => route.fulfill({ json: apks }));
+    await load(page, "/beta/");
+    await expect(card(page, "nightly").locator("summary")).toHaveText(["Android"]);
+    await expect(system(page, "nightly", "android").locator("a").first()).toBeVisible();
+  });
+
   test.describe("east of UTC", () => {
     // Where it's past midnight when a scheduled nightly publishes.
     test.use({ timezoneId: "Asia/Jakarta" });
@@ -86,7 +149,7 @@ test.describe("beta builds", () => {
     await load(page, "/beta/");
     const n = card(page, "nightly");
     await expect(n.locator("[data-beta-date]")).toHaveText(", December 22, 2026");
-    await expect(n.locator("[data-beta-files] a").first()).toHaveAttribute(
+    await expect(system(page, "nightly", "android").locator("a").first()).toHaveAttribute(
       "href",
       "https://github.com/fzn0x/mixmusic/releases/download/nightly/mixmusic-nightly-android-arm64-v8a.apk",
     );

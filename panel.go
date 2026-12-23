@@ -128,12 +128,14 @@ const (
 	qlEmpty
 )
 
-// queueLine is a line of the queue's list: its kind, and the entry's UID
-// and place in the queue.
+// queueLine is a line of the queue's list: its kind, and the entry's UID,
+// place in the queue, and why the queue passes over it, if it does. A row
+// is made again as its line changes.
 type queueLine struct {
 	kind int
 	uid  string
 	i    int
+	skip string
 }
 
 // queueLines are the lines of the queue of st, after the entries played
@@ -144,7 +146,7 @@ func queueLines(st player.State) []queueLine {
 	if at > 0 && at <= len(q) {
 		out = append(out, queueLine{kind: qlPlayedHead})
 		for i := 0; i < at; i++ {
-			out = append(out, queueLine{kind: qlPlayed, uid: q[i].UID, i: i})
+			out = append(out, queueLine{kind: qlPlayed, uid: q[i].UID, i: i, skip: q[i].Skip})
 		}
 	}
 	if cur, ok := st.Current(); ok {
@@ -154,7 +156,7 @@ func queueLines(st player.State) []queueLine {
 		return append(out, queueLine{kind: qlEmpty})
 	}
 	for i := at + 1; i < len(q); i++ {
-		out = append(out, queueLine{kind: qlUpcoming, uid: q[i].UID, i: i})
+		out = append(out, queueLine{kind: qlUpcoming, uid: q[i].UID, i: i, skip: q[i].Skip})
 	}
 	return out
 }

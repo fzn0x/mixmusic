@@ -722,6 +722,11 @@ func (s *shell) refresh() {
 	}
 	s.colorFile = s.svc.Preferences.ColorFile()
 	s.file = s.svc.Preferences.File()
+	// The settings page's panel of a mistake in settings.json.
+	if s.file.Problem != s.fileProblem {
+		s.fileProblem = s.file.Problem
+		s.touch()
+	}
 	if !first {
 		s.followSettings(old)
 	}

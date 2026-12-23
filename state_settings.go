@@ -17,6 +17,8 @@ type stateSettings struct {
 	// onBattery is whether the computer ran on battery as refresh last read
 	// it.
 	onBattery bool
+	// fileProblem is the mistake in settings.json as refresh last read it.
+	fileProblem string
 
 	// Settings 1: accounts.go ... settings_identify.go.
 

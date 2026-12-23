@@ -2,6 +2,7 @@ package main
 
 import (
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -10,6 +11,39 @@ import (
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 )
+
+// TestSuggestedItemsAskTheirArtwork has the songs and artists the box
+// suggests ask for their pictures as the suggestions show: MyGo's InView
+// tells nothing in a combobox's popup, where they stayed grey.
+func TestSuggestedItemsAskTheirArtwork(t *testing.T) {
+	s := newTestShell(t)
+	photo := media.Image{URL: "https://lh3.googleusercontent.com/suggested-artist=w120-h120", Width: 120, Height: 120}
+	cover := media.Image{URL: "https://i.ytimg.com/vi/suggested/hqdefault.jpg", Width: 480, Height: 360}
+	s.loads["suggest:daft"] = &loaded[media.Suggestions]{done: true, value: media.Suggestions{
+		Searches: []string{"daft punk"},
+		Items: []media.Item{
+			{Kind: media.ItemArtist, Artist: &media.Artist{ID: "ar-dp", Name: "Daft Punk", Artwork: []media.Image{photo}, Source: media.SourceYouTube}},
+			{Kind: media.ItemTrack, Track: &media.Track{ID: "tr-gl", Title: "Get Lucky", Artwork: []media.Image{cover}, Source: media.SourceYouTube}},
+		},
+	}}
+	tt := tester(t, s)
+	tt.Click("Search")
+	tt.Type("daft")
+	tt.Advance(time.Second)
+	if !tt.HasText("Get Lucky") {
+		t.Fatalf("no suggestions: %q", tt.Texts())
+	}
+	// The addresses ask for the size shown: their names stay.
+	var asked []string
+	for k := range s.art.m {
+		asked = append(asked, k.url)
+	}
+	for _, name := range []string{"suggested-artist", "vi/suggested/"} {
+		if !slices.ContainsFunc(asked, func(u string) bool { return strings.Contains(u, name) }) {
+			t.Errorf("the suggestions didn't ask for the picture of %s: %q", name, asked)
+		}
+	}
+}
 
 // TestSuggestedItems shows, below the searches the box suggests, the
 // songs, albums, artists and playlists YouTube Music suggests, saying

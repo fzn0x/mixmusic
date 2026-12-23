@@ -601,16 +601,24 @@ func (s *shell) sourceMark(source media.Source, on bool) {
 // for artists. Only what shows in the window loads, as the web
 // interface's lazy images do.
 func (s *shell) cover(key string, images []media.Image, size float32, round bool) ui.Element {
-	return s.coverAt(key, images, size, round, false)
+	return s.coverAt(key, images, size, round, false, false)
+}
+
+// coverNow is cover for one whose artwork loads as it is made, not as it
+// shows: a row of the search box's suggestions, as MyGo's InView tells
+// nothing in a combobox's popup, so that they stayed grey. The popup
+// holds a few of them.
+func (s *shell) coverNow(key string, images []media.Image, size float32, round bool) ui.Element {
+	return s.coverAt(key, images, size, round, false, true)
 }
 
 // coverLarge is cover for a cover shown on its own, as the now playing
 // page shows one: at the largest still its host keeps of it.
 func (s *shell) coverLarge(key string, images []media.Image, size float32, round bool) ui.Element {
-	return s.coverAt(key, images, size, round, true)
+	return s.coverAt(key, images, size, round, true, false)
 }
 
-func (s *shell) coverAt(key string, images []media.Image, size float32, round, large bool) ui.Element {
+func (s *shell) coverAt(key string, images []media.Image, size float32, round, large, now bool) ui.Element {
 	k := &s.lk
 	r := k.radiusSm
 	if round {
@@ -620,9 +628,12 @@ func (s *shell) coverAt(key string, images []media.Image, size float32, round, l
 	if key != "" {
 		frame = frame.Key(key)
 	}
-	shows := frame.InView(ui.InViewOptions{})
+	shows := func() bool { return true }
+	if !now {
+		shows = frame.InView(ui.InViewOptions{}).Get
+	}
 	bitmap := func() *ui.Bitmap {
-		if !shows.Get() {
+		if !shows() {
 			return nil
 		}
 		url, px := s.artAt(images, size), s.artPixels(size)

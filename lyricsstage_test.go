@@ -759,6 +759,11 @@ func coversLoad(t *testing.T, s *shell, tt *ui.Tester) {
 // the flow unless told otherwise.
 func TestStageGroundUnderTheLyrics(t *testing.T) {
 	_, tt := stageOn(t, stageSong, 15200*time.Millisecond, true)
+	// The stage glides to the line sung after the seek: look once it's
+	// there. The glide's first frame has the line between places, its
+	// letters above its box: one pixel of them inside on MyGo 0.11, none
+	// with beta.15's unhinted text on Linux.
+	tt.Advance(time.Second)
 	r, ok := tt.Find("Slow wind over the pier")
 	if !ok {
 		t.Fatalf("the stage doesn't show the line sung: %q", tt.Texts())

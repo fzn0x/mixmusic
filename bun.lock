@@ -5,23 +5,23 @@
     "": {
       "name": "mixmusic",
       "devDependencies": {
-        "mygo-cli": "1.0.0-beta.14",
+        "mygo-cli": "1.0.0-beta.15",
         "typescript": "^7.0.0",
       },
     },
   },
   "packages": {
-    "@egoist/mygo-cli-darwin-arm64": ["@egoist/mygo-cli-darwin-arm64@1.0.0-beta.14", "", { "os": "darwin", "cpu": "arm64" }, "sha512-+FNQHPjHVjBf8QWhO8HlmKFS1OL/UG3E3Bx/cWssAqzXtmXI7T/uK77+Xpn0W6w1QCM3daaq+isTLY8B+m/ckA=="],
+    "@egoist/mygo-cli-darwin-arm64": ["@egoist/mygo-cli-darwin-arm64@1.0.0-beta.15", "", { "os": "darwin", "cpu": "arm64" }, "sha512-zMX/YD7/ArYLqQBnR8/ogbXoH3zSTbzmMwtxCF6ZxXBB6H93cUp/tCBVYHu73RuTfZYxS444yNEepUz+0WTXrQ=="],
 
-    "@egoist/mygo-cli-darwin-x64": ["@egoist/mygo-cli-darwin-x64@1.0.0-beta.14", "", { "os": "darwin", "cpu": "x64" }, "sha512-a4tKPiIXjftaHl+Hb0qtU7o/Hzm7xlE5GuQIJGnBTw31xU8AM/RDehAnhUz+IO76CoR5Utin4wc9Cg9vPpz5sQ=="],
+    "@egoist/mygo-cli-darwin-x64": ["@egoist/mygo-cli-darwin-x64@1.0.0-beta.15", "", { "os": "darwin", "cpu": "x64" }, "sha512-ik+H67GlrP9jS6LtfAGdwVwoPzvxHnDGXhbFzYhsqH0ZvrW3PTQAlSJt9B5uTdqRJfTzzKwl0ZDCKXMhxMQX2g=="],
 
-    "@egoist/mygo-cli-linux-arm64": ["@egoist/mygo-cli-linux-arm64@1.0.0-beta.14", "", { "os": "linux", "cpu": "arm64" }, "sha512-P5C9Gt9sSR51xQbyZ4/xbqKAGbeA16dyRvZxenumnYuj+nx8Lhl1Toco4PU603A2W4TF8GgmEXVM5Lq69fNtIA=="],
+    "@egoist/mygo-cli-linux-arm64": ["@egoist/mygo-cli-linux-arm64@1.0.0-beta.15", "", { "os": "linux", "cpu": "arm64" }, "sha512-+MQ1j3sf1EVfOMNr5DakTLa8tCyQUtXF1tpptoptDEqe3LBbCDFs2r0r4Ax1wBOvbpVSjRE6aVD4v5RCJiKh9g=="],
 
-    "@egoist/mygo-cli-linux-x64": ["@egoist/mygo-cli-linux-x64@1.0.0-beta.14", "", { "os": "linux", "cpu": "x64" }, "sha512-G5XGKrE8IDfaMhqCMori4gQrsrRb54iNBjR0v+6+B9tr5021xQLFbkjSEr6tbuMYlwpIlY1uYiO8pbIijB3iBg=="],
+    "@egoist/mygo-cli-linux-x64": ["@egoist/mygo-cli-linux-x64@1.0.0-beta.15", "", { "os": "linux", "cpu": "x64" }, "sha512-5qik0h+4pxjC+rH5DRTyNpCGHN5MdQguUGWskOyJYYkOdBZ4kT4VnI9ONyp77/c/MHnk0iotyC+coSJC1n2fiw=="],
 
-    "@egoist/mygo-cli-win32-arm64": ["@egoist/mygo-cli-win32-arm64@1.0.0-beta.14", "", { "os": "win32", "cpu": "arm64" }, "sha512-HK9gSqXKyATdbfw5iVihbywnVQaXYadJaUTDS3SuO4B545wDkb0HrcxKEBDmkD0BS02nXurVOmC17LWSeOo54A=="],
+    "@egoist/mygo-cli-win32-arm64": ["@egoist/mygo-cli-win32-arm64@1.0.0-beta.15", "", { "os": "win32", "cpu": "arm64" }, "sha512-2y3PpW1rEuRpZqCPIMTMvZoueEPbLhhVk5VxNkAaGh3bK6sst6aPmt1WUkXdHS4OjbEwVowtro/KSEI6MOldYQ=="],
 
-    "@egoist/mygo-cli-win32-x64": ["@egoist/mygo-cli-win32-x64@1.0.0-beta.14", "", { "os": "win32", "cpu": "x64" }, "sha512-S1wgMEPSxIzNQQ6ylUdOwCbQP74i3h4ViwxuYV2nUi+z8Iyyp8LEgH/aVSRgbRDwcYCP5PjjT/2zYGxTkEHBHw=="],
+    "@egoist/mygo-cli-win32-x64": ["@egoist/mygo-cli-win32-x64@1.0.0-beta.15", "", { "os": "win32", "cpu": "x64" }, "sha512-zP6owAnQrpVn2gvXbPmLylyN4hF+CtWjlXeyzp121cmrLkGmQg9KvB8TWhzultG+W7do6j2HKIwjo/TpTzrWZg=="],
 
     "@typescript/typescript-aix-ppc64": ["@typescript/typescript-aix-ppc64@7.0.2", "", { "os": "aix", "cpu": "ppc64" }, "sha512-MTKKkWB7p/0E9xi1d1tHtZ5PiLkGEMIq88pK2CubZjOsLtYTLqhgIgi6zepFa+9GHZ6h05NMCkQxGKiPXMxXtQ=="],
 
@@ -63,7 +63,7 @@
 
     "@typescript/typescript-win32-x64": ["@typescript/typescript-win32-x64@7.0.2", "", { "os": "win32", "cpu": "x64" }, "sha512-0BQ3HkAHHlKLSp1qRvf3SUhGpGsDuhB/jgFw75guyqbxJqEaS0Cw/VFO8i2nHglJUzQCRtMMR/IBAKE3ETMC4g=="],
 
-    "mygo-cli": ["mygo-cli@1.0.0-beta.14", "", { "optionalDependencies": { "@egoist/mygo-cli-darwin-arm64": "1.0.0-beta.14", "@egoist/mygo-cli-darwin-x64": "1.0.0-beta.14", "@egoist/mygo-cli-linux-arm64": "1.0.0-beta.14", "@egoist/mygo-cli-linux-x64": "1.0.0-beta.14", "@egoist/mygo-cli-win32-arm64": "1.0.0-beta.14", "@egoist/mygo-cli-win32-x64": "1.0.0-beta.14" }, "bin": { "mygo": "bin/mygo.js" } }, "sha512-Dg/NcTMdOLdzfHf+bM4HE1vHtjGN1tEmwdFeBUjsbV6qxG93PWG7eNy1pRc4aWg+NDJ5CU7qNlf4te+V7YCFSg=="],
+    "mygo-cli": ["mygo-cli@1.0.0-beta.15", "", { "optionalDependencies": { "@egoist/mygo-cli-darwin-arm64": "1.0.0-beta.15", "@egoist/mygo-cli-darwin-x64": "1.0.0-beta.15", "@egoist/mygo-cli-linux-arm64": "1.0.0-beta.15", "@egoist/mygo-cli-linux-x64": "1.0.0-beta.15", "@egoist/mygo-cli-win32-arm64": "1.0.0-beta.15", "@egoist/mygo-cli-win32-x64": "1.0.0-beta.15" }, "bin": { "mygo": "bin/mygo.js" } }, "sha512-Xkkb8ba8qYMEtQDA2V9Nxp55EtzZeXdlaxFX3gSx7OjC2T3WXnHDF5nrFiVGNtQSqmOlUvwM4HuGyFAi6D3JXQ=="],
 
     "typescript": ["typescript@7.0.2", "", { "optionalDependencies": { "@typescript/typescript-aix-ppc64": "7.0.2", "@typescript/typescript-darwin-arm64": "7.0.2", "@typescript/typescript-darwin-x64": "7.0.2", "@typescript/typescript-freebsd-arm64": "7.0.2", "@typescript/typescript-freebsd-x64": "7.0.2", "@typescript/typescript-linux-arm": "7.0.2", "@typescript/typescript-linux-arm64": "7.0.2", "@typescript/typescript-linux-loong64": "7.0.2", "@typescript/typescript-linux-mips64el": "7.0.2", "@typescript/typescript-linux-ppc64": "7.0.2", "@typescript/typescript-linux-riscv64": "7.0.2", "@typescript/typescript-linux-s390x": "7.0.2", "@typescript/typescript-linux-x64": "7.0.2", "@typescript/typescript-netbsd-arm64": "7.0.2", "@typescript/typescript-netbsd-x64": "7.0.2", "@typescript/typescript-openbsd-arm64": "7.0.2", "@typescript/typescript-openbsd-x64": "7.0.2", "@typescript/typescript-sunos-x64": "7.0.2", "@typescript/typescript-win32-arm64": "7.0.2", "@typescript/typescript-win32-x64": "7.0.2" }, "bin": { "tsc": "bin/tsc" } }, "sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA=="],
   }

@@ -169,12 +169,19 @@ func TestFarRowsBuildNothing(t *testing.T) {
 
 // settled fails when the window, still, asks for frames: what tells the
 // rows near the view asks for one once what it follows moved, not again.
+// Since MyGo's beta.15, a wheel's scroll glides on for a few frames after
+// the last turn, and may still as a long Advance ends: the window gets a
+// second of frames to come to rest, which no loop of frames ever does.
 func settled(t *testing.T, tt *ui.Tester) {
 	t.Helper()
 	tt.Frame()
-	if tt.FrameRequested() {
-		t.Error("the window, still, asks for frames")
+	for range 60 {
+		if !tt.FrameRequested() {
+			return
+		}
+		tt.Frame()
 	}
+	t.Error("the window, still, asks for frames")
 }
 
 // TestFarShelvesBuildNothing scrolls the home page of many shelves to its

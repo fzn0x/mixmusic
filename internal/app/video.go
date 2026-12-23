@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/protocol"
 
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
@@ -158,7 +159,7 @@ func (a *App) videoHandler() http.Handler {
 // handleVideo serves the stream scheme to the page of the picture of music
 // videos. Schemes must be handled before the windows that use them open.
 func (a *App) handleVideo() {
-	if err := mygo.Protocol.Handle(streamScheme, a.videoHandler()); err != nil {
+	if err := protocol.Handle(streamScheme, a.videoHandler()); err != nil {
 		log.Printf("mixmusic: the picture of music videos can't load: %v", err)
 	}
 }

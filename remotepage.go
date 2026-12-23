@@ -1,6 +1,8 @@
 package main
 
 import (
+	"encoding/json"
+	"fmt"
 	"strings"
 	"time"
 
@@ -13,6 +15,18 @@ import (
 	"github.com/fzn0x/mixmusic/locales"
 )
 
+// remoteShape is what the page of the computer id shows but for where the
+// track is and the volume, which its bars follow apart: the page is made
+// again as it changes, not as the position moves.
+func (s *shell) remoteShape(id string) string {
+	s.remoteVer().Get()
+	v := s.a.Remote().View(id)
+	st := v.State
+	st.PositionMs, st.Volume = 0, 0
+	raw, _ := json.Marshal(st)
+	return fmt.Sprint(v.Computer.Name, "|", v.Step, "|", v.Problem, "|", v.HasState, v.CanQueue, v.CanHandOver, v.CanBring, v.CanModes, v.CanOutputs, "|", string(raw))
+}
+
 // remotePage is the page of the computer id, with MixMusic's remote control
 // on: it pairs with it, by the code it shows, then shows what plays there,
 // with play, pause, next, previous, seeking, the volume and the tracks
@@ -20,52 +34,53 @@ import (
 func (s *shell) remotePage(id string) {
 	k := &s.lk
 	rc := s.a.Remote()
-	v := rc.View(id)
-	name := v.Computer.Name
 	s.pageScroll(func() {
-		s.pageHeader(name, nil, nil)
-		ui.Column().Style(style.MaxWidth(720), style.Gap(16)).Children(func() {
-			say := func(text string) {
-				ui.Text(text).Style(style.FontSize(k.bodySize()), style.MaxWidth(640))
-			}
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			if v.Problem != "" {
-				ui.Text(v.Problem).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger), style.MaxWidth(640))
-			}
-			switch v.Step {
-			case app.RemoteAway:
-				say(deviceWords(func() string { return locales.RemotePageAway(name) }, func() string { return locales.RemotePageAwayDevice(name) }))
-			case app.RemoteUnpaired:
-				say(locales.RemotePageAskPair(name))
-				s.button("remote-pair", locales.RemotePagePair(), true).OnClick(func() {
-					rc.Pair(id)
-				})
-			case app.RemotePairing:
-				say(locales.RemotePageAsking(name))
-				s.remoteCancel(id)
-			case app.RemoteCodeAsked:
-				s.remoteCodeEntry(id, name)
-			case app.RemoteChecking:
-				say(locales.RemotePageChecking(name))
-			case app.RemoteConnecting:
-				say(locales.RemotePageConnecting(name))
-			case app.RemoteConnected:
-				if !v.HasState {
-					say(locales.RemotePageConnecting(name))
-					return
+		s.island(func() {
+			s.remoteShape(id)
+			v := rc.View(id)
+			name := v.Computer.Name
+			s.pageHeader(name, nil, nil)
+			ui.Column().Style(style.MaxWidth(720), style.Gap(16)).Children(func() {
+				say := func(text string) {
+					ui.Text(text).Style(style.FontSize(k.bodySize()), style.MaxWidth(640))
 				}
-				s.remotePlayer(id, v)
-			}
+				if v.Problem != "" {
+					ui.Text(v.Problem).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger), style.MaxWidth(640))
+				}
+				switch v.Step {
+				case app.RemoteAway:
+					say(deviceWords(func() string { return locales.RemotePageAway(name) }, func() string { return locales.RemotePageAwayDevice(name) }))
+				case app.RemoteUnpaired:
+					say(locales.RemotePageAskPair(name))
+					s.button("remote-pair", locales.RemotePagePair(), true).OnClick(func() {
+						rc.Pair(id)
+					})
+				case app.RemotePairing:
+					say(locales.RemotePageAsking(name))
+					s.remoteCancel(id)
+				case app.RemoteCodeAsked:
+					s.remoteCodeEntry(id, name)
+				case app.RemoteChecking:
+					say(locales.RemotePageChecking(name))
+				case app.RemoteConnecting:
+					say(locales.RemotePageConnecting(name))
+				case app.RemoteConnected:
+					if !v.HasState {
+						say(locales.RemotePageConnecting(name))
+						return
+					}
+					s.remotePlayer(id, v)
+				}
+			})
 		})
 	})
 }
 
 // remoteCancel is the button that ends a pairing under way.
 func (s *shell) remoteCancel(id string) {
-	// TODO(mygo 1.0): this handler changes s.remote.code, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 	s.button("remote-cancel", locales.ShortcutsCancel(), false).OnClick(func() {
 		s.a.Remote().CancelPairing(id)
-		s.remote.code = ""
+		s.remoteCodeText().Set("")
 	})
 }
 
@@ -73,23 +88,22 @@ func (s *shell) remoteCancel(id string) {
 func (s *shell) remoteCodeEntry(id, name string) {
 	k := &s.lk
 	ui.Text(locales.RemotePageTypeCode(name)).Style(style.FontSize(k.bodySize()))
-	v := &s.remote
-	var pair bool
-	ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
-		// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep v.code in a *ui.Signal and pass it
-		in := keyboard(ui.TextInput(&v.code).Key("remote-code"), fieldDigits).Style(style.Width(160)).Label(locales.RemotePageCode()).Placeholder("000 000").AutoFocus()
-		// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
-		pair = in.Submitted()
-		_, ok := remote.CodeValue(v.code)
-		// TODO(mygo 1.0): this handler changes pair, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		s.button("remote-code-pair", locales.RemotePagePair(), true).Disabled(!ok).OnClick(func() {
-			pair = true
-		})
-		s.remoteCancel(id)
-		if pair && ok {
-			s.a.Remote().EnterCode(id, v.code)
-			v.code = ""
+	code := s.remoteCodeText()
+	pair := func() {
+		if _, ok := remote.CodeValue(code.Peek()); ok {
+			s.a.Remote().EnterCode(id, code.Peek())
+			code.Set("")
 		}
+	}
+	ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
+		in := keyboard(ui.TextInput(code), fieldDigits).Placeholder("000 000")
+		in.OnSubmit(pair)
+		in.Key("remote-code").Style(style.Width(160)).Label(locales.RemotePageCode()).AutoFocus()
+		s.button("remote-code-pair", locales.RemotePagePair(), true).Disabled(func() bool {
+			_, ok := remote.CodeValue(code.Get())
+			return !ok
+		}).OnClick(pair)
+		s.remoteCancel(id)
 	})
 }
 
@@ -179,33 +193,69 @@ func (s *shell) remoteProgress(id string, v app.RemoteView) {
 	k := &s.lk
 	st := v.State
 	r := &s.remote
-	now := c.Now()
+	rc := s.a.Remote()
 	dur := time.Duration(st.DurationMs) * time.Millisecond
-	// A seek shows where it went until the state of it comes.
-	if !r.seeking && now.Sub(r.seekAt) > remoteHold {
-		r.seekTo = remotePosition(st, v.At, now).Seconds()
-	}
-	if st.Playing && !r.seeking {
-		// The next whole second of the track.
-		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-		c.After(time.Second - time.Duration(r.seekTo*float64(time.Second))%time.Second)
-	}
+	at := s.remoteSeekSig()
+	// The place follows the state as it comes, and moves on each whole
+	// second while the track plays.
+	tick := ui.NewSignal(0)
+	var cancel func()
+	ui.OnCleanup(func() {
+		if cancel != nil {
+			cancel()
+		}
+	})
+	ui.Watch(func() [2]int { return [2]int{s.remoteVer().Get(), tick.Get()} }, func(_, _ [2]int) {
+		if cancel != nil {
+			cancel()
+			cancel = nil
+		}
+		cur := rc.View(id)
+		now := c.Now()
+		// A seek shows where it went until the state of it comes.
+		if !r.seeking && now.Sub(r.seekAt) > remoteHold {
+			at.Set(remotePosition(cur.State, cur.At, now).Seconds())
+		}
+		if cur.State.Playing && !r.seeking {
+			// The next whole second of the track.
+			cancel = c.After(time.Second-time.Duration(at.Peek()*float64(time.Second))%time.Second, func() { tick.Set(tick.Peek() + 1) })
+		}
+	})
 	ui.Row().Direction(ui.LeftToRight).Style(style.Gap(8), style.Width(style.Fill), style.MaxWidth(640)).Children(func() {
-		ui.Text(clock(time.Duration(r.seekTo*float64(time.Second)))).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(44), style.TextAlign(style.End))
+		ui.Text(func() string { return clock(time.Duration(at.Get() * float64(time.Second))) }).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(44), style.TextAlign(style.End))
 		label := locales.PlayerSeek()
 		if st.Live {
 			label = locales.PlayerNoSeeking()
 		}
-		seek := s.remoteSeekSlider(&r.seekTo, max(dur.Seconds(), 1), remoteMarks(st)).Style(style.Grow(1), style.MinWidth(0)).KeepFocus().
+		seek := s.remoteSeekSlider(at, max(dur.Seconds(), 1), remoteMarks(st)).Style(style.Grow(1), style.MinWidth(0)).KeepFocus().
 			Label(label).Disabled(st.Track == nil || st.Live || dur <= 0)
-		// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
-		_, _, held := seek.Dragged()
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if st.Track != nil && !held && (r.seeking || seek.Changed()) {
-			s.remoteDo(id, remote.Command{Op: remote.OpSeek, PositionMs: int64(r.seekTo * 1000)})
-			r.seekAt = now
+		send := func() {
+			s.remoteDo(id, remote.Command{Op: remote.OpSeek, PositionMs: int64(at.Peek() * 1000)})
+			r.seekAt = c.Now()
 		}
-		r.seeking = held
+		// A press holds the bar, and seeks where it lets go.
+		seek.OnPointer(func(ev ui.PointerEvent) {
+			switch ev.Kind {
+			case ui.PointerPress:
+				if ev.Button == 0 {
+					r.seeking = true
+				}
+			case ui.PointerRelease, ui.PointerCancel:
+				if r.seeking {
+					r.seeking = false
+					if st.Track != nil {
+						send()
+					}
+					tick.Set(tick.Peek() + 1)
+				}
+			}
+		})
+		// The keys' steps, on a bar no press holds.
+		seek.OnChange(func() {
+			if st.Track != nil && !r.seeking {
+				send()
+			}
+		})
 		ui.Text(clockLength(dur)).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(44))
 	})
 }
@@ -214,24 +264,34 @@ func (s *shell) remoteProgress(id string, v app.RemoteView) {
 func (s *shell) remoteVolume(id string, v app.RemoteView) {
 	c := ui.Current()
 	r := &s.remote
-	st := v.State
+	rc := s.a.Remote()
+	vol := s.remoteVolSig()
 	ui.Row().Style(style.Gap(4), style.Width(180), style.Align(style.Center)).Children(func() {
 		s.remoteMute(id, v)
 		// The volume the user sets shows until the state of it comes.
-		if now := c.Now(); now.Sub(r.volumeAt) > remoteHold {
-			r.volume = st.Volume
-			if st.Muted {
-				r.volume = 0
+		tick := ui.NewSignal(0)
+		var cancel func()
+		ui.OnCleanup(func() {
+			if cancel != nil {
+				cancel()
 			}
-		}
-		// TODO(mygo 1.0): ui.Slider takes a signal in 1.0, not a pointer: keep r.volume in a *ui.Signal and pass it
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if ui.Slider(&r.volume, 0, 1).Key("remote-volume").Style(style.Grow(1), style.MinWidth(0)).KeepFocus().Label(locales.PlayerVolume()).Changed() {
-			s.remoteDo(id, remote.Command{Op: remote.OpVolume, Volume: r.volume})
+		})
+		ui.Watch(func() [2]int { return [2]int{s.remoteVer().Get(), tick.Get()} }, func(_, _ [2]int) {
+			if c.Now().Sub(r.volumeAt) > remoteHold {
+				cur := rc.View(id).State
+				vol.Set(cur.Volume)
+				if cur.Muted {
+					vol.Set(0)
+				}
+			}
+		})
+		ui.Slider(vol, 0, 1).Key("remote-volume").Style(style.Grow(1), style.MinWidth(0)).KeepFocus().Label(locales.PlayerVolume()).OnChange(func() {
+			s.remoteDo(id, remote.Command{Op: remote.OpVolume, Volume: vol.Peek()})
 			r.volumeAt = c.Now()
-			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-			c.After(remoteHold)
-		}
+			if cancel != nil {
+				cancel()
+			}
+			cancel = c.After(remoteHold, func() { tick.Set(tick.Peek() + 1) })
+		})
 	})
 }

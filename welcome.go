@@ -35,13 +35,13 @@ func (s *shell) welcomePage() {
 		s.pageHeader(locales.WelcomeTitle(), nil, nil)
 		ui.Column().Style(style.Gap(20), style.MaxWidth(560)).Children(func() {
 			ui.Text(deviceWords(locales.WelcomeLead, locales.WelcomeLeadDevice)).Style(style.FontSize(k.bodySize()))
-			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for _, m := range s.musicServices() {
 				ui.Column().Style(style.Gap(4)).Children(func() {
-					// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-					if s.pointerKeys(ui.Checkbox(m.on, m.name).Key("welcome-" + m.key)).Changed() {
+					on := ui.NewSignal(*m.on)
+					s.pointerKeys(ui.Checkbox(on, m.name).Key("welcome-" + m.key)).OnChange(func() {
+						*m.on = on.Peek()
 						s.servicesChanged()
-					}
+					})
 					ui.Text(m.description).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Margin(0, 0, 0, 28))
 				})
 			}

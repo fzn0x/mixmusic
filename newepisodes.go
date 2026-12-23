@@ -6,6 +6,7 @@ package main
 // tile.
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -47,8 +48,7 @@ func (s *shell) newEpisodesSection() {
 		return
 	}
 	s.sectionTitle(locales.PodcastsNewEpisodes())
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Column().Margin(0, 0, 48).Children(func() {
+	ui.Column().Style(style.Margin(0, 0, 48)).Children(func() {
 		s.episodeList("new-episodes", news, episodeListOptions{show: true})
 	})
 }

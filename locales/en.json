@@ -14192,6 +14192,10 @@
   },
   "playbackErrorsGroup": "Recent playback errors",
   "playbackErrorsNone": "No track failed to play since MixMusic started. The last few that do are listed here until MixMusic closes, with what was tried.",
+  "playbackErrorsReport": "To report it, open Settings › About › Recent playback errors.",
+  "@playbackErrorsReport": {
+    "description": "In the toast of a track that couldn't play, under why it couldn't: where its details stay, for the user to copy into a report. Name Settings › About as updateOfferHaveAuto does, and Recent playback errors as playbackErrorsGroup does."
+  },
   "playbackFindNew": "Find new music through ListenBrainz",
   "@playbackFindNew": {
     "description": "The label of the switch in Settings › Playback › Sound, under Autoplay, that adds songs found through MusicBrainz and ListenBrainz to autoplay and Picked for you."

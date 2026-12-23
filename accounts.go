@@ -280,9 +280,10 @@ func (s *shell) spotifyCookieSignIn(busy bool) {
 			ui.Text(locales.AccountSettingsSpotifyPasteSPDCDesc()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(720))
 			// A text area of a code, as keyboard gives a text field. Scrolling
 			// in it goes on to the page without pulling it.
-			ui.TextArea(sc.pasted).Capitalize(ui.CapitalizeNone).Autocorrect(false).Placeholder("sp_dc=…").
-				Key("spotify-spdc").Style(style.Height(88), style.MaxWidth(720)).Label(locales.AccountSettingsSpotifyPasteSPDCLabel()).
-				OnScroll(s.scrolledInside)
+			s.scrollsAlone(func() {
+				ui.TextArea(sc.pasted).Capitalize(ui.CapitalizeNone).Autocorrect(false).Placeholder("sp_dc=…").
+					Key("spotify-spdc").Style(style.Height(88), style.MaxWidth(720)).Label(locales.AccountSettingsSpotifyPasteSPDCLabel())
+			})
 			label := locales.AccountSettingsSpotifyPasteSPDCButton()
 			if s.signingIn == "spotify-spdc" {
 				label = locales.AccountSettingsYouTubeSigningIn()
@@ -450,9 +451,10 @@ func (s *shell) youtubeCookieSignIn(busy bool) {
 		ui.Column().Style(style.Gap(8), style.Padding(14, 0)).Children(func() {
 			ui.Text(locales.AccountSettingsYouTubePasteTitle()).Style(style.FontSize(k.bodySize()))
 			ui.Text(locales.AccountSettingsYouTubePasteDesc()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(720))
-			ui.TextArea(yc.pasted).Capitalize(ui.CapitalizeNone).Autocorrect(false).Placeholder("SAPISID=…; SID=…").
-				Key("youtube-cookies").Style(style.Height(88), style.MaxWidth(720)).Label(locales.AccountSettingsYouTubeCookieLabel()).
-				OnScroll(s.scrolledInside)
+			s.scrollsAlone(func() {
+				ui.TextArea(yc.pasted).Capitalize(ui.CapitalizeNone).Autocorrect(false).Placeholder("SAPISID=…; SID=…").
+					Key("youtube-cookies").Style(style.Height(88), style.MaxWidth(720)).Label(locales.AccountSettingsYouTubeCookieLabel())
+			})
 			label := locales.AccountSettingsYouTubePasteButton()
 			if s.signingIn == "youtube-paste" {
 				label = locales.AccountSettingsYouTubeSigningIn()

@@ -262,8 +262,10 @@ func (s *shell) importStart(iv *importView) {
 	}
 	ui.Text(intro).Style(style.FontSize(k.bodySize()), style.MaxWidth(720))
 	s.button("import-choose", locales.PlaylistImportChoose(), true).OnClick(s.chooseImportFiles)
-	keyboardArea(ui.TextArea(iv.pasted), fieldURL).Placeholder(locales.PlaylistImportPastePlaceholder()).Key("import-paste").
-		Style(style.Height(160), style.MaxWidth(720)).Label(locales.PlaylistImportPasteLabel()).OnScroll(s.scrolledInside)
+	s.scrollsAlone(func() {
+		keyboardArea(ui.TextArea(iv.pasted), fieldURL).Placeholder(locales.PlaylistImportPastePlaceholder()).Key("import-paste").
+			Style(style.Height(160), style.MaxWidth(720)).Label(locales.PlaylistImportPasteLabel())
+	})
 	s.button("import-paste-go", locales.PlaylistImportPasteButton(), false).Disabled(func() bool { return strings.TrimSpace(iv.pasted.Get()) == "" }).OnClick(func() {
 		s.importText(iv.pasted.Peek())
 	})

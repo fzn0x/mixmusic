@@ -73,9 +73,17 @@ func (s *shell) textDraft(key string) *draft {
 	return d
 }
 
-// scrolledInside is the scroll handler of a scroller inside a page, as a
-// text area: the scrolling over it goes on to the page's handler, and never
-// pulls the page (pullrefresh.go).
+// scrollsAlone is a box around area, a scroller inside a page, as a text
+// area: the scrolling over it never pulls the page. The box takes the
+// handler, as one of the scroller's own would take the place of its
+// scrolling.
+func (s *shell) scrollsAlone(area func()) {
+	ui.Column().OnScroll(s.scrolledInside).Children(area)
+}
+
+// scrolledInside is the scroll handler of the box around a scroller inside
+// a page (scrollsAlone): the scrolling over it goes on to the page's
+// handler, and never pulls the page (pullrefresh.go).
 func (s *shell) scrolledInside(ui.ScrollEvent) bool {
 	s.pull.inside = true
 	return false

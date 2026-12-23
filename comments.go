@@ -42,7 +42,6 @@ var commentsOf = func(s *shell, ctx context.Context, video, token string) (youtu
 // comments and Track info's likes share.
 func videoPageKey(video string) string { return "video-page:" + video }
 
-// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 // commentsView is what the comments keep from frame to frame: the video
 // they're of, in which order, what was read of them, and where the list
 // is.
@@ -73,7 +72,6 @@ type commentsView struct {
 	failed        error
 	// whole holds the comments whose long text shows whole, by their IDs.
 	whole map[string]bool
-	list  ui.ListState
 	// answers counts the answers of the video's page the comments read:
 	// a new one, as a refresh brings, reads them again.
 	answers int
@@ -118,31 +116,40 @@ const roomComments = 36
 // The palette's command shows them whatever the room, and in two panes the
 // now playing sheet's chip does too.
 func (s *shell) commentsButton(room *outputSlot) {
-	open, was := s.panelOpen(panelComments), room.comments
-	waits := s.outputChoice() && !room.shown
-	switch {
-	case open:
-		room.comments = true
-	case was:
-		room.comments = !waits && room.free >= 1
-	default:
-		room.comments = !waits && room.free >= roomComments+4
-	}
-	room.commentsWait = !room.comments
-	if room.comments && !was {
-		// It comes in this frame, which the room measured knows nothing
-		// of yet: it takes its room from what the buttons after it have.
-		room.free -= roomComments
-	}
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if !room.comments {
+	size := ui.Current().Size()
+	ui.Show(func() bool {
+		size.Get()
+		open, was := s.panelOpenNow(panelComments), room.comments
+		waits := s.outputChoice() && !room.shown
+		switch {
+		case open:
+			room.comments = true
+		case was:
+			room.comments = !waits && room.free >= 1
+		default:
+			room.comments = !waits && room.free >= roomComments+4
+		}
+		room.commentsWait = !room.comments
+		if room.comments && !was {
+			// It comes in this frame, which the room measured knows nothing
+			// of yet: it takes its room from what the buttons after it have.
+			room.free -= roomComments
+		}
+		return room.comments
+	}, func() {
+		s.iconButtonLive("comments", is("comments"), is(locales.CommentsTitle()), func() bool { return s.panelOpenNow(panelComments) }, 18).OnClick(func() {
+			s.togglePanel(panelComments)
+		})
+	}, func() {
 		// Without the gap before it.
 		ui.Row().Key("comments-slot").Style(style.NoShrink(true), style.MarginEnd(-4))
-		return
-	}
-	s.iconButton("comments", "comments", locales.CommentsTitle(), open, 18).OnClick(func() {
-		s.togglePanel(panelComments)
 	})
+}
+
+// panelOpenNow is panelOpen as a binding follows it.
+func (s *shell) panelOpenNow(p string) bool {
+	s.panel.Get()
+	return s.panelOpen(p)
 }
 
 // commentsPanel is the side panel of the comments.
@@ -156,65 +163,125 @@ func (s *shell) sheetCommentsPage() {
 	ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() { s.comments("sheet") })
 }
 
+// commentsBump tells the comments' views that what was read of them changed,
+// beside the main thread or in a binding.
+func (s *shell) commentsBump() {
+	s.update(func() {
+		s.commentsVer().Set(s.commentsVer().Peek() + 1)
+	})
+}
+
+// commentsPhase is what the comments show now.
+type commentsPhase struct {
+	kind  int
+	video string
+	gen   int
+}
+
+// What the comments show.
+const (
+	cmNoTrack = iota
+	cmWaitRecording
+	cmNotOnYouTube
+	cmLoadingPage
+	cmPageFailed
+	cmOff
+	cmReadFailed
+	cmLoading
+	cmNone
+	cmList
+)
+
 // comments shows the comments of the track that plays, where says in
-// which view: "panel" or "sheet".
+// which view: "panel" or "sheet". It follows the track, what was read and
+// what failed; the list shows what comes in place.
 func (s *shell) comments(where string) {
 	v := &s.commentsView
-	cur, ok := s.st.Current()
-	if !ok {
-		s.emptyIn(locales.CommentsPlayToSee())
-		return
+	ver := s.commentsVer()
+	phase := func() commentsPhase {
+		s.curUID.Get()
+		ver.Get()
+		cur, ok := s.play.Peek().Current()
+		if !ok {
+			return commentsPhase{kind: cmNoTrack}
+		}
+		track := cur.Track
+		video := s.svc.Catalog.CommentsVideo(track)
+		if video == "" {
+			v.video = ""
+			if track.Source == media.SourceSpotify && !track.IsEpisode() {
+				return commentsPhase{kind: cmWaitRecording}
+			}
+			return commentsPhase{kind: cmNotOnYouTube}
+		}
+		if v.video != video {
+			v.reset(video, 0)
+		}
+		key := videoPageKey(video)
+		page := fetch(s, key, func(ctx context.Context) (youtube.VideoPage, error) { return videoPageOf(s, ctx, video) })
+		if page.done && page.answers != v.answers {
+			if v.answers != 0 {
+				v.reset(video, v.sort)
+			}
+			v.answers = page.answers
+		}
+		ph := commentsPhase{video: video, gen: v.gen}
+		switch {
+		case !page.done:
+			ph.kind = cmLoadingPage
+		case page.err != nil:
+			ph.kind = cmPageFailed
+		case page.value.CommentsOff:
+			ph.kind = cmOff
+		default:
+			if !v.started {
+				v.started = true
+				s.askComments(video, s.sortToken(page.value))
+			}
+			switch {
+			case !v.read && v.failed != nil:
+				ph.kind = cmReadFailed
+			case !v.read:
+				ph.kind = cmLoading
+			case len(v.threads) == 0:
+				ph.kind = cmNone
+			default:
+				ph.kind = cmList
+			}
+		}
+		return ph
 	}
-	t := cur.Track
-	video := s.svc.Catalog.CommentsVideo(t)
-	if video == "" {
-		v.video = ""
-		if t.Source == media.SourceSpotify && !t.IsEpisode() {
+	ui.DynamicOn(phase, func(ph commentsPhase) {
+		key := videoPageKey(ph.video)
+		page := fetch(s, key, func(ctx context.Context) (youtube.VideoPage, error) { return videoPageOf(s, ctx, ph.video) })
+		switch ph.kind {
+		case cmNoTrack:
+			s.emptyIn(locales.CommentsPlayToSee())
+		case cmWaitRecording:
 			s.emptyIn(locales.CommentsWaitRecording())
-		} else {
+		case cmNotOnYouTube:
 			s.emptyIn(locales.CommentsNotOnYouTube())
+		case cmLoadingPage, cmLoading:
+			s.loading()
+		case cmPageFailed:
+			s.commentsProblem(page.err, func() { s.forget(key) })
+		case cmOff:
+			s.emptyIn(locales.CommentsOff())
+		case cmReadFailed:
+			s.commentsHead(page.value)
+			s.commentsProblem(v.failed, func() {
+				s.askComments(ph.video, s.sortToken(page.value))
+				s.commentsBump()
+			})
+		case cmNone:
+			s.commentsHead(page.value)
+			s.emptyIn(locales.CommentsNoneYet())
+		default:
+			s.commentsHead(page.value)
+			cur, _ := s.play.Peek().Current()
+			s.commentsList(where, cur.Track)
 		}
-		return
-	}
-	if v.video != video {
-		v.reset(video, 0)
-	}
-	key := videoPageKey(video)
-	page := fetch(s, key, func(ctx context.Context) (youtube.VideoPage, error) { return videoPageOf(s, ctx, video) })
-	if page.done && page.answers != v.answers {
-		if v.answers != 0 {
-			v.reset(video, v.sort)
-		}
-		v.answers = page.answers
-	}
-	switch {
-	case !page.done:
-		s.loading()
-		return
-	case page.err != nil:
-		s.commentsProblem(page.err, func() { s.forget(key) })
-		return
-	case page.value.CommentsOff:
-		s.emptyIn(locales.CommentsOff())
-		return
-	}
-	if !v.started {
-		v.started = true
-		s.askComments(video, s.sortToken(page.value))
-	}
-	s.commentsHead(page.value)
-	switch {
-	case !v.read && v.failed != nil:
-		s.commentsProblem(v.failed, func() { s.askComments(video, s.sortToken(page.value)) })
-		return
-	case !v.read:
-		s.loading()
-		return
-	case len(v.threads) == 0:
-		s.emptyIn(locales.CommentsNoneYet())
-		return
-	}
-	s.commentsList(where, t)
+	})
 }
 
 // sortToken is the token of the first page of the comments in the order
@@ -241,20 +308,21 @@ func (s *shell) commentsHead(page youtube.VideoPage) {
 	if v.count < 0 && len(v.sorts) < 2 {
 		return
 	}
-	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-	ui.Row().Style(style.NoShrink(true), style.Gap(12), style.Align(style.Center), style.Wrap(true)).Padding(0, 24, 8).Children(func() {
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+	ui.Row().Style(style.NoShrink(true), style.Gap(12), style.Align(style.Center), style.Wrap(true), style.Padding(0, 24, 8)).Children(func() {
 		if v.count >= 0 {
 			ui.Text(locales.CommentsCount(int(v.count), numeral(int(v.count)))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Grow(1), style.MinWidth(0))
 		}
 		if len(v.sorts) >= 2 {
-			sort := v.sort
-			if s.segmented("comments-sort", locales.CommentsOrder(), &sort, locales.CommentsTop(), locales.CommentsNewest()) &&
-				sort != v.sort {
-				v.reset(v.video, sort)
+			sort := ui.NewSignal(v.sort)
+			s.segmented("comments-sort", locales.CommentsOrder(), sort, func() {
+				if sort.Peek() == v.sort {
+					return
+				}
+				v.reset(v.video, sort.Peek())
 				v.started = true
 				s.askComments(v.video, s.sortToken(page))
-			}
+				s.commentsBump()
+			}, locales.CommentsTop(), locales.CommentsNewest())
 		}
 	})
 }
@@ -267,11 +335,13 @@ func (s *shell) askComments(video, token string) {
 	v := &s.commentsView
 	gen := v.gen
 	v.asking, v.failed = true, nil
+	s.commentsBump()
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 		defer cancel()
 		page, err := commentsOf(s, ctx, video, token)
 		s.update(func() {
+			defer s.commentsTouch()
 			if v.gen != gen || v.video != video {
 				return
 			}
@@ -310,11 +380,13 @@ func (s *shell) askReplies(th *commentThread, token string) {
 	v := &s.commentsView
 	gen, video := v.gen, v.video
 	th.started, th.asking, th.failed = true, true, nil
+	s.commentsBump()
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 		defer cancel()
 		page, err := commentsOf(s, ctx, video, token)
 		s.update(func() {
+			defer s.commentsTouch()
 			if v.gen != gen || v.video != video {
 				return
 			}
@@ -398,13 +470,11 @@ func (v *commentsView) commentRows() []commentRow {
 // the next page as its last row shown comes near the end.
 func (s *shell) commentsList(where string, t media.Track) {
 	v := &s.commentsView
-	rows := v.commentRows()
-	v.list.Key = func(i int) any { return rows[i].key() }
-	// TODO(mygo 1.0): ui.List takes the items and a key in 1.0, not a *ListState: ui.List(items, func(it T) K { … }, func(it T, r ui.ListRow) { … }); what ListState held are the list's methods (.Select, .SelectMany, .FollowEnd, .RowHeight…)
-	// TODO(mygo 1.0): HandleInput is gone: use OnPointer, OnPointerMove, OnKey, OnScroll and OnTouch
-	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-	ui.List(&v.list, len(rows), func(i int) {
-		r := rows[i]
+	ver := s.commentsVer()
+	ui.List(func() []commentRow {
+		ver.Get()
+		return v.commentRows()
+	}, commentRow.key, func(r commentRow, _ ui.ListRow) {
 		switch r.kind {
 		case rowComment:
 			s.commentRow(t, r.thread.c, r.thread)
@@ -415,26 +485,37 @@ func (s *shell) commentsList(where string, t media.Track) {
 		default:
 			s.commentsFoot()
 		}
+	}).NearEnd(commentsNear).EndReached(func(int) {
+		if v.next != "" && !v.asking && v.failed == nil {
+			s.askComments(v.video, v.next)
+		}
 	}).Key("comments-"+where+"-"+v.video).
-		Style(style.Grow(1), style.MinHeight(0)).Padding(0, 0, 16).HandleInput(func(ev ui.InputEvent) bool { return s.scrollsInside(ev) })
-	if _, last := v.list.Visible(); last >= len(rows)-1-commentsNear && v.next != "" && !v.asking && v.failed == nil {
-		s.askComments(v.video, v.next)
-	}
+		Style(style.Grow(1), style.MinHeight(0), style.Padding(0, 0, 16))
 }
 
 // commentsFoot is the foot of the list: a spinner while a page comes, and
 // why one failed, with Try again.
 func (s *shell) commentsFoot() {
 	v := &s.commentsView
-	// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	switch {
-	case v.asking:
-		ui.Column().Style(style.Align(style.Center)).Children(func() { s.loading() })
-	case v.failed != nil:
-		s.commentsProblem(v.failed, func() { s.askComments(v.video, v.next) })
-	default:
-		ui.Box().Style(style.Height(1))
-	}
+	ui.DynamicOn(func() int {
+		s.commentsVer().Get()
+		switch {
+		case v.asking:
+			return 1
+		case v.failed != nil:
+			return 2
+		}
+		return 0
+	}, func(kind int) {
+		switch kind {
+		case 1:
+			ui.Column().Style(style.Align(style.Center)).Children(func() { s.loading() })
+		case 2:
+			s.commentsProblem(v.failed, func() { s.askComments(v.video, v.next) })
+		default:
+			ui.Box().Style(style.Height(1))
+		}
+	})
 }
 
 // repliesFoot is the foot of a thread's replies: a spinner while they
@@ -443,20 +524,33 @@ func (s *shell) repliesFoot(th *commentThread) {
 	k := &s.lk
 	row := ui.Row().Key("replies-foot-"+th.c.ID).Style(style.PaddingStart(24+40+40), style.PaddingEnd(16), style.Padding(4, 0, 4, 0))
 	row.Children(func() {
-		// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		switch {
-		case th.asking:
-			ui.Spinner().Label(locales.WidgetsLoading()).Style(style.Width(16), style.Height(16))
-		case th.failed != nil:
-			ui.Column().Style(style.Grow(1), style.MinWidth(0)).Children(func() {
-				s.problem(th.failed, func() { s.askReplies(th, th.next) })
-			})
-		default:
-			// TODO(mygo 1.0): linkOf no longer takes a context: give the key to the element it makes with .Key
-			more := s.linkOf(k.sentence(locales.CommentsMoreReplies()), "").Style(style.FontSize(k.smallSize()))
-			more.OnClick(func() {
-				s.askReplies(th, th.next)
-			})
-		}
+		ui.DynamicOn(func() int {
+			s.commentsVer().Get()
+			switch {
+			case th.asking:
+				return 1
+			case th.failed != nil:
+				return 2
+			}
+			return 0
+		}, func(kind int) {
+			switch kind {
+			case 1:
+				ui.Spinner().Label(locales.WidgetsLoading()).Style(style.Width(16), style.Height(16))
+			case 2:
+				ui.Column().Style(style.Grow(1), style.MinWidth(0)).Children(func() {
+					s.problem(th.failed, func() { s.askReplies(th, th.next) })
+				})
+			default:
+				more := s.linkOf(k.sentence(locales.CommentsMoreReplies()), "").Key("more-replies-" + th.c.ID).Style(style.FontSize(k.smallSize()))
+				more.OnClick(func() {
+					s.askReplies(th, th.next)
+				})
+			}
+		})
 	})
 }
+
+// commentsTouch tells the comments' views that what was read changed, on
+// the main thread.
+func (s *shell) commentsTouch() { s.commentsVer().Set(s.commentsVer().Peek() + 1) }

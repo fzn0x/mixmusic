@@ -15,6 +15,8 @@ type statePlayer struct {
 	// loopTick counts the changes of the loop's handle the user drags, which
 	// the seek bars repaint for (loopTicks).
 	loopTick *ui.Signal[int]
+	// commentsN backs commentsVer.
+	commentsN *ui.Signal[int]
 }
 
 // seekSig is the signal of the seek bars' value, made as the first bar is.
@@ -33,4 +35,13 @@ func (s *shell) loopTicks() *ui.Signal[int] {
 		s.loopTick = ui.NewSignal(0)
 	}
 	return s.loopTick
+}
+
+// commentsTick counts what was read of the comments, and what they do
+// (comments.go).
+func (s *shell) commentsVer() *ui.Signal[int] {
+	if s.commentsN == nil {
+		s.commentsN = ui.NewSignal(0)
+	}
+	return s.commentsN
 }

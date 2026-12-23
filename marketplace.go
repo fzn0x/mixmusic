@@ -24,55 +24,66 @@ var marketTabs = []string{"themes", "plugins"}
 // the line under them stay as the tabs change (sectionView).
 func (s *shell) marketplacePage(r *ui.Route) {
 	k := &s.lk
-	selected := max(slices.Index(marketTabs, r.Param("tab")), 0)
+	tab := r.Param("tab")
+	pick := ui.NewSignal(max(slices.Index(marketTabs, tab), 0))
+	ui.Watch(pick.Get, func(i, was int) {
+		if i != was && marketTabs[i] != tab {
+			s.router.Replace("/marketplace/" + marketTabs[i])
+		}
+	})
 	// A refresh asks the registry itself, past the answer the app keeps
 	// for ten minutes.
-	fresh := s.refreshingKey("registry")
-	reg := fetch(s, "registry", func(ctx context.Context) (addons.Registry, error) { return s.svc.Addons.Registry(ctx, fresh) })
+	registry := func() *loaded[addons.Registry] {
+		fresh := s.refreshingKey("registry")
+		return fetch(s, "registry", func(ctx context.Context) (addons.Registry, error) { return s.svc.Addons.Registry(ctx, fresh) })
+	}
 	s.pageScroll(func() {
-		before := selected
-		var counts []int
-		if reg.done && reg.err == nil {
-			counts = []int{len(reg.value.Themes), len(reg.value.Plugins)}
-		}
-		s.pageHeaderCounts(locales.MarketplaceTitle(), marketTabLabels(), counts, &selected)
-		if selected != before {
-			s.router.Replace("/marketplace/" + marketTabs[selected])
-		}
+		s.island(func() {
+			reg := registry()
+			var counts []int
+			if reg.done && reg.err == nil {
+				counts = []int{len(reg.value.Themes), len(reg.value.Plugins)}
+			}
+			s.pageHeaderCounts(locales.MarketplaceTitle(), marketTabLabels(), counts, pick)
+		})
 		ui.RichText(func() {
 			inlineMessage(locales.MarketplaceCommunity(mark(0, locales.MarketplaceShareYours())), func(text string) {
 				s.linkOf(text, "https://github.com/fzn0x/mixmusic/blob/main/community/README.md")
 			})
 		}).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Margin(0, 0, 24))
 		s.sectionView(r, func(tab string) {
-			switch {
-			case !reg.done:
-				s.loading()
-				return
-			case reg.err != nil:
-				s.problem(reg.err, func() { s.forget("registry") })
-				return
-			}
-			kind, entries := addons.KindTheme, reg.value.Themes
-			if marketTabs[max(slices.Index(marketTabs, tab), 0)] == "plugins" {
-				kind, entries = addons.KindPlugin, reg.value.Plugins
-			}
-			if len(entries) == 0 {
-				s.emptyLine(locales.MarketplaceNothingHere())
-				return
-			}
-			ui.Row().Style(style.Wrap(true), style.Gap(10), style.Align(style.Start)).Children(func() {
-				for _, e := range entries {
-					s.marketCard(kind, e, reg.value.BaseURL)
+			s.island(func() {
+				reg := registry()
+				switch {
+				case !reg.done:
+					s.loading()
+					return
+				case reg.err != nil:
+					s.problem(reg.err, func() { s.forget("registry") })
+					return
 				}
+				kind, entries := addons.KindTheme, reg.value.Themes
+				if marketTabs[max(slices.Index(marketTabs, tab), 0)] == "plugins" {
+					kind, entries = addons.KindPlugin, reg.value.Plugins
+				}
+				if len(entries) == 0 {
+					s.emptyLine(locales.MarketplaceNothingHere())
+					return
+				}
+				ui.Row().Style(style.Wrap(true), style.Gap(10), style.Align(style.Start)).Children(func() {
+					for _, e := range entries {
+						s.marketCard(kind, e, reg.value.BaseURL)
+					}
+				})
 			})
 		})
 	})
-	if s.confirm("install-plugin", &s.confirmingPlugin, locales.MarketplaceInstallTitle(s.pluginToInstall.Name),
-		warningOf(s.pluginToInstall),
-		locales.MarketplaceInstall()) {
-		s.install(addons.KindPlugin, s.pluginToInstall)
-	}
+	dialogOf(s.installAsk(), func(id string, open *ui.Signal[bool]) {
+		e := s.pluginToInstall
+		s.confirm("install-plugin", open, locales.MarketplaceInstallTitle(e.Name), warningOf(e), locales.MarketplaceInstall(), func() {
+			s.install(addons.KindPlugin, e)
+		})
+	})
 }
 
 // warningOf is what installing a plugin asks, with what it asks for.
@@ -109,15 +120,13 @@ func (s *shell) marketCard(kind addons.Kind, e addons.Entry, baseURL string) {
 	outdated := has && !builtin && version != e.Version
 	ui.Column().Key(string(kind)+"-"+e.ID).Style(style.Width(300), style.BorderWidth(1), style.BorderColor(k.border), style.Radius(k.radius), style.Overflow(style.Clip)).Children(func() {
 		preview := ui.Box().Key("preview").Style(style.Height(120), style.Width(style.Fill), style.Align(style.Center), style.Justify(style.Center))
-		shows := s.inView(preview)
+		shows := preview.InView(ui.InViewOptions{})
 		if kind == addons.KindTheme {
 			if bg, ok := parseColor(e.Colors["bg"]); ok {
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				preview.Background(col(bg))
+				preview.Style(style.Background(col(bg)))
 			}
 		} else {
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			preview.Background(k.surface2)
+			preview.Style(style.Background(k.surface2))
 		}
 		preview.Children(func() {
 			switch {
@@ -125,18 +134,18 @@ func (s *shell) marketCard(kind addons.Kind, e addons.Entry, baseURL string) {
 				ui.Icon(icon("puzzle")).Style(style.FontSize(40), style.TextColor(k.muted))
 			case e.Preview != "":
 				// Only a preview in view downloads, and tries again.
-				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-				if shows {
-					if b := s.art.get(baseURL+e.Path+"/"+e.Preview, 600); b != nil {
-						ui.Image(b).Fit(ui.Cover).Style(style.Width(style.Fill), style.Height(style.Fill))
+				ui.Image(func() ui.ImageSource {
+					if shows.Get() {
+						if b := s.art.get(baseURL+e.Path+"/"+e.Preview, 600); b != nil {
+							return b
+						}
 					}
-				}
+					return nil
+				}).Fit(ui.Cover).Style(style.Width(style.Fill), style.Height(style.Fill))
 			default:
 				ui.Row().Style(style.Gap(4)).Children(func() {
 					for i := 1; i <= 4; i++ {
-						// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 						if t, ok := parseColor(e.Colors["tile-"+count(i)]); ok {
-							// TODO(mygo 1.0): .Background(col(t)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Box().Style(style.Width(22), style.Height(22), style.Background(col(t)))
 						}
 					}
@@ -154,7 +163,6 @@ func (s *shell) marketCard(kind addons.Kind, e addons.Entry, baseURL string) {
 			}
 			ui.Row().Style(style.Gap(8), style.Margin(8, 0, 0)).Children(func() {
 				busy := s.installingAddon == e.ID
-				// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 				switch {
 				case builtin:
 					ui.Text(k.sentence(locales.MarketplaceBuiltIn())).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
@@ -172,10 +180,10 @@ func (s *shell) marketCard(kind addons.Kind, e addons.Entry, baseURL string) {
 					case outdated:
 						label = locales.MarketplaceUpdateTo(e.Version)
 					}
-					// TODO(mygo 1.0): this handler changes s.pluginToInstall, s.confirmingPlugin, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 					s.button("install-"+e.ID, label, true).Disabled(busy).OnClick(func() {
 						if kind == addons.KindPlugin && !outdated {
-							s.pluginToInstall, s.confirmingPlugin = e, true
+							s.pluginToInstall = e
+							s.installAsk().Set(e.ID)
 						} else {
 							s.install(kind, e)
 						}
@@ -183,10 +191,8 @@ func (s *shell) marketCard(kind addons.Kind, e addons.Entry, baseURL string) {
 				}
 				// The theme shown, which, while the themes follow the system,
 				// is the light or the dark one.
-				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 				if has && kind == addons.KindTheme && s.set.ActiveTheme(s.lk.systemDark) != e.ID {
-					// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-					use := s.buttonBase().Label(locales.MarketplaceUse(e.Name)).Style(style.Cursor(style.CursorPointer))
+					use := s.buttonBase().Key("use-"+e.ID).Label(locales.MarketplaceUse(e.Name)).Style(style.Cursor(style.CursorPointer))
 					use.OnClick(func() {
 						s.chooseTheme(e.ID)
 					})
@@ -202,11 +208,13 @@ func (s *shell) marketCard(kind addons.Kind, e addons.Entry, baseURL string) {
 // install installs or updates an add-on of the registry.
 func (s *shell) install(kind addons.Kind, e addons.Entry) {
 	s.installingAddon = e.ID
+	s.touch()
 	_, _, had := s.installed(kind, e.ID)
 	go func() {
 		_, err := s.svc.Addons.Install(context.Background(), kind, e.ID)
 		s.update(func() {
 			s.installingAddon = ""
+			s.touch()
 			if err != nil {
 				s.tell(noticeOf(err))
 				return
@@ -248,4 +256,5 @@ func (s *shell) uninstall(kind addons.Kind, e addons.Entry) {
 		return
 	}
 	s.tell(notice(locales.MarketplaceRemoved(e.Name)))
+	s.touch()
 }

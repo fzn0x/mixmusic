@@ -64,17 +64,21 @@ func recapLabelOf(year int) string {
 // recapView is the recap of the year the user chose among years.
 func (s *shell) recapView(years []int) {
 	k := &s.lk
-	if s.recapPick >= len(years) {
-		s.recapPick = 0
+	pick := s.recapPicked()
+	// The chip of a year that is no more, as the history changed, is the
+	// first.
+	at := pick.Get()
+	if at >= len(years) {
+		at = 0
 	}
 	if len(years) > 1 {
 		labels := make([]string, len(years))
 		for i, y := range years {
 			labels[i] = recapLabelOf(y)
 		}
-		ui.Box().Style(style.Margin(0, 0, 24)).Children(func() { s.chips(labels, nil, &s.recapPick) })
+		ui.Box().Style(style.Margin(0, 0, 24)).Children(func() { s.chips(labels, nil, pick) })
 	}
-	r := s.svc.Collection.Recap(years[s.recapPick])
+	r := s.svc.Collection.Recap(years[at])
 	// One message, whose bold parts are its placeholders.
 	size := k.subtitleSize()
 	bold := ui.Span{Style: style.Of(style.FontSize(size), style.FontWeight(400))}
@@ -108,7 +112,6 @@ func (s *shell) recapView(years []int) {
 	s.statsGenres(year.All.Artists)
 	s.statsTaste(year.All)
 
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if facts := recapFacts(r); len(facts) > 0 {
 		s.sectionTitle(locales.RecapMoments())
 		ui.Column().Style(style.Gap(8), style.Margin(0, 0, 40)).Children(func() {

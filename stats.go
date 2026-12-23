@@ -55,40 +55,44 @@ func (s *shell) statsPage() {
 	if len(years) > 0 {
 		labels = append(labels, recapLabel())
 	}
-	if s.statsRange >= len(labels) {
-		s.statsRange = 0
-	}
+	pick := s.statsPicked()
 	s.pageScroll(func() {
-		s.pageHeader(locales.StatsTitle(), labels, &s.statsRange)
-		if len(years) > 0 && s.statsRange == len(statsRanges) {
-			s.recapView(years)
-			return
-		}
-		r := statsRanges[s.statsRange]
-		now := recapClock()
-		first, played := s.svc.Collection.FirstPlayed()
-		var v statsShown
-		switch {
-		case r.period != periodNone:
-			sp := s.statsPeriodNav(r.period, first, played)
-			v = statsShown{st: s.svc.Collection.StatsOf(sp), name: periodLabel(r.period, sp)}
-			if r.period != periodWeek {
-				v.dates = spanDates(sp, first, now)
+		s.pageHeader(locales.StatsTitle(), labels, pick)
+		s.island(func() {
+			at := pick.Get()
+			if at >= len(labels) {
+				at = 0
 			}
-			v.change = [...]string{periodWeek: "week", periodMonth: "month", periodYear: "year"}[r.period]
-		default:
-			v = statsShown{st: s.svc.Collection.Stats(r.days), name: r.label()}
-			v.dates = spanDates(library.Span{From: v.st.From, Until: v.st.Until}, first, now)
-			if r.days > 0 {
-				v.change = "days" + count(r.days)
+			if len(years) > 0 && at == len(statsRanges) {
+				s.recapView(years)
+				return
 			}
-		}
-		if v.st.Plays == 0 {
-			ui.Text(k.words(locales.StatsNothingCounted())).Style(style.FontSize(k.bigSize()), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display), style.TextColor(k.accent))
-			ui.Text(locales.StatsCountRule()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
-			return
-		}
-		s.statsView(v)
+			r := statsRanges[at]
+			now := recapClock()
+			first, played := s.svc.Collection.FirstPlayed()
+			var v statsShown
+			switch {
+			case r.period != periodNone:
+				sp := s.statsPeriodNav(r.period, first, played)
+				v = statsShown{st: s.svc.Collection.StatsOf(sp), name: periodLabel(r.period, sp)}
+				if r.period != periodWeek {
+					v.dates = spanDates(sp, first, now)
+				}
+				v.change = [...]string{periodWeek: "week", periodMonth: "month", periodYear: "year"}[r.period]
+			default:
+				v = statsShown{st: s.svc.Collection.Stats(r.days), name: r.label()}
+				v.dates = spanDates(library.Span{From: v.st.From, Until: v.st.Until}, first, now)
+				if r.days > 0 {
+					v.change = "days" + count(r.days)
+				}
+			}
+			if v.st.Plays == 0 {
+				ui.Text(k.words(locales.StatsNothingCounted())).Style(style.FontSize(k.bigSize()), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display), style.TextColor(k.accent))
+				ui.Text(locales.StatsCountRule()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
+				return
+			}
+			s.statsView(v)
+		})
 	})
 }
 
@@ -166,7 +170,6 @@ func (s *shell) statsTotals(st library.Stats, change string) {
 					if t.n > t.was {
 						ink = k.accent
 					}
-					// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(moved).Style(style.FontSize(k.captionSize()), style.TextColor(ink), style.FontFeatures("tnum"), style.SingleLine(true))
 				}
 			})
@@ -201,15 +204,26 @@ func niceCeil(v float64) float64 {
 }
 
 // dayTip is the column of a chart whose minutes show above it: the one the
-// pointer came on, or the arrow keys went to.
+// pointer came on, or the arrow keys went to. Its day and whether it shows
+// are signals, made as the chart is first: the bars repaint and the tip
+// follows them.
 type dayTip struct {
-	day            int
-	shown, pointer bool
-	// over is the column under the pointer, from 1, and focused whether
-	// the chart had the focus, in the last frame; told asks to read the
-	// column out, as the keys went to it.
-	over          int
-	focused, told bool
+	dayS   *ui.Signal[int]
+	shownS *ui.Signal[bool]
+	// pointer is set while the tip is where the pointer is, over the
+	// column under it, from 1, and focused whether the chart had the
+	// focus.
+	pointer bool
+	over    int
+	focused bool
+}
+
+// sigs makes the signals of the tip, once.
+func (t *dayTip) sigs() (*ui.Signal[int], *ui.Signal[bool]) {
+	if t.dayS == nil {
+		t.dayS, t.shownS = ui.NewSignal(0), ui.NewSignal(false)
+	}
+	return t.dayS, t.shownS
 }
 
 // dayLabel writes a date of the stats as "Tue, Oct 20", in the language's
@@ -287,33 +301,23 @@ func (s *shell) dayChart(st library.Stats) {
 	// trigger: a click on it leaves Space to play or pause.
 	ui.Column().Style(style.NoShrink(true), style.Margin(0, 0, 48)).Children(func() {
 		t := &k.theme
-		// TODO(mygo 1.0): ui.CollapsibleBase takes a signal in 1.0, not a pointer: keep s.statsTable in a *ui.Signal and pass it
-		table := ui.CollapsibleBase(&s.statsTable)
-		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .PaddingStart(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.PaddingStart(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .PaddingEnd(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.PaddingEnd(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Radius(t.Radius) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		trigger := s.pointerKeys(table.Trigger).Style(style.AlignSelf(style.Start), style.Align(style.Center), style.Gap(t.Space(1)), style.Padding(t.Space(1), 0), style.PaddingStart(t.Space(0.5)), style.PaddingEnd(t.Space(2)), style.Radius(t.Radius))
-		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		if trigger.Hovered() {
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			trigger.Background(t.SurfaceHover)
-		}
+		table := ui.CollapsibleBase(s.statsTableOpen())
+		trigger := s.pointerKeys(table.Trigger).Style(style.AlignSelf(style.Start), style.Align(style.Center), style.Gap(t.Space(1)), style.Padding(t.Space(1), 0), style.PaddingStart(t.Space(0.5)), style.PaddingEnd(t.Space(2)), style.Radius(t.Radius),
+			s.hover(style.Background(t.SurfaceHover)))
 		trigger.Children(func() {
-			// TODO(mygo 1.0): .Progress is not in 1.0: see docs/ui/migration.md
-			disclosure(90*table.Progress(), t.TextMuted)
+			disclosure(s.statsTableOpen().Get, t.TextMuted)
 			ui.Text(k.words(locales.StatsShowTable())).Style(style.SingleLine(true))
 		})
-		// TODO(mygo 1.0): .Gap is an attribute now: put s.Gap(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .PaddingStart is an attribute now: put s.PaddingStart(…) in the element's Style, given a signal or a function of the state
-		table.Panel(func() {
+		table.Panel(func(panel ui.Element) {
+			panel.Style(style.Padding(t.Space(1), 0), style.PaddingStart(t.Space(5.5)), style.Gap(t.Space(2)))
 			columns := []ui.TableColumn{{Title: unit}, {Title: locales.StatsColMinutes(), Width: 110, Align: style.End}, {Title: locales.StatsColPlays(), Width: 90, Align: style.End}}
 			// Ten rows show at once, under the header.
 			row := k.theme.Space(8)
-			// TODO(mygo 1.0): ui.Table takes the items and a key in 1.0, not a *ListState: ui.Table(items, key, columns, func(it T, col int) { … }); selection is .Select or .SelectMany
-			// TODO(mygo 1.0): .Height(row*float32(min(n, 10)+1) + 1) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Table(&s.statsRows, columns, n, func(i, col int) {
+			order := make([]int, n)
+			for i := range order {
+				order[i] = i
+			}
+			ui.Table(order, func(i int) int { return i }, columns, func(i, col int) {
 				d := days[n-1-i]
 				switch col {
 				case 0:
@@ -328,7 +332,7 @@ func (s *shell) dayChart(st library.Stats) {
 					ui.Text(numeral(d.Plays)).Style(style.FontFeatures("tnum"))
 				}
 			}).Style(style.Height(row*float32(min(n, 10)+1)+1), style.MaxWidth(520), style.Margin(8, 0, 0))
-		}).Style(style.Padding(t.Space(1), 0)).PaddingStart(t.Space(5.5)).Gap(t.Space(2))
+		})
 	})
 }
 
@@ -347,7 +351,10 @@ func (s *shell) barChart(key string, bars []chartBar, tip *dayTip, label, keys s
 	if !s.showsKeys() {
 		keys = ""
 	}
-	tip.day = min(tip.day, n-1)
+	dayS, shownS := tip.sigs()
+	// The column the tip is on, which a chart of fewer bars than before
+	// clamps.
+	dayAt := func() int { return min(dayS.Get(), n-1) }
 	peak, most := 0, 0
 	for i, b := range bars {
 		if b.minutes > most {
@@ -362,6 +369,7 @@ func (s *shell) barChart(key string, bars []chartBar, tip *dayTip, label, keys s
 		Label(label).Description(keys).Focusable().
 		Draw(func(p *ui.Painter, r ui.Rect) {
 			w := r.W / float32(n)
+			on, day := shownS.Peek(), min(dayS.Peek(), n-1)
 			for i, b := range bars {
 				h := float32(0)
 				if top > 0 {
@@ -369,82 +377,90 @@ func (s *shell) barChart(key string, bars []chartBar, tip *dayTip, label, keys s
 				}
 				if h > 0 {
 					fill := k.accent
-					if tip.shown && i == tip.day {
+					if on && i == day {
 						fill = k.accentRaw.Mix(k.text, 0.28)
 					}
 					p.Fill(ui.Rect{X: r.X + float32(i)*w + max(1, w*0.15), Y: r.Y + r.H - h, W: max(1, w*0.7), H: h}, fill, 0)
 				}
 				if i == peak && b.minutes > 0 {
-					p.Text(r.X+float32(i)*w, r.Y+r.H-h-16, locales.FormatMinutes(b.minutes), k.captionSize(), k.text)
+					p.Text(p.ShapeText(locales.FormatMinutes(b.minutes), style.Of(style.FontSize(k.captionSize())), 0), r.X+float32(i)*w, r.Y+r.H-h-16, k.text)
 				}
 			}
 		})
+	ui.Effect(func() {
+		dayS.Get()
+		shownS.Get()
+		plot.Repaint()
+	})
 	// The chart's own shortcuts, which go before the window's arrows.
 	for _, nav := range []struct {
 		key  ui.Key
 		step int
 	}{{ui.KeyLeft, -1}, {ui.KeyRight, 1}, {ui.KeyHome, -n}, {ui.KeyEnd, n}} {
-		// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
-		if plot.Shortcut(0, nav.key) {
-			if !tip.shown {
-				tip.day = n - 1
+		plot.OnShortcut(0, nav.key, func() {
+			if !shownS.Peek() {
+				dayS.Set(n - 1)
 			}
-			tip.day, tip.shown, tip.pointer, tip.told = min(max(tip.day+nav.step, 0), n-1), true, false, true
-		}
+			day := min(max(min(dayS.Peek(), n-1)+nav.step, 0), n-1)
+			dayS.Set(day)
+			shownS.Set(true)
+			tip.pointer = false
+			c.Announce(bars[day].tip)
+		})
 	}
+	plot.OnFocus(func(on bool) {
+		switch {
+		case on && !tip.focused && !shownS.Peek():
+			dayS.Set(n - 1)
+			shownS.Set(true)
+		case !on && tip.focused && !tip.pointer:
+			shownS.Set(false)
+		}
+		tip.focused = on
+	})
 	// A column of the plot for each bar, which the pointer comes on and
 	// the tip goes above.
 	columns := make([]ui.Element, n)
-	over := 0
 	plot.Children(func() {
 		ui.Row().Style(style.Position(style.Absolute), style.Top(0), style.Right(0), style.Bottom(0), style.Left(0), style.Align(style.Stretch)).Children(func() {
 			for i := range bars {
 				columns[i] = ui.Box().Style(style.Grow(1), style.Basis(0), style.MinWidth(0))
-				if columns[i].Hovered() {
-					over = i + 1
-				}
+				columns[i].OnHover(func(in bool) {
+					switch {
+					case in:
+						tip.over = i + 1
+						dayS.Set(i)
+						shownS.Set(true)
+						tip.pointer = true
+					case tip.over == i+1:
+						tip.over = 0
+						if tip.pointer {
+							shownS.Set(false)
+							tip.pointer = false
+						}
+					}
+				})
 			}
 		})
 	})
-	if over != tip.over {
-		switch {
-		case over > 0:
-			tip.day, tip.shown, tip.pointer = over-1, true, true
-		case tip.pointer:
-			tip.shown, tip.pointer = false, false
-		}
-		tip.over = over
-	}
-	switch focused := plot.Focused(); {
-	case focused && !tip.focused && !tip.shown:
-		tip.day, tip.shown = n-1, true
-	case !focused && tip.focused && !tip.pointer:
-		tip.shown = false
-	}
-	tip.focused = plot.Focused()
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if tip.shown {
-		told := bars[tip.day].tip
-		if tip.told {
-			c.Announce(told)
-			tip.told = false
-		}
-		// The tip of a column at an end of the chart goes along it, not
-		// past.
-		at, self := style.AnchorTop, style.AnchorBottom
-		switch f := (float32(tip.day) + 0.5) / float32(n); {
-		case f < 0.1:
-			at, self = style.AnchorTopLeft, style.AnchorBottomLeft
-		case f > 0.9:
-			at, self = style.AnchorTopRight, style.AnchorBottomRight
-		}
-		ui.Overlay(func() {
-			// TODO(mygo 1.0): .AttachTo is not in 1.0: see docs/ui/migration.md
-			ui.Box().AttachTo(columns[tip.day], at, self).Style(style.Margin(6, 0, 6, 0), style.Padding(6, 10), style.Radius(k.radiusSm), style.Background(k.text), style.TextColor(k.bg)).PassThrough(true).Children(func() {
-				ui.Text(told).Style(style.FontSize(k.smallSize()), style.FontFeatures("tnum"), style.NoWrap(true))
+	ui.Show(shownS, func() {
+		ui.DynamicOn(dayAt, func(day int) {
+			// The tip of a column at an end of the chart goes along it, not
+			// past.
+			place := ui.Placement{Side: ui.SideTop, Align: style.Center, Offset: 6}
+			switch f := (float32(day) + 0.5) / float32(n); {
+			case f < 0.1:
+				place.Align = style.Start
+			case f > 0.9:
+				place.Align = style.End
+			}
+			ui.AttachTo(columns[day], place, func(panel ui.Element) {
+				panel.Style(style.Padding(6, 10), style.Radius(k.radiusSm), style.Background(k.text), style.TextColor(k.bg)).PassThrough(true).Children(func() {
+					ui.Text(bars[day].tip).Style(style.FontSize(k.smallSize()), style.FontFeatures("tnum"), style.NoWrap(true))
+				})
 			})
 		})
-	}
+	})
 	ui.Row().Direction(ui.LeftToRight).Style(style.Width(style.Fill), style.Margin(4, 0, 12)).Children(func() {
 		for _, b := range bars {
 			ui.Text(b.axis).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.Grow(1), style.Basis(0), style.MinWidth(0), style.NoWrap(true))
@@ -453,23 +469,33 @@ func (s *shell) barChart(key string, bars []chartBar, tip *dayTip, label, keys s
 }
 
 // disclosure draws the arrow of a disclosure as MyGo's Collapsible draws
-// its own: pointing right, turned by deg degrees clockwise, or right to
-// left mirrored, pointing left.
-func disclosure(deg float32, ink style.Color) {
+// its own: pointing right, turned a quarter clockwise while open reports
+// true, or right to left mirrored, pointing left.
+func disclosure(open func() bool, ink style.Color) {
 	c := ui.Current()
 	mirror := float32(1)
 	if c.Direction() == ui.RightToLeft {
 		mirror = -1
 	}
-	ui.Box().Style(style.Width(16), style.Height(16), style.NoShrink(true)).Draw(func(p *ui.Painter, r ui.Rect) {
+	deg := ui.AnimateTo(func() float32 {
+		if open() {
+			return 90
+		}
+		return 0
+	}, ui.Smooth)
+	arrow := ui.Box().Style(style.Width(16), style.Height(16), style.NoShrink(true)).Draw(func(p *ui.Painter, r ui.Rect) {
 		cx, cy, d := r.X+r.W/2, r.Y+r.H/2, r.W/8
-		sin, cos := math.Sincos(float64(deg) * math.Pi / 180)
+		sin, cos := math.Sincos(float64(deg.Peek()) * math.Pi / 180)
 		at := func(x, y float32) (float32, float32) {
 			return cx + mirror*(x*float32(cos)-y*float32(sin)), cy + x*float32(sin) + y*float32(cos)
 		}
 		var path ui.Path
 		path.MoveTo(at(-d, -2*d)).LineTo(at(d, 0)).LineTo(at(-d, 2*d))
 		p.StrokePath(&path, 1.5, ink)
+	})
+	ui.Effect(func() {
+		deg.Get()
+		arrow.Repaint()
 	})
 }
 
@@ -491,9 +517,8 @@ func (s *shell) venn(spotify, youtube int) {
 			p.StrokePath(&b, 2, k.youtube)
 			label := func(x float32, n int) {
 				t := numeral(n)
-				// TODO(mygo 1.0): MeasureText is gone: lay the text out with ui.ShapeText (p.ShapeText in a Draw), or its spans with ui.ShapeRichText, and read its Width and Height
-				w, h := p.MeasureText(0, ui.Span{Text: t, Style: style.Of(style.FontSize(k.subtitleSize()), style.FontWeight(300))})
-				p.Text(x-w/2, cy-h/2, t, k.subtitleSize(), k.text)
+				l := p.ShapeText(t, style.Of(style.FontSize(k.subtitleSize()), style.FontWeight(300)), 0)
+				p.Text(l, x-l.Width/2, cy-l.Height/2, k.text)
 			}
 			label(sx, spotify)
 			label(yx, youtube)
@@ -511,21 +536,16 @@ func (s *shell) artistCircles(artists []library.ArtistPlays) {
 	ui.Row().Style(style.Wrap(true), style.Gap(8), style.Align(style.Center)).Children(func() {
 		for i, a := range artists {
 			r := float32(14 + 46*math.Sqrt(float64(a.Plays)/top))
-			// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-			// TODO(mygo 1.0): .Size(2 * r) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Radius(r) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			b := s.buttonBase().Style(style.Width(2*r), style.Height(2*r), style.Radius(r), style.Background(k.tile(i)), style.Direction(style.Vertical), style.Align(style.Center), style.Justify(style.Center), style.Padding(4)).Label(locales.StatsArtistPlays(a.Artist.Name, a.Plays)).Tooltip(a.Artist.Name).
+			b := s.buttonBase().Key("stat-artist-"+count(i)).Style(style.Width(2*r), style.Height(2*r), style.Radius(r), style.Background(k.tile(i)), style.Direction(style.Vertical), style.Align(style.Center), style.Justify(style.Center), style.Padding(4)).Label(locales.StatsArtistPlays(a.Artist.Name, a.Plays)).Tooltip(a.Artist.Name).
 				Disabled(a.Artist.ID == "")
 			if a.Artist.ID != "" {
-				// TODO(mygo 1.0): .Cursor is an attribute now: put s.Cursor(…) in the element's Style, given a signal or a function of the state
-				b.Cursor(style.CursorPointer)
+				b.Style(style.Cursor(style.CursorPointer))
 				b.OnClick(func() {
 					s.navigate(artistPath(a.Artist.ID))
 				})
 			}
 			b.Children(func() {
 				if r >= 30 {
-					// TODO(mygo 1.0): .MaxWidth(2*r - 12) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(a.Artist.Name).Style(style.FontSize(k.captionSize()), style.TextColor(k.tileText), style.SingleLine(true), style.MaxWidth(2*r-12))
 				}
 				ui.Text(numeral(a.Plays)).Style(style.FontSize(k.captionSize()), style.TextColor(k.tileText), style.FontFeatures("tnum"))

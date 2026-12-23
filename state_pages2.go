@@ -17,6 +17,56 @@ type statePages2 struct {
 	remoteCodeIn          *ui.Signal[string]
 	// remoteAddr is the phone's box of an address.
 	remoteAddr *ui.Signal[string]
+	// installID backs installAsk.
+	installID *ui.Signal[string]
+	// statsPick and recapPickSig back statsPicked and recapPicked.
+	statsPick, recapPickSig *ui.Signal[int]
+	// statsTable and tasteOpen are whether the stats' table of days and the
+	// taste's list are open.
+	statsTableSig, tasteOpenSig *ui.Signal[bool]
+}
+
+// statsTableOpen is whether the table of the days of the stats' chart is
+// open.
+func (s *shell) statsTableOpen() *ui.Signal[bool] {
+	if s.statsTableSig == nil {
+		s.statsTableSig = ui.NewSignal(false)
+	}
+	return s.statsTableSig
+}
+
+// tasteListOpen is whether the list of the taste map's genres is open.
+func (s *shell) tasteListOpen() *ui.Signal[bool] {
+	if s.tasteOpenSig == nil {
+		s.tasteOpenSig = ui.NewSignal(false)
+	}
+	return s.tasteOpenSig
+}
+
+// statsPicked is the pivot of the Stats page the user chose, by its place.
+func (s *shell) statsPicked() *ui.Signal[int] {
+	if s.statsPick == nil {
+		s.statsPick = ui.NewSignal(0)
+	}
+	return s.statsPick
+}
+
+// recapPicked is the year of the recap on the stats, by its place in
+// recapYears.
+func (s *shell) recapPicked() *ui.Signal[int] {
+	if s.recapPickSig == nil {
+		s.recapPickSig = ui.NewSignal(0)
+	}
+	return s.recapPickSig
+}
+
+// installAsk is the ID of the plugin whose install the Marketplace asks to
+// confirm, "" for none: pluginToInstall is its entry.
+func (s *shell) installAsk() *ui.Signal[string] {
+	if s.installID == nil {
+		s.installID = ui.NewSignal("")
+	}
+	return s.installID
 }
 
 // remoteSeekSig is the remote page's seek bar's value, in seconds.

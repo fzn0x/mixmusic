@@ -55,7 +55,7 @@ func ErrorWords(err error) string {
 
 // ownErrors are MixMusic's errors WordsOf has words for, besides the
 // worded ones.
-var ownErrors = []error{errListenBrainzToken, errPlainRemote, errPlainGNUFM, errSpotifyEpisode, errSpotifyShows, errNotCover, errNoLogs, errNoMemoryLog,
+var ownErrors = []error{errListenBrainzToken, errPlainRemote, errPlainGNUFM, errSpotifyEpisode, errSpotifyEpisodeWebSession, errSpotifyShows, errNotCover, errNoLogs, errNoMemoryLog,
 	errSignInToCollaborate, errNotSignedIn, ErrNoJSONApp}
 
 // WordsOf is err itself, not the errors it wraps, as the windows show it,
@@ -75,6 +75,8 @@ func WordsOf(err error) (string, bool) {
 		return locales.LibrefmSettingsPlainRemote(), true
 	case errSpotifyEpisode:
 		return locales.PodcastsSpotifyOnly(locales.PodcastsSettingsPlayback()), true
+	case errSpotifyEpisodeWebSession:
+		return locales.PodcastsSpotifyWebSession(locales.PodcastsSettingsAccounts()), true
 	case errSpotifyShows:
 		return locales.PodcastsSpotifySignIn(), true
 	case errNotCover:

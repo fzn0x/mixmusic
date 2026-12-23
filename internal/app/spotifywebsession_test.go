@@ -155,8 +155,8 @@ func TestWebSessionToldAcrossRuns(t *testing.T) {
 	a.goPlayer.Store(p)
 	episode := media.Track{ID: "sp:ep1", Source: media.SourceSpotify,
 		Episode: &media.Episode{Show: media.Ref{ID: "sp:sh1", Name: "Show"}}}
-	if _, err := (&Player{a: a}).Prepare(context.Background(), episode); err != errSpotifyEpisode {
-		t.Fatalf("Prepare of an episode = %v, want errSpotifyEpisode", err)
+	if _, err := (&Player{a: a}).Prepare(context.Background(), episode); err != errSpotifyEpisodeWebSession {
+		t.Fatalf("Prepare of an episode = %v, want errSpotifyEpisodeWebSession", err)
 	}
 	if got := told(); len(got) != 0 {
 		t.Fatalf("an episode told %q", got)
@@ -219,6 +219,59 @@ func TestWebSessionPlaysFromYouTube(t *testing.T) {
 	}
 	if !(&Catalog{a: a}).SpotifyEpisodesPlay() {
 		t.Error("signed out, Spotify's episodes say they can't play, rather than ask to sign in")
+	}
+}
+
+// TestWebSessionEpisodesNeedClientID has a web session's Spotify episodes
+// play with no choice of Settings › Playback, On Spotify Connect too, whose
+// Web API refuses the session's token (#1514): the player doesn't try one,
+// and the notice as one is played says a sign-in with a Client ID plays
+// them.
+func TestWebSessionEpisodesNeedClientID(t *testing.T) {
+	episode := media.Track{ID: "sp:ep1", Source: media.SourceSpotify,
+		Episode: &media.Episode{Show: media.Ref{ID: "sp:sh1", Name: "Show"}}}
+	for _, mode := range []settings.SpotifyPlayback{settings.SpotifyPlaybackHere, settings.SpotifyPlaybackConnect, settings.SpotifyPlaybackMatch} {
+		t.Run(string(mode), func(t *testing.T) {
+			a, accts, _, _ := webSessionApp(t, true, mode)
+			if _, err := accts.SpotifyPasteSPDC(context.Background(), "sp_dc=valid-spdc-token"); err != nil {
+				t.Fatal(err)
+			}
+			if (&Catalog{a: a}).SpotifyEpisodesPlay() {
+				t.Error("Spotify's episodes play, with a web session that can't stream")
+			}
+			if src, err := (&Player{a: a}).Prepare(context.Background(), episode); err != errSpotifyEpisodeWebSession {
+				t.Errorf("Prepare of an episode = (%+v, %v), want errSpotifyEpisodeWebSession", src, err)
+			}
+		})
+	}
+	if got, ok := WordsOf(errSpotifyEpisodeWebSession); !ok || got != locales.PodcastsSpotifyWebSession(locales.PodcastsSettingsAccounts()) {
+		t.Errorf("the notice says %q, %v", got, ok)
+	}
+}
+
+// TestPlayerSpotifyPlays is how the player plays Spotify tracks, which the
+// windows read for what reaches them (#1516): In MixMusic plays them from
+// YouTube Music signed out and with a web session that can't stream, and
+// the other choices stay.
+func TestPlayerSpotifyPlays(t *testing.T) {
+	clientID := SpotifyAccount{SignedIn: true, Streaming: true}
+	web := SpotifyAccount{SignedIn: true, WebSession: true}
+	for _, c := range []struct {
+		mode settings.SpotifyPlayback
+		sp   SpotifyAccount
+		want settings.SpotifyPlayback
+	}{
+		{settings.SpotifyPlaybackHere, clientID, settings.SpotifyPlaybackHere},
+		{settings.SpotifyPlaybackHere, web, settings.SpotifyPlaybackMatch},
+		{settings.SpotifyPlaybackHere, SpotifyAccount{}, settings.SpotifyPlaybackMatch},
+		{settings.SpotifyPlaybackHere, SpotifyAccount{SignedIn: true, WebSession: true, Streaming: true}, settings.SpotifyPlaybackHere},
+		{settings.SpotifyPlaybackConnect, web, settings.SpotifyPlaybackConnect},
+		{settings.SpotifyPlaybackConnect, SpotifyAccount{}, settings.SpotifyPlaybackConnect},
+		{settings.SpotifyPlaybackMatch, clientID, settings.SpotifyPlaybackMatch},
+	} {
+		if got := PlayerSpotifyPlays(c.mode, c.sp); got != c.want {
+			t.Errorf("PlayerSpotifyPlays(%s, %+v) = %s, want %s", c.mode, c.sp, got, c.want)
+		}
 	}
 }
 

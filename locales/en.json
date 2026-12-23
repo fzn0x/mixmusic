@@ -15723,6 +15723,10 @@
   "@podcastsSearchEpisodes": {
     "description": "Placeholder and label of the search box above the episodes of a show's page: it finds the show's episodes by every word typed, in their titles and descriptions."
   },
+  "podcastsSettingsAccounts": "Settings › Accounts",
+  "@podcastsSettingsAccounts": {
+    "description": "Link to Settings › Accounts inside podcastsSpotifyWebSession, on a Spotify podcast's page; plain text in the notice when an episode is played."
+  },
   "podcastsSettingsPlayback": "Settings › Playback",
   "podcastsSpotifyOnly": "Spotify's podcasts play only from Spotify: choose “In MixMusic, from Spotify” or “On Spotify Connect” in {link}.",
   "@podcastsSpotifyOnly": {
@@ -15737,6 +15741,16 @@
   "podcastsSpotifySignIn": "Sign in to Spotify in Settings › Accounts to open its podcasts.",
   "@podcastsSpotifySignIn": {
     "description": "Where a Spotify podcast's page should show, when the user isn't signed in to Spotify."
+  },
+  "podcastsSpotifyWebSession": "Spotify's podcasts play only from Spotify, which a Spotify web session (sp_dc) can't do: sign in with a Client ID in {link}.",
+  "@podcastsSpotifyWebSession": {
+    "description": "On a Spotify podcast's page, and in the notice when one of its episodes is played, while signed in to Spotify with a web session (sp_dc), which can't play Spotify's own audio in any way: a sign-in with a Client ID (Developer API) can. {link} is podcastsSettingsAccounts, a link to that tab of Settings on the page, plain text in the notice. Keep “sp_dc” and “Client ID” as in playbackSpotifyWebSessionHint.",
+    "placeholders": {
+      "link": {
+        "type": "String",
+        "example": "Settings › Accounts"
+      }
+    }
   },
   "podcastsUnfollowed": "{title}: no longer following",
   "@podcastsUnfollowed": {

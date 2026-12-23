@@ -184,8 +184,8 @@ func TestSpotifyPasteSPDCAndPlaybackFallback(t *testing.T) {
 			Show: media.Ref{ID: "sp:sh1", Name: "Show"},
 		},
 	})
-	if err != errSpotifyEpisode {
-		t.Errorf("Prepare for web-session episode = (%+v, %v), want errSpotifyEpisode from PrepareStream", src, err)
+	if err != errSpotifyEpisodeWebSession {
+		t.Errorf("Prepare for web-session episode = (%+v, %v), want errSpotifyEpisodeWebSession from PrepareStream", src, err)
 	}
 }
 

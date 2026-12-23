@@ -156,12 +156,22 @@ func (s *shell) podcastPage(c *ui.Context, id string) {
 			}
 		}
 		s.collectionHead(c, h)
-		if p.Source == media.SourceSpotify && !s.svc.Catalog.SpotifyEpisodesPlay() {
-			ui.RichText(c).FontSize(k.smallSize()).TextColor(k.muted).Margin(0, 0, 16).Children(func() {
-				inlineMessage(c, locales.PodcastsSpotifyOnly(mark(0, locales.PodcastsSettingsPlayback())), func(text string) {
-					s.linkOf(c, text, "/settings/playback")
+		if p.Source == media.SourceSpotify {
+			// A web session that can't stream plays them with no choice of
+			// Settings › Playback: a sign-in with a Client ID does (#1516).
+			words, path := "", ""
+			if sp := s.accounts().Spotify; sp.WebSession && !sp.Streaming {
+				words, path = locales.PodcastsSpotifyWebSession(mark(0, locales.PodcastsSettingsAccounts())), "/settings/accounts"
+			} else if !s.svc.Catalog.SpotifyEpisodesPlay() {
+				words, path = locales.PodcastsSpotifyOnly(mark(0, locales.PodcastsSettingsPlayback())), "/settings/playback"
+			}
+			if words != "" {
+				ui.RichText(c).FontSize(k.smallSize()).TextColor(k.muted).Margin(0, 0, 16).Children(func() {
+					inlineMessage(c, words, func(text string) {
+						s.linkOf(c, text, path)
+					})
 				})
-			})
+			}
 		}
 		s.podcastEpisodes(c, key, pages, media.Ref{ID: p.ID, Name: p.Title})
 		if pages.more != "" && (!s.viewOf(key).wantsAll() || pages.failed) {

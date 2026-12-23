@@ -18,6 +18,15 @@ import (
 // and macOS, whose webviews decrypt Spotify's audio.
 var spotifyPlaysHere = app.SpotifyPlaysHere()
 
+// spotifyPlays is how the player plays Spotify tracks, the choice that
+// applies with the sign-in (app.PlayerSpotifyPlays), not the one stored:
+// signed out, or with a web session that can't stream, In MixMusic plays
+// them from YouTube Music, in MixMusic's engine. It changes with the
+// settings and the sign-in alone (#1516).
+func (s *shell) spotifyPlays() settings.SpotifyPlayback {
+	return app.PlayerSpotifyPlays(s.set.SpotifyPlays(), s.accounts().Spotify)
+}
+
 func init() { addSettings("playback", 10, (*shell).spotifyTrackSettings) }
 
 // spotifyTrackSettings choose how Spotify tracks play, and where, while

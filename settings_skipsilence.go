@@ -17,7 +17,7 @@ func init() { addSettings(speedRows, 50, (*shell).skipSilenceRow) }
 // plays them, as Even loudness says.
 func (s *shell) skipSilenceRow(c *ui.Context) {
 	desc := locales.SkipSilenceDesc()
-	if mode := s.set.SpotifyPlays(); mode == settings.SpotifyPlaybackConnect || mode == settings.SpotifyPlaybackHere && spotifyPlaysHere {
+	if mode := s.spotifyPlays(); mode == settings.SpotifyPlaybackConnect || mode == settings.SpotifyPlaybackHere && spotifyPlaysHere {
 		desc = locales.SkipSilenceDescSpotify()
 	}
 	s.row(c, locales.SkipSilenceTitle(), desc, func() {

@@ -93,7 +93,7 @@ func (s *shell) pitchLocked() string {
 	switch {
 	case src != nil && src.Mode != player.ModeStream:
 		return locales.MoodLockedSpotify()
-	case src == nil && playing && cur.Track.Source == media.SourceSpotify && s.set.SpotifyPlays() != settings.SpotifyPlaybackMatch:
+	case src == nil && playing && cur.Track.Source == media.SourceSpotify && s.spotifyPlays() != settings.SpotifyPlaybackMatch:
 		return locales.MoodLockedSpotify()
 	case playing && cur.Track.IsEpisode():
 		return locales.MoodLockedEpisode()

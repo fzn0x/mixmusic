@@ -164,10 +164,12 @@ func TestRefreshOneToast(t *testing.T) {
 	if !s.shownKeys()["album:al-x"] || !s.shownKeys()[lyricsKey] {
 		t.Fatalf("the page and the panel show %v", s.shownKeys())
 	}
+	release := holdLoads(t)
 	pressRefresh(t, tt)
 	if !s.refreshingKey(lyricsKey) {
 		t.Fatal("the panel's lyrics don't refresh with the page")
 	}
+	release()
 	waitRefreshed(t, s, tt)
 	if got := refreshToasts(tt); len(got) != 1 {
 		t.Errorf("two asks that failed showed the toasts %q", got)

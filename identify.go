@@ -33,15 +33,13 @@ import (
 	"github.com/fzn0x/mixmusic/locales"
 )
 
-// identifyView is song recognition's in the window: whether its sheet is
-// open, the file chosen for a take, the card of a song named and whether
-// it shows, and the Library's tab: its search and whether Clear asks.
+// identifyView is song recognition's in the window: the file chosen for a
+// take, and the song whose card shows.
 type identifyView struct {
 	file string
 	// card is the song the card shows, which shows over the window, apart
 	// from the sheet, while identifyCard holds its ID.
-	card     app.Identified
-	clearing bool
+	card app.Identified
 }
 
 // identifyCommands are song recognition's command.

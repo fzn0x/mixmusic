@@ -144,6 +144,82 @@ func TestPhoneTabs(t *testing.T) {
 	}
 }
 
+// TestPhoneTabsChangeAlike goes from each tab of the phone's bar to each
+// other, from its first page and from one opened there, and to Home from
+// the pages of other tabs that Home opens: halfway, the page coming is in
+// its place, as wide as the window, and still fading in, where Home's slid
+// over the others (#1241). A page opened from Home slides in.
+func TestPhoneTabsChangeAlike(t *testing.T) {
+	s := newTestShell(t)
+	tt := testerOf(t, s, 390, 844)
+	show(s, tt, "/")
+	heads := make([]string, len(phoneTabs))
+	for i, tab := range phoneTabs {
+		heads[i] = tab.label()
+	}
+	at := func(i int) (ui.Rect, bool) {
+		for _, a := range tt.AccessAll() {
+			// The page itself, which its heading names, as wide as the
+			// window, not a part of it of the same name.
+			if a.Role == ui.RoleGroup && a.Name == heads[i] && a.Bounds.W == 390 {
+				return a.Bounds, true
+			}
+		}
+		return ui.Rect{}, false
+	}
+	const half = 60 * time.Millisecond
+	change := func(from, to int, opened string) {
+		t.Helper()
+		s.toTab(phoneTabs[from].path)
+		if opened != "" {
+			s.navigate(opened)
+		}
+		drain(s)
+		settle(tt)
+		s.toTab(phoneTabs[to].path)
+		tt.Frame()
+		tt.Advance(half)
+		mid, ok := at(to)
+		if !ok {
+			t.Errorf("%s to %s, %q opened: halfway, the page isn't in its place", heads[from], heads[to], opened)
+		}
+		fading := tt.Image()
+		settle(tt)
+		if end, _ := at(to); mid.X != end.X {
+			t.Errorf("%s to %s, %q opened: halfway, the page is at %v, not at %v", heads[from], heads[to], opened, mid.X, end.X)
+		}
+		if slices.Equal(fading.Pix, tt.Image().Pix) {
+			t.Errorf("%s to %s, %q opened: the page doesn't fade in", heads[from], heads[to], opened)
+		}
+		if s.router.CanGoBack() {
+			t.Errorf("%s to %s, %q opened: there is a way back", heads[from], heads[to], opened)
+		}
+	}
+	for from := range phoneTabs {
+		for to := range phoneTabs {
+			if from != to {
+				change(from, to, "")
+				change(from, to, "/album/al-x")
+			}
+		}
+	}
+	for _, opened := range []string{"/library/liked", "/settings/accounts", "/library"} {
+		change(0, 0, opened)
+	}
+	pullAlbum(s, 3)
+	s.toTab("/")
+	drain(s)
+	settle(tt)
+	s.navigate("/album/al-x")
+	tt.Frame()
+	tt.Advance(half)
+	mid, _ := tt.Find("Lantern 1")
+	settle(tt)
+	if end, ok := tt.Find("Lantern 1"); !ok || mid.X <= end.X {
+		t.Errorf("an album opened from Home doesn't slide in: its first track is at %v halfway, then at %v", mid.X, end.X)
+	}
+}
+
 // TestPhoneMorePages lists in More the rail's pages the phone's bar has no
 // room for, with the podcasts, and no Explore while YouTube Music is off,
 // as the rail does.

@@ -308,6 +308,11 @@ func (s *shell) setHeadTitle(title string) {
 
 // page builds the page of a route.
 func (s *shell) page(r *ui.Route) {
+	if s.phone.on && isTabPage(r.Path()) {
+		// No tab is deeper than another: the router slid Home's page, whose
+		// path the others' go on from, and faded the rest (#1241).
+		r.Transition(ui.PageFade)
+	}
 	s.inPage(s.newPage(r.Path()), func() { s.pageOf(r) })
 }
 

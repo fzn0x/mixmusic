@@ -160,7 +160,7 @@ func (s *shell) loadedVersions(versions []media.Album, load bool) ([]media.Album
 			l = s.albumLoad(a.ID)
 		} else if l != nil {
 			// What shows them follows their pages, which it didn't ask for.
-			l.ver.Get()
+			l.follow()
 		}
 		switch {
 		case l == nil || !l.done:

@@ -97,7 +97,7 @@ func (s *shell) missingFontToast() {
 	}
 	distro := fontcover.DistroOf(osRelease())
 	for _, g := range groups {
-		s.keyedToasts = append(s.keyedToasts, ui.Toast{
+		s.tellKeyed(ui.Toast{
 			ID:       "missing-font-" + count(int(g)),
 			Title:    missingFontMessage(g, distro),
 			Timeout:  20 * time.Second,

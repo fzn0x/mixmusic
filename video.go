@@ -1140,10 +1140,11 @@ func (s *shell) wantVideo(src *app.VideoSource, want func() videoWant) {
 		v.built, v.want, v.pictured = true, want(), src
 		s.followVideo()
 	}, nil)
+	c := ui.Current()
 	ui.OnCleanup(func() {
 		v.built = false
 		// A picture made again follows at once; the next one asks the page
 		// before it stops.
-		ui.Current().Post(s.followVideo)
+		c.Post(s.followVideo)
 	})
 }

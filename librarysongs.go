@@ -97,11 +97,11 @@ func (s *shell) saveSong(t media.Track, on bool) {
 			switch {
 			case err != nil:
 				s.listSong(t, !on)
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			case on:
-				s.notes = append(s.notes, notice(locales.LibrarySongAdded(t.Title)))
+				s.tell(notice(locales.LibrarySongAdded(t.Title)))
 			default:
-				s.notes = append(s.notes, notice(locales.LibrarySongRemoved(t.Title)))
+				s.tell(notice(locales.LibrarySongRemoved(t.Title)))
 			}
 		})
 	}()

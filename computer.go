@@ -365,7 +365,7 @@ func (s *shell) openMusicFiles() {
 	go func() {
 		paths, err := s.svc.LocalFiles.ChooseFiles(s.win)
 		if err != nil {
-			s.update(func() { s.notes = append(s.notes, noticeOf(err)) })
+			s.update(func() { s.tell(noticeOf(err)) })
 			return
 		}
 		s.playFiles(paths)

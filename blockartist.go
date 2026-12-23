@@ -111,7 +111,7 @@ func (s *shell) setArtistBlocked(a media.Artist, on bool) {
 	}
 	unfollowed, err := s.svc.Collection.SetArtistBlocked(a, on)
 	if err != nil {
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 		return
 	}
 	s.p.BlocksChanged()
@@ -121,15 +121,15 @@ func (s *shell) setArtistBlocked(a media.Artist, on bool) {
 	if !on {
 		return
 	}
-	s.actionToasts = append(s.actionToasts, actionToast{locales.BlockedToast(a.Name), locales.PlayerUndo(), func() {
+	s.tellAction(actionToast{locales.BlockedToast(a.Name), locales.PlayerUndo(), func() {
 		if _, err := s.svc.Collection.SetArtistBlocked(a, false); err != nil {
-			s.notes = append(s.notes, noticeOf(err))
+			s.tell(noticeOf(err))
 			return
 		}
 		s.p.BlocksChanged()
 		if unfollowed {
 			if err := s.svc.Collection.SetArtistFollowed(a, true); err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			} else {
 				s.releasesFollowed(a, true)
 			}

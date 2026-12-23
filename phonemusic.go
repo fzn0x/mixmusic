@@ -82,7 +82,7 @@ func (s *shell) addPhoneSongs() {
 		paths, err := s.svc.LocalFiles.ChooseFiles(s.win)
 		if err != nil || len(paths) == 0 {
 			if err != nil {
-				s.update(func() { s.notes = append(s.notes, noticeOf(err)) })
+				s.update(func() { s.tell(noticeOf(err)) })
 			}
 			return
 		}

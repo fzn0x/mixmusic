@@ -460,7 +460,7 @@ func (s *shell) playlistBody(id string) {
 						if err := s.svc.Collection.RemoveFromYouTubePlaylist(ctx, p.ID, t); err != nil {
 							return err
 						}
-						s.update(func() { s.notes = append(s.notes, notice(locales.CollectionRemovedFrom(t.Title, p.Title))) })
+						s.update(func() { s.tell(notice(locales.CollectionRemovedFrom(t.Title, p.Title))) })
 						return nil
 					})
 				})

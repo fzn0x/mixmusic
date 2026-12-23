@@ -145,7 +145,7 @@ func (s *shell) chooseFontFile(name *string) {
 		}
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, player.Notice{Message: locales.AppearanceTypefaceFileFailed(errorText(err)), Error: true})
+				s.tell(player.Notice{Message: locales.AppearanceTypefaceFileFailed(errorText(err)), Error: true})
 				return
 			}
 			*name = f.Family

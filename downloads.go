@@ -707,7 +707,7 @@ func (s *shell) downloadsFolderLine(st downloads.Status) {
 func (s *shell) openDownloads() {
 	go func() {
 		if err := s.svc.Downloads.OpenFolder(); err != nil {
-			s.update(func() { s.notes = append(s.notes, noticeOf(err)) })
+			s.update(func() { s.tell(noticeOf(err)) })
 		}
 	}()
 }
@@ -1006,6 +1006,6 @@ func (s *shell) followNetwork(online bool) {
 	if online || s.svc.Downloads.Snapshot().Status().Tracks == 0 {
 		return
 	}
-	s.actionToasts = append(s.actionToasts, actionToast{locales.DownloadsOffline(), locales.DownloadsOfflineAction(),
+	s.tellAction(actionToast{locales.DownloadsOffline(), locales.DownloadsOfflineAction(),
 		func() { s.navigate("/library/downloads") }})
 }

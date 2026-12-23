@@ -263,7 +263,7 @@ func (s *shell) lyricsSourceMenu(m *ui.Menu, t media.Track, ly *lyrics.Lyrics) {
 func (s *shell) pickLyrics(t media.Track, pick app.LyricsPick, found *lyrics.Lyrics) {
 	go func() {
 		if err := s.svc.Catalog.PickLyrics(t, pick, found); err != nil {
-			s.update(func() { s.notes = append(s.notes, noticeOf(err)) })
+			s.update(func() { s.tell(noticeOf(err)) })
 		}
 	}()
 }
@@ -465,7 +465,7 @@ func (s *shell) lyricsSearchFilterPills(v *lyricsSearch) {
 		active := func() bool { return filter.Get() == value }
 		b := s.buttonBase().Key("lyrics-filter-"+key).Style(style.Height(28), style.Padding(0, 12, 0, 12), style.Radius(k.round(28)), style.Cursor(style.CursorPointer),
 			style.Background(k.surface2), style.TextColor(k.text), s.hover(style.Background(k.hover)),
-			style.When(active, style.Background(k.accent), style.TextColor(k.accentText), s.hover(style.Background(k.accent)))).Label(label)
+			style.When(active, style.Background(k.accent), style.TextColor(k.accentText)), s.hoverWhile(active, style.Background(k.accent))).Label(label)
 		b.Children(func() {
 			ui.Text(label).Style(style.FontSize(k.smallSize()), style.SingleLine(true))
 		})

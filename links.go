@@ -69,7 +69,7 @@ func (s *shell) linkFailed(l media.Link, err error) {
 	if errors.Is(err, spotify.ErrNotSignedIn) {
 		if plugins := s.importsOf().PlaylistPlugins(); l.Kind == media.LinkPlaylist && len(plugins) > 0 {
 			q := app.PlaylistQueryOf(media.Playlist{ID: l.ID, Source: l.Source, URL: l.URL()})
-			s.actionToasts = append(s.actionToasts, actionToast{locales.TopbarLinkSpotifyCopy(strings.Join(plugins, ", ")),
+			s.tellAction(actionToast{locales.TopbarLinkSpotifyCopy(strings.Join(plugins, ", ")),
 				locales.PlaylistCopyAction(), func() { s.copyPlaylist(q) }})
 			return
 		}

@@ -768,7 +768,7 @@ func (s *shell) savedPodcasts(key, title string, saved *loaded[[]media.Podcast])
 // plays again too.
 func (s *shell) unlisten(t media.Track) {
 	s.svc.Collection.SetListeningHidden(t.ID, true)
-	s.actionToasts = append(s.actionToasts, actionToast{locales.PodcastsRemovedFromKeepListening(t.Title), locales.PlayerUndo(), func() {
+	s.tellAction(actionToast{locales.PodcastsRemovedFromKeepListening(t.Title), locales.PlayerUndo(), func() {
 		s.svc.Collection.SetListeningHidden(t.ID, false)
 	}})
 }

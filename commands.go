@@ -55,7 +55,7 @@ func (s *shell) commands() []command {
 			if playing {
 				s.startRadio(cur.Track)
 			} else {
-				s.notes = append(s.notes, notice(locales.CmdPlayFirst()))
+				s.tell(notice(locales.CmdPlayFirst()))
 			}
 		}},
 		{"player.openFiles", locales.CmdPlayerOpenFiles(), "Mod+O", locales.CmdGroupPlayback(), s.openMusicFiles},
@@ -94,7 +94,7 @@ func (s *shell) commands() []command {
 		{"addons.reload", locales.CmdAddonsReload(), "", locales.CmdGroupAddons(), func() {
 			s.plugins.Retry()
 			s.svc.Addons.Reload()
-			s.notes = append(s.notes, notice(locales.CmdAddonsReloaded()))
+			s.tell(notice(locales.CmdAddonsReloaded()))
 		}},
 		{"settings.openFile", locales.CmdSettingsOpenFile(), "", locales.CmdGroupSettings(), s.openSettingsFile},
 		{"library.importPlaylist", locales.PlaylistImportCommand(), "", locales.RailLibrary(), s.openImport},
@@ -189,7 +189,7 @@ func (s *shell) changeSpeed(v float64) {
 	default:
 		msg = locales.CmdSpeedAtWhy(kind, speedLabel(*speed), why)
 	}
-	s.notes = append(s.notes, notice(msg))
+	s.tell(notice(msg))
 }
 
 // shortcutOf is a command's shortcut: the user's, or its own, unless

@@ -23,7 +23,7 @@ func (s *shell) highlightButton() {
 // that it has none.
 func (s *shell) jumpToHighlight() {
 	if s.st.Highlight <= 0 {
-		s.notes = append(s.notes, notice(locales.PlayerNoHighlight()))
+		s.tell(notice(locales.PlayerNoHighlight()))
 		return
 	}
 	s.p.JumpToHighlight()

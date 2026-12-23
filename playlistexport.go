@@ -100,10 +100,10 @@ func (s *shell) exportLists(name string, lists []app.ExportList) {
 		}
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
-			s.actionToasts = append(s.actionToasts, actionToast{locales.ExportedTo(name, path), locales.ExportShow(),
+			s.tellAction(actionToast{locales.ExportedTo(name, path), locales.ExportShow(),
 				func() { showInFolder(path) }})
 		})
 	}()
@@ -120,10 +120,10 @@ func (s *shell) exportListsAs(name string, lists []app.ExportList, ext string) {
 		}
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
-			s.notes = append(s.notes, notice(locales.ExportedTo(name, file)))
+			s.tell(notice(locales.ExportedTo(name, file)))
 		})
 	}()
 }

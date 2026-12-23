@@ -18,22 +18,18 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/localfiles"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
 // ownFileView is the dialog of the file chosen for a track: the track it
-// opened of; the search of the files to choose, and what it found of the
-// index's version; and while a choice is under way, and why the last
-// failed.
+// opened of; the search of the files to choose; and while a choice is
+// under way, and why the last failed.
 type ownFileView struct {
-	open    bool
 	track   media.Track
-	query   string
-	shownQ  string
-	version uint64
-	found   []media.Track
-	busy    bool
-	problem string
+	query   *ui.Signal[string]
+	busy    *ui.Signal[bool]
+	problem *ui.Signal[string]
 }
 
 // ownFileChoices is how many files the dialog offers at once.
@@ -53,105 +49,94 @@ func (s *shell) ownFileItems(m *ui.Menu, t media.Track) {
 	if !canOwnFile(t) || s.mini.win != nil {
 		return
 	}
-	// TODO(mygo 1.0): this handler changes s.ownFile, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 	m.Item(locales.OwnFileMenu()).OnClick(func() {
-		s.ownFile = ownFileView{open: true, track: t}
+		s.ownFileSubject().Set(&ownFileView{track: t, query: ui.NewSignal(""), busy: ui.NewSignal(false), problem: ui.NewSignal("")})
 	})
 	switch s.svc.LocalFiles.OwnFile(t.ID).Status {
 	case localfiles.OwnReady:
 		m.Item(locales.OwnFileUseStream()).OnClick(func() {
-			s.ownFileStream(t.ID)
+			s.ownFileStream(nil, t.ID)
 		})
 	case localfiles.OwnChanged, localfiles.OwnGone:
 		m.Item(locales.OwnFileUseStreamGone()).OnClick(func() {
-			s.ownFileStream(t.ID)
+			s.ownFileStream(nil, t.ID)
 		})
 	}
 }
 
 // ownFileStream takes the file chosen for the track of id back, beside the
-// main thread, as the index keeps the choices in the data folder.
-func (s *shell) ownFileStream(id string) {
-	s.ownFileChange(func() error { return s.svc.LocalFiles.UseStreamAgain(id) })
+// main thread, as the index keeps the choices in the data folder. v is the
+// dialog that asked, nil for a menu.
+func (s *shell) ownFileStream(v *ownFileView, id string) {
+	s.ownFileChange(v, func() error { return s.svc.LocalFiles.UseStreamAgain(id) })
 }
 
 // ownFileChange changes the choice with change, beside the main thread,
-// then closes the dialog, or says in it why the change failed.
-func (s *shell) ownFileChange(change func() error) {
-	v := &s.ownFile
-	v.busy, v.problem = true, ""
+// then closes the dialog of v, or says in it why the change failed.
+func (s *shell) ownFileChange(v *ownFileView, change func() error) {
+	if v != nil {
+		v.busy.Set(true)
+		v.problem.Set("")
+	}
 	go func() {
 		err := change()
 		s.update(func() {
-			v := &s.ownFile
-			v.busy = false
+			if v != nil {
+				v.busy.Set(false)
+			}
 			if err != nil {
-				v.problem = sentenceOf(errorText(err))
+				if v != nil {
+					v.problem.Set(sentenceOf(errorText(err)))
+				}
 				s.tell(noticeOf(err))
 				return
 			}
-			v.open = false
-			v.query, v.found = "", nil
+			if v != nil && showing(s.ownFileSubject(), v) {
+				s.ownFileSubject().Set(nil)
+			}
 		})
 	}()
 }
 
-// ownFileFound returns the files of this computer the search of the dialog
-// finds: searched again only once the search or the library changed, not
-// in each frame.
-func (s *shell) ownFileFound(v *ownFileView) []media.Track {
-	ver := s.svc.LocalFiles.Version()
-	q := strings.TrimSpace(v.query)
-	if v.found != nil && v.shownQ == q && v.version == ver {
-		return v.found
-	}
-	v.shownQ, v.version, v.found = q, ver, []media.Track{}
+// ownFileFound returns the files of this computer that q finds.
+func (s *shell) ownFileFound(q string) []media.Track {
 	if q == "" {
-		return v.found
+		return nil
 	}
-	v.found = append(v.found, s.svc.LocalFiles.Search(q, ownFileChoices).Tracks...)
-	if len(v.found) > ownFileChoices {
-		v.found = v.found[:ownFileChoices]
-	}
-	return v.found
+	found := s.svc.LocalFiles.Search(q, ownFileChoices).Tracks
+	return found[:min(len(found), ownFileChoices)]
 }
 
 // ownFileDialog is the dialog of Play my own file…: the file chosen now,
 // with Use the stream again, and a search of the music on this computer.
 func (s *shell) ownFileDialog() {
-	v := &s.ownFile
-	if !v.open {
-		return
-	}
-	k := &s.lk
-	t := v.track
-	s.dialog(&v.open, dialogOptions{key: "own-file", title: locales.OwnFileTitle(t.Title), width: 600}, func() {
-		ui.Text(deviceWords(locales.OwnFileAbout, locales.OwnFileAboutDevice)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
-		if o := s.svc.LocalFiles.OwnFile(t.ID); o.Status != localfiles.OwnNone {
-			s.ownFileChosen(o.Path, o.Status)
-		}
-		// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep v.query in a *ui.Signal and pass it
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		keyboard(ui.TextInput(&v.query).Key("own-file-find"), fieldFind).Label(deviceWords(locales.CopiesFindLabel, locales.CopiesFindLabelDevice)).
-			Placeholder(k.sentence(deviceWords(locales.CopiesFindPlaceholder, locales.CopiesFindPlaceholderDevice))).Style(style.Width(400)).Margin(8, 0, 0)
-		found := s.ownFileFound(v)
-		ui.Column().Style(style.Gap(4)).Children(func() {
-			for i, f := range found {
-				s.ownFileChoice(i, f)
-			}
-		})
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if len(found) == 0 && strings.TrimSpace(v.query) != "" {
-			ui.Text(deviceWords(locales.OwnFileNoMatch, locales.OwnFileNoMatchDevice)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
-		}
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if v.problem != "" {
-			ui.Text(v.problem).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
-		}
-	}, func() {
-		// TODO(mygo 1.0): this handler changes v.open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		s.dialogButton("own-file-close", locales.CopiesClose(), true).AutoFocus().OnClick(func() {
-			v.open = false
+	dialogOf(s.ownFileSubject(), func(v *ownFileView, open *ui.Signal[bool]) {
+		k := &s.lk
+		t := v.track
+		query := func() string { return strings.TrimSpace(v.query.Get()) }
+		found := ui.NewMemoFunc(func() []media.Track {
+			s.localVer.Get()
+			return s.ownFileFound(query())
+		}, nil)
+		s.dialog(open, dialogOptions{key: "own-file", title: locales.OwnFileTitle(t.Title), width: 600}, func() {
+			ui.Text(deviceWords(locales.OwnFileAbout, locales.OwnFileAboutDevice)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+			ui.Dynamic(func() {
+				s.localVer.Get()
+				if o := s.svc.LocalFiles.OwnFile(t.ID); o.Status != localfiles.OwnNone {
+					s.ownFileChosen(v, o.Path, o.Status)
+				}
+			})
+			keyboard(ui.TextInput(v.query), fieldFind).Placeholder(k.sentence(deviceWords(locales.CopiesFindPlaceholder, locales.CopiesFindPlaceholderDevice))).
+				Key("own-file-find").Label(deviceWords(locales.CopiesFindLabel, locales.CopiesFindLabelDevice)).Style(style.Width(400), style.Margin(8, 0, 0))
+			ui.Column().Style(style.Gap(4)).Children(func() {
+				forEach(found.Get, func(i int, f media.Track) { s.ownFileChoice(v, i, f) })
+			})
+			ui.Show(func() bool { return len(found.Get()) == 0 && query() != "" }, func() {
+				ui.Text(deviceWords(locales.OwnFileNoMatch, locales.OwnFileNoMatchDevice)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+			})
+			s.problemLine(v.problem)
+		}, func() {
+			s.dialogButton("own-file-close", locales.CopiesClose(), true).AutoFocus().OnClick(func() { s.closeDialog(open) })
 		})
 	})
 }
@@ -159,9 +144,8 @@ func (s *shell) ownFileDialog() {
 // ownFileChosen is the file chosen now, where it is, with Use the stream
 // again, and in the danger colour why it doesn't play, when it changed or
 // is gone.
-func (s *shell) ownFileChosen(path string, status localfiles.OwnStatus) {
+func (s *shell) ownFileChosen(v *ownFileView, path string, status localfiles.OwnStatus) {
 	k := &s.lk
-	v := &s.ownFile
 	ui.Row().Key("own-file-chosen").Style(style.Gap(12), style.Padding(8, 12), style.Radius(k.radiusSm), style.Background(k.surface2), style.Align(style.Center), style.Margin(8, 0)).Children(func() {
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
 			ui.Text(locales.TrackInfoOwnFile()).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted))
@@ -170,30 +154,20 @@ func (s *shell) ownFileChosen(path string, status localfiles.OwnStatus) {
 				ui.Text(locales.OwnFileUseStreamGone()).Style(style.FontSize(k.captionSize()), style.TextColor(k.danger))
 			}
 		})
-		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		if s.button("own-file-stream", locales.OwnFileUseStream(), false).Disabled(v.busy).Clicked() && !v.busy {
-			s.ownFileStream(v.track.ID)
-		}
+		s.button("own-file-stream", locales.OwnFileUseStream(), false).Disabled(v.busy).OnClick(func() { s.ownFileStream(v, v.track.ID) })
 	})
 }
 
-// ownFileChoice is a file the search found: its tags, its length, which
-// warns when it differs from the song's, and a click chooses it.
-func (s *shell) ownFileChoice(i int, f media.Track) {
+// ownFileChoice is a file the search of the dialog of v found: its tags,
+// its length, which warns when it differs from the song's, and a click
+// chooses it.
+func (s *shell) ownFileChoice(v *ownFileView, i int, f media.Track) {
 	k := &s.lk
-	v := &s.ownFile
-	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-	b := s.buttonBase().Style(style.Radius(k.radiusSm), style.Padding(8, 12), style.Justify(style.Start), style.Cursor(style.CursorPointer)).Label(locales.OwnFileChoiceLabel(f.Title, names(f.Artists))).Disabled(v.busy)
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	if b.Hovered() {
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		b.Background(k.surface2)
-	}
-	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-	if b.Clicked() && !v.busy {
-		id, file := v.track.ID, f.ID
-		s.ownFileChange(func() error { return s.svc.LocalFiles.ChooseOwnFile(id, file) })
-	}
+	b := s.buttonBase().Key("own-file-choice-"+count(i)).Style(style.Radius(k.radiusSm), style.Padding(8, 12), style.Justify(style.Start), style.Cursor(style.CursorPointer), s.hover(style.Background(k.surface2))).
+		Label(locales.OwnFileChoiceLabel(f.Title, names(f.Artists))).Disabled(v.busy)
+	b.OnClick(func() {
+		s.ownFileChange(v, func() error { return s.svc.LocalFiles.ChooseOwnFile(v.track.ID, f.ID) })
+	})
 	b.Children(func() {
 		ui.Row().Style(style.Gap(12), style.Align(style.Center)).Children(func() {
 			s.cover("own-file-art-"+count(i), f.Artwork, 40, false)
@@ -204,22 +178,20 @@ func (s *shell) ownFileChoice(i int, f media.Track) {
 					line += " · " + f.Album.Name
 				}
 				ui.Text(line).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxLines(1))
-				s.ownFileLength(f)
+				s.ownFileLength(v.track, f)
 			})
 		})
 	})
 }
 
-// ownFileLength is the length of a file, in the danger colour with the
-// song's when they differ by more than 2 s or 1%.
-func (s *shell) ownFileLength(f media.Track) {
+// ownFileLength is the length of a file, in the danger colour with that of
+// song when they differ by more than 2 s or 1%.
+func (s *shell) ownFileLength(song, f media.Track) {
 	k := &s.lk
 	if f.DurationMs <= 0 {
 		return
 	}
 	length := clockLength(ms(f.DurationMs))
-	song := s.ownFile.track
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if localfiles.LengthDiffers(song.DurationMs, f.DurationMs) {
 		ui.Text(locales.OwnFileLengthDiffers(length, clockLength(ms(song.DurationMs)))).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.MaxLines(1))
 		return
@@ -234,10 +206,6 @@ func (s *shell) ownFileLength(f media.Track) {
 // track isn't downloaded, but only when exactly one file is that song.
 func (s *shell) ownFilesRow() {
 	s.row(locales.OwnFilesTitle(), deviceWords(locales.OwnFilesDesc, locales.OwnFilesDescDevice), func() {
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.switchOf(&s.set.OwnFiles).Label(locales.OwnFilesTitle()).Changed() {
-			s.save()
-		}
+		s.toggle(func(p *settings.Settings) *bool { return &p.OwnFiles }, locales.OwnFilesTitle()).Key("own-files")
 	}, "own file local music stream fails offline stand in")
 }

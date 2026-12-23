@@ -163,10 +163,12 @@ func TestLyricsRomanizedArabic(t *testing.T) {
 		t.Errorf("before Unison's: %q", got)
 	}
 	waiting.done, waiting.value = true, translated{lyrics.Translation{Lines: []lyrics.TranslatedLine{{Text: "My darling", Romanized: "habibi"}}}, true}
+	waiting.changed() // as its answer does
 	if got := texts(); !slices.Contains(got, "habibi") || slices.Contains(got, "hbibi") || slices.Contains(got, "My darling") {
 		t.Errorf("with Unison's: %q", got)
 	}
 	waiting.err, waiting.value = lyrics.ErrRateLimited, translated{}
+	waiting.changed()
 	if got := texts(); !slices.Contains(got, "hbibi") || slices.Contains(got, "Romanization isn't available right now.") {
 		t.Errorf("Unison failed: %q", got)
 	}

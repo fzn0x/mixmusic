@@ -474,7 +474,10 @@ func (v *commentsView) commentRows() []commentRow {
 			rows = append(rows, commentRow{kind: rowRepliesFoot, thread: th})
 		}
 	}
-	return append(rows, commentRow{kind: rowListFoot})
+	if v.asking || v.failed != nil {
+		rows = append(rows, commentRow{kind: rowListFoot})
+	}
+	return rows
 }
 
 // commentsList is the list of the comments read, of t, which asks for
@@ -508,23 +511,14 @@ func (s *shell) commentsList(where string, t media.Track) {
 // why one failed, with Try again.
 func (s *shell) commentsFoot() {
 	v := &s.commentsView
-	ui.DynamicOn(func() int {
+	ui.DynamicOn(func() bool {
 		s.commentsVer().Get()
-		switch {
-		case v.asking:
-			return 1
-		case v.failed != nil:
-			return 2
-		}
-		return 0
-	}, func(kind int) {
-		switch kind {
-		case 1:
-			ui.Column().Style(style.Align(style.Center)).Children(func() { s.loading() })
-		case 2:
+		return v.failed != nil
+	}, func(failed bool) {
+		if failed {
 			s.commentsProblem(v.failed, func() { s.askComments(v.video, v.next) })
-		default:
-			ui.Box().Style(style.Height(1))
+		} else {
+			ui.Column().Style(style.Align(style.Center)).Children(func() { s.loading() })
 		}
 	})
 }

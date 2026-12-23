@@ -15,9 +15,10 @@ import (
 
 // hideSuggestionItem is the menu item that hides t from suggestions.
 func (s *shell) hideSuggestionItem(m *ui.Menu, t media.Track) {
-	// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
-	if !m.Item(locales.PanelHideSuggestion()).Chosen() || !s.svc.Collection.HideSuggestion(t) {
-		return
-	}
-	s.tell(player.Notice{Message: locales.PanelSuggestionHidden(t.Title), Undo: func() { s.svc.Collection.ShowSuggestion(t) }})
+	m.Item(locales.PanelHideSuggestion()).OnClick(func() {
+		if !s.svc.Collection.HideSuggestion(t) {
+			return
+		}
+		s.tell(player.Notice{Message: locales.PanelSuggestionHidden(t.Title), Undo: func() { s.svc.Collection.ShowSuggestion(t) }})
+	})
 }

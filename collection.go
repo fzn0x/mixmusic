@@ -66,8 +66,7 @@ func (s *shell) collectionHead(h headProps) {
 	if s.paneWidth() < 720 {
 		size = float32(math.Round(float64(k.cover * 128 / 172)))
 	}
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	head := ui.Row().Style(style.Gap(24), style.Align(style.End)).Margin(0, 0, 32)
+	head := ui.Row().Style(style.Gap(24), style.Align(style.End)).Style(style.Margin(0, 0, 32))
 	if h.title != "" {
 		s.headed(head, barHead{title: h.title, art: h.art, round: h.round, play: h.play, shuffle: h.shuffle,
 			download: h.download, menu: h.menu})
@@ -769,8 +768,7 @@ func (s *shell) artistPage(id string) {
 		s.collectionHead(h)
 		section("songs", func() {
 			s.topSongsTitle(a)
-			// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-			ui.Column().Margin(0, 0, 48).Children(func() {
+			ui.Column().Style(style.Margin(0, 0, 48)).Children(func() {
 				s.trackList("top", a.TopTracks, trackListOptions{art: true, album: true, plays: anyPlays(a.TopTracks), empty: locales.CollectionNoArtistSongs()})
 			})
 		})

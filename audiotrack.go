@@ -29,19 +29,18 @@ func init() { addSettings(soundRows, 51, (*shell).audioLanguageRow) }
 func (s *shell) audioLanguageRow() {
 	title := locales.AudioLanguageTitle()
 	codes, labels := audioLanguages()
-	chosen := labels[0]
+	name := labels[0]
 	if i := slices.Index(codes, s.set.AudioLanguage); i > 0 {
-		chosen = labels[i]
+		name = labels[i]
 	}
 	s.row(title, locales.AudioLanguageDescription(), func() {
-		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.selectOf(&chosen, labels).Style(style.Width(260)).Label(title).Changed() {
-			if i := slices.Index(labels, chosen); i >= 0 {
+		chosen := ui.NewSignal(name)
+		s.selectOf(chosen, labels).Style(style.Width(260)).Label(title).OnChange(func() {
+			if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 				s.set.AudioLanguage = codes[i]
 				s.save()
 			}
-		}
+		})
 	}, "audio track", "dub", "dubbed", "dubbing", "language", "original", "audio description")
 }
 

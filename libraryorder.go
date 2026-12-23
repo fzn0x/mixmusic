@@ -242,8 +242,7 @@ func wayLabel(sort string, descending bool) string {
 // match a search.
 func (s *shell) sortTools(key, placeholder, label string, query *string, sorts, labels []string, sort *string, descending *bool, shown, total int) {
 	k := &s.lk
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Row().Key(key+"-tools").Style(style.Gap(12), style.Wrap(true), style.Align(style.Center)).Margin(0, 0, 24).Children(func() {
+	ui.Row().Key(key+"-tools").Style(style.Gap(12), style.Wrap(true), style.Align(style.Center)).Style(style.Margin(0, 0, 24)).Children(func() {
 		s.filterBox(key+"-search", placeholder, label, query, false, func() { *query = "" })
 		chosen := labels[max(slices.Index(sorts, *sort), 0)]
 		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
@@ -494,11 +493,9 @@ func (s *shell) hiddenSection(key string, source media.Source) {
 		return
 	}
 	k := &s.lk
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Column().Key(key+"-hidden").Margin(k.sections(), 0, 0).Children(func() {
+	ui.Column().Key(key+"-hidden").Style(style.Margin(k.sections(), 0, 0)).Children(func() {
 		s.sectionTitle(locales.LibraryHiddenTitle())
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		ui.Text(locales.LibraryHiddenHint(sourceName(source))).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.MaxWidth(640)).Margin(0, 0, 16)
+		ui.Text(locales.LibraryHiddenHint(sourceName(source))).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.MaxWidth(640)).Style(style.Margin(0, 0, 16))
 		ui.Column().Style(style.Gap(4)).Children(func() {
 			for _, m := range hidden {
 				kind := locales.CollectionKindPlaylist()

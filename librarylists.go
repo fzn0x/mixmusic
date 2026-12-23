@@ -51,8 +51,7 @@ func (l *loaded[T]) shown() T {
 // moreComing is the foot of a list of the library that is still being
 // read: Loading more…, under key.
 func (s *shell) moreComing(key string) {
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Row().Key(key+"-coming").Style(style.Padding(12, 0, 12, 0)).Margin(0, 0, 16).Children(func() {
+	ui.Row().Key(key+"-coming").Style(style.Padding(12, 0, 12, 0)).Style(style.Margin(0, 0, 16)).Children(func() {
 		ui.Spinner().Label(locales.LibraryLoadingMore())
 	})
 }

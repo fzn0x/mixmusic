@@ -384,8 +384,7 @@ func (s *shell) expandedShelf(key string, sh media.Shelf) {
 	}
 	col := ui.Column().Key(key)
 	if !several {
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		col.Margin(0, 0, k.sections()) // the last of several shelves leaves the room
+		col.Style(style.Margin(0, 0, k.sections())) // the last of several shelves leaves the room
 	}
 	if h, far := s.farFromView("shelf "+s.pagePath+" "+key, col); far {
 		// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
@@ -399,8 +398,7 @@ func (s *shell) expandedShelf(key string, sh media.Shelf) {
 			// Keep the already-loaded items visible above the spinner so
 			// clicking More never blanks out the shelf while fetching.
 			s.moreGrid(key, items, tracks)
-			// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-			ui.Column().Key(key+"-loading").Margin(k.gap, 0, 0).Children(func() { s.loading() })
+			ui.Column().Key(key+"-loading").Style(style.Margin(k.gap, 0, 0)).Children(func() { s.loading() })
 		case several:
 			// Each shelf of the page shows as a row of its own, set in
 			// under the shelf's title, and opens nothing further.
@@ -412,8 +410,7 @@ func (s *shell) expandedShelf(key string, sh media.Shelf) {
 			})
 		default:
 			if failed != nil {
-				// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-				ui.Column().Key(key+"-problem").Margin(0, 0, k.gap).Children(func() { s.problem(failed, retry) })
+				ui.Column().Key(key+"-problem").Style(style.Margin(0, 0, k.gap)).Children(func() { s.problem(failed, retry) })
 			}
 			shown := items
 			initialCap := max(moreInitialCap, len(sh.Items)+24)
@@ -422,8 +419,7 @@ func (s *shell) expandedShelf(key string, sh media.Shelf) {
 			}
 			s.moreGrid(key, shown, tracks)
 			if len(shown) < len(items) || len(shown) > 12 {
-				// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-				ui.Row().Style(style.Gap(8)).Margin(k.gap, 0, 0).Children(func() {
+				ui.Row().Style(style.Gap(8)).Style(style.Margin(k.gap, 0, 0)).Children(func() {
 					if len(shown) < len(items) {
 						// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … }) (left as it is: the if has an init, an else, or leaves the function)
 						if all := s.moreButtonOf(key+"-all", locales.ShelfShowAll(), shelfActionLabel(sh.Title, locales.ShelfShowAllLabel, locales.ShelfShowAll())); all.Clicked() {
@@ -529,8 +525,7 @@ func (s *shell) moreGrid(key string, items []media.Item, tracks []media.Track) {
 				rowEl.MinHeight(rowH)
 			}
 			if r < to-1 {
-				// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-				rowEl.Margin(0, 0, gapY)
+				rowEl.Style(style.Margin(0, 0, gapY))
 			}
 			if h := rowEl.LayoutBounds().H; h > maxH {
 				maxH = h

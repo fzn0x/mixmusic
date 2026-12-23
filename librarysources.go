@@ -22,8 +22,7 @@ func (s *shell) serverLibrary() {
 	col := s.svc.Collection
 	source := media.SourceServer
 	name := s.accounts().Server.Name
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Row().Style(style.Gap(8), style.Wrap(true)).Margin(0, 0, 16).Children(func() {
+	ui.Row().Style(style.Gap(8), style.Wrap(true)).Style(style.Margin(0, 0, 16)).Children(func() {
 		s.button("server-shuffle", locales.LibraryServerShuffleAll(), true).OnClick(func() {
 			s.shuffleSource(source)
 		})
@@ -100,8 +99,7 @@ func (s *shell) serverResults(q, pivot string) {
 			tracks = tracks[:min(len(tracks), 5)]
 		}
 		s.sectionTitle(title)
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		ui.Column().Margin(0, 0, 48).Children(func() {
+		ui.Column().Style(style.Margin(0, 0, 48)).Children(func() {
 			s.trackList("server-results", tracks, trackListOptions{art: true, album: true})
 		})
 	}

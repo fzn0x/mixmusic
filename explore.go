@@ -81,8 +81,7 @@ func (s *shell) moods() {
 	for gi, g := range res.value {
 		s.sectionTitle(g.Title)
 		// TODO(mygo 1.0): .Columns(s.moodColumns()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Columns(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		ui.Box().Key("moods-"+count(gi)).Style(style.Columns(style.Repeat(s.moodColumns(), style.Fr(1))), style.GapX(8), style.GapY(8)).Margin(0, 0, 48).Children(func() {
+		ui.Box().Key("moods-"+count(gi)).Style(style.Columns(style.Repeat(s.moodColumns(), style.Fr(1))), style.GapX(8), style.GapY(8)).Style(style.Margin(0, 0, 48)).Children(func() {
 			for mi, m := range g.Moods {
 				tone := n % 4
 				n++

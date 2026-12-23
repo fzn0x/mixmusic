@@ -46,12 +46,10 @@ func (s *shell) shortListLine(key, noun string, source media.Source, err error, 
 		return false
 	}
 	k := &s.lk
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Row().Style(style.Gap(12), style.Align(style.Center)).Margin(0, 0, 16).Children(func() {
+	ui.Row().Style(style.Gap(12), style.Align(style.Center)).Style(style.Margin(0, 0, 16)).Children(func() {
 		ui.Text(shortListText(short, noun, source)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640))
-		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		if !short.Cut && s.button(key+"-retry", locales.WidgetsTryAgain(), false).Clicked() {
-			retry()
+		if !short.Cut {
+			s.button(key+"-retry", locales.WidgetsTryAgain(), false).OnClick(retry)
 		}
 	})
 	return true

@@ -522,8 +522,7 @@ func (s *shell) librarySearch(q string, scopes []string) {
 	counts := []int{-1, len(f.songs), len(f.videos), shelfCount(f.albums), shelfCount(f.artists), shelfCount(f.playlists), shelfCount(f.podcasts)}
 	s.pageHeaderCounts(q, searchPivotLabels(), counts, &s.searchPivot)
 	pivot := searchPivots[s.searchPivot]
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Row().Margin(0, 0, 24).Style(style.Wrap(true), style.GapX(16), style.GapY(12), style.Align(style.Center)).Children(func() {
+	ui.Row().Style(style.Margin(0, 0, 24)).Style(style.Wrap(true), style.GapX(16), style.GapY(12), style.Align(style.Center)).Children(func() {
 		s.segmented("scope", locales.SearchServices(), &s.searchScope, scopes...)
 		s.sortSelect(q, pivot, libraryScope)
 	})
@@ -543,19 +542,16 @@ func (s *shell) librarySearch(q string, scopes []string) {
 			songs = songs[:min(len(songs), 10)]
 		}
 		opts.empty = locales.SearchLibraryNone()
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		ui.Column().Margin(0, 0, 48).Children(func() { s.trackList("library-songs", songs, opts) })
+		ui.Column().Style(style.Margin(0, 0, 48)).Children(func() { s.trackList("library-songs", songs, opts) })
 	case "videos":
 		opts.empty = locales.SearchLibraryNone()
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		ui.Column().Margin(0, 0, 48).Children(func() { s.trackList("library-videos", f.videos, opts) })
+		ui.Column().Style(style.Margin(0, 0, 48)).Children(func() { s.trackList("library-videos", f.videos, opts) })
 	}
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if pivot == "all" && len(f.videos) > 0 {
 		s.sectionTitle(locales.SearchVideos())
 		opts.empty = ""
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		ui.Column().Margin(0, 0, 48).Children(func() { s.trackList("library-videos", f.videos[:min(len(f.videos), 5)], opts) })
+		ui.Column().Style(style.Margin(0, 0, 48)).Children(func() { s.trackList("library-videos", f.videos[:min(len(f.videos), 5)], opts) })
 	}
 	shelves := func(kind string, list []libraryShelf, tiles func(sh libraryShelf, key string)) {
 		for i, sh := range list {
@@ -565,8 +561,7 @@ func (s *shell) librarySearch(q string, scopes []string) {
 				continue
 			}
 			s.sectionTitle(sh.title)
-			// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-			ui.Column().Margin(0, 0, 48).Children(func() { s.tileWrap(func() { tiles(sh, key) }) })
+			ui.Column().Style(style.Margin(0, 0, 48)).Children(func() { s.tileWrap(func() { tiles(sh, key) }) })
 		}
 	}
 	if pivot == "all" || pivot == "artists" {
@@ -625,8 +620,7 @@ func (s *shell) unreadLine() {
 	if len(l.unread) == 0 {
 		return
 	}
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Row().Style(style.Wrap(true), style.GapX(12), style.GapY(4), style.Align(style.Center)).Margin(0, 0, 16).Children(func() {
+	ui.Row().Style(style.Wrap(true), style.GapX(12), style.GapY(4), style.Align(style.Center)).Style(style.Margin(0, 0, 16)).Children(func() {
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if l.readNow {
 			ui.Spinner().Style(style.Width(16), style.Height(16)).Label(locales.SearchLibraryReading(numeral(max(l.total-len(l.unread), 0)), numeral(l.total)))

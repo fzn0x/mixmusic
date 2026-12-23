@@ -166,8 +166,7 @@ func (s *shell) likedHead(liked []media.Track) {
 		play:    func() { s.p.PlayAll(liked, false) },
 		shuffle: func() { s.shuffled(liked) },
 	}
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	row := ui.Row().Style(style.Gap(8), style.Wrap(true)).Margin(0, 0, 16)
+	row := ui.Row().Style(style.Gap(8), style.Wrap(true)).Style(style.Margin(0, 0, 16))
 	s.headed(row, h)
 	row.Children(func() {
 		s.button("liked-play", locales.LibraryPlay(), true).OnClick(func() {
@@ -203,7 +202,6 @@ func (s *shell) newMixTile() bool {
 	if !k.cards {
 		// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Justify is an attribute now: put s.Justify(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
 		t.Height(k.tileWidth()).Justify(style.SpaceBetween).Padding(16).Background(k.tile(2)).Radius(k.radius).Children(func() {
@@ -221,7 +219,6 @@ func (s *shell) newMixTile() bool {
 	pad := k.cardPad()
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Gap is an attribute now: put s.Gap(…) in the element's Style, given a signal or a function of the state
 	t.Gap(8).Padding(pad, pad, pad+4).Radius(k.radiusSm + pad).Background(fill).Children(func() {
 		ui.Box().Style(style.Width(k.cover), style.Height(k.cover), style.Radius(k.radiusSm), style.Background(k.tile(2)), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
@@ -250,8 +247,7 @@ func (s *shell) history() {
 	for i, p := range plays {
 		tracks[i] = p.Track
 	}
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Row().Margin(0, 0, 16).Children(func() {
+	ui.Row().Style(style.Margin(0, 0, 16)).Children(func() {
 		// TODO(mygo 1.0): this handler changes s.clearingHistory, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		s.button("clear-history", locales.LibraryClearHistory(), false).OnClick(func() {
 			s.clearingHistory = true

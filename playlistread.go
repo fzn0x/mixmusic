@@ -175,8 +175,7 @@ func (s *shell) readLine(r *playlistRead, noun string) {
 		default:
 			text = locales.PlaylistReadLoading(n)
 		}
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		ui.Row().Style(style.Gap(8)).Margin(0, 0, 16).Children(func() {
+		ui.Row().Style(style.Gap(8)).Style(style.Margin(0, 0, 16)).Children(func() {
 			ui.Spinner().Style(style.Width(16), style.Height(16)).Label(locales.PlaylistReadLoadingLabel())
 			ui.Text(text).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
 		})
@@ -185,8 +184,7 @@ func (s *shell) readLine(r *playlistRead, noun string) {
 		if count > n {
 			msg = locales.PlaylistReadPartialOf(n, noun, count, errorText(r.err))
 		}
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		ui.Column().Margin(0, 0, 16).Children(func() {
+		ui.Column().Style(style.Margin(0, 0, 16)).Children(func() {
 			s.problem(errors.New(msg), func() { s.readRest(r) })
 		})
 	case r.p.Cut:
@@ -194,8 +192,7 @@ func (s *shell) readLine(r *playlistRead, noun string) {
 		if count > n {
 			text = locales.PlaylistReadCutOf(noun, count, n)
 		}
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		ui.Text(text).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640)).Margin(0, 0, 16)
+		ui.Text(text).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640)).Style(style.Margin(0, 0, 16))
 	case readShort(r.p):
 		s.shortLine(r, noun)
 	}

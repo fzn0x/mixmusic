@@ -104,8 +104,7 @@ func (s *shell) playlistSuggestions(key string, p media.Playlist) {
 		return
 	}
 	k := &s.lk
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Column().Key("suggestions").Margin(48, 0, 0).Children(func() {
+	ui.Column().Key("suggestions").Style(style.Margin(48, 0, 0)).Children(func() {
 		s.sectionHead(locales.SuggestionsTitle(), func() {
 			// TODO(mygo 1.0): linkOf no longer takes a context: give the key to the element it makes with .Key
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })

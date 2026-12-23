@@ -109,10 +109,8 @@ func (s *shell) tabsEditor(applies func(id string) bool) {
 			hint = locales.LibraryEditTabsHintRemote()
 		}
 	}
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Text(hint).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.MaxWidth(640)).Margin(0, 0, 24)
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Column().Key("library-tabs").Style(style.Gap(4)).Margin(0, 0, k.sections()).Children(func() {
+	ui.Text(hint).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.MaxWidth(640)).Style(style.Margin(0, 0, 24))
+	ui.Column().Key("library-tabs").Style(style.Gap(4)).Style(style.Margin(0, 0, k.sections())).Children(func() {
 		for i, e := range shown {
 			s.arrangeRow(a, i, e, e.Title, nil, func() {
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })

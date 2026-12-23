@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -34,6 +35,46 @@ type rowMoves struct {
 	last  chan struct{}
 }
 
+// orderLine is where the accent's line shows on an item that a dragged one
+// would take the place of.
+type orderLine int
+
+const (
+	lineNone   orderLine = iota
+	lineBottom           // the dragged one comes from above
+	lineTop              // the dragged one comes from below
+	lineAround           // a tile: the line goes around it
+)
+
+// dragOrder makes el take the values of type T dragged onto it, as the
+// items of a list the user puts in order do: line says where the accent's
+// line shows while one is over it, none where the one dragged may not go
+// there, and drop moves it. While el itself is dragged it dims.
+func dragOrder[T any](s *shell, el ui.Element, line func(d T) orderLine, drop func(d T)) {
+	dragging := ui.NewSignal(false)
+	over := ui.NewSignal(lineNone)
+	el.OnDragging(func(on bool) { dragging.Set(on) })
+	el.OnDragOver(func(d T, in bool) {
+		if in {
+			over.Set(line(d))
+		} else {
+			over.Set(lineNone)
+		}
+	})
+	el.OnDrop(func(d T, at ui.Point) {
+		over.Set(lineNone)
+		if line(d) != lineNone {
+			drop(d)
+		}
+	})
+	accent := s.lk.accent
+	is := func(l orderLine) func() bool { return func() bool { return over.Get() == l } }
+	el.Style(style.When(dragging.Get, style.Opacity(0.4)),
+		style.When(is(lineBottom), style.Shadow(style.BoxShadow{Y: -2, Color: accent, Inset: true})),
+		style.When(is(lineTop), style.Shadow(style.BoxShadow{Y: 2, Color: accent, Inset: true})),
+		style.When(is(lineAround), style.Shadow(style.BoxShadow{Spread: 3, Color: accent, Inset: true})))
+}
+
 // movable lets the user move the track at i of the list of key, of n
 // tracks, as the package's comment tells: move moves it from its place to
 // another's. A line of the accent on the row the pointer drags it over
@@ -45,41 +86,25 @@ func (s *shell) movable(row, lead ui.Element, key string, i, n int, move func(fr
 	if dragsRow(row) {
 		row.Drag(rowDrag{key, i})
 	}
-	// TODO(mygo 1.0): Dragging() is gone: use .OnDragging(func(bool) { … })
-	if row.Dragging() {
-		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-		row.Style(ui.LiveOpacity(0.4))
-	}
-	// TODO(mygo 1.0): ui.DragOver is gone: use el.OnDragOver(func(v T, over bool) { … })
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if d, over := ui.DragOver[rowDrag](row); over && d.list == key && d.index != i {
-		if d.index > i {
-			// TODO(mygo 1.0): .InsetShadow is an attribute now: put s.Shadow(s.BoxShadow{X, Y, Blur, Spread, Color, Inset: true}) in the element's Style, given a signal or a function of the state; an element's shadows, outer and inset, are one s.Shadow(first, more…), in their order
-			row.InsetShadow(0, 2, 0, 0, s.lk.accent)
-		} else {
-			// TODO(mygo 1.0): .InsetShadow is an attribute now: put s.Shadow(s.BoxShadow{X, Y, Blur, Spread, Color, Inset: true}) in the element's Style, given a signal or a function of the state; an element's shadows, outer and inset, are one s.Shadow(first, more…), in their order
-			row.InsetShadow(0, -2, 0, 0, s.lk.accent)
+	dragOrder(s, row, func(d rowDrag) orderLine {
+		switch {
+		case d.list != key || d.index == i:
+			return lineNone
+		case d.index > i:
+			return lineTop
 		}
-	}
-	// TODO(mygo 1.0): ui.Drop is gone: use el.OnDrop(func(v T, at ui.Point) { … })
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if d, ok := ui.Drop[rowDrag](row); ok && d.list == key && d.index != i {
-		move(d.index, i)
-	}
+		return lineBottom
+	}, func(d rowDrag) { move(d.index, i) })
+	at := i
 	step := func(to int) {
 		if to >= 0 && to < n {
-			move(i, to)
-			s.moves.list, s.moves.index, s.moves.focus = key, to, true
+			move(at, to)
+			at = to
+			lead.Focus()
 		}
 	}
-	row.OnShortcut(ui.Alt, ui.KeyUp, func() { step(i - 1) })
-	row.OnShortcut(ui.Alt, ui.KeyDown, func() { step(i + 1) })
-	if s.moves.focus && s.moves.list == key && s.moves.index == i {
-		s.moves.focus = false
-		// TODO(mygo 1.0): .ScrollIntoView takes ui.ScrollIntoViewOptions{Align: …} in 1.0 (zero: as little as shows it) and returns nothing
-		// TODO(mygo 1.0): .Focus() gives the focus once and returns nothing in 1.0 (called every frame, it kept it): in a view, .AutoFocus(); from a handler, el.Focus()
-		lead.Focus().ScrollIntoView()
-	}
+	row.OnShortcut(ui.Alt, ui.KeyUp, func() { step(at - 1) })
+	row.OnShortcut(ui.Alt, ui.KeyDown, func() { step(at + 1) })
 }
 
 // playlistMove is how the page of key moves the tracks of p, as read in

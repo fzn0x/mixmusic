@@ -117,8 +117,7 @@ func (s *shell) searchPage(q string) {
 			sortPivot = "videos"
 		}
 		order := sortBestMatch
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		ui.Row().Margin(0, 0, 24).Style(style.Wrap(true), style.GapX(16), style.GapY(12), style.Align(style.Center)).Children(func() {
+		ui.Row().Style(style.Margin(0, 0, 24)).Style(style.Wrap(true), style.GapX(16), style.GapY(12), style.Align(style.Center)).Children(func() {
 			if shown := len(slices.DeleteFunc(slices.Clone(scopes), func(l string) bool { return l == "" })); shown > 1 {
 				s.segmented("scope", locales.SearchServices(), &s.searchScope, scopes...)
 			}
@@ -143,17 +142,15 @@ func (s *shell) searchPage(q string) {
 		}
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if !res.value.SpotifySignedIn && s.set.SpotifyOn && s.searchScope != 2 && s.searchScope != youtubeScope {
-			// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
 			ui.RichText(func() {
 				inlineMessage(locales.SearchYouTubeOnly(mark(0, locales.SearchSignInSpotify())), func(text string) {
 					s.linkOf(text, "/settings/accounts")
 				})
-			}).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted)).Margin(0, 0, 16)
+			}).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted)).Style(style.Margin(0, 0, 16))
 		}
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if len(res.value.Errors) > 0 {
-			// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-			ui.Text(strings.Join(res.value.Errors, " · ")).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger)).Margin(0, 0, 16)
+			ui.Text(strings.Join(res.value.Errors, " · ")).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger)).Style(style.Margin(0, 0, 16))
 		}
 		r := s.shownResults(mergeResults(res.value, s.searchScope))
 		if order == sortMostPlayed {
@@ -170,8 +167,7 @@ func (s *shell) searchPage(q string) {
 				s.sectionTitle(locales.SearchSongs())
 				tracks = tracks[:min(len(tracks), 10)]
 			}
-			// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-			ui.Column().Margin(0, 0, 48).Children(func() {
+			ui.Column().Style(style.Margin(0, 0, 48)).Children(func() {
 				s.trackList("results", tracks, trackListOptions{art: true, album: true, plays: true, empty: locales.SearchNoSongs()})
 			})
 		}
@@ -189,8 +185,7 @@ func (s *shell) searchPage(q string) {
 			if s.searchScope == 1 {
 				empty = locales.SearchOnlyYouTubeVideos()
 			}
-			// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-			ui.Column().Margin(0, 0, 48).Children(func() {
+			ui.Column().Style(style.Margin(0, 0, 48)).Children(func() {
 				s.trackList("video-results", videos, trackListOptions{art: true, plays: true, empty: empty})
 			})
 		}
@@ -232,9 +227,8 @@ func (s *shell) searchPage(q string) {
 			// Spotify's search lists the playlists of others too, whose
 			// tracks it shows apps none of: they're left out (#530).
 			if s.searchScope == 1 && res.value.SpotifySignedIn {
-				// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
 				ui.Text(locales.SearchSpotifyPlaylists()).
-					Style(style.FontSize(k.smallSize()), style.TextColor(k.muted)).Margin(0, 0, 16)
+					Style(style.FontSize(k.smallSize()), style.TextColor(k.muted)).Style(style.Margin(0, 0, 16))
 			}
 			s.tileWrap(func() {
 				for i, p := range r.Playlists {
@@ -266,8 +260,7 @@ func (s *shell) youtubeResults(q, order string) {
 	if order == sortMostPlayed {
 		videos = sortTracks(videos)
 	}
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Column().Margin(0, 0, 48).Children(func() {
+	ui.Column().Style(style.Margin(0, 0, 48)).Children(func() {
 		s.trackList("youtube-results", videos, trackListOptions{art: true, plays: true, empty: locales.SearchNoVideos()})
 	})
 }
@@ -282,8 +275,7 @@ func (s *shell) tileWrap(tiles func()) {
 func (s *shell) recentSearches() {
 	k := &s.lk
 	s.pageHeader(locales.SearchTitle(), nil, nil)
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Column().Style(style.Gap(16)).Margin(0, 0, 48).Children(func() {
+	ui.Column().Style(style.Gap(16)).Style(style.Margin(0, 0, 48)).Children(func() {
 		ui.Text(k.words(locales.SearchFindAnything())).Style(style.FontSize(k.bigSize()), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display), style.TextColor(k.accent))
 		ui.Text(locales.SearchIntro()).
 			Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.MaxWidth(640))
@@ -330,8 +322,7 @@ func (s *shell) recentSearches() {
 		}
 	})
 	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	clear := s.buttonBase().Margin(16, 0, 0).Style(style.AlignSelf(style.Start), style.Cursor(style.CursorPointer)).Label(locales.SearchClearRecent())
+	clear := s.buttonBase().Style(style.Margin(16, 0, 0)).Style(style.AlignSelf(style.Start), style.Cursor(style.CursorPointer)).Label(locales.SearchClearRecent())
 	// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 	clear.OnClick(func() {
 		if err := s.svc.Collection.ClearSearches(); err != nil {

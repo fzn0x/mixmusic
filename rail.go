@@ -75,6 +75,13 @@ func (s *shell) railWidth() float32 {
 // and 300 at most in a window under 1100 wide; and what the main pane
 // takes from them where it would be narrower than 560 (fitWidths).
 func (s *shell) paneWidths() paneWidths {
+	// What a binding that reads them follows: the settings, the look, the
+	// edges dragged, the window.
+	s.prefs.Get()
+	s.look.Get()
+	s.layout.Get()
+	s.edgeSig().Get()
+	ui.Current().Size().Get()
 	rail, base := s.lk.rail, s.lk.rail
 	if s.railFolded() {
 		rail, base = foldedRail, foldedRail

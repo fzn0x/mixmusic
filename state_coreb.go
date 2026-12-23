@@ -20,4 +20,6 @@ type stateCoreB struct {
 	viewUses     map[*plugins.View]int
 	// installSig is how far the install of yt-dlp came (installNow).
 	installSig *ui.Signal[installState]
+	// edgeVer counts the moves of the edges the user drags (edgeMoved).
+	edgeVer *ui.Signal[int]
 }

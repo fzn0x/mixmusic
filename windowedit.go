@@ -29,7 +29,7 @@ import (
 type windowArrange struct {
 	reveal              bool
 	barFocus, sideFocus string
-	resetBar, resetSide bool
+	resetBar, resetSide *ui.Signal[bool]
 }
 
 func init() { addSettings("appearance", 50, (*shell).windowSettings) }
@@ -45,24 +45,19 @@ func (s *shell) windowSettings() {
 	}
 	s.group(locales.ArrangeTitle(), func() {
 		s.row(locales.ArrangeSwap(), locales.ArrangeSwapAbout(), func() {
-			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if s.switchOf(&s.set.SwapSides).Label(locales.ArrangeSwap()).Changed() {
-				s.save()
-			}
+			s.toggle(func(st *settings.Settings) *bool { return &st.SwapSides }, locales.ArrangeSwap())
 		}, windowWords)
 		reveal := s.arr.reveal && !s.find.on()
 		s.arr.reveal = false
 		s.found(locales.ArrangePlayerBar(), windowWords, func() {
 			col := ui.Column().Key("arrange-bar")
 			if reveal {
-				// TODO(mygo 1.0): .ScrollIntoView takes ui.ScrollIntoViewOptions{Align: …} in 1.0 (zero: as little as shows it) and returns nothing
-				col.ScrollIntoView()
+				col.ScrollIntoView(ui.ScrollIntoViewOptions{})
 			}
 			col.Children(func() {
 				s.windowEditor(windowEditor{
 					list: "bar", title: locales.ArrangePlayerBar(), parts: s.barParts(), stored: s.set.PlayerBar,
-					set: func(l []settings.Arranged) { s.set.PlayerBar = l; s.save() }, focus: &s.arr.barFocus, resetting: &s.arr.resetBar,
+					set: func(l []settings.Arranged) { s.set.PlayerBar = l; s.save() }, focus: &s.arr.barFocus, resetting: s.resetOf(&s.arr.resetBar),
 					resetLabel: locales.ArrangeResetBar(), resetBody: locales.ArrangeResetBarBody(),
 				})
 			})
@@ -71,7 +66,7 @@ func (s *shell) windowSettings() {
 			ui.Column().Key("arrange-side").Children(func() {
 				s.windowEditor(windowEditor{
 					list: "side", title: locales.ArrangeSidebar(), parts: s.sidebarParts(), stored: s.set.SidebarPages,
-					set: func(l []settings.Arranged) { s.set.SidebarPages = l; s.save() }, focus: &s.arr.sideFocus, resetting: &s.arr.resetSide,
+					set: func(l []settings.Arranged) { s.set.SidebarPages = l; s.save() }, focus: &s.arr.sideFocus, resetting: s.resetOf(&s.arr.resetSide),
 					resetLabel: locales.ArrangeResetSidebar(), resetBody: locales.ArrangeResetSidebarBody(),
 				})
 			})
@@ -89,7 +84,7 @@ type windowEditor struct {
 	stored                []settings.Arranged
 	set                   func(layout []settings.Arranged)
 	focus                 *string
-	resetting             *bool
+	resetting             *ui.Signal[bool]
 	resetLabel, resetBody string
 }
 
@@ -152,18 +147,14 @@ func (s *shell) windowEditor(w windowEditor) {
 	}
 	a := arrangement{list: w.list, full: full, shown: shown, set: set, focus: w.focus}
 	s.sectionTitle(w.title)
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Row().Style(style.Gap(8), style.Wrap(true)).Margin(0, 0, 16).Children(func() {
-		// TODO(mygo 1.0): this handler changes *w.resetting, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+	ui.Row().Style(style.Gap(8), style.Wrap(true), style.Margin(0, 0, 16)).Children(func() {
 		s.button(w.list+"-reset", w.resetLabel, false).Disabled(atDefault(full, w.parts) && len(w.stored) == 0).OnClick(func() {
-			*w.resetting = true
+			w.resetting.Set(true)
 		})
 	})
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
 	ui.Text(s.hintFor(locales.ArrangeHint, locales.ArrangeHintTouch, locales.ArrangeHintRemote)).
-		Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.MaxWidth(640)).Margin(0, 0, 24)
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Column().Key(w.list+"-parts").Style(style.Gap(4)).Margin(0, 0, k.sections()).Children(func() {
+		Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.MaxWidth(640), style.Margin(0, 0, 24))
+	ui.Column().Key(w.list+"-parts").Style(style.Gap(4), style.Margin(0, 0, k.sections())).Children(func() {
 		for i, e := range shown {
 			p := partOf(e.Key)
 			s.arrangeRow(a, i, e, locales.HomeEditRowLabel(e.Title, w.title), p.about, func() {
@@ -185,10 +176,10 @@ func (s *shell) windowEditor(w windowEditor) {
 			}
 		})
 	}
-	if s.confirm(w.list+"-reset", w.resetting, w.resetLabel, w.resetBody, locales.HomeEditResetButton()) {
+	s.confirm(w.list+"-reset", w.resetting, w.resetLabel, w.resetBody, locales.HomeEditResetButton(), func() {
 		a.set(nil)
 		c.Announce(locales.ArrangeResetDone(w.title))
-	}
+	})
 }
 
 // hideButton is the × of the row of e, which hides it.
@@ -203,11 +194,8 @@ func (s *shell) hideButton(a arrangement, e settings.Arranged) {
 func (s *shell) arrangeFixedRow(a arrangement, e settings.Arranged, label string, sub []string) {
 	k := &s.lk
 	padStart, gap, leadW := arrangeLead()
-	// TODO(mygo 1.0): .PaddingStart(padStart) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.PaddingStart(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Gap(gap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	row := ui.Row().Key(a.list+"-row-"+e.Key).Style(style.Height(rowHeight(sub)), style.PaddingStart(padStart), style.PaddingEnd(8), style.Gap(gap), style.Radius(k.radiusSm), style.Background(k.surface2)).Label(label)
 	row.Children(func() {
-		// TODO(mygo 1.0): .Size(leadW) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Box().Style(style.Width(leadW), style.Height(16), style.NoShrink(true))
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
 			ui.Text(e.Title).Style(style.FontSize(k.bodySize()), style.SingleLine(true), style.MinWidth(0))
@@ -276,4 +264,13 @@ func (s *shell) arrangeCommands() []command {
 		{"view.arrange", locales.ArrangeCommand(), "", group, s.openArrange},
 		{"view.swapSides", locales.ArrangeSwap(), "", group, s.toggleSwap},
 	}
+}
+
+// resetOf is the signal that tells a list's Reset asks, made as the
+// settings show the editor first.
+func (s *shell) resetOf(p **ui.Signal[bool]) *ui.Signal[bool] {
+	if *p == nil {
+		*p = ui.NewSignal(false)
+	}
+	return *p
 }

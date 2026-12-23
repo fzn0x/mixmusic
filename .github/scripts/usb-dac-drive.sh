@@ -11,13 +11,22 @@
 # (usbdac_emulator_test.go), plays a tone through the driver itself,
 # readHold and playDAC, and gives the DAC back as the driver does.
 # The log has everything; the job's summary has a table of what each
-# subtest found. Findings never fail the job, a failed subtest included,
+# subtest found. Findings don't fail the job, a failed subtest included,
 # so that each Android version reports: it fails only where adb, the push
-# or the binary itself doesn't work.
+# or the binary itself doesn't work. With must-pass as a third argument, a
+# failed test, or no DAC to drive, fails the job too, once the summary is
+# written: the workflow gives it to TestEmulatorDriver, the only proof in
+# CI that the driver plays and gives the DAC back.
 set -uo pipefail
 
-bin="${1:?usage: usb-dac-drive.sh <test binary> <test>}"
-test="${2:?usage: usb-dac-drive.sh <test binary> <test>}"
+usage="usage: usb-dac-drive.sh <test binary> <test> [must-pass]"
+bin="${1:?$usage}"
+test="${2:?$usage}"
+must="${3:-}"
+if [ -n "$must" ] && [ "$must" != must-pass ]; then
+	echo "$usage" >&2
+	exit 2
+fi
 dest="/data/local/tmp/$(basename "$bin")"
 log="$(mktemp)"
 summary() {
@@ -43,6 +52,10 @@ dac="$(adb shell 'for d in /sys/bus/usb/devices/*; do [ -f $d/idVendor ] && [ "$
 if [ -z "$dac" ]; then
 	echo "No DAC (46f4:0002) in sysfs: nothing to drive."
 	summary "No DAC (46f4:0002) in sysfs: nothing to drive."
+	if [ -n "$must" ]; then
+		echo "::error::$test must pass, but Android $release (API $sdk) has no DAC to drive"
+		exit 1
+	fi
 	exit 0
 fi
 read -r bus devnum <<<"$dac"
@@ -138,4 +151,9 @@ if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
 		echo '</details>'
 		echo
 	} >>"$GITHUB_STEP_SUMMARY"
+fi
+
+if [ -n "$must" ] && [ "$code" != 0 ]; then
+	echo "::error::$test must pass, and on Android $release (API $sdk) it didn't: $said (exit $code)"
+	exit 1
 fi

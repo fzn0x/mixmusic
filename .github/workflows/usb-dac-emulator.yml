@@ -13,6 +13,7 @@ name: USB DAC in the emulator
 # kernel's driver, sets its volume, and kills a program that holds it.
 # The output package's TestEmulatorDriver plays to it through MixMusic's
 # driver itself, as Exclusive mode does on a phone, and gives it back.
+# Its failure fails the job; the usbfs test's findings only report.
 # CI only: never an emulator on a maintainer's PC.
 on:
   workflow_dispatch:
@@ -93,4 +94,4 @@ jobs:
           script: |
             bash .github/scripts/usb-dac-probe.sh
             bash .github/scripts/usb-dac-drive.sh ${{ runner.temp }}/usbfs.test TestEmulatorDAC
-            bash .github/scripts/usb-dac-drive.sh ${{ runner.temp }}/output.test TestEmulatorDriver
+            bash .github/scripts/usb-dac-drive.sh ${{ runner.temp }}/output.test TestEmulatorDriver must-pass

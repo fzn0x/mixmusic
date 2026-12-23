@@ -108,7 +108,7 @@ func TestDownloadAddedOnLoad(t *testing.T) {
 	// The user removes the download of the track added: the head offers it
 	// again, with the failed track, once nothing waits.
 	s.svc.Downloads.Remove(added.ID)
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("download 2 more") {
 		t.Errorf("the page shows %q", tt.Texts())
 	}
@@ -135,7 +135,7 @@ func TestDownloadAddedOffer(t *testing.T) {
 	tt := tester(t, s)
 	show(s, tt, "/playlist/pl-road")
 	s.svc.Downloads.Remove(added.ID)
-	tt.Frame()
+	redraw(s)
 	click(t, s, tt, "download 2 more")
 	tt.Frame()
 	if s.kept.State(added.ID).Kind != downloads.Waiting || s.kept.State(roadTripFailed.ID).Kind != downloads.Waiting {
@@ -232,7 +232,7 @@ func TestDownloadAddedLiked(t *testing.T) {
 	if err := s.svc.Collection.SetLiked(ctx, roadTripDone[1], true); err != nil {
 		t.Fatal(err)
 	}
-	tt.Frame()
+	redraw(s)
 	tt.Frame()
 	if k := s.kept.State(roadTripDone[1].ID).Kind; k != downloads.Waiting {
 		t.Errorf("the song liked is %v", k)
@@ -287,7 +287,7 @@ func TestDownloadLikedSetting(t *testing.T) {
 	if err := s.svc.Collection.SetLiked(context.Background(), song, true); err != nil {
 		t.Fatal(err)
 	}
-	tt.Frame()
+	redraw(s)
 	tt.Frame()
 	if k := s.kept.State(song.ID).Kind; k == downloads.None {
 		t.Error("the song liked doesn't download")

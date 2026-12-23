@@ -159,7 +159,7 @@ func TestDownloadMenu(t *testing.T) {
 	// A Spotify track downloads as its recording on YouTube Music, as the
 	// toast says.
 	s.download([]media.Track{testTracks[1]})
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("Downloading Teardrop: its recording on YouTube Music") {
 		t.Errorf("the window shows %q", tt.Texts())
 	}
@@ -185,7 +185,7 @@ func TestCollectionDownloadButton(t *testing.T) {
 	}
 	// It grew since.
 	s.loads["album:al-mezz"].(*loaded[media.Album]).value.Tracks = append(slices.Clone(keptTracks), testTracks[0])
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("download 1 more") {
 		t.Errorf("an album that grew shows %q", tt.Texts())
 	}

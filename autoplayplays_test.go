@@ -46,7 +46,7 @@ func TestBringBackHiddenSongs(t *testing.T) {
 	}
 	song := media.Track{ID: "yt:hide0000001", Source: media.SourceYouTube, Title: "Hide me", Artists: []media.Ref{{Name: "Band"}}}
 	s.svc.Collection.HideSuggestion(song)
-	tt.Frame()
+	redraw(s)
 	if !s.svc.Collection.SuggestionHidden(song) || !tt.HasText(locales.AutoplayHiddenDesc(1)) {
 		t.Fatalf("a hidden song isn't told: %q", tt.Texts())
 	}

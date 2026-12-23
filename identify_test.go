@@ -129,7 +129,7 @@ func TestIdentifiedTab(t *testing.T) {
 		}
 	}
 	s.identify.query = "dragons"
-	tt.Frame()
+	redraw(s)
 	if tt.HasText("Hello") || !tt.HasText("Warriors") {
 		t.Errorf("searching dragons shows %q", tt.Texts())
 	}
@@ -137,7 +137,7 @@ func TestIdentifiedTab(t *testing.T) {
 	// The card's track, as YouTube Music would find it.
 	hello := testTrack("yt:hello", "Hello", "Adele", "25", media.SourceYouTube)
 	s.loads[identifiedTrackKey(songs[0])] = &loaded[media.Track]{done: true, value: hello}
-	tt.Frame()
+	redraw(s)
 	click(t, s, tt, "Hello")
 	if s.identifyCard().Peek() == "" || s.identify.card.ID != "b" {
 		t.Fatalf("the card is %+v", s.identify)

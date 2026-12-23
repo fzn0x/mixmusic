@@ -43,7 +43,7 @@ func TestHiddenTracksPage(t *testing.T) {
 
 	// Another error is still one, with its way to try again.
 	s.loads["playlist:"+p.ID] = &loaded[media.Playlist]{done: true, value: p, err: errors.New("spotify: HTTP 500")}
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("try again") {
 		t.Errorf("another error shows %q", tt.Texts())
 	}

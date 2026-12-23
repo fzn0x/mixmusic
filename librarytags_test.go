@@ -394,14 +394,14 @@ func TestTagFilterMixes(t *testing.T) {
 	if err := col.DeleteTag(out); err != nil {
 		t.Fatal(err)
 	}
-	tt.Frame()
+	redraw(s)
 	if got, want := inReadingOrder(tt, mixes...), []string{"Walk", "Run"}; !slices.Equal(got, want) {
 		t.Errorf("a tag chosen gone, the mixes show %q, want %q", got, want)
 	}
 	if err := col.ChangeTagged(work, nil, []string{ids["Run"], ids["Walk"]}); err != nil {
 		t.Fatal(err)
 	}
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("No mix has the tags chosen.") {
 		t.Errorf("no mix of the tag says nothing: %q", tt.Texts())
 	}

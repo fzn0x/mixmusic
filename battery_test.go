@@ -56,7 +56,7 @@ func TestBatterySaving(t *testing.T) {
 		plug(c.battery)
 		s.setPref(func(st *settings.Settings) { st.LighterOnBattery = c.on })
 		tt.SetPreferences(ui.Preferences{ReduceMotion: c.reduce})
-		tt.Frame()
+		redraw(s)
 		if got := s.saving(); got != c.saving || still != c.still {
 			t.Errorf("battery %v, switch %v, reduce %v: saving %v, still %v; want %v, %v", c.battery, c.on, c.reduce, got, still, c.saving, c.still)
 		}
@@ -122,7 +122,7 @@ func TestBatteryGrounds(t *testing.T) {
 			tt := ground()
 			tt.Advance(c.long + time.Second)
 			c.move()
-			tt.Frame()
+			redraw(s)
 			before := pix(tt)
 			tt.Advance(c.long / 2)
 			if moved := !bytes.Equal(before, pix(tt)); moved == battery {
@@ -170,7 +170,7 @@ func TestBatteryWavy(t *testing.T) {
 	plug := plugOf(t, s)
 	setWavy(t, s, true)
 	tt := newTester(t, s, s.view, 1280, 820)
-	tt.Frame()
+	redraw(s)
 	tt.Advance(waveEase + 100*time.Millisecond)
 	mini := newTester(t, s, s.miniView, 420, 132)
 	mini.Frame()

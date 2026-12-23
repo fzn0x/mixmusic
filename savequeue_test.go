@@ -72,7 +72,7 @@ func TestSaveQueueAsNewMix(t *testing.T) {
 	if err := tt.ChooseMenuItem("New mix…"); err != nil {
 		t.Fatal(err)
 	}
-	tt.Frame()
+	redraw(s)
 	if s.naming.Peek() == nil || s.naming.Peek().value.Peek() != "Queue, November 13" && s.naming.Peek().value.Peek() != "Queue, 13 November" {
 		t.Fatalf("the name asked starts as %+v", s.naming)
 	}
@@ -190,12 +190,12 @@ func TestSaveQueueToYouTube(t *testing.T) {
 	s.loads["accounts"] = signedInTo(true, false)
 	s.loads["youtube:playlists"] = &loaded[[]media.Playlist]{done: true, value: []media.Playlist{roadTrip}}
 	s.loads["playlist:yt:PLnew"] = &loaded[media.Playlist]{done: true, value: media.Playlist{ID: "yt:PLnew", Source: media.SourceYouTube, Title: "Queue"}}
-	tt.Frame()
+	redraw(s)
 	openSave(t, s, tt)
 	if err := tt.ChooseMenuItem("YouTube Music", "New playlist…"); err != nil {
 		t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 	}
-	tt.Frame()
+	redraw(s)
 	if s.naming.Peek() == nil || s.naming.Peek().title != "New playlist on YouTube Music" {
 		t.Fatalf("asks %+v", s.naming)
 	}
@@ -251,7 +251,7 @@ func TestSaveQueueToSpotify(t *testing.T) {
 		{ID: "sp:p1", Source: media.SourceSpotify, Title: "Night bus", Editable: true, Mine: true},
 		{ID: "sp:p2", Source: media.SourceSpotify, Title: "Someone's", Owner: "Bo"},
 	}}
-	tt.Frame()
+	redraw(s)
 	openSave(t, s, tt)
 	// The first line tells, and isn't to choose; a playlist of another's
 	// the user can't change isn't there.

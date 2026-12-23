@@ -37,7 +37,7 @@ func TestDislike(t *testing.T) {
 	click(t, s, tt, "Dislike")
 	s.settle(t, func(st player.State) bool { return st.Index == 1 && st.Playing })
 	eventually(t, s, "the dislike", func() bool { return s.a.IsDisliked(first.ID) })
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("Disliked " + first.Title) {
 		t.Fatalf("no toast: %q", tt.Texts())
 	}
@@ -47,7 +47,7 @@ func TestDislike(t *testing.T) {
 	if q := s.p.State().Queue; q[0].Skip != "" {
 		t.Errorf("after undo, %s is passed over: %q", first.Title, q[0].Skip)
 	}
-	tt.Frame()
+	redraw(s)
 
 	// A track of the queue, from its menu.
 	aphex := testTracks[3]
@@ -59,7 +59,7 @@ func TestDislike(t *testing.T) {
 	}
 	eventually(t, s, "the dislike of "+aphex.Title, func() bool { return s.a.IsDisliked(aphex.ID) })
 	s.settle(t, func(st player.State) bool { return st.Queue[3].Skip == player.SkipDisliked })
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("Aphex Twin · skipped") {
 		t.Errorf("the queue doesn't show %s is passed over: %q", aphex.Title, tt.Texts())
 	}
@@ -79,7 +79,7 @@ func TestDislike(t *testing.T) {
 	click(t, s, tt, "Next")
 	s.settle(t, func(st player.State) bool { return st.Index == 2 })
 	s.panel.Set("") // which shows what plays next itself
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("next · " + testTracks[4].Title + " - Burial") {
 		t.Errorf("the next line doesn't pass over %s: %q", aphex.Title, tt.Texts())
 	}

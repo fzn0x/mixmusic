@@ -126,7 +126,7 @@ func TestNowPlayingClipFails(t *testing.T) {
 		page.mu.Unlock()
 		s.p.Toggle()
 		s.settle(t, func(st player.State) bool { return st.Playing == !s.st.Playing })
-		tt.Frame()
+		redraw(s)
 	}
 	fail(first)
 	second := framesUntil(t, s, tt, page, "mv.load(")

@@ -73,7 +73,7 @@ func TestSplitViewKeepsTheSearch(t *testing.T) {
 		}
 	})
 	tt.Type(" dipa")
-	tt.Frame()
+	redraw(s)
 	if s.query != "lua dipa" {
 		t.Errorf("typed on after the drag, the search box holds %q", s.query)
 	}

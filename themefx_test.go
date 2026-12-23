@@ -76,7 +76,7 @@ func TestCoverTint(t *testing.T) {
 		t.Fatalf("without a cover: %v, changing %v; want %v", got, changing, want)
 	}
 	s.artColor = "#d8572a"
-	tt.Frame()
+	redraw(s)
 	if !changing || got != tone(nrgba(jade)) {
 		t.Errorf("as the cover comes: %v, changing %v", got, changing)
 	}
@@ -89,16 +89,16 @@ func TestCoverTint(t *testing.T) {
 
 	// The clock goes back: the change ends there.
 	s.artColor = ""
-	tt.Frame()
+	redraw(s)
 	s.tint.at = s.tint.at.Add(time.Hour)
-	tt.Frame()
+	redraw(s)
 	if got != tone(nrgba(jade)) || changing {
 		t.Errorf("with the clock set back: %v, changing %v", got, changing)
 	}
 
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	s.artColor = "#d8572a"
-	tt.Frame()
+	redraw(s)
 	if got != tone(cover) || changing {
 		t.Errorf("with less motion: %v, changing %v", got, changing)
 	}
@@ -242,14 +242,14 @@ func TestBurst(t *testing.T) {
 		c := ui.Current()
 		b = burst(s.burstAt(), c.Now())
 	}, 10, 10)
-	tt.Frame()
+	redraw(s)
 	if b != 0 {
 		t.Errorf("as the window opens on a paused track, the lines burst %.2f", b)
 	}
 	tt.Advance(time.Second)
 	s.p.Play()
 	s.settle(t, func(st player.State) bool { return st.Playing })
-	tt.Frame()
+	redraw(s)
 	if b < 0.99 {
 		t.Errorf("as the track starts to play, the lines burst %.2f", b)
 	}
@@ -260,23 +260,23 @@ func TestBurst(t *testing.T) {
 	}
 	s.p.Pause()
 	s.settle(t, func(st player.State) bool { return !st.Playing })
-	tt.Frame()
+	redraw(s)
 	s.p.Play()
 	s.settle(t, func(st player.State) bool { return st.Playing })
-	tt.Frame()
+	redraw(s)
 	if b != 0 {
 		t.Errorf("playing the same track again bursts the lines %.2f", b)
 	}
 	s.p.Next()
 	s.settle(t, func(st player.State) bool { return st.Index == 1 })
-	tt.Frame()
+	redraw(s)
 	if b < 0.99 {
 		t.Errorf("the next track bursts them %.2f", b)
 	}
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	s.p.Next()
 	s.settle(t, func(st player.State) bool { return st.Index == 2 })
-	tt.Frame()
+	redraw(s)
 	if b != 0 {
 		t.Errorf("with less motion, the lines burst %.2f", b)
 	}
@@ -316,7 +316,7 @@ func TestGroundSettles(t *testing.T) {
 		tt := partTester(t, s, func() {
 			s.ground(ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)))
 		}, 200, 120)
-		tt.Frame()
+		redraw(s)
 		tt.Advance(c.long + time.Second)
 		if tt.FrameRequested() {
 			t.Fatalf("%s: the ground still asks for frames before anything moves", c.theme)
@@ -347,7 +347,7 @@ func TestSparklesRise(t *testing.T) {
 		s.ground(ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)))
 	}, 200, 160)
 	frame := func() []byte { return append([]byte(nil), tt.Image().Pix...) }
-	tt.Frame()
+	redraw(s)
 	start := frame()
 	tt.Advance(time.Second)
 	risen := frame()
@@ -356,7 +356,7 @@ func TestSparklesRise(t *testing.T) {
 	}
 	s.p.Pause()
 	s.settle(t, func(st player.State) bool { return !st.Playing })
-	tt.Frame()
+	redraw(s)
 	if !bytes.Equal(risen, frame()) {
 		t.Error("pausing moved the sparkles")
 	}
@@ -366,7 +366,7 @@ func TestSparklesRise(t *testing.T) {
 	}
 	s.p.Play()
 	s.settle(t, func(st player.State) bool { return st.Playing })
-	tt.Frame()
+	redraw(s)
 	if !bytes.Equal(risen, frame()) {
 		t.Error("playing again, the sparkles didn't go on from where they were")
 	}

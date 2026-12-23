@@ -136,7 +136,7 @@ func TestMarkColumnWhenThePlayingSourceComes(t *testing.T) {
 	tt := partTester(t, s, func() {
 		s.trackList("list", list, trackListOptions{album: true})
 	}, 900, 300)
-	tt.Frame()
+	redraw(s)
 	tt.Frame()
 	before, ok := tt.Find("Playing album")
 	if !ok {
@@ -146,7 +146,7 @@ func TestMarkColumnWhenThePlayingSourceComes(t *testing.T) {
 	s.editPlay(func(st *player.State) {
 		st.Source = &player.Source{Mode: player.ModeStream, URL: "http://stream.localhost/yt/ccccccccccc", Track: playing}
 	})
-	tt.Frame()
+	redraw(s)
 	tt.Frame()
 	a, ok := tt.Find("Playing album")
 	b, ok2 := tt.Find("Other album")
@@ -182,7 +182,7 @@ func TestMarkColumnWhenTheListsMiddleChanges(t *testing.T) {
 	tt := partTester(t, s, func() {
 		s.trackList("top", shown, trackListOptions{album: true})
 	}, 900, 600)
-	tt.Frame()
+	redraw(s)
 	tt.Frame()
 	before, ok := tt.Find("Album 0")
 	if !ok {

@@ -162,7 +162,7 @@ func TestHomeKeepsItsArrangement(t *testing.T) {
 		settings.HomeShelf{Key: "youtube:title:Shelf 2", Title: "Shelf 2"},
 		settings.HomeShelf{Key: "youtube:FEmusic_listen_again", Title: "Listen again"},
 		settings.HomeShelf{Key: "youtube:title:Shelf 0", Title: "Shelf 0", Hidden: true})
-	tt.Frame()
+	redraw(s)
 	if got, want := homeShelfOrder(tt, "Shelf 0", "Listen again", "Shelf 2"), []string{"Shelf 2", "Listen again"}; !slices.Equal(got, want) {
 		t.Errorf("Home arranged shows %q, want %q", got, want)
 	}
@@ -172,7 +172,7 @@ func TestHomeKeepsItsArrangement(t *testing.T) {
 	next[0].Title = "New today"
 	next[2].Title = "Écouter à nouveau"
 	s.loads["home:youtube"] = &loaded[[]media.Shelf]{done: true, value: next}
-	tt.Frame()
+	redraw(s)
 	if got, want := homeShelfOrder(tt, "New today", "Shelf 0", "Écouter à nouveau", "Shelf 2"), []string{"Shelf 2", "Écouter à nouveau", "New today"}; !slices.Equal(got, want) {
 		t.Errorf("the next day, Home shows %q, want %q", got, want)
 	}

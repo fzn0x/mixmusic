@@ -43,7 +43,7 @@ func TestPhoneRowMenuOnTap(t *testing.T) {
 		}
 
 		tap(s, tt, now.X+now.W/2, now.Y+now.H/2)
-		tt.Frame()
+		redraw(s)
 		if menu := tt.Menu(); !slices.Contains(menu, locales.TrackSelectItem()) {
 			t.Fatalf("a tap on the more button opened %q, not the track's menu", menu)
 		}

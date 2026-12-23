@@ -135,7 +135,7 @@ func TestSidebarFolderRename(t *testing.T) {
 	s, tt, ids := sideShell(t, "", "Bravo", "Alpha")
 	fileMix(t, s, ids, "Alpha", "Autumn")
 	fileMix(t, s, ids, "Bravo", "Rain")
-	tt.Frame()
+	redraw(s)
 	chooseIn(t, s, tt, "Autumn, folder, 1 item", "Rename folder…")
 	if s.naming.Peek() == nil || s.naming.Peek().value.Peek() != "Autumn" {
 		t.Fatalf("Rename asks %+v", s.naming)
@@ -165,7 +165,7 @@ func TestSidebarFolderDrag(t *testing.T) {
 	col := s.svc.Collection
 	autumn := fileMix(t, s, ids, "Alpha", "Autumn")
 	fileMix(t, s, ids, "Bravo", "Winter")
-	tt.Frame()
+	redraw(s)
 	dragSide(t, s, tt, "Charlie", "Autumn, folder, 1 item")
 	dragSide(t, s, tt, "Road trip, pinned", "Winter, folder, 1 item")
 	if got, want := folderList(s), []string{"Autumn: Alpha, Charlie", "Winter: Bravo, Road trip"}; !slices.Equal(got, want) {
@@ -211,7 +211,7 @@ func TestSidebarFolderOpen(t *testing.T) {
 	s, tt, ids := sideShell(t, "", "Storm", "Sun", "Rain")
 	weather := fileMix(t, s, ids, "Rain", "Weather")
 	fileMix(t, s, ids, "Sun", "Weather")
-	tt.Frame()
+	redraw(s)
 	head := "Weather, folder, 2 items"
 	shows := func(label string) bool { _, ok := tt.Find(label); return ok }
 	click(t, s, tt, head)
@@ -238,12 +238,12 @@ func TestSidebarFolderOpen(t *testing.T) {
 		t.Error("closed while searching, the folder shows what it holds")
 	}
 	s.order.side = "weath"
-	tt.Frame()
+	redraw(s)
 	if !shows("Sun") || !shows("Rain") || shows("Storm") {
 		t.Errorf("searched by its name, the sidebar shows %q", tt.Texts())
 	}
 	s.order.side = ""
-	tt.Frame()
+	redraw(s)
 	if shows("Sun") {
 		t.Error("with no search, the folder closed opens")
 	}
@@ -268,7 +268,7 @@ func TestSidebarFolderKeys(t *testing.T) {
 	autumn := fileMix(t, s, ids, "Alpha", "Autumn")
 	fileMix(t, s, ids, "Bravo", "Autumn")
 	fileMix(t, s, ids, "Charlie", "Winter")
-	tt.Frame()
+	redraw(s)
 	head := "Autumn, folder, 2 items"
 	focusOn(t, tt, head)
 	tt.Key(0, ui.KeyEnter)
@@ -353,7 +353,7 @@ func TestPlayFolder(t *testing.T) {
 	if err := col.FileInFolder(both, library.Mark{ID: "sp:gone", Title: "Gone"}); err != nil {
 		t.Fatal(err)
 	}
-	tt.Frame()
+	redraw(s)
 	chooseIn(t, s, tt, "Both, folder, 3 items", "Play folder")
 	s.settle(t, func(st player.State) bool { return len(st.Queue) > 0 })
 	var got []string
@@ -363,7 +363,7 @@ func TestPlayFolder(t *testing.T) {
 	if want := []string{testTracks[0].ID, testTracks[1].ID, testTracks[2].ID}; !slices.Equal(got, want) {
 		t.Errorf("the queue holds %q, want %q", got, want)
 	}
-	tt.Frame()
+	redraw(s)
 	if !slices.ContainsFunc(tt.Texts(), func(text string) bool {
 		return strings.HasPrefix(text, "Gone didn't load, so the folder plays without it: ")
 	}) {

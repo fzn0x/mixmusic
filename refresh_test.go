@@ -301,7 +301,7 @@ func TestRefreshButtonFollows(t *testing.T) {
 		t.Fatal("the button isn't dimmed on the stats")
 	}
 	s.navigate("/album/al-x")
-	tt.Frame()
+	redraw(s)
 	if s.nothingToRefresh() {
 		t.Error("the button stays dimmed on the album")
 	}
@@ -450,7 +450,7 @@ func TestSpotifyLikedStartsAgain(t *testing.T) {
 	}
 	// The second page, as load more brings it.
 	s.tookSpotifyLiked(first, first.answers, app.TrackPage{Tracks: testTracks[2:4], Total: 4}, nil)
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText(testTracks[3].Title) || tt.HasText("load more") {
 		t.Fatalf("load more didn't add the second page: %q", tt.Texts())
 	}
@@ -462,14 +462,14 @@ func TestSpotifyLikedStartsAgain(t *testing.T) {
 		t.Errorf("the refresh's first page didn't start the list again: %q", tt.Texts())
 	}
 	s.tookSpotifyLiked(first, first.answers-1, app.TrackPage{Tracks: testTracks[2:4], Total: 4}, nil)
-	tt.Frame()
+	redraw(s)
 	if tt.HasText(testTracks[3].Title) {
 		t.Errorf("a page of load more of the first page before stayed: %q", tt.Texts())
 	}
 
 	// Another account's, after signing in, as clear(s.loads) leaves it.
 	s.loads["spotify:liked"] = &loaded[app.TrackPage]{done: true, value: app.TrackPage{Tracks: testTracks[5:6], Total: 1}}
-	tt.Frame()
+	redraw(s)
 	if tt.HasText(testTracks[4].Title) || !tt.HasText(testTracks[5].Title) {
 		t.Errorf("another first page didn't start the list again: %q", tt.Texts())
 	}

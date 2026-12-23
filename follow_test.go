@@ -171,7 +171,7 @@ func TestLocalFollowSignedIn(t *testing.T) {
 	if err := s.svc.Collection.SetArtistFollowed(testArtist, true); err != nil {
 		t.Fatal(err)
 	}
-	tt.Frame()
+	redraw(s)
 	if !headSays(tt, "following") {
 		t.Fatalf("the page shows %q", tt.Texts())
 	}
@@ -186,10 +186,10 @@ func TestLocalFollowSignedIn(t *testing.T) {
 		t.Fatal(err)
 	}
 	s.loads["artist:"+testArtist.ID].(*loaded[media.Artist]).value.Following = true
-	tt.Frame()
+	redraw(s)
 	click(t, s, tt, "following")
 	eventually(t, s, "the unfollow on YouTube Music", func() bool { return len(f.made()) == 1 })
-	tt.Frame()
+	redraw(s)
 	if s.svc.Collection.FollowsArtist(testArtist.ID) || f.made()[0] != "unfollow "+testArtist.ID || !headSays(tt, "follow") {
 		t.Errorf("unfollowed in both: %q, asked the service to %q", tt.Texts(), f.made())
 	}
@@ -255,7 +255,7 @@ func TestNewReleasesShelf(t *testing.T) {
 	}) bool {
 		return f.source == media.SourceYouTube
 	})
-	tt.Frame()
+	redraw(s)
 	if tt.HasText("Low Tide") || !tt.HasText("Pier at Night") {
 		t.Errorf("Home › YouTube Music shows %q", tt.Texts())
 	}

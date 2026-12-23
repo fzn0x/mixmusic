@@ -153,7 +153,7 @@ func TestYouTubeAlbumsShowAsTheyCome(t *testing.T) {
 		t.Errorf("the albums show %q", tt.Texts())
 	}
 	s.loads["youtube:albums"] = &loaded[[]media.Album]{}
-	tt.Frame()
+	redraw(s)
 	if tt.HasText("Blue Hour") || !tt.HasText("Loading") || tt.HasText("Loading more…") {
 		t.Errorf("before the first page the library shows %q", tt.Texts())
 	}

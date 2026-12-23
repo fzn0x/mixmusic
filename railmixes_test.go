@@ -125,7 +125,7 @@ func TestSidebarMixesMove(t *testing.T) {
 	s.order.side = ""
 	s.setPref(func(st *settings.Settings) { st.MixesSort = settings.MixesByTitle })
 	s.save()
-	tt.Frame()
+	redraw(s)
 	dragSide(t, s, tt, "Storm", "Rain")
 	if got, want := mixesKept(t, s), []string{"Rain", "Sun", "Storm", "Rainbow"}; !slices.Equal(got, want) {
 		t.Errorf("sorted by title, a drag made the library %q", got)

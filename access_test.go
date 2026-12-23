@@ -72,7 +72,7 @@ func TestPhoneControlsHaveNames(t *testing.T) {
 	unnamed(t, "the now playing sheet", tt)
 	for _, page := range []int{sheetLyrics, sheetQueue} {
 		s.phone.pages.Set(page)
-		tt.Frame()
+		redraw(s)
 		settle(tt)
 		unnamed(t, fmt.Sprintf("the sheet's page %d", page), tt)
 	}

@@ -22,21 +22,21 @@ func TestHomeSpotifyTilePivotAndDismiss(t *testing.T) {
 
 	// Filtering to YouTube Music hides Add Spotify immediately.
 	s.homeFilter = 3
-	tt.Frame()
+	redraw(s)
 	if _, ok := tt.Find(locales.HomeAddSpotify()); ok {
 		t.Error("Add Spotify shown on YouTube Music pivot")
 	}
 
 	// Filtering to Yours also hides Add Spotify.
 	s.homeFilter = 1
-	tt.Frame()
+	redraw(s)
 	if _, ok := tt.Find(locales.HomeAddSpotify()); ok {
 		t.Error("Add Spotify shown on Yours pivot")
 	}
 
 	// Dismissing on Everything hides it permanently without navigating away.
 	s.homeFilter = 0
-	tt.Frame()
+	redraw(s)
 	click(t, s, tt, locales.HomeEditHide(locales.HomeAddSpotify()))
 	if s.router.Path() != "/" {
 		t.Errorf("dismissing Add Spotify navigated to %q", s.router.Path())
@@ -205,7 +205,7 @@ func TestHomeEditSpotifyTileEligibility(t *testing.T) {
 	// Turning Spotify on while signed in also omits the row.
 	s.setPref(func(st *settings.Settings) { st.SpotifyOn = true })
 	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{Spotify: app.SpotifyAccount{SignedIn: true}}}
-	tt.Frame()
+	redraw(s)
 	if _, ok := tt.Find(locales.HomeEditHide(locales.HomeAddSpotify())); ok {
 		t.Error("Hide Add Spotify shown while signed in to Spotify")
 	}

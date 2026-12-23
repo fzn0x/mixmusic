@@ -212,7 +212,7 @@ func TestShelfMoreWaitsAndFails(t *testing.T) {
 		t.Fatalf("try again didn't ask for the page again: %+v", s.loads[fetchKey])
 	}
 	s.loads[fetchKey] = &loaded[[]media.Shelf]{done: true, value: []media.Shelf{{Source: media.SourceYouTube, Items: moreAlbums("Mix", 20)}}}
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("Mix 19") || tt.HasText("YouTube Music is away") {
 		t.Errorf("the page that came: %q", tt.Texts())
 	}
@@ -339,7 +339,7 @@ func TestShelfMoreRecent(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText(newest) || tt.HasText("Played 03") {
 		t.Fatalf("the shelf's row of the %d played last: %q", recentCap, tt.Texts())
 	}

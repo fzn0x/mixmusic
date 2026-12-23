@@ -252,7 +252,7 @@ func TestPodcastsLibrary(t *testing.T) {
 	if err := s.svc.Collection.SetPodcastFollowed(t.Context(), testShow, true); err != nil {
 		t.Fatal(err)
 	}
-	tt.Frame()
+	redraw(s)
 	if !showsText(tt.Texts(), "Following") || !tt.HasText("Night Science") {
 		t.Errorf("the library shows %q", tt.Texts())
 	}

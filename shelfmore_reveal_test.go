@@ -347,7 +347,7 @@ func TestShelfMoreFocusMarkGoes(t *testing.T) {
 	}
 	// The mark's key is the More's: built at once, it takes the focus.
 	s.shelfMore.focus = mark
-	tt.Frame()
+	redraw(s)
 	if focusedName(tt) != more {
 		t.Errorf("the More keyed %q didn't take the focus passed to it now", mark)
 	}

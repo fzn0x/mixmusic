@@ -405,7 +405,7 @@ func TestPhoneSeekSwipeLeavesTheLoop(t *testing.T) {
 	s.settle(t, func(st player.State) bool { return st.Loop.Active() })
 	s.p.Time(70*time.Second, 0)
 	s.settle(t, func(st player.State) bool { return st.Position == 70*time.Second })
-	tt.Frame()
+	redraw(s)
 	settle(tt)
 	bar, _ = tt.Find(locales.PlayerSeek())
 	// Near A, the handle's reach from it.

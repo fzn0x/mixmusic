@@ -73,7 +73,7 @@ func TestYTDLPMissingNotNow(t *testing.T) {
 	again.loads["tools"] = &loaded[tools.Status]{done: true, value: tools.Status{
 		YTDLP: tools.Tool{Found: true, Version: "2025.01.01", Latest: "2026.10.01"},
 	}}
-	tt2.Frame()
+	redraw(again)
 	if again.svc.Preferences.Get().Home.SkippedYTDLPMissing {
 		t.Error("SkippedYTDLPMissing = true after yt-dlp appeared, want false")
 	}
@@ -101,7 +101,7 @@ func TestYTDLPMissingKeepsSkippedRelease(t *testing.T) {
 
 	// Uninstall yt-dlp and dismiss the missing notice.
 	s.loads["tools"] = &loaded[tools.Status]{done: true, value: tools.Status{}}
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("Some tracks need yt-dlp") {
 		t.Fatalf("no missing yt-dlp notice: %q", tt.Texts())
 	}
@@ -113,7 +113,7 @@ func TestYTDLPMissingKeepsSkippedRelease(t *testing.T) {
 	// Reinstalling the same outdated version clears the missing dismissal
 	// without bringing back the skipped release's notice.
 	s.loads["tools"] = &loaded[tools.Status]{done: true, value: outdated}
-	tt.Frame()
+	redraw(s)
 	if got := s.svc.Preferences.Get().Home; got.SkippedYTDLP != "2026.10.01" || got.SkippedYTDLPMissing {
 		t.Fatalf("after yt-dlp returned: %+v", got)
 	}
@@ -138,14 +138,14 @@ func TestYTDLPMissingReturnsWhenRemoved(t *testing.T) {
 	s.loads["tools"] = &loaded[tools.Status]{done: true, value: tools.Status{
 		YTDLP: tools.Tool{Found: true, Managed: true, Version: "2026.10.22"},
 	}}
-	tt.Frame()
+	redraw(s)
 	if s.svc.Preferences.Get().Home.SkippedYTDLPMissing {
 		t.Fatal("SkippedYTDLPMissing stayed true after yt-dlp was found")
 	}
 
 	// Removing yt-dlp again brings the notice back, including after restart.
 	s.loads["tools"] = &loaded[tools.Status]{done: true, value: tools.Status{}}
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("Some tracks need yt-dlp") {
 		t.Errorf("missing yt-dlp notice did not return after removal: %q", tt.Texts())
 	}

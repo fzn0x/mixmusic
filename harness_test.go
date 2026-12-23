@@ -91,6 +91,15 @@ func drain(s *shell) {
 	sawLoads(s)
 }
 
+// redraw shows in the windows of s what a test changed itself, as the
+// handler that changes it does once it is done (touch). drain leaves that
+// out, so that a handler of the window that forgets it fails a test.
+func redraw(s *shell) {
+	s.touch()
+	s.loadsChanged()
+	drain(s)
+}
+
 // followPrefs tells the windows of s of the settings a control or a test
 // changed, as the app tells the window that saved them (refresh).
 func followPrefs(s *shell) {

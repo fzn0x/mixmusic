@@ -72,7 +72,7 @@ func TestLibrarySearchTellsMixesAndDownloads(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	tt.Frame()
+	redraw(s)
 	tt.Advance(time.Second)
 	if want := locales.SearchWhereMixes(2); !tt.HasText(want) {
 		t.Errorf("no %q: %q", want, tt.Texts())
@@ -81,7 +81,7 @@ func TestLibrarySearchTellsMixesAndDownloads(t *testing.T) {
 	if err := s.svc.Collection.SetLiked(context.Background(), tr, false); err != nil {
 		t.Fatal(err)
 	}
-	tt.Frame()
+	redraw(s)
 	tt.Advance(time.Second)
 	if tt.HasText(locales.LibraryLiked()) {
 		t.Errorf("still liked: %q", tt.Texts())

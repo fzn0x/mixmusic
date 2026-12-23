@@ -316,7 +316,7 @@ func TestCommentsStates(t *testing.T) {
 	s := newTestShell(t)
 	tt := tester(t, s)
 	s.showPanel(panelComments)
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText(locales.CommentsPlayToSee()) {
 		t.Errorf("nothing plays: %q", tt.Texts())
 	}

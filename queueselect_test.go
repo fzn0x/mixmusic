@@ -170,7 +170,7 @@ func TestQueueSelectionPlaylists(t *testing.T) {
 	}
 	s.loads["accounts"] = signedInTo(true, false)
 	s.loads["youtube:playlists"] = &loaded[[]media.Playlist]{done: true, value: []media.Playlist{roadTrip}}
-	tt.Frame()
+	redraw(s)
 	click(t, s, tt, "add to playlist")
 	asks.hold()
 	if err := tt.ChooseMenuItem("YouTube Music", "Road trip"); err != nil {
@@ -201,7 +201,7 @@ func TestPhoneSelectQueueEntries(t *testing.T) {
 	if err := tt.ChooseMenuItem(locales.TrackSelectItem()); err != nil {
 		t.Fatalf("%v: the entry's menu holds %q", err, tt.Menu())
 	}
-	tt.Frame()
+	redraw(s)
 	r, _ = sheetText(tt, testTracks[2].Title)
 	tap(s, tt, r.X+r.W/2, r.Y+r.H/2)
 	if got := queueTitles(s); !slices.Equal(got, titles(1, 2)) {

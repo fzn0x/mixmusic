@@ -68,13 +68,13 @@ func TestAudioAsAccountRow(t *testing.T) {
 	// The settings of before, whose switch was on, choose Every track.
 	s.setPref(func(st *settings.Settings) { st.AudioAsAccount = true })
 	s.save()
-	tt.Frame()
+	redraw(s)
 	if got := chosenAudioAsAccount(tt); got != locales.AudioAsAccountEvery() {
 		t.Errorf("audioAsAccount on shows %q as chosen", got)
 	}
 
 	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{YouTube: app.YouTubeAccount{SignedIn: true}}}
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText(audioAsAccountDescription()) || tt.HasText(signedOut) {
 		t.Errorf("signed in, the row asks to sign in: %q", tt.Texts())
 	}
@@ -198,7 +198,7 @@ func TestAudioAsAccountOfNotTheFirstAccount(t *testing.T) {
 	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{
 		YouTube: app.YouTubeAccount{SignedIn: true, Premium: true, AuthUser: 1}}}
 	tt := tester(t, s)
-	tt.Frame()
+	redraw(s)
 	if tt.HasText(audioAsAccountOfferText()) {
 		t.Error("offered for another Google account than the first")
 	}
@@ -208,7 +208,7 @@ func TestAudioAsAccountOfNotTheFirstAccount(t *testing.T) {
 	}
 
 	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{YouTube: app.YouTubeAccount{SignedIn: true}}}
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText(audioAsAccountDescription()) || tt.HasText(locales.AudioAsAccountNotFirst()) {
 		t.Errorf("the first account's row: %q", tt.Texts())
 	}

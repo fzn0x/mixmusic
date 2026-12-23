@@ -173,7 +173,7 @@ func TestQueueHoverScrollsLongTitle(t *testing.T) {
 	// Switch to Scroll mode under normal motion (plugged in, ReduceMotion false).
 	s.setPref(func(st *settings.Settings) { st.LongTitles = settings.LongTitlesScroll })
 	tt.MoveTo(pt(10, 10))
-	tt.Frame()
+	redraw(s)
 	if tt.FrameRequested() {
 		t.Fatal("idle window in scroll mode has a frame pending")
 	}

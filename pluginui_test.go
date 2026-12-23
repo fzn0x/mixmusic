@@ -259,7 +259,7 @@ func TestPluginPasswordInput(t *testing.T) {
 		t.Fatalf("no-handler draft = %q, want ephemeral", got)
 	}
 	tt.Key(0, ui.KeyEnter)
-	tt.Frame()
+	redraw(s)
 	if got := s.pluginDrafts["plugin-page-0:pw"].Peek(); got != "" {
 		t.Errorf("no-handler password draft after Enter = %q, want empty", got)
 	}

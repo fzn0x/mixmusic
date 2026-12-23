@@ -97,7 +97,7 @@ func TestPlaceLeftAlone(t *testing.T) {
 	// Over before the frames: Windows' clock moves in steps, and in
 	// the same step time.Now() is not after the wait's end.
 	s.back.until = time.Now().Add(-time.Millisecond)
-	tt.Frame()
+	redraw(s)
 	tt.Frame()
 	if s.back != nil || s.pageY() == 0 {
 		t.Errorf("after placeWait, the page went to %v", s.pageY())

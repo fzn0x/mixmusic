@@ -107,7 +107,7 @@ func TestNowPlayingSongClip(t *testing.T) {
 		t.Errorf("loads %s", js)
 	}
 	framesUntil(t, s, tt, page, "playing: true, active: true")
-	tt.Frame()
+	redraw(s)
 	r, ok := tt.Find("Song clip: " + testTracks[0].Title)
 	if !ok {
 		t.Fatalf("no clip: %q", tt.Texts())
@@ -173,7 +173,7 @@ func TestSongClipsRow(t *testing.T) {
 		t.Fatal(err)
 	}
 	s.refresh()
-	tt.Frame()
+	redraw(s)
 	if sw, _ := tt.AccessByRole(ui.RoleSwitch, "Show songs' and albums' clips"); !sw.Disabled {
 		t.Errorf("with moving covers off, the switch is %+v", sw)
 	}

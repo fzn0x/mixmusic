@@ -143,7 +143,7 @@ func TestShareKeepsInStep(t *testing.T) {
 	if got := copied(); !slices.Equal(got, []string{"https://music.youtube.com/playlist?list=PLkept"}) {
 		t.Errorf("copied %q", got)
 	}
-	tt.Frame()
+	redraw(s)
 	if got := s.router.Path(); got != playlistPath("yt:PLkept") {
 		t.Errorf("linked, the window shows %q", got)
 	}

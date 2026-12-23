@@ -36,7 +36,7 @@ func TestYouTubeSignInSaysPageOnPhones(t *testing.T) {
 				t.Errorf("the hint wants %q, not %q: %q", tc.hint, tc.otherHint, tt.Texts())
 			}
 			s.signingIn = "youtube"
-			tt.Frame()
+			redraw(s)
 			if !tt.HasText(tc.waiting) || tt.HasText(tc.otherWaiting) {
 				t.Errorf("the button wants %q, not %q: %q", tc.waiting, tc.otherWaiting, tt.Texts())
 			}
@@ -73,7 +73,7 @@ func TestSpotifySignInSaysPageOnPhones(t *testing.T) {
 
 			s.signingIn = ""
 			s.notes = nil
-			tt.Frame()
+			redraw(s)
 			if err := tt.Click(locales.AccountSettingsSignInSpotify()); err != nil {
 				t.Fatalf("click sign in to spotify: %v", err)
 			}

@@ -66,7 +66,7 @@ func TestEpisodeDetailsTab(t *testing.T) {
 	tt := testerOf(t, s, 1280, 1800)
 	show(s, tt, "/now-playing")
 	s.open("/lyrics")
-	tt.Frame()
+	redraw(s)
 	tt.Advance(time.Second)
 	texts := tt.Texts()
 	if n := countText(texts, "Why we dream, and what the owls know."); n != 2 {
@@ -86,7 +86,7 @@ func TestEpisodeDetailsTab(t *testing.T) {
 
 	s.p.Next()
 	s.settle(t, func(st player.State) bool { cur, ok := st.Current(); return ok && cur.Track.ID == testTracks[0].ID })
-	tt.Frame()
+	redraw(s)
 	tt.Advance(time.Second)
 	texts = tt.Texts()
 	if countText(texts, "Paper boats on the river") != 2 || !slices.Contains(texts, "lyrics") || showsText(texts, "owls know") {
@@ -104,7 +104,7 @@ func TestEpisodeDetailsSeek(t *testing.T) {
 	s := detailsShell(t, &loaded[media.EpisodeDetails]{done: true, value: testDetails()})
 	tt := testerOf(t, s, 1280, 1000)
 	s.open("/lyrics")
-	tt.Frame()
+	redraw(s)
 	// The accent's ink of the lines of the first two chapters: a line lit
 	// is all of it, one that isn't only its time. Each line is measured
 	// against itself, as glyphs draw apart on each system.
@@ -171,18 +171,18 @@ func TestEpisodeDetailsLoading(t *testing.T) {
 	s := detailsShell(t, &loaded[media.EpisodeDetails]{})
 	tt := testerOf(t, s, 1280, 1000)
 	s.open("/lyrics")
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("Looking for the details…") || !showsText(tt.Texts(), "Night Science") || !showsText(tt.Texts(), "34 min") {
 		t.Errorf("while the details load, the panel shows %q", tt.Texts())
 	}
 	s.loads[key] = &loaded[media.EpisodeDetails]{done: true, err: fmt.Errorf("No details found for this episode.: %w", app.ErrNoEpisodeDetails)}
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("No details found for this episode.") || tt.HasText("try again") {
 		t.Errorf("an episode without details shows %q", tt.Texts())
 	}
 	failed := &loaded[media.EpisodeDetails]{done: true, err: fmt.Errorf("The episode's details can't be loaded right now.")}
 	s.loads[key] = failed
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("can't be loaded right now") {
 		t.Fatalf("the failure shows %q", tt.Texts())
 	}

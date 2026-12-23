@@ -93,7 +93,7 @@ func TestEditPlaylistItems(t *testing.T) {
 	}
 	show(s, tt2, playlistPath(bandPractice.ID))
 	s.loads["playlist:"+bandPractice.ID] = &loaded[media.Playlist]{done: true, value: bandPractice}
-	tt2.Frame()
+	redraw(s)
 	if items := pageMenu(t, tt2); slices.Contains(items, rename) || slices.Contains(items, deleteSpotify) {
 		t.Errorf("the page of a playlist they collaborate on has the menu %q", items)
 	}
@@ -107,7 +107,7 @@ func TestEditPlaylistItems(t *testing.T) {
 
 	// Signed out of the service: none.
 	s.loads["accounts"] = signedInTo(false, false)
-	tt.Frame()
+	redraw(s)
 	if items := pageMenu(t, tt); slices.Contains(items, rename) || slices.Contains(items, details) {
 		t.Errorf("signed out, the page has the menu %q", items)
 	}

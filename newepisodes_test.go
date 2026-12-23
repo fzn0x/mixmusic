@@ -65,7 +65,7 @@ func TestNewEpisodesLibrary(t *testing.T) {
 		t.Errorf("New episodes come after Keep listening: %v, %v", news, keep)
 	}
 	s.svc.Collection.SetPlayed(testShow.Episodes[0], true)
-	tt.Frame()
+	redraw(s)
 	if tt.HasText("new episodes") {
 		t.Errorf("played, the episode is still new: %q", tt.Texts())
 	}

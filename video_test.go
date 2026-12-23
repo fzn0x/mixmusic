@@ -332,14 +332,14 @@ func TestNowPlayingVideo(t *testing.T) {
 	// So does the window hiding, as in the tray: no frame comes then.
 	s.idleVideo()
 	waitScript(t, s, page, "active: false")
-	tt.Frame()
+	redraw(s)
 	tt.Advance(time.Second)
 	waitScript(t, s, page, "active: true")
 
 	// And pausing.
 	s.p.Toggle()
 	s.settle(t, func(st player.State) bool { return !st.Playing })
-	tt.Frame()
+	redraw(s)
 	waitScript(t, s, page, "playing: false, active: true")
 
 	// A song after it drops the picture.
@@ -347,7 +347,7 @@ func TestNowPlayingVideo(t *testing.T) {
 	s.settle(t, func(st player.State) bool {
 		return st.Playing && st.Source != nil && st.Source.Track.ID == testTracks[0].ID
 	})
-	tt.Frame()
+	redraw(s)
 	waitScript(t, s, page, "mv.clear()")
 	if _, ok := tt.Find("Visualizer"); !ok {
 		t.Error("the song has no visualizer")
@@ -483,7 +483,7 @@ func TestNowPlayingVideoOff(t *testing.T) {
 			t.Fatal("the failure didn't come back")
 		}
 	}
-	tt.Frame()
+	redraw(s)
 	if _, ok := tt.Find("Music video: " + track.Title); ok {
 		t.Error("a picture that failed still shows")
 	}

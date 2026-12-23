@@ -169,7 +169,7 @@ func TestPhoneYouTubeComputerSignIn(t *testing.T) {
 
 	// No computer paired.
 	f.paired = nil
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText(locales.AccountSettingsYouTubeComputerNone()) {
 		t.Fatalf("no computer paired: %q", tt.Texts())
 	}

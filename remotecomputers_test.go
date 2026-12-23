@@ -81,7 +81,7 @@ func TestPhoneRemoteByAddress(t *testing.T) {
 	add := func(addr string) {
 		t.Helper()
 		s.remote.add.addr = addr
-		tt.Frame()
+		redraw(s)
 		if err := tt.Click(locales.RemotePhoneAdd()); err != nil {
 			t.Fatal(err)
 		}

@@ -80,7 +80,7 @@ func TestUpNextListsPlayed(t *testing.T) {
 
 	r, _ := tt.Find("Song 01")
 	tt.RightClickAt(pt(r.X+r.W/2, r.Y+r.H/2))
-	tt.Frame()
+	redraw(s)
 	menu := tt.Menu()
 	if !slices.Contains(menu, locales.PanelPlayNext()) {
 		t.Errorf("a played entry's menu has no Play next: %q", menu)

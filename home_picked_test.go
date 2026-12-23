@@ -36,7 +36,7 @@ func TestHomeShowsPickedForYou(t *testing.T) {
 
 	pick := media.Track{ID: "yt:pick0000001", Source: media.SourceYouTube, Title: "Picked Song", Artists: []media.Ref{{Name: "Band"}}}
 	s.loads[homePicked] = &loaded[[]app.Pick]{done: true, value: []app.Pick{{Track: pick, Reason: app.PickLike}}}
-	tt.Frame()
+	redraw(s)
 	titles := []string{"Recently played", "Your mixes", "Picked for you"}
 	if got := homeShelfOrder(tt, titles...); !slices.Equal(got, titles) {
 		t.Errorf("Home shows %q, want %q", got, titles)
@@ -49,7 +49,7 @@ func TestHomeShowsPickedForYou(t *testing.T) {
 	}
 
 	arrangeHome(s, settings.HomeShelf{Key: homeMixes, Title: "Your mixes"}, settings.HomeShelf{Key: homeRecent, Title: "Recently played"})
-	tt.Frame()
+	redraw(s)
 	tt.Frame()
 	if kept := keysOf(homeKept(t, s)); !slices.Equal(kept, []string{homeMixes, homeRecent, homePicked}) {
 		t.Errorf("an arrangement made before keeps %q", kept)
@@ -62,7 +62,7 @@ func TestHomeShowsPickedForYou(t *testing.T) {
 	// Placed by the user, as when they had added it to Home themselves, it
 	// stays where they put it.
 	arrangeHome(s, settings.HomeShelf{Key: homePicked, Title: "Picked for you"}, settings.HomeShelf{Key: homeMixes, Title: "Your mixes"}, settings.HomeShelf{Key: homeRecent, Title: "Recently played"})
-	tt.Frame()
+	redraw(s)
 	tt.Frame()
 	if kept := keysOf(homeKept(t, s)); !slices.Equal(kept, []string{homePicked, homeMixes, homeRecent}) {
 		t.Errorf("Picked for you placed first keeps %q", kept)
@@ -73,7 +73,7 @@ func TestHomeShowsPickedForYou(t *testing.T) {
 	}
 
 	arrangeHome(s, withHidden(s.set.HomeShelves, homePicked, true)...)
-	tt.Frame()
+	redraw(s)
 	tt.Frame()
 	if tt.HasText("Picked Song") {
 		t.Error("Picked for you shows, hidden")

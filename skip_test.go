@@ -58,7 +58,7 @@ func TestSkipButtons(t *testing.T) {
 
 	s.setPref(func(st *settings.Settings) { st.PodcastSkip.Back, st.PodcastSkip.Forward = 5, 60 })
 	s.save()
-	tt.Frame()
+	redraw(s)
 	if _, ok := tt.AccessNamed("Back 5 seconds"); !ok {
 		t.Errorf("Skip back at 5 seconds: %q", tt.Texts())
 	}
@@ -77,7 +77,7 @@ func TestSkipButtons(t *testing.T) {
 		cur, ok := st.Current()
 		return ok && cur.Track.ID == testTracks[0].ID && st.Playing
 	})
-	tt.Frame()
+	redraw(s)
 	if _, ok := tt.AccessNamed("Forward 60 seconds"); ok {
 		t.Error("a song shows the episode's skip buttons")
 	}

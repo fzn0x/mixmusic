@@ -428,7 +428,7 @@ func TestCollaborationsShelf(t *testing.T) {
 
 	// Without collaborations, no shelf.
 	s.loads["spotify:playlists"] = &loaded[[]media.Playlist]{done: true, value: []media.Playlist{roadList, followedList}}
-	tt.Frame()
+	redraw(s)
 	if _, ok := findFold(tt, "Playlists you collaborate on"); ok || !tt.HasText(roadList.Title) {
 		t.Errorf("without collaborations, the library shows %q", tt.Texts())
 	}

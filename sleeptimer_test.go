@@ -395,7 +395,7 @@ func TestSleepSettings(t *testing.T) {
 	if got.Fade != 60 || !got.Bedtime {
 		t.Fatalf("the settings keep %+v", got)
 	}
-	tt.Frame()
+	redraw(s)
 	if !showsExactly(tt, "End of the window of Every day") {
 		t.Fatalf("no window of every day: %q", tt.Texts())
 	}

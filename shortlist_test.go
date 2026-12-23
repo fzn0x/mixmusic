@@ -37,7 +37,7 @@ func TestSpotifyLibraryInPart(t *testing.T) {
 
 	s.loads["spotify:playlists"] = &loaded[[]media.Playlist]{done: true, value: []media.Playlist{roadList},
 		err: &media.ShortList{Got: 1, Total: 120, Cut: true, Err: errors.New("spotify gives apps no more of a list")}}
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("Showing 1 of 120 playlists, the most Spotify gives apps") || tt.HasText("try again") {
 		t.Errorf("a list cut shows %q", tt.Texts())
 	}

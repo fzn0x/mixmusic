@@ -290,7 +290,7 @@ func TestBarHeadOtherPage(t *testing.T) {
 		t.Errorf("the next page starts at %v, its head in the top bar: %v", s.pageScrolled().Y(), ok)
 	}
 	s.router.Back()
-	tt.Frame()
+	redraw(s)
 	tt.Advance(time.Second)
 	if s.pageScrolled().Y() != at || !topBarHas(tt, "Play "+a.Title) {
 		t.Errorf("back, the page is at %v, not %v, and the top bar shows %q", s.pageScrolled().Y(), at, tt.Texts())

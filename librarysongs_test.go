@@ -112,7 +112,7 @@ func TestLibrarySongs(t *testing.T) {
 	if err := s.svc.Collection.SetLiked(context.Background(), glosoli, true); err != nil {
 		t.Fatal(err)
 	}
-	tt.Frame()
+	redraw(s)
 	if menu := menuOf(t, tt, glosoli.Title); slices.Contains(menu, "Add to library") || slices.Contains(menu, "Remove from library") {
 		t.Errorf("signed out, the menu holds %q", menu)
 	}

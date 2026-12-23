@@ -35,12 +35,12 @@ func TestPickedItemsOnce(t *testing.T) {
 	}
 
 	s.svc.Collection.HideSuggestion(first)
-	tt.Frame()
+	redraw(s)
 	if tt.HasText("Picked Song") || !tt.HasText("Other Pick") {
 		t.Error("a song hidden from suggestions stays on Picked for you")
 	}
 	s.svc.Collection.ShowSuggestion(first)
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("Picked Song") {
 		t.Error("a song shown again doesn't come back to Picked for you")
 	}
@@ -62,7 +62,7 @@ func TestPickedItemsOnce(t *testing.T) {
 	again := slices.Clone(picks)
 	again[0].Track.Title = "Picked Again"
 	s.loads[homePicked] = &loaded[[]app.Pick]{done: true, value: again}
-	tt.Frame()
+	redraw(s)
 	if sameItems(s.home.picked.items, made) || !tt.HasText("Picked Again") || tt.HasText("Picked Song") {
 		t.Error("Picked for you keeps the songs of the answer before")
 	}

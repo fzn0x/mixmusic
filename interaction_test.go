@@ -435,7 +435,7 @@ func TestLyricsCredit(t *testing.T) {
 	s.settle(t, func(st player.State) bool { return st.Playing })
 	tt := testerOf(t, s, 1280, 900)
 	s.open("/lyrics")
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("lyrics from Unison · submitted by Harbour Keeper") {
 		t.Errorf("Unison's credit: %q", tt.Texts())
 	}
@@ -449,7 +449,7 @@ func TestLyricsCredit(t *testing.T) {
 		}
 	}
 	s.loads[key] = &loaded[lyrics.Lyrics]{done: true, value: lyrics.Lyrics{Synced: true, Source: "LRCLIB", Lines: []lyrics.Line{{TimeMs: 0, Text: "Paper kites"}}}}
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("lyrics from LRCLIB") || tt.HasText("submitted by") {
 		t.Errorf("LRCLIB's credit: %q", tt.Texts())
 	}
@@ -466,7 +466,7 @@ func TestLyricsTryAgain(t *testing.T) {
 	s.settle(t, func(st player.State) bool { return st.Playing })
 	tt := testerOf(t, s, 1280, 900)
 	s.open("/lyrics")
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("Lyrics can't be loaded right now: lyrics: LRCLIB isn't answering") || !tt.HasText("try again") {
 		t.Fatalf("the failure shows %q", tt.Texts())
 	}
@@ -476,14 +476,14 @@ func TestLyricsTryAgain(t *testing.T) {
 	}
 
 	s.loads[key] = &loaded[lyrics.Lyrics]{done: true, err: fmt.Errorf("No lyrics found for this track: %w", lyrics.ErrNotFound)}
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("No lyrics found for this track: lyrics: not found") || tt.HasText("try again") {
 		t.Errorf("a track without lyrics shows %q", tt.Texts())
 	}
 
 	// LRCLIB was too busy to look everywhere: trying again may find some.
 	s.loads[key] = &loaded[lyrics.Lyrics]{done: true, err: fmt.Errorf("No lyrics found for this track: %w", lyrics.ErrNotFoundYet)}
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("try again") {
 		t.Errorf("a track LRCLIB was too busy for shows %q", tt.Texts())
 	}
@@ -677,7 +677,7 @@ func TestYouTubePlaylistsAhead(t *testing.T) {
 	signIn := func() {
 		t.Helper()
 		s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{YouTube: app.YouTubeAccount{SignedIn: true}}}
-		tt.Frame()
+		redraw(s)
 		if youtubeOwn(s) == nil {
 			t.Fatal("signed in, the window didn't ask for the user's playlists")
 		}
@@ -940,7 +940,7 @@ func TestDeleteYouTubePlaylist(t *testing.T) {
 		t.Errorf("the library still shows it: %q", tt.Texts())
 	}
 	s.router.Back()
-	tt.Frame()
+	redraw(s)
 	if got := s.router.Path(); got == playlistPath(ownPlaylist.ID) {
 		t.Error("Back leads to the playlist deleted")
 	}
@@ -950,7 +950,7 @@ func TestDeleteYouTubePlaylist(t *testing.T) {
 	if err := more(tt); err != nil {
 		t.Fatal(err)
 	}
-	tt.Frame()
+	redraw(s)
 	click(t, s, tt, "delete")
 	answer <- errors.New("YouTube Music refused")
 	s.settle(t, func(player.State) bool { return !s.keeping[key] })
@@ -1523,7 +1523,7 @@ func TestQueueDrag(t *testing.T) {
 		tt.Frame()
 	}
 	tt.Release(pt(to.X+4, to.Y+4))
-	tt.Frame()
+	redraw(s)
 	s.settle(t, func(st player.State) bool { return st.Queue[1].Track.ID == testTracks[4].ID })
 	if got := s.p.State().Queue[2].Track.ID; got != testTracks[1].ID {
 		t.Errorf("the entry it went before is now %s", got)
@@ -1692,7 +1692,7 @@ func TestAboutRelease(t *testing.T) {
 		t.Errorf("About doesn't say the copy is a %s", build)
 	}
 	s.loads["release"] = &loaded[app.Release]{done: true, value: app.Release{Version: "0.4.0"}}
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("This is the newest version") || tt.HasText("is out") {
 		t.Errorf("the newest version shows as %q", tt.Texts())
 	}
@@ -1722,7 +1722,7 @@ func TestSearchSuggestions(t *testing.T) {
 		t.Error("the recent searches stay as they were before the search")
 	}
 	s.query = ""
-	tt.Frame()
+	redraw(s)
 	tt.Type("daft")
 	if tt.HasText("daft punk") {
 		t.Error("the box suggests before the typing pauses")

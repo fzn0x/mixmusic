@@ -71,7 +71,7 @@ func TestSearchSortMostPlayed(t *testing.T) {
 		t.Error("Best match tells of play counts")
 	}
 	s.searchSort.general = sortMostPlayed
-	tt.Frame()
+	redraw(s)
 	if !textOrder(tt.Texts(), "Loud Cover", "Quiet Cover", "Plain Cover", "Spotify Cover") {
 		t.Errorf("Most played: %q", tt.Texts())
 	}
@@ -131,7 +131,7 @@ func TestSearchSortNewestAlbums(t *testing.T) {
 		t.Error("the albums' choice reset the other pivots'")
 	}
 	s.searchSort.albums = sortBestMatch
-	tt.Frame()
+	redraw(s)
 	if !textOrder(tt.Texts(), "Sp Middle", "Yt Old", "Yt Undated", "Yt New") {
 		t.Errorf("Best match: %q", tt.Texts())
 	}

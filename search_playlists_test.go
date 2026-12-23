@@ -20,7 +20,7 @@ func TestSearchTellsOfSpotifyPlaylists(t *testing.T) {
 		t.Errorf("both services' playlists tell of Spotify's: %q", tt.Texts())
 	}
 	s.searchScope = slices.Index(searchScopes, "Spotify")
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText(note) {
 		t.Errorf("Spotify's playlists don't tell why: %q", tt.Texts())
 	}

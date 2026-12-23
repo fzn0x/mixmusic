@@ -186,7 +186,7 @@ func TestLinkThatFails(t *testing.T) {
 	tt := tester(t, s)
 	pasteInSearch(t, s, tt, link)
 	tt.Key(0, ui.KeyEnter)
-	tt.Frame()
+	redraw(s)
 	if want := locales.TopbarLinkCantOpen(app.ErrorText(youtube.ErrNotFound)); !tt.HasText(want) {
 		t.Errorf("no toast says %q: %q", want, tt.Texts())
 	}
@@ -214,7 +214,7 @@ func TestLinkThatFails(t *testing.T) {
 	if toast.message != locales.TopbarLinkSpotifySignIn() || toast.action != locales.ShellToastSettings() {
 		t.Errorf("the toast says %q, its button %q", toast.message, toast.action)
 	}
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText(toast.message) {
 		t.Errorf("no toast shows: %q", tt.Texts())
 	}
@@ -261,25 +261,25 @@ func TestPseudoLocaleLinks(t *testing.T) {
 	checkPseudo(t, "A radio link's suggestion", tt.Texts(), "Glass Harbor", "North Pier", link)
 
 	s.paletteOpen.Set(true)
-	tt.Frame()
+	redraw(s)
 	tt.Type(link)
 	tt.Frame()
 	if !tt.HasText(xa.CmdOpenLink()) {
 		t.Errorf("the palette doesn't offer to open the link: %q", tt.Texts())
 	}
 	s.paletteOpen.Set(false)
-	tt.Frame()
+	redraw(s)
 
 	pasteInSearch(t, s, tt, failing)
 	tt.Key(0, ui.KeyEnter)
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText(xa.TopbarLinkCantOpen("dial tcp: refused")) {
 		t.Errorf("no toast says why the link didn't open: %q", tt.Texts())
 	}
 	pasteInSearch(t, s, tt, "spotify:album:4m2880jivSbbyEGAKfITCa")
 	tt.Key(0, ui.KeyEnter)
 	waitLink(t, s, "spotify:album:4m2880jivSbbyEGAKfITCa")
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText(xa.TopbarLinkSpotifySignIn()) {
 		t.Errorf("no toast asks to sign in: %q", tt.Texts())
 	}

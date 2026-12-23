@@ -36,17 +36,51 @@ type phoneState struct {
 	// on is set while the frame lays the window out as a phone's.
 	on bool
 	// tab is the tab of the bar shown, which a page reached from any tab,
-	// as an album's, keeps.
-	tab int
+	// as an album's, keeps (tabSig).
+	tab *ui.Signal[int]
 	// foot is how tall the bars at the foot were as laid out last: the
 	// player bar and the tabs, which what floats over the pages, as the
-	// bar of the tracks picked, keeps above.
-	foot float32
+	// bar of the tracks picked, keeps above. footN follows it (footSig).
+	foot  float32
+	footN *ui.Signal[float32]
 	// sheet is set while the now playing sheet shows (nowsheet.go),
 	// opened over the page at sheetAt, and pages is its page.
-	sheet   bool
+	sheet   *ui.Signal[bool]
 	sheetAt string
-	pages   mobile.PageState
+	pages   *ui.Signal[int]
+}
+
+// tabSig is the tab of the phone's bar shown.
+func (p *phoneState) tabSig() *ui.Signal[int] {
+	if p.tab == nil {
+		p.tab = ui.NewSignal(0)
+	}
+	return p.tab
+}
+
+// footSig follows how tall the bars at the foot are: what a binding reads
+// to keep above them.
+func (p *phoneState) footSig() *ui.Signal[float32] {
+	if p.footN == nil {
+		p.footN = ui.NewSignal(p.foot)
+	}
+	return p.footN
+}
+
+// sheetSig is whether the now playing sheet shows.
+func (p *phoneState) sheetSig() *ui.Signal[bool] {
+	if p.sheet == nil {
+		p.sheet = ui.NewSignal(false)
+	}
+	return p.sheet
+}
+
+// pageSig is the now playing sheet's page.
+func (p *phoneState) pageSig() *ui.Signal[int] {
+	if p.pages == nil {
+		p.pages = ui.NewSignal(sheetPlaying)
+	}
+	return p.pages
 }
 
 // morePath is the page of the More tab.
@@ -98,7 +132,7 @@ func (s *shell) usePhone(w, h float32) {
 	s.widthClasses(w)
 	s.turnScreen(w, h)
 	if t := tabOf(s.router.Path()); t >= 0 {
-		s.phone.tab = t
+		s.phone.tabSig().Set(t)
 	}
 }
 
@@ -118,13 +152,10 @@ func (s *shell) phoneShell() {
 	var foot ui.Element
 	ui.Row().Key(keyBody).Style(mygostyle.Grow(1), mygostyle.MinHeight(0), mygostyle.Align(mygostyle.Stretch)).Children(func() {
 		ui.Column().Key(keyMain).Style(mygostyle.Grow(1), mygostyle.MinWidth(0)).Children(func() {
-			if !s.router.InSystemStack() && s.router.CanGoBack() {
-				s.phoneTopBar()
-			}
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			if section(s.router.Path()) == "search" {
+			ui.Show(func() bool { return !s.router.InSystemStack() && s.router.CanGoBack() }, s.phoneTopBar)
+			ui.Show(func() bool { return section(s.router.Path()) == "search" }, func() {
 				ui.Row().Key(keyTop).Style(mygostyle.NoShrink(true), mygostyle.Padding(8, phoneGutter)).Children(func() { s.searchField() })
-			}
+			})
 			ui.Row().Key(keyPane).Style(mygostyle.Grow(1), mygostyle.MinHeight(0), mygostyle.Align(mygostyle.Stretch)).Children(func() { s.mainPane() })
 			// The tabs reach under the home bar, past the foot's own height.
 			foot = ui.Column().Key("phone-foot").Style(mygostyle.NoShrink(true)).Children(func() {
@@ -133,7 +164,10 @@ func (s *shell) phoneShell() {
 			})
 		})
 	})
-	s.phone.foot = foot.Bounds().H
+	ui.Watch(foot.Size().Get, func(sz ui.Size, _ ui.Size) {
+		s.phone.foot = sz.Height
+		s.phone.footSig().Set(sz.Height)
+	})
 	s.nowSheet()
 }
 
@@ -153,20 +187,21 @@ func (s *shell) phoneTopBar() {
 // Search, Library and More. A tab shows its page afresh, as the first of
 // the history, as a phone's tabs do: there is no way back to another tab.
 func (s *shell) phoneTabBar() {
-	c := ui.Current()
 	k := &s.lk
 	buttons := make([]mobile.BarButton, len(phoneTabs))
 	for i, t := range phoneTabs {
 		svg := icon(t.icon)
 		buttons[i] = mobile.BarButton{Label: k.words(t.label()), Icon: func(p *ui.Painter, r ui.Rect, ink mygostyle.Color) { p.Icon(svg, r, ink) }}
 	}
-	tab := s.phone.tab
-	// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-	bar := mobile.BottomBar(c.Key("phone-tabs"), &tab, buttons...)
-	if bar.Changed() {
-		s.phone.tab = tab
-		s.toTab(phoneTabs[tab].path)
-	}
+	tab := s.phone.tabSig()
+	mobile.BottomBar(tab, buttons...).Key("phone-tabs")
+	// A tab chosen shows its page; one the page being at it chose already
+	// (usePhone) shows nothing again.
+	ui.Watch(tab.Get, func(i, _ int) {
+		if i >= 0 && i < len(phoneTabs) && tabOf(s.router.Path()) != i {
+			s.toTab(phoneTabs[i].path)
+		}
+	})
 }
 
 // toTab shows the page at path as the first of the history: back to its
@@ -196,54 +231,55 @@ func (s *shell) phonePlayerBar() {
 		if k.dark {
 			shade = 0.4
 		}
-		// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(s.BoxShadow{X, Y, Blur, Spread, Color}) in the element's Style, given a signal or a function of the state; an element's shadows, outer and inset, are one s.Shadow(first, more…), in their order
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		bar.Margin(0, 8, 8).Radius(k.radiusSm).Background(col(over(nrgba(k.surface2), nrgba(k.bg)))).
-			Shadow(0, 6, 20, -6, mygostyle.RGBA(0, 0, 0, float32(shade)))
+		bar.Style(mygostyle.Margin(0, 8, 8), mygostyle.Radius(k.radiusSm), mygostyle.Background(col(over(nrgba(k.surface2), nrgba(k.bg)))),
+			mygostyle.Shadow(mygostyle.BoxShadow{X: 0, Y: 6, Blur: 20, Spread: -6, Color: mygostyle.RGBA(0, 0, 0, float32(shade))}))
 	} else {
-		// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .BorderWidth is an attribute now: put s.BorderWidth(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		bar.Background(k.surface).BorderWidth(1, 0, 0, 0).BorderColor(k.border)
+		bar.Style(mygostyle.Background(k.surface), mygostyle.BorderWidth(1, 0, 0, 0), mygostyle.BorderColor(k.border))
 	}
-	cur, playing := s.st.Current()
+	playing := ui.NewMemo(func() bool { _, ok := s.play.Get().Current(); return ok })
+	busy := s.busyOpacity()
 	bar.Children(func() {
 		ui.Row().Style(mygostyle.Height(phoneBar), mygostyle.PaddingStart(8), mygostyle.PaddingEnd(4), mygostyle.Gap(4), mygostyle.Align(mygostyle.Center)).Children(func() {
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			if !playing {
-				ui.Text(k.words(locales.PlayerPickSomething())).Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(k.muted), mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Padding(0, 8, 0, 8), mygostyle.SingleLine(true))
-			} else {
-				t := cur.Track
-				// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-				open := s.buttonBase().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Gap(10), mygostyle.Justify(mygostyle.Start), mygostyle.Cursor(mygostyle.CursorPointer)).Label(locales.PlayerOpenNowPlaying())
-				open.ContextMenu(func(m *ui.Menu) { s.trackMenu(m, t) })
-				open.OnClick(func() {
-					s.openNowSheet()
-				})
-				open.Children(func() {
-					s.cover("phone-cover", t.Artwork, phoneArt, false)
-					ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Gap(2)).Children(func() {
-						ui.Text(t.Title).Style(mygostyle.FontSize(k.bodySize()), mygostyle.SingleLine(true), mygostyle.MinWidth(0))
-						ui.Text(s.artistsLine(t)).Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(k.muted), mygostyle.SingleLine(true), mygostyle.MinWidth(0))
+			ui.Show(playing.Get, func() {
+				// The song that plays: made again as it changes.
+				ui.DynamicOn(s.curUID.Get, func(string) {
+					cur, ok := s.st.Current()
+					if !ok {
+						return
+					}
+					t := cur.Track
+					open := s.buttonBase().Key("phone-open").Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Gap(10), mygostyle.Justify(mygostyle.Start), mygostyle.Cursor(mygostyle.CursorPointer)).Label(locales.PlayerOpenNowPlaying())
+					open.ContextMenu(func(m *ui.Menu) { s.trackMenu(m, t) })
+					open.OnClick(func() {
+						s.openNowSheet()
 					})
+					open.Children(func() {
+						s.cover("phone-cover", t.Artwork, phoneArt, false)
+						ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Gap(2)).Children(func() {
+							ui.Text(t.Title).Style(mygostyle.FontSize(k.bodySize()), mygostyle.SingleLine(true), mygostyle.MinWidth(0))
+							ui.Text(s.artistsLine(t)).Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(k.muted), mygostyle.SingleLine(true), mygostyle.MinWidth(0))
+						})
+					})
+					s.likeButton("phone-like", t, 20)
 				})
-				s.likeButton("phone-like", t, 20)
-			}
+			}, func() {
+				ui.Text(k.words(locales.PlayerPickSomething())).Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(k.muted), mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Padding(0, 8, 0, 8), mygostyle.SingleLine(true))
+			})
 			// A private session's mark (privatesession.go).
 			s.privateMark(20)
-			name, label := toggleOf(s.st)
-			toggle := s.round("toggle", name, label, false, s.st.Loading || !playing && len(s.st.Queue) == 0, 44, 22)
-			if pulses(s.st) {
-				// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
-				toggle.Style(ui.LiveOpacity(0.55 + 0.45*toggle.Loop("busy", 900*time.Millisecond, ui.EaseInOut)))
-			}
+			toggle := s.roundLive("toggle",
+				func() string { name, _ := toggleOf(s.play.Get()); return name },
+				func() string { _, label := toggleOf(s.play.Get()); return label },
+				false, func() bool {
+					st := s.play.Get()
+					_, has := st.Current()
+					return st.Loading || !has && len(st.Queue) == 0
+				}, 44, 22)
+			toggle.Style(mygostyle.Opacity(busy.Get))
 			toggle.OnClick(func() {
 				s.p.Toggle()
 			})
-			s.round("next", "next", locales.PlayerNext(), false, !playing, 44, 20).OnClick(func() {
+			s.roundLive("next", is("next"), is(locales.PlayerNext()), false, func() bool { return !playing.Get() }, 44, 20).OnClick(func() {
 				s.p.Next()
 			})
 		})
@@ -251,26 +287,53 @@ func (s *shell) phonePlayerBar() {
 	})
 }
 
+// busyOpacity is the opacity of a play button that pulses while the track
+// buffers, or waits for the network to play, and is 1 else.
+func (s *shell) busyOpacity() *ui.Animated {
+	pulse := ui.NewMemo(func() bool { return pulses(s.play.Get()) })
+	busy := ui.NewAnimated(1, ui.Animation{})
+	ui.Watch(pulse.Get, func(on, _ bool) {
+		if !on {
+			busy.Stop()
+			busy.Jump(1)
+			return
+		}
+		busy.Play([]ui.Keyframe{
+			{Value: 1},
+			{At: 450 * time.Millisecond, Value: 0.55, Ease: ui.EaseInOut},
+			{At: 900 * time.Millisecond, Value: 1, Ease: ui.EaseInOut},
+		}, ui.KeyframeOptions{Repeat: ui.RepeatForever})
+	})
+	return busy
+}
+
 // playedLine is the line across the foot of the phone's player bar,
 // filled in the accent as far as the track played: full for a live
 // stream.
 func (s *shell) playedLine() {
 	k := &s.lk
-	done := float32(0)
-	switch cur, ok := s.st.Current(); {
-	case s.st.Live:
-		done = 1
-	case ok:
-		dur := s.st.Duration
-		if dur <= 0 {
-			dur = ms(cur.Track.DurationMs)
-		}
-		if dur > 0 {
-			done = min(float32(s.st.Position.Seconds()/dur.Seconds()), 1)
-		}
-	}
 	accent := k.accent
-	ui.Box().Key("phone-played").Style(mygostyle.Height(2), mygostyle.Width(mygostyle.Fill), mygostyle.Background(k.border)).Draw(func(p *ui.Painter, r ui.Rect) {
+	line := ui.Box().Key("phone-played").Style(mygostyle.Height(2), mygostyle.Width(mygostyle.Fill), mygostyle.Background(k.border))
+	ui.Effect(func() {
+		s.pos.Get()
+		s.play.Get()
+		line.Repaint()
+	})
+	line.Draw(func(p *ui.Painter, r ui.Rect) {
+		st := s.play.Peek()
+		done := float32(0)
+		switch cur, ok := st.Current(); {
+		case st.Live:
+			done = 1
+		case ok:
+			dur := st.Duration
+			if dur <= 0 {
+				dur = ms(cur.Track.DurationMs)
+			}
+			if dur > 0 {
+				done = min(float32(s.pos.Peek().Seconds()/dur.Seconds()), 1)
+			}
+		}
 		if done > 0 {
 			r.W *= done
 			p.Fill(r, accent, 0)
@@ -320,13 +383,8 @@ func (s *shell) morePage() {
 // moreRow is a row of the More tab's page, which opens the page at path.
 func (s *shell) moreRow(key, label string, svg *ui.SVG, path string) {
 	k := &s.lk
-	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-	row := s.buttonBase().Style(mygostyle.Height(k.row), mygostyle.Padding(0, 12, 0, 12), mygostyle.Gap(16), mygostyle.Justify(mygostyle.Start), mygostyle.Radius(k.radiusSm), mygostyle.Cursor(mygostyle.CursorPointer)).Label(k.words(label))
-	// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
-	if row.Pressed() {
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		row.Background(k.press)
-	}
+	row := s.buttonBase().Key(key).Style(mygostyle.Height(k.row), mygostyle.Padding(0, 12, 0, 12), mygostyle.Gap(16), mygostyle.Justify(mygostyle.Start), mygostyle.Radius(k.radiusSm), mygostyle.Cursor(mygostyle.CursorPointer),
+		mygostyle.Pressed(mygostyle.Background(k.press))).Label(k.words(label))
 	row.OnClick(func() {
 		s.navigate(path)
 	})

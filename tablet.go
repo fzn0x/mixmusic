@@ -32,9 +32,9 @@ const (
 func (s *shell) widthClasses(w float32) {
 	phone := w < phoneWidth
 	two := !phone && w < tabletWidth
-	if !phone && !two && s.phone.sheet {
-		s.phone.sheet = false
-		if p := panelOfPage(s.phone.pages.Page); p != "" && s.panel.Peek() != p {
+	if !phone && !two && s.phone.sheetSig().Peek() {
+		s.phone.sheetSig().Set(false)
+		if p := panelOfPage(s.phone.pageSig().Peek()); p != "" && s.panel.Peek() != p {
 			s.showPanel(p)
 		}
 	}
@@ -82,7 +82,7 @@ func (s *shell) sheetPanels() bool { return s.phone.on || s.twoPanes }
 // show: in the side panel, or in the sheet.
 func (s *shell) panelOpen(p string) bool {
 	if s.sheetPanels() {
-		return s.phone.sheet && s.phone.pages.Page == pageOfPanel(p)
+		return s.phone.sheetSig().Get() && s.phone.pageSig().Get() == pageOfPanel(p)
 	}
 	return s.panel.Get() == p
 }
@@ -93,12 +93,12 @@ func (s *shell) panelOpen(p string) bool {
 // that widens.
 func (s *shell) toggleSheetPage(p string) {
 	page := pageOfPanel(p)
-	if s.phone.sheet && s.phone.pages.Page == page {
-		s.phone.sheet = false
+	if s.phone.sheetSig().Peek() && s.phone.pageSig().Peek() == page {
+		s.phone.sheetSig().Set(false)
 		return
 	}
-	if !s.phone.sheet {
+	if !s.phone.sheetSig().Peek() {
 		s.openNowSheet()
 	}
-	s.phone.pages.Page = page
+	s.phone.pageSig().Set(page)
 }

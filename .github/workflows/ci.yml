@@ -787,6 +787,9 @@ jobs:
           arch: ${{ matrix.flatpak }}
           branch: stable
           upload-artifact: false
+          # flatpak-builder knows the app's archive by its path alone: with
+          # its cache of an earlier run, it packed the app of that run.
+          cache: false
       - name: Install it, and start MixMusic in its sandbox
         run: bash packaging/flatpak/check.sh mixmusic-linux-${{ matrix.arch }}.flatpak shots
       - uses: actions/upload-artifact@v7

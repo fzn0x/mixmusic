@@ -118,8 +118,6 @@ func (s *shell) trackToolsWith(key, noun string, tracks []media.Track, opts trac
 		s.trackSortSelect(key, noun, tool, opts)
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if strings.TrimSpace(tool.query) != "" {
-			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(locales.TrackToolsShown(len(view.tracks), len(tracks))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
 		}
 	})
@@ -179,13 +177,10 @@ func (s *shell) trackSortSelect(key, noun string, tool *trackTool, opts trackToo
 // returns the box's input.
 func (s *shell) filterBox(key, placeholder, label string, query *string, focus bool, clear func()) ui.Element {
 	k := &s.lk
-	// TODO(mygo 1.0): .Radius(k.round(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	box := ui.Row().Style(style.Height(36), style.Width(320), style.Shrink(1), style.MinWidth(160), style.Gap(8), style.Padding(0, 12, 0, 12), style.Radius(k.round(36)), style.Cursor(style.CursorText))
 	var in ui.Element
 	box.Children(func() {
-		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Icon(icon("search")).Style(style.FontSize(16), style.TextColor(k.muted))
-		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		in = keyboard(ui.TextInputBase(query).Key(key), fieldFind).Placeholder(k.sentence(placeholder)).Style(style.Grow(1), style.MinWidth(0), style.FontSize(k.bodySize())).Label(label)
 		if *query != "" {
 			in.OnShortcut(0, ui.KeyEscape, clear)

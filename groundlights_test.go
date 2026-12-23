@@ -67,7 +67,6 @@ func TestAuroraGround(t *testing.T) {
 	wear(s, "aurora", map[string]string{"motion": "false"})
 	const w, h = 640, 400
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): .Background(s.lk.bg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		s.ground(ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(s.lk.bg)))
 	}, w, h)
 	tt.Frame()

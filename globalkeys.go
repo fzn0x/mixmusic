@@ -122,18 +122,13 @@ func (s *shell) globalShortcutRowOf(gc app.GlobalCommand, keys, problem string, 
 	k := &s.lk
 	s.settingRow(func(text ui.Element) {
 		text.Children(func() {
-			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(globalCommandTitle(gc)).Style(style.FontSize(k.bodySize()))
 			switch {
 			case recording:
 				// Keys in use elsewhere never reach the window.
-				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(locales.GlobalKeysInUse()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			case problem != "":
 				ui.Row().Style(style.Wrap(true), style.Gap(12), style.Align(style.Center)).Children(func() {
-					// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .TextColor(k.danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(problem).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.MinWidth(0))
 					if s.link("global-retry-"+gc.ID, locales.EpisodeTryAgain()) {
 						s.svc.Preferences.RetryGlobalShortcuts()
@@ -149,7 +144,6 @@ func (s *shell) globalShortcutRowOf(gc app.GlobalCommand, keys, problem string, 
 		case label == "":
 			label, action, edit = locales.ShortcutsNone(), locales.ShortcutsSet(), "set"
 		}
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(label).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.MinWidth(120), style.TextAlign(style.End), style.AlignSelf(style.Center))
 		b := s.button("global-edit-"+gc.ID, action, false).Label(locales.GlobalKeysEditLabel(edit, globalCommandTitle(gc)))

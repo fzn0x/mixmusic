@@ -625,13 +625,7 @@ func (s *shell) downloadsLibrary() {
 	if st.Tracks == 0 && st.Waiting == 0 && st.Failed == 0 {
 		// A folder that can't be reached tells nothing of what it holds.
 		if st.Problem == "" {
-			// TODO(mygo 1.0): .FontSize(k.bigSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .FontWeight(k.displayWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Font(k.display) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Font(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(k.accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(k.words(locales.DownloadsEmptyTitle())).Style(style.FontSize(k.bigSize()), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display), style.TextColor(k.accent))
-			// TODO(mygo 1.0): .FontSize(k.subtitleSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
 			ui.Text(locales.DownloadsEmptyLine()).
 				Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.MaxWidth(640)).Margin(0, 0, 24)
@@ -718,8 +712,6 @@ func (s *shell) downloadsFolderLine(st downloads.Status) {
 	k := &s.lk
 	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
 	ui.Row().Style(style.Gap(16), style.Wrap(true), style.Align(style.Center)).Margin(0, 0, 24).Children(func() {
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(locales.DownloadsFolderLine(st.Tracks, byteSize(st.Bytes), st.Folder)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MinWidth(0))
 		if opensFolders() && s.link("downloads-open", locales.DownloadsOpenFolder()) {
 			s.openDownloads()
@@ -767,14 +759,10 @@ func (s *shell) downloadQueue(st downloads.Status) {
 			// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
 			ui.Row().Style(style.Gap(12), style.Align(style.Center)).Margin(0, 0, 12).Children(func() {
 				ui.ProgressBar(float64(st.BatchDone) / float64(total)).Style(style.Width(240)).Label(locales.DownloadsProgressLabel())
-				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(locales.DownloadsBatchCount(st.BatchDone, total)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
 			})
 		}
 		if st.Hold != "" {
-			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
 			ui.Text(downloadHold(st)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(720)).Margin(0, 0, 12)
 		}
@@ -782,8 +770,6 @@ func (s *shell) downloadQueue(st downloads.Status) {
 			s.jobRow(j)
 		}
 		if listed := len(st.Jobs); st.Waiting > listed {
-			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(k.sentence(locales.DownloadsAndMore(st.Waiting-listed))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Padding(8, 8))
 		}
 		for _, j := range st.FailedJobs {
@@ -800,10 +786,7 @@ func (s *shell) jobRow(j downloads.Job) {
 	ui.Row().Key("job-"+t.ID).Style(style.Height(56), style.Padding(0, 8), style.Gap(12), style.Align(style.Center)).Children(func() {
 		s.cover("job-cover-"+t.ID, t.Artwork, 40, false)
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
-			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(t.Title).Style(style.FontSize(k.bodySize()), style.SingleLine(true))
-			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(names(t.Artists)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
 		})
 		status, ink := locales.DownloadsStatusWaiting(), k.muted
@@ -818,7 +801,6 @@ func (s *shell) jobRow(j downloads.Job) {
 		case downloads.Failed:
 			status, ink = locales.DownloadsStatusFailed(downloadReason(st.Reason, st.Why)), k.danger
 		}
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(k.sentence(status)).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.MaxWidth(360), style.MaxLines(2), style.Shrink(1))
 		if st.Kind == downloads.Failed && s.link("job-retry-"+t.ID, locales.DownloadsRetry()) {
@@ -911,8 +893,6 @@ func (s *shell) downloadSettings() {
 						v = float64(s.moveDone) / float64(s.moveTotal)
 					}
 					ui.ProgressBar(v).Style(style.Width(160)).Label(locales.DownloadSettingsMoving())
-					// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(k.sentence(locales.DownloadSettingsMovingNow())).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 					return
 				}

@@ -42,8 +42,6 @@ func (s *shell) remoteQueue(id string, v app.RemoteView) {
 			s.remoteDo(id, remote.Command{Op: remote.OpClear})
 		})
 		clear.Children(func() {
-			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(k.accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(k.words(locales.RemoteQueueClear())).Style(style.FontSize(k.smallSize()), style.TextColor(k.accent))
 		})
 	})
@@ -57,7 +55,6 @@ func (s *shell) remoteQueue(id string, v app.RemoteView) {
 			if len(t.Artists) > 0 {
 				line = locales.RemoteQueueLine(t.Title, strings.Join(t.Artists, ", "))
 			}
-			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(line).Style(style.FontSize(k.smallSize()), style.SingleLine(true), style.MinWidth(0))
 		}
 	})
@@ -70,7 +67,6 @@ func (s *shell) remoteQueueRow(id, name string, t remote.Track) {
 	k := &s.lk
 	play := func() { s.remoteDo(id, remote.Command{Op: remote.OpPlayEntry, Entry: t.Entry}) }
 	remove := func() { s.remoteDo(id, remote.Command{Op: remote.OpRemove, Entry: t.Entry}) }
-	// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	row := ui.Row().Key("rq-"+t.Entry).Style(style.Height(queueRowHeight), style.Padding(0, 8), style.Gap(10), style.Radius(k.radiusSm), style.Cursor(style.CursorDefault))
 	if hovers(row) {
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
@@ -122,10 +118,7 @@ func (s *shell) remoteQueueRow(id, name string, t remote.Track) {
 			s.cover("rq-cover-"+t.Entry, images, 40, false)
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if hovered {
-				// TODO(mygo 1.0): .Background(k.scrim) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Radius(k.scrimRadius()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Box().Style(style.Position(style.Absolute), style.Top(0), style.Left(0), style.Width(40), style.Height(40), style.Background(k.scrim), style.Radius(k.scrimRadius()), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
-					// TODO(mygo 1.0): .TextColor(k.text) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Icon(icon("play")).Style(style.FontSize(14), style.TextColor(k.text))
 				})
 			}
@@ -136,11 +129,8 @@ func (s *shell) remoteQueueRow(id, name string, t remote.Track) {
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if s.dragFace("rq-face-"+t.Entry, t.Title, nil, func() {
 			ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
-				// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(t.Title).Style(style.FontSize(k.bodySize()), style.SingleLine(true))
 				if len(t.Artists) > 0 {
-					// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(strings.Join(t.Artists, ", ")).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true), style.MinWidth(0))
 				}
 			})
@@ -168,8 +158,6 @@ func (s *shell) remoteOlder(v app.RemoteView) {
 	if text == "" {
 		return
 	}
-	// TODO(mygo 1.0): .FontSize(s.lk.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .TextColor(s.lk.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Text(text).Style(style.FontSize(s.lk.smallSize()), style.TextColor(s.lk.muted), style.MaxWidth(640))
 }
 

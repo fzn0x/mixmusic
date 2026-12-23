@@ -52,8 +52,6 @@ func (s *shell) automixCountdown() {
 		return
 	}
 	k := &s.lk
-	// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .TextColor(k.accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Text(strconv.Itoa(n)).Style(style.FontSize(k.captionSize()), style.TextColor(k.accent), style.FontFeatures("tnum"), style.Width(22), style.TextAlign(style.End)).Tooltip(locales.PlayerMixCountdown(n))
 }
 

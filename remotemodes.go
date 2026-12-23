@@ -57,7 +57,6 @@ func (s *shell) remoteMute(id string, v app.RemoteView) {
 		label = locales.VolumeUnmute()
 	}
 	if !v.CanModes {
-		// TODO(mygo 1.0): .TextColor(s.lk.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Icon(icon(name)).Style(style.FontSize(18), style.TextColor(s.lk.muted))
 		return
 	}

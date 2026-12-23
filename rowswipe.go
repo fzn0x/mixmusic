@@ -381,7 +381,6 @@ func (s *shell) swipeStrip(key string, x float32, acts swipeActs) {
 	case armed:
 		ink, fill = k.accentText, k.accent
 	}
-	// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Background(fill) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	strip := ui.Row().Key("swipe-strip").Style(style.Position(style.Absolute), style.Top(0), style.Bottom(0), style.Width(abs32(x)), style.Overflow(style.Clip), style.Radius(k.radiusSm), style.Background(fill), style.Align(style.Center), style.Padding(0, 16), style.Gap(8))
 	if x > 0 {
@@ -397,7 +396,6 @@ func (s *shell) swipeStrip(key string, x float32, acts swipeActs) {
 	strip.Children(func() {
 		// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Icon(icon(act.icon)).Style(style.FontSize(18), style.TextColor(ink), style.NoShrink(true))
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(k.words(act.label)).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.SingleLine(true), style.NoShrink(true))
 	})

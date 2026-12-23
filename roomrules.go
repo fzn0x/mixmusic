@@ -63,13 +63,10 @@ func (s *shell) roomWaiting() {
 	rs := s.a.Rooms()
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if name, ok := rs.Moving(); ok {
-		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(locales.RoomRulesMoving(name)).Style(style.FontSize(k.bodySize()))
 	}
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if knocks := rs.Knocks(); len(knocks) > 0 {
-		// TODO(mygo 1.0): .FontSize(k.subtitleSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(locales.RoomRulesAskingJoin()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
 		for _, kn := range knocks {
 			id := strconv.FormatInt(kn.ID, 10)
@@ -79,10 +76,7 @@ func (s *shell) roomWaiting() {
 					where = locales.RoomRulesKnockNetwork(kn.Key)
 				}
 				ui.Column().Style(style.Grow(1), style.MinWidth(0)).Children(func() {
-					// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(kn.Name).Style(style.FontSize(k.bodySize()))
-					// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(where).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 				})
 				s.button("room-let-in-"+id, locales.RoomRulesLetIn(), true).Label(locales.RoomRulesLetInName(kn.Name)).OnClick(func() {
@@ -96,8 +90,6 @@ func (s *shell) roomWaiting() {
 	}
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if reqs := rs.Requests(); len(reqs) > 0 {
-		// TODO(mygo 1.0): .FontSize(k.subtitleSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(locales.RoomRulesSongsTitle()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
 		for _, r := range reqs {
 			id := strconv.FormatInt(r.ID, 10)
@@ -107,10 +99,7 @@ func (s *shell) roomWaiting() {
 					line += " · " + r.Artist
 				}
 				ui.Column().Style(style.Grow(1), style.MinWidth(0)).Children(func() {
-					// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(line).Style(style.FontSize(k.bodySize()))
-					// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(locales.RoomRulesFrom(r.From)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 				})
 				s.button("room-accept-"+id, locales.RoomRulesAccept(), true).Label(locales.RoomRulesAcceptName(r.Title)).OnClick(func() {
@@ -128,8 +117,6 @@ func (s *shell) roomWaiting() {
 // room's page.
 func (s *shell) hostRules() {
 	k := &s.lk
-	// TODO(mygo 1.0): .FontSize(k.subtitleSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Text(locales.RoomRulesWhatGuests()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
 	s.roomRuleRows()
 }
@@ -175,7 +162,6 @@ func (s *shell) roomGuestRows(g app.GuestView) {
 	rs := s.a.Rooms()
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if host, ok := rs.HostAsk(); ok {
-		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(locales.RoomRulesHostAsk(host)).
 			Style(style.FontSize(k.bodySize()), style.MaxWidth(640))
 		ui.Row().Style(style.Gap(8)).Children(func() {
@@ -194,12 +180,8 @@ func (s *shell) roomGuestRows(g app.GuestView) {
 	// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	switch r.Songs {
 	case room.SongsAdd:
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(locales.RoomRulesAddSongs()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640))
 	case room.SongsAsk:
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(locales.RoomRulesAskSongs(g.Host)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640))
 	}
 	if !r.Control {

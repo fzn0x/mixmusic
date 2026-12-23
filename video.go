@@ -521,7 +521,6 @@ func (s *shell) videoSleeveIn(t, rec media.Track, boxW, boxH float32, larger boo
 	}
 	w, h := videoFit(videoAspect(art, src), boxW, boxH)
 	// TODO(mygo 1.0): .Size(w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	frame := ui.Box().Key("sleeve-video").Style(style.Width(w), style.Height(h), style.NoShrink(true), style.Radius(k.radiusSm), style.Overflow(style.Clip))
 	if larger {
 		// TODO(mygo 1.0): .AlignSelf is an attribute now: put s.AlignSelf(…) in the element's Style, given a signal or a function of the state
@@ -534,7 +533,6 @@ func (s *shell) videoSleeveIn(t, rec media.Track, boxW, boxH float32, larger boo
 		case !asked:
 			// No motion the user didn't ask for: a play button asks.
 			// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-			// TODO(mygo 1.0): .Background(k.accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			b := s.buttonBase().Style(style.Width(42), style.Height(42), style.Radius(21), style.Background(k.accent), style.Position(style.Absolute), style.InsetEnd(8), style.Bottom(8), style.Cursor(style.CursorPointer)).Label(locales.VideoPlay()).Tooltip(locales.VideoPlay())
 			// TODO(mygo 1.0): this handler changes v.played, v.played[rec.ID], which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			b.OnClick(func() {
@@ -544,7 +542,6 @@ func (s *shell) videoSleeveIn(t, rec media.Track, boxW, boxH float32, larger boo
 				v.played[rec.ID] = true
 			})
 			b.Children(func() {
-				// TODO(mygo 1.0): .TextColor(k.accentText) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Icon(icon("play")).Style(style.FontSize(18), style.TextColor(k.accentText))
 			})
 			return

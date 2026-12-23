@@ -140,10 +140,7 @@ func (s *shell) pitchRows() {
 	k := &s.lk
 	why := s.pitchLocked()
 	locked := why != ""
-	// TODO(mygo 1.0): .Background(k.border) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Box().Style(style.Height(1), style.Margin(4, 6), style.Background(k.border))
-	// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
 	ui.Text(k.words(locales.PitchOfSongs())).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.SingleLine(true)).Padding(4, 10, 6)
 	tip := ui.Column().Key("pitch-tip").Style(style.Gap(2))
@@ -156,8 +153,6 @@ func (s *shell) pitchRows() {
 			s.pitchStep("pitch-menu-down", -1, locked)
 			s.pitchSlider("pitch-slider", locales.PitchOfSongs(), locked).KeepFocus().Style(style.Grow(1), style.MinWidth(0))
 			s.pitchStep("pitch-menu-up", 1, locked)
-			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(pitchNumber(s.set.Pitch)).Style(style.FontSize(k.smallSize()), style.FontFeatures("tnum"), style.TextColor(k.muted), style.Width(40), style.TextAlign(style.End), style.SingleLine(true))
 		})
 		// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
@@ -167,7 +162,6 @@ func (s *shell) pitchRows() {
 				label := pitchNumber(p)
 				on := p == s.set.Pitch
 				// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-				// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				b := s.buttonBase().Style(style.Height(26), style.Grow(1), style.MinWidth(0), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer)).Label(pitchWords(p)).Role(ui.RoleMenuItemRadio).Checked(on).Disabled(locked)
 
 				// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
@@ -193,7 +187,6 @@ func (s *shell) pitchRows() {
 					ink = k.accent
 				}
 				b.Children(func() {
-					// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(label).Style(style.FontSize(k.captionSize()), style.FontFeatures("tnum"), style.TextColor(ink), style.SingleLine(true))
 				})

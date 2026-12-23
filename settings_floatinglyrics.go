@@ -121,7 +121,7 @@ func (s *shell) floatingColorControl() {
 		case 1:
 			s.set.FloatingLyricsColor = settings.FloatingLyricsWhite
 		case 2:
-			s.set.FloatingLyricsColor = hexColor(s.lk.accent)
+			s.set.FloatingLyricsColor = hexColor(s.lk.accentRaw)
 		}
 		delete(s.wells, "floating-lyrics-color-well")
 		s.save()

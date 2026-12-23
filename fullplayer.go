@@ -157,6 +157,9 @@ func (s *shell) fullPlayerLeft() {
 	s.closeFullPlayer()
 }
 
+// fullOpen reports whether the full-screen player is open.
+func (s *shell) fullOpen() bool { return s.full.open }
+
 // fullPlayerShown tells whether the full-screen player shows in this
 // frame: while it's open, something plays, and the page it opened over
 // shows under it. It closes otherwise. The display stays awake while it
@@ -389,20 +392,13 @@ func (s *shell) fullControls(t media.Track, width, fade float32) {
 	ctl := ui.Column().Key("full-controls").Style(style.Width(width), style.Gap(12), style.Align(style.Center), style.Opacity(fade))
 	s.full.held = s.full.held || ctl.FocusWithin()
 	ctl.Children(func() {
-		// TODO(mygo 1.0): .FontSize(k.size(1.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .FontWeight(k.titleWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Font(k.display) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Font(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(t.Title).Style(style.FontSize(k.size(1.75)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.TextAlign(style.Center), style.MaxLines(2))
 		ui.Row().Style(style.Gap(8), style.Wrap(true), style.Justify(style.Center), style.Align(style.Center)).Children(func() {
 			s.sourceMark(t.Source, false)
 			s.artistLinks("full-artists", t.Artists, k.text)
 			if t.Album != nil && t.Album.Name != "" {
-				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text("·").Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 				if t.Album.ID == "" {
-					// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(t.Album.Name).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 				} else {
 					// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
@@ -411,8 +407,6 @@ func (s *shell) fullControls(t media.Track, width, fade float32) {
 						s.navigate(albumPath(t.Album.ID))
 					})
 					link.Children(func() {
-						// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(t.Album.Name).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 					})
 				}
@@ -471,9 +465,6 @@ func (s *shell) fullColumn(t media.Track, w, width, h, fade float32) {
 		head := ui.Row().Key("full-column-head").Style(style.NoShrink(true), style.Padding(pad/2, 0, 8, 0), style.PaddingStart(24), style.PaddingEnd(pad/2+44), style.Gap(4), style.Align(style.Center), style.Opacity(fade))
 		f.held = f.held || head.FocusWithin()
 		head.Children(func() {
-			// TODO(mygo 1.0): .FontSize(k.subtitleSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .FontWeight(k.titleWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Font(k.display) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Font(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(k.words(title)).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.SingleLine(true), style.Grow(1), style.MinWidth(0))
 			if f.column != fullLyrics || t.IsEpisode() {
 				return
@@ -536,7 +527,6 @@ func (s *shell) coverWithFullPlayer(size float32, cover func()) {
 		}
 		label := locales.FullPlayerTitle()
 		// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): .Background(k.scrim) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		b := s.buttonBase().Style(style.Position(style.Absolute), style.Top(4), style.InsetEnd(4), style.Width(26), style.Height(26), style.Radius(13), style.Background(k.scrim), style.Cursor(style.CursorPointer)).Label(label).Tooltip(label)
 		if !hovered && !b.FocusVisible() {
 			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
@@ -546,7 +536,6 @@ func (s *shell) coverWithFullPlayer(size float32, cover func()) {
 			s.openFullPlayer()
 		})
 		b.Children(func() {
-			// TODO(mygo 1.0): .TextColor(k.text) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Icon(icon("fullPlayer")).Style(style.FontSize(14), style.TextColor(k.text))
 		})
 	})

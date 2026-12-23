@@ -144,7 +144,6 @@ func (s *shell) setHidden(mark library.Mark, on bool) {
 
 // pinMark is the mark beside the title of what is pinned.
 func (s *shell) pinMark() {
-	// TODO(mygo 1.0): .TextColor(s.lk.accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Icon(icon("pin")).Style(style.FontSize(13), style.TextColor(s.lk.accent), style.NoShrink(true))
 }
 
@@ -263,7 +262,6 @@ func (s *shell) sortTools(key, placeholder, label string, query *string, sorts, 
 				glyph = "sort-down"
 			}
 			// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-			// TODO(mygo 1.0): .Radius(k.round(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			b := s.buttonBase().Style(style.Height(36), style.Padding(0, 12, 0, 12), style.Gap(6), style.Radius(k.round(36)), style.Cursor(style.CursorPointer)).Label(way)
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			if b.Hovered() {
@@ -276,17 +274,12 @@ func (s *shell) sortTools(key, placeholder, label string, query *string, sorts, 
 				s.save()
 			})
 			b.Children(func() {
-				// TODO(mygo 1.0): .TextColor(k.text) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Icon(icon(glyph)).Style(style.FontSize(16), style.TextColor(k.text))
-				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .TextColor(k.text) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(way).Style(style.FontSize(k.smallSize()), style.TextColor(k.text), style.SingleLine(true))
 			})
 		}
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if strings.TrimSpace(*query) != "" {
-			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(locales.TrackToolsShown(shown, total)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
 		}
 	})
@@ -504,8 +497,6 @@ func (s *shell) hiddenSection(key string, source media.Source) {
 	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
 	ui.Column().Key(key+"-hidden").Margin(k.sections(), 0, 0).Children(func() {
 		s.sectionTitle(locales.LibraryHiddenTitle())
-		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
 		ui.Text(locales.LibraryHiddenHint(sourceName(source))).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.MaxWidth(640)).Margin(0, 0, 16)
 		ui.Column().Style(style.Gap(4)).Children(func() {
@@ -518,14 +509,9 @@ func (s *shell) hiddenSection(key string, source media.Source) {
 				if title == "" {
 					title = kind
 				}
-				// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Background(k.surface2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Key("hidden-"+m.ID).Style(style.Height(56), style.PaddingStart(16), style.PaddingEnd(8), style.Gap(12), style.Radius(k.radiusSm), style.Background(k.surface2)).Children(func() {
 					ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
-						// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(title).Style(style.FontSize(k.bodySize()), style.SingleLine(true), style.MinWidth(0))
-						// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(kind).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
 					})
 					s.button("show-"+m.ID, locales.LibraryShowAgain(), false).Label(locales.LibraryShowAgainTitle(title)).OnClick(func() {

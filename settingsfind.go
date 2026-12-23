@@ -190,7 +190,6 @@ func (s *shell) findHead() {
 		// groups of a section show a link each.
 		name := settingsTabName(section)
 		// TODO(mygo 1.0): linkOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): .FontSize(s.lk.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		in := s.linkOf(locales.SettingsShowIn(name), "").Style(style.FontSize(s.lk.smallSize())).
 			Label(locales.SettingsShowGroupIn(s.lk.words(group), name))
 		// TODO(mygo 1.0): this handler changes f.reveal, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function

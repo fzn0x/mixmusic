@@ -147,7 +147,7 @@ func (s *shell) nowGroundPaint() func(p *ui.Painter, r ui.Rect) {
 	k := &s.lk
 	inks := inksOf(k)
 	bg := col(inks.bg)
-	from := nrgba(k.accent)
+	from := nrgba(k.accentRaw)
 	if art, ok := parseColor(s.artColor); ok && s.artColor != "" {
 		from = art
 	}
@@ -200,7 +200,7 @@ func (s *shell) nowGroundPaint() func(p *ui.Painter, r ui.Rect) {
 	}
 	// The lights: the cover's colour in two, the accent, as it reads on
 	// the ground, in a third.
-	accent := col(groundReadable(nrgba(k.accent), inks))
+	accent := col(groundReadable(nrgba(k.accentRaw), inks))
 	drift := ground == settings.GroundDrifting && !s.still() && s.groundMoves()
 	lights := &s.coverGround.lights
 	return func(p *ui.Painter, r ui.Rect) {

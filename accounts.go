@@ -63,11 +63,7 @@ func (s *shell) spotifyAccount(sp app.SpotifyAccount) {
 				method, methodDesc = locales.AccountSettingsSpotifyMethodWeb(), locales.AccountSettingsSpotifyMethodWebDesc()
 			}
 			s.row(locales.AccountSettingsSpotifyMethodTitle(), methodDesc, func() {
-				// TODO(mygo 1.0): .Background(k.surface2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Radius(k.round(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(style.Background(k.surface2), style.Radius(k.round(24)), style.Padding(4, 12)).Children(func() {
-					// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .TextColor(k.text) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(method).Style(style.FontSize(k.smallSize()), style.TextColor(k.text), style.NoWrap(true))
 				})
 			}, locales.AccountSettingsSpotifyMethodWords())
@@ -266,10 +262,7 @@ func (s *shell) spotifyCookieSignIn(busy bool) {
 			s.hint(locales.AccountSettingsSpotifyImportHint())
 		}
 		ui.Column().Style(style.Gap(8), style.Padding(14, 0)).Children(func() {
-			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(locales.AccountSettingsSpotifyPasteSPDCTitle()).Style(style.FontSize(k.bodySize()))
-			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(locales.AccountSettingsSpotifyPasteSPDCDesc()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(720))
 			// TODO(mygo 1.0): ui.TextArea takes a signal in 1.0, not a pointer: keep sc.pasted in a *ui.Signal and pass it
 			// TODO(mygo 1.0): HandleInput is gone: use OnPointer, OnPointerMove, OnKey, OnScroll and OnTouch
@@ -442,10 +435,7 @@ func (s *shell) youtubeCookieSignIn(busy bool) {
 		})
 		s.hint(locales.AccountSettingsYouTubeImportHint(secretWhere()))
 		ui.Column().Style(style.Gap(8), style.Padding(14, 0)).Children(func() {
-			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(locales.AccountSettingsYouTubePasteTitle()).Style(style.FontSize(k.bodySize()))
-			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(locales.AccountSettingsYouTubePasteDesc()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(720))
 			// TODO(mygo 1.0): ui.TextArea takes a signal in 1.0, not a pointer: keep yc.pasted in a *ui.Signal and pass it
 			// TODO(mygo 1.0): HandleInput is gone: use OnPointer, OnPointerMove, OnKey, OnScroll and OnTouch
@@ -672,7 +662,6 @@ func (s *shell) lastfmAccount(lf app.LastfmAccount) {
 		// The form shows whole, as its button needs its fields.
 		s.found(locales.AccountSettingsConnectLastfm(), locales.AccountSettingsLastfmForm(secretWhere()), func() {
 			// Last.fm asks for Pro to make a key: say so before the steps.
-			// TODO(mygo 1.0): .FontSize(s.lk.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(locales.AccountSettingsLastfmPro()).Style(style.FontSize(s.lk.bodySize()), style.MaxWidth(720), style.Padding(12, 0))
 			s.steps(
 				func() {
@@ -730,10 +719,7 @@ func (s *shell) steps(steps ...func()) {
 	ui.Column().Style(style.Gap(8), style.Padding(12, 0)).Children(func() {
 		for i, step := range steps {
 			ui.Row().Style(style.Gap(10), style.Align(style.Start)).Children(func() {
-				// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Textf("%d.", i+1).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.Width(20), style.NoShrink(true))
-				// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.RichText(func() { step() }).Style(style.FontSize(k.bodySize()), style.Grow(1), style.MinWidth(0))
 			})
 		}

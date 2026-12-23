@@ -62,8 +62,6 @@ func (s *shell) coverDialog() {
 	cv := s.covering
 	key := "playlist:" + cv.id
 	s.dialog(&s.covering.open, dialogOptions{key: "mix-cover", title: locales.MixCoverTitle(), width: 560}, func() {
-		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(locales.MixCoverIntro(cv.title)).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
 		res := fetch(s, key, func(ctx context.Context) (media.Playlist, error) { return s.svc.Catalog.PlaylistStart(ctx, cv.id) })
 		covers := songCovers(res.value.Tracks)
@@ -74,7 +72,6 @@ func (s *shell) coverDialog() {
 		ui.Row().Style(style.Wrap(true), style.Gap(8)).Margin(16, 0, 0).Children(func() {
 			for i, t := range covers {
 				// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-				// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				b := s.buttonBase().Style(style.Radius(k.radiusSm), style.Cursor(style.CursorPointer)).Label(locales.MixCoverUse(t.Title))
 
 				// TODO(mygo 1.0): this handler changes s.covering.open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function

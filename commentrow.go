@@ -40,10 +40,7 @@ func (s *shell) commentRow(t media.Track, cm youtube.Comment, th *commentThread)
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(4)).Children(func() {
 			if cm.Pinned {
 				ui.Row().Style(style.Gap(4), style.Align(style.Center)).Children(func() {
-					// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Icon(icon("pin")).Style(style.FontSize(12), style.TextColor(k.muted))
-					// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(locales.CommentsPinned()).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted))
 				})
 			}
@@ -59,8 +56,6 @@ func (s *shell) commentRow(t media.Track, cm youtube.Comment, th *commentThread)
 func (s *shell) commentByline(key string, cm youtube.Comment) {
 	k := &s.lk
 	ui.Row().Style(style.Gap(6), style.Align(style.Center), style.Wrap(true)).Children(func() {
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		name := ui.Text(cm.Author).Style(style.FontSize(k.smallSize()), style.FontWeight(style.Weight(k.leadWeight())), style.SingleLine(true), style.MinWidth(0))
 		if cm.Creator {
 			// As YouTube's website marks the creator's name.
@@ -71,12 +66,9 @@ func (s *shell) commentByline(key string, cm youtube.Comment) {
 		}
 		if cm.Verified {
 			ui.Box().Key(key + "-verified").Label(locales.CommentsVerified()).Tooltip(locales.CommentsVerified()).Children(func() {
-				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Icon(icon("check")).Style(style.FontSize(12), style.TextColor(k.muted))
 			})
 		}
-		// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(commentAge(cm)).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.SingleLine(true), style.MinWidth(0))
 	})
 }
@@ -91,8 +83,6 @@ func (s *shell) commentText(key string, cm youtube.Comment) {
 	}
 	v := &s.commentsView
 	limit := s.seekLimit(media.Track{}, media.EpisodeDetails{})
-	// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .TextColor(k.text) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	text := ui.RichText(func() {
 		for _, p := range cm.Parts {
 			// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
@@ -126,7 +116,6 @@ func (s *shell) commentText(key string, cm youtube.Comment) {
 	}
 	// TODO(mygo 1.0): this handler changes v.whole[cm.ID], which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 	// TODO(mygo 1.0): linkOf no longer takes a context: give the key to the element it makes with .Key
-	// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	s.linkOf(k.sentence(label), "").Style(style.FontSize(k.smallSize())).OnClick(func() {
 		v.whole[cm.ID] = !whole
 	})
@@ -148,16 +137,12 @@ func (s *shell) commentCounts(key string, cm youtube.Comment, th *commentThread)
 		if cm.Likes > 0 {
 			likes := locales.CommentsLikes(int(cm.Likes), compactCount(cm.Likes))
 			ui.Row().Key(key+"-likes").Style(style.Gap(4), style.Align(style.Center)).Label(likes).Children(func() {
-				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Icon(icon("thumbUp")).Style(style.FontSize(14), style.TextColor(k.muted))
-				// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(compactCount(cm.Likes)).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
 			})
 		}
 		if cm.Hearted {
 			ui.Box().Key(key + "-heart").Label(locales.CommentsHearted()).Tooltip(locales.CommentsHearted()).Children(func() {
-				// TODO(mygo 1.0): .TextColor(k.accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Icon(solidIcons["heart"]).Style(style.FontSize(14), style.TextColor(k.accent))
 			})
 		}
@@ -179,7 +164,6 @@ func (s *shell) repliesButton(key string, th *commentThread) {
 		label = locales.CommentsHideReplies()
 	}
 	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-	// TODO(mygo 1.0): .Radius(k.round(28)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := s.buttonBase().Style(style.Height(28), style.Padding(0, 10, 0, 10), style.Radius(k.round(28)), style.Cursor(style.CursorPointer)).Label(label)
 	// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
@@ -191,8 +175,6 @@ func (s *shell) repliesButton(key string, th *commentThread) {
 		b.Background(k.hover)
 	}
 	b.Children(func() {
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(k.accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(k.sentence(label)).Style(style.FontSize(k.smallSize()), style.TextColor(k.accent), style.SingleLine(true))
 	})
 	// TODO(mygo 1.0): this handler changes th.open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function

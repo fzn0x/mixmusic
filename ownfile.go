@@ -126,8 +126,6 @@ func (s *shell) ownFileDialog() {
 	k := &s.lk
 	t := v.track
 	s.dialog(&v.open, dialogOptions{key: "own-file", title: locales.OwnFileTitle(t.Title), width: 600}, func() {
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(deviceWords(locales.OwnFileAbout, locales.OwnFileAboutDevice)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 		if o := s.svc.LocalFiles.OwnFile(t.ID); o.Status != localfiles.OwnNone {
 			s.ownFileChosen(o.Path, o.Status)
@@ -144,14 +142,10 @@ func (s *shell) ownFileDialog() {
 		})
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if len(found) == 0 && strings.TrimSpace(v.query) != "" {
-			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(deviceWords(locales.OwnFileNoMatch, locales.OwnFileNoMatchDevice)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 		}
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if v.problem != "" {
-			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(k.danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(v.problem).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
 		}
 	}, func() {
@@ -168,18 +162,11 @@ func (s *shell) ownFileDialog() {
 func (s *shell) ownFileChosen(path string, status localfiles.OwnStatus) {
 	k := &s.lk
 	v := &s.ownFile
-	// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Background(k.surface2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Row().Key("own-file-chosen").Style(style.Gap(12), style.Padding(8, 12), style.Radius(k.radiusSm), style.Background(k.surface2), style.Align(style.Center), style.Margin(8, 0)).Children(func() {
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
-			// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(locales.TrackInfoOwnFile()).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted))
-			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(path).Style(style.FontSize(k.smallSize())).Selectable()
 			if status != localfiles.OwnReady {
-				// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .TextColor(k.danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(locales.OwnFileUseStreamGone()).Style(style.FontSize(k.captionSize()), style.TextColor(k.danger))
 			}
 		})
@@ -196,7 +183,6 @@ func (s *shell) ownFileChoice(i int, f media.Track) {
 	k := &s.lk
 	v := &s.ownFile
 	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-	// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := s.buttonBase().Style(style.Radius(k.radiusSm), style.Padding(8, 12), style.Justify(style.Start), style.Cursor(style.CursorPointer)).Label(locales.OwnFileChoiceLabel(f.Title, names(f.Artists))).Disabled(v.busy)
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if b.Hovered() {
@@ -212,14 +198,11 @@ func (s *shell) ownFileChoice(i int, f media.Track) {
 		ui.Row().Style(style.Gap(12), style.Align(style.Center)).Children(func() {
 			s.cover("own-file-art-"+count(i), f.Artwork, 40, false)
 			ui.Column().Style(style.Grow(1), style.MinWidth(0)).Children(func() {
-				// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(f.Title).Style(style.FontSize(k.bodySize()), style.MaxLines(1))
 				line := names(f.Artists)
 				if f.Album != nil && f.Album.Name != "" {
 					line += " · " + f.Album.Name
 				}
-				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(line).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxLines(1))
 				s.ownFileLength(f)
 			})
@@ -238,13 +221,9 @@ func (s *shell) ownFileLength(f media.Track) {
 	song := s.ownFile.track
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if localfiles.LengthDiffers(song.DurationMs, f.DurationMs) {
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(k.danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(locales.OwnFileLengthDiffers(length, clockLength(ms(song.DurationMs)))).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.MaxLines(1))
 		return
 	}
-	// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Text(length).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.MaxLines(1))
 }
 

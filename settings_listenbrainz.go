@@ -158,8 +158,6 @@ func (s *shell) listenbrainzConnected(lb app.ListenBrainzAccount) {
 // listenbrainzWarning warns that the token travels unencrypted.
 func (s *shell) listenbrainzWarning() {
 	s.found("", locales.ListenBrainzSettingsPlain(), func() {
-		// TODO(mygo 1.0): .FontSize(s.lk.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(s.lk.danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(locales.ListenBrainzSettingsPlain()).Style(style.FontSize(s.lk.smallSize()), style.TextColor(s.lk.danger), style.Padding(8, 0), style.MaxWidth(720))
 	})
 }

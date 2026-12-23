@@ -45,10 +45,7 @@ func (s *shell) mixmusicSettings() {
 		about := aboutDescriptionWords(info.DataDir, info.GPL)
 		s.found("MixMusic", about+" source code, contribute, report a problem, a bug, open logs folder, save the log", func() {
 			ui.Column().Style(style.Gap(4), style.Padding(14, 0)).Children(func() {
-				// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text("MixMusic").Style(style.FontSize(k.bodySize()))
-				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(about).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 				// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
 				ui.Row().Style(style.Gap(8), style.Wrap(true)).Margin(12, 0, 0).Children(func() {
@@ -119,8 +116,6 @@ func (s *shell) licenseSettings() {
 					s.asioAbout()
 				}
 				if open {
-					// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(n.Text).Style(style.FontSize(k.captionSize()), style.Font(monospace()), style.TextColor(k.muted), style.Padding(8, 0)).Selectable()
 				}
 			})

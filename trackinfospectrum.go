@@ -206,19 +206,13 @@ func (s *shell) trackSpectrum(info app.TrackInfo) {
 	e := s.spectrumFor(f.Path)
 	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
 	ui.Column().Key("track-spectrum").Style(style.Gap(8)).Margin(8, 0, 0).Children(func() {
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(k.sentence(locales.TrackInfoSpectrogram())).Style(style.FontSize(k.smallSize()), style.FontWeight(style.Weight(k.leadWeight())))
 		// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		switch {
 		case e.err != nil:
-			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(k.danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(spectrumError(e.err)).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
 		case e.result == nil:
 			ui.Row().Style(style.Gap(12), style.Align(style.Center)).Children(func() {
-				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(locales.TrackInfoSpectrogramReading()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Shrink(1), style.MinWidth(0))
 				if e.done > 0 {
 					ui.ProgressBar(e.done).Style(style.Width(120), style.NoShrink(true)).Label(locales.TrackInfoSpectrogramReading())
@@ -227,7 +221,6 @@ func (s *shell) trackSpectrum(info app.TrackInfo) {
 		default:
 			s.spectrogram(e)
 			for _, l := range spectrumLines(*e.result) {
-				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				t := ui.Text(l.text).Style(style.FontSize(k.smallSize())).Selectable()
 				if l.warn {
 					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
@@ -258,8 +251,6 @@ func (s *shell) spectrogram(e *spectrumFile) {
 		spectra.scale = ui.NewBitmap(spectrum.Scale(spectrumHeight))
 	}
 	label := func(text string) ui.Element {
-		// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		return ui.Text(text).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
 	}
 	// The labels' columns, as wide on either side as their widest.

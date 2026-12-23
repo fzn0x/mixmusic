@@ -82,22 +82,15 @@ func (s *shell) importReview(st app.ImportStatus) {
 		}
 	}
 	if st.Cut {
-		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(locales.PlaylistImportCut(playlistio.MaxEntries)).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
 	}
 	if st.Of > st.Read {
-		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(locales.PlaylistImportReadOf(st.Read, st.Of, st.Of-st.Read)).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
 	}
-	// TODO(mygo 1.0): .FontSize(k.subtitleSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Text(locales.PlaylistImportCounts(st.Counts.Found, st.Counts.Check, st.Counts.InLibrary, st.Counts.Missing)).
 		Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
 	if pending > 0 {
 		ui.Row().Style(style.Gap(12), style.Wrap(true), style.Align(style.Center)).Children(func() {
-			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(locales.PlaylistImportPending(pending)).Style(style.FontSize(k.bodySize()))
 			s.button("import-look", locales.PlaylistImportLookAgain(), false).OnClick(func() {
 				imp.TryAgain()
@@ -267,7 +260,6 @@ func (s *shell) importRow(it importItem, several bool) {
 	r := l.Rows[it.row]
 	key := "import-row-" + count(it.list) + "-" + count(it.row)
 	named := importEntryLine(r)
-	// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	row := ui.Row().Key(key).Style(style.Height(importRowHeight), style.Gap(12), style.Padding(0, 8), style.Align(style.Center), style.Radius(k.radiusSm))
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if row.Hovered() {
@@ -283,26 +275,20 @@ func (s *shell) importRow(it importItem, several bool) {
 			s.importsOf().SetTicked(it.list, it.row, on)
 		}
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
-			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(named).Style(style.FontSize(k.bodySize()), style.SingleLine(true))
 			ui.Row().Style(style.Gap(6), style.MinWidth(0), style.Align(style.Center)).Children(func() {
 				verdict, ink := importVerdict(r), k.muted
 				if r.State == app.ImportSure {
 					ink = k.accent
 				}
-				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(verdict).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.NoShrink(true))
 				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 				if r.Track != nil {
 					s.sourceMark(r.Track.Source, false)
-					// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(importTrackLine(*r.Track)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true), style.MinWidth(0))
 				}
 				if several {
-					// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(l.Name).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true), style.NoShrink(true))
 				}
 			})
@@ -397,8 +383,6 @@ func (s *shell) importReplaceDialog() {
 		case rp.searching:
 			s.loading()
 		case rp.err != nil:
-			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(k.danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(errorText(rp.err)).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger))
 		case len(rp.results) == 0 && rp.searched != "":
 			s.emptyLine(locales.PlaylistImportReplaceNone(rp.searched))
@@ -407,7 +391,6 @@ func (s *shell) importReplaceDialog() {
 			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i, t := range rp.results {
 				// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-				// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				b := s.buttonBase().Style(style.Padding(8, 10), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer)).Label(importTrackLine(t))
 
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
@@ -424,7 +407,6 @@ func (s *shell) importReplaceDialog() {
 					ui.Row().Style(style.Gap(10), style.Align(style.Center)).Children(func() {
 						s.cover("import-replace-cover-"+count(i), t.Artwork, 40, false)
 						s.sourceMark(t.Source, false)
-						// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(importTrackLine(t)).Style(style.FontSize(k.bodySize()), style.SingleLine(true), style.MinWidth(0))
 					})
 				})

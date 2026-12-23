@@ -139,17 +139,12 @@ func (s *shell) phoneQR(url, address string) {
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if v.qr != nil {
 			// The code stays dark on light, as cameras read it, in any theme.
-			// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Box().Style(style.Width(184), style.Height(184), style.Padding(8), style.Radius(k.radiusSm), style.Background(style.RGBA(255, 255, 255, 1)), style.NoShrink(true)).Children(func() {
 				ui.Image(v.qr).Style(style.Width(168), style.Height(168)).Label(locales.PhoneRemoteQRLabel(address))
 			})
 		}
 		ui.Column().Style(style.Gap(8), style.Grow(1), style.MinWidth(0)).Children(func() {
-			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(locales.PhoneRemoteScan()).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
-			// TODO(mygo 1.0): .FontSize(k.size(1.2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .FontWeight(k.titleWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(address).Style(style.FontSize(k.size(1.2)), style.FontWeight(style.Weight(k.titleWeight())), style.FontFeatures("tnum")).Selectable()
 		})
 	})
@@ -253,7 +248,6 @@ func (s *shell) phoneAskDialog() {
 	answered := false
 	message := locales.PhoneAskMessage(ask.Name)
 	s.dialog(&v.askOpen, dialogOptions{key: "phone-ask", title: locales.PhoneAskTitle(), width: 460, alert: true, message: message}, func() {
-		// TODO(mygo 1.0): .FontSize(s.lk.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(message).Style(style.FontSize(s.lk.bodySize()))
 	}, func() {
 		// TODO(mygo 1.0): this handler changes v.askOpen, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function

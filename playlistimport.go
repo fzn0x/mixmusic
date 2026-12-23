@@ -82,7 +82,6 @@ func (s *shell) importTile() {
 	k := &s.lk
 	about := k.sentence(locales.PlaylistImportTileAbout())
 	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-	// TODO(mygo 1.0): .Width(k.tileWidth()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	t := s.buttonBase().Style(style.Width(k.tileWidth()), style.NoShrink(true), style.Direction(style.Vertical), style.Align(style.Start), style.Cursor(style.CursorPointer)).Label(locales.PlaylistImportTitle())
 	t.OnClick(func() {
 		s.openImport()
@@ -95,13 +94,7 @@ func (s *shell) importTile() {
 		// TODO(mygo 1.0): .Justify is an attribute now: put s.Justify(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
 		t.Height(k.tileWidth()).Justify(style.SpaceBetween).Padding(16).Background(k.tile(3)).Radius(k.radius).Children(func() {
-			// TODO(mygo 1.0): .FontSize(k.size(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .FontWeight(k.titleWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Font(k.display) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Font(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(k.tileText) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(k.words(locales.PlaylistImportTitle())).Style(style.FontSize(k.size(1.5)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.TextColor(k.tileText))
-			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(k.tileText) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(about).Style(style.FontSize(k.smallSize()), style.TextColor(k.tileText))
 		})
 		return
@@ -117,20 +110,12 @@ func (s *shell) importTile() {
 	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Gap is an attribute now: put s.Gap(…) in the element's Style, given a signal or a function of the state
 	t.Gap(8).Padding(pad, pad, pad+4).Radius(k.radiusSm + pad).Background(fill).Children(func() {
-		// TODO(mygo 1.0): .Size(k.cover) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Background(k.tile(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Box().Style(style.Width(k.cover), style.Height(k.cover), style.Radius(k.radiusSm), style.Background(k.tile(3)), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
 			// TODO(mygo 1.0): .FontSize(k.cover / 4) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(k.tileText) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Icon(icon("download")).Style(style.FontSize(k.cover/4), style.TextColor(k.tileText))
 		})
-		// TODO(mygo 1.0): .Width(k.cover) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(style.Width(k.cover), style.Gap(2)).Children(func() {
-			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			k.labelWeight(ui.Text(locales.PlaylistImportTitle()).Style(style.FontSize(k.bodySize()), style.SingleLine(true)))
-			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(about).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
 		})
 	})
@@ -267,7 +252,6 @@ func (s *shell) importStart() {
 	if onPhone {
 		intro = locales.PlaylistImportIntroPhone()
 	}
-	// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Text(intro).Style(style.FontSize(k.bodySize()), style.MaxWidth(720))
 	s.button("import-choose", locales.PlaylistImportChoose(), true).OnClick(func() {
 		s.chooseImportFiles()
@@ -278,7 +262,6 @@ func (s *shell) importStart() {
 	s.button("import-paste-go", locales.PlaylistImportPasteButton(), false).Disabled(strings.TrimSpace(iv.pasted) == "").OnClick(func() {
 		s.importText(iv.pasted)
 	})
-	// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	s.linkOf(locales.PlaylistImportDataHelp(), importHelp).Style(style.FontSize(k.smallSize()))
 }
 
@@ -306,7 +289,6 @@ func (s *shell) importColumns(st app.ImportStatus) {
 			iv.fields[i] = labels[0]
 		}
 	}
-	// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Text(locales.PlaylistImportColumnsHint(t.Name)).Style(style.FontSize(k.bodySize()))
 	// TODO(mygo 1.0): ui.Checkbox takes a signal in 1.0, not a pointer: keep iv.header in a *ui.Signal and pass it
 	s.pointerKeys(ui.Checkbox(&iv.header, locales.PlaylistImportHeaderRow()).Key("import-header"))
@@ -326,7 +308,6 @@ func (s *shell) importColumns(st app.ImportStatus) {
 					if r == 0 && iv.header {
 						ink = k.muted
 					}
-					// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(cell).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.SingleLine(true), style.MaxWidth(180))
 				}
@@ -347,8 +328,6 @@ func (s *shell) importColumns(st app.ImportStatus) {
 		}
 	}
 	if !names {
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(locales.PlaylistImportColumnsNeed()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 	}
 	imp := s.importsOf()
@@ -384,7 +363,6 @@ func (s *shell) importPick(st app.ImportStatus) {
 			iv.picks[i] = l.Picked
 		}
 	}
-	// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Text(locales.PlaylistImportPickHint()).Style(style.FontSize(k.bodySize()))
 	any := false
 	ui.Column().Style(style.Gap(8)).Children(func() {
@@ -408,12 +386,8 @@ func (s *shell) importPick(st app.ImportStatus) {
 func (s *shell) importMatching(st app.ImportStatus) {
 	k := &s.lk
 	label := locales.PlaylistImportMatching(st.Done, st.Total)
-	// TODO(mygo 1.0): .FontSize(k.subtitleSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Text(label).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
 	ui.ProgressBar(float64(st.Done) / float64(max(st.Total, 1))).Style(style.Width(320)).Label(label)
-	// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Text(locales.PlaylistImportMatchingNote()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640))
 	ui.Row().Style(style.Gap(8), style.Wrap(true)).Children(func() {
 		s.button("import-stop", locales.PlaylistImportStop(), false).OnClick(func() {

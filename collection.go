@@ -81,8 +81,6 @@ func (s *shell) collectionHead(h headProps) {
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(12)).Children(func() {
 			ui.Row().Style(style.Gap(6), style.Wrap(true)).Children(func() {
 				s.sourceMark(h.source, false)
-				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.RichText(func() {
 					ui.Text(sourceName(h.source))
 					for _, f := range h.facts {
@@ -110,8 +108,6 @@ func (s *shell) collectionHead(h headProps) {
 				if len([]rune(d)) > 320 {
 					d = string([]rune(d)[:320]) + "…"
 				}
-				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(d).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxLines(3), style.MaxWidth(640))
 			}
 			ui.Row().Style(style.Gap(8), style.Wrap(true)).Children(func() {
@@ -816,7 +812,6 @@ func (s *shell) relatedArtists(related []media.Ref) {
 				continue
 			}
 			// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-			// TODO(mygo 1.0): .Radius(s.lk.round(34)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			chip := s.buttonBase().Style(style.Height(34), style.Padding(0, 14, 0, 14), style.Radius(s.lk.round(34)), style.Cursor(style.CursorPointer)).Label(r.Name)
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			switch {
@@ -838,7 +833,6 @@ func (s *shell) relatedArtists(related []media.Ref) {
 				s.navigate(artistPath(r.ID))
 			})
 			chip.Children(func() {
-				// TODO(mygo 1.0): .FontSize(s.lk.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(r.Name).Style(style.FontSize(s.lk.smallSize()), style.SingleLine(true))
 			})
 		}

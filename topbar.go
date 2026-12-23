@@ -49,7 +49,6 @@ func (s *shell) topBar() {
 		// between the accounts (#684).
 		s.youtubeAccountButton()
 		// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): .Radius(k.round(32)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		palette := s.buttonBase().Style(style.Height(32), style.Padding(0, 8, 0, 8), style.Radius(k.round(32)), style.Cursor(style.CursorPointer)).Label(locales.TopbarPalette())
 		ink := k.muted
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
@@ -60,14 +59,13 @@ func (s *shell) topBar() {
 		}
 		// TODO(mygo 1.0): this handler changes s.paletteOpen, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		palette.OnClick(func() {
-			s.paletteOpen = true
+			s.paletteOpen.Set(true)
 		})
 		palette.Children(func() {
 			// Over a screen that only fingers touch, the keys say nothing
 			// (#898).
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if s.showsKeys() {
-				// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(shortcutLabel("Mod+K")).Style(style.FontSize(k.captionSize()), style.TextColor(ink))
 			} else {
@@ -96,7 +94,6 @@ func (s *shell) searchField() {
 	)
 	k := &s.lk
 
-	// TODO(mygo 1.0): .Radius(k.round(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Background(s.panelFill(k.bg)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	box := ui.Row().Key("search-box").Style(style.Height(36), style.MaxWidth(520), style.Grow(1), style.Shrink(1), style.MinWidth(160), style.Gap(8), style.Padding(0, 12, 0, 12), style.Radius(k.round(36)), style.Background(s.panelFill(k.bg)), style.Cursor(style.CursorText))
 	if k.pill {
@@ -147,7 +144,6 @@ func (s *shell) searchField() {
 			cb.SetOpen(*show)
 			s.showSuggestions = nil
 		}
-		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): Bind is gone: keep the element with .Ref(&el)
 		in := keyboard(cb.Input, fieldFind).Placeholder(k.words(locales.TopbarSearchPlaceholder())).Style(style.Grow(1), style.MinWidth(0), style.FontSize(k.bodySize())).Bind(&s.searchBox).
 			Label(locales.TopbarSearch())
@@ -211,13 +207,11 @@ func (s *shell) searchField() {
 					item.Children(func() {
 						// TODO(mygo 1.0): .TextColor(mark) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Icon(icon("search")).Style(style.FontSize(14), style.TextColor(mark))
-						// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(q).Style(style.FontSize(k.bodySize()), style.TextColor(ink), style.SingleLine(true), style.MinWidth(0))
 					})
 				}
 				if len(options) > 0 && len(items) > 0 {
-					// TODO(mygo 1.0): .Background(k.border) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Divider().Style(style.Margin(4, 0, 4, 0), style.Background(k.border))
 				}
 				for _, it := range items {
@@ -381,10 +375,8 @@ func (s *shell) suggestedRow(cb ui.ComboboxParts, value string, it media.Item, t
 	item.Children(func() {
 		s.cover("suggested-art"+key, art, 32, it.Artist != nil)
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
-			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(title).Style(style.FontSize(k.bodySize()), style.TextColor(ink), style.SingleLine(true), style.MinWidth(0))
-			// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .TextColor(mark) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(line).Style(style.FontSize(k.captionSize()), style.TextColor(mark), style.SingleLine(true), style.MinWidth(0))
 		})

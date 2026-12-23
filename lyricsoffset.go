@@ -91,7 +91,6 @@ func (s *shell) songTiming(ly lyrics.Lyrics, where string) {
 	// Reset goes under the rest where there's no room beside it.
 	ui.Row().Style(style.GapX(4), style.GapY(8), style.Wrap(true), style.Align(style.Center), style.MinWidth(0)).Children(func() {
 		s.timingStep("lyrics-earlier-"+where, "back", locales.LyricsTimingEarlier(), s.hintFor(locales.LyricsTimingEarlierTip, locales.LyricsTimingEarlierTipTouch, locales.LyricsTimingEarlierTipRemote), d, 1, set)
-		// TODO(mygo 1.0): .FontSize(s.lk.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		s.timingField("lyrics-timing-"+where, locales.LyricsTimingField(), d, set).Style(style.Width(100), style.FontSize(s.lk.smallSize()))
 		s.timingStep("lyrics-later-"+where, "forward", locales.LyricsTimingLater(), s.hintFor(locales.LyricsTimingLaterTip, locales.LyricsTimingLaterTipTouch, locales.LyricsTimingLaterTipRemote), d, -1, set)
 		if d != 0 && s.link("lyrics-timing-reset-"+where, locales.LyricsTimingReset()) {

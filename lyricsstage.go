@@ -186,9 +186,7 @@ func (s *shell) lyricStage() {
 				// TODO(mygo 1.0): .Width(left) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Column().Style(mygostyle.Width(left), mygostyle.NoShrink(true), mygostyle.Align(mygostyle.Center), mygostyle.Gap(14)).Children(func() {
 					s.stageCover(t, cover, style)
-					// TODO(mygo 1.0): .FontSize(k.size(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(t.Title).Style(mygostyle.FontSize(k.size(1)), mygostyle.FontWeight(700), mygostyle.TextColor(stageInk), mygostyle.TextAlign(mygostyle.Center), mygostyle.MaxLines(2))
-					// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(names(t.Artists)).Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(stageDim), mygostyle.TextAlign(mygostyle.Center), mygostyle.MaxLines(1))
 				})
 			})
@@ -218,9 +216,7 @@ func (s *shell) stageUpright(t media.Track, w, h, top, bottom float32, style lyr
 		ui.Row().Key("stage-head").Style(mygostyle.NoShrink(true), mygostyle.Align(mygostyle.Center), mygostyle.Gap(12), mygostyle.PaddingStart(20), mygostyle.PaddingEnd(72), mygostyle.Padding(0, 0, 8, 0)).Children(func() {
 			s.stageCover(t, 56, style)
 			ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Gap(2)).Children(func() {
-				// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(t.Title).Style(mygostyle.FontSize(k.bodySize()), mygostyle.FontWeight(700), mygostyle.TextColor(stageInk), mygostyle.MaxLines(1))
-				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(names(t.Artists)).Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(stageDim), mygostyle.MaxLines(1))
 			})
 		})
@@ -300,7 +296,6 @@ func (s *shell) stageCredit(ly lyrics.Lyrics) {
 	if ly.Source == "" {
 		return
 	}
-	// TODO(mygo 1.0): .FontSize(s.lk.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.RichText(func() {
 		s.creditParts(ly)
 	}).Style(mygostyle.FontSize(s.lk.captionSize()), mygostyle.TextColor(stageDim), mygostyle.Padding(16, 28))
@@ -313,7 +308,6 @@ func (s *shell) lyricsEmpty(o lyricsOptions, text string) {
 		s.emptyIn(text)
 		return
 	}
-	// TODO(mygo 1.0): .FontSize(s.lk.size(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Text(text).Style(mygostyle.FontSize(s.lk.size(1.25)), mygostyle.TextColor(stageDim), mygostyle.Padding(8, 28))
 }
 

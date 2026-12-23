@@ -116,7 +116,6 @@ func (s *shell) backupSettings() {
 		describe := func() {
 			switch {
 			case st.Failed != nil:
-				// TODO(mygo 1.0): .TextColor(k.danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(locales.BackupAutoFailed(errorText(st.Failed))).Style(style.TextColor(k.danger))
 			case s.set.BackupEvery == settings.BackupOff:
 			case st.Last.IsZero():
@@ -311,8 +310,6 @@ func (s *shell) partBox(key, title, about string, on *bool, more func()) {
 		s.pointerKeys(ui.Checkbox(on, title).Key(key))
 		ui.Column().Style(style.Margin(0, 0, 0, 28), style.Gap(8), style.MaxWidth(500)).Children(func() {
 			if about != "" {
-				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(about).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			}
 			if more != nil {
@@ -391,18 +388,13 @@ func (s *shell) backupDialog() {
 	}
 	k := &s.lk
 	s.dialog(&b.backingUp, dialogOptions{key: "backup", title: locales.BackupDialogTitle(), width: 600}, func() {
-		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(locales.BackupDialogIntro()).Style(style.FontSize(k.bodySize()), style.MaxWidth(540))
 		for _, p := range backup.Parts {
 			on := b.parts[p]
 			s.partBox("backup-part-"+string(p), partName(p), partAbout(p), &on, nil)
 			b.parts[p] = on
 		}
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(deviceWords(locales.BackupNever, locales.BackupNeverDevice)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(540))
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(locales.BackupPrivate()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(540))
 	}, func() {
 		// TODO(mygo 1.0): this handler changes b.backingUp, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
@@ -579,7 +571,6 @@ func (s *shell) restoreDialog() {
 	m, n := r.Manifest, r.Counts
 	ticked := func(p backup.Part) bool { return b.rparts[p] && m.Has(p) }
 	s.dialog(&b.restoring, dialogOptions{key: "restore", title: locales.BackupRestoreDialogTitle(), width: 640}, func() {
-		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(locales.BackupRestoreFrom(m.Created.Local(), m.App, systemName(m.System))).Style(style.FontSize(k.bodySize()), style.MaxWidth(580))
 		for _, p := range backup.Parts {
 			if !m.Has(p) {
@@ -600,8 +591,6 @@ func (s *shell) restoreDialog() {
 							if a := b.added; a != nil && !b.counting {
 								text = locales.BackupRestoreAdds(a.Liked, a.Disliked, a.Mixes, a.Plays, a.Artists, a.Podcasts)
 							}
-							// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Text(text).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 						}
 					})
@@ -625,8 +614,6 @@ func (s *shell) restoreDialog() {
 		if len(r.Moved) > 0 && len(r.Here) > 0 && (ticked(backup.Library) || ticked(backup.Queue)) {
 			s.restoreFolders(r)
 		}
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(deviceWords(locales.BackupRestoreWarning, locales.BackupRestoreWarningDevice)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(580))
 	}, func() {
 		// TODO(mygo 1.0): this handler changes b.restoring, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
@@ -660,10 +647,7 @@ func (s *shell) restoreFolders(r *app.Restore) {
 	b := &s.backups
 	k := &s.lk
 	ui.Column().Style(style.Gap(8)).Children(func() {
-		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(locales.BackupRestoreFolders()).Style(style.FontSize(k.bodySize()), style.FontWeight(600))
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(locales.BackupRestoreFoldersAbout()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(580))
 		none := locales.BackupRestoreFolderNone()
 		options := append([]string{none}, r.Here...)
@@ -674,7 +658,6 @@ func (s *shell) restoreFolders(r *app.Restore) {
 				chosen = none
 			}
 			ui.Row().Style(style.Gap(12), style.Align(style.Center)).Children(func() {
-				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(from).Style(style.FontSize(k.smallSize()), style.Grow(1), style.MinWidth(0), style.MaxLines(2))
 				// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
 				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too

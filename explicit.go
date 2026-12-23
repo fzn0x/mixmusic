@@ -167,7 +167,6 @@ func (s *shell) shownGroup(g []media.Album) []media.Album {
 
 // explicitBadge is the "e" of an explicit track, in ink.
 func (s *shell) explicitBadge(ink style.Color) {
-	// TODO(mygo 1.0): .FontSize(s.lk.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Text(locales.ExplicitBadge()).Style(style.FontSize(s.lk.captionSize()), style.TextColor(ink), style.Padding(0, 4), style.BorderWidth(1), style.BorderColor(ink), style.Radius(2), style.NoShrink(true)).Label(locales.ExplicitTagLabel())
 }
 
@@ -206,9 +205,7 @@ func (s *shell) artistLine(key string, t media.Track, ink style.Color) {
 	// TODO(mygo 1.0): .Gap(k.smallSize() / 4) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Row().Style(style.MinWidth(0), style.Gap(k.smallSize()/4)).Children(func() {
 		s.artistLinks(key, t.Artists, ink)
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text("·").Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.NoShrink(true))
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(s.hiddenNote(t)).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.SingleLine(true), style.NoShrink(true))
 	})
 }

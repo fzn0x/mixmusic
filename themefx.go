@@ -327,7 +327,7 @@ var sparkles = func() (out []sparkle) {
 // accent, to show on its ground.
 func sparkleInks(k *look) (inks [4]style.Color) {
 	for i := range inks {
-		inks[i] = col(mix(nrgba(k.tile(i)), nrgba(k.accent), 0.25))
+		inks[i] = col(mix(nrgba(k.tile(i)), nrgba(k.accentRaw), 0.25))
 	}
 	return inks
 }

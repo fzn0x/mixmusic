@@ -51,7 +51,7 @@ const bringBackWait = 2 * time.Minute
 // dialog's done reads.
 type nameCheck struct {
 	label string
-	on    bool
+	on    *ui.Signal[bool]
 }
 
 // mixSyncView is what the window holds of the mixes kept in step: the
@@ -77,18 +77,18 @@ func isMix(id string) bool {
 // ticked, the playlist made, that privacy says who may open, keeps in step
 // with the mix; cleared, the dialog does what it did.
 func (s *shell) offerKeepInStep(mix media.Playlist, tracks []media.Track, privacy media.Privacy) {
-	p := s.naming
+	p := s.naming.Peek()
 	if p == nil || !isMix(mix.ID) {
 		return
 	}
 	if _, linked := mixLinkOf(s, mix.ID); linked {
 		return
 	}
-	check := &nameCheck{label: locales.MixSyncKeepBox(), on: true}
+	check := &nameCheck{label: locales.MixSyncKeepBox(), on: ui.NewSignal(true)}
 	once := p.done
 	p.check = check
 	p.done = func(name string) {
-		if !check.on {
+		if !check.on.Peek() {
 			once(name)
 			return
 		}
@@ -235,7 +235,6 @@ func (s *shell) confirmMixDelete() (chosen bool, also func()) {
 	}
 	message := locales.CollectionDeleteMixQuestion(s.deleteTitle)
 	s.dialog(&s.deleting, dialogOptions{key: "delete-mix", title: locales.CollectionDeleteMix(), width: 480, alert: true, message: message}, func() {
-		// TODO(mygo 1.0): .FontSize(s.lk.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(message).Style(style.FontSize(s.lk.bodySize()))
 		// TODO(mygo 1.0): ui.Checkbox takes a signal in 1.0, not a pointer: keep v.deleteToo in a *ui.Signal and pass it
 		s.pointerKeys(ui.Checkbox(&v.deleteToo, locales.MixSyncDeleteToo()).Key("delete-mix-playlist"))

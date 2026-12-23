@@ -29,8 +29,9 @@ const (
 	fieldName
 )
 
-// keyboard gives the text field in the keyboard of kind, and returns it.
-func keyboard(in ui.Element, kind fieldKind) ui.Element {
+// keyboard gives the text field in the keyboard of kind, and returns it,
+// for its own methods (OnSubmit, Placeholder) before those of an element.
+func keyboard(in *ui.TextInputElement, kind fieldKind) *ui.TextInputElement {
 	switch kind {
 	case fieldFind:
 		in.ReturnKey(ui.ReturnSearch).Autocorrect(false)

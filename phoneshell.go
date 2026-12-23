@@ -90,10 +90,7 @@ func tabOf(path string) int {
 // iPad does from Slide Over (widthClasses). A phone's screen stays
 // upright, and a tablet's turns (turnScreen). The full-screen lyrics take
 // the system's bar away while they show, to fill the screen.
-func (s *shell) usePhone() {
-	c := ui.Current()
-	// TODO(mygo 1.0): c.Size() returns a ui.Reader[ui.Size] (.Get().Width, .Get().Height) in 1.0: read it with Get in a binding to follow it
-	w, h := c.Size()
+func (s *shell) usePhone(w, h float32) {
 	on := w < phoneWidth
 	s.phone.on = on
 	s.router.SystemStack = on && !s.stage.open
@@ -216,8 +213,6 @@ func (s *shell) phonePlayerBar() {
 		ui.Row().Style(mygostyle.Height(phoneBar), mygostyle.PaddingStart(8), mygostyle.PaddingEnd(4), mygostyle.Gap(4), mygostyle.Align(mygostyle.Center)).Children(func() {
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if !playing {
-				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(k.words(locales.PlayerPickSomething())).Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(k.muted), mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Padding(0, 8, 0, 8), mygostyle.SingleLine(true))
 			} else {
 				t := cur.Track
@@ -230,10 +225,7 @@ func (s *shell) phonePlayerBar() {
 				open.Children(func() {
 					s.cover("phone-cover", t.Artwork, phoneArt, false)
 					ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Gap(2)).Children(func() {
-						// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(t.Title).Style(mygostyle.FontSize(k.bodySize()), mygostyle.SingleLine(true), mygostyle.MinWidth(0))
-						// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(s.artistsLine(t)).Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(k.muted), mygostyle.SingleLine(true), mygostyle.MinWidth(0))
 					})
 				})
@@ -278,7 +270,6 @@ func (s *shell) playedLine() {
 		}
 	}
 	accent := k.accent
-	// TODO(mygo 1.0): .Background(k.border) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Box().Key("phone-played").Style(mygostyle.Height(2), mygostyle.Width(mygostyle.Fill), mygostyle.Background(k.border)).Draw(func(p *ui.Painter, r ui.Rect) {
 		if done > 0 {
 			r.W *= done
@@ -330,8 +321,6 @@ func (s *shell) morePage() {
 func (s *shell) moreRow(key, label string, svg *ui.SVG, path string) {
 	k := &s.lk
 	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-	// TODO(mygo 1.0): .Height(k.row) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	row := s.buttonBase().Style(mygostyle.Height(k.row), mygostyle.Padding(0, 12, 0, 12), mygostyle.Gap(16), mygostyle.Justify(mygostyle.Start), mygostyle.Radius(k.radiusSm), mygostyle.Cursor(mygostyle.CursorPointer)).Label(k.words(label))
 	// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
 	if row.Pressed() {
@@ -342,11 +331,8 @@ func (s *shell) moreRow(key, label string, svg *ui.SVG, path string) {
 		s.navigate(path)
 	})
 	row.Children(func() {
-		// TODO(mygo 1.0): .TextColor(k.text) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Icon(svg).Style(mygostyle.FontSize(20), mygostyle.TextColor(k.text))
-		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(k.words(label)).Style(mygostyle.FontSize(k.bodySize()), mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.SingleLine(true))
-		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Icon(lineIcon("chevronRight")).Style(mygostyle.FontSize(16), mygostyle.TextColor(k.muted), mygostyle.NoShrink(true))
 	})
 }

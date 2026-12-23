@@ -62,10 +62,7 @@ func TestSegmentLabelsWhole(t *testing.T) {
 		c := ui.Current()
 		c.SetTheme(&k.theme)
 		ui.Row().Style(style.Padding(20)).Children(func() {
-			// TODO(mygo 1.0): .Background(k.accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Box().Style(style.Background(k.accent), style.Padding(0, 40, 0, 40), style.Height(34), style.Align(style.Center), style.Justify(style.Center)).Label("best").Children(func() {
-				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .TextColor(k.accentText) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text("best").Style(style.FontSize(k.smallSize()), style.TextColor(k.accentText))
 			})
 		})

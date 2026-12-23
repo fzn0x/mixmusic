@@ -59,14 +59,11 @@ func percent(z float64) string {
 	return i18n.FormatNumber(i18n.Locale(), math.Floor(z*100+1e-6)/100, i18n.NumberOptions{Percent: true})
 }
 
-// applyZoom zooms the main window by the zoom chosen, as far as it has
-// room for, and shows the toast of a change. It runs first in the frame,
-// which then builds at the new size.
-func (s *shell) applyZoom() {
+// applyZoom zooms the main window, w by h DIPs at zoom z, by the zoom
+// chosen, as far as it has room for, and shows the toast of a change. It
+// runs as the window's size or zoom, or the zoom chosen, changes.
+func (s *shell) applyZoom(w, h, z float32) {
 	c := ui.Current()
-	// TODO(mygo 1.0): c.Size() returns a ui.Reader[ui.Size] (.Get().Width, .Get().Height) in 1.0: read it with Get in a binding to follow it
-	w, h := c.Size()
-	z := c.Zoom()
 	if z <= 0 {
 		z = 1
 	}

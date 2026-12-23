@@ -173,7 +173,7 @@ func (s *shell) captureFromEnv() {
 					time.Sleep(d)
 				}
 			case "palette":
-				s.win.Update(func() { s.paletteOpen = true })
+				s.win.Update(func() { s.paletteOpen.Set(true) })
 			case "search":
 				s.win.Update(func() { s.typeSearch(arg) })
 			case "suggested":
@@ -181,7 +181,7 @@ func (s *shell) captureFromEnv() {
 			case "refresh":
 				s.win.Update(s.refreshPage)
 			case "panel":
-				s.win.Update(func() { s.panel = strings.TrimSuffix(arg, "none") })
+				s.win.Update(func() { s.panel.Set(strings.TrimSuffix(arg, "none")) })
 			case "scroll":
 				y, err := strconv.ParseFloat(arg, 32)
 				if arg == "end" {
@@ -205,7 +205,8 @@ func (s *shell) captureFromEnv() {
 				save(arg)
 			default:
 				s.win.Update(func() {
-					s.capScroll.Y, s.paletteOpen = 0, false
+					s.capScroll.Y = 0
+					s.paletteOpen.Set(false)
 					s.open(step)
 				})
 				time.Sleep(wait)

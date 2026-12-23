@@ -245,8 +245,6 @@ func (s *shell) commentsHead(page youtube.VideoPage) {
 	ui.Row().Style(style.NoShrink(true), style.Gap(12), style.Align(style.Center), style.Wrap(true)).Padding(0, 24, 8).Children(func() {
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if v.count >= 0 {
-			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(locales.CommentsCount(int(v.count), numeral(int(v.count)))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Grow(1), style.MinWidth(0))
 		}
 		if len(v.sorts) >= 2 {
@@ -455,7 +453,6 @@ func (s *shell) repliesFoot(th *commentThread) {
 			})
 		default:
 			// TODO(mygo 1.0): linkOf no longer takes a context: give the key to the element it makes with .Key
-			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			more := s.linkOf(k.sentence(locales.CommentsMoreReplies()), "").Style(style.FontSize(k.smallSize()))
 			more.OnClick(func() {
 				s.askReplies(th, th.next)

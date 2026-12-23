@@ -142,7 +142,6 @@ func (s *shell) refreshButton() {
 		}
 	}
 	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-	// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := s.buttonBase().Style(style.Width(32), style.Height(32), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer)).Label(locales.RefreshThisPage()).Tooltip(s.refreshTip).
 		Disabled(off)
 	ink := k.muted

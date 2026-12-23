@@ -149,8 +149,6 @@ func (s *shell) equalizerSettings() {
 			return deviceWords(func() string { return locales.EqualizerSpotifyNote(link) }, func() string { return locales.EqualizerSpotifyNoteDevice(link) })
 		}
 		s.found("", note(locales.EqualizerSpotifyNotes()), func() {
-			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.RichText(func() {
 				inlineMessage(note(mark(0, locales.EqualizerSpotifyNotes())), func(text string) {
 					s.linkOf(text, spotifyEqualizer)
@@ -192,8 +190,6 @@ func (s *shell) eqSliders() {
 				col.Basis(0).Grow(1).MinWidth(0).MaxWidth(40)
 			}
 			col.Children(func() {
-				// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(eqGainLabel(*v)).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
 				sl := s.bandSlider(key, locales.EqualizerBandDB(label), v, lo, hi)
 				if share {
@@ -205,8 +201,6 @@ func (s *shell) eqSliders() {
 					moved()
 					s.save()
 				}
-				// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(label).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted))
 			})
 		}

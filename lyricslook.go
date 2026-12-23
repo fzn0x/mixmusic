@@ -291,7 +291,7 @@ type lyricsTextOptions struct {
 // inactive ones on light themes, panels, or dynamic artwork accents (#1245).
 func (k *look) lyricsLitInk() style.Color {
 	bg := nrgba(k.bg)
-	c := readableAt(nrgba(k.accent), bg, 4.5)
+	c := readableAt(nrgba(k.accentRaw), bg, 4.5)
 	return col(readableAt(c, over(nrgba(k.surface), bg), 4.5))
 }
 
@@ -310,7 +310,6 @@ func (s *shell) lyricsTextWith(text string, words []lyrics.Word, o lyricsTextOpt
 	k := &s.lk
 	s.seeLetters(text)
 	// TODO(mygo 1.0): .FontSize(o.size) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .TextColor(o.ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding(o.padY) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	e := textAlign(ui.Text(text).Style(style.FontSize(o.size), style.FontWeight(style.Weight(k.leadWeight())), style.TextColor(o.ink), style.Padding(o.padY, o.padX)), o.side)

@@ -53,8 +53,6 @@ func (s *shell) statsPeriodNav(kind statsPeriod, first time.Time, played bool) l
 			*back++
 			s.statsDay = dayTip{}
 		}
-		// TODO(mygo 1.0): .FontSize(k.subtitleSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(periodLabel(kind, sp)).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.FontFeatures("tnum"), style.MinWidth(0), style.Shrink(1))
 		later := s.iconButton("stats-later", "forward", locales.StatsLater(), false, 18).Disabled(*back == 0)
 		if *back == 0 {
@@ -136,7 +134,6 @@ func (s *shell) statsFilter(artists []library.ArtistPlays) {
 		label = locales.StatsFilterPicked(n)
 	}
 	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-	// TODO(mygo 1.0): .Radius(k.round(32)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := s.buttonBase().Style(style.Height(32), style.Padding(0, 16, 0, 16), style.Radius(k.round(32)), style.Cursor(style.CursorPointer), style.AlignSelf(style.Start)).Label(label)
 
 	fill := k.surface2
@@ -184,7 +181,6 @@ func (s *shell) statsFilter(artists []library.ArtistPlays) {
 		ink = k.selectedText
 	}
 	b.Children(func() {
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		t := ui.Text(k.sentence(label)).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.SingleLine(true))
 		k.labelWeight(t)
@@ -201,8 +197,6 @@ func (s *shell) statsLists(st library.Stats) {
 		s.statsFilter(all.Artists)
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if len(s.statsArtists) > 0 {
-			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(locales.StatsFilterNote()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 		}
 	})
@@ -254,8 +248,6 @@ func (s *shell) statsGenres(artists []library.ArtistPlays) {
 		rows[i] = recapRow{name: g.Genre, plays: g.Plays}
 	}
 	ui.Row().Children(func() { s.recapList(locales.StatsTopGenres(), rows) })
-	// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
 	ui.Text(locales.StatsGenresFrom()).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted)).Margin(8, 0, 40)
 }
@@ -319,7 +311,6 @@ func (s *shell) statsShowAll(key, what string, rows []statsRow) {
 		r := rows[i]
 		switch col {
 		case 0:
-			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(strconv.Itoa(i+1)).Style(style.FontFeatures("tnum"), style.TextColor(k.muted))
 		case 1:
 			name := r.name

@@ -185,8 +185,6 @@ func (s *shell) newestAlbumTiles(key string, albums []media.Album) {
 // sortNote tells, while Most played orders the results of both services,
 // where Spotify's go.
 func (s *shell) sortNote() {
-	// TODO(mygo 1.0): .FontSize(s.lk.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .TextColor(s.lk.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
 	ui.Text(locales.SearchSortSpotifyNote()).
 		Style(style.FontSize(s.lk.smallSize()), style.TextColor(s.lk.muted)).Margin(0, 0, 16)

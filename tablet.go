@@ -34,7 +34,7 @@ func (s *shell) widthClasses(w float32) {
 	two := !phone && w < tabletWidth
 	if !phone && !two && s.phone.sheet {
 		s.phone.sheet = false
-		if p := panelOfPage(s.phone.pages.Page); p != "" && s.panel != p {
+		if p := panelOfPage(s.phone.pages.Page); p != "" && s.panel.Peek() != p {
 			s.showPanel(p)
 		}
 	}
@@ -70,7 +70,7 @@ func pageOfPanel(p string) int {
 // pane: the one the user opened, but in the phone's layout and in two
 // panes, where its lyrics and queue are the sheet's.
 func (s *shell) sidePanelShown() bool {
-	return s.panel != "" && !s.phone.on && !s.twoPanes
+	return s.panel.Get() != "" && !s.phone.on && !s.twoPanes
 }
 
 // sheetPanels reports whether the lyrics and the queue are the now
@@ -84,7 +84,7 @@ func (s *shell) panelOpen(p string) bool {
 	if s.sheetPanels() {
 		return s.phone.sheet && s.phone.pages.Page == pageOfPanel(p)
 	}
-	return s.panel == p
+	return s.panel.Get() == p
 }
 
 // toggleSheetPage opens the now playing sheet at the page of the side

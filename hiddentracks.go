@@ -102,8 +102,6 @@ func (s *shell) copyOffer(q app.PlaylistQuery) {
 	ui.Column().Style(style.Gap(8)).Children(func() {
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if len(plugins) == 0 {
-			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(locales.PlaylistCopyNeedsPlugin()).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.MaxWidth(720))
 			if s.link("copy-get-plugins", locales.PluginSettingsGetPlugins()) {
 				s.navigate("/marketplace/plugins")
@@ -118,8 +116,6 @@ func (s *shell) copyOffer(q app.PlaylistQuery) {
 		if s.button("copy-into-mix", label, false).Disabled(s.copying != "").Clicked() && s.copying == "" {
 			s.copyPlaylist(q)
 		}
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(locales.PlaylistCopyBy(strings.Join(plugins, ", "))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(720))
 	})
 }

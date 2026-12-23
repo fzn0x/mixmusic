@@ -244,7 +244,6 @@ func (s *shell) movingCoverAt(key string, images []media.Image, size float32, pl
 		draw(key, images, size, false)
 		return
 	}
-	// TODO(mygo 1.0): .Radius(s.lk.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Box().Key(key+"-moving").Style(style.Width(size), style.Height(size), style.Radius(s.lk.radiusSm), style.NoShrink(true), style.Overflow(style.Clip)).Children(func() {
 		draw(key, images, size, false)
 		ui.Box().Key(key+"-frames").Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(size), style.Height(size)).PassThrough(true).Label(label).

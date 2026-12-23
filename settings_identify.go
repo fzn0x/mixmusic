@@ -78,8 +78,6 @@ func (s *shell) identifySettings() {
 // get it. What is sent, and when, comes first.
 func (s *shell) identifyKeyForm() {
 	k := &s.lk
-	// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Text(locales.IdentifySettingsAbout()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(720), style.Padding(8, 0))
 	at := s.identifyDraft(identifyServiceAt)
 	services := app.IdentifyServices
@@ -94,7 +92,6 @@ func (s *shell) identifyKeyForm() {
 	access, secret := s.identifyDraft(identifyAccessKey), s.identifyDraft(identifySecretKey)
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if service == app.IdentifyAudD {
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(locales.IdentifySettingsAudDSteps()).Style(style.FontSize(k.smallSize()), style.MaxWidth(720))
 		s.linkOf("dashboard.audd.io", "https://dashboard.audd.io/")
 		s.row(locales.IdentifySettingsToken(), "", func() {
@@ -102,7 +99,6 @@ func (s *shell) identifyKeyForm() {
 			keyboard(ui.TextInput(&token.text).Key(identifyTokenKey), fieldCode).Password(true).Style(style.Width(260)).Label(locales.IdentifySettingsToken())
 		})
 	} else {
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(locales.IdentifySettingsACRSteps()).Style(style.FontSize(k.smallSize()), style.MaxWidth(720))
 		s.linkOf("console.acrcloud.com", "https://console.acrcloud.com/")
 		s.row(locales.IdentifySettingsHost(), "", func() {

@@ -144,8 +144,6 @@ func (s *shell) episodeFacts(t media.Track, d media.EpisodeDetails) {
 	if length > 0 {
 		facts = append(facts, longDuration(ms(length)))
 	}
-	// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
 	ui.RichText(func() {
 		sep := ""
@@ -170,7 +168,6 @@ func (s *shell) episodeFacts(t media.Track, d media.EpisodeDetails) {
 // there, once it plays; the rest is plain text.
 func (s *shell) descriptionLine(line []media.TextRun, ink style.Color, limit time.Duration) {
 	k := &s.lk
-	// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.RichText(func() {
 		for _, r := range line {
 			// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic

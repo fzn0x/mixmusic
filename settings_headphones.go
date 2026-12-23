@@ -80,10 +80,7 @@ func (s *shell) headphonesRow() {
 	s.show(func() {
 		s.settingRow(func(text ui.Element) {
 			text.Children(func() {
-				// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(locales.EqualizerHeadphones()).Style(style.FontSize(k.bodySize()))
-				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(desc).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 				// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
 				ui.Row().Style(style.Gap(16), style.Wrap(true)).Padding(4, 0, 0).Children(func() {
@@ -197,15 +194,11 @@ func (s *shell) headphonesDialog() {
 		// TODO(mygo 1.0): .Gap is an attribute now: put s.Gap(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
 		panel.Padding(24).Gap(12)
-		// TODO(mygo 1.0): .FontSize(k.subtitleSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(locales.EqualizerHeadphones()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.NoShrink(true))
 		// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep hp.query in a *ui.Signal and pass it
 		keyboard(ui.TextInput(&hp.query).Key("headphones-search"), fieldFind).Placeholder(k.sentence(locales.EqualizerHeadphonesSearch())).
 			AutoFocus().Label(locales.EqualizerHeadphonesSearch()).Style(style.NoShrink(true))
 		status := func(text string) {
-			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(text).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.NoShrink(true))
 		}
 		hp.headphonesFound()
@@ -215,8 +208,6 @@ func (s *shell) headphonesDialog() {
 			status(locales.EqualizerHeadphonesLoading())
 		case hp.failed != nil && hp.list == nil:
 			ui.Row().Style(style.Gap(12), style.Align(style.Center), style.NoShrink(true)).Children(func() {
-				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .TextColor(k.danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(locales.EqualizerHeadphonesListFailed(errorText(hp.failed))).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.Grow(1), style.MinWidth(0))
 				s.dialogButton("headphones-again", locales.EqualizerHeadphonesTryAgain(), false).OnClick(func() {
 					s.loadHeadphones()
@@ -257,8 +248,6 @@ func (s *shell) headphonesDialog() {
 				})
 			})
 		})
-		// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.RichText(func() {
 			inlineMessage(locales.EqualizerHeadphonesCredit(mark(0, locales.EqualizerHeadphonesAutoEq())), func(text string) {
 				s.linkOf(text, autoEqPage)
@@ -282,8 +271,6 @@ func (s *shell) headphonesItemRow(it headphonesItem) {
 	h := s.set.Equalizer.Headphones
 	if !it.none && it.entry == nil {
 		ui.Row().Key("headphones-model-"+it.model).Style(style.Height(headphonesRowHeight), style.Padding(0, 12, 0, 12), style.Align(style.Center)).Children(func() {
-			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(it.model).Style(style.FontSize(k.bodySize()), style.FontWeight(style.Weight(k.leadWeight())), style.SingleLine(true), style.Grow(1), style.MinWidth(0))
 		})
 		return
@@ -300,7 +287,6 @@ func (s *shell) headphonesItemRow(it headphonesItem) {
 		}
 	}
 	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-	// TODO(mygo 1.0): .Radius(k.radiusSm) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	row := s.buttonBase().Style(style.Height(headphonesRowHeight), style.Padding(0, 12, 0, 12), style.Gap(12), style.Cursor(style.CursorPointer), style.Align(style.Center), style.Radius(k.radiusSm)).Label(name)
 
 	if by != "" {
@@ -331,11 +317,9 @@ func (s *shell) headphonesItemRow(it headphonesItem) {
 		if !it.none && !it.single {
 			ui.Box().Style(style.Width(16), style.NoShrink(true))
 		}
-		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(name).Style(style.FontSize(k.bodySize()), style.TextColor(ink), style.SingleLine(true), style.Shrink(1), style.MinWidth(0))
 		if by != "" {
-			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .TextColor(sub) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(by).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.SingleLine(true), style.Shrink(1), style.MinWidth(0))
 		}

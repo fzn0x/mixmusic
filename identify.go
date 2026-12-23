@@ -175,7 +175,6 @@ func (s *shell) identifySheet() {
 	s.dialog(&v.open, dialogOptions{key: "identify", title: locales.IdentifyTitle(), width: 560}, func() {
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if key.Service == "" {
-			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(locales.IdentifyErrorNoKey()).Style(style.FontSize(k.bodySize()))
 			return
 		}
@@ -187,12 +186,8 @@ func (s *shell) identifySheet() {
 		case t.Found != nil:
 			s.identifiedCard(*t.Found, true)
 		case t.Err != nil:
-			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(k.danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(app.IdentifyErrorText(t.Err, t.Source)).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger)).Role(ui.RoleAlert)
 		}
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(locales.IdentifySends(app.IdentifyServiceName(key.Service))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 	}, func() {
 		switch {
@@ -248,11 +243,7 @@ func (s *shell) identifySources(t app.IdentifyTake) {
 	k := &s.lk
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if onPhone {
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(locales.IdentifyAboutMicrophonePhone()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(locales.IdentifyMicrophoneBluetooth()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 		return
 	}
@@ -262,7 +253,6 @@ func (s *shell) identifySources(t app.IdentifyTake) {
 	}
 	chosen := identifySourceName(s.set.Identify.Source)
 	ui.Row().Style(style.Gap(12), style.Align(style.Center)).Children(func() {
-		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(locales.TrackInfoSource()).Style(style.FontSize(k.bodySize()), style.NoShrink(true))
 		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
 		sel := s.selectOf(&chosen, labels).Label(locales.TrackInfoSource()).Style(style.MinWidth(0), style.Shrink(1))
@@ -287,13 +277,9 @@ func (s *shell) identifySources(t app.IdentifyTake) {
 	case settings.IdentifyFile:
 		about = locales.IdentifyAboutFile()
 	}
-	// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Text(about).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if s.set.Identify.Source == settings.IdentifyMicrophone {
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(locales.IdentifyMicrophoneBluetooth()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 	}
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
@@ -303,7 +289,6 @@ func (s *shell) identifySources(t app.IdentifyTake) {
 				s.chooseIdentifyFile()
 			})
 			if f := s.identify.file; f != "" {
-				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(filepath.Base(f)).Style(style.FontSize(k.smallSize()), style.SingleLine(true), style.MinWidth(0), style.Shrink(1))
 			}
 		})
@@ -318,8 +303,6 @@ func (s *shell) identifyListening(t app.IdentifyTake) {
 	if t.Source == settings.IdentifyFile {
 		doing = locales.IdentifyReading()
 	}
-	// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Text(doing).Key("identify-doing").Style(style.FontSize(k.bodySize()), style.FontWeight(style.Weight(k.leadWeight()))).Role(ui.RoleStatus)
 	if t.Source != settings.IdentifyFile {
 		// The level in decibels, from -60.
@@ -330,8 +313,6 @@ func (s *shell) identifyListening(t app.IdentifyTake) {
 		ui.Meter(db, -60, 0, nil).Key("identify-meter").Label(locales.IdentifyLevel()).Style(style.Height(8))
 	}
 	if t.Paused {
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(locales.IdentifyPaused()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 	}
 }
@@ -350,16 +331,11 @@ func (s *shell) identifiedCard(e app.Identified, titled bool) {
 		s.cover("identified-cover-"+e.ID, art, 96, false)
 		ui.Column().Style(style.Gap(4), style.Grow(1), style.MinWidth(0)).Children(func() {
 			if titled {
-				// TODO(mygo 1.0): .FontSize(k.size(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .FontWeight(k.titleWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(song.Title).Style(style.FontSize(k.size(1.25)), style.FontWeight(style.Weight(k.titleWeight()))).Selectable()
 			}
 			if song.Artist != "" {
-				// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(song.Artist).Style(style.FontSize(k.bodySize())).Selectable()
 			}
-			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(identifiedFrom(e)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 		})
 	})
@@ -425,8 +401,6 @@ func (s *shell) identifiedActions(e app.Identified) {
 		if !errors.Is(l.err, app.ErrNoIdentifiedTrack) {
 			text = errorText(l.err)
 		}
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(text).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 	}
 	ui.Row().Key("identified-actions").Style(style.Gap(8), style.Wrap(true)).Children(func() {

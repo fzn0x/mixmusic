@@ -58,7 +58,6 @@ func (s *shell) overlayRows() {
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if st.Err != "" {
 		s.rowWith(locales.OverlayAddressTitle(), func() {
-			// TODO(mygo 1.0): .TextColor(k.danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(locales.OverlayAddressProblem(st.Err)).Style(style.TextColor(k.danger))
 		}, func() {}, overlayWords)
 		return
@@ -72,7 +71,6 @@ func (s *shell) overlayRows() {
 		{"overlay-data", locales.OverlayDataTitle(), "/now-playing", locales.OverlayDataNote()},
 	} {
 		s.rowWith(a.title, func() {
-			// TODO(mygo 1.0): .TextColor(k.text) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(base + a.path).Style(style.TextColor(k.text))
 			ui.Text(a.what)
 		}, func() {

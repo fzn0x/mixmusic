@@ -335,7 +335,6 @@ func TestMarqueeNoIdleClip(t *testing.T) {
 	bg := style.RGB(0, 0, 0)
 	render := func(useMarquee bool) []byte {
 		tt := ui.NewTester(func() {
-			// TODO(mygo 1.0): .Font(s.lk.body) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Font(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(bg), style.Padding(40), style.Font(s.lk.body)).Children(func() {
 				ui.Box().Style(style.Width(260)).Children(func() {
 					if useMarquee {
@@ -356,7 +355,6 @@ func TestMarqueeNoIdleClip(t *testing.T) {
 	// While actively scrolling, nothing is painted past the slot's right edge.
 	longSample := sample + " " + strings.Repeat("Overflowing Title Text ", 4)
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): .Font(s.lk.body) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Font(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(bg), style.Padding(40), style.Font(s.lk.body)).Children(func() {
 			ui.Row().Style(style.Width(slotW), style.MinWidth(0)).Children(func() {
 				s.hoverScrollText("scroll-clip", longSample, size, 0, ink, true)

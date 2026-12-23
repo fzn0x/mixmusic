@@ -56,8 +56,6 @@ func (s *shell) queuesButton(key string) {
 	b := s.buttonBase().Label(locales.QueuesButtonLabel()).Tooltip(locales.QueuesButtonLabel()).Style(style.Cursor(style.CursorPointer))
 	b.Menu(s.queuesMenu)
 	b.Children(func() {
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(k.accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(k.words(locales.QueuesButton())).Style(style.FontSize(k.smallSize()), style.TextColor(k.accent))
 	})
 }

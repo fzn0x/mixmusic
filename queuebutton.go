@@ -96,7 +96,6 @@ func (s *shell) rowQueueButton(key string, t media.Track, slot, rowHeight float3
 			ink = k.text
 		}
 		b.Children(func() {
-			// TODO(mygo 1.0): .Radius(k.round(32)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			face := ui.Box().Style(style.Width(32), style.Height(32), style.Radius(k.round(32)), style.Align(style.Center), style.Justify(style.Center))
 			// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
@@ -170,7 +169,6 @@ func (s *shell) tileButton(key, name, label string) ui.Element {
 	}
 	s.pressMotion(b, 0.9)
 	b.Children(func() {
-		// TODO(mygo 1.0): .TextColor(k.text) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Icon(lineIcon(name)).Style(style.FontSize(16), style.TextColor(k.text))
 	})
 	return b

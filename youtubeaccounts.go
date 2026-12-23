@@ -247,15 +247,12 @@ func (s *shell) youtubeAccountMenu(m *ui.Menu) {
 				// TODO(mygo 1.0): accountPicture reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
 				s.accountPicture("youtube-menu-photo-"+id, ch.Photo, ch.Name, 28)
 				ui.Column(x.Context).Style(style.Gap(2), style.MinWidth(0)).Children(func() {
-					// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(x.Context, ch.Name).Style(style.FontSize(k.bodySize()), style.SingleLine(true), style.MinWidth(0))
 					if line != "" {
-						// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						// TODO(mygo 1.0): .TextColor(x.Muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(x.Context, line).Style(style.FontSize(k.captionSize()), style.TextColor(x.Muted), style.SingleLine(true), style.MinWidth(0))
 					}
 					if why != "" {
-						// TODO(mygo 1.0): .FontSize(k.captionSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						// TODO(mygo 1.0): .TextColor(x.Muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(x.Context, why).Style(style.FontSize(k.captionSize()), style.TextColor(x.Muted), style.SingleLine(true), style.MinWidth(0))
 					}
@@ -284,10 +281,8 @@ func (s *shell) accountPicture(key, photo, name string, size float32) {
 	}
 	k := &s.lk
 	r, _ := utf8.DecodeRuneInString(strings.TrimSpace(name))
-	// TODO(mygo 1.0): .Background(k.surface3) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Box().Key(key).Style(style.Width(size), style.Height(size), style.Radius(size/2), style.NoShrink(true), style.Background(k.surface3), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
 		if r != utf8.RuneError {
-			// TODO(mygo 1.0): .TextColor(k.text) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(string(unicode.ToUpper(r))).Style(style.FontSize(size*0.45), style.TextColor(k.text))
 		}
 	})

@@ -313,8 +313,6 @@ func (s *shell) mixes(path string) {
 			})
 		}
 		head.Children(func() {
-			// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(k.accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(k.words(locales.RailYourMixes())).Style(style.FontSize(k.bodySize()), style.TextColor(k.accent))
 			s.iconButton("new-mix", "plus", locales.RailNewMix(), false, 18).OnClick(func() {
 				s.newMix()
@@ -334,8 +332,6 @@ func (s *shell) mixes(path string) {
 			}
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if query != "" && len(shown) == 0 {
-				// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(locales.RailNothingMatches(query)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Padding(7, 0, 7, 0))
 			}
 		})
@@ -345,15 +341,12 @@ func (s *shell) mixes(path string) {
 // sideSearch is the box over Your mixes that searches it.
 func (s *shell) sideSearch() {
 	k := &s.lk
-	// TODO(mygo 1.0): .Radius(k.round(32)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
 	box := ui.Row().Style(style.Height(32), style.NoShrink(true), style.Gap(8), style.Padding(0, 10, 0, 10), style.Radius(k.round(32)), style.Cursor(style.CursorText)).Margin(0, 0, 6)
 	var in ui.Element
 	box.Children(func() {
-		// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Icon(icon("search")).Style(style.FontSize(14), style.TextColor(k.muted))
 		// TODO(mygo 1.0): ui.TextInputBase takes a signal in 1.0, not a pointer: keep s.order.side in a *ui.Signal and pass it
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		in = keyboard(ui.TextInputBase(&s.order.side).Key("side-search"), fieldFind).Placeholder(k.sentence(locales.RailSearch())).Style(style.Grow(1), style.MinWidth(0), style.FontSize(k.smallSize())).Label(locales.LibraryMixesSearchLabel())
 		if s.order.side != "" {
 			in.OnShortcut(0, ui.KeyEscape, func() { s.order.side = "" })
@@ -409,12 +402,9 @@ func (s *shell) sideEntryLink(e sideEntry, path string, all []sideEntry, keys, r
 		if e.pinned {
 			s.pinMark()
 		}
-		// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(e.title).Style(style.FontSize(k.bodySize()), style.TextColor(ink), style.SingleLine(true), style.Grow(1), style.MinWidth(0))
 		if e.count >= 0 {
-			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(k.accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(count(e.count)).Style(style.FontSize(k.smallSize()), style.TextColor(k.accent), style.FontFeatures("tnum"))
 		} else {
 			s.sourceMark(e.source, false)

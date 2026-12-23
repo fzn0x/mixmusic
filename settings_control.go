@@ -47,7 +47,6 @@ func (s *shell) controlRows() {
 	}
 	base := "http://" + st.Addr
 	s.rowWith(locales.ControlAddressTitle(), func() {
-		// TODO(mygo 1.0): .TextColor(k.text) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(base + "/control/state").Style(style.TextColor(k.text))
 		ui.Text(locales.ControlAddressNote())
 	}, func() {

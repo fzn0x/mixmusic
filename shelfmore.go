@@ -203,7 +203,6 @@ func (s *shell) moreButtonOf(key, text, label string) ui.Element {
 	k := &s.lk
 	shown := k.sentence(k.words(text))
 	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-	// TODO(mygo 1.0): .Radius(k.round(32)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := s.buttonBase().Style(style.Height(32), style.Padding(0, 14, 0, 14), style.Radius(k.round(32)), style.Cursor(style.CursorPointer)).Label(label)
 	ink := k.text
 	// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
@@ -254,7 +253,6 @@ func (s *shell) moreButtonOf(key, text, label string) ui.Element {
 		b.Scale(0.97, 0.97)
 	}
 	b.Children(func() {
-		// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		t := ui.Text(shown).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.NoWrap(true), style.NoShrink(true))
 		k.labelWeight(t)
@@ -406,7 +404,6 @@ func (s *shell) expandedShelf(key string, sh media.Shelf) {
 		case several:
 			// Each shelf of the page shows as a row of its own, set in
 			// under the shelf's title, and opens nothing further.
-			// TODO(mygo 1.0): .PaddingStart(k.gap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.PaddingStart(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Key(key + "-subs").Style(style.PaddingStart(k.gap)).Children(func() {
 				for i, sub := range whole {
 					sub.MoreID, sub.MoreParams, sub.MorePageType = "", "", ""

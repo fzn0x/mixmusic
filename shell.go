@@ -13,65 +13,43 @@ import (
 
 // view builds the main window: the rail, the top bar over the main pane
 // and the side panel, and the player bar across the bottom; or, in a
-// window as narrow as a phone's, the phone's layout (phoneShell).
+// window as narrow as a phone's, the phone's layout (phoneShell). It runs
+// once, as the window opens: the window is made again, keeping its pages'
+// scroll and the focus, as the look changes more than its accent (layout),
+// and its parts follow the shell's signals.
 func (s *shell) view() {
 	c := ui.Current()
-	s.art.startFrame()
-	s.moving.frameAt = s.moving.clock()
-	s.shelfMore.focusFrame()
-	s.st = s.p.State()
-	s.seekFrame()
-	s.startPage()
-	s.kept = s.svc.Downloads.Snapshot()
-	s.cacheSnap = s.svc.System.CacheSnapshot()
-	s.applyZoom()
-	s.usePhone()
-	// A window that turns narrow or wide drops the fold the user gave
-	// its rail.
-	// TODO(mygo 1.0): c.Size() returns a ui.Reader[ui.Size] (.Get().Width, .Get().Height) in 1.0: read it with Get in a binding to follow it
-	w, _ := c.Size()
-	s.windowW = w
-	if (w <= narrowWidth) != s.narrow {
-		s.narrow, s.narrowFold = w <= narrowWidth, nil
-	}
-	s.followArtwork()
-	s.keepYouTubePlaylists()
-	s.keepSpotifyPlaylists()
-	s.keepYouTubeSongs()
-	s.keepLibrary()
-	c.SetTheme(&s.lk.theme)
-	// A link read since the last frame opens, and says why it can't
-	// with this frame's toasts.
-	s.followLink()
-	// The private session's toast shows with this frame's (privatesession.go).
-	s.privateToast()
-	s.missingFontToast()
-	s.toasts()
-	s.fileToast()
-	s.runShortcuts()
-	s.remoteKeys()
-	s.zoomInKey()
-	s.followOnTop()
+	s.setCtx(c)
+	ui.OnCleanup(func() { s.setCtx(nil) })
+	s.mount()
+	s.followWindow()
+	// What the view did in every frame before MyGo 1.0, which does nothing
+	// while what it reads didn't change.
+	s.keepUp(s.seekFrame, s.followArtwork, s.keepYouTubePlaylists, s.keepSpotifyPlaylists, s.keepYouTubeSongs,
+		s.keepLibrary, s.followLink, s.privateToast, s.missingFontToast, s.fileToast, s.followOnTop, s.zoomInKey)
+	s.shortcuts()
+	// What was told before the window, as at its start.
+	s.toastSoon()
+	ui.DynamicOn(s.layout.Get, func(int) { s.window() })
+}
+
+// window builds the window's parts, as the look is: made again as it
+// changes (view).
+func (s *shell) window() {
 	k := &s.lk
-	// TODO(mygo 1.0): .Background(k.bg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .TextColor(k.text) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Font(k.body) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Font(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(k.bg), style.TextColor(k.text), style.Font(k.body)).DrawOver(s.notePixels)
 	s.noteKeyboard(root)
 	s.ground(root)
 	root.Children(func() {
-		switch {
-		case s.fullPlayerShown():
-			// The full-screen player, in place of the window's parts (#605).
-			s.fullPlayer()
-		case s.phone.on:
-			s.phoneShell()
-		default:
-			s.computerShell()
-		}
-		if !s.full.open {
-			s.picksBar()
-		}
+		// The full-screen player, in place of the window's parts (#605).
+		ui.Show(s.fullPlayerShown, s.fullPlayer, func() {
+			if k.phone {
+				s.phoneShell()
+			} else {
+				s.computerShell()
+			}
+		})
+		ui.Show(func() bool { return !s.fullOpen() }, s.picksBar)
 		// Escape closes the full-screen player, or leaves full screen, once
 		// the bar of the tracks selected had it.
 		s.fullScreenEscape()
@@ -101,11 +79,36 @@ func (s *shell) view() {
 	s.remoteCodeDialog()
 	s.remoteSignInDialog()
 	s.phoneDialogs()
-	s.sweepDialogs()
-	s.sweepViews()
-	s.followVideo()
-	s.sweepMovingCovers()
-	s.keepShown()
+}
+
+// followWindow follows the window's size and zoom: the zoom it has room
+// for, the phone's layout and the tablet's two panes, which make the
+// window again as they change, and the rail's fold, which a window that
+// turns narrow or wide drops.
+func (s *shell) followWindow() {
+	c := ui.Current()
+	size := c.Size()
+	type at struct {
+		size ui.Size
+		zoom float32
+		pick float64
+	}
+	ui.Watch(func() at { return at{size.Get(), c.Zoom(), s.prefs.Get().Zoom} }, func(v, _ at) {
+		s.applyZoom(v.size.Width, v.size.Height, v.zoom)
+	})
+	ui.Watch(size.Get, func(v, _ ui.Size) {
+		w := v.Width
+		s.windowW = w
+		if (w <= narrowWidth) != s.narrow {
+			s.narrow, s.narrowFold = w <= narrowWidth, nil
+		}
+		two := s.twoPanes
+		s.usePhone(w, v.Height)
+		if s.twoPanes != two {
+			s.layout.Set(s.layout.Peek() + 1)
+		}
+		s.setLook()
+	})
 }
 
 // computerShell is the main window's layout on a computer: the rail, the
@@ -115,29 +118,17 @@ func (s *shell) view() {
 func (s *shell) computerShell() {
 	// Swapped, the sidebar is at the end of the window and the panel at
 	// its start (#588): the rows lay out the other way round.
-	body := ui.Row().Key(keyBody).Style(style.Grow(1), style.MinHeight(0), style.Align(style.Stretch))
-	if s.set.SwapSides {
-		// TODO(mygo 1.0): .Reverse is an attribute now: put s.Reverse(true) in the element's Style, given a signal or a function of the state
-		body.Reverse()
-	}
-	body.Children(func() {
+	swapped := func() bool { return s.prefs.Get().SwapSides }
+	ui.Row().Key(keyBody).Style(style.Grow(1), style.MinHeight(0), style.Align(style.Stretch), style.Reverse(swapped)).Children(func() {
 		s.rail()
 		ui.Column().Key(keyMain).Style(style.Grow(1), style.MinWidth(0)).Children(func() {
 			s.topBar()
-			pane := ui.Row().Key(keyPane).Style(style.Grow(1), style.MinHeight(0), style.Align(style.Stretch))
-			if s.set.SwapSides {
-				// TODO(mygo 1.0): .Reverse is an attribute now: put s.Reverse(true) in the element's Style, given a signal or a function of the state
-				pane.Reverse()
-			}
-			pane.Children(func() {
+			ui.Row().Key(keyPane).Style(style.Grow(1), style.MinHeight(0), style.Align(style.Stretch), style.Reverse(swapped)).Children(func() {
 				s.mainPane()
-				if s.sidePanelShown() {
-					// The panel's lyrics refresh with the page.
-					s.collecting = true
+				ui.Show(s.sidePanelShown, func() {
 					s.sidePanel()
-					s.collecting = false
 					s.panelEdge()
-				}
+				})
 			})
 		})
 		s.sidebarEdge()
@@ -165,21 +156,77 @@ const (
 // mainPane shows the page of the router's path. Pages scroll themselves,
 // as pageScroll does, or as lists, which build only the rows in view.
 func (s *shell) mainPane() {
-	s.router.View(func(r *ui.Route) { s.page(r) }).Grow(1).MinWidth(0)
+	s.router.View(func(r *ui.Route) { s.page(r) }).Style(style.Grow(1), style.MinWidth(0))
 }
 
 // titleByHead names the page of r, which is named by what it shows, as an
 // album's, by the title its header showed, or the kind of page while it
 // loads: screen readers read the name as the page shows (#915).
-func (s *shell) titleByHead(r *ui.Route) { r.Title(s.headTitle) }
+func (s *shell) titleByHead(r *ui.Route) { r.Title(s.cur.title) }
+
+// pageCtx is a page the router keeps made: its path, its title as its head
+// names it, and the keys of what it fetched, which a refresh asks again for
+// while it shows.
+type pageCtx struct {
+	path  string
+	title *ui.Signal[string]
+	keys  map[string]bool
+}
+
+// newPage is the page of path, which the shell knows of while it is made.
+func (s *shell) newPage(path string) *pageCtx {
+	pg := &pageCtx{path: path, title: ui.NewSignal(""), keys: map[string]bool{}}
+	if s.pages == nil {
+		s.pages = map[*pageCtx]bool{}
+	}
+	s.pages[pg] = true
+	ui.OnCleanup(func() { delete(s.pages, pg) })
+	return pg
+}
+
+// inPage runs fn, which builds a part of pg: what fn fetches is pg's, and
+// s.pagePath is its path meanwhile. pg is nil for none.
+func (s *shell) inPage(pg *pageCtx, fn func()) {
+	prev, prevPath := s.cur, s.pagePath
+	s.cur, s.pagePath = pg, ""
+	if pg != nil {
+		s.pagePath = pg.path
+	}
+	fn()
+	s.cur, s.pagePath = prev, prevPath
+}
+
+// island builds fn, and makes it again as the signals it read change, as
+// the loads it fetched land: in the page it was made in. For a part of a
+// page that changes rarely and as a whole: what changes often, as the
+// position playing, binds its properties instead.
+func (s *shell) island(fn func()) {
+	pg := s.cur
+	ui.Dynamic(func() { s.inPage(pg, fn) })
+}
+
+// setHeadTitle names the page being built by its head, as an album's by its
+// title: the first head's, as it shows.
+func (s *shell) setHeadTitle(title string) {
+	pg := s.cur
+	if pg == nil || title == "" {
+		return
+	}
+	// The view may not write signals as it is made.
+	ui.Current().Post(func() {
+		if pg.title.Peek() == "" {
+			pg.title.Set(title)
+		}
+	})
+}
 
 // page builds the page of a route.
 func (s *shell) page(r *ui.Route) {
-	s.pagePath = r.Path()
-	s.headTitle = ""
-	// The page shown, not one that slides away, is what a refresh asks
-	// again for.
-	s.collecting = r.Path() == s.router.Path()
+	s.inPage(s.newPage(r.Path()), func() { s.pageOf(r) })
+}
+
+// pageOf builds what the page of a route shows.
+func (s *shell) pageOf(r *ui.Route) {
 	switch {
 	case r.Match("/"):
 		r.Title(locales.ShellTitleHome())
@@ -257,7 +304,6 @@ func (s *shell) page(r *ui.Route) {
 		s.lost(locales.ShellLostWhy())
 		s.titleByHead(r)
 	}
-	s.collecting = false
 }
 
 // lost stands for a page there is none of, saying why.
@@ -265,15 +311,8 @@ func (s *shell) lost(why string) {
 	k := &s.lk
 	s.pageScroll(func() {
 		s.pageHeader(locales.ShellLost(), nil, nil)
-		// TODO(mygo 1.0): .FontSize(k.bigSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .FontWeight(k.displayWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Font(k.display) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Font(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(k.accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(k.words(locales.ShellNothingHere())).Style(style.FontSize(k.bigSize()), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display), style.TextColor(k.accent))
-		// TODO(mygo 1.0): .FontSize(k.subtitleSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .FontWeight(k.leadWeight()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		ui.Text(why).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight()))).Margin(0, 0, 24)
+		ui.Text(why).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.Margin(0, 0, 24))
 		s.button("go-home", locales.ShellGoHome(), true).OnClick(func() {
 			s.navigate("/")
 		})

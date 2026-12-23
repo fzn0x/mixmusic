@@ -108,7 +108,6 @@ func (s *shell) playlistSuggestions(key string, p media.Playlist) {
 	ui.Column().Key("suggestions").Margin(48, 0, 0).Children(func() {
 		s.sectionHead(locales.SuggestionsTitle(), func() {
 			// TODO(mygo 1.0): linkOf no longer takes a context: give the key to the element it makes with .Key
-			// TODO(mygo 1.0): .FontSize(k.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			switch {
@@ -122,8 +121,6 @@ func (s *shell) playlistSuggestions(key string, p media.Playlist) {
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if st.err != nil {
 			ui.Row().Style(style.Gap(16), style.Align(style.Center)).Children(func() {
-				// TODO(mygo 1.0): .FontSize(k.bodySize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .TextColor(k.muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(locales.SuggestionsLoadFailed(errorText(st.err))).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.Shrink(1), style.MinWidth(0))
 				if !st.asking && s.link("suggestions-retry", locales.SuggestionsTryAgain()) {
 					s.askSuggestions(st, p.Suggest)

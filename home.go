@@ -104,7 +104,6 @@ func (s *shell) homePage() {
 							dismiss = s.iconButton("tile-spotify-hide", "close", locales.HomeEditHide(locales.HomeAddSpotify()), false, 14)
 						} else {
 							// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-							// TODO(mygo 1.0): .Radius(k.round(28)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							dismiss = s.buttonBase().Style(style.Width(28), style.Height(28), style.Radius(k.round(28)), style.Cursor(style.CursorPointer)).Label(locales.HomeEditHide(locales.HomeAddSpotify())).Tooltip(locales.HomeEditHide(locales.HomeAddSpotify()))
 
 							if hovers(dismiss) {
@@ -112,7 +111,6 @@ func (s *shell) homePage() {
 								dismiss.Background(k.tileText.Alpha(0.18))
 							}
 							dismiss.Children(func() {
-								// TODO(mygo 1.0): .TextColor(k.tileText) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								ui.Icon(lineIcon("close")).Style(style.FontSize(14), style.TextColor(k.tileText))
 							})
 						}

@@ -32,6 +32,10 @@ type look struct {
 	// themeAccent is the accent of the theme, or of the colour file, which
 	// the user's and the artwork's replace.
 	themeAccent style.Color
+	// accentRaw and accentTextRaw are the accent's colours, where accent and
+	// accentText are the theme palette's, which follow it (tokenAccent): for
+	// what mixes them, as the palette's blend as black.
+	accentRaw, accentTextRaw style.Color
 	// The tints derived from the tokens.
 	hover, press, rule, outline, scrim style.Color
 	// raised is the face of the menus that float over the page: surface-2
@@ -241,6 +245,8 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 		t = *ui.LightTheme()
 	}
 	t.Dark = k.dark
+	// MixMusic dims its disabled controls itself (dim).
+	t.DisableAutoDimming = true
 	t.Background, t.Surface = k.bg, k.surface
 	t.SurfaceHover, t.SurfacePressed = col(over(alpha(text, 0.07), bg)), col(over(alpha(text, 0.13), bg))
 	t.Border, t.Text, t.TextMuted = k.border, k.text, k.muted

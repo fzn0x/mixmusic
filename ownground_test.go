@@ -54,7 +54,6 @@ func pictureBehind(t *testing.T, s *shell, path string, prefs ui.Preferences) *u
 	s.useBackground(name)
 	s.setPref(func(st *settings.Settings) { st.Background.Blur = 0 })
 	tt := ui.NewTesterWith(func() {
-		// TODO(mygo 1.0): .Background(s.lk.bg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		s.ground(ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(s.lk.bg)))
 	}, 128, 72, ui.TesterOptions{Preferences: prefs})
 	tt.Frame()
@@ -130,7 +129,6 @@ func TestOwnPictureMiniPlayer(t *testing.T) {
 	s := newTestShell(t)
 	pictureBehind(t, s, pictureFile(t, "m.png", 0, color.RGBA{50, 90, 130, 255}), ui.Preferences{})
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): .Background(s.lk.bg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		s.groundOf(ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(s.lk.bg)), true)
 	}, 128, 72)
 	tt.Frame()
@@ -151,7 +149,6 @@ func TestOwnPictureMissing(t *testing.T) {
 	s := newTestShell(t)
 	s.setPref(func(st *settings.Settings) { st.Background.File = "picture-0123456789ab.png" })
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): .Background(s.lk.bg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		s.ground(ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(s.lk.bg)))
 	}, 128, 72)
 	tt.Frame()

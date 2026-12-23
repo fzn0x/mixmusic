@@ -45,7 +45,6 @@ func (s *shell) remoteSettings() {
 			s.row(locales.RemoteAddresses(), locales.RemoteAddressesAbout(), func() {
 				ui.Column().Style(style.Align(style.End), style.Gap(2)).Children(func() {
 					for _, a := range addrs {
-						// TODO(mygo 1.0): .FontSize(s.lk.smallSize()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(a).Style(style.FontSize(s.lk.smallSize()), style.FontFeatures("tnum")).Selectable()
 					}
 				})

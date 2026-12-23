@@ -709,7 +709,7 @@ func TestStageRender(t *testing.T) {
 	}
 	// A narrow window, where the sides give way to the lyrics.
 	s.setPref(func(st *settings.Settings) { st.LyricsStyle = settings.LyricStyleSpotlight })
-	renderTo(t, s, testerOf(t, s, 960, 640), dir, "stage-narrow")
+	renderSized(t, s, tt, 960, 640, dir, "stage-narrow")
 	// Without the ball.
 	s.setPref(func(st *settings.Settings) { st.LyricsBall = false })
 	renderTo(t, s, tt, dir, "stage-spotlight-noball")

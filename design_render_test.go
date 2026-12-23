@@ -195,13 +195,13 @@ func renderDesign(t *testing.T, dir string, layout settings.Layout, theme string
 		renderTo(t, s, tt, dir, name+"-"+page.name)
 	}
 	s.navigate("/")
-	renderTo(t, s, newTester(t, s, s.view, 1280, 1500), dir, name+"-home-tall")
+	renderSized(t, s, tt, 1280, 1500, dir, name+"-home-tall")
 	s.paletteOpen.Set(true)
 	renderTo(t, s, tt, dir, name+"-palette")
 	s.paletteOpen.Set(false)
 	s.ask("enable Hello", enableMessage, "enable", func() {})
 	renderTo(t, s, tt, dir, name+"-dialog")
 	s.asking.Set(nil)
-	renderTo(t, s, newTester(t, s, s.miniView, 420, 132), dir, name+"-mini")
-	renderTo(t, s, newTester(t, s, s.view, 960, 640), dir, name+"-narrow")
+	renderMini(t, s, 420, 132, dir, name+"-mini")
+	renderSized(t, s, tt, 960, 640, dir, name+"-narrow")
 }

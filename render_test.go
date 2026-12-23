@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"image/png"
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
@@ -230,12 +231,14 @@ func (s *shell) settle(t *testing.T, ok func(player.State) bool) {
 	}
 }
 
-// renderTo draws the window as tt shows it, once what it does settled.
+// renderTo draws the window as tt shows it, once what it does settled and
+// the artwork it shows came.
 func renderTo(t *testing.T, s *shell, tt *ui.Tester, dir, name string) {
 	t.Helper()
 	drain(s)
 	tt.Frame()
 	tt.Advance(2 * time.Second)
+	artCame(s, tt)
 	img := tt.Image()
 	f, err := os.Create(filepath.Join(dir, name+".png"))
 	if err != nil {
@@ -245,6 +248,55 @@ func renderTo(t *testing.T, s *shell, tt *ui.Tester, dir, name string) {
 	if err := png.Encode(f, img); err != nil {
 		t.Fatal(err)
 	}
+}
+
+// artCame waits, in real time, for the artwork the window asked for to
+// come: it loads beside the main thread, which the tester's clock doesn't
+// move. A few seconds at most.
+func artCame(s *shell, tt *ui.Tester) {
+	quiet := 0
+	for deadline := time.Now().Add(3 * time.Second); quiet < 2 && time.Now().Before(deadline); {
+		drain(s)
+		tt.Frame()
+		if artLoading(s) {
+			quiet = 0
+			time.Sleep(5 * time.Millisecond)
+		} else {
+			quiet++
+		}
+	}
+}
+
+// artLoading tells whether artwork the window asked for is on its way.
+func artLoading(s *shell) bool {
+	for _, e := range s.art.m {
+		if e.loading {
+			return true
+		}
+	}
+	return false
+}
+
+// renderSized draws the window tt shows at w by h, then gives it back
+// its size: a shell drives one window, which a second tester of its view
+// would take its context from, and its memos as it went (mount).
+func renderSized(t *testing.T, s *shell, tt *ui.Tester, w, h float32, dir, name string) {
+	t.Helper()
+	tt.Resize(w, h)
+	renderTo(t, s, tt, dir, name)
+	tt.Resize(1280, 820)
+	tt.Frame()
+}
+
+// renderMini draws the mini player at w by h, in a shell of its own of the
+// app s runs, as the mini player's window has (mini.go).
+func renderMini(t *testing.T, s *shell, w, h float32, dir, name string) {
+	t.Helper()
+	m := newShell(s.a, s.p)
+	maps.Copy(m.loads, s.loads)
+	x := newTester(t, m, m.miniView, w, h)
+	renderTo(t, m, x, dir, name)
+	x.Close()
 }
 
 // TestRender draws the main window's pages to MIXMUSIC_RENDER, for a look.
@@ -339,16 +391,15 @@ func TestRender(t *testing.T) {
 
 	s.navigate("/settings/playback")
 	renderTo(t, s, tt, dir, "settings-playback")
-	renderTo(t, s, newTester(t, s, s.view, 1280, 1700), dir, "settings-playback-tall")
+	renderSized(t, s, tt, 1280, 1700, dir, "settings-playback-tall")
 	s.navigate("/settings/appearance")
 	renderTo(t, s, tt, dir, "settings-appearance")
 	s.navigate("/settings/accounts")
 	renderTo(t, s, tt, dir, "settings-accounts")
 	s.navigate("/settings/plugins")
 	renderTo(t, s, tt, dir, "settings-plugins")
-	tall := newTester(t, s, s.view, 1280, 1500)
 	s.navigate("/settings/appearance")
-	renderTo(t, s, tall, dir, "settings-appearance-tall")
+	renderSized(t, s, tt, 1280, 1500, dir, "settings-appearance-tall")
 	s.navigate("/settings/desktop")
 	renderTo(t, s, tt, dir, "settings-desktop")
 	s.main = true // which tells of settings.json in a toast too
@@ -356,14 +407,14 @@ func TestRender(t *testing.T) {
 	renderTo(t, s, tt, dir, "settings-desktop-file-problem")
 	// The settings searched: what three sections hold, and nothing.
 	s.navigate(settingsPath("playback", "spotify"))
-	renderTo(t, s, tall, dir, "settings-find")
+	renderSized(t, s, tt, 1280, 1500, dir, "settings-find")
 	s.navigate(settingsPath("", "aurora"))
 	renderTo(t, s, tt, dir, "settings-find-theme")
 	s.navigate(settingsPath("", "zzzz"))
 	renderTo(t, s, tt, dir, "settings-find-none")
 
-	renderTo(t, s, newTester(t, s, s.miniView, 420, 132), dir, "mini")
-	renderTo(t, s, newTester(t, s, s.miniView, 340, 180), dir, "mini-narrow")
+	renderMini(t, s, 420, 132, dir, "mini")
+	renderMini(t, s, 340, 180, dir, "mini-narrow")
 }
 
 // TestRenderThemes draws the home page and the mini player in each
@@ -381,6 +432,7 @@ func TestRenderThemes(t *testing.T) {
 	s.loads["home:youtube"] = &loaded[[]media.Shelf]{done: true, value: []media.Shelf{{Title: "Listen again", Source: media.SourceYouTube, Items: items}}}
 	s.p.PlayTracks(testTracks, 1)
 	s.settle(t, func(st player.State) bool { return st.Playing })
+	tt := newTester(t, s, s.view, 1280, 820)
 	for _, theme := range []struct {
 		id      string
 		options map[string]string
@@ -399,11 +451,11 @@ func TestRenderThemes(t *testing.T) {
 			name += "-options"
 		}
 		s.navigate("/")
-		renderTo(t, s, newTester(t, s, s.view, 1280, 820), dir, "theme-"+name)
-		renderTo(t, s, newTester(t, s, s.miniView, 420, 132), dir, "theme-"+name+"-mini")
+		renderTo(t, s, tt, dir, "theme-"+name)
+		renderMini(t, s, 420, 132, dir, "theme-"+name+"-mini")
 		if theme.id == "aurora" {
 			s.navigate("/settings/appearance")
-			renderTo(t, s, newTester(t, s, s.view, 1280, 1700), dir, "theme-aurora-settings")
+			renderSized(t, s, tt, 1280, 1700, dir, "theme-aurora-settings")
 		}
 	}
 }
@@ -424,6 +476,7 @@ func TestRenderColorFiles(t *testing.T) {
 	s.loads["home"] = &loaded[[]media.Shelf]{done: true, value: []media.Shelf{{Title: "Listen again", Source: media.SourceYouTube, Items: items}}}
 	s.p.PlayTracks(testTracks, 1)
 	s.settle(t, func(st player.State) bool { return st.Playing })
+	tt := newTester(t, s, s.view, 1280, 820)
 	for _, c := range []struct{ name, file, theme string }{
 		{"pywal", "pywal-3.8.json", "mix"}, {"pywal-light", "pywal-light.json", "daylight"},
 		{"pywal-aurora", "pywal-3.8.json", "aurora"}, {"pywal-light-greenroom", "pywal-light.json", "greenroom"},
@@ -441,11 +494,11 @@ func TestRenderColorFiles(t *testing.T) {
 		}
 		s.refresh()
 		s.navigate("/")
-		renderTo(t, s, newTester(t, s, s.view, 1280, 820), dir, "colors-"+c.name)
-		renderTo(t, s, newTester(t, s, s.miniView, 420, 132), dir, "colors-"+c.name+"-mini")
+		renderTo(t, s, tt, dir, "colors-"+c.name)
+		renderMini(t, s, 420, 132, dir, "colors-"+c.name+"-mini")
 		if c.name == "pywal" {
 			s.navigate("/settings/appearance")
-			renderTo(t, s, newTester(t, s, s.view, 1280, 2200), dir, "colors-pywal-settings")
+			renderSized(t, s, tt, 1280, 2200, dir, "colors-pywal-settings")
 		}
 	}
 }

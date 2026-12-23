@@ -237,6 +237,7 @@ func TestRenderWavyProgress(t *testing.T) {
 	}
 	s := playingAt(t)
 	setWavy(t, s, true)
+	tt := newTester(t, s, s.view, 1280, 820)
 	for _, layout := range settings.Layouts {
 		for _, theme := range themes {
 			st := s.svc.Preferences.Get()
@@ -247,16 +248,15 @@ func TestRenderWavyProgress(t *testing.T) {
 			s.refresh()
 			name := fmt.Sprintf("wavy-%s-%s", layout, theme)
 			s.navigate("/")
-			renderTo(t, s, newTester(t, s, s.view, 1280, 820), dir, name)
+			renderTo(t, s, tt, dir, name)
 			s.navigate("/now-playing")
 			s.panel.Set("")
-			renderTo(t, s, newTester(t, s, s.view, 1280, 820), dir, name+"-now-playing")
+			renderTo(t, s, tt, dir, name+"-now-playing")
 			s.panel.Set("queue")
 		}
 	}
 	// Close up, as it moves.
 	s.navigate("/")
-	tt := newTester(t, s, s.view, 1280, 820)
 	drain(s)
 	tt.Frame()
 	tt.Advance(time.Second)

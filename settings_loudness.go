@@ -17,7 +17,7 @@ func init() { addSettings(soundRows, 30, (*shell).loudnessRow) }
 // (#656), in Settings › Playback › Sound.
 func (s *shell) loudnessRow(c *ui.Context) {
 	even := locales.LoudnessEvenDesc()
-	if mode := s.set.SpotifyPlays(); mode == settings.SpotifyPlaybackConnect || mode == settings.SpotifyPlaybackHere && spotifyPlaysHere {
+	if mode := s.spotifyPlays(); mode == settings.SpotifyPlaybackConnect || mode == settings.SpotifyPlaybackHere && spotifyPlaysHere {
 		even = locales.LoudnessEvenDescSpotify()
 	}
 	s.row(c, locales.LoudnessEven(), even, func() {

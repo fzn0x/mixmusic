@@ -222,6 +222,32 @@ func TestWebSessionPlaysFromYouTube(t *testing.T) {
 	}
 }
 
+// TestPlayerSpotifyPlays is how the player plays Spotify tracks, which the
+// windows read for what reaches them (#1516): In MixMusic plays them from
+// YouTube Music signed out and with a web session that can't stream, and
+// the other choices stay.
+func TestPlayerSpotifyPlays(t *testing.T) {
+	clientID := SpotifyAccount{SignedIn: true, Streaming: true}
+	web := SpotifyAccount{SignedIn: true, WebSession: true}
+	for _, c := range []struct {
+		mode settings.SpotifyPlayback
+		sp   SpotifyAccount
+		want settings.SpotifyPlayback
+	}{
+		{settings.SpotifyPlaybackHere, clientID, settings.SpotifyPlaybackHere},
+		{settings.SpotifyPlaybackHere, web, settings.SpotifyPlaybackMatch},
+		{settings.SpotifyPlaybackHere, SpotifyAccount{}, settings.SpotifyPlaybackMatch},
+		{settings.SpotifyPlaybackHere, SpotifyAccount{SignedIn: true, WebSession: true, Streaming: true}, settings.SpotifyPlaybackHere},
+		{settings.SpotifyPlaybackConnect, web, settings.SpotifyPlaybackConnect},
+		{settings.SpotifyPlaybackConnect, SpotifyAccount{}, settings.SpotifyPlaybackConnect},
+		{settings.SpotifyPlaybackMatch, clientID, settings.SpotifyPlaybackMatch},
+	} {
+		if got := PlayerSpotifyPlays(c.mode, c.sp); got != c.want {
+			t.Errorf("PlayerSpotifyPlays(%s, %+v) = %s, want %s", c.mode, c.sp, got, c.want)
+		}
+	}
+}
+
 // TestWebSessionSignOutLeavesSong signs out of a web session while a
 // Spotify song plays from its recording: the player goes on with it, not
 // loading it again for In MixMusic, which can't play signed out, nor

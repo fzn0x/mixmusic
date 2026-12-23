@@ -52,15 +52,36 @@ func (a *App) sessionSettings(s settings.Settings) settings.Settings {
 }
 
 // playSettings is s as the player takes it, never saved: Spotify tracks
-// play from YouTube Music where they would play in MixMusic while the web
-// session signed in can't stream, and while signed out, where they fall
-// back to their recording anyway. A web session's sign-in or sign-out
-// then leaves what plays as it was, rather than load the song again.
+// play as PlayerSpotifyPlays has them with the sign-in. A web session's
+// sign-in or sign-out then leaves what plays as it was, rather than load
+// the song again.
 func (a *App) playSettings(s settings.Settings) settings.Settings {
-	if s.SpotifyPlays() == settings.SpotifyPlaybackHere && (a.spotify == nil || !a.spotify.SignedIn() || a.webSessionCantStream()) {
-		s.SpotifyPlayback = settings.SpotifyPlaybackMatch
+	if mode := PlayerSpotifyPlays(s.SpotifyPlays(), a.spotifySession()); mode != s.SpotifyPlays() {
+		s.SpotifyPlayback = mode
 	}
 	return s
+}
+
+// PlayerSpotifyPlays is how the player plays Spotify tracks, with mode,
+// the settings' choice (settings.Settings.SpotifyPlays), and sp, the
+// Spotify sign-in: from YouTube Music where they would play in MixMusic
+// while signed out, where they fall back to their recording anyway, or
+// while the web session signed in can't stream. The windows ask it with
+// the sign-in they show, for what reaches Spotify tracks (#1516); it
+// changes with the settings and the sign-in alone.
+func PlayerSpotifyPlays(mode settings.SpotifyPlayback, sp SpotifyAccount) settings.SpotifyPlayback {
+	if mode == settings.SpotifyPlaybackHere && (!sp.SignedIn || sp.WebSession && !sp.Streaming) {
+		return settings.SpotifyPlaybackMatch
+	}
+	return mode
+}
+
+// spotifySession is the Spotify sign-in, as PlayerSpotifyPlays takes it.
+func (a *App) spotifySession() SpotifyAccount {
+	if a.spotify == nil {
+		return SpotifyAccount{}
+	}
+	return SpotifyAccount{SignedIn: a.spotify.SignedIn(), WebSession: a.spotify.IsWebSession(), Streaming: a.spotify.Granted("streaming")}
 }
 
 // followSpotifySession has the player follow a sign-in to Spotify or out

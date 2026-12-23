@@ -1,0 +1,88 @@
+package main
+
+import (
+	"slices"
+	"testing"
+
+	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/locales"
+)
+
+// spotifySignIns are the sign-ins the windows tell apart, with whether
+// In MixMusic plays Spotify tracks from Spotify with each: a web session
+// can't stream, and signed out they fall back to their recording.
+var spotifySignIns = []struct {
+	name    string
+	sp      app.SpotifyAccount
+	spotify bool
+}{
+	{"a Client ID", app.SpotifyAccount{SignedIn: true, Streaming: true}, true},
+	{"a web session", app.SpotifyAccount{SignedIn: true, WebSession: true}, false},
+	{"signed out", app.SpotifyAccount{}, false},
+}
+
+// signedInAs shows the window signed in to Spotify as sp.
+func signedInAs(s *shell, sp app.SpotifyAccount) {
+	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{Spotify: sp}}
+}
+
+// TestSoundNotesFollowSignIn has Even loudness and Skip silence say they
+// don't reach Spotify tracks only while Spotify plays them, with In
+// MixMusic chosen: with a web session, or signed out, those tracks play
+// from YouTube Music in MixMusic's engine, which they reach (#1516).
+func TestSoundNotesFollowSignIn(t *testing.T) {
+	was := spotifyPlaysHere
+	spotifyPlaysHere = true
+	t.Cleanup(func() { spotifyPlaysHere = was })
+	s := newTestShell(t)
+	s.setPref(func(st *settings.Settings) { st.SpotifyOn, st.SpotifyPlayback = true, settings.SpotifyPlaybackHere })
+	s.save()
+	tt := testerOf(t, s, 1280, 4000)
+	show(s, tt, "/settings/playback")
+	for _, c := range spotifySignIns {
+		signedInAs(s, c.sp)
+		tt.Frame()
+		// The words for Spotify go on from those without: a note is
+		// one or the other, whole.
+		for _, note := range [][2]string{
+			{locales.LoudnessEvenDesc(), locales.LoudnessEvenDescSpotify()},
+			{locales.SkipSilenceDesc(), locales.SkipSilenceDescSpotify()},
+		} {
+			want, not := note[0], note[1]
+			if c.spotify {
+				want, not = not, want
+			}
+			if texts := tt.Texts(); !slices.Contains(texts, want) || slices.Contains(texts, not) {
+				t.Errorf("%s, the settings don't say %q alone: %q", c.name, want, texts)
+			}
+		}
+		if got := s.svc.Preferences.Get().SpotifyPlayback; got != settings.SpotifyPlaybackHere {
+			t.Errorf("%s, the settings keep %q", c.name, got)
+		}
+	}
+}
+
+// TestSpotifyLocksFollowSignIn has speed, pitch and the sound moods locked
+// for a Spotify track whose source isn't known yet only while Spotify
+// plays it, with In MixMusic chosen: with a web session, or signed out, it
+// plays from YouTube Music, at the speed and pitch set (#1516).
+func TestSpotifyLocksFollowSignIn(t *testing.T) {
+	s := newTestShell(t)
+	s.setPref(func(st *settings.Settings) { st.SpotifyOn, st.SpotifyPlayback = true, settings.SpotifyPlaybackHere })
+	song := testTrack("sp:t1", "Song", "Artist", "Album", media.SourceSpotify)
+	s.editPlay(func(st *player.State) {
+		st.Queue, st.Index, st.Playing, st.Source = []player.Item{{UID: "1", Track: song}}, 0, true, nil
+	})
+	for _, c := range spotifySignIns {
+		signedInAs(s, c.sp)
+		speed, pitch, mood := s.speedLocked(), s.pitchLocked(), s.moodLocked(settings.MoodNightcore)
+		locked := speed == locales.SpeedMenuLockedSpotify() && pitch == locales.MoodLockedSpotify() && mood == locales.MoodLockedSpotify()
+		open := speed != locales.SpeedMenuLockedSpotify() && pitch != locales.MoodLockedSpotify() && mood != locales.MoodLockedSpotify()
+		if c.spotify && !locked || !c.spotify && !open {
+			t.Errorf("%s: speed %q, pitch %q, Nightcore %q", c.name, speed, pitch, mood)
+		}
+	}
+}

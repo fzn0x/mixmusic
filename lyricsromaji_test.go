@@ -244,7 +244,10 @@ func TestLyricsRomajiLongSong(t *testing.T) {
 	const note = "The readings of kanji are downloading: kanji show as they are until then."
 	until(t, s, tt, "the note of the download", func() bool { return tt.HasText(note) })
 	g.let()
-	until(t, s, tt, "the romaji", func() bool { return tt.HasText("kami no tako") && !tt.HasText(note) })
+	untilRomaji(t, s, tt, "kami no tako")
+	if tt.HasText(note) {
+		t.Errorf("the note stays: %q", tt.Texts())
+	}
 	if l := s.loads[romajiKey(testTracks[0])].(*loaded[romaji.Lines]); l.asks > 3 {
 		t.Errorf("asked %d times for the romaji", l.asks)
 	}

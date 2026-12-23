@@ -367,18 +367,22 @@ const pinPad = 12
 
 // titleScrolls is set where MyGo has a page that starts at the window's
 // top inset go on up under it, its content moved down by the inset, so
-// that it scrolls under the status bar: on an iPhone (extendUnderTop).
-// Tests set it.
+// that it scrolls under the status bar: on iOS (extendUnderTop). Tests
+// set it.
 var titleScrolls = runtime.GOOS == "ios"
 
 // underTop tells whether the page of path goes on up under the window's
-// top inset, as on an iPhone, where the system's bar over the stack of
-// pages leaves the page at the top inset; over the search's page, the
-// search box keeps it clear. MyGo sticks a row from the page's top, under
-// the status bar, not from where its content starts: a row pinned there
-// is placed the inset lower. Read it as the page is made.
+// top inset: in the phone's layout on iOS, on an iPhone or in an iPad
+// window as narrow as a phone's, where the system's stack of pages leaves
+// the page at the top inset; over the search's page, the search box keeps
+// it clear. MyGo sticks a row from the page's top, under the status bar,
+// not from where its content starts: a row pinned there is placed the
+// inset lower. While the full-screen lyrics show, the system's bar is
+// away (usePhone) and the page may be below a bar of the app's own, but
+// they cover it, and the page goes under the inset again as they close:
+// this doesn't follow them, so that a page made meanwhile is right then.
 func (s *shell) underTop(path string) bool {
-	return titleScrolls && systemBarNames(s) && section(path) != "search"
+	return titleScrolls && s.phone.on && section(path) != "search"
 }
 
 // pinRow is a row of the page being built, keyed key, that stays under the

@@ -28,6 +28,7 @@ func (s *shell) view() {
 	s.keepUp(s.seekFrame, s.followArtwork, s.keepYouTubePlaylists, s.keepSpotifyPlaylists, s.keepYouTubeSongs,
 		s.keepLibrary, s.followLink, s.privateToast, s.missingFontToast, s.fileToast, s.followOnTop, s.zoomInKey, s.keepShown)
 	s.shortcuts()
+	// A TV's remote moves the focus by its arrows (tvremote.go).
 	s.remoteKeys()
 	// What was told before the window, as at its start.
 	s.toastSoon()

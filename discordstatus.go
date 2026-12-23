@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"reflect"
 	"slices"
 	"strings"
 	"time"
@@ -42,34 +41,30 @@ const (
 // "url", whose draft the preview shows as it is typed.
 func discordButtonKey(i int, kind string) string { return "discord-button-" + count(i+1) + "-" + kind }
 
-// discordTyped lists the inputs of the status whose drafts the preview
-// shows as they are typed, with where each puts its text.
-func discordTyped() []struct {
+// discordText is an input of the status whose draft the preview shows as it
+// is typed: its key, where it puts its text, and where the settings have it.
+type discordText struct {
 	key string
 	put func(d *settings.Desktop, text string)
-} {
-	typed := []struct {
-		key string
-		put func(d *settings.Desktop, text string)
-	}{
-		{discordNameKey, func(d *settings.Desktop, t string) { d.DiscordName = t }},
-		{discordFirstLineKey, func(d *settings.Desktop, t string) { d.DiscordFirstLine = t }},
-		{discordSecondLineKey, func(d *settings.Desktop, t string) { d.DiscordSecondLine = t }},
-		{discordLargeTextKey, func(d *settings.Desktop, t string) { d.DiscordLargeText = t }},
-		{discordSmallTextKey, func(d *settings.Desktop, t string) { d.DiscordSmallText = t }},
-		{discordLargeURLKey, func(d *settings.Desktop, t string) { d.DiscordLargeURL = t }},
-		{discordSmallURLKey, func(d *settings.Desktop, t string) { d.DiscordSmallURL = t }},
+	get func(d *settings.Desktop) string
+}
+
+// discordTyped lists the inputs of the status whose drafts the preview
+// shows as they are typed, with where each puts its text.
+func discordTyped() []discordText {
+	typed := []discordText{
+		{discordNameKey, func(d *settings.Desktop, t string) { d.DiscordName = t }, func(d *settings.Desktop) string { return d.DiscordName }},
+		{discordFirstLineKey, func(d *settings.Desktop, t string) { d.DiscordFirstLine = t }, func(d *settings.Desktop) string { return d.DiscordFirstLine }},
+		{discordSecondLineKey, func(d *settings.Desktop, t string) { d.DiscordSecondLine = t }, func(d *settings.Desktop) string { return d.DiscordSecondLine }},
+		{discordLargeTextKey, func(d *settings.Desktop, t string) { d.DiscordLargeText = t }, func(d *settings.Desktop) string { return d.DiscordLargeText }},
+		{discordSmallTextKey, func(d *settings.Desktop, t string) { d.DiscordSmallText = t }, func(d *settings.Desktop) string { return d.DiscordSmallText }},
+		{discordLargeURLKey, func(d *settings.Desktop, t string) { d.DiscordLargeURL = t }, func(d *settings.Desktop) string { return d.DiscordLargeURL }},
+		{discordSmallURLKey, func(d *settings.Desktop, t string) { d.DiscordSmallURL = t }, func(d *settings.Desktop) string { return d.DiscordSmallURL }},
 	}
 	for i := range 2 {
 		typed = append(typed,
-			struct {
-				key string
-				put func(d *settings.Desktop, text string)
-			}{discordButtonKey(i, "label"), func(d *settings.Desktop, t string) { d.DiscordButtons[i].Label = t }},
-			struct {
-				key string
-				put func(d *settings.Desktop, text string)
-			}{discordButtonKey(i, "url"), func(d *settings.Desktop, t string) { d.DiscordButtons[i].URL = t }})
+			discordText{discordButtonKey(i, "label"), func(d *settings.Desktop, t string) { d.DiscordButtons[i].Label = t }, func(d *settings.Desktop) string { return d.DiscordButtons[i].Label }},
+			discordText{discordButtonKey(i, "url"), func(d *settings.Desktop, t string) { d.DiscordButtons[i].URL = t }, func(d *settings.Desktop) string { return d.DiscordButtons[i].URL }})
 	}
 	return typed
 }
@@ -86,12 +81,23 @@ func discordAbout(flatpak bool) string {
 
 // discordStatusRows choose what the Discord status shows, while it shows.
 func (s *shell) discordStatusRows() {
-	c := ui.Current()
 	if !s.set.DiscordPresence {
 		return
 	}
-	shown := s.discordLook()
-	s.found(locales.DiscordPreview(), discordPreviewWords, func() { s.discordPreview(shown) })
+	// The drafts of the texts are there before the preview, which follows
+	// them as they are typed.
+	for _, t := range discordTyped() {
+		if s.drafts[t.key] == nil {
+			s.drafts[t.key] = &draft{text: ui.NewSignal(t.get(&s.set.Desktop))}
+		}
+	}
+	s.found(locales.DiscordPreview(), discordPreviewWords, func() {
+		ui.Dynamic(func() {
+			s.prefs.Get()
+			s.play.Get()
+			s.discordPreview(s.discordLook())
+		})
+	})
 	d := &s.set.Desktop
 	s.discordPick("discord-activity", locales.DiscordActivity(), locales.DiscordActivityDescription(), "discord status activity type listening playing watching competing",
 		d.DiscordActivity, settings.DiscordActivities,
@@ -129,25 +135,15 @@ func (s *shell) discordStatusRows() {
 	}
 	s.discordTemplateRow(discordSmallTextKey, locales.DiscordSmallText(), &d.DiscordSmallText, settings.DefaultDiscordSmallText,
 		locales.DiscordLinePlaceholder(), locales.DiscordHoverPlaceholdersLabel, settings.DiscordLineMax, "hover tooltip picture small")
-	toggle := func(key, title, label, description string, v *bool) {
+	toggle := func(key, title, label, description string, field func(*settings.Settings) *bool) {
 		s.row(title, description, func() {
-			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if s.switchOf(v).Label(label).Changed() {
-				s.save()
-			}
+			s.toggle(field, label).Key(key)
 		}, "discord status rich presence")
 	}
-	toggle("discord-time", locales.DiscordTimeLeft(), locales.DiscordTimeLeftLabel(), locales.DiscordTimeLeftDescription(), &d.DiscordTimeLeft)
-	s.discordButtonRows(0, &d.DiscordListenButton)
-	s.discordButtonRows(1, &d.DiscordButton2)
-	toggle("discord-paused", locales.DiscordKeepWhilePaused(), locales.DiscordKeepWhilePausedLabel(), locales.DiscordKeepWhilePausedDescription(), &d.DiscordKeepWhilePaused)
-	// The preview came before the texts: what was typed since shows in
-	// the next frame.
-	if typed := s.discordLook(); !reflect.DeepEqual(typed, shown) {
-		// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
-		c.Invalidate()
-	}
+	toggle("discord-time", locales.DiscordTimeLeft(), locales.DiscordTimeLeftLabel(), locales.DiscordTimeLeftDescription(), func(st *settings.Settings) *bool { return &st.DiscordTimeLeft })
+	s.discordButtonRows(0, func(st *settings.Settings) *bool { return &st.DiscordListenButton })
+	s.discordButtonRows(1, func(st *settings.Settings) *bool { return &st.DiscordButton2 })
+	toggle("discord-paused", locales.DiscordKeepWhilePaused(), locales.DiscordKeepWhilePausedLabel(), locales.DiscordKeepWhilePausedDescription(), func(st *settings.Settings) *bool { return &st.DiscordKeepWhilePaused })
 }
 
 // discordNameTitle is the title of the row of what Discord shows after the
@@ -182,23 +178,21 @@ func discordHeader(activity, name string) string {
 // labels: current is the one chosen, and save puts a new one in the
 // settings, which are then saved.
 func (s *shell) discordPick(key, title, description, words, current string, values, labels []string, save func(string)) {
-	chosen := labels[max(slices.Index(values, current), 0)]
+	chosen := ui.NewSignal(labels[max(slices.Index(values, current), 0)])
 	s.row(title, description, func() {
-		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.selectOf(&chosen, labels).Style(style.Width(240)).Label(title).Changed() {
-			if i := slices.Index(labels, chosen); i >= 0 {
+		s.selectOf(chosen, labels).Key(key).Style(style.Width(240)).Label(title).OnChange(func() {
+			if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 				save(values[i])
 				s.save()
 			}
-		}
+		})
 	}, words)
 }
 
 // discordButtonRows are the rows of the status's button i: its switch,
 // and, while it shows, its label, where it leads and, for a link of the
 // user's, the link.
-func (s *shell) discordButtonRows(i int, on *bool) {
+func (s *shell) discordButtonRows(i int, field func(*settings.Settings) *bool) {
 	k := &s.lk
 	n := i + 1
 	b := &s.set.DiscordButtons[i]
@@ -213,13 +207,9 @@ func (s *shell) discordButtonRows(i int, on *bool) {
 		})
 	}
 	s.rowWith(title, describe, func() {
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.switchOf(on).Label(locales.DiscordButtonSwitchLabel(n)).Changed() {
-			s.save()
-		}
+		s.toggle(field, locales.DiscordButtonSwitchLabel(n)).Key("discord-button-" + count(n))
 	}, "discord status rich presence button link label")
-	if !*on {
+	if !*field(&s.set) {
 		return
 	}
 	s.discordTemplateRow(discordButtonKey(i, "label"), locales.DiscordButtonLabelLabel(n), &b.Label, "",
@@ -238,13 +228,10 @@ func (s *shell) discordButtonRows(i int, on *bool) {
 // takes. A button's may hold placeholders.
 func (s *shell) discordLinkRow(key, title string, link *string, limit int, hint, note string) {
 	k := &s.lk
-	text := *link
-	if dr := s.drafts[key]; dr != nil && dr.focused {
-		text = dr.text
-	}
 	secure := strings.HasPrefix(hint, "https")
-	valid := text == "" || (strings.HasPrefix(text, "https://") || (!secure && strings.HasPrefix(text, "http://"))) && utf8.RuneCountInString(text) <= limit
 	describe := func() {
+		text := s.typedText(key, *link)
+		valid := text == "" || (strings.HasPrefix(text, "https://") || (!secure && strings.HasPrefix(text, "http://"))) && utf8.RuneCountInString(text) <= limit
 		if !valid {
 			ui.Text(note).Style(style.TextColor(k.danger))
 		}
@@ -254,7 +241,7 @@ func (s *shell) discordLinkRow(key, title string, link *string, limit int, hint,
 			*link = v
 			s.save()
 		})
-		in.Placeholder(hint).Width(260).MaxLength(limit).Label(title)
+		in.Placeholder(hint).MaxLength(limit).Style(style.Width(260)).Label(title)
 	}, "discord status link url "+lower(title))
 }
 
@@ -266,11 +253,26 @@ const discordPreviewWords = "What your Discord profile shows of what plays, as y
 func (s *shell) discordLook() settings.Desktop {
 	d := s.set.Desktop
 	for _, t := range discordTyped() {
-		if dr := s.drafts[t.key]; dr != nil && dr.focused {
-			t.put(&d, dr.text)
+		if dr := s.drafts[t.key]; dr != nil {
+			// Read whether it is typed in or not, for the preview to follow
+			// the text once it is.
+			if text := dr.text.Get(); dr.focused {
+				t.put(&d, text)
+			}
 		}
 	}
 	return d
+}
+
+// typedText is the text of the input of key as it is typed, while it has
+// the focus, else saved. What reads it follows the text.
+func (s *shell) typedText(key, saved string) string {
+	if dr := s.drafts[key]; dr != nil {
+		if text := dr.text.Get(); dr.focused {
+			return text
+		}
+	}
+	return saved
 }
 
 // discordLineRow is the row of a line of the status: a template, which
@@ -284,11 +286,8 @@ func (s *shell) discordLineRow(key, title string, line *string, def string) {
 // characters.
 func (s *shell) discordTemplateRow(key, title string, line *string, def, emptyPlaceholder string, placeholdersMsg func(string) string, limit int, extraWords string) {
 	k := &s.lk
-	text := *line
-	if dr := s.drafts[key]; dr != nil && dr.focused {
-		text = dr.text
-	}
 	describe := func() {
+		text := s.typedText(key, *line)
 		// Each placeholder shows in the text's ink.
 		listed := make([]string, len(app.DiscordPlaceholders))
 		for i, name := range app.DiscordPlaceholders {
@@ -306,16 +305,18 @@ func (s *shell) discordTemplateRow(key, title string, line *string, def, emptyPl
 		words += " " + extraWords
 	}
 	s.rowWith(title, describe, func() {
-		if *line != def && s.link(key+"-reset", locales.DiscordLineReset()) {
-			*line = def
-			delete(s.drafts, key)
-			s.save()
+		if *line != def {
+			s.link(key+"-reset", locales.DiscordLineReset(), func() {
+				*line = def
+				delete(s.drafts, key)
+				s.save()
+			})
 		}
 		in, _ := s.settingInput(key, *line, func(v string) {
 			*line = v
 			s.save()
 		})
-		in.Placeholder(emptyPlaceholder).Width(260).MaxLength(limit).Label(locales.DiscordLineLabel(title))
+		in.Placeholder(emptyPlaceholder).MaxLength(limit).Style(style.Width(260)).Label(locales.DiscordLineLabel(title))
 	}, words)
 }
 
@@ -382,25 +383,21 @@ func (s *shell) discordPreview(d settings.Desktop) {
 					s.discordPicture(a)
 				}
 				ui.Column().Style(style.Gap(3), style.Grow(1), style.MinWidth(0)).Children(func() {
-					// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 					if a.Details != "" {
 						ui.Text(a.Details).Style(style.FontSize(k.bodySize()), style.FontWeight(600), style.SingleLine(true))
 					}
-					// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 					if a.State != "" {
 						ui.Text(a.State).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
 					}
 					s.discordTimes(a, now)
 				})
 			})
-			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i, b := range a.Buttons {
 				ui.Box().Key("discord-button-"+count(i)).Style(style.Width(style.Fill), style.Padding(8, 12), style.Radius(k.radiusSm), style.Background(k.surface3)).Tooltip(b.URL).Children(func() {
 					ui.Text(b.Label).Style(style.FontSize(k.smallSize()), style.TextAlign(style.Center), style.Width(style.Fill))
 				})
 			}
 		})
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if note != "" {
 			ui.Text(note).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(520))
 		}
@@ -466,12 +463,10 @@ func (s *shell) discordPicture(a *discord.Activity) {
 				discordBadgeBox("discord-large-badge", badge, a.LargeText, size, false)
 				return
 			}
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if b := s.art.getLarge(a.LargeImage, s.artPixels(size)); b != nil {
 				ui.Image(b).Fit(ui.Cover).Style(style.Width(size), style.Height(size))
 			}
 		})
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if badge := app.DiscordBadge(a.SmallImage); badge != "" {
 			// A ring of the card's colour parts the badge from the cover.
 			ring := ui.Box().Key("discord-small").Style(style.Position(style.Absolute), style.Right(0), style.Bottom(0), style.Width(small+4), style.Height(small+4), style.Radius((small+4)/2), style.Background(k.surface2), style.Padding(2))
@@ -531,7 +526,6 @@ func (s *shell) discordTimes(a *discord.Activity, now time.Time) {
 		return
 	}
 	played := now.Sub(a.Start)
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if a.End.IsZero() {
 		ui.Text(locales.DiscordElapsed(clock(played))).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
 		return
@@ -541,8 +535,7 @@ func (s *shell) discordTimes(a *discord.Activity, now time.Time) {
 	if length > 0 {
 		f = float32(max(0, min(1, played.Seconds()/length.Seconds())))
 	}
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Row().Direction(ui.LeftToRight).Style(style.Gap(8), style.Align(style.Center)).Margin(4, 0, 0).Children(func() {
+	ui.Row().Direction(ui.LeftToRight).Style(style.Gap(8), style.Align(style.Center), style.Margin(4, 0, 0)).Children(func() {
 		ui.Text(clock(played)).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
 		ui.Box().Style(style.Grow(1), style.Height(4)).Label(locales.DiscordTimeBarLabel()).Draw(func(p *ui.Painter, r ui.Rect) {
 			p.Fill(r, k.border, r.H/2)

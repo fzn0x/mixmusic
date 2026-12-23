@@ -9,6 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -61,11 +62,7 @@ func (s *shell) phoneDiscordSettings() {
 			about = locales.DiscordAboutLinked()
 		}
 		s.row(title, about, func() {
-			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if s.switchOf(&s.set.DiscordPresence).Label(title).Changed() {
-				s.save()
-			}
+			s.toggle(func(st *settings.Settings) *bool { return &st.DiscordPresence }, title)
 		}, "discord status rich presence")
 		if links {
 			s.phoneDiscordAccountRow()
@@ -73,7 +70,6 @@ func (s *shell) phoneDiscordSettings() {
 		if !s.set.DiscordPresence {
 			return
 		}
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if !links {
 			// The app tells the windows once it changes.
 			if discordMissingOnPhone() {
@@ -97,7 +93,6 @@ func (s *shell) phoneDiscordSettings() {
 // nothing; a page the user closed or a link cancelled tells nothing.
 func (s *shell) phoneDiscordAccountRow() {
 	name, read := discordAccountOnPhone()
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if name == "" {
 		linking := s.discordLink != nil
 		label := locales.DiscordLink()
@@ -109,9 +104,12 @@ func (s *shell) phoneDiscordAccountRow() {
 				s.button("discord-link", label, true).Disabled(linking || !read).OnClick(func() {
 					s.linkDiscordAccount()
 				})
-				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if linking && s.button("discord-link-cancel", locales.LibraryCancel(), false).Clicked() {
-					s.discordLink()
+				if linking {
+					s.button("discord-link-cancel", locales.LibraryCancel(), false).OnClick(func() {
+						if s.discordLink != nil {
+							s.discordLink()
+						}
+					})
 				}
 			})
 		}, "link discord account sign in log in")
@@ -133,18 +131,20 @@ func (s *shell) phoneDiscordAccountRow() {
 func (s *shell) linkDiscordAccount() {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 	s.discordLink = cancel
+	s.touch()
 	go func() {
 		defer cancel()
 		name, err := linkDiscord(s, ctx)
 		s.update(func() {
 			s.discordLink = nil
+			s.touch()
 			switch {
 			case errors.Is(err, app.ErrDiscordLinkCanceled), errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
 				// Closed, cancelled or given up on: the row offers it again.
 			case err != nil:
-				s.notes = append(s.notes, wordsNotice(err))
+				s.tell(wordsNotice(err))
 			default:
-				s.notes = append(s.notes, notice(locales.DiscordLinkedAs(name)))
+				s.tell(notice(locales.DiscordLinkedAs(name)))
 			}
 		})
 	}()

@@ -255,7 +255,10 @@ func (s *shell) comments(where string) {
 	}
 	ui.DynamicOn(phase, func(ph commentsPhase) {
 		key := videoPageKey(ph.video)
-		page := fetch(s, key, func(ctx context.Context) (youtube.VideoPage, error) { return videoPageOf(s, ctx, ph.video) })
+		page := &loaded[youtube.VideoPage]{}
+		if ph.video != "" {
+			page = fetch(s, key, func(ctx context.Context) (youtube.VideoPage, error) { return videoPageOf(s, ctx, ph.video) })
+		}
 		switch ph.kind {
 		case cmNoTrack:
 			s.emptyIn(locales.CommentsPlayToSee())

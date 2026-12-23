@@ -395,8 +395,10 @@ func TestNotchReduceMotion(t *testing.T) {
 		x := playingNotch(t, testHousing)
 		x.tt.SetPreferences(ui.Preferences{ReduceMotion: reduce})
 		x.frame()
+		// The click's frames, and the one the window takes its open size
+		// in, move the window's clock on, as the panel grows: some 80 ms of
+		// it.
 		x.click("Open the player")
-		x.advance(80 * time.Millisecond)
 		img := x.tt.Image()
 		foot := alphaAt(img, 240, 175)
 		switch {
@@ -411,8 +413,8 @@ func TestNotchReduceMotion(t *testing.T) {
 		if a := alphaAt(x.tt.Image(), 240, 175); a != 255 {
 			t.Errorf("reduce %v: the open panel's foot is %d", reduce, a)
 		}
+		// The click's frames move the clock on, as the panel closes.
 		x.click("Close the player")
-		x.advance(50 * time.Millisecond)
 		if w, _ := x.size(); w != testHousing.open().Width {
 			t.Errorf("reduce %v: the window shrank before the panel", reduce)
 		}

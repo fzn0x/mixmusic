@@ -100,8 +100,10 @@ func (s *shell) settingsPage(r *ui.Route) {
 					defer f.end()
 					if !f.on() {
 						s.settingsOf(tabs[selected])
-						if !f.revealing {
-							f.reveal = "" // a group the section doesn't show
+						// A group the section doesn't show. The section left is
+						// made again too, as its search ends, and leaves it.
+						if !f.revealing && ui.Untrack(s.router.Path) == settingsPath(tabs[selected], "") {
+							f.reveal = ""
 						}
 						f.revealing = false
 						return

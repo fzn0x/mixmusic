@@ -63,6 +63,10 @@ type ballRig struct {
 	// as the line does, since a frame that only paints again runs the drawings
 	// that asked for it, and no other.
 	wakeIn time.Duration
+	// overlay is the overlay that paints the ball, which a plan given has
+	// paint again: what it paints, it reads from the rig, which no signal
+	// tells of.
+	overlay ui.Element
 }
 
 // publish gives the rig the plan of a line, as it is painted at now.
@@ -76,6 +80,9 @@ func (r *ballRig) publish(now time.Time, pl *ballPlan, clock songClock, look bal
 	r.cur = *pl
 	r.cur.spots = spots
 	r.has, r.stamp, r.clock, r.look, r.still = true, now, clock, look, still
+	if r.overlay.Valid() {
+		r.overlay.Repaint()
+	}
 }
 
 // inbound reports whether the ball still belongs to the line before this one
@@ -191,7 +198,7 @@ func (r *ballRig) paint(p *ui.Painter, field ui.Rect) {
 // ballOverlay lays the overlay over its parent, which paints the ball of the
 // rig. It takes no pointer.
 func ballOverlay(rig *ballRig) {
-	ui.Box().Key("ball-overlay").Style(s.Position(s.Absolute), s.Width(s.Fill), s.Height(s.Fill)).PassThrough(true).Draw(func(p *ui.Painter, r ui.Rect) { rig.paint(p, r) })
+	rig.overlay = ui.Box().Key("ball-overlay").Style(s.Position(s.Absolute), s.Width(s.Fill), s.Height(s.Fill)).PassThrough(true).Draw(func(p *ui.Painter, r ui.Rect) { rig.paint(p, r) })
 }
 
 // publishBall tells the rig where the words of the line sung lie, with the text

@@ -168,7 +168,7 @@ func (s *shell) groundPaint() func(p *ui.Painter, r ui.Rect) {
 // of every theme.
 func (s *shell) groundPaintOf(mini bool) func(p *ui.Painter, r ui.Rect) {
 	k := &s.lk
-	if s.router.Path() == "/now-playing" || s.full.open {
+	if ui.Untrack(s.router.Path) == "/now-playing" || s.full.open {
 		if paint := s.nowGroundPaint(); paint != nil {
 			return paint
 		}

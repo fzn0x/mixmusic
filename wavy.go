@@ -52,7 +52,7 @@ func (s *shell) seekSlider(at *ui.Signal[float64], most func() float64) ui.Eleme
 		s.play.Get()
 		s.prefs.Get()
 	})
-	s.markTip(sl, dur, c.Theme().Space(5)/2, lineWay() == ui.RightToLeft)
+	s.markTip(sl, dur, ui.Untrack(c.Theme).Space(5)/2, lineWay() == ui.RightToLeft)
 	return sl
 }
 
@@ -78,7 +78,9 @@ func wavySliderMarked(v *ui.Signal[float64], lo, hi float64, moving func() bool,
 // that it paints again as that changes.
 func wavySliderOf(v *ui.Signal[float64], lo, hi func() float64, moving, saving func() bool, marks func(p *ui.Painter, line ui.Rect, rtl bool), follow func()) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
+	// The theme's sizes, read once: the window is made again as they
+	// change (layout).
+	t := ui.Untrack(c.Theme)
 	kw := t.Space(5)
 	// The knob moves across the content box, half of it inside the
 	// padding on each side, as the theme's slider has it.

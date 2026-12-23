@@ -331,7 +331,7 @@ func (s *shell) fullPlayer() {
 			wake(false)
 		}
 	})
-	fade := ui.AnimateTo(func() float32 { return pick(idle.Get(), float32(fullDim), 1) }, ui.Animation{Duration: pick(c.Preferences().ReduceMotion, time.Millisecond, fullFade)})
+	fade := ui.AnimateTo(func() float32 { return pick(idle.Get(), float32(fullDim), 1) }, ui.Animation{Duration: pick(ui.Untrack(c.Preferences).ReduceMotion, time.Millisecond, fullFade)})
 	foot := ui.NewSignal(float32(0))
 	key := func() fullKey {
 		s.play.Get()

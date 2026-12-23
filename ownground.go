@@ -258,7 +258,7 @@ func (s *shell) ownPaint(mini bool) func(p *ui.Painter, r ui.Rect) {
 	if mini {
 		v = &g.mini
 	}
-	sz := c.Size().Get()
+	sz := c.Size().Peek()
 	w, h := sz.Width, sz.Height
 	still := c.Preferences().ReduceMotion
 	if cp != nil {

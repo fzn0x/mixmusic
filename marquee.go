@@ -146,7 +146,9 @@ func (s *shell) hoverTextAs(mode, key, text string, size float32, weight int, co
 	if weight > 0 {
 		t.Style(style.FontWeight(style.Weight(weight)))
 	}
-	if text == "" || onPhone || c.Preferences().NoHover || hovered == nil && mode == settings.LongTitlesScroll {
+	// Whether the pointer can hover, read once: the window is made again
+	// as a mouse comes or goes on a tablet.
+	if text == "" || onPhone || ui.Untrack(c.Preferences).NoHover || hovered == nil && mode == settings.LongTitlesScroll {
 		t.Style(style.TextColor(color))
 		return
 	}

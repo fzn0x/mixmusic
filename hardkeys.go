@@ -41,11 +41,13 @@ func (s *shell) noteKeyboard(root ui.Element) {
 		return
 	}
 	root.ObserveInput(s.noteKeyEvent)
-	if c.Modifiers()&shortcutMods != 0 {
+	// The keys held as the window is made, once: those that come later,
+	// it observes.
+	if ui.Untrack(c.Modifiers)&shortcutMods != 0 {
 		s.keyboardSeen = true
 		return
 	}
-	for _, k := range c.KeysDown() {
+	for _, k := range ui.Untrack(c.KeysDown) {
 		if keyboardKey(k) {
 			s.keyboardSeen = true
 			return

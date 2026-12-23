@@ -905,7 +905,7 @@ func (s *shell) videoBroke(rec media.Track, src app.VideoSource, why string) {
 	// The picture that broke doesn't stand in while the lower one loads.
 	v.lastSrc = nil
 	log.Printf("mixmusic: the picture of %s at %dp doesn't play: %s; it steps down to %dp", rec.ID, src.Lines, why, lower)
-	s.notes = append(s.notes, notice(locales.VideoQualityStepped(heightLabel(src.Lines), heightLabel(lower))))
+	s.tell(notice(locales.VideoQualityStepped(heightLabel(src.Lines), heightLabel(lower))))
 }
 
 // heightLabel names a height of the pictures of music videos, as 1080p.

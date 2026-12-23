@@ -37,45 +37,51 @@ func (s *shell) castShown() bool {
 // Spotify device, stay where they play. Below the devices, the computers
 // with MixMusic's remote control on open their pages (remote.go).
 func (s *shell) castButton() {
-	if !s.castShown() {
-		return
-	}
-	devices := s.svc.Player.CastDevices()
-	casting, on := s.svc.Player.CastingTo()
-	label := locales.CastToDevice()
-	if on {
-		label = locales.CastPlayingOn(casting.Name)
-	}
-	b := s.iconButton("cast", "cast", label, on, 18)
-	b.Menu(func(m *ui.Menu) {
-		starting, connecting := s.svc.Player.CastStarting()
-		// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
-		if m.Item(castHere()).Radio(!on).Disabled(connecting).Chosen() && on {
-			go s.svc.Player.StopCasting()
+	// The cast devices found and the cast change as the network tells
+	// (followCast), which makes the button again.
+	s.island(func() {
+		if !s.castShown() {
+			return
 		}
-		for _, d := range devices {
-			label := d.Name
-			if model := app.ModelOf(d); model != "" {
-				label += " · " + model
-			}
-			if connecting && starting.ID == d.ID {
-				label += " · " + locales.CastConnecting()
-			}
-			m.Item(label).Radio(on && casting.ID == d.ID).Disabled(connecting).OnClick(func() {
-				s.castTo(d)
+		casting, on := s.svc.Player.CastingTo()
+		label := locales.CastToDevice()
+		if on {
+			label = locales.CastPlayingOn(casting.Name)
+		}
+		b := s.iconButton("cast", "cast", label, on, 18)
+		b.Menu(func(m *ui.Menu) {
+			devices := s.svc.Player.CastDevices()
+			casting, on := s.svc.Player.CastingTo()
+			starting, connecting := s.svc.Player.CastStarting()
+			m.Item(castHere()).Radio(!on).Disabled(connecting).OnClick(func() {
+				if on {
+					go s.svc.Player.StopCasting()
+				}
 			})
-		}
-		s.remoteItems(m)
-		if !onPhone {
-			s.roomItems(m)
-			s.joinRoomItem(m)
-		}
-	})
-	b.OnClick(func() {
-		// The menu opens on what was found, and finds again beside it.
-		s.svc.Player.FindCastDevices()
-		s.a.Remote().Find()
-		s.a.Rooms().Find()
+			for _, d := range devices {
+				label := d.Name
+				if model := app.ModelOf(d); model != "" {
+					label += " · " + model
+				}
+				if connecting && starting.ID == d.ID {
+					label += " · " + locales.CastConnecting()
+				}
+				m.Item(label).Radio(on && casting.ID == d.ID).Disabled(connecting).OnClick(func() {
+					s.castTo(d)
+				})
+			}
+			s.remoteItems(m)
+			if !onPhone {
+				s.roomItems(m)
+				s.joinRoomItem(m)
+			}
+		})
+		b.OnClick(func() {
+			// The menu opens on what was found, and finds again beside it.
+			s.svc.Player.FindCastDevices()
+			s.a.Remote().Find()
+			s.a.Rooms().Find()
+		})
 	})
 }
 
@@ -86,19 +92,20 @@ func (s *shell) castTo(d app.CastDevice) {
 	}
 	go func() {
 		if err := s.svc.Player.Cast(context.Background(), d.ID); err != nil {
-			s.update(func() { s.notes = append(s.notes, noticeOf(err)) })
+			s.update(func() { s.tell(noticeOf(err)) })
 		}
 	}()
 }
 
-// followCast redraws the window as the cast devices found, or the cast,
-// change, and tells why a cast stopped by itself.
+// followCast shows the cast devices found, or the cast, as they change, and
+// tells why a cast stopped by itself.
 func (s *shell) followCast() func() {
 	return s.a.OnCast(func(why string) {
 		s.update(func() {
 			if why != "" {
-				s.notes = append(s.notes, player.Notice{Message: why, Error: true})
+				s.tell(player.Notice{Message: why, Error: true})
 			}
+			s.touch()
 		})
 	})
 }

@@ -1,6 +1,36 @@
 package main
 
+import (
+	"github.com/egoist/mygo/ui"
+)
+
 // statePlayer is the shell's state of the player bar, now playing and the queue, which the files of that
 // area keep: a field here is the shell's (s.field). What the window shows
 // that changes is a *ui.Signal, or a value a signal derives.
-type statePlayer struct{}
+type statePlayer struct {
+	// seekDraft is where the seek bars show the track, in seconds: the
+	// position as it plays, and where the user drags a bar, which every bar
+	// shows (seekSig).
+	seekDraft *ui.Signal[float64]
+	// loopTick counts the changes of the loop's handle the user drags, which
+	// the seek bars repaint for (loopTicks).
+	loopTick *ui.Signal[int]
+}
+
+// seekSig is the signal of the seek bars' value, made as the first bar is.
+func (s *shell) seekSig() *ui.Signal[float64] {
+	if s.seekDraft == nil {
+		s.seekDraft = ui.NewSignal(s.pos.Peek().Seconds())
+	}
+	return s.seekDraft
+}
+
+// loopTicks is the signal that counts the changes of the loop the seek
+// bars show, so that they paint it again: Get it in an Effect that
+// repaints a bar.
+func (s *shell) loopTicks() *ui.Signal[int] {
+	if s.loopTick == nil {
+		s.loopTick = ui.NewSignal(0)
+	}
+	return s.loopTick
+}

@@ -63,10 +63,9 @@ func (s *shell) streamCopy(st *app.TrackStream) {
 	k := &s.lk
 	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
 	ui.Row().Style(style.Gap(16), style.Align(style.Center)).Margin(8, 0, 0).Children(func() {
-		// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		s.button("track-info-copy-url", locales.TrackInfoCopyURL(), false).OnClick(func() {
 			copyText(st.URL)
-			s.notes = append(s.notes, notice(locales.TrackInfoCopied()))
+			s.tell(notice(locales.TrackInfoCopied()))
 		})
 		ui.Text(locales.TrackInfoStreamNote()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Grow(1), style.Shrink(1), style.MinWidth(0))
 	})

@@ -932,7 +932,7 @@ func (s *shell) trackMenuOf(m *ui.Menu, t media.Track, queued int, suggested boo
 		// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
 		if queued != s.st.Index && m.Item(locales.PanelPlayNext()).Chosen() {
 			s.p.PlayNextAt(queued)
-			s.notes = append(s.notes, notice(locales.PanelPlaysNext(t.Title)))
+			s.tell(notice(locales.PanelPlaysNext(t.Title)))
 		}
 		// A played entry stays: the queue moved on from it.
 		// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
@@ -1014,12 +1014,11 @@ func (s *shell) trackMenuOf(m *ui.Menu, t media.Track, queued int, suggested boo
 	s.copySongItems(m, t)
 	s.shareItem(m, s.songShare(t))
 	if t.Source == media.SourceSpotify && !t.IsEpisode() {
-		// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		m.Item(locales.PanelFindMatch()).OnClick(func() {
 			if err := s.svc.Player.ForgetMatch(t.ID); err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			} else {
-				s.notes = append(s.notes, notice(locales.PanelMatchForgotten()))
+				s.tell(notice(locales.PanelMatchForgotten()))
 			}
 		})
 	}
@@ -1042,24 +1041,24 @@ func (s *shell) copyLinkItem(m *ui.Menu, rawURL string) {
 	// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
 	if rawURL != "" && m.Item(locales.PanelCopyLink()).Chosen() {
 		copyText(rawURL)
-		s.notes = append(s.notes, notice(locales.PanelLinkCopied()))
+		s.tell(notice(locales.PanelLinkCopied()))
 	}
 }
 
 // startRadio plays track, then tracks like it.
 func (s *shell) startRadio(t media.Track) {
 	if media.Owned(t.Source) {
-		s.notes = append(s.notes, notice(locales.PanelRadioSources()))
+		s.tell(notice(locales.PanelRadioSources()))
 		return
 	}
-	s.notes = append(s.notes, notice(locales.PanelStartingRadio(t.Title)))
+	s.tell(notice(locales.PanelStartingRadio(t.Title)))
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 		defer cancel()
 		found, err := s.svc.Catalog.Radio(ctx, t)
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
 			s.p.PlayRadioAs(locales.QueuesRadio(t.Title), t, found)

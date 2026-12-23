@@ -44,7 +44,7 @@ func (s *shell) identifiedHistory() {
 	})
 	if s.confirm("identified-clear", &v.clearing, locales.IdentifiedClear(), locales.IdentifiedClearQuestion(), locales.LibraryClear()) {
 		if err := s.a.ClearIdentified(); err != nil {
-			s.notes = append(s.notes, noticeOf(err))
+			s.tell(noticeOf(err))
 		}
 	}
 	shown := searchIdentified(all, v.query)
@@ -153,14 +153,13 @@ func (s *shell) identifiedRow(e app.Identified) {
 				if !s.a.IsLiked(t.ID) {
 					s.setLiked(t, true)
 				}
-				s.notes = append(s.notes, notice(locales.IdentifiedLiked(t.Title)))
+				s.tell(notice(locales.IdentifiedLiked(t.Title)))
 			})
 		})
 		s.rowMenu(s.iconButton("identified-menu-"+e.ID, "more", locales.CompactHeadMore(song.Title), false, 18), "identified-menu-"+e.ID, func(m *ui.Menu) {
-			// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			m.Item(locales.LibraryDeleteItem()).OnClick(func() {
 				if err := s.a.DeleteIdentified(e.ID); err != nil {
-					s.notes = append(s.notes, noticeOf(err))
+					s.tell(noticeOf(err))
 				}
 			})
 		})
@@ -179,7 +178,7 @@ func (s *shell) onIdentifiedTrack(e app.Identified, do func(t media.Track)) {
 			case errors.Is(err, app.ErrNoIdentifiedTrack):
 				s.open(searchPath(strings.TrimSpace(e.Song.Title + " " + e.Song.Artist)))
 			case err != nil:
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			default:
 				do(t)
 			}

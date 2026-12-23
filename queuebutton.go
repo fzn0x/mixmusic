@@ -30,7 +30,7 @@ func (s *shell) addToQueue(tracks []media.Track, queued, playing string) {
 		msg = playing
 	}
 	s.p.AddToQueue(tracks)
-	s.notes = append(s.notes, notice(msg))
+	s.tell(notice(msg))
 }
 
 // playsAdded reports whether Add to queue plays tracks, as the player
@@ -56,7 +56,7 @@ func (s *shell) queueTrack(t media.Track) {
 // row and its tile's button.
 func (s *shell) playNextTrack(t media.Track) {
 	s.p.PlayNext([]media.Track{t})
-	s.notes = append(s.notes, notice(locales.PanelPlaysNext(t.Title)))
+	s.tell(notice(locales.PanelPlaysNext(t.Title)))
 }
 
 // queueKeys are the keys of the row of t while the keyboard's focus is in

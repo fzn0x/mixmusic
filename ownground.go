@@ -405,7 +405,7 @@ func (s *shell) chooseBackground() {
 				{Name: locales.ColorFileFilterAll(), Extensions: []string{"*"}}}})
 		if err != nil || len(paths) == 0 {
 			if err != nil {
-				s.update(func() { s.notes = append(s.notes, noticeOf(err)) })
+				s.update(func() { s.tell(noticeOf(err)) })
 			}
 			return
 		}
@@ -414,7 +414,7 @@ func (s *shell) chooseBackground() {
 		s.update(func() {
 			g.preparing = false
 			if err != nil {
-				s.notes = append(s.notes, player.Notice{Message: locales.BackgroundFailed(filepath.Base(paths[0]), errorText(err)), Error: true})
+				s.tell(player.Notice{Message: locales.BackgroundFailed(filepath.Base(paths[0]), errorText(err)), Error: true})
 				return
 			}
 			s.useBackground(name)

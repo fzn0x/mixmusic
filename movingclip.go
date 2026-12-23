@@ -181,13 +181,12 @@ func (s *shell) movingCoverItem(m *ui.Menu, t media.Track) {
 	if !s.set.MovingCovers || !s.svc.Player.HasClips() || t.IsEpisode() {
 		return
 	}
-	// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 	m.Item(locales.MovingClipFindAgain()).OnClick(func() {
 		s.svc.Player.ForgetMovingCover(t)
 		c := &s.moving.clips
 		delete(c.failed, t.ID)
 		delete(c.broken, t.ID)
 		s.forget(clipKey(t.ID))
-		s.notes = append(s.notes, notice(locales.MovingClipLooking(t.Title)))
+		s.tell(notice(locales.MovingClipLooking(t.Title)))
 	})
 }

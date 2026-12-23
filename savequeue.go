@@ -121,7 +121,7 @@ func (s *shell) servicePlaylistMenus(m *ui.Menu, tracks []media.Track) {
 // the mix's name, and makes it of the queue.
 func (s *shell) saveQueueAsMix() {
 	if len(s.st.Queue) == 0 {
-		s.notes = append(s.notes, notice(locales.PanelQueueStart()))
+		s.tell(notice(locales.PanelQueueStart()))
 		return
 	}
 	s.askSaveName(locales.RailNewMix(), saveTarget{create: media.SourceLocal}, queueToSave(s.st.Queue, s.st.Index))
@@ -175,7 +175,7 @@ func (s *shell) saveNewMix(name string, tracks []media.Track) {
 		p, err := s.svc.Collection.CreatePlaylist(name, "", tracks)
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
 			s.actionToasts = append(s.actionToasts, actionToast{

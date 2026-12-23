@@ -73,7 +73,7 @@ func (s *shell) openIdentify() {
 // startTake starts a take of source, of the file at path for a file.
 func (s *shell) startTake(source, path string) {
 	if err := s.a.IdentifyStart(source, path); err != nil && !errors.Is(err, app.ErrNoIdentifyKey) {
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 	}
 	s.set.Identify.Source = source
 }
@@ -86,7 +86,7 @@ func (s *shell) chooseIdentifyFile() {
 		s.update(func() {
 			switch {
 			case err != nil:
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			case path != "":
 				s.identify.file = path
 				s.startTake(settings.IdentifyFile, path)
@@ -100,7 +100,7 @@ func (s *shell) chooseIdentifyFile() {
 func (s *shell) openMicrophoneSettings() {
 	go func() {
 		if err := s.a.OpenMicrophoneSettings(); err != nil {
-			s.update(func() { s.notes = append(s.notes, noticeOf(err)) })
+			s.update(func() { s.tell(noticeOf(err)) })
 		}
 	}()
 }
@@ -481,14 +481,14 @@ func (s *shell) fillTags(path string, song recognize.Song) {
 	go func() {
 		opened := s.svc.LocalFiles.Open([]string{path})
 		if len(opened.Tracks) == 0 {
-			s.update(func() { s.notes = append(s.notes, notice(locales.ComputerCantPlayFile())) })
+			s.update(func() { s.tell(notice(locales.ComputerCantPlayFile())) })
 			return
 		}
 		t := opened.Tracks[0]
 		ft, err := s.svc.LocalFiles.EditableTags(t.ID)
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
 			s.tagDialogs.seq++

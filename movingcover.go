@@ -247,8 +247,14 @@ func (s *shell) movingCoverAt(key string, images []media.Image, size float32, pl
 	ui.Box().Key(key+"-moving").Style(style.Width(size), style.Height(size), style.Radius(s.lk.radiusSm), style.NoShrink(true), style.Overflow(style.Clip)).Children(func() {
 		draw(key, images, size, false)
 		ui.Box().Key(key+"-frames").Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(size), style.Height(size)).PassThrough(true).Label(label).
-			Draw(func(p *ui.Painter, r ui.Rect) { g.paint(p, r, playing) })
+			Draw(func(p *ui.Painter, r ui.Rect) {
+				// What shows is held, as the page that built it held it.
+				g.built = s.moving.clock()
+				g.paint(p, r, playing)
+			})
 	})
+	// A cover that goes lets the GIFs no page shows go, after a while.
+	ui.OnCleanup(s.sweepMovingCovers)
 }
 
 // sweepMovingCovers lets go of the GIFs no page built for movingCoverKeep,

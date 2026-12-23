@@ -184,15 +184,18 @@ func (s *shell) artistsLine(t media.Track) string {
 }
 
 // likedNow reports, as a binding follows it, whether the track of id is
-// liked: the app tells of a change as the settings do (refresh).
+// liked: the app tells of a change as the settings do (refresh), and the
+// window's own like, once the library kept it, as a handler does (touch).
 func (s *shell) likedNow(id string) bool {
 	s.prefs.Get()
+	s.viewVer.Get()
 	return s.a.IsLiked(id)
 }
 
 // dislikedNow is likedNow of the dislike.
 func (s *shell) dislikedNow(id string) bool {
 	s.prefs.Get()
+	s.viewVer.Get()
 	return s.a.IsDisliked(id)
 }
 
@@ -278,6 +281,8 @@ func (s *shell) setLiked(t media.Track, on bool) {
 			if err != nil {
 				s.tell(noticeOf(err))
 			}
+			// What shows the like follows the library, which tells nothing.
+			s.touch()
 		})
 	}()
 }
@@ -294,6 +299,7 @@ func (s *shell) restoreLiked(t media.Track) {
 			if err != nil {
 				s.tell(noticeOf(err))
 			}
+			s.touch()
 		})
 	}()
 }
@@ -333,6 +339,7 @@ func (s *shell) setDisliked(t media.Track, on bool) {
 				s.p.Disliked(t.ID, !on)
 				s.tell(noticeOf(err))
 			}
+			s.touch()
 		})
 	})
 	if !on {

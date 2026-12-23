@@ -203,8 +203,10 @@ func (s *shell) phoneTabBar() {
 	mobile.BottomBar(tab, buttons...).Key("phone-tabs")
 	// A tab chosen shows its page; one the page being at it chose already
 	// (usePhone) shows nothing again.
-	ui.Watch(tab.Get, func(i, _ int) {
-		if i >= 0 && i < len(phoneTabs) && tabOf(s.router.Path()) != i {
+	ui.Watch(tab.Get, func(i, was int) {
+		// The first run follows no choice: a tablet turned narrow stays at
+		// its page, which no tab may hold.
+		if i != was && i >= 0 && i < len(phoneTabs) && tabOf(s.router.Path()) != i {
 			s.toTab(phoneTabs[i].path)
 		}
 	})

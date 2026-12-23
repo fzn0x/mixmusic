@@ -121,6 +121,7 @@ type shell struct {
 	statePages2
 	stateDialogs
 	stateLyrics
+	stateLyrics2
 	stateWindows
 	statePhone
 

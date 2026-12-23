@@ -265,9 +265,25 @@ func (s *shell) downloadCollection(d *downloadHead) {
 // page shows them (syncDownload).
 func (s *shell) downloadButton(d *downloadHead) {
 	s.syncDownload(d)
-	a := s.downloadOf(d)
-	s.button("head-download", a.label, a.done).OnClick(func() {
-		a.run()
+	// What it says and does follows the downloads: as they come, it stays
+	// the button it was, which the pointer may be pressing.
+	type face struct {
+		label string
+		done  bool
+	}
+	now := func() face {
+		s.keptNow.Get()
+		if !s.anyDownloadable(d.tracks) {
+			return face{}
+		}
+		a := s.downloadOf(d)
+		return face{a.label, a.done}
+	}
+	ui.DynamicOn(now, func(f face) {
+		if f.label == "" {
+			return
+		}
+		s.button("head-download", f.label, f.done).OnClick(func() { s.downloadOf(d).run() })
 	})
 }
 
@@ -529,12 +545,16 @@ func (s *shell) drawOfflineMark(key string, t media.Track, now *player.Source, o
 			p.StrokePath(&ring, 1.5, track)
 		})
 	case st.Kind == downloads.Downloading:
-		label := locales.DownloadsDownloading()
-		if st.Progress >= 0 {
-			label = locales.DownloadsMarkProgress(int(math.Round(st.Progress * 100)))
+		now := func() float64 { s.keptTick.Get(); return s.kept.State(t.ID).Progress }
+		label := func() string {
+			if at := now(); at >= 0 {
+				return locales.DownloadsMarkProgress(int(math.Round(at * 100)))
+			}
+			return locales.DownloadsDownloading()
 		}
-		v := float32(max(st.Progress, 0.04))
+		ui.Effect(func() { now(); box.Repaint() })
 		box.Label(label).Tooltip(label).Draw(func(p *ui.Painter, r ui.Rect) {
+			v := float32(max(s.kept.State(t.ID).Progress, 0.04))
 			var ring, arc ui.Path
 			ring.Circle(r.X+7, r.Y+7, 5.5)
 			p.StrokePath(&ring, 1.5, track)
@@ -609,6 +629,23 @@ func (s *shell) downloadedTracks() []media.Track {
 // what downloads, the albums, playlists and mixes downloaded, and every
 // track.
 func (s *shell) downloadsLibrary() {
+	// The page is made again as what the downloads hold or their state
+	// changes; how far those under way came shows in their own texts.
+	type shown struct {
+		version       uint64
+		hold, problem string
+		paused        bool
+		waiting, done int
+	}
+	ui.DynamicOn(func() shown {
+		s.keptNow.Get()
+		s.cacheNow.Get()
+		st := s.kept.Status()
+		return shown{version: s.kept.Version(), hold: st.Hold, problem: st.Problem, paused: st.Paused, waiting: st.Waiting, done: st.BatchDone}
+	}, func(shown) { s.downloadsPage() })
+}
+
+func (s *shell) downloadsPage() {
 	k := &s.lk
 	st := s.kept.Status()
 	if _, ok := s.kept.Collection(s.downloadsOf); !ok {
@@ -762,27 +799,36 @@ func (s *shell) downloadQueue(st downloads.Status) {
 func (s *shell) jobRow(j downloads.Job) {
 	k := &s.lk
 	t := j.Track
-	st := s.kept.State(t.ID)
+	failed := s.kept.State(t.ID).Kind == downloads.Failed
+	// The status follows how far the download came.
+	status := func() string {
+		s.keptTick.Get()
+		switch st := s.kept.State(t.ID); st.Kind {
+		case downloads.Downloading:
+			switch {
+			case j.Phase != "":
+				return downloadPhase(j.Phase)
+			case st.Progress >= 0:
+				return fmt.Sprintf("%d%%", int(math.Round(st.Progress*100)))
+			}
+			return locales.DownloadsStatusDownloading()
+		case downloads.Failed:
+			return locales.DownloadsStatusFailed(downloadReason(st.Reason, st.Why))
+		}
+		return locales.DownloadsStatusWaiting()
+	}
 	ui.Row().Key("job-"+t.ID).Style(style.Height(56), style.Padding(0, 8), style.Gap(12), style.Align(style.Center)).Children(func() {
 		s.cover("job-cover-"+t.ID, t.Artwork, 40, false)
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
 			ui.Text(t.Title).Style(style.FontSize(k.bodySize()), style.SingleLine(true))
 			ui.Text(names(t.Artists)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
 		})
-		status, ink := locales.DownloadsStatusWaiting(), k.muted
-		switch st.Kind {
-		case downloads.Downloading:
-			status = locales.DownloadsStatusDownloading()
-			if j.Phase != "" {
-				status = downloadPhase(j.Phase)
-			} else if st.Progress >= 0 {
-				status = fmt.Sprintf("%d%%", int(math.Round(st.Progress*100)))
-			}
-		case downloads.Failed:
-			status, ink = locales.DownloadsStatusFailed(downloadReason(st.Reason, st.Why)), k.danger
+		ink := k.muted
+		if failed {
+			ink = k.danger
 		}
-		ui.Text(k.sentence(status)).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.MaxWidth(360), style.MaxLines(2), style.Shrink(1))
-		if st.Kind == downloads.Failed {
+		ui.Text(func() string { return k.sentence(status()) }).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.MaxWidth(360), style.MaxLines(2), style.Shrink(1))
+		if failed {
 			s.link("job-retry-"+t.ID, locales.DownloadsRetry(), func() {
 				s.svc.Downloads.Retry(t.ID)
 			})

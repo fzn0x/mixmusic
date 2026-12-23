@@ -133,7 +133,7 @@ func (s *shell) collectionHead(h headProps) {
 						h.onKeep(!*h.keep)
 					})
 				}
-				if h.download != nil && s.anyDownloadable(h.download.tracks) {
+				if h.download != nil {
 					s.downloadButton(h.download)
 				}
 				if h.menu != nil {
@@ -609,6 +609,7 @@ func (s *shell) dropPlaylist(key, id string) {
 		s.refetch(key)
 	default:
 		l.value = slices.DeleteFunc(slices.Clone(l.value), func(p media.Playlist) bool { return p.ID == id })
+		l.changed()
 	}
 }
 
@@ -625,6 +626,7 @@ func (s *shell) keepPlaylist(key string, p media.Playlist) {
 		s.refetch(key)
 	default:
 		l.value = slices.Insert(slices.Clone(l.value), 0, p)
+		l.changed()
 	}
 }
 

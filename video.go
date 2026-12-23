@@ -1056,6 +1056,7 @@ func (s *shell) videoToggle() {
 func (s *shell) hideSongVideo(l *loaded[app.SongVideo], hidden bool) {
 	id := s.st.Source.Track.ID
 	l.value.Hidden = hidden
+	l.changed()
 	go s.svc.Player.SetSongVideoHidden(id, hidden)
 }
 

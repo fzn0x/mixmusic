@@ -256,7 +256,7 @@ func (s *shell) movingCoverAt(key string, images []media.Image, size float32, pl
 
 // movingCoverOf is the cover images as draw draws it, under the frames of
 // g, or still without.
-func (s *shell) movingCoverOf(g *gifCover, draw func(key string, images []media.Image, size float32, round bool), key string, images []media.Image, size float32, playing bool, label string) {
+func (s *shell) movingCoverOf(g *gifCover, draw func(key string, images []media.Image, size float32, round bool) ui.Element, key string, images []media.Image, size float32, playing bool, label string) {
 	if g == nil {
 		draw(key, images, size, false)
 		return

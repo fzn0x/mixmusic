@@ -8,6 +8,8 @@ package main
 import (
 	"slices"
 
+	"github.com/egoist/mygo/ui"
+
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -35,21 +37,19 @@ func (s *shell) mediaLyricsRows() {
 		title, about = locales.LyricsOnLockScreenTitle(), locales.LyricsOnLockScreenAbout()
 	}
 	s.row(title, about, func() {
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.switchOf(&s.set.MediaLyrics).Label(title).Changed() {
-			s.save()
-		}
+		s.toggle(func(st *settings.Settings) *bool { return &st.MediaLyrics }, title).Key("media-lyrics")
 	}, "lyrics media controls now playing flyout car bluetooth headset lock screen")
 	if !s.set.MediaLyrics {
 		return
 	}
 	in := locales.DesktopSettingsLyricsControlsIn()
 	s.row(in, "", func() {
-		chosen := max(slices.Index(mediaLyricsChoices, s.set.MediaLyricsIn), 0)
-		if s.segmented("media-lyrics-in", in, &chosen, locales.LyricsSearchArtist(), locales.LyricsSearchSongTitle()) && chosen >= 0 {
-			s.set.MediaLyricsIn = mediaLyricsChoices[chosen]
-			s.save()
-		}
+		chosen := ui.NewSignal(max(slices.Index(mediaLyricsChoices, s.set.MediaLyricsIn), 0))
+		s.segmented("media-lyrics-in", in, chosen, func() {
+			if i := chosen.Peek(); i >= 0 && i < len(mediaLyricsChoices) {
+				s.set.MediaLyricsIn = mediaLyricsChoices[i]
+				s.save()
+			}
+		}, locales.LyricsSearchArtist(), locales.LyricsSearchSongTitle())
 	})
 }

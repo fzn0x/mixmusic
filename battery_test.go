@@ -44,7 +44,10 @@ func batteryShell(t *testing.T) (s *shell, plug func(on bool)) {
 func TestBatterySaving(t *testing.T) {
 	s, plug := batteryShell(t)
 	var still bool
-	tt := partTester(t, s, func() { ui.Dynamic(func() { still = s.still() }); ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)) }, 100, 100)
+	tt := partTester(t, s, func() {
+		ui.Dynamic(func() { still = s.still() })
+		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill))
+	}, 100, 100)
 	for _, c := range []struct {
 		battery, on, reduce, saving, still bool
 	}{

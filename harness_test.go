@@ -142,8 +142,13 @@ func holdLoads(t testing.TB) (release func()) {
 // be as the page showing it next reads it.
 func readAgain[T any](l *loaded[T]) bool { return l.again || l.asks > 0 }
 
-// setCache has the window hold what the offline cache snap holds.
+// cacheGiven are the offline caches tests gave shells (setCache).
+var cacheGiven = map[*shell]*stream.CacheSnapshot{}
+
+// setCache has the window hold what the offline cache snap holds, in
+// place of the app's.
 func setCache(s *shell, snap *stream.CacheSnapshot) {
+	cacheGiven[s] = snap
 	s.cacheSnap = snap
 	s.cacheNow.Set(snap)
 }
@@ -179,6 +184,10 @@ func followLoads(s *shell) {
 func (s *shell) readNow() {
 	s.playChanged()
 	s.keptChanged()
+	if snap, ok := cacheGiven[s]; ok {
+		setCache(s, snap)
+		return
+	}
 	s.cacheChanged()
 }
 

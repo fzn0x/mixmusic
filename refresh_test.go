@@ -132,6 +132,7 @@ func TestRefreshKeepsWhatFails(t *testing.T) {
 		t.Errorf("the page didn't keep the album while it refreshed: %q", tt.Texts())
 	}
 	tt.Announcements()
+	release()
 	waitRefreshed(t, s, tt)
 	if !tt.HasText("mezzanine") || l.err != nil || !l.done {
 		t.Errorf("the refresh that failed dropped the album: err %v, the window shows %q", l.err, tt.Texts())

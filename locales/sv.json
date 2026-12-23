@@ -1606,6 +1606,7 @@
   "exclusiveTitle": "Exklusivt läge",
   "exclusiveUsbAsking": "Android ber dig tillåta att MixMusic använder {device}. Tills du gör det spelar MixMusic via Androids mixer.",
   "exclusiveUsbImplicit": "{device} anger sin uppspelningstakt bara genom det den spelar in, vilket MixMusics egen drivrutin ännu inte kan följa, så MixMusic spelar via Androids mixer.",
+  "exclusiveUsbNotBack": "Android tog inte tillbaka {device}. Koppla ur den och anslut den igen för att använda den i andra appar.",
   "exclusiveUsbRefused": "MixMusic fick inte använda {device}, så det spelar via Androids mixer. Anslut din DAC igen så frågar Android igen.",
   "explicitBadge": "e",
   "explicitHideDesc": "Låtar, album och videor som är markerade som explicita visas inte i sökningen, på startsidan, på artistsidor eller i radiokanaler och spelas aldrig. Dina spellistor, gillade låtar, bibliotek och kö visar dem nedtonade.",

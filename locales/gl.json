@@ -1606,6 +1606,7 @@
   "exclusiveTitle": "Modo exclusivo",
   "exclusiveUsbAsking": "Android pídeche que permitas a MixMusic usar {device}. Ata que o permitas, MixMusic reproduce a través do mesturador de Android.",
   "exclusiveUsbImplicit": "{device} só indica a súa frecuencia de reprodución mediante o que grava, algo que o controlador propio de MixMusic aínda non pode seguir, así que MixMusic reproduce a través do mesturador de Android.",
+  "exclusiveUsbNotBack": "Android non recuperou {device}. Desconéctao e volve conectalo para usalo noutras aplicacións.",
   "exclusiveUsbRefused": "MixMusic non tivo permiso para usar {device}, así que reproduce a través do mesturador de Android. Volve conectar o DAC para que cho pregunte de novo.",
   "explicitBadge": "e",
   "explicitHideDesc": "As cancións, os álbums e os vídeos marcados como explícitos non se amosan na busca, en Inicio, nas páxinas dos artistas nin nas radios, e nunca se reproducen. As túas listas de reprodución, cancións que che gustan, biblioteca e cola amósanas atenuadas.",

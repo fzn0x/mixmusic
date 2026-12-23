@@ -1606,6 +1606,7 @@
   "exclusiveTitle": "排他モード",
   "exclusiveUsbAsking": "MixMusicに{device}の使用を許可するよう、Androidが確認しています。許可するまで、MixMusicはAndroidのミキサーを通して再生します。",
   "exclusiveUsbImplicit": "{device}は録音側を通してしか再生レートを伝えないため、MixMusic独自のドライバーではまだ追従できません。そのため、MixMusicはAndroidのミキサーを通して再生します。",
+  "exclusiveUsbNotBack": "Androidが{device}を取り戻しませんでした。ほかのアプリで使うには、一度抜いて接続し直してください。",
   "exclusiveUsbRefused": "MixMusicは{device}の使用を許可されなかったため、Androidのミキサーを通して再生します。DACを接続し直すと、もう一度確認されます。",
   "explicitBadge": "E",
   "explicitHideDesc": "露骨な表現を含むと示された曲、アルバム、動画は、検索、ホーム、アーティストのページ、ラジオに表示されず、再生もされません。プレイリスト、高評価の曲、ライブラリ、キューでは、薄く表示されます。",

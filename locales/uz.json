@@ -1606,6 +1606,7 @@
   "exclusiveTitle": "Eksklyuziv rejim",
   "exclusiveUsbAsking": "Android sizdan MixMusic ilovasiga {device} qurilmasidan foydalanishga ruxsat berishingizni soʻramoqda. Ruxsat bermaguningizcha MixMusic Android mikseri orqali ijro etadi.",
   "exclusiveUsbImplicit": "{device} ijro tezligini faqat yozib olayotgani orqali bildiradi, MixMusic ilovasining oʻz drayveri esa buni hali kuzata olmaydi, shuning uchun MixMusic Android mikseri orqali ijro etmoqda.",
+  "exclusiveUsbNotBack": "Android {device} qurilmasini qaytarib olmadi. Boshqa ilovalarda ishlatish uchun uni uzib, qayta ulang.",
   "exclusiveUsbRefused": "MixMusic ilovasiga {device} qurilmasidan foydalanishga ruxsat berilmadi, shuning uchun u Android mikseri orqali ijro etmoqda. Android yana soʻrashi uchun DAC qurilmasini qayta ulang.",
   "explicitBadge": "E",
   "explicitHideDesc": "Eksplisit deb belgilangan qoʻshiqlar, albomlar va videolar qidiruvda, bosh sahifada, ijrochilar sahifalarida va radiolarda koʻrinmaydi va hech qachon ijro etilmaydi. Pleylistlaringiz, yoqtirgan qoʻshiqlaringiz, kutubxonangiz va navbatingizda ular xira holda koʻrsatiladi.",

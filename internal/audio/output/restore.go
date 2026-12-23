@@ -14,6 +14,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"sync"
 
@@ -47,8 +48,9 @@ type deviceRecord struct {
 }
 
 // usbRecord is a USB DAC as MixMusic's own driver found it, before it
-// changed its volume: which DAC, plugged in when, and the levels its own
-// volume goes back to.
+// claimed it and changed its volume: which DAC, plugged in when, the
+// interfaces Android's own driver has to have again, and the levels its
+// own volume goes back to.
 type usbRecord struct {
 	// Path is the DAC's path, another each time it's plugged in, Boot how
 	// many times Android had started, as paths start again with it, and
@@ -58,7 +60,22 @@ type usbRecord struct {
 	Boot    int    `json:"boot"`
 	Vendor  int    `json:"vendor"`
 	Product int    `json:"product"`
-	// Volumes are the levels of each volume of its own.
+	// Config is the configuration it was in, by bConfigurationValue: one
+	// in another was set again since. Control are its AudioControl
+	// interfaces, and Had its audio interfaces that Android's own driver
+	// had before MixMusic's first claimed them, nil where that isn't known:
+	// those Android's driver has to have again, with Control, once the DAC
+	// is given back (usbdac_giveback.go).
+	Config  int   `json:"config,omitempty"`
+	Control []int `json:"control,omitempty"`
+	Had     []int `json:"had,omitempty"`
+	// Released is set once a give-back released the DAC since its last
+	// claim, as its levels, or Android's driver, didn't come back: where
+	// the start after can't ask which driver has it, it leaves the DAC to
+	// Android's, which may play on it, and its levels to the next stream.
+	Released bool `json:"released,omitempty"`
+	// Volumes are the levels of each volume of its own, none before the
+	// driver read them, and once it gave them back.
 	Volumes []usbVolumeRecord `json:"volumes,omitempty"`
 }
 
@@ -73,9 +90,10 @@ type usbVolumeRecord struct {
 }
 
 // same reports whether r and o are of one DAC, plugged in since before
-// both. A boot not known, 0, is none's.
+// both, in the same configuration. A boot not known, 0, is none's.
 func (r *usbRecord) same(o *usbRecord) bool {
-	return r != nil && o != nil && r.Boot != 0 && r.Boot == o.Boot && r.Path == o.Path && r.Vendor == o.Vendor && r.Product == o.Product
+	return r != nil && o != nil && r.Boot != 0 && r.Boot == o.Boot && r.Path == o.Path && r.Vendor == o.Vendor && r.Product == o.Product &&
+		r.Config == o.Config
 }
 
 // channelLevel is the level of a channel of a device's own volume: of the
@@ -110,22 +128,35 @@ type keeper struct {
 	held     map[string]deviceRecord
 	loaded   bool
 	giveBack func(deviceRecord) bool
+	// renew, where set, gives a USB DAC back what its record holds, in the
+	// place of giveBack, and returns the record as it is then, and whether
+	// it stays (recoverDAC).
+	renew func(deviceRecord) (deviceRecord, bool)
+	// waits, where set, is called each time a stream waits for a recovery
+	// (wait): tests see it.
+	waits func()
 }
 
 // giveBackDevice gives a device back what its record holds, as each
 // system does (exclusive_darwin.go, exclusive_linux.go), and reports
 // whether it could: false while the device isn't there. Elsewhere, no
-// stream changes a device so that it stays changed, but for MixMusic's own
-// driver of USB DACs on Android, whose records stay for the next stream
-// that takes the DAC (dacHold's ownVolume).
+// stream changes a device so that it stays changed, but MixMusic's own
+// driver of USB DACs, on Android, which renewDevice gives back.
 var giveBackDevice = nothingChanged
+
+// renewDevice gives a USB DAC that MixMusic's own driver held back to
+// Android (output_phone.go, recoverDAC), and returns its record as it is
+// then, and whether it stays: elsewhere it stays as it is, for the next
+// stream that takes the DAC.
+var renewDevice = func(r deviceRecord) (deviceRecord, bool) { return r, true }
 
 // nothingChanged gives nothing back, and reports whether r may go: a USB
 // DAC's stays, as its driver reads it.
 func nothingChanged(r deviceRecord) bool { return r.USB == nil }
 
 // records are the devices' records, given back as each system does.
-var records = &keeper{giveBack: func(r deviceRecord) bool { return giveBackDevice(r) }}
+var records = &keeper{giveBack: func(r deviceRecord) bool { return giveBackDevice(r) },
+	renew: func(r deviceRecord) (deviceRecord, bool) { return renewDevice(r) }}
 
 // KeepRecords has the streams that take a device to themselves keep what
 // they change on it in the file at path, as they play, and gives the
@@ -136,18 +167,52 @@ var records = &keeper{giveBack: func(r deviceRecord) bool { return giveBackDevic
 func KeepRecords(path string) {
 	records.mu.Lock()
 	records.path, records.loaded, records.held = path, false, nil
-	records.mu.Unlock()
-	go records.recover()
+	// The records stay locked until the devices are given back: a stream
+	// that takes a device waits, as a USB DAC opened twice at once would
+	// have its interfaces taken from one link by the other's claim.
+	go func() {
+		defer records.mu.Unlock()
+		records.recoverLocked()
+	}()
 }
 
 // recover gives each device of the file back what it had.
 func (k *keeper) recover() {
 	k.mu.Lock()
 	defer k.mu.Unlock()
+	k.recoverLocked()
+}
+
+// wait returns once no recovery runs, which holds mu throughout.
+func (k *keeper) wait() {
+	if k != nil {
+		if k.waits != nil {
+			k.waits()
+		}
+		k.mu.Lock()
+		defer k.mu.Unlock()
+		k.load()
+	}
+}
+
+// recoverLocked is recover, under mu.
+func (k *keeper) recoverLocked() {
 	k.load()
 	changed := false
 	for _, id := range slices.Sorted(maps.Keys(k.held)) {
-		if k.giveBack(k.held[id]) {
+		r := k.held[id]
+		if r.USB != nil && k.renew != nil {
+			switch now, stays := k.renew(r); {
+			case !stays:
+				delete(k.held, id)
+				changed = true
+			case !reflect.DeepEqual(now, r):
+				k.held[id] = now
+				changed = true
+			}
+			continue
+		}
+		if k.giveBack(r) {
 			delete(k.held, id)
 			changed = true
 		}
@@ -192,30 +257,62 @@ func (k *keeper) keep(r deviceRecord) {
 	k.write()
 }
 
-// put keeps r in place of the record its device has.
-func (k *keeper) put(r deviceRecord) {
+// put keeps r in place of the record its device has. Where the file isn't
+// written, as on a full or read-only disk, it returns why, and keeps the
+// record the device had. A nil keeper keeps nothing, as for a DAC a test
+// reads alone.
+func (k *keeper) put(r deviceRecord) error {
+	if k == nil {
+		return nil
+	}
 	k.mu.Lock()
 	defer k.mu.Unlock()
 	k.load()
 	if k.held == nil {
 		k.held = map[string]deviceRecord{}
 	}
+	had, ok := k.held[r.Device]
 	k.held[r.Device] = r
-	k.write()
+	err := k.write()
+	switch {
+	case err == nil:
+	case ok:
+		k.held[r.Device] = had
+	default:
+		delete(k.held, r.Device)
+	}
+	return err
 }
 
-// record returns the record the device has, if any.
+// record returns the record the device has, if any: a deep copy, a USB
+// DAC's lists too, which its caller may change and put.
 func (k *keeper) record(device string) (deviceRecord, bool) {
+	if k == nil {
+		return deviceRecord{}, false
+	}
 	k.mu.Lock()
 	defer k.mu.Unlock()
 	k.load()
 	r, ok := k.held[device]
+	if r.USB != nil {
+		u := *r.USB
+		u.Had = slices.Clone(u.Had)
+		u.Control = slices.Clone(u.Control)
+		u.Volumes = slices.Clone(u.Volumes)
+		for i := range u.Volumes {
+			u.Volumes[i].Levels = slices.Clone(u.Volumes[i].Levels)
+		}
+		r.USB = &u
+	}
 	return r, ok
 }
 
 // drop forgets the device's record, once the stream gave it back what it
 // had.
 func (k *keeper) drop(device string) {
+	if k == nil {
+		return
+	}
 	k.mu.Lock()
 	defer k.mu.Unlock()
 	k.load()
@@ -275,27 +372,34 @@ func (k *keeper) load() {
 }
 
 // write writes the records to the file, by device, or removes it when
-// there are none. Under mu.
-func (k *keeper) write() {
+// there are none, and returns why it couldn't. Under mu.
+func (k *keeper) write() error {
 	if k.path == "" {
-		return
+		return nil
 	}
 	if len(k.held) == 0 {
-		os.Remove(k.path)
-		return
+		if err := os.Remove(k.path); err != nil && !os.IsNotExist(err) {
+			return err
+		}
+		return nil
 	}
 	list := slices.SortedFunc(maps.Values(k.held), func(a, b deviceRecord) int { return cmp.Compare(a.Device, b.Device) })
 	b, err := json.MarshalIndent(list, "", "  ")
 	if err != nil {
-		return
+		return err
 	}
 	tmp := k.path + ".tmp"
-	if os.MkdirAll(filepath.Dir(k.path), 0o755) != nil || os.WriteFile(tmp, b, 0o600) != nil {
-		return
+	if err := os.MkdirAll(filepath.Dir(k.path), 0o755); err != nil {
+		return err
 	}
-	if os.Rename(tmp, k.path) != nil {
+	if err := os.WriteFile(tmp, b, 0o600); err != nil {
+		return err
+	}
+	if err := os.Rename(tmp, k.path); err != nil {
 		os.Remove(tmp)
+		return err
 	}
+	return nil
 }
 
 // holding are what gives back each device a stream has to itself now, as

@@ -4,6 +4,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/audio/output"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -74,5 +77,37 @@ func TestExclusiveDescriptionPerSystem(t *testing.T) {
 		if got := exclusiveDescription(c.goos, c.phone); got != c.want {
 			t.Errorf("%s, phone %v: %q, want %q", c.goos, c.phone, got, c.want)
 		}
+	}
+}
+
+// TestExclusiveRowWords words the row under the switch: that Android
+// didn't take a USB DAC back from MixMusic's own driver first, whatever the
+// switch and the device chosen (#1209); then that a device is to be
+// chosen, how the player plays on it while the switch is on, and what the
+// switch does.
+func TestExclusiveRowWords(t *testing.T) {
+	playing := app.Exclusive{On: true, Told: true, Device: settings.OutputDevice{ID: "usb:DAC", Name: "DAC"},
+		Mode: output.Mode{Exclusive: true, Rate: 48000, Bits: 24, Channels: 2}}
+	notBack := playing
+	notBack.NotBack = "Tiny DAC"
+	description := exclusiveDescription("android", true)
+	for _, c := range []struct {
+		name     string
+		x        app.Exclusive
+		none, on bool
+		want     string
+	}{
+		{"not back, playing", notBack, false, true, locales.ExclusiveUsbNotBack("Tiny DAC")},
+		{"not back, switch off, no device", app.Exclusive{NotBack: "Tiny DAC"}, true, false, locales.ExclusiveUsbNotBack("Tiny DAC")},
+		{"playing", playing, false, true, exclusiveStatus(playing)},
+		{"switch off", playing, false, false, description},
+		{"no device", app.Exclusive{}, true, false, locales.ExclusiveNeedsDevice()},
+	} {
+		if got := exclusiveRowWords(c.x, c.none, c.on, "android", true); got != c.want {
+			t.Errorf("%s: %q, want %q", c.name, got, c.want)
+		}
+	}
+	if exclusiveStatus(playing) == description {
+		t.Fatal("the status and the description are the same words")
 	}
 }

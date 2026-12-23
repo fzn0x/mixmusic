@@ -527,6 +527,7 @@ func New(opts Options) (*App, error) {
 		return nil, fmt.Errorf("opening where episodes were left: %w", err)
 	}
 	keepExclusiveRecords(opts.DataDir)
+	a.followGivenBack()
 	a.openTaste()
 	a.lyricsOffset = newLyricsOffsets(filepath.Join(opts.DataDir, "lyrics-offsets"))
 	a.OnFlush(a.lyricsOffset.flush)

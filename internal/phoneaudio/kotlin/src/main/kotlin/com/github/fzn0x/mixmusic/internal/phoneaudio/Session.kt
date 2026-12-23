@@ -58,7 +58,12 @@ internal class PlaybackSession : Session {
 
     // The main thread's alone.
     private var session: MediaSession? = null
-    private var playing = false
+    @Volatile private var playing = false
+
+    // playingNow tells whether music plays, as shown last, from any
+    // thread: a call that took no audio focus pauses it (UsbCalls), and a
+    // USB DAC no music plays to goes back to Android as MixMusic is left.
+    internal val playingNow: Boolean get() = playing
     private var resumeOnGain = false
     private var focus: AudioFocusRequest? = null
     private var noisy: BroadcastReceiver? = null
@@ -362,13 +367,18 @@ class PlaybackService : Service() {
     // Paused or stopped, nothing is left to keep: the session and the
     // notification end, and so does the process, as the app's state was
     // saved as it went to the background (App.saveAsSuspended), so that the
-    // next start is a fresh one and not the last screen again (#1242).
+    // next start is a fresh one and not the last screen again (#1242). A
+    // USB DAC MixMusic's driver still holds, for the next track, or for the
+    // second a paused stream plays silence, goes back to Android first, the
+    // stream stopped, half a second at most: what doesn't, the next start
+    // gives back (#1209).
     override fun onTaskRemoved(rootIntent: Intent?) {
         super.onTaskRemoved(rootIntent)
         if (foreground) return
         val session = PlaybackSession.current
         if (session != null) session.end() else hide(this)
         stopSelf()
+        if (UsbDacs.claimed.get() > 0) UsbDacs.quitNow()
         Process.killProcess(Process.myPid())
     }
 

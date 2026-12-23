@@ -24418,6 +24418,28 @@ func (msgs Messages) ExclusiveUsbImplicit(device string) string {
 	return Catalog.Format(msgs.locale, "exclusiveUsbImplicit", map[string]any{"device": device})
 }
 
+// ExclusiveUsbNotBack says "Android didn't take {device} back. Unplug it and plug it in again to use it in other apps."
+// in the language the app shows.
+//
+// Under the Exclusive mode switch, on an Android phone, tablet or TV,
+// whether the switch is on or off, once MixMusic's own driver let the USB
+// DAC go and Android's own audio driver didn't take it back, even asked
+// twice: other apps play to the DAC once it's unplugged and plugged in
+// again. It goes away then, or once MixMusic gives the DAC back well.
+func ExclusiveUsbNotBack(device string) string { return In(i18n.Locale()).ExclusiveUsbNotBack(device) }
+
+// ExclusiveUsbNotBack says "Android didn't take {device} back. Unplug it and plug it in again to use it in other apps."
+// in the language of msgs.
+//
+// Under the Exclusive mode switch, on an Android phone, tablet or TV,
+// whether the switch is on or off, once MixMusic's own driver let the USB
+// DAC go and Android's own audio driver didn't take it back, even asked
+// twice: other apps play to the DAC once it's unplugged and plugged in
+// again. It goes away then, or once MixMusic gives the DAC back well.
+func (msgs Messages) ExclusiveUsbNotBack(device string) string {
+	return Catalog.Format(msgs.locale, "exclusiveUsbNotBack", map[string]any{"device": device})
+}
+
 // ExclusiveUsbRefused says "MixMusic wasn't allowed to use {device}, so it plays through Android's mixer. Plug the DAC in again to be asked again."
 // in the language the app shows.
 //

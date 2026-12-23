@@ -333,7 +333,10 @@
   transfers. The module's `USB` (`UsbAudio.kt`) lists the DACs of
   Android's USB host, has Android ask the user to allow MixMusic to use
   one, and opens it, claiming its audio interfaces from Android's own
-  driver, and releasing them AudioControl last; `usbdac.go` merges them
+  driver once Go read it (`Claim`), and releasing them AudioControl last
+  (`Release`), apart from the close, so that Go asks the kernel on the
+  descriptor still open which driver has each (`USBDEVFS_GETDRIVER`,
+  `driverOf`); `usbdac.go` merges them
   with Android's devices, by Android's ID, as a choice made on Android 14
   saved it, found by either while the driver holds the DAC (`mergeDACs`,
   `sameName`, `remember`), holds one DAC while streams play to it and 3
@@ -380,12 +383,34 @@
   some DACs turn themselves up, and the DAC's own knob may turn it down
   (`dacUnit.knob`). `letGoHeld` gives the level found back, and `restore.go`
   keeps it on disk until then (`usbRecord`), for a DAC plugged in since
-  before (`usbRecord.same`). Where Android lists a bit-perfect
+  before, in the same configuration (`usbRecord.same`).
+  `usbdac_giveback.go` hands the DAC back: before the first claim the
+  record is on disk, with which audio interfaces Android's driver had then
+  (`keepClaim`); once released, Android's driver has to have AudioControl
+  and those again, or the DAC is claimed and released once more, and else
+  Settings say to plug it in again (`handBack`, `NotGivenBack`); the
+  record goes once Android has it back. A MixMusic killed as it held the
+  DAC leaves the record, and the kernel binds no driver: the next start
+  claims the DAC, sets its levels back and hands it back
+  (`recoverDAC`, `KeepRecords`), under the records' lock, which a stream
+  that takes a DAC waits for (`keeper.wait`), as two claims at once take
+  the interfaces from each other; the claim waits for the record on disk
+  (`keepClaim`). A DAC no music plays to is let go as the screen goes
+  off, MixMusic is left, or swiped away: at once where no stream plays to
+  it, as the stream stops where a paused one does, and, swiped away, the
+  stream stopped first (`dacHold.stop`), half a second at most then
+  (`WatchIdle`, `dacHolder.idle`). `UsbCalls.kt` pauses for a call that
+  comes while a DAC is claimed and took no audio focus, by AudioManager's
+  mode, read on a thread of its own (`CallWatch`), and a gap of over 2
+  seconds in the URBs that come back is logged with the screen's state
+  before and after (`gapTime`). Where Android lists a bit-perfect
   format, its path wins; on a failure the stream plays through Android
   and says why; as the DAC is unplugged, the stream ends interrupted,
   which pauses the music. `usbdac_test.go`, `usbdac_v1_test.go`,
-  `usbdac_volume_test.go` and `usbdac_phone_test.go` run it with fake DACs
-  of Class 2 and 1, and two real devices' descriptors, on every system.
+  `usbdac_volume_test.go`, `usbdac_giveback_test.go`,
+  `usbdac_recover_test.go` and `usbdac_phone_test.go` run it with fake DACs
+  of Class 2 and 1, whose drivers bind as Linux binds them, and two real
+  devices' descriptors, on every system.
   The windows offer the
   choice of device on a phone only while it lists more than itself, and
   look for the devices again as one is plugged in or out
@@ -505,8 +530,9 @@
   quietest. Its tests read
   published `lsusb -v` outputs of four devices, in `testdata`, back into
   their descriptors. `internal/audio/output`'s driver plays through the
-  usbfs transport (`usbdac.go`), of UAC1 and UAC2, and plays the volume on
-  the DAC's own (`usbdac_volume.go`).
+  usbfs transport (`usbdac.go`), of UAC1 and UAC2, plays the volume on
+  the DAC's own (`usbdac_volume.go`), and hands the DAC back to Android
+  (`usbdac_giveback.go`).
 - **The A-B loop** (#921, `internal/audio/abloop.go`) repeats a part of the
   track that plays. `Engine.SetLoop(from, to)` seeks the active deck to A
   and gives it the decoder's loop that loop mixes use (`loop.go`): the

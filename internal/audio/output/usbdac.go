@@ -110,7 +110,7 @@ type usbHost interface {
 	// waits for the answer: an error that wraps ErrUSBRefused where the
 	// user didn't, or errDeviceGone where it isn't plugged in.
 	Allow(ctx context.Context, id string) error
-	// Open opens the DAC of id and claims its audio interfaces: an error
+	// Open opens the DAC of id, none of its interfaces claimed: an error
 	// that wraps ErrUSBRefused where MixMusic isn't allowed to use it, or
 	// errDeviceGone where it isn't plugged in.
 	Open(id string) (dacLink, error)
@@ -118,11 +118,19 @@ type usbHost interface {
 	// media session loses the audio focus, as to a call, until stop is
 	// called.
 	WatchFocus(lost func()) (stop func())
+	// WatchIdle calls idle, from any thread, each time the driver is to let
+	// a DAC go that no music plays to: as the screen goes off, MixMusic is
+	// left, or, quitting, swiped away, until stop is called; playing tells
+	// whether MixMusic's media session plays. idle returns once the DAC is
+	// let go, or within idleWait, and reports whether it was.
+	WatchIdle(idle func(playing, quit bool) bool) (stop func())
 	// Level returns Android's API level: 34 for Android 14.
 	Level() int
 	// Boot returns how many times Android has started, 0 where it doesn't
 	// tell: a DAC's path is its own until the next.
 	Boot() int
+	// ScreenOn reports whether the screen is on.
+	ScreenOn() bool
 	// MediaVolume returns Android's media volume now, and WatchMediaVolume
 	// calls changed, from any goroutine, each time it may have changed,
 	// until stop is called.
@@ -161,15 +169,37 @@ func levelOf(v mediaVolume) mediaLevel {
 	return mediaLevel{share, gain}
 }
 
-// dacLink is a DAC that usbHost's Open opened, until Close lets it go.
+// dacLink is a DAC that usbHost's Open opened, until Close closes it.
 type dacLink interface {
 	// Descriptors returns its descriptors, as usbfs reads them.
 	Descriptors() ([]byte, error)
 	// Bus opens its transport, with memory for c's URBs, which the bus's
 	// Close gives back, before the link's own Close.
 	Bus(c usbfs.Config) (usbBus, error)
+	// Claim claims its audio interfaces, its AudioControl interface first,
+	// from Android's own driver too, which no longer plays to it; where
+	// one is refused, it releases those it claimed. Release releases them,
+	// the streaming interfaces first and AudioControl last, which has
+	// Android's driver bind each again, and leaves the link open, for
+	// Driver.
+	Claim() error
+	Release() error
+	// Driver returns the name of the kernel's driver of the interface
+	// iface, as "snd-usb-audio", or "usbfs" for one an app claimed: ""
+	// where none has it. It needs no claim.
+	Driver(iface int) (string, error)
+	// Close releases what is still claimed, as Release does, and closes
+	// the link.
 	Close() error
 }
+
+// sndUSBAudio is the name of Android's own driver of USB audio, Linux's,
+// and usbfsDriver that of an interface an app claimed, as Driver tells
+// them.
+const (
+	sndUSBAudio = "snd-usb-audio"
+	usbfsDriver = "usbfs"
+)
 
 // mergeDACs returns the USB devices Android lists, with the DACs the
 // driver plays to among them. A DAC Android lists too is one device, by
@@ -338,7 +368,79 @@ func newDACHolder(host usbHost) *dacHolder {
 	// requests.
 	host.WatchFocus(func() { go h.focusLost() })
 	host.WatchMediaVolume(func() { go h.readMedia() })
+	host.WatchIdle(func(playing, quit bool) bool { return h.idleWithin(playing, quit, idleWait) })
 	return h
+}
+
+// idleWait is how long the driver waits for a DAC to be let go as MixMusic
+// is swiped away, on the main thread, before its process ends: what isn't
+// done by then, the next start does (recoverDAC). Tests shorten it.
+var idleWait = 500 * time.Millisecond
+
+// idle lets the DAC held go that no music plays to, as the screen goes
+// off, MixMusic is left, or swiped away, as a phone may freeze or end
+// MixMusic then, with the DAC claimed, before dacGrace passes: at once
+// where no stream plays to it; as the stream stops where it plays nothing,
+// as for a second after a pause, before the engine stops its output, as a
+// focus lost does; and, quitting, has that stream stop now (dacHold's
+// stop). One that plays music keeps the DAC, and so does the next track in
+// another format. It returns what closes once the DAC is let go, nil where
+// nothing is to wait for.
+func (h *dacHolder) idle(playing, quit bool) <-chan struct{} {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	switch x := h.held; {
+	case x == nil, x.busy && playing:
+		return nil
+	case !x.busy:
+		h.stopTimer()
+		h.letGoHeld()
+		return nil
+	default:
+		x.now = true
+		if quit && x.stop != nil {
+			x.stop()
+		}
+		return x.gone
+	}
+}
+
+// idleWithin is idle, waiting for the DAC to be let go for wait at most,
+// and reports whether it was, or nothing was to wait for.
+func (h *dacHolder) idleWithin(playing, quit bool, wait time.Duration) bool {
+	done := make(chan struct{})
+	var gone <-chan struct{}
+	go func() {
+		defer close(done)
+		gone = h.idle(playing, quit)
+	}()
+	t := time.NewTimer(wait)
+	defer t.Stop()
+	select {
+	case <-done:
+	case <-t.C:
+		return false
+	}
+	if gone == nil {
+		return true
+	}
+	select {
+	case <-gone:
+		return true
+	case <-t.C:
+		return false
+	}
+}
+
+// stops has the stream that plays to x stop as MixMusic quits with stop,
+// which returns at once: the stream's end lets x go (idle). The stream's
+// end forgets it.
+func (h *dacHolder) stops(x *dacHold, stop func()) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.held == x && x.busy {
+		x.stop = stop
+	}
 }
 
 // readMedia reads Android's media volume again, and returns how the
@@ -384,14 +486,25 @@ type dacHold struct {
 	ctl   usbBus
 	dev   *usbaudio.Device
 	speed usbaudio.Speed
-	// config is the configuration the DAC is in.
-	config usbaudio.Config
+	// config is the configuration the DAC is in; control its AudioControl
+	// interfaces, and audio those and its other audio interfaces, which the
+	// link claims; had those of them Android's own driver had before the
+	// driver first claimed them, nil where that isn't known
+	// (usbdac_giveback.go).
+	config         usbaudio.Config
+	control, audio []int
+	had            []int
 	// ranges are the rates of each of its clock sources, by ID, as their
 	// RANGE told them, once read.
 	ranges map[int][]usbaudio.Range
 	// busy is set while a stream plays to it; now once the audio focus
-	// was lost while it did, which lets it go at once as it stops.
+	// was lost while it did, or it played nothing as MixMusic went idle,
+	// which lets it go at once as it stops. stop, where set, stops that
+	// stream at once, as MixMusic quits (stops); gone closes once the DAC
+	// is let go.
 	busy, now bool
+	stop      func()
+	gone      chan struct{}
 	// units are the volumes of its own read so far (usbdac_volume.go);
 	// tried are those the driver tried since the DAC was plugged in, nil
 	// for one that works, else why it isn't used, and floors the quietest
@@ -404,6 +517,9 @@ type dacHold struct {
 	floors  map[dacUnitID]usbaudio.Level
 	records *keeper
 	boot    int
+	// screen reports whether the screen is on, nil where it isn't known,
+	// for the log of a gap in its packets.
+	screen func() bool
 }
 
 // list returns the DACs the driver plays to: those of USB Audio Class 1 or
@@ -456,6 +572,7 @@ func (h *dacHolder) list() []dacInfo {
 			delete(h.floors, k)
 		}
 	}
+	clearNotBackBut(keys)
 	return out
 }
 
@@ -530,6 +647,9 @@ func (h *dacHolder) take(d dacInfo) (*dacHold, error) {
 	case h.retry[key] != nil && time.Now().Before(h.retry[key].at):
 		return nil, h.retry[key]
 	}
+	// Not while a recovery at start gives a DAC back (recoverDAC): two
+	// links at once take the interfaces from each other as they claim.
+	h.records.wait()
 	link, err := h.host.Open(d.id)
 	switch {
 	case errors.Is(err, ErrUSBRefused):
@@ -549,12 +669,33 @@ func (h *dacHolder) take(d dacInfo) (*dacHold, error) {
 		}
 		return nil, h.failKey(d, err)
 	}
+	x.records, x.boot = h.records, h.host.Boot()
+	// Read before the claim, and on disk: Android's driver plays to the
+	// DAC until then, and a MixMusic killed after leaves the record.
+	if err := x.keepClaim(); err != nil {
+		_ = x.ctl.Close()
+		_ = link.Close()
+		return nil, h.failKey(d, err)
+	}
+	if err := link.Claim(); err != nil {
+		// What it claimed, it released: Android's driver may need its
+		// interfaces bound again.
+		_ = x.ctl.Close()
+		x.handBack()
+		if err = usbErr(err); errors.Is(err, errDeviceGone) {
+			return nil, err
+		}
+		return nil, h.failKey(d, fmt.Errorf("output: the USB device's interfaces weren't claimed: %w", err))
+	}
 	if h.tried[key] == nil {
 		h.tried[key], h.floors[key] = map[dacUnitID]error{}, map[dacUnitID]usbaudio.Level{}
 	}
-	x.tried, x.floors, x.records, x.boot = h.tried[key], h.floors[key], h.records, h.host.Boot()
+	x.tried, x.floors, x.screen = h.tried[key], h.floors[key], h.host.ScreenOn
 	x.busy = true
 	h.held = x
+	// It's the driver's again: whether Android has it back is for the
+	// next give-back.
+	clearNotBack(key)
 	return x, nil
 }
 
@@ -707,7 +848,7 @@ func (h *dacHolder) give(x *dacHold) {
 	if h.held != x {
 		return
 	}
-	x.busy = false
+	x.busy, x.stop = false, nil
 	// A stream played to it and stopped: the next failure is a first.
 	delete(h.tries, x.info.key())
 	delete(h.retry, x.info.key())
@@ -772,9 +913,9 @@ func (h *dacHolder) stopTimer() {
 }
 
 // letGoHeld gives the DAC held back the levels of its own volume, which
-// Android leaves as they are, and closes it, whose connection releases its
-// streaming interfaces first and AudioControl last, for Android's own
-// driver to take them again. Its caller holds mu.
+// Android leaves as they are, releases its streaming interfaces first and
+// AudioControl last, for Android's own driver to take them again, and
+// closes it. Its caller holds mu.
 func (h *dacHolder) letGoHeld() {
 	x := h.held
 	h.held = nil
@@ -784,10 +925,9 @@ func (h *dacHolder) letGoHeld() {
 	if err := x.ctl.Close(); err != nil {
 		dacLog("%s: %v", x.info.id, err)
 	}
-	if err := x.link.Close(); err != nil {
-		dacLog("%s didn't close: %v", x.info.id, err)
-	}
+	x.handBack()
 	dacLog("let %s go", x.info.id)
+	close(x.gone)
 }
 
 // dacLog logs what the driver does, in MixMusic's log, which Settings ›
@@ -842,12 +982,14 @@ func readHold(d dacInfo, link dacLink) (*dacHold, error) {
 	if err != nil {
 		return nil, usbErr(fmt.Errorf("output: the USB device's transport: %w", err))
 	}
-	x := &dacHold{info: d, link: link, ctl: ctl, dev: dev, ranges: map[int][]usbaudio.Range{}, units: map[dacUnitID]*dacUnit{}}
+	x := &dacHold{info: d, link: link, ctl: ctl, dev: dev, ranges: map[int][]usbaudio.Range{}, units: map[dacUnitID]*dacUnit{},
+		gone: make(chan struct{})}
 	if x.speed, err = busSpeed(ctl, dev); err != nil {
 		_ = ctl.Close()
 		return nil, usbErr(err)
 	}
 	x.config = activeConfig(ctl, dev)
+	x.control, x.audio = audioInterfaces(raw, x.config.Value)
 	dacLog("opened %s, %04x:%04x, at %v, in configuration %d", d.id, dev.Vendor, dev.Product, usbfs.Speed(x.speed),
 		x.config.Value)
 	return x, nil

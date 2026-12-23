@@ -402,6 +402,10 @@ func (s *phoneStream) openDAC(d dacInfo) error {
 	if err != nil {
 		return err
 	}
+	// As MixMusic quits, swiped away, the stream stops at once, which
+	// lets the DAC go, before the process ends: from the take, so that a
+	// swipe while the stream opens stops it too.
+	s.dacs.stops(h, func() { s.stopping.Store(true) })
 	// Read again: Android may hold back its broadcast of a change from
 	// a paused app.
 	l := s.dacs.readMedia()

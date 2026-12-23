@@ -225,10 +225,10 @@ type USB interface {
 	// ErrGone where the DAC isn't plugged in.
 	Allow(ctx context.Context, id string) error
 	// Open opens the DAC of id, which MixMusic is allowed to use, and
-	// claims each of its audio interfaces, from Android's own driver too:
-	// Android's audio doesn't play to it then, until the connection
-	// closes. It returns ErrUSBRefused where MixMusic isn't allowed to use
-	// it, and ErrGone where it isn't plugged in.
+	// claims none of its interfaces: Android's own driver keeps playing to
+	// it until the connection's Claim. It returns ErrUSBRefused where
+	// MixMusic isn't allowed to use it, and ErrGone where it isn't plugged
+	// in.
 	Open(id string) (USBConnection, error)
 	// Level returns Android's API level (Build.VERSION.SDK_INT): 34 for
 	// Android 14, from which Android lists the formats of a DAC's mixer.
@@ -237,6 +237,12 @@ type USB interface {
 	// (Settings.Global.BOOT_COUNT), or 0 where it doesn't tell: the paths
 	// of DACs start again as it does.
 	Boot() int
+	// ScreenOn reports whether the screen is on, as its broadcasts told it
+	// last since WatchIdle, else as PowerManager.isInteractive tells it:
+	// the driver logs it beside a gap in a DAC's packets, as some phones
+	// freeze an app with the screen off, and looks at it each second, so
+	// it asks Android nothing then.
+	ScreenOn() bool
 	// MediaVolume returns the media volume (STREAM_MUSIC) of the device
 	// Android plays music to now, which its volume buttons set: the
 	// driver plays at it, times MixMusic's own.
@@ -249,6 +255,15 @@ type USB interface {
 	// music, which pauses it: the driver lets the DAC go at once then,
 	// until the subscription closes.
 	WatchFocus(lost func()) io.Closer
+	// WatchIdle calls idle each time the driver is to let a DAC go that no
+	// music plays to, before a phone may freeze or end MixMusic with the
+	// DAC claimed: as the screen goes off, as MixMusic is left for another
+	// app, and, quitting, on the main thread, as its task is swiped away
+	// from the recent apps, before its process ends; playing tells whether
+	// the media session plays. idle returns once the DAC is let go, or half
+	// a second at most, and reports whether it was, until the subscription
+	// closes.
+	WatchIdle(idle func(playing, quit bool) bool) io.Closer
 }
 
 // Volume is Android's media volume: its step, Index, of Max, and, where
@@ -285,15 +300,24 @@ type DAC struct {
 	Vendor, Product int
 }
 
-// USBConnection is a DAC that USB's Open opened, with its audio interfaces
-// claimed. Close releases them, the streaming interfaces first and
-// AudioControl last, as Android's own driver binds on AudioControl and
-// passes over the streaming interfaces still claimed then, and closes the
-// DAC.
+// USBConnection is a DAC that USB's Open opened. Close releases what Claim
+// claimed, as Release does, and closes the DAC.
 type USBConnection interface {
 	io.Closer
 	// FD returns the file descriptor of the DAC's usbfs device, which stays
 	// open until Close. Nothing in Kotlin transfers on it: Go alone sends
-	// and reaps its packets.
+	// and reaps its packets, and asks which driver has each interface.
 	FD() int
+	// Claim claims each of the DAC's audio interfaces, its AudioControl
+	// interface first, from Android's own driver too, once Android stopped
+	// playing music: Android's audio doesn't play to it then, until
+	// Release. Where one is refused, it releases those it claimed, as
+	// Release does, and fails.
+	Claim() error
+	// Release releases the interfaces Claim claimed, the streaming
+	// interfaces first and AudioControl last, as Android's own driver
+	// binds on AudioControl and passes over the streaming interfaces still
+	// claimed then: Android has each bound again as it's released. The
+	// file descriptor stays open, until Close.
+	Release() error
 }

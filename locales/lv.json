@@ -1606,6 +1606,7 @@
   "exclusiveTitle": "Ekskluzīvais režīms",
   "exclusiveUsbAsking": "Android lūdz tev atļaut MixMusic izmantot ierīci {device}. Kamēr to neatļauj, MixMusic atskaņo caur Android mikseri.",
   "exclusiveUsbImplicit": "{device} paziņo savu atskaņošanas ātrumu tikai caur to, ko ieraksta, bet MixMusic paša draiveris to vēl nespēj izsekot, tāpēc MixMusic atskaņo caur Android mikseri.",
+  "exclusiveUsbNotBack": "Android neatguva ierīci {device}. Atvieno to un pievieno vēlreiz, lai to izmantotu citās lietotnēs.",
   "exclusiveUsbRefused": "MixMusic netika atļauts izmantot ierīci {device}, tāpēc tā atskaņo caur Android mikseri. Pievieno DAC vēlreiz, lai tev to pajautātu vēlreiz.",
   "explicitBadge": "E",
   "explicitHideDesc": "Dziesmas, albumi un video, kas atzīmēti kā vulgāri, netiek rādīti meklēšanā, sākumā, izpildītāju lapās vai radio un nekad netiek atskaņoti. Tavos atskaņošanas sarakstos, atzīmētajās dziesmās, bibliotēkā un rindā tie ir redzami aptumšoti.",

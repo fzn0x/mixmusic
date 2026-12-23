@@ -1,5 +1,7 @@
 package com.github.fzn0x.mixmusic.internal.phoneaudio
 
+import android.app.Activity
+import android.app.Application
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -13,6 +15,8 @@ import android.hardware.usb.UsbManager
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.os.Build
+import android.os.Bundle
+import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
 import dev.mygo.Native
@@ -31,15 +35,17 @@ import kotlin.coroutines.resume
 // Go sends the DAC's packets itself, through usbfs, on the file descriptor
 // of the connection Open returns; nothing here transfers on it.
 //
-// Open claims each of the DAC's audio interfaces with force: Android
-// detaches its own driver, snd-usb-audio, from them, so Android's audio
-// no longer plays to the DAC. Close releases them, which has Android's
-// driver take them again, and closes the connection. Android connects
-// its driver to each interface as it's released, and snd-usb-audio binds
-// on the AudioControl interface, passing over the streaming ones still
-// claimed: so the streaming interfaces go first and AudioControl last, or
-// Android's sound card of the DAC has no playback until it's plugged in
-// again.
+// Open opens the DAC alone, and the connection's Claim claims each of its
+// audio interfaces with force: Android detaches its own driver,
+// snd-usb-audio, from them, so Android's audio no longer plays to the
+// DAC. Go reads the DAC, and asks which driver has each interface, before
+// the claim. Release releases them, which has Android's driver take them
+// again, and Close closes the connection, after Go asked again which
+// driver has each. Android connects its driver to each interface as it's
+// released, and snd-usb-audio binds on the AudioControl interface,
+// passing over the streaming ones still claimed: so the streaming
+// interfaces go first and AudioControl last, or Android's sound card of
+// the DAC has no playback until it's plugged in again.
 
 fun makeUSB(): USB = UsbHost()
 
@@ -67,6 +73,11 @@ private class UsbHost : USB {
     }
 
     override fun level(): Long = Build.VERSION.SDK_INT.toLong()
+
+    // screenOn is the screen's state as the watch of the screen keeps it,
+    // with no call to Android's power service: the stream asks it each
+    // second as it plays (watchIdle).
+    override fun screenOn(): Boolean = UsbDacs.screen ?: interactive()
 
     override fun boot(): Long =
         runCatching { Settings.Global.getInt(Native.context.contentResolver, Settings.Global.BOOT_COUNT, 0) }.getOrDefault(0).toLong()
@@ -102,32 +113,51 @@ private class UsbHost : USB {
 
     override fun watchFocus(lost: () -> Unit): AutoCloseable = UsbDacs.watchFocus(lost)
 
+    // watchIdle has the driver let a DAC go that no music plays to as the
+    // screen goes off, and as MixMusic's activity stops, as it's left for
+    // another app or the home screen, not for a rotation: a phone may freeze
+    // a paused app seconds after, with the DAC claimed. The swipe away of
+    // MixMusic's task calls it too, quitting (PlaybackService.onTaskRemoved).
+    override fun watchIdle(idle: (Boolean, Boolean) -> Boolean): AutoCloseable {
+        val context = Native.context
+        val sub = UsbDacs.watchIdle(idle)
+        val screen = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, intent: Intent) {
+                val on = intent.action == Intent.ACTION_SCREEN_ON
+                UsbDacs.screen = on
+                if (!on) UsbDacs.idleSoon()
+            }
+        }
+        UsbDacs.screen = interactive()
+        val filter = IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_SCREEN_ON) }
+        context.registerReceiver(screen, filter, Context.RECEIVER_NOT_EXPORTED)
+        val app = context.applicationContext as? Application
+        val left = object : Application.ActivityLifecycleCallbacks {
+            override fun onActivityStopped(activity: Activity) {
+                if (!activity.isChangingConfigurations) UsbDacs.idleSoon()
+            }
+            override fun onActivityCreated(activity: Activity, state: Bundle?) {}
+            override fun onActivityStarted(activity: Activity) {}
+            override fun onActivityResumed(activity: Activity) {}
+            override fun onActivityPaused(activity: Activity) {}
+            override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) {}
+            override fun onActivityDestroyed(activity: Activity) {}
+        }
+        app?.registerActivityLifecycleCallbacks(left)
+        return NativeCloser {
+            sub.close()
+            UsbDacs.screen = null
+            runCatching { context.unregisterReceiver(screen) }
+            app?.unregisterActivityLifecycleCallbacks(left)
+        }
+    }
+
     override fun open(id: String): USBConnection {
         val m = manager()
         val device = find(m, id) ?: throw PhoneaudioException(PhoneaudioError.GONE, "no USB DAC $id")
         if (!m.hasPermission(device)) throw PhoneaudioException(PhoneaudioError.USB_REFUSED, "MixMusic isn't allowed to use $id")
         val c = m.openDevice(device) ?: throw PhoneaudioException(PhoneaudioError.GONE, "UsbManager.openDevice: no connection to $id")
-        waitQuiet()
-        val claimed = mutableListOf<UsbInterface>()
-        UsbDacs.claimed.incrementAndGet()
-        try {
-            // getInterface lists each alt setting apart: an interface is
-            // claimed once, by its number.
-            for (i in 0 until device.interfaceCount) {
-                val intf = device.getInterface(i)
-                if (intf.interfaceClass != UsbConstants.USB_CLASS_AUDIO || claimed.any { it.id == intf.id }) continue
-                if (!c.claimInterface(intf, true)) {
-                    throw IllegalStateException("UsbDeviceConnection.claimInterface: interface ${intf.id} of $id refused")
-                }
-                claimed += intf
-            }
-        } catch (e: Exception) {
-            release(c, claimed)
-            c.close()
-            UsbDacs.claimed.decrementAndGet()
-            throw e
-        }
-        return UsbDacConnection(c, claimed)
+        return UsbDacConnection(c, device, id)
     }
 
     private fun manager(): UsbManager =
@@ -174,6 +204,10 @@ private fun dacOf(d: UsbDevice): DAC? {
         product = d.productId.toLong(),
     )
 }
+
+// interactive asks Android's power service whether the screen is on.
+private fun interactive(): Boolean =
+    runCatching { Native.context.getSystemService(PowerManager::class.java)?.isInteractive }.getOrNull() ?: true
 
 // nameOf is the device's product name, as its descriptor tells it, or its
 // vendor's and product's numbers where it tells none.
@@ -236,6 +270,11 @@ private const val volumeChanged = "android.media.VOLUME_CHANGED_ACTION"
 internal object UsbDacs {
     val claimed = AtomicInteger()
     private val focus = CopyOnWriteArrayList<() -> Unit>()
+    private val idle = CopyOnWriteArrayList<(Boolean, Boolean) -> Boolean>()
+
+    // screen is the screen's state, as its broadcasts told it last, null
+    // while nothing watches them.
+    @Volatile var screen: Boolean? = null
 
     fun focusLost() {
         for (w in focus) w()
@@ -244,6 +283,29 @@ internal object UsbDacs {
     fun watchFocus(lost: () -> Unit): AutoCloseable {
         focus += lost
         return NativeCloser { focus -= lost }
+    }
+
+    // quitNow has the driver let a DAC go that no music plays to, and
+    // returns once it did, or within half a second, as Go answers: on the
+    // main thread, as the task is swiped away, before the process ends,
+    // music paused, as the session no longer runs in the foreground.
+    fun quitNow() {
+        for (w in idle) runCatching { w(false, true) }
+    }
+
+    // idleSoon has the driver let a DAC go that no music plays to, on a
+    // thread of its own, from the main thread, as the screen goes off or
+    // MixMusic is left: at once, or, a second into a pause, as MixMusic's
+    // stream stops.
+    fun idleSoon() {
+        if (idle.isEmpty() || claimed.get() == 0) return
+        val playing = PlaybackSession.current?.playingNow == true
+        Thread({ for (w in idle) runCatching { w(playing, false) } }, "mixmusic-usb-idle").start()
+    }
+
+    fun watchIdle(f: (Boolean, Boolean) -> Boolean): AutoCloseable {
+        idle += f
+        return NativeCloser { idle -= f }
     }
 }
 
@@ -258,35 +320,79 @@ private fun waitQuiet() {
     Thread.sleep(50)
 }
 
-// release releases the interfaces claimed on c, AudioControl last, as the
-// streaming interfaces must be free as Android's driver binds on it.
-// Their numbers don't tell which is which: on some DACs AudioControl
+// releaseClaimed releases the interfaces claimed on c, AudioControl last,
+// as the streaming interfaces must be free as Android's driver binds on
+// it. Their numbers don't tell which is which: on some DACs AudioControl
 // isn't the lowest.
-private fun release(c: UsbDeviceConnection, claimed: List<UsbInterface>) {
+private fun releaseClaimed(c: UsbDeviceConnection, claimed: List<UsbInterface>) {
     for (intf in claimed.sortedBy { if (it.interfaceSubclass == audioControl) 1 else 0 }) {
         runCatching { c.releaseInterface(intf) }
     }
 }
 
-// UsbDacConnection is a DAC Open opened, with its audio interfaces
-// claimed, whose file descriptor Go sends the DAC's packets through.
+// UsbDacConnection is a DAC Open opened, whose file descriptor Go sends
+// the DAC's packets through once claim claimed its audio interfaces.
 private class UsbDacConnection(
     private val c: UsbDeviceConnection,
-    private val claimed: List<UsbInterface>,
+    private val device: UsbDevice,
+    private val id: String,
 ) : USBConnection {
+    private val claimed = mutableListOf<UsbInterface>()
+    private var counted = false
     private var closed = false
 
     override fun fd(): Long = c.fileDescriptor.toLong()
 
-    // close releases each interface, AudioControl last, which has
-    // Android's driver take them again, and closes the connection: Go has
-    // stopped using its file descriptor first.
+    // claim claims each audio interface, AudioControl first, once Android
+    // stopped playing music; where one is refused, it releases those it
+    // claimed. getInterface lists each alt setting apart: an interface is
+    // claimed once, by its number.
+    @Synchronized
+    override fun claim() {
+        check(!closed) { "the connection to $id is closed" }
+        if (!counted) {
+            counted = true
+            if (UsbDacs.claimed.incrementAndGet() == 1) UsbCalls.start()
+        }
+        waitQuiet()
+        val audio = (0 until device.interfaceCount).map(device::getInterface)
+            .filter { it.interfaceClass == UsbConstants.USB_CLASS_AUDIO }
+            .sortedBy { if (it.interfaceSubclass == audioControl) 0 else 1 }
+        try {
+            for (intf in audio) {
+                if (claimed.any { it.id == intf.id }) continue
+                if (!c.claimInterface(intf, true)) {
+                    throw IllegalStateException("UsbDeviceConnection.claimInterface: interface ${intf.id} of $id refused")
+                }
+                claimed += intf
+            }
+        } catch (e: Exception) {
+            releaseNow()
+            throw e
+        }
+    }
+
+    // release releases each interface claimed, AudioControl last, which
+    // has Android's driver take them again; the connection stays open.
+    @Synchronized
+    override fun release() = releaseNow()
+
+    private fun releaseNow() {
+        releaseClaimed(c, claimed)
+        claimed.clear()
+        if (counted) {
+            counted = false
+            if (UsbDacs.claimed.decrementAndGet() == 0) UsbCalls.stop()
+        }
+    }
+
+    // close releases what is still claimed, and closes the connection: Go
+    // has stopped using its file descriptor first.
     @Synchronized
     override fun close() {
         if (closed) return
         closed = true
-        release(c, claimed)
+        releaseNow()
         c.close()
-        UsbDacs.claimed.decrementAndGet()
     }
 }

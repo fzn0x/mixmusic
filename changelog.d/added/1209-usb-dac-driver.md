@@ -11,9 +11,12 @@
   louder than MixMusic found it, and gets its level back after. On one
   without, Track info says "bit-perfect at full volume" with both at
   full. Unplugged, the music pauses; a call or another app's music has
-  MixMusic let the DAC go at once; where the driver fails to play to a
-  DAC, it tries again a few times, then Track info says why, until the
-  DAC is plugged in again. A DAC it can't play at all, as one that tells
-  its rate only through what it records, plays through Android's mixer,
-  and Android doesn't ask for it again until MixMusic restarts, or
-  Exclusive mode is turned off and on (#1209).
+  MixMusic let the DAC go at once, and so does the screen going off, or
+  leaving or swiping MixMusic away, while paused. MixMusic checks that
+  Android takes the DAC back, and says to plug it in again where it
+  didn't; after a crash, the next start gives it back. Where the driver
+  fails to play to a DAC, it tries again a few times, then Track info
+  says why, until the DAC is plugged in again. A DAC it can't play at
+  all, as one that tells its rate only through what it records, plays
+  through Android's mixer, and Android doesn't ask for it again until
+  MixMusic restarts, or Exclusive mode is turned off and on (#1209).

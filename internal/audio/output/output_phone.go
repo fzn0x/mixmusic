@@ -111,15 +111,31 @@ func gone(err error) error {
 
 func (p phoneOutput) dacHolder() *dacHolder { return dacs() }
 
-// dacs are the DACs MixMusic's own driver plays to (#1209), through
-// Android's USB host: nil where the module has no USB, as on iOS.
-var dacs = sync.OnceValue(func() *dacHolder {
+// usbHostNow is Android's USB host, as MixMusic's own driver of USB DACs
+// reaches it (#1209): nil where the module has no USB, as on iOS.
+var usbHostNow = sync.OnceValue(func() usbHost {
 	u, err := phoneaudio.NewUSB()
 	if err != nil {
 		return nil
 	}
-	return newDACHolder(phoneUSB{u})
+	return phoneUSB{u}
 })
+
+// dacs are the DACs MixMusic's own driver plays to, through Android's USB
+// host: nil where there's none.
+var dacs = sync.OnceValue(func() *dacHolder {
+	host := usbHostNow()
+	if host == nil {
+		return nil
+	}
+	return newDACHolder(host)
+})
+
+// A MixMusic killed as its driver held a USB DAC left the DAC without
+// Android's driver, at its volume: the next start gives it back.
+func init() {
+	renewDevice = func(r deviceRecord) (deviceRecord, bool) { return recoverDAC(usbHostNow(), r) }
+}
 
 // phoneUSB is internal/phoneaudio's USB, as a usbHost.
 type phoneUSB struct{ u phoneaudio.USB }
@@ -139,6 +155,8 @@ func (p phoneUSB) Level() int { return p.u.Level() }
 
 func (p phoneUSB) Boot() int { return p.u.Boot() }
 
+func (p phoneUSB) ScreenOn() bool { return p.u.ScreenOn() }
+
 func (p phoneUSB) MediaVolume() mediaVolume {
 	v := p.u.MediaVolume()
 	return mediaVolume{index: v.Index, max: v.Max, db: v.DB, hasDB: v.HasDB}
@@ -151,6 +169,11 @@ func (p phoneUSB) WatchMediaVolume(changed func()) (stop func()) {
 
 func (p phoneUSB) WatchFocus(lost func()) (stop func()) {
 	sub := p.u.WatchFocus(lost)
+	return func() { sub.Close() }
+}
+
+func (p phoneUSB) WatchIdle(idle func(playing, quit bool) bool) (stop func()) {
+	sub := p.u.WatchIdle(idle)
 	return func() { sub.Close() }
 }
 
@@ -175,7 +198,8 @@ func usbErrOf(err error) error {
 }
 
 // phoneDAC is a DAC internal/phoneaudio's USB opened, whose file
-// descriptor usbfs sends its packets through.
+// descriptor usbfs sends its packets through, and asks which driver has
+// each of its interfaces.
 type phoneDAC struct{ c phoneaudio.USBConnection }
 
 func (d phoneDAC) Descriptors() ([]byte, error) { return readDescriptors(d.c.FD()) }
@@ -187,6 +211,12 @@ func (d phoneDAC) Bus(c usbfs.Config) (usbBus, error) {
 	}
 	return dev, nil
 }
+
+func (d phoneDAC) Claim() error { return usbErrOf(d.c.Claim()) }
+
+func (d phoneDAC) Release() error { return d.c.Release() }
+
+func (d phoneDAC) Driver(iface int) (string, error) { return driverOf(d.c.FD(), iface) }
 
 func (d phoneDAC) Close() error { return d.c.Close() }
 

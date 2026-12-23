@@ -1606,6 +1606,7 @@
   "exclusiveTitle": "Özel mod",
   "exclusiveUsbAsking": "Android, MixMusic'in {device} cihazını kullanmasına izin vermenizi istiyor. Siz izin verene kadar MixMusic, Android'in karıştırıcısı üzerinden çalar.",
   "exclusiveUsbImplicit": "{device}, çalma hızını yalnızca kaydettikleri üzerinden bildiriyor ve MixMusic'in kendi sürücüsü bunu henüz izleyemiyor, bu yüzden MixMusic Android'in karıştırıcısı üzerinden çalıyor.",
+  "exclusiveUsbNotBack": "Android, {device} cihazını geri almadı. Diğer uygulamalarda kullanmak için çıkarıp yeniden takın.",
   "exclusiveUsbRefused": "MixMusic'in {device} cihazını kullanmasına izin verilmedi, bu yüzden Android'in karıştırıcısı üzerinden çalıyor. Android'in yeniden sorması için DAC'ı tekrar takın.",
   "explicitBadge": "e",
   "explicitHideDesc": "Müstehcen olarak işaretlenen şarkılar, albümler ve videolar aramada, Ana sayfada, sanatçı sayfalarında veya radyolarda görünmez ve hiç çalmaz. Çalma listeleriniz, beğenilen şarkılarınız, kitaplığınız ve sıranız onları soluk gösterir.",

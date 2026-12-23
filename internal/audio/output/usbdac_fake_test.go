@@ -5,8 +5,11 @@ import (
 	"context"
 	"encoding/binary"
 	hexcodec "encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
+	"os"
 	"slices"
 	"strings"
 	"sync"
@@ -367,15 +370,19 @@ type fakeDAC struct {
 	// writes it, the URB itself fine.
 	lossy  func(n int) bool
 	played int
-	// focus is what the holder has told of the audio focus lost; level
+	// focus is what the holder has told of the audio focus lost, and idle
+	// what it has told to let it go as the screen goes off; level
 	// Android's API level, 33 where 0.
 	focus func()
+	idle  func(playing, quit bool) bool
 	level int
 	// boot is how many times Android has started, 7 where 0, and records
 	// where the driver keeps the levels it found the DAC at, which a test
 	// has another holder read, as another start of MixMusic.
 	boot    int
 	records *keeper
+	// screenOff has the phone's screen off.
+	screenOff bool
 	// volume is the DAC's volume of its own, of its feature unit 2, nil for
 	// none (usbdac_volume_test.go).
 	volume *fakeUnit
@@ -383,6 +390,40 @@ type fakeDAC struct {
 	// mediaChanged what the holder has told to hear its changes.
 	media        mediaVolume
 	mediaChanged func()
+
+	// drivers are the kernel's drivers of its interfaces, by number, as
+	// Linux binds them: Android's on its AudioControl and streaming
+	// interfaces at first, nil until then; "usbfs" on those a link
+	// claimed, from the link that claimed each, claimers; none on one
+	// released, but on AudioControl, whose driver binds it and each
+	// interface of the DAC that none has (bindFree). driverErr is what
+	// Driver fails with, where set, and claimFails how many claims fail,
+	// at their last interface.
+	drivers    map[int]string
+	claimers   map[int]*fakeLink
+	driverErr  error
+	claimFails int
+	// unbound are how many releases of AudioControl bind nothing, as on a
+	// phone whose driver doesn't come back, and controlOnly how many bind
+	// AudioControl alone; stuck the interfaces a release leaves claimed.
+	unbound, controlOnly int
+	stuck                map[int]bool
+	// links are the links open now, and most the most open at once;
+	// opened every link opened.
+	links, most int
+	opened      []*fakeLink
+	// steps are what the driver did to the DAC, in turn, each with its
+	// record as the file has it then, for the tests of their order
+	// (step). killAt, where not 0, is the step, from 1, at which the
+	// MixMusic that holds the DAC is killed (kill), and killed what is
+	// called then.
+	steps  []string
+	killAt int
+	killed func()
+	// pauseAt, where set, is a step at which the DAC waits until pause
+	// closes, having closed paused, its lock let go.
+	pauseAt       string
+	pause, paused chan struct{}
 }
 
 type flying struct {
@@ -498,6 +539,12 @@ func (h fakeUSBHost) Boot() int {
 	return cmp.Or(h.d.boot, 7)
 }
 
+func (h fakeUSBHost) ScreenOn() bool {
+	h.d.mu.Lock()
+	defer h.d.mu.Unlock()
+	return !h.d.screenOff
+}
+
 func (h fakeUSBHost) MediaVolume() mediaVolume {
 	h.d.mu.Lock()
 	defer h.d.mu.Unlock()
@@ -527,6 +574,23 @@ func (h fakeUSBHost) WatchFocus(lost func()) (stop func()) {
 	return func() {}
 }
 
+func (h fakeUSBHost) WatchIdle(idle func(playing, quit bool) bool) (stop func()) {
+	h.d.mu.Lock()
+	defer h.d.mu.Unlock()
+	h.d.idle = idle
+	return func() {}
+}
+
+// goIdle has the DAC let go that no music plays to, as the screen goes
+// off, or, quitting, as MixMusic is swiped away, with the media session
+// playing or not, and returns what the holder answered.
+func (d *fakeDAC) goIdle(playing, quit bool) bool {
+	d.mu.Lock()
+	idle := d.idle
+	d.mu.Unlock()
+	return idle(playing, quit)
+}
+
 // loseFocus has MixMusic's media session lose the audio focus.
 func (d *fakeDAC) loseFocus() {
 	d.mu.Lock()
@@ -548,32 +612,282 @@ func (h fakeUSBHost) Open(id string) (dacLink, error) {
 		return nil, h.d.openErr
 	case h.d.openFails > 0:
 		h.d.openFails--
-		return nil, errors.New("claimInterface refused")
+		return nil, errors.New("openDevice refused")
 	}
-	return fakeLink{h.d}, nil
+	h.d.links++
+	h.d.most = max(h.d.most, h.d.links)
+	l := &fakeLink{d: h.d}
+	h.d.opened = append(h.d.opened, l)
+	h.d.step("open")
+	return l, nil
 }
 
-// fakeLink is the DAC opened.
-type fakeLink struct{ d *fakeDAC }
+// fakeLink is the DAC opened, by a MixMusic that is killed where dead.
+type fakeLink struct {
+	d            *fakeDAC
+	closed, dead bool
+}
 
-func (l fakeLink) Descriptors() ([]byte, error) { return slices.Clone(l.d.desc), nil }
-
-func (l fakeLink) Bus(c usbfs.Config) (usbBus, error) {
+func (l *fakeLink) Descriptors() ([]byte, error) {
 	l.d.mu.Lock()
 	defer l.d.mu.Unlock()
-	b := &fakeBus{d: l.d, cfg: c}
+	if l.closed {
+		return nil, usbfs.ErrClosed
+	}
+	if l.d.step("descriptors"); l.closed {
+		return nil, usbfs.ErrClosed
+	}
+	return slices.Clone(l.d.desc), nil
+}
+
+func (l *fakeLink) Bus(c usbfs.Config) (usbBus, error) {
+	l.d.mu.Lock()
+	defer l.d.mu.Unlock()
+	if l.closed {
+		return nil, usbfs.ErrClosed
+	}
+	b := &fakeBus{d: l.d, cfg: c, link: l}
 	l.d.buses = append(l.d.buses, b)
 	return b, nil
 }
 
-func (l fakeLink) Close() error {
+// audio returns the DAC's AudioControl interfaces and its streaming
+// interfaces, as its descriptors list them. Under mu.
+func (d *fakeDAC) audio() (control, streaming []int) {
+	if d.dev == nil {
+		return nil, nil
+	}
+	for _, fn := range d.dev.Configs[0].Functions {
+		control = append(control, fn.Interface)
+		for _, st := range fn.Streams {
+			streaming = append(streaming, st.Interface)
+		}
+	}
+	return control, streaming
+}
+
+// bound returns the DAC's drivers, Android's on each audio interface the
+// first time. Under mu.
+func (d *fakeDAC) bound() map[int]string {
+	if d.drivers == nil {
+		d.drivers, d.claimers = map[int]string{}, map[int]*fakeLink{}
+		control, streaming := d.audio()
+		for _, i := range append(control, streaming...) {
+			d.drivers[i] = sndUSBAudio
+		}
+	}
+	return d.drivers
+}
+
+// bindFree has Android's driver bind each audio interface of the DAC that
+// none has, as it does once AudioControl is free: those claimed stay
+// without it. Under mu.
+func (d *fakeDAC) bindFree() {
+	control, streaming := d.audio()
+	for _, i := range append(control, streaming...) {
+		if d.bound()[i] == "" {
+			d.drivers[i] = sndUSBAudio
+		}
+	}
+}
+
+// Claim claims each audio interface, AudioControl first, with force: the
+// driver that had it lets it go, Android's each interface it had, as its
+// sound card goes, and another link's that one.
+func (l *fakeLink) Claim() error {
+	d := l.d
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if l.closed {
+		return usbfs.ErrClosed
+	}
+	control, streaming := d.audio()
+	all := append(control, streaming...)
+	for n, i := range all {
+		if d.step(fmt.Sprint("claim ", i)); l.closed {
+			return usbfs.ErrClosed
+		}
+		if n == len(all)-1 && d.claimFails > 0 {
+			d.claimFails--
+			l.releaseAll()
+			return errors.New("claimInterface refused")
+		}
+		if d.bound()[i] == sndUSBAudio {
+			for j, driver := range d.drivers {
+				if driver == sndUSBAudio {
+					d.drivers[j] = ""
+				}
+			}
+		}
+		d.drivers[i], d.claimers[i] = usbfsDriver, l
+	}
+	return nil
+}
+
+// Release releases each interface the link claimed, the streaming ones
+// first and AudioControl last, as UsbDeviceConnection's releaseInterface
+// does: released, then Android's driver let bind it.
+func (l *fakeLink) Release() error {
 	l.d.mu.Lock()
 	defer l.d.mu.Unlock()
+	if l.closed {
+		return usbfs.ErrClosed
+	}
+	l.releaseAll()
+	return nil
+}
+
+// releaseAll releases the link's interfaces. Under mu.
+func (l *fakeLink) releaseAll() {
+	d := l.d
+	control, streaming := d.audio()
+	for _, i := range append(streaming, control...) {
+		if d.claimers[i] != l {
+			continue
+		}
+		if d.step(fmt.Sprint("release ", i)); l.closed {
+			return
+		}
+		if d.stuck[i] {
+			continue
+		}
+		delete(d.claimers, i)
+		d.drivers[i] = ""
+		switch {
+		case !slices.Contains(control, i):
+		case d.unbound > 0:
+			d.unbound--
+		case d.controlOnly > 0:
+			d.controlOnly--
+			d.drivers[i] = sndUSBAudio
+		default:
+			d.bindFree()
+		}
+	}
+}
+
+func (l *fakeLink) Driver(iface int) (string, error) {
+	l.d.mu.Lock()
+	defer l.d.mu.Unlock()
+	switch {
+	case l.closed:
+		return "", usbfs.ErrClosed
+	case l.d.driverErr != nil:
+		return "", l.d.driverErr
+	}
+	if l.d.step(fmt.Sprint("driver ", iface)); l.closed {
+		return "", usbfs.ErrClosed
+	}
+	return l.d.bound()[iface], nil
+}
+
+// Close releases what the link still claims, as Release does, and closes
+// it.
+func (l *fakeLink) Close() error {
+	l.d.mu.Lock()
+	defer l.d.mu.Unlock()
+	if l.closed {
+		return nil
+	}
+	l.releaseAll()
+	// The kernel releases what is still claimed as the descriptor closes,
+	// and binds nothing.
+	for i, c := range l.d.claimers {
+		if c == l {
+			delete(l.d.claimers, i)
+			l.d.drivers[i] = ""
+		}
+	}
+	l.closed = true
+	l.d.links--
 	l.d.closes++
+	l.d.step("close")
 	if v := l.d.volume; v != nil {
 		v.atClose = slices.Clone(v.levels)
 	}
 	return nil
+}
+
+// kill ends the MixMusic that holds the DAC, as Android kills an app: its
+// links close without a word, and the kernel releases what they claimed,
+// which no driver binds then.
+func (d *fakeDAC) kill() {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	d.killLocked()
+}
+
+// killLocked is kill, under mu: the URBs in flight end too, discarded.
+func (d *fakeDAC) killLocked() {
+	d.killAt = 0
+	for i, l := range d.claimers {
+		if !l.closed {
+			delete(d.claimers, i)
+			d.drivers[i] = ""
+		}
+	}
+	for _, l := range d.opened {
+		if !l.closed {
+			l.closed, l.dead = true, true
+		}
+	}
+	for _, b := range d.buses {
+		if b.link != nil && b.link.dead {
+			b.closed = true
+		}
+	}
+	for i := 0; i < len(d.flight); {
+		if b := d.flight[i].bus; b.link != nil && b.link.dead {
+			d.complete(i, usbfs.ErrDiscarded, nil)
+			continue
+		}
+		i++
+	}
+	d.links = 0
+	d.step("killed")
+	if d.killed != nil {
+		d.killed()
+	}
+}
+
+// driversNow returns the DAC's drivers now, by interface.
+func (d *fakeDAC) driversNow() map[int]string {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return maps.Clone(d.bound())
+}
+
+// step logs what the driver did, s, with the DAC's record as its file has
+// it: "s" where it has none, "s+record", or "s+levels" where it has the
+// levels of its volume. At killAt, the MixMusic that holds the DAC is
+// killed, after it. Under mu.
+func (d *fakeDAC) step(s string) {
+	if d.records != nil && d.records.path != "" {
+		if b, err := os.ReadFile(d.records.path); err == nil {
+			var list []deviceRecord
+			_ = json.Unmarshal(b, &list)
+			for _, r := range list {
+				switch {
+				case r.Device != d.info.id || r.USB == nil:
+				case len(r.USB.Volumes) > 0:
+					s += "+levels"
+				default:
+					s += "+record"
+				}
+			}
+		}
+	}
+	d.steps = append(d.steps, s)
+	if d.killAt > 0 && len(d.steps) >= d.killAt {
+		d.killLocked()
+	}
+	if d.pauseAt != "" && strings.HasPrefix(s, d.pauseAt) {
+		d.pauseAt = ""
+		close(d.paused)
+		d.mu.Unlock()
+		<-d.pause
+		d.mu.Lock()
+	}
 }
 
 // fakeBus is usbfs's Device on the DAC's file descriptor.
@@ -581,6 +895,8 @@ type fakeBus struct {
 	d      *fakeDAC
 	cfg    usbfs.Config
 	closed bool
+	// link is the link it's of.
+	link *fakeLink
 }
 
 func (b *fakeBus) Submit(t *usbfs.Transfer) error {
@@ -651,8 +967,9 @@ func kernelMost(e usbaudio.Endpoint, speed usbfs.Speed) int {
 }
 
 // complete moves the URB in flight i to done, with err, and each packet's
-// Actual its Length, or, for feedback, value's length, with value in it.
-// Under mu.
+// Actual its Length, or, for feedback, value's length, with value in it;
+// none, for a URB discarded, as alt setting 0 kills those in flight, whose
+// packets the kernel gives a status too. Under mu.
 func (d *fakeDAC) complete(i int, err error, value []byte) {
 	f := d.flight[i]
 	d.flight = slices.Delete(d.flight, i, i+1)
@@ -668,6 +985,9 @@ func (d *fakeDAC) complete(i int, err error, value []byte) {
 		}
 		if err != nil {
 			p.Actual = 0
+			if errors.Is(err, usbfs.ErrDiscarded) {
+				p.Status = usbfs.ENOENT
+			}
 		}
 		at += p.Length
 	}

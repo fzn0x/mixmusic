@@ -46,6 +46,7 @@ func (a *App) Close() {
 	a.stopOverlay()
 	a.stopGenres()
 	a.stopDiscovery()
+	a.stopGivenBack()
 	a.flush()
 }
 

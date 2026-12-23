@@ -959,3 +959,41 @@ func TestPhoneStreamDACImplicit(t *testing.T) {
 		})
 	}
 }
+
+// TestPhoneStreamDACQuit has a stream that plays to a DAC through the
+// driver, music paused, stop as MixMusic is swiped away, which lets the
+// DAC go to Android before the process ends; its Stop after waits for
+// nothing more, and it fails nothing.
+func TestPhoneStreamDACQuit(t *testing.T) {
+	eachKind(t, func(t *testing.T, k dacKind) {
+		fastClock(t)
+		f := newFakePhone()
+		d := k.newDAC(k.alt24)
+		var h heard
+		o := h.tinyOptions(96000, 24)
+		failed := make(chan error, 1)
+		o.Failed = func(err error) { failed <- err }
+		stop := make(chan struct{})
+		playBoth(f, d, stop)
+		s, err := openPhone(dacPhone{f, d.holder()}, o, errPhoneInterrupted)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer stopBoth(f, d, s)
+		defer close(stop)
+		if m := firstMode(t, &h); !m.Exclusive || m.USB == 0 {
+			t.Fatalf("plays %+v, want the driver's", m)
+		}
+		if !d.goIdle(false, true) {
+			t.Error("idle didn't wait for the DAC to be let go")
+		}
+		if _, _, closes := d.counts(); closes != 1 || !allBound(d.driversNow()) {
+			t.Errorf("quit: closed %d times, drivers %v; want once, Android's", closes, d.driversNow())
+		}
+		select {
+		case err := <-failed:
+			t.Errorf("the stream failed: %v", err)
+		default:
+		}
+	})
+}

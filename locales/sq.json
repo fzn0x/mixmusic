@@ -1606,6 +1606,7 @@
   "exclusiveTitle": "Modaliteti ekskluziv",
   "exclusiveUsbAsking": "Android ju kërkon të lejoni MixMusic të përdorë {device}. Derisa ta lejoni, MixMusic luan përmes mikserit të Android.",
   "exclusiveUsbImplicit": "{device} e tregon shpejtësinë e luajtjes vetëm përmes asaj që regjistron, të cilën drajveri i vetë MixMusic nuk mund ta ndjekë ende, ndaj MixMusic luan përmes mikserit të Android.",
+  "exclusiveUsbNotBack": "Android nuk e mori mbrapsht {device}. Shkëputeni dhe lidheni sërish për ta përdorur në aplikacione të tjera.",
   "exclusiveUsbRefused": "MixMusic nuk u lejua të përdorë {device}, ndaj luan përmes mikserit të Android. Lidheni sërish DAC-un që Android t’ju pyesë sërish.",
   "explicitBadge": "e",
   "explicitHideDesc": "Këngët, albumet dhe videot e shënuara si të papërshtatshme nuk shfaqen në kërkim, në kryefaqe, në faqet e artistëve ose në radio, dhe nuk luhen kurrë. Listat tuaja të dëgjimit, këngët e pëlqyera, biblioteka dhe radha i shfaqin të zbehta.",

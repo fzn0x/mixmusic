@@ -160,6 +160,7 @@ func (v *fakeUnit) control(d *fakeDAC, requestType, request uint8, value uint16,
 		l := int(int16(binary.LittleEndian.Uint16(data)))
 		s := levelSet{channel: ch, level: l, sent: len(d.sent), refused: v.fails != nil && v.fails(len(v.sets), l)}
 		v.sets = append(v.sets, s)
+		d.step("level")
 		if s.refused {
 			return 0, stall
 		}
@@ -763,8 +764,9 @@ func TestPhoneStreamOwnVolumeResetsOn(t *testing.T) {
 		d.mu.Unlock()
 		waitUntil(t, "the volume given up", func() bool {
 			// Not SamplesDown: the samples are down for a moment each time
-			// the driver sets the DAC again, too.
-			if _, ok := d.records.record(d.info.id); !ok {
+			// the driver sets the DAC again, too. The record of the claim
+			// stays, without the levels.
+			if r, ok := d.records.record(d.info.id); !ok || r.USB == nil || len(r.USB.Volumes) == 0 {
 				return true
 			}
 			// Up by itself each time the driver has it down.

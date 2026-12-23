@@ -25,6 +25,25 @@ bun run dev
 Development builds keep their data apart from an installed MixMusic, under
 the name `MixMusic Dev`.
 
+MixMusic is built with [MyGo](https://github.com/egoist/mygo), at the
+version go.mod names. `bun run dev` and `bun run build` run the MyGo CLI of
+`package.json`, which has to be that version. Go runs the same CLI without
+Bun, and the commands below that name `mygo` run it so:
+
+```sh
+go run github.com/egoist/mygo/cmd/mygo@$(go list -m -f '{{.Version}}' github.com/egoist/mygo) dev
+```
+
+MyGo needs no C compiler or development packages: it loads the system's
+libraries as the app runs. On Linux, that is GTK 4.14 or later, WebKitGTK
+6.0 and a Vulkan driver, with PulseAudio (or PipeWire's) or ALSA for sound
+and `libsecret` for the keyring: on Debian 13 and Ubuntu 24.04 or later,
+`sudo apt install libgtk-4-1 libwebkitgtk-6.0-4 mesa-vulkan-drivers libpulse0 libsecret-1-0`;
+on Fedora 40 or later, `sudo dnf install gtk4 webkitgtk6.0 mesa-vulkan-drivers pulseaudio-libs libsecret`.
+Older systems, as Ubuntu 22.04 and Debian 12, have older GTK and WebKitGTK:
+use a newer system, or a container or virtual machine of one. The tray icon
+goes over D-Bus and needs no library. macOS needs version 13 or later.
+
 A copy you build has no Discord application of MixMusic's: Discord's
 Developer Terms keep an application's ID out of open-source code, so only
 the release's builds link one in, from the `DISCORD_APP_ID` secret (see
@@ -38,7 +57,7 @@ which pass it on as
 `bun run build` takes that `MYGO_LDFLAGS` as it is, and `bun run dev` none.
 Never commit an application's ID.
 
-For phones and tablets, `bunx mygo doctor` says which tools a computer
+For phones and tablets, `mygo doctor` says which tools a computer
 has, and how to get those it lacks. On any system with the Android SDK,
 its NDK and a JDK from 17 on, `bun run dev -- -platform android` runs
 MixMusic in the emulator, or on a phone `adb` reaches, and
@@ -607,7 +626,7 @@ language lacks.
 
 [packaging/flatpak](packaging/flatpak) packs the app of the Linux build
 into a Flatpak, `io.github.fzn0x.mixmusic`, on the GNOME runtime, with the
-the layer shell's library and Node.js
+the layer shell's library (`gtk4-layer-shell`) and Node.js
 from the SDK's extension, for x64 and Arm64: the manifest takes the
 Linux archive of the architecture it builds for. CI builds both on every
 pull request, each on a runner of its architecture, installs them and
@@ -639,7 +658,7 @@ Every word of the interface is a message of
 [locales/en.json](locales/en.json), which the app says through package
 `locales`, generated of the catalogs as `locales/catalog_gen.go`. A pull
 request that adds or changes a text adds or changes its English message
-alone, and runs `bunx mygo generate`; translators fill in the other
+alone, and runs `mygo generate`; translators fill in the other
 languages. A message a language lacks shows in English:
 `go run ./tools/translations` lists them, for the languages of
 `locales/more` too, and the release workflow says
@@ -697,7 +716,7 @@ people who speak them.
 - **Check it.** `bash .github/scripts/catalogs.sh` runs MyGo's checks of
   each catalog, and `go test ./locales` MixMusic's: the name, `@@locale`,
   messages that parse, keys en.json has, in order, the placeholders and
-  the cases. `bunx mygo dev -lang <tag>` runs the app in the language.
+  the cases. `mygo dev -lang <tag>` runs the app in the language.
 - **The pull request.** One that adds or fixes a translation changes its
   file alone, with no entry in changelog.d. CI then checks the catalogs and
   runs the tests of the packages that read them, on Linux alone, rather

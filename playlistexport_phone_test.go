@@ -62,16 +62,16 @@ func TestPhoneExportsToThePicker(t *testing.T) {
 	if err := tt.Click("More"); err != nil {
 		t.Fatal(err)
 	}
-	if err := tt.ChooseMenuItem("Export the list…", "M3U8 playlist"); err != nil {
-		t.Fatalf("%v: the menu holds %q", err, tt.Menu())
-	}
+	settle(tt)
+	chooseDrawn(t, s, tt, "Export the list…")
+	settle(tt)
+	chooseDrawn(t, s, tt, "M3U8 playlist")
 	until(t, s, tt, "the mix's export", func() bool { return tt.HasText("Exported Sea Songs to Sea Songs.m3u8") })
 	holds("Sea Songs.m3u8", "#PLAYLIST:Sea Songs\n#EXTINF:")
 
 	show(s, tt, "/library/liked")
 	until(t, s, tt, "Liked songs", func() bool { return tt.HasText("Salt Wind") })
 	click(t, s, tt, "Export the list…")
-	// The menu is drawn in the window (rowMenu).
 	settle(tt)
 	click(t, s, tt, "JSON")
 	until(t, s, tt, "the export of Liked songs", func() bool { return tt.HasText("Exported Liked songs to Liked songs.json") })

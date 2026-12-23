@@ -380,9 +380,8 @@ type shell struct {
 	pull pullState
 	// swipe is the row slid sideways (rowswipe.go).
 	swipe rowSwipe
-	// rowMenus is the menu of a row's more button a tap opened on a phone
-	// (rowmenu.go).
-	rowMenus rowMenuOpen
+	// menus is the menu a phone or a tablet shows (phonemenus.go).
+	menus phoneMenus
 	// ai is what the lists leave out for their songs' AI labels (explicit.go).
 	ai aiView
 	// capScroll scrolls the pages in capture mode, nil otherwise.

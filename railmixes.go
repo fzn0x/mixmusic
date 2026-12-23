@@ -308,7 +308,7 @@ func (s *shell) mixes() {
 	ui.Column().Style(style.Grow(1), style.MinHeight(mixesLeast)).Children(func() {
 		head := ui.Row().Key("your-mixes").Style(style.Justify(style.SpaceBetween), style.Margin(0, 0, 8))
 		// Its menu shows again the places hidden.
-		head.ContextMenu(func(m *ui.Menu) {
+		s.contextMenu(head, func(m *ui.Menu) {
 			all := s.sideEntries()
 			for _, e := range all {
 				if e.hidden {
@@ -412,7 +412,7 @@ func (s *shell) sideEntryLink(e sideEntry, all []sideEntry, keys, rows []string)
 	link.OnClick(func() {
 		s.navigate(e.to)
 	})
-	link.ContextMenu(func(m *ui.Menu) {
+	s.contextMenu(link, func(m *ui.Menu) {
 		if sideKind(e.key) == sidePlace {
 			m.Item(locales.RailHideFromSidebar()).OnClick(func() {
 				s.hidePlace(all, e.key, true)

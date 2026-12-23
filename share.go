@@ -113,7 +113,7 @@ func playlistShare(p media.Playlist) shareTarget {
 // shareItem is Share, in a menu: its submenu copies the links of t and
 // saves its image.
 func (s *shell) shareItem(m *ui.Menu, t shareTarget) {
-	m.Submenu(locales.ShareMenu(), func(m *ui.Menu) {
+	s.submenu(m, locales.ShareMenu(), func(m *ui.Menu) {
 		for _, l := range t.links {
 			// A phone shares through the system's sheet (#911), which
 			// copies the link too.

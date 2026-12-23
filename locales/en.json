@@ -3747,7 +3747,7 @@
   },
   "collectionMore": "More",
   "@collectionMore": {
-    "description": "Tooltip and label of the round button that opens the menu of a head. The icon is named by the code."
+    "description": "Tooltip and label of the round button that opens the menu of a head, and the last item of a track's menu on a phone, which opens the rest of it. The icon is named by the code."
   },
   "collectionMovingCover": "Moving cover: {title}",
   "@collectionMovingCover": {

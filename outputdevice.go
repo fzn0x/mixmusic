@@ -272,7 +272,7 @@ func (s *shell) outputButton(room *outputSlot) {
 		ui.Show(shown, func() {
 			b := s.iconButtonLive("output", is("speaker"), func() string { s.prefs.Get(); return s.outputLabel() },
 				func() bool { return s.prefs.Get().OutputDevice.ID != "" }, 18)
-			b.Menu(s.outputMenu)
+			s.menuOn(b, s.outputMenu)
 			asksAsMenuOpens(b, func() { s.refetch(outputDevicesKey) })
 		})
 	})

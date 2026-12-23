@@ -216,7 +216,7 @@ func (s *shell) artTileOf(key string, art []media.Image, title, subtitle string,
 	}
 	tile := s.buttonBase().Key(key).Style(style.Width(k.tileWidth()), style.NoShrink(true), style.Direction(style.Vertical), style.Align(style.Start), style.Gap(8), style.Cursor(style.CursorPointer)).Label(label)
 	if menu != nil {
-		tile.ContextMenu(menu)
+		s.contextMenu(tile, menu)
 	}
 	if x.moves != nil {
 		x.moves(tile)

@@ -74,7 +74,7 @@ func audioTracksOf(st player.State) []player.AudioTrack {
 // the Audio track submenu of its track's menu.
 func (s *shell) audioTrackButton() {
 	label := locales.PlayerAudioTrack()
-	s.iconButton("audio-track", "language", label, false, 18).Menu(func(m *ui.Menu) {
+	s.menuOn(s.iconButton("audio-track", "language", label, false, 18), func(m *ui.Menu) {
 		s.audioTrackChoices(m)
 	})
 }
@@ -86,7 +86,7 @@ func (s *shell) audioTrackItems(m *ui.Menu, t media.Track) {
 	if !ok || cur.Track.ID != t.ID || audioTracksOf(s.st) == nil {
 		return
 	}
-	m.Submenu(locales.PlayerAudioTrack(), s.audioTrackChoices)
+	s.submenu(m, locales.PlayerAudioTrack(), s.audioTrackChoices)
 }
 
 // audioTrackChoices are the audio tracks of the video that plays, by name,

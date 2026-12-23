@@ -4,6 +4,7 @@ import (
 	"image/png"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -61,12 +62,13 @@ func TestPhoneShare(t *testing.T) {
 	if err := tt.RightClick(tr.Title); err != nil {
 		t.Fatal(err)
 	}
-	if err := tt.ChooseMenuItem(locales.ShareMenu(), locales.ShareCopyLink()); err == nil {
-		t.Error("a phone offers to copy the link")
+	settle(tt)
+	chooseDrawn(t, s, tt, locales.ShareMenu())
+	settle(tt)
+	if menu := drawnMenu(tt); slices.Contains(menu, locales.ShareCopyLink()) {
+		t.Errorf("a phone offers to copy the link: %q", menu)
 	}
-	if err := tt.ChooseMenuItem(locales.ShareMenu(), locales.ShareSendLink()); err != nil {
-		t.Fatalf("%v: the menu holds %q", err, tt.Menu())
-	}
+	chooseDrawn(t, s, tt, locales.ShareSendLink())
 	if o := sheet(t, got); o.URL != tr.URL || len(o.Files) != 0 {
 		t.Errorf("the sheet shares %+v", o)
 	}
@@ -77,9 +79,10 @@ func TestPhoneShare(t *testing.T) {
 	if err := tt.RightClick(tr.Title); err != nil {
 		t.Fatal(err)
 	}
-	if err := tt.ChooseMenuItem(locales.ShareMenu(), locales.ShareSendStory()); err != nil {
-		t.Fatalf("%v: the menu holds %q", err, tt.Menu())
-	}
+	settle(tt)
+	chooseDrawn(t, s, tt, locales.ShareMenu())
+	settle(tt)
+	chooseDrawn(t, s, tt, locales.ShareSendStory())
 	o := sheet(t, got)
 	if len(o.Files) != 1 || !strings.HasSuffix(o.Files[0], ".png") || o.URL != "" {
 		t.Fatalf("the sheet shares %+v", o)

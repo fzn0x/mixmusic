@@ -49,7 +49,7 @@ func (s *shell) castButton() {
 			label = locales.CastPlayingOn(casting.Name)
 		}
 		b := s.iconButton("cast", "cast", label, on, 18)
-		b.Menu(func(m *ui.Menu) {
+		s.menuOn(b, func(m *ui.Menu) {
 			devices := s.svc.Player.CastDevices()
 			casting, on := s.svc.Player.CastingTo()
 			starting, connecting := s.svc.Player.CastStarting()

@@ -109,7 +109,7 @@ func (s *shell) clipSleeve(t media.Track, size float32) bool {
 		// Until its first frame, the page shows nothing over the cover.
 		fade := ui.AnimateTo(func() float32 { return b2f(shown()) }, ui.Animation{Duration: videoFade, Ease: ui.EaseOut})
 		web.Style(style.Opacity(fade.Get))
-		ui.Box().Key("sleeve-clip-over").Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(size), style.Height(size)).ContextMenu(func(m *ui.Menu) { s.trackMenu(m, t) })
+		s.contextMenu(ui.Box().Key("sleeve-clip-over").Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(size), style.Height(size)), func(m *ui.Menu) { s.trackMenu(m, t) })
 		filter := ""
 		if k.fx.phosphor {
 			filter = videoFilter

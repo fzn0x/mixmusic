@@ -283,7 +283,7 @@ func (s *shell) radioLibrary() {
 		b := s.button("radio-export", locales.PlaylistExportList(), false)
 		lists := func() []app.ExportList { return []app.ExportList{list} }
 		if onPhone {
-			s.rowMenu(b, "radio-export", func(m *ui.Menu) { s.exportFormats(m, list.Name, lists()) })
+			s.menuOn(b, func(m *ui.Menu) { s.exportFormats(m, list.Name, lists()) })
 		} else {
 			b.OnClick(func() {
 				s.exportLists(list.Name, lists())
@@ -360,8 +360,9 @@ func trackLine2(t media.Track) string {
 // it leaves the queue, and is saved as a station is.
 func (s *shell) radioTrackMenu(m *ui.Menu, t media.Track, queued int) {
 	if queued > s.st.Index {
+		entry := s.entryAt(queued)
 		m.Item(locales.PanelRemoveFromQueue()).OnClick(func() {
-			s.takeFromQueueAt(queued)
+			s.takeFromQueueAt(entry())
 		})
 	}
 	st, ok := s.svc.Radio.Station(t.ID)

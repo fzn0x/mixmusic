@@ -425,7 +425,7 @@ func (s *shell) identifiedActions(e app.Identified) {
 			})
 		})
 		if found {
-			s.button("identified-add", locales.IdentifyAddTo(), false).Menu(func(m *ui.Menu) { s.addToMenus(m, []media.Track{t}) })
+			s.menuOn(s.button("identified-add", locales.IdentifyAddTo(), false), func(m *ui.Menu) { s.addToMenus(m, []media.Track{t}) })
 		}
 		s.button("identified-search", locales.LyricsSearchGo(), !found && l.done).OnClick(func() {
 			s.identifyOpen().Set(false)
@@ -433,7 +433,7 @@ func (s *shell) identifiedActions(e app.Identified) {
 			s.open(searchPath(strings.TrimSpace(e.Song.Title + " " + e.Song.Artist)))
 		})
 		card := s.identifiedShareTrack(e, t, found)
-		s.iconButton("identified-more", "more", locales.CompactHeadMore(e.Song.Title), false, 18).Menu(func(m *ui.Menu) {
+		s.menuOn(s.iconButton("identified-more", "more", locales.CompactHeadMore(e.Song.Title), false, 18), func(m *ui.Menu) {
 			s.shareItem(m, s.identifiedShare(e, t, found))
 			s.copySongItems(m, card)
 			if u := e.Song.Link; u != "" {

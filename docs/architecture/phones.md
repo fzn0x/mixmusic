@@ -625,12 +625,16 @@ or a tablet, a tap on a track's row plays it, and a long press opens its
 menu, as MyGo opens context menus, with Select, which starts picking
 tracks; while tracks are picked a tap picks. Each row's menu button always
 shows, and so does the play circle of each tile that plays: the queue's
-buttons of a song's tile stay in its menu. A row's menu button opens its
-menu on a tap, as the finger lifts without having moved (#1254,
-`rowmenu.go`): MyGo's menu buttons open as the pointer goes down, so a
-swipe from one opened the menu instead of scrolling. That menu is MyGo's,
-drawn in the window, not the system's: a hidden button that fills the
-row's menu button opens it, without taking the finger. A page pulls to refresh with
+buttons of a song's tile stay in its menu. A menu button opens its
+menu on a tap, as the finger lifts without having moved (#1254), so a
+swipe from one scrolls. Every menu of a phone, a tablet or a TV shows as a sheet at the window's foot, one level
+at a time (#1235, `phonemenus.go`): `menuOn`, `contextMenu` and `submenu`
+give a button, an element and an item theirs, and keep MyGo's own on a
+computer and in an iPad's mini player (`sheetMenus`). A submenu shows in
+its menu's place, under a row that goes back, and what a track's menu is
+asked for less is under More (`menuRest`). The page dims under a layer of
+its own, which takes the tap that closes the menu, and screen readers hear
+the menu alone (`underMenu`). A page pulls to refresh with
 MyGo's `PullToRefresh` (`touchPull`), the system's own indicator, in place
 of the strip a wheel or a touchpad pulls on computers.
 

@@ -9,6 +9,8 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/egoist/mygo/ui"
+
 	"github.com/egoist/mygo"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -84,14 +86,19 @@ func fileTags(t *testing.T, path string) tags.Tags {
 }
 
 // choose chooses item of the menu of what shows label.
-func choose(t *testing.T, s *shell, tt interface {
-	RightClick(string) error
-	ChooseMenuItem(...string) error
-	Menu() []string
-}, label, item string) {
+func choose(t *testing.T, s *shell, tt *ui.Tester, label, item string) {
 	t.Helper()
 	if err := tt.RightClick(label); err != nil {
 		t.Fatal(err)
+	}
+	if onPhone {
+		settle(tt)
+		if !slices.Contains(drawnMenu(tt), item) {
+			chooseDrawn(t, s, tt, locales.CollectionMore())
+			settle(tt)
+		}
+		chooseDrawn(t, s, tt, item)
+		return
 	}
 	if err := tt.ChooseMenuItem(item); err != nil {
 		t.Fatalf("%v: the menu of %s holds %q", err, label, tt.Menu())

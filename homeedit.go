@@ -137,7 +137,7 @@ func (s *shell) homeEditor() {
 			s.homeEditing().Set(false)
 			s.pageScrolled().ScrollTo(0, 0)
 		})
-		s.button("home-add", locales.HomeEditAddShelf(), false).Menu(func(m *ui.Menu) { s.addShelfMenu(m, full) })
+		s.menuOn(s.button("home-add", locales.HomeEditAddShelf(), false), func(m *ui.Menu) { s.addShelfMenu(m, full) })
 		s.button("home-reset", locales.HomeEditReset(), false).Disabled(len(layout) == 0 && !s.set.HideHomeTiles && !s.set.HideSpotifyTile).OnClick(func() {
 			s.homeResetting().Set(true)
 		})
@@ -467,7 +467,7 @@ func (s *shell) addShelfMenu(m *ui.Menu, full []settings.HomeShelf) {
 			}
 		})
 	}
-	m.Submenu(locales.HomeEditOneMix(), func(m *ui.Menu) {
+	s.submenu(m, locales.HomeEditOneMix(), func(m *ui.Menu) {
 		mixes := s.svc.Collection.Playlists()
 		if len(mixes) == 0 {
 			m.Item(locales.HomeEditNoMixes()).Disabled(true)
@@ -478,7 +478,7 @@ func (s *shell) addShelfMenu(m *ui.Menu, full []settings.HomeShelf) {
 	})
 	accounts := s.accounts()
 	playlists := func(title string, source media.Source, l *loaded[[]media.Playlist]) {
-		m.Submenu(title, func(m *ui.Menu) {
+		s.submenu(m, title, func(m *ui.Menu) {
 			switch {
 			case !l.done:
 				m.Item(locales.HomeEditLoadingPlaylists()).Disabled(true)
@@ -508,7 +508,7 @@ func (s *shell) addShelfMenu(m *ui.Menu, full []settings.HomeShelf) {
 	if accounts.Spotify.SignedIn {
 		playlists(locales.HomeEditSpotifyPlaylist(), media.SourceSpotify, fetch(s, "spotify:playlists", s.svc.Collection.SpotifyPlaylists))
 	}
-	m.Submenu(locales.HomeEditArtistReleases(), func(m *ui.Menu) {
+	s.submenu(m, locales.HomeEditArtistReleases(), func(m *ui.Menu) {
 		artists := s.followedEverywhere()
 		if len(artists) == 0 {
 			m.Item(locales.HomeEditFollowArtist()).Disabled(true)

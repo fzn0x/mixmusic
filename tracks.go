@@ -190,7 +190,7 @@ func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Tr
 		}
 		s.pickItem(m, key, t)
 	}
-	row.ContextMenu(menu)
+	s.contextMenu(row, menu)
 	s.queueKeys(row, t)
 	slid := s.slideOf(row, rowKey, t)
 	row.Style(style.X(slid))
@@ -361,7 +361,7 @@ func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Tr
 		// its place on the others. The focus a click leaves on it shows
 		// none, and it goes with the pointer.
 		// A finger has no pointer to show it: on a phone it always shows.
-		more := s.rowMenu(s.iconButton(key+"-more-"+count(i), "more", locales.TracksMoreFor(t.Title), false, 18), key+"-more-"+count(i), menu)
+		more := s.menuOn(s.iconButton(key+"-more-"+count(i), "more", locales.TracksMoreFor(t.Title), false, 18), menu)
 		if !onPhone {
 			more.Style(style.Opacity(func() float32 {
 				if hov.Get() || more.FocusVisible() {

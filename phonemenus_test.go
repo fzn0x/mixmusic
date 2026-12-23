@@ -1,0 +1,440 @@
+package main
+
+import (
+	"fmt"
+	"image/color"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/egoist/mygo/ui"
+
+	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/locales"
+)
+
+// menuShown is where the menu drawn in the window is, and its items.
+func menuShown(tt *ui.Tester) (panel ui.Rect, rows []ui.AccessInfo) {
+	for _, a := range tt.AccessAll() {
+		switch a.Role {
+		case ui.RoleMenu:
+			panel = a.Bounds
+		case ui.RoleMenuItem, ui.RoleMenuItemCheckBox, ui.RoleMenuItemRadio:
+			rows = append(rows, a)
+		}
+	}
+	return panel, rows
+}
+
+// openTrackMenu opens the menu of a track of an album, on a phone or a
+// tablet w by h, by its more button.
+func openTrackMenu(t *testing.T, w, h int) (*shell, *ui.Tester) {
+	t.Helper()
+	s, tt, _ := touchAlbum(t, true, w, h)
+	tt.SetInsets(47, 0, 34, 0)
+	settle(tt)
+	tapOn(t, s, tt, locales.TracksMoreFor("Lantern 1"))
+	settle(tt)
+	return s, tt
+}
+
+// TestPhoneTrackMenuFits shows a track's menu on a phone and on a tablet
+// as a sheet at the window's foot, whole, in rows for a thumb, with what's
+// asked for less under More (#1235).
+func TestPhoneTrackMenuFits(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	for _, size := range [][2]int{{390, 844}, {800, 1280}} {
+		_, tt := openTrackMenu(t, size[0], size[1])
+		w, h := float32(size[0]), float32(size[1])
+		panel, rows := menuShown(tt)
+		if abs32(panel.Y+panel.H-(h-34)) > 0.1 || panel.Y < 47 || panel.W != min(w, 480) || panel.X != (w-panel.W)/2 {
+			t.Errorf("%v: the menu is at %+v, not over the home bar", size, panel)
+		}
+		if len(rows) > 14 {
+			t.Errorf("%v: %d items: %q", size, len(rows), drawnMenu(tt))
+		}
+		for _, a := range rows {
+			if a.Bounds.H < 44 || a.Bounds.Y < panel.Y || a.Bounds.Y+a.Bounds.H > h-34 {
+				t.Errorf("%v: %q is at %+v, of the menu at %+v", size, a.Name, a.Bounds, panel)
+			}
+		}
+		if menu := drawnMenu(tt); menu[0] != "Lantern 1, The Kites" || !slices.Contains(menu, locales.CollectionMore()) || slices.Contains(menu, locales.QueuesPlayInNew()) {
+			t.Errorf("%v: the menu holds %q", size, menu)
+		}
+	}
+}
+
+// TestPhoneSubmenuInPlace shows a submenu in its menu's place, with the
+// whole names of the user's mixes, and goes back from it, on a phone,
+// where MyGo's, beside its menu, cut them.
+func TestPhoneSubmenuInPlace(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	s, tt := openTrackMenu(t, 390, 844)
+	for i := range 25 {
+		if _, err := s.svc.Collection.CreatePlaylist(fmt.Sprintf("A mix with a rather long name %d", i), "", nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	first := drawnMenu(tt)
+	step := func(name string) []string {
+		t.Helper()
+		chooseDrawn(t, s, tt, name)
+		settle(tt)
+		panel, _ := menuShown(tt)
+		if panel.X != 0 || panel.W != 390 || panel.Y < 47 || abs32(panel.Y+panel.H-810) > 0.1 {
+			t.Errorf("the menu %q opened is at %+v", name, panel)
+		}
+		return drawnMenu(tt)
+	}
+	add, more := locales.ExploreAddToMix(), locales.CollectionMore()
+	if menu := step(add); menu[0] != add || !slices.Contains(menu, "A mix with a rather long name 24") {
+		t.Errorf("%q holds %q", add, menu)
+	}
+	if r, ok := tt.Find("A mix with a rather long name 24"); !ok || r.X < 8 || r.X+r.W > 382 {
+		t.Errorf("a mix's name is at %+v, %v", r, ok)
+	}
+	if menu := step(add); !slices.Equal(menu, first) {
+		t.Errorf("back at %q, not %q", menu, first)
+	}
+	if menu := step(more); menu[0] != more || !slices.Contains(menu, locales.QueuesPlayInNew()) {
+		t.Errorf("%q holds %q", more, menu)
+	}
+	copies := locales.CopySongMenu()
+	if menu := step(copies); menu[0] != copies || len(menu) != 4 {
+		t.Errorf("%q holds %q", copies, menu)
+	}
+	if menu := step(copies); menu[0] != more {
+		t.Errorf("back at %q, not at %q", menu, more)
+	}
+	// Escape, as Android's back, closes it, and the next starts anew.
+	tt.Key(0, ui.KeyEscape)
+	settle(tt)
+	if menu := drawnMenu(tt); menu != nil {
+		t.Fatalf("Escape leaves %q", menu)
+	}
+	tapOn(t, s, tt, locales.TracksMoreFor("Lantern 2"))
+	settle(tt)
+	if menu := drawnMenu(tt); len(menu) == 0 || menu[0] != "Lantern 2, The Kites" {
+		t.Errorf("the next track's menu holds %q", menu)
+	}
+}
+
+// TestPhoneMenuSolid keeps the page from showing through a menu, in the
+// themes of glass too, whose panels are translucent.
+func TestPhoneMenuSolid(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	for _, theme := range []string{"mix", "daylight", "aurora", "glasshouse"} {
+		s, tt, _ := touchAlbum(t, true, 390, 844)
+		wear(s, theme, nil)
+		settle(tt)
+		tapOn(t, s, tt, locales.TracksMoreFor("Lantern 1"))
+		settle(tt)
+		// At the panel's left edge, clear of its items, over the page's
+		// tracks, its player bar and its tabs.
+		img, want := tt.Image(), nrgba(s.dialogGround())
+		for y := 400; y < 840; y += 10 {
+			if got := color.NRGBAModel.Convert(img.At(4, y)).(color.NRGBA); !near(got, want) {
+				t.Errorf("%s: the menu's ground at %d is %v, not %v", theme, y, got, want)
+				break
+			}
+		}
+	}
+}
+
+// TestPhoneToastClearOfMenu keeps a toast off the rows of a menu, which
+// shows at a phone's foot as toasts do.
+func TestPhoneToastClearOfMenu(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	s, tt := openTrackMenu(t, 390, 844)
+	const said = "Something to say"
+	s.tell(notice(said))
+	drain(s)
+	settle(tt)
+	panel, _ := menuShown(tt)
+	r, ok := tt.Find(said)
+	if !ok || r.Y < 47 || r.Y+r.H > panel.Y {
+		t.Errorf("with the menu at %+v, the toast is at %+v, %v", panel, r, ok)
+	}
+	tt.Key(0, ui.KeyEscape)
+	settle(tt)
+	if r, ok := tt.Find(said); !ok || r.Y < 600 || r.Y+r.H > 844 {
+		t.Errorf("once the menu closed, the toast is at %+v, %v", r, ok)
+	}
+}
+
+// TestPhoneMenuTapOutside closes a menu by a tap on the dimmed page, which
+// does nothing else: MyGo's menus let it through, to play another song.
+func TestPhoneMenuTapOutside(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	for _, size := range [][2]int{{390, 844}, {800, 1280}} {
+		s, tt := openTrackMenu(t, size[0], size[1])
+		chooseDrawn(t, s, tt, locales.CollectionMore())
+		settle(tt)
+		panel, _ := menuShown(tt)
+		row, ok := tt.Find("Lantern 0")
+		if !ok || row.Y+row.H > panel.Y {
+			t.Fatalf("%v: a track at %+v, %v, the menu at %+v", size, row, ok, panel)
+		}
+		path := s.router.Path()
+		tap(s, tt, row.X+5, row.Y+row.H/2)
+		settle(tt)
+		if menu := drawnMenu(tt); menu != nil {
+			t.Errorf("%v: a tap outside leaves the menu %q", size, menu)
+		}
+		if cur, ok := s.st.Current(); ok || s.router.Path() != path {
+			t.Errorf("%v: a tap outside the menu plays %q, at %q", size, cur.Track.Title, s.router.Path())
+		}
+		// Once it closed, the page takes taps again.
+		tap(s, tt, row.X+5, row.Y+row.H/2)
+		s.settle(t, func(st player.State) bool { c, ok := st.Current(); return ok && c.Track.Title == "Lantern 0" })
+	}
+}
+
+// TestPhoneMenuOverKeyboard opens a menu over the keyboard, which goes as
+// the menu takes the focus: the menu comes down to the window's foot, with
+// no room left where the keyboard was.
+func TestPhoneMenuOverKeyboard(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	s, tt, _ := touchAlbum(t, true, 390, 844)
+	at := func(foot float32) {
+		t.Helper()
+		tt.SetInsets(47, 0, foot, 0)
+		settle(tt)
+		panel, rows := menuShown(tt)
+		if len(rows) == 0 || panel.Y < 47 || abs32(panel.Y+panel.H-(844-foot)) > 0.1 {
+			t.Fatalf("over %v at the foot, the menu is at %+v, with %d items", foot, panel, len(rows))
+		}
+		if last := rows[len(rows)-1].Bounds; panel.Y+panel.H-last.Y-last.H > 20 {
+			t.Errorf("over %v at the foot, the last item is at %+v, of the menu at %+v", foot, last, panel)
+		}
+	}
+	tt.SetInsets(47, 0, 336, 0)
+	settle(tt)
+	tapOn(t, s, tt, locales.TracksMoreFor("Lantern 1"))
+	settle(tt)
+	at(34)
+	chooseDrawn(t, s, tt, locales.CollectionMore())
+	settle(tt)
+	at(336)
+	at(34)
+}
+
+// TestPhoneQueueMenuKeepsItsEntry takes out the entry whose menu shows, by
+// where it is by then, and nothing once it left the queue.
+func TestPhoneQueueMenuKeepsItsEntry(t *testing.T) {
+	for _, leaves := range []int{1, 2} {
+		s, tt := longQueueSheet(t)
+		titles := func() (out []string) {
+			for _, it := range s.st.Queue {
+				out = append(out, it.Track.Title)
+			}
+			return out
+		}
+		tapOn(t, s, tt, locales.TracksMoreFor("Song 02"))
+		settle(tt)
+		s.p.TakeEntry(s.st.Queue[leaves].UID, func(player.Taken, bool) {})
+		s.settle(t, func(st player.State) bool { return len(st.Queue) == 29 })
+		drain(s)
+		settle(tt)
+		if !slices.Contains(drawnMenu(tt), locales.PanelRemoveFromQueue()) {
+			t.Fatalf("the menu holds %q", drawnMenu(tt))
+		}
+		chooseDrawn(t, s, tt, locales.PanelRemoveFromQueue())
+		settle(tt)
+		drain(s)
+		want := []string{"Song 00", "Song 03", "Song 04"}
+		if leaves == 2 {
+			want = []string{"Song 00", "Song 01", "Song 03"}
+		}
+		s.settle(t, func(st player.State) bool { return len(st.Queue) == 30-3+leaves })
+		if got := titles()[:3]; !slices.Equal(got, want) {
+			t.Errorf("entry %d left, then Remove on Song 02: %q, not %q", leaves, got, want)
+		}
+	}
+}
+
+// TestPhoneQueueMenuKnowsAutoplay offers to hide a song from suggestions as
+// autoplay added it, by what it was as the menu opened: More opens later,
+// where another entry may be in its place.
+func TestPhoneQueueMenuKnowsAutoplay(t *testing.T) {
+	s, tt := longQueueSheet(t)
+	tapOn(t, s, tt, locales.TracksMoreFor("Song 02"))
+	settle(tt)
+	s.st.Queue = slices.Delete(slices.Clone(s.st.Queue), 1, 2)
+	s.st.Queue[2].Radio = true
+	chooseDrawn(t, s, tt, locales.CollectionMore())
+	settle(tt)
+	if menu := drawnMenu(tt); !slices.Contains(menu, locales.PlayerDislike()) || slices.Contains(menu, locales.PanelHideSuggestion()) {
+		t.Errorf("More of a song the user added holds %q", menu)
+	}
+}
+
+// TestPhoneMenuGivesTheFocusBack gives the focus back to the button of a
+// menu once the dialog that the menu opened closed, for a TV's remote and a
+// tablet's keyboard.
+func TestPhoneMenuGivesTheFocusBack(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	s, tt, _ := touchAlbum(t, true, 1280, 800)
+	more := locales.TracksMoreFor("Lantern 1")
+	if err := tt.Focus(more); err != nil {
+		t.Fatal(err)
+	}
+	tt.Key(0, ui.KeyEnter)
+	settle(tt)
+	chooseDrawn(t, s, tt, locales.ExploreAddToMix())
+	settle(tt)
+	chooseDrawn(t, s, tt, locales.ExploreNewMixItem())
+	settle(tt)
+	if !tt.HasText(s.lk.words(locales.RailNewMix())) || tt.Focused(more) {
+		t.Fatalf("New mix didn't open its dialog: %q", tt.Texts())
+	}
+	tt.Key(0, ui.KeyEscape)
+	settle(tt)
+	if !tt.Focused(more) {
+		t.Error("the button of the menu doesn't have the focus once the dialog closed")
+	}
+}
+
+// TestPhoneMenuAlone has screen readers hear the menu alone while it shows,
+// over a page, a dialog and the now playing sheet, and what is under it
+// again once it closed. A window made again, as a tablet turns, keeps it
+// over the dialog.
+func TestPhoneMenuAlone(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	s, tt, _ := touchAlbum(t, true, 800, 1280)
+	told := func(name string) bool {
+		return slices.ContainsFunc(tt.AccessAll(), func(a ui.AccessInfo) bool { return a.Name == name })
+	}
+	chosen, w, h := 0, float32(800), float32(1280)
+	alone := func(where, under string) {
+		t.Helper()
+		if !told(under) {
+			t.Fatalf("%s: %q isn't told before the menu", where, under)
+		}
+		s.openMenu(0, func(m *ui.Menu) { m.Item("Pick").OnClick(func() { chosen++ }) })
+		settle(tt)
+		for range 2 {
+			if told(under) || !told("Pick") {
+				t.Errorf("%s: with the menu open, what is under it is told: %v, the menu: %v", where, told(under), told("Pick"))
+			}
+			if w >= phoneWidth {
+				w, h = h, w
+				tt.Resize(w, h)
+			}
+			settle(tt)
+		}
+		was := chosen
+		chooseDrawn(t, s, tt, "Pick")
+		settle(tt)
+		if chosen != was+1 || !told(under) || told("Pick") {
+			t.Errorf("%s: chosen %d times, then %q is told: %v, the menu: %v", where, chosen-was, under, told(under), told("Pick"))
+		}
+	}
+	alone("over a page", locales.TracksMoreFor("Lantern 1"))
+	s.ask("Forget it?", "Really", "Forget", func() {})
+	settle(tt)
+	alone("over a dialog", "Forget")
+	w = 390
+	s, tt = longQueueSheet(t)
+	alone("over the sheet", locales.TracksMoreFor("Song 02"))
+}
+
+// TestIPadMiniPlayerMenus keeps MyGo's own menus in an iPad's mini player,
+// a small window of its own: a submenu's items, and the queue's button.
+func TestIPadMiniPlayerMenus(t *testing.T) {
+	forgetMiniSizes(t)
+	asDevice(t, "ios", 820, 1180)
+	s := newTestShellWith(t, nil, func(a *app.App) player.Services { return testPlayer{a: a} }, player.Saved{Tracks: testTracks})
+	s.set.MiniPanel = settings.MiniQueue
+	tt, _ := miniAt(t, s, 100, 100, 420, 432)
+	settle(tt)
+	if s.sheetMenus() {
+		t.Fatal("the mini player's menus show as sheets")
+	}
+	tt.RightClickAt(pt(200, 60))
+	if err := tt.ChooseMenuItem(locales.SleepTimerTitle(), locales.SleepMinutes(30)); err != nil {
+		t.Fatal(err)
+	}
+	s.settle(t, func(st player.State) bool { _, on := st.SleepLeft(time.Now()); return on })
+	tapOn(t, s, tt, locales.QueuesButtonLabel())
+	settle(tt)
+	if len(drawnMenu(tt)) == 0 && len(tt.Menu()) == 0 {
+		t.Error("the queues' button shows no menu")
+	}
+}
+
+// TestTabletAccountMenu shows the menu of the YouTube accounts, at the top
+// of a tablet's window, as its other menus.
+func TestTabletAccountMenu(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = true
+	s := newTestShell(t)
+	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: twoSessions()}
+	s.loads["channels"] = &loaded[[]app.YouTubeChannel]{done: true, value: twoSessionsChannels()}
+	tt := testerOf(t, s, 1024, 1366)
+	show(s, tt, "/")
+	tapOn(t, s, tt, locales.CmdSwitchYouTubeAccount())
+	settle(tt)
+	if panel, _ := menuShown(tt); panel.W != 480 || abs32(panel.Y+panel.H-1366) > 0.1 || !tt.HasText("Ada Records") {
+		t.Errorf("the accounts' menu is at %+v: %q", panel, drawnMenu(tt))
+	}
+}
+
+// TestPhoneMenuNames tells screen readers what a menu is of, and that a
+// submenu's first row goes back, and doesn't read its mark out.
+func TestPhoneMenuNames(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	s, tt := openTrackMenu(t, 390, 844)
+	add := locales.ExploreAddToMix()
+	find := func(name string) ui.AccessInfo {
+		t.Helper()
+		_, rows := menuShown(tt)
+		for _, a := range rows {
+			if a.Name == name {
+				return a
+			}
+		}
+		t.Fatalf("no item %q: %q", name, drawnMenu(tt))
+		return ui.AccessInfo{}
+	}
+	if a := find(add); a.Description != "" {
+		t.Errorf("%q is told as %q", add, a.Description)
+	}
+	chooseDrawn(t, s, tt, add)
+	settle(tt)
+	if a := find(add); a.Description != locales.TopbarBack() {
+		t.Errorf("the way back is told as %q", a.Description)
+	}
+}
+
+// TestMenusShowOnPhones keeps every menu a phone may show on menuOn,
+// contextMenu and submenu: MyGo's own would show the system's there, of
+// one level, or a submenu beside its menu. The mini player's window keeps
+// them (sheetMenus).
+func TestMenusShowOnPhones(t *testing.T) {
+	raw := regexp.MustCompile(`\.(Menu|ContextMenu|Submenu|MenuButton|PopoverMenu|PopoverMenuButton)\(`)
+	files, err := filepath.Glob("*.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range files {
+		if strings.HasSuffix(name, "_test.go") || slices.Contains([]string{"phonemenus.go", "mini.go", "minipanel.go"}, name) {
+			continue
+		}
+		data, err := os.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i, line := range strings.Split(string(data), "\n") {
+			if raw.MatchString(line) && !strings.Contains(line, "(s.miniMenu)") && !strings.Contains(line, "PopoverMenuButton(s.youtubeAccountMenu,") {
+				t.Errorf("%s:%d makes a menu phones can't show: %s", name, i+1, strings.TrimSpace(line))
+			}
+		}
+	}
+}

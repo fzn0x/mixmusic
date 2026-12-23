@@ -436,7 +436,7 @@ func (s *shell) episodeRow(key string, i int, episodes []media.Track, o episodeL
 			})
 		}
 	}
-	row.ContextMenu(menu)
+	s.contextMenu(row, menu)
 	s.queueKeys(row, t)
 	const art = 48
 	row.Children(func() {
@@ -501,7 +501,7 @@ func (s *shell) episodeRow(key string, i int, episodes []media.Track, o episodeL
 				}))
 			}
 		}
-		more := s.rowMenu(s.iconButton(key+"-more-"+count(i), "more", locales.PodcastsMoreFor(t.Title), false, 18), key+"-more-"+count(i), menu)
+		more := s.menuOn(s.iconButton(key+"-more-"+count(i), "more", locales.PodcastsMoreFor(t.Title), false, 18), menu)
 		more.Style(style.Opacity(func() float32 {
 			if hov.Get() || more.FocusVisible() {
 				return 1

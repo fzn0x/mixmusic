@@ -29,7 +29,7 @@ import (
 func (s *shell) exportListItem(m *ui.Menu, title string, tracks []media.Track) {
 	lists := []app.ExportList{{Name: title, Tracks: tracks}}
 	if onPhone {
-		m.Submenu(locales.PlaylistExportList(), func(m *ui.Menu) { s.exportFormats(m, title, lists) })
+		s.submenu(m, locales.PlaylistExportList(), func(m *ui.Menu) { s.exportFormats(m, title, lists) })
 		return
 	}
 	m.Item(locales.PlaylistExportList()).OnClick(func() {
@@ -44,7 +44,7 @@ func (s *shell) exportLikedButton(liked []media.Track) {
 	lists := func() []app.ExportList { return []app.ExportList{{Name: name, Tracks: liked}} }
 	b := s.button("liked-export", locales.PlaylistExportList(), false)
 	if onPhone {
-		s.rowMenu(b, "liked-export", func(m *ui.Menu) { s.exportFormats(m, name, lists()) })
+		s.menuOn(b, func(m *ui.Menu) { s.exportFormats(m, name, lists()) })
 		return
 	}
 	b.OnClick(func() {

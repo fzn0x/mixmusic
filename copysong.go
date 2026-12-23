@@ -14,7 +14,7 @@ import (
 // item: a file on this computer has no link, and a song may name no artist.
 func (s *shell) copySongItems(m *ui.Menu, t media.Track) {
 	artists := names(t.Artists)
-	m.Submenu(locales.CopySongMenu(), func(m *ui.Menu) {
+	s.submenu(m, locales.CopySongMenu(), func(m *ui.Menu) {
 		copies := func(label, text, copied string) {
 			m.Item(label).OnClick(func() {
 				copyText(text)

@@ -50,8 +50,9 @@ func TestPhoneCastMenu(t *testing.T) {
 	if err := tt.Click(locales.CastToDevice()); err != nil {
 		t.Fatalf("no cast button in the sheet: %v", err)
 	}
+	settle(tt)
 	want := []string{"This device", "Bedroom TV · FCast receiver", "Living Room TV · Chromecast", "Study · DLNA renderer"}
-	if got := tt.Menu(); !slices.Equal(got, want) {
+	if got := drawnMenu(tt); !slices.Equal(got, want) {
 		t.Errorf("menu %q, want %q", got, want)
 	}
 }

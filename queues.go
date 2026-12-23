@@ -53,7 +53,7 @@ func (s *shell) activeQueueTitle() string {
 func (s *shell) queuesButton(key string) {
 	k := &s.lk
 	b := s.buttonBase().Key(key).Label(locales.QueuesButtonLabel()).Tooltip(locales.QueuesButtonLabel()).Style(style.Cursor(style.CursorPointer))
-	b.Menu(s.queuesMenu)
+	s.menuOn(b, s.queuesMenu)
 	b.Children(func() {
 		ui.Text(k.words(locales.QueuesButton())).Style(style.FontSize(k.smallSize()), style.TextColor(k.accent))
 	})
@@ -72,7 +72,7 @@ func (s *shell) queuesMenu(m *ui.Menu) {
 		s.p.NewQueue()
 	})
 	m.Separator()
-	m.Submenu(locales.LibraryRenameItem(), func(m *ui.Menu) {
+	s.submenu(m, locales.LibraryRenameItem(), func(m *ui.Menu) {
 		for _, q := range list {
 			m.Item(queueTitle(q)).ID("rename-" + q.ID).OnClick(func() {
 				s.promptName(locales.QueuesRenameTitle(), locales.RailName(), q.Name, locales.LibraryRenameItem(), func(name string) {
@@ -81,7 +81,7 @@ func (s *shell) queuesMenu(m *ui.Menu) {
 			})
 		}
 	})
-	m.Submenu(locales.LibraryDeleteItem(), func(m *ui.Menu) {
+	s.submenu(m, locales.LibraryDeleteItem(), func(m *ui.Menu) {
 		for _, q := range list {
 			m.Item(queueTitle(q)).ID("delete-" + q.ID).Danger().Disabled(len(list) < 2).OnClick(func() {
 				s.ask(locales.QueuesDeleteTitle(), locales.QueuesDeleteQuestion(queueTitle(q)), locales.LibraryDeleteItem(), func() {

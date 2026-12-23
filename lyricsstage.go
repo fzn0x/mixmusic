@@ -176,6 +176,7 @@ func (s *shell) lyricStage() {
 		}
 	})
 	ui.DialogBase(open, func(_, panel ui.Element) {
+		s.underMenu(panel)
 		size, safe := c.Size(), c.SafeArea()
 		// The panel fills the window, so that no click falls on the backdrop,
 		// which would close the stage.

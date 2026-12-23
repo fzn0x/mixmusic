@@ -137,7 +137,7 @@ func (s *shell) collectionHead(h headProps) {
 					s.downloadButton(h.download)
 				}
 				if h.menu != nil {
-					s.roundButton("head-more", "more", locales.CollectionMore(), false, false).Menu(h.menu)
+					s.menuOn(s.roundButton("head-more", "more", locales.CollectionMore(), false, false), h.menu)
 				}
 			})
 		})

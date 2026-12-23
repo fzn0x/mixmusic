@@ -340,7 +340,7 @@ func inWindow[T any](s *shell, read func() T) (v T) {
 }
 
 // drawnMenu returns the items of the menu drawn in the window, as a phone's
-// rows open (rowMenu), which Tester.Menu, the system's, doesn't tell; nil
+// show (phonemenus.go), which Tester.Menu, the system's, doesn't tell; nil
 // while none shows.
 func drawnMenu(tt *ui.Tester) []string {
 	var out []string

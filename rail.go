@@ -202,7 +202,7 @@ func (s *shell) railOf(collapsed, showMixes, showLive bool) {
 	navLeast := float32(len(entries))*s.leastEntry() + float32(max(len(entries)-1, 0))*4
 	rail := ui.Column().Style(style.Width(s.railWidth), style.NoShrink(true), style.Gap(railGap),
 		style.Background(func() style.Color { s.prefs.Get(); return s.panelFill(k.bg) }), style.Overflow(style.Clip), style.Padding(0, pad, railFoot))
-	rail.ContextMenu(s.arrangeMenu)
+	s.contextMenu(rail, s.arrangeMenu)
 	rail.Children(func() {
 		least := s.brand(collapsed, func() float32 { return s.railWidth() - 2*pad }) + railGap + navLeast + railGap + railFoot
 		// Where the rail is short, and only there, as the mixes grow from

@@ -84,7 +84,7 @@ func (s *shell) blockArtistMenu(m *ui.Menu, t media.Track) {
 	if allBlocked {
 		label = locales.BlockUnblock()
 	}
-	m.Submenu(label, func(m *ui.Menu) {
+	s.submenu(m, label, func(m *ui.Menu) {
 		for _, r := range credits {
 			blocked := list.Ref(t.Source, r)
 			name := r.Name

@@ -310,7 +310,7 @@ func (s *shell) queueRow(it player.Item, kind int) {
 			s.queuePickItem(m, it)
 		}
 	}
-	row.ContextMenu(menu)
+	s.contextMenu(row, menu)
 	// While entries are selected, a click selects, and a double click is
 	// two of them.
 	row.OnPointer(func(ev ui.PointerEvent) {
@@ -400,7 +400,7 @@ func (s *shell) queueRow(it player.Item, kind int) {
 		// A finger has no right click, and holding an entry drags it: on a
 		// phone or a tablet the menu has a button, as a track's row has.
 		if onPhone {
-			s.rowMenu(s.iconButton("q-more-"+uid, "more", locales.TracksMoreFor(t.Title), false, 18), "q-more-"+uid, menu)
+			s.menuOn(s.iconButton("q-more-"+uid, "more", locales.TracksMoreFor(t.Title), false, 18), menu)
 		}
 	})
 }
@@ -1052,37 +1052,60 @@ func (s *shell) trackMenuAt(m *ui.Menu, t media.Track, queued int) {
 	s.trackMenuOf(m, t, queued, false)
 }
 
+// entryAt returns where the entry at i of the queue is when it is called,
+// -1 once it left: a menu of it may show while the queue changes.
+func (s *shell) entryAt(i int) func() int {
+	if i < 0 || i >= len(s.st.Queue) {
+		return func() int { return -1 }
+	}
+	uid := s.st.Queue[i].UID
+	return func() int {
+		return slices.IndexFunc(s.st.Queue, func(it player.Item) bool { return it.UID == uid })
+	}
+}
+
 // trackMenuOf is trackMenuAt, with suggested set for a song of Picked for
 // you: it can be hidden from suggestions (suggestions.go).
 func (s *shell) trackMenuOf(m *ui.Menu, t media.Track, queued int, suggested bool) {
+	s.menuHead(m, t.Title, names(t.Artists))
 	if t.Source == media.SourceRadio {
 		s.radioTrackMenu(m, t, queued)
 		return
 	}
 	one := []media.Track{t}
+	entry := s.entryAt(queued)
+	// Read now: More opens later, over a queue that may have changed.
+	autoplayed := queued >= 0 && queued < len(s.st.Queue) && s.st.Queue[queued].Radio
+	var rest menuRest
 	switch {
 	case queued >= 0:
 		m.Item(locales.PlayerPlay()).OnClick(func() {
-			s.p.PlayAt(queued)
+			if at := entry(); at >= 0 {
+				s.p.PlayAt(at)
+			}
 		})
 		if queued != s.st.Index {
 			m.Item(locales.PanelPlayNext()).OnClick(func() {
-				s.p.PlayNextAt(queued)
-				s.tell(notice(locales.PanelPlaysNext(t.Title)))
+				if at := entry(); at >= 0 {
+					s.p.PlayNextAt(at)
+					s.tell(notice(locales.PanelPlaysNext(t.Title)))
+				}
 			})
 		}
 		// A played entry stays: the queue moved on from it.
 		if queued > s.st.Index {
 			m.Item(locales.PanelRemoveFromQueue()).OnClick(func() {
-				s.takeFromQueueAt(queued)
+				s.takeFromQueueAt(entry())
 			})
 		}
 	default:
 		m.Item(locales.PlayerPlay()).OnClick(func() {
 			s.p.PlayTracks(one, 0)
 		})
-		m.Item(locales.QueuesPlayInNew()).OnClick(func() {
-			s.p.PlayTracksInNewQueue("", one, 0)
+		rest.add(s, m, func(m *ui.Menu) {
+			m.Item(locales.QueuesPlayInNew()).OnClick(func() {
+				s.p.PlayTracksInNewQueue("", one, 0)
+			})
 		})
 		m.Item(locales.PanelPlayNext()).OnClick(func() {
 			s.playNextTrack(t)
@@ -1090,7 +1113,7 @@ func (s *shell) trackMenuOf(m *ui.Menu, t media.Track, queued int, suggested boo
 		m.Item(locales.PanelAddToQueue()).OnClick(func() {
 			s.queueTrack(t)
 		})
-		s.roomSongItem(m, t)
+		rest.add(s, m, func(m *ui.Menu) { s.roomSongItem(m, t) })
 	}
 	if !t.IsEpisode() && !media.Owned(t.Source) {
 		m.Item(locales.PanelStartRadio()).OnClick(func() {
@@ -1106,29 +1129,34 @@ func (s *shell) trackMenuOf(m *ui.Menu, t media.Track, queued int, suggested boo
 	m.Item(label).OnClick(func() {
 		s.setLiked(t, !liked)
 	})
-	disliked := s.a.IsDisliked(t.ID)
-	label = locales.PlayerDislike()
-	if disliked {
-		label = locales.PanelRemoveDislike()
-	}
-	m.Item(label).OnClick(func() {
-		s.setDisliked(t, !disliked)
+	rest.add(s, m, func(m *ui.Menu) {
+		disliked := s.a.IsDisliked(t.ID)
+		label := locales.PlayerDislike()
+		if disliked {
+			label = locales.PanelRemoveDislike()
+		}
+		m.Item(label).OnClick(func() {
+			s.setDisliked(t, !disliked)
+		})
+		s.blockArtistMenu(m, t)
+		// A song autoplay added, or a shelf suggested, can be kept out of
+		// both.
+		if suggested || autoplayed {
+			s.hideSuggestionItem(m, t)
+		}
+		s.librarySongItem(m, t)
 	})
-	s.blockArtistMenu(m, t)
-	// A song autoplay added, or a shelf suggested, can be kept out of both.
-	if suggested || queued >= 0 && queued < len(s.st.Queue) && s.st.Queue[queued].Radio {
-		s.hideSuggestionItem(m, t)
-	}
-	s.librarySongItem(m, t)
 	s.addToMenus(m, one)
-	s.addToSpotifyMenu(m, one)
+	rest.add(s, m, func(m *ui.Menu) { s.addToSpotifyMenu(m, one) })
 	s.downloadItems(m, t)
-	s.localItems(m, t)
-	s.copyItems(m, t)
-	s.ownFileItems(m, t)
-	s.exportItem(m, t)
-	s.audioTrackItems(m, t)
-	s.trackInfoItem(m, t)
+	rest.add(s, m, func(m *ui.Menu) {
+		s.localItems(m, t)
+		s.copyItems(m, t)
+		s.ownFileItems(m, t)
+		s.exportItem(m, t)
+		s.audioTrackItems(m, t)
+		s.trackInfoItem(m, t)
+	})
 	m.Separator()
 	for _, a := range t.Artists {
 		if a.ID != "" {
@@ -1144,32 +1172,43 @@ func (s *shell) trackMenuOf(m *ui.Menu, t media.Track, queued int, suggested boo
 		})
 	}
 	s.episodeItems(m, t)
-	if t.URL != "" {
-		u := t.URL
-		m.Item(locales.PanelOpenIn(sourceName(t.Source))).OnClick(func() {
-			s.openExternal(u)
-		})
-	}
-	s.copySongItems(m, t)
-	s.shareItem(m, s.songShare(t))
-	if t.Source == media.SourceSpotify && !t.IsEpisode() {
-		m.Item(locales.PanelFindMatch()).OnClick(func() {
-			if err := s.svc.Player.ForgetMatch(t.ID); err != nil {
-				s.tell(noticeOf(err))
-			} else {
-				s.tell(notice(locales.PanelMatchForgotten()))
-			}
-		})
-	}
-	s.movingCoverItem(m, t)
-	// What plugins add to the menu of every track.
-	if actions := s.plugins.TrackActions(); len(actions) > 0 {
-		m.Separator()
-		for _, a := range actions {
-			m.Item(a.Label).OnClick(func() {
-				a.Run(t)
+	rest.add(s, m, func(m *ui.Menu) {
+		if t.URL != "" {
+			u := t.URL
+			m.Item(locales.PanelOpenIn(sourceName(t.Source))).OnClick(func() {
+				s.openExternal(u)
 			})
 		}
+		s.copySongItems(m, t)
+	})
+	s.shareItem(m, s.songShare(t))
+	rest.add(s, m, func(m *ui.Menu) {
+		if t.Source == media.SourceSpotify && !t.IsEpisode() {
+			m.Item(locales.PanelFindMatch()).OnClick(func() {
+				if err := s.svc.Player.ForgetMatch(t.ID); err != nil {
+					s.tell(noticeOf(err))
+				} else {
+					s.tell(notice(locales.PanelMatchForgotten()))
+				}
+			})
+		}
+		s.movingCoverItem(m, t)
+		// What plugins add to the menu of every track.
+		if actions := s.plugins.TrackActions(); len(actions) > 0 {
+			m.Separator()
+			for _, a := range actions {
+				m.Item(a.Label).OnClick(func() {
+					a.Run(t)
+				})
+			}
+		}
+	})
+	if len(rest) > 0 {
+		s.submenu(m, locales.CollectionMore(), func(m *ui.Menu) {
+			for _, fill := range rest {
+				fill(m)
+			}
+		})
 	}
 }
 

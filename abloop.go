@@ -87,7 +87,7 @@ func (s *shell) loopItems(m *ui.Menu) {
 // nowMore is the More button of the now playing page, whose menu is the
 // track's usual one, then the loop.
 func (s *shell) nowMore(t media.Track) {
-	s.iconButtonLive("now-more", is("more"), is(locales.TracksMoreFor(t.Title)), func() bool { return s.play.Get().Loop != nil }, 18).Menu(func(m *ui.Menu) {
+	s.menuOn(s.iconButtonLive("now-more", is("more"), is(locales.TracksMoreFor(t.Title)), func() bool { return s.play.Get().Loop != nil }, 18), func(m *ui.Menu) {
 		s.trackMenu(m, t)
 		m.Separator()
 		s.loopItems(m)

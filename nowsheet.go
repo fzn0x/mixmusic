@@ -60,7 +60,8 @@ func (s *shell) nowSheet() {
 		}
 		return []float32{max((h-safe.Get().Top-sheetGap)/h, 0.5)}
 	}, Background: s.lk.bg, Label: locales.NowPlayingTitle()}, func() {
-		s.nowSheetContent()
+		whole := ui.Column().Style(style.Width(style.Fill), style.Grow(1), style.MinHeight(0)).Children(s.nowSheetContent)
+		s.underMenu(whole)
 	})
 }
 

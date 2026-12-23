@@ -96,7 +96,7 @@ func (s *shell) remoteOutput(id string, v app.RemoteView) {
 		}
 	}
 	b := s.iconButton("remote-output", "speaker", locales.OutputChoiceButton(at), st.Output != remote.OutputDefault, 18)
-	b.Menu(func(m *ui.Menu) {
+	s.menuOn(b, func(m *ui.Menu) {
 		cast := false
 		for _, o := range st.Outputs {
 			isCast := o.Kind != remote.OutputDefault && o.Kind != remote.OutputSound

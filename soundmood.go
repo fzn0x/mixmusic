@@ -153,7 +153,7 @@ func (s *shell) moodItems(m *ui.Menu) {
 		return
 	}
 	set := s.set.SoundMood.Mood
-	m.Submenu(locales.MoodTitle(), func(m *ui.Menu) {
+	s.submenu(m, locales.MoodTitle(), func(m *ui.Menu) {
 		for _, mood := range settings.Moods {
 			label := moodTitle(mood)
 			if why := s.moodWhy(mood); why != "" {

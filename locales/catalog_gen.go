@@ -13181,8 +13181,9 @@ func (msgs Messages) CollectionMixNoMatch(query string) string {
 // CollectionMore says "More"
 // in the language the app shows.
 //
-// Tooltip and label of the round button that opens the menu of a head. The
-// icon is named by the code.
+// Tooltip and label of the round button that opens the menu of a head, and
+// the last item of a track's menu on a phone, which opens the rest of it.
+// The icon is named by the code.
 func CollectionMore() string {
 	return Catalog.Say("collectionMore", nil)
 }
@@ -13190,8 +13191,9 @@ func CollectionMore() string {
 // CollectionMore says "More"
 // in the language of msgs.
 //
-// Tooltip and label of the round button that opens the menu of a head. The
-// icon is named by the code.
+// Tooltip and label of the round button that opens the menu of a head, and
+// the last item of a track's menu on a phone, which opens the rest of it.
+// The icon is named by the code.
 func (msgs Messages) CollectionMore() string {
 	return Catalog.Format(msgs.locale, "collectionMore", nil)
 }

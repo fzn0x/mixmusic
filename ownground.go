@@ -206,6 +206,7 @@ func (s *shell) ownCopy(file string) *ownbg.Copy {
 					return
 				}
 				g.src.copy = cp
+				s.touch()
 			})
 		}()
 		return nil
@@ -230,6 +231,7 @@ func (s *shell) forgetBackground(file, why string) {
 			return
 		}
 		g.gone = why
+		s.touch()
 		s.set.Background.File = ""
 		s.save()
 	})
@@ -256,8 +258,8 @@ func (s *shell) ownPaint(mini bool) func(p *ui.Painter, r ui.Rect) {
 	if mini {
 		v = &g.mini
 	}
-	// TODO(mygo 1.0): c.Size() returns a ui.Reader[ui.Size] (.Get().Width, .Get().Height) in 1.0: read it with Get in a binding to follow it
-	w, h := c.Size()
+	sz := c.Size().Get()
+	w, h := sz.Width, sz.Height
 	still := c.Preferences().ReduceMotion
 	if cp != nil {
 		v.ensure(s, ownKeyOf(b, int(w), int(h)), still)
@@ -409,10 +411,11 @@ func (s *shell) chooseBackground() {
 			}
 			return
 		}
-		s.update(func() { g.preparing = true })
+		s.update(func() { g.preparing = true; s.touch() })
 		name, _, err := s.svc.System.ChooseBackground(paths[0])
 		s.update(func() {
 			g.preparing = false
+			s.touch()
 			if err != nil {
 				s.tell(player.Notice{Message: locales.BackgroundFailed(filepath.Base(paths[0]), errorText(err)), Error: true})
 				return
@@ -428,6 +431,7 @@ func (s *shell) useBackground(name string) {
 	b := &s.set.Background
 	b.File, b.On, b.FocalX, b.FocalY = name, true, 0.5, 0.5
 	s.own.gone, s.own.chosen = "", name
+	s.touch()
 	s.save()
 	s.svc.System.KeepBackground(name)
 }
@@ -437,6 +441,7 @@ func (s *shell) removeBackground() {
 	s.set.Background.File = ""
 	s.own.drop()
 	s.own.gone, s.own.chosen = "", ""
+	s.touch()
 	s.save()
 	s.svc.System.KeepBackground("")
 }

@@ -99,10 +99,16 @@ func (p *Player) Prepare(ctx context.Context, track media.Track) (PlaybackSource
 		return p.a.prepareSourced(ctx, track)
 	}
 	if track.Source == media.SourceSpotify {
+		// A web session that can't stream plays Spotify's episodes no
+		// way, On Spotify Connect neither, whose Web API refuses its token
+		// (#1514): it says so at once, rather than try Connect and fall
+		// back to YouTube Music, which has no recording of them (#1516).
+		if track.IsEpisode() && p.a.webSessionCantStream() {
+			return PlaybackSource{}, errSpotifyEpisodeWebSession
+		}
 		mode := p.a.settings.Get().SpotifyPlays()
 		if mode == settings.SpotifyPlaybackHere && p.a.webSessionCantStream() {
-			// An episode plays from neither, and says so itself.
-			if !track.IsEpisode() && p.a.webSessionHidesSpotify(mode) {
+			if p.a.webSessionHidesSpotify(mode) {
 				p.a.tellWebSessionPlays()
 			}
 			return p.PrepareStream(ctx, track)

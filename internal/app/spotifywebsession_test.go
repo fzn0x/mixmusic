@@ -224,9 +224,12 @@ func TestWebSessionPlaysFromYouTube(t *testing.T) {
 
 // TestWebSessionEpisodesNeedClientID has a web session's Spotify episodes
 // play with no choice of Settings › Playback, On Spotify Connect too, whose
-// Web API refuses the session's token (#1514): the notice as one is played
-// says a sign-in with a Client ID plays them.
+// Web API refuses the session's token (#1514): the player doesn't try one,
+// and the notice as one is played says a sign-in with a Client ID plays
+// them.
 func TestWebSessionEpisodesNeedClientID(t *testing.T) {
+	episode := media.Track{ID: "sp:ep1", Source: media.SourceSpotify,
+		Episode: &media.Episode{Show: media.Ref{ID: "sp:sh1", Name: "Show"}}}
 	for _, mode := range []settings.SpotifyPlayback{settings.SpotifyPlaybackHere, settings.SpotifyPlaybackConnect, settings.SpotifyPlaybackMatch} {
 		t.Run(string(mode), func(t *testing.T) {
 			a, accts, _, _ := webSessionApp(t, true, mode)
@@ -235,6 +238,9 @@ func TestWebSessionEpisodesNeedClientID(t *testing.T) {
 			}
 			if (&Catalog{a: a}).SpotifyEpisodesPlay() {
 				t.Error("Spotify's episodes play, with a web session that can't stream")
+			}
+			if src, err := (&Player{a: a}).Prepare(context.Background(), episode); err != errSpotifyEpisodeWebSession {
+				t.Errorf("Prepare of an episode = (%+v, %v), want errSpotifyEpisodeWebSession", src, err)
 			}
 		})
 	}

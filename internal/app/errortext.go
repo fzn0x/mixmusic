@@ -205,9 +205,10 @@ func streamReasonText(reason string) (string, bool) {
 	case stream.ReasonGone:
 		return locales.ErrorStreamGone(), true
 	case stream.ReasonRefused:
-		if onPhone {
-			return locales.ErrorStreamRefusedPhone(), true
-		}
+		// With the newest yt-dlp, or none, as on phones, updating it can't
+		// help: YouTube refused it for a while (#1520).
+		return locales.ErrorStreamRefusedPhone(), true
+	case stream.ReasonRefusedOld:
 		return locales.ErrorStreamRefused(), true
 	case stream.ReasonStalled:
 		return locales.ErrorStreamStalled(), true

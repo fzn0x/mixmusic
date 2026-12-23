@@ -99,19 +99,21 @@ func TestErrorWordsKnowsServices(t *testing.T) {
 // TestStreamReasonTextOnPhones names no yt-dlp where YouTube refused the
 // audio or gave none: phones and tablets run no yt-dlp, so Settings ›
 // Playback has nothing to update there (#1243), while computers still
-// say it.
+// say it. A refusal names yt-dlp on a computer only while it is outdated:
+// with the newest, updating can't help (#1520).
 func TestStreamReasonTextOnPhones(t *testing.T) {
 	was := i18n.Locale()
 	i18n.SetLocaleFunc(func() string { return "en" })
 	t.Cleanup(func() { i18n.SetLocaleFunc(func() string { return was }) })
 	defer func(was bool) { onPhone = was }(onPhone)
-	for _, reason := range []string{stream.ReasonRefused, stream.ReasonNoFormat} {
+	for _, reason := range []string{stream.ReasonRefused, stream.ReasonRefusedOld, stream.ReasonNoFormat} {
 		onPhone = true
-		if got, ok := streamReasonText(reason); !ok || got == "" || strings.Contains(got, "yt-dlp") {
+		if got, ok := streamReasonText(reason); reason != stream.ReasonRefusedOld && (!ok || got == "" || strings.Contains(got, "yt-dlp")) {
 			t.Errorf("on a phone, the reason %q says %q", reason, got)
 		}
 		onPhone = false
-		if got, _ := streamReasonText(reason); !strings.Contains(got, "yt-dlp") {
+		got, ok := streamReasonText(reason)
+		if !ok || strings.Contains(got, "yt-dlp") != (reason != stream.ReasonRefused) {
 			t.Errorf("on a computer, the reason %q says %q", reason, got)
 		}
 	}

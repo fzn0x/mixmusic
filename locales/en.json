@@ -7467,11 +7467,11 @@
   },
   "errorStreamRefused": "YouTube refused to send its audio; updating yt-dlp in Settings › Playback often fixes it",
   "@errorStreamRefused": {
-    "description": "Why a track's audio failed, as a toast or inside a message that leads it."
+    "description": "Why a track's audio failed, as a toast or inside a message that leads it: YouTube refused to send it while the computer's yt-dlp is older than the latest, which updating may fix."
   },
   "errorStreamRefusedPhone": "YouTube refused to send its audio; try again in a while",
   "@errorStreamRefusedPhone": {
-    "description": "Why a track's audio failed on a phone or a tablet, as a toast or inside a message that leads it, as playerCouldntPlay: YouTube refused to send it. Unlike errorStreamRefused, it names no yt-dlp, which phones and tablets can't run."
+    "description": "Why a track's audio failed, as a toast or inside a message that leads it, as playerCouldntPlay: YouTube refused to send it, for a while. On a phone or a tablet, which run no yt-dlp, and on a computer whose yt-dlp is the newest, which updating can't help: unlike errorStreamRefused, it names no yt-dlp."
   },
   "errorStreamSignedIn": "YouTube plays this track only to signed-in viewers; Play audio as your account, in Settings › Playback, can play it",
   "@errorStreamSignedIn": {

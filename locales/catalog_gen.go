@@ -23503,13 +23503,17 @@ func (msgs Messages) ErrorStreamPrivate() string {
 // ErrorStreamRefused says "YouTube refused to send its audio; updating yt-dlp in Settings › Playback often fixes it"
 // in the language the app shows.
 //
-// Why a track's audio failed, as a toast or inside a message that leads it.
+// Why a track's audio failed, as a toast or inside a message that leads it:
+// YouTube refused to send it while the computer's yt-dlp is older than the
+// latest, which updating may fix.
 func ErrorStreamRefused() string { return In(i18n.Locale()).ErrorStreamRefused() }
 
 // ErrorStreamRefused says "YouTube refused to send its audio; updating yt-dlp in Settings › Playback often fixes it"
 // in the language of msgs.
 //
-// Why a track's audio failed, as a toast or inside a message that leads it.
+// Why a track's audio failed, as a toast or inside a message that leads it:
+// YouTube refused to send it while the computer's yt-dlp is older than the
+// latest, which updating may fix.
 func (msgs Messages) ErrorStreamRefused() string {
 	return Catalog.Format(msgs.locale, "errorStreamRefused", nil)
 }
@@ -23517,19 +23521,21 @@ func (msgs Messages) ErrorStreamRefused() string {
 // ErrorStreamRefusedPhone says "YouTube refused to send its audio; try again in a while"
 // in the language the app shows.
 //
-// Why a track's audio failed on a phone or a tablet, as a toast or inside a
-// message that leads it, as playerCouldntPlay: YouTube refused to send it.
-// Unlike errorStreamRefused, it names no yt-dlp, which phones and tablets
-// can't run.
+// Why a track's audio failed, as a toast or inside a message that leads it,
+// as playerCouldntPlay: YouTube refused to send it, for a while. On a phone
+// or a tablet, which run no yt-dlp, and on a computer whose yt-dlp is the
+// newest, which updating can't help: unlike errorStreamRefused, it names no
+// yt-dlp.
 func ErrorStreamRefusedPhone() string { return In(i18n.Locale()).ErrorStreamRefusedPhone() }
 
 // ErrorStreamRefusedPhone says "YouTube refused to send its audio; try again in a while"
 // in the language of msgs.
 //
-// Why a track's audio failed on a phone or a tablet, as a toast or inside a
-// message that leads it, as playerCouldntPlay: YouTube refused to send it.
-// Unlike errorStreamRefused, it names no yt-dlp, which phones and tablets
-// can't run.
+// Why a track's audio failed, as a toast or inside a message that leads it,
+// as playerCouldntPlay: YouTube refused to send it, for a while. On a phone
+// or a tablet, which run no yt-dlp, and on a computer whose yt-dlp is the
+// newest, which updating can't help: unlike errorStreamRefused, it names no
+// yt-dlp.
 func (msgs Messages) ErrorStreamRefusedPhone() string {
 	return Catalog.Format(msgs.locale, "errorStreamRefusedPhone", nil)
 }

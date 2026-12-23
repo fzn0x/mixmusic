@@ -49,6 +49,25 @@ func keyboard(in *ui.TextInputElement, kind fieldKind) *ui.TextInputElement {
 	return in
 }
 
+// keyboardArea is keyboard for a text area.
+func keyboardArea(in *ui.TextAreaElement, kind fieldKind) *ui.TextAreaElement {
+	switch kind {
+	case fieldFind:
+		in.ReturnKey(ui.ReturnSearch).Autocorrect(false)
+	case fieldCode:
+		in.Capitalize(ui.CapitalizeNone).Autocorrect(false)
+	case fieldLetters:
+		in.Capitalize(ui.CapitalizeCharacters).Autocorrect(false)
+	case fieldDigits:
+		in.Keyboard(ui.KeyboardNumber)
+	case fieldURL:
+		in.Keyboard(ui.KeyboardURL).Capitalize(ui.CapitalizeNone).Autocorrect(false)
+	case fieldName:
+		in.Capitalize(ui.CapitalizeSentences)
+	}
+	return in
+}
+
 // settingKeyboards are the keyboards of the settings' text fields
 // (settingInput), by their keys. The size of the cache, which takes its
 // unit, keeps the default one.

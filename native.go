@@ -8,6 +8,7 @@ import (
 	"context"
 	"fmt"
 	"net/url"
+	"reflect"
 	"runtime"
 	"slices"
 	"strings"
@@ -739,10 +740,16 @@ func (s *shell) refresh() {
 	// Before the first, base is the zero value, whose theme no settings
 	// read have.
 	old, first := s.set, s.base.Theme == ""
+	was := s.base
 	s.set = s.svc.Preferences.Get()
 	// A copy of its own, as the controls change s.set's maps and slices.
 	s.base = s.set.Clean()
 	s.prefs.Set(s.set.Clean())
+	// Settings changed elsewhere than by the window's controls, which
+	// saved what they changed (save): settings.json edited, another window.
+	if !first && !reflect.DeepEqual(was, s.base) {
+		s.outerPrefs.Set(s.outerPrefs.Peek() + 1)
+	}
 	s.colorFile = s.svc.Preferences.ColorFile()
 	s.file = s.svc.Preferences.File()
 	if !first {
@@ -765,7 +772,7 @@ func (s *shell) refresh() {
 	// choice in Settings › Accounts, which another window may have made.
 	if using := s.svc.Accounts.YouTubeInUse(); using != s.youtubeInUse {
 		if !first {
-			clear(s.loads)
+			s.forgetLoads()
 		}
 		s.youtubeInUse = using
 	}
@@ -1151,6 +1158,17 @@ func (s *shell) forget(key string) {
 		l.changed()
 	}
 	s.loadsChanged()
+}
+
+// forgetLoads drops every load the pages fetched, so that what follows them
+// asks again: after a sign-in or a change of the services shown, whose
+// answers are of the account or the services before. A load that is only
+// cleared from the map would leave the pages that read it as they were.
+func (s *shell) forgetLoads() {
+	for key := range s.loads {
+		s.forget(key)
+	}
+	clear(s.loads)
 }
 
 // refetch has fetch ask again for key, while the page goes on showing what

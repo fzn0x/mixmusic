@@ -27,8 +27,12 @@ type signals struct {
 	// (tokenAccent).
 	look   *ui.Signal[*look]
 	layout *ui.Signal[int]
-	// prefs is the settings, as refresh read them last.
-	prefs *ui.Signal[settings.Settings]
+	// prefs is the settings, as refresh read them last; outerPrefs counts
+	// the changes of them that the window's controls didn't make, which the
+	// settings page follows: a control's own change makes the rows again
+	// with touch, and a slider's doesn't, as it would let go of it.
+	prefs      *ui.Signal[settings.Settings]
+	outerPrefs *ui.Signal[int]
 	// play is what the player does, but its position, which pos follows
 	// apart, as it changes many times a second.
 	play *ui.Signal[player.State]
@@ -77,6 +81,7 @@ func (s *shell) newSignals() {
 	s.look = ui.NewSignal(&look{})
 	s.layout = ui.NewSignal(0)
 	s.prefs = ui.NewSignalFunc(settings.Settings{}, nil)
+	s.outerPrefs = ui.NewSignal(0)
 	s.play = ui.NewSignalFunc(player.State{}, nil)
 	s.pos = ui.NewSignal(time.Duration(0))
 	s.keptNow = ui.NewSignal[*downloads.Snapshot](nil)

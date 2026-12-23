@@ -51,7 +51,7 @@ func (s *shell) followSettings(old settings.Settings) {
 	if old.SpotifyOn != s.set.SpotifyOn || old.YouTubeMusicOn != s.set.YouTubeMusicOn {
 		// The pages are of the services shown before, as after a choice in
 		// Settings › Accounts.
-		clear(s.loads)
+		s.forgetLoads()
 	}
 	if old.YTDLPPath != s.set.YTDLPPath || old.JSRuntime != s.set.JSRuntime {
 		s.refetch("tools")

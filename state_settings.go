@@ -41,17 +41,6 @@ func (s *shell) saveSoon(key string) {
 	})
 }
 
-// forgetLoads drops every load the pages fetched, so that what follows them
-// asks again: after a sign-in or a change of the services shown, whose
-// answers are of the account or the services before. A load that is only
-// cleared from the map would leave the pages that read it as they were.
-func (s *shell) forgetLoads() {
-	for key := range s.loads {
-		s.forget(key)
-	}
-	clear(s.loads)
-}
-
 // textDraft is the draft of the text field of key, made empty the first
 // time: for a form's fields, which the settings keep nowhere (settingInput
 // is for a setting's). Its text is a signal that outlives the page made

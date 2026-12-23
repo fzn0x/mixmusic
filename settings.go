@@ -86,7 +86,7 @@ func (s *shell) settingsPage(r *ui.Route) {
 				s.settingsFileProblem()
 				s.island(func() {
 					q := r.Query("q")
-					s.prefs.Get()
+					s.outerPrefs.Get()
 					f := &s.find
 					f.begin(q, true)
 					defer f.end()
@@ -176,18 +176,21 @@ func (s *shell) toggle(field func(*settings.Settings) *bool, label string, chang
 		for _, fn := range changed {
 			fn()
 		}
+		s.touch()
 	})
 }
 
 // prefOf is a signal of the setting field gives, for a control that edits
-// it, as a select: what the control sets, it saves. Made as the settings
-// show, it is made again as they change.
+// it, as a select: what the control sets, it saves, and the rows are made
+// again for it. A slider saves with saveSoon instead, which makes nothing
+// again under the user's hand.
 func prefOf[T comparable](s *shell, field func(*settings.Settings) *T) *ui.Signal[T] {
 	v := ui.NewSignal(*field(&s.set))
 	ui.Watch(v.Get, func(now, _ T) {
 		if p := field(&s.set); *p != now {
 			*p = now
 			s.save()
+			s.touch()
 		}
 	})
 	return v

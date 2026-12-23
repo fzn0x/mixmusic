@@ -18,4 +18,6 @@ type stateCoreB struct {
 	// of a plugin, which is mounted while something does.
 	pluginDrafts map[string]*ui.Signal[string]
 	viewUses     map[*plugins.View]int
+	// installSig is how far the install of yt-dlp came (installNow).
+	installSig *ui.Signal[installState]
 }

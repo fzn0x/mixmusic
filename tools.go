@@ -32,53 +32,69 @@ func (s *shell) toolStatus() *loaded[tools.Status] {
 // latest release.
 func outdated(t tools.Tool) bool { return t.Found && !t.Managed && t.Latest != "" }
 
+// installState is how far the install of yt-dlp came: whether it runs, and
+// the bytes done of the total.
+type installState struct {
+	on          bool
+	done, total int64
+}
+
+// installNow is the state of the install of yt-dlp, which every button
+// that installs it follows.
+func (s *shell) installNow() *ui.Signal[installState] {
+	if s.installSig == nil {
+		s.installSig = ui.NewSignal(installState{})
+	}
+	return s.installSig
+}
+
 // installButton installs the latest yt-dlp, and shows how far it came.
 func (s *shell) installButton(key, label string) {
 	k := &s.lk
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if s.installing {
+	now := s.installNow()
+	ui.Show(func() bool { return now.Get().on }, func() {
 		ui.Row().Style(style.Gap(12)).Children(func() {
-			v := -1.0
-			if s.installTotal > 0 {
-				v = float64(s.installDone) / float64(s.installTotal)
-			}
-			ui.ProgressBar(v).Style(style.Width(200))
+			ui.ProgressBar(func() float64 {
+				if st := now.Get(); st.total > 0 {
+					return float64(st.done) / float64(st.total)
+				}
+				return -1
+			}).Style(style.Width(200))
 			ui.Text(k.sentence(locales.ToolsInstalling())).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 		})
-		return
-	}
-	// TODO(mygo 1.0): this handler changes s.installing, s.installDone, s.installTotal, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-	s.button(key, label, true).OnClick(func() {
-		s.installing, s.installDone, s.installTotal = true, 0, 0
-		go func() {
-			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
-			defer cancel()
-			st, err := installYTDLP(s, ctx, func(done, total int64) {
-				s.update(func() { s.installDone, s.installTotal = done, total })
-			})
-			s.update(func() {
-				s.installing = false
-				s.forget("tools")
-				if err != nil {
-					s.notes = append(s.notes, noticeOf(errors.New(locales.ToolsInstallFailed(errorText(err)))))
-					return
-				}
-				changed := false
-				if s.set.YTDLPPath != "" {
-					// The yt-dlp the user chose would go on running instead.
-					s.set.YTDLPPath = ""
-					changed = true
-				}
-				if s.set.Home.SkippedYTDLPMissing {
-					s.set.Home.SkippedYTDLPMissing = false
-					changed = true
-				}
-				if changed {
-					s.save()
-				}
-				s.notes = append(s.notes, notice(locales.ToolsReady(st.YTDLP.Version)))
-			})
-		}()
+	}, func() {
+		s.button(key, label, true).OnClick(func() {
+			now.Set(installState{on: true})
+			go func() {
+				ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+				defer cancel()
+				st, err := installYTDLP(s, ctx, func(done, total int64) {
+					s.update(func() { now.Set(installState{on: true, done: done, total: total}) })
+				})
+				s.update(func() {
+					now.Set(installState{})
+					s.forget("tools")
+					if err != nil {
+						s.tell(noticeOf(errors.New(locales.ToolsInstallFailed(errorText(err)))))
+						return
+					}
+					changed := false
+					if s.set.YTDLPPath != "" {
+						// The yt-dlp the user chose would go on running instead.
+						s.set.YTDLPPath = ""
+						changed = true
+					}
+					if s.set.Home.SkippedYTDLPMissing {
+						s.set.Home.SkippedYTDLPMissing = false
+						changed = true
+					}
+					if changed {
+						s.save()
+					}
+					s.tell(notice(locales.ToolsReady(st.YTDLP.Version)))
+				})
+			}()
+		})
 	})
 }
 
@@ -94,19 +110,20 @@ func (s *shell) toolProblems() {
 	}
 	y := st.value.YTDLP
 	if y.Found && s.set.Home.SkippedYTDLPMissing {
-		s.set.Home.SkippedYTDLPMissing = false
-		s.save()
+		// The view may not write what it follows as it is made.
+		ui.Current().Post(func() {
+			s.set.Home.SkippedYTDLPMissing = false
+			s.save()
+		})
 	}
 	panel := func(title, message string, actions func()) {
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		s.alert(title, message, actions).Margin(0, 0, 32)
+		s.alert(title, message, actions).Style(style.Margin(0, 0, 32))
 	}
 	switch {
 	case !y.Found && !s.set.Home.SkippedYTDLPMissing:
 		panel(locales.ToolsNeedTitle(), locales.ToolsNeedMessage(),
 			func() {
 				s.installButton("install-ytdlp", locales.ToolSettingsInstall())
-				// TODO(mygo 1.0): this handler changes s.set.Home.SkippedYTDLPMissing, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 				s.button("not-now-missing", locales.ToolsNotNow(), false).OnClick(func() {
 					s.set.Home.SkippedYTDLPMissing = true
 					s.save()
@@ -120,7 +137,6 @@ func (s *shell) toolProblems() {
 		panel(locales.ToolsOutdatedTitle(), locales.ToolsOutdatedMessage(y.Version, y.Latest, how),
 			func() {
 				s.installButton("use-ours", locales.ToolSettingsUseOurs())
-				// TODO(mygo 1.0): this handler changes s.set.SkippedYTDLP, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 				s.button("not-now", locales.ToolsNotNow(), false).OnClick(func() {
 					s.set.SkippedYTDLP = y.Latest
 					s.save()
@@ -167,20 +183,19 @@ func (s *shell) toolSettings() {
 		s.row(locales.ToolSettingsJSRuntime(), jsRuntimeHelp(js, flatpak), func() {
 			ids := []string{"", "deno", "node", "bun", "quickjs"}
 			labels := []string{locales.ToolSettingsFindOne(), "Deno", "Node.js", "Bun", "QuickJS"}
-			chosen := s.set.JSRuntime
+			current := s.set.JSRuntime
 			if i := slices.Index(ids, s.set.JSRuntime); i >= 0 {
-				chosen = labels[i]
+				current = labels[i]
 			}
-			// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if s.selectOf(&chosen, labels).Style(style.Width(160)).Label(locales.ToolSettingsJSRuntime()).Changed() {
-				if i := slices.Index(labels, chosen); i >= 0 {
+			chosen := ui.NewSignal(current)
+			s.selectOf(chosen, labels).Style(style.Width(160)).Label(locales.ToolSettingsJSRuntime()).OnChange(func() {
+				if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 					s.set.JSRuntime = ids[i]
 					s.save()
 					// The tools stay shown until the answer comes.
 					s.refetch("tools")
 				}
-			}
+			})
 		}, "Deno Node.js Bun QuickJS")
 		s.row(locales.ToolSettingsOwn(), ownYTDLPHelp(flatpak), func() {
 			in, _ := s.settingInput("ytdlp-path", s.set.YTDLPPath, func(path string) {
@@ -188,7 +203,7 @@ func (s *shell) toolSettings() {
 				s.save()
 				s.refetch("tools")
 			})
-			in.Placeholder(locales.ToolSettingsOwnPath()).Width(260).Label(locales.ToolSettingsOwn())
+			in.Placeholder(locales.ToolSettingsOwnPath()).Style(style.Width(260)).Label(locales.ToolSettingsOwn())
 		}, "path to yt-dlp")
 		// ffmpeg makes the videos of lyrics (#1378).
 		f := st.value.FFmpeg
@@ -199,16 +214,15 @@ func (s *shell) toolSettings() {
 		s.row("ffmpeg", ffDesc, func() {
 			g := &s.ffmpegGet
 			_, _, canGet := ffmpegDownload(s)
-			// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			switch {
 			case g.busy:
 				ui.Text(locales.ShareVideoDownloading(g.percent)).Style(style.FontSize(k.smallSize())).Role(ui.RoleStatus)
 			case !f.Found && canGet && s.set.FFmpegPath == "":
 				s.button("ffmpeg-download", locales.ShareVideoDownloadFFmpeg(), false).OnClick(func() {
 					s.getFFmpeg(nil)
+					s.touch()
 				})
 			}
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if g.failed != "" && !f.Found {
 				ui.Text(g.failed).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
 			}
@@ -219,7 +233,7 @@ func (s *shell) toolSettings() {
 				s.save()
 				s.refetch("tools")
 			})
-			in.Placeholder(locales.ToolSettingsOwnFFmpegPath()).Width(260).Label(locales.ToolSettingsOwnFFmpeg())
+			in.Placeholder(locales.ToolSettingsOwnFFmpegPath()).Style(style.Width(260)).Label(locales.ToolSettingsOwnFFmpeg())
 		}, "path to ffmpeg")
 		_ = k
 	})
@@ -280,30 +294,30 @@ func (s *shell) cacheSettings() {
 				s.button("show-cache", locales.DownloadSettingsShow(), false).Label(locales.CacheSettingsShowLabel()).Disabled(use.Tracks == 0).OnClick(func() {
 					s.showCached()
 				})
-				// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 				s.button("clear-cache", locales.CacheSettingsClear(), false).Label(locales.CacheSettingsClearTracks()).Disabled(use.Tracks == 0).OnClick(func() {
 					if err := s.svc.System.ClearCache(); err != nil {
-						s.notes = append(s.notes, noticeOf(err))
+						s.tell(noticeOf(err))
 					} else {
-						s.notes = append(s.notes, notice(locales.CacheSettingsCleared()))
+						s.tell(notice(locales.CacheSettingsCleared()))
 					}
 				})
 			})
 		}
 		covers := s.svc.System.ArtworkUsage()
 		s.row(locales.CacheSettingsCovers(), locales.CacheSettingsCoversLine(covers.Images, byteSize(covers.Bytes)), func() {
-			// TODO(mygo 1.0): this handler changes s.clearingCovers, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			s.button("clear-covers", locales.CacheSettingsClear(), false).Label(locales.CacheSettingsClearCovers()).Disabled(covers.Images == 0 || s.clearingCovers).OnClick(func() {
 				// Thousands of files may go: beside the main thread.
 				s.clearingCovers = true
+				s.touch()
 				go func() {
 					err := s.svc.System.ClearArtwork()
 					s.update(func() {
 						s.clearingCovers = false
+						s.touch()
 						if err != nil {
-							s.notes = append(s.notes, noticeOf(err))
+							s.tell(noticeOf(err))
 						} else {
-							s.notes = append(s.notes, notice(locales.CacheSettingsCoversCleared()))
+							s.tell(notice(locales.CacheSettingsCoversCleared()))
 						}
 					})
 				}()

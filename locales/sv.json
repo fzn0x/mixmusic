@@ -4756,7 +4756,7 @@
   "wavyProgressDescription": "Den spelade delen av spolningsfältet är en mjuk våg som rör sig medan musik spelas och ligger platt när musiken är pausad. Den står still medan ditt system ber om mindre rörelse.",
   "wavyProgressTitle": "Vågigt förloppsfält",
   "webViewMissing": "{feature, select, signIn {Inloggning på YouTube Music} spotifySignIn {Inloggning på Spotify} spotify {Att spela Spotify i MixMusic} videos {Att visa musikvideor} other {Det här}} kräver systemets webbvy, som den här datorn inte har",
-  "webViewMissingLinux": "{feature, select, signIn {Inloggning på YouTube Music} spotifySignIn {Inloggning på Spotify} spotify {Att spela Spotify i MixMusic} videos {Att visa musikvideor} other {Det här}} kräver WebKitGTK, som den här datorn inte har: installera libwebkit2gtk-4.1-0 på Debian och Ubuntu, webkit2gtk4.1 på Fedora",
+  "webViewMissingLinux": "{feature, select, signIn {Inloggning på YouTube Music} spotifySignIn {Inloggning på Spotify} spotify {Att spela Spotify i MixMusic} videos {Att visa musikvideor} other {Det här}} kräver WebKitGTK, som den här datorn inte har: installera libwebkitgtk-6.0-4 på Debian och Ubuntu, webkitgtk6.0 på Fedora",
   "webViewMissingWindows": "{feature, select, signIn {Inloggning på YouTube Music} spotifySignIn {Inloggning på Spotify} spotify {Att spela Spotify i MixMusic} videos {Att visa musikvideor} other {Det här}} kräver Microsofts WebView2 Runtime, som den här datorn inte har: hämta den från https://go.microsoft.com/fwlink/p/?LinkId=2124703",
   "welcomeChange": "Du kan ändra det när som helst under Inställningar › Konton.",
   "welcomeContinue": "Fortsätt",

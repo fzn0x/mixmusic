@@ -4755,7 +4755,7 @@
   "wavyProgressDescription": "ප්‍රගති තීරුවේ වාදනය වූ කොටස සංගීතය වාදනය වන අතරතුර චලනය වන මෘදු තරංගයක් වන අතර, විරාම කළ විට සමතලාව පවතී. ඔබේ පද්ධතිය අඩු චලනයක් ඉල්ලන අතරතුර එය නිශ්චලව පවතී.",
   "wavyProgressTitle": "තරංගාකාර ප්‍රගති තීරුව",
   "webViewMissing": "{feature, select, signIn {YouTube Music වෙත පුරනය වීමට} spotifySignIn {Spotify වෙත පුරනය වීමට} spotify {MixMusic තුළ Spotify වාදනය කිරීමට} videos {සංගීත වීඩියෝ පෙන්වීමට} other {මෙයට}} පද්ධතියේ webview අවශ්‍ය වේ, එය මෙම පරිගණකයේ නැත",
-  "webViewMissingLinux": "{feature, select, signIn {YouTube Music වෙත පුරනය වීමට} spotifySignIn {Spotify වෙත පුරනය වීමට} spotify {MixMusic තුළ Spotify වාදනය කිරීමට} videos {සංගීත වීඩියෝ පෙන්වීමට} other {මෙයට}} WebKitGTK අවශ්‍ය වේ, එය මෙම පරිගණකයේ නැත: Debian සහ Ubuntu හි libwebkit2gtk-4.1-0, Fedora හි webkit2gtk4.1 ස්ථාපනය කරන්න",
+  "webViewMissingLinux": "{feature, select, signIn {YouTube Music වෙත පුරනය වීමට} spotifySignIn {Spotify වෙත පුරනය වීමට} spotify {MixMusic තුළ Spotify වාදනය කිරීමට} videos {සංගීත වීඩියෝ පෙන්වීමට} other {මෙයට}} WebKitGTK අවශ්‍ය වේ, එය මෙම පරිගණකයේ නැත: Debian සහ Ubuntu හි libwebkitgtk-6.0-4, Fedora හි webkitgtk6.0 ස්ථාපනය කරන්න",
   "webViewMissingWindows": "{feature, select, signIn {YouTube Music වෙත පුරනය වීමට} spotifySignIn {Spotify වෙත පුරනය වීමට} spotify {MixMusic තුළ Spotify වාදනය කිරීමට} videos {සංගීත වීඩියෝ පෙන්වීමට} other {මෙයට}} Microsoft හි WebView2 Runtime අවශ්‍ය වේ, එය මෙම පරිගණකයේ නැත: එය https://go.microsoft.com/fwlink/p/?LinkId=2124703 වෙතින් ලබා ගන්න",
   "welcomeChange": "ඔබට මෙය ඕනෑම වේලාවක සැකසීම් › ගිණුම් හි වෙනස් කළ හැක.",
   "welcomeContinue": "ඉදිරියට",

@@ -21625,7 +21625,7 @@
       }
     }
   },
-  "webViewMissingLinux": "{feature, select, signIn {Signing in to YouTube Music} spotifySignIn {Signing in to Spotify} spotify {Playing Spotify in MixMusic} videos {Showing music videos} other {This}} needs WebKitGTK, which this computer doesn't have: install libwebkit2gtk-4.1-0 on Debian and Ubuntu, webkit2gtk4.1 on Fedora",
+  "webViewMissingLinux": "{feature, select, signIn {Signing in to YouTube Music} spotifySignIn {Signing in to Spotify} spotify {Playing Spotify in MixMusic} videos {Showing music videos} other {This}} needs WebKitGTK, which this computer doesn't have: install libwebkitgtk-6.0-4 on Debian and Ubuntu, webkitgtk6.0 on Fedora",
   "@webViewMissingLinux": {
     "description": "Why a feature can't work on Linux. {feature} picks the sentence's start by the feature: signIn, spotifySignIn, spotify or videos. Keep the packages' names as they are.",
     "placeholders": {

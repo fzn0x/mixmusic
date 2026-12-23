@@ -4756,7 +4756,7 @@
   "wavyProgressDescription": "탐색 막대의 재생된 부분이 음악이 재생되는 동안 움직이는 부드러운 물결이 되고, 일시정지하면 평평해집니다. 시스템이 모션 줄이기를 요청하면 움직이지 않습니다.",
   "wavyProgressTitle": "물결 진행 막대",
   "webViewMissing": "{feature, select, signIn {YouTube Music 로그인} spotifySignIn {Spotify 로그인} spotify {MixMusic에서 Spotify 재생} videos {뮤직비디오 표시} other {이 기능}}에는 시스템 웹뷰가 필요하지만 이 컴퓨터에는 없습니다",
-  "webViewMissingLinux": "{feature, select, signIn {YouTube Music 로그인} spotifySignIn {Spotify 로그인} spotify {MixMusic에서 Spotify 재생} videos {뮤직비디오 표시} other {이 기능}}에는 WebKitGTK가 필요하지만 이 컴퓨터에는 없습니다. Debian과 Ubuntu에서는 libwebkit2gtk-4.1-0, Fedora에서는 webkit2gtk4.1을 설치하세요",
+  "webViewMissingLinux": "{feature, select, signIn {YouTube Music 로그인} spotifySignIn {Spotify 로그인} spotify {MixMusic에서 Spotify 재생} videos {뮤직비디오 표시} other {이 기능}}에는 WebKitGTK가 필요하지만 이 컴퓨터에는 없습니다. Debian과 Ubuntu에서는 libwebkitgtk-6.0-4, Fedora에서는 webkitgtk6.0을 설치하세요",
   "webViewMissingWindows": "{feature, select, signIn {YouTube Music 로그인} spotifySignIn {Spotify 로그인} spotify {MixMusic에서 Spotify 재생} videos {뮤직비디오 표시} other {이 기능}}에는 Microsoft WebView2 런타임이 필요하지만 이 컴퓨터에는 없습니다. https://go.microsoft.com/fwlink/p/?LinkId=2124703 에서 받으세요",
   "welcomeChange": "설정 › 계정에서 언제든지 변경할 수 있습니다.",
   "welcomeContinue": "계속",

@@ -4756,7 +4756,7 @@
   "wavyProgressDescription": "Partea redată a barei de derulare este o undă ușoară care se mișcă cât timp se redă muzica și stă dreaptă cât timp este în pauză. Rămâne nemișcată cât timp sistemul tău cere mai puține animații.",
   "wavyProgressTitle": "Bară de progres ondulată",
   "webViewMissing": "{feature, select, signIn {Conectarea la YouTube Music} spotifySignIn {Conectarea la Spotify} spotify {Redarea Spotify în MixMusic} videos {Afișarea videoclipurilor muzicale} other {Aceasta}} are nevoie de webview-ul sistemului, pe care acest computer nu îl are",
-  "webViewMissingLinux": "{feature, select, signIn {Conectarea la YouTube Music} spotifySignIn {Conectarea la Spotify} spotify {Redarea Spotify în MixMusic} videos {Afișarea videoclipurilor muzicale} other {Aceasta}} are nevoie de WebKitGTK, pe care acest computer nu îl are: instalează libwebkit2gtk-4.1-0 pe Debian și Ubuntu, webkit2gtk4.1 pe Fedora",
+  "webViewMissingLinux": "{feature, select, signIn {Conectarea la YouTube Music} spotifySignIn {Conectarea la Spotify} spotify {Redarea Spotify în MixMusic} videos {Afișarea videoclipurilor muzicale} other {Aceasta}} are nevoie de WebKitGTK, pe care acest computer nu îl are: instalează libwebkitgtk-6.0-4 pe Debian și Ubuntu, webkitgtk6.0 pe Fedora",
   "webViewMissingWindows": "{feature, select, signIn {Conectarea la YouTube Music} spotifySignIn {Conectarea la Spotify} spotify {Redarea Spotify în MixMusic} videos {Afișarea videoclipurilor muzicale} other {Aceasta}} are nevoie de Microsoft WebView2 Runtime, pe care acest computer nu îl are: descarcă-l de la https://go.microsoft.com/fwlink/p/?LinkId=2124703",
   "welcomeChange": "Poți schimba aceasta oricând în Setări › Conturi.",
   "welcomeContinue": "Continuă",

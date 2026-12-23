@@ -4756,7 +4756,7 @@
   "wavyProgressDescription": "ส่วนที่เล่นแล้วของแถบเลื่อนตำแหน่งเป็นคลื่นเบา ๆ ที่เคลื่อนไหวขณะเล่นเพลงและนิ่งเมื่อหยุดชั่วคราว จะอยู่นิ่งเมื่อระบบของคุณขอให้ลดการเคลื่อนไหว",
   "wavyProgressTitle": "แถบความคืบหน้าแบบคลื่น",
   "webViewMissing": "{feature, select, signIn {การเข้าสู่ระบบ YouTube Music} spotifySignIn {การเข้าสู่ระบบ Spotify} spotify {การเล่น Spotify ใน MixMusic} videos {การแสดงมิวสิกวิดีโอ} other {ฟีเจอร์นี้}} ต้องใช้เว็บวิวของระบบ ซึ่งคอมพิวเตอร์เครื่องนี้ไม่มี",
-  "webViewMissingLinux": "{feature, select, signIn {การเข้าสู่ระบบ YouTube Music} spotifySignIn {การเข้าสู่ระบบ Spotify} spotify {การเล่น Spotify ใน MixMusic} videos {การแสดงมิวสิกวิดีโอ} other {ฟีเจอร์นี้}} ต้องใช้ WebKitGTK ซึ่งคอมพิวเตอร์เครื่องนี้ไม่มี: ติดตั้ง libwebkit2gtk-4.1-0 บน Debian และ Ubuntu หรือ webkit2gtk4.1 บน Fedora",
+  "webViewMissingLinux": "{feature, select, signIn {การเข้าสู่ระบบ YouTube Music} spotifySignIn {การเข้าสู่ระบบ Spotify} spotify {การเล่น Spotify ใน MixMusic} videos {การแสดงมิวสิกวิดีโอ} other {ฟีเจอร์นี้}} ต้องใช้ WebKitGTK ซึ่งคอมพิวเตอร์เครื่องนี้ไม่มี: ติดตั้ง libwebkitgtk-6.0-4 บน Debian และ Ubuntu หรือ webkitgtk6.0 บน Fedora",
   "webViewMissingWindows": "{feature, select, signIn {การเข้าสู่ระบบ YouTube Music} spotifySignIn {การเข้าสู่ระบบ Spotify} spotify {การเล่น Spotify ใน MixMusic} videos {การแสดงมิวสิกวิดีโอ} other {ฟีเจอร์นี้}} ต้องใช้ WebView2 Runtime ของ Microsoft ซึ่งคอมพิวเตอร์เครื่องนี้ไม่มี: ดาวน์โหลดได้จาก https://go.microsoft.com/fwlink/p/?LinkId=2124703",
   "welcomeChange": "คุณเปลี่ยนได้ทุกเมื่อในการตั้งค่า › บัญชี",
   "welcomeContinue": "ดำเนินการต่อ",

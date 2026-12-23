@@ -122,7 +122,7 @@ func webViewMissing(what, goos string) error {
 		return worded(what+" needs Microsoft's WebView2 Runtime, which this computer doesn't have: get it from https://go.microsoft.com/fwlink/p/?LinkId=2124703",
 			locales.WebViewMissingWindows(feature), nil)
 	case "linux":
-		return worded(what+" needs WebKitGTK, which this computer doesn't have: install libwebkit2gtk-4.1-0 on Debian and Ubuntu, webkit2gtk4.1 on Fedora",
+		return worded(what+" needs WebKitGTK, which this computer doesn't have: install libwebkitgtk-6.0-4 on Debian and Ubuntu, webkitgtk6.0 on Fedora",
 			locales.WebViewMissingLinux(feature), nil)
 	}
 	return worded(what+" needs the system's webview, which this computer doesn't have", locales.WebViewMissing(feature), nil)

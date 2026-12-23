@@ -4756,7 +4756,7 @@
   "wavyProgressDescription": "Odsvirani dio trake za premotavanje je blagi val koji se kreće dok glazba svira i leži ravno dok je pauzirana. Miruje dok vaš sustav traži manje kretanja.",
   "wavyProgressTitle": "Valovita traka napretka",
   "webViewMissing": "{feature, select, signIn {Prijava u YouTube Music treba} spotifySignIn {Prijava u Spotify treba} spotify {Reprodukcija Spotifyja u MixMusicu treba} videos {Prikaz glazbenih videozapisa treba} other {Ovo treba}} webview sustava, koji ovo računalo nema",
-  "webViewMissingLinux": "{feature, select, signIn {Prijava u YouTube Music treba} spotifySignIn {Prijava u Spotify treba} spotify {Reprodukcija Spotifyja u MixMusicu treba} videos {Prikaz glazbenih videozapisa treba} other {Ovo treba}} WebKitGTK, koji ovo računalo nema: instalirajte libwebkit2gtk-4.1-0 na Debianu i Ubuntuu, webkit2gtk4.1 na Fedori",
+  "webViewMissingLinux": "{feature, select, signIn {Prijava u YouTube Music treba} spotifySignIn {Prijava u Spotify treba} spotify {Reprodukcija Spotifyja u MixMusicu treba} videos {Prikaz glazbenih videozapisa treba} other {Ovo treba}} WebKitGTK, koji ovo računalo nema: instalirajte libwebkitgtk-6.0-4 na Debianu i Ubuntuu, webkitgtk6.0 na Fedori",
   "webViewMissingWindows": "{feature, select, signIn {Prijava u YouTube Music treba} spotifySignIn {Prijava u Spotify treba} spotify {Reprodukcija Spotifyja u MixMusicu treba} videos {Prikaz glazbenih videozapisa treba} other {Ovo treba}} Microsoftov WebView2 Runtime, koji ovo računalo nema: preuzmite ga s https://go.microsoft.com/fwlink/p/?LinkId=2124703",
   "welcomeChange": "To možete promijeniti bilo kada u Postavke › Računi.",
   "welcomeContinue": "Nastavi",

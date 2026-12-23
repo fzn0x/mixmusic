@@ -4756,7 +4756,7 @@
   "wavyProgressDescription": "進度列已播放的部分是一道平緩的波浪，音樂播放時會移動，暫停時則保持平直。當系統要求減少動態效果時，它會保持靜止。",
   "wavyProgressTitle": "波浪形進度列",
   "webViewMissing": "{feature, select, signIn {登入 YouTube Music} spotifySignIn {登入 Spotify} spotify {在 MixMusic 中播放 Spotify} videos {顯示音樂影片} other {這項功能}}需要系統的網頁檢視元件，但這部電腦沒有",
-  "webViewMissingLinux": "{feature, select, signIn {登入 YouTube Music} spotifySignIn {登入 Spotify} spotify {在 MixMusic 中播放 Spotify} videos {顯示音樂影片} other {這項功能}}需要 WebKitGTK，但這部電腦沒有：在 Debian 和 Ubuntu 上請安裝 libwebkit2gtk-4.1-0，在 Fedora 上請安裝 webkit2gtk4.1",
+  "webViewMissingLinux": "{feature, select, signIn {登入 YouTube Music} spotifySignIn {登入 Spotify} spotify {在 MixMusic 中播放 Spotify} videos {顯示音樂影片} other {這項功能}}需要 WebKitGTK，但這部電腦沒有：在 Debian 和 Ubuntu 上請安裝 libwebkitgtk-6.0-4，在 Fedora 上請安裝 webkitgtk6.0",
   "webViewMissingWindows": "{feature, select, signIn {登入 YouTube Music} spotifySignIn {登入 Spotify} spotify {在 MixMusic 中播放 Spotify} videos {顯示音樂影片} other {這項功能}}需要 Microsoft 的 WebView2 Runtime，但這部電腦沒有：請從 https://go.microsoft.com/fwlink/p/?LinkId=2124703 取得",
   "welcomeChange": "你可以隨時在「設定 › 帳號」中變更。",
   "welcomeContinue": "繼續",

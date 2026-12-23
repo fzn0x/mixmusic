@@ -4756,7 +4756,7 @@
   "wavyProgressDescription": "La part reproduïda de la barra de progrés és una ona suau que es mou mentre sona la música i es queda plana quan està en pausa. Es queda quieta mentre el sistema demana menys moviment.",
   "wavyProgressTitle": "Barra de progrés ondulada",
   "webViewMissing": "{feature, select, signIn {Per iniciar la sessió a YouTube Music} spotifySignIn {Per iniciar la sessió a Spotify} spotify {Per reproduir Spotify a MixMusic} videos {Per mostrar vídeos musicals} other {Per a això}} cal la vista web del sistema, que aquest ordinador no té",
-  "webViewMissingLinux": "{feature, select, signIn {Per iniciar la sessió a YouTube Music} spotifySignIn {Per iniciar la sessió a Spotify} spotify {Per reproduir Spotify a MixMusic} videos {Per mostrar vídeos musicals} other {Per a això}} cal WebKitGTK, que aquest ordinador no té: instal·la libwebkit2gtk-4.1-0 a Debian i Ubuntu, o webkit2gtk4.1 a Fedora",
+  "webViewMissingLinux": "{feature, select, signIn {Per iniciar la sessió a YouTube Music} spotifySignIn {Per iniciar la sessió a Spotify} spotify {Per reproduir Spotify a MixMusic} videos {Per mostrar vídeos musicals} other {Per a això}} cal WebKitGTK, que aquest ordinador no té: instal·la libwebkitgtk-6.0-4 a Debian i Ubuntu, o webkitgtk6.0 a Fedora",
   "webViewMissingWindows": "{feature, select, signIn {Per iniciar la sessió a YouTube Music} spotifySignIn {Per iniciar la sessió a Spotify} spotify {Per reproduir Spotify a MixMusic} videos {Per mostrar vídeos musicals} other {Per a això}} cal el WebView2 Runtime de Microsoft, que aquest ordinador no té: baixa’l de https://go.microsoft.com/fwlink/p/?LinkId=2124703",
   "welcomeChange": "Ho pots canviar en qualsevol moment a Configuració › Comptes.",
   "welcomeContinue": "Continua",

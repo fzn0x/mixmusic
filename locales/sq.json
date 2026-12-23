@@ -4756,7 +4756,7 @@
   "wavyProgressDescription": "Pjesa e luajtur e shiritit të progresit është një valë e butë që lëviz ndërsa luhet muzika dhe qëndron e shtrirë kur është në pushim. Qëndron e palëvizur kur sistemi juaj kërkon më pak lëvizje.",
   "wavyProgressTitle": "Shirit progresi valëzues",
   "webViewMissing": "{feature, select, signIn {Hyrja në YouTube Music} spotifySignIn {Hyrja në Spotify} spotify {Luajtja e Spotify në MixMusic} videos {Shfaqja e klipeve muzikore} other {Kjo}} kërkon webview-n e sistemit, të cilin ky kompjuter nuk e ka",
-  "webViewMissingLinux": "{feature, select, signIn {Hyrja në YouTube Music} spotifySignIn {Hyrja në Spotify} spotify {Luajtja e Spotify në MixMusic} videos {Shfaqja e klipeve muzikore} other {Kjo}} kërkon WebKitGTK, të cilin ky kompjuter nuk e ka: instaloni libwebkit2gtk-4.1-0 në Debian dhe Ubuntu, webkit2gtk4.1 në Fedora",
+  "webViewMissingLinux": "{feature, select, signIn {Hyrja në YouTube Music} spotifySignIn {Hyrja në Spotify} spotify {Luajtja e Spotify në MixMusic} videos {Shfaqja e klipeve muzikore} other {Kjo}} kërkon WebKitGTK, të cilin ky kompjuter nuk e ka: instaloni libwebkitgtk-6.0-4 në Debian dhe Ubuntu, webkitgtk6.0 në Fedora",
   "webViewMissingWindows": "{feature, select, signIn {Hyrja në YouTube Music} spotifySignIn {Hyrja në Spotify} spotify {Luajtja e Spotify në MixMusic} videos {Shfaqja e klipeve muzikore} other {Kjo}} kërkon Microsoft WebView2 Runtime, të cilin ky kompjuter nuk e ka: merreni nga https://go.microsoft.com/fwlink/p/?LinkId=2124703",
   "welcomeChange": "Mund ta ndryshoni këtë në çdo kohë te Cilësimet › Llogaritë.",
   "welcomeContinue": "Vazhdo",

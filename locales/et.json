@@ -4756,7 +4756,7 @@
   "wavyProgressDescription": "Kerimisriba mängitud osa on õrn laine, mis liigub muusika mängimise ajal ja on peatatuna sirge. See püsib paigal, kui sinu süsteem küsib vähem liikumist.",
   "wavyProgressTitle": "Lainetav edenemisriba",
   "webViewMissing": "{feature, select, signIn {YouTube Music-isse sisselogimine} spotifySignIn {Spotifysse sisselogimine} spotify {Spotify mängimine MixMusicus} videos {Muusikavideote näitamine} other {See}} vajab süsteemi veebivaadet, mida selles arvutis pole",
-  "webViewMissingLinux": "{feature, select, signIn {YouTube Music-isse sisselogimine} spotifySignIn {Spotifysse sisselogimine} spotify {Spotify mängimine MixMusicus} videos {Muusikavideote näitamine} other {See}} vajab WebKitGTK-d, mida selles arvutis pole: paigalda Debianis ja Ubuntus libwebkit2gtk-4.1-0, Fedoras webkit2gtk4.1",
+  "webViewMissingLinux": "{feature, select, signIn {YouTube Music-isse sisselogimine} spotifySignIn {Spotifysse sisselogimine} spotify {Spotify mängimine MixMusicus} videos {Muusikavideote näitamine} other {See}} vajab WebKitGTK-d, mida selles arvutis pole: paigalda Debianis ja Ubuntus libwebkitgtk-6.0-4, Fedoras webkitgtk6.0",
   "webViewMissingWindows": "{feature, select, signIn {YouTube Music-isse sisselogimine} spotifySignIn {Spotifysse sisselogimine} spotify {Spotify mängimine MixMusicus} videos {Muusikavideote näitamine} other {See}} vajab Microsofti WebView2 Runtime'i, mida selles arvutis pole: hangi see aadressilt https://go.microsoft.com/fwlink/p/?LinkId=2124703",
   "welcomeChange": "Saad seda igal ajal muuta jaotises Seaded › Kontod.",
   "welcomeContinue": "Jätka",

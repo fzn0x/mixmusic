@@ -4755,7 +4755,7 @@
   "wavyProgressDescription": "İrəli-geri çəkmə zolağının oxunmuş hissəsi musiqi oxunarkən hərəkət edən, fasilədə isə düz qalan yumşaq dalğadır. Sisteminiz daha az hərəkət istədikdə qımıldamır.",
   "wavyProgressTitle": "Dalğalı irəliləyiş zolağı",
   "webViewMissing": "{feature, select, signIn {YouTube Music'ə daxil olmaq} spotifySignIn {Spotify'a daxil olmaq} spotify {Spotify'ı MixMusic'də oxutmaq} videos {Musiqi videolarını göstərmək} other {Bu}} üçün sistemin webview-u lazımdır, bu kompüterdə isə o yoxdur",
-  "webViewMissingLinux": "{feature, select, signIn {YouTube Music'ə daxil olmaq} spotifySignIn {Spotify'a daxil olmaq} spotify {Spotify'ı MixMusic'də oxutmaq} videos {Musiqi videolarını göstərmək} other {Bu}} üçün WebKitGTK lazımdır, bu kompüterdə isə o yoxdur: Debian və Ubuntu'da libwebkit2gtk-4.1-0, Fedora'da webkit2gtk4.1 quraşdırın",
+  "webViewMissingLinux": "{feature, select, signIn {YouTube Music'ə daxil olmaq} spotifySignIn {Spotify'a daxil olmaq} spotify {Spotify'ı MixMusic'də oxutmaq} videos {Musiqi videolarını göstərmək} other {Bu}} üçün WebKitGTK lazımdır, bu kompüterdə isə o yoxdur: Debian və Ubuntu'da libwebkitgtk-6.0-4, Fedora'da webkitgtk6.0 quraşdırın",
   "webViewMissingWindows": "{feature, select, signIn {YouTube Music'ə daxil olmaq} spotifySignIn {Spotify'a daxil olmaq} spotify {Spotify'ı MixMusic'də oxutmaq} videos {Musiqi videolarını göstərmək} other {Bu}} üçün Microsoft'un WebView2 Runtime komponenti lazımdır, bu kompüterdə isə o yoxdur: onu bu ünvandan əldə edin: https://go.microsoft.com/fwlink/p/?LinkId=2124703",
   "welcomeChange": "Bunu istənilən vaxt Ayarlar › Hesablar bölməsində dəyişə bilərsiniz.",
   "welcomeContinue": "Davam et",

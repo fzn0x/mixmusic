@@ -4756,7 +4756,7 @@
   "wavyProgressDescription": "Het afgespeelde deel van de voortgangsbalk is een zachte golf die beweegt terwijl er muziek speelt en vlak ligt als het gepauzeerd is. Hij blijft stil als je systeem om minder beweging vraagt.",
   "wavyProgressTitle": "Golvende voortgangsbalk",
   "webViewMissing": "{feature, select, signIn {Inloggen bij YouTube Music} spotifySignIn {Inloggen bij Spotify} spotify {Spotify afspelen in MixMusic} videos {Muziekvideo's tonen} other {Dit}} heeft de webview van het systeem nodig, die deze computer niet heeft",
-  "webViewMissingLinux": "{feature, select, signIn {Inloggen bij YouTube Music} spotifySignIn {Inloggen bij Spotify} spotify {Spotify afspelen in MixMusic} videos {Muziekvideo's tonen} other {Dit}} heeft WebKitGTK nodig, dat deze computer niet heeft: installeer libwebkit2gtk-4.1-0 op Debian en Ubuntu, webkit2gtk4.1 op Fedora",
+  "webViewMissingLinux": "{feature, select, signIn {Inloggen bij YouTube Music} spotifySignIn {Inloggen bij Spotify} spotify {Spotify afspelen in MixMusic} videos {Muziekvideo's tonen} other {Dit}} heeft WebKitGTK nodig, dat deze computer niet heeft: installeer libwebkitgtk-6.0-4 op Debian en Ubuntu, webkitgtk6.0 op Fedora",
   "webViewMissingWindows": "{feature, select, signIn {Inloggen bij YouTube Music} spotifySignIn {Inloggen bij Spotify} spotify {Spotify afspelen in MixMusic} videos {Muziekvideo's tonen} other {Dit}} heeft de WebView2 Runtime van Microsoft nodig, die deze computer niet heeft: download die via https://go.microsoft.com/fwlink/p/?LinkId=2124703",
   "welcomeChange": "Je kunt dit altijd wijzigen in Instellingen › Accounts.",
   "welcomeContinue": "Doorgaan",

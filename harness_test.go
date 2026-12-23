@@ -48,6 +48,9 @@ func newTester(t testing.TB, s *shell, view func(), w, h float32) *ui.Tester {
 			delete(playGiven, s)
 		}
 		tt.Close()
+		// The language of a Tester (SetLocale) stays until the next one: a
+		// test after it would take it for the app's own.
+		ui.NewTesterWith(func() {}, 1, 1, ui.TesterOptions{}).Close()
 		for _, found := range []struct {
 			what string
 			at   []string

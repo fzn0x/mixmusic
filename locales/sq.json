@@ -2403,6 +2403,8 @@
   "lyricsLookAlignDesc": "Ku rreshtohen rreshtat e tekstit, këtu dhe te teksti në ekran të plotë. Një rresht në një shkrim që shkruhet nga e djathta në të majtë, si arabishtja, merr anën tjetër.",
   "lyricsLookAlignEnd": "Fundi",
   "lyricsLookAlignStart": "Fillimi",
+  "lyricsLookCover": "Teksti nën kopertinë",
+  "lyricsLookCoverDesc": "Në panelin “Po luhet tani”, vargu që këndohet dhe tjetri shfaqen mes kopertinës dhe titullit. Prekini për të hapur tekstin.",
   "lyricsLookDuets": "Shfaq veçmas këngëtarët e dueteve",
   "lyricsLookDuetsDesc": "Në tekstet që tregojnë kush këndon çdo rresht, rreshtat e këngëtarit të parë shkojnë në anën e fillimit, ata të të dytit në anën e fundit dhe ata të një grupi në mes, çfarëdo që thotë Rreshtimi. Zërat e sfondit shfaqen në një rresht më të vogël nën rreshtin e tyre.",
   "lyricsLookOthers": "Rreshtat e tjerë",

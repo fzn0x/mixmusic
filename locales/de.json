@@ -2403,6 +2403,8 @@
   "lyricsLookAlignDesc": "Wo die Zeilen des Songtextes ausgerichtet sind, hier und im Vollbild-Songtext. Eine Zeile in einer Schrift, die von rechts nach links geschrieben wird, wie Arabisch, steht auf der anderen Seite.",
   "lyricsLookAlignEnd": "Ende",
   "lyricsLookAlignStart": "Anfang",
+  "lyricsLookCover": "Songtext unter dem Cover",
+  "lyricsLookCoverDesc": "Im Panel der aktuellen Wiedergabe erscheinen die gesungene Zeile und die nächste zwischen Cover und Titel. Ein Tippen darauf öffnet den Songtext.",
   "lyricsLookDuets": "Duett-Sänger getrennt anzeigen",
   "lyricsLookDuetsDesc": "In Songtexten, die angeben, wer welche Zeile singt, stehen die Zeilen des ersten Sängers auf der Anfangsseite, die des zweiten auf der Endseite und die einer Gruppe in der Mitte, unabhängig von der Ausrichtung. Hintergrundgesang erscheint in einer kleineren Reihe unter seiner Zeile.",
   "lyricsLookOthers": "Andere Zeilen",

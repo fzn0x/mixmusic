@@ -35,6 +35,12 @@ func (s *shell) lyricsLookRows() {
 			s.saveSoon("lyrics-text-size")
 		})
 	}, "font", "text size", "bigger", "larger", "smaller")
+	// A TV has the computer's layout, with no sheet.
+	if onPhone && !television() {
+		s.row(locales.LyricsLookCover(), locales.LyricsLookCoverDesc(), func() {
+			s.toggle(func(st *settings.Settings) *bool { return &st.CoverLyrics }, locales.LyricsLookCover()).Key("lyrics-cover")
+		}, "now playing", "preview", "artwork", "cover")
+	}
 	s.row(locales.LyricsLookAlign(), locales.LyricsLookAlignDesc(), func() {
 		side := ui.NewSignal(max(slices.Index(settings.LyricAligns, s.set.LyricsAlign), 0))
 		s.segmented("lyrics-align", locales.LyricsLookAlign(), side, func() {

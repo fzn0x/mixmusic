@@ -2403,6 +2403,8 @@
   "lyricsLookAlignDesc": "Nơi các dòng lời bài hát được căn theo, ở đây và trong lời bài hát toàn màn hình. Dòng viết bằng chữ từ phải sang trái, như tiếng Ả Rập, căn về phía bên kia.",
   "lyricsLookAlignEnd": "Phải",
   "lyricsLookAlignStart": "Trái",
+  "lyricsLookCover": "Lời bài hát dưới ảnh bìa",
+  "lyricsLookCoverDesc": "Trong bảng đang phát, câu đang hát và câu tiếp theo hiện giữa ảnh bìa và tên bài. Chạm vào để mở lời bài hát.",
   "lyricsLookDuets": "Hiện riêng từng ca sĩ song ca",
   "lyricsLookDuetsDesc": "Trong lời bài hát có ghi ai hát mỗi dòng, các dòng của ca sĩ thứ nhất nằm bên trái, của ca sĩ thứ hai nằm bên phải, và của nhóm nằm ở giữa, bất kể Căn lề được đặt thế nào. Giọng hát nền hiện trong một hàng nhỏ hơn bên dưới dòng của nó.",
   "lyricsLookOthers": "Các dòng khác",

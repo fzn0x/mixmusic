@@ -39902,6 +39902,46 @@ func (msgs Messages) LyricsLookAlignStart() string {
 	return Catalog.Format(msgs.locale, "lyricsLookAlignStart", nil)
 }
 
+// LyricsLookCover says "Lyrics under the cover"
+// in the language the app shows.
+//
+// The title of a row of Settings › Playback › Lyrics, and the label of
+// its switch, on at first, on a phone or a tablet: whether the now playing
+// sheet shows the line sung and the next one between the cover and the
+// title.
+func LyricsLookCover() string {
+	return Catalog.Say("lyricsLookCover", nil)
+}
+
+// LyricsLookCover says "Lyrics under the cover"
+// in the language of msgs.
+//
+// The title of a row of Settings › Playback › Lyrics, and the label of
+// its switch, on at first, on a phone or a tablet: whether the now playing
+// sheet shows the line sung and the next one between the cover and the
+// title.
+func (msgs Messages) LyricsLookCover() string {
+	return Catalog.Format(msgs.locale, "lyricsLookCover", nil)
+}
+
+// LyricsLookCoverDesc says "In the now playing sheet, the line sung and the next one show between the cover and the title. A tap on them opens th…"
+// in the language the app shows.
+//
+// Under lyricsLookCover, in Settings › Playback › Lyrics, on a phone or
+// a tablet.
+func LyricsLookCoverDesc() string {
+	return Catalog.Say("lyricsLookCoverDesc", nil)
+}
+
+// LyricsLookCoverDesc says "In the now playing sheet, the line sung and the next one show between the cover and the title. A tap on them opens th…"
+// in the language of msgs.
+//
+// Under lyricsLookCover, in Settings › Playback › Lyrics, on a phone or
+// a tablet.
+func (msgs Messages) LyricsLookCoverDesc() string {
+	return Catalog.Format(msgs.locale, "lyricsLookCoverDesc", nil)
+}
+
 // LyricsLookDuets says "Show duet singers apart"
 // in the language the app shows.
 //

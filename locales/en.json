@@ -11392,6 +11392,14 @@
   "@lyricsLookAlignStart": {
     "description": "A choice of lyricsLookAlign, a short button: the lines line up on the side the text reads from, the left in English."
   },
+  "lyricsLookCover": "Lyrics under the cover",
+  "@lyricsLookCover": {
+    "description": "The title of a row of Settings › Playback › Lyrics, and the label of its switch, on at first, on a phone or a tablet: whether the now playing sheet shows the line sung and the next one between the cover and the title."
+  },
+  "lyricsLookCoverDesc": "In the now playing sheet, the line sung and the next one show between the cover and the title. A tap on them opens the lyrics.",
+  "@lyricsLookCoverDesc": {
+    "description": "Under lyricsLookCover, in Settings › Playback › Lyrics, on a phone or a tablet."
+  },
   "lyricsLookDuets": "Show duet singers apart",
   "@lyricsLookDuets": {
     "description": "The title of a row of Settings › Playback › Lyrics, and the label of its switch, on at first."

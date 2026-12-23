@@ -2403,6 +2403,8 @@
   "lyricsLookAlignDesc": "On s’alineen les línies de la lletra, aquí i a la lletra a pantalla completa. Una línia en una escriptura de dreta a esquerra, com l’àrab, va a l’altre costat.",
   "lyricsLookAlignEnd": "Final",
   "lyricsLookAlignStart": "Inici",
+  "lyricsLookCover": "Lletra sota la portada",
+  "lyricsLookCoverDesc": "Al tauler Ara sona, el vers que es canta i el següent es mostren entre la portada i el títol. Toqueu-los per obrir la lletra.",
   "lyricsLookDuets": "Separa els cantants dels duets",
   "lyricsLookDuetsDesc": "En les lletres que indiquen qui canta cada línia, les línies del primer cantant van al costat de l’inici, les del segon al costat del final i les d’un grup al mig, digui el que digui Alineació. Els cors es mostren en una fila més petita sota la seva línia.",
   "lyricsLookOthers": "Altres línies",

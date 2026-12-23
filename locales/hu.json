@@ -2403,6 +2403,8 @@
   "lyricsLookAlignDesc": "Hová igazodnak a dalszöveg sorai, itt és a teljes képernyős dalszövegben. A jobbról balra írt írásrendszerek, például az arab sorai a másik oldalra kerülnek.",
   "lyricsLookAlignEnd": "Jobbra",
   "lyricsLookAlignStart": "Balra",
+  "lyricsLookCover": "Dalszöveg a borító alatt",
+  "lyricsLookCoverDesc": "A „Most szól” panelen az éppen énekelt sor és a következő a borító és a cím között látható. Koppintson rájuk a dalszöveg megnyitásához.",
   "lyricsLookDuets": "Duettek énekeseinek szétválasztása",
   "lyricsLookDuetsDesc": "Az olyan dalszövegekben, amelyek jelzik, ki énekli az egyes sorokat, az első énekes sorai balra, a másodiké jobbra, egy csoporté középre kerülnek, bármit is mutat az Igazítás beállítás. A háttérvokál kisebb sorban jelenik meg a saját sora alatt.",
   "lyricsLookOthers": "Többi sor",

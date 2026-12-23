@@ -2403,6 +2403,8 @@
   "lyricsLookAlignDesc": "Waar de regels van de songtekst worden uitgelijnd, hier en in de songtekst op volledig scherm. Een regel in een schrift dat van rechts naar links wordt geschreven, zoals Arabisch, komt aan de andere kant.",
   "lyricsLookAlignEnd": "Einde",
   "lyricsLookAlignStart": "Begin",
+  "lyricsLookCover": "Songtekst onder de hoes",
+  "lyricsLookCoverDesc": "In het paneel Nu aan het afspelen staan de gezongen regel en de volgende tussen de hoes en de titel. Tik erop om de songtekst te openen.",
   "lyricsLookDuets": "Duetzangers apart tonen",
   "lyricsLookDuetsDesc": "In songteksten die aangeven wie elke regel zingt, gaan de regels van de eerste zanger naar de beginkant, die van de tweede naar de eindkant en die van een groep naar het midden, ongeacht de Uitlijning. Achtergrondzang staat in een kleinere rij onder de bijbehorende regel.",
   "lyricsLookOthers": "Andere regels",

@@ -50,6 +50,7 @@
   "lyricsSpacing": 1,
   "lyricsOthers": "same",
   "lyricsDuets": true,
+  "coverLyrics": true,
   "lyricsTranslate": [],
   "lyricsTranslateMode": "under",
   "lyricsRomanize": {},

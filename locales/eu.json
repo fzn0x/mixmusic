@@ -2403,6 +2403,8 @@
   "lyricsLookAlignDesc": "Letraren lerroak non lerrokatzen diren, hemen eta pantaila osoko letran. Eskuinetik ezkerrera idazten den idazkera bateko lerro batek, arabierak bezala, beste aldea hartzen du.",
   "lyricsLookAlignEnd": "Amaiera",
   "lyricsLookAlignStart": "Hasiera",
+  "lyricsLookCover": "Letra azalaren azpian",
+  "lyricsLookCoverDesc": "Orain erreproduzitzen panelean, abesten ari den lerroa eta hurrengoa azalaren eta izenburuaren artean agertzen dira. Ukitu letra irekitzeko.",
   "lyricsLookDuets": "Bereizi duetetako abeslariak",
   "lyricsLookDuetsDesc": "Lerro bakoitza nork abesten duen esaten duten letretan, lehen abeslariaren lerroak hasierako aldera doaz, bigarrenarenak amaierako aldera eta talde batenak erdira, Lerrokatzea edozein dela ere. Atzeko ahotsak errenkada txikiago batean agertzen dira beren lerroaren azpian.",
   "lyricsLookOthers": "Beste lerroak",

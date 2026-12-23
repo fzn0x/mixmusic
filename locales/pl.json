@@ -2403,6 +2403,8 @@
   "lyricsLookAlignDesc": "Do której strony wyrównują się wiersze tekstu piosenki, tutaj i w tekście piosenki na pełnym ekranie. Wiersz w piśmie zapisywanym od prawej do lewej, jak arabskie, idzie na drugą stronę.",
   "lyricsLookAlignEnd": "Do prawej",
   "lyricsLookAlignStart": "Do lewej",
+  "lyricsLookCover": "Tekst pod okładką",
+  "lyricsLookCoverDesc": "W panelu „Teraz odtwarzane” śpiewany wers i następny są widoczne między okładką a tytułem. Dotknij ich, aby otworzyć tekst.",
   "lyricsLookDuets": "Rozdzielaj wokalistów w duetach",
   "lyricsLookDuetsDesc": "W tekstach, które podają, kto śpiewa każdy wiersz, wiersze pierwszego wokalisty idą do lewej, drugiego do prawej, a wspólne na środek, niezależnie od ustawienia „Wyrównanie”. Chórki pokazują się w mniejszym wierszu pod swoim wierszem.",
   "lyricsLookOthers": "Pozostałe wiersze",

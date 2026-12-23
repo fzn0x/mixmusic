@@ -695,7 +695,10 @@ bar or side panel:
   picture of the music video that plays, or the clip of the album that
   loops, in place of the cover, as the now playing page does
   (`sheetSleeve`, #904), under the box that keeps the finger from the page
-  and opens the track's menu. The picture's page may play what MixMusic
+  and opens the track's menu. Between the cover and the title, the line
+  sung and the next one show (#1236, `coverlyrics.go`): the cover gives up
+  to 56 DIPs of its side for them, a screen with less room than that has
+  none, and their room stays while a song's lyrics are on their way. The picture's page may play what MixMusic
   starts (`AutoplayAllow`): phones' web views play nothing a page starts
   by itself otherwise. Android's WebView serves the app's schemes at
   `https://<scheme>.localhost`, where the streams' addresses go there

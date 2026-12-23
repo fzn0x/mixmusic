@@ -2403,6 +2403,8 @@
   "lyricsLookAlignDesc": "Kung saan nakahanay ang mga linya ng lyrics, dito at sa full-screen na lyrics. Ang linya sa sulat na isinusulat mula kanan pakaliwa, gaya ng Arabe, ay pumupunta sa kabilang panig.",
   "lyricsLookAlignEnd": "Kanan",
   "lyricsLookAlignStart": "Kaliwa",
+  "lyricsLookCover": "Lyrics sa ilalim ng cover",
+  "lyricsLookCoverDesc": "Sa panel ng Tumutugtog ngayon, lumalabas sa pagitan ng cover at ng pamagat ang linyang inaawit at ang susunod. Bubuksan ng pag-tap sa mga ito ang lyrics.",
   "lyricsLookDuets": "Ipakitang hiwalay ang mga mang-aawit ng duet",
   "lyricsLookDuetsDesc": "Sa lyrics na nagsasabi kung sino ang umaawit ng bawat linya, napupunta sa kaliwa ang mga linya ng unang mang-aawit, sa kanan ang sa pangalawa, at sa gitna ang sa grupo, anuman ang nakatakda sa Pagkakahanay. Lumalabas ang mga background vocal sa mas maliit na hilera sa ilalim ng linya nila.",
   "lyricsLookOthers": "Ibang linya",

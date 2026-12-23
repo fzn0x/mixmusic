@@ -14,103 +14,103 @@ import (
 // a visualizer, or the picture of a music video, its credits, the
 // transport, its lyrics, and what relates to it.
 func (s *shell) nowPlayingPage() {
-	c := ui.Current()
 	k := &s.lk
-	cur, ok := s.st.Current()
 	s.loopEscape()
 	s.pageScroll(func() {
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if !ok {
-			s.pageHeader(locales.NowPlayingTitle(), nil, nil)
-			ui.Text(k.words(locales.NowPlayingNothing())).Style(style.FontSize(k.bigSize()), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display), style.TextColor(k.accent))
-			ui.Text(locales.NowPlayingEmpty()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
-			return
-		}
-		t := cur.Track
-		s.pageHeader(t.Title, nil, nil)
-		pane := s.paneWidth() - 2*k.gutter
-		sleeve := min(max(260, pane*0.4), 420)
-		// The larger view of a music video's picture takes the pane's
-		// width, the rest under it (#602).
-		rec, video := s.videoTrack()
-		larger := video && s.set.MusicVideoLarger
-		stack := larger || pane < 1100-s.railWidth()
-		grid := ui.Row().Style(style.Gap(48), style.Align(style.Start))
-		if stack {
-			// TODO(mygo 1.0): .Column is an attribute now: put s.Direction(s.Vertical) in the element's Style, given a signal or a function of the state
-			grid.Column()
-		}
-		if larger {
-			// TODO(mygo 1.0): .AlignItems is an attribute now: put s.Align(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Gap is an attribute now: put s.Gap(…) in the element's Style, given a signal or a function of the state
-			grid.Gap(24).AlignItems(style.Stretch)
-		}
-		grid.Children(func() {
-			if larger {
-				// TODO(mygo 1.0): c.Size() returns a ui.Reader[ui.Size] (.Get().Width, .Get().Height) in 1.0: read it with Get in a binding to follow it
-				_, h := c.Size()
-				s.videoSleeveIn(t, rec, pane, max(h-k.barRoom()-2*k.gutter, videoFrame/2), true)
-			} else {
-				s.sleeve(t, sleeve)
+		// Made again as the queue entry that plays changes, and as the
+		// settings and the window's size change.
+		s.island(func() {
+			s.curUID.Get()
+			s.prefs.Get()
+			cur, ok := s.st.Current()
+			if !ok {
+				s.pageHeader(locales.NowPlayingTitle(), nil, nil)
+				ui.Text(k.words(locales.NowPlayingNothing())).Style(style.FontSize(k.bigSize()), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display), style.TextColor(k.accent))
+				ui.Text(locales.NowPlayingEmpty()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
+				return
 			}
-			ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(24)).Children(func() {
-				ui.Row().Style(style.Gap(8), style.Wrap(true)).Children(func() {
-					s.sourceMark(t.Source, false)
-					s.artistLinks("now-artists", t.Artists, k.text)
-					// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-					if t.Album != nil && t.Album.Name != "" {
-						ui.Text("·").Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
-						if t.Album.ID == "" {
-							ui.Text(t.Album.Name).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
-						} else {
-							// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-							link := s.buttonBase().Label(t.Album.Name).Style(style.Cursor(style.CursorPointer))
-							link.OnClick(func() {
-								s.navigate(albumPath(t.Album.ID))
-							})
-							link.Children(func() {
+			t := cur.Track
+			s.pageHeader(t.Title, nil, nil)
+			pane := s.paneWidth() - 2*k.gutter
+			sleeve := min(max(260, pane*0.4), 420)
+			// The larger view of a music video's picture takes the pane's
+			// width, the rest under it (#602).
+			rec, video := s.videoTrack()
+			larger := video && s.set.MusicVideoLarger
+			stack := larger || pane < 1100-s.railWidth()
+			grid := ui.Row().Style(style.Gap(48), style.Align(style.Start))
+			if stack {
+				grid.Style(style.Direction(style.Vertical))
+			}
+			if larger {
+				grid.Style(style.Gap(24), style.Align(style.Stretch))
+			}
+			grid.Children(func() {
+				if larger {
+					h := ui.Current().Size().Get().Height
+					s.videoSleeveIn(t, rec, pane, max(h-k.barRoom()-2*k.gutter, videoFrame/2), true)
+				} else {
+					s.sleeve(t, sleeve)
+				}
+				ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(24)).Children(func() {
+					ui.Row().Style(style.Gap(8), style.Wrap(true)).Children(func() {
+						s.sourceMark(t.Source, false)
+						s.artistLinks("now-artists", t.Artists, k.text)
+						if t.Album != nil && t.Album.Name != "" {
+							ui.Text("·").Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+							if t.Album.ID == "" {
 								ui.Text(t.Album.Name).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+							} else {
+								link := s.buttonBase().Key("now-album").Label(t.Album.Name).Style(style.Cursor(style.CursorPointer))
+								link.OnClick(func() {
+									s.navigate(albumPath(t.Album.ID))
+								})
+								link.Children(func() {
+									ui.Text(t.Album.Name).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+								})
+							}
+						}
+						ui.Show(func() bool { return s.play.Get().Waiting }, func() {
+							ui.Text("·").Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+							ui.Text(k.sentence(locales.NowPlayingWaiting())).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+						})
+					})
+					s.progress()
+					ui.Row().Style(style.Gap(12)).Children(func() {
+						// Play and next read left to right in every language.
+						ui.Row().Direction(ui.LeftToRight).Style(style.Gap(12)).Children(func() {
+							s.roundButtonLive("now-toggle",
+								func() string { name, _ := toggleOf(s.play.Get()); return name },
+								func() string { _, label := toggleOf(s.play.Get()); return label },
+								true, func() bool { return s.play.Get().Loading }).OnClick(func() {
+								s.p.Toggle()
+							})
+							s.roundButton("now-next", "next", locales.PlayerNext(), false, false).OnClick(func() {
+								s.p.Next()
+							})
+						})
+						ui.Row().Children(func() {
+							s.likeButton("now-like", t, 18)
+							s.dislikeButton("now-dislike", t, 18)
+						})
+						s.videoToggle()
+						s.videoViewButtons(true)
+						s.highlightButton()
+						s.fullPlayerButton("now-full", 18)
+						// An episode has details, not lyrics: nothing to show full screen.
+						if !t.IsEpisode() {
+							s.iconButton("now-stage", "expand", locales.LyricsFullScreen(), false, 18).OnClick(func() {
+								s.toggleStage()
 							})
 						}
-					}
-					// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-					if s.st.Waiting {
-						ui.Text("·").Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
-						ui.Text(k.sentence(locales.NowPlayingWaiting())).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
-					}
-				})
-				s.progress()
-				ui.Row().Style(style.Gap(12)).Children(func() {
-					// Play and next read left to right in every language.
-					ui.Row().Direction(ui.LeftToRight).Style(style.Gap(12)).Children(func() {
-						name, label := toggleOf(s.st)
-						s.roundButton("now-toggle", name, label, true, s.st.Loading).OnClick(func() {
-							s.p.Toggle()
-						})
-						s.roundButton("now-next", "next", locales.PlayerNext(), false, false).OnClick(func() {
-							s.p.Next()
-						})
+						s.nowMore(t)
 					})
-					ui.Row().Children(func() {
-						s.likeButton("now-like", t, 18)
-						s.dislikeButton("now-dislike", t, 18)
-					})
-					s.videoToggle()
-					s.videoViewButtons(true)
-					s.highlightButton()
-					s.fullPlayerButton("now-full", 18)
-					// An episode has details, not lyrics: nothing to show full screen.
-					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if !t.IsEpisode() && s.iconButton("now-stage", "expand", locales.LyricsFullScreen(), false, 18).Clicked() {
-						s.toggleStage()
-					}
-					s.nowMore(t)
+					ui.Column().Style(style.Height(420)).Children(func() { s.lyrics(true) })
+					s.pluginWidgets()
 				})
-				ui.Column().Style(style.Height(420)).Children(func() { s.lyrics(true) })
-				s.pluginWidgets()
 			})
+			s.related(t)
 		})
-		s.related(t)
 	})
 }
 
@@ -130,8 +130,7 @@ func (s *shell) related(t media.Track) {
 	if !res.done || res.err != nil || len(res.value) == 0 {
 		return
 	}
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Column().Margin(48, 0, 0).Children(func() { s.shelves("now-related", res.value) })
+	ui.Column().Style(style.Margin(48, 0, 0)).Children(func() { s.shelves("now-related", res.value) })
 }
 
 // visualizer draws the spectrum of what plays over the foot of the sleeve,

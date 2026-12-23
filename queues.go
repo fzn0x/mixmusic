@@ -52,8 +52,7 @@ func (s *shell) activeQueueTitle() string {
 // queuesButton is Queues: it opens the menu of the queues.
 func (s *shell) queuesButton(key string) {
 	k := &s.lk
-	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-	b := s.buttonBase().Label(locales.QueuesButtonLabel()).Tooltip(locales.QueuesButtonLabel()).Style(style.Cursor(style.CursorPointer))
+	b := s.buttonBase().Key(key).Label(locales.QueuesButtonLabel()).Tooltip(locales.QueuesButtonLabel()).Style(style.Cursor(style.CursorPointer))
 	b.Menu(s.queuesMenu)
 	b.Children(func() {
 		ui.Text(k.words(locales.QueuesButton())).Style(style.FontSize(k.smallSize()), style.TextColor(k.accent))

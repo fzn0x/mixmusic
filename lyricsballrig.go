@@ -211,8 +211,11 @@ func (l *sungLine) publishBall(p *ui.Painter, g *sungLayout, x, y float32, font 
 	if f.hasNext && len(stops) > 0 && f.nextWord.Text != "" && col.W > 0 {
 		key := sungKey{f.nextText, font, g.key.width, dir}
 		next := []lyrics.Word{f.nextWord}
-		if !l.nextShaped.lays(key, sungLook{}, next) {
-			l.nextShaped = shapeSung(key, next)
+		// At the line's own leading, as the stage sets its lines: else the
+		// ball lands a little off on the next line.
+		look := sungLook{leading: g.look.leading}
+		if !l.nextShaped.lays(key, look, next) {
+			l.nextShaped = shapeSungWith(key, look, next)
 		}
 		l.nextSpots = l.nextShaped.spots(l.nextSpots)
 		if len(l.nextSpots) > 0 && l.nextSpots[0].x >= 0 {

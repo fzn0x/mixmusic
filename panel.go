@@ -675,16 +675,20 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 			return
 		}
 		// The line follows the song: it is made again as the line sung, or a
-		// break, changes.
+		// break, changes, and moves from the look it had to its new one.
+		was := &lineWas{}
 		ui.DynamicOn(state.Get, func(st lyricState) {
 			s.lyricLineBody(lyricLineOf{
-				o: o, t: t, ly: ly, x: x, f: f, i: i, st: st, synced: synced, finding: finding, picking: picking, ball: ball,
+				was: was, o: o, t: t, ly: ly, x: x, f: f, i: i, st: st, synced: synced, finding: finding, picking: picking, ball: ball,
 				shift: shift, size: size, sub: sub, padY: padY, litInk: litInk, still: still, reading: readingLyrics(view), where: where,
 			})
 		})
 	}).Style(mygostyle.Grow(1), mygostyle.MinHeight(0))
 	list.Key("lyrics-" + where + "-" + t.ID)
 	view.list = list
+	// A list made anew scrolls to the line sung, wherever the one before
+	// was (a translation that lands makes it again).
+	view.scrolled = -1
 	if o.stage != nil || o.full {
 		// Room above the first line and below the last, so that the line sung
 		// can sit in the middle of the window even at the song's ends.
@@ -732,6 +736,9 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 // lyricLineOf is what a line of the lyrics is made of: the view's, the
 // song's, and how the line sits among the others.
 type lyricLineOf struct {
+	// was is the look the line had as it was made last, which it moves
+	// from as it is made again.
+	was     *lineWas
 	o       lyricsOptions
 	t       media.Track
 	ly      lyrics.Lyrics
@@ -878,7 +885,9 @@ func (s *shell) lyricLineBody(l lyricLineOf) {
 	// The lines away from the line sung show as Other lines says, and, in
 	// the phone's now playing sheet, the line sung stands out by its size
 	// too (#1057) (lyricslook.go).
-	drawLine(p, look.draw(i), side, 24)
+	d := look.draw(i)
+	drawLineFrom(p, d, l.was.from(), side, 24)
+	l.was.d, l.was.drawn = d, true
 	// A line found shows the accent behind it, the current one more.
 	if finding {
 		if a := f.tint(i); a > 0 {
@@ -1124,4 +1133,20 @@ func lyricsSourceName(source string) string {
 		return locales.LyricsSourceYouTubePageName()
 	}
 	return source
+}
+
+// lineWas is the look a line of lyrics had as it was made last.
+type lineWas struct {
+	d     lineDraw
+	drawn bool
+}
+
+// from is the look the line moves from as it is made again, nil the first
+// time.
+func (w *lineWas) from() *lineDraw {
+	if !w.drawn {
+		return nil
+	}
+	d := w.d
+	return &d
 }

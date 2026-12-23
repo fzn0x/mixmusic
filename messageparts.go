@@ -94,7 +94,6 @@ func spansOf(msg string, base ui.Span, parts ...ui.Span) []ui.Span {
 // a rich text: its own words as text, and the part of index i by
 // parts[i], as a link. A part with no function shows as text.
 func inlineMessage(msg string, parts ...func(text string)) {
-	// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	for _, p := range messageParts(msg) {
 		if p.part >= 0 && p.part < len(parts) {
 			parts[p.part](p.text)

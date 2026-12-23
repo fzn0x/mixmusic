@@ -202,7 +202,6 @@ func (s *shell) artistLine(key string, t media.Track, ink style.Color) {
 		return
 	}
 	k := &s.lk
-	// TODO(mygo 1.0): .Gap(k.smallSize() / 4) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Row().Style(style.MinWidth(0), style.Gap(k.smallSize()/4)).Children(func() {
 		s.artistLinks(key, t.Artists, ink)
 		ui.Text("·").Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.NoShrink(true))
@@ -211,8 +210,9 @@ func (s *shell) artistLine(key string, t media.Track, ink style.Color) {
 }
 
 // queueTitle is the title of an entry of the queue, with its "e" while the
-// settings hide it, revealing truncated text on hover per settings.LongTitles.
-func (s *shell) queueTitle(key string, t media.Track, hidden bool, ink, sub style.Color, hovered bool) {
+// settings hide it, revealing truncated text on hover per settings.LongTitles:
+// hovered tells whether the row is hovered (hoverScrollText).
+func (s *shell) queueTitle(key string, t media.Track, hidden bool, ink, sub style.Color, hovered func() bool) {
 	k := &s.lk
 	if !hidden {
 		s.hoverScrollText(key+"-title", t.Title, k.bodySize(), 0, ink, hovered)

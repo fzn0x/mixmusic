@@ -251,22 +251,16 @@ func (g *sungLayout) lays(key sungKey, look sungLook, words []lyrics.Word) bool 
 }
 
 // sungLook is how a line sung word by word is set beside its font: the
-// shadow its glyphs cast, lit or not, how its rows line up in its width,
-// and the height of its rows, a multiple of its size, as its text's line
-// height: 0 for the font's own. The zero sungLook casts none, and starts
-// the rows at the side they read from.
+// shadow its glyphs cast, lit or not (a ui.TextShadow, made once for the
+// line: one made again is another, and the line would be laid out again),
+// how its rows line up in its width, and the height of its rows, a
+// multiple of its size, as its text's line height: 0 for the font's own.
+// The zero sungLook casts none, and starts the rows at the side they read
+// from.
 type sungLook struct {
-	shadow  sungShadow
+	shadow  style.Attr
 	align   style.Alignment
 	leading float32
-}
-
-// sungShadow is the shadow the glyphs of a line sung cast: its offset, its
-// blur and its colour, as ui.TextShadow takes them. The zero sungShadow
-// casts none.
-type sungShadow struct {
-	x, y, blur float32
-	color      style.Color
 }
 
 // sungKey is what the layout of a line sung word by word is made of: its
@@ -325,8 +319,8 @@ func shapeSungWith(key sungKey, look sungLook, words []lyrics.Word) *sungLayout 
 		g.rise[i] = glyphRise(w.Text)
 	}
 	spans := []ui.Span{{Text: key.text}}
-	if sh := look.shadow; sh != (sungShadow{}) {
-		spans[0].Style = ui.TextShadow(sh.x, sh.y, sh.blur, sh.color)
+	if look.shadow != (style.Attr{}) {
+		spans[0].Style = look.shadow
 		g.spans = spans
 	}
 	g.tl = ui.ShapeRichTextWith(spans, sungFont(key.font, look.leading), ui.TextShape{Width: key.width, RTL: key.dir == ui.RightToLeft, Align: look.align})

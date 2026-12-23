@@ -294,6 +294,8 @@ func (s *shell) topBarHead() {
 	})
 	ui.DynamicOn(shows.Get, func(h *barHead) {
 		if h == nil {
+			// Its room stays, which keeps what follows at the bar's end.
+			ui.Box().Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Padding(0, 4))
 			return
 		}
 		row := ui.Row().Key("bar-head").Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.AlignSelf(style.Stretch), style.Gap(4), style.Padding(0, 4, 0, 4), style.Align(style.Center), style.Overflow(style.Clip), ui.LiveOpacity(fade))

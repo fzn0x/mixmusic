@@ -1,6 +1,8 @@
 package main
 
 import (
+	"github.com/egoist/mygo/ui"
+
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -22,16 +24,16 @@ func (s *shell) downloadQualityRow() {
 		about = locales.DownloadQualityAboutPhone()
 	}
 	s.row(locales.DownloadQualityTitle(), about, func() {
-		chosen := 0
+		at := 0
 		for i, q := range downloadQualities {
 			if s.set.DownloadQuality == q {
-				chosen = i
+				at = i
 			}
 		}
-		if s.segmented("download-quality", locales.DownloadQualityTitle(), &chosen,
-			locales.DownloadQualityFollow(), locales.PlaybackQualityBest(), locales.PlaybackQualitySaver()) {
-			s.set.DownloadQuality = downloadQualities[chosen]
+		chosen := ui.NewSignal(at)
+		s.segmented("download-quality", locales.DownloadQualityTitle(), chosen, func() {
+			s.set.DownloadQuality = downloadQualities[chosen.Peek()]
 			s.save()
-		}
+		}, locales.DownloadQualityFollow(), locales.PlaybackQualityBest(), locales.PlaybackQualitySaver())
 	}, "bitrate best data saver premium")
 }

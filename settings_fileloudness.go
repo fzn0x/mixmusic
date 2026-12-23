@@ -1,6 +1,7 @@
 package main
 
 import (
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -14,11 +15,7 @@ func (s *shell) loudnessAlbumsRow() {
 		return
 	}
 	s.row(locales.LoudnessAlbums(), locales.LoudnessAlbumsDesc(), func() {
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.switchOf(&s.set.LoudnessAlbums).Label(locales.LoudnessAlbums()).Changed() {
-			s.save()
-		}
+		s.toggle(func(st *settings.Settings) *bool { return &st.LoudnessAlbums }, locales.LoudnessAlbums()).Key("loudness-albums")
 	}, "replaygain album gain")
 }
 
@@ -36,10 +33,6 @@ func (s *shell) measureLoudnessRow() {
 		desc = locales.LoudnessMeasureDescDevice()
 	}
 	s.row(locales.LoudnessMeasure(), desc, func() {
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.switchOf(&s.set.MeasureLoudness).Label(locales.LoudnessMeasure()).Changed() {
-			s.save()
-		}
+		s.toggle(func(st *settings.Settings) *bool { return &st.MeasureLoudness }, locales.LoudnessMeasure()).Key("measure-loudness")
 	}, "replaygain ebu r128 lufs")
 }

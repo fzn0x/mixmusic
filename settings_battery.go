@@ -3,6 +3,7 @@ package main
 import (
 	"runtime"
 
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -17,11 +18,7 @@ func (s *shell) batteryRow() {
 		state = "battery"
 	}
 	s.row(locales.LighterBatteryTitle(), batteryWords(state), func() {
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.switchOf(&s.set.LighterOnBattery).Label(locales.LighterBatteryTitle()).Changed() {
-			s.save()
-		}
+		s.toggle(func(st *settings.Settings) *bool { return &st.LighterOnBattery }, locales.LighterBatteryTitle()).Key("lighter-battery")
 	}, "battery", "power", "saver", "motion", "blur", "visualizer")
 }
 

@@ -36,33 +36,21 @@ func (s *shell) crossfadeRow() {
 	}
 	s.row(locales.CrossfadeTitle(), desc, func() {
 		ui.Column().Style(style.Gap(10), style.Align(style.End)).Children(func() {
-			v := secs
-			// TODO(mygo 1.0): ui.StepSlider takes a signal in 1.0, not a pointer: keep v in a *ui.Signal and pass it
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			if ui.StepSlider(&v, 0, settings.MaxCrossfade, settings.CrossfadeStep).Key("crossfade").Style(style.Width(200)).Label(locales.CrossfadeTitle()).Changed() {
-				s.set.SetCrossfade(v)
-				s.save()
-			}
+			v := ui.NewSignal(secs)
+			ui.StepSlider(v, 0, settings.MaxCrossfade, settings.CrossfadeStep).Key("crossfade").Style(style.Width(200)).Label(locales.CrossfadeTitle()).OnChange(func() {
+				s.set.SetCrossfade(v.Peek())
+				s.saveSoon("crossfade")
+			})
 			ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
 				ui.Text(locales.CrossfadeAutomix()).Style(style.FontSize(k.smallSize()))
-				// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-				if s.switchOf(&s.set.Automix).Label(locales.CrossfadeAutomix()).Changed() {
-					s.save()
-				}
+				s.toggle(func(st *settings.Settings) *bool { return &st.Automix }, locales.CrossfadeAutomix()).Key("automix")
 			})
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if s.set.Automix {
 				ui.Text(locales.CrossfadeLongestBlend()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 				s.longestBlend()
 				ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
 					ui.Text(locales.CrossfadeMatchKeys()).Style(style.FontSize(k.smallSize()))
-					// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-					// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-					if s.switchOf(&s.set.AutomixKeys).Label(locales.CrossfadeMatchKeys()).Changed() {
-						s.save()
-					}
+					s.toggle(func(st *settings.Settings) *bool { return &st.AutomixKeys }, locales.CrossfadeMatchKeys()).Key("automix-keys")
 				})
 			}
 		})
@@ -81,9 +69,11 @@ func (s *shell) longestBlend() {
 	for i, bars := range choices {
 		labels[i] = locales.CrossfadeBars(bars)
 	}
-	at := slices.Index(choices, s.set.AutomixBars)
-	if s.segmented("automix-bars", locales.CrossfadeLongestBlend(), &at, labels...) && at >= 0 {
-		s.set.AutomixBars = choices[at]
-		s.save()
-	}
+	at := ui.NewSignal(slices.Index(choices, s.set.AutomixBars))
+	s.segmented("automix-bars", locales.CrossfadeLongestBlend(), at, func() {
+		if i := at.Peek(); i >= 0 {
+			s.set.AutomixBars = choices[i]
+			s.save()
+		}
+	}, labels...)
 }

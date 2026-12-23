@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
@@ -27,15 +28,13 @@ func (s *shell) fetchAheadRow() {
 			labels[i] = locales.CacheFetchAheadCount(i + 1)
 		}
 		n := min(max(s.set.FetchAhead, 1), settings.MaxFetchAhead)
-		chosen := labels[n-1]
-		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.selectOf(&chosen, labels).Style(style.Width(160)).Label(locales.CacheFetchAheadTitle()).Changed() {
-			if i := slices.Index(labels, chosen); i >= 0 {
+		chosen := ui.NewSignal(labels[n-1])
+		s.selectOf(chosen, labels).Style(style.Width(160)).Key("fetch-ahead").Label(locales.CacheFetchAheadTitle()).OnChange(func() {
+			if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 				s.set.FetchAhead = i + 1
 				s.save()
 			}
-		}
+		})
 	}, "prefetch preload next tracks offline")
 }
 
@@ -47,10 +46,6 @@ func (s *shell) fetchMeteredRow() {
 		title, about = locales.CacheFetchMobileData(), locales.CacheFetchMobileDataAbout()
 	}
 	s.row(title, about, func() {
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.switchOf(&s.set.FetchAheadOnMetered).Label(title).Changed() {
-			s.save()
-		}
+		s.toggle(func(st *settings.Settings) *bool { return &st.FetchAheadOnMetered }, title).Key("fetch-metered")
 	}, "prefetch hotspot cellular metered")
 }

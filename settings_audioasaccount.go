@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
@@ -58,14 +59,12 @@ func (s *shell) audioAsAccountRow() {
 		description += " " + locales.AudioAsAccountNotFirst()
 	}
 	choices := audioAsAccountChoices()
-	chosen := choices[audioAsAccountChoice(s.set)]
+	chosen := ui.NewSignal(choices[audioAsAccountChoice(s.set)])
 	s.row(audioAsAccountTitle(), description, func() {
-		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.selectOf(&chosen, choices).Style(style.Width(260)).Label(audioAsAccountTitle()).Changed() {
-			i := slices.Index(choices, chosen)
+		s.selectOf(chosen, choices).Style(style.Width(260)).Key("audio-as-account").Label(audioAsAccountTitle()).OnChange(func() {
+			i := slices.Index(choices, chosen.Peek())
 			s.set.AudioAsAccount, s.set.AudioAsAccountWhenAsked = i == 2, i == 1
 			s.save()
-		}
+		})
 	}, "premium", "bitrate", "signed in", "sign in", "youtube music")
 }

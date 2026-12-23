@@ -4,6 +4,7 @@ import (
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -14,11 +15,7 @@ func init() { addSettings(soundRows, 80, (*shell).skipDislikedRow) }
 func (s *shell) skipDislikedRow() {
 	k := &s.lk
 	s.row(locales.DislikeSkip(), locales.DislikeSkipDesc(), func() {
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.switchOf(&s.set.SkipDisliked).Label(locales.DislikeSkip()).Changed() {
-			s.save()
-		}
+		s.toggle(func(st *settings.Settings) *bool { return &st.SkipDisliked }, locales.DislikeSkip()).Key("skip-disliked")
 	})
 	// Where dislikes go, and, once there are any, a link to them.
 	note, see := dislikesNote(), len(s.svc.Collection.Disliked()) > 0
@@ -27,7 +24,6 @@ func (s *shell) skipDislikedRow() {
 	}
 	s.found("", note, func() {
 		ui.RichText(func() {
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if !see {
 				ui.Text(dislikesNote())
 				return

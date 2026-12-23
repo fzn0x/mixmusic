@@ -6,6 +6,7 @@ import (
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -42,14 +43,13 @@ func (s *shell) balanceRow() {
 	s.row(locales.EqualizerBalance(), desc, func() {
 		// Its left is the left side, in every language.
 		ui.Row().Direction(ui.LeftToRight).Children(func() {
-			v := float64(eq.Balance)
-			// TODO(mygo 1.0): ui.Slider takes a signal in 1.0, not a pointer: keep v in a *ui.Signal and pass it
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			if ui.Slider(&v, -100, 100).Key("balance").Step(1).Style(style.Width(200)).Label(locales.EqualizerBalance()).Changed() {
-				eq.Balance = balanceAt(eq.Balance, v)
-				s.save()
-			}
+			v := ui.NewSignal(float64(eq.Balance))
+			ui.StepSlider(v, -100, 100, 1).Key("balance").Style(style.Width(200)).Label(locales.EqualizerBalance()).OnChange(func() {
+				eq.Balance = balanceAt(eq.Balance, v.Peek())
+				// It rests at the centre, whatever the slider was moved to.
+				v.Set(float64(eq.Balance))
+				s.saveSoon("balance")
+			})
 		})
 	}, "left right")
 }
@@ -59,11 +59,7 @@ func init() { addSettings(soundRows, 53, (*shell).monoRow) }
 // monoRow plays both sides of the sound mixed on each.
 func (s *shell) monoRow() {
 	s.row(locales.EqualizerMono(), locales.EqualizerMonoDesc(), func() {
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.switchOf(&s.set.Equalizer.Mono).Label(locales.EqualizerMono()).Changed() {
-			s.save()
-		}
+		s.toggle(func(st *settings.Settings) *bool { return &st.Equalizer.Mono }, locales.EqualizerMono()).Key("mono")
 	})
 }
 
@@ -78,14 +74,11 @@ func (s *shell) crossfeedRow() {
 		desc = locales.EqualizerCrossfeedAt(eq.Crossfeed)
 	}
 	s.row(locales.EqualizerCrossfeed(), desc, func() {
-		v := float64(eq.Crossfeed)
-		// TODO(mygo 1.0): ui.Slider takes a signal in 1.0, not a pointer: keep v in a *ui.Signal and pass it
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if ui.Slider(&v, 0, 100).Key("crossfeed").Step(5).Style(style.Width(200)).Label(locales.EqualizerCrossfeed()).Changed() {
-			eq.Crossfeed = int(math.Round(v))
-			s.save()
-		}
+		v := ui.NewSignal(float64(eq.Crossfeed))
+		ui.StepSlider(v, 0, 100, 5).Key("crossfeed").Style(style.Width(200)).Label(locales.EqualizerCrossfeed()).OnChange(func() {
+			eq.Crossfeed = int(math.Round(v.Peek()))
+			s.saveSoon("crossfeed")
+		})
 	}, "headphones")
 }
 
@@ -96,14 +89,11 @@ func init() { addSettings(soundRows, 57, (*shell).widthRow) }
 func (s *shell) widthRow() {
 	eq := &s.set.Equalizer
 	s.row(locales.EqualizerWidth(), locales.EqualizerWidthAt(eq.Width), func() {
-		v := float64(eq.Width)
-		// TODO(mygo 1.0): ui.Slider takes a signal in 1.0, not a pointer: keep v in a *ui.Signal and pass it
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if ui.Slider(&v, 0, 200).Key("width").Step(5).Style(style.Width(200)).Label(locales.EqualizerWidth()).Changed() {
-			eq.Width = int(math.Round(v))
-			s.save()
-		}
+		v := ui.NewSignal(float64(eq.Width))
+		ui.StepSlider(v, 0, 200, 5).Key("width").Style(style.Width(200)).Label(locales.EqualizerWidth()).OnChange(func() {
+			eq.Width = int(math.Round(v.Peek()))
+			s.saveSoon("width")
+		})
 	}, "stereo wide narrow")
 	if !eq.Effects {
 		s.hint(locales.EqualizerEffectsOff())

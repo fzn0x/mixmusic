@@ -4,6 +4,8 @@ import (
 	"runtime"
 	"slices"
 
+	"github.com/egoist/mygo/ui"
+
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
@@ -35,23 +37,24 @@ func (s *shell) exclusiveRow() {
 	description := exclusiveRowWords(s.svc.Player.Exclusive(), none, s.set.ExclusiveMode, runtime.GOOS, onPhone)
 	ask := exclusiveAskBody(runtime.GOOS, onPhone)
 	s.row(locales.ExclusiveTitle(), description, func() {
-		on := s.set.ExclusiveMode
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if !s.switchOf(&on).Label(locales.ExclusiveTitle()).Disabled(none).Changed() || none {
-			return
-		}
-		if !on {
-			s.set.ExclusiveMode = false
-			s.save()
-			s.refetch(outputDevicesKey)
-			return
-		}
-		name := deviceName(device)
-		s.ask(locales.ExclusiveAskTitle(name), ask(name), locales.ExclusiveAskOk(), func() {
-			s.set.ExclusiveMode = true
-			s.save()
-			s.refetch(outputDevicesKey)
+		on := ui.NewSignal(s.set.ExclusiveMode)
+		s.switchOf(on, locales.ExclusiveTitle()).Key("exclusive-mode").Disabled(none).OnChange(func() {
+			if none {
+				return
+			}
+			if !on.Peek() {
+				s.set.ExclusiveMode = false
+				s.save()
+				s.refetch(outputDevicesKey)
+				return
+			}
+			name := deviceName(device)
+			// Turned down, the switch goes back off.
+			s.asking.Set(&question{title: locales.ExclusiveAskTitle(name), message: ask(name), ok: locales.ExclusiveAskOk(), run: func() {
+				s.set.ExclusiveMode = true
+				s.save()
+				s.refetch(outputDevicesKey)
+			}, cancel: func() { on.Set(false) }})
 		})
 	}, "bit-perfect", "bitperfect", "wasapi", "hog", "alsa", "dac", "usb", "exclusive")
 }

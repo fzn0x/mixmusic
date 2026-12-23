@@ -1,6 +1,8 @@
 package main
 
 import (
+	"github.com/egoist/mygo/ui"
+
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -29,11 +31,12 @@ func (s *shell) cleanVersionsRow() {
 		description = locales.CleanVersionsFixed()
 	}
 	s.row(locales.CleanVersionsPrefer(), description, func() {
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.switchOf(&on).Label(locales.CleanVersionsPrefer()).Disabled(fixed).Changed() && !fixed {
-			s.set.CleanVersions = on
-			s.save()
-		}
+		on := ui.NewSignal(on)
+		s.switchOf(on, locales.CleanVersionsPrefer()).Key("clean-versions").Disabled(fixed).OnChange(func() {
+			if !fixed {
+				s.set.CleanVersions = on.Peek()
+				s.save()
+			}
+		})
 	})
 }

@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
@@ -41,14 +42,12 @@ func (s *shell) exportLayoutRow() {
 		for i, l := range settings.ExportLayouts {
 			labels[i] = exportLayoutLabel(l)
 		}
-		chosen := exportLayoutLabel(s.set.ExportLayout)
-		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.selectOf(&chosen, labels).Style(style.Width(200)).Label(locales.ExportLayoutTitle()).Changed() {
-			if i := slices.Index(labels, chosen); i >= 0 {
+		chosen := ui.NewSignal(exportLayoutLabel(s.set.ExportLayout))
+		s.selectOf(chosen, labels).Style(style.Width(200)).Key("export-layout").Label(locales.ExportLayoutTitle()).OnChange(func() {
+			if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 				s.set.ExportLayout = settings.ExportLayouts[i]
 				s.save()
 			}
-		}
+		})
 	}, "folders artist album playlist jellyfin")
 }

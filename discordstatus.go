@@ -229,12 +229,15 @@ func (s *shell) discordButtonRows(i int, field func(*settings.Settings) *bool) {
 func (s *shell) discordLinkRow(key, title string, link *string, limit int, hint, note string) {
 	k := &s.lk
 	secure := strings.HasPrefix(hint, "https")
+	// The note follows the text as it is typed.
 	describe := func() {
-		text := s.typedText(key, *link)
-		valid := text == "" || (strings.HasPrefix(text, "https://") || (!secure && strings.HasPrefix(text, "http://"))) && utf8.RuneCountInString(text) <= limit
-		if !valid {
-			ui.Text(note).Style(style.TextColor(k.danger))
-		}
+		ui.Dynamic(func() {
+			text := s.typedText(key, *link)
+			valid := text == "" || (strings.HasPrefix(text, "https://") || (!secure && strings.HasPrefix(text, "http://"))) && utf8.RuneCountInString(text) <= limit
+			if !valid {
+				ui.Text(note).Style(style.TextColor(k.danger))
+			}
+		})
 	}
 	s.rowWith(title, describe, func() {
 		in, _ := s.settingInput(key, *link, func(v string) {
@@ -287,7 +290,6 @@ func (s *shell) discordLineRow(key, title string, line *string, def string) {
 func (s *shell) discordTemplateRow(key, title string, line *string, def, emptyPlaceholder string, placeholdersMsg func(string) string, limit int, extraWords string) {
 	k := &s.lk
 	describe := func() {
-		text := s.typedText(key, *line)
 		// Each placeholder shows in the text's ink.
 		listed := make([]string, len(app.DiscordPlaceholders))
 		for i, name := range app.DiscordPlaceholders {
@@ -296,9 +298,13 @@ func (s *shell) discordTemplateRow(key, title string, line *string, def, emptyPl
 		inlineMessage(placeholdersMsg(strings.Join(listed, ", ")), func(text string) {
 			ui.Text(text).Style(style.TextColor(k.text))
 		})
-		if unknown := app.UnknownDiscordPlaceholders(text); len(unknown) > 0 {
-			ui.Text(" " + discordUnknownNote(unknown)).Style(style.TextColor(k.danger))
-		}
+		// The note of unknown placeholders follows the text as it is typed.
+		ui.Dynamic(func() {
+			text := s.typedText(key, *line)
+			if unknown := app.UnknownDiscordPlaceholders(text); len(unknown) > 0 {
+				ui.Text(" " + discordUnknownNote(unknown)).Style(style.TextColor(k.danger))
+			}
+		})
 	}
 	words := "discord status rich presence template placeholders title artist album service speed quality"
 	if extraWords != "" {

@@ -18,22 +18,22 @@ var downloadQualities = []settings.DownloadQuality{settings.DownloadFollow, sett
 
 // downloadQualityRow chooses the quality new downloads are asked in. A
 // phone, which plays no audio as the account (#887), doesn't tell of it.
-func (s *shell) downloadQualityRow(c *ui.Context) {
+func (s *shell) downloadQualityRow() {
 	about := locales.DownloadQualityAbout()
 	if onPhone {
 		about = locales.DownloadQualityAboutPhone()
 	}
-	s.row(c, locales.DownloadQualityTitle(), about, func() {
-		chosen := 0
+	s.row(locales.DownloadQualityTitle(), about, func() {
+		at := 0
 		for i, q := range downloadQualities {
 			if s.set.DownloadQuality == q {
-				chosen = i
+				at = i
 			}
 		}
-		if s.segmented(c, "download-quality", locales.DownloadQualityTitle(), &chosen,
-			locales.DownloadQualityFollow(), locales.PlaybackQualityBest(), locales.PlaybackQualitySaver()) {
-			s.set.DownloadQuality = downloadQualities[chosen]
+		chosen := ui.NewSignal(at)
+		s.segmented("download-quality", locales.DownloadQualityTitle(), chosen, func() {
+			s.set.DownloadQuality = downloadQualities[chosen.Peek()]
 			s.save()
-		}
+		}, locales.DownloadQualityFollow(), locales.PlaybackQualityBest(), locales.PlaybackQualitySaver())
 	}, "bitrate best data saver premium")
 }

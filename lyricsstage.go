@@ -4,6 +4,7 @@ import (
 	"image/color"
 	"time"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -29,7 +30,7 @@ var (
 	// stageInk is the ink of the stage, and stageDim its quieter one, for
 	// what is small: both read at 4.5:1 on the lightest the ground gets,
 	// that of a white cover under the style's scrim, which a test checks.
-	stageInk = ui.RGB(255, 255, 255)
+	stageInk = mygostyle.RGB(255, 255, 255)
 	stageDim = stageInk.Alpha(0.8)
 )
 
@@ -46,21 +47,40 @@ const stageFade = 600 * time.Millisecond
 
 // stageState is the stage's own.
 type stageState struct {
-	// open is set while the stage shows.
-	open bool
-	// look is what the stage was last built in. When it changes, the lines
-	// change height, and the line sung is centered again at once, not glided
-	// to.
+	// open is set while the stage shows: made as it is first asked for
+	// (stageOpen).
+	open *ui.Signal[bool]
+	// look is what the stage was last made in. When it changes, the lines
+	// change height, and the user's scrolling, which would hold the line sung
+	// back from the middle, goes.
 	look stageLook
-	// glided is set in a frame in which the line sung asked the lyrics to
-	// glide to it, so that the list doesn't jump there too.
-	glided bool
 	// ball is what the line sung tells the ball of itself, which the overlay
 	// over the lyrics paints it from (lyricsballrig.go).
 	ball ballRig
 	// scale is how big the lines are drawn (stageScale): 1, and less in a
 	// window narrower than a phone's.
 	scale float32
+	// moved is the song's going on from line to line, which the lines made
+	// again for it fade from (stageLine).
+	moved stageMoved
+}
+
+// stageMoved is the line sung the stage's lines of the lyrics of lyrics
+// (lyricsTrackKey) were made for last, now, and the one before it, was;
+// fresh is set while the lines made again for the song going on to now are
+// made, until the window's next turn.
+type stageMoved struct {
+	lyrics   string
+	was, now int
+	fresh    bool
+}
+
+// stageOpen is whether the stage shows, which the window's parts follow.
+func (s *shell) stageOpen() *ui.Signal[bool] {
+	if s.stage.open == nil {
+		s.stage.open = ui.NewSignal(false)
+	}
+	return s.stage.open
 }
 
 // lineScale is the scale of the stage's lines, 1 before the stage set one.
@@ -95,101 +115,147 @@ type stageLook struct {
 // toggleStage shows the stage, or hides it. Nothing playing, and a podcast's
 // episode, have no lyrics to show.
 func (s *shell) toggleStage() {
-	if s.stage.open {
-		s.stage.open = false
+	open := s.stageOpen()
+	if open.Peek() {
+		open.Set(false)
 		return
 	}
 	cur, ok := s.st.Current()
 	switch {
 	case !ok:
-		s.notes = append(s.notes, notice(locales.CmdPlayFirst()))
+		s.tell(notice(locales.CmdPlayFirst()))
 	case cur.Track.IsEpisode():
-		s.notes = append(s.notes, notice(locales.LyricsStagePodcast()))
+		s.tell(notice(locales.LyricsStagePodcast()))
 	default:
-		s.stage.open = true
+		open.Set(true)
 	}
 }
 
 // stageKeys run the window's shortcuts, which wait behind a dialog, over the
 // stage: the arrows seek, Space plays and pauses and the rest do what they
-// do elsewhere. The stage has no keys of its own: its style, the size of its
+// do elsewhere, made again as their keys change, as the window's are
+// (shortcuts). The stage has no keys of its own: its style, the size of its
 // text and its ball are Settings'.
-func (s *shell) stageKeys(c *ui.Context) { s.runShortcuts(c) }
+func (s *shell) stageKeys() {
+	ui.DynamicOn(func() string {
+		s.prefs.Get()
+		s.play.Get()
+		return s.shortcutKeys(false)
+	}, func(string) {
+		// The keys a focused control takes are the window's already.
+		keep := len(s.plainKeys)
+		s.bindShortcuts(false)
+		s.plainKeys = s.plainKeys[:keep]
+	})
+}
 
-// lyricStage shows the stage over the window, while it's open.
-func (s *shell) lyricStage(c *ui.Context) {
-	if !s.stage.open {
-		// Shown again, it centers the line sung at once.
-		s.stage.look = stageLook{}
-		return
-	}
-	cur, ok := s.st.Current()
-	if !ok || cur.Track.IsEpisode() {
-		// Nothing to show: an episode has its details, not lyrics.
-		s.stage.open = false
-		return
-	}
-	t, k := cur.Track, &s.lk
-	style := lyricStyleOf(s.set.LyricsStyle)
-	w, h := c.Size()
-	s.stage.scale = stageScale(w)
-	// A style, a size, the ball or a window sets the height of the lines, so
-	// the line sung is no longer in the middle: center it again, at once, and
-	// let the user's scrolling go, which would hold it back.
-	if look := (stageLook{style.id, s.set.LyricsSize, s.set.LyricsBall, w, h}); look != s.stage.look {
-		s.stage.look = look
-		view := &s.lyricsView.stage
-		view.scrolled, view.userAt = -1, time.Time{}
-	}
-	// Its lyrics refresh with the page, as the side panel's do.
-	s.collecting = true
-	defer func() { s.collecting = false }()
-	ui.DialogBase(c, &s.stage.open, func(_, panel ui.Element) {
+// stageKey is what the stage is made again for: what sets the height of its
+// lines, the track, and the room the system's bars take at the window's top
+// and foot.
+type stageKey struct {
+	look        stageLook
+	track       entryNow
+	top, bottom float32
+}
+
+// lyricStage shows the stage over the window, while it's open. It closes
+// for nothing playing, and for an episode, which has its details, not
+// lyrics.
+func (s *shell) lyricStage() {
+	c := ui.Current()
+	open := s.stageOpen()
+	ui.Watch(func() bool {
+		if !open.Get() {
+			return false
+		}
+		cur, ok := s.play.Get().Current()
+		return !ok || cur.Track.IsEpisode()
+	}, func(none, _ bool) {
+		if none {
+			open.Set(false)
+		}
+	})
+	ui.DialogBase(open, func(_, panel ui.Element) {
+		size, safe := c.Size(), c.SafeArea()
 		// The panel fills the window, so that no click falls on the backdrop,
 		// which would close the stage.
-		panel.Size(w, h).Label(locales.LyricsFullScreen()).Clip()
+		panel.Style(mygostyle.Width(func() float32 { return size.Get().Width }), mygostyle.Height(func() float32 { return size.Get().Height }),
+			mygostyle.Background(mygostyle.RGB(0, 0, 0)), mygostyle.Overflow(mygostyle.Clip)).Label(locales.LyricsFullScreen())
 		// The focus starts on a point that is nothing to press, without a
 		// ring, so that Enter, pressed by a user who opened the stage with
 		// its keys, doesn't press the close button, which would have the
 		// focus. Not the panel: DialogBase makes it clickable, and a click
 		// takes Space, which plays and pauses.
-		ui.Box(c.Key("stage-focus")).Absolute().Top(0).Left(0).Size(1, 1).Label(locales.LyricsFullScreen()).Focusable().AutoFocus().FocusRing(false)
-		s.stageGround(c, panel, t, style)
-		s.stageKeys(c)
-		top, _, bottom, _ := c.SafeArea()
-		if w < phoneWidth {
-			s.stageUpright(c, t, w, h, top, bottom, style)
-			s.stageClose(c, top+28)
-			return
-		}
-		margin := max(24, 0.03*w)
-		left := min(max(0.26*w, 190), 380)
-		cover := min(left, 0.42*h)
-		// A narrow window has room for the lyrics before the buttons and the
-		// covers of the queue.
-		controls, queue := w >= 600, w >= 760
-		ui.Row(c).Size(w, h).AlignItems(ui.Center).Padding(0, margin).Gap(max(20, 0.02*w)).Children(func() {
-			ui.Row(c).Shrink(0).AlignItems(ui.Start).Gap(16).Children(func() {
-				if controls {
-					s.stageControls(c, cover)
-				}
-				ui.Column(c).Width(left).Shrink(0).AlignItems(ui.Center).Gap(14).Children(func() {
-					s.stageCover(c, t, cover, style)
-					ui.Text(c, t.Title).FontSize(k.size(1)).FontWeight(700).TextColor(stageInk).TextAlign(ui.Center).MaxLines(2)
-					ui.Text(c, names(t.Artists)).FontSize(k.smallSize()).TextColor(stageDim).TextAlign(ui.Center).MaxLines(1)
-				})
-			})
-			ui.Column(c).Grow(1).MinWidth(0).Height(h).Children(func() {
-				s.lyricsWith(c, lyricsOptions{stage: &style})
-				// The ball flies over the lyrics, and past the list's edges.
-				ballOverlay(c, &s.stage.ball)
-			})
-			if queue {
-				s.stageQueue(c, h)
-			}
-		})
-		s.stageClose(c, top+20)
+		ui.Box().Key("stage-focus").Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Left(0), mygostyle.Width(1), mygostyle.Height(1)).Label(locales.LyricsFullScreen()).Focusable().AutoFocus().FocusRing(false)
+		s.stageKeys()
+		// Its lyrics refresh with the page, as the side panel's do.
+		pg := s.newPage(panelPath)
+		ui.DynamicOn(func() stageKey {
+			set, w, in := s.prefs.Get(), size.Get(), safe.Get()
+			look := stageLook{lyricStyleOf(set.LyricsStyle).id, set.LyricsSize, set.LyricsBall, w.Width, w.Height}
+			return stageKey{look: look, track: s.curEntry.Get(), top: in.Top, bottom: in.Bottom}
+		}, func(key stageKey) { s.inPage(pg, func() { s.stageBody(key) }) })
 	})
+}
+
+// stageBody is what the stage shows of the track playing, as key says.
+func (s *shell) stageBody(key stageKey) {
+	cur, ok := s.st.Current()
+	if !ok || cur.Track.IsEpisode() {
+		return
+	}
+	t, k := cur.Track, &s.lk
+	style := lyricStyleOf(key.look.style)
+	w, h, top, bottom := key.look.w, key.look.h, key.top, key.bottom
+	s.stage.scale = stageScale(w)
+	// The lyrics made again center the line sung at once. A style, a size,
+	// the ball or a window sets the height of the lines, so the line sung is
+	// no longer in the middle: the user's scrolling, which would hold it
+	// back, goes too. Shown again, the stage starts so.
+	view := &s.lyricsView.stage
+	view.scrolled = -1
+	if key.look != s.stage.look {
+		s.stage.look = key.look
+		view.userAt = time.Time{}
+	}
+	ui.OnCleanup(func() {
+		if !s.stageOpen().Peek() {
+			s.stage.look, s.stage.moved = stageLook{}, stageMoved{}
+		}
+	})
+	s.stageGround(t, style)
+	if w < phoneWidth {
+		s.stageUpright(t, w, h, top, bottom, style)
+		s.stageClose(top + 28)
+		return
+	}
+	margin := max(24, 0.03*w)
+	left := min(max(0.26*w, 190), 380)
+	cover := min(left, 0.42*h)
+	// A narrow window has room for the lyrics before the buttons and the
+	// covers of the queue.
+	controls, queue := w >= 600, w >= 760
+	ui.Row().Style(mygostyle.Width(w), mygostyle.Height(h), mygostyle.Align(mygostyle.Center), mygostyle.Padding(0, margin), mygostyle.Gap(max(20, 0.02*w))).Children(func() {
+		ui.Row().Style(mygostyle.NoShrink(true), mygostyle.Align(mygostyle.Start), mygostyle.Gap(16)).Children(func() {
+			if controls {
+				s.stageControls(cover)
+			}
+			ui.Column().Style(mygostyle.Width(left), mygostyle.NoShrink(true), mygostyle.Align(mygostyle.Center), mygostyle.Gap(14)).Children(func() {
+				s.stageCover(t, cover, style)
+				ui.Text(t.Title).Style(mygostyle.FontSize(k.size(1)), mygostyle.FontWeight(700), mygostyle.TextColor(stageInk), mygostyle.TextAlign(mygostyle.Center), mygostyle.MaxLines(2))
+				ui.Text(names(t.Artists)).Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(stageDim), mygostyle.TextAlign(mygostyle.Center), mygostyle.MaxLines(1))
+			})
+		})
+		ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Height(h)).Children(func() {
+			s.lyricsWith(lyricsOptions{stage: &style})
+			// The ball flies over the lyrics, and past the list's edges.
+			ballOverlay(&s.stage.ball)
+		})
+		if queue {
+			s.stageQueue(h)
+		}
+	})
+	s.stageClose(top + 20)
 }
 
 // stageUpright lays the stage out in a window narrower than a phone's, as
@@ -197,99 +263,114 @@ func (s *shell) lyricStage(c *ui.Context) {
 // over the lyrics, which take the whole width. The cover's column of a
 // computer's stage would leave the lyrics a third of the width, a word or
 // two a line. It keeps clear of the system's bars, top and bottom.
-func (s *shell) stageUpright(c *ui.Context, t media.Track, w, h, top, bottom float32, style lyricStyle) {
+func (s *shell) stageUpright(t media.Track, w, h, top, bottom float32, style lyricStyle) {
 	k := &s.lk
-	ui.Column(c).Size(w, h).Padding(top+20, 0, bottom, 0).Children(func() {
+	ui.Column().Style(mygostyle.Width(w), mygostyle.Height(h), mygostyle.Padding(top+20, 0, bottom, 0)).Children(func() {
 		// The end leaves room for the close button (stageClose).
-		ui.Row(c.Key("stage-head")).Shrink(0).AlignItems(ui.Center).Gap(12).PaddingStart(20).PaddingEnd(72).PaddingBottom(8).Children(func() {
-			s.stageCover(c, t, 56, style)
-			ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
-				ui.Text(c, t.Title).FontSize(k.bodySize()).FontWeight(700).TextColor(stageInk).MaxLines(1)
-				ui.Text(c, names(t.Artists)).FontSize(k.smallSize()).TextColor(stageDim).MaxLines(1)
+		ui.Row().Key("stage-head").Style(mygostyle.NoShrink(true), mygostyle.Align(mygostyle.Center), mygostyle.Gap(12), mygostyle.PaddingStart(20), mygostyle.PaddingEnd(72), mygostyle.PaddingBottom(8)).Children(func() {
+			s.stageCover(t, 56, style)
+			ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Gap(2)).Children(func() {
+				ui.Text(t.Title).Style(mygostyle.FontSize(k.bodySize()), mygostyle.FontWeight(700), mygostyle.TextColor(stageInk), mygostyle.MaxLines(1))
+				ui.Text(names(t.Artists)).Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(stageDim), mygostyle.MaxLines(1))
 			})
 		})
-		ui.Column(c).Grow(1).MinHeight(0).Children(func() {
-			s.lyricsWith(c, lyricsOptions{stage: &style})
+		ui.Column().Style(mygostyle.Grow(1), mygostyle.MinHeight(0)).Children(func() {
+			s.lyricsWith(lyricsOptions{stage: &style})
 			// The ball flies over the lyrics, and past the list's edges.
-			ballOverlay(c, &s.stage.ball)
+			ballOverlay(&s.stage.ball)
 		})
 	})
 }
 
-// stageGround paints the ground of the stage on its panel: the track's cover,
-// blurred once as it loads to a wash of its colours, and stretched over it.
-func (s *shell) stageGround(c *ui.Context, panel ui.Element, t media.Track, st lyricStyle) {
+// stageGround paints the ground of the stage, under what it shows: the
+// track's cover, blurred once as it loads to a wash of its colours, and
+// stretched over it.
+func (s *shell) stageGround(t media.Track, st lyricStyle) {
 	var b *ui.Bitmap
-	if len(t.Artwork) > 0 {
-		b = s.art.blurred(c, artworkURL(t.Artwork, 96), 96)
-	}
 	accent := s.lk.accent
-	panel.Background(ui.RGB(0, 0, 0)).Draw(func(p *ui.Painter, r ui.Rect) { paintStageGround(p, r, b, accent, st.scrim) })
+	ground := ui.Box().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Right(0), mygostyle.Bottom(0), mygostyle.Left(0)).PassThrough(true)
+	ground.Draw(func(p *ui.Painter, r ui.Rect) { paintStageGround(p, r, b, accent, st.scrim) })
+	if len(t.Artwork) > 0 {
+		url := artworkURL(t.Artwork, 96)
+		// The cover paints as it loads.
+		ui.Effect(func() {
+			b = s.art.blurred(url, 96)
+			ground.Repaint()
+		})
+	}
 }
 
 // paintStageGround paints the ground of the stage on r: the cover b,
 // stretched over it, then a dark layer of the scrim's strength, and a
 // gradient that darkens its foot. Without a cover, the accent's light stands
 // in for it.
-func paintStageGround(p *ui.Painter, r ui.Rect, b *ui.Bitmap, accent ui.Color, scrim float32) {
+func paintStageGround(p *ui.Painter, r ui.Rect, b *ui.Bitmap, accent mygostyle.Color, scrim float32) {
 	if b != nil {
 		p.Image(b, r, ui.Cover)
 	} else {
 		p.Fill(r, accent.Alpha(0.4), 0)
 	}
 	p.Fill(r, col(color.NRGBA{A: uint8(255 * scrim)}), 0)
-	p.FillGradient(r, ui.LinearGradient{From: ui.Transparent, To: ui.RGBA(0, 0, 0, 120.0/255), Angle: 180}, 0)
+	p.FillGradient(r, ui.LinearGradient{From: mygostyle.Transparent, To: mygostyle.RGBA(0, 0, 0, 120.0/255), Angle: 180}, 0)
 }
 
-// stageCover shows the track's cover, size across, in the style's corners.
-func (s *shell) stageCover(c *ui.Context, t media.Track, size float32, st lyricStyle) {
-	frame := ui.Box(c.Key("stage-cover")).Size(size, size).Shrink(0).Radius(st.cover).Clip().Shadow(0, 14, 44, 0, ui.RGBA(0, 0, 0, 140.0/255))
-	var b *ui.Bitmap
-	if len(t.Artwork) > 0 {
-		b = s.art.getLarge(c, s.artAt(t.Artwork, size), s.artPixels(size))
-	}
-	if b == nil {
-		frame.Background(stageInk.Alpha(0.12))
-	}
-	frame.Children(func() {
-		if b != nil {
-			ui.Image(c, b).Size(size, size).Fit(ui.Cover)
+// stageCover shows the track's cover, size across, in the style's corners,
+// as it loads.
+func (s *shell) stageCover(t media.Track, size float32, st lyricStyle) {
+	frame := ui.Box().Key("stage-cover").Style(mygostyle.Width(size), mygostyle.Height(size), mygostyle.NoShrink(true), mygostyle.Radius(st.cover), mygostyle.Overflow(mygostyle.Clip), mygostyle.Shadow(mygostyle.BoxShadow{X: 0, Y: 14, Blur: 44, Spread: 0, Color: mygostyle.RGBA(0, 0, 0, 140.0/255)}))
+	bitmap := func() *ui.Bitmap {
+		if len(t.Artwork) == 0 {
+			return nil
 		}
+		return s.art.getLarge(s.artAt(t.Artwork, size), s.artPixels(size))
+	}
+	frame.Style(mygostyle.Background(func() mygostyle.Color {
+		if bitmap() == nil {
+			return stageInk.Alpha(0.12)
+		}
+		return mygostyle.Transparent
+	}))
+	frame.Children(func() {
+		ui.Image(func() ui.ImageSource {
+			if b := bitmap(); b != nil {
+				return b
+			}
+			return nil
+		}).Fit(ui.Cover).Style(mygostyle.Width(size), mygostyle.Height(size))
 	})
 }
 
 // stageClose is the button that closes the stage, at its top end, top
 // down from the window's top.
-func (s *shell) stageClose(c *ui.Context, top float32) {
-	b := s.buttonBase(c.Key("stage-close")).Absolute().Top(top).End(20).Size(40, 40).Radius(20).Label(locales.LyricsStageClose()).Cursor(ui.CursorPointer).Tooltip(locales.LyricsStageCloseTip())
-	if b.Hovered() {
-		b.Background(stageInk.Alpha(0.16))
-	}
-	b.Children(func() { ui.Icon(c, icon("close")).FontSize(18).TextColor(stageInk) })
-	if b.Clicked() {
-		s.stage.open = false
-	}
+func (s *shell) stageClose(top float32) {
+	b := s.buttonBase().Key("stage-close").Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(top), mygostyle.InsetEnd(20), mygostyle.Width(40), mygostyle.Height(40), mygostyle.Radius(20),
+		mygostyle.Cursor(mygostyle.CursorPointer), mygostyle.TextColor(stageInk), s.hover(mygostyle.Background(stageInk.Alpha(0.16)))).
+		Label(locales.LyricsStageClose()).Tooltip(locales.LyricsStageCloseTip())
+	b.Children(func() { ui.Icon(icon("close")).Style(mygostyle.FontSize(18)) })
+	b.OnClick(func() {
+		s.stageOpen().Set(false)
+	})
 }
 
 // stageCredit names where the lyrics come from, as lyricsCredit does, in
 // the stage's ink: their licence asks for it wherever they show.
-func (s *shell) stageCredit(c *ui.Context, ly lyrics.Lyrics) {
+func (s *shell) stageCredit(ly lyrics.Lyrics) {
 	if ly.Source == "" {
 		return
 	}
-	ui.RichText(c).FontSize(s.lk.captionSize()).TextColor(stageDim).Padding(16, 28).Children(func() {
-		s.creditParts(c, ly)
-	})
+	ui.RichText(func() {
+		s.creditParts(ly)
+	}).Style(mygostyle.FontSize(s.lk.captionSize()), mygostyle.TextColor(stageDim), mygostyle.Padding(16, 28))
 }
 
 // lyricsEmpty says why there are no lyrics to show, in the panel's ink, or
 // the stage's when o is for the stage.
-func (s *shell) lyricsEmpty(c *ui.Context, o lyricsOptions, text string) {
+func (s *shell) lyricsEmpty(o lyricsOptions, text string) {
 	if o.stage == nil {
-		s.emptyIn(c, text)
+		s.emptyIn(text)
 		return
 	}
-	ui.Text(c, text).FontSize(s.lk.size(1.25)).TextColor(stageDim).Padding(8, 28)
+	ui.Text(text).Style(mygostyle.FontSize(s.lk.size(1.25)), mygostyle.TextColor(stageDim), mygostyle.Padding(8, 28))
 }
 
 // lyricStyleCommands choose the style of the lyrics from the command

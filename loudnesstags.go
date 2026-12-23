@@ -32,28 +32,27 @@ func (s *shell) albumLoudnessTagsItem(m *ui.Menu, source media.Source, id, name 
 // loudnessTagsOf is the item of either menu: wanted counts the songs it
 // writes, write writes them.
 func (s *shell) loudnessTagsOf(m *ui.Menu, name string, wanted func() int, write func() (int, error)) {
-	if !m.Item(locales.LoudnessTagsWrite()).Chosen() {
-		return
-	}
-	n := wanted()
-	if n == 0 {
-		s.notes = append(s.notes, notice(locales.LoudnessTagsNone(name)))
-		return
-	}
-	s.ask(locales.LoudnessTagsTitle(), locales.LoudnessTagsAsk(n, name), locales.LoudnessTagsButton(), func() {
-		s.notes = append(s.notes, notice(locales.LoudnessTagsWriting(n, name)))
-		go func() {
-			done, err := write()
-			s.update(func() {
-				switch {
-				case err != nil && done > 0:
-					s.notes = append(s.notes, notice(locales.LocalTagsSavedSome(done, n, sentenceOf(errorText(err)))))
-				case err != nil:
-					s.notes = append(s.notes, noticeOf(err))
-				default:
-					s.notes = append(s.notes, notice(locales.LoudnessTagsWritten(done, name)))
-				}
-			})
-		}()
+	m.Item(locales.LoudnessTagsWrite()).OnClick(func() {
+		n := wanted()
+		if n == 0 {
+			s.tell(notice(locales.LoudnessTagsNone(name)))
+			return
+		}
+		s.ask(locales.LoudnessTagsTitle(), locales.LoudnessTagsAsk(n, name), locales.LoudnessTagsButton(), func() {
+			s.tell(notice(locales.LoudnessTagsWriting(n, name)))
+			go func() {
+				done, err := write()
+				s.update(func() {
+					switch {
+					case err != nil && done > 0:
+						s.tell(notice(locales.LocalTagsSavedSome(done, n, sentenceOf(errorText(err)))))
+					case err != nil:
+						s.tell(noticeOf(err))
+					default:
+						s.tell(notice(locales.LoudnessTagsWritten(done, name)))
+					}
+				})
+			}()
+		})
 	})
 }

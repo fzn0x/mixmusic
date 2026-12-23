@@ -61,7 +61,7 @@ func TestCacheUnlimitedAndCustomUI(t *testing.T) {
 	clickRole(t, s, tt, ui.RoleTextField, "Custom cache size")
 	tt.Type("2.5 GB")
 	tt.Key(0, ui.KeyEnter)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got := s.svc.Preferences.Get().CacheSizeMB; got != 2560 {
 		t.Fatalf("after 2.5 GB: CacheSizeMB = %d, want 2560", got)
@@ -74,7 +74,7 @@ func TestCacheUnlimitedAndCustomUI(t *testing.T) {
 	}
 	tt.Type("3000 MB")
 	tt.Key(0, ui.KeyEnter)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got := s.svc.Preferences.Get().CacheSizeMB; got != 3000 {
 		t.Fatalf("after 3000 MB: CacheSizeMB = %d, want 3000", got)
@@ -87,7 +87,7 @@ func TestCacheUnlimitedAndCustomUI(t *testing.T) {
 	}
 	tt.Type("0")
 	tt.Key(0, ui.KeyEnter)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got := s.svc.Preferences.Get().CacheSizeMB; got != 3000 {
 		t.Errorf("invalid input changed CacheSizeMB to %d", got)
@@ -131,6 +131,7 @@ func TestPseudoLocaleCacheSettings(t *testing.T) {
 	s.refresh()
 	tt := testerOf(t, s, 1280, 4000)
 	tt.SetLocale("en-XA")
+	t.Cleanup(func() { tt.SetLocale("") })
 	show(s, tt, "/settings/playback")
 	// Verify cache folder path (if shown) is allowed as non-localized text.
 	var paths []string

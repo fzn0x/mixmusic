@@ -4,9 +4,11 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
@@ -43,7 +45,7 @@ func OpenMini(a *app.App) *mygo.Window {
 	s.follow(append(s.followMiniPanel(), s.win.OnClose(func(*mygo.CloseEvent) { s.compactMini() }),
 		// No frame comes while the window is minimized, to stop the picture
 		// of a music video, and its web view closes with it (#685).
-		s.win.OnMinimize(func() { s.update(s.idleVideo) }), s.closeVideo)...)
+		s.win.OnMinimize(func() { s.update(s.idleVideo) }), s.win.OnRestore(func() { s.update(s.wakeVideo) }), s.closeVideo)...)
 	s.captureMiniFromEnv()
 	return s.win
 }
@@ -86,100 +88,177 @@ func (s *shell) miniWindow() mygo.WindowOptions {
 // which seeks. The panel shows above or below the player, where the
 // window grows for it (minipanel.go). Dragging it anywhere but its
 // controls moves the window.
-func (s *shell) miniView(c *ui.Context) {
-	s.st = s.p.State()
-	s.applyMiniZoom(c)
+//
+// It runs once, as the window opens. What its window did in every frame
+// before MyGo 1.0 (the zoom, the artwork's colour, the shape, the video
+// window, staying on top) its keepers do as the settings and the player
+// change, and the player is made again as its frame changes: the window's
+// size, what plays, the panel (miniFrame).
+func (s *shell) miniView() {
+	c := ui.Current()
+	s.setCtx(c)
+	ui.OnCleanup(func() { s.setCtx(nil) })
+	s.mount()
 	// The mini player runs no shortcuts (#38) but the zoom's, and Escape,
 	// which closes its panel: pointerKeys leaves its controls no keys.
 	s.plainKeys = s.plainKeys[:0]
-	s.runZoomShortcuts(c)
-	s.followArtwork()
-	c.SetTheme(&s.lk.theme)
-	s.toasts(c)
-	s.beginMini(c)
-	s.followMiniVideo(c)
-	s.followMiniOnTop()
-	k := &s.lk
-	w, h := c.Size()
-	part, room := s.miniHeights(h)
-	// As the video window (minivideo.go), it has no shape, nor a panel.
-	video := s.miniVideoNow()
-	shape := ""
-	if video {
-		s.mini.live, s.mini.height = "", h
-		room = 0
-	} else {
-		shape = s.miniShape(c, w, h, part)
-	}
-	_, ok := s.st.Current()
-	bg := k.bg
-	if video {
-		bg = ui.RGB(0, 0, 0)
-	}
-	// A click in it leaves the focus where it was: the mini player runs no
-	// shortcuts (#38), and Space would press the button clicked last again.
-	root := ui.Column(c).Fill().Background(bg).TextColor(k.text).Font(k.body).DragWindow().KeepFocus().DrawOver(s.notePixels)
-	// The panel above the player comes after it, for Tab, as below it.
-	if !s.mini.below {
-		root.Reverse()
-	}
-	// Its menu, on a right click, holds the buttons the window has no
-	// room for, and sets the speed of what plays.
-	root.ContextMenu(s.miniMenu)
-	if !video {
-		s.groundOf(c, root, true)
-	}
-	root.Children(func() {
-		if video {
-			s.miniVideoWindow(c, root, w, h)
-			return
-		}
-		seekLine := func() {
-			if ok && !s.st.Live {
-				// The progress reads left to right in every language: built in a
-				// box over the player that the pointer passes through.
-				ui.Box(c.Key("mini-seek-line")).Direction(ui.LeftToRight).Absolute().Fill().PassThrough().Children(func() { s.miniSeek(c, w) })
-			}
-		}
-		switch shape {
-		case settings.MiniStrip:
-			ui.Row(c.Key("mini-player")).Height(part).Shrink(0).Children(func() {
-				s.miniStrip(c, w)
-				seekLine()
-			})
-		case settings.MiniCard:
-			ui.Column(c.Key("mini-player")).Height(part).Shrink(0).Children(func() {
-				s.miniCard(c, w, part)
-				seekLine()
-			})
-		default:
-			ui.Row(c.Key("mini-player")).Height(part).Shrink(0).Children(func() {
-				// The artwork is square, but narrower in a narrow window, which it
-				// leaves the transport.
-				side := min(part, max(w-miniRoom, 0))
-				s.miniPicture(c, side, part, miniArt, part, nil)
-				s.miniBody(c, w-side)
-				seekLine()
-			})
-		}
-		if room > 0 {
-			s.miniPanel(c, w, room)
-		}
-	})
-	s.miniEscape(c)
-	s.moveMini(c)
+	s.zoomShortcuts()
+	s.keepUp(s.applyMiniZoom, s.followArtwork, s.beginMini, s.followMiniShape, s.followMiniVideo, s.followMiniOnTop)
+	s.toastSoon()
+	size := c.Size()
+	frame := ui.NewMemo(func() miniFrame { return s.miniFrameOf(size.Get()) })
+	ui.Watch(frame.Get, func(f, _ miniFrame) { s.settleMini(f) })
+	s.miniEscape()
 	s.miniPages()
-	if s.mini.win != nil {
+	ui.DynamicOn(s.layout.Get, func(int) { s.miniWindowBody(frame) })
+}
+
+// miniFrame is what the mini player's parts are made of, and made again as
+// it changes: the window's size, the player's part of it and the panel's,
+// the shape, what plays, and the buttons that come and go with it. What
+// changes more often, as the time and the play button, is bound.
+type miniFrame struct {
+	w, h, part, room float32
+	video, below     bool
+	shape, shown     string
+	entry            entryNow
+	ok, live, skips  bool
+	// picture is whether the cover plays the picture of a music video.
+	picture bool
+	// videoButton is whether the Video button shows (miniVideoShows).
+	videoButton bool
+	// failed is whether the Error button shows.
+	failed bool
+	// loads counts what the window fetched as it landed (loadsChanged).
+	loads uint64
+}
+
+// miniFrameOf is the frame of a window the size given, as the settings, the
+// player and the mini player's own state (miniChanged) have it.
+func (s *shell) miniFrameOf(size ui.Size) miniFrame {
+	s.miniTick().Get()
+	s.play.Get()
+	s.prefs.Get()
+	m := &s.mini
+	w, h := size.Width, size.Height
+	part, room := s.miniHeights(h)
+	// What the parts fetched lands, as the stream of a music video's
+	// picture: the parts are made again for it.
+	f := miniFrame{w: w, h: h, part: part, room: room, below: m.below, shown: m.shown, loads: s.loadsVer.Get()}
+	f.video = s.miniVideoNow()
+	if f.video {
+		f.room = 0
+	} else {
+		f.shape = s.miniLayoutShape(w, part)
+	}
+	cur, ok := s.st.Current()
+	f.ok, f.live, f.skips = ok, s.st.Live, s.skipsShow()
+	if ok {
+		f.entry = entryNow{cur.UID, cur.Tags}
+	}
+	_, f.picture = s.videoTrack()
+	f.videoButton = s.miniVideoShows()
+	_, f.failed = s.miniFailure()
+	return f
+}
+
+// miniWindowBody builds the mini player's window, made again as the look
+// changes.
+func (s *shell) miniWindowBody(frame *ui.Memo[miniFrame]) {
+	k := &s.lk
+	m := &s.mini
+	// The parts follow the frame, but while a button of theirs is pressed
+	// (miniHeld).
+	held := m.heldSig()
+	if held.Peek() {
+		ui.Current().Post(func() { held.Set(false) })
+	}
+	parts := ui.NewSignal(frame.Peek())
+	ui.Watch(func() miniFrame {
+		if held.Get() {
+			return parts.Peek()
+		}
+		return frame.Get()
+	}, func(f, _ miniFrame) { parts.Set(f) })
+	// As the video window (minivideo.go), it has no shape, nor a panel.
+	ui.DynamicOn(func() bool { return frame.Get().video }, func(video bool) {
+		bg := k.bg
+		if video {
+			bg = style.RGB(0, 0, 0)
+		}
+		// A click in it leaves the focus where it was: the mini player runs no
+		// shortcuts (#38), and Space would press the button clicked last again.
+		// The panel above the player comes after it, for Tab, as below it.
+		root := ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(bg), style.TextColor(k.text), style.Font(k.body),
+			style.Reverse(func() bool { return !frame.Get().below })).DragWindow().KeepFocus().DrawOver(s.notePixels)
+		// Its menu, on a right click, holds the buttons the window has no
+		// room for, and sets the speed of what plays.
+		root.ContextMenu(s.miniMenu)
+		if !video {
+			s.groundOf(root, true)
+		}
+		root.Children(func() {
+			ui.DynamicOn(parts.Get, func(f miniFrame) {
+				s.miniParts(root, f)
+				// What plays in the frame, for the menus.
+				m.live, m.height = f.shape, f.h
+				if f.video {
+					m.live = ""
+				}
+			})
+		})
+		s.overlay()
+	})
+	if m.win != nil {
 		// What the menus of the queue's entries show and ask, as a
 		// track's Track info and a new mix's name, and Save's Choose
 		// playlists… (savechoose.go).
-		s.questionDialog(c)
-		s.trackInfoDialog(c)
-		s.choosePlaylistsDialog(c)
-		s.promptDialog(c)
+		s.questionDialog()
+		s.trackInfoDialog()
+		s.choosePlaylistsDialog()
+		s.promptDialog()
 	}
-	s.overlay(c)
-	s.followVideo()
+}
+
+// miniParts builds the player of the frame f in the window's root, and its
+// panel.
+func (s *shell) miniParts(root ui.Element, f miniFrame) {
+	w, h, part := f.w, f.h, f.part
+	if f.video {
+		s.miniVideoWindow(root, w, h)
+		return
+	}
+	seekLine := func() {
+		if f.ok && !f.live {
+			// The progress reads left to right in every language: built in a
+			// box over the player that the pointer passes through.
+			ui.Box().Key("mini-seek-line").Direction(ui.LeftToRight).Style(style.Position(style.Absolute), style.Width(style.Fill), style.Height(style.Fill)).PassThrough(true).Children(func() { s.miniSeek(w) })
+		}
+	}
+	switch f.shape {
+	case settings.MiniStrip:
+		ui.Row().Key("mini-player").Style(style.Height(part), style.NoShrink(true)).Children(func() {
+			s.miniStrip(w)
+			seekLine()
+		})
+	case settings.MiniCard:
+		ui.Column().Key("mini-player").Style(style.Height(part), style.NoShrink(true)).Children(func() {
+			s.miniCard(w, part)
+			seekLine()
+		})
+	default:
+		ui.Row().Key("mini-player").Style(style.Height(part), style.NoShrink(true)).Children(func() {
+			// The artwork is square, but narrower in a narrow window, which it
+			// leaves the transport.
+			side := min(part, max(w-miniRoom, 0))
+			s.miniPicture(side, part, miniArt, part, nil)
+			s.miniBody(w - side)
+			seekLine()
+		})
+	}
+	if f.room > 0 {
+		s.miniPanel(w, f.room)
+	}
 }
 
 // miniPicture is the picture of what plays, w wide and h high, the artwork
@@ -188,36 +267,55 @@ func (s *shell) miniView(c *ui.Context) {
 // unless the music video that plays has its picture here (#685), which
 // takes up to pic of the height, letterboxed. An h of 0 leaves it the
 // height its box is given.
-func (s *shell) miniPicture(c *ui.Context, w, h, px, pic float32, over func()) {
-	art := ui.Box(c.Key("mini-art")).Width(w).Clip()
+func (s *shell) miniPicture(w, h, px, pic float32, over func()) {
+	art := ui.Box().Key("mini-art").Style(style.Width(w), style.Overflow(style.Clip))
 	if h > 0 {
-		art.Height(h).Shrink(0)
+		art.Style(style.Height(h), style.NoShrink(true))
 	} else {
-		art.Grow(1).MinHeight(0)
+		art.Style(style.Grow(1), style.MinHeight(0))
 	}
 	cur, ok := s.st.Current()
 	rec, video := s.videoTrack()
 	video = video && ok && w >= 1 && pic >= 1
-	var b *ui.Bitmap
+	var images []media.Image
 	if ok && !video {
-		b = s.art.getLarge(c, s.artAt(cur.Track.Artwork, px), s.artPixels(px))
+		images = cur.Track.Artwork
+	}
+	// The artwork, as it loads: a grey frame until it comes.
+	bitmap := func() *ui.Bitmap {
+		if len(images) == 0 {
+			return nil
+		}
+		return s.art.getLarge(s.artAt(images, px), s.artPixels(px))
 	}
 	switch {
 	case video:
-		art.Background(ui.RGB(0, 0, 0)).AlignItems(ui.Center).Justify(ui.Center)
-	case b == nil:
-		art.Background(s.lk.surface3)
+		art.Style(style.Background(style.RGB(0, 0, 0)), style.Align(style.Center), style.Justify(style.Center))
+	case ok:
+		art.Style(style.Background(func() style.Color {
+			if bitmap() == nil {
+				return s.lk.surface3
+			}
+			return style.Transparent
+		}))
+	default:
+		art.Style(style.Background(s.lk.surface3))
 	}
 	art.Children(func() {
 		if video {
-			s.videoSleeveIn(c, cur.Track, rec, w, pic, false)
+			s.videoSleeveIn(cur.Track, rec, w, pic, false)
 		}
-		if b != nil {
-			img := ui.Image(c, b).Fit(ui.Cover)
+		if len(images) > 0 {
+			img := ui.Image(func() ui.ImageSource {
+				if b := bitmap(); b != nil {
+					return b
+				}
+				return nil
+			}).Fit(ui.Cover)
 			if h > 0 {
-				img.Size(w, h)
+				img.Style(style.Width(w), style.Height(h))
 			} else {
-				img.Fill()
+				img.Style(style.Width(style.Fill), style.Height(style.Fill))
 			}
 		}
 		if over != nil {
@@ -229,27 +327,33 @@ func (s *shell) miniPicture(c *ui.Context, w, h, px, pic float32, over func()) {
 // miniBody is what the mini player shows beside its artwork, w wide: the
 // title with the window's buttons, the artists and the time with the
 // panels' buttons, and the transport.
-func (s *shell) miniBody(c *ui.Context, w float32) {
-	ui.Column(c).Grow(1).MinWidth(0).Padding(2, 0, miniSeekRoom-4).PaddingStart(12).PaddingEnd(4).
-		Gap(4).Justify(ui.Center).Children(func() {
-		ui.Column(c).MinWidth(0).Children(func() {
-			s.miniTitleRow(c, true)
-			s.miniLineRow(c)
+func (s *shell) miniBody(w float32) {
+	ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Padding(2, 0, miniSeekRoom-4), style.PaddingStart(12), style.PaddingEnd(4), style.Gap(4), style.Justify(style.Center)).
+		Children(func() {
+			ui.Column().Style(style.MinWidth(0)).Children(func() {
+				s.miniTitleRow(true)
+				s.miniLineRow()
+			})
+			s.miniControls(w - 16)
 		})
-		s.miniControls(c, w-16)
-	})
 }
 
 // miniNowPlaying is the title and the artists of what plays, or the words
 // of a mini player with nothing to play, and whether something plays.
 func (s *shell) miniNowPlaying() (title, line string, ok bool) {
+	return s.miniWords(s.st)
+}
+
+// miniWords is miniNowPlaying of the player's state st: read s.play.Get()
+// in a binding.
+func (s *shell) miniWords(st player.State) (title, line string, ok bool) {
 	k := &s.lk
-	cur, ok := s.st.Current()
+	cur, ok := st.Current()
 	title, line = k.words(locales.MiniRowNothingPlaying()), locales.MiniRowPlaySomething()
 	if ok {
 		title, line = cur.Track.Title, names(cur.Track.Artists)
 	}
-	if ok && s.st.Waiting {
+	if ok && st.Waiting {
 		line = locales.PlayerWaiting(line)
 	}
 	return title, line, ok
@@ -257,53 +361,52 @@ func (s *shell) miniNowPlaying() (title, line string, ok bool) {
 
 // miniTitleRow is the title of what plays, with the window's buttons after
 // it when buttons is set.
-func (s *shell) miniTitleRow(c *ui.Context, buttons bool) {
+func (s *shell) miniTitleRow(buttons bool) {
 	k := &s.lk
-	title, _, _ := s.miniNowPlaying()
-	ui.Row(c).Gap(2).AlignItems(ui.Center).MinWidth(0).Children(func() {
-		ui.Text(c, title).FontSize(k.size(1.25)).FontWeight(k.titleWeight()).Font(k.display).
-			LetterSpacing(k.tracking(-0.02, k.size(1.25))).SingleLine().Grow(1).MinWidth(0).PaddingEnd(6)
+	ui.Row().Style(style.Gap(2), style.Align(style.Center), style.MinWidth(0)).Children(func() {
+		ui.Text(func() string { title, _, _ := s.miniWords(s.play.Get()); return title }).Style(style.FontSize(k.size(1.25)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.LetterSpacing(k.tracking(-0.02, k.size(1.25))), style.SingleLine(true), style.Grow(1), style.MinWidth(0), style.PaddingEnd(6))
 		if buttons {
-			s.miniWindowButtons(c, 26, 15)
+			s.miniWindowButtons(26, 15)
 		}
 	})
 }
 
 // miniWindowButtons are the buttons that open MixMusic, keep the window on
-// top and close it, size wide and high, their icons glyph high.
-func (s *shell) miniWindowButtons(c *ui.Context, size, glyph float32) {
+// top and close it, size wide and high, their icons glyph high, and styled
+// by look too.
+func (s *shell) miniWindowButtons(size, glyph float32, look ...style.Attr) {
 	// Both close this window once this frame is drawn: on Linux
 	// the frame draws in the window's GL area, and GTK crashed
 	// finishing it once the window was gone (#37).
-	if s.miniButton(c, "mini-open", "mini", locales.MiniRowOpen(), false, size, glyph).Clicked() {
+	s.miniButton("mini-open", "mini", locales.MiniRowOpen(), false, size, glyph).Style(look...).OnClick(func() {
 		go s.svc.System.ShowMainWindow()
-	}
+	})
 	// The pin lets the window go behind others (#685).
-	s.miniPinButton(c, size, glyph)
-	if s.miniButton(c, "mini-close", "close", locales.MiniRowClose(), false, size, glyph).Clicked() {
+	s.miniPinButton(size, glyph, look...)
+	s.miniButton("mini-close", "close", locales.MiniRowClose(), false, size, glyph).Style(look...).OnClick(func() {
 		go s.win.Close()
-	}
+	})
 }
 
 // miniLineRow is the artists of what plays and the time, with the panels'
 // buttons.
-func (s *shell) miniLineRow(c *ui.Context) {
+func (s *shell) miniLineRow() {
 	k := &s.lk
 	cur, ok := s.st.Current()
-	_, line, _ := s.miniNowPlaying()
-	ui.Row(c).Gap(6).AlignItems(ui.Center).MinWidth(0).Children(func() {
+	ui.Row().Style(style.Gap(6), style.Align(style.Center), style.MinWidth(0)).Children(func() {
 		if ok {
-			s.sourceMark(c, cur.Track.Source, false)
+			s.sourceMark(cur.Track.Source, false)
 		}
-		ui.Text(c, line).FontSize(k.smallSize()).TextColor(k.muted).SingleLine().Grow(1).MinWidth(0)
+		ui.Text(func() string { _, line, _ := s.miniWords(s.play.Get()); return line }).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true), style.Grow(1), style.MinWidth(0))
 		switch {
 		case ok && s.st.Live:
-			ui.Text(c, k.sentence(locales.PlayerLive())).FontSize(k.captionSize()).TextColor(k.accent).Shrink(0).SingleLine()
+			ui.Text(k.sentence(locales.PlayerLive())).Style(style.FontSize(k.captionSize()), style.TextColor(k.accent), style.NoShrink(true), style.SingleLine(true))
 		case ok:
-			ui.Text(c, clock(s.st.Position)+" / "+clockLength(s.miniDuration())).Direction(ui.LeftToRight).FontSize(k.captionSize()).
-				TextColor(k.muted).FontFeatures("tnum").Shrink(0).SingleLine()
+			ui.Text(func() string {
+				return clock(s.pos.Get()) + " / " + clockLength(miniDurationOf(s.play.Get()))
+			}).Direction(ui.LeftToRight).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.NoShrink(true), style.SingleLine(true))
 		}
-		s.miniPanelButtons(c)
+		s.miniPanelButtons()
 	})
 }
 
@@ -311,21 +414,21 @@ func (s *shell) miniLineRow(c *ui.Context) {
 // its like and dislike buttons, and its volume, in a row w wide, which
 // leaves out the buttons it has no room for (miniRowOf): the mini player's
 // menu holds them then.
-func (s *shell) miniControls(c *ui.Context, w float32) {
+func (s *shell) miniControls(w float32) {
 	cur, ok := s.st.Current()
 	skips := s.skipsShow()
 	r := miniRowWith(w, ok, skips)
 	s.mini.hidden = r.hidden
-	ui.Row(c).Gap(r.groupGap).AlignItems(ui.Center).Children(func() {
-		s.miniTransport(c, r, ok, skips)
-		ui.Row(c).Children(func() {
+	ui.Row().Style(style.Gap(r.groupGap), style.Align(style.Center)).Children(func() {
+		s.miniTransport(r, ok, skips)
+		ui.Row().Children(func() {
 			if r.shows(miniLike) {
-				s.likeButton(c, "mini-like", cur.Track, 16)
+				s.likeButton("mini-like", cur.Track, 16)
 			}
 			if r.shows(miniDislike) {
-				s.dislikeButton(c, "mini-dislike", cur.Track, 16)
+				s.dislikeButton("mini-dislike", cur.Track, 16)
 			}
-			s.miniVolume(c)
+			s.miniVolume()
 		})
 	})
 }
@@ -333,47 +436,93 @@ func (s *shell) miniControls(c *ui.Context, w float32) {
 // miniTransport is the transport of the row r: shuffle, previous, the
 // skips of an episode, play or pause, next and repeat, the buttons r shows.
 // ok is set when something plays, skips when it is an episode.
-func (s *shell) miniTransport(c *ui.Context, r miniRow, ok, skips bool) {
-	ui.Row(c).Direction(ui.LeftToRight).Gap(r.gap).AlignItems(ui.Center).Children(func() {
+func (s *shell) miniTransport(r miniRow, ok, skips bool) {
+	pulse := ui.NewMemo(func() bool { return pulses(s.play.Get()) })
+	busy := ui.NewAnimated(1, ui.Animation{})
+	ui.Watch(pulse.Get, func(on, _ bool) {
+		if !on {
+			busy.Stop()
+			busy.Jump(1)
+			return
+		}
+		busy.Play([]ui.Keyframe{
+			{Value: 1},
+			{At: 450 * time.Millisecond, Value: 0.55, Ease: ui.EaseInOut},
+			{At: 900 * time.Millisecond, Value: 1, Ease: ui.EaseInOut},
+		}, ui.KeyframeOptions{Repeat: ui.RepeatForever})
+	})
+	ui.Row().Direction(ui.LeftToRight).Style(style.Gap(r.gap), style.Align(style.Center)).Children(func() {
 		if r.shows(miniShuffle) {
-			shuffle := s.miniButton(c, "mini-shuffle", "shuffle", locales.PlayerShuffle(), s.st.Shuffle, 28, 16)
-			if shuffle.Role(ui.RoleToggleButton).Checked(s.st.Shuffle).Size(28, 32).Clicked() {
+			shuffle := func() bool { return s.play.Get().Shuffle }
+			s.miniButtonLive("mini-shuffle", is("shuffle"), is(locales.PlayerShuffle()), shuffle, 28, 16).Style(style.Height(32)).
+				Role(ui.RoleToggleButton).Checked(shuffle).OnClick(func() {
 				s.p.ToggleShuffle()
-			}
+			})
 		}
-		if s.miniButton(c, "mini-previous", "previous", locales.PlayerPrevious(), false, 30, 18).Size(30, 32).Clicked() {
+		s.miniButton("mini-previous", "previous", locales.PlayerPrevious(), false, 30, 18).Style(style.Width(30), style.Height(32)).OnClick(func() {
 			s.p.Previous()
+		})
+		if skips && r.shows(miniSkips) {
+			s.miniButtonLive("mini-skip-back", func() string { return s.skipIcon(false) }, func() string { return s.skipLabel(false) }, never, miniSkip, 21).Style(style.Width(miniSkip), style.Height(32)).OnClick(func() {
+				s.skip(false)
+			})
 		}
-		if skips && r.shows(miniSkips) && s.miniButton(c, "mini-skip-back", s.skipIcon(false), s.skipLabel(false), false, miniSkip, 21).Size(miniSkip, 32).Clicked() {
-			s.skip(false)
-		}
-		name, label := toggleOf(s.st)
-		toggle := s.round(c, "mini-toggle", name, label, true, s.st.Loading || !ok && len(s.st.Queue) == 0, 40, 18)
-		if pulses(s.st) {
-			toggle.Opacity(0.55 + 0.45*toggle.Loop("busy", 900*time.Millisecond, ui.EaseInOut))
-		}
-		if toggle.Clicked() {
+		toggle := s.roundLive("mini-toggle",
+			func() string { name, _ := toggleOf(s.play.Get()); return name },
+			func() string { _, label := toggleOf(s.play.Get()); return label },
+			true, func() bool {
+				st := s.play.Get()
+				_, hasTrack := st.Current()
+				return st.Loading || !hasTrack && len(st.Queue) == 0
+			}, 40, 18)
+		s.miniHeld(toggle).Style(style.Opacity(busy.Get))
+		toggle.OnClick(func() {
 			s.p.Toggle()
+		})
+		if skips && r.shows(miniSkips) {
+			s.miniButtonLive("mini-skip-forward", func() string { return s.skipIcon(true) }, func() string { return s.skipLabel(true) }, never, miniSkip, 21).Style(style.Width(miniSkip), style.Height(32)).OnClick(func() {
+				s.skip(true)
+			})
 		}
-		if skips && r.shows(miniSkips) && s.miniButton(c, "mini-skip-forward", s.skipIcon(true), s.skipLabel(true), false, miniSkip, 21).Size(miniSkip, 32).Clicked() {
-			s.skip(true)
-		}
-		if s.miniButton(c, "mini-next", "next", locales.PlayerNext(), false, 30, 18).Size(30, 32).Clicked() {
+		s.miniButton("mini-next", "next", locales.PlayerNext(), false, 30, 18).Style(style.Width(30), style.Height(32)).OnClick(func() {
 			s.p.Next()
-		}
+		})
 		if r.shows(miniRepeat) {
-			name, label := repeatOf(s.st.Repeat)
-			if s.miniButton(c, "mini-repeat", name, label, s.st.Repeat != player.RepeatOff, 28, 16).Size(28, 32).Clicked() {
+			s.miniButtonLive("mini-repeat",
+				func() string { name, _ := repeatOf(s.play.Get().Repeat); return name },
+				func() string { _, label := repeatOf(s.play.Get().Repeat); return label },
+				func() bool { return s.play.Get().Repeat != player.RepeatOff }, 28, 16).Style(style.Height(32)).OnClick(func() {
 				s.p.CycleRepeat()
-			}
+			})
 		}
 	})
 }
 
 // miniButton is an iconButton of the mini player, size wide and high, its
 // icon glyph high.
-func (s *shell) miniButton(c *ui.Context, key, name, label string, on bool, size, glyph float32) ui.Element {
-	return s.iconButton(c, key, name, label, on, glyph).Size(size, size).Radius(s.lk.round(size))
+func (s *shell) miniButton(key, name, label string, on bool, size, glyph float32) ui.Element {
+	return s.miniHeld(s.iconButton(key, name, label, on, glyph).Style(style.Width(size), style.Height(size), style.Radius(s.lk.round(size))))
+}
+
+// miniHeld has the mini player's parts stay as they are while b is pressed
+// (miniWindowBody): a track that shows between the press and the release
+// would make b again, and the click would go nowhere.
+func (s *shell) miniHeld(b ui.Element) ui.Element {
+	c, held := ui.Current(), s.mini.heldSig()
+	return b.OnPointer(func(ev ui.PointerEvent) {
+		switch ev.Kind {
+		case ui.PointerPress:
+			held.Set(true)
+		case ui.PointerRelease, ui.PointerCancel:
+			// The click comes after the release.
+			c.Post(func() { held.Set(false) })
+		}
+	})
+}
+
+// miniButtonLive is miniButton whose icon, label and state change.
+func (s *shell) miniButtonLive(key string, name, label func() string, on func() bool, size, glyph float32) ui.Element {
+	return s.miniHeld(s.iconButtonLive(key, name, label, on, glyph).Style(style.Width(size), style.Height(size), style.Radius(s.lk.round(size))))
 }
 
 // repeatOf is the icon and the label of the repeat button, which tell
@@ -390,11 +539,14 @@ func repeatOf(r player.Repeat) (name, label string) {
 
 // miniDuration is the length of the track playing: the engine's, or the
 // catalog's until the engine knows.
-func (s *shell) miniDuration() time.Duration {
-	if s.st.Duration > 0 {
-		return s.st.Duration
+func (s *shell) miniDuration() time.Duration { return miniDurationOf(s.st) }
+
+// miniDurationOf is miniDuration of the player's state st.
+func miniDurationOf(st player.State) time.Duration {
+	if st.Duration > 0 {
+		return st.Duration
 	}
-	if cur, ok := s.st.Current(); ok {
+	if cur, ok := st.Current(); ok {
 		return ms(cur.Track.DurationMs)
 	}
 	return 0
@@ -405,7 +557,8 @@ func (s *shell) miniDuration() time.Duration {
 // made in the mini player is read out rather than told in a toast, which
 // would cover its controls: the window growing or shrinking shows it. The
 // main window, which hears of it, doesn't toast it either (miniChose).
-func (s *shell) applyMiniZoom(c *ui.Context) {
+func (s *shell) applyMiniZoom() {
+	c := ui.Current()
 	z, was := s.set.Zoom, s.zoom
 	s.zoom = z
 	c.SetZoom(float32(z))

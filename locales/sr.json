@@ -4759,7 +4759,7 @@
   "wavyProgressDescription": "Пуштени део траке за премотавање је благи талас који се креће док се музика пушта и лежи раван док је паузирано. Остаје миран док ваш систем тражи мање покрета.",
   "wavyProgressTitle": "Таласаста трака напретка",
   "webViewMissing": "{feature, select, signIn {За пријаву на YouTube Music} spotifySignIn {За пријаву на Spotify} spotify {За пуштање Spotify-а у MixMusic} videos {За приказ музичких спотова} other {За ово}} потребан је системски веб-приказ, који овај рачунар нема",
-  "webViewMissingLinux": "{feature, select, signIn {За пријаву на YouTube Music} spotifySignIn {За пријаву на Spotify} spotify {За пуштање Spotify-а у MixMusic} videos {За приказ музичких спотова} other {За ово}} потребан је WebKitGTK, који овај рачунар нема: инсталирајте libwebkit2gtk-4.1-0 на Debian-у и Ubuntu-у, webkit2gtk4.1 на Fedora-и",
+  "webViewMissingLinux": "{feature, select, signIn {За пријаву на YouTube Music} spotifySignIn {За пријаву на Spotify} spotify {За пуштање Spotify-а у MixMusic} videos {За приказ музичких спотова} other {За ово}} потребан је WebKitGTK, који овај рачунар нема: инсталирајте libwebkitgtk-6.0-4 на Debian-у и Ubuntu-у, webkitgtk6.0 на Fedora-и",
   "webViewMissingWindows": "{feature, select, signIn {За пријаву на YouTube Music} spotifySignIn {За пријаву на Spotify} spotify {За пуштање Spotify-а у MixMusic} videos {За приказ музичких спотова} other {За ово}} потребан је Microsoft-ов WebView2 Runtime, који овај рачунар нема: преузмите га са https://go.microsoft.com/fwlink/p/?LinkId=2124703",
   "welcomeChange": "Ово можете било када променити у Подешавања › Налози.",
   "welcomeContinue": "Настави",

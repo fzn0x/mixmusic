@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/locales"
@@ -12,131 +13,142 @@ import (
 
 // view builds the main window: the rail, the top bar over the main pane
 // and the side panel, and the player bar across the bottom; or, in a
-// window as narrow as a phone's, the phone's layout (phoneShell).
-func (s *shell) view(c *ui.Context) {
-	s.art.startFrame()
-	s.moving.frameAt = s.moving.clock()
-	s.shelfMore.focusFrame()
-	s.st = s.p.State()
-	s.seekFrame()
-	s.startPage()
-	s.kept = s.svc.Downloads.Snapshot()
-	s.cacheSnap = s.svc.System.CacheSnapshot()
-	s.applyZoom(c)
-	s.usePhone(c)
-	// A window that turns narrow or wide drops the fold the user gave
-	// its rail.
-	w, _ := c.Size()
-	s.windowW = w
-	if (w <= narrowWidth) != s.narrow {
-		s.narrow, s.narrowFold = w <= narrowWidth, nil
-	}
-	s.followArtwork()
-	s.keepYouTubePlaylists()
-	s.keepSpotifyPlaylists()
-	s.keepYouTubeSongs()
-	s.keepLibrary()
-	c.SetTheme(&s.lk.theme)
-	// A link read since the last frame opens, and says why it can't
-	// with this frame's toasts.
-	s.followLink()
-	// The private session's toast shows with this frame's (privatesession.go).
-	s.privateToast()
-	s.missingFontToast()
-	s.toasts(c)
-	s.fileToast(c)
-	s.runShortcuts(c)
-	s.remoteKeys(c)
-	s.zoomInKey()
-	s.followOnTop()
+// window as narrow as a phone's, the phone's layout (phoneShell). It runs
+// once, as the window opens: the window is made again, keeping its pages'
+// scroll and the focus, as the look changes more than its accent (layout),
+// and its parts follow the shell's signals.
+func (s *shell) view() {
+	c := ui.Current()
+	s.setCtx(c)
+	ui.OnCleanup(func() { s.setCtx(nil) })
+	s.mount()
+	s.followWindow()
+	// What the view did in every frame before MyGo 1.0, which does nothing
+	// while what it reads didn't change.
+	s.keepUp(s.seekFrame, s.followArtwork, s.keepYouTubePlaylists, s.keepSpotifyPlaylists, s.keepYouTubeSongs,
+		s.keepLibrary, s.followLink, s.privateToast, s.missingFontToast, s.fileToast, s.followOnTop, s.zoomInKey, s.keepShown)
+	s.shortcuts()
+	// A TV's remote moves the focus by its arrows (tvremote.go).
+	s.remoteKeys()
+	// What was told before the window, as at its start.
+	s.toastSoon()
+	ui.DynamicOn(s.layout.Get, func(int) { s.window() })
+}
+
+// window builds the window's parts, as the look is: made again as it
+// changes (view).
+func (s *shell) window() {
 	k := &s.lk
-	root := ui.Column(c).Fill().Background(k.bg).TextColor(k.text).Font(k.body).DrawOver(s.notePixels)
-	s.noteKeyboard(c, root)
-	s.ground(c, root)
+	root := ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(k.bg), style.TextColor(k.text), style.Font(k.body)).DrawOver(s.notePixels)
+	s.noteKeyboard(root)
+	s.ground(root)
 	root.Children(func() {
-		switch {
-		case s.fullPlayerShown(c):
-			// The full-screen player, in place of the window's parts (#605).
-			s.fullPlayer(c)
-		case s.phone.on:
-			s.phoneShell(c)
-		default:
-			s.computerShell(c)
-		}
-		if !s.full.open {
-			s.picksBar(c)
-		}
+		// The full-screen player, in place of the window's parts (#605).
+		ui.Show(s.fullPlayerShown, s.fullPlayer, func() {
+			if k.phone {
+				s.phoneShell()
+			} else {
+				s.computerShell()
+			}
+		})
+		ui.Show(func() bool { return !s.fullOpen() }, s.picksBar)
 		// Escape closes the full-screen player, or leaves full screen, once
 		// the bar of the tracks selected had it.
-		s.fullScreenEscape(c)
-		s.overlay(c)
+		s.fullScreenEscape()
+		s.overlay()
 	})
-	s.lyricStage(c)
-	s.palette(c)
-	s.coverDialog(c)
-	s.headphonesDialog(c)
-	s.updateOffer(c)
-	s.backupDialogs(c)
-	s.audioAsAccountOffer(c)
-	s.questionDialog(c)
-	s.detailsDialog(c)
-	s.trackInfoDialog(c)
-	s.identifyDialogs(c)
-	s.tagDialog(c)
-	s.moveDialog(c)
-	s.libraryTagDialogs(c)
-	s.copiesDialog(c)
-	s.ownFileDialog(c)
-	s.lyricsPickDialogs(c)
-	s.shareVideoPanel(c)
-	s.choosePlaylistsDialog(c)
-	s.promptDialog(c)
-	s.failureDialog(c)
-	s.remoteCodeDialog(c)
-	s.remoteSignInDialog(c)
-	s.phoneDialogs(c)
-	s.sweepDialogs()
-	s.sweepViews()
-	s.followVideo()
-	s.sweepMovingCovers()
-	s.keepShown(c)
+	s.lyricStage()
+	s.palette()
+	s.coverDialog()
+	s.headphonesDialog()
+	s.updateOffer()
+	s.resetDialog()
+	s.backupDialogs()
+	s.audioAsAccountOffer()
+	s.questionDialog()
+	s.detailsDialog()
+	s.trackInfoDialog()
+	s.identifyDialogs()
+	s.tagDialog()
+	s.moveDialog()
+	s.libraryTagDialogs()
+	s.copiesDialog()
+	s.ownFileDialog()
+	s.lyricsPickDialogs()
+	s.shareVideoPanel()
+	s.choosePlaylistsDialog()
+	s.promptDialog()
+	s.failureDialog()
+	s.remoteCodeDialog()
+	s.remoteSignInDialog()
+	s.phoneDialogs()
+}
+
+// followWindow follows the window's size and zoom: the zoom it has room
+// for, the phone's layout and the tablet's two panes, which make the
+// window again as they change, and the rail's fold, which a window that
+// turns narrow or wide drops.
+func (s *shell) followWindow() {
+	c := ui.Current()
+	size := c.Size()
+	type at struct {
+		size ui.Size
+		zoom float32
+		pick float64
+	}
+	ui.Watch(func() at { return at{size.Get(), c.Zoom(), s.prefs.Get().Zoom} }, func(v, _ at) {
+		s.applyZoom(v.size.Width, v.size.Height, v.zoom)
+	})
+	// The phone's system stack and the screen's turns follow the full-screen
+	// lyrics too, which take the whole screen.
+	type window struct {
+		size  ui.Size
+		stage bool
+	}
+	ui.Watch(func() window { return window{size.Get(), s.stageOpen().Get()} }, func(at, _ window) {
+		v := at.size
+		w := v.Width
+		s.windowW = w
+		if (w <= narrowWidth) != s.narrow {
+			s.narrow, s.narrowFold = w <= narrowWidth, nil
+		}
+		two := s.twoPanes
+		s.usePhone(w, v.Height)
+		if s.twoPanes != two {
+			s.layout.Set(s.layout.Peek() + 1)
+		}
+		s.setLook()
+	})
 }
 
 // computerShell is the main window's layout on a computer: the rail, the
 // top bar over the main pane and the side panel, and the player bar
 // across the bottom. A tablet's two panes have no side panel: its lyrics
 // and queue are the now playing sheet's, over the window (tablet.go).
-func (s *shell) computerShell(c *ui.Context) {
+func (s *shell) computerShell() {
 	// Swapped, the sidebar is at the end of the window and the panel at
 	// its start (#588): the rows lay out the other way round.
-	body := ui.Row(c.Key(keyBody)).Grow(1).MinHeight(0).AlignItems(ui.Stretch)
-	if s.set.SwapSides {
-		body.Reverse()
-	}
-	body.Children(func() {
-		s.rail(c)
-		ui.Column(c.Key(keyMain)).Grow(1).MinWidth(0).Children(func() {
-			s.topBar(c)
-			pane := ui.Row(c.Key(keyPane)).Grow(1).MinHeight(0).AlignItems(ui.Stretch)
-			if s.set.SwapSides {
-				pane.Reverse()
-			}
-			pane.Children(func() {
-				s.mainPane(c)
-				if s.sidePanelShown() {
-					// The panel's lyrics refresh with the page.
-					s.collecting = true
-					s.sidePanel(c)
-					s.collecting = false
-					s.panelEdge(c)
-				}
+	swapped := func() bool { return s.prefs.Get().SwapSides }
+	ui.Row().Key(keyBody).Style(style.Grow(1), style.MinHeight(0), style.Align(style.Stretch), style.Reverse(swapped)).Children(func() {
+		s.rail()
+		ui.Column().Key(keyMain).Style(style.Grow(1), style.MinWidth(0)).Children(func() {
+			s.topBar()
+			ui.Row().Key(keyPane).Style(style.Grow(1), style.MinHeight(0), style.Align(style.Stretch), style.Reverse(swapped)).Children(func() {
+				s.mainPane()
+				// The panel's loads refresh with the page's (shownKeys).
+				ui.Show(s.sidePanelShown, func() {
+					s.inPage(s.newPage(panelPath), func() {
+						s.sidePanel()
+						s.panelEdge()
+					})
+				})
 			})
 		})
-		s.sidebarEdge(c)
+		s.sidebarEdge()
 	})
-	s.playerBar(c)
+	s.playerBar()
 	if s.twoPanes {
-		s.nowSheet(c)
+		s.nowSheet()
 	}
 }
 
@@ -156,121 +168,256 @@ const (
 
 // mainPane shows the page of the router's path. Pages scroll themselves,
 // as pageScroll does, or as lists, which build only the rows in view.
-func (s *shell) mainPane(c *ui.Context) {
-	s.router.View(c, func(r *ui.Route) { s.page(c, r) }).Grow(1).MinWidth(0)
+func (s *shell) mainPane() {
+	s.router.View(func(r *ui.Route) { s.page(r) }).Style(style.Grow(1), style.MinWidth(0))
 }
 
 // titleByHead names the page of r, which is named by what it shows, as an
 // album's, by the title its header showed, or the kind of page while it
 // loads: screen readers read the name as the page shows (#915).
-func (s *shell) titleByHead(r *ui.Route) { r.Title(s.headTitle) }
+func (s *shell) titleByHead(r *ui.Route) { r.Title(s.cur.title) }
+
+// pageCtx is a page the router keeps made, or a part of one, made again on
+// its own (island): its path, its title as its head names it, and the keys
+// of what it fetched, which a refresh asks again for while it shows.
+type pageCtx struct {
+	path  string
+	title *ui.Signal[string]
+	// named is set while a name it took is on its way to title.
+	named *bool
+	keys  map[string]bool
+	// sections is set for a page of sections (sectionView), and what is of
+	// it but not of one of them: it shows whichever section does.
+	sections *bool
+}
+
+// newPage is the page of path, which the shell knows of while it is made.
+func (s *shell) newPage(path string) *pageCtx {
+	return s.madePage(&pageCtx{path: path, title: ui.NewSignal(""), named: new(bool), sections: new(bool)})
+}
+
+// partOf is a part of pg, made again on its own: what it fetches is the
+// page's until then.
+func (s *shell) partOf(pg *pageCtx) *pageCtx {
+	return s.madePage(&pageCtx{path: pg.path, title: pg.title, named: pg.named, sections: pg.sections})
+}
+
+// sectionOf is the section of pg at path, a part of it that shows alone.
+func (s *shell) sectionOf(pg *pageCtx, path string) *pageCtx {
+	*pg.sections = true
+	return s.madePage(&pageCtx{path: path, title: pg.title, named: pg.named, sections: new(bool)})
+}
+
+func (s *shell) madePage(pg *pageCtx) *pageCtx {
+	pg.keys = map[string]bool{}
+	if s.pages == nil {
+		s.pages = map[*pageCtx]bool{}
+	}
+	s.pages[pg] = true
+	ui.OnCleanup(func() {
+		delete(s.pages, pg)
+		if len(pg.keys) > 0 {
+			s.partsChanged()
+		}
+	})
+	return pg
+}
+
+// partsChanged tells what follows what the page shown fetched
+// (nothingToRefresh) that a part of it went, or fetched something new to
+// it, once the frame is made: what it asks for may have come already.
+func (s *shell) partsChanged() {
+	if s.partsTold {
+		return
+	}
+	s.partsTold = true
+	s.update(func() {
+		s.partsTold = false
+		s.partsVer.Set(s.partsVer.Peek() + 1)
+	})
+}
+
+// showsPage tells whether pg shows, as the router's page or as the side
+// panel's.
+func (s *shell) showsPage(pg *pageCtx) bool {
+	path := s.router.Path()
+	return pg.path == path || pg.path == panelPath || *pg.sections && section(pg.path) == section(path)
+}
+
+// inPage runs fn, which builds a part of pg: what fn fetches is pg's, and
+// s.pagePath is its path meanwhile. pg is nil for none.
+func (s *shell) inPage(pg *pageCtx, fn func()) {
+	prev, prevPath := s.cur, s.pagePath
+	s.cur, s.pagePath = pg, ""
+	if pg != nil {
+		s.pagePath = pg.path
+	}
+	fn()
+	s.cur, s.pagePath = prev, prevPath
+}
+
+// island builds fn, and makes it again as the signals it read change, as
+// the loads it fetched land, and, while its page shows, as a handler
+// touched the plain state it reads (touch): in the page it was made in.
+// For a part of a page that changes rarely and as a whole, where plain if
+// and for read the shell's fields as the view did in every frame before
+// MyGo 1.0. What changes often, as the position playing, binds its
+// properties instead: an island is made anew for each change it reads.
+// What must outlive a remake, as a text field's draft or a scroll, lives
+// outside it, or on the shell.
+func (s *shell) island(fn func()) {
+	pg := s.cur
+	if pg == nil {
+		ui.Dynamic(func() {
+			s.viewVer.Get()
+			s.inPage(nil, fn)
+		})
+		return
+	}
+	// A page the router keeps while another shows is made again as it
+	// shows once more, if something was touched since.
+	var seen int
+	ver := ui.NewMemo(func() int {
+		if s.showsPage(pg) {
+			seen = s.viewVer.Get()
+		}
+		return seen
+	})
+	ui.Dynamic(func() {
+		ver.Get()
+		s.inPage(s.partOf(pg), fn)
+	})
+}
+
+// setHeadTitle names the page being built by its head, as an album's by its
+// title: the first head's of what is made together. A page made again, as
+// an album's once it came, or a plugin's once the plugin started, takes the
+// name it shows then.
+func (s *shell) setHeadTitle(title string) {
+	pg := s.cur
+	if pg == nil || title == "" || *pg.named {
+		return
+	}
+	*pg.named = true
+	// The view may not write signals as it is made.
+	ui.Current().Post(func() {
+		*pg.named = false
+		pg.title.Set(title)
+	})
+}
 
 // page builds the page of a route.
-func (s *shell) page(c *ui.Context, r *ui.Route) {
-	s.pagePath = r.Path()
-	s.headTitle = ""
-	// The page shown, not one that slides away, is what a refresh asks
-	// again for.
-	s.collecting = r.Path() == s.router.Path()
+func (s *shell) page(r *ui.Route) {
+	s.inPage(s.newPage(r.Path()), func() { s.pageOf(r) })
+}
+
+// pageOf builds what the page of a route shows.
+func (s *shell) pageOf(r *ui.Route) {
 	switch {
 	case r.Match("/"):
 		r.Title(locales.ShellTitleHome())
-		s.homePage(c)
+		s.homePage()
 	case r.Match("/search"):
 		r.Title(locales.ShellTitleSearch())
-		s.searchPage(c, r.Query("q"))
+		s.searchPage(r.Query("q"))
 	case r.Match(welcomePath):
 		r.Title(locales.WelcomeTitle())
-		s.welcomePage(c)
+		s.welcomePage()
 	case r.Match("/album/{id}"):
-		s.albumPage(c, r.Param("id"))
+		s.albumPage(r.Param("id"))
 		s.titleByHead(r)
 	case r.Match("/artist/{id}"):
-		s.artistPage(c, r.Param("id"))
+		s.artistPage(r.Param("id"))
 		s.titleByHead(r)
 	case r.Match("/folder/{id}"):
-		s.folderPage(c, r.Param("id"))
+		s.folderPage(r.Param("id"))
 		s.titleByHead(r)
 	case r.Match("/playlist/{id}"):
-		s.playlistPage(c, r.Param("id"))
+		s.playlistPage(r.Param("id"))
 		s.titleByHead(r)
 	case r.Match("/podcast/{id}"):
-		s.podcastPage(c, r.Param("id"))
+		s.podcastPage(r.Param("id"))
 		s.titleByHead(r)
 	case r.Match(radioPagePath):
 		r.Title(locales.RadioTitle())
-		s.radioPage(c)
+		s.radioPage()
 	case r.Match("/station/{id}"):
-		s.stationPage(c, r.Param("id"))
+		s.stationPage(r.Param("id"))
 		s.titleByHead(r)
 	case r.Match("/library/{tab...}") && oneSection(r.Param("tab")):
 		r.Title(locales.RailLibrary())
-		s.libraryPage(c, r)
+		s.libraryPage(r)
 	case r.Match(importPagePath):
 		r.Title(locales.PlaylistImportTitle())
-		s.importPage(c)
+		s.importPage()
 	case r.Match("/now-playing"):
 		r.Title(locales.NowPlayingTitle())
-		s.nowPlayingPage(c)
+		s.nowPlayingPage()
 	case r.Match(remoteComputersPath):
 		r.Title(locales.RemoteTitle())
-		s.remoteComputersPage(c)
+		s.remoteComputersPage()
 	case r.Match("/remote/{id}"):
-		s.remotePage(c, r.Param("id"))
+		s.remotePage(r.Param("id"))
 		s.titleByHead(r)
 	case r.Match(roomsPath):
 		r.Title(roomsTitle())
-		s.roomPage(c)
+		s.roomPage()
 	case r.Match(roomsPath + "/{id}"):
-		s.roomFoundPage(c, r.Param("id"))
+		s.roomFoundPage(r.Param("id"))
 		s.titleByHead(r)
 	case r.Match("/settings/{tab...}") && oneSection(r.Param("tab")):
 		r.Title(locales.SettingsTitle())
-		s.settingsPage(c, r)
+		s.settingsPage(r)
 	case r.Match("/explore/{tab...}") && oneSection(r.Param("tab")):
 		r.Title(locales.ExploreTitle())
-		s.explorePage(c, r)
+		s.explorePage(r)
 	case r.Match("/mood/{params}"):
-		s.moodPage(c, r.Param("params"))
+		s.moodPage(r.Param("params"))
 		s.titleByHead(r)
 	case r.Match("/stats"):
 		r.Title(locales.StatsTitle())
-		s.statsPage(c)
+		s.statsPage()
 	case r.Match(morePath):
 		r.Title(locales.PhoneTabMore())
-		s.morePage(c)
+		s.morePage()
 	case r.Match("/plugin/{plugin}/{page}"):
-		s.pluginPage(c, "/plugin/"+r.Param("plugin")+"/"+r.Param("page"))
+		s.pluginPage("/plugin/" + r.Param("plugin") + "/" + r.Param("page"))
 		s.titleByHead(r)
 	case r.Match("/marketplace/{tab...}") && oneSection(r.Param("tab")):
 		r.Title(locales.MarketplaceTitle())
-		s.marketplacePage(c, r)
+		s.marketplacePage(r)
 	default:
-		s.lost(c, locales.ShellLostWhy())
+		s.lost(locales.ShellLostWhy())
 		s.titleByHead(r)
 	}
-	s.collecting = false
 }
 
 // lost stands for a page there is none of, saying why.
-func (s *shell) lost(c *ui.Context, why string) {
+func (s *shell) lost(why string) {
+	s.pageScroll(func() {
+		s.pageHeader(locales.ShellLost(), nil, nil)
+		s.nothingHere(why)
+	})
+}
+
+// nothingHere is what a page there is none of shows, and a section there is
+// none of: why, and the way home.
+func (s *shell) nothingHere(why string) {
 	k := &s.lk
-	s.pageScroll(c, func() {
-		s.pageHeader(c, locales.ShellLost(), nil, nil)
-		ui.Text(c, k.words(locales.ShellNothingHere())).FontSize(k.bigSize()).FontWeight(k.displayWeight()).Font(k.display).TextColor(k.accent)
-		ui.Text(c, why).FontSize(k.subtitleSize()).FontWeight(k.leadWeight()).Margin(0, 0, 24)
-		if s.button(c, "go-home", locales.ShellGoHome(), true).Clicked() {
-			s.navigate("/")
-		}
+	ui.Text(k.words(locales.ShellNothingHere())).Style(style.FontSize(k.bigSize()), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display), style.TextColor(k.accent))
+	ui.Text(why).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.Margin(0, 0, 24))
+	s.button("go-home", locales.ShellGoHome(), true).OnClick(func() {
+		s.navigate("/")
 	})
 }
 
 // toasts shows what the player told, as toasts above the player bar.
-func (s *shell) toasts(c *ui.Context) {
+func (s *shell) toasts() {
+	c := ui.Current()
 	for _, n := range s.notes {
 		switch {
 		case n.Failure != 0:
-			s.failureToast(c, n)
+			s.failureToast(n)
 		case n.Proxy:
 			c.AddToast(ui.Toast{Title: n.Message, Type: "error", Action: locales.ShellToastProxySettings(), OnAction: s.openProxySettings})
 		case n.Settings:

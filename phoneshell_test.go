@@ -40,9 +40,9 @@ func tapTab(s *shell, tt *ui.Tester, w, h int, bottom float32, i int) {
 // tap taps the window at (x, y) with a finger, and lets what it started
 // end.
 func tap(s *shell, tt *ui.Tester, x, y float32) {
-	tt.FingerDown(x, y)
-	tt.FingerUp(x, y)
-	s.drain()
+	tt.FingerDown(pt(x, y))
+	tt.FingerUp(pt(x, y))
+	drain(s)
 	tt.Frame()
 	tt.Advance(time.Second)
 }
@@ -69,7 +69,7 @@ func TestPhoneLayoutFollowsWidth(t *testing.T) {
 		w, h  int
 		phone bool
 	}{{390, 844, true}, {360, 800, true}, {599, 900, true}, {600, 900, false}, {1280, 820, false}, {390, 844, true}} {
-		tt.SetSize(c.w, c.h)
+		tt.Resize(float32(c.w), float32(c.h))
 		show(s, tt, "/library")
 		_, palette := tt.Find(locales.TopbarPalette())
 		switch {
@@ -106,12 +106,12 @@ func TestPhoneTabs(t *testing.T) {
 		s := newTestShell(t)
 		tt := testerOf(t, s, w, h)
 		show(s, tt, "/")
-		if s.phone.tab != 0 {
-			t.Fatalf("%dx%d: Home shows tab %d", w, h, s.phone.tab)
+		if s.phone.tab.Peek() != 0 {
+			t.Fatalf("%dx%d: Home shows tab %d", w, h, s.phone.tab.Peek())
 		}
 		tapTab(s, tt, w, h, 0, 1)
-		if s.router.Path() != "/search" || s.phone.tab != 1 || s.router.CanGoBack() {
-			t.Fatalf("%dx%d: Search's tab went to %q, tab %d, back %v", w, h, s.router.Path(), s.phone.tab, s.router.CanGoBack())
+		if s.router.Path() != "/search" || s.phone.tab.Peek() != 1 || s.router.CanGoBack() {
+			t.Fatalf("%dx%d: Search's tab went to %q, tab %d, back %v", w, h, s.router.Path(), s.phone.tab.Peek(), s.router.CanGoBack())
 		}
 		if _, ok := tt.Find(locales.TopbarSearch()); !ok {
 			t.Errorf("%dx%d: no search box on Search's tab: %q", w, h, tt.Texts())
@@ -120,8 +120,8 @@ func TestPhoneTabs(t *testing.T) {
 			t.Errorf("%dx%d: a way back on a tab's first page", w, h)
 		}
 		tapTab(s, tt, w, h, 0, 3)
-		if s.router.Path() != morePath || s.phone.tab != 3 {
-			t.Fatalf("%dx%d: More's tab went to %q, tab %d", w, h, s.router.Path(), s.phone.tab)
+		if s.router.Path() != morePath || s.phone.tab.Peek() != 3 {
+			t.Fatalf("%dx%d: More's tab went to %q, tab %d", w, h, s.router.Path(), s.phone.tab.Peek())
 		}
 		for _, page := range []string{"explore", "podcasts", "stats", "marketplace", "settings"} {
 			if _, ok := tt.Find(page); !ok {
@@ -129,8 +129,8 @@ func TestPhoneTabs(t *testing.T) {
 			}
 		}
 		tapOn(t, s, tt, "settings")
-		if s.router.Path() != "/settings" || s.phone.tab != 3 {
-			t.Fatalf("%dx%d: More's settings went to %q, tab %d", w, h, s.router.Path(), s.phone.tab)
+		if s.router.Path() != "/settings" || s.phone.tab.Peek() != 3 {
+			t.Fatalf("%dx%d: More's settings went to %q, tab %d", w, h, s.router.Path(), s.phone.tab.Peek())
 		}
 		tapOn(t, s, tt, locales.TopbarBack())
 		if s.router.Path() != morePath {
@@ -138,8 +138,8 @@ func TestPhoneTabs(t *testing.T) {
 		}
 		tapOn(t, s, tt, "stats")
 		tapTab(s, tt, w, h, 0, 2)
-		if s.router.Path() != "/library" || s.phone.tab != 2 || s.router.CanGoBack() {
-			t.Errorf("%dx%d: Library's tab went to %q, tab %d, back %v", w, h, s.router.Path(), s.phone.tab, s.router.CanGoBack())
+		if s.router.Path() != "/library" || s.phone.tab.Peek() != 2 || s.router.CanGoBack() {
+			t.Errorf("%dx%d: Library's tab went to %q, tab %d, back %v", w, h, s.router.Path(), s.phone.tab.Peek(), s.router.CanGoBack())
 		}
 	}
 }
@@ -183,10 +183,9 @@ func TestPhoneHeadsUnderTheSystemBar(t *testing.T) {
 		return n
 	}
 	bar := func(on bool) {
-		systemBarNames = func(*shell, *ui.Context) bool { return on }
-		tt.Frame()
+		systemBarNames = func(*shell) bool { return on }
 	}
-	defer func(was func(*shell, *ui.Context) bool) { systemBarNames = was }(systemBarNames)
+	defer func(was func(*shell) bool) { systemBarNames = was }(systemBarNames)
 	for _, page := range []struct{ path, title string }{
 		{"/settings", locales.SettingsTitle()},
 		{welcomePath, locales.WelcomeTitle()},
@@ -198,7 +197,10 @@ func TestPhoneHeadsUnderTheSystemBar(t *testing.T) {
 		if before[head] == 0 {
 			t.Fatalf("without the system's bar, %s has no heading %q: %q", page.path, head, tt.Texts())
 		}
+		// A page is in the system's stack, or not, as it's made.
 		bar(true)
+		show(s, tt, "/")
+		show(s, tt, page.path)
 		after := texts()
 		if after[head] != before[head]-1 {
 			t.Errorf("under the system's bar, %s shows %q %d times, %d without it", page.path, head, after[head], before[head])
@@ -259,7 +261,7 @@ func TestPhoneSearchKey(t *testing.T) {
 		tt := testerOf(t, s, c.w, c.h)
 		show(s, tt, "/library")
 		s.focusSearch()
-		s.drain()
+		drain(s)
 		tt.Frame()
 		tt.Frame()
 		if s.router.Path() != c.path || !tt.Focused(locales.TopbarSearch()) {
@@ -287,8 +289,8 @@ func TestPhonePlayerBar(t *testing.T) {
 		}
 	}
 	tapOn(t, s, tt, locales.PlayerOpenNowPlaying())
-	if !s.phone.sheet || s.router.Path() != "/" {
-		t.Errorf("the player bar opened the now playing sheet %v, and went to %q", s.phone.sheet, s.router.Path())
+	if !s.phone.sheet.Peek() || s.router.Path() != "/" {
+		t.Errorf("the player bar opened the now playing sheet %v, and went to %q", s.phone.sheet.Peek(), s.router.Path())
 	}
 
 	s = newTestShell(t)

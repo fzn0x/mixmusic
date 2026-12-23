@@ -58,7 +58,7 @@ func TestLyricsSettingsSayTheDevice(t *testing.T) {
 			lt := testerOf(t, ls, 1280, 900)
 			lt.Frame()
 			want, other = pick(locales.LyricsUnisonFirstTip(), locales.LyricsUnisonFirstTipDevice())
-			a, ok := lt.Access(locales.LyricsShowInLatin())
+			a, ok := lt.AccessNamed(locales.LyricsShowInLatin())
 			if !ok || a.Description != want || a.Description == other {
 				t.Errorf("the Latin-letters switch tells %q (found %v), want %q", a.Description, ok, want)
 			}

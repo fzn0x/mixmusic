@@ -31,7 +31,7 @@ func TestLyricsShareByKeys(t *testing.T) {
 		t.Fatal("no key reaches a line while lines are chosen to share")
 	}
 	tt.Key(0, ui.KeyEnter)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got := s.lyricPick.chosen(); !slices.Equal(got, []string{"Over the river"}) {
 		t.Errorf("Enter on a line chose %q", got)

@@ -8,8 +8,10 @@ package main
 import (
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -27,47 +29,45 @@ const (
 // assistantSettings turn AI assistants on and off, and, while they're on,
 // show the command an assistant starts and its configuration, to copy,
 // and the assistants connected.
-func (s *shell) assistantSettings(c *ui.Context) {
+func (s *shell) assistantSettings() {
 	k := &s.lk
-	s.group(c, locales.AssistantsTitle(), func() {
-		s.row(c, locales.AssistantsSwitch(), locales.AssistantsAbout(), func() {
-			if s.switchOf(c.Key("assistant-control"), &s.set.AssistantControl).Label(locales.AssistantsSwitch()).Changed() {
-				s.save()
-			}
+	s.group(locales.AssistantsTitle(), func() {
+		s.row(locales.AssistantsSwitch(), locales.AssistantsAbout(), func() {
+			s.toggle(func(st *settings.Settings) *bool { return &st.AssistantControl }, locales.AssistantsSwitch()).Key("assistant-control")
 		}, assistantWords)
 		if !s.set.AssistantControl {
 			return
 		}
 		st := s.svc.System.AssistantStatus()
 		if st.Problem != "" {
-			s.rowWith(c, locales.AssistantsProblemTitle(), func() {
-				ui.Text(c, locales.AssistantsProblem(st.Problem)).TextColor(k.danger)
+			s.rowWith(locales.AssistantsProblemTitle(), func() {
+				ui.Text(locales.AssistantsProblem(st.Problem)).Style(style.TextColor(k.danger))
 			}, func() {}, assistantWords)
 			return
 		}
-		s.rowWith(c, locales.AssistantsCommand(), func() {
-			ui.Text(c, st.Command).TextColor(k.text)
-			ui.Text(c, locales.AssistantsCommandNote())
+		s.rowWith(locales.AssistantsCommand(), func() {
+			ui.Text(st.Command).Style(style.TextColor(k.text))
+			ui.Text(locales.AssistantsCommandNote())
 		}, func() {
-			if s.button(c, "assistant-command", locales.AssistantsCopy(), false).Label(locales.AssistantsCopyCommand()).Clicked() {
+			s.button("assistant-command", locales.AssistantsCopy(), false).Label(locales.AssistantsCopyCommand()).OnClick(func() {
 				copyText(st.Command)
-			}
+			})
 		}, assistantWords)
-		s.rowWith(c, locales.AssistantsConfiguration(), func() {
-			ui.Text(c, locales.AssistantsConfigNote())
-			s.linkOf(c, locales.AssistantsHowTo(), assistantHelp)
+		s.rowWith(locales.AssistantsConfiguration(), func() {
+			ui.Text(locales.AssistantsConfigNote())
+			s.linkOf(locales.AssistantsHowTo(), assistantHelp)
 		}, func() {
-			if s.button(c, "assistant-config", locales.AssistantsCopy(), false).Label(locales.AssistantsCopyConfig()).Clicked() {
+			s.button("assistant-config", locales.AssistantsCopy(), false).Label(locales.AssistantsCopyConfig()).OnClick(func() {
 				copyText(st.Config)
-			}
+			})
 		}, assistantWords)
-		s.found(c, "", st.Config, func() {
-			ui.Text(c, st.Config).FontSize(k.captionSize()).Font(monospace()).TextColor(k.muted).Padding(0, 0, 12).Selectable()
+		s.found("", st.Config, func() {
+			ui.Text(st.Config).Style(style.FontSize(k.captionSize()), style.Font(monospace()), style.TextColor(k.muted), style.Padding(0, 0, 12)).Selectable()
 		})
 		connected := locales.AssistantsNone()
 		if len(st.Connected) > 0 {
 			connected = locales.AssistantsConnected(strings.Join(st.Connected, locales.AssistantsNameSeparator()))
 		}
-		s.row(c, locales.AssistantsConnectedTitle(), connected, func() {}, assistantWords)
+		s.row(locales.AssistantsConnectedTitle(), connected, func() {}, assistantWords)
 	})
 }

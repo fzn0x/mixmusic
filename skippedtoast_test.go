@@ -12,7 +12,7 @@ func TestSkippedToastUndoes(t *testing.T) {
 	tt := testerOf(t, s, 1280, 820)
 	show(s, tt, "/")
 	undone := false
-	s.notes = append(s.notes, player.Notice{Message: "Skipped the intro", Undo: func() { undone = true }})
+	s.tell(player.Notice{Message: "Skipped the intro", Undo: func() { undone = true }})
 	tt.Frame()
 	if !tt.HasText("Skipped the intro") {
 		t.Fatalf("no toast: %q", tt.Texts())

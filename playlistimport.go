@@ -11,9 +11,11 @@ package main
 import (
 	"context"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -35,35 +37,63 @@ const importHelp = "https://fzn0x.github.io/mixmusic/docs/import-export/#data-do
 var importExtensions = map[string]bool{".csv": true, ".tsv": true, ".m3u": true, ".m3u8": true, ".json": true,
 	".txt": true, ".zip": true, ".xml": true}
 
-// importView is what the page that imports playlists keeps between
-// frames.
+// importView is what the page that imports playlists keeps of an import:
+// the page's own, which outlives its parts made again. Another import
+// starts another (resetImport).
 type importView struct {
-	watching bool
-	pasted   string
+	pasted *ui.Signal[string]
 	// table is the table whose columns the user names, fields what they
 	// chose each holds, and header whether its first row names them.
 	table  *playlistio.Table
-	fields []string
-	header bool
+	fields []*ui.Signal[string]
+	header *ui.Signal[bool]
 	// picks are the lists the user picks.
-	picks []bool
-	// The review: the lists as of version, the rows shown, what shows,
-	// where the songs go, the mix chosen, the new mix's name.
-	lists   []app.ImportList
-	version uint64
-	known   bool
-	shown   []importItem
-	show    int
-	where   int
-	mix     string
-	name    string
-	named   string
-	busy    bool
-	replace importReplace
+	picks []*ui.Signal[bool]
+	// The review: which songs show, where they go, the mix chosen, the new
+	// mix's name, of the list named, and whether they are being added.
+	show, where *ui.Signal[int]
+	mix, name   *ui.Signal[string]
+	named       string
+	busy        *ui.Signal[bool]
 }
 
-// importItem is a song of the review: its list and its row.
-type importItem struct{ list, row int }
+// importState is what the import page keeps, made as it is first asked for.
+func (s *shell) importState() *ui.Signal[*importView] {
+	if s.importSig == nil {
+		s.importSig = ui.NewSignal(newImportView())
+	}
+	return s.importSig
+}
+
+func newImportView() *importView {
+	return &importView{pasted: ui.NewSignal(""), show: ui.NewSignal(importShowAll), where: ui.NewSignal(importToNew),
+		mix: ui.NewSignal(""), name: ui.NewSignal(""), busy: ui.NewSignal(false)}
+}
+
+// resetImport has the page forget what it kept of the import before.
+func (s *shell) resetImport() { s.importState().Set(newImportView()) }
+
+// importNow is where the import is, which the page follows, from the first
+// time it is asked for until the window closes.
+func (s *shell) importNow() *ui.Signal[app.ImportStatus] {
+	if s.importStat == nil {
+		imp := s.importsOf()
+		st := ui.NewSignalFunc(imp.Status(), nil)
+		s.importStat = st
+		s.stop = append(s.stop, imp.Watch(func() { s.update(func() { st.Set(imp.Status()) }) }))
+	}
+	return s.importStat
+}
+
+// importStage is what the page shows: what it kept, the step the import is
+// at, and the table and how many lists it is of. Its parts are made again
+// as it changes; what changes at a step follows importNow.
+type importStage struct {
+	view  *importView
+	step  app.ImportStep
+	table *playlistio.Table
+	lists int
+}
 
 // imports is the imports of playlists.
 func (s *shell) importsOf() *app.Imports { return s.svc.Collection.Imports() }
@@ -77,33 +107,26 @@ func (s *shell) openImport() {
 
 // importTile opens the page that imports playlists, as New mix's tile,
 // beside it, makes a mix.
-func (s *shell) importTile(c *ui.Context) {
+func (s *shell) importTile() {
 	k := &s.lk
 	about := k.sentence(locales.PlaylistImportTileAbout())
-	t := s.buttonBase(c.Key("import-tile")).Width(k.tileWidth()).Shrink(0).Column().AlignItems(ui.Start).
-		Label(locales.PlaylistImportTitle()).Cursor(ui.CursorPointer)
-	if t.Clicked() {
-		s.openImport()
-	}
+	t := s.buttonBase().Key("import-tile").Style(style.Width(k.tileWidth()), style.NoShrink(true), style.Direction(style.Vertical), style.Align(style.Start), style.Cursor(style.CursorPointer)).
+		Label(locales.PlaylistImportTitle()).OnClick(s.openImport)
 	if !k.cards {
-		t.Height(k.tileWidth()).Justify(ui.SpaceBetween).Padding(16).Background(k.tile(3)).Radius(k.radius).Children(func() {
-			ui.Text(c, k.words(locales.PlaylistImportTitle())).FontSize(k.size(1.5)).FontWeight(k.titleWeight()).Font(k.display).TextColor(k.tileText)
-			ui.Text(c, about).FontSize(k.smallSize()).TextColor(k.tileText)
+		t.Style(style.Height(k.tileWidth()), style.Justify(style.SpaceBetween), style.Padding(16), style.Background(k.tile(3)), style.Radius(k.radius)).Children(func() {
+			ui.Text(k.words(locales.PlaylistImportTitle())).Style(style.FontSize(k.size(1.5)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.TextColor(k.tileText))
+			ui.Text(about).Style(style.FontSize(k.smallSize()), style.TextColor(k.tileText))
 		})
 		return
 	}
-	fill := k.surface
-	if t.Hovered() {
-		fill = k.surface2
-	}
 	pad := k.cardPad()
-	t.Gap(8).Padding(pad, pad, pad+4).Radius(k.radiusSm + pad).Background(fill).Children(func() {
-		ui.Box(c).Size(k.cover, k.cover).Radius(k.radiusSm).Background(k.tile(3)).Center().Children(func() {
-			ui.Icon(c, icon("download")).FontSize(k.cover / 4).TextColor(k.tileText)
+	t.Style(style.Gap(8), style.Padding(pad, pad, pad+4), style.Radius(k.radiusSm+pad), style.Background(k.surface), s.hover(style.Background(k.surface2))).Children(func() {
+		ui.Box().Style(style.Width(k.cover), style.Height(k.cover), style.Radius(k.radiusSm), style.Background(k.tile(3)), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
+			ui.Icon(icon("download")).Style(style.FontSize(k.cover/4), style.TextColor(k.tileText))
 		})
-		ui.Column(c).Width(k.cover).Gap(2).Children(func() {
-			k.labelWeight(ui.Text(c, locales.PlaylistImportTitle()).FontSize(k.bodySize()).SingleLine())
-			ui.Text(c, about).FontSize(k.smallSize()).TextColor(k.muted).SingleLine()
+		ui.Column().Style(style.Width(k.cover), style.Gap(2)).Children(func() {
+			ui.Text(locales.PlaylistImportTitle()).Style(style.FontSize(k.bodySize()), style.SingleLine(true), k.labelAttr())
+			ui.Text(about).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
 		})
 	})
 }
@@ -138,7 +161,7 @@ func (s *shell) chooseImportFiles() {
 		s.update(func() {
 			switch {
 			case err != nil:
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			case len(paths) > 0:
 				s.importFiles(paths)
 			}
@@ -159,7 +182,7 @@ func (s *shell) askNewImport(start func()) {
 // importFiles imports files, beside the main thread, and shows the import.
 func (s *shell) importFiles(paths []string) {
 	s.askNewImport(func() {
-		s.imports = importView{watching: s.imports.watching}
+		s.resetImport()
 		s.openImport()
 		go func() {
 			opened, err := s.importsOf().Open(paths)
@@ -175,10 +198,10 @@ func (s *shell) importText(text string) {
 			_, err := s.importsOf().Paste(text)
 			s.update(func() {
 				if err != nil {
-					s.notes = append(s.notes, player.Notice{Message: locales.PlaylistImportTextFailed(errorText(err)), Error: true})
+					s.tell(player.Notice{Message: locales.PlaylistImportTextFailed(errorText(err)), Error: true})
 					return
 				}
-				s.imports = importView{watching: s.imports.watching}
+				s.resetImport()
 			})
 		}()
 	})
@@ -189,66 +212,64 @@ func (s *shell) importOpened(o app.ImportOpened, err error) {
 	switch n := len(o.Failed); {
 	case n == 1:
 		f := o.Failed[0]
-		s.notes = append(s.notes, player.Notice{Message: locales.PlaylistImportFailed(f.Name, errorText(f.Err)), Error: true})
+		s.tell(player.Notice{Message: locales.PlaylistImportFailed(f.Name, errorText(f.Err)), Error: true})
 	case n > 1:
 		f := o.Failed[0]
-		s.notes = append(s.notes, player.Notice{Message: locales.PlaylistImportFailedSeveral(n, f.Name, errorText(f.Err)), Error: true})
+		s.tell(player.Notice{Message: locales.PlaylistImportFailedSeveral(n, f.Name, errorText(f.Err)), Error: true})
 	case err != nil:
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 	}
 }
 
 // importPage is the page that imports playlists, at the import's step.
-func (s *shell) importPage(c *ui.Context) {
-	iv := &s.imports
-	imp := s.importsOf()
-	if !iv.watching {
-		iv.watching = true
-		s.stop = append(s.stop, imp.Watch(func() { s.update(func() {}) }))
-	}
-	st := imp.Status()
-	s.pageScroll(c, func() {
-		s.pageHeader(c, locales.PlaylistImportTitle(), nil, nil)
-		ui.Column(c).Gap(16).AlignSelf(ui.Stretch).Children(func() {
-			switch st.Step {
-			case app.ImportColumns:
-				s.importColumns(c, st)
-			case app.ImportPick:
-				s.importPick(c, st)
-			case app.ImportMatching:
-				s.importMatching(c, st)
-			case app.ImportHalted:
-				s.importHalted(c, st)
-			case app.ImportReview:
-				s.importReview(c, st)
-			default:
-				s.importStart(c)
-			}
+func (s *shell) importPage() {
+	st, view := s.importNow(), s.importState()
+	s.pageScroll(func() {
+		s.pageHeader(locales.PlaylistImportTitle(), nil, nil)
+		ui.Column().Style(style.Gap(16), style.AlignSelf(style.Stretch)).Children(func() {
+			ui.DynamicOn(func() importStage {
+				now := st.Get()
+				return importStage{view.Get(), now.Step, now.Table, len(now.Lists)}
+			}, func(at importStage) {
+				switch at.step {
+				case app.ImportColumns:
+					s.importColumns(at.view, at.table)
+				case app.ImportPick:
+					s.importPick(at.view)
+				case app.ImportMatching:
+					s.importMatching()
+				case app.ImportHalted:
+					s.importHalted()
+				case app.ImportReview:
+					s.importReview(at.view)
+				default:
+					s.importStart(at.view)
+				}
+			})
 		})
 	})
-	s.importReplaceDialog(c)
+	s.importReplaceDialog()
 }
 
 // importStart is the page before the user chose what to import: files,
 // or text to paste.
-func (s *shell) importStart(c *ui.Context) {
+func (s *shell) importStart(iv *importView) {
 	k := &s.lk
-	iv := &s.imports
 	// Phones and tablets take no files dropped on the window.
 	intro := locales.PlaylistImportIntro()
 	if onPhone {
 		intro = locales.PlaylistImportIntroPhone()
 	}
-	ui.Text(c, intro).FontSize(k.bodySize()).MaxWidth(720)
-	if s.button(c, "import-choose", locales.PlaylistImportChoose(), true).Clicked() {
-		s.chooseImportFiles()
-	}
-	keyboard(ui.TextArea(c.Key("import-paste"), &iv.pasted), fieldURL).Placeholder(locales.PlaylistImportPastePlaceholder()).Height(160).MaxWidth(720).
-		Label(locales.PlaylistImportPasteLabel())
-	if s.button(c, "import-paste-go", locales.PlaylistImportPasteButton(), false).Disabled(strings.TrimSpace(iv.pasted) == "").Clicked() {
-		s.importText(iv.pasted)
-	}
-	s.linkOf(c, locales.PlaylistImportDataHelp(), importHelp).FontSize(k.smallSize())
+	ui.Text(intro).Style(style.FontSize(k.bodySize()), style.MaxWidth(720))
+	s.button("import-choose", locales.PlaylistImportChoose(), true).OnClick(s.chooseImportFiles)
+	s.scrollsAlone(func() {
+		keyboardArea(ui.TextArea(iv.pasted), fieldURL).Placeholder(locales.PlaylistImportPastePlaceholder()).Key("import-paste").
+			Style(style.Height(160), style.MaxWidth(720)).Label(locales.PlaylistImportPasteLabel())
+	})
+	s.button("import-paste-go", locales.PlaylistImportPasteButton(), false).Disabled(func() bool { return strings.TrimSpace(iv.pasted.Get()) == "" }).OnClick(func() {
+		s.importText(iv.pasted.Peek())
+	})
+	s.linkOf(locales.PlaylistImportDataHelp(), importHelp).Style(style.FontSize(k.smallSize()))
 }
 
 // fieldLabels name the fields of a table's columns, as playlistio.Fields
@@ -263,130 +284,139 @@ func fieldLabels() []string {
 // importColumns has the user name the columns of a table whose names
 // MixMusic doesn't know: what each holds, by the first 5 rows, however
 // many columns there are.
-func (s *shell) importColumns(c *ui.Context, st app.ImportStatus) {
+func (s *shell) importColumns(iv *importView, t *playlistio.Table) {
 	k := &s.lk
-	iv := &s.imports
-	t := st.Table
 	labels := fieldLabels()
 	if iv.table != t {
-		iv.table, iv.header = t, len(t.Rows) > 1
-		iv.fields = make([]string, t.Width())
+		iv.table, iv.header = t, ui.NewSignal(len(t.Rows) > 1)
+		iv.fields = make([]*ui.Signal[string], t.Width())
 		for i := range iv.fields {
-			iv.fields[i] = labels[0]
+			iv.fields[i] = ui.NewSignal(labels[0])
 		}
 	}
-	ui.Text(c, locales.PlaylistImportColumnsHint(t.Name)).FontSize(k.bodySize())
-	s.pointerKeys(ui.Checkbox(c.Key("import-header"), &iv.header, locales.PlaylistImportHeaderRow()))
-	ui.Row(c).Gap(16).Wrap().Children(func() {
-		for col := range iv.fields {
-			ui.Column(c).Gap(6).Width(180).Children(func() {
-				s.selectOf(c.Key("import-column-"+count(col)), &iv.fields[col], labels).Width(180).
+	ui.Text(locales.PlaylistImportColumnsHint(t.Name)).Style(style.FontSize(k.bodySize()))
+	s.pointerKeys(ui.Checkbox(iv.header, locales.PlaylistImportHeaderRow()).Key("import-header"))
+	ui.Row().Style(style.Gap(16), style.Wrap(true)).Children(func() {
+		for col, field := range iv.fields {
+			ui.Column().Style(style.Gap(6), style.Width(180)).Children(func() {
+				s.selectOf(field, labels).Key("import-column-" + count(col)).Style(style.Width(180)).
 					Label(locales.PlaylistImportColumn(col + 1))
 				for r := range min(5, len(t.Rows)) {
 					cell := ""
 					if col < len(t.Rows[r]) {
 						cell = t.Rows[r][col]
 					}
-					ink := k.text
-					if r == 0 && iv.header {
-						ink = k.muted
-					}
-					ui.Text(c, cell).FontSize(k.smallSize()).TextColor(ink).SingleLine().MaxWidth(180)
+					ui.Text(cell).Style(style.FontSize(k.smallSize()), style.SingleLine(true), style.MaxWidth(180), style.TextColor(func() style.Color {
+						if r == 0 && iv.header.Get() {
+							return k.muted
+						}
+						return k.text
+					}))
 				}
 			})
 		}
 	})
-	fields := make([]playlistio.Field, len(iv.fields))
-	names := false
-	for i, label := range iv.fields {
-		for j, l := range labels {
-			if l == label {
-				fields[i] = playlistio.Fields[j]
+	// fields are what the columns hold, and named is whether one names the
+	// songs.
+	fields := func() []playlistio.Field {
+		out := make([]playlistio.Field, len(iv.fields))
+		for i, f := range iv.fields {
+			if j := slices.Index(labels, f.Get()); j >= 0 {
+				out[i] = playlistio.Fields[j]
 			}
 		}
-		switch fields[i] {
-		case playlistio.FieldTitle, playlistio.FieldVideoID, playlistio.FieldURL, playlistio.FieldSpotifyURI:
-			names = true
-		}
+		return out
 	}
-	if !names {
-		ui.Text(c, locales.PlaylistImportColumnsNeed()).FontSize(k.smallSize()).TextColor(k.muted)
-	}
+	named := ui.NewMemo(func() bool {
+		return slices.ContainsFunc(fields(), func(f playlistio.Field) bool {
+			switch f {
+			case playlistio.FieldTitle, playlistio.FieldVideoID, playlistio.FieldURL, playlistio.FieldSpotifyURI:
+				return true
+			}
+			return false
+		})
+	})
+	unnamed := func() bool { return !named.Get() }
+	ui.Show(unnamed, func() {
+		ui.Text(locales.PlaylistImportColumnsNeed()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+	})
 	imp := s.importsOf()
-	ui.Row(c).Gap(8).Wrap().Children(func() {
-		if s.button(c, "import-columns-go", locales.PlaylistImportContinue(), true).Disabled(!names).Clicked() && names {
-			imp.SetColumns(fields, iv.header)
-		}
-		if s.button(c, "import-skip", locales.PlaylistImportSkipFile(), false).Clicked() {
-			imp.SkipTable()
-		}
-		s.importCancel(c)
+	ui.Row().Style(style.Gap(8), style.Wrap(true)).Children(func() {
+		s.button("import-columns-go", locales.PlaylistImportContinue(), true).Disabled(unnamed).OnClick(func() {
+			imp.SetColumns(ui.Untrack(fields), iv.header.Peek())
+		})
+		s.button("import-skip", locales.PlaylistImportSkipFile(), false).OnClick(imp.SkipTable)
+		s.importCancel()
 	})
 }
 
 // importCancel drops the import.
-func (s *shell) importCancel(c *ui.Context) {
-	if s.button(c, "import-cancel", locales.LibraryCancel(), false).Clicked() {
+func (s *shell) importCancel() {
+	s.button("import-cancel", locales.LibraryCancel(), false).OnClick(func() {
 		go s.importsOf().Cancel()
-		s.imports = importView{watching: s.imports.watching}
-	}
+		s.resetImport()
+	})
 }
 
 // importPick has the user pick the lists to import, of several: the
 // playlists of a data download, or of several files.
-func (s *shell) importPick(c *ui.Context, st app.ImportStatus) {
+func (s *shell) importPick(iv *importView) {
 	k := &s.lk
-	iv := &s.imports
-	if len(iv.picks) != len(st.Lists) {
-		iv.picks = make([]bool, len(st.Lists))
-		for i, l := range st.Lists {
-			iv.picks[i] = l.Picked
+	lists := s.importNow().Peek().Lists
+	if len(iv.picks) != len(lists) {
+		iv.picks = make([]*ui.Signal[bool], len(lists))
+		for i, l := range lists {
+			iv.picks[i] = ui.NewSignal(l.Picked)
 		}
 	}
-	ui.Text(c, locales.PlaylistImportPickHint()).FontSize(k.bodySize())
-	any := false
-	ui.Column(c).Gap(8).Children(func() {
-		for i, l := range st.Lists {
-			s.pointerKeys(ui.Checkbox(c.Key("import-pick-"+count(i)), &iv.picks[i], locales.PlaylistImportPickList(l.Name, l.Songs)))
-			any = any || iv.picks[i]
+	ui.Text(locales.PlaylistImportPickHint()).Style(style.FontSize(k.bodySize()))
+	ui.Column().Style(style.Gap(8)).Children(func() {
+		for i, l := range lists {
+			s.pointerKeys(ui.Checkbox(iv.picks[i], locales.PlaylistImportPickList(l.Name, l.Songs)).Key("import-pick-" + count(i)))
 		}
 	})
-	ui.Row(c).Gap(8).Wrap().Children(func() {
-		if s.button(c, "import-pick-go", locales.PlaylistImportContinue(), true).Disabled(!any).Clicked() && any {
-			s.importsOf().Pick(iv.picks)
+	picks := func() []bool {
+		out := make([]bool, len(iv.picks))
+		for i, on := range iv.picks {
+			out[i] = on.Get()
 		}
-		s.importCancel(c)
+		return out
+	}
+	ui.Row().Style(style.Gap(8), style.Wrap(true)).Children(func() {
+		s.button("import-pick-go", locales.PlaylistImportContinue(), true).Disabled(func() bool { return !slices.Contains(picks(), true) }).OnClick(func() {
+			s.importsOf().Pick(ui.Untrack(picks))
+		})
+		s.importCancel()
 	})
 }
 
 // importMatching shows how far the looking for the songs is, which the
 // user may stop, to review what was found, or cancel.
-func (s *shell) importMatching(c *ui.Context, st app.ImportStatus) {
+func (s *shell) importMatching() {
 	k := &s.lk
-	label := locales.PlaylistImportMatching(st.Done, st.Total)
-	ui.Text(c, label).FontSize(k.subtitleSize()).FontWeight(k.leadWeight())
-	ui.Progress(c, float64(st.Done)/float64(max(st.Total, 1))).Width(320).Label(label)
-	ui.Text(c, locales.PlaylistImportMatchingNote()).FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(640)
-	ui.Row(c).Gap(8).Wrap().Children(func() {
-		if s.button(c, "import-stop", locales.PlaylistImportStop(), false).Clicked() {
+	st := s.importNow()
+	label := func() string { return locales.PlaylistImportMatching(st.Get().Done, st.Get().Total) }
+	ui.Text(label).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
+	ui.ProgressBar(func() float64 { return float64(st.Get().Done) / float64(max(st.Get().Total, 1)) }).Style(style.Width(320)).Label(label)
+	ui.Text(locales.PlaylistImportMatchingNote()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640))
+	ui.Row().Style(style.Gap(8), style.Wrap(true)).Children(func() {
+		s.button("import-stop", locales.PlaylistImportStop(), false).OnClick(func() {
 			go s.importsOf().Stop()
-		}
-		s.importCancel(c)
+		})
+		s.importCancel()
 	})
 }
 
 // importHalted tells why the looking stopped on its own, with a way to
 // try again, or to review what was found.
-func (s *shell) importHalted(c *ui.Context, st app.ImportStatus) {
+func (s *shell) importHalted() {
 	imp := s.importsOf()
-	s.alert(c, locales.PlaylistImportHaltTitle(), errorText(st.Halt), func() {
-		if s.button(c, "import-again", locales.WidgetsTryAgain(), true).Clicked() {
-			imp.TryAgain()
-		}
-		if s.button(c, "import-review", locales.PlaylistImportReview(), false).Clicked() {
+	s.alert(locales.PlaylistImportHaltTitle(), errorText(s.importNow().Peek().Halt), func() {
+		s.button("import-again", locales.WidgetsTryAgain(), true).OnClick(imp.TryAgain)
+		s.button("import-review", locales.PlaylistImportReview(), false).OnClick(func() {
 			go imp.Stop()
-		}
-		s.importCancel(c)
+		})
+		s.importCancel()
 	})
 }
 
@@ -395,32 +425,31 @@ func (s *shell) importHalted(c *ui.Context, st app.ImportStatus) {
 func (s *shell) importDone(res app.ImportResult, err error) {
 	switch {
 	case err != nil:
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 		return
 	case res.Liked:
-		s.notes = append(s.notes, notice(locales.PlaylistImportDoneLiked(res.Added)))
+		s.tell(notice(locales.PlaylistImportDoneLiked(res.Added)))
 		s.navigate("/library/liked")
 	case len(res.Mixes) == 1:
 		mix := res.Mixes[0]
-		s.actionToasts = append(s.actionToasts, actionToast{locales.PlaylistImportDoneMix(res.Added, mix.Title),
+		s.tellAction(actionToast{locales.PlaylistImportDoneMix(res.Added, mix.Title),
 			locales.PlaylistImportOpen(), func() { s.navigate(playlistPath(mix.ID)) }})
 		s.navigate(playlistPath(mix.ID))
 	default:
-		s.notes = append(s.notes, notice(locales.PlaylistImportDoneMixes(res.Added, len(res.Mixes))))
+		s.tell(notice(locales.PlaylistImportDoneMixes(res.Added, len(res.Mixes))))
 		s.navigate("/library/mixes")
 	}
-	s.imports = importView{watching: s.imports.watching}
+	s.resetImport()
 }
 
 // finishImport adds the songs ticked where the user chose, beside the
 // main thread.
-func (s *shell) finishImport(target app.ImportTarget) {
-	iv := &s.imports
-	iv.busy = true
+func (s *shell) finishImport(iv *importView, target app.ImportTarget) {
+	iv.busy.Set(true)
 	go func() {
 		res, err := s.importsOf().Finish(context.Background(), target)
 		s.update(func() {
-			s.imports.busy = false
+			iv.busy.Set(false)
 			s.importDone(res, err)
 		})
 	}()

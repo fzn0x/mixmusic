@@ -41,7 +41,7 @@ func TestRecordMemoryRow(t *testing.T) {
 		t.Fatalf("Tab doesn't reach the switch: %q", tt.Texts())
 	}
 	tt.Key(0, ui.KeySpace)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !s.svc.System.RecordingMemory() {
 		t.Fatal("the switch didn't start recording")
@@ -65,7 +65,7 @@ func TestRecordMemoryRow(t *testing.T) {
 		tt.Key(0, ui.KeyTab)
 	}
 	tt.Key(0, ui.KeySpace)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if s.svc.System.RecordingMemory() || tt.HasText("save a heap profile") {
 		t.Errorf("turned off, still recording: %v", s.svc.System.RecordingMemory())

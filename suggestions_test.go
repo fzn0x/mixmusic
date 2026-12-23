@@ -2,6 +2,7 @@ package main
 
 import (
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -10,6 +11,40 @@ import (
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 )
+
+// TestSuggestedItemsAskTheirArtwork has the songs and artists the box
+// suggests ask for their pictures as the suggestions show: in the popup,
+// which a pose moves over its scroll view, MyGo's InView read false, and
+// they stayed grey (egoist/mygo#4425).
+func TestSuggestedItemsAskTheirArtwork(t *testing.T) {
+	s := newTestShell(t)
+	photo := media.Image{URL: "https://lh3.googleusercontent.com/suggested-artist=w120-h120", Width: 120, Height: 120}
+	cover := media.Image{URL: "https://i.ytimg.com/vi/suggested/hqdefault.jpg", Width: 480, Height: 360}
+	s.loads["suggest:daft"] = &loaded[media.Suggestions]{done: true, value: media.Suggestions{
+		Searches: []string{"daft punk"},
+		Items: []media.Item{
+			{Kind: media.ItemArtist, Artist: &media.Artist{ID: "ar-dp", Name: "Daft Punk", Artwork: []media.Image{photo}, Source: media.SourceYouTube}},
+			{Kind: media.ItemTrack, Track: &media.Track{ID: "tr-gl", Title: "Get Lucky", Artwork: []media.Image{cover}, Source: media.SourceYouTube}},
+		},
+	}}
+	tt := tester(t, s)
+	tt.Click("Search")
+	tt.Type("daft")
+	tt.Advance(time.Second)
+	if !tt.HasText("Get Lucky") {
+		t.Fatalf("no suggestions: %q", tt.Texts())
+	}
+	// The addresses ask for the size shown: their names stay.
+	var asked []string
+	for k := range s.art.m {
+		asked = append(asked, k.url)
+	}
+	for _, name := range []string{"suggested-artist", "vi/suggested/"} {
+		if !slices.ContainsFunc(asked, func(u string) bool { return strings.Contains(u, name) }) {
+			t.Errorf("the suggestions didn't ask for the picture of %s: %q", name, asked)
+		}
+	}
+}
 
 // TestSuggestedItems shows, below the searches the box suggests, the
 // songs, albums, artists and playlists YouTube Music suggests, saying
@@ -35,8 +70,8 @@ func TestSuggestedItems(t *testing.T) {
 	tt := tester(t, s)
 	open := func() []string {
 		t.Helper()
-		s.query = ""
-		tt.Frame()
+		s.searchText().Set("")
+		redraw(s)
 		if err := tt.Click("Search"); err != nil {
 			t.Fatal(err)
 		}
@@ -103,10 +138,11 @@ func TestSuggestedItemsFit(t *testing.T) {
 	}
 	tt.Type("daft")
 	tt.Advance(time.Second)
-	// The box holds the input 38 from its left (padding, icon and gap) and
-	// 12 from its right; the popup is as wide, or 360 in a narrower box.
+	// The box holds the input 40 from its left (edge, padding, icon and gap)
+	// and 50 from its right, after the button that identifies a song; the
+	// popup is as wide, or 360 in a narrower box.
 	in, _ := tt.Find("Search")
-	if row, ok := tt.Find(long); !ok || row.X+row.W > in.X-38+max(in.W+50, 360) {
+	if row, ok := tt.Find(long); !ok || row.X+row.W > in.X-40+max(in.W+90, 360) {
 		t.Errorf("the long title shows at %v, the box's input at %v", row, in)
 	}
 	last, ok := tt.Find("Song e")

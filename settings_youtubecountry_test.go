@@ -29,15 +29,23 @@ func TestYouTubeCountrySetting(t *testing.T) {
 	home := &loaded[[]media.Shelf]{done: true}
 	library := &loaded[[]media.Playlist]{done: true}
 	s.loads["explore"], s.loads["home:youtube"], s.loads["library"] = explore, home, library
+	drain(s)
+	tt.Frame()
 	click(t, s, tt, first)
 	click(t, s, tt, "Argentina")
 	until(t, s, tt, "Argentina saved", func() bool { return s.svc.Preferences.Get().YouTubeCountry == "AR" })
 	if country, _ := s.svc.Accounts.YouTubeCountry(); country != "AR" {
 		t.Errorf("YouTube Music asks for %s", country)
 	}
+	// The window follows what the app tells of the change, as it does.
+	s.refresh()
+	drain(s)
 	tt.Frame()
-	if !explore.again || !home.again || library.again {
-		t.Errorf("asked again: Explore %v, Home %v, the library %v", explore.again, home.again, library.again)
+	// A page that shows asks at once, which a load asked for again says by
+	// its count of asks.
+	again := func(l *loaded[[]media.Shelf]) bool { return l.again || l.asks > 0 }
+	if !again(explore) || !again(home) || library.again || library.asks > 0 {
+		t.Errorf("asked again: Explore %v, Home %v, the library %v", again(explore), again(home), library.again || library.asks > 0)
 	}
 	if !tt.HasText("Argentina") || tt.HasText(first) {
 		t.Errorf("Country doesn't show Argentina: %q", tt.Texts())

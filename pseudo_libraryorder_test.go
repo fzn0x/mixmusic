@@ -25,7 +25,7 @@ func TestPseudoLocaleLibraryOrder(t *testing.T) {
 	tt.SetLocale("en-XA")
 	show(s, tt, "/library/mixes")
 	checkPseudo(t, "Library › Mixes", tt.Texts(), "Night drive", "Rainy day")
-	s.order.mixes = "snow day"
+	s.order.mixes.Set("snow day")
 	tt.Frame()
 	checkPseudo(t, "Library › Mixes searched", tt.Texts(), "snow day")
 
@@ -48,8 +48,8 @@ func TestPseudoLocaleSidebarMixes(t *testing.T) {
 	tt.SetLocale("en-XA")
 	tt.Frame()
 	checkPseudo(t, "Your mixes", tt.Texts(), "Night drive", "Rainy day", "Road trip")
-	s.order.side = "snow day"
-	tt.Frame()
+	s.sideText().Set("snow day")
+	redraw(s)
 	if !tt.HasText(locales.In("en-XA").RailNothingMatches("snow day")) {
 		t.Errorf("the search without a match says nothing: %q", tt.Texts())
 	}
@@ -66,7 +66,7 @@ func TestPseudoLocaleEditTabs(t *testing.T) {
 	tt.SetLocale("en-XA")
 	show(s, tt, "/library")
 	checkPseudo(t, "The Library", tt.Texts())
-	s.tabs.editing = true
+	s.tabsEditing().Set(true)
 	tt.Frame()
 	if !tt.HasText(locales.In("en-XA").LibraryEditTabsHint()) {
 		t.Errorf("Edit tabs doesn't show: %q", tt.Texts())

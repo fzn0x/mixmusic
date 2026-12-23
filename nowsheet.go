@@ -8,6 +8,7 @@ package main
 // down, a tap above it and back close it.
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/mobile"
 
@@ -25,13 +26,6 @@ const (
 	sheetPages
 )
 
-// sheetChips is where the chips of the sheet's pages scrolled, and the
-// page whose chip they last brought into view.
-type sheetChips struct {
-	scroll ui.ScrollState
-	page   int
-}
-
 // sheetGap is the room the sheet leaves above it, under the status bar.
 const sheetGap = 8
 
@@ -42,26 +36,31 @@ const sheetRoom = 1 << 10
 // openNowSheet opens the now playing sheet over the page shown, at its
 // first page.
 func (s *shell) openNowSheet() {
-	s.phone.sheet, s.phone.sheetAt = true, s.router.Location()
-	s.phone.pages.Page = sheetPlaying
+	s.phone.sheetAt = s.router.Location()
+	s.phone.pageSig().Set(sheetPlaying)
+	s.phone.sheetSig().Set(true)
 }
 
 // nowSheet is the now playing sheet, while it's open: as tall as the
 // window under its status bar. A link in it to another page, as an
 // album's, closes it as that page shows.
-func (s *shell) nowSheet(c *ui.Context) {
-	if s.phone.sheet && s.router.Location() != s.phone.sheetAt {
-		s.phone.sheet = false
-	}
-	_, h := c.Size()
-	if h <= 0 {
-		return
-	}
-	top, _, _, _ := c.SafeArea()
-	tall := max((h-top-sheetGap)/h, 0.5)
-	bg := s.lk.bg
-	mobile.Sheet(c, &s.phone.sheet, mobile.SheetOptions{Detents: []float32{tall}, Background: &bg, Label: locales.NowPlayingTitle()}, func() {
-		s.nowSheetContent(c)
+func (s *shell) nowSheet() {
+	c := ui.Current()
+	open := s.phone.sheetSig()
+	size, safe := c.Size(), c.SafeArea()
+	ui.Watch(func() bool { return open.Get() && s.router.Location() != s.phone.sheetAt }, func(gone, _ bool) {
+		if gone {
+			open.Set(false)
+		}
+	})
+	mobile.Sheet(open, mobile.SheetOptions{DetentsFunc: func() []float32 {
+		h := size.Get().Height
+		if h <= 0 {
+			return []float32{0.5}
+		}
+		return []float32{max((h-safe.Get().Top-sheetGap)/h, 0.5)}
+	}, Background: s.lk.bg, Label: locales.NowPlayingTitle()}, func() {
+		s.nowSheetContent()
 	})
 }
 
@@ -69,49 +68,47 @@ func (s *shell) nowSheet(c *ui.Context) {
 // of its pages, over the pages. The chips scroll across where the screen
 // is too narrow for them all, rather than take a second line, and bring
 // the chip of the page shown into view as it changes.
-func (s *shell) nowSheetContent(c *ui.Context) {
-	pg := &s.phone.pages
-	titles := []string{locales.NowPlayingTitle(), s.lyricsTitle(), locales.PanelUpNext(), locales.CommentsTitle()}
-	ui.Row(c).Shrink(0).Gap(8).Padding(0, 12, 8).AlignItems(ui.Center).Children(func() {
-		if s.iconButton(c, "sheet-close", "chevronDown", locales.PanelClose(locales.NowPlayingTitle()), false, 20).Clicked() {
-			s.phone.sheet = false
-		}
+func (s *shell) nowSheetContent() {
+	pg := s.phone.pageSig()
+	ui.Row().Style(style.NoShrink(true), style.Gap(8), style.Align(style.Center), style.Padding(0, 12, 8)).Children(func() {
+		s.iconButton("sheet-close", "chevronDown", locales.PanelClose(locales.NowPlayingTitle()), false, 20).OnClick(func() {
+			s.phone.sheetSig().Set(false)
+		})
 		// As tall as a chip: the chips' row, which wraps, measures for
 		// the scroller's width.
-		chips := ui.ScrollHorizontal(c.Key("sheet-chips")).Grow(1).MinWidth(0).Height(32)
-		at := ui.Local(chips, "at", func() sheetChips { return sheetChips{page: -1} })
-		if at.page != pg.Page {
-			at.page = pg.Page
-			at.scroll.ScrollTo(at.scroll.MaxX*float32(pg.Page)/float32(sheetPages-1), 0, ui.Smooth)
-		}
-		chips.TrackScroll(&at.scroll).Children(func() {
-			words := make([]string, len(titles))
-			for i, t := range titles {
-				words[i] = s.lk.words(t)
-			}
-			s.chips(c, words, nil, &pg.Page)
+		chips := ui.ScrollView().Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX), style.Grow(1), style.MinWidth(0), style.Height(32)).Key("sheet-chips")
+		scroll := ui.NewScrollState()
+		ui.Watch(pg.Get, func(page, _ int) {
+			scroll.ScrollTo(scroll.MaxX()*float32(page)/float32(sheetPages-1), 0, ui.Smooth)
+		})
+		chips.TrackScroll(scroll).Children(func() {
+			// The lyrics' chip names an episode's details as one plays.
+			ui.DynamicOn(s.lyricsTitle, func(lyrics string) {
+				k := &s.lk
+				s.chips([]string{k.words(locales.NowPlayingTitle()), k.words(lyrics), k.words(locales.PanelUpNext()), k.words(locales.CommentsTitle())}, nil, pg)
+			})
 		})
 	})
-	mobile.PageView(c, pg, sheetPages, func(i int) {
+	sheetPager(pg, sheetPages, func(i int) {
 		switch i {
 		case sheetPlaying:
-			s.sheetPlayingPage(c)
+			s.sheetPlayingPage()
 		case sheetLyrics:
-			s.sheetLyricsPage(c)
+			s.sheetLyricsPage()
 		case sheetQueue:
-			ui.Column(c).Fill().Children(func() {
-				ui.Row(c).Shrink(0).Justify(ui.End).Gap(16).Padding(0, 20, 4).Children(func() {
-					s.queuesButton(c, "sheet-queues")
-					s.saveQueueButton(c, "sheet-save-queue")
-					s.clearQueueButton(c)
+			ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
+				ui.Row().Style(style.NoShrink(true), style.Justify(style.End), style.Gap(16), style.Padding(0, 20, 4)).Children(func() {
+					s.queuesButton("sheet-queues")
+					s.saveQueueButton("sheet-save-queue")
+					s.clearQueueButton()
 				})
-				s.queueEntries(c)
-				s.queuePickBar(c)
+				s.queueEntries()
+				s.queuePickBar()
 			})
 		case sheetComments:
-			s.sheetCommentsPage(c)
+			s.sheetCommentsPage()
 		}
-	}).Grow(1).MinHeight(0)
+	}).Style(style.Grow(1), style.MinHeight(0))
 }
 
 // sheetPlayingPage is the sheet's first page: the cover, the title and the
@@ -120,60 +117,77 @@ func (s *shell) nowSheetContent(c *ui.Context) {
 // seek bar and the buttons go to the foot, and the cover to the middle of
 // the room over them, as the player apps of phones lay them out, rather
 // than leave the foot empty (#1036); on a shorter one, the page scrolls.
-func (s *shell) sheetPlayingPage(c *ui.Context) {
+func (s *shell) sheetPlayingPage() {
+	c := ui.Current()
 	k := &s.lk
-	cur, ok := s.st.Current()
-	page := ui.Scroll(c).Fill()
+	size := c.Size()
+	page := ui.ScrollView().Style(style.Width(style.Fill), style.Height(style.Fill))
 	page.Children(func() {
-		col := ui.Column(c).Padding(8, 24, 24).Gap(16).AlignItems(ui.Center).MinHeight(page.Bounds().H)
+		col := ui.Column().Style(style.Padding(8, 24, 24), style.Gap(16), style.Align(style.Center), style.MinHeight(func() float32 { return page.Size().Get().Height }))
 		col.Children(func() {
-			if !ok {
-				ui.Text(c, k.words(locales.NowPlayingNothing())).FontSize(k.bigSize()).FontWeight(k.displayWeight()).Font(k.display).
-					TextColor(k.accent).TextAlign(ui.Center)
-				ui.Text(c, locales.NowPlayingEmpty()).FontSize(k.bodySize()).TextColor(k.muted).TextAlign(ui.Center)
-				return
+			// What it is made of: the song, the window's size, and whether
+			// Spotify plays on a device of its own.
+			type made struct {
+				entry   entryNow
+				w, h    float32
+				connect bool
 			}
-			t := cur.Track
-			w, h := c.Size()
-			size := max(min(w-48, h*0.42), 120)
-			// The picture of the music video that plays, or the clip of
-			// the album that loops, as the now playing page shows them
-			// (#904); else the cover.
-			ui.Box(c.Key("sheet-room-above")).Grow(1)
-			if !s.sheetSleeve(c, t, size) {
-				s.coverLarge(c, "sheet-cover", t.Artwork, size, false)
-			}
-			ui.Box(c.Key("sheet-room")).Grow(1)
-			ui.Column(c).FillWidth().Gap(4).Children(func() {
-				title := ui.Text(c, t.Title).FontSize(k.subtitleSize()).Font(k.display).MaxLines(2)
-				k.labelWeight(title)
-				ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
-					s.sourceMark(c, t.Source, false)
-					s.artistLinks(c, "sheet-artists", t.Artists, k.muted)
+			ui.DynamicOn(func() made {
+				s.prefs.Get()
+				sz := size.Get()
+				return made{s.curEntry.Get(), sz.Width, sz.Height, s.spotifyPlaysOf(s.prefs.Get()) == settings.SpotifyPlaybackConnect}
+			}, func(m made) {
+				cur, ok := s.st.Current()
+				if !ok {
+					ui.Text(k.words(locales.NowPlayingNothing())).Style(style.FontSize(k.bigSize()), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display), style.TextColor(k.accent), style.TextAlign(style.Center))
+					ui.Text(locales.NowPlayingEmpty()).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.TextAlign(style.Center))
+					return
+				}
+				t := cur.Track
+				side := max(min(m.w-48, m.h*0.42), 120)
+				// The picture of the music video that plays, or the clip of
+				// the album that loops, as the now playing page shows them
+				// (#904); else the cover.
+				ui.Box().Key("sheet-room-above").Style(style.Grow(1))
+				s.island(func() {
+					if !s.sheetSleeve(t, side) {
+						s.coverLarge("sheet-cover", t.Artwork, side, false)
+					}
 				})
-			})
-			s.progress(c)
-			s.transport(c, true)
-			ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
-				s.likeButton(c, "sheet-like", t, 20)
-				s.dislikeButton(c, "sheet-dislike", t, 20)
-				// Where the music plays: the cast devices found (#1303).
-				s.castButton(c)
-				// The speed and the sleep timer, which no player bar of a
-				// phone or of two panes has room for (#892).
-				s.speedButton(c)
-				s.sleepButton(c, &outputSlot{free: sheetRoom, shown: true})
-				// Spotify Connect's devices, the only place a phone plays
-				// Spotify on, as the player bar of a computer offers them.
-				if s.spotifyPlays() == settings.SpotifyPlaybackConnect {
-					s.devicesButton(c)
-				}
-				// The picture's quality and its lyrics, while it shows (#602).
-				s.videoViewButtons(c, false)
-				// An episode has details, not lyrics: nothing to show full screen.
-				if !t.IsEpisode() && s.iconButton(c, "sheet-stage", "expand", locales.LyricsFullScreen(), false, 20).Clicked() {
-					s.toggleStage()
-				}
+				ui.Box().Key("sheet-room").Style(style.Grow(1))
+				ui.Column().Style(style.Width(style.Fill), style.Gap(4)).Children(func() {
+					title := ui.Text(t.Title).Style(style.FontSize(k.subtitleSize()), style.Font(k.display), style.MaxLines(2))
+					k.labelWeight(title)
+					ui.Row().Style(style.Gap(6), style.Align(style.Center)).Children(func() {
+						s.sourceMark(t.Source, false)
+						s.artistLinks("sheet-artists", t.Artists, k.muted)
+					})
+				})
+				s.progress()
+				s.transport(true)
+				ui.Row().Style(style.Gap(4), style.Align(style.Center)).Children(func() {
+					s.likeButton("sheet-like", t, 20)
+					s.dislikeButton("sheet-dislike", t, 20)
+					// Where the music plays: the cast devices found (#1303).
+					s.castButton()
+					// The speed and the sleep timer, which no player bar of a
+					// phone or of two panes has room for (#892).
+					s.speedButton()
+					s.sleepButton(&outputSlot{ver: ui.NewSignal(0), free: sheetRoom, shown: true})
+					// Spotify Connect's devices, the only place a phone plays
+					// Spotify on, as the player bar of a computer offers them.
+					if m.connect {
+						s.devicesButton()
+					}
+					// The picture's quality and its lyrics, while it shows (#602).
+					s.island(func() { s.videoViewButtons(false) })
+					// An episode has details, not lyrics: nothing to show full screen.
+					if !t.IsEpisode() {
+						s.iconButton("sheet-stage", "expand", locales.LyricsFullScreen(), false, 20).OnClick(func() {
+							s.toggleStage()
+						})
+					}
+				})
 			})
 		})
 	})
@@ -183,29 +197,32 @@ func (s *shell) sheetPlayingPage(c *ui.Context) {
 // or the clip of t's album that loops, as the now playing page's sleeve
 // does, with the box over it that keeps fingers from the page and opens the
 // track's menu: false when it shows neither.
-func (s *shell) sheetSleeve(c *ui.Context, t media.Track, size float32) bool {
+func (s *shell) sheetSleeve(t media.Track, size float32) bool {
 	if rec, ok := s.videoTrack(); ok {
-		s.videoSleeve(c, t, rec, size)
+		s.videoSleeve(t, rec, size)
 		return true
 	}
-	return s.clipSleeve(c, t, size)
+	return s.clipSleeve(t, size)
 }
 
 // sheetLyricsPage is the sheet's lyrics, large, with the full-screen
 // lyrics and their search above them once they came: or an episode's
 // details.
-func (s *shell) sheetLyricsPage(c *ui.Context) {
-	ui.Column(c).Fill().Children(func() {
-		if cur, ok := s.st.Current(); ok && !cur.Track.IsEpisode() {
-			ui.Row(c).Shrink(0).Justify(ui.End).Gap(4).Padding(0, 16, 4).Children(func() {
-				if s.findableLyrics(cur.Track) {
-					s.lyricsFindButton(c, "sheet", 18)
-				}
-				if s.iconButton(c, "sheet-lyrics-stage", "expand", locales.LyricsFullScreen(), false, 18).Clicked() {
-					s.toggleStage()
-				}
-			})
-		}
-		s.lyricsWith(c, lyricsOptions{large: true, sheet: true})
+func (s *shell) sheetLyricsPage() {
+	ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
+		ui.DynamicOn(s.curEntry.Get, func(entryNow) {
+			if cur, ok := s.st.Current(); ok && !cur.Track.IsEpisode() {
+				ui.Row().Style(style.NoShrink(true), style.Justify(style.End), style.Gap(4), style.Padding(0, 16, 4)).Children(func() {
+					ui.Show(func() bool {
+						s.loadsVer.Get()
+						return s.findableLyrics(cur.Track)
+					}, func() { s.lyricsFindButton("sheet", 18) })
+					s.iconButton("sheet-lyrics-stage", "expand", locales.LyricsFullScreen(), false, 18).OnClick(func() {
+						s.toggleStage()
+					})
+				})
+			}
+		})
+		s.lyricsWith(lyricsOptions{large: true, sheet: true})
 	})
 }

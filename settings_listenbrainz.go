@@ -5,9 +5,11 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -23,60 +25,51 @@ const (
 )
 
 // listenbrainzDraft is the draft of an input of the group, by its key.
-func (s *shell) listenbrainzDraft(key string) *draft {
-	d := s.drafts[key]
-	if d == nil {
-		d = &draft{}
-		s.drafts[key] = d
-	}
-	return d
-}
+func (s *shell) listenbrainzDraft(key string) *draft { return s.textDraft(key) }
 
 // listenbrainzSettings connect MixMusic to ListenBrainz, or to a server of
 // the user's that speaks its API, and disconnect it.
-func (s *shell) listenbrainzSettings(c *ui.Context) {
+func (s *shell) listenbrainzSettings() {
 	lb := s.accounts().ListenBrainz
-	s.group(c, "ListenBrainz", func() {
+	s.group("ListenBrainz", func() {
 		if lb.Connected {
-			s.listenbrainzConnected(c, lb)
+			s.listenbrainzConnected(lb)
 			return
 		}
 		// The form shows whole, as its button needs its fields.
-		s.found(c, locales.ListenBrainzSettingsConnectTitle(), locales.ListenBrainzSettingsForm(), func() {
-			s.steps(c,
+		s.found(locales.ListenBrainzSettingsConnectTitle(), locales.ListenBrainzSettingsForm(), func() {
+			s.steps(
 				func() {
-					inlineMessage(c, locales.ListenBrainzSettingsStep1(mark(0, locales.ListenBrainzSettingsTokenLink())), func(text string) {
-						s.linkOf(c, text, "https://listenbrainz.org/settings/")
+					inlineMessage(locales.ListenBrainzSettingsStep1(mark(0, locales.ListenBrainzSettingsTokenLink())), func(text string) {
+						s.linkOf(text, "https://listenbrainz.org/settings/")
 					})
 				},
-				func() { ui.Text(c, locales.ListenBrainzSettingsStep2()) },
+				func() { ui.Text(locales.ListenBrainzSettingsStep2()) },
 			)
 			token, server := s.listenbrainzDraft(listenbrainzTokenKey), s.listenbrainzDraft(listenbrainzServerKey)
-			s.row(c, locales.ListenBrainzSettingsUserToken(), "", func() {
-				keyboard(ui.TextInput(c.Key(listenbrainzTokenKey), &token.text), fieldCode).Password().Placeholder(locales.ListenBrainzSettingsTokenPlaceholder()).Width(260).Label(locales.ListenBrainzSettingsUserToken())
+			s.row(locales.ListenBrainzSettingsUserToken(), "", func() {
+				keyboard(ui.TextInput(token.text).Password(true).Placeholder(locales.ListenBrainzSettingsTokenPlaceholder()), fieldCode).Key(listenbrainzTokenKey).Style(style.Width(260)).Label(locales.ListenBrainzSettingsUserToken())
 			})
-			s.row(c, locales.ListenBrainzSettingsServerLabel(), locales.ListenBrainzSettingsServer(), func() {
-				keyboard(ui.TextInput(c.Key(listenbrainzServerKey), &server.text), fieldURL).Placeholder("https://api.listenbrainz.org").Width(260).Label(locales.ListenBrainzSettingsServerLabel())
+			s.row(locales.ListenBrainzSettingsServerLabel(), locales.ListenBrainzSettingsServer(), func() {
+				keyboard(ui.TextInput(server.text).Placeholder("https://api.listenbrainz.org"), fieldURL).Key(listenbrainzServerKey).Style(style.Width(260)).Label(locales.ListenBrainzSettingsServerLabel())
 			})
-			if plainHTTP(server.text) {
-				s.listenbrainzWarning(c)
-			}
+			ui.Show(func() bool { return plainHTTP(server.text.Get()) }, s.listenbrainzWarning)
 			busy := s.signingIn == "listenbrainz"
 			label := locales.ListenBrainzSettingsConnect()
 			if busy {
 				label = locales.ListenBrainzSettingsChecking()
 			}
-			ui.Row(c).Padding(12, 0).Children(func() {
-				tok, addr := strings.TrimSpace(token.text), strings.TrimSpace(server.text)
-				if s.button(c, "listenbrainz-in", label, true).Disabled(busy || tok == "").Clicked() {
-					token.text = "" // it stays no longer than this try
+			ui.Row().Style(style.Padding(12, 0)).Children(func() {
+				s.button("listenbrainz-in", label, true).Disabled(func() bool { return busy || strings.TrimSpace(token.text.Get()) == "" }).OnClick(func() {
+					tok, addr := strings.TrimSpace(token.text.Peek()), strings.TrimSpace(server.text.Peek())
+					token.text.Set("") // it stays no longer than this try
 					s.account("listenbrainz", locales.ListenBrainzSettingsConnected(), func(ctx context.Context) error {
 						_, err := s.svc.Accounts.ListenBrainzLogin(ctx, tok, addr)
 						return err
 					})
-				}
+				})
 			})
-			s.hint(c, locales.ListenBrainzSettingsHint(secretWhere()))
+			s.hint(locales.ListenBrainzSettingsHint(secretWhere()))
 		})
 	})
 }
@@ -84,71 +77,68 @@ func (s *shell) listenbrainzSettings(c *ui.Context) {
 // listenbrainzConnected is the group once connected: what becomes of the
 // listens waiting, when the server refuses the token or another user's
 // came; the switches; and disconnect.
-func (s *shell) listenbrainzConnected(c *ui.Context, lb app.ListenBrainzAccount) {
+func (s *shell) listenbrainzConnected(lb app.ListenBrainzAccount) {
 	if lb.Other != "" {
 		title, text := locales.ListenBrainzSettingsOtherTitle(lb.Other), listenbrainzOtherText(lb)
-		s.found(c, title, text, func() {
-			s.alert(c, title, text, func() {
-				if s.button(c, "listenbrainz-send", locales.ListenBrainzSettingsSendThem(), true).Clicked() {
+		s.found(title, text, func() {
+			s.alert(title, text, func() {
+				s.button("listenbrainz-send", locales.ListenBrainzSettingsSendThem(), true).OnClick(func() {
 					s.account("", locales.ListenBrainzSettingsConnected(), func(ctx context.Context) error { return s.svc.Accounts.ListenBrainzResolve(ctx, true) })
-				}
-				if s.button(c, "listenbrainz-drop", locales.ListenBrainzSettingsDropThem(), false).Clicked() {
+				})
+				s.button("listenbrainz-drop", locales.ListenBrainzSettingsDropThem(), false).OnClick(func() {
 					s.account("", locales.ListenBrainzSettingsConnected(), func(ctx context.Context) error { return s.svc.Accounts.ListenBrainzResolve(ctx, false) })
-				}
-			}).Margin(12, 0)
+				})
+			}).Style(style.Margin(12, 0))
 		})
 	} else if lb.Expired {
 		title, text := locales.ListenBrainzSettingsNoLongerAccepts(listenbrainzName(lb)), listenbrainzExpiredText(lb)
-		s.found(c, title, text, func() {
-			s.alert(c, title, text, func() {
+		s.found(title, text, func() {
+			s.alert(title, text, func() {
 				again := s.listenbrainzDraft(listenbrainzAgainKey)
-				keyboard(ui.TextInput(c.Key(listenbrainzAgainKey), &again.text), fieldCode).Password().Placeholder(locales.ListenBrainzSettingsNewTokenPlaceholder()).Width(260).Label(locales.ListenBrainzSettingsNewTokenLabel())
+				keyboard(ui.TextInput(again.text).Password(true).Placeholder(locales.ListenBrainzSettingsNewTokenPlaceholder()), fieldCode).Key(listenbrainzAgainKey).Style(style.Width(260)).Label(locales.ListenBrainzSettingsNewTokenLabel())
 				busy := s.signingIn == "listenbrainz"
 				label := locales.ListenBrainzSettingsConnectAgain()
 				if busy {
 					label = locales.ListenBrainzSettingsChecking()
 				}
-				tok := strings.TrimSpace(again.text)
-				if s.button(c, "listenbrainz-reconnect", label, true).Disabled(busy || tok == "").Clicked() {
-					again.text = ""
+				s.button("listenbrainz-reconnect", label, true).Disabled(func() bool { return busy || strings.TrimSpace(again.text.Get()) == "" }).OnClick(func() {
+					tok := strings.TrimSpace(again.text.Peek())
+					again.text.Set("")
 					s.account("listenbrainz", locales.ListenBrainzSettingsConnected(), func(ctx context.Context) error {
 						return s.svc.Accounts.ListenBrainzReconnect(ctx, tok)
 					})
-				}
-			}).Margin(12, 0)
+				})
+			}).Style(style.Margin(12, 0))
 		})
 	}
-	s.row(c, locales.AccountSettingsScrobblingAs(lb.Name), listenbrainzAbout(lb), func() {
-		if s.switchOf(c.Key("listenbrainz-scrobbling"), &s.set.ListenBrainzScrobbling).Label(locales.ListenBrainzSettingsScrobbleSwitch()).Changed() {
-			s.save()
-		}
+	s.row(locales.AccountSettingsScrobblingAs(lb.Name), listenbrainzAbout(lb), func() {
+		s.toggle(func(st *settings.Settings) *bool { return &st.ListenBrainzScrobbling }, locales.ListenBrainzSettingsScrobbleSwitch()).Key("listenbrainz-scrobbling")
 	})
 	if lb.Waiting > 0 && !lb.Expired && lb.Other == "" {
-		s.hint(c, waitingText(lb.Waiting, "listen", listenbrainzName(lb)))
+		s.hint(waitingText(lb.Waiting, "listen", listenbrainzName(lb)))
 	}
 	if lb.Plain {
-		s.listenbrainzWarning(c)
+		s.listenbrainzWarning()
 	}
-	s.row(c, locales.ListenBrainzSettingsLovesTitle(), locales.ListenBrainzSettingsLoves(), func() {
-		if s.switchOf(c.Key("listenbrainz-loves"), &s.set.ListenBrainzLoves).Label(locales.ListenBrainzSettingsLovesSwitch()).Changed() {
-			s.save()
-		}
+	s.row(locales.ListenBrainzSettingsLovesTitle(), locales.ListenBrainzSettingsLoves(), func() {
+		s.toggle(func(st *settings.Settings) *bool { return &st.ListenBrainzLoves }, locales.ListenBrainzSettingsLovesSwitch()).Key("listenbrainz-loves")
+
 	})
-	s.found(c, locales.AccountSettingsDisconnect(), "sign out log out of ListenBrainz", func() {
-		ui.Row(c).Padding(12, 0).Children(func() {
-			if s.button(c, "listenbrainz-out", locales.AccountSettingsDisconnect(), false).Clicked() {
+	s.found(locales.AccountSettingsDisconnect(), "sign out log out of ListenBrainz", func() {
+		ui.Row().Style(style.Padding(12, 0)).Children(func() {
+			s.button("listenbrainz-out", locales.AccountSettingsDisconnect(), false).OnClick(func() {
 				s.ask(locales.ListenBrainzSettingsDisconnectAskTitle(), listenbrainzDisconnectText(lb), locales.AccountSettingsDisconnect(), func() {
 					s.account("", "", func(ctx context.Context) error { return s.svc.Accounts.ListenBrainzLogout(ctx) })
 				})
-			}
+			})
 		})
 	})
 }
 
 // listenbrainzWarning warns that the token travels unencrypted.
-func (s *shell) listenbrainzWarning(c *ui.Context) {
-	s.found(c, "", locales.ListenBrainzSettingsPlain(), func() {
-		ui.Text(c, locales.ListenBrainzSettingsPlain()).FontSize(s.lk.smallSize()).TextColor(s.lk.danger).Padding(8, 0).MaxWidth(720)
+func (s *shell) listenbrainzWarning() {
+	s.found("", locales.ListenBrainzSettingsPlain(), func() {
+		ui.Text(locales.ListenBrainzSettingsPlain()).Style(style.FontSize(s.lk.smallSize()), style.TextColor(s.lk.danger), style.Padding(8, 0), style.MaxWidth(720))
 	})
 }
 

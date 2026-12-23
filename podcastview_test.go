@@ -17,28 +17,31 @@ func TestShownEpisodes(t *testing.T) {
 	episodes := slices.Clone(testShow.Episodes)
 	episodes[1].Episode = &media.Episode{Show: episodes[1].Episode.Show, Released: "2026-10-26", Description: "Dreams, memory and REM sleep."}
 	played := func(t media.Track) bool { return t.ID == "yt:ep3" }
+	view := func(oldest bool, query string) *episodeView {
+		return &episodeView{oldest: ui.NewSignal(oldest), query: ui.NewSignal(query)}
+	}
 	for _, c := range []struct {
-		view episodeView
+		view *episodeView
 		hide bool
 		want []string
 	}{
-		{episodeView{}, false, []string{"yt:ep1", "yt:ep2", "yt:ep3"}},
-		{episodeView{oldest: true}, false, []string{"yt:ep3", "yt:ep2", "yt:ep1"}},
-		{episodeView{}, true, []string{"yt:ep1", "yt:ep2"}},
-		{episodeView{query: "sleep"}, false, []string{"yt:ep1", "yt:ep2"}},
-		{episodeView{query: "REM dream"}, false, []string{"yt:ep2"}},
-		{episodeView{query: "rem night"}, false, []string{}},
-		{episodeView{query: "  ", oldest: true}, true, []string{"yt:ep2", "yt:ep1"}},
+		{view(false, ""), false, []string{"yt:ep1", "yt:ep2", "yt:ep3"}},
+		{view(true, ""), false, []string{"yt:ep3", "yt:ep2", "yt:ep1"}},
+		{view(false, ""), true, []string{"yt:ep1", "yt:ep2"}},
+		{view(false, "sleep"), false, []string{"yt:ep1", "yt:ep2"}},
+		{view(false, "REM dream"), false, []string{"yt:ep2"}},
+		{view(false, "rem night"), false, []string{}},
+		{view(true, "  "), true, []string{"yt:ep2", "yt:ep1"}},
 	} {
 		var got []string
-		for _, e := range shownEpisodes(episodes, &c.view, c.hide, played) {
+		for _, e := range shownEpisodes(episodes, c.view, c.hide, played) {
 			got = append(got, e.ID)
 		}
 		if !slices.Equal(got, c.want) && len(got)+len(c.want) > 0 {
-			t.Errorf("%+v, hide %v: %v, want %v", c.view, c.hide, got, c.want)
+			t.Errorf("oldest %v, query %q, hide %v: %v, want %v", c.view.oldest.Peek(), c.view.query.Peek(), c.hide, got, c.want)
 		}
 	}
-	if (&episodeView{}).wantsAll() || !(&episodeView{oldest: true}).wantsAll() || !(&episodeView{query: "x"}).wantsAll() {
+	if view(false, "").wantsAll() || !view(true, "").wantsAll() || !view(false, "x").wantsAll() {
 		t.Error("only the oldest first and a search read every page")
 	}
 }
@@ -68,14 +71,14 @@ func TestPodcastPageTools(t *testing.T) {
 	}
 	focusOnRole(t, tt, ui.RoleSwitch, "Hide played")
 	tt.Key(0, ui.KeySpace)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if tt.HasText("Light at night") || !s.svc.Preferences.Get().HidePlayedEpisodes {
 		t.Errorf("Hide played shows the episode played, or isn't kept: %q", tt.Texts())
 	}
 	tt.Click("Search episodes")
 	tt.Type("dream")
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if tt.HasText("Sleep and the brain") || !tt.HasText("Why we dream") {
 		t.Errorf("the search of dream: %q", tt.Texts())

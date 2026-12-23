@@ -114,6 +114,8 @@ Idan waƙoƙinka sun rabu tsakanin YouTube Music da Spotify, yawanci kana buƙat
 
 Zazzage fayil ɗin tsarinka daga [sabuwar fitarwa](https://github.com/fzn0x/mixmusic/releases/latest). [Getting started](docs/getting-started.md) (da Turanci) yana faɗin wane fayil za ka zaɓa.
 
+MixMusic yana bukatar macOS 13 ko sabo, kuma a Linux GTK 4.14 tare da WebKitGTK 6.0: Ubuntu 24.04, Debian 13 da Fedora 40 ko sababbi, ba Ubuntu 22.04, Debian 12 ko Linux Mint 21 ba. Flatpak yana zuwa da laburarensa.
+
 Mai sarrafa fakiti ma zai iya shigar da shi, ya kuma riƙa sabunta shi:
 
 - **macOS**, Apple silicon ko Intel, da [Homebrew](https://brew.sh):

@@ -141,13 +141,13 @@ func dragTile(t *testing.T, s *shell, tt *ui.Tester, from, onto string) {
 	if !ok || !ok2 {
 		t.Fatalf("the window doesn't show %q and %q: %q", from, onto, tt.Texts())
 	}
-	tt.Press(a.X+a.W/2, a.Y+a.H/3)
+	tt.Press(pt(a.X+a.W/2, a.Y+a.H/3), 0)
 	for step := float32(1); step <= 8; step++ {
-		tt.Move(a.X+a.W/2+(b.X-a.X)*step/8, a.Y+a.H/3+(b.Y-a.Y)*step/8)
+		tt.MoveTo(pt(a.X+a.W/2+(b.X-a.X)*step/8, a.Y+a.H/3+(b.Y-a.Y)*step/8))
 		tt.Frame()
 	}
-	tt.Release(b.X+b.W/2, b.Y+b.H/3)
-	s.drain()
+	tt.Release(pt(b.X+b.W/2, b.Y+b.H/3))
+	drain(s)
 	tt.Frame()
 }
 
@@ -161,7 +161,7 @@ func TestMixesDragWhileSearching(t *testing.T) {
 	show(s, tt, "/library/mixes")
 	click(t, s, tt, "Search your mixes")
 	tt.Type("rain")
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got, want := inReadingOrder(tt, "Rain", "Sun", "Rainbow", "Storm"), []string{"Rainbow", "Rain"}; !slices.Equal(got, want) {
 		t.Fatalf("searched, the mixes show %q, want %q", got, want)
@@ -176,11 +176,11 @@ func TestMixesDragWhileSearching(t *testing.T) {
 	click(t, s, tt, "Search your mixes")
 	tt.Key(0, ui.KeyEscape)
 	tt.Frame()
-	if s.order.mixes != "" {
+	if s.order.mixes.Peek() != "" {
 		t.Errorf("Escape left the search %q", s.order.mixes)
 	}
 	tt.Type("hail")
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !tt.HasText("No mix matches “hail”.") {
 		t.Errorf("a search without matches says nothing: %q", tt.Texts())
@@ -198,7 +198,7 @@ func TestMixesMoveWithKeys(t *testing.T) {
 	focusOn(t, tt, "A")
 	press := func(key ui.Key) {
 		tt.Key(ui.Alt, key)
-		s.drain()
+		drain(s)
 		tt.Frame()
 		tt.Frame()
 	}
@@ -207,7 +207,7 @@ func TestMixesMoveWithKeys(t *testing.T) {
 	if got, want := mixesKept(t, s), []string{"B", "C", "A"}; !slices.Equal(got, want) {
 		t.Errorf("after Alt+Right and Alt+Down, the library keeps %q, want %q", got, want)
 	}
-	if info, _ := tt.Access("A"); !info.Focused {
+	if info, _ := tt.AccessNamed("A"); !info.Focused {
 		t.Error("the focus didn't follow the mix")
 	}
 	press(ui.KeyLeft)
@@ -234,13 +234,14 @@ func TestPinMix(t *testing.T) {
 	s.save()
 	tt := tester(t, s)
 	show(s, tt, "/library/mixes")
+	reveal(tt, "Cello") // the player bar covers its middle
 	if err := tt.RightClick("Cello"); err != nil {
 		t.Fatal(err)
 	}
 	if err := tt.ChooseMenuItem("Pin to top"); err != nil {
 		t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got, want := inReadingOrder(tt, "Banjo", "apples", "Cello, pinned"), []string{"Cello, pinned", "apples", "Banjo"}; !slices.Equal(got, want) {
 		t.Errorf("pinned, the mixes show %q, want %q", got, want)
@@ -259,7 +260,7 @@ func TestPinMix(t *testing.T) {
 	if err := tt.ChooseMenuItem("Unpin"); err != nil {
 		t.Fatalf("%v: the page's menu holds %q", err, tt.Menu())
 	}
-	s.drain()
+	drain(s)
 	if s.pinned(ids["Cello"]) {
 		t.Error("Unpin in the page's menu left the mix pinned")
 	}
@@ -285,7 +286,7 @@ func TestServicePlaylistsSearchSortHide(t *testing.T) {
 	}
 	click(t, s, tt, "Search your playlists")
 	tt.Type("night")
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got, want := inReadingOrder(tt, titles...), []string{"Late night"}; !slices.Equal(got, want) {
 		t.Errorf("searched, the playlists show %q, want %q", got, want)
@@ -299,7 +300,7 @@ func TestServicePlaylistsSearchSortHide(t *testing.T) {
 	if err := tt.ChooseMenuItem("Pin to top"); err != nil {
 		t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got, want := inReadingOrder(tt, "Chill", "Late night", "Short, pinned"), []string{"Short, pinned", "Chill", "Late night"}; !slices.Equal(got, want) {
 		t.Errorf("pinned, the playlists show %q, want %q", got, want)
@@ -311,7 +312,7 @@ func TestServicePlaylistsSearchSortHide(t *testing.T) {
 	if err := tt.ChooseMenuItem("Hide from library"); err != nil {
 		t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if tt.HasText("Lofi Girl") {
 		t.Error("the tile of the playlist hidden still shows")

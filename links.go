@@ -69,22 +69,23 @@ func (s *shell) linkFailed(l media.Link, err error) {
 	if errors.Is(err, spotify.ErrNotSignedIn) {
 		if plugins := s.importsOf().PlaylistPlugins(); l.Kind == media.LinkPlaylist && len(plugins) > 0 {
 			q := app.PlaylistQueryOf(media.Playlist{ID: l.ID, Source: l.Source, URL: l.URL()})
-			s.actionToasts = append(s.actionToasts, actionToast{locales.TopbarLinkSpotifyCopy(strings.Join(plugins, ", ")),
+			s.tellAction(actionToast{locales.TopbarLinkSpotifyCopy(strings.Join(plugins, ", ")),
 				locales.PlaylistCopyAction(), func() { s.copyPlaylist(q) }})
 			return
 		}
-		s.actionToasts = append(s.actionToasts, actionToast{errorText(err), locales.ShellToastSettings(), func() { s.navigate("/settings/accounts") }})
+		s.tellAction(actionToast{errorText(err), locales.ShellToastSettings(), func() { s.navigate("/settings/accounts") }})
 		return
 	}
-	s.notes = append(s.notes, player.Notice{Message: locales.TopbarLinkCantOpen(errorText(err)), Error: true})
+	s.tell(player.Notice{Message: locales.TopbarLinkCantOpen(errorText(err)), Error: true})
 }
 
 // linkSuggestion is what the search box suggests for l, a link it opens:
 // the item it names, once read, as its only row; none while it is read,
 // or when it can't be. It asks once the typing pauses.
-func (s *shell) linkSuggestion(c *ui.Context, l media.Link) *app.Linked {
+func (s *shell) linkSuggestion(l media.Link) *app.Linked {
+	c := ui.Current()
 	if wait := suggestPause - c.Now().Sub(s.queryAt); wait > 0 {
-		c.After(wait)
+		s.wake(wait)
 		return nil
 	}
 	if res := s.readLink(l); res.done && res.err == nil {
@@ -95,7 +96,7 @@ func (s *shell) linkSuggestion(c *ui.Context, l media.Link) *app.Linked {
 
 // linkedItem is the row of v, what the link l names, among the search
 // box's suggestions: as a suggested item's, but that of a radio says so.
-func (s *shell) linkedItem(c *ui.Context, cb ui.ComboboxParts, l media.Link, v app.Linked) {
+func (s *shell) linkedItem(cb *ui.ComboboxParts, l media.Link, v app.Linked) {
 	it := v.Item
 	title, line, art := s.suggestedLine(it)
 	if t := it.Track; t != nil && l.Kind == media.LinkRadio {
@@ -108,5 +109,5 @@ func (s *shell) linkedItem(c *ui.Context, cb ui.ComboboxParts, l media.Link, v a
 	if title == "" && it.Playlist != nil {
 		title = locales.HiddenSpotifyPlaylist()
 	}
-	s.suggestedRow(c, cb, linkValue, it, title, line, art)
+	s.suggestedRow(cb, linkValue, it, title, line, art)
 }

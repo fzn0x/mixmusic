@@ -58,7 +58,7 @@ func searchSortShell(t *testing.T) *shell {
 // with Spotify's, which have none, last, and says so (#630).
 func TestSearchSortMostPlayed(t *testing.T) {
 	s := searchSortShell(t)
-	s.searchPivot = slices.Index(searchPivots, "songs")
+	s.searchPivotOf().Set(slices.Index(searchPivots, "songs"))
 	tt := testerOf(t, s, 1280, 1800)
 	show(s, tt, searchPath("kites"))
 	if !textOrder(tt.Texts(), "Spotify Cover", "Quiet Cover", "Plain Cover", "Loud Cover") {
@@ -71,7 +71,7 @@ func TestSearchSortMostPlayed(t *testing.T) {
 		t.Error("Best match tells of play counts")
 	}
 	s.searchSort.general = sortMostPlayed
-	tt.Frame()
+	redraw(s)
 	if !textOrder(tt.Texts(), "Loud Cover", "Quiet Cover", "Plain Cover", "Spotify Cover") {
 		t.Errorf("Most played: %q", tt.Texts())
 	}
@@ -90,8 +90,8 @@ func TestSearchSortMostPlayed(t *testing.T) {
 // carry no counts.
 func TestSearchSortSpotifyOnly(t *testing.T) {
 	s := searchSortShell(t)
-	s.searchPivot = slices.Index(searchPivots, "songs")
-	s.searchScope = slices.Index(searchScopes, "Spotify")
+	s.searchPivotOf().Set(slices.Index(searchPivots, "songs"))
+	s.searchScopeOf().Set(slices.Index(searchScopes, "Spotify"))
 	s.searchSort = searchSorting{query: "kites", general: sortMostPlayed}
 	tt := testerOf(t, s, 1280, 1800)
 	show(s, tt, searchPath("kites"))
@@ -107,7 +107,7 @@ func TestSearchSortSpotifyOnly(t *testing.T) {
 // cut of the All pivot.
 func TestSearchSortPlaylists(t *testing.T) {
 	s := searchSortShell(t)
-	s.searchPivot = slices.Index(searchPivots, "playlists")
+	s.searchPivotOf().Set(slices.Index(searchPivots, "playlists"))
 	s.searchSort = searchSorting{query: "kites", general: sortMostPlayed}
 	tt := testerOf(t, s, 1280, 1800)
 	show(s, tt, searchPath("kites"))
@@ -120,7 +120,7 @@ func TestSearchSortPlaylists(t *testing.T) {
 // with those that have none last, and keeps its own choice apart.
 func TestSearchSortNewestAlbums(t *testing.T) {
 	s := searchSortShell(t)
-	s.searchPivot = slices.Index(searchPivots, "albums")
+	s.searchPivotOf().Set(slices.Index(searchPivots, "albums"))
 	s.searchSort = searchSorting{query: "kites", albums: sortNewest, general: sortMostPlayed}
 	tt := testerOf(t, s, 1280, 1800)
 	show(s, tt, searchPath("kites"))
@@ -131,7 +131,7 @@ func TestSearchSortNewestAlbums(t *testing.T) {
 		t.Error("the albums' choice reset the other pivots'")
 	}
 	s.searchSort.albums = sortBestMatch
-	tt.Frame()
+	redraw(s)
 	if !textOrder(tt.Texts(), "Sp Middle", "Yt Old", "Yt Undated", "Yt New") {
 		t.Errorf("Best match: %q", tt.Texts())
 	}
@@ -145,7 +145,7 @@ func TestSearchSortYouTubeScope(t *testing.T) {
 		{ID: "yt:many", Source: media.SourceYouTube, Title: "Many Views", Plays: 3_000_000, Video: true},
 	}
 	s.loads["searchweb:vinyl"] = &loaded[media.SearchResults]{done: true, value: media.SearchResults{Videos: web}}
-	s.searchScope = youtubeScope
+	s.searchScopeOf().Set(youtubeScope)
 	s.searchSort = searchSorting{query: "vinyl", general: sortMostPlayed}
 	tt := testerOf(t, s, 1280, 1800)
 	show(s, tt, searchPath("vinyl"))

@@ -58,7 +58,7 @@ func (s *shell) loopCommands() []command {
 func (s *shell) loopDo(run func()) {
 	if b := s.st.LoopBlock(); b != player.LoopAllowed {
 		if why := loopWhy(b); why != "" {
-			s.notes = append(s.notes, notice(why))
+			s.tell(notice(why))
 		}
 		return
 	}
@@ -73,32 +73,35 @@ func (s *shell) loopItems(m *ui.Menu) {
 	if why := loopWhy(block); why != "" {
 		m.Item(why).Disabled(true)
 	}
-	if m.Item(locales.LoopSetStart()).Disabled(off).Chosen() {
+	m.Item(locales.LoopSetStart()).Disabled(off).OnClick(func() {
 		s.p.SetLoopStart()
-	}
-	if m.Item(locales.LoopSetEnd()).Disabled(off).Chosen() {
+	})
+	m.Item(locales.LoopSetEnd()).Disabled(off).OnClick(func() {
 		s.p.SetLoopEnd()
-	}
-	if m.Item(locales.LoopClear()).Disabled(off || s.st.Loop == nil).Chosen() {
+	})
+	m.Item(locales.LoopClear()).Disabled(off || s.st.Loop == nil).OnClick(func() {
 		s.p.ClearLoop()
-	}
+	})
 }
 
 // nowMore is the More button of the now playing page, whose menu is the
 // track's usual one, then the loop.
-func (s *shell) nowMore(c *ui.Context, t media.Track) {
-	s.iconButton(c, "now-more", "more", locales.TracksMoreFor(t.Title), s.st.Loop != nil, 18).Menu(func(m *ui.Menu) {
+func (s *shell) nowMore(t media.Track) {
+	s.iconButtonLive("now-more", is("more"), is(locales.TracksMoreFor(t.Title)), func() bool { return s.play.Get().Loop != nil }, 18).Menu(func(m *ui.Menu) {
 		s.trackMenu(m, t)
 		m.Separator()
 		s.loopItems(m)
 	})
 }
 
-// loopEscape has Esc clear the loop, on the now playing page.
-func (s *shell) loopEscape(c *ui.Context) {
-	if s.st.Loop != nil && c.Shortcut(0, ui.KeyEscape) {
-		s.p.ClearLoop()
-	}
+// loopEscape has Esc clear the loop, on the now playing page: only while
+// a loop is marked, as the shortcut lasts as long as the branch that makes
+// it, so that Esc goes on to what else takes it otherwise, as leaving full
+// screen.
+func (s *shell) loopEscape() {
+	ui.Show(func() bool { return s.play.Get().Loop != nil }, func() {
+		ui.Shortcut(0, ui.KeyEscape, s.p.ClearLoop)
+	})
 }
 
 // loopShown is the loop the seek bars show: the part as a handle is
@@ -110,54 +113,68 @@ func (s *shell) loopShown() *player.Loop {
 	return s.st.Loop
 }
 
-// dragLoop takes in a press on the seek bar of a track of a length of dur:
-// one that starts at a handle of the loop moves that handle, as the slider
-// moves with the pointer, and sets the loop once the user lets go, in
-// place of the seek the bar would make. It reports whether it took the
-// release. held is whether the pointer is down, and at where the slider is.
-func (s *shell) dragLoop(c *ui.Context, seek ui.Element, held bool, dur time.Duration, at float64) bool {
+// grabLoop takes in a press at x of the seek bar of a track of a length of
+// dur: one that starts at a handle of the loop moves that handle, as the
+// slider moves with the pointer (moveLoop), and sets the loop once the user
+// lets go (dropLoop), in place of the seek the bar would make.
+func (s *shell) grabLoop(seek ui.Element, x float32, dur time.Duration) {
 	d := &s.loopDrag
-	if held && !s.seeking {
-		d.grab = s.handleAt(c, seek, dur)
-		if d.grab != 0 && s.st.Loop != nil {
-			d.part = *s.st.Loop
-		}
+	d.grab = s.handleAt(seek, x, dur)
+	if d.grab != 0 && s.st.Loop != nil {
+		d.part = *s.st.Loop
 	}
+	s.loopTicks().Set(s.loopTicks().Peek() + 1)
+}
+
+// moveLoop moves the handle the press took, as the slider moves to at
+// seconds.
+func (s *shell) moveLoop(at float64) {
+	d := &s.loopDrag
 	t := time.Duration(at * float64(time.Second))
-	switch {
-	case held && d.grab == 1:
+	switch d.grab {
+	case 1:
 		d.part.From = max(t, 0)
 		if d.part.Active() {
 			d.part.From = min(d.part.From, d.part.To-audio.MinLoop)
 		}
-	case held && d.grab == 2:
+	case 2:
 		d.part.To = max(t, d.part.From+audio.MinLoop)
-	case !held && d.grab != 0:
-		part := d.part
-		d.grab = 0
-		if part.Active() {
-			s.p.SetLoop(part.From, part.To)
-		}
-		return true
+	default:
+		return
 	}
-	return false
+	s.loopTicks().Set(s.loopTicks().Peek() + 1)
 }
 
-// handleAt returns the handle of the loop under the pointer on seek, a bar
-// of a track of a length of dur: 1 for A, 2 for B, 0 for none. A handle of
-// a loop that isn't repeating, with A alone marked, is A's.
-func (s *shell) handleAt(c *ui.Context, seek ui.Element, dur time.Duration) int {
+// dropLoop ends the drag of a handle: it sets the loop where the handle was
+// let go, unless given up (set false). It reports whether a handle was
+// taken, which took the release in place of a seek.
+func (s *shell) dropLoop(set bool) bool {
+	d := &s.loopDrag
+	if d.grab == 0 {
+		return false
+	}
+	part := d.part
+	d.grab = 0
+	s.loopTicks().Set(s.loopTicks().Peek() + 1)
+	if set && part.Active() {
+		s.p.SetLoop(part.From, part.To)
+	}
+	return true
+}
+
+// handleAt returns the handle of the loop at x of seek, a bar of a track of
+// a length of dur: 1 for A, 2 for B, 0 for none. A handle of a loop that
+// isn't repeating, with A alone marked, is A's.
+func (s *shell) handleAt(seek ui.Element, x float32, dur time.Duration) int {
+	c := ui.Current()
 	l := s.st.Loop
-	x, _, over := seek.PointerPosition()
 	pad := c.Theme().Space(5) / 2
 	w := seek.Bounds().W - 2*pad
-	if l == nil || dur <= 0 || !over || w <= 0 {
+	if l == nil || dur <= 0 || w <= 0 {
 		return 0
 	}
+	// The bars run left to right in every language (rtl.go).
 	f := float64(min(max((x-pad)/w, 0), 1))
-	if c.Direction() == ui.RightToLeft {
-		f = 1 - f
-	}
 	reach := float64(loopHandleReach / w)
 	near := func(t time.Duration) float64 { return math.Abs(f - float64(t)/float64(dur)) }
 	a := near(l.From)

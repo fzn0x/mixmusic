@@ -80,11 +80,11 @@ func TestReleaseFile(t *testing.T) {
 	for kind, want := range map[string]string{
 		"installer":   "mixmusic-0.3.0-windows-amd64-setup.exe",
 		"portable":    "mixmusic-0.3.0-windows-amd64-portable.zip",
-		"app":         "mixmusic-0.3.0-macos-universal.dmg",
-		"archive":     "mixmusic-0.3.0-linux-amd64.tar.gz",
-		"deb":         "mixmusic-0.3.0-linux-amd64.deb",
-		"rpm":         "mixmusic-0.3.0-linux-amd64.rpm",
-		"appimage":    "mixmusic-0.3.0-linux-amd64.AppImage",
+		"app":         "mixmusic-0.3.0-macos13-universal.dmg",
+		"archive":     "mixmusic-0.3.0-linux-gtk4-amd64.tar.gz",
+		"deb":         "mixmusic-0.3.0-linux-gtk4-amd64.deb",
+		"rpm":         "mixmusic-0.3.0-linux-gtk4-amd64.rpm",
+		"appimage":    "mixmusic-0.3.0-linux-gtk4-amd64.AppImage",
 		"flatpak":     "mixmusic-0.3.0-linux-amd64.flatpak",
 		"pacman":      "",
 		"development": "",
@@ -195,14 +195,15 @@ func TestLatestRelease(t *testing.T) {
 		"published_at": "2026-10-21T10:00:00Z",
 		"body": "Playlists of your own, and an [About page](https://example.com) that shows the newest version.\r\n\r\n### Added\r\n\r\n- Make playlists.",
 		"assets": [
-			{"name": "mixmusic-0.3.0-linux-amd64.deb", "browser_download_url": "https://example.com/amd64.deb"},
-			{"name": "mixmusic-0.3.0-linux-arm64.deb", "browser_download_url": "https://example.com/arm64.deb"},
+			{"name": "mixmusic-0.3.0-linux-gtk4-amd64.deb", "browser_download_url": "https://example.com/amd64.deb"},
+			{"name": "mixmusic-0.3.0-linux-gtk4-arm64.deb", "browser_download_url": "https://example.com/arm64.deb"},
 			{"name": "mixmusic-0.3.0-linux-amd64.flatpak", "browser_download_url": "https://example.com/amd64.flatpak"},
-			{"name": "update-GOOS-arm64.json", "browser_download_url": "https://example.com/v0.3.0/update-arm64.json"},
-			{"name": "update-GOOS-amd64.json", "browser_download_url": "https://example.com/v0.3.0/update-amd64.json"},
+			{"name": "update-ARM64.json", "browser_download_url": "https://example.com/v0.3.0/update-arm64.json"},
+			{"name": "update-AMD64.json", "browser_download_url": "https://example.com/v0.3.0/update-amd64.json"},
 			{"name": "SHA256SUMS", "browser_download_url": "https://example.com/SHA256SUMS"}
 		]
-	}`, "GOOS", runtime.GOOS)
+	}`, "ARM64", updateTarget(runtime.GOOS, "arm64"))
+	body = strings.ReplaceAll(body, "AMD64", updateTarget(runtime.GOOS, "amd64"))
 	var agent string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		agent = r.Header.Get("User-Agent")
@@ -221,7 +222,7 @@ func TestLatestRelease(t *testing.T) {
 		Notes:    "Playlists of your own, and an About page that shows the newest version.",
 		Page:     "https://github.com/fzn0x/mixmusic/releases/tag/v0.3.0",
 		Download: "https://example.com/arm64.deb",
-		File:     "mixmusic-0.3.0-linux-arm64.deb",
+		File:     "mixmusic-0.3.0-linux-gtk4-arm64.deb",
 		manifest: "https://example.com/v0.3.0/update-arm64.json",
 	}
 	if r != want {
@@ -393,5 +394,42 @@ func TestUpdatePrefsOfTheUpdateWindow(t *testing.T) {
 	// Until the user chose, MixMusic checks.
 	if !(updatePrefs{}).checks() {
 		t.Error("new prefs do not check")
+	}
+}
+
+// TestOldNamesLeftBehind: the update files of Linux and macOS are named
+// anew since 0.5.15 (updateTarget), so that 0.5.14, which looks for the old
+// names, offers no version that its system may not start; Windows' keep
+// theirs, and so do the Flatpaks.
+func TestOldNamesLeftBehind(t *testing.T) {
+	for goos, want := range map[string]string{
+		"linux":   "linux-gtk4-amd64",
+		"darwin":  "darwin-macos13-amd64",
+		"windows": "windows-amd64",
+	} {
+		if got := updateTarget(goos, "amd64"); got != want {
+			t.Errorf("updateTarget(%s) = %q, want %q", goos, got, want)
+		}
+	}
+	if updateFeed("windows") != nil {
+		t.Error("Windows reads its updates from a feed of its own, not MyGo's")
+	}
+	if got, want := updateFeed("linux"), taggedManifest(releaseDownloads+"update-linux-gtk4-"+runtime.GOARCH+".json"); got != want {
+		t.Errorf("Linux's feed = %v, want %v", got, want)
+	}
+	for _, kind := range []string{"archive", "deb", "rpm", "appimage", "app"} {
+		old := map[string]string{
+			"archive":  "mixmusic-1.0.0-linux-amd64.tar.gz",
+			"deb":      "mixmusic-1.0.0-linux-amd64.deb",
+			"rpm":      "mixmusic-1.0.0-linux-amd64.rpm",
+			"appimage": "mixmusic-1.0.0-linux-amd64.AppImage",
+			"app":      "mixmusic-1.0.0-macos-universal.dmg",
+		}[kind]
+		if got := releaseFile(kind, "1.0.0", "amd64"); got == old {
+			t.Errorf("releaseFile(%s) keeps 0.5.14's name %s", kind, old)
+		}
+	}
+	if got := releaseFile("flatpak", "1.0.0", "amd64"); got != "mixmusic-1.0.0-linux-amd64.flatpak" {
+		t.Errorf("the Flatpak's name changed: %s", got)
 	}
 }

@@ -9,7 +9,9 @@ package main
 import (
 	"context"
 	"strings"
+	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -36,39 +38,22 @@ const (
 	morePagePlaylist = "MUSIC_PAGE_TYPE_PLAYLIST"
 )
 
-// moreRowKey is the part of look that sets an art tile row's height, so a
-// measured row height resets when the layout, text size or font changes.
-type moreRowKey struct {
-	cover, gap, scale float32
-	cards             bool
-	body              string
-	headings          headingStyle
-}
-
 // shelfMoreState is which shelves show all they hold, by page and shelf,
 // as shelfScroll is: expanded are those opened in place, and showAll those
-// of them that show past moreInitialCap. rowHeight keeps the measured height
-// of a grid tile row for rowKey. recent are the tracks played last that
-// Recently played shows once opened, of the library at recentVersion, once
-// recentBuilt. reveal is the shelf, by page and key as shelfWith keeps its
-// place, that the less under its grid turned back into its row, whose
-// header comes back into view in the next frame (#1372). focus is the
-// button, by page and key too, that takes the focus a button of the shelf
-// left as it went with what it did, as the less that turns the shelf back
-// into its row, once it's built (focusTo): else Tab and a TV remote's
-// arrows would start over from the window's first control. focusAge is
-// how many frames began since focus was set: a mark its button didn't
-// take within focusFrames, as when the page changed or the shelves' keys
-// did, goes, so that it never takes the focus later, unasked.
+// of them that show past moreInitialCap. recent are the tracks played last
+// that Recently played shows once opened, of the library at recentVersion,
+// once recentBuilt. reveal is the shelf, by page and key as shelfWith keeps
+// its place, that the less under its grid turned back into its row, whose
+// header comes back into view as it is built (#1372). focus is the button,
+// by page and key too, that takes the focus a button of the shelf left as
+// it went with what it did, as the less that turns the shelf back into its
+// row, once it's built (focusTo): else Tab and a TV remote's arrows would
+// start over from the window's first control.
 type shelfMoreState struct {
 	expanded map[string]bool
 	showAll  map[string]bool
 	reveal   string
 	focus    string
-	focusAge int
-
-	rowKey    moreRowKey
-	rowHeight float32
 
 	recent        []media.Item
 	recentVersion uint64
@@ -168,121 +153,105 @@ func shelfActionLabel(title string, withTitle func(string) string, plain string)
 // moreLink returns links, the buttons of the header of the shelf keyed
 // key, with the button after them that opens the shelf in place (or opens
 // its playlist page when its More endpoint is a playlist).
-func (s *shell) moreLink(c *ui.Context, key string, sh media.Shelf, links func()) func() {
-	at := s.shelfMoreAt(key, sh)
+func (s *shell) moreLink(key string, sh media.Shelf, links func()) func() {
+	at, path := s.shelfMoreAt(key, sh), s.pagePath
 	return func() {
 		if links != nil {
 			links()
 		}
-		b := s.focusTo(key+"-more", s.moreButtonOf(c, key+"-more", locales.ShelfMore(), shelfActionLabel(sh.Title, locales.ShelfMoreLabel, locales.ShelfMore())))
-		if b.Clicked() {
+		b := s.focusTo(key+"-more", s.moreButtonOf(key+"-more", locales.ShelfMore(), shelfActionLabel(sh.Title, locales.ShelfMoreLabel, locales.ShelfMore())))
+		b.OnClick(func() {
 			if pid, ok := morePlaylistID(sh); ok {
 				s.navigate(playlistPath(media.ID(media.SourceYouTube, pid)))
 				return
 			}
 			s.shelfMore.open(at)
-			s.passFocus(b, key+"-less")
-		}
+			s.passFocus(b, path, key+"-less")
+			s.touch()
+		})
 	}
 }
 
 // moreButton is a compact 32px pill button displaying text (such as More,
 // less, Open, or show all) with accessible name label so it aligns evenly
-// beside the 32px shelf header icons instead of towering over them. It
-// reports whether it was clicked.
-func (s *shell) moreButton(c *ui.Context, key, text, label string) bool {
-	return s.moreButtonOf(c, key, text, label).Clicked()
+// beside the 32px shelf header icons instead of towering over them; it runs
+// onClick when clicked.
+func (s *shell) moreButton(key, text, label string, onClick func()) {
+	s.moreButtonOf(key, text, label).OnClick(onClick)
 }
 
 // moreButtonOf is moreButton's button, for what asks more of it than a
 // click, as its focus.
-func (s *shell) moreButtonOf(c *ui.Context, key, text, label string) ui.Element {
+func (s *shell) moreButtonOf(key, text, label string) ui.Element {
 	k := &s.lk
 	shown := k.sentence(k.words(text))
-	b := s.buttonBase(c.Key(key)).Height(32).PaddingX(14).Radius(k.round(32)).
-		Label(label).Cursor(ui.CursorPointer)
+	b := s.buttonBase().Key(key).Style(style.Height(32), style.Padding(0, 14, 0, 14), style.Radius(k.round(32)), style.Cursor(style.CursorPointer), s.pressLook(0.95, 0.97)).Label(label)
 	ink := k.text
 	switch {
-	case k.tonal && b.Pressed():
-		b.Background(k.tonalFill.Mix(k.tonalInk, 0.18))
-		ink = k.tonalInk
-	case k.tonal && b.Hovered():
-		b.Background(k.tonalFill.Mix(k.tonalInk, 0.1))
-		ink = k.tonalInk
 	case k.tonal:
-		b.Background(k.tonalFill)
 		ink = k.tonalInk
-	case !k.cards && b.Pressed():
-		b.Background(k.text).Border(2, k.text)
-		ink = k.bg
-	case !k.cards && b.Hovered():
-		b.Background(k.hover).Border(2, k.outline)
+		b.Style(style.Background(k.tonalFill), style.Hover(style.Background(k.tonalFill.Mix(k.tonalInk, 0.1))), style.Pressed(style.Background(k.tonalFill.Mix(k.tonalInk, 0.18))))
 	case !k.cards:
-		b.Border(2, k.outline)
-	case b.Pressed():
-		b.Background(k.press).Border(1, k.border)
-	case b.Hovered():
-		b.Background(k.surface3).Border(1, k.outline)
+		b.Style(style.BorderWidth(2), style.BorderColor(k.outline), style.Hover(style.Background(k.hover)),
+			style.Pressed(style.Background(k.text), style.BorderColor(k.text), style.TextColor(k.bg)))
 	default:
-		b.Background(k.surface2).Border(1, k.border)
+		b.Style(style.Background(k.surface2), style.BorderWidth(1), style.BorderColor(k.border),
+			style.Hover(style.Background(k.surface3), style.BorderColor(k.outline)), style.Pressed(style.Background(k.press), style.BorderColor(k.border)))
 	}
-	if k.moves() {
-		s.pressMotion(b, 0.95)
-	} else if b.Pressed() {
-		b.Scale(0.97, 0.97)
-	}
+	b.Style(style.TextColor(ink))
 	b.Children(func() {
-		t := ui.Text(c, shown).FontSize(k.smallSize()).TextColor(ink).NoWrap().Shrink(0)
+		t := ui.Text(shown).Style(style.FontSize(k.smallSize()), style.NoWrap(true), style.NoShrink(true))
 		k.labelWeight(t)
 	})
 	return b
 }
 
 // lessShuts turns the shelf at, keyed key, back into its row when less, a
-// less button of its, was clicked, and gives its More the focus when less
-// had it (#1372).
-func (s *shell) lessShuts(key, at string, less ui.Element) bool {
-	if !less.Clicked() {
-		return false
-	}
-	s.shelfMore.shut(at)
-	s.passFocus(less, key+"-more")
-	return true
+// less button of its, is clicked, and gives its More the focus when less
+// had it (#1372); then runs then, if set. path is the page's.
+func (s *shell) lessShuts(path, key, at string, less ui.Element, then func()) {
+	less.OnClick(func() {
+		s.shelfMore.shut(at)
+		s.passFocus(less, path, key+"-more")
+		if then != nil {
+			then()
+		}
+		s.touch()
+	})
 }
 
-// focusFrames is how many frames a focus mark waits for its button: the
-// less under a grid's More builds two frames on, once the frame between
-// scrolled its shelf back into view.
-const focusFrames = 2
-
-// passFocus has the button keyed to, of this page, take the focus from b,
-// a button of a shelf that goes with what it did, when b has it from the
+// passFocus has the button keyed to, of the page path, take the focus from
+// b, a button of a shelf that goes with what it did, when b has it from the
 // keyboard or a TV remote, which shows its ring (#1372). A click focuses
 // the button it presses too, with no ring: what it opens shows where the
 // pointer is, and the view stays.
-func (s *shell) passFocus(b ui.Element, to string) {
+func (s *shell) passFocus(b ui.Element, path, to string) {
 	if b.FocusVisible() {
-		s.shelfMore.focus, s.shelfMore.focusAge = s.pagePath+" "+to, 0
+		s.focusSoon(path + " " + to)
 	}
 }
 
-// focusFrame ages the focus mark as a frame begins, and drops it once
-// its button had focusFrames frames to take it.
-func (m *shelfMoreState) focusFrame() {
-	if m.focus == "" {
-		return
-	}
-	if m.focusAge++; m.focusAge > focusFrames {
-		m.focus = ""
-	}
+// focusSoon has the button mark names, by page and key, take the focus as
+// it's built: at once, or not at all, as when the page changed or the
+// shelves' keys did, so that it never takes the focus later, unasked.
+func (s *shell) focusSoon(mark string) {
+	s.shelfMore.focus = mark
+	ui.Current().After(focusWait, func() {
+		if s.shelfMore.focus == mark {
+			s.shelfMore.focus = ""
+		}
+	})
 }
+
+// focusWait is how long a focus mark waits for its button.
+const focusWait = 100 * time.Millisecond
 
 // focusTo gives b, the button keyed key, the focus that passFocus passed
 // it, as options say, and returns it.
 func (s *shell) focusTo(key string, b ui.Element, options ...ui.FocusOptions) ui.Element {
 	if s.shelfMore.focus == s.pagePath+" "+key {
 		s.shelfMore.focus = ""
-		b.Focus(options...)
+		b.AutoFocus(options...)
 	}
 	return b
 }
@@ -294,9 +263,9 @@ func (s *shell) focusTo(key string, b ui.Element, options ...ui.FocusOptions) ui
 // ends with the button that turns it back into its row. What YouTube
 // Music's page holds is fetched as a page's own is, so that a refresh asks
 // for it again.
-func (s *shell) expandedShelf(c *ui.Context, key string, sh media.Shelf) {
+func (s *shell) expandedShelf(key string, sh media.Shelf) {
 	k := &s.lk
-	at := s.shelfMoreAt(key, sh)
+	at, path := s.shelfMoreAt(key, sh), s.pagePath
 	var (
 		whole   []media.Shelf // what the shelf opens, once it came
 		waiting bool
@@ -345,69 +314,72 @@ func (s *shell) expandedShelf(c *ui.Context, key string, sh media.Shelf) {
 		// The buttons play all the shelf holds now, as its row's play
 		// the row.
 		if len(tracks) > 0 {
-			if s.iconButton(c, key+"-play", "play", locales.TilesPlay(sh.Title), false, 16).Clicked() {
+			s.iconButton(key+"-play", "play", locales.TilesPlay(sh.Title), false, 16).OnClick(func() {
 				s.p.PlayAll(tracks, false)
-			}
-			if len(tracks) > 1 && s.iconButton(c, key+"-shuffle", "shuffle", locales.TilesShuffle(sh.Title), false, 16).Clicked() {
-				s.shuffled(tracks)
+			})
+			if len(tracks) > 1 {
+				s.iconButton(key+"-shuffle", "shuffle", locales.TilesShuffle(sh.Title), false, 16).OnClick(func() {
+					s.shuffled(tracks)
+				})
 			}
 		}
-		if sh.MorePageType == morePageArtist && s.moreButton(c, key+"-open", locales.TilesOpen(), locales.TilesOpen()) {
-			s.navigate(artistPath(media.ID(media.SourceYouTube, sh.MoreID)))
+		if sh.MorePageType == morePageArtist {
+			s.moreButton(key+"-open", locales.TilesOpen(), locales.TilesOpen(), func() {
+				s.navigate(artistPath(media.ID(media.SourceYouTube, sh.MoreID)))
+			})
 		}
-		s.lessShuts(key, at, s.focusTo(key+"-less", s.moreButtonOf(c, key+"-less", locales.ShelfLess(), lessLabel)))
+		s.lessShuts(path, key, at, s.focusTo(key+"-less", s.moreButtonOf(key+"-less", locales.ShelfLess(), lessLabel)), nil)
 	}
-	col := ui.Column(c.Key(key))
+	col := ui.Column().Key(key)
 	if !several {
-		col.Margin(0, 0, k.sections()) // the last of several shelves leaves the room
-	}
-	if h, far := s.farFromView(c, "shelf "+s.pagePath+" "+key, col); far {
-		col.Height(h) // its tiles build once it nears the view
-		return
+		col.Style(style.Margin(0, 0, k.sections())) // the last of several shelves leaves the room
 	}
 	col.Children(func() {
-		s.sectionHead(c, sh.Title, links)
+		s.sectionHead(sh.Title, links)
 		switch {
 		case waiting:
 			// Keep the already-loaded items visible above the spinner so
 			// clicking More never blanks out the shelf while fetching.
-			s.moreGrid(c, key, items, tracks)
-			ui.Column(c.Key(key+"-loading")).Margin(k.gap, 0, 0).Children(func() { s.loading(c) })
+			s.moreGrid(key, items, tracks)
+			ui.Column().Key(key + "-loading").Style(style.Margin(k.gap, 0, 0)).Children(func() { s.loading() })
 		case several:
 			// Each shelf of the page shows as a row of its own, set in
 			// under the shelf's title, and opens nothing further.
-			ui.Column(c.Key(key + "-subs")).PaddingStart(k.gap).Children(func() {
+			ui.Column().Key(key + "-subs").Style(style.PaddingStart(k.gap)).Children(func() {
 				for i, sub := range whole {
 					sub.MoreID, sub.MoreParams, sub.MorePageType = "", "", ""
-					s.itemShelf(c, key+"-sub-"+count(i), sub)
+					s.itemShelf(key+"-sub-"+count(i), sub)
 				}
 			})
 		default:
 			if failed != nil {
-				ui.Column(c.Key(key+"-problem")).Margin(0, 0, k.gap).Children(func() { s.problem(c, failed, retry) })
+				ui.Column().Key(key + "-problem").Style(style.Margin(0, 0, k.gap)).Children(func() { s.problem(failed, retry) })
 			}
 			shown := items
 			initialCap := max(moreInitialCap, len(sh.Items)+24)
 			if len(shown) > initialCap && !s.shelfMore.showAll[at] {
 				shown = shown[:initialCap]
 			}
-			s.moreGrid(c, key, shown, tracks)
+			s.moreGrid(key, shown, tracks)
 			if len(shown) < len(items) || len(shown) > 12 {
-				ui.Row(c).Gap(8).Margin(k.gap, 0, 0).Children(func() {
+				ui.Row().Style(style.Gap(8)).Style(style.Margin(k.gap, 0, 0)).Children(func() {
 					if len(shown) < len(items) {
-						if all := s.moreButtonOf(c, key+"-all", locales.ShelfShowAll(), shelfActionLabel(sh.Title, locales.ShelfShowAllLabel, locales.ShelfShowAll())); all.Clicked() {
+						all := s.moreButtonOf(key+"-all", locales.ShelfShowAll(), shelfActionLabel(sh.Title, locales.ShelfShowAllLabel, locales.ShelfShowAll()))
+						all.OnClick(func() {
 							s.shelfMore.all(at)
 							// It goes, and the less beside it stays, under
 							// the albums it shows, which it scrolls past
 							// none of: they start where the view is.
-							s.passFocus(all, key+"-less-bottom")
-						}
+							s.passFocus(all, path, key+"-less-bottom")
+							s.touch()
+						})
 					}
-					if len(shown) > 12 && s.lessShuts(key, at, s.focusTo(key+"-less-bottom", s.moreButtonOf(c, key+"-less-bottom", locales.ShelfLess(), lessLabel), ui.FocusOptions{PreventScroll: true})) {
+					if len(shown) > 12 {
 						// The row it turns into may be above the view,
 						// which the grid held; it comes back into view
 						// when it is.
-						s.shelfMore.reveal = s.pagePath + " " + key
+						s.lessShuts(path, key, at, s.focusTo(key+"-less-bottom", s.moreButtonOf(key+"-less-bottom", locales.ShelfLess(), lessLabel), ui.FocusOptions{PreventScroll: true}),
+							func() { s.shelfMore.reveal = path + " " + key })
 					}
 				})
 			}
@@ -415,99 +387,43 @@ func (s *shell) expandedShelf(c *ui.Context, key string, sh media.Shelf) {
 	})
 }
 
-// moreGridTile builds one tile of an expanded shelf's grid; tests override it
-// to verify which items are built on each frame.
-var moreGridTile = func(s *shell, c *ui.Context, key string, it media.Item, tracks []media.Track) {
-	s.itemTile(c, key, it, tracks)
-}
-
-// moreRowHeightEstimate estimates one artTile row's height before layout
-// measures a rendered row: cover, gap to text, single-line title and subtitle
-// (leaving room for the 10px source mark), and card padding when cards are on.
-func moreRowHeightEstimate(k *look) float32 {
-	h := k.cover + 8 + 1.25*k.bodySize() + 2 + max(1.25*k.smallSize(), 10)
-	if pad := k.cardPad(); pad > 0 {
-		h += 2*pad + 4
-	}
-	return h
-}
-
 // moreGrid shows items, of the shelf keyed key, as tiles in a grid of as
-// many columns as the pane has room for, building only the rows near the view
-// (nearRows) and leaving spacer boxes for the omitted rows; tracks are the
-// shelf's, which play in order.
-func (s *shell) moreGrid(c *ui.Context, key string, items []media.Item, tracks []media.Track) {
+// many columns as the pane has room for, made again as that number changes;
+// tracks are the shelf's, which play in order. The rows far from the view
+// build nothing (nearBuilds).
+func (s *shell) moreGrid(key string, items []media.Item, tracks []media.Track) {
 	if len(items) == 0 {
 		return
 	}
 	k := &s.lk
-	avail := max(s.paneWidth(c)-2*k.gutter, k.tileWidth())
 	tile := k.tileWidth()
-	cols := max(int((avail+k.gap)/(tile+k.gap)), 1)
-	gapX := k.gap
-	if cols > 1 && len(items) >= cols {
-		extra := (avail - float32(cols)*tile - float32(cols-1)*k.gap) / float32(cols-1)
-		gapX += min(max(extra, 0), k.gap)
-	}
-	gapY := k.gap * 1.25
-	width := float32(cols)*tile + float32(cols-1)*gapX
-	rows := (len(items) + cols - 1) / cols
-
-	m := &s.shelfMore
-	rk := moreRowKey{cover: k.cover, gap: k.gap, scale: k.scale, cards: k.cards, body: k.body, headings: k.headings}
-	if m.rowKey != rk {
-		m.rowKey, m.rowHeight = rk, 0
-	}
-	measured := m.rowHeight > 0
-	rowH := m.rowHeight
-	if !measured {
-		rowH = moreRowHeightEstimate(k)
-	}
-	step := rowH + gapY
-
-	gridKey := "more-grid " + s.pagePath + " " + key
-	grid := ui.Column(c.Key(key + "-grid")).MaxWidth(width)
-	// Before its first layout, grid.Bounds() is empty; nearRows starts at the
-	// top and another frame applies the true position and measured row height.
-	if grid.Bounds() == (ui.Rect{}) {
-		c.Invalidate()
-	}
-	from, to := s.nearRows(c, gridKey, grid, rows, step)
-	grid.Children(func() {
-		if from == to {
-			ui.Box(c.Key(key + "-space")).Height(float32(rows)*step - gapY)
-			return
+	avail := func() float32 { return max(s.paneWidth()-2*k.gutter, tile) }
+	ui.DynamicOn(func() int { return max(int((avail()+k.gap)/(tile+k.gap)), 1) }, func(cols int) {
+		// The tiles spread over the room that is left, by no more than a gap.
+		gapX := func() float32 {
+			if cols > 1 && len(items) >= cols {
+				extra := (avail() - float32(cols)*tile - float32(cols-1)*k.gap) / float32(cols-1)
+				return k.gap + min(max(extra, 0), k.gap)
+			}
+			return k.gap
 		}
-		if from > 0 {
-			ui.Box(c.Key(key + "-top")).Height(float32(from) * step)
-		}
-		var maxH float32
-		for r := from; r < to; r++ {
-			rowEl := ui.Row(c.Key(key + "-row-" + count(r))).Gap(gapX).AlignItems(ui.Start)
-			if measured {
-				rowEl.MinHeight(rowH)
-			}
-			if r < to-1 {
-				rowEl.Margin(0, 0, gapY)
-			}
-			if h := rowEl.LayoutBounds().H; h > maxH {
-				maxH = h
-			}
-			start := r * cols
-			end := min(start+cols, len(items))
-			rowEl.Children(func() {
-				for i := start; i < end; i++ {
-					moreGridTile(s, c, key+"-"+count(i), items[i], tracks)
+		gapY := k.gap * 1.25
+		rows := (len(items) + cols - 1) / cols
+		ui.Column().Key(key + "-grid").Style(style.MaxWidth(func() float32 { return float32(cols)*tile + float32(cols-1)*gapX() })).Children(func() {
+			for r := range rows {
+				rowEl := ui.Row().Key(key+"-row-"+count(r)).Style(style.Gap(gapX), style.Align(style.Start))
+				if r < rows-1 {
+					rowEl.Style(style.Margin(0, 0, gapY))
 				}
-			})
-		}
-		if to < rows {
-			ui.Box(c.Key(key + "-bot")).Height(float32(rows-to) * step)
-		}
-		if maxH > 0 && (!measured || maxH > m.rowHeight+0.5) {
-			m.rowHeight = maxH
-			c.Invalidate()
-		}
+				start := r * cols
+				end := min(start+cols, len(items))
+				s.nearBuildsAs(key+"-row-"+count(r), rowEl, k.tileHeight(), s.nearRooms.rowOf(k.tileHeight()), func() {
+					for i := start; i < end; i++ {
+						s.itemTile(key+"-"+count(i), items[i], tracks)
+					}
+				})
+			}
+		})
 	})
 }
 

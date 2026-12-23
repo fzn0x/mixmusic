@@ -98,8 +98,8 @@ func pickedHeldPlace(t *testing.T, layout settings.Layout, width int, answer []a
 	if tt.Click("Play Picked for you") == nil {
 		t.Error("Picked for you's place takes a click")
 	}
-	tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
-	s.drain()
+	tt.ClickAt(pt(r.X+r.W/2, r.Y+r.H/2))
+	drain(s)
 	tt.Frame()
 	if _, playing := s.st.Current(); playing {
 		t.Error("a click on Picked for you's place played something")
@@ -116,7 +116,7 @@ func pickedHeldPlace(t *testing.T, layout settings.Layout, width int, answer []a
 			t.Errorf("YouTube Music's first shelf stays at %v, from %v, as Picked for you's place went", after, before)
 		}
 		for range 3 {
-			s.drain()
+			drain(s)
 			tt.Frame()
 		}
 		if again := first(); again != after {

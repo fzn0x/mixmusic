@@ -43,7 +43,7 @@ func sleepLabel(tt *ui.Tester) string {
 
 // checked reports whether the item labeled label is checked.
 func checked(tt *ui.Tester, label string) bool {
-	info, ok := tt.Access(label)
+	info, ok := tt.AccessNamed(label)
 	return ok && info.Checked
 }
 
@@ -122,7 +122,7 @@ func TestSleepCancelKeepsMoon(t *testing.T) {
 	s := playing(t)
 	tt := sleepTester(t, s)
 	for w := 1700; w >= 1100; w -= 4 {
-		tt.SetSize(w, 820)
+		tt.Resize(float32(w), 820)
 		for range 3 {
 			tt.Frame()
 		}
@@ -130,8 +130,8 @@ func TestSleepCancelKeepsMoon(t *testing.T) {
 		s.settle(t, func(st player.State) bool { return st.Sleep != nil })
 		tt.Frame()
 		tt.Frame()
-		s.p.CancelSleep(false)
-		s.settle(t, func(st player.State) bool { return st.Sleep == nil })
+		// Planted, as settling would draw the frames after it too.
+		s.editPlay(func(st *player.State) { st.Sleep = nil })
 		tt.Frame()
 		first := sleepLabel(tt)
 		for range 5 {
@@ -165,9 +165,9 @@ func TestSleepMenuScrolls(t *testing.T) {
 // the player bar. (An element's box isn't clipped to the scroll it is in,
 // so the rows scrolled out of view can't be told apart from those that
 // run over the bar.)
-func menuScrollsAbove(t *testing.T, tt *ui.Tester, first string, role ui.Role, name, button string) {
+func menuScrollsAbove(t *testing.T, tt *ui.Tester, first string, role ui.AccessRole, name, button string) {
 	t.Helper()
-	b, ok := tt.Access(button)
+	b, ok := tt.AccessNamed(button)
 	if !ok {
 		t.Fatalf("no %q button: %q", button, tt.Texts())
 	}
@@ -182,7 +182,7 @@ func menuScrollsAbove(t *testing.T, tt *ui.Tester, first string, role ui.Role, n
 	if !ok || top.Y < 0 || top.Y+top.H > b.Bounds.Y {
 		t.Fatalf("the menu doesn't show %q above its button: %v, the button at %v; the window shows %q", first, top, b.Bounds, tt.Texts())
 	}
-	tt.Scroll(top.X+top.W/2, top.Y+top.H/2, 0, 2000)
+	tt.Scroll(pt(top.X+top.W/2, top.Y+top.H/2), 0, 2000)
 	tt.Frame()
 	if r := last(); r.H == 0 || r.Y+r.H > b.Bounds.Y {
 		t.Errorf("scrolled to its end, the menu doesn't show %q in full above the player bar: %v, its %q button at %v",
@@ -247,7 +247,7 @@ func TestSleepMenuMinutes(t *testing.T) {
 		}
 		tt.Type(text)
 		tt.Frame()
-		if info, _ := tt.Access(field); info.Value != text {
+		if info, _ := tt.AccessNamed(field); info.Value != text {
 			t.Fatalf("the field holds %q, not %q", info.Value, text)
 		}
 	}
@@ -260,7 +260,7 @@ func TestSleepMenuMinutes(t *testing.T) {
 	}
 	typeIn("125")
 	tt.Key(0, ui.KeyEnter)
-	s.drain()
+	drain(s)
 	s.settle(t, func(st player.State) bool { return sleepMinutesLeft(st) > 124*time.Minute })
 	tt.Frame()
 	if showsExactly(tt, invalid) || showsExactly(tt, "90 minutes") {
@@ -292,7 +292,7 @@ func TestSleepMenuLive(t *testing.T) {
 // menu.
 func TestMiniSleepMenu(t *testing.T) {
 	s := playing(t)
-	tt := ui.NewTester(s.miniView, 420, 132)
+	tt := newTester(t, s, s.miniView, 420, 132)
 	tt.Frame()
 	choose := func(path ...string) {
 		t.Helper()
@@ -302,7 +302,7 @@ func TestMiniSleepMenu(t *testing.T) {
 		if err := tt.ChooseMenuItem(path...); err != nil {
 			t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 	choose("Sleep timer", "15 minutes")
@@ -395,7 +395,7 @@ func TestSleepSettings(t *testing.T) {
 	if got.Fade != 60 || !got.Bedtime {
 		t.Fatalf("the settings keep %+v", got)
 	}
-	tt.Frame()
+	redraw(s)
 	if !showsExactly(tt, "End of the window of Every day") {
 		t.Fatalf("no window of every day: %q", tt.Texts())
 	}
@@ -405,7 +405,7 @@ func TestSleepSettings(t *testing.T) {
 		tt.Key(0, ui.KeyDown)
 	}
 	tt.Key(0, ui.KeyEnter)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got := s.svc.Preferences.Get().SleepTimer.Every; got.To != "07:30" || got.From != "22:00" {
 		t.Errorf("the window of every day is %+v", got)

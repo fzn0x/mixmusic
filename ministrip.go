@@ -1,6 +1,7 @@
 package main
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -20,9 +21,9 @@ import (
 const miniStripVolume = 290
 
 // miniStrip is the strip's row, w wide.
-func (s *shell) miniStrip(c *ui.Context, w float32) {
+func (s *shell) miniStrip(w float32) {
 	k := &s.lk
-	title, line, ok := s.miniNowPlaying()
+	_, _, ok := s.miniNowPlaying()
 	skips := s.skipsShow()
 	volume := w >= miniStripVolume
 	hidden := miniShuffle | miniRepeat | miniLike | miniDislike
@@ -33,18 +34,19 @@ func (s *shell) miniStrip(c *ui.Context, w float32) {
 		hidden |= miniMute
 	}
 	s.mini.hidden = hidden
-	ui.Row(c).Grow(1).MinWidth(0).AlignItems(ui.Center).Gap(4).Padding(0, 6, miniSeekRoom-4).PaddingStart(12).Children(func() {
+	ui.Row().Style(style.Grow(1), style.MinWidth(0), style.Align(style.Center), style.Gap(4), style.Padding(0, 6, miniSeekRoom-4), style.PaddingStart(12)).Children(func() {
 		// What plays, on a line: the title gives way before the artists do.
-		ui.Row(c).Grow(1).MinWidth(0).Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, title).FontSize(k.size(1.1)).FontWeight(k.titleWeight()).Font(k.display).
-				LetterSpacing(k.tracking(-0.02, k.size(1.1))).SingleLine().Shrink(4).MinWidth(0)
-			ui.Text(c, line).FontSize(k.smallSize()).TextColor(k.muted).SingleLine().Shrink(1).MinWidth(0)
+		ui.Row().Style(style.Grow(1), style.MinWidth(0), style.Gap(8), style.Align(style.Center)).Children(func() {
+			ui.Text(func() string { title, _, _ := s.miniWords(s.play.Get()); return title }).Style(style.FontSize(k.size(1.1)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.LetterSpacing(k.tracking(-0.02, k.size(1.1))), style.SingleLine(true), style.Shrink(4), style.MinWidth(0))
+			ui.Text(func() string { _, line, _ := s.miniWords(s.play.Get()); return line }).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true), style.Shrink(1), style.MinWidth(0))
 		})
-		s.miniTransport(c, miniRow{hidden: hidden, gap: 2}, ok, skips)
+		s.miniTransport(miniRow{hidden: hidden, gap: 2}, ok, skips)
 		if volume {
-			s.miniVolume(c)
+			s.miniVolume()
 		}
-		s.miniWindowButtons(c, 26, 15)
+		// They give way last, a little, in a strip at its least: MyGo's
+		// buttons keep their size otherwise.
+		s.miniWindowButtons(26, 15, style.NoShrink(false), style.MinWidth(0))
 	})
 }
 
@@ -57,9 +59,9 @@ func (s *shell) miniPanelItems(m *ui.Menu) {
 		return
 	}
 	item := func(key, label string) {
-		if m.Item(label).Checked(st.panel == key).Chosen() {
+		m.Item(label).Checked(st.panel == key).OnClick(func() {
 			s.toggleMiniAt(st.height, key)
-		}
+		})
 	}
 	item(settings.MiniQueue, locales.PlayerQueue())
 	item(settings.MiniLyrics, s.lyricsTitle())

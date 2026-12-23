@@ -2,8 +2,10 @@ package main
 
 import (
 	"context"
+	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -17,44 +19,80 @@ import (
 // runs across the window's foot, or floats over it as a raised card. In
 // a tablet's two panes, from 600 to 940 wide, its parts sit closer, and
 // what plays gives up its room first: the buttons at the end keep theirs.
-func (s *shell) playerBar(c *ui.Context) {
+func (s *shell) playerBar() {
 	k := &s.lk
 	gap, end, floatEnd := float32(24), float32(24), float32(20)
 	infoLeast, midLeast, sideLeast, midGrow := float32(220), float32(320), float32(220), float32(1.6)
 	if s.twoPanes {
 		gap, end, floatEnd, infoLeast, midLeast, sideLeast, midGrow = 12, 12, 12, 0, 200, 0, 1
-		if s.skipsShow() {
-			// Room for an episode's skip buttons, which what plays gives up.
-			midLeast = 232
-		}
 	}
-	bar := ui.Row(c).Height(k.player).Shrink(0).PaddingStart(16).PaddingEnd(end).Gap(gap)
+	bar := ui.Row().Style(style.Height(k.player), style.NoShrink(true), style.PaddingStart(16), style.PaddingEnd(end), style.Gap(gap))
 	if k.floating {
 		shade := 0.16
 		if k.dark {
 			shade = 0.4
 		}
-		bar.Margin(0, floatMargin, floatMargin).PaddingStart(9).PaddingEnd(floatEnd).Radius(k.radius).Background(s.panelFill(k.surface2)).
-			Shadow(0, 6, 20, -6, ui.RGBA(0, 0, 0, float32(shade)))
+		bar.Style(style.Margin(0, floatMargin, floatMargin), style.PaddingStart(9), style.PaddingEnd(floatEnd), style.Radius(k.radius),
+			style.Background(s.panelFill(k.surface2)),
+			style.Shadow(style.BoxShadow{X: 0, Y: 6, Blur: 20, Spread: -6, Color: style.RGBA(0, 0, 0, float32(shade))}))
 	} else {
-		bar.Background(s.panelFill(k.surface)).BorderWidth(1, 0, 0, 0).BorderColor(k.border)
+		bar.Style(style.Background(s.panelFill(k.surface)), style.BorderWidth(1, 0, 0, 0), style.BorderColor(k.border))
 	}
-	s.groundUnderBar(c, bar)
+	s.groundUnderBar(bar)
 	bar.Children(func() {
-		ui.Row(c).Grow(1).Basis(0).MinWidth(infoLeast).Gap(12).Children(func() { s.nowPlayingInfo(c) })
-		ui.Column(c).Grow(midGrow).Basis(0).MinWidth(midLeast).Gap(6).AlignItems(ui.Center).Children(func() {
-			s.transport(c, !s.twoPanes)
-			s.progress(c)
+		ui.Row().Style(style.Grow(1), style.Basis(0), style.MinWidth(infoLeast), style.Gap(12)).Children(func() { s.nowPlayingInfo() })
+		ui.Column().Style(style.Grow(midGrow), style.Basis(0), style.MinWidth(func() float32 {
+			if s.twoPanes && s.skipsNow() {
+				// Room for an episode's skip buttons, which what plays gives up.
+				return 232
+			}
+			return midLeast
+		}), style.Gap(6), style.Align(style.Center)).Children(func() {
+			s.transport(!s.twoPanes)
+			s.progress()
 		})
-		side := ui.Row(c).Gap(4).Justify(ui.End)
+		side := ui.Row().Style(style.Gap(4), style.Justify(style.End))
 		if s.twoPanes {
-			side.Shrink(0)
+			side.Style(style.NoShrink(true))
 		} else {
-			side.Grow(1).Basis(0).MinWidth(sideLeast)
+			side.Style(style.Grow(1), style.Basis(0), style.MinWidth(func() float32 {
+				if n := s.barExtras(); n > 0 {
+					// Room for the buttons that come beside the others, at the
+					// volume's least width, which the seek bar gives up.
+					return sideLeast + 20 + 36*float32(n)
+				}
+				return sideLeast
+			}))
 		}
 		side.ContextMenu(s.arrangeMenu)
-		side.Children(func() { s.playerSide(c) })
+		side.Children(func() { s.playerSide() })
 	})
+}
+
+// barExtras is how many buttons show at the end of the player bar that only
+// some songs, and some settings, bring, as a binding follows it: they fit
+// the window at its least width, where the bar's other buttons fill it.
+func (s *shell) barExtras() int {
+	st, set := s.play.Get(), s.prefs.Get()
+	n := 0
+	for key, on := range map[string]bool{
+		barSurround: hasSurround(st),
+		barAudio:    audioTracksOf(st) != nil,
+		barDevices:  s.spotifyPlaysOf(set) == settings.SpotifyPlaybackConnect,
+	} {
+		if on && !hides(set.PlayerBar, key) {
+			n++
+		}
+	}
+	return n
+}
+
+// skipsNow is skipsShow as a binding follows it: whether an episode's skip
+// buttons show.
+func (s *shell) skipsNow() bool {
+	s.play.Get()
+	s.prefs.Get()
+	return s.skipsShow()
 }
 
 // barRoom is the height the player bar takes at the window's foot, with
@@ -66,59 +104,77 @@ func (k *look) barRoom() float32 {
 	return k.player
 }
 
-func (s *shell) nowPlayingInfo(c *ui.Context) {
+func (s *shell) nowPlayingInfo() {
 	k := &s.lk
-	cur, ok := s.st.Current()
-	if !ok {
-		ui.Text(c, k.words(locales.PlayerPickSomething())).FontSize(k.smallSize()).TextColor(k.muted)
-		return
-	}
-	t := cur.Track
-	// The artwork fills a short bar, but its margins.
-	size := float32(62)
-	if k.player < 80 {
-		size = k.player - 16
-	}
-	// The full-screen player's button shows over it on hover (#605).
-	s.coverWithFullPlayer(c, size, func() {
-		art := s.buttonBase(c.Key("player-art")).Size(size, size).Shrink(0).Label(locales.PlayerOpenNowPlaying()).Cursor(ui.CursorPointer)
-		art.ContextMenu(func(m *ui.Menu) { s.trackMenu(m, t) })
-		if art.Clicked() {
-			s.navigate("/now-playing")
+	size := ui.Current().Size()
+	// Made again as the queue entry that plays changes.
+	ui.DynamicOn(s.curEntry.Get, func(entryNow) {
+		cur, ok := s.play.Peek().Current()
+		if !ok {
+			ui.Text(k.words(locales.PlayerPickSomething())).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+			return
 		}
-		art.Children(func() { s.cover(c, "player-cover", t.Artwork, size, false) })
-	})
-	ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
-		if t.Album != nil && t.Album.ID != "" {
-			link := s.buttonBase(c.Key("player-title")).Justify(ui.Start).MinWidth(0).Label(t.Title).Cursor(ui.CursorPointer)
-			if link.Clicked() {
-				s.navigate(albumPath(t.Album.ID))
-			}
-			link.Children(func() { ui.Text(c, t.Title).FontSize(k.bodySize()).SingleLine().MinWidth(0) })
-		} else {
-			ui.Text(c, t.Title).FontSize(k.bodySize()).SingleLine()
+		t := cur.Track
+		// The artwork fills a short bar, but its margins.
+		art := float32(62)
+		if k.player < 80 {
+			art = k.player - 16
 		}
-		ui.Row(c).Gap(6).MinWidth(0).Children(func() {
-			s.sourceMark(c, t.Source, false)
-			s.downloadMarkInline(c, "player-dl", t, false)
-			ui.Text(c, s.artistsLine(t)).FontSize(k.smallSize()).TextColor(k.muted).SingleLine().MinWidth(0)
-			s.moodName(c)
+		// The full-screen player's button shows over it on hover (#605).
+		s.coverWithFullPlayer(art, func() {
+			btn := s.buttonBase().Key("player-art").Style(style.Width(art), style.Height(art), style.NoShrink(true), style.Cursor(style.CursorPointer)).Label(locales.PlayerOpenNowPlaying())
+			btn.ContextMenu(func(m *ui.Menu) { s.trackMenu(m, t) })
+			btn.OnClick(func() {
+				s.navigate("/now-playing")
+			})
+			btn.Children(func() { s.cover("player-cover", t.Artwork, art, false) })
 		})
-		if next, ok := s.st.UpNext(); ok && next.Track.ID != t.ID && s.panel != "queue" {
-			if w, _ := c.Size(); w >= 1100 {
-				ui.Text(c, locales.PlayerUpNextLine(next.Track.Title, names(next.Track.Artists))).FontSize(k.captionSize()).
-					TextColor(k.muted).SingleLine()
+		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
+			if t.Album != nil && t.Album.ID != "" {
+				link := s.buttonBase().Key("player-title").Style(style.Justify(style.Start), style.MinWidth(0), style.Cursor(style.CursorPointer)).Label(t.Title)
+				link.OnClick(func() {
+					s.navigate(albumPath(t.Album.ID))
+				})
+				link.Children(func() {
+					ui.Text(t.Title).Style(style.FontSize(k.bodySize()), style.SingleLine(true), style.MinWidth(0))
+				})
+			} else {
+				ui.Text(t.Title).Style(style.FontSize(k.bodySize()), style.SingleLine(true))
 			}
-		}
-	})
-	ui.Row(c).Shrink(0).Children(func() {
-		if !hides(s.set.PlayerBar, barLike) {
-			s.likeButton(c, "player-like", t, 18)
-		}
-		// Two panes leave it to the now playing sheet.
-		if !s.twoPanes && !hides(s.set.PlayerBar, barDislike) {
-			s.dislikeButton(c, "player-dislike", t, 18)
-		}
+			ui.Row().Style(style.Gap(6), style.MinWidth(0)).Children(func() {
+				s.sourceMark(t.Source, false)
+				ui.Dynamic(func() { s.downloadMarkInline("player-dl", t, false) })
+				ui.Text(func() string {
+					s.play.Get()
+					s.prefs.Get()
+					return s.artistsLine(t)
+				}).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true), style.MinWidth(0))
+				s.moodName()
+			})
+			ui.Show(func() bool {
+				next, ok := s.play.Get().UpNext()
+				return ok && next.Track.ID != t.ID && s.panel.Get() != "queue" && size.Get().Width >= 1100
+			}, func() {
+				ui.Text(func() string {
+					next, ok := s.play.Get().UpNext()
+					if !ok {
+						return ""
+					}
+					return locales.PlayerUpNextLine(next.Track.Title, names(next.Track.Artists))
+				}).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.SingleLine(true))
+			})
+		})
+		ui.Row().Style(style.NoShrink(true)).Children(func() {
+			ui.Show(func() bool { return !hides(s.prefs.Get().PlayerBar, barLike) }, func() {
+				s.likeButton("player-like", t, 18)
+			})
+			// Two panes leave it to the now playing sheet.
+			if !s.twoPanes {
+				ui.Show(func() bool { return !hides(s.prefs.Get().PlayerBar, barDislike) }, func() {
+					s.dislikeButton("player-dislike", t, 18)
+				})
+			}
+		})
 	})
 }
 
@@ -152,61 +208,78 @@ func (s *shell) artistsLine(t media.Track) string {
 	return line
 }
 
+// likedNow reports, as a binding follows it, whether the track of id is
+// liked: the app tells of a change as the settings do (refresh), and the
+// window's own like, once the library kept it, as a handler does (touch).
+func (s *shell) likedNow(id string) bool {
+	s.prefs.Get()
+	s.viewVer.Get()
+	return s.a.IsLiked(id)
+}
+
+// dislikedNow is likedNow of the dislike.
+func (s *shell) dislikedNow(id string) bool {
+	s.prefs.Get()
+	s.viewVer.Get()
+	return s.a.IsDisliked(id)
+}
+
 // likeButton likes a track, or no longer.
-func (s *shell) likeButton(c *ui.Context, key string, t media.Track, size float32) {
+func (s *shell) likeButton(key string, t media.Track, size float32) {
 	if t.Source == media.SourceRadio {
 		return // a station is no song to like (#924)
 	}
-	on := s.a.IsLiked(t.ID)
-	label := locales.PlayerLike()
-	if on {
-		label = locales.PlayerUnlike()
+	on := func() bool { return s.likedNow(t.ID) }
+	label := func() string {
+		if on() {
+			return locales.PlayerUnlike()
+		}
+		return locales.PlayerLike()
 	}
-	if s.ratingButton(c, key, "heart", label, on, size) {
-		s.setLiked(t, !on)
-	}
+	s.ratingButtonLive(key, "heart", label, on, size).OnClick(func() {
+		s.setLiked(t, !s.a.IsLiked(t.ID))
+	})
 }
 
 // dislikeButton dislikes a track, or no longer.
-func (s *shell) dislikeButton(c *ui.Context, key string, t media.Track, size float32) {
+func (s *shell) dislikeButton(key string, t media.Track, size float32) {
 	if t.Source == media.SourceRadio {
 		return
 	}
-	on := s.a.IsDisliked(t.ID)
-	label := locales.PlayerDislike()
-	if on {
-		label = locales.PlayerUndislike()
+	on := func() bool { return s.dislikedNow(t.ID) }
+	label := func() string {
+		if on() {
+			return locales.PlayerUndislike()
+		}
+		return locales.PlayerDislike()
 	}
-	if s.ratingButton(c, key, "dislike", label, on, size) {
-		s.setDisliked(t, !on)
-	}
+	s.ratingButtonLive(key, "dislike", label, on, size).OnClick(func() {
+		s.setDisliked(t, !s.a.IsDisliked(t.ID))
+	})
 }
 
 // ratingButton is a 32px button of the icon name, which tells whether the
 // user rates the track so: muted, in ink under the pointer, and filled
-// with the accent when on. It reports whether it was clicked.
-func (s *shell) ratingButton(c *ui.Context, key, name, label string, on bool, size float32) bool {
+// with the accent when on. The caller gives it what a click does.
+func (s *shell) ratingButton(key, name, label string, on bool, size float32) ui.Element {
+	return s.ratingButtonLive(key, name, is(label), constant(on), size)
+}
+
+// ratingButtonLive is ratingButton whose label and state change.
+func (s *shell) ratingButtonLive(key, name string, label func() string, on func() bool, size float32) ui.Element {
 	k := &s.lk
-	b := s.buttonBase(c.Key(key)).Size(32, 32).Radius(k.round(32)).Label(label).Tooltip(label).Cursor(ui.CursorPointer)
-	ink := k.muted
-	switch {
-	case on:
-		ink = k.accent
-	case b.Hovered():
-		ink = k.text
-	}
-	if b.Hovered() {
-		b.Background(k.hover)
-	}
-	clicked := b.Clicked()
+	b := s.buttonBase().Key(key).Style(style.Width(32), style.Height(32), style.Radius(k.round(32)), style.Cursor(style.CursorPointer),
+		style.TextColor(k.muted), s.hover(style.Background(k.hover), style.TextColor(k.text)),
+		style.When(on, style.TextColor(k.accent)), s.hoverWhile(on, style.TextColor(k.accent))).Label(label).Tooltip(label)
 	b.Children(func() {
-		svg := icons[name]
-		if on {
-			svg = solidIcons[name]
-		}
-		ui.Icon(c, svg).FontSize(size).TextColor(ink)
+		ui.Icon(func() *ui.SVG {
+			if on() {
+				return solidIcons[name]
+			}
+			return icons[name]
+		}).Style(style.FontSize(size))
 	})
-	return clicked
+	return b
 }
 
 // setLiked likes a track or no longer, beside the main thread: liking a
@@ -231,8 +304,10 @@ func (s *shell) setLiked(t media.Track, on bool) {
 		err := s.svc.Collection.SetLiked(ctx, t, on)
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			}
+			// What shows the like follows the library, which tells nothing.
+			s.touch()
 		})
 	}()
 }
@@ -247,8 +322,9 @@ func (s *shell) restoreLiked(t media.Track) {
 		err := s.svc.Collection.RestoreLiked(ctx, t)
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			}
+			s.touch()
 		})
 	}()
 }
@@ -286,8 +362,9 @@ func (s *shell) setDisliked(t media.Track, on bool) {
 			if err != nil {
 				// The library keeps what it had: the player too.
 				s.p.Disliked(t.ID, !on)
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			}
+			s.touch()
 		})
 	})
 	if !on {
@@ -299,7 +376,7 @@ func (s *shell) setDisliked(t media.Track, on bool) {
 		playing := s.st.Playing || s.st.Loading || s.st.Waiting && s.st.WillPlay
 		back = func() { s.p.Return(uid, at, playing) }
 	}
-	s.actionToasts = append(s.actionToasts, actionToast{locales.PlayerDisliked(t.Title), locales.PlayerUndo(), func() {
+	s.tellAction(actionToast{locales.PlayerDisliked(t.Title), locales.PlayerUndo(), func() {
 		s.p.Disliked(t.ID, false)
 		if liked {
 			s.restoreLiked(again)
@@ -315,50 +392,75 @@ func (s *shell) setDisliked(t media.Track, on bool) {
 // playing sheet. While an episode plays, its skip buttons sit inside
 // previous and next (skip.go), and the buttons sit closer, so that the row
 // fits a phone's sheet.
-func (s *shell) transport(c *ui.Context, ends bool) {
-	k := &s.lk
-	_, hasTrack := s.st.Current()
-	skips := s.skipsShow()
-	gap := float32(12)
-	if skips {
-		gap = 8
-	}
-	ui.Row(c).Direction(ui.LeftToRight).Gap(gap).Children(func() {
-		if ends && s.iconButton(c, "shuffle", "shuffle", locales.PlayerShuffle(), s.st.Shuffle, 18).Clicked() {
-			s.p.ToggleShuffle()
+func (s *shell) transport(ends bool) {
+	skips := ui.NewMemo(s.skipsNow)
+	pulse := ui.NewMemo(func() bool { return pulses(s.play.Get()) })
+	busy := ui.NewAnimated(1, ui.Animation{})
+	ui.Watch(pulse.Get, func(on, _ bool) {
+		if !on {
+			busy.Stop()
+			busy.Jump(1)
+			return
 		}
-		if s.roundButton(c, "previous", "previous", locales.PlayerPrevious(), false, false).Clicked() {
+		busy.Play([]ui.Keyframe{
+			{Value: 1},
+			{At: 450 * time.Millisecond, Value: 0.55, Ease: ui.EaseInOut},
+			{At: 900 * time.Millisecond, Value: 1, Ease: ui.EaseInOut},
+		}, ui.KeyframeOptions{Repeat: ui.RepeatForever})
+	})
+	ui.Row().Direction(ui.LeftToRight).Style(style.Gap(func() float32 {
+		if skips.Get() {
+			return 8
+		}
+		return 12
+	})).Children(func() {
+		if ends {
+			s.iconButtonLive("shuffle", is("shuffle"), is(locales.PlayerShuffle()), func() bool { return s.play.Get().Shuffle }, 18).OnClick(func() {
+				s.p.ToggleShuffle()
+			})
+		}
+		s.roundButton("previous", "previous", locales.PlayerPrevious(), false, false).OnClick(func() {
 			s.p.Previous()
-		}
-		if skips {
-			s.skipRound(c, "skip-back", false, 36)
-		}
-		name, label := toggleOf(s.st)
-		main := s.roundButton(c, "toggle", name, label, true, s.st.Loading || !hasTrack && len(s.st.Queue) == 0)
-		if pulses(s.st) {
-			main.Opacity(0.55 + 0.45*main.Loop("busy", 900*time.Millisecond, ui.EaseInOut))
-		}
-		if main.Clicked() {
+		})
+		ui.Show(skips, func() { s.skipRound("skip-back", false, 36) })
+		main := s.roundButtonLive("toggle",
+			func() string { name, _ := toggleOf(s.play.Get()); return name },
+			func() string { _, label := toggleOf(s.play.Get()); return label },
+			true, func() bool {
+				st := s.play.Get()
+				_, hasTrack := st.Current()
+				return st.Loading || !hasTrack && len(st.Queue) == 0
+			})
+		main.Style(style.Opacity(busy.Get))
+		main.OnClick(func() {
 			s.p.Toggle()
-		}
-		if skips {
-			s.skipRound(c, "skip-forward", true, 36)
-		}
-		if s.roundButton(c, "next", "next", locales.PlayerNext(), false, false).Clicked() {
+		})
+		ui.Show(skips, func() { s.skipRound("skip-forward", true, 36) })
+		s.roundButton("next", "next", locales.PlayerNext(), false, false).OnClick(func() {
 			s.p.Next()
-		}
-		rep, label := "repeat", locales.PlayerRepeatOff()
-		switch s.st.Repeat {
-		case player.RepeatAll:
-			label = locales.PlayerRepeatAll()
-		case player.RepeatOne:
-			rep, label = "repeatOne", locales.PlayerRepeatOne()
-		}
-		if ends && s.iconButton(c, "repeat", rep, label, s.st.Repeat != player.RepeatOff, 18).Clicked() {
-			s.p.CycleRepeat()
+		})
+		if ends {
+			s.iconButtonLive("repeat",
+				func() string {
+					if s.play.Get().Repeat == player.RepeatOne {
+						return "repeatOne"
+					}
+					return "repeat"
+				},
+				func() string {
+					switch s.play.Get().Repeat {
+					case player.RepeatAll:
+						return locales.PlayerRepeatAll()
+					case player.RepeatOne:
+						return locales.PlayerRepeatOne()
+					}
+					return locales.PlayerRepeatOff()
+				},
+				func() bool { return s.play.Get().Repeat != player.RepeatOff }, 18).OnClick(func() {
+				s.p.CycleRepeat()
+			})
 		}
 	})
-	_ = k
 }
 
 // toggleOf is the icon and the label of the play button, which tells
@@ -388,78 +490,228 @@ func pulses(st player.State) bool { return st.Buffering || st.Waiting && st.Will
 // but on a phone or a tablet, a drag the load came in the middle of seeks
 // once it sounds (holdSeek, seekFrame). Of the seek bars that show
 // at once, as the player bar's under the now playing sheet's, or beside
-// the Now playing page's, the one pressed holds the seek (ownSeek).
-func (s *shell) progress(c *ui.Context) {
+// the Now playing page's, the one pressed holds the seek (s.seekBy).
+func (s *shell) progress() {
+	live := ui.NewMemo(func() bool { return s.play.Get().Live })
+	ui.Show(live, s.liveProgress, s.seekProgress)
+}
+
+// liveProgress is the bar of a live stream, which has no seeking.
+func (s *shell) liveProgress() {
 	k := &s.lk
-	if s.st.Live {
-		s.seeking, s.seekBy, s.seekLoad = false, nil, ""
-		ui.Row(c).Direction(ui.LeftToRight).Gap(8).FillWidth().MaxWidth(640).Children(func() {
-			ui.Text(c, k.sentence(locales.PlayerLive())).FontSize(k.captionSize()).TextColor(k.accent).Width(44).TextAlign(ui.End)
-			edge := 1.0
-			ui.Slider(c.Key("seek"), &edge, 0, 1).Grow(1).MinWidth(0).Label(locales.PlayerNoSeeking()).Disabled(true)
-			ui.Box(c).Width(44)
-		})
-		return
-	}
-	cur, ok := s.st.Current()
-	dur := s.st.Duration
-	if dur <= 0 && ok {
-		dur = ms(cur.Track.DurationMs)
-	}
-	if !s.seeking {
-		s.seekTo = s.st.Position.Seconds()
-	}
-	ui.Row(c).Direction(ui.LeftToRight).Gap(8).FillWidth().MaxWidth(640).Children(func() {
-		s.automixCountdown(c)
-		ui.Text(c, clock(time.Duration(s.seekTo*float64(time.Second)))).FontSize(k.captionSize()).TextColor(k.muted).
-			FontFeatures("tnum").Width(44).TextAlign(ui.End)
-		seek := s.seekSlider(c, &s.seekTo, max(dur.Seconds(), 1)).Grow(1).MinWidth(0).KeepFocus().
-			Label(locales.PlayerSeek())
-		g := holdSeek(seek, &s.seekPin, cur.UID, !ok, s.st.Loading)
-		switch {
-		case s.ownSeek(g.h, g.held):
-			if !g.held && (g.gone || onPhone && !g.letGo) {
-				// Nor does a handle of the loop the press took move.
-				s.loopDrag.grab = 0
-			}
-			grabbed := s.dragLoop(c, seek, g.held, dur, s.seekTo)
-			if g.held {
-				s.seeking = true
-			} else {
-				s.letGoSeek(cur, ok, grabbed || g.gone, g.letGo)
-			}
-		case s.seekBy == nil && ok && seek.Changed():
-			// The keys' steps, on a bar no press holds.
-			s.p.Seek(time.Duration(s.seekTo * float64(time.Second)))
-		}
-		ui.Text(c, clockLength(dur)).FontSize(k.captionSize()).TextColor(k.muted).FontFeatures("tnum").Width(44)
+	s.seeking, s.seekBy, s.seekLoad = false, nil, ""
+	ui.Row().Direction(ui.LeftToRight).Style(style.Gap(8), style.Width(style.Fill), style.MaxWidth(640)).Children(func() {
+		ui.Text(k.sentence(locales.PlayerLive())).Style(style.FontSize(k.captionSize()), style.TextColor(k.accent), style.Width(44), style.TextAlign(style.End))
+		edge := ui.NewSignal(1.0)
+		ui.Slider(edge, 0, 1).Key("seek").Style(style.Grow(1), style.MinWidth(0)).Label(locales.PlayerNoSeeking()).Disabled(true)
+		ui.Box().Style(style.Width(44))
 	})
 }
 
-// ownSeek reports whether the seek bar of h, which a finger or the pointer
-// holds while held, holds the seek, and only then may set s.seeking and
-// seek: the bars that show at once share it. A press takes it from any
-// other bar, and from a seek that waited for the track to load (seekFrame);
-// the bar that held it keeps it to the frame it lets go in.
-func (s *shell) ownSeek(h *seekHold, held bool) bool {
-	if held && s.seekBy != h {
-		s.seekBy, s.seekLoad, s.seeking = h, "", false
+// trackLength is the length of the track that plays, as a binding follows
+// it.
+func (s *shell) trackLength() time.Duration {
+	st := s.play.Get()
+	dur := st.Duration
+	if dur <= 0 {
+		if cur, ok := st.Current(); ok {
+			dur = ms(cur.Track.DurationMs)
+		}
 	}
-	if s.seekBy != h {
-		return false
-	}
-	s.seekSeen = true
-	return true
+	return dur
 }
 
-// letGoSeek ends the seek of the bar that held it, let go of in this frame:
-// it seeks where the bar was let go. Nothing seeks when ended says the
-// loop's handle took the release, or the track the press began on went,
-// nor on a phone or a tablet when the sheet or the page took the finger,
-// which went up or down from the bar at first (#1222): the bar went to
-// where the finger landed, and isn't let go (letGo). Let go there while
-// the track loads, the bar holds where it was let go until the track
-// sounds (seekFrame): the player moves no track that loads.
+// seekProgress is the bar of a track that seeks: the time played, the
+// slider, and the length. The slider follows the position as the track
+// plays, and the user's press; a press that ends seeks where it let go.
+func (s *shell) seekProgress() {
+	k := &s.lk
+	at := s.seekSig()
+	dur := ui.NewMemo(s.trackLength)
+	none := ui.NewMemo(func() bool { _, ok := s.play.Get().Current(); return !ok })
+	loading := ui.NewMemo(func() bool { return s.play.Get().Loading })
+	// held is whether a press holds the bar, and gone whether the track it
+	// began on went since.
+	held, gone := ui.NewSignal(false), ui.NewSignal(false)
+	h := &seekHold{}
+	ui.Watch(s.pos.Get, func(v, _ time.Duration) {
+		if !s.seeking {
+			at.Set(v.Seconds())
+		}
+	})
+	ui.Watch(s.curUID.Get, func(uid, _ string) {
+		if h.down && h.uid != uid {
+			h.gone = true
+			gone.Set(true)
+		}
+	})
+	// A bar that goes, as the sheet closed under the finger, ends the seek
+	// it held without seeking.
+	ui.OnCleanup(func() {
+		if s.seekBy == h {
+			s.seekBy, s.seeking = nil, false
+		}
+	})
+	ui.Row().Direction(ui.LeftToRight).Style(style.Gap(8), style.Width(style.Fill), style.MaxWidth(640)).Children(func() {
+		s.automixCountdown()
+		ui.Text(func() string { return clock(time.Duration(at.Get() * float64(time.Second))) }).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(44), style.TextAlign(style.End))
+		slider := func() ui.Element {
+			return s.seekSlider(at, func() float64 { return max(dur.Get().Seconds(), 1) }).Style(style.Grow(1), style.MinWidth(0)).KeepFocus().
+				Label(locales.PlayerSeek())
+		}
+		if !onPhone {
+			s.holdSeek(slider(), ui.Element{}, h, held, gone, none, loading, dur)
+		} else {
+			around := ui.Row().Style(style.Grow(1), style.MinWidth(0))
+			around.Children(func() { s.holdSeek(slider(), around, h, held, gone, none, loading, dur) })
+		}
+		ui.Text(func() string { return clockLength(dur.Get()) }).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(44))
+	})
+}
+
+// holdSeek disables seek bar sl while no track plays (none) or the track
+// loads, and takes in the press on it: h keeps what it tells of the press,
+// held and gone follow it for the bar's look. A press that outlives the
+// track it began on drags nothing. On a phone or a tablet, the finger that
+// drags it keeps it:
+//
+//   - Past the slop, a finger drags the innermost element that drags along
+//     its way (DragAxis): the slider across, before the now playing sheet's
+//     pages do, and the sheet down (#1038).
+//   - MyGo asks which one with each move, by where the finger is from where
+//     it went down, so one that went across and comes back, a little down,
+//     went to the sheet (#1222). Once it went across, the box around the
+//     slider, which has the finger's other moves then, drags down: it takes
+//     the finger there from the slider, and drives the bar as it does.
+//   - A drag goes on while the track loads again, as when its stream broke
+//     off: disabled, the bar let go of the finger (#1222). A finger that
+//     went down while the track loaded drags nothing until it sounds, as a
+//     track that loads doesn't move.
+//   - A press that the sheet or the page took the finger from, which went
+//     up or down from the bar, ends with a cancel, and seeks nothing: the
+//     bar went to where the finger landed, and isn't let go (#1222).
+//
+// TVs, which onPhone covers, have no finger: their remote's arrows step
+// the bar, as a computer's keys do.
+func (s *shell) holdSeek(sl, around ui.Element, h *seekHold, held, gone *ui.Signal[bool], none, loading *ui.Memo[bool], dur *ui.Memo[time.Duration]) {
+	c := ui.Current()
+	at := s.seekSig()
+	sl.Disabled(func() bool {
+		if onPhone {
+			return none.Get() || gone.Get() || loading.Get() && !held.Get()
+		}
+		return none.Get() || loading.Get() || gone.Get()
+	})
+	// end ends the press, let go of or not.
+	end := func(letGo bool) {
+		if around.Valid() {
+			around.DragAxis(style.Horizontal)
+		}
+		ended := h.gone
+		letGo = letGo && h.live
+		*h = seekHold{}
+		held.Set(false)
+		gone.Set(false)
+		if s.seekBy != h {
+			return
+		}
+		grabbed := false
+		if ended || onPhone && !letGo {
+			// Nor does a handle of the loop the press took move.
+			s.dropLoop(false)
+		} else {
+			grabbed = s.dropLoop(true)
+		}
+		cur, ok := s.st.Current()
+		s.letGoSeek(cur, ok, grabbed || ended, letGo)
+	}
+	// passed has the other of the slider and the box around it take the
+	// finger that one of them lost, as it does at once, or ends the press.
+	passed := func() {
+		h.passing = true
+		c.Post(func() {
+			if h.down && h.passing {
+				end(false)
+			}
+		})
+	}
+	sl.OnPointer(func(ev ui.PointerEvent) {
+		switch ev.Kind {
+		case ui.PointerPress:
+			if ev.Button != 0 {
+				return
+			}
+			if h.passing {
+				h.passing = false
+				return
+			}
+			// A press takes the seek from any other bar, and from a seek
+			// that waited for the track to load (seekFrame).
+			if s.seekBy != h {
+				s.seekBy, s.seekLoad = h, ""
+			}
+			*h = seekHold{down: true, uid: s.curUID.Peek(), live: true, from: ev.Window}
+			gone.Set(false)
+			held.Set(true)
+			s.grabLoop(sl, ev.X, dur.Peek())
+			s.seeking = true
+		case ui.PointerMove:
+			if x, y := ev.Window.X-h.from.X, ev.Window.Y-h.from.Y; h.down && !h.across && around.Valid() &&
+				x*x+y*y >= touchSlop*touchSlop && abs32(x) > abs32(y) {
+				h.across = true
+				around.DragAxis(style.Vertical)
+			}
+		case ui.PointerRelease, ui.PointerCancel:
+			switch {
+			case !h.down:
+			case h.across && ev.Kind == ui.PointerCancel:
+				passed()
+			default:
+				end(ev.Kind == ui.PointerRelease)
+			}
+		}
+	})
+	if around.Valid() {
+		around.DragAxis(style.Horizontal).OnPointer(func(ev ui.PointerEvent) {
+			switch {
+			case !h.across:
+			case ev.Kind == ui.PointerPress:
+				h.passing = false
+			case ev.Kind == ui.PointerMove:
+				// Where the slider has its value: half its knob in from
+				// each side.
+				pad := c.Theme().Space(5) / 2
+				frac := (ev.X - pad) / max(sl.LayoutBounds().W-2*pad, 1)
+				at.Set(float64(min(max(frac, 0), 1)) * max(dur.Peek().Seconds(), 1))
+				s.moveLoop(at.Peek())
+			case ev.Kind == ui.PointerCancel:
+				passed()
+			case ev.Kind == ui.PointerRelease:
+				end(true)
+			}
+		})
+	}
+	sl.OnChange(func() {
+		switch {
+		case h.down:
+			// The slider moves with the press; so does a handle of the loop
+			// it took.
+			s.moveLoop(at.Peek())
+		case s.seekBy == nil && !none.Peek():
+			// The keys' steps, on a bar no press holds.
+			s.p.Seek(time.Duration(at.Peek() * float64(time.Second)))
+		}
+	})
+}
+
+// letGoSeek ends the seek of the bar that held it, let go of: it seeks
+// where the bar was let go. Nothing seeks when ended says the loop's handle
+// took the release, or the track the press began on went, nor on a phone or
+// a tablet when the sheet or the page took the finger, which went up or
+// down from the bar at first (#1222): the bar went to where the finger
+// landed, and isn't let go (letGo). Let go there while the track loads, the
+// bar holds where it was let go until the track sounds (seekFrame): the
+// player moves no track that loads.
 func (s *shell) letGoSeek(cur player.Item, ok, ended, letGo bool) {
 	s.seekBy, s.seeking = nil, false
 	switch {
@@ -467,25 +719,17 @@ func (s *shell) letGoSeek(cur player.Item, ok, ended, letGo bool) {
 	case onPhone && s.st.Loading:
 		s.seeking, s.seekLoad, s.seekAt = true, cur.UID, s.st.Position
 	default:
-		s.p.Seek(time.Duration(s.seekTo * float64(time.Second)))
+		s.p.Seek(time.Duration(s.seekSig().Peek() * float64(time.Second)))
 	}
 }
 
-// seekFrame keeps the seek between the main window's frames: a seek let go
-// of while the track loaded seeks once it sounds, unless another track
-// plays, it failed, or it went back meanwhile, as Previous starts it over,
-// or on, as it played without frames, the phone locked (seekStray). A
-// seek whose bar the view built no more in its last pass, as the sheet
-// closed under the finger, ends without seeking. The view calls it as it
-// starts.
+// seekFrame keeps the seek as the player changes: a seek let go of while
+// the track loaded seeks once it sounds, unless another track plays, it
+// failed, or it went back meanwhile, as Previous starts it over, or on, as
+// it played without frames, the phone locked (seekStray). The view calls it
+// as it starts, and the player changes.
 func (s *shell) seekFrame() {
 	if s.seekLoad == "" {
-		if s.seekBy != nil {
-			if !s.seekSeen {
-				s.seekBy, s.seeking = nil, false
-			}
-			s.seekSeen = false
-		}
 		return
 	}
 	cur, ok := s.st.Current()
@@ -495,7 +739,7 @@ func (s *shell) seekFrame() {
 		s.seekLoad, s.seeking = "", false
 	case !s.st.Loading:
 		s.seekLoad, s.seeking = "", false
-		s.p.Seek(time.Duration(s.seekTo * float64(time.Second)))
+		s.p.Seek(time.Duration(s.seekSig().Peek() * float64(time.Second)))
 	}
 }
 
@@ -506,92 +750,17 @@ func (s *shell) seekFrame() {
 // in. Thrice it, on, the track played on without the window's frames.
 const seekStray = time.Second
 
-// seekGrip is what a seek bar tells of the press on it in a frame
-// (holdSeek): h, its own, which ownSeek knows it by; whether a finger or
-// the pointer drags it (held); whether the press that ended let go of it,
-// rather than the sheet or the page taking the finger (letGo); and whether
-// the track it began on no longer plays (gone).
-type seekGrip struct {
-	h                 *seekHold
-	held, letGo, gone bool
-}
-
-// holdSeek disables seek bar sl while no track plays (none) or the track
-// loads, and tells of the press on it, as uid plays. A press that outlives
-// the track it began on drags nothing. On a phone or a tablet, the finger
-// that drags it keeps it:
-//
-//   - Past the slop, a finger drags the innermost Draggable along its way,
-//     and a slider is none, so the now playing sheet's pages took the finger
-//     from the seek bar and slid to the lyrics (#1038). As a Draggable that
-//     never moves, at pin, the slider is that innermost one.
-//   - It is one across, at first, so that a finger going up or down from
-//     it scrolls the page, or takes the sheet down. Once the finger went
-//     across, past the slop, it is one both ways, as Android's seek bars
-//     hold the finger that drags them (#1222): until a finger pans, MyGo
-//     weighs each move from where it went down, so a finger dragging back
-//     over there, a little up or down, went to the page or the sheet, which
-//     ended the drag, and the bar went back to where the track played.
-//   - A drag goes on while the track loads again, as when its stream broke
-//     off: disabled, the bar let go of the finger (#1222). A finger that
-//     went down while the track loaded drags nothing until it sounds, as a
-//     track that loads doesn't move.
-//
-// TVs, which onPhone covers, have no finger: their remote's arrows step
-// the bar, as a computer's keys do.
-func holdSeek(sl ui.Element, pin *ui.Point, uid string, none, loading bool) seekGrip {
-	dx, dy, pressed := sl.Dragged()
-	h := ui.Local(sl, "hold", func() seekHold { return seekHold{} })
-	g := seekGrip{h: h}
-	switch {
-	case !pressed:
-		g.gone = h.down && h.uid != uid
-		if h.live && onPhone {
-			// Let go, the press drags or clicks; the sheet or the page
-			// taking the finger ends it with neither.
-			_, _, g.letGo = sl.DragEnded()
-			g.letGo = g.letGo || sl.Clicked()
-		}
-		*h = seekHold{}
-	case !h.down:
-		h.down, h.uid = true, uid
-	case h.uid != uid:
-		h.gone = true
-	}
-	g.gone = g.gone || h.gone
-	if !onPhone {
-		g.held = pressed && !h.gone
-		sl.Disabled(none || loading || h.gone)
-		return g
-	}
-	if pressed && !none && !loading {
-		h.live = true
-	}
-	g.held = pressed && h.live && !h.gone
-	if g.held && !h.across {
-		h.x, h.y = h.x+dx, h.y+dy
-		h.across = h.x*h.x+h.y*h.y >= touchSlop*touchSlop && abs32(h.x) > abs32(h.y)
-	}
-	sl.Disabled(none || h.gone || loading && !g.held)
-	*pin = ui.Point{}
-	axis := ui.Horizontal
-	if g.held && h.across {
-		axis |= ui.Vertical
-	}
-	sl.Draggable(pin, ui.DraggableOptions{Axis: axis, Bounds: &ui.Rect{}, Rigid: true})
-	return g
-}
-
 // seekHold is what a seek bar keeps of the press on it (holdSeek): whether
 // one went down, and on the track of uid; whether that track went since;
-// on a phone or a tablet, whether the bar took presses since it went down,
-// and how far the finger went until it went across.
+// whether the bar took presses as it went down; and on a phone or a tablet
+// where it went down, whether it went across since, and whether it passes
+// between the slider and the box around it.
 type seekHold struct {
-	down       bool
-	uid        string
-	gone, live bool
-	x, y       float32
-	across     bool
+	down            bool
+	uid             string
+	gone, live      bool
+	from            ui.Point
+	across, passing bool
 }
 
 // touchSlop is how far a finger moves, in DIPs, before MyGo pans or drags
@@ -603,71 +772,81 @@ const touchSlop = 8
 // stays first. The device button's room is measured first, whichever
 // buttons it sits among (outputRoom). Right-clicking them offers to
 // arrange them (windowedit.go).
-func (s *shell) playerSide(c *ui.Context) {
-	room := s.outputRoom(c)
-	room.off = hides(s.set.PlayerBar, barOutput)
-	// A private session's mark (privatesession.go).
-	s.privateMark(c, 18)
-	if hides(s.set.PlayerBar, barComments) {
-		// Hidden, the comments' button holds no room, and the moon needn't
-		// give way to it (comments.go).
-		room.comments, room.commentsWait = false, false
-	}
-	for _, key := range s.barShown() {
-		s.barButton(c, key, room)
-	}
+func (s *shell) playerSide() {
+	// Made again as the arrangement of the buttons changes, not as the
+	// settings are told of anything else.
+	ui.DynamicOn(func() string {
+		set := s.prefs.Get()
+		key := strings.Join(s.barShown(), ",")
+		if hides(set.PlayerBar, barOutput) {
+			key += "|no-output"
+		}
+		if hides(set.PlayerBar, barComments) {
+			key += "|no-comments"
+		}
+		return key
+	}, func(string) {
+		room := s.outputRoom()
+		room.off = hides(s.set.PlayerBar, barOutput)
+		// A private session's mark (privatesession.go).
+		s.privateMark(18)
+		if hides(s.set.PlayerBar, barComments) {
+			// Hidden, the comments' button holds no room, and the moon needn't
+			// give way to it (comments.go).
+			room.comments, room.commentsWait = false, false
+		}
+		for _, key := range s.barShown() {
+			s.barButton(key, room)
+		}
+	})
 }
 
 // barButton is the button of key at the end of the player bar, which
 // shows where its own conditions say.
-func (s *shell) barButton(c *ui.Context, key string, room *outputSlot) {
+func (s *shell) barButton(key string, room *outputSlot) {
 	switch key {
 	case barSurround:
-		if hasSurround(s.st) {
-			s.surroundButton(c)
-		}
+		ui.Show(func() bool { return hasSurround(s.play.Get()) }, s.surroundButton)
 	case barAudio:
-		if audioTracksOf(s.st) != nil {
-			s.audioTrackButton(c)
-		}
+		ui.Show(func() bool { return audioTracksOf(s.play.Get()) != nil }, s.audioTrackButton)
 	case barLyrics:
-		if s.iconButton(c, "lyrics", s.lyricsIcon(), s.lyricsTitle(), s.panelOpen(panelLyrics), 18).Clicked() {
+		s.iconButtonLive("lyrics", s.lyricsIcon, s.lyricsTitle, func() bool { return s.panelOpen(panelLyrics) }, 18).OnClick(func() {
 			s.togglePanel(panelLyrics)
-		}
+		})
 	case barQueue:
-		if s.iconButton(c, "queue", "queue", locales.PlayerQueue(), s.panelOpen(panelQueue), 18).Clicked() {
+		s.iconButtonLive("queue", is("queue"), is(locales.PlayerQueue()), func() bool { return s.panelOpen(panelQueue) }, 18).OnClick(func() {
 			s.togglePanel(panelQueue)
-		}
+		})
 	case barComments:
-		s.commentsButton(c, room)
+		s.commentsButton(room)
 	case barCast:
 		// A phone's and a tablet's button is in the now playing sheet, and
 		// their bar editor lists none (#1296, #1303).
 		if !onPhone {
-			s.castButton(c)
+			s.castButton()
 		}
 	case barDevices:
-		if s.spotifyPlays() == settings.SpotifyPlaybackConnect {
-			s.devicesButton(c)
-		}
+		ui.Show(func() bool { return s.spotifyPlaysOf(s.prefs.Get()) == settings.SpotifyPlaybackConnect }, s.devicesButton)
 	case barSpeed:
 		// Two panes leave the speed to the now playing sheet, which shows
 		// the sleep timer too: here the moon gives way, as in any narrow
 		// bar.
 		if !s.twoPanes {
-			s.speedButton(c)
+			s.speedButton()
 		}
 	case barSleep:
-		s.sleepButton(c, room)
+		s.sleepButton(room)
 	case barOutput:
-		s.outputButton(c, room)
+		s.outputButton(room)
 	case barVolume:
-		s.volumeControl(c)
+		s.volumeControl()
 	case barMini:
 		// A phone shows one window, which fills its screen: it has no mini
 		// player. An iPad has, in a window of its own (#913).
-		if hasMini() && s.iconButton(c, "mini", "mini", locales.PlayerMiniPlayer(), false, 18).Clicked() {
-			s.showMini()
+		if hasMini() {
+			s.iconButton("mini", "mini", locales.PlayerMiniPlayer(), false, 18).OnClick(func() {
+				s.showMini()
+			})
 		}
 	}
 }
@@ -683,35 +862,25 @@ func hasSurround(st player.State) bool {
 // › Playback does, for a track that has some: a 32px button of "5.1", in
 // muted ink, which turns to ink over a tint on hover, and to the accent
 // when on, of the layout's shape and press, as iconButton.
-func (s *shell) surroundButton(c *ui.Context) {
+func (s *shell) surroundButton() {
 	k := &s.lk
-	on := s.set.Surround
-	label := locales.PlayerSurroundOff()
-	if on {
-		label = locales.PlayerSurroundOn()
+	on := func() bool { return s.prefs.Get().Surround }
+	label := func() string {
+		if on() {
+			return locales.PlayerSurroundOn()
+		}
+		return locales.PlayerSurroundOff()
 	}
-	b := s.buttonBase(c.Key("surround")).Height(32).PaddingX(6).Radius(k.round(32)).Label(label).Tooltip(label).
-		Cursor(ui.CursorPointer)
-	ink := k.muted
-	switch {
-	case on:
-		ink = k.accent
-	case b.Hovered():
-		ink = k.text
-	}
-	if b.Pressed() {
-		b.Background(k.press)
-	} else if b.Hovered() {
-		b.Background(k.hover)
-	}
-	s.pressMotion(b, 0.9)
+	b := s.buttonBase().Key("surround").Style(style.Height(32), style.Padding(0, 6, 0, 6), style.Radius(k.round(32)), style.Cursor(style.CursorPointer),
+		style.TextColor(k.muted), s.hover(style.Background(k.hover), style.TextColor(k.text)), style.Pressed(style.Background(k.press)),
+		style.When(on, style.TextColor(k.accent)), s.hoverWhile(on, style.TextColor(k.accent)), s.pressLook(0.9, 0)).Label(label).Tooltip(label)
 	b.Children(func() {
-		ui.Text(c, "5.1").FontSize(k.smallSize()).FontWeight(600).FontFeatures("tnum").TextColor(ink).SingleLine().Shrink(0)
+		ui.Text("5.1").Style(style.FontSize(k.smallSize()), style.FontWeight(600), style.FontFeatures("tnum"), style.SingleLine(true), style.NoShrink(true))
 	})
-	if b.Clicked() {
-		s.set.Surround = !on
+	b.OnClick(func() {
+		s.set.Surround = !s.set.Surround
 		s.save()
-	}
+	})
 }
 
 // togglePanel shows the side panel p, or none where it shows: in the
@@ -722,7 +891,7 @@ func (s *shell) togglePanel(p string) {
 		s.toggleSheetPage(p)
 		return
 	}
-	if s.panel == p {
+	if s.panel.Peek() == p {
 		p = ""
 	}
 	s.showPanel(p)
@@ -730,7 +899,8 @@ func (s *shell) togglePanel(p string) {
 
 // showPanel shows the side panel p, "" for none, as the next start does.
 func (s *shell) showPanel(p string) {
-	s.panel, s.set.Panel = p, p
+	s.panel.Set(p)
+	s.set.Panel = p
 	if p == "" {
 		s.set.Panel = "none"
 	}
@@ -740,40 +910,48 @@ func (s *shell) showPanel(p string) {
 // volumeControl mutes, and sets the volume, as the wheel over it does. Its
 // slider gives up room to the buttons beside it, as the speed's, where the
 // player bar lacks it.
-func (s *shell) volumeControl(c *ui.Context) {
-	v := s.st.Volume
-	if s.st.Muted {
-		v = 0
-	}
-	box := ui.Row(c).Direction(ui.LeftToRight).Gap(4).Width(140).MinWidth(80)
+func (s *shell) volumeControl() {
+	// The slider shows the player's volume, and sets it as the user moves it.
+	vol := ui.NewSignal(0.0)
+	ui.Watch(func() float64 {
+		st := s.play.Get()
+		if st.Muted {
+			return 0
+		}
+		return st.Volume
+	}, func(v, _ float64) { vol.Set(v) })
+	box := ui.Row().Direction(ui.LeftToRight).Style(style.Gap(4), style.Width(140), style.MinWidth(80))
 	// Two panes have no room for the slider: a tablet's own buttons set
 	// its volume.
 	slider := !s.twoPanes
 	if !slider {
-		box.Width(32).MinWidth(32)
+		box.Style(style.Width(32), style.MinWidth(32))
 	}
 	s.wheelVolume(box).Children(func() {
-		name, label := muteOf(s.st)
-		if s.iconButton(c, "mute", name, label, false, 18).Clicked() {
+		s.iconButtonLive("mute",
+			func() string { name, _ := muteOf(s.play.Get()); return name },
+			func() string { _, label := muteOf(s.play.Get()); return label },
+			never, 18).OnClick(func() {
 			s.p.ToggleMute()
-		}
-		s.volume = v
-		if slider && ui.Slider(c.Key("volume"), &s.volume, 0, 1).Grow(1).MinWidth(0).KeepFocus().Label(locales.PlayerVolume()).Changed() {
-			s.p.SetVolume(s.volume)
+		})
+		if slider {
+			ui.Slider(vol, 0, 1).Key("volume").Style(style.Grow(1), style.MinWidth(0)).KeepFocus().Label(locales.PlayerVolume()).OnChange(func() {
+				s.p.SetVolume(vol.Peek())
+			})
 		}
 	})
 }
 
 // devicesButton chooses the Spotify Connect device that plays Spotify
 // tracks.
-func (s *shell) devicesButton(c *ui.Context) {
-	b := s.iconButton(c, "devices", "devices", locales.PlayerDevices(), false, 18)
+func (s *shell) devicesButton() {
+	b := s.iconButton("devices", "devices", locales.PlayerDevices(), false, 18)
 	b.Menu(func(m *ui.Menu) {
 		chosen := s.set.SpotifyDevice
 		devices := fetch(s, "devices", s.svc.Player.Devices)
-		if m.Item(locales.PlayerDeviceDefault()).Checked(chosen == "").Chosen() {
+		m.Item(locales.PlayerDeviceDefault()).Checked(chosen == "").OnClick(func() {
 			s.setDevice("")
-		}
+		})
 		switch {
 		case !devices.done:
 			m.Item(locales.PlayerLooking()).Disabled(true)
@@ -787,18 +965,16 @@ func (s *shell) devicesButton(c *ui.Context) {
 			if d.Active {
 				label = locales.PlayerDeviceActive(label)
 			}
-			if m.Item(label).Checked(chosen == d.ID).Disabled(d.Restricted).Chosen() {
+			m.Item(label).Checked(chosen == d.ID).Disabled(d.Restricted).OnClick(func() {
 				s.setDevice(d.ID)
-			}
+			})
 		}
 	})
-	if b.Clicked() {
-		s.forget("devices")
-	}
+	asksAsMenuOpens(b, func() { s.refetch("devices") })
 }
 
 func (s *shell) setDevice(id string) {
 	if _, err := s.svc.Preferences.Update(func(st *settings.Settings) { st.SpotifyDevice = id }); err != nil {
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 	}
 }

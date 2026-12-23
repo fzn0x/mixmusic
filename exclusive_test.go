@@ -205,7 +205,7 @@ func TestExclusiveSetting(t *testing.T) {
 		t.Fatal(err)
 	}
 	s.refresh()
-	s.drain()
+	drain(s)
 	tt.Frame()
 	description := exclusiveDescription(runtime.GOOS, onPhone)
 	if !tt.HasText(description) {
@@ -220,7 +220,7 @@ func TestExclusiveSetting(t *testing.T) {
 		t.Fatalf("Tab doesn't reach the switch: %q", tt.Texts())
 	}
 	tt.Key(0, ui.KeySpace)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if s.svc.Preferences.Get().ExclusiveMode || !tt.HasText(locales.ExclusiveAskTitle("USB DAC")) {
 		t.Fatalf("turned on without asking: %q", tt.Texts())

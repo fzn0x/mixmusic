@@ -254,6 +254,28 @@ def decode_png(path):
     return w, h, rgb
 
 
+def shows_icon(props, path):
+    """Tells whether a tray item's IconPixmap has the PNG at path, at its
+    own size, and no IconName, which panels would take first."""
+    name, pixmaps = props.get("IconName", ""), props.get("IconPixmap") or []
+    sizes = ", ".join(f"{w}x{h}" for w, h, _ in pixmaps) or "none"
+    if name:
+        return False, f"IconName {name}"
+    with open(path, "rb") as f:
+        w, h = struct.unpack(">II", f.read(24)[16:24])
+    want = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-f", "rawvideo", "-pix_fmt", "argb", "-"],
+                          capture_output=True, check=True).stdout
+    got = next((bytes(argb) for pw, ph, argb in pixmaps if (pw, ph) == (w, h)), b"")
+    if len(got) != len(want):
+        return False, f"pixmaps {sizes}: none of {w}x{h}"
+    # A colour counts by how much of it shows: under a low alpha, it's
+    # rounded.
+    off = sum(1 for i in range(0, len(want), 4)
+              if abs(got[i] - want[i]) > 2
+              or any(abs(got[i + j] - want[i + j]) * want[i] > 3 * 255 for j in (1, 2, 3)))
+    return off == 0, f"pixmaps {sizes}: " + ("the one of its size = " if not off else f"{off} pixels differ from ") + os.path.basename(path)
+
+
 def colours(w, h, rgb, step=4):
     """Counts the colours of every step-th pixel, both ways."""
     count = collections.Counter()
@@ -414,7 +436,7 @@ def windows(pid):
 
 def libraries(pid):
     """The files of the libraries pid mapped, by the names of the files,
-    such as libgtk-3.so.0.2409.32."""
+    such as libgtk-4.so.1.1400.2."""
     libs = {}
     with open(f"/proc/{pid}/maps") as f:
         for line in f:
@@ -544,7 +566,7 @@ class Session:
         store's for the Nix build."""
         libs = libraries(self.app.pid)
         save_json(self.out, "libraries.json", libs)
-        gtk = next((p for n, p in libs.items() if n.startswith("libgtk-3.so")), "")
+        gtk = next((p for n, p in libs.items() if n.startswith("libgtk-4.so")), "")
         loader = next((p for n, p in libs.items() if n.startswith("ld-linux")), "")
         self.c.add(f"GTK and the loader are the {'Nix store' if self.nix else 'system'}'s",
                    gtk and loader and gtk.startswith("/nix/store/") == self.nix
@@ -552,8 +574,8 @@ class Session:
                    f"{gtk or 'no GTK'}, {loader or 'no loader'}")
 
     def tray_icon(self):
-        """The tray icon, which libayatana-appindicator registers with the
-        desktop's StatusNotifierWatcher, and its menu."""
+        """The tray icon, which MyGo serves on the session bus and registers
+        with the desktop's StatusNotifierWatcher, and its menu."""
         def registered():
             try:
                 with open(self.items_file) as f:
@@ -566,15 +588,11 @@ class Session:
             return
         props = get_all(item["bus"], item["path"], ITEM)
         save_json(self.out, "tray-item.json", props)
-        # MyGo 0.8 names the icon by its file's absolute path, which KDE
-        # takes as it is, rather than by a name in IconThemePath.
-        name = props.get("IconName", "")
-        icon = name if os.path.isabs(name) else os.path.join(props.get("IconThemePath", ""), name + ".png")
-        with open(os.path.join(os.path.dirname(__file__), "..", "..", "brand", "tray.png"), "rb") as f:
-            same = os.path.isfile(icon) and open(icon, "rb").read() == f.read()
+        # MyGo 1.0 gives the panel the icon's pixels, and no name, which a
+        # panel would look up in its icon theme first.
+        same, what = shows_icon(props, os.path.join(os.path.dirname(__file__), "..", "..", "brand", "tray.png"))
         self.c.add("The tray item is active, with MixMusic's icon", props.get("Status") == "Active" and same,
-                   f"Status {props.get('Status')}, icon {icon}"
-                   + (" = brand/tray.png" if same else " differs or is missing"))
+                   f"Status {props.get('Status')}, {what}")
         layout = call(item["bus"], props["Menu"], MENU, "GetLayout", GLib.Variant("(iias)", (0, -1, [])))[1]
         save_json(self.out, "tray-menu.json", layout)
         labels = {}
@@ -598,7 +616,7 @@ class Session:
              GLib.Variant("(isvu)", (self.tray["labels"][label], "clicked", GLib.Variant("i", 0), 0)))
 
     def zoom_keys(self):
-        """The zoom keys in the window, which the GTK handler of #251 takes
+        """The zoom keys in the window, which the GTK key controller of #251 takes
         for the keypad's +: read back from settings.json, which MixMusic
         saves, and which it writes at its start."""
         until(lambda: read_settings(self.settings), 20)

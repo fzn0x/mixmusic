@@ -6,6 +6,7 @@ package main
 // remotehandover.go).
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -14,7 +15,7 @@ import (
 
 // remoteHandOver shows what plays on this computer, on the page of the
 // computer id, with a button that moves it there.
-func (s *shell) remoteHandOver(c *ui.Context, id string, v app.RemoteView) {
+func (s *shell) remoteHandOver(id string, v app.RemoteView) {
 	cur, ok := s.st.Current()
 	if !ok || !v.CanHandOver {
 		return
@@ -22,23 +23,25 @@ func (s *shell) remoteHandOver(c *ui.Context, id string, v app.RemoteView) {
 	k := &s.lk
 	name := v.Computer.Name
 	t := cur.Track
-	ui.Row(c).Gap(12).AlignItems(ui.Center).MaxWidth(640).Padding(12, 16).Radius(k.radiusSm).Background(k.surface).Children(func() {
-		s.cover(c, "remote-here-cover", t.Artwork, 40, false)
-		ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
-			ui.Text(c, deviceWords(locales.HandoverOnComputer, locales.HandoverOnComputerDevice)).FontSize(k.captionSize()).TextColor(k.muted)
+	ui.Row().Style(style.Gap(12), style.Align(style.Center), style.MaxWidth(640), style.Padding(12, 16), style.Radius(k.radiusSm), style.Background(k.surface)).Children(func() {
+		s.cover("remote-here-cover", t.Artwork, 40, false)
+		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
+			ui.Text(deviceWords(locales.HandoverOnComputer, locales.HandoverOnComputerDevice)).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted))
 			line := t.Title
 			if a := names(t.Artists); a != "" {
 				line += " · " + a
 			}
-			ui.Text(c, line).FontSize(k.smallSize()).SingleLine().MinWidth(0)
+			ui.Text(line).Style(style.FontSize(k.smallSize()), style.SingleLine(true), style.MinWidth(0))
 		})
 		label := locales.HandoverMove(name)
 		if s.remote.handing {
 			label = locales.HandoverMoving(name)
 		}
-		if s.button(c, "remote-hand-over", label, false).Disabled(s.remote.handing).Clicked() && !s.remote.handing {
-			s.handOver(id, name)
-		}
+		s.button("remote-hand-over", label, false).Disabled(s.remote.handing).OnClick(func() {
+			if !s.remote.handing {
+				s.handOver(id, name)
+			}
+		})
 	})
 }
 
@@ -46,15 +49,17 @@ func (s *shell) remoteHandOver(c *ui.Context, id string, v app.RemoteView) {
 // the main thread, and tells how it went.
 func (s *shell) handOver(id, name string) {
 	s.remote.handing = true
+	s.touch()
 	go func() {
 		got, err := s.a.Remote().HandOver(id)
 		s.update(func() {
 			s.remote.handing = false
+			s.touch()
 			if err != nil {
-				s.notes = append(s.notes, remoteNotice(err))
+				s.tell(remoteNotice(err))
 				return
 			}
-			s.notes = append(s.notes, notice(handedOverNote(name, got)))
+			s.tell(notice(handedOverNote(name, got)))
 		})
 	}()
 }

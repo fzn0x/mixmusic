@@ -163,10 +163,12 @@ func TestLyricsRomanizedArabic(t *testing.T) {
 		t.Errorf("before Unison's: %q", got)
 	}
 	waiting.done, waiting.value = true, translated{lyrics.Translation{Lines: []lyrics.TranslatedLine{{Text: "My darling", Romanized: "habibi"}}}, true}
+	waiting.changed() // as its answer does
 	if got := texts(); !slices.Contains(got, "habibi") || slices.Contains(got, "hbibi") || slices.Contains(got, "My darling") {
 		t.Errorf("with Unison's: %q", got)
 	}
 	waiting.err, waiting.value = lyrics.ErrRateLimited, translated{}
+	waiting.changed()
 	if got := texts(); !slices.Contains(got, "hbibi") || slices.Contains(got, "Romanization isn't available right now.") {
 		t.Errorf("Unison failed: %q", got)
 	}
@@ -220,7 +222,7 @@ func TestSungWordsRomanizedHere(t *testing.T) {
 	s.open("/lyrics")
 	// The romanization is made beside the main thread.
 	for deadline := time.Now().Add(10 * time.Second); !tt.HasText("jongi bae") && time.Now().Before(deadline); time.Sleep(time.Millisecond) {
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 	at := wordsAt(t, s, tt, "jongi bae", "jongi", "bae")
@@ -237,7 +239,7 @@ func TestSungWordsRomanizedHere(t *testing.T) {
 	}
 
 	s.setPref(func(st *settings.Settings) { st.LyricsRomanize = map[string]string{"ko": settings.RomanizeUnder} })
-	s.drain()
+	drain(s)
 	tt.Frame()
 	under, ok := tt.Find("jongi bae")
 	if !ok {
@@ -303,7 +305,7 @@ func TestRenderRomanized(t *testing.T) {
 		tt := testerOf(t, s, 1280, 900)
 		s.open("/lyrics")
 		for deadline := time.Now().Add(10 * time.Second); time.Now().Before(deadline); time.Sleep(time.Millisecond) {
-			s.drain()
+			drain(s)
 			tt.Frame()
 			if l, ok := s.loads[romanizedKey(testTracks[0], c.lang)].(*loaded[romanizedLines]); ok && l.done {
 				break

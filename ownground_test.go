@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -52,9 +53,11 @@ func pictureBehind(t *testing.T, s *shell, path string, prefs ui.Preferences) *u
 	}
 	s.useBackground(name)
 	s.setPref(func(st *settings.Settings) { st.Background.Blur = 0 })
-	tt := ui.NewTesterWith(func(c *ui.Context) { s.ground(c, ui.Column(c).Fill().Background(s.lk.bg)) }, 128, 72, ui.TesterOptions{Preferences: prefs})
+	tt := ui.NewTesterWith(func() {
+		s.ground(ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(s.lk.bg)))
+	}, 128, 72, ui.TesterOptions{Preferences: prefs})
 	tt.Frame()
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Advance(time.Second)
 	return tt
@@ -106,7 +109,7 @@ func TestOwnPictureIsTheGround(t *testing.T) {
 // the picture shows, and leaves them as the theme makes them otherwise.
 func TestOwnPicturePanels(t *testing.T) {
 	s := newTestShell(t)
-	fill := ui.RGB(11, 11, 11)
+	fill := style.RGB(11, 11, 11)
 	if got := s.panelFill(fill); got != fill {
 		t.Errorf("without a picture a panel is %v", got)
 	}
@@ -125,7 +128,9 @@ func TestOwnPicturePanels(t *testing.T) {
 func TestOwnPictureMiniPlayer(t *testing.T) {
 	s := newTestShell(t)
 	pictureBehind(t, s, pictureFile(t, "m.png", 0, color.RGBA{50, 90, 130, 255}), ui.Preferences{})
-	tt := ui.NewTester(func(c *ui.Context) { s.groundOf(c, ui.Column(c).Fill().Background(s.lk.bg), true) }, 128, 72)
+	tt := partTester(t, s, func() {
+		s.groundOf(ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(s.lk.bg)), true)
+	}, 128, 72)
 	tt.Frame()
 	tt.Advance(time.Second)
 	if middle(tt).B == 0 {
@@ -143,9 +148,11 @@ func TestOwnPictureMiniPlayer(t *testing.T) {
 func TestOwnPictureMissing(t *testing.T) {
 	s := newTestShell(t)
 	s.setPref(func(st *settings.Settings) { st.Background.File = "picture-0123456789ab.png" })
-	tt := ui.NewTester(func(c *ui.Context) { s.ground(c, ui.Column(c).Fill().Background(s.lk.bg)) }, 128, 72)
+	tt := partTester(t, s, func() {
+		s.ground(ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(s.lk.bg)))
+	}, 128, 72)
 	tt.Frame()
-	s.drain()
+	drain(s)
 	if s.set.Background.File != "" || s.own.gone == "" {
 		t.Errorf("the missing copy is kept: %q, %q", s.set.Background.File, s.own.gone)
 	}
@@ -162,7 +169,7 @@ func TestOwnGIFMoves(t *testing.T) {
 	// the next frame.
 	for range 50 {
 		time.Sleep(10 * time.Millisecond)
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if s.own.main.built != nil && s.own.main.built.full {
 			break
@@ -185,7 +192,7 @@ func TestOwnGIFMoves(t *testing.T) {
 	s.setPref(func(st *settings.Settings) { st.Background.Dim = 0 })
 	for range 50 {
 		time.Sleep(10 * time.Millisecond)
-		s.drain()
+		drain(s)
 		still.Frame()
 		if b := s.own.main.built; b != nil && b.full {
 			break
@@ -193,7 +200,7 @@ func TestOwnGIFMoves(t *testing.T) {
 	}
 	first := middle(still)
 	still.Advance(500 * time.Millisecond)
-	if got := middle(still); got != first || still.FramePending() {
+	if got := middle(still); got != first || still.FrameRequested() {
 		t.Errorf("under reduced motion the GIF moved from %v to %v", first, got)
 	}
 }
@@ -212,7 +219,7 @@ func TestChooseBackgroundFromSettings(t *testing.T) {
 	click(t, s, tt, "Choose picture…")
 	for range 100 {
 		time.Sleep(10 * time.Millisecond)
-		s.drain()
+		drain(s)
 		if s.set.Background.File != "" {
 			break
 		}

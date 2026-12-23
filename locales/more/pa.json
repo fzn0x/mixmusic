@@ -4758,7 +4758,7 @@
   "wavyProgressDescription": "ਸੀਕ ਬਾਰ ਦਾ ਚੱਲ ਚੁੱਕਾ ਹਿੱਸਾ ਇੱਕ ਹਲਕੀ ਲਹਿਰ ਹੈ ਜੋ ਸੰਗੀਤ ਚੱਲਣ ਸਮੇਂ ਹਿੱਲਦੀ ਹੈ ਅਤੇ ਰੁਕਣ ਉੱਤੇ ਸਪਾਟ ਹੋ ਜਾਂਦੀ ਹੈ। ਜਦੋਂ ਤੁਹਾਡਾ ਸਿਸਟਮ ਘੱਟ ਹਿਲਜੁਲ ਮੰਗਦਾ ਹੈ ਇਹ ਸਥਿਰ ਰਹਿੰਦੀ ਹੈ।",
   "wavyProgressTitle": "ਲਹਿਰਦਾਰ ਪ੍ਰਗਤੀ ਬਾਰ",
   "webViewMissing": "{feature, select, signIn {YouTube Music ਵਿੱਚ ਸਾਈਨ ਇਨ ਕਰਨ} spotifySignIn {Spotify ਵਿੱਚ ਸਾਈਨ ਇਨ ਕਰਨ} spotify {MixMusic ਵਿੱਚ Spotify ਚਲਾਉਣ} videos {ਸੰਗੀਤ ਵੀਡੀਓ ਦਿਖਾਉਣ} other {ਇਸ}} ਲਈ ਸਿਸਟਮ ਦੇ ਵੈੱਬਵਿਊ ਦੀ ਲੋੜ ਹੈ, ਜੋ ਇਸ ਕੰਪਿਊਟਰ ਵਿੱਚ ਨਹੀਂ ਹੈ",
-  "webViewMissingLinux": "{feature, select, signIn {YouTube Music ਵਿੱਚ ਸਾਈਨ ਇਨ ਕਰਨ} spotifySignIn {Spotify ਵਿੱਚ ਸਾਈਨ ਇਨ ਕਰਨ} spotify {MixMusic ਵਿੱਚ Spotify ਚਲਾਉਣ} videos {ਸੰਗੀਤ ਵੀਡੀਓ ਦਿਖਾਉਣ} other {ਇਸ}} ਲਈ WebKitGTK ਦੀ ਲੋੜ ਹੈ, ਜੋ ਇਸ ਕੰਪਿਊਟਰ ਵਿੱਚ ਨਹੀਂ ਹੈ: Debian ਅਤੇ Ubuntu ਉੱਤੇ libwebkit2gtk-4.1-0, Fedora ਉੱਤੇ webkit2gtk4.1 ਇੰਸਟਾਲ ਕਰੋ",
+  "webViewMissingLinux": "{feature, select, signIn {YouTube Music ਵਿੱਚ ਸਾਈਨ ਇਨ ਕਰਨ} spotifySignIn {Spotify ਵਿੱਚ ਸਾਈਨ ਇਨ ਕਰਨ} spotify {MixMusic ਵਿੱਚ Spotify ਚਲਾਉਣ} videos {ਸੰਗੀਤ ਵੀਡੀਓ ਦਿਖਾਉਣ} other {ਇਸ}} ਲਈ WebKitGTK ਦੀ ਲੋੜ ਹੈ, ਜੋ ਇਸ ਕੰਪਿਊਟਰ ਵਿੱਚ ਨਹੀਂ ਹੈ: Debian ਅਤੇ Ubuntu ਉੱਤੇ libwebkitgtk-6.0-4, Fedora ਉੱਤੇ webkitgtk6.0 ਇੰਸਟਾਲ ਕਰੋ",
   "webViewMissingWindows": "{feature, select, signIn {YouTube Music ਵਿੱਚ ਸਾਈਨ ਇਨ ਕਰਨ} spotifySignIn {Spotify ਵਿੱਚ ਸਾਈਨ ਇਨ ਕਰਨ} spotify {MixMusic ਵਿੱਚ Spotify ਚਲਾਉਣ} videos {ਸੰਗੀਤ ਵੀਡੀਓ ਦਿਖਾਉਣ} other {ਇਸ}} ਲਈ Microsoft ਦੇ WebView2 Runtime ਦੀ ਲੋੜ ਹੈ, ਜੋ ਇਸ ਕੰਪਿਊਟਰ ਵਿੱਚ ਨਹੀਂ ਹੈ: ਇਸਨੂੰ https://go.microsoft.com/fwlink/p/?LinkId=2124703 ਤੋਂ ਲਓ",
   "welcomeChange": "ਤੁਸੀਂ ਇਸਨੂੰ ਕਿਸੇ ਵੀ ਸਮੇਂ ਸੈਟਿੰਗਾਂ › ਖਾਤੇ ਵਿੱਚ ਬਦਲ ਸਕਦੇ ਹੋ।",
   "welcomeContinue": "ਜਾਰੀ ਰੱਖੋ",

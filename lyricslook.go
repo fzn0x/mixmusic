@@ -4,6 +4,7 @@ import (
 	"time"
 	"unicode"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -37,7 +38,7 @@ func (s *shell) lyricsSpacing() float32 { return float32(max(s.set.LyricsSpacing
 // on in a view of the direction dir: its singer's, in a duet whose singers
 // are set apart, else Settings', which a line that reads right to left in a
 // view that reads left to right mirrors.
-func (s *shell) lineSide(ly lyrics.Lyrics, line lyrics.Line, text string, dir ui.Direction) ui.Align {
+func (s *shell) lineSide(ly lyrics.Lyrics, line lyrics.Line, text string, dir ui.Direction) style.Alignment {
 	if s.set.LyricsDuets {
 		if side, ok := duetSide(ly, line.Singer); ok {
 			return side
@@ -49,19 +50,19 @@ func (s *shell) lineSide(ly lyrics.Lyrics, line lyrics.Line, text string, dir ui
 // alignedSide is the side a line of text lines up on in a view of the
 // direction dir, as Settings' Alignment a says: a line that reads right to
 // left in a view that reads left to right mirrors Start and End.
-func alignedSide(a settings.LyricAlign, text string, dir ui.Direction) ui.Align {
-	side := ui.Start
+func alignedSide(a settings.LyricAlign, text string, dir ui.Direction) style.Alignment {
+	side := style.Start
 	switch a {
 	case settings.LyricAlignCenter:
-		return ui.Center
+		return style.Center
 	case settings.LyricAlignEnd:
-		side = ui.End
+		side = style.End
 	}
 	if dir != ui.RightToLeft && readsRightToLeft(text) {
-		if side == ui.Start {
-			return ui.End
+		if side == style.Start {
+			return style.End
 		}
-		return ui.Start
+		return style.Start
 	}
 	return side
 }
@@ -85,34 +86,34 @@ func readsRightToLeft(text string) bool {
 // second's on the end side, the others' by turns, and a group's, which
 // sings with them, in the middle. It is false for lyrics of one singer, and
 // for lines of none.
-func duetSide(ly lyrics.Lyrics, id string) (ui.Align, bool) {
+func duetSide(ly lyrics.Lyrics, id string) (style.Alignment, bool) {
 	if id == "" || len(ly.Singers) < 2 {
-		return ui.Start, false
+		return style.Start, false
 	}
 	n := 0
 	for _, sg := range ly.Singers {
 		if sg.Kind == "group" || sg.Kind == "organization" {
 			if sg.ID == id {
-				return ui.Center, true
+				return style.Center, true
 			}
 			continue
 		}
 		if sg.ID == id {
 			if n%2 == 0 {
-				return ui.Start, true
+				return style.Start, true
 			}
-			return ui.End, true
+			return style.End, true
 		}
 		n++
 	}
-	return ui.Start, false
+	return style.Start, false
 }
 
 // textAlign has e, a text, line up on side, as its line does: at the side
 // it starts from, as text does, unless told otherwise.
-func textAlign(e ui.Element, side ui.Align) ui.Element {
-	if side != ui.Start {
-		e.TextAlign(side)
+func textAlign(e ui.Element, side style.Alignment) ui.Element {
+	if side != style.Start {
+		e.Style(style.TextAlign(side))
 	}
 	return e
 }
@@ -206,35 +207,55 @@ func rankAt(i, active int) lineDraw {
 }
 
 // drawLine draws line, a row of the lyrics padX in from its edges, as d
-// says, moving there over rankMotion rather than jumping: scaled about the
-// start of its words, their middle or their end, as side says, so that the
-// lines keep their places as the song moves on. A line that blurs is drawn
-// once into a layer of its own, which it holds while it waits.
-func drawLine(c *ui.Context, line ui.Element, d lineDraw, side ui.Align, padX float32) {
-	scale := line.Animate("rank-scale", d.scale, rankMotion)
-	opacity := line.Animate("rank-opacity", d.opacity, rankMotion)
-	blur := line.Animate("rank-blur", d.blur, rankMotion)
-	if scale != 1 {
-		x, dx := float32(0), padX*(1-scale)
-		switch side {
-		case ui.Center:
-			x, dx = 0.5, 0
-		case ui.End:
-			x, dx = 1, -dx
-		}
-		if c.Direction() == ui.RightToLeft {
-			x, dx = 1-x, -dx
-		}
-		line.TransformOrigin(x, 0.5).Scale(scale, scale).Translate(dx, 0)
+// says: scaled about the start of its words, their middle or their end, as
+// side says, so that the lines keep their places as the song moves on. A
+// line made again with a look of its own moves to it over rankMotion, from
+// the look of the line it takes the place of, given as from: nil for none,
+// when it shows as it is at once. A line that blurs is drawn once into a
+// layer of its own, which it holds while it waits.
+func drawLine(line ui.Element, d lineDraw, side style.Alignment, padX float32) {
+	drawLineFrom(line, d, nil, side, padX)
+}
+
+// rankMove is how a line of the lyrics moves to the look its distance from
+// the line sung gives it (drawLineFrom).
+var rankMove = &ui.Transition{Opacity: true, Pose: true, Animation: ui.Animation{Duration: rankMotion}}
+
+// drawLineFrom is drawLine for a line coming from the look from.
+func drawLineFrom(line ui.Element, d lineDraw, from *lineDraw, side style.Alignment, padX float32) {
+	// The origin of the scale, as a fraction of the line's width, and the
+	// way the words move back toward their side as the line shrinks.
+	x, way := float32(0), float32(1)
+	switch side {
+	case style.Center:
+		x, way = 0.5, 0
+	case style.End:
+		x, way = 1, -1
 	}
-	if opacity != 1 {
-		line.Opacity(opacity)
+	if lineWay() == ui.RightToLeft {
+		x, way = 1-x, -way
 	}
-	if blur > 0.05 {
-		line.Blur(blur)
-		if d.blur == blur {
-			line.Cache()
-		}
+	moving := from != nil && *from != d
+	var attrs []style.Attr
+	if d.scale != 1 || moving && from.scale != 1 {
+		attrs = append(attrs, style.Origin(x, 0.5))
+	}
+	if d.scale != 1 {
+		attrs = append(attrs, style.Scale(d.scale), style.X(way*padX*(1-d.scale)))
+	}
+	if d.opacity != 1 {
+		attrs = append(attrs, style.Opacity(d.opacity))
+	}
+	if d.blur > 0.05 {
+		attrs = append(attrs, style.Blur(d.blur))
+	}
+	if moving {
+		attrs = append(attrs, ui.Animate(rankMove), style.Enter(style.Scale(from.scale), style.X(way*padX*(1-from.scale)),
+			style.Opacity(from.opacity), style.Blur(from.blur)))
+	}
+	line.Style(attrs...)
+	if d.blur > 0.05 {
+		line.Cache()
 	}
 }
 
@@ -251,60 +272,60 @@ func glides(was, to int, reading bool) bool {
 	return to >= 0 && was >= 0 && d != 0 && d >= -4 && d <= 4 && !reading
 }
 
-// glideTo has the lyrics' list, whose scrolling st keeps, glide to show
-// line, the row of the line they go to, in its middle, where the frame
-// before laid them out: the list alone, never the page it's on, which a
-// ScrollIntoView would move too. It tells whether it glides: a row the
-// frame before didn't lay out is jumped to.
-func glideTo(st *ui.ScrollState, list, line ui.Element) bool {
-	r, l := line.LayoutBounds(), list.LayoutBounds()
-	if r.H <= 0 || l.H <= 0 {
-		return false
-	}
-	y := st.Y + (r.Y + r.H/2) - (l.Y + l.H/2)
-	st.ScrollTo(st.X, min(max(y, 0), st.MaxY), lyricsGlide)
-	return true
-}
-
 // lyricsTextOptions say how lyricsTextWith sets a line of lyrics: the
 // size of its text, its ink, how far the lyrics' time moved from the
 // song's (lyricsShift), the room around it, and the side its rows line up
 // on.
 type lyricsTextOptions struct {
 	size       float32
-	ink        ui.Color
+	ink        style.Color
 	shift      time.Duration
 	padX, padY float32
-	side       ui.Align
+	side       style.Alignment
 }
 
 // lyricsLitInk returns the active lyrics accent ink guaranteed to read at
 // 4.5:1 against both the ground and surface, so sung words never drop below
 // inactive ones on light themes, panels, or dynamic artwork accents (#1245).
-func (k *look) lyricsLitInk() ui.Color {
+func (k *look) lyricsLitInk() style.Color {
 	bg := nrgba(k.bg)
-	c := readableAt(nrgba(k.accent), bg, 4.5)
+	c := readableAt(nrgba(k.accentRaw), bg, 4.5)
 	return col(readableAt(c, over(nrgba(k.surface), bg), 4.5))
+}
+
+// sungNow is the line of synced lyrics sung now, as a view of one line
+// follows it: its index at, and its ink, which follows the accent.
+type sungNow struct {
+	at  int
+	ink style.Color
+}
+
+// sungNow follows the line sung now, which at finds in the lyrics.
+func (s *shell) sungNow(at func() int) *ui.Memo[sungNow] {
+	return ui.NewMemo(func() sungNow {
+		s.pos.Get()
+		return sungNow{at(), s.look.Get().lyricsLitInk()}
+	})
 }
 
 // lyricsDimInk returns the subordinate ink for unsung words and upcoming
 // synced lines, keeping them softer than lyricsLitInk (#1245).
-func (k *look) lyricsDimInk() ui.Color { return k.text.Alpha(0.38) }
+func (k *look) lyricsDimInk() style.Color { return k.text.Alpha(0.38) }
 
 // lyricsPastInk returns the subordinate ink for past and resting synced
 // lines, balanced with lyricsDimInk under restOpacity on phones and tablets (#1245).
-func (k *look) lyricsPastInk() ui.Color { return k.text.Alpha(0.32) }
+func (k *look) lyricsPastInk() style.Color { return k.text.Alpha(0.32) }
 
 // lyricsTextWith is lyricsText for the options o: the words given, of the
 // line sung now, light up as they are sung, from the side its rows line
 // up on.
-func (s *shell) lyricsTextWith(c *ui.Context, text string, words []lyrics.Word, o lyricsTextOptions) ui.Element {
+func (s *shell) lyricsTextWith(text string, words []lyrics.Word, o lyricsTextOptions) ui.Element {
 	k := &s.lk
 	s.seeLetters(text)
-	e := textAlign(ui.Text(c, text).FontSize(o.size).FontWeight(k.leadWeight()).TextColor(o.ink).Padding(o.padY, o.padX), o.side)
+	e := textAlign(ui.Text(text).Style(style.FontSize(o.size), style.FontWeight(style.Weight(k.leadWeight())), style.TextColor(o.ink), style.Padding(o.padY, o.padX)), o.side)
 	if len(words) == 0 {
 		return e
 	}
 	font := ui.Font{Family: k.body, Size: o.size, Weight: k.leadWeight()}
-	return s.sungTextWith(c, e, text, font, o.ink, k.lyricsDimInk(), words, o.padX, o.padY, sungOptions{shift: o.shift, look: sungLook{align: o.side}})
+	return s.sungTextWith(e, text, font, o.ink, k.lyricsDimInk(), words, o.padX, o.padY, sungOptions{shift: o.shift, look: sungLook{align: o.side}})
 }

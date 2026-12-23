@@ -80,7 +80,7 @@ func TestRemoteQueueRows(t *testing.T) {
 	if err := lt.ChooseMenuItem("Remove from the queue"); err != nil {
 		t.Fatal(err)
 	}
-	lap.drain()
+	drain(lap)
 	desk.settle(t, order("Midnight City", "Teardrop", "Strobe", "Archangel", "Glósóli"))
 	untilBoth(t, desk, dt, lap, lt, "Windowlicker gone there", func() bool { return !lt.HasText("Windowlicker") })
 
@@ -90,13 +90,13 @@ func TestRemoteQueueRows(t *testing.T) {
 	if !ok || !ok2 {
 		t.Fatalf("the rows: %q", lt.Texts())
 	}
-	lt.Press(from.X+from.W/2, from.Y+from.H/2)
+	lt.Press(pt(from.X+from.W/2, from.Y+from.H/2), 0)
 	for i := 1; i <= 8; i++ {
-		lt.Move(from.X+from.W/2, from.Y+from.H/2+(to.Y-from.Y)*float32(i)/8)
+		lt.MoveTo(pt(from.X+from.W/2, from.Y+from.H/2+(to.Y-from.Y)*float32(i)/8))
 		lt.Frame()
 	}
-	lt.Release(to.X+to.W/2, to.Y+to.H/2)
-	lap.drain()
+	lt.Release(pt(to.X+to.W/2, to.Y+to.H/2))
+	drain(lap)
 	lt.Frame()
 	desk.settle(t, order("Midnight City", "Teardrop", "Strobe", "Glósóli", "Archangel"))
 
@@ -168,12 +168,9 @@ func TestRemoteQueueRowMenuOnPhone(t *testing.T) {
 		return ok
 	})
 	click(t, lap, lt, more)
-	if got := lt.Menu(); !slices.Contains(got, "Remove from the queue") {
+	if got := drawnMenu(lt); !slices.Contains(got, "Remove from the queue") {
 		t.Fatalf("the more button opened %q", got)
 	}
-	if err := lt.ChooseMenuItem("Remove from the queue"); err != nil {
-		t.Fatal(err)
-	}
-	lap.drain()
+	chooseDrawn(t, lap, lt, "Remove from the queue")
 	desk.settle(t, func(st player.State) bool { return !slices.Contains(queueOf(st), "Windowlicker") })
 }

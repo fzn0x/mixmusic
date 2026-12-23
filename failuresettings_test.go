@@ -18,7 +18,7 @@ func TestFailureToastOffersSettings(t *testing.T) {
 	show(s, tt, "/")
 	needs := player.Notice{Message: "Couldn't play Midnight City: YouTube plays this track only to signed-in viewers",
 		Error: true, Failure: 1, Settings: true}
-	s.notes = append(s.notes, needs)
+	s.tell(needs)
 	tt.Frame()
 	if !tt.HasText(needs.Message) || tt.HasText("details") {
 		t.Errorf("the toast shows %q", tt.Texts())
@@ -28,7 +28,7 @@ func TestFailureToastOffersSettings(t *testing.T) {
 		t.Fatalf("the toast %+v", toast)
 	}
 	toast.OnAction()
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got := s.router.Path(); got != "/settings/playback" {
 		t.Errorf("settings opened %q", got)
@@ -59,15 +59,15 @@ func TestFailureToastSaysWhereToReport(t *testing.T) {
 			t.Errorf("the toast that offers %q says %q", toast.Action, toast.Description)
 		}
 	}
-	s.notes = append(s.notes, n)
-	tt.Frame()
-	for _, width := range []int{1280, 360} {
-		tt.SetSize(width, 820)
-		tt.Frame()
+	s.tell(n)
+	drain(s)
+	for _, width := range []float32{1280, 360} {
+		tt.Resize(width, 820)
+		settle(tt)
 		for _, text := range []string{n.Message, want, "details"} {
 			r, ok := tt.Find(text)
-			if !ok || r.X < 0 || r.X+r.W > float32(width) || r.Y < 0 || r.Y+r.H > 820 {
-				t.Errorf("%d wide, the toast shows %q at %v, %t: %q", width, text, r, ok, tt.Texts())
+			if !ok || r.X < 0 || r.X+r.W > width || r.Y < 0 || r.Y+r.H > 820 {
+				t.Errorf("%v wide, the toast shows %q at %v, %t: %q", width, text, r, ok, tt.Texts())
 			}
 		}
 	}

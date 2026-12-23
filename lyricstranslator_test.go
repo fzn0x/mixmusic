@@ -126,6 +126,9 @@ func TestLyricsTranslatorRow(t *testing.T) {
 		t.Errorf("a row that chooses a translator, with none to choose: %q", tt.Texts())
 	}
 	addPseudo(t, s, &pseudoTranslator{})
+	// Nothing tells the window of a translator added: the page is made
+	// again, as when it opens.
+	s.touch()
 	show(s, tt, "/settings/playback")
 	if !slices.Contains(tt.Texts(), "Translate with") {
 		t.Fatalf("no row that chooses a translator: %q", tt.Texts())

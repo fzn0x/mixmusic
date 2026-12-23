@@ -22,7 +22,7 @@ func TestRoomSettingsForFriendsOutside(t *testing.T) {
 	click(t, s, tt, "The port rooms listen on")
 	tt.Type("41234")
 	tt.Key(0, ui.KeyEnter)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	until(t, s, tt, "the port kept", func() bool { return s.svc.Preferences.Get().RoomPort == 41234 })
 	if got := strconv.Itoa(s.svc.Preferences.Get().RoomPort); got != "41234" {

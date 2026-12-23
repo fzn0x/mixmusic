@@ -80,7 +80,7 @@ func TestSongMenuOfAPartialList(t *testing.T) {
 	if menu := menuOf(t, tt, glosoli.Title); !slices.Contains(menu, "Add to library") {
 		t.Errorf("of a whole list, the menu holds %q", menu)
 	}
-	s.drain()
+	drain(s)
 	if got := asked(); len(got) != 1 {
 		t.Errorf("of a whole list, asked of %v", got)
 	}

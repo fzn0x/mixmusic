@@ -15,21 +15,23 @@ import (
 func (s *shell) copySongItems(m *ui.Menu, t media.Track) {
 	artists := names(t.Artists)
 	m.Submenu(locales.CopySongMenu(), func(m *ui.Menu) {
-		if t.URL != "" && m.Item(locales.CopySongLink()).Chosen() {
-			copyText(t.URL)
-			s.notes = append(s.notes, notice(locales.CopySongLinkCopied()))
+		copies := func(label, text, copied string) {
+			m.Item(label).OnClick(func() {
+				copyText(text)
+				s.tell(notice(copied))
+			})
 		}
-		if t.Title != "" && m.Item(locales.CopySongTitle()).Chosen() {
-			copyText(t.Title)
-			s.notes = append(s.notes, notice(locales.CopySongTitleCopied()))
+		if t.URL != "" {
+			copies(locales.CopySongLink(), t.URL, locales.CopySongLinkCopied())
 		}
-		if artists != "" && m.Item(locales.CopySongArtist()).Chosen() {
-			copyText(artists)
-			s.notes = append(s.notes, notice(locales.CopySongArtistCopied()))
+		if t.Title != "" {
+			copies(locales.CopySongTitle(), t.Title, locales.CopySongTitleCopied())
 		}
-		if t.Title != "" && artists != "" && m.Item(locales.CopySongArtistTitle()).Chosen() {
-			copyText(artists + " - " + t.Title)
-			s.notes = append(s.notes, notice(locales.CopySongArtistTitleCopied()))
+		if artists != "" {
+			copies(locales.CopySongArtist(), artists, locales.CopySongArtistCopied())
+		}
+		if t.Title != "" && artists != "" {
+			copies(locales.CopySongArtistTitle(), artists+" - "+t.Title, locales.CopySongArtistTitleCopied())
 		}
 	})
 }

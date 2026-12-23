@@ -58,7 +58,7 @@ func TestCopySong(t *testing.T) {
 	// The queue's menu has the same.
 	s.p.PlayTracks(testTracks, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing })
-	s.panel = "queue"
+	s.panel.Set("queue")
 	tt = tester(t, s)
 	copyOf(testTracks[3], `Copy "Artist - Title"`, "Aphex Twin - Windowlicker", "Copied the artist and title")
 }

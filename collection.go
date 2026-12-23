@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -59,82 +60,84 @@ func texts(ts ...string) []fact {
 
 // collectionHead pairs the artwork with the facts and the actions, and
 // tells the top bar of them (headed).
-func (s *shell) collectionHead(c *ui.Context, h headProps) {
+func (s *shell) collectionHead(h headProps) {
 	k := &s.lk
 	size := float32(math.Round(float64(k.cover * 208 / 172)))
-	if s.paneWidth(c) < 720 {
+	if s.paneWidth() < 720 {
 		size = float32(math.Round(float64(k.cover * 128 / 172)))
 	}
-	head := ui.Row(c).Gap(24).AlignItems(ui.End).Margin(0, 0, 32)
+	head := ui.Row().Style(style.Gap(24), style.Align(style.End)).Style(style.Margin(0, 0, 32))
 	if h.title != "" {
 		s.headed(head, barHead{title: h.title, art: h.art, round: h.round, play: h.play, shuffle: h.shuffle,
 			download: h.download, menu: h.menu})
 	}
 	head.Children(func() {
 		if h.moving {
-			s.movingCoverLarge(c, "head-cover", h.art, size, true, locales.CollectionMovingCover(h.title))
+			s.movingCoverLarge("head-cover", h.art, size, always, locales.CollectionMovingCover(h.title))
 		} else {
-			s.coverLarge(c, "head-cover", h.art, size, h.round)
+			s.coverLarge("head-cover", h.art, size, h.round)
 		}
-		ui.Column(c).Grow(1).MinWidth(0).Gap(12).Children(func() {
-			ui.Row(c).Gap(6).Wrap().Children(func() {
-				s.sourceMark(c, h.source, false)
-				ui.RichText(c).FontSize(k.smallSize()).TextColor(k.muted).Children(func() {
-					ui.Text(c, sourceName(h.source))
+		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(12)).Children(func() {
+			ui.Row().Style(style.Gap(6), style.Wrap(true)).Children(func() {
+				s.sourceMark(h.source, false)
+				ui.RichText(func() {
+					ui.Text(sourceName(h.source))
 					for _, f := range h.facts {
 						switch {
 						case len(f.artists) > 0:
-							ui.Text(c, " · ")
+							ui.Text(" · ")
 							for j, a := range f.artists {
 								if j > 0 {
-									ui.Text(c, ", ")
+									ui.Text(", ")
 								}
 								if a.ID == "" {
-									ui.Text(c, a.Name)
+									ui.Text(a.Name)
 								} else {
-									s.linkOf(c, a.Name, artistPath(a.ID))
+									s.linkOf(a.Name, artistPath(a.ID))
 								}
 							}
 						case f.text != "":
-							ui.Text(c, " · "+f.text)
+							ui.Text(" · " + f.text)
 						}
 					}
-				})
+				}).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			})
 			if h.description != "" {
 				d := h.description
 				if len([]rune(d)) > 320 {
 					d = string([]rune(d)[:320]) + "…"
 				}
-				ui.Text(c, d).FontSize(k.smallSize()).TextColor(k.muted).MaxLines(3).MaxWidth(640)
+				ui.Text(d).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxLines(3), style.MaxWidth(640))
 			}
-			ui.Row(c).Gap(8).Wrap().Children(func() {
+			ui.Row().Style(style.Gap(8), style.Wrap(true)).Children(func() {
 				if h.play != nil {
 					label := h.playLabel
 					if label == "" {
 						label = locales.LibraryPlay()
 					}
-					if s.button(c, "head-play", label, true).Clicked() {
+					s.button("head-play", label, true).OnClick(func() {
 						h.play()
-					}
+					})
 				}
-				if h.shuffle != nil && s.button(c, "head-shuffle", locales.LibraryShuffle(), false).Clicked() {
-					h.shuffle()
+				if h.shuffle != nil {
+					s.button("head-shuffle", locales.LibraryShuffle(), false).OnClick(func() {
+						h.shuffle()
+					})
 				}
 				if h.keep != nil {
 					label := h.keepLabel
 					if *h.keep {
 						label = h.keptLabel
 					}
-					if s.button(c, "head-keep", label, *h.keep).Disabled(h.keeping).Clicked() {
+					s.button("head-keep", label, *h.keep).Disabled(h.keeping).OnClick(func() {
 						h.onKeep(!*h.keep)
-					}
+					})
 				}
-				if h.download != nil && s.anyDownloadable(h.download.tracks) {
-					s.downloadButton(c, h.download)
+				if h.download != nil {
+					s.downloadButton(h.download)
 				}
 				if h.menu != nil {
-					s.roundButton(c, "head-more", "more", locales.CollectionMore(), false, false).Menu(h.menu)
+					s.roundButton("head-more", "more", locales.CollectionMore(), false, false).Menu(h.menu)
 				}
 			})
 		})
@@ -161,19 +164,26 @@ func lengthsKnown(tracks []media.Track) bool {
 // doesn't dislike.
 func (s *shell) shuffled(tracks []media.Track) { s.p.PlayAll(tracks, true) }
 
-// pageLoading and pageProblem stand for a page whose data hasn't come.
-func (s *shell) pageLoading(c *ui.Context, title string) {
-	s.pageScroll(c, func() {
-		s.pageHeader(c, title, nil, nil)
-		s.loading(c)
-	})
+// pageLoading and pageProblem stand for a page whose data hasn't come, as
+// a page of its own; pageLoadingBody and pageProblemBody do so inside the
+// body of a page that follows the data (an island), which the page showing
+// the data builds too.
+func (s *shell) pageLoading(title string) {
+	s.pageScroll(func() { s.pageLoadingBody(title) })
 }
 
-func (s *shell) pageProblem(c *ui.Context, title string, err error, key string) {
-	s.pageScroll(c, func() {
-		s.pageHeader(c, title, nil, nil)
-		s.problem(c, err, func() { s.forget(key) })
-	})
+func (s *shell) pageProblem(title string, err error, key string) {
+	s.pageScroll(func() { s.pageProblemBody(title, err, key) })
+}
+
+func (s *shell) pageLoadingBody(title string) {
+	s.pageHeader(title, nil, nil)
+	s.loading()
+}
+
+func (s *shell) pageProblemBody(title string, err error, key string) {
+	s.pageHeader(title, nil, nil)
+	s.problem(err, func() { s.forget(key) })
 }
 
 // signedIn reports whether the user is signed in to a service.
@@ -197,7 +207,7 @@ func (s *shell) edit(key string, do func(ctx context.Context) error) {
 		err := do(ctx)
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			}
 			s.forget(key)
 		})
@@ -210,47 +220,57 @@ func (s *shell) edit(key string, do func(ctx context.Context) error) {
 func (s *shell) keep(key, list, what, label string, kept *bool, on bool, do func(ctx context.Context) error) {
 	*kept = on
 	s.keeping[key] = true
+	s.touch()
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
 		err := do(ctx)
 		s.update(func() {
 			delete(s.keeping, key)
+			s.touch()
 			if err != nil {
 				*kept = !on
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
 			s.forget(list)
 			if on {
-				s.notes = append(s.notes, notice(locales.LibrarySavedNotice(what)))
+				s.tell(notice(locales.LibrarySavedNotice(what)))
 			} else {
-				s.notes = append(s.notes, notice(locales.LibraryUnsavedNotice(what)))
+				s.tell(notice(locales.LibraryUnsavedNotice(what)))
 			}
 		})
 	}()
 }
 
-func (s *shell) albumPage(c *ui.Context, page string) {
+func (s *shell) albumPage(page string) {
+	s.pageScroll(func() {
+		s.island(func() { s.albumBody(page) })
+	})
+}
+
+// albumBody is what the page of the album page shows, made again as it
+// loads.
+func (s *shell) albumBody(page string) {
 	// An album with versions shows the one chosen (versions.go).
 	id, waiting := s.versionShown(page)
 	if waiting {
-		s.pageLoading(c, locales.CollectionKindAlbum())
+		s.pageLoadingBody(locales.CollectionKindAlbum())
 		return
 	}
 	key := "album:" + id
 	res := fetch(s, key, func(ctx context.Context) (media.Album, error) { return s.svc.Catalog.Album(ctx, id) })
 	switch {
 	case !res.done:
-		s.pageLoading(c, locales.CollectionKindAlbum())
+		s.pageLoadingBody(locales.CollectionKindAlbum())
 		return
 	case res.err != nil:
-		s.pageProblem(c, locales.CollectionKindAlbum(), res.err, key)
+		s.pageProblemBody(locales.CollectionKindAlbum(), res.err, key)
 		return
 	}
 	a := res.value
-	s.pageScroll(c, func() {
-		s.pageHeader(c, a.Title, nil, nil)
+	{
+		s.pageHeader(a.Title, nil, nil)
 		kind := string(a.Kind)
 		if kind == "" {
 			kind = locales.CollectionKindAlbum()
@@ -287,24 +307,32 @@ func (s *shell) albumPage(c *ui.Context, page string) {
 				})
 			}
 		}
-		s.collectionHead(c, h)
-		s.versionSwitch(c, page, id)
-		s.trackList(c, "album", a.Tracks, trackListOptions{})
+		s.collectionHead(h)
+		s.versionSwitch(page, id)
+		s.trackList("album", a.Tracks, trackListOptions{})
+	}
+}
+
+func (s *shell) playlistPage(id string) {
+	s.pageScroll(func() {
+		s.island(func() { s.playlistBody(id) })
 	})
 }
 
-func (s *shell) playlistPage(c *ui.Context, id string) {
+// playlistBody is what the page of the playlist id shows, made again as it
+// loads and as the tracks come.
+func (s *shell) playlistBody(id string) {
 	key := "playlist:" + id
 	res := fetch(s, key, s.bringingBack(key, id, func(ctx context.Context) (media.Playlist, error) { return s.svc.Catalog.PlaylistStart(ctx, id) }))
 	switch {
 	case !res.done:
-		s.pageLoading(c, locales.CollectionKindPlaylist())
+		s.pageLoadingBody(locales.CollectionKindPlaylist())
 		return
 	case hiddenTracks(res.err, res.value):
-		s.hiddenTracksPage(c, key, res)
+		s.hiddenTracksBody(key, res)
 		return
 	case res.err != nil:
-		s.pageProblem(c, locales.CollectionKindPlaylist(), res.err, key)
+		s.pageProblemBody(locales.CollectionKindPlaylist(), res.err, key)
 		return
 	}
 	p := res.value
@@ -320,8 +348,8 @@ func (s *shell) playlistPage(c *ui.Context, id string) {
 		whole.Tracks = nil
 	}
 	local := p.Source == media.SourceLocal
-	s.pageScroll(c, func() {
-		s.pageHeader(c, p.Title, nil, nil)
+	{
+		s.pageHeader(p.Title, nil, nil)
 		owner := p.Owner
 		if local {
 			owner = locales.CollectionYourMix()
@@ -354,13 +382,13 @@ func (s *shell) playlistPage(c *ui.Context, id string) {
 			menu = func(m *ui.Menu) {
 				base(m)
 				m.Separator()
-				if m.Item(locales.LibraryRenameItem()).Chosen() {
-					s.renaming, s.renameTo, s.renameID = true, p.Title, p.ID
-				}
+				m.Item(locales.LibraryRenameItem()).OnClick(func() {
+					s.renameOf().Set(mixSubject{p.ID, p.Title})
+				})
 				s.changeCoverItem(m, p)
-				if m.Item(locales.LibraryDeleteItem()).Chosen() {
-					s.deleting, s.deleteID, s.deleteTitle = true, p.ID, p.Title
-				}
+				m.Item(locales.LibraryDeleteItem()).OnClick(func() {
+					s.deleteMixOf().Set(mixSubject{p.ID, p.Title})
+				})
 			}
 		}
 		// The download goes before the delete, which ends the menu.
@@ -389,14 +417,14 @@ func (s *shell) playlistPage(c *ui.Context, id string) {
 				})
 			}
 		}
-		s.collectionHead(c, h)
+		s.collectionHead(h)
 		noun := locales.CollectionKindPlaylist()
 		if local {
 			noun = locales.CollectionKindMix()
 		}
-		s.readLine(c, r, noun)
-		s.gapLine(c, r, tracks, noun)
-		view := s.trackTools(c, key, noun, tracks)
+		s.readLine(r, noun)
+		s.gapLine(r, tracks, noun)
+		view := s.trackTools(key, noun, tracks)
 		empty := locales.CollectionPlaylistEmpty()
 		switch {
 		case s.searching(key) != "" && local:
@@ -411,14 +439,14 @@ func (s *shell) playlistPage(c *ui.Context, id string) {
 		case local:
 			o.menu = func(m *ui.Menu, i int, t media.Track) {
 				m.Separator()
-				if m.Item(locales.CollectionRemoveFromMix()).Chosen() {
+				m.Item(locales.CollectionRemoveFromMix()).OnClick(func() {
 					// The list shown may be sorted or searched: the mix's own
 					// place of the track is what goes.
 					if err := s.svc.Collection.RemoveFromPlaylist(p.ID, view.indices[i]); err != nil {
-						s.notes = append(s.notes, noticeOf(err))
+						s.tell(noticeOf(err))
 					}
 					s.forget(key)
-				}
+				})
 			}
 		case p.Source == media.SourceYouTube && p.Editable && s.signedIn(media.SourceYouTube):
 			o.menu = func(m *ui.Menu, i int, t media.Track) {
@@ -427,56 +455,52 @@ func (s *shell) playlistPage(c *ui.Context, id string) {
 					return
 				}
 				m.Separator()
-				if m.Item(locales.CollectionRemoveFromPlaylist()).Chosen() {
+				m.Item(locales.CollectionRemoveFromPlaylist()).OnClick(func() {
 					s.edit(key, func(ctx context.Context) error {
 						if err := s.svc.Collection.RemoveFromYouTubePlaylist(ctx, p.ID, t); err != nil {
 							return err
 						}
-						s.update(func() { s.notes = append(s.notes, notice(locales.CollectionRemovedFrom(t.Title, p.Title))) })
+						s.update(func() { s.tell(notice(locales.CollectionRemovedFrom(t.Title, p.Title))) })
 						return nil
 					})
-				}
+				})
 			}
 		}
 		o.move = s.playlistMove(key, r, p)
 		// A playlist whose first page was empty may have more: the line
 		// above says they load.
 		if len(tracks) > 0 || !r.reading {
-			s.trackList(c, "playlist", view.tracks, o)
+			s.trackList("playlist", view.tracks, o)
 		}
-		s.playlistSuggestions(c, key, p)
-	})
-	s.mixDialogs(c, key)
+		s.playlistSuggestions(key, p)
+	}
 }
 
-// mixDialogs rename and delete mixes.
-func (s *shell) mixDialogs(c *ui.Context, key string) {
-	var in ui.Element
-	s.dialog(c, &s.renaming, dialogOptions{key: "rename", title: locales.CollectionRenameMix()}, func() {
-		in = keyboard(ui.TextInput(c.Key("rename"), &s.renameTo), fieldName).AutoFocus().Label(locales.RailName()).Width(360)
-	}, func() {
-		if s.dialogButton(c, "rename-cancel", locales.LibraryCancel(), false).Clicked() {
-			s.renaming = false
-		}
-		if s.dialogButton(c, "rename-ok", locales.LibraryRename(), true).Clicked() || in.Submitted() {
-			if t := strings.TrimSpace(s.renameTo); t != "" {
-				if err := s.svc.Collection.UpdatePlaylist(s.renameID, t, ""); err != nil {
-					s.notes = append(s.notes, noticeOf(err))
+// mixDialogs rename and delete mixes: the window makes them (detailsDialog),
+// whichever page asked for one.
+func (s *shell) mixDialogs() {
+	dialogOf(s.renameOf(), func(m mixSubject, open *ui.Signal[bool]) {
+		name := ui.NewSignal(m.title)
+		rename := func() {
+			if t := strings.TrimSpace(name.Peek()); t != "" {
+				if err := s.svc.Collection.UpdatePlaylist(m.id, t, ""); err != nil {
+					s.tell(noticeOf(err))
 				}
-				s.forget(key)
+				s.forget("playlist:" + m.id)
+				s.touch()
 			}
-			s.renaming = false
+			s.closeDialog(open)
 		}
+		s.dialog(open, dialogOptions{key: "rename", title: locales.CollectionRenameMix()}, func() {
+			keyboard(ui.TextInput(name).OnSubmit(rename), fieldName).Key("rename").AutoFocus().Label(locales.RailName()).Style(style.Width(360))
+		}, func() {
+			s.dialogButton("rename-cancel", locales.LibraryCancel(), false).OnClick(func() {
+				s.closeDialog(open)
+			})
+			s.dialogButton("rename-ok", locales.LibraryRename(), true).OnClick(rename)
+		})
 	})
-	if chosen, also := s.confirmMixDelete(c); chosen {
-		if err := s.svc.Collection.DeletePlaylist(s.deleteID); err != nil {
-			s.notes = append(s.notes, noticeOf(err))
-		} else {
-			s.notes = append(s.notes, player.Notice{Message: locales.LibraryDeleted(s.deleteTitle)})
-			also()
-			s.navigate("/library/mixes")
-		}
-	}
+	s.mixDeleteDialog()
 }
 
 // deleteOnYouTube and unsaveOnYouTube delete a playlist of the user's on
@@ -499,9 +523,9 @@ func (s *shell) deleteYouTubeItem(m *ui.Menu, p media.Playlist) {
 		return
 	}
 	m.Separator()
-	if m.Item(locales.CollectionDeleteYouTube()).Disabled(s.keeping["delete:"+p.ID]).Chosen() {
+	m.Item(locales.CollectionDeleteYouTube()).Disabled(s.keeping["delete:"+p.ID]).OnClick(func() {
 		s.deleteYouTubePlaylist(p)
-	}
+	})
 }
 
 // youtubeLibraryItems end the menu of a playlist's tile in the library of
@@ -513,9 +537,9 @@ func (s *shell) youtubeLibraryItems(m *ui.Menu, p media.Playlist) {
 		s.deleteYouTubeItem(m, p)
 	case p.Saved && p.Source == media.SourceYouTube && s.signedIn(media.SourceYouTube):
 		m.Separator()
-		if m.Item(locales.LibraryRemoveFromLibrary()).Disabled(s.keeping["remove:"+p.ID]).Chosen() {
+		m.Item(locales.LibraryRemoveFromLibrary()).Disabled(s.keeping["remove:"+p.ID]).OnClick(func() {
 			s.removeYouTubePlaylist(p)
-		}
+		})
 	}
 }
 
@@ -536,13 +560,13 @@ func (s *shell) deleteYouTubePlaylist(p media.Playlist) {
 			s.update(func() {
 				delete(s.keeping, key)
 				if err != nil {
-					s.notes = append(s.notes, player.Notice{Message: locales.CollectionDeleteFailed(p.Title, errorText(err)), Error: true})
+					s.tell(player.Notice{Message: locales.CollectionDeleteFailed(p.Title, errorText(err)), Error: true})
 					s.refetch("youtube:playlists")
 					return
 				}
 				s.dropPlaylist("youtube:playlists", p.ID)
 				s.forget("playlist:" + p.ID)
-				s.notes = append(s.notes, notice(locales.CollectionDeletedYouTube(p.Title)))
+				s.tell(notice(locales.CollectionDeletedYouTube(p.Title)))
 				if s.router.Path() == playlistPath(p.ID) {
 					s.router.Replace("/library/youtube")
 				}
@@ -563,12 +587,12 @@ func (s *shell) removeYouTubePlaylist(p media.Playlist) {
 		s.update(func() {
 			delete(s.keeping, key)
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
 			s.dropPlaylist("youtube:playlists", p.ID)
 			s.forget("playlist:" + p.ID)
-			s.notes = append(s.notes, notice(locales.LibraryUnsavedNotice(p.Title)))
+			s.tell(notice(locales.LibraryUnsavedNotice(p.Title)))
 		})
 	}()
 }
@@ -585,6 +609,7 @@ func (s *shell) dropPlaylist(key, id string) {
 		s.refetch(key)
 	default:
 		l.value = slices.DeleteFunc(slices.Clone(l.value), func(p media.Playlist) bool { return p.ID == id })
+		l.changed()
 	}
 }
 
@@ -601,6 +626,7 @@ func (s *shell) keepPlaylist(key string, p media.Playlist) {
 		s.refetch(key)
 	default:
 		l.value = slices.Insert(slices.Clone(l.value), 0, p)
+		l.changed()
 	}
 }
 
@@ -614,34 +640,37 @@ func (s *shell) keepPlaylist(key string, p media.Playlist) {
 func (s *shell) collectionMenu(title string, tracks []media.Track, rawURL string, source media.Source, id string) func(m *ui.Menu) {
 	return func(m *ui.Menu) {
 		if len(tracks) > 0 {
-			if m.Item(locales.QueuesPlayInNew()).Chosen() {
+			m.Item(locales.QueuesPlayInNew()).OnClick(func() {
 				s.p.PlayAllInNewQueue(title, tracks, false)
-			}
-			if m.Item(locales.LibraryPlayNext()).Chosen() {
+			})
+			m.Item(locales.LibraryPlayNext()).OnClick(func() {
 				s.p.PlayNext(tracks)
-				s.notes = append(s.notes, player.Notice{Message: locales.LibraryPlaysNext(title)})
-			}
-			if m.Item(locales.LibraryAddToQueue()).Chosen() {
+				s.tell(player.Notice{Message: locales.LibraryPlaysNext(title)})
+			})
+			m.Item(locales.LibraryAddToQueue()).OnClick(func() {
 				s.addToQueue(tracks, locales.LibraryAddedToQueue(title), locales.QueueButtonPlaying(title))
+			})
+			if !media.Owned(source) {
+				m.Item(locales.LibraryStartRadio()).OnClick(func() { s.startRadio(tracks[0]) })
 			}
-			if !media.Owned(source) && m.Item(locales.LibraryStartRadio()).Chosen() {
-				s.startRadio(tracks[0])
-			}
-			if m.Item(locales.CollectionSaveAsMix()).Chosen() {
+			m.Item(locales.CollectionSaveAsMix()).OnClick(func() {
 				s.promptName(locales.RailNewMix(), locales.RailName(), title, locales.RailCreate(), func(name string) {
 					p, err := s.svc.Collection.CreatePlaylist(name, "", tracks)
 					if err != nil {
-						s.notes = append(s.notes, noticeOf(err))
+						s.tell(noticeOf(err))
 						return
 					}
-					s.notes = append(s.notes, notice(locales.LibraryCreated(p.Title)))
+					s.touch()
+					s.tell(notice(locales.LibraryCreated(p.Title)))
 				})
-			}
-			if s.accounts().YouTube.SignedIn && !media.Owned(source) && m.Item(locales.CollectionSaveAsYouTube()).Chosen() {
-				s.promptName(locales.LibraryNewYouTubePlaylist(), locales.RailName(), title, locales.RailCreate(), func(name string) {
-					s.createYouTubePlaylist(name, tracks, func(p media.Playlist) { s.navigate(playlistPath(p.ID)) })
+			})
+			if s.accounts().YouTube.SignedIn && !media.Owned(source) {
+				m.Item(locales.CollectionSaveAsYouTube()).OnClick(func() {
+					s.promptName(locales.LibraryNewYouTubePlaylist(), locales.RailName(), title, locales.RailCreate(), func(name string) {
+						s.createYouTubePlaylist(name, tracks, func(p media.Playlist) { s.navigate(playlistPath(p.ID)) })
+					})
+					s.offerKeepInStep(media.Playlist{ID: id, Title: title}, tracks, media.Private)
 				})
-				s.offerKeepInStep(media.Playlist{ID: id, Title: title}, tracks, media.Private)
 			}
 			s.editAlbumOf(m, source, tracks)
 			if tracks[0].Album != nil {
@@ -649,13 +678,13 @@ func (s *shell) collectionMenu(title string, tracks []media.Track, rawURL string
 			}
 			s.exportListItem(m, title, tracks)
 		}
-		if id != "" && source != media.SourceLocal && m.Item(locales.CollectionCopyIntoMix()).Chosen() {
-			s.importPlaylist(id)
+		if id != "" && source != media.SourceLocal {
+			m.Item(locales.CollectionCopyIntoMix()).OnClick(func() { s.importPlaylist(id) })
 		}
 		if rawURL != "" {
-			if m.Item(locales.LibraryOpenOn(sourceName(source))).Chosen() {
+			m.Item(locales.LibraryOpenOn(sourceName(source))).OnClick(func() {
 				s.openExternal(rawURL)
-			}
+			})
 			s.copyLinkItem(m, rawURL)
 		}
 	}
@@ -670,32 +699,53 @@ func (s *shell) importPlaylist(id string) {
 		p, err := s.svc.Collection.ImportPlaylist(ctx, id)
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
-			s.notes = append(s.notes, notice(locales.LibraryCopiedInto(p.Title)))
+			s.tell(notice(locales.LibraryCopiedInto(p.Title)))
 			s.navigate(playlistPath(p.ID))
 		})
 	}()
 }
 
-func (s *shell) artistPage(c *ui.Context, id string) {
+func (s *shell) artistPage(id string) {
+	// pivot is the section chosen, which the page goes to as it is chosen;
+	// names are the sections it has, and els their elements, as the body
+	// made them last.
+	pivot := ui.NewSignal(0)
+	var names []string
+	els := map[string]ui.Element{}
+	ui.Watch(pivot.Get, func(i, was int) {
+		if i == was || i < 0 || i >= len(names) {
+			return
+		}
+		if el, ok := els[names[i]]; ok && el.Valid() {
+			el.ScrollIntoView(ui.ScrollIntoViewOptions{})
+		}
+	})
+	s.pageScroll(func() {
+		s.island(func() { names = s.artistBody(id, pivot, els) })
+	})
+}
+
+// artistBody is what the page of the artist id shows, made again as it
+// loads: it returns the names of the sections it has, in the order of the
+// pivots, and puts their elements in els.
+func (s *shell) artistBody(id string, pivot *ui.Signal[int], els map[string]ui.Element) (sections []string) {
 	key := "artist:" + id
 	res := fetch(s, key, func(ctx context.Context) (media.Artist, error) { return s.svc.Catalog.Artist(ctx, id) })
 	switch {
 	case !res.done:
-		s.pageLoading(c, locales.CollectionKindArtist())
-		return
+		s.pageLoadingBody(locales.CollectionKindArtist())
+		return nil
 	case res.err != nil:
-		s.pageProblem(c, locales.CollectionKindArtist(), res.err, key)
-		return
+		s.pageProblemBody(locales.CollectionKindArtist(), res.err, key)
+		return nil
 	}
 	a := s.shownArtist(res.value)
-	s.pageScroll(c, func() {
-		if s.artistOf != id {
-			s.artistOf, s.artistPivot = id, 0
-		}
-		sections := []string{"songs"}
+	{
+		clear(els)
+		sections = []string{"songs"}
 		for _, p := range []struct {
 			name  string
 			shows bool
@@ -708,17 +758,10 @@ func (s *shell) artistPage(c *ui.Context, id string) {
 		for i, name := range sections {
 			pivots[i] = artistPivotLabel(name)
 		}
-		before := s.artistPivot
-		s.pageHeader(c, a.Name, pivots, &s.artistPivot)
-		// A pivot goes to its section, in the frame it is chosen.
-		jump := ""
-		if s.artistPivot != before {
-			jump = sections[s.artistPivot]
-		}
+		s.pageHeader(a.Name, pivots, pivot)
+		// A pivot goes to its section as it is chosen.
 		section := func(name string, content func()) {
-			if el := ui.Column(c.Key("artist-" + name)).Children(content); name == jump {
-				el.ScrollIntoView()
-			}
+			els[name] = ui.Column().Key("artist-" + name).Children(content)
 		}
 		h := headProps{title: a.Name, art: a.Artwork, round: true, source: a.Source, facts: texts(a.Subtitle), description: a.Description,
 			playLabel: locales.CollectionPlayTopSongs(),
@@ -728,11 +771,11 @@ func (s *shell) artistPage(c *ui.Context, id string) {
 				if s.pinned(a.ID) || s.followsArtist(a) {
 					s.pinItem(m, artistMark(a))
 				}
-				if len(a.TopTracks) > 0 && !media.Owned(a.Source) && m.Item(locales.LibraryStartRadio()).Chosen() {
-					s.startRadio(a.TopTracks[0])
+				if len(a.TopTracks) > 0 && !media.Owned(a.Source) {
+					m.Item(locales.LibraryStartRadio()).OnClick(func() { s.startRadio(a.TopTracks[0]) })
 				}
-				if a.URL != "" && m.Item(locales.LibraryOpenOn(sourceName(a.Source))).Chosen() {
-					s.openExternal(a.URL)
+				if a.URL != "" {
+					m.Item(locales.LibraryOpenOn(sourceName(a.Source))).OnClick(func() { s.openExternal(a.URL) })
 				}
 				s.copyLinkItem(m, a.URL)
 			},
@@ -749,27 +792,28 @@ func (s *shell) artistPage(c *ui.Context, id string) {
 			h.keep, h.keepLabel, h.keptLabel, h.keeping = &following, locales.CollectionFollow(), locales.CollectionFollowing(), s.keeping[key]
 			h.onKeep = func(on bool) { s.followArtist(a, on) }
 		}
-		s.collectionHead(c, h)
+		s.collectionHead(h)
 		section("songs", func() {
-			s.topSongsTitle(c, a)
-			ui.Column(c).Margin(0, 0, 48).Children(func() {
-				s.trackList(c, "top", a.TopTracks, trackListOptions{art: true, album: true, plays: anyPlays(a.TopTracks), empty: locales.CollectionNoArtistSongs()})
+			s.topSongsTitle(a)
+			ui.Column().Style(style.Margin(0, 0, 48)).Children(func() {
+				s.trackList("top", a.TopTracks, trackListOptions{art: true, album: true, plays: anyPlays(a.TopTracks), empty: locales.CollectionNoArtistSongs()})
 			})
 		})
 		if len(a.Albums) > 0 {
 			section("albums", func() {
-				s.shelf(c, "albums", locales.LibraryAlbums(), func() { s.albumTiles(c, "album", a.Albums) })
+				s.shelf("albums", locales.LibraryAlbums(), func() { s.albumTiles("album", a.Albums) })
 			})
 		}
 		if len(a.Singles) > 0 {
 			section("singles", func() {
-				s.shelf(c, "singles", locales.CollectionSinglesShelf(), func() { s.albumTiles(c, "single", a.Singles) })
+				s.shelf("singles", locales.CollectionSinglesShelf(), func() { s.albumTiles("single", a.Singles) })
 			})
 		}
 		if len(a.Related) > 0 {
-			section("related", func() { s.relatedArtists(c, a.Related) })
+			section("related", func() { s.relatedArtists(a.Related) })
 		}
-	})
+	}
+	return sections
 }
 
 // artistPivotLabel is the label of an artist's pivot, which is named by its section.
@@ -786,29 +830,25 @@ func artistPivotLabel(section string) string {
 }
 
 // relatedArtists are chips of the artists the fans of one also like.
-func (s *shell) relatedArtists(c *ui.Context, related []media.Ref) {
-	s.sectionTitle(c, locales.CollectionFansAlsoLike())
-	ui.Row(c).Wrap().Gap(8).Children(func() {
+func (s *shell) relatedArtists(related []media.Ref) {
+	s.sectionTitle(locales.CollectionFansAlsoLike())
+	ui.Row().Style(style.Wrap(true), style.Gap(8)).Children(func() {
 		for i, r := range related {
 			if r.ID == "" {
 				continue
 			}
-			chip := s.buttonBase(c.Key("related-" + count(i))).Height(34).PaddingX(14).
-				Radius(s.lk.round(34)).Label(r.Name).Cursor(ui.CursorPointer)
-			switch {
-			case s.lk.tonal && chip.Hovered():
-				chip.Background(s.lk.surface3)
-			case s.lk.tonal:
-				chip.Background(s.lk.surface2)
-			case chip.Hovered():
-				chip.Background(s.lk.hover).Border(2, s.lk.outline)
-			default:
-				chip.Border(2, s.lk.outline)
+			chip := s.buttonBase().Key("related-"+count(i)).Style(style.Height(34), style.Padding(0, 14, 0, 14), style.Radius(s.lk.round(34)), style.Cursor(style.CursorPointer)).Label(r.Name)
+			if s.lk.tonal {
+				chip.Style(style.Background(s.lk.surface2), s.hover(style.Background(s.lk.surface3)))
+			} else {
+				chip.Style(style.BorderWidth(2), style.BorderColor(s.lk.outline), s.hover(style.Background(s.lk.hover)))
 			}
-			if chip.Clicked() {
+			chip.OnClick(func() {
 				s.navigate(artistPath(r.ID))
-			}
-			chip.Children(func() { ui.Text(c, r.Name).FontSize(s.lk.smallSize()).SingleLine() })
+			})
+			chip.Children(func() {
+				ui.Text(r.Name).Style(style.FontSize(s.lk.smallSize()), style.SingleLine(true))
+			})
 		}
 	})
 }

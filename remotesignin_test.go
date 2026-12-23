@@ -85,6 +85,8 @@ func TestRemoteSignInDialog(t *testing.T) {
 		f.mu.Lock()
 		f.ask = &app.RemoteSignInAsk{Name: "Phone", Account: "Ada"}
 		f.mu.Unlock()
+		s.update(s.remoteChanged)
+		drain(s)
 		tt.Frame()
 		for _, want := range []string{locales.RemoteSignInTitle("Phone"), locales.RemoteSignInAsks("Phone"), locales.AccountSettingsSignedInAs("Ada")} {
 			if !tt.HasText(want) {
@@ -92,6 +94,8 @@ func TestRemoteSignInDialog(t *testing.T) {
 			}
 		}
 		do()
+		s.update(s.remoteChanged) // as the app tells an ask went
+		drain(s)
 		tt.Frame()
 		tt.Frame()
 		if tt.HasText(locales.RemoteSignInTitle("Phone")) {
@@ -152,12 +156,12 @@ func TestPhoneYouTubeComputerSignIn(t *testing.T) {
 	if at.Y < window.Y {
 		t.Errorf("the computer's sign-in at y %v comes before the window's at %v", at.Y, window.Y)
 	}
-	tt.ClickAt(at.X+at.W/2, at.Y+at.H/2)
+	tt.ClickAt(pt(at.X+at.W/2, at.Y+at.H/2))
 	waiting := locales.AccountSettingsYouTubeComputerWaiting("Desktop")
 	untilShown(t, s, tt, waiting)
 	f.result <- nil
 	for range 50 {
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if !tt.HasText(waiting) {
 			break
@@ -169,7 +173,7 @@ func TestPhoneYouTubeComputerSignIn(t *testing.T) {
 
 	// No computer paired.
 	f.paired = nil
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText(locales.AccountSettingsYouTubeComputerNone()) {
 		t.Fatalf("no computer paired: %q", tt.Texts())
 	}
@@ -240,12 +244,12 @@ func TestPhoneSpotifyComputerSignIn(t *testing.T) {
 	if button.H == 0 {
 		t.Fatal("no button signs in from Desktop under Spotify's words")
 	}
-	tt.ClickAt(button.X+button.W/2, button.Y+button.H/2)
+	tt.ClickAt(pt(button.X+button.W/2, button.Y+button.H/2))
 	waiting := locales.AccountSettingsYouTubeComputerWaiting("Desktop")
 	untilShown(t, s, tt, waiting)
 	f.result <- nil
 	for range 50 {
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if !tt.HasText(waiting) {
 			break

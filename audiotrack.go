@@ -12,6 +12,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -25,20 +26,21 @@ func init() { addSettings(soundRows, 51, (*shell).audioLanguageRow) }
 // audioLanguageRow chooses the language of the audio track of the videos
 // that have several: Original, as at first, then the languages of
 // audioLanguages, by name.
-func (s *shell) audioLanguageRow(c *ui.Context) {
+func (s *shell) audioLanguageRow() {
 	title := locales.AudioLanguageTitle()
 	codes, labels := audioLanguages()
-	chosen := labels[0]
+	name := labels[0]
 	if i := slices.Index(codes, s.set.AudioLanguage); i > 0 {
-		chosen = labels[i]
+		name = labels[i]
 	}
-	s.row(c, title, locales.AudioLanguageDescription(), func() {
-		if s.selectOf(c.Key("audio-language"), &chosen, labels).Width(260).Label(title).Changed() {
-			if i := slices.Index(labels, chosen); i >= 0 {
+	s.row(title, locales.AudioLanguageDescription(), func() {
+		chosen := ui.NewSignal(name)
+		s.selectOf(chosen, labels).Key("audio-language").Style(style.Width(260)).Label(title).OnChange(func() {
+			if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 				s.set.AudioLanguage = codes[i]
 				s.save()
 			}
-		}
+		})
 	}, "audio track", "dub", "dubbed", "dubbing", "language", "original", "audio description")
 }
 
@@ -70,9 +72,9 @@ func audioTracksOf(st player.State) []player.AudioTrack {
 // audioTrackButton chooses the audio track of the video that plays, of
 // one that has several: a menu of them, the one that plays checked, as
 // the Audio track submenu of its track's menu.
-func (s *shell) audioTrackButton(c *ui.Context) {
+func (s *shell) audioTrackButton() {
 	label := locales.PlayerAudioTrack()
-	s.iconButton(c, "audio-track", "language", label, false, 18).Menu(func(m *ui.Menu) {
+	s.iconButton("audio-track", "language", label, false, 18).Menu(func(m *ui.Menu) {
 		s.audioTrackChoices(m)
 	})
 }
@@ -96,9 +98,9 @@ func (s *shell) audioTrackChoices(m *ui.Menu) {
 	}
 	playing := s.st.Source.AudioTrack
 	for _, t := range tracks {
-		if m.Item(audioTrackName(t, tracks)).Radio(t.ID == playing).Chosen() {
+		m.Item(audioTrackName(t, tracks)).Radio(t.ID == playing).OnClick(func() {
 			s.p.SetAudioTrack(t)
-		}
+		})
 	}
 }
 

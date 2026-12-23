@@ -15,6 +15,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/downloads"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/settings"
 )
 
 // keptTracks are tracks of real video IDs, which downloads keep files of.
@@ -93,7 +94,7 @@ func TestDownloadsPage(t *testing.T) {
 	if err := tt.ChooseMenuItem("Remove download"); err != nil {
 		t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if _, err := os.Stat(filepath.Join(dir, "audio", "bbbbbbbbbbb.webm")); !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("the file stays: %v", err)
@@ -141,7 +142,7 @@ func TestDownloadMenu(t *testing.T) {
 		if err := tt.ChooseMenuItem(item); err != nil {
 			t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 		tt.Frame()
 	}
@@ -159,7 +160,7 @@ func TestDownloadMenu(t *testing.T) {
 	// A Spotify track downloads as its recording on YouTube Music, as the
 	// toast says.
 	s.download([]media.Track{testTracks[1]})
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("Downloading Teardrop: its recording on YouTube Music") {
 		t.Errorf("the window shows %q", tt.Texts())
 	}
@@ -178,6 +179,8 @@ func TestCollectionDownloadButton(t *testing.T) {
 	s.loads["album:al-big"] = &loaded[media.Album]{done: true, value: media.Album{ID: "al-big", Title: "Big", Source: media.SourceYouTube, Tracks: many}}
 	s.loads["album:al-new"] = &loaded[media.Album]{done: true, value: media.Album{ID: "al-new", Title: "New", Source: media.SourceYouTube,
 		Tracks: testTracks[:1]}}
+	// The songs added wait for the button.
+	s.setPref(func(st *settings.Settings) { st.DownloadAdded = false })
 	tt := tester(t, s)
 	show(s, tt, "/album/al-mezz")
 	if !tt.HasText("downloaded") {
@@ -185,7 +188,7 @@ func TestCollectionDownloadButton(t *testing.T) {
 	}
 	// It grew since.
 	s.loads["album:al-mezz"].(*loaded[media.Album]).value.Tracks = append(slices.Clone(keptTracks), testTracks[0])
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("download 1 more") {
 		t.Errorf("an album that grew shows %q", tt.Texts())
 	}
@@ -199,7 +202,7 @@ func TestCollectionDownloadButton(t *testing.T) {
 
 	show(s, tt, "/album/al-big")
 	click(t, s, tt, "download")
-	if s.asking == nil || !strings.Contains(s.asking.message, "That's about") || s.asking.title != "download 150 tracks" {
+	if s.asking.Peek() == nil || !strings.Contains(s.asking.Peek().message, "That's about") || s.asking.Peek().title != "download 150 tracks" {
 		t.Fatalf("a big album asks %+v", s.asking)
 	}
 }
@@ -232,7 +235,7 @@ func TestDownloadSettings(t *testing.T) {
 		t.Fatal("Tab doesn't reach the switch")
 	}
 	tt.Key(0, ui.KeySpace)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !s.svc.Preferences.Get().DownloadOnMetered {
 		t.Error("the switch wasn't kept")
@@ -267,14 +270,14 @@ func TestDownloadSettingsFound(t *testing.T) {
 // songs do: a refresh asks for nothing.
 func TestDownloadsRefreshNothing(t *testing.T) {
 	s, _ := newKeptShell(t, keptTracks...)
-	tt := tester(t, s)
+	tt := testerOf(t, s, 1280, 1400)
 	show(s, tt, "/library/downloads")
 	tt.Frame()
 	if !tt.HasText("Teardrop") || !tt.HasText("Mezzanine") {
 		t.Fatalf("the downloads show %q", tt.Texts())
 	}
-	if len(s.shown) != 0 || !s.refreshOff {
-		t.Errorf("the downloads refresh %v", s.shown)
+	if len(s.shownKeys()) != 0 || !s.nothingToRefresh() {
+		t.Errorf("the downloads refresh %v", s.shownKeys())
 	}
 	s.refreshPage()
 	if s.refreshAt != "" {
@@ -386,13 +389,13 @@ func TestRenderDownloads(t *testing.T) {
 	s.svc.Downloads.Add(testTracks[:3])
 	s.loads["album:al-x"] = &loaded[media.Album]{done: true, value: media.Album{ID: "al-x", Title: "Mezzanine", Source: media.SourceYouTube,
 		Tracks: append(slices.Clone(keptTracks), testTracks...)}}
-	tt := ui.NewTester(s.view, 1280, 820)
+	tt := newTester(t, s, s.view, 1280, 820)
 	s.navigate("/library/downloads")
 	renderTo(t, s, tt, dir, "library-downloads")
 	s.navigate("/album/al-x")
 	renderTo(t, s, tt, dir, "album-downloads")
 	// The downloads are far down the settings.
-	tall := ui.NewTester(s.view, 1280, 2600)
+	tall := newTester(t, s, s.view, 1280, 2600)
 	s.navigate("/settings/playback")
 	renderTo(t, s, tall, dir, "settings-downloads")
 }
@@ -425,7 +428,6 @@ func TestHomeOfflineDownloads(t *testing.T) {
 	for _, key := range []string{"home:spotify", "home:youtube"} {
 		s.loads[key] = &loaded[[]media.Shelf]{done: true, err: errors.New("no network")}
 	}
-	// A button reads as two texts, its label and its own.
 	offers := func() int {
 		n := 0
 		for _, x := range tt.Texts() {
@@ -433,7 +435,7 @@ func TestHomeOfflineDownloads(t *testing.T) {
 				n++
 			}
 		}
-		return n / 2
+		return n
 	}
 	show(s, tt, "/")
 	if n := offers(); n != 1 {

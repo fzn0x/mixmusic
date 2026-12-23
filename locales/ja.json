@@ -4759,7 +4759,7 @@
   "wavyProgressDescription": "シークバーの再生済みの部分が、音楽の再生中は動き、一時停止中は平らになる、ゆるやかな波になります。システムが動きを減らす設定の間は、動きません。",
   "wavyProgressTitle": "波状のプログレスバー",
   "webViewMissing": "{feature, select, signIn {YouTube Musicへのサインイン} spotifySignIn {Spotifyへのサインイン} spotify {MixMusic内でのSpotifyの再生} videos {ミュージックビデオの表示} other {この機能}}には、システムのWebビューが必要ですが、このコンピューターにはありません",
-  "webViewMissingLinux": "{feature, select, signIn {YouTube Musicへのサインイン} spotifySignIn {Spotifyへのサインイン} spotify {MixMusic内でのSpotifyの再生} videos {ミュージックビデオの表示} other {この機能}}には、WebKitGTKが必要ですが、このコンピューターにはありません。DebianとUbuntuではlibwebkit2gtk-4.1-0を、Fedoraではwebkit2gtk4.1をインストールしてください",
+  "webViewMissingLinux": "{feature, select, signIn {YouTube Musicへのサインイン} spotifySignIn {Spotifyへのサインイン} spotify {MixMusic内でのSpotifyの再生} videos {ミュージックビデオの表示} other {この機能}}には、WebKitGTKが必要ですが、このコンピューターにはありません。DebianとUbuntuではlibwebkitgtk-6.0-4を、Fedoraではwebkitgtk6.0をインストールしてください",
   "webViewMissingWindows": "{feature, select, signIn {YouTube Musicへのサインイン} spotifySignIn {Spotifyへのサインイン} spotify {MixMusic内でのSpotifyの再生} videos {ミュージックビデオの表示} other {この機能}}には、MicrosoftのWebView2ランタイムが必要ですが、このコンピューターにはありません。https://go.microsoft.com/fwlink/p/?LinkId=2124703 から入手してください",
   "welcomeChange": "「設定 › アカウント」でいつでも変更できます。",
   "welcomeContinue": "続ける",

@@ -7,6 +7,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -21,24 +22,24 @@ import (
 // they have any, and Import….
 
 // eqPresetRow chooses the equalizer's preset, and keeps the user's own.
-func (s *shell) eqPresetRow(c *ui.Context) {
+func (s *shell) eqPresetRow() {
 	k := &s.lk
 	eq := &s.set.Equalizer
 	// Bands of the user's own, as once a slider moved, show as Custom,
 	// which is no preset to choose.
-	chosen := locales.EqualizerCustom()
+	current := locales.EqualizerCustom()
 	labels := make([]string, 0, len(eqPresets)+len(eq.Presets))
 	for _, p := range eqPresets {
 		labels = append(labels, eqPresetLabel(p.id))
 		if p.id == eq.Preset {
-			chosen = labels[len(labels)-1]
+			current = labels[len(labels)-1]
 		}
 	}
 	saved := eq.Chosen()
 	for i, p := range eq.Presets {
 		labels = append(labels, p.Name)
 		if i == saved {
-			chosen = p.Name
+			current = p.Name
 		}
 	}
 	// A preset's name finds it, as "bass".
@@ -47,41 +48,34 @@ func (s *shell) eqPresetRow(c *ui.Context) {
 	if !s.findable(locales.EqualizerPreset(), locales.EqualizerPresetDesc(), words...) {
 		return
 	}
-	s.show(c, func() {
-		s.settingRow(c, func(text ui.Element) {
+	s.show(func() {
+		s.settingRow(func(text ui.Element) {
 			text.Children(func() {
-				ui.Text(c, locales.EqualizerPreset()).FontSize(k.bodySize())
-				ui.Text(c, locales.EqualizerPresetDesc()).FontSize(k.smallSize()).TextColor(k.muted)
-				ui.Row(c).Gap(16).Wrap().Padding(4, 0, 0).Children(func() {
+				ui.Text(locales.EqualizerPreset()).Style(style.FontSize(k.bodySize()))
+				ui.Text(locales.EqualizerPresetDesc()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+				ui.Row().Style(style.Gap(16), style.Wrap(true), style.Padding(4, 0, 0)).Children(func() {
 					if saved >= 0 {
 						p := eq.Presets[saved]
-						if s.link(c, "eq-rename", locales.EqualizerRename()) {
-							s.renameEqPreset(p.Name)
-						}
-						if s.link(c, "eq-delete", locales.EqualizerDelete()) {
-							s.deleteEqPreset(p.Name)
-						}
-						if s.link(c, "eq-export", locales.EqualizerExport()) {
-							s.exportEqPresets(p.Name, []settings.EqualizerPreset{p})
-						}
+						s.link("eq-rename", locales.EqualizerRename(), func() { s.renameEqPreset(p.Name) })
+						s.link("eq-delete", locales.EqualizerDelete(), func() { s.deleteEqPreset(p.Name) })
+						s.link("eq-export", locales.EqualizerExport(), func() { s.exportEqPresets(p.Name, []settings.EqualizerPreset{p}) })
 					}
-					if len(eq.Presets) > 0 && s.link(c, "eq-export-all", locales.EqualizerExportAll()) {
-						s.exportEqPresets("", eq.Presets)
+					if len(eq.Presets) > 0 {
+						s.link("eq-export-all", locales.EqualizerExportAll(), func() { s.exportEqPresets("", eq.Presets) })
 					}
-					if s.link(c, "eq-import", locales.EqualizerImport()) {
-						s.importEqPresets()
-					}
+					s.link("eq-import", locales.EqualizerImport(), func() { s.importEqPresets() })
 				})
 			})
 		}, func() {
 			// As narrow as a phone, the menu gives up width to Save as…
 			// beside it, which would run past the row's end (#1117).
-			if s.selectOf(c.Key("eq-preset"), &chosen, labels).Width(200).MinWidth(120).Shrink(1).Label(locales.EqualizerPreset()).Changed() {
-				s.chooseEqPreset(slices.Index(labels, chosen))
-			}
-			if s.button(c, "eq-save-as", locales.EqualizerSaveAs(), false).Clicked() {
+			chosen := ui.NewSignal(current)
+			s.selectOf(chosen, labels).Style(style.Width(200), style.MinWidth(120), style.Shrink(1)).Key("eq-preset").Label(locales.EqualizerPreset()).OnChange(func() {
+				s.chooseEqPreset(slices.Index(labels, chosen.Peek()))
+			})
+			s.button("eq-save-as", locales.EqualizerSaveAs(), false).OnClick(func() {
 				s.saveEqPreset()
-			}
+			})
 		})
 	})
 }
@@ -127,7 +121,7 @@ func builtinPreset(name string) string {
 func (s *shell) nameEqPreset(title, confirm, value, except string, done func(name string)) {
 	s.promptName(title, locales.EqualizerPresetName(), value, confirm, func(name string) {
 		again := func(why string) {
-			s.notes = append(s.notes, player.Notice{Message: why, Error: true})
+			s.tell(player.Notice{Message: why, Error: true})
 			s.nameEqPreset(title, confirm, name, except, done)
 		}
 		if utf8.RuneCountInString(name) > settings.MaxPresetName {
@@ -225,10 +219,10 @@ func (s *shell) exportEqPresets(name string, presets []settings.EqualizerPreset)
 		}
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, player.Notice{Message: locales.EqualizerExportFailed(errorText(err)), Error: true})
+				s.tell(player.Notice{Message: locales.EqualizerExportFailed(errorText(err)), Error: true})
 				return
 			}
-			s.notes = append(s.notes, notice(locales.EqualizerExported(len(presets), file)))
+			s.tell(notice(locales.EqualizerExported(len(presets), file)))
 		})
 	}()
 }
@@ -250,13 +244,13 @@ func (s *shell) importEqPresets() {
 		}
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, player.Notice{Message: locales.EqualizerImportFailed(errorText(err)), Error: true})
+				s.tell(player.Notice{Message: locales.EqualizerImportFailed(errorText(err)), Error: true})
 				return
 			}
 			add := func() {
 				s.set.Equalizer.Import(presets)
 				s.save()
-				s.notes = append(s.notes, notice(locales.EqualizerImported(len(presets))))
+				s.tell(notice(locales.EqualizerImported(len(presets))))
 			}
 			if taken := s.set.Equalizer.Taken(presets); len(taken) > 0 {
 				s.ask(locales.EqualizerImportReplaceTitle(len(taken)), locales.EqualizerImportReplaceMessage(len(taken)), locales.EqualizerReplace(), add)

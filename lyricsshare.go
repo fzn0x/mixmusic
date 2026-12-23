@@ -5,6 +5,7 @@ import (
 	"slices"
 	"sync"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -30,6 +31,9 @@ type lyricsPick struct {
 	on    bool
 	track string
 	lines map[int]string
+	// ver counts the lines chosen and let go (the shell's pickVer, given as
+	// the choosing starts), which what shows them follows.
+	ver *ui.Signal[int]
 }
 
 // picking reports whether lines of the lyrics of track are being chosen.
@@ -40,6 +44,7 @@ func (p *lyricsPick) picking(track string) bool { return p.on && p.track == trac
 func (p *lyricsPick) toggle(i int, text string) bool {
 	if _, ok := p.lines[i]; ok {
 		delete(p.lines, i)
+		p.changed()
 		return false
 	}
 	if len(p.lines) >= lyricsPickMax {
@@ -49,7 +54,15 @@ func (p *lyricsPick) toggle(i int, text string) bool {
 		p.lines = map[int]string{}
 	}
 	p.lines[i] = text
+	p.changed()
 	return true
+}
+
+// changed tells what follows the lines chosen that they changed.
+func (p *lyricsPick) changed() {
+	if p.ver != nil {
+		p.ver.Set(p.ver.Peek() + 1)
+	}
 }
 
 // chosen are the words of the lines chosen, in the order of the lyrics.
@@ -68,48 +81,58 @@ func (p *lyricsPick) chosen() []string {
 
 // lyricsShareBar is the row above the lyrics of t that starts choosing
 // lines, and, while lines are chosen, saves them or stops.
-func (s *shell) lyricsShareBar(c *ui.Context, t media.Track, ly lyrics.Lyrics, where string) {
+func (s *shell) lyricsShareBar(t media.Track, ly lyrics.Lyrics, where string) {
 	k := &s.lk
 	pick := &s.lyricPick
 	if pick.on && pick.track != t.ID {
 		*pick = lyricsPick{}
 	}
-	ui.Row(c.Key("lyrics-share-"+where)).Gap(8).AlignItems(ui.Center).Wrap().Padding(0, 24, 8).Children(func() {
+	ver := s.pickVer()
+	// The lines are chosen and let go of in handlers, and the lyrics are made
+	// again as the choosing starts and stops, which the bar then shows.
+	picking := pick.picking(t.ID)
+	chosen := func() int { ver.Get(); return len(pick.lines) }
+	ui.Row().Key("lyrics-share-"+where).Style(style.Gap(8), style.Align(style.Center), style.Wrap(true), style.Padding(0, 24, 8)).Children(func() {
 		// On the now playing page, Find in the lyrics is beside Share lines;
 		// the panel has it in its head (lyricsfind.go).
 		if where == "page" {
-			defer s.lyricsFindButton(c, where, 18)
+			defer s.lyricsFindButton(where, 18)
 		}
-		if !pick.picking(t.ID) {
-			if s.button(c, "lyrics-share-start-"+where, locales.LyricsShareLines(), false).Clicked() {
-				*pick = lyricsPick{on: true, track: t.ID}
-			}
+		if !picking {
+			s.button("lyrics-share-start-"+where, locales.LyricsShareLines(), false).OnClick(func() {
+				*pick = lyricsPick{on: true, track: t.ID, ver: ver}
+				s.touch()
+			})
 			return
 		}
-		n := len(pick.lines)
 		hint := locales.LyricsShareHint()
 		save, story := locales.LyricsShareSave(), locales.LyricsShareStory()
 		if onPhone {
 			hint, save, story = tapOrOK(television(), locales.LyricsShareHintTap, locales.LyricsShareHintRemote), locales.LyricsShareSend(), locales.LyricsShareSendStory()
 		}
-		if n > 0 {
-			hint = locales.LyricsShareChosen(n)
-		}
-		ui.Text(c, hint).FontSize(k.smallSize()).TextColor(k.muted)
-		if n > 0 {
-			if s.button(c, "lyrics-share-save-"+where, save, true).Clicked() {
+		ui.Text(func() string {
+			if n := chosen(); n > 0 {
+				return locales.LyricsShareChosen(n)
+			}
+			return hint
+		}).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+		ui.Show(func() bool { return chosen() > 0 }, func() {
+			s.button("lyrics-share-save-"+where, save, true).OnClick(func() {
 				s.saveLyricsCard(t, ly, sharecard.Square)
-			}
-			if s.button(c, "lyrics-share-story-"+where, story, false).Clicked() {
+			})
+			s.button("lyrics-share-story-"+where, story, false).OnClick(func() {
 				s.saveLyricsCard(t, ly, sharecard.Story)
+			})
+			if s.canShareVideo(ly) {
+				s.button("lyrics-share-video-"+where, locales.LyricsShareVideo(), false).OnClick(func() {
+					s.openShareVideo(t, ly)
+				})
 			}
-			if s.canShareVideo(ly) && s.button(c, "lyrics-share-video-"+where, locales.LyricsShareVideo(), false).Clicked() {
-				s.openShareVideo(t, ly)
-			}
-		}
-		if s.button(c, "lyrics-share-cancel-"+where, locales.LyricsShareDone(), false).Clicked() {
+		})
+		s.button("lyrics-share-cancel-"+where, locales.LyricsShareDone(), false).OnClick(func() {
 			*pick = lyricsPick{}
-		}
+			s.touch()
+		})
 	})
 }
 
@@ -119,14 +142,17 @@ func (s *shell) lyricsShareBar(c *ui.Context, t media.Track, ly lyrics.Lyrics, w
 func (s *shell) pickLine(p ui.Element, i int, text string) {
 	k := &s.lk
 	pick := &s.lyricPick
-	_, chosen := pick.lines[i]
-	p.Cursor(ui.CursorPointer).Focusable().Role(ui.RoleToggleButton).Checked(chosen)
-	if chosen {
-		p.Background(k.accent.Alpha(0.2)).Radius(k.radiusSm)
+	ver := s.pickVer()
+	chosen := func() bool {
+		ver.Get()
+		_, ok := pick.lines[i]
+		return ok
 	}
-	if p.Clicked() {
+	p.Style(style.Cursor(style.CursorPointer), style.When(chosen, style.Background(k.accent.Alpha(0.2)), style.Radius(k.radiusSm)))
+	p.Focusable().Role(ui.RoleToggleButton).Checked(chosen)
+	p.OnClick(func() {
 		pick.toggle(i, text)
-	}
+	})
 }
 
 // saveLyricsCard saves the lines chosen of the lyrics ly of t as a card.

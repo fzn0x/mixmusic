@@ -26,7 +26,7 @@ import (
 // followExclusive draws the window again as how the player plays on the
 // device changes, for the settings' row and the speaker button's menu.
 func (s *shell) followExclusive() func() {
-	return s.a.OnExclusive(func() { s.update(func() {}) })
+	return s.a.OnExclusive(func() { s.update(s.touch) })
 }
 
 // deviceName is the name of the device d, or what stands for it when it

@@ -86,7 +86,7 @@ func TestChooseFontFile(t *testing.T) {
 	}
 	for deadline := time.Now().Add(5 * time.Second); s.svc.Preferences.Get().TextFont == "" && time.Now().Before(deadline); {
 		time.Sleep(5 * time.Millisecond)
-		s.drain()
+		drain(s)
 	}
 	if got := s.svc.Preferences.Get().TextFont; got != faceRound {
 		t.Errorf("the text's face is %q", got)
@@ -107,7 +107,7 @@ func TestChooseFontFile(t *testing.T) {
 			t.Fatalf("no toast: %+v", s.notes)
 		}
 		time.Sleep(5 * time.Millisecond)
-		s.drain()
+		drain(s)
 	}
 	if got := s.svc.Preferences.Get().TitleFont; got != "" {
 		t.Errorf("the titles' face is %q", got)

@@ -4,10 +4,12 @@ import (
 	"context"
 	"errors"
 	"math"
+	"slices"
 	"strings"
 	"time"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -29,15 +31,15 @@ var (
 // The colours of the player around the notch: black with white text,
 // whatever the theme, as it extends the camera housing.
 var (
-	notchBlack = ui.RGB(0, 0, 0)
-	notchWhite = ui.RGB(255, 255, 255)
-	notchMuted = ui.RGBA(255, 255, 255, 0.6)
+	notchBlack = style.RGB(0, 0, 0)
+	notchWhite = style.RGB(255, 255, 255)
+	notchMuted = style.RGBA(255, 255, 255, 0.6)
 	// notchClear is the white of the contents faded out: its hue stays
 	// as AnimateColor fades it in.
-	notchClear = ui.RGBA(255, 255, 255, 0)
+	notchClear = style.RGBA(255, 255, 255, 0)
 	notchTheme = func() *ui.Theme {
 		t := *ui.DarkTheme()
-		t.Background = ui.Transparent
+		t.Background = style.Transparent
 		t.Text, t.TextMuted = notchWhite, notchMuted
 		t.Accent, t.AccentHover, t.AccentPressed, t.AccentText = notchWhite, notchWhite, notchMuted, notchBlack
 		// White while another app has the keyboard, as it mostly does.
@@ -77,14 +79,58 @@ type notch struct {
 	open, big bool
 	// away closes the open panel once the pointer stayed away.
 	away countdown
-	// keyFocus is set when a control of the panel showed the keyboard's
-	// focus in the frame before, which keeps the panel open.
-	keyFocus bool
-	// seeking and seekTo are the progress bar while the user drags it.
+	// openS, bigS and heldS follow open, big and the drag of the progress
+	// bar, which the parts of the panel follow (openSig, bigSig, heldSig).
+	openS, bigS, heldS *ui.Signal[bool]
+	// seeking is set while the user drags the progress bar.
 	seeking bool
-	seekTo  float64
+	// focusing are the controls of the panel, whose keyboard focus, shown,
+	// keeps the panel open (keyHeld).
+	focusing []ui.Element
 	// artOf is the track whose artwork artURL is.
 	artOf, artURL string
+}
+
+// openSig is whether the panel is open, or opening.
+func (n *notch) openSig() *ui.Signal[bool] {
+	if n.openS == nil {
+		n.openS = ui.NewSignal(n.open)
+	}
+	return n.openS
+}
+
+// bigSig is whether the window has the open size.
+func (n *notch) bigSig() *ui.Signal[bool] {
+	if n.bigS == nil {
+		n.bigS = ui.NewSignal(n.big)
+	}
+	return n.bigS
+}
+
+// heldSig is whether the progress bar is dragged.
+func (n *notch) heldSig() *ui.Signal[bool] {
+	if n.heldS == nil {
+		n.heldS = ui.NewSignal(false)
+	}
+	return n.heldS
+}
+
+// keyed has a control of the panel keep it open while the keyboard's focus
+// shows on it.
+func (n *notch) keyed(e ui.Element) {
+	n.focusing = slices.DeleteFunc(n.focusing, func(x ui.Element) bool { return !x.Valid() })
+	n.focusing = append(n.focusing, e)
+}
+
+// keyHeld tells whether the keyboard's focus shows on a control of the
+// panel.
+func (n *notch) keyHeld() bool {
+	for _, e := range n.focusing {
+		if e.Valid() && e.FocusVisible() {
+			return true
+		}
+	}
+	return false
 }
 
 // notchArtPixels is the size the covers load at: the large cover's, at
@@ -137,8 +183,10 @@ func (n *notch) toggle() {
 		return
 	}
 	n.open, n.big = true, true
-	n.away.hold()
+	// The window takes the open size as the panel starts to grow in it.
 	n.place(n.housing.open())
+	n.openSig().Set(true)
+	n.bigSig().Set(true)
 	n.host.keyboard(true)
 }
 
@@ -149,7 +197,7 @@ func (n *notch) close() {
 		return
 	}
 	n.open = false
-	n.away.hold()
+	n.openSig().Set(false)
 	n.host.keyboard(false)
 }
 
@@ -160,111 +208,172 @@ func (n *notch) openMixMusic(path string) {
 	n.close()
 }
 
-// view draws the player around the notch: the black around the housing,
-// and the panel growing from it. The window keeps the open size while the
-// panel moves, and only the black drawn in it grows or shrinks; once it
-// shrank back, the window takes the compact size again.
-func (n *notch) view(c *ui.Context) {
+// view builds the player around the notch: the black around the housing,
+// and the panel growing from it. It runs once; the parts follow the player
+// and the panel's state. The window keeps the open size while the panel
+// moves, and only the black drawn in it grows or shrinks; once it shrank
+// back, the window takes the compact size again.
+func (n *notch) view() {
+	c := ui.Current()
 	s := n.s
-	s.st = s.p.State()
-	s.notes = s.notes[:0]
-	// Whatever the theme, the covers aren't tinted.
+	s.setCtx(c)
+	ui.OnCleanup(func() { s.setCtx(nil) })
+	// Whatever the theme, the covers aren't tinted, and the look's theme
+	// doesn't take the window's.
+	s.mountWith(func(*look) *ui.Theme { return notchTheme })
 	s.art.phosphor = false
-	c.SetTheme(notchTheme)
-	cur, ok := s.st.Current()
-	reduce := c.Preferences().ReduceMotion
-	root := ui.Box(c.Key("notch")).Fill()
-	if !ok {
-		// Nothing to play: the app closes the window.
-		n.close()
-		return
-	}
-	n.closing(c, root)
-	open := n.open
+	hasTrack := ui.NewMemo(func() bool { _, ok := s.play.Get().Current(); return ok })
+	// Nothing to play: the app closes the window.
+	ui.Watch(hasTrack.Get, func(ok, _ bool) {
+		if !ok {
+			n.close()
+		}
+	})
+	ui.Show(hasTrack.Get, n.player)
+}
+
+// player builds the black and the panel in it, while something plays.
+func (n *notch) player() {
+	c := ui.Current()
+	s := n.s
+	// Whether the system asks for less motion, as it does now: it may change
+	// while the panel shows.
+	reduce := func() bool { return c.Preferences().ReduceMotion }
+	size := c.Size()
+	root := ui.Box().Key("notch").Style(style.Width(style.Fill), style.Height(style.Fill))
+	open, big := n.openSig(), n.bigSig()
 	h := n.housing
-	w, _ := c.Size()
-	cx, hh := w/2, float32(h.H)
+	hh := float32(h.H)
 	cw := float32(h.compact().Width)
 	o := h.open()
 	ow, oh := float32(o.Width), float32(o.Height)
+	cr := h.compactRadius()
 
-	grow := root.AnimateTo("grow", b2f(open), pick(open, notchGrow, notchShrink))
-	ink := root.AnimateColor("ink", pick(open, notchWhite, notchClear), pick(open, notchFadeIn, notchFade))
+	grow := ui.NewAnimated(b2f(open.Peek()), notchShrink)
+	ink := ui.NewAnimatedColor(pick(open.Peek(), notchWhite, notchClear), notchFade)
 	// Under Reduce Motion the panel fades in place, at its open size.
-	fill := notchBlack
-	if reduce {
-		fill = root.AnimateColor("fill", pick(open, notchBlack, ui.Transparent), pick(open, notchFadeIn, notchFade))
-	}
-	alpha := float32(ink.A) / 255
-	pw, ph := lerp(cw, ow, grow), lerp(hh, oh, grow)
-	pr := lerp(h.compactRadius(), h.openRadius(), grow)
-	if reduce {
-		pw, ph, pr = ow, oh, h.openRadius()
+	fill := ui.NewAnimatedColor(pick(open.Peek(), notchBlack, style.Transparent), notchFade)
+	ui.Watch(open.Get, func(on, _ bool) {
+		grow.Animate(b2f(on), pick(on, notchGrow, notchShrink))
+		ink.Animate(pick(on, notchWhite, notchClear), pick(on, notchFadeIn, notchFade))
+		fill.Animate(pick(on, notchBlack, style.Transparent), pick(on, notchFadeIn, notchFade))
+	})
+	alpha := func() float32 { return float32(ink.Get().A) / 255 }
+	// The panel's size, and its corners'.
+	panel := func() (pw, ph, pr float32) {
+		g := grow.Get()
+		pw, ph, pr = lerp(cw, ow, g), lerp(hh, oh, g), lerp(h.compactRadius(), h.openRadius(), g)
+		if reduce() {
+			pw, ph, pr = ow, oh, h.openRadius()
+		}
+		return pw, ph, pr
 	}
 	// The black, under everything the view builds: under Reduce Motion,
 	// the compact black and the panel fading in over it.
-	cr := h.compactRadius()
+	ui.Effect(func() {
+		grow.Get()
+		fill.Get()
+		reduce()
+		root.Repaint()
+	})
 	root.Draw(func(p *ui.Painter, r ui.Rect) {
-		if reduce {
+		cx := r.W / 2
+		g := grow.Peek()
+		pw, ph, pr := lerp(cw, ow, g), lerp(hh, oh, g), lerp(h.compactRadius(), h.openRadius(), g)
+		fillNow := notchBlack
+		if p.Preferences().ReduceMotion {
+			pw, ph, pr = ow, oh, h.openRadius()
+			fillNow = fill.Peek()
 			p.Clip(ui.Rect{X: r.X + cx - cw/2, Y: r.Y - 2*cr, W: cw, H: hh + 2*cr}, cr, func() {
 				p.Fill(ui.Rect{X: r.X + cx - cw/2, Y: r.Y, W: cw, H: hh}, notchBlack, 0)
 			})
 		}
-		if fill.A > 0 {
+		if fillNow.A > 0 {
 			// Square at the top, against the screen's edge: the rounded
 			// rectangle starts two radii above the window, so its top
 			// corners miss it. A radius above, as before, macOS drew their
 			// curve a few pixels into the window, softening the black.
 			p.Clip(ui.Rect{X: r.X + cx - pw/2, Y: r.Y - 2*pr, W: pw, H: ph + 2*pr}, pr, func() {
-				p.Fill(ui.Rect{X: r.X + cx - pw/2, Y: r.Y, W: pw, H: ph}, fill, 0)
+				p.Fill(ui.Rect{X: r.X + cx - pw/2, Y: r.Y, W: pw, H: ph}, fillNow, 0)
 			})
 		}
 	})
-	n.keyFocus = false
+	n.closing(root)
+	// Once the panel shrank back, and wasn't opened since, the window takes
+	// the compact size again.
+	ui.Watch(func() bool {
+		return big.Get() && !open.Get() && grow.Settled() && ink.Settled() && fill.Settled()
+	}, func(back, _ bool) {
+		if back {
+			n.big = false
+			big.Set(false)
+			n.place(h.compact())
+		}
+	})
 	root.Children(func() {
 		// The top row first, as Tab goes, then the panel's body below it,
 		// cut to the black as it grows.
-		n.topRow(c, cx, alpha)
-		if n.big && (open || alpha > 0) {
-			ui.Box(c.Key("notch-panel")).Absolute().Left(cx-pw/2).Top(hh).Size(pw, max(ph-hh, 0)).Radius(0, 0, pr, pr).Clip().
+		n.topRow(size, alpha)
+		ui.Show(func() bool { return big.Get() && (open.Get() || alpha() > 0) }, func() {
+			ui.Box().Key("notch-panel").Style(style.Position(style.Absolute), style.Overflow(style.Clip),
+				style.Dynamic(func() style.Attr {
+					pw, ph, pr := panel()
+					return style.Of(style.Left(size.Get().Width/2-pw/2), style.Top(hh), style.Width(pw), style.Height(max(ph-hh, 0)), style.Radius(0, 0, pr, pr))
+				})).
 				Children(func() {
-					body := ui.Row(c.Key("notch-body")).Absolute().Left((pw-ow)/2).Top(0).Size(ow, notchBody).
-						Padding(6, 18, 16, 18).Gap(16).Opacity(alpha).Disabled(!open)
-					body.Children(func() { n.body(c, cur.Track) })
+					body := ui.Row().Key("notch-body").Style(style.Position(style.Absolute), style.Top(0), style.Width(ow), style.Height(notchBody), style.Padding(6, 18, 16, 18), style.Gap(16),
+						style.Left(func() float32 { pw, _, _ := panel(); return (pw - ow) / 2 }), style.Opacity(alpha)).Disabled(func() bool { return !open.Get() })
+					body.Children(func() {
+						ui.DynamicOn(s.curEntry.Get, func(entryNow) {
+							if cur, ok := s.st.Current(); ok {
+								n.body(cur.Track)
+							}
+						})
+					})
 				})
-		}
+		})
 	})
-	switch {
-	case n.open != open:
-		// A control opened or closed the panel as the frame was built:
-		// the next frame moves it.
-		c.AnimationFrame()
-	case n.big && !open && root.Settled("grow") && root.Settled("ink") && root.Settled("fill"):
-		// The panel shrank back, and wasn't opened since.
-		n.big = false
-		n.place(h.compact())
-	}
 }
 
 // closing closes the open panel on Escape, and once the pointer stayed
 // away from it for two seconds while no drag or keyboard focus holds it.
-func (n *notch) closing(c *ui.Context, root ui.Element) {
-	if !n.open {
-		return
+func (n *notch) closing(root ui.Element) {
+	c := ui.Current()
+	open, held := n.openSig(), n.heldSig()
+	over := ui.NewSignal(false)
+	root.OnHover(over.Set)
+	ui.Show(open.Get, func() {
+		ui.Shortcut(0, ui.KeyEscape, n.close)
+	})
+	var cancel func()
+	var arm func()
+	arm = func() {
+		cancel = c.After(notchAway, func() {
+			cancel = nil
+			switch {
+			case !n.open:
+			case over.Peek() || held.Peek() || n.keyHeld():
+				// Held by the keyboard's focus, which tells nothing as it moves.
+				arm()
+			default:
+				n.close()
+			}
+		})
 	}
-	if c.Shortcut(0, ui.KeyEscape) {
-		n.close()
-		return
-	}
-	if root.Hovered() || n.seeking || n.keyFocus {
-		n.away.hold()
-		return
-	}
-	if out, left := n.away.run(c.Now()); out {
-		n.close()
-	} else {
-		c.After(left)
-	}
+	ui.Watch(func() bool { return open.Get() && !over.Get() && !held.Get() }, func(away, _ bool) {
+		if cancel != nil {
+			cancel()
+			cancel = nil
+		}
+		if away {
+			arm()
+		}
+	})
+	ui.OnCleanup(func() {
+		if cancel != nil {
+			cancel()
+		}
+	})
 }
 
 // topRow draws what sits beside the housing: on the left the small cover,
@@ -273,61 +382,71 @@ func (n *notch) closing(c *ui.Context, root ui.Element) {
 // music, or a spinner while the track loads. Nothing is drawn under the
 // camera. Clicking either side opens the panel, or closes it. Right to
 // left, as the panel's body below, the sides swap.
-func (n *notch) topRow(c *ui.Context, cx, alpha float32) {
+func (n *notch) topRow(size ui.Reader[ui.Size], alpha func() float32) {
 	s := n.s
 	h := n.housing
+	open := n.openSig()
 	hw, hh := float32(h.W), float32(h.H)
 	wing, art := float32(h.wing()), float32(h.art())
 	top := (hh - art) / 2
-	if alpha > 0 {
-		open := n.s.buttonBase(c.Key("notch-main")).Absolute().Start(cx-hw/2-wing-notchOpenRoom+6).Top((hh-28)/2).
-			Size(28, 28).Radius(14).Label(locales.NotchPanelOpenMixMusic()).Cursor(ui.CursorPointer).Opacity(alpha).Disabled(!n.open)
-		n.buttonLook(open, false, false)
-		open.Children(func() { ui.Icon(c, icon("mini")).FontSize(15).TextColor(notchWhite) })
-		if open.Clicked() {
+	cx := func() float32 { return size.Get().Width / 2 }
+	ui.Show(func() bool { return alpha() > 0 }, func() {
+		opener := n.s.buttonBase().Key("notch-main").Style(style.Position(style.Absolute), style.InsetStart(func() float32 { return cx() - hw/2 - wing - notchOpenRoom + 6 }), style.Top((hh-28)/2), style.Width(28), style.Height(28), style.Radius(14), style.Cursor(style.CursorPointer), style.Opacity(alpha)).
+			Label(locales.NotchPanelOpenMixMusic()).Disabled(func() bool { return !open.Get() })
+		n.buttonLook(opener, false)
+		opener.Children(func() { ui.Icon(icon("mini")).Style(style.FontSize(15), style.TextColor(notchWhite)) })
+		opener.OnClick(func() {
 			n.openMixMusic("")
-		}
-	}
-	label := locales.NotchPanelOpenPlayer()
-	if n.open {
-		label = locales.NotchPanelClosePlayer()
-	}
-	left := n.s.buttonBase(c.Key("notch-left")).Absolute().Start(cx-hw/2-wing).Top(0).Size(wing, hh).
-		Label(label).Cursor(ui.CursorPointer)
-	if left.FocusVisible() {
-		n.keyFocus = true
-	}
-	left.Children(func() {
-		if alpha < 1 {
-			n.cover(c, "notch-small", art).Absolute().Start(notchInset).Top(top).Radius(art / 5).Opacity(1 - alpha)
-		}
-		if alpha > 0 {
-			ui.Box(c).Absolute().Start(notchInset).Top(top).Size(art, art).Center().Opacity(alpha).Children(func() {
-				ui.Icon(c, notchCollapse).FontSize(art * 0.8).TextColor(notchWhite)
-			})
-		}
-	})
-	if left.Clicked() {
-		n.toggle()
-	}
-	// The right side opens and closes the panel too, for the pointer: the
-	// left is the keyboard's.
-	right := ui.Box(c.Key("notch-right")).Absolute().Start(cx+hw/2).Top(0).Size(wing, hh).Cursor(ui.CursorPointer)
-	right.Children(func() {
-		box := ui.Box(c).Absolute().Start(wing-notchInset-art).Top(top).Size(art, art).Center()
-		if s.st.Loading || s.st.Waiting && s.st.WillPlay {
-			box.Children(func() { ui.Spinner(c).FontSize(art * 0.7).TextColor(notchWhite).Label(locales.PlayerLoading()) })
-			return
-		}
-		playing := s.st.Playing
-		moving := playing && !s.still(c)
-		box.Label(pick(playing, locales.NotchPanelPlaying(), locales.NotchPanelPaused())).Draw(func(p *ui.Painter, r ui.Rect) {
-			drawBars(p, r, playing, moving)
 		})
 	})
-	if right.Clicked() {
+	left := n.s.buttonBase().Key("notch-left").Style(style.Position(style.Absolute), style.InsetStart(func() float32 { return cx() - hw/2 - wing }), style.Top(0), style.Width(wing), style.Height(hh), style.Cursor(style.CursorPointer)).
+		Label(func() string {
+			if open.Get() {
+				return locales.NotchPanelClosePlayer()
+			}
+			return locales.NotchPanelOpenPlayer()
+		})
+	n.keyed(left)
+	left.Children(func() {
+		ui.Show(func() bool { return alpha() < 1 }, func() {
+			n.cover("notch-small", art).Style(style.Position(style.Absolute), style.InsetStart(notchInset), style.Top(top), style.Radius(art/5), style.Opacity(func() float32 { return 1 - alpha() }))
+		})
+		ui.Show(func() bool { return alpha() > 0 }, func() {
+			ui.Box().Style(style.Position(style.Absolute), style.InsetStart(notchInset), style.Top(top), style.Width(art), style.Height(art), style.Align(style.Center), style.Justify(style.Center), style.Opacity(alpha)).Children(func() {
+				ui.Icon(notchCollapse).Style(style.FontSize(art*0.8), style.TextColor(notchWhite))
+			})
+		})
+	})
+	left.OnClick(func() {
 		n.toggle()
-	}
+	})
+	// The right side opens and closes the panel too, for the pointer: the
+	// left is the keyboard's.
+	right := ui.Box().Key("notch-right").Style(style.Position(style.Absolute), style.InsetStart(func() float32 { return cx() + hw/2 }), style.Top(0), style.Width(wing), style.Height(hh), style.Cursor(style.CursorPointer))
+	right.Children(func() {
+		boxStyle := style.Of(style.Position(style.Absolute), style.InsetStart(wing-notchInset-art), style.Top(top), style.Width(art), style.Height(art), style.Align(style.Center), style.Justify(style.Center))
+		ui.Show(func() bool { st := s.play.Get(); return st.Loading || st.Waiting && st.WillPlay }, func() {
+			ui.Box().Style(boxStyle).Children(func() {
+				ui.Spinner().Style(style.FontSize(art*0.7), style.TextColor(notchWhite)).Label(locales.PlayerLoading())
+			})
+		}, func() {
+			box := ui.Box().Style(boxStyle).Label(func() string {
+				return pick(s.play.Get().Playing, locales.NotchPanelPlaying(), locales.NotchPanelPaused())
+			})
+			ui.Effect(func() {
+				s.play.Get()
+				s.still()
+				box.Repaint()
+			})
+			box.Draw(func(p *ui.Painter, r ui.Rect) {
+				playing := s.play.Peek().Playing
+				drawBars(p, r, playing, playing && !s.still())
+			})
+		})
+	})
+	right.OnClick(func() {
+		n.toggle()
+	})
 }
 
 // barsStill are the heights of the bars while the music plays under
@@ -361,164 +480,210 @@ func drawBars(p *ui.Painter, r ui.Rect, playing, moving bool) {
 
 // body is the open panel below the housing: the cover, what plays, the
 // progress and the transport on the left, and the lyrics on the right.
-func (n *notch) body(c *ui.Context, t media.Track) {
+func (n *notch) body(t media.Track) {
 	s := n.s
-	ui.Column(c).Width(232).Shrink(0).Gap(8).Children(func() {
-		ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-			cover := n.s.buttonBase(c.Key("notch-cover")).Size(64, 64).Radius(10).Clip().Shrink(0).
-				Label(locales.NotchPanelShowPlays()).Cursor(ui.CursorPointer)
-			if cover.FocusVisible() {
-				n.keyFocus = true
-			}
-			cover.Children(func() { n.cover(c, "notch-large", 64) })
-			if cover.Clicked() {
+	skips := ui.NewMemo(s.skipsNow)
+	ui.Column().Style(style.Width(232), style.NoShrink(true), style.Gap(8)).Children(func() {
+		ui.Row().Style(style.Gap(12), style.Align(style.Center)).Children(func() {
+			cover := n.s.buttonBase().Key("notch-cover").Style(style.Width(64), style.Height(64), style.Radius(10), style.Overflow(style.Clip), style.NoShrink(true), style.Cursor(style.CursorPointer)).Label(locales.NotchPanelShowPlays())
+			n.keyed(cover)
+			cover.Children(func() { n.cover("notch-large", 64) })
+			cover.OnClick(func() {
 				n.openMixMusic("/now-playing")
-			}
-			ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
-				ui.Text(c, t.Title).FontSize(14).FontWeight(600).TextColor(notchWhite).SingleLine().MinWidth(0)
-				ui.Text(c, names(t.Artists)).FontSize(12).TextColor(notchMuted).SingleLine().MinWidth(0)
+			})
+			ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
+				ui.Text(t.Title).Style(style.FontSize(14), style.FontWeight(600), style.TextColor(notchWhite), style.SingleLine(true), style.MinWidth(0))
+				ui.Text(names(t.Artists)).Style(style.FontSize(12), style.TextColor(notchMuted), style.SingleLine(true), style.MinWidth(0))
 			})
 		})
-		n.progress(c, t)
+		n.progress(t)
 		// An episode's skip buttons sit inside previous and next (skip.go),
 		// closer, in the panel's 232 points.
-		skips := s.skipsShow()
-		gap := float32(14)
-		if skips {
-			gap = 8
-		}
-		ui.Row(c).Direction(ui.LeftToRight).Gap(gap).Justify(ui.Center).AlignItems(ui.Center).Children(func() {
-			if n.transport(c, "notch-previous", "previous", locales.PlayerPrevious(), false, false).Clicked() {
+		loading := func() bool { return s.play.Get().Loading }
+		ui.Row().Direction(ui.LeftToRight).Style(style.Gap(func() float32 { return pick(skips.Get(), float32(8), float32(14)) }), style.Justify(style.Center), style.Align(style.Center)).Children(func() {
+			n.transport("notch-previous", is("previous"), is(locales.PlayerPrevious()), false, never).OnClick(func() {
 				s.p.Previous()
-			}
-			if skips && n.transport(c, "notch-skip-back", s.skipIcon(false), s.skipLabel(false), false, s.st.Loading).Clicked() {
-				s.skip(false)
-			}
-			name, label := toggleOf(s.st)
-			toggle := n.transport(c, "notch-toggle", name, label, true, s.st.Loading)
-			if toggle.Clicked() {
+			})
+			ui.Show(skips.Get, func() {
+				n.transport("notch-skip-back", func() string { return s.skipIcon(false) }, func() string { return s.skipLabel(false) }, false, loading).OnClick(func() {
+					s.skip(false)
+				})
+			})
+			toggle := n.transport("notch-toggle",
+				func() string { name, _ := toggleOf(s.play.Get()); return name },
+				func() string { _, label := toggleOf(s.play.Get()); return label }, true, loading)
+			toggle.OnClick(func() {
 				s.p.Toggle()
-			}
-			if skips && n.transport(c, "notch-skip-forward", s.skipIcon(true), s.skipLabel(true), false, s.st.Loading).Clicked() {
-				s.skip(true)
-			}
-			if n.transport(c, "notch-next", "next", locales.PlayerNext(), false, false).Clicked() {
+			})
+			ui.Show(skips.Get, func() {
+				n.transport("notch-skip-forward", func() string { return s.skipIcon(true) }, func() string { return s.skipLabel(true) }, false, loading).OnClick(func() {
+					s.skip(true)
+				})
+			})
+			n.transport("notch-next", is("next"), is(locales.PlayerNext()), false, never).OnClick(func() {
 				s.p.Next()
-			}
+			})
 		})
 	})
-	ui.Column(c).Grow(1).MinWidth(0).Justify(ui.Center).Gap(4).Children(func() { n.lyrics(c, t) })
+	ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Justify(style.Center), style.Gap(4)).Children(func() { n.lyrics(t) })
 }
 
 // cover is the artwork of what plays, side points wide, or a grey square
 // while it loads.
-func (n *notch) cover(c *ui.Context, key string, side float32) ui.Element {
+func (n *notch) cover(key string, side float32) ui.Element {
 	s := n.s
-	if cur, ok := s.st.Current(); ok && cur.Track.ID != n.artOf {
-		// Asked for once a track, not each frame: artworkURL sorts.
-		n.artOf, n.artURL = cur.Track.ID, artworkURL(cur.Track.Artwork, notchArtPixels)
+	bitmap := func() *ui.Bitmap {
+		cur, ok := s.play.Get().Current()
+		if !ok {
+			return nil
+		}
+		if cur.Track.ID != n.artOf {
+			// Asked for once a track, not each frame: artworkURL sorts.
+			n.artOf, n.artURL = cur.Track.ID, artworkURL(cur.Track.Artwork, notchArtPixels)
+		}
+		return s.art.getLarge(n.artURL, notchArtPixels)
 	}
-	b := s.art.getLarge(c, n.artURL, notchArtPixels)
-	box := ui.Box(c.Key(key)).Size(side, side).Shrink(0).Clip()
-	if b == nil {
-		return box.Background(ui.RGB(40, 40, 40))
-	}
-	return box.Children(func() { ui.Image(c, b).Size(side, side).Fit(ui.Cover) })
+	box := ui.Box().Key(key).Style(style.Width(side), style.Height(side), style.NoShrink(true), style.Overflow(style.Clip),
+		style.Background(func() style.Color {
+			if bitmap() == nil {
+				return style.RGB(40, 40, 40)
+			}
+			return style.Transparent
+		}))
+	return box.Children(func() {
+		ui.Image(func() ui.ImageSource {
+			if b := bitmap(); b != nil {
+				return b
+			}
+			return nil
+		}).Fit(ui.Cover).Style(style.Width(side), style.Height(side))
+	})
 }
 
 // transport is a button of the panel's transport: the main one a white
 // circle, the others a glyph.
-func (n *notch) transport(c *ui.Context, key, name, label string, main, disabled bool) ui.Element {
+func (n *notch) transport(key string, name, label func() string, main bool, disabled func() bool) ui.Element {
 	size, ink := float32(32), notchWhite
 	if main {
 		size, ink = 38, notchBlack
 	}
-	b := n.s.buttonBase(c.Key(key)).Size(size, size).Radius(size / 2).Label(label).Cursor(ui.CursorPointer).Disabled(disabled)
-	n.buttonLook(b, main, disabled)
+	b := n.s.buttonBase().Key(key).Style(style.Width(size), style.Height(size), style.Radius(size/2), style.Cursor(style.CursorPointer)).Label(label).Disabled(disabled)
+	n.buttonLook(b, main)
 	glyph := float32(18)
-	if strings.HasPrefix(name, "skip") {
+	if strings.HasPrefix(name(), "skip") {
 		// A skip's seconds, inside its circle, take a larger glyph.
 		glyph = 22
 	}
-	b.Children(func() { ui.Icon(c, icon(name)).FontSize(glyph).TextColor(ink) })
+	b.Children(func() {
+		ui.Icon(func() *ui.SVG { return icon(name()) }).Style(style.FontSize(glyph), style.TextColor(ink))
+	})
 	return b
 }
 
 // buttonLook styles a button of the panel: a white circle when main, a
 // tint while hovered or pressed otherwise, dimmed when disabled. A focus
 // that came from the keyboard keeps the panel open.
-func (n *notch) buttonLook(b ui.Element, main, disabled bool) {
-	switch {
-	case main:
-		b.Background(notchWhite)
-	case b.Pressed():
-		b.Background(ui.RGBA(255, 255, 255, 0.24))
-	case b.Hovered():
-		b.Background(ui.RGBA(255, 255, 255, 0.12))
+func (n *notch) buttonLook(b ui.Element, main bool) {
+	if main {
+		b.Style(style.Background(notchWhite))
+	} else {
+		b.Style(style.Hover(style.Background(style.RGBA(255, 255, 255, 0.12))), style.Pressed(style.Background(style.RGBA(255, 255, 255, 0.24))))
 	}
-	if disabled {
-		b.Opacity(0.45)
-	}
-	if b.FocusVisible() {
-		n.keyFocus = true
-	}
+	b.Style(style.Disabled(style.Opacity(0.225)))
+	n.keyed(b)
 }
 
 // progress is the thin bar of how far the track played, between the time
 // played and its length: dragging it, or its arrow keys, seek, once the
 // drag ends. Dragging it keeps the panel open.
-func (n *notch) progress(c *ui.Context, t media.Track) {
+func (n *notch) progress(t media.Track) {
 	s := n.s
-	dur := s.st.Duration
-	if dur <= 0 {
-		dur = ms(t.DurationMs)
-	}
-	if !n.seeking {
-		n.seekTo = s.st.Position.Seconds()
-	}
-	ui.Row(c).Direction(ui.LeftToRight).Gap(8).AlignItems(ui.Center).Children(func() {
-		caption := func(text string) {
-			ui.Text(c, text).FontSize(11).TextColor(notchMuted).FontFeatures("tnum").Width(34).TextAlign(ui.Center).Shrink(0)
+	at := s.seekSig()
+	dur := ui.NewMemo(func() time.Duration {
+		if d := s.play.Get().Duration; d > 0 {
+			return d
 		}
-		if s.st.Live {
-			caption(locales.PlayerLive())
-		} else {
-			caption(clock(time.Duration(n.seekTo * float64(time.Second))))
+		return ms(t.DurationMs)
+	})
+	live := ui.NewMemo(func() bool { return s.play.Get().Live })
+	held, hover, thumbKeys := n.heldSig(), ui.NewSignal(false), ui.NewSignal(false)
+	ui.Watch(s.pos.Get, func(v, _ time.Duration) {
+		if !n.seeking {
+			at.Set(v.Seconds())
 		}
-		seek := ui.SliderBase(c.Key("notch-seek"), &n.seekTo, 0, max(dur.Seconds(), 1)).Grow(1).MinWidth(0).
-			Height(14).PaddingX(4).Label(locales.PlayerSeek()).Disabled(s.st.Live || s.st.Loading)
-		_, _, held := seek.Dragged()
-		if !held && (n.seeking || seek.Changed()) {
-			s.p.Seek(time.Duration(n.seekTo * float64(time.Second)))
+	})
+	ui.Row().Direction(ui.LeftToRight).Style(style.Gap(8), style.Align(style.Center)).Children(func() {
+		caption := func(text func() string) {
+			ui.Text(text).Style(style.FontSize(11), style.TextColor(notchMuted), style.FontFeatures("tnum"), style.Width(34), style.TextAlign(style.Center), style.NoShrink(true))
 		}
-		n.seeking = held
-		keys := seek.FocusVisible()
-		if keys {
-			n.keyFocus = true
-		}
-		done := float32(0)
-		if d := max(dur.Seconds(), 1); !s.st.Live {
-			done = float32(min(max(n.seekTo/d, 0), 1))
-		}
-		thumb := held || keys || seek.Hovered()
+		caption(func() string {
+			if live.Get() {
+				return locales.PlayerLive()
+			}
+			return clock(time.Duration(at.Get() * float64(time.Second)))
+		})
+		seek := ui.SliderBase(at, 0, func() float64 { return max(dur.Get().Seconds(), 1) }).Key("notch-seek").Style(style.Grow(1), style.MinWidth(0), style.Height(14), style.Padding(0, 4, 0, 4)).
+			Label(locales.PlayerSeek()).Disabled(func() bool { return live.Get() || s.play.Get().Loading })
+		n.keyed(seek)
+		seek.OnPointer(func(ev ui.PointerEvent) {
+			switch ev.Kind {
+			case ui.PointerPress:
+				if ev.Button == 0 {
+					held.Set(true)
+					n.seeking = true
+				}
+			case ui.PointerRelease, ui.PointerCancel:
+				if !held.Peek() {
+					return
+				}
+				held.Set(false)
+				n.seeking = false
+				s.p.Seek(time.Duration(at.Peek() * float64(time.Second)))
+			}
+		})
+		// The keys step it, with no press on it.
+		seek.OnChange(func() {
+			if !held.Peek() {
+				s.p.Seek(time.Duration(at.Peek() * float64(time.Second)))
+			}
+		})
+		seek.OnFocus(func(bool) { thumbKeys.Set(seek.FocusVisible()) })
 		// The bar fills from the left, as the marks go.
-		s.markTip(seek, dur, 4, false)
+		s.markTip(seek, dur.Get, 4, false, hover.Set)
+		ui.Effect(func() {
+			at.Get()
+			dur.Get()
+			live.Get()
+			held.Get()
+			hover.Get()
+			thumbKeys.Get()
+			s.loopTicks().Get()
+			s.play.Get()
+			seek.Repaint()
+		})
 		seek.Draw(func(p *ui.Painter, r ui.Rect) {
+			d := dur.Peek()
+			done := float32(0)
+			if !live.Peek() {
+				done = float32(min(max(at.Peek()/max(d.Seconds(), 1), 0), 1))
+			}
+			thumb := held.Peek() || thumbKeys.Peek() || hover.Peek()
 			x, y, w := r.X+4, r.Y+r.H/2, r.W-8
-			p.Fill(ui.Rect{X: x, Y: y - 1.5, W: w, H: 3}, ui.RGBA(255, 255, 255, 0.25), 1.5)
+			p.Fill(ui.Rect{X: x, Y: y - 1.5, W: w, H: 3}, style.RGBA(255, 255, 255, 0.25), 1.5)
 			p.Fill(ui.Rect{X: x, Y: y - 1.5, W: w * done, H: 3}, notchWhite, 1.5)
-			if !s.st.Live {
-				s.paintMarks(p, ui.Rect{X: x, Y: y - 1.5, W: w, H: 3}, dur, false)
+			if !live.Peek() {
+				s.paintMarks(p, ui.Rect{X: x, Y: y - 1.5, W: w, H: 3}, d, false)
 			}
 			if thumb {
 				p.Fill(ui.Rect{X: x + w*done - 4.5, Y: y - 4.5, W: 9, H: 9}, notchWhite, 4.5)
 			}
 		})
-		if s.st.Live {
-			caption("")
-		} else {
-			caption(clockLength(dur))
-		}
+		caption(func() string {
+			if live.Get() {
+				return ""
+			}
+			return clockLength(dur.Get())
+		})
 	})
 }
 
@@ -526,90 +691,97 @@ func (n *notch) progress(c *ui.Context, t media.Track) {
 // lines before and after it, following the music; plain lyrics or none
 // say why, and a lookup that failed can be tried again. They come from
 // Catalog.Lyrics, which keeps them: opening the panel doesn't ask again.
-func (n *notch) lyrics(c *ui.Context, t media.Track) {
+func (n *notch) lyrics(t media.Track) {
 	if t.IsEpisode() {
 		// An episode has its chapters in their place (episodedetails.go).
-		n.chapters(c, t)
+		n.chapters(t)
 		return
 	}
 	s := n.s
-	note := func(text string) {
-		ui.Text(c, text).FontSize(12).TextColor(notchMuted).MaxLines(3)
-	}
-	l := fetch(s, lyricsKey(t), func(ctx context.Context) (lyrics.Lyrics, error) { return s.svc.Catalog.Lyrics(ctx, t) })
-	switch {
-	case !l.done:
-		note(locales.NotchPanelLyricsLooking())
-		return
-	case l.err != nil:
-		note(errorText(l.err))
-		// A track without lyrics stays so; a failure may pass.
-		if !errors.Is(l.err, lyrics.ErrNotFound) {
-			again := n.s.buttonBase(c.Key("notch-lyrics-retry")).Padding(4, 10).Radius(12).Border(1, notchMuted).
-				AlignSelf(ui.Start).Label(locales.WidgetsTryAgain()).Cursor(ui.CursorPointer)
-			n.buttonLook(again, false, false)
-			again.Children(func() { ui.Text(c, locales.WidgetsTryAgain()).FontSize(12).TextColor(notchWhite) })
-			if again.Clicked() {
-				s.forget(lyricsKey(t))
-			}
+	// Made again as the lyrics load.
+	s.island(func() {
+		note := func(text string) {
+			ui.Text(text).Style(style.FontSize(12), style.TextColor(notchMuted), style.MaxLines(3))
 		}
-		return
-	case l.value.Instrumental:
-		note(locales.NotchPanelInstrumental())
-		return
-	case !l.value.Synced || len(l.value.Lines) == 0:
-		note(locales.NotchPanelNoTimed())
-		return
-	}
-	lines := l.value.Lines
-	at := s.sungAt(c, t, l.value)
-	// In Latin letters, as the user shows the lyrics of their language
-	// (lyricsromanize.go), or an embedded translation alongside them.
-	latin, how := s.latinLines(t, l.value)
-	hasTrans, _ := embeddedParts(l.value, s.translateTarget())
-	showTrans := hasTrans && !s.lyricsView.embeddedOff[t.ID]
-	tMode := s.set.LyricsTranslateMode
-	line := func(i int) string {
-		orig := notchLine(lines, latin, how, i)
-		if showTrans && i >= 0 && i < len(l.value.Translation.Lines) {
-			if trText := l.value.Translation.Lines[i].Text; trText != "" && (tMode == settings.TranslateAbove || tMode == settings.TranslateOnly) {
-				return trText
+		l := fetch(s, lyricsKey(t), func(ctx context.Context) (lyrics.Lyrics, error) { return s.svc.Catalog.Lyrics(ctx, t) })
+		switch {
+		case !l.done:
+			note(locales.NotchPanelLyricsLooking())
+			return
+		case l.err != nil:
+			note(errorText(l.err))
+			// A track without lyrics stays so; a failure may pass.
+			if !errors.Is(l.err, lyrics.ErrNotFound) {
+				again := n.s.buttonBase().Key("notch-lyrics-retry").Style(style.Padding(4, 10), style.Radius(12), style.BorderWidth(1), style.BorderColor(notchMuted), style.AlignSelf(style.Start), style.Cursor(style.CursorPointer)).Label(locales.WidgetsTryAgain())
+				n.buttonLook(again, false)
+				again.Children(func() { ui.Text(locales.WidgetsTryAgain()).Style(style.FontSize(12), style.TextColor(notchWhite)) })
+				again.OnClick(func() {
+					s.forget(lyricsKey(t))
+				})
 			}
+			return
+		case l.value.Instrumental:
+			note(locales.NotchPanelInstrumental())
+			return
+		case !l.value.Synced || len(l.value.Lines) == 0:
+			note(locales.NotchPanelNoTimed())
+			return
 		}
-		return orig
-	}
-	underLine := func() string {
-		if showTrans && at >= 0 && at < len(l.value.Translation.Lines) {
-			if trText := l.value.Translation.Lines[at].Text; trText != "" {
-				switch tMode {
-				case settings.TranslateAbove:
-					return notchLine(lines, latin, how, at)
-				case settings.TranslateOnly:
-					return ""
-				default:
+		lines := l.value.Lines
+		at := ui.NewMemo(func() int {
+			s.pos.Get()
+			return s.sungAt(t, l.value)
+		})
+		// In Latin letters, as the user shows the lyrics of their language
+		// (lyricsromanize.go), or an embedded translation alongside them.
+		latin, how := s.latinLines(t, l.value)
+		hasTrans, _ := embeddedParts(l.value, s.translateTarget())
+		showTrans := hasTrans && !s.lyricsView.embeddedOff[t.ID]
+		tMode := s.set.LyricsTranslateMode
+		line := func(i int) string {
+			orig := notchLine(lines, latin, how, i)
+			if showTrans && i >= 0 && i < len(l.value.Translation.Lines) {
+				if trText := l.value.Translation.Lines[i].Text; trText != "" && (tMode == settings.TranslateAbove || tMode == settings.TranslateOnly) {
 					return trText
 				}
 			}
+			return orig
 		}
-		return notchUnder(latin, how, at)
-	}
-	if at > 0 {
-		ui.Text(c, line(at-1)).FontSize(12).TextColor(notchMuted).SingleLine().MinWidth(0)
-	}
-	ui.Text(c, line(at)).FontSize(15).FontWeight(600).TextColor(notchWhite).MaxLines(2).MinWidth(0)
-	if under := underLine(); under != "" {
-		ui.Text(c, under).FontSize(12).TextColor(notchMuted).SingleLine().MinWidth(0)
-	}
-	if at+1 < len(lines) {
-		ui.Text(c, line(at+1)).FontSize(12).TextColor(notchMuted).SingleLine().MinWidth(0)
-	}
-	// Where the lyrics come from, and who gave them to it, as the lyrics
-	// panel says: some licences ask for it wherever the lyrics show.
-	if src := l.value; src.Source != "" {
-		ui.RichText(c).FontSize(11).TextColor(notchMuted).MaxLines(1).MinWidth(0).Padding(4, 0, 0).Children(func() {
-			s.creditParts(c, src)
+		underLine := func(at int) string {
+			if showTrans && at >= 0 && at < len(l.value.Translation.Lines) {
+				if trText := l.value.Translation.Lines[at].Text; trText != "" {
+					switch tMode {
+					case settings.TranslateAbove:
+						return notchLine(lines, latin, how, at)
+					case settings.TranslateOnly:
+						return ""
+					default:
+						return trText
+					}
+				}
+			}
+			return notchUnder(latin, how, at)
+		}
+		ui.DynamicOn(at.Get, func(at int) {
+			if at > 0 {
+				ui.Text(line(at-1)).Style(style.FontSize(12), style.TextColor(notchMuted), style.SingleLine(true), style.MinWidth(0))
+			}
+			ui.Text(line(at)).Style(style.FontSize(15), style.FontWeight(600), style.TextColor(notchWhite), style.MaxLines(2), style.MinWidth(0))
+			if under := underLine(at); under != "" {
+				ui.Text(under).Style(style.FontSize(12), style.TextColor(notchMuted), style.SingleLine(true), style.MinWidth(0))
+			}
+			if at+1 < len(lines) {
+				ui.Text(line(at+1)).Style(style.FontSize(12), style.TextColor(notchMuted), style.SingleLine(true), style.MinWidth(0))
+			}
 		})
-	}
+		// Where the lyrics come from, and who gave them to it, as the lyrics
+		// panel says: some licences ask for it wherever the lyrics show.
+		if src := l.value; src.Source != "" {
+			ui.RichText(func() {
+				s.creditParts(src)
+			}).Style(style.FontSize(11), style.TextColor(notchMuted), style.MaxLines(1), style.MinWidth(0), style.Padding(4, 0, 0))
+		}
+	})
 }
 
 // lerp is the value t of the way from a to b.
@@ -617,6 +789,14 @@ func lerp(a, b, t float32) float32 { return a + (b-a)*t }
 
 // b2f is 1 for true, 0 for false.
 func b2f(v bool) float32 {
+	if v {
+		return 1
+	}
+	return 0
+}
+
+// b2i is 1 for true, 0 for false: the index of a segmented choice of two.
+func b2i(v bool) int {
 	if v {
 		return 1
 	}

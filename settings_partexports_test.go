@@ -20,8 +20,8 @@ func TestPartExportsSetting(t *testing.T) {
 		t.Fatalf("the group doesn't come into view: %q", tt.Texts())
 	}
 	on, _ := tt.AccessByRole(ui.RoleSwitch, "Skip the parts SponsorBlock marks")
-	tt.ClickAt(on.Bounds.X+on.Bounds.W/2, on.Bounds.Y+on.Bounds.H/2)
-	s.drain()
+	tt.ClickAt(pt(on.Bounds.X+on.Bounds.W/2, on.Bounds.Y+on.Bounds.H/2))
+	drain(s)
 	tt.Frame()
 	if !reveal(tt, "Leave marked parts out of exports") {
 		t.Fatalf("the row doesn't come into view: %q", tt.Texts())
@@ -33,8 +33,8 @@ func TestPartExportsSetting(t *testing.T) {
 	if !ok || sw.Checked {
 		t.Fatalf("no switch, or on at first: %+v", sw)
 	}
-	tt.ClickAt(sw.Bounds.X+sw.Bounds.W/2, sw.Bounds.Y+sw.Bounds.H/2)
-	s.drain()
+	tt.ClickAt(pt(sw.Bounds.X+sw.Bounds.W/2, sw.Bounds.Y+sw.Bounds.H/2))
+	drain(s)
 	tt.Frame()
 	if !s.svc.Preferences.Get().SkipParts.Exports {
 		t.Fatal("the switch didn't turn it on")

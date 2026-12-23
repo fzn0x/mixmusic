@@ -4759,7 +4759,7 @@
   "wavyProgressDescription": "الجزء المُشغَّل من شريط التقديم موجة رقيقة تتحرك أثناء تشغيل الموسيقى وتستلقي مسطحة أثناء الإيقاف المؤقت. وتثبت حين يطلب نظامك حركة أقل.",
   "wavyProgressTitle": "شريط تقدّم متموّج",
   "webViewMissing": "يتطلب {feature, select, signIn {تسجيل الدخول إلى YouTube Music} spotifySignIn {تسجيل الدخول إلى Spotify} spotify {تشغيل Spotify في MixMusic} videos {عرض مقاطع الفيديو الموسيقية} other {هذا}} عارض الويب الخاص بالنظام، وهو غير موجود على هذا الكمبيوتر",
-  "webViewMissingLinux": "يتطلب {feature, select, signIn {تسجيل الدخول إلى YouTube Music} spotifySignIn {تسجيل الدخول إلى Spotify} spotify {تشغيل Spotify في MixMusic} videos {عرض مقاطع الفيديو الموسيقية} other {هذا}} WebKitGTK، وهو غير موجود على هذا الكمبيوتر: ثبّت libwebkit2gtk-4.1-0 على Debian وUbuntu، وwebkit2gtk4.1 على Fedora",
+  "webViewMissingLinux": "يتطلب {feature, select, signIn {تسجيل الدخول إلى YouTube Music} spotifySignIn {تسجيل الدخول إلى Spotify} spotify {تشغيل Spotify في MixMusic} videos {عرض مقاطع الفيديو الموسيقية} other {هذا}} WebKitGTK، وهو غير موجود على هذا الكمبيوتر: ثبّت libwebkitgtk-6.0-4 على Debian وUbuntu، وwebkitgtk6.0 على Fedora",
   "webViewMissingWindows": "يتطلب {feature, select, signIn {تسجيل الدخول إلى YouTube Music} spotifySignIn {تسجيل الدخول إلى Spotify} spotify {تشغيل Spotify في MixMusic} videos {عرض مقاطع الفيديو الموسيقية} other {هذا}} WebView2 Runtime من Microsoft، وهو غير موجود على هذا الكمبيوتر: احصل عليه من https://go.microsoft.com/fwlink/p/?LinkId=2124703",
   "welcomeChange": "يمكنك تغيير هذا في أي وقت في الإعدادات › الحسابات.",
   "welcomeContinue": "متابعة",

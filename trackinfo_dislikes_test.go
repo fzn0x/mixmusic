@@ -10,6 +10,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
 )
 
@@ -19,7 +20,7 @@ func withDislikes(t *testing.T, fake func() (dislikeEstimate, error)) *atomic.In
 	t.Helper()
 	var asked atomic.Int32
 	was := dislikesOf
-	dislikesOf = func(*shell, context.Context, media.Track) (dislikeEstimate, error) {
+	dislikesOf = func(*shell, context.Context, media.Track, *player.Source) (dislikeEstimate, error) {
 		asked.Add(1)
 		return fake()
 	}
@@ -62,7 +63,7 @@ func TestTrackInfoDislikesLeftOut(t *testing.T) {
 		tt := tester(t, s)
 		s.showTrackInfo(media.Track{ID: "yt:dQw4w9WgXcQ", Source: media.SourceYouTube, Title: "Teardrop"})
 		until(t, s, tt, "the dialog", func() bool { return tt.HasText("Opus in WebM") && asked.Load() > 0 })
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if tt.HasText("Dislikes") || tt.HasText("an estimate") || !tt.HasText("Opus in WebM") {
 			t.Errorf("%s: the dialog shows %q", name, tt.Texts())
@@ -93,10 +94,44 @@ func TestDislikesSwitch(t *testing.T) {
 	}
 	for _, want := range []bool{true, false} {
 		tt.Key(0, ui.KeySpace)
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if got := s.svc.Preferences.Get().ShowDislikes; got != want {
 			t.Errorf("the switch left the estimates %v, not %v", got, want)
 		}
+	}
+}
+
+// TestDislikesOfWhatPlays asks for the dislikes of a track with the source
+// it played from as Track info opened, read there: the ask runs beside the
+// main thread, which signals are of.
+func TestDislikesOfWhatPlays(t *testing.T) {
+	saved, was := startLoad, dislikesOf
+	t.Cleanup(func() { startLoad, dislikesOf = saved, was })
+	var asks []func()
+	startLoad = func(ask func()) { asks = append(asks, ask) }
+	var got []*player.Source
+	dislikesOf = func(_ *shell, _ context.Context, _ media.Track, now *player.Source) (dislikeEstimate, error) {
+		got = append(got, now)
+		return dislikeEstimate{}, nil
+	}
+	s := newTestShell(t)
+	s.setPref(func(st *settings.Settings) { st.ShowDislikes = true })
+	s.p.PlayTracks(testTracks[:1], 0)
+	s.settle(t, func(st player.State) bool { return st.Playing && st.Source != nil })
+	tt := partTester(t, s, func() { s.island(func() { s.dislikeRows(testTracks[0]) }) }, 400, 200)
+	tt.Frame()
+	made := len(tt.Remakes())
+	s.editPlay(func(st *player.State) { st.Source = nil })
+	drain(s)
+	tt.Frame()
+	if again := tt.Remakes()[made:]; len(again) != 0 {
+		t.Errorf("what plays changed, and the row was made again: %+v", again)
+	}
+	for _, ask := range asks {
+		ask()
+	}
+	if len(got) != 1 || got[0] == nil {
+		t.Errorf("asked with %v, not the source that played", got)
 	}
 }

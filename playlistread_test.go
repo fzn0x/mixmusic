@@ -132,7 +132,7 @@ func waitFor(t *testing.T, s *shell, ok func() bool) {
 		if time.Now().After(deadline) {
 			t.Fatal("the page didn't take what the reading told it")
 		}
-		s.drain()
+		drain(s)
 	}
 }
 
@@ -188,7 +188,7 @@ func TestLongPlaylistPlayGivesWay(t *testing.T) {
 	s.settle(t, func(st player.State) bool { return st.Playing })
 	f.page(t, s, tt)
 	f.page(t, s, tt)
-	s.drain()
+	drain(s)
 	if q := s.p.State().Queue; len(q) != 1 {
 		t.Errorf("the playlist took the place of what the user played: %d tracks", len(q))
 	}
@@ -202,6 +202,8 @@ func TestLongPlaylistPlayWaitsThroughRefresh(t *testing.T) {
 	head := s.loads["playlist:"+longPlaylistID].(*loaded[media.Playlist])
 	head.value.Tracks, head.value.More = testTracks, ""
 	head.answers++
+	head.changed()
+	redraw(s)
 	tt.Frame()
 	s.settle(t, func(st player.State) bool { return len(st.Queue) == len(testTracks) && st.Index == 0 && st.Playing })
 }
@@ -281,7 +283,7 @@ func TestLongQueueBuildsNearRows(t *testing.T) {
 	}
 	s.p.PlayTracks(tracks, 0)
 	s.settle(t, func(st player.State) bool { return len(st.Queue) == len(tracks) && st.Playing })
-	s.panel = "queue"
+	s.panel.Set("queue")
 	tt := tester(t, s)
 	tt.Frame()
 	if !tt.HasText("Song 1") || tt.HasText("Song 2999") {
@@ -292,7 +294,7 @@ func TestLongQueueBuildsNearRows(t *testing.T) {
 	}
 	// Scrolled to its end, it shows the last.
 	r, _ := tt.Find("Song 1")
-	tt.Scroll(r.X+r.W/2, r.Y+r.H/2, 0, 1e6)
+	tt.Scroll(pt(r.X+r.W/2, r.Y+r.H/2), 0, 1e6)
 	tt.Frame()
 	if !tt.HasText("Song 2999") || tt.HasText("Song 1") {
 		t.Errorf("scrolled to its end, the queue shows the last entry %v, the first %v", tt.HasText("Song 2999"), tt.HasText("Song 1"))

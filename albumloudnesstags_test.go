@@ -68,7 +68,7 @@ func TestAlbumWritesLoudnessTags(t *testing.T) {
 	// The notice comes after the file is written and read again, on the
 	// main thread: wait for it.
 	for deadline := time.Now().Add(20 * time.Second); ; {
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if tt.HasText("Wrote ReplayGain tags into 1 song of Tones.") {
 			break

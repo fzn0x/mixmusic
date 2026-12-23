@@ -78,7 +78,7 @@ func TestPseudoLocalePlaybackError(t *testing.T) {
 	usePseudoLocale(t)
 	s := newTestShellWith(t, nil, func(a *app.App) player.Services { return ytdlpMissingPlayer{testPlayer{a: a}} }, player.Saved{})
 	s.main = true
-	t.Cleanup(s.p.Notices(func(n player.Notice) { s.update(func() { s.notes = append(s.notes, n) }) }))
+	t.Cleanup(s.p.Notices(func(n player.Notice) { s.update(func() { s.tell(n) }) }))
 	tt := tester(t, s)
 	tt.SetLocale("en-XA")
 	s.p.PlayTracks([]media.Track{brokenTrack}, 0)
@@ -87,7 +87,7 @@ func TestPseudoLocalePlaybackError(t *testing.T) {
 		if time.Now().After(deadline) {
 			t.Fatalf("no toast says %q: %q", want, tt.Texts())
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 	checkPseudo(t, "The toast of a track that couldn't play", tt.Texts(), brokenTrack.Title, "The Band")

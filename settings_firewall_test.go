@@ -63,8 +63,12 @@ func firewallShows(t *testing.T, s *shell, tt *ui.Tester, about string) {
 	until(t, s, tt, "the firewall's row tells "+about, func() bool { return tt.HasText(locales.FirewallTitle()) && tt.HasText(about) })
 }
 
-// reread has the settings read the firewall again at the next frame.
-func reread(s *shell) { s.firewall.reread() }
+// reread has the settings read the firewall again, as the page is made
+// next.
+func reread(s *shell) {
+	s.firewall.reread()
+	s.touch()
+}
 
 // TestFirewallAllow lets MixMusic in when Cancel kept it out: the row
 // tells why, Allow asks the firewall to let it in, a toast says so, and

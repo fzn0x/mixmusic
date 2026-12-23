@@ -5,8 +5,8 @@ import (
 	"runtime"
 
 	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -39,14 +39,12 @@ func waylandSession(goos string, env func(string) string) bool {
 var canKeepOnTop = func() bool { return !waylandSession(runtime.GOOS, os.Getenv) }
 
 // keepOnTopRow turns keeping the main window on top on and off.
-func (s *shell) keepOnTopRow(c *ui.Context) {
+func (s *shell) keepOnTopRow() {
 	if !canKeepOnTop() {
 		return
 	}
-	s.row(c, keepOnTopTitle(), keepOnTopDescription(), func() {
-		if s.switchOf(c.Key("keep-on-top"), &s.set.KeepOnTop).Label(keepOnTopTitle()).Changed() {
-			s.save()
-		}
+	s.row(keepOnTopTitle(), keepOnTopDescription(), func() {
+		s.toggle(func(st *settings.Settings) *bool { return &st.KeepOnTop }, keepOnTopTitle()).Key("keep-on-top")
 	}, "always on top float pin above other windows")
 }
 
@@ -97,7 +95,7 @@ func (s *shell) toggleOnTop() {
 	if !s.set.KeepOnTop {
 		msg = locales.OnTopNoLonger()
 	}
-	s.notes = append(s.notes, notice(msg))
+	s.tell(notice(msg))
 }
 
 // windowMenu is macOS's Window menu: the system's, which lists the windows

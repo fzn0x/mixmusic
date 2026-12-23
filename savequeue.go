@@ -18,6 +18,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -45,14 +46,15 @@ func queueToSave(q []player.Item, at int) []media.Track {
 
 // saveQueueButton is Save, while the queue holds a track: it opens the
 // menu that saves the queue.
-func (s *shell) saveQueueButton(c *ui.Context, key string) {
-	if len(s.st.Queue) == 0 {
-		return
-	}
+func (s *shell) saveQueueButton(key string) {
 	k := &s.lk
-	save := s.buttonBase(c.Key(key)).Label(locales.SaveQueueButtonLabel()).Tooltip(locales.SaveQueueButtonLabel()).Cursor(ui.CursorPointer)
-	save.Menu(s.saveQueueMenu)
-	save.Children(func() { ui.Text(c, k.words(locales.SaveQueueButton())).FontSize(k.smallSize()).TextColor(k.accent) })
+	ui.Show(func() bool { return len(s.play.Get().Queue) > 0 }, func() {
+		save := s.buttonBase().Key(key).Label(locales.SaveQueueButtonLabel()).Tooltip(locales.SaveQueueButtonLabel()).Style(style.Cursor(style.CursorPointer))
+		save.Menu(s.saveQueueMenu)
+		save.Children(func() {
+			ui.Text(k.words(locales.SaveQueueButton())).Style(style.FontSize(k.smallSize()), style.TextColor(k.accent))
+		})
+	})
 }
 
 // saveQueueMenu is the menu of Save: what it takes, then where it goes.
@@ -60,17 +62,17 @@ func (s *shell) saveQueueMenu(m *ui.Menu) {
 	tracks := queueToSave(s.st.Queue, s.st.Index)
 	m.Item(locales.SaveQueueWhole(len(tracks))).Disabled(true)
 	m.Separator()
-	if m.Item(locales.ExploreNewMixItem()).Chosen() {
+	m.Item(locales.ExploreNewMixItem()).OnClick(func() {
 		s.askSaveName(locales.RailNewMix(), saveTarget{create: media.SourceLocal}, tracks)
-	}
+	})
 	for _, p := range s.svc.Collection.Playlists() {
 		item := m.Item(p.Title)
 		if s.pinned(p.ID) {
 			item.Icon(pinMenuIcon())
 		}
-		if item.Chosen() {
+		item.OnClick(func() {
 			s.saveTo(saveTarget{playlist: p}, tracks)
-		}
+		})
 	}
 	if s.signedIn(media.SourceYouTube) || s.signedIn(media.SourceSpotify) {
 		m.Separator()
@@ -84,9 +86,9 @@ func (s *shell) saveQueueMenu(m *ui.Menu) {
 func (s *shell) servicePlaylistMenus(m *ui.Menu, tracks []media.Track) {
 	if s.signedIn(media.SourceYouTube) {
 		m.Submenu(sourceName(media.SourceYouTube), func(m *ui.Menu) {
-			if m.Item(locales.ExploreNewPlaylist()).Chosen() {
+			m.Item(locales.ExploreNewPlaylist()).OnClick(func() {
 				s.askSaveName(locales.ExploreNewYouTubePlaylist(), saveTarget{create: media.SourceYouTube}, tracks)
-			}
+			})
 			s.youtubePlaylistItems(m, func(p media.Playlist) { s.saveTo(saveTarget{playlist: p}, tracks) })
 		})
 	}
@@ -100,24 +102,24 @@ func (s *shell) servicePlaylistMenus(m *ui.Menu, tracks []media.Track) {
 				}
 			}
 			m.Item(locales.SaveQueueSpotifyOnly(n)).Disabled(true)
-			if m.Item(locales.ExploreNewPlaylist()).Disabled(n == 0).Chosen() {
+			m.Item(locales.ExploreNewPlaylist()).Disabled(n == 0).OnClick(func() {
 				s.askSaveName(locales.SaveQueueNewSpotify(), saveTarget{create: media.SourceSpotify}, tracks)
-			}
+			})
 			m.Separator()
 			s.spotifyPlaylistItems(m, func(p media.Playlist) { s.saveTo(saveTarget{playlist: p}, tracks) })
 		})
 	}
 	m.Separator()
-	if m.Item(locales.SaveQueueChoose()).Chosen() {
+	m.Item(locales.SaveQueueChoose()).OnClick(func() {
 		s.chooseToSave(tracks)
-	}
+	})
 }
 
 // saveQueueAsMix is the palette's Save the queue as a mix: it asks for
 // the mix's name, and makes it of the queue.
 func (s *shell) saveQueueAsMix() {
 	if len(s.st.Queue) == 0 {
-		s.notes = append(s.notes, notice(locales.PanelQueueStart()))
+		s.tell(notice(locales.PanelQueueStart()))
 		return
 	}
 	s.askSaveName(locales.RailNewMix(), saveTarget{create: media.SourceLocal}, queueToSave(s.st.Queue, s.st.Index))
@@ -171,10 +173,10 @@ func (s *shell) saveNewMix(name string, tracks []media.Track) {
 		p, err := s.svc.Collection.CreatePlaylist(name, "", tracks)
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
-			s.actionToasts = append(s.actionToasts, actionToast{
+			s.tellAction(actionToast{
 				message: locales.SaveQueueCreated(p.Title, len(tracks)),
 				action:  locales.PlaylistImportOpen(),
 				run:     func() { s.navigate(playlistPath(p.ID)) },
@@ -214,7 +216,7 @@ func (s *shell) saveOnService(to saveTarget, tracks []media.Track, o app.SaveOpt
 	id := saveToast()
 	o.Finding = s.findingToast(id)
 	if (to.create == media.SourceYouTube || to.create == "" && to.playlist.Source == media.SourceYouTube) && findsOnYouTube(tracks) {
-		s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: locales.ExploreFinding(), Timeout: -1})
+		s.tellKeyed(ui.Toast{ID: id, Title: locales.ExploreFinding(), Timeout: -1})
 	}
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), saveWait(len(tracks)))
@@ -240,7 +242,7 @@ func saveToast() string { return "save-" + count(int(saves.Add(1))) }
 func (s *shell) findingToast(id string) func(done, of int) {
 	return func(done, of int) {
 		s.update(func() {
-			s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: locales.SaveQueueFinding(done, of), Timeout: -1})
+			s.tellKeyed(ui.Toast{ID: id, Title: locales.SaveQueueFinding(done, of), Timeout: -1})
 		})
 	}
 }
@@ -285,7 +287,7 @@ func (s *shell) toldSave(id string, to saveTarget, saved app.Saved, err error) {
 		toast.Action = locales.AlreadyInAddAnyway()
 		toast.OnAction = func() { s.saveOnService(saveTarget{playlist: p}, held, app.SaveOptions{Anyway: true}) }
 	}
-	s.keyedToasts = append(s.keyedToasts, toast)
+	s.tellKeyed(toast)
 	switch {
 	case !made:
 		if p.ID != "" {

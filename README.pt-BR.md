@@ -114,6 +114,8 @@ Se a sua música está dividida entre o YouTube Music e o Spotify, você costuma
 
 Baixe o arquivo para o seu sistema na [última versão](https://github.com/fzn0x/mixmusic/releases/latest). O guia [Getting started](docs/getting-started.md) (em inglês) diz qual arquivo escolher.
 
+O MixMusic precisa do macOS 13 ou mais recente e, no Linux, do GTK 4.14 com WebKitGTK 6.0: Ubuntu 24.04, Debian 13 e Fedora 40 ou mais novos, e não Ubuntu 22.04, Debian 12 nem Linux Mint 21. O Flatpak traz as próprias bibliotecas.
+
 Um gerenciador de pacotes também pode instalá-lo e mantê-lo atualizado:
 
 - **macOS**, Apple silicon ou Intel, com o [Homebrew](https://brew.sh):

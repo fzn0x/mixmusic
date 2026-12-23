@@ -48,13 +48,13 @@ func dragSide(t *testing.T, s *shell, tt *ui.Tester, from, onto string) {
 		t.Fatalf("the sidebar doesn't show %q and %q: %q", from, onto, tt.Texts())
 	}
 	x := a.X + a.W/3
-	tt.Press(x, a.Y+a.H/2)
+	tt.Press(pt(x, a.Y+a.H/2), 0)
 	for step := float32(1); step <= 8; step++ {
-		tt.Move(x, a.Y+a.H/2+(b.Y-a.Y)*step/8)
+		tt.MoveTo(pt(x, a.Y+a.H/2+(b.Y-a.Y)*step/8))
 		tt.Frame()
 	}
-	tt.Release(x, b.Y+b.H/2)
-	s.drain()
+	tt.Release(pt(x, b.Y+b.H/2))
+	drain(s)
 	tt.Frame()
 }
 
@@ -75,16 +75,16 @@ func TestSidebarPins(t *testing.T) {
 	// A pin goes no further than the pins.
 	focusOn(t, tt, "Alpha, pinned")
 	tt.Key(ui.Alt, ui.KeyDown)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got := s.svc.Collection.Pins(); got[1].Title != "Alpha" {
 		t.Errorf("a pin moved among the mixes: %+v", got)
 	}
-	if info, _ := tt.Access("Alpha, pinned"); !info.Focused {
+	if info, _ := tt.AccessNamed("Alpha, pinned"); !info.Focused {
 		t.Error("the focus left the pin")
 	}
 	tt.Key(ui.Alt, ui.KeyUp)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got := s.svc.Collection.Pins(); got[0].Title != "Alpha" {
 		t.Errorf("after Alt+Up, the pins are %+v", got)
@@ -96,7 +96,7 @@ func TestSidebarPins(t *testing.T) {
 	if err := tt.ChooseMenuItem("Unpin"); err != nil {
 		t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if tt.HasText("Road trip") {
 		t.Error("the playlist unpinned still shows in the sidebar")
@@ -113,7 +113,7 @@ func TestSidebarMixesMove(t *testing.T) {
 	}
 	click(t, s, tt, "Search your mixes")
 	tt.Type("rain")
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got, want := sideOrder(tt, "Rain", "Sun", "Rainbow", "Storm", "Road trip, pinned"), []string{"Rainbow", "Rain"}; !slices.Equal(got, want) {
 		t.Fatalf("searched, the sidebar lists %q, want %q", got, want)
@@ -122,10 +122,10 @@ func TestSidebarMixesMove(t *testing.T) {
 	if got, want := mixesKept(t, s), []string{"Rain", "Sun", "Storm", "Rainbow"}; !slices.Equal(got, want) {
 		t.Errorf("dragged while searching, the library keeps %q, want %q", got, want)
 	}
-	s.order.side = ""
+	s.sideText().Set("")
 	s.setPref(func(st *settings.Settings) { st.MixesSort = settings.MixesByTitle })
 	s.save()
-	tt.Frame()
+	redraw(s)
 	dragSide(t, s, tt, "Storm", "Rain")
 	if got, want := mixesKept(t, s), []string{"Rain", "Sun", "Storm", "Rainbow"}; !slices.Equal(got, want) {
 		t.Errorf("sorted by title, a drag made the library %q", got)
@@ -149,7 +149,7 @@ func TestSidebarPlaces(t *testing.T) {
 	// Alt+Up on the mix under it takes Liked songs the other way.
 	focusOn(t, tt, "Bravo")
 	tt.Key(ui.Alt, ui.KeyUp)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got, want := sideOrder(tt, labels...), []string{"Road trip, pinned", "Alpha", "Bravo", liked}; !slices.Equal(got, want) {
 		t.Errorf("after Alt+Up on B, the sidebar lists %q, want %q", got, want)
@@ -164,7 +164,7 @@ func TestSidebarPlaces(t *testing.T) {
 	if err := tt.ChooseMenuItem("Hide from the sidebar"); err != nil {
 		t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if tt.HasText(liked) {
 		t.Error("Liked songs hidden still shows")
@@ -175,7 +175,7 @@ func TestSidebarPlaces(t *testing.T) {
 	if err := tt.ChooseMenuItem("Show " + liked + " in the sidebar"); err != nil {
 		t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got, want := sideOrder(tt, labels...), []string{"Road trip, pinned", "Alpha", "Bravo", liked}; !slices.Equal(got, want) {
 		t.Errorf("shown again, the sidebar lists %q, want %q", got, want)

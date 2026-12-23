@@ -25,6 +25,9 @@ func TestRetagged(t *testing.T) {
 	if q[2].Track.Title != "Memo, renamed" || q[1].Track.Title != other.Title || q[0].Track.Artists[0].Name != "Ada Field" {
 		t.Errorf("the queue is %+v", q)
 	}
+	if q[0].Tags != 1 || q[1].Tags != 0 || q[2].Tags != 1 {
+		t.Errorf("the entries count %d, %d and %d changes of tags", q[0].Tags, q[1].Tags, q[2].Tags)
+	}
 	if st := h.p.State(); st.Index != 0 || !st.Playing || h.stream.count("load") != 1 {
 		t.Errorf("the player went from the song: %+v, loads %d", st, h.stream.count("load"))
 	}

@@ -23,6 +23,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -32,18 +33,13 @@ import (
 	"github.com/fzn0x/mixmusic/locales"
 )
 
-// identifyView is song recognition's in the window: whether its sheet is
-// open, the file chosen for a take, the card of a song named and whether
-// it shows, and the Library's tab: its search and whether Clear asks.
+// identifyView is song recognition's in the window: the file chosen for a
+// take, and the song whose card shows.
 type identifyView struct {
-	open bool
 	file string
-	// card is the song the card shows, cardOpen whether it shows over the
-	// window, apart from the sheet.
-	card     app.Identified
-	cardOpen bool
-	query    string
-	clearing bool
+	// card is the song the card shows, which shows over the window, apart
+	// from the sheet, while identifyCard holds its ID.
+	card app.Identified
 }
 
 // identifyCommands are song recognition's command.
@@ -54,8 +50,8 @@ func (s *shell) identifyCommands() []command {
 // openIdentify opens the sheet and starts listening to the source heard
 // last: a file waits for the user to choose one.
 func (s *shell) openIdentify() {
-	v := &s.identify
-	v.open, v.cardOpen = true, false
+	s.identifyOpen().Set(true)
+	s.identifyCard().Set("")
 	if t := s.a.IdentifyState(); t.Running {
 		return
 	}
@@ -72,9 +68,10 @@ func (s *shell) openIdentify() {
 // startTake starts a take of source, of the file at path for a file.
 func (s *shell) startTake(source, path string) {
 	if err := s.a.IdentifyStart(source, path); err != nil && !errors.Is(err, app.ErrNoIdentifyKey) {
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 	}
 	s.set.Identify.Source = source
+	s.touch()
 }
 
 // chooseIdentifyFile asks for a file, beside the main thread, and starts a
@@ -85,7 +82,7 @@ func (s *shell) chooseIdentifyFile() {
 		s.update(func() {
 			switch {
 			case err != nil:
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			case path != "":
 				s.identify.file = path
 				s.startTake(settings.IdentifyFile, path)
@@ -99,16 +96,16 @@ func (s *shell) chooseIdentifyFile() {
 func (s *shell) openMicrophoneSettings() {
 	go func() {
 		if err := s.a.OpenMicrophoneSettings(); err != nil {
-			s.update(func() { s.notes = append(s.notes, noticeOf(err)) })
+			s.update(func() { s.tell(noticeOf(err)) })
 		}
 	}()
 }
 
 // identifyButton is the button in the search box that opens the sheet.
-func (s *shell) identifyButton(c *ui.Context) {
-	if s.iconButton(c, "identify-open", "identify", locales.CmdIdentify(), s.identify.open, 18).Size(28, 28).Clicked() {
+func (s *shell) identifyButton() {
+	s.iconButtonLive("identify-open", is("identify"), is(locales.CmdIdentify()), s.identifyOpen().Get, 18).Style(style.Width(28), style.Height(28)).OnClick(func() {
 		s.openIdentify()
-	}
+	})
 }
 
 // openIdentified opens what the app's pages of song recognition name, as
@@ -121,7 +118,7 @@ func (s *shell) openIdentified(target string) bool {
 	}
 	id := strings.TrimPrefix(rest, "/")
 	if id == "" {
-		s.identify.open = true
+		s.identifyOpen().Set(true)
 		return true
 	}
 	if t := s.a.IdentifyState(); t.Found != nil && t.Found.ID == id {
@@ -139,90 +136,96 @@ func (s *shell) openIdentified(target string) bool {
 
 // showCard shows the card of a song named.
 func (s *shell) showCard(e app.Identified) {
-	s.identify.card, s.identify.cardOpen = e, true
+	s.identify.card = e
+	s.identifyCard().Set(e.ID)
 }
 
 // identifyDialogs are the sheet and the card, over the window.
-func (s *shell) identifyDialogs(c *ui.Context) {
-	s.identifySheet(c)
-	v := &s.identify
-	if !v.cardOpen {
-		return
-	}
-	s.dialog(c, &v.cardOpen, dialogOptions{key: "identified-card", title: v.card.Song.Title, width: 560}, func() {
-		s.identifiedCard(c, v.card, false)
-	}, func() {
-		if s.dialogButton(c, "identified-close", locales.TrackInfoClose(), true).AutoFocus().Clicked() {
-			v.cardOpen = false
-		}
+func (s *shell) identifyDialogs() {
+	s.identifySheet()
+	dialogOf(s.identifyCard(), func(_ string, open *ui.Signal[bool]) {
+		v := &s.identify
+		s.dialog(open, dialogOptions{key: "identified-card", title: v.card.Song.Title, width: 560}, func() {
+			s.identifiedCard(v.card, false)
+		}, func() {
+			s.dialogButton("identified-close", locales.TrackInfoClose(), true).AutoFocus().OnClick(func() {
+				s.closeDialog(open)
+			})
+		})
 	})
 }
 
 // identifySheet is the sheet of a take: the source picker, then the level
 // meter while it listens, the card of the song it named, or why it named
 // none.
-func (s *shell) identifySheet(c *ui.Context) {
-	v := &s.identify
-	if !v.open {
-		return
-	}
+func (s *shell) identifySheet() {
 	k := &s.lk
-	t := s.a.IdentifyState()
-	key := s.a.IdentifyKeyStatus()
-	s.dialog(c, &v.open, dialogOptions{key: "identify", title: locales.IdentifyTitle(), width: 560}, func() {
-		if key.Service == "" {
-			ui.Text(c, locales.IdentifyErrorNoKey()).FontSize(k.bodySize())
-			return
-		}
-		s.identifySources(c, t)
-		switch {
-		case t.Running:
-			s.identifyListening(c, t)
-		case t.Found != nil:
-			s.identifiedCard(c, *t.Found, true)
-		case t.Err != nil:
-			ui.Text(c, app.IdentifyErrorText(t.Err, t.Source)).FontSize(k.bodySize()).TextColor(k.danger).Role(ui.RoleAlert)
-		}
-		ui.Text(c, locales.IdentifySends(app.IdentifyServiceName(key.Service))).FontSize(k.smallSize()).TextColor(k.muted)
-	}, func() {
-		switch {
-		case key.Service == "":
-			if s.dialogButton(c, "identify-settings", locales.ShellToastSettings(), true).AutoFocus().Clicked() {
-				v.open = false
-				s.navigate("/settings/playback")
-			}
-		case t.Running:
-			if s.dialogButton(c, "identify-cancel", locales.ShortcutsCancel(), false).AutoFocus().Clicked() {
-				s.a.IdentifyCancel()
-			}
-		case t.Err != nil || t.Found != nil:
-			if app.IdentifyMicrophoneSettings(t.Err, t.Source) &&
-				s.dialogButton(c, "identify-mic-settings", locales.IdentifyOpenSettings(), false).Clicked() {
-				s.openMicrophoneSettings()
-			}
-			label := locales.WidgetsTryAgain()
-			if t.Found != nil {
-				label = locales.IdentifyAnother()
-			}
-			if t.Source != settings.IdentifyFile || t.File != "" {
-				if s.dialogButton(c, "identify-again", label, t.Err != nil).Clicked() {
-					s.startTake(t.Source, t.File)
-				}
-			}
-		}
-		// Close leads where no other button does.
-		if !t.Running && s.dialogButton(c, "identify-close", locales.TrackInfoClose(), key.Service != "" && t.Err == nil).Clicked() {
-			v.open = false
+	open := s.identifyOpen()
+	// Escape, or a click outside, cancels what listens.
+	ui.Watch(open.Get, func(on, was bool) {
+		if !on && was && s.a.IdentifyState().Running {
+			s.a.IdentifyCancel()
 		}
 	})
-	if !v.open && t.Running {
-		// Escape, or a click outside, cancels what listens.
-		s.a.IdentifyCancel()
-	}
-	if t.Running {
-		// The level meter moves.
-		c.After(66 * time.Millisecond)
-	}
+	s.dialog(open, dialogOptions{key: "identify", title: locales.IdentifyTitle(), width: 560}, func() {
+		s.island(func() {
+			s.identifyVer.Get()
+			t := s.a.IdentifyState()
+			key := s.a.IdentifyKeyStatus()
+			if key.Service == "" {
+				ui.Text(locales.IdentifyErrorNoKey()).Style(style.FontSize(k.bodySize()))
+				return
+			}
+			s.identifySources(t)
+			switch {
+			case t.Running:
+				s.identifyListening()
+			case t.Found != nil:
+				s.identifiedCard(*t.Found, true)
+			case t.Err != nil:
+				ui.Text(app.IdentifyErrorText(t.Err, t.Source)).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger)).Role(ui.RoleAlert)
+			}
+			ui.Text(locales.IdentifySends(app.IdentifyServiceName(key.Service))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+		})
+	}, func() {
+		s.island(func() {
+			s.identifyVer.Get()
+			t := s.a.IdentifyState()
+			key := s.a.IdentifyKeyStatus()
+			switch {
+			case key.Service == "":
+				s.dialogButton("identify-settings", locales.ShellToastSettings(), true).AutoFocus().OnClick(func() {
+					s.closeDialog(open)
+					s.navigate("/settings/playback")
+				})
+			case t.Running:
+				s.dialogButton("identify-cancel", locales.ShortcutsCancel(), false).AutoFocus().OnClick(func() {
+					s.a.IdentifyCancel()
+				})
+			case t.Err != nil || t.Found != nil:
+				if app.IdentifyMicrophoneSettings(t.Err, t.Source) {
+					s.dialogButton("identify-mic-settings", locales.IdentifyOpenSettings(), false).OnClick(func() {
+						s.openMicrophoneSettings()
+					})
+				}
+				label := locales.WidgetsTryAgain()
+				if t.Found != nil {
+					label = locales.IdentifyAnother()
+				}
+				if t.Source != settings.IdentifyFile || t.File != "" {
+					s.dialogButton("identify-again", label, t.Err != nil).OnClick(func() {
+						s.startTake(t.Source, t.File)
+					})
+				}
+			}
+			// Close leads where no other button does.
+			if !t.Running {
+				s.dialogButton("identify-close", locales.TrackInfoClose(), key.Service != "" && t.Err == nil).OnClick(func() {
+					s.closeDialog(open)
+				})
+			}
+		})
+	})
 }
 
 // identifySources is the picker of the source a take hears, and what each
@@ -230,11 +233,11 @@ func (s *shell) identifySheet(c *ui.Context) {
 // the four sources' names side by side would be wider than the sheet in
 // many languages. The microphone warns of what it does to a Bluetooth
 // headset. A phone has no picker: it hears its microphone (#1305).
-func (s *shell) identifySources(c *ui.Context, t app.IdentifyTake) {
+func (s *shell) identifySources(t app.IdentifyTake) {
 	k := &s.lk
 	if onPhone {
-		ui.Text(c, locales.IdentifyAboutMicrophonePhone()).FontSize(k.smallSize()).TextColor(k.muted)
-		ui.Text(c, locales.IdentifyMicrophoneBluetooth()).FontSize(k.smallSize()).TextColor(k.muted)
+		ui.Text(locales.IdentifyAboutMicrophonePhone()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+		ui.Text(locales.IdentifyMicrophoneBluetooth()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 		return
 	}
 	var sources, labels []string
@@ -242,19 +245,22 @@ func (s *shell) identifySources(c *ui.Context, t app.IdentifyTake) {
 		sources, labels = append(sources, src), append(labels, identifySourceName(src))
 	}
 	chosen := identifySourceName(s.set.Identify.Source)
-	ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, locales.TrackInfoSource()).FontSize(k.bodySize()).Shrink(0)
-		sel := s.selectOf(c.Key("identify-source"), &chosen, labels).Label(locales.TrackInfoSource()).MinWidth(0).Shrink(1)
-		if at := slices.Index(labels, chosen); sel.Changed() && at >= 0 {
-			switch src := sources[at]; src {
-			case settings.IdentifyFile:
-				s.set.Identify.Source = src
-				s.a.IdentifyCancel()
-				s.chooseIdentifyFile()
-			default:
-				s.startTake(src, "")
+	ui.Row().Style(style.Gap(12), style.Align(style.Center)).Children(func() {
+		ui.Text(locales.TrackInfoSource()).Style(style.FontSize(k.bodySize()), style.NoShrink(true))
+		picked := ui.NewSignal(chosen)
+		sel := s.selectOf(picked, labels).Key("identify-source").Label(locales.TrackInfoSource()).Style(style.MinWidth(0), style.Shrink(1))
+		sel.OnChange(func() {
+			if at := slices.Index(labels, picked.Peek()); at >= 0 {
+				switch src := sources[at]; src {
+				case settings.IdentifyFile:
+					s.set.Identify.Source = src
+					s.a.IdentifyCancel()
+					s.chooseIdentifyFile()
+				default:
+					s.startTake(src, "")
+				}
 			}
-		}
+		})
 	})
 	about := locales.IdentifyAboutComputer()
 	switch s.set.Identify.Source {
@@ -265,17 +271,17 @@ func (s *shell) identifySources(c *ui.Context, t app.IdentifyTake) {
 	case settings.IdentifyFile:
 		about = locales.IdentifyAboutFile()
 	}
-	ui.Text(c, about).FontSize(k.smallSize()).TextColor(k.muted)
+	ui.Text(about).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 	if s.set.Identify.Source == settings.IdentifyMicrophone {
-		ui.Text(c, locales.IdentifyMicrophoneBluetooth()).FontSize(k.smallSize()).TextColor(k.muted)
+		ui.Text(locales.IdentifyMicrophoneBluetooth()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 	}
 	if s.set.Identify.Source == settings.IdentifyFile {
-		ui.Row(c).Gap(12).AlignItems(ui.Center).Wrap().Children(func() {
-			if s.button(c, "identify-choose", locales.IdentifyChooseFile(), s.identify.file == "").Disabled(t.Running).Clicked() {
+		ui.Row().Style(style.Gap(12), style.Align(style.Center), style.Wrap(true)).Children(func() {
+			s.button("identify-choose", locales.IdentifyChooseFile(), s.identify.file == "").Disabled(t.Running).OnClick(func() {
 				s.chooseIdentifyFile()
-			}
+			})
 			if f := s.identify.file; f != "" {
-				ui.Text(c, filepath.Base(f)).FontSize(k.smallSize()).SingleLine().MinWidth(0).Shrink(1)
+				ui.Text(filepath.Base(f)).Style(style.FontSize(k.smallSize()), style.SingleLine(true), style.MinWidth(0), style.Shrink(1))
 			}
 		})
 	}
@@ -283,46 +289,57 @@ func (s *shell) identifySources(c *ui.Context, t app.IdentifyTake) {
 
 // identifyListening is the take while it listens: what it does, its level
 // meter, and that MixMusic paused what it played for it.
-func (s *shell) identifyListening(c *ui.Context, t app.IdentifyTake) {
+func (s *shell) identifyListening() {
 	k := &s.lk
+	c := ui.Current()
+	t := s.a.IdentifyState()
 	doing := locales.IdentifyListening()
 	if t.Source == settings.IdentifyFile {
 		doing = locales.IdentifyReading()
 	}
-	ui.Text(c.Key("identify-doing"), doing).FontSize(k.bodySize()).FontWeight(k.leadWeight()).Role(ui.RoleStatus)
+	ui.Text(doing).Key("identify-doing").Style(style.FontSize(k.bodySize()), style.FontWeight(style.Weight(k.leadWeight()))).Role(ui.RoleStatus)
 	if t.Source != settings.IdentifyFile {
+		// The level meter moves.
+		ticks := ui.NewSignal(0)
+		ui.Effect(func() {
+			ticks.Get()
+			ui.OnCleanup(c.After(66*time.Millisecond, func() { ticks.Set(ticks.Peek() + 1) }))
+		})
 		// The level in decibels, from -60.
-		db := -60.0
-		if t.Level > 0 {
-			db = max(-60, 20*math.Log10(t.Level))
-		}
-		ui.Meter(c.Key("identify-meter"), db, -60, 0, nil).Label(locales.IdentifyLevel()).Height(8)
+		ui.Meter(func() float64 {
+			ticks.Get()
+			db := -60.0
+			if level := s.a.IdentifyState().Level; level > 0 {
+				db = max(-60, 20*math.Log10(level))
+			}
+			return db
+		}, -60, 0, nil).Key("identify-meter").Label(locales.IdentifyLevel()).Style(style.Height(8))
 	}
 	if t.Paused {
-		ui.Text(c, locales.IdentifyPaused()).FontSize(k.smallSize()).TextColor(k.muted)
+		ui.Text(locales.IdentifyPaused()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 	}
 }
 
 // identifiedCard is the card of a song named: its cover, title, artist and
 // facts, and what to do with it. The title shows unless the dialog's
 // title is the song's.
-func (s *shell) identifiedCard(c *ui.Context, e app.Identified, titled bool) {
+func (s *shell) identifiedCard(e app.Identified, titled bool) {
 	k := &s.lk
 	song := e.Song
-	ui.Row(c).Gap(16).AlignItems(ui.Center).Children(func() {
+	ui.Row().Style(style.Gap(16), style.Align(style.Center)).Children(func() {
 		var art []media.Image
 		if song.Cover != "" {
 			art = []media.Image{{URL: song.Cover, Width: 600, Height: 600}}
 		}
-		s.cover(c, "identified-cover-"+e.ID, art, 96, false)
-		ui.Column(c).Gap(4).Grow(1).MinWidth(0).Children(func() {
+		s.cover("identified-cover-"+e.ID, art, 96, false)
+		ui.Column().Style(style.Gap(4), style.Grow(1), style.MinWidth(0)).Children(func() {
 			if titled {
-				ui.Text(c, song.Title).FontSize(k.size(1.25)).FontWeight(k.titleWeight()).Selectable()
+				ui.Text(song.Title).Style(style.FontSize(k.size(1.25)), style.FontWeight(style.Weight(k.titleWeight()))).Selectable()
 			}
 			if song.Artist != "" {
-				ui.Text(c, song.Artist).FontSize(k.bodySize()).Selectable()
+				ui.Text(song.Artist).Style(style.FontSize(k.bodySize())).Selectable()
 			}
-			ui.Text(c, identifiedFrom(e)).FontSize(k.smallSize()).TextColor(k.muted)
+			ui.Text(identifiedFrom(e)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 		})
 	})
 	var rows []infoRow
@@ -336,9 +353,9 @@ func (s *shell) identifiedCard(c *ui.Context, e app.Identified, titled bool) {
 		}
 	}
 	if len(rows) > 0 {
-		s.infoRows(c, rows)
+		s.infoRows(rows)
 	}
-	s.identifiedActions(c, e)
+	s.identifiedActions(e)
 }
 
 // identifiedFrom says what the take of e heard, and when.
@@ -377,7 +394,7 @@ func (s *shell) identifiedTrack(e app.Identified) *loaded[media.Track] {
 // found, Play now, Play next, Add to queue, Like and Add to playlist; then
 // Search; Share, Copy and Open on the service in a menu; and Fill tags for
 // a file on this computer.
-func (s *shell) identifiedActions(c *ui.Context, e app.Identified) {
+func (s *shell) identifiedActions(e app.Identified) {
 	k := &s.lk
 	l := s.identifiedTrack(e)
 	t, found := l.value, l.done && l.err == nil
@@ -386,45 +403,49 @@ func (s *shell) identifiedActions(c *ui.Context, e app.Identified) {
 		if !errors.Is(l.err, app.ErrNoIdentifiedTrack) {
 			text = errorText(l.err)
 		}
-		ui.Text(c, text).FontSize(k.smallSize()).TextColor(k.muted)
+		ui.Text(text).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 	}
-	ui.Row(c.Key("identified-actions")).Gap(8).Wrap().Children(func() {
-		if s.button(c, "identified-play", locales.LibraryPlay(), true).Disabled(!found).Clicked() {
+	ui.Row().Key("identified-actions").Style(style.Gap(8), style.Wrap(true)).Children(func() {
+		s.button("identified-play", locales.LibraryPlay(), true).Disabled(!found).OnClick(func() {
 			s.p.PlayTracks([]media.Track{t}, 0)
-		}
-		if s.button(c, "identified-next", strings.ToLower(locales.PanelPlayNext()), false).Disabled(!found).Clicked() {
+		})
+		s.button("identified-next", strings.ToLower(locales.PanelPlayNext()), false).Disabled(!found).OnClick(func() {
 			s.playNextTrack(t)
-		}
-		if s.button(c, "identified-queue", strings.ToLower(locales.PanelAddToQueue()), false).Disabled(!found).Clicked() {
+		})
+		s.button("identified-queue", strings.ToLower(locales.PanelAddToQueue()), false).Disabled(!found).OnClick(func() {
 			s.queueTrack(t)
-		}
-		liked := found && s.a.IsLiked(t.ID)
-		label := locales.PanelLike()
-		if liked {
-			label = locales.PanelUnlike()
-		}
-		if s.button(c, "identified-like", strings.ToLower(label), false).Disabled(!found).Clicked() {
-			s.setLiked(t, !liked)
-		}
+		})
+		ui.DynamicOn(func() bool { return found && s.likedNow(t.ID) }, func(liked bool) {
+			label := locales.PanelLike()
+			if liked {
+				label = locales.PanelUnlike()
+			}
+			s.button("identified-like", strings.ToLower(label), false).Disabled(!found).OnClick(func() {
+				s.setLiked(t, !liked)
+			})
+		})
 		if found {
-			s.button(c, "identified-add", locales.IdentifyAddTo(), false).Menu(func(m *ui.Menu) { s.addToMenus(m, []media.Track{t}) })
+			s.button("identified-add", locales.IdentifyAddTo(), false).Menu(func(m *ui.Menu) { s.addToMenus(m, []media.Track{t}) })
 		}
-		if s.button(c, "identified-search", locales.LyricsSearchGo(), !found && l.done).Clicked() {
-			s.identify.open, s.identify.cardOpen = false, false
+		s.button("identified-search", locales.LyricsSearchGo(), !found && l.done).OnClick(func() {
+			s.identifyOpen().Set(false)
+			s.identifyCard().Set("")
 			s.open(searchPath(strings.TrimSpace(e.Song.Title + " " + e.Song.Artist)))
-		}
+		})
 		card := s.identifiedShareTrack(e, t, found)
-		s.iconButton(c, "identified-more", "more", locales.CompactHeadMore(e.Song.Title), false, 18).Menu(func(m *ui.Menu) {
+		s.iconButton("identified-more", "more", locales.CompactHeadMore(e.Song.Title), false, 18).Menu(func(m *ui.Menu) {
 			s.shareItem(m, s.identifiedShare(e, t, found))
 			s.copySongItems(m, card)
-			if u := e.Song.Link; u != "" && m.Item(locales.PanelOpenIn(e.Song.LinkName)).Chosen() {
-				s.openExternal(u)
+			if u := e.Song.Link; u != "" {
+				m.Item(locales.PanelOpenIn(e.Song.LinkName)).OnClick(func() {
+					s.openExternal(u)
+				})
 			}
 		})
 		if e.Source == settings.IdentifyFile && s.identify.file != "" && filepath.Base(s.identify.file) == e.File {
-			if s.button(c, "identified-tags", locales.IdentifyFillTags(), false).Clicked() {
+			s.button("identified-tags", locales.IdentifyFillTags(), false).OnClick(func() {
 				s.fillTags(s.identify.file, e.Song)
-			}
+			})
 		}
 	})
 }
@@ -464,17 +485,16 @@ func (s *shell) fillTags(path string, song recognize.Song) {
 	go func() {
 		opened := s.svc.LocalFiles.Open([]string{path})
 		if len(opened.Tracks) == 0 {
-			s.update(func() { s.notes = append(s.notes, notice(locales.ComputerCantPlayFile())) })
+			s.update(func() { s.tell(notice(locales.ComputerCantPlayFile())) })
 			return
 		}
 		t := opened.Tracks[0]
 		ft, err := s.svc.LocalFiles.EditableTags(t.ID)
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
-			s.tagDialogs.seq++
 			was := formOf(ft.Tags)
 			form := was
 			form.title, form.artists = keep(song.Title, form.title), keep(song.Artist, form.artists)
@@ -482,9 +502,9 @@ func (s *shell) fillTags(path string, song recognize.Song) {
 			if y, _, ok := strings.Cut(song.Released, "-"); ok && len(y) == 4 {
 				form.year = y
 			}
-			s.identify.open, s.identify.cardOpen = false, false
-			s.tagDialogs.edit = tagEditor{open: true, ids: []string{t.ID}, name: t.Title, form: form, was: was,
-				cover: ft.Tags.Cover, coverURL: ft.CoverURL, seq: s.tagDialogs.seq}
+			s.identifyOpen().Set(false)
+			s.identifyCard().Set("")
+			s.openTags(&tagEditor{ids: []string{t.ID}, name: t.Title, was: was}, form, ft.Tags.Cover, ft.CoverURL)
 		})
 	}()
 }

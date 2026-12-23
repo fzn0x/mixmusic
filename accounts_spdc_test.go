@@ -25,10 +25,10 @@ func TestSpotifySPDCPasteUI(t *testing.T) {
 		t.Errorf("accounts showed Client ID while in sp_dc mode: %q", tt.Texts())
 	}
 
-	s.spotifyCookies.pasted = "bad"
+	s.spotifyCookies.pasted.Set("bad")
 	tt.Frame()
 	click(t, s, tt, "use sp_dc cookie")
-	if s.spotifyCookies.pasted != "" {
+	if s.spotifyCookies.pasted.Peek() != "" {
 		t.Error("pasted sp_dc stayed in field")
 	}
 	waitText(t, s, tt, "That isn't a Spotify sp_dc cookie: paste the sp_dc value or a Cookie header from open.spotify.com.")
@@ -40,6 +40,7 @@ func TestSpotifySPDCPasteUI(t *testing.T) {
 	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{
 		Spotify: app.SpotifyAccount{SignedIn: true, WebSession: true, Profile: &spotify.Profile{ID: "u1", Name: "Web User"}},
 	}}
+	drain(s)
 	tt.Frame()
 	for _, want := range []string{locales.AccountSettingsSpotifyMethodWeb(), locales.AccountSettingsSpotifyWebSignedInDesc()} {
 		if !tt.HasText(want) {
@@ -51,6 +52,7 @@ func TestSpotifySPDCPasteUI(t *testing.T) {
 	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{
 		Spotify: app.SpotifyAccount{SignedIn: true, WebSession: false, Profile: &spotify.Profile{ID: "u2", Name: "Dev User"}},
 	}}
+	drain(s)
 	tt.Frame()
 	for _, want := range []string{locales.AccountSettingsSpotifyMethodClientID(), locales.AccountSettingsSpotifyDesc()} {
 		if !tt.HasText(want) {

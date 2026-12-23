@@ -4,10 +4,12 @@ import (
 	"errors"
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/recognize"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -25,44 +27,33 @@ const (
 )
 
 // identifyDraft is the draft of a field of the key, by its key.
-func (s *shell) identifyDraft(key string) *draft {
-	d := s.drafts[key]
-	if d == nil {
-		d = &draft{}
-		s.drafts[key] = d
-	}
-	return d
-}
+func (s *shell) identifyDraft(key string) *draft { return s.textDraft(key) }
 
 // identifySettings are the group Identify a song of Settings › Playback
 // (#637): the key of the service, kept in the credential store, or the
 // form that adds one; Play a song once it's named; Keep a history. A
 // phone has them too, as it hears its microphone (#1305).
-func (s *shell) identifySettings(c *ui.Context) {
-	id := &s.set.Identify
-	s.group(c, locales.IdentifyTitle(), func() {
+func (s *shell) identifySettings() {
+	s.group(locales.IdentifyTitle(), func() {
 		key := s.a.IdentifyKeyStatus()
 		if key.Service != "" {
 			name := app.IdentifyServiceName(key.Service)
-			s.row(c, name, locales.IdentifySettingsKept(key.Hint, name, secretWhere()), func() {
-				if s.button(c, "identify-key-remove", locales.ComputerSettingsRemove(), false).Clicked() {
+			s.row(name, locales.IdentifySettingsKept(key.Hint, name, secretWhere()), func() {
+				s.button("identify-key-remove", locales.ComputerSettingsRemove(), false).OnClick(func() {
 					if err := s.a.ClearIdentifyKey(); err != nil {
-						s.notes = append(s.notes, noticeOf(err))
+						s.tell(noticeOf(err))
 					}
-				}
+					s.touch()
+				})
 			}, "song recognition shazam audd acrcloud key token")
 		} else {
-			s.found(c, locales.IdentifyTitle(), locales.IdentifySettingsAbout(), func() { s.identifyKeyForm(c) })
+			s.found(locales.IdentifyTitle(), locales.IdentifySettingsAbout(), func() { s.identifyKeyForm() })
 		}
-		s.row(c, locales.IdentifySettingsPlay(), locales.IdentifySettingsPlayDesc(), func() {
-			if s.switchOf(c.Key("identify-play"), &id.Play).Label(locales.IdentifySettingsPlay()).Changed() {
-				s.save()
-			}
+		s.row(locales.IdentifySettingsPlay(), locales.IdentifySettingsPlayDesc(), func() {
+			s.toggle(func(st *settings.Settings) *bool { return &st.Identify.Play }, locales.IdentifySettingsPlay()).Key("identify-play")
 		}, "song recognition shazam")
-		s.row(c, locales.IdentifySettingsHistory(), deviceWords(locales.IdentifySettingsHistoryDesc, locales.IdentifySettingsHistoryDescDevice), func() {
-			if s.switchOf(c.Key("identify-history"), &id.History).Label(locales.IdentifySettingsHistory()).Changed() {
-				s.save()
-			}
+		s.row(locales.IdentifySettingsHistory(), deviceWords(locales.IdentifySettingsHistoryDesc, locales.IdentifySettingsHistoryDescDevice), func() {
+			s.toggle(func(st *settings.Settings) *bool { return &st.Identify.History }, locales.IdentifySettingsHistory()).Key("identify-history")
 		}, "song recognition shazam identified")
 	})
 }
@@ -70,54 +61,63 @@ func (s *shell) identifySettings(c *ui.Context) {
 // identifyKeyForm adds the key of a service: AudD's API token, or an
 // ACRCloud project's host, access key and access secret, each with how to
 // get it. What is sent, and when, comes first.
-func (s *shell) identifyKeyForm(c *ui.Context) {
+func (s *shell) identifyKeyForm() {
 	k := &s.lk
-	ui.Text(c, locales.IdentifySettingsAbout()).FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(720).Padding(8, 0)
+	ui.Text(locales.IdentifySettingsAbout()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(720), style.Padding(8, 0))
 	at := s.identifyDraft(identifyServiceAt)
 	services := app.IdentifyServices
-	i := max(0, slices.Index(services, at.text))
-	s.row(c, locales.IdentifySettingsService(), "", func() {
-		if s.segmented(c, "identify-service", locales.IdentifySettingsService(), &i, "AudD", "ACRCloud") {
-			at.text = services[i]
+	// The service chosen: the first, until the user chooses.
+	service := func() string {
+		if v := at.text.Get(); slices.Contains(services, v) {
+			return v
 		}
+		return services[0]
+	}
+	i := ui.NewSignal(max(0, slices.Index(services, ui.Untrack(service))))
+	s.row(locales.IdentifySettingsService(), "", func() {
+		s.segmented("identify-service", locales.IdentifySettingsService(), i, func() { at.text.Set(services[i.Peek()]) }, "AudD", "ACRCloud")
 	})
-	service := services[i]
 	token, host := s.identifyDraft(identifyTokenKey), s.identifyDraft(identifyHostKey)
 	access, secret := s.identifyDraft(identifyAccessKey), s.identifyDraft(identifySecretKey)
-	if service == app.IdentifyAudD {
-		ui.Text(c, locales.IdentifySettingsAudDSteps()).FontSize(k.smallSize()).MaxWidth(720)
-		s.linkOf(c, "dashboard.audd.io", "https://dashboard.audd.io/")
-		s.row(c, locales.IdentifySettingsToken(), "", func() {
-			keyboard(ui.TextInput(c.Key(identifyTokenKey), &token.text), fieldCode).Password().Width(260).Label(locales.IdentifySettingsToken())
+	ui.DynamicOn(service, func(service string) {
+		if service == app.IdentifyAudD {
+			ui.Text(locales.IdentifySettingsAudDSteps()).Style(style.FontSize(k.smallSize()), style.MaxWidth(720))
+			s.linkOf("dashboard.audd.io", "https://dashboard.audd.io/")
+			s.row(locales.IdentifySettingsToken(), "", func() {
+				keyboard(ui.TextInput(token.text), fieldCode).Password(true).Key(identifyTokenKey).Style(style.Width(260)).Label(locales.IdentifySettingsToken())
+			})
+			return
+		}
+		ui.Text(locales.IdentifySettingsACRSteps()).Style(style.FontSize(k.smallSize()), style.MaxWidth(720))
+		s.linkOf("console.acrcloud.com", "https://console.acrcloud.com/")
+		s.row(locales.IdentifySettingsHost(), "", func() {
+			keyboard(ui.TextInput(host.text), fieldURL).Placeholder("identify-eu-west-1.acrcloud.com").
+				Key(identifyHostKey).Style(style.Width(260)).Label(locales.IdentifySettingsHost())
 		})
-	} else {
-		ui.Text(c, locales.IdentifySettingsACRSteps()).FontSize(k.smallSize()).MaxWidth(720)
-		s.linkOf(c, "console.acrcloud.com", "https://console.acrcloud.com/")
-		s.row(c, locales.IdentifySettingsHost(), "", func() {
-			keyboard(ui.TextInput(c.Key(identifyHostKey), &host.text), fieldURL).Placeholder("identify-eu-west-1.acrcloud.com").
-				Width(260).Label(locales.IdentifySettingsHost())
+		s.row(locales.IdentifySettingsAccessKey(), "", func() {
+			keyboard(ui.TextInput(access.text), fieldCode).Key(identifyAccessKey).Style(style.Width(260)).Label(locales.IdentifySettingsAccessKey())
 		})
-		s.row(c, locales.IdentifySettingsAccessKey(), "", func() {
-			keyboard(ui.TextInput(c.Key(identifyAccessKey), &access.text), fieldCode).Width(260).Label(locales.IdentifySettingsAccessKey())
+		s.row(locales.IdentifySettingsAccessSecret(), "", func() {
+			keyboard(ui.TextInput(secret.text), fieldCode).Password(true).Key(identifySecretKey).Style(style.Width(260)).Label(locales.IdentifySettingsAccessSecret())
 		})
-		s.row(c, locales.IdentifySettingsAccessSecret(), "", func() {
-			keyboard(ui.TextInput(c.Key(identifySecretKey), &secret.text), fieldCode).Password().Width(260).Label(locales.IdentifySettingsAccessSecret())
-		})
-	}
-	ui.Row(c).Padding(12, 0).Children(func() {
-		if s.button(c, "identify-key-save", locales.IdentifySettingsSave(), true).Clicked() {
-			key := app.IdentifyKey{Service: service, Token: token.text, Host: host.text, AccessKey: access.text, AccessSecret: secret.text}
+	})
+	ui.Row().Style(style.Padding(12, 0)).Children(func() {
+		s.button("identify-key-save", locales.IdentifySettingsSave(), true).OnClick(func() {
+			key := app.IdentifyKey{Service: ui.Untrack(service), Token: token.text.Peek(), Host: host.text.Peek(), AccessKey: access.text.Peek(), AccessSecret: secret.text.Peek()}
 			switch err := s.a.SetIdentifyKey(key); {
 			case errors.Is(err, recognize.ErrHost):
-				s.notes = append(s.notes, noticeOf(errors.New(locales.IdentifySettingsBadHost())))
+				s.tell(noticeOf(errors.New(locales.IdentifySettingsBadHost())))
 			case errors.Is(err, app.ErrNoIdentifyKey):
-				s.notes = append(s.notes, noticeOf(errors.New(locales.IdentifySettingsMissing())))
+				s.tell(noticeOf(errors.New(locales.IdentifySettingsMissing())))
 			case err != nil:
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			default:
 				// The secrets stay no longer than this.
-				token.text, secret.text, access.text = "", "", ""
+				token.text.Set("")
+				secret.text.Set("")
+				access.text.Set("")
+				s.touch()
 			}
-		}
+		})
 	})
 }

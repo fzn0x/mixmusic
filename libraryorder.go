@@ -19,6 +19,7 @@ import (
 	"sync"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/library"
@@ -30,11 +31,11 @@ import (
 // libraryOrder is how the user searches the lists of their library, and
 // the item the keys moved last, which takes the focus at its new place.
 type libraryOrder struct {
-	mixes string
+	mixes *ui.Signal[string]
 	side  string
 	// playlists are the searches of the services' playlists, by their
 	// keys, and views the views made last of them.
-	playlists map[string]*string
+	playlists map[string]*ui.Signal[string]
 	views     map[string]*playlistsMemo
 	focus     string
 	// folders is how the folders of the sidebar's Your mixes open
@@ -58,17 +59,20 @@ type playlistsMemo struct {
 }
 
 // playlistsQuery is the search of the playlists of the service of key.
-func (o *libraryOrder) playlistsQuery(key string) *string {
+func (o *libraryOrder) playlistsQuery(key string) *ui.Signal[string] {
 	if o.playlists == nil {
-		o.playlists = map[string]*string{}
+		o.playlists = map[string]*ui.Signal[string]{}
 	}
 	q := o.playlists[key]
 	if q == nil {
-		q = new(string)
+		q = ui.NewSignal("")
 		o.playlists[key] = q
 	}
 	return q
 }
+
+// mixesQuery is the search of the mixes.
+func (o *libraryOrder) mixesQuery() *ui.Signal[string] { return signalOf(&o.mixes, "") }
 
 // orderDrag is an item of a list of the library dragged, by the list's
 // name and its key.
@@ -98,9 +102,9 @@ func (s *shell) pinItem(m *ui.Menu, mark library.Mark) {
 	if on {
 		label = locales.LibraryPinToTop()
 	}
-	if m.Item(label).Chosen() {
+	m.Item(label).OnClick(func() {
 		s.setPinned(mark, on)
-	}
+	})
 }
 
 // withPin is the menu of a page, base, with the item that pins its
@@ -116,8 +120,9 @@ func (s *shell) withPin(base func(m *ui.Menu), mark library.Mark) func(m *ui.Men
 
 // setPinned pins mark's item, or unpins it.
 func (s *shell) setPinned(mark library.Mark, on bool) {
+	defer s.touch()
 	if err := s.svc.Collection.SetPinned(mark, on); err != nil {
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 	}
 }
 
@@ -125,25 +130,26 @@ func (s *shell) setPinned(mark library.Mark, on bool) {
 // service's library that hides it from MixMusic's: nothing changes on the
 // service.
 func (s *shell) hideItem(m *ui.Menu, mark library.Mark) {
-	if m.Item(locales.LibraryHideFromLibrary()).Chosen() {
+	m.Item(locales.LibraryHideFromLibrary()).OnClick(func() {
 		s.setHidden(mark, true)
-	}
+	})
 }
 
 // setHidden hides mark's item from the library, or shows it again.
 func (s *shell) setHidden(mark library.Mark, on bool) {
+	defer s.touch()
 	if err := s.svc.Collection.SetHidden(mark, on); err != nil {
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 		return
 	}
 	if on {
-		s.notes = append(s.notes, notice(locales.LibraryHiddenNotice(mark.Title)))
+		s.tell(notice(locales.LibraryHiddenNotice(mark.Title)))
 	}
 }
 
 // pinMark is the mark beside the title of what is pinned.
-func (s *shell) pinMark(c *ui.Context) {
-	ui.Icon(c, icon("pin")).FontSize(13).TextColor(s.lk.accent).Shrink(0)
+func (s *shell) pinMark() {
+	ui.Icon(icon("pin")).Style(style.FontSize(13), style.TextColor(s.lk.accent), style.NoShrink(true))
 }
 
 // pinMenuIcon is the pin mark of the items of menus, made once.
@@ -162,30 +168,25 @@ var pinMenuIcon = sync.OnceValue(func() ui.MenuIcon {
 func (s *shell) orderable(el ui.Element, list, key string, keys []string, tiles bool, can func(from, onto string) bool, move func(from, onto string)) {
 	i := slices.Index(keys, key)
 	el.Drag(orderDrag{list, key})
-	if el.Dragging() {
-		el.Opacity(0.4)
-	}
-	if d, over := ui.DragOver[orderDrag](el); over && d.list == list && d.key != key && can(d.key, key) {
-		// The accent's line shows where it goes: before, from after, and
-		// after, from before.
-		before := slices.Index(keys, d.key) > i
+	// The accent's line shows where it goes: before, from after, and
+	// after, from before.
+	dragOrder(s, el, func(d orderDrag) orderLine {
 		switch {
+		case d.list != list || d.key == key || !can(d.key, key):
+			return lineNone
 		case tiles:
-			el.InsetShadow(0, 0, 0, 3, s.lk.accent)
-		case before:
-			el.InsetShadow(0, 2, 0, 0, s.lk.accent)
-		default:
-			el.InsetShadow(0, -2, 0, 0, s.lk.accent)
+			return lineAround
+		case slices.Index(keys, d.key) > i:
+			return lineTop
 		}
-	}
-	if d, ok := ui.Drop[orderDrag](el); ok && d.list == list && d.key != key && can(d.key, key) {
-		move(d.key, key)
-	}
+		return lineBottom
+	}, func(d orderDrag) { move(d.key, key) })
 	step := func(by int) func() {
 		return func() {
 			if to := i + by; to >= 0 && to < len(keys) && can(key, keys[to]) {
 				move(key, keys[to])
-				s.order.focus = list + " " + key
+				s.orderFocus(list + " " + key)
+				s.touch()
 			}
 		}
 	}
@@ -196,9 +197,21 @@ func (s *shell) orderable(el ui.Element, list, key string, keys []string, tiles 
 		el.OnShortcut(ui.Alt, ui.KeyRight, step(1))
 	}
 	if s.order.focus == list+" "+key {
-		s.order.focus = ""
-		el.Focus().ScrollIntoView()
+		el.AutoFocus()
 	}
+}
+
+// orderFocus has the item mark names, by its list and key, take the focus
+// as it's built where the keys moved it to. The list may be built more
+// than once for a move, as what keeps it changes too: the mark holds a
+// moment, and then the item never takes the focus unasked.
+func (s *shell) orderFocus(mark string) {
+	s.order.focus = mark
+	ui.Current().After(focusWait, func() {
+		if s.order.focus == mark {
+			s.order.focus = ""
+		}
+	})
 }
 
 // natural is whether a sort of the mixes lists the other way round at
@@ -230,39 +243,39 @@ func wayLabel(sort string, descending bool) string {
 // under key, with placeholder and label; the choice of labels of sorts
 // sets *sort, and its way *descending, which save keeps; shown of total
 // match a search.
-func (s *shell) sortTools(c *ui.Context, key, placeholder, label string, query *string, sorts, labels []string, sort *string, descending *bool, shown, total int) {
+func (s *shell) sortTools(key, placeholder, label string, query *ui.Signal[string], sorts, labels []string, sort *string, descending *bool, shown func() int, total int) {
 	k := &s.lk
-	ui.Row(c.Key(key+"-tools")).Gap(12).Wrap().AlignItems(ui.Center).Margin(0, 0, 24).Children(func() {
-		s.filterBox(c, key+"-search", placeholder, label, query, false, func() { *query = "" })
-		chosen := labels[max(slices.Index(sorts, *sort), 0)]
-		if s.selectOf(c.Key(key+"-sort"), &chosen, labels).Width(200).Label(locales.TrackToolsSortBy()).Changed() {
-			if i := slices.Index(labels, chosen); i >= 0 {
+	ui.Row().Key(key+"-tools").Style(style.Gap(12), style.Wrap(true), style.Align(style.Center)).Style(style.Margin(0, 0, 24)).Children(func() {
+		s.filterBox(key+"-search", placeholder, label, query, false, func() { query.Set("") })
+		chosen := ui.NewSignal(labels[max(slices.Index(sorts, *sort), 0)])
+		s.selectOf(chosen, labels).Key(key + "-sort").Style(style.Width(200)).Label(locales.TrackToolsSortBy()).OnChange(func() {
+			if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 				*sort, *descending = sorts[i], naturalDescending(sorts[i])
 				s.save()
+				s.touch()
 			}
-		}
+		})
 		if *sort != settings.MixesByOrder && *sort != settings.PlaylistsByService {
 			way := wayLabel(*sort, *descending)
 			glyph := "sort-up"
 			if *descending {
 				glyph = "sort-down"
 			}
-			b := s.buttonBase(c.Key(key + "-way")).Height(36).PaddingX(12).Gap(6).Radius(k.round(36)).Label(way).Cursor(ui.CursorPointer)
-			if b.Hovered() {
-				b.Background(k.hover)
-			}
-			if b.Clicked() {
+			b := s.buttonBase().Key(key+"-way").Style(style.Height(36), style.Padding(0, 12, 0, 12), style.Gap(6), style.Radius(k.round(36)), style.Cursor(style.CursorPointer),
+				s.hover(style.Background(k.hover))).Label(way)
+			b.OnClick(func() {
 				*descending = !*descending
 				s.save()
-			}
+				s.touch()
+			})
 			b.Children(func() {
-				ui.Icon(c, icon(glyph)).FontSize(16).TextColor(k.text)
-				ui.Text(c, way).FontSize(k.smallSize()).TextColor(k.text).SingleLine()
+				ui.Icon(icon(glyph)).Style(style.FontSize(16), style.TextColor(k.text))
+				ui.Text(way).Style(style.FontSize(k.smallSize()), style.TextColor(k.text), style.SingleLine(true))
 			})
 		}
-		if strings.TrimSpace(*query) != "" {
-			ui.Text(c, locales.TrackToolsShown(shown, total)).FontSize(k.smallSize()).TextColor(k.muted).FontFeatures("tnum")
-		}
+		ui.Show(func() bool { return strings.TrimSpace(query.Get()) != "" }, func() {
+			ui.Text(func() string { return locales.TrackToolsShown(shown(), total) }).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
+		})
 	})
 }
 
@@ -275,71 +288,83 @@ func mixSortLabels() []string {
 // mixTiles is Library › Mixes: the row of tags (librarytags.go), the
 // search and the sort of the mixes, New mix, then the mixes, the pinned
 // ones first, as the package's comment tells.
-func (s *shell) mixTiles(c *ui.Context) {
+func (s *shell) mixTiles() {
 	col := s.svc.Collection
 	all := col.Playlists()
-	query := strings.TrimSpace(s.order.mixes)
-	var chosen []string
+	query := s.order.mixesQuery()
 	if s.set.TagFilters {
-		s.tagChips(c, "mixes")
-		chosen = s.chosenTags(col.Tags())
+		s.tagChips("mixes")
 	}
-	var shown []media.Playlist
-	for _, p := range all {
-		if library.Matches(p.Title, query) && tagsMatch(col.TagsOf(p.ID), chosen, s.set.TagsMatchAll) {
-			shown = append(shown, p)
+	// matching are the mixes whose names hold the words of q, and carry
+	// the tags chosen.
+	matching := func(q string) (shown []media.Playlist, chosen []string) {
+		if s.set.TagFilters {
+			chosen = s.chosenTags(col.Tags())
 		}
+		for _, p := range all {
+			if library.Matches(p.Title, q) && tagsMatch(col.TagsOf(p.ID), chosen, s.set.TagsMatchAll) {
+				shown = append(shown, p)
+			}
+		}
+		return shown, chosen
 	}
 	if len(all) > 0 {
-		s.sortTools(c, "mixes", locales.LibraryMixesSearchPlaceholder(), locales.LibraryMixesSearchLabel(), &s.order.mixes,
-			settings.MixesSorts, mixSortLabels(), &s.set.MixesSort, &s.set.MixesDescending, len(shown), len(all))
+		s.sortTools("mixes", locales.LibraryMixesSearchPlaceholder(), locales.LibraryMixesSearchLabel(), query,
+			settings.MixesSorts, mixSortLabels(), &s.set.MixesSort, &s.set.MixesDescending,
+			func() int { shown, _ := matching(strings.TrimSpace(query.Get())); return len(shown) }, len(all))
 	}
-	// The pinned mixes move among themselves, in any sort, and the others
-	// among themselves, in their own order.
-	var pins, mixes []string
-	for _, p := range shown {
-		if s.pinned(p.ID) {
-			pins = append(pins, p.ID)
-		} else {
-			mixes = append(mixes, p.ID)
-		}
-	}
-	own := s.set.MixesSort == settings.MixesByOrder
-	s.tileWrap(c, func() {
-		if query == "" && len(chosen) == 0 && s.newMixTile(c) {
-			s.newMix()
-		}
+	// The search leaves the box as it is: only the tiles follow it.
+	s.island(func() {
+		q := strings.TrimSpace(query.Get())
+		shown, chosen := matching(q)
+		// The pinned mixes move among themselves, in any sort, and the others
+		// among themselves, in their own order.
+		var pins, mixes []string
 		for _, p := range shown {
-			list, keys := "mixes", mixes
 			if s.pinned(p.ID) {
-				list, keys = "mix-pins", pins
-			} else if !own {
-				s.playlistTileOf(c, "mix-"+p.ID, p, nil, nil)
-				continue
+				pins = append(pins, p.ID)
+			} else {
+				mixes = append(mixes, p.ID)
 			}
-			s.playlistTileOf(c, "mix-"+p.ID, p, nil, func(tile ui.Element) {
-				s.orderable(tile, list, p.ID, keys, true, func(string, string) bool { return true }, func(from, onto string) {
-					s.moveMix(list == "mix-pins", from, onto, keys)
-				})
-			})
 		}
-		// Radio ends them, where a computer's rail has no room for it
-		// (radio.go).
-		if query == "" && len(chosen) == 0 {
-			s.radioTile(c)
+		own := s.set.MixesSort == settings.MixesByOrder
+		s.tileWrap(func() {
+			if q == "" && len(chosen) == 0 {
+				s.newMixTile(s.newMix)
+			}
+			for _, p := range shown {
+				list, keys := "mixes", mixes
+				if s.pinned(p.ID) {
+					list, keys = "mix-pins", pins
+				} else if !own {
+					s.playlistTileOf("mix-"+p.ID, p, nil, nil)
+					continue
+				}
+				s.playlistTileOf("mix-"+p.ID, p, nil, func(tile ui.Element) {
+					s.orderable(tile, list, p.ID, keys, true, func(string, string) bool { return true }, func(from, onto string) {
+						s.moveMix(list == "mix-pins", from, onto, keys)
+					})
+				})
+			}
+			// Radio ends them, where a computer's rail has no room for it
+			// (radio.go).
+			if q == "" && len(chosen) == 0 {
+				s.radioTile()
+			}
+		})
+		switch {
+		case q != "" && len(shown) == 0:
+			s.emptyLine(locales.LibraryNoMixMatch(q))
+		case len(chosen) > 0 && len(shown) == 0 && len(all) > 0:
+			s.emptyLine(locales.LibraryTagsNoMixMatch())
 		}
 	})
-	switch {
-	case query != "" && len(shown) == 0:
-		s.emptyLine(c, locales.LibraryNoMixMatch(query))
-	case len(chosen) > 0 && len(shown) == 0 && len(all) > 0:
-		s.emptyLine(c, locales.LibraryTagsNoMixMatch())
-	}
 }
 
 // moveMix moves the mix from onto the mix onto, among the mixes of among
 // a list shows: among the pins, if pins, else in the user's own order.
 func (s *shell) moveMix(pins bool, from, onto string, among []string) {
+	defer s.touch()
 	var err error
 	if pins {
 		err = s.svc.Collection.MovePin(from, onto, among)
@@ -347,7 +372,7 @@ func (s *shell) moveMix(pins bool, from, onto string, among []string) {
 		err = s.svc.Collection.MovePlaylist(from, onto, among)
 	}
 	if err != nil {
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 	}
 }
 
@@ -464,7 +489,7 @@ func pinnedFirst[T any](s *shell, items []T, id func(T) string, hide bool) []T {
 // hiddenSection is the foot of Library › Spotify or Library › YouTube
 // Music, of the service of source: the playlists and albums the user hid
 // from MixMusic's library, each with Show again.
-func (s *shell) hiddenSection(c *ui.Context, key string, source media.Source) {
+func (s *shell) hiddenSection(key string, source media.Source) {
 	var hidden []library.Mark
 	for _, m := range s.svc.Collection.Hidden() {
 		if from, _, err := media.ParseID(m.ID); err == nil && from == source {
@@ -475,10 +500,10 @@ func (s *shell) hiddenSection(c *ui.Context, key string, source media.Source) {
 		return
 	}
 	k := &s.lk
-	ui.Column(c.Key(key+"-hidden")).Margin(k.sections(), 0, 0).Children(func() {
-		s.sectionTitle(c, locales.LibraryHiddenTitle())
-		ui.Text(c, locales.LibraryHiddenHint(sourceName(source))).FontSize(k.bodySize()).TextColor(k.muted).MaxWidth(640).Margin(0, 0, 16)
-		ui.Column(c).Gap(4).Children(func() {
+	ui.Column().Key(key + "-hidden").Style(style.Margin(k.sections(), 0, 0)).Children(func() {
+		s.sectionTitle(locales.LibraryHiddenTitle())
+		ui.Text(locales.LibraryHiddenHint(sourceName(source))).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.MaxWidth(640)).Style(style.Margin(0, 0, 16))
+		ui.Column().Style(style.Gap(4)).Children(func() {
 			for _, m := range hidden {
 				kind := locales.CollectionKindPlaylist()
 				if m.Kind == library.MarkAlbum {
@@ -488,14 +513,14 @@ func (s *shell) hiddenSection(c *ui.Context, key string, source media.Source) {
 				if title == "" {
 					title = kind
 				}
-				ui.Row(c.Key("hidden-" + m.ID)).Height(56).PaddingStart(16).PaddingEnd(8).Gap(12).Radius(k.radiusSm).Background(k.surface2).Children(func() {
-					ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
-						ui.Text(c, title).FontSize(k.bodySize()).SingleLine().MinWidth(0)
-						ui.Text(c, kind).FontSize(k.smallSize()).TextColor(k.muted).SingleLine()
+				ui.Row().Key("hidden-"+m.ID).Style(style.Height(56), style.PaddingStart(16), style.PaddingEnd(8), style.Gap(12), style.Radius(k.radiusSm), style.Background(k.surface2)).Children(func() {
+					ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
+						ui.Text(title).Style(style.FontSize(k.bodySize()), style.SingleLine(true), style.MinWidth(0))
+						ui.Text(kind).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
 					})
-					if s.button(c, "show-"+m.ID, locales.LibraryShowAgain(), false).Label(locales.LibraryShowAgainTitle(title)).Clicked() {
+					s.button("show-"+m.ID, locales.LibraryShowAgain(), false).Label(locales.LibraryShowAgainTitle(title)).OnClick(func() {
 						s.setHidden(m, false)
-					}
+					})
 				})
 			}
 		})

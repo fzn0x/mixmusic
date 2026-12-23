@@ -70,7 +70,7 @@ func (s *shell) captureFromEnv() {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		log.Fatal(err)
 	}
-	s.win.Update(func() { s.capScroll = &ui.ScrollState{} })
+	s.win.Update(func() { s.capScroll = ui.NewScrollState() })
 	// mayPlay tells whether playing can't be heard.
 	mayPlay := func(what string) bool {
 		if s.p.State().Muted || app.Silent() {
@@ -173,7 +173,7 @@ func (s *shell) captureFromEnv() {
 					time.Sleep(d)
 				}
 			case "palette":
-				s.win.Update(func() { s.paletteOpen = true })
+				s.win.Update(func() { s.paletteOpen.Set(true) })
 			case "search":
 				s.win.Update(func() { s.typeSearch(arg) })
 			case "suggested":
@@ -181,14 +181,14 @@ func (s *shell) captureFromEnv() {
 			case "refresh":
 				s.win.Update(s.refreshPage)
 			case "panel":
-				s.win.Update(func() { s.panel = strings.TrimSuffix(arg, "none") })
+				s.win.Update(func() { s.panel.Set(strings.TrimSuffix(arg, "none")) })
 			case "scroll":
 				y, err := strconv.ParseFloat(arg, 32)
 				if arg == "end" {
 					y, err = math.MaxFloat32, nil
 				}
 				if err == nil {
-					s.win.Update(func() { s.capScroll.Y = float32(y) })
+					s.win.Update(func() { s.capScroll.ScrollTo(0, float32(y)) })
 				}
 			case "theme":
 				s.win.Update(func() {
@@ -205,7 +205,8 @@ func (s *shell) captureFromEnv() {
 				save(arg)
 			default:
 				s.win.Update(func() {
-					s.capScroll.Y, s.paletteOpen = 0, false
+					s.capScroll.ScrollTo(0, 0)
+					s.paletteOpen.Set(false)
 					s.open(step)
 				})
 				time.Sleep(wait)

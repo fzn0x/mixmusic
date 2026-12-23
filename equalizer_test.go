@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
-	"github.com/fzn0x/mixmusic/locales"
 )
 
 // TestEqualizerNote says the equalizer and the sound effects work only on
@@ -56,7 +55,7 @@ func TestEqualizerSliders(t *testing.T) {
 	show(s, tt, "/settings/playback")
 	// The group comes into view, under the rows of Sound and the groups
 	// of Playback before it.
-	s.find.reveal = locales.EqualizerTitle()
+	reveal(tt, "32 dB")
 	tt.Frame()
 	img := tt.Image()
 	near := func(c color.Color, want color.NRGBA) bool {
@@ -80,7 +79,7 @@ func TestEqualizerSliders(t *testing.T) {
 				if !near(px, nrgba(s.lk.bg)) {
 					drawn++
 				}
-				if near(px, nrgba(s.lk.accent)) {
+				if near(px, nrgba(s.lk.accentRaw)) {
 					if float32(y) < mid {
 						above++
 					} else {

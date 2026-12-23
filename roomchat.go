@@ -13,31 +13,54 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/room"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
 // roomChatView is what the window keeps of the chat from frame to frame:
 // what the user writes, the message it answers, or 0, whether the text
-// field takes the focus in the next frame, and where the messages scroll.
+// field takes the focus as the chat is made again, and where the messages
+// scroll. The window shows the field again as the room tells of a change:
+// typing is whether it has the focus, and keep that it had as it went.
 type roomChatView struct {
-	draft string
+	draft *ui.Signal[string]
 	reply int64
-	focus bool
-	log   ui.ScrollState
+	// wantFocus asks the field made next for the focus, as a reply, or a
+	// message sent, does.
+	wantFocus, typing, keep bool
+	log                     *ui.ScrollState
+	// rise is when each reaction was first shown, by its ID, for the
+	// rising to go on as the page is made again.
+	rise map[int64]time.Time
+}
+
+// text is the signal of what the user writes.
+func (v *roomChatView) text() *ui.Signal[string] {
+	if v.draft == nil {
+		v.draft = ui.NewSignal("")
+	}
+	return v.draft
+}
+
+// scroll is the state of the messages' scroller.
+func (v *roomChatView) scroll() *ui.ScrollState {
+	if v.log == nil {
+		v.log = ui.NewScrollState()
+	}
+	return v.log
 }
 
 func init() { addSettings(roomRows, 40, (*shell).roomChatRow) }
 
 // roomChatRow is Show chat, in Settings › Desktop › Listen with friends.
-func (s *shell) roomChatRow(c *ui.Context) {
-	s.row(c, locales.RoomSettingsShowChat(), locales.RoomSettingsShowChatDesc(), func() {
-		if s.switchOf(c.Key("room-show-chat"), &s.set.RoomChat).Label(locales.RoomSettingsShowChat()).Changed() {
-			s.save()
-		}
+func (s *shell) roomChatRow() {
+	s.row(locales.RoomSettingsShowChat(), locales.RoomSettingsShowChatDesc(), func() {
+		s.toggle(func(st *settings.Settings) *bool { return &st.RoomChat }, locales.RoomSettingsShowChat()).Key("room-show-chat")
 	}, "chat messages reactions emoji room listen")
 }
 
@@ -46,33 +69,31 @@ func (s *shell) roomChatRow(c *ui.Context) {
 func (s *shell) showRoomChat(on bool) {
 	s.set.RoomChat = on
 	s.save()
+	s.touch()
 }
 
 // roomReactions are the reactions beside the song that plays, while the
 // chat shows: each rises on every member's page.
-func (s *shell) roomReactions(c *ui.Context) {
+func (s *shell) roomReactions() {
 	ch := s.a.Rooms().Chat()
 	if !s.set.RoomChat || !ch.On {
 		return
 	}
 	k := &s.lk
-	ui.Row(c).Gap(4).Wrap().Children(func() {
+	ui.Row().Style(style.Gap(4), style.Wrap(true)).Children(func() {
 		for i, emoji := range room.Reactions {
 			label := locales.RoomChatReactWith(emoji)
-			b := s.buttonBase(c.Key("room-react-"+strconv.Itoa(i))).Size(36, 36).Radius(18).Label(label).Tooltip(label).
-				Cursor(ui.CursorPointer).Disabled(ch.Muted || ch.Away)
-			if b.Pressed() {
-				b.Background(k.press)
-			} else if b.Hovered() {
-				b.Background(k.hover)
-			}
-			s.pressMotion(b, 0.85)
-			b.Children(func() { ui.Text(c, emoji).FontSize(k.size(1.25)).SingleLine() })
-			if b.Clicked() {
+			b := s.buttonBase().Key("room-react-"+strconv.Itoa(i)).Style(style.Width(36), style.Height(36), style.Radius(18), style.Cursor(style.CursorPointer),
+				style.Pressed(style.Background(k.press)), s.hover(style.Background(k.hover)), s.pressLook(0.85, 0)).Label(label).Tooltip(label).
+				Disabled(ch.Muted || ch.Away)
+			b.Children(func() {
+				ui.Text(emoji).Style(style.FontSize(k.size(1.25)), style.SingleLine(true))
+			})
+			b.OnClick(func() {
 				if err := s.a.Rooms().React(emoji); err != nil {
-					s.notes = append(s.notes, roomNotice(err))
+					s.tell(roomNotice(err))
 				}
-			}
+			})
 		}
 	})
 }
@@ -82,33 +103,81 @@ const rising = 110
 
 // roomRising shows the reactions that rise now over the song that plays,
 // in the element it is a child of: each from its foot, fading as it goes,
-// in place while the system asks for less motion. Clicks go through.
-func (s *shell) roomRising(c *ui.Context) {
+// in place while the system asks for less motion. Clicks go through. A
+// reaction that rises as the page is made again goes on from where it was.
+func (s *shell) roomRising() {
+	c := ui.Current()
 	reactions := s.a.Rooms().Reactions()
+	v := &s.rooms.chat
+	if v.rise == nil {
+		v.rise = map[int64]time.Time{}
+	}
+	live := map[int64]bool{}
+	for _, r := range reactions {
+		live[r.ID] = true
+	}
+	for id := range v.rise {
+		if !live[id] {
+			delete(v.rise, id)
+		}
+	}
 	if !s.set.RoomChat || len(reactions) == 0 {
 		return
 	}
 	k := &s.lk
-	still := c.Preferences().ReduceMotion
-	ui.Box(c.Key("room-rising")).Absolute().Left(0).Right(0).Top(0).Bottom(0).PassThrough().Children(func() {
+	still := func() bool { return c.Preferences().ReduceMotion }
+	ui.Box().Key("room-rising").Style(style.Position(style.Absolute), style.Left(0), style.Right(0), style.Top(0), style.Bottom(0)).PassThrough(true).Children(func() {
 		for _, r := range reactions {
-			e := ui.Column(c.Key("room-rise-" + strconv.FormatInt(r.ID, 10))).Absolute().Bottom(0).LeftPercent(float32(5 + r.ID*37%80)).
-				AlignItems(ui.Center).PassThrough()
-			risen := ui.Local(e, "risen", func() bool { return false })
-			pose := ui.Pose{}
-			if *risen {
-				pose = ui.Pose{Y: -rising, Fade: 1, Scale: 1.2}
-				if still {
-					pose = ui.Pose{Fade: 1}
-				}
-			} else {
-				*risen = true
-				c.Invalidate()
+			now := c.Now()
+			at, seen := v.rise[r.ID]
+			if !seen {
+				at = now
+				v.rise[r.ID] = at
 			}
-			e.AnimatePose(pose, ui.Animation{Duration: app.ReactionRises, Ease: ui.EaseOut})
+			left := app.ReactionRises - now.Sub(at)
+			if left <= 0 {
+				continue
+			}
+			// How far it rose already, as it was shown before.
+			done := float32(1 - float64(left)/float64(app.ReactionRises))
+			risen := ui.NewSignal(false)
+			target := func(to, from float32) func() float32 {
+				return func() float32 {
+					switch {
+					case still():
+						return 0
+					case risen.Get():
+						return to
+					}
+					return from
+				}
+			}
+			e := ui.Column().Key("room-rise-"+strconv.FormatInt(r.ID, 10)).Style(style.Position(style.Absolute), style.Bottom(0), style.Left(style.Percent(float32(5+r.ID*37%80))), style.Align(style.Center),
+				style.Y(target(-rising, -rising*done)),
+				style.Scale(func() float32 {
+					switch {
+					case still():
+						return 1
+					case risen.Get():
+						return 1.2
+					}
+					return 1 + 0.2*done
+				}),
+				style.Opacity(func() float32 {
+					switch {
+					case still():
+						return 1
+					case risen.Get():
+						return 0
+					}
+					return 1 - done
+				}),
+				ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: left, Ease: ui.EaseOut}, Pose: true, Opacity: true})).PassThrough(true)
+			// It starts to rise once it showed.
+			c.Post(func() { risen.Set(true) })
 			e.Children(func() {
-				ui.Text(c, r.Emoji).FontSize(k.size(2)).SingleLine()
-				ui.Text(c, r.Name).FontSize(k.smallSize()).TextColor(k.muted).SingleLine()
+				ui.Text(r.Emoji).Style(style.FontSize(k.size(2)), style.SingleLine(true))
+				ui.Text(r.Name).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
 			})
 		}
 	})
@@ -116,110 +185,126 @@ func (s *shell) roomRising(c *ui.Context) {
 
 // hostPlaying shows the host what plays in its room, with the reactions
 // beside it.
-func (s *shell) hostPlaying(c *ui.Context) {
+func (s *shell) hostPlaying() {
+	pg := s.cur
+	ui.DynamicOn(s.curEntry.Get, func(entryNow) { s.inPage(pg, s.hostSong) })
+}
+
+// hostSong is the song that plays, or that none does, as it is now.
+func (s *shell) hostSong() {
 	k := &s.lk
 	cur, ok := s.st.Current()
 	if !ok {
-		ui.Text(c, locales.RoomPageNothingPlays()).FontSize(k.bodySize())
+		ui.Text(locales.RoomPageNothingPlays()).Style(style.FontSize(k.bodySize()))
 		return
 	}
 	t := cur.Track
-	ui.Row(c).Gap(16).AlignItems(ui.Center).Children(func() {
-		s.cover(c, "room-host-cover", t.Artwork, 64, false)
-		ui.Column(c).Grow(1).MinWidth(0).Gap(4).Children(func() {
-			ui.Text(c, t.Title).FontSize(k.bodySize()).FontWeight(k.leadWeight())
-			ui.Text(c, t.ArtistNames()).FontSize(k.smallSize()).TextColor(k.muted)
-			s.roomReactions(c)
+	ui.Row().Style(style.Gap(16), style.Align(style.Center)).Children(func() {
+		s.cover("room-host-cover", t.Artwork, 64, false)
+		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(4)).Children(func() {
+			ui.Text(t.Title).Style(style.FontSize(k.bodySize()), style.FontWeight(style.Weight(k.leadWeight())))
+			ui.Text(t.ArtistNames()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+			s.roomReactions()
 		})
-		s.roomRising(c)
+		s.roomRising()
 	})
 }
 
 // roomChat is the Chat panel of the room this computer hosts or is in: its
 // messages, the latest at the foot, and a text field to write in, or why
 // it can't; or Show chat, while the chat is hidden.
-func (s *shell) roomChat(c *ui.Context) {
+func (s *shell) roomChat() {
 	k := &s.lk
 	rs := s.a.Rooms()
 	ch := rs.Chat()
 	if !ch.On {
 		if !ch.Hosts && ch.Host != "" {
-			ui.Text(c, locales.RoomChatHostOld(ch.Host)).FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(640)
+			ui.Text(locales.RoomChatHostOld(ch.Host)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640))
 		}
 		return
 	}
 	if !s.set.RoomChat {
-		ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, locales.RoomChatHidden()).FontSize(k.smallSize()).TextColor(k.muted).Grow(1).MinWidth(0)
-			if s.button(c, "room-chat-show", locales.RoomChatShow(), false).Clicked() {
+		ui.Row().Style(style.Gap(12), style.Align(style.Center)).Children(func() {
+			ui.Text(locales.RoomChatHidden()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Grow(1), style.MinWidth(0))
+			s.button("room-chat-show", locales.RoomChatShow(), false).OnClick(func() {
 				s.showRoomChat(true)
-			}
+			})
 		})
 		return
 	}
 	v := &s.rooms.chat
-	ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, locales.RoomChatTitle()).FontSize(k.subtitleSize()).FontWeight(k.leadWeight()).Grow(1).MinWidth(0)
-		if s.button(c, "room-chat-hide", locales.RoomChatHide(), false).Clicked() {
+	ui.Row().Style(style.Gap(12), style.Align(style.Center)).Children(func() {
+		ui.Text(locales.RoomChatTitle()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.Grow(1), style.MinWidth(0))
+		s.button("room-chat-hide", locales.RoomChatHide(), false).OnClick(func() {
 			s.showRoomChat(false)
-		}
+		})
 	})
 	if len(ch.Lines) == 0 {
-		ui.Text(c, locales.RoomChatEmpty()).FontSize(k.smallSize()).TextColor(k.muted)
+		ui.Text(locales.RoomChatEmpty()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 	} else {
 		// The messages follow the latest, unless the user scrolled up.
-		if v.log.Y >= v.log.MaxY {
-			v.log.Y = math.MaxFloat32
-		}
-		ui.Scroll(c.Key("room-chat-log")).TrackScroll(&v.log).MaxHeight(360).MaxWidth(720).Gap(12).Children(func() {
+		sc := v.scroll()
+		atEnd := sc.Y() >= sc.MaxY()
+		ui.ScrollView().Key("room-chat-log").TrackScroll(sc).Style(style.MaxHeight(360), style.MaxWidth(720), style.Gap(12)).Children(func() {
 			for _, l := range ch.Lines {
-				s.roomChatLine(c, l, ch)
+				s.roomChatLine(l, ch)
 			}
 		})
+		if atEnd {
+			ui.Current().Post(func() { sc.ScrollTo(0, math.MaxFloat32) })
+		}
 	}
 	if ch.Muted {
-		ui.Text(c, locales.RoomChatMutedYou(ch.Host)).FontSize(k.bodySize()).TextColor(k.danger).MaxWidth(640)
+		ui.Text(locales.RoomChatMutedYou(ch.Host)).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger), style.MaxWidth(640))
 		return
 	}
 	if v.reply != 0 {
-		s.roomChatReplying(c, ch)
+		s.roomChatReplying(ch)
 	}
-	ui.Row(c).Gap(8).AlignItems(ui.Center).MaxWidth(720).Children(func() {
-		in := keyboard(ui.TextInput(c.Key("room-chat-input"), &v.draft), fieldName).MaxLength(room.MaxChat).
-			Label(locales.RoomChatMessage()).Placeholder(locales.RoomChatMessage()).Grow(1).MinWidth(0).Disabled(ch.Away)
-		if v.focus {
-			v.focus = false
-			in.Focus()
-		}
-		send := in.Submitted()
-		if s.button(c, "room-chat-send", locales.RoomChatSend(), true).Disabled(ch.Away || strings.TrimSpace(v.draft) == "").Clicked() {
-			send, v.focus = true, true
-		}
-		if send && !ch.Away && strings.TrimSpace(v.draft) != "" {
-			if err := rs.Say(v.draft, v.reply); err != nil {
-				s.notes = append(s.notes, roomNotice(err))
+	draft := v.text()
+	ui.Row().Style(style.Gap(8), style.Align(style.Center), style.MaxWidth(720)).Children(func() {
+		send := func() {
+			if ch.Away || strings.TrimSpace(draft.Peek()) == "" {
 				return
 			}
-			v.draft, v.reply = "", 0
-			v.log.Y = math.MaxFloat32
+			if err := rs.Say(draft.Peek(), v.reply); err != nil {
+				s.tell(roomNotice(err))
+				return
+			}
+			draft.Set("")
+			v.reply, v.wantFocus = 0, true
+			v.scroll().ScrollTo(0, math.MaxFloat32)
+			s.touch()
 		}
+		in := keyboard(ui.TextInput(draft), fieldName).MaxLength(room.MaxChat).Placeholder(locales.RoomChatMessage())
+		in.OnSubmit(send)
+		in.OnFocus(func(on bool) { v.typing = on })
+		in.Key("room-chat-input").Label(locales.RoomChatMessage()).Style(style.Grow(1), style.MinWidth(0)).Disabled(ch.Away)
+		// The field the page made again takes the focus the last one had.
+		if v.wantFocus || v.keep {
+			v.wantFocus, v.keep = false, false
+			in.AutoFocus()
+		}
+		ui.OnCleanup(func() { v.keep = v.typing })
+		s.button("room-chat-send", locales.RoomChatSend(), true).Disabled(func() bool { return ch.Away || strings.TrimSpace(draft.Get()) == "" }).OnClick(send)
 	})
 }
 
 // roomChatReplying shows the start of the message the user answers, above
 // the text field, with cancel; or nothing, once the message is gone.
-func (s *shell) roomChatReplying(c *ui.Context, ch app.RoomChat) {
+func (s *shell) roomChatReplying(ch app.RoomChat) {
 	k := &s.lk
 	v := &s.rooms.chat
 	for _, l := range ch.Lines {
 		if l.ID != v.reply {
 			continue
 		}
-		ui.Row(c).Gap(8).AlignItems(ui.Center).MaxWidth(720).Children(func() {
-			ui.Text(c, locales.RoomChatReplying(l.Name, quoteStart(l.Text))).FontSize(k.smallSize()).TextColor(k.muted).MaxLines(1).Grow(1).MinWidth(0)
-			if s.button(c, "room-chat-unreply", locales.LibraryCancel(), false).Clicked() {
-				v.reply, v.focus = 0, true
-			}
+		ui.Row().Style(style.Gap(8), style.Align(style.Center), style.MaxWidth(720)).Children(func() {
+			ui.Text(locales.RoomChatReplying(l.Name, quoteStart(l.Text))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxLines(1), style.Grow(1), style.MinWidth(0))
+			s.button("room-chat-unreply", locales.LibraryCancel(), false).OnClick(func() {
+				v.reply, v.wantFocus = 0, true
+				s.touch()
+			})
 		})
 		return
 	}
@@ -236,7 +321,7 @@ func quoteStart(text string) string {
 
 // roomChatLine shows a message of the chat: who wrote it and when, the
 // start of the message it answers, and what it says, with its menu.
-func (s *shell) roomChatLine(c *ui.Context, l app.RoomChatLine, ch app.RoomChat) {
+func (s *shell) roomChatLine(l app.RoomChatLine, ch app.RoomChat) {
 	k := &s.lk
 	id := strconv.FormatInt(l.ID, 10)
 	who := "other"
@@ -247,15 +332,15 @@ func (s *shell) roomChatLine(c *ui.Context, l app.RoomChatLine, ch app.RoomChat)
 		who = "host"
 	}
 	menu := func(m *ui.Menu) { s.roomChatMenu(m, l, ch) }
-	ui.Row(c.Key("room-chat-" + id)).Gap(8).AlignItems(ui.Start).ContextMenu(menu).Children(func() {
-		ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
-			ui.Text(c, locales.RoomChatFrom(who, l.Name, chatTime(l.At))).FontSize(k.smallSize()).TextColor(k.muted)
+	ui.Row().Key("room-chat-"+id).Style(style.Gap(8), style.Align(style.Start)).ContextMenu(menu).Children(func() {
+		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
+			ui.Text(locales.RoomChatFrom(who, l.Name, chatTime(l.At))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			if q := l.Reply; q != nil {
-				ui.Text(c, locales.RoomChatInReply(q.Name, quoteStart(q.Text))).FontSize(k.smallSize()).TextColor(k.muted).MaxLines(1)
+				ui.Text(locales.RoomChatInReply(q.Name, quoteStart(q.Text))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxLines(1))
 			}
-			ui.Text(c, l.Text).FontSize(k.bodySize()).Selectable()
+			ui.Text(l.Text).Style(style.FontSize(k.bodySize())).Selectable()
 		})
-		s.rowMenu(c, s.iconButton(c, "room-chat-more-"+id, "more", locales.RoomChatMore(l.Name), false, 18), "room-chat-more-"+id, menu)
+		s.rowMenu(s.iconButton("room-chat-more-"+id, "more", locales.RoomChatMore(l.Name), false, 18), "room-chat-more-"+id, menu)
 	})
 }
 
@@ -274,45 +359,48 @@ func chatTime(at time.Time) time.Time {
 func (s *shell) roomChatMenu(m *ui.Menu, l app.RoomChatLine, ch app.RoomChat) {
 	rs := s.a.Rooms()
 	v := &s.rooms.chat
-	if m.Item(locales.RoomChatReply()).Disabled(ch.Muted).Chosen() {
-		v.reply, v.focus = l.ID, true
-	}
+	m.Item(locales.RoomChatReply()).Disabled(ch.Muted).OnClick(func() {
+		v.reply, v.wantFocus = l.ID, true
+		s.touch()
+	})
 	if !ch.Hosts || l.Key == "" {
 		return
 	}
 	m.Separator()
 	if l.Muted {
-		if m.Item(locales.RoomChatUnmute(l.Name)).Chosen() {
+		m.Item(locales.RoomChatUnmute(l.Name)).OnClick(func() {
 			rs.Unmute(l.Key)
-		}
-	} else if m.Item(locales.RoomChatMute(l.Name)).Chosen() {
-		rs.Mute(l.Key)
+		})
+	} else {
+		m.Item(locales.RoomChatMute(l.Name)).OnClick(func() {
+			rs.Mute(l.Key)
+		})
 	}
 	h, _ := rs.Hosted()
 	for _, g := range h.Guests {
 		if g.Key != l.Key {
 			continue
 		}
-		if m.Item(locales.RoomPageRemoveGuest(g.Name)).Chosen() {
+		m.Item(locales.RoomPageRemoveGuest(g.Name)).OnClick(func() {
 			rs.Remove(g.Key)
-		}
-		if m.Item(locales.RoomPageBlockGuest(g.Name)).Danger().Chosen() {
+		})
+		m.Item(locales.RoomPageBlockGuest(g.Name)).Danger().OnClick(func() {
 			rs.Block(g.Key)
-		}
+		})
 	}
 }
 
 // muteButton mutes the guest g in the chat, or unmutes it, beside its
 // Remove and Block on the host's page.
-func (s *shell) muteButton(c *ui.Context, g app.RoomMember) {
+func (s *shell) muteButton(g app.RoomMember) {
 	rs := s.a.Rooms()
 	if g.Muted {
-		if s.button(c, "room-unmute-"+g.Key, locales.RoomPageUnmute(), false).Label(locales.RoomChatUnmute(g.Name)).Clicked() {
+		s.button("room-unmute-"+g.Key, locales.RoomPageUnmute(), false).Label(locales.RoomChatUnmute(g.Name)).OnClick(func() {
 			rs.Unmute(g.Key)
-		}
+		})
 		return
 	}
-	if s.button(c, "room-mute-"+g.Key, locales.RoomPageMute(), false).Label(locales.RoomChatMute(g.Name)).Clicked() {
+	s.button("room-mute-"+g.Key, locales.RoomPageMute(), false).Label(locales.RoomChatMute(g.Name)).OnClick(func() {
 		rs.Mute(g.Key)
-	}
+	})
 }

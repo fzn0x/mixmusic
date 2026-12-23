@@ -92,7 +92,7 @@ func TestRemoteModesPage(t *testing.T) {
 	if err := lt.ChooseMenuItem("Headphones"); err != nil {
 		t.Fatal(err)
 	}
-	lap.drain()
+	drain(lap)
 	untilBoth(t, desk, dt, lap, lt, "the headphones chosen there", func() bool {
 		_, ok := lt.Find("Output device: Headphones")
 		return ok && desk.svc.Preferences.Get().OutputDevice == settings.OutputDevice{ID: "hp", Name: "Headphones"}

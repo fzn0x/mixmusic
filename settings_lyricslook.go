@@ -4,6 +4,7 @@ import (
 	"math"
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -18,49 +19,46 @@ import (
 func init() { addSettings(lyricsRows, 33, (*shell).lyricsLookRows) }
 
 // lyricsLookRows set how the lyrics look.
-func (s *shell) lyricsLookRows(c *ui.Context) {
+func (s *shell) lyricsLookRows() {
 	// A phone's window shows the lyrics in the now playing sheet, with no
 	// panel and no mini player (#1118).
 	about := locales.LyricsLookSizeDesc()
 	if s.phoneWindow() {
 		about = locales.LyricsLookSizeDescPhone()
 	}
-	s.row(c, locales.LyricsLookSize(), about, func() {
+	s.row(locales.LyricsLookSize(), about, func() {
 		// The slider goes by whole percents, as the full-screen lyrics' does.
-		pct := math.Round(s.set.LyricsTextSize * 100)
-		if ui.StepSlider(c.Key("lyrics-text-size"), &pct, settings.MinLyricsTextSize*100, settings.MaxLyricsTextSize*100, settings.LyricsTextSizeStep*100).
-			Width(200).Label(locales.LyricsLookSize()).Value(locales.LyricStyleSettingsSizePercent(int(pct))).Changed() {
-			s.set.LyricsTextSize = pct / 100
-			s.save()
-		}
+		pct := ui.NewSignal(math.Round(s.set.LyricsTextSize * 100))
+		ui.StepSlider(pct, settings.MinLyricsTextSize*100, settings.MaxLyricsTextSize*100, settings.LyricsTextSizeStep*100).Key("lyrics-text-size").
+			Style(style.Width(200)).Label(locales.LyricsLookSize()).Value(func() string { return locales.LyricStyleSettingsSizePercent(int(pct.Get())) }).OnPress(s.slideHold()).OnChange(func() {
+			s.set.LyricsTextSize = pct.Peek() / 100
+			s.saveSoon("lyrics-text-size")
+		})
 	}, "font", "text size", "bigger", "larger", "smaller")
-	s.row(c, locales.LyricsLookAlign(), locales.LyricsLookAlignDesc(), func() {
-		side := max(slices.Index(settings.LyricAligns, s.set.LyricsAlign), 0)
-		if s.segmented(c, "lyrics-align", locales.LyricsLookAlign(), &side,
-			locales.LyricsLookAlignStart(), locales.LyricsLookAlignCenter(), locales.LyricsLookAlignEnd()) {
-			s.set.LyricsAlign = settings.LyricAligns[side]
+	s.row(locales.LyricsLookAlign(), locales.LyricsLookAlignDesc(), func() {
+		side := ui.NewSignal(max(slices.Index(settings.LyricAligns, s.set.LyricsAlign), 0))
+		s.segmented("lyrics-align", locales.LyricsLookAlign(), side, func() {
+			s.set.LyricsAlign = settings.LyricAligns[side.Peek()]
 			s.save()
-		}
+		}, locales.LyricsLookAlignStart(), locales.LyricsLookAlignCenter(), locales.LyricsLookAlignEnd())
 	}, "align", "center", "centre", "left", "right")
-	s.row(c, locales.LyricsLookSpacing(), locales.LyricsLookSpacingDesc(), func() {
-		x := math.Round(s.set.LyricsSpacing*10) / 10
-		if ui.StepSlider(c.Key("lyrics-spacing"), &x, settings.MinLyricsSpacing, settings.MaxLyricsSpacing, settings.LyricsSpacingStep).
-			Width(200).Label(locales.LyricsLookSpacing()).Value(speedLabel(x)).Changed() {
-			s.set.LyricsSpacing = math.Round(x*10) / 10
-			s.save()
-		}
+	s.row(locales.LyricsLookSpacing(), locales.LyricsLookSpacingDesc(), func() {
+		x := ui.NewSignal(math.Round(s.set.LyricsSpacing*10) / 10)
+		ui.StepSlider(x, settings.MinLyricsSpacing, settings.MaxLyricsSpacing, settings.LyricsSpacingStep).Key("lyrics-spacing").
+			Style(style.Width(200)).Label(locales.LyricsLookSpacing()).Value(func() string { return speedLabel(x.Get()) }).OnPress(s.slideHold()).OnChange(func() {
+			s.set.LyricsSpacing = math.Round(x.Peek()*10) / 10
+			s.saveSoon("lyrics-spacing")
+		})
 	}, "line height", "gap", "room")
-	s.row(c, locales.LyricsLookOthers(), deviceWords(locales.LyricsLookOthersDesc, locales.LyricsLookOthersDescDevice), func() {
-		way := max(slices.Index(settings.LyricOthersWays, s.set.LyricsOthers), 0)
-		if s.segmented(c, "lyrics-others", locales.LyricsLookOthers(), &way,
-			locales.LyricsLookOthersSame(), locales.LyricsLookOthersDim(), locales.LyricsLookOthersBlur()) {
-			s.set.LyricsOthers = settings.LyricOthersWays[way]
+	s.row(locales.LyricsLookOthers(), deviceWords(locales.LyricsLookOthersDesc, locales.LyricsLookOthersDescDevice), func() {
+		way := ui.NewSignal(max(slices.Index(settings.LyricOthersWays, s.set.LyricsOthers), 0))
+		s.segmented("lyrics-others", locales.LyricsLookOthers(), way, func() {
+			s.set.LyricsOthers = settings.LyricOthersWays[way.Peek()]
 			s.save()
-		}
+		}, locales.LyricsLookOthersSame(), locales.LyricsLookOthersDim(), locales.LyricsLookOthersBlur())
 	}, "dim", "blur", "fade", "focus", "highlight")
-	s.row(c, locales.LyricsLookDuets(), locales.LyricsLookDuetsDesc(), func() {
-		if s.switchOf(c.Key("lyrics-duets"), &s.set.LyricsDuets).Label(locales.LyricsLookDuets()).Changed() {
-			s.save()
-		}
+	s.row(locales.LyricsLookDuets(), locales.LyricsLookDuetsDesc(), func() {
+		s.toggle(func(st *settings.Settings) *bool { return &st.LyricsDuets }, locales.LyricsLookDuets()).Key("lyrics-duets")
+
 	}, "duet", "singer", "background vocals")
 }

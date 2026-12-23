@@ -3,6 +3,7 @@ package main
 import (
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -62,6 +63,10 @@ type ballRig struct {
 	// as the line does, since a frame that only paints again runs the drawings
 	// that asked for it, and no other.
 	wakeIn time.Duration
+	// overlay is the overlay that paints the ball, which a plan given has
+	// paint again: what it paints, it reads from the rig, which no signal
+	// tells of.
+	overlay ui.Element
 }
 
 // publish gives the rig the plan of a line, as it is painted at now.
@@ -75,6 +80,9 @@ func (r *ballRig) publish(now time.Time, pl *ballPlan, clock songClock, look bal
 	r.cur = *pl
 	r.cur.spots = spots
 	r.has, r.stamp, r.clock, r.look, r.still = true, now, clock, look, still
+	if r.overlay.Valid() {
+		r.overlay.Repaint()
+	}
 }
 
 // inbound reports whether the ball still belongs to the line before this one
@@ -149,7 +157,7 @@ func (r *ballRig) paint(p *ui.Painter, field ui.Rect) {
 	case w == 0:
 		p.AnimationFrameRate(60)
 	default:
-		p.After(r.clock.wall(w))
+		p.RepaintAfter(r.clock.wall(w))
 	}
 	if !ok {
 		return
@@ -177,7 +185,7 @@ func (r *ballRig) paint(p *ui.Painter, field ui.Rect) {
 		fade := (1 - spread) * (1 - spread)
 		// The ring lies flat on the word.
 		box := ui.Rect{X: po.ring.x + shift.x - radius, Y: po.ring.y + shift.y - radius*0.3, W: 2 * radius, H: 0.6 * radius}
-		p.Stroke(box, ink.Alpha(strength*fade), box.H/2, 1.5)
+		p.Border(box, ink.Alpha(strength*fade), 1.5, box.H/2)
 	}
 	rad *= po.scale
 	w, h := 2*rad*po.sx, 2*rad*po.sy
@@ -189,8 +197,8 @@ func (r *ballRig) paint(p *ui.Painter, field ui.Rect) {
 
 // ballOverlay lays the overlay over its parent, which paints the ball of the
 // rig. It takes no pointer.
-func ballOverlay(c *ui.Context, rig *ballRig) {
-	ui.Box(c.Key("ball-overlay")).Absolute().Fill().PassThrough().Draw(func(p *ui.Painter, r ui.Rect) { rig.paint(p, r) })
+func ballOverlay(rig *ballRig) {
+	rig.overlay = ui.Box().Key("ball-overlay").Style(s.Position(s.Absolute), s.Width(s.Fill), s.Height(s.Fill)).PassThrough(true).Draw(func(p *ui.Painter, r ui.Rect) { rig.paint(p, r) })
 }
 
 // publishBall tells the rig where the words of the line sung lie, with the text
@@ -210,8 +218,11 @@ func (l *sungLine) publishBall(p *ui.Painter, g *sungLayout, x, y float32, font 
 	if f.hasNext && len(stops) > 0 && f.nextWord.Text != "" && col.W > 0 {
 		key := sungKey{f.nextText, font, g.key.width, dir}
 		next := []lyrics.Word{f.nextWord}
-		if !l.nextShaped.lays(key, sungLook{}, next) {
-			l.nextShaped = shapeSung(key, next)
+		// At the line's own leading, as the stage sets its lines: else the
+		// ball lands a little off on the next line.
+		look := sungLook{leading: g.look.leading}
+		if !l.nextShaped.lays(key, look, next) {
+			l.nextShaped = shapeSungWith(key, look, next)
 		}
 		l.nextSpots = l.nextShaped.spots(l.nextSpots)
 		if len(l.nextSpots) > 0 && l.nextSpots[0].x >= 0 {

@@ -33,15 +33,15 @@ var (
 )
 
 // remoteKeys moves the focus on a TV by the arrows the focus left.
-func (s *shell) remoteKeys(c *ui.Context) {
+func (s *shell) remoteKeys() {
 	if !television() {
 		return
 	}
 	startRemote()
 	for _, a := range tvArrows {
-		if c.Shortcut(0, a.key) {
+		ui.Shortcut(0, a.key, func() {
 			pressTab(a.back)
-		}
+		})
 	}
 }
 

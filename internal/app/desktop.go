@@ -277,11 +277,15 @@ func (a *App) showMini() {
 			a.miniOpen.Store(false)
 		}
 		a.mu.Unlock()
+		// The main window shows the picture of a music video again.
+		notify()
 	})
 	a.mu.Lock()
 	a.mini = mini
 	a.miniOpen.Store(true)
 	a.mu.Unlock()
+	// The main window leaves the picture of a music video to it.
+	notify()
 }
 
 // trayMenu is the menu of the tray icon, which controls the player, in

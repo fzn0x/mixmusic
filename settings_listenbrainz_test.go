@@ -36,7 +36,7 @@ func TestListenBrainzForm(t *testing.T) {
 	if strings.Contains(got, "travels to the server unencrypted") {
 		t.Error("a warning without a plain http server")
 	}
-	s.listenbrainzDraft(listenbrainzServerKey).text = " HTTP://192.168.1.20:42010/apis/listenbrainz"
+	s.listenbrainzDraft(listenbrainzServerKey).text.Set(" HTTP://192.168.1.20:42010/apis/listenbrainz")
 	if !strings.Contains(texts(), "travels to the server unencrypted") {
 		t.Errorf("no warning of plain http: %q", texts())
 	}

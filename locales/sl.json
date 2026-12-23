@@ -4759,7 +4759,7 @@
   "wavyProgressDescription": "Predvajani del vrstice za premikanje je nežen val, ki se giblje, medtem ko se glasba predvaja, in leži raven, ko je začasno ustavljena. Miruje, medtem ko vaš sistem zahteva manj gibanja.",
   "wavyProgressTitle": "Valovita vrstica napredka",
   "webViewMissing": "{feature, select, signIn {Prijava v YouTube Music} spotifySignIn {Prijava v Spotify} spotify {Predvajanje Spotify v MixMusic} videos {Prikaz glasbenih videoposnetkov} other {To}} potrebuje sistemski spletni pogled, ki ga ta računalnik nima",
-  "webViewMissingLinux": "{feature, select, signIn {Prijava v YouTube Music} spotifySignIn {Prijava v Spotify} spotify {Predvajanje Spotify v MixMusic} videos {Prikaz glasbenih videoposnetkov} other {To}} potrebuje WebKitGTK, ki ga ta računalnik nima: namestite libwebkit2gtk-4.1-0 v Debian in Ubuntu ali webkit2gtk4.1 v Fedora",
+  "webViewMissingLinux": "{feature, select, signIn {Prijava v YouTube Music} spotifySignIn {Prijava v Spotify} spotify {Predvajanje Spotify v MixMusic} videos {Prikaz glasbenih videoposnetkov} other {To}} potrebuje WebKitGTK, ki ga ta računalnik nima: namestite libwebkitgtk-6.0-4 v Debian in Ubuntu ali webkitgtk6.0 v Fedora",
   "webViewMissingWindows": "{feature, select, signIn {Prijava v YouTube Music} spotifySignIn {Prijava v Spotify} spotify {Predvajanje Spotify v MixMusic} videos {Prikaz glasbenih videoposnetkov} other {To}} potrebuje Microsoftov WebView2 Runtime, ki ga ta računalnik nima: prenesite ga s https://go.microsoft.com/fwlink/p/?LinkId=2124703",
   "welcomeChange": "To lahko kadar koli spremenite v Nastavitve › Računi.",
   "welcomeContinue": "Nadaljuj",

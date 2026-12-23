@@ -78,20 +78,20 @@ func (s *shell) withCollab(menu func(m *ui.Menu), p *media.Playlist) func(m *ui.
 		busy := s.keeping[collabKey(p.ID)]
 		switch p.Source {
 		case media.SourceYouTube:
-			if m.Item(locales.CollabInviteItem()).Disabled(busy).Chosen() {
+			m.Item(locales.CollabInviteItem()).Disabled(busy).OnClick(func() {
 				s.inviteCollaborators(p)
-			}
-			if p.Collaborative && m.Item(locales.CollabStopItem()).Disabled(busy).Chosen() {
-				s.stopCollaboration(p)
+			})
+			if p.Collaborative {
+				m.Item(locales.CollabStopItem()).Disabled(busy).OnClick(func() { s.stopCollaboration(p) })
 			}
 		case media.SourceSpotify:
 			label := locales.CollabMakeItem()
 			if p.Collaborative {
 				label = locales.CollabStopItem()
 			}
-			if m.Item(label).Disabled(busy).Chosen() {
+			m.Item(label).Disabled(busy).OnClick(func() {
 				s.setCollaborative(p, !p.Collaborative)
-			}
+			})
 		}
 	}
 }
@@ -109,6 +109,7 @@ func (s *shell) changeCollab(p *media.Playlist, change func(ctx context.Context)
 		s.update(func() {
 			delete(s.keeping, key)
 			done(err)
+			s.touch()
 		})
 	}()
 }
@@ -131,14 +132,14 @@ func (s *shell) invite(p *media.Playlist, unlist bool) {
 	id, title := p.ID, p.Title
 	var link string
 	if unlist {
-		s.notes = append(s.notes, notice(locales.CollabUnlisting(title)))
+		s.tell(notice(locales.CollabUnlisting(title)))
 	}
 	s.changeCollab(p, func(ctx context.Context) (err error) {
 		link, err = inviteOnYouTube(s, ctx, id, unlist)
 		return err
 	}, func(err error) {
 		if err != nil {
-			s.notes = append(s.notes, player.Notice{Message: locales.CollabInviteFailed(title, errorText(err)), Error: true})
+			s.tell(player.Notice{Message: locales.CollabInviteFailed(title, errorText(err)), Error: true})
 			if unlist {
 				// It may be unlisted now: its page tells.
 				s.refetch("playlist:" + id)
@@ -150,7 +151,7 @@ func (s *shell) invite(p *media.Playlist, unlist bool) {
 			p.Privacy = media.Unlisted
 		}
 		copyText(link)
-		s.notes = append(s.notes, notice(locales.CollabInviteCopied(title)))
+		s.tell(notice(locales.CollabInviteCopied(title)))
 	})
 }
 
@@ -167,11 +168,11 @@ func (s *shell) stopNow(p *media.Playlist) {
 	id, title := p.ID, p.Title
 	s.changeCollab(p, func(ctx context.Context) error { return stopOnYouTube(s, ctx, id) }, func(err error) {
 		if err != nil {
-			s.notes = append(s.notes, player.Notice{Message: locales.CollabStopFailed(title, errorText(err)), Error: true})
+			s.tell(player.Notice{Message: locales.CollabStopFailed(title, errorText(err)), Error: true})
 			return
 		}
 		p.Collaborative = false
-		s.notes = append(s.notes, notice(locales.CollabStopped(title)))
+		s.tell(notice(locales.CollabStopped(title)))
 	})
 }
 
@@ -185,24 +186,24 @@ func (s *shell) setCollaborative(p *media.Playlist, on bool) {
 		s.changeCollab(p, func(ctx context.Context) error { return collaborativeOnSpotify(s, ctx, id, on) }, func(err error) {
 			switch {
 			case err != nil && on:
-				s.notes = append(s.notes, player.Notice{Message: locales.CollabMakeFailed(title, errorText(err)), Error: true})
+				s.tell(player.Notice{Message: locales.CollabMakeFailed(title, errorText(err)), Error: true})
 				return
 			case err != nil:
-				s.notes = append(s.notes, player.Notice{Message: locales.CollabStopFailed(title, errorText(err)), Error: true})
+				s.tell(player.Notice{Message: locales.CollabStopFailed(title, errorText(err)), Error: true})
 				return
 			}
 			p.Collaborative = on
 			s.refetch("spotify:playlists")
 			switch {
 			case !on:
-				s.notes = append(s.notes, notice(locales.CollabStopped(title)))
+				s.tell(notice(locales.CollabStopped(title)))
 			case link != "":
 				p.Privacy = media.Private
 				copyText(link)
-				s.notes = append(s.notes, notice(locales.CollabMadeLinked(title)))
+				s.tell(notice(locales.CollabMadeLinked(title)))
 			default:
 				p.Privacy = media.Private
-				s.notes = append(s.notes, notice(locales.CollabMade(title)))
+				s.tell(notice(locales.CollabMade(title)))
 			}
 		})
 	}
@@ -221,7 +222,7 @@ func collaboration(p media.Playlist) bool { return p.Collaborative && !p.Mine &&
 // collaborationsShelf is the shelf of the playlists of others, among
 // playlists, that the user collaborates on, in the library of the service
 // of key, when there are any; more ends their tiles' menus, if set.
-func (s *shell) collaborationsShelf(c *ui.Context, key string, playlists []media.Playlist, more func(m *ui.Menu, p media.Playlist)) {
+func (s *shell) collaborationsShelf(key string, playlists []media.Playlist, more func(m *ui.Menu, p media.Playlist)) {
 	var ours []int
 	for i, p := range playlists {
 		if collaboration(p) {
@@ -231,10 +232,10 @@ func (s *shell) collaborationsShelf(c *ui.Context, key string, playlists []media
 	if len(ours) == 0 {
 		return
 	}
-	s.shelf(c, key+"-collaborations", locales.CollabShelfTitle(), func() {
-		s.nearShelfTiles(c, key+"-collaborations", len(ours), func(j int) {
+	s.shelf(key+"-collaborations", locales.CollabShelfTitle(), func() {
+		s.nearShelfTiles(key+"-collaborations", len(ours), func(j int) {
 			i := ours[j]
-			s.playlistTileWith(c, key+"-playlist-"+count(i), playlists[i], more)
+			s.playlistTileWith(key+"-playlist-"+count(i), playlists[i], more)
 		})
 	})
 }
@@ -291,9 +292,9 @@ func (s *shell) spotifyPlaylistItems(m *ui.Menu, chosen func(p media.Playlist)) 
 		if !p.Mine && p.Owner != "" {
 			label += " · " + p.Owner
 		}
-		if m.Item(label).Chosen() {
+		m.Item(label).OnClick(func() {
 			chosen(p)
-		}
+		})
 	}
 	if !some {
 		m.Item(locales.CollabNoneToAdd()).Disabled(true)
@@ -315,7 +316,7 @@ func (s *shell) addToSpotifyPlaylist(p media.Playlist, tracks []media.Track) {
 		err := addOnSpotify(s, ctx, p.ID, tracks)
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
 			s.added(p, what, false)
@@ -344,6 +345,7 @@ func (s *shell) moveOnSpotifyPlaylist(key string, r *playlistRead, p media.Playl
 	r.p.Tracks = movedTo(r.p.Tracks, from, to)
 	busy := collabKey(p.ID)
 	s.keeping[busy] = true
+	s.touch()
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), collabWait)
 		defer cancel()
@@ -351,9 +353,10 @@ func (s *shell) moveOnSpotifyPlaylist(key string, r *playlistRead, p media.Playl
 		s.update(func() {
 			delete(s.keeping, busy)
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				s.refetch(key)
 			}
+			s.touch()
 		})
 	}()
 }
@@ -365,12 +368,12 @@ func (s *shell) mixShare(p media.Playlist, tracks []media.Track) shareTarget {
 	t := playlistShare(p)
 	if p.Source == media.SourceLocal && len(tracks) > 0 && s.signedIn(media.SourceYouTube) {
 		t.onService = func(m *ui.Menu) {
-			if m.Item(locales.CollabShareItem()).Chosen() {
+			m.Item(locales.CollabShareItem()).OnClick(func() {
 				s.promptName(locales.CollabShareAsTitle(), locales.CollabNameLabel(), p.Title, locales.CollabShareButton(), func(name string) {
 					s.shareMixOnYouTube(name, tracks)
 				})
 				s.offerKeepInStep(p, tracks, media.Unlisted)
-			}
+			})
 		}
 	}
 	return t
@@ -386,7 +389,7 @@ func (s *shell) shareMixOnYouTube(title string, tracks []media.Track) {
 	id := saveToast()
 	o := app.SaveOptions{Privacy: media.Unlisted, Finding: s.findingToast(id)}
 	if findsOnYouTube(tracks) {
-		s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: locales.CollabFinding(), Timeout: -1})
+		s.tellKeyed(ui.Toast{ID: id, Title: locales.CollabFinding(), Timeout: -1})
 	}
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), saveWait(len(tracks)))
@@ -395,14 +398,14 @@ func (s *shell) shareMixOnYouTube(title string, tracks []media.Track) {
 		s.update(func() {
 			p := saved.Playlist
 			if p.ID == "" {
-				s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: locales.CollabShareFailed(title, errorText(err)), Type: "error"})
+				s.tellKeyed(ui.Toast{ID: id, Title: locales.CollabShareFailed(title, errorText(err)), Type: "error"})
 				return
 			}
 			s.keepPlaylist("youtube:playlists", p)
 			copyText(p.URL)
-			s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: locales.CollabShared(p.Title)})
+			s.tellKeyed(ui.Toast{ID: id, Title: locales.CollabShared(p.Title)})
 			if why := saveReasons(saved, err); why != "" {
-				s.notes = append(s.notes, notice(locales.SaveQueueCreatedSome(p.Title, saved.Added, saved.Asked, why)))
+				s.tell(notice(locales.SaveQueueCreatedSome(p.Title, saved.Added, saved.Asked, why)))
 			}
 			s.navigate(playlistPath(p.ID))
 		})

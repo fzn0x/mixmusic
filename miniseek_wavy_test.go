@@ -40,7 +40,7 @@ func miniSeekPixels(t *testing.T, tt *ui.Tester, w float32) *image.RGBA {
 func TestMiniSeekWavy(t *testing.T) {
 	s := playingAt(t)
 	builds := 0
-	tt := ui.NewTester(func(c *ui.Context) { builds++; s.miniView(c) }, 420, 132)
+	tt := newTester(t, s, func() { builds++; s.miniView() }, 420, 132)
 	tt.Frame()
 	tt.Advance(time.Second)
 	straight := miniSeekPixels(t, tt, 420)
@@ -52,7 +52,8 @@ func TestMiniSeekWavy(t *testing.T) {
 	if differ(wave, straight) == 0 {
 		t.Fatal("the mini player's progress stays straight while the track plays")
 	}
-	if !tt.FramePending() {
+	// A wave slower than the display paints again by a timer, at its rate.
+	if next, ok := tt.NextTimer(); !tt.FrameRequested() && !(ok && next <= time.Duration(float32(time.Second)/waveRate)) {
 		t.Error("the wave asks for no frames while the track plays")
 	}
 	was := builds
@@ -66,12 +67,12 @@ func TestMiniSeekWavy(t *testing.T) {
 
 	// Under the pointer it is the thicker line, still waving.
 	r, _ := tt.Find("Seek")
-	tt.Move(r.X+r.W/4, r.Y+r.H/2)
+	tt.MoveTo(pt(r.X+r.W/4, r.Y+r.H/2))
 	tt.Frame()
 	if differ(miniSeekPixels(t, tt, 420), wave) == 0 {
 		t.Error("the progress doesn't thicken under the pointer")
 	}
-	tt.Move(4, 4)
+	tt.MoveTo(pt(4, 4))
 	tt.Frame()
 
 	s.p.Pause()
@@ -82,7 +83,7 @@ func TestMiniSeekWavy(t *testing.T) {
 		t.Errorf("paused, the progress isn't straight: %d pixels differ", n)
 	}
 	tt.Advance(time.Second)
-	if tt.FramePending() {
+	if tt.FrameRequested() {
 		t.Error("the flat progress still asks for frames")
 	}
 
@@ -117,7 +118,7 @@ func TestRenderMiniSeekWavy(t *testing.T) {
 	}
 	s := playingAt(t)
 	setWavy(t, s, true)
-	tt := ui.NewTester(s.miniView, 420, 132)
+	tt := newTester(t, s, s.miniView, 420, 132)
 	tt.Frame()
 	tt.Advance(time.Second)
 	save := func(name string) {
@@ -135,7 +136,7 @@ func TestRenderMiniSeekWavy(t *testing.T) {
 		tt.Advance(wavePeriod / 4)
 	}
 	r, _ := tt.Find("Seek")
-	tt.Move(r.X+r.W/4, r.Y+r.H/2)
+	tt.MoveTo(pt(r.X+r.W/4, r.Y+r.H/2))
 	tt.Frame()
 	save("mini-wavy-active")
 }

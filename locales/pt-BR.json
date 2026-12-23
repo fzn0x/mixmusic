@@ -4759,7 +4759,7 @@
   "wavyProgressDescription": "A parte tocada da barra de progresso é uma onda suave que se move enquanto a música toca e fica reta enquanto está pausada. Ela fica parada enquanto o sistema pede menos movimento.",
   "wavyProgressTitle": "Barra de progresso ondulada",
   "webViewMissing": "{feature, select, signIn {Entrar no YouTube Music} spotifySignIn {Entrar no Spotify} spotify {Tocar o Spotify no MixMusic} videos {Mostrar videoclipes} other {Isto}} exige o webview do sistema, que este computador não tem",
-  "webViewMissingLinux": "{feature, select, signIn {Entrar no YouTube Music} spotifySignIn {Entrar no Spotify} spotify {Tocar o Spotify no MixMusic} videos {Mostrar videoclipes} other {Isto}} exige o WebKitGTK, que este computador não tem: instale libwebkit2gtk-4.1-0 no Debian e no Ubuntu, webkit2gtk4.1 no Fedora",
+  "webViewMissingLinux": "{feature, select, signIn {Entrar no YouTube Music} spotifySignIn {Entrar no Spotify} spotify {Tocar o Spotify no MixMusic} videos {Mostrar videoclipes} other {Isto}} exige o WebKitGTK, que este computador não tem: instale libwebkitgtk-6.0-4 no Debian e no Ubuntu, webkitgtk6.0 no Fedora",
   "webViewMissingWindows": "{feature, select, signIn {Entrar no YouTube Music} spotifySignIn {Entrar no Spotify} spotify {Tocar o Spotify no MixMusic} videos {Mostrar videoclipes} other {Isto}} exige o WebView2 Runtime da Microsoft, que este computador não tem: baixe-o em https://go.microsoft.com/fwlink/p/?LinkId=2124703",
   "welcomeChange": "Você pode mudar isso a qualquer momento em Configurações › Contas.",
   "welcomeContinue": "Continuar",

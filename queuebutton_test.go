@@ -43,8 +43,8 @@ func hoverRow(t *testing.T, s *shell, tt *ui.Tester, title string) {
 	if !ok {
 		t.Fatalf("no row of %q; the window shows %q", title, tt.Texts())
 	}
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
-	s.drain()
+	tt.MoveTo(pt(r.X+r.W/2, r.Y+r.H/2))
+	drain(s)
 	tt.Frame()
 }
 
@@ -179,7 +179,7 @@ func TestRowQueueKeys(t *testing.T) {
 		t.Helper()
 		focusOn(t, tt, "Play "+title)
 		tt.Key(mods, ui.KeyEnter)
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 	key(ui.Shift, teardrop.Title)
@@ -228,10 +228,10 @@ func TestEpisodeQueueButton(t *testing.T) {
 	if !toasted(t, s, tt, "Playing "+dream.Title) {
 		t.Errorf("no toast of the episode playing: %q", tt.Texts())
 	}
-	tt.Move(4, 400)
+	tt.MoveTo(pt(4, 400))
 	focusOn(t, tt, "Play "+light.Title)
 	tt.Key(ui.Alt, ui.KeyEnter)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	s.settle(t, func(st player.State) bool { return len(st.Queue) == 2 && st.Queue[1].Track.ID == light.ID })
 }
@@ -253,8 +253,8 @@ func TestSongTileQueueButtons(t *testing.T) {
 		if !ok {
 			t.Fatalf("no tile of %q; the window shows %q", title, tt.Texts())
 		}
-		tt.Move(r.X+r.W/2, r.Y+r.H/2)
-		s.drain()
+		tt.MoveTo(pt(r.X+r.W/2, r.Y+r.H/2))
+		drain(s)
 		tt.Frame()
 		tt.Advance(time.Second)
 	}
@@ -287,8 +287,8 @@ func TestSongTileQueueButtons(t *testing.T) {
 	}
 
 	// From the keyboard: the tile, then its buttons.
-	tt.Move(4, 4)
-	s.drain()
+	tt.MoveTo(pt(4, 4))
+	drain(s)
 	tt.Frame()
 	tt.Advance(time.Second)
 	focusOn(t, tt, strobe.Title)
@@ -298,7 +298,7 @@ func TestSongTileQueueButtons(t *testing.T) {
 	// Tab goes on to Add to queue, then to Play next, which stay.
 	press := func(key ui.Key) {
 		tt.Key(0, key)
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 	press(ui.KeyTab)
@@ -330,7 +330,7 @@ func TestMenuAddToQueuePlays(t *testing.T) {
 	if err := tt.ChooseMenuItem("Add to queue"); err != nil {
 		t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	s.settle(t, func(st player.State) bool { return len(st.Queue) == len(testTracks)+1 })
 	if st := s.p.State(); st.Index != 0 || st.Queue[len(testTracks)].Track.ID != testTracks[4].ID {

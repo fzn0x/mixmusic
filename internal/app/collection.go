@@ -27,6 +27,10 @@ func (c *Collection) Liked() []media.Track { return c.a.library.Liked() }
 // a window made of it holds until the version changes.
 func (c *Collection) Version() uint64 { return c.a.library.Version() }
 
+// Watch has fn told, from any goroutine, as the library changes, until
+// cancel.
+func (c *Collection) Watch(fn func()) (cancel func()) { return c.a.library.Watch(fn) }
+
 // LikedIDs returns the IDs of the liked tracks, for lists to show hearts.
 func (c *Collection) LikedIDs() []string {
 	liked := c.a.library.Liked()

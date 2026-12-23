@@ -79,10 +79,12 @@ func differ(a, b *image.RGBA) int {
 func TestWavyProgress(t *testing.T) {
 	s := playingAt(t)
 	builds := 0
-	tt := ui.NewTester(func(c *ui.Context) { builds++; s.view(c) }, 1280, 820)
+	tt := newTester(t, s, func() { builds++; s.view() }, 1280, 820)
 	tt.Frame()
 	tt.Advance(time.Second)
 	straight := seekPixels(t, tt)
+	// A wave at a rate of its own asks for its next frame by a timer.
+	asks := func() bool { return tt.FrameRequested() || tt.Timers() > 0 }
 
 	setWavy(t, s, true)
 	tt.Frame()
@@ -91,7 +93,7 @@ func TestWavyProgress(t *testing.T) {
 	if differ(wave, straight) == 0 {
 		t.Fatal("the seek bar stays straight while the track plays")
 	}
-	if !tt.FramePending() {
+	if !asks() {
 		t.Error("the wave asks for no frames while the track plays")
 	}
 	was := builds
@@ -116,7 +118,7 @@ func TestWavyProgress(t *testing.T) {
 		t.Errorf("paused, the seek bar isn't the theme's straight slider: %d pixels differ", n)
 	}
 	tt.Advance(time.Second)
-	if tt.FramePending() {
+	if asks() {
 		t.Error("the flat seek bar still asks for frames")
 	}
 
@@ -168,20 +170,20 @@ func TestWavyProgressSeeks(t *testing.T) {
 	near := func(want time.Duration) func(player.State) bool {
 		return func(st player.State) bool { return (st.Position - want).Abs() < 2*time.Second }
 	}
-	tt.ClickAt(at(0.75), y)
+	tt.ClickAt(pt(at(0.75), y))
 	s.settle(t, near(158*time.Second))
 
-	tt.Press(at(0.25), y)
-	s.drain()
+	tt.Press(pt(at(0.25), y), 0)
+	drain(s)
 	tt.Frame()
-	tt.Move(at(0.5), y)
-	s.drain()
+	tt.MoveTo(pt(at(0.5), y))
+	drain(s)
 	tt.Frame()
 	if st := s.p.State(); !near(158 * time.Second)(st) {
 		t.Errorf("the drag seeked to %v before it ended", st.Position)
 	}
-	tt.Release(at(0.5), y)
-	s.drain()
+	tt.Release(pt(at(0.5), y))
+	drain(s)
 	tt.Frame()
 	s.settle(t, near(105*time.Second))
 
@@ -192,7 +194,7 @@ func TestWavyProgressSeeks(t *testing.T) {
 		t.Fatalf("Tab doesn't reach the seek bar: %q", tt.Texts())
 	}
 	tt.Key(0, ui.KeyHome)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	s.settle(t, near(0))
 }
@@ -235,6 +237,7 @@ func TestRenderWavyProgress(t *testing.T) {
 	}
 	s := playingAt(t)
 	setWavy(t, s, true)
+	tt := newTester(t, s, s.view, 1280, 820)
 	for _, layout := range settings.Layouts {
 		for _, theme := range themes {
 			st := s.svc.Preferences.Get()
@@ -245,17 +248,16 @@ func TestRenderWavyProgress(t *testing.T) {
 			s.refresh()
 			name := fmt.Sprintf("wavy-%s-%s", layout, theme)
 			s.navigate("/")
-			renderTo(t, s, ui.NewTester(s.view, 1280, 820), dir, name)
+			renderTo(t, s, tt, dir, name)
 			s.navigate("/now-playing")
-			s.panel = ""
-			renderTo(t, s, ui.NewTester(s.view, 1280, 820), dir, name+"-now-playing")
-			s.panel = "queue"
+			s.panel.Set("")
+			renderTo(t, s, tt, dir, name+"-now-playing")
+			s.panel.Set("queue")
 		}
 	}
 	// Close up, as it moves.
 	s.navigate("/")
-	tt := ui.NewTester(s.view, 1280, 820)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Advance(time.Second)
 	for i := range 4 {

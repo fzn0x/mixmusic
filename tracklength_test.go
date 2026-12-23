@@ -5,8 +5,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/ui"
-
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 )
@@ -25,14 +23,14 @@ func TestTrackLengthAgrees(t *testing.T) {
 	s.p.Time(time.Second, stream)
 	s.settle(t, func(st player.State) bool { return st.Duration == stream })
 
-	s.panel = "queue"
+	s.panel.Set("queue")
 	tt := tester(t, s)
 	texts := tt.Texts()
 	if n := countText(texts, "3:34"); n < 2 || slices.Contains(texts, "3:33") {
 		t.Errorf("the player bar and the queue's row show %d of 3:34, want both: %q", n, texts)
 	}
 
-	mini := ui.NewTester(s.miniView, 420, 132)
+	mini := newTester(t, s, s.miniView, 420, 132)
 	mini.Frame()
 	if !mini.HasText("0:01 / 3:34") {
 		t.Errorf("the mini player doesn't show 0:01 / 3:34: %q", mini.Texts())

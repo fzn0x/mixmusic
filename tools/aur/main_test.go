@@ -114,7 +114,7 @@ func TestSRCINFOMatchesPKGBUILD(t *testing.T) {
 func TestSourcesNameTheDownloads(t *testing.T) {
 	got := renderAll(t, testRelease)["PKGBUILD"]
 	for _, arch := range []string{"amd64", "arm64"} {
-		want := "https://github.com/fzn0x/mixmusic/releases/download/v${_version}/mixmusic-${_version}-linux-" + arch + ".deb"
+		want := "https://github.com/fzn0x/mixmusic/releases/download/v${_version}/mixmusic-${_version}-linux-gtk4-" + arch + ".deb"
 		if !strings.Contains(got, want) {
 			t.Errorf("no %q in\n%s", want, got)
 		}
@@ -126,7 +126,7 @@ func TestReleaseOf(t *testing.T) {
 	sums := map[string]string{}
 	for _, arch := range []string{"amd64", "arm64"} {
 		body := []byte("deb of " + arch)
-		if err := os.WriteFile(filepath.Join(dir, "mixmusic-1.2.3-linux-"+arch+".deb"), body, 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(dir, "mixmusic-1.2.3-linux-gtk4-"+arch+".deb"), body, 0o644); err != nil {
 			t.Fatal(err)
 		}
 		s := sha256.Sum256(body)

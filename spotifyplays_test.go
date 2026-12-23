@@ -41,6 +41,8 @@ var spotifyModes = []struct {
 // signedInAs shows the window signed in to Spotify as sp.
 func signedInAs(s *shell, sp app.SpotifyAccount) {
 	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{Spotify: sp}}
+	// The windows hear of a load a test puts as of the app's.
+	drain(s)
 }
 
 // TestSoundNotesFollowSignIn has Even loudness and Skip silence say they

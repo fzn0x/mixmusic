@@ -8,6 +8,7 @@ import (
 	"context"
 	"fmt"
 	"net/url"
+	"reflect"
 	"runtime"
 	"slices"
 	"strings"
@@ -15,6 +16,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/addons"
@@ -109,6 +111,20 @@ func titleBarStyle(goos string) mygo.TitleBarStyle {
 // shell is the main window: its state, which belongs to the main thread
 // but where its methods say otherwise.
 type shell struct {
+	// signals are what the window's parts follow (signals.go).
+	signals
+	// The state of each area of the window, in its own files.
+	stateCoreB
+	stateSettings
+	statePlayer
+	statePages1
+	statePages2
+	stateDialogs
+	stateLyrics
+	stateLyrics2
+	stateWindows
+	statePhone
+
 	a   *app.App
 	svc app.Services
 	p   *player.Player
@@ -182,7 +198,7 @@ type shell struct {
 	// own is the picture of the user's own behind the app (ownground.go).
 	own ownGround
 	// asking is the question a dialog asks before an action, if any.
-	asking *question
+	asking *ui.Signal[*question]
 	// queued are the questions that wait for it to be answered.
 	queued []*question
 	// failure is the dialog of the details of a track that couldn't play
@@ -199,7 +215,7 @@ type shell struct {
 	// (settings_firewall.go).
 	firewall firewallView
 	// panel is the side panel shown: "queue", "lyrics", "comments" or "".
-	panel string
+	panel *ui.Signal[string]
 	// mini is what the mini player keeps from frame to frame: its panel,
 	// and its window as the panel grows it (minipanel.go).
 	mini miniState
@@ -211,14 +227,12 @@ type shell struct {
 	suggestedFor string
 	// showSuggestions, set by capture mode, opens the box's suggestions
 	// once it has the focus, or, set false, closes them.
-	showSuggestions *bool
-	searchBox       ui.Handle
+	searchBox ui.Element
 	// searchChose is set when a suggestion or a recent search was chosen,
 	// until the box has put its caret at the end of the text and, on a
 	// phone, given the focus to searchAway (finishChoice).
 	searchChose bool
-	searchAway  ui.Handle
-	queueList   ui.ListState
+	searchAway  ui.Element
 	// seeking and seekTo are the seek bar while the user drags it, and
 	// seekPin its offset as a Draggable, which never moves (holdSeek).
 	// seekBy is the bar that holds the seek, and seekSeen that the view's
@@ -226,14 +240,11 @@ type shell struct {
 	// seek let go of waits for, as the track stood at seekAt (seekFrame).
 	seeking  bool
 	seekTo   float64
-	seekPin  ui.Point
 	seekBy   *seekHold
-	seekSeen bool
 	seekLoad string
 	seekAt   time.Duration
 	// loopDrag is the loop's handle dragged on a seek bar (abloop.go).
 	loopDrag loopDrag
-	volume   float64
 	// song is the song's time, as the lyrics read it (songNow).
 	song songClock
 	// linkOpens is the link the search box or the palette opens once it
@@ -276,7 +287,6 @@ type shell struct {
 	full fullPlayer
 	// liveSince is when the live tile began turning over to what plays
 	// next, zero while it doesn't.
-	liveSince time.Time
 	// video is the picture of music videos on the now playing page.
 	video videoView
 	// moving is the covers that move (movingcover.go).
@@ -300,17 +310,18 @@ type shell struct {
 	localLocale  string
 	localPrivate bool
 	localBuilt   bool
-	searchPivot  int
 	// shelfMore is which shelves show all they hold in place (shelfmore.go).
 	shelfMore shelfMoreState
 	// shelfScroll is where the shelves scrolled, by page and shelf.
 	shelfScroll map[string]*ui.ScrollState
+	// nearRooms are the parts of the pages that build near the view alone
+	// (nearview.go).
+	nearRooms nearRooms
 	// versions are the versions of the albums the lists showed, and the
 	// version each album's page shows (versions.go).
 	versions albumVersions
 	// artistPivot is the pivot chosen on the page of the artist artistOf.
 	artistPivot int
-	artistOf    string
 	searchScope int
 	// loadStamp counts the answers of loads, and the loads forgotten, as
 	// what the library search follows to keep its index current
@@ -318,15 +329,12 @@ type shell struct {
 	loadStamp uint64
 	library   libraryIndex
 	// searchSort is the order chosen for the search results (searchsort.go).
-	searchSort  searchSorting
-	libraryTab  int
-	settingsTab int
-	statsRange  int
+	searchSort searchSorting
+	statsRange int
 	// statsDay is the day the stats' chart tells of, and statsTable
 	// whether its days show as a table too, whose rows keep their place.
 	statsDay   dayTip
 	statsTable bool
-	statsRows  ui.ListState
 	// statsBack is how many periods before the current one each kind of
 	// period of Stats shows (statsperiods.go); statsTips are the tips of
 	// the habits' charts, by key; statsAll the lists that show every row,
@@ -335,31 +343,25 @@ type shell struct {
 	statsBack    [periodYear + 1]int
 	statsTips    map[string]*dayTip
 	statsAll     map[string]bool
-	statsRowsOf  map[string]*ui.ListState
 	statsArtists map[string]bool
 	// taste is the taste map of Stats, and tasteList whether its groups
 	// show as a list too (statstaste.go).
-	taste     tasteState
-	tasteList bool
+	taste tasteState
 	// recapPick is the year of the recap on the stats, by its place in
 	// the years it lists, the latest first.
-	recapPick int
-	// The command palette, what it searches, and its row chosen;
-	// paletteMoved is set in the frame the keys move the choice.
-	paletteOpen  bool
-	paletteQuery string
-	paletteAt    int
-	paletteMoved bool
-	lyricsView   lyricsState
+	// paletteOpen is set while the command palette shows.
+	paletteOpen *ui.Signal[bool]
+	lyricsView  lyricsState
 	// commentsView is the comments' (comments.go).
 	commentsView commentsView
 	// stage is the full-screen lyrics' (lyricsstage.go).
 	stage stageState
 	// pagePath is the path of the page being built.
 	pagePath string
-	// headTitle is the title the header of the page being built shows,
-	// which names a page that shows what it is named by (titleByHead).
-	headTitle string
+	// cur is the page being built, nil for none, and pages those the
+	// router keeps made (shell.go).
+	cur   *pageCtx
+	pages map[*pageCtx]bool
 	// shown are the keys of what the page shown and the side panel fetched
 	// in the frame before, which a refresh asks again for; showing those
 	// of the frame being built, while collecting is set. refreshAt is the
@@ -368,12 +370,11 @@ type shell struct {
 	// and refreshBusy are what the refresh button showed in the frame:
 	// dimmed, or a spinner; refreshTip its tooltip, of the keys
 	// refreshTipOf.
-	shown, showing           map[string]bool
-	collecting               bool
-	refreshAt                string
-	refreshTold              bool
-	refreshOff, refreshBusy  bool
-	refreshTip, refreshTipOf string
+	shown, showing          map[string]bool
+	collecting              bool
+	refreshAt               string
+	refreshTold             bool
+	refreshOff, refreshBusy bool
 	// pull is a pull of the page shown down past its top, which refreshes
 	// it once let go (pullrefresh.go).
 	pull pullState
@@ -393,18 +394,13 @@ type shell struct {
 	// MixMusic in the background, until it scrolls as far (place.go).
 	back *backTo
 	// Dialogs, and their subjects; naming asks for a name, as a new mix's.
-	// dialogScrolls are where the bodies of the dialogs shown are
-	// scrolled, by their keys.
-	dialogScrolls                       map[string]*dialogScroll
-	naming                              *namePrompt
+	naming                              *ui.Signal[*namePrompt]
 	renaming, deleting, clearingHistory bool
 	renameTo, renameID                  string
 	deleteID, deleteTitle               string
 	// details is the dialog that renames and describes a playlist of the
 	// user's on a service (playlistdetails.go).
 	details detailsEdit
-	// covering changes the cover of a mix (mixcover.go).
-	covering mixCovering
 	// mixSync is what the window holds of the mixes kept in step with
 	// YouTube Music (mixsync.go).
 	mixSync mixSyncView
@@ -413,8 +409,6 @@ type shell struct {
 	headphones headphonesPicker
 	// lyricPick is the lines of lyrics being chosen to share (lyricsshare.go).
 	lyricPick lyricsPick
-	// shareVideo is the panel of a video of the lines chosen (sharevideo.go).
-	shareVideo shareVideo
 	// ffmpegGet is a download of ffmpeg (sharevideo.go).
 	ffmpegGet ffmpegGet
 	// spotifyLiked are the liked songs on Spotify the library shows: the
@@ -423,15 +417,13 @@ type shell struct {
 	spotifyLiked   []media.Track
 	spotifyLikedOf *loaded[app.TrackPage]
 	spotifyLikedAt int
-	loadingMore    bool
 	// keeping holds the pages whose saving or following waits for the
 	// service, by their keys.
 	keeping map[string]bool
 	// drafts are the texts of the settings' inputs, by key; the Last.fm
 	// sign-in's fields; and the service whose sign-in waits.
-	drafts                  map[string]*draft
-	lastfmKey, lastfmSecret string
-	signingIn               string
+	drafts    map[string]*draft
+	signingIn string
 	// discordLink ends the link of the Discord account under way on an
 	// iPhone or an iPad, its own as it waits for the user on Discord's
 	// page (#1151): nil while none is.
@@ -476,21 +468,14 @@ type shell struct {
 	picks trackPicks
 	// queuePicks are the entries selected in Up next (queueselect.go).
 	queuePicks queuePicks
-	// choosing is the dialog of Choose playlists…, which saves tracks to
-	// several (savechoose.go).
-	choosing *playlistChoice
 	// exports is whether the tracks selected have any to export
 	// (export.go).
 	exports exportMemo
-	// imports is what the page that imports playlists keeps
-	// (playlistimport.go).
-	imports importView
 	// copying is the ID of the playlist someone else made that plugins
 	// read, to copy into a mix, "" while none is (hiddentracks.go).
 	copying string
 	// listTops are where the track lists and the shelves were in the frame
 	// before, by key.
-	listTops map[string]float32
 	// cardLooks are the looks of the themes' cards in Settings, by theme,
 	// made for the themes cardThemes in the layout design cardLayout.
 	cardLooks  map[string]*look
@@ -510,34 +495,23 @@ type shell struct {
 	// those the frame showed; pluginInputs the texts of their inputs,
 	// canvasSizes the sizes their canvases drew at, cssColors the colours
 	// they drew in, and svgs their icons.
-	mountedViews, seenViews map[*plugins.View]bool
-	pluginInputs            map[string]*string
-	seenPluginInputs        map[string]bool
-	canvasSizes             map[*plugins.Canvas][2]float32
-	cssColors               map[string]ui.Color
-	svgs                    map[string]*ui.SVG
+	mountedViews map[*plugins.View]bool
+	pluginInputs map[string]bool
+	canvasSizes  map[*plugins.Canvas][2]float32
+	cssColors    map[string]style.Color
+	svgs         map[string]*ui.SVG
 	// licenseOpen is the license shown.
 	licenseOpen int
 	// trackInfo is the dialog of a track's Track info (trackinfo.go).
 	trackInfo trackInfoView
-	// tagDialogs edit the tags of the music on this computer
-	// (localtags.go).
-	tagDialogs tagDialogs
-	// copies is the dialog of a song's copies (copies.go).
-	copies copiesView
-	// ownFile is the dialog of the file chosen for a track of a service
-	// (ownfile.go).
-	ownFile ownFileView
 	// installing is set while yt-dlp installs, which installDone of
 	// installTotal bytes came of.
-	installing                bool
-	installDone, installTotal int64
+	installing bool
 	// resetting asks to reset the settings; recording is the command whose
 	// shortcut the user presses the keys of, recordingFocused whether its
 	// button had the focus in the last frame.
-	resetting        bool
-	recording        string
-	recordingFocused bool
+	resetting *ui.Signal[bool]
+	recording *ui.Signal[string]
 	// plainKeys are the commands' keys without modifiers that a focused
 	// control takes, as the frame's runShortcuts found them;
 	// themeCommands choose the themes, made once for the add-ons.
@@ -549,6 +523,7 @@ type shell struct {
 	// offer is the new version the window offers, until the user answers;
 	// updating is set while it downloads, updated once it is installed.
 	offer                   *app.Release
+	offering                *ui.Signal[*app.Release]
 	updating                bool
 	updateDone, updateTotal int64
 	updated                 string
@@ -601,12 +576,18 @@ type shell struct {
 
 func newShell(a *app.App, p *player.Player) *shell {
 	s := &shell{a: a, svc: a.Services(), p: p, router: ui.NewRouter("/"), loads: map[string]any{}, drafts: map[string]*draft{}, shelfScroll: map[string]*ui.ScrollState{},
-		wells: map[string]*colorWell{}, tools: map[string]*trackTool{}, listTops: map[string]float32{}, keeping: map[string]bool{}, licenseOpen: -1,
-		mountedViews: map[*plugins.View]bool{}, seenViews: map[*plugins.View]bool{}, pluginInputs: map[string]*string{}, seenPluginInputs: map[string]bool{},
-		canvasSizes: map[*plugins.Canvas][2]float32{}, cssColors: map[string]ui.Color{}, svgs: map[string]*ui.SVG{},
-		dialogScrolls: map[string]*dialogScroll{}, shown: map[string]bool{}, showing: map[string]bool{}, missingMemos: map[string]missingMemo{}}
-	s.queueList.Selected = new(int)
-	*s.queueList.Selected = -1
+		wells: map[string]*colorWell{}, tools: map[string]*trackTool{}, keeping: map[string]bool{}, licenseOpen: -1,
+		mountedViews: map[*plugins.View]bool{},
+		canvasSizes:  map[*plugins.Canvas][2]float32{}, cssColors: map[string]style.Color{}, svgs: map[string]*ui.SVG{},
+		shown: map[string]bool{}, showing: map[string]bool{}, missingMemos: map[string]missingMemo{}}
+	s.newSignals()
+	s.asking = ui.NewSignal[*question](nil)
+	s.naming = ui.NewSignal[*namePrompt](nil)
+	s.panel = ui.NewSignal("")
+	s.paletteOpen = ui.NewSignal(false)
+	s.recording = ui.NewSignal("")
+	s.resetting = ui.NewSignal(false)
+	s.offering = ui.NewSignal[*app.Release](nil)
 	// The faces of the font files the user added, before the first look.
 	s.registerUserFonts()
 	// The player's notices say the errors they know in the language.
@@ -620,11 +601,12 @@ func newShell(a *app.App, p *player.Player) *shell {
 	// The covers the downloads keep show without the network, as those of
 	// the music on this computer do.
 	s.art = newArtworks(s.update, keptArt{s.localArt, s.svc.System.Artwork()})
-	s.kept = s.svc.Downloads.Snapshot()
-	s.cacheSnap = s.svc.System.CacheSnapshot()
+	s.keptChanged()
+	s.cacheChanged()
+	s.playChanged()
 	s.refresh()
 	// The side panel the user left.
-	s.panel = shownPanel(s.set.Panel)
+	s.panel.Set(shownPanel(s.set.Panel))
 	// What became of settings.json before the window opened, as the tray
 	// opens it again, it doesn't tell.
 	s.toldFile = s.file.Seq
@@ -646,7 +628,7 @@ func shownPanel(panel string) string {
 // MixMusic quits, as Windows ending the session doesn't close it.
 func (s *shell) start() {
 	s.follow(
-		s.p.Notices(func(n player.Notice) { s.update(func() { s.notes = append(s.notes, n) }) }),
+		s.p.Notices(func(n player.Notice) { s.update(func() { s.tell(n) }) }),
 		s.a.OnNavigate(func(target string) { s.update(func() { s.open(target) }) }),
 		s.followCast(),
 		s.followRemote(),
@@ -655,13 +637,15 @@ func (s *shell) start() {
 		s.followDevices(),
 		s.followExclusive(),
 		s.a.OnGlobalShortcut(s.globalPress),
-		s.a.OnIdentify(s.win.Invalidate),
+		s.a.OnIdentify(func() { s.update(s.identifyChanged) }),
 		s.a.OnFlush(s.keepColors),
 		s.keepColors,
 		// No frame comes while the window is hidden, as in the tray, or
 		// minimized, to stop the picture of a music video.
 		s.win.OnHide(func() { s.update(s.idleVideo) }),
 		s.win.OnMinimize(func() { s.update(s.idleVideo) }),
+		s.win.OnShow(func() { s.update(s.wakeVideo) }),
+		s.win.OnRestore(func() { s.update(s.wakeVideo) }),
 		// Full screen, which the full-screen player follows (#605).
 		s.followFullScreen(),
 		// Music files dropped on the window play, as those opened with
@@ -672,17 +656,18 @@ func (s *shell) start() {
 	)
 }
 
-// follow redraws the window as the player, the app and the computer's
-// appearance change, until it closes, and runs stop then too.
+// follow sets the window's signals as the player, the app and the
+// computer's appearance change, until it closes, and runs stop then too.
 func (s *shell) follow(stop ...func()) {
 	s.stop = append(s.stop,
-		s.p.Subscribe(func(player.Event) { s.win.Invalidate() }),
+		s.followPlayer(),
 		s.a.Watch(func() { s.update(s.refresh) }),
 		s.followLyricsTiming(),
 		s.followLyricsPicks(),
-		s.svc.Downloads.Watch(func() { s.win.Invalidate() }),
-		s.svc.System.WatchCache(func() { s.win.Invalidate() }),
-		s.svc.LocalFiles.Watch(func() { s.win.Invalidate() }),
+		s.svc.Downloads.Watch(func() { s.update(s.keptChanged) }),
+		s.svc.System.WatchCache(func() { s.update(s.cacheChanged) }),
+		s.svc.LocalFiles.Watch(func() { s.update(s.localChanged) }),
+		s.followLibrary(),
 		s.svc.Downloads.OnNetwork(func(online bool) { s.update(func() { s.followNetwork(online) }) }),
 		s.followListChecks(),
 		mygo.Theme.OnUpdated(func() { s.update(s.restyle) }),
@@ -693,21 +678,6 @@ func (s *shell) follow(stop ...func()) {
 			fn()
 		}
 	})
-}
-
-// update runs fn on the main thread, then redraws. Until the shell has its
-// window, which its first frame comes before, fn waits for it; without
-// one, as in tests, for drain.
-func (s *shell) update(fn func()) {
-	s.pendingMu.Lock()
-	win := s.win
-	if win == nil {
-		s.pending = append(s.pending, fn)
-	}
-	s.pendingMu.Unlock()
-	if win != nil {
-		win.Update(fn)
-	}
 }
 
 // attach gives the shell its window, which runs what update kept for it.
@@ -741,9 +711,17 @@ func (s *shell) refresh() {
 	// Before the first, base is the zero value, whose theme no settings
 	// read have.
 	old, first := s.set, s.base.Theme == ""
+	was := s.base
 	s.set = s.svc.Preferences.Get()
 	// A copy of its own, as the controls change s.set's maps and slices.
 	s.base = s.set.Clean()
+	s.prefs.Set(s.set.Clean())
+	s.saves.Set(s.savesNow())
+	// Settings changed elsewhere than by the window's controls, which
+	// saved what they changed (save): settings.json edited, another window.
+	if !first && !reflect.DeepEqual(was, s.base) {
+		s.outerPrefs.Set(s.outerPrefs.Peek() + 1)
+	}
 	s.colorFile = s.svc.Preferences.ColorFile()
 	s.file = s.svc.Preferences.File()
 	if !first {
@@ -766,16 +744,20 @@ func (s *shell) refresh() {
 	// choice in Settings › Accounts, which another window may have made.
 	if using := s.svc.Accounts.YouTubeInUse(); using != s.youtubeInUse {
 		if !first {
-			clear(s.loads)
+			s.forgetLoads()
 		}
 		s.youtubeInUse = using
 	}
 	s.followCountry()
 	if s.offer == nil {
 		s.offer = s.svc.System.UpdateOffer()
+		s.offering.Set(s.offer)
 	}
 	s.restyle()
 	s.syncPlugins()
+	// What the app tells of, as the power, the file's mistake or an assistant
+	// connected, which the pages show: they ask again.
+	s.touch()
 }
 
 // restyle makes the look again, of the settings, the colour file, the
@@ -820,6 +802,8 @@ func (s *shell) restyle() {
 	if onPhone {
 		setBarStyle(barStyleOf(s.lk.dark))
 	}
+	tokenAccent(&s.lk)
+	s.setLook()
 }
 
 // artColorRetry is how long the accent waits to ask for the colour of
@@ -885,45 +869,42 @@ type question struct {
 
 // ask has a dialog ask the user before run does what it says.
 func (s *shell) ask(title, message, ok string, run func()) {
-	s.asking = &question{title: title, message: message, ok: ok, run: run}
+	s.asking.Set(&question{title: title, message: message, ok: ok, run: run})
 }
 
-// questionDialog shows the question asked, if any.
-func (s *shell) questionDialog(c *ui.Context) {
-	// What waited its turn comes up once the one before it was answered.
-	if s.asking == nil && len(s.queued) > 0 {
-		s.asking, s.queued = s.queued[0], s.queued[1:]
-	}
-	q := s.asking
-	if q == nil {
-		return
-	}
-	cancel := q.cancelLabel
-	if cancel == "" {
-		cancel = locales.ShortcutsCancel()
-	}
-	open := true
-	if s.confirmWith(c, "question", &open, q.title, q.message, q.ok, cancel) {
-		s.asking = nil
-		q.run()
-	} else if !open {
-		s.asking = nil
-		if q.cancel != nil {
-			q.cancel()
+// questionDialog shows the question asked, if any. What waited its turn
+// comes up once the one before it was answered.
+func (s *shell) questionDialog() {
+	ui.Watch(s.asking.Get, func(q, _ *question) {
+		if q == nil && len(s.queued) > 0 {
+			next := s.queued[0]
+			s.queued = s.queued[1:]
+			s.asking.Set(next)
 		}
-	} else {
-		return
-	}
-	if len(s.queued) > 0 && s.win != nil {
-		s.win.Invalidate()
-	}
+	})
+	dialogOf(s.asking, func(q *question, open *ui.Signal[bool]) {
+		cancel := q.cancelLabel
+		if cancel == "" {
+			cancel = locales.ShortcutsCancel()
+		}
+		answered := false
+		ui.OnCleanup(func() {
+			if !answered && q.cancel != nil {
+				q.cancel()
+			}
+		})
+		s.confirmWith("question", open, q.title, q.message, q.ok, cancel, func() {
+			answered = true
+			q.run()
+		})
+	})
 }
 
 // askLater has a dialog ask q, once the question asked now, if any, was
 // answered.
 func (s *shell) askLater(q *question) {
-	if s.asking == nil {
-		s.asking = q
+	if s.asking.Peek() == nil {
+		s.asking.Set(q)
 		return
 	}
 	s.queued = append(s.queued, q)
@@ -931,17 +912,18 @@ func (s *shell) askLater(q *question) {
 
 // withdraw takes back a question asked, answered or not.
 func (s *shell) withdraw(q *question) {
-	if s.asking == q {
-		s.asking = nil
-	}
 	s.queued = slices.DeleteFunc(s.queued, func(o *question) bool { return o == q })
+	if s.asking.Peek() == q {
+		s.asking.Set(nil)
+	}
 }
 
 // namePrompt asks for a name, as a new mix's: what the dialog says, the
 // name so far, and what is done with it once confirmed.
 type namePrompt struct {
-	title, label, value, confirm string
-	done                         func(name string)
+	title, label, confirm string
+	value                 *ui.Signal[string]
+	done                  func(name string)
 
 	// check, if set, is a check box under the name, which done reads: Keep
 	// it in step, of a mix saved to YouTube Music (mixsync.go).
@@ -951,35 +933,29 @@ type namePrompt struct {
 // promptName asks for a name, starting from value, and runs done with it
 // once the user confirms it.
 func (s *shell) promptName(title, label, value, confirm string, done func(name string)) {
-	s.naming = &namePrompt{title: title, label: label, value: value, confirm: confirm, done: done}
+	s.naming.Set(&namePrompt{title: title, label: label, value: ui.NewSignal(value), confirm: confirm, done: done})
 }
 
 // promptDialog shows the name asked for, if any.
-func (s *shell) promptDialog(c *ui.Context) {
-	p := s.naming
-	if p == nil {
-		return
-	}
-	open := true
-	var in ui.Element
-	s.dialog(c, &open, dialogOptions{key: "prompt", title: s.lk.words(p.title)}, func() {
-		in = keyboard(ui.TextInput(c.Key("prompt"), &p.value), fieldName).AutoFocus().Label(p.label).Width(360)
-		if p.check != nil {
-			s.pointerKeys(ui.Checkbox(c.Key("prompt-check"), &p.check.on, p.check.label))
+func (s *shell) promptDialog() {
+	dialogOf(s.naming, func(p *namePrompt, open *ui.Signal[bool]) {
+		name := func() string { return strings.TrimSpace(p.value.Get()) }
+		ok := func() {
+			if n := strings.TrimSpace(p.value.Peek()); n != "" {
+				s.closeDialog(open)
+				p.done(n)
+			}
 		}
-	}, func() {
-		name := strings.TrimSpace(p.value)
-		if s.dialogButton(c, "prompt-cancel", locales.ShortcutsCancel(), false).Clicked() {
-			s.naming = nil
-		}
-		if (s.dialogButton(c, "prompt-ok", p.confirm, true).Disabled(name == "").Clicked() || in.Submitted()) && name != "" {
-			s.naming = nil
-			p.done(name)
-		}
+		s.dialog(open, dialogOptions{key: "prompt", title: s.lk.words(p.title)}, func() {
+			keyboard(ui.TextInput(p.value), fieldName).OnSubmit(ok).Key("prompt").AutoFocus().Label(p.label).Style(style.Width(360))
+			if p.check != nil {
+				s.pointerKeys(ui.Checkbox(p.check.on, p.check.label).Key("prompt-check"))
+			}
+		}, func() {
+			s.dialogButton("prompt-cancel", locales.ShortcutsCancel(), false).OnClick(func() { s.closeDialog(open) })
+			s.dialogButton("prompt-ok", p.confirm, true).Disabled(func() bool { return name() == "" }).OnClick(ok)
+		})
 	})
-	if !open {
-		s.naming = nil
-	}
 }
 
 // offerCrashReport asks, when MixMusic crashed the time before, to report
@@ -993,7 +969,7 @@ func (s *shell) offerCrashReport() {
 	if !opensFolders() {
 		message = locales.NativeCrashMessagePhone(report)
 	}
-	s.asking = &question{
+	s.asking.Set(&question{
 		title:   locales.NativeCrashTitle(),
 		message: message,
 		ok:      locales.NativeCrashReport(),
@@ -1011,7 +987,7 @@ func (s *shell) offerCrashReport() {
 			}()
 		},
 		cancel: s.svc.System.DismissCrash,
-	}
+	})
 }
 
 // isDark reports whether the computer is in dark mode. It asks MyGo's main
@@ -1057,6 +1033,9 @@ func (s *shell) open(target string) {
 
 // loaded is what a page shows that comes from the network.
 type loaded[T any] struct {
+	// ver counts its changes, made as it is first followed (follow): fetch
+	// reads it, for what is built of it, as an island, to follow it.
+	ver   *ui.Signal[int]
 	value T
 	err   error
 	done  bool
@@ -1077,7 +1056,8 @@ type loaded[T any] struct {
 // fetch returns what get gives for key, which it asks for once, beside the
 // main thread: until it comes, the result isn't done. Asked to ask again,
 // by refetch or a refresh, it keeps what it got until the new answer
-// comes, and a refresh that fails keeps it after.
+// comes, and a refresh that fails keeps it after. Called where signals
+// are followed, as in an island, it is followed as it changes.
 func fetch[T any](s *shell, key string, get func(ctx context.Context) (T, error)) *loaded[T] {
 	return fetchAs(s, key, get, false)
 }
@@ -1086,13 +1066,15 @@ func fetch[T any](s *shell, key string, get func(ctx context.Context) (T, error)
 // it, page after page, to the page as it comes (media.WithPartial), for
 // the first answer only: a refresh keeps what it shows until the answer.
 func fetchAs[T any](s *shell, key string, get func(ctx context.Context) (T, error), streams bool) *loaded[T] {
-	// What the page shown fetches, a refresh asks again for. The accounts
-	// follow the app's changes (refresh): no page refreshes them.
-	if s.collecting && key != "accounts" {
-		s.showing[key] = true
+	// What a page fetches, a refresh asks again for while it shows. The
+	// accounts follow the app's changes (refresh): no page refreshes them.
+	if s.cur != nil && key != "accounts" && !s.cur.keys[key] {
+		s.cur.keys[key] = true
+		s.partsChanged()
 	}
 	l, ok := s.loads[key].(*loaded[T])
 	if ok && !l.again {
+		l.follow()
 		return l
 	}
 	if strings.HasPrefix(key, "search") || strings.HasPrefix(key, "suggest") {
@@ -1102,10 +1084,11 @@ func fetchAs[T any](s *shell, key string, get func(ctx context.Context) (T, erro
 		l = &loaded[T]{}
 		s.loads[key] = l
 	}
+	l.follow()
 	l.again = false
 	l.asks++
 	ask, refreshing := l.asks, l.refreshing
-	go func() {
+	startLoad(func() {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 		defer cancel()
 		if streams {
@@ -1113,6 +1096,7 @@ func fetchAs[T any](s *shell, key string, get func(ctx context.Context) (T, erro
 				s.update(func() {
 					if l.asks == ask && !l.done {
 						l.part, l.coming = read, true
+						l.changed()
 					}
 				})
 			})
@@ -1123,6 +1107,8 @@ func fetchAs[T any](s *shell, key string, get func(ctx context.Context) (T, erro
 			if l.asks != ask {
 				return
 			}
+			defer s.loadsChanged()
+			defer l.changed()
 			var none T
 			l.part, l.coming = none, false
 			l.refreshing = false
@@ -1135,16 +1121,37 @@ func fetchAs[T any](s *shell, key string, get func(ctx context.Context) (T, erro
 			}
 			l.value, l.err, l.done = v, err, true
 			l.answers++
-			s.loadStamp++
 		})
-	}()
+	})
 	return l
 }
 
-// forget drops what fetch got for key, so that the page asks again.
+// startLoad starts what a load asks, beside the main thread. Tests hold it.
+var startLoad = func(ask func()) { go ask() }
+
+// forget drops what fetch got for key, so that the page asks again: what
+// was built of it is made again, and fetches it anew.
 func (s *shell) forget(key string) {
+	l, ok := s.loads[key]
 	delete(s.loads, key)
-	s.loadStamp++
+	if l, follows := l.(interface{ changed() }); follows {
+		l.changed()
+	} else if ok {
+		// What shows it follows no signal of its own.
+		s.touch()
+	}
+	s.loadsChanged()
+}
+
+// forgetLoads drops every load the pages fetched, so that what follows them
+// asks again: after a sign-in or a change of the services shown, whose
+// answers are of the account or the services before. A load that is only
+// cleared from the map would leave the pages that read it as they were.
+func (s *shell) forgetLoads() {
+	for key := range s.loads {
+		s.forget(key)
+	}
+	clear(s.loads)
 }
 
 // refetch has fetch ask again for key, while the page goes on showing what
@@ -1153,9 +1160,31 @@ func (s *shell) forget(key string) {
 func (s *shell) refetch(key string) {
 	if l, ok := s.loads[key].(interface{ askAgain() }); ok {
 		l.askAgain()
+		s.loadsChanged()
 	}
 }
 
-func (l *loaded[T]) askAgain() { l.again = true }
+func (l *loaded[T]) askAgain() {
+	l.again = true
+	l.changed()
+}
 
-func hexColor(c ui.Color) string { return fmt.Sprintf("#%02x%02x%02x", c.R, c.G, c.B) }
+// follow has what reads l follow its changes.
+func (l *loaded[T]) follow() {
+	if l.ver == nil {
+		l.ver = ui.NewSignal(0)
+	}
+	l.ver.Get()
+}
+
+// changed tells what was built of l that it changed.
+func (l *loaded[T]) changed() {
+	if l.ver != nil {
+		l.ver.Set(l.ver.Peek() + 1)
+	}
+}
+
+func hexColor(c style.Color) string {
+	n := nrgba(c)
+	return fmt.Sprintf("#%02x%02x%02x", n.R, n.G, n.B)
+}

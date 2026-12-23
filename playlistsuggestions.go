@@ -10,6 +10,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -65,6 +66,8 @@ func (s *shell) suggestionsOf(key string, p media.Playlist) *suggested {
 // toast tells.
 func (s *shell) askSuggestions(st *suggested, token string) {
 	st.asking = true
+	// The page shows it, once the body that asked is made.
+	ui.Current().Post(s.touch)
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 		defer cancel()
@@ -74,9 +77,10 @@ func (s *shell) askSuggestions(st *suggested, token string) {
 				return
 			}
 			st.asking = false
+			defer s.touch()
 			switch {
 			case err != nil && st.done && st.err == nil:
-				s.notes = append(s.notes, player.Notice{Message: locales.SuggestionsRefreshFailed(errorText(err)), Error: true})
+				s.tell(player.Notice{Message: locales.SuggestionsRefreshFailed(errorText(err)), Error: true})
 			case err != nil:
 				st.err, st.done = err, true
 			default:
@@ -91,7 +95,7 @@ func (s *shell) askSuggestions(st *suggested, token string) {
 // playlist of the user's there, while they're signed in. Each plays alone,
 // and Add puts it in the playlist. While the tracks are searched, or when
 // YouTube Music suggests none, nothing shows.
-func (s *shell) playlistSuggestions(c *ui.Context, key string, p media.Playlist) {
+func (s *shell) playlistSuggestions(key string, p media.Playlist) {
 	if p.Source != media.SourceYouTube || !p.Editable || p.Suggest == "" || !s.signedIn(media.SourceYouTube) || s.searching(key) != "" {
 		return
 	}
@@ -103,21 +107,20 @@ func (s *shell) playlistSuggestions(c *ui.Context, key string, p media.Playlist)
 		return
 	}
 	k := &s.lk
-	ui.Column(c.Key("suggestions")).Margin(48, 0, 0).Children(func() {
-		s.sectionHead(c, locales.SuggestionsTitle(), func() {
+	ui.Column().Key("suggestions").Style(style.Margin(48, 0, 0)).Children(func() {
+		s.sectionHead(locales.SuggestionsTitle(), func() {
 			switch {
 			case st.asking:
-				ui.Spinner(c).Size(16, 16).Label(locales.SuggestionsLoading())
-			case st.err == nil && st.refresh != "" && s.linkOf(c.Key("suggestions-refresh"), k.sentence(locales.SuggestionsRefresh()), "").
-				FontSize(k.smallSize()).Label(locales.SuggestionsRefreshLabel()).Clicked():
-				s.askSuggestions(st, st.refresh)
+				ui.Spinner().Style(style.Width(16), style.Height(16)).Label(locales.SuggestionsLoading())
+			case st.err == nil && st.refresh != "":
+				s.link("suggestions-refresh", locales.SuggestionsRefresh(), func() { s.askSuggestions(st, st.refresh) }).Label(locales.SuggestionsRefreshLabel())
 			}
 		})
 		if st.err != nil {
-			ui.Row(c).Gap(16).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, locales.SuggestionsLoadFailed(errorText(st.err))).FontSize(k.bodySize()).TextColor(k.muted).Shrink(1).MinWidth(0)
-				if !st.asking && s.link(c, "suggestions-retry", locales.SuggestionsTryAgain()) {
-					s.askSuggestions(st, p.Suggest)
+			ui.Row().Style(style.Gap(16), style.Align(style.Center)).Children(func() {
+				ui.Text(locales.SuggestionsLoadFailed(errorText(st.err))).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.Shrink(1), style.MinWidth(0))
+				if !st.asking {
+					s.link("suggestions-retry", locales.SuggestionsTryAgain(), func() { s.askSuggestions(st, p.Suggest) })
 				}
 			})
 			return
@@ -126,16 +129,16 @@ func (s *shell) playlistSuggestions(c *ui.Context, key string, p media.Playlist)
 			if s.hides(t) {
 				continue // the settings hide it (explicit.go)
 			}
-			ui.Row(c.Key("suggested-" + t.ID)).Gap(16).AlignItems(ui.Center).Children(func() {
+			ui.Row().Key("suggested-"+t.ID).Style(style.Gap(16), style.Align(style.Center)).Children(func() {
 				// A list of one: playing a suggestion plays it alone.
-				ui.Column(c).Grow(1).Basis(0).MinWidth(0).Children(func() {
-					s.trackList(c, "suggestion-"+count(i), []media.Track{t}, trackListOptions{art: true, album: true})
+				ui.Column().Style(style.Grow(1), style.Basis(0), style.MinWidth(0)).Children(func() {
+					s.trackList("suggestion-"+count(i), []media.Track{t}, trackListOptions{art: true, album: true})
 				})
-				add := s.button(c, "suggestion-add-"+t.ID, locales.SuggestionsAdd(), false).Label(locales.SuggestionsAddLabel(t.Title, p.Title)).
-					AlignSelf(ui.Center).Disabled(st.adding[t.ID])
-				if add.Clicked() {
+				add := s.button("suggestion-add-"+t.ID, locales.SuggestionsAdd(), false).Label(locales.SuggestionsAddLabel(t.Title, p.Title)).
+					Style(style.AlignSelf(style.Center)).Disabled(st.adding[t.ID])
+				add.OnClick(func() {
 					s.addSuggestion(key, st, p, t)
-				}
+				})
 			})
 		}
 	})
@@ -146,17 +149,19 @@ func (s *shell) playlistSuggestions(c *ui.Context, key string, p media.Playlist)
 // ones come when it was the last, and it joins the playlist's tracks.
 func (s *shell) addSuggestion(key string, st *suggested, p media.Playlist, t media.Track) {
 	st.adding[t.ID] = true
+	s.touch()
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
 		err := addSuggestionOnYouTube(s, ctx, p.ID, t)
 		s.update(func() {
 			delete(st.adding, t.ID)
+			s.touch()
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
-			s.notes = append(s.notes, notice(locales.SuggestionsAdded(t.Title, p.Title)))
+			s.tell(notice(locales.SuggestionsAdded(t.Title, p.Title)))
 			if s.loads[st.key] == st {
 				st.tracks = slices.DeleteFunc(slices.Clone(st.tracks), func(x media.Track) bool { return x.ID == t.ID })
 				if len(st.tracks) == 0 && st.refresh != "" && !st.asking {

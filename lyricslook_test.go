@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/player"
@@ -12,9 +13,9 @@ import (
 	"github.com/fzn0x/mixmusic/lyrics"
 )
 
-// numbered are 40 made-up lines synced line by line, "Line number one"
+// numberedLines are 40 made-up lines synced line by line, "Line number one"
 // on, each sung for two seconds.
-func numbered() []lyrics.Line {
+func numberedLines() []lyrics.Line {
 	var lines []lyrics.Line
 	for i := range 40 {
 		lines = append(lines, lyrics.Line{TimeMs: i * 2000, Text: "Line number " + count(i)})
@@ -39,7 +40,7 @@ func nearly(a, b float32) bool { return a-b < 0.01*max(a, b, 1) && b-a < 0.01*ma
 // TestLyricsSize sets the lyrics' text larger in the panel, on top of
 // Text size and Zoom, the room around each line as it was.
 func TestLyricsSize(t *testing.T) {
-	s, tt := sungIn(t, "en", numbered(), 20*time.Second)
+	s, tt := sungIn(t, "en", numberedLines(), 20*time.Second)
 	was := lineAt(t, tt, "Line number 5").H - 8
 	s.setPref(func(st *settings.Settings) { st.LyricsTextSize = 2 })
 	tt.Frame()
@@ -52,7 +53,7 @@ func TestLyricsSize(t *testing.T) {
 // TestLyricsSpacing puts more room between the lines of the panel's
 // lyrics: at 3×, three times the 8 DIPs between them.
 func TestLyricsSpacing(t *testing.T) {
-	s, tt := sungIn(t, "en", numbered(), 20*time.Second)
+	s, tt := sungIn(t, "en", numberedLines(), 20*time.Second)
 	gap := func() float32 { return lineAt(t, tt, "Line number 6").Y - lineAt(t, tt, "Line number 5").Y }
 	was := gap()
 	s.setPref(func(st *settings.Settings) { st.LyricsSpacing = 3 })
@@ -95,7 +96,7 @@ func TestOthersAt(t *testing.T) {
 // Other lines' Dim says, about the start of their words; while the box
 // that finds lines holds words, none.
 func TestLyricsDim(t *testing.T) {
-	s, tt := sungIn(t, "en", numbered(), 20*time.Second)
+	s, tt := sungIn(t, "en", numberedLines(), 20*time.Second)
 	s.setPref(func(st *settings.Settings) { st.LyricsOthers = settings.LyricOthersDim })
 	tt.Frame()
 	tt.Advance(time.Second)
@@ -170,6 +171,7 @@ func TestLyricsAlign(t *testing.T) {
 	ly := shownLyrics(s)
 	ly.Singers = []lyrics.Singer{{ID: "v1", Kind: "person"}, {ID: "v2", Kind: "person"}, {ID: "v9", Kind: "group"}}
 	s.loads["lyrics:"+testTracks[0].ID] = &loaded[lyrics.Lyrics]{done: true, value: ly}
+	drain(s)
 	tt.Frame()
 	if l, q, a := side("Lanterns home"), side("Quiet bay"), side("All of us"); l > 0.3 || q < 0.7 || a < 0.4 || a > 0.6 {
 		t.Errorf("in a duet, the singers' ink is at %v, %v and %v of their width", l, q, a)
@@ -188,16 +190,16 @@ func TestAlignedSide(t *testing.T) {
 		a    settings.LyricAlign
 		text string
 		dir  ui.Direction
-		want ui.Align
+		want style.Alignment
 	}{
-		{settings.LyricAlignStart, "Hello", ui.LeftToRight, ui.Start},
-		{settings.LyricAlignEnd, "Hello", ui.LeftToRight, ui.End},
-		{settings.LyricAlignCenter, "שלום", ui.LeftToRight, ui.Center},
-		{settings.LyricAlignStart, "שלום", ui.LeftToRight, ui.End},
-		{settings.LyricAlignEnd, "«مرحبا»", ui.LeftToRight, ui.Start},
-		{settings.LyricAlignStart, "مرحبا", ui.RightToLeft, ui.Start},
-		{settings.LyricAlignStart, "Hello", ui.RightToLeft, ui.Start},
-		{settings.LyricAlignStart, "123 ♪", ui.LeftToRight, ui.Start},
+		{settings.LyricAlignStart, "Hello", ui.LeftToRight, style.Start},
+		{settings.LyricAlignEnd, "Hello", ui.LeftToRight, style.End},
+		{settings.LyricAlignCenter, "שלום", ui.LeftToRight, style.Center},
+		{settings.LyricAlignStart, "שלום", ui.LeftToRight, style.End},
+		{settings.LyricAlignEnd, "«مرحبا»", ui.LeftToRight, style.Start},
+		{settings.LyricAlignStart, "مرحبا", ui.RightToLeft, style.Start},
+		{settings.LyricAlignStart, "Hello", ui.RightToLeft, style.Start},
+		{settings.LyricAlignStart, "123 ♪", ui.LeftToRight, style.Start},
 	} {
 		if got := alignedSide(c.a, c.text, c.dir); got != c.want {
 			t.Errorf("%s %q in a view of direction %v lines up at %v, want %v", c.a, c.text, c.dir, got, c.want)
@@ -210,7 +212,7 @@ func TestAlignedSide(t *testing.T) {
 // middle; lines of lyrics of one singer, or of none, as Alignment says.
 func TestDuetSide(t *testing.T) {
 	ly := lyrics.Lyrics{Singers: []lyrics.Singer{{ID: "v1", Kind: "person"}, {ID: "v1000", Kind: "group"}, {ID: "v2", Kind: "person"}, {ID: "v3"}}}
-	for id, want := range map[string]ui.Align{"v1": ui.Start, "v2": ui.End, "v3": ui.Start, "v1000": ui.Center} {
+	for id, want := range map[string]style.Alignment{"v1": style.Start, "v2": style.End, "v3": style.Start, "v1000": style.Center} {
 		if got, ok := duetSide(ly, id); !ok || got != want {
 			t.Errorf("%s sings at %v (%v), want %v", id, got, ok, want)
 		}
@@ -230,7 +232,7 @@ func TestDuetSide(t *testing.T) {
 // motion, they jump.
 func TestLyricsGlide(t *testing.T) {
 	for _, still := range []bool{false, true} {
-		s, tt := sungIn(t, "en", numbered(), 20*time.Second)
+		s, tt := sungIn(t, "en", numberedLines(), 20*time.Second)
 		tt.SetPreferences(ui.Preferences{ReduceMotion: still})
 		tt.Advance(time.Second)
 		s.p.Time(22*time.Second, 200*time.Second)
@@ -246,7 +248,7 @@ func TestLyricsGlide(t *testing.T) {
 	}
 	// On the now playing page, the lyrics glide in their box, and the page
 	// stays where it is.
-	s, tt := sungOn(t, "/now-playing", "en", numbered(), 20*time.Second)
+	s, tt := sungOn(t, "/now-playing", "en", numberedLines(), 20*time.Second)
 	tt.Advance(time.Second)
 	button, ok := tt.AccessByRole(ui.RoleButton, "Full-screen lyrics")
 	if !ok {

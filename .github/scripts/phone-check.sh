@@ -58,7 +58,17 @@ cat snapshot.txt
 player || fail "The main window shows no player."
 # The first start's page of the services: Continue goes Home.
 if grep -q 'key=welcome-continue' snapshot.txt; then
-	mygo-automation press key=welcome-continue --settle || fail "Continue on the first start's page failed."
+	# Again if the window made the page anew meanwhile, as it does once it
+	# knows its size: the button found is gone then.
+	pressed=0
+	for _ in $(seq 5); do
+		if mygo-automation press key=welcome-continue --settle; then
+			pressed=1
+			break
+		fi
+		sleep 1
+	done
+	[ "$pressed" = 1 ] || fail "Continue on the first start's page failed."
 fi
 mygo-automation screenshot "$shot" || echo "::warning::No screenshot of the window."
 mygo-automation close

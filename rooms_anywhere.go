@@ -9,65 +9,68 @@ package main
 // internal/app's roomreach.go and roomfar.go run them.
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/room"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
 // roomReach shows, on the page of the room this computer hosts, whether
 // friends outside this network may join, and how they reach it.
-func (s *shell) roomReach(c *ui.Context, h app.HostedRoom) {
+func (s *shell) roomReach(h app.HostedRoom) {
 	k := &s.lk
 	rs := s.a.Rooms()
 	reach, ok := rs.Reach()
 	if !ok {
 		return
 	}
-	ui.Row(c).Gap(16).AlignItems(ui.Center).Children(func() {
-		ui.Column(c).Grow(1).MinWidth(0).Gap(4).Children(func() {
-			ui.Text(c, locales.RoomReachTitle()).FontSize(k.bodySize())
-			ui.Text(c, locales.RoomReachDesc()).
-				FontSize(k.smallSize()).TextColor(k.muted)
+	ui.Row().Style(style.Gap(16), style.Align(style.Center)).Children(func() {
+		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(4)).Children(func() {
+			ui.Text(locales.RoomReachTitle()).Style(style.FontSize(k.bodySize()))
+			ui.Text(locales.RoomReachDesc()).
+				Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 		})
-		if s.switchOf(c.Key("room-anywhere"), &s.set.RoomAnywhere).Label(locales.RoomReachTitle()).Changed() {
-			s.save()
+		s.toggle(func(st *settings.Settings) *bool { return &st.RoomAnywhere }, locales.RoomReachTitle(), func() {
 			rs.SetAnywhere(s.set.RoomAnywhere)
 			// Turned on, it suggests Ask me before someone joins (suggestAskJoin).
 			s.rooms.suggestAsk = s.set.RoomAnywhere && !s.set.RoomAskJoin
-		}
+		}).Key("room-anywhere")
 	})
 	if !reach.On {
 		return
 	}
-	s.suggestAskJoin(c)
-	note := func(text string) { ui.Text(c, text).FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(640) }
+	s.suggestAskJoin()
+	note := func(text string) {
+		ui.Text(text).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640))
+	}
 	if reach.Asking {
 		note(locales.RoomReachAsking())
 	}
 	for _, d := range reach.Done {
-		ui.Text(c, d).FontSize(k.bodySize()).MaxWidth(640)
+		ui.Text(d).Style(style.FontSize(k.bodySize()), style.MaxWidth(640))
 	}
 	if reach.Problem != "" {
-		ui.Text(c, reach.Problem).FontSize(k.bodySize()).TextColor(k.danger).MaxWidth(640)
+		ui.Text(reach.Problem).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger), style.MaxWidth(640))
 	}
 	if reach.Moved {
-		ui.Text(c, locales.RoomReachMoved()).
-			FontSize(k.bodySize()).TextColor(k.danger).MaxWidth(640)
+		ui.Text(locales.RoomReachMoved()).
+			Style(style.FontSize(k.bodySize()), style.TextColor(k.danger), style.MaxWidth(640))
 	}
-	ui.Row(c).Gap(8).Children(func() {
+	ui.Row().Style(style.Gap(8)).Children(func() {
 		label := locales.RoomReachCopyWebLink()
 		if reach.Moved {
 			label = locales.RoomReachCopyNewWebLink()
 		}
-		if s.button(c, "room-copy-web-link", label, reach.Moved).Clicked() {
+		s.button("room-copy-web-link", label, reach.Moved).OnClick(func() {
 			if in, err := room.ParseLink(h.Link); err == nil {
 				copyText(in.WebLink())
 				rs.LinkCopied()
-				s.notes = append(s.notes, notice(locales.RoomReachCopied()))
+				s.tell(notice(locales.RoomReachCopied()))
 			}
-		}
+		})
 	})
 	note(locales.RoomReachTestNote())
 }
@@ -76,7 +79,7 @@ func (s *shell) roomReach(c *ui.Context, h app.HostedRoom) {
 // join, that they turn on Ask me before someone joins, as anyone the link
 // reaches may knock: they turn it on, or not, and the suggestion goes. It
 // goes too once the rule is on, from the foot of the page or Settings.
-func (s *shell) suggestAskJoin(c *ui.Context) {
+func (s *shell) suggestAskJoin() {
 	v := &s.rooms
 	if s.set.RoomAskJoin {
 		v.suggestAsk = false
@@ -85,40 +88,51 @@ func (s *shell) suggestAskJoin(c *ui.Context) {
 		return
 	}
 	k := &s.lk
-	ui.Text(c, locales.RoomReachSuggestAsk()).
-		FontSize(k.bodySize()).MaxWidth(640)
-	ui.Row(c).Gap(8).Children(func() {
-		if s.button(c, "room-suggest-ask", locales.RoomReachSuggestAskYes(), false).Label(locales.RoomReachSuggestAskLabel()).Clicked() {
+	ui.Text(locales.RoomReachSuggestAsk()).
+		Style(style.FontSize(k.bodySize()), style.MaxWidth(640))
+	ui.Row().Style(style.Gap(8)).Children(func() {
+		s.button("room-suggest-ask", locales.RoomReachSuggestAskYes(), false).Label(locales.RoomReachSuggestAskLabel()).OnClick(func() {
 			s.set.RoomAskJoin = true
 			s.saveRoomRules()
 			v.suggestAsk = false
-		}
-		if s.button(c, "room-suggest-ask-no", locales.RoomReachSuggestAskNo(), false).Clicked() {
+			s.touch()
+		})
+		s.button("room-suggest-ask-no", locales.RoomReachSuggestAskNo(), false).OnClick(func() {
 			v.suggestAsk = false
-		}
+			s.touch()
+		})
 	})
 }
 
 // joinAtAddress joins a room at an address, as a VPN's or a router's, with
 // its code, on the rooms' page.
-func (s *shell) joinAtAddress(c *ui.Context) {
+func (s *shell) joinAtAddress() {
 	k := &s.lk
-	v := &s.rooms
-	ui.Text(c, locales.RoomReachAddressIntro()).
-		FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(640)
-	ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-		keyboard(ui.TextInput(c.Key("room-at-addr"), &v.addr), fieldURL).Width(220).Label(locales.RoomReachAddressLabel()).Placeholder("203.0.113.7:41234")
-		in := keyboard(ui.TextInput(c.Key("room-at-code"), &v.addrCode), fieldLetters).Width(120).Label(locales.RoomReachCodeLabel()).Placeholder("ABC 123")
-		_, codeOK := room.ParseCode(v.addrCode)
-		_, addrOK := room.InviteAddr(v.addr, 0)
-		knock := in.Submitted()
-		if s.button(c, "room-knock-at", locales.RoomReachJoinButton(), false).Label(locales.RoomReachJoinAtAddress()).Disabled(!codeOK || !addrOK).Clicked() {
-			knock = true
+	ui.Text(locales.RoomReachAddressIntro()).
+		Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640))
+	ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
+		addr, addrCode := s.roomAddrText(), s.roomAddrCodeText()
+		ok := func(peek bool) bool {
+			a, c := addr.Get, addrCode.Get
+			if peek {
+				a, c = addr.Peek, addrCode.Peek
+			}
+			_, codeOK := room.ParseCode(c())
+			_, addrOK := room.InviteAddr(a(), 0)
+			return codeOK && addrOK
 		}
-		if knock && codeOK && addrOK {
-			s.a.Rooms().KnockAt(v.addr, v.addrCode)
-			v.addrCode = ""
+		knock := func() {
+			if ok(true) {
+				s.a.Rooms().KnockAt(addr.Peek(), addrCode.Peek())
+				addrCode.Set("")
+			}
 		}
+		at := keyboard(ui.TextInput(addr), fieldURL).Placeholder("203.0.113.7:41234")
+		at.Key("room-at-addr").Style(style.Width(220)).Label(locales.RoomReachAddressLabel())
+		in := keyboard(ui.TextInput(addrCode), fieldLetters).Placeholder("ABC 123")
+		in.OnSubmit(knock)
+		in.Key("room-at-code").Style(style.Width(120)).Label(locales.RoomReachCodeLabel())
+		s.button("room-knock-at", locales.RoomReachJoinButton(), false).Label(locales.RoomReachJoinAtAddress()).Disabled(func() bool { return !ok(false) }).OnClick(knock)
 	})
 }
 
@@ -135,7 +149,7 @@ func (s *shell) joinRoomItem(m *ui.Menu) {
 	if !s.roomsShown() {
 		m.Separator()
 	}
-	if m.Item(locales.RoomReachJoinMenu()).Chosen() {
+	m.Item(locales.RoomReachJoinMenu()).OnClick(func() {
 		s.navigate(roomsPath)
-	}
+	})
 }

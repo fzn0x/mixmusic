@@ -41,7 +41,7 @@ func layoutFor(w int) int {
 func dragSplit(t *testing.T, s *shell, tt *ui.Tester, check func(w int)) {
 	t.Helper()
 	for _, w := range splitWidths {
-		tt.SetSize(w, 820)
+		tt.Resize(float32(w), 820)
 		tt.Frame()
 		if got, want := shellLayout(s), layoutFor(w); got != want {
 			t.Errorf("%d wide: layout %d, want %d", w, got, want)
@@ -73,7 +73,7 @@ func TestSplitViewKeepsTheSearch(t *testing.T) {
 		}
 	})
 	tt.Type(" dipa")
-	tt.Frame()
+	redraw(s)
 	if s.query != "lua dipa" {
 		t.Errorf("typed on after the drag, the search box holds %q", s.query)
 	}
@@ -91,7 +91,7 @@ func TestSplitViewKeepsThePage(t *testing.T) {
 	if !tt.Focused(label) {
 		t.Fatal("the settings' search doesn't have the focus")
 	}
-	tt.Scroll(600, 400, 0, 600)
+	tt.Scroll(pt(600, 400), 0, 600)
 	tt.Frame()
 	tt.Frame()
 	y := s.pageY()
@@ -116,7 +116,7 @@ func TestSplitViewKeepsThePage(t *testing.T) {
 func TestSplitViewKeepsTheDialog(t *testing.T) {
 	s, tt := tabletShell(t, 1180, 820)
 	offer := testOffer
-	s.offer = &offer
+	s.setOffer(&offer)
 	tt.Frame()
 	if !tt.Focused("later") {
 		t.Fatal("the offer opened with the focus elsewhere than on later")
@@ -140,10 +140,10 @@ func TestSlideOverKeepsTheSheet(t *testing.T) {
 	s.toggleSheetPage(panelQueue)
 	tt.Frame()
 	for _, w := range []int{375, 507, 599, 600, 694, 939, 694, 599, 320} {
-		tt.SetSize(w, 820)
+		tt.Resize(float32(w), 820)
 		tt.Frame()
-		if !s.phone.sheet || panelOfPage(s.phone.pages.Page) != panelQueue {
-			t.Errorf("%d wide: the sheet is open %v on page %d, want the queue", w, s.phone.sheet, s.phone.pages.Page)
+		if !s.phone.sheet.Peek() || panelOfPage(s.phone.pages.Peek()) != panelQueue {
+			t.Errorf("%d wide: the sheet is open %v on page %d, want the queue", w, s.phone.sheet.Peek(), s.phone.pages.Peek())
 		}
 	}
 }

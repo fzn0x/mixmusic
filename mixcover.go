@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/library"
@@ -23,11 +24,10 @@ import (
 // coverChoices is how many of a mix's tracks' covers the dialog offers.
 const coverChoices = 12
 
-// mixCovering is the dialog that changes the cover of a mix: whether it's
-// open, the mix's ID and title, and whether the mix shows a cover the
-// user chose.
+// mixCovering is what the dialog that changes the cover of a mix is of:
+// the mix's ID and title, and whether the mix shows a cover the user
+// chose.
 type mixCovering struct {
-	open      bool
 	id, title string
 	chosen    bool
 }
@@ -47,48 +47,50 @@ func (s *shell) changeCoverItem(m *ui.Menu, p media.Playlist) {
 	if p.Source != media.SourceLocal {
 		return
 	}
-	if m.Item(locales.MixCoverChange()).Chosen() {
-		s.covering = mixCovering{open: true, id: p.ID, title: p.Title, chosen: chosenCover(p.Artwork)}
-	}
+	m.Item(locales.MixCoverChange()).OnClick(func() {
+		s.coverSubject().Set(&mixCovering{id: p.ID, title: p.Title, chosen: chosenCover(p.Artwork)})
+	})
 }
 
-// coverDialog changes the cover of the mix s.covering names: to an image
+// coverDialog changes the cover of the mix coverSubject names: to an image
 // file the system's dialog opens, to the cover of one of its tracks, or
 // back to its tracks' covers.
-func (s *shell) coverDialog(c *ui.Context) {
-	k := &s.lk
-	cv := s.covering
-	key := "playlist:" + cv.id
-	s.dialog(c, &s.covering.open, dialogOptions{key: "mix-cover", title: locales.MixCoverTitle(), width: 560}, func() {
-		ui.Text(c, locales.MixCoverIntro(cv.title)).FontSize(k.bodySize()).TextColor(k.muted)
-		res := fetch(s, key, func(ctx context.Context) (media.Playlist, error) { return s.svc.Catalog.PlaylistStart(ctx, cv.id) })
-		covers := songCovers(res.value.Tracks)
-		if len(covers) == 0 {
-			return
-		}
-		ui.Row(c).Wrap().Gap(8).Margin(16, 0, 0).Children(func() {
-			for i, t := range covers {
-				b := s.buttonBase(c.Key("mix-cover-" + count(i))).Radius(k.radiusSm).Label(locales.MixCoverUse(t.Title)).
-					Cursor(ui.CursorPointer)
-				if b.Clicked() {
-					s.covering.open = false
-					s.coverOfTrack(cv, t)
+func (s *shell) coverDialog() {
+	dialogOf(s.coverSubject(), func(v *mixCovering, open *ui.Signal[bool]) {
+		k := &s.lk
+		cv := *v
+		s.dialog(open, dialogOptions{key: "mix-cover", title: locales.MixCoverTitle(), width: 560}, func() {
+			ui.Text(locales.MixCoverIntro(cv.title)).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
+			ui.Dynamic(func() {
+				res := fetch(s, "playlist:"+cv.id, func(ctx context.Context) (media.Playlist, error) { return s.svc.Catalog.PlaylistStart(ctx, cv.id) })
+				covers := songCovers(res.value.Tracks)
+				if len(covers) == 0 {
+					return
 				}
-				b.Children(func() { s.cover(c, "mix-cover-art-"+count(i), t.Artwork, 72, false) })
+				ui.Row().Style(style.Wrap(true), style.Gap(8), style.Margin(16, 0, 0)).Children(func() {
+					for i, t := range covers {
+						b := s.buttonBase().Key("mix-cover-"+count(i)).Style(style.Radius(k.radiusSm), style.Cursor(style.CursorPointer)).Label(locales.MixCoverUse(t.Title))
+						b.OnClick(func() {
+							s.closeDialog(open)
+							s.coverOfTrack(cv, t)
+						})
+						b.Children(func() { s.cover("mix-cover-art-"+count(i), t.Artwork, 72, false) })
+					}
+				})
+			})
+		}, func() {
+			if cv.chosen {
+				s.dialogButton("mix-cover-songs", locales.MixCoverSongs(), false).OnClick(func() {
+					s.closeDialog(open)
+					s.useSongsCovers(cv)
+				})
 			}
+			s.dialogButton("mix-cover-cancel", locales.MixCoverCancel(), false).OnClick(func() { s.closeDialog(open) })
+			s.dialogButton("mix-cover-file", locales.MixCoverChooseImage(), true).OnClick(func() {
+				s.closeDialog(open)
+				s.coverOfFile(cv)
+			})
 		})
-	}, func() {
-		if cv.chosen && s.dialogButton(c, "mix-cover-songs", locales.MixCoverSongs(), false).Clicked() {
-			s.covering.open = false
-			s.useSongsCovers(cv)
-		}
-		if s.dialogButton(c, "mix-cover-cancel", locales.MixCoverCancel(), false).Clicked() {
-			s.covering.open = false
-		}
-		if s.dialogButton(c, "mix-cover-file", locales.MixCoverChooseImage(), true).Clicked() {
-			s.covering.open = false
-			s.coverOfFile(cv)
-		}
 	})
 }
 
@@ -140,11 +142,11 @@ func (s *shell) coverOfTrack(cv mixCovering, t media.Track) {
 // useSongsCovers gives the mix of cv its tracks' covers again.
 func (s *shell) useSongsCovers(cv mixCovering) {
 	if err := s.svc.Collection.UseSongsCovers(cv.id); err != nil {
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 		return
 	}
 	s.refetch("playlist:" + cv.id)
-	s.notes = append(s.notes, notice(locales.MixCoverSongsAgain(cv.title)))
+	s.tell(notice(locales.MixCoverSongsAgain(cv.title)))
 }
 
 // coverChanged tells how changing the cover of the mix of cv went, from
@@ -152,11 +154,11 @@ func (s *shell) useSongsCovers(cv mixCovering) {
 func (s *shell) coverChanged(cv mixCovering, err error) {
 	s.update(func() {
 		if err != nil {
-			s.notes = append(s.notes, player.Notice{Message: locales.MixCoverFailed(cv.title, errorText(err)), Error: true})
+			s.tell(player.Notice{Message: locales.MixCoverFailed(cv.title, errorText(err)), Error: true})
 			return
 		}
 		s.refetch("playlist:" + cv.id)
-		s.notes = append(s.notes, notice(locales.MixCoverChanged(cv.title)))
+		s.tell(notice(locales.MixCoverChanged(cv.title)))
 	})
 }
 

@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -49,9 +50,9 @@ func (l *loaded[T]) shown() T {
 
 // moreComing is the foot of a list of the library that is still being
 // read: Loading more…, under key.
-func (s *shell) moreComing(c *ui.Context, key string) {
-	ui.Row(c.Key(key+"-coming")).PaddingY(12).Margin(0, 0, 16).Children(func() {
-		ui.Spinner(c).Label(locales.LibraryLoadingMore())
+func (s *shell) moreComing(key string) {
+	ui.Row().Key(key + "-coming").Style(style.Padding(12, 0, 12, 0)).Style(style.Margin(0, 0, 16)).Children(func() {
+		ui.Spinner().Label(locales.LibraryLoadingMore())
 	})
 }
 

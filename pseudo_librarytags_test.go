@@ -45,7 +45,7 @@ func TestPseudoLocaleLibraryTags(t *testing.T) {
 	for range 3 {
 		press(s, tt, 0, ui.KeyEscape)
 	}
-	if s.order.tags.managing {
+	if s.order.tags.managing().Peek() {
 		t.Fatal("Escape didn't close Manage tags")
 	}
 

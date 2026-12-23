@@ -13,6 +13,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // speedButtonLabel is the label of the speed button by the player at a
@@ -117,8 +118,8 @@ func TestSpeedMenuSlider(t *testing.T) {
 		x        float32
 		from, to float64
 	}{{r.X + r.W - 1, 3, 3}, {r.X + 1, 0.2, 0.2}, {r.X + 0.4*r.W, 1.2, 1.45}} {
-		tt.ClickAt(c.x, r.Y+r.H/2)
-		s.drain()
+		tt.ClickAt(pt(c.x, r.Y+r.H/2))
+		drain(s)
 		tt.Frame()
 		got = s.svc.Preferences.Get().SongSpeed
 		if got < c.from || got > c.to || settings.CleanSpeed(got) != got {
@@ -141,9 +142,9 @@ func TestSpeedMenuSlider(t *testing.T) {
 		t.Fatalf("the button isn't %q: %q", label, tt.Texts())
 	}
 	tips := func() int {
-		tt.Move(0, 0)
+		tt.MoveTo(pt(0, 0))
 		tt.Frame()
-		tt.Move(b.X+b.W/2, b.Y+b.H/2)
+		tt.MoveTo(pt(b.X+b.W/2, b.Y+b.H/2))
 		tt.Advance(time.Second)
 		tt.Frame()
 		return textCount(tt, label)
@@ -182,8 +183,8 @@ func TestSpeedMenuStaysPut(t *testing.T) {
 	}
 	var button ui.Rect
 	for _, x := range []float32{r.X + r.W - 1, r.X + 1, r.X + 0.45*r.W, r.X + 0.2*r.W} {
-		tt.ClickAt(x, r.Y+r.H/2)
-		s.drain()
+		tt.ClickAt(pt(x, r.Y+r.H/2))
+		drain(s)
 		tt.Frame()
 		tt.Advance(200 * time.Millisecond)
 		speed := s.svc.Preferences.Get().SongSpeed
@@ -284,24 +285,24 @@ func TestSpeedButtonOnSpotify(t *testing.T) {
 	if !ok {
 		t.Fatalf("the speed button isn't dimmed: %q", tt.Texts())
 	}
-	tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
-	s.drain()
+	tt.ClickAt(pt(r.X+r.W/2, r.Y+r.H/2))
+	drain(s)
 	tt.Frame()
 	if showsExactly(tt, "speed of songs") || showsExactly(tt, "0.75×") {
 		t.Errorf("the dimmed button opened its menu: %q", tt.Texts())
 	}
 	// The click hid the tip until the pointer leaves: it comes back.
-	tt.Move(0, 0)
+	tt.MoveTo(pt(0, 0))
 	tt.Frame()
 	before := textCount(tt, label)
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
+	tt.MoveTo(pt(r.X+r.W/2, r.Y+r.H/2))
 	tt.Advance(time.Second)
 	tt.Frame()
 	if got := textCount(tt, label); got != before+1 {
 		t.Errorf("hovering the dimmed button shows %d of %q, not its tip too: %q", got, label, tt.Texts())
 	}
 
-	mini := ui.NewTester(s.miniView, 420, 132)
+	mini := newTester(t, s, s.miniView, 420, 132)
 	mini.Frame()
 	if err := mini.RightClick(testTracks[1].Title); err != nil {
 		t.Fatal(err)
@@ -361,7 +362,7 @@ func TestMiniSpeedMenu(t *testing.T) {
 	s := newTestShell(t)
 	s.p.PlayTracks([]media.Track{testShow.Episodes[0], testTracks[0]}, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing })
-	tt := ui.NewTester(s.miniView, 420, 132)
+	tt := newTester(t, s, s.miniView, 420, 132)
 	tt.Frame()
 	choose := func(path ...string) {
 		t.Helper()
@@ -371,7 +372,7 @@ func TestMiniSpeedMenu(t *testing.T) {
 		if err := tt.ChooseMenuItem(path...); err != nil {
 			t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 	choose("Speed of podcasts", "1.25×")
@@ -379,7 +380,7 @@ func TestMiniSpeedMenu(t *testing.T) {
 		t.Errorf("with an episode, podcasts play at %v and songs at %v", got.PodcastSpeed, got.SongSpeed)
 	}
 	s.setSpeed(1.35)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	choose("Speed of podcasts", "1.35×")
 	choose("Speed of podcasts", "2×")
@@ -417,26 +418,44 @@ func TestMenuSpeeds(t *testing.T) {
 }
 
 // TestSpeedButtonFits keeps the player bar's buttons in the window at its
-// least width, with the speed shown: the volume's slider gives up room.
+// least width, with the speed shown: the volume's slider gives up room, and
+// the seek bar for the buttons a song or a setting brings, as Spotify
+// Connect's devices, which Linux has from the first.
 func TestSpeedButtonFits(t *testing.T) {
 	for _, layout := range []settings.Layout{settings.LayoutBlend, settings.LayoutTiles} {
-		s := newTestShell(t)
-		st := s.svc.Preferences.Get()
-		st.Layout, st.SongSpeed = layout, 1.75
-		if _, err := s.svc.Preferences.Set(st); err != nil {
-			t.Fatal(err)
-		}
-		s.refresh()
-		s.p.PlayTracks(testTracks[:1], 0)
-		s.settle(t, func(st player.State) bool { return st.Playing })
-		tt := testerOf(t, s, 940, 600)
-		for _, label := range []string{"Speed: 1.75×", "Volume", "Open the mini player"} {
-			if r, ok := tt.Find(label); !ok || r.W == 0 || r.X+r.W > 940 {
-				t.Errorf("%s: %q is at %v, out of a window 940 wide", layout, label, r)
+		for _, extra := range []string{"", locales.PlayerDevices(), locales.PlayerSurroundOff()} {
+			s := newTestShell(t)
+			st := s.svc.Preferences.Get()
+			st.Layout, st.SongSpeed, st.SpotifyPlayback = layout, 1.75, settings.SpotifyPlaybackMatch
+			if extra == locales.PlayerDevices() {
+				st.SpotifyPlayback = settings.SpotifyPlaybackConnect
 			}
-		}
-		if r, _ := tt.Find("Volume"); r.W < 40 {
-			t.Errorf("%s: the volume's slider is %v wide", layout, r.W)
+			if _, err := s.svc.Preferences.Set(st); err != nil {
+				t.Fatal(err)
+			}
+			s.refresh()
+			s.p.PlayTracks(testTracks[:1], 0)
+			s.settle(t, func(st player.State) bool { return st.Playing && st.Source != nil })
+			if extra == locales.PlayerSurroundOff() {
+				s.editPlay(func(st *player.State) {
+					src := *st.Source
+					src.Mode, src.SurroundURL = player.ModeStream, "surround"
+					st.Source = &src
+				})
+			}
+			tt := testerOf(t, s, 940, 600)
+			drain(s)
+			for _, label := range []string{extra, "Speed: 1.75×", "Volume", "Open the mini player"} {
+				if label == "" {
+					continue
+				}
+				if r, ok := tt.Find(label); !ok || r.W == 0 || r.X+r.W > 940-16 {
+					t.Errorf("%s, %q beside: %q is at %v, out of the bar of a window 940 wide", layout, extra, label, r)
+				}
+			}
+			if r, _ := tt.Find("Volume"); r.W < 40 {
+				t.Errorf("%s, %q beside: the volume's slider is %v wide", layout, extra, r.W)
+			}
 		}
 	}
 }

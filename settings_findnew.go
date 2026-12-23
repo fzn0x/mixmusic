@@ -6,8 +6,7 @@ package main
 // ListenBrainz. Its row says what leaves the computer.
 
 import (
-	"github.com/egoist/mygo/ui"
-
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -16,10 +15,8 @@ func init() { addSettings(soundRows, 63, (*shell).findNewRow) }
 // findNewRow turns on the songs found through ListenBrainz, which sends
 // the names and genres of the two artists played most to MusicBrainz and
 // ListenBrainz.
-func (s *shell) findNewRow(c *ui.Context) {
-	s.row(c, locales.PlaybackFindNew(), locales.PlaybackFindNewDesc(), func() {
-		if s.switchOf(c.Key("find-new-music"), &s.set.FindNewMusic).Label(locales.PlaybackFindNew()).Changed() {
-			s.save()
-		}
+func (s *shell) findNewRow() {
+	s.row(locales.PlaybackFindNew(), locales.PlaybackFindNewDesc(), func() {
+		s.toggle(func(st *settings.Settings) *bool { return &st.FindNewMusic }, locales.PlaybackFindNew()).Key("find-new-music")
 	}, "musicbrainz", "discover", "recommendations", "similar artists", "privacy")
 }

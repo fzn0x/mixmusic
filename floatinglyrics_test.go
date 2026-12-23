@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -50,15 +51,15 @@ func newFloatingTest(t *testing.T, ly lyrics.Lyrics) *floatingTest {
 	s.settle(t, func(st player.State) bool { return st.Playing })
 	x := &floatingTest{t: t, s: s}
 	x.f = &floating{s: s, lock: func(locked bool) { x.locks = append(x.locks, locked) }}
-	x.tt = ui.NewTester(x.f.view, floatingWidth, floatingHeight)
+	x.tt = newTester(t, s, x.f.view, floatingWidth, floatingHeight)
 	x.frame()
 	return x
 }
 
 func (x *floatingTest) frame() {
-	x.s.drain()
+	drain(x.s)
 	x.tt.Frame()
-	x.s.drain()
+	drain(x.s)
 	x.tt.Frame()
 }
 
@@ -80,9 +81,9 @@ func (x *floatingTest) click(label string) {
 // hover moves the pointer over the strip, or away from it.
 func (x *floatingTest) hover(over bool) {
 	if over {
-		x.tt.Move(floatingWidth/2, floatingHeight-10)
+		x.tt.MoveTo(pt(floatingWidth/2, floatingHeight-10))
 	} else {
-		x.tt.Move(-50, -50)
+		x.tt.MoveTo(pt(-50, -50))
 	}
 	x.frame()
 	x.tt.Advance(time.Second)
@@ -245,7 +246,7 @@ func TestFloatingColour(t *testing.T) {
 		t.Errorf("white: %v", got)
 	}
 	x.set(func(s *shell) { s.setPref(func(st *settings.Settings) { st.FloatingLyricsColor = "#ff8800" }) })
-	if got := x.f.lit(); got != ui.RGB(255, 136, 0) {
+	if got := x.f.lit(); got != style.RGB(255, 136, 0) {
 		t.Errorf("#ff8800: %v", got)
 	}
 }
@@ -255,8 +256,8 @@ func TestFloatingColour(t *testing.T) {
 func TestFloatingEpisode(t *testing.T) {
 	s := detailsShell(t, &loaded[media.EpisodeDetails]{done: true, value: testDetails()})
 	f := &floating{s: s, lock: func(bool) {}}
-	tt := ui.NewTester(f.view, floatingWidth, floatingHeight)
-	s.drain()
+	tt := newTester(t, s, f.view, floatingWidth, floatingHeight)
+	drain(s)
 	tt.Frame()
 	if !tt.HasText("Dusk") || !tt.HasText("The barn") || tt.HasText("Paper boats on the river") {
 		t.Errorf("an episode: the strip shows %q", tt.Texts())
@@ -294,7 +295,7 @@ func TestSungLook(t *testing.T) {
 	line := floatingSong.Lines[0]
 	key := sungKey{line.Text, ui.Font{Size: 32}, 800, ui.LeftToRight}
 	start := shapeSung(key, line.Words)
-	middle := shapeSungWith(key, sungLook{shadow: ui.NewTextShadow(0, 1, 3, floatingShadow), align: ui.Center}, line.Words)
+	middle := shapeSungWith(key, sungLook{shadow: ui.TextShadow(0, 1, 3, floatingShadow), align: style.Center}, line.Words)
 	if len(start.rows) != 1 || len(middle.rows) != 1 {
 		t.Fatalf("%d and %d rows", len(start.rows), len(middle.rows))
 	}

@@ -10,6 +10,7 @@ import (
 	"runtime"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -32,7 +33,7 @@ func computerViewLabels() []string {
 // the section it shows, and how many tiles of albums and artists; and
 // what the search of q found of it, of the index's version.
 type computerPage struct {
-	view  int
+	view  *ui.Signal[int]
 	tiles int
 
 	searched bool
@@ -48,13 +49,13 @@ const computerTiles = 120
 
 // computerLibrary is Library › On this computer: the songs, albums and
 // artists of the folders of the settings, which play from their files.
-func (s *shell) computerLibrary(c *ui.Context) {
+func (s *shell) computerLibrary() {
 	k := &s.lk
 	lf := s.svc.LocalFiles
 	st := lf.Status()
 	tracks := lf.Tracks()
 	if len(tracks) == 0 && onPhone {
-		s.phoneMusicEmpty(c, st)
+		s.phoneMusicEmpty(st)
 		return
 	}
 	if len(tracks) == 0 {
@@ -65,91 +66,95 @@ func (s *shell) computerLibrary(c *ui.Context) {
 		case len(s.set.MusicFolders) > 0 || len(s.set.NetworkShares) > 0:
 			title, text = locales.ComputerNoMusicTitle(), locales.ComputerNoMusicText()
 		}
-		ui.Text(c, k.words(title)).FontSize(k.bigSize()).FontWeight(k.displayWeight()).Font(k.display).TextColor(k.accent)
-		ui.Text(c, text).FontSize(k.subtitleSize()).FontWeight(k.leadWeight()).MaxWidth(640).Margin(0, 0, 24)
-		ui.Row(c).Gap(8).Wrap().Children(func() {
-			if s.button(c, "computer-add", locales.ComputerSettingsAddFolder(), true).Clicked() {
+		ui.Text(k.words(title)).Style(style.FontSize(k.bigSize()), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display), style.TextColor(k.accent))
+		ui.Text(text).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.MaxWidth(640), style.Margin(0, 0, 24))
+		ui.Row().Style(style.Gap(8), style.Wrap(true)).Children(func() {
+			s.button("computer-add", locales.ComputerSettingsAddFolder(), true).OnClick(func() {
 				s.addMusicFolder()
-			}
-			if s.button(c, "computer-open", locales.ComputerOpenFiles(), false).Clicked() {
+			})
+			s.button("computer-open", locales.ComputerOpenFiles(), false).OnClick(func() {
 				s.openMusicFiles()
-			}
+			})
 		})
 		return
 	}
 	albums, artists, folders := lf.Albums(), lf.Artists(), lf.Folders()
 	page := &s.computer
-	ui.Row(c).Gap(16).Wrap().AlignItems(ui.Center).Margin(0, 0, 24).Children(func() {
-		s.chips(c, computerViewLabels(), []int{len(tracks), len(albums), len(artists), len(folders)}, &page.view)
-		ui.RichText(c).FontSize(k.smallSize()).TextColor(k.muted).Children(func() {
+	if page.view == nil {
+		page.view = ui.NewSignal(0)
+	}
+	ui.Row().Style(style.Gap(16), style.Wrap(true), style.Align(style.Center), style.Margin(0, 0, 24)).Children(func() {
+		s.chips(computerViewLabels(), []int{len(tracks), len(albums), len(artists), len(folders)}, page.view)
+		ui.RichText(func() {
 			if st.Scanning {
-				ui.Text(c, scanLine(st)+" · ")
+				ui.Text(scanLine(st) + " · ")
 			} else {
-				ui.Text(c, locales.ComputerFromFolders(len(st.Folders)))
+				ui.Text(locales.ComputerFromFolders(len(st.Folders)))
 			}
 			// Settings opens with the folders' group in view, a long way
 			// down its section (#1240).
-			if s.linkOf(c, k.sentence(locales.ComputerManage()), "").Clicked() {
+			s.linkOf(k.sentence(locales.ComputerManage()), "").OnClick(func() {
 				s.find.reveal = computerSettingsGroup()
 				s.navigate("/settings/playback")
-			}
-		})
+			})
+		}).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 	})
-	switch computerViews[page.view] {
+	switch computerViews[page.view.Get()] {
 	case "songs":
-		ui.Row(c).Gap(8).Margin(0, 0, 16).Children(func() {
-			if s.button(c, "computer-play", locales.LibraryPlay(), true).Clicked() {
+		ui.Row().Style(style.Gap(8), style.Margin(0, 0, 16)).Children(func() {
+			s.button("computer-play", locales.LibraryPlay(), true).OnClick(func() {
 				s.p.PlayAll(tracks, false)
-			}
-			if s.button(c, "computer-shuffle", locales.LibraryShuffle(), false).Clicked() {
+			})
+			s.button("computer-shuffle", locales.LibraryShuffle(), false).OnClick(func() {
 				s.shuffled(tracks)
-			}
-			if s.button(c, "computer-open-files", locales.ComputerOpenFiles(), false).Clicked() {
+			})
+			s.button("computer-open-files", locales.ComputerOpenFiles(), false).OnClick(func() {
 				s.openMusicFiles()
-			}
+			})
 		})
 		// Songs sort by when their files came too, and turn any sort the
 		// other way (#645).
-		view := s.trackToolsWith(c, "computer", "list", tracks, trackToolsOptions{added: lf.AddedRanks(), reverse: true})
-		s.trackList(c, "computer", view.tracks, trackListOptions{art: true, album: true,
+		view := s.trackToolsWith("computer", "list", tracks, trackToolsOptions{added: lf.AddedRanks(), reverse: true})
+		s.trackList("computer", view.tracks, trackListOptions{art: true, album: true,
 			empty: locales.ComputerNoMatch(s.searching("computer"))})
 	case "albums":
 		page.tiles = max(page.tiles, computerTiles)
-		s.tileWrap(c, func() {
+		s.tileWrap(func() {
 			for i, a := range albums[:min(len(albums), page.tiles)] {
-				s.albumTile(c, "computer-album-"+count(i), a)
+				s.albumTile("computer-album-"+count(i), a)
 			}
 		})
-		s.moreTiles(c, len(albums))
+		s.moreTiles(len(albums))
 	case "artists":
 		page.tiles = max(page.tiles, computerTiles)
-		s.tileWrap(c, func() {
+		s.tileWrap(func() {
 			for i, a := range artists[:min(len(artists), page.tiles)] {
-				s.artistTile(c, "computer-artist-"+count(i), a)
+				s.artistTile("computer-artist-"+count(i), a)
 			}
 		})
-		s.moreTiles(c, len(artists))
+		s.moreTiles(len(artists))
 	case "folders":
 		page.tiles = max(page.tiles, computerTiles)
-		s.tileWrap(c, func() {
+		s.tileWrap(func() {
 			for i, f := range folders[:min(len(folders), page.tiles)] {
-				s.folderTile(c, "computer-folder-"+count(i), f)
+				s.folderTile("computer-folder-"+count(i), f)
 			}
 		})
-		s.moreTiles(c, len(folders))
+		s.moreTiles(len(folders))
 	}
 }
 
 // moreTiles shows more of n tiles, past those shown.
-func (s *shell) moreTiles(c *ui.Context, n int) {
+func (s *shell) moreTiles(n int) {
 	page := &s.computer
 	if n <= page.tiles {
 		return
 	}
-	ui.Row(c).Margin(24, 0, 0).Children(func() {
-		if s.button(c, "computer-more", locales.ComputerShowMore(page.tiles, n), false).Clicked() {
+	ui.Row().Style(style.Margin(24, 0, 0)).Children(func() {
+		s.button("computer-more", locales.ComputerShowMore(page.tiles, n), false).OnClick(func() {
 			page.tiles += computerTiles
-		}
+			s.touch()
+		})
 	})
 }
 
@@ -157,7 +162,7 @@ func (s *shell) moreTiles(c *ui.Context, n int) {
 // search, of the pivot of the search page, in a section of its own above
 // the services' results: its songs, of all its pivot the first few, its
 // albums or its artists.
-func (s *shell) computerResults(c *ui.Context, q, pivot string) {
+func (s *shell) computerResults(q, pivot string) {
 	found := s.computerSearch(q, false)
 	switch pivot {
 	case "all", "songs":
@@ -168,23 +173,23 @@ func (s *shell) computerResults(c *ui.Context, q, pivot string) {
 		if pivot == "all" {
 			tracks = tracks[:min(len(tracks), 5)]
 		}
-		s.sectionTitle(c, onThisDevice())
-		ui.Column(c).Margin(0, 0, 48).Children(func() {
-			s.trackList(c, "computer-results", tracks, trackListOptions{art: true, album: true})
+		s.sectionTitle(onThisDevice())
+		ui.Column().Style(style.Margin(0, 0, 48)).Children(func() {
+			s.trackList("computer-results", tracks, trackListOptions{art: true, album: true})
 		})
 	case "albums":
 		if len(found.Albums) > 0 {
-			s.shelf(c, "computer-albums", onThisDevice(), func() {
+			s.shelf("computer-albums", onThisDevice(), func() {
 				for i, a := range found.Albums {
-					s.albumTile(c, "computer-album-"+count(i), a)
+					s.albumTile("computer-album-"+count(i), a)
 				}
 			})
 		}
 	case "artists":
 		if len(found.Artists) > 0 {
-			s.shelf(c, "computer-artists", onThisDevice(), func() {
+			s.shelf("computer-artists", onThisDevice(), func() {
 				for i, a := range found.Artists {
-					s.artistTile(c, "computer-artist-"+count(i), a)
+					s.artistTile("computer-artist-"+count(i), a)
 				}
 			})
 		}
@@ -230,43 +235,45 @@ func computerSettingsGroup() string {
 // folders of music the library holds, with how many tracks each holds, how
 // many files MixMusic skipped and how many of the folders in it can't be
 // read, a way to add one, to remove one, and to read them again.
-func (s *shell) computerSettings(c *ui.Context) {
+func (s *shell) computerSettings() {
 	if onPhone {
 		// A phone's one folder, which the user doesn't choose (#902).
-		s.phoneMusicSettings(c)
+		s.phoneMusicSettings()
 		return
 	}
 	st := s.svc.LocalFiles.Status()
-	s.group(c, computerSettingsGroup(), func() {
+	s.group(computerSettingsGroup(), func() {
 		about := locales.ComputerSettingsAbout()
 		if st.Scanning {
 			about = scanLine(st)
 		}
-		s.row(c, locales.ComputerSettingsFolders(), about, func() {
-			if s.button(c, "computer-folder-add", locales.ComputerSettingsAddFolder(), false).Label(locales.ComputerSettingsAddFolderLabel()).Clicked() {
+		s.row(locales.ComputerSettingsFolders(), about, func() {
+			s.button("computer-folder-add", locales.ComputerSettingsAddFolder(), false).Label(locales.ComputerSettingsAddFolderLabel()).OnClick(func() {
 				s.addMusicFolder()
-			}
+			})
 			// A folder of a WebDAV server or of Nextcloud (#925).
-			s.addShareButton(c)
-			if len(s.set.MusicFolders)+len(s.set.NetworkShares) > 0 && s.button(c, "computer-rescan", locales.ComputerSettingsRescan(), false).Disabled(st.Scanning).
-				Label(locales.ComputerSettingsRescanLabel()).Clicked() {
-				s.svc.LocalFiles.Rescan()
+			s.addShareButton()
+			if len(s.set.MusicFolders)+len(s.set.NetworkShares) > 0 {
+				s.button("computer-rescan", locales.ComputerSettingsRescan(), false).Disabled(st.Scanning).
+					Label(locales.ComputerSettingsRescanLabel()).OnClick(func() {
+					s.svc.LocalFiles.Rescan()
+				})
 			}
 		}, "local", "files", "library", "music", "mp3", "flac", "webdav", "nextcloud", "nas")
 		for i, folder := range s.set.MusicFolders {
 			f := folderStatus(st, folder)
-			s.rowWith(c, folder, func() { s.folderLine(c, st, f) }, func() {
-				s.leaveOutButton(c, i, folder)
-				if s.button(c, "computer-folder-remove-"+count(i), locales.ComputerSettingsRemove(), false).Label(locales.ComputerSettingsRemoveLabel(folder)).Clicked() {
+			s.rowWith(folder, func() { s.folderLine(st, f) }, func() {
+				s.leaveOutButton(i, folder)
+				s.button("computer-folder-remove-"+count(i), locales.ComputerSettingsRemove(), false).Label(locales.ComputerSettingsRemoveLabel(folder)).OnClick(func() {
 					s.removeMusicFolder(folder)
-				}
+				})
 			}, folder)
-			s.leftOutRows(c, st, folder)
+			s.leftOutRows(st, folder)
 		}
-		s.shareRows(c, st)
-		s.unwatchedFolders(c)
-		s.leaveOutRows(c)
-		s.ownFilesRow(c)
+		s.shareRows(st)
+		s.unwatchedFolders()
+		s.leaveOutRows()
+		s.ownFilesRow()
 	})
 }
 
@@ -274,25 +281,25 @@ func (s *shell) computerSettings(c *ui.Context) {
 // it can't be read, or how many tracks it holds, how many files MixMusic
 // skipped, as of kinds it can't play or broken, and how many of the
 // folders in it it couldn't read.
-func (s *shell) folderLine(c *ui.Context, st localfiles.Status, f localfiles.Folder) {
+func (s *shell) folderLine(st localfiles.Status, f localfiles.Folder) {
 	k := &s.lk
 	switch {
 	case f.Problem == localfiles.ProblemRefused:
 		// A network folder that refused the password isn't asked again
 		// by itself (#925).
-		ui.Text(c, locales.ComputerShareRefusedProblem(s.problemWords(f))).TextColor(k.danger)
+		ui.Text(locales.ComputerShareRefusedProblem(s.problemWords(f))).Style(style.TextColor(k.danger))
 	case f.Problem != "":
-		ui.Text(c, locales.ComputerSettingsProblem(s.problemWords(f))).TextColor(k.danger)
+		ui.Text(locales.ComputerSettingsProblem(s.problemWords(f))).Style(style.TextColor(k.danger))
 	case st.Scanning && f.Tracks == 0:
-		ui.Text(c, locales.ComputerSettingsReading())
+		ui.Text(locales.ComputerSettingsReading())
 	default:
 		line := locales.ComputerSettingsTracks(f.Tracks)
 		if f.Skipped > 0 {
 			line = locales.ComputerSettingsTracksSkipped(f.Tracks, f.Skipped)
 		}
-		ui.Text(c, line)
+		ui.Text(line)
 		if len(f.Unread) > 0 {
-			ui.Text(c, " · "+unreadLine(len(f.Unread))).TextColor(k.danger)
+			ui.Text(" · " + unreadLine(len(f.Unread))).Style(style.TextColor(k.danger))
 		}
 	}
 }
@@ -321,17 +328,17 @@ func (s *shell) addMusicFolder() {
 		s.update(func() {
 			switch {
 			case err != nil:
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			case dir != "":
 				for _, f := range s.set.MusicFolders {
 					if settings.SamePath(f, dir) {
-						s.notes = append(s.notes, notice(locales.ComputerInLibrary(filepath.Base(dir))))
+						s.tell(notice(locales.ComputerInLibrary(filepath.Base(dir))))
 						return
 					}
 				}
 				s.set.MusicFolders = append(append([]string{}, s.set.MusicFolders...), dir)
 				s.save()
-				s.notes = append(s.notes, notice(locales.ComputerReadingFolder(filepath.Base(dir))))
+				s.tell(notice(locales.ComputerReadingFolder(filepath.Base(dir))))
 			}
 		})
 	}()
@@ -358,7 +365,7 @@ func (s *shell) openMusicFiles() {
 	go func() {
 		paths, err := s.svc.LocalFiles.ChooseFiles(s.win)
 		if err != nil {
-			s.update(func() { s.notes = append(s.notes, noticeOf(err)) })
+			s.update(func() { s.tell(noticeOf(err)) })
 			return
 		}
 		s.playFiles(paths)
@@ -386,10 +393,10 @@ func (s *shell) playFiles(paths []string) {
 func (s *shell) playOpened(o app.Opened) {
 	switch {
 	case len(o.Tracks) == 0 && o.Skipped == 1:
-		s.notes = append(s.notes, noticeOf(errors.New(locales.ComputerCantPlayFile())))
+		s.tell(noticeOf(errors.New(locales.ComputerCantPlayFile())))
 		return
 	case len(o.Tracks) == 0 && o.Skipped > 1:
-		s.notes = append(s.notes, noticeOf(errors.New(locales.ComputerCantPlayFiles())))
+		s.tell(noticeOf(errors.New(locales.ComputerCantPlayFiles())))
 		return
 	case len(o.Tracks) == 0:
 		return
@@ -406,7 +413,7 @@ func (s *shell) playOpened(o app.Opened) {
 	default:
 		msg = locales.ComputerPlaying(o.Tracks[0].Title)
 	}
-	s.notes = append(s.notes, notice(msg))
+	s.tell(notice(msg))
 }
 
 // missingFile reports whether t is a track on this computer whose file is
@@ -432,9 +439,9 @@ func (s *shell) localItems(m *ui.Menu, t media.Track) {
 	case runtime.GOOS == "linux":
 		label = locales.ComputerShowInFolder()
 	}
-	if m.Item(label).Chosen() {
+	m.Item(label).OnClick(func() {
 		mygo.Shell.ShowItemInFolder(path)
-	}
+	})
 	s.hideFileItem(m, t, path)
 	s.tagItems(m, t)
 }

@@ -28,7 +28,7 @@ func searchYouTubeShell(t *testing.T) *shell {
 // and only those.
 func TestSearchYouTubeScope(t *testing.T) {
 	s := searchYouTubeShell(t)
-	s.searchScope = youtubeScope
+	s.searchScopeOf().Set(youtubeScope)
 	tt := testerOf(t, s, 1280, 1800)
 	show(s, tt, searchPath("vinyl"))
 	if !showsText(tt.Texts(), "How to mix vinyl") {

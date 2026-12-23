@@ -37,8 +37,8 @@ func TestFloatingLyricsRows(t *testing.T) {
 		if !ok {
 			t.Fatalf("no switch %q: %q", label, tt.Texts())
 		}
-		tt.ClickAt(sw.Bounds.X+sw.Bounds.W/2, sw.Bounds.Y+sw.Bounds.H/2)
-		s.drain()
+		tt.ClickAt(pt(sw.Bounds.X+sw.Bounds.W/2, sw.Bounds.Y+sw.Bounds.H/2))
+		drain(s)
 		tt.Frame()
 	}
 	flip(label)
@@ -60,7 +60,7 @@ func TestFloatingLyricsRows(t *testing.T) {
 	s.setPref(func(st *settings.Settings) { st.FloatingLyricsColor = "#ff8800" })
 	s.save()
 	show(s, tt, "/settings/desktop")
-	if _, ok := tt.Access("Your colour"); !ok {
+	if _, ok := tt.AccessNamed("Your colour"); !ok {
 		t.Errorf("a colour of the listener's has no well: %q", tt.Texts())
 	}
 	show(s, tt, settingsPath("", "click through"))

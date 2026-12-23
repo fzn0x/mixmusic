@@ -17,6 +17,7 @@ import (
 	"log"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -50,15 +51,12 @@ const bringBackWait = 2 * time.Minute
 // dialog's done reads.
 type nameCheck struct {
 	label string
-	on    bool
+	on    *ui.Signal[bool]
 }
 
-// mixSyncView is what the window holds of the mixes kept in step: the
-// check box of the delete of one, for the mix deleteFor.
-type mixSyncView struct {
-	deleteToo bool
-	deleteFor string
-}
+// mixSyncView is what the window holds of the mixes kept in step: nothing
+// now, as the check box of the delete of one is the dialog's (mixDeleteDialog).
+type mixSyncView struct{}
 
 // mixLinkKey is the key of s.keeping that is set while the mix id is
 // linked to a new playlist.
@@ -76,18 +74,18 @@ func isMix(id string) bool {
 // ticked, the playlist made, that privacy says who may open, keeps in step
 // with the mix; cleared, the dialog does what it did.
 func (s *shell) offerKeepInStep(mix media.Playlist, tracks []media.Track, privacy media.Privacy) {
-	p := s.naming
+	p := s.naming.Peek()
 	if p == nil || !isMix(mix.ID) {
 		return
 	}
 	if _, linked := mixLinkOf(s, mix.ID); linked {
 		return
 	}
-	check := &nameCheck{label: locales.MixSyncKeepBox(), on: true}
+	check := &nameCheck{label: locales.MixSyncKeepBox(), on: ui.NewSignal(true)}
 	once := p.done
 	p.check = check
 	p.done = func(name string) {
-		if !check.on {
+		if !check.on.Peek() {
 			once(name)
 			return
 		}
@@ -107,7 +105,7 @@ func (s *shell) linkMix(mix media.Playlist, tracks []media.Track, name string, p
 	id := saveToast()
 	o := app.SaveOptions{Privacy: privacy, Finding: s.findingToast(id)}
 	if findsOnYouTube(tracks) {
-		s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: locales.ExploreFinding(), Timeout: -1})
+		s.tellKeyed(ui.Toast{ID: id, Title: locales.ExploreFinding(), Timeout: -1})
 	}
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), saveWait(len(tracks)))
@@ -118,7 +116,7 @@ func (s *shell) linkMix(mix media.Playlist, tracks []media.Track, name string, p
 			s.forget("playlist:" + mix.ID)
 			p := saved.Playlist
 			if p.ID == "" {
-				s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: locales.MixSyncLinkFailed(mix.Title, errorText(err)), Type: "error"})
+				s.tellKeyed(ui.Toast{ID: id, Title: locales.MixSyncLinkFailed(mix.Title, errorText(err)), Type: "error"})
 				return
 			}
 			s.keepPlaylist("youtube:playlists", p)
@@ -126,10 +124,10 @@ func (s *shell) linkMix(mix media.Playlist, tracks []media.Track, name string, p
 			if why := saveReasons(saved, err); why != "" {
 				message = locales.MixSyncLinkedSome(mix.Title, saved.Added, saved.Asked, why)
 			}
-			s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: message})
+			s.tellKeyed(ui.Toast{ID: id, Title: message})
 			if privacy == media.Unlisted {
 				copyText(p.URL)
-				s.notes = append(s.notes, notice(locales.CollabShared(p.Title)))
+				s.tell(notice(locales.CollabShared(p.Title)))
 			}
 			if open {
 				s.navigate(playlistPath(p.ID))
@@ -154,22 +152,22 @@ func (s *shell) withMixSync(menu func(m *ui.Menu), p media.Playlist, tracks []me
 		menu(m)
 		m.Separator()
 		if !linked {
-			if m.Item(locales.MixSyncLinkItem()).Disabled(s.keeping[mixLinkKey(p.ID)]).Chosen() {
+			m.Item(locales.MixSyncLinkItem()).Disabled(s.keeping[mixLinkKey(p.ID)]).OnClick(func() {
 				s.linkMix(p, tracks, p.Title, media.Private, false)
-			}
+			})
 			return
 		}
-		if m.Item(locales.LibraryOpenOn(sourceName(media.SourceYouTube))).Chosen() {
+		m.Item(locales.LibraryOpenOn(sourceName(media.SourceYouTube))).OnClick(func() {
 			s.openExternal(link.URL)
-		}
-		if m.Item(locales.MixSyncStopItem()).Chosen() {
+		})
+		m.Item(locales.MixSyncStopItem()).OnClick(func() {
 			if err := unlinkOnYouTube(s, p.ID); err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
 			s.forget("playlist:" + p.ID)
-			s.notes = append(s.notes, notice(locales.MixSyncStopped(p.Title)))
-		}
+			s.tell(notice(locales.MixSyncStopped(p.Title)))
+		})
 	}
 }
 
@@ -216,41 +214,45 @@ func (s *shell) bringingBack(key, id string, get func(ctx context.Context) (medi
 	}
 }
 
-// confirmMixDelete asks before the mix s.deleteID is deleted, while
-// s.deleting is set, and reports whether the user chose to delete it. Of
-// a mix kept in step, it asks whether to delete its playlist on YouTube
-// Music too, with a check box, off at first: also deletes it then, once
-// the mix is gone, and does nothing otherwise.
-func (s *shell) confirmMixDelete(c *ui.Context) (chosen bool, also func()) {
-	also = func() {}
-	link, linked := mixLinkOf(s, s.deleteID)
-	if !linked {
-		return s.confirm(c, "delete-mix", &s.deleting, locales.CollectionDeleteMix(), locales.CollectionDeleteMixQuestion(s.deleteTitle), locales.LibraryDelete()), also
-	}
-	v := &s.mixSync
-	if v.deleteFor != s.deleteID {
-		v.deleteFor, v.deleteToo = s.deleteID, false
-	}
-	message := locales.CollectionDeleteMixQuestion(s.deleteTitle)
-	s.dialog(c, &s.deleting, dialogOptions{key: "delete-mix", title: locales.CollectionDeleteMix(), width: 480, alert: true, message: message}, func() {
-		ui.Text(c, message).FontSize(s.lk.bodySize())
-		s.pointerKeys(ui.Checkbox(c.Key("delete-mix-playlist"), &v.deleteToo, locales.MixSyncDeleteToo()))
-	}, func() {
-		if s.dialogButton(c, "delete-mix-cancel", locales.ShortcutsCancel(), false).Clicked() {
-			s.deleting = false
+// mixDeleteDialog asks before the mix deleteMixOf holds is deleted, and
+// deletes it, if the user agrees. Of a mix kept in step, it asks whether to
+// delete its playlist on YouTube Music too, with a check box, off at first:
+// also deletes it then, once the mix is gone.
+func (s *shell) mixDeleteDialog() {
+	dialogOf(s.deleteMixOf(), func(m mixSubject, open *ui.Signal[bool]) {
+		link, linked := mixLinkOf(s, m.id)
+		// delete deletes the mix, then its playlist too if the user chose.
+		also := ui.NewSignal(false)
+		del := func() {
+			if err := s.svc.Collection.DeletePlaylist(m.id); err != nil {
+				s.tell(noticeOf(err))
+				return
+			}
+			s.touch()
+			s.tell(player.Notice{Message: locales.LibraryDeleted(m.title)})
+			if linked && also.Peek() {
+				s.deleteLinkedPlaylist(m.title, link.Playlist)
+			}
+			s.navigate("/library/mixes")
 		}
-		if s.dialogButton(c, "delete-mix-ok", locales.LibraryDelete(), true).AutoFocus().Clicked() {
-			s.deleting, chosen = false, true
+		message := locales.CollectionDeleteMixQuestion(m.title)
+		if !linked {
+			s.confirm("delete-mix", open, locales.CollectionDeleteMix(), message, locales.LibraryDelete(), del)
+			return
 		}
+		s.dialog(open, dialogOptions{key: "delete-mix", title: locales.CollectionDeleteMix(), width: 480, alert: true, message: message}, func() {
+			ui.Text(message).Style(style.FontSize(s.lk.bodySize()))
+			s.pointerKeys(ui.Checkbox(also, locales.MixSyncDeleteToo()).Key("delete-mix-playlist"))
+		}, func() {
+			s.dialogButton("delete-mix-cancel", locales.ShortcutsCancel(), false).OnClick(func() {
+				s.closeDialog(open)
+			})
+			s.dialogButton("delete-mix-ok", locales.LibraryDelete(), true).AutoFocus().OnClick(func() {
+				s.closeDialog(open)
+				del()
+			})
+		})
 	})
-	if !s.deleting {
-		v.deleteFor = ""
-	}
-	if chosen && v.deleteToo {
-		title, playlist := s.deleteTitle, link.Playlist
-		also = func() { s.deleteLinkedPlaylist(title, playlist) }
-	}
-	return chosen, also
 }
 
 // deleteLinkedPlaylist deletes from YouTube Music the playlist, by its
@@ -263,12 +265,12 @@ func (s *shell) deleteLinkedPlaylist(title, playlist string) {
 		err := deleteOnYouTube(s, ctx, playlist)
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, player.Notice{Message: locales.CollectionDeleteFailed(title, errorText(err)), Error: true})
+				s.tell(player.Notice{Message: locales.CollectionDeleteFailed(title, errorText(err)), Error: true})
 				return
 			}
 			s.dropPlaylist("youtube:playlists", playlist)
 			s.forget("playlist:" + playlist)
-			s.notes = append(s.notes, notice(locales.CollectionDeletedYouTube(title)))
+			s.tell(notice(locales.CollectionDeletedYouTube(title)))
 		})
 	}()
 }

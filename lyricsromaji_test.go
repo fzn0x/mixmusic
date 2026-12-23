@@ -178,7 +178,7 @@ func untilRomaji(t *testing.T, s *shell, tt *ui.Tester, romaji string) {
 		if time.Now().After(deadline) {
 			t.Fatalf("no %q: %q", romaji, tt.Texts())
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 }
@@ -205,10 +205,9 @@ func TestLyricsRomajiReadsKanji(t *testing.T) {
 func TestLyricsRomajiOnceReady(t *testing.T) {
 	data := moduleDictionary(t)
 	g := &gate{open: make(chan struct{}), answer: func(w http.ResponseWriter, r *http.Request) { w.Write(data) }}
-	g.let()
 	s, tt := romajiFrom(t, g)
 	s.loads[romajiKey(testTracks[0])] = &loaded[romaji.Lines]{done: true, value: romaji.Lines{Romaji: []string{"紙 no 凧", "空 he"}, Readings: romaji.Unavailable}}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !tt.HasText("The readings of kanji couldn't be downloaded: kanji show as they are.") {
 		t.Fatalf("no failure: %q", tt.Texts())
@@ -218,6 +217,7 @@ func TestLyricsRomajiOnceReady(t *testing.T) {
 	if got, _ := s.svc.Catalog.LyricsRomaji(context.Background(), other); got.Readings != romaji.Downloading {
 		t.Fatalf("another track's lyrics: %+v", got)
 	}
+	g.let()
 	if err := s.svc.Catalog.WaitRomaji(context.Background()); err != nil {
 		t.Fatal(err)
 	}

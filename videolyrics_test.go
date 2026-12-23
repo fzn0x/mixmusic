@@ -26,7 +26,7 @@ func TestVideoLyrics(t *testing.T) {
 	s, tt, page, _ := videoShell(t, track)
 	s.loads["lyrics:"+track.ID] = &loaded[lyrics.Lyrics]{done: true, value: floatingSong}
 	waitScript(t, s, page, "mv.load(")
-	s.drain()
+	drain(s)
 	tt.Frame()
 	frame, ok := tt.Find("Music video: " + track.Title)
 	if !ok {
@@ -41,7 +41,7 @@ func TestVideoLyrics(t *testing.T) {
 	// shows.
 	s.p.Seek(31 * time.Second)
 	s.settle(t, func(st player.State) bool { return st.Position >= 31*time.Second })
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !within(tt, "Carry what the morning said", frame) || within(tt, "lyrics from LRCLIB", frame) {
 		t.Errorf("after a seek, the picture shows %q", tt.Texts())
@@ -49,7 +49,7 @@ func TestVideoLyrics(t *testing.T) {
 	if err := tt.Click("Lyrics on the video"); err != nil {
 		t.Fatal(err)
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if within(tt, "Carry what the morning said", frame) {
 		t.Error("the switch doesn't take the lyrics off the picture")
@@ -67,7 +67,7 @@ func TestVideoLyricsUntimed(t *testing.T) {
 	s.loads["lyrics:"+track.ID] = &loaded[lyrics.Lyrics]{done: true, value: lyrics.Lyrics{Source: "LRCLIB",
 		Lines: []lyrics.Line{{Text: "Paper boats on the river"}}}}
 	waitScript(t, s, page, "mv.load(")
-	s.drain()
+	drain(s)
 	tt.Frame()
 	frame, _ := tt.Find("Music video: " + track.Title)
 	if within(tt, "Paper boats on the river", frame) || within(tt, "lyrics from LRCLIB", frame) {

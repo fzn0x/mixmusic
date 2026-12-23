@@ -4,6 +4,8 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/egoist/mygo/ui"
+
 	"github.com/fzn0x/mixmusic/internal/player"
 )
 
@@ -28,14 +30,14 @@ func TestHaptics(t *testing.T) {
 	eventually(t, s, "the like", func() bool { return s.a.IsLiked(testTracks[0].ID) })
 	s.setLiked(testTracks[0], false)
 	eventually(t, s, "the unlike", func() bool { return !s.a.IsLiked(testTracks[0].ID) })
-	open := true
-	s.startSleep(player.SleepTimer{Mode: player.SleepMinutes, N: 15}, &open)
+	open := ui.NewSignal(true)
+	s.startSleep(player.SleepTimer{Mode: player.SleepMinutes, N: 15}, open)
 	for _, cmd := range s.sleepCommands() {
 		if cmd.id == "player.sleep30" {
 			cmd.run()
 		}
 	}
-	s.drain()
+	drain(s)
 	want := []string{feelLight, feelSelection, feelSuccess, feelSuccess}
 	if !slices.Equal(*played, want) {
 		t.Errorf("played %q, want %q", *played, want)
@@ -50,9 +52,9 @@ func TestNoHapticsOnComputers(t *testing.T) {
 	// The library writes the like beside the main thread: it lands before
 	// the test's folder goes.
 	eventually(t, s, "the like", func() bool { return s.a.IsLiked(testTracks[0].ID) })
-	open := true
-	s.startSleep(player.SleepTimer{Mode: player.SleepQueue}, &open)
-	s.drain()
+	open := ui.NewSignal(true)
+	s.startSleep(player.SleepTimer{Mode: player.SleepQueue}, open)
+	drain(s)
 	if len(*played) != 0 {
 		t.Errorf("a computer played %q", *played)
 	}
@@ -71,12 +73,12 @@ func TestQueueDragTicks(t *testing.T) {
 	if !ok || !ok2 {
 		t.Fatalf("the queue doesn't list the tracks: %q", tt.Texts())
 	}
-	tt.Press(from.X+4, from.Y+4)
+	tt.Press(pt(from.X+4, from.Y+4), 0)
 	for step := float32(1); step <= 8; step++ {
-		tt.Move(from.X+4, from.Y+4+(to.Y-from.Y)*step/8)
+		tt.MoveTo(pt(from.X+4, from.Y+4+(to.Y-from.Y)*step/8))
 		tt.Frame()
 	}
-	tt.Release(to.X+4, to.Y+4)
+	tt.Release(pt(to.X+4, to.Y+4))
 	tt.Frame()
 	s.settle(t, func(st player.State) bool { return st.Queue[1].Track.ID == testTracks[4].ID })
 	if !slices.Equal(*played, []string{feelSelection}) {

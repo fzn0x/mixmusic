@@ -8,6 +8,7 @@ package main
 // needs them.
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -55,16 +56,16 @@ func routeLine(r stream.Route) string {
 // streamCopy shows Copy stream URL, with its note beside it, when MixMusic
 // holds the stream of the track st, which the engine plays through its
 // proxy. Copying says so, and logs nothing of the address.
-func (s *shell) streamCopy(c *ui.Context, st *app.TrackStream) {
+func (s *shell) streamCopy(st *app.TrackStream) {
 	if st == nil || st.URL == "" {
 		return
 	}
 	k := &s.lk
-	ui.Row(c).Gap(16).AlignItems(ui.Center).Margin(8, 0, 0).Children(func() {
-		if s.button(c, "track-info-copy-url", locales.TrackInfoCopyURL(), false).Clicked() {
+	ui.Row().Style(style.Gap(16), style.Align(style.Center), style.Margin(8, 0, 0)).Children(func() {
+		s.button("track-info-copy-url", locales.TrackInfoCopyURL(), false).OnClick(func() {
 			copyText(st.URL)
-			s.notes = append(s.notes, notice(locales.TrackInfoCopied()))
-		}
-		ui.Text(c, locales.TrackInfoStreamNote()).FontSize(k.smallSize()).TextColor(k.muted).Grow(1).Shrink(1).MinWidth(0)
+			s.tell(notice(locales.TrackInfoCopied()))
+		})
+		ui.Text(locales.TrackInfoStreamNote()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Grow(1), style.Shrink(1), style.MinWidth(0))
 	})
 }

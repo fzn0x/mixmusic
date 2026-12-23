@@ -6,124 +6,208 @@ package main
 // tells where they are down it, and the frame where it scrolled.
 
 import (
-	"math"
-
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
-// shownPage is what the window knows of the page it shows, for the top
-// bar, which builds before the page, and for the rows pinned under it.
-type shownPage struct {
+// pageHere is what the window knows of one page it keeps made, for the top
+// bar, which builds before the page, and for the rows pinned under it. A
+// page is made once (MyGo 1.0's router keeps it): its parts tell what they
+// measure as signals, which the top bar follows.
+type pageHere struct {
 	// path is the page's path.
 	path string
-	// scroll is where the page scrolled: its scroll container keeps it,
-	// and as the view builds, it holds where the frame shows the page.
-	scroll ui.ScrollState
-	// content is the page's content, while the page builds, which what the
-	// page measures is down from; view is how tall the page shows, as
-	// laid out last.
+	// scroll is where the page scrolled: its scroll container is bound
+	// to it (TrackScroll).
+	scroll *ui.ScrollState
+	// content is the page's content, which what the page measures is
+	// down from; view is how tall the page shows, as laid out last.
 	content ui.Element
 	view    float32
+	// layout is the shell's layout the page was made in, and at how far
+	// it scrolled there.
+	layout int
+	at     float32
 	// bar is what the top bar shows of the page's head once it scrolled
 	// away, nil for a page without one, and barAt how far the page
 	// scrolls before it does: until the head's buttons are half under
 	// the top bar. It's 0 until the head was laid out.
-	bar   *barHead
-	barAt float32
+	bar   *ui.Signal[*barHead]
+	barAt *ui.Signal[float32]
 	// pins are the rows pinned under the top bar once the page scrolled
 	// past them, by key; room is how tall the page is at least, for one
 	// of them to stay pinned while what its search finds is short.
 	pins map[string]*pin
-	room float32
-	// section is the place of the section a page of sections shows
-	// (sectionView), since the page showed it, and inset where the section
-	// sits in the content, as laid out last: the rows it pins place
-	// themselves on the content, from its sides and its top.
-	section *sectionPlace
-	inset   sectionInset
-	// built is set once the page built its scroll container in the build
-	// of the view, and was in the build before; fresh while the page
-	// builds in the first build that shows it.
-	built, was, fresh bool
+	room *ui.Signal[float32]
+	// inset is where a page of sections' section sits in the content, as laid out last
+	// (sectionView): the rows it pins place themselves on the content, from its sides.
+	inset *ui.Signal[sectionInset]
 }
 
-// startPage starts a build of the view: the page shown builds again.
-func (s *shell) startPage() {
-	sp := &s.here
-	sp.was, sp.built, sp.content = sp.built, false, ui.Element{}
+// shownPage is what the window knows of the pages it keeps made, by path:
+// the shell's here. The page shown is the one of the router's path.
+type shownPage struct {
+	pages map[string]*pageHere
+	// ver counts the pages made and gone, which the top bar follows.
+	ver *ui.Signal[int]
+	// none stands for the page shown while no page told of itself.
+	none *pageHere
 }
 
-// showPage takes the scroll container page of the page shown as it
-// builds, and returns where it keeps where it scrolled. A page new to the
-// window starts without a head or pins, until it was laid out.
-func (s *shell) showPage(page ui.Element) *ui.ScrollState {
-	sp := &s.here
-	if !sp.was || sp.path != s.pagePath {
-		// The window keeps each handle bound for good: one does for
-		// every page.
-		handle := sp.scroll.Handle
-		*sp = shownPage{path: s.pagePath, pins: map[string]*pin{}, fresh: true}
-		sp.scroll.Handle = handle
-	}
-	sp.built, sp.bar, sp.room, sp.inset = true, nil, 0, sectionInset{}
-	if h := page.LayoutBounds().H; h > 0 {
-		sp.view = h
-	}
-	return s.pageScrolled()
-}
-
-// takeContent takes col, the content of the page shown, as it builds in
-// its scroll container page. The router keeps the pages of the history
-// where they scrolled: shown again, a page goes on from where its last
-// frame laid it out, and a new one from its top.
-func (s *shell) takeContent(page, col ui.Element) {
-	sp := &s.here
-	sp.content = col
-	if !sp.fresh {
+// ready makes what the shell's here keeps, once.
+func (sp *shownPage) ready() {
+	if sp.ver != nil {
 		return
 	}
-	sp.fresh = false
-	if s.capScroll != nil {
-		return // capture mode scrolls it
-	}
-	sp.scroll.Y = 0
-	if b, in := page.LayoutBounds(), col.LayoutBounds(); b != (ui.Rect{}) && in != (ui.Rect{}) {
-		sp.scroll.Y = max(b.Y-in.Y, 0)
-	}
+	sp.pages = map[string]*pageHere{}
+	sp.ver = ui.NewSignal(0)
 }
 
-// pageScrolled is where the page shown scrolled: capture mode scrolls it
-// itself.
-func (s *shell) pageScrolled() *ui.ScrollState {
+// newPageHere is the state of a page of path.
+func newPageHere(path string, gutter float32) *pageHere {
+	return &pageHere{path: path, scroll: ui.NewScrollState(), pins: map[string]*pin{},
+		bar: ui.NewSignal[*barHead](nil), barAt: ui.NewSignal(float32(0)), room: ui.NewSignal(float32(0)),
+		inset: ui.NewSignal(sectionInset{left: gutter, right: gutter})}
+}
+
+// hereOf is the page of path, nil for none: "" is the page shown, as a
+// handler asks. The pages made and gone are followed in a binding.
+func (s *shell) hereOf(path string) *pageHere {
+	sp := &s.here
+	sp.ready()
+	if path == "" {
+		path = s.router.Path()
+	}
+	sp.ver.Get()
+	return sp.pages[path]
+}
+
+// hereNow is the page whose parts are being made, or, in a handler, the
+// page shown; a page that never told of itself has a stand-in.
+func (s *shell) hereNow() *pageHere {
+	if pg := s.hereOf(s.pagePath); pg != nil {
+		return pg
+	}
+	sp := &s.here
+	if sp.none == nil {
+		sp.none = newPageHere("", s.lk.gutter)
+	}
+	return sp.none
+}
+
+// showPage takes the scroll container page of the page being built, and
+// returns where it keeps where it scrolled: the page's, or, in capture
+// mode, the one that scrolls it (act:scroll). Bind it with TrackScroll.
+func (s *shell) showPage(page ui.Element) *ui.ScrollState {
+	sp := &s.here
+	sp.ready()
+	path := s.pagePath
+	pg := newPageHere(path, s.lk.gutter)
+	pg.layout = s.layout.Peek()
+	// Laid out again, for a phone or a computer, the page goes on from
+	// where the one before it is (#896).
+	if was := sp.pages[path]; was != nil && was.layout != pg.layout && was.at > 0 {
+		back := was.at
+		done := false
+		// There is no room to scroll until it is laid out as tall.
+		ui.Watch(pg.scroll.MaxY, func(most, _ float32) {
+			if done || most <= 0 {
+				return
+			}
+			done = most >= back
+			pg.scroll.ScrollTo(0, min(back, most))
+		})
+	}
+	sp.pages[path] = pg
+	c := ui.Current()
+	ui.Watch(pg.scroll.Y, func(y, _ float32) {
+		if s.layout.Peek() == pg.layout {
+			pg.at = max(y, 0)
+		}
+	})
+	c.Post(func() { sp.ver.Set(sp.ver.Peek() + 1) })
+	ui.OnCleanup(func() {
+		if sp.pages[path] == pg {
+			delete(sp.pages, path)
+		}
+		c.Post(func() { sp.ver.Set(sp.ver.Peek() + 1) })
+	})
+	ui.Watch(page.Size().Get, func(v, _ ui.Size) {
+		if v.Height > 0 {
+			pg.view = v.Height
+		}
+	})
+	return s.scrollOf(pg)
+}
+
+// alsoAt has the page shown at path be pg while what is being made, a
+// section of it, lasts.
+func (s *shell) alsoAt(pg *pageHere, path string) {
+	sp, c := &s.here, ui.Current()
+	if was := sp.pages[path]; was == pg || pg == sp.none {
+		return
+	}
+	sp.pages[path] = pg
+	tell := func() { sp.ver.Set(sp.ver.Peek() + 1) }
+	c.Post(tell)
+	ui.OnCleanup(func() {
+		if sp.pages[path] == pg {
+			delete(sp.pages, path)
+		}
+		c.Post(tell)
+	})
+}
+
+// scrollOf is where pg scrolled: capture mode scrolls the pages itself.
+func (s *shell) scrollOf(pg *pageHere) *ui.ScrollState {
 	if s.capScroll != nil {
 		return s.capScroll
 	}
-	return &s.here.scroll
+	return pg.scroll
 }
 
-// pageY is how far the page shown scrolled, as the frame shows it: as far
-// as the frame before laid it out for the end, which math.MaxFloat32 asks
-// for.
-func (s *shell) pageY() float32 {
-	sc := s.pageScrolled()
-	if sc.Y >= math.MaxFloat32/2 {
-		return sc.MaxY
+// takeContent takes col, the content of the page being built, as it builds
+// in its scroll container page. The router keeps the pages of the history
+// where they scrolled: shown again, a page goes on from where it was left,
+// and a new one from its top (TrackScroll).
+func (s *shell) takeContent(page, col ui.Element) {
+	if pg := s.hereOf(s.pagePath); pg != nil {
+		pg.content = col
 	}
-	return max(sc.Y, 0)
 }
 
-// downPage returns how far down the page shown e's top and bottom were, as
-// the frame before laid them out, false for an element of a page that
-// isn't shown, or not laid out yet.
+// pageRoom is the least height of the page being built, as the rows pinned
+// under the top bar ask for it (pinRow): its content takes it in its style.
+func (s *shell) pageRoom() style.Attr {
+	return style.MinHeight(s.hereNow().room.Get)
+}
+
+// pageScrolled is where the page shown scrolled: capture mode scrolls it
+// itself. Scroll it with ScrollTo.
+func (s *shell) pageScrolled() *ui.ScrollState {
+	return s.scrollOf(s.hereNow())
+}
+
+// pageY is how far the page shown scrolled, as the frame shows it.
+func (s *shell) pageY() float32 {
+	return max(s.pageScrolled().Y(), 0)
+}
+
+// downPage returns how far down the page being built, or shown, e's top
+// and bottom were, as the frame before laid them out, false for an element
+// of a page not laid out yet. Ask it in a handler or a watch.
 func (s *shell) downPage(e ui.Element) (top, bottom float32, ok bool) {
-	sp := &s.here
-	if !sp.built || s.pagePath != sp.path {
+	return downPageOf(s.hereNow(), e)
+}
+
+func downPageOf(pg *pageHere, e ui.Element) (top, bottom float32, ok bool) {
+	if !pg.content.Valid() {
 		return 0, 0, false
 	}
-	b, in := e.LayoutBounds(), sp.content.LayoutBounds()
+	b, in := e.LayoutBounds(), pg.content.LayoutBounds()
 	if b == (ui.Rect{}) || in == (ui.Rect{}) {
 		return 0, 0, false
 	}
@@ -144,28 +228,35 @@ type barHead struct {
 	menu     func(m *ui.Menu)
 }
 
-// headed tells the top bar of the head of the page shown: row, whose
+// headed tells the top bar of the head of the page being built: row, whose
 // foot holds its buttons, and what the top bar shows of it once they're
-// half under the top bar. A page that isn't shown tells nothing.
+// half under the top bar.
 func (s *shell) headed(row ui.Element, bar barHead) {
-	sp := &s.here
-	if !sp.built || s.pagePath != sp.path {
+	pg := s.hereOf(s.pagePath)
+	if pg == nil {
 		return
 	}
-	sp.bar = &bar
-	if _, bottom, ok := s.downPage(row); ok {
-		sp.barAt = max(bottom-20, 1)
-	}
+	// The view may not write signals as it is made.
+	ui.Current().Post(func() { pg.bar.Set(&bar) })
+	ui.Watch(row.Size().Get, func(ui.Size, ui.Size) {
+		if _, bottom, ok := downPageOf(pg, row); ok {
+			pg.barAt.Set(max(bottom-20, 1))
+		}
+	})
 }
 
 // shownHead is the head the top bar shows, if the page shown has one, and
-// whether the page scrolled it away.
+// whether the page scrolled it away. Follow it in a binding.
 func (s *shell) shownHead() (*barHead, bool) {
-	sp := &s.here
-	if !sp.was || sp.path != s.router.Path() || sp.bar == nil || sp.barAt <= 0 {
+	pg := s.hereOf("")
+	if pg == nil {
 		return nil, false
 	}
-	return sp.bar, s.pageY() >= sp.barAt
+	h, at := pg.bar.Get(), pg.barAt.Get()
+	if h == nil || at <= 0 {
+		return nil, false
+	}
+	return h, s.scrollOf(pg).Y() >= at
 }
 
 // barRoom is how wide the top bar's head is at least for its download
@@ -178,120 +269,139 @@ const barRoom = 300
 // ends where it's long, and the head's play, shuffle and download, which
 // fade in, and out as the head comes back, at once while the computer
 // asks for less motion. It builds nothing while it shows nothing.
-func (s *shell) topBarHead(c *ui.Context) {
+func (s *shell) topBarHead() {
 	k := &s.lk
-	row := ui.Row(c.Key("bar-head")).Grow(1).Basis(0).MinWidth(0).AlignSelf(ui.Stretch).
-		Gap(4).PaddingX(4).AlignItems(ui.Center).Clip()
-	h, away := s.shownHead()
-	if h == nil {
-		// Another page's head never fades out over this one.
-		row.Jump("fade", 0)
-		return
-	}
-	target := float32(0)
-	if away {
-		target = 1
-	}
-	fade := row.AnimateTo("fade", target, k.spring(false))
-	if fade <= 0 {
-		return
-	}
-	row.Opacity(fade)
-	wide := row.Bounds().W >= barRoom
-	download := h.download != nil && s.anyDownloadable(h.download.tracks)
-	menu := h.menu
-	if menu == nil && download && !wide {
-		// The download alone, in the menu.
-		menu = func(m *ui.Menu) {
-			if a := s.downloadOf(h.download); m.Item(a.item).Chosen() {
-				a.run()
-			}
+	s.here.ready()
+	fade := ui.AnimateTo(func() float32 {
+		if _, away := s.shownHead(); away {
+			return 1
 		}
-	}
-	row.Children(func() {
+		return 0
+	}, k.spring(false))
+	// The head shown last, which fades out while its page still shows: one
+	// that never went away isn't built, for screen readers to pass over.
+	var last *barHead
+	shows := ui.NewMemo(func() *barHead {
+		h, away := s.shownHead()
+		out := fade.Get() <= 0
 		switch {
-		case h.glyph != nil:
-			ui.Box(c).Size(32, 32).Shrink(0).Radius(k.radiusSm).Background(k.tile(1)).Center().Children(func() {
-				ui.Icon(c, h.glyph).FontSize(16).TextColor(k.tileText)
-			})
-		default:
-			s.cover(c, "bar-cover", h.art, 32, h.round)
+		case away:
+			last = h
+		case h != last || out:
+			return nil
 		}
-		name := ui.Text(c, k.words(h.title)).FontSize(k.bodySize()).Font(k.display).SingleLine().MinWidth(0).
-			MarginStart(6).MarginEnd(8)
-		k.labelWeight(name)
-		if h.play != nil && s.round(c, "bar-play", "play", locales.CompactHeadPlay(h.title), true, false, 32, 16).Shrink(0).Clicked() {
-			h.play()
+		return h
+	})
+	ui.DynamicOn(shows.Get, func(h *barHead) {
+		if h == nil {
+			// Its room stays, which keeps what follows at the bar's end.
+			ui.Box().Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Padding(0, 4))
+			return
 		}
-		if h.shuffle != nil && s.iconButton(c, "bar-shuffle", "shuffle", locales.CompactHeadShuffle(h.title), false, 18).Shrink(0).Clicked() {
-			h.shuffle()
+		row := ui.Row().Key("bar-head").Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.AlignSelf(style.Stretch), style.Gap(4), style.Padding(0, 4, 0, 4), style.Align(style.Center), style.Overflow(style.Clip), ui.LiveOpacity(fade))
+		// A head faded out takes no clicks.
+		row.PassThrough(func() bool { return fade.Get() <= 0 })
+		size := row.Size()
+		wide := func() bool { return size.Get().Width >= barRoom }
+		// The download the head holds, as the downloads are now.
+		downloadOf := func() downloadAction {
+			s.keptNow.Get()
+			return s.downloadOf(h.download)
 		}
-		if download && wide {
-			a := s.downloadOf(h.download)
-			if s.iconButton(c, "bar-download", "download", k.sentence(a.label), a.done, 18).Shrink(0).Clicked() {
-				a.run()
+		downloadable := func() bool {
+			s.keptNow.Get()
+			return h.download != nil && s.anyDownloadable(h.download.tracks)
+		}
+		menu := h.menu
+		if menu == nil {
+			menu = func(m *ui.Menu) {
+				// The download alone, in the menu, where it has no room.
+				if h.download == nil || size.Peek().Width >= barRoom || !s.anyDownloadable(h.download.tracks) {
+					return
+				}
+				a := s.downloadOf(h.download)
+				m.Item(a.item).OnClick(a.run)
 			}
 		}
-		if menu != nil {
-			s.iconButton(c, "bar-more", "more", locales.CompactHeadMore(h.title), false, 18).Shrink(0).Menu(menu)
-		}
+		row.Children(func() {
+			if h.glyph != nil {
+				ui.Box().Style(style.Width(32), style.Height(32), style.NoShrink(true), style.Radius(k.radiusSm), style.Background(k.tile(1)), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
+					ui.Icon(h.glyph).Style(style.FontSize(16), style.TextColor(k.tileText))
+				})
+			} else {
+				s.cover("bar-cover", h.art, 32, h.round)
+			}
+			name := ui.Text(k.words(h.title)).Style(style.FontSize(k.bodySize()), style.Font(k.display), style.SingleLine(true), style.MinWidth(0), style.MarginStart(6), style.MarginEnd(8))
+			k.labelWeight(name)
+			if h.play != nil {
+				s.round("bar-play", "play", locales.CompactHeadPlay(h.title), true, false, 32, 16).Style(style.NoShrink(true)).OnClick(h.play)
+			}
+			if h.shuffle != nil {
+				s.iconButton("bar-shuffle", "shuffle", locales.CompactHeadShuffle(h.title), false, 18).Style(style.NoShrink(true)).OnClick(h.shuffle)
+			}
+			if h.download != nil {
+				ui.Show(func() bool { return downloadable() && wide() }, func() {
+					s.iconButtonLive("bar-download", is("download"), func() string { return k.sentence(downloadOf().label) },
+						func() bool { return downloadOf().done }, 18).Style(style.NoShrink(true)).OnClick(func() { downloadOf().run() })
+				})
+			}
+			ui.Show(func() bool { return h.menu != nil || downloadable() && !wide() }, func() {
+				s.iconButton("bar-more", "more", locales.CompactHeadMore(h.title), false, 18).Style(style.NoShrink(true)).Menu(menu)
+			})
+		})
 	})
 }
 
 // pin is where a row that pins under the top bar sits down its page, as
-// laid out last: its top and its height, and whether it was pinned.
+// laid out last: its top and its height, and whether it is pinned.
 type pin struct {
 	top, h float32
-	pinned bool
+	pinned *ui.Signal[bool]
+	pg     *pageHere
 }
 
 // pinPad is the room above and below a row pinned under the top bar.
 const pinPad = 12
 
-// pinRow is a row of the page, keyed key, that stays under the top bar once
-// the page scrolls past it, on the ground, over what scrolls under it, as
-// the search and the sort of a playlist's tracks do. Pinned and in its
-// place, it's the same element, so that the box typed in keeps the focus,
-// and its room stays where it was. It returns the row, and its pin, or nil
-// on a page that isn't shown, where it never pins.
-func (s *shell) pinRow(c *ui.Context, key string) (ui.Element, *pin) {
+// pinRow is a row of the page being built, keyed key, that stays under the
+// top bar once the page scrolls past it, on the ground, over what scrolls
+// under it, as the search and the sort of a playlist's tracks do: sticky,
+// so that it is the same element pinned and in its place, and the box typed
+// in keeps the focus. It returns the row, and its pin.
+func (s *shell) pinRow(key string) (ui.Element, *pin) {
 	k := &s.lk
-	sp := &s.here
-	if !sp.built || s.pagePath != sp.path {
-		return ui.Row(c.Key(key)).Margin(0, 0, 16), nil
+	pg := s.hereNow()
+	p := pg.pins[key]
+	if p == nil {
+		p = &pin{pinned: ui.NewSignal(false), pg: pg}
+		pg.pins[key] = p
 	}
-	p := sp.pins[key]
-	fresh := p == nil
-	if fresh {
-		p = &pin{}
-		sp.pins[key] = p
-	}
-	// Where the frame shows the page: what the scroll container lays out
-	// with, as the view builds.
-	y := s.pageY()
-	// Scrolled to where it pins, as a search does (trackTools), it's
-	// pinned: in its place, the same.
-	if p.h == 0 || y < p.at()-0.5 {
-		row := ui.Row(c.Key(key)).Margin(0, 0, 16)
-		// Pinned when it was laid out last, as on a page shown again, it
-		// was elsewhere.
-		if top, bottom, ok := s.downPage(row); ok && !fresh && !p.pinned {
-			p.top, p.h = top, bottom-top
-		}
-		p.pinned = false
-		return row, p
-	}
-	room := ui.Box(c.Key(key+"-room")).Height(p.h).Shrink(0).Margin(0, 0, 16)
-	if top, _, ok := s.downPage(room); ok && p.pinned {
-		p.top = top
-	}
-	p.pinned = true
 	// On the content's box, whose sides are the pane's: a section's row
-	// is in the section, under the page's header (sectionView).
-	in := sp.inset
-	row := ui.Row(c.Key(key)).Absolute().Top(y-in.top).Left(-in.left).Right(-in.right).Padding(pinPad, k.gutter).
-		BorderWidth(0, 0, 1, 0).BorderColor(k.border)
-	s.groundOn(c, row)
+	// is in the section, under the page's header (sectionView). It pads
+	// as the page does, and takes the room above and below it from its
+	// margins, so that it takes the room it did in place.
+	row := ui.Row().Key(key).Style(style.Position(style.Sticky), style.Top(pinPad), style.Padding(pinPad, k.gutter), style.MarginTop(-pinPad), style.MarginBottom(16-pinPad),
+		style.MarginLeft(func() float32 { return -pg.inset.Get().left }), style.MarginRight(func() float32 { return -pg.inset.Get().right }),
+		style.BorderColor(k.border), style.When(p.pinned, style.BorderWidth(0, 0, 1, 0)))
+	s.groundOn(row)
+	sc := s.scrollOf(pg)
+	// It pins by its margin's edge, which its top's margin puts above it.
+	// Where the page scrolled to meet it, as laid out while it's in its place.
+	follow := func(y, was float32) {
+		// Laid out at the page's top, it is held there, not in its place,
+		// which is no lower.
+		if top, bottom, ok := downPageOf(pg, row); ok && (top > max(y, was, 0)+0.5 || p.h == 0 || top+pinPad < p.top) {
+			p.top, p.h = top+pinPad, bottom-top
+		}
+		if on := p.h > 0 && y >= p.at()-0.5; on != p.pinned.Peek() {
+			p.pinned.Set(on)
+		}
+	}
+	ui.Watch(sc.Y, follow)
+	ui.Watch(row.Size().Get, func(ui.Size, ui.Size) {
+		y := ui.Untrack(sc.Y)
+		follow(y, y)
+	})
 	return row, p
 }
 

@@ -45,23 +45,23 @@ func (s *shell) floatingLyricsItems(m *ui.Menu) {
 		return
 	}
 	m.Separator()
-	if m.Item(locales.FloatingLyricsTitle()).Checked(s.set.FloatingLyrics).Chosen() {
+	m.Item(locales.FloatingLyricsTitle()).Checked(s.set.FloatingLyrics).OnClick(func() {
 		s.toggleFloatingLyrics()
-	}
-	if m.Item(locales.FloatingLyricsLock()).Checked(s.set.FloatingLyricsLocked).Chosen() {
+	})
+	m.Item(locales.FloatingLyricsLock()).Checked(s.set.FloatingLyricsLocked).OnClick(func() {
 		s.toggleFloatingLock()
-	}
+	})
 }
 
 // floatingLyricsButton is the lyrics panel's button that shows or hides
 // the floating lyrics, in the accent while they show.
-func (s *shell) floatingLyricsButton(c *ui.Context) {
+func (s *shell) floatingLyricsButton() {
 	if onPhone {
 		return
 	}
 	on := s.set.FloatingLyrics
-	b := s.iconButton(c, "lyrics-floating", "floating", locales.FloatingLyricsTitle(), on, 16)
-	if b.Role(ui.RoleToggleButton).Checked(on).Clicked() {
+	b := s.iconButton("lyrics-floating", "floating", locales.FloatingLyricsTitle(), on, 16)
+	b.Role(ui.RoleToggleButton).Checked(on).OnClick(func() {
 		s.toggleFloatingLyrics()
-	}
+	})
 }

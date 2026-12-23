@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/egoist/mygo/style"
 
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/audio"
@@ -60,14 +60,14 @@ func markedShell(t *testing.T) *shell {
 }
 
 // nearInk reports whether c is within 40 of want in each channel.
-func nearInk(c color.Color, want ui.Color) bool {
+func nearInk(c color.Color, want style.Color) bool {
 	r, g, b, _ := c.RGBA()
 	d := func(x uint32, y uint8) bool { return int(x>>8)-int(y) <= 40 && int(y)-int(x>>8) <= 40 }
 	return d(r, want.R) && d(g, want.G) && d(b, want.B)
 }
 
 // inked counts the pixels of img near col, of the columns from x0 to x1.
-func inked(img image.Image, col ui.Color, x0, x1 int) int {
+func inked(img image.Image, col style.Color, x0, x1 int) int {
 	n := 0
 	b := img.Bounds()
 	for y := b.Min.Y; y < b.Max.Y; y++ {
@@ -84,7 +84,7 @@ func inked(img image.Image, col ui.Color, x0, x1 int) int {
 // bar, in its kind's colour, where it is, and the highlight.
 func TestSeekBarMarksParts(t *testing.T) {
 	s := markedShell(t)
-	tt := ui.NewTester(s.view, 1280, 820)
+	tt := newTester(t, s, s.view, 1280, 820)
 	tt.Frame()
 	tt.Advance(time.Second)
 	bar := seekPixels(t, tt)
@@ -118,13 +118,13 @@ func TestSeekBarTellsTheParts(t *testing.T) {
 	if _, ok := s.markAt(0.9, 211*time.Second, 0.01); ok {
 		t.Error("a mark where there is none")
 	}
-	tt := ui.NewTester(s.miniView, 420, 132)
+	tt := newTester(t, s, s.miniView, 420, 132)
 	tt.Frame()
 	r, ok := tt.Find("Seek")
 	if !ok {
 		t.Fatalf("no progress: %q", tt.Texts())
 	}
-	tt.Move(r.X+r.W*40/211, r.Y+r.H/2)
+	tt.MoveTo(pt(r.X+r.W*40/211, r.Y+r.H/2))
 	tt.Frame()
 	if !tt.HasText("Sponsor, 0:20 to 1:00") {
 		t.Errorf("hovering the sponsor read in the mini player doesn't tell it: %q", tt.Texts())

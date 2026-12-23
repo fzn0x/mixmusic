@@ -6,9 +6,11 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/addons"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -49,62 +51,75 @@ func settingsTabName(tab string) string {
 // settingsPage shows the settings, by section, or, searched for the
 // location's q, what every section holds of it: the page of route r, of
 // the section its tab names. The header, its pivots and the search box
-// stay as the sections change (sectionView).
-func (s *shell) settingsPage(c *ui.Context, r *ui.Route) {
-	tab, q := r.Param("tab"), r.Query("q")
-	f := &s.find
-	// The page the router shows takes the search its location holds, as a
-	// link, Back or the palette set it. The one it leaves, which shows
-	// beside it a moment, shows its own.
-	current := s.pagePath == s.router.Path() && q == s.router.Query("q")
-	if current && q != f.route {
-		f.query, f.route, f.typedAt = q, q, c.Now()
-	}
+// stay as the sections change (sectionView). What a section shows is an
+// island, made again as the settings, the search or what its rows read
+// change.
+func (s *shell) settingsPage(r *ui.Route) {
+	tab := r.Param("tab")
 	tabs := shownSettingsTabs(s.showsKeys())
-	selected := max(slices.Index(tabs, tab), 0)
-	s.pageScroll(c, func() {
-		f.begin(q, current)
-		defer f.end()
-		// While the user searches, no section is chosen; choosing one
-		// leaves the search.
-		pick := selected
-		if f.on() {
-			pick = -1
+	names := make([]string, len(tabs))
+	for i, t := range tabs {
+		names[i] = settingsTabName(t)
+	}
+	// While the user searches, no section is chosen; choosing one leaves
+	// the search.
+	searching := func() bool { return strings.TrimSpace(r.Query("q")) != "" }
+	// The section shown now, which links and the address change under the
+	// page: tab is the one it was made for.
+	last := tab
+	shown := func() string {
+		if p := s.router.Path(); p == "/settings" || strings.HasPrefix(p, "/settings/") {
+			last = strings.TrimPrefix(strings.TrimPrefix(p, "/settings"), "/")
 		}
-		before := pick
-		names := make([]string, len(tabs))
-		for i, t := range tabs {
-			names[i] = settingsTabName(t)
+		return last
+	}
+	pick := ui.NewSignal(max(slices.Index(tabs, tab), 0))
+	ui.Watch(func() int {
+		if searching() {
+			return -1
 		}
-		s.pageHeader(c, locales.SettingsTitle(), names, &pick)
-		if pick != before {
-			s.router.Replace(settingsPath(tabs[pick], ""))
+		return max(slices.Index(tabs, shown()), 0)
+	}, func(i, _ int) { pick.Set(i) })
+	ui.Watch(pick.Get, func(i, was int) {
+		if i >= 0 && i != was && (i != max(slices.Index(tabs, shown()), 0) || searching()) {
+			s.router.Replace(settingsPath(tabs[i], ""))
 		}
-		s.findBox(c, tab, q, current)
-		s.sectionView(c, r, func(tab string) {
+	})
+	s.pageScroll(func() {
+		s.pageHeader(locales.SettingsTitle(), names, pick)
+		s.findBox(r, tab)
+		s.sectionView(r, func(tab string) {
 			selected := max(slices.Index(tabs, tab), 0)
-			ui.Column(c).MaxWidth(880).Children(func() {
-				s.settingsFileProblem(c)
-				if !f.on() {
-					s.settingsOf(c, tabs[selected])
-					if current {
-						f.reveal = "" // a group the section doesn't show
+			ui.Column().Style(style.MaxWidth(880)).Children(func() {
+				s.settingsFileProblem()
+				s.island(func() {
+					q := r.Query("q")
+					s.outerPrefs.Get()
+					f := &s.find
+					f.begin(q, true)
+					defer f.end()
+					if !f.on() {
+						s.settingsOf(tabs[selected])
+						// A group the section doesn't show. The section left is
+						// made again too, as its search ends, and leaves it.
+						if !f.revealing && ui.Untrack(s.router.Path) == settingsPath(tabs[selected], "") {
+							f.reveal = ""
+						}
+						f.revealing = false
+						return
 					}
-					return
-				}
-				for _, t := range tabs {
-					f.section = t
-					s.settingsOf(c, t)
-				}
-				f.section = ""
-				if f.found == 0 {
-					s.emptyLine(c, locales.SettingsNoMatch(strings.TrimSpace(q)))
-				}
+					for _, t := range tabs {
+						f.section = t
+						s.settingsOf(t)
+					}
+					f.section = ""
+					if f.found == 0 {
+						s.emptyLine(locales.SettingsNoMatch(strings.TrimSpace(q)))
+					}
+					s.findTell(f.found)
+				})
 			})
 		})
-		if current {
-			s.findTell(c)
-		}
 	})
 }
 
@@ -113,7 +128,7 @@ func (s *shell) settingsPage(c *ui.Context, r *ui.Route) {
 // rows register.
 type settingsPart struct {
 	order int
-	build func(*shell, *ui.Context)
+	build func(*shell)
 }
 
 // settingsParts are the parts of each place of the settings page, in their
@@ -127,7 +142,7 @@ var settingsParts = map[string][]settingsPart{}
 // from its feature's own file, in an init function, so that a new setting
 // edits only that file: orders go by tens, for a new part to slot in
 // between, and two parts of a place can't share one.
-func addSettings(place string, order int, build func(*shell, *ui.Context)) {
+func addSettings(place string, order int, build func(*shell)) {
 	if section, _, _ := strings.Cut(place, " › "); !slices.Contains(settingsTabs, section) {
 		panic("settings: " + place + " is in no section")
 	}
@@ -136,7 +151,7 @@ func addSettings(place string, order int, build func(*shell, *ui.Context)) {
 
 // withPart is parts, the parts of place in their order, with build at
 // order among them.
-func withPart(parts []settingsPart, place string, order int, build func(*shell, *ui.Context)) []settingsPart {
+func withPart(parts []settingsPart, place string, order int, build func(*shell)) []settingsPart {
 	i, taken := slices.BinarySearchFunc(parts, order, func(p settingsPart, order int) int { return cmp.Compare(p.order, order) })
 	if taken {
 		panic(fmt.Sprintf("settings: two parts of %s at %d", place, order))
@@ -146,9 +161,9 @@ func withPart(parts []settingsPart, place string, order int, build func(*shell, 
 
 // settingsOf builds the parts of place, in their order: a section of the
 // settings, or the rows of a group.
-func (s *shell) settingsOf(c *ui.Context, place string) {
+func (s *shell) settingsOf(place string) {
 	for _, p := range settingsParts[place] {
-		s.asideIf(place, p.order, func() { p.build(s, c) })
+		s.asideIf(place, p.order, func() { p.build(s) })
 	}
 }
 
@@ -158,44 +173,83 @@ func (s *shell) settingsOf(c *ui.Context, place string) {
 func (s *shell) save() {
 	next := s.set.Clean()
 	if _, err := s.svc.Preferences.Change(s.base, next); err != nil {
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 		return
 	}
 	s.base = next
+	// The rows tell what was saved, as the description of a speed does.
+	s.touch()
+}
+
+// toggle is a switch of the setting field gives, labelled label, which
+// saves the settings as the user turns it, then runs changed.
+func (s *shell) toggle(field func(*settings.Settings) *bool, label string, changed ...func()) ui.Element {
+	on := ui.NewSignal(*field(&s.set))
+	return s.switchOf(on, label).OnChange(func() {
+		*field(&s.set) = on.Peek()
+		s.save()
+		for _, fn := range changed {
+			fn()
+		}
+		s.touch()
+	})
+}
+
+// prefOf is a signal of the setting field gives, for a control that edits
+// it, as a select: what the control sets, it saves, and the rows are made
+// again for it. A slider saves with saveSoon instead, which makes nothing
+// again under the user's hand.
+func prefOf[T comparable](s *shell, field func(*settings.Settings) *T) *ui.Signal[T] {
+	v := ui.NewSignal(*field(&s.set))
+	ui.Watch(v.Get, func(now, _ T) {
+		if p := field(&s.set); *p != now {
+			*p = now
+			s.save()
+			s.touch()
+		}
+	})
+	return v
 }
 
 // group titles a set of rows.
-func (s *shell) group(c *ui.Context, title string, rows func()) { s.groupWith(c, title, nil, rows) }
+func (s *shell) group(title string, rows func()) { s.groupWith(title, nil, rows) }
 
 // groupWith titles a set of rows, with links to what relates to them.
 // While the user searches the settings, it shows what the search finds of
 // them (findGroup).
-func (s *shell) groupWith(c *ui.Context, title string, links, rows func()) {
+func (s *shell) groupWith(title string, links, rows func()) {
 	k := &s.lk
 	f := &s.find
 	if f.on() {
-		s.findGroup(c, title, links, rows)
+		s.findGroup(title, links, rows)
 		return
 	}
-	g := ui.Column(c).Margin(0, 0, k.sections())
-	// The group a search's link showed in its section comes into view.
+	g := ui.Column().Style(style.Margin(0, 0, k.sections()))
+	// The group a search's link showed in its section comes into view, once
+	// it is laid out.
 	if f.reveal != "" && f.reveal == title && f.current {
-		f.reveal = ""
-		g.ScrollIntoView()
+		// Made again before it was, the one that stays does.
+		f.revealing = true
+		ui.Current().Post(func() {
+			if g.Valid() && f.reveal == title {
+				f.reveal = ""
+				g.ScrollIntoView(ui.ScrollIntoViewOptions{Align: style.Start})
+			}
+		})
 	}
 	g.Children(func() {
-		s.sectionHead(c, title, links)
+		s.sectionHead(title, links)
 		// A group set aside says why once, and fades its rows.
 		why := s.asideWhy
 		if why != "" {
-			ui.Text(c, why).FontSize(k.smallSize()).TextColor(k.muted).Padding(0, 0, 8).MaxWidth(720)
+			ui.Text(why).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(720), style.Padding(0, 0, 8))
 		}
-		group := ui.Column(c).Dividers(1, k.border)
+		group := ui.Column().Dividers(style.Rule{Width: 1, Color: k.border})
 		if k.cards {
-			group.Background(k.surface).Radius(k.radiusSm+k.cardPad()).Padding(4, 2*k.cardPad())
+			group.Style(style.Background(k.surface), style.Radius(k.radiusSm+k.cardPad()), style.Padding(4, 2*k.cardPad()))
 		}
 		if why != "" {
-			group.Opacity(asideOpacity)
+			group.Style(style.Opacity(asideOpacity))
 			s.asideWhy = ""
 			defer func() { s.asideWhy = why }()
 		}
@@ -205,27 +259,27 @@ func (s *shell) groupWith(c *ui.Context, title string, links, rows func()) {
 
 // row is a setting: its title and description, and its control. The
 // search of the settings finds it by them, and by words.
-func (s *shell) row(c *ui.Context, title, description string, control func(), words ...string) {
+func (s *shell) row(title, description string, control func(), words ...string) {
 	if !s.find.on() {
-		s.rowOf(c, title, description, control)
+		s.rowOf(title, description, control)
 		return
 	}
 	if s.findable(title, description, words...) {
-		s.show(c, func() { s.rowOf(c, title, description, control) })
+		s.show(func() { s.rowOf(title, description, control) })
 	}
 }
 
 // rowOf builds a setting's row.
-func (s *shell) rowOf(c *ui.Context, title, description string, control func()) {
+func (s *shell) rowOf(title, description string, control func()) {
 	k := &s.lk
-	s.settingRow(c, func(text ui.Element) {
+	s.settingRow(func(text ui.Element) {
 		text.Children(func() {
-			ui.Text(c, title).FontSize(k.bodySize())
+			ui.Text(title).Style(style.FontSize(k.bodySize()))
 			if description != "" {
-				ui.Text(c, description).FontSize(k.smallSize()).TextColor(k.muted)
+				ui.Text(description).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			}
 			if s.asideWhy != "" {
-				ui.Text(c, s.asideWhy).FontSize(k.smallSize()).TextColor(k.muted)
+				ui.Text(s.asideWhy).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			}
 		})
 	}, control)
@@ -240,87 +294,87 @@ func (s *shell) rowOf(c *ui.Context, title, description string, control func()) 
 // column a few words wide, and the controls take no more than it: those
 // that don't fit side by side shrink, or wrap where they wrap, rather than
 // run past the screen's edge (#1104).
-func (s *shell) settingRow(c *ui.Context, text func(ui.Element), control func()) {
-	row := ui.Row(c).Gap(24).Padding(14, 0)
+func (s *shell) settingRow(text func(ui.Element), control func()) {
+	size := ui.Current().Size()
+	narrow := func() bool { return size.Get().Width < phoneWidth }
+	row := ui.Row().Style(style.Gap(24), style.Padding(14, 0), style.When(narrow, style.GapY(10), style.Wrap(true)))
 	if s.asideWhy != "" {
-		row.Opacity(asideOpacity)
-	}
-	col := func() ui.Element { return ui.Column(c).Grow(1).MinWidth(0).Gap(4) }
-	narrow := false
-	if w, _ := c.Size(); w < phoneWidth {
-		narrow = true
-		row.GapY(10).Wrap()
-		col = func() ui.Element { return ui.Column(c).Basis(0).Grow(1).MinWidthPercent(75).Gap(4) }
+		row.Style(style.Opacity(asideOpacity))
 	}
 	row.Children(func() {
-		text(col())
-		controls := ui.Row(c).Shrink(0).Gap(8)
-		if narrow {
-			controls.MaxWidthPercent(100)
-		}
-		controls.Children(control)
+		text(ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(4), style.When(narrow, style.Basis(0), style.MinWidth(style.Percent(75)))))
+		ui.Row().Style(style.NoShrink(true), style.Gap(8), style.When(narrow, style.MaxWidth(style.Percent(100)))).Children(control)
 	})
 }
 
-// draft is the text of a setting's input, until the user is done with it.
+// draft is the text of a setting's input, until the user is done with it:
+// it outlives the island the input is made in, while the input has the
+// focus.
 type draft struct {
-	text    string
+	text    *ui.Signal[string]
 	focused bool
 }
 
 // settingInput is a text input of a setting that holds saved: the user's
 // text is a draft until they press Enter or leave the input, when commit
 // takes it, trimmed. Until they edit it, it shows the setting.
-func (s *shell) settingInput(c *ui.Context, key, saved string, commit func(string)) (ui.Element, *draft) {
+func (s *shell) settingInput(key, saved string, commit func(string)) (*ui.TextInputElement, *draft) {
 	d := s.drafts[key]
-	if d == nil {
-		d = &draft{text: saved}
+	switch {
+	case d == nil:
+		d = &draft{text: ui.NewSignal(saved)}
 		s.drafts[key] = d
+	case !d.focused && d.text.Peek() != saved:
+		// The setting changed meanwhile, as the user left the input: a
+		// signal of its own, as the view may not write one.
+		d.text = ui.NewSignal(saved)
 	}
-	in := ui.TextInput(c.Key(key), &d.text)
+	in := ui.TextInput(d.text)
 	if kind, ok := settingKeyboards[key]; ok {
 		keyboard(in, kind)
 	}
-	focused := in.Focused()
-	switch {
-	case in.Submitted() || (d.focused && !focused):
-		if v := strings.TrimSpace(d.text); v != saved {
+	done := func() {
+		if v := strings.TrimSpace(d.text.Peek()); v != saved {
 			commit(v)
 		}
-	case !focused:
-		d.text = saved
 	}
-	d.focused = focused
+	in.OnSubmit(done)
+	in.Key(key).OnFocus(func(on bool) {
+		d.focused = on
+		if !on {
+			done()
+		}
+	})
 	return in, d
 }
 
 // rowWith is a row whose description describe builds, with links say.
 // The search of the settings finds it by its title, and by words, which
 // say what describe does.
-func (s *shell) rowWith(c *ui.Context, title string, describe, control func(), words ...string) {
+func (s *shell) rowWith(title string, describe, control func(), words ...string) {
 	if !s.findable(title, "", words...) {
 		return
 	}
 	k := &s.lk
-	s.show(c, func() {
-		s.settingRow(c, func(text ui.Element) {
+	s.show(func() {
+		s.settingRow(func(text ui.Element) {
 			text.Children(func() {
-				ui.Text(c, title).FontSize(k.bodySize())
-				ui.RichText(c).FontSize(k.smallSize()).TextColor(k.muted).Children(describe)
+				ui.Text(title).Style(style.FontSize(k.bodySize()))
+				ui.RichText(func() { describe() }).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			})
 		}, control)
 	})
 }
 
 // hint is a muted paragraph among a group's rows.
-func (s *shell) hint(c *ui.Context, text string) {
-	s.found(c, "", text, func() {
-		ui.Text(c, text).FontSize(s.lk.smallSize()).TextColor(s.lk.muted).Padding(12, 0).MaxWidth(720)
+func (s *shell) hint(text string) {
+	s.found("", text, func() {
+		ui.Text(text).Style(style.FontSize(s.lk.smallSize()), style.TextColor(s.lk.muted), style.Padding(12, 0), style.MaxWidth(720))
 	})
 }
 
 // problems tells of the add-ons of a kind that didn't load.
-func (s *shell) problems(c *ui.Context, kind addons.Kind) {
+func (s *shell) problems(kind addons.Kind) {
 	what := "theme"
 	if kind == addons.KindPlugin {
 		what = "plugin"
@@ -328,8 +382,8 @@ func (s *shell) problems(c *ui.Context, kind addons.Kind) {
 	for _, p := range s.inv.Problems {
 		if p.Kind == kind {
 			text := locales.SettingsAddonProblem(what, p.Folder, p.Error)
-			s.found(c, "", text, func() {
-				ui.Text(c, text).FontSize(s.lk.smallSize()).TextColor(s.lk.danger).Padding(8, 0)
+			s.found("", text, func() {
+				ui.Text(text).Style(style.FontSize(s.lk.smallSize()), style.TextColor(s.lk.danger), style.Padding(8, 0))
 			})
 		}
 	}
@@ -338,6 +392,6 @@ func (s *shell) problems(c *ui.Context, kind addons.Kind) {
 // openFolder opens the folder of the add-ons of a kind.
 func (s *shell) openFolder(kind addons.Kind) {
 	if err := s.svc.Addons.OpenFolder(kind); err != nil {
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 	}
 }

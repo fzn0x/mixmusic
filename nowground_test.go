@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/player"
@@ -62,7 +63,7 @@ func groundShell(t *testing.T, ground settings.Ground, underBar bool) (*shell, *
 		t.Fatal(err)
 	}
 	s.refresh()
-	s.panel = ""
+	s.panel.Set("")
 	s.p.PlayTracks(testTracks, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing })
 	s.p.Toggle()
@@ -96,7 +97,7 @@ func TestNowPlayingGround(t *testing.T) {
 	if g == home {
 		t.Error("the now playing page is on the theme's ground")
 	}
-	for _, ink := range []ui.Color{k.text, k.muted} {
+	for _, ink := range []style.Color{k.text, k.muted} {
 		if r := contrast(nrgba(ink), g); r < groundRatio-0.05 {
 			t.Errorf("%v reads at %.2f on the ground %v", ink, r, g)
 		}
@@ -148,7 +149,7 @@ func TestNowPlayingGroundEveryChoice(t *testing.T) {
 	// a turn, where they would end as far across as they started: they
 	// start a quarter of the way across, not wherever the clock put them.
 	start := auroraStart
-	auroraStart = tt.Now().Add(-auroraPeriod / 4)
+	auroraStart = s.ctx.Now().Add(-auroraPeriod / 4)
 	t.Cleanup(func() { auroraStart = start })
 	s.refresh()
 	tt.Frame()

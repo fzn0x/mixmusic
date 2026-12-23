@@ -1,6 +1,7 @@
 package main
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -43,21 +44,23 @@ func (s *shell) moodLocked(m settings.Mood) string {
 	if !m.On() {
 		return ""
 	}
-	src := s.st.Source
-	if d, ok := s.svc.Player.CastingTo(); ok && s.st.Remote {
+	st := s.play.Get()
+	set := s.prefs.Get()
+	src := st.Source
+	if d, ok := s.svc.Player.CastingTo(); ok && st.Remote {
 		return locales.MoodLockedCast(d.Name)
 	}
-	cur, playing := s.st.Current()
+	cur, playing := st.Current()
 	switch {
 	case src != nil && src.Mode != player.ModeStream:
 		return locales.MoodLockedSpotify()
-	case src == nil && playing && cur.Track.Source == media.SourceSpotify && s.spotifyPlays() != settings.SpotifyPlaybackMatch:
+	case src == nil && playing && cur.Track.Source == media.SourceSpotify && s.spotifyPlaysOf(set) != settings.SpotifyPlaybackMatch:
 		return locales.MoodLockedSpotify()
 	case playing && cur.Track.IsEpisode():
 		return locales.MoodLockedEpisode()
 	case m != settings.MoodNightcore:
 		return ""
-	case s.st.Live:
+	case st.Live:
 		return locales.MoodLockedLive()
 	case s.a.InStep():
 		return locales.MoodLockedRoom()
@@ -73,7 +76,7 @@ func (s *shell) moodPart(m settings.Mood) string {
 		return ""
 	}
 	switch {
-	case s.st.Live:
+	case s.play.Get().Live:
 		return locales.MoodOnlyReverbLive()
 	case s.a.InStep():
 		return locales.MoodOnlyReverbRoom()
@@ -94,45 +97,47 @@ func (s *shell) moodWhy(m settings.Mood) string {
 // speed: a row each, the one set checked, which sets it and closes the
 // menu. A mood that can't play what plays now is dimmed, and its tip tells
 // why, as does one that plays only part of itself.
-func (s *shell) moodRows(c *ui.Context, open *bool) {
+func (s *shell) moodRows(open *ui.Signal[bool]) {
 	k := &s.lk
-	ui.Box(c).Height(1).Margin(4, 6).Background(k.border)
-	ui.Text(c, k.words(locales.MoodTitle())).FontSize(k.captionSize()).TextColor(k.muted).Padding(4, 10, 6).SingleLine()
+	ui.Box().Style(style.Height(1), style.Margin(4, 6), style.Background(k.border))
+	ui.Text(k.words(locales.MoodTitle())).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.SingleLine(true), style.Padding(4, 10, 6))
 	for _, m := range settings.Moods {
-		on := m == s.set.SoundMood.Mood || m == settings.MoodOff && !s.set.SoundMood.Mood.On()
+		on := func() bool {
+			set := s.prefs.Get().SoundMood.Mood
+			return m == set || m == settings.MoodOff && !set.On()
+		}
 		name := moodTitle(m)
-		locked := s.moodLocked(m)
-		label := name
-		if why := s.moodWhy(m); why != "" {
-			label = locales.MoodMenuLabel(name, why)
+		locked := func() bool { return s.moodLocked(m) != "" }
+		label := func() string {
+			if why := s.moodWhy(m); why != "" {
+				return locales.MoodMenuLabel(name, why)
+			}
+			return name
 		}
-		tip := ui.Box(c.Key("mood-tip-" + string(m)))
-		if label != name {
-			tip.Tooltip(label)
-		}
+		tip := ui.Box().Key("mood-tip-" + string(m))
+		tip.Tooltip(func() string {
+			if l := label(); l != name {
+				return l
+			}
+			return ""
+		})
 		tip.Children(func() {
-			b := s.buttonBase(c.Key("mood-" + string(m))).Height(32).PaddingX(10).Gap(10).Radius(k.radiusSm).
-				Justify(ui.Start).AlignItems(ui.Center).Label(label).Role(ui.RoleMenuItemRadio).Checked(on).
-				Disabled(locked != "").Cursor(ui.CursorPointer)
-			switch {
-			case locked != "":
-				b.Opacity(0.45)
-			case b.Pressed():
-				b.Background(k.press)
-			case b.Hovered():
-				b.Background(k.hover)
-			}
-			if b.Clicked() && locked == "" {
-				s.setMood(m)
-				*open = false
-			}
+			b := s.buttonBase().Key("mood-"+string(m)).Style(style.Height(32), style.Padding(0, 10, 0, 10), style.Gap(10), style.Radius(k.radiusSm), style.Justify(style.Start), style.Align(style.Center), style.Cursor(style.CursorPointer),
+				style.Pressed(style.Background(k.press)), s.hover(style.Background(k.hover)), style.When(locked, style.Opacity(0.45))).Label(label).Role(ui.RoleMenuItemRadio).Checked(on).
+				Disabled(locked)
+			b.OnClick(func() {
+				if !locked() {
+					s.setMood(m)
+					open.Set(false)
+				}
+			})
 			b.Children(func() {
-				ui.Box(c).Size(16, 16).Shrink(0).Children(func() {
-					if on {
-						ui.Icon(c, icon("check")).FontSize(16).TextColor(k.accent)
-					}
+				ui.Box().Style(style.Width(16), style.Height(16), style.NoShrink(true)).Children(func() {
+					ui.Show(on, func() {
+						ui.Icon(icon("check")).Style(style.FontSize(16), style.TextColor(k.accent))
+					})
 				})
-				ui.Text(c, name).FontSize(k.bodySize()).SingleLine()
+				ui.Text(name).Style(style.FontSize(k.bodySize()), style.SingleLine(true))
 			})
 		})
 	}
@@ -155,9 +160,9 @@ func (s *shell) moodItems(m *ui.Menu) {
 				label = locales.MoodMenuLabel(label, why)
 			}
 			on := mood == set || mood == settings.MoodOff && !set.On()
-			if m.Item(label).Radio(on).Disabled(s.moodLocked(mood) != "").Chosen() {
+			m.Item(label).Radio(on).Disabled(s.moodLocked(mood) != "").OnClick(func() {
 				s.setMood(mood)
-			}
+			})
 		}
 	})
 }
@@ -171,7 +176,7 @@ func (s *shell) moodCommands() []command {
 		cmds = append(cmds, command{"player.mood." + string(m), locales.CmdSoundMood(moodTitle(m)), "", group, func() {
 			s.setMood(m)
 			if why := s.moodLocked(m); why != "" {
-				s.notes = append(s.notes, notice(locales.MoodMenuLabel(moodTitle(m), why)))
+				s.tell(notice(locales.MoodMenuLabel(moodTitle(m), why)))
 			}
 		}})
 	}
@@ -181,32 +186,33 @@ func (s *shell) moodCommands() []command {
 // moodName names the sound mood that plays after the artists, in the
 // player bar: a click on it turns it off. A phone's names it in its line
 // (artistsLine).
-func (s *shell) moodName(c *ui.Context) {
-	m := s.st.Mood
-	if !m.On() || onPhone {
+func (s *shell) moodName() {
+	if onPhone {
 		return
 	}
 	k := &s.lk
-	name := moodTitle(m)
-	ui.Text(c, "·").FontSize(k.smallSize()).TextColor(k.muted).Shrink(0)
-	off := locales.MoodTurnOff(name)
-	b := s.buttonBase(c.Key("player-mood")).Shrink(0).Label(off).Tooltip(off).Cursor(ui.CursorPointer)
-	ink := k.muted
-	if b.Hovered() {
-		ink = k.text
-	}
-	if b.Clicked() {
-		s.setMood(settings.MoodOff)
-	}
-	b.Children(func() { ui.Text(c, name).FontSize(k.smallSize()).TextColor(ink).SingleLine() })
+	ui.Show(func() bool { return s.play.Get().Mood.On() }, func() {
+		name := func() string { return moodTitle(s.play.Get().Mood) }
+		ui.Text("·").Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.NoShrink(true))
+		off := func() string { return locales.MoodTurnOff(name()) }
+		b := s.buttonBase().Key("player-mood").Style(style.NoShrink(true), style.Cursor(style.CursorPointer),
+			style.TextColor(k.muted), s.hover(style.TextColor(k.text))).Label(off).Tooltip(off)
+		b.OnClick(func() {
+			s.setMood(settings.MoodOff)
+		})
+		b.Children(func() {
+			ui.Text(name).Style(style.FontSize(k.smallSize()), style.SingleLine(true))
+		})
+	})
 }
 
 // heardSpeed is the speed the player bar shows the current track at: the
 // one set, under a sound mood, whose shift it doesn't count.
 func (s *shell) heardSpeed() float64 {
-	if s.st.Mood.On() {
-		speed, _ := s.playingSpeed()
-		return *speed
+	st := s.play.Get()
+	if st.Mood.On() {
+		speed, _ := s.speedOf()
+		return speed
 	}
-	return s.st.Speed
+	return st.Speed
 }

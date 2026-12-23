@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -41,8 +42,12 @@ type trackToolsOptions struct {
 // trackTool is how the user sorted a list of tracks, and what they search
 // in it.
 type trackTool struct {
-	sort  string
+	sort string
+	// query is what the box holds, as text last made the view; ver counts the
+	// changes of the sort that the lists follow.
 	query string
+	text  *ui.Signal[string]
+	ver   *ui.Signal[int]
 	// reverse turns the sort the other way, and added is what the sort by
 	// Date added ranks by (trackToolsOptions).
 	reverse bool
@@ -93,50 +98,61 @@ type trackView struct {
 // (pinRow). There, what the user searches or sorts shows from the list's
 // start, under them, and the page keeps the room for them to stay there,
 // however few tracks match.
-func (s *shell) trackTools(c *ui.Context, key, noun string, tracks []media.Track) trackView {
-	return s.trackToolsWith(c, key, noun, tracks, trackToolsOptions{})
+func (s *shell) trackTools(key, noun string, tracks []media.Track) trackView {
+	return s.trackToolsWith(key, noun, tracks, trackToolsOptions{})
 }
 
 // trackToolsWith is trackTools, whose sorts offer what opts does too.
-func (s *shell) trackToolsWith(c *ui.Context, key, noun string, tracks []media.Track, opts trackToolsOptions) trackView {
+func (s *shell) trackToolsWith(key, noun string, tracks []media.Track, opts trackToolsOptions) trackView {
 	k := &s.lk
 	tool := s.tools[key]
 	if tool == nil {
-		tool = &trackTool{sort: "order"}
+		tool = &trackTool{sort: "order", text: ui.NewSignal(""), ver: ui.NewSignal(0)}
 		s.tools[key] = tool
 	}
 	if len(tracks) < 2 {
 		return viewTracks(tracks, "order", "", nil)
 	}
 	tool.added = opts.added
+	// The lists follow what the user typed and chose.
+	tool.ver.Get()
+	query := tool.text.Get()
+	changed := !tool.viewMade() || tool.viewSort != tool.sort || tool.viewQuery != query || tool.viewReverse != tool.reverse
+	tool.query = query
 	view := tool.viewOf(tracks, s.svc.Collection)
-	row, pin := s.pinRow(c, key+"-tools")
-	query, sort, reverse := tool.query, tool.sort, tool.reverse
-	row.Gap(12).Children(func() {
-		s.filterBox(c, key+"-search", locales.TrackToolsSearchPlaceholder(noun), locales.TrackToolsSearchLabel(noun), &tool.query, false, func() { tool.query = "" })
-		s.trackSortSelect(c, key, noun, tool, opts)
-		if strings.TrimSpace(tool.query) != "" {
-			ui.Text(c, locales.TrackToolsShown(len(view.tracks), len(tracks))).FontSize(k.smallSize()).TextColor(k.muted).
-				FontFeatures("tnum")
+	row, pin := s.pinRow(key + "-tools")
+	row.Style(style.Gap(12)).Children(func() {
+		s.filterBox(key+"-search", locales.TrackToolsSearchPlaceholder(noun), locales.TrackToolsSearchLabel(noun), tool.text, false, func() { tool.text.Set("") })
+		s.trackSortSelect(key, noun, tool, opts)
+		if strings.TrimSpace(query) != "" {
+			ui.Text(locales.TrackToolsShown(len(view.tracks), len(tracks))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
 		}
 	})
-	if pin != nil && pin.pinned {
-		if tool.query != query || tool.sort != sort || tool.reverse != reverse {
-			// The page builds again from there (pageScroll).
-			s.pageScrolled().Y = pin.at()
-		}
-		if strings.TrimSpace(tool.query) != "" {
-			s.here.room = max(s.here.room, pin.at()+s.here.view)
-		}
+	pg := pin.pg
+	if pin.pinned.Peek() {
+		// The page scrolls from there, and keeps the room for the row to
+		// stay pinned while few tracks match (pageRoom): the view may not
+		// write signals as it is made.
+		ui.Current().Post(func() {
+			if changed {
+				s.scrollOf(pg).ScrollTo(0, pin.at())
+			}
+			if strings.TrimSpace(query) != "" {
+				pg.room.Set(max(pg.room.Peek(), pin.at()+pg.view))
+			}
+		})
 	}
 	return view
 }
+
+// viewMade reports whether a view was made before.
+func (t *trackTool) viewMade() bool { return t.of != nil }
 
 // trackSortSelect is the menu of the sorts of the list of key, which noun
 // names, as tool has them, and those opts offers: Date added, after the
 // others, and Reverse order, which turns the sort chosen the other way,
 // and shows it so.
-func (s *shell) trackSortSelect(c *ui.Context, key, noun string, tool *trackTool, opts trackToolsOptions) {
+func (s *shell) trackSortSelect(key, noun string, tool *trackTool, opts trackToolsOptions) {
 	sorts := trackSorts
 	labels := []string{locales.TrackToolsOrder(noun), locales.TrackToolsSortTitle(), locales.TrackToolsSortArtist(), locales.TrackToolsSortLength(), locales.TrackToolsSortPlays()}
 	if opts.episodes {
@@ -155,16 +171,19 @@ func (s *shell) trackSortSelect(c *ui.Context, key, noun string, tool *trackTool
 	if opts.reverse {
 		options = append(slices.Clone(labels), locales.TrackToolsReverse())
 	}
-	chosen := labels[at]
-	if !s.selectOf(c.Key(key+"-sort"), &chosen, options).Width(180).Label(locales.TrackToolsSortBy()).Changed() {
-		return
-	}
-	switch i := slices.Index(options, chosen); {
-	case opts.reverse && i == len(options)-1:
-		tool.reverse = !tool.reverse
-	case i >= 0 && i < len(sorts) && sorts[i] != tool.sort:
-		tool.sort, tool.reverse = sorts[i], false
-	}
+	chosen := ui.NewSignal(labels[at])
+	s.selectOf(chosen, options).Key(key + "-sort").Style(style.Width(180)).Label(locales.TrackToolsSortBy()).OnChange(func() {
+		switch i := slices.Index(options, chosen.Peek()); {
+		case opts.reverse && i == len(options)-1:
+			tool.reverse = !tool.reverse
+		case i >= 0 && i < len(sorts) && sorts[i] != tool.sort:
+			tool.sort, tool.reverse = sorts[i], false
+		default:
+			return
+		}
+		// The lists show it as they are made again.
+		tool.ver.Set(tool.ver.Peek() + 1)
+	})
 }
 
 // filterBox is the 36px box, outlined or, with tonal controls, filled,
@@ -172,39 +191,49 @@ func (s *shell) trackSortSelect(c *ui.Context, key, noun string, tool *trackTool
 // own key: the user's text is query, which Escape clears with clear, and
 // goes on once it's clear. focus gives the box the keyboard focus. It
 // returns the box's input.
-func (s *shell) filterBox(c *ui.Context, key, placeholder, label string, query *string, focus bool, clear func()) ui.Element {
+func (s *shell) filterBox(key, placeholder, label string, query *ui.Signal[string], focus bool, clear func()) *ui.TextInputElement {
 	k := &s.lk
-	box := ui.Row(c).Height(36).Width(320).Shrink(1).MinWidth(160).Gap(8).PaddingX(12).Radius(k.round(36)).Cursor(ui.CursorText)
-	var in ui.Element
+	box := ui.Row().Style(style.Height(36), style.Width(320), style.Shrink(1), style.MinWidth(160), style.Gap(8), style.Padding(0, 12, 0, 12), style.Radius(k.round(36)), style.Cursor(style.CursorText))
+	var in *ui.TextInputElement
 	box.Children(func() {
-		ui.Icon(c, icon("search")).FontSize(16).TextColor(k.muted)
-		in = keyboard(ui.TextInputBase(c.Key(key), query), fieldFind).Placeholder(k.sentence(placeholder)).Grow(1).MinWidth(0).
-			Label(label).FontSize(k.bodySize())
-		if *query != "" {
-			in.OnShortcut(0, ui.KeyEscape, clear)
-		}
+		ui.Icon(icon("search")).Style(style.FontSize(16), style.TextColor(k.muted))
+		in = keyboard(ui.TextInputBase(query), fieldFind).Placeholder(k.sentence(placeholder))
+		in.Key(key).Style(style.Grow(1), style.MinWidth(0), style.FontSize(k.bodySize())).Label(label).
+			OnKey(func(ev ui.KeyEvent) bool {
+				// Escape clears what was typed, and goes on once it's clear.
+				if ev.Key != ui.KeyEscape || ev.Mods != 0 || query.Peek() == "" {
+					return false
+				}
+				clear()
+				return true
+			})
+		s.sameField(key, in.Element)
 		if focus {
-			in.Focus()
+			in.AutoFocus()
 		}
 	})
-	switch {
-	case in.Focused():
-		box.Border(2, k.accent)
-	case k.tonal:
-		box.Background(k.surface2)
-	default:
-		box.Border(2, k.outline)
-	}
-	if in.Focused() && k.tonal {
-		box.Background(k.surface2)
+	if k.tonal {
+		box.Style(style.Background(k.surface2), style.BorderWidth(2), style.BorderColor(func() style.Color {
+			if in.Focused() {
+				return k.accent
+			}
+			return style.Transparent
+		}))
+	} else {
+		box.Style(style.BorderWidth(2), style.BorderColor(func() style.Color {
+			if in.Focused() {
+				return k.accent
+			}
+			return k.outline
+		}))
 	}
 	return in
 }
 
 // searching is what the user searches in the list of key, if anything.
 func (s *shell) searching(key string) string {
-	if tool := s.tools[key]; tool != nil {
-		return strings.TrimSpace(tool.query)
+	if tool := s.tools[key]; tool != nil && tool.text != nil {
+		return strings.TrimSpace(tool.text.Get())
 	}
 	return ""
 }

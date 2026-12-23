@@ -31,7 +31,7 @@ func librarySearchOf(t *testing.T, q string, tracks ...media.Track) (*shell, *ui
 			t.Fatal(err)
 		}
 	}
-	s.searchScope = libraryScope
+	s.searchScopeOf().Set(libraryScope)
 	tt := tester(t, s)
 	show(s, tt, searchPath(q))
 	return s, tt
@@ -54,7 +54,7 @@ func TestLibrarySearchFindsWhatIsKeptWithoutAService(t *testing.T) {
 	}
 	// Nothing matches: a line says so.
 	s.navigate(searchPath("zzz"))
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Advance(time.Second)
 	if !tt.HasText(locales.SearchLibraryNone()) {
@@ -72,7 +72,7 @@ func TestLibrarySearchTellsMixesAndDownloads(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	tt.Frame()
+	redraw(s)
 	tt.Advance(time.Second)
 	if want := locales.SearchWhereMixes(2); !tt.HasText(want) {
 		t.Errorf("no %q: %q", want, tt.Texts())
@@ -81,7 +81,7 @@ func TestLibrarySearchTellsMixesAndDownloads(t *testing.T) {
 	if err := s.svc.Collection.SetLiked(context.Background(), tr, false); err != nil {
 		t.Fatal(err)
 	}
-	tt.Frame()
+	redraw(s)
 	tt.Advance(time.Second)
 	if tt.HasText(locales.LibraryLiked()) {
 		t.Errorf("still liked: %q", tt.Texts())
@@ -105,8 +105,8 @@ func TestLibrarySearchHoldsPlaylistsByNameUntilRead(t *testing.T) {
 	s := newTestShell(t)
 	s.loads["spotify:playlists"] = &loaded[[]media.Playlist]{done: true, value: []media.Playlist{
 		{ID: "PL1", Source: media.SourceYouTube, Title: "Gym"}, {ID: "PL2", Source: media.SourceYouTube, Title: "Chill"}}}
-	s.searchScope = libraryScope
-	s.searchPivot = slices.Index(searchPivots, "playlists")
+	s.searchScopeOf().Set(libraryScope)
+	s.searchPivotOf().Set(slices.Index(searchPivots, "playlists"))
 	tt := tester(t, s)
 	show(s, tt, searchPath("gym"))
 	if !tt.HasText("Gym") || tt.HasText("Chill") {
@@ -120,13 +120,13 @@ func TestLibrarySearchHoldsPlaylistsByNameUntilRead(t *testing.T) {
 	}
 	for range 50 {
 		time.Sleep(10 * time.Millisecond)
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if tt.HasText(locales.SearchLibraryReadNow()) == false && s.library.readNow == false {
 			break
 		}
 	}
-	s.searchPivot = slices.Index(searchPivots, "songs")
+	s.searchPivotOf().Set(slices.Index(searchPivots, "songs"))
 	show(s, tt, searchPath("tiger"))
 	if !tt.HasText("Eye of the Tiger") || !tt.HasText("Gym") {
 		t.Errorf("a read playlist's track isn't found, with its name: %q", tt.Texts())
@@ -171,7 +171,7 @@ func TestLibrarySearchOnAPhone(t *testing.T) {
 	if err := s.svc.Collection.SetLiked(context.Background(), libraryTrack("yt-1", "Hotline Bling", "Drake"), true); err != nil {
 		t.Fatal(err)
 	}
-	s.searchScope = libraryScope
+	s.searchScopeOf().Set(libraryScope)
 	tt := testerOf(t, s, 392, 1200)
 	show(s, tt, searchPath("hotline"))
 	if !tt.HasText("Hotline Bling") || !tt.HasText(strings.ToLower(locales.SearchScopeLibrary())) {

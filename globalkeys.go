@@ -7,6 +7,7 @@ import (
 	"runtime"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -82,25 +83,24 @@ func globalCommandTitle(gc app.GlobalCommand) string {
 // globalShortcutSettings list the commands that global shortcuts run, and
 // their keys, which the user records as the window's shortcuts. A phone
 // gives an app none (#885), so it lists none.
-func (s *shell) globalShortcutSettings(c *ui.Context) {
+func (s *shell) globalShortcutSettings() {
 	if onPhone {
 		return
 	}
-	s.group(c, locales.GlobalKeysGroup(), func() {
-		s.hint(c, globalHint(runtime.GOOS))
+	s.group(locales.GlobalKeysGroup(), func() {
+		s.hint(globalHint(runtime.GOOS))
 		for _, gc := range app.GlobalCommands {
-			s.globalShortcutRow(c, gc)
+			s.globalShortcutRow(gc)
 		}
 	})
 }
 
 // globalShortcutRow is a command's global shortcut: its keys, and why
 // they didn't register, with try again.
-func (s *shell) globalShortcutRow(c *ui.Context, gc app.GlobalCommand) {
+func (s *shell) globalShortcutRow(gc app.GlobalCommand) {
 	keys := s.set.GlobalShortcuts[gc.ID]
-	recording := s.recording == globalRecording+gc.ID
 	problem := ""
-	if keys != "" && !recording {
+	if keys != "" {
 		problem = s.svc.Preferences.GlobalShortcutProblem(gc.ID)
 	}
 	// The search of the settings finds the row by its command, its keys
@@ -112,25 +112,36 @@ func (s *shell) globalShortcutRow(c *ui.Context, gc app.GlobalCommand) {
 	if !s.findable(globalCommandTitle(gc), problem, words...) {
 		return
 	}
-	s.show(c, func() { s.globalShortcutRowOf(c, gc, keys, problem, recording) })
+	// The row follows the recording, which no other row shows.
+	s.show(func() {
+		ui.DynamicOn(func() bool { return s.recording.Get() == globalRecording+gc.ID }, func(recording bool) {
+			told := problem
+			if recording {
+				told = ""
+			}
+			s.globalShortcutRowOf(gc, keys, told, recording)
+		})
+	})
 }
 
 // globalShortcutRowOf builds the row of a command's global shortcut.
-func (s *shell) globalShortcutRowOf(c *ui.Context, gc app.GlobalCommand, keys, problem string, recording bool) {
+func (s *shell) globalShortcutRowOf(gc app.GlobalCommand, keys, problem string, recording bool) {
+	c := ui.Current()
 	k := &s.lk
-	s.settingRow(c, func(text ui.Element) {
+	s.settingRow(func(text ui.Element) {
 		text.Children(func() {
-			ui.Text(c, globalCommandTitle(gc)).FontSize(k.bodySize())
+			ui.Text(globalCommandTitle(gc)).Style(style.FontSize(k.bodySize()))
 			switch {
 			case recording:
 				// Keys in use elsewhere never reach the window.
-				ui.Text(c, locales.GlobalKeysInUse()).FontSize(k.smallSize()).TextColor(k.muted)
+				ui.Text(locales.GlobalKeysInUse()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			case problem != "":
-				ui.Row(c).Wrap().Gap(12).AlignItems(ui.Center).Children(func() {
-					ui.Text(c, problem).FontSize(k.smallSize()).TextColor(k.danger).MinWidth(0)
-					if s.link(c, "global-retry-"+gc.ID, locales.EpisodeTryAgain()) {
+				ui.Row().Style(style.Wrap(true), style.Gap(12), style.Align(style.Center)).Children(func() {
+					ui.Text(problem).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.MinWidth(0))
+					s.link("global-retry-"+gc.ID, locales.EpisodeTryAgain(), func() {
 						s.svc.Preferences.RetryGlobalShortcuts()
-					}
+						s.touch()
+					})
 				})
 			}
 		})
@@ -142,41 +153,38 @@ func (s *shell) globalShortcutRowOf(c *ui.Context, gc app.GlobalCommand, keys, p
 		case label == "":
 			label, action, edit = locales.ShortcutsNone(), locales.ShortcutsSet(), "set"
 		}
-		ui.Text(c, label).FontSize(k.smallSize()).TextColor(ink).MinWidth(120).TextAlign(ui.End).AlignSelf(ui.Center)
-		b := s.button(c, "global-edit-"+gc.ID, action, false).Label(locales.GlobalKeysEditLabel(edit, globalCommandTitle(gc)))
+		ui.Text(label).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.MinWidth(120), style.TextAlign(style.End), style.AlignSelf(style.Center))
+		b := s.button("global-edit-"+gc.ID, action, false).Label(locales.GlobalKeysEditLabel(edit, globalCommandTitle(gc)))
 		if recording {
 			// The keys pressed name the shortcut, until the button
 			// loses the focus, as the window does.
-			b.HandleInput(func(ev ui.InputEvent) bool { return s.recordGlobalKey(gc, ev) })
-			if !b.Focused() && s.recordingFocused {
-				s.recording = ""
-			}
-			s.recordingFocused = b.Focused()
+			s.recordingKeys(b, globalRecording+gc.ID, func(ev ui.KeyEvent) bool { return s.recordGlobalKey(gc, ev) })
 		}
-		if b.Clicked() {
-			s.recording, s.recordingFocused = "", false
+		b.OnClick(func() {
+			s.recording.Set("")
 			if !recording {
-				s.recording = globalRecording + gc.ID
+				s.recording.Set(globalRecording + gc.ID)
 				c.Announce(locales.GlobalKeysAnnounce(globalCommandTitle(gc)))
 			}
-		}
-		if keys != "" && !recording &&
-			s.button(c, "global-remove-"+gc.ID, locales.ComputerSettingsRemove(), false).Label(locales.GlobalKeysRemoveLabel(globalCommandTitle(gc))).Clicked() {
-			s.setGlobalShortcut(gc, "")
+		})
+		if keys != "" && !recording {
+			s.button("global-remove-"+gc.ID, locales.ComputerSettingsRemove(), false).Label(locales.GlobalKeysRemoveLabel(globalCommandTitle(gc))).OnClick(func() {
+				s.setGlobalShortcut(gc, "")
+			})
 		}
 	})
 }
 
 // recordGlobalKey takes a key pressed as the user records the keys of a
 // command's global shortcut; Tab goes on, as the focus leaves.
-func (s *shell) recordGlobalKey(gc app.GlobalCommand, ev ui.InputEvent) bool {
-	if ev.Kind != ui.InputKeyDown || ev.Key == ui.KeyTab {
+func (s *shell) recordGlobalKey(gc app.GlobalCommand, ev ui.KeyEvent) bool {
+	if ev.Key == ui.KeyTab {
 		return false
 	}
 	switch {
 	case ev.Repeat:
 	case ev.Key == ui.KeyEscape:
-		s.recording = ""
+		s.recording.Set("")
 	case ev.Key == ui.KeyBackspace || ev.Key == ui.KeyDelete:
 		s.setGlobalShortcut(gc, "")
 	default:
@@ -192,7 +200,7 @@ func (s *shell) recordGlobalKey(gc app.GlobalCommand, ev ui.InputEvent) bool {
 // unless they can't be one: a toast tells why, and the recording goes on.
 func (s *shell) takeGlobalKeys(gc app.GlobalCommand, keys string) {
 	if problem := app.GlobalKeysProblem(keys, runtime.GOOS); problem != "" {
-		s.notes = append(s.notes, player.Notice{Message: problem, Error: true})
+		s.tell(player.Notice{Message: problem, Error: true})
 		return
 	}
 	s.setGlobalShortcut(gc, keys)
@@ -202,7 +210,7 @@ func (s *shell) takeGlobalKeys(gc app.GlobalCommand, keys string) {
 // none. Another command that had them gives them up, a command of the
 // window too: the global shortcut takes them in MixMusic's window as well.
 func (s *shell) setGlobalShortcut(gc app.GlobalCommand, keys string) {
-	s.recording = ""
+	s.recording.Set("")
 	if s.set.GlobalShortcuts == nil {
 		s.set.GlobalShortcuts = map[string]string{}
 	}
@@ -218,14 +226,14 @@ func (s *shell) setGlobalShortcut(gc app.GlobalCommand, keys string) {
 	for _, other := range s.commands() {
 		if other.id != gc.ID && sameShortcut(s.shortcutOf(other), keys) {
 			s.set.Shortcuts[other.id] = ""
-			s.notes = append(s.notes, notice(locales.ShortcutsDisplaced(other.title)))
+			s.tell(notice(locales.ShortcutsDisplaced(other.title)))
 		}
 	}
 	s.set.GlobalShortcuts[gc.ID] = keys
 	s.save()
 	// The system may refuse them: the row says so too.
 	if problem := s.svc.Preferences.GlobalShortcutProblem(gc.ID); problem != "" {
-		s.notes = append(s.notes, player.Notice{Message: problem, Error: true})
+		s.tell(player.Notice{Message: problem, Error: true})
 	}
 }
 
@@ -235,7 +243,7 @@ func (s *shell) giveUpGlobal(id, keys string) {
 	for _, gc := range app.GlobalCommands {
 		if gc.ID != id && sameShortcut(s.set.GlobalShortcuts[gc.ID], keys) {
 			delete(s.set.GlobalShortcuts, gc.ID)
-			s.notes = append(s.notes, notice(locales.GlobalKeysNoGlobal(globalCommandTitle(gc))))
+			s.tell(notice(locales.GlobalKeysNoGlobal(globalCommandTitle(gc))))
 		}
 	}
 }
@@ -250,16 +258,17 @@ func (s *shell) globalPress(id, keys string) bool {
 	if s.win != nil && !s.win.IsFocused() {
 		return false
 	}
-	if s.recording == "" {
+	recording := s.recording.Peek()
+	if recording == "" {
 		return s.globalHere(id)
 	}
 	if !s.showsShortcuts() {
-		// The page went without a frame that ended the recording.
-		s.recording = ""
+		// The page went without ending the recording.
+		s.recording.Set("")
 		return false
 	}
 	took := false
-	if id, ok := strings.CutPrefix(s.recording, globalRecording); ok {
+	if id, ok := strings.CutPrefix(recording, globalRecording); ok {
 		for _, gc := range app.GlobalCommands {
 			if gc.ID == id {
 				s.takeGlobalKeys(gc, keys)
@@ -268,7 +277,7 @@ func (s *shell) globalPress(id, keys string) bool {
 		}
 	} else {
 		for _, cmd := range s.commands() {
-			if cmd.id == s.recording {
+			if cmd.id == recording {
 				s.setShortcut(cmd, keys)
 				took = true
 				break
@@ -277,10 +286,7 @@ func (s *shell) globalPress(id, keys string) bool {
 	}
 	if !took {
 		// A plugin's command that went meanwhile.
-		s.recording = ""
-	}
-	if s.win != nil {
-		s.win.Invalidate()
+		s.recording.Set("")
 	}
 	return took
 }

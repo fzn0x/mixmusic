@@ -20,10 +20,13 @@ import (
 // is a shape of w by h at 100%, at 100, 100, with the picture's web view
 // a nil one, which places nowhere, and its page fake. on is the mini
 // player's own setting of its video; the picture of music videos is on.
+// What the windows ask of the services is held, as the app's own ask for
+// the picture fails at once without yt-dlp, and for good.
 func miniVideoShell(t *testing.T, shape string, on bool, w, h int) (*shell, *ui.Tester, *fakeMini, *fakePage, media.Track) {
 	t.Helper()
 	track := musicVideo()
 	forgetMiniPlaces(t)
+	holdLoads(t)
 	s := newTestShell(t)
 	set := s.svc.Preferences.Get()
 	set.MusicVideos, set.MiniVideo, set.MiniShape = true, on, shape
@@ -31,7 +34,7 @@ func miniVideoShell(t *testing.T, shape string, on bool, w, h int) (*shell, *ui.
 		t.Fatal(err)
 	}
 	s.refresh()
-	s.panel = ""
+	s.panel.Set("")
 	page := newFakePage()
 	s.video.view = (*mygo.WebView)(nil)
 	s.video.families = []string{"vp9", "avc1"}
@@ -68,9 +71,9 @@ func showPicture(s *shell, tt *ui.Tester, track media.Track) {
 	ask := s.videoAskOf(track, false)
 	pw, ph := s.videoPixels(track, ask)
 	s.loads[videoKey(track.ID, ask.lines, pw, ph)] = &loaded[app.VideoSource]{done: true, value: *src}
-	s.drain()
+	drain(s)
 	tt.Frame()
-	s.drain()
+	drain(s)
 	tt.Frame()
 }
 
@@ -89,7 +92,7 @@ func TestMiniCardVideo(t *testing.T) {
 	if !strings.Contains(sync, "active: true") || !strings.Contains(sync, "playing: true") {
 		t.Errorf("the page isn't told to play: %s", sync)
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	pic, ok := pictureOf(tt, track)
 	if !ok {
@@ -185,7 +188,7 @@ func TestMiniVideoSetOnlyWithMusicVideos(t *testing.T) {
 	s, tt, _, _, track := miniVideoShell(t, settings.MiniCard, true, 280, 436)
 	s.setPref(func(st *settings.Settings) { st.MusicVideos = false })
 	s.update(func() {})
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if _, ok := pictureOf(tt, track); ok {
 		t.Error("the card shows the picture while music videos show none")
@@ -219,12 +222,12 @@ func TestMiniVideoWindow(t *testing.T) {
 	if !ok || pic.W < 511.5 || pic.H < 287.5 || pic.H > 288.5 {
 		t.Errorf("the picture %+v (%v) doesn't fill the window at its own shape", pic, ok)
 	}
-	tt.Move(-10, -10)
+	tt.MoveTo(pt(-10, -10))
 	tt.Frame()
 	if s.mini.controls {
 		t.Error("the controls show with the pointer elsewhere")
 	}
-	tt.Move(256, 144)
+	tt.MoveTo(pt(256, 144))
 	tt.Frame()
 	if !s.mini.controls {
 		t.Error("the controls stay out of sight with the pointer over the window")
@@ -255,7 +258,7 @@ func TestMiniVideoControlsFocus(t *testing.T) {
 	s, tt, f, _, _ := miniVideoShell(t, settings.MiniBar, true, 420, 132)
 	click(t, s, tt, "Video")
 	f.settle(t, s)
-	tt.Move(-10, -10)
+	tt.MoveTo(pt(-10, -10))
 	tt.Frame()
 	if s.mini.controls {
 		t.Fatal("the controls show with the pointer away and no focus")
@@ -315,7 +318,7 @@ func TestMiniVideoKeepsPlaces(t *testing.T) {
 	// The user drags the video window elsewhere and resizes it.
 	f.rect = mygo.Rectangle{X: 700, Y: 300, Width: 640, Height: 360}
 	f.settle(t, s)
-	tt.Move(300, 200)
+	tt.MoveTo(pt(300, 200))
 	tt.Frame()
 	click(t, s, tt, "Video")
 	f.settle(t, s)
@@ -379,7 +382,7 @@ func TestMiniVideoStripMenu(t *testing.T) {
 	if err := tt.ChooseMenuItem("Video"); err != nil {
 		t.Fatal(err)
 	}
-	s.drain()
+	drain(s)
 	f.settle(t, s)
 	if !s.mini.video || f.rect.Width != 512 || f.rect.Height != 288 {
 		t.Fatalf("the menu's Video leaves the window at %+v, as the video window: %v", f.rect, s.mini.video)
@@ -390,7 +393,7 @@ func TestMiniVideoStripMenu(t *testing.T) {
 	if err := tt.ChooseMenuItem("Shape", "Card"); err != nil {
 		t.Fatal(err)
 	}
-	s.drain()
+	drain(s)
 	f.settle(t, s)
 	if s.mini.video || s.set.MiniVideoWindow || s.set.MiniShape != settings.MiniCard {
 		t.Errorf("picking the card leaves the video window: %v, %v, shape %q", s.mini.video, s.set.MiniVideoWindow, s.set.MiniShape)
@@ -410,7 +413,7 @@ func TestMiniVideoFollowsSettings(t *testing.T) {
 	}
 	s.setPref(func(st *settings.Settings) { st.MiniVideo = false })
 	s.update(func() {})
-	s.drain()
+	drain(s)
 	f.settle(t, s)
 	if s.mini.video || f.rect.Width != 420 || f.rect.Height != 132 {
 		t.Errorf("with the mini player's video off, the window is %+v, the video window: %v", f.rect, s.mini.video)
@@ -420,7 +423,7 @@ func TestMiniVideoFollowsSettings(t *testing.T) {
 	}
 	s.setPref(func(st *settings.Settings) { st.MiniVideo = true })
 	s.update(func() {})
-	s.drain()
+	drain(s)
 	f.settle(t, s)
 	if !s.mini.video || f.rect.Width != 512 {
 		t.Errorf("with the mini player's video on again, the window is %+v, the video window: %v", f.rect, s.mini.video)
@@ -448,7 +451,7 @@ func TestMiniVideoReducedMotion(t *testing.T) {
 	s.p.PlayTracks([]media.Track{track}, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing && st.Source != nil })
 	s.mini.win = &fakeMini{rect: mygo.Rectangle{X: 100, Y: 100, Width: 280, Height: 436}, work: workArea, size: [2]int{280, 436}}
-	tt := ui.NewTester(s.miniView, 280, 436)
+	tt := newTester(t, s, s.miniView, 280, 436)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	s.mini.win.(*fakeMini).tt = tt
 	tt.Frame()
@@ -541,7 +544,7 @@ func TestMiniVideoRow(t *testing.T) {
 		tt.Key(0, ui.KeyTab)
 	}
 	tt.Key(0, ui.KeySpace)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !s.svc.Preferences.Get().MiniVideo {
 		t.Error("the switch doesn't keep the mini player's video")

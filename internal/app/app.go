@@ -531,6 +531,7 @@ func New(opts Options) (*App, error) {
 	if a.positions, err = library.OpenPositions(filepath.Join(opts.DataDir, "positions.json")); err != nil {
 		return nil, fmt.Errorf("opening where episodes were left: %w", err)
 	}
+	a.positions.OnChange(a.library.Tell)
 	keepExclusiveRecords(opts.DataDir)
 	a.followGivenBack()
 	a.openTaste()

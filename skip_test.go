@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -35,7 +36,7 @@ func TestSkipButtons(t *testing.T) {
 	tt := testerOf(t, s, 1280, 800)
 	show(s, tt, "/")
 	for _, want := range []string{"Back 15 seconds", "Forward 30 seconds", "Previous", "Next"} {
-		if _, ok := tt.Access(want); !ok {
+		if _, ok := tt.AccessNamed(want); !ok {
 			t.Errorf("the player bar has no %q", want)
 		}
 	}
@@ -57,8 +58,8 @@ func TestSkipButtons(t *testing.T) {
 
 	s.setPref(func(st *settings.Settings) { st.PodcastSkip.Back, st.PodcastSkip.Forward = 5, 60 })
 	s.save()
-	tt.Frame()
-	if _, ok := tt.Access("Back 5 seconds"); !ok {
+	redraw(s)
+	if _, ok := tt.AccessNamed("Back 5 seconds"); !ok {
 		t.Errorf("Skip back at 5 seconds: %q", tt.Texts())
 	}
 	click(t, s, tt, "Forward 60 seconds")
@@ -76,8 +77,8 @@ func TestSkipButtons(t *testing.T) {
 		cur, ok := st.Current()
 		return ok && cur.Track.ID == testTracks[0].ID && st.Playing
 	})
-	tt.Frame()
-	if _, ok := tt.Access("Forward 60 seconds"); ok {
+	redraw(s)
+	if _, ok := tt.AccessNamed("Forward 60 seconds"); ok {
 		t.Error("a song shows the episode's skip buttons")
 	}
 	for _, cmd := range s.commands() {
@@ -93,9 +94,9 @@ func TestSkipButtons(t *testing.T) {
 // where it has room, and in its menu where it hasn't.
 func TestSkipButtonsMini(t *testing.T) {
 	s := skipShell(t)
-	tt := ui.NewTester(s.miniView, 420, 132)
+	tt := newTester(t, s, s.miniView, 420, 132)
 	tt.Frame()
-	if _, ok := tt.Access("Back 15 seconds"); !ok {
+	if _, ok := tt.AccessNamed("Back 15 seconds"); !ok {
 		t.Errorf("the mini player has no skip back: %q", tt.Texts())
 	}
 	click(t, s, tt, "Forward 30 seconds")
@@ -121,9 +122,9 @@ func TestSkipButtonsMini(t *testing.T) {
 func TestSkipIcons(t *testing.T) {
 	const n = 48
 	for _, name := range []string{skipIconName(false, 15), skipIconName(true, 30)} {
-		img := ui.Render(func(c *ui.Context) {
-			ui.Box(c).Size(n, n).Background(ui.RGB(0, 0, 0)).Children(func() {
-				ui.Icon(c, icon(name)).FontSize(n).TextColor(ui.RGB(255, 255, 255))
+		img := ui.Render(func() {
+			ui.Box().Style(style.Width(n), style.Height(n), style.Background(style.RGB(0, 0, 0))).Children(func() {
+				ui.Icon(icon(name)).Style(style.FontSize(n), style.TextColor(style.RGB(255, 255, 255)))
 			})
 		}, n, n, 1)
 		inked := 0
@@ -150,7 +151,7 @@ func TestSkipButtonsPhone(t *testing.T) {
 	show(s, tt, "/")
 	tapOn(t, s, tt, locales.PlayerOpenNowPlaying())
 	settle(tt)
-	if !s.phone.sheet {
+	if !s.phone.sheet.Peek() {
 		t.Fatal("the player bar opened no sheet")
 	}
 	for _, label := range []string{locales.PlayerShuffle(), "Back 15 seconds", locales.PlayerPrevious(), locales.PlayerNext(), "Forward 30 seconds", locales.PlayerRepeatOff()} {

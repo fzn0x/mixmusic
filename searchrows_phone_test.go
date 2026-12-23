@@ -96,17 +96,17 @@ func TestPhoneRowsDontHover(t *testing.T) {
 				t.Fatalf("phone %v: no row: %q", phone, tt.Texts())
 			}
 			if phone {
-				tt.FingerDown(row.X, row.Y+row.H/2)
+				tt.FingerDown(pt(row.X, row.Y+row.H/2))
 				tt.Advance(300 * time.Millisecond)
-				tt.FingerMove(row.X, row.Y+row.H/2-30)
+				tt.FingerMove(pt(row.X, row.Y+row.H/2-30))
 				tt.Advance(16 * time.Millisecond)
 				if likes(tt, row) {
 					t.Error("a finger on a phone's row shows its like button")
 				}
-				tt.FingerUp(row.X, row.Y+row.H/2-30)
+				tt.FingerUp(pt(row.X, row.Y+row.H/2-30))
 				return
 			}
-			tt.Move(row.X, row.Y+row.H/2)
+			tt.MoveTo(pt(row.X, row.Y+row.H/2))
 			if !likes(tt, row) {
 				t.Error("the pointer over a computer's row shows no like button")
 			}

@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/ui"
+	"github.com/egoist/mygo/style"
 
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/colorfile"
@@ -150,7 +150,7 @@ func TestFileColorsReadable(t *testing.T) {
 			n++
 			k := fileLook(s, th.ID, f)
 			bg := nrgba(k.bg)
-			on := func(what string, c, ground ui.Color, ratio float64) {
+			on := func(what string, c, ground style.Color, ratio float64) {
 				if got := contrast(over(nrgba(c), nrgba(ground)), nrgba(ground)); got < ratio {
 					t.Errorf("%s in %s: %s %s on %s at %.2f:1, want %.1f:1", th.ID, name, what, hexColor(c), hexColor(ground), got, ratio)
 				}
@@ -401,7 +401,7 @@ func TestChooseColorFile(t *testing.T) {
 	}
 	for deadline := time.Now().Add(5 * time.Second); s.svc.Preferences.Get().ColorFile != path && time.Now().Before(deadline); {
 		time.Sleep(5 * time.Millisecond)
-		s.drain()
+		drain(s)
 	}
 	if got := s.svc.Preferences.Get().ColorFile; got != path {
 		t.Errorf("the colour file chosen is %q", got)

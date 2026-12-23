@@ -68,7 +68,7 @@ func TestTabletLayoutFollowsWidth(t *testing.T) {
 	s, tt := tabletShell(t, 390, 844)
 	upNext := s.lk.words(locales.PanelUpNext())
 	for _, c := range testTablets {
-		tt.SetSize(c.w, c.h)
+		tt.Resize(float32(c.w), float32(c.h))
 		show(s, tt, "/library")
 		layout := computerLayout
 		switch {
@@ -88,8 +88,8 @@ func TestTabletLayoutFollowsWidth(t *testing.T) {
 		if want := c.layout == computerLayout; panel != want {
 			t.Errorf("%s: the side panel shows %v, want %v", c.name, panel, want)
 		}
-		if c.layout == twoPanesLayout && s.railWidth() != 76 {
-			t.Errorf("%s: the rail is %v wide, not folded to its icons", c.name, s.railWidth())
+		if c.layout == twoPanesLayout && inWindow(s, s.railWidth) != 76 {
+			t.Errorf("%s: the rail is %v wide, not folded to its icons", c.name, inWindow(s, s.railWidth))
 		}
 		if c.layout == phoneLayout {
 			continue
@@ -123,13 +123,13 @@ func TestTabletPanelsAsSheets(t *testing.T) {
 	upNext := s.lk.words(locales.PanelUpNext())
 	click(t, s, tt, locales.PlayerQueue())
 	settle(tt)
-	if !s.phone.sheet || s.phone.pages.Page != sheetQueue {
-		t.Fatalf("the queue button: sheet %v at page %d", s.phone.sheet, s.phone.pages.Page)
+	if !s.phone.sheet.Peek() || s.phone.pages.Peek() != sheetQueue {
+		t.Fatalf("the queue button: sheet %v at page %d", s.phone.sheet.Peek(), s.phone.pages.Peek())
 	}
 	if _, ok := tt.Find(locales.PanelClose(locales.NowPlayingTitle())); !ok {
 		t.Errorf("the sheet doesn't show: %q", tt.Texts())
 	}
-	if s.set.Panel != panelLyrics || s.panel != panelLyrics {
+	if s.set.Panel != panelLyrics || s.panel.Peek() != panelLyrics {
 		t.Errorf("the side panel chosen became %q, %q", s.set.Panel, s.panel)
 	}
 	if !s.panelOpen(panelQueue) || s.panelOpen(panelLyrics) {
@@ -138,37 +138,37 @@ func TestTabletPanelsAsSheets(t *testing.T) {
 	// As the commands of the palette and Mod+J do.
 	s.togglePanel(panelQueue)
 	settle(tt)
-	if s.phone.sheet {
+	if s.phone.sheet.Peek() {
 		t.Error("toggling the queue again left the sheet open")
 	}
 	click(t, s, tt, s.lyricsTitle())
 	settle(tt)
-	if !s.phone.sheet || s.phone.pages.Page != sheetLyrics {
-		t.Fatalf("the lyrics button: sheet %v at page %d", s.phone.sheet, s.phone.pages.Page)
+	if !s.phone.sheet.Peek() || s.phone.pages.Peek() != sheetLyrics {
+		t.Fatalf("the lyrics button: sheet %v at page %d", s.phone.sheet.Peek(), s.phone.pages.Peek())
 	}
 	s.togglePanel(panelQueue)
 	settle(tt)
-	if !s.phone.sheet || s.phone.pages.Page != sheetQueue {
-		t.Fatalf("the queue from the lyrics: sheet %v at page %d", s.phone.sheet, s.phone.pages.Page)
+	if !s.phone.sheet.Peek() || s.phone.pages.Peek() != sheetQueue {
+		t.Fatalf("the queue from the lyrics: sheet %v at page %d", s.phone.sheet.Peek(), s.phone.pages.Peek())
 	}
 
 	// Turned to landscape, as the sheet showed the queue.
-	tt.SetSize(1180, 820)
+	tt.Resize(1180, 820)
 	show(s, tt, "/library")
-	if _, ok := tt.Find(upNext); s.phone.sheet || s.panel != panelQueue || !ok {
-		t.Errorf("widened: sheet %v, side panel %q, shows the queue %v", s.phone.sheet, s.panel, ok)
+	if _, ok := tt.Find(upNext); s.phone.sheet.Peek() || s.panel.Peek() != panelQueue || !ok {
+		t.Errorf("widened: sheet %v, side panel %q, shows the queue %v", s.phone.sheet.Peek(), s.panel, ok)
 	}
-	tt.SetSize(820, 1180)
+	tt.Resize(820, 1180)
 	show(s, tt, "/library")
-	if _, ok := tt.Find(upNext); s.phone.sheet || ok || s.set.Panel != panelQueue {
-		t.Errorf("narrowed: sheet %v, shows the queue %v, side panel chosen %q", s.phone.sheet, ok, s.set.Panel)
+	if _, ok := tt.Find(upNext); s.phone.sheet.Peek() || ok || s.set.Panel != panelQueue {
+		t.Errorf("narrowed: sheet %v, shows the queue %v, side panel chosen %q", s.phone.sheet.Peek(), ok, s.set.Panel)
 	}
 
 	// Find in the lyrics opens the sheet at them, with their box.
 	s.findInLyrics()
 	settle(tt)
-	if !s.phone.sheet || s.phone.pages.Page != sheetLyrics || !s.lyricsFindOf("sheet").open {
-		t.Errorf("find in the lyrics: sheet %v at page %d, its box open %v", s.phone.sheet, s.phone.pages.Page, s.lyricsFindOf("sheet").open)
+	if !s.phone.sheet.Peek() || s.phone.pages.Peek() != sheetLyrics || !s.lyricsFindOf("sheet").open.Peek() {
+		t.Errorf("find in the lyrics: sheet %v at page %d, its box open %v", s.phone.sheet.Peek(), s.phone.pages.Peek(), s.lyricsFindOf("sheet").open.Peek())
 	}
 }
 
@@ -207,11 +207,13 @@ func TestTabletTurnKeepsPlace(t *testing.T) {
 	p := longPlaylist(s, "PLturn", "Turned", 80)
 	show(s, tt, playlistPath(p.ID))
 	row := func(i int) string { return fmt.Sprintf("%s %d", testTracks[i%len(testTracks)].Title, i) }
-	tt.Wheel(400, 600, 0, 2400)
+	tt.Wheel(pt(400, 600), 0, 2400, false, 0)
 	settle(tt)
 	seen := -1
 	for i := range 80 {
-		if r, ok := tt.Find(row(i)); ok && r.Y > 100 && r.Y+r.H < 900 {
+		// The head is 137 DIPs shorter at a phone's width: a row in the
+		// middle of the window stays in view.
+		if r, ok := tt.Find(row(i)); ok && r.Y > 300 && r.Y+r.H < 900 {
 			seen = i
 			break
 		}
@@ -220,8 +222,8 @@ func TestTabletTurnKeepsPlace(t *testing.T) {
 		t.Fatalf("the playlist didn't scroll: row %d in view: %q", seen, tt.Texts())
 	}
 	for _, size := range [][2]int{{1180, 820}, {820, 1180}, {507, 1024}, {820, 1180}} {
-		tt.SetSize(size[0], size[1])
-		s.drain()
+		tt.Resize(float32(size[0]), float32(size[1]))
+		drain(s)
 		tt.Frame()
 		settle(tt)
 		if s.router.Path() != playlistPath(p.ID) {

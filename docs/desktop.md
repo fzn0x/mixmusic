@@ -405,8 +405,9 @@ closing the window quits MixMusic.
   comes back in full screen.
 - In the Flatpak, MixMusic asks your desktop's background portal to let it
   play on with the window closed.
-- On Linux, the tray needs `libayatana-appindicator3` and a desktop that
-  shows AppIndicator icons; GNOME needs its AppIndicator extension. Without
+- On Linux, MixMusic serves the tray icon on the session bus, which needs
+  no library, and a desktop that shows such icons; GNOME needs its
+  AppIndicator extension. Without
   a tray icon, closing the window quits MixMusic, and a start at login
   opens the window. MixMusic asks your desktop whether it shows tray icons
   each time the window closes, so adding or removing the extension takes

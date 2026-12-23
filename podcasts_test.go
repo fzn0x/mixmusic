@@ -83,7 +83,7 @@ func TestPodcastPage(t *testing.T) {
 			t.Fatal("not followed")
 		}
 		time.Sleep(5 * time.Millisecond)
-		s.drain()
+		drain(s)
 	}
 	if p := s.svc.Collection.Podcasts(); len(p) != 1 || len(p[0].Episodes) != 0 {
 		t.Errorf("follows %+v", p)
@@ -199,7 +199,7 @@ func TestEpisodeMenu(t *testing.T) {
 	if err := tt.ChooseMenuItem("Mark as played"); err != nil {
 		t.Fatal(err)
 	}
-	s.drain()
+	drain(s)
 	if pos, ok := s.svc.Collection.Position("yt:ep1"); !ok || !pos.Played {
 		t.Errorf("ep1 = %+v, %v", pos, ok)
 	}
@@ -215,7 +215,7 @@ func TestPodcastSearch(t *testing.T) {
 	s.loads["search-podcasts:night"] = &loaded[app.PodcastSearch]{done: true, value: app.PodcastSearch{
 		YouTube: media.PodcastResults{Podcasts: []media.Podcast{testShow.Summary()}, Episodes: testShow.Episodes[:2]},
 		Spotify: media.EmptyPodcastResults()}}
-	s.searchPivot = slices.Index(searchPivots, "podcasts")
+	s.searchPivotOf().Set(slices.Index(searchPivots, "podcasts"))
 	tt := testerOf(t, s, 1280, 1000)
 	show(s, tt, searchPath("night"))
 	for _, want := range []string{"Night Science", "Episodes", "Sleep and the brain", "Why we dream"} {
@@ -229,7 +229,7 @@ func TestPodcastSearch(t *testing.T) {
 	if err := tt.Click("Night Science"); err != nil {
 		t.Fatal(err)
 	}
-	s.drain()
+	drain(s)
 	if s.router.Path() != podcastPath(testShow.ID) {
 		t.Errorf("opened %s", s.router.Path())
 	}
@@ -252,7 +252,7 @@ func TestPodcastsLibrary(t *testing.T) {
 	if err := s.svc.Collection.SetPodcastFollowed(t.Context(), testShow, true); err != nil {
 		t.Fatal(err)
 	}
-	tt.Frame()
+	redraw(s)
 	if !showsText(tt.Texts(), "Following") || !tt.HasText("Night Science") {
 		t.Errorf("the library shows %q", tt.Texts())
 	}
@@ -303,7 +303,7 @@ func TestRenderPodcasts(t *testing.T) {
 	s.p.PlayTracks(testShow.Episodes, 1)
 	s.settle(t, func(st player.State) bool { return st.Playing })
 	renderTo(t, s, tt, dir, "podcast-playing")
-	s.searchPivot = slices.Index(searchPivots, "podcasts")
+	s.searchPivotOf().Set(slices.Index(searchPivots, "podcasts"))
 	show(s, tt, searchPath("night"))
 	renderTo(t, s, tt, dir, "search-podcasts")
 	if err := s.svc.Collection.SetPodcastFollowed(t.Context(), testShow, true); err != nil {

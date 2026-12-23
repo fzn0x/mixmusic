@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/egoist/mygo/ui"
+	"github.com/egoist/mygo/style"
 
 	"github.com/fzn0x/mixmusic/internal/colorfile"
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -21,7 +21,7 @@ func TestDesignLanguagesContrast(t *testing.T) {
 		for _, layout := range settings.Layouts {
 			for _, art := range contrastArtworks {
 				k := contrastLook(s, id, layout, art)
-				ground := func(c ui.Color) ui.Color { return col(over(nrgba(c), nrgba(k.bg))) }
+				ground := func(c style.Color) style.Color { return col(over(nrgba(c), nrgba(k.bg))) }
 				// Tiles takes an accent at 3:1 on the ground, as it does
 				// in every theme, and sets it large.
 				accent := []contrastRole{{"the accent on the ground", k.accent, k.bg, 3}}
@@ -129,7 +129,7 @@ func contrastLook(s *shell, id string, layout settings.Layout, art string) look 
 // contrastRole is ink on a ground, which must read at minRatio.
 type contrastRole struct {
 	role     string
-	ink, bg  ui.Color
+	ink, bg  style.Color
 	minRatio float64
 }
 

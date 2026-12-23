@@ -1,8 +1,6 @@
 package main
 
 import (
-	"github.com/egoist/mygo/ui"
-
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -12,18 +10,18 @@ import (
 // MixMusic starts again, and in one on a network drive on a timer too
 // (#925), as Rescan network folders, which shows then, sets. The others
 // are watched, and show what changes in them within a few seconds.
-func (s *shell) unwatchedFolders(c *ui.Context) {
+func (s *shell) unwatchedFolders() {
 	// The network shares are read on the timer too (#925).
 	network := len(s.set.NetworkShares) > 0
 	for _, folder := range s.set.MusicFolders {
 		if why := s.svc.LocalFiles.Unwatched(folder); why != "" {
 			on := s.svc.LocalFiles.OnNetworkDrive(folder)
 			network = network || on
-			s.hint(c, unwatchedLine(folder, why, on, s.set.NetworkRescan))
+			s.hint(unwatchedLine(folder, why, on, s.set.NetworkRescan))
 		}
 	}
 	if network {
-		s.networkRescanRow(c)
+		s.networkRescanRow()
 	}
 }
 

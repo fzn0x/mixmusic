@@ -1,9 +1,8 @@
 package main
 
 import (
-	"github.com/egoist/mygo/ui"
-
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -23,24 +22,21 @@ var allowNotifications = func(s *shell) error { return s.svc.Preferences.AllowNo
 // outside the app come from global shortcuts, songs named in the
 // background from the tray or a global shortcut, and requests from rooms,
 // none of which a phone has, and download checks skip phones.
-func (s *shell) phoneNoticeSettings(c *ui.Context) {
+func (s *shell) phoneNoticeSettings() {
 	if !onPhone {
 		return
 	}
-	s.group(c, locales.PhoneNotifyGroup(), func() {
-		switchRow := func(key, title, about string, v *bool, words ...string) {
-			s.row(c, title, about, func() {
-				if !s.switchOf(c.Key(key), v).Label(title).Changed() {
-					return
-				}
-				on := *v
-				s.save()
-				if on {
-					s.askNotifications(v)
-				}
+	s.group(locales.PhoneNotifyGroup(), func() {
+		switchRow := func(key, title, about string, field func(*settings.Settings) *bool, words ...string) {
+			s.row(title, about, func() {
+				s.toggle(field, title, func() {
+					if *field(&s.set) {
+						s.askNotifications(field(&s.set))
+					}
+				}).Key(key)
 			}, words...)
 		}
-		switchRow("new-episodes", locales.DesktopSettingsNewEpisodesTitle(), locales.PhoneNotifyEpisodesAbout(), &s.set.NewEpisodeNotices,
+		switchRow("new-episodes", locales.DesktopSettingsNewEpisodesTitle(), locales.PhoneNotifyEpisodesAbout(), func(st *settings.Settings) *bool { return &st.NewEpisodeNotices },
 			"podcasts shows notifications")
 	})
 }
@@ -57,7 +53,8 @@ func (s *shell) askNotifications(v *bool) {
 			}
 			*v = false
 			s.save()
-			s.notes = append(s.notes, player.Notice{Message: locales.PhoneNotifyRefused(), Error: true})
+			s.touch()
+			s.tell(player.Notice{Message: locales.PhoneNotifyRefused(), Error: true})
 		})
 	}()
 }

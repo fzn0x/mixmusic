@@ -5,10 +5,12 @@ import (
 	"net/url"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/librefm"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -31,159 +33,165 @@ type librefmForm struct {
 }
 
 // librefmDraft is the draft of an input of the group, by its key.
-func (s *shell) librefmDraft(key string) *draft {
-	d := s.drafts[key]
-	if d == nil {
-		d = &draft{}
-		s.drafts[key] = d
-	}
-	return d
-}
+func (s *shell) librefmDraft(key string) *draft { return s.textDraft(key) }
 
 // librefmSettings connect MixMusic to Libre.fm, or to another GNU FM
 // server, and disconnect it.
-func (s *shell) librefmSettings(c *ui.Context) {
+func (s *shell) librefmSettings() {
 	fm := s.accounts().Librefm
-	s.group(c, "Libre.fm", func() {
+	s.group("Libre.fm", func() {
 		if fm.Connected {
-			s.librefmConnected(c, fm)
+			s.librefmConnected(fm)
 			return
 		}
 		// The form shows whole, as its button needs its fields.
-		s.found(c, locales.LibrefmSettingsConnectTitle(), locales.LibrefmSettingsForm(), func() { s.librefmConnect(c) })
+		s.found(locales.LibrefmSettingsConnectTitle(), locales.LibrefmSettingsForm(), func() { s.librefmConnect() })
 	})
 }
 
 // librefmConnect is the form that connects: the server, the user's own
 // API account, if any, and the button.
-func (s *shell) librefmConnect(c *ui.Context) {
+func (s *shell) librefmConnect() {
 	f := &s.librefm
-	s.steps(c,
-		func() { ui.Text(c, locales.LibrefmSettingsStep1()) },
-		func() { ui.Text(c, locales.LibrefmSettingsStep2()) },
+	s.steps(
+		func() { ui.Text(locales.LibrefmSettingsStep1()) },
+		func() { ui.Text(locales.LibrefmSettingsStep2()) },
 	)
 	labels := []string{"Libre.fm", locales.LibrefmSettingsAnother()}
-	s.row(c, locales.ListenBrainzSettingsServerLabel(), locales.LibrefmSettingsServerDesc(), func() {
-		chosen := labels[0]
+	s.row(locales.ListenBrainzSettingsServerLabel(), locales.LibrefmSettingsServerDesc(), func() {
+		first := labels[0]
 		if f.other {
-			chosen = labels[1]
+			first = labels[1]
 		}
-		if s.selectOf(c.Key("librefm-server"), &chosen, labels).Width(260).Label(locales.ListenBrainzSettingsServerLabel()).Changed() {
-			f.other = chosen == labels[1]
-		}
+		chosen := ui.NewSignal(first)
+		s.selectOf(chosen, labels).Key("librefm-server").Style(style.Width(260)).Label(locales.ListenBrainzSettingsServerLabel()).OnChange(func() {
+			f.other = chosen.Peek() == labels[1]
+			s.touch()
+		})
 	})
 	addr := s.librefmDraft(librefmAddressKey)
-	server := ""
 	if f.other {
-		s.row(c, locales.LibrefmSettingsAddress(), "", func() {
-			keyboard(ui.TextInput(c.Key(librefmAddressKey), &addr.text), fieldURL).Placeholder("https://gnufm.example.com").Width(260).Label(locales.LibrefmSettingsAddress())
+		s.row(locales.LibrefmSettingsAddress(), "", func() {
+			keyboard(ui.TextInput(addr.text).Placeholder("https://gnufm.example.com"), fieldURL).Key(librefmAddressKey).Style(style.Width(260)).Label(locales.LibrefmSettingsAddress())
 		})
-		if plainHTTP(addr.text) {
-			s.librefmWarning(c)
-		}
-		server = strings.TrimSpace(addr.text)
+		ui.Show(func() bool { return plainHTTP(addr.text.Get()) }, s.librefmWarning)
 	}
-	s.row(c, locales.LibrefmSettingsOwnAccount(), locales.LibrefmSettingsOwnAccountDesc(), func() {
-		s.switchOf(c.Key("librefm-own"), &f.own).Label(locales.LibrefmSettingsOwnAccount())
+	s.row(locales.LibrefmSettingsOwnAccount(), locales.LibrefmSettingsOwnAccountDesc(), func() {
+		own := ui.NewSignal(f.own)
+		s.switchOf(own, locales.LibrefmSettingsOwnAccount()).Key("librefm-own").OnChange(func() {
+			f.own = own.Peek()
+			s.touch()
+		})
 	})
 	key, secret := s.librefmDraft(librefmKeyKey), s.librefmDraft(librefmSecretKey)
 	if f.own {
-		s.row(c, locales.AccountSettingsAPIKey(), "", func() {
-			keyboard(ui.TextInput(c.Key(librefmKeyKey), &key.text), fieldCode).Placeholder(locales.AccountSettingsCharsPlaceholder()).Width(260).Label(locales.AccountSettingsAPIKey())
+		s.row(locales.AccountSettingsAPIKey(), "", func() {
+			keyboard(ui.TextInput(key.text).Placeholder(locales.AccountSettingsCharsPlaceholder()), fieldCode).Key(librefmKeyKey).Style(style.Width(260)).Label(locales.AccountSettingsAPIKey())
 		})
-		s.row(c, locales.AccountSettingsSharedSecret(), "", func() {
-			keyboard(ui.TextInput(c.Key(librefmSecretKey), &secret.text), fieldCode).Password().Placeholder(locales.AccountSettingsCharsPlaceholder()).Width(260).Label(locales.AccountSettingsSharedSecret())
+		s.row(locales.AccountSettingsSharedSecret(), "", func() {
+			keyboard(ui.TextInput(secret.text).Password(true).Placeholder(locales.AccountSettingsCharsPlaceholder()), fieldCode).Key(librefmSecretKey).Style(style.Width(260)).Label(locales.AccountSettingsSharedSecret())
 		})
 	}
-	name := librefmFormName(server)
+	own, other := f.own, f.other
 	busy := s.signingIn == "librefm"
-	label := locales.LibrefmSettingsConnect(strings.ToLower(name))
-	if busy {
-		label = locales.LibrefmSettingsWaiting(name)
-	}
-	own := f.own
-	k, sec := strings.TrimSpace(key.text), strings.TrimSpace(secret.text)
-	missing := f.other && server == "" || own && (k == "" || sec == "")
-	ui.Row(c).Padding(12, 0).Children(func() {
-		if s.button(c, "librefm-in", label, true).Disabled(busy || missing).Clicked() {
-			s.notes = append(s.notes, notice(locales.LibrefmSettingsApprove(name)))
-			s.account("librefm", locales.LibrefmSettingsConnected(name), func(ctx context.Context) error {
-				_, err := s.svc.Accounts.LibrefmLogin(ctx, server, own, k, sec)
-				if err == nil {
-					s.update(func() { secret.text = "" }) // kept with the connection now
-				}
-				return err
-			})
+	// The server the form connects to, as the address is typed.
+	server := func(peek bool) string {
+		if !other {
+			return ""
 		}
+		if peek {
+			return strings.TrimSpace(addr.text.Peek())
+		}
+		return strings.TrimSpace(addr.text.Get())
+	}
+	ui.Row().Style(style.Padding(12, 0)).Children(func() {
+		// The button's label names the server: it is made again as the name
+		// changes, not by every letter.
+		ui.DynamicOn(func() string { return librefmFormName(server(false)) }, func(name string) {
+			label := locales.LibrefmSettingsConnect(strings.ToLower(name))
+			if busy {
+				label = locales.LibrefmSettingsWaiting(name)
+			}
+			missing := func() bool {
+				return other && server(false) == "" || own && (strings.TrimSpace(key.text.Get()) == "" || strings.TrimSpace(secret.text.Get()) == "")
+			}
+			s.button("librefm-in", label, true).Disabled(func() bool { return busy || missing() }).OnClick(func() {
+				srv, k, sec := server(true), strings.TrimSpace(key.text.Peek()), strings.TrimSpace(secret.text.Peek())
+				s.tell(notice(locales.LibrefmSettingsApprove(name)))
+				s.account("librefm", locales.LibrefmSettingsConnected(name), func(ctx context.Context) error {
+					_, err := s.svc.Accounts.LibrefmLogin(ctx, srv, own, k, sec)
+					if err == nil {
+						s.update(func() { secret.text.Set("") }) // kept with the connection now
+					}
+					return err
+				})
+			})
+		})
 	})
-	s.hint(c, locales.LibrefmSettingsHint(secretWhere()))
+	s.hint(locales.LibrefmSettingsHint(secretWhere()))
 }
 
 // librefmConnected is the group once connected: what becomes of the
 // scrobbles waiting, when the server refuses the session or another
 // user approved; the switches; and disconnect.
-func (s *shell) librefmConnected(c *ui.Context, fm app.LibrefmAccount) {
+func (s *shell) librefmConnected(fm app.LibrefmAccount) {
 	name := librefmName(fm.Server)
 	if fm.Other != "" {
 		title, text := locales.AccountSettingsLastfmSendTitle(fm.Other), locales.AccountSettingsLastfmOther(fm.Waiting, fm.Name, fm.Other)
-		s.found(c, title, text, func() {
-			s.alert(c, title, text, func() {
-				if s.button(c, "librefm-send", locales.AccountSettingsLastfmSend(), true).Clicked() {
+		s.found(title, text, func() {
+			s.alert(title, text, func() {
+				s.button("librefm-send", locales.AccountSettingsLastfmSend(), true).OnClick(func() {
 					s.account("", locales.LibrefmSettingsConnected(name), func(ctx context.Context) error { return s.svc.Accounts.LibrefmResolve(ctx, true) })
-				}
-				if s.button(c, "librefm-drop", locales.AccountSettingsLastfmDrop(), false).Clicked() {
+				})
+				s.button("librefm-drop", locales.AccountSettingsLastfmDrop(), false).OnClick(func() {
 					s.account("", locales.LibrefmSettingsConnected(name), func(ctx context.Context) error { return s.svc.Accounts.LibrefmResolve(ctx, false) })
-				}
-			}).Margin(12, 0)
+				})
+			}).Style(style.Margin(12, 0))
 		})
 	} else if fm.Expired {
 		title, text := locales.LibrefmSettingsGone(name), locales.LibrefmSettingsExpired(fm.Waiting)
-		s.found(c, title, text, func() {
-			s.alert(c, title, text, func() {
+		s.found(title, text, func() {
+			s.alert(title, text, func() {
 				busy := s.signingIn == "librefm"
 				label := locales.AccountSettingsLastfmConnectAgain()
 				if busy {
 					label = locales.LibrefmSettingsWaiting(name)
 				}
-				if s.button(c, "librefm-again", label, true).Disabled(busy).Clicked() {
-					s.notes = append(s.notes, notice(locales.LibrefmSettingsApprove(name)))
+				s.button("librefm-again", label, true).Disabled(busy).OnClick(func() {
+					s.tell(notice(locales.LibrefmSettingsApprove(name)))
 					s.account("librefm", locales.LibrefmSettingsConnected(name), func(ctx context.Context) error { return s.svc.Accounts.LibrefmReconnect(ctx) })
-				}
-			}).Margin(12, 0)
+				})
+			}).Style(style.Margin(12, 0))
 		})
 	}
-	s.row(c, locales.AccountSettingsScrobblingAs(fm.Name), locales.LibrefmSettingsAbout(name), func() {
-		if s.switchOf(c.Key("librefm-scrobbling"), &s.set.LibrefmScrobbling).Label(locales.LibrefmSettingsScrobbleSwitch(name)).Changed() {
-			s.save()
-		}
+	s.row(locales.AccountSettingsScrobblingAs(fm.Name), locales.LibrefmSettingsAbout(name), func() {
+		s.toggle(func(st *settings.Settings) *bool { return &st.LibrefmScrobbling }, locales.LibrefmSettingsScrobbleSwitch(name)).Key("librefm-scrobbling")
 	})
 	if fm.Waiting > 0 && !fm.Expired && fm.Other == "" {
-		s.hint(c, waitingText(fm.Waiting, "scrobble", name))
+		s.hint(waitingText(fm.Waiting, "scrobble", name))
 	}
 	if fm.Plain {
-		s.librefmWarning(c)
+		s.librefmWarning()
 	}
-	s.row(c, locales.AccountSettingsLastfmLoves(), locales.LibrefmSettingsLovesDesc(name), func() {
-		if s.switchOf(c.Key("librefm-loves"), &s.set.LibrefmLoves).Label(locales.LibrefmSettingsLovesSwitch(name)).Changed() {
-			s.save()
-		}
+	s.row(locales.AccountSettingsLastfmLoves(), locales.LibrefmSettingsLovesDesc(name), func() {
+		s.toggle(func(st *settings.Settings) *bool { return &st.LibrefmLoves }, locales.LibrefmSettingsLovesSwitch(name)).Key("librefm-loves")
 	})
-	s.found(c, locales.AccountSettingsDisconnect(), "sign out log out of Libre.fm GNU FM", func() {
-		ui.Row(c).Padding(12, 0).Children(func() {
-			if s.button(c, "librefm-out", locales.AccountSettingsDisconnect(), false).Clicked() {
+	s.found(locales.AccountSettingsDisconnect(), "sign out log out of Libre.fm GNU FM", func() {
+		ui.Row().Style(style.Padding(12, 0)).Children(func() {
+			s.button("librefm-out", locales.AccountSettingsDisconnect(), false).OnClick(func() {
 				s.ask(locales.LibrefmSettingsDisconnectTitle(name), locales.LibrefmSettingsDisconnectBody(name, fm.Waiting), locales.AccountSettingsDisconnect(), func() {
 					s.account("", "", func(ctx context.Context) error { return s.svc.Accounts.LibrefmLogout(ctx) })
 				})
-			}
+			})
 		})
 	})
 }
 
 // librefmWarning warns that the password and the session travel
 // unencrypted.
-func (s *shell) librefmWarning(c *ui.Context) {
-	s.found(c, "", locales.LibrefmSettingsPlain(), func() {
-		ui.Text(c, locales.LibrefmSettingsPlain()).FontSize(s.lk.smallSize()).TextColor(s.lk.danger).Padding(8, 0).MaxWidth(720)
+func (s *shell) librefmWarning() {
+	s.found("", locales.LibrefmSettingsPlain(), func() {
+		ui.Text(locales.LibrefmSettingsPlain()).Style(style.FontSize(s.lk.smallSize()), style.TextColor(s.lk.danger), style.Padding(8, 0), style.MaxWidth(720))
 	})
 }
 

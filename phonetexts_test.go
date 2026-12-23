@@ -65,7 +65,8 @@ func TestPhoneTextsNameNoKeys(t *testing.T) {
 		s := newTestShell(t)
 		// Tall, so that every row of a section lays out.
 		tt := testerOf(t, s, c.size[0], 14000)
-		s.home.editing, s.tabs.editing = true, true
+		s.homeEditing().Set(true)
+		s.tabsEditing().Set(true)
 		for _, text := range keysTexts(s) {
 			show(s, tt, text.path)
 			want, not := text.keys, text.touch
@@ -140,7 +141,7 @@ func TestPhoneNoSidebarRow(t *testing.T) {
 // this page; after a Tab, they name them.
 func TestTabletTextsFollowTheKeyboard(t *testing.T) {
 	s, tt := tabletShell(t, 1180, 820)
-	tt.SetSize(1180, 14000)
+	tt.Resize(1180, 14000)
 	refreshTip := func() string {
 		a, ok := tt.AccessByRole(ui.RoleButton, locales.RefreshThisPage())
 		if !ok {
@@ -219,7 +220,7 @@ func TestPhoneChartsNameNoKeys(t *testing.T) {
 		// The week before statsNow's has the plays.
 		click(t, s, tt, "week")
 		click(t, s, tt, locales.StatsEarlier())
-		a, ok := tt.Access(locales.StatsMinutesLabel())
+		a, ok := tt.AccessNamed(locales.StatsMinutesLabel())
 		if !ok {
 			t.Fatalf("no chart %q: %q", locales.StatsMinutesLabel(), tt.Texts())
 		}

@@ -7,11 +7,10 @@ package main
 // downloadsadded.go).
 
 import (
-	"github.com/egoist/mygo/ui"
-
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/downloads"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -48,9 +47,9 @@ func (s *shell) syncDownload(d *downloadHead) {
 	got := s.svc.Downloads.SyncAdded(d.c, d.tracks)
 	switch {
 	case got.Waiting > 0:
-		s.notes = append(s.notes, notice(locales.DownloadSyncWaiting(got.Waiting, collectionTitle(d.c), byteSize(got.Size))))
+		s.tell(notice(locales.DownloadSyncWaiting(got.Waiting, collectionTitle(d.c), byteSize(got.Size))))
 	case got.Started > 0:
-		s.notes = append(s.notes, notice(locales.DownloadSyncStarted(got.Started, collectionTitle(d.c))))
+		s.tell(notice(locales.DownloadSyncStarted(got.Started, collectionTitle(d.c))))
 	}
 }
 
@@ -62,22 +61,18 @@ func init() {
 
 // downloadAddedRow chooses whether the tracks added to the collections
 // downloaded download on their own, in Settings › Playback › Downloads.
-func (s *shell) downloadAddedRow(c *ui.Context) {
-	s.row(c, locales.DownloadAddedRowTitle(), downloadAddedAbout(), func() {
-		if s.switchOf(c.Key("download-added"), &s.set.DownloadAdded).Label(locales.DownloadAddedRowTitle()).Changed() {
-			s.save()
-		}
+func (s *shell) downloadAddedRow() {
+	s.row(locales.DownloadAddedRowTitle(), downloadAddedAbout(), func() {
+		s.toggle(func(st *settings.Settings) *bool { return &st.DownloadAdded }, locales.DownloadAddedRowTitle()).Key("download-added")
 	}, "sync", "new", "automatically")
 }
 
 // downloadLikedRow chooses whether every song liked from now on downloads,
 // in Settings › Playback › Downloads, even when the liked songs aren't
 // downloaded (#676).
-func (s *shell) downloadLikedRow(c *ui.Context) {
-	s.row(c, locales.DownloadLikedRowTitle(), locales.DownloadLikedAbout(), func() {
-		if s.switchOf(c.Key("download-liked"), &s.set.DownloadLiked).Label(locales.DownloadLikedRowTitle()).Changed() {
-			s.save()
-		}
+func (s *shell) downloadLikedRow() {
+	s.row(locales.DownloadLikedRowTitle(), locales.DownloadLikedAbout(), func() {
+		s.toggle(func(st *settings.Settings) *bool { return &st.DownloadLiked }, locales.DownloadLikedRowTitle()).Key("download-liked")
 	}, "like", "liked", "automatically")
 }
 
@@ -88,11 +83,9 @@ func downloadAddedAbout() string { return locales.DownloadAddedAbout() }
 // the playlists and albums downloaded every 12 hours (#677), in Settings ›
 // Playback › Downloads. It is off at first, and greyed out while Download
 // songs added later is off, as what it finds goes through that.
-func (s *shell) downloadCheckRow(c *ui.Context) {
-	s.row(c, locales.DownloadCheckRowTitle(), locales.DownloadCheckAbout(), func() {
-		if s.switchOf(c.Key("download-check"), &s.set.CheckDownloadedLists).Label(locales.DownloadCheckRowTitle()).Disabled(!s.set.DownloadAdded).Changed() {
-			s.save()
-		}
+func (s *shell) downloadCheckRow() {
+	s.row(locales.DownloadCheckRowTitle(), locales.DownloadCheckAbout(), func() {
+		s.toggle(func(st *settings.Settings) *bool { return &st.CheckDownloadedLists }, locales.DownloadCheckRowTitle()).Disabled(!s.set.DownloadAdded).Key("download-check")
 	}, "sync", "new", "playlists", "background", "12 hours")
 }
 
@@ -107,7 +100,7 @@ func (s *shell) followListChecks() func() {
 			case s.router.Path() == app.ListPath(c):
 				s.refreshPage()
 			case got.Waiting > 0:
-				s.notes = append(s.notes, notice(locales.DownloadSyncWaiting(got.Waiting, collectionTitle(c), byteSize(got.Size))))
+				s.tell(notice(locales.DownloadSyncWaiting(got.Waiting, collectionTitle(c), byteSize(got.Size))))
 			}
 		})
 	})

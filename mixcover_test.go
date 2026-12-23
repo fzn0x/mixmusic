@@ -50,7 +50,7 @@ func chooseMixCover(t *testing.T, s *shell, tt *ui.Tester) {
 	if err := tt.ChooseMenuItem("Change cover…"); err != nil {
 		t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Frame()
 	if !tt.HasText("change cover") {
@@ -82,7 +82,7 @@ func shownCover(t *testing.T, s *shell, tt *ui.Tester, id string) string {
 	// it from its file.
 	until(t, s, tt, "the page's cover", func() bool {
 		l, _ := s.loads["playlist:"+id].(*loaded[media.Playlist])
-		return l != nil && len(l.value.Artwork) == 1 && l.value.Artwork[0].URL == url && s.art.get(nil, url, 64) != nil
+		return l != nil && len(l.value.Artwork) == 1 && l.value.Artwork[0].URL == url && s.art.get(url, 64) != nil
 	})
 	return path
 }
@@ -109,7 +109,7 @@ func TestMixCoverFromFile(t *testing.T) {
 	}
 	tt := tester(t, s)
 	show(s, tt, playlistPath(mix.ID))
-	until(t, s, tt, "the mix's page", func() bool { return tt.HasText("your mix") })
+	until(t, s, tt, "the mix's page", func() bool { _, ok := tt.Find("More"); return ok })
 	chooseMixCover(t, s, tt)
 	if tt.HasText("use the songs' covers") {
 		t.Error("a mix showing its songs' covers offers them")
@@ -137,8 +137,10 @@ func TestMixCoverFromFile(t *testing.T) {
 	if err := tt.ChooseMenuItem("Change cover…"); err != nil {
 		t.Fatalf("%v: the tile's menu holds %q", err, tt.Menu())
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
+	// Windows removes no file that a window still reads.
+	artCame(s, tt)
 	click(t, s, tt, "use the songs' covers")
 	if !tt.HasText("Night drive shows its songs' covers again") {
 		t.Errorf("no toast tells it: %q", tt.Texts())
@@ -170,10 +172,10 @@ func TestMixCoverOfSong(t *testing.T) {
 	}
 	tt := tester(t, s)
 	show(s, tt, playlistPath(mix.ID))
-	until(t, s, tt, "the mix's page", func() bool { return tt.HasText("your mix") })
+	until(t, s, tt, "the mix's page", func() bool { _, ok := tt.Find("More"); return ok })
 	chooseMixCover(t, s, tt)
 	for i, offered := range []bool{true, false, true} {
-		if _, ok := tt.Access("Use the cover of " + tracks[i].Title); ok != offered {
+		if _, ok := tt.AccessNamed("Use the cover of " + tracks[i].Title); ok != offered {
 			t.Errorf("the cover of %s offered: %v", tracks[i].Title, ok)
 		}
 	}

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -15,28 +16,27 @@ func init() { addSettings(speedRows, 50, (*shell).skipSilenceRow) }
 // Everywhere, as at first, or Only at the start and end. Its description
 // says what keeps every sample, Spotify's own tracks too while Spotify
 // plays them, as Even loudness says.
-func (s *shell) skipSilenceRow(c *ui.Context) {
+func (s *shell) skipSilenceRow() {
 	desc := locales.SkipSilenceDesc()
 	if mode := s.spotifyPlays(); mode == settings.SpotifyPlaybackConnect || mode == settings.SpotifyPlaybackHere && spotifyPlaysHere {
 		desc = locales.SkipSilenceDescSpotify()
 	}
-	s.row(c, locales.SkipSilenceTitle(), desc, func() {
-		ui.Column(c).Gap(10).AlignItems(ui.End).Children(func() {
-			if s.switchOf(c.Key("skip-silence"), &s.set.SkipSilence).Label(locales.SkipSilenceTitle()).Changed() {
-				s.save()
-			}
+	s.row(locales.SkipSilenceTitle(), desc, func() {
+		ui.Column().Style(style.Gap(10), style.Align(style.End)).Children(func() {
+			s.toggle(func(st *settings.Settings) *bool { return &st.SkipSilence }, locales.SkipSilenceTitle()).Key("skip-silence")
 			if !s.set.SkipSilence {
 				return
 			}
-			where := 0
+			first := 0
 			if s.set.SkipSilenceEnds {
-				where = 1
+				first = 1
 			}
-			if s.segmented(c, "skip-silence-where", locales.SkipSilenceTitle(), &where,
-				locales.SkipSilenceEverywhere(), locales.SkipSilenceEnds()) {
-				s.set.SkipSilenceEnds = where == 1
+			where := ui.NewSignal(first)
+			s.segmented("skip-silence-where", locales.SkipSilenceTitle(), where, func() {
+				s.set.SkipSilenceEnds = where.Peek() == 1
 				s.save()
-			}
+			}, locales.SkipSilenceEverywhere(), locales.SkipSilenceEnds())
+
 		})
 	}, "silent gaps pauses dead air quiet intro outro hidden track trim", locales.SkipSilenceEverywhere(), locales.SkipSilenceEnds())
 }

@@ -18,7 +18,7 @@ var liveRadio = media.Track{ID: "yt:liveRadio01", Source: media.SourceYouTube, T
 // mini player as live, with no time, no length and no seeking.
 func TestLiveInThePlayerBar(t *testing.T) {
 	s := newTestShell(t)
-	s.panel = ""
+	s.panel.Set("")
 	s.p.PlayTracks([]media.Track{liveRadio}, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing && st.Live })
 	s.p.Time(90*time.Second, 0)
@@ -29,17 +29,17 @@ func TestLiveInThePlayerBar(t *testing.T) {
 	}
 	// The bar doesn't seek, nor do the arrow keys.
 	if r, ok := tt.Find("Live: no seeking"); ok {
-		tt.Press(r.X+r.W/4, r.Y+r.H/2)
-		tt.Release(r.X+r.W/4, r.Y+r.H/2)
+		tt.Press(pt(r.X+r.W/4, r.Y+r.H/2), 0)
+		tt.Release(pt(r.X+r.W/4, r.Y+r.H/2))
 	}
 	tt.Key(0, ui.KeyLeft)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if st := s.p.State(); st.Position != 90*time.Second {
 		t.Errorf("a live stream at %v after a seek", st.Position)
 	}
 
-	mini := ui.NewTester(s.miniView, 420, 132)
+	mini := newTester(t, s, s.miniView, 420, 132)
 	mini.Frame()
 	if !mini.HasText("live") || mini.HasText("1:30 / 0:00") {
 		t.Errorf("the mini player of a live stream shows %q", mini.Texts())

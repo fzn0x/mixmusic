@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/library"
@@ -18,7 +19,7 @@ import (
 
 // focusOnRole tabs to the control of role labelled label, until it has
 // the focus.
-func focusOnRole(t *testing.T, tt *ui.Tester, role ui.Role, label string) {
+func focusOnRole(t *testing.T, tt *ui.Tester, role ui.AccessRole, label string) {
 	t.Helper()
 	for range 300 {
 		if info, _ := tt.AccessByRole(role, label); info.Focused {
@@ -33,7 +34,7 @@ func focusOnRole(t *testing.T, tt *ui.Tester, role ui.Role, label string) {
 // pressKey presses key, with mods, and lets the window take it in.
 func pressKey(s *shell, tt *ui.Tester, mods ui.Modifiers, key ui.Key) {
 	tt.Key(mods, key)
-	s.drain()
+	drain(s)
 	tt.Frame()
 }
 
@@ -143,7 +144,7 @@ func TestTagColoursRead(t *testing.T) {
 			}
 		}
 	}
-	grey := ui.RGB(120, 120, 120)
+	grey := style.RGB(120, 120, 120)
 	for _, h := range tagPalette {
 		if r := contrast(nrgba(s.tagInk(h.name, grey)), nrgba(grey)); r < 3 {
 			t.Errorf("%s on grey at %.2f:1", h.name, r)
@@ -187,7 +188,7 @@ func TestTagsFromMenus(t *testing.T) {
 	}
 	clickRole(t, s, tt, ui.RoleCheckBox, "Work out")
 	click(t, s, tt, "Done")
-	if s.order.tags.item != nil {
+	if s.order.tags.item().Peek() != nil {
 		t.Error("Done left Tags… open")
 	}
 
@@ -199,11 +200,11 @@ func TestTagsFromMenus(t *testing.T) {
 	if err := tt.ChooseMenuItem("Tags…"); err != nil {
 		t.Fatalf("%v: the page's menu holds %q", err, tt.Menu())
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	clickRole(t, s, tt, ui.RoleCheckBox, "Work out")
 	pressKey(s, tt, 0, ui.KeyEscape)
-	if s.order.tags.item != nil {
+	if s.order.tags.item().Peek() != nil {
 		t.Error("Escape left Tags… open")
 	}
 	if got, want := tagNames(s), []string{"Work out: Run, Sleep"}; !slices.Equal(got, want) {
@@ -275,7 +276,7 @@ func TestManageTags(t *testing.T) {
 	if got, want := tagNames(s), []string{"Work out: Run", "Calm: "}; !slices.Equal(got, want) {
 		t.Errorf("after Alt+Down, the tags are %q, want %q", got, want)
 	}
-	if info, _ := tt.Access("Calm, on 0 items"); !info.Focused {
+	if info, _ := tt.AccessNamed("Calm, on 0 items"); !info.Focused {
 		t.Error("the focus left the tag moved")
 	}
 
@@ -321,14 +322,14 @@ func TestManageTags(t *testing.T) {
 	}
 	clickRole(t, s, tt, ui.RoleTextField, "Search your mixes, playlists and albums")
 	tt.Type("zzz")
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if !tt.HasText("Nothing matches “zzz”.") {
 		t.Errorf("a search without matches says nothing: %q", tt.Texts())
 	}
 	pressKey(s, tt, 0, ui.KeyEscape)
-	if s.order.tags.query != "" || s.order.tags.choosing == "" {
-		t.Errorf("Escape in the search left %q, or left Choose items", s.order.tags.query)
+	if s.order.tags.query().Peek() != "" || s.order.tags.choosing == "" {
+		t.Errorf("Escape in the search left %q, or left Choose items", s.order.tags.query().Peek())
 	}
 	pressKey(s, tt, 0, ui.KeyEscape)
 	click(t, s, tt, "Delete tag")
@@ -340,7 +341,7 @@ func TestManageTags(t *testing.T) {
 		t.Errorf("deleted, the tags are %q, the chips choose %q", tagNames(s), s.svc.Preferences.Get().TagFilter)
 	}
 	click(t, s, tt, "Done")
-	if s.order.tags.managing || tt.HasText("Manage tags") {
+	if s.order.tags.managing().Peek() || tt.HasText("Manage tags") {
 		t.Errorf("Done left Manage tags, or the chips, there: %q", tt.Texts())
 	}
 	if got := inReadingOrder(tt, "Walk", "Run"); len(got) != 2 {
@@ -393,14 +394,14 @@ func TestTagFilterMixes(t *testing.T) {
 	if err := col.DeleteTag(out); err != nil {
 		t.Fatal(err)
 	}
-	tt.Frame()
+	redraw(s)
 	if got, want := inReadingOrder(tt, mixes...), []string{"Walk", "Run"}; !slices.Equal(got, want) {
 		t.Errorf("a tag chosen gone, the mixes show %q, want %q", got, want)
 	}
 	if err := col.ChangeTagged(work, nil, []string{ids["Run"], ids["Walk"]}); err != nil {
 		t.Fatal(err)
 	}
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText("No mix has the tags chosen.") {
 		t.Errorf("no mix of the tag says nothing: %q", tt.Texts())
 	}
@@ -446,7 +447,7 @@ func TestTagsTab(t *testing.T) {
 		library.Mark{ID: "yt:MPblue", Kind: library.MarkAlbum, Title: "Blue Hour"})
 	fast := makeTag(t, s, "Fast", "orange", mixMark(ids, "Run"))
 	show(s, tt, "/library/computer")
-	s.computer.view = 1
+	s.computer.view.Set(1)
 	tt.Frame()
 	chooseIn(t, s, tt, "Kites", "Tags…")
 	clickRole(t, s, tt, ui.RoleCheckBox, "Mood")
@@ -502,7 +503,7 @@ func TestTagChipsKeys(t *testing.T) {
 	if err := tt.ChooseMenuItem("Tags…"); err != nil {
 		t.Fatalf("%v: the menu key opened %q", err, tt.Menu())
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	focusOnRole(t, tt, ui.RoleCheckBox, "Work out")
 	pressKey(s, tt, 0, ui.KeySpace)

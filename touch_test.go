@@ -25,7 +25,7 @@ func touchAlbum(t *testing.T, phone bool, w, h int) (*shell, *ui.Tester, *loaded
 
 // titlePlaying is the title of the track the player plays, "" for none.
 func titlePlaying(s *shell) string {
-	s.drain()
+	drain(s)
 	if cur, ok := s.p.State().Current(); ok {
 		return cur.Track.Title
 	}
@@ -68,13 +68,12 @@ func TestPhoneTapPlays(t *testing.T) {
 			}
 			continue
 		}
-		tt.ClickAt(x, y)
+		tt.ClickAt(pt(x, y))
 		tt.Advance(time.Second)
 		if got := titlePlaying(s); got != "" {
 			t.Errorf("a computer's click played %q", got)
 		}
-		tt.ClickAt(x, y)
-		tt.ClickAt(x, y)
+		tt.ClickCount(pt(x, y), 2)
 		if got, ok := playsSoon(s, "Lantern 2"); !ok {
 			t.Errorf("a computer's double click played %q", got)
 		}
@@ -92,9 +91,9 @@ func TestPhoneLongPressMenu(t *testing.T) {
 		t.Fatalf("no Lantern 3: %q", tt.Texts())
 	}
 	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.FingerDown(x, y)
+	tt.FingerDown(pt(x, y))
 	tt.Advance(700 * time.Millisecond)
-	tt.FingerUp(x, y)
+	tt.FingerUp(pt(x, y))
 	tt.Frame()
 	if menu := tt.Menu(); !slices.Contains(menu, locales.TrackSelectItem()) {
 		t.Errorf("a long press opened %q, not the track's menu", menu)
@@ -167,15 +166,11 @@ func TestPhoneTilePlays(t *testing.T) {
 // pulls as MyGo tells a pull (pullToRefresh).
 func TestPhonePullRefresh(t *testing.T) {
 	defer func(was bool) { onPhone = was }(onPhone)
-	defer func(was func(ui.Element, *ui.RefreshState) bool) { pullToRefresh = was }(pullToRefresh)
-	pulls := 0
-	pullToRefresh = func(_ ui.Element, r *ui.RefreshState) bool {
-		if pulls == 0 {
-			return false
-		}
-		pulls--
-		r.Refreshing = true
-		return true
+	defer func(was func(ui.Element, *ui.Signal[bool], func())) { pullToRefresh = was }(pullToRefresh)
+	// pull pulls as a finger does: the indicator spins, and the page asks.
+	var pull func()
+	pullToRefresh = func(_ ui.Element, refreshing *ui.Signal[bool], refresh func()) {
+		pull = func() { refreshing.Set(true); refresh() }
 	}
 	s, tt, l := touchAlbum(t, true, 390, 844)
 	notches(tt, 195, 400, 3)
@@ -183,17 +178,20 @@ func TestPhonePullRefresh(t *testing.T) {
 		t.Error("a phone shows the wheel's strip")
 	}
 	asks := l.asks
-	pulls = 1
+	release := holdLoads(t)
+	s.update(pull)
+	drain(s)
 	tt.Frame()
-	if l.asks == asks || !s.pull.touch.Refreshing {
-		t.Fatalf("a pull asked again %v, the indicator spins %v", l.asks != asks, s.pull.touch.Refreshing)
+	if l.asks == asks || !s.pull.touchN.Peek() {
+		t.Fatalf("a pull asked again %v, the indicator spins %v", l.asks != asks, s.pull.touchN.Peek())
 	}
+	release()
 	// The answers come as the window's would (Window.Update): each with a
 	// frame. The page asks again on a goroutine of its own (fetch), which
 	// five frames in a row, of no time, didn't always wait for on a busy
 	// machine: waitRefreshed waits for the answer itself.
 	waitRefreshed(t, s, tt)
-	if s.pull.touch.Refreshing {
+	if s.pull.touchN.Peek() {
 		t.Error("the page has what it asked for, and the indicator spins")
 	}
 }

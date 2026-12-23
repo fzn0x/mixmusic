@@ -45,9 +45,13 @@ type artKey struct {
 }
 
 type artEntry struct {
+	// ver counts the entry's changes: what shows the image follows it.
+	ver  *ui.Signal[int]
 	bmp  *ui.Bitmap
 	size int
 	used uint64
+	// waking is set while a timer waits to try the image again.
+	waking bool
 	// host is the address's host.
 	host    string
 	loading bool
@@ -83,9 +87,6 @@ type artworks struct {
 	m      map[artKey]*artEntry
 	bytes  int
 	clock  uint64
-	// frame is the clock as the last frame began: the images it showed
-	// were used since (trim).
-	frame uint64
 	// phosphor tints the artwork as the theme asks.
 	phosphor bool
 	// failing are the hosts whose images failed, until one loads.
@@ -109,58 +110,65 @@ func newArtworks(update func(func()), src artSource) *artworks {
 
 // get returns the image at rawURL, scaled to about px pixels across, or nil
 // while it loads, or when it can't, or when px is 0, as before the window
-// knows its pixels. One that couldn't load asks c for a frame when it
-// tries again.
-func (a *artworks) get(c *ui.Context, rawURL string, px int) *ui.Bitmap {
+// knows its pixels. Read in a binding, it follows the image as it loads,
+// and tries again, after a while, one that couldn't.
+func (a *artworks) get(rawURL string, px int) *ui.Bitmap {
 	if px <= 0 {
 		return nil
 	}
-	return a.lookup(c, artKey{url: rawURL, px: bucket(px), phosphor: a.phosphor})
+	return a.lookup(artKey{url: rawURL, px: bucket(px), phosphor: a.phosphor})
 }
 
 // getLarge is get for a cover shown on its own, as the now playing page
 // shows one: at the largest still the host keeps of it, where it keeps
 // more than one. Lists, tiles and the sidebar ask get, so scrolling asks
 // no still of its own.
-func (a *artworks) getLarge(c *ui.Context, rawURL string, px int) *ui.Bitmap {
+func (a *artworks) getLarge(rawURL string, px int) *ui.Bitmap {
 	if px <= 0 {
 		return nil
 	}
-	return a.lookup(c, artKey{url: rawURL, px: bucket(px), phosphor: a.phosphor, large: true})
+	return a.lookup(artKey{url: rawURL, px: bucket(px), phosphor: a.phosphor, large: true})
 }
 
 // blurred is get's image blurred once as it loads, by artBlur of its pixels,
 // for a ground that stretches it over a window: the GPU then only stretches
 // it, as blurring it each frame at the window's pixels costs (#764).
-func (a *artworks) blurred(c *ui.Context, rawURL string, px int) *ui.Bitmap {
-	return a.lookup(c, artKey{url: rawURL, px: bucket(px), phosphor: a.phosphor, blur: true})
+func (a *artworks) blurred(rawURL string, px int) *ui.Bitmap {
+	return a.lookup(artKey{url: rawURL, px: bucket(px), phosphor: a.phosphor, blur: true})
 }
 
 // blurredOn is blurred's image with each pixel moved toward the ground of
 // g until g's inks read on it (readableGround), once as it loads.
-func (a *artworks) blurredOn(c *ui.Context, rawURL string, px int, g groundInks) *ui.Bitmap {
-	return a.lookup(c, artKey{url: rawURL, px: bucket(px), phosphor: a.phosphor, blur: true, ground: g})
+func (a *artworks) blurredOn(rawURL string, px int, g groundInks) *ui.Bitmap {
+	return a.lookup(artKey{url: rawURL, px: bucket(px), phosphor: a.phosphor, blur: true, ground: g})
 }
 
-func (a *artworks) lookup(c *ui.Context, k artKey) *ui.Bitmap {
+func (a *artworks) lookup(k artKey) *ui.Bitmap {
 	if k.url == "" {
 		return nil
 	}
 	a.clock++
 	e, ok := a.m[k]
 	if !ok {
-		e = &artEntry{}
+		e = &artEntry{ver: ui.NewSignal(0)}
 		if u, err := url.Parse(k.url); err == nil {
 			e.host = u.Hostname()
 		}
 		a.m[k] = e
 	}
+	e.ver.Get()
 	e.used = a.clock
 	switch now := a.now(); {
 	case e.bmp != nil, e.loading:
 	case now.Before(e.retryAt):
-		if c != nil {
-			c.After(e.retryAt.Sub(now))
+		if !e.waking {
+			e.waking = true
+			time.AfterFunc(e.retryAt.Sub(now), func() {
+				a.update(func() {
+					e.waking = false
+					e.changed()
+				})
+			})
 		}
 	default:
 		e.loading = true
@@ -168,6 +176,9 @@ func (a *artworks) lookup(c *ui.Context, k artKey) *ui.Bitmap {
 	}
 	return e.bmp
 }
+
+// changed tells what shows e's image that it changed.
+func (e *artEntry) changed() { e.ver.Set(e.ver.Peek() + 1) }
 
 // bucket rounds a size up to one of the few sizes images are kept at.
 func bucket(px int) int {
@@ -189,6 +200,7 @@ func (a *artworks) fetch(k artKey, e *artEntry) {
 			var ae *artwork.Error
 			e.temporary = !errors.As(err, &ae) || ae.Temporary
 			a.failing[e.host] = true
+			e.changed()
 		})
 		return
 	}
@@ -202,6 +214,7 @@ func (a *artworks) fetch(k artKey, e *artEntry) {
 		e.bmp, e.size, e.fails, e.retryAt = bmp, w*h*4, 0, time.Time{}
 		a.bytes += e.size
 		a.evict()
+		e.changed()
 		if a.failing[e.host] {
 			// The host answers again: the images that failed as the
 			// network did try again at once.
@@ -209,6 +222,7 @@ func (a *artworks) fetch(k artKey, e *artEntry) {
 			for _, o := range a.m {
 				if o.host == e.host && o.bmp == nil && !o.loading && o.temporary {
 					o.retryAt = time.Time{}
+					o.changed()
 				}
 			}
 		}
@@ -349,22 +363,20 @@ func scaleDown(img image.Image, px int) image.Image {
 	return dst
 }
 
-// startFrame marks a frame's start, whose images trim keeps.
-func (a *artworks) startFrame() { a.frame = a.clock }
-
-// trim drops every image the last frame didn't show, as the system runs
-// short of memory (#907): what shows stays, and what showed before loads
-// again from the store on the disk once it shows again.
+// trim drops every image the cache keeps, as the system runs short of
+// memory (#907): what shows stays, held by its element, and loads again
+// from the store on the disk once it shows anew.
 func (a *artworks) trim() {
 	for k, e := range a.m {
-		if e.bmp != nil && e.used <= a.frame {
+		if e.bmp != nil {
 			a.bytes -= e.size
 			delete(a.m, k)
 		}
 	}
 }
 
-// evict drops the images shown least recently, past the budget.
+// evict drops the images looked up least recently, past the budget: one
+// that still shows stays, held by its element, until it goes.
 func (a *artworks) evict() {
 	for a.bytes > artBudget {
 		var oldest artKey

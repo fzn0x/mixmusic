@@ -10,14 +10,14 @@ MixMusic puts both services in one window: one search looks through YouTube Musi
 Download the file for your system from the
 [latest release](https://github.com/fzn0x/mixmusic/releases/latest):
 
-- **macOS 12 and later**, on Apple silicon or Intel: `mixmusic-<version>-macos-universal.dmg`. Open it and move MixMusic into your Applications folder. Or let [Homebrew](https://brew.sh) install it, and `brew upgrade` update it:
+- **macOS 13 and later**, on Apple silicon or Intel: `mixmusic-<version>-macos13-universal.dmg`. Open it and move MixMusic into your Applications folder. Or let [Homebrew](https://brew.sh) install it, and `brew upgrade` update it:
 
   ```sh
   brew install --cask fzn0x/tap/mixmusic
   ```
 
 - **Windows 10 and 11**, on x64 or Arm: the installer, `mixmusic-<version>-windows-<arch>-setup.exe`, or the portable zip, `mixmusic-<version>-windows-<arch>-portable.zip`, which you unpack anywhere and start with `MixMusic.exe`. When MixMusic runs from the install folder, the installer, and the uninstaller, asks "MixMusic is running. Close it to continue?": **OK** asks its windows to close and, after 10 seconds, stops what still runs, as a copy hidden in the tray; **Cancel** stops the install. If one still won't stop, it says "MixMusic is still running. Quit it, then try again." and quits. A silent install, with `/S`, closes MixMusic without asking. MixMusic's own updates don't run the installer: they replace its files while it runs, and the new version starts when MixMusic restarts.
-- **Linux**, on x64 or Arm64: the `.deb` for Debian, Ubuntu and their derivatives, the `.rpm` for Fedora and openSUSE, the AppImage for any Linux (make it executable with `chmod +x`, then open it), the Flatpak for any Linux, or the `.tar.gz` archive with its `install.sh`, which installs MixMusic in your home folder. Or let [Nix](https://nixos.org), with its flakes turned on, build it from the newest source on main, which is ahead of the latest release; `nix profile upgrade` follows main, and `nix run github:fzn0x/mixmusic` starts it without installing it:
+- **Linux**, on x64 or Arm64, with GTK 4.14 and WebKitGTK 6.0, as Ubuntu 24.04, Debian 13 and Fedora 40 have, or newer: the `.deb` for Debian, Ubuntu and their derivatives, the `.rpm` for Fedora and openSUSE, the AppImage for any Linux (make it executable with `chmod +x`, then open it), the Flatpak for any Linux, or the `.tar.gz` archive with its `install.sh`, which installs MixMusic in your home folder. Their names have `gtk4` in them, as `mixmusic-<version>-linux-gtk4-<arch>.deb`. Ubuntu 22.04, Debian 12 and Linux Mint 21 have older libraries: they stay on 0.5.14, or run the Flatpak, which brings its own. Or let [Nix](https://nixos.org), with its flakes turned on, build it from the newest source on main, which is ahead of the latest release; `nix profile upgrade` follows main, and `nix run github:fzn0x/mixmusic` starts it without installing it:
 
   ```sh
   nix profile install github:fzn0x/mixmusic
@@ -47,13 +47,13 @@ The Windows installer, macOS's list of languages for the app (System Settings â€
   ```
 
 - **Windows.** The installer isn't signed yet, so SmartScreen may warn about it: choose More info, then Run anyway. Signing in to YouTube Music and playing Spotify in MixMusic itself need the WebView2 Runtime, which Windows 11 includes. On Windows 10, install it from [Microsoft](https://developer.microsoft.com/microsoft-edge/webview2/).
-- **Linux.** MixMusic needs GTK 3, and PulseAudio (which PipeWire serves too) or ALSA. Signing in to YouTube Music needs WebKitGTK 4.1, the tray icon needs `libayatana-appindicator3`, and keeping your sign-ins in the system's keyring needs `libsecret`. The `.deb` and the `.rpm` install them and the Flatpak brings them; for the AppImage and the archive:
+- **Linux.** MixMusic needs GTK 4.14 and WebKitGTK 6.0 (its window and the sign-in to YouTube Music), a Vulkan driver, and PulseAudio (which PipeWire serves too) or ALSA. Keeping your sign-ins in the system's keyring needs `libsecret`. The tray icon needs no library, only a desktop that shows tray icons. The `.deb` and the `.rpm` install them and the Flatpak brings them; for the AppImage and the archive:
 
   ```sh
   # Debian and Ubuntu
-  sudo apt install libgtk-3-0 libpulse0 libwebkit2gtk-4.1-0 libayatana-appindicator3-1 libsecret-1-0
+  sudo apt install libgtk-4-1 libpulse0 libwebkitgtk-6.0-4 mesa-vulkan-drivers libsecret-1-0
   # Fedora
-  sudo dnf install gtk3 pulseaudio-libs webkit2gtk4.1 libayatana-appindicator-gtk3 libsecret
+  sudo dnf install gtk4 pulseaudio-libs webkitgtk6.0 mesa-vulkan-drivers libsecret
   ```
 
   MixMusic carries no font for Chinese, Japanese and Korean letters, and on Linux a letter that no installed font has shows as blank space. The `.deb` and the `.rpm` ask for one (`fonts-noto-cjk`, or a font that provides `font(notosanscjkjp)`), and the AUR package lists `noto-fonts-cjk` as optional. `dpkg -i` skips what a package only recommends, and pacman only prints what is optional, so for those, the AppImage, the archive and the Flatpak, install a font yourself and restart MixMusic:

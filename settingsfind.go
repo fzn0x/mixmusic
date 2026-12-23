@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/locales"
@@ -33,12 +34,16 @@ type settingsFind struct {
 	// reveal is the group a link to it in its section scrolls into view,
 	// once the section shows.
 	reveal string
+	// revealing is set as the section being made has that group.
+	revealing bool
 	// typedAt is when the query changed, and told the query whose matches
 	// screen readers heard of.
 	typedAt time.Time
 	told    string
-	// focus has the box take the keyboard focus once it shows.
+	// focus has the box take the keyboard focus once it shows; box is the
+	// box of the settings page shown last, which takes it at once.
 	focus bool
+	box   *ui.TextInputElement
 
 	// As a page builds: whether it is the page the router shows, the query
 	// it searches and its words; the section and the group that build;
@@ -143,27 +148,27 @@ func (s *shell) findable(title, text string, words ...string) bool {
 }
 
 // found builds what title and text name, unless the search leaves it out.
-func (s *shell) found(c *ui.Context, title, text string, build func()) {
+func (s *shell) found(title, text string, build func()) {
 	if s.findable(title, text) {
-		s.show(c, build)
+		s.show(build)
 	}
 }
 
 // show builds a thing the search found: under its group's title, the
 // first, and over a hairline, the others, as the rows of a group divide.
 // What it builds shows whole, its parts divided as the group's rows are.
-func (s *shell) show(c *ui.Context, build func()) {
+func (s *shell) show(build func()) {
 	f := &s.find
 	if !f.on() || f.inside {
 		build()
 		return
 	}
-	s.findHead(c)
+	s.findHead()
 	f.inGroup++
 	f.found++
-	item := ui.Column(c).Dividers(1, s.lk.border)
+	item := ui.Column().Dividers(style.Rule{Width: 1, Color: s.lk.border})
 	if f.inGroup > 1 {
-		item.BorderWidth(1, 0, 0, 0).BorderColor(s.lk.border)
+		item.Style(style.BorderWidth(1, 0, 0, 0), style.BorderColor(s.lk.border))
 	}
 	item.Children(func() {
 		f.inside = true
@@ -175,23 +180,23 @@ func (s *shell) show(c *ui.Context, build func()) {
 // findHead titles the group of the first thing found in it, with a link to
 // the group in its section, which Back returns from, and the group's own
 // links.
-func (s *shell) findHead(c *ui.Context) {
+func (s *shell) findHead() {
 	f := &s.find
 	if !f.head {
 		return
 	}
 	f.head = false
 	section, group, links := f.section, f.group, f.links
-	s.sectionHead(c, group, func() {
+	s.sectionHead(group, func() {
 		// Screen readers hear the group in the link's name, as the
 		// groups of a section show a link each.
 		name := settingsTabName(section)
-		in := s.linkOf(c.Key("find-in-"+section), locales.SettingsShowIn(name), "").FontSize(s.lk.smallSize()).
+		in := s.linkOf(locales.SettingsShowIn(name), "").Key("find-in-" + section).Style(style.FontSize(s.lk.smallSize())).
 			Label(locales.SettingsShowGroupIn(s.lk.words(group), name))
-		if in.Clicked() {
+		in.OnClick(func() {
 			f.reveal = group
 			s.navigate(settingsPath(section, ""))
-		}
+		})
 		if links != nil {
 			links()
 		}
@@ -201,15 +206,15 @@ func (s *shell) findHead(c *ui.Context) {
 // findGroup builds the rows of a group of the settings searched: under the
 // group's title, what holds the words; all of them, when the group's title
 // or its section's name does; else nothing.
-func (s *shell) findGroup(c *ui.Context, title string, links, rows func()) {
+func (s *shell) findGroup(title string, links, rows func()) {
 	f := &s.find
 	group, before, head, whole, inGroup := f.group, f.links, f.head, f.whole, f.inGroup
 	f.group, f.links, f.head, f.inGroup = title, links, true, 0
 	f.whole = f.holds("", "", "")
-	g := ui.Column(c)
+	g := ui.Column()
 	g.Children(rows)
 	if f.inGroup > 0 {
-		g.Margin(0, 0, 48)
+		g.Style(style.Margin(0, 0, 48))
 	}
 	f.group, f.links, f.head, f.whole, f.inGroup = group, before, head, whole, inGroup
 }
@@ -223,6 +228,12 @@ func (s *shell) searchSettings() {
 		tab, q = strings.TrimPrefix(strings.TrimPrefix(p, "/settings"), "/"), s.router.Query("q")
 	}
 	s.navigate(settingsPath(tab, q))
+	// The box of the page shown takes the focus at once; one of a page new
+	// to the window, as it shows.
+	if b := s.find.box; b != nil && b.Valid() && settingsPath(tab, q) == s.router.Location() {
+		b.Focus()
+		return
+	}
 	s.find.focus = true
 }
 
@@ -240,31 +251,39 @@ func settingsPath(tab, query string) string {
 }
 
 // findBox is the box that searches the settings, under the sections' names,
-// on the page of the settings' section tab. On the page the router shows,
-// it holds what the user types; on the one that slides away, its own
-// search, q.
-func (s *shell) findBox(c *ui.Context, tab, q string, current bool) {
+// on the page of the settings' section tab, of route r: what the user types
+// goes to the location, which the page searches, and a search the location
+// takes, as a link, Back or the palette set it, shows in the box.
+func (s *shell) findBox(r *ui.Route, first string) {
+	c := ui.Current()
 	f := &s.find
-	query := &q
-	if current {
-		query = &f.query
+	// The section shown, which the sections' pivots change under the box.
+	tab := func() string {
+		if p := s.router.Path(); p == "/settings" || strings.HasPrefix(p, "/settings/") {
+			return strings.TrimPrefix(strings.TrimPrefix(p, "/settings"), "/")
+		}
+		return first
 	}
-	ui.Row(c).Margin(0, 0, 32).Children(func() {
-		// The page that slides in takes the focus, not the one leaving.
-		focus := current && f.focus
-		if focus {
-			f.focus = false
+	query := ui.NewSignal(ui.Untrack(func() string { return r.Query("q") }))
+	ui.Watch(func() string { return r.Query("q") }, func(q, _ string) {
+		if q != query.Peek() {
+			query.Set(q)
 		}
-		in := s.filterBox(c, "settings-find", locales.SettingsSearchPlaceholder(), locales.SettingsSearchLabel(), query, focus, func() {
-			f.query, f.route = "", ""
-			s.router.Replace(settingsPath(tab, ""))
+	})
+	ui.Row().Style(style.Margin(0, 0, 32)).Children(func() {
+		focus := f.focus
+		f.focus = false
+		in := s.filterBox("settings-find", locales.SettingsSearchPlaceholder(), locales.SettingsSearchLabel(), query, focus, func() {
+			query.Set("")
+			s.router.Replace(settingsPath(tab(), ""))
 		})
-		if current && in.Changed() {
-			f.route, f.typedAt = f.query, c.Now()
+		f.box = in
+		in.OnChange(func() {
+			f.typedAt = c.Now()
 			// A shortcut being recorded stops: its row may go.
-			s.recording = ""
-			s.router.Replace(settingsPath(tab, f.query))
-		}
+			s.recording.Set("")
+			s.router.Replace(settingsPath(tab(), query.Peek()))
+		})
 	})
 }
 
@@ -287,24 +306,32 @@ func shortcutWords(keys string) string {
 const tellAfter = 600 * time.Millisecond
 
 // findTell tells screen readers how many things the search of the page
-// found, once the typing pauses: "3 matches", or "No setting matches
-// crossfade".
-func (s *shell) findTell(c *ui.Context) {
+// found, found, once the typing pauses: "3 matches", or "No setting
+// matches crossfade".
+func (s *shell) findTell(found int) {
+	c := ui.Current()
 	f := &s.find
 	q := strings.TrimSpace(f.q)
 	if f.told == q {
 		return
 	}
+	on := f.on()
+	tell := func() {
+		if f.told == q {
+			return
+		}
+		f.told = q
+		switch {
+		case !on:
+		case found == 0:
+			c.Announce(locales.SettingsNoMatchSpoken(q))
+		default:
+			c.Announce(locales.SettingsMatches(found))
+		}
+	}
 	if wait := tellAfter - c.Now().Sub(f.typedAt); wait > 0 {
-		c.After(wait)
+		ui.OnCleanup(c.After(wait, tell))
 		return
 	}
-	f.told = q
-	switch {
-	case !f.on():
-	case f.found == 0:
-		c.Announce(locales.SettingsNoMatchSpoken(q))
-	default:
-		c.Announce(locales.SettingsMatches(f.found))
-	}
+	tell()
 }

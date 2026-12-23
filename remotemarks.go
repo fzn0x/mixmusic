@@ -41,27 +41,30 @@ func remoteMarks(st remote.State) seekMarks {
 // seconds: the theme's slider, or, while m marks something, the wavy
 // slider lying flat (wavy.go), which looks as the theme's does, with m's
 // marks, which tell what they are under the pointer.
-func (s *shell) remoteSeekSlider(c *ui.Context, at *float64, most float64, m seekMarks) ui.Element {
+func (s *shell) remoteSeekSlider(at *ui.Signal[float64], most float64, m seekMarks) ui.Element {
+	c := ui.Current()
 	if !m.any() {
-		return ui.Slider(c.Key("remote-seek"), at, 0, most)
+		return ui.Slider(at, 0, most).Key("remote-seek")
 	}
 	dur := time.Duration(most * float64(time.Second))
 	paint := func(p *ui.Painter, line ui.Rect, rtl bool) { m.paint(p, &s.lk, line, dur, rtl) }
-	sl := wavySliderMarked(c.Key("remote-seek"), at, 0, most, false, false, paint)
-	m.tip(sl, dur, c.Theme().Space(5)/2, c.Direction() == ui.RightToLeft)
+	sl := wavySliderMarked(at, 0, most, never, false, paint).Key("remote-seek")
+	m.tip(sl, dur, ui.Untrack(c.Theme).Space(5)/2, lineWay() == ui.RightToLeft)
 	return sl
 }
 
 // remoteHighlight is Jump to the highlight of the track that plays on the
 // computer id, when its state tells one: it seeks there, which the seek
 // bar shows until the state of it comes.
-func (s *shell) remoteHighlight(c *ui.Context, id string, st remote.State) {
+func (s *shell) remoteHighlight(id string, st remote.State) {
+	c := ui.Current()
 	h := remoteMarks(st).highlight
 	if h <= 0 {
 		return
 	}
-	if s.roundButton(c, "remote-highlight", "highlight", locales.PlayerJumpToHighlight(), false, st.Loading).Clicked() {
+	s.roundButton("remote-highlight", "highlight", locales.PlayerJumpToHighlight(), false, st.Loading).OnClick(func() {
 		s.remoteDo(id, remote.Command{Op: remote.OpSeek, PositionMs: h.Milliseconds()})
-		s.remote.seekTo, s.remote.seekAt = h.Seconds(), c.Now()
-	}
+		s.remoteSeekSig().Set(h.Seconds())
+		s.remote.seekAt = c.Now()
+	})
 }

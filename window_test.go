@@ -25,9 +25,9 @@ func arrangedShell(t *testing.T, layout settings.Layout, w int, change func(st *
 		t.Fatal(err)
 	}
 	s.refresh()
-	s.panel = st.Panel
-	if s.panel == "none" {
-		s.panel = ""
+	s.panel.Set(st.Panel)
+	if s.panel.Peek() == "none" {
+		s.panel.Set("")
 	}
 	tt := testerOf(t, s, w, 900)
 	s.p.PlayTracks(testTracks, 1)
@@ -46,7 +46,7 @@ func rearrange(t *testing.T, s *shell, tt *ui.Tester, change func(st *settings.S
 		t.Fatal(err)
 	}
 	s.refresh()
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Frame()
 }
@@ -128,11 +128,11 @@ func TestSidebarArrangement(t *testing.T) {
 	}
 
 	// The card of what plays has room in a tall window, until hidden.
-	tt.SetSize(1700, 1100)
+	tt.Resize(1700, 1100)
 	tt.Frame()
 	card := func() bool {
 		r, ok := tt.Find(locales.RailOpenNowPlaying())
-		return ok && r.X < s.railWidth() && r.Y < 1100-s.lk.barRoom()
+		return ok && r.X < inWindow(s, s.railWidth) && r.Y < 1100-s.lk.barRoom()
 	}
 	if !card() {
 		t.Fatalf("no card of what plays in a tall window: %q", tt.Texts())
@@ -222,13 +222,13 @@ func edgeMid(t *testing.T, tt *ui.Tester, label string) (x, y float32) {
 func dragEdge(t *testing.T, s *shell, tt *ui.Tester, label string, dx float32) {
 	t.Helper()
 	x, y := edgeMid(t, tt, label)
-	tt.Press(x, y)
+	tt.Press(pt(x, y), 0)
 	for step := float32(1); step <= 6; step++ {
-		tt.Move(x+dx*step/6, y)
+		tt.MoveTo(pt(x+dx*step/6, y))
 		tt.Frame()
 	}
-	tt.Release(x+dx, y)
-	s.drain()
+	tt.Release(pt(x+dx, y))
+	drain(s)
 	tt.Frame()
 }
 
@@ -238,48 +238,48 @@ func dragEdge(t *testing.T, s *shell, tt *ui.Tester, label string, dx float32) {
 func TestResizeEdges(t *testing.T) {
 	s, tt := arrangedShell(t, settings.LayoutTiles, 1700, func(st *settings.Settings) { st.Panel = "queue" })
 	side, panel := locales.ArrangeResizeSidebar(), locales.ArrangeResizePanel()
-	if got := s.railWidth(); got != s.lk.rail {
+	if got := inWindow(s, s.railWidth); got != s.lk.rail {
 		t.Fatalf("the sidebar is %v wide, not its layout's %v", got, s.lk.rail)
 	}
 	dragEdge(t, s, tt, side, 40)
-	if got, want := s.railWidth(), s.lk.rail+40; got != want || s.svc.Preferences.Get().SidebarWidth != int(want) {
+	if got, want := inWindow(s, s.railWidth), s.lk.rail+40; got != want || s.svc.Preferences.Get().SidebarWidth != int(want) {
 		t.Errorf("dragged 40 wider, the sidebar is %v wide and settings.json keeps %d, want %v", got, s.svc.Preferences.Get().SidebarWidth, want)
 	}
 	dragEdge(t, s, tt, side, 900)
-	if got := s.railWidth(); got != settings.MaxSidebarWidth {
+	if got := inWindow(s, s.railWidth); got != settings.MaxSidebarWidth {
 		t.Errorf("dragged past the limit, the sidebar is %v wide", got)
 	}
 	dragEdge(t, s, tt, side, -900)
-	if got := s.railWidth(); got != settings.MinSidebarWidth {
+	if got := inWindow(s, s.railWidth); got != settings.MinSidebarWidth {
 		t.Errorf("dragged back past the limit, the sidebar is %v wide", got)
 	}
 
 	// The panel's edge widens it as it moves toward the sidebar.
-	if got := s.panelWidth(nil); got != 340 {
+	if got := inWindow(s, s.panelWidth); got != 340 {
 		t.Fatalf("the panel is %v wide", got)
 	}
 	dragEdge(t, s, tt, panel, -60)
-	if got := s.panelWidth(nil); got != 400 || s.svc.Preferences.Get().PanelWidth != 400 {
+	if got := inWindow(s, s.panelWidth); got != 400 || s.svc.Preferences.Get().PanelWidth != 400 {
 		t.Errorf("dragged 60 wider, the panel is %v wide and settings.json keeps %d", got, s.svc.Preferences.Get().PanelWidth)
 	}
 	dragEdge(t, s, tt, panel, -900)
-	if got := s.panelWidth(nil); got != settings.MaxPanelWidth {
+	if got := inWindow(s, s.panelWidth); got != settings.MaxPanelWidth {
 		t.Errorf("dragged past the limit, the panel is %v wide", got)
 	}
 	dragEdge(t, s, tt, panel, 900)
-	if got := s.panelWidth(nil); got != settings.MinPanelWidth {
+	if got := inWindow(s, s.panelWidth); got != settings.MinPanelWidth {
 		t.Errorf("dragged back past the limit, the panel is %v wide", got)
 	}
 
 	for _, label := range []string{side, panel} {
 		x, y := edgeMid(t, tt, label)
-		tt.ClickAt(x, y)
-		tt.ClickAt(x, y)
-		s.drain()
+		tt.ClickAt(pt(x, y))
+		tt.ClickCount(pt(x, y), 2)
+		drain(s)
 		tt.Frame()
 	}
-	if st := s.svc.Preferences.Get(); st.SidebarWidth != 0 || st.PanelWidth != 0 || s.railWidth() != s.lk.rail || s.panelWidth(nil) != 340 {
-		t.Errorf("a double click left the sidebar at %v (%d) and the panel at %v (%d)", s.railWidth(), st.SidebarWidth, s.panelWidth(nil), st.PanelWidth)
+	if st := s.svc.Preferences.Get(); st.SidebarWidth != 0 || st.PanelWidth != 0 || inWindow(s, s.railWidth) != s.lk.rail || inWindow(s, s.panelWidth) != 340 {
+		t.Errorf("a double click left the sidebar at %v (%d) and the panel at %v (%d)", inWindow(s, s.railWidth), st.SidebarWidth, inWindow(s, s.panelWidth), st.PanelWidth)
 	}
 }
 
@@ -288,11 +288,11 @@ func TestResizeEdges(t *testing.T) {
 func TestResizeEdgesSwapped(t *testing.T) {
 	s, tt := arrangedShell(t, settings.LayoutTiles, 1700, func(st *settings.Settings) { st.Panel, st.SwapSides = "queue", true })
 	dragEdge(t, s, tt, locales.ArrangeResizeSidebar(), -30)
-	if got, want := s.railWidth(), s.lk.rail+30; got != want {
+	if got, want := inWindow(s, s.railWidth), s.lk.rail+30; got != want {
 		t.Errorf("the sidebar at the end, dragged 30 toward the main pane, is %v wide, want %v", got, want)
 	}
 	dragEdge(t, s, tt, locales.ArrangeResizePanel(), 50)
-	if got := s.panelWidth(nil); got != 390 {
+	if got := inWindow(s, s.panelWidth); got != 390 {
 		t.Errorf("the panel at the start, dragged 50 toward the main pane, is %v wide", got)
 	}
 }
@@ -303,30 +303,30 @@ func TestResizeEdgesKeys(t *testing.T) {
 	s, tt := arrangedShell(t, settings.LayoutTiles, 1700, func(st *settings.Settings) { st.Panel = "queue" })
 	press := func(key ui.Key) {
 		tt.Key(0, key)
-		s.drain()
+		drain(s)
 		tt.Frame()
 		tt.Frame()
 	}
 	side := locales.ArrangeResizeSidebar()
 	click(t, s, tt, side)
-	if info, _ := tt.Access(side); !info.Focused {
+	if info, _ := tt.AccessNamed(side); !info.Focused {
 		t.Fatal("a click doesn't focus the sidebar's edge")
 	}
 	press(ui.KeyRight)
-	if got, want := s.railWidth(), s.lk.rail+16; got != want {
+	if got, want := inWindow(s, s.railWidth), s.lk.rail+16; got != want {
 		t.Errorf("Right: the sidebar is %v wide, want %v", got, want)
 	}
 	press(ui.KeyLeft)
 	press(ui.KeyLeft)
-	if got, want := s.railWidth(), s.lk.rail-16; got != want {
+	if got, want := inWindow(s, s.railWidth), s.lk.rail-16; got != want {
 		t.Errorf("Left twice: the sidebar is %v wide, want %v", got, want)
 	}
 	press(ui.KeyEnd)
-	if got := s.railWidth(); got != settings.MaxSidebarWidth {
+	if got := inWindow(s, s.railWidth); got != settings.MaxSidebarWidth {
 		t.Errorf("End: the sidebar is %v wide", got)
 	}
 	press(ui.KeyHome)
-	if got := s.railWidth(); got != settings.MinSidebarWidth {
+	if got := inWindow(s, s.railWidth); got != settings.MinSidebarWidth {
 		t.Errorf("Home: the sidebar is %v wide", got)
 	}
 	if got := s.svc.Preferences.Get().SidebarWidth; got != settings.MinSidebarWidth {
@@ -337,11 +337,11 @@ func TestResizeEdgesKeys(t *testing.T) {
 	click(t, s, tt, panel)
 	// Toward the main pane is left, for a panel at the end.
 	press(ui.KeyLeft)
-	if got := s.panelWidth(nil); got != 356 {
+	if got := inWindow(s, s.panelWidth); got != 356 {
 		t.Errorf("Left: the panel is %v wide", got)
 	}
 	press(ui.KeyEnd)
-	if got := s.panelWidth(nil); got != settings.MaxPanelWidth {
+	if got := inWindow(s, s.panelWidth); got != settings.MaxPanelWidth {
 		t.Errorf("End: the panel is %v wide", got)
 	}
 }
@@ -354,13 +354,8 @@ func TestWidthsGiveWay(t *testing.T) {
 		st.Panel, st.SidebarWidth, st.PanelWidth = "queue", 300, 480
 	})
 	pane := func(w int) float32 {
-		var got float32
-		tt = ui.NewTester(func(c *ui.Context) {
-			s.view(c)
-			got = s.paneWidth(c)
-		}, w, 900)
-		tt.Frame()
-		return got
+		tt.Resize(float32(w), 900)
+		return inWindow(s, s.paneWidth)
 	}
 	for _, w := range []int{1400, 1280, 1190, 1150} {
 		if got := pane(w); got < paneLeast {
@@ -372,10 +367,10 @@ func TestWidthsGiveWay(t *testing.T) {
 	}
 	// Under 1100 the panel is 300 at most, and the sidebar folds.
 	pane(1000)
-	if got := s.panelWidth(nil); got != 300 {
+	if got := inWindow(s, s.panelWidth); got != 300 {
 		t.Errorf("in a window 1000 wide, the panel is %v wide", got)
 	}
-	if got := s.railWidth(); got != foldedRail {
+	if got := inWindow(s, s.railWidth); got != foldedRail {
 		t.Errorf("in a window 1000 wide, the sidebar is %v wide", got)
 	}
 }

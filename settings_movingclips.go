@@ -4,6 +4,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -15,7 +16,7 @@ func init() { addSettings(cacheRows, 10, (*shell).movingClipsRow) }
 // movingClipsRow shows the clips of moving covers kept, in Settings ›
 // Playback › Offline cache, with Clear moving covers, and bounds them,
 // once a plugin gives clips (movingclip.go): until then none is kept.
-func (s *shell) movingClipsRow(c *ui.Context) {
+func (s *shell) movingClipsRow() {
 	if !s.svc.Player.HasClips() {
 		return
 	}
@@ -23,10 +24,10 @@ func (s *shell) movingClipsRow(c *ui.Context) {
 	// shows: the search finds the row by what it always says.
 	if s.findable(locales.MovingClipsTitle(), locales.MovingClipsKept(), "clips animated") {
 		use := s.svc.System.MovingCoverUsage()
-		s.row(c, locales.MovingClipsTitle(), locales.MovingClipsLine(use.Clips, byteSize(use.Bytes)), func() {
-			if s.button(c, "clear-moving-covers", locales.CacheSettingsClear(), false).Label(locales.MovingClipsClearLabel()).Disabled(use.Clips == 0).Clicked() {
+		s.row(locales.MovingClipsTitle(), locales.MovingClipsLine(use.Clips, byteSize(use.Bytes)), func() {
+			s.button("clear-moving-covers", locales.CacheSettingsClear(), false).Label(locales.MovingClipsClearLabel()).Disabled(use.Clips == 0).OnClick(func() {
 				s.clearMovingClips()
-			}
+			})
 		}, "clips animated")
 	}
 	sizes := movingClipSizes
@@ -38,21 +39,23 @@ func (s *shell) movingClipsRow(c *ui.Context) {
 	for i, mb := range sizes {
 		labels[i] = movingClipSizeLabel(mb)
 	}
-	chosen := movingClipSizeLabel(s.set.MovingCoversMB)
-	what := locales.MovingClipsAtMost(chosen)
+	chosen := ui.NewSignal(movingClipSizeLabel(s.set.MovingCoversMB))
+	what := locales.MovingClipsAtMost(chosen.Peek())
 	switch s.set.MovingCoversMB {
 	case 0:
 		what = locales.MovingClipsOff()
 	case settings.UnlimitedMovingCovers:
 		what = locales.MovingClipsUnlimitedDesc()
 	}
-	s.row(c, locales.MovingClipsSize(), what, func() {
-		if s.selectOf(c.Key("moving-covers-size"), &chosen, labels).Width(160).Label(locales.MovingClipsSize()).Changed() {
-			if i := slices.Index(labels, chosen); i >= 0 {
+	s.row(locales.MovingClipsSize(), what, func() {
+		s.selectOf(chosen, labels).Key("moving-covers-size").Style(style.Width(160)).Label(locales.MovingClipsSize()).OnChange(func() {
+			if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 				s.set.MovingCoversMB = sizes[i]
 				s.save()
+				s.touch()
 			}
-		}
+		})
+
 	}, "storage disk clips")
 }
 
@@ -83,7 +86,7 @@ func (s *shell) clearMovingClips() {
 		err := s.svc.System.ClearMovingCovers()
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
 			for key := range s.loads {
@@ -91,7 +94,7 @@ func (s *shell) clearMovingClips() {
 					s.forget(key)
 				}
 			}
-			s.notes = append(s.notes, notice(locales.MovingClipsCleared()))
+			s.tell(notice(locales.MovingClipsCleared()))
 		})
 	}()
 }

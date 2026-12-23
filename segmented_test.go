@@ -4,6 +4,7 @@ import (
 	"image"
 	"testing"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -22,7 +23,7 @@ func TestSegmentFloodKeepsCorners(t *testing.T) {
 	if !ok {
 		t.Fatalf("no segment best: %q", tt.Texts())
 	}
-	c, want := tt.Image().RGBAAt(int(r.X)+1, int(r.Y)+1), nrgba(s.lk.accent)
+	c, want := tt.Image().RGBAAt(int(r.X)+1, int(r.Y)+1), nrgba(s.lk.accentRaw)
 	if c.R == want.R && c.G == want.G && c.B == want.B {
 		t.Errorf("the chosen segment floods its corner out of the track's: %v", c)
 	}
@@ -38,7 +39,7 @@ func TestSegmentLabelsWhole(t *testing.T) {
 	k := &s.lk
 	ink := func(img *image.RGBA, r ui.Rect) int {
 		n := 0
-		want := nrgba(k.accentText)
+		want := nrgba(k.accentTextRaw)
 		for y := int(r.Y); y < int(r.Y+r.H); y++ {
 			for x := int(r.X); x < int(r.X+r.W); x++ {
 				c := img.RGBAAt(x, y)
@@ -57,11 +58,12 @@ func TestSegmentLabelsWhole(t *testing.T) {
 		t.Fatalf("no segment best: %q", tt.Texts())
 	}
 	inSegment := ink(tt.Image(), r)
-	whole := ui.NewTester(func(c *ui.Context) {
+	whole := partTester(t, s, func() {
+		c := ui.Current()
 		c.SetTheme(&k.theme)
-		ui.Row(c).Padding(20).Children(func() {
-			ui.Box(c).Background(k.accent).PaddingX(40).Height(34).Center().Label("best").Children(func() {
-				ui.Text(c, "best").FontSize(k.smallSize()).TextColor(k.accentText)
+		ui.Row().Style(style.Padding(20)).Children(func() {
+			ui.Box().Style(style.Background(k.accent), style.Padding(0, 40, 0, 40), style.Height(34), style.Align(style.Center), style.Justify(style.Center)).Label("best").Children(func() {
+				ui.Text("best").Style(style.FontSize(k.smallSize()), style.TextColor(k.accentText))
 			})
 		})
 	}, 400, 120)

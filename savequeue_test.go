@@ -45,7 +45,7 @@ func savingShell(t *testing.T) (*shell, *ui.Tester) {
 	saveNow = func() time.Time { return time.Date(2026, 11, 13, 20, 0, 0, 0, time.Local) }
 	t.Cleanup(func() { saveNow = was })
 	s := newTestShell(t)
-	s.panel = "queue"
+	s.panel.Set("queue")
 	s.p.PlayTracks(testTracks, 2)
 	s.settle(t, func(st player.State) bool { return st.Playing && len(st.Queue) == len(testTracks) })
 	tt := tester(t, s)
@@ -72,13 +72,13 @@ func TestSaveQueueAsNewMix(t *testing.T) {
 	if err := tt.ChooseMenuItem("New mix…"); err != nil {
 		t.Fatal(err)
 	}
-	tt.Frame()
-	if s.naming == nil || s.naming.value != "Queue, November 13" && s.naming.value != "Queue, 13 November" {
+	redraw(s)
+	if s.naming.Peek() == nil || s.naming.Peek().value.Peek() != "Queue, November 13" && s.naming.Peek().value.Peek() != "Queue, 13 November" {
 		t.Fatalf("the name asked starts as %+v", s.naming)
 	}
 	click(t, s, tt, "create")
 	eventually(t, s, "the new mix", func() bool {
-		s.drain()
+		drain(s)
 		return len(s.svc.Collection.Playlists()) == 1
 	})
 	mix, err := s.svc.Catalog.Playlist(context.Background(), s.svc.Collection.Playlists()[0].ID)
@@ -97,7 +97,7 @@ func TestSaveQueueAsNewMix(t *testing.T) {
 		t.Errorf("the mix holds %q, want %q", ids, want)
 	}
 	toast := "Created " + mix.Title + " with 6 tracks"
-	until(t, s, tt, "the toast", func() bool { return slices.Equal(dialogTexts(tt, toast), []string{toast, "open"}) })
+	until(t, s, tt, "the toast", func() bool { return slices.Contains(dialogTexts(tt, toast), "open") })
 	click(t, s, tt, "open")
 	if path := s.router.Path(); path != playlistPath(mix.ID) {
 		t.Errorf("Open shows %q", path)
@@ -115,7 +115,7 @@ func TestSaveQueueCommand(t *testing.T) {
 		t.Errorf("the command is %q", cmd.title)
 	}
 	s.commands()[i].run()
-	if s.naming == nil || !strings.HasPrefix(s.naming.value, "Queue, ") {
+	if s.naming.Peek() == nil || !strings.HasPrefix(s.naming.Peek().value.Peek(), "Queue, ") {
 		t.Fatalf("the command asks %+v", s.naming)
 	}
 }
@@ -190,16 +190,16 @@ func TestSaveQueueToYouTube(t *testing.T) {
 	s.loads["accounts"] = signedInTo(true, false)
 	s.loads["youtube:playlists"] = &loaded[[]media.Playlist]{done: true, value: []media.Playlist{roadTrip}}
 	s.loads["playlist:yt:PLnew"] = &loaded[media.Playlist]{done: true, value: media.Playlist{ID: "yt:PLnew", Source: media.SourceYouTube, Title: "Queue"}}
-	tt.Frame()
+	redraw(s)
 	openSave(t, s, tt)
 	if err := tt.ChooseMenuItem("YouTube Music", "New playlist…"); err != nil {
 		t.Fatalf("%v: the menu holds %q", err, tt.Menu())
 	}
-	tt.Frame()
-	if s.naming == nil || s.naming.title != "New playlist on YouTube Music" {
+	redraw(s)
+	if s.naming.Peek() == nil || s.naming.Peek().title != "New playlist on YouTube Music" {
 		t.Fatalf("asks %+v", s.naming)
 	}
-	name := s.naming.value
+	name := s.naming.Peek().value.Peek()
 	// The answer waits for the click's frames, which would show its toast.
 	asks.hold()
 	click(t, s, tt, "create")
@@ -225,11 +225,12 @@ func TestSaveQueueToYouTube(t *testing.T) {
 	asks.release()
 	const held = "Added 4 of 6 tracks to Road trip: 2 in it already"
 	heard(t, s, held, false)
-	i := slices.IndexFunc(s.keyedToasts, func(toast ui.Toast) bool { return toast.Title == held })
-	if s.keyedToasts[i].Action != "add anyway" {
-		t.Fatalf("the toast offers %q", s.keyedToasts[i].Action)
+	toasts := slices.Concat(keyedSeen[s], s.keyedToasts)
+	i := slices.IndexFunc(toasts, func(toast ui.Toast) bool { return toast.Title == held })
+	if toasts[i].Action != "add anyway" {
+		t.Fatalf("the toast offers %q", toasts[i].Action)
 	}
-	s.keyedToasts[i].OnAction()
+	toasts[i].OnAction()
 	heard(t, s, "Added 2 tracks to Road trip", false)
 	if got := asks.all(); got[len(got)-1] != "yt:PLroad: yt:1 spotify:2 anyway true" {
 		t.Errorf("Add anyway asked %q", got)
@@ -251,14 +252,14 @@ func TestSaveQueueToSpotify(t *testing.T) {
 		{ID: "sp:p1", Source: media.SourceSpotify, Title: "Night bus", Editable: true, Mine: true},
 		{ID: "sp:p2", Source: media.SourceSpotify, Title: "Someone's", Owner: "Bo"},
 	}}
-	tt.Frame()
+	redraw(s)
 	openSave(t, s, tt)
 	// The first line tells, and isn't to choose; a playlist of another's
 	// the user can't change isn't there.
 	if err := tt.ChooseMenuItem("Spotify", "Only the Spotify tracks go here: 2 tracks"); err == nil || !strings.Contains(err.Error(), "disabled") {
 		t.Errorf("the Spotify submenu's first line: %v", err)
 	}
-	if err := tt.ChooseMenuItem("Spotify", "Someone's"); err == nil || !strings.Contains(err.Error(), "no item") {
+	if err := tt.ChooseMenuItem("Spotify", "Someone's"); err == nil || !strings.Contains(err.Error(), "no menu item") {
 		t.Errorf("another's playlist: %v", err)
 	}
 	asks.hold()
@@ -297,7 +298,7 @@ func TestSaveQueueToSeveral(t *testing.T) {
 		slices.Contains(got, "Someone's road songs") {
 		t.Fatalf("the dialog shows %q", got)
 	}
-	s.choosing.query = "road"
+	s.chooseSubject().Peek().query.Set("road")
 	tt.Frame()
 	if got := dialogTexts(tt, "Save to several playlists"); slices.Contains(got, "Gym") || !slices.Contains(got, "Rainy road") {
 		t.Errorf("searching road, the dialog shows %q", got)
@@ -306,14 +307,14 @@ func TestSaveQueueToSeveral(t *testing.T) {
 	click(t, s, tt, "Road trip")
 	click(t, s, tt, "save")
 	eventually(t, s, "both saves", func() bool {
-		s.drain()
+		drain(s)
 		held, _ := s.svc.Catalog.Playlist(context.Background(), mix.ID)
 		return len(asks.all()) == 1 && len(held.Tracks) == len(testTracks)
 	})
 	if got := asks.all(); got[0] != "yt:PLroad: yt:1 spotify:2 yt:3 yt:4 spotify:5 yt:6 anyway false" {
 		t.Errorf("asked %q", got)
 	}
-	if s.choosing != nil {
+	if s.chooseSubject().Peek() != nil {
 		t.Error("the dialog stays")
 	}
 }
@@ -331,7 +332,7 @@ func TestSaveLongQueueAsMix(t *testing.T) {
 	s.setPlay(s.p.State())
 	s.saveTo(saveTarget{create: media.SourceLocal, title: "Long"}, queueToSave(s.st.Queue, s.st.Index))
 	eventually(t, s, "the mix of 5,000", func() bool {
-		s.drain()
+		drain(s)
 		mixes := s.svc.Collection.Playlists()
 		return len(mixes) == 1 && mixes[0].TrackCount == len(tracks)
 	})

@@ -90,7 +90,7 @@ func TestFollowArtistSignedOut(t *testing.T) {
 	if !tt.HasText("Harbour Lights: following in MixMusic") {
 		t.Errorf("no toast: %q", tt.Texts())
 	}
-	if l := s.loads["releases"].(*loaded[[]media.Release]); !l.again {
+	if l := s.loads["releases"].(*loaded[[]media.Release]); !readAgain(l) {
 		t.Error("the new releases aren't asked again for the artist followed")
 	}
 	if got := s.svc.Collection.FollowedArtists(); len(got) != 1 || got[0].Name != "Harbour Lights" || got[0].Subtitle != "" {
@@ -102,7 +102,7 @@ func TestFollowArtistSignedOut(t *testing.T) {
 	if err := tt.ChooseMenuItem("Unfollow"); err != nil {
 		t.Fatal(err)
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if s.svc.Collection.FollowsArtist(testArtist.ID) || !headSays(tt, "follow") || headSays(tt, "following") {
 		t.Errorf("unfollowed from the menu: %q", tt.Texts())
@@ -113,7 +113,7 @@ func TestFollowArtistSignedOut(t *testing.T) {
 	if err := tt.ChooseMenuItem("Follow"); err != nil {
 		t.Fatal(err)
 	}
-	s.drain()
+	drain(s)
 	show(s, tt, "/library/artists")
 	if !showsText(tt.Texts(), "Followed in MixMusic") || !tt.HasText("Harbour Lights") {
 		t.Errorf("Library › Artists shows %q", tt.Texts())
@@ -171,7 +171,7 @@ func TestLocalFollowSignedIn(t *testing.T) {
 	if err := s.svc.Collection.SetArtistFollowed(testArtist, true); err != nil {
 		t.Fatal(err)
 	}
-	tt.Frame()
+	redraw(s)
 	if !headSays(tt, "following") {
 		t.Fatalf("the page shows %q", tt.Texts())
 	}
@@ -186,10 +186,10 @@ func TestLocalFollowSignedIn(t *testing.T) {
 		t.Fatal(err)
 	}
 	s.loads["artist:"+testArtist.ID].(*loaded[media.Artist]).value.Following = true
-	tt.Frame()
+	redraw(s)
 	click(t, s, tt, "following")
 	eventually(t, s, "the unfollow on YouTube Music", func() bool { return len(f.made()) == 1 })
-	tt.Frame()
+	redraw(s)
 	if s.svc.Collection.FollowsArtist(testArtist.ID) || f.made()[0] != "unfollow "+testArtist.ID || !headSays(tt, "follow") {
 		t.Errorf("unfollowed in both: %q, asked the service to %q", tt.Texts(), f.made())
 	}
@@ -212,7 +212,7 @@ func TestFollowArtistFromTile(t *testing.T) {
 		if err := tt.ChooseMenuItem(want.item); err != nil {
 			t.Fatal(err)
 		}
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if follows := s.svc.Collection.FollowsArtist(testArtist.ID); follows != (want.item == "Follow") {
 			t.Errorf("after %s, following is %v", want.item, follows)
@@ -249,17 +249,17 @@ func TestNewReleasesShelf(t *testing.T) {
 	if !showsText(tt.Texts(), "2026 · Harbour Lights") {
 		t.Errorf("the year Pier at Night came out: %q", tt.Texts())
 	}
-	s.homeFilter = slices.IndexFunc(homeFilters, func(f struct {
+	s.homePivot().Set(slices.IndexFunc(homeFilters, func(f struct {
 		label  func() string
 		source media.Source
 	}) bool {
 		return f.source == media.SourceYouTube
-	})
-	tt.Frame()
+	}))
+	redraw(s)
 	if tt.HasText("Low Tide") || !tt.HasText("Pier at Night") {
 		t.Errorf("Home › YouTube Music shows %q", tt.Texts())
 	}
-	s.homeFilter = 0
+	s.homePivot().Set(0)
 	// This run's look found one.
 	s.loads["releases"] = &loaded[[]media.Release]{done: true, value: releases[1:]}
 	show(s, tt, "/library/artists")

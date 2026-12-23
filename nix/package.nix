@@ -1,14 +1,14 @@
 # MixMusic for Linux, built from source. MyGo needs no C toolchain: it
-# loads GTK, WebKitGTK, the tray's AppIndicator, the keyring and the sound
-# libraries as it runs, which the wrapper finds for it.
+# loads GTK 4, WebKitGTK 6.0, Vulkan, the keyring and the sound libraries
+# as it runs, which the wrapper finds for it. The tray goes over D-Bus.
 {
   lib,
   buildGoModule,
   go_1_27,
-  wrapGAppsHook3,
+  wrapGAppsHook4,
   copyDesktopItems,
   makeDesktopItem,
-  gtk3,
+  gtk4,
   glib,
   glib-networking,
   gsettings-desktop-schemas,
@@ -17,11 +17,10 @@
   at-spi2-core,
   gdk-pixbuf,
   libepoxy,
-  webkitgtk_4_1,
+  webkitgtk_6_0,
   libsoup_3,
-  libayatana-appindicator,
-  libdbusmenu-gtk3,
-  gtk-layer-shell,
+  gtk4-layer-shell,
+  vulkan-loader,
   libsecret,
   libpulseaudio,
   alsa-lib,
@@ -31,18 +30,17 @@
 let
   # What MixMusic loads as it runs, by these libraries' names.
   runtimeLibraries = [
-    gtk3
+    gtk4
     glib
     cairo
     pango
     at-spi2-core
     gdk-pixbuf
     libepoxy
-    webkitgtk_4_1
+    webkitgtk_6_0
     libsoup_3
-    libayatana-appindicator
-    libdbusmenu-gtk3
-    gtk-layer-shell
+    gtk4-layer-shell
+    vulkan-loader
     libsecret
     libpulseaudio
     alsa-lib
@@ -59,7 +57,7 @@ in
   # only the packages imported, so a new import of a module MixMusic already
   # uses leaves it as it is (#839).
   proxyVendor = true;
-  vendorHash = "sha256-Pn3bVAp8ToiZyhXjsmW83M+uACtrX3JgP00l4haE8PQ=";
+  vendorHash = "sha256-W2BhZtk9cw+Soogr37tHyT2Ejb5EsmHgsZ1ezGvgfNA=";
 
   subPackages = [ "." ];
   env.CGO_ENABLED = "0";
@@ -71,7 +69,7 @@ in
   doCheck = false;
 
   nativeBuildInputs = [
-    wrapGAppsHook3
+    wrapGAppsHook4
     copyDesktopItems
   ];
   # For the wrapper: GSettings' schemas, and TLS for WebKitGTK's sign-in.

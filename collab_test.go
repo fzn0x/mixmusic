@@ -202,7 +202,7 @@ func choosePage(t *testing.T, s *shell, tt *ui.Tester, item string) {
 	if err := tt.ChooseMenuItem(item); err != nil {
 		t.Fatalf("%v: the menu is %q", err, tt.Menu())
 	}
-	s.drain()
+	drain(s)
 	tt.Frame()
 }
 
@@ -219,7 +219,7 @@ func heard(t *testing.T, s *shell, message string, isError bool) {
 		if time.Now().After(deadline) {
 			t.Fatalf("no toast says %q: %+v", message, s.notes)
 		}
-		s.drain()
+		drain(s)
 	}
 }
 
@@ -251,7 +251,7 @@ func TestInviteCollaborators(t *testing.T) {
 		t.Fatalf("the menu of a playlist of the user's is %q", items)
 	}
 	choosePage(t, s, tt, "Invite collaborators")
-	if q := s.asking; q == nil || q.ok != "invite" || !strings.Contains(q.message, "unlisted") || !strings.Contains(q.message, lanternList.Title) {
+	if q := s.asking.Peek(); q == nil || q.ok != "invite" || !strings.Contains(q.message, "unlisted") || !strings.Contains(q.message, lanternList.Title) {
 		t.Fatalf("inviting to a private playlist asks %+v", q)
 	}
 	if len(asks.asked()) != 0 {
@@ -282,7 +282,7 @@ func TestInviteCollaborators(t *testing.T) {
 
 	// Unlisted now, it invites again without asking.
 	choosePage(t, s, tt, "Invite collaborators")
-	if s.asking != nil {
+	if s.asking.Peek() != nil {
 		t.Fatalf("inviting to an unlisted playlist asks %+v", s.asking)
 	}
 	until(t, s, tt, "the second invite", func() bool { return len(asks.asked()) == 2 })
@@ -291,7 +291,7 @@ func TestInviteCollaborators(t *testing.T) {
 	}
 
 	choosePage(t, s, tt, "Stop collaboration")
-	if q := s.asking; q == nil || q.ok != "stop" || !strings.Contains(q.message, "takes the collaborators off Lantern songs") {
+	if q := s.asking.Peek(); q == nil || q.ok != "stop" || !strings.Contains(q.message, "takes the collaborators off Lantern songs") {
 		t.Fatalf("stopping asks %+v", q)
 	}
 	if got := asks.asked(); got[len(got)-1] == "stop yt:PLlanterns" {
@@ -356,7 +356,7 @@ func TestMakeCollaborative(t *testing.T) {
 	copied := copies(t)
 	s, tt := collabShell(t, signedInTo(false, true), roadList, roadList, bandPractice)
 	choosePage(t, s, tt, "Make collaborative")
-	if q := s.asking; q == nil || q.ok != "make collaborative" || !strings.Contains(q.message, "profile") {
+	if q := s.asking.Peek(); q == nil || q.ok != "make collaborative" || !strings.Contains(q.message, "profile") {
 		t.Fatalf("making a public playlist collaborative asks %+v", q)
 	}
 	asks.hold()
@@ -373,13 +373,13 @@ func TestMakeCollaborative(t *testing.T) {
 	if p := shownPlaylist(s, roadList.ID); !p.Collaborative || p.Privacy != media.Private {
 		t.Errorf("the page shows collaborative %v, privacy %q", p.Collaborative, p.Privacy)
 	}
-	if l := s.loads["spotify:playlists"].(*loaded[[]media.Playlist]); !l.again {
+	if l := s.loads["spotify:playlists"].(*loaded[[]media.Playlist]); !readAgain(l) {
 		t.Error("the library doesn't read its playlists again")
 	}
 
 	asks.hold()
 	choosePage(t, s, tt, "Stop collaboration")
-	if s.asking != nil {
+	if s.asking.Peek() != nil {
 		t.Fatalf("stopping asks %+v", s.asking)
 	}
 	asks.release()
@@ -394,7 +394,7 @@ func TestMakeCollaborative(t *testing.T) {
 	s, tt = collabShell(t, signedInTo(false, true), private)
 	asks.hold()
 	choosePage(t, s, tt, "Make collaborative")
-	if s.asking != nil {
+	if s.asking.Peek() != nil {
 		t.Fatalf("a playlist off the profile asks %+v", s.asking)
 	}
 	asks.release()
@@ -428,7 +428,7 @@ func TestCollaborationsShelf(t *testing.T) {
 
 	// Without collaborations, no shelf.
 	s.loads["spotify:playlists"] = &loaded[[]media.Playlist]{done: true, value: []media.Playlist{roadList, followedList}}
-	tt.Frame()
+	redraw(s)
 	if _, ok := findFold(tt, "Playlists you collaborate on"); ok || !tt.HasText(roadList.Title) {
 		t.Errorf("without collaborations, the library shows %q", tt.Texts())
 	}
@@ -513,7 +513,7 @@ func TestDragInSpotifyPlaylist(t *testing.T) {
 	dragTrack(t, s, tt, bandTracks[1].Title, bandTracks[2].Title)
 	asks.release()
 	heard(t, s, "spotify: Spotify refused to change the playlist", true)
-	if l := s.loads["playlist:"+bandPractice.ID].(*loaded[media.Playlist]); !l.again {
+	if l := s.loads["playlist:"+bandPractice.ID].(*loaded[media.Playlist]); !readAgain(l) {
 		t.Error("the page doesn't read the playlist again")
 	}
 
@@ -562,7 +562,7 @@ func TestShareMixOnYouTube(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if s.naming == nil || s.naming.value != "Night walk" || s.naming.confirm != "share" {
+	if s.naming.Peek() == nil || s.naming.Peek().value.Peek() != "Night walk" || s.naming.Peek().confirm != "share" {
 		t.Fatalf("sharing asks %+v", s.naming)
 	}
 	// Cleared, Keep it in step copies the mix once (mixsync_test.go).

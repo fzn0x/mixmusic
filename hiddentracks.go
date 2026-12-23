@@ -6,6 +6,7 @@ import (
 	"errors"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -34,12 +35,12 @@ func (s *shell) tracksHidden(p media.Playlist) bool {
 	return !s.accounts().Spotify.WebSession && tracksHidden(p)
 }
 
-// hiddenTracksPage is the page of a Spotify playlist whose tracks Spotify
+// hiddenTracksBody is the page of a Spotify playlist whose tracks Spotify
 // shows apps none of: what it tells of the playlist, or for one of its
 // own, which it tells nothing of, what the user's library does, with a way
 // to open it on Spotify and to save it, rather than an error, and to copy
 // it into a mix through a plugin that reads it (#654).
-func (s *shell) hiddenTracksPage(c *ui.Context, key string, res *loaded[media.Playlist]) {
+func (s *shell) hiddenTracksBody(key string, res *loaded[media.Playlist]) {
 	p := res.value
 	why := locales.HiddenWhyOthers()
 	if errors.Is(res.err, spotify.ErrPlaylistNotShown) {
@@ -58,8 +59,8 @@ func (s *shell) hiddenTracksPage(c *ui.Context, key string, res *loaded[media.Pl
 	if p.Title == "" {
 		p.Title = locales.HiddenSpotifyPlaylist()
 	}
-	s.pageScroll(c, func() {
-		s.pageHeader(c, p.Title, nil, nil)
+	{
+		s.pageHeader(p.Title, nil, nil)
 		facts := texts(p.Owner, collaborativeFact(p))
 		if p.TrackCount > 0 {
 			facts = append(facts, fact{text: locales.LibraryTrackCount(p.TrackCount)})
@@ -67,8 +68,8 @@ func (s *shell) hiddenTracksPage(c *ui.Context, key string, res *loaded[media.Pl
 		menu := s.collectionMenu(p.Title, nil, p.URL, p.Source, "")
 		h := headProps{title: p.Title, art: p.Artwork, source: p.Source, facts: facts, description: p.Description,
 			menu: func(m *ui.Menu) {
-				if s.copying == "" && len(s.importsOf().PlaylistPlugins()) > 0 && m.Item(locales.CollectionCopyIntoMix()).Chosen() {
-					s.copyPlaylist(q)
+				if s.copying == "" && len(s.importsOf().PlaylistPlugins()) > 0 {
+					m.Item(locales.CollectionCopyIntoMix()).OnClick(func() { s.copyPlaylist(q) })
 				}
 				menu(m)
 			}}
@@ -84,35 +85,35 @@ func (s *shell) hiddenTracksPage(c *ui.Context, key string, res *loaded[media.Pl
 				})
 			}
 		}
-		s.collectionHead(c, h)
-		s.emptyLine(c, why)
-		s.copyOffer(c, q)
-	})
+		s.collectionHead(h)
+		s.emptyLine(why)
+		s.copyOffer(q)
+	}
 }
 
 // copyOffer offers to copy the playlist q names, of Spotify's, whose
 // tracks Spotify shows apps none of, into a mix, naming the plugins that
 // read it, and what they get; without one, it says a plugin is needed,
 // with a way to the plugins of the marketplace.
-func (s *shell) copyOffer(c *ui.Context, q app.PlaylistQuery) {
+func (s *shell) copyOffer(q app.PlaylistQuery) {
 	k := &s.lk
 	plugins := s.importsOf().PlaylistPlugins()
-	ui.Column(c).Gap(8).Children(func() {
+	ui.Column().Style(style.Gap(8)).Children(func() {
 		if len(plugins) == 0 {
-			ui.Text(c, locales.PlaylistCopyNeedsPlugin()).FontSize(k.bodySize()).TextColor(k.muted).MaxWidth(720)
-			if s.link(c, "copy-get-plugins", locales.PluginSettingsGetPlugins()) {
-				s.navigate("/marketplace/plugins")
-			}
+			ui.Text(locales.PlaylistCopyNeedsPlugin()).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.MaxWidth(720))
+			s.link("copy-get-plugins", locales.PluginSettingsGetPlugins(), func() { s.navigate("/marketplace/plugins") })
 			return
 		}
 		label := locales.CollectionCopyIntoMix()
 		if s.copying == q.ID {
 			label = locales.PlaylistCopyReading()
 		}
-		if s.button(c, "copy-into-mix", label, false).Disabled(s.copying != "").Clicked() && s.copying == "" {
-			s.copyPlaylist(q)
-		}
-		ui.Text(c, locales.PlaylistCopyBy(strings.Join(plugins, ", "))).FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(720)
+		s.button("copy-into-mix", label, false).Disabled(s.copying != "").OnClick(func() {
+			if s.copying == "" {
+				s.copyPlaylist(q)
+			}
+		})
+		ui.Text(locales.PlaylistCopyBy(strings.Join(plugins, ", "))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(720))
 	})
 }
 
@@ -127,18 +128,20 @@ func (s *shell) copyPlaylist(q app.PlaylistQuery) {
 	}
 	s.askNewImport(func() {
 		s.copying = q.ID
+		s.touch()
 		go func() {
 			ctx, cancel := context.WithTimeout(context.Background(), wholeWait)
 			defer cancel()
 			read, err := s.importsOf().CopyPlaylist(ctx, q)
 			s.update(func() {
 				s.copying = ""
+				s.touch()
 				if err != nil {
 					title := cmp.Or(read.Title, q.Title, locales.HiddenSpotifyPlaylist())
-					s.notes = append(s.notes, player.Notice{Message: locales.PlaylistCopyFailed(title, errorText(err)), Error: true})
+					s.tell(player.Notice{Message: locales.PlaylistCopyFailed(title, errorText(err)), Error: true})
 					return
 				}
-				s.imports = importView{watching: s.imports.watching}
+				s.resetImport()
 				s.openImport()
 			})
 		}()

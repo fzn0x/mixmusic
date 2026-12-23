@@ -67,13 +67,13 @@ func dragTrack(t *testing.T, s *shell, tt *ui.Tester, from, onto string) {
 	if !ok || !ok2 {
 		t.Fatalf("the list doesn't show %q and %q: %q", from, onto, tt.Texts())
 	}
-	tt.Press(a.X+4, a.Y+4)
+	tt.Press(pt(a.X+4, a.Y+4), 0)
 	for step := float32(1); step <= 8; step++ {
-		tt.Move(a.X+4, a.Y+4+(b.Y-a.Y)*step/8)
+		tt.MoveTo(pt(a.X+4, a.Y+4+(b.Y-a.Y)*step/8))
 		tt.Frame()
 	}
-	tt.Release(b.X+4, b.Y+4)
-	s.drain()
+	tt.Release(pt(b.X+4, b.Y+4))
+	drain(s)
 	tt.Frame()
 }
 
@@ -105,18 +105,18 @@ func TestMoveInMixWithKeys(t *testing.T) {
 	focusOn(t, tt, lead)
 	for range 2 {
 		tt.Key(ui.Alt, ui.KeyDown)
-		s.drain()
+		drain(s)
 		tt.Frame()
 		tt.Frame()
 	}
 	if got, want := mixOrder(t, s, id), []int{1, 2, 0, 3}; !slices.Equal(got, want) {
 		t.Errorf("after Alt+Down twice, the mix holds %v, want %v", got, want)
 	}
-	if info, _ := tt.Access(lead); !info.Focused {
+	if info, _ := tt.AccessNamed(lead); !info.Focused {
 		t.Errorf("the focus didn't follow the track down")
 	}
 	tt.Key(ui.Alt, ui.KeyUp)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Frame()
 	if got, want := mixOrder(t, s, id), []int{1, 0, 2, 3}; !slices.Equal(got, want) {
@@ -127,10 +127,10 @@ func TestMoveInMixWithKeys(t *testing.T) {
 	}
 	// The first track goes no higher.
 	tt.Key(ui.Alt, ui.KeyUp)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Key(ui.Alt, ui.KeyUp)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if got, want := mixOrder(t, s, id), []int{0, 1, 2, 3}; !slices.Equal(got, want) {
 		t.Errorf("past the top, the mix holds %v, want %v", got, want)
@@ -154,7 +154,7 @@ func TestSortedMixStays(t *testing.T) {
 func focusOn(t *testing.T, tt *ui.Tester, label string) {
 	t.Helper()
 	for range 150 {
-		if info, _ := tt.Access(label); info.Focused {
+		if info, _ := tt.AccessNamed(label); info.Focused {
 			return
 		}
 		tt.Key(0, ui.KeyTab)
@@ -237,9 +237,9 @@ func TestRefusedYouTubeMove(t *testing.T) {
 		if time.Now().After(deadline) {
 			t.Fatalf("no refusal told: %+v", s.notes)
 		}
-		s.drain()
+		drain(s)
 	}
-	if l := s.loads["playlist:"+id].(*loaded[media.Playlist]); !l.again {
+	if l := s.loads["playlist:"+id].(*loaded[media.Playlist]); !readAgain(l) {
 		t.Error("the page doesn't read the playlist again")
 	}
 }

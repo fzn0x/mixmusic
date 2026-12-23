@@ -14,8 +14,10 @@ func TestAddedLanguagesSayMyGosWords(t *testing.T) {
 	if err := addFixture(); err != nil {
 		t.Fatal(err)
 	}
-	text := "hello"
-	tt := ui.NewTester(func(c *ui.Context) { ui.TextInput(c, &text).Label("field") }, 300, 100)
+	text := ui.NewSignal("hello")
+	tt := ui.NewTester(func() {
+		ui.TextInput(text).Label("field")
+	}, 300, 100)
 	tt.SetLocale("qaa")
 	tt.Frame()
 	if err := tt.RightClick("field"); err != nil {

@@ -4758,7 +4758,7 @@
   "wavyProgressDescription": "सीक बारचा वाजलेला भाग हलकी लाट असतो जी संगीत वाजत असताना हलते आणि पॉझ असताना सपाट राहते. तुमची सिस्टम कमी हालचाल मागत असताना ती स्थिर राहते.",
   "wavyProgressTitle": "लहरी प्रगती बार",
   "webViewMissing": "{feature, select, signIn {YouTube Music मध्ये साइन इन करण्यासाठी} spotifySignIn {Spotify मध्ये साइन इन करण्यासाठी} spotify {MixMusic मध्ये Spotify वाजवण्यासाठी} videos {म्युझिक व्हिडिओ दाखवण्यासाठी} other {यासाठी}} सिस्टमचे वेबव्ह्यू लागते, जे या संगणकावर नाही",
-  "webViewMissingLinux": "{feature, select, signIn {YouTube Music मध्ये साइन इन करण्यासाठी} spotifySignIn {Spotify मध्ये साइन इन करण्यासाठी} spotify {MixMusic मध्ये Spotify वाजवण्यासाठी} videos {म्युझिक व्हिडिओ दाखवण्यासाठी} other {यासाठी}} WebKitGTK लागते, जे या संगणकावर नाही: Debian आणि Ubuntu वर libwebkit2gtk-4.1-0, Fedora वर webkit2gtk4.1 इंस्टॉल करा",
+  "webViewMissingLinux": "{feature, select, signIn {YouTube Music मध्ये साइन इन करण्यासाठी} spotifySignIn {Spotify मध्ये साइन इन करण्यासाठी} spotify {MixMusic मध्ये Spotify वाजवण्यासाठी} videos {म्युझिक व्हिडिओ दाखवण्यासाठी} other {यासाठी}} WebKitGTK लागते, जे या संगणकावर नाही: Debian आणि Ubuntu वर libwebkitgtk-6.0-4, Fedora वर webkitgtk6.0 इंस्टॉल करा",
   "webViewMissingWindows": "{feature, select, signIn {YouTube Music मध्ये साइन इन करण्यासाठी} spotifySignIn {Spotify मध्ये साइन इन करण्यासाठी} spotify {MixMusic मध्ये Spotify वाजवण्यासाठी} videos {म्युझिक व्हिडिओ दाखवण्यासाठी} other {यासाठी}} Microsoft चे WebView2 Runtime लागते, जे या संगणकावर नाही: ते https://go.microsoft.com/fwlink/p/?LinkId=2124703 वरून मिळवा",
   "welcomeChange": "तुम्ही हे कधीही सेटिंग्ज › खाती मध्ये बदलू शकता.",
   "welcomeContinue": "पुढे जा",

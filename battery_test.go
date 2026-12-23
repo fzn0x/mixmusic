@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/player"
@@ -26,6 +27,7 @@ func plugOf(t testing.TB, s *shell) (plug func(on bool)) {
 	return func(on bool) {
 		testOnBattery.Store(on)
 		s.a.CheckPower()
+		s.saves.Set(s.savesNow()) // as refresh does, which it has the window do
 	}
 }
 
@@ -42,7 +44,10 @@ func batteryShell(t *testing.T) (s *shell, plug func(on bool)) {
 func TestBatterySaving(t *testing.T) {
 	s, plug := batteryShell(t)
 	var still bool
-	tt := ui.NewTester(func(c *ui.Context) { still = s.still(c); ui.Column(c).Fill() }, 100, 100)
+	tt := partTester(t, s, func() {
+		ui.Dynamic(func() { still = s.still() })
+		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill))
+	}, 100, 100)
 	for _, c := range []struct {
 		battery, on, reduce, saving, still bool
 	}{
@@ -55,7 +60,7 @@ func TestBatterySaving(t *testing.T) {
 		plug(c.battery)
 		s.setPref(func(st *settings.Settings) { st.LighterOnBattery = c.on })
 		tt.SetPreferences(ui.Preferences{ReduceMotion: c.reduce})
-		tt.Frame()
+		redraw(s)
 		if got := s.saving(); got != c.saving || still != c.still {
 			t.Errorf("battery %v, switch %v, reduce %v: saving %v, still %v; want %v, %v", c.battery, c.on, c.reduce, got, still, c.saving, c.still)
 		}
@@ -72,9 +77,13 @@ func TestBatteryGrounds(t *testing.T) {
 	s.p.PlayTracks(testTracks, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing })
 	ground := func() *ui.Tester {
-		tt := ui.NewTester(func(ctx *ui.Context) {
-			s.setPlay(s.p.State())
-			s.ground(ctx, ui.Column(ctx).Fill())
+		// The grounds of the windows before go, whose clocks are others.
+		for _, was := range shownOf[s] {
+			was.Close()
+		}
+		shownOf[s] = nil
+		tt := partTester(t, s, func() {
+			s.ground(ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)))
 		}, 200, 160)
 		tt.Frame()
 		return tt
@@ -86,7 +95,7 @@ func TestBatteryGrounds(t *testing.T) {
 		// The lights drift across and back: they start a quarter of the way
 		// across, so that the 3 s below don't span a turn.
 		start := auroraStart
-		auroraStart = tt.Now().Add(-auroraPeriod / 4)
+		auroraStart = s.ctx.Now().Add(-auroraPeriod / 4)
 		t.Cleanup(func() { auroraStart = start })
 		for _, battery := range []bool{false, true, false} {
 			plug(battery)
@@ -97,7 +106,7 @@ func TestBatteryGrounds(t *testing.T) {
 			if moved == battery {
 				t.Errorf("%s with battery %v: the ground moved %v", theme, battery, moved)
 			}
-			if battery && tt.FramePending() {
+			if battery && tt.FrameRequested() {
 				t.Errorf("%s on battery still asks for frames", theme)
 			}
 		}
@@ -107,8 +116,8 @@ func TestBatteryGrounds(t *testing.T) {
 		move  func()
 		long  time.Duration
 	}{
-		{"greenroom", func() { s.artColor = "#d8572a" }, tintFade},
-		{"glasshouse", func() { s.artColor = "#2a6fd8" }, tintFade},
+		{"greenroom", func() { setArtColor(s, "#d8572a") }, tintFade},
+		{"glasshouse", func() { setArtColor(s, "#2a6fd8") }, tintFade},
 		{"anime", func() {
 			i := s.p.State().Index
 			s.p.Next()
@@ -118,18 +127,18 @@ func TestBatteryGrounds(t *testing.T) {
 		wear(s, c.theme, nil)
 		for _, battery := range []bool{false, true} {
 			plug(battery)
-			s.artColor = ""
+			setArtColor(s, "")
 			tt := ground()
 			tt.Advance(c.long + time.Second)
 			c.move()
-			tt.Frame()
+			redraw(s)
 			before := pix(tt)
 			tt.Advance(c.long / 2)
 			if moved := !bytes.Equal(before, pix(tt)); moved == battery {
 				t.Errorf("%s with battery %v: the ground moved %v halfway through its change", c.theme, battery, moved)
 			}
 			tt.Advance(c.long)
-			if tt.FramePending() {
+			if tt.FrameRequested() {
 				t.Errorf("%s with battery %v: the ground asks for frames after its change", c.theme, battery)
 			}
 		}
@@ -143,10 +152,10 @@ func TestBatteryDialogs(t *testing.T) {
 	s, plug := batteryShell(t)
 	for _, theme := range []string{"aurora", "glasshouse"} {
 		wear(s, theme, nil)
-		face := func(under ui.Color) color.NRGBA {
-			tt := ui.NewTester(func(ctx *ui.Context) {
-				ui.Column(ctx).Fill().Background(under).Children(func() {
-					s.frosted(ui.Column(ctx)).Width(120).Height(80)
+		face := func(under style.Color) color.NRGBA {
+			tt := partTester(t, s, func() {
+				ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(under)).Children(func() {
+					s.frosted(ui.Column()).Style(style.Width(120), style.Height(80))
 				})
 			}, 200, 120)
 			tt.Frame()
@@ -154,7 +163,7 @@ func TestBatteryDialogs(t *testing.T) {
 		}
 		for _, battery := range []bool{false, true, false} {
 			plug(battery)
-			magenta, blue := face(ui.RGB(0xe1, 0x1d, 0x48)), face(ui.RGB(0x2a, 0x4b, 0xb8))
+			magenta, blue := face(style.RGB(0xe1, 0x1d, 0x48)), face(style.RGB(0x2a, 0x4b, 0xb8))
 			if solid := magenta == blue; solid != battery {
 				t.Errorf("%s with battery %v: the dialog is solid %v (%v over one tile, %v over another)", theme, battery, solid, magenta, blue)
 			}
@@ -169,10 +178,10 @@ func TestBatteryWavy(t *testing.T) {
 	s := playingAt(t)
 	plug := plugOf(t, s)
 	setWavy(t, s, true)
-	tt := ui.NewTester(s.view, 1280, 820)
-	tt.Frame()
+	tt := newTester(t, s, s.view, 1280, 820)
+	redraw(s)
 	tt.Advance(waveEase + 100*time.Millisecond)
-	mini := ui.NewTester(s.miniView, 420, 132)
+	mini := newTester(t, s, s.miniView, 420, 132)
 	mini.Frame()
 	mini.Advance(waveEase + 100*time.Millisecond)
 	for _, battery := range []bool{false, true, false} {
@@ -216,12 +225,14 @@ func TestBatterySungWords(t *testing.T) {
 	s, tt := sungIn(t, "en", lanterns, 2100*time.Millisecond)
 	plug := plugOf(t, s)
 	at := wordsAt(t, s, tt, "Lanterns drifting home", "Lanterns", "drifting", "home")
+	end := at[1]
+	end.X, end.W = end.X+end.W*0.6, end.W*0.4
 	for _, battery := range []bool{false, true, false} {
 		plug(battery)
-		s.drain()
+		drain(s)
 		tt.Frame()
 		img := tt.Image()
-		whole := lit(t, s, img, at[1], "drifting")
+		whole := lit(t, s, img, end, "drifting's end")
 		if whole != battery {
 			t.Errorf("battery %v: the word just begun is lit whole %v", battery, whole)
 		}
@@ -241,7 +252,7 @@ func TestBatteryVideo(t *testing.T) {
 	label := "Music video: " + track.Title
 	until(t, s, tt, "the picture", func() bool { return hasLabel(tt, label) })
 	plug(true)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if hasLabel(tt, label) {
 		t.Error("on battery, the picture plays by itself")
@@ -250,7 +261,7 @@ func TestBatteryVideo(t *testing.T) {
 		t.Errorf("on battery, no button plays the picture: %q", tt.Texts())
 	}
 	plug(false)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	until(t, s, tt, "the picture again", func() bool { return hasLabel(tt, label) })
 }
@@ -263,14 +274,14 @@ func TestBatteryClip(t *testing.T) {
 	label := "Album clip: " + testTracks[0].Title
 	until(t, s, tt, "the clip", func() bool { return hasLabel(tt, label) })
 	plug(true)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if hasLabel(tt, label) {
 		t.Error("on battery, the clip plays by itself")
 	}
 	until(t, s, tt, "the button", func() bool { return hasLabel(tt, "Play the moving cover") })
 	plug(false)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	until(t, s, tt, "the clip again", func() bool { return hasLabel(tt, label) })
 }
@@ -285,14 +296,14 @@ func TestBatteryMovingCover(t *testing.T) {
 	label := "Moving cover: " + track.Title
 	until(t, s, tt, "the GIF", func() bool { return hasLabel(tt, label) })
 	plug(true)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Advance(time.Second)
 	if hasLabel(tt, label) {
 		t.Error("on battery, the GIF moves")
 	}
 	plug(false)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	until(t, s, tt, "the GIF again", func() bool { return hasLabel(tt, label) })
 }
@@ -313,7 +324,7 @@ func TestBatteryFrames(t *testing.T) {
 	click(t, s, tt, "Show the cover")
 	for _, battery := range []bool{false, true, false} {
 		plug(battery)
-		s.drain()
+		drain(s)
 		tt.Frame()
 		asked = asked[:0]
 		tt.Advance(time.Second)

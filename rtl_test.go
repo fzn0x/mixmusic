@@ -65,8 +65,8 @@ func rtlShell(t *testing.T, layout settings.Layout) *shell {
 }
 
 // rtlTester is the main window of s, w by h, laid out in d.
-func rtlTester(s *shell, w, h int, d ui.Direction) *ui.Tester {
-	tt := ui.NewTester(s.view, w, h)
+func rtlTester(t testing.TB, s *shell, w, h int, d ui.Direction) *ui.Tester {
+	tt := newTester(t, s, s.view, float32(w), float32(h))
 	tt.SetDirection(d)
 	return tt
 }
@@ -100,8 +100,8 @@ func TestRightToLeftMirrors(t *testing.T) {
 	const w = 1280
 	for _, layout := range settings.Layouts {
 		s := rtlShell(t, layout)
-		s.panel = "queue"
-		ltr, rtl := rtlTester(s, w, 820, ui.LeftToRight), rtlTester(s, w, 820, ui.RightToLeft)
+		s.panel.Set("queue")
+		ltr, rtl := rtlTester(t, s, w, 820, ui.LeftToRight), rtlTester(t, s, w, 820, ui.RightToLeft)
 		show(s, ltr, "/")
 		show(s, rtl, "/")
 		for _, label := range []string{locales.RailCollapse(), locales.TopbarBack(), locales.TopbarForward(), locales.TopbarPalette(),
@@ -124,7 +124,7 @@ func TestRightToLeftMirrors(t *testing.T) {
 func TestRightToLeftTitleBar(t *testing.T) {
 	const w = 1280
 	s := rtlShell(t, settings.LayoutTiles)
-	tt := rtlTester(s, w, 820, ui.RightToLeft)
+	tt := rtlTester(t, s, w, 820, ui.RightToLeft)
 	left := ui.TitleBar{Height: 28, Left: 69}
 	tt.SetTitleBar(left)
 	show(s, tt, "/")
@@ -146,14 +146,18 @@ func TestRightToLeftTitleBar(t *testing.T) {
 func TestLineIconTurns(t *testing.T) {
 	for _, d := range []ui.Direction{ui.LeftToRight, ui.RightToLeft} {
 		got := map[string]*ui.SVG{}
-		tt := ui.NewTester(func(c *ui.Context) {
-			ui.Row(c).Children(func() {
+		// A window's direction is set before it opens, as setLanguage
+		// makes the windows again.
+		tt := newTester(t, nil, func() {
+			ui.Dynamic(func() {
+				ui.Current().Direction()
 				for _, name := range []string{"back", "forward", "sidebar", "next", "play", "search"} {
-					got[name] = lineIcon(c, name)
+					got[name] = lineIcon(name)
 				}
 			})
 		}, 100, 100)
 		tt.SetDirection(d)
+		tt.Frame()
 		for name, svg := range got {
 			want := icon(name)
 			if m, ok := mirroredIcons[name]; ok && d == ui.RightToLeft {
@@ -173,24 +177,48 @@ func TestLineIconTurns(t *testing.T) {
 // The bars fill from the left: a click a quarter along seeks a quarter in.
 func TestRightToLeftMediaControls(t *testing.T) {
 	s := rtlShell(t, settings.LayoutTiles)
-	s.panel = ""
-	tt := rtlTester(s, 1280, 820, ui.RightToLeft)
+	s.panel.Set("")
+	tt := rtlTester(t, s, 1280, 820, ui.RightToLeft)
 	show(s, tt, "/")
 	inOrder(t, tt, "the player bar", locales.PlayerShuffle(), locales.PlayerPrevious(), locales.PlayerPause(), locales.PlayerNext(),
 		locales.PlayerRepeatOff())
 	inOrder(t, tt, "the seek bar", "1:00", locales.PlayerSeek())
 	inOrder(t, tt, "the volume", locales.VolumeMute(), locales.PlayerVolume())
 	seek := placeOf(t, tt, locales.PlayerSeek())
-	tt.ClickAt(seek.X+seek.W/4, seek.Y+seek.H/2)
+	tt.ClickAt(pt(seek.X+seek.W/4, seek.Y+seek.H/2))
 	s.settle(t, func(st player.State) bool { return st.Position > 40*time.Second && st.Position < 60*time.Second })
+	// The knob is under the click, and none is at the bar's other side.
+	tt.MoveTo(pt(1, 1))
+	tt.Advance(time.Second)
+	knob := func(x float32) int {
+		return brightIn(tt.Image(), ui.Rect{X: seek.X + seek.W*x - 6, Y: seek.Y, W: 12, H: seek.H})
+	}
+	if at, across := knob(0.25), knob(0.75); at < 50 || across > 0 {
+		t.Errorf("the seek bar's knob has %d bright pixels where the track plays, and %d across", at, across)
+	}
+	// So are the handles of a loop where a press takes them.
+	defer testLoops.Store(testLoops.Load())
+	testLoops.Store(true)
+	s.p.SetLoop(20*time.Second, 60*time.Second)
+	s.settle(t, func(st player.State) bool { return st.Loop.Active() })
+	tt.Frame()
+	pad := s.lk.theme.Space(5) / 2
+	from := pt(seek.X+pad+(seek.W-2*pad)*20/211, seek.Y+seek.H/2)
+	tt.PressButton(from, 0, 1)
+	if s.loopDrag.grab != 1 {
+		t.Errorf("a press on the loop's start took handle %d", s.loopDrag.grab)
+	}
+	tt.ReleaseButton(from, 0)
+	s.p.ClearLoop()
+	drain(s)
 	volume := placeOf(t, tt, locales.PlayerVolume())
-	tt.ClickAt(volume.X+volume.W/4, volume.Y+volume.H/2)
+	tt.ClickAt(pt(volume.X+volume.W/4, volume.Y+volume.H/2))
 	s.settle(t, func(st player.State) bool { return st.Volume > 0.1 && st.Volume < 0.4 })
 
 	show(s, tt, "/now-playing")
 	inOrder(t, tt, "the now playing page", locales.PlayerPause(), locales.PlayerNext())
 
-	mini := ui.NewTester(s.miniView, 420, 132)
+	mini := newTester(t, s, s.miniView, 420, 132)
 	mini.SetDirection(ui.RightToLeft)
 	inOrder(t, mini, "the mini player", locales.PlayerShuffle(), locales.PlayerPrevious(), locales.PlayerPause(), locales.PlayerNext())
 	if title := placeOf(t, mini, testTracks[1].Title); title.X+title.W > 420-100 {
@@ -201,10 +229,10 @@ func TestRightToLeftMediaControls(t *testing.T) {
 		t.Errorf("the mini player doesn't show %q: %q", want, mini.Texts())
 	}
 	bar := placeOf(t, mini, locales.PlayerSeek())
-	mini.ClickAt(bar.X+bar.W*3/4, bar.Y+bar.H/2)
+	mini.ClickAt(pt(bar.X+bar.W*3/4, bar.Y+bar.H/2))
 	s.settle(t, func(st player.State) bool { return st.Position > 150*time.Second && st.Position < 170*time.Second })
 
-	eq := rtlTester(s, 1280, 3600, ui.RightToLeft)
+	eq := rtlTester(t, s, 1280, 3600, ui.RightToLeft)
 	show(s, eq, "/settings/playback")
 	inOrder(t, eq, "the equalizer", locales.EqualizerBandDB(locales.EqualizerPreamp()), locales.EqualizerBandDB("32"),
 		locales.EqualizerBandDB("1k"), locales.EqualizerBandDB("16k"))
@@ -233,15 +261,15 @@ func TestRightToLeftRemote(t *testing.T) {
 		return ok
 	})
 	lt.Type(code)
-	lap.drain()
+	drain(lap)
 	lt.Frame()
 	click(t, lap, lt, "pair")
 	lt.SetDirection(ui.RightToLeft)
 	untilBoth(t, desk, dt, lap, lt, "what plays there", func() bool { return lt.HasText("Midnight City") })
 	inOrder(t, lt, "the remote", locales.PlayerPrevious(), locales.PlayerPause(), locales.PlayerNext(), locales.PlayerVolume())
 	seek := placeOf(t, lt, locales.PlayerSeek())
-	lt.ClickAt(seek.X+seek.W/4, seek.Y+seek.H/2)
-	lap.drain()
+	lt.ClickAt(pt(seek.X+seek.W/4, seek.Y+seek.H/2))
+	drain(lap)
 	desk.settle(t, func(st player.State) bool { return st.Position > 40*time.Second && st.Position < 65*time.Second })
 }
 
@@ -269,7 +297,7 @@ func TestRightToLeftNotch(t *testing.T) {
 // with today at its right under it.
 func TestRightToLeftStats(t *testing.T) {
 	s := rtlShell(t, settings.LayoutTiles)
-	tt := rtlTester(s, 1280, 1600, ui.RightToLeft)
+	tt := rtlTester(t, s, 1280, 1600, ui.RightToLeft)
 	show(s, tt, "/stats")
 	if today := placeOf(t, tt, locales.StatsToday()); today.X < 1280/2 {
 		t.Errorf("today is at %+v, at the left of the chart", today)
@@ -286,8 +314,8 @@ func TestRightToLeftPseudoLocale(t *testing.T) {
 	t.Cleanup(func() { i18n.SetLocaleFunc(func() string { return was }) })
 	xb := locales.In(i18n.PseudoBidi)
 	s := rtlShell(t, settings.LayoutBlend)
-	s.panel = "lyrics"
-	tt := rtlTester(s, 1280, 820, ui.RightToLeft)
+	s.panel.Set("lyrics")
+	tt := rtlTester(t, s, 1280, 820, ui.RightToLeft)
 	tt.SetLocale(i18n.PseudoBidi)
 	for _, p := range []string{"/", "/library/liked", "/now-playing", "/settings/playback", "/stats"} {
 		show(s, tt, p)
@@ -296,7 +324,7 @@ func TestRightToLeftPseudoLocale(t *testing.T) {
 		}
 		inOrder(t, tt, p+": the player bar", xb.PlayerPrevious(), xb.PlayerPause(), xb.PlayerNext())
 	}
-	mini := ui.NewTester(s.miniView, 420, 132)
+	mini := newTester(t, s, s.miniView, 420, 132)
 	mini.SetDirection(ui.RightToLeft)
 	mini.SetLocale(i18n.PseudoBidi)
 	inOrder(t, mini, "the mini player", xb.PlayerPrevious(), xb.PlayerPause(), xb.PlayerNext())
@@ -322,9 +350,9 @@ func TestRenderRightToLeft(t *testing.T) {
 		for _, layout := range []settings.Layout{settings.LayoutBlend, settings.LayoutTiles} {
 			s := rtlShell(t, layout)
 			name := run.name + "-" + string(layout)
-			tt := rtlTester(s, 1280, 820, run.d)
-			tall := rtlTester(s, 1280, 1700, run.d)
-			mini := ui.NewTester(s.miniView, 420, 132)
+			tt := rtlTester(t, s, 1280, 820, run.d)
+			tall := rtlTester(t, s, 1280, 1700, run.d)
+			mini := newTester(t, s, s.miniView, 420, 132)
 			mini.SetDirection(run.d)
 			if run.locale != "" {
 				tt.SetLocale(run.locale)
@@ -335,11 +363,11 @@ func TestRenderRightToLeft(t *testing.T) {
 				{"home", "/", ""}, {"home-queue", "/", "queue"}, {"library-liked", "/library/liked", "lyrics"},
 				{"now-playing", "/now-playing", ""}, {"stats", "/stats", ""},
 			} {
-				s.panel = page.panel
+				s.panel.Set(page.panel)
 				s.navigate(page.path)
 				renderTo(t, s, tt, dir, name+"-"+page.name)
 			}
-			s.panel = ""
+			s.panel.Set("")
 			s.navigate("/settings/playback")
 			renderTo(t, s, tall, dir, name+"-settings-playback")
 			renderTo(t, s, mini, dir, name+"-mini")

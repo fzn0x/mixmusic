@@ -13,12 +13,14 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/library"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/radiobrowser"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -31,16 +33,28 @@ func stationPath(id string) string { return "/station/" + url.PathEscape(id) }
 // radioPages is what the Radio page keeps between frames: the words typed,
 // and the search they were last sent as.
 type radioPages struct {
-	address                             string
-	name, country, language, tag, codec string
+	// address and the fields of the search are the words typed: signals,
+	// made as the page is first, which outlive the page made again.
+	address                             *ui.Signal[string]
+	name, country, language, tag, codec *ui.Signal[string]
 	query                               radiobrowser.Query
 	key                                 string
 	focusAddress                        bool
+	// addressEl is the field of the stream's address, to take the focus.
+	addressEl ui.Element
+}
+
+// fields makes the signals of the words typed, once.
+func (r *radioPages) fields() {
+	if r.address == nil {
+		r.address, r.name, r.country, r.language, r.tag, r.codec = ui.NewSignal(""), ui.NewSignal(""), ui.NewSignal(""), ui.NewSignal(""), ui.NewSignal(""), ui.NewSignal("")
+	}
 }
 
 // radioQuery is the search the fields hold.
 func (r *radioPages) radioQuery() radiobrowser.Query {
-	return radiobrowser.Query{Name: r.name, Country: r.country, Language: r.language, Tag: r.tag, Codec: r.codec}
+	r.fields()
+	return radiobrowser.Query{Name: r.name.Peek(), Country: r.country.Peek(), Language: r.language.Peek(), Tag: r.tag.Peek(), Codec: r.codec.Peek()}
 }
 
 // playStation plays a station, which a search found or the user saved, as
@@ -55,7 +69,7 @@ func (s *shell) playStation(st media.Station) {
 func (s *shell) openStreamAddress(address string) {
 	st, ok := s.svc.Radio.AddressStation(address)
 	if !ok {
-		s.notes = append(s.notes, notice(locales.RadioBadAddress()))
+		s.tell(notice(locales.RadioBadAddress()))
 		return
 	}
 	s.playStation(st)
@@ -67,6 +81,11 @@ func (s *shell) openAddressPage() {
 	s.radio.focusAddress = true
 	if s.router.Path() != radioPagePath {
 		s.navigate(radioPagePath)
+		return
+	}
+	if el := s.radio.addressEl; el.Valid() {
+		s.radio.focusAddress = false
+		el.Focus()
 	}
 }
 
@@ -91,32 +110,30 @@ func radioFact(st media.Station) string {
 
 // stationTile is a station as a tile: it plays, opens its page, and its
 // menu saves it and pins it.
-func (s *shell) stationTile(c *ui.Context, key string, st media.Station) {
-	open, play := s.artTileOf(c, key, st.Track().Artwork, st.Name, radioFact(st), media.SourceRadio, false, false, true, "play",
-		locales.TilesPlay(st.Name), func(m *ui.Menu) { s.stationMenu(m, st) }, tileExtras{pinned: s.pinned(st.ID)})
-	switch {
-	case play:
-		s.playStation(st)
-	case open:
-		s.svc.Radio.Known(st)
-		s.navigate(stationPath(st.ID))
-	}
+func (s *shell) stationTile(key string, st media.Station) {
+	s.artTileOf(key, st.Track().Artwork, st.Name, radioFact(st), media.SourceRadio, false, false, true, "play",
+		locales.TilesPlay(st.Name), func(m *ui.Menu) { s.stationMenu(m, st) }, tileExtras{pinned: s.pinned(st.ID)}, func() {
+			s.svc.Radio.Known(st)
+			s.navigate(stationPath(st.ID))
+		}, func() {
+			s.playStation(st)
+		})
 }
 
 // stationMenu is the menu of a station: play it, save it or take it out of
 // the library, pin it to the sidebar once saved, and copy its link.
 func (s *shell) stationMenu(m *ui.Menu, st media.Station) {
-	if m.Item(locales.PodcastsPlay()).Chosen() {
+	m.Item(locales.PodcastsPlay()).OnClick(func() {
 		s.playStation(st)
-	}
+	})
 	saved := s.svc.Radio.Saved(st.ID)
 	label := locales.RadioSave()
 	if saved {
 		label = locales.RadioRemove()
 	}
-	if m.Item(label).Chosen() {
+	m.Item(label).OnClick(func() {
 		s.saveStation(st, !saved)
-	}
+	})
 	if saved {
 		s.pinItem(m, library.Mark{ID: st.ID, Kind: library.MarkStation, Title: st.Name})
 	}
@@ -126,88 +143,98 @@ func (s *shell) stationMenu(m *ui.Menu, st media.Station) {
 // saveStation saves a station to Library › Radio, or takes it out.
 func (s *shell) saveStation(st media.Station, on bool) {
 	if err := s.svc.Radio.Save(st, on); err != nil {
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 	}
+	s.touch()
 }
 
 // radioPage is the Radio page: how it works, the Scrobble radio switch,
 // the address of a stream to open, and a search of Radio Browser, which
-// lists the most played stations until the user searches.
-func (s *shell) radioPage(c *ui.Context) {
+// lists the most played stations until the user searches. The fields stay
+// as the results change.
+func (s *shell) radioPage() {
 	k := &s.lk
 	r := &s.radio
-	s.pageScroll(c, func() {
-		s.pageHeader(c, locales.RadioTitle(), nil, nil)
-		ui.Text(c, locales.RadioAbout()).FontSize(k.subtitleSize()).FontWeight(k.leadWeight()).MaxWidth(640).Margin(0, 0, 16)
-		ui.Row(c).Gap(8).AlignItems(ui.Center).Margin(0, 0, 4).Children(func() {
-			ui.Text(c, locales.RadioScrobbleSwitch()).FontSize(k.bodySize())
-			if s.switchOf(c.Key("radio-scrobble"), &s.set.ScrobbleRadio).Label(locales.RadioScrobbleSwitch()).Changed() {
-				s.save()
-			}
+	r.fields()
+	s.pageScroll(func() {
+		s.pageHeader(locales.RadioTitle(), nil, nil)
+		ui.Text(locales.RadioAbout()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.MaxWidth(640), style.Margin(0, 0, 16))
+		ui.Row().Style(style.Gap(8), style.Align(style.Center), style.Margin(0, 0, 4)).Children(func() {
+			ui.Text(locales.RadioScrobbleSwitch()).Style(style.FontSize(k.bodySize()))
+			s.toggle(func(st *settings.Settings) *bool { return &st.ScrobbleRadio }, locales.RadioScrobbleSwitch()).Key("radio-scrobble")
 		})
-		ui.Text(c, locales.RadioScrobbleAbout()).FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(640).Margin(0, 0, 24)
+		ui.Text(locales.RadioScrobbleAbout()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640), style.Margin(0, 0, 24))
 
 		// The address of a stream.
-		ui.Row(c).Gap(12).Wrap().AlignItems(ui.Center).Margin(0, 0, 24).Children(func() {
-			in := s.radioField(c, "radio-address", locales.RadioAddressLabel(), &r.address, fieldURL, 420)
+		ui.Row().Style(style.Gap(12), style.Wrap(true), style.Align(style.Center), style.Margin(0, 0, 24)).Children(func() {
+			open := func() {
+				if strings.TrimSpace(r.address.Peek()) != "" {
+					s.openStreamAddress(r.address.Peek())
+				}
+			}
+			in := s.radioField("radio-address", locales.RadioAddressLabel(), r.address, fieldURL, 420)
+			in.OnSubmit(open)
+			r.addressEl = in.Element
 			if r.focusAddress {
-				in.Focus()
 				r.focusAddress = false
+				in.AutoFocus()
 			}
-			open := s.button(c, "radio-open", locales.LibraryPlay(), true).Clicked()
-			if (open || in.Submitted()) && strings.TrimSpace(r.address) != "" {
-				s.openStreamAddress(r.address)
-			}
+			s.button("radio-open", locales.LibraryPlay(), true).OnClick(open)
 		})
 
 		// The search.
-		submitted := false
-		ui.Row(c).Gap(12).Wrap().AlignItems(ui.Center).Margin(0, 0, 16).Children(func() {
-			for _, f := range []struct {
-				key, label string
-				value      *string
-			}{
-				{"radio-name", locales.RadioFieldName(), &r.name},
-				{"radio-country", locales.RadioFieldCountry(), &r.country},
-				{"radio-language", locales.RadioFieldLanguage(), &r.language},
-				{"radio-tag", locales.RadioFieldTag(), &r.tag},
-				{"radio-codec", locales.RadioFieldCodec(), &r.codec},
-			} {
-				in := s.radioField(c, f.key, f.label, f.value, fieldFind, 200)
-				submitted = submitted || in.Submitted()
-			}
-			if s.button(c, "radio-search", locales.RadioSearch(), false).Clicked() || submitted {
+		ui.Row().Style(style.Gap(12), style.Wrap(true), style.Align(style.Center), style.Margin(0, 0, 16)).Children(func() {
+			search := func() {
 				r.query = r.radioQuery()
 				r.key = fmt.Sprintf("%+v", r.query)
+				s.touch()
 			}
+			for _, f := range []struct {
+				key, label string
+				value      *ui.Signal[string]
+			}{
+				{"radio-name", locales.RadioFieldName(), r.name},
+				{"radio-country", locales.RadioFieldCountry(), r.country},
+				{"radio-language", locales.RadioFieldLanguage(), r.language},
+				{"radio-tag", locales.RadioFieldTag(), r.tag},
+				{"radio-codec", locales.RadioFieldCodec(), r.codec},
+			} {
+				s.radioField(f.key, f.label, f.value, fieldFind, 200).OnSubmit(search)
+			}
+			s.button("radio-search", locales.RadioSearch(), false).OnClick(search)
 		})
-		s.radioResults(c)
+		s.island(s.radioResults)
 	})
 }
 
 // radioField is a field of the Radio page: a box of the width, with a
 // label above it for screen readers, and the keyboard of kind.
-func (s *shell) radioField(c *ui.Context, key, label string, value *string, kind fieldKind, width float32) ui.Element {
+func (s *shell) radioField(key, label string, value *ui.Signal[string], kind fieldKind, width float32) *ui.TextInputElement {
 	k := &s.lk
-	var in ui.Element
-	box := ui.Row(c).Height(36).Width(width).Shrink(1).MinWidth(120).PaddingX(12).Radius(k.round(36)).Cursor(ui.CursorText)
+	var in *ui.TextInputElement
+	box := ui.Row().Style(style.Height(36), style.Width(width), style.Shrink(1), style.MinWidth(120), style.Padding(0, 12, 0, 12), style.Radius(k.round(36)), style.Cursor(style.CursorText))
 	box.Children(func() {
-		in = keyboard(ui.TextInputBase(c.Key(key), value), kind).Placeholder(k.sentence(label)).Grow(1).MinWidth(0).Label(label).FontSize(k.bodySize())
+		in = keyboard(ui.TextInputBase(value), kind).Placeholder(k.sentence(label))
+		in.Key(key).Style(style.Grow(1), style.MinWidth(0), style.FontSize(k.bodySize())).Label(label)
 	})
-	switch {
-	case in.Focused():
-		box.Border(2, k.accent)
-	case k.tonal:
-		box.Background(k.surface2)
-	default:
-		box.Border(2, k.outline)
+	box.Style(style.BorderWidth(2), style.BorderColor(func() style.Color {
+		switch {
+		case in.Focused():
+			return k.accent
+		case k.tonal:
+			return style.Transparent
+		}
+		return k.outline
+	}))
+	if k.tonal {
+		box.Style(style.Background(k.surface2))
 	}
 	return in
 }
 
 // radioResults lists the stations Radio Browser found of the last search,
 // or the most played while there was none.
-func (s *shell) radioResults(c *ui.Context) {
+func (s *shell) radioResults() {
 	r := &s.radio
 	title := locales.RadioFound()
 	if r.key == "" {
@@ -218,52 +245,54 @@ func (s *shell) radioResults(c *ui.Context) {
 	res := fetch(s, key, func(ctx context.Context) ([]media.Station, error) { return s.svc.Radio.Search(ctx, q) })
 	switch {
 	case !res.done:
-		s.loading(c)
+		s.loading()
 		return
 	case res.err != nil:
-		s.problem(c, res.err, func() { s.forget(key) })
+		s.problem(res.err, func() { s.forget(key) })
 		return
 	case len(res.value) == 0:
-		ui.Text(c, locales.RadioNoMatch()).FontSize(s.lk.bodySize()).TextColor(s.lk.muted)
+		ui.Text(locales.RadioNoMatch()).Style(style.FontSize(s.lk.bodySize()), style.TextColor(s.lk.muted))
 		return
 	}
 	stations := res.value
-	s.sectionTitle(c, title)
-	s.tileWrap(c, func() {
+	s.sectionTitle(title)
+	s.tileWrap(func() {
 		for i, st := range stations {
-			s.stationTile(c, "station-"+count(i), st)
+			s.stationTile("station-"+count(i), st)
 		}
 	})
 }
 
 // radioLibrary is Library › Radio: the stations the user saved, and Export.
-func (s *shell) radioLibrary(c *ui.Context) {
+func (s *shell) radioLibrary() {
 	k := &s.lk
 	stations := s.svc.Radio.Stations()
 	if len(stations) == 0 {
-		ui.Text(c, k.words(locales.RadioNothingSaved())).FontSize(k.bigSize()).FontWeight(k.displayWeight()).Font(k.display).TextColor(k.accent)
-		ui.Text(c, locales.RadioNothingSavedHint()).FontSize(k.subtitleSize()).FontWeight(k.leadWeight()).MaxWidth(640).Margin(0, 0, 16)
-		if s.button(c, "radio-find", locales.RadioSearch(), true).Clicked() {
+		ui.Text(k.words(locales.RadioNothingSaved())).Style(style.FontSize(k.bigSize()), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display), style.TextColor(k.accent))
+		ui.Text(locales.RadioNothingSavedHint()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.MaxWidth(640), style.Margin(0, 0, 16))
+		s.button("radio-find", locales.RadioSearch(), true).OnClick(func() {
 			s.navigate(radioPagePath)
-		}
+		})
 		return
 	}
-	ui.Row(c).Gap(8).Wrap().Margin(0, 0, 16).Children(func() {
-		if s.button(c, "radio-find", locales.RadioSearch(), true).Clicked() {
+	ui.Row().Style(style.Gap(8), style.Wrap(true), style.Margin(0, 0, 16)).Children(func() {
+		s.button("radio-find", locales.RadioSearch(), true).OnClick(func() {
 			s.navigate(radioPagePath)
-		}
+		})
 		list := s.svc.Radio.ExportList()
-		b := s.button(c, "radio-export", locales.PlaylistExportList(), false)
+		b := s.button("radio-export", locales.PlaylistExportList(), false)
 		lists := func() []app.ExportList { return []app.ExportList{list} }
 		if onPhone {
-			s.rowMenu(c, b, "radio-export", func(m *ui.Menu) { s.exportFormats(m, list.Name, lists()) })
-		} else if b.Clicked() {
-			s.exportLists(list.Name, lists())
+			s.rowMenu(b, "radio-export", func(m *ui.Menu) { s.exportFormats(m, list.Name, lists()) })
+		} else {
+			b.OnClick(func() {
+				s.exportLists(list.Name, lists())
+			})
 		}
 	})
-	s.tileWrap(c, func() {
+	s.tileWrap(func() {
 		for i, st := range stations {
-			s.stationTile(c, "saved-"+count(i), st)
+			s.stationTile("saved-"+count(i), st)
 		}
 	})
 }
@@ -271,45 +300,48 @@ func (s *shell) radioLibrary(c *ui.Context) {
 // stationPage is a station's page: its name and what it tells of its
 // stream, what is on air while it plays, and Play, Save to the library,
 // and pinning it to the sidebar.
-func (s *shell) stationPage(c *ui.Context, id string) {
+func (s *shell) stationPage(id string) {
 	k := &s.lk
 	st, ok := s.svc.Radio.Station(id)
 	if !ok {
-		s.lost(c, locales.ShellLostWhy())
+		s.lost(locales.ShellLostWhy())
 		return
 	}
-	s.headTitle = st.Name
-	s.pageScroll(c, func() {
-		s.pageHeader(c, st.Name, nil, nil)
-		ui.Text(c, radioFact(st)).FontSize(k.subtitleSize()).FontWeight(k.leadWeight()).Margin(0, 0, 4)
-		if len(st.Tags) > 0 {
-			ui.Text(c, strings.Join(st.Tags[:min(len(st.Tags), 8)], " · ")).FontSize(k.smallSize()).TextColor(k.muted).Margin(0, 0, 4)
-		}
-		if cur, ok := s.st.Current(); ok && cur.Track.ID == st.ID && cur.Track.Title != st.Name {
-			ui.Text(c, locales.RadioOnAir(trackLine2(cur.Track))).FontSize(k.bodySize()).Margin(8, 0, 0)
-		}
-		ui.Row(c).Gap(8).Wrap().Margin(16, 0, 0).Children(func() {
-			if s.button(c, "station-play", locales.LibraryPlay(), true).Clicked() {
-				s.playStation(st)
+	s.setHeadTitle(st.Name)
+	s.pageScroll(func() {
+		s.island(func() {
+			s.pageHeader(st.Name, nil, nil)
+			ui.Text(radioFact(st)).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.Margin(0, 0, 4))
+			if len(st.Tags) > 0 {
+				ui.Text(strings.Join(st.Tags[:min(len(st.Tags), 8)], " · ")).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Margin(0, 0, 4))
 			}
-			saved := s.svc.Radio.Saved(st.ID)
-			label := locales.RadioSave()
-			if saved {
-				label = locales.RadioRemove()
+			if cur, ok := s.play.Get().Current(); ok && cur.Track.ID == st.ID && cur.Track.Title != st.Name {
+				ui.Text(locales.RadioOnAir(trackLine2(cur.Track))).Style(style.FontSize(k.bodySize()), style.Margin(8, 0, 0))
 			}
-			if s.button(c, "station-save", label, false).Clicked() {
-				s.saveStation(st, !saved)
-			}
-			if saved {
-				on := !s.pinned(st.ID)
-				label := locales.LibraryUnpin()
-				if on {
-					label = locales.LibraryPinToTop()
+			ui.Row().Style(style.Gap(8), style.Wrap(true), style.Margin(16, 0, 0)).Children(func() {
+				s.button("station-play", locales.LibraryPlay(), true).OnClick(func() {
+					s.playStation(st)
+				})
+				saved := s.svc.Radio.Saved(st.ID)
+				label := locales.RadioSave()
+				if saved {
+					label = locales.RadioRemove()
 				}
-				if s.button(c, "station-pin", label, false).Clicked() {
-					s.setPinned(library.Mark{ID: st.ID, Kind: library.MarkStation, Title: st.Name}, on)
+				s.button("station-save", label, false).OnClick(func() {
+					s.saveStation(st, !saved)
+				})
+				if saved {
+					on := !s.pinned(st.ID)
+					label := locales.LibraryUnpin()
+					if on {
+						label = locales.LibraryPinToTop()
+					}
+					s.button("station-pin", label, false).OnClick(func() {
+						s.setPinned(library.Mark{ID: st.ID, Kind: library.MarkStation, Title: st.Name}, on)
+						s.touch()
+					})
 				}
-			}
+			})
 		})
 	})
 }
@@ -327,8 +359,10 @@ func trackLine2(t media.Track) string {
 // player bar: a station is no song to like, add to a mix or download, so
 // it leaves the queue, and is saved as a station is.
 func (s *shell) radioTrackMenu(m *ui.Menu, t media.Track, queued int) {
-	if queued > s.st.Index && m.Item(locales.PanelRemoveFromQueue()).Chosen() {
-		s.takeFromQueueAt(queued)
+	if queued > s.st.Index {
+		m.Item(locales.PanelRemoveFromQueue()).OnClick(func() {
+			s.takeFromQueueAt(queued)
+		})
 	}
 	st, ok := s.svc.Radio.Station(t.ID)
 	if !ok {
@@ -360,30 +394,25 @@ var radioNav = navItem{"radio", locales.RadioTitle, "radio", radioPagePath}
 
 // radioTile opens the Radio page, beside the mixes' tiles, as New mix's tile
 // and Import a playlist's do.
-func (s *shell) radioTile(c *ui.Context) {
+func (s *shell) radioTile() {
 	k := &s.lk
-	t := s.buttonBase(c.Key("radio-tile")).Width(k.tileWidth()).Shrink(0).Column().AlignItems(ui.Start).
-		Label(locales.RadioTitle()).Cursor(ui.CursorPointer)
-	if t.Clicked() {
+	t := s.buttonBase().Key("radio-tile").Style(style.Width(k.tileWidth()), style.NoShrink(true), style.Direction(style.Vertical), style.Align(style.Start), style.Cursor(style.CursorPointer)).Label(locales.RadioTitle())
+	t.OnClick(func() {
 		s.navigate(radioPagePath)
-	}
+	})
 	if !k.cards {
-		t.Height(k.tileWidth()).Justify(ui.SpaceBetween).Padding(16).Background(k.tile(1)).Radius(k.radius).Children(func() {
-			ui.Text(c, k.words(locales.RadioTitle())).FontSize(k.size(1.5)).FontWeight(k.titleWeight()).Font(k.display).TextColor(k.tileText)
+		t.Style(style.Height(k.tileWidth()), style.Justify(style.SpaceBetween), style.Padding(16), style.Background(k.tile(1)), style.Radius(k.radius)).Children(func() {
+			ui.Text(k.words(locales.RadioTitle())).Style(style.FontSize(k.size(1.5)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.TextColor(k.tileText))
 		})
 		return
 	}
-	fill := k.surface
-	if t.Hovered() {
-		fill = k.surface2
-	}
 	pad := k.cardPad()
-	t.Gap(8).Padding(pad, pad, pad+4).Radius(k.radiusSm + pad).Background(fill).Children(func() {
-		ui.Box(c).Size(k.cover, k.cover).Radius(k.radiusSm).Background(k.tile(1)).Center().Children(func() {
-			ui.Icon(c, icon("radio")).FontSize(k.cover / 4).TextColor(k.tileText)
+	t.Style(style.Gap(8), style.Padding(pad, pad, pad+4), style.Radius(k.radiusSm+pad), style.Background(k.surface), s.hover(style.Background(k.surface2))).Children(func() {
+		ui.Box().Style(style.Width(k.cover), style.Height(k.cover), style.Radius(k.radiusSm), style.Background(k.tile(1)), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
+			ui.Icon(icon("radio")).Style(style.FontSize(k.cover/4), style.TextColor(k.tileText))
 		})
-		ui.Column(c).Width(k.cover).Gap(2).Children(func() {
-			k.labelWeight(ui.Text(c, locales.RadioTitle()).FontSize(k.bodySize()).SingleLine())
+		ui.Column().Style(style.Width(k.cover), style.Gap(2)).Children(func() {
+			k.labelWeight(ui.Text(locales.RadioTitle()).Style(style.FontSize(k.bodySize()), style.SingleLine(true)))
 		})
 	})
 }

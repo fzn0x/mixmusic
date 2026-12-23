@@ -20,6 +20,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/library"
@@ -123,11 +124,11 @@ func sideFind(all []sideEntry, key string) (sideEntry, bool) {
 }
 
 // folderView is what a frame of Your mixes shows, for the folders: the
-// page open, the search, all the entries and the keys of those shown,
+// search, all the entries and the keys of those shown,
 // the folders' headers apart from the others' rows, and the folders
 // closed.
 type folderView struct {
-	path, query string
+	query       string
 	all         []sideEntry
 	keys        []string
 	heads, rows []string
@@ -136,8 +137,8 @@ type folderView struct {
 
 // folderViewOf is the folderView of a frame showing the entries of keys,
 // of all.
-func (s *shell) folderViewOf(path, query string, all []sideEntry, keys []string) folderView {
-	v := folderView{path: path, query: query, all: all, keys: keys, closed: map[string]bool{}}
+func (s *shell) folderViewOf(query string, all []sideEntry, keys []string) folderView {
+	v := folderView{query: query, all: all, keys: keys, closed: map[string]bool{}}
 	for _, k := range keys {
 		if sideKind(k) == sideFolder {
 			v.heads = append(v.heads, k)
@@ -212,46 +213,50 @@ func init() {
 
 // folderRows are the header of the folder of e and, while it's open,
 // what it shows of what it holds, as the package's comment tells.
-func (s *shell) folderRows(c *ui.Context, e sideEntry, v folderView) {
+func (s *shell) folderRows(e sideEntry, v folderView) {
 	k := &s.lk
-	open := s.folderOpen(v, e.folder)
-	head := s.buttonBase(c.Key(e.key)).Gap(8).Padding(7, 0).Label(locales.FoldersHeader(e.title, e.count)).Expanded(open).
-		Cursor(ui.CursorPointer)
-	if head.Clicked() {
-		s.toggleFolder(e.folder, open, v.query)
-		open = !open
-	}
+	open := ui.NewSignal(s.folderOpen(v, e.folder))
+	head := s.buttonBase().Key(e.key).Style(style.Gap(8), style.Padding(7, 0), style.Cursor(style.CursorPointer)).Label(locales.FoldersHeader(e.title, e.count)).Expanded(open)
+	head.OnClick(func() {
+		s.toggleFolder(e.folder, open.Peek(), v.query)
+		open.Set(!open.Peek())
+	})
 	head.ContextMenu(func(m *ui.Menu) { s.folderMenu(m, e) })
 	s.orderable(head, "side", e.key, v.heads, false, s.sideMovable, func(from, onto string) { s.sideMove(v.all, v.keys, from, onto) })
-	if d, over := ui.DragOver[orderDrag](head); over && d.list == "side" && sideKind(d.key) != sideFolder && s.sideMovable(d.key, e.key) {
-		// What goes in the folder outlines it, rather than a line between.
-		head.NoShadow().InsetShadow(0, 0, 0, 2, k.accent)
-	}
-	ink := k.text
-	if head.Hovered() {
-		ink = k.accent
-	}
-	chevron := "chevronRight"
-	if open {
-		chevron = "chevronDown"
-	}
-	head.Children(func() {
-		ui.Icon(c, lineIcon(c, chevron)).FontSize(14).TextColor(k.muted).Shrink(0)
-		ui.Text(c, e.title).FontSize(k.bodySize()).TextColor(ink).SingleLine().Grow(1).MinWidth(0)
-		ui.Text(c, count(e.count)).FontSize(k.smallSize()).TextColor(k.accent).FontFeatures("tnum")
+	// What goes in the folder outlines it, rather than a line between.
+	over := ui.NewSignal(false)
+	head.OnDragOver(func(d orderDrag, in bool) {
+		over.Set(in && d.list == "side" && sideKind(d.key) != sideFolder && s.sideMovable(d.key, e.key))
 	})
-	if !open {
-		return
-	}
+	head.Style(style.When(over.Get, style.Shadow(style.BoxShadow{Spread: 2, Color: k.accent, Inset: true})))
+	hov := ui.NewSignal(false)
+	head.OnHover(func(in bool) { hov.Set(in) })
+	head.Children(func() {
+		ui.Icon(func() *ui.SVG {
+			if open.Get() {
+				return lineIcon("chevronDown")
+			}
+			return lineIcon("chevronRight")
+		}).Style(style.FontSize(14), style.TextColor(k.muted), style.NoShrink(true))
+		ui.Text(e.title).Style(style.FontSize(k.bodySize()), style.SingleLine(true), style.Grow(1), style.MinWidth(0), style.TextColor(func() style.Color {
+			if hov.Get() {
+				return k.accent
+			}
+			return k.text
+		}))
+		ui.Text(count(e.count)).Style(style.FontSize(k.smallSize()), style.TextColor(k.accent), style.FontFeatures("tnum"))
+	})
 	shown := folderShown(e, v.query)
 	rows := make([]string, len(shown))
 	for i, f := range shown {
 		rows[i] = f.key
 	}
-	ui.Column(c.Key(e.key + "-in")).PaddingStart(22).Children(func() {
-		for _, f := range shown {
-			s.sideEntryLink(c, f, v.path, v.all, v.keys, rows)
-		}
+	ui.Show(open, func() {
+		ui.Column().Key(e.key + "-in").Style(style.PaddingStart(22)).Children(func() {
+			for _, f := range shown {
+				s.sideEntryLink(f, v.all, v.keys, rows)
+			}
+		})
 	})
 }
 
@@ -259,22 +264,22 @@ func (s *shell) folderRows(c *ui.Context, e sideEntry, v folderView) {
 // Rename folder… and Ungroup folder, which keeps what it holds.
 func (s *shell) folderMenu(m *ui.Menu, e sideEntry) {
 	col := s.svc.Collection
-	if m.Item(locales.FoldersPlay()).Disabled(len(e.filed) == 0).Chosen() {
+	m.Item(locales.FoldersPlay()).Disabled(len(e.filed) == 0).OnClick(func() {
 		s.playFolder(e.filed)
-	}
+	})
 	m.Separator()
-	if m.Item(locales.FoldersRenameItem()).Chosen() {
+	m.Item(locales.FoldersRenameItem()).OnClick(func() {
 		s.promptName(locales.FoldersRenameTitle(), locales.RailName(), e.title, locales.LibraryRename(), func(name string) {
 			if err := col.RenameFolder(e.folder, name); err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			}
 		})
-	}
-	if m.Item(locales.FoldersUngroup()).Chosen() {
+	})
+	m.Item(locales.FoldersUngroup()).OnClick(func() {
 		if err := col.UngroupFolder(e.folder); err != nil {
-			s.notes = append(s.notes, noticeOf(err))
+			s.tell(noticeOf(err))
 		}
-	}
+	})
 }
 
 // folderItems are the items of the menu of a mix or a playlist, of mark,
@@ -286,23 +291,27 @@ func (s *shell) folderItems(m *ui.Menu, mark library.Mark) {
 	m.Submenu(locales.FoldersMoveTo(), func(m *ui.Menu) {
 		folders := col.Folders()
 		for _, f := range folders {
-			if m.Item(f.Name).ID(sideFolder+f.ID).Checked(f.ID == in).Chosen() && f.ID != in {
-				s.fileIn(f, mark)
-			}
+			m.Item(f.Name).ID(sideFolder + f.ID).Checked(f.ID == in).OnClick(func() {
+				if f.ID != in {
+					s.fileIn(f, mark)
+				}
+			})
 		}
 		if len(folders) > 0 {
 			m.Separator()
 		}
-		if m.Item(locales.FoldersNewItem()).Chosen() {
+		m.Item(locales.FoldersNewItem()).OnClick(func() {
 			s.promptName(locales.FoldersNewTitle(), locales.RailName(), "", locales.RailCreate(), func(name string) {
 				s.newFolder(name, mark)
 			})
-		}
+		})
 	})
-	if in != "" && m.Item(locales.FoldersRemoveFrom()).Chosen() {
-		if err := col.RemoveFromFolder(mark.ID); err != nil {
-			s.notes = append(s.notes, noticeOf(err))
-		}
+	if in != "" {
+		m.Item(locales.FoldersRemoveFrom()).OnClick(func() {
+			if err := col.RemoveFromFolder(mark.ID); err != nil {
+				s.tell(noticeOf(err))
+			}
+		})
 	}
 }
 
@@ -320,10 +329,10 @@ func (s *shell) withFolders(base func(m *ui.Menu), mark library.Mark) func(m *ui
 // fileIn puts mark's playlist in the folder f, and says so.
 func (s *shell) fileIn(f library.Folder, mark library.Mark) {
 	if err := s.svc.Collection.FileInFolder(f.ID, mark); err != nil {
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 		return
 	}
-	s.notes = append(s.notes, notice(locales.FoldersMoved(mark.Title, f.Name)))
+	s.tell(notice(locales.FoldersMoved(mark.Title, f.Name)))
 }
 
 // newFolder puts mark's playlist in a new folder named name, or in the
@@ -331,10 +340,10 @@ func (s *shell) fileIn(f library.Folder, mark library.Mark) {
 func (s *shell) newFolder(name string, mark library.Mark) {
 	f, err := s.svc.Collection.NewFolder(name, mark)
 	if err != nil {
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 		return
 	}
-	s.notes = append(s.notes, notice(locales.FoldersMoved(mark.Title, f.Name)))
+	s.tell(notice(locales.FoldersMoved(mark.Title, f.Name)))
 }
 
 // folderMovable is sideMovable of the folders and what they hold: a
@@ -395,7 +404,7 @@ func (s *shell) folderMove(all []sideEntry, keys []string, from, onto string) er
 		head, _ := sideFind(all, sideFolder+folder)
 		pinned := s.pinned(id)
 		var among []string
-		for _, f := range folderShown(head, strings.TrimSpace(s.order.side)) {
+		for _, f := range folderShown(head, strings.TrimSpace(s.sideText().Peek())) {
 			if f.pinned == pinned {
 				among = append(among, f.mark.ID)
 			}
@@ -455,11 +464,11 @@ func (s *shell) playFolder(entries []sideEntry) {
 		s.update(func() {
 			for i, err := range errs {
 				if err != nil {
-					s.notes = append(s.notes, player.Notice{Message: locales.FoldersSkipped(entries[i].title, errorText(err)), Error: true})
+					s.tell(player.Notice{Message: locales.FoldersSkipped(entries[i].title, errorText(err)), Error: true})
 				}
 			}
 			if len(tracks) == 0 {
-				s.notes = append(s.notes, player.Notice{Message: locales.TilesNothingToPlay()})
+				s.tell(player.Notice{Message: locales.TilesNothingToPlay()})
 				return
 			}
 			s.p.PlayAll(tracks, false)

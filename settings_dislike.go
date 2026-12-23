@@ -1,8 +1,10 @@
 package main
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -10,26 +12,24 @@ func init() { addSettings(soundRows, 80, (*shell).skipDislikedRow) }
 
 // skipDislikedRow skips the songs the user dislikes, in Settings ›
 // Playback › Sound, and tells where dislikes go.
-func (s *shell) skipDislikedRow(c *ui.Context) {
+func (s *shell) skipDislikedRow() {
 	k := &s.lk
-	s.row(c, locales.DislikeSkip(), locales.DislikeSkipDesc(), func() {
-		if s.switchOf(c.Key("skip-disliked"), &s.set.SkipDisliked).Label(locales.DislikeSkip()).Changed() {
-			s.save()
-		}
+	s.row(locales.DislikeSkip(), locales.DislikeSkipDesc(), func() {
+		s.toggle(func(st *settings.Settings) *bool { return &st.SkipDisliked }, locales.DislikeSkip()).Key("skip-disliked")
 	})
 	// Where dislikes go, and, once there are any, a link to them.
 	note, see := dislikesNote(), len(s.svc.Collection.Disliked()) > 0
 	if see {
 		note = locales.DislikeNoteSee(locales.DislikeSee())
 	}
-	s.found(c, "", note, func() {
-		ui.RichText(c).FontSize(k.smallSize()).TextColor(k.muted).Padding(12, 0).MaxWidth(720).Children(func() {
+	s.found("", note, func() {
+		ui.RichText(func() {
 			if !see {
-				ui.Text(c, dislikesNote())
+				ui.Text(dislikesNote())
 				return
 			}
-			inlineMessage(c, locales.DislikeNoteSee(mark(0, locales.DislikeSee())), func(text string) { s.linkOf(c, text, "/library/disliked") })
-		})
+			inlineMessage(locales.DislikeNoteSee(mark(0, locales.DislikeSee())), func(text string) { s.linkOf(text, "/library/disliked") })
+		}).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Padding(12, 0), style.MaxWidth(720))
 	})
 }
 

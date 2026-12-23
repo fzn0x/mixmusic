@@ -8,36 +8,35 @@ import (
 )
 
 // TestArtworkTrim lets go, as the system runs short of memory (#907), of
-// the images the last frame didn't show, and keeps those it did, and
-// those that load.
+// the images the cache keeps, and keeps those that load: what shows stays,
+// held by its element.
 func TestArtworkTrim(t *testing.T) {
-	const shown, before, loading = "https://i.ytimg.com/vi/a/hq.jpg", "https://i.ytimg.com/vi/b/hq.jpg", "https://i.ytimg.com/vi/c/hq.jpg"
+	const loaded, loading = "https://i.ytimg.com/vi/a/hq.jpg", "https://i.ytimg.com/vi/c/hq.jpg"
 	a := newTestArt(&scriptedArt{})
-	for _, u := range []string{before, shown} {
-		a.get(nil, u, 64)
-		a.settle(t)
+	a.get(loaded, 64)
+	a.settle(t)
+	bmp := a.get(loaded, 64)
+	if bmp == nil {
+		t.Fatal("the image isn't there")
 	}
-	// The last frame shows one image, and asks for another, which loads.
-	a.startFrame()
-	if a.get(nil, shown, 64) == nil {
-		t.Fatal("the image shown isn't there")
-	}
-	a.get(nil, loading, 64)
-	want := a.bytes - a.entry(before).size
+	a.get(loading, 64)
 	a.trim()
-	if a.entry(before) != nil {
-		t.Error("an image the last frame didn't show stays")
+	if a.entry(loaded) != nil {
+		t.Error("an image that loaded stays")
 	}
-	if a.entry(shown) == nil || a.entry(shown).bmp == nil {
-		t.Error("the image the last frame showed went")
+	if w, _ := bmp.Size(); w == 0 {
+		t.Error("the image shown went with the cache's")
 	}
 	if e := a.entry(loading); e == nil || !e.loading {
 		t.Error("the image that loads went")
 	}
-	if a.bytes != want {
-		t.Errorf("the images keep %d bytes, want %d", a.bytes, want)
+	if a.bytes != 0 {
+		t.Errorf("the images keep %d bytes, want none", a.bytes)
 	}
 	a.settle(t)
+	if a.get(loading, 64) == nil {
+		t.Error("the image that loaded meanwhile isn't there")
+	}
 }
 
 // TestMovingCoversTrim lets go of the GIFs the last frame didn't build, as
@@ -77,7 +76,7 @@ func TestMemoryWarning(t *testing.T) {
 	s.moving.m = map[string]*gifCover{"before": {built: at.Add(-time.Minute)}}
 	s.moving.frameAt = at
 	warn()
-	s.drain()
+	drain(s)
 	if len(s.moving.m) != 0 {
 		t.Errorf("after the warning, the GIFs %v stay", s.moving.m)
 	}

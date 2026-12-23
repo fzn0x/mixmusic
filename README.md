@@ -121,6 +121,8 @@ with the version each came in.
 
 Download the file for your system from the [latest release](https://github.com/fzn0x/mixmusic/releases/latest). [Getting started](docs/getting-started.md) says which file to pick.
 
+MixMusic needs macOS 13 or later, and on Linux GTK 4.14 with WebKitGTK 6.0: Ubuntu 24.04, Debian 13 and Fedora 40 or newer, not Ubuntu 22.04, Debian 12 or Linux Mint 21. The Flatpak brings its own libraries.
+
 A package manager can install it too, and keep it up to date:
 
 - **macOS**, Apple silicon or Intel, with [Homebrew](https://brew.sh):

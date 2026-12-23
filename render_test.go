@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"image/png"
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
@@ -141,21 +142,6 @@ var testTracks = []media.Track{
 // player plays nothing, and whose pages show what the test gives them.
 func newTestShell(t testing.TB) *shell { return newTestShellOf(t, nil) }
 
-// setPref changes the shell's settings by f, as a page's handlers do
-// before they save them. Tests change them by it alone: in MyGo 1.0 the
-// window reads them from a signal, which it then sets.
-func (s *shell) setPref(f func(st *settings.Settings)) { f(&s.set) }
-
-// setPlay shows the player at st, and editPlay at its state as f changes
-// it, alike.
-func (s *shell) setPlay(st player.State) { s.st = st }
-
-func (s *shell) editPlay(f func(st *player.State)) {
-	st := s.st
-	f(&st)
-	s.setPlay(st)
-}
-
 // newTestShellOf is newTestShell of an app whose options set changes.
 func newTestShellOf(t testing.TB, set func(o *app.Options)) *shell {
 	t.Helper()
@@ -222,6 +208,7 @@ func newTestShellWith(t testing.TB, set func(o *app.Options), svc func(a *app.Ap
 	for _, tr := range testTracks {
 		s.loads["related-"+tr.ID] = &loaded[[]media.Shelf]{done: true}
 	}
+	s.followAll(t)
 	return s
 }
 
@@ -230,8 +217,16 @@ func newTestShellWith(t testing.TB, set func(o *app.Options), svc func(a *app.Ap
 func (s *shell) settle(t *testing.T, ok func(player.State) bool) {
 	t.Helper()
 	for deadline := time.Now().Add(5 * time.Second); ; {
-		s.drain()
+		drain(s)
 		if ok == nil || ok(s.p.State()) {
+			// What follows from it, as a song that loaded, may be on its way to
+			// the player still, and what the player told of it to the windows:
+			// the next frame shows it all the same.
+			for range 3 {
+				s.p.Await()
+			}
+			delete(playGiven, s)
+			s.readNow()
 			return
 		}
 		if time.Now().After(deadline) {
@@ -241,12 +236,14 @@ func (s *shell) settle(t *testing.T, ok func(player.State) bool) {
 	}
 }
 
-// renderTo draws the window as tt shows it, once what it does settled.
+// renderTo draws the window as tt shows it, once what it does settled and
+// the artwork it shows came.
 func renderTo(t *testing.T, s *shell, tt *ui.Tester, dir, name string) {
 	t.Helper()
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Advance(2 * time.Second)
+	artCame(s, tt)
 	img := tt.Image()
 	f, err := os.Create(filepath.Join(dir, name+".png"))
 	if err != nil {
@@ -256,6 +253,55 @@ func renderTo(t *testing.T, s *shell, tt *ui.Tester, dir, name string) {
 	if err := png.Encode(f, img); err != nil {
 		t.Fatal(err)
 	}
+}
+
+// artCame waits, in real time, for the artwork the window asked for to
+// come: it loads beside the main thread, which the tester's clock doesn't
+// move. A few seconds at most.
+func artCame(s *shell, tt *ui.Tester) {
+	quiet := 0
+	for deadline := time.Now().Add(3 * time.Second); quiet < 2 && time.Now().Before(deadline); {
+		drain(s)
+		tt.Frame()
+		if artLoading(s) {
+			quiet = 0
+			time.Sleep(5 * time.Millisecond)
+		} else {
+			quiet++
+		}
+	}
+}
+
+// artLoading tells whether artwork the window asked for is on its way.
+func artLoading(s *shell) bool {
+	for _, e := range s.art.m {
+		if e.loading {
+			return true
+		}
+	}
+	return false
+}
+
+// renderSized draws the window tt shows at w by h, then gives it back
+// its size: a shell drives one window, which a second tester of its view
+// would take its context from, and its memos as it went (mount).
+func renderSized(t *testing.T, s *shell, tt *ui.Tester, w, h float32, dir, name string) {
+	t.Helper()
+	tt.Resize(w, h)
+	renderTo(t, s, tt, dir, name)
+	tt.Resize(1280, 820)
+	tt.Frame()
+}
+
+// renderMini draws the mini player at w by h, in a shell of its own of the
+// app s runs, as the mini player's window has (mini.go).
+func renderMini(t *testing.T, s *shell, w, h float32, dir, name string) {
+	t.Helper()
+	m := newShell(s.a, s.p)
+	maps.Copy(m.loads, s.loads)
+	x := newTester(t, m, m.miniView, w, h)
+	renderTo(t, m, x, dir, name)
+	x.Close()
 }
 
 // TestRender draws the main window's pages to MIXMUSIC_RENDER, for a look.
@@ -291,7 +337,7 @@ func TestRender(t *testing.T) {
 	if err := s.svc.Collection.RecordPlay(testTracks[0]); err != nil {
 		t.Fatal(err)
 	}
-	tt := ui.NewTester(s.view, 1280, 820)
+	tt := newTester(t, s, s.view, 1280, 820)
 	renderTo(t, s, tt, dir, "home-idle")
 
 	s.p.PlayTracks(testTracks, 1)
@@ -302,7 +348,7 @@ func TestRender(t *testing.T) {
 	renderTo(t, s, tt, dir, "album")
 
 	s.navigate("/now-playing")
-	s.panel = ""
+	s.panel.Set("")
 	renderTo(t, s, tt, dir, "now-playing")
 
 	// The pages of what the user did: plays and likes, in the app's library.
@@ -331,9 +377,9 @@ func TestRender(t *testing.T) {
 	s.setDisliked(testTracks[3], true)
 	eventually(t, s, "the dislike", func() bool { return s.a.IsDisliked(testTracks[3].ID) })
 	s.navigate("/library/disliked")
-	s.panel = "queue"
+	s.panel.Set("queue")
 	renderTo(t, s, tt, dir, "library-disliked")
-	s.panel = ""
+	s.panel.Set("")
 
 	s.loads["search:midnight"] = &loaded[app.SearchResponse]{done: true, value: app.SearchResponse{
 		YouTube: media.SearchResults{Tracks: testTracks[:3], Albums: []media.Album{album}, Artists: []media.Artist{{ID: "ar-m83", Name: "M83", Source: media.SourceYouTube}}},
@@ -350,16 +396,15 @@ func TestRender(t *testing.T) {
 
 	s.navigate("/settings/playback")
 	renderTo(t, s, tt, dir, "settings-playback")
-	renderTo(t, s, ui.NewTester(s.view, 1280, 1700), dir, "settings-playback-tall")
+	renderSized(t, s, tt, 1280, 1700, dir, "settings-playback-tall")
 	s.navigate("/settings/appearance")
 	renderTo(t, s, tt, dir, "settings-appearance")
 	s.navigate("/settings/accounts")
 	renderTo(t, s, tt, dir, "settings-accounts")
 	s.navigate("/settings/plugins")
 	renderTo(t, s, tt, dir, "settings-plugins")
-	tall := ui.NewTester(s.view, 1280, 1500)
 	s.navigate("/settings/appearance")
-	renderTo(t, s, tall, dir, "settings-appearance-tall")
+	renderSized(t, s, tt, 1280, 1500, dir, "settings-appearance-tall")
 	s.navigate("/settings/desktop")
 	renderTo(t, s, tt, dir, "settings-desktop")
 	s.main = true // which tells of settings.json in a toast too
@@ -367,14 +412,14 @@ func TestRender(t *testing.T) {
 	renderTo(t, s, tt, dir, "settings-desktop-file-problem")
 	// The settings searched: what three sections hold, and nothing.
 	s.navigate(settingsPath("playback", "spotify"))
-	renderTo(t, s, tall, dir, "settings-find")
+	renderSized(t, s, tt, 1280, 1500, dir, "settings-find")
 	s.navigate(settingsPath("", "aurora"))
 	renderTo(t, s, tt, dir, "settings-find-theme")
 	s.navigate(settingsPath("", "zzzz"))
 	renderTo(t, s, tt, dir, "settings-find-none")
 
-	renderTo(t, s, ui.NewTester(s.miniView, 420, 132), dir, "mini")
-	renderTo(t, s, ui.NewTester(s.miniView, 340, 180), dir, "mini-narrow")
+	renderMini(t, s, 420, 132, dir, "mini")
+	renderMini(t, s, 340, 180, dir, "mini-narrow")
 }
 
 // TestRenderThemes draws the home page and the mini player in each
@@ -392,6 +437,7 @@ func TestRenderThemes(t *testing.T) {
 	s.loads["home:youtube"] = &loaded[[]media.Shelf]{done: true, value: []media.Shelf{{Title: "Listen again", Source: media.SourceYouTube, Items: items}}}
 	s.p.PlayTracks(testTracks, 1)
 	s.settle(t, func(st player.State) bool { return st.Playing })
+	tt := newTester(t, s, s.view, 1280, 820)
 	for _, theme := range []struct {
 		id      string
 		options map[string]string
@@ -410,11 +456,11 @@ func TestRenderThemes(t *testing.T) {
 			name += "-options"
 		}
 		s.navigate("/")
-		renderTo(t, s, ui.NewTester(s.view, 1280, 820), dir, "theme-"+name)
-		renderTo(t, s, ui.NewTester(s.miniView, 420, 132), dir, "theme-"+name+"-mini")
+		renderTo(t, s, tt, dir, "theme-"+name)
+		renderMini(t, s, 420, 132, dir, "theme-"+name+"-mini")
 		if theme.id == "aurora" {
 			s.navigate("/settings/appearance")
-			renderTo(t, s, ui.NewTester(s.view, 1280, 1700), dir, "theme-aurora-settings")
+			renderSized(t, s, tt, 1280, 1700, dir, "theme-aurora-settings")
 		}
 	}
 }
@@ -435,6 +481,7 @@ func TestRenderColorFiles(t *testing.T) {
 	s.loads["home"] = &loaded[[]media.Shelf]{done: true, value: []media.Shelf{{Title: "Listen again", Source: media.SourceYouTube, Items: items}}}
 	s.p.PlayTracks(testTracks, 1)
 	s.settle(t, func(st player.State) bool { return st.Playing })
+	tt := newTester(t, s, s.view, 1280, 820)
 	for _, c := range []struct{ name, file, theme string }{
 		{"pywal", "pywal-3.8.json", "mix"}, {"pywal-light", "pywal-light.json", "daylight"},
 		{"pywal-aurora", "pywal-3.8.json", "aurora"}, {"pywal-light-greenroom", "pywal-light.json", "greenroom"},
@@ -452,11 +499,11 @@ func TestRenderColorFiles(t *testing.T) {
 		}
 		s.refresh()
 		s.navigate("/")
-		renderTo(t, s, ui.NewTester(s.view, 1280, 820), dir, "colors-"+c.name)
-		renderTo(t, s, ui.NewTester(s.miniView, 420, 132), dir, "colors-"+c.name+"-mini")
+		renderTo(t, s, tt, dir, "colors-"+c.name)
+		renderMini(t, s, 420, 132, dir, "colors-"+c.name+"-mini")
 		if c.name == "pywal" {
 			s.navigate("/settings/appearance")
-			renderTo(t, s, ui.NewTester(s.view, 1280, 2200), dir, "colors-pywal-settings")
+			renderSized(t, s, tt, 1280, 2200, dir, "colors-pywal-settings")
 		}
 	}
 }
@@ -486,7 +533,7 @@ func TestRenderDialogs(t *testing.T) {
 		scale float64
 	}{{"", 1280, 820, 1}, {"-short", 911, 425, 1.3}, {"-shorter", 640, 360, 1.3}} {
 		s := shell("mix", size.scale)
-		s.offer = &offer
+		s.setOffer(&offer)
 		renderTo(t, s, testerOf(t, s, size.w, size.h), dir, "dialog-offer"+size.name)
 
 		s = shell("mix", size.scale)
@@ -503,12 +550,12 @@ func TestRenderDialogs(t *testing.T) {
 
 		s = shell("mix", size.scale)
 		tt := testerOf(t, s, size.w, size.h)
-		s.paletteOpen = true
+		s.paletteOpen.Set(true)
 		renderTo(t, s, tt, dir, "dialog-palette"+size.name)
 	}
 	for _, theme := range []string{"aurora", "glasshouse", "mochi"} {
 		s := shell(theme, 1)
-		s.offer = &offer
+		s.setOffer(&offer)
 		renderTo(t, s, testerOf(t, s, 1280, 820), dir, "dialog-offer-"+theme)
 	}
 }

@@ -23,7 +23,7 @@ import (
 // from the page's own path, and faded in across. Once the section shows,
 // the window rests.
 func TestSectionsHoldStill(t *testing.T) {
-	defer func(was func(*shell, *ui.Context) bool) { systemBarNames = was }(systemBarNames)
+	defer func(was func(*shell) bool) { systemBarNames = was }(systemBarNames)
 	pages := []struct {
 		path, title string
 		// first is the pivot the page's own path shows; pivots are pressed
@@ -46,7 +46,7 @@ func TestSectionsHoldStill(t *testing.T) {
 		// phone is set for an Android phone's, under the system's bar.
 		phone bool
 	}{{"phone", 390, 844, true}, {"narrow", 390, 844, false}, {"computer", 1280, 820, false}} {
-		systemBarNames = func(*shell, *ui.Context) bool { return size.phone }
+		systemBarNames = func(*shell) bool { return size.phone }
 		for _, layout := range []settings.Layout{settings.LayoutTiles, settings.LayoutBlend} {
 			for _, p := range pages {
 				t.Run(size.name+"-"+string(layout)+p.path, func(t *testing.T) {
@@ -76,8 +76,8 @@ func TestSectionsHoldStill(t *testing.T) {
 							head = head.Union(image.Rect(int(title.X), int(title.Y), int(title.X+title.W), int(title.Y+title.H)))
 						}
 						pressed := image.Rect(int(at.X)-4, int(at.Y)-4, int(at.X+at.W)+4, int(at.Y+at.H)+4)
-						tt.ClickAt(at.X+at.W/2, at.Y+at.H/2)
-						s.drain()
+						tt.ClickAt(pt(at.X+at.W/2, at.Y+at.H/2))
+						drain(s)
 						tt.Frame()
 						type frame struct {
 							at    time.Duration
@@ -116,7 +116,7 @@ func TestSectionsHoldStill(t *testing.T) {
 						}
 					}
 					tt.Advance(3 * time.Second)
-					if tt.FramePending() {
+					if tt.FrameRequested() {
 						t.Error("the window asks for frames once the section showed")
 					}
 				})
@@ -186,7 +186,7 @@ func TestSectionsKeepTheirPlace(t *testing.T) {
 	s := newTestShell(t)
 	tt := testerOf(t, s, 1280, 600)
 	show(s, tt, "/settings/playback")
-	tt.Wheel(640, 300, 0, 40)
+	tt.Wheel(pt(640, 300), 0, 40, false, 0)
 	tt.Advance(time.Second)
 	title, _ := pageTitleBox(s, tt, locales.SettingsTitle())
 	down := s.pageY()
@@ -194,8 +194,8 @@ func TestSectionsKeepTheirPlace(t *testing.T) {
 		t.Fatalf("the page scrolled to %v", down)
 	}
 	at := pivotBox(t, s, tt, settingsTabName("accounts"))
-	tt.ClickAt(at.X+at.W/2, at.Y+at.H/2)
-	s.drain()
+	tt.ClickAt(pt(at.X+at.W/2, at.Y+at.H/2))
+	drain(s)
 	tt.Frame()
 	tt.Advance(time.Second)
 	if got, _ := pageTitleBox(s, tt, locales.SettingsTitle()); got != title || s.pageY() != down {
@@ -203,7 +203,7 @@ func TestSectionsKeepTheirPlace(t *testing.T) {
 	}
 
 	for range 20 {
-		tt.Wheel(640, 300, 0, 200)
+		tt.Wheel(pt(640, 300), 0, 200, false, 0)
 		tt.Advance(16 * time.Millisecond)
 	}
 	tt.Advance(time.Second)
@@ -212,7 +212,7 @@ func TestSectionsKeepTheirPlace(t *testing.T) {
 		t.Fatalf("far down accounts, at %v, the search box shows at %v", far, r)
 	}
 	s.navigate("/settings/playback")
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Advance(time.Second)
 	if y := s.pageY(); y != 0 {
@@ -254,6 +254,56 @@ func TestSectionPaths(t *testing.T) {
 		if _, titled := pageTitleBox(s, tt, c.title); !c.lost && !titled {
 			t.Errorf("%s shows no title %q: %q", c.path, c.title, tt.Texts())
 		}
+	}
+}
+
+// TestSectionPivots has the pivots of the pages of sections follow the
+// section shown as a link changes it, and go to the one pressed whichever
+// the page opened on. A path that names no section that shows stays, over
+// the first; a hidden tab of the Library that a link opens has its pivot
+// among them until another shows.
+func TestSectionPivots(t *testing.T) {
+	s := newTestShell(t)
+	s.setPref(func(st *settings.Settings) { st.LibraryTabs = []settings.Arranged{{Key: "mixes", Hidden: true}} })
+	tt := tester(t, s)
+	for _, c := range []struct {
+		// open is a path a link opens, or press a pivot pressed.
+		open, press string
+		path, pivot string
+	}{
+		{open: "/marketplace/plugins", pivot: locales.MarketplacePlugins()},
+		{press: locales.MarketplaceThemes(), path: "/marketplace/themes"},
+		{press: locales.MarketplacePlugins(), path: "/marketplace/plugins"},
+		{open: "/marketplace", pivot: locales.MarketplaceThemes()},
+		{open: "/explore/charts", pivot: locales.ExploreTabCharts()},
+		{open: "/explore", pivot: locales.ExploreTabNew()},
+		{press: locales.ExploreTabMoods(), path: "/explore/moods"},
+		{open: "/library/history", pivot: locales.LibraryHistory()},
+		{open: "/library/youtube", pivot: locales.LibraryLiked()},
+		{open: "/library/mixes", pivot: locales.LibraryMixes()},
+		{open: "/library/history", pivot: locales.LibraryHistory()},
+		{press: locales.LibraryArtists(), path: "/library/artists"},
+	} {
+		if c.press != "" {
+			b := pivotBox(t, s, tt, c.press)
+			tt.ClickAt(b.Center())
+			drain(s)
+			tt.Advance(time.Second)
+			c.pivot = c.press
+		} else {
+			show(s, tt, c.open)
+			tt.Advance(time.Second)
+			c.path = c.open
+		}
+		if got := s.router.Path(); got != c.path {
+			t.Errorf("%s%s is at %s, want %s", c.open, c.press, got, c.path)
+		}
+		for _, a := range tt.AccessAll() {
+			if a.Role == ui.RoleButton && a.Selected && a.Bounds.H > 0 && a.Name != c.pivot && a.Name != s.lk.words(c.pivot) {
+				t.Errorf("at %s the pivot is %q, want %q", c.path, a.Name, c.pivot)
+			}
+		}
+		pivotBox(t, s, tt, c.pivot)
 	}
 }
 

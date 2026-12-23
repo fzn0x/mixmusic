@@ -14,6 +14,7 @@ package main
 import (
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -59,7 +60,7 @@ func init() { addSettings(lyricsRows, 10, (*shell).lyricsSourcesRow) }
 
 // lyricsSourcesRow lists the sources of lyrics, as the package's comment
 // tells.
-func (s *shell) lyricsSourcesRow(c *ui.Context) {
+func (s *shell) lyricsSourcesRow() {
 	k := &s.lk
 	order := s.svc.Catalog.LyricsSourceOrder(s.set.Lyrics)
 	words := []string{"reset to default", "order", "move", "switch off", "plugin"}
@@ -70,19 +71,17 @@ func (s *shell) lyricsSourcesRow(c *ui.Context) {
 	if !s.findable(locales.LyricsSourcesTitle(), s.lyricsSourcesAbout(), words...) {
 		return
 	}
-	s.show(c, func() {
-		list := ui.Column(c.Key("lyrics-sources")).Gap(4).Padding(14, 0)
-		focus := ui.Local(list, "focus", func() string { return "" })
-		list.Children(func() {
-			ui.Row(c).Gap(24).Margin(0, 0, 8).Children(func() {
-				ui.Column(c).Grow(1).MinWidth(0).Gap(4).Children(func() {
-					ui.Text(c, locales.LyricsSourcesTitle()).FontSize(k.bodySize())
-					ui.Text(c, s.lyricsSourcesAbout()).FontSize(k.smallSize()).TextColor(k.muted)
+	s.show(func() {
+		ui.Column().Key("lyrics-sources").Style(style.Gap(4), style.Padding(14, 0)).Children(func() {
+			ui.Row().Style(style.Gap(24), style.Margin(0, 0, 8)).Children(func() {
+				ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(4)).Children(func() {
+					ui.Text(locales.LyricsSourcesTitle()).Style(style.FontSize(k.bodySize()))
+					ui.Text(s.lyricsSourcesAbout()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 				})
-				ui.Row(c).Shrink(0).Children(func() {
-					if s.button(c, "lyrics-sources-reset", locales.LyricsSourcesReset(), false).Disabled(defaultSources(order, s.svc.Catalog.LyricsSourceOrder(settings.Lyrics{}))).Clicked() {
+				ui.Row().Style(style.NoShrink(true)).Children(func() {
+					s.button("lyrics-sources-reset", locales.LyricsSourcesReset(), false).Disabled(defaultSources(order, s.svc.Catalog.LyricsSourceOrder(settings.Lyrics{}))).OnClick(func() {
 						s.setLyricsSources(nil)
-					}
+					})
 				})
 			})
 			on := 0
@@ -92,7 +91,7 @@ func (s *shell) lyricsSourcesRow(c *ui.Context) {
 				}
 			}
 			for i := range order {
-				s.lyricsSourceRow(c, i, order, on, focus)
+				s.lyricsSourceRow(i, order, on)
 			}
 		})
 	})
@@ -100,8 +99,8 @@ func (s *shell) lyricsSourcesRow(c *ui.Context) {
 
 // lyricsSourceRow is the row of the source at i of order, of which on are
 // on: it drags onto another, and moves with Alt+Up and Alt+Down while it
-// has the focus, which focus tells it takes once it moved.
-func (s *shell) lyricsSourceRow(c *ui.Context, i int, order []settings.LyricsSource, on int, focus *string) {
+// has the focus, which s.lyricsFocus tells it takes once it moved.
+func (s *shell) lyricsSourceRow(i int, order []settings.LyricsSource, on int) {
 	k := &s.lk
 	src := order[i]
 	text := s.sourceText(src.Key)
@@ -109,74 +108,92 @@ func (s *shell) lyricsSourceRow(c *ui.Context, i int, order []settings.LyricsSou
 	if src.Off {
 		state = locales.LyricsSourceOff()
 	}
-	row := ui.Row(c.Key("lyrics-source-" + src.Key)).MinHeight(56).Padding(8).PaddingStart(16).Gap(12).Radius(k.radiusSm).
-		Background(k.surface2).Label(locales.LyricsSourceRowLabel(text.name, state)).Focusable().Cursor(ui.CursorGrab)
-	if row.Hovered() {
-		row.Background(k.surface2.Mix(k.text, 0.06))
-	}
+	// The accent's line shows where a source dragged over the row goes:
+	// below, from above, and above, from below.
+	dragged := ui.NewSignal(false)
+	over := ui.NewSignal(0)
+	lineBelow := []style.BoxShadow{{Y: -2, Color: k.accent, Inset: true}}
+	lineAbove := []style.BoxShadow{{Y: 2, Color: k.accent, Inset: true}}
+	row := ui.Row().Key("lyrics-source-"+src.Key).Style(style.MinHeight(56), style.Padding(8), style.PaddingStart(16), style.Gap(12), style.Radius(k.radiusSm), style.Background(k.surface2), style.Cursor(style.CursorGrab),
+		s.hover(style.Background(k.surface2.Mix(k.text, 0.06))),
+		s.lifted(dragged.Get),
+		style.Shadow(func() []style.BoxShadow {
+			switch over.Get() {
+			case 1:
+				return lineBelow
+			case 2:
+				return lineAbove
+			}
+			return nil
+		})).Label(locales.LyricsSourceRowLabel(text.name, state)).Focusable()
 	row.Drag(lyricsSourceDrag{src.Key})
-	if row.Dragging() {
-		row.Opacity(0.4)
-	}
-	if d, over := ui.DragOver[lyricsSourceDrag](row); over && d.key != src.Key {
-		// The accent's line shows where it goes: below, from above, and
-		// above, from below.
-		if shelfAt(order, d.key) < i {
-			row.InsetShadow(0, -2, 0, 0, k.accent)
-		} else {
-			row.InsetShadow(0, 2, 0, 0, k.accent)
+	row.OnDragging(dragged.Set)
+	row.OnDragOver(func(d lyricsSourceDrag, in bool) {
+		switch {
+		case !in || d.key == src.Key:
+			over.Set(0)
+		case shelfAt(order, d.key) < i:
+			over.Set(1)
+		default:
+			over.Set(2)
 		}
-	}
-	if d, ok := ui.Drop[lyricsSourceDrag](row); ok && d.key != src.Key {
-		s.setLyricsSources(movedOnto(order, d.key, src.Key))
-	}
+	})
+	row.OnDrop(func(d lyricsSourceDrag, _ ui.Point) {
+		if d.key != src.Key {
+			s.setLyricsSources(movedOnto(order, d.key, src.Key))
+		}
+	})
 	step := func(to int) {
 		if to >= 0 && to < len(order) {
+			s.lyricsFocus = src.Key
 			s.setLyricsSources(movedOnto(order, src.Key, order[to].Key))
-			*focus = src.Key
 		}
 	}
 	row.OnShortcut(ui.Alt, ui.KeyUp, func() { step(i - 1) })
 	row.OnShortcut(ui.Alt, ui.KeyDown, func() { step(i + 1) })
-	if *focus == src.Key {
-		*focus = ""
-		row.Focus().ScrollIntoView()
+	if s.lyricsFocus == src.Key {
+		s.lyricsFocus = ""
+		row.AutoFocus()
+		ui.Current().Post(func() { row.ScrollIntoView(ui.ScrollIntoViewOptions{}) })
 	}
 	row.Children(func() {
-		s.grip(c)
+		s.grip()
 		lit := !src.Off
 		// The last source on stays on: lyrics come from somewhere.
 		last := lit && on == 1
 		// The row drags: on a phone its words take the tap, which turns
 		// the source on or off as its switch does, so that a swipe from
 		// them scrolls (#1257).
-		tapped := s.dragFace(c, "lyrics-source-face-"+src.Key, text.name, nil, func() {
-			ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
+		s.dragFace("lyrics-source-face-"+src.Key, text.name, nil, func() {
+			if !last {
+				next := slices.Clone(order)
+				next[i].Off = lit
+				s.setLyricsSources(next)
+			}
+		}, func() {
+			ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
 				ink := k.text
 				if src.Off {
 					ink = k.muted
 				}
-				ui.Text(c, text.name).FontSize(k.bodySize()).TextColor(ink).SingleLine().MinWidth(0)
-				ui.Text(c, text.sent).FontSize(k.smallSize()).TextColor(k.muted)
+				ui.Text(text.name).Style(style.FontSize(k.bodySize()), style.TextColor(ink), style.SingleLine(true), style.MinWidth(0))
+				ui.Text(text.sent).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			})
 		})
-		if tapped && !last {
-			lit = !lit
-			next := slices.Clone(order)
-			next[i].Off = !lit
-			s.setLyricsSources(next)
-		}
 		// The button keeps the focus, not the row, so OK again moves it on.
-		s.moveButtons(c, "lyrics-source-"+src.Key, i, len(order), func(by int) { step(i + by); *focus = "" })
+		s.moveButtons("lyrics-source-"+src.Key, i, len(order), func(by int) { step(i + by); s.lyricsFocus = "" })
 		label := text.name
 		if last {
 			label = locales.LyricsSourceLastOn(text.name)
 		}
-		if s.switchOf(c.Key("lyrics-source-on-"+src.Key), &lit).Label(label).Disabled(last).Changed() && !last {
-			next := slices.Clone(order)
-			next[i].Off = !lit
-			s.setLyricsSources(next)
-		}
+		lights := ui.NewSignal(lit)
+		s.switchOf(lights, label).Key("lyrics-source-on-" + src.Key).Disabled(last).OnChange(func() {
+			if !last {
+				next := slices.Clone(order)
+				next[i].Off = !lights.Peek()
+				s.setLyricsSources(next)
+			}
+		})
 	})
 }
 
@@ -196,6 +213,7 @@ func (s *shell) setLyricsSources(order []settings.LyricsSource) {
 	s.set.LyricsSources = kept
 	s.save()
 	s.lyricsAgain()
+	s.touch()
 }
 
 // lyricsAgain has the lyrics of the track that plays, and the transcript
@@ -210,12 +228,9 @@ func (s *shell) lyricsAgain() {
 func init() { addSettings(lyricsRows, 20, (*shell).preferWordsRow) }
 
 // preferWordsRow has lyrics timed word by word come first.
-func (s *shell) preferWordsRow(c *ui.Context) {
-	s.row(c, locales.LyricsPreferWords(), locales.LyricsPreferWordsDescription(), func() {
-		if s.switchOf(c.Key("lyrics-prefer-words"), &s.set.LyricsPreferWords).Label(locales.LyricsPreferWords()).Changed() {
-			s.save()
-			s.lyricsAgain()
-		}
+func (s *shell) preferWordsRow() {
+	s.row(locales.LyricsPreferWords(), locales.LyricsPreferWordsDescription(), func() {
+		s.toggle(func(st *settings.Settings) *bool { return &st.LyricsPreferWords }, locales.LyricsPreferWords(), s.lyricsAgain).Key("lyrics-prefer-words")
 	}, "word by word", "karaoke")
 }
 
@@ -223,24 +238,25 @@ func init() { addSettings(lyricsRows, 30, (*shell).captionLanguageRow) }
 
 // captionLanguageRow chooses the language of the captions lyrics come
 // from: the video's own, or one Translate lyrics to offers.
-func (s *shell) captionLanguageRow(c *ui.Context) {
-	s.row(c, locales.LyricsCaptionLanguage(), locales.LyricsCaptionLanguageDescription(), func() {
+func (s *shell) captionLanguageRow() {
+	s.row(locales.LyricsCaptionLanguage(), locales.LyricsCaptionLanguageDescription(), func() {
 		options := make([]string, 0, len(translateLanguages)+1)
 		options = append(options, locales.LyricsCaptionLanguageOriginal())
-		chosen := options[0]
+		first := options[0]
 		for _, l := range translateLanguages {
 			options = append(options, l.name())
 			if l.code == s.set.LyricsCaptionLanguage {
-				chosen = l.name()
+				first = l.name()
 			}
 		}
-		if s.selectOf(c.Key("caption-language"), &chosen, options).Width(220).Label(locales.LyricsCaptionLanguage()).Changed() {
+		chosen := ui.NewSignal(first)
+		s.selectOf(chosen, options).Key("caption-language").Style(style.Width(220)).Label(locales.LyricsCaptionLanguage()).OnChange(func() {
 			s.set.LyricsCaptionLanguage = ""
-			if i := slices.Index(options, chosen); i > 0 {
+			if i := slices.Index(options, chosen.Peek()); i > 0 {
 				s.set.LyricsCaptionLanguage = translateLanguages[i-1].code
 			}
 			s.save()
 			s.lyricsAgain()
-		}
+		})
 	}, "subtitles", "captions")
 }

@@ -12,6 +12,7 @@ package main
 // active one.
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/player"
@@ -49,42 +50,44 @@ func (s *shell) activeQueueTitle() string {
 }
 
 // queuesButton is Queues: it opens the menu of the queues.
-func (s *shell) queuesButton(c *ui.Context, key string) {
+func (s *shell) queuesButton(key string) {
 	k := &s.lk
-	b := s.buttonBase(c.Key(key)).Label(locales.QueuesButtonLabel()).Tooltip(locales.QueuesButtonLabel()).Cursor(ui.CursorPointer)
+	b := s.buttonBase().Key(key).Label(locales.QueuesButtonLabel()).Tooltip(locales.QueuesButtonLabel()).Style(style.Cursor(style.CursorPointer))
 	b.Menu(s.queuesMenu)
-	b.Children(func() { ui.Text(c, k.words(locales.QueuesButton())).FontSize(k.smallSize()).TextColor(k.accent) })
+	b.Children(func() {
+		ui.Text(k.words(locales.QueuesButton())).Style(style.FontSize(k.smallSize()), style.TextColor(k.accent))
+	})
 }
 
 // queuesMenu is the menu of Queues.
 func (s *shell) queuesMenu(m *ui.Menu) {
 	list := s.st.QueueList()
 	for _, q := range list {
-		if m.Item(queueTitle(q)).ID("queue-" + q.ID).Checked(q.Active).Trailing(queuePlaceOf(q)).Chosen() {
+		m.Item(queueTitle(q)).ID("queue-" + q.ID).Checked(q.Active).Trailing(queuePlaceOf(q)).OnClick(func() {
 			s.p.SwitchQueue(q.ID)
-		}
+		})
 	}
 	m.Separator()
-	if m.Item(locales.QueuesNew()).Chosen() {
+	m.Item(locales.QueuesNew()).OnClick(func() {
 		s.p.NewQueue()
-	}
+	})
 	m.Separator()
 	m.Submenu(locales.LibraryRenameItem(), func(m *ui.Menu) {
 		for _, q := range list {
-			if m.Item(queueTitle(q)).ID("rename-" + q.ID).Chosen() {
+			m.Item(queueTitle(q)).ID("rename-" + q.ID).OnClick(func() {
 				s.promptName(locales.QueuesRenameTitle(), locales.RailName(), q.Name, locales.LibraryRenameItem(), func(name string) {
 					s.p.RenameQueue(q.ID, name)
 				})
-			}
+			})
 		}
 	})
 	m.Submenu(locales.LibraryDeleteItem(), func(m *ui.Menu) {
 		for _, q := range list {
-			if m.Item(queueTitle(q)).ID("delete-" + q.ID).Danger().Disabled(len(list) < 2).Chosen() {
+			m.Item(queueTitle(q)).ID("delete-" + q.ID).Danger().Disabled(len(list) < 2).OnClick(func() {
 				s.ask(locales.QueuesDeleteTitle(), locales.QueuesDeleteQuestion(queueTitle(q)), locales.LibraryDeleteItem(), func() {
 					s.p.DeleteQueue(q.ID)
 				})
-			}
+			})
 		}
 	}).Disabled(len(list) < 2)
 }

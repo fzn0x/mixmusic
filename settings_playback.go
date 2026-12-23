@@ -4,6 +4,7 @@ import (
 	"context"
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -24,22 +25,27 @@ var spotifyPlaysHere = app.SpotifyPlaysHere()
 // them from YouTube Music, in MixMusic's engine, and so does On Spotify
 // Connect with such a web session (#1518). It changes with the settings
 // and the sign-in alone (#1516).
-func (s *shell) spotifyPlays() settings.SpotifyPlayback {
-	return app.PlayerSpotifyPlays(s.set.SpotifyPlays(), s.accounts().Spotify)
+func (s *shell) spotifyPlays() settings.SpotifyPlayback { return s.spotifyPlaysOf(s.set) }
+
+// spotifyPlaysOf is spotifyPlays of the settings set: a binding gives it
+// s.prefs.Get(), and follows the choice and the sign-in (the accounts'
+// load) both.
+func (s *shell) spotifyPlaysOf(set settings.Settings) settings.SpotifyPlayback {
+	return app.PlayerSpotifyPlays(set.SpotifyPlays(), s.accounts().Spotify)
 }
 
 func init() { addSettings("playback", 10, (*shell).spotifyTrackSettings) }
 
 // spotifyTrackSettings choose how Spotify tracks play, and where, while
 // Spotify is on: off, they play from YouTube Music.
-func (s *shell) spotifyTrackSettings(c *ui.Context) {
+func (s *shell) spotifyTrackSettings() {
 	if !s.set.SpotifyOn {
 		return
 	}
 	k := &s.lk
 	sp := s.accounts().Spotify
 	signedIn := sp.SignedIn
-	s.group(c, locales.PlaybackSpotifyTracks(), func() {
+	s.group(locales.PlaybackSpotifyTracks(), func() {
 		here := locales.PlaybackSpotifyHere()
 		if !spotifyPlaysHere {
 			here = locales.PlaybackSpotifyNoWebKit()
@@ -56,25 +62,26 @@ func (s *shell) spotifyTrackSettings(c *ui.Context) {
 			// isn't a phone's, and named WebKitGTK on Android (#1048).
 			modes, choices = modes[1:], choices[1:]
 		}
-		mode := slices.Index(modes, app.EffectiveSpotifyPlayback(s.set.SpotifyPlayback))
-		if s.choices(c, "spotify-mode", locales.PlaybackHowSpotifyPlays(), &mode, choices) {
-			s.set.SpotifyPlayback = modes[mode]
+		mode := ui.NewSignal(slices.Index(modes, app.EffectiveSpotifyPlayback(s.set.SpotifyPlayback)))
+		s.choices("spotify-mode", locales.PlaybackHowSpotifyPlays(), mode, choices, func() {
+			s.set.SpotifyPlayback = modes[mode.Peek()]
 			s.save()
-		}
+			s.touch()
+		})
 		switch {
 		case !signedIn:
-			s.found(c, "", locales.PlaybackSignInSpotify(locales.SettingsTabAccounts()), func() {
-				ui.RichText(c).FontSize(k.smallSize()).TextColor(k.muted).Padding(12, 0).Children(func() {
-					inlineMessage(c, locales.PlaybackSignInSpotify(mark(0, locales.SettingsTabAccounts())), func(text string) {
-						s.linkOf(c, text, "/settings/accounts")
+			s.found("", locales.PlaybackSignInSpotify(locales.SettingsTabAccounts()), func() {
+				ui.RichText(func() {
+					inlineMessage(locales.PlaybackSignInSpotify(mark(0, locales.SettingsTabAccounts())), func(text string) {
+						s.linkOf(text, "/settings/accounts")
 					})
-				})
+				}).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Padding(12, 0))
 			})
 		case s.set.SpotifyPlayback == settings.SpotifyPlaybackHere && spotifyPlaysHere && !sp.Streaming,
 			s.set.SpotifyPlayback == settings.SpotifyPlaybackConnect && sp.WebSession && !sp.Streaming:
 			if sp.WebSession {
-				s.found(c, "", locales.PlaybackSpotifyWebSessionHint(), func() {
-					s.hint(c, locales.PlaybackSpotifyWebSessionHint())
+				s.found("", locales.PlaybackSpotifyWebSessionHint(), func() {
+					s.hint(locales.PlaybackSpotifyWebSessionHint())
 				})
 				break
 			}
@@ -84,23 +91,23 @@ func (s *shell) spotifyTrackSettings(c *ui.Context) {
 				label = locales.PlaybackWaitingBrowser()
 			}
 			title, again := locales.PlaybackSignInAgainTitle(), locales.PlaybackSignInAgainBody()
-			s.found(c, title, again, func() {
-				s.alert(c, title, again, func() {
-					if s.button(c, "spotify-again", label, true).Disabled(busy).Clicked() {
-						s.notes = append(s.notes, notice(locales.PlaybackFinishSignIn()))
+			s.found(title, again, func() {
+				s.alert(title, again, func() {
+					s.button("spotify-again", label, true).Disabled(busy).OnClick(func() {
+						s.tell(notice(locales.PlaybackFinishSignIn()))
 						s.account("spotify", locales.PlaybackSignedInSpotify(), func(ctx context.Context) error {
 							_, err := s.svc.Accounts.SpotifyLogin(ctx)
 							return err
 						})
-					}
-				}).Margin(12, 0)
+					})
+				}).Style(style.Margin(12, 0))
 			})
 		case s.set.SpotifyPlayback == settings.SpotifyPlaybackConnect:
-			s.deviceRow(c)
+			s.deviceRow()
 		}
 		// A web session plays no lossless audio: Spotify plays nothing to it.
 		if !sp.WebSession || sp.Streaming {
-			s.hint(c, spotifyLossless(s.set.SpotifyPlayback))
+			s.hint(spotifyLossless(s.set.SpotifyPlayback))
 		}
 	})
 }
@@ -116,25 +123,26 @@ func spotifyLossless(mode settings.SpotifyPlayback) string {
 }
 
 // deviceRow chooses the Spotify Connect device that plays Spotify tracks.
-func (s *shell) deviceRow(c *ui.Context) {
-	s.row(c, locales.PlaybackDevice(), locales.PlaybackDeviceDesc(), func() {
+func (s *shell) deviceRow() {
+	s.row(locales.PlaybackDevice(), locales.PlaybackDeviceDesc(), func() {
 		devices := fetch(s, "devices", s.svc.Player.Devices)
 		labels, ids := []string{locales.PlaybackActiveDevice()}, []string{""}
 		for _, d := range devices.value {
 			labels, ids = append(labels, d.Name), append(ids, d.ID)
 		}
-		chosen := locales.PlaybackDeviceMissing()
+		first := locales.PlaybackDeviceMissing()
 		if i := slices.Index(ids, s.set.SpotifyDevice); i >= 0 {
-			chosen = labels[i]
+			first = labels[i]
 		}
-		if s.selectOf(c.Key("device"), &chosen, labels).Width(220).Label(locales.PlaybackDevice()).Changed() {
-			if i := slices.Index(labels, chosen); i >= 0 {
+		chosen := ui.NewSignal(first)
+		s.selectOf(chosen, labels).Key("device").Style(style.Width(220)).Label(locales.PlaybackDevice()).OnChange(func() {
+			if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 				s.setDevice(ids[i])
 			}
-		}
-		if s.iconButton(c, "devices-again", "refresh", locales.PlaybackLookAgain(), false, 16).Clicked() {
+		})
+		s.iconButton("devices-again", "refresh", locales.PlaybackLookAgain(), false, 16).OnClick(func() {
 			s.forget("devices")
-		}
+		})
 	})
 }
 
@@ -145,26 +153,27 @@ const soundRows = "playback › Sound"
 func init() { addSettings("playback", 20, (*shell).soundSettings) }
 
 // soundSettings show the rows of the sound.
-func (s *shell) soundSettings(c *ui.Context) {
-	s.group(c, locales.PlaybackSound(), func() { s.settingsOf(c, soundRows) })
+func (s *shell) soundSettings() {
+	s.group(locales.PlaybackSound(), func() { s.settingsOf(soundRows) })
 }
 
 func init() { addSettings(soundRows, 10, (*shell).qualityRow) }
 
 // qualityRow chooses between the best audio and smaller streams.
-func (s *shell) qualityRow(c *ui.Context) {
-	s.row(c, locales.PlaybackQuality(), locales.PlaybackQualityDesc(), func() {
-		saver := 0
+func (s *shell) qualityRow() {
+	s.row(locales.PlaybackQuality(), locales.PlaybackQualityDesc(), func() {
+		first := 0
 		if s.set.Quality == settings.QualitySaver {
-			saver = 1
+			first = 1
 		}
-		if s.segmented(c, "quality", locales.PlaybackQuality(), &saver, locales.PlaybackQualityBest(), locales.PlaybackQualitySaver()) {
+		saver := ui.NewSignal(first)
+		s.segmented("quality", locales.PlaybackQuality(), saver, func() {
 			s.set.Quality = settings.QualityBest
-			if saver == 1 {
+			if saver.Peek() == 1 {
 				s.set.Quality = settings.QualitySaver
 			}
 			s.save()
-		}
+		}, locales.PlaybackQualityBest(), locales.PlaybackQualitySaver())
 	}, "best bitrate")
 }
 
@@ -173,24 +182,21 @@ func init() { addSettings(soundRows, 12, (*shell).saverOnMobileRow) }
 // saverOnMobileRow, on a phone or a tablet, streams at data saver's
 // quality over mobile data (#914), as the user asks: a computer's Quality
 // alone says.
-func (s *shell) saverOnMobileRow(c *ui.Context) {
+func (s *shell) saverOnMobileRow() {
 	if !onPhone {
 		return
 	}
-	s.row(c, locales.PlaybackSaverOnMobile(), locales.PlaybackSaverOnMobileDesc(), func() {
-		if s.switchOf(c.Key("saver-on-mobile"), &s.set.SaverOnMetered).Label(locales.PlaybackSaverOnMobile()).Changed() {
-			s.save()
-		}
+	s.row(locales.PlaybackSaverOnMobile(), locales.PlaybackSaverOnMobileDesc(), func() {
+		s.toggle(func(st *settings.Settings) *bool { return &st.SaverOnMetered }, locales.PlaybackSaverOnMobile()).Key("saver-on-mobile")
 	}, "cellular metered")
 }
 
 func init() { addSettings(soundRows, 60, (*shell).autoplayRow) }
 
 // autoplayRow carries on with a radio as the queue runs out.
-func (s *shell) autoplayRow(c *ui.Context) {
-	s.row(c, locales.PlaybackAutoplay(), locales.PlaybackAutoplayDesc(), func() {
-		if s.switchOf(c.Key("autoplay"), &s.set.Autoplay).Label(locales.PlaybackAutoplay()).Changed() {
-			s.save()
-		}
+func (s *shell) autoplayRow() {
+	s.row(locales.PlaybackAutoplay(), locales.PlaybackAutoplayDesc(), func() {
+		s.toggle(func(st *settings.Settings) *bool { return &st.Autoplay }, locales.PlaybackAutoplay()).Key("autoplay")
+
 	})
 }

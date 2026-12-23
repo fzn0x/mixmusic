@@ -13,7 +13,7 @@ import (
 
 // controlRoles are the roles of what the user acts on, which screen
 // readers read by name.
-var controlRoles = map[ui.Role]bool{
+var controlRoles = map[ui.AccessRole]bool{
 	ui.RoleButton: true, ui.RoleLink: true, ui.RoleCheckBox: true, ui.RoleRadio: true, ui.RoleSwitch: true,
 	ui.RoleSlider: true, ui.RoleTextField: true, ui.RolePopUpButton: true, ui.RoleTab: true,
 	ui.RoleMenuButton: true, ui.RoleToggleButton: true, ui.RoleComboBox: true, ui.RoleDisclosure: true,
@@ -71,8 +71,8 @@ func TestPhoneControlsHaveNames(t *testing.T) {
 	s, tt := sheetShell(t)
 	unnamed(t, "the now playing sheet", tt)
 	for _, page := range []int{sheetLyrics, sheetQueue} {
-		s.phone.pages.Page = page
-		tt.Frame()
+		s.phone.pages.Set(page)
+		redraw(s)
 		settle(tt)
 		unnamed(t, fmt.Sprintf("the sheet's page %d", page), tt)
 	}

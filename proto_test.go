@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,32 +18,33 @@ func TestProto(t *testing.T) {
 		t.Skip("MIXMUSIC_RENDER names no folder")
 	}
 	registerFonts()
-	bg, ink, accent := ui.Hex("#000000"), ui.Hex("#ffffff"), ui.Hex("#00bde3")
-	view := func(c *ui.Context) {
+	bg, ink, accent := s.Hex("#000000"), s.Hex("#ffffff"), s.Hex("#00bde3")
+	view := func() {
+		c := ui.Current()
 		th := *ui.DarkTheme()
 		th.Background, th.Text, th.Accent, th.Font = bg, ink, accent, face
 		c.SetTheme(&th)
-		ui.Column(c).Fill().Background(bg).Padding(24).Gap(16).Children(func() {
-			ui.Text(c, "home").FontSize(96).FontWeight(300).LetterSpacing(-0.045 * 96).TextColor(ink)
-			ui.Row(c).Gap(24).Children(func() {
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Background(bg), s.Padding(24), s.Gap(16)).Children(func() {
+			ui.Text("home").Style(s.FontSize(96), s.FontWeight(300), s.LetterSpacing(-0.045*96), s.TextColor(ink))
+			ui.Row().Style(s.Gap(24)).Children(func() {
 				for _, w := range []int{300, 400, 600, 700} {
-					ui.Textf(c, "Selawik %d", w).FontSize(22).FontWeight(w).TextColor(ink)
+					ui.Textf("Selawik %d", w).Style(s.FontSize(22), s.FontWeight(s.Weight(w)), s.TextColor(ink))
 				}
-				ui.Text(c, "Semilight").Font(faceSemilight).FontSize(22).TextColor(ink)
+				ui.Text("Semilight").Style(s.Font(faceSemilight), s.FontSize(22), s.TextColor(ink))
 			})
-			ui.Row(c).Gap(12).Children(func() {
+			ui.Row().Style(s.Gap(12)).Children(func() {
 				for _, n := range []string{"home", "search", "compass", "library", "stats", "store", "settings", "play", "pause", "shuffle", "repeat", "heart", "queue", "lyrics", "volume"} {
-					ui.Box(c).Size(42, 42).Border(2, ink.Alpha(0.85)).Center().Children(func() {
-						ui.Icon(c, icon(n)).FontSize(20).TextColor(ink)
+					ui.Box().Style(s.Width(42), s.Height(42), s.BorderWidth(2), s.BorderColor(ink.Alpha(0.85)), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+						ui.Icon(icon(n)).Style(s.FontSize(20), s.TextColor(ink))
 					})
 				}
 			})
-			ui.Row(c).Gap(12).Children(func() {
-				ui.Box(c).Size(42, 42).Background(accent).Center().Children(func() {
-					ui.Icon(c, icon("home")).FontSize(20).TextColor(bg)
+			ui.Row().Style(s.Gap(12)).Children(func() {
+				ui.Box().Style(s.Width(42), s.Height(42), s.Background(accent), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+					ui.Icon(icon("home")).Style(s.FontSize(20), s.TextColor(bg))
 				})
-				ui.Text(c, "home").FontSize(17).Font(faceSemilight).TextColor(accent)
-				ui.Text(c, "Ünïcødé — 日本語 — 3:28").FontSize(15).TextColor(ink)
+				ui.Text("home").Style(s.FontSize(17), s.Font(faceSemilight), s.TextColor(accent))
+				ui.Text("Ünïcødé — 日本語 — 3:28").Style(s.FontSize(15), s.TextColor(ink))
 			})
 		})
 	}

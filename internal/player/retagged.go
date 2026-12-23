@@ -28,6 +28,7 @@ func (p *Player) Retagged(tracks []media.Track) {
 						out = slices.Clone(items)
 					}
 					out[i].Track = t
+					out[i].Tags++
 				}
 			}
 			if out == nil {

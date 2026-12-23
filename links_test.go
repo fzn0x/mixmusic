@@ -41,7 +41,7 @@ func readsLink(t *testing.T, s *shell, link string, v app.Linked, err error) med
 // for the typing to pause.
 func pasteInSearch(t *testing.T, s *shell, tt *ui.Tester, text string) {
 	t.Helper()
-	s.query = ""
+	s.searchText().Set("")
 	tt.Frame()
 	if err := tt.Click(locales.TopbarSearch()); err != nil {
 		t.Fatal(err)
@@ -157,7 +157,7 @@ func TestPaletteOpensLinks(t *testing.T) {
 			t.Fatalf("for %s, the palette shows %q", link, tt.Texts())
 		}
 		tt.Key(0, ui.KeyEnter)
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if got := s.router.Location(); got != want.path {
 			t.Errorf("%s went to %q, want %q", link, got, want.path)
@@ -186,7 +186,7 @@ func TestLinkThatFails(t *testing.T) {
 	tt := tester(t, s)
 	pasteInSearch(t, s, tt, link)
 	tt.Key(0, ui.KeyEnter)
-	tt.Frame()
+	redraw(s)
 	if want := locales.TopbarLinkCantOpen(app.ErrorText(youtube.ErrNotFound)); !tt.HasText(want) {
 		t.Errorf("no toast says %q: %q", want, tt.Texts())
 	}
@@ -206,15 +206,14 @@ func TestLinkThatFails(t *testing.T) {
 	pasteInSearch(t, s, tt, spotifyLink)
 	tt.Key(0, ui.KeyEnter)
 	waitLink(t, s, spotifyLink)
-	s.followLink()
-	if n := len(s.actionToasts); n != 1 {
+	if n := len(actionsSeen[s]); n != 1 {
 		t.Fatalf("%d toasts with a button", n)
 	}
-	toast := s.actionToasts[0]
+	toast := actionsSeen[s][0]
 	if toast.message != locales.TopbarLinkSpotifySignIn() || toast.action != locales.ShellToastSettings() {
 		t.Errorf("the toast says %q, its button %q", toast.message, toast.action)
 	}
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText(toast.message) {
 		t.Errorf("no toast shows: %q", tt.Texts())
 	}
@@ -224,14 +223,13 @@ func TestLinkThatFails(t *testing.T) {
 	}
 }
 
-// waitLink waits until the catalog read link, without a frame, which
-// would act on it.
+// waitLink waits until the catalog read link and the window opened it, or
+// said why it can't.
 func waitLink(t *testing.T, s *shell, link string) {
 	t.Helper()
-	l, _ := media.ParseLink(link)
 	for deadline := time.Now().Add(5 * time.Second); ; {
-		s.drain()
-		if res, ok := s.loads["link:"+l.URL()].(*loaded[app.Linked]); ok && res.done {
+		drain(s)
+		if s.linkOpens == nil {
 			return
 		}
 		if time.Now().After(deadline) {
@@ -260,25 +258,26 @@ func TestPseudoLocaleLinks(t *testing.T) {
 	}
 	checkPseudo(t, "A radio link's suggestion", tt.Texts(), "Glass Harbor", "North Pier", link)
 
-	s.paletteOpen = true
-	s.paletteQuery = link
+	s.paletteOpen.Set(true)
+	redraw(s)
+	tt.Type(link)
 	tt.Frame()
 	if !tt.HasText(xa.CmdOpenLink()) {
 		t.Errorf("the palette doesn't offer to open the link: %q", tt.Texts())
 	}
-	s.paletteOpen = false
-	tt.Frame()
+	s.paletteOpen.Set(false)
+	redraw(s)
 
 	pasteInSearch(t, s, tt, failing)
 	tt.Key(0, ui.KeyEnter)
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText(xa.TopbarLinkCantOpen("dial tcp: refused")) {
 		t.Errorf("no toast says why the link didn't open: %q", tt.Texts())
 	}
 	pasteInSearch(t, s, tt, "spotify:album:4m2880jivSbbyEGAKfITCa")
 	tt.Key(0, ui.KeyEnter)
 	waitLink(t, s, "spotify:album:4m2880jivSbbyEGAKfITCa")
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText(xa.TopbarLinkSpotifySignIn()) {
 		t.Errorf("no toast asks to sign in: %q", tt.Texts())
 	}

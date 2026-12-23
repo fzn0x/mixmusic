@@ -4758,7 +4758,7 @@
   "wavyProgressDescription": "सीक बार का बजा हुआ हिस्सा एक हल्की लहर है जो संगीत चलते समय हिलती है और रुकने पर सपाट रहती है। जब आपका सिस्टम कम हरकत माँगता है, तब यह स्थिर रहती है।",
   "wavyProgressTitle": "लहरदार प्रोग्रेस बार",
   "webViewMissing": "{feature, select, signIn {YouTube Music में साइन इन करने} spotifySignIn {Spotify में साइन इन करने} spotify {MixMusic में Spotify चलाने} videos {म्यूज़िक वीडियो दिखाने} other {इस सुविधा}} के लिए सिस्टम का वेबव्यू चाहिए, जो इस कंप्यूटर में नहीं है",
-  "webViewMissingLinux": "{feature, select, signIn {YouTube Music में साइन इन करने} spotifySignIn {Spotify में साइन इन करने} spotify {MixMusic में Spotify चलाने} videos {म्यूज़िक वीडियो दिखाने} other {इस सुविधा}} के लिए WebKitGTK चाहिए, जो इस कंप्यूटर में नहीं है: Debian और Ubuntu पर libwebkit2gtk-4.1-0, Fedora पर webkit2gtk4.1 इंस्टॉल करें",
+  "webViewMissingLinux": "{feature, select, signIn {YouTube Music में साइन इन करने} spotifySignIn {Spotify में साइन इन करने} spotify {MixMusic में Spotify चलाने} videos {म्यूज़िक वीडियो दिखाने} other {इस सुविधा}} के लिए WebKitGTK चाहिए, जो इस कंप्यूटर में नहीं है: Debian और Ubuntu पर libwebkitgtk-6.0-4, Fedora पर webkitgtk6.0 इंस्टॉल करें",
   "webViewMissingWindows": "{feature, select, signIn {YouTube Music में साइन इन करने} spotifySignIn {Spotify में साइन इन करने} spotify {MixMusic में Spotify चलाने} videos {म्यूज़िक वीडियो दिखाने} other {इस सुविधा}} के लिए Microsoft का WebView2 Runtime चाहिए, जो इस कंप्यूटर में नहीं है: इसे https://go.microsoft.com/fwlink/p/?LinkId=2124703 से पाएँ",
   "welcomeChange": "आप इसे कभी भी सेटिंग › अकाउंट में बदल सकते हैं।",
   "welcomeContinue": "जारी रखें",

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/locales"
@@ -16,14 +17,26 @@ import (
 // Playback › Sound. It isn't offered while the user chose Only when
 // YouTube asks to sign in (#644), nor on phones, which have no such choice
 // (#887).
-func (s *shell) audioAsAccountOffer(c *ui.Context) {
-	if onPhone || s.set.AudioAsAccount || s.set.AudioAsAccountWhenAsked || s.set.AudioAsAccountOffered || s.offer != nil || s.asking != nil {
-		return
-	}
-	if yt := s.accounts().YouTube; !yt.SignedIn || !yt.Premium || yt.AuthUser != 0 {
-		return
-	}
+func (s *shell) audioAsAccountOffer() {
 	k := &s.lk
+	open := ui.NewSignal(false)
+	// due is whether the offer is to be made, as the settings, the question
+	// asked and the accounts tell: the update's offer, which touch tells of
+	// as the user answers it, goes first.
+	due := func() bool {
+		set, asking := s.prefs.Get(), s.asking.Get()
+		s.viewVer.Get()
+		if onPhone || set.AudioAsAccount || set.AudioAsAccountWhenAsked || set.AudioAsAccountOffered || s.offer != nil || asking != nil {
+			return false
+		}
+		yt := s.accounts().YouTube
+		return yt.SignedIn && yt.Premium && yt.AuthUser == 0
+	}
+	ui.Watch(due, func(on, _ bool) {
+		if on {
+			open.Set(true)
+		}
+	})
 	answer := func(on bool) {
 		s.set.AudioAsAccountOffered = true
 		if on {
@@ -31,25 +44,29 @@ func (s *shell) audioAsAccountOffer(c *ui.Context) {
 		}
 		s.save()
 	}
-	open := true
-	s.dialog(c, &open, dialogOptions{key: "audio-as-account-offer", title: locales.AudioAccount2Title(), width: 480, alert: true,
+	// Closed unanswered, it never shows again either.
+	ui.Watch(open.Get, func(on, was bool) {
+		if !on && was && !s.set.AudioAsAccountOffered {
+			answer(false)
+		}
+	})
+	s.dialog(open, dialogOptions{key: "audio-as-account-offer", title: locales.AudioAccount2Title(), width: 480, alert: true,
 		message: audioAsAccountOfferText()}, func() {
-		ui.Text(c, audioAsAccountOfferText()).FontSize(k.bodySize())
-		ui.Text(c, locales.AudioAccount2Change()).FontSize(k.smallSize()).TextColor(k.muted)
+		ui.Text(audioAsAccountOfferText()).Style(style.FontSize(k.bodySize()))
+		ui.Text(locales.AudioAccount2Change()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 	}, func() {
 		// The offer comes unasked, and takes the focus from where it was:
 		// not now has it, so that a Space pressed for the music or typed
 		// in a search turns nothing on.
-		if s.dialogButton(c, "audio-as-account-not-now", locales.AudioAccount2NotNow(), false).AutoFocus().Clicked() {
+		s.dialogButton("audio-as-account-not-now", locales.AudioAccount2NotNow(), false).AutoFocus().OnClick(func() {
 			answer(false)
-		}
-		if s.dialogButton(c, "audio-as-account-on", locales.AudioAccount2TurnOn(), true).Clicked() {
+			s.closeDialog(open)
+		})
+		s.dialogButton("audio-as-account-on", locales.AudioAccount2TurnOn(), true).OnClick(func() {
 			answer(true)
-		}
+			s.closeDialog(open)
+		})
 	})
-	if !open && !s.set.AudioAsAccountOffered {
-		answer(false)
-	}
 }
 
 // audioAsAccountOfferText tells what playing audio as the account brings,

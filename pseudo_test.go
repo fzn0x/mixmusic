@@ -144,7 +144,7 @@ func TestPseudoLocale(t *testing.T) {
 	was := recapClock
 	recapClock = func() time.Time { return time.Date(2026, time.June, 1, 12, 0, 0, 0, time.Local) }
 	t.Cleanup(func() { recapClock = was })
-	s.statsRange = len(statsRanges)
+	s.statsPicked().Set(len(statsRanges))
 	show(s, tt, "/stats")
 	if dir != "" {
 		renderTo(t, s, tt, dir, "en-XA-stats-your-year")

@@ -23,7 +23,7 @@ import (
 func typeKeys(s *shell, tt *ui.Tester, text string) {
 	for _, r := range text {
 		tt.Type(string(r))
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 }
@@ -32,6 +32,12 @@ func typeKeys(s *shell, tt *ui.Tester, text string) {
 // keyboard focus, rather than the page around it.
 func boxFocused(tt *ui.Tester) bool {
 	return tt.Focused("Search the settings") && !tt.Focused("settings")
+}
+
+// boxText is the text the box that searches the settings holds.
+func boxText(tt *ui.Tester) string {
+	a, _ := tt.AccessNamed("Search the settings")
+	return a.Value
 }
 
 // showsOnly fails unless the window shows every text of want, and none of
@@ -72,15 +78,15 @@ func TestSettingsFind(t *testing.T) {
 	showsOnly(t, tt, "searching crossfade", []string{"sound", "Crossfade"}, []string{"Volume levelling", "Follow the artwork", "Preset"})
 
 	tt.Key(0, ui.KeyEscape)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Advance(time.Second)
 	if got := s.router.Location(); got != "/settings/appearance" {
 		t.Errorf("after Escape the location is %q", got)
 	}
 	showsOnly(t, tt, "the search cleared", []string{"Follow the artwork"}, []string{"Crossfade"})
-	if s.find.query != "" {
-		t.Errorf("the box holds %q", s.find.query)
+	if boxText(tt) != "" {
+		t.Errorf("the box holds %q", boxText(tt))
 	}
 }
 
@@ -137,19 +143,19 @@ func TestSettingsFindLocation(t *testing.T) {
 	s := newTestShell(t)
 	tt := testerOf(t, s, 1280, 2400)
 	show(s, tt, settingsPath("playback", "tray"))
-	if s.find.query != "tray" || !tt.HasText("Close to the tray") || tt.HasText("Crossfade") {
-		t.Fatalf("the box holds %q; the page shows %q", s.find.query, tt.Texts())
+	if boxText(tt) != "tray" || !tt.HasText("Close to the tray") || tt.HasText("Crossfade") {
+		t.Fatalf("the box holds %q; the page shows %q", boxText(tt), tt.Texts())
 	}
 	show(s, tt, "/explore")
 	click(t, s, tt, "Back")
 	tt.Advance(time.Second)
-	if got := s.router.Location(); got != "/settings/playback?q=tray" || s.find.query != "tray" {
-		t.Errorf("Back went to %q, the box holding %q", got, s.find.query)
+	if got := s.router.Location(); got != "/settings/playback?q=tray" || boxText(tt) != "tray" {
+		t.Errorf("Back went to %q, the box holding %q", got, boxText(tt))
 	}
 	click(t, s, tt, "settings")
 	tt.Advance(time.Second)
-	if got := s.router.Location(); got != "/settings" || s.find.query != "" {
-		t.Errorf("the rail's settings went to %q, the box holding %q", got, s.find.query)
+	if got := s.router.Location(); got != "/settings" || boxText(tt) != "" {
+		t.Errorf("the rail's settings went to %q, the box holding %q", got, boxText(tt))
 	}
 	if !tt.HasText("Follow the artwork") || tt.HasText("Close to the tray") {
 		t.Errorf("the settings opened show %q", tt.Texts())
@@ -167,8 +173,8 @@ func TestSettingsFindPivot(t *testing.T) {
 		t.Errorf("the pivot went to %q", got)
 	}
 	showsOnly(t, tt, "the pivot", []string{"Close to the tray"}, []string{"Crossfade"})
-	if s.find.query != "" {
-		t.Errorf("the box still holds %q", s.find.query)
+	if boxText(tt) != "" {
+		t.Errorf("the box still holds %q", boxText(tt))
 	}
 }
 
@@ -193,7 +199,7 @@ func TestSettingsFindKeyboard(t *testing.T) {
 		t.Fatal("Tab doesn't go from the box to the switch found")
 	}
 	tt.Key(0, ui.KeySpace)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	if s.svc.Preferences.Get().Normalize == before {
 		t.Error("Space on the switch the search found changed nothing")
@@ -374,7 +380,7 @@ func TestSettingsFindForms(t *testing.T) {
 	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true}
 
 	// The button reads the Client ID's draft, which its row made.
-	s.drafts["client-id"] = &draft{text: "0123456789abcdef0123456789abcdef"}
+	s.drafts["client-id"] = &draft{text: ui.NewSignal("0123456789abcdef0123456789abcdef")}
 	show(s, tt, settingsPath("", "redirect uri"))
 	if !tt.HasText("Client ID") || !tt.HasText("sign in to spotify") {
 		t.Errorf("searching redirect uri shows %q", tt.Texts())
@@ -431,8 +437,8 @@ func TestSettingsFindShowIn(t *testing.T) {
 	showsOnly(t, tt, "the section shown", []string{"Volume levelling", "Crossfade"}, []string{"Show sound in playback"})
 	click(t, s, tt, "Back")
 	tt.Advance(time.Second)
-	if got := s.router.Location(); got != "/settings/appearance?q=crossfade" || s.find.query != "crossfade" {
-		t.Errorf("Back went to %q, the box holding %q", got, s.find.query)
+	if got := s.router.Location(); got != "/settings/appearance?q=crossfade" || boxText(tt) != "crossfade" {
+		t.Errorf("Back went to %q, the box holding %q", got, boxText(tt))
 	}
 	showsOnly(t, tt, "Back", []string{"Crossfade"}, []string{"Volume levelling"})
 }
@@ -446,7 +452,7 @@ func TestSettingsFindReveal(t *testing.T) {
 		show(s, tt, settingsPath(from, "tracks kept"))
 		click(t, s, tt, "Show offline cache in playback")
 		tt.Advance(time.Second)
-		s.drain()
+		drain(s)
 		tt.Frame()
 		if got := s.router.Location(); got != "/settings/playback" {
 			t.Errorf("from %s, show in went to %q", from, got)
@@ -519,7 +525,7 @@ func runCommand(t *testing.T, s *shell, tt *ui.Tester, id string) {
 	for _, cmd := range s.commands() {
 		if cmd.id == id {
 			cmd.run()
-			s.drain()
+			drain(s)
 			tt.Frame()
 			tt.Advance(time.Second)
 			return
@@ -544,14 +550,14 @@ func TestPaletteSearchesSettings(t *testing.T) {
 	tt.Key(0, ui.KeyDown)
 	tt.Frame()
 	tt.Key(0, ui.KeyEnter)
-	s.drain()
+	drain(s)
 	tt.Frame()
 	tt.Advance(time.Second)
 	if got := s.router.Location(); got != "/settings?q=crossfade" {
 		t.Errorf("the palette went to %q", got)
 	}
-	if !tt.HasText("Crossfade") || s.find.query != "crossfade" {
-		t.Errorf("the settings show %q, the box %q", tt.Texts(), s.find.query)
+	if !tt.HasText("Crossfade") || boxText(tt) != "crossfade" {
+		t.Errorf("the settings show %q, the box %q", tt.Texts(), boxText(tt))
 	}
 	if !boxFocused(tt) {
 		t.Error("the box hasn't the focus")
@@ -576,8 +582,8 @@ func TestSettingsSearchCommand(t *testing.T) {
 	show(s, tt, settingsPath("", "tray"))
 	show(s, tt, "/explore")
 	runCommand(t, s, tt, "go.settingsSearch")
-	if got := s.router.Location(); got != "/settings" || s.find.query != "" {
-		t.Errorf("the command went to %q, the box holding %q", got, s.find.query)
+	if got := s.router.Location(); got != "/settings" || boxText(tt) != "" {
+		t.Errorf("the command went to %q, the box holding %q", got, boxText(tt))
 	}
 	if !boxFocused(tt) {
 		t.Fatal("the box hasn't the focus")
@@ -593,8 +599,8 @@ func TestSettingsSearchCommand(t *testing.T) {
 
 	show(s, tt, settingsPath("desktop", "tray"))
 	runCommand(t, s, tt, "go.settingsSearch")
-	if got := s.router.Location(); got != "/settings/desktop?q=tray" || s.find.query != "tray" || !boxFocused(tt) {
-		t.Errorf("on the settings, the command went to %q, the box holding %q, focused %v", got, s.find.query, boxFocused(tt))
+	if got := s.router.Location(); got != "/settings/desktop?q=tray" || boxText(tt) != "tray" || !boxFocused(tt) {
+		t.Errorf("on the settings, the command went to %q, the box holding %q, focused %v", got, boxText(tt), boxFocused(tt))
 	}
 }
 
@@ -606,7 +612,7 @@ func TestSettingsSearchSliding(t *testing.T) {
 	tt := testerOf(t, s, 1280, 2400)
 	show(s, tt, "/settings")
 	s.navigate("/settings/playback")
-	s.drain()
+	drain(s)
 	tt.Frame()
 	runCommand(t, s, tt, "go.settingsSearch")
 	if !boxFocused(tt) {
@@ -630,8 +636,8 @@ func TestSettingsFindSlides(t *testing.T) {
 	click(t, s, tt, "Show on the desktop in desktop")
 	for range 5 {
 		tt.Advance(16 * time.Millisecond)
-		if s.find.query != "" {
-			t.Fatalf("as the section slides in, the box holds %q", s.find.query)
+		if boxText(tt) != "" {
+			t.Fatalf("as the section slides in, the box holds %q", boxText(tt))
 		}
 	}
 	tt.Advance(time.Second)

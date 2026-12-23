@@ -10,6 +10,7 @@ package main
 import (
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -18,18 +19,19 @@ import (
 
 // playlistChoice is the dialog of Choose playlists…: the tracks it saves,
 // what its box searches, and the mixes and playlists ticked, by their IDs,
-// in the order they were ticked.
+// in the order they were ticked; some is whether any is, which Save follows.
 type playlistChoice struct {
 	tracks []media.Track
-	query  string
+	query  *ui.Signal[string]
 	ticked map[string]bool
 	order  []media.Playlist
+	some   *ui.Signal[bool]
 }
 
 // chooseToSave opens the dialog that saves tracks to the mixes and
 // playlists the user ticks.
 func (s *shell) chooseToSave(tracks []media.Track) {
-	s.choosing = &playlistChoice{tracks: tracks, ticked: map[string]bool{}}
+	s.chooseSubject().Set(&playlistChoice{tracks: tracks, query: ui.NewSignal(""), ticked: map[string]bool{}, some: ui.NewSignal(false)})
 }
 
 // tick ticks p, or lets it go.
@@ -38,6 +40,7 @@ func (ch *playlistChoice) tick(p media.Playlist, on bool) {
 		return
 	}
 	ch.ticked[p.ID] = on
+	defer func() { ch.some.Set(len(ch.order) > 0) }()
 	if on {
 		ch.order = append(ch.order, p)
 		return
@@ -52,62 +55,63 @@ func (ch *playlistChoice) tick(p media.Playlist, on bool) {
 
 // choosePlaylistsDialog is the dialog of Choose playlists…, while it's
 // open.
-func (s *shell) choosePlaylistsDialog(c *ui.Context) {
-	ch := s.choosing
-	if ch == nil {
-		return
-	}
-	open := true
-	s.dialog(c, &open, dialogOptions{key: "save-choose", title: locales.SaveQueueChooseTitle()}, func() {
-		s.filterBox(c, "save-choose-search", locales.LibraryPlaylistsSearchPlaceholder(), locales.LibraryPlaylistsSearchLabel(),
-			&ch.query, false, func() { ch.query = "" })
-		words := strings.Fields(fold(ch.query))
-		s.chooseGroup(c, "mixes", locales.RailYourMixes(), s.svc.Collection.Playlists(), true, words)
-		if s.signedIn(media.SourceYouTube) {
-			own := s.youtubePlaylists()
-			s.chooseGroup(c, "youtube", sourceName(media.SourceYouTube), own.shown(), !own.waiting(), words)
-		}
-		if s.signedIn(media.SourceSpotify) {
-			own := s.spotifyPlaylists()
-			s.chooseGroup(c, "spotify", sourceName(media.SourceSpotify), own.value, own.done, words)
-		}
-	}, func() {
-		if s.dialogButton(c, "save-choose-cancel", locales.ShortcutsCancel(), false).Clicked() {
-			s.choosing = nil
-		}
-		some := len(ch.order) > 0
-		if s.dialogButton(c, "save-choose-save", locales.LibrarySave(), true).Disabled(!some).Clicked() && some {
-			s.choosing = nil
-			for _, p := range ch.order {
-				s.saveTo(saveTarget{playlist: p}, ch.tracks)
-			}
-		}
+func (s *shell) choosePlaylistsDialog() {
+	dialogOf(s.chooseSubject(), func(ch *playlistChoice, open *ui.Signal[bool]) {
+		s.dialog(open, dialogOptions{key: "save-choose", title: locales.SaveQueueChooseTitle()}, func() {
+			s.filterBox("save-choose-search", locales.LibraryPlaylistsSearchPlaceholder(), locales.LibraryPlaylistsSearchLabel(),
+				ch.query, false, func() { ch.query.Set("") })
+			s.chooseGroup(ch, "mixes", locales.RailYourMixes(), func() ([]media.Playlist, bool) {
+				return s.svc.Collection.Playlists(), true
+			})
+			ui.Show(func() bool { return s.signedIn(media.SourceYouTube) }, func() {
+				s.chooseGroup(ch, "youtube", sourceName(media.SourceYouTube), func() ([]media.Playlist, bool) {
+					own := s.youtubePlaylists()
+					return own.shown(), !own.waiting()
+				})
+			})
+			ui.Show(func() bool { return s.signedIn(media.SourceSpotify) }, func() {
+				s.chooseGroup(ch, "spotify", sourceName(media.SourceSpotify), func() ([]media.Playlist, bool) {
+					own := s.spotifyPlaylists()
+					return own.value, own.done
+				})
+			})
+		}, func() {
+			s.dialogButton("save-choose-cancel", locales.ShortcutsCancel(), false).OnClick(func() { s.closeDialog(open) })
+			s.dialogButton("save-choose-save", locales.LibrarySave(), true).Disabled(func() bool { return !ch.some.Get() }).OnClick(func() {
+				s.closeDialog(open)
+				for _, p := range ch.order {
+					s.saveTo(saveTarget{playlist: p}, ch.tracks)
+				}
+			})
+		})
 	})
-	if !open {
-		s.choosing = nil
-	}
 }
 
-// chooseGroup is a group of the dialog, titled title: the playlists of
-// lists the user may change, whose names hold every word of words, each
-// with its check box; or that they're still loading, until came.
-func (s *shell) chooseGroup(c *ui.Context, key, title string, lists []media.Playlist, came bool, words []string) {
+// chooseGroup is a group of the dialog of ch, titled title: the playlists
+// lists gives that the user may change, whose names hold every word the
+// box searches, each with its check box; or that they're still loading,
+// until lists tells that they came.
+func (s *shell) chooseGroup(ch *playlistChoice, key, title string, lists func() (all []media.Playlist, came bool)) {
 	k := &s.lk
-	ch := s.choosing
-	ui.Column(c.Key("save-choose-" + key)).Gap(8).Children(func() {
-		ui.Text(c, k.words(title)).FontSize(k.smallSize()).FontWeight(k.leadWeight()).TextColor(k.muted)
-		if !came {
-			ui.Text(c, locales.ExploreLoadingPlaylists()).FontSize(k.bodySize()).TextColor(k.muted)
-			return
-		}
-		for _, p := range lists {
-			if !p.Editable && p.Source != media.SourceLocal || !allIn(words, fold(p.Title)) {
-				continue
-			}
-			on := ch.ticked[p.ID]
-			if s.pointerKeys(ui.Checkbox(c.Key("save-choose-"+p.ID), &on, playlistLabel(p))).Changed() {
-				ch.tick(p, on)
-			}
-		}
+	ui.Column().Key("save-choose-" + key).Style(style.Gap(8)).Children(func() {
+		ui.Text(k.words(title)).Style(style.FontSize(k.smallSize()), style.FontWeight(style.Weight(k.leadWeight())), style.TextColor(k.muted))
+		ui.Show(func() bool { _, came := lists(); return came }, func() {
+			ui.For(func() []media.Playlist {
+				all, _ := lists()
+				words := strings.Fields(fold(ch.query.Get()))
+				var found []media.Playlist
+				for _, p := range all {
+					if (p.Editable || p.Source == media.SourceLocal) && allIn(words, fold(p.Title)) {
+						found = append(found, p)
+					}
+				}
+				return found
+			}, func(p media.Playlist) string { return p.ID }, func(p media.Playlist) {
+				on := ui.NewSignal(ch.ticked[p.ID])
+				s.pointerKeys(ui.Checkbox(on, playlistLabel(p)).Key("save-choose-" + p.ID)).OnChange(func() { ch.tick(p, on.Peek()) })
+			})
+		}, func() {
+			ui.Text(locales.ExploreLoadingPlaylists()).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
+		})
 	})
 }

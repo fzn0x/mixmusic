@@ -12,10 +12,10 @@ arch=('x86_64' 'aarch64')
 url="https://github.com/fzn0x/mixmusic"
 license=('MIT OR GPL-3.0-only')
 # MixMusic plays through PulseAudio, which PipeWire serves too, or ALSA.
-# WebKitGTK shows Google's sign-in to YouTube Music.
-depends=('gtk3' 'webkit2gtk-4.1' 'alsa-lib' 'hicolor-icon-theme')
+# GTK 4.14 draws the window, and WebKitGTK 6.0 shows Google's sign-in to
+# YouTube Music. The tray icon needs no library: MixMusic serves it on D-Bus.
+depends=('gtk4>=1:4.14' 'webkitgtk-6.0' 'alsa-lib' 'hicolor-icon-theme')
 optdepends=('libpulse: sound through PulseAudio or PipeWire'
-            'libayatana-appindicator: the tray icon'
             'libsecret: keep sign-ins in the keyring'
             'noto-fonts-cjk: Chinese, Japanese and Korean letters'
             'yt-dlp: the few YouTube Music tracks that need it, which MixMusic can also install itself'
@@ -26,8 +26,8 @@ conflicts=("$_pkgname")
 # The app is built and stripped upstream; it runs on the system's loader.
 options=('!strip' '!debug')
 source=("LICENSE-MIT::https://raw.githubusercontent.com/fzn0x/mixmusic/v${_version}/LICENSE-MIT")
-source_x86_64=("$_pkgname-$_version-linux-amd64.deb::https://github.com/fzn0x/mixmusic/releases/download/v${_version}/mixmusic-${_version}-linux-amd64.deb")
-source_aarch64=("$_pkgname-$_version-linux-arm64.deb::https://github.com/fzn0x/mixmusic/releases/download/v${_version}/mixmusic-${_version}-linux-arm64.deb")
+source_x86_64=("$_pkgname-$_version-linux-gtk4-amd64.deb::https://github.com/fzn0x/mixmusic/releases/download/v${_version}/mixmusic-${_version}-linux-gtk4-amd64.deb")
+source_aarch64=("$_pkgname-$_version-linux-gtk4-arm64.deb::https://github.com/fzn0x/mixmusic/releases/download/v${_version}/mixmusic-${_version}-linux-gtk4-arm64.deb")
 sha256sums=('{{.LicenseSHA256}}')
 sha256sums_x86_64=('{{.AMD64SHA256}}')
 sha256sums_aarch64=('{{.ARM64SHA256}}')

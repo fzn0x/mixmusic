@@ -11,6 +11,7 @@ package main
 import (
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -43,6 +44,7 @@ func (s *shell) cachedTracks() []media.Track {
 			tracks := s.svc.Downloads.Cached()
 			s.update(func() {
 				l.tracks, l.at, l.version, l.reading = tracks, time.Now(), v, false
+				s.touch()
 			})
 		}()
 	}
@@ -59,30 +61,30 @@ func (s *shell) showCached() {
 
 // cachedSection lists the tracks the offline cache keeps, with Play,
 // Shuffle, search and Sort, when it keeps any.
-func (s *shell) cachedSection(c *ui.Context) {
+func (s *shell) cachedSection() {
 	k := &s.lk
 	tracks := s.cachedTracks()
 	if len(tracks) == 0 {
 		return
 	}
-	section := ui.Column(c.Key("downloads-cached")).Margin(32, 0, 0)
+	section := ui.Column().Key("downloads-cached").Style(style.Margin(32, 0, 0))
 	if s.cached.reveal {
 		s.cached.reveal = false
-		section.ScrollIntoView()
+		section.ScrollIntoView(ui.ScrollIntoViewOptions{})
 	}
 	section.Children(func() {
-		s.sectionHead(c, locales.DownloadsCachedTitle(), nil)
-		ui.Text(c, locales.DownloadsCachedLine()).FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(640).Margin(0, 0, 16)
-		ui.Row(c).Gap(8).Margin(0, 0, 16).Children(func() {
-			if s.button(c, "cached-play", locales.LibraryPlay(), true).Clicked() {
+		s.sectionHead(locales.DownloadsCachedTitle(), nil)
+		ui.Text(locales.DownloadsCachedLine()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640), style.Margin(0, 0, 16))
+		ui.Row().Style(style.Gap(8), style.Margin(0, 0, 16)).Children(func() {
+			s.button("cached-play", locales.LibraryPlay(), true).OnClick(func() {
 				s.p.PlayAll(tracks, false)
-			}
-			if s.button(c, "cached-shuffle", locales.LibraryShuffle(), false).Clicked() {
+			})
+			s.button("cached-shuffle", locales.LibraryShuffle(), false).OnClick(func() {
 				s.shuffled(tracks)
-			}
+			})
 		})
-		view := s.trackTools(c, "downloads-cached", "list", tracks)
-		s.trackList(c, "downloads-cached", view.tracks, trackListOptions{art: true, album: true,
+		view := s.trackTools("downloads-cached", "list", tracks)
+		s.trackList("downloads-cached", view.tracks, trackListOptions{art: true, album: true,
 			empty: locales.DownloadsCachedNoMatch(s.searching("downloads-cached"))})
 	})
 }

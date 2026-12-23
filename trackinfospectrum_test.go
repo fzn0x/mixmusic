@@ -100,7 +100,7 @@ func TestTrackInfoSpectrogram(t *testing.T) {
 	s.showTrackInfo(track)
 	until(t, s, tt, "the spectrogram again", func() bool { return tt.HasText(lossy) })
 	for range 5 {
-		s.drain()
+		drain(s)
 		tt.Frame()
 	}
 	if n := f.count(); n != 1 {

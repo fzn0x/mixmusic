@@ -35,16 +35,19 @@ const shortcutMods = ui.Ctrl | ui.Alt | ui.Super
 // noteKeyboard notes a keyboard attached to a phone or a tablet, from the
 // keys held in the window, and has root observe those that come: then the
 // window shows the keys of shortcuts (showsKeys), until MixMusic quits.
-func (s *shell) noteKeyboard(c *ui.Context, root ui.Element) {
+func (s *shell) noteKeyboard(root ui.Element) {
+	c := ui.Current()
 	if !onPhone || s.keyboardSeen {
 		return
 	}
 	root.ObserveInput(s.noteKeyEvent)
-	if c.Modifiers()&shortcutMods != 0 {
+	// The keys held as the window is made, once: those that come later,
+	// it observes.
+	if ui.Untrack(c.Modifiers)&shortcutMods != 0 {
 		s.keyboardSeen = true
 		return
 	}
-	for _, k := range c.KeysDown() {
+	for _, k := range ui.Untrack(c.KeysDown) {
 		if keyboardKey(k) {
 			s.keyboardSeen = true
 			return
@@ -64,10 +67,15 @@ func keyboardKey(k ui.Key) bool {
 
 // noteKeyEvent notes a keyboard from the input that comes to the window: a
 // key only a keyboard sends, or any input with Control, Alt or Command
-// held, as a click is.
+// held, as a click is. The window is made again then, once, with the keys:
+// its tips and texts read them as they are made.
 func (s *shell) noteKeyEvent(ev ui.InputEvent) {
-	if keyboardKey(ev.Key) || ev.Mods&shortcutMods != 0 {
-		s.keyboardSeen = true
+	if s.keyboardSeen || !keyboardKey(ev.Key) && ev.Mods&shortcutMods == 0 {
+		return
+	}
+	s.keyboardSeen = true
+	if s.layout != nil {
+		s.layout.Set(s.layout.Peek() + 1)
 	}
 }
 

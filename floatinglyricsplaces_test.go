@@ -4,8 +4,6 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/egoist/mygo/ui"
-
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/lyrics"
@@ -50,25 +48,25 @@ func TestFloatingLyricsElsewhere(t *testing.T) {
 	s.loads["lyrics:"+testTracks[0].ID] = &loaded[lyrics.Lyrics]{done: true, value: floatingSong}
 	s.p.PlayTracks(testTracks, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing })
-	mini := ui.NewTester(s.miniView, 420, 132)
+	mini := newTester(t, s, s.miniView, 420, 132)
 	mini.Frame()
-	mini.RightClickAt(10, 10)
+	mini.RightClickAt(pt(10, 10))
 	if menu := mini.Menu(); !slices.Contains(menu, "Floating lyrics") || !slices.Contains(menu, "Lock floating lyrics") {
 		t.Fatalf("the mini player's menu holds %q", menu)
 	}
 	if err := mini.ChooseMenuItem("Floating lyrics"); err != nil {
 		t.Fatal(err)
 	}
-	s.drain()
+	drain(s)
 	if !s.svc.Preferences.Get().FloatingLyrics {
 		t.Fatal("the mini player's menu didn't show them")
 	}
 
 	tt := testerOf(t, s, 1280, 800)
 	s.showPanel("lyrics")
-	s.drain()
+	drain(s)
 	tt.Frame()
-	if info, ok := tt.Access("Floating lyrics"); !ok || !info.Checked {
+	if info, ok := tt.AccessNamed("Floating lyrics"); !ok || !info.Checked {
 		t.Fatalf("the lyrics panel's button isn't checked: %+v, %v", info, ok)
 	}
 	click(t, s, tt, "Floating lyrics")

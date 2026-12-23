@@ -75,9 +75,9 @@ func (s *shell) librarySongItem(m *ui.Menu, t media.Track) {
 	if saved {
 		label = locales.LibraryRemoveFromLibrary()
 	}
-	if m.Item(label).Disabled(s.keeping["song:"+t.ID]).Chosen() {
+	m.Item(label).Disabled(s.keeping["song:"+t.ID]).OnClick(func() {
 		s.saveSong(t, !saved)
-	}
+	})
 }
 
 // saveSong saves a song to the user's library on YouTube Music, or takes
@@ -97,11 +97,11 @@ func (s *shell) saveSong(t media.Track, on bool) {
 			switch {
 			case err != nil:
 				s.listSong(t, !on)
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			case on:
-				s.notes = append(s.notes, notice(locales.LibrarySongAdded(t.Title)))
+				s.tell(notice(locales.LibrarySongAdded(t.Title)))
 			default:
-				s.notes = append(s.notes, notice(locales.LibrarySongRemoved(t.Title)))
+				s.tell(notice(locales.LibrarySongRemoved(t.Title)))
 			}
 		})
 	}()
@@ -111,8 +111,12 @@ func (s *shell) saveSong(t media.Track, on bool) {
 // or takes it out of them. Songs still on their way are asked for again.
 func (s *shell) listSong(t media.Track, on bool) {
 	// What YouTube Music told of the song apart from them follows too.
-	if _, asked := s.loads[songSavedKey(t.ID)]; asked {
-		s.loads[songSavedKey(t.ID)] = &loaded[bool]{value: on, done: true}
+	if saved, asked := s.loads[songSavedKey(t.ID)].(*loaded[bool]); asked {
+		// Any answer still on its way is older than this one.
+		saved.asks++
+		saved.again, saved.refreshing = false, false
+		saved.value, saved.err, saved.done = on, nil, true
+		saved.changed()
 	}
 	l, ok := s.loads[youtubeSongsKey].(*loaded[[]media.Track])
 	switch {
@@ -125,29 +129,31 @@ func (s *shell) listSong(t media.Track, on bool) {
 			songs = slices.Insert(songs, 0, t)
 		}
 		l.value = songs
+		l.changed()
 	}
+	s.loadsChanged()
 }
 
 // youtubeSongsList lists the songs of the user's library on YouTube
 // Music, in Library › YouTube Music.
-func (s *shell) youtubeSongsList(c *ui.Context) {
-	s.sectionTitle(c, locales.LibrarySongsTitle())
+func (s *shell) youtubeSongsList() {
+	s.sectionTitle(locales.LibrarySongsTitle())
 	songs := s.youtubeSongs()
 	switch {
 	case songs.waiting():
-		s.loading(c)
+		s.loading()
 		return
 	case songs.err != nil:
 		// A list that came in part shows what came, and says how much,
 		// with Try again.
-		if !s.shortListLine(c, "youtube-songs", "songs", media.SourceYouTube, songs.err, func() { s.refetch(youtubeSongsKey) }) {
-			s.problem(c, songs.err, func() { s.forget(youtubeSongsKey) })
+		if !s.shortListLine("youtube-songs", "songs", media.SourceYouTube, songs.err, func() { s.refetch(youtubeSongsKey) }) {
+			s.problem(songs.err, func() { s.forget(youtubeSongsKey) })
 			return
 		}
 	}
-	s.trackList(c, "youtube-songs", songs.shown(), trackListOptions{art: true, album: true,
+	s.trackList("youtube-songs", songs.shown(), trackListOptions{art: true, album: true,
 		empty: locales.LibrarySongsEmpty()})
 	if songs.growing() {
-		s.moreComing(c, "youtube-songs")
+		s.moreComing("youtube-songs")
 	}
 }

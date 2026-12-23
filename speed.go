@@ -3,6 +3,7 @@ package main
 import (
 	"slices"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -42,25 +43,38 @@ func (s *shell) setSpeed(v float64) {
 	s.save()
 }
 
+// speedOf is the speed of the kind of track that plays, and whether it's
+// the podcasts', as a binding reads it: playingSpeed's, which handlers
+// read.
+func (s *shell) speedOf() (speed float64, podcasts bool) {
+	set := s.prefs.Get()
+	if cur, ok := s.play.Get().Current(); ok && cur.Track.IsEpisode() {
+		return set.PodcastSpeed, true
+	}
+	return set.SongSpeed, false
+}
+
 // speedLocked tells why the speed of what plays can't change, or "" when
 // it can: Spotify's players, in MixMusic or on Spotify Connect, play its
 // tracks and episodes at their own speed, as a live stream plays as it's
 // broadcast, and as a renderer that turned another speed down plays. A
 // Spotify track not on its device yet, as it loads, goes there, unless
-// Spotify tracks play from YouTube Music.
+// Spotify tracks play from YouTube Music. Bindings follow what it reads.
 func (s *shell) speedLocked() string {
 	spotify := locales.SpeedMenuLockedSpotify()
-	src := s.st.Source
-	if d, own := s.svc.Player.CastOwnSpeed(); own && s.st.Remote {
+	st := s.play.Get()
+	set := s.prefs.Get()
+	src := st.Source
+	if d, own := s.svc.Player.CastOwnSpeed(); own && st.Remote {
 		return locales.SpeedMenuLockedCast(d.Name)
 	}
 	switch {
 	case src != nil && src.Mode != player.ModeStream:
 		return spotify
-	case s.st.Live:
+	case st.Live:
 		return locales.SpeedMenuLockedLive()
-	case src == nil && s.spotifyPlays() != settings.SpotifyPlaybackMatch:
-		if cur, ok := s.st.Current(); ok && cur.Track.Source == media.SourceSpotify {
+	case src == nil && s.spotifyPlaysOf(set) != settings.SpotifyPlaybackMatch:
+		if cur, ok := st.Current(); ok && cur.Track.Source == media.SourceSpotify {
 			return spotify
 		}
 	}
@@ -73,141 +87,139 @@ func (s *shell) speedLocked() string {
 // tip on a disabled button, so the box around it shows the button's. A
 // live stream's opens, as a live stream takes a pitch (#652): its menu
 // dims the speed alone.
-func (s *shell) speedButton(c *ui.Context) {
+func (s *shell) speedButton() {
 	k := &s.lk
-	speed, podcasts := s.playingSpeed()
-	why := s.speedLocked()
-	locked := why != "" && !s.st.Live
-	label := locales.SpeedTitle()
-	switch {
-	case why != "":
-		label = locales.SpeedMenuLabel(why)
-	case *speed != 1:
-		label = locales.SpeedMenuLabel(speedLabel(*speed))
-	}
-	tip := ui.Box(c.Key("speed-tip")).Shrink(0)
-	open := ui.Local(tip, "open", func() bool { return false })
-	if locked {
-		*open = false
-	}
-	// The tip would cover the menu.
-	if !*open {
-		tip.Tooltip(label)
-	}
-	tip.Children(func() {
-		b := s.buttonBase(c.Key("speed")).Height(32).MinWidth(32).PaddingX(6).Radius(k.round(32)).Label(label).
-			Cursor(ui.CursorPointer).Disabled(locked).Expanded(*open)
-		ink := k.muted
+	speed := ui.NewMemo(func() float64 { v, _ := s.speedOf(); return v })
+	why := ui.NewMemo(s.speedLocked)
+	locked := func() bool { return why.Get() != "" && !s.play.Get().Live }
+	dimmed := func() bool { return why.Get() != "" }
+	off := func() bool { return speed.Get() != 1 }
+	label := func() string {
 		switch {
-		case locked:
-			b.Opacity(0.45)
-		case *speed != 1:
-			ink = k.accent
-		case *open || b.Hovered():
-			ink = k.text
+		case why.Get() != "":
+			return locales.SpeedMenuLabel(why.Get())
+		case speed.Get() != 1:
+			return locales.SpeedMenuLabel(speedLabel(speed.Get()))
 		}
-		if b.Pressed() {
-			b.Background(k.press)
-		} else if *open || b.Hovered() {
-			b.Background(k.hover)
+		return locales.SpeedTitle()
+	}
+	open := ui.NewSignal(false)
+	ui.Watch(locked, func(on, _ bool) {
+		if on {
+			open.Set(false)
 		}
-		s.pressMotion(b, 0.9)
-		if b.Clicked() {
-			*open = !*open
+	})
+	tip := ui.Box().Key("speed-tip").Style(style.NoShrink(true))
+	// The tip would cover the menu.
+	tip.Tooltip(func() string {
+		if open.Get() {
+			return ""
 		}
+		return label()
+	})
+	tip.Children(func() {
+		b := s.buttonBase().Key("speed").Style(style.Height(32), style.MinWidth(32), style.Padding(0, 6, 0, 6), style.Radius(k.round(32)), style.Cursor(style.CursorPointer),
+			style.TextColor(k.muted), s.hover(style.Background(k.hover), style.TextColor(k.text)), style.Pressed(style.Background(k.press)),
+			style.When(open, style.Background(k.hover), style.TextColor(k.text)), style.When(off, style.TextColor(k.accent)),
+			style.When(dimmed, style.TextColor(k.muted), style.Opacity(0.45)), s.pressLook(0.9, 0)).Label(label).
+			Disabled(locked).Expanded(open)
+		b.OnClick(func() {
+			open.Set(!open.Peek())
+		})
 		b.Children(func() {
-			ui.Grid(c).Columns(1).AlignItems(ui.Center).Children(func() {
-				if *open {
-					// While its menu shows, the button keeps the width of the
-					// widest speed, which its slider may set: the menu hangs from
-					// its end, and jittered across as each speed the slider
-					// passed, 3× or 1.65×, made it narrower or wider (#1051).
-					ui.Text(c, widestSpeed).FontSize(k.smallSize()).FontWeight(600).FontFeatures("tnum").SingleLine().Shrink(0).
-						ColumnStart(1).RowStart(1).Opacity(0).AccessHidden(true)
-				}
-				if why != "" || *speed == 1 {
-					ui.Icon(c, icon("speed")).FontSize(18).TextColor(ink).ColumnStart(1).RowStart(1).JustifySelf(ui.Center)
-					return
-				}
-				ui.Text(c, speedLabel(*speed)).FontSize(k.smallSize()).FontWeight(600).FontFeatures("tnum").TextColor(ink).
-					SingleLine().Shrink(0).ColumnStart(1).RowStart(1).JustifySelf(ui.Center)
+			ui.Box().Style(style.Columns(style.Repeat(1, style.Fr(1))), style.Align(style.Center)).Children(func() {
+				// While its menu shows, the button keeps the width of the
+				// widest speed, which its slider may set: the menu hangs from
+				// its end, and jittered across as each speed the slider
+				// passed, 3× or 1.65×, made it narrower or wider (#1051).
+				ui.Show(open, func() {
+					ui.Text(widestSpeed).Style(style.FontSize(k.smallSize()), style.FontWeight(600), style.FontFeatures("tnum"), style.SingleLine(true), style.NoShrink(true), style.ColumnStart(1), style.RowStart(1), style.Opacity(0)).AccessHidden(true)
+				})
+				ui.Show(func() bool { return why.Get() != "" || speed.Get() == 1 }, func() {
+					ui.Icon(icon("speed")).Style(style.FontSize(18), style.ColumnStart(1), style.RowStart(1), style.JustifySelf(style.Center))
+				}, func() {
+					ui.Text(func() string { return speedLabel(speed.Get()) }).Style(style.FontSize(k.smallSize()), style.FontWeight(600), style.FontFeatures("tnum"), style.SingleLine(true), style.NoShrink(true), style.ColumnStart(1), style.RowStart(1), style.JustifySelf(style.Center))
+				})
 			})
 		})
-		s.speedMenu(c, b, open, speed, podcasts)
+		s.speedMenu(b, open, speed, why)
 	})
 }
 
-// speedMenu is the speed button's menu, above it while *open: the steps
+// speedMenu is the speed button's menu, above it while open: the steps
 // of speedSteps, the one set checked, which set the speed and close it,
 // and a slider for the speeds between and past them; then the pitch of
 // songs (pitch.go). While the speed can't change, as of a live stream,
-// its steps and slider are dimmed, and their tip tells why.
-func (s *shell) speedMenu(c *ui.Context, anchor ui.Element, open *bool, speed *float64, podcasts bool) {
+// its steps and slider are dimmed, and their tip tells why. speed and why
+// follow the speed and what locks it.
+func (s *shell) speedMenu(anchor ui.Element, open *ui.Signal[bool], speed *ui.Memo[float64], why *ui.Memo[string]) {
 	k := &s.lk
-	title := speedTitle(podcasts)
-	why := s.speedLocked()
-	ui.PopoverBase(c, anchor, open, func(panel ui.Element) {
-		panel.AttachTo(anchor, ui.AnchorTopEnd, ui.AnchorBottomEnd).MarginY(8).Width(220).Padding(6).Gap(2).
-			Radius(k.radiusSm).Background(k.raised).Border(1, k.border).Shadow(0, 12, 32, -8, ui.RGBA(0, 0, 0, 0.55)).
-			TextColor(k.text).Font(k.body)
+	title := func() string { _, podcasts := s.speedOf(); return speedTitle(podcasts) }
+	ui.PopoverBase(anchor, open, func(panel ui.Element) {
+		panel.Style(style.MarginY(8), style.Width(220), style.Padding(6), style.Gap(2),
+			style.Radius(k.radiusSm), style.Background(k.raised), style.BorderWidth(1), style.BorderColor(k.border),
+			style.Shadow(style.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: -8, Color: style.RGBA(0, 0, 0, 0.55)}),
+			style.TextColor(k.text), style.Font(k.body))
 		panel.Children(func() {
-			ui.Text(c, k.words(title)).FontSize(k.captionSize()).TextColor(k.muted).Padding(4, 10, 6).SingleLine()
+			ui.Text(func() string { return k.words(title()) }).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.SingleLine(true), style.Padding(4, 10, 6))
 			// In a window too short for the menu, as a zoomed one can be,
 			// its rows scroll under the title, as the sleep timer's do.
-			ui.Scroll(c.Key("speed-rows")).Shrink(1).MinHeight(0).Gap(2).Children(func() {
-				speedPart := ui.Column(c.Key("speed-part")).Gap(2)
-				if why != "" {
-					speedPart.Tooltip(locales.SpeedMenuLabel(why)).Opacity(0.45)
-				}
-				speedPart.Children(func() { s.speedChoices(c, open, speed, title, why != "") })
-				s.pitchRows(c)
-				s.moodRows(c, open)
+			ui.ScrollView().Key("speed-rows").Style(style.Shrink(1), style.MinHeight(0), style.Gap(2)).Children(func() {
+				speedPart := ui.Column().Key("speed-part").Style(style.Gap(2), style.When(func() bool { return why.Get() != "" }, style.Opacity(0.45)))
+				speedPart.Tooltip(func() string {
+					if w := why.Get(); w != "" {
+						return locales.SpeedMenuLabel(w)
+					}
+					return ""
+				})
+				speedPart.Children(func() { s.speedChoices(open, speed, title, func() bool { return why.Get() != "" }) })
+				s.pitchRows()
+				s.moodRows(open)
 			})
 		})
-	})
+	}, ui.Placement{Side: ui.SideTop, Align: style.End})
 }
 
 // speedChoices are the speed's part of the speed button's menu: a row for
 // each of speedSteps, and the slider. While locked, they're dimmed.
-func (s *shell) speedChoices(c *ui.Context, open *bool, speed *float64, title string, locked bool) {
+func (s *shell) speedChoices(open *ui.Signal[bool], speed *ui.Memo[float64], title func() string, locked func() bool) {
 	k := &s.lk
 	for _, step := range speedSteps {
-		on := step == *speed
+		on := func() bool { return speed.Get() == step }
 		label := speedLabel(step)
-		b := s.buttonBase(c.Key("speed-step-" + label)).Height(32).PaddingX(10).Gap(10).Radius(k.radiusSm).
-			Justify(ui.Start).AlignItems(ui.Center).Label(label).Role(ui.RoleMenuItemRadio).Checked(on).
-			Cursor(ui.CursorPointer).Disabled(locked)
-		if b.Pressed() && !locked {
-			b.Background(k.press)
-		} else if b.Hovered() && !locked {
-			b.Background(k.hover)
-		}
-		if b.Clicked() && !locked {
-			s.setSpeed(step)
-			*open = false
-		}
+		b := s.buttonBase().Key("speed-step-"+label).Style(style.Height(32), style.Padding(0, 10, 0, 10), style.Gap(10), style.Radius(k.radiusSm), style.Justify(style.Start), style.Align(style.Center), style.Cursor(style.CursorPointer),
+			style.Pressed(style.Background(k.press)), s.hover(style.Background(k.hover))).Label(label).Role(ui.RoleMenuItemRadio).Checked(on).
+			Disabled(locked)
+		b.OnClick(func() {
+			if !locked() {
+				s.setSpeed(step)
+				open.Set(false)
+			}
+		})
 		b.Children(func() {
-			ui.Box(c).Size(16, 16).Shrink(0).Children(func() {
-				if on {
-					ui.Icon(c, icon("check")).FontSize(16).TextColor(k.accent)
-				}
+			ui.Box().Style(style.Width(16), style.Height(16), style.NoShrink(true)).Children(func() {
+				ui.Show(on, func() {
+					ui.Icon(icon("check")).Style(style.FontSize(16), style.TextColor(k.accent))
+				})
 			})
-			ui.Text(c, label).FontSize(k.bodySize()).FontFeatures("tnum").SingleLine()
+			ui.Text(label).Style(style.FontSize(k.bodySize()), style.FontFeatures("tnum"), style.SingleLine(true))
 			if step == 1 {
-				ui.Text(c, k.sentence(locales.SpeedNormal())).FontSize(k.smallSize()).TextColor(k.muted).SingleLine()
+				ui.Text(k.sentence(locales.SpeedNormal())).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
 			}
 		})
 	}
-	ui.Box(c).Height(1).Margin(4, 6).Background(k.border)
-	ui.Row(c).Gap(10).AlignItems(ui.Center).Padding(4, 10).Children(func() {
+	ui.Box().Style(style.Height(1), style.Margin(4, 6), style.Background(k.border))
+	ui.Row().Style(style.Gap(10), style.Align(style.Center), style.Padding(4, 10)).Children(func() {
 		// The window's arrows keep seeking and setting the volume.
-		x := *speed
-		slider := ui.Slider(c.Key("speed-slider"), &x, settings.MinSpeed, settings.MaxSpeed).KeepFocus().Disabled(locked)
-		if slider.Step(settings.SpeedStep).Grow(1).MinWidth(0).Label(title).Changed() && !locked {
-			s.setSpeed(x)
-		}
-		ui.Text(c, speedLabel(*speed)).FontSize(k.smallSize()).FontFeatures("tnum").TextColor(k.muted).
-			Width(40).TextAlign(ui.End).SingleLine()
+		x := ui.NewSignal(speed.Peek())
+		ui.Watch(speed.Get, func(v, _ float64) { x.Set(v) })
+		ui.StepSlider(x, settings.MinSpeed, settings.MaxSpeed, settings.SpeedStep).Key("speed-slider").KeepFocus().Disabled(locked).
+			Style(style.Grow(1), style.MinWidth(0)).Label(title).OnChange(func() {
+			if !locked() {
+				s.setSpeed(x.Peek())
+			}
+		})
+		ui.Text(func() string { return speedLabel(speed.Get()) }).Style(style.FontSize(k.smallSize()), style.FontFeatures("tnum"), style.TextColor(k.muted), style.Width(40), style.TextAlign(style.End), style.SingleLine(true))
 	})
 }
 
@@ -224,9 +236,9 @@ func (s *shell) speedItems(m *ui.Menu) {
 	set := *speed
 	m.Submenu(speedTitle(podcasts), func(m *ui.Menu) {
 		for _, v := range menuSpeeds(set) {
-			if m.Item(speedLabel(v)).Radio(v == set).Chosen() {
+			m.Item(speedLabel(v)).Radio(v == set).OnClick(func() {
 				s.setSpeed(v)
-			}
+			})
 		}
 	})
 }

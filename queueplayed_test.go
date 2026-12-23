@@ -18,7 +18,7 @@ import (
 func playedShell(t *testing.T) (*shell, *ui.Tester) {
 	t.Helper()
 	s := newTestShell(t)
-	s.panel = "queue"
+	s.panel.Set("queue")
 	var tracks []media.Track
 	for i := range 30 {
 		tracks = append(tracks, testTrack(fmt.Sprintf("yt:q%d", i), fmt.Sprintf("Song %02d", i), "Artist", "Album", media.SourceYouTube))
@@ -40,11 +40,11 @@ func topOfUpNext(t *testing.T, s *shell, tt *ui.Tester) float32 {
 	return head.Y + head.H
 }
 
-// shownAt is the top of the first text title, and whether it shows: one
-// its list scrolled out of view is cut to nothing.
-func shownAt(tt *ui.Tester, title string) (float32, bool) {
+// shownAt is the top of the first text title, and whether it shows in the
+// list that starts at top: not scrolled out of view above it.
+func shownAt(tt *ui.Tester, title string, top float32) (float32, bool) {
 	r, ok := tt.Find(title)
-	return r.Y, ok && r.H > 0
+	return r.Y, ok && r.H > 0 && r.Y+r.H/2 > top
 }
 
 // TestUpNextListsPlayed lists the entries played before the one playing,
@@ -56,16 +56,16 @@ func TestUpNextListsPlayed(t *testing.T) {
 	// Song 12 is the player bar's too: the entry after it tells where
 	// Now playing is.
 	top := topOfUpNext(t, s, tt)
-	if y, ok := shownAt(tt, "Song 13"); !ok || y > top+150 {
+	if y, ok := shownAt(tt, "Song 13", top); !ok || y > top+150 {
 		t.Fatalf("Up next opens with Song 13, next, at %v, under its top at %v", y, top)
 	}
-	if _, ok := shownAt(tt, "Song 11"); ok {
+	if _, ok := shownAt(tt, "Song 11", top); ok {
 		t.Errorf("Up next opens with Song 11, played, in view")
 	}
 
 	at, _ := tt.Find("Song 13")
 	for range 10 {
-		tt.Scroll(at.X, at.Y, 0, -400)
+		tt.Scroll(pt(at.X, at.Y), 0, -400)
 		tt.Frame()
 	}
 	settle(tt)
@@ -73,14 +73,14 @@ func TestUpNextListsPlayed(t *testing.T) {
 		t.Errorf("no heading over the played entries: %q", tt.Texts())
 	}
 	for _, title := range []string{"Song 00", "Song 01", "Song 02"} {
-		if _, ok := shownAt(tt, title); !ok {
+		if _, ok := shownAt(tt, title, top); !ok {
 			t.Fatalf("scrolled to its top, Up next doesn't show %s: %q", title, tt.Texts())
 		}
 	}
 
 	r, _ := tt.Find("Song 01")
-	tt.RightClickAt(r.X+r.W/2, r.Y+r.H/2)
-	tt.Frame()
+	tt.RightClickAt(pt(r.X+r.W/2, r.Y+r.H/2))
+	redraw(s)
 	menu := tt.Menu()
 	if !slices.Contains(menu, locales.PanelPlayNext()) {
 		t.Errorf("a played entry's menu has no Play next: %q", menu)
@@ -94,18 +94,18 @@ func TestUpNextListsPlayed(t *testing.T) {
 	tt.Frame()
 
 	r, _ = tt.Find("Song 03")
-	tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
+	tt.ClickAt(pt(r.X+r.W/2, r.Y+r.H/2))
 	tt.Advance(50 * time.Millisecond)
-	tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
+	tt.ClickCount(pt(r.X+r.W/2, r.Y+r.H/2), 2)
 	s.settle(t, func(st player.State) bool {
 		cur, ok := st.Current()
 		return ok && cur.Track.Title == "Song 03" && len(st.Queue) == 30
 	})
 	until(t, s, tt, "Song 03 at the top", func() bool {
-		y, ok := shownAt(tt, "Song 04")
+		y, ok := shownAt(tt, "Song 04", top)
 		return ok && y <= top+150
 	})
-	if _, ok := shownAt(tt, "Song 02"); ok {
+	if _, ok := shownAt(tt, "Song 02", top); ok {
 		t.Errorf("as Song 03 plays again, Song 02, played, stays in view")
 	}
 }

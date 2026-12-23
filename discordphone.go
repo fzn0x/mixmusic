@@ -5,9 +5,11 @@ import (
 	"errors"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -49,23 +51,21 @@ var (
 )
 
 // phoneDiscordSettings are the rows of a phone's Discord status.
-func (s *shell) phoneDiscordSettings(c *ui.Context) {
+func (s *shell) phoneDiscordSettings() {
 	if !onPhone || onTVBuild() || !discordOnPhone() {
 		return
 	}
-	s.group(c, "Discord", func() {
+	s.group("Discord", func() {
 		title, about := locales.DesktopSettingsDiscordTitle(), locales.DesktopSettingsDiscordAboutDevice()
 		links := discordLinksOnPhone()
 		if links {
 			about = locales.DiscordAboutLinked()
 		}
-		s.row(c, title, about, func() {
-			if s.switchOf(c.Key("discord"), &s.set.DiscordPresence).Label(title).Changed() {
-				s.save()
-			}
+		s.row(title, about, func() {
+			s.toggle(func(st *settings.Settings) *bool { return &st.DiscordPresence }, title).Key("discord")
 		}, "discord status rich presence")
 		if links {
-			s.phoneDiscordAccountRow(c)
+			s.phoneDiscordAccountRow()
 		}
 		if !s.set.DiscordPresence {
 			return
@@ -74,13 +74,13 @@ func (s *shell) phoneDiscordSettings(c *ui.Context) {
 			// The app tells the windows once it changes.
 			if discordMissingOnPhone() {
 				note := locales.DiscordDeviceMissing()
-				s.found(c, "", note, func() {
-					ui.Text(c, note).FontSize(s.lk.smallSize()).TextColor(s.lk.danger).Padding(12, 0).MaxWidth(720)
+				s.found("", note, func() {
+					ui.Text(note).Style(style.FontSize(s.lk.smallSize()), style.TextColor(s.lk.danger), style.Padding(12, 0), style.MaxWidth(720))
 				})
 			}
-			s.discordAppRow(c)
+			s.discordAppRow()
 		}
-		s.discordStatusRows(c)
+		s.discordStatusRows()
 	})
 }
 
@@ -91,7 +91,7 @@ func (s *shell) phoneDiscordSettings(c *ui.Context) {
 // shows beside either way. While the link waits for the user, cancel ends
 // it, as coming back from the Discord app without deciding tells the app
 // nothing; a page the user closed or a link cancelled tells nothing.
-func (s *shell) phoneDiscordAccountRow(c *ui.Context) {
+func (s *shell) phoneDiscordAccountRow() {
 	name, read := discordAccountOnPhone()
 	if name == "" {
 		linking := s.discordLink != nil
@@ -99,25 +99,29 @@ func (s *shell) phoneDiscordAccountRow(c *ui.Context) {
 		if linking {
 			label = locales.DiscordLinking()
 		}
-		s.row(c, locales.DiscordAccount(), locales.DiscordAccountAbout(), func() {
-			ui.Row(c).Gap(8).Children(func() {
-				if s.button(c, "discord-link", label, true).Disabled(linking || !read).Clicked() {
+		s.row(locales.DiscordAccount(), locales.DiscordAccountAbout(), func() {
+			ui.Row().Style(style.Gap(8)).Children(func() {
+				s.button("discord-link", label, true).Disabled(linking || !read).OnClick(func() {
 					s.linkDiscordAccount()
-				}
-				if linking && s.button(c, "discord-link-cancel", locales.LibraryCancel(), false).Clicked() {
-					s.discordLink()
+				})
+				if linking {
+					s.button("discord-link-cancel", locales.LibraryCancel(), false).OnClick(func() {
+						if s.discordLink != nil {
+							s.discordLink()
+						}
+					})
 				}
 			})
 		}, "link discord account sign in log in")
 		return
 	}
 	busy := s.signingIn == "discord"
-	s.row(c, locales.DiscordLinkedAs(name), locales.DiscordLinkedAbout(), func() {
-		if s.button(c, "discord-unlink", locales.DiscordUnlink(), false).Disabled(busy).Clicked() {
+	s.row(locales.DiscordLinkedAs(name), locales.DiscordLinkedAbout(), func() {
+		s.button("discord-unlink", locales.DiscordUnlink(), false).Disabled(busy).OnClick(func() {
 			s.ask(locales.DiscordUnlinkTitle(), locales.DiscordUnlinkBody(name), locales.DiscordUnlink(), func() {
 				s.account("discord", "", func(ctx context.Context) error { return unlinkDiscord(s, ctx) })
 			})
-		}
+		})
 	}, "unlink discord account sign out log out")
 }
 
@@ -127,18 +131,20 @@ func (s *shell) phoneDiscordAccountRow(c *ui.Context) {
 func (s *shell) linkDiscordAccount() {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 	s.discordLink = cancel
+	s.touch()
 	go func() {
 		defer cancel()
 		name, err := linkDiscord(s, ctx)
 		s.update(func() {
 			s.discordLink = nil
+			s.touch()
 			switch {
 			case errors.Is(err, app.ErrDiscordLinkCanceled), errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
 				// Closed, cancelled or given up on: the row offers it again.
 			case err != nil:
-				s.notes = append(s.notes, wordsNotice(err))
+				s.tell(wordsNotice(err))
 			default:
-				s.notes = append(s.notes, notice(locales.DiscordLinkedAs(name)))
+				s.tell(notice(locales.DiscordLinkedAs(name)))
 			}
 		})
 	}()

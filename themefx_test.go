@@ -11,11 +11,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/lyrics"
 )
 
 // TestThemeEffectsOptions turns the effects of Greenroom, Glasshouse,
@@ -61,42 +63,48 @@ func TestThemeEffectsOptions(t *testing.T) {
 // back.
 func TestCoverTint(t *testing.T) {
 	s := newTestShell(t)
-	jade := ui.RGB(0x2b, 0xe0, 0x9c)
-	tone := func(c color.NRGBA) ui.Color { return col(toned(c, washTone.lo, washTone.hi, washTone.sat)) }
-	var got ui.Color
+	jade := style.RGB(0x2b, 0xe0, 0x9c)
+	tone := func(c color.NRGBA) style.Color { return col(toned(c, washTone.lo, washTone.hi, washTone.sat)) }
+	var got style.Color
 	var changing bool
-	tt := ui.NewTester(func(c *ui.Context) {
-		tn := s.coverTint(c, jade, washTone)
-		got, changing = tn.color(c.Now()), tn.changing(c.Now())
-	}, 10, 10)
-	tt.Frame()
+	tt := partTester(t, s, func() {}, 10, 10)
+	// The ground asks for the tint as it paints.
+	paint := func() {
+		inWindow(s, func() bool {
+			c := ui.Current()
+			tn := s.coverTint(jade, washTone)
+			got, changing = tn.color(c.Now()), tn.changing(c.Now())
+			return changing
+		})
+	}
+	paint()
 	if want := tone(nrgba(jade)); got != want || changing {
 		t.Fatalf("without a cover: %v, changing %v; want %v", got, changing, want)
 	}
-	s.artColor = "#d8572a"
-	tt.Frame()
+	setArtColor(s, "#d8572a")
+	paint()
 	if !changing || got != tone(nrgba(jade)) {
 		t.Errorf("as the cover comes: %v, changing %v", got, changing)
 	}
 	tt.Advance(tintFade)
-	tt.Frame()
+	paint()
 	cover, _ := parseColor("#d8572a")
 	if want := tone(cover); got != want || changing {
 		t.Errorf("after %v: %v, changing %v; want %v", tintFade, got, changing, want)
 	}
 
 	// The clock goes back: the change ends there.
-	s.artColor = ""
-	tt.Frame()
+	setArtColor(s, "")
+	paint()
 	s.tint.at = s.tint.at.Add(time.Hour)
-	tt.Frame()
+	paint()
 	if got != tone(nrgba(jade)) || changing {
 		t.Errorf("with the clock set back: %v, changing %v", got, changing)
 	}
 
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
-	s.artColor = "#d8572a"
-	tt.Frame()
+	setArtColor(s, "#d8572a")
+	paint()
 	if got != tone(cover) || changing {
 		t.Errorf("with less motion: %v, changing %v", got, changing)
 	}
@@ -204,7 +212,7 @@ func TestFollowArtworkAsksAgain(t *testing.T) {
 	frame := func() {
 		s.followArtwork()
 		time.Sleep(5 * time.Millisecond)
-		s.drain()
+		drain(s)
 	}
 
 	play("/cover.png")
@@ -236,45 +244,44 @@ func TestBurst(t *testing.T) {
 	s.p.Pause()
 	s.settle(t, func(st player.State) bool { return !st.Playing })
 	var b float32
-	tt := ui.NewTester(func(c *ui.Context) {
-		s.setPlay(s.p.State())
-		b = burst(s.burstAt(c), c.Now())
-	}, 10, 10)
-	tt.Frame()
+	tt := partTester(t, s, func() {}, 10, 10)
+	// The ground asks for the burst as it paints.
+	paint := func() { b = inWindow(s, func() float32 { return burst(s.burstAt(), ui.Current().Now()) }) }
+	paint()
 	if b != 0 {
 		t.Errorf("as the window opens on a paused track, the lines burst %.2f", b)
 	}
 	tt.Advance(time.Second)
 	s.p.Play()
 	s.settle(t, func(st player.State) bool { return st.Playing })
-	tt.Frame()
+	paint()
 	if b < 0.99 {
 		t.Errorf("as the track starts to play, the lines burst %.2f", b)
 	}
 	tt.Advance(burstFor)
-	tt.Frame()
+	paint()
 	if b != 0 {
 		t.Errorf("after %v, the lines still burst %.2f", burstFor, b)
 	}
 	s.p.Pause()
 	s.settle(t, func(st player.State) bool { return !st.Playing })
-	tt.Frame()
+	paint()
 	s.p.Play()
 	s.settle(t, func(st player.State) bool { return st.Playing })
-	tt.Frame()
+	paint()
 	if b != 0 {
 		t.Errorf("playing the same track again bursts the lines %.2f", b)
 	}
 	s.p.Next()
 	s.settle(t, func(st player.State) bool { return st.Index == 1 })
-	tt.Frame()
+	paint()
 	if b < 0.99 {
 		t.Errorf("the next track bursts them %.2f", b)
 	}
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	s.p.Next()
 	s.settle(t, func(st player.State) bool { return st.Index == 2 })
-	tt.Frame()
+	paint()
 	if b != 0 {
 		t.Errorf("with less motion, the lines burst %.2f", b)
 	}
@@ -289,6 +296,83 @@ func wear(s *shell, id string, options map[string]string) {
 	s.restyle()
 }
 
+// TestGroundTakesTheAccent lights Greenroom's and Aurora's grounds with the
+// accent, and a share card's, which mix it: k.accent is the palette's
+// there, which has no colour of its own to mix.
+func TestGroundTakesTheAccent(t *testing.T) {
+	s := newTestShell(t)
+	for _, theme := range []string{"greenroom", "aurora"} {
+		wear(s, theme, nil)
+		k := &s.lk
+		if !k.accent.Themed() || k.accentRaw.Themed() {
+			t.Fatalf("%s: the accent is %v, and %v to mix", theme, k.accent, k.accentRaw)
+		}
+		want := nrgba(k.accentRaw)
+		if got := k.cardColors().Accent; got != want {
+			t.Errorf("%s: a card's accent is %v, want %v", theme, got, want)
+		}
+		tt := newTester(t, s, func() { s.ground(ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill))) }, 640, 480)
+		tt.Frame()
+		switch theme {
+		case "greenroom":
+			if got := s.tint.to; got != col(toned(want, washTone.lo, washTone.hi, washTone.sat)) {
+				t.Errorf("greenroom's ground is washed in %v, want the accent %v toned", got, want)
+			}
+		case "aurora":
+			if l := s.lights.all[1].c; l.Themed() || l.R != want.R || l.G != want.G || l.B != want.B {
+				t.Errorf("aurora's light is %v, want the accent %v", l, want)
+			}
+		}
+	}
+}
+
+// TestSungLineFollowsTheAccent lights the line sung in the accent as it
+// changes in place, as each cover's colour does, in the side panel and in
+// the mini player.
+func TestSungLineFollowsTheAccent(t *testing.T) {
+	for _, mini := range []bool{false, true} {
+		s := newTestShell(t)
+		tr := testTracks[0]
+		s.loads["lyrics:"+tr.ID] = &loaded[lyrics.Lyrics]{done: true, value: lyrics.Lyrics{Synced: true, Source: "LRCLIB", Lines: []lyrics.Line{{TimeMs: 0, Text: "Paper boats"}}}}
+		s.p.PlayTracks([]media.Track{tr}, 0)
+		s.settle(t, func(st player.State) bool { return st.Playing })
+		var tt *ui.Tester
+		if mini {
+			tt, _ = miniAt(t, s, 100, 100, 300, 500)
+		} else {
+			s.showPanel(panelLyrics)
+			tt = tester(t, s)
+		}
+		s.p.Time(10*time.Second, 200*time.Second)
+		s.settle(t, func(st player.State) bool { return st.Position == 10*time.Second })
+		tt.Advance(time.Second)
+		s.setPref(func(st *settings.Settings) { st.Accent = "#00ff00" })
+		s.restyle()
+		drain(s)
+		tt.Advance(time.Second)
+		r, ok := tt.Find("Paper boats")
+		if !ok {
+			t.Fatalf("mini %v: no line: %q", mini, tt.Texts())
+		}
+		// The smoothing of the letters' edges lights each channel by itself:
+		// in pure green, only green is ever lit.
+		img, lit, other := tt.Image(), 0, 0
+		for y := int(r.Y); y < int(r.Y+r.H); y++ {
+			for x := int(r.X); x < int(r.X+r.W); x++ {
+				switch p := img.RGBAAt(x, y); {
+				case int(p.G) > int(max(p.R, p.B))+100:
+					lit++
+				case int(max(p.R, p.B)) > int(p.G)+40:
+					other++
+				}
+			}
+		}
+		if lit < 50 || other > 0 {
+			t.Errorf("mini %v: the line sung has %d pixels in the new accent, and %d in another colour", mini, lit, other)
+		}
+	}
+}
+
 // TestGroundSettles moves the grounds of Greenroom, Glasshouse and Anime
 // in the frames they ask for, which paint again without building the
 // view, and has them ask for none once they are still.
@@ -301,8 +385,8 @@ func TestGroundSettles(t *testing.T) {
 		move  func()
 		long  time.Duration
 	}{
-		{"greenroom", func() { s.artColor = "#d8572a" }, tintFade},
-		{"glasshouse", func() { s.artColor = "#2a6fd8" }, tintFade},
+		{"greenroom", func() { setArtColor(s, "#d8572a") }, tintFade},
+		{"glasshouse", func() { setArtColor(s, "#2a6fd8") }, tintFade},
 		{"anime", func() {
 			i := s.p.State().Index
 			s.p.Next()
@@ -310,14 +394,13 @@ func TestGroundSettles(t *testing.T) {
 		}, burstFor},
 	} {
 		wear(s, c.theme, nil)
-		s.artColor = ""
-		tt := ui.NewTester(func(ctx *ui.Context) {
-			s.setPlay(s.p.State())
-			s.ground(ctx, ui.Column(ctx).Fill())
+		setArtColor(s, "")
+		tt := partTester(t, s, func() {
+			s.ground(ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)))
 		}, 200, 120)
-		tt.Frame()
+		redraw(s)
 		tt.Advance(c.long + time.Second)
-		if tt.FramePending() {
+		if tt.FrameRequested() {
 			t.Fatalf("%s: the ground still asks for frames before anything moves", c.theme)
 		}
 		c.move()
@@ -328,7 +411,7 @@ func TestGroundSettles(t *testing.T) {
 			t.Errorf("%s: the ground stood still halfway through", c.theme)
 		}
 		tt.Advance(c.long)
-		if tt.FramePending() {
+		if tt.FrameRequested() {
 			t.Errorf("%s: the ground still asks for frames %v after it moved", c.theme, c.long)
 		}
 	}
@@ -342,12 +425,11 @@ func TestSparklesRise(t *testing.T) {
 	s.p.PlayTracks(testTracks, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing })
 	wear(s, "mochi", nil)
-	tt := ui.NewTester(func(ctx *ui.Context) {
-		s.setPlay(s.p.State())
-		s.ground(ctx, ui.Column(ctx).Fill())
+	tt := partTester(t, s, func() {
+		s.ground(ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)))
 	}, 200, 160)
 	frame := func() []byte { return append([]byte(nil), tt.Image().Pix...) }
-	tt.Frame()
+	redraw(s)
 	start := frame()
 	tt.Advance(time.Second)
 	risen := frame()
@@ -355,8 +437,12 @@ func TestSparklesRise(t *testing.T) {
 		t.Fatal("while something plays, the sparkles stood still")
 	}
 	s.p.Pause()
+	// No frame passes while it plays on.
+	for end := time.Now().Add(5 * time.Second); s.p.State().Playing && time.Now().Before(end); {
+		time.Sleep(time.Millisecond)
+	}
 	s.settle(t, func(st player.State) bool { return !st.Playing })
-	tt.Frame()
+	redraw(s)
 	if !bytes.Equal(risen, frame()) {
 		t.Error("pausing moved the sparkles")
 	}
@@ -364,11 +450,13 @@ func TestSparklesRise(t *testing.T) {
 	if !bytes.Equal(risen, frame()) {
 		t.Error("while nothing plays, the sparkles rose")
 	}
+	held := s.rise.before
 	s.p.Play()
 	s.settle(t, func(st player.State) bool { return st.Playing })
-	tt.Frame()
-	if !bytes.Equal(risen, frame()) {
-		t.Error("playing again, the sparkles didn't go on from where they were")
+	redraw(s)
+	// A few frames went since.
+	if at := s.rise.at(s.rise.drawn); at < held || at > held+300*time.Millisecond {
+		t.Errorf("playing again, the sparkles went on from %v, not %v", at, held)
 	}
 	tt.Advance(time.Second)
 	if bytes.Equal(risen, frame()) {
@@ -401,16 +489,16 @@ func TestDialogFace(t *testing.T) {
 		{"mix", nil},
 	} {
 		wear(s, c.theme, c.options)
-		face := func(under ui.Color) color.NRGBA {
-			tt := ui.NewTester(func(ctx *ui.Context) {
-				ui.Column(ctx).Fill().Background(under).Children(func() {
-					s.frosted(ui.Column(ctx)).Width(120).Height(80)
+		face := func(under style.Color) color.NRGBA {
+			tt := partTester(t, s, func() {
+				ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(under)).Children(func() {
+					s.frosted(ui.Column()).Style(style.Width(120), style.Height(80))
 				})
 			}, 200, 120)
 			tt.Frame()
 			return color.NRGBAModel.Convert(tt.Image().At(60, 40)).(color.NRGBA)
 		}
-		magenta, blue := face(ui.RGB(0xe1, 0x1d, 0x48)), face(ui.RGB(0x2a, 0x4b, 0xb8))
+		magenta, blue := face(style.RGB(0xe1, 0x1d, 0x48)), face(style.RGB(0x2a, 0x4b, 0xb8))
 		for _, f := range []color.NRGBA{magenta, blue} {
 			if r := contrast(nrgba(s.lk.text), f); r < 4.5 {
 				t.Errorf("%s with %v: ink on the dialog's face %v reads at %.2f:1", c.theme, c.options, f, r)

@@ -7,6 +7,7 @@ import (
 	"runtime"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -30,19 +31,21 @@ var (
 // from their features' files, below Discord's.
 const desktopRows = "desktop › On the desktop"
 
-func (s *shell) desktopSettings(c *ui.Context) {
-	s.group(c, locales.DesktopSettingsGroup(), func() {
+func (s *shell) desktopSettings() {
+	s.group(locales.DesktopSettingsGroup(), func() {
 		toggle := func(key, title, description string, v *bool, words ...string) {
-			s.row(c, title, description, func() {
-				if s.switchOf(c.Key(key), v).Label(title).Changed() {
+			s.row(title, description, func() {
+				on := ui.NewSignal(*v)
+				s.switchOf(on, title).Key(key).OnChange(func() {
+					*v = on.Peek()
 					s.save()
-				}
+				})
 			}, words...)
 		}
-		// The bus answers beside the frame, which it redraws once the
-		// answer changes. Where nothing shows the tray icon, closing
-		// quits and the row has nothing to switch (#1294, #1291).
-		if trayShown(s, c.Services().Invalidate) {
+		// The bus answers beside the window, which shows the rows again
+		// once the answer changes. Where nothing shows the tray icon,
+		// closing quits and the row has nothing to switch (#1294, #1291).
+		if trayShown(s, func() { s.update(s.touch) }) {
 			title, about := locales.DesktopSettingsTrayTitle(), locales.DesktopSettingsTrayAbout()
 			if trayOS == "darwin" {
 				// The icon is in the menu bar there, not a tray.
@@ -55,7 +58,7 @@ func (s *shell) desktopSettings(c *ui.Context) {
 		if app.MediaKeysAsShortcuts(runtime.GOOS) {
 			toggle("media-keys", locales.DesktopSettingsMediaKeysTitle(), locales.DesktopSettingsMediaKeysAbout(), &s.set.MediaKeys)
 		}
-		s.mediaLyricsRows(c)
+		s.mediaLyricsRows()
 		toggle("notifications", locales.DesktopSettingsNotificationsTitle(), locales.DesktopSettingsNotificationsAbout(), &s.set.Notifications)
 		// Of the shows followed, apart from what plays (#647).
 		toggle("new-episodes", locales.DesktopSettingsNewEpisodesTitle(), locales.DesktopSettingsNewEpisodesAbout(), &s.set.NewEpisodeNotices,
@@ -63,54 +66,54 @@ func (s *shell) desktopSettings(c *ui.Context) {
 		toggle("title", locales.DesktopSettingsTitleTitle(), locales.DesktopSettingsTitleAbout(), &s.set.ShowInTitle)
 		toggle("discord", locales.DesktopSettingsDiscordTitle(), discordAbout(s.svc.System.Info().Flatpak), &s.set.DiscordPresence)
 		if s.set.DiscordPresence {
-			s.discordAppRow(c)
+			s.discordAppRow()
 		}
-		s.settingsOf(c, desktopRows)
-		s.row(c, locales.DesktopSettingsLogin(), "", func() {
+		s.settingsOf(desktopRows)
+		s.row(locales.DesktopSettingsLogin(), "", func() {
 			// The system says, beside the main thread.
 			login := fetch(s, "openAtLogin", func(context.Context) (bool, error) { return s.svc.Preferences.OpenAtLogin(), nil })
-			on := login.value
-			if s.switchOf(c.Key("login"), &on).Label(locales.DesktopSettingsLogin()).Disabled(!login.done).Changed() {
-				login.value = on
+			on := ui.NewSignal(login.value)
+			s.switchOf(on, locales.DesktopSettingsLogin()).Key("login").Disabled(!login.done).OnChange(func() {
+				v := on.Peek()
+				login.value = v
 				go func() {
-					err := s.svc.Preferences.SetOpenAtLogin(on)
+					err := s.svc.Preferences.SetOpenAtLogin(v)
 					s.update(func() {
 						if err != nil {
-							s.notes = append(s.notes, wordsNotice(err))
+							s.tell(wordsNotice(err))
 						}
 						s.forget("openAtLogin")
 					})
 				}()
-			}
+			})
 		}, "startup launch")
-		s.row(c, locales.DesktopSettingsSettingsFile(), locales.DesktopSettingsSettingsFileAbout(), func() {
-			if s.button(c, "settings-file-open", locales.DesktopSettingsOpen(), false).Clicked() {
+		s.row(locales.DesktopSettingsSettingsFile(), locales.DesktopSettingsSettingsFileAbout(), func() {
+			s.button("settings-file-open", locales.DesktopSettingsOpen(), false).OnClick(func() {
 				s.openSettingsFile()
-			}
-			if s.button(c, "settings-file-show", locales.DesktopSettingsShowInFolder(), false).Clicked() {
+			})
+			s.button("settings-file-show", locales.DesktopSettingsShowInFolder(), false).OnClick(func() {
 				s.showSettingsFile()
-			}
+			})
 		}, "settings.json json config")
-		s.resetRow(c)
+		s.resetRow()
 	})
-	s.resetDialog(c)
 }
 
 // discordAppRow is the row of the Discord application's ID, which the
 // status is shown as: in On the desktop, and in a phone's Discord group.
-func (s *shell) discordAppRow(c *ui.Context) {
+func (s *shell) discordAppRow() {
 	about, placeholder := discordAppWords()
 	describe := func() {
-		inlineMessage(c, about(mark(0, locales.DesktopSettingsDiscordPortal())), func(text string) {
-			s.linkOf(c, text, "https://discord.com/developers/applications")
+		inlineMessage(about(mark(0, locales.DesktopSettingsDiscordPortal())), func(text string) {
+			s.linkOf(text, "https://discord.com/developers/applications")
 		})
 	}
-	s.rowWith(c, locales.DesktopSettingsDiscordAppID(), describe, func() {
-		in, _ := s.settingInput(c, "discord-app", s.set.DiscordAppID, func(id string) {
+	s.rowWith(locales.DesktopSettingsDiscordAppID(), describe, func() {
+		in, _ := s.settingInput("discord-app", s.set.DiscordAppID, func(id string) {
 			s.set.DiscordAppID = id
 			s.save()
 		})
-		in.Placeholder(placeholder).Width(260).Label(locales.DesktopSettingsDiscordAppID())
+		in.Placeholder(placeholder).Style(style.Width(260)).Label(locales.DesktopSettingsDiscordAppID())
 	}, about(locales.DesktopSettingsDiscordPortal()))
 }
 
@@ -133,21 +136,23 @@ func discordAppWords() (about func(link string) string, placeholder string) {
 // resetRow puts back the settings of a new install, once the user says so
 // in resetDialog: in Settings › On the desktop, or in About on a phone,
 // which has no such section.
-func (s *shell) resetRow(c *ui.Context) {
-	s.row(c, locales.DesktopSettingsReset(), locales.DesktopSettingsResetAbout(), func() {
-		if s.button(c, "reset", locales.DesktopSettingsResetButton(), false).Clicked() {
-			s.resetting = true
-		}
+func (s *shell) resetRow() {
+	s.row(locales.DesktopSettingsReset(), locales.DesktopSettingsResetAbout(), func() {
+		s.button("reset", locales.DesktopSettingsResetButton(), false).OnClick(func() {
+			s.resetting.Set(true)
+		})
 	}, "defaults")
 }
 
-// resetDialog asks whether to reset the settings, and does.
-func (s *shell) resetDialog(c *ui.Context) {
-	if s.confirm(c, "reset-settings", &s.resetting, locales.DesktopSettingsResetTitle(), locales.DesktopSettingsResetConfirm(), locales.DesktopSettingsResetButton()) {
+// resetDialog asks whether to reset the settings, and does: made with the
+// window's dialogs (shell.go), as the rows that open it are made again as
+// the settings change.
+func (s *shell) resetDialog() {
+	s.confirm("reset-settings", s.resetting, locales.DesktopSettingsResetTitle(), locales.DesktopSettingsResetConfirm(), locales.DesktopSettingsResetButton(), func() {
 		if _, err := s.svc.Preferences.Reset(); err != nil {
-			s.notes = append(s.notes, noticeOf(err))
+			s.tell(noticeOf(err))
 		}
-	}
+	})
 }
 
 func init() { addSettings("shortcuts", 10, (*shell).shortcutSettings) }
@@ -155,7 +160,8 @@ func init() { addSettings("shortcuts", 10, (*shell).shortcutSettings) }
 // shortcutSettings list the commands and their keys, which the user
 // records by pressing them: Escape cancels, Backspace removes the
 // shortcut, and a command that had the keys gives them up.
-func (s *shell) shortcutSettings(c *ui.Context) {
+func (s *shell) shortcutSettings() {
+	c := ui.Current()
 	k := &s.lk
 	groups := []string{}
 	byGroup := map[string][]command{}
@@ -172,74 +178,89 @@ func (s *shell) shortcutSettings(c *ui.Context) {
 	// The search of the settings shows the commands it finds without the
 	// section's introduction.
 	if !s.find.on() {
-		ui.Row(c).Gap(24).AlignItems(ui.Center).Margin(0, 0, 32).Children(func() {
-			ui.Text(c, locales.ShortcutsHint(palette)).
-				FontSize(k.smallSize()).TextColor(k.muted).Grow(1).MinWidth(0).MaxWidth(640)
-			if (len(s.set.Shortcuts) > 0 || len(s.set.GlobalShortcuts) > 0) && s.link(c, "shortcuts-reset", locales.ShortcutsResetAll()) {
-				s.set.Shortcuts, s.set.GlobalShortcuts, s.recording = nil, nil, ""
-				s.save()
+		ui.Row().Style(style.Gap(24), style.Align(style.Center), style.Margin(0, 0, 32)).Children(func() {
+			ui.Text(locales.ShortcutsHint(palette)).
+				Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Grow(1), style.MinWidth(0), style.MaxWidth(640))
+			if len(s.set.Shortcuts) > 0 || len(s.set.GlobalShortcuts) > 0 {
+				s.link("shortcuts-reset", locales.ShortcutsResetAll(), func() {
+					s.set.Shortcuts, s.set.GlobalShortcuts = nil, nil
+					s.recording.Set("")
+					s.save()
+				})
 			}
 		})
 	}
-	s.globalShortcutSettings(c)
+	s.globalShortcutSettings()
 	for _, g := range groups {
-		s.group(c, g, func() {
+		s.group(g, func() {
 			for _, cmd := range byGroup[g] {
 				current := s.shortcutOf(cmd)
-				recording := s.recording == cmd.id
 				// The search finds a command by its keys too.
 				var keys []string
 				if s.find.sifting() {
 					keys = []string{shortcutWords(current)}
 				}
-				s.row(c, cmd.title, "", func() {
-					label, ink, action, edit := shortcutLabel(current), k.muted, locales.ShortcutsChange(), "change"
-					switch {
-					case recording:
-						label, ink, action, edit = locales.ShortcutsRecording(), k.accent, locales.ShortcutsCancel(), "cancel"
-					case label == "":
-						label, action, edit = locales.ShortcutsNone(), locales.ShortcutsSet(), "set"
-					}
-					ui.Text(c, label).FontSize(k.smallSize()).TextColor(ink).MinWidth(120).TextAlign(ui.End).AlignSelf(ui.Center)
-					b := s.button(c, "shortcut-edit-"+cmd.id, action, false).Label(locales.ShortcutsEditLabel(edit, cmd.title))
-					if recording {
-						// The keys pressed name the shortcut rather than run
-						// commands, until the button loses the focus.
-						b.HandleInput(func(ev ui.InputEvent) bool { return s.recordKey(cmd, ev) })
-						if !b.Focused() && s.recordingFocused {
-							s.recording = ""
+				s.row(cmd.title, "", func() {
+					// The row's keys follow the recording, which no other row
+					// shows.
+					ui.DynamicOn(func() bool { return s.recording.Get() == cmd.id }, func(recording bool) {
+						label, ink, action, edit := shortcutLabel(current), k.muted, locales.ShortcutsChange(), "change"
+						switch {
+						case recording:
+							label, ink, action, edit = locales.ShortcutsRecording(), k.accent, locales.ShortcutsCancel(), "cancel"
+						case label == "":
+							label, action, edit = locales.ShortcutsNone(), locales.ShortcutsSet(), "set"
 						}
-						s.recordingFocused = b.Focused()
-					}
-					if b.Clicked() {
-						s.recording, s.recordingFocused = "", false
-						if !recording {
-							s.recording = cmd.id
-							c.Announce(locales.ShortcutsAnnounce(cmd.title))
+						ui.Text(label).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.MinWidth(120), style.TextAlign(style.End), style.AlignSelf(style.Center))
+						b := s.button("shortcut-edit-"+cmd.id, action, false).Label(locales.ShortcutsEditLabel(edit, cmd.title))
+						if recording {
+							// The keys pressed name the shortcut rather than run
+							// commands, until the button loses the focus.
+							s.recordingKeys(b, cmd.id, func(ev ui.KeyEvent) bool { return s.recordKey(cmd, ev) })
 						}
-					}
-					// Reset puts the command's own keys back, which a command
-					// the user gave them to gives up, as when they're recorded.
-					if _, custom := s.set.Shortcuts[cmd.id]; custom && !recording &&
-						s.button(c, "shortcut-reset-"+cmd.id, locales.ShortcutsReset(), false).Label(locales.ShortcutsResetLabel(cmd.title)).Clicked() {
-						s.setShortcut(cmd, cmd.shortcut)
-					}
+						b.OnClick(func() {
+							s.recording.Set("")
+							if !recording {
+								s.recording.Set(cmd.id)
+								c.Announce(locales.ShortcutsAnnounce(cmd.title))
+							}
+						})
+						// Reset puts the command's own keys back, which a command
+						// the user gave them to gives up, as when they're recorded.
+						if _, custom := s.set.Shortcuts[cmd.id]; custom && !recording {
+							s.button("shortcut-reset-"+cmd.id, locales.ShortcutsReset(), false).Label(locales.ShortcutsResetLabel(cmd.title)).OnClick(func() {
+								s.setShortcut(cmd, cmd.shortcut)
+							})
+						}
+					})
 				}, keys...)
 			}
 		})
 	}
 }
 
+// recordingKeys gives b, the button of what records the shortcut of id,
+// the keys pressed, which record takes; the recording stops as b loses the
+// focus.
+func (s *shell) recordingKeys(b ui.Element, id string, record func(ui.KeyEvent) bool) {
+	b.OnKey(record)
+	b.OnFocus(func(on bool) {
+		if !on && b.Valid() && s.recording.Peek() == id {
+			s.recording.Set("")
+		}
+	})
+}
+
 // recordKey takes a key pressed as the user records cmd's shortcut; Tab
 // goes on, as the focus leaves.
-func (s *shell) recordKey(cmd command, ev ui.InputEvent) bool {
-	if ev.Kind != ui.InputKeyDown || ev.Key == ui.KeyTab {
+func (s *shell) recordKey(cmd command, ev ui.KeyEvent) bool {
+	if ev.Key == ui.KeyTab {
 		return false
 	}
 	switch {
 	case ev.Repeat:
 	case ev.Key == ui.KeyEscape:
-		s.recording = ""
+		s.recording.Set("")
 	case ev.Key == ui.KeyBackspace || ev.Key == ui.KeyDelete:
 		s.setShortcut(cmd, "")
 	default:
@@ -254,7 +275,7 @@ func (s *shell) recordKey(cmd command, ev ui.InputEvent) bool {
 // setShortcut gives a command the keys of a shortcut, "" for none; a
 // command that had them gives them up.
 func (s *shell) setShortcut(cmd command, keys string) {
-	s.recording = ""
+	s.recording.Set("")
 	if s.set.Shortcuts == nil {
 		s.set.Shortcuts = map[string]string{}
 	}
@@ -263,7 +284,7 @@ func (s *shell) setShortcut(cmd command, keys string) {
 		for _, other := range s.commands() {
 			if other.id != cmd.id && sameShortcut(s.shortcutOf(other), keys) {
 				s.set.Shortcuts[other.id] = ""
-				s.notes = append(s.notes, notice(locales.ShortcutsDisplaced(other.title)))
+				s.tell(notice(locales.ShortcutsDisplaced(other.title)))
 			}
 		}
 	}
@@ -278,12 +299,12 @@ func (s *shell) setShortcut(cmd command, keys string) {
 func init() { addSettings("about", 20, (*shell).updateSettings) }
 
 // updateSettings check for new versions, and install them without asking.
-func (s *shell) updateSettings(c *ui.Context) {
+func (s *shell) updateSettings() {
 	u := s.svc.System.Updates()
 	if noReleases(u.Kind) {
 		return
 	}
-	s.group(c, locales.UpdatesGroup(), func() {
+	s.group(locales.UpdatesGroup(), func() {
 		asks := newVersionDoes(u)
 		last := ""
 		if t, err := time.Parse(time.RFC3339, u.LastCheck); err == nil {
@@ -292,19 +313,18 @@ func (s *shell) updateSettings(c *ui.Context) {
 		checks, downloads := u.AutomaticChecks, u.AutomaticChecks && u.AutomaticDownloads
 		set := func(checks, downloads bool) {
 			if _, err := s.svc.System.SetUpdates(checks, downloads); err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			}
+			s.touch()
 		}
-		s.row(c, locales.UpdatesCheckTitle(), locales.UpdatesCheckAbout(asks, last), func() {
-			if s.switchOf(c.Key("update-checks"), &checks).Label(locales.UpdatesCheckTitle()).Changed() {
-				set(checks, u.AutomaticDownloads)
-			}
+		s.row(locales.UpdatesCheckTitle(), locales.UpdatesCheckAbout(asks, last), func() {
+			on := ui.NewSignal(checks)
+			s.switchOf(on, locales.UpdatesCheckTitle()).Key("update-checks").OnChange(func() { set(on.Peek(), u.AutomaticDownloads) })
 		})
 		if u.Enabled {
-			s.row(c, locales.UpdatesInstallTitle(), locales.UpdatesInstallAbout(), func() {
-				if s.switchOf(c.Key("update-downloads"), &downloads).Label(locales.UpdatesInstallTitle()).Changed() {
-					set(u.AutomaticChecks || downloads, downloads)
-				}
+			s.row(locales.UpdatesInstallTitle(), locales.UpdatesInstallAbout(), func() {
+				on := ui.NewSignal(downloads)
+				s.switchOf(on, locales.UpdatesInstallTitle()).Key("update-downloads").OnChange(func() { set(u.AutomaticChecks || on.Peek(), on.Peek()) })
 			})
 		}
 	})
@@ -371,16 +391,16 @@ func buildName(kind string) (name string, ok bool) {
 // releaseRow tells whether a newer version is out, and installs it, or
 // offers its download where this copy can't replace itself; once one is
 // installed, it restarts MixMusic.
-func (s *shell) releaseRow(c *ui.Context, u app.UpdateStatus) {
+func (s *shell) releaseRow(u app.UpdateStatus) {
 	// An iPhone's copy, built from the source, has no release (#906).
 	if u.Kind == "ios" {
 		return
 	}
 	if installed := cmp.Or(s.updated, u.Installed); installed != "" {
-		s.row(c, locales.UpdatesInstalledTitle(installed), locales.UpdatesRestartHint(), func() {
-			if s.button(c, "restart", locales.UpdatesRestartNow(), true).Clicked() {
+		s.row(locales.UpdatesInstalledTitle(installed), locales.UpdatesRestartHint(), func() {
+			s.button("restart", locales.UpdatesRestartNow(), true).OnClick(func() {
 				go s.svc.System.Restart()
-			}
+			})
 		})
 		return
 	}
@@ -392,15 +412,15 @@ func (s *shell) releaseRow(c *ui.Context, u app.UpdateStatus) {
 	}
 	r := fetch(s, "release", s.svc.System.LatestRelease)
 	again := func() {
-		if !s.updating && s.link(c, "release-again", locales.UpdatesCheckAgain()) {
-			s.forget("release")
+		if !s.updating {
+			s.link("release-again", locales.UpdatesCheckAgain(), func() { s.forget("release") })
 		}
 	}
 	switch rel := r.value; {
 	case !r.done:
-		s.row(c, locales.UpdatesLooking(), "", func() {}, words)
+		s.row(locales.UpdatesLooking(), "", func() {}, words)
 	case r.err != nil:
-		s.row(c, locales.UpdatesCouldntLook(), errorText(r.err), again, words)
+		s.row(locales.UpdatesCouldntLook(), errorText(r.err), again, words)
 	case rel.Newer:
 		date, err := time.Parse(time.RFC3339, rel.Date)
 		dated := err == nil
@@ -418,10 +438,10 @@ func (s *shell) releaseRow(c *ui.Context, u app.UpdateStatus) {
 		if rel.Download != "" && onTVBuild() {
 			rowWords += sideloadWords
 		}
-		s.row(c, locales.UpdatesOut(rel.Version), describe, func() {
+		s.row(locales.UpdatesOut(rel.Version), describe, func() {
 			again()
-			if rel.Page != "" && s.button(c, "release-notes", locales.UpdatesWhatsNew(), false).Clicked() {
-				s.openExternal(rel.Page)
+			if rel.Page != "" {
+				s.button("release-notes", locales.UpdatesWhatsNew(), false).OnClick(func() { s.openExternal(rel.Page) })
 			}
 			switch {
 			case u.Enabled:
@@ -432,23 +452,23 @@ func (s *shell) releaseRow(c *ui.Context, u app.UpdateStatus) {
 				case s.updating:
 					label = locales.UpdatesDownloading()
 				}
-				if s.button(c, "release-install", label, true).Disabled(s.updating).Clicked() {
+				s.button("release-install", label, true).Disabled(s.updating).OnClick(func() {
 					s.installUpdate()
-				}
+				})
 			case rel.Download != "" && !onTVBuild():
-				if s.button(c, "release-download", downloadLabel(u.Kind), true).Clicked() {
+				s.button("release-download", downloadLabel(u.Kind), true).OnClick(func() {
 					s.openExternal(rel.Download)
-				}
+				})
 			}
 		}, rowWords)
 		// A TV has no browser to open the download: the address and its
 		// code are for another device (#1291).
 		if rel.Download != "" && onTVBuild() {
 			// Found as the row is, or it shows in every search.
-			s.found(c, locales.UpdatesOut(rel.Version), describe+" "+rowWords, func() { s.sideloadAddress(c, rel.Download) })
+			s.found(locales.UpdatesOut(rel.Version), describe+" "+rowWords, func() { s.sideloadAddress(rel.Download) })
 		}
 	default:
-		s.row(c, locales.UpdatesNewest(), "", again, words)
+		s.row(locales.UpdatesNewest(), "", again, words)
 	}
 }
 
@@ -483,12 +503,12 @@ func (s *shell) opened(err error) {
 		// which the log keeps.
 		n.Message = deviceWords(locales.ShellOpenFailedComputer, locales.ShellOpenNoAppDevice)
 	}
-	s.update(func() { s.notes = append(s.notes, n) })
+	s.update(func() { s.tell(n) })
 }
 
 // sideloadAddress shows the address of a release's file and its QR code,
 // which a phone's or a computer's camera and browser take to the TV.
-func (s *shell) sideloadAddress(c *ui.Context, address string) {
+func (s *shell) sideloadAddress(address string) {
 	k := &s.lk
 	// One code per address, as About and the offer's dialog show it.
 	qr, ok := s.tvQR[address]
@@ -499,14 +519,14 @@ func (s *shell) sideloadAddress(c *ui.Context, address string) {
 		qr = qrSVG(address)
 		s.tvQR[address] = qr
 	}
-	ui.Row(c.Key("sideload")).Gap(18).AlignItems(ui.Center).Padding(8, 0).Children(func() {
+	ui.Row().Key("sideload").Style(style.Gap(18), style.Align(style.Center), style.Padding(8, 0)).Children(func() {
 		if qr != nil {
 			// The code stays dark on light, as cameras read it, in any theme.
-			ui.Box(c).Size(184, 184).Padding(8).Radius(k.radiusSm).Background(ui.RGBA(255, 255, 255, 1)).Shrink(0).Children(func() {
-				ui.Image(c, qr).Size(168, 168).Label(address)
+			ui.Box().Style(style.Width(184), style.Height(184), style.Padding(8), style.Radius(k.radiusSm), style.Background(style.RGBA(255, 255, 255, 1)), style.NoShrink(true)).Children(func() {
+				ui.Image(qr).Style(style.Width(168), style.Height(168)).Label(address)
 			})
 		}
-		ui.Text(c, address).FontSize(k.smallSize()).Grow(1).MinWidth(0).Selectable()
+		ui.Text(address).Style(style.FontSize(k.smallSize()), style.Grow(1), style.MinWidth(0)).Selectable()
 	})
 }
 
@@ -594,20 +614,29 @@ func replacing(kind, file string) string {
 
 // updateOffer offers a new version: to install it, where this copy
 // replaces itself, or else to download the file that replaces it.
-func (s *shell) updateOffer(c *ui.Context) {
+func (s *shell) updateOffer() {
 	k := &s.lk
-	offer := s.offer
-	if offer == nil {
-		return
-	}
+	dialogOf(s.offering, func(offer *app.Release, open *ui.Signal[bool]) {
+		s.offerDialog(k, offer, open)
+	})
+}
+
+// offerDialog is the dialog of offer, while open: its body and its actions
+// follow the download as it goes (touch).
+func (s *shell) offerDialog(k *look, offer *app.Release, open *ui.Signal[bool]) {
 	u := s.svc.System.Updates()
-	open := true
+	// Closed, by Escape, while it doesn't download, it is put off.
+	ui.Watch(open.Get, func(on, was bool) {
+		if !on && was && !s.updating {
+			s.dismissOffer(false)
+		}
+	})
 	body := func() {
 		if s.updated != "" {
-			ui.Text(c, locales.UpdateOfferInstalled(s.updated)).FontSize(k.bodySize())
+			ui.Text(locales.UpdateOfferInstalled(s.updated)).Style(style.FontSize(k.bodySize()))
 		} else {
 			if offer.Notes != "" {
-				ui.Text(c, offer.Notes).FontSize(k.bodySize()).MaxLines(8).MaxWidth(520)
+				ui.Text(offer.Notes).Style(style.FontSize(k.bodySize()), style.MaxLines(8), style.MaxWidth(520))
 			}
 			var hint string
 			if u.Enabled {
@@ -615,9 +644,9 @@ func (s *shell) updateOffer(c *ui.Context) {
 			} else {
 				hint = locales.UpdateOfferHave(s.svc.System.Info().Version, replacing(u.Kind, offer.File))
 			}
-			ui.Text(c, hint).FontSize(k.smallSize()).TextColor(k.muted).MaxWidth(520)
+			ui.Text(hint).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(520))
 			if offer.Download != "" && onTVBuild() {
-				s.sideloadAddress(c, offer.Download)
+				s.sideloadAddress(offer.Download)
 			}
 		}
 		if s.updating {
@@ -625,8 +654,8 @@ func (s *shell) updateOffer(c *ui.Context) {
 			if s.updateTotal > 0 {
 				v = float64(s.updateDone) / float64(s.updateTotal)
 			}
-			ui.Progress(c, v).Width(320)
-			ui.Text(c, locales.UpdateOfferDownloading()).FontSize(k.smallSize()).TextColor(k.muted)
+			ui.ProgressBar(v).Style(style.Width(320))
+			ui.Text(locales.UpdateOfferDownloading()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 		}
 	}
 	// The offer comes unasked, and takes the focus from where it was:
@@ -634,62 +663,71 @@ func (s *shell) updateOffer(c *ui.Context) {
 	// pressed for the music or typed in a search skips nothing.
 	actions := func() {
 		if s.updated != "" {
-			if s.dialogButton(c, "offer-later", locales.UpdateOfferLater(), false).AutoFocus().Clicked() {
+			s.dialogButton("offer-later", locales.UpdateOfferLater(), false).AutoFocus().OnClick(func() {
 				s.offer = nil
-			}
-			if s.dialogButton(c, "offer-restart", locales.UpdatesRestartNow(), true).Clicked() {
+				s.offering.Set(nil)
+			})
+			s.dialogButton("offer-restart", locales.UpdatesRestartNow(), true).OnClick(func() {
 				go s.svc.System.Restart()
-			}
+			})
 			return
 		}
-		if s.dialogButton(c, "offer-skip", locales.UpdateOfferSkip(), false).Clicked() {
+		s.dialogButton("offer-skip", locales.UpdateOfferSkip(), false).OnClick(func() {
 			s.dismissOffer(true)
+		})
+		if offer.Page != "" {
+			s.dialogButton("offer-notes", locales.UpdatesWhatsNew(), false).OnClick(func() { s.openExternal(offer.Page) })
 		}
-		if offer.Page != "" && s.dialogButton(c, "offer-notes", locales.UpdatesWhatsNew(), false).Clicked() {
-			s.openExternal(offer.Page)
-		}
-		if s.dialogButton(c, "offer-later", locales.UpdateOfferLater(), false).AutoFocus().Clicked() {
+		s.dialogButton("offer-later", locales.UpdateOfferLater(), false).AutoFocus().OnClick(func() {
 			s.dismissOffer(false)
-		}
+		})
 		switch {
 		case u.Enabled:
-			if s.dialogButton(c, "offer-install", locales.UpdateOfferInstall(offer.Version), true).Clicked() {
+			s.dialogButton("offer-install", locales.UpdateOfferInstall(offer.Version), true).OnClick(func() {
 				s.installUpdate()
-			}
+			})
 		case offer.Download != "" && !onTVBuild():
-			if s.dialogButton(c, "offer-download", downloadLabel(u.Kind), true).Clicked() {
+			s.dialogButton("offer-download", downloadLabel(u.Kind), true).OnClick(func() {
 				s.openExternal(offer.Download)
-			}
+			})
 		}
 	}
-	if s.updating {
-		actions = nil
-	}
-	s.dialog(c, &open, dialogOptions{key: "offer", title: locales.UpdateOfferTitle(offer.Version), width: 560}, body, actions)
-	if !open && !s.updating {
-		s.dismissOffer(false)
-	}
+	s.dialog(open, dialogOptions{key: "offer", title: locales.UpdateOfferTitle(offer.Version), width: 560}, func() {
+		s.island(body)
+	}, func() {
+		s.island(func() {
+			if !s.updating {
+				actions()
+			}
+		})
+	})
 }
 
 func (s *shell) dismissOffer(skip bool) {
 	s.offer = nil
+	s.offering.Set(nil)
 	if err := s.svc.System.DismissUpdate(skip); err != nil {
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 	}
 }
 
 func (s *shell) installUpdate() {
 	s.updating, s.updateDone, s.updateTotal = true, 0, 0
+	s.touch()
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Minute)
 		defer cancel()
 		version, err := s.a.InstallUpdate(ctx, func(done, total int64) {
-			s.update(func() { s.updateDone, s.updateTotal = done, total })
+			s.update(func() {
+				s.updateDone, s.updateTotal = done, total
+				s.touch()
+			})
 		})
 		s.update(func() {
 			s.updating = false
+			s.touch()
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
 			s.updated = version

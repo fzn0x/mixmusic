@@ -92,7 +92,10 @@ func TestStageBallInAZoomedWindow(t *testing.T) {
 	// The rig's places are the content's, as the painter draws them; the
 	// window shows them zoomed.
 	ball := ui.Rect{X: (spot.x - radius - 1) * z, Y: (spot.y - 2*radius - 1) * z, W: (2*radius + 2) * z, H: (2*radius + 1) * z}
-	if n := brightIn(tt.Image(), ball); n < int(0.3*ball.W*ball.H) {
+	// The ball moves as it shows: it covers about 30% of the box then, 29%
+	// with MyGo beta.15's unhinted text on Linux, which moves the spot a
+	// third of a pixel. A ball at the spot unzoomed covers none.
+	if n := brightIn(tt.Image(), ball); n < int(0.2*ball.W*ball.H) {
 		t.Errorf("the ball shows in %d pixels of %v, at the zoomed spot %+v", n, ball.W*ball.H, ball)
 	}
 }

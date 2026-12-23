@@ -580,6 +580,8 @@ func newShell(a *app.App, p *player.Player) *shell {
 		mountedViews: map[*plugins.View]bool{},
 		canvasSizes:  map[*plugins.Canvas][2]float32{}, cssColors: map[string]style.Color{}, svgs: map[string]*ui.SVG{},
 		shown: map[string]bool{}, showing: map[string]bool{}, missingMemos: map[string]missingMemo{}}
+	s.here.visits = []*visit{{path: s.router.Path()}}
+	s.router.BeforeNavigate = s.visited
 	s.newSignals()
 	s.asking = ui.NewSignal[*question](nil)
 	s.naming = ui.NewSignal[*namePrompt](nil)

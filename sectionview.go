@@ -1,6 +1,7 @@
 package main
 
 import (
+	"net/url"
 	"slices"
 	"strings"
 
@@ -67,7 +68,6 @@ func (s *shell) sectionPivot(path, tab string, ids func() []string) (pick *ui.Si
 // says while it does.
 func (s *shell) sectionView(r *ui.Route, section func(tab string)) {
 	pg := s.hereNow()
-	sc := s.scrollOf(pg)
 	// Where the sections start down the page, and their sides, as laid out
 	// last: the view's, which follows.
 	mark := ui.Box().Key("sections-start").Style(style.AlignSelf(style.Stretch))
@@ -91,9 +91,20 @@ func (s *shell) sectionView(r *ui.Route, section func(tab string)) {
 		in.Transition(ui.PageFade)
 		// It takes the focus as it shows: screen readers read the page's name.
 		in.Title(page.title)
-		s.placeSection(in, sc, !first && s.capScroll == nil, func() (float32, bool) { return start, measured })
-		// The page is at the section's path while the section shows.
-		path := ui.Untrack(s.router.Path)
+		// The page is at the section's path while the section shows, which a
+		// swipe back makes before the router is there.
+		path := ui.Untrack(in.Location)
+		if u, err := url.Parse(path); err == nil {
+			path = u.Path
+		}
+		v := s.here.visitOf(path, ui.Untrack(in.Active))
+		if v == nil {
+			v = &visit{path: path}
+		}
+		if pg != s.here.none {
+			v.page = pg
+		}
+		s.placeSection(in, pg, v, !first && s.capScroll == nil, func() (float32, bool) { return start, measured })
 		s.alsoAt(pg, path)
 		s.inPage(s.sectionOf(page, path), func() {
 			if tab := strings.TrimPrefix(in.Path(), "/"); oneSection(tab) {
@@ -116,15 +127,21 @@ type sectionPlace struct {
 	shown bool
 }
 
-// placeSection scrolls the page sc for the section of route in as it
+// placeSection scrolls the page pg for the section of route in as it
 // shows, if place is set: to where the page was, for a section shown
 // again, and for one shown anew, to the page's top if the page showed
-// further down than where the sections start, which where tells.
-func (s *shell) placeSection(in *ui.Route, sc *ui.ScrollState, place bool, where func() (float32, bool)) {
-	at := &sectionPlace{}
+// further down than where the sections start, which where tells. The visit
+// v keeps where the section was as the page is made again (visits.go).
+func (s *shell) placeSection(in *ui.Route, pg *pageHere, v *visit, place bool, where func() (float32, bool)) {
+	if v.section == nil {
+		v.section = &sectionPlace{}
+	}
+	sc, at := s.scrollOf(pg), v.section
 	active := false
 	ui.Watch(in.Active, func(on, _ bool) {
-		active = on
+		if active = on; on {
+			pg.showing = v
+		}
 		if !on || !place {
 			return
 		}

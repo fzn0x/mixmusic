@@ -83,6 +83,10 @@ func TestSplitViewKeepsTheSearch(t *testing.T) {
 // focus of a field in it, its settings' search, as the window takes each
 // layout (#896).
 func TestSplitViewKeepsThePage(t *testing.T) {
+	// The phone's layout has the system's bar, which one set of pages has at
+	// a time (mainPane).
+	defer func(names func(*shell) bool) { systemBarNames = names }(systemBarNames)
+	systemBarNames = func(s *shell) bool { return s.router.SystemStack }
 	s, tt := tabletShell(t, 1180, 820)
 	show(s, tt, "/settings")
 	label := locales.SettingsSearchLabel()

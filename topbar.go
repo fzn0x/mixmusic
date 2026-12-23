@@ -91,7 +91,10 @@ func (s *shell) searchText() *ui.Signal[string] {
 // of the one it stands in for as the window is laid out again, for a phone
 // or a computer: the user types on (#896).
 func (s *shell) sameField(name string, field ui.Element) {
-	if was, ok := s.fields[name]; ok && was.Valid() && was.Focused() {
+	// One whose page went before this one was made (keepField), but not under
+	// the full-screen lyrics.
+	typing := s.here.typing == name && !s.stageOpen().Peek()
+	if was, ok := s.fields[name]; typing || ok && was.Valid() && was.Focused() {
 		field.AutoFocus(ui.FocusOptions{PreventScroll: true})
 	}
 	if s.fields == nil {

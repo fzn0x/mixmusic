@@ -59,7 +59,7 @@ func (s *shell) libraryPage(r *ui.Route) {
 			s.router.Replace("/library/" + ids[i])
 		}
 	})
-	editing := s.tabsEditing()
+	editing, page := s.tabsEditing(), s.cur
 	s.pageScroll(func() {
 		s.island(func() {
 			s.prefs.Get()
@@ -74,45 +74,47 @@ func (s *shell) libraryPage(r *ui.Route) {
 			s.pageHeaderWith(locales.RailLibrary(), v.labels, v.counts, pick, func() { s.editTabsButton() })
 		})
 		ui.Show(func() bool { return !editing.Get() }, func() {
-			s.sectionView(r, func(tab string) {
-				// The pivot follows the tab the router shows, as a link or
-				// Back changes it.
-				ui.Current().Post(func() {
-					current.Set(tab)
-					pick.Set(max(slices.Index(ids, tab), 0))
-				})
-				s.island(func() {
-					v := s.libraryOf(tab)
-					switch v.ids[max(slices.Index(v.ids, tab), 0)] {
-					case "liked":
-						s.likedSongs()
-					case "mixes":
-						s.mixTiles()
-					case "tags":
-						s.tagsLibrary()
-					case "podcasts":
-						s.podcastLibrary()
-					case "radio":
-						s.radioLibrary()
-					case "artists":
-						s.artistLibrary()
-					case "downloads":
-						s.downloadsLibrary()
-					case "computer":
-						s.computerLibrary()
-					case "history":
-						s.history()
-					case "identified":
-						s.identifiedHistory()
-					case "disliked":
-						s.dislikedSongs(s.svc.Collection.Disliked())
-					case "spotify":
-						s.spotifyLibrary()
-					case "youtube":
-						s.youtubeLibrary()
-					case "server":
-						s.serverLibrary()
-					}
+			s.inPage(page, func() {
+				s.sectionView(r, func(tab string) {
+					// The pivot follows the tab the router shows, as a link or
+					// Back changes it.
+					ui.Current().Post(func() {
+						current.Set(tab)
+						pick.Set(max(slices.Index(ids, tab), 0))
+					})
+					s.island(func() {
+						v := s.libraryOf(tab)
+						switch v.ids[max(slices.Index(v.ids, tab), 0)] {
+						case "liked":
+							s.likedSongs()
+						case "mixes":
+							s.mixTiles()
+						case "tags":
+							s.tagsLibrary()
+						case "podcasts":
+							s.podcastLibrary()
+						case "radio":
+							s.radioLibrary()
+						case "artists":
+							s.artistLibrary()
+						case "downloads":
+							s.downloadsLibrary()
+						case "computer":
+							s.computerLibrary()
+						case "history":
+							s.history()
+						case "identified":
+							s.identifiedHistory()
+						case "disliked":
+							s.dislikedSongs(s.svc.Collection.Disliked())
+						case "spotify":
+							s.spotifyLibrary()
+						case "youtube":
+							s.youtubeLibrary()
+						case "server":
+							s.serverLibrary()
+						}
+					})
 				})
 			})
 		})

@@ -130,9 +130,10 @@ func (s *shell) refreshFailed(err error) {
 
 // nothingToRefresh tells whether the page shows only what is always
 // current: it fetched nothing, and shows no plugin's view. Read in a
-// binding, it follows the loads.
+// binding, it follows the loads, and the parts of the page that go.
 func (s *shell) nothingToRefresh() bool {
 	s.loadsVer.Get()
+	s.partsVer.Get()
 	return len(s.shownKeys()) == 0 && len(s.mountedViews) == 0
 }
 

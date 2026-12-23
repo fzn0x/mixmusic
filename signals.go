@@ -64,6 +64,10 @@ type signals struct {
 	// loadsVer counts the answers of loads, and the loads forgotten: what
 	// keepers follow, as they followed every frame (keepUp).
 	loadsVer *ui.Signal[uint64]
+	// partsVer counts the parts of the pages that went, with what they
+	// fetched; partsTold is whether a count is on its way.
+	partsVer  *ui.Signal[int]
+	partsTold bool
 
 	// ctx is the window's context, while its view is mounted: update posts
 	// through it where there is no window, as in tests.
@@ -99,6 +103,7 @@ func (s *shell) newSignals() {
 	s.localVer = ui.NewSignal(0)
 	s.identifyVer = ui.NewSignal(0)
 	s.loadsVer = ui.NewSignal(uint64(0))
+	s.partsVer = ui.NewSignal(0)
 	s.scale = ui.NewSignal(float32(0))
 	s.viewVer = ui.NewSignal(0)
 	s.tick = ui.NewSignal(0)

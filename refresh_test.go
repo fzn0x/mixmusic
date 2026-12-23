@@ -19,6 +19,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/plugins"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/youtube"
+	"github.com/fzn0x/mixmusic/locales"
 	"github.com/fzn0x/mixmusic/lyrics"
 )
 
@@ -289,6 +290,54 @@ func TestRefreshShown(t *testing.T) {
 		if !slices.Equal(got, want) {
 			t.Errorf("%s refreshes %v, want %v", path, got, want)
 		}
+	}
+}
+
+// TestRefreshLeavesWhatWent has a refresh ask for the comments of the track
+// that plays alone, not of those before it, and dims the button once the
+// window is too narrow for the panel that showed them.
+func TestRefreshLeavesWhatWent(t *testing.T) {
+	s := newTestShell(t)
+	for _, tr := range testTracks[:3] {
+		s.loads[videoPageKey(strings.TrimPrefix(tr.ID, "yt:"))] = &loaded[youtube.VideoPage]{done: true, value: youtube.VideoPage{CommentsOff: true}}
+	}
+	s.p.PlayTracks([]media.Track{testTracks[0], testTracks[2]}, 0)
+	s.settle(t, func(st player.State) bool { return st.Playing })
+	tt := tester(t, s)
+	show(s, tt, "/stats")
+	s.showPanel(panelComments)
+	drain(s)
+	tt.Advance(time.Second)
+	if keys := s.shownKeys(); len(keys) != 1 {
+		t.Fatalf("a refresh asks for %v, want the comments' page", keys)
+	}
+	s.p.Next()
+	s.settle(t, func(st player.State) bool { cur, _ := st.Current(); return cur.Track.ID == testTracks[2].ID })
+	drain(s)
+	tt.Advance(time.Second)
+	if keys := s.shownKeys(); len(keys) != 1 || !keys[videoPageKey(strings.TrimPrefix(testTracks[2].ID, "yt:"))] {
+		t.Errorf("on the next track, a refresh asks for %v", keys)
+	}
+	dimmed := func() bool {
+		for _, a := range tt.AccessAll() {
+			if a.Name == locales.RefreshThisPage() {
+				return a.Disabled
+			}
+		}
+		t.Fatal("no button")
+		return false
+	}
+	if dimmed() {
+		t.Error("the button is dimmed beside the comments")
+	}
+	tt.Resize(760, 700)
+	drain(s)
+	tt.Advance(time.Second)
+	if keys := s.shownKeys(); len(keys) != 0 {
+		t.Errorf("with the panel gone, a refresh asks for %v", keys)
+	}
+	if !dimmed() {
+		t.Error("the button isn't dimmed once the panel has gone")
 	}
 }
 

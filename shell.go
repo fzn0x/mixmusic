@@ -212,8 +212,26 @@ func (s *shell) madePage(pg *pageCtx) *pageCtx {
 		s.pages = map[*pageCtx]bool{}
 	}
 	s.pages[pg] = true
-	ui.OnCleanup(func() { delete(s.pages, pg) })
+	ui.OnCleanup(func() {
+		delete(s.pages, pg)
+		if len(pg.keys) > 0 {
+			s.partsChanged()
+		}
+	})
 	return pg
+}
+
+// partsChanged tells what follows what the page shown fetched
+// (nothingToRefresh) that a part of it went, once the frame is made.
+func (s *shell) partsChanged() {
+	if s.partsTold {
+		return
+	}
+	s.partsTold = true
+	s.update(func() {
+		s.partsTold = false
+		s.partsVer.Set(s.partsVer.Peek() + 1)
+	})
 }
 
 // showsPage tells whether pg shows, as the router's page or as the side

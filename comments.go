@@ -200,7 +200,17 @@ const (
 func (s *shell) comments(where string) {
 	v := &s.commentsView
 	ver, pg := s.commentsVer(), s.cur
-	// A refresh of the page, or of the panel, reads the video's again.
+	if pg != nil {
+		pg = s.partOf(pg)
+	}
+	// A refresh of the page, or of the panel, reads the video's again, and
+	// not those of the tracks before it.
+	leave := func() {
+		if pg != nil && len(pg.keys) > 0 {
+			clear(pg.keys)
+			s.partsChanged()
+		}
+	}
 	pageOf := func(video string) (page *loaded[youtube.VideoPage]) {
 		s.inPage(pg, func() {
 			page = fetch(s, videoPageKey(video), func(ctx context.Context) (youtube.VideoPage, error) { return videoPageOf(s, ctx, video) })
@@ -212,12 +222,14 @@ func (s *shell) comments(where string) {
 		ver.Get()
 		cur, ok := s.play.Peek().Current()
 		if !ok {
+			leave()
 			return commentsPhase{kind: cmNoTrack}
 		}
 		track := cur.Track
 		video := s.svc.Catalog.CommentsVideo(track)
 		if video == "" {
 			v.video = ""
+			leave()
 			if track.Source == media.SourceSpotify && !track.IsEpisode() {
 				return commentsPhase{kind: cmWaitRecording}
 			}
@@ -225,6 +237,9 @@ func (s *shell) comments(where string) {
 		}
 		if v.video != video {
 			v.reset(video, 0)
+		}
+		if pg != nil && !pg.keys[videoPageKey(video)] {
+			leave()
 		}
 		page := pageOf(video)
 		if page.done && page.answers != v.answers {

@@ -102,10 +102,10 @@ func TestAlreadyInYouTubePlaylist(t *testing.T) {
 	f.mu.Lock()
 	f.err = errors.New("YouTube Music refused: the playlist may be another account's")
 	f.mu.Unlock()
+	tt.Advance(time.Minute) // the toasts before go
 	if err := trackMenuChoice(t, tt, "Add to YouTube Music playlist", "Late night"); err != nil {
 		t.Fatal(err)
 	}
-	tt.Advance(time.Minute) // the toasts before go
 	if !toasted(t, s, tt, "the playlist may be another account's") || tt.HasText("Already in") {
 		t.Errorf("the toast says %q", tt.Texts())
 	}

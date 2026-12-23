@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"reflect"
 	"testing"
 
 	s "github.com/egoist/mygo/style"
@@ -37,7 +36,18 @@ func TestSpansOf(t *testing.T) {
 	got := spansOf("In 2025 you played "+mark(0, "3 tracks")+" for "+mark(1, "12 minutes")+".", base, bold, bold)
 	want := []ui.Span{{Text: "In 2025 you played ", Style: s.Of(s.FontSize(20), s.FontWeight(300))}, {Text: "3 tracks", Style: s.Of(s.FontSize(20), s.FontWeight(400))},
 		{Text: " for ", Style: s.Of(s.FontSize(20), s.FontWeight(300))}, {Text: "12 minutes", Style: s.Of(s.FontSize(20), s.FontWeight(400))}, {Text: ".", Style: s.Of(s.FontSize(20), s.FontWeight(300))}}
-	if !reflect.DeepEqual(got, want) {
-		t.Errorf("spans %+v, want %+v", got, want)
+	// A style tells what it sets only as it's laid out: two of the same are
+	// told by what they were made of.
+	if len(got) != len(want) {
+		t.Fatalf("spans %+v, want %+v", got, want)
+	}
+	for i, sp := range got {
+		wants := base
+		if i%2 == 1 {
+			wants = bold
+		}
+		if sp.Text != want[i].Text || sp.Style != wants.Style {
+			t.Errorf("span %d is %+v, want %q with %+v", i, sp, want[i].Text, wants.Style)
+		}
 	}
 }

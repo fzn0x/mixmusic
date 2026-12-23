@@ -85,6 +85,8 @@ func TestRemoteSignInDialog(t *testing.T) {
 		f.mu.Lock()
 		f.ask = &app.RemoteSignInAsk{Name: "Phone", Account: "Ada"}
 		f.mu.Unlock()
+		s.update(s.remoteChanged)
+		drain(s)
 		tt.Frame()
 		for _, want := range []string{locales.RemoteSignInTitle("Phone"), locales.RemoteSignInAsks("Phone"), locales.AccountSettingsSignedInAs("Ada")} {
 			if !tt.HasText(want) {
@@ -92,6 +94,8 @@ func TestRemoteSignInDialog(t *testing.T) {
 			}
 		}
 		do()
+		s.update(s.remoteChanged) // as the app tells an ask went
+		drain(s)
 		tt.Frame()
 		tt.Frame()
 		if tt.HasText(locales.RemoteSignInTitle("Phone")) {

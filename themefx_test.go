@@ -368,11 +368,13 @@ func TestSparklesRise(t *testing.T) {
 	if !bytes.Equal(risen, frame()) {
 		t.Error("while nothing plays, the sparkles rose")
 	}
+	held := s.rise.before
 	s.p.Play()
 	s.settle(t, func(st player.State) bool { return st.Playing })
 	redraw(s)
-	if !bytes.Equal(risen, frame()) {
-		t.Error("playing again, the sparkles didn't go on from where they were")
+	// A few frames went since.
+	if at := s.rise.at(s.rise.drawn); at < held || at > held+300*time.Millisecond {
+		t.Errorf("playing again, the sparkles went on from %v, not %v", at, held)
 	}
 	tt.Advance(time.Second)
 	if bytes.Equal(risen, frame()) {

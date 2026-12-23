@@ -25,6 +25,7 @@ func TestPodcastSpeedSettings(t *testing.T) {
 		t.Errorf("the settings don't tell that Spotify's episodes keep their speed: %q", tt.Texts())
 	}
 	tt.ClickAt(pt(r.X+r.W-1, r.Y+r.H/2))
+	tt.Advance(slideSaveAfter)
 	drain(s)
 	tt.Frame()
 	if got := s.svc.Preferences.Get(); got.PodcastSpeed != 3 || got.SongSpeed != 1 {

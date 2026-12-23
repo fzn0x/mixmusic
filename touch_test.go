@@ -178,12 +178,14 @@ func TestPhonePullRefresh(t *testing.T) {
 		t.Error("a phone shows the wheel's strip")
 	}
 	asks := l.asks
+	release := holdLoads(t)
 	s.update(pull)
 	drain(s)
 	tt.Frame()
 	if l.asks == asks || !s.pull.touchN.Peek() {
 		t.Fatalf("a pull asked again %v, the indicator spins %v", l.asks != asks, s.pull.touchN.Peek())
 	}
+	release()
 	// The answers come as the window's would (Window.Update): each with a
 	// frame. The page asks again on a goroutine of its own (fetch), which
 	// five frames in a row, of no time, didn't always wait for on a busy

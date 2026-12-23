@@ -234,6 +234,7 @@ func TestPinMix(t *testing.T) {
 	s.save()
 	tt := tester(t, s)
 	show(s, tt, "/library/mixes")
+	reveal(tt, "Cello") // the player bar covers its middle
 	if err := tt.RightClick("Cello"); err != nil {
 		t.Fatal(err)
 	}

@@ -677,9 +677,7 @@ func TestNowPlayingSongVideo(t *testing.T) {
 	if _, ok := tt.Find("Music video: " + song.Title); !ok {
 		t.Fatalf("no picture: %q", tt.Texts())
 	}
-	if js := waitScript(t, s, page, "mv.sync("); !strings.Contains(js, "playing: true, active: true") {
-		t.Errorf("syncs with %s", js)
-	}
+	waitScript(t, s, page, "playing: true, active: true")
 	if cur := s.st.Source; cur == nil || cur.Track.ID != song.ID || s.st.Source.Track.ID == video.ID {
 		t.Errorf("plays %+v, not the song", cur)
 	}

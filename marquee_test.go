@@ -184,12 +184,17 @@ func TestQueueHoverScrollsLongTitle(t *testing.T) {
 	pxStart := snapRect(tt, rHover)
 	wasBuilds := *builds
 
-	tt.Advance(1500 * time.Millisecond)
+	// It asks for frames as it glides, and for none as it waits at its ends.
+	asked := false
+	for range 15 {
+		tt.Advance(100 * time.Millisecond)
+		asked = asked || tt.FrameRequested()
+	}
 	pxMoved := snapRect(tt, rHover)
 	if bytes.Equal(pxStart, pxMoved) {
 		t.Errorf("expected hovered long title pixels to scroll after 1.5s (slot=%v)", rHover)
 	}
-	if !tt.FrameRequested() {
+	if !asked {
 		t.Error("expected a frame pending while scrolling mid-pass")
 	}
 	if *builds != wasBuilds {

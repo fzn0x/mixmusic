@@ -45,6 +45,7 @@ func newTester(t testing.TB, s *shell, view func(), w, h float32) *ui.Tester {
 			delete(notesSeen, s)
 			delete(actionsSeen, s)
 			delete(keyedSeen, s)
+			delete(playGiven, s)
 		}
 		tt.Close()
 		for _, found := range []struct {
@@ -211,7 +212,9 @@ func followLoads(s *shell) {
 // readNow reads what the player, the downloads and the cache hold now, as
 // what follows them does once they tell of a change.
 func (s *shell) readNow() {
-	s.playChanged()
+	if !playGiven[s] {
+		s.playChanged()
+	}
 	s.keptChanged()
 	if snap, ok := cacheGiven[s]; ok {
 		setCache(s, snap)
@@ -262,7 +265,12 @@ func (s *shell) setPlay(st player.State) {
 	s.st = st
 	s.play.Set(st)
 	s.pos.Set(st.Position)
+	playGiven[s] = true
 }
+
+// playGiven are the shells whose test gave them what plays (setPlay), in
+// place of what the player plays, until it settles.
+var playGiven = map[*shell]bool{}
 
 func (s *shell) editPlay(f func(st *player.State)) {
 	st := s.st

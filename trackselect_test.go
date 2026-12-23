@@ -280,13 +280,10 @@ func TestSelectDoubleClick(t *testing.T) {
 	}
 	tt.Key(0, ui.KeyEscape)
 	tt.Advance(time.Second)
-	for range 2 {
-		if err := tt.Click(pickTracks[2].Title); err != nil {
-			t.Fatal(err)
-		}
-		drain(s)
-		tt.Frame()
-	}
+	r, _ := tt.Find(pickTracks[2].Title)
+	tt.ClickCount(pt(r.X+r.W/2, r.Y+r.H/2), 2)
+	drain(s)
+	tt.Frame()
 	s.settle(t, func(st player.State) bool { return len(st.Queue) == len(pickTracks) && st.Index == 2 })
 	if len(s.picks.ids) != 0 {
 		t.Errorf("a double click selected %q", picked(s))

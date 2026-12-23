@@ -219,6 +219,7 @@ func (s *shell) settle(t *testing.T, ok func(player.State) bool) {
 		drain(s)
 		if ok == nil || ok(s.p.State()) {
 			// What the player told of it may be on its way still.
+			delete(playGiven, s)
 			s.readNow()
 			return
 		}

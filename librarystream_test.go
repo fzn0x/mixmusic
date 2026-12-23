@@ -96,12 +96,14 @@ func TestYouTubeLibraryFootChangesToInPart(t *testing.T) {
 	}
 
 	songs.value, songs.err, songs.done, songs.part, songs.coming = []media.Track{testTracks[2]}, firstOf(1), true, nil, false
-	tt.Frame()
+	songs.changed()
+	redraw(s)
 	if !tt.HasText("Showing the first 1 songs") || !tt.HasText("try again") || countTexts(tt, "Loading more…") != 1 {
 		t.Errorf("a song list in part shows %q", tt.Texts())
 	}
 	playlists.value, playlists.done, playlists.part, playlists.coming = []media.Playlist{lateNight}, true, nil, false
-	tt.Frame()
+	playlists.changed()
+	redraw(s)
 	if tt.HasText("Loading more…") || !tt.HasText(lateNight.Title) {
 		t.Errorf("whole lists show %q", tt.Texts())
 	}

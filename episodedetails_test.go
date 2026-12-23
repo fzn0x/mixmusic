@@ -118,7 +118,7 @@ func TestEpisodeDetailsSeek(t *testing.T) {
 			if !ok {
 				t.Fatalf("%q doesn't show: %q", l.text, tt.Texts())
 			}
-			*l.n = inkIn(img, r, s.lk.accent)
+			*l.n = inkIn(img, r, s.lk.accentRaw)
 		}
 		return dusk, barn
 	}

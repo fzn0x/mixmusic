@@ -274,7 +274,7 @@ func TestResizeEdges(t *testing.T) {
 	for _, label := range []string{side, panel} {
 		x, y := edgeMid(t, tt, label)
 		tt.ClickAt(pt(x, y))
-		tt.ClickAt(pt(x, y))
+		tt.ClickCount(pt(x, y), 2)
 		drain(s)
 		tt.Frame()
 	}

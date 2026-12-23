@@ -93,7 +93,7 @@ func TestTrackInfoFromTheMenu(t *testing.T) {
 		t.Errorf("a stream, not playing: %q", tt.Texts())
 	}
 	click(t, s, tt, "close")
-	if tt.HasText("Opus in WebM") || s.trackInfo.open {
+	if tt.HasText("Opus in WebM") || s.trackInfoSubject().Peek() != "" {
 		t.Errorf("closed, the window shows %q", tt.Texts())
 	}
 }

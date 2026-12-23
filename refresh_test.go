@@ -463,7 +463,8 @@ func TestSpotifyLikedStartsAgain(t *testing.T) {
 
 	// A refresh's first page.
 	first.value, first.answers = app.TrackPage{Tracks: testTracks[4:5], Total: 4}, first.answers+1
-	tt.Frame()
+	first.changed()
+	redraw(s)
 	if tt.HasText(testTracks[3].Title) || !tt.HasText(testTracks[4].Title) || !tt.HasText("load more · 1 of 4") {
 		t.Errorf("the refresh's first page didn't start the list again: %q", tt.Texts())
 	}

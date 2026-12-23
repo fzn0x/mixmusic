@@ -256,7 +256,9 @@ func TestLyricsEditDialog(t *testing.T) {
 	until(t, s, tt, "why it isn't kept", func() bool { return tt.HasText("These lyrics have no words to keep.") })
 	s.pickEditText().Set("[00:01.00]From Unison\n[00:04.00]Second lime\n")
 	pressButton(t, s, tt, "save")
-	waitText(t, s, tt, "Second lime")
+	// The edit's box holds the words too, which the window's texts list
+	// since MyGo's beta.15: the lyrics show them once the dialog closed.
+	until(t, s, tt, "the edit kept", func() bool { return !s.pickEditOpen().Peek() && tt.HasText("Second lime") })
 	if s.pickEditOpen().Peek() || !tt.HasText("lyrics from Unison") {
 		t.Errorf("after the edit, the window shows %q", tt.Texts())
 	}
@@ -318,7 +320,10 @@ func TestPseudoLocaleLyricsPick(t *testing.T) {
 	tt.Frame()
 	openSourceMenu(t, s, tt, xa.LyricsSourceAutomaticFrom("Unison"))
 	chooseSource(t, s, tt, xa.LyricsSourceEdit())
-	checkPseudo(t, "The edit dialog", tt.Texts(), names...)
+	// The box holds the lyrics, which no catalog says: the window's texts
+	// list what a text box holds since MyGo's beta.15.
+	edited := s.pickEditText().Peek()
+	checkPseudo(t, "The edit dialog", slices.DeleteFunc(tt.Texts(), func(txt string) bool { return txt == edited }), names...)
 	s.pickEditOpen().Set(false)
 	show(s, tt, "/now-playing")
 	checkPseudo(t, "The now playing page", tt.Texts(), names...)

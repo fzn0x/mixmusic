@@ -90,6 +90,8 @@ func TestPrivateSessionHome(t *testing.T) {
 	if err := s.svc.Collection.RecordPlay(played); err != nil {
 		t.Fatal(err)
 	}
+	// Home is made again as what plays changes, which the plays kept tell.
+	s.touch()
 	show(s, tt, "/")
 	again, recent := locales.HomePlayAgain("Moss"), "Play "+locales.HomeShelfRecent()
 	if !tt.HasText(again) || !tt.HasText(recent) {

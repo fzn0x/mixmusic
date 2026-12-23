@@ -56,6 +56,7 @@ func TestPitchSliderSteps(t *testing.T) {
 	r := slider().Bounds
 	for _, f := range []float32{0.1, 0.237, 0.4, 0.61, 0.83, 0.97} {
 		tt.ClickAt(pt(r.X+f*r.W, r.Y+r.H/2))
+		tt.Advance(slideSaveAfter)
 		drain(s)
 		tt.Frame()
 		got := pitch()

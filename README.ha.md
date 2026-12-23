@@ -99,16 +99,22 @@ Idan waƙoƙinka sun rabu tsakanin YouTube Music da Spotify, yawanci kana buƙat
 ## Duba kewaye
 
 <p align="center">
-  <img src="docs/look-listen.webp" alt="Mai kunna kalmomin waƙa na cikakken allo na MixMusic, Equalizer mai madaurai 10 tare da Auto headroom da bayanan belun kunne na AutoEq, rufin kalmomin waƙa mai shawagi mai hazo da ke zama a sama koyaushe, da ƙaramin mai kunnawa mai shawagi." />
+  <img src="docs/look-listen.webp" alt="Kusa-kusa na MixMusic: kalmomin waƙa masu daidaita da waƙar da ke haskakawa kalma bayan kalma, tare da romaji da fassarar Turanci a ƙarƙashin kowane layi da maɓallansu; jerin Up next; maɓallan Ana kunnawa tare da sandar ci gaba mai raƙuman ruwa; da maɓallan sandar mai kunnawa na kalmomin waƙa, jeri, sharhi, gudu, sleep timer, ƙarar sauti da ƙaramin mai kunnawa." />
 </p>
 
-<p align="center"><sub>Kalmomin waƙa na cikakken allo, equalizer mai madaurai 10 tare da Auto headroom da AutoEq, kalmomin waƙa masu shawagi da ke zama a sama koyaushe, da ƙaramin mai kunnawa.</sub></p>
+<p align="center"><sub>Kalmomin waƙa da ke haskakawa kalma bayan kalma tare da romaji da fassara, jerin waƙoƙinka na kanka, da maɓallan mai kunnawa.</sub></p>
 
 <p align="center">
-  <img src="docs/look-yours.webp" alt="Ana kunnawa na Android a MixMusic a gefen jigogi shida na kwamfuta a ciki a duk tsare-tsare huɗun: Material Dark (Expressive), Sakura (Blend), Mix (Blend), Aurora (Blend), Walnut (Crate) da Terminal (Tiles), tare da launuka masu gauraya da murfin waƙa da sandunan ci gaba masu raƙuman ruwa." />
+  <img src="docs/look-sound.webp" alt="Kusa-kusa na MixMusic: Equalizer mai madaurai 10 tare da saitattu, Auto headroom da bayanan belun kunne na AutoEq; yanayin sauti Slowed + reverb, Nightcore da 8D; ƙaramin mai kunnawa da ke zama a sama koyaushe; da salo shida na kalmomin waƙa." />
 </p>
 
-<p align="center"><sub>Ana kunnawa na Android a gefen jigogi shida a ciki a duk tsare-tsare huɗun: Expressive, Blend, Crate da Tiles.</sub></p>
+<p align="center"><sub>Equalizer mai madaurai 10 tare da AutoEq, yanayin sauti, ƙaramin mai kunnawa, da salo shida na kalmomin waƙa.</sub></p>
+
+<p align="center">
+  <img src="docs/look-yours.webp" alt="Kusa-kusa na MixMusic: jigogi 14 na ciki; shawarwarin bincike yayin da kake rubutu; da palette na umarni, tare da kowane aiki da gajeriyar hanyarsa." />
+</p>
+
+<p align="center"><sub>Jigogi 14 na ciki, bincike yayin rubutu, da palette na umarni.</sub></p>
 
 ## Shigarwa
 

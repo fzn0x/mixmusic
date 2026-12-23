@@ -99,16 +99,22 @@
 ## एक नज़र
 
 <p align="center">
-  <img src="docs/look-listen.webp" alt="MixMusic फ़ुल-स्क्रीन lyrics प्लेयर, Auto हेडरूम व AutoEq हेडफ़ोन प्रोफ़ाइल वाला 10-बैंड इक्वलाइज़र, फ़्रॉस्टेड सबसे ऊपर रहने वाला फ़्लोटिंग lyrics ओवरले, और तैरता मिनी प्लेयर।" />
+  <img src="docs/look-listen.webp" alt="MixMusic के क्लोज़-अप: शब्द-दर-शब्द जगमगाते सिंक होने वाले lyrics, हर पंक्ति के नीचे romaji और अंग्रेज़ी अनुवाद व उनके कंट्रोल के साथ; Up next क्यू; लहराती प्रोग्रेस बार वाले अभी चल रहा है के कंट्रोल; और lyrics, क्यू, टिप्पणियों, गति, स्लीप टाइमर, वॉल्यूम और मिनी प्लेयर के प्लेयर बार बटन।" />
 </p>
 
-<p align="center"><sub>फ़ुल-स्क्रीन lyrics, Auto हेडरूम व AutoEq वाला 10-बैंड इक्वलाइज़र, सबसे ऊपर रहने वाले फ़्लोटिंग lyrics, और कॉम्पैक्ट मिनी प्लेयर।</sub></p>
+<p align="center"><sub>romaji और अनुवाद के साथ शब्द-दर-शब्द जगमगाते lyrics, आपकी अपनी क्यू, और प्लेयर के बटन।</sub></p>
 
 <p align="center">
-  <img src="docs/look-yours.webp" alt="चारों लेआउट में छह बिल्ट-इन डेस्कटॉप थीम के साथ MixMusic Android अभी चल रहा है: Material Dark (Expressive), Sakura (Blend), Mix (Blend), Aurora (Blend), Walnut (Crate) और Terminal (Tiles), कवर-ब्लेंड रंगों व लहराती प्रोग्रेस बार के साथ।" />
+  <img src="docs/look-sound.webp" alt="MixMusic के क्लोज़-अप: प्रीसेट, Auto हेडरूम और AutoEq हेडफ़ोन प्रोफ़ाइल वाला 10-बैंड इक्वलाइज़र; Slowed + reverb, Nightcore और 8D साउंड मूड; हमेशा सबसे ऊपर रहने वाला मिनी प्लेयर; और छह lyrics स्टाइल।" />
 </p>
 
-<p align="center"><sub>चारों लेआउट में छह बिल्ट-इन थीम के साथ Android अभी चल रहा है: Expressive, Blend, Crate और Tiles।</sub></p>
+<p align="center"><sub>AutoEq वाला 10-बैंड इक्वलाइज़र, साउंड मूड, मिनी प्लेयर और छह lyrics स्टाइल।</sub></p>
+
+<p align="center">
+  <img src="docs/look-yours.webp" alt="MixMusic के क्लोज़-अप: 14 बिल्ट-इन थीम; टाइप करते ही सर्च सुझाव; और हर एक्शन व उसके शॉर्टकट के साथ कमांड पैलेट।" />
+</p>
+
+<p align="center"><sub>14 बिल्ट-इन थीम, टाइप करते ही सर्च, और कमांड पैलेट।</sub></p>
 
 ## इंस्टॉल करें
 

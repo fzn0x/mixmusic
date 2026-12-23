@@ -99,16 +99,22 @@ Se a sua música está dividida entre o YouTube Music e o Spotify, você costuma
 ## Uma olhada
 
 <p align="center">
-  <img src="docs/look-listen.webp" alt="Player de Letras em Tela Cheia do MixMusic, Equalizador de 10 bandas com headroom automático e perfis de fones de ouvido do AutoEq, sobreposição fosca de Letras Flutuantes sempre no topo e Mini player flutuante." />
+  <img src="docs/look-listen.webp" alt="Closes do MixMusic: letras sincronizadas iluminadas palavra por palavra, com romaji e tradução em inglês sob cada linha e seus controles; a fila A seguir; os controles de Tocando agora com barra de progresso ondulada; e os botões da barra do player para letras, fila, comentários, velocidade, timer de sono, volume e mini player." />
 </p>
 
-<p align="center"><sub>Letras em tela cheia, equalizador de 10 bandas com headroom automático e AutoEq, letras flutuantes sempre no topo e o mini player compacto.</sub></p>
+<p align="center"><sub>Letras iluminadas palavra por palavra com romaji e tradução, filas só suas e os botões do player.</sub></p>
 
 <p align="center">
-  <img src="docs/look-yours.webp" alt="Tocando agora do MixMusic no Android ao lado de seis temas embutidos para desktop nos quatro layouts: Material Dark (Expressive), Sakura (Blend), Mix (Blend), Aurora (Blend), Walnut (Crate) e Terminal (Tiles), com cores mescladas à capa e barras de progresso onduladas." />
+  <img src="docs/look-sound.webp" alt="Closes do MixMusic: o equalizador de 10 bandas com predefinições, headroom automático e perfis de fones de ouvido do AutoEq; os climas sonoros Slowed + reverb, Nightcore e 8D; o mini player sempre no topo; e os seis estilos de letras." />
 </p>
 
-<p align="center"><sub>Tocando agora no Android ao lado de seis temas embutidos nos quatro layouts: Expressive, Blend, Crate e Tiles.</sub></p>
+<p align="center"><sub>Equalizador de 10 bandas com AutoEq, climas sonoros, o mini player e seis estilos de letras.</sub></p>
+
+<p align="center">
+  <img src="docs/look-yours.webp" alt="Closes do MixMusic: os 14 temas embutidos; sugestões de busca enquanto você digita; e a paleta de comandos, com cada ação e seu atalho." />
+</p>
+
+<p align="center"><sub>14 temas embutidos, busca enquanto você digita e a paleta de comandos.</sub></p>
 
 ## Instalação
 

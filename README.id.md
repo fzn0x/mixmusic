@@ -99,16 +99,22 @@ Jika musik Anda terbagi antara YouTube Music dan Spotify, biasanya Anda perlu du
 ## Sekilas tampilan
 
 <p align="center">
-  <img src="docs/look-listen.webp" alt="Pemutar Lirik Layar Penuh MixMusic, Equalizer 10-band dengan Auto headroom dan profil headphone AutoEq, overlay Lirik Mengambang buram yang selalu di atas, dan Pemutar Mini mengambang." />
+  <img src="docs/look-listen.webp" alt="Tampilan dekat MixMusic: lirik tersinkron yang menyala kata demi kata, dengan romaji dan terjemahan bahasa Inggris di bawah setiap baris beserta kontrolnya; antrean Berikutnya; kontrol Sedang Diputar dengan bilah progres bergelombang; dan tombol bilah pemutar untuk lirik, antrean, komentar, kecepatan, pengatur waktu tidur, volume, dan pemutar mini." />
 </p>
 
-<p align="center"><sub>Lirik layar penuh, equalizer 10-band dengan Auto headroom dan AutoEq, lirik mengambang yang selalu di atas, dan pemutar mini yang ringkas.</sub></p>
+<p align="center"><sub>Lirik yang menyala kata demi kata dengan romaji dan terjemahan, antrean milik Anda sendiri, dan tombol-tombol pemutar.</sub></p>
 
 <p align="center">
-  <img src="docs/look-yours.webp" alt="Sedang Diputar Android MixMusic berdampingan dengan enam tema desktop bawaan di keempat tata letak: Material Dark (Expressive), Sakura (Blend), Mix (Blend), Aurora (Blend), Walnut (Crate), dan Terminal (Tiles), dengan warna yang menyatu dengan sampul dan bilah progres bergelombang." />
+  <img src="docs/look-sound.webp" alt="Tampilan dekat MixMusic: Equalizer 10-band dengan preset, Auto headroom dan profil headphone AutoEq; mode suara Slowed + reverb, Nightcore, dan 8D; pemutar mini yang selalu di atas; dan enam gaya lirik." />
 </p>
 
-<p align="center"><sub>Sedang Diputar Android berdampingan dengan enam tema bawaan di keempat tata letak: Expressive, Blend, Crate, dan Tiles.</sub></p>
+<p align="center"><sub>Equalizer 10-band dengan AutoEq, mode suara, pemutar mini, dan enam gaya lirik.</sub></p>
+
+<p align="center">
+  <img src="docs/look-yours.webp" alt="Tampilan dekat MixMusic: 14 tema bawaan; saran pencarian saat Anda mengetik; dan palet perintah, dengan setiap aksi beserta pintasannya." />
+</p>
+
+<p align="center"><sub>14 tema bawaan, pencarian saat mengetik, dan palet perintah.</sub></p>
 
 ## Pemasangan
 

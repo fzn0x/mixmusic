@@ -106,16 +106,22 @@ with the version each came in.
 ## A look around
 
 <p align="center">
-  <img src="docs/look-listen.webp" alt="MixMusic Full-Screen Lyrics Player, 10-band Equalizer with Auto headroom and AutoEq headphone profiles, frosted always-on-top Floating Lyrics overlay, and floating Mini Player." />
+  <img src="docs/look-listen.webp" alt="Close-ups of MixMusic: synced lyrics lit word by word, with romaji and an English translation under each line and their controls; the Up next queue; the Now playing controls with a wavy progress bar; and the player bar's buttons for lyrics, queue, comments, speed, the sleep timer, volume and the mini player." />
 </p>
 
-<p align="center"><sub>Full-screen lyrics, 10-band equalizer with Auto headroom and AutoEq, always-on-top floating lyrics, and the compact mini player.</sub></p>
+<p align="center"><sub>Lyrics lit word by word with romaji and translation, queues of your own, and the buttons of the player.</sub></p>
 
 <p align="center">
-  <img src="docs/look-yours.webp" alt="MixMusic Android Now Playing alongside six built-in desktop themes across all four layouts: Material Dark (Expressive), Sakura (Blend), Mix (Blend), Aurora (Blend), Walnut (Crate), and Terminal (Tiles), with cover-blended colors and wavy progress bars." />
+  <img src="docs/look-sound.webp" alt="Close-ups of MixMusic: the 10-band equalizer with presets, Auto headroom and AutoEq headphone profiles; the sound moods Slowed + reverb, Nightcore and 8D; the always-on-top mini player; and the six lyrics styles." />
 </p>
 
-<p align="center"><sub>Android Now Playing alongside six built-in themes across all four layouts: Expressive, Blend, Crate, and Tiles.</sub></p>
+<p align="center"><sub>A 10-band equalizer with AutoEq, sound moods, the mini player, and six lyrics styles.</sub></p>
+
+<p align="center">
+  <img src="docs/look-yours.webp" alt="Close-ups of MixMusic: the 14 built-in themes; search suggestions as you type; and the command palette, with every action and its shortcut." />
+</p>
+
+<p align="center"><sub>14 built-in themes, search as you type, and the command palette.</sub></p>
 
 ## Install
 

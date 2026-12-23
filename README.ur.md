@@ -103,16 +103,22 @@
 </div>
 
 <p align="center">
-  <img src="docs/look-listen.webp" alt="MixMusic کا فل اسکرین بول پلیئر، آٹو ہیڈ روم اور AutoEq ہیڈ فون پروفائلز والا 10-بینڈ ایکولائزر، ہمیشہ اوپر رہنے والا فراسٹڈ تیرتے بول کا اوورلے، اور تیرتا ہوا منی پلیئر۔" />
+  <img src="docs/look-listen.webp" alt="MixMusic کے قریبی مناظر: لفظ بہ لفظ روشن ہوتے ہم وقت بول، ہر سطر کے نیچے romaji اور انگریزی ترجمے اور ان کے کنٹرولز کے ساتھ؛ اگلے ٹریکس کی قطار؛ لہراتے پروگریس بار کے ساتھ اب چل رہا ہے کے کنٹرولز؛ اور پلیئر بار کے بول، قطار، تبصرے، رفتار، سلیپ ٹائمر، والیم اور منی پلیئر کے بٹن۔" />
 </p>
 
-<p align="center" dir="rtl"><sub>فل اسکرین بول، آٹو ہیڈ روم اور AutoEq والا 10-بینڈ ایکولائزر، ہمیشہ اوپر رہنے والے تیرتے بول، اور کمپیکٹ منی پلیئر۔</sub></p>
+<p align="center" dir="rtl"><sub>romaji اور ترجمے کے ساتھ لفظ بہ لفظ روشن ہوتے بول، آپ کی اپنی قطاریں، اور پلیئر کے بٹن۔</sub></p>
 
 <p align="center">
-  <img src="docs/look-yours.webp" alt="MixMusic کا Android اب چل رہا ہے، ساتھ میں چاروں لے آؤٹس میں چھ بلٹ اِن ڈیسک ٹاپ تھیمز: Material Dark (Expressive)، Sakura (Blend)، Mix (Blend)، Aurora (Blend)، Walnut (Crate) اور Terminal (Tiles)، کور سے ملے جلے رنگوں اور لہراتے پروگریس بارز کے ساتھ۔" />
+  <img src="docs/look-sound.webp" alt="MixMusic کے قریبی مناظر: پری سیٹس، آٹو ہیڈ روم اور AutoEq ہیڈ فون پروفائلز والا 10-بینڈ ایکولائزر؛ Slowed + reverb، Nightcore اور 8D ساؤنڈ موڈز؛ ہمیشہ اوپر رہنے والا منی پلیئر؛ اور بول کے چھ انداز۔" />
 </p>
 
-<p align="center" dir="rtl"><sub>Android اب چل رہا ہے، ساتھ میں چاروں لے آؤٹس میں چھ بلٹ اِن تھیمز: Expressive، Blend، Crate اور Tiles۔</sub></p>
+<p align="center" dir="rtl"><sub>AutoEq والا 10-بینڈ ایکولائزر، ساؤنڈ موڈز، منی پلیئر، اور بول کے چھ انداز۔</sub></p>
+
+<p align="center">
+  <img src="docs/look-yours.webp" alt="MixMusic کے قریبی مناظر: 14 بلٹ اِن تھیمز؛ ٹائپ کرتے ہی سرچ کی تجاویز؛ اور ہر ایکشن اور اس کے شارٹ کٹ کے ساتھ کمانڈ پیلیٹ۔" />
+</p>
+
+<p align="center" dir="rtl"><sub>14 بلٹ اِن تھیمز، ٹائپ کرتے ہی سرچ، اور کمانڈ پیلیٹ۔</sub></p>
 
 <div dir="rtl">
 

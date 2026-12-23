@@ -118,14 +118,9 @@ func TestLibrarySearchHoldsPlaylistsByNameUntilRead(t *testing.T) {
 	if err := tt.Click(locales.SearchLibraryReadNow()); err != nil {
 		t.Fatal(err)
 	}
-	for range 50 {
-		time.Sleep(10 * time.Millisecond)
-		drain(s)
-		tt.Frame()
-		if tt.HasText(locales.SearchLibraryReadNow()) == false && s.library.readNow == false {
-			break
-		}
-	}
+	until(t, s, tt, "the lists to be read", func() bool {
+		return !tt.HasText(locales.SearchLibraryReadNow()) && !s.library.readNow
+	})
 	s.searchPivotOf().Set(slices.Index(searchPivots, "songs"))
 	show(s, tt, searchPath("tiger"))
 	if !tt.HasText("Eye of the Tiger") || !tt.HasText("Gym") {

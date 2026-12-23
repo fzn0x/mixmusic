@@ -32,11 +32,12 @@ func newControlledApp(t *testing.T) (*App, *player.Player) {
 	return a, p
 }
 
-// trackPlays is the state of the track of id playing.
+// trackPlays is the state of the track of id playing, once it loaded: one
+// that loads can't be paused.
 func trackPlays(id string) func(player.State) bool {
 	return func(s player.State) bool {
 		cur, ok := s.Current()
-		return ok && cur.Track.ID == id && s.Playing
+		return ok && cur.Track.ID == id && s.Playing && !s.Loading
 	}
 }
 

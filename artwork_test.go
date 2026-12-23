@@ -58,14 +58,25 @@ func newTestArt(src artSource) *testArt {
 	return t
 }
 
-// settle runs the update of a fetch.
+// settle runs the updates up to a fetch's: that of an image whose time to
+// try again came may be before it.
 func (t *testArt) settle(tb testing.TB) {
 	tb.Helper()
-	select {
-	case fn := <-t.updates:
-		fn()
-	case <-time.After(5 * time.Second):
-		tb.Fatal("no fetch ended")
+	loading := func() (n int) {
+		for _, e := range t.m {
+			if e.loading {
+				n++
+			}
+		}
+		return n
+	}
+	for n := loading(); loading() == n; {
+		select {
+		case fn := <-t.updates:
+			fn()
+		case <-time.After(5 * time.Second):
+			tb.Fatal("no fetch ended")
+		}
 	}
 }
 

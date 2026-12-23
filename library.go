@@ -341,29 +341,34 @@ func (s *shell) serviceLibrary(key string,
 	// ones first.
 	playlistList, albumList, artistList := playlists.shown(), albums.shown(), artists.shown()
 	query := s.order.playlistsQuery(key)
-	view := s.playlistsView(key, playlistList, strings.TrimSpace(*query))
+	viewOf := func() []media.Playlist { return s.playlistsView(key, playlistList, strings.TrimSpace(query.Get())) }
 	if len(playlistList) > 0 {
 		s.sortTools(key+"-playlists", locales.LibraryPlaylistsSearchPlaceholder(), locales.LibraryPlaylistsSearchLabel(), query,
-			settings.PlaylistsSorts, playlistSortLabels(sourceName(source)), &s.set.PlaylistsSort, &s.set.PlaylistsDescending, len(view), len(playlistList))
+			settings.PlaylistsSorts, playlistSortLabels(sourceName(source)), &s.set.PlaylistsSort, &s.set.PlaylistsDescending,
+			func() int { return len(viewOf()) }, len(playlistList))
 	}
-	var own []int
-	for i, p := range view {
-		if !collaboration(p) {
-			own = append(own, i)
+	// The search leaves its box as it is: only the shelves follow it.
+	s.island(func() {
+		view := viewOf()
+		var own []int
+		for i, p := range view {
+			if !collaboration(p) {
+				own = append(own, i)
+			}
 		}
-	}
-	if len(own) > 0 || links != nil {
-		s.shelfWith(key+"-playlists", locales.LibraryPlaylists(), links, func() {
-			s.nearShelfTiles(key+"-playlists", len(own), func(j int) {
-				i := own[j]
-				s.playlistTileWith(key+"-playlist-"+count(i), view[i], more)
+		if len(own) > 0 || links != nil {
+			s.shelfWith(key+"-playlists", locales.LibraryPlaylists(), links, func() {
+				s.nearShelfTiles(key+"-playlists", len(own), func(j int) {
+					i := own[j]
+					s.playlistTileWith(key+"-playlist-"+count(i), view[i], more)
+				})
 			})
-		})
-	}
-	s.collaborationsShelf(key, view, more)
-	if q := strings.TrimSpace(*query); q != "" && len(view) == 0 && len(playlistList) > 0 {
-		s.emptyLine(locales.LibraryNoPlaylistMatch(q))
-	}
+		}
+		s.collaborationsShelf(key, view, more)
+		if q := strings.TrimSpace(query.Get()); q != "" && len(view) == 0 && len(playlistList) > 0 {
+			s.emptyLine(locales.LibraryNoPlaylistMatch(q))
+		}
+	})
 	if playlists.growing() {
 		s.moreComing(key + "-playlists")
 	}

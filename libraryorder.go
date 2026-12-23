@@ -31,11 +31,11 @@ import (
 // libraryOrder is how the user searches the lists of their library, and
 // the item the keys moved last, which takes the focus at its new place.
 type libraryOrder struct {
-	mixes string
+	mixes *ui.Signal[string]
 	side  string
 	// playlists are the searches of the services' playlists, by their
 	// keys, and views the views made last of them.
-	playlists map[string]*string
+	playlists map[string]*ui.Signal[string]
 	views     map[string]*playlistsMemo
 	focus     string
 	// folders is how the folders of the sidebar's Your mixes open
@@ -59,17 +59,20 @@ type playlistsMemo struct {
 }
 
 // playlistsQuery is the search of the playlists of the service of key.
-func (o *libraryOrder) playlistsQuery(key string) *string {
+func (o *libraryOrder) playlistsQuery(key string) *ui.Signal[string] {
 	if o.playlists == nil {
-		o.playlists = map[string]*string{}
+		o.playlists = map[string]*ui.Signal[string]{}
 	}
 	q := o.playlists[key]
 	if q == nil {
-		q = new(string)
+		q = ui.NewSignal("")
 		o.playlists[key] = q
 	}
 	return q
 }
+
+// mixesQuery is the search of the mixes.
+func (o *libraryOrder) mixesQuery() *ui.Signal[string] { return signalOf(&o.mixes, "") }
 
 // orderDrag is an item of a list of the library dragged, by the list's
 // name and its key.
@@ -163,37 +166,25 @@ var pinMenuIcon = sync.OnceValue(func() ui.MenuIcon {
 func (s *shell) orderable(el ui.Element, list, key string, keys []string, tiles bool, can func(from, onto string) bool, move func(from, onto string)) {
 	i := slices.Index(keys, key)
 	el.Drag(orderDrag{list, key})
-	// TODO(mygo 1.0): Dragging() is gone: use .OnDragging(func(bool) { … })
-	if el.Dragging() {
-		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-		el.Style(ui.LiveOpacity(0.4))
-	}
-	// TODO(mygo 1.0): ui.DragOver is gone: use el.OnDragOver(func(v T, over bool) { … })
-	if d, over := ui.DragOver[orderDrag](el); over && d.list == list && d.key != key && can(d.key, key) {
-		// The accent's line shows where it goes: before, from after, and
-		// after, from before.
-		before := slices.Index(keys, d.key) > i
+	// The accent's line shows where it goes: before, from after, and
+	// after, from before.
+	dragOrder(s, el, func(d orderDrag) orderLine {
 		switch {
+		case d.list != list || d.key == key || !can(d.key, key):
+			return lineNone
 		case tiles:
-			// TODO(mygo 1.0): .InsetShadow is an attribute now: put s.Shadow(s.BoxShadow{X, Y, Blur, Spread, Color, Inset: true}) in the element's Style, given a signal or a function of the state; an element's shadows, outer and inset, are one s.Shadow(first, more…), in their order
-			el.InsetShadow(0, 0, 0, 3, s.lk.accent)
-		case before:
-			// TODO(mygo 1.0): .InsetShadow is an attribute now: put s.Shadow(s.BoxShadow{X, Y, Blur, Spread, Color, Inset: true}) in the element's Style, given a signal or a function of the state; an element's shadows, outer and inset, are one s.Shadow(first, more…), in their order
-			el.InsetShadow(0, 2, 0, 0, s.lk.accent)
-		default:
-			// TODO(mygo 1.0): .InsetShadow is an attribute now: put s.Shadow(s.BoxShadow{X, Y, Blur, Spread, Color, Inset: true}) in the element's Style, given a signal or a function of the state; an element's shadows, outer and inset, are one s.Shadow(first, more…), in their order
-			el.InsetShadow(0, -2, 0, 0, s.lk.accent)
+			return lineAround
+		case slices.Index(keys, d.key) > i:
+			return lineTop
 		}
-	}
-	// TODO(mygo 1.0): ui.Drop is gone: use el.OnDrop(func(v T, at ui.Point) { … })
-	if d, ok := ui.Drop[orderDrag](el); ok && d.list == list && d.key != key && can(d.key, key) {
-		move(d.key, key)
-	}
+		return lineBottom
+	}, func(d orderDrag) { move(d.key, key) })
 	step := func(by int) func() {
 		return func() {
 			if to := i + by; to >= 0 && to < len(keys) && can(key, keys[to]) {
 				move(key, keys[to])
 				s.order.focus = list + " " + key
+				s.touch()
 			}
 		}
 	}
@@ -205,9 +196,7 @@ func (s *shell) orderable(el ui.Element, list, key string, keys []string, tiles 
 	}
 	if s.order.focus == list+" "+key {
 		s.order.focus = ""
-		// TODO(mygo 1.0): .ScrollIntoView takes ui.ScrollIntoViewOptions{Align: …} in 1.0 (zero: as little as shows it) and returns nothing
-		// TODO(mygo 1.0): .Focus() gives the focus once and returns nothing in 1.0 (called every frame, it kept it): in a view, .AutoFocus(); from a handler, el.Focus()
-		el.Focus().ScrollIntoView()
+		el.AutoFocus()
 	}
 }
 
@@ -240,47 +229,39 @@ func wayLabel(sort string, descending bool) string {
 // under key, with placeholder and label; the choice of labels of sorts
 // sets *sort, and its way *descending, which save keeps; shown of total
 // match a search.
-func (s *shell) sortTools(key, placeholder, label string, query *string, sorts, labels []string, sort *string, descending *bool, shown, total int) {
+func (s *shell) sortTools(key, placeholder, label string, query *ui.Signal[string], sorts, labels []string, sort *string, descending *bool, shown func() int, total int) {
 	k := &s.lk
 	ui.Row().Key(key+"-tools").Style(style.Gap(12), style.Wrap(true), style.Align(style.Center)).Style(style.Margin(0, 0, 24)).Children(func() {
-		s.filterBox(key+"-search", placeholder, label, query, false, func() { *query = "" })
-		chosen := labels[max(slices.Index(sorts, *sort), 0)]
-		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.selectOf(&chosen, labels).Style(style.Width(200)).Label(locales.TrackToolsSortBy()).Changed() {
-			if i := slices.Index(labels, chosen); i >= 0 {
+		s.filterBox(key+"-search", placeholder, label, query, false, func() { query.Set("") })
+		chosen := ui.NewSignal(labels[max(slices.Index(sorts, *sort), 0)])
+		s.selectOf(chosen, labels).Key(key + "-sort").Style(style.Width(200)).Label(locales.TrackToolsSortBy()).OnChange(func() {
+			if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 				*sort, *descending = sorts[i], naturalDescending(sorts[i])
 				s.save()
+				s.touch()
 			}
-		}
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		})
 		if *sort != settings.MixesByOrder && *sort != settings.PlaylistsByService {
 			way := wayLabel(*sort, *descending)
 			glyph := "sort-up"
 			if *descending {
 				glyph = "sort-down"
 			}
-			// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-			b := s.buttonBase().Style(style.Height(36), style.Padding(0, 12, 0, 12), style.Gap(6), style.Radius(k.round(36)), style.Cursor(style.CursorPointer)).Label(way)
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			if b.Hovered() {
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				b.Background(k.hover)
-			}
-			// TODO(mygo 1.0): this handler changes *descending, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			b := s.buttonBase().Key(key+"-way").Style(style.Height(36), style.Padding(0, 12, 0, 12), style.Gap(6), style.Radius(k.round(36)), style.Cursor(style.CursorPointer),
+				s.hover(style.Background(k.hover))).Label(way)
 			b.OnClick(func() {
 				*descending = !*descending
 				s.save()
+				s.touch()
 			})
 			b.Children(func() {
 				ui.Icon(icon(glyph)).Style(style.FontSize(16), style.TextColor(k.text))
 				ui.Text(way).Style(style.FontSize(k.smallSize()), style.TextColor(k.text), style.SingleLine(true))
 			})
 		}
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if strings.TrimSpace(*query) != "" {
-			ui.Text(locales.TrackToolsShown(shown, total)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
-		}
+		ui.Show(func() bool { return strings.TrimSpace(query.Get()) != "" }, func() {
+			ui.Text(func() string { return locales.TrackToolsShown(shown(), total) }).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
+		})
 	})
 }
 
@@ -296,63 +277,74 @@ func mixSortLabels() []string {
 func (s *shell) mixTiles() {
 	col := s.svc.Collection
 	all := col.Playlists()
-	query := strings.TrimSpace(s.order.mixes)
-	var chosen []string
+	query := s.order.mixesQuery()
 	if s.set.TagFilters {
 		s.tagChips("mixes")
-		chosen = s.chosenTags(col.Tags())
 	}
-	var shown []media.Playlist
-	for _, p := range all {
-		if library.Matches(p.Title, query) && tagsMatch(col.TagsOf(p.ID), chosen, s.set.TagsMatchAll) {
-			shown = append(shown, p)
+	// matching are the mixes whose names hold the words of q, and carry
+	// the tags chosen.
+	matching := func(q string) (shown []media.Playlist, chosen []string) {
+		if s.set.TagFilters {
+			chosen = s.chosenTags(col.Tags())
 		}
+		for _, p := range all {
+			if library.Matches(p.Title, q) && tagsMatch(col.TagsOf(p.ID), chosen, s.set.TagsMatchAll) {
+				shown = append(shown, p)
+			}
+		}
+		return shown, chosen
 	}
 	if len(all) > 0 {
-		s.sortTools("mixes", locales.LibraryMixesSearchPlaceholder(), locales.LibraryMixesSearchLabel(), &s.order.mixes,
-			settings.MixesSorts, mixSortLabels(), &s.set.MixesSort, &s.set.MixesDescending, len(shown), len(all))
+		s.sortTools("mixes", locales.LibraryMixesSearchPlaceholder(), locales.LibraryMixesSearchLabel(), query,
+			settings.MixesSorts, mixSortLabels(), &s.set.MixesSort, &s.set.MixesDescending,
+			func() int { shown, _ := matching(strings.TrimSpace(query.Get())); return len(shown) }, len(all))
 	}
-	// The pinned mixes move among themselves, in any sort, and the others
-	// among themselves, in their own order.
-	var pins, mixes []string
-	for _, p := range shown {
-		if s.pinned(p.ID) {
-			pins = append(pins, p.ID)
-		} else {
-			mixes = append(mixes, p.ID)
-		}
-	}
-	own := s.set.MixesSort == settings.MixesByOrder
-	s.tileWrap(func() {
-		if query == "" && len(chosen) == 0 && s.newMixTile() {
-			s.newMix()
-		}
+	// The search leaves the box as it is: only the tiles follow it.
+	s.island(func() {
+		q := strings.TrimSpace(query.Get())
+		shown, chosen := matching(q)
+		// The pinned mixes move among themselves, in any sort, and the others
+		// among themselves, in their own order.
+		var pins, mixes []string
 		for _, p := range shown {
-			list, keys := "mixes", mixes
 			if s.pinned(p.ID) {
-				list, keys = "mix-pins", pins
-			} else if !own {
-				s.playlistTileOf("mix-"+p.ID, p, nil, nil)
-				continue
+				pins = append(pins, p.ID)
+			} else {
+				mixes = append(mixes, p.ID)
 			}
-			s.playlistTileOf("mix-"+p.ID, p, nil, func(tile ui.Element) {
-				s.orderable(tile, list, p.ID, keys, true, func(string, string) bool { return true }, func(from, onto string) {
-					s.moveMix(list == "mix-pins", from, onto, keys)
-				})
-			})
 		}
-		// Radio ends them, where a computer's rail has no room for it
-		// (radio.go).
-		if query == "" && len(chosen) == 0 {
-			s.radioTile()
+		own := s.set.MixesSort == settings.MixesByOrder
+		s.tileWrap(func() {
+			if q == "" && len(chosen) == 0 {
+				s.newMixTile(s.newMix)
+			}
+			for _, p := range shown {
+				list, keys := "mixes", mixes
+				if s.pinned(p.ID) {
+					list, keys = "mix-pins", pins
+				} else if !own {
+					s.playlistTileOf("mix-"+p.ID, p, nil, nil)
+					continue
+				}
+				s.playlistTileOf("mix-"+p.ID, p, nil, func(tile ui.Element) {
+					s.orderable(tile, list, p.ID, keys, true, func(string, string) bool { return true }, func(from, onto string) {
+						s.moveMix(list == "mix-pins", from, onto, keys)
+					})
+				})
+			}
+			// Radio ends them, where a computer's rail has no room for it
+			// (radio.go).
+			if q == "" && len(chosen) == 0 {
+				s.radioTile()
+			}
+		})
+		switch {
+		case q != "" && len(shown) == 0:
+			s.emptyLine(locales.LibraryNoMixMatch(q))
+		case len(chosen) > 0 && len(shown) == 0 && len(all) > 0:
+			s.emptyLine(locales.LibraryTagsNoMixMatch())
 		}
 	})
-	switch {
-	case query != "" && len(shown) == 0:
-		s.emptyLine(locales.LibraryNoMixMatch(query))
-	case len(chosen) > 0 && len(shown) == 0 && len(all) > 0:
-		s.emptyLine(locales.LibraryTagsNoMixMatch())
-	}
 }
 
 // moveMix moves the mix from onto the mix onto, among the mixes of among
@@ -493,7 +485,7 @@ func (s *shell) hiddenSection(key string, source media.Source) {
 		return
 	}
 	k := &s.lk
-	ui.Column().Key(key+"-hidden").Style(style.Margin(k.sections(), 0, 0)).Children(func() {
+	ui.Column().Key(key + "-hidden").Style(style.Margin(k.sections(), 0, 0)).Children(func() {
 		s.sectionTitle(locales.LibraryHiddenTitle())
 		ui.Text(locales.LibraryHiddenHint(sourceName(source))).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.MaxWidth(640)).Style(style.Margin(0, 0, 16))
 		ui.Column().Style(style.Gap(4)).Children(func() {

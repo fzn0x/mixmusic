@@ -25,9 +25,10 @@ type stageLine struct {
 	// words are the line's words with their times, while it is the one sung
 	// now.
 	words []lyrics.Word
-	// synced tells whether the lyrics follow the song, and reading whether
-	// the user scrolled them lately, to read back.
-	synced, reading bool
+	// synced tells whether the lyrics follow the song, and reading follows
+	// whether the user scrolled them lately, to read back.
+	synced  bool
+	reading func() bool
 	// glide is set for the line sung when the song just went on to it from a
 	// line near: the lyrics' list glides to it (lyricsWith).
 	glide bool
@@ -60,11 +61,17 @@ type ballNext struct {
 // lit word by word with a glow, where the style has one, and the others
 // dimmer and blurrier the farther they lie from it. A line the user clicks
 // plays the song from there. Lines made again as the song goes on to
-// another line fade and blur from where the line before put them.
+// another line fade and blur from where the line before put them, and all
+// fade to where they read, and back, as the user starts and stops reading
+// back.
 func (s *shell) stageLine(a stageLine) {
 	c := ui.Current()
 	active := a.synced && a.index == a.active
-	opacity, blur := a.fadeAt(a.active)
+	reading := false
+	if a.reading != nil {
+		reading = ui.Untrack(a.reading)
+	}
+	opacity, blur := a.fadeAt(a.active, false)
 	// The lines made again for the song going on to another line, until the
 	// window's next turn, come from the look the line before gave them: of
 	// the same lyrics, once they showed.
@@ -78,12 +85,16 @@ func (s *shell) stageLine(a stageLine) {
 	}
 	var from *lineFade
 	if mv.fresh && mv.was != a.active {
-		o, b := a.fadeAt(mv.was)
+		o, b := a.fadeAt(mv.was, reading)
 		from = &lineFade{o, b}
+	}
+	var readingNow func() bool
+	if a.synced {
+		readingNow = a.reading
 	}
 	col := s.stageLineView(stageLineView{
 		style: a.style, scale: s.stage.lineScale(), text: a.text, roman: a.roman, meaning: a.meaning,
-		words: a.words, active: active, opacity: opacity, blur: blur, from: from, ball: a.ball,
+		words: a.words, active: active, opacity: opacity, blur: blur, reading: readingNow, from: from, ball: a.ball,
 		rig: &s.stage.ball, line: a.index, motion: s.set.LyricsBallMotion, next: a.next, shift: a.shift,
 		side: a.side, spacing: s.lyricsSpacing(), vocal: a.vocal, rest: a.rest,
 	})
@@ -98,8 +109,8 @@ func (s *shell) stageLine(a stageLine) {
 // fadeAt is how opaque the line is, and how much it blurs, while the line
 // sung is active: before the first line is sung, all lie ahead, and the
 // first is the nearest. While the user reads back, nothing blurs, and all
-// can be read.
-func (a stageLine) fadeAt(active int) (opacity, blur float32) {
+// can be read (readFade).
+func (a stageLine) fadeAt(active int, reading bool) (opacity, blur float32) {
 	if !a.synced {
 		return 0.92, 0
 	}
@@ -108,11 +119,15 @@ func (a stageLine) fadeAt(active int) (opacity, blur float32) {
 		dist = -dist
 	}
 	opacity, blur = a.style.opacity(dist), a.style.blurAt(dist)
-	if a.reading {
-		opacity, blur = max(opacity, 0.7), 0
+	if reading {
+		opacity, blur = readFade(opacity, blur)
 	}
 	return opacity, blur
 }
+
+// readFade is how a line of the stage that shows at opacity and blur
+// shows while the user reads back: whole, and readable.
+func readFade(opacity, blur float32) (float32, float32) { return max(opacity, 0.7), 0 }
 
 // lineFade is how opaque a line of the stage is, and how much it blurs.
 type lineFade struct{ opacity, blur float32 }
@@ -133,9 +148,11 @@ type stageLineView struct {
 	words  []lyrics.Word
 	active bool
 	// opacity and blur are where the line's distance from the line sung puts
-	// it; from, when set, is where the line it takes the place of was, which
-	// it moves from, rather than jumps.
+	// it, and, while reading follows that the user reads back, it reads
+	// (readFade), fading there and back; from, when set, is where the line
+	// it takes the place of was, which it moves from, rather than jumps.
 	opacity, blur float32
+	reading       func() bool
 	from          *lineFade
 	// state is the state of a player to follow in place of the real one.
 	state *player.State
@@ -195,9 +212,23 @@ func (s *shell) stageLineView(v stageLineView) ui.Element {
 		}
 	}
 	blur := v.blur * v.scale
-	look := []mygostyle.Attr{mygostyle.Opacity(v.opacity)}
-	if blur > 0.05 {
-		look = append(look, mygostyle.Blur(blur))
+	var look []mygostyle.Attr
+	if v.reading == nil {
+		look = append(look, mygostyle.Opacity(v.opacity))
+		if blur > 0.05 {
+			look = append(look, mygostyle.Blur(blur))
+		}
+	} else {
+		// The line fades as the user starts or stops reading back.
+		fade := func() (float32, float32) {
+			if v.reading() {
+				return readFade(v.opacity, blur)
+			}
+			return v.opacity, blur
+		}
+		look = append(look, ui.Animate(stageMove),
+			mygostyle.Opacity(func() float32 { o, _ := fade(); return o }),
+			mygostyle.Blur(func() float32 { _, b := fade(); return b }))
 	}
 	if f := v.from; f != nil && (f.opacity != v.opacity || f.blur != v.blur) {
 		look = append(look, ui.Animate(stageMove), mygostyle.Enter(mygostyle.Opacity(f.opacity), mygostyle.Blur(f.blur*v.scale)))

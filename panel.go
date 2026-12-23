@@ -486,7 +486,27 @@ type lyricsScroll struct {
 	list     *ui.ListElement[lyricLine, int]
 	scrolled int
 	userAt   time.Time
+	// reading is set as the user scrolls the lyrics to read them, until
+	// lyricsPause passed since, which stopRead waits for: the full-screen
+	// lyrics' lines follow it (read).
+	reading  *ui.Signal[bool]
+	stopRead func()
 	find     lyricsFind
+}
+
+// read tells that the user scrolled view now, to read in it: it stops
+// following the song, and the full-screen lyrics' lines all read, until
+// lyricsPause passes without another scroll (readingLyrics).
+func (view *lyricsScroll) read() {
+	view.userAt = lyricsNow()
+	view.reading.Set(true)
+	if view.stopRead != nil {
+		view.stopRead()
+	}
+	view.stopRead = ui.Current().After(lyricsPause(), func() {
+		view.stopRead = nil
+		view.reading.Set(false)
+	})
 }
 
 // lyricsNow is the clock of the user's scrolling of lyrics; tests set the
@@ -649,6 +669,9 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 	// its box, and the lines it found (lyricsfind.go).
 	f := &view.find
 	f.ready()
+	if view.reading == nil {
+		view.reading = ui.NewSignal(false)
+	}
 	finding := func() bool { return false }
 	if !quiet {
 		finding = s.lyricsFindOn(view, lyricsFindIn{where: where, t: t, ly: ly, x: x, synced: synced, shift: shift})
@@ -707,6 +730,7 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 			s.lyricLineBody(lyricLineOf{
 				was: was, o: o, t: t, ly: ly, x: x, f: f, i: i, st: st, synced: synced, finding: st.finding, picking: picking, ball: ball,
 				shift: shift, size: size, sub: sub, padY: padY, litInk: litInk, still: still, reading: readingLyrics(view), where: where,
+				readingNow: view.reading.Get,
 			})
 		})
 	}).Style(mygostyle.Grow(1), mygostyle.MinHeight(0))
@@ -727,12 +751,12 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 	// Lyrics the user scrolls, to read back say, stop following the song
 	// for a while, and never pull the page they're on.
 	list.OnScroll(func(ui.ScrollEvent) bool {
-		view.userAt = lyricsNow()
+		view.read()
 		return false
 	})
 	list.OnPointer(func(ev ui.PointerEvent) {
 		if ev.Kind == ui.PointerMove {
-			view.userAt = lyricsNow()
+			view.read()
 		}
 	})
 	// The lyrics follow the song to the line sung: they glide to it when the
@@ -795,6 +819,9 @@ type lyricLineOf struct {
 	still   bool
 	reading bool
 	where   string
+	// readingNow follows whether the user reads in the lyrics they
+	// scrolled, which the full-screen lyrics' lines fade with.
+	readingNow func() bool
 }
 
 // lyricLineBody makes line l.i of the lyrics, as the line sung and the
@@ -875,7 +902,7 @@ func (s *shell) lyricLineBody(l lyricLineOf) {
 			}
 		}
 		stl := stageLine{style: *o.stage, index: i, active: active, line: line, text: text, roman: roman, meaning: meaning,
-			words: words, synced: synced, reading: l.reading, glide: glides(-1, active, l.reading), ball: l.ball, next: next, shift: shift,
+			words: words, synced: synced, reading: l.readingNow, glide: glides(-1, active, l.reading), ball: l.ball, next: next, shift: shift,
 			side: side, vocal: vocal}
 		if dots {
 			stl.rest = &brk

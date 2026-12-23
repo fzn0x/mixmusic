@@ -544,6 +544,36 @@ func TestStageGlidesToTheNextLine(t *testing.T) {
 	}
 }
 
+// TestStageFadesAsTheUserReads fades the lines of the stage away from the
+// line sung, rather than jumping, to where they all read as the user
+// scrolls the lyrics to read back, and back once they stop.
+func TestStageFadesAsTheUserReads(t *testing.T) {
+	s, tt := stageOn(t, stageSong, 15200*time.Millisecond, false)
+	// Paused, the line sung stays while the test waits.
+	s.p.Pause()
+	s.settle(t, func(st player.State) bool { return !st.Playing })
+	tt.Advance(time.Second)
+	const far = "Lantern after lantern"
+	at := brightest(t, tt, far)
+	tt.Scroll(pt(640, 410), 0, 2)
+	tt.Frame()
+	tt.Advance(stageFade / 4)
+	fading := brightest(t, tt, far)
+	tt.Advance(stageFade)
+	read := brightest(t, tt, far)
+	if !(at < fading && fading < read) {
+		t.Errorf("a line two from the one sung goes from %d to %d to %d as the user reads, want it to fade up", at, fading, read)
+	}
+	// A quarter of the fade after the user stops reading, lyricsPause
+	// after their scroll.
+	tt.Advance(lyricsPause() - stageFade)
+	back := brightest(t, tt, far)
+	tt.Advance(stageFade)
+	if after := brightest(t, tt, far); !(after < back && back < read) || after > at+at/20 {
+		t.Errorf("once the user stops reading, the line goes from %d to %d to %d, want it to fade back to %d", read, back, after, at)
+	}
+}
+
 // TestStageCentersWhenTheLookChanges centers the line sung again, at once,
 // when a style or a size changes the height of the lines.
 func TestStageCentersWhenTheLookChanges(t *testing.T) {

@@ -10,6 +10,8 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/plugins"
+	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // withCommunityPlugins installs the community's plugins in the shell's app
@@ -162,8 +164,10 @@ func TestRenderPlugins(t *testing.T) {
 	renderTo(t, s, tall, dir, "plugin-spectrum")
 }
 
-func TestPluginPasswordInput(t *testing.T) {
-	s := newTestShell(t)
+// withSecretInput installs and starts a plugin whose page, Auth, holds a
+// password's input.
+func withSecretInput(t *testing.T, s *shell) {
+	t.Helper()
 	id := "secret-input"
 	dst := filepath.Join(s.svc.System.Info().DataDir, "addons", "plugins", id)
 	if err := os.MkdirAll(dst, 0o755); err != nil {
@@ -230,7 +234,32 @@ func TestPluginPasswordInput(t *testing.T) {
 	t.Cleanup(s.plugins.Close)
 	s.restyle()
 	s.syncPlugins()
+}
 
+// TestPluginPageTakesItsName opens a plugin's page before the plugin
+// starts: the window names it once it does, and calls it lost again as the
+// plugin stops.
+func TestPluginPageTakesItsName(t *testing.T) {
+	s := newTestShell(t)
+	tt := tester(t, s)
+	show(s, tt, "/plugin/secret-input/auth")
+	lost := locales.ShellLost()
+	if !tt.HasText(lost) {
+		t.Fatalf("a page of no plugin isn't lost: %q", tt.Texts())
+	}
+	withSecretInput(t, s)
+	until(t, s, tt, "the page's name", func() bool { return tt.HasText("Auth") && !tt.HasText(lost) })
+	if _, err := s.svc.Preferences.Update(func(st *settings.Settings) { st.EnabledPlugins = nil }); err != nil {
+		t.Fatal(err)
+	}
+	s.refresh()
+	s.syncPlugins()
+	until(t, s, tt, "the page lost", func() bool { return tt.HasText(lost) && !tt.HasText("Auth") })
+}
+
+func TestPluginPasswordInput(t *testing.T) {
+	s := newTestShell(t)
+	withSecretInput(t, s)
 	tt := tester(t, s)
 	show(s, tt, "/plugin/secret-input/auth")
 	until(t, s, tt, "the auth page", func() bool { return tt.HasText("Auth") && len(s.pluginDrafts) == 1 })

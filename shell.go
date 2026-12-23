@@ -269,7 +269,8 @@ func (s *shell) island(fn func()) {
 }
 
 // setHeadTitle names the page being built by its head, as an album's by its
-// title: the first head's, as it shows.
+// title: the first head's, as it shows. A page that was lost, as a
+// plugin's before the plugin starts, takes the name it shows then.
 func (s *shell) setHeadTitle(title string) {
 	pg := s.cur
 	if pg == nil || title == "" {
@@ -277,7 +278,7 @@ func (s *shell) setHeadTitle(title string) {
 	}
 	// The view may not write signals as it is made.
 	ui.Current().Post(func() {
-		if pg.title.Peek() == "" {
+		if lost := locales.ShellLost(); title == lost || pg.title.Peek() == "" || pg.title.Peek() == lost {
 			pg.title.Set(title)
 		}
 	})

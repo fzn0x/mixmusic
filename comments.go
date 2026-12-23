@@ -527,7 +527,7 @@ func (s *shell) commentsFoot() {
 // come, why they failed, with Try again, or Show more replies.
 func (s *shell) repliesFoot(th *commentThread) {
 	k := &s.lk
-	row := ui.Row().Key("replies-foot-"+th.c.ID).Style(style.PaddingStart(24+40+40), style.PaddingEnd(16), style.Padding(4, 0, 4, 0))
+	row := ui.Row().Key("replies-foot-"+th.c.ID).Style(style.PaddingStart(24+40+40), style.PaddingEnd(16), style.PaddingY(4))
 	row.Children(func() {
 		ui.DynamicOn(func() int {
 			s.commentsVer().Get()

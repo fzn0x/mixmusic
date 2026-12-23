@@ -24,6 +24,24 @@ type cacheView struct {
 	moving              bool
 	moveDone, moveTotal int64
 	customSize          bool
+	// progress is how far the move is, 0 to 1, or -1 before it knows how
+	// long it is: the bar follows it, without the page made again.
+	progress *ui.Signal[float64]
+}
+
+// startCacheMove starts a move of the cache, which shows as it goes.
+func (s *shell) startCacheMove() {
+	s.cache.moving, s.cache.moveDone, s.cache.moveTotal = true, 0, 0
+	s.cache.progress = ui.NewSignal(-1.0)
+	s.touch()
+}
+
+// moved tells how far the move of the cache is.
+func (v *cacheView) moved(done, total int64) {
+	v.moveDone, v.moveTotal = done, total
+	if v.progress != nil && total > 0 {
+		v.progress.Set(float64(done) / float64(total))
+	}
 }
 
 // cacheSizePresets are the preset audio cache limits, in MB: 0 turns it off
@@ -48,10 +66,11 @@ func (s *shell) cacheSizeRows() {
 	customLabel := locales.CacheSettingsSizeCustom()
 	labels[len(cacheSizePresets)] = customLabel
 
-	chosen := cacheSizeLabel(s.set.CacheSizeMB)
+	current := cacheSizeLabel(s.set.CacheSizeMB)
 	if customMode {
-		chosen = customLabel
+		current = customLabel
 	}
+	chosen := ui.NewSignal(current)
 	what := locales.CacheSettingsOff()
 	switch {
 	case s.set.CacheSizeMB < 0:
@@ -61,19 +80,20 @@ func (s *shell) cacheSizeRows() {
 	}
 
 	s.row(locales.CacheSettingsSize(), what, func() {
-		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.selectOf(&chosen, labels).Style(style.Width(160)).Label(locales.CacheSettingsSizeLabel()).Changed() {
-			if chosen == customLabel {
+		s.selectOf(chosen, labels).Style(style.Width(160)).Key("cache-size").Label(locales.CacheSettingsSizeLabel()).OnChange(func() {
+			if chosen.Peek() == customLabel {
 				s.cache.customSize = true
 				delete(s.drafts, "cache-custom-size")
-			} else if i := slices.Index(labels[:len(cacheSizePresets)], chosen); i >= 0 {
+				// The custom size's row shows.
+				s.touch()
+			} else if i := slices.Index(labels[:len(cacheSizePresets)], chosen.Peek()); i >= 0 {
 				s.cache.customSize = false
 				s.set.CacheSizeMB = cacheSizePresets[i]
 				delete(s.drafts, "cache-custom-size")
 				s.save()
+				s.touch()
 			}
-		}
+		})
 	}, "storage disk custom unlimited")
 
 	if !customMode {
@@ -84,7 +104,7 @@ func (s *shell) cacheSizeRows() {
 		in, _ := s.settingInput("cache-custom-size", saved, func(raw string) {
 			mb, ok := parseCacheSizeMB(raw)
 			if !ok {
-				s.notes = append(s.notes, noticeOf(errors.New(locales.CacheSettingsCustomRange())))
+				s.tell(noticeOf(errors.New(locales.CacheSettingsCustomRange())))
 				delete(s.drafts, "cache-custom-size")
 				return
 			}
@@ -93,7 +113,7 @@ func (s *shell) cacheSizeRows() {
 			delete(s.drafts, "cache-custom-size")
 			s.save()
 		})
-		in.Placeholder(locales.CacheSettingsCustomPlaceholder()).Width(180).Label(locales.CacheSettingsCustomTitle())
+		in.Placeholder(locales.CacheSettingsCustomPlaceholder()).Style(style.Width(180)).Label(locales.CacheSettingsCustomTitle())
 	}, "storage disk custom size mb gb tb")
 }
 
@@ -161,11 +181,9 @@ func (s *shell) cacheLocationRows() {
 		return
 	}
 	s.rowWith(locales.CacheSettingsFolder(), func() {
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if opensFolders() {
 			ui.Text(folder)
 		}
-		// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		switch {
 		case problem == "":
 		case opensFolders():
@@ -175,13 +193,10 @@ func (s *shell) cacheLocationRows() {
 			ui.Text(problem)
 		}
 	}, func() {
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if s.cache.moving {
-			v := -1.0
-			if s.cache.moveTotal > 0 {
-				v = float64(s.cache.moveDone) / float64(s.cache.moveTotal)
-			}
-			ui.ProgressBar(v).Style(style.Width(160)).Label(locales.CacheSettingsMoving())
+			// The bar follows the move's progress without making the page
+			// again as it comes.
+			ui.ProgressBar(s.cache.progress).Style(style.Width(160)).Label(locales.CacheSettingsMoving())
 			ui.Text(k.sentence(locales.CacheSettingsMovingNow())).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			return
 		}
@@ -196,8 +211,8 @@ func (s *shell) cacheLocationRows() {
 			s.button("cache-folder-change", locales.CacheSettingsChange(), false).Label(locales.CacheSettingsChangeLabel()).Disabled(s.movingDownloads).OnClick(func() {
 				s.chooseCacheFolder()
 			})
-			if !samePath(folder, def) && !s.movingDownloads && s.link("cache-folder-default", locales.CacheSettingsUseDefault()) {
-				s.askMoveCache(def)
+			if !samePath(folder, def) && !s.movingDownloads {
+				s.link("cache-folder-default", locales.CacheSettingsUseDefault(), func() { s.askMoveCache(def) })
 			}
 		}
 	}, folder, problem)
@@ -206,20 +221,18 @@ func (s *shell) cacheLocationRows() {
 
 // cacheMerge renders the Merge with downloads toggle.
 func (s *shell) cacheMerge() {
-	merged := s.set.CacheWithDownloads
+	merged := ui.NewSignal(s.set.CacheWithDownloads)
 	s.row(locales.CacheMergeDownloads(), locales.CacheMergeDownloadsDesc(), func() {
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.switchOf(&merged).Label(locales.CacheMergeDownloads()).Disabled(s.cache.moving || s.movingDownloads).Changed() {
-			s.askSetCacheMerged(merged)
-		}
+		s.switchOf(merged, locales.CacheMergeDownloads()).Key("cache-merge-downloads").Disabled(s.cache.moving || s.movingDownloads).OnChange(func() {
+			s.askSetCacheMerged(merged.Peek())
+		})
 	}, "downloads merge folder")
 }
 
 func (s *shell) openCacheFolder() {
 	go func() {
 		if err := s.svc.System.OpenCacheFolder(); err != nil {
-			s.update(func() { s.notes = append(s.notes, noticeOf(err)) })
+			s.update(func() { s.tell(noticeOf(err)) })
 		}
 	}()
 }
@@ -230,7 +243,7 @@ func (s *shell) chooseCacheFolder() {
 		s.update(func() {
 			switch {
 			case err != nil:
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			case dir != "":
 				s.askMoveCache(dir)
 			}
@@ -249,15 +262,16 @@ func (s *shell) askMoveCache(dir string) {
 }
 
 func (s *shell) moveCache(dir string) {
-	s.cache.moving, s.cache.moveDone, s.cache.moveTotal = true, 0, 0
+	s.startCacheMove()
 	go func() {
 		res, err := s.svc.System.MoveCache(context.Background(), dir, func(done, total int64) {
-			s.update(func() { s.cache.moveDone, s.cache.moveTotal = done, total })
+			s.update(func() { s.cache.moved(done, total) })
 		})
 		s.update(func() {
 			s.cache.moving = false
+			s.touch()
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(errors.New(locales.CacheMoveFailed(cacheMoveError(err)))))
+				s.tell(noticeOf(errors.New(locales.CacheMoveFailed(cacheMoveError(err)))))
 				return
 			}
 			s.set.CacheFolder = res.Folder
@@ -267,7 +281,7 @@ func (s *shell) moveCache(dir string) {
 			if res.Merged {
 				msg = locales.CacheMergedTo(s.svc.System.CacheFolder())
 			}
-			s.notes = append(s.notes, notice(msg))
+			s.tell(notice(msg))
 		})
 	}()
 }
@@ -290,24 +304,25 @@ func (s *shell) askSetCacheMerged(merged bool) {
 }
 
 func (s *shell) setCacheMerged(merged bool) {
-	s.cache.moving, s.cache.moveDone, s.cache.moveTotal = true, 0, 0
+	s.startCacheMove()
 	go func() {
 		res, err := s.svc.System.SetCacheMerged(context.Background(), merged, func(done, total int64) {
-			s.update(func() { s.cache.moveDone, s.cache.moveTotal = done, total })
+			s.update(func() { s.cache.moved(done, total) })
 		})
 		s.update(func() {
 			s.cache.moving = false
+			s.touch()
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(errors.New(locales.CacheMoveFailed(cacheMoveError(err)))))
+				s.tell(noticeOf(errors.New(locales.CacheMoveFailed(cacheMoveError(err)))))
 				return
 			}
 			s.set.CacheFolder = res.Folder
 			s.set.CacheWithDownloads = res.Merged
 			s.save()
 			if res.Merged {
-				s.notes = append(s.notes, notice(locales.CacheMergedTo(s.svc.System.CacheFolder())))
+				s.tell(notice(locales.CacheMergedTo(s.svc.System.CacheFolder())))
 			} else {
-				s.notes = append(s.notes, notice(locales.CacheUnmergedTo(s.svc.System.CacheFolder())))
+				s.tell(notice(locales.CacheUnmergedTo(s.svc.System.CacheFolder())))
 			}
 		})
 	}()

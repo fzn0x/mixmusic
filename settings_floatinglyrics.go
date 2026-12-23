@@ -30,38 +30,32 @@ func (s *shell) floatingLyricsRows() {
 	if onPhone {
 		return
 	}
-	toggle := func(key, title, about string, v *bool) {
+	toggle := func(key, title, about string, field func(*settings.Settings) *bool) {
 		s.row(title, about, func() {
-			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if s.switchOf(v).Label(title).Changed() {
-				s.save()
-			}
+			s.toggle(field, title).Key(key)
 		}, floatingWords)
 	}
-	toggle("floating-lyrics", locales.FloatingLyricsTitle(), floatingLyricsAbout(trayOS, os.Getenv), &s.set.FloatingLyrics)
+	toggle("floating-lyrics", locales.FloatingLyricsTitle(), floatingLyricsAbout(trayOS, os.Getenv), func(st *settings.Settings) *bool { return &st.FloatingLyrics })
 	if !s.set.FloatingLyrics {
 		return
 	}
-	toggle("floating-lyrics-lock", locales.FloatingLyricsLockTitle(), locales.FloatingLyricsLockAbout(), &s.set.FloatingLyricsLocked)
-	toggle("floating-lyrics-next", locales.FloatingLyricsNextTitle(), locales.FloatingLyricsNextAbout(), &s.set.FloatingLyricsNext)
-	slider := func(key, title, value string, v *int, lo, hi, step int) {
+	toggle("floating-lyrics-lock", locales.FloatingLyricsLockTitle(), locales.FloatingLyricsLockAbout(), func(st *settings.Settings) *bool { return &st.FloatingLyricsLocked })
+	toggle("floating-lyrics-next", locales.FloatingLyricsNextTitle(), locales.FloatingLyricsNextAbout(), func(st *settings.Settings) *bool { return &st.FloatingLyricsNext })
+	slider := func(key, title, value string, field func(*settings.Settings) *int, lo, hi, step int) {
 		s.row(title, value, func() {
-			f := float64(*v)
-			// TODO(mygo 1.0): ui.StepSlider takes a signal in 1.0, not a pointer: keep f in a *ui.Signal and pass it
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if ui.StepSlider(&f, float64(lo), float64(hi), float64(step)).Key(key).Style(style.Width(200)).Label(title).Changed() {
-				*v = int(math.Round(f))
-				s.save()
-			}
+			f := ui.NewSignal(float64(*field(&s.set)))
+			ui.StepSlider(f, float64(lo), float64(hi), float64(step)).Key(key).Style(style.Width(200)).Label(title).OnChange(func() {
+				*field(&s.set) = int(math.Round(f.Peek()))
+				s.saveSoon(key)
+			})
 		}, floatingWords)
 	}
 	slider("floating-lyrics-size", locales.AppearanceTextSize(), locales.FloatingLyricsSizeValue(s.set.FloatingLyricsSize),
-		&s.set.FloatingLyricsSize, settings.MinFloatingLyricsSize, settings.MaxFloatingLyricsSize, settings.FloatingLyricsSizeStep)
+		func(st *settings.Settings) *int { return &st.FloatingLyricsSize }, settings.MinFloatingLyricsSize, settings.MaxFloatingLyricsSize, settings.FloatingLyricsSizeStep)
 	slider("floating-lyrics-opacity", locales.FloatingLyricsOpacity(), locales.LyricStyleSettingsSizePercent(s.set.FloatingLyricsOpacity),
-		&s.set.FloatingLyricsOpacity, settings.MinFloatingLyricsOpacity, 100, settings.FloatingLyricsOpacityStep)
+		func(st *settings.Settings) *int { return &st.FloatingLyricsOpacity }, settings.MinFloatingLyricsOpacity, 100, settings.FloatingLyricsOpacityStep)
 	slider("floating-lyrics-backdrop", locales.FloatingLyricsBackdrop(), locales.LyricStyleSettingsSizePercent(s.set.FloatingLyricsBackdrop),
-		&s.set.FloatingLyricsBackdrop, 0, 100, settings.FloatingLyricsOpacityStep)
+		func(st *settings.Settings) *int { return &st.FloatingLyricsBackdrop }, 0, 100, settings.FloatingLyricsOpacityStep)
 	s.row(locales.LibraryTagsColour(), locales.FloatingLyricsColourAbout(), func() { s.floatingColorControl() }, floatingWords)
 }
 
@@ -111,11 +105,9 @@ func (s *shell) floatingColorControl() {
 	default:
 		at = 2
 	}
-	chosen := labels[at]
-	// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-	// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-	if s.selectOf(&chosen, labels).Style(style.Width(200)).Label(locales.LibraryTagsColour()).Changed() {
-		switch slices.Index(labels, chosen) {
+	chosen := ui.NewSignal(labels[at])
+	s.selectOf(chosen, labels).Style(style.Width(200)).Key("floating-lyrics-color").Label(locales.LibraryTagsColour()).OnChange(func() {
+		switch slices.Index(labels, chosen.Peek()) {
 		case 0:
 			s.set.FloatingLyricsColor = ""
 		case 1:
@@ -125,7 +117,7 @@ func (s *shell) floatingColorControl() {
 		}
 		delete(s.wells, "floating-lyrics-color-well")
 		s.save()
-	}
+	})
 	if at != 2 {
 		return
 	}

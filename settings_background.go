@@ -1,6 +1,8 @@
 package main
 
 import (
+	"fmt"
+
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
@@ -26,11 +28,7 @@ func (s *shell) backgroundSettings() {
 		}
 		b := &s.set.Background
 		s.row(locales.BackgroundShow(), locales.BackgroundShowDescription(), func() {
-			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if s.switchOf(&b.On).Label(locales.BackgroundShow()).Changed() {
-				s.save()
-			}
+			s.toggle(func(st *settings.Settings) *bool { return &st.Background.On }, locales.BackgroundShow()).Key("background-on")
 		}, backgroundWords...)
 		if !b.On {
 			return
@@ -46,13 +44,8 @@ func (s *shell) backgroundSettings() {
 		s.levelRow("background-dim", locales.BackgroundDim(), note, &b.Dim, 0, settings.BackgroundDimMax, "%d%%")
 		s.levelRow("background-panels", locales.BackgroundPanels(), locales.BackgroundPanelsDescription(), &b.Panels, settings.BackgroundPanelsMin, settings.BackgroundPanelsMax, "%d%%")
 		s.row(locales.BackgroundMiniPlayer(), "", func() {
-			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if s.switchOf(&b.MiniPlayer).Label(locales.BackgroundMiniPlayer()).Changed() {
-				s.save()
-			}
+			s.toggle(func(st *settings.Settings) *bool { return &st.Background.MiniPlayer }, locales.BackgroundMiniPlayer()).Key("background-mini")
 		}, backgroundWords...)
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if s.set.NowPlayingGround != settings.GroundTheme {
 			s.show(func() {
 				s.settingRow(func(text ui.Element) {
@@ -68,15 +61,12 @@ func (s *shell) backgroundSettings() {
 // levelRow is a slider row of a whole number in lo to hi, shown by format.
 func (s *shell) levelRow(key, title, description string, value *int, lo, hi int, format string) {
 	s.row(title, description, func() {
-		v := float64(*value)
-		// TODO(mygo 1.0): ui.StepSlider takes a signal in 1.0, not a pointer: keep v in a *ui.Signal and pass it
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if ui.StepSlider(&v, float64(lo), float64(hi), 1).Key(key).Style(style.Width(200)).Label(title).Changed() {
-			*value = int(v + 0.5)
-			s.save()
-		}
-		ui.Textf(format, *value).Style(style.FontSize(s.lk.smallSize()), style.TextColor(s.lk.muted))
+		v := ui.NewSignal(float64(*value))
+		ui.StepSlider(v, float64(lo), float64(hi), 1).Key(key).Style(style.Width(200)).Label(title).OnChange(func() {
+			*value = int(v.Peek() + 0.5)
+			s.saveSoon(key)
+		})
+		ui.Text(func() string { return fmt.Sprintf(format, int(v.Get()+0.5)) }).Style(style.FontSize(s.lk.smallSize()), style.TextColor(s.lk.muted))
 	}, backgroundWords...)
 }
 
@@ -84,17 +74,18 @@ func (s *shell) levelRow(key, title, description string, value *int, lo, hi int,
 func (s *shell) fitRow() {
 	b := &s.set.Background
 	s.row(locales.BackgroundFit(), locales.BackgroundFitDescription(), func() {
-		whole := 0
+		at := 0
 		if b.Fit == settings.BackgroundWhole {
-			whole = 1
+			at = 1
 		}
-		if s.segmented("background-fit", locales.BackgroundFit(), &whole, locales.BackgroundFitFill(), locales.BackgroundFitWhole()) {
+		whole := ui.NewSignal(at)
+		s.segmented("background-fit", locales.BackgroundFit(), whole, func() {
 			b.Fit = settings.BackgroundFill
-			if whole == 1 {
+			if whole.Peek() == 1 {
 				b.Fit = settings.BackgroundWhole
 			}
 			s.save()
-		}
+		}, locales.BackgroundFitFill(), locales.BackgroundFitWhole())
 	}, backgroundWords...)
 }
 
@@ -117,7 +108,6 @@ func (s *shell) pictureRow() {
 		s.settingRow(func(text ui.Element) {
 			text.Children(func() {
 				ui.Text(title).Style(style.FontSize(k.bodySize()))
-				// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 				switch {
 				case g.preparing:
 					ui.Text(locales.BackgroundPreparing()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
@@ -128,11 +118,9 @@ func (s *shell) pictureRow() {
 				case b.Fit == settings.BackgroundFill:
 					ui.Text(locales.BackgroundFocalHint()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 				}
-				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 				if has && c.Preferences().ReduceMotion && g.src.copy != nil && g.src.copy.Info().Animated() {
 					ui.Text(locales.BackgroundStill()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 				}
-				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 				if has && g.gone != "" {
 					ui.Text(locales.BackgroundDescription()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 				}
@@ -147,13 +135,13 @@ func (s *shell) pictureRow() {
 					if has {
 						label = locales.BackgroundChange()
 					}
-					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if s.button("background-choose", label, !has).Clicked() && !g.preparing {
-						s.chooseBackground()
-					}
-					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if has && s.button("background-remove", locales.BackgroundRemove(), false).Clicked() {
-						s.removeBackground()
+					s.button("background-choose", label, !has).OnClick(func() {
+						if !g.preparing {
+							s.chooseBackground()
+						}
+					})
+					if has {
+						s.button("background-remove", locales.BackgroundRemove(), false).OnClick(func() { s.removeBackground() })
 					}
 				})
 			})
@@ -167,12 +155,10 @@ func (s *shell) thumbnail() {
 	k := &s.lk
 	g := &s.own
 	b := &s.set.Background
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if g.src.copy == nil {
 		ui.Box().Key("background-thumb").Style(style.Width(thumbW), style.Height(thumbH), style.Radius(k.radiusSm), style.Background(k.surface2), style.NoShrink(true))
 		return
 	}
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if g.src.thumb == nil {
 		r, err := g.src.copy.Render(ownbg.Params{Width: 2 * thumbW, Height: 2 * thumbH, Fit: true, Contrast: 100, Brightness: 100, First: true})
 		if err == nil {
@@ -187,15 +173,14 @@ func (s *shell) thumbnail() {
 	scale := min(float32(thumbW)/float32(bw), float32(thumbH)/float32(bh))
 	pw, ph := float32(bw)*scale, float32(bh)*scale
 	px, py := (thumbW-pw)/2, (thumbH-ph)/2
-	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-	if box.Clicked() && b.Fit == settings.BackgroundFill {
-		// TODO(mygo 1.0): PointerPosition is gone: .OnPointerMove(func(x, y float32) { … }), or X and Y of .OnPointer's ui.PointerEvent
-		if x, y, ok := box.PointerPosition(); ok {
-			b.FocalX = float64(min(max((x-px)/pw, 0), 1))
-			b.FocalY = float64(min(max((y-py)/ph, 0), 1))
-			s.save()
+	box.OnPointer(func(ev ui.PointerEvent) {
+		if ev.Kind != ui.PointerPress || ev.Button != 0 || b.Fit != settings.BackgroundFill {
+			return
 		}
-	}
+		b.FocalX = float64(min(max((ev.X-px)/pw, 0), 1))
+		b.FocalY = float64(min(max((ev.Y-py)/ph, 0), 1))
+		s.save()
+	})
 	fit, fx, fy := b.Fit, float32(b.FocalX), float32(b.FocalY)
 	accent := k.accent
 	thumb := g.src.thumb

@@ -47,22 +47,21 @@ func (s *shell) colorFileSettings() {
 	}
 	sources := colorSources()
 	labels := make([]string, len(sources))
-	chosen := labels[0]
+	current := ""
 	for i, cs := range sources {
 		labels[i] = cs.label
 		if cs.source == s.set.ColorSource {
-			chosen = cs.label
+			current = cs.label
 		}
 	}
+	chosen := ui.NewSignal(current)
 	s.row(locales.ColorFileSourceTitle(), locales.ColorFileSourceDescription(), func() {
-		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.selectOf(&chosen, labels).Style(style.Width(200)).Label(locales.ColorFileSourceTitle()).Changed() {
-			if i := slices.Index(labels, chosen); i >= 0 && sources[i].source != s.set.ColorSource {
+		s.selectOf(chosen, labels).Style(style.Width(200)).Key("color-source").Label(locales.ColorFileSourceTitle()).OnChange(func() {
+			if i := slices.Index(labels, chosen.Peek()); i >= 0 && sources[i].source != s.set.ColorSource {
 				s.set.ColorSource = sources[i].source
 				s.save()
 			}
-		}
+		})
 	}, "wallpaper", "a file of your own")
 	source := s.set.ColorSource
 	if source == settings.ColorsTheme {
@@ -102,16 +101,14 @@ func (s *shell) colorFileRow(source settings.ColorSource, shown, note string, ba
 			if bad {
 				ink = k.danger
 			}
-			// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(note).Style(style.FontSize(k.smallSize()), style.TextColor(ink))
-			// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-			ui.Row().Style(style.Gap(16)).Padding(4, 0, 0).Children(func() {
-				if s.link("color-file-help", locales.ColorFileHelpLink()) {
-					s.openExternal(colorFileHelp)
-				}
-				if source == settings.ColorsMatugen && s.link("copy-template", locales.ColorFileCopyTemplate()) {
-					copyText(colorfile.MatugenTemplate)
-					s.notes = append(s.notes, notice(locales.ColorFileTemplateCopied()))
+			ui.Row().Style(style.Gap(16), style.Padding(4, 0, 0)).Children(func() {
+				s.link("color-file-help", locales.ColorFileHelpLink(), func() { s.openExternal(colorFileHelp) })
+				if source == settings.ColorsMatugen {
+					s.link("copy-template", locales.ColorFileCopyTemplate(), func() {
+						copyText(colorfile.MatugenTemplate)
+						s.tell(notice(locales.ColorFileTemplateCopied()))
+					})
 				}
 			})
 		})
@@ -125,7 +122,7 @@ func (s *shell) colorFileRow(source settings.ColorSource, shown, note string, ba
 		})
 		// As narrow as a phone, the path gives up width to Choose beside
 		// it, which would run past the row's end (#1104).
-		in.Placeholder(k.sentence(locales.ColorFilePathPlaceholder())).Width(260).MinWidth(120).Label(locales.ColorFileTitle())
+		in.Placeholder(k.sentence(locales.ColorFilePathPlaceholder())).Style(style.Width(260), style.MinWidth(120)).Label(locales.ColorFileTitle())
 		s.button("choose-color-file", locales.ColorFileChoose(), false).Label(locales.ColorFileChooseTitle()).OnClick(func() {
 			s.chooseColorFile()
 		})
@@ -186,7 +183,7 @@ func (s *shell) chooseColorFile() {
 		s.update(func() {
 			switch {
 			case err != nil:
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			case len(paths) > 0 && paths[0] != s.set.ColorFile:
 				s.set.ColorFile = paths[0]
 				s.save()

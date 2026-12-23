@@ -143,9 +143,7 @@ func TestEditInfo(t *testing.T) {
 	if e.Peek() != nil {
 		t.Error("the dialog stays open")
 	}
-	if !tt.HasText("Slow Tide (Live)") {
-		t.Errorf("the library shows %q", tt.Texts())
-	}
+	until(t, s, tt, "the new title", func() bool { return tt.HasText("Slow Tide (Live)") })
 	got := fileTags(t, filepath.Join(music, "Harbour Lights", "Shore", "01.flac"))
 	if got.Title != "Slow Tide (Live)" || got.Genre != "Folk" || got.Year != 2019 || got.Picture == nil {
 		t.Errorf("the file holds %+v", got)

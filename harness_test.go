@@ -105,6 +105,7 @@ func drain(s *shell) {
 	}
 	sawNotes(s)
 	s.drain()
+	s.keepPlay()
 	sawNotes(s)
 	for _, tt := range shownOf[s] {
 		tt.Frame()
@@ -225,10 +226,16 @@ func followLoads(s *shell) {
 // readNow reads what the player, the downloads and the cache hold now, as
 // what follows them does once they tell of a change.
 func (s *shell) readNow() {
-	if !playGiven[s] {
+	if playGiven[s] == nil {
 		s.playChanged()
 	}
 	s.keptChanged()
+	s.readCache()
+}
+
+// readCache reads what the offline cache holds now, or what a test gave in
+// its place: the app's own tells of its first scan whenever that ends.
+func (s *shell) readCache() {
 	if snap, ok := cacheGiven[s]; ok {
 		setCache(s, snap)
 		return
@@ -244,7 +251,7 @@ func (s *shell) followAll(t testing.TB) {
 		s.followLyricsTiming(),
 		s.followLyricsPicks(),
 		s.svc.Downloads.Watch(func() { s.update(s.keptChanged) }),
-		s.svc.System.WatchCache(func() { s.update(s.cacheChanged) }),
+		s.svc.System.WatchCache(func() { s.update(s.readCache) }),
 		s.svc.LocalFiles.Watch(func() { s.update(s.localChanged) }),
 		s.followLibrary(),
 		s.a.OnIdentify(func() { s.update(s.identifyChanged) }),
@@ -278,12 +285,20 @@ func (s *shell) setPlay(st player.State) {
 	s.st = st
 	s.play.Set(st)
 	s.pos.Set(st.Position)
-	playGiven[s] = true
+	playGiven[s] = &st
+}
+
+// keepPlay gives s what its test gave it to play again, once the player told
+// of its own in its place, as while it starts.
+func (s *shell) keepPlay() {
+	if st := playGiven[s]; st != nil && !reflect.DeepEqual(s.st, *st) {
+		s.setPlay(*st)
+	}
 }
 
 // playGiven are the shells whose test gave them what plays (setPlay), in
 // place of what the player plays, until it settles.
-var playGiven = map[*shell]bool{}
+var playGiven = map[*shell]*player.State{}
 
 func (s *shell) editPlay(f func(st *player.State)) {
 	st := s.st

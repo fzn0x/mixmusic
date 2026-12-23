@@ -246,6 +246,7 @@ func TestBarHeadOfPages(t *testing.T) {
 			return ok && st.Playing && cur.Track.ID == c.first
 		})
 	}
+	drain(s)
 	settled(t, tt)
 }
 

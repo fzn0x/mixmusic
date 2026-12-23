@@ -165,7 +165,7 @@ func TestCacheMarkStates(t *testing.T) {
 	waitShellCache(t, s, "cleared", func(snap *stream.CacheSnapshot) bool {
 		return !snap.Has("ccccccccccc")
 	})
-	tt.Frame()
+	s.settle(t, nil)
 	if got := countLabel(locales.DownloadsMarkCached()); got != 0 {
 		t.Errorf("Cached marks after ClearCache = %d, want 0", got)
 	}

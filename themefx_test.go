@@ -437,6 +437,10 @@ func TestSparklesRise(t *testing.T) {
 		t.Fatal("while something plays, the sparkles stood still")
 	}
 	s.p.Pause()
+	// No frame passes while it plays on.
+	for end := time.Now().Add(5 * time.Second); s.p.State().Playing && time.Now().Before(end); {
+		time.Sleep(time.Millisecond)
+	}
 	s.settle(t, func(st player.State) bool { return !st.Playing })
 	redraw(s)
 	if !bytes.Equal(risen, frame()) {

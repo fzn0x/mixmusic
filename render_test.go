@@ -219,7 +219,12 @@ func (s *shell) settle(t *testing.T, ok func(player.State) bool) {
 	for deadline := time.Now().Add(5 * time.Second); ; {
 		drain(s)
 		if ok == nil || ok(s.p.State()) {
-			// What the player told of it may be on its way still.
+			// What follows from it, as a song that loaded, may be on its way to
+			// the player still, and what the player told of it to the windows:
+			// the next frame shows it all the same.
+			for range 3 {
+				s.p.Await()
+			}
 			delete(playGiven, s)
 			s.readNow()
 			return

@@ -149,6 +149,7 @@ func TestIdentifiedTab(t *testing.T) {
 		}
 	}
 	click(t, s, tt, "add to queue")
+	s.p.Await()
 	if q := s.p.State().Queue; len(q) != 1 || q[0].Track.ID != "yt:hello" {
 		t.Errorf("the queue holds %+v", q)
 	}

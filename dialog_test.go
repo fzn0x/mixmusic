@@ -175,7 +175,7 @@ func testMix(t *testing.T, s *shell, tt *ui.Tester) string {
 		t.Fatal(err)
 	}
 	show(s, tt, playlistPath(p.ID))
-	until(t, s, tt, "the mix's page", func() bool { return tt.HasText("your mix") })
+	until(t, s, tt, "the mix's page", func() bool { _, ok := tt.Find("More"); return ok })
 	return p.ID
 }
 

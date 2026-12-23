@@ -109,7 +109,7 @@ func TestMixCoverFromFile(t *testing.T) {
 	}
 	tt := tester(t, s)
 	show(s, tt, playlistPath(mix.ID))
-	until(t, s, tt, "the mix's page", func() bool { return tt.HasText("your mix") })
+	until(t, s, tt, "the mix's page", func() bool { _, ok := tt.Find("More"); return ok })
 	chooseMixCover(t, s, tt)
 	if tt.HasText("use the songs' covers") {
 		t.Error("a mix showing its songs' covers offers them")
@@ -139,6 +139,8 @@ func TestMixCoverFromFile(t *testing.T) {
 	}
 	drain(s)
 	tt.Frame()
+	// Windows removes no file that a window still reads.
+	artCame(s, tt)
 	click(t, s, tt, "use the songs' covers")
 	if !tt.HasText("Night drive shows its songs' covers again") {
 		t.Errorf("no toast tells it: %q", tt.Texts())
@@ -170,7 +172,7 @@ func TestMixCoverOfSong(t *testing.T) {
 	}
 	tt := tester(t, s)
 	show(s, tt, playlistPath(mix.ID))
-	until(t, s, tt, "the mix's page", func() bool { return tt.HasText("your mix") })
+	until(t, s, tt, "the mix's page", func() bool { _, ok := tt.Find("More"); return ok })
 	chooseMixCover(t, s, tt)
 	for i, offered := range []bool{true, false, true} {
 		if _, ok := tt.AccessNamed("Use the cover of " + tracks[i].Title); ok != offered {

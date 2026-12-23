@@ -120,6 +120,7 @@ func TestRefreshKeepsWhatFails(t *testing.T) {
 	if !s.shownKeys()["album:al-x"] {
 		t.Fatalf("the album isn't what the page shows: %v", s.shownKeys())
 	}
+	release := holdLoads(t)
 	pressRefresh(t, tt)
 	if !l.refreshing || l.asks != 1 {
 		t.Fatalf("F5 didn't ask again: refreshing %v, asks %d", l.refreshing, l.asks)
@@ -181,6 +182,7 @@ func TestRefreshOnce(t *testing.T) {
 	tt := tester(t, s)
 	l := badAlbum(s)
 	show(s, tt, "/album/al-x")
+	release := holdLoads(t)
 	pressRefresh(t, tt)
 	pressRefresh(t, tt)
 	tt.Click("Refresh this page")
@@ -188,6 +190,7 @@ func TestRefreshOnce(t *testing.T) {
 	if l.asks != 1 {
 		t.Errorf("three presses while the answer comes asked %d times", l.asks)
 	}
+	release()
 	waitRefreshed(t, s, tt)
 	// Once it came, the button refreshes again.
 	tt.Click("Refresh this page")
@@ -305,11 +308,13 @@ func TestRefreshButtonFollows(t *testing.T) {
 	if s.nothingToRefresh() {
 		t.Error("the button stays dimmed on the album")
 	}
+	release := holdLoads(t)
 	tt.Click("Refresh this page")
 	tt.Frame()
 	if _, ok := tt.Find("Refreshing"); !ok {
 		t.Error("the button isn't a spinner while the refresh is out")
 	}
+	release()
 	waitRefreshed(t, s, tt)
 	if _, ok := tt.Find("Refreshing"); ok {
 		t.Error("the spinner stays")

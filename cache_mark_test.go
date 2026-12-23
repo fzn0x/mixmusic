@@ -205,7 +205,7 @@ func TestCacheMarkColumnReservation(t *testing.T) {
 	snap := waitLocalCache(t, c, "cached track", func(s *stream.CacheSnapshot) bool {
 		return s.Has("ccccccccccc")
 	})
-	cacheOnly.cacheSnap = snap
+	setCache(cacheOnly, snap)
 
 	if x := measureAfter(cacheOnly, func() { cacheOnly.downloadMark("m", uncached, false) }); x != baseline {
 		t.Errorf("uncached row reserved width without downloads: after.X=%v, baseline=%v", x, baseline)
@@ -256,7 +256,7 @@ func TestCacheMarkColumnReservation(t *testing.T) {
 	// With downloads, rows still reserve the column so icons stay aligned.
 	dlDir := seedDownloads(t, keptTracks[0])
 	withDL := newTestShellOf(t, func(o *app.Options) { o.DownloadsDir = dlDir })
-	withDL.cacheSnap = snap
+	setCache(withDL, snap)
 
 	xDone := measureAfter(withDL, func() { withDL.downloadMark("m", keptTracks[0], false) })
 	xCached := measureAfter(withDL, func() { withDL.downloadMark("m", cached, false) })
@@ -296,7 +296,7 @@ func TestCacheMarkNoWritingRingAndVariants(t *testing.T) {
 		t.Fatal("Begin returned nil")
 	}
 	t.Cleanup(cp.Abort)
-	s.cacheSnap = c.Snapshot()
+	setCache(s, c.Snapshot())
 	if texts := render(trF, false); len(texts) != 0 {
 		t.Fatalf("at Begin: texts = %q, want empty", texts)
 	}
@@ -305,11 +305,11 @@ func TestCacheMarkNoWritingRingAndVariants(t *testing.T) {
 	cp.Commit()
 	c.Put(stream.AudioKey("eeeeeeeeeee", "es-US"), "audio/webm", []byte("data"))
 	c.Put(stream.AACKey("ggggggggggg"), "audio/mp4", []byte("data"))
-	s.cacheSnap = waitLocalCache(t, c, "variants committed", func(snap *stream.CacheSnapshot) bool {
+	setCache(s, waitLocalCache(t, c, "variants committed", func(snap *stream.CacheSnapshot) bool {
 		return snap.Has(stream.SurroundKey("fffffffffff")) &&
 			snap.Has(stream.AudioKey("eeeeeeeeeee", "es-US")) &&
 			snap.Has(stream.AACKey("ggggggggggg"))
-	})
+	}))
 
 	// Under default settings (original audio, surround off), none match.
 	for _, tr := range []media.Track{trF, trE, trG} {

@@ -62,9 +62,9 @@ func TestMarkColumnFromTheWholeList(t *testing.T) {
 	c := stream.NewCache(t.TempDir(), 1<<20)
 	t.Cleanup(c.Close)
 	c.Put("ccccccccccc", "audio/webm", []byte("audio"))
-	s.cacheSnap = waitLocalCache(t, c, "cached track", func(snap *stream.CacheSnapshot) bool {
+	setCache(s, waitLocalCache(t, c, "cached track", func(snap *stream.CacheSnapshot) bool {
 		return snap.Has("ccccccccccc")
-	})
+	}))
 
 	near := firstAlbumX(t, s, "near", markRoomList(1), true)
 	none := firstAlbumX(t, s, "none", markRoomList(-1), false)
@@ -89,9 +89,9 @@ func TestMarkColumnAnswerRefreshes(t *testing.T) {
 	t.Cleanup(c.Close)
 	// Another song keeps the cache from being empty, which needs no look.
 	c.Put("eeeeeeeeeee", "audio/webm", []byte("audio"))
-	s.cacheSnap = waitLocalCache(t, c, "other track", func(snap *stream.CacheSnapshot) bool {
+	setCache(s, waitLocalCache(t, c, "other track", func(snap *stream.CacheSnapshot) bool {
 		return snap.Has("eeeeeeeeeee")
-	})
+	}))
 
 	none := firstAlbumX(t, s, "none", markRoomList(-1), false)
 	list := markRoomList(200)
@@ -100,9 +100,9 @@ func TestMarkColumnAnswerRefreshes(t *testing.T) {
 	}
 
 	c.Put("ccccccccccc", "audio/webm", []byte("audio"))
-	s.cacheSnap = waitLocalCache(t, c, "cached track", func(snap *stream.CacheSnapshot) bool {
+	setCache(s, waitLocalCache(t, c, "cached track", func(snap *stream.CacheSnapshot) bool {
 		return snap.Has("ccccccccccc")
-	})
+	}))
 	if after := firstAlbumX(t, s, "far", list, false); after >= none {
 		t.Errorf("a list whose 201st song came to be cached kept no mark column: album at %v, as with none cached (%v)", after, none)
 	}
@@ -123,9 +123,9 @@ func TestMarkColumnWhenThePlayingSourceComes(t *testing.T) {
 	c := stream.NewCache(t.TempDir(), 1<<20)
 	t.Cleanup(c.Close)
 	c.Put("ccccccccccc", "audio/webm", []byte("audio"))
-	s.cacheSnap = waitLocalCache(t, c, "cached track", func(snap *stream.CacheSnapshot) bool {
+	setCache(s, waitLocalCache(t, c, "cached track", func(snap *stream.CacheSnapshot) bool {
 		return snap.Has("ccccccccccc")
-	})
+	}))
 	s.setPref(func(st *settings.Settings) { st.Surround = true })
 
 	playing := testTrack("yt:ccccccccccc", "Playing", "Artist", "Playing album", media.SourceYouTube)
@@ -171,9 +171,9 @@ func TestMarkColumnWhenTheListsMiddleChanges(t *testing.T) {
 	c := stream.NewCache(t.TempDir(), 1<<20)
 	t.Cleanup(c.Close)
 	c.Put("ccccccccccc", "audio/webm", []byte("audio"))
-	s.cacheSnap = waitLocalCache(t, c, "cached track", func(snap *stream.CacheSnapshot) bool {
+	setCache(s, waitLocalCache(t, c, "cached track", func(snap *stream.CacheSnapshot) bool {
 		return snap.Has("ccccccccccc")
-	})
+	}))
 	tracks := make([]media.Track, 10)
 	for i := range tracks {
 		tracks[i] = testTrack(fmt.Sprintf("yt:%011d", i), "Song "+count(i), "Artist", "Album "+count(i), media.SourceYouTube)
@@ -214,9 +214,9 @@ func TestMarkColumnKeptAcrossSongs(t *testing.T) {
 	t.Cleanup(c.Close)
 	// Another song keeps the cache from being empty, which needs no look.
 	c.Put("eeeeeeeeeee", "audio/webm", []byte("audio"))
-	s.cacheSnap = waitLocalCache(t, c, "other track", func(snap *stream.CacheSnapshot) bool {
+	setCache(s, waitLocalCache(t, c, "other track", func(snap *stream.CacheSnapshot) bool {
 		return snap.Has("eeeeeeeeeee")
-	})
+	}))
 	list := markRoomList(-1)
 	none := firstAlbumX(t, s, "long", list, false)
 	at := s.pagePath + " long"
@@ -253,9 +253,9 @@ func TestMarkColumnWhenMatchesChange(t *testing.T) {
 	c := stream.NewCache(t.TempDir(), 1<<20)
 	t.Cleanup(c.Close)
 	c.Put("ccccccccccc", "audio/webm", []byte("audio"))
-	s.cacheSnap = waitLocalCache(t, c, "cached track", func(snap *stream.CacheSnapshot) bool {
+	setCache(s, waitLocalCache(t, c, "cached track", func(snap *stream.CacheSnapshot) bool {
 		return snap.Has("ccccccccccc")
-	})
+	}))
 	list := markRoomList(-1)
 	for i := range list {
 		list[i].ID = fmt.Sprintf("spotify:%011d", i)
@@ -283,9 +283,9 @@ func TestMarkColumnPlayingElsewhere(t *testing.T) {
 	c := stream.NewCache(t.TempDir(), 1<<20)
 	t.Cleanup(c.Close)
 	c.Put("ccccccccccc", "audio/webm", []byte("audio"))
-	s.cacheSnap = waitLocalCache(t, c, "cached track", func(snap *stream.CacheSnapshot) bool {
+	setCache(s, waitLocalCache(t, c, "cached track", func(snap *stream.CacheSnapshot) bool {
 		return snap.Has("ccccccccccc")
-	})
+	}))
 	none := firstAlbumX(t, s, "none", markRoomList(-1), false)
 
 	playing := testTrack("yt:ccccccccccc", "Playing", "Artist", "Playing album", media.SourceYouTube)
@@ -319,9 +319,9 @@ func TestMarkColumnWhenSourcesChange(t *testing.T) {
 	c := stream.NewCache(t.TempDir(), 1<<20)
 	t.Cleanup(c.Close)
 	c.Put("ccccccccccc", "audio/webm", []byte("audio"))
-	s.cacheSnap = waitLocalCache(t, c, "cached track", func(snap *stream.CacheSnapshot) bool {
+	setCache(s, waitLocalCache(t, c, "cached track", func(snap *stream.CacheSnapshot) bool {
 		return snap.Has("ccccccccccc")
-	})
+	}))
 	list := markRoomList(-1)
 	list[200] = testTrack(song, "Cached song", "Artist", "Cached album", seaside.Source())
 	none := firstAlbumX(t, s, "none", markRoomList(-1), false)

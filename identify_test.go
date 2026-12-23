@@ -128,12 +128,12 @@ func TestIdentifiedTab(t *testing.T) {
 			t.Errorf("the tab lacks %q: %q", want, got)
 		}
 	}
-	s.identify.query = "dragons"
+	s.identifyQuery().Set("dragons")
 	redraw(s)
 	if tt.HasText("Hello") || !tt.HasText("Warriors") {
 		t.Errorf("searching dragons shows %q", tt.Texts())
 	}
-	s.identify.query = ""
+	s.identifyQuery().Set("")
 	// The card's track, as YouTube Music would find it.
 	hello := testTrack("yt:hello", "Hello", "Adele", "25", media.SourceYouTube)
 	s.loads[identifiedTrackKey(songs[0])] = &loaded[media.Track]{done: true, value: hello}

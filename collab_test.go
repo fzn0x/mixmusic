@@ -373,7 +373,7 @@ func TestMakeCollaborative(t *testing.T) {
 	if p := shownPlaylist(s, roadList.ID); !p.Collaborative || p.Privacy != media.Private {
 		t.Errorf("the page shows collaborative %v, privacy %q", p.Collaborative, p.Privacy)
 	}
-	if l := s.loads["spotify:playlists"].(*loaded[[]media.Playlist]); !l.again {
+	if l := s.loads["spotify:playlists"].(*loaded[[]media.Playlist]); !readAgain(l) {
 		t.Error("the library doesn't read its playlists again")
 	}
 
@@ -513,7 +513,7 @@ func TestDragInSpotifyPlaylist(t *testing.T) {
 	dragTrack(t, s, tt, bandTracks[1].Title, bandTracks[2].Title)
 	asks.release()
 	heard(t, s, "spotify: Spotify refused to change the playlist", true)
-	if l := s.loads["playlist:"+bandPractice.ID].(*loaded[media.Playlist]); !l.again {
+	if l := s.loads["playlist:"+bandPractice.ID].(*loaded[media.Playlist]); !readAgain(l) {
 		t.Error("the page doesn't read the playlist again")
 	}
 

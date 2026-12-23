@@ -181,7 +181,7 @@ func TestAddToYouTubePlaylistShowsThoseReadSoFar(t *testing.T) {
 	}
 
 	l.value, l.done, l.part, l.coming = []media.Playlist{lateNight}, true, nil, false
-	if err := trackMenuChoice(t, tt, "Add to YouTube Music playlist", "Loading more…"); err == nil || !strings.Contains(err.Error(), "no item") {
+	if err := trackMenuChoice(t, tt, "Add to YouTube Music playlist", "Loading more…"); err == nil || !strings.Contains(err.Error(), "no menu item") {
 		t.Errorf("a list that came whole still says Loading more…: %v", err)
 	}
 }

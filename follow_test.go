@@ -90,7 +90,7 @@ func TestFollowArtistSignedOut(t *testing.T) {
 	if !tt.HasText("Harbour Lights: following in MixMusic") {
 		t.Errorf("no toast: %q", tt.Texts())
 	}
-	if l := s.loads["releases"].(*loaded[[]media.Release]); !l.again {
+	if l := s.loads["releases"].(*loaded[[]media.Release]); !readAgain(l) {
 		t.Error("the new releases aren't asked again for the artist followed")
 	}
 	if got := s.svc.Collection.FollowedArtists(); len(got) != 1 || got[0].Name != "Harbour Lights" || got[0].Subtitle != "" {
@@ -249,17 +249,17 @@ func TestNewReleasesShelf(t *testing.T) {
 	if !showsText(tt.Texts(), "2026 · Harbour Lights") {
 		t.Errorf("the year Pier at Night came out: %q", tt.Texts())
 	}
-	s.homeFilter = slices.IndexFunc(homeFilters, func(f struct {
+	s.homePivot().Set(slices.IndexFunc(homeFilters, func(f struct {
 		label  func() string
 		source media.Source
 	}) bool {
 		return f.source == media.SourceYouTube
-	})
+	}))
 	redraw(s)
 	if tt.HasText("Low Tide") || !tt.HasText("Pier at Night") {
 		t.Errorf("Home › YouTube Music shows %q", tt.Texts())
 	}
-	s.homeFilter = 0
+	s.homePivot().Set(0)
 	// This run's look found one.
 	s.loads["releases"] = &loaded[[]media.Release]{done: true, value: releases[1:]}
 	show(s, tt, "/library/artists")

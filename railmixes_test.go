@@ -122,7 +122,7 @@ func TestSidebarMixesMove(t *testing.T) {
 	if got, want := mixesKept(t, s), []string{"Rain", "Sun", "Storm", "Rainbow"}; !slices.Equal(got, want) {
 		t.Errorf("dragged while searching, the library keeps %q, want %q", got, want)
 	}
-	s.order.side = ""
+	s.sideText().Set("")
 	s.setPref(func(st *settings.Settings) { st.MixesSort = settings.MixesByTitle })
 	s.save()
 	redraw(s)

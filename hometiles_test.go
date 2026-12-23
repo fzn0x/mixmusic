@@ -21,21 +21,21 @@ func TestHomeSpotifyTilePivotAndDismiss(t *testing.T) {
 	}
 
 	// Filtering to YouTube Music hides Add Spotify immediately.
-	s.homeFilter = 3
+	s.homePivot().Set(3)
 	redraw(s)
 	if _, ok := tt.Find(locales.HomeAddSpotify()); ok {
 		t.Error("Add Spotify shown on YouTube Music pivot")
 	}
 
 	// Filtering to Yours also hides Add Spotify.
-	s.homeFilter = 1
+	s.homePivot().Set(1)
 	redraw(s)
 	if _, ok := tt.Find(locales.HomeAddSpotify()); ok {
 		t.Error("Add Spotify shown on Yours pivot")
 	}
 
 	// Dismissing on Everything hides it permanently without navigating away.
-	s.homeFilter = 0
+	s.homePivot().Set(0)
 	redraw(s)
 	click(t, s, tt, locales.HomeEditHide(locales.HomeAddSpotify()))
 	if s.router.Path() != "/" {

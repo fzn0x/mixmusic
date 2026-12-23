@@ -258,7 +258,7 @@ func TestSaveQueueToSpotify(t *testing.T) {
 	if err := tt.ChooseMenuItem("Spotify", "Only the Spotify tracks go here: 2 tracks"); err == nil || !strings.Contains(err.Error(), "disabled") {
 		t.Errorf("the Spotify submenu's first line: %v", err)
 	}
-	if err := tt.ChooseMenuItem("Spotify", "Someone's"); err == nil || !strings.Contains(err.Error(), "no item") {
+	if err := tt.ChooseMenuItem("Spotify", "Someone's"); err == nil || !strings.Contains(err.Error(), "no menu item") {
 		t.Errorf("another's playlist: %v", err)
 	}
 	asks.hold()

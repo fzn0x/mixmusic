@@ -61,7 +61,7 @@ func TestHomeYoursAlone(t *testing.T) {
 	}
 	tt := tester(t, s)
 	s.loads["home:youtube"] = &loaded[[]media.Shelf]{}
-	s.homeFilter = 1
+	s.homePivot().Set(1)
 	show(s, tt, "/")
 	if !shelfShows(tt, "Recently played") {
 		t.Errorf("yours doesn't show what played: %q", tt.Texts())

@@ -239,7 +239,7 @@ func TestRefusedYouTubeMove(t *testing.T) {
 		}
 		drain(s)
 	}
-	if l := s.loads["playlist:"+id].(*loaded[media.Playlist]); !l.again {
+	if l := s.loads["playlist:"+id].(*loaded[media.Playlist]); !readAgain(l) {
 		t.Error("the page doesn't read the playlist again")
 	}
 }

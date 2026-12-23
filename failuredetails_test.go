@@ -185,7 +185,7 @@ func TestRecentPlaybackErrors(t *testing.T) {
 	if !tt.HasText("2. yt-dlp: this track is private") {
 		t.Errorf("no details: %q", tt.Texts())
 	}
-	s.failure.open = false
+	s.failureSubject().Set(0)
 	for _, q := range []string{"playback errors", "couldn't play"} {
 		show(s, tt, settingsPath("", q))
 		if !tt.HasText("Broken Song, by The Band") {

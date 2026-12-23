@@ -196,6 +196,7 @@ func TestDeleteSpotifyPlaylist(t *testing.T) {
 		t.Fatalf("deleting asks %+v", q)
 	}
 	asks.fail = errors.New("sign in again")
+	holdLoads(t)
 	click(t, s, tt, "delete")
 	toastShown(t, s, tt, "Couldn't delete Road trip: sign in again", true)
 	if l := s.loads["spotify:playlists"].(*loaded[[]media.Playlist]); len(l.value) != 2 {

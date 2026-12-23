@@ -237,12 +237,12 @@ func TestSidebarFolderOpen(t *testing.T) {
 	if shows("Sun") {
 		t.Error("closed while searching, the folder shows what it holds")
 	}
-	s.order.side = "weath"
+	s.sideText().Set("weath")
 	redraw(s)
 	if !shows("Sun") || !shows("Rain") || shows("Storm") {
 		t.Errorf("searched by its name, the sidebar shows %q", tt.Texts())
 	}
-	s.order.side = ""
+	s.sideText().Set("")
 	redraw(s)
 	if shows("Sun") {
 		t.Error("with no search, the folder closed opens")

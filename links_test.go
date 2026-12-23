@@ -41,7 +41,7 @@ func readsLink(t *testing.T, s *shell, link string, v app.Linked, err error) med
 // for the typing to pause.
 func pasteInSearch(t *testing.T, s *shell, tt *ui.Tester, text string) {
 	t.Helper()
-	s.query = ""
+	s.searchText().Set("")
 	tt.Frame()
 	if err := tt.Click(locales.TopbarSearch()); err != nil {
 		t.Fatal(err)

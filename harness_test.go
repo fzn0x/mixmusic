@@ -12,6 +12,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/internal/stream"
 )
 
 // strictUI fails the tests whose views read a signal outside a binding,
@@ -105,6 +106,7 @@ func redraw(s *shell) {
 func followPrefs(s *shell) {
 	if now := s.set.Clean(); s.prefs != nil && !reflect.DeepEqual(now, s.prefs.Peek()) {
 		s.prefs.Set(now)
+		s.saves.Set(s.savesNow())
 	}
 }
 
@@ -118,6 +120,32 @@ func sawNotes(s *shell) {
 			notesSeen[s] = append(notesSeen[s], n)
 		}
 	}
+}
+
+// holdLoads holds what the pages ask of the services from now on, until
+// release starts it, or for the whole test.
+func holdLoads(t testing.TB) (release func()) {
+	var held []func()
+	was := startLoad
+	startLoad = func(ask func()) { held = append(held, ask) }
+	t.Cleanup(func() { startLoad = was })
+	return func() {
+		startLoad = was
+		for _, ask := range held {
+			go ask()
+		}
+		held = nil
+	}
+}
+
+// readAgain is whether l is asked again since the test made it, or will
+// be as the page showing it next reads it.
+func readAgain[T any](l *loaded[T]) bool { return l.again || l.asks > 0 }
+
+// setCache has the window hold what the offline cache snap holds.
+func setCache(s *shell, snap *stream.CacheSnapshot) {
+	s.cacheSnap = snap
+	s.cacheNow.Set(snap)
 }
 
 // loadsSeen are the loads each shell's windows showed last.
@@ -164,6 +192,7 @@ func (s *shell) followAll(t testing.TB) {
 		s.svc.Downloads.Watch(func() { s.update(s.keptChanged) }),
 		s.svc.System.WatchCache(func() { s.update(s.cacheChanged) }),
 		s.svc.LocalFiles.Watch(func() { s.update(s.localChanged) }),
+		s.followLibrary(),
 		s.a.OnIdentify(func() { s.update(s.identifyChanged) }),
 		s.followCast(),
 		s.followRemote(),
@@ -182,6 +211,7 @@ func (s *shell) followAll(t testing.TB) {
 func (s *shell) setPref(f func(st *settings.Settings)) {
 	f(&s.set)
 	s.prefs.Set(s.set.Clean())
+	s.saves.Set(s.savesNow())
 	s.touch()
 }
 

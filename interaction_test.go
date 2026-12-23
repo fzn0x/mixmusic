@@ -603,7 +603,7 @@ func TestAddToYouTubePlaylistListsYours(t *testing.T) {
 	}
 	tt.CloseMenu()
 	open()
-	if err := tt.ChooseMenuItem("Add to YouTube Music playlist", "No playlists of yours"); err == nil || !strings.Contains(err.Error(), "no item") {
+	if err := tt.ChooseMenuItem("Add to YouTube Music playlist", "No playlists of yours"); err == nil || !strings.Contains(err.Error(), "no menu item") {
 		t.Errorf("the submenu says the user has no playlists: %v", err)
 	}
 	tt.CloseMenu()
@@ -684,7 +684,7 @@ func TestYouTubePlaylistsAhead(t *testing.T) {
 		s.settle(t, func(player.State) bool { return youtubeOwn(s).done })
 	}
 	signIn()
-	if err := trackMenuChoice(t, tt, "Add to YouTube Music playlist", "Loading your playlists…"); err == nil || !strings.Contains(err.Error(), "no item") {
+	if err := trackMenuChoice(t, tt, "Add to YouTube Music playlist", "Loading your playlists…"); err == nil || !strings.Contains(err.Error(), "no menu item") {
 		t.Errorf("the first menu says they load: %v", err)
 	}
 	if err := trackMenuChoice(t, tt, "Add to YouTube Music playlist", ownPlaylist.Title); err != nil {
@@ -740,7 +740,7 @@ func TestYouTubePlaylistsLate(t *testing.T) {
 	if err := trackMenuChoice(t, tt, "Add to YouTube Music playlist", "Couldn't load your playlists"); err == nil || !strings.Contains(err.Error(), "disabled") {
 		t.Errorf("once YouTube failed, the menu: %v", err)
 	}
-	if err := trackMenuChoice(t, tt, "Add to YouTube Music playlist", "No playlists of yours"); err == nil || !strings.Contains(err.Error(), "no item") {
+	if err := trackMenuChoice(t, tt, "Add to YouTube Music playlist", "No playlists of yours"); err == nil || !strings.Contains(err.Error(), "no menu item") {
 		t.Errorf("once YouTube failed, the menu says the user has none: %v", err)
 	}
 	for range 3 {
@@ -951,14 +951,15 @@ func TestDeleteYouTubePlaylist(t *testing.T) {
 		t.Fatal(err)
 	}
 	redraw(s)
+	holdLoads(t)
 	click(t, s, tt, "delete")
 	answer <- errors.New("YouTube Music refused")
 	s.settle(t, func(player.State) bool { return !s.keeping[key] })
 	if !told(s, "Couldn't delete Late night: YouTube Music refused", true) {
 		t.Errorf("the toasts say %+v", s.notes)
 	}
-	if _, kept := s.loads["playlist:"+ownPlaylist.ID]; !kept || len(lib.value) != 2 || !lib.again {
-		t.Errorf("refused: the page kept %v, the library holds %+v, asks again %v", kept, lib.value, lib.again)
+	if _, kept := s.loads["playlist:"+ownPlaylist.ID]; !kept || len(lib.value) != 2 || !readAgain(lib) {
+		t.Errorf("refused: the page kept %v, the library holds %+v, asks again %v", kept, lib.value, readAgain(lib))
 	}
 	tt.Frame()
 	tt.Advance(time.Second)
@@ -1721,7 +1722,7 @@ func TestSearchSuggestions(t *testing.T) {
 	if _, ok := s.loads["suggest:"]; ok {
 		t.Error("the recent searches stay as they were before the search")
 	}
-	s.query = ""
+	s.searchText().Set("")
 	redraw(s)
 	tt.Type("daft")
 	if tt.HasText("daft punk") {
@@ -1770,7 +1771,7 @@ func TestSearchAgainOnPhones(t *testing.T) {
 	show(s, tt, searchPath("boards of canada"))
 	s.searchBox.Focus()
 	tt.Frame()
-	s.query = ""
+	s.searchText().Set("")
 	tt.Frame()
 	tt.Compose("M2m", 3)
 	if s.query != "" {
@@ -1848,7 +1849,8 @@ func TestKeepAtOnce(t *testing.T) {
 	tt.Click("save")
 	// This app isn't signed in to YouTube Music, which refuses.
 	s.settle(t, func(player.State) bool { return !s.keeping[key] })
-	refused := slices.ContainsFunc(s.notes, func(n player.Notice) bool { return n.Error })
+	sawNotes(s)
+	refused := slices.ContainsFunc(notesSeen[s], func(n player.Notice) bool { return n.Error })
 	if !refused || s.loads[key] != page || page.value.Saved {
 		t.Errorf("the refused save stays, or the page loaded again: told %v, saved %v", refused, page.value.Saved)
 	}

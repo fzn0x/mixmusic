@@ -48,7 +48,7 @@ func TestPseudoLocaleSidebarMixes(t *testing.T) {
 	tt.SetLocale("en-XA")
 	tt.Frame()
 	checkPseudo(t, "Your mixes", tt.Texts(), "Night drive", "Rainy day", "Road trip")
-	s.order.side = "snow day"
+	s.sideText().Set("snow day")
 	redraw(s)
 	if !tt.HasText(locales.In("en-XA").RailNothingMatches("snow day")) {
 		t.Errorf("the search without a match says nothing: %q", tt.Texts())

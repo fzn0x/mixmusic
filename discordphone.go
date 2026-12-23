@@ -62,7 +62,7 @@ func (s *shell) phoneDiscordSettings() {
 			about = locales.DiscordAboutLinked()
 		}
 		s.row(title, about, func() {
-			s.toggle(func(st *settings.Settings) *bool { return &st.DiscordPresence }, title)
+			s.toggle(func(st *settings.Settings) *bool { return &st.DiscordPresence }, title).Key("discord")
 		}, "discord status rich presence")
 		if links {
 			s.phoneDiscordAccountRow()

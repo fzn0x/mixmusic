@@ -189,7 +189,7 @@ func (s *shell) findHead() {
 		// Screen readers hear the group in the link's name, as the
 		// groups of a section show a link each.
 		name := settingsTabName(section)
-		in := s.linkOf(locales.SettingsShowIn(name), "").Style(style.FontSize(s.lk.smallSize())).
+		in := s.linkOf(locales.SettingsShowIn(name), "").Key("find-in-"+section).Style(style.FontSize(s.lk.smallSize())).
 			Label(locales.SettingsShowGroupIn(s.lk.words(group), name))
 		in.OnClick(func() {
 			f.reveal = group

@@ -36,7 +36,7 @@ func (s *shell) remoteQueue(id string, v app.RemoteView) {
 		if !v.CanQueue {
 			return
 		}
-		clear := s.buttonBase().Key("remote-queue-clear").Label(locales.RemoteQueueClearLabel(name)).Style(style.Cursor(style.CursorPointer))
+		clear := s.buttonBase().Key("remote-clear").Label(locales.RemoteQueueClearLabel(name)).Style(style.Cursor(style.CursorPointer))
 		clear.OnClick(func() {
 			s.remoteDo(id, remote.Command{Op: remote.OpClear})
 		})

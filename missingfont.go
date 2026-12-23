@@ -36,7 +36,7 @@ func (s *shell) missingFontRow() {
 		return
 	}
 	s.row(locales.MissingFontTitle(), locales.MissingFontDesc(), func() {
-		s.toggle(func(st *settings.Settings) *bool { return &st.FontNotice }, locales.MissingFontTitle())
+		s.toggle(func(st *settings.Settings) *bool { return &st.FontNotice }, locales.MissingFontTitle()).Key("missing-font")
 	}, "fonts letters blank tofu missing cjk chinese japanese korean emoji")
 }
 

@@ -73,7 +73,7 @@ func (s *shell) desktopSettings() {
 			// The system says, beside the main thread.
 			login := fetch(s, "openAtLogin", func(context.Context) (bool, error) { return s.svc.Preferences.OpenAtLogin(), nil })
 			on := ui.NewSignal(login.value)
-			s.switchOf(on, locales.DesktopSettingsLogin()).Disabled(!login.done).OnChange(func() {
+			s.switchOf(on, locales.DesktopSettingsLogin()).Key("login").Disabled(!login.done).OnChange(func() {
 				v := on.Peek()
 				login.value = v
 				go func() {
@@ -316,12 +316,12 @@ func (s *shell) updateSettings() {
 		}
 		s.row(locales.UpdatesCheckTitle(), locales.UpdatesCheckAbout(asks, last), func() {
 			on := ui.NewSignal(checks)
-			s.switchOf(on, locales.UpdatesCheckTitle()).OnChange(func() { set(on.Peek(), u.AutomaticDownloads) })
+			s.switchOf(on, locales.UpdatesCheckTitle()).Key("update-checks").OnChange(func() { set(on.Peek(), u.AutomaticDownloads) })
 		})
 		if u.Enabled {
 			s.row(locales.UpdatesInstallTitle(), locales.UpdatesInstallAbout(), func() {
 				on := ui.NewSignal(downloads)
-				s.switchOf(on, locales.UpdatesInstallTitle()).OnChange(func() { set(u.AutomaticChecks || on.Peek(), on.Peek()) })
+				s.switchOf(on, locales.UpdatesInstallTitle()).Key("update-downloads").OnChange(func() { set(u.AutomaticChecks || on.Peek(), on.Peek()) })
 			})
 		}
 	})

@@ -287,7 +287,7 @@ func (s *shell) asioOutputsRow() {
 	}
 	chosen := ui.NewSignal(current)
 	s.rowOf(locales.AsioOutputs(), locales.AsioOutputsDescription(deviceName(d)), func() {
-		s.selectOf(chosen, titles).Style(style.Width(160), style.MinWidth(96), style.Shrink(1)).Label(locales.AsioOutputs()).OnChange(func() {
+		s.selectOf(chosen, titles).Key("asio-outputs").Style(style.Width(160), style.MinWidth(96), style.Shrink(1)).Label(locales.AsioOutputs()).OnChange(func() {
 			if i := slices.Index(titles, chosen.Peek()); i >= 0 && firsts[i] != s.set.OutputDevice.FirstOutput {
 				s.set.OutputDevice.FirstOutput = firsts[i]
 				s.save()

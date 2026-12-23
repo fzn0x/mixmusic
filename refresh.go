@@ -161,7 +161,7 @@ func (s *shell) refreshButton() {
 			tip = locales.RefreshTipShortcut(label)
 		}
 	}
-	b := s.buttonBase().Style(style.Width(32), style.Height(32), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer),
+	b := s.buttonBase().Key("refresh").Style(style.Width(32), style.Height(32), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer),
 		style.TextColor(k.muted), style.When(func() bool { return !s.refreshing() }, s.hover(style.Background(k.hover), style.TextColor(k.text)), style.Pressed(style.Background(k.press))), dim).
 		Label(locales.RefreshThisPage()).Tooltip(tip).Disabled(s.nothingToRefresh)
 	b.OnClick(func() {

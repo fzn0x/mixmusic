@@ -219,7 +219,7 @@ func (s *shell) zoomRow() {
 			}
 		}
 		picked := ui.NewSignal(chosen)
-		s.selectOf(picked, labels).Style(style.Width(120)).Label(locales.MenuZoomLabel()).OnChange(func() {
+		s.selectOf(picked, labels).Key("zoom").Style(style.Width(120)).Label(locales.MenuZoomLabel()).OnChange(func() {
 			for i, l := range labels {
 				if l == picked.Peek() {
 					s.setZoom(settings.ZoomSteps[i])

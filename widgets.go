@@ -369,7 +369,7 @@ func (s *shell) pageHeaderWith(title string, pivots []string, counts []int, sele
 				for i, p := range pivots {
 					p := k.words(p)
 					on := func() bool { return selected.Get() == i }
-					b := s.buttonBase().Label(p).Style(style.Cursor(style.CursorPointer), style.TextColor(k.text.Alpha(0.38)),
+					b := s.buttonBase().Key("pivot-"+p).Label(p).Style(style.Cursor(style.CursorPointer), style.TextColor(k.text.Alpha(0.38)),
 						s.hover(style.TextColor(k.text.Alpha(0.7))), style.When(on, style.TextColor(k.text), s.hover(style.TextColor(k.text))))
 					b.OnClick(func() { selected.Set(i) })
 					b.Children(func() {
@@ -440,7 +440,7 @@ func (s *shell) chipsWith(pivots []string, counts []int, selected *ui.Signal[int
 	ui.Row().Style(style.Gap(8), style.Wrap(true), style.Align(style.Center)).Children(func() {
 		for i, p := range pivots {
 			on := func() bool { return selected.Get() == i }
-			b := s.buttonBase().Style(style.Height(32), style.Padding(0, 16, 0, 16), style.Gap(6), style.Radius(k.round(32)), style.Cursor(style.CursorPointer),
+			b := s.buttonBase().Key("pivot-"+p).Style(style.Height(32), style.Padding(0, 16, 0, 16), style.Gap(6), style.Radius(k.round(32)), style.Cursor(style.CursorPointer),
 				style.Background(k.surface2), style.TextColor(k.text), s.hover(style.Background(k.surface2.Mix(k.text, 0.08))), style.Pressed(style.Background(k.surface3)),
 				style.When(on, style.Background(k.selected), style.TextColor(k.selectedText), s.hover(style.Background(k.selected)), style.Pressed(style.Background(k.selected))),
 				s.pressLook(0.95, 0)).Label(p)

@@ -197,7 +197,7 @@ func (s *shell) queueEntries() {
 		case qlPlayedHead:
 			ui.Text(k.words(locales.PanelPlayed())).Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(k.muted), mygostyle.Padding(0, 8, 6))
 		case qlNowHead:
-			ui.Text(k.words(locales.NowPlayingTitle())).Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(k.accent), mygostyle.Padding(0, 8, 6))
+			ui.Text(k.words(locales.NowPlayingTitle())).Key("queue-now").Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(k.accent), mygostyle.Padding(0, 8, 6))
 		case qlEmpty:
 			text := locales.PanelQueueEmpty()
 			if s.play.Peek().Index < 0 {

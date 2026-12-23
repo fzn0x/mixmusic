@@ -248,7 +248,7 @@ func (s *shell) phonePlayerBar() {
 						return
 					}
 					t := cur.Track
-					open := s.buttonBase().Key("phone-open").Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Gap(10), mygostyle.Justify(mygostyle.Start), mygostyle.Cursor(mygostyle.CursorPointer)).Label(locales.PlayerOpenNowPlaying())
+					open := s.buttonBase().Key("phone-now").Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Gap(10), mygostyle.Justify(mygostyle.Start), mygostyle.Cursor(mygostyle.CursorPointer)).Label(locales.PlayerOpenNowPlaying())
 					open.ContextMenu(func(m *ui.Menu) { s.trackMenu(m, t) })
 					open.OnClick(func() {
 						s.openNowSheet()

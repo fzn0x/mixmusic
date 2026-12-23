@@ -241,7 +241,7 @@ func (s *shell) headphonesDialog() {
 		})
 		// The list gives up room in a window too short for it, and
 		// scrolls; it makes the rows in view alone.
-		ui.Column().Style(style.MaxHeight(420), style.MinHeight(0)).Children(func() {
+		ui.Column().Key("headphones-scroll").Style(style.MaxHeight(420), style.MinHeight(0)).Children(func() {
 			rows := func() []headphonesItem {
 				hp.ver.Get()
 				hp.query.Get()

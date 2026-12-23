@@ -41,7 +41,9 @@ func (s *shell) viewOf(key string) *episodeView {
 
 // wantsAll reports whether the view lists every episode of the show: the
 // oldest first, or a search.
-func (v *episodeView) wantsAll() bool { return v.oldest.Get() || strings.TrimSpace(v.query.Get()) != "" }
+func (v *episodeView) wantsAll() bool {
+	return v.oldest.Get() || strings.TrimSpace(v.query.Get()) != ""
+}
 
 // shownEpisodes are the episodes of e the view lists, played tells, with
 // hide played: those that match its words, in its order.

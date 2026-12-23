@@ -49,7 +49,7 @@ func (s *shell) remoteComputersPage() {
 			}
 			ui.Column().Style(style.Gap(4)).Children(func() {
 				for _, cm := range computers {
-					row := s.buttonBase().Key("remote-computer-" + cm.ID).Style(style.Height(k.row), style.Padding(0, 12, 0, 12), style.Gap(16), style.Justify(style.Start), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer),
+					row := s.buttonBase().Key("remote-computer-"+cm.ID).Style(style.Height(k.row), style.Padding(0, 12, 0, 12), style.Gap(16), style.Justify(style.Start), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer),
 						style.Pressed(style.Background(k.press))).Label(cm.Name)
 					row.OnClick(func() {
 						s.navigate(remotePath(cm.ID))

@@ -11,6 +11,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/dislikes"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -24,8 +25,8 @@ type dislikeEstimate struct {
 
 // dislikesOf asks for the estimate of the dislikes of t, when it plays as
 // now tells; tests replace it.
-var dislikesOf = func(s *shell, ctx context.Context, t media.Track) (dislikeEstimate, error) {
-	n, ok, err := s.svc.Player.Dislikes(ctx, t, s.playingSource(t))
+var dislikesOf = func(s *shell, ctx context.Context, t media.Track, now *player.Source) (dislikeEstimate, error) {
+	n, ok, err := s.svc.Player.Dislikes(ctx, t, now)
 	return dislikeEstimate{n, ok}, err
 }
 
@@ -41,7 +42,9 @@ func (s *shell) dislikeRows(t media.Track) {
 	if !s.set.ShowDislikes {
 		return
 	}
-	l := fetch(s, trackDislikesKey(t), func(ctx context.Context) (dislikeEstimate, error) { return dislikesOf(s, ctx, t) })
+	// Read here, as signals are the main thread's alone.
+	now := s.playingSource(t)
+	l := fetch(s, trackDislikesKey(t), func(ctx context.Context) (dislikeEstimate, error) { return dislikesOf(s, ctx, t, now) })
 	if !l.done || l.err != nil || !l.value.found {
 		return
 	}

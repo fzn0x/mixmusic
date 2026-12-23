@@ -57,6 +57,8 @@ func TestLyricSizeSliderReachesTheEnds(t *testing.T) {
 			t.Errorf("%d steps from the start the size is %v, not %v", i, got, want)
 		}
 	}
+	// The slider saves once it rests (saveSoon).
+	tt.Advance(time.Second)
 	if got := newShell(s.a, s.p).set.LyricsSize; got != 1.7 {
 		t.Errorf("the size kept is %v", got)
 	}

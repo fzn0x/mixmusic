@@ -14,6 +14,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -318,8 +319,10 @@ type videoView struct {
 	// what the page was told last, and lastSrc the picture it plays, of
 	// lastTrack, which it keeps while none shows, to go on with when it
 	// shows again.
-	want      videoWant
-	built     bool
+	want  videoWant
+	built bool
+	// by are the pictures made, the last of which says what the page does.
+	by        []*byte
 	shown     bool
 	sent      videoSent
 	lastSrc   *app.VideoSource
@@ -1132,18 +1135,25 @@ func (s *shell) setVideoQuality(lines int) {
 // the component goes (followVideo).
 func (s *shell) wantVideo(src *app.VideoSource, want func() videoWant) {
 	v := &s.video
+	// Made again, the new picture may come before the old one goes: the one
+	// made last says what the page does.
+	by := new(byte)
+	v.by = append(v.by, by)
 	ui.WatchFunc(func() struct{} {
 		s.play.Get()
 		s.pos.Get()
 		s.prefs.Get()
 		return struct{}{}
 	}, func(struct{}, struct{}) {
-		v.built, v.want, v.pictured = true, want(), src
-		s.followVideo()
+		if v.by[len(v.by)-1] == by {
+			v.built, v.want, v.pictured = true, want(), src
+			s.followVideo()
+		}
 	}, nil)
 	c := ui.Current()
 	ui.OnCleanup(func() {
-		v.built = false
+		v.by = slices.DeleteFunc(v.by, func(b *byte) bool { return b == by })
+		v.built = v.built && len(v.by) > 0
 		// A picture made again follows at once; the next one asks the page
 		// before it stops.
 		c.Post(s.followVideo)

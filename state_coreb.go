@@ -22,4 +22,6 @@ type stateCoreB struct {
 	installSig *ui.Signal[installState]
 	// edgeVer counts the moves of the edges the user drags (edgeMoved).
 	edgeVer *ui.Signal[int]
+	// picksVer counts the changes of what is selected (picked).
+	picksVer *ui.Signal[int]
 }

@@ -70,7 +70,6 @@ func (s *shell) nowSheet() {
 // the chip of the page shown into view as it changes.
 func (s *shell) nowSheetContent() {
 	pg := s.phone.pageSig()
-	titles := []string{locales.NowPlayingTitle(), s.lyricsTitle(), locales.PanelUpNext(), locales.CommentsTitle()}
 	ui.Row().Style(style.NoShrink(true), style.Gap(8), style.Align(style.Center), style.Padding(0, 12, 8)).Children(func() {
 		s.iconButton("sheet-close", "chevronDown", locales.PanelClose(locales.NowPlayingTitle()), false, 20).OnClick(func() {
 			s.phone.sheetSig().Set(false)
@@ -83,11 +82,11 @@ func (s *shell) nowSheetContent() {
 			scroll.ScrollTo(scroll.MaxX()*float32(page)/float32(sheetPages-1), 0, ui.Smooth)
 		})
 		chips.TrackScroll(scroll).Children(func() {
-			words := make([]string, len(titles))
-			for i, t := range titles {
-				words[i] = s.lk.words(t)
-			}
-			s.chips(words, nil, pg)
+			// The lyrics' chip names an episode's details as one plays.
+			ui.DynamicOn(s.lyricsTitle, func(lyrics string) {
+				k := &s.lk
+				s.chips([]string{k.words(locales.NowPlayingTitle()), k.words(lyrics), k.words(locales.PanelUpNext()), k.words(locales.CommentsTitle())}, nil, pg)
+			})
 		})
 	})
 	sheetPager(pg, sheetPages, func(i int) {

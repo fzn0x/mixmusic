@@ -9,6 +9,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/locales"
 	"github.com/fzn0x/mixmusic/lyrics"
 )
 
@@ -94,6 +95,29 @@ func TestEpisodeDetailsTab(t *testing.T) {
 	}
 	if _, ok := tt.Find("Lyrics"); !ok {
 		t.Error("the player bar's button doesn't say Lyrics for a song")
+	}
+}
+
+// TestSheetNamesWhatPlays has the now playing sheet's chip of the lyrics
+// name an episode's details as one starts under the open sheet, and the
+// lyrics again on a song.
+func TestSheetNamesWhatPlays(t *testing.T) {
+	asDevice(t, "android", 390, 844)
+	s := detailsShell(t, &loaded[media.EpisodeDetails]{done: true, value: testDetails()})
+	tt := testerOf(t, s, 390, 844)
+	s.openNowSheet()
+	drain(s)
+	tt.Advance(time.Second)
+	details, song := s.lk.words(locales.EpisodeDetails()), s.lk.words(locales.EpisodeLyrics())
+	if texts := tt.Texts(); countText(texts, details) != 1 || countText(texts, song) != 0 {
+		t.Fatalf("on an episode the sheet's chips are %q", texts)
+	}
+	s.p.Next()
+	s.settle(t, func(st player.State) bool { cur, _ := st.Current(); return cur.Track.ID == testTracks[0].ID })
+	drain(s)
+	tt.Advance(time.Second)
+	if texts := tt.Texts(); countText(texts, song) != 1 || countText(texts, details) != 0 {
+		t.Errorf("on a song the sheet's chips are %q", texts)
 	}
 }
 

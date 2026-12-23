@@ -178,8 +178,10 @@ func TestKeepOnTopMenu(t *testing.T) {
 	// MyGo checks it before it calls Click.
 	item.Checked = true
 	item.Click(item, nil)
+	// The click's change runs in the window's next frame, which the window
+	// then hears of, as the app tells it of the save.
 	drain(s)
-	tt.Frame()
+	drain(s)
 	if !s.svc.Preferences.Get().KeepOnTop || !slices.Equal(told(), []bool{true}) {
 		t.Errorf("the item saved keepOnTop %v, told the window %v", s.svc.Preferences.Get().KeepOnTop, told())
 	}

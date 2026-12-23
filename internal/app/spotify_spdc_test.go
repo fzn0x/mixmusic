@@ -159,8 +159,11 @@ func TestSpotifyPasteSPDCAndPlaybackFallback(t *testing.T) {
 	if !st.Spotify.SignedIn || !st.Spotify.WebSession || st.Spotify.Profile == nil || st.Spotify.Profile.Name != "Web User" {
 		t.Fatalf("unexpected account status: %+v", st.Spotify)
 	}
-	if got := a.settings.Get().SpotifyPlayback; got != settings.SpotifyPlaybackMatch {
-		t.Errorf("SpotifyPlayback = %q, want %q", got, settings.SpotifyPlaybackMatch)
+	// The choice stays as the user set it: a sign-in with a Client ID
+	// later plays Spotify in MixMusic again, with nothing to set back
+	// (#1513).
+	if got := a.settings.Get().SpotifyPlayback; got != settings.SpotifyPlaybackHere {
+		t.Errorf("SpotifyPlayback = %q, want %q kept", got, settings.SpotifyPlaybackHere)
 	}
 
 	// Changing SpotifyClientID should not log out an sp_dc web session.
@@ -172,11 +175,8 @@ func TestSpotifyPasteSPDCAndPlaybackFallback(t *testing.T) {
 		t.Error("changing SpotifyClientID signed out the sp_dc web session")
 	}
 
-	// Even if SpotifyPlaybackHere is forced, a web session routes through PrepareStream instead of failing with missing streaming scope.
-	_ = a.settings.Update(func(s *settings.Settings) error {
-		s.SpotifyPlayback = settings.SpotifyPlaybackHere
-		return nil
-	})
+	// In MixMusic, a web session's tracks play from YouTube Music
+	// (PrepareStream), rather than fail for the missing streaming scope.
 	src, err := (&Player{a: a}).Prepare(context.Background(), media.Track{
 		ID:     "sp:ep1",
 		Source: media.SourceSpotify,

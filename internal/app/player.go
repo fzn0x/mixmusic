@@ -100,7 +100,10 @@ func (p *Player) Prepare(ctx context.Context, track media.Track) (PlaybackSource
 	}
 	if track.Source == media.SourceSpotify {
 		mode := p.a.settings.Get().SpotifyPlays()
-		if mode == settings.SpotifyPlaybackHere && p.a.spotify.IsWebSession() && !p.a.spotify.Granted("streaming") {
+		if mode == settings.SpotifyPlaybackHere && p.a.webSessionCantStream() {
+			if p.a.webSessionHidesSpotify(mode) {
+				p.a.tellWebSessionPlays()
+			}
 			return p.PrepareStream(ctx, track)
 		}
 		if mode == settings.SpotifyPlaybackConnect || mode == settings.SpotifyPlaybackHere {

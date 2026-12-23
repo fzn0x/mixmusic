@@ -149,7 +149,15 @@ func (s *shell) markTip(bar ui.Element, dur func() time.Duration, pad float32, r
 // leaving, as an element has one OnHover.
 func markTipOf(bar ui.Element, marks func() seekMarks, dur func() time.Duration, pad float32, rtl bool, hover ...func(in bool)) {
 	tip := ui.NewSignal("")
-	bar.Tooltip(tip)
+	// MyGo waits to show a tip as the pointer comes to an element that has
+	// one: over the bar, one comes and goes with what is marked there.
+	bar.Children(func() {
+		ui.DynamicOn(tip.Get, func(text string) {
+			if text != "" {
+				ui.Box().Role(ui.RoleNone).Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Right(0), style.Bottom(0)).Tooltip(text)
+			}
+		})
+	})
 	bar.OnPointerMove(func(x, _ float32) {
 		m := marks()
 		if !m.any() {

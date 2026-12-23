@@ -52,7 +52,8 @@ func TestMiniSeekWavy(t *testing.T) {
 	if differ(wave, straight) == 0 {
 		t.Fatal("the mini player's progress stays straight while the track plays")
 	}
-	if !tt.FrameRequested() {
+	// A wave slower than the display paints again by a timer, at its rate.
+	if next, ok := tt.NextTimer(); !tt.FrameRequested() && !(ok && next <= time.Duration(float32(time.Second)/waveRate)) {
 		t.Error("the wave asks for no frames while the track plays")
 	}
 	was := builds

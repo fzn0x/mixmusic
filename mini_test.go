@@ -4,8 +4,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/egoist/mygo/ui"
-
 	"github.com/fzn0x/mixmusic/internal/player"
 )
 

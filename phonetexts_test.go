@@ -65,7 +65,8 @@ func TestPhoneTextsNameNoKeys(t *testing.T) {
 		s := newTestShell(t)
 		// Tall, so that every row of a section lays out.
 		tt := testerOf(t, s, c.size[0], 14000)
-		s.home.editing, s.tabs.editing = true, true
+		s.homeEditing().Set(true)
+		s.tabsEditing().Set(true)
 		for _, text := range keysTexts(s) {
 			show(s, tt, text.path)
 			want, not := text.keys, text.touch

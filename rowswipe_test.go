@@ -465,9 +465,8 @@ func TestTouchpadNeverStartsFrom(t *testing.T) {
 
 // pad unit tests: the gesture's state, without a window.
 
-func padEvent(t time.Time, dx, dy float32) ui.InputEvent {
-	// TODO(mygo 1.0): this ui.InputKind is gone: use OnPointer (ui.PointerEvent), OnPointerMove, OnKey (ui.KeyEvent), OnScroll, OnPinch and OnTouch
-	return ui.InputEvent{Kind: ui.InputScroll, Time: t, DX: dx, DY: dy, Precise: true}
+func padEvent(dx, dy float32) ui.ScrollEvent {
+	return ui.ScrollEvent{DX: dx, DY: dy, Precise: true}
 }
 
 // TestRowSwipePadStates tells a gesture's ends, as pull to refresh's do:
@@ -480,7 +479,7 @@ func TestRowSwipePadStates(t *testing.T) {
 	at := time.Unix(100, 0)
 	step := func(dx, dy float32) bool {
 		at = at.Add(16 * time.Millisecond)
-		return w.scroll("k", padEvent(at, dx, dy), acts, false)
+		return w.scroll("k", padEvent(dx, dy), at, acts, false)
 	}
 	for range 6 {
 		step(-20, 0)
@@ -489,7 +488,7 @@ func TestRowSwipePadStates(t *testing.T) {
 		t.Fatalf("the gesture slid the row by %v", w.by)
 	}
 	// The fingers left, which macOS and Linux tell.
-	if !w.scroll("k", padEvent(at, 0, 0), acts, false) || ran != 1 {
+	if !w.scroll("k", padEvent(0, 0), at, acts, false) || ran != 1 {
 		t.Fatalf("the end ran %d", ran)
 	}
 	// A fling after it, as plain scrolling, slides nothing.
@@ -514,16 +513,16 @@ func TestRowSwipePadStates(t *testing.T) {
 		step(-20, 0)
 	}
 	at = at.Add(16 * time.Millisecond)
-	ev := padEvent(at, -20, 0)
+	ev := padEvent(-20, 0)
 	ev.Momentum = true
-	if !w.scroll("k", ev, acts, false) || ran != 12 {
+	if !w.scroll("k", ev, at, acts, false) || ran != 12 {
 		t.Errorf("momentum ended it with %d", ran)
 	}
 	// Nothing inside the row scrolls sideways.
 	w = rowSwipe{}
 	at = at.Add(time.Second)
 	for range 6 {
-		if w.scroll("k", padEvent(at, -20, 0), acts, true) {
+		if w.scroll("k", padEvent(-20, 0), at, acts, true) {
 			t.Fatal("scrolling over what scrolls sideways slid the row")
 		}
 		at = at.Add(16 * time.Millisecond)

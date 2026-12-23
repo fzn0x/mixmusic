@@ -142,8 +142,8 @@ func TestSlideOverKeepsTheSheet(t *testing.T) {
 	for _, w := range []int{375, 507, 599, 600, 694, 939, 694, 599, 320} {
 		tt.Resize(float32(w), 820)
 		tt.Frame()
-		if !s.phone.sheet || panelOfPage(s.phone.pages.Page) != panelQueue {
-			t.Errorf("%d wide: the sheet is open %v on page %d, want the queue", w, s.phone.sheet, s.phone.pages.Page)
+		if !s.phone.sheet.Peek() || panelOfPage(s.phone.pages.Peek()) != panelQueue {
+			t.Errorf("%d wide: the sheet is open %v on page %d, want the queue", w, s.phone.sheet.Peek(), s.phone.pages.Peek())
 		}
 	}
 }

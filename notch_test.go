@@ -57,7 +57,7 @@ func newNotchTest(t *testing.T, s *shell, h housing) *notchTest {
 	x.n = &notch{s: s, housing: h, host: x.host}
 	x.n.place = func(r mygo.Rectangle) { x.placed = append(x.placed, r) }
 	r := h.compact()
-	x.tt = ui.NewTester(x.n.view, float32(r.Width), float32(r.Height))
+	x.tt = newTester(t, s, x.n.view, float32(r.Width), float32(r.Height))
 	x.frame()
 	return x
 }

@@ -51,7 +51,7 @@ func newFloatingTest(t *testing.T, ly lyrics.Lyrics) *floatingTest {
 	s.settle(t, func(st player.State) bool { return st.Playing })
 	x := &floatingTest{t: t, s: s}
 	x.f = &floating{s: s, lock: func(locked bool) { x.locks = append(x.locks, locked) }}
-	x.tt = ui.NewTester(x.f.view, floatingWidth, floatingHeight)
+	x.tt = newTester(t, s, x.f.view, floatingWidth, floatingHeight)
 	x.frame()
 	return x
 }
@@ -256,7 +256,7 @@ func TestFloatingColour(t *testing.T) {
 func TestFloatingEpisode(t *testing.T) {
 	s := detailsShell(t, &loaded[media.EpisodeDetails]{done: true, value: testDetails()})
 	f := &floating{s: s, lock: func(bool) {}}
-	tt := newTester(t, f, f.view, floatingWidth, floatingHeight)
+	tt := newTester(t, s, f.view, floatingWidth, floatingHeight)
 	drain(s)
 	tt.Frame()
 	if !tt.HasText("Dusk") || !tt.HasText("The barn") || tt.HasText("Paper boats on the river") {
@@ -295,8 +295,7 @@ func TestSungLook(t *testing.T) {
 	line := floatingSong.Lines[0]
 	key := sungKey{line.Text, ui.Font{Size: 32}, 800, ui.LeftToRight}
 	start := shapeSung(key, line.Words)
-	// TODO(mygo 1.0): ui.NewTextShadow(x, y, blur, color) is the attribute ui.TextShadow(x, y, blur, color) in 1.0, given to Style
-	middle := shapeSungWith(key, sungLook{shadow: ui.NewTextShadow(0, 1, 3, floatingShadow), align: style.Center}, line.Words)
+	middle := shapeSungWith(key, sungLook{shadow: ui.TextShadow(0, 1, 3, floatingShadow), align: style.Center}, line.Words)
 	if len(start.rows) != 1 || len(middle.rows) != 1 {
 		t.Fatalf("%d and %d rows", len(start.rows), len(middle.rows))
 	}

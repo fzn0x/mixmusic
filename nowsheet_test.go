@@ -27,7 +27,7 @@ func sheetShell(t *testing.T) (*shell, *ui.Tester) {
 	show(s, tt, "/")
 	tapOn(t, s, tt, locales.PlayerOpenNowPlaying())
 	settle(tt)
-	if !s.phone.sheet {
+	if !s.phone.sheet.Peek() {
 		t.Fatal("the player bar opened no sheet")
 	}
 	return s, tt
@@ -67,17 +67,17 @@ func TestPhoneNowPlayingSheet(t *testing.T) {
 	}
 	tapOn(t, s, tt, s.lk.words(locales.PanelUpNext()))
 	settle(tt)
-	if s.phone.pages.Page != sheetQueue || !tt.HasText("Strobe") {
-		t.Fatalf("Up next shows page %d: %q", s.phone.pages.Page, tt.Texts())
+	if s.phone.pages.Peek() != sheetQueue || !tt.HasText("Strobe") {
+		t.Fatalf("Up next shows page %d: %q", s.phone.pages.Peek(), tt.Texts())
 	}
 	fingerSwipe(tt, 60, 500, 340, 500)
-	if s.phone.pages.Page != sheetLyrics {
-		t.Errorf("a swipe from the queue went to page %d, want the lyrics", s.phone.pages.Page)
+	if s.phone.pages.Peek() != sheetLyrics {
+		t.Errorf("a swipe from the queue went to page %d, want the lyrics", s.phone.pages.Peek())
 	}
 	tt.Key(0, ui.KeyEscape)
 	settle(tt)
-	if _, ok := tt.Find(locales.PlayerShuffle()); s.phone.sheet || ok {
-		t.Errorf("Escape left the sheet open %v, its controls showing %v", s.phone.sheet, ok)
+	if _, ok := tt.Find(locales.PlayerShuffle()); s.phone.sheet.Peek() || ok {
+		t.Errorf("Escape left the sheet open %v, its controls showing %v", s.phone.sheet.Peek(), ok)
 	}
 }
 
@@ -113,9 +113,9 @@ func TestPhoneSheetSeekKeepsTheFinger(t *testing.T) {
 			at[dir] = s.seekTo
 			tt.FingerUp(pt(x+dir*96, y))
 			settle(tt)
-			if moved.X != bar.X || s.phone.pages.Page != sheetPlaying {
+			if moved.X != bar.X || s.phone.pages.Peek() != sheetPlaying {
 				t.Errorf("a drag of %+.0f after %v: the bar went from %v to %v, and the sheet to page %d",
-					dir*96, hold, bar.X, moved.X, s.phone.pages.Page)
+					dir*96, hold, bar.X, moved.X, s.phone.pages.Peek())
 			}
 		}
 		// 96 DIPs either way of the bar's middle: a third of the track at least.
@@ -187,8 +187,8 @@ func TestPhoneSheetSeekBackAndForth(t *testing.T) {
 		if s.seekTo >= midpoint-20 {
 			t.Errorf("%dx%d: dragging left sought %.1f s, want below %.1f s", d.w, d.h, s.seekTo, midpoint-20)
 		}
-		if !s.phone.sheet || s.phone.pages.Page != sheetPlaying || moved.X != bar.X || moved.Y < bar.Y-0.5 || moved.Y > bar.Y+0.5 {
-			t.Errorf("%dx%d: sheet=%v page=%d bar moved from %v to %v", d.w, d.h, s.phone.sheet, s.phone.pages.Page, bar, moved)
+		if !s.phone.sheet.Peek() || s.phone.pages.Peek() != sheetPlaying || moved.X != bar.X || moved.Y < bar.Y-0.5 || moved.Y > bar.Y+0.5 {
+			t.Errorf("%dx%d: sheet=%v page=%d bar moved from %v to %v", d.w, d.h, s.phone.sheet.Peek(), s.phone.pages.Peek(), bar, moved)
 		}
 		for _, pt := range [][2]float32{
 			{x - 20, y + d.dirY*16},
@@ -204,7 +204,7 @@ func TestPhoneSheetSeekBackAndForth(t *testing.T) {
 		tt.FingerUp(pt(x+60, y+d.dirY*18))
 		settle(tt)
 		sought(s)
-		if !s.phone.sheet {
+		if !s.phone.sheet.Peek() {
 			t.Errorf("%dx%d: releasing the seek bar closed the sheet", d.w, d.h)
 		}
 		if got := s.p.State().Position.Seconds(); got < want-1 || got > want+1 {
@@ -219,27 +219,27 @@ func TestPhoneSheetSeekBackAndForth(t *testing.T) {
 func TestPhoneNowPlayingSheetCloses(t *testing.T) {
 	s, tt := sheetShell(t)
 	fingerSwipe(tt, 195, 60, 195, 820)
-	if s.phone.sheet {
+	if s.phone.sheet.Peek() {
 		t.Error("a swipe down left the sheet open")
 	}
 
 	s, tt = sheetShell(t)
 	tapOn(t, s, tt, locales.PanelClose(locales.NowPlayingTitle()))
 	settle(tt)
-	if s.phone.sheet {
+	if s.phone.sheet.Peek() {
 		t.Error("its close button left the sheet open")
 	}
 
 	s, tt = sheetShell(t)
 	tt.Resize(1280, 820)
-	if s.phone.sheet {
+	if s.phone.sheet.Peek() {
 		t.Error("a window as wide as a computer's kept the sheet")
 	}
 
 	s, tt = sheetShell(t)
 	s.navigate(albumPath("yt:album"))
 	tt.Frame()
-	if s.phone.sheet {
+	if s.phone.sheet.Peek() {
 		t.Error("another page shown, the sheet stayed open over it")
 	}
 }
@@ -295,7 +295,7 @@ func TestPhoneNowPlayingSheetStage(t *testing.T) {
 		t.Error("the sheet's full screen button left the lyrics closed")
 	}
 	s.stage.open = false
-	s.phone.pages.Page = sheetLyrics
+	s.phone.pages.Set(sheetLyrics)
 	settle(tt)
 	tapOn(t, s, tt, locales.LyricsFullScreen())
 	if !s.stage.open {
@@ -361,7 +361,7 @@ func sheetLyricsAt(t *testing.T, sec int) (s *shell, tt *ui.Tester, at func(sec 
 	tt = testerOf(t, s, 393, 873)
 	was := lyricsNow
 	t.Cleanup(func() { lyricsNow = was })
-	lyricsNow = tt.Now
+	lyricsNow = func() time.Time { return s.ctx.Now() }
 	at = func(sec int) {
 		t.Helper()
 		pos := time.Duration(sec) * time.Second
@@ -371,7 +371,7 @@ func sheetLyricsAt(t *testing.T, sec int) (s *shell, tt *ui.Tester, at func(sec 
 	}
 	at(sec)
 	s.openNowSheet()
-	s.phone.pages.Page = sheetLyrics
+	s.phone.pages.Set(sheetLyrics)
 	tt.Frame()
 	tt.Advance(time.Second)
 	return s, tt, at

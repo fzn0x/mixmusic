@@ -601,7 +601,7 @@ func TestPhoneSheetVideo(t *testing.T) {
 	tt.Resize(390, 844)
 	show(s, tt, "/")
 	click(t, s, tt, "Open now playing")
-	if !s.phone.sheet {
+	if !s.phone.sheet.Peek() {
 		t.Fatal("the sheet didn't open")
 	}
 	tt.Advance(time.Second)

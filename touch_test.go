@@ -167,16 +167,11 @@ func TestPhoneTilePlays(t *testing.T) {
 // pulls as MyGo tells a pull (pullToRefresh).
 func TestPhonePullRefresh(t *testing.T) {
 	defer func(was bool) { onPhone = was }(onPhone)
-	// TODO(mygo 1.0): ui.RefreshState is gone: .PullToRefresh(refreshing *ui.Signal[bool], fn)
-	defer func(was func(ui.Element, *ui.RefreshState) bool) { pullToRefresh = was }(pullToRefresh)
-	pulls := 0
-	pullToRefresh = func(_ ui.Element, r *ui.RefreshState) bool {
-		if pulls == 0 {
-			return false
-		}
-		pulls--
-		r.Refreshing = true
-		return true
+	defer func(was func(ui.Element, *ui.Signal[bool], func())) { pullToRefresh = was }(pullToRefresh)
+	// pull pulls as a finger does: the indicator spins, and the page asks.
+	var pull func()
+	pullToRefresh = func(_ ui.Element, refreshing *ui.Signal[bool], refresh func()) {
+		pull = func() { refreshing.Set(true); refresh() }
 	}
 	s, tt, l := touchAlbum(t, true, 390, 844)
 	notches(tt, 195, 400, 3)
@@ -184,17 +179,17 @@ func TestPhonePullRefresh(t *testing.T) {
 		t.Error("a phone shows the wheel's strip")
 	}
 	asks := l.asks
-	pulls = 1
+	pull()
 	tt.Frame()
-	if l.asks == asks || !s.pull.touch.Refreshing {
-		t.Fatalf("a pull asked again %v, the indicator spins %v", l.asks != asks, s.pull.touch.Refreshing)
+	if l.asks == asks || !s.pull.touchN.Peek() {
+		t.Fatalf("a pull asked again %v, the indicator spins %v", l.asks != asks, s.pull.touchN.Peek())
 	}
 	// The answers come as the window's would (Window.Update): each with a
 	// frame. The page asks again on a goroutine of its own (fetch), which
 	// five frames in a row, of no time, didn't always wait for on a busy
 	// machine: waitRefreshed waits for the answer itself.
 	waitRefreshed(t, s, tt)
-	if s.pull.touch.Refreshing {
+	if s.pull.touchN.Peek() {
 		t.Error("the page has what it asked for, and the indicator spins")
 	}
 }

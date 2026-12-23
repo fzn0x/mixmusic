@@ -33,8 +33,8 @@ func longQueueSheet(t *testing.T) (*shell, *ui.Tester) {
 	settle(tt)
 	tapOn(t, s, tt, s.lk.words(locales.PanelUpNext()))
 	settle(tt)
-	if s.phone.pages.Page != sheetQueue || !tt.HasText("Song 03") {
-		t.Fatalf("Up next shows page %d: %q", s.phone.pages.Page, tt.Texts())
+	if s.phone.pages.Peek() != sheetQueue || !tt.HasText("Song 03") {
+		t.Fatalf("Up next shows page %d: %q", s.phone.pages.Peek(), tt.Texts())
 	}
 	return s, tt
 }

@@ -42,8 +42,8 @@ func TestPhoneRemoteComputers(t *testing.T) {
 	tt := testerOf(t, s, 390, 844)
 	show(s, tt, morePath)
 	tapOn(t, s, tt, s.lk.words(locales.RemoteTitle()))
-	if s.router.Path() != remoteComputersPath || s.phone.tab != 3 {
-		t.Fatalf("More's remote control went to %q, tab %d", s.router.Path(), s.phone.tab)
+	if s.router.Path() != remoteComputersPath || s.phone.tab.Peek() != 3 {
+		t.Fatalf("More's remote control went to %q, tab %d", s.router.Path(), s.phone.tab.Peek())
 	}
 	found, err := n.Browse(context.Background())
 	if err != nil || len(found) < 1 {

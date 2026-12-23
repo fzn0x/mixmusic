@@ -139,7 +139,7 @@ func TestPhoneLyricsWordContrastNotInverted(t *testing.T) {
 			}
 			at(1500 * time.Millisecond)
 			s.openNowSheet()
-			s.phone.pages.Page = sheetLyrics
+			s.phone.pages.Set(sheetLyrics)
 			tt.Frame()
 			tt.Advance(time.Second)
 			img := tt.Image()

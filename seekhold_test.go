@@ -122,17 +122,17 @@ func TestPhoneSeekHoldsTheFinger(t *testing.T) {
 						p[0], d.dy*p[1], s.seekTo)
 				case p[0] > 4 && at <= mid, p[0] < -4 && at >= mid:
 					t.Fatalf("at %+.0f across, the bar is at %.1f s, from %.1f s", p[0], at, mid)
-				case !s.phone.sheet || s.phone.pages.Page != sheetPlaying || abs32(now.Y-bar.Y) > 0.5:
+				case !s.phone.sheet.Peek() || s.phone.pages.Peek() != sheetPlaying || abs32(now.Y-bar.Y) > 0.5:
 					t.Fatalf("at %+.0f, %+.0f, the sheet open %v at page %d, the bar went from %v to %v",
-						p[0], d.dy*p[1], s.phone.sheet, s.phone.pages.Page, bar.Y, now.Y)
+						p[0], d.dy*p[1], s.phone.sheet.Peek(), s.phone.pages.Peek(), bar.Y, now.Y)
 				}
 			}
 			tt.FingerUp(pt(x+60, y+d.dy*14))
 			settle(tt)
 			drain(s)
 			sought(s)
-			if got := s.p.State().Position.Seconds(); got < at-1 || got > at+1 || !s.phone.sheet {
-				t.Errorf("let go at %.1f s, the track is at %.1f s, the sheet open %v", at, got, s.phone.sheet)
+			if got := s.p.State().Position.Seconds(); got < at-1 || got > at+1 || !s.phone.sheet.Peek() {
+				t.Errorf("let go at %.1f s, the track is at %.1f s, the sheet open %v", at, got, s.phone.sheet.Peek())
 			}
 		})
 	}
@@ -174,11 +174,11 @@ func TestPhoneSeekSwipeFromTheBar(t *testing.T) {
 				switch after := s.p.State().Position; {
 				case after-before > 5*time.Second || s.seeking:
 					t.Errorf("after %v, the swipe moved the track from %v to %v, the bar held %v", pause, before, after, s.seeking)
-				case d.dy > 0 && s.phone.sheet:
+				case d.dy > 0 && s.phone.sheet.Peek():
 					t.Errorf("after %v, a swipe down from the seek bar left the sheet open", pause)
-				case d.dy < 0 && (!s.phone.sheet || now.Y > bar.Y-20):
+				case d.dy < 0 && (!s.phone.sheet.Peek() || now.Y > bar.Y-20):
 					t.Errorf("after %v, a swipe up from the seek bar left the bar at %v, from %v, the sheet open %v",
-						pause, now.Y, bar.Y, s.phone.sheet)
+						pause, now.Y, bar.Y, s.phone.sheet.Peek())
 				}
 			})
 		}
@@ -200,9 +200,9 @@ func TestPhoneSeekHoldsThroughALoad(t *testing.T) {
 	for _, dx := range []float32{40, 0, -40, -60} {
 		tt.FingerMove(pt(x+dx, y))
 		tt.Advance(16 * time.Millisecond)
-		if !s.seeking || s.seekTo >= last || s.phone.pages.Page != sheetPlaying {
+		if !s.seeking || s.seekTo >= last || s.phone.pages.Peek() != sheetPlaying {
 			t.Fatalf("at %+.0f across, as the track loads, the bar held %v at %.1f s, from %.1f s, the sheet at page %d",
-				dx, s.seeking, s.seekTo, last, s.phone.pages.Page)
+				dx, s.seeking, s.seekTo, last, s.phone.pages.Peek())
 		}
 		last = s.seekTo
 	}
@@ -278,7 +278,7 @@ func TestPhoneSeekWaitsWithoutTheSheet(t *testing.T) {
 	tt.Frame()
 	drain(s)
 	held := s.seekTo
-	s.phone.sheet = false
+	s.phone.sheet.Set(false)
 	tt.Frame()
 	settle(tt)
 	soundAgain(t, s, tt, was)
@@ -308,8 +308,8 @@ func TestPhoneSeekEndsWithTheSheet(t *testing.T) {
 	tt.Key(0, ui.KeyEscape)
 	settle(tt)
 	drain(s)
-	if s.phone.sheet || s.seeking {
-		t.Fatalf("back left the sheet open %v, the seek held %v", s.phone.sheet, s.seeking)
+	if s.phone.sheet.Peek() || s.seeking {
+		t.Fatalf("back left the sheet open %v, the seek held %v", s.phone.sheet.Peek(), s.seeking)
 	}
 	tt.FingerUp(pt(x+48, y))
 	settle(tt)
@@ -418,8 +418,8 @@ func TestPhoneSeekSwipeLeavesTheLoop(t *testing.T) {
 	drain(s)
 	sought(s)
 	st := s.p.State()
-	if s.phone.sheet || st.Loop == nil || *st.Loop != (player.Loop{From: 60 * time.Second, To: 120 * time.Second}) || st.Position != 70*time.Second {
-		t.Errorf("a swipe down by A: the sheet open %v, the loop %+v, the track at %v", s.phone.sheet, st.Loop, st.Position)
+	if s.phone.sheet.Peek() || st.Loop == nil || *st.Loop != (player.Loop{From: 60 * time.Second, To: 120 * time.Second}) || st.Position != 70*time.Second {
+		t.Errorf("a swipe down by A: the sheet open %v, the loop %+v, the track at %v", s.phone.sheet.Peek(), st.Loop, st.Position)
 	}
 }
 

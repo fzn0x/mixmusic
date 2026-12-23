@@ -151,7 +151,7 @@ func TestSkipButtonsPhone(t *testing.T) {
 	show(s, tt, "/")
 	tapOn(t, s, tt, locales.PlayerOpenNowPlaying())
 	settle(tt)
-	if !s.phone.sheet {
+	if !s.phone.sheet.Peek() {
 		t.Fatal("the player bar opened no sheet")
 	}
 	for _, label := range []string{locales.PlayerShuffle(), "Back 15 seconds", locales.PlayerPrevious(), locales.PlayerNext(), "Forward 30 seconds", locales.PlayerRepeatOff()} {

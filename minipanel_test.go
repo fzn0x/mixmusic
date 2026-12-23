@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -387,8 +388,8 @@ func TestMiniLyricsPanel(t *testing.T) {
 // player's lyrics, at r, which has no padding.
 func miniWordsOf(s *shell, r ui.Rect, text string, words ...string) []ui.Rect {
 	k := &s.lk
-	font := ui.Font{Family: k.body, Size: k.size(1.25), Weight: k.leadWeight()}
-	width := func(s string) float32 { w, _ := ui.ShapeText(s, font, 0).Size(); return w }
+	font := style.Of(style.Font(k.body), style.FontSize(k.size(1.25)), style.FontWeight(style.Weight(k.leadWeight())))
+	width := func(s string) float32 { return ui.ShapeText(s, font, 0).Width }
 	var out []ui.Rect
 	for _, w := range words {
 		before := text[:strings.Index(text, w)]

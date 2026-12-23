@@ -439,8 +439,8 @@ func TestCommentsInTheSheet(t *testing.T) {
 	tapOn(t, s, tt, s.lk.words(locales.CommentsTitle()))
 	settle(tt)
 	until(t, s, tt, "the sheet's comments", func() bool { return tt.HasText("Comment number 3") })
-	if s.phone.pages.Page != sheetComments {
-		t.Errorf("the chip showed page %d", s.phone.pages.Page)
+	if s.phone.pages.Peek() != sheetComments {
+		t.Errorf("the chip showed page %d", s.phone.pages.Peek())
 	}
 	unnamed(t, "the sheet's comments", tt)
 
@@ -449,8 +449,8 @@ func TestCommentsInTheSheet(t *testing.T) {
 	tt2 := testerOf(t, two, 800, 1000)
 	runCommand(t, two, tt2, "view.comments")
 	settle(tt2)
-	if !two.phone.sheet || two.phone.pages.Page != sheetComments {
-		t.Errorf("two panes: the sheet %v at page %d", two.phone.sheet, two.phone.pages.Page)
+	if !two.phone.sheet.Peek() || two.phone.pages.Peek() != sheetComments {
+		t.Errorf("two panes: the sheet %v at page %d", two.phone.sheet.Peek(), two.phone.pages.Peek())
 	}
 }
 

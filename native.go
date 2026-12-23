@@ -722,11 +722,6 @@ func (s *shell) refresh() {
 	}
 	s.colorFile = s.svc.Preferences.ColorFile()
 	s.file = s.svc.Preferences.File()
-	// The settings page's panel of a mistake in settings.json.
-	if s.file.Problem != s.fileProblem {
-		s.fileProblem = s.file.Problem
-		s.touch()
-	}
 	if !first {
 		s.followSettings(old)
 	}
@@ -752,17 +747,15 @@ func (s *shell) refresh() {
 		s.youtubeInUse = using
 	}
 	s.followCountry()
-	// The computer's power, which Settings › Appearance says.
-	if on := s.svc.System.OnBattery(); on != s.onBattery {
-		s.onBattery = on
-		s.touch()
-	}
 	if s.offer == nil {
 		s.offer = s.svc.System.UpdateOffer()
 		s.offering.Set(s.offer)
 	}
 	s.restyle()
 	s.syncPlugins()
+	// What the app tells of, as the power, the file's mistake or an assistant
+	// connected, which the pages show: they ask again.
+	s.touch()
 }
 
 // restyle makes the look again, of the settings, the colour file, the

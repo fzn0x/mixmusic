@@ -42,8 +42,9 @@ func (s *shell) dislikeRows(t media.Track) {
 	if !s.set.ShowDislikes {
 		return
 	}
-	// Read here, as signals are the main thread's alone.
-	now := s.playingSource(t)
+	// Read here, as signals are the main thread's alone, and not followed:
+	// the estimate is asked for once.
+	now := ui.Untrack(func() *player.Source { return s.playingSource(t) })
 	l := fetch(s, trackDislikesKey(t), func(ctx context.Context) (dislikeEstimate, error) { return dislikesOf(s, ctx, t, now) })
 	if !l.done || l.err != nil || !l.value.found {
 		return

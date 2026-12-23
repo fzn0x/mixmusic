@@ -121,7 +121,13 @@ func TestDislikesOfWhatPlays(t *testing.T) {
 	s.settle(t, func(st player.State) bool { return st.Playing && st.Source != nil })
 	tt := partTester(t, s, func() { s.island(func() { s.dislikeRows(testTracks[0]) }) }, 400, 200)
 	tt.Frame()
+	made := len(tt.Remakes())
 	s.editPlay(func(st *player.State) { st.Source = nil })
+	drain(s)
+	tt.Frame()
+	if again := tt.Remakes()[made:]; len(again) != 0 {
+		t.Errorf("what plays changed, and the row was made again: %+v", again)
+	}
 	for _, ask := range asks {
 		ask()
 	}

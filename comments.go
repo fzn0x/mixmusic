@@ -218,7 +218,7 @@ func (s *shell) comments(where string) {
 		return page
 	}
 	phase := func() commentsPhase {
-		s.curUID.Get()
+		s.curEntry.Get()
 		ver.Get()
 		cur, ok := s.play.Peek().Current()
 		if !ok {

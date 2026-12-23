@@ -83,7 +83,7 @@ func (s *shell) nowPlayingInfo() {
 	k := &s.lk
 	size := ui.Current().Size()
 	// Made again as the queue entry that plays changes.
-	ui.DynamicOn(s.curUID.Get, func(string) {
+	ui.DynamicOn(s.curEntry.Get, func(entryNow) {
 		cur, ok := s.play.Peek().Current()
 		if !ok {
 			ui.Text(k.words(locales.PlayerPickSomething())).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
@@ -118,7 +118,7 @@ func (s *shell) nowPlayingInfo() {
 			}
 			ui.Row().Style(style.Gap(6), style.MinWidth(0)).Children(func() {
 				s.sourceMark(t.Source, false)
-				s.downloadMarkInline("player-dl", t, false)
+				ui.Dynamic(func() { s.downloadMarkInline("player-dl", t, false) })
 				ui.Text(func() string {
 					s.play.Get()
 					s.prefs.Get()

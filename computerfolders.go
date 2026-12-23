@@ -99,36 +99,46 @@ func (s *shell) showFolderItem(m *ui.Menu, path string) {
 // folderPage is the page of a folder of the music on this computer: the
 // folders in it, then its tracks.
 func (s *shell) folderPage(id string) {
+	s.pageScroll(func() {
+		// Made again as the music on this computer, or the window's width,
+		// changes.
+		s.island(func() {
+			s.localVer.Get()
+			s.folderBody(id)
+		})
+	})
+}
+
+func (s *shell) folderBody(id string) {
 	p, ok := s.svc.LocalFiles.Folder(id)
 	if !ok {
-		s.lost(locales.ComputerFolderGone())
+		s.pageHeader(locales.ShellLost(), nil, nil)
+		s.nothingHere(locales.ComputerFolderGone())
 		return
 	}
-	s.pageScroll(func() {
-		s.pageHeader(p.Name, nil, nil)
-		facts := texts(folderWhere(p.TrackFolder), locales.LibraryTrackCount(p.Tracks))
-		if len(p.All) > 0 && lengthsKnown(p.All) {
-			facts = append(facts, fact{text: longDuration(total(p.All))})
-		}
-		h := headProps{title: p.Name, art: p.Artwork, source: media.SourceFile, facts: facts,
-			play:    func() { s.p.PlayAll(p.All, false) },
-			shuffle: func() { s.shuffled(p.All) },
-		}
-		if !onPhone && !localfiles.IsShare(p.Path) {
-			h.menu = func(m *ui.Menu) { s.folderFileItems(m, p.TrackFolder) }
-		}
-		s.collectionHead(h)
-		if len(p.Folders) > 0 {
-			ui.Column().Style(style.Margin(0, 0, s.lk.sections())).Children(func() {
-				s.tileWrap(func() {
-					for i, f := range p.Folders {
-						s.folderTile("folder-"+count(i), f)
-					}
-				})
+	s.pageHeader(p.Name, nil, nil)
+	facts := texts(folderWhere(p.TrackFolder), locales.LibraryTrackCount(p.Tracks))
+	if len(p.All) > 0 && lengthsKnown(p.All) {
+		facts = append(facts, fact{text: longDuration(total(p.All))})
+	}
+	h := headProps{title: p.Name, art: p.Artwork, source: media.SourceFile, facts: facts,
+		play:    func() { s.p.PlayAll(p.All, false) },
+		shuffle: func() { s.shuffled(p.All) },
+	}
+	if !onPhone && !localfiles.IsShare(p.Path) {
+		h.menu = func(m *ui.Menu) { s.folderFileItems(m, p.TrackFolder) }
+	}
+	s.collectionHead(h)
+	if len(p.Folders) > 0 {
+		ui.Column().Style(style.Margin(0, 0, s.lk.sections())).Children(func() {
+			s.tileWrap(func() {
+				for i, f := range p.Folders {
+					s.folderTile("folder-"+count(i), f)
+				}
 			})
-		}
-		if len(p.Own) > 0 {
-			s.trackList("folder", p.Own, trackListOptions{art: true, album: true})
-		}
-	})
+		})
+	}
+	if len(p.Own) > 0 {
+		s.trackList("folder", p.Own, trackListOptions{art: true, album: true})
+	}
 }

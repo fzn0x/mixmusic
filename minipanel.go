@@ -413,11 +413,14 @@ func queuePlace(at, n int) string { return locales.MiniPanelPlace(at+1, n) }
 // miniQueueRow is the height of an entry of the mini player's queue.
 const miniQueueRow = 44
 
-// miniEntry is an entry of the mini player's queue list: its UID, and its
-// place in the queue.
+// miniEntry is an entry of the mini player's queue list: its UID, its
+// place in the queue, why the queue passes over it, if it does, and the
+// changes of its file's tags.
 type miniEntry struct {
-	uid string
-	at  int
+	uid  string
+	at   int
+	skip string
+	tags int
 }
 
 // miniQueue lists the track playing and what plays next, from it: a click
@@ -432,7 +435,7 @@ func (s *shell) miniQueue() {
 		}
 		out := make([]miniEntry, 0, len(st.Queue)-st.Index)
 		for i := st.Index; i < len(st.Queue); i++ {
-			out = append(out, miniEntry{st.Queue[i].UID, i})
+			out = append(out, miniEntry{st.Queue[i].UID, i, st.Queue[i].Skip, st.Queue[i].Tags})
 		}
 		return out
 	}, slices.Equal[[]miniEntry])

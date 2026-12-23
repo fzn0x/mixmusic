@@ -31,15 +31,14 @@ func videoLyricsSize(w float32) float32 { return min(max(w/24, 14), 36) }
 // of the picture of its music video, a frame of w × h: nothing for an
 // episode, before its lyrics came, or for lyrics that aren't synced. The
 // pointer goes through to the box under them, which opens the track's
-// menu.
-func (s *shell) videoLyrics(t media.Track, w, h float32) {
+// menu. They rise by lift over a picture that fills the full-screen
+// player, above its names and controls (fullplayer.go), or the mini
+// player's window.
+func (s *shell) videoLyrics(t media.Track, w, h, lift float32) {
 	if t.IsEpisode() {
 		return
 	}
-	// Over a picture that fills the full-screen player, they rise above its
-	// names and controls (fullplayer.go): as the view is made, which is
-	// while that sets the lift.
-	lift := min(max(s.full.lift, s.video.lift), h/2)
+	lift = min(lift, h/2)
 	s.island(func() {
 		l := fetch(s, lyricsKey(t), func(ctx context.Context) (lyrics.Lyrics, error) { return s.svc.Catalog.Lyrics(ctx, t) })
 		if !l.done || l.err != nil || l.value.Instrumental || !l.value.Synced || len(l.value.Lines) == 0 {

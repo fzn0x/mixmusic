@@ -73,7 +73,7 @@ func (s *shell) collectionHead(h headProps) {
 	}
 	head.Children(func() {
 		if h.moving {
-			s.movingCoverLarge("head-cover", h.art, size, true, locales.CollectionMovingCover(h.title))
+			s.movingCoverLarge("head-cover", h.art, size, always, locales.CollectionMovingCover(h.title))
 		} else {
 			s.coverLarge("head-cover", h.art, size, h.round)
 		}

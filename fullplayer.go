@@ -264,7 +264,9 @@ type fullKey struct {
 	w, h, foot float32
 	column     fullColumn
 	video      bool
-	uid        string
+	// rec is the recording whose picture shows, if one does.
+	rec   string
+	entry entryNow
 }
 
 // fullHold has the full-screen player's controls el keep them shown while
@@ -337,8 +339,8 @@ func (s *shell) fullPlayer() {
 		s.play.Get()
 		s.prefs.Get()
 		sz := size.Get()
-		_, video := s.videoTrack()
-		return fullKey{w: sz.Width, h: sz.Height, foot: foot.Get(), column: fullColumn(s.fullColumnSig().Get()), video: video, uid: s.curUID.Get()}
+		rec, video := s.videoTrack()
+		return fullKey{rec: rec.ID, w: sz.Width, h: sz.Height, foot: foot.Get(), column: fullColumn(s.fullColumnSig().Get()), video: video, entry: s.curEntry.Get()}
 	}
 	root.Children(func() {
 		ui.DynamicOn(key, func(k fullKey) {
@@ -347,7 +349,7 @@ func (s *shell) fullPlayer() {
 				return
 			}
 			t := cur.Track
-			rec, _ := s.videoTrack()
+			rec := ui.Untrack(func() media.Track { rec, _ := s.videoTrack(); return rec })
 			switch {
 			case k.column == fullNone && k.video:
 				s.fullOverVideo(t, rec, k.w, k.h, k.foot, foot, fade)
@@ -378,11 +380,13 @@ func (s *shell) fullHidePointer(w, h float32, wake func(byKey bool)) {
 // the screen (videoPixels), or its cover, its moving cover or its album's
 // clip, in the largest square that fits, as the now playing page's sleeve.
 func (s *shell) fullArt(t media.Track, boxW, boxH float32) {
-	if rec, ok := s.videoTrack(); ok {
-		s.videoSleeveIn(t, rec, boxW, boxH, true)
-		return
-	}
-	s.sleeve(t, min(boxW, boxH))
+	s.island(func() {
+		if rec, ok := s.videoTrack(); ok {
+			s.videoSleeveIn(t, rec, boxW, boxH, true)
+			return
+		}
+		s.sleeve(t, min(boxW, boxH))
+	})
 }
 
 // fullAlone lays the full-screen player out with no column: the cover in
@@ -482,8 +486,10 @@ func (s *shell) fullControls(t media.Track, width float32, fade func() float32) 
 			})
 			s.transport(true)
 			ui.Row().Style(style.Gap(4), style.Align(style.Center)).Children(func() {
-				s.videoToggle()
-				s.videoViewButtons(false)
+				s.island(func() {
+					s.videoToggle()
+					s.videoViewButtons(false)
+				})
 				s.fullColumnButtons()
 			})
 			s.volumeControl()

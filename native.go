@@ -1068,8 +1068,9 @@ func fetch[T any](s *shell, key string, get func(ctx context.Context) (T, error)
 func fetchAs[T any](s *shell, key string, get func(ctx context.Context) (T, error), streams bool) *loaded[T] {
 	// What a page fetches, a refresh asks again for while it shows. The
 	// accounts follow the app's changes (refresh): no page refreshes them.
-	if s.cur != nil && key != "accounts" {
+	if s.cur != nil && key != "accounts" && !s.cur.keys[key] {
 		s.cur.keys[key] = true
+		s.partsChanged()
 	}
 	l, ok := s.loads[key].(*loaded[T])
 	if ok && !l.again {

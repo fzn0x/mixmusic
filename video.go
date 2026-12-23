@@ -295,6 +295,11 @@ func pageCall(page *mygo.Page) func(context.Context, string) (videoStatus, error
 // videoView is the picture of music videos in the main window, whose
 // state belongs to the main thread.
 type videoView struct {
+	// off counts the pictures that broke, and the web view that couldn't
+	// be made: the covers show from then on. ver counts the changes of the
+	// rest of what the sleeve is built of: the web view, made or closed,
+	// and the pictures that stepped down, or that the user asked for.
+	off, ver *ui.Signal[int]
 	// problem is why no picture shows here, once checked: no web view,
 	// or a page that didn't load.
 	problem string
@@ -308,7 +313,7 @@ type videoView struct {
 	families []string
 	making   bool
 	// status is what the page told last.
-	status videoStatus
+	status *ui.Signal[videoStatus]
 	// broken holds the tracks whose picture couldn't play, which keep
 	// their cover, and played those whose picture the user asked for while
 	// the system asks for less motion.
@@ -331,7 +336,7 @@ type videoView struct {
 	lastAsk videoAsk
 	// pictured is the stream of the picture the frame built shows, for
 	// the quality menu beside the video button.
-	pictured *app.VideoSource
+	pictured *ui.Signal[*app.VideoSource]
 	// lift is how far the line sung rises over the picture's foot, where
 	// the mini player's video window keeps its controls (#685).
 	lift float32
@@ -350,6 +355,53 @@ type videoView struct {
 	// frame is of (#605).
 	screen   [2]float32
 	screenAt float32
+}
+
+// newSignals makes the signals of the picture, before the first view.
+func (v *videoView) newSignals() {
+	v.off, v.ver = ui.NewSignal(0), ui.NewSignal(0)
+	v.status = ui.NewSignal(videoStatus{})
+	v.pictured = ui.NewSignal[*app.VideoSource](nil)
+}
+
+// changed has the sleeve that shows the picture made again, and gone what
+// could show it, as none does from now on.
+func (v *videoView) changed() { v.ver.Set(v.ver.Peek() + 1) }
+func (v *videoView) gone()    { v.off.Set(v.off.Peek() + 1) }
+
+// heardAs is how what plays is heard, as far as its picture goes: the
+// recording, whether MixMusic's own engine plays it, and whether it is a
+// music video, or live. It is known a while after the queue moves on, once
+// the recording is found and its stream opened.
+type heardAs struct {
+	id          string
+	engine      bool
+	music, live bool
+}
+
+func heardOf(st player.State) heardAs {
+	src := st.Source
+	if src == nil {
+		return heardAs{}
+	}
+	return heardAs{id: src.Track.ID, engine: src.Mode == player.ModeStream, music: src.Track.MusicVideo(), live: st.Live}
+}
+
+// followHeard has the view being made follow how what plays is heard. Until
+// the window has a view, nothing follows it.
+func (s *shell) followHeard() {
+	if s.heard != nil {
+		s.heard.Get()
+	}
+}
+
+// followPicture has the view being made follow what decides whether a
+// picture shows, and which: how what plays is heard, the settings, and the
+// pictures that broke.
+func (s *shell) followPicture() {
+	s.followHeard()
+	s.prefs.Get()
+	s.video.off.Get()
 }
 
 // videoAsk is what the stream of a picture is picked for: the view, the
@@ -425,6 +477,7 @@ func (s *shell) videoTrack() (media.Track, bool) {
 // clock (#686). Nothing is asked while the setting is off, or for what
 // isn't a song of YouTube Music the engine plays.
 func (s *shell) songVideo() (*loaded[app.SongVideo], bool) {
+	s.followPicture()
 	cur := s.st.Source
 	if !s.set.SongVideos || cur == nil || cur.Mode != player.ModeStream || s.st.Live || cur.Track.Source != media.SourceYouTube ||
 		cur.Track.MusicVideo() || cur.Track.IsEpisode() || s.videoProblem() != "" || s.svc.System.MiniPlayerOpen() {
@@ -483,11 +536,18 @@ func (s *shell) sleeve(t media.Track, size float32) {
 		return
 	}
 	ui.Box().Style(style.Width(size), style.Height(size), style.NoShrink(true)).Children(func() {
-		s.movingCoverLarge("sleeve", t.Artwork, size, s.st.Playing && !s.st.Buffering, locales.CollectionMovingCover(t.Title))
+		s.movingCoverLarge("sleeve", t.Artwork, size, s.sounding, locales.CollectionMovingCover(t.Title))
 		// The visualizer moves while music plays, unless the computer asks
 		// for less motion.
 		ui.Show(func() bool { return s.play.Get().Playing && !c.Preferences().ReduceMotion }, func() { s.visualizer(size) })
 	})
+}
+
+// sounding reports whether what plays is heard now: not while it is
+// paused, or waits for its stream.
+func (s *shell) sounding() bool {
+	st := s.play.Get()
+	return st.Playing && !st.Buffering
 }
 
 // videoSleeve is the sleeve of the music video rec, the recording of t
@@ -502,8 +562,20 @@ func (s *shell) videoSleeve(t, rec media.Track, size float32) {
 // video's thumbnail until the picture's first frame, and the picture then,
 // with the line sung over its foot while Lyrics on the video is on. A box
 // over it keeps the pointer and the keyboard from the page, and opens the
-// track's menu.
+// track's menu. It is made again on its own as the web view, the stream or
+// the setting it is made of comes or changes.
 func (s *shell) videoSleeveIn(t, rec media.Track, boxW, boxH float32, larger bool) {
+	// As the view is made, which is while the full-screen player sets its.
+	lift := max(s.full.lift, s.video.lift)
+	s.island(func() {
+		s.prefs.Get()
+		s.scale.Get()
+		s.video.ver.Get()
+		s.videoSleeveOf(t, rec, boxW, boxH, larger, lift)
+	})
+}
+
+func (s *shell) videoSleeveOf(t, rec media.Track, boxW, boxH float32, larger bool, lift float32) {
 	k := &s.lk
 	v := &s.video
 	art := rec.Artwork
@@ -538,7 +610,7 @@ func (s *shell) videoSleeveIn(t, rec media.Track, boxW, boxH float32, larger boo
 					v.played = map[string]bool{}
 				}
 				v.played[rec.ID] = true
-				s.touch()
+				v.changed()
 			})
 			b.Children(func() {
 				ui.Icon(icon("play")).Style(style.FontSize(18), style.TextColor(k.accentText))
@@ -555,14 +627,13 @@ func (s *shell) videoSleeveIn(t, rec media.Track, boxW, boxH float32, larger boo
 		}
 		// A stream of the same video at another size, as on a display of
 		// another scale, takes over from the one that showed with no fade.
-		shown := videoOf(v.status.Src) == videoOf(src.Src) && v.status.Shown
-		web := ui.WebView(v.view).Key("video "+videoOf(src.Src)).Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(w), style.Height(h)).Label(locales.VideoMusicVideo(t.Title))
-		target := float32(0)
-		if shown {
-			target = 1
+		shown := func() bool {
+			st := v.status.Get()
+			return videoOf(st.Src) == videoOf(src.Src) && st.Shown
 		}
+		web := ui.WebView(v.view).Key("video "+videoOf(src.Src)).Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(w), style.Height(h)).Label(locales.VideoMusicVideo(t.Title))
 		// Until its first frame, the page shows nothing over the cover.
-		fade := ui.NewAnimated(target, ui.Animation{Duration: videoFade, Ease: ui.EaseOut})
+		fade := ui.AnimateTo(func() float32 { return b2f(shown()) }, ui.Animation{Duration: videoFade, Ease: ui.EaseOut})
 		web.Style(style.Opacity(fade.Get))
 		over := ui.Box().Key("sleeve-video-over").Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(w), style.Height(h))
 		if s.isMini() {
@@ -583,7 +654,13 @@ func (s *shell) videoSleeveIn(t, rec media.Track, boxW, boxH float32, larger boo
 		// The card's cover has the line sung under it, and only the video
 		// window shows it over the picture (#685).
 		if s.set.MusicVideoLyrics && (!s.isMini() || s.mini.video) {
-			s.videoLyrics(t, w, h)
+			// In a box of their own, which MyGo asks what lies under it: it
+			// asks no island, and would keep the lines it painted over the
+			// cover, whose letters take subpixels, over the page, where they
+			// may take none.
+			ui.Box().Key("sleeve-video-lines").Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(w), style.Height(h)).PassThrough(true).Children(func() {
+				s.videoLyrics(t, w, h, lift)
+			})
 		}
 		filter := ""
 		if k.fx.phosphor {
@@ -823,6 +900,8 @@ func (s *shell) videoFailed(rec media.Track, why string) {
 		v.broken = map[string]bool{}
 	}
 	v.broken[rec.ID] = true
+	// The view that finds it out may be being made, which writes no signal.
+	s.update(v.gone)
 	log.Printf("mixmusic: the picture of %s doesn't play: %s", rec.ID, why)
 }
 
@@ -842,19 +921,30 @@ func (s *shell) makeVideoView() {
 			v.making = false
 			if err != nil {
 				v.problem = locales.VideoLoadFailed()
+				v.gone()
 				log.Printf("mixmusic: the picture of music videos can't show: %v", err)
 				if web != nil {
 					go web.Destroy()
 				}
 				return
 			}
-			v.web, v.view, v.families = web, web, families
 			s.a.SetVideoPage(web.Page())
 			v.link = newVideoLink(pageCall(web.Page()), s.svc.Player.Clock, func(st videoStatus) {
 				s.update(func() { s.videoTold(st) })
 			})
+			v.web = web
+			s.videoMade(web, families)
 		})
 	}()
+}
+
+// videoMade has the sleeve show its picture in view, the web view made,
+// whose page plays the codecs families.
+func (s *shell) videoMade(view ui.NativeWebView, families []string) {
+	v := &s.video
+	v.view, v.families = view, families
+	v.status.Set(videoStatus{})
+	v.changed()
 }
 
 // openVideoPage makes the web view of the picture in win, and waits for its
@@ -890,7 +980,7 @@ func openVideoPage(win *mygo.Window) (*mygo.WebView, []string, error) {
 // the picture couldn't play.
 func (s *shell) videoTold(st videoStatus) {
 	v := &s.video
-	v.status = st
+	v.status.Set(st)
 	if st.Failed == "" || s.clipTold(st) {
 		return
 	}
@@ -920,6 +1010,7 @@ func (s *shell) videoBroke(rec media.Track, src app.VideoSource, why string) {
 		v.stepped = map[string]int{}
 	}
 	v.stepped[rec.ID] = lower
+	v.changed()
 	// The picture that broke doesn't stand in while the lower one loads.
 	v.lastSrc = nil
 	log.Printf("mixmusic: the picture of %s at %dp doesn't play: %s; it steps down to %dp", rec.ID, src.Lines, why, lower)
@@ -1018,7 +1109,8 @@ func (s *shell) closeVideoLater() {
 
 // closeVideo closes the web view and its page, from a goroutine: closed
 // from the view, a web view crashes GTK, as a window does (#37). The next
-// picture makes another.
+// picture makes another, as does the one of a page kept out of sight, once
+// it shows again (wantVideo).
 func (s *shell) closeVideo() {
 	v := &s.video
 	if v.keep != nil {
@@ -1033,7 +1125,7 @@ func (s *shell) closeVideo() {
 		go web.Destroy()
 	}
 	v.web, v.view, v.link, v.families = nil, nil, nil, nil
-	v.status, v.sent, v.lastSrc, v.lastTrack, v.lastAsk, v.shown = videoStatus{}, videoSent{}, nil, "", videoAsk{}, false
+	v.sent, v.lastSrc, v.lastTrack, v.lastAsk, v.shown = videoSent{}, nil, "", videoAsk{}, false
 }
 
 // videoToggle shows or hides the picture of music videos, beside the
@@ -1110,10 +1202,15 @@ func (s *shell) toggleLargerVideo() {
 // comes in, in a codec the page plays. It hides while the video comes in
 // one height, or data saver plays its smallest.
 func (s *shell) videoQualityButton() {
-	src := s.video.pictured
-	if src == nil || src.Saver || len(src.Heights) < 2 {
-		return
-	}
+	ui.DynamicOn(s.video.pictured.Get, func(src *app.VideoSource) {
+		if src != nil && !src.Saver && len(src.Heights) > 1 {
+			s.videoQualityMenu(src)
+		}
+	})
+}
+
+// videoQualityMenu is videoQualityButton for the stream src.
+func (s *shell) videoQualityMenu(src *app.VideoSource) {
 	chosen := s.set.MusicVideoQuality
 	label := locales.VideoQualityOf(heightLabel(src.Lines))
 	b := s.iconButton("now-video-quality", "quality", label, chosen > 0, 18)
@@ -1139,14 +1236,15 @@ func (s *shell) setVideoQuality(lines int) {
 }
 
 // wantVideo has the page show the picture of src, as want tells, while the
-// page the component that makes it is on shows, and for as long as the
-// component lasts: it tells the page again as the player, or the position,
+// page the component that makes it is on shows, and its window, and for as
+// long as the component lasts: it tells the page again as the player, or the position,
 // change, and tells it that no picture shows once none that shows wants one
 // (followVideo). A picture made again, or another page's, is made before
 // the one it takes the place of goes.
 func (s *shell) wantVideo(src *app.VideoSource, want func() videoWant) {
 	v := &s.video
 	pg := s.cur
+	hidden := ui.Current().WindowHidden()
 	on := false
 	shows := func(now bool) {
 		if now != on {
@@ -1163,11 +1261,17 @@ func (s *shell) wantVideo(src *app.VideoSource, want func() videoWant) {
 		s.play.Get()
 		s.pos.Get()
 		s.prefs.Get()
-		return pg == nil || s.showsPage(pg)
+		return (pg == nil || s.showsPage(pg)) && !hidden.Get()
 	}, func(now, _ bool) {
 		shows(now)
+		if now && v.view == nil {
+			// It closed while nothing showed it (closeVideoLater).
+			v.changed()
+			return
+		}
 		if now {
-			v.want, v.pictured = want(), src
+			v.want = want()
+			v.pictured.Set(src)
 		}
 		s.followVideo()
 	}, nil)

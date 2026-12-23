@@ -504,11 +504,11 @@ func liveSize(collapsed bool) float32 {
 	return 76
 }
 
-// liveTile shows what plays, and opens now playing. It follows the track.
+// liveTile shows what plays, and opens now playing. It follows the entry.
 func (s *shell) liveTile(collapsed bool) {
 	k := &s.lk
-	ui.DynamicOn(s.curTrack.Get, func(id string) {
-		if id == "" {
+	ui.DynamicOn(s.curEntry.Get, func(e entryNow) {
+		if e.uid == "" {
 			if !collapsed {
 				ui.Column().Style(style.Padding(12, 0), style.BorderColor(k.rule), style.NoShrink(true), style.BorderWidth(1, 0, 0, 0)).Children(func() {
 					ui.Text(k.words(locales.RailNothingPlaying())).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))

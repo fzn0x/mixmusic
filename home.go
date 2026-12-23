@@ -32,7 +32,7 @@ func (s *shell) homePage() {
 			// Made again as the settings, what plays and the music on this
 			// computer change.
 			s.prefs.Get()
-			s.curUID.Get()
+			s.curEntry.Get()
 			s.localVer.Get()
 			if s.homeEditing().Get() {
 				s.pageHeader(locales.HomeTitle(), nil, nil)

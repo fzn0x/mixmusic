@@ -183,6 +183,8 @@ func (s *shell) titleByHead(r *ui.Route) { r.Title(s.cur.title) }
 type pageCtx struct {
 	path  string
 	title *ui.Signal[string]
+	// named is set while a name it took is on its way to title.
+	named *bool
 	keys  map[string]bool
 	// sections is set for a page of sections (sectionView), and what is of
 	// it but not of one of them: it shows whichever section does.
@@ -191,19 +193,19 @@ type pageCtx struct {
 
 // newPage is the page of path, which the shell knows of while it is made.
 func (s *shell) newPage(path string) *pageCtx {
-	return s.madePage(&pageCtx{path: path, title: ui.NewSignal(""), sections: new(bool)})
+	return s.madePage(&pageCtx{path: path, title: ui.NewSignal(""), named: new(bool), sections: new(bool)})
 }
 
 // partOf is a part of pg, made again on its own: what it fetches is the
 // page's until then.
 func (s *shell) partOf(pg *pageCtx) *pageCtx {
-	return s.madePage(&pageCtx{path: pg.path, title: pg.title, sections: pg.sections})
+	return s.madePage(&pageCtx{path: pg.path, title: pg.title, named: pg.named, sections: pg.sections})
 }
 
 // sectionOf is the section of pg at path, a part of it that shows alone.
 func (s *shell) sectionOf(pg *pageCtx, path string) *pageCtx {
 	*pg.sections = true
-	return s.madePage(&pageCtx{path: path, title: pg.title, sections: new(bool)})
+	return s.madePage(&pageCtx{path: path, title: pg.title, named: pg.named, sections: new(bool)})
 }
 
 func (s *shell) madePage(pg *pageCtx) *pageCtx {
@@ -222,7 +224,8 @@ func (s *shell) madePage(pg *pageCtx) *pageCtx {
 }
 
 // partsChanged tells what follows what the page shown fetched
-// (nothingToRefresh) that a part of it went, once the frame is made.
+// (nothingToRefresh) that a part of it went, or fetched something new to
+// it, once the frame is made: what it asks for may have come already.
 func (s *shell) partsChanged() {
 	if s.partsTold {
 		return
@@ -287,18 +290,19 @@ func (s *shell) island(fn func()) {
 }
 
 // setHeadTitle names the page being built by its head, as an album's by its
-// title: the first head's, as it shows. A page that was lost, as a
-// plugin's before the plugin starts, takes the name it shows then.
+// title: the first head's of what is made together. A page made again, as
+// an album's once it came, or a plugin's once the plugin started, takes the
+// name it shows then.
 func (s *shell) setHeadTitle(title string) {
 	pg := s.cur
-	if pg == nil || title == "" {
+	if pg == nil || title == "" || *pg.named {
 		return
 	}
+	*pg.named = true
 	// The view may not write signals as it is made.
 	ui.Current().Post(func() {
-		if lost := locales.ShellLost(); title == lost || pg.title.Peek() == "" || pg.title.Peek() == lost {
-			pg.title.Set(title)
-		}
+		*pg.named = false
+		pg.title.Set(title)
 	})
 }
 

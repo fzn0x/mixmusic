@@ -128,14 +128,14 @@ func (s *shell) sheetPlayingPage() {
 			// What it is made of: the song, the window's size, and whether
 			// Spotify plays on a device of its own.
 			type made struct {
-				uid     string
+				entry   entryNow
 				w, h    float32
 				connect bool
 			}
 			ui.DynamicOn(func() made {
 				s.prefs.Get()
 				sz := size.Get()
-				return made{s.curUID.Get(), sz.Width, sz.Height, s.spotifyPlaysOf(s.prefs.Get()) == settings.SpotifyPlaybackConnect}
+				return made{s.curEntry.Get(), sz.Width, sz.Height, s.spotifyPlaysOf(s.prefs.Get()) == settings.SpotifyPlaybackConnect}
 			}, func(m made) {
 				cur, ok := s.st.Current()
 				if !ok {
@@ -149,9 +149,11 @@ func (s *shell) sheetPlayingPage() {
 				// the album that loops, as the now playing page shows them
 				// (#904); else the cover.
 				ui.Box().Key("sheet-room-above").Style(style.Grow(1))
-				if !s.sheetSleeve(t, side) {
-					s.coverLarge("sheet-cover", t.Artwork, side, false)
-				}
+				s.island(func() {
+					if !s.sheetSleeve(t, side) {
+						s.coverLarge("sheet-cover", t.Artwork, side, false)
+					}
+				})
 				ui.Box().Key("sheet-room").Style(style.Grow(1))
 				ui.Column().Style(style.Width(style.Fill), style.Gap(4)).Children(func() {
 					title := ui.Text(t.Title).Style(style.FontSize(k.subtitleSize()), style.Font(k.display), style.MaxLines(2))
@@ -178,7 +180,7 @@ func (s *shell) sheetPlayingPage() {
 						s.devicesButton()
 					}
 					// The picture's quality and its lyrics, while it shows (#602).
-					s.videoViewButtons(false)
+					s.island(func() { s.videoViewButtons(false) })
 					// An episode has details, not lyrics: nothing to show full screen.
 					if !t.IsEpisode() {
 						s.iconButton("sheet-stage", "expand", locales.LyricsFullScreen(), false, 20).OnClick(func() {
@@ -208,12 +210,13 @@ func (s *shell) sheetSleeve(t media.Track, size float32) bool {
 // details.
 func (s *shell) sheetLyricsPage() {
 	ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
-		ui.DynamicOn(s.curUID.Get, func(string) {
+		ui.DynamicOn(s.curEntry.Get, func(entryNow) {
 			if cur, ok := s.st.Current(); ok && !cur.Track.IsEpisode() {
 				ui.Row().Style(style.NoShrink(true), style.Justify(style.End), style.Gap(4), style.Padding(0, 16, 4)).Children(func() {
-					if s.findableLyrics(cur.Track) {
-						s.lyricsFindButton("sheet", 18)
-					}
+					ui.Show(func() bool {
+						s.loadsVer.Get()
+						return s.findableLyrics(cur.Track)
+					}, func() { s.lyricsFindButton("sheet", 18) })
 					s.iconButton("sheet-lyrics-stage", "expand", locales.LyricsFullScreen(), false, 18).OnClick(func() {
 						s.toggleStage()
 					})

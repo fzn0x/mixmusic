@@ -141,7 +141,7 @@ func TestMovingCoverSleeve(t *testing.T) {
 	tt.Advance(100 * time.Millisecond)
 	s.p.Toggle()
 	s.settle(t, func(st player.State) bool { return !st.Playing })
-	redraw(s)
+	drain(s)
 	held := coverColor(t, tt, label)
 	tt.Advance(time.Second)
 	if got := coverColor(t, tt, label); got != held {
@@ -149,7 +149,7 @@ func TestMovingCoverSleeve(t *testing.T) {
 	}
 	s.p.Toggle()
 	s.settle(t, func(st player.State) bool { return st.Playing })
-	redraw(s)
+	drain(s)
 	tt.Advance(100 * time.Millisecond)
 	if got := coverColor(t, tt, label); nearRGBA(got, held) {
 		t.Errorf("playing again, the sleeve still shows %v", got)

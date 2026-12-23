@@ -324,7 +324,7 @@ func (n *notch) player() {
 					body := ui.Row().Key("notch-body").Style(style.Position(style.Absolute), style.Top(0), style.Width(ow), style.Height(notchBody), style.Padding(6, 18, 16, 18), style.Gap(16),
 						style.Left(func() float32 { pw, _, _ := panel(); return (pw - ow) / 2 }), style.Opacity(alpha)).Disabled(func() bool { return !open.Get() })
 					body.Children(func() {
-						ui.DynamicOn(s.curUID.Get, func(string) {
+						ui.DynamicOn(s.curEntry.Get, func(entryNow) {
 							if cur, ok := s.st.Current(); ok {
 								n.body(cur.Track)
 							}

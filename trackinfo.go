@@ -66,8 +66,9 @@ func (s *shell) showTrackInfo(t media.Track) {
 func trackInfoKey(t media.Track) string { return "track-info:" + t.ID }
 
 // playingSource is how t plays, while it's the track that plays: nil
-// otherwise, and until the player knows.
+// otherwise, and until the player knows. A view that reads it follows it.
 func (s *shell) playingSource(t media.Track) *player.Source {
+	s.followHeard()
 	cur, ok := s.st.Current()
 	if !ok || cur.Track.ID != t.ID || s.st.Source == nil {
 		return nil

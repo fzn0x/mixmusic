@@ -655,12 +655,16 @@ func (s *shell) downloadsLibrary() {
 		paused        bool
 		waiting, done int
 	}
+	pg := s.cur
 	ui.DynamicOn(func() shown {
 		s.keptNow.Get()
 		s.cacheNow.Get()
 		st := s.kept.Status()
 		return shown{version: s.kept.Version(), hold: st.Hold, problem: st.Problem, paused: st.Paused, waiting: st.Waiting, done: st.BatchDone}
-	}, func(shown) { s.downloadsPage() })
+	}, func(shown) {
+		// The list's filter and sort, and the settings, make it again too.
+		s.inPage(pg, func() { s.island(s.downloadsPage) })
+	})
 }
 
 func (s *shell) downloadsPage() {

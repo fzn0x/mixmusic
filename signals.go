@@ -64,8 +64,9 @@ type signals struct {
 	// loadsVer counts the answers of loads, and the loads forgotten: what
 	// keepers follow, as they followed every frame (keepUp).
 	loadsVer *ui.Signal[uint64]
-	// partsVer counts the parts of the pages that went, with what they
-	// fetched; partsTold is whether a count is on its way.
+	// partsVer counts the parts of the pages that fetched something, or
+	// went with what they fetched; partsTold is whether a count is on its
+	// way.
 	partsVer  *ui.Signal[int]
 	partsTold bool
 
@@ -83,8 +84,19 @@ type signals struct {
 	// The memos of play that rows and buttons follow, made as the view
 	// mounts: the track playing, the queue entry, and whether it plays.
 	curTrack, curUID *ui.Memo[string]
-	isCur            *ui.Selector[string]
-	playing          *ui.Memo[bool]
+	// curEntry is what a view that shows the entry playing is made of: it
+	// changes with the entry, and with the tags of its file.
+	curEntry *ui.Memo[entryNow]
+	// heard is how it plays, as far as its picture goes (video.go).
+	heard   *ui.Memo[heardAs]
+	isCur   *ui.Selector[string]
+	playing *ui.Memo[bool]
+}
+
+// entryNow is an entry of the queue, as its file's tags are now.
+type entryNow struct {
+	uid  string
+	tags int
 }
 
 // newSignals makes the shell's signals, before its first refresh sets the
@@ -104,6 +116,7 @@ func (s *shell) newSignals() {
 	s.identifyVer = ui.NewSignal(0)
 	s.loadsVer = ui.NewSignal(uint64(0))
 	s.partsVer = ui.NewSignal(0)
+	s.video.newSignals()
 	s.scale = ui.NewSignal(float32(0))
 	s.viewVer = ui.NewSignal(0)
 	s.tick = ui.NewSignal(0)
@@ -128,6 +141,11 @@ func (s *shell) mountWith(theme func(k *look) *ui.Theme) {
 		}
 		return ""
 	})
+	s.curEntry = ui.NewMemo(func() entryNow {
+		e, _ := s.play.Get().Current()
+		return entryNow{e.UID, e.Tags}
+	})
+	s.heard = ui.NewMemo(func() heardAs { return heardOf(s.play.Get()) })
 	s.isCur = ui.NewSelector[string](s.curTrack)
 	s.playing = ui.NewMemo(func() bool { return s.play.Get().Playing })
 	c := ui.Current()

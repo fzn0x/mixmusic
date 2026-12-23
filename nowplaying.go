@@ -20,7 +20,7 @@ func (s *shell) nowPlayingPage() {
 		// Made again as the queue entry that plays changes, and as the
 		// settings and the window's size change.
 		s.island(func() {
-			s.curUID.Get()
+			s.curEntry.Get()
 			s.prefs.Get()
 			cur, ok := s.st.Current()
 			if !ok {
@@ -48,8 +48,9 @@ func (s *shell) nowPlayingPage() {
 			grid.Children(func() {
 				if larger {
 					// The video follows the window's height.
+					pg := s.cur
 					ui.DynamicOn(func() float32 { return ui.Current().Size().Get().Height }, func(h float32) {
-						s.videoSleeveIn(t, rec, pane, max(h-k.barRoom()-2*k.gutter, videoFrame/2), true)
+						s.inPage(pg, func() { s.videoSleeveIn(t, rec, pane, max(h-k.barRoom()-2*k.gutter, videoFrame/2), true) })
 					})
 				} else {
 					s.sleeve(t, sleeve)

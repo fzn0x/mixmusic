@@ -154,7 +154,7 @@ func (s *shell) stageKeys() {
 // and foot.
 type stageKey struct {
 	look        stageLook
-	track       string
+	track       entryNow
 	top, bottom float32
 }
 
@@ -189,13 +189,12 @@ func (s *shell) lyricStage() {
 		ui.Box().Key("stage-focus").Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Left(0), mygostyle.Width(1), mygostyle.Height(1)).Label(locales.LyricsFullScreen()).Focusable().AutoFocus().FocusRing(false)
 		s.stageKeys()
 		// Its lyrics refresh with the page, as the side panel's do.
-		s.inPage(s.newPage(panelPath), func() {
-			ui.DynamicOn(func() stageKey {
-				set, w, in := s.prefs.Get(), size.Get(), safe.Get()
-				look := stageLook{lyricStyleOf(set.LyricsStyle).id, set.LyricsSize, set.LyricsBall, w.Width, w.Height}
-				return stageKey{look: look, track: s.curUID.Get(), top: in.Top, bottom: in.Bottom}
-			}, s.stageBody)
-		})
+		pg := s.newPage(panelPath)
+		ui.DynamicOn(func() stageKey {
+			set, w, in := s.prefs.Get(), size.Get(), safe.Get()
+			look := stageLook{lyricStyleOf(set.LyricsStyle).id, set.LyricsSize, set.LyricsBall, w.Width, w.Height}
+			return stageKey{look: look, track: s.curEntry.Get(), top: in.Top, bottom: in.Bottom}
+		}, func(key stageKey) { s.inPage(pg, func() { s.stageBody(key) }) })
 	})
 }
 

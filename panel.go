@@ -138,6 +138,10 @@ type queueLine struct {
 	uid  string
 	i    int
 	skip string
+	// radio is set for an entry a radio added, and tags counts the changes
+	// of the tags of its file.
+	radio bool
+	tags  int
 	// gap leaves room under the entry: the last one played, and the one
 	// playing while more come.
 	gap bool
@@ -151,17 +155,17 @@ func queueLines(st player.State) []queueLine {
 	if at > 0 && at <= len(q) {
 		out = append(out, queueLine{kind: qlPlayedHead})
 		for i := 0; i < at; i++ {
-			out = append(out, queueLine{kind: qlPlayed, uid: q[i].UID, i: i, skip: q[i].Skip, gap: i == at-1})
+			out = append(out, queueLine{kind: qlPlayed, uid: q[i].UID, i: i, skip: q[i].Skip, radio: q[i].Radio, tags: q[i].Tags, gap: i == at-1})
 		}
 	}
 	if cur, ok := st.Current(); ok {
-		out = append(out, queueLine{kind: qlNowHead}, queueLine{kind: qlCurrent, uid: cur.UID, i: at, gap: upcomingOf(st) > 0})
+		out = append(out, queueLine{kind: qlNowHead}, queueLine{kind: qlCurrent, uid: cur.UID, i: at, radio: cur.Radio, tags: cur.Tags, gap: upcomingOf(st) > 0})
 	}
 	if upcomingOf(st) == 0 {
 		return append(out, queueLine{kind: qlEmpty})
 	}
 	for i := at + 1; i < len(q); i++ {
-		out = append(out, queueLine{kind: qlUpcoming, uid: q[i].UID, i: i, skip: q[i].Skip})
+		out = append(out, queueLine{kind: qlUpcoming, uid: q[i].UID, i: i, skip: q[i].Skip, radio: q[i].Radio, tags: q[i].Tags})
 	}
 	return out
 }
@@ -352,7 +356,7 @@ func (s *shell) queueRow(it player.Item, kind int) {
 			s.queueTitle(rowKey, t, skipped && it.Skip == player.SkipExplicit, ink, sub, hov.Get)
 			ui.Row().Style(mygostyle.Gap(6), mygostyle.MinWidth(0)).Children(func() {
 				s.sourceMark(t.Source, current)
-				s.downloadMark("q-dl-"+uid, t, current)
+				ui.Dynamic(func() { s.downloadMark("q-dl-"+uid, t, current) })
 				line := names(t.Artists)
 				if it.Radio {
 					line = locales.PanelRadioLine(line)
@@ -430,8 +434,9 @@ func (s *shell) queueWords(at func() int, it player.Item, current bool, lines, t
 // lyricsPanel shows the lyrics of the track playing, or the details of an
 // episode.
 func (s *shell) lyricsPanel() {
-	// Made again as the track changes.
-	ui.DynamicOn(s.curUID.Get, func(string) {
+	pg := s.cur
+	// Made again as the track changes: what it fetches is the panel's.
+	ui.DynamicOn(s.curEntry.Get, func(entryNow) {
 		// An episode has details, not lyrics: nothing to show full screen.
 		var actions func()
 		if cur, ok := s.play.Peek().Current(); ok && !cur.Track.IsEpisode() {
@@ -450,7 +455,7 @@ func (s *shell) lyricsPanel() {
 			}
 		}
 		s.panelHead(s.lyricsTitle(), actions)
-		s.lyrics(false)
+		s.inPage(pg, func() { s.lyrics(false) })
 	})
 }
 
@@ -595,7 +600,7 @@ type lyricState struct {
 // rows follow it.
 func (s *shell) lyricsWith(o lyricsOptions) {
 	s.island(func() {
-		s.curUID.Get()
+		s.curEntry.Get()
 		s.prefs.Get()
 		s.lyricsBody(o)
 	})

@@ -187,7 +187,7 @@ func (s *shell) roomRising() {
 // beside it.
 func (s *shell) hostPlaying() {
 	pg := s.cur
-	ui.DynamicOn(s.curUID.Get, func(string) { s.inPage(pg, s.hostSong) })
+	ui.DynamicOn(s.curEntry.Get, func(entryNow) { s.inPage(pg, s.hostSong) })
 }
 
 // hostSong is the song that plays, or that none does, as it is now.

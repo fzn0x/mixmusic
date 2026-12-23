@@ -121,7 +121,7 @@ type miniFrame struct {
 	w, h, part, room float32
 	video, below     bool
 	shape, shown     string
-	uid              string
+	entry            entryNow
 	ok, live, skips  bool
 	// picture is whether the cover plays the picture of a music video.
 	picture bool
@@ -154,7 +154,7 @@ func (s *shell) miniFrameOf(size ui.Size) miniFrame {
 	cur, ok := s.st.Current()
 	f.ok, f.live, f.skips = ok, s.st.Live, s.skipsShow()
 	if ok {
-		f.uid = cur.UID
+		f.entry = entryNow{cur.UID, cur.Tags}
 	}
 	_, f.picture = s.videoTrack()
 	f.videoButton = s.miniVideoShows()
@@ -463,7 +463,7 @@ func (s *shell) miniTransport(r miniRow, ok, skips bool) {
 			s.p.Previous()
 		})
 		if skips && r.shows(miniSkips) {
-			s.miniButton("mini-skip-back", s.skipIcon(false), s.skipLabel(false), false, miniSkip, 21).Style(style.Width(miniSkip), style.Height(32)).OnClick(func() {
+			s.miniButtonLive("mini-skip-back", func() string { return s.skipIcon(false) }, func() string { return s.skipLabel(false) }, never, miniSkip, 21).Style(style.Width(miniSkip), style.Height(32)).OnClick(func() {
 				s.skip(false)
 			})
 		}
@@ -480,7 +480,7 @@ func (s *shell) miniTransport(r miniRow, ok, skips bool) {
 			s.p.Toggle()
 		})
 		if skips && r.shows(miniSkips) {
-			s.miniButton("mini-skip-forward", s.skipIcon(true), s.skipLabel(true), false, miniSkip, 21).Style(style.Width(miniSkip), style.Height(32)).OnClick(func() {
+			s.miniButtonLive("mini-skip-forward", func() string { return s.skipIcon(true) }, func() string { return s.skipLabel(true) }, never, miniSkip, 21).Style(style.Width(miniSkip), style.Height(32)).OnClick(func() {
 				s.skip(true)
 			})
 		}

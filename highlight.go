@@ -5,17 +5,18 @@ package main
 // button on the now playing page and a command away.
 
 import (
+	"github.com/egoist/mygo/ui"
+
 	"github.com/fzn0x/mixmusic/locales"
 )
 
-// highlightButton jumps to the highlight of the track that plays, when it
-// has one.
+// highlightButton jumps to the highlight of the track that plays, once it
+// has one: SponsorBlock tells it a while after the track started.
 func (s *shell) highlightButton() {
-	if s.st.Highlight <= 0 {
-		return
-	}
-	s.iconButton("now-highlight", "highlight", locales.PlayerJumpToHighlight(), false, 18).OnClick(func() {
-		s.jumpToHighlight()
+	ui.Show(func() bool { return s.play.Get().Highlight > 0 }, func() {
+		s.iconButton("now-highlight", "highlight", locales.PlayerJumpToHighlight(), false, 18).OnClick(func() {
+			s.jumpToHighlight()
+		})
 	})
 }
 

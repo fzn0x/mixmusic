@@ -51,6 +51,8 @@ func clipKey(id string) string { return "clip:" + id }
 // track of none.
 func (s *shell) clipSleeve(t media.Track, size float32) bool {
 	m := &s.moving.clips
+	s.followPicture()
+	s.video.ver.Get()
 	// Made again as a plugin that gives clips starts or stops.
 	s.followPlugins(s.svc.Player.ClipSources)
 	if !s.set.MovingCovers || !s.svc.Player.HasClips() || m.broken[t.ID] || s.pixelScale <= 0 || s.videoProblem() != "" || s.svc.System.MiniPlayerOpen() {
@@ -69,11 +71,13 @@ func (s *shell) clipSleeve(t media.Track, size float32) bool {
 	k := &s.lk
 	v := &s.video
 	asked := !s.still() || m.played[t.ID]
-	playing := s.st.Playing && !s.st.Buffering
-	shown := v.status.Src == src.Src && v.status.Shown
+	shown := func() bool {
+		st := v.status.Get()
+		return st.Src == src.Src && st.Shown
+	}
 	ui.Box().Key("sleeve-clip").Style(style.Width(size), style.Height(size), style.NoShrink(true), style.Radius(k.radiusSm), style.Overflow(style.Clip)).Children(func() {
 		// A GIF cover holds still under the clip that shows.
-		s.movingCoverLarge("sleeve", t.Artwork, size, playing && !shown, locales.CollectionMovingCover(t.Title))
+		s.movingCoverLarge("sleeve", t.Artwork, size, func() bool { return s.sounding() && !shown() }, locales.CollectionMovingCover(t.Title))
 		switch {
 		case !asked:
 			b := s.buttonBase().Key("sleeve-clip-play").Style(style.Width(42), style.Height(42), style.Radius(21), style.Background(k.accent), style.Position(style.Absolute), style.InsetEnd(8), style.Bottom(8), style.Cursor(style.CursorPointer)).Label(locales.MovingClipPlay()).Tooltip(locales.MovingClipPlay())
@@ -92,13 +96,9 @@ func (s *shell) clipSleeve(t media.Track, size float32) bool {
 			s.makeVideoView()
 			return
 		}
-		target := float32(0)
-		if shown {
-			target = 1
-		}
 		web := ui.WebView(v.view).Key("clip "+src.Src).Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(size), style.Height(size)).Label(label)
 		// Until its first frame, the page shows nothing over the cover.
-		fade := ui.NewAnimated(target, ui.Animation{Duration: videoFade, Ease: ui.EaseOut})
+		fade := ui.AnimateTo(func() float32 { return b2f(shown()) }, ui.Animation{Duration: videoFade, Ease: ui.EaseOut})
 		web.Style(style.Opacity(fade.Get))
 		ui.Box().Key("sleeve-clip-over").Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(size), style.Height(size)).ContextMenu(func(m *ui.Menu) { s.trackMenu(m, t) })
 		filter := ""

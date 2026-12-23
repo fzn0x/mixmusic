@@ -266,7 +266,7 @@ func (f *floating) strip(locked bool) {
 			})).
 			Children(func() {
 				// The song that plays: the lines are made again as it changes.
-				ui.DynamicOn(s.curUID.Get, func(string) {
+				ui.DynamicOn(s.curEntry.Get, func(entryNow) {
 					cur, ok := s.st.Current()
 					if !ok {
 						return

@@ -250,7 +250,7 @@ func (s *shell) phonePlayerBar() {
 		ui.Row().Style(mygostyle.Height(phoneBar), mygostyle.PaddingStart(8), mygostyle.PaddingEnd(4), mygostyle.Gap(4), mygostyle.Align(mygostyle.Center)).Children(func() {
 			ui.Show(playing.Get, func() {
 				// The song that plays: made again as it changes.
-				ui.DynamicOn(s.curUID.Get, func(string) {
+				ui.DynamicOn(s.curEntry.Get, func(entryNow) {
 					cur, ok := s.st.Current()
 					if !ok {
 						return
@@ -265,7 +265,11 @@ func (s *shell) phonePlayerBar() {
 						s.cover("phone-cover", t.Artwork, phoneArt, false)
 						ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Gap(2)).Children(func() {
 							ui.Text(t.Title).Style(mygostyle.FontSize(k.bodySize()), mygostyle.SingleLine(true), mygostyle.MinWidth(0))
-							ui.Text(s.artistsLine(t)).Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(k.muted), mygostyle.SingleLine(true), mygostyle.MinWidth(0))
+							ui.Text(func() string {
+								s.play.Get()
+								s.prefs.Get()
+								return s.artistsLine(t)
+							}).Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(k.muted), mygostyle.SingleLine(true), mygostyle.MinWidth(0))
 						})
 					})
 					s.likeButton("phone-like", t, 20)

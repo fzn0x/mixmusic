@@ -38,8 +38,10 @@ type settingsFind struct {
 	// screen readers heard of.
 	typedAt time.Time
 	told    string
-	// focus has the box take the keyboard focus once it shows.
+	// focus has the box take the keyboard focus once it shows; box is the
+	// box of the settings page shown last, which takes it at once.
 	focus bool
+	box   *ui.TextInputElement
 
 	// As a page builds: whether it is the page the router shows, the query
 	// it searches and its words; the section and the group that build;
@@ -164,9 +166,7 @@ func (s *shell) show(build func()) {
 	f.found++
 	item := ui.Column().Dividers(style.Rule{Width: 1, Color: s.lk.border})
 	if f.inGroup > 1 {
-		// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .BorderWidth is an attribute now: put s.BorderWidth(…) in the element's Style, given a signal or a function of the state
-		item.BorderWidth(1, 0, 0, 0).BorderColor(s.lk.border)
+		item.Style(style.BorderWidth(1, 0, 0, 0), style.BorderColor(s.lk.border))
 	}
 	item.Children(func() {
 		f.inside = true
@@ -189,10 +189,8 @@ func (s *shell) findHead() {
 		// Screen readers hear the group in the link's name, as the
 		// groups of a section show a link each.
 		name := settingsTabName(section)
-		// TODO(mygo 1.0): linkOf no longer takes a context: give the key to the element it makes with .Key
 		in := s.linkOf(locales.SettingsShowIn(name), "").Style(style.FontSize(s.lk.smallSize())).
 			Label(locales.SettingsShowGroupIn(s.lk.words(group), name))
-		// TODO(mygo 1.0): this handler changes f.reveal, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		in.OnClick(func() {
 			f.reveal = group
 			s.navigate(settingsPath(section, ""))
@@ -214,8 +212,7 @@ func (s *shell) findGroup(title string, links, rows func()) {
 	g := ui.Column()
 	g.Children(rows)
 	if f.inGroup > 0 {
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		g.Margin(0, 0, 48)
+		g.Style(style.Margin(0, 0, 48))
 	}
 	f.group, f.links, f.head, f.whole, f.inGroup = group, before, head, whole, inGroup
 }
@@ -229,6 +226,12 @@ func (s *shell) searchSettings() {
 		tab, q = strings.TrimPrefix(strings.TrimPrefix(p, "/settings"), "/"), s.router.Query("q")
 	}
 	s.navigate(settingsPath(tab, q))
+	// The box of the page shown takes the focus at once; one of a page new
+	// to the window, as it shows.
+	if b := s.find.box; b != nil && b.Valid() && settingsPath(tab, q) == s.router.Location() {
+		b.Focus()
+		return
+	}
 	s.find.focus = true
 }
 
@@ -246,34 +249,32 @@ func settingsPath(tab, query string) string {
 }
 
 // findBox is the box that searches the settings, under the sections' names,
-// on the page of the settings' section tab. On the page the router shows,
-// it holds what the user types; on the one that slides away, its own
-// search, q.
-func (s *shell) findBox(tab, q string, current bool) {
+// on the page of the settings' section tab, of route r: what the user types
+// goes to the location, which the page searches, and a search the location
+// takes, as a link, Back or the palette set it, shows in the box.
+func (s *shell) findBox(r *ui.Route, tab string) {
 	c := ui.Current()
 	f := &s.find
-	query := &q
-	if current {
-		query = &f.query
-	}
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Row().Margin(0, 0, 32).Children(func() {
-		// The page that slides in takes the focus, not the one leaving.
-		focus := current && f.focus
-		if focus {
-			f.focus = false
+	query := ui.NewSignal(ui.Untrack(func() string { return r.Query("q") }))
+	ui.Watch(func() string { return r.Query("q") }, func(q, _ string) {
+		if q != query.Peek() {
+			query.Set(q)
 		}
+	})
+	ui.Row().Style(style.Margin(0, 0, 32)).Children(func() {
+		focus := f.focus
+		f.focus = false
 		in := s.filterBox("settings-find", locales.SettingsSearchPlaceholder(), locales.SettingsSearchLabel(), query, focus, func() {
-			f.query, f.route = "", ""
+			query.Set("")
 			s.router.Replace(settingsPath(tab, ""))
 		})
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if current && in.Changed() {
-			f.route, f.typedAt = f.query, c.Now()
+		f.box = in
+		in.OnChange(func() {
+			f.typedAt = c.Now()
 			// A shortcut being recorded stops: its row may go.
-			s.recording = ""
-			s.router.Replace(settingsPath(tab, f.query))
-		}
+			s.recording.Set("")
+			s.router.Replace(settingsPath(tab, query.Peek()))
+		})
 	})
 }
 
@@ -296,26 +297,32 @@ func shortcutWords(keys string) string {
 const tellAfter = 600 * time.Millisecond
 
 // findTell tells screen readers how many things the search of the page
-// found, once the typing pauses: "3 matches", or "No setting matches
-// crossfade".
-func (s *shell) findTell() {
+// found, found, once the typing pauses: "3 matches", or "No setting
+// matches crossfade".
+func (s *shell) findTell(found int) {
 	c := ui.Current()
 	f := &s.find
 	q := strings.TrimSpace(f.q)
 	if f.told == q {
 		return
 	}
+	on := f.on()
+	tell := func() {
+		if f.told == q {
+			return
+		}
+		f.told = q
+		switch {
+		case !on:
+		case found == 0:
+			c.Announce(locales.SettingsNoMatchSpoken(q))
+		default:
+			c.Announce(locales.SettingsMatches(found))
+		}
+	}
 	if wait := tellAfter - c.Now().Sub(f.typedAt); wait > 0 {
-		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-		c.After(wait)
+		ui.OnCleanup(c.After(wait, tell))
 		return
 	}
-	f.told = q
-	switch {
-	case !f.on():
-	case f.found == 0:
-		c.Announce(locales.SettingsNoMatchSpoken(q))
-	default:
-		c.Announce(locales.SettingsMatches(f.found))
-	}
+	tell()
 }

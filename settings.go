@@ -10,6 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/addons"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -50,63 +51,62 @@ func settingsTabName(tab string) string {
 // settingsPage shows the settings, by section, or, searched for the
 // location's q, what every section holds of it: the page of route r, of
 // the section its tab names. The header, its pivots and the search box
-// stay as the sections change (sectionView).
+// stay as the sections change (sectionView). What a section shows is an
+// island, made again as the settings, the search or what its rows read
+// change.
 func (s *shell) settingsPage(r *ui.Route) {
-	c := ui.Current()
-	tab, q := r.Param("tab"), r.Query("q")
-	f := &s.find
-	// The page the router shows takes the search its location holds, as a
-	// link, Back or the palette set it. The one it leaves, which shows
-	// beside it a moment, shows its own.
-	current := s.pagePath == s.router.Path() && q == s.router.Query("q")
-	if current && q != f.route {
-		f.query, f.route, f.typedAt = q, q, c.Now()
-	}
+	tab := r.Param("tab")
 	tabs := shownSettingsTabs(s.showsKeys())
-	selected := max(slices.Index(tabs, tab), 0)
+	names := make([]string, len(tabs))
+	for i, t := range tabs {
+		names[i] = settingsTabName(t)
+	}
+	// While the user searches, no section is chosen; choosing one leaves
+	// the search.
+	searching := func() bool { return strings.TrimSpace(r.Query("q")) != "" }
+	pick := ui.NewSignal(max(slices.Index(tabs, tab), 0))
+	ui.Watch(searching, func(on, _ bool) {
+		if on {
+			pick.Set(-1)
+		} else {
+			pick.Set(max(slices.Index(tabs, tab), 0))
+		}
+	})
+	ui.Watch(pick.Get, func(i, was int) {
+		if i >= 0 && i != was && (tabs[i] != tab || searching()) {
+			s.router.Replace(settingsPath(tabs[i], ""))
+		}
+	})
 	s.pageScroll(func() {
-		f.begin(q, current)
-		defer f.end()
-		// While the user searches, no section is chosen; choosing one
-		// leaves the search.
-		pick := selected
-		if f.on() {
-			pick = -1
-		}
-		before := pick
-		names := make([]string, len(tabs))
-		for i, t := range tabs {
-			names[i] = settingsTabName(t)
-		}
-		s.pageHeader(locales.SettingsTitle(), names, &pick)
-		if pick != before {
-			s.router.Replace(settingsPath(tabs[pick], ""))
-		}
-		s.findBox(tab, q, current)
+		s.pageHeader(locales.SettingsTitle(), names, pick)
+		s.findBox(r, tab)
 		s.sectionView(r, func(tab string) {
 			selected := max(slices.Index(tabs, tab), 0)
 			ui.Column().Style(style.MaxWidth(880)).Children(func() {
 				s.settingsFileProblem()
-				if !f.on() {
-					s.settingsOf(tabs[selected])
-					if current {
+				s.island(func() {
+					q := r.Query("q")
+					s.prefs.Get()
+					f := &s.find
+					f.begin(q, true)
+					defer f.end()
+					if !f.on() {
+						s.settingsOf(tabs[selected])
 						f.reveal = "" // a group the section doesn't show
+						return
 					}
-					return
-				}
-				for _, t := range tabs {
-					f.section = t
-					s.settingsOf(t)
-				}
-				f.section = ""
-				if f.found == 0 {
-					s.emptyLine(locales.SettingsNoMatch(strings.TrimSpace(q)))
-				}
+					for _, t := range tabs {
+						f.section = t
+						s.settingsOf(t)
+					}
+					f.section = ""
+					if f.found == 0 {
+						s.emptyLine(locales.SettingsNoMatch(strings.TrimSpace(q)))
+					}
+					s.findTell(f.found)
+				})
 			})
 		})
-		if current {
-			s.findTell()
-		}
 	})
 }
 
@@ -160,10 +160,37 @@ func (s *shell) settingsOf(place string) {
 func (s *shell) save() {
 	next := s.set.Clean()
 	if _, err := s.svc.Preferences.Change(s.base, next); err != nil {
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 		return
 	}
 	s.base = next
+}
+
+// toggle is a switch of the setting field gives, labelled label, which
+// saves the settings as the user turns it, then runs changed.
+func (s *shell) toggle(field func(*settings.Settings) *bool, label string, changed ...func()) ui.Element {
+	on := ui.NewSignal(*field(&s.set))
+	return s.switchOf(on, label).OnChange(func() {
+		*field(&s.set) = on.Peek()
+		s.save()
+		for _, fn := range changed {
+			fn()
+		}
+	})
+}
+
+// prefOf is a signal of the setting field gives, for a control that edits
+// it, as a select: what the control sets, it saves. Made as the settings
+// show, it is made again as they change.
+func prefOf[T comparable](s *shell, field func(*settings.Settings) *T) *ui.Signal[T] {
+	v := ui.NewSignal(*field(&s.set))
+	ui.Watch(v.Get, func(now, _ T) {
+		if p := field(&s.set); *p != now {
+			*p = now
+			s.save()
+		}
+	})
+	return v
 }
 
 // group titles a set of rows.
@@ -179,33 +206,26 @@ func (s *shell) groupWith(title string, links, rows func()) {
 		s.findGroup(title, links, rows)
 		return
 	}
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	g := ui.Column().Margin(0, 0, k.sections())
-	// The group a search's link showed in its section comes into view.
+	g := ui.Column().Style(style.Margin(0, 0, k.sections()))
+	// The group a search's link showed in its section comes into view, once
+	// it is laid out.
 	if f.reveal != "" && f.reveal == title && f.current {
 		f.reveal = ""
-		// TODO(mygo 1.0): .ScrollIntoView takes ui.ScrollIntoViewOptions{Align: …} in 1.0 (zero: as little as shows it) and returns nothing
-		g.ScrollIntoView()
+		ui.Current().Post(func() { g.ScrollIntoView(ui.ScrollIntoViewOptions{Align: style.Start}) })
 	}
 	g.Children(func() {
 		s.sectionHead(title, links)
 		// A group set aside says why once, and fades its rows.
 		why := s.asideWhy
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if why != "" {
-			// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-			ui.Text(why).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(720)).Padding(0, 0, 8)
+			ui.Text(why).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(720), style.Padding(0, 0, 8))
 		}
 		group := ui.Column().Dividers(style.Rule{Width: 1, Color: k.border})
 		if k.cards {
-			// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			group.Background(k.surface).Radius(k.radiusSm+k.cardPad()).Padding(4, 2*k.cardPad())
+			group.Style(style.Background(k.surface), style.Radius(k.radiusSm+k.cardPad()), style.Padding(4, 2*k.cardPad()))
 		}
 		if why != "" {
-			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-			group.Style(ui.LiveOpacity(asideOpacity))
+			group.Style(style.Opacity(asideOpacity))
 			s.asideWhy = ""
 			defer func() { s.asideWhy = why }()
 		}
@@ -234,7 +254,6 @@ func (s *shell) rowOf(title, description string, control func()) {
 			if description != "" {
 				ui.Text(description).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			}
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if s.asideWhy != "" {
 				ui.Text(s.asideWhy).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			}
@@ -252,67 +271,56 @@ func (s *shell) rowOf(title, description string, control func()) {
 // that don't fit side by side shrink, or wrap where they wrap, rather than
 // run past the screen's edge (#1104).
 func (s *shell) settingRow(text func(ui.Element), control func()) {
-	c := ui.Current()
-	row := ui.Row().Style(style.Gap(24), style.Padding(14, 0))
+	size := ui.Current().Size()
+	narrow := func() bool { return size.Get().Width < phoneWidth }
+	row := ui.Row().Style(style.Gap(24), style.Padding(14, 0), style.When(narrow, style.GapY(10), style.Wrap(true)))
 	if s.asideWhy != "" {
-		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-		row.Style(ui.LiveOpacity(asideOpacity))
-	}
-	col := func() ui.Element { return ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(4)) }
-	narrow := false
-	// TODO(mygo 1.0): c.Size() returns a ui.Reader[ui.Size] (.Get().Width, .Get().Height) in 1.0: read it with Get in a binding to follow it
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if w, _ := c.Size(); w < phoneWidth {
-		narrow = true
-		// TODO(mygo 1.0): .Wrap is an attribute now: put s.Wrap(true) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .GapY is an attribute now: put s.GapY(…) in the element's Style, given a signal or a function of the state
-		row.GapY(10).Wrap()
-		col = func() ui.Element {
-			return ui.Column().Style(style.Basis(0), style.Grow(1), style.MinWidth(style.Percent(75)), style.Gap(4))
-		}
+		row.Style(style.Opacity(asideOpacity))
 	}
 	row.Children(func() {
-		text(col())
-		controls := ui.Row().Style(style.NoShrink(true), style.Gap(8))
-		if narrow {
-			// TODO(mygo 1.0): .MaxWidthPercent is an attribute now: put s.MaxWidth(…) in the element's Style, given a signal or a function of the state
-			controls.MaxWidthPercent(100)
-		}
-		controls.Children(control)
+		text(ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(4), style.When(narrow, style.Basis(0), style.MinWidth(style.Percent(75)))))
+		ui.Row().Style(style.NoShrink(true), style.Gap(8), style.When(narrow, style.MaxWidth(style.Percent(100)))).Children(control)
 	})
 }
 
-// draft is the text of a setting's input, until the user is done with it.
+// draft is the text of a setting's input, until the user is done with it:
+// it outlives the island the input is made in, while the input has the
+// focus.
 type draft struct {
-	text    string
+	text    *ui.Signal[string]
 	focused bool
 }
 
 // settingInput is a text input of a setting that holds saved: the user's
 // text is a draft until they press Enter or leave the input, when commit
 // takes it, trimmed. Until they edit it, it shows the setting.
-func (s *shell) settingInput(key, saved string, commit func(string)) (ui.Element, *draft) {
+func (s *shell) settingInput(key, saved string, commit func(string)) (*ui.TextInputElement, *draft) {
 	d := s.drafts[key]
-	if d == nil {
-		d = &draft{text: saved}
+	switch {
+	case d == nil:
+		d = &draft{text: ui.NewSignal(saved)}
 		s.drafts[key] = d
+	case !d.focused && d.text.Peek() != saved:
+		// The setting changed meanwhile, as the user left the input: a
+		// signal of its own, as the view may not write one.
+		d.text = ui.NewSignal(saved)
 	}
-	// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep d.text in a *ui.Signal and pass it
-	in := ui.TextInput(&d.text).Key(key)
+	in := ui.TextInput(d.text)
 	if kind, ok := settingKeyboards[key]; ok {
 		keyboard(in, kind)
 	}
-	focused := in.Focused()
-	// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
-	switch {
-	case in.Submitted() || (d.focused && !focused):
-		if v := strings.TrimSpace(d.text); v != saved {
+	done := func() {
+		if v := strings.TrimSpace(d.text.Peek()); v != saved {
 			commit(v)
 		}
-	case !focused:
-		d.text = saved
 	}
-	d.focused = focused
+	in.OnSubmit(done)
+	in.Key(key).OnFocus(func(on bool) {
+		d.focused = on
+		if !on {
+			done()
+		}
+	})
 	return in, d
 }
 
@@ -347,7 +355,6 @@ func (s *shell) problems(kind addons.Kind) {
 	if kind == addons.KindPlugin {
 		what = "plugin"
 	}
-	// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	for _, p := range s.inv.Problems {
 		if p.Kind == kind {
 			text := locales.SettingsAddonProblem(what, p.Folder, p.Error)
@@ -361,6 +368,6 @@ func (s *shell) problems(kind addons.Kind) {
 // openFolder opens the folder of the add-ons of a kind.
 func (s *shell) openFolder(kind addons.Kind) {
 	if err := s.svc.Addons.OpenFolder(kind); err != nil {
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 	}
 }

@@ -197,12 +197,22 @@ func (s *shell) inPage(pg *pageCtx, fn func()) {
 }
 
 // island builds fn, and makes it again as the signals it read change, as
-// the loads it fetched land: in the page it was made in. For a part of a
-// page that changes rarely and as a whole: what changes often, as the
-// position playing, binds its properties instead.
+// the loads it fetched land, and, while its page shows, as a handler
+// touched the plain state it reads (touch): in the page it was made in.
+// For a part of a page that changes rarely and as a whole, where plain if
+// and for read the shell's fields as the view did in every frame before
+// MyGo 1.0. What changes often, as the position playing, binds its
+// properties instead: an island is made anew for each change it reads.
+// What must outlive a remake, as a text field's draft or a scroll, lives
+// outside it, or on the shell.
 func (s *shell) island(fn func()) {
 	pg := s.cur
-	ui.Dynamic(func() { s.inPage(pg, fn) })
+	ui.Dynamic(func() {
+		if pg == nil || s.router.Path() == pg.path {
+			s.viewVer.Get()
+		}
+		s.inPage(pg, fn)
+	})
 }
 
 // setHeadTitle names the page being built by its head, as an album's by its

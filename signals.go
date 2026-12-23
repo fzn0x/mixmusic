@@ -41,6 +41,9 @@ type signals struct {
 	localVer *ui.Signal[int]
 	// identifyVer counts what song recognition told (app.OnIdentify).
 	identifyVer *ui.Signal[int]
+	// viewVer counts the changes handlers made to the plain state the
+	// islands of the page shown read (touch).
+	viewVer *ui.Signal[int]
 	// scale is the device pixels of a DIP the window paints at, 0 before
 	// its first frame (notePixels).
 	scale *ui.Signal[float32]
@@ -78,6 +81,7 @@ func (s *shell) newSignals() {
 	s.identifyVer = ui.NewSignal(0)
 	s.loadsVer = ui.NewSignal(uint64(0))
 	s.scale = ui.NewSignal(float32(0))
+	s.viewVer = ui.NewSignal(0)
 }
 
 // mount makes what the window's parts follow of the shell, as its view
@@ -210,6 +214,12 @@ func (s *shell) keepUp(fns ...func()) {
 		}
 	}, nil)
 }
+
+// touch tells the islands of the page shown, and the side panel's, that
+// the plain state they read changed: a handler that changes a field an
+// island shows calls it, and the island is made again. The pages the router
+// keeps hidden are made again as they show.
+func (s *shell) touch() { s.viewVer.Set(s.viewVer.Peek() + 1) }
 
 // tell shows notices as toasts, above the player bar.
 func (s *shell) tell(ns ...player.Notice) {

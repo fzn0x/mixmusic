@@ -341,7 +341,9 @@ func (s *shell) arrangeRow(a arrangement, i int, e settings.Arranged, label stri
 		if onPhone {
 			grip := ui.Box().Key(a.list+"-grip-"+e.Key).Style(style.Width(44), style.Height(rowHeight(sub)), style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Cursor(style.CursorGrab),
 				style.When(gripping.Get, style.Background(k.surface3), style.Radius(k.radiusSm)))
-			grip.Drag(arrangeDrag{a.list, e.Key})
+			// A finger moving on it drags at once, without holding it first,
+			// as what drags along the way the page scrolls does.
+			grip.Drag(arrangeDrag{a.list, e.Key}).DragAxis(style.Vertical).OnPointer(func(ui.PointerEvent) {})
 			grip.OnDragging(func(on bool) { gripping.Set(on) })
 			grip.Children(func() { s.grip() })
 		} else {

@@ -64,7 +64,6 @@ func (s *shell) keepPitchRow() {
 			if why == "" {
 				s.set.KeepPitch = on.Peek()
 				s.save()
-				s.touch()
 			}
 		})
 

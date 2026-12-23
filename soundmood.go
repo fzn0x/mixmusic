@@ -34,8 +34,6 @@ func moodTitle(m settings.Mood) string {
 func (s *shell) setMood(m settings.Mood) {
 	s.set.SoundMood.Mood = m
 	s.save()
-	// The speed's and the pitch's rows tell what the mood sets.
-	s.touch()
 }
 
 // moodLocked tells why the sound mood m can't play what plays now, or ""

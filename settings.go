@@ -164,6 +164,8 @@ func (s *shell) save() {
 		return
 	}
 	s.base = next
+	// The rows tell what was saved, as the description of a speed does.
+	s.touch()
 }
 
 // toggle is a switch of the setting field gives, labelled label, which

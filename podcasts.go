@@ -281,6 +281,7 @@ func (s *shell) followPodcast(key string, p media.Podcast, saved *bool, on bool)
 		defer cancel()
 		err := s.svc.Collection.SetPodcastFollowed(ctx, p, on)
 		s.update(func() {
+			defer s.touch()
 			delete(s.keeping, key)
 			if err != nil {
 				s.tell(noticeOf(err))
@@ -326,6 +327,7 @@ func (s *shell) savedChanged(p media.Podcast, on bool) {
 			saved = slices.Insert(saved, 0, p.Summary())
 		}
 		l.value = saved
+		l.changed()
 	}
 }
 

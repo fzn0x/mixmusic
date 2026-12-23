@@ -144,8 +144,8 @@ func Open(path string) (*Library, error) {
 		}
 	}
 	l := &Library{file: f, plays: plays, now: time.Now}
-	f.OnChange(l.tell)
-	plays.told = l.tell
+	f.OnChange(l.Tell)
+	plays.told = l.Tell
 	l.indexDisliked()
 	l.indexBlocked()
 	l.indexMarks()
@@ -170,8 +170,9 @@ func (l *Library) Watch(fn func()) (cancel func()) {
 	}
 }
 
-// tell tells the watchers.
-func (l *Library) tell() {
+// Tell tells the watchers that what the library shows changed, as where
+// the episodes were left, which it doesn't hold itself.
+func (l *Library) Tell() {
 	l.watchMu.Lock()
 	fns := l.watchers
 	l.watchMu.Unlock()
@@ -286,7 +287,7 @@ func (l *Library) indexDisliked() {
 		ids[t.ID] = true
 	}
 	l.disliked.Store(&ids)
-	l.tell()
+	l.Tell()
 }
 
 // Playlists returns the playlists, without their tracks, in the user's

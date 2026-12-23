@@ -77,7 +77,7 @@ func (l *Library) indexMarks() {
 		}
 	}
 	l.marks.Store(&ix)
-	l.tell()
+	l.Tell()
 }
 
 // Pins returns what the user pinned, in the order they put it.

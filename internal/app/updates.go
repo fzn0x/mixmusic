@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/plugins/updater"
 
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -140,7 +141,7 @@ func (a *App) updateStatus() UpdateStatus {
 func (a *App) watchUpdates() {
 	// MyGo's updater downloads through the proxy of every other request
 	// too, rather than reading the system's settings itself.
-	mygo.Updater.SetHTTPClient(updateClient)
+	updater.SetHTTPClient(updateClient)
 	if feed := updateFeed(runtime.GOOS); feed != nil {
 		mygo.Updater.SetSource(feed)
 	}

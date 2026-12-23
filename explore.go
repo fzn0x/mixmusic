@@ -29,22 +29,11 @@ func moodPath(params string) string { return "/mood/" + url.PathEscape(params) }
 // route r, of the tab its tab names. The header and its tabs stay as the
 // tabs change (sectionView).
 func (s *shell) explorePage(r *ui.Route) {
-	pick := ui.NewSignal(max(slices.Index(exploreTabs, r.Param("tab")), 0))
-	current := r.Param("tab")
-	ui.Watch(pick.Get, func(i, was int) {
-		if i != was && i >= 0 && i < len(exploreTabs) && exploreTabs[i] != current {
-			s.router.Replace("/explore/" + exploreTabs[i])
-		}
-	})
+	pick, follow := s.sectionPivot("/explore", r.Param("tab"), func() []string { return exploreTabs })
 	s.pageScroll(func() {
 		s.pageHeader(locales.ExploreTitle(), exploreTabLabels(), pick)
 		s.sectionView(r, func(tab string) {
-			// The pivot follows the tab the router shows, as a link or Back
-			// changes it.
-			ui.Current().Post(func() {
-				current = tab
-				pick.Set(max(slices.Index(exploreTabs, tab), 0))
-			})
+			follow(tab)
 			s.island(func() {
 				switch exploreTabs[max(slices.Index(exploreTabs, tab), 0)] {
 				case "new":

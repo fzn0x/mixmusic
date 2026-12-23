@@ -24,13 +24,7 @@ var marketTabs = []string{"themes", "plugins"}
 // the line under them stay as the tabs change (sectionView).
 func (s *shell) marketplacePage(r *ui.Route) {
 	k := &s.lk
-	tab := r.Param("tab")
-	pick := ui.NewSignal(max(slices.Index(marketTabs, tab), 0))
-	ui.Watch(pick.Get, func(i, was int) {
-		if i != was && marketTabs[i] != tab {
-			s.router.Replace("/marketplace/" + marketTabs[i])
-		}
-	})
+	pick, follow := s.sectionPivot("/marketplace", r.Param("tab"), func() []string { return marketTabs })
 	// A refresh asks the registry itself, past the answer the app keeps
 	// for ten minutes.
 	registry := func() *loaded[addons.Registry] {
@@ -52,6 +46,7 @@ func (s *shell) marketplacePage(r *ui.Route) {
 			})
 		}).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Margin(0, 0, 24))
 		s.sectionView(r, func(tab string) {
+			follow(tab)
 			s.island(func() {
 				reg := registry()
 				switch {

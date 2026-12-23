@@ -1,6 +1,7 @@
 package main
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/egoist/mygo/style"
@@ -24,6 +25,28 @@ import (
 // a section, or none, for the page's own path: "/settings/playback/x" is
 // no page.
 func oneSection(tab string) bool { return !strings.Contains(tab, "/") }
+
+// sectionPivot is the pivot of a page of sections at path, whose tabs are
+// the ones ids tells: at first the one tab names, or the first where it
+// names none of them, as the page's own path. One chosen goes to its path.
+// follow moves the pivot to the tab of the section the router shows, as a
+// link or Back changes it.
+func (s *shell) sectionPivot(path, tab string, ids func() []string) (pick *ui.Signal[int], follow func(tab string)) {
+	at := func(tab string) int { return max(slices.Index(ids(), tab), 0) }
+	current := tab
+	pick = ui.NewSignal(at(tab))
+	ui.Watch(pick.Get, func(i, was int) {
+		if tabs := ids(); i != was && i >= 0 && i < len(tabs) && i != at(current) {
+			s.router.Replace(path + "/" + tabs[i])
+		}
+	})
+	return pick, func(tab string) {
+		ui.Current().Post(func() {
+			current = tab
+			pick.Set(at(tab))
+		})
+	}
+}
 
 // sectionView builds the section shown of a page of sections, r, under
 // what the page built of itself: section builds the section named tab, ""

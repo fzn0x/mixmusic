@@ -41,8 +41,8 @@ func (s *shell) libraryPage(r *ui.Route) {
 	// tabs, as the header made them last.
 	current := ui.NewSignal(r.Param("tab"))
 	first := s.libraryOf(current.Peek())
-	pick := ui.NewSignal(max(slices.Index(first.ids, current.Peek()), 0))
 	ids := first.ids
+	pick, follow := s.sectionPivot("/library", current.Peek(), func() []string { return ids })
 	// A tab hidden, and Radio, show among the tabs while one opens them:
 	// the header follows only a change to or from one of them.
 	kept := ui.NewMemo(func() string {
@@ -51,13 +51,6 @@ func (s *shell) libraryPage(r *ui.Route) {
 			return tab
 		}
 		return ""
-	})
-	ui.Watch(pick.Get, func(i, was int) {
-		// The first run follows no choice: /library shows the first tab as
-		// it is.
-		if i != was && i >= 0 && i < len(ids) && ids[i] != current.Peek() {
-			s.router.Replace("/library/" + ids[i])
-		}
 	})
 	editing, page := s.tabsEditing(), s.cur
 	s.pageScroll(func() {
@@ -76,12 +69,11 @@ func (s *shell) libraryPage(r *ui.Route) {
 		ui.Show(func() bool { return !editing.Get() }, func() {
 			s.inPage(page, func() {
 				s.sectionView(r, func(tab string) {
-					// The pivot follows the tab the router shows, as a link or
-					// Back changes it.
-					ui.Current().Post(func() {
-						current.Set(tab)
-						pick.Set(max(slices.Index(ids, tab), 0))
-					})
+					// A hidden tab a link opens is among the tabs before the
+					// header shows them.
+					ids = ui.Untrack(func() []string { return s.libraryOf(tab).ids })
+					ui.Current().Post(func() { current.Set(tab) })
+					follow(tab)
 					s.island(func() {
 						v := s.libraryOf(tab)
 						switch v.ids[max(slices.Index(v.ids, tab), 0)] {

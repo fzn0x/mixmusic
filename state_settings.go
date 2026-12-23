@@ -21,6 +21,10 @@ type stateSettings struct {
 	// lyricsFocus is the key of the source of lyrics whose row takes the
 	// focus when the list is made again, after Alt+Up or Alt+Down moved it.
 	lyricsFocus string
+
+	// youtubeMenuOpened is whether the top bar's menu of YouTube Music
+	// accounts shows (youtubeMenu).
+	youtubeMenuOpened *ui.Signal[bool]
 }
 
 // slideSaveAfter is how long the settings wait, once a slider moved, before
@@ -66,4 +70,13 @@ func (s *shell) textDraft(key string) *draft {
 func (s *shell) scrolledInside(ui.ScrollEvent) bool {
 	s.pull.inside = true
 	return false
+}
+
+// youtubeMenu is whether the top bar's menu of YouTube Music accounts
+// shows: the palette's command opens it.
+func (s *shell) youtubeMenu() *ui.Signal[bool] {
+	if s.youtubeMenuOpened == nil {
+		s.youtubeMenuOpened = ui.NewSignal(false)
+	}
+	return s.youtubeMenuOpened
 }

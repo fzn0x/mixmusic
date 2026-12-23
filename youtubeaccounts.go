@@ -46,6 +46,7 @@ func (s *shell) youtubeInUseSession() string {
 func (s *shell) startAdding() {
 	s.youtubeAdd = youtubeAdding{on: true, from: s.youtubeInUseSession()}
 	s.youtubeCookies.problem = ""
+	s.touch()
 }
 
 // youtubeSessions shows the YouTube Music sessions kept: a row of each,
@@ -88,13 +89,15 @@ func (s *shell) youtubeSessions(yt app.YouTubeAccount) {
 		}
 		s.row(who, desc, func() {
 			ui.Row().Style(style.Gap(8)).Children(func() {
-				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if ss.AsksRenew && s.button("youtube-renew-"+id, locales.AccountSettingsYouTubeRenewButton(), true).Disabled(s.signingIn != "").Clicked() {
-					s.renewYouTube(id)
+				if ss.AsksRenew {
+					s.button("youtube-renew-"+id, locales.AccountSettingsYouTubeRenewButton(), true).Disabled(s.signingIn != "").OnClick(func() {
+						s.renewYouTube(id)
+					})
 				}
-				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if i == 0 && s.button("youtube-add", locales.AccountSettingsYouTubeAddAccount(), false).Disabled(s.youtubeAdd.on).Clicked() {
-					s.startAdding()
+				if i == 0 {
+					s.button("youtube-add", locales.AccountSettingsYouTubeAddAccount(), false).Disabled(s.youtubeAdd.on).OnClick(func() {
+						s.startAdding()
+					})
 				}
 				s.button(out, locales.AccountSettingsSignOut(), false).OnClick(func() {
 					if several {
@@ -117,9 +120,9 @@ func (s *shell) youtubeSessions(yt app.YouTubeAccount) {
 	}
 	if s.youtubeAdd.on {
 		s.row(locales.AccountSettingsYouTubeAddTitle(), locales.AccountSettingsYouTubeAddDesc(), func() {
-			// TODO(mygo 1.0): this handler changes s.youtubeAdd, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			s.button("youtube-add-cancel", locales.LibraryCancel(), false).Disabled(strings.HasPrefix(s.signingIn, "youtube")).OnClick(func() {
 				s.youtubeAdd = youtubeAdding{}
+				s.touch()
 			})
 		})
 		s.youtubeSignInWays()
@@ -187,27 +190,28 @@ func (s *shell) useYouTubeChannel(ch app.YouTubeChannel) {
 // switches to it, and add account, last, adds a session in Settings ›
 // Accounts.
 func (s *shell) youtubeAccountButton() {
-	yt := s.accounts().YouTube
-	if !yt.SignedIn {
-		s.youtubeMenuOpen = false
-		return
-	}
-	s.askRenew(yt)
-	k := &s.lk
-	label := locales.CmdSwitchYouTubeAccount()
-	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-	b := s.buttonBase().Style(style.Width(32), style.Height(32), style.NoShrink(true), style.Radius(16), style.Cursor(style.CursorPointer)).Label(label).Tooltip(label)
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	if b.Hovered() || s.youtubeMenuOpen {
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		b.Background(k.hover)
-	}
-	photo, name := "", ""
-	if yt.Account != nil {
-		photo, name = yt.Account.Photo, yt.Account.Name
-	}
-	b.Children(func() { s.accountPicture("youtube-account-photo", photo, name, 26) })
-	b.PopoverMenuButton(s.youtubeAccountMenu, ui.PopoverMenuButtonOptions{At: style.AnchorBottomEnd, Self: style.AnchorTopEnd, Open: &s.youtubeMenuOpen})
+	open := s.youtubeMenu()
+	// The button comes and goes as the account does, and shows its picture:
+	// an island, as the top bar builds once.
+	s.island(func() {
+		yt := s.accounts().YouTube
+		if !yt.SignedIn {
+			return
+		}
+		s.askRenew(yt)
+		// The menu lists what it finds as it opens: it is fetched before.
+		fetch(s, "channels", s.svc.Accounts.YouTubeChannels)
+		k := &s.lk
+		label := locales.CmdSwitchYouTubeAccount()
+		b := s.buttonBase().Key("youtube-account").Style(style.Width(32), style.Height(32), style.NoShrink(true), style.Radius(16), style.Cursor(style.CursorPointer),
+			s.hover(style.Background(k.hover)), style.When(open, style.Background(k.hover))).Label(label).Tooltip(label)
+		photo, name := "", ""
+		if yt.Account != nil {
+			photo, name = yt.Account.Photo, yt.Account.Name
+		}
+		b.Children(func() { s.accountPicture("youtube-account-photo", photo, name, 26) })
+		b.PopoverMenuButton(s.youtubeAccountMenu, ui.PopoverMenuButtonOptions{Placement: ui.Placement{Side: ui.SideBottom, Align: style.End}, Open: open})
+	})
 }
 
 // youtubeAccountMenu lists every account and channel of the sessions kept,
@@ -235,33 +239,31 @@ func (s *shell) youtubeAccountMenu(m *ui.Menu) {
 		}
 		line := strings.Join(said, " · ")
 		id := ch.Session + "|" + strconv.Itoa(ch.AuthUser) + "|" + ch.PageID + "|" + ch.Name
-		item := m.Item(ch.Name).ID(id).Radio(ch.Current).Disabled(why != "")
+		item := m.Item(ch.Name).ID(id).Radio(ch.Current).Disabled(why != "").OnClick(func() {
+			if !ch.Current {
+				s.useYouTubeChannel(ch)
+			}
+		})
 		if line != "" {
 			item.Subtitle(line)
 		}
 		if why != "" {
 			item.Tooltip(why)
 		}
-		item.Content(func(x ui.MenuItemContent) {
-			ui.Row(x.Context).Style(style.Gap(10), style.Align(style.Center), style.MinWidth(0)).Children(func() {
-				// TODO(mygo 1.0): accountPicture reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
+		item.Content(func(ui.MenuItemContent) {
+			ui.Row().Style(style.Gap(10), style.Align(style.Center), style.MinWidth(0)).Children(func() {
 				s.accountPicture("youtube-menu-photo-"+id, ch.Photo, ch.Name, 28)
-				ui.Column(x.Context).Style(style.Gap(2), style.MinWidth(0)).Children(func() {
-					ui.Text(x.Context, ch.Name).Style(style.FontSize(k.bodySize()), style.SingleLine(true), style.MinWidth(0))
+				ui.Column().Style(style.Gap(2), style.MinWidth(0)).Children(func() {
+					ui.Text(ch.Name).Style(style.FontSize(k.bodySize()), style.SingleLine(true), style.MinWidth(0))
 					if line != "" {
-						// TODO(mygo 1.0): .TextColor(x.Muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						ui.Text(x.Context, line).Style(style.FontSize(k.captionSize()), style.TextColor(x.Muted), style.SingleLine(true), style.MinWidth(0))
+						ui.Text(line).Style(style.FontSize(k.captionSize()), style.Opacity(0.7), style.SingleLine(true), style.MinWidth(0))
 					}
 					if why != "" {
-						// TODO(mygo 1.0): .TextColor(x.Muted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						ui.Text(x.Context, why).Style(style.FontSize(k.captionSize()), style.TextColor(x.Muted), style.SingleLine(true), style.MinWidth(0))
+						ui.Text(why).Style(style.FontSize(k.captionSize()), style.Opacity(0.7), style.SingleLine(true), style.MinWidth(0))
 					}
 				})
 			})
 		})
-		if item.Chosen() && !ch.Current {
-			s.useYouTubeChannel(ch)
-		}
 	}
 	if len(list) > 0 {
 		m.Separator()
@@ -300,6 +302,6 @@ func (s *shell) youtubeAccountCommands() []command {
 			s.navigate("/settings/accounts")
 			return
 		}
-		s.youtubeMenuOpen = true
+		s.youtubeMenu().Set(true)
 	}}}
 }

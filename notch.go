@@ -378,7 +378,6 @@ func (n *notch) closing(root ui.Element) {
 // camera. Clicking either side opens the panel, or closes it. Right to
 // left, as the panel's body below, the sides swap.
 func (n *notch) topRow(size ui.Reader[ui.Size], alpha func() float32) {
-	c := ui.Current()
 	s := n.s
 	h := n.housing
 	open := n.openSig()

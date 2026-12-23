@@ -68,7 +68,7 @@ func (s *shell) searchScopeOf() *ui.Signal[int] { return signalOf(&s.searchScope
 
 // searchPivotOf is the pivot of the search chosen, as an index of
 // searchPivots.
-func (s *shell) searchPivotOf() *ui.Signal[int] { return signalOf(&s.searchPivotSig, s.searchPivot) }
+func (s *shell) searchPivotOf() *ui.Signal[int] { return signalOf(&s.searchPivotSig, 0) }
 
 // detailsOf is the playlist the dialog of its details edits, nil for none
 // (playlistdetails.go).

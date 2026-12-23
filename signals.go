@@ -33,6 +33,9 @@ type signals struct {
 	// with touch, and a slider's doesn't, as it would let go of it.
 	prefs      *ui.Signal[settings.Settings]
 	outerPrefs *ui.Signal[int]
+	// saves is whether effects ease off on battery (saving), as refresh
+	// read it last.
+	saves *ui.Signal[bool]
 	// play is what the player does, but its position, which pos follows
 	// apart, as it changes many times a second.
 	play *ui.Signal[player.State]
@@ -65,6 +68,8 @@ type signals struct {
 	// posQueued is set while a post of the position waits to run, as the
 	// player tells of it many times a second.
 	posQueued atomic.Bool
+	// libQueued is posQueued for the changes of the library.
+	libQueued atomic.Bool
 	// toastsDue is set while a post to show the toasts queued waits.
 	toastsDue bool
 
@@ -81,6 +86,7 @@ func (s *shell) newSignals() {
 	s.look = ui.NewSignal(&look{})
 	s.layout = ui.NewSignal(0)
 	s.prefs = ui.NewSignalFunc(settings.Settings{}, nil)
+	s.saves = ui.NewSignal(false)
 	s.outerPrefs = ui.NewSignal(0)
 	s.play = ui.NewSignalFunc(player.State{}, nil)
 	s.pos = ui.NewSignal(time.Duration(0))
@@ -191,6 +197,21 @@ func (s *shell) keptChanged() {
 func (s *shell) cacheChanged() {
 	s.cacheSnap = s.svc.System.CacheSnapshot()
 	s.cacheNow.Set(s.cacheSnap)
+}
+
+// followLibrary shows what changes in the library in the page shown, the
+// side panel and the sidebar: a like, a play, a mix or its folder, made
+// here, by another window or by the player. Changes that come together
+// show at once.
+func (s *shell) followLibrary() func() {
+	return s.svc.Collection.Watch(func() {
+		if s.libQueued.CompareAndSwap(false, true) {
+			s.update(func() {
+				s.libQueued.Store(false)
+				s.touch()
+			})
+		}
+	})
 }
 
 // localChanged counts a change of the music on this computer.

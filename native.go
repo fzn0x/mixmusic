@@ -310,7 +310,6 @@ type shell struct {
 	localLocale  string
 	localPrivate bool
 	localBuilt   bool
-	searchPivot  int
 	// shelfMore is which shelves show all they hold in place (shelfmore.go).
 	shelfMore shelfMoreState
 	// shelfScroll is where the shelves scrolled, by page and shelf.
@@ -664,6 +663,7 @@ func (s *shell) follow(stop ...func()) {
 		s.svc.Downloads.Watch(func() { s.update(s.keptChanged) }),
 		s.svc.System.WatchCache(func() { s.update(s.cacheChanged) }),
 		s.svc.LocalFiles.Watch(func() { s.update(s.localChanged) }),
+		s.followLibrary(),
 		s.svc.Downloads.OnNetwork(func(online bool) { s.update(func() { s.followNetwork(online) }) }),
 		s.followListChecks(),
 		mygo.Theme.OnUpdated(func() { s.update(s.restyle) }),
@@ -712,6 +712,7 @@ func (s *shell) refresh() {
 	// A copy of its own, as the controls change s.set's maps and slices.
 	s.base = s.set.Clean()
 	s.prefs.Set(s.set.Clean())
+	s.saves.Set(s.savesNow())
 	// Settings changed elsewhere than by the window's controls, which
 	// saved what they changed (save): settings.json edited, another window.
 	if !first && !reflect.DeepEqual(was, s.base) {
@@ -1079,7 +1080,7 @@ func fetchAs[T any](s *shell, key string, get func(ctx context.Context) (T, erro
 	l.again = false
 	l.asks++
 	ask, refreshing := l.asks, l.refreshing
-	go func() {
+	startLoad(func() {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 		defer cancel()
 		if streams {
@@ -1113,9 +1114,12 @@ func fetchAs[T any](s *shell, key string, get func(ctx context.Context) (T, erro
 			l.value, l.err, l.done = v, err, true
 			l.answers++
 		})
-	}()
+	})
 	return l
 }
+
+// startLoad starts what a load asks, beside the main thread. Tests hold it.
+var startLoad = func(ask func()) { go ask() }
 
 // forget drops what fetch got for key, so that the page asks again: what
 // was built of it is made again, and fetches it anew.

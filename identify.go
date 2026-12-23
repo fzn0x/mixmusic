@@ -41,7 +41,6 @@ type identifyView struct {
 	// card is the song the card shows, which shows over the window, apart
 	// from the sheet, while identifyCard holds its ID.
 	card     app.Identified
-	query    string
 	clearing bool
 }
 

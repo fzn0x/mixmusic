@@ -199,8 +199,6 @@ func (s *shell) youtubeAccountButton() {
 			return
 		}
 		s.askRenew(yt)
-		// The menu lists what it finds as it opens: it is fetched before.
-		fetch(s, "channels", s.svc.Accounts.YouTubeChannels)
 		k := &s.lk
 		label := locales.CmdSwitchYouTubeAccount()
 		b := s.buttonBase().Key("youtube-account").Style(style.Width(32), style.Height(32), style.NoShrink(true), style.Radius(16), style.Cursor(style.CursorPointer),
@@ -217,7 +215,9 @@ func (s *shell) youtubeAccountButton() {
 // youtubeAccountMenu lists every account and channel of the sessions kept,
 // each with its picture, its name, its handle and, for several accounts,
 // its email, the one in use checked. Those MixMusic can't switch to show
-// disabled, saying why. Add account comes last.
+// disabled, saying why. Add account comes last. It asks for them as it
+// opens, not as the window starts, and shows them as they come: a menu
+// drawn in the window is made again as what it read changes.
 func (s *shell) youtubeAccountMenu(m *ui.Menu) {
 	k := &s.lk
 	list := fetch(s, "channels", s.svc.Accounts.YouTubeChannels).value

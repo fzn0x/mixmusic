@@ -81,6 +81,32 @@ func TestYouTubeSessionRows(t *testing.T) {
 	}
 }
 
+// TestYouTubeAccountMenuAsksAsItOpens asks YouTube for the channels as the
+// menu opens, not as the window starts, and shows them in the open menu as
+// they come.
+func TestYouTubeAccountMenuAsksAsItOpens(t *testing.T) {
+	s := newTestShell(t)
+	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: twoSessions()}
+	tt := testerOf(t, s, 1280, 1000)
+	show(s, tt, "/")
+	if _, asked := s.loads["channels"]; asked {
+		t.Fatal("the window asked for the channels as it started")
+	}
+	click(t, s, tt, "Switch YouTube Music account")
+	if _, asked := s.loads["channels"]; !asked {
+		t.Fatal("the menu didn't ask for the channels as it opened")
+	}
+	if tt.HasText("Ada Records") {
+		t.Fatal("the menu shows channels before they came")
+	}
+	s.loads["channels"] = &loaded[[]app.YouTubeChannel]{done: true, value: twoSessionsChannels()}
+	drain(s)
+	tt.Frame()
+	if !tt.HasText("Ada Records") || !s.youtubeMenu().Peek() {
+		t.Errorf("the open menu doesn't show the channels as they come: %q", tt.Texts())
+	}
+}
+
 // TestYouTubeAccountMenu opens the menu of the YouTube Music accounts from
 // the top bar's picture, and from the palette's command: every account and
 // channel, the email of each, those that can't be chosen saying why, and

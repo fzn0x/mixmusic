@@ -508,15 +508,12 @@ func TestSettingsFindAsksNothing(t *testing.T) {
 	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{YouTube: app.YouTubeAccount{SignedIn: true}}}
 	tt := testerOf(t, s, 1280, 6000)
 	s.forget("release")
-	// The top bar's account button asks for the channels as it is made,
-	// for its menu: what the search adds is what counts.
-	_, before := s.loads["channels"]
 	show(s, tt, settingsPath("", "tray"))
 	if !tt.HasText("Close to the tray") {
 		t.Fatalf("the search shows %q", tt.Texts())
 	}
 	for _, key := range []string{"release", "channels"} {
-		if _, asked := s.loads[key]; asked && (key != "channels" || !before) {
+		if _, asked := s.loads[key]; asked {
 			t.Errorf("the search asked for the %s", key)
 		}
 	}

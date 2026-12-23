@@ -46,18 +46,15 @@ func (s *shell) statsHabits(st library.Stats) {
 		}
 	}
 	if st.Hours[peak] > 0 {
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		ui.Text(locales.StatsPeakHour(hourAt(peak))).Style(style.FontSize(k.bodySize()), style.MaxWidth(760)).Margin(0, 0, 16)
+		ui.Text(locales.StatsPeakHour(hourAt(peak))).Style(style.FontSize(k.bodySize()), style.MaxWidth(760), style.Margin(0, 0, 16))
 	}
 	chart := func(key, title string, bars []chartBar) {
 		ui.Column().Style(style.Grow(1), style.Basis(300), style.MinWidth(0)).Children(func() {
-			// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-			ui.Text(title).Style(style.FontSize(k.bodySize()), style.FontWeight(style.Weight(k.leadWeight()))).Margin(0, 0, 8)
+			ui.Text(title).Style(style.FontSize(k.bodySize()), style.FontWeight(style.Weight(k.leadWeight())), style.Margin(0, 0, 8))
 			s.barChart(key, bars, s.statsTip(key), title, locales.StatsArrowKeysColumns())
 		})
 	}
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Row().Style(style.Gap(32), style.Wrap(true), style.Align(style.Start)).Margin(0, 0, 40).Children(func() {
+	ui.Row().Style(style.Gap(32), style.Wrap(true), style.Align(style.Start), style.Margin(0, 0, 40)).Children(func() {
 		hours := make([]chartBar, 24)
 		for h, m := range st.Hours {
 			hours[h] = chartBar{minutes: m, tip: locales.StatsMinutesTip(dateIn(hourAt(h), "j"), m)}

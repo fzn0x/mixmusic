@@ -121,8 +121,7 @@ func (s *shell) folderPage(id string) {
 		s.collectionHead(h)
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if len(p.Folders) > 0 {
-			// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-			ui.Column().Margin(0, 0, s.lk.sections()).Children(func() {
+			ui.Column().Style(style.Margin(0, 0, s.lk.sections())).Children(func() {
 				s.tileWrap(func() {
 					for i, f := range p.Folders {
 						s.folderTile("folder-"+count(i), f)

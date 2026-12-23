@@ -39,12 +39,11 @@ func (s *shell) marketplacePage(r *ui.Route) {
 		if selected != before {
 			s.router.Replace("/marketplace/" + marketTabs[selected])
 		}
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
 		ui.RichText(func() {
 			inlineMessage(locales.MarketplaceCommunity(mark(0, locales.MarketplaceShareYours())), func(text string) {
 				s.linkOf(text, "https://github.com/fzn0x/mixmusic/blob/main/community/README.md")
 			})
-		}).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted)).Margin(0, 0, 24)
+		}).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Margin(0, 0, 24))
 		s.sectionView(r, func(tab string) {
 			switch {
 			case !reg.done:
@@ -153,8 +152,7 @@ func (s *shell) marketCard(kind addons.Kind, e addons.Entry, baseURL string) {
 			if len(e.Permissions) > 0 {
 				ui.Text(k.sentence(locales.MarketplaceAsksForList(strings.Join(e.Permissions, ", ")))).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted))
 			}
-			// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-			ui.Row().Style(style.Gap(8)).Margin(8, 0, 0).Children(func() {
+			ui.Row().Style(style.Gap(8), style.Margin(8, 0, 0)).Children(func() {
 				busy := s.installingAddon == e.ID
 				// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 				switch {

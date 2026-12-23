@@ -26,8 +26,7 @@ const statsMixTop = 50
 // statsShare is the share section of a range or a period.
 func (s *shell) statsShare(v statsShown) {
 	s.sectionTitle(locales.RecapShare())
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Row().Style(style.Gap(8), style.Wrap(true)).Margin(0, 0, 24).Children(func() {
+	ui.Row().Style(style.Gap(8), style.Wrap(true), style.Margin(0, 0, 24)).Children(func() {
 		// A phone shares the image through the system's sheet (#911).
 		save, story := locales.RecapSaveImage(), locales.RecapSaveStory()
 		if onPhone {

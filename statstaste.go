@@ -121,21 +121,17 @@ func (s *shell) statsTaste(all *library.Ranking) {
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if m == nil {
 		// The map builds beside the window; its room waits.
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		ui.Box().Style(style.Height(120)).Margin(0, 0, 40)
+		ui.Box().Style(style.Height(120), style.Margin(0, 0, 40))
 		return
 	}
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if len(m.Stars) < 3 {
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		ui.Text(locales.StatsTasteFew()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted)).Margin(0, 0, 40)
+		ui.Text(locales.StatsTasteFew()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Margin(0, 0, 40))
 		return
 	}
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Text(locales.StatsTasteMapNote()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(760)).Margin(0, 0, 12)
+	ui.Text(locales.StatsTasteMapNote()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(760), style.Margin(0, 0, 12))
 	t.hover = 0
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Row().Style(style.Gap(32), style.Wrap(true), style.Align(style.Start)).Margin(0, 0, 8).Children(func() {
+	ui.Row().Style(style.Gap(32), style.Wrap(true), style.Align(style.Start), style.Margin(0, 0, 8)).Children(func() {
 		ui.Column().Style(style.Grow(2), style.Basis(420), style.MinWidth(0)).Children(func() { s.tasteMap(m) })
 		ui.Column().Style(style.Grow(1), style.Basis(240), style.MinWidth(0), style.Gap(8)).Children(func() { s.tasteGroups(m) })
 	})
@@ -456,8 +452,7 @@ func (s *shell) tasteGroups(m *taste.Map) {
 			}
 		})
 		row.Children(func() {
-			// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-			ui.Box().Style(style.Width(10), style.Height(10), style.NoShrink(true), style.Radius(5), style.Background(k.constellation(g))).Margin(5, 0, 0)
+			ui.Box().Style(style.Width(10), style.Height(10), style.NoShrink(true), style.Radius(5), style.Background(k.constellation(g)), style.Margin(5, 0, 0))
 			ui.Column().Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Gap(2)).Children(func() {
 				ui.Text(title).Style(style.FontSize(k.smallSize()), style.FontWeight(style.Weight(k.leadWeight())), style.SingleLine(true))
 				ui.Text(listed).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.SingleLine(true))
@@ -471,8 +466,7 @@ func (s *shell) tasteGroups(m *taste.Map) {
 // its artists and their plays, as text for a screen reader.
 func (s *shell) tasteListing(m *taste.Map) {
 	k := &s.lk
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Column().Style(style.NoShrink(true)).Margin(0, 0, 48).Children(func() {
+	ui.Column().Style(style.NoShrink(true), style.Margin(0, 0, 48)).Children(func() {
 		t := &k.theme
 		// TODO(mygo 1.0): ui.CollapsibleBase takes a signal in 1.0, not a pointer: keep s.tasteList in a *ui.Signal and pass it
 		list := ui.CollapsibleBase(&s.tasteList)
@@ -494,12 +488,10 @@ func (s *shell) tasteListing(m *taste.Map) {
 		})
 		// TODO(mygo 1.0): .Gap is an attribute now: put s.Gap(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .PaddingStart is an attribute now: put s.PaddingStart(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
 		list.Panel(func() {
 			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for g, grp := range m.Groups {
-				// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-				ui.Column().Key("stats-taste-list-"+strconv.Itoa(g)).Style(style.Gap(2)).Margin(0, 0, 12).Children(func() {
+				ui.Column().Key("stats-taste-list-"+strconv.Itoa(g)).Style(style.Gap(2), style.Margin(0, 0, 12)).Children(func() {
 					ui.Text(tasteGroupName(m, g)+" ("+locales.StatsTasteMembers(len(grp.Members))+")").
 						Style(style.FontSize(k.bodySize()), style.FontWeight(style.Weight(k.leadWeight())))
 					for _, i := range grp.Members {
@@ -508,6 +500,6 @@ func (s *shell) tasteListing(m *taste.Map) {
 					}
 				})
 			}
-		}).Padding(t.Space(1), 0).PaddingStart(t.Space(5.5)).Gap(t.Space(2))
+		}).Style(style.Padding(t.Space(1), 0)).PaddingStart(t.Space(5.5)).Gap(t.Space(2))
 	})
 }

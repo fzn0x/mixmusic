@@ -106,14 +106,12 @@ func (s *shell) statsView(v statsShown) {
 	bold := ui.Span{Style: style.Of(style.FontSize(size), style.FontWeight(400))}
 	headline := locales.StatsHeadline(mark(0, locales.StatsPlayedTracks(st.Plays)), mark(1, spent),
 		mark(2, locales.StatsFromSpotify(st.Spotify)), mark(3, locales.StatsFromYouTube(st.YouTube)))
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
 	ui.Spans(spansOf(headline, ui.Span{Style: style.Of(style.FontSize(size), style.FontWeight(300))}, bold, bold,
 		ui.Span{Style: style.Of(style.FontSize(size), style.FontWeight(300), style.TextColor(k.spotify))}, ui.Span{Style: style.Of(style.FontSize(size), style.FontWeight(300), style.TextColor(k.youtube))}),
-	).Style(style.MaxWidth(760)).Margin(0, 0, 32)
+	).Style(style.MaxWidth(760), style.Margin(0, 0, 32))
 	s.statsTotals(st, v.change)
 	s.dayChart(st)
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Row().Style(style.Gap(48), style.Wrap(true), style.Align(style.Start)).Margin(0, 0, 8).Children(func() {
+	ui.Row().Style(style.Gap(48), style.Wrap(true), style.Align(style.Start), style.Margin(0, 0, 8)).Children(func() {
 		ui.Column().Style(style.Width(320)).Children(func() {
 			s.sectionTitle(locales.StatsTheMix())
 			s.venn(st.Spotify, st.YouTube)
@@ -150,8 +148,7 @@ func (s *shell) statsTotals(st library.Stats, change string) {
 		{st.Artists, before.Artists, locales.StatsTotalArtists(st.Artists)},
 		{st.Albums, before.Albums, locales.StatsTotalAlbums(st.Albums)},
 	}
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Row().Style(style.Gap(32), style.Wrap(true)).Margin(0, 0, 8).Children(func() {
+	ui.Row().Style(style.Gap(32), style.Wrap(true), style.Margin(0, 0, 8)).Children(func() {
 		for i, t := range totals {
 			moved := ""
 			if known && t.was > 0 {
@@ -284,13 +281,11 @@ func (s *shell) dayChart(st library.Stats) {
 		title, caption, label, unit = locales.StatsMonthByMonth(), locales.StatsMinutesEachMonth(), locales.StatsMinutesEachMonth(), locales.StatsColMonth()
 	}
 	s.sectionTitle(title)
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Text(caption).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted)).Margin(0, 0, 12)
+	ui.Text(caption).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Margin(0, 0, 12))
 	s.barChart("stats-days", bars, &s.statsDay, label, locales.StatsArrowKeys())
 	// MyGo's Collapsible, built of its parts for pointerKeys to reach its
 	// trigger: a click on it leaves Space to play or pause.
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Column().Style(style.NoShrink(true)).Margin(0, 0, 48).Children(func() {
+	ui.Column().Style(style.NoShrink(true), style.Margin(0, 0, 48)).Children(func() {
 		t := &k.theme
 		// TODO(mygo 1.0): ui.CollapsibleBase takes a signal in 1.0, not a pointer: keep s.statsTable in a *ui.Signal and pass it
 		table := ui.CollapsibleBase(&s.statsTable)
@@ -312,14 +307,12 @@ func (s *shell) dayChart(st library.Stats) {
 		})
 		// TODO(mygo 1.0): .Gap is an attribute now: put s.Gap(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .PaddingStart is an attribute now: put s.PaddingStart(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
 		table.Panel(func() {
 			columns := []ui.TableColumn{{Title: unit}, {Title: locales.StatsColMinutes(), Width: 110, Align: style.End}, {Title: locales.StatsColPlays(), Width: 90, Align: style.End}}
 			// Ten rows show at once, under the header.
 			row := k.theme.Space(8)
 			// TODO(mygo 1.0): ui.Table takes the items and a key in 1.0, not a *ListState: ui.Table(items, key, columns, func(it T, col int) { … }); selection is .Select or .SelectMany
 			// TODO(mygo 1.0): .Height(row*float32(min(n, 10)+1) + 1) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
 			ui.Table(&s.statsRows, columns, n, func(i, col int) {
 				d := days[n-1-i]
 				switch col {
@@ -334,8 +327,8 @@ func (s *shell) dayChart(st library.Stats) {
 				case 2:
 					ui.Text(numeral(d.Plays)).Style(style.FontFeatures("tnum"))
 				}
-			}).Style(style.Height(row*float32(min(n, 10)+1)+1), style.MaxWidth(520)).Margin(8, 0, 0)
-		}).Padding(t.Space(1), 0).PaddingStart(t.Space(5.5)).Gap(t.Space(2))
+			}).Style(style.Height(row*float32(min(n, 10)+1)+1), style.MaxWidth(520), style.Margin(8, 0, 0))
+		}).Style(style.Padding(t.Space(1), 0)).PaddingStart(t.Space(5.5)).Gap(t.Space(2))
 	})
 }
 
@@ -365,8 +358,7 @@ func (s *shell) barChart(key string, bars []chartBar, tip *dayTip, label, keys s
 	ui.Text(locales.FormatMinutes(int(math.Round(top)))).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
 	// The chart reads left to right in every language, as it draws, and
 	// so do its labels under it.
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	plot := ui.Box().Key(key).Direction(ui.LeftToRight).Style(style.Height(160), style.Width(style.Fill), style.BorderColor(k.border), style.BorderWidth(0, 0, 1, 0)).Margin(4, 0, 0).
+	plot := ui.Box().Key(key).Direction(ui.LeftToRight).Style(style.Height(160), style.Width(style.Fill), style.BorderColor(k.border), style.BorderWidth(0, 0, 1, 0), style.Margin(4, 0, 0)).
 		Label(label).Description(keys).Focusable().
 		Draw(func(p *ui.Painter, r ui.Rect) {
 			w := r.W / float32(n)
@@ -453,8 +445,7 @@ func (s *shell) barChart(key string, bars []chartBar, tip *dayTip, label, keys s
 			})
 		})
 	}
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Row().Direction(ui.LeftToRight).Style(style.Width(style.Fill)).Margin(4, 0, 12).Children(func() {
+	ui.Row().Direction(ui.LeftToRight).Style(style.Width(style.Fill), style.Margin(4, 0, 12)).Children(func() {
 		for _, b := range bars {
 			ui.Text(b.axis).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.Grow(1), style.Basis(0), style.MinWidth(0), style.NoWrap(true))
 		}

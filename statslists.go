@@ -41,8 +41,7 @@ func (s *shell) statsPeriodNav(kind statsPeriod, first time.Time, played bool) l
 	}
 	*back = min(max(*back, 0), most)
 	sp := periodSpan(kind, now, *back)
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Row().Style(style.Gap(8), style.Align(style.Center)).Margin(0, 0, 24).Children(func() {
+	ui.Row().Style(style.Gap(8), style.Align(style.Center), style.Margin(0, 0, 24)).Children(func() {
 		earlier := s.iconButton("stats-earlier", "back", locales.StatsEarlier(), false, 18).Disabled(*back >= most)
 		if *back >= most {
 			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
@@ -192,8 +191,7 @@ func (s *shell) statsFilter(artists []library.ArtistPlays) {
 func (s *shell) statsLists(st library.Stats) {
 	k := &s.lk
 	all := st.All
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Row().Style(style.Gap(12), style.Wrap(true), style.Align(style.Center)).Margin(0, 0, 24).Children(func() {
+	ui.Row().Style(style.Gap(12), style.Wrap(true), style.Align(style.Center), style.Margin(0, 0, 24)).Children(func() {
 		s.statsFilter(all.Artists)
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if len(s.statsArtists) > 0 {
@@ -248,8 +246,7 @@ func (s *shell) statsGenres(artists []library.ArtistPlays) {
 		rows[i] = recapRow{name: g.Genre, plays: g.Plays}
 	}
 	ui.Row().Children(func() { s.recapList(locales.StatsTopGenres(), rows) })
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Text(locales.StatsGenresFrom()).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted)).Margin(8, 0, 40)
+	ui.Text(locales.StatsGenresFrom()).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.Margin(8, 0, 40))
 }
 
 // statsAllArtists is Show all under the top artists' circles.
@@ -281,8 +278,7 @@ func (s *shell) statsShowAll(key, what string, rows []statsRow) {
 	}
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if !s.statsAll[key] {
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		ui.Box().Margin(8, 0, 40).Children(func() {
+		ui.Box().Style(style.Margin(8, 0, 40)).Children(func() {
 			if s.link("stats-all-"+key, locales.StatsShowAll(len(rows))) {
 				if s.statsAll == nil {
 					s.statsAll = map[string]bool{}
@@ -306,7 +302,6 @@ func (s *shell) statsShowAll(key, what string, rows []statsRow) {
 		{Title: locales.StatsColPlays(), Width: 80, Align: style.End}, {Title: locales.StatsColMinutes(), Width: 90, Align: style.End}}
 	row := k.theme.Space(8)
 	// TODO(mygo 1.0): .Height(row*float32(min(n, 12)+1) + 1) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
 	ui.Table(state, columns, n, func(i, col int) {
 		r := rows[i]
 		switch col {
@@ -324,9 +319,8 @@ func (s *shell) statsShowAll(key, what string, rows []statsRow) {
 			ui.Text(numeral(r.minutes)).Style(style.FontFeatures("tnum"))
 		}
 	}).Key("stats-table-"+key).
-		Style(style.Height(row*float32(min(n, 12)+1)+1)).Margin(8, 0, 0)
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Box().Margin(8, 0, 40).Children(func() {
+		Style(style.Height(row*float32(min(n, 12)+1)+1)).Style(style.Margin(8, 0, 0))
+	ui.Box().Style(style.Margin(8, 0, 40)).Children(func() {
 		if s.link("stats-top-"+key, locales.StatsShowTop(statsTop)) {
 			delete(s.statsAll, key)
 		}

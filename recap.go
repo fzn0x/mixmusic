@@ -72,8 +72,7 @@ func (s *shell) recapView(years []int) {
 		for i, y := range years {
 			labels[i] = recapLabelOf(y)
 		}
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		ui.Box().Margin(0, 0, 24).Children(func() { s.chips(labels, nil, &s.recapPick) })
+		ui.Box().Style(style.Margin(0, 0, 24)).Children(func() { s.chips(labels, nil, &s.recapPick) })
 	}
 	r := s.svc.Collection.Recap(years[s.recapPick])
 	// One message, whose bold parts are its placeholders.
@@ -84,11 +83,9 @@ func (s *shell) recapView(years []int) {
 	if recapSoFar(r.Year) {
 		headline = locales.RecapHeadlineSoFar(r.Year, tracks, minutes)
 	}
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Spans(spansOf(headline, ui.Span{Style: style.Of(style.FontSize(size), style.FontWeight(300))}, bold, bold)).Style(style.MaxWidth(760)).Margin(0, 0, 32)
+	ui.Spans(spansOf(headline, ui.Span{Style: style.Of(style.FontSize(size), style.FontWeight(300))}, bold, bold)).Style(style.MaxWidth(760), style.Margin(0, 0, 32))
 
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Row().Style(style.Gap(24), style.Wrap(true), style.Align(style.Start)).Margin(0, 0, 40).Children(func() {
+	ui.Row().Style(style.Gap(24), style.Wrap(true), style.Align(style.Start), style.Margin(0, 0, 40)).Children(func() {
 		songs := make([]recapRow, len(r.TopTracks))
 		for i, t := range r.TopTracks {
 			songs[i] = recapRow{t.Track.Title, names(t.Track.Artists), t.Plays}
@@ -114,8 +111,7 @@ func (s *shell) recapView(years []int) {
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if facts := recapFacts(r); len(facts) > 0 {
 		s.sectionTitle(locales.RecapMoments())
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		ui.Column().Style(style.Gap(8)).Margin(0, 0, 40).Children(func() {
+		ui.Column().Style(style.Gap(8), style.Margin(0, 0, 40)).Children(func() {
 			for _, f := range facts {
 				ui.Text(f).Style(style.FontSize(k.bodySize()), style.MaxWidth(760))
 			}
@@ -123,8 +119,7 @@ func (s *shell) recapView(years []int) {
 	}
 
 	s.sectionTitle(locales.RecapShare())
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Row().Style(style.Gap(8), style.Wrap(true)).Margin(0, 0, 24).Children(func() {
+	ui.Row().Style(style.Gap(8), style.Wrap(true), style.Margin(0, 0, 24)).Children(func() {
 		// A phone shares the recap's image through the system's sheet (#911).
 		save, story := locales.RecapSaveImage(), locales.RecapSaveStory()
 		if onPhone {

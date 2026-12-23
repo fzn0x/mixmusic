@@ -617,8 +617,7 @@ func (s *shell) downloadsLibrary() {
 	}
 	problem := func() {
 		if st.Problem != "" {
-			// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-			s.alert(locales.DownloadsProblemTitle(), locales.DownloadsProblemMessage(downloadHold(st)), nil).Margin(0, 0, 32)
+			s.alert(locales.DownloadsProblemTitle(), locales.DownloadsProblemMessage(downloadHold(st)), nil).Style(style.Margin(0, 0, 32))
 		}
 	}
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
@@ -626,9 +625,8 @@ func (s *shell) downloadsLibrary() {
 		// A folder that can't be reached tells nothing of what it holds.
 		if st.Problem == "" {
 			ui.Text(k.words(locales.DownloadsEmptyTitle())).Style(style.FontSize(k.bigSize()), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display), style.TextColor(k.accent))
-			// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
 			ui.Text(locales.DownloadsEmptyLine()).
-				Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.MaxWidth(640)).Margin(0, 0, 24)
+				Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.MaxWidth(640)).Style(style.Margin(0, 0, 24))
 		}
 		s.downloadsFolderLine(st)
 		problem()
@@ -674,8 +672,7 @@ func (s *shell) downloadsLibrary() {
 	})
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if len(tracks) > 0 {
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		ui.Row().Style(style.Gap(8)).Margin(0, 0, 16).Children(func() {
+		ui.Row().Style(style.Gap(8), style.Margin(0, 0, 16)).Children(func() {
 			s.button("downloads-play", locales.LibraryPlay(), true).OnClick(func() {
 				s.p.PlayAll(tracks, false)
 			})
@@ -692,8 +689,7 @@ func (s *shell) downloadsLibrary() {
 	s.trackList("downloads", view.tracks, trackListOptions{art: true, album: true, empty: empty})
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if st.Tracks > 0 {
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		ui.Row().Margin(32, 0, 0).Children(func() {
+		ui.Row().Style(style.Margin(32, 0, 0)).Children(func() {
 			s.button("downloads-remove-all", locales.DownloadsRemoveAll(), false).OnClick(func() {
 				s.ask(locales.DownloadsRemoveAll(), locales.DownloadsRemoveAllQuestion(st.Tracks, byteSize(st.Bytes)),
 					locales.LibraryRemove(), func() {
@@ -710,8 +706,7 @@ func (s *shell) downloadsLibrary() {
 // to their folder and their settings.
 func (s *shell) downloadsFolderLine(st downloads.Status) {
 	k := &s.lk
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Row().Style(style.Gap(16), style.Wrap(true), style.Align(style.Center)).Margin(0, 0, 24).Children(func() {
+	ui.Row().Style(style.Gap(16), style.Wrap(true), style.Align(style.Center), style.Margin(0, 0, 24)).Children(func() {
 		ui.Text(locales.DownloadsFolderLine(st.Tracks, byteSize(st.Bytes), st.Folder)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MinWidth(0))
 		if opensFolders() && s.link("downloads-open", locales.DownloadsOpenFolder()) {
 			s.openDownloads()
@@ -735,8 +730,7 @@ func (s *shell) openDownloads() {
 // next with a way to stop it, and those that failed, with why.
 func (s *shell) downloadQueue(st downloads.Status) {
 	k := &s.lk
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Column().Margin(0, 0, 48).Children(func() {
+	ui.Column().Style(style.Margin(0, 0, 48)).Children(func() {
 		s.sectionHead(locales.DownloadsDownloading(), func() {
 			if st.Waiting > 0 {
 				label := locales.DownloadsPause()
@@ -756,15 +750,13 @@ func (s *shell) downloadQueue(st downloads.Status) {
 		})
 		if st.Waiting > 0 {
 			total := st.BatchDone + st.Waiting
-			// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-			ui.Row().Style(style.Gap(12), style.Align(style.Center)).Margin(0, 0, 12).Children(func() {
+			ui.Row().Style(style.Gap(12), style.Align(style.Center), style.Margin(0, 0, 12)).Children(func() {
 				ui.ProgressBar(float64(st.BatchDone) / float64(total)).Style(style.Width(240)).Label(locales.DownloadsProgressLabel())
 				ui.Text(locales.DownloadsBatchCount(st.BatchDone, total)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
 			})
 		}
 		if st.Hold != "" {
-			// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-			ui.Text(downloadHold(st)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(720)).Margin(0, 0, 12)
+			ui.Text(downloadHold(st)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(720), style.Margin(0, 0, 12))
 		}
 		for _, j := range st.Jobs {
 			s.jobRow(j)

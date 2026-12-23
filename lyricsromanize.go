@@ -165,6 +165,11 @@ func (s *shell) latinLines(t media.Track, ly lyrics.Lyrics) ([]string, string) {
 		if !r.done || r.err != nil || len(r.value.Romaji) != len(ly.Lines) {
 			return nil, how
 		}
+		// Made while the readings of kanji download, they're made again once
+		// they're there, as for the lyrics panel, which may be closed.
+		if r.value.Readings == romaji.Downloading && !r.again && !r.asking {
+			s.awaitRomaji(romajiKey(t))
+		}
 		return r.value.Romaji, how
 	}
 	lang := s.romanizeLanguage(ly)

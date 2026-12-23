@@ -253,6 +253,42 @@ func TestLyricsRomajiLongSong(t *testing.T) {
 	}
 }
 
+// TestNotchRomajiDownloaded shows the romaji of Japanese lyrics in the
+// notch player once the readings of kanji downloaded, with the lyrics
+// panel never open: what the notch asked for meanwhile is made again.
+func TestNotchRomajiDownloaded(t *testing.T) {
+	data := moduleDictionary(t)
+	g := &gate{open: make(chan struct{}), answer: func(w http.ResponseWriter, r *http.Request) { w.Write(data) }}
+	srv := httptest.NewServer(g)
+	t.Cleanup(srv.Close)
+	// The server closes once its answers are out.
+	t.Cleanup(g.let)
+	s := newTestShellOf(t, func(o *app.Options) { o.RomajiURL = srv.URL + "/ipa.dict" })
+	s.loads["lyrics:"+testTracks[0].ID] = &loaded[lyrics.Lyrics]{done: true, value: lyrics.Lyrics{Synced: true, Source: "Unison", Language: "ja", Lines: kiteLines}}
+	s.setPref(func(st *settings.Settings) { st.LyricsRomanize = map[string]string{"ja": settings.RomanizeOnly} })
+	s.p.PlayTracks(testTracks, 0)
+	s.settle(t, func(st player.State) bool { return st.Playing })
+	x := newNotchTest(t, s, testHousing)
+	x.openPanel()
+	key := romajiKey(testTracks[0])
+	for deadline := time.Now().Add(time.Minute); ; time.Sleep(10 * time.Millisecond) {
+		if l, ok := s.loads[key].(*loaded[romaji.Lines]); ok && l.done && l.value.Readings == romaji.Downloading {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("no romaji while the dictionary downloads: %q", x.tt.Texts())
+		}
+		x.frame()
+	}
+	g.let()
+	for deadline := time.Now().Add(time.Minute); !x.tt.HasText("kami no tako"); time.Sleep(10 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatalf("no romaji once the dictionary came: %q", x.tt.Texts())
+		}
+		x.frame()
+	}
+}
+
 // TestLyricsRomajiOnceReady makes again the romaji of lyrics made while
 // the dictionary couldn't be downloaded, once it downloaded for others.
 func TestLyricsRomajiOnceReady(t *testing.T) {

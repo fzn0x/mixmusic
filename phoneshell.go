@@ -194,6 +194,12 @@ func (s *shell) phoneTabBar() {
 		buttons[i] = mobile.BarButton{Label: k.words(t.label()), Icon: func(p *ui.Painter, r ui.Rect, ink mygostyle.Color) { p.Icon(svg, r, ink) }}
 	}
 	tab := s.phone.tabSig()
+	// The tab follows the page; one no tab holds leaves it.
+	ui.Watch(func() int { return tabOf(s.router.Path()) }, func(t, _ int) {
+		if t >= 0 {
+			tab.Set(t)
+		}
+	})
 	mobile.BottomBar(tab, buttons...).Key("phone-tabs")
 	// A tab chosen shows its page; one the page being at it chose already
 	// (usePhone) shows nothing again.

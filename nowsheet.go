@@ -90,7 +90,7 @@ func (s *shell) nowSheetContent() {
 			s.chips(words, nil, pg)
 		})
 	})
-	mobile.PageView(pg, sheetPages, func(i int) {
+	sheetPager(pg, sheetPages, func(i int) {
 		switch i {
 		case sheetPlaying:
 			s.sheetPlayingPage()

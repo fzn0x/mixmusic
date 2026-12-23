@@ -110,7 +110,7 @@ func TestPhoneSheetSeekKeepsTheFinger(t *testing.T) {
 				tt.Advance(16 * time.Millisecond)
 			}
 			moved, _ := tt.Find(locales.PlayerSeek())
-			at[dir] = s.seekTo
+			at[dir] = s.seekSig().Peek()
 			tt.FingerUp(pt(x+dir*96, y))
 			settle(tt)
 			if moved.X != bar.X || s.phone.pages.Peek() != sheetPlaying {
@@ -166,8 +166,8 @@ func TestPhoneSheetSeekBackAndForth(t *testing.T) {
 		for i := float32(1); i <= 4; i++ {
 			move(x+i*20, y+d.dirY*i)
 		}
-		if !s.seeking || s.seekTo <= midpoint+20 {
-			t.Fatalf("%dx%d: dragging right, seeking=%v seekTo=%.1f (mid=%.1f)", d.w, d.h, s.seeking, s.seekTo, midpoint)
+		if !s.seeking || s.seekSig().Peek() <= midpoint+20 {
+			t.Fatalf("%dx%d: dragging right, seeking=%v seekTo=%.1f (mid=%.1f)", d.w, d.h, s.seeking, s.seekSig().Peek(), midpoint)
 		}
 		// Cross back over x0 with enough vertical drift that |dy| > |dx|
 		// and hypot(dx, dy) >= touchSlop (8 DIPs).
@@ -182,10 +182,10 @@ func TestPhoneSheetSeekBackAndForth(t *testing.T) {
 		}
 		moved, _ := tt.Find(locales.PlayerSeek())
 		if !s.seeking {
-			t.Errorf("%dx%d: dragging back with vertical drift cancelled the seek (seekTo=%.1f, pos=%.1f)", d.w, d.h, s.seekTo, s.st.Position.Seconds())
+			t.Errorf("%dx%d: dragging back with vertical drift cancelled the seek (seekTo=%.1f, pos=%.1f)", d.w, d.h, s.seekSig().Peek(), s.st.Position.Seconds())
 		}
-		if s.seekTo >= midpoint-20 {
-			t.Errorf("%dx%d: dragging left sought %.1f s, want below %.1f s", d.w, d.h, s.seekTo, midpoint-20)
+		if s.seekSig().Peek() >= midpoint-20 {
+			t.Errorf("%dx%d: dragging left sought %.1f s, want below %.1f s", d.w, d.h, s.seekSig().Peek(), midpoint-20)
 		}
 		if !s.phone.sheet.Peek() || s.phone.pages.Peek() != sheetPlaying || moved.X != bar.X || moved.Y < bar.Y-0.5 || moved.Y > bar.Y+0.5 {
 			t.Errorf("%dx%d: sheet=%v page=%d bar moved from %v to %v", d.w, d.h, s.phone.sheet.Peek(), s.phone.pages.Peek(), bar, moved)
@@ -197,10 +197,10 @@ func TestPhoneSheetSeekBackAndForth(t *testing.T) {
 		} {
 			move(pt[0], pt[1])
 		}
-		if !s.seeking || s.seekTo <= midpoint+15 {
-			t.Errorf("%dx%d: dragging right again, seeking=%v seekTo=%.1f (mid=%.1f)", d.w, d.h, s.seeking, s.seekTo, midpoint)
+		if !s.seeking || s.seekSig().Peek() <= midpoint+15 {
+			t.Errorf("%dx%d: dragging right again, seeking=%v seekTo=%.1f (mid=%.1f)", d.w, d.h, s.seeking, s.seekSig().Peek(), midpoint)
 		}
-		want := s.seekTo
+		want := s.seekSig().Peek()
 		tt.FingerUp(pt(x+60, y+d.dirY*18))
 		settle(tt)
 		sought(s)

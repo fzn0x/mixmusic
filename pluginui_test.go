@@ -233,11 +233,11 @@ func TestPluginPasswordInput(t *testing.T) {
 
 	tt := tester(t, s)
 	show(s, tt, "/plugin/secret-input/auth")
-	until(t, s, tt, "the auth page", func() bool { return tt.HasText("Auth") && len(s.pluginInputs) == 1 })
+	until(t, s, tt, "the auth page", func() bool { return tt.HasText("Auth") && len(s.pluginDrafts) == 1 })
 	click(t, s, tt, "Secret")
 	tt.Type("top-secret")
 	tt.Frame()
-	if got := *s.pluginInputs["plugin-page-0:pw"]; got != "top-secret" {
+	if got := s.pluginDrafts["plugin-page-0:pw"].Peek(); got != "top-secret" {
 		t.Fatalf("draft before submit = %q, want top-secret", got)
 	}
 	if tt.HasText("top-secret") {
@@ -245,7 +245,7 @@ func TestPluginPasswordInput(t *testing.T) {
 	}
 	tt.Key(0, ui.KeyEnter)
 	until(t, s, tt, "the submit toast", func() bool { return tt.HasText("got:top-secret") })
-	if got := *s.pluginInputs["plugin-page-0:pw"]; got != "" {
+	if got := s.pluginDrafts["plugin-page-0:pw"].Peek(); got != "" {
 		t.Errorf("password draft after submit = %q, want empty", got)
 	}
 
@@ -255,12 +255,12 @@ func TestPluginPasswordInput(t *testing.T) {
 	click(t, s, tt, "Secret")
 	tt.Type("ephemeral")
 	tt.Frame()
-	if got := *s.pluginInputs["plugin-page-0:pw"]; got != "ephemeral" {
+	if got := s.pluginDrafts["plugin-page-0:pw"].Peek(); got != "ephemeral" {
 		t.Fatalf("no-handler draft = %q, want ephemeral", got)
 	}
 	tt.Key(0, ui.KeyEnter)
 	tt.Frame()
-	if got := *s.pluginInputs["plugin-page-0:pw"]; got != "" {
+	if got := s.pluginDrafts["plugin-page-0:pw"].Peek(); got != "" {
 		t.Errorf("no-handler password draft after Enter = %q, want empty", got)
 	}
 
@@ -268,14 +268,14 @@ func TestPluginPasswordInput(t *testing.T) {
 	click(t, s, tt, "Secret")
 	tt.Type("unsubmitted")
 	tt.Frame()
-	if got := *s.pluginInputs["plugin-page-0:pw"]; got != "unsubmitted" {
+	if got := s.pluginDrafts["plugin-page-0:pw"].Peek(); got != "unsubmitted" {
 		t.Fatalf("unsubmitted draft = %q, want unsubmitted", got)
 	}
 	click(t, s, tt, "hide")
-	until(t, s, tt, "input removed while mounted", func() bool { return tt.HasText("show pw") && len(s.pluginInputs) == 0 })
+	until(t, s, tt, "input removed while mounted", func() bool { return tt.HasText("show pw") && len(s.pluginDrafts) == 0 })
 	click(t, s, tt, "show pw")
-	until(t, s, tt, "password input shown again", func() bool { return tt.HasText("hide") && len(s.pluginInputs) == 1 })
-	if got := *s.pluginInputs["plugin-page-0:pw"]; got != "" {
+	until(t, s, tt, "password input shown again", func() bool { return tt.HasText("hide") && len(s.pluginDrafts) == 1 })
+	if got := s.pluginDrafts["plugin-page-0:pw"].Peek(); got != "" {
 		t.Errorf("re-added password input kept old draft %q", got)
 	}
 
@@ -283,29 +283,29 @@ func TestPluginPasswordInput(t *testing.T) {
 	click(t, s, tt, "Secret")
 	tt.Type("leftover")
 	tt.Frame()
-	if got := *s.pluginInputs["plugin-page-0:pw"]; got != "leftover" {
+	if got := s.pluginDrafts["plugin-page-0:pw"].Peek(); got != "leftover" {
 		t.Fatalf("pw draft = %q, want leftover", got)
 	}
 	click(t, s, tt, "use plain")
-	until(t, s, tt, "plain input shown", func() bool { return tt.HasText("use pw") && len(s.pluginInputs) == 1 })
-	if _, ok := s.pluginInputs["plugin-page-0:pw"]; ok {
+	until(t, s, tt, "plain input shown", func() bool { return tt.HasText("use pw") && len(s.pluginDrafts) == 1 })
+	if _, ok := s.pluginDrafts["plugin-page-0:pw"]; ok {
 		t.Error("stale :pw draft stayed after switching to plain input")
 	}
-	if _, ok := s.pluginInputs["plugin-page-0"]; !ok {
+	if _, ok := s.pluginDrafts["plugin-page-0"]; !ok {
 		t.Error("plain input did not use plugin-page-0 key")
 	}
 	click(t, s, tt, "use pw")
-	until(t, s, tt, "pw input shown again", func() bool { return tt.HasText("use plain") && len(s.pluginInputs) == 1 })
+	until(t, s, tt, "pw input shown again", func() bool { return tt.HasText("use plain") && len(s.pluginDrafts) == 1 })
 	click(t, s, tt, "Secret")
 	tt.Type("leftover")
 	tt.Frame()
-	if got := *s.pluginInputs["plugin-page-0:pw"]; got != "leftover" {
+	if got := s.pluginDrafts["plugin-page-0:pw"].Peek(); got != "leftover" {
 		t.Fatalf("draft before unmount = %q, want leftover", got)
 	}
 
 	// Leaving the page unmounts the view and drops its stored input drafts.
 	show(s, tt, "/")
 	until(t, s, tt, "input drafts to clear", func() bool {
-		return len(s.mountedViews) == 0 && len(s.pluginInputs) == 0 && len(s.seenPluginInputs) == 0
+		return len(s.mountedViews) == 0 && len(s.pluginDrafts) == 0
 	})
 }

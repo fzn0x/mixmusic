@@ -273,8 +273,8 @@ func TestDownloadsRefreshNothing(t *testing.T) {
 	if !tt.HasText("Teardrop") || !tt.HasText("Mezzanine") {
 		t.Fatalf("the downloads show %q", tt.Texts())
 	}
-	if len(s.shown) != 0 || !s.refreshOff {
-		t.Errorf("the downloads refresh %v", s.shown)
+	if len(s.shownKeys()) != 0 || !s.nothingToRefresh() {
+		t.Errorf("the downloads refresh %v", s.shownKeys())
 	}
 	s.refreshPage()
 	if s.refreshAt != "" {

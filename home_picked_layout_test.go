@@ -110,7 +110,7 @@ func TestHomeAsksNoHiddenPicked(t *testing.T) {
 	if _, asked := s.loads[homePicked]; asked {
 		t.Error("Picked for you, hidden, was asked for")
 	}
-	if s.shown[homePicked] {
+	if s.shownKeys()[homePicked] {
 		t.Error("a refresh of Home asks for Picked for you, hidden")
 	}
 

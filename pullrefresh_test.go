@@ -362,7 +362,7 @@ func TestPullDimmed(t *testing.T) {
 	tt := tester(t, s)
 	for _, path := range []string{"/stats", "/library/liked", "/settings/appearance"} {
 		show(s, tt, path)
-		if !s.refreshOff {
+		if !s.nothingToRefresh() {
 			t.Fatalf("the button isn't dimmed on %s", path)
 		}
 		swipe(tt, pullX, pullY, -80, -80, -80)

@@ -1214,8 +1214,8 @@ func TestArtistPivots(t *testing.T) {
 		t.Error("a singles pivot for no singles")
 	}
 	click(t, s, tt, "related")
-	if s.artistPivot != 2 {
-		t.Errorf("the related pivot is %d", s.artistPivot)
+	if a, ok := tt.AccessNamed("related"); !ok || !a.Selected {
+		t.Errorf("a click on the related pivot doesn't choose it: %+v", a)
 	}
 }
 

@@ -70,7 +70,7 @@ func tastePlays() []library.Play {
 // showTaste shows the stats of all time, which the plays of tastePlays
 // fill whatever day it is.
 func showTaste(s *shell, tt *ui.Tester) {
-	s.statsRange = 2
+	s.statsPicked().Set(2)
 	show(s, tt, "/stats")
 }
 
@@ -281,7 +281,7 @@ func TestTasteMapOfYear(t *testing.T) {
 	s := tasteShell(t, plays)
 	tt := testerOf(t, s, 1280, 3200)
 	show(s, tt, "/stats")
-	s.statsRange = len(statsRanges)
+	s.statsPicked().Set(len(statsRanges))
 	tt.Frame()
 	tasteMap(t, s, tt)
 	if _, ok := tt.Find(locales.StatsTasteLabel(4)); !ok {

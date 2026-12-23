@@ -252,7 +252,7 @@ func TestSpaceAfterClicks(t *testing.T) {
 		click(t, s, tt, "show as a table")
 		tt.Advance(time.Second)
 		spacePlays(t, s, tt, "a click on show as a table")
-		if !s.statsTable {
+		if !s.statsTableOpen().Peek() {
 			t.Error("Space closed the table")
 		}
 	})

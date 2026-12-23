@@ -108,7 +108,7 @@ func TestPhoneSeekHoldsTheFinger(t *testing.T) {
 			s, tt, bar := seekSheet(t, d.w, d.h, d.insets, testTracks[0])
 			x, y := bar.X+bar.W/2, bar.Y+bar.H/2
 			tt.FingerDown(pt(x, y))
-			mid := s.seekTo
+			mid := s.seekSig().Peek()
 			// Across, back over where it went down and past it, and across
 			// again, a little further down, or up, all along.
 			var at float64
@@ -116,10 +116,10 @@ func TestPhoneSeekHoldsTheFinger(t *testing.T) {
 				tt.FingerMove(pt(x+p[0], y+d.dy*p[1]))
 				tt.Advance(16 * time.Millisecond)
 				now, _ := tt.Find(locales.PlayerSeek())
-				switch at = s.seekTo; {
+				switch at = s.seekSig().Peek(); {
 				case !s.seeking:
 					t.Fatalf("at %+.0f, %+.0f from where it went down, the finger let go of the bar, at %.1f s",
-						p[0], d.dy*p[1], s.seekTo)
+						p[0], d.dy*p[1], s.seekSig().Peek())
 				case p[0] > 4 && at <= mid, p[0] < -4 && at >= mid:
 					t.Fatalf("at %+.0f across, the bar is at %.1f s, from %.1f s", p[0], at, mid)
 				case !s.phone.sheet.Peek() || s.phone.pages.Peek() != sheetPlaying || abs32(now.Y-bar.Y) > 0.5:
@@ -196,22 +196,22 @@ func TestPhoneSeekHoldsThroughALoad(t *testing.T) {
 	x, y := bar.X+bar.W/2, bar.Y+bar.H/2
 	dragAcross(tt, x, y)
 	was := breakStream(t, s, tt)
-	last := s.seekTo
+	last := s.seekSig().Peek()
 	for _, dx := range []float32{40, 0, -40, -60} {
 		tt.FingerMove(pt(x+dx, y))
 		tt.Advance(16 * time.Millisecond)
-		if !s.seeking || s.seekTo >= last || s.phone.pages.Peek() != sheetPlaying {
+		if !s.seeking || s.seekSig().Peek() >= last || s.phone.pages.Peek() != sheetPlaying {
 			t.Fatalf("at %+.0f across, as the track loads, the bar held %v at %.1f s, from %.1f s, the sheet at page %d",
-				dx, s.seeking, s.seekTo, last, s.phone.pages.Peek())
+				dx, s.seeking, s.seekSig().Peek(), last, s.phone.pages.Peek())
 		}
-		last = s.seekTo
+		last = s.seekSig().Peek()
 	}
 	tt.FingerUp(pt(x-60, y))
 	tt.Frame()
 	drain(s)
-	if st := s.p.State(); !st.Loading || !s.seeking || s.seekTo != last || st.Position.Seconds() > 1 {
+	if st := s.p.State(); !st.Loading || !s.seeking || s.seekSig().Peek() != last || st.Position.Seconds() > 1 {
 		t.Fatalf("let go as the track loads, at %.1f s: loading %v at %v, the bar held %v at %.1f s",
-			last, st.Loading, st.Position, s.seeking, s.seekTo)
+			last, st.Loading, st.Position, s.seeking, s.seekSig().Peek())
 	}
 	// Once the stream is back, and sounds, the track seeks there.
 	soundAgain(t, s, tt, was)
@@ -251,7 +251,7 @@ func TestPhoneSeekLeavesTheNextTrack(t *testing.T) {
 	tt.Frame()
 	drain(s)
 	if s.seeking {
-		t.Errorf("the next track loads, and the bar holds %.1f s of the one before", s.seekTo)
+		t.Errorf("the next track loads, and the bar holds %.1f s of the one before", s.seekSig().Peek())
 	}
 	s.p.Time(500*time.Millisecond, 0)
 	s.settle(t, func(st player.State) bool { return !st.Loading })
@@ -277,7 +277,7 @@ func TestPhoneSeekWaitsWithoutTheSheet(t *testing.T) {
 	tt.FingerUp(pt(x+48, y))
 	tt.Frame()
 	drain(s)
-	held := s.seekTo
+	held := s.seekSig().Peek()
 	s.phone.sheet.Set(false)
 	tt.Frame()
 	settle(tt)
@@ -366,7 +366,7 @@ func TestPhoneSeekWaitDropsWhenLate(t *testing.T) {
 	tt.FingerUp(pt(x+48, y))
 	tt.Frame()
 	drain(s)
-	held := s.seekTo
+	held := s.seekSig().Peek()
 	// No frame from here: the stream comes back, sounds and plays on.
 	s.settle(t, func(st player.State) bool { return st.Source != nil && st.Source != was })
 	s.p.Time(s.p.State().Position+500*time.Millisecond, 0)
@@ -479,7 +479,7 @@ func TestSeekBarsHoldOne(t *testing.T) {
 					t.Fatalf("held, %.0f across, the track went to %v, the bar held %v", i*12, got, s.seeking)
 				}
 			}
-			at := s.seekTo
+			at := s.seekSig().Peek()
 			up(pt(x+72, y))
 			settle(tt)
 			drain(s)

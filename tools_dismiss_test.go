@@ -214,7 +214,7 @@ func TestYTDLPMissingClearsOnInstall(t *testing.T) {
 	}
 	click(t, s, tt, "install yt-dlp")
 	waitToolCondition(t, s, tt, func() bool {
-		return !s.installing && toolsLoaded(s, true)
+		return !s.installNow().Peek().on && toolsLoaded(s, true)
 	}, "Home yt-dlp install to finish")
 	if tt.HasText("Some tracks need yt-dlp") {
 		t.Error("missing yt-dlp notice stayed after installing from Home")
@@ -239,7 +239,7 @@ func TestYTDLPMissingClearsOnInstall(t *testing.T) {
 	mu.Unlock()
 	click(t, s, tt, "install yt-dlp")
 	waitToolCondition(t, s, tt, func() bool {
-		return installCalls() == 2 && !s.installing && toolsLoaded(s, false)
+		return installCalls() == 2 && !s.installNow().Peek().on && toolsLoaded(s, false)
 	}, "failed yt-dlp install to finish")
 	if got := s.svc.Preferences.Get().Home; !got.SkippedYTDLPMissing || got.SkippedYTDLP != "2026.10.01" {
 		t.Fatalf("after failed install: %+v", got)
@@ -250,7 +250,7 @@ func TestYTDLPMissingClearsOnInstall(t *testing.T) {
 	mu.Unlock()
 	click(t, s, tt, "install yt-dlp")
 	waitToolCondition(t, s, tt, func() bool {
-		return !s.installing && toolsLoaded(s, true)
+		return !s.installNow().Peek().on && toolsLoaded(s, true)
 	}, "Settings yt-dlp install to finish")
 	if got := s.svc.Preferences.Get().Home; got.SkippedYTDLPMissing || got.SkippedYTDLP != "2026.10.01" {
 		t.Fatalf("after Settings install: %+v", got)

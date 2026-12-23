@@ -117,8 +117,8 @@ func TestRefreshKeepsWhatFails(t *testing.T) {
 	tt := tester(t, s)
 	l := badAlbum(s)
 	show(s, tt, "/album/al-x")
-	if !s.shown["album:al-x"] {
-		t.Fatalf("the album isn't what the page shows: %v", s.shown)
+	if !s.shownKeys()["album:al-x"] {
+		t.Fatalf("the album isn't what the page shows: %v", s.shownKeys())
 	}
 	pressRefresh(t, tt)
 	if !l.refreshing || l.asks != 1 {
@@ -158,8 +158,8 @@ func TestRefreshOneToast(t *testing.T) {
 	tt := tester(t, s)
 	badAlbum(s)
 	show(s, tt, "/album/al-x")
-	if !s.shown["album:al-x"] || !s.shown[lyricsKey] {
-		t.Fatalf("the page and the panel show %v", s.shown)
+	if !s.shownKeys()["album:al-x"] || !s.shownKeys()[lyricsKey] {
+		t.Fatalf("the page and the panel show %v", s.shownKeys())
 	}
 	pressRefresh(t, tt)
 	if !s.refreshingKey(lyricsKey) {
@@ -262,8 +262,8 @@ func TestRefreshShown(t *testing.T) {
 	for _, path := range []string{"/library/liked", "/library/mixes", "/library/history", "/stats", "/settings/appearance", "/settings/shortcuts"} {
 		show(s, tt, path)
 		tt.Frame()
-		if len(s.shown) != 0 {
-			t.Errorf("%s refreshes %v", path, s.shown)
+		if len(s.shownKeys()) != 0 {
+			t.Errorf("%s refreshes %v", path, s.shownKeys())
 		}
 		s.refreshPage()
 		if s.refreshAt != "" {
@@ -278,7 +278,7 @@ func TestRefreshShown(t *testing.T) {
 		show(s, tt, path)
 		tt.Frame()
 		var got []string
-		for key := range s.shown {
+		for key := range s.shownKeys() {
 			got = append(got, key)
 		}
 		slices.Sort(got)
@@ -297,21 +297,21 @@ func TestRefreshButtonFollows(t *testing.T) {
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	badAlbum(s)
 	show(s, tt, "/stats")
-	if !s.refreshOff {
+	if !s.nothingToRefresh() {
 		t.Fatal("the button isn't dimmed on the stats")
 	}
 	s.navigate("/album/al-x")
 	tt.Frame()
-	if s.refreshOff {
+	if s.nothingToRefresh() {
 		t.Error("the button stays dimmed on the album")
 	}
 	tt.Click("Refresh this page")
 	tt.Frame()
-	if !s.refreshBusy {
+	if _, ok := tt.Find("Refreshing"); !ok {
 		t.Error("the button isn't a spinner while the refresh is out")
 	}
 	waitRefreshed(t, s, tt)
-	if s.refreshBusy {
+	if _, ok := tt.Find("Refreshing"); ok {
 		t.Error("the spinner stays")
 	}
 }
@@ -344,8 +344,8 @@ func TestRefreshShownPageOnly(t *testing.T) {
 	s.navigate("/explore/moods")
 	drain(s)
 	tt.Frame() // the new releases slide away, the moods come over them
-	if !s.shown["moods"] || s.shown["explore"] {
-		t.Errorf("the moods, as the new releases slide away, refresh %v", s.shown)
+	if !s.shownKeys()["moods"] || s.shownKeys()["explore"] {
+		t.Errorf("the moods, as the new releases slide away, refresh %v", s.shownKeys())
 	}
 }
 

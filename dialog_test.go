@@ -206,7 +206,7 @@ func dialogCases(s *shell) []dialogCase {
 			press: "create", done: func(*shell, *ui.Tester) bool { return named == "late night drive" }},
 		{name: "rename mix", title: "rename mix", buttons: []string{"cancel", "rename"},
 			open: func(t *testing.T, s *shell, tt *ui.Tester) {
-				s.renaming, s.renameTo, s.renameID = true, "early morning drive", testMix(t, s, tt)
+				s.renameOf().Set(mixSubject{testMix(t, s, tt), "early morning drive"})
 			},
 			press: "rename", done: func(s *shell, _ *ui.Tester) bool {
 				mixes := s.svc.Collection.Playlists()
@@ -219,7 +219,7 @@ func dialogCases(s *shell) []dialogCase {
 			press: "enable", done: func(*shell, *ui.Tester) bool { return ran }, last: "Plugins can"},
 		{name: "delete mix", title: "delete mix", buttons: []string{"cancel", "delete"},
 			open: func(t *testing.T, s *shell, tt *ui.Tester) {
-				s.deleting, s.deleteTitle, s.deleteID = true, "late night drive", testMix(t, s, tt)
+				s.deleteMixOf().Set(mixSubject{testMix(t, s, tt), "late night drive"})
 			},
 			press: "delete", done: func(s *shell, _ *ui.Tester) bool { return len(s.svc.Collection.Playlists()) == 0 }, last: "Delete late"},
 		{name: "clear history", title: "clear history", buttons: []string{"cancel", "clear"},
@@ -228,7 +228,7 @@ func dialogCases(s *shell) []dialogCase {
 					t.Fatal(err)
 				}
 				show(s, tt, "/library/history")
-				s.clearingHistory = true
+				s.clearHistoryAsks().Set(true)
 			},
 			press: "clear", done: func(s *shell, _ *ui.Tester) bool { return len(s.svc.Collection.History(10)) == 0 }, last: "Forget"},
 		{name: "reset settings", title: "reset settings", buttons: []string{"cancel"},
@@ -251,11 +251,11 @@ func dialogCases(s *shell) []dialogCase {
 				show(s, tt, "/marketplace/plugins")
 				s.pluginToInstall = addons.Entry{ID: "ambient", Name: "An Ambient Visualiser For Late Night Listening",
 					Permissions: []string{"network", "notifications", "storage", "playback"}}
-				s.confirmingPlugin = true
+				s.installAsk().Set("ambient")
 			},
 			// The install starts, and soon fails without the network.
 			press: "install", done: func(s *shell, tt *ui.Tester) bool {
-				return !s.confirmingPlugin && (s.installingAddon == "ambient" || tt.HasText("fetching the registry"))
+				return s.installAsk().Peek() == "" && (s.installingAddon == "ambient" || tt.HasText("fetching the registry"))
 			}, last: "Plugins can"},
 	}
 }

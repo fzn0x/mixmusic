@@ -116,7 +116,7 @@ func TestYouTubeAccountMenu(t *testing.T) {
 	}
 	tt.Frame()
 	tt.Frame()
-	if !tt.HasText("Ada Records") || !s.youtubeMenuOpen {
+	if !tt.HasText("Ada Records") || !s.youtubeMenu().Peek() {
 		t.Errorf("the command doesn't open the menu: %q", tt.Texts())
 	}
 

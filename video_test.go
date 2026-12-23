@@ -376,7 +376,7 @@ func TestNowPlayingVideoRefresh(t *testing.T) {
 		t.Error("a refresh asks for the picture's stream again")
 	}
 	if !s.refreshingKey("related-" + track.ID) {
-		t.Errorf("a refresh doesn't ask for the page's shelves again: %v", s.shown)
+		t.Errorf("a refresh doesn't ask for the page's shelves again: %v", s.shownKeys())
 	}
 	if l := s.loads[picture].(*loaded[app.VideoSource]); l.value.Src != src.Src || l.asks > 1 {
 		t.Errorf("the picture's stream is %+v", l)

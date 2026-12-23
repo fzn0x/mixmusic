@@ -38,8 +38,7 @@ func (s *shell) miniCard(w, part float32) {
 			s.miniWindowButtons(26, 15)
 		})
 	})
-	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-	ui.Column().Style(style.NoShrink(true), style.MinWidth(0), style.PaddingStart(12), style.Gap(4)).Padding(8, 8, miniSeekRoom-4).Children(func() {
+	ui.Column().Style(style.NoShrink(true), style.MinWidth(0), style.PaddingStart(12), style.Gap(4), style.Padding(8, 8, miniSeekRoom-4)).Children(func() {
 		s.miniTitleRow(false)
 		s.miniLineRow()
 		s.miniCardLine()
@@ -53,43 +52,50 @@ func (s *shell) miniCard(w, part float32) {
 // lyrics of the track, as an open lyrics view does. A track without
 // timed lyrics shows nothing there.
 func (s *shell) miniCardLine() {
-	c := ui.Current()
 	cur, ok := s.st.Current()
 	if !ok {
 		return
 	}
 	t := cur.Track
 	if t.IsEpisode() {
-		s.miniCardChapter(t)
+		s.island(func() { s.miniCardChapter(t) })
 		return
 	}
-	l := fetch(s, lyricsKey(t), func(ctx context.Context) (lyrics.Lyrics, error) { return s.svc.Catalog.Lyrics(ctx, t) })
-	if !l.done || l.err != nil || l.value.Instrumental || !l.value.Synced || len(l.value.Lines) == 0 {
-		return
-	}
-	k := &s.lk
-	ly := l.value
-	lines := ly.Lines
-	at := s.sungAt(t, ly)
-	latin, how := s.latinLines(t, ly)
-	ui.Column().Key("mini-card-line").Style(style.MinWidth(0), style.Height(miniCardLineRoom), style.Overflow(style.Clip)).Children(func() {
-		if at >= 0 {
-			text := notchLine(lines, latin, how, at)
-			var words []lyrics.Word
-			if text == lines[at].Text {
-				words = lines[at].Words
-			}
-			side := s.lineSide(ly, lines[at], text, c.Direction())
-			s.lyricsTextWith(text, words, lyricsTextOptions{size: k.bodySize(), ink: k.lyricsLitInk(), shift: s.lyricsShift(t, ly), side: side}).Style(style.MinWidth(0))
+	// Made again as the lyrics load.
+	s.island(func() {
+		c := ui.Current()
+		l := fetch(s, lyricsKey(t), func(ctx context.Context) (lyrics.Lyrics, error) { return s.svc.Catalog.Lyrics(ctx, t) })
+		if !l.done || l.err != nil || l.value.Instrumental || !l.value.Synced || len(l.value.Lines) == 0 {
+			return
 		}
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if left := miniCreditFor - s.st.Position; left > 0 && ly.Source != "" {
-			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-			c.After(left)
-			ui.RichText(func() {
-				s.creditParts(ly)
-			}).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.NoShrink(true))
-		}
+		k := &s.lk
+		ly := l.value
+		lines := ly.Lines
+		at := ui.NewMemo(func() int {
+			s.pos.Get()
+			return s.sungAt(t, ly)
+		})
+		latin, how := s.latinLines(t, ly)
+		ui.Column().Key("mini-card-line").Style(style.MinWidth(0), style.Height(miniCardLineRoom), style.Overflow(style.Clip)).Children(func() {
+			ui.DynamicOn(at.Get, func(at int) {
+				if at < 0 {
+					return
+				}
+				text := notchLine(lines, latin, how, at)
+				var words []lyrics.Word
+				if text == lines[at].Text {
+					words = lines[at].Words
+				}
+				side := s.lineSide(ly, lines[at], text, c.Direction())
+				s.lyricsTextWith(text, words, lyricsTextOptions{size: k.bodySize(), ink: k.lyricsLitInk(), shift: s.lyricsShift(t, ly), side: side}).Style(style.MinWidth(0))
+			})
+			// The credit shows for the first seconds of the song.
+			ui.Show(func() bool { return miniCreditFor-s.pos.Get() > 0 && ly.Source != "" }, func() {
+				ui.RichText(func() {
+					s.creditParts(ly)
+				}).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.NoShrink(true))
+			})
+		})
 	})
 }
 
@@ -106,8 +112,10 @@ func (s *shell) miniCardChapter(t media.Track) {
 	if in == 0 {
 		return
 	}
-	at := max(chapterAt(chapters[:in], s.st.Position+lyricsLead(s.st.Speed), limit), 0)
+	at := ui.NewMemo(func() int {
+		return max(chapterAt(chapters[:in], s.pos.Get()+lyricsLead(s.play.Get().Speed), limit), 0)
+	})
 	ui.Column().Key("mini-card-line").Style(style.MinWidth(0), style.Height(miniCardLineRoom), style.Overflow(style.Clip)).Children(func() {
-		ui.Text(chapters[at].Title).Style(style.FontSize(k.bodySize()), style.FontWeight(style.Weight(k.leadWeight())), style.TextColor(k.accent), style.MaxLines(2), style.MinWidth(0))
+		ui.Text(func() string { return chapters[at.Get()].Title }).Style(style.FontSize(k.bodySize()), style.FontWeight(style.Weight(k.leadWeight())), style.TextColor(k.accent), style.MaxLines(2), style.MinWidth(0))
 	})
 }

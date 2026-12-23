@@ -175,21 +175,17 @@ func (s *shell) miniShapeNow() string {
 	return cleanShape(s.set.MiniShape)
 }
 
-// miniShape is the shape the frame lays the mini player out in, for a
-// window w wide and h high, the player part of it high, at 100%: the shape
-// the window is sized for, or while it is dragged to a size that doesn't
-// fit it, the shape that size is, which the window takes on as the drag
-// ends (settleMini). The shape goes by the player's part of the window,
-// not the panel's: a panel keeps the shape.
-func (s *shell) miniShape(w, h, part float32) string {
-	m := &s.mini
-	s.followMiniShape()
+// miniLayoutShape is the shape the frame lays the mini player out in, for a
+// window w wide, the player part of it high, at 100%: the shape the window
+// is sized for, or while it is dragged to a size that doesn't fit it, the
+// shape that size is, which the window takes on as the drag ends
+// (settleMini). The shape goes by the player's part of the window, not the
+// panel's: a panel keeps the shape.
+func (s *shell) miniLayoutShape(w, part float32) string {
 	shape := s.miniShapeNow()
-	if m.shown == "" && !miniFits(shape, w, part) {
+	if s.mini.shown == "" && !miniFits(shape, w, part) {
 		shape = miniShapeOf(w, part)
 	}
-	m.live, m.height = shape, h
-	s.settleMini(shape, w, part)
 	return shape
 }
 
@@ -206,21 +202,32 @@ func miniPanelWidth(shape string, w, part float32) float32 {
 	return max(w, miniMinWidth)
 }
 
-// settleMini ends a drag of the window's edge: once the player's size has
-// stayed the same a moment, a size that doesn't fit the shape the window
-// has is the shape it is nearest, which the window takes on, and the
-// settings keep; sizes between shapes snap to the nearer one. A size that
-// fits is kept as the shape's own. With a panel beside the player, only the
-// width snaps, and the shape stays.
-func (s *shell) settleMini(live string, w, part float32) {
-	c := ui.Current()
+// settleMini waits for the player's size to rest, once it changed: as a
+// drag of the window's edge ends, it settles (settledMini). It runs as the
+// frame changes.
+func (s *shell) settleMini(f miniFrame) {
 	m := &s.mini
-	if m.win == nil || m.move != nil || !m.begun {
-		m.sized = [2]float32{}
+	if s.miniSettling != nil {
+		s.miniSettling()
+		s.miniSettling = nil
+	}
+	if m.win == nil || m.move != nil || !m.begun || f.video {
 		return
 	}
-	if size := [2]float32{w, part}; size != m.sized {
-		m.sized, m.sizedAt = size, c.Now()
+	s.miniSettling = ui.Current().After(miniSettle, func() { s.settledMini(f.shape, f.w, f.part) })
+}
+
+// settledMini ends a drag of the window's edge, the player w wide and part
+// high having stayed so a moment: a size that doesn't fit the shape the
+// window has is the shape it is nearest, which the window takes on, and the
+// settings keep; sizes between shapes snap to the nearer one. A size that
+// fits is kept as the shape's own. With a panel beside the player, only the
+// width snaps, and the shape stays. live is the shape the frame laid out.
+func (s *shell) settledMini(live string, w, part float32) {
+	m := &s.mini
+	s.miniSettling = nil
+	if m.win == nil || m.move != nil || !m.begun {
+		return
 	}
 	cur := m.shape
 	nw, nh := w, part
@@ -231,18 +238,10 @@ func (s *shell) settleMini(live string, w, part float32) {
 	} else {
 		fits = live == cur && miniFits(cur, w, part)
 	}
-	left := miniSettle - c.Now().Sub(m.sizedAt)
 	if fits {
-		if left <= 0 {
-			if kw, kh, ok := keptMiniSize(cur); !ok || kw != w || kh != part {
-				keepMiniSize(cur, w, part)
-			}
+		if kw, kh, ok := keptMiniSize(cur); !ok || kw != w || kh != part {
+			keepMiniSize(cur, w, part)
 		}
-		return
-	}
-	if left > 0 {
-		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-		c.After(left)
 		return
 	}
 	shape := cur
@@ -254,8 +253,8 @@ func (s *shell) settleMini(live string, w, part float32) {
 		m.shape = shape
 		s.set.MiniShape = shape
 		s.save()
+		s.miniChanged()
 	}
-	m.sized = [2]float32{}
 	s.sizeMini(nw, nh)
 }
 
@@ -307,7 +306,7 @@ func (s *shell) reshapeMini(to string) {
 	if kw, kh, ok := keptMiniSize(to); ok {
 		w, h = miniSnap(to, kw, kh)
 	}
-	m.sized = [2]float32{}
+	s.miniChanged()
 	m.win.later(func() {
 		z := float64(s.zoomOf())
 		r := m.win.content()
@@ -347,10 +346,8 @@ func (s *shell) pickMiniShape(shape string) {
 	s.set.MiniShape = shape
 	s.set.MiniVideoWindow = false
 	s.save()
-	if s.win != nil && !s.main {
-		// TODO(mygo 1.0): w.Invalidate() only repaints in 1.0, and runs no view again: keep what the view shows in signals, and set them (from a goroutine, in c.Post or w.Update)
-		s.win.Invalidate()
-	}
+	// The mini player's window takes the shape on as the settings change
+	// (followMiniShape).
 }
 
 // miniShapeItems are the mini player's menu's choice of its shape.
@@ -394,9 +391,11 @@ func (s *shell) miniShapeRow() {
 		for i, shape := range settings.MiniShapes {
 			labels[i] = miniShapeLabel(shape)
 		}
-		at := slices.Index(settings.MiniShapes, cleanShape(s.set.MiniShape))
-		if s.segmented("mini-shape", title, &at, labels...) && at >= 0 {
-			s.pickMiniShape(settings.MiniShapes[at])
-		}
+		at := ui.NewSignal(slices.Index(settings.MiniShapes, cleanShape(s.set.MiniShape)))
+		s.segmented("mini-shape", title, at, func() {
+			if i := at.Peek(); i >= 0 {
+				s.pickMiniShape(settings.MiniShapes[i])
+			}
+		}, labels...)
 	}, "mini player shape strip bar card compact cover")
 }

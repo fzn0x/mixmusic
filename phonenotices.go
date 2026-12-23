@@ -2,6 +2,7 @@ package main
 
 import (
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -26,21 +27,16 @@ func (s *shell) phoneNoticeSettings() {
 		return
 	}
 	s.group(locales.PhoneNotifyGroup(), func() {
-		switchRow := func(key, title, about string, v *bool, words ...string) {
+		switchRow := func(key, title, about string, field func(*settings.Settings) *bool, words ...string) {
 			s.row(title, about, func() {
-				// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-				if !s.switchOf(v).Label(title).Changed() {
-					return
-				}
-				on := *v
-				s.save()
-				if on {
-					s.askNotifications(v)
-				}
+				s.toggle(field, title, func() {
+					if *field(&s.set) {
+						s.askNotifications(field(&s.set))
+					}
+				}).Key(key)
 			}, words...)
 		}
-		switchRow("new-episodes", locales.DesktopSettingsNewEpisodesTitle(), locales.PhoneNotifyEpisodesAbout(), &s.set.NewEpisodeNotices,
+		switchRow("new-episodes", locales.DesktopSettingsNewEpisodesTitle(), locales.PhoneNotifyEpisodesAbout(), func(st *settings.Settings) *bool { return &st.NewEpisodeNotices },
 			"podcasts shows notifications")
 	})
 }
@@ -57,6 +53,7 @@ func (s *shell) askNotifications(v *bool) {
 			}
 			*v = false
 			s.save()
+			s.touch()
 			s.tell(player.Notice{Message: locales.PhoneNotifyRefused(), Error: true})
 		})
 	}()

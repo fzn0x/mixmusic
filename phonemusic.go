@@ -52,9 +52,10 @@ func (s *shell) phoneMusicButtons(primary bool) {
 		})
 		return
 	}
-	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-	if (runtime.GOOS == "ios" || phoneFilesApp) && s.button("phone-music-add", locales.PhoneMusicAddSongs(), primary).Clicked() {
-		s.addPhoneSongs()
+	if runtime.GOOS == "ios" || phoneFilesApp {
+		s.button("phone-music-add", locales.PhoneMusicAddSongs(), primary).OnClick(func() {
+			s.addPhoneSongs()
+		})
 	}
 }
 
@@ -106,8 +107,7 @@ func (s *shell) phoneMusicEmpty(st localfiles.Status) {
 		title, text = locales.ComputerScanningTitle(), scanLine(st)
 	}
 	ui.Text(k.words(title)).Style(style.FontSize(k.bigSize()), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display), style.TextColor(k.accent))
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Text(text).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.MaxWidth(640)).Margin(0, 0, 24)
+	ui.Text(text).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.MaxWidth(640), style.Margin(0, 0, 24))
 	ui.Row().Style(style.Gap(8), style.Wrap(true)).Children(func() {
 		s.phoneMusicButtons(true)
 		s.button("computer-open", locales.ComputerOpenFiles(), false).OnClick(func() {
@@ -129,10 +129,11 @@ func (s *shell) phoneMusicSettings() {
 		}
 		s.row(locales.ComputerSettingsFolders(), about, func() {
 			s.phoneMusicButtons(false)
-			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if lf.PhoneAllowed() && s.button("computer-rescan", locales.ComputerSettingsRescan(), false).Disabled(st.Scanning).
-				Label(locales.ComputerSettingsRescanLabel()).Clicked() {
-				lf.Rescan()
+			if lf.PhoneAllowed() {
+				s.button("computer-rescan", locales.ComputerSettingsRescan(), false).Disabled(st.Scanning).
+					Label(locales.ComputerSettingsRescanLabel()).OnClick(func() {
+					lf.Rescan()
+				})
 			}
 		}, "local", "files", "library", "music", "mp3", "flac", "phone")
 		if lf.PhoneAllowed() {

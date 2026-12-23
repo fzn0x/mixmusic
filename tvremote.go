@@ -38,7 +38,6 @@ func (s *shell) remoteKeys() {
 		return
 	}
 	startRemote()
-	// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	for _, a := range tvArrows {
 		ui.Shortcut(0, a.key, func() {
 			pressTab(a.back)

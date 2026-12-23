@@ -262,11 +262,11 @@ func (s *shell) pullStrip() {
 	c := ui.Current()
 	k := &s.lk
 	by, was := s.pull.sigs()
-	still := c.Preferences().ReduceMotion
+	still := func() bool { return c.Preferences().ReduceMotion }
 	open := ui.NewAnimated(0, k.spring(true))
 	ui.Watch(by.Get, func(v, _ float32) {
 		switch {
-		case v > 0 && still:
+		case v > 0 && still():
 			open.Jump(pullBar)
 		case v > 0:
 			open.Jump(pullHeight(v))
@@ -310,9 +310,12 @@ func (s *shell) pullStrip() {
 						}
 						return k.muted
 					}))
-					if !still {
-						arrow.Style(style.Rotate(func() float32 { return min(was.Get()/pullFar, 1) * 270 }))
-					}
+					arrow.Style(style.Rotate(func() float32 {
+						if still() {
+							return 0
+						}
+						return min(was.Get()/pullFar, 1) * 270
+					}))
 				})
 				ui.Text(func() string {
 					switch {

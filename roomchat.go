@@ -125,7 +125,7 @@ func (s *shell) roomRising() {
 		return
 	}
 	k := &s.lk
-	still := c.Preferences().ReduceMotion
+	still := func() bool { return c.Preferences().ReduceMotion }
 	ui.Box().Key("room-rising").Style(style.Position(style.Absolute), style.Left(0), style.Right(0), style.Top(0), style.Bottom(0)).PassThrough(true).Children(func() {
 		for _, r := range reactions {
 			now := c.Now()
@@ -144,7 +144,7 @@ func (s *shell) roomRising() {
 			target := func(to, from float32) func() float32 {
 				return func() float32 {
 					switch {
-					case still:
+					case still():
 						return 0
 					case risen.Get():
 						return to
@@ -156,7 +156,7 @@ func (s *shell) roomRising() {
 				style.Y(target(-rising, -rising*done)),
 				style.Scale(func() float32 {
 					switch {
-					case still:
+					case still():
 						return 1
 					case risen.Get():
 						return 1.2
@@ -165,7 +165,7 @@ func (s *shell) roomRising() {
 				}),
 				style.Opacity(func() float32 {
 					switch {
-					case still:
+					case still():
 						return 1
 					case risen.Get():
 						return 0

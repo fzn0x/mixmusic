@@ -157,7 +157,6 @@ func (s *shell) tasteMap(m *taste.Map) {
 	if s.showsKeys() {
 		keys = locales.StatsTasteKeys()
 	}
-	still := c.Preferences().ReduceMotion
 	// The map reads left to right in every language, as it draws.
 	plot := ui.Box().Key("stats-taste").Direction(ui.LeftToRight).Style(style.Width(style.Fill), style.AspectRatio(float32(taste.FieldW)/taste.FieldH), style.MaxWidth(900), style.Radius(k.radiusSm), style.Background(k.surface)).
 		Label(locales.StatsTasteLabel(n)).Description(keys).Focusable()
@@ -190,7 +189,7 @@ func (s *shell) tasteMap(m *taste.Map) {
 		if inFocus.Peek() {
 			keyed = focus.Peek()
 		}
-		s.paintTaste(p, r, m, covers, still, lit(), over.Peek(), keyed)
+		s.paintTaste(p, r, m, covers, p.Preferences().ReduceMotion, lit(), over.Peek(), keyed)
 	})
 	ui.Effect(func() {
 		over.Get()

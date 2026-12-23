@@ -484,9 +484,9 @@ func (s *shell) sleeve(t media.Track, size float32) {
 	}
 	ui.Box().Style(style.Width(size), style.Height(size), style.NoShrink(true)).Children(func() {
 		s.movingCoverLarge("sleeve", t.Artwork, size, s.st.Playing && !s.st.Buffering, locales.CollectionMovingCover(t.Title))
-		if s.st.Playing && !c.Preferences().ReduceMotion {
-			s.visualizer(size)
-		}
+		// The visualizer moves while music plays, unless the computer asks
+		// for less motion.
+		ui.Show(func() bool { return s.play.Get().Playing && !c.Preferences().ReduceMotion }, func() { s.visualizer(size) })
 	})
 }
 

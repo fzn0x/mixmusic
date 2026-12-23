@@ -118,8 +118,10 @@ func (s *shell) pictureRow() {
 				case b.Fit == settings.BackgroundFill:
 					ui.Text(locales.BackgroundFocalHint()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 				}
-				if has && c.Preferences().ReduceMotion && g.src.copy != nil && g.src.copy.Info().Animated() {
-					ui.Text(locales.BackgroundStill()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+				if has && g.src.copy != nil && g.src.copy.Info().Animated() {
+					ui.Show(func() bool { return c.Preferences().ReduceMotion }, func() {
+						ui.Text(locales.BackgroundStill()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+					})
 				}
 				if has && g.gone != "" {
 					ui.Text(locales.BackgroundDescription()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))

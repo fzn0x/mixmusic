@@ -259,17 +259,20 @@ func TestArtworkWaitsForTheWindowsPixels(t *testing.T) {
 	track.Artwork = []media.Image{{URL: "https://example.com/cover.jpg", Width: 600, Height: 600}}
 	s.p.PlayTracks([]media.Track{track}, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing && !st.Loading })
-	tt := testerOf(t, s, 1280, 820)
-	first := s.art.clock
+	tt := newTester(t, s, s.view, 1280, 820)
+	// The view is made and nothing painted yet. Home's tile prints its cover
+	// at a size of its own, whatever the window's pixels.
+	for k := range s.art.m {
+		if k.px != bucket(600) {
+			t.Errorf("%s loads at %d px before the window's pixels are known", k.url, k.px)
+		}
+	}
+	asked := len(s.art.m)
+	tt.Frame()
 	drain(s)
 	tt.Frame()
-	if s.art.clock == first {
+	if len(s.art.m) == asked {
 		t.Fatal("no cover asked for once the window's pixels are known")
-	}
-	for k, e := range s.art.m {
-		if e.used <= first {
-			t.Errorf("%s loaded at %d px for the first frame only", k.url, k.px)
-		}
 	}
 }
 

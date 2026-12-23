@@ -47,15 +47,13 @@ func queueToSave(q []player.Item, at int) []media.Track {
 // saveQueueButton is Save, while the queue holds a track: it opens the
 // menu that saves the queue.
 func (s *shell) saveQueueButton(key string) {
-	if len(s.st.Queue) == 0 {
-		return
-	}
 	k := &s.lk
-	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-	save := s.buttonBase().Label(locales.SaveQueueButtonLabel()).Tooltip(locales.SaveQueueButtonLabel()).Style(style.Cursor(style.CursorPointer))
-	save.Menu(s.saveQueueMenu)
-	save.Children(func() {
-		ui.Text(k.words(locales.SaveQueueButton())).Style(style.FontSize(k.smallSize()), style.TextColor(k.accent))
+	ui.Show(func() bool { return len(s.play.Get().Queue) > 0 }, func() {
+		save := s.buttonBase().Key(key).Label(locales.SaveQueueButtonLabel()).Tooltip(locales.SaveQueueButtonLabel()).Style(style.Cursor(style.CursorPointer))
+		save.Menu(s.saveQueueMenu)
+		save.Children(func() {
+			ui.Text(k.words(locales.SaveQueueButton())).Style(style.FontSize(k.smallSize()), style.TextColor(k.accent))
+		})
 	})
 }
 
@@ -72,9 +70,9 @@ func (s *shell) saveQueueMenu(m *ui.Menu) {
 		if s.pinned(p.ID) {
 			item.Icon(pinMenuIcon())
 		}
-		if item.Chosen() {
+		item.OnClick(func() {
 			s.saveTo(saveTarget{playlist: p}, tracks)
-		}
+		})
 	}
 	if s.signedIn(media.SourceYouTube) || s.signedIn(media.SourceSpotify) {
 		m.Separator()
@@ -178,7 +176,7 @@ func (s *shell) saveNewMix(name string, tracks []media.Track) {
 				s.tell(noticeOf(err))
 				return
 			}
-			s.actionToasts = append(s.actionToasts, actionToast{
+			s.tellAction(actionToast{
 				message: locales.SaveQueueCreated(p.Title, len(tracks)),
 				action:  locales.PlaylistImportOpen(),
 				run:     func() { s.navigate(playlistPath(p.ID)) },
@@ -218,7 +216,7 @@ func (s *shell) saveOnService(to saveTarget, tracks []media.Track, o app.SaveOpt
 	id := saveToast()
 	o.Finding = s.findingToast(id)
 	if (to.create == media.SourceYouTube || to.create == "" && to.playlist.Source == media.SourceYouTube) && findsOnYouTube(tracks) {
-		s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: locales.ExploreFinding(), Timeout: -1})
+		s.tellKeyed(ui.Toast{ID: id, Title: locales.ExploreFinding(), Timeout: -1})
 	}
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), saveWait(len(tracks)))
@@ -244,7 +242,7 @@ func saveToast() string { return "save-" + count(int(saves.Add(1))) }
 func (s *shell) findingToast(id string) func(done, of int) {
 	return func(done, of int) {
 		s.update(func() {
-			s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: locales.SaveQueueFinding(done, of), Timeout: -1})
+			s.tellKeyed(ui.Toast{ID: id, Title: locales.SaveQueueFinding(done, of), Timeout: -1})
 		})
 	}
 }
@@ -289,7 +287,7 @@ func (s *shell) toldSave(id string, to saveTarget, saved app.Saved, err error) {
 		toast.Action = locales.AlreadyInAddAnyway()
 		toast.OnAction = func() { s.saveOnService(saveTarget{playlist: p}, held, app.SaveOptions{Anyway: true}) }
 	}
-	s.keyedToasts = append(s.keyedToasts, toast)
+	s.tellKeyed(toast)
 	switch {
 	case !made:
 		if p.ID != "" {

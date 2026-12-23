@@ -146,14 +146,18 @@ func TestRightToLeftTitleBar(t *testing.T) {
 func TestLineIconTurns(t *testing.T) {
 	for _, d := range []ui.Direction{ui.LeftToRight, ui.RightToLeft} {
 		got := map[string]*ui.SVG{}
+		// A window's direction is set before it opens, as setLanguage
+		// makes the windows again.
 		tt := newTester(t, nil, func() {
-			ui.Row().Children(func() {
+			ui.Dynamic(func() {
+				ui.Current().Direction()
 				for _, name := range []string{"back", "forward", "sidebar", "next", "play", "search"} {
 					got[name] = lineIcon(name)
 				}
 			})
 		}, 100, 100)
 		tt.SetDirection(d)
+		tt.Frame()
 		for name, svg := range got {
 			want := icon(name)
 			if m, ok := mirroredIcons[name]; ok && d == ui.RightToLeft {

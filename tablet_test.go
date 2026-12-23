@@ -207,7 +207,7 @@ func TestTabletTurnKeepsPlace(t *testing.T) {
 	p := longPlaylist(s, "PLturn", "Turned", 80)
 	show(s, tt, playlistPath(p.ID))
 	row := func(i int) string { return fmt.Sprintf("%s %d", testTracks[i%len(testTracks)].Title, i) }
-	tt.Wheel(pt(400, 600), 0, 60, false, 0)
+	tt.Wheel(pt(400, 600), 0, 2400, false, 0)
 	settle(tt)
 	seen := -1
 	for i := range 80 {

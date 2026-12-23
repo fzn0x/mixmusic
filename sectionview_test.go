@@ -186,7 +186,7 @@ func TestSectionsKeepTheirPlace(t *testing.T) {
 	s := newTestShell(t)
 	tt := testerOf(t, s, 1280, 600)
 	show(s, tt, "/settings/playback")
-	tt.Wheel(pt(640, 300), 0, 1, false, 0)
+	tt.Wheel(pt(640, 300), 0, 40, false, 0)
 	tt.Advance(time.Second)
 	title, _ := pageTitleBox(s, tt, locales.SettingsTitle())
 	down := s.pageY()
@@ -203,7 +203,7 @@ func TestSectionsKeepTheirPlace(t *testing.T) {
 	}
 
 	for range 20 {
-		tt.Wheel(pt(640, 300), 0, 5, false, 0)
+		tt.Wheel(pt(640, 300), 0, 200, false, 0)
 		tt.Advance(16 * time.Millisecond)
 	}
 	tt.Advance(time.Second)

@@ -450,7 +450,7 @@ func TestTouchpadNeverStartsFrom(t *testing.T) {
 		tt.Advance(time.Second)
 	}
 	for range 6 {
-		tt.Wheel(pt(x, y), 2.5, 0, false, 0)
+		tt.Wheel(pt(x, y), 100, 0, false, 0)
 		tt.Advance(16 * time.Millisecond)
 	}
 	done("a mouse wheel")

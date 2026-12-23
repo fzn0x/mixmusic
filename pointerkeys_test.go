@@ -363,7 +363,7 @@ func TestRecordSpace(t *testing.T) {
 // MyGo's own controls, made in the root package, would take Space after a
 // click, and buttons keeping the focus where it was would leave it in the
 // search box. The palette's rows and the dialogs' buttons are in dialogs,
-// where the window's shortcuts wait; the sliders keep the focus for their
+// where the window's shortcuts wait, as is what is behind a dialog's panel; the sliders keep the focus for their
 // arrows (#38), and the mini player runs no shortcuts.
 func TestControlsLeaveSpace(t *testing.T) {
 	raw := regexp.MustCompile(`ui\.(ButtonBase|Switch|Select|Link|ColorWell|SegmentedBase|CollapsibleBase|Collapsible)\(`)
@@ -385,6 +385,7 @@ func TestControlsLeaveSpace(t *testing.T) {
 			case raw.MatchString(line) && !allowedRaw(name, line):
 				t.Errorf("%s builds a control without pointerKeys: %s", at, strings.TrimSpace(line))
 			case strings.Contains(line, ".KeepFocus()") && name != "mini.go" && !strings.Contains(line, "ui.Slider(") &&
+				!strings.Contains(line, "ui.StepSlider(") && !(name == "dialog.go" && strings.Contains(line, "ui.Box()")) &&
 				!strings.Contains(line, "s.seekSlider(") && !strings.Contains(line, "s.remoteSeekSlider(") &&
 				!strings.Contains(line, "s.pitchSlider("):
 				t.Errorf("%s keeps the focus off a control: %s", at, strings.TrimSpace(line))
@@ -404,7 +405,7 @@ func allowedRaw(name, line string) bool {
 		return true
 	case (name == "stats.go" || name == "statstaste.go") && strings.Contains(line, "ui.CollapsibleBase("):
 		return true
-	case name == "commands.go" && strings.Contains(line, `c.Key("palette-" + cmd.id)`):
+	case name == "commands.go" && strings.Contains(line, `.Key("palette-"+r.cmd.id)`):
 		return true
 	}
 	return false

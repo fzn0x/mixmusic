@@ -47,7 +47,7 @@ func swipe(tt *ui.Tester, x, y float32, dys ...float32) {
 // notches turns the wheel up by n notches at x, y, 50 ms apart.
 func notches(tt *ui.Tester, x, y float32, n int) {
 	for range n {
-		tt.Wheel(pt(x, y), 0, -2.5, false, 0)
+		tt.Wheel(pt(x, y), 0, -100, false, 0)
 		tt.Advance(50 * time.Millisecond)
 	}
 }

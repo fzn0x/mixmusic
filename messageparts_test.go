@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"reflect"
 	"testing"
 
 	s "github.com/egoist/mygo/style"
@@ -36,7 +37,7 @@ func TestSpansOf(t *testing.T) {
 	got := spansOf("In 2025 you played "+mark(0, "3 tracks")+" for "+mark(1, "12 minutes")+".", base, bold, bold)
 	want := []ui.Span{{Text: "In 2025 you played ", Style: s.Of(s.FontSize(20), s.FontWeight(300))}, {Text: "3 tracks", Style: s.Of(s.FontSize(20), s.FontWeight(400))},
 		{Text: " for ", Style: s.Of(s.FontSize(20), s.FontWeight(300))}, {Text: "12 minutes", Style: s.Of(s.FontSize(20), s.FontWeight(400))}, {Text: ".", Style: s.Of(s.FontSize(20), s.FontWeight(300))}}
-	if fmt.Sprint(got) != fmt.Sprint(want) {
-		t.Errorf("spans %v, want %v", got, want)
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("spans %+v, want %+v", got, want)
 	}
 }

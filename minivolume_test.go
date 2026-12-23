@@ -36,10 +36,10 @@ func TestMiniVolume(t *testing.T) {
 		t.Fatalf("no mute button in the mini player: %q", mini.Texts())
 	}
 	x, y := b.X+b.W/2, b.Y+b.H/2
-	mini.Wheel(pt(x, y), 0, -2.5, false, 0)
+	mini.Wheel(pt(x, y), 0, -100, false, 0)
 	s.settle(t, volumeNear(0.55))
-	mini.Wheel(pt(x, y), 0, 2.5, false, 0)
-	mini.Wheel(pt(x, y), 0, 2.5, false, 0)
+	mini.Wheel(pt(x, y), 0, 100, false, 0)
+	mini.Wheel(pt(x, y), 0, 100, false, 0)
 	s.settle(t, volumeNear(0.45))
 	mini.Frame()
 

@@ -35,7 +35,7 @@ func longPlaylist(s *shell, id, title string, n int) media.Playlist {
 // scrollBy scrolls the page under the pointer by dy, and lets the window
 // settle: the pointer is left of the side panel, at any size.
 func scrollBy(tt *ui.Tester, dy float32) {
-	tt.Wheel(pt(300, 400), 0, (dy)/40, false, 0)
+	tt.Scroll(pt(300, 400), 0, dy)
 	tt.Advance(16 * time.Millisecond)
 	tt.Advance(time.Second)
 }

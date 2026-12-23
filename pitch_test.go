@@ -129,6 +129,7 @@ func TestPitchSettings(t *testing.T) {
 		t.Fatalf("no slider of the pitch: %q", tt.Texts())
 	}
 	tt.ClickAt(pt(r.X+r.W*3/4, r.Y+r.H/2))
+	tt.Advance(slideSaveAfter)
 	drain(s)
 	tt.Frame()
 	if got := pitch(); math.Abs(got-6) > 0.6 {
@@ -136,6 +137,7 @@ func TestPitchSettings(t *testing.T) {
 	}
 	was := pitch()
 	tt.Key(0, ui.KeyRight)
+	tt.Advance(slideSaveAfter)
 	drain(s)
 	tt.Frame()
 	if got := pitch(); got != was+pitchSliderStep {
@@ -143,6 +145,7 @@ func TestPitchSettings(t *testing.T) {
 	}
 	tt.Key(0, ui.KeyLeft)
 	tt.Key(0, ui.KeyLeft)
+	tt.Advance(slideSaveAfter)
 	drain(s)
 	tt.Frame()
 	if got := pitch(); got != was-pitchSliderStep {

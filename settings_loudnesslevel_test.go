@@ -81,8 +81,9 @@ func TestCrossfadeRowInHalfSeconds(t *testing.T) {
 	tt := testerOf(t, s, 1280, 4000)
 	show(s, tt, "/settings/playback")
 	for secs, want := range map[float64]string{2.5: "Tracks overlap by 2.5 seconds.", 5: "Tracks overlap by 5 seconds.", 30: "Tracks overlap by 30 seconds.", 0.5: "Tracks overlap by 0.5 seconds."} {
-		s.set.SetCrossfade(secs)
+		s.setPref(func(st *settings.Settings) { st.SetCrossfade(secs) })
 		s.save()
+		drain(s)
 		tt.Frame()
 		if !tt.HasText(want) {
 			t.Errorf("%v s: no %q in %q", secs, want, tt.Texts())

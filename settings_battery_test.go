@@ -55,6 +55,8 @@ func TestBatteryRow(t *testing.T) {
 			t.Errorf("the switch saved lighterOnBattery %v, not %v", got, want)
 		}
 		s.refresh()
+		drain(s)
+		tt.Frame()
 		if got := s.saving(); got != want {
 			t.Errorf("with the switch %v on battery, the effects ease off %v", want, got)
 		}

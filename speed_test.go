@@ -51,6 +51,8 @@ func TestSpeedSettings(t *testing.T) {
 		says string
 	}{{r.X + r.W/2, 1.6, "1.6×, at their own pitch."}, {r.X + r.W - 1, 3, "3×, at their own pitch."}, {r.X + 1, 0.2, "0.2×, at their own pitch."}} {
 		tt.ClickAt(pt(c.x, r.Y+r.H/2))
+		// The slider saves once it rests.
+		tt.Advance(slideSaveAfter)
 		drain(s)
 		tt.Frame()
 		if got := s.svc.Preferences.Get().SongSpeed; got != c.want {

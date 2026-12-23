@@ -44,16 +44,24 @@ type tasteState struct {
 	since time.Time
 	// over is the star the pointer is on, and focus the one the keys went
 	// to, both from 1; group is the constellation a click focused, from 1,
-	// and hover the one whose row the pointer is on, from 1.
-	over, focus, group, hover int
-	// focused is whether the map had the focus in the last frame, and told
-	// asks to read the star out, as the keys went to it.
-	focused, told bool
+	// and hover the one whose row the pointer is on, from 1: signals, made
+	// as the map is first drawn (sigs), which the map repaints for. inFocus
+	// is whether the map has the focus.
+	over, focus, group, hover *ui.Signal[int]
+	inFocus                   *ui.Signal[bool]
 	// names holds which stars show their names, for the size they were
 	// worked out at.
 	names     []int
 	namesFor  ui.Rect
 	namesSize float32
+}
+
+// sigs makes the signals of the state, once.
+func (t *tasteState) sigs() {
+	if t.over == nil {
+		t.over, t.focus, t.group, t.hover = ui.NewSignal(0), ui.NewSignal(0), ui.NewSignal(0), ui.NewSignal(0)
+		t.inFocus = ui.NewSignal(false)
+	}
 }
 
 // tasteOf returns the map of the stats' ranking, nil until it is built:
@@ -76,6 +84,7 @@ func (s *shell) tasteOf(all *library.Ranking) *taste.Map {
 				return
 			}
 			*t = tasteState{of: all, m: &m}
+			s.touch()
 		})
 	}()
 	return nil
@@ -118,19 +127,17 @@ func (s *shell) statsTaste(all *library.Ranking) {
 	t := &s.taste
 	s.sectionTitle(locales.StatsTasteTitle())
 	m := s.tasteOf(all)
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if m == nil {
 		// The map builds beside the window; its room waits.
 		ui.Box().Style(style.Height(120), style.Margin(0, 0, 40))
 		return
 	}
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if len(m.Stars) < 3 {
 		ui.Text(locales.StatsTasteFew()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Margin(0, 0, 40))
 		return
 	}
 	ui.Text(locales.StatsTasteMapNote()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(760), style.Margin(0, 0, 12))
-	t.hover = 0
+	t.sigs()
 	ui.Row().Style(style.Gap(32), style.Wrap(true), style.Align(style.Start), style.Margin(0, 0, 8)).Children(func() {
 		ui.Column().Style(style.Grow(2), style.Basis(420), style.MinWidth(0)).Children(func() { s.tasteMap(m) })
 		ui.Column().Style(style.Grow(1), style.Basis(240), style.MinWidth(0), style.Gap(8)).Children(func() { s.tasteGroups(m) })
@@ -144,6 +151,7 @@ func (s *shell) tasteMap(m *taste.Map) {
 	c := ui.Current()
 	k := &s.lk
 	t := &s.taste
+	over, focus, group, hover, inFocus := t.over, t.focus, t.group, t.hover, t.inFocus
 	n := len(m.Stars)
 	keys := ""
 	if s.showsKeys() {
@@ -153,123 +161,152 @@ func (s *shell) tasteMap(m *taste.Map) {
 	// The map reads left to right in every language, as it draws.
 	plot := ui.Box().Key("stats-taste").Direction(ui.LeftToRight).Style(style.Width(style.Fill), style.AspectRatio(float32(taste.FieldW)/taste.FieldH), style.MaxWidth(900), style.Radius(k.radiusSm), style.Background(k.surface)).
 		Label(locales.StatsTasteLabel(n)).Description(keys).Focusable()
-	// The covers of the first stars, as far as the window shows them.
-	covers := make([]*ui.Bitmap, min(n, taste.CoverStars))
-	if s.inView(plot) {
-		for i := range covers {
-			if st := m.Stars[i]; len(st.Cover) > 0 {
-				size := 2 * st.Radius()
-				covers[i] = s.art.get(s.artAt(st.Cover, size), s.artPixels(size))
+	// The covers of the first stars, as far as the window shows them: they
+	// follow the images as they load.
+	var covers []*ui.Bitmap
+	shows := plot.InView(ui.InViewOptions{})
+	ui.Effect(func() {
+		var cs []*ui.Bitmap
+		if shows.Get() {
+			cs = make([]*ui.Bitmap, min(n, taste.CoverStars))
+			for i := range cs {
+				if st := m.Stars[i]; len(st.Cover) > 0 {
+					size := 2 * st.Radius()
+					cs[i] = s.art.get(s.artAt(st.Cover, size), s.artPixels(size))
+				}
 			}
 		}
-	}
+		covers = cs
+		plot.Repaint()
+	})
 	lit := func() int {
-		if t.group > 0 {
-			return t.group - 1
+		if g := group.Peek(); g > 0 {
+			return g - 1
 		}
-		return t.hover - 1
+		return hover.Peek() - 1
 	}
-	plot.Draw(func(p *ui.Painter, r ui.Rect) { s.paintTaste(p, r, m, covers, still, lit()) })
+	plot.Draw(func(p *ui.Painter, r ui.Rect) {
+		keyed := 0
+		if inFocus.Peek() {
+			keyed = focus.Peek()
+		}
+		s.paintTaste(p, r, m, covers, still, lit(), over.Peek(), keyed)
+	})
+	ui.Effect(func() {
+		over.Get()
+		focus.Get()
+		group.Get()
+		hover.Get()
+		inFocus.Get()
+		plot.Repaint()
+	})
+	// told reads the star the keys went to out.
+	told := func(i int) {
+		line, linked := tasteTip(m, i)
+		if linked != "" {
+			line += ". " + linked
+		}
+		c.Announce(line)
+	}
 
 	// The map's own keys, which go before the window's arrows.
 	for _, nav := range []struct {
 		key    ui.Key
 		dx, dy float32
 	}{{ui.KeyLeft, -1, 0}, {ui.KeyRight, 1, 0}, {ui.KeyUp, 0, -1}, {ui.KeyDown, 0, 1}} {
-		// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
-		if plot.Shortcut(0, nav.key) {
-			from := t.focus - 1
+		plot.OnShortcut(0, nav.key, func() {
+			from := focus.Peek() - 1
 			if from < 0 {
 				from = 0
 			} else if to := m.Near(from, nav.dx, nav.dy); to >= 0 {
 				from = to
 			}
-			t.focus, t.told = from+1, true
+			focus.Set(from + 1)
+			told(from)
+		})
+	}
+	plot.OnShortcut(0, ui.KeyEscape, func() {
+		focus.Set(0)
+		group.Set(0)
+	})
+	plot.OnShortcut(0, ui.KeyEnter, func() {
+		if f := focus.Peek(); f > 0 {
+			s.openTasteStar(m, f-1)
 		}
-	}
-	if plot.Shortcut(0, ui.KeyEscape) {
-		t.focus, t.group = 0, 0
-	}
-	if t.focus > 0 && plot.Shortcut(0, ui.KeyEnter) {
-		s.openTasteStar(m, t.focus-1)
-	}
+	})
+	plot.OnClick(func() {
+		if over.Peek() == 0 {
+			group.Set(0)
+		}
+	})
+	plot.OnFocus(func(on bool) {
+		was := inFocus.Peek()
+		inFocus.Set(on)
+		switch {
+		case on && !was && focus.Peek() == 0:
+			focus.Set(1)
+			told(0)
+		case !on && was && over.Peek() == 0:
+			focus.Set(0)
+		}
+	})
 	// A hit box for each star, which the pointer comes on and a click
 	// opens, and the tip goes by.
 	hits := make([]ui.Element, n)
-	over, clicked := 0, 0
 	plot.Children(func() {
-		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i, st := range m.Stars {
 			side := max(2*st.Radius(), 24)
-			// TODO(mygo 1.0): .LeftPercent(100 * st.X / taste.FieldW) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TopPercent(100 * st.Y / taste.FieldH) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Size(side) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 			hit := ui.Box().Key("stats-taste-star-"+strconv.Itoa(i)).Style(style.Position(style.Absolute), style.Left(style.Percent(
 				100*st.X/taste.FieldW)), style.Top(style.Percent(
-				100*st.Y/taste.FieldH)), style.Width(side), style.Height(side)).Translate(-side/2, -side/2)
+				100*st.Y/taste.FieldH)), style.Width(side), style.Height(side), style.Translate(-side/2, -side/2))
 			if st.Artist.ID != "" {
-				// TODO(mygo 1.0): .Cursor is an attribute now: put s.Cursor(…) in the element's Style, given a signal or a function of the state
-				hit.Cursor(style.CursorPointer)
+				hit.Style(style.Cursor(style.CursorPointer))
 			}
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			if hit.Hovered() {
-				over = i + 1
-			}
-			// TODO(mygo 1.0): this handler changes clicked, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			hit.OnHover(func(in bool) {
+				switch {
+				case in:
+					over.Set(i + 1)
+				case over.Peek() == i+1:
+					over.Set(0)
+				}
+			})
 			hit.OnClick(func() {
-				clicked = i + 1
+				focus.Set(i + 1)
+				s.openTasteStar(m, i)
 			})
 			hits[i] = hit
 		}
 	})
-	t.over = over
-	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-	switch {
-	case clicked > 0:
-		t.focus = clicked
-		s.openTasteStar(m, clicked-1)
-	case plot.Clicked() && over == 0:
-		t.group = 0
-	}
-	switch focused := plot.Focused(); {
-	case focused && !t.focused && t.focus == 0:
-		t.focus, t.told = 1, true
-	case !focused && t.focused && over == 0:
-		t.focus = 0
-	}
-	t.focused = plot.Focused()
-	shown := over
-	if shown == 0 && t.focused {
-		shown = t.focus
-	}
-	if shown == 0 {
-		return
-	}
-	line, linked := tasteTip(m, shown-1)
-	if t.told && t.focused {
-		told := line
-		if linked != "" {
-			told += ". " + linked
+	// The star whose tip shows: the one the pointer is on, or the one the
+	// keys went to while the map has the focus.
+	shown := ui.NewMemo(func() int {
+		if o := over.Get(); o > 0 {
+			return o
 		}
-		c.Announce(told)
-	}
-	t.told = false
-	at, self := style.AnchorTop, style.AnchorBottom
-	switch f := m.Stars[shown-1].X / taste.FieldW; {
-	case f < 0.15:
-		at, self = style.AnchorTopLeft, style.AnchorBottomLeft
-	case f > 0.85:
-		at, self = style.AnchorTopRight, style.AnchorBottomRight
-	}
-	ui.Overlay(func() {
-		// TODO(mygo 1.0): .AttachTo is not in 1.0: see docs/ui/migration.md
-		ui.Box().AttachTo(hits[shown-1], at, self).Style(style.Margin(6, 0, 6, 0), style.Padding(6, 10), style.Radius(k.radiusSm), style.Background(k.text), style.TextColor(k.bg), style.Direction(style.Vertical), style.Gap(2)).PassThrough(true).Children(func() {
-			ui.Text(line).Style(style.FontSize(k.smallSize()), style.FontFeatures("tnum"), style.NoWrap(true))
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			if linked != "" {
-				ui.Text(linked).Style(style.FontSize(k.captionSize()), style.NoWrap(true))
-			}
+		if inFocus.Get() {
+			return focus.Get()
+		}
+		return 0
+	})
+	ui.DynamicOn(shown.Get, func(at int) {
+		if at == 0 {
+			return
+		}
+		line, linked := tasteTip(m, at-1)
+		place := ui.Placement{Side: ui.SideTop, Align: style.Center, Offset: 6}
+		switch f := m.Stars[at-1].X / taste.FieldW; {
+		case f < 0.15:
+			place.Align = style.Start
+		case f > 0.85:
+			place.Align = style.End
+		}
+		ui.AttachTo(hits[at-1], place, func(panel ui.Element) {
+			panel.Style(style.Padding(6, 10), style.Radius(k.radiusSm), style.Background(k.text), style.TextColor(k.bg), style.Direction(style.Vertical), style.Gap(2)).PassThrough(true).Children(func() {
+				ui.Text(line).Style(style.FontSize(k.smallSize()), style.FontFeatures("tnum"), style.NoWrap(true))
+				if linked != "" {
+					ui.Text(linked).Style(style.FontSize(k.captionSize()), style.NoWrap(true))
+				}
+			})
 		})
 	})
 }
@@ -308,7 +345,7 @@ var tasteGlow = [...]float32{0.10, 0.18}
 // show for the most played that fit. A constellation lit, by a click or
 // the pointer on its row, keeps its stars and links bright and dims the
 // rest.
-func (s *shell) paintTaste(p *ui.Painter, r ui.Rect, m *taste.Map, covers []*ui.Bitmap, still bool, lit int) {
+func (s *shell) paintTaste(p *ui.Painter, r ui.Rect, m *taste.Map, covers []*ui.Bitmap, still bool, lit, over, keyed int) {
 	k := &s.lk
 	t := &s.taste
 	u := r.W / taste.FieldW
@@ -354,7 +391,7 @@ func (s *shell) paintTaste(p *ui.Painter, r ui.Rect, m *taste.Map, covers []*ui.
 			rad := radius(i) * grow
 			ink := k.constellation(st.Group)
 			fade := dim(st.Group)
-			if t.over == i+1 || t.focused && t.focus == i+1 {
+			if over == i+1 || keyed == i+1 {
 				ink = ink.Mix(k.text, 0.3)
 			}
 			if i < len(covers) && len(st.Cover) > 0 {
@@ -382,9 +419,7 @@ func (s *shell) paintTaste(p *ui.Painter, r ui.Rect, m *taste.Map, covers []*ui.
 		key := ui.Rect{W: r.W, H: r.H}
 		if t.names == nil || t.namesFor != key || t.namesSize != size {
 			width := func(name string) float32 {
-				// TODO(mygo 1.0): MeasureText is gone: lay the text out with ui.ShapeText (p.ShapeText in a Draw), or its spans with ui.ShapeRichText, and read its Width and Height
-				w, _ := p.MeasureText(0, ui.Span{Text: name, Style: style.Of(style.FontSize(size), style.FontWeight(400))})
-				return w
+				return p.ShapeText(name, style.Of(style.FontSize(size), style.FontWeight(400)), 0).Width
 			}
 			t.names, t.namesFor, t.namesSize = m.Labelled(tasteLabels, u, u, width, size*1.3), key, size
 			if t.names == nil {
@@ -397,7 +432,7 @@ func (s *shell) paintTaste(p *ui.Painter, r ui.Rect, m *taste.Map, covers []*ui.
 				continue
 			}
 			x, y := at(i)
-			p.Text(x+radius(i)+3, y-size*0.65, st.Artist.Name, size, k.text)
+			p.Text(p.ShapeText(st.Artist.Name, style.Of(style.FontSize(size)), 0), x+radius(i)+3, y-size*0.65, k.text)
 		}
 	})
 }
@@ -411,7 +446,6 @@ func (s *shell) tasteGroups(m *taste.Map) {
 	t := &s.taste
 	ui.Text(locales.StatsTasteConstellations()).Style(style.FontSize(k.bodySize()), style.FontWeight(style.Weight(k.leadWeight())))
 	shown := 0
-	// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	for g, grp := range m.Groups {
 		if len(grp.Members) < 2 || shown == tasteListed {
 			continue
@@ -429,26 +463,28 @@ func (s *shell) tasteGroups(m *taste.Map) {
 			}
 			listed += n
 		}
-		on := t.group == g+1
-		// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-		row := s.buttonBase().Style(style.Direction(style.Horizontal), style.Align(style.Start), style.Gap(10), style.Padding(8, 10), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer)).Label(title + ": " + listed + ", " + members)
-		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		if on {
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			row.Background(k.surface3)
-		} else if row.Hovered() {
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			row.Background(k.theme.SurfaceHover)
-		}
-		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		if row.Hovered() {
-			t.hover = g + 1
-		}
-		// TODO(mygo 1.0): this handler changes t.group, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		on := func() bool { return t.group.Get() == g+1 }
+		row := s.buttonBase().Key("stats-taste-group-"+strconv.Itoa(g)).Style(style.Direction(style.Horizontal), style.Align(style.Start), style.Gap(10), style.Padding(8, 10), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer),
+			style.Background(func() style.Color {
+				if on() {
+					return k.surface3
+				}
+				return style.Transparent
+			}),
+			style.When(func() bool { return !on() }, s.hover(style.Background(k.theme.SurfaceHover)))).Label(title + ": " + listed + ", " + members)
+		row.OnHover(func(in bool) {
+			switch {
+			case in:
+				t.hover.Set(g + 1)
+			case t.hover.Peek() == g+1:
+				t.hover.Set(0)
+			}
+		})
 		row.OnClick(func() {
-			t.group = 0
-			if !on {
-				t.group = g + 1
+			if t.group.Peek() == g+1 {
+				t.group.Set(0)
+			} else {
+				t.group.Set(g + 1)
 			}
 		})
 		row.Children(func() {
@@ -468,28 +504,16 @@ func (s *shell) tasteListing(m *taste.Map) {
 	k := &s.lk
 	ui.Column().Style(style.NoShrink(true), style.Margin(0, 0, 48)).Children(func() {
 		t := &k.theme
-		// TODO(mygo 1.0): ui.CollapsibleBase takes a signal in 1.0, not a pointer: keep s.tasteList in a *ui.Signal and pass it
-		list := ui.CollapsibleBase(&s.tasteList)
-		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .PaddingStart(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.PaddingStart(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .PaddingEnd(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.PaddingEnd(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Radius(t.Radius) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		trigger := s.pointerKeys(list.Trigger).Style(style.AlignSelf(style.Start), style.Align(style.Center), style.Gap(t.Space(1)), style.Padding(t.Space(1), 0), style.PaddingStart(t.Space(0.5)), style.PaddingEnd(t.Space(2)), style.Radius(t.Radius))
-		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		if trigger.Hovered() {
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			trigger.Background(t.SurfaceHover)
-		}
+		open := s.tasteListOpen()
+		list := ui.CollapsibleBase(open)
+		trigger := s.pointerKeys(list.Trigger).Style(style.AlignSelf(style.Start), style.Align(style.Center), style.Gap(t.Space(1)), style.Padding(t.Space(1), 0), style.PaddingStart(t.Space(0.5)), style.PaddingEnd(t.Space(2)), style.Radius(t.Radius),
+			s.hover(style.Background(t.SurfaceHover)))
 		trigger.Children(func() {
-			// TODO(mygo 1.0): .Progress is not in 1.0: see docs/ui/migration.md
-			disclosure(90*list.Progress(), t.TextMuted)
+			disclosure(open.Get, t.TextMuted)
 			ui.Text(k.words(locales.StatsTasteShowList())).Style(style.SingleLine(true))
 		})
-		// TODO(mygo 1.0): .Gap is an attribute now: put s.Gap(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .PaddingStart is an attribute now: put s.PaddingStart(…) in the element's Style, given a signal or a function of the state
-		list.Panel(func() {
-			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		list.Panel(func(panel ui.Element) {
+			panel.Style(style.Padding(t.Space(1), 0), style.PaddingStart(t.Space(5.5)), style.Gap(t.Space(2)))
 			for g, grp := range m.Groups {
 				ui.Column().Key("stats-taste-list-"+strconv.Itoa(g)).Style(style.Gap(2), style.Margin(0, 0, 12)).Children(func() {
 					ui.Text(tasteGroupName(m, g)+" ("+locales.StatsTasteMembers(len(grp.Members))+")").
@@ -500,6 +524,6 @@ func (s *shell) tasteListing(m *taste.Map) {
 					}
 				})
 			}
-		}).Style(style.Padding(t.Space(1), 0)).PaddingStart(t.Space(5.5)).Gap(t.Space(2))
+		})
 	})
 }

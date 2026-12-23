@@ -11,10 +11,12 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/downloads"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -25,14 +27,11 @@ func init() { addSettings(downloadRows, 40, (*shell).deletePlayedRow) }
 // already.
 func (s *shell) deletePlayedRow() {
 	s.row(locales.DownloadDeletePlayedTitle(), deviceWords(locales.DownloadDeletePlayedDesc, locales.DownloadDeletePlayedDescDevice), func() {
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.switchOf(&s.set.DeletePlayedEpisodes).Label(locales.DownloadDeletePlayedTitle()).Changed() {
-			s.save()
+		s.toggle(func(st *settings.Settings) *bool { return &st.DeletePlayedEpisodes }, locales.DownloadDeletePlayedTitle(), func() {
 			if s.set.DeletePlayedEpisodes {
 				s.svc.Downloads.RemovePlayed()
 			}
-		}
+		}).Key("download-delete-played")
 	}, "podcast episode played remove")
 }
 
@@ -66,8 +65,7 @@ func (s *shell) downloadedEpisodesSection() {
 	}
 	s.sectionTitle(locales.DownloadsPodcastsTitle())
 	view := s.trackToolsWith("downloaded-episodes", "list", episodes, trackToolsOptions{episodes: true, reverse: true})
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Column().Margin(0, 0, 48).Children(func() {
+	ui.Column().Style(style.Margin(0, 0, 48)).Children(func() {
 		s.episodeList("downloaded-episodes-list", view.tracks, episodeListOptions{show: true, empty: locales.DownloadsNoMatch(s.searching("downloaded-episodes"))})
 	})
 }

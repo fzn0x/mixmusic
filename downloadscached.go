@@ -44,6 +44,7 @@ func (s *shell) cachedTracks() []media.Track {
 			tracks := s.svc.Downloads.Cached()
 			s.update(func() {
 				l.tracks, l.at, l.version, l.reading = tracks, time.Now(), v, false
+				s.touch()
 			})
 		}()
 	}
@@ -66,19 +67,15 @@ func (s *shell) cachedSection() {
 	if len(tracks) == 0 {
 		return
 	}
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	section := ui.Column().Key("downloads-cached").Margin(32, 0, 0)
+	section := ui.Column().Key("downloads-cached").Style(style.Margin(32, 0, 0))
 	if s.cached.reveal {
 		s.cached.reveal = false
-		// TODO(mygo 1.0): .ScrollIntoView takes ui.ScrollIntoViewOptions{Align: …} in 1.0 (zero: as little as shows it) and returns nothing
-		section.ScrollIntoView()
+		section.ScrollIntoView(ui.ScrollIntoViewOptions{})
 	}
 	section.Children(func() {
 		s.sectionHead(locales.DownloadsCachedTitle(), nil)
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		ui.Text(locales.DownloadsCachedLine()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640)).Margin(0, 0, 16)
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		ui.Row().Style(style.Gap(8)).Margin(0, 0, 16).Children(func() {
+		ui.Text(locales.DownloadsCachedLine()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640), style.Margin(0, 0, 16))
+		ui.Row().Style(style.Gap(8), style.Margin(0, 0, 16)).Children(func() {
 			s.button("cached-play", locales.LibraryPlay(), true).OnClick(func() {
 				s.p.PlayAll(tracks, false)
 			})

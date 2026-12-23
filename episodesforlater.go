@@ -10,6 +10,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -23,11 +24,10 @@ const laterKey = "youtube:later"
 // youtubeNewEpisodesCard is the card of YouTube Music's own New episodes,
 // signed in there, which opens its list.
 func (s *shell) youtubeNewEpisodesCard() {
-	open, _ := s.artTile("youtube-new-episodes", nil, locales.PodcastsNewEpisodes(), sourceName(media.SourceYouTube),
-		media.SourceYouTube, false, false, false, nil)
-	if open {
-		s.navigate(playlistPath(media.ID(media.SourceYouTube, app.YouTubeNewEpisodesID)))
-	}
+	s.artTile("youtube-new-episodes", nil, locales.PodcastsNewEpisodes(), sourceName(media.SourceYouTube),
+		media.SourceYouTube, false, false, false, nil, func() {
+			s.navigate(playlistPath(media.ID(media.SourceYouTube, app.YouTubeNewEpisodesID)))
+		}, nil)
 }
 
 // laterEpisodes returns the episodes saved for later on YouTube Music,
@@ -45,8 +45,7 @@ func (s *shell) episodesForLater() {
 		return
 	}
 	s.sectionTitle(locales.PodcastsEpisodesForLater())
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Column().Margin(0, 0, 48).Children(func() {
+	ui.Column().Style(style.Margin(0, 0, 48)).Children(func() {
 		s.episodeList("episodes-for-later", list, episodeListOptions{show: true})
 	})
 }

@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/localfiles"
@@ -40,7 +41,7 @@ func folderWhere(f localfiles.TrackFolder) string {
 // and how many tracks it plays. Its circle plays them.
 func (s *shell) folderTile(key string, f localfiles.TrackFolder) {
 	caption := strings.Join([]string{folderWhere(f), locales.TilesTracks(f.Tracks)}, " · ")
-	open, play := s.artTileOf(key, f.Artwork, f.Name, caption, media.SourceFile, false, false, true,
+	s.artTileOf(key, f.Artwork, f.Name, caption, media.SourceFile, false, false, true,
 		"play", locales.TilesPlay(f.Name), func(m *ui.Menu) {
 			m.Item(locales.TilesOpen()).OnClick(func() {
 				s.navigate(folderPath(f.ID))
@@ -52,13 +53,11 @@ func (s *shell) folderTile(key string, f localfiles.TrackFolder) {
 				s.playTrackFolder(f.ID, true)
 			})
 			s.folderFileItems(m, f)
-		}, tileExtras{})
-	switch {
-	case play:
-		s.playTrackFolder(f.ID, false)
-	case open:
-		s.navigate(folderPath(f.ID))
-	}
+		}, tileExtras{}, func() {
+			s.navigate(folderPath(f.ID))
+		}, func() {
+			s.playTrackFolder(f.ID, false)
+		})
 }
 
 // playTrackFolder plays the tracks of the folder of id, with those of the

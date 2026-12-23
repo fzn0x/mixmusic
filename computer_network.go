@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
@@ -23,13 +24,13 @@ func (s *shell) networkRescanRow() {
 	}
 	s.row(locales.ComputerNetworkRescan(), locales.ComputerNetworkRescanAbout(), func() {
 		chosen := labels[max(slices.Index(choices, s.set.NetworkRescan), 0)]
-		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.selectOf(&chosen, labels).Style(style.Width(160)).Label(locales.ComputerNetworkRescan()).Changed() {
-			if i := slices.Index(labels, chosen); i >= 0 {
+		pick := ui.NewSignal(chosen)
+		s.selectOf(pick, labels).Key("computer-network-rescan").Style(style.Width(160)).Label(locales.ComputerNetworkRescan()).OnChange(func() {
+			if i := slices.Index(labels, pick.Peek()); i >= 0 {
 				s.set.NetworkRescan = choices[i]
 				s.save()
+				s.touch()
 			}
-		}
+		})
 	}, "network", "nas", "smb", "nfs", "share", "timer", "rescan")
 }

@@ -62,7 +62,6 @@ func (s *shell) leaveOutIn(folder string) {
 // last scan counted them, and a way to take it back in.
 func (s *shell) leftOutRows(st localfiles.Status, folder string) {
 	f := folderStatus(st, folder)
-	// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	for j, p := range s.set.LeftOutFolders {
 		if !settings.Inside(p, folder) {
 			continue
@@ -116,14 +115,14 @@ func (s *shell) skipShorterRow() {
 	}
 	s.row(locales.ComputerSkipShorter(), about, func() {
 		chosen := labels[max(slices.Index(choices, s.set.SkipShorter), 0)]
-		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.selectOf(&chosen, labels).Style(style.Width(120)).Label(locales.ComputerSkipShorter()).Changed() {
-			if i := slices.Index(labels, chosen); i >= 0 {
+		pick := ui.NewSignal(chosen)
+		s.selectOf(pick, labels).Key("computer-skip-shorter").Style(style.Width(120)).Label(locales.ComputerSkipShorter()).OnChange(func() {
+			if i := slices.Index(labels, pick.Peek()); i >= 0 {
 				s.set.SkipShorter = choices[i]
 				s.save()
+				s.touch()
 			}
-		}
+		})
 	}, "short", "clips", "memos", "length")
 }
 
@@ -134,7 +133,6 @@ func (s *shell) hiddenRows() {
 		return
 	}
 	s.row(locales.ComputerHiddenTitle(), locales.ComputerHiddenAbout(), func() {}, "hidden", "hide")
-	// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	for j, p := range s.set.HiddenFiles {
 		name := filepath.Base(p)
 		// The search of the settings finds them as hidden too.

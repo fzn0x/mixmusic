@@ -26,8 +26,12 @@ const (
 	ReasonNoFormat = "noFormat"
 	// ReasonGone: the track is no longer on YouTube Music.
 	ReasonGone = "gone"
-	// ReasonRefused: YouTube refused to send its audio.
+	// ReasonRefused: YouTube refused to send its audio, for a while.
 	ReasonRefused = "refused"
+	// ReasonRefusedOld: YouTube refused to send its audio, while the
+	// yt-dlp MixMusic runs is older than the latest: a newer one may help
+	// (#1520).
+	ReasonRefusedOld = "refusedOld"
 	// ReasonStalled: YouTube stopped sending the audio.
 	ReasonStalled = "stalled"
 )
@@ -61,6 +65,10 @@ func Reason(err error) string {
 	case errors.As(err, &f):
 		return plainReasons[f.msg]
 	case errors.Is(err, errExpired):
+		var old oldYTDLP
+		if errors.As(err, &old) {
+			return ReasonRefusedOld
+		}
 		return ReasonRefused
 	case errors.Is(err, errStalled):
 		return ReasonStalled

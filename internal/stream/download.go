@@ -137,6 +137,14 @@ func (p *Proxy) resolveStereo(ctx context.Context, videoID string) (Stream, erro
 // address. A writer that fails ends it with the writer's error, as of a
 // full disk.
 func (p *Proxy) Download(ctx context.Context, videoID string, resume func(s Stream) (int64, error), w io.Writer, progress func(done, size int64)) (Stream, error) {
+	s, err := p.download(ctx, videoID, resume, w, progress)
+	// A refusal tells whether updating yt-dlp may help (#1520).
+	return s, p.asOld(err)
+}
+
+// download is Download, but that its refusals don't tell whether a newer
+// yt-dlp may help.
+func (p *Proxy) download(ctx context.Context, videoID string, resume func(s Stream) (int64, error), w io.Writer, progress func(done, size int64)) (Stream, error) {
 	s, err := p.resolveStereo(ctx, videoID)
 	if err != nil {
 		return s, err
@@ -198,8 +206,10 @@ func (p *Proxy) Download(ctx context.Context, videoID string, resume func(s Stre
 			return s, ctx.Err()
 		case errors.Is(err, errExpired) && !again:
 			// YouTube refuses the URL: the stream is found again, once for
-			// each chunk, and must be of the same version to go on.
+			// each chunk, past the way that found it (refusedways.go), and
+			// must be of the same version to go on.
 			again = true
+			p.refused(videoID, s, err)
 			p.Resolver.Forget(videoID)
 			found, err := p.resolveStereo(ctx, videoID)
 			if err != nil {

@@ -293,6 +293,10 @@ type Resolver struct {
 	asAccount        bool
 	refusedAsAccount map[string]time.Time
 	markedSession    string
+	// refusedWays holds, by video, which way found a stream YouTube
+	// refused, and when: the next search of it passes the visionOS ways
+	// a while (refusedways.go).
+	refusedWays map[string]wayRefused
 	// whenAsked is set while the user asks for streams as their account
 	// only once YouTube asks to sign in, and onceAsAccount holds the
 	// videos they asked to play as it once (whenasked.go).
@@ -595,6 +599,23 @@ func (r *Resolver) resolve(ctx context.Context, videoID string, quality Quality)
 // never the stream's URL, which carries the user's IP address.
 func (r *Resolver) signedOutWays(ctx context.Context, videoID string, quality Quality) (Stream, error) {
 	start := time.Now()
+	// YouTube refused a stream the visionOS ways found: the full run looks
+	// first, then they do, when it found none (refusedways.go).
+	var full error
+	if r.passesVisionOS(videoID) {
+		s, err := r.ytdlp(ctx, videoID, quality)
+		took := time.Since(start).Round(10 * time.Millisecond)
+		switch {
+		case err == nil:
+			log.Printf("mixmusic: found the stream of %s with yt-dlp's full run in %s, as YouTube refused streams the visionOS ways found lately", videoID, took)
+			return s, nil
+		case ctx.Err() != nil:
+			return Stream{}, err
+		case !errors.Is(err, tools.ErrNoYTDLP) && !errors.Is(err, tools.ErrPhone):
+			full = err
+			log.Printf("mixmusic: yt-dlp's full run found no stream of %s in %s (%s); the visionOS ways look for it", videoID, took, err)
+		}
+	}
 	var direct error
 	if r.Direct != nil {
 		s, err := r.direct(ctx, videoID, quality)
@@ -611,7 +632,7 @@ func (r *Resolver) signedOutWays(ctx context.Context, videoID string, quality Qu
 		}
 		direct = err
 	}
-	s, run, err := r.findWithYTDLP(ctx, videoID, quality, direct)
+	s, run, err := r.findWithYTDLP(ctx, videoID, quality, direct, full)
 	if err != nil {
 		// Without yt-dlp, why YouTube gave the direct route no stream is
 		// the better answer, when it is a plain one.

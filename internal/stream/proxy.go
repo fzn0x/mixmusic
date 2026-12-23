@@ -203,6 +203,11 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// still be resolved again and a failure reported as an error.
 	first, err := p.fetch(r.Context(), s, start, min(start+chunkSize-1, end))
 	if errors.Is(err, errExpired) {
+		// Found again, past the way that found the stream refused
+		// (refusedways.go): the same way finds one of the same kind.
+		if !surround {
+			p.refused(videoID, s, err)
+		}
 		if signedOut {
 			p.Resolver.ForgetSignedOut(videoID)
 		} else {
@@ -210,6 +215,9 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		if s, err = resolve(); err == nil {
 			first, err = p.fetch(r.Context(), s, start, min(start+chunkSize-1, end))
+			if errors.Is(err, errExpired) && !surround {
+				p.refused(videoID, s, err)
+			}
 		}
 	}
 	if err != nil {
@@ -446,8 +454,31 @@ func (p *Proxy) fail(w http.ResponseWriter, videoID string, err error) {
 	if errors.Is(err, context.Canceled) {
 		return
 	}
+	err = p.asOld(err)
 	log.Printf("mixmusic: the audio of %s: %v", videoID, loggable(err))
 	p.setFailure(videoID, serveError(err))
+}
+
+// oldYTDLP is a refusal of YouTube's audio while the yt-dlp MixMusic runs
+// is older than the latest release, which a newer one may help with, as
+// the windows say (ReasonRefusedOld). A refusal with the newest yt-dlp is
+// YouTube's alone, for a while: updating it can't help (#1520).
+type oldYTDLP struct{ error }
+
+func (e oldYTDLP) Unwrap() error { return e.error }
+
+// asOld is err as an oldYTDLP when it is a refusal of YouTube's audio and
+// the yt-dlp MixMusic runs is known to be outdated, within a few seconds.
+func (p *Proxy) asOld(err error) error {
+	if !errors.Is(err, errExpired) || p.Resolver == nil || p.Resolver.Tools == nil {
+		return err
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	if p.Resolver.Tools.Outdated(ctx) {
+		return oldYTDLP{err}
+	}
+	return err
 }
 
 // loggable returns err without the stream URL a request's error quotes,
@@ -485,7 +516,11 @@ func plainFailure(err error) string {
 	}
 	switch {
 	case errors.Is(err, errExpired):
-		return "YouTube refused to send its audio; updating yt-dlp in Settings › Playback often fixes it"
+		var old oldYTDLP
+		if errors.As(err, &old) {
+			return "YouTube refused to send its audio; updating yt-dlp in Settings › Playback often fixes it"
+		}
+		return "YouTube refused to send its audio; try again in a while"
 	case errors.As(err, &status) && status == http.StatusTooManyRequests:
 		return "YouTube is turning down requests from this network for now; try again in a while"
 	case errors.As(err, &status):
@@ -550,8 +585,17 @@ func serveError(err error) *ServeError {
 }
 
 // errExpired is returned when YouTube refuses a stream URL, which happens
-// once it expired.
+// once it expired, or now and then for a network or a while (urlRefused).
 var errExpired = errors.New("stream: URL refused")
+
+// refused tells the log, and the resolver, that YouTube refused the audio
+// of s, a stream of videoID, with err: by its status and the way that
+// found it, never its URL, which carries the user's IP address. The
+// resolver passes that way as it finds the stream again (refusedways.go).
+func (p *Proxy) refused(videoID string, s Stream, err error) {
+	log.Printf("mixmusic: YouTube refused the audio of %s, found by %s (%s)", videoID, s.Route, strings.TrimPrefix(err.Error(), "stream: "))
+	p.Resolver.Refused(videoID, s.Route)
+}
 
 // statusError is returned when YouTube answers a stream request with an
 // unexpected HTTP status.
@@ -648,7 +692,7 @@ func (p *Proxy) request(ctx context.Context, rawURL string, header http.Header, 
 	case http.StatusForbidden, http.StatusGone:
 		res.Body.Close()
 		cancel(nil)
-		return nil, errExpired
+		return nil, urlRefused(res.StatusCode)
 	}
 	res.Body.Close()
 	cancel(nil)

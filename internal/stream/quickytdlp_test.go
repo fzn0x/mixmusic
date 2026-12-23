@@ -177,7 +177,7 @@ func TestYTDLPQuickRunWithoutYTDLP(t *testing.T) {
 		cancel()
 		return nil, context.Canceled
 	})
-	if _, _, err := r.findWithYTDLP(ctx, testID, QualityBest, nil); err == nil || len(stopped.all()) != 1 {
+	if _, _, err := r.findWithYTDLP(ctx, testID, QualityBest, nil, nil); err == nil || len(stopped.all()) != 1 {
 		t.Errorf("no longer asked for: %v, after %d runs", err, len(stopped.all()))
 	}
 }

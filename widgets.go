@@ -381,7 +381,7 @@ func (s *shell) pageHeaderWith(title string, pivots []string, counts []int, sele
 					b.Children(func() {
 						ui.Text(p).Style(style.FontSize(k.pivotSize()), style.FontWeight(300), style.Font(k.display), style.LetterSpacing(-0.02*k.pivotSize()), style.SingleLine(true))
 						if i < len(counts) && counts[i] >= 0 {
-							ui.Text(count(counts[i])).Style(style.FontSize(k.captionSize()), style.FontFeatures("tnum"), style.AlignSelf(style.Start), style.MarginStart(3), style.Margin(6, 0, 0))
+							ui.Text(count(counts[i])).Style(style.FontSize(k.captionSize()), style.FontFeatures("tnum"), style.AlignSelf(style.Start), style.Margin(6, 0, 0), style.MarginStart(3))
 						}
 					})
 				}

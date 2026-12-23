@@ -118,7 +118,6 @@ func (s *shell) folderPage(id string) {
 			h.menu = func(m *ui.Menu) { s.folderFileItems(m, p.TrackFolder) }
 		}
 		s.collectionHead(h)
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if len(p.Folders) > 0 {
 			ui.Column().Style(style.Margin(0, 0, s.lk.sections())).Children(func() {
 				s.tileWrap(func() {

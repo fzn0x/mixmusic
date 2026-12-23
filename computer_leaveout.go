@@ -81,10 +81,10 @@ func (s *shell) leftOutRows(st localfiles.Status, folder string) {
 				ui.Text(locales.ComputerLeavesOut(0))
 			}
 		}, func() {
-			// TODO(mygo 1.0): this handler changes s.set.LeftOutFolders, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			s.button("computer-left-out-"+count(j), locales.ComputerSettingsRemove(), false).Label(locales.ComputerLeftOutRemoveLabel(p)).OnClick(func() {
 				s.set.LeftOutFolders = slices.DeleteFunc(slices.Clone(s.set.LeftOutFolders), func(q string) bool { return settings.SamePath(p, q) })
 				s.save()
+				s.touch()
 			})
 		}, p)
 	}

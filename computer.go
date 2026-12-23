@@ -33,7 +33,7 @@ func computerViewLabels() []string {
 // the section it shows, and how many tiles of albums and artists; and
 // what the search of q found of it, of the index's version.
 type computerPage struct {
-	view  int
+	view  *ui.Signal[int]
 	tiles int
 
 	searched bool
@@ -58,7 +58,6 @@ func (s *shell) computerLibrary() {
 		s.phoneMusicEmpty(st)
 		return
 	}
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if len(tracks) == 0 {
 		title, text := locales.ComputerEmptyTitle(), locales.ComputerEmptyText()
 		switch {
@@ -81,10 +80,12 @@ func (s *shell) computerLibrary() {
 	}
 	albums, artists, folders := lf.Albums(), lf.Artists(), lf.Folders()
 	page := &s.computer
+	if page.view == nil {
+		page.view = ui.NewSignal(0)
+	}
 	ui.Row().Style(style.Gap(16), style.Wrap(true), style.Align(style.Center), style.Margin(0, 0, 24)).Children(func() {
-		s.chips(computerViewLabels(), []int{len(tracks), len(albums), len(artists), len(folders)}, &page.view)
+		s.chips(computerViewLabels(), []int{len(tracks), len(albums), len(artists), len(folders)}, page.view)
 		ui.RichText(func() {
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if st.Scanning {
 				ui.Text(scanLine(st) + " · ")
 			} else {
@@ -92,15 +93,13 @@ func (s *shell) computerLibrary() {
 			}
 			// Settings opens with the folders' group in view, a long way
 			// down its section (#1240).
-			// TODO(mygo 1.0): this handler changes s.find.reveal, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			s.linkOf(k.sentence(locales.ComputerManage()), "").OnClick(func() {
 				s.find.reveal = computerSettingsGroup()
 				s.navigate("/settings/playback")
 			})
 		}).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 	})
-	// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	switch computerViews[page.view] {
+	switch computerViews[page.view.Get()] {
 	case "songs":
 		ui.Row().Style(style.Gap(8), style.Margin(0, 0, 16)).Children(func() {
 			s.button("computer-play", locales.LibraryPlay(), true).OnClick(func() {
@@ -152,9 +151,9 @@ func (s *shell) moreTiles(n int) {
 		return
 	}
 	ui.Row().Style(style.Margin(24, 0, 0)).Children(func() {
-		// TODO(mygo 1.0): this handler changes page.tiles, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		s.button("computer-more", locales.ComputerShowMore(page.tiles, n), false).OnClick(func() {
 			page.tiles += computerTiles
+			s.touch()
 		})
 	})
 }
@@ -254,10 +253,11 @@ func (s *shell) computerSettings() {
 			})
 			// A folder of a WebDAV server or of Nextcloud (#925).
 			s.addShareButton()
-			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if len(s.set.MusicFolders)+len(s.set.NetworkShares) > 0 && s.button("computer-rescan", locales.ComputerSettingsRescan(), false).Disabled(st.Scanning).
-				Label(locales.ComputerSettingsRescanLabel()).Clicked() {
-				s.svc.LocalFiles.Rescan()
+			if len(s.set.MusicFolders)+len(s.set.NetworkShares) > 0 {
+				s.button("computer-rescan", locales.ComputerSettingsRescan(), false).Disabled(st.Scanning).
+					Label(locales.ComputerSettingsRescanLabel()).OnClick(func() {
+					s.svc.LocalFiles.Rescan()
+				})
 			}
 		}, "local", "files", "library", "music", "mp3", "flac", "webdav", "nextcloud", "nas")
 		for i, folder := range s.set.MusicFolders {
@@ -299,8 +299,7 @@ func (s *shell) folderLine(st localfiles.Status, f localfiles.Folder) {
 		}
 		ui.Text(line)
 		if len(f.Unread) > 0 {
-			// TODO(mygo 1.0): unreadLine reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
-			ui.Text(" · " + unreadLine()).Style(style.TextColor(k.danger))
+			ui.Text(" · " + unreadLine(len(f.Unread))).Style(style.TextColor(k.danger))
 		}
 	}
 }

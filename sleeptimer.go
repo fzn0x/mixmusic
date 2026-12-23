@@ -47,7 +47,6 @@ func (s *shell) setSleep(t player.SleepTimer) {
 func (s *shell) sleepButton(room *outputSlot) {
 	c := ui.Current()
 	k := &s.lk
-	size := c.Size()
 	// The time left, as a binding follows it: again as the time shown
 	// changes, which the button rounds up. The time of a timer that ends with
 	// a track moves with the track.

@@ -11,6 +11,7 @@ import (
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -32,17 +33,12 @@ func (s *shell) assistantSettings() {
 	k := &s.lk
 	s.group(locales.AssistantsTitle(), func() {
 		s.row(locales.AssistantsSwitch(), locales.AssistantsAbout(), func() {
-			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if s.switchOf(&s.set.AssistantControl).Label(locales.AssistantsSwitch()).Changed() {
-				s.save()
-			}
+			s.toggle(func(st *settings.Settings) *bool { return &st.AssistantControl }, locales.AssistantsSwitch()).Key("assistant-control")
 		}, assistantWords)
 		if !s.set.AssistantControl {
 			return
 		}
 		st := s.svc.System.AssistantStatus()
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if st.Problem != "" {
 			s.rowWith(locales.AssistantsProblemTitle(), func() {
 				ui.Text(locales.AssistantsProblem(st.Problem)).Style(style.TextColor(k.danger))
@@ -66,8 +62,7 @@ func (s *shell) assistantSettings() {
 			})
 		}, assistantWords)
 		s.found("", st.Config, func() {
-			// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-			ui.Text(st.Config).Style(style.FontSize(k.captionSize()), style.Font(monospace()), style.TextColor(k.muted)).Padding(0, 0, 12).Selectable()
+			ui.Text(st.Config).Style(style.FontSize(k.captionSize()), style.Font(monospace()), style.TextColor(k.muted), style.Padding(0, 0, 12)).Selectable()
 		})
 		connected := locales.AssistantsNone()
 		if len(st.Connected) > 0 {

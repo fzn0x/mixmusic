@@ -9,6 +9,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/recognize"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -26,49 +27,33 @@ const (
 )
 
 // identifyDraft is the draft of a field of the key, by its key.
-func (s *shell) identifyDraft(key string) *draft {
-	d := s.drafts[key]
-	if d == nil {
-		d = &draft{}
-		s.drafts[key] = d
-	}
-	return d
-}
+func (s *shell) identifyDraft(key string) *draft { return s.textDraft(key) }
 
 // identifySettings are the group Identify a song of Settings › Playback
 // (#637): the key of the service, kept in the credential store, or the
 // form that adds one; Play a song once it's named; Keep a history. A
 // phone has them too, as it hears its microphone (#1305).
 func (s *shell) identifySettings() {
-	id := &s.set.Identify
 	s.group(locales.IdentifyTitle(), func() {
 		key := s.a.IdentifyKeyStatus()
 		if key.Service != "" {
 			name := app.IdentifyServiceName(key.Service)
 			s.row(name, locales.IdentifySettingsKept(key.Hint, name, secretWhere()), func() {
-				// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 				s.button("identify-key-remove", locales.ComputerSettingsRemove(), false).OnClick(func() {
 					if err := s.a.ClearIdentifyKey(); err != nil {
-						s.notes = append(s.notes, noticeOf(err))
+						s.tell(noticeOf(err))
 					}
+					s.touch()
 				})
 			}, "song recognition shazam audd acrcloud key token")
 		} else {
 			s.found(locales.IdentifyTitle(), locales.IdentifySettingsAbout(), func() { s.identifyKeyForm() })
 		}
 		s.row(locales.IdentifySettingsPlay(), locales.IdentifySettingsPlayDesc(), func() {
-			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if s.switchOf(&id.Play).Label(locales.IdentifySettingsPlay()).Changed() {
-				s.save()
-			}
+			s.toggle(func(st *settings.Settings) *bool { return &st.Identify.Play }, locales.IdentifySettingsPlay()).Key("identify-play")
 		}, "song recognition shazam")
 		s.row(locales.IdentifySettingsHistory(), deviceWords(locales.IdentifySettingsHistoryDesc, locales.IdentifySettingsHistoryDescDevice), func() {
-			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if s.switchOf(&id.History).Label(locales.IdentifySettingsHistory()).Changed() {
-				s.save()
-			}
+			s.toggle(func(st *settings.Settings) *bool { return &st.Identify.History }, locales.IdentifySettingsHistory()).Key("identify-history")
 		}, "song recognition shazam identified")
 	})
 }
@@ -81,54 +66,57 @@ func (s *shell) identifyKeyForm() {
 	ui.Text(locales.IdentifySettingsAbout()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(720), style.Padding(8, 0))
 	at := s.identifyDraft(identifyServiceAt)
 	services := app.IdentifyServices
-	i := max(0, slices.Index(services, at.text))
-	s.row(locales.IdentifySettingsService(), "", func() {
-		if s.segmented("identify-service", locales.IdentifySettingsService(), &i, "AudD", "ACRCloud") {
-			at.text = services[i]
+	// The service chosen: the first, until the user chooses.
+	service := func() string {
+		if v := at.text.Get(); slices.Contains(services, v) {
+			return v
 		}
+		return services[0]
+	}
+	i := ui.NewSignal(max(0, slices.Index(services, ui.Untrack(service))))
+	s.row(locales.IdentifySettingsService(), "", func() {
+		s.segmented("identify-service", locales.IdentifySettingsService(), i, func() { at.text.Set(services[i.Peek()]) }, "AudD", "ACRCloud")
 	})
-	service := services[i]
 	token, host := s.identifyDraft(identifyTokenKey), s.identifyDraft(identifyHostKey)
 	access, secret := s.identifyDraft(identifyAccessKey), s.identifyDraft(identifySecretKey)
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if service == app.IdentifyAudD {
-		ui.Text(locales.IdentifySettingsAudDSteps()).Style(style.FontSize(k.smallSize()), style.MaxWidth(720))
-		s.linkOf("dashboard.audd.io", "https://dashboard.audd.io/")
-		s.row(locales.IdentifySettingsToken(), "", func() {
-			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep token.text in a *ui.Signal and pass it
-			keyboard(ui.TextInput(&token.text).Key(identifyTokenKey), fieldCode).Password(true).Style(style.Width(260)).Label(locales.IdentifySettingsToken())
-		})
-	} else {
+	ui.DynamicOn(service, func(service string) {
+		if service == app.IdentifyAudD {
+			ui.Text(locales.IdentifySettingsAudDSteps()).Style(style.FontSize(k.smallSize()), style.MaxWidth(720))
+			s.linkOf("dashboard.audd.io", "https://dashboard.audd.io/")
+			s.row(locales.IdentifySettingsToken(), "", func() {
+				keyboard(ui.TextInput(token.text), fieldCode).Password(true).Key(identifyTokenKey).Style(style.Width(260)).Label(locales.IdentifySettingsToken())
+			})
+			return
+		}
 		ui.Text(locales.IdentifySettingsACRSteps()).Style(style.FontSize(k.smallSize()), style.MaxWidth(720))
 		s.linkOf("console.acrcloud.com", "https://console.acrcloud.com/")
 		s.row(locales.IdentifySettingsHost(), "", func() {
-			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep host.text in a *ui.Signal and pass it
-			keyboard(ui.TextInput(&host.text).Key(identifyHostKey), fieldURL).Placeholder("identify-eu-west-1.acrcloud.com").
-				Style(style.Width(260)).Label(locales.IdentifySettingsHost())
+			keyboard(ui.TextInput(host.text), fieldURL).Placeholder("identify-eu-west-1.acrcloud.com").
+				Key(identifyHostKey).Style(style.Width(260)).Label(locales.IdentifySettingsHost())
 		})
 		s.row(locales.IdentifySettingsAccessKey(), "", func() {
-			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep access.text in a *ui.Signal and pass it
-			keyboard(ui.TextInput(&access.text).Key(identifyAccessKey), fieldCode).Style(style.Width(260)).Label(locales.IdentifySettingsAccessKey())
+			keyboard(ui.TextInput(access.text), fieldCode).Key(identifyAccessKey).Style(style.Width(260)).Label(locales.IdentifySettingsAccessKey())
 		})
 		s.row(locales.IdentifySettingsAccessSecret(), "", func() {
-			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep secret.text in a *ui.Signal and pass it
-			keyboard(ui.TextInput(&secret.text).Key(identifySecretKey), fieldCode).Password(true).Style(style.Width(260)).Label(locales.IdentifySettingsAccessSecret())
+			keyboard(ui.TextInput(secret.text), fieldCode).Password(true).Key(identifySecretKey).Style(style.Width(260)).Label(locales.IdentifySettingsAccessSecret())
 		})
-	}
+	})
 	ui.Row().Style(style.Padding(12, 0)).Children(func() {
-		// TODO(mygo 1.0): this handler changes s.notes, token.text, secret.text, access.text, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		s.button("identify-key-save", locales.IdentifySettingsSave(), true).OnClick(func() {
-			key := app.IdentifyKey{Service: service, Token: token.text, Host: host.text, AccessKey: access.text, AccessSecret: secret.text}
+			key := app.IdentifyKey{Service: ui.Untrack(service), Token: token.text.Peek(), Host: host.text.Peek(), AccessKey: access.text.Peek(), AccessSecret: secret.text.Peek()}
 			switch err := s.a.SetIdentifyKey(key); {
 			case errors.Is(err, recognize.ErrHost):
-				s.notes = append(s.notes, noticeOf(errors.New(locales.IdentifySettingsBadHost())))
+				s.tell(noticeOf(errors.New(locales.IdentifySettingsBadHost())))
 			case errors.Is(err, app.ErrNoIdentifyKey):
-				s.notes = append(s.notes, noticeOf(errors.New(locales.IdentifySettingsMissing())))
+				s.tell(noticeOf(errors.New(locales.IdentifySettingsMissing())))
 			case err != nil:
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			default:
 				// The secrets stay no longer than this.
-				token.text, secret.text, access.text = "", "", ""
+				token.text.Set("")
+				secret.text.Set("")
+				access.text.Set("")
+				s.touch()
 			}
 		})
 	})

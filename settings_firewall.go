@@ -17,7 +17,7 @@ import (
 func init() { addSettings("desktop", 17, (*shell).firewallSettings) }
 
 // firewallStale is how long what the firewall does is kept before it's
-// read again, at the next frame: the user may answer Windows' question, or
+// read again, the next time the page is made: the user may answer Windows' question, or
 // join another network, meanwhile.
 const firewallStale = 5 * time.Second
 
@@ -25,8 +25,8 @@ const firewallStale = 5 * time.Second
 // private.
 const networkSettings = "ms-settings:network-status"
 
-// firewallView is what the settings know of the firewall, from frame to
-// frame.
+// firewallView is what the settings know of the firewall, as the page is made,
+// again and again.
 type firewallView struct {
 	state firewall.State
 	err   error
@@ -43,7 +43,7 @@ type firewallView struct {
 // known reports whether the firewall was read, without an error.
 func (v *firewallView) known() bool { return !v.read.IsZero() && v.err == nil }
 
-// reread has the firewall read again at the next frame, as something may
+// reread has the firewall read again, as the page is made next, as something may
 // have changed it.
 func (v *firewallView) reread() { v.asked++ }
 
@@ -66,6 +66,7 @@ func (s *shell) readFirewall(fw *app.Firewall) {
 		st, err := fw.Check()
 		s.update(func() {
 			v.state, v.err, v.read, v.reading, v.answered = st, err, time.Now(), false, asked
+			s.touch()
 		})
 	}()
 }
@@ -90,10 +91,11 @@ func (s *shell) firewallSettings() {
 					label = locales.FirewallAllowing()
 				}
 				b := s.button("firewall-allow", label, true).Label(locales.FirewallAllowLabel())
-				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !v.allowing {
-					s.allowFirewall(fw)
-				}
+				b.OnClick(func() {
+					if !v.allowing {
+						s.allowFirewall(fw)
+					}
+				})
 			case st.Public && !st.LetsIn() && !st.Managed && !st.Shielded:
 				s.linkOf(locales.FirewallNetworkSettings(), networkSettings)
 			}
@@ -139,18 +141,20 @@ func (s *shell) firewallKeepsOut() bool {
 func (s *shell) allowFirewall(fw *app.Firewall) {
 	v := &s.firewall
 	v.allowing = true
+	s.touch()
 	go func() {
 		err := fw.Allow()
 		s.update(func() {
 			v.allowing = false
 			v.reread()
+			s.touch()
 			switch {
 			case err == nil:
-				s.notes = append(s.notes, notice(locales.FirewallAllowed()))
+				s.tell(notice(locales.FirewallAllowed()))
 			case errors.Is(err, firewall.ErrDeclined):
-				s.notes = append(s.notes, notice(locales.FirewallNotChanged(errorText(firewall.ErrDeclined))))
+				s.tell(notice(locales.FirewallNotChanged(errorText(firewall.ErrDeclined))))
 			default:
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			}
 		})
 	}()

@@ -7,6 +7,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -21,11 +22,7 @@ const controlWords = "control api remote stream deck script curl powershell toke
 func (s *shell) controlRows() {
 	k := &s.lk
 	s.row(locales.ControlTitle(), locales.ControlAbout(), func() {
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.switchOf(&s.set.Overlay.ControlServer).Label(locales.ControlLabel()).Changed() {
-			s.save()
-		}
+		s.toggle(func(st *settings.Settings) *bool { return &st.Overlay.ControlServer }, locales.ControlLabel()).Key("control-server")
 	}, controlWords)
 	if !s.set.Overlay.ControlServer {
 		return
@@ -33,11 +30,10 @@ func (s *shell) controlRows() {
 	s.rowWith(locales.ControlTokenTitle(), func() {
 		ui.Text(locales.ControlTokenDescription())
 	}, func() {
-		// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		s.button("control-token-new", locales.ControlTokenNew(), false).OnClick(func() {
 			if err := s.svc.System.NewControlToken(); err != nil {
 				log.Printf("mixmusic: control: a new token: %v", err)
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			}
 		})
 	}, controlWords)
@@ -55,16 +51,14 @@ func (s *shell) controlRows() {
 			if kind == "powershell" {
 				a.key, a.label = "control-powershell", locales.ControlCopyPowerShell()
 			}
-			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if !s.button(a.key, a.label, false).Clicked() {
-				continue
-			}
-			ex, err := s.svc.System.ControlExample(a.kind)
-			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
-				continue
-			}
-			copyText(ex)
+			s.button(a.key, a.label, false).OnClick(func() {
+				ex, err := s.svc.System.ControlExample(a.kind)
+				if err != nil {
+					s.tell(noticeOf(err))
+					return
+				}
+				copyText(ex)
+			})
 		}
 	}, controlWords)
 }

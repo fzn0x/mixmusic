@@ -47,8 +47,7 @@ func (s *shell) mixmusicSettings() {
 			ui.Column().Style(style.Gap(4), style.Padding(14, 0)).Children(func() {
 				ui.Text("MixMusic").Style(style.FontSize(k.bodySize()))
 				ui.Text(about).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
-				// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-				ui.Row().Style(style.Gap(8), style.Wrap(true)).Margin(12, 0, 0).Children(func() {
+				ui.Row().Style(style.Gap(8), style.Wrap(true), style.Margin(12, 0, 0)).Children(func() {
 					const repo = "https://github.com/fzn0x/mixmusic"
 					s.button("source", locales.AboutSourceCode(), false).OnClick(func() {
 						s.openExternal(repo)
@@ -59,17 +58,19 @@ func (s *shell) mixmusicSettings() {
 					s.button("report", locales.AboutReport(), false).OnClick(func() {
 						go func() { s.opened(s.svc.System.OpenExternal(s.svc.System.ReportURL(context.Background()))) }()
 					})
-					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if opensFolders() && s.button("logs", locales.AboutOpenLogs(), false).Clicked() {
-						if err := s.svc.System.OpenLogsFolder(); err != nil {
-							s.notes = append(s.notes, noticeOf(err))
-						}
+					if opensFolders() {
+						s.button("logs", locales.AboutOpenLogs(), false).OnClick(func() {
+							if err := s.svc.System.OpenLogsFolder(); err != nil {
+								s.tell(noticeOf(err))
+							}
+						})
 					}
 					// A phone's logs folder can't be opened: the log goes to
 					// the system's save picker, to attach to a report (#1418).
-					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if !opensFolders() && s.button("save-log", locales.AboutSaveLog(), false).Clicked() {
-						s.saveLogCopy(app.LogName)
+					if !opensFolders() {
+						s.button("save-log", locales.AboutSaveLog(), false).OnClick(func() {
+							s.saveLogCopy(app.LogName)
+						})
 					}
 				})
 			})
@@ -93,7 +94,6 @@ func init() { addSettings("about", 30, (*shell).licenseSettings) }
 func (s *shell) licenseSettings() {
 	k := &s.lk
 	s.group(locales.AboutLicenses(), func() {
-		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i, n := range append(s.svc.System.Notices(), fontNotices()...) {
 			open := s.licenseOpen == i
 			// A license's text shows with its row.
@@ -103,13 +103,13 @@ func (s *shell) licenseSettings() {
 					if open {
 						label = locales.AboutHide()
 					}
-					// TODO(mygo 1.0): this handler changes s.licenseOpen, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 					s.button("license-"+count(i), label, false).OnClick(func() {
 						if open {
 							s.licenseOpen = -1
 						} else {
 							s.licenseOpen = i
 						}
+						s.touch()
 					})
 				})
 				if n.Name == app.ASIONotice {

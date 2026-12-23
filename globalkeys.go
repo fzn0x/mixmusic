@@ -99,9 +99,8 @@ func (s *shell) globalShortcutSettings() {
 // they didn't register, with try again.
 func (s *shell) globalShortcutRow(gc app.GlobalCommand) {
 	keys := s.set.GlobalShortcuts[gc.ID]
-	recording := s.recording.Get() == globalRecording+gc.ID
 	problem := ""
-	if keys != "" && !recording {
+	if keys != "" {
 		problem = s.svc.Preferences.GlobalShortcutProblem(gc.ID)
 	}
 	// The search of the settings finds the row by its command, its keys
@@ -113,7 +112,16 @@ func (s *shell) globalShortcutRow(gc app.GlobalCommand) {
 	if !s.findable(globalCommandTitle(gc), problem, words...) {
 		return
 	}
-	s.show(func() { s.globalShortcutRowOf(gc, keys, problem, recording) })
+	// The row follows the recording, which no other row shows.
+	s.show(func() {
+		ui.DynamicOn(func() bool { return s.recording.Get() == globalRecording+gc.ID }, func(recording bool) {
+			told := problem
+			if recording {
+				told = ""
+			}
+			s.globalShortcutRowOf(gc, keys, told, recording)
+		})
+	})
 }
 
 // globalShortcutRowOf builds the row of a command's global shortcut.

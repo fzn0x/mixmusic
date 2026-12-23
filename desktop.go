@@ -195,41 +195,44 @@ func (s *shell) shortcutSettings() {
 		s.group(g, func() {
 			for _, cmd := range byGroup[g] {
 				current := s.shortcutOf(cmd)
-				recording := s.recording.Get() == cmd.id
 				// The search finds a command by its keys too.
 				var keys []string
 				if s.find.sifting() {
 					keys = []string{shortcutWords(current)}
 				}
 				s.row(cmd.title, "", func() {
-					label, ink, action, edit := shortcutLabel(current), k.muted, locales.ShortcutsChange(), "change"
-					switch {
-					case recording:
-						label, ink, action, edit = locales.ShortcutsRecording(), k.accent, locales.ShortcutsCancel(), "cancel"
-					case label == "":
-						label, action, edit = locales.ShortcutsNone(), locales.ShortcutsSet(), "set"
-					}
-					ui.Text(label).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.MinWidth(120), style.TextAlign(style.End), style.AlignSelf(style.Center))
-					b := s.button("shortcut-edit-"+cmd.id, action, false).Label(locales.ShortcutsEditLabel(edit, cmd.title))
-					if recording {
-						// The keys pressed name the shortcut rather than run
-						// commands, until the button loses the focus.
-						s.recordingKeys(b, cmd.id, func(ev ui.KeyEvent) bool { return s.recordKey(cmd, ev) })
-					}
-					b.OnClick(func() {
-						s.recording.Set("")
-						if !recording {
-							s.recording.Set(cmd.id)
-							c.Announce(locales.ShortcutsAnnounce(cmd.title))
+					// The row's keys follow the recording, which no other row
+					// shows.
+					ui.DynamicOn(func() bool { return s.recording.Get() == cmd.id }, func(recording bool) {
+						label, ink, action, edit := shortcutLabel(current), k.muted, locales.ShortcutsChange(), "change"
+						switch {
+						case recording:
+							label, ink, action, edit = locales.ShortcutsRecording(), k.accent, locales.ShortcutsCancel(), "cancel"
+						case label == "":
+							label, action, edit = locales.ShortcutsNone(), locales.ShortcutsSet(), "set"
+						}
+						ui.Text(label).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.MinWidth(120), style.TextAlign(style.End), style.AlignSelf(style.Center))
+						b := s.button("shortcut-edit-"+cmd.id, action, false).Label(locales.ShortcutsEditLabel(edit, cmd.title))
+						if recording {
+							// The keys pressed name the shortcut rather than run
+							// commands, until the button loses the focus.
+							s.recordingKeys(b, cmd.id, func(ev ui.KeyEvent) bool { return s.recordKey(cmd, ev) })
+						}
+						b.OnClick(func() {
+							s.recording.Set("")
+							if !recording {
+								s.recording.Set(cmd.id)
+								c.Announce(locales.ShortcutsAnnounce(cmd.title))
+							}
+						})
+						// Reset puts the command's own keys back, which a command
+						// the user gave them to gives up, as when they're recorded.
+						if _, custom := s.set.Shortcuts[cmd.id]; custom && !recording {
+							s.button("shortcut-reset-"+cmd.id, locales.ShortcutsReset(), false).Label(locales.ShortcutsResetLabel(cmd.title)).OnClick(func() {
+								s.setShortcut(cmd, cmd.shortcut)
+							})
 						}
 					})
-					// Reset puts the command's own keys back, which a command
-					// the user gave them to gives up, as when they're recorded.
-					if _, custom := s.set.Shortcuts[cmd.id]; custom && !recording {
-						s.button("shortcut-reset-"+cmd.id, locales.ShortcutsReset(), false).Label(locales.ShortcutsResetLabel(cmd.title)).OnClick(func() {
-							s.setShortcut(cmd, cmd.shortcut)
-						})
-					}
 				}, keys...)
 			}
 		})

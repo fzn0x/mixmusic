@@ -111,9 +111,10 @@ func (s *shell) saveAsMixButton(key, period string, tracks []library.TrackPlays)
 	}
 	b := s.button(key, locales.StatsSaveAsMix(), false)
 	b.Menu(func(m *ui.Menu) {
-		// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
-		if len(tracks) > statsMixTop && m.Item(locales.StatsMixTop(statsMixTop)).Chosen() {
-			s.saveStatsMix(period, tracks[:statsMixTop])
+		if len(tracks) > statsMixTop {
+			m.Item(locales.StatsMixTop(statsMixTop)).OnClick(func() {
+				s.saveStatsMix(period, tracks[:statsMixTop])
+			})
 		}
 		m.Item(locales.StatsMixEvery(len(tracks))).OnClick(func() {
 			s.saveStatsMix(period, tracks)

@@ -47,8 +47,10 @@ func (s *shell) nowPlayingPage() {
 			}
 			grid.Children(func() {
 				if larger {
-					h := ui.Current().Size().Get().Height
-					s.videoSleeveIn(t, rec, pane, max(h-k.barRoom()-2*k.gutter, videoFrame/2), true)
+					// The video follows the window's height.
+					ui.DynamicOn(func() float32 { return ui.Current().Size().Get().Height }, func(h float32) {
+						s.videoSleeveIn(t, rec, pane, max(h-k.barRoom()-2*k.gutter, videoFrame/2), true)
+					})
 				} else {
 					s.sleeve(t, sleeve)
 				}

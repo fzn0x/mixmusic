@@ -38,9 +38,9 @@ const (
 	shareVideoPreviewW, shareVideoPreviewH = 270, 480
 )
 
-// shareVideo is the panel of a video of lines of lyrics, while it is open.
+// shareVideo is the panel of a video of lines of lyrics: what it is of, and
+// what it shows, in signals.
 type shareVideo struct {
-	open  bool
 	track media.Track
 	ly    lyrics.Lyrics
 	tl    sharevideo.Timeline
@@ -49,23 +49,26 @@ type shareVideo struct {
 	texts []string
 	// cover is the song's cover, once covered: it came, or won't.
 	cover   image.Image
-	covered bool
-	// frames are the previews drawn, and drawing those being drawn.
+	covered *ui.Signal[bool]
+	// ground is what is behind the lines, by its index in
+	// LyricsVideoGrounds, and mark whether the cards carry MixMusic's.
+	ground *ui.Signal[int]
+	mark   *ui.Signal[bool]
+	// frames are the previews drawn, which drawn counts, and drawing those
+	// being drawn.
 	frames  map[shareVideoKey]*ui.Bitmap
 	drawing map[shareVideoKey]bool
-	// gen tells one opening of the panel from the next, so that what an
-	// earlier one asked for lands nowhere.
-	gen int
+	drawn   *ui.Signal[int]
 	// making is set while the video is made, percent of it.
-	making  bool
-	percent int
+	making  *ui.Signal[bool]
+	percent *ui.Signal[int]
 	cancel  context.CancelFunc
 	// failed is why the video wasn't made, or no line can be.
-	failed string
+	failed *ui.Signal[string]
 	// needFFmpeg is set when there is no ffmpeg to make the video with,
 	// and noH264 when the one found can't make H.264: either way, MixMusic
 	// offers its own.
-	needFFmpeg, noH264 bool
+	needFFmpeg, noH264 *ui.Signal[bool]
 	// trackShift is how much the lyrics of this song move, as the song's
 	// own timing has them: the video's. Settings' timing of every song,
 	// a delay of this computer's output, moves only the preview.
@@ -101,19 +104,22 @@ func (s *shell) canShareVideo(ly lyrics.Lyrics) bool {
 // lyrics ly of t, timed by the song's own timing of them (trackShift).
 func (s *shell) openShareVideo(t media.Track, ly lyrics.Lyrics) {
 	pick := &s.lyricPick
-	v := &s.shareVideo
-	gen := v.gen + 1
-	*v = shareVideo{open: true, track: t, ly: ly, gen: gen, frames: map[shareVideoKey]*ui.Bitmap{}, drawing: map[shareVideoKey]bool{}}
-	v.trackShift = s.svc.Catalog.LyricsOffset(t, ly)
+	v := &shareVideo{track: t, ly: ly, trackShift: s.svc.Catalog.LyricsOffset(t, ly),
+		covered: ui.NewSignal(false), ground: ui.NewSignal(slices.Index(settings.LyricsVideoGrounds, s.set.LyricsVideoGround)), mark: ui.NewSignal(s.set.LyricsCardMark),
+		frames: map[shareVideoKey]*ui.Bitmap{}, drawing: map[shareVideoKey]bool{}, drawn: ui.NewSignal(0),
+		making: ui.NewSignal(false), percent: ui.NewSignal(0), failed: ui.NewSignal(""),
+		needFFmpeg: ui.NewSignal(false), noH264: ui.NewSignal(false)}
 	tl, err := sharevideo.Of(ly, pick.indexes(), v.trackShift, time.Duration(t.DurationMs)*time.Millisecond)
 	if err != nil {
-		v.failed = errorText(err)
+		v.failed.Set(errorText(err))
+		s.shareVideoSubject().Set(v)
 		return
 	}
 	v.tl = tl
 	for _, l := range tl.Lit {
 		v.texts = append(v.texts, pick.lines[l.Line])
 	}
+	s.shareVideoSubject().Set(v)
 	art := t.Artwork
 	go func() {
 		var cover image.Image
@@ -123,9 +129,8 @@ func (s *shell) openShareVideo(t media.Track, ly lyrics.Lyrics) {
 			cancel()
 		}
 		s.update(func() {
-			if v.gen == gen {
-				v.cover, v.covered = cover, true
-			}
+			v.cover = cover
+			v.covered.Set(true)
 		})
 	}()
 }
@@ -211,9 +216,12 @@ func cardMark(on bool) *sharecard.Mark {
 }
 
 // shareVideoLit returns the line, by its index in Lit, that the song
-// sings in the frame c builds, lit as the video lights it, and asks for a
-// frame as the next line starts: the first while the song is elsewhere.
+// sings now, lit as the video lights it: the first while the song is
+// elsewhere. Read in a binding, it follows the player, and runs again as
+// the next line starts.
 func (s *shell) shareVideoLit(v *shareVideo) int {
+	s.play.Get()
+	s.pos.Get()
 	c := ui.Current()
 	cur, ok := s.st.Current()
 	if !ok || cur.Track.ID != v.track.ID || len(v.tl.Lit) == 0 {
@@ -230,8 +238,7 @@ func (s *shell) shareVideoLit(v *shareVideo) int {
 		for _, st := range v.tl.Stretches {
 			if pos < st.From {
 				if clock.moving {
-					// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-					c.After(clock.wall(st.From - pos))
+					s.wake(clock.wall(st.From - pos))
 				}
 				return v.tl.LitAt(done)
 			}
@@ -241,25 +248,27 @@ func (s *shell) shareVideoLit(v *shareVideo) int {
 	}
 	k := v.tl.LitAt(at)
 	if clock.moving {
-		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-		c.After(clock.wall(v.tl.Lit[k].To - at))
+		s.wake(clock.wall(v.tl.Lit[k].To - at))
 	}
 	return k
 }
 
 // shareVideoFrame returns the preview of the card of key, or nil while it
-// is drawn, beside the main thread, once the cover is known.
+// is drawn, beside the main thread, once the cover is known. Read in a
+// binding, it follows both.
 func (s *shell) shareVideoFrame(v *shareVideo, key shareVideoKey) *ui.Bitmap {
+	v.drawn.Get()
+	covered := v.covered.Get()
 	if b := v.frames[key]; b != nil {
 		return b
 	}
-	if !v.covered || v.drawing[key] {
+	if !covered || v.drawing[key] {
 		return nil
 	}
 	v.drawing[key] = true
 	build := s.shareVideoCards(v, key.ground, key.mark)
 	fam := s.lk.cardFamily()
-	cover, gen := v.cover, v.gen
+	cover := v.cover
 	go func() {
 		img, err := build(cover, key.lit).Render(fam)
 		var small *image.NRGBA
@@ -268,122 +277,147 @@ func (s *shell) shareVideoFrame(v *shareVideo, key shareVideoKey) *ui.Bitmap {
 			draw.ApproxBiLinear.Scale(small, small.Bounds(), img, img.Bounds(), draw.Src, nil)
 		}
 		s.update(func() {
-			if v.gen != gen {
-				return
-			}
 			delete(v.drawing, key)
 			if err != nil {
-				v.failed = errorText(err)
+				v.failed.Set(errorText(err))
 				return
 			}
 			v.frames[key] = ui.NewBitmap(small)
+			v.drawn.Set(v.drawn.Peek() + 1)
 		})
 	}()
 	return nil
 }
 
+// groundOf is what is behind the lines of v. Read in a binding, it follows
+// the choice.
+func (v *shareVideo) groundOf() string {
+	return settings.LyricsVideoGrounds[max(v.ground.Get(), 0)]
+}
+
+// The buttons at the foot of the panel of a video, beside Close.
+const (
+	shareVideoNothing = iota
+	shareVideoStop
+	shareVideoStopDownload
+	shareVideoGetFFmpeg
+	shareVideoSave
+)
+
 // shareVideoPanel shows the panel of a video of lyrics while it is open.
 // Closing it stops a video being made.
 func (s *shell) shareVideoPanel() {
-	v := &s.shareVideo
-	if !v.open {
-		if v.cancel != nil {
-			v.cancel()
+	ui.Watch(s.shareVideoSubject().Get, func(_, was *shareVideo) {
+		if was != nil && was.cancel != nil {
+			was.cancel()
 		}
-		if v.frames != nil {
-			// What the panel asked for and is still under way lands
-			// nowhere: its cards go.
-			*v = shareVideo{gen: v.gen + 1}
-		}
-		return
-	}
-	k := &s.lk
-	ground, mark := s.set.LyricsVideoGround, s.set.LyricsCardMark
-	s.dialog(&v.open, dialogOptions{key: "share-video", title: locales.ShareVideoTitle(), width: 640}, func() {
-		ui.Row().Key("share-video-body").Style(style.Gap(24), style.Align(style.Start), style.Wrap(true)).Children(func() {
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			if len(v.tl.Lit) > 0 {
-				lit := s.shareVideoLit(v)
-				b := s.shareVideoFrame(v, shareVideoKey{ground, mark, lit})
-				box := ui.Box().Key("share-video-preview").Style(style.Width(shareVideoPreviewW), style.Height(shareVideoPreviewH), style.NoShrink(true), style.Radius(k.radiusSm), style.Overflow(style.Clip), style.Background(k.surface2)).Label(v.texts[lit])
-				box.Children(func() {
-					if b != nil {
-						ui.Image(b).Fit(ui.Contain).Style(style.Width(shareVideoPreviewW), style.Height(shareVideoPreviewH))
-					}
-				})
-			}
-			ui.Column().Key("share-video-options").Style(style.Gap(16), style.MinWidth(220), style.Shrink(1)).Children(func() {
-				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+	})
+	dialogOf(s.shareVideoSubject(), func(v *shareVideo, open *ui.Signal[bool]) {
+		k := &s.lk
+		s.dialog(open, dialogOptions{key: "share-video", title: locales.ShareVideoTitle(), width: 640}, func() {
+			ui.Row().Key("share-video-body").Style(style.Gap(24), style.Align(style.Start), style.Wrap(true)).Children(func() {
 				if len(v.tl.Lit) > 0 {
-					ui.Text(locales.ShareVideoAbout(len(v.tl.Lit), clock(v.tl.Length()))).Style(style.FontSize(k.bodySize()))
-					ui.Text(locales.ShareVideoGround()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
-					sel := slices.Index(settings.LyricsVideoGrounds, ground)
-					if s.segmented("share-video-ground", locales.ShareVideoGround(), &sel,
-						locales.ShareVideoGroundCover(), locales.ShareVideoGroundTheme()) && sel >= 0 {
-						s.set.LyricsVideoGround = settings.LyricsVideoGrounds[sel]
-						s.save()
-					}
-					ui.Row().Key("share-video-mark-row").Style(style.Gap(10), style.Align(style.Center)).Children(func() {
-						// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-						// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-						if s.switchOf(&s.set.LyricsCardMark).Label(locales.LyricsCardMark()).Changed() {
+					s.shareVideoPreview(v)
+				}
+				ui.Column().Key("share-video-options").Style(style.Gap(16), style.MinWidth(220), style.Shrink(1)).Children(func() {
+					if len(v.tl.Lit) > 0 {
+						ui.Text(locales.ShareVideoAbout(len(v.tl.Lit), clock(v.tl.Length()))).Style(style.FontSize(k.bodySize()))
+						ui.Text(locales.ShareVideoGround()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+						s.segmented("share-video-ground", locales.ShareVideoGround(), v.ground, func() {
+							s.set.LyricsVideoGround = ui.Untrack(v.groundOf)
 							s.save()
-						}
-						ui.Text(locales.LyricsCardMark()).Style(style.FontSize(k.bodySize()))
-					})
-				}
-				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-				if v.making {
-					ui.Text(locales.ShareVideoMaking(v.percent)).Style(style.FontSize(k.bodySize())).Role(ui.RoleStatus)
-				}
-				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-				if v.needFFmpeg {
-					need := locales.ShareVideoNeedsFFmpeg()
-					if v.noH264 {
-						need = locales.ShareVideoFFmpegNoH264()
+						}, locales.ShareVideoGroundCover(), locales.ShareVideoGroundTheme())
+						ui.Row().Key("share-video-mark-row").Style(style.Gap(10), style.Align(style.Center)).Children(func() {
+							s.switchOf(v.mark, locales.LyricsCardMark()).Key("share-video-mark").OnChange(func() {
+								s.set.LyricsCardMark = v.mark.Peek()
+								s.save()
+							})
+							ui.Text(locales.LyricsCardMark()).Style(style.FontSize(k.bodySize()))
+						})
 					}
-					ui.Text(need).Style(style.FontSize(k.bodySize()))
-					s.ffmpegOffer()
+					ui.Show(v.making, func() {
+						ui.Text(func() string { return locales.ShareVideoMaking(v.percent.Get()) }).Style(style.FontSize(k.bodySize())).Role(ui.RoleStatus)
+					})
+					ui.Show(v.needFFmpeg, func() {
+						ui.Text(func() string {
+							if v.noH264.Get() {
+								return locales.ShareVideoFFmpegNoH264()
+							}
+							return locales.ShareVideoNeedsFFmpeg()
+						}).Style(style.FontSize(k.bodySize()))
+						s.ffmpegOffer()
+					})
+					ui.Show(func() bool { return v.failed.Get() != "" }, func() {
+						ui.Text(v.failed).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger)).Role(ui.RoleAlert)
+					})
+				})
+			})
+		}, func() {
+			ui.DynamicOn(func() int { return s.shareVideoFoot(v) }, func(button int) {
+				switch button {
+				case shareVideoStop:
+					s.dialogButton("share-video-stop", locales.ShortcutsCancel(), false).OnClick(func() {
+						if v.cancel != nil {
+							v.cancel()
+						}
+					})
+					return
+				case shareVideoStopDownload:
+					s.dialogButton("share-video-stop-download", locales.ShortcutsCancel(), false).OnClick(func() {
+						if cancel := s.ffmpegGet.cancel; cancel != nil {
+							cancel()
+						}
+					})
+				case shareVideoGetFFmpeg:
+					s.dialogButton("share-video-get-ffmpeg", locales.ShareVideoDownloadFFmpeg(), true).AutoFocus().OnClick(func() {
+						s.getFFmpeg(func() {
+							if showing(s.shareVideoSubject(), v) {
+								s.makeShareVideo(v)
+							}
+						})
+					})
+				case shareVideoSave:
+					s.dialogButton("share-video-save", locales.ShareVideoSave(), true).AutoFocus().OnClick(func() { s.makeShareVideo(v) })
 				}
-				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-				if v.failed != "" {
-					ui.Text(v.failed).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger)).Role(ui.RoleAlert)
-				}
+				s.dialogButton("share-video-close", locales.TrackInfoClose(), false).OnClick(func() { s.closeDialog(open) })
 			})
 		})
-	}, func() {
-		if v.making {
-			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if s.dialogButton("share-video-stop", locales.ShortcutsCancel(), false).Clicked() && v.cancel != nil {
-				v.cancel()
+	})
+}
+
+// shareVideoFoot is the button at the foot of the panel v, beside Close,
+// which goes while the video is made. Read in a binding, it follows what
+// decides it.
+func (s *shell) shareVideoFoot(v *shareVideo) int {
+	need, covered, get := v.needFFmpeg.Get(), v.covered.Get(), s.ffmpegNow()
+	_, _, canGet := ffmpegDownload(s)
+	switch {
+	case v.making.Get():
+		return shareVideoStop
+	case need && get.busy:
+		return shareVideoStopDownload
+	case need && canGet:
+		return shareVideoGetFFmpeg
+	// Once the cover is known, so that the video is the preview.
+	case len(v.tl.Lit) > 0 && !need && covered:
+		return shareVideoSave
+	}
+	return shareVideoNothing
+}
+
+// shareVideoPreview is the preview of the video of v: the card of the line
+// the song sings.
+func (s *shell) shareVideoPreview(v *shareVideo) {
+	k := &s.lk
+	lit := ui.NewMemo(func() int { return s.shareVideoLit(v) })
+	ui.Box().Key("share-video-preview").Style(style.Width(shareVideoPreviewW), style.Height(shareVideoPreviewH), style.NoShrink(true), style.Radius(k.radiusSm), style.Overflow(style.Clip), style.Background(k.surface2)).
+		Label(func() string { return v.texts[lit.Get()] }).Children(func() {
+		ui.DynamicOn(func() *ui.Bitmap {
+			return s.shareVideoFrame(v, shareVideoKey{v.groundOf(), v.mark.Get(), lit.Get()})
+		}, func(b *ui.Bitmap) {
+			if b != nil {
+				ui.Image(b).Fit(ui.Contain).Style(style.Width(shareVideoPreviewW), style.Height(shareVideoPreviewH))
 			}
-			return
-		}
-		g := &s.ffmpegGet
-		switch _, _, canGet := ffmpegDownload(s); {
-		case v.needFFmpeg && g.busy:
-			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if s.dialogButton("share-video-stop-download", locales.ShortcutsCancel(), false).Clicked() && g.cancel != nil {
-				g.cancel()
-			}
-		case v.needFFmpeg && canGet:
-			s.dialogButton("share-video-get-ffmpeg", locales.ShareVideoDownloadFFmpeg(), true).AutoFocus().OnClick(func() {
-				gen := v.gen
-				s.getFFmpeg(func() {
-					if v.open && v.gen == gen {
-						s.makeShareVideo(v)
-					}
-				})
-			})
-		// Once the cover is known, so that the video is the preview.
-		case len(v.tl.Lit) > 0 && !v.needFFmpeg && v.covered:
-			s.dialogButton("share-video-save", locales.ShareVideoSave(), true).AutoFocus().OnClick(func() {
-				s.makeShareVideo(v)
-			})
-		}
-		// TODO(mygo 1.0): this handler changes v.open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		s.dialogButton("share-video-close", locales.TrackInfoClose(), false).OnClick(func() {
-			v.open = false
 		})
 	})
 }
@@ -422,30 +456,30 @@ type shareVideoWork struct {
 // thread, and makes it there, in the panel's ground and mark, telling in
 // the panel how far it came; a toast says where it went.
 func (s *shell) makeShareVideo(v *shareVideo) {
-	v.failed, v.needFFmpeg, v.noH264 = "", false, false
+	v.failed.Set("")
+	v.needFFmpeg.Set(false)
+	v.noH264.Set(false)
 	ffmpeg, ours, err := shareVideoFFmpeg(s)
 	own := s.set.FFmpegPath != ""
 	switch {
 	case errors.Is(err, tools.ErrNoFFmpeg) && !own:
-		v.needFFmpeg = true
+		v.needFFmpeg.Set(true)
 		return
 	case err != nil:
 		// The user's own isn't where they said: its path wants fixing,
 		// which a download wouldn't.
-		v.failed = locales.ShareVideoFailed(errorText(err))
+		v.failed.Set(locales.ShareVideoFailed(errorText(err)))
 		return
 	}
 	w := shareVideoWork{ffmpeg: ffmpeg, track: v.track, tl: v.tl, cover: v.cover,
 		cards: s.shareVideoCards(v, s.set.LyricsVideoGround, s.set.LyricsCardMark), fam: s.lk.cardFamily()}
-	gen, win := v.gen, s.win
+	win := s.win
 	ctx, cancel := context.WithCancel(context.Background())
-	v.making, v.percent, v.cancel = true, 0, cancel
+	v.cancel = cancel
+	v.percent.Set(0)
+	v.making.Set(true)
 	progress := func(p float64) {
-		s.update(func() {
-			if v.gen == gen && v.making {
-				v.percent = int(p * 100)
-			}
-		})
+		s.update(func() { v.percent.Set(int(p * 100)) })
 	}
 	go func() {
 		defer cancel()
@@ -454,16 +488,15 @@ func (s *shell) makeShareVideo(v *shareVideo) {
 		enc, err := shareVideoEncoder(ctx, w.ffmpeg)
 		if err != nil {
 			s.update(func() {
-				if v.gen != gen {
-					return
-				}
-				v.making, v.cancel = false, nil
+				v.cancel = nil
+				v.making.Set(false)
 				switch {
 				case errors.Is(err, context.Canceled):
 				case errors.Is(err, sharevideo.ErrNoEncoder) && !own && !ours:
-					v.needFFmpeg, v.noH264 = true, true
+					v.noH264.Set(true)
+					v.needFFmpeg.Set(true)
 				default:
-					v.failed = locales.ShareVideoFailed(errorText(err))
+					v.failed.Set(locales.ShareVideoFailed(errorText(err)))
 				}
 			})
 			return
@@ -479,15 +512,12 @@ func (s *shell) makeShareVideo(v *shareVideo) {
 			err = shareVideoMaker(s, ctx, w, path, progress)
 		}
 		s.update(func() {
-			if v.gen == gen {
-				v.making, v.cancel = false, nil
-			}
+			v.cancel = nil
+			v.making.Set(false)
 			switch {
 			case path == "" && err == nil, errors.Is(err, context.Canceled):
 			case err != nil:
-				if v.gen == gen {
-					v.failed = locales.ShareVideoFailed(errorText(err))
-				}
+				v.failed.Set(locales.ShareVideoFailed(errorText(err)))
 			default:
 				toast := ui.Toast{ID: "share-video", Title: locales.ShareVideoSaved(filepath.Base(path))}
 				toast.Action, toast.OnAction = showInFolderLabel(), func() { showInFolder(path) }
@@ -517,8 +547,7 @@ func (s *shell) writeShareVideo(ctx context.Context, w shareVideoWork, path stri
 			return err
 		}
 		cards = append(cards, card)
-		// TODO(mygo 1.0): progress reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
-		progress()
+		progress(0.15 * float64(k+1) / float64(len(w.tl.Lit)))
 	}
 	wav, err := os.Create(filepath.Join(dir, "audio.wav"))
 	if err != nil {
@@ -531,14 +560,10 @@ func (s *shell) writeShareVideo(ctx context.Context, w shareVideoWork, path stri
 	if err != nil {
 		return err
 	}
-	// TODO(mygo 1.0): progress reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
-	progress()
+	progress(0.3)
 	part := filepath.Join(filepath.Dir(path), "."+strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))+".part.mp4")
 	err = sharevideo.Encode(ctx, w.ffmpeg, sharevideo.Job{Timeline: w.tl, Cards: cards, Audio: wav.Name(), Out: part, Encoder: w.enc},
-		func(p float64) {
-			// TODO(mygo 1.0): progress reads ui.Current() itself in 1.0, where this call gave it a context taken elsewhere: call it while that window's view, handlers or effects run, or keep the context in a parameter of another type
-			progress()
-		})
+		func(p float64) { progress(0.3 + 0.7*p) })
 	if err != nil {
 		os.Remove(part)
 		return err
@@ -564,6 +589,13 @@ type ffmpegGet struct {
 	cancel  context.CancelFunc
 }
 
+// ffmpegNow is the download of ffmpeg as it goes, which what reads it in a
+// binding follows.
+func (s *shell) ffmpegNow() ffmpegGet {
+	s.viewVer.Get()
+	return s.ffmpegGet
+}
+
 // getFFmpeg downloads ffmpeg beside the main thread, unless a download is
 // under way, then runs done once it is there.
 func (s *shell) getFFmpeg(done func()) {
@@ -573,6 +605,7 @@ func (s *shell) getFFmpeg(done func()) {
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	*g = ffmpegGet{busy: true, cancel: cancel}
+	s.touch()
 	go func() {
 		defer cancel()
 		last := -1
@@ -585,12 +618,14 @@ func (s *shell) getFFmpeg(done func()) {
 				s.update(func() {
 					if g.busy {
 						g.percent = p
+						s.touch()
 					}
 				})
 			}
 		})
 		s.update(func() {
 			g.busy, g.cancel = false, nil
+			s.touch()
 			s.refetch("tools")
 			switch {
 			case errors.Is(err, context.Canceled):
@@ -598,7 +633,10 @@ func (s *shell) getFFmpeg(done func()) {
 				g.failed = locales.ShareVideoDownloadFailed(errorText(err))
 			default:
 				// MixMusic's ffmpeg is there: the panel asks for it no more.
-				s.shareVideo.needFFmpeg, s.shareVideo.noH264 = false, false
+				if v := s.shareVideoSubject().Peek(); v != nil {
+					v.needFFmpeg.Set(false)
+					v.noH264.Set(false)
+				}
 				if done != nil {
 					done()
 				}
@@ -611,17 +649,13 @@ func (s *shell) getFFmpeg(done func()) {
 // and how a download goes.
 func (s *shell) ffmpegOffer() {
 	k := &s.lk
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if site, size, ok := ffmpegDownload(s); ok {
 		ui.Text(locales.ShareVideoFFmpegOffer(site, int((size+(1<<20)-1)>>20))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 	}
-	g := &s.ffmpegGet
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if g.busy {
-		ui.Text(locales.ShareVideoDownloading(g.percent)).Style(style.FontSize(k.bodySize())).Role(ui.RoleStatus)
-	}
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if g.failed != "" {
-		ui.Text(g.failed).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger)).Role(ui.RoleAlert)
-	}
+	ui.Show(func() bool { return s.ffmpegNow().busy }, func() {
+		ui.Text(func() string { return locales.ShareVideoDownloading(s.ffmpegNow().percent) }).Style(style.FontSize(k.bodySize())).Role(ui.RoleStatus)
+	})
+	ui.Show(func() bool { return s.ffmpegNow().failed != "" }, func() {
+		ui.Text(func() string { return s.ffmpegNow().failed }).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger)).Role(ui.RoleAlert)
+	})
 }

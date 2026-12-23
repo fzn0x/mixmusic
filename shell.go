@@ -97,7 +97,14 @@ func (s *shell) followWindow() {
 	ui.Watch(func() at { return at{size.Get(), c.Zoom(), s.prefs.Get().Zoom} }, func(v, _ at) {
 		s.applyZoom(v.size.Width, v.size.Height, v.zoom)
 	})
-	ui.Watch(size.Get, func(v, _ ui.Size) {
+	// The phone's system stack and the screen's turns follow the full-screen
+	// lyrics too, which take the whole screen.
+	type window struct {
+		size  ui.Size
+		stage bool
+	}
+	ui.Watch(func() window { return window{size.Get(), s.stageOpen().Get()} }, func(at, _ window) {
+		v := at.size
 		w := v.Width
 		s.windowW = w
 		if (w <= narrowWidth) != s.narrow {

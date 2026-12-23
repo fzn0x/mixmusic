@@ -111,8 +111,8 @@ func (s *shell) openFullPlayer() {
 		s.tell(notice(locales.CmdPlayFirst()))
 		return
 	}
-	if s.stage.open {
-		s.stage.open = false
+	if s.stageOpen().Peek() {
+		s.stageOpen().Set(false)
 		s.setFullColumn(fullLyrics)
 	}
 	f.open, f.path = true, s.router.Location()

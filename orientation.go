@@ -61,7 +61,7 @@ type orientationState struct {
 // size changes, and as the lyrics stage opens or closes. Computers' and
 // TVs' screens turn as their systems do.
 func (s *shell) turnScreen(w, h float32) {
-	stage := s.stage.open
+	stage := s.stageOpen().Peek()
 	if !onPhone || television() || s.orient.size == [2]float32{w, h} && s.orient.stage == stage {
 		return
 	}

@@ -127,7 +127,7 @@ func tabOf(path string) int {
 func (s *shell) usePhone(w, h float32) {
 	on := w < phoneWidth
 	s.phone.on = on
-	s.router.SystemStack = on && !s.stage.open
+	s.router.SystemStack = on && !s.stageOpen().Peek()
 	s.phoneLook(on)
 	s.widthClasses(w)
 	s.turnScreen(w, h)

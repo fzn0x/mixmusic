@@ -7,6 +7,7 @@ import (
 	"math"
 	"math/rand/v2"
 	"net/url"
+	"sync"
 	"time"
 
 	"github.com/egoist/mygo/ui"
@@ -359,8 +360,39 @@ func scaleDown(img image.Image, px int) image.Image {
 		w, h = max(1, w*px/h), px
 	}
 	dst := image.NewRGBA(image.Rect(0, 0, w, h))
-	draw.CatmullRom.Scale(dst, dst.Bounds(), img, b, draw.Src, nil)
+	scalerOf(w, h, b.Dx(), b.Dy()).Scale(dst, dst.Bounds(), img, b, draw.Src, nil)
 	return dst
+}
+
+// scalers keeps a scaler of each size scaled from and to, which reuses its
+// scratch buffer: each scale made one anew, of 175 MB in four minutes of
+// Home and a song (#1511). Covers come in few sizes; past maxScalers, the
+// scalers start again.
+var scalers struct {
+	mu sync.Mutex
+	m  map[[4]int]draw.Scaler
+}
+
+const maxScalers = 64
+
+// scalerOf is the scaler of images sw by sh to dw by dh, which is safe to
+// use concurrently.
+func scalerOf(dw, dh, sw, sh int) draw.Scaler {
+	k := [4]int{dw, dh, sw, sh}
+	scalers.mu.Lock()
+	defer scalers.mu.Unlock()
+	if z := scalers.m[k]; z != nil {
+		return z
+	}
+	if len(scalers.m) >= maxScalers {
+		scalers.m = nil
+	}
+	if scalers.m == nil {
+		scalers.m = map[[4]int]draw.Scaler{}
+	}
+	z := draw.CatmullRom.NewScaler(dw, dh, sw, sh)
+	scalers.m[k] = z
+	return z
 }
 
 // trim drops every image the cache keeps, as the system runs short of

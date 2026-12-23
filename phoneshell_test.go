@@ -184,7 +184,6 @@ func TestPhoneHeadsUnderTheSystemBar(t *testing.T) {
 	}
 	bar := func(on bool) {
 		systemBarNames = func(*shell) bool { return on }
-		tt.Frame()
 	}
 	defer func(was func(*shell) bool) { systemBarNames = was }(systemBarNames)
 	for _, page := range []struct{ path, title string }{
@@ -198,7 +197,10 @@ func TestPhoneHeadsUnderTheSystemBar(t *testing.T) {
 		if before[head] == 0 {
 			t.Fatalf("without the system's bar, %s has no heading %q: %q", page.path, head, tt.Texts())
 		}
+		// A page is in the system's stack, or not, as it's made.
 		bar(true)
+		show(s, tt, "/")
+		show(s, tt, page.path)
 		after := texts()
 		if after[head] != before[head]-1 {
 			t.Errorf("under the system's bar, %s shows %q %d times, %d without it", page.path, head, after[head], before[head])

@@ -211,7 +211,9 @@ func TestTabletTurnKeepsPlace(t *testing.T) {
 	settle(tt)
 	seen := -1
 	for i := range 80 {
-		if r, ok := tt.Find(row(i)); ok && r.Y > 100 && r.Y+r.H < 900 {
+		// The head is 137 DIPs shorter at a phone's width: a row in the
+		// middle of the window stays in view.
+		if r, ok := tt.Find(row(i)); ok && r.Y > 300 && r.Y+r.H < 900 {
 			seen = i
 			break
 		}

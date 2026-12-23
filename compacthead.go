@@ -230,16 +230,30 @@ const barRoom = 300
 func (s *shell) topBarHead() {
 	k := &s.lk
 	s.here.ready()
-	ui.DynamicOn(func() *barHead { h, _ := s.shownHead(); return h }, func(h *barHead) {
+	fade := ui.AnimateTo(func() float32 {
+		if _, away := s.shownHead(); away {
+			return 1
+		}
+		return 0
+	}, k.spring(false))
+	// The head shown last, which fades out while its page still shows: one
+	// that never went away isn't built, for screen readers to pass over.
+	var last *barHead
+	shows := ui.NewMemo(func() *barHead {
+		h, away := s.shownHead()
+		out := fade.Get() <= 0
+		switch {
+		case away:
+			last = h
+		case h != last || out:
+			return nil
+		}
+		return h
+	})
+	ui.DynamicOn(shows.Get, func(h *barHead) {
 		if h == nil {
 			return
 		}
-		fade := ui.AnimateTo(func() float32 {
-			if _, away := s.shownHead(); away {
-				return 1
-			}
-			return 0
-		}, k.spring(false))
 		row := ui.Row().Key("bar-head").Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.AlignSelf(style.Stretch), style.Gap(4), style.Padding(0, 4, 0, 4), style.Align(style.Center), style.Overflow(style.Clip), ui.LiveOpacity(fade))
 		// A head faded out takes no clicks.
 		row.PassThrough(func() bool { return fade.Get() <= 0 })

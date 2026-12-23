@@ -90,6 +90,10 @@ func drain(s *shell) {
 	if s.kept != nil && s.kept != s.svc.Downloads.Snapshot() {
 		s.keptChanged()
 	}
+	// The app tells the window of a backup made, or failed (refresh).
+	if was := s.backups.shown; was != nil && *was != s.a.Backups().Status() {
+		s.tellBackups()
+	}
 	sawNotes(s)
 	s.drain()
 	sawNotes(s)

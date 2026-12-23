@@ -101,11 +101,8 @@ func TestShareVideo(t *testing.T) {
 		t.Fatalf("no word of ffmpeg: %q", tt.Texts())
 	}
 	click(t, s, tt, "download ffmpeg")
-	select {
-	case <-asked:
-	case <-time.After(5 * time.Second):
-		t.Fatal("no save dialog opened")
-	}
+	until(t, s, tt, "the save dialog", func() bool { return len(asked) > 0 })
+	<-asked
 	var w shareVideoWork
 	select {
 	case w = <-made:

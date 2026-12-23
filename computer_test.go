@@ -217,8 +217,7 @@ func TestComputerPages(t *testing.T) {
 		t.Errorf("the album: %q", tt.Texts())
 	}
 	show(s, tt, artistPath(kites.Artists[0].ID))
-	s.settle(t, nil)
-	tt.Frame()
+	until(t, s, tt, "the artist", func() bool { return !tt.HasText("Loading") })
 	if !tt.HasText("Paper Kites") || tt.HasText("follow") {
 		t.Errorf("the artist: %q", tt.Texts())
 	}

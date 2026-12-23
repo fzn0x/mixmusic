@@ -108,7 +108,6 @@ func (s *shell) breakNow(t media.Track, ly lyrics.Lyrics, active int) (lyricsBre
 // the player tells where the song is. While the system asks for less
 // motion, each lights whole as its third starts.
 func (s *shell) breakDots(b lyricsBreak, shift time.Duration, size float32, ink style.Color, side style.Alignment, padX float32) ui.Element {
-	still := s.still()
 	gap := 0.6 * size
 	w := 3*size + 2*gap
 	row := ui.Row().Style(style.Justify(side), style.Padding(0, padX, 0, padX), style.NoShrink(true))
@@ -117,9 +116,11 @@ func (s *shell) breakDots(b lyricsBreak, shift time.Duration, size float32, ink 
 		ui.Effect(func() {
 			s.pos.Get()
 			s.play.Get()
+			s.still()
 			dots.Repaint()
 		})
 		dots.Draw(func(p *ui.Painter, r ui.Rect) {
+			still := s.still()
 			clock := s.songNow(p.Now())
 			clock.pos += shift
 			at := clock.at(p.Now())

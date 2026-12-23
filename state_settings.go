@@ -21,6 +21,9 @@ type stateSettings struct {
 	// lyricsFocus is the key of the source of lyrics whose row takes the
 	// focus when the list is made again, after Alt+Up or Alt+Down moved it.
 	lyricsFocus string
+	// moveFocus is the Move up or Move down button that takes the focus
+	// once the item it moved shows at its new place (moveButtons).
+	moveFocus string
 
 	// youtubeMenuOpened is whether the top bar's menu of YouTube Music
 	// accounts shows (youtubeMenu).

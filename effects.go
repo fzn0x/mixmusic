@@ -115,7 +115,8 @@ func (s *shell) ground(root ui.Element) { s.groundOf(root, false) }
 
 // groundOf is ground for the main window, or for the mini player. It is
 // painted again as what it shows of changes: the track and its cover's
-// colour, whether it plays, the page, the look and the settings.
+// colour, whether it plays, the page, the look, the settings, and whether
+// what moves holds still.
 func (s *shell) groundOf(root ui.Element, mini bool) {
 	root.Draw(func(p *ui.Painter, r ui.Rect) {
 		if paint := s.groundPaintOf(mini); paint != nil {
@@ -127,6 +128,7 @@ func (s *shell) groundOf(root ui.Element, mini bool) {
 		s.look.Get()
 		s.prefs.Get()
 		s.router.Path()
+		s.still()
 		root.Repaint()
 	})
 }
@@ -148,6 +150,7 @@ func (s *shell) groundOn(e ui.Element) {
 	ui.Effect(func() {
 		s.play.Get()
 		s.look.Get()
+		s.still()
 		e.Repaint()
 	})
 }

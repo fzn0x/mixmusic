@@ -38,7 +38,6 @@ type miniTip struct {
 // miniSeek is the progress along the foot of the player, w wide, which
 // seeks.
 func (s *shell) miniSeek(w float32) {
-	c := ui.Current()
 	k := &s.lk
 	at := s.seekSig()
 	dur := ui.NewMemo(func() time.Duration { return miniDurationOf(s.play.Get()) })
@@ -101,13 +100,14 @@ func (s *shell) miniSeek(w float32) {
 		s.loopTicks().Get()
 		s.play.Get()
 		s.prefs.Get()
+		s.still()
 		seek.Repaint()
 	})
 	seek.Draw(func(p *ui.Painter, r ui.Rect) {
 		d := dur.Peek()
 		done := float32(min(max(at.Peek()/hi(), 0), 1))
 		active := held.Peek() || over.Peek() && !loading.Peek() || seek.FocusVisible()
-		rise, still := rise.Peek(), c.Preferences().ReduceMotion || s.saving()
+		rise, still := rise.Peek(), s.still()
 		x, part := r.X, r.W*done
 		if rtl {
 			x = r.X + r.W - part

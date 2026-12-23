@@ -96,6 +96,8 @@ func wavySliderOf(v *ui.Signal[float64], lo, hi func() float64, moving, saving f
 		hi()
 		rise.Get()
 		held.Get()
+		saving()
+		c.Preferences()
 		if follow != nil {
 			follow()
 		}

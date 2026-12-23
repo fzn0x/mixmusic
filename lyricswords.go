@@ -55,7 +55,7 @@ type sungOptions struct {
 // lyricsTextWith's (lyricslook.go).
 func (s *shell) sungTextWith(e ui.Element, text string, font ui.Font, lit, dim style.Color, words []lyrics.Word, padX, padY float32, o sungOptions) ui.Element {
 	l := &sungLine{}
-	dir, still := lineWay(), s.still()
+	dir := lineWay()
 	if o.state == nil {
 		// The line paints again as the player tells where the song is, or
 		// that it stopped or went on; in between, it asks for the frames it
@@ -63,10 +63,12 @@ func (s *shell) sungTextWith(e ui.Element, text string, font ui.Font, lit, dim s
 		ui.Effect(func() {
 			s.pos.Get()
 			s.play.Get()
+			s.still()
 			e.Repaint()
 		})
 	}
 	return e.Style(style.Font(font.Family), style.FontWeight(style.Weight(font.Weight)), style.TextColor(lit.Alpha(0))).Draw(func(p *ui.Painter, r ui.Rect) {
+		still := s.still()
 		var clock songClock
 		if o.state != nil {
 			clock = l.follow(*o.state, p.Now())

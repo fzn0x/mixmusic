@@ -431,11 +431,12 @@ func (n *notch) topRow(size ui.Reader[ui.Size], alpha func() float32) {
 			})
 			ui.Effect(func() {
 				s.play.Get()
+				s.still()
 				box.Repaint()
 			})
 			box.Draw(func(p *ui.Painter, r ui.Rect) {
 				playing := s.play.Peek().Playing
-				drawBars(p, r, playing, playing && !(c.Preferences().ReduceMotion || s.saving()))
+				drawBars(p, r, playing, playing && !s.still())
 			})
 		})
 	})

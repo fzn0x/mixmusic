@@ -23,7 +23,7 @@ import (
 // lyricsTitle names what shows where the lyrics do: an episode's details,
 // or the lyrics of a song.
 func (s *shell) lyricsTitle() string {
-	if cur, ok := s.st.Current(); ok && cur.Track.IsEpisode() {
+	if cur, ok := s.play.Get().Current(); ok && cur.Track.IsEpisode() {
 		return locales.EpisodeDetails()
 	}
 	return locales.EpisodeLyrics()
@@ -32,7 +32,7 @@ func (s *shell) lyricsTitle() string {
 // lyricsIcon is the icon of the button that shows the lyrics, or an
 // episode's details.
 func (s *shell) lyricsIcon() string {
-	if cur, ok := s.st.Current(); ok && cur.Track.IsEpisode() {
+	if cur, ok := s.play.Get().Current(); ok && cur.Track.IsEpisode() {
 		return "details"
 	}
 	return "lyrics"

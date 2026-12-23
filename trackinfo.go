@@ -28,7 +28,6 @@ import (
 // trackInfoView is the dialog of Track info: whether it shows, the track
 // it tells of, and when it opened and last asked for what it shows.
 type trackInfoView struct {
-	open          bool
 	track         media.Track
 	opened, asked time.Time
 }
@@ -58,7 +57,7 @@ func (s *shell) trackInfoItem(m *ui.Menu, t media.Track) {
 // showTrackInfo shows the Track info of t, read anew, and its likes once
 // more where they failed (trackinfolikes.go).
 func (s *shell) showTrackInfo(t media.Track) {
-	s.trackInfo = trackInfoView{open: true, track: t}
+	s.trackInfo = trackInfoView{track: t}
 	s.trackInfoSubject().Set(t.ID)
 	s.forget(trackInfoKey(t))
 	s.forgetFailedLikes(t)

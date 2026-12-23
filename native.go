@@ -1129,9 +1129,13 @@ var startLoad = func(ask func()) { go ask() }
 // forget drops what fetch got for key, so that the page asks again: what
 // was built of it is made again, and fetches it anew.
 func (s *shell) forget(key string) {
-	if l, ok := s.loads[key].(interface{ changed() }); ok {
-		delete(s.loads, key)
+	l, ok := s.loads[key]
+	delete(s.loads, key)
+	if l, follows := l.(interface{ changed() }); follows {
 		l.changed()
+	} else if ok {
+		// What shows it follows no signal of its own.
+		s.touch()
 	}
 	s.loadsChanged()
 }

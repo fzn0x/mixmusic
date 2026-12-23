@@ -10,6 +10,10 @@ import (
 type statePages2 struct {
 	// remoteN backs remoteVer.
 	remoteN *ui.Signal[int]
+	// remotesWere is what remotesListed told last.
+	remotesWere string
+	// roomsWere is whether roomsShown told so last.
+	roomsWere bool
 	// remoteSeek, remoteVol and remoteCodeIn are the remote page's seek
 	// bar (in seconds), its volume and the code typed there: they outlive
 	// the page's parts made again.

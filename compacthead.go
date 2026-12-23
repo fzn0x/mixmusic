@@ -47,6 +47,9 @@ type pageHere struct {
 // the shell's here. The page shown is the one of the router's path.
 type shownPage struct {
 	pages map[string]*pageHere
+	// left is where the pages were as the layout changed, by path, for
+	// them to go on from once they are laid out again.
+	left map[string]float32
 	// ver counts the pages made and gone, which the top bar follows.
 	ver *ui.Signal[int]
 	// none stands for the page shown while no page told of itself.
@@ -104,10 +107,28 @@ func (s *shell) showPage(page ui.Element) *ui.ScrollState {
 	pg := newPageHere(path, s.lk.gutter)
 	sp.pages[path] = pg
 	c := ui.Current()
+	// Laid out again, for a phone or a computer, the page goes on from
+	// where it was (#896).
+	if y, ok := sp.left[path]; ok {
+		delete(sp.left, path)
+		pg.scroll.ScrollTo(0, y)
+	}
+	layout, at := s.layout.Peek(), float32(0)
+	ui.Watch(pg.scroll.Y, func(y, _ float32) {
+		if page.Valid() && s.layout.Peek() == layout {
+			at = max(y, 0)
+		}
+	})
 	c.Post(func() { sp.ver.Set(sp.ver.Peek() + 1) })
 	ui.OnCleanup(func() {
 		if sp.pages[path] == pg {
 			delete(sp.pages, path)
+		}
+		if s.layout.Peek() != layout {
+			if sp.left == nil {
+				sp.left = map[string]float32{}
+			}
+			sp.left[path] = at
 		}
 		c.Post(func() { sp.ver.Set(sp.ver.Peek() + 1) })
 	})
@@ -117,6 +138,24 @@ func (s *shell) showPage(page ui.Element) *ui.ScrollState {
 		}
 	})
 	return s.scrollOf(pg)
+}
+
+// alsoAt has the page shown at path be pg while what is being made, a
+// section of it, lasts.
+func (s *shell) alsoAt(pg *pageHere, path string) {
+	sp, c := &s.here, ui.Current()
+	if was := sp.pages[path]; was == pg || pg == sp.none {
+		return
+	}
+	sp.pages[path] = pg
+	tell := func() { sp.ver.Set(sp.ver.Peek() + 1) }
+	c.Post(tell)
+	ui.OnCleanup(func() {
+		if sp.pages[path] == pg {
+			delete(sp.pages, path)
+		}
+		c.Post(tell)
+	})
 }
 
 // scrollOf is where pg scrolled: capture mode scrolls the pages itself.
@@ -336,11 +375,12 @@ func (s *shell) pinRow(key string) (ui.Element, *pin) {
 	// is in the section, under the page's header (sectionView). It pads
 	// as the page does, and takes the room above and below it from its
 	// margins, so that it takes the room it did in place.
-	row := ui.Row().Key(key).Style(style.Position(style.Sticky), style.Top(0), style.Padding(pinPad, k.gutter), style.MarginTop(-pinPad), style.MarginBottom(16-pinPad),
+	row := ui.Row().Key(key).Style(style.Position(style.Sticky), style.Top(pinPad), style.Padding(pinPad, k.gutter), style.MarginTop(-pinPad), style.MarginBottom(16-pinPad),
 		style.MarginLeft(func() float32 { return -pg.inset.Get().left }), style.MarginRight(func() float32 { return -pg.inset.Get().right }),
 		style.BorderColor(k.border), style.When(p.pinned, style.BorderWidth(0, 0, 1, 0)))
 	s.groundOn(row)
 	sc := s.scrollOf(pg)
+	// It pins by its margin's edge, which its top's margin puts above it.
 	// Where the page scrolled to meet it, as laid out while it's in its place.
 	ui.Watch(sc.Y, func(y, _ float32) {
 		if !p.pinned.Peek() {

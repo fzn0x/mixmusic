@@ -163,6 +163,7 @@ func (s *shell) clipTold(st videoStatus) bool {
 			m.broken[t.ID] = true
 			log.Printf("mixmusic: the moving cover of %s doesn't play: %s", t.ID, st.Failed)
 			s.svc.Player.BreakMovingCover(t, st.Src)
+			s.touch()
 		}
 		return true
 	}

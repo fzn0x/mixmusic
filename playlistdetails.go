@@ -187,6 +187,7 @@ func (s *shell) retitle(p media.Playlist, name, about *string) {
 	}
 	if l, ok := s.loads["playlist:"+p.ID].(*loaded[media.Playlist]); ok && l.done {
 		set(&l.value)
+		l.changed()
 	}
 	if l, ok := s.loads[string(p.Source)+":playlists"].(*loaded[[]media.Playlist]); ok && l.done {
 		l.value = slices.Clone(l.value)
@@ -195,7 +196,9 @@ func (s *shell) retitle(p media.Playlist, name, about *string) {
 				set(&l.value[i])
 			}
 		}
+		l.changed()
 	}
+	s.loadsChanged()
 }
 
 // deleteSpotifyPlaylist asks, then deletes a playlist the user made on

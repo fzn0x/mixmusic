@@ -34,6 +34,8 @@ type settingsFind struct {
 	// reveal is the group a link to it in its section scrolls into view,
 	// once the section shows.
 	reveal string
+	// revealing is set as the section being made has that group.
+	revealing bool
 	// typedAt is when the query changed, and told the query whose matches
 	// screen readers heard of.
 	typedAt time.Time

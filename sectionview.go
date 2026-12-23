@@ -5,6 +5,8 @@ import (
 
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
+
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // The pages whose pivots switch their sections, Settings, the Library,
@@ -61,10 +63,20 @@ func (s *shell) sectionView(r *ui.Route, section func(tab string)) {
 	// starts: only the sections after it place the page.
 	first := true
 	ui.Current().Post(func() { first = false })
+	page := s.cur
 	r.View(func(in *ui.Route) {
 		in.Transition(ui.PageFade)
 		s.placeSection(in, sc, !first && s.capScroll == nil, func() (float32, bool) { return start, measured })
-		section(strings.TrimPrefix(in.Path(), "/"))
+		// The page is at the section's path while the section shows.
+		path := ui.Untrack(s.router.Path)
+		s.alsoAt(pg, path)
+		s.inPage(s.sectionOf(page, path), func() {
+			if tab := strings.TrimPrefix(in.Path(), "/"); oneSection(tab) {
+				section(tab)
+			} else {
+				s.nothingHere(locales.ShellLostWhy())
+			}
+		})
 	})
 }
 

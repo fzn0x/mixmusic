@@ -36,4 +36,6 @@ type stateCoreB struct {
 	queryText, queryTyped *ui.Signal[string]
 	searchCombo           *ui.ComboboxParts
 	searchIn              *ui.TextInputElement
+	// fields are the text fields made last, by name (sameField).
+	fields map[string]ui.Element
 }

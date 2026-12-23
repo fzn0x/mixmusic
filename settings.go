@@ -100,7 +100,10 @@ func (s *shell) settingsPage(r *ui.Route) {
 					defer f.end()
 					if !f.on() {
 						s.settingsOf(tabs[selected])
-						f.reveal = "" // a group the section doesn't show
+						if !f.revealing {
+							f.reveal = "" // a group the section doesn't show
+						}
+						f.revealing = false
 						return
 					}
 					for _, t := range tabs {
@@ -223,8 +226,14 @@ func (s *shell) groupWith(title string, links, rows func()) {
 	// The group a search's link showed in its section comes into view, once
 	// it is laid out.
 	if f.reveal != "" && f.reveal == title && f.current {
-		f.reveal = ""
-		ui.Current().Post(func() { g.ScrollIntoView(ui.ScrollIntoViewOptions{Align: style.Start}) })
+		// Made again before it was, the one that stays does.
+		f.revealing = true
+		ui.Current().Post(func() {
+			if g.Valid() && f.reveal == title {
+				f.reveal = ""
+				g.ScrollIntoView(ui.ScrollIntoViewOptions{Align: style.Start})
+			}
+		})
 	}
 	g.Children(func() {
 		s.sectionHead(title, links)

@@ -207,6 +207,7 @@ func (s *shell) filterBox(key, placeholder, label string, query *ui.Signal[strin
 				clear()
 				return true
 			})
+		s.sameField(key, in.Element)
 		if focus {
 			in.AutoFocus()
 		}

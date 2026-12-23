@@ -53,9 +53,8 @@ const panelPath = ""
 // shown.
 func (s *shell) shownKeys() map[string]bool {
 	keys := map[string]bool{}
-	path := s.router.Path()
 	for pg := range s.pages {
-		if pg.path != path && pg.path != panelPath {
+		if !s.showsPage(pg) {
 			continue
 		}
 		for key := range pg.keys {

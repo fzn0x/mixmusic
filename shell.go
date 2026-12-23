@@ -176,24 +176,50 @@ func (s *shell) mainPane() {
 // loads: screen readers read the name as the page shows (#915).
 func (s *shell) titleByHead(r *ui.Route) { r.Title(s.cur.title) }
 
-// pageCtx is a page the router keeps made: its path, its title as its head
-// names it, and the keys of what it fetched, which a refresh asks again for
-// while it shows.
+// pageCtx is a page the router keeps made, or a part of one, made again on
+// its own (island): its path, its title as its head names it, and the keys
+// of what it fetched, which a refresh asks again for while it shows.
 type pageCtx struct {
 	path  string
 	title *ui.Signal[string]
 	keys  map[string]bool
+	// sections is set for a page of sections (sectionView), and what is of
+	// it but not of one of them: it shows whichever section does.
+	sections *bool
 }
 
 // newPage is the page of path, which the shell knows of while it is made.
 func (s *shell) newPage(path string) *pageCtx {
-	pg := &pageCtx{path: path, title: ui.NewSignal(""), keys: map[string]bool{}}
+	return s.madePage(&pageCtx{path: path, title: ui.NewSignal(""), sections: new(bool)})
+}
+
+// partOf is a part of pg, made again on its own: what it fetches is the
+// page's until then.
+func (s *shell) partOf(pg *pageCtx) *pageCtx {
+	return s.madePage(&pageCtx{path: pg.path, title: pg.title, sections: pg.sections})
+}
+
+// sectionOf is the section of pg at path, a part of it that shows alone.
+func (s *shell) sectionOf(pg *pageCtx, path string) *pageCtx {
+	*pg.sections = true
+	return s.madePage(&pageCtx{path: path, title: pg.title, sections: new(bool)})
+}
+
+func (s *shell) madePage(pg *pageCtx) *pageCtx {
+	pg.keys = map[string]bool{}
 	if s.pages == nil {
 		s.pages = map[*pageCtx]bool{}
 	}
 	s.pages[pg] = true
 	ui.OnCleanup(func() { delete(s.pages, pg) })
 	return pg
+}
+
+// showsPage tells whether pg shows, as the router's page or as the side
+// panel's.
+func (s *shell) showsPage(pg *pageCtx) bool {
+	path := s.router.Path()
+	return pg.path == path || pg.path == panelPath || *pg.sections && section(pg.path) == section(path)
 }
 
 // inPage runs fn, which builds a part of pg: what fn fetches is pg's, and
@@ -219,11 +245,25 @@ func (s *shell) inPage(pg *pageCtx, fn func()) {
 // outside it, or on the shell.
 func (s *shell) island(fn func()) {
 	pg := s.cur
-	ui.Dynamic(func() {
-		if pg == nil || pg.path == panelPath || s.router.Path() == pg.path {
+	if pg == nil {
+		ui.Dynamic(func() {
 			s.viewVer.Get()
+			s.inPage(nil, fn)
+		})
+		return
+	}
+	// A page the router keeps while another shows is made again as it
+	// shows once more, if something was touched since.
+	var seen int
+	ver := ui.NewMemo(func() int {
+		if s.showsPage(pg) {
+			seen = s.viewVer.Get()
 		}
-		s.inPage(pg, fn)
+		return seen
+	})
+	ui.Dynamic(func() {
+		ver.Get()
+		s.inPage(s.partOf(pg), fn)
 	})
 }
 
@@ -330,14 +370,20 @@ func (s *shell) pageOf(r *ui.Route) {
 
 // lost stands for a page there is none of, saying why.
 func (s *shell) lost(why string) {
-	k := &s.lk
 	s.pageScroll(func() {
 		s.pageHeader(locales.ShellLost(), nil, nil)
-		ui.Text(k.words(locales.ShellNothingHere())).Style(style.FontSize(k.bigSize()), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display), style.TextColor(k.accent))
-		ui.Text(why).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.Margin(0, 0, 24))
-		s.button("go-home", locales.ShellGoHome(), true).OnClick(func() {
-			s.navigate("/")
-		})
+		s.nothingHere(why)
+	})
+}
+
+// nothingHere is what a page there is none of shows, and a section there is
+// none of: why, and the way home.
+func (s *shell) nothingHere(why string) {
+	k := &s.lk
+	ui.Text(k.words(locales.ShellNothingHere())).Style(style.FontSize(k.bigSize()), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display), style.TextColor(k.accent))
+	ui.Text(why).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.Margin(0, 0, 24))
+	s.button("go-home", locales.ShellGoHome(), true).OnClick(func() {
+		s.navigate("/")
 	})
 }
 

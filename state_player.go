@@ -24,6 +24,8 @@ type statePlayer struct {
 	// identifyOpenSig and identifyCardSig back identifyOpen and identifyCard.
 	identifyOpenSig *ui.Signal[bool]
 	identifyCardSig *ui.Signal[string]
+	identifyQuerySig *ui.Signal[string]
+	identifyClearSig *ui.Signal[bool]
 }
 
 // seekSig is the signal of the seek bars' value, made as the first bar is.
@@ -86,4 +88,20 @@ func (s *shell) identifyCard() *ui.Signal[string] {
 		s.identifyCardSig = ui.NewSignal("")
 	}
 	return s.identifyCardSig
+}
+
+// identifyQuery is the search of Library › Identified, and identifyClearing
+// whether Clear asks (identify_history.go): they outlive the tab's remakes.
+func (s *shell) identifyQuery() *ui.Signal[string] {
+	if s.identifyQuerySig == nil {
+		s.identifyQuerySig = ui.NewSignal("")
+	}
+	return s.identifyQuerySig
+}
+
+func (s *shell) identifyClearing() *ui.Signal[bool] {
+	if s.identifyClearSig == nil {
+		s.identifyClearSig = ui.NewSignal(false)
+	}
+	return s.identifyClearSig
 }

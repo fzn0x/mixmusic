@@ -24,44 +24,42 @@ import (
 // identifiedHistory is the tab's content.
 func (s *shell) identifiedHistory() {
 	k := &s.lk
-	v := &s.identify
+	query := s.identifyQuery()
 	all := s.a.Identified()
 	if len(all) == 0 {
 		return // the tab goes as its last song does
 	}
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Row().Style(style.Gap(8), style.Wrap(true), style.Align(style.Center)).Margin(0, 0, 16).Children(func() {
+	ui.Row().Style(style.Gap(8), style.Wrap(true), style.Align(style.Center), style.Margin(0, 0, 16)).Children(func() {
 		s.button("identified-new", locales.CmdIdentify(), true).OnClick(func() {
 			s.openIdentify()
 		})
-		// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep v.query in a *ui.Signal and pass it
-		keyboard(ui.TextInput(&v.query).Key("identified-search"), fieldFind).Placeholder(locales.IdentifiedSearch()).
-			Label(locales.IdentifiedSearch()).Style(style.Width(260))
-		// TODO(mygo 1.0): this handler changes v.clearing, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		keyboard(ui.TextInput(query), fieldFind).Placeholder(locales.IdentifiedSearch()).
+			Key("identified-search").Label(locales.IdentifiedSearch()).Style(style.Width(260))
 		s.button("identified-clear", locales.IdentifiedClear(), false).OnClick(func() {
-			v.clearing = true
+			s.identifyClearing().Set(true)
 		})
 	})
-	if s.confirm("identified-clear", &v.clearing, locales.IdentifiedClear(), locales.IdentifiedClearQuestion(), locales.LibraryClear()) {
+	s.confirm("identified-clear", s.identifyClearing(), locales.IdentifiedClear(), locales.IdentifiedClearQuestion(), locales.LibraryClear(), func() {
 		if err := s.a.ClearIdentified(); err != nil {
 			s.tell(noticeOf(err))
 		}
-	}
-	shown := searchIdentified(all, v.query)
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if len(shown) == 0 {
-		ui.Text(locales.IdentifiedNoMatch(strings.TrimSpace(v.query))).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
-		return
-	}
-	now := time.Now()
-	last := ""
-	for _, e := range shown {
-		if g := identifiedGroup(e.At, now); g != last {
-			last = g
-			s.sectionTitle(g)
+	})
+	ui.Dynamic(func() {
+		shown := searchIdentified(all, query.Get())
+		if len(shown) == 0 {
+			ui.Text(locales.IdentifiedNoMatch(strings.TrimSpace(query.Peek()))).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
+			return
 		}
-		s.identifiedRow(e)
-	}
+		now := time.Now()
+		last := ""
+		for _, e := range shown {
+			if g := identifiedGroup(e.At, now); g != last {
+				last = g
+				s.sectionTitle(g)
+			}
+			s.identifiedRow(e)
+		}
+	})
 }
 
 // searchIdentified returns the songs of all that hold every word of query,
@@ -121,13 +119,7 @@ func identifiedGroup(at, now time.Time) string {
 func (s *shell) identifiedRow(e app.Identified) {
 	k := &s.lk
 	song := e.Song
-	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-	row := s.buttonBase().Style(style.Direction(style.Horizontal), style.Gap(12), style.Align(style.Center), style.Padding(6, 8), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer)).Label(song.Title)
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	if row.Hovered() {
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		row.Background(k.hover)
-	}
+	row := s.buttonBase().Key("identified-row-"+e.ID).Style(style.Direction(style.Horizontal), style.Gap(12), style.Align(style.Center), style.Padding(6, 8), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer), s.hover(style.Background(k.hover))).Label(song.Title)
 	row.OnClick(func() {
 		s.showCard(e)
 	})

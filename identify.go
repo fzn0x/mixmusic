@@ -52,7 +52,7 @@ func (s *shell) identifyCommands() []command {
 
 // openIdentify opens the sheet and starts listening to the source heard
 // last: a file waits for the user to choose one.
-	v := &s.identify
+func (s *shell) openIdentify() {
 	s.identifyOpen().Set(true)
 	s.identifyCard().Set("")
 	if t := s.a.IdentifyState(); t.Running {

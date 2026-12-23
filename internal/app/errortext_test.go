@@ -68,7 +68,7 @@ func TestStreamReasonText(t *testing.T) {
 	t.Cleanup(func() { i18n.SetLocaleFunc(func() string { return was }) })
 	for _, reason := range []string{stream.ReasonBot, stream.ReasonThrottled, stream.ReasonAdults, stream.ReasonSignedIn,
 		stream.ReasonCountry, stream.ReasonPrivate, stream.ReasonMembers, stream.ReasonPremium, stream.ReasonNoFormat,
-		stream.ReasonGone, stream.ReasonRefused, stream.ReasonStalled} {
+		stream.ReasonGone, stream.ReasonRefused, stream.ReasonRefusedOld, stream.ReasonStalled} {
 		if got, ok := streamReasonText(reason); !ok || !strings.HasPrefix(got, "[") {
 			t.Errorf("the reason %q says %q", reason, got)
 		}

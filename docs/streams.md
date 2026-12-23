@@ -282,7 +282,9 @@ Of a video's audio, MixMusic picks:
   a track they found, MixMusic finds it again with yt-dlp's full run
   first, for 10 minutes, and every track while it refused one of two
   tracks so. The visionOS ways still look when the full run finds
-  nothing. The log
+  nothing, or takes more than 40 seconds. This takes a JavaScript runtime:
+  without one, yt-dlp's full run asks as the visionOS app too, and
+  MixMusic keeps the usual order. The log
   says which way found each refused stream, and YouTube's answer. When
   nothing it finds plays, the track says "YouTube refused to send its
   audio; try again in a while", and asks to update yt-dlp only while a

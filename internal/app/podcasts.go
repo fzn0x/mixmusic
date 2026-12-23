@@ -22,6 +22,11 @@ import (
 // Music: no recording of it is there.
 var errSpotifyEpisode = errors.New("Spotify's podcasts play only from Spotify: choose “In MixMusic, from Spotify” or “On Spotify Connect” in Settings › Playback")
 
+// errSpotifyEpisodeWebSession is why a Spotify episode doesn't play while
+// signed in with a web session that can't stream: no choice in Settings ›
+// Playback plays it, a sign-in with a Client ID does.
+var errSpotifyEpisodeWebSession = errors.New("Spotify's podcasts play only from Spotify, which a Spotify web session (sp_dc) can't do: sign in with a Client ID in Settings › Accounts")
+
 // errSpotifyShows is why Spotify's podcasts don't show signed out.
 var errSpotifyShows = errors.New("sign in to Spotify in Settings › Accounts to open its podcasts")
 
@@ -110,9 +115,11 @@ func (c *Catalog) MoreEpisodes(ctx context.Context, show media.Ref, more string)
 
 // SpotifyEpisodesPlay reports whether Spotify's episodes play, as the
 // settings play Spotify: from Spotify, not from YouTube Music, which a
-// Spotify that's off plays from too.
+// Spotify that's off plays from too. A web session that can't stream
+// plays them neither way: Spotify Connect's Web API refuses its token as
+// well (#1514).
 func (c *Catalog) SpotifyEpisodesPlay() bool {
-	return c.a.spotifyPlays(c.a.settings.Get()) != settings.SpotifyPlaybackMatch
+	return !c.a.webSessionCantStream() && c.a.spotifyPlays(c.a.settings.Get()) != settings.SpotifyPlaybackMatch
 }
 
 // Podcasts returns the podcasts the user follows in MixMusic, the last

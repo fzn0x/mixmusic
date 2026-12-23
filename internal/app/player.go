@@ -158,6 +158,9 @@ func (p *Player) PrepareStream(ctx context.Context, track media.Track) (Playback
 		}
 	}
 	if track.Source == media.SourceSpotify && track.IsEpisode() {
+		if p.a.webSessionCantStream() {
+			return PlaybackSource{}, errSpotifyEpisodeWebSession
+		}
 		return PlaybackSource{}, errSpotifyEpisode
 	}
 	// A download plays, but in another audio track than the one the user

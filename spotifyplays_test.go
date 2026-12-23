@@ -86,3 +86,40 @@ func TestSpotifyLocksFollowSignIn(t *testing.T) {
 		}
 	}
 }
+
+// TestSpotifyPodcastWebSession has a Spotify podcast's page, with a web
+// session, ask for a sign-in with a Client ID in Settings › Accounts, not
+// for a choice of Settings › Playback, whichever is chosen: none plays its
+// episodes (#1516). With a Client ID and In MixMusic, it asks nothing.
+func TestSpotifyPodcastWebSession(t *testing.T) {
+	sp := media.Podcast{ID: "sp:s1", Source: media.SourceSpotify, Title: "The Daily Thing", Authors: []media.Ref{},
+		Episodes: []media.Track{{ID: "sp:e1", Source: media.SourceSpotify, Title: "Monday", Episode: &media.Episode{Released: "2026-11"}}}}
+	for _, mode := range []settings.SpotifyPlayback{settings.SpotifyPlaybackHere, settings.SpotifyPlaybackMatch} {
+		s := newTestShell(t)
+		if _, err := s.svc.Preferences.Update(func(st *settings.Settings) { st.SpotifyOn, st.SpotifyPlayback = true, mode }); err != nil {
+			t.Fatal(err)
+		}
+		signedInAs(s, app.SpotifyAccount{SignedIn: true, WebSession: true})
+		s.loads["podcast:sp:s1"] = &loaded[media.Podcast]{done: true, value: sp}
+		tt := testerOf(t, s, 1280, 1000)
+		show(s, tt, podcastPath("sp:s1"))
+		if !showsText(tt.Texts(), "Client ID") || !showsText(tt.Texts(), "Settings › Accounts") || showsText(tt.Texts(), "Settings › Playback") {
+			t.Errorf("%s, the page shows %q", mode, tt.Texts())
+		}
+		click(t, s, tt, "Settings › Accounts")
+		if got := s.router.Path(); got != "/settings/accounts" {
+			t.Errorf("%s, the link opens %q", mode, got)
+		}
+	}
+	s := newTestShell(t)
+	if _, err := s.svc.Preferences.Update(func(st *settings.Settings) { st.SpotifyOn, st.SpotifyPlayback = true, settings.SpotifyPlaybackHere }); err != nil {
+		t.Fatal(err)
+	}
+	signedInAs(s, app.SpotifyAccount{SignedIn: true, Streaming: true})
+	s.loads["podcast:sp:s1"] = &loaded[media.Podcast]{done: true, value: sp}
+	tt := testerOf(t, s, 1280, 1000)
+	show(s, tt, podcastPath("sp:s1"))
+	if showsText(tt.Texts(), "Client ID") || showsText(tt.Texts(), "Settings ›") {
+		t.Errorf("with a Client ID, the page shows %q", tt.Texts())
+	}
+}

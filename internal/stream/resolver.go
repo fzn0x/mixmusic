@@ -599,11 +599,14 @@ func (r *Resolver) resolve(ctx context.Context, videoID string, quality Quality)
 // never the stream's URL, which carries the user's IP address.
 func (r *Resolver) signedOutWays(ctx context.Context, videoID string, quality Quality) (Stream, error) {
 	start := time.Now()
-	// YouTube refused a stream the visionOS ways found: the full run looks
-	// first, then they do, when it found none (refusedways.go).
+	// YouTube refused streams the visionOS ways found: the full run looks
+	// first, when it asks as other clients, for fullFirstTimeout at most,
+	// then they do, when it found none (refusedways.go).
 	var full error
-	if r.passesVisionOS(videoID) {
-		s, err := r.ytdlp(ctx, videoID, quality)
+	if r.passesVisionOS(videoID) && r.asksOtherClients() {
+		fctx, cancel := context.WithTimeout(ctx, fullFirstTimeout)
+		s, err := r.ytdlp(fctx, videoID, quality)
+		cancel()
 		took := time.Since(start).Round(10 * time.Millisecond)
 		switch {
 		case err == nil:
@@ -765,7 +768,13 @@ func (e slowError) Is(target error) bool { return target == errStalled }
 // YouTube's player API tells only of: its URL plays once yt-dlp solved a
 // challenge, which takes a JavaScript runtime. A resolver without tools,
 // as in tests, runs a yt-dlp of its own.
-func (r *Resolver) findsSurround() bool {
+func (r *Resolver) findsSurround() bool { return r.asksOtherClients() }
+
+// asksOtherClients reports whether yt-dlp's full run asks YouTube as its
+// default clients, with the JavaScript runtime that solves their
+// challenge: without one, yt-dlp asks as the visionOS app alone, as the
+// quick run does (refusedways.go).
+func (r *Resolver) asksOtherClients() bool {
 	if r.Tools == nil {
 		return true
 	}

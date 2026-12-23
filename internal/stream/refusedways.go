@@ -14,8 +14,10 @@ import (
 // streams they found twice, its stream is found by yt-dlp's full run
 // first, which asks as its default clients, for refusalPass, and every
 // video's while refusalsToPass videos' were refused so. The visionOS ways
-// still look after the full run finds none. A refusal of the full run's
-// stream has its video found the visionOS ways first again.
+// still look after the full run finds none, or takes fullFirstTimeout. A
+// refusal of the full run's stream has its video found the visionOS ways
+// first again. Without a JavaScript runtime, the full run asks as the
+// visionOS app too: nothing is passed then (asksOtherClients).
 
 const (
 	// refusalPass is how long the refusals of streams the visionOS ways
@@ -28,6 +30,11 @@ const (
 	// maxRefusedWays bounds the videos a resolver keeps refusals of.
 	maxRefusedWays = 256
 )
+
+// fullFirstTimeout bounds the full run that looks first, which leaves the
+// rest of resolveTimeout to the visionOS ways, as quickTimeout leaves it
+// to the full run. Tests shorten it.
+var fullFirstTimeout = 40 * time.Second
 
 // urlRefused is YouTube's audio servers refusing a stream's URL: its HTTP
 // status, 403 or 410. It is errExpired, as the windows tell it.

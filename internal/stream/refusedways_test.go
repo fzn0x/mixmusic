@@ -3,15 +3,20 @@ package stream
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/fzn0x/mixmusic/internal/tools"
 )
 
 // visionOSTube is a YouTube that refuses the audio of the streams the
@@ -191,5 +196,112 @@ func TestRefusalWords(t *testing.T) {
 	// Without a yt-dlp to ask, the refusal stays as it is.
 	if err := NewProxy(NewResolver(nil, "")).asOld(refused); err != error(refused) {
 		t.Errorf("asOld = %v", err)
+	}
+}
+
+// passing is a resolver whose visionOS ways are passed for testID, as
+// YouTube refused two streams they found of it, and whose yt-dlp runs
+// answer as full and quick say, keeping the order they ran in.
+func passing(t *testing.T, full, quick func(ctx context.Context) ([]byte, error)) (*Resolver, func() []Route) {
+	t.Helper()
+	r := NewResolver(nil, "")
+	var mu sync.Mutex
+	var runs []Route
+	r.Run = func(ctx context.Context, args ...string) ([]byte, error) {
+		route, answer := RouteFull, full
+		if slices.Contains(args, quickArgs) {
+			route, answer = RouteQuick, quick
+		}
+		mu.Lock()
+		runs = append(runs, route)
+		mu.Unlock()
+		return answer(ctx)
+	}
+	r.Refused(testID, RouteQuick)
+	r.Refused(testID, RoutePlayerAPI)
+	return r, func() []Route {
+		mu.Lock()
+		defer mu.Unlock()
+		return slices.Clone(runs)
+	}
+}
+
+// stream is a yt-dlp answer of a stream at u.
+func stream(u string) func(context.Context) ([]byte, error) {
+	return func(context.Context) ([]byte, error) {
+		return fmt.Appendf(nil, `{"url": "%s?expire=%d", "ext": "webm", "acodec": "opus", "filesize": 1000}`, u, time.Now().Add(6*time.Hour).Unix()), nil
+	}
+}
+
+// TestFullRunFirstFindsNoneThenVisionOS has the visionOS ways look once
+// the full run that looked first found no stream, without running the
+// full run again.
+func TestFullRunFirstFindsNoneThenVisionOS(t *testing.T) {
+	r, runs := passing(t, func(context.Context) ([]byte, error) { return nil, errors.New("ERROR: no formats") }, stream("https://example.com/quick"))
+	s, err := r.Resolve(context.Background(), testID)
+	if err != nil || s.Route != RouteQuick {
+		t.Fatalf("Resolve = %+v, %v", s, err)
+	}
+	if got := runs(); !slices.Equal(got, []Route{RouteFull, RouteQuick}) {
+		t.Errorf("runs %q, want the full run, then the quick run alone", got)
+	}
+}
+
+// TestFullRunFirstTakesItsTime bounds the full run that looks first, as
+// a network where yt-dlp stalls would leave the visionOS ways no time:
+// they look once it ran fullFirstTimeout.
+func TestFullRunFirstTakesItsTime(t *testing.T) {
+	was := fullFirstTimeout
+	fullFirstTimeout = 50 * time.Millisecond
+	t.Cleanup(func() { fullFirstTimeout = was })
+	r, runs := passing(t, func(ctx context.Context) ([]byte, error) { <-ctx.Done(); return nil, ctx.Err() }, stream("https://example.com/quick"))
+	start := time.Now()
+	s, err := r.Resolve(context.Background(), testID)
+	if err != nil || s.Route != RouteQuick || time.Since(start) > 5*time.Second {
+		t.Fatalf("Resolve = %+v, %v, in %s", s, err, time.Since(start))
+	}
+	if got := runs(); !slices.Equal(got, []Route{RouteFull, RouteQuick}) {
+		t.Errorf("runs %q", got)
+	}
+}
+
+// TestPassedVisionOSAsksNoPlayerAPI has a video whose visionOS streams
+// YouTube refused twice found by the full run alone: the player API, which
+// asks as that app too, isn't asked first.
+func TestPassedVisionOSAsksNoPlayerAPI(t *testing.T) {
+	f := newFakeTube(t)
+	r, runs := passing(t, stream("https://example.com/full"), stream("https://example.com/quick"))
+	r.Direct = f.direct()
+	s, err := r.Resolve(context.Background(), testID)
+	if err != nil || s.Route != RouteFull {
+		t.Fatalf("Resolve = %+v, %v", s, err)
+	}
+	if n := len(f.players()); n != 0 {
+		t.Errorf("the player API was asked %d times", n)
+	}
+	if got := runs(); !slices.Equal(got, []Route{RouteFull}) {
+		t.Errorf("runs %q, want the full run alone", got)
+	}
+}
+
+// TestPassNeedsAJavaScriptRuntime keeps the visionOS ways first where
+// yt-dlp has no JavaScript runtime: its full run then asks as the visionOS
+// app too, and would find a stream of the kind YouTube refused.
+func TestPassNeedsAJavaScriptRuntime(t *testing.T) {
+	dir := t.TempDir()
+	ytdlp := filepath.Join(dir, "yt-dlp")
+	if err := os.WriteFile(ytdlp, []byte("yt-dlp"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	m := tools.New(t.TempDir())
+	m.Configure(ytdlp, "none") // a runtime of a name yt-dlp knows none of
+	r, runs := passing(t, stream("https://example.com/full"), stream("https://example.com/quick"))
+	r.Tools = m
+	s, err := r.Resolve(context.Background(), testID)
+	if err != nil || s.Route != RouteQuick {
+		t.Fatalf("Resolve = %+v, %v", s, err)
+	}
+	if got := runs(); !slices.Equal(got, []Route{RouteQuick}) {
+		t.Errorf("runs %q, want the quick run first", got)
 	}
 }

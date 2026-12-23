@@ -200,6 +200,29 @@ func TestLyricsRomajiReadsKanji(t *testing.T) {
 	}
 }
 
+// TestLyricsRomajiNextSong reads the kanji of a song started while the
+// dictionary downloads for the lyrics of the song before it.
+func TestLyricsRomajiNextSong(t *testing.T) {
+	data := moduleDictionary(t)
+	g := &gate{open: make(chan struct{}), answer: func(w http.ResponseWriter, r *http.Request) { w.Write(data) }}
+	s, tt := romajiFrom(t, g)
+	const note = "The readings of kanji are downloading: kanji show as they are until then."
+	until(t, s, tt, "the note of the download", func() bool { return tt.HasText(note) })
+	next := testTracks[1]
+	s.loads["lyrics:"+next.ID] = &loaded[lyrics.Lyrics]{done: true, value: lyrics.Lyrics{Synced: true, Source: "Unison", Language: "ja", Lines: kiteLines}}
+	s.p.Next()
+	s.settle(t, func(st player.State) bool { return st.Playing && st.Index == 1 })
+	until(t, s, tt, "the note for the next song", func() bool {
+		l, ok := s.loads[romajiKey(next)].(*loaded[romaji.Lines])
+		return ok && l.done && tt.HasText(note)
+	})
+	g.let()
+	untilRomaji(t, s, tt, "kami no tako")
+	if tt.HasText(note) {
+		t.Errorf("the note stays: %q", tt.Texts())
+	}
+}
+
 // TestLyricsRomajiOnceReady makes again the romaji of lyrics made while
 // the dictionary couldn't be downloaded, once it downloaded for others.
 func TestLyricsRomajiOnceReady(t *testing.T) {

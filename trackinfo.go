@@ -58,9 +58,9 @@ func (s *shell) trackInfoItem(m *ui.Menu, t media.Track) {
 // more where they failed (trackinfolikes.go).
 func (s *shell) showTrackInfo(t media.Track) {
 	s.trackInfo = trackInfoView{track: t}
-	s.trackInfoSubject().Set(t.ID)
 	s.forget(trackInfoKey(t))
 	s.forgetFailedLikes(t)
+	s.trackInfoSubject().Set(t.ID)
 }
 
 func trackInfoKey(t media.Track) string { return "track-info:" + t.ID }

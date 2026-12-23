@@ -84,12 +84,12 @@ func (s *shell) saveForLater(t media.Track, on bool) {
 		s.update(func() {
 			switch {
 			case err != nil:
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			case on:
-				s.notes = append(s.notes, notice(locales.PodcastsSavedForLater(t.Title)))
+				s.tell(notice(locales.PodcastsSavedForLater(t.Title)))
 			default:
-				s.notes = append(s.notes, notice(locales.PodcastsRemovedFromSaved(t.Title)))
+				s.tell(notice(locales.PodcastsRemovedFromSaved(t.Title)))
 			}
 			s.laterChanged(t, on)
 		})

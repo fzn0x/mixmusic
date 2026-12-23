@@ -111,7 +111,7 @@ func (s *shell) loadMoreEpisodes(e *episodePages, show media.Ref) {
 			switch {
 			case err != nil:
 				e.failed = true
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			case e.more == more:
 				e.episodes = append(e.episodes, page.Episodes...)
 				e.more = page.More
@@ -282,13 +282,13 @@ func (s *shell) followPodcast(key string, p media.Podcast, saved *bool, on bool)
 		s.update(func() {
 			delete(s.keeping, key)
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
 			if on {
-				s.notes = append(s.notes, notice(locales.PodcastsFollowed(p.Title)))
+				s.tell(notice(locales.PodcastsFollowed(p.Title)))
 			} else {
-				s.notes = append(s.notes, notice(locales.PodcastsUnfollowed(p.Title)))
+				s.tell(notice(locales.PodcastsUnfollowed(p.Title)))
 			}
 			if s.signedIn(p.Source) {
 				*saved = on
@@ -588,9 +588,9 @@ func (s *shell) playPodcast(id string) {
 		s.update(func() {
 			switch {
 			case err != nil:
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			case len(p.Episodes) == 0:
-				s.notes = append(s.notes, notice(locales.PodcastsNothingToPlay()))
+				s.tell(notice(locales.PodcastsNothingToPlay()))
 			default:
 				at := max(s.resumable(p.Episodes), 0)
 				s.p.PlayTracks(episodeQueue(p.Episodes, at, s.episodePlayed), 0)

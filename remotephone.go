@@ -121,7 +121,7 @@ func (s *shell) phoneSettings() {
 			// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			s.button("phone-remove-"+p.ID, locales.RemoteRemove(), false).Label(locales.RemoteRemoveLabel(p.Name)).OnClick(func() {
 				rc.RemovePhone(p.ID)
-				s.notes = append(s.notes, notice(locales.RemoteRemoved(p.Name)))
+				s.tell(notice(locales.RemoteRemoved(p.Name)))
 			})
 		}, "paired phone remove")
 	}
@@ -187,7 +187,7 @@ func (s *shell) setPhoneRemote(on bool) {
 			v.turning = nil
 			s.firewall.reread()
 			if err != nil {
-				s.notes = append(s.notes, remoteNotice(err))
+				s.tell(remoteNotice(err))
 			}
 		})
 	}()
@@ -216,7 +216,7 @@ func (s *shell) phoneSet(change func() error) {
 		err := change()
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, remoteNotice(err))
+				s.tell(remoteNotice(err))
 			}
 		})
 	}()

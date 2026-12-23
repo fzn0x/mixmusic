@@ -62,7 +62,7 @@ var restartApp = func(s *shell) { go s.svc.System.Restart() }
 // MixMusic and open it again, which swaps it in at the start (#1229).
 func (s *shell) swapIn() {
 	if onPhone {
-		s.notes = append(s.notes, notice(locales.BackupPhoneRestart()))
+		s.tell(notice(locales.BackupPhoneRestart()))
 		return
 	}
 	restartApp(s)
@@ -233,7 +233,7 @@ func (s *shell) chooseBackupFolder(start string, then func()) {
 		s.update(func() {
 			switch {
 			case err != nil:
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			case len(paths) > 0:
 				s.set.BackupFolder = paths[0]
 				s.save()
@@ -339,7 +339,7 @@ func (s *shell) backupDialogs() {
 			err := s.a.Backups().StageUndo()
 			s.update(func() {
 				if err != nil {
-					s.notes = append(s.notes, player.Notice{Message: locales.BackupUndoFailed(errorText(err)), Error: true})
+					s.tell(player.Notice{Message: locales.BackupUndoFailed(errorText(err)), Error: true})
 					return
 				}
 				s.swapIn()
@@ -356,23 +356,23 @@ func (s *shell) tellBackups() bool {
 	if n, err := bk.Failures(); n > s.backups.toldFails {
 		s.backups.toldFails = n
 		if err != nil {
-			s.notes = append(s.notes, player.Notice{Message: locales.BackupAutoFailedNotice(errorText(err)), Error: true})
+			s.tell(player.Notice{Message: locales.BackupAutoFailedNotice(errorText(err)), Error: true})
 		}
 	}
 	ap := bk.TakeApplied()
 	switch {
 	case ap == nil:
 	case ap.Err != nil && ap.Undo:
-		s.notes = append(s.notes, player.Notice{Message: locales.BackupUndoFailed(errorText(ap.Err)), Error: true})
+		s.tell(player.Notice{Message: locales.BackupUndoFailed(errorText(ap.Err)), Error: true})
 	case ap.Err != nil:
-		s.notes = append(s.notes, player.Notice{Message: locales.BackupSwapFailed(errorText(ap.Err)), Error: true})
+		s.tell(player.Notice{Message: locales.BackupSwapFailed(errorText(ap.Err)), Error: true})
 	case ap.Undone:
-		s.notes = append(s.notes, notice(locales.BackupUndone()))
+		s.tell(notice(locales.BackupUndone()))
 	case ap.Restored:
-		s.notes = append(s.notes, notice(locales.BackupRestored(ap.Backup.Local())))
+		s.tell(notice(locales.BackupRestored(ap.Backup.Local())))
 		if ap.Downloads != nil {
 			if n := ap.Downloads.Songs(); n > 0 {
-				s.notes = append(s.notes, notice(locales.BackupRestoredDownloading(n)))
+				s.tell(notice(locales.BackupRestoredDownloading(n)))
 			}
 		}
 	}
@@ -439,10 +439,10 @@ func (s *shell) saveBackup(parts []backup.Part) {
 		}
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, player.Notice{Message: locales.BackupFailed(errorText(err)), Error: true})
+				s.tell(player.Notice{Message: locales.BackupFailed(errorText(err)), Error: true})
 				return
 			}
-			s.actionToasts = append(s.actionToasts, actionToast{locales.BackupSaved(filepath.Base(path)), showInFolderLabel(), func() { showInFolder(path) }})
+			s.tellAction(actionToast{locales.BackupSaved(filepath.Base(path)), showInFolderLabel(), func() { showInFolder(path) }})
 		})
 	}()
 }
@@ -475,10 +475,10 @@ func (s *shell) saveBackupPhone(parts []backup.Part) {
 		}
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, player.Notice{Message: locales.BackupFailed(errorText(err)), Error: true})
+				s.tell(player.Notice{Message: locales.BackupFailed(errorText(err)), Error: true})
 				return
 			}
-			s.notes = append(s.notes, notice(locales.BackupSaved(name)))
+			s.tell(notice(locales.BackupSaved(name)))
 		})
 	}()
 }
@@ -508,13 +508,13 @@ func (s *shell) chooseRestore() {
 		}
 		s.update(func() {
 			b.opening = true
-			s.notes = append(s.notes, notice(locales.BackupOpening()))
+			s.tell(notice(locales.BackupOpening()))
 		})
 		r, err := s.a.Backups().Open(path)
 		s.update(func() {
 			b.opening = false
 			if err != nil {
-				s.notes = append(s.notes, player.Notice{Message: locales.BackupRefused(filepath.Base(path), errorText(err)), Error: true})
+				s.tell(player.Notice{Message: locales.BackupRefused(filepath.Base(path), errorText(err)), Error: true})
 				return
 			}
 			s.showRestore(r)
@@ -725,7 +725,7 @@ func (s *shell) stageRestore() {
 		s.update(func() {
 			b.staging, b.restore, b.restoring = false, nil, false
 			if err != nil {
-				s.notes = append(s.notes, player.Notice{Message: locales.BackupRestoreFailed(errorText(err)), Error: true})
+				s.tell(player.Notice{Message: locales.BackupRestoreFailed(errorText(err)), Error: true})
 				return
 			}
 			s.swapIn()

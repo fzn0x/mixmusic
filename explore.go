@@ -279,9 +279,9 @@ func (s *shell) newMixOf(tracks []media.Track) {
 	s.promptName(locales.RailNewMix(), locales.RailName(), value, locales.RailCreate(), func(name string) {
 		p, err := s.svc.Collection.CreatePlaylist(name, "", tracks)
 		if err != nil {
-			s.notes = append(s.notes, noticeOf(err))
+			s.tell(noticeOf(err))
 			return
 		}
-		s.notes = append(s.notes, notice(locales.ExploreCreated(p.Title)))
+		s.tell(notice(locales.ExploreCreated(p.Title)))
 	})
 }

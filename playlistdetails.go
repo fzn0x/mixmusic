@@ -165,11 +165,11 @@ func (s *shell) changeDetails(p media.Playlist, name, about string, details bool
 		s.update(func() {
 			delete(s.keeping, key)
 			if err != nil {
-				s.notes = append(s.notes, player.Notice{Message: locales.EditPlaylistFailed(p.Title, errorText(err)), Error: true})
+				s.tell(player.Notice{Message: locales.EditPlaylistFailed(p.Title, errorText(err)), Error: true})
 				return
 			}
 			s.retitle(p, newName, newAbout)
-			s.notes = append(s.notes, notice(locales.EditPlaylistSaved(name)))
+			s.tell(notice(locales.EditPlaylistSaved(name)))
 		})
 	}()
 }
@@ -215,13 +215,13 @@ func (s *shell) deleteSpotifyPlaylist(p media.Playlist) {
 			s.update(func() {
 				delete(s.keeping, key)
 				if err != nil {
-					s.notes = append(s.notes, player.Notice{Message: locales.CollectionDeleteFailed(p.Title, errorText(err)), Error: true})
+					s.tell(player.Notice{Message: locales.CollectionDeleteFailed(p.Title, errorText(err)), Error: true})
 					s.refetch("spotify:playlists")
 					return
 				}
 				s.dropPlaylist("spotify:playlists", p.ID)
 				s.forget("playlist:" + p.ID)
-				s.notes = append(s.notes, notice(locales.EditPlaylistDeletedSpotify(p.Title)))
+				s.tell(notice(locales.EditPlaylistDeletedSpotify(p.Title)))
 				if s.router.Path() == playlistPath(p.ID) {
 					s.router.Replace("/library/spotify")
 				}

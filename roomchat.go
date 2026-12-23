@@ -82,7 +82,7 @@ func (s *shell) roomReactions() {
 			// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			b.OnClick(func() {
 				if err := s.a.Rooms().React(emoji); err != nil {
-					s.notes = append(s.notes, roomNotice(err))
+					s.tell(roomNotice(err))
 				}
 			})
 		}
@@ -225,7 +225,7 @@ func (s *shell) roomChat() {
 		})
 		if send && !ch.Away && strings.TrimSpace(v.draft) != "" {
 			if err := rs.Say(v.draft, v.reply); err != nil {
-				s.notes = append(s.notes, roomNotice(err))
+				s.tell(roomNotice(err))
 				return
 			}
 			v.draft, v.reply = "", 0

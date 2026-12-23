@@ -151,7 +151,7 @@ func (s *shell) chooseImportFiles() {
 		s.update(func() {
 			switch {
 			case err != nil:
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			case len(paths) > 0:
 				s.importFiles(paths)
 			}
@@ -188,7 +188,7 @@ func (s *shell) importText(text string) {
 			_, err := s.importsOf().Paste(text)
 			s.update(func() {
 				if err != nil {
-					s.notes = append(s.notes, player.Notice{Message: locales.PlaylistImportTextFailed(errorText(err)), Error: true})
+					s.tell(player.Notice{Message: locales.PlaylistImportTextFailed(errorText(err)), Error: true})
 					return
 				}
 				s.imports = importView{watching: s.imports.watching}
@@ -202,12 +202,12 @@ func (s *shell) importOpened(o app.ImportOpened, err error) {
 	switch n := len(o.Failed); {
 	case n == 1:
 		f := o.Failed[0]
-		s.notes = append(s.notes, player.Notice{Message: locales.PlaylistImportFailed(f.Name, errorText(f.Err)), Error: true})
+		s.tell(player.Notice{Message: locales.PlaylistImportFailed(f.Name, errorText(f.Err)), Error: true})
 	case n > 1:
 		f := o.Failed[0]
-		s.notes = append(s.notes, player.Notice{Message: locales.PlaylistImportFailedSeveral(n, f.Name, errorText(f.Err)), Error: true})
+		s.tell(player.Notice{Message: locales.PlaylistImportFailedSeveral(n, f.Name, errorText(f.Err)), Error: true})
 	case err != nil:
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 	}
 }
 
@@ -417,10 +417,10 @@ func (s *shell) importHalted(st app.ImportStatus) {
 func (s *shell) importDone(res app.ImportResult, err error) {
 	switch {
 	case err != nil:
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 		return
 	case res.Liked:
-		s.notes = append(s.notes, notice(locales.PlaylistImportDoneLiked(res.Added)))
+		s.tell(notice(locales.PlaylistImportDoneLiked(res.Added)))
 		s.navigate("/library/liked")
 	case len(res.Mixes) == 1:
 		mix := res.Mixes[0]
@@ -428,7 +428,7 @@ func (s *shell) importDone(res app.ImportResult, err error) {
 			locales.PlaylistImportOpen(), func() { s.navigate(playlistPath(mix.ID)) }})
 		s.navigate(playlistPath(mix.ID))
 	default:
-		s.notes = append(s.notes, notice(locales.PlaylistImportDoneMixes(res.Added, len(res.Mixes))))
+		s.tell(notice(locales.PlaylistImportDoneMixes(res.Added, len(res.Mixes))))
 		s.navigate("/library/mixes")
 	}
 	s.imports = importView{watching: s.imports.watching}

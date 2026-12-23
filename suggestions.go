@@ -19,5 +19,5 @@ func (s *shell) hideSuggestionItem(m *ui.Menu, t media.Track) {
 	if !m.Item(locales.PanelHideSuggestion()).Chosen() || !s.svc.Collection.HideSuggestion(t) {
 		return
 	}
-	s.notes = append(s.notes, player.Notice{Message: locales.PanelSuggestionHidden(t.Title), Undo: func() { s.svc.Collection.ShowSuggestion(t) }})
+	s.tell(player.Notice{Message: locales.PanelSuggestionHidden(t.Title), Undo: func() { s.svc.Collection.ShowSuggestion(t) }})
 }

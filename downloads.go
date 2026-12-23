@@ -102,7 +102,7 @@ func (s *shell) download(tracks []media.Track) {
 				msg = locales.DownloadsStartingTrackSpotify(tracks[0].Title)
 			}
 		}
-		s.notes = append(s.notes, notice(msg))
+		s.tell(notice(msg))
 	})
 }
 
@@ -117,7 +117,7 @@ func (s *shell) downloadItems(m *ui.Menu, t media.Track) {
 		// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		m.Item(locales.DownloadsMenuRemove()).OnClick(func() {
 			s.svc.Downloads.Remove(t.ID)
-			s.notes = append(s.notes, notice(locales.DownloadsRemoved(t.Title)))
+			s.tell(notice(locales.DownloadsRemoved(t.Title)))
 		})
 	case downloads.Waiting, downloads.Downloading:
 		m.Item(locales.DownloadsMenuCancel()).OnClick(func() {
@@ -191,7 +191,7 @@ func (s *shell) downloadOf(d *downloadHead) downloadAction {
 		return func() {
 			s.ask(locales.DownloadsRemoveTitle(), question, locales.LibraryRemove(), func() {
 				s.svc.Downloads.RemoveCollection(d.c.ID)
-				s.notes = append(s.notes, notice(locales.DownloadsRemoved(title)))
+				s.tell(notice(locales.DownloadsRemoved(title)))
 			})
 		}
 	}
@@ -247,7 +247,7 @@ func (s *shell) missing(d *downloadHead) int {
 func (s *shell) downloadCollection(d *downloadHead) {
 	tracks := s.downloadableOf(d.tracks)
 	if len(tracks) == 0 {
-		s.notes = append(s.notes, notice(locales.DownloadsNothing()))
+		s.tell(notice(locales.DownloadsNothing()))
 		return
 	}
 	s.confirmDownload(tracks, func() {
@@ -256,7 +256,7 @@ func (s *shell) downloadCollection(d *downloadHead) {
 		if d.c.Total > len(d.tracks) {
 			msg = locales.DownloadsCollectionPartial(collectionTitle(d.c), len(d.tracks), d.c.Total)
 		}
-		s.notes = append(s.notes, notice(msg))
+		s.tell(notice(msg))
 	})
 }
 
@@ -295,7 +295,7 @@ func (s *shell) downloadAlbum(id string) {
 		a, err := s.svc.Catalog.Album(ctx, id)
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
 			s.downloadCollection(albumDownload(a))
@@ -310,7 +310,7 @@ func (s *shell) downloadPlaylist(id string) {
 		p, err := s.svc.Catalog.Playlist(ctx, id)
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
 			s.downloadCollection(playlistDownload(p))
@@ -698,7 +698,7 @@ func (s *shell) downloadsLibrary() {
 				s.ask(locales.DownloadsRemoveAll(), locales.DownloadsRemoveAllQuestion(st.Tracks, byteSize(st.Bytes)),
 					locales.LibraryRemove(), func() {
 						s.svc.Downloads.RemoveAll()
-						s.notes = append(s.notes, notice(locales.DownloadsRemovedAll()))
+						s.tell(notice(locales.DownloadsRemovedAll()))
 					})
 			})
 		})
@@ -953,7 +953,7 @@ func (s *shell) chooseDownloadsFolder(st downloads.Status) {
 		s.update(func() {
 			switch {
 			case err != nil:
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			case dir != "":
 				s.askMoveDownloads(dir, st)
 			}
@@ -990,12 +990,12 @@ func (s *shell) moveDownloads(dir string) {
 		s.update(func() {
 			s.movingDownloads = false
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(errors.New(locales.DownloadsMoveFailed(downloadMoveError(err)))))
+				s.tell(noticeOf(errors.New(locales.DownloadsMoveFailed(downloadMoveError(err)))))
 				return
 			}
 			s.set.DownloadsFolder = got
 			s.save()
-			s.notes = append(s.notes, notice(locales.DownloadsMovedTo(s.svc.Downloads.Folder())))
+			s.tell(notice(locales.DownloadsMovedTo(s.svc.Downloads.Folder())))
 		})
 	}()
 }

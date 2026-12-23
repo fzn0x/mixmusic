@@ -166,7 +166,7 @@ func (s *shell) askRenew(yt app.YouTubeAccount) {
 		}
 		s.renewAsked[ss.ID] = true
 		id := ss.ID
-		s.actionToasts = append(s.actionToasts, actionToast{locales.AccountSettingsYouTubeRenewAsk(ss.Browser, passwordPrompt()), locales.AccountSettingsYouTubeRenewButton(), func() { s.renewYouTube(id) }})
+		s.tellAction(actionToast{locales.AccountSettingsYouTubeRenewAsk(ss.Browser, passwordPrompt()), locales.AccountSettingsYouTubeRenewButton(), func() { s.renewYouTube(id) }})
 	}
 }
 

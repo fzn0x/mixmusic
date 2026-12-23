@@ -432,10 +432,10 @@ func (s *shell) saveImportMisses(name string) {
 			}
 			s.update(func() {
 				if err != nil {
-					s.notes = append(s.notes, noticeOf(err))
+					s.tell(noticeOf(err))
 					return
 				}
-				s.notes = append(s.notes, notice(locales.PlaylistImportMissesSaved(file)))
+				s.tell(notice(locales.PlaylistImportMissesSaved(file)))
 			})
 		}()
 		return
@@ -456,7 +456,7 @@ func (s *shell) saveImportMisses(name string) {
 		}
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
 			s.actionToasts = append(s.actionToasts, actionToast{locales.PlaylistImportMissesSaved(filepath.Base(path)),

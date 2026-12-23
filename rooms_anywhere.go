@@ -74,7 +74,7 @@ func (s *shell) roomReach(h app.HostedRoom) {
 			if in, err := room.ParseLink(h.Link); err == nil {
 				copyText(in.WebLink())
 				rs.LinkCopied()
-				s.notes = append(s.notes, notice(locales.RoomReachCopied()))
+				s.tell(notice(locales.RoomReachCopied()))
 			}
 		})
 	})

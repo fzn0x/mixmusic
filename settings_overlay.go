@@ -45,7 +45,7 @@ func (s *shell) overlayRows() {
 		in, _ := s.settingInput("overlay-port", strconv.Itoa(s.set.OverlayPort), func(v string) {
 			n, err := strconv.Atoi(v)
 			if err != nil || n < 1024 || n > 65535 {
-				s.notes = append(s.notes, noticeOf(errors.New(locales.OverlayPortRange())))
+				s.tell(noticeOf(errors.New(locales.OverlayPortRange())))
 				delete(s.drafts, "overlay-port")
 				return
 			}

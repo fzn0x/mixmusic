@@ -89,7 +89,7 @@ func (s *shell) exportTracks(tracks []media.Track) {
 		}
 	}
 	if len(out) == 0 {
-		s.notes = append(s.notes, notice(deviceWords(locales.ExportOnlyDownloaded, locales.ExportOnlyDownloadedDevice)))
+		s.tell(notice(deviceWords(locales.ExportOnlyDownloaded, locales.ExportOnlyDownloadedDevice)))
 		return
 	}
 	playlist := s.exportPlaylist()
@@ -104,7 +104,7 @@ func (s *shell) exportTracks(tracks []media.Track) {
 		s.update(func() {
 			switch {
 			case err != nil:
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			case dir != "":
 				s.exportTo(out, dir, playlist)
 			}
@@ -193,14 +193,14 @@ func (s *shell) exported(id string, tracks []media.Track, dir string, res app.Ex
 		first := files[0]
 		toast.Action, toast.OnAction = locales.ExportShow(), func() { showInFolder(first) }
 	}
-	s.keyedToasts = append(s.keyedToasts, toast)
+	s.tellKeyed(toast)
 	switch n := len(res.Failed); {
 	case n == 1:
 		f := res.Failed[0]
-		s.notes = append(s.notes, player.Notice{Message: locales.ExportFailed(f.Track.Title, errorText(f.Err)), Error: true})
+		s.tell(player.Notice{Message: locales.ExportFailed(f.Track.Title, errorText(f.Err)), Error: true})
 	case n > 1:
 		f := res.Failed[0]
-		s.notes = append(s.notes, player.Notice{Message: locales.ExportFailedSeveral(n, f.Track.Title, errorText(f.Err)), Error: true})
+		s.tell(player.Notice{Message: locales.ExportFailedSeveral(n, f.Track.Title, errorText(f.Err)), Error: true})
 	}
 }
 
@@ -245,7 +245,7 @@ func (s *shell) exportToPicker(tracks []media.Track, playlist string) {
 		}
 		s.update(func() {
 			s.phoneExport = false
-			s.closeToasts = append(s.closeToasts, id)
+			s.closeToast(id)
 			if saved > 0 {
 				// A count has a message of its own, whose words agree
 				// with it (#1381); a single track is named by its title.
@@ -253,15 +253,15 @@ func (s *shell) exportToPicker(tracks []media.Track, playlist string) {
 				if len(tracks) == 1 {
 					msg = locales.BackupSaved(exportNoun(tracks))
 				}
-				s.notes = append(s.notes, notice(msg))
+				s.tell(notice(msg))
 			}
 			switch n := len(failed); {
 			case n == 1:
 				f := failed[0]
-				s.notes = append(s.notes, player.Notice{Message: locales.ExportFailed(f.Track.Title, errorText(f.Err)), Error: true})
+				s.tell(player.Notice{Message: locales.ExportFailed(f.Track.Title, errorText(f.Err)), Error: true})
 			case n > 1:
 				f := failed[0]
-				s.notes = append(s.notes, player.Notice{Message: locales.ExportFailedSeveral(n, f.Track.Title, errorText(f.Err)), Error: true})
+				s.tell(player.Notice{Message: locales.ExportFailedSeveral(n, f.Track.Title, errorText(f.Err)), Error: true})
 			}
 		})
 	}()

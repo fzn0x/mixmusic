@@ -70,7 +70,7 @@ func (s *shell) serverAccount(sv app.ServerAccount) {
 						if err == nil {
 							s.update(func() {
 								password.text = "" // it stays no longer than the sign-in
-								s.notes = append(s.notes, notice(locales.ServerSettingsSignedIn(status.Server.Name)))
+								s.tell(notice(locales.ServerSettingsSignedIn(status.Server.Name)))
 							})
 						}
 						return err
@@ -81,7 +81,7 @@ func (s *shell) serverAccount(sv app.ServerAccount) {
 						check, err := s.svc.Accounts.ServerTest(ctx, a, u, p)
 						if err == nil {
 							s.update(func() {
-								s.notes = append(s.notes, notice(locales.ServerSettingsAnswers(check.Name, check.Version)))
+								s.tell(notice(locales.ServerSettingsAnswers(check.Name, check.Version)))
 							})
 						}
 						return err

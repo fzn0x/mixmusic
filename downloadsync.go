@@ -46,9 +46,9 @@ func (s *shell) syncDownload(d *downloadHead) {
 	got := s.svc.Downloads.SyncAdded(d.c, d.tracks)
 	switch {
 	case got.Waiting > 0:
-		s.notes = append(s.notes, notice(locales.DownloadSyncWaiting(got.Waiting, collectionTitle(d.c), byteSize(got.Size))))
+		s.tell(notice(locales.DownloadSyncWaiting(got.Waiting, collectionTitle(d.c), byteSize(got.Size))))
 	case got.Started > 0:
-		s.notes = append(s.notes, notice(locales.DownloadSyncStarted(got.Started, collectionTitle(d.c))))
+		s.tell(notice(locales.DownloadSyncStarted(got.Started, collectionTitle(d.c))))
 	}
 }
 
@@ -111,7 +111,7 @@ func (s *shell) followListChecks() func() {
 			case s.router.Path() == app.ListPath(c):
 				s.refreshPage()
 			case got.Waiting > 0:
-				s.notes = append(s.notes, notice(locales.DownloadSyncWaiting(got.Waiting, collectionTitle(c), byteSize(got.Size))))
+				s.tell(notice(locales.DownloadSyncWaiting(got.Waiting, collectionTitle(c), byteSize(got.Size))))
 			}
 		})
 	})

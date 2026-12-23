@@ -37,14 +37,14 @@ func (s *shell) leaveOutIn(folder string) {
 		paths, err := s.svc.LocalFiles.ChooseLeftOut(s.win, folder)
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
 			left := slices.Clone(s.set.LeftOutFolders)
 			for _, p := range paths {
 				switch {
 				case !settings.Inside(p, folder):
-					s.notes = append(s.notes, noticeOf(errors.New(locales.ComputerLeaveOutOutside(folder))))
+					s.tell(noticeOf(errors.New(locales.ComputerLeaveOutOutside(folder))))
 				case !slices.ContainsFunc(left, func(q string) bool { return settings.SamePath(p, q) }):
 					left = append(left, p)
 				}
@@ -164,7 +164,7 @@ func (s *shell) hideFile(path, title string) {
 		s.set.HiddenFiles = append(slices.Clone(s.set.HiddenFiles), path)
 		s.save()
 	}
-	s.notes = append(s.notes, player.Notice{Message: locales.ComputerHidden(title), Undo: func() { s.showAgain(path) }})
+	s.tell(player.Notice{Message: locales.ComputerHidden(title), Undo: func() { s.showAgain(path) }})
 }
 
 // showAgain takes the file at path out of those hidden from the library.

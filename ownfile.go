@@ -87,7 +87,7 @@ func (s *shell) ownFileChange(change func() error) {
 			v.busy = false
 			if err != nil {
 				v.problem = sentenceOf(errorText(err))
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
 			v.open = false

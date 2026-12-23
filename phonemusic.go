@@ -66,9 +66,9 @@ func (s *shell) allowPhoneMusic() {
 		s.update(func() {
 			switch {
 			case err != nil:
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			case !ok:
-				s.notes = append(s.notes, notice(locales.PhoneMusicDenied()))
+				s.tell(notice(locales.PhoneMusicDenied()))
 			}
 		})
 	}()
@@ -88,10 +88,10 @@ func (s *shell) addPhoneSongs() {
 		n, err := s.svc.LocalFiles.AddToPhone(paths)
 		s.update(func() {
 			if n > 0 {
-				s.notes = append(s.notes, notice(locales.PhoneMusicAdded(n)))
+				s.tell(notice(locales.PhoneMusicAdded(n)))
 			}
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			}
 		})
 	}()

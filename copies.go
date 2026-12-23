@@ -304,7 +304,7 @@ func (s *shell) copyChange(change func() error, done string) {
 				return
 			}
 			v.query, v.found = "", nil
-			s.notes = append(s.notes, notice(done))
+			s.tell(notice(done))
 		})
 	}()
 }

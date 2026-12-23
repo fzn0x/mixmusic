@@ -57,7 +57,7 @@ func (s *shell) askNotifications(v *bool) {
 			}
 			*v = false
 			s.save()
-			s.notes = append(s.notes, player.Notice{Message: locales.PhoneNotifyRefused(), Error: true})
+			s.tell(player.Notice{Message: locales.PhoneNotifyRefused(), Error: true})
 		})
 	}()
 }

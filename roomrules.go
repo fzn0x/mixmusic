@@ -128,7 +128,7 @@ func (s *shell) acceptSong(id int64) {
 		err := s.a.Rooms().Accept(id)
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, roomNotice(err))
+				s.tell(roomNotice(err))
 			}
 		})
 	}()
@@ -147,7 +147,7 @@ func (s *shell) makeHostButton(g app.RoomMember) {
 			err := s.a.Rooms().MakeHost(key)
 			s.update(func() {
 				if err != nil {
-					s.notes = append(s.notes, roomNotice(err))
+					s.tell(roomNotice(err))
 				}
 			})
 		}()
@@ -191,7 +191,7 @@ func (s *shell) roomGuestRows(g app.GuestView) {
 		// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		s.button(key, label, false).OnClick(func() {
 			if err := rs.Control(do); err != nil {
-				s.notes = append(s.notes, roomNotice(err))
+				s.tell(roomNotice(err))
 			}
 		})
 	}
@@ -220,7 +220,7 @@ func (s *shell) roomSongItem(m *ui.Menu, t media.Track) {
 	// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 	m.Item(label).OnClick(func() {
 		if err := s.a.Rooms().AddSong(t); err != nil {
-			s.notes = append(s.notes, roomNotice(err))
+			s.tell(roomNotice(err))
 		}
 	})
 }

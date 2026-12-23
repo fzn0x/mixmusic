@@ -56,7 +56,7 @@ func (s *shell) playStation(st media.Station) {
 func (s *shell) openStreamAddress(address string) {
 	st, ok := s.svc.Radio.AddressStation(address)
 	if !ok {
-		s.notes = append(s.notes, notice(locales.RadioBadAddress()))
+		s.tell(notice(locales.RadioBadAddress()))
 		return
 	}
 	s.playStation(st)
@@ -127,7 +127,7 @@ func (s *shell) stationMenu(m *ui.Menu, st media.Station) {
 // saveStation saves a station to Library › Radio, or takes it out.
 func (s *shell) saveStation(st media.Station, on bool) {
 	if err := s.svc.Radio.Save(st, on); err != nil {
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 	}
 }
 

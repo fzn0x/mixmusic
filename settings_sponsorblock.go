@@ -121,7 +121,7 @@ func (s *shell) partServerRow() {
 		in, _ := s.settingInput("part-server", s.set.SkipParts.Server, func(address string) {
 			server := sponsorblock.Server(address)
 			if address != "" && server == "" {
-				s.notes = append(s.notes, notice(locales.SkipPartsServerUse(sponsorblock.ServerURL)))
+				s.tell(notice(locales.SkipPartsServerUse(sponsorblock.ServerURL)))
 				return
 			}
 			s.set.SkipParts.Server = server

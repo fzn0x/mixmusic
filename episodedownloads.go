@@ -86,7 +86,7 @@ func (s *shell) downloadEpisodes(episodes []media.Track) {
 		if len(todo) == 1 {
 			msg = locales.DownloadsStartingTrack(todo[0].Title)
 		}
-		s.notes = append(s.notes, notice(msg))
+		s.tell(notice(msg))
 	})
 }
 

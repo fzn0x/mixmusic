@@ -335,7 +335,7 @@ func (s *shell) recentSearches() {
 	// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 	clear.OnClick(func() {
 		if err := s.svc.Collection.ClearSearches(); err != nil {
-			s.notes = append(s.notes, noticeOf(err))
+			s.tell(noticeOf(err))
 		}
 	})
 	clear.Children(func() {

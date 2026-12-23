@@ -589,7 +589,7 @@ func (s *shell) newTagField(key string, name *string, tags []library.Tag, made f
 		if (add.Clicked() || in.Submitted()) && clean != "" {
 			t, err := s.svc.Collection.NewTag(clean, nextTagColor(tags))
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
 			*name = ""
@@ -651,7 +651,7 @@ func (s *shell) setTagged(id string, it *tagTarget, on bool) {
 		err = s.svc.Collection.ChangeTagged(id, nil, it.ids)
 	}
 	if err != nil {
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 	}
 }
 
@@ -763,7 +763,7 @@ func (s *shell) tagRow(t library.Tag, keys []string) {
 		s.tagRowButton(t, keys, true)
 		s.moveButtons("tag-"+t.ID, i, len(keys), func(by int) {
 			if err := s.svc.Collection.MoveTag(t.ID, keys[i+by], nil); err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			}
 		})
 	})
@@ -790,7 +790,7 @@ func (s *shell) tagRowButton(t library.Tag, keys []string, grow bool) {
 	})
 	s.orderable(row, "tags", t.ID, keys, false, func(string, string) bool { return true }, func(from, onto string) {
 		if err := s.svc.Collection.MoveTag(from, onto, nil); err != nil {
-			s.notes = append(s.notes, noticeOf(err))
+			s.tell(noticeOf(err))
 		}
 	})
 	// The row drags: on a phone its words take the tap, so that a swipe
@@ -825,7 +825,7 @@ func (s *shell) renameTag(t library.Tag) {
 	}
 	into, err := s.svc.Collection.RenameTag(t.ID, name)
 	if err != nil {
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 		return
 	}
 	if into != t.ID {
@@ -908,7 +908,7 @@ func (s *shell) tagSwatches(t library.Tag) {
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			if b.Clicked() && !on {
 				if err := s.svc.Collection.RecolorTag(t.ID, h.name); err != nil {
-					s.notes = append(s.notes, noticeOf(err))
+					s.tell(noticeOf(err))
 				}
 			}
 			ink := s.tagInk(h.name, ground)
@@ -959,7 +959,7 @@ func (s *shell) chooseItemsView(open *bool, t library.Tag) {
 						err = s.svc.Collection.ChangeTagged(t.ID, []library.Mark{it.mark()}, nil)
 					}
 					if err != nil {
-						s.notes = append(s.notes, noticeOf(err))
+						s.tell(noticeOf(err))
 					}
 				}
 			}
@@ -1000,7 +1000,7 @@ func (s *shell) deleteTagView(open *bool, t library.Tag) {
 		// TODO(mygo 1.0): this handler changes s.notes, v.edit, v.choosing, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		s.dialogButton("tag-delete-ok", locales.LibraryTagsDeleteButton(), true).AutoFocus().OnClick(func() {
 			if err := s.svc.Collection.DeleteTag(t.ID); err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			}
 			s.swapTagFilter(t.ID, "")
 			v.edit, v.deleting, v.choosing = "", "", ""

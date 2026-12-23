@@ -85,7 +85,7 @@ func (s *shell) clearMovingClips() {
 		err := s.svc.System.ClearMovingCovers()
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
 			for key := range s.loads {
@@ -93,7 +93,7 @@ func (s *shell) clearMovingClips() {
 					s.forget(key)
 				}
 			}
-			s.notes = append(s.notes, notice(locales.MovingClipsCleared()))
+			s.tell(notice(locales.MovingClipsCleared()))
 		})
 	}()
 }

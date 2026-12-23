@@ -180,7 +180,7 @@ func (s *shell) moodCommands() []command {
 		cmds = append(cmds, command{"player.mood." + string(m), locales.CmdSoundMood(moodTitle(m)), "", group, func() {
 			s.setMood(m)
 			if why := s.moodLocked(m); why != "" {
-				s.notes = append(s.notes, notice(locales.MoodMenuLabel(moodTitle(m), why)))
+				s.tell(notice(locales.MoodMenuLabel(moodTitle(m), why)))
 			}
 		}})
 	}

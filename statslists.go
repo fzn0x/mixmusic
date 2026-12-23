@@ -347,7 +347,7 @@ func (s *shell) removeFromStatsItem(m *ui.Menu, t media.Track) {
 			_, err := s.svc.Collection.RemoveFromStats(t.ID)
 			s.update(func() {
 				if err != nil {
-					s.notes = append(s.notes, noticeOf(err))
+					s.tell(noticeOf(err))
 				}
 			})
 		}()

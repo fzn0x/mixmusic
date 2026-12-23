@@ -44,7 +44,7 @@ func (s *shell) roomPortRow() {
 		in, _ := s.settingInput("room-port", saved, func(v string) {
 			p, err := strconv.Atoi(v)
 			if v != "" && (err != nil || p < 1024 || p > 65535) {
-				s.notes = append(s.notes, notice(locales.RoomSettingsPortInvalid()))
+				s.tell(notice(locales.RoomSettingsPortInvalid()))
 				return
 			}
 			s.set.RoomPort = p
@@ -62,7 +62,7 @@ func (s *shell) roomAddressRow() {
 	s.row(locales.RoomSettingsAddressTitle(), locales.RoomSettingsAddressDesc(), func() {
 		in, _ := s.settingInput("room-address", s.set.RoomAddress, func(v string) {
 			if _, ok := room.InviteAddr(v, 1024); v != "" && !ok {
-				s.notes = append(s.notes, notice(locales.RoomSettingsAddressInvalid()))
+				s.tell(notice(locales.RoomSettingsAddressInvalid()))
 				return
 			}
 			s.set.RoomAddress = v

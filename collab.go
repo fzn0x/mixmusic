@@ -132,14 +132,14 @@ func (s *shell) invite(p *media.Playlist, unlist bool) {
 	id, title := p.ID, p.Title
 	var link string
 	if unlist {
-		s.notes = append(s.notes, notice(locales.CollabUnlisting(title)))
+		s.tell(notice(locales.CollabUnlisting(title)))
 	}
 	s.changeCollab(p, func(ctx context.Context) (err error) {
 		link, err = inviteOnYouTube(s, ctx, id, unlist)
 		return err
 	}, func(err error) {
 		if err != nil {
-			s.notes = append(s.notes, player.Notice{Message: locales.CollabInviteFailed(title, errorText(err)), Error: true})
+			s.tell(player.Notice{Message: locales.CollabInviteFailed(title, errorText(err)), Error: true})
 			if unlist {
 				// It may be unlisted now: its page tells.
 				s.refetch("playlist:" + id)
@@ -151,7 +151,7 @@ func (s *shell) invite(p *media.Playlist, unlist bool) {
 			p.Privacy = media.Unlisted
 		}
 		copyText(link)
-		s.notes = append(s.notes, notice(locales.CollabInviteCopied(title)))
+		s.tell(notice(locales.CollabInviteCopied(title)))
 	})
 }
 
@@ -168,11 +168,11 @@ func (s *shell) stopNow(p *media.Playlist) {
 	id, title := p.ID, p.Title
 	s.changeCollab(p, func(ctx context.Context) error { return stopOnYouTube(s, ctx, id) }, func(err error) {
 		if err != nil {
-			s.notes = append(s.notes, player.Notice{Message: locales.CollabStopFailed(title, errorText(err)), Error: true})
+			s.tell(player.Notice{Message: locales.CollabStopFailed(title, errorText(err)), Error: true})
 			return
 		}
 		p.Collaborative = false
-		s.notes = append(s.notes, notice(locales.CollabStopped(title)))
+		s.tell(notice(locales.CollabStopped(title)))
 	})
 }
 
@@ -186,24 +186,24 @@ func (s *shell) setCollaborative(p *media.Playlist, on bool) {
 		s.changeCollab(p, func(ctx context.Context) error { return collaborativeOnSpotify(s, ctx, id, on) }, func(err error) {
 			switch {
 			case err != nil && on:
-				s.notes = append(s.notes, player.Notice{Message: locales.CollabMakeFailed(title, errorText(err)), Error: true})
+				s.tell(player.Notice{Message: locales.CollabMakeFailed(title, errorText(err)), Error: true})
 				return
 			case err != nil:
-				s.notes = append(s.notes, player.Notice{Message: locales.CollabStopFailed(title, errorText(err)), Error: true})
+				s.tell(player.Notice{Message: locales.CollabStopFailed(title, errorText(err)), Error: true})
 				return
 			}
 			p.Collaborative = on
 			s.refetch("spotify:playlists")
 			switch {
 			case !on:
-				s.notes = append(s.notes, notice(locales.CollabStopped(title)))
+				s.tell(notice(locales.CollabStopped(title)))
 			case link != "":
 				p.Privacy = media.Private
 				copyText(link)
-				s.notes = append(s.notes, notice(locales.CollabMadeLinked(title)))
+				s.tell(notice(locales.CollabMadeLinked(title)))
 			default:
 				p.Privacy = media.Private
-				s.notes = append(s.notes, notice(locales.CollabMade(title)))
+				s.tell(notice(locales.CollabMade(title)))
 			}
 		})
 	}
@@ -316,7 +316,7 @@ func (s *shell) addToSpotifyPlaylist(p media.Playlist, tracks []media.Track) {
 		err := addOnSpotify(s, ctx, p.ID, tracks)
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
 			s.added(p, what, false)
@@ -352,7 +352,7 @@ func (s *shell) moveOnSpotifyPlaylist(key string, r *playlistRead, p media.Playl
 		s.update(func() {
 			delete(s.keeping, busy)
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				s.refetch(key)
 			}
 		})
@@ -387,7 +387,7 @@ func (s *shell) shareMixOnYouTube(title string, tracks []media.Track) {
 	id := saveToast()
 	o := app.SaveOptions{Privacy: media.Unlisted, Finding: s.findingToast(id)}
 	if findsOnYouTube(tracks) {
-		s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: locales.CollabFinding(), Timeout: -1})
+		s.tellKeyed(ui.Toast{ID: id, Title: locales.CollabFinding(), Timeout: -1})
 	}
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), saveWait(len(tracks)))
@@ -396,14 +396,14 @@ func (s *shell) shareMixOnYouTube(title string, tracks []media.Track) {
 		s.update(func() {
 			p := saved.Playlist
 			if p.ID == "" {
-				s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: locales.CollabShareFailed(title, errorText(err)), Type: "error"})
+				s.tellKeyed(ui.Toast{ID: id, Title: locales.CollabShareFailed(title, errorText(err)), Type: "error"})
 				return
 			}
 			s.keepPlaylist("youtube:playlists", p)
 			copyText(p.URL)
-			s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: locales.CollabShared(p.Title)})
+			s.tellKeyed(ui.Toast{ID: id, Title: locales.CollabShared(p.Title)})
 			if why := saveReasons(saved, err); why != "" {
-				s.notes = append(s.notes, notice(locales.SaveQueueCreatedSome(p.Title, saved.Added, saved.Asked, why)))
+				s.tell(notice(locales.SaveQueueCreatedSome(p.Title, saved.Added, saved.Asked, why)))
 			}
 			s.navigate(playlistPath(p.ID))
 		})

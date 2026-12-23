@@ -334,17 +334,17 @@ func (s *shell) addMusicFolder() {
 		s.update(func() {
 			switch {
 			case err != nil:
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			case dir != "":
 				for _, f := range s.set.MusicFolders {
 					if settings.SamePath(f, dir) {
-						s.notes = append(s.notes, notice(locales.ComputerInLibrary(filepath.Base(dir))))
+						s.tell(notice(locales.ComputerInLibrary(filepath.Base(dir))))
 						return
 					}
 				}
 				s.set.MusicFolders = append(append([]string{}, s.set.MusicFolders...), dir)
 				s.save()
-				s.notes = append(s.notes, notice(locales.ComputerReadingFolder(filepath.Base(dir))))
+				s.tell(notice(locales.ComputerReadingFolder(filepath.Base(dir))))
 			}
 		})
 	}()
@@ -399,10 +399,10 @@ func (s *shell) playFiles(paths []string) {
 func (s *shell) playOpened(o app.Opened) {
 	switch {
 	case len(o.Tracks) == 0 && o.Skipped == 1:
-		s.notes = append(s.notes, noticeOf(errors.New(locales.ComputerCantPlayFile())))
+		s.tell(noticeOf(errors.New(locales.ComputerCantPlayFile())))
 		return
 	case len(o.Tracks) == 0 && o.Skipped > 1:
-		s.notes = append(s.notes, noticeOf(errors.New(locales.ComputerCantPlayFiles())))
+		s.tell(noticeOf(errors.New(locales.ComputerCantPlayFiles())))
 		return
 	case len(o.Tracks) == 0:
 		return
@@ -419,7 +419,7 @@ func (s *shell) playOpened(o app.Opened) {
 	default:
 		msg = locales.ComputerPlaying(o.Tracks[0].Title)
 	}
-	s.notes = append(s.notes, notice(msg))
+	s.tell(notice(msg))
 }
 
 // missingFile reports whether t is a track on this computer whose file is

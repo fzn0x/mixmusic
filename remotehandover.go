@@ -53,10 +53,10 @@ func (s *shell) handOver(id, name string) {
 		s.update(func() {
 			s.remote.handing = false
 			if err != nil {
-				s.notes = append(s.notes, remoteNotice(err))
+				s.tell(remoteNotice(err))
 				return
 			}
-			s.notes = append(s.notes, notice(handedOverNote(name, got)))
+			s.tell(notice(handedOverNote(name, got)))
 		})
 	}()
 }

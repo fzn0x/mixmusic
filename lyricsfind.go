@@ -287,10 +287,10 @@ func (s *shell) findInLyrics() {
 	cur, ok := s.st.Current()
 	switch {
 	case !ok:
-		s.notes = append(s.notes, notice(locales.CmdPlayFirst()))
+		s.tell(notice(locales.CmdPlayFirst()))
 		return
 	case cur.Track.IsEpisode():
-		s.notes = append(s.notes, notice(locales.LyricsStagePodcast()))
+		s.tell(notice(locales.LyricsStagePodcast()))
 		return
 	}
 	s.stage.open = false

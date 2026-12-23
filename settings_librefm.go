@@ -116,7 +116,7 @@ func (s *shell) librefmConnect() {
 	ui.Row().Style(style.Padding(12, 0)).Children(func() {
 		// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		s.button("librefm-in", label, true).Disabled(busy || missing).OnClick(func() {
-			s.notes = append(s.notes, notice(locales.LibrefmSettingsApprove(name)))
+			s.tell(notice(locales.LibrefmSettingsApprove(name)))
 			s.account("librefm", locales.LibrefmSettingsConnected(name), func(ctx context.Context) error {
 				_, err := s.svc.Accounts.LibrefmLogin(ctx, server, own, k, sec)
 				if err == nil {
@@ -157,7 +157,7 @@ func (s *shell) librefmConnected(fm app.LibrefmAccount) {
 				}
 				// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 				s.button("librefm-again", label, true).Disabled(busy).OnClick(func() {
-					s.notes = append(s.notes, notice(locales.LibrefmSettingsApprove(name)))
+					s.tell(notice(locales.LibrefmSettingsApprove(name)))
 					s.account("librefm", locales.LibrefmSettingsConnected(name), func(ctx context.Context) error { return s.svc.Accounts.LibrefmReconnect(ctx) })
 				})
 			}).Style(style.Margin(12, 0))

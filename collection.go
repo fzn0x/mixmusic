@@ -200,7 +200,7 @@ func (s *shell) edit(key string, do func(ctx context.Context) error) {
 		err := do(ctx)
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			}
 			s.forget(key)
 		})
@@ -221,14 +221,14 @@ func (s *shell) keep(key, list, what, label string, kept *bool, on bool, do func
 			delete(s.keeping, key)
 			if err != nil {
 				*kept = !on
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
 			s.forget(list)
 			if on {
-				s.notes = append(s.notes, notice(locales.LibrarySavedNotice(what)))
+				s.tell(notice(locales.LibrarySavedNotice(what)))
 			} else {
-				s.notes = append(s.notes, notice(locales.LibraryUnsavedNotice(what)))
+				s.tell(notice(locales.LibraryUnsavedNotice(what)))
 			}
 		})
 	}()
@@ -421,7 +421,7 @@ func (s *shell) playlistPage(id string) {
 					// The list shown may be sorted or searched: the mix's own
 					// place of the track is what goes.
 					if err := s.svc.Collection.RemoveFromPlaylist(p.ID, view.indices[i]); err != nil {
-						s.notes = append(s.notes, noticeOf(err))
+						s.tell(noticeOf(err))
 					}
 					s.forget(key)
 				})
@@ -471,7 +471,7 @@ func (s *shell) mixDialogs(key string) {
 		if s.dialogButton("rename-ok", locales.LibraryRename(), true).Clicked() || in.Submitted() {
 			if t := strings.TrimSpace(s.renameTo); t != "" {
 				if err := s.svc.Collection.UpdatePlaylist(s.renameID, t, ""); err != nil {
-					s.notes = append(s.notes, noticeOf(err))
+					s.tell(noticeOf(err))
 				}
 				s.forget(key)
 			}
@@ -480,9 +480,9 @@ func (s *shell) mixDialogs(key string) {
 	})
 	if chosen, also := s.confirmMixDelete(); chosen {
 		if err := s.svc.Collection.DeletePlaylist(s.deleteID); err != nil {
-			s.notes = append(s.notes, noticeOf(err))
+			s.tell(noticeOf(err))
 		} else {
-			s.notes = append(s.notes, player.Notice{Message: locales.LibraryDeleted(s.deleteTitle)})
+			s.tell(player.Notice{Message: locales.LibraryDeleted(s.deleteTitle)})
 			also()
 			s.navigate("/library/mixes")
 		}
@@ -546,13 +546,13 @@ func (s *shell) deleteYouTubePlaylist(p media.Playlist) {
 			s.update(func() {
 				delete(s.keeping, key)
 				if err != nil {
-					s.notes = append(s.notes, player.Notice{Message: locales.CollectionDeleteFailed(p.Title, errorText(err)), Error: true})
+					s.tell(player.Notice{Message: locales.CollectionDeleteFailed(p.Title, errorText(err)), Error: true})
 					s.refetch("youtube:playlists")
 					return
 				}
 				s.dropPlaylist("youtube:playlists", p.ID)
 				s.forget("playlist:" + p.ID)
-				s.notes = append(s.notes, notice(locales.CollectionDeletedYouTube(p.Title)))
+				s.tell(notice(locales.CollectionDeletedYouTube(p.Title)))
 				if s.router.Path() == playlistPath(p.ID) {
 					s.router.Replace("/library/youtube")
 				}
@@ -573,12 +573,12 @@ func (s *shell) removeYouTubePlaylist(p media.Playlist) {
 		s.update(func() {
 			delete(s.keeping, key)
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
 			s.dropPlaylist("youtube:playlists", p.ID)
 			s.forget("playlist:" + p.ID)
-			s.notes = append(s.notes, notice(locales.LibraryUnsavedNotice(p.Title)))
+			s.tell(notice(locales.LibraryUnsavedNotice(p.Title)))
 		})
 	}()
 }
@@ -630,7 +630,7 @@ func (s *shell) collectionMenu(title string, tracks []media.Track, rawURL string
 			// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			m.Item(locales.LibraryPlayNext()).OnClick(func() {
 				s.p.PlayNext(tracks)
-				s.notes = append(s.notes, player.Notice{Message: locales.LibraryPlaysNext(title)})
+				s.tell(player.Notice{Message: locales.LibraryPlaysNext(title)})
 			})
 			m.Item(locales.LibraryAddToQueue()).OnClick(func() {
 				s.addToQueue(tracks, locales.LibraryAddedToQueue(title), locales.QueueButtonPlaying(title))
@@ -643,10 +643,10 @@ func (s *shell) collectionMenu(title string, tracks []media.Track, rawURL string
 				s.promptName(locales.RailNewMix(), locales.RailName(), title, locales.RailCreate(), func(name string) {
 					p, err := s.svc.Collection.CreatePlaylist(name, "", tracks)
 					if err != nil {
-						s.notes = append(s.notes, noticeOf(err))
+						s.tell(noticeOf(err))
 						return
 					}
-					s.notes = append(s.notes, notice(locales.LibraryCreated(p.Title)))
+					s.tell(notice(locales.LibraryCreated(p.Title)))
 				})
 			})
 			// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
@@ -684,10 +684,10 @@ func (s *shell) importPlaylist(id string) {
 		p, err := s.svc.Collection.ImportPlaylist(ctx, id)
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
-			s.notes = append(s.notes, notice(locales.LibraryCopiedInto(p.Title)))
+			s.tell(notice(locales.LibraryCopiedInto(p.Title)))
 			s.navigate(playlistPath(p.ID))
 		})
 	}()

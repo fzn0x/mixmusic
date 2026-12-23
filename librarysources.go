@@ -66,7 +66,7 @@ func (s *shell) shuffleSource(source media.Source) {
 		s.update(func() {
 			switch {
 			case err != nil:
-				s.notes = append(s.notes, wordsNotice(err))
+				s.tell(wordsNotice(err))
 			case len(tracks) > 0:
 				s.p.PlayAll(tracks, false)
 			}

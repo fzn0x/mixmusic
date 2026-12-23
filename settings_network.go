@@ -194,7 +194,7 @@ func (s *shell) proxyAddressRow() {
 			u, err := settings.ParseProxyAddress(v)
 			if err != nil {
 				// Not saved: the field shows the address kept again.
-				s.notes = append(s.notes, notice(locales.NetworkAddressInvalid(proxyExampleHTTP, proxyExampleSOCKS)))
+				s.tell(notice(locales.NetworkAddressInvalid(proxyExampleHTTP, proxyExampleSOCKS)))
 				return
 			}
 			s.set.ProxyAddress = ""
@@ -288,9 +288,9 @@ func (s *shell) proxyPasswordRow() {
 		// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
 		if (in.Submitted() || d.focused && !focused) && d.text != "" {
 			if err := s.a.SetProxyPassword(d.text); err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			} else {
-				s.notes = append(s.notes, notice(locales.NetworkPasswordSaved(secretWhere())))
+				s.tell(notice(locales.NetworkPasswordSaved(secretWhere())))
 			}
 			// The password stays no longer than this.
 			d.text = ""
@@ -299,7 +299,7 @@ func (s *shell) proxyPasswordRow() {
 		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 		if kept && s.button("proxy-password-remove", locales.ComputerSettingsRemove(), false).Label(locales.NetworkPasswordRemove()).Clicked() {
 			if err := s.a.ClearProxyPassword(); err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			}
 		}
 	}, "proxy password sign in login authentication credential")
@@ -402,7 +402,7 @@ func (s *shell) dohRows() {
 			u, err := settings.ParseDoHAddress(v)
 			if err != nil {
 				// Not saved: the field shows the address kept again.
-				s.notes = append(s.notes, notice(locales.NetworkDoHAddressInvalid(dohExample)))
+				s.tell(notice(locales.NetworkDoHAddressInvalid(dohExample)))
 				return
 			}
 			s.set.DoHAddress = ""

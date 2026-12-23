@@ -98,7 +98,7 @@ func (s *shell) toggleOnTop() {
 	if !s.set.KeepOnTop {
 		msg = locales.OnTopNoLonger()
 	}
-	s.notes = append(s.notes, notice(msg))
+	s.tell(notice(msg))
 }
 
 // windowMenu is macOS's Window menu: the system's, which lists the windows

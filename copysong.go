@@ -18,22 +18,22 @@ func (s *shell) copySongItems(m *ui.Menu, t media.Track) {
 		// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
 		if t.URL != "" && m.Item(locales.CopySongLink()).Chosen() {
 			copyText(t.URL)
-			s.notes = append(s.notes, notice(locales.CopySongLinkCopied()))
+			s.tell(notice(locales.CopySongLinkCopied()))
 		}
 		// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
 		if t.Title != "" && m.Item(locales.CopySongTitle()).Chosen() {
 			copyText(t.Title)
-			s.notes = append(s.notes, notice(locales.CopySongTitleCopied()))
+			s.tell(notice(locales.CopySongTitleCopied()))
 		}
 		// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
 		if artists != "" && m.Item(locales.CopySongArtist()).Chosen() {
 			copyText(artists)
-			s.notes = append(s.notes, notice(locales.CopySongArtistCopied()))
+			s.tell(notice(locales.CopySongArtistCopied()))
 		}
 		// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
 		if t.Title != "" && artists != "" && m.Item(locales.CopySongArtistTitle()).Chosen() {
 			copyText(artists + " - " + t.Title)
-			s.notes = append(s.notes, notice(locales.CopySongArtistTitleCopied()))
+			s.tell(notice(locales.CopySongArtistTitleCopied()))
 		}
 	})
 }

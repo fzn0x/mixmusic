@@ -104,7 +104,7 @@ func (s *shell) openFullPlayer() {
 		return
 	}
 	if _, ok := s.st.Current(); !ok {
-		s.notes = append(s.notes, notice(locales.CmdPlayFirst()))
+		s.tell(notice(locales.CmdPlayFirst()))
 		return
 	}
 	if s.stage.open {

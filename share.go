@@ -134,7 +134,7 @@ func (s *shell) shareItem(m *ui.Menu, t shareTarget) {
 			// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			m.Item(label).OnClick(func() {
 				copyText(l.url)
-				s.notes = append(s.notes, notice(locales.ShareCopied()))
+				s.tell(notice(locales.ShareCopied()))
 			})
 		}
 		if t.onService != nil {
@@ -317,10 +317,10 @@ func (s *shell) saveCard(name string, art []media.Image, size sharecard.Size, bu
 		}
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
-			s.notes = append(s.notes, notice(locales.ShareSaved(filepath.Base(path))))
+			s.tell(notice(locales.ShareSaved(filepath.Base(path))))
 		})
 	}()
 }

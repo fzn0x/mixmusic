@@ -118,7 +118,7 @@ func (s *shell) withPin(base func(m *ui.Menu), mark library.Mark) func(m *ui.Men
 // setPinned pins mark's item, or unpins it.
 func (s *shell) setPinned(mark library.Mark, on bool) {
 	if err := s.svc.Collection.SetPinned(mark, on); err != nil {
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 	}
 }
 
@@ -134,11 +134,11 @@ func (s *shell) hideItem(m *ui.Menu, mark library.Mark) {
 // setHidden hides mark's item from the library, or shows it again.
 func (s *shell) setHidden(mark library.Mark, on bool) {
 	if err := s.svc.Collection.SetHidden(mark, on); err != nil {
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 		return
 	}
 	if on {
-		s.notes = append(s.notes, notice(locales.LibraryHiddenNotice(mark.Title)))
+		s.tell(notice(locales.LibraryHiddenNotice(mark.Title)))
 	}
 }
 
@@ -366,7 +366,7 @@ func (s *shell) moveMix(pins bool, from, onto string, among []string) {
 		err = s.svc.Collection.MovePlaylist(from, onto, among)
 	}
 	if err != nil {
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 	}
 }
 

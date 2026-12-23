@@ -491,7 +491,7 @@ func (s *shell) makeShareVideo(v *shareVideo) {
 			default:
 				toast := ui.Toast{ID: "share-video", Title: locales.ShareVideoSaved(filepath.Base(path))}
 				toast.Action, toast.OnAction = showInFolderLabel(), func() { showInFolder(path) }
-				s.keyedToasts = append(s.keyedToasts, toast)
+				s.tellKeyed(toast)
 			}
 		})
 	}()

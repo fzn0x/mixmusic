@@ -259,7 +259,7 @@ func (s *shell) history() {
 	})
 	if s.confirm("clear-history", &s.clearingHistory, locales.LibraryClearHistory(), locales.LibraryClearHistoryQuestion(), locales.LibraryClear()) {
 		if err := s.svc.Collection.ClearHistory(); err != nil {
-			s.notes = append(s.notes, noticeOf(err))
+			s.tell(noticeOf(err))
 		}
 	}
 	// Each play's menu takes it out of the history (privatesession.go).
@@ -422,7 +422,7 @@ func (s *shell) tookSpotifyLiked(first *loaded[app.TrackPage], at int, page app.
 	s.loadingMore = false
 	switch {
 	case err != nil:
-		s.notes = append(s.notes, noticeOf(err))
+		s.tell(noticeOf(err))
 	case s.spotifyLikedOf == first && s.spotifyLikedAt == at:
 		s.spotifyLiked = append(s.spotifyLiked, page.Tracks...)
 	}

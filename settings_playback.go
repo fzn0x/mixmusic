@@ -79,7 +79,7 @@ func (s *shell) spotifyTrackSettings() {
 				s.alert(title, again, func() {
 					// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 					s.button("spotify-again", label, true).Disabled(busy).OnClick(func() {
-						s.notes = append(s.notes, notice(locales.PlaybackFinishSignIn()))
+						s.tell(notice(locales.PlaybackFinishSignIn()))
 						s.account("spotify", locales.PlaybackSignedInSpotify(), func(ctx context.Context) error {
 							_, err := s.svc.Accounts.SpotifyLogin(ctx)
 							return err

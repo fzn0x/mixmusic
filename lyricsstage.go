@@ -103,9 +103,9 @@ func (s *shell) toggleStage() {
 	cur, ok := s.st.Current()
 	switch {
 	case !ok:
-		s.notes = append(s.notes, notice(locales.CmdPlayFirst()))
+		s.tell(notice(locales.CmdPlayFirst()))
 	case cur.Track.IsEpisode():
-		s.notes = append(s.notes, notice(locales.LyricsStagePodcast()))
+		s.tell(notice(locales.LyricsStagePodcast()))
 	default:
 		s.stage.open = true
 	}

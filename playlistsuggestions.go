@@ -77,7 +77,7 @@ func (s *shell) askSuggestions(st *suggested, token string) {
 			st.asking = false
 			switch {
 			case err != nil && st.done && st.err == nil:
-				s.notes = append(s.notes, player.Notice{Message: locales.SuggestionsRefreshFailed(errorText(err)), Error: true})
+				s.tell(player.Notice{Message: locales.SuggestionsRefreshFailed(errorText(err)), Error: true})
 			case err != nil:
 				st.err, st.done = err, true
 			default:
@@ -160,10 +160,10 @@ func (s *shell) addSuggestion(key string, st *suggested, p media.Playlist, t med
 		s.update(func() {
 			delete(st.adding, t.ID)
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
-			s.notes = append(s.notes, notice(locales.SuggestionsAdded(t.Title, p.Title)))
+			s.tell(notice(locales.SuggestionsAdded(t.Title, p.Title)))
 			if s.loads[st.key] == st {
 				st.tracks = slices.DeleteFunc(slices.Clone(st.tracks), func(x media.Track) bool { return x.ID == t.ID })
 				if len(st.tracks) == 0 && st.refresh != "" && !st.asking {

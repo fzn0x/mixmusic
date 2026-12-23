@@ -173,20 +173,20 @@ func (s *shell) addShare(address, user, password string, guest bool) {
 		s.update(func() {
 			s.listenbrainzDraft(shareBusyKey).text = ""
 			if err != nil {
-				s.notes = append(s.notes, wordsNotice(err))
+				s.tell(wordsNotice(err))
 				return
 			}
 			if slices.ContainsFunc(s.set.NetworkShares, func(o settings.NetworkShare) bool { return o.Address == n.Address && o.User == n.User }) {
 				// The password kept for the new one goes, beside the main
 				// thread: the folder's own stays.
 				go s.svc.LocalFiles.ForgetShare(n.ID)
-				s.notes = append(s.notes, notice(locales.ComputerInLibrary(n.Name())))
+				s.tell(notice(locales.ComputerInLibrary(n.Name())))
 				return
 			}
 			s.closeShareForm()
 			s.set.NetworkShares = append(slices.Clone(s.set.NetworkShares), n)
 			s.save()
-			s.notes = append(s.notes, notice(locales.ComputerReadingFolder(n.Name())))
+			s.tell(notice(locales.ComputerReadingFolder(n.Name())))
 		})
 	}()
 }
@@ -231,12 +231,12 @@ func (s *shell) setSharePassword(n settings.NetworkShare, password string) {
 		s.update(func() {
 			s.listenbrainzDraft(shareBusyKey).text = ""
 			if err != nil {
-				s.notes = append(s.notes, wordsNotice(err))
+				s.tell(wordsNotice(err))
 				return
 			}
 			s.listenbrainzDraft(sharePasswordFor).text = ""
 			s.listenbrainzDraft(shareNewPassword).text = ""
-			s.notes = append(s.notes, notice(locales.ComputerReadingFolder(n.Name())))
+			s.tell(notice(locales.ComputerReadingFolder(n.Name())))
 		})
 	}()
 }

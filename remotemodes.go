@@ -141,10 +141,10 @@ func (s *shell) bring(id, name string) {
 		s.update(func() {
 			s.remote.bringing = false
 			if err != nil {
-				s.notes = append(s.notes, remoteNotice(err))
+				s.tell(remoteNotice(err))
 				return
 			}
-			s.notes = append(s.notes, notice(broughtNote(name, got)))
+			s.tell(notice(broughtNote(name, got)))
 		})
 	}()
 }

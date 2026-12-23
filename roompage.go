@@ -147,7 +147,7 @@ func (s *shell) hostedRoom(h app.HostedRoom) {
 		s.button("room-copy-link", locales.RoomPageCopyLink(), true).OnClick(func() {
 			copyText(h.Link)
 			rs.LinkCopied()
-			s.notes = append(s.notes, notice(locales.RoomPageCopiedLink()))
+			s.tell(notice(locales.RoomPageCopiedLink()))
 		})
 		s.button("room-new-code", locales.RoomPageNewCode(), false).OnClick(func() {
 			s.newRoomCode()

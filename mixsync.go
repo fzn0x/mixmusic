@@ -108,7 +108,7 @@ func (s *shell) linkMix(mix media.Playlist, tracks []media.Track, name string, p
 	id := saveToast()
 	o := app.SaveOptions{Privacy: privacy, Finding: s.findingToast(id)}
 	if findsOnYouTube(tracks) {
-		s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: locales.ExploreFinding(), Timeout: -1})
+		s.tellKeyed(ui.Toast{ID: id, Title: locales.ExploreFinding(), Timeout: -1})
 	}
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), saveWait(len(tracks)))
@@ -119,7 +119,7 @@ func (s *shell) linkMix(mix media.Playlist, tracks []media.Track, name string, p
 			s.forget("playlist:" + mix.ID)
 			p := saved.Playlist
 			if p.ID == "" {
-				s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: locales.MixSyncLinkFailed(mix.Title, errorText(err)), Type: "error"})
+				s.tellKeyed(ui.Toast{ID: id, Title: locales.MixSyncLinkFailed(mix.Title, errorText(err)), Type: "error"})
 				return
 			}
 			s.keepPlaylist("youtube:playlists", p)
@@ -127,10 +127,10 @@ func (s *shell) linkMix(mix media.Playlist, tracks []media.Track, name string, p
 			if why := saveReasons(saved, err); why != "" {
 				message = locales.MixSyncLinkedSome(mix.Title, saved.Added, saved.Asked, why)
 			}
-			s.keyedToasts = append(s.keyedToasts, ui.Toast{ID: id, Title: message})
+			s.tellKeyed(ui.Toast{ID: id, Title: message})
 			if privacy == media.Unlisted {
 				copyText(p.URL)
-				s.notes = append(s.notes, notice(locales.CollabShared(p.Title)))
+				s.tell(notice(locales.CollabShared(p.Title)))
 			}
 			if open {
 				s.navigate(playlistPath(p.ID))
@@ -166,11 +166,11 @@ func (s *shell) withMixSync(menu func(m *ui.Menu), p media.Playlist, tracks []me
 		// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … }) (left as it is: the if has an init, an else, or leaves the function)
 		if m.Item(locales.MixSyncStopItem()).Chosen() {
 			if err := unlinkOnYouTube(s, p.ID); err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
 			s.forget("playlist:" + p.ID)
-			s.notes = append(s.notes, notice(locales.MixSyncStopped(p.Title)))
+			s.tell(notice(locales.MixSyncStopped(p.Title)))
 		}
 	}
 }
@@ -268,12 +268,12 @@ func (s *shell) deleteLinkedPlaylist(title, playlist string) {
 		err := deleteOnYouTube(s, ctx, playlist)
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, player.Notice{Message: locales.CollectionDeleteFailed(title, errorText(err)), Error: true})
+				s.tell(player.Notice{Message: locales.CollectionDeleteFailed(title, errorText(err)), Error: true})
 				return
 			}
 			s.dropPlaylist("youtube:playlists", playlist)
 			s.forget("playlist:" + playlist)
-			s.notes = append(s.notes, notice(locales.CollectionDeletedYouTube(title)))
+			s.tell(notice(locales.CollectionDeletedYouTube(title)))
 		})
 	}()
 }

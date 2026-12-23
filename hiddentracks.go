@@ -139,7 +139,7 @@ func (s *shell) copyPlaylist(q app.PlaylistQuery) {
 				s.copying = ""
 				if err != nil {
 					title := cmp.Or(read.Title, q.Title, locales.HiddenSpotifyPlaylist())
-					s.notes = append(s.notes, player.Notice{Message: locales.PlaylistCopyFailed(title, errorText(err)), Error: true})
+					s.tell(player.Notice{Message: locales.PlaylistCopyFailed(title, errorText(err)), Error: true})
 					return
 				}
 				s.imports = importView{watching: s.imports.watching}

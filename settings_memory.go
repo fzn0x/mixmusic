@@ -21,7 +21,7 @@ func (s *shell) memorySettings() {
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			if s.switchOf(&on).Label(locales.MemoryRecordTitle()).Changed() {
 				if err := sys.RecordMemory(on); err != nil {
-					s.notes = append(s.notes, noticeOf(err))
+					s.tell(noticeOf(err))
 				}
 			}
 		}, "memory ram heap profile leak usage report problem")
@@ -45,7 +45,7 @@ func (s *shell) memorySettings() {
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			if opensFolders() && s.button("memory-logs", locales.MemoryOpenLogs(), false).Clicked() {
 				if err := sys.OpenLogsFolder(); err != nil {
-					s.notes = append(s.notes, noticeOf(err))
+					s.tell(noticeOf(err))
 				}
 			}
 			// A phone's logs folder can't be opened: the log goes to the
@@ -71,11 +71,11 @@ func (s *shell) saveHeapProfile() {
 		}
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 				return
 			}
 			if name != "" {
-				s.notes = append(s.notes, notice(locales.MemorySaved(name)))
+				s.tell(notice(locales.MemorySaved(name)))
 			}
 		})
 	}()
@@ -89,7 +89,7 @@ func (s *shell) saveLogCopy(name string) {
 		_, err := s.svc.System.SaveLogCopy(name)
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, noticeOf(err))
+				s.tell(noticeOf(err))
 			}
 		})
 	}()

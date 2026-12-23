@@ -211,11 +211,7 @@ func TestComputerPages(t *testing.T) {
 	}
 	tt := testerOf(t, s, 1280, 1400)
 	show(s, tt, albumPath(kites.ID))
-	s.settle(t, nil)
-	tt.Frame()
-	if !tt.HasText("Paper Kites") || !tt.HasText("String Theory") {
-		t.Errorf("the album: %q", tt.Texts())
-	}
+	until(t, s, tt, "the album", func() bool { return tt.HasText("Paper Kites") && tt.HasText("String Theory") })
 	show(s, tt, artistPath(kites.Artists[0].ID))
 	until(t, s, tt, "the artist", func() bool { return !tt.HasText("Loading") })
 	if !tt.HasText("Paper Kites") || tt.HasText("follow") {

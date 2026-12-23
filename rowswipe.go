@@ -75,6 +75,9 @@ const (
 // swipePress is a press of a row with the pointer.
 type swipePress struct {
 	key string
+	// ended is set once the pointer let go: the press stays a moment, for the
+	// click that follows to tell it was a swipe (swiped).
+	ended bool
 	// shift is whether Shift was held as it began.
 	shift  bool
 	mode   swipeMode
@@ -105,6 +108,32 @@ type rowSwipe struct {
 	held     bool
 	padding  bool
 	dx, dy   float32
+
+	// keyN, byN, liveN and armedN follow key, by, live and armed, which the
+	// rows and their strips show (sync).
+	keyN          *ui.Signal[string]
+	byN           *ui.Signal[float32]
+	liveN, armedN *ui.Signal[bool]
+}
+
+// sigs makes the signals of the swipe, as the first row asks for them.
+func (w *rowSwipe) sigs() *rowSwipe {
+	if w.keyN == nil {
+		w.keyN, w.byN = ui.NewSignal(w.key), ui.NewSignal(w.by)
+		w.liveN, w.armedN = ui.NewSignal(w.live), ui.NewSignal(w.armed)
+	}
+	return w
+}
+
+// sync tells the rows of the swipe as it is now: from a handler.
+func (w *rowSwipe) sync() {
+	if w.keyN == nil {
+		return
+	}
+	w.keyN.Set(w.key)
+	w.byN.Set(w.by)
+	w.liveN.Set(w.live)
+	w.armedN.Set(w.armed)
 }
 
 // slideTo slides the row to x, within swipeFar and the sides that have an
@@ -183,7 +212,7 @@ func (w *rowSwipe) released(key string, canceled bool) {
 	if w.press.mode == swipeSliding {
 		w.finish(!canceled)
 	}
-	w.press = swipePress{}
+	w.press.ended = true
 }
 
 // scroll takes the scrolling ev over the row key, as a touchpad does it,
@@ -197,7 +226,7 @@ func (w *rowSwipe) released(key string, canceled bool) {
 // A gesture slides a row only if it is a touchpad's, with no modifier, not
 // momentum, nothing inside the row scrolling sideways (inside), and its
 // first movement is mostly sideways.
-func (w *rowSwipe) scroll(key string, ev ui.InputEvent, acts swipeActs, inside bool) (taken bool) {
+func (w *rowSwipe) scroll(key string, ev ui.ScrollEvent, now time.Time, acts swipeActs, inside bool) (taken bool) {
 	if ev.DX == 0 && ev.DY == 0 {
 		// The fingers left the touchpad.
 		if w.padding && w.key == key {
@@ -207,7 +236,7 @@ func (w *rowSwipe) scroll(key string, ev ui.InputEvent, acts swipeActs, inside b
 		}
 		return false
 	}
-	if ev.Time.Sub(w.last) >= swipeRest || w.momentum && !ev.Momentum {
+	if now.Sub(w.last) >= swipeRest || w.momentum && !ev.Momentum {
 		// A gesture starts, as the fingers come back on macOS. One that
 		// went on unseen, as its row left, is let go without its action.
 		if w.padding {
@@ -215,7 +244,7 @@ func (w *rowSwipe) scroll(key string, ev ui.InputEvent, acts swipeActs, inside b
 		}
 		w.held, w.dx, w.dy = false, 0, 0
 	}
-	w.last, w.momentum = ev.Time, ev.Momentum
+	w.last, w.momentum = now, ev.Momentum
 	if w.padding {
 		if w.key != key || ev.Momentum || ev.Mods != 0 {
 			// The fingers left, with a fling.
@@ -254,9 +283,8 @@ func (w *rowSwipe) scroll(key string, ev ui.InputEvent, acts swipeActs, inside b
 // page or the panel around the rows gets it, and ends the gesture of a row:
 // it scrolls nothing, so that no row may be the one it comes to. It reports
 // false, which leaves the event to the page's pull to refresh.
-func (w *rowSwipe) fingersLeft(ev ui.InputEvent) bool {
-	// TODO(mygo 1.0): this ui.InputKind is gone: use OnPointer (ui.PointerEvent), OnPointerMove, OnKey (ui.KeyEvent), OnScroll, OnPinch and OnTouch
-	if ev.Kind == ui.InputScroll && ev.DX == 0 && ev.DY == 0 && w.padding {
+func (w *rowSwipe) fingersLeft(ev ui.ScrollEvent) bool {
+	if ev.DX == 0 && ev.DY == 0 && w.padding {
 		w.finish(true)
 		w.held = true
 	}
@@ -278,126 +306,171 @@ func (w *rowSwipe) rest(key string, now time.Time) time.Duration {
 	return 0
 }
 
-// swipes reports whether the row key, whose element is row, may be swiped
-// in this frame: while the pointer is over it, or it is pressed or slid.
-// Only that row is built to swipe, as the others are in the way of nothing.
-func (s *shell) swipes(row ui.Element, key string) bool {
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	return !onPhone && (row.Hovered() || s.swipe.key == key || s.swipe.press.key == key)
-}
-
 // swipeTrack is swipeRow of the row key of the track t in a list.
-func (s *shell) swipeTrack(row ui.Element, key string, t media.Track) float32 {
-	if !s.swipes(row, key) {
-		return 0
-	}
+func (s *shell) swipeTrack(row ui.Element, key string, t media.Track) func() float32 {
 	return s.swipeRow(row, key, s.trackSwipeActs(t))
 }
 
 // swipeEntry is swipeRow of the row key of the entry it of Up next.
-func (s *shell) swipeEntry(row ui.Element, key string, it player.Item, current bool) float32 {
-	if !s.swipes(row, key) {
-		return 0
-	}
+func (s *shell) swipeEntry(row ui.Element, key string, it player.Item, current bool) func() float32 {
 	return s.swipeRow(row, key, s.queueSwipeActs(it, current))
 }
 
 // dragsRow reports whether the row may be dragged to reorder: not once
-// Shift is held, which swipes it, but a drag that began stays one.
-func dragsRow(row ui.Element) bool {
-	c := ui.Current()
-	// TODO(mygo 1.0): Dragging() is gone: use .OnDragging(func(bool) { … })
-	return c.Modifiers()&ui.Shift == 0 || row.Dragging()
+// Shift is held, which swipes it. A row decides as it is made; a drag that
+// began with Shift held slides the row (swipeRow) and drops nothing.
+func dragsRow(row ui.Element) bool { return true }
+
+// swipeLook is what a row follows of the swipe: whether it is the row slid,
+// by how far, and whether a pointer or fingers hold it.
+type swipeLook struct {
+	mine bool
+	by   float32
+	live bool
 }
 
 // swipeRow makes row, of the key key, slide as the user swipes it, and
-// returns how far it is slid now, for swipeStrip to uncover. It does
-// nothing for a row without actions.
-func (s *shell) swipeRow(row ui.Element, key string, acts swipeActs) float32 {
+// returns how far it is slid now, as a function a binding follows, for
+// swipeStrip to uncover. It does nothing for a row without actions, nor on
+// a phone, whose rows swipe no further than MyGo's own.
+func (s *shell) swipeRow(row ui.Element, key string, acts swipeActs) func() float32 {
+	none := func() float32 { return 0 }
+	if onPhone || !acts.any() {
+		return none
+	}
 	c := ui.Current()
-	if !acts.any() {
-		return 0
+	w := s.swipe.sigs()
+	// A touchpad's gesture ends once no scrolling came for swipeRest.
+	var cancel func()
+	var wait func(d time.Duration)
+	wait = func(d time.Duration) {
+		if cancel != nil {
+			cancel()
+		}
+		cancel = c.After(d, func() {
+			cancel = nil
+			if left := w.rest(key, c.Now()); left > 0 {
+				wait(left)
+			}
+			w.sync()
+		})
 	}
-	w := &s.swipe
-	// TODO(mygo 1.0): HandleInput is gone: use OnPointer, OnPointerMove, OnKey, OnScroll and OnTouch
-	row.HandleInput(func(ev ui.InputEvent) bool {
-		// TODO(mygo 1.0): this ui.InputKind is gone: use OnPointer (ui.PointerEvent), OnPointerMove, OnKey (ui.KeyEvent), OnScroll, OnPinch and OnTouch
-		return ev.Kind == ui.InputScroll && w.scroll(key, ev, acts, false)
+	ui.OnCleanup(func() {
+		if cancel != nil {
+			cancel()
+		}
 	})
-	// TODO(mygo 1.0): PressedButton is gone: read Button of .OnPointer's ui.PointerEvent
-	if button, ok := row.PressedButton(); ok && button == 0 {
-		// Shift held as the press began, not later, makes it a swipe.
-		if w.press.key != key {
-			w.press = swipePress{key: key, shift: c.Modifiers()&ui.Shift != 0}
+	row.OnScroll(func(ev ui.ScrollEvent) bool {
+		taken := w.scroll(key, ev, c.Now(), acts, false)
+		if w.padding && w.key == key {
+			wait(swipeRest)
 		}
-		if w.press.shift {
-			// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
-			dx, dy, _ := row.Dragged()
+		w.sync()
+		return taken
+	})
+	var lx, ly float32
+	row.OnPointer(func(ev ui.PointerEvent) {
+		switch ev.Kind {
+		case ui.PointerPress:
+			if ev.Button != 0 {
+				return
+			}
+			// Shift held as the press began, not later, makes it a swipe.
+			w.press = swipePress{key: key, shift: ev.Mods&ui.Shift != 0}
+			lx, ly = ev.Window.X, ev.Window.Y
+		case ui.PointerMove:
+			if ev.Button != 0 || w.press.key != key || !w.press.shift || w.press.ended {
+				return
+			}
+			dx, dy := ev.Window.X-lx, ev.Window.Y-ly
+			lx, ly = ev.Window.X, ev.Window.Y
 			w.drag(key, acts, dx, dy)
+			w.sync()
+		case ui.PointerRelease, ui.PointerCancel:
+			if w.press.key != key || w.press.ended {
+				return
+			}
+			w.released(key, ev.Kind == ui.PointerCancel)
+			w.sync()
+			// The click that follows the release still tells it was a swipe.
+			c.Post(func() {
+				if w.press.key == key && w.press.ended {
+					w.press = swipePress{}
+				}
+			})
 		}
-	} else if w.press.key == key {
-		// TODO(mygo 1.0): PressCanceled is gone: .OnPointer's ui.PointerEvent with Kind ui.PointerCancel
-		w.released(key, row.PressCanceled())
-	}
-	if left := w.rest(key, c.Now()); left > 0 {
-		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-		c.After(left)
-	}
-	if w.key != key {
-		return 0
-	}
-	if w.live {
-		// TODO(mygo 1.0): animations keyed on an element are gone: Jump, Velocity and Settled are methods of the *ui.Animated made once (see docs/ui/migration.md#animation)
-		return row.Jump("swipe", w.by)
-	}
-	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	x := row.AnimateTo("swipe", 0, s.lk.spring(true))
-	if x == 0 {
-		w.key = ""
-	}
-	return x
+	})
+	x := ui.NewAnimated(0, s.lk.spring(true))
+	mine := func() bool { return w.keyN.Get() == key }
+	ui.Watch(func() swipeLook {
+		if !mine() {
+			return swipeLook{}
+		}
+		return swipeLook{true, w.byN.Get(), w.liveN.Get()}
+	}, func(v, _ swipeLook) {
+		switch {
+		case !v.mine:
+			x.Jump(0)
+		case v.live:
+			x.Jump(v.by)
+		default:
+			x.Animate(0, s.lk.spring(true))
+		}
+	})
+	// Home again, the row lets the swipe go.
+	ui.Watch(func() bool { return mine() && !w.liveN.Get() && x.Get() == 0 }, func(home, _ bool) {
+		if home && w.key == key {
+			w.key = ""
+			w.sync()
+		}
+	})
+	return x.Get
 }
 
-// swipeStrip is what a row slid by x uncovers, in the row: a strip, as wide
-// as it slid, with the icon and the label of the action of that side,
-// which its colour deepens for as the action arms. It builds nothing while
-// the row is home.
-func (s *shell) swipeStrip(key string, x float32, acts swipeActs) {
-	if x == 0 || s.swipe.key != key {
-		return
-	}
+// swipeStrip is what a row slid by slid() uncovers, in the row: a strip, as
+// wide as it slid, with the icon and the label of the action of that side,
+// which its colour deepens for as the action arms. The caller builds it
+// while the row isn't home.
+func (s *shell) swipeStrip(key string, slid func() float32, acts swipeActs) {
 	k := &s.lk
-	act := acts.of(x)
-	if act.run == nil {
-		return
+	w := s.swipe.sigs()
+	act := func() swipeAct { return acts.of(slid()) }
+	armed := func() bool { return w.armedN.Get() && w.liveN.Get() }
+	ink := func() style.Color {
+		switch a := act(); {
+		case a.danger && armed():
+			return style.RGB(255, 255, 255)
+		case a.danger:
+			return k.text
+		case armed():
+			return k.accentText
+		}
+		return k.text
 	}
-	armed := s.swipe.armed && s.swipe.live
-	ink, fill := k.text, k.accent.Alpha(0.28)
-	switch {
-	case act.danger && armed:
-		ink, fill = style.RGB(255, 255, 255), k.danger
-	case act.danger:
-		fill = k.danger.Alpha(0.28)
-	case armed:
-		ink, fill = k.accentText, k.accent
+	fill := func() style.Color {
+		switch a := act(); {
+		case a.danger && armed():
+			return k.danger
+		case a.danger:
+			return k.danger.Alpha(0.28)
+		case armed():
+			return k.accent
+		}
+		return k.accent.Alpha(0.28)
 	}
-	// TODO(mygo 1.0): .Background(fill) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	strip := ui.Row().Key("swipe-strip").Style(style.Position(style.Absolute), style.Top(0), style.Bottom(0), style.Width(abs32(x)), style.Overflow(style.Clip), style.Radius(k.radiusSm), style.Background(fill), style.Align(style.Center), style.Padding(0, 16), style.Gap(8))
-	if x > 0 {
-		// Slid to the right: the strip is on the left, against the row.
-		// TODO(mygo 1.0): .Justify is an attribute now: put s.Justify(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
-		strip.Left(-x).Justify(style.End)
-	} else {
-		// TODO(mygo 1.0): .Justify is an attribute now: put s.Justify(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Right is an attribute now: put s.Right(…) in the element's Style, given a signal or a function of the state
-		strip.Right(x).Justify(style.Start)
-	}
+	strip := ui.Row().Key("swipe-strip").Style(style.Position(style.Absolute), style.Top(0), style.Bottom(0), style.Overflow(style.Clip), style.Radius(k.radiusSm), style.Align(style.Center), style.Padding(0, 16), style.Gap(8),
+		style.Width(func() float32 { return abs32(slid()) }), style.Background(fill),
+		style.Dynamic(func() style.Attr {
+			if x := slid(); x > 0 {
+				// Slid to the right: the strip is on the left, against the row.
+				return style.Of(style.Left(-x), style.Justify(style.End))
+			} else {
+				return style.Of(style.Right(x), style.Justify(style.Start))
+			}
+		}))
 	strip.Children(func() {
-		// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.Icon(icon(act.icon)).Style(style.FontSize(18), style.TextColor(ink), style.NoShrink(true))
-		// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.Text(k.words(act.label)).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.SingleLine(true), style.NoShrink(true))
+		ui.Icon(func() *ui.SVG { return icon(act().icon) }).Style(style.FontSize(18), style.TextColor(ink), style.NoShrink(true))
+		ui.Text(func() string { return k.words(act().label) }).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.SingleLine(true), style.NoShrink(true))
 	})
 }
 

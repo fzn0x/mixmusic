@@ -3,6 +3,9 @@ package main
 import (
 	"testing"
 
+	"github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -16,6 +19,34 @@ func TestPaletteAtTheBarsEnd(t *testing.T) {
 	r, ok := tt.Find(locales.TopbarPalette())
 	if !ok || r.X+r.W != 1280-16 {
 		t.Errorf("the palette's button is at %+v, shown %v, not at the bar's end", r, ok)
+	}
+}
+
+// TestDisabledButtonsShowHalf keeps a disabled button at half its opacity,
+// as MyGo's other disabled controls, and a round one at less.
+func TestDisabledButtonsShowHalf(t *testing.T) {
+	s := newTestShell(t)
+	tt := newTester(t, s, func() {
+		ui.Row().Style(style.Padding(20), style.Gap(20), style.Background(style.RGB(0, 0, 0)), style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
+			s.button("", "words", false).Disabled(true)
+			s.round("", "play", "round", true, true, 48, 22)
+		})
+	}, 400, 120)
+	brightest := func(label string) uint8 {
+		r := placeOf(t, tt, label)
+		img, most := tt.Image(), uint8(0)
+		for y := int(r.Y); y < int(r.Y+r.H); y++ {
+			for x := int(r.X); x < int(r.X+r.W); x++ {
+				most = max(most, img.RGBAAt(x, y).G)
+			}
+		}
+		return most
+	}
+	if got := brightest("words"); got < 120 || got > 135 {
+		t.Errorf("a disabled button's ink is at %d of 255, want half", got)
+	}
+	if got := brightest("round"); got < 50 || got > 65 {
+		t.Errorf("a disabled round button is at %d of 255, want 0.225 of it", got)
 	}
 }
 

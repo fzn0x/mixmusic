@@ -511,7 +511,7 @@ func constantIcon(svg *ui.SVG) func() *ui.SVG { return func() *ui.SVG { return s
 func (f *floating) tool(key string, glyph func() *ui.SVG, label func() string, disabled func() bool) ui.Element {
 	b := f.s.buttonBase().Key(key).Style(style.Width(28), style.Height(28), style.Radius(14), style.NoShrink(true), style.Cursor(style.CursorPointer),
 		style.Hover(style.Background(style.RGBA(255, 255, 255, 0.16))), style.Pressed(style.Background(style.RGBA(255, 255, 255, 0.28))),
-		style.Disabled(style.Opacity(0.4), style.Background(style.Transparent))).Label(label).Disabled(disabled)
+		style.Disabled(style.Opacity(0.2), style.Background(style.Transparent))).Label(label).Disabled(disabled)
 	b.Children(func() { ui.Icon(glyph).Style(style.FontSize(16), style.TextColor(floatingWhite)) })
 	return b
 }

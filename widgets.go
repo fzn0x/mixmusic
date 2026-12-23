@@ -100,8 +100,8 @@ func (s *shell) pressLook(scale, still float32) style.Attr {
 	return style.Of(style.Pressed(style.Scale(scale)), ui.Animate(&ui.Transition{Pose: true, Animation: k.spring(true)}))
 }
 
-// dim is the look of a disabled button that shows less than MyGo's other
-// disabled controls, which show at half their opacity.
+// dim is the look of a disabled round button, which shows less than MyGo's
+// other disabled controls: they show at half their opacity.
 var dim = style.Disabled(style.Opacity(0.225))
 
 // iconButton is a 32px button of an icon, in muted ink, which turns to ink
@@ -299,7 +299,7 @@ func (s *shell) styledButton(b ui.Element, label string, primary bool) ui.Elemen
 			style.Pressed(style.Background(k.text), style.BorderColor(k.text), style.TextColor(k.bg)))
 	}
 	b.Style(style.Height(40), style.PaddingX(24), style.Radius(k.round(40)), style.Cursor(style.CursorPointer), style.AlignSelf(style.Start),
-		look, dim, s.pressLook(0.94, 0.97)).Label(label)
+		look, s.pressLook(0.94, 0.97)).Label(label)
 	// The label keeps its width: the button's, made of it, may round a
 	// fraction of a pixel short of it, and cut its last letter.
 	b.Children(func() {

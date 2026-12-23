@@ -523,9 +523,16 @@ func (s *shell) seekProgress() {
 	ui.Row().Direction(ui.LeftToRight).Style(style.Gap(8), style.Width(style.Fill), style.MaxWidth(640)).Children(func() {
 		s.automixCountdown()
 		ui.Text(func() string { return clock(time.Duration(at.Get() * float64(time.Second))) }).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(44), style.TextAlign(style.End))
-		seek := s.seekSlider(at, func() float64 { return max(dur.Get().Seconds(), 1) }).Style(style.Grow(1), style.MinWidth(0)).KeepFocus().
-			Label(locales.PlayerSeek())
-		s.holdSeek(seek, h, held, gone, none, loading, dur)
+		slider := func() ui.Element {
+			return s.seekSlider(at, func() float64 { return max(dur.Get().Seconds(), 1) }).Style(style.Grow(1), style.MinWidth(0)).KeepFocus().
+				Label(locales.PlayerSeek())
+		}
+		if !onPhone {
+			s.holdSeek(slider(), ui.Element{}, h, held, gone, none, loading, dur)
+		} else {
+			around := ui.Row().Style(style.Grow(1), style.MinWidth(0))
+			around.Children(func() { s.holdSeek(slider(), around, h, held, gone, none, loading, dur) })
+		}
 		ui.Text(func() string { return clockLength(dur.Get()) }).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(44))
 	})
 }
@@ -536,10 +543,14 @@ func (s *shell) seekProgress() {
 // track it began on drags nothing. On a phone or a tablet, the finger that
 // drags it keeps it:
 //
-//   - Past the slop, a finger drags the innermost Draggable along its way,
-//     and a slider is none, so the now playing sheet's pages took the finger
-//     from the seek bar and slid to the lyrics (#1038). As a Draggable that
-//     never moves, at pin, the slider is that innermost one.
+//   - Past the slop, a finger drags the innermost element that drags along
+//     its way (DragAxis): the slider across, before the now playing sheet's
+//     pages do, and the sheet down (#1038).
+//   - MyGo asks which one with each move, by where the finger is from where
+//     it went down, so one that went across and comes back, a little down,
+//     went to the sheet (#1222). Once it went across, the box around the
+//     slider, which has the finger's other moves then, drags down: it takes
+//     the finger there from the slider, and drives the bar as it does.
 //   - A drag goes on while the track loads again, as when its stream broke
 //     off: disabled, the bar let go of the finger (#1222). A finger that
 //     went down while the track loaded drags nothing until it sounds, as a
@@ -550,7 +561,8 @@ func (s *shell) seekProgress() {
 //
 // TVs, which onPhone covers, have no finger: their remote's arrows step
 // the bar, as a computer's keys do.
-func (s *shell) holdSeek(sl ui.Element, h *seekHold, held, gone *ui.Signal[bool], none, loading *ui.Memo[bool], dur *ui.Memo[time.Duration]) {
+func (s *shell) holdSeek(sl, around ui.Element, h *seekHold, held, gone *ui.Signal[bool], none, loading *ui.Memo[bool], dur *ui.Memo[time.Duration]) {
+	c := ui.Current()
 	at := s.seekSig()
 	sl.Disabled(func() bool {
 		if onPhone {
@@ -558,8 +570,38 @@ func (s *shell) holdSeek(sl ui.Element, h *seekHold, held, gone *ui.Signal[bool]
 		}
 		return none.Get() || loading.Get() || gone.Get()
 	})
-	if onPhone {
-		sl.Draggable(ui.NewSignal(ui.Point{}), ui.DraggableOptions{Axis: style.Horizontal, Bounds: &ui.Rect{}, Rigid: true})
+	// end ends the press, let go of or not.
+	end := func(letGo bool) {
+		if around.Valid() {
+			around.DragAxis(style.Horizontal)
+		}
+		ended := h.gone
+		letGo = letGo && h.live
+		*h = seekHold{}
+		held.Set(false)
+		gone.Set(false)
+		if s.seekBy != h {
+			return
+		}
+		grabbed := false
+		if ended || onPhone && !letGo {
+			// Nor does a handle of the loop the press took move.
+			s.dropLoop(false)
+		} else {
+			grabbed = s.dropLoop(true)
+		}
+		cur, ok := s.st.Current()
+		s.letGoSeek(cur, ok, grabbed || ended, letGo)
+	}
+	// passed has the other of the slider and the box around it take the
+	// finger that one of them lost, as it does at once, or ends the press.
+	passed := func() {
+		h.passing = true
+		c.Post(func() {
+			if h.down && h.passing {
+				end(false)
+			}
+		})
 	}
 	sl.OnPointer(func(ev ui.PointerEvent) {
 		switch ev.Kind {
@@ -567,38 +609,56 @@ func (s *shell) holdSeek(sl ui.Element, h *seekHold, held, gone *ui.Signal[bool]
 			if ev.Button != 0 {
 				return
 			}
+			if h.passing {
+				h.passing = false
+				return
+			}
 			// A press takes the seek from any other bar, and from a seek
 			// that waited for the track to load (seekFrame).
 			if s.seekBy != h {
 				s.seekBy, s.seekLoad = h, ""
 			}
-			*h = seekHold{down: true, uid: s.curUID.Peek(), live: true}
+			*h = seekHold{down: true, uid: s.curUID.Peek(), live: true, from: ev.Window}
 			gone.Set(false)
 			held.Set(true)
 			s.grabLoop(sl, ev.X, dur.Peek())
 			s.seeking = true
+		case ui.PointerMove:
+			if x, y := ev.Window.X-h.from.X, ev.Window.Y-h.from.Y; h.down && !h.across && around.Valid() &&
+				x*x+y*y >= touchSlop*touchSlop && abs32(x) > abs32(y) {
+				h.across = true
+				around.DragAxis(style.Vertical)
+			}
 		case ui.PointerRelease, ui.PointerCancel:
-			if !h.down {
-				return
+			switch {
+			case !h.down:
+			case h.across && ev.Kind == ui.PointerCancel:
+				passed()
+			default:
+				end(ev.Kind == ui.PointerRelease)
 			}
-			ended, letGo := h.gone, h.live && ev.Kind == ui.PointerRelease
-			*h = seekHold{}
-			held.Set(false)
-			gone.Set(false)
-			if s.seekBy != h {
-				return
-			}
-			grabbed := false
-			if ended || onPhone && !letGo {
-				// Nor does a handle of the loop the press took move.
-				s.dropLoop(false)
-			} else {
-				grabbed = s.dropLoop(true)
-			}
-			cur, ok := s.st.Current()
-			s.letGoSeek(cur, ok, grabbed || ended, letGo)
 		}
 	})
+	if around.Valid() {
+		around.DragAxis(style.Horizontal).OnPointer(func(ev ui.PointerEvent) {
+			switch {
+			case !h.across:
+			case ev.Kind == ui.PointerPress:
+				h.passing = false
+			case ev.Kind == ui.PointerMove:
+				// Where the slider has its value: half its knob in from
+				// each side.
+				pad := c.Theme().Space(5) / 2
+				frac := (ev.X - pad) / max(sl.LayoutBounds().W-2*pad, 1)
+				at.Set(float64(min(max(frac, 0), 1)) * max(dur.Peek().Seconds(), 1))
+				s.moveLoop(at.Peek())
+			case ev.Kind == ui.PointerCancel:
+				passed()
+			case ev.Kind == ui.PointerRelease:
+				end(true)
+			}
+		})
+	}
 	sl.OnChange(func() {
 		switch {
 		case h.down:
@@ -660,11 +720,15 @@ const seekStray = time.Second
 
 // seekHold is what a seek bar keeps of the press on it (holdSeek): whether
 // one went down, and on the track of uid; whether that track went since;
-// and whether the bar took presses as it went down.
+// whether the bar took presses as it went down; and on a phone or a tablet
+// where it went down, whether it went across since, and whether it passes
+// between the slider and the box around it.
 type seekHold struct {
-	down       bool
-	uid        string
-	gone, live bool
+	down            bool
+	uid             string
+	gone, live      bool
+	from            ui.Point
+	across, passing bool
 }
 
 // touchSlop is how far a finger moves, in DIPs, before MyGo pans or drags

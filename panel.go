@@ -39,12 +39,9 @@ func (s *shell) sidePanel() {
 		panel.Style(mygostyle.Margin(0, 0, floatMargin), mygostyle.MarginStart(room(true)), mygostyle.MarginEnd(room(false)),
 			mygostyle.Radius(k.radius), mygostyle.Overflow(mygostyle.Clip))
 	default:
-		panel.Style(mygostyle.BorderWidth(func() mygostyle.Edges {
-			if swapped() {
-				return mygostyle.Pad(0, 1, 0, 0).Logical()
-			}
-			return mygostyle.Pad(0, 0, 0, 1).Logical()
-		}), mygostyle.BorderColor(k.border))
+		// A border's width of each side is a constant, not a function's.
+		panel.Style(mygostyle.BorderWidth(mygostyle.Pad(0, 0, 0, 1).Logical()),
+			mygostyle.When(swapped, mygostyle.BorderWidth(mygostyle.Pad(0, 1, 0, 0).Logical())), mygostyle.BorderColor(k.border))
 	}
 	panel.Children(func() {
 		ui.DynamicOn(s.panel.Get, func(p string) {

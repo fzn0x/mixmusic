@@ -5,10 +5,6 @@
 # shares the Mac's files, so the socket is in /tmp.
 #
 #   bash .github/scripts/ios-check.sh build/ios-simulator/MixMusic.app
-#
-# With "boot" in place of an app, it only starts that simulator, which takes
-# about 2 minutes: the job does so beside its builds, then checks the app in
-# it.
 set -euo pipefail
 
 app=$1
@@ -28,11 +24,8 @@ if [ -z "$udid" ]; then
 	echo "::error::The runner has no iPhone simulator."
 	exit 1
 fi
-# It waits until the simulator is up, and starts it (-b) if "boot" didn't.
+xcrun simctl boot "$udid"
 xcrun simctl bootstatus "$udid" -b
-if [ "$app" = boot ]; then
-	exit
-fi
 xcrun simctl install "$udid" "$app"
 id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
 SIMCTL_CHILD_MYGO_AUTOMATION=/tmp/mixmusic.sock xcrun simctl launch \

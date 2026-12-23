@@ -66,7 +66,12 @@ func webSessionApp(t *testing.T, playsHere bool, mode settings.SpotifyPlayback) 
 	if playsHere {
 		p.SpotifyHere(hereDevice{&a.here}) // as goplayer.go gives it
 	}
-	t.Cleanup(p.Close)
+	// The player writes the queue beside its goroutine, which Close doesn't
+	// wait for: Flush does, before the folder goes.
+	t.Cleanup(func() {
+		p.Close()
+		p.Flush()
+	})
 	var mu sync.Mutex
 	var heard []string
 	t.Cleanup(p.Notices(func(n player.Notice) {
@@ -306,29 +311,54 @@ func TestWebSessionConnectPlaysFromYouTube(t *testing.T) {
 
 // TestWebSessionSignOutLeavesSong signs out of a web session while a
 // Spotify song plays from its recording: the player goes on with it, not
-// loading it again for In MixMusic, which can't play signed out, nor
-// telling of a fallback.
+// loading it again for In MixMusic, which can't play signed out, nor for
+// On Spotify Connect (#1518), nor telling of a fallback. A web session's
+// sign-in under On Spotify Connect leaves it too.
 func TestWebSessionSignOutLeavesSong(t *testing.T) {
-	a, accts, p, told := webSessionApp(t, true, settings.SpotifyPlaybackHere)
-	a.goPlayer.Store(p)
-	if _, err := accts.SpotifyPasteSPDC(context.Background(), "sp_dc=valid-spdc-token"); err != nil {
-		t.Fatal(err)
-	}
-	p.PlayTracks([]media.Track{webSong}, 0)
-	until(t, "the song plays", func() bool { return p.State().Playing && p.State().Source != nil })
-	before, heard := prepared.Load(), len(told())
-	signOutQuietly(t)
-	if err := accts.SpotifyLogout(); err != nil {
-		t.Fatal(err)
-	}
-	p.Await()
-	time.Sleep(300 * time.Millisecond) // a load starts beside the player's loop
-	p.Await()
-	if n := prepared.Load() - before; n != 0 {
-		t.Errorf("the sign-out prepared the song %d more times", n)
-	}
-	if got := told(); len(got) != heard {
-		t.Errorf("the sign-out told %q", got[heard:])
+	for _, tc := range []struct {
+		mode      settings.SpotifyPlayback
+		playsHere bool
+	}{
+		{settings.SpotifyPlaybackHere, true},
+		{settings.SpotifyPlaybackConnect, false},
+	} {
+		t.Run(string(tc.mode), func(t *testing.T) {
+			a, accts, p, told := webSessionApp(t, tc.playsHere, tc.mode)
+			a.goPlayer.Store(p)
+			if _, err := accts.SpotifyPasteSPDC(context.Background(), "sp_dc=valid-spdc-token"); err != nil {
+				t.Fatal(err)
+			}
+			p.PlayTracks([]media.Track{webSong}, 0)
+			until(t, "the song plays", func() bool { return p.State().Playing && p.State().Source != nil })
+			settled := func() {
+				p.Await()
+				time.Sleep(300 * time.Millisecond) // a load starts beside the player's loop
+				p.Await()
+			}
+			before, heard := prepared.Load(), len(told())
+			signOutQuietly(t)
+			if err := accts.SpotifyLogout(); err != nil {
+				t.Fatal(err)
+			}
+			settled()
+			if n := prepared.Load() - before; n != 0 {
+				t.Errorf("the sign-out prepared the song %d more times", n)
+			}
+			if got := told(); len(got) != heard {
+				t.Errorf("the sign-out told %q", got[heard:])
+			}
+			if tc.mode != settings.SpotifyPlaybackConnect {
+				return
+			}
+			before = prepared.Load()
+			if _, err := accts.SpotifyPasteSPDC(context.Background(), "sp_dc=valid-spdc-token"); err != nil {
+				t.Fatal(err)
+			}
+			settled()
+			if n := prepared.Load() - before; n != 0 {
+				t.Errorf("the sign-in prepared the song %d more times", n)
+			}
+		})
 	}
 }
 

@@ -255,7 +255,18 @@ func (p *Player) ToggleMute() {
 // made with AI, or no longer, as they say, and the track playing takes
 // the speed of its kind. With autoplay off, the radio found ahead leaves
 // the queue (radioahead.go).
-func (p *Player) SettingsChanged(s settings.Settings) {
+func (p *Player) SettingsChanged(s settings.Settings) { p.settingsChanged(s, false) }
+
+// SessionChanged is SettingsChanged for a sign-in to Spotify or out of it,
+// whose settings can move Spotify tracks onto Spotify Connect or off it: a
+// web session plays them from YouTube Music where Connect is chosen
+// (#1518). The track that plays then goes on as it is, and the next takes
+// the new way, as neither side can take it over now: a web session's token
+// can't reach Spotify Connect, and signed out has none. A move that leaves
+// Connect alone loads it again, as SettingsChanged does.
+func (p *Player) SessionChanged(s settings.Settings) { p.settingsChanged(s, true) }
+
+func (p *Player) settingsChanged(s settings.Settings, session bool) {
 	p.do(func() {
 		p.otherSettings(s)
 		if !s.Autoplay {
@@ -274,16 +285,19 @@ func (p *Player) SettingsChanged(s settings.Settings) {
 		// The queue passes over explicit songs while they're hidden.
 		p.hideChanged(s)
 		p.partSettings(s.SkipParts)
-		moved := s.SpotifyPlays() != p.spotifyMode
-		if moved || s.SkipDisliked != p.skipDisliked || s.SkipAI != p.skipAI || s.HideMusicVideos != p.hideVideos {
+		was, now := p.spotifyMode, s.SpotifyPlays()
+		// A sign-in or sign-out that moves Spotify onto Connect or off it
+		// leaves the track that plays as it is (SessionChanged).
+		reload := now != was && !(session && (was == settings.SpotifyPlaybackConnect || now == settings.SpotifyPlaybackConnect))
+		if now != was || s.SkipDisliked != p.skipDisliked || s.SkipAI != p.skipAI || s.HideMusicVideos != p.hideVideos {
 			// A Spotify track that plays on a device isn't passed over for
 			// the label of its recording on YouTube Music. The music video
 			// that plays as they come to be hidden plays to its end.
-			p.spotifyMode, p.skipDisliked, p.skipAI = s.SpotifyPlays(), s.SkipDisliked, s.SkipAI
+			p.spotifyMode, p.skipDisliked, p.skipAI = now, s.SkipDisliked, s.SkipAI
 			p.hideVideos = s.HideMusicVideos
 			p.reflag()
 		}
-		if moved {
+		if reload {
 			if cur, ok := p.s.Current(); ok && cur.Track.Source == media.SourceSpotify && p.s.Source != nil {
 				// It loads again, at the speed of the settings.
 				p.playAt(p.s.Index, p.s.Position, p.s.Playing)

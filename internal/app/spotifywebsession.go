@@ -67,7 +67,9 @@ func (a *App) sessionSettings(s settings.Settings) settings.Settings {
 // playSettings is s as the player takes it, never saved: Spotify tracks
 // play as PlayerSpotifyPlays has them with the sign-in. A web session's
 // sign-in or sign-out then leaves what plays as it was, rather than load
-// the song again.
+// the song again: under In MixMusic, signed out plays from YouTube Music
+// too, and under On Spotify Connect, the player takes the session's change
+// at the next track (followSpotifySession, player.SessionChanged).
 func (a *App) playSettings(s settings.Settings) settings.Settings {
 	if mode := PlayerSpotifyPlays(s.SpotifyPlays(), a.spotifySession()); mode != s.SpotifyPlays() {
 		s.SpotifyPlayback = mode
@@ -101,13 +103,14 @@ func (a *App) spotifySession() SpotifyAccount {
 
 // followSpotifySession has the player follow a sign-in to Spotify or out
 // of it, which can change how Spotify tracks play: a web session's play
-// from YouTube Music.
+// from YouTube Music. A move onto Spotify Connect or off it waits for the
+// next track (player.SessionChanged).
 func (a *App) followSpotifySession() {
 	if a.settings == nil {
 		return
 	}
 	if p := a.goPlayer.Load(); p != nil {
-		p.SettingsChanged(a.roomSettings(a.playSettings(a.settings.Get())).SetAside())
+		p.SessionChanged(a.roomSettings(a.playSettings(a.settings.Get())).SetAside())
 	}
 }
 

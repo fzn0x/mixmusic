@@ -305,20 +305,18 @@ func (s *shell) lyricsChoicesWith(t media.Track, ly lyrics.Lyrics, where string,
 	if byUnison {
 		waiting, failed = locales.LyricsTranslationWaiting(), locales.LyricsTranslationFailed()
 	}
-	// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	switch {
 	case !tr.done && (byUnison || x.roman == nil):
 		s.lyricsNote(waiting)
 	case tr.err != nil && (byUnison || x.local == ""):
 		// One quiet line; the lyrics show all the same.
 		k := &s.lk
-		// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-		ui.Row().Padding(0, 24, 8).Style(style.Gap(12), style.Align(style.Center), style.NoShrink(true)).Children(func() {
+		ui.Row().Style(style.Gap(12), style.Align(style.Center), style.NoShrink(true), style.Padding(0, 24, 8)).Children(func() {
 			ui.Text(failed).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
-			if s.link("lyrics-translate-again-"+where, locales.WidgetsTryAgain()) {
+			s.link("lyrics-translate-again-"+where, locales.WidgetsTryAgain(), func() {
 				s.svc.Catalog.TranslateAgain()
 				s.forget(translationKey(t, translationInto(ly, to, byUnison)))
-			}
+			})
 		})
 	}
 	return x
@@ -375,18 +373,16 @@ func withRomanized(tr lyrics.Translation, other *lyrics.Translation) *lyrics.Tra
 // translates them, while it does, and, once it failed, why, naming it, with
 // a link to try again.
 func (s *shell) translatorNote(t media.Track, ly lyrics.Lyrics, to, by, where string, pt *loaded[lyrics.Translation]) {
-	// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	switch {
 	case !pt.done:
 		s.lyricsNote(locales.LyricsTranslatorWaiting(s.svc.Catalog.LyricsTranslatorName(by)))
 	case pt.err != nil:
 		k := &s.lk
-		// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-		ui.Row().Padding(0, 24, 8).Style(style.Gap(12), style.Align(style.Center), style.NoShrink(true)).Children(func() {
+		ui.Row().Style(style.Gap(12), style.Align(style.Center), style.NoShrink(true), style.Padding(0, 24, 8)).Children(func() {
 			ui.Text(pt.err.Error()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
-			if s.link("lyrics-translator-again-"+where, locales.WidgetsTryAgain()) {
+			s.link("lyrics-translator-again-"+where, locales.WidgetsTryAgain(), func() {
 				s.forget(pluginTranslationKey(t, to, by))
-			}
+			})
 		})
 	}
 }
@@ -414,17 +410,16 @@ func translationKey(t media.Track, into string) string {
 // letters, under each line or in its place, when they can be. It changes
 // x as the user chooses.
 func (s *shell) lyricsSwitches(t media.Track, ly lyrics.Lyrics, lang, where string, canTranslate, canRomanize, hasEmbeddedTrans bool, x *lyricsExtra) {
-	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-	ui.Row().Padding(0, 24, 8).Style(style.GapX(16), style.GapY(8), style.Wrap(true), style.Align(style.Center), style.NoShrink(true)).Children(func() {
+	ui.Row().Style(style.GapX(16), style.GapY(8), style.Wrap(true), style.Align(style.Center), style.NoShrink(true), style.Padding(0, 24, 8)).Children(func() {
 		if ly.Synced {
-			mode := 0
+			mode := ui.NewSignal(0)
 			if s.set.LyricsPlain {
-				mode = 1
+				mode.Set(1)
 			}
-			if s.segmented("lyrics-mode-"+where, locales.LyricsShowAs(), &mode, locales.LyricsSynced(), locales.LyricsPlainText()) {
-				s.set.LyricsPlain = mode == 1
+			s.segmented("lyrics-mode-"+where, locales.LyricsShowAs(), mode, func() {
+				s.set.LyricsPlain = mode.Peek() == 1
 				s.save()
-			}
+			}, locales.LyricsSynced(), locales.LyricsPlainText())
 			s.songTiming(ly, where)
 		}
 		s.lyricsSourceButton(t, &ly, where)
@@ -437,9 +432,7 @@ func (s *shell) lyricsSwitches(t media.Track, ly lyrics.Lyrics, lang, where stri
 				tip = locales.LyricsTranslatorTip(s.svc.Catalog.LyricsTranslatorName(by))
 			}
 			ui.Row().Style(style.Gap(12), style.Align(style.Center), style.NoShrink(true)).Children(func() {
-				on := x.translate
-				if s.lyricsSwitch("lyrics-translate-"+where, locales.LyricsTranslate(), locales.LyricsTranslateLyrics(), tip, &on) {
-					x.translate = on
+				s.lyricsSwitch("lyrics-translate-"+where, locales.LyricsTranslate(), locales.LyricsTranslateLyrics(), tip, x.translate, func(on bool) {
 					if hasEmbeddedTrans {
 						if s.lyricsView.embeddedOff == nil {
 							s.lyricsView.embeddedOff = map[string]bool{}
@@ -449,6 +442,8 @@ func (s *shell) lyricsSwitches(t media.Track, ly lyrics.Lyrics, lang, where stri
 						} else {
 							s.lyricsView.embeddedOff[t.ID] = true
 						}
+						// Not a setting: the lyrics follow it as they are made again.
+						s.touch()
 					} else {
 						s.set.LyricsTranslate = slices.DeleteFunc(slices.Clone(s.set.LyricsTranslate), func(l string) bool { return l == lang })
 						if on {
@@ -456,30 +451,28 @@ func (s *shell) lyricsSwitches(t media.Track, ly lyrics.Lyrics, lang, where stri
 						}
 						s.save()
 					}
-				}
+				})
 				if !x.translate {
 					return
 				}
-				tMode := 0
+				tMode := ui.NewSignal(0)
 				switch x.translateMode {
 				case settings.TranslateAbove:
-					tMode = 1
+					tMode.Set(1)
 				case settings.TranslateOnly:
-					tMode = 2
+					tMode.Set(2)
 				}
-				if s.segmented("lyrics-translate-mode-"+where, locales.LyricsTranslateHow(), &tMode,
-					locales.LyricsTranslateUnder(), locales.LyricsTranslateAbove(), locales.LyricsTranslateOnly()) {
-					switch tMode {
+				s.segmented("lyrics-translate-mode-"+where, locales.LyricsTranslateHow(), tMode, func() {
+					mode := settings.TranslateUnder
+					switch tMode.Peek() {
 					case 1:
-						x.translateMode = settings.TranslateAbove
+						mode = settings.TranslateAbove
 					case 2:
-						x.translateMode = settings.TranslateOnly
-					default:
-						x.translateMode = settings.TranslateUnder
+						mode = settings.TranslateOnly
 					}
-					s.set.LyricsTranslateMode = x.translateMode
+					s.set.LyricsTranslateMode = mode
 					s.save()
-				}
+				}, locales.LyricsTranslateUnder(), locales.LyricsTranslateAbove(), locales.LyricsTranslateOnly())
 			})
 		}
 		if !canRomanize {
@@ -498,43 +491,40 @@ func (s *shell) lyricsSwitches(t media.Track, ly lyrics.Lyrics, lang, where stri
 				as, tip = x.local, deviceWords(locales.LyricsLocalTip, locales.LyricsLocalTipDevice)
 			}
 			names := romanizeNames(as == "ja")
-			on := x.romanize != ""
-			if s.lyricsSwitch("lyrics-romanize-"+where, names[0], locales.LyricsShowInLatin(), tip, &on) {
-				x.romanize = ""
+			s.lyricsSwitch("lyrics-romanize-"+where, names[0], locales.LyricsShowInLatin(), tip, x.romanize != "", func(on bool) {
+				how := ""
 				if on {
-					x.romanize = settings.RomanizeUnder
+					how = settings.RomanizeUnder
 				}
-				s.setRomanize(as, x.romanize)
-			}
+				s.setRomanize(as, how)
+			})
 			if x.romanize == "" {
 				return
 			}
-			mode := 0
+			mode := ui.NewSignal(0)
 			if x.romanize == settings.RomanizeOnly {
-				mode = 1
+				mode.Set(1)
 			}
-			if s.segmented("lyrics-romanize-mode-"+where, locales.LyricsShowInLatin(), &mode, names[1], names[2]) {
-				x.romanize = settings.RomanizeUnder
-				if mode == 1 {
-					x.romanize = settings.RomanizeOnly
+			s.segmented("lyrics-romanize-mode-"+where, locales.LyricsShowInLatin(), mode, func() {
+				how := settings.RomanizeUnder
+				if mode.Peek() == 1 {
+					how = settings.RomanizeOnly
 				}
-				s.setRomanize(as, x.romanize)
-			}
+				s.setRomanize(as, how)
+			}, names[1], names[2])
 		})
 	})
 }
 
 // lyricsSwitch is a switch above the lyrics with its label, and tip,
-// which tells what it does: it tells whether the user flipped it.
-func (s *shell) lyricsSwitch(key, label, name, tip string, on *bool) bool {
-	changed := false
+// which tells what it does: changed runs as the user flips it, with what it
+// is turned to.
+func (s *shell) lyricsSwitch(key, label, name, tip string, on bool, changed func(on bool)) {
 	ui.Row().Style(style.Gap(8), style.Align(style.Center), style.NoShrink(true)).Children(func() {
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		changed = s.switchOf(on).Label(name).Tooltip(tip).Changed()
+		sig := ui.NewSignal(on)
+		s.switchOf(sig, name).Key(key).Tooltip(tip).OnChange(func() { changed(sig.Peek()) })
 		ui.Text(s.lk.sentence(label)).Style(style.FontSize(s.lk.smallSize()))
 	})
-	return changed
 }
 
 // setRomanize shows the lyrics of the language lang in Latin letters as
@@ -554,8 +544,7 @@ func (s *shell) setRomanize(lang, how string) {
 }
 
 func (s *shell) lyricsNote(text string) {
-	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-	ui.Text(text).Style(style.FontSize(s.lk.smallSize()), style.TextColor(s.lk.muted), style.NoShrink(true)).Padding(0, 24, 8)
+	ui.Text(text).Style(style.FontSize(s.lk.smallSize()), style.TextColor(s.lk.muted), style.NoShrink(true), style.Padding(0, 24, 8))
 }
 
 // translateOptions are the choices of "Translate lyrics to", the system's
@@ -592,15 +581,15 @@ func (s *shell) lyricsSettings() {
 					chosen = options[i+1]
 				}
 			}
-			// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if s.selectOf(&chosen, options).Style(style.Width(220)).Label(locales.LyricsSettingsTranslate()).Changed() {
+			sel := ui.NewSignal(chosen)
+			s.selectOf(sel, options).Key("translate-to").Style(style.Width(220)).Label(locales.LyricsSettingsTranslate()).OnChange(func() {
 				s.set.LyricsTranslateTo = ""
-				if i := slices.Index(options, chosen); i > 0 {
+				if i := slices.Index(options, sel.Peek()); i > 0 {
 					s.set.LyricsTranslateTo = translateLanguages[i-1].code
 				}
 				s.save()
-			}
+				s.touch()
+			})
 		})
 		s.settingsOf(lyricsRows)
 	})

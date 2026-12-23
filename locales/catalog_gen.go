@@ -49148,6 +49148,24 @@ func (msgs Messages) PodcastsSearchEpisodes() string {
 	return Catalog.Format(msgs.locale, "podcastsSearchEpisodes", nil)
 }
 
+// PodcastsSettingsAccounts says "Settings › Accounts"
+// in the language the app shows.
+//
+// Link to Settings › Accounts inside podcastsSpotifyWebSession, on a
+// Spotify podcast's page; plain text in the notice when an episode is
+// played.
+func PodcastsSettingsAccounts() string { return In(i18n.Locale()).PodcastsSettingsAccounts() }
+
+// PodcastsSettingsAccounts says "Settings › Accounts"
+// in the language of msgs.
+//
+// Link to Settings › Accounts inside podcastsSpotifyWebSession, on a
+// Spotify podcast's page; plain text in the notice when an episode is
+// played.
+func (msgs Messages) PodcastsSettingsAccounts() string {
+	return Catalog.Format(msgs.locale, "podcastsSettingsAccounts", nil)
+}
+
 // PodcastsSettingsPlayback says "Settings › Playback"
 // in the language the app shows.
 func PodcastsSettingsPlayback() string { return In(i18n.Locale()).PodcastsSettingsPlayback() }
@@ -49192,6 +49210,32 @@ func PodcastsSpotifySignIn() string { return In(i18n.Locale()).PodcastsSpotifySi
 // to Spotify.
 func (msgs Messages) PodcastsSpotifySignIn() string {
 	return Catalog.Format(msgs.locale, "podcastsSpotifySignIn", nil)
+}
+
+// PodcastsSpotifyWebSession says "Spotify's podcasts play only from Spotify, which a Spotify web session (sp_dc) can't do: sign in with a Client ID in …"
+// in the language the app shows.
+//
+// On a Spotify podcast's page, and in the notice when one of its episodes
+// is played, while signed in to Spotify with a web session (sp_dc), which
+// can't play Spotify's own audio in any way: a sign-in with a Client ID
+// (Developer API) can. {link} is podcastsSettingsAccounts, a link to that
+// tab of Settings on the page, plain text in the notice. Keep “sp_dc”
+// and “Client ID” as in playbackSpotifyWebSessionHint.
+func PodcastsSpotifyWebSession(link string) string {
+	return In(i18n.Locale()).PodcastsSpotifyWebSession(link)
+}
+
+// PodcastsSpotifyWebSession says "Spotify's podcasts play only from Spotify, which a Spotify web session (sp_dc) can't do: sign in with a Client ID in …"
+// in the language of msgs.
+//
+// On a Spotify podcast's page, and in the notice when one of its episodes
+// is played, while signed in to Spotify with a web session (sp_dc), which
+// can't play Spotify's own audio in any way: a sign-in with a Client ID
+// (Developer API) can. {link} is podcastsSettingsAccounts, a link to that
+// tab of Settings on the page, plain text in the notice. Keep “sp_dc”
+// and “Client ID” as in playbackSpotifyWebSessionHint.
+func (msgs Messages) PodcastsSpotifyWebSession(link string) string {
+	return Catalog.Format(msgs.locale, "podcastsSpotifyWebSession", map[string]any{"link": link})
 }
 
 // PodcastsUnfollowed says "{title}: no longer following"

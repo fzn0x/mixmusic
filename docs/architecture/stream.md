@@ -6,7 +6,10 @@
   its AAC-LC one (itag 140), never HE-AAC (itag 139). It keeps the stream
   until its URL expires, and opens it for the audio engine
   (`Proxy.Open`): chunked fetches from YouTube in the background, a
-  new URL when YouTube refuses the old one, a new connection, from the byte
+  new URL when YouTube refuses the old one, found past the way that found
+  it once refused again (`Resolver.Refused`, refusedways.go: the full run
+  first after the visionOS ways' streams were refused twice, #1520), a new
+  connection, from the byte
   it reached, when a download gets no bytes for 15 seconds or its
   connection drops, and an on-disk cache of tracks played to their end.
   A `Source` tells whether its audio comes from this computer, a download

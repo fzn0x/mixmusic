@@ -274,6 +274,20 @@ Of a video's audio, MixMusic picks:
 - **A refused address.** When YouTube refuses an address while a track
   plays (HTTP 403), MixMusic finds the stream again and goes on from the
   byte it reached.
+- **A refused way.** Of one refusal, a new address found the same way
+  often plays, and fast. But now and then YouTube refuses the audio of the
+  streams one way finds, for a network or a while, and that way then finds
+  another of the same kind, refused too. The player API and yt-dlp's quick
+  run both ask as the visionOS app, so once YouTube refused two streams of
+  a track they found, MixMusic finds it again with yt-dlp's full run
+  first, for 10 minutes, and every track while it refused one of two
+  tracks so. The visionOS ways still look when the full run finds
+  nothing. The log
+  says which way found each refused stream, and YouTube's answer. When
+  nothing it finds plays, the track says "YouTube refused to send its
+  audio; try again in a while", and asks to update yt-dlp only while a
+  newer one is out. Before 0.5.15 it found the stream the same way again,
+  and always asked to update yt-dlp.
 - **`available_at`.** YouTube refuses a stream that yt-dlp found for a few
   seconds after it gave out the address: its own player would show an ad
   meanwhile. yt-dlp tells the moment YouTube starts to serve it,

@@ -342,6 +342,9 @@ func TestMiniPanelKeys(t *testing.T) {
 
 	click(t, s, tt, "Lyrics")
 	f.settle(t, s)
+	// The tip of the button clicked goes too.
+	tt.MoveTo(pt(2, 2))
+	tt.Advance(time.Second)
 	tabTo(t, tt, "Mute", "")
 	tt.Key(0, ui.KeyTab)
 	tt.Frame()

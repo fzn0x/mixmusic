@@ -96,8 +96,10 @@ func TestMiniVolumeKeys(t *testing.T) {
 	if !mini.Focused("Volume") {
 		t.Fatal("Tab from the volume button doesn't go into its slider")
 	}
+	// MyGo 1.0's sliders step by a twentieth of their range, as the player
+	// bar's volume does.
 	mini.Key(0, ui.KeyUp)
-	s.settle(t, volumeNear(0.51))
+	s.settle(t, volumeNear(0.55))
 	mini.Frame()
 
 	mini.Key(0, ui.KeyEscape)

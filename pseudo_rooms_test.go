@@ -28,7 +28,9 @@ func TestPseudoLocaleRoomActivity(t *testing.T) {
 	joined := locales.In("en-XA").RoomPageActivityLine(roomActivityWhat(room.Joined), "Lap", "", time.Now())
 	start, _, _ := strings.Cut(joined, " · ")
 	untilBoth(t, desk, dt, lap, lt, "the activity", func() bool { return hasTextStarting(dt.Texts(), start) })
-	checkPseudo(t, "The room's page", dt.Texts(), "Desk", "Lap")
+	// The room's code may be all letters.
+	hosted, _ := desk.a.Rooms().Hosted()
+	checkPseudo(t, "The room's page", dt.Texts(), "Desk", "Lap", room.ShowCode(hosted.Code))
 }
 
 // TestRoomActivityLines names each thing the room's activity tells, the

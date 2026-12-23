@@ -137,29 +137,45 @@ func partTip(part player.Part) string {
 }
 
 // markTip has a seek bar tell, under the pointer, what is marked there:
-// pad is how far within its box its time starts and ends, which runs right
-// to left when rtl.
-func (s *shell) markTip(bar ui.Element, dur time.Duration, pad float32, rtl bool) {
-	s.marks().tip(bar, dur, pad, rtl)
+// dur is the length of the track that plays, pad is how far within its box
+// its time starts and ends, which runs right to left when rtl.
+func (s *shell) markTip(bar ui.Element, dur func() time.Duration, pad float32, rtl bool) {
+	markTipOf(bar, s.marks, dur, pad, rtl)
 }
 
-// tip has a seek bar tell what m marks under the pointer, as markTip does
-// of the track that plays.
+// markTipOf has a seek bar tell what marks gives under the pointer, as
+// markTip does of the track that plays: the tip follows the pointer's
+// moves, and goes as it leaves.
+func markTipOf(bar ui.Element, marks func() seekMarks, dur func() time.Duration, pad float32, rtl bool) {
+	tip := ui.NewSignal("")
+	bar.Tooltip(tip)
+	bar.OnPointerMove(func(x, _ float32) {
+		m := marks()
+		if !m.any() {
+			tip.Set("")
+			return
+		}
+		w := bar.Bounds().W - 2*pad
+		if w <= 0 {
+			tip.Set("")
+			return
+		}
+		f := float64(min(max((x-pad)/w, 0), 1))
+		if rtl {
+			f = 1 - f
+		}
+		text, _ := m.at(f, dur(), float64(6/w))
+		tip.Set(text)
+	})
+	bar.OnHover(func(in bool) {
+		if !in {
+			tip.Set("")
+		}
+	})
+}
+
+// tip has a seek bar tell what m marks under the pointer, for a bar whose
+// marks and length don't change, as the remote page's.
 func (m seekMarks) tip(bar ui.Element, dur time.Duration, pad float32, rtl bool) {
-	if !m.any() {
-		return
-	}
-	// TODO(mygo 1.0): PointerPosition is gone: .OnPointerMove(func(x, y float32) { … }), or X and Y of .OnPointer's ui.PointerEvent
-	x, _, over := bar.PointerPosition()
-	w := bar.Bounds().W - 2*pad
-	if !over || w <= 0 {
-		return
-	}
-	f := float64(min(max((x-pad)/w, 0), 1))
-	if rtl {
-		f = 1 - f
-	}
-	if tip, ok := m.at(f, dur, float64(6/w)); ok {
-		bar.Tooltip(tip)
-	}
+	markTipOf(bar, func() seekMarks { return m }, func() time.Duration { return dur }, pad, rtl)
 }

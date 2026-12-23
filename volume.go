@@ -37,12 +37,9 @@ func muteOf(st player.State) (name, label string) {
 // muted player muted. With Ctrl or Super held, the wheel does what it does
 // elsewhere.
 func (s *shell) wheelVolume(e ui.Element) ui.Element {
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	rest := ui.Local(e, "wheel", func() float32 { return 0 })
-	// TODO(mygo 1.0): HandleInput is gone: use OnPointer, OnPointerMove, OnKey, OnScroll and OnTouch
-	return e.HandleInput(func(ev ui.InputEvent) bool {
-		// TODO(mygo 1.0): this ui.InputKind is gone: use OnPointer (ui.PointerEvent), OnPointerMove, OnKey (ui.KeyEvent), OnScroll, OnPinch and OnTouch
-		if ev.Kind != ui.InputScroll || ev.DY == 0 || ev.Mods&(ui.Ctrl|ui.Super) != 0 {
+	var rest float32
+	return e.OnScroll(func(ev ui.ScrollEvent) bool {
+		if ev.DY == 0 || ev.Mods&(ui.Ctrl|ui.Super) != 0 {
 			return false
 		}
 		if ev.Momentum {
@@ -51,9 +48,9 @@ func (s *shell) wheelVolume(e ui.Element) ui.Element {
 		steps := 1
 		switch {
 		case ev.Precise:
-			*rest += ev.DY
-			steps = int(*rest / volumeScroll)
-			*rest -= float32(steps) * volumeScroll
+			rest += ev.DY
+			steps = int(rest / volumeScroll)
+			rest -= float32(steps) * volumeScroll
 		case ev.DY < 0:
 			steps = -1
 		}

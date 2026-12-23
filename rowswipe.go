@@ -316,7 +316,6 @@ func (s *shell) swipeEntry(row ui.Element, key string, it player.Item, current b
 	return s.swipeRow(row, key, s.queueSwipeActs(it, current))
 }
 
-
 // swipeLook is what a row follows of the swipe: whether it is the row slid,
 // by how far, and whether a pointer or fingers hold it.
 type swipeLook struct {

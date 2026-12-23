@@ -369,10 +369,13 @@ func (s *shell) sideSearch() {
 		ui.Icon(icon("search")).Style(style.FontSize(14), style.TextColor(k.muted))
 		in = keyboard(ui.TextInputBase(query), fieldFind).Placeholder(k.sentence(locales.RailSearch()))
 		in.Key("side-search").Style(style.Grow(1), style.MinWidth(0), style.FontSize(k.smallSize())).Label(locales.LibraryMixesSearchLabel())
-		in.OnShortcut(0, ui.KeyEscape, func() {
-			if query.Peek() != "" {
-				query.Set("")
+		// Escape clears what was typed, and goes on once it's clear.
+		in.OnKey(func(ev ui.KeyEvent) bool {
+			if ev.Key != ui.KeyEscape || ev.Mods != 0 || query.Peek() == "" {
+				return false
 			}
+			query.Set("")
+			return true
 		})
 	})
 	focused := func() bool { return in.Focused() }

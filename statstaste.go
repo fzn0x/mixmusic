@@ -229,10 +229,14 @@ func (s *shell) tasteMap(m *taste.Map) {
 		focus.Set(0)
 		group.Set(0)
 	})
-	plot.OnShortcut(0, ui.KeyEnter, func() {
-		if f := focus.Peek(); f > 0 {
-			s.openTasteStar(m, f-1)
+	// Enter opens the star chosen, and goes on while none is.
+	plot.OnKey(func(ev ui.KeyEvent) bool {
+		f := focus.Peek()
+		if ev.Key != ui.KeyEnter || ev.Mods != 0 || f <= 0 {
+			return false
 		}
+		s.openTasteStar(m, f-1)
+		return true
 	})
 	plot.OnClick(func() {
 		if over.Peek() == 0 {

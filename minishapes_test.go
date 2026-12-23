@@ -160,7 +160,8 @@ func dragMini(t *testing.T, s *shell, f *fakeMini, w, h int, d time.Duration) {
 	t.Helper()
 	f.rect.Width, f.rect.Height = w, h
 	f.run()
-	for elapsed := time.Duration(0); elapsed < d; elapsed += 16 * time.Millisecond {
+	// By the window's clock: a drain and an Advance move it more than once.
+	for start := s.ctx.Now(); s.ctx.Now().Sub(start) < d; {
 		drain(s)
 		f.tt.Advance(16 * time.Millisecond)
 		f.run()

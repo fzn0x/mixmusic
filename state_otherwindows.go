@@ -1,5 +1,8 @@
 package main
 
+// This file isn't state_windows.go: Go builds a file of that name for
+// Windows alone.
+
 import (
 	"github.com/egoist/mygo/ui"
 )

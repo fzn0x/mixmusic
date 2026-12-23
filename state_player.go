@@ -22,8 +22,8 @@ type statePlayer struct {
 	// failureID backs failureSubject.
 	failureID *ui.Signal[int]
 	// identifyOpenSig and identifyCardSig back identifyOpen and identifyCard.
-	identifyOpenSig *ui.Signal[bool]
-	identifyCardSig *ui.Signal[string]
+	identifyOpenSig  *ui.Signal[bool]
+	identifyCardSig  *ui.Signal[string]
 	identifyQuerySig *ui.Signal[string]
 	identifyClearSig *ui.Signal[bool]
 }

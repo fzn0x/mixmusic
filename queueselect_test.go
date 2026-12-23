@@ -198,9 +198,7 @@ func TestPhoneSelectQueueEntries(t *testing.T) {
 		t.Fatalf("no menu button of %s: %q", testTracks[1].Title, tt.Texts())
 	}
 	tap(s, tt, r.X+r.W/2, r.Y+r.H/2)
-	if err := tt.ChooseMenuItem(locales.TrackSelectItem()); err != nil {
-		t.Fatalf("%v: the entry's menu holds %q", err, tt.Menu())
-	}
+	chooseDrawn(t, s, tt, locales.TrackSelectItem())
 	redraw(s)
 	r, _ = sheetText(tt, testTracks[2].Title)
 	tap(s, tt, r.X+r.W/2, r.Y+r.H/2)

@@ -168,12 +168,9 @@ func TestRemoteQueueRowMenuOnPhone(t *testing.T) {
 		return ok
 	})
 	click(t, lap, lt, more)
-	if got := lt.Menu(); !slices.Contains(got, "Remove from the queue") {
+	if got := drawnMenu(lt); !slices.Contains(got, "Remove from the queue") {
 		t.Fatalf("the more button opened %q", got)
 	}
-	if err := lt.ChooseMenuItem("Remove from the queue"); err != nil {
-		t.Fatal(err)
-	}
-	drain(lap)
+	chooseDrawn(t, lap, lt, "Remove from the queue")
 	desk.settle(t, func(st player.State) bool { return !slices.Contains(queueOf(st), "Windowlicker") })
 }

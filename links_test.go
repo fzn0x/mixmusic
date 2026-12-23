@@ -206,11 +206,10 @@ func TestLinkThatFails(t *testing.T) {
 	pasteInSearch(t, s, tt, spotifyLink)
 	tt.Key(0, ui.KeyEnter)
 	waitLink(t, s, spotifyLink)
-	s.followLink()
-	if n := len(s.actionToasts); n != 1 {
+	if n := len(actionsSeen[s]); n != 1 {
 		t.Fatalf("%d toasts with a button", n)
 	}
-	toast := s.actionToasts[0]
+	toast := actionsSeen[s][0]
 	if toast.message != locales.TopbarLinkSpotifySignIn() || toast.action != locales.ShellToastSettings() {
 		t.Errorf("the toast says %q, its button %q", toast.message, toast.action)
 	}
@@ -224,14 +223,13 @@ func TestLinkThatFails(t *testing.T) {
 	}
 }
 
-// waitLink waits until the catalog read link, without a frame, which
-// would act on it.
+// waitLink waits until the catalog read link and the window opened it, or
+// said why it can't.
 func waitLink(t *testing.T, s *shell, link string) {
 	t.Helper()
-	l, _ := media.ParseLink(link)
 	for deadline := time.Now().Add(5 * time.Second); ; {
 		drain(s)
-		if res, ok := s.loads["link:"+l.URL()].(*loaded[app.Linked]); ok && res.done {
+		if s.linkOpens == nil {
 			return
 		}
 		if time.Now().After(deadline) {

@@ -80,7 +80,7 @@ func TestPhoneRemoteByAddress(t *testing.T) {
 	// As typed in the box, then added with its button.
 	add := func(addr string) {
 		t.Helper()
-		s.remote.add.addr = addr
+		s.remoteAddrText().Set(addr)
 		redraw(s)
 		if err := tt.Click(locales.RemotePhoneAdd()); err != nil {
 			t.Fatal(err)

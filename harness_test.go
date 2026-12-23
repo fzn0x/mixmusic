@@ -43,6 +43,8 @@ func newTester(t testing.TB, s *shell, view func(), w, h float32) *ui.Tester {
 			delete(shownOf, s)
 			delete(loadsSeen, s)
 			delete(notesSeen, s)
+			delete(actionsSeen, s)
+			delete(keyedSeen, s)
 		}
 		tt.Close()
 		for _, found := range []struct {
@@ -117,6 +119,21 @@ func followPrefs(s *shell) {
 // notesSeen are the notices each shell told, which its window takes as it
 // shows them (told).
 var notesSeen = map[*shell][]player.Notice{}
+
+// actionsSeen and keyedSeen are notesSeen of the toasts with a button, and
+// of those with an ID, in their order, each as told.
+var (
+	actionsSeen = map[*shell][]actionToast{}
+	keyedSeen   = map[*shell][]ui.Toast{}
+)
+
+func init() {
+	notesToasts = func(s *shell) {
+		sawNotes(s)
+		actionsSeen[s] = append(actionsSeen[s], s.actionToasts...)
+		keyedSeen[s] = append(keyedSeen[s], s.keyedToasts...)
+	}
+}
 
 func sawNotes(s *shell) {
 	for _, n := range s.notes {
@@ -284,4 +301,31 @@ func inWindow[T any](s *shell, read func() T) (v T) {
 	s.update(func() { v = read() })
 	drain(s)
 	return v
+}
+
+// drawnMenu returns the items of the menu drawn in the window, as a phone's
+// rows open (rowMenu), which Tester.Menu, the system's, doesn't tell; nil
+// while none shows.
+func drawnMenu(tt *ui.Tester) []string {
+	var out []string
+	for _, a := range tt.AccessAll() {
+		switch a.Role {
+		case ui.RoleMenuItem, ui.RoleMenuItemCheckBox, ui.RoleMenuItemRadio:
+			out = append(out, a.Name)
+		}
+	}
+	return out
+}
+
+// chooseDrawn chooses the item of drawnMenu named name.
+func chooseDrawn(t *testing.T, s *shell, tt *ui.Tester, name string) {
+	t.Helper()
+	if menu := drawnMenu(tt); !slices.Contains(menu, name) {
+		t.Fatalf("no %q in the menu: %q", name, menu)
+	}
+	if err := tt.Click(name); err != nil {
+		t.Fatal(err)
+	}
+	drain(s)
+	tt.Frame()
 }

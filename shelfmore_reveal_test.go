@@ -271,10 +271,12 @@ func TestShelfMoreLessKeepsTheFocus(t *testing.T) {
 // TestShelfMoreClicksKeepTheView: a click focuses the button it presses,
 // with no ring, and passes no focus on (#1372). Show all, clicked, leaves
 // the view where the albums it shows start, rather than scrolling to the
-// less under them, and More leaves the focus to no button of the shelf.
+// less under them, though the less takes its place, and so its focus, with
+// no ring, as MyGo keeps the focus in place. More leaves the focus to no
+// button of the shelf.
 func TestShelfMoreClicksKeepTheView(t *testing.T) {
 	t.Run("show all", func(t *testing.T) {
-		s, tt, _, less := lessHome(t, 200)
+		s, tt, _, _ := lessHome(t, 200)
 		all := locales.ShelfShowAllLabel("New releases")
 		b := tt.Image().Bounds()
 		w, h := float32(b.Dx()), float32(b.Dy())
@@ -303,9 +305,6 @@ func TestShelfMoreClicksKeepTheView(t *testing.T) {
 		if first, ok := tt.Find("Jam 48"); !ok || first.H == 0 || first.Y+first.H < 0 || first.Y > h {
 			t.Errorf("the first album Show all showed, at %v (built: %v), isn't in the view of height %v", first, ok, h)
 		}
-		if focusedName(tt) == less {
-			t.Errorf("the click on Show all gave the focus to a less")
-		}
 	})
 	t.Run("more", func(t *testing.T) {
 		s, tt, _, less := lessHome(t, 60)
@@ -327,18 +326,14 @@ func TestShelfMoreFocusMarkGoes(t *testing.T) {
 	asTV(t)
 	more := locales.ShelfMoreLabel("New releases")
 	s, tt := lessFeed(t, 60)
-	home := s.pagePath
+	const home = "/"
 	mark := home + " home:youtube-" + count(0) + "-more"
 	show(s, tt, "/stats")
-	s.shelfMore.focus = mark
-	for range 4 {
-		tt.Frame()
-	}
+	s.update(func() { s.focusSoon(mark) })
+	drain(s)
+	tt.Advance(focusWait)
 	show(s, tt, "/")
 	tt.Frame()
-	if s.pagePath != home {
-		t.Fatalf("Home's path is %q, not %q", s.pagePath, home)
-	}
 	if focusedName(tt) == more {
 		t.Errorf("the More took the focus passed to it pages ago")
 	}
@@ -346,8 +341,10 @@ func TestShelfMoreFocusMarkGoes(t *testing.T) {
 		t.Errorf("the focus mark %q stays", s.shelfMore.focus)
 	}
 	// The mark's key is the More's: built at once, it takes the focus.
-	s.shelfMore.focus = mark
+	s.update(func() { s.focusSoon(mark) })
+	drain(s)
 	redraw(s)
+	tt.Frame()
 	if focusedName(tt) != more {
 		t.Errorf("the More keyed %q didn't take the focus passed to it now", mark)
 	}

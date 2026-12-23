@@ -202,6 +202,8 @@ func TestLongPlaylistPlayWaitsThroughRefresh(t *testing.T) {
 	head := s.loads["playlist:"+longPlaylistID].(*loaded[media.Playlist])
 	head.value.Tracks, head.value.More = testTracks, ""
 	head.answers++
+	head.changed()
+	redraw(s)
 	tt.Frame()
 	s.settle(t, func(st player.State) bool { return len(st.Queue) == len(testTracks) && st.Index == 0 && st.Playing })
 }

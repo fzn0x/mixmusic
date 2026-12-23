@@ -50,7 +50,7 @@ func TestPickedItemsOnce(t *testing.T) {
 	was := i18n.Locale()
 	i18n.SetLocaleFunc(func() string { return i18n.PseudoAccents })
 	t.Cleanup(func() { i18n.SetLocaleFunc(func() string { return was }) })
-	tt.Frame()
+	redraw(s)
 	if !tt.HasText(locales.In(i18n.PseudoAccents).PickedReasonLike()) {
 		t.Error("Picked for you's lines stay in the language before")
 	}

@@ -110,7 +110,7 @@ func TestShelfMoreButton(t *testing.T) {
 		{Title: "Listen again", Source: media.SourceYouTube, Items: moreAlbums("Again", 30)},
 	}}
 	click(t, s, tt, more)
-	if want := s.shelfMoreAt("home:youtube-2", again); !s.shelfMore.expanded[want] || len(s.shelfMore.expanded) != 1 {
+	if want := "/" + s.shelfMoreAt("home:youtube-2", again); !s.shelfMore.expanded[want] || len(s.shelfMore.expanded) != 1 {
 		t.Errorf("More opened %v, want %q alone", s.shelfMore.expanded, want)
 	}
 	if !tt.HasText("Pick 00") || !tt.HasText("Dial 00") || !scrollToText(tt, "Again 29") {
@@ -202,6 +202,7 @@ func TestShelfMoreWaitsAndFails(t *testing.T) {
 	}
 
 	waiting.done, waiting.err = true, errors.New("YouTube Music is away")
+	waiting.changed()
 	tt.Frame()
 	if !tt.HasText("YouTube Music is away") || !tt.HasText("Mix 07") || !labeled(tt, locales.WidgetsTryAgain()) || !labeled(tt, less) {
 		t.Fatalf("a page that didn't come: %q", tt.Texts())
@@ -467,32 +468,19 @@ func TestShelfMoreGridBuildsNearRows(t *testing.T) {
 	}}
 	show(s, tt, "/")
 
-	var built []string
-	orig := moreGridTile
-	t.Cleanup(func() { moreGridTile = orig })
-	moreGridTile = func(sh *shell, key string, it media.Item, tracks []media.Track) {
-		built = append(built, key)
-		orig(sh, key, it, tracks)
-	}
+	// captureFrame returns the tiles built, once the grid is still.
 	captureFrame := func() map[string]bool {
 		t.Helper()
-		for range 8 {
-			if !tt.FrameRequested() {
-				break
+		settled(t, tt)
+		seen := map[string]bool{}
+		for _, a := range tt.AccessAll() {
+			if a.Role != ui.RoleButton || !strings.HasPrefix(a.Name, "Long ") {
+				continue
 			}
-			tt.Frame()
-		}
-		built = built[:0]
-		tt.Frame()
-		if tt.FrameRequested() {
-			t.Fatalf("grid did not settle; frame still pending")
-		}
-		seen := make(map[string]bool, len(built))
-		for _, k := range built {
-			if seen[k] {
-				t.Fatalf("duplicate tile key built in one frame: %q", k)
+			if seen[a.Name] {
+				t.Fatalf("a tile built twice: %q", a.Name)
 			}
-			seen[k] = true
+			seen[a.Name] = true
 		}
 		return seen
 	}

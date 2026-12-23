@@ -73,8 +73,7 @@ func TestPhoneTapPlays(t *testing.T) {
 		if got := titlePlaying(s); got != "" {
 			t.Errorf("a computer's click played %q", got)
 		}
-		tt.ClickAt(pt(x, y))
-		tt.ClickAt(pt(x, y))
+		tt.ClickCount(pt(x, y), 2)
 		if got, ok := playsSoon(s, "Lantern 2"); !ok {
 			t.Errorf("a computer's double click played %q", got)
 		}
@@ -179,7 +178,8 @@ func TestPhonePullRefresh(t *testing.T) {
 		t.Error("a phone shows the wheel's strip")
 	}
 	asks := l.asks
-	pull()
+	s.update(pull)
+	drain(s)
 	tt.Frame()
 	if l.asks == asks || !s.pull.touchN.Peek() {
 		t.Fatalf("a pull asked again %v, the indicator spins %v", l.asks != asks, s.pull.touchN.Peek())

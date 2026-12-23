@@ -28,13 +28,13 @@ func TestPhoneRowMenuOnTap(t *testing.T) {
 		for i := float32(1); i <= 10; i++ {
 			tt.FingerMove(pt(x, y-20*i))
 			tt.Advance(16 * time.Millisecond)
-			if menu := tt.Menu(); menu != nil {
+			if menu := drawnMenu(tt); menu != nil {
 				t.Fatalf("resting %v, a swipe from the more button opened %q", rest, menu)
 			}
 		}
 		tt.FingerUp(pt(x, y-200))
 		settle(tt)
-		if menu := tt.Menu(); menu != nil {
+		if menu := drawnMenu(tt); menu != nil {
 			t.Fatalf("resting %v, a swipe from the more button opened %q", rest, menu)
 		}
 		now, ok := tt.Find(label)
@@ -43,13 +43,10 @@ func TestPhoneRowMenuOnTap(t *testing.T) {
 		}
 
 		tap(s, tt, now.X+now.W/2, now.Y+now.H/2)
-		redraw(s)
-		if menu := tt.Menu(); !slices.Contains(menu, locales.TrackSelectItem()) {
+		if menu := drawnMenu(tt); !slices.Contains(menu, locales.TrackSelectItem()) {
 			t.Fatalf("a tap on the more button opened %q, not the track's menu", menu)
 		}
-		if err := tt.ChooseMenuItem(locales.TrackSelectItem()); err != nil {
-			t.Fatal(err)
-		}
+		chooseDrawn(t, s, tt, locales.TrackSelectItem())
 		tt.Frame()
 		if !tt.HasText("1 selected") {
 			t.Errorf("Select from the menu a tap opened selected nothing: %q", tt.Texts())

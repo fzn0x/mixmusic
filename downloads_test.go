@@ -15,6 +15,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/downloads"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/settings"
 )
 
 // keptTracks are tracks of real video IDs, which downloads keep files of.
@@ -178,6 +179,8 @@ func TestCollectionDownloadButton(t *testing.T) {
 	s.loads["album:al-big"] = &loaded[media.Album]{done: true, value: media.Album{ID: "al-big", Title: "Big", Source: media.SourceYouTube, Tracks: many}}
 	s.loads["album:al-new"] = &loaded[media.Album]{done: true, value: media.Album{ID: "al-new", Title: "New", Source: media.SourceYouTube,
 		Tracks: testTracks[:1]}}
+	// The songs added wait for the button.
+	s.setPref(func(st *settings.Settings) { st.DownloadAdded = false })
 	tt := tester(t, s)
 	show(s, tt, "/album/al-mezz")
 	if !tt.HasText("downloaded") {

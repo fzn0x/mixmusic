@@ -45,7 +45,7 @@ func TestPhoneMixSwipeScrolls(t *testing.T) {
 	shown := func() []string {
 		var out []string
 		for i := range 30 {
-			if r, ok := tt.Find(fmt.Sprintf("Song %02d", i)); ok && r.H > 0 {
+			if r, ok := tt.Find(fmt.Sprintf("Song %02d", i)); ok && r.H > 0 && r.Y < float32(tt.Image().Bounds().Dy()) {
 				out = append(out, fmt.Sprintf("Song %02d", i))
 			}
 		}

@@ -225,11 +225,12 @@ func TestSaveQueueToYouTube(t *testing.T) {
 	asks.release()
 	const held = "Added 4 of 6 tracks to Road trip: 2 in it already"
 	heard(t, s, held, false)
-	i := slices.IndexFunc(s.keyedToasts, func(toast ui.Toast) bool { return toast.Title == held })
-	if s.keyedToasts[i].Action != "add anyway" {
-		t.Fatalf("the toast offers %q", s.keyedToasts[i].Action)
+	toasts := slices.Concat(keyedSeen[s], s.keyedToasts)
+	i := slices.IndexFunc(toasts, func(toast ui.Toast) bool { return toast.Title == held })
+	if toasts[i].Action != "add anyway" {
+		t.Fatalf("the toast offers %q", toasts[i].Action)
 	}
-	s.keyedToasts[i].OnAction()
+	toasts[i].OnAction()
 	heard(t, s, "Added 2 tracks to Road trip", false)
 	if got := asks.all(); got[len(got)-1] != "yt:PLroad: yt:1 spotify:2 anyway true" {
 		t.Errorf("Add anyway asked %q", got)

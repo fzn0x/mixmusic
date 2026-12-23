@@ -214,7 +214,7 @@ func TestCacheMarkColumnReservation(t *testing.T) {
 		t.Errorf("cached row did not draw mark: after.X=%v, baseline=%v", x, baseline)
 	}
 	if x := measureAfter(cacheOnly, func() {
-		cacheOnly.downloadMarkWith("m", uncached, false, offlineMarkOptions{reserve: true})
+		cacheOnly.downloadMarkWith("m", uncached, false, offlineMarkOptions{reserve: constant(true)})
 	}); x <= baseline {
 		t.Errorf("reserved uncached row did not keep mark width: after.X=%v, baseline=%v", x, baseline)
 	}

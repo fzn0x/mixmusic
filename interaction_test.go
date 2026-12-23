@@ -822,7 +822,7 @@ func told(s *shell, message string, error bool) bool {
 			return n.Error == error
 		}
 	}
-	if slices.ContainsFunc(s.keyedToasts, func(t ui.Toast) bool { return t.Title == message && (t.Type == "error") == error }) {
+	if slices.ContainsFunc(slices.Concat(keyedSeen[s], s.keyedToasts), func(t ui.Toast) bool { return t.Title == message && (t.Type == "error") == error }) {
 		return true
 	}
 	return slices.ContainsFunc(shownOf[s], func(tt *ui.Tester) bool { return tt.HasText(message) })

@@ -117,7 +117,7 @@ func TestDownloadAddedOnLoad(t *testing.T) {
 	// A refresh brings another track.
 	another := testTrack("yt:ddddddddddd", "Low Tide Choir", "Made-up Band", "Night Drives", media.SourceYouTube)
 	answerAgain(l, append(slices.Clone(l.value.Tracks), another))
-	tt.Frame()
+	drain(s)
 	tt.Frame()
 	if k := s.kept.State(another.ID).Kind; k != downloads.Waiting {
 		t.Errorf("after a refresh, the track added is %v", k)

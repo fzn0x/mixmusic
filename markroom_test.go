@@ -193,8 +193,8 @@ func TestMarkColumnWhenTheListsMiddleChanges(t *testing.T) {
 	// frame do, with another song in its middle.
 	shown = slices.Clone(tracks)
 	shown[5] = testTrack("yt:ccccccccccc", "Cached song", "Artist", "Cached album", media.SourceYouTube)
-	tt.Frame()
-	tt.Frame()
+	s.layout.Set(s.layout.Peek() + 1)
+	redraw(s)
 	after, ok := tt.Find("Album 0")
 	if !ok {
 		t.Fatal("the first row's album isn't shown")

@@ -124,8 +124,9 @@ func TestNowPlayingClipFails(t *testing.T) {
 		page.mu.Lock()
 		page.status = videoStatus{Src: src, Failed: "the clip showed no new frame for 5 seconds"}
 		page.mu.Unlock()
+		was := s.st.Playing
 		s.p.Toggle()
-		s.settle(t, func(st player.State) bool { return st.Playing == !s.st.Playing })
+		s.settle(t, func(st player.State) bool { return st.Playing == !was })
 		redraw(s)
 	}
 	fail(first)

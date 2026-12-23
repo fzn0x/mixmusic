@@ -6,6 +6,7 @@ import (
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/sponsorblock"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -30,11 +31,7 @@ func init() { addSettings(partRows, 10, (*shell).skipPartsRow) }
 // skipPartsRow turns the skipping on.
 func (s *shell) skipPartsRow() {
 	s.row(locales.SkipPartsTitle(), locales.SkipPartsAbout(), func() {
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.switchOf(&s.set.SkipParts.On).Label(locales.SkipPartsSwitchLabel()).Changed() {
-			s.save()
-		}
+		s.toggle(func(st *settings.Settings) *bool { return &st.SkipParts.On }, locales.SkipPartsSwitchLabel()).Key("skip-parts")
 	}, "sponsorblock sponsor intro outro segments")
 }
 
@@ -72,19 +69,16 @@ func (s *shell) partKindRows() {
 		return
 	}
 	for _, kind := range sponsorblock.Kinds {
-		on := s.set.SkipParts.Skips(kind)
+		on := ui.NewSignal(s.set.SkipParts.Skips(kind))
 		s.row(partKindName(kind), partKindAbout(kind), func() {
-			// TODO(mygo 1.0): ui.Checkbox takes a signal in 1.0, not a pointer: keep on in a *ui.Signal and pass it
-			box := s.pointerKeys(ui.Checkbox(&on, "").Key("skip-part-" + string(kind))).Label(locales.SkipPartsKindSkip(partKindName(kind)))
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if box.Changed() {
+			s.pointerKeys(ui.Checkbox(on, "").Key("skip-part-" + string(kind))).Label(locales.SkipPartsKindSkip(partKindName(kind))).OnChange(func() {
 				kinds := slices.DeleteFunc(slices.Clone(s.set.SkipParts.Kinds), func(k sponsorblock.Kind) bool { return k == kind })
-				if on {
+				if on.Peek() {
 					kinds = append(kinds, kind)
 				}
 				s.set.SkipParts.Kinds = kinds
 				s.save()
-			}
+			})
 		}, "sponsorblock skip part")
 	}
 }
@@ -98,14 +92,11 @@ func (s *shell) highlightRow() {
 		return
 	}
 	s.row(locales.SkipPartsHighlightTitle(), locales.SkipPartsHighlightAbout(), func() {
-		on := s.set.SkipParts.Highlight
-		// TODO(mygo 1.0): ui.Checkbox takes a signal in 1.0, not a pointer: keep on in a *ui.Signal and pass it
-		box := s.pointerKeys(ui.Checkbox(&on, "").Key("part-highlight")).Label(locales.SkipPartsHighlightMark())
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if box.Changed() {
-			s.set.SkipParts.Highlight = on
+		on := ui.NewSignal(s.set.SkipParts.Highlight)
+		s.pointerKeys(ui.Checkbox(on, "").Key("part-highlight")).Label(locales.SkipPartsHighlightMark()).OnChange(func() {
+			s.set.SkipParts.Highlight = on.Peek()
 			s.save()
-		}
+		})
 	}, "sponsorblock highlight jump")
 }
 
@@ -127,7 +118,8 @@ func (s *shell) partServerRow() {
 			s.set.SkipParts.Server = server
 			s.save()
 		})
-		in.Placeholder(sponsorblock.ServerURL).Width(260).Label(locales.SkipPartsServerLabel())
+		in.Placeholder(sponsorblock.ServerURL).Style(style.Width(260)).Label(
+			locales.SkipPartsServerLabel())
 	}, "sponsorblock mirror address")
 }
 

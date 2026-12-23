@@ -33,26 +33,20 @@ func (s *shell) reverbSettings() {
 	r := &s.set.Equalizer.Reverb
 	s.group(locales.ReverbTitle(), func() {
 		s.row(locales.ReverbTitle(), locales.ReverbDesc(), func() {
-			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if s.switchOf(&r.On).Label(locales.ReverbTitle()).Changed() {
-				s.save()
-			}
+			s.toggle(func(st *settings.Settings) *bool { return &st.Equalizer.Reverb.On }, locales.ReverbTitle()).Key("reverb-on")
 		}, "room hall ambience")
-		room := slices.Index(settings.Rooms, r.Room)
-		if s.choices("reverb-room", locales.ReverbRoom(), &room, roomChoices()) {
-			r.Room, r.On = settings.Rooms[room], true
+		room := ui.NewSignal(slices.Index(settings.Rooms, r.Room))
+		s.choices("reverb-room", locales.ReverbRoom(), room, roomChoices(), func() {
+			r.Room, r.On = settings.Rooms[room.Peek()], true
 			s.save()
-		}
+			s.touch()
+		})
 		s.row(locales.ReverbMix(), locales.ReverbMixAt(r.Mix), func() {
-			v := float64(r.Mix)
-			// TODO(mygo 1.0): ui.Slider takes a signal in 1.0, not a pointer: keep v in a *ui.Signal and pass it
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			if ui.Slider(&v, 0, settings.MaxMix).Key("reverb-mix").Step(1).Style(style.Width(200)).Label(locales.ReverbMixLabel()).Changed() {
-				r.Mix = int(math.Round(v))
-				s.save()
-			}
+			v := ui.NewSignal(float64(r.Mix))
+			ui.StepSlider(v, 0, settings.MaxMix, 1).Key("reverb-mix").Style(style.Width(200)).Label(locales.ReverbMixLabel()).OnChange(func() {
+				r.Mix = int(math.Round(v.Peek()))
+				s.saveSoon("reverb-mix")
+			})
 		}, "wet dry")
 		s.effectsWait()
 	})
@@ -92,28 +86,24 @@ func (s *shell) echoSettings() {
 	x := &s.set.Equalizer.Echo
 	s.group(locales.EchoTitle(), func() {
 		s.row(locales.EchoTitle(), locales.EchoDesc(), func() {
-			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if s.switchOf(&x.On).Label(locales.EchoTitle()).Changed() {
-				s.save()
-			}
+			s.toggle(func(st *settings.Settings) *bool { return &st.Equalizer.Echo.On }, locales.EchoTitle()).Key("echo-on")
 		}, "delay repeat")
 		s.row(locales.EchoPreset(), echoPresetText(x.Preset), func() {
-			chosen := slices.IndexFunc(settings.EchoPresets, func(p settings.EchoPreset) bool { return p.ID == x.Preset })
-			if s.segmented("echo-preset", locales.EchoPreset(), &chosen, locales.EchoSlapback(), locales.EchoQuarter(), locales.EchoTail()) {
-				x.Apply(settings.EchoPresets[chosen])
+			chosen := ui.NewSignal(slices.IndexFunc(settings.EchoPresets, func(p settings.EchoPreset) bool { return p.ID == x.Preset }))
+			s.segmented("echo-preset", locales.EchoPreset(), chosen, func() {
+				x.Apply(settings.EchoPresets[chosen.Peek()])
 				x.On = true
 				s.save()
-			}
+				s.touch()
+			}, locales.EchoSlapback(), locales.EchoQuarter(), locales.EchoTail())
 		}, locales.EchoSlapback(), locales.EchoQuarter(), locales.EchoTail())
 		slider := func(key, label string, v *int, lo, hi, step int) {
-			f := float64(*v)
-			// TODO(mygo 1.0): ui.Slider takes a signal in 1.0, not a pointer: keep f in a *ui.Signal and pass it
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if ui.Slider(&f, float64(lo), float64(hi)).Key(key).Step(float64(step)).Style(style.Width(200)).Label(label).Changed() {
-				*v, x.Preset = int(math.Round(f)), settings.EchoCustom
-				s.save()
-			}
+			f := ui.NewSignal(float64(*v))
+			ui.StepSlider(f, float64(lo), float64(hi), float64(step)).Key(key).Style(style.Width(200)).Label(label).OnChange(func() {
+				*v, x.Preset = int(math.Round(f.Peek())), settings.EchoCustom
+				s.saveSoon("echo")
+			})
+
 		}
 		s.row(locales.EchoTime(), locales.EchoTimeAt(x.Time), func() {
 			slider("echo-time", locales.EchoTime(), &x.Time, settings.MinEchoTime, settings.MaxEchoTime, settings.EchoTimeStep)

@@ -9,6 +9,7 @@ import (
 	"slices"
 
 	"github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -23,21 +24,21 @@ func (s *shell) lyricsTranslatorRow() {
 	}
 	s.row(locales.LyricsTranslatorRow(), locales.LyricsTranslatorRowDescription(), func() {
 		options := []string{"Unison"}
-		chosen := options[0]
+		first := options[0]
 		for _, t := range translators {
 			options = append(options, t.Name)
 			if t.Key == s.set.LyricsTranslator {
-				chosen = t.Name
+				first = t.Name
 			}
 		}
-		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.selectOf(&chosen, options).Style(style.Width(220)).Label(locales.LyricsTranslatorRow()).Changed() {
+		chosen := ui.NewSignal(first)
+		s.selectOf(chosen, options).Key("translator").Style(style.Width(220)).Label(locales.LyricsTranslatorRow()).OnChange(func() {
 			s.set.LyricsTranslator = ""
-			if i := slices.Index(options, chosen); i > 0 {
+			if i := slices.Index(options, chosen.Peek()); i > 0 {
 				s.set.LyricsTranslator = translators[i-1].Key
 			}
 			s.save()
-		}
+		})
+
 	}, "translation", "plugin", "deepl", "ai")
 }

@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
@@ -38,8 +39,8 @@ func (s *shell) movingClipsRow() {
 	for i, mb := range sizes {
 		labels[i] = movingClipSizeLabel(mb)
 	}
-	chosen := movingClipSizeLabel(s.set.MovingCoversMB)
-	what := locales.MovingClipsAtMost(chosen)
+	chosen := ui.NewSignal(movingClipSizeLabel(s.set.MovingCoversMB))
+	what := locales.MovingClipsAtMost(chosen.Peek())
 	switch s.set.MovingCoversMB {
 	case 0:
 		what = locales.MovingClipsOff()
@@ -47,14 +48,14 @@ func (s *shell) movingClipsRow() {
 		what = locales.MovingClipsUnlimitedDesc()
 	}
 	s.row(locales.MovingClipsSize(), what, func() {
-		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.selectOf(&chosen, labels).Style(style.Width(160)).Label(locales.MovingClipsSize()).Changed() {
-			if i := slices.Index(labels, chosen); i >= 0 {
+		s.selectOf(chosen, labels).Key("moving-covers-size").Style(style.Width(160)).Label(locales.MovingClipsSize()).OnChange(func() {
+			if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 				s.set.MovingCoversMB = sizes[i]
 				s.save()
+				s.touch()
 			}
-		}
+		})
+
 	}, "storage disk clips")
 }
 

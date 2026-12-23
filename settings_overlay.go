@@ -24,11 +24,7 @@ const overlayWords = "overlay obs stream streaming streamer browser source now p
 // choose its port and show the addresses to copy.
 func (s *shell) overlayRows() {
 	s.row(locales.OverlayTitle(), locales.OverlayAbout(), func() {
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.switchOf(&s.set.OverlayServer).Label(locales.OverlayLabel()).Changed() {
-			s.save()
-		}
+		s.toggle(func(st *settings.Settings) *bool { return &st.OverlayServer }, locales.OverlayLabel()).Key("overlay-server")
 	}, overlayWords)
 	if !s.set.OverlayServer && !s.set.Overlay.ControlServer {
 		return
@@ -37,10 +33,13 @@ func (s *shell) overlayRows() {
 	s.rowWith(locales.OverlayPortTitle(), func() {
 		ui.Text(locales.OverlayPortDescription())
 	}, func() {
-		if s.set.OverlayPort != settings.DefaultOverlayPort && s.link("overlay-port-reset", locales.OverlayPortReset()) {
-			s.set.OverlayPort = settings.DefaultOverlayPort
-			delete(s.drafts, "overlay-port")
-			s.save()
+		if s.set.OverlayPort != settings.DefaultOverlayPort {
+			s.link("overlay-port-reset", locales.OverlayPortReset(), func() {
+				s.set.OverlayPort = settings.DefaultOverlayPort
+				delete(s.drafts, "overlay-port")
+				s.save()
+				s.touch()
+			})
 		}
 		in, _ := s.settingInput("overlay-port", strconv.Itoa(s.set.OverlayPort), func(v string) {
 			n, err := strconv.Atoi(v)
@@ -52,11 +51,11 @@ func (s *shell) overlayRows() {
 			s.set.OverlayPort = n
 			s.save()
 		})
-		in.Width(90).MaxLength(5).Label(locales.OverlayPortTitle())
+		in.MaxLength(5).Style(style.Width(90)).Label(locales.OverlayPortTitle())
 	}, overlayWords)
 	st := s.svc.System.OverlayStatus()
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if st.Err != "" {
+
 		s.rowWith(locales.OverlayAddressTitle(), func() {
 			ui.Text(locales.OverlayAddressProblem(st.Err)).Style(style.TextColor(k.danger))
 		}, func() {}, overlayWords)

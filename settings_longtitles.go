@@ -1,6 +1,8 @@
 package main
 
 import (
+	"github.com/egoist/mygo/ui"
+
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -14,20 +16,17 @@ func (s *shell) longTitlesRow() {
 	if onPhone {
 		return
 	}
-	chosen := 1
+	first := 1
 	switch s.longTitlesMode() {
 	case settings.LongTitlesScroll:
-		chosen = 0
+		first = 0
 	case settings.LongTitlesOff:
-		chosen = 2
+		first = 2
 	}
+	chosen := ui.NewSignal(first)
 	s.row(locales.AppearanceLongTitles(), locales.AppearanceLongTitlesDescription(), func() {
-		if s.segmented("long-titles", locales.AppearanceLongTitles(), &chosen,
-			locales.AppearanceLongTitlesScroll(),
-			locales.AppearanceLongTitlesTooltip(),
-			locales.AppearanceLongTitlesOff(),
-		) {
-			switch chosen {
+		s.segmented("long-titles", locales.AppearanceLongTitles(), chosen, func() {
+			switch chosen.Peek() {
 			case 0:
 				s.set.LongTitles = settings.LongTitlesScroll
 			case 2:
@@ -36,6 +35,10 @@ func (s *shell) longTitlesRow() {
 				s.set.LongTitles = settings.LongTitlesTooltip
 			}
 			s.save()
-		}
+		},
+			locales.AppearanceLongTitlesScroll(),
+			locales.AppearanceLongTitlesTooltip(),
+			locales.AppearanceLongTitlesOff(),
+		)
 	}, "marquee", "scroll", "tooltip", "truncated", "hover", "queue", "overflow")
 }

@@ -5,6 +5,7 @@ package main
 // videos of lyrics, which the user can leave off.
 
 import (
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -14,10 +15,7 @@ func init() { addSettings(lyricsRows, 40, (*shell).lyricsCardMarkRow) }
 // lyrics.
 func (s *shell) lyricsCardMarkRow() {
 	s.row(locales.LyricsCardMark(), locales.LyricsCardMarkHelp(), func() {
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.switchOf(&s.set.LyricsCardMark).Label(locales.LyricsCardMark()).Changed() {
-			s.save()
-		}
+		s.toggle(func(st *settings.Settings) *bool { return &st.LyricsCardMark }, locales.LyricsCardMark()).Key("lyrics-card-mark")
+
 	}, "share", "logo", "watermark", "card", "video")
 }

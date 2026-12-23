@@ -6,6 +6,7 @@ import (
 
 	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/youtube"
@@ -24,20 +25,20 @@ func (s *shell) youtubeCountryRow() {
 	title := locales.AccountSettingsYouTubeCountryTitle()
 	_, system := s.svc.Accounts.YouTubeCountry()
 	codes, labels := s.countries.of(system)
-	chosen := labels[0]
+	first := labels[0]
 	if i := slices.Index(codes, s.set.YouTubeCountry); i > 0 {
-		chosen = labels[i]
+		first = labels[i]
 	}
+	chosen := ui.NewSignal(first)
 	s.row(title, locales.AccountSettingsYouTubeCountryDesc(), func() {
-		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.selectOf(&chosen, labels).Style(style.Width(260)).Label(title).Changed() {
-			if i := slices.Index(labels, chosen); i >= 0 {
+		s.selectOf(chosen, labels).Key("youtube-country").Style(style.Width(260)).Label(title).OnChange(func() {
+			if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 				s.set.YouTubeCountry = codes[i]
 				s.save()
 				s.followCountry()
 			}
-		}
+		})
+
 	}, "country", "region", "location", "charts", "explore")
 }
 

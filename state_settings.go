@@ -15,6 +15,12 @@ type stateSettings struct {
 	slideSaves map[string]func()
 
 	// Settings 1: accounts.go ... settings_identify.go.
+
+	// Settings 2: settings_language.go ... youtubeaccounts.go.
+
+	// lyricsFocus is the key of the source of lyrics whose row takes the
+	// focus when the list is made again, after Alt+Up or Alt+Down moved it.
+	lyricsFocus string
 }
 
 // slideSaveAfter is how long the settings wait, once a slider moved, before

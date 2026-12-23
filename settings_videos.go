@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
@@ -31,11 +32,7 @@ func (s *shell) showVideoRow() {
 		desc = problem
 	}
 	s.row(locales.VideosShow(), desc, func() {
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.switchOf(&s.set.MusicVideos).Label(locales.VideosShow()).Disabled(problem != "").Changed() {
-			s.save()
-		}
+		s.toggle(func(st *settings.Settings) *bool { return &st.MusicVideos }, locales.VideosShow()).Key("music-videos").Disabled(problem != "")
 	})
 }
 
@@ -50,11 +47,7 @@ func (s *shell) songVideoRow() {
 		desc = problem
 	}
 	s.row(locales.VideosSongs(), desc, func() {
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.switchOf(&s.set.SongVideos).Label(locales.VideosSongs()).Disabled(problem != "").Changed() {
-			s.save()
-		}
+		s.toggle(func(st *settings.Settings) *bool { return &st.SongVideos }, locales.VideosSongs()).Key("song-videos").Disabled(problem != "")
 	}, "song", "picture")
 }
 
@@ -69,22 +62,22 @@ func (s *shell) videoQualitySetting() { s.videoQualityRow(s.videoProblem() != ""
 // beside the video button chooses too.
 func (s *shell) videoQualityRow(disabled bool) {
 	labels := []string{locales.VideosQualityAuto()}
-	chosen := labels[0]
+	first := labels[0]
 	for _, n := range settings.VideoQualities {
 		labels = append(labels, heightLabel(n))
 		if n == s.set.MusicVideoQuality {
-			chosen = heightLabel(n)
+			first = heightLabel(n)
 		}
 	}
+	chosen := ui.NewSignal(first)
 	s.row(locales.VideosQuality(), locales.VideosQualityDesc(), func() {
-		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.selectOf(&chosen, labels).Style(style.Width(160)).Label(locales.VideosQuality()).Disabled(disabled).Changed() {
+		s.selectOf(chosen, labels).Key("video-quality").Style(style.Width(160)).Label(locales.VideosQuality()).Disabled(disabled).OnChange(func() {
 			lines := 0
-			if i := slices.Index(labels, chosen); i > 0 {
+			if i := slices.Index(labels, chosen.Peek()); i > 0 {
 				lines = settings.VideoQualities[i-1]
 			}
 			s.setVideoQuality(lines)
-		}
+		})
+
 	}, "resolution", "1080p", "4k")
 }

@@ -39,22 +39,17 @@ func (s *shell) serverAccount(sv app.ServerAccount) {
 			ui.Text(locales.ServerSettingsAbout(secretWhere())).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Padding(12, 0), style.MaxWidth(720))
 			addr, user, password := s.listenbrainzDraft(serverAddressKey), s.listenbrainzDraft(serverUserKey), s.listenbrainzDraft(serverPasswordKey)
 			s.rowOf(locales.LibrefmSettingsAddress(), locales.ServerSettingsAddressHint(), func() {
-				// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep addr.text in a *ui.Signal and pass it
-				keyboard(ui.TextInput(&addr.text).Key(serverAddressKey), fieldURL).Placeholder("https://music.example.com").Style(style.Width(260)).Label(locales.LibrefmSettingsAddress())
+				keyboard(ui.TextInput(addr.text).Placeholder("https://music.example.com"), fieldURL).Key(serverAddressKey).Style(style.Width(260)).Label(locales.LibrefmSettingsAddress())
 			})
 			s.rowOf(locales.ServerSettingsUser(), locales.ServerSettingsUserHint(), func() {
-				// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep user.text in a *ui.Signal and pass it
-				keyboard(ui.TextInput(&user.text).Key(serverUserKey), fieldCode).Style(style.Width(260)).Label(locales.ServerSettingsUser())
+				keyboard(ui.TextInput(user.text), fieldCode).Key(serverUserKey).Style(style.Width(260)).Label(locales.ServerSettingsUser())
 			})
 			s.rowOf(locales.ServerSettingsPassword(), "", func() {
-				// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep password.text in a *ui.Signal and pass it
-				keyboard(ui.TextInput(&password.text).Key(serverPasswordKey), fieldCode).Password(true).Style(style.Width(260)).Label(locales.ServerSettingsPassword())
+				keyboard(ui.TextInput(password.text).Password(true), fieldCode).Key(serverPasswordKey).Style(style.Width(260)).Label(locales.ServerSettingsPassword())
 			})
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			if plainHTTP(addr.text) {
+			ui.Show(func() bool { return plainHTTP(addr.text.Get()) }, func() {
 				ui.Text(locales.ServerSettingsPlain()).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.Padding(8, 0), style.MaxWidth(720))
-			}
-			a, u, p := strings.TrimSpace(addr.text), strings.TrimSpace(user.text), password.text
+			})
 			busy := strings.HasPrefix(s.signingIn, "server")
 			test, signIn := locales.ServerSettingsTest(), locales.ServerSettingsSignIn()
 			switch s.signingIn {
@@ -64,19 +59,23 @@ func (s *shell) serverAccount(sv app.ServerAccount) {
 				signIn = locales.ServerSettingsSigningIn()
 			}
 			ui.Row().Style(style.Gap(8), style.Padding(12, 0)).Children(func() {
-				s.button("server-in", signIn, true).Disabled(busy || a == "" || p == "").OnClick(func() {
+				s.button("server-in", signIn, true).Disabled(func() bool {
+					return busy || strings.TrimSpace(addr.text.Get()) == "" || password.text.Get() == ""
+				}).OnClick(func() {
+					a, u, p := strings.TrimSpace(addr.text.Peek()), strings.TrimSpace(user.text.Peek()), password.text.Peek()
 					s.account("server", "", func(ctx context.Context) error {
 						status, err := s.svc.Accounts.ServerLogin(ctx, a, u, p)
 						if err == nil {
 							s.update(func() {
-								password.text = "" // it stays no longer than the sign-in
+								password.text.Set("") // it stays no longer than the sign-in
 								s.tell(notice(locales.ServerSettingsSignedIn(status.Server.Name)))
 							})
 						}
 						return err
 					})
 				})
-				s.button("server-test", test, false).Disabled(busy || a == "").OnClick(func() {
+				s.button("server-test", test, false).Disabled(func() bool { return busy || strings.TrimSpace(addr.text.Get()) == "" }).OnClick(func() {
+					a, u, p := strings.TrimSpace(addr.text.Peek()), strings.TrimSpace(user.text.Peek()), password.text.Peek()
 					s.account("server-test", "", func(ctx context.Context) error {
 						check, err := s.svc.Accounts.ServerTest(ctx, a, u, p)
 						if err == nil {
@@ -110,16 +109,17 @@ func (s *shell) serverSignedIn(sv app.ServerAccount) {
 		})
 	}
 	s.row(locales.ServerSettingsQuality(), locales.ServerSettingsQualityHint(), func() {
-		chosen := 0
+		first := 0
 		for i, q := range settings.ServerQualities {
 			if q == s.set.ServerQuality {
-				chosen = i
+				first = i
 			}
 		}
-		if s.segmented("server-quality", locales.ServerSettingsQuality(), &chosen, serverQualityLabels()...) {
-			s.set.ServerQuality = settings.ServerQualities[chosen]
+		chosen := ui.NewSignal(first)
+		s.segmented("server-quality", locales.ServerSettingsQuality(), chosen, func() {
+			s.set.ServerQuality = settings.ServerQualities[chosen.Peek()]
 			s.save()
-		}
+		}, serverQualityLabels()...)
 	}, "bitrate", "transcode", "kbit/s", "opus", "mp3")
 	if sv.Waiting > 0 {
 		s.hint(waitingText(sv.Waiting, "play", sv.Name))

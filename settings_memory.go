@@ -6,6 +6,8 @@ package main
 
 import (
 	"github.com/fzn0x/mixmusic/locales"
+
+	"github.com/egoist/mygo/ui"
 )
 
 func init() { addSettings("about", 15, (*shell).memorySettings) }
@@ -15,15 +17,15 @@ func init() { addSettings("about", 15, (*shell).memorySettings) }
 func (s *shell) memorySettings() {
 	sys := s.svc.System
 	s.group(locales.MemoryUse(), func() {
-		on := sys.RecordingMemory()
+		on := ui.NewSignal(sys.RecordingMemory())
 		s.row(locales.MemoryRecordTitle(), deviceWords(locales.MemoryRecordAbout, locales.MemoryRecordAboutDevice), func() {
-			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if s.switchOf(&on).Label(locales.MemoryRecordTitle()).Changed() {
-				if err := sys.RecordMemory(on); err != nil {
+			s.switchOf(on, locales.MemoryRecordTitle()).Key("record-memory").OnChange(func() {
+				if err := sys.RecordMemory(on.Peek()); err != nil {
 					s.tell(noticeOf(err))
 				}
-			}
+				// The rows under it follow what is recorded.
+				s.touch()
+			})
 		}, "memory ram heap profile leak usage report problem")
 		if !sys.RecordingMemory() {
 			// Recording stops at the next start, or by the switch, but a
@@ -42,18 +44,21 @@ func (s *shell) memorySettings() {
 			s.button("heap-profile", locales.MemorySaveHeap(), false).OnClick(func() {
 				s.saveHeapProfile()
 			})
-			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if opensFolders() && s.button("memory-logs", locales.MemoryOpenLogs(), false).Clicked() {
-				if err := sys.OpenLogsFolder(); err != nil {
-					s.tell(noticeOf(err))
-				}
+			if opensFolders() {
+				s.button("memory-logs", locales.MemoryOpenLogs(), false).OnClick(func() {
+					if err := sys.OpenLogsFolder(); err != nil {
+						s.tell(noticeOf(err))
+					}
+				})
 			}
 			// A phone's logs folder can't be opened: the log goes to the
 			// system's save picker instead (#1287).
-			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if !opensFolders() && s.button("memory-save-log", locales.MemorySaveLog(), false).Clicked() {
-				s.saveLogCopy("memory.log")
+			if !opensFolders() {
+				s.button("memory-save-log", locales.MemorySaveLog(), false).OnClick(func() {
+					s.saveLogCopy("memory.log")
+				})
 			}
+
 		}, "memory heap profile pprof")
 	})
 }

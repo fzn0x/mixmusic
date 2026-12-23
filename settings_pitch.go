@@ -35,8 +35,8 @@ func (s *shell) pitchRow() {
 	s.row(locales.PitchTitle(), desc, func() {
 		ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
 			// Left of the controls, which stay where they are as it comes.
-			if s.set.Pitch != 0 && why == "" && s.link("pitch-normal", locales.PitchNormal()) {
-				s.setPitch(0)
+			if s.set.Pitch != 0 && why == "" {
+				s.link("pitch-normal", locales.PitchNormal(), func() { s.setPitch(0); s.touch() })
 			}
 			s.pitchStep("pitch-down", -1, why != "")
 			s.pitchSlider("pitch", locales.PitchOfSongs(), why != "").Style(style.Width(200))
@@ -56,12 +56,13 @@ func (s *shell) keepPitchRow() {
 		desc = why
 	}
 	s.row(locales.KeepPitchTitle(), desc, func() {
-		on := s.set.KeepPitch
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.switchOf(&on).Label(locales.KeepPitchTitle()).Disabled(why != "").Changed() && why == "" {
-			s.set.KeepPitch = on
-			s.save()
-		}
+		on := ui.NewSignal(s.set.KeepPitch)
+		s.switchOf(on, locales.KeepPitchTitle()).Key("keep-pitch").Disabled(why != "").OnChange(func() {
+			if why == "" {
+				s.set.KeepPitch = on.Peek()
+				s.save()
+			}
+		})
+
 	}, "pitch speed record vinyl varispeed tape", locales.PitchOfSongs())
 }

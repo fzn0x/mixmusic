@@ -6,6 +6,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
@@ -25,7 +26,7 @@ var (
 func (s *shell) openSettingsFile() {
 	go func() {
 		if err := openSettings(s.svc.System); err != nil {
-			s.update(func() { s.notes = append(s.notes, noticeOf(err)) })
+			s.update(func() { s.tell(noticeOf(err)) })
 		}
 	}()
 }
@@ -35,7 +36,7 @@ func (s *shell) openSettingsFile() {
 func (s *shell) showSettingsFile() {
 	go func() {
 		if err := showSettings(s.svc.System); err != nil {
-			s.update(func() { s.notes = append(s.notes, noticeOf(err)) })
+			s.update(func() { s.tell(noticeOf(err)) })
 		}
 	}()
 }
@@ -68,7 +69,6 @@ func (s *shell) followSettings(old settings.Settings) {
 
 // fileToast tells, in the main window, what became of settings.json.
 func (s *shell) fileToast() {
-	c := ui.Current()
 	n := s.fileNotice
 	if n == nil {
 		return
@@ -91,7 +91,7 @@ func (s *shell) fileToast() {
 		t.Type, t.Title = "success", locales.SettingsFileApplied()
 		t.Description = fileNotes(n.Report)
 	}
-	c.AddToast(t)
+	s.tellKeyed(t)
 }
 
 // fileNotes tells what of settings.json MixMusic didn't take as it was.
@@ -139,14 +139,17 @@ func upperFirst(text string) string {
 // settingsFileProblem is the problem panel at the top of the settings,
 // while settings.json has a mistake.
 func (s *shell) settingsFileProblem() {
-	p := s.file.Problem
-	if p == "" {
-		return
-	}
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	s.alert(locales.SettingsFileMistake(), locales.SettingsFileGoesOn(sentence(p)), func() {
-		s.button("settings-file-fix", locales.SettingsFileOpenJSON(), true).OnClick(func() {
-			s.openSettingsFile()
-		})
-	}).Margin(0, 0, 32)
+	// The panel comes and goes as settings.json does: an island, as the
+	// page that holds it builds once.
+	s.island(func() {
+		p := s.file.Problem
+		if p == "" {
+			return
+		}
+		s.alert(locales.SettingsFileMistake(), locales.SettingsFileGoesOn(sentence(p)), func() {
+			s.button("settings-file-fix", locales.SettingsFileOpenJSON(), true).OnClick(func() {
+				s.openSettingsFile()
+			})
+		}).Style(style.Margin(0, 0, 32))
+	})
 }

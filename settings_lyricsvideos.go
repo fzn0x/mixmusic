@@ -6,6 +6,7 @@ package main
 // lyricsvideo.go), and show in place as they're timed.
 
 import (
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -14,12 +15,8 @@ func init() { addSettings(lyricsRows, 25, (*shell).timeVideosRow) }
 // timeVideosRow switches the timing of music videos' lyrics to them.
 func (s *shell) timeVideosRow() {
 	s.row(locales.LyricsTimeVideosTitle(), deviceWords(locales.LyricsTimeVideosDescription, locales.LyricsTimeVideosDescriptionDevice), func() {
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.switchOf(&s.set.LyricsTimeVideos).Label(locales.LyricsTimeVideosTitle()).Changed() {
-			s.save()
-			s.lyricsAgain()
-		}
+		s.toggle(func(st *settings.Settings) *bool { return &st.LyricsTimeVideos }, locales.LyricsTimeVideosTitle(), s.lyricsAgain).Key("lyrics-time-videos")
+
 	}, "music video", "sync", "offset", "intro")
 }
 

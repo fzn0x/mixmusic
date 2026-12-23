@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
@@ -33,14 +34,13 @@ func (s *shell) skipRow(key, title, description string, v *int) {
 		for i, seconds := range choices {
 			labels[i] = locales.ComputerSkipShorterSeconds(seconds)
 		}
-		chosen := labels[max(slices.Index(choices, *v), 0)]
-		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.selectOf(&chosen, labels).Style(style.Width(120)).Label(title).Changed() {
-			if i := slices.Index(labels, chosen); i >= 0 {
+		chosen := ui.NewSignal(labels[max(slices.Index(choices, *v), 0)])
+		s.selectOf(chosen, labels).Key(key).Style(style.Width(120)).Label(title).OnChange(func() {
+			if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 				*v = choices[i]
 				s.save()
 			}
-		}
+		})
+
 	}, "seconds jump rewind episodes podcasts arrow keys")
 }

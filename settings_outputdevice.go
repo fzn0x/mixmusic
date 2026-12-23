@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/audio/output"
 	"github.com/fzn0x/mixmusic/locales"
@@ -60,22 +61,22 @@ func (s *shell) outputDeviceControl(description string, drivers []output.ASIODri
 		choices := append(outputChoices(devices.value, devices.done && devices.err == nil, s.set.OutputDevice),
 			asioChoices(drivers, driversListed, s.set.OutputDevice, true)...)
 		titles := make([]string, len(choices))
-		chosen := ""
+		first := ""
 		for i, o := range choices {
 			titles[i] = o.title()
 			if o.Chosen {
-				chosen = titles[i]
+				first = titles[i]
 			}
 		}
+		chosen := ui.NewSignal(first)
 		// In a window as narrow as a phone's, the menu gives up width to
 		// the button beside it, which would run past the row's end (#1117).
-		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.selectOf(&chosen, titles).Style(style.Width(260), style.MinWidth(120), style.Shrink(1)).Label(locales.OutputDevice()).Changed() {
-			if i := slices.Index(titles, chosen); i >= 0 {
+		s.selectOf(chosen, titles).Key("output-device").Style(style.Width(260), style.MinWidth(120), style.Shrink(1)).Label(locales.OutputDevice()).OnChange(func() {
+			if i := slices.Index(titles, chosen.Peek()); i >= 0 {
 				s.chooseOutput(choices[i].Device)
 			}
-		}
+		})
+
 		s.iconButton("output-again", "refresh", locales.OutputLookAgain(), false, 16).OnClick(func() {
 			s.refetch(outputDevicesKey)
 			s.refetch(asioDriversKey)

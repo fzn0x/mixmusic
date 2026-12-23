@@ -21,27 +21,25 @@ func init() { addSettings("desktop", 15, (*shell).remoteSettings) }
 func (s *shell) remoteSettings() {
 	rc := s.a.Remote()
 	s.group(locales.RemoteTitle(), func() {
-		on := rc.On()
-		if s.remote.turning != nil {
-			on = *s.remote.turning
+		turning := s.remote.turning != nil
+		first := rc.On()
+		if turning {
+			first = *s.remote.turning
 		}
+		on := ui.NewSignal(first)
 		s.row(locales.RemoteSwitch(), locales.RemoteAbout(rc.Name()), func() {
-			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-			sw := s.switchOf(&on).Label(locales.RemoteSwitch()).Disabled(s.remote.turning != nil)
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if sw.Changed() {
-				s.setRemote(on)
-			}
+			s.switchOf(on, locales.RemoteSwitch()).Key("remote-control").Disabled(turning).OnChange(func() {
+				s.setRemote(on.Peek())
+			})
 		}, "remote control another computer laptop desktop network pair")
-		if fw := s.a.Firewall(); on && fw != nil {
+		if fw := s.a.Firewall(); first && fw != nil {
 			s.readFirewall(fw)
 			if s.firewallKeepsOut() {
 				s.hint(locales.RemoteFirewallHint())
 			}
 		}
 		// Where a phone that doesn't find it types it (#900).
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if addrs := rc.Addresses(); on && len(addrs) > 0 {
+		if addrs := rc.Addresses(); first && len(addrs) > 0 {
 			s.row(locales.RemoteAddresses(), locales.RemoteAddressesAbout(), func() {
 				ui.Column().Style(style.Align(style.End), style.Gap(2)).Children(func() {
 					for _, a := range addrs {
@@ -88,10 +86,13 @@ func pairedAbout(p app.PairedComputer) string {
 // may be made, and the system asked to keep it, the first time.
 func (s *shell) setRemote(on bool) {
 	s.remote.turning = &on
+	s.touch()
 	go func() {
 		err := s.a.Remote().SetOn(on)
 		s.update(func() {
 			s.remote.turning = nil
+			s.touch()
+
 			// Listening, MixMusic may have been let in or kept out, by
 			// Windows Firewall's question: it's read again.
 			s.firewall.reread()

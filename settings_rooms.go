@@ -6,7 +6,10 @@ package main
 
 import (
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
+
+	"github.com/egoist/mygo/style"
 )
 
 func init() { addSettings("desktop", 16, (*shell).roomSettings) }
@@ -46,16 +49,13 @@ func (s *shell) roomSettings() {
 				s.set.RoomName = name
 				s.save()
 			})
-			in.Placeholder(rs.Name()).Width(220).Label(locales.RoomSettingsYourName())
+			in.Placeholder(rs.Name()).Style(style.Width(220)).Label(locales.RoomSettingsYourName())
 		}, "name guest room")
 		// What the guests of the user's room can do (roomrules.go).
 		s.roomRuleRows()
 		s.row(locales.RoomSettingsFollowVolume(), locales.RoomSettingsFollowDesc(), func() {
-			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if s.switchOf(&s.set.RoomFollowVolume).Label(locales.RoomSettingsFollowVolume()).Changed() {
-				s.save()
-			}
+			s.toggle(func(st *settings.Settings) *bool { return &st.RoomFollowVolume }, locales.RoomSettingsFollowVolume()).Key("room-follow-volume")
+
 		}, "volume guest room host")
 	})
 }

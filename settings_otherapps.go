@@ -6,6 +6,8 @@ import (
 	"github.com/fzn0x/mixmusic/internal/audio/output"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
+
+	"github.com/egoist/mygo/ui"
 )
 
 // Pausing or lowering the music while another app plays sound, in Settings
@@ -44,16 +46,15 @@ func (s *shell) otherAppsRow() {
 		return
 	}
 	s.row(locales.OtherAppsPauseTitle(), otherAppsDescription(runtime.GOOS), func() {
-		on := s.set.OtherApps.Pause
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.switchOf(&on).Label(locales.OtherAppsPauseTitle()).Changed() {
-			s.set.OtherApps.Pause = on
-			if !on {
+		on := ui.NewSignal(s.set.OtherApps.Pause)
+		s.switchOf(on, locales.OtherAppsPauseTitle()).Key("other-apps").OnChange(func() {
+			s.set.OtherApps.Pause = on.Peek()
+			if !on.Peek() {
 				s.set.OtherApps.Resume = false
 			}
 			s.save()
-		}
+			s.touch()
+		})
 	}, "pause", "duck", "lower", "call", "video", "game", "another app", "other app")
 }
 
@@ -64,18 +65,18 @@ func (s *shell) otherAppsActionRow() {
 		return
 	}
 	s.row(locales.OtherAppsActionTitle(), locales.OtherAppsActionDescription(), func() {
-		at := 0
+		first := 0
 		if s.set.OtherApps.Action == settings.OtherAppsLower {
-			at = 1
+			first = 1
 		}
-		if s.segmented("other-apps-action", locales.OtherAppsActionTitle(), &at,
-			locales.OtherAppsActionPause(), locales.OtherAppsActionLower()) {
+		at := ui.NewSignal(first)
+		s.segmented("other-apps-action", locales.OtherAppsActionTitle(), at, func() {
 			s.set.OtherApps.Action = settings.OtherAppsPause
-			if at == 1 {
+			if at.Peek() == 1 {
 				s.set.OtherApps.Action = settings.OtherAppsLower
 			}
 			s.save()
-		}
+		}, locales.OtherAppsActionPause(), locales.OtherAppsActionLower())
 	}, "pause", "lower", "duck", "quieter")
 }
 
@@ -86,12 +87,13 @@ func (s *shell) otherAppsResumeRow() {
 	}
 	s.row(locales.OtherAppsResumeTitle(), locales.OtherAppsResumeDescription(), func() {
 		off := !s.set.OtherApps.Pause
-		on := s.set.OtherApps.Resume
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.switchOf(&on).Label(locales.OtherAppsResumeTitle()).Disabled(off).Changed() && !off {
-			s.set.OtherApps.Resume = on
-			s.save()
-		}
+		on := ui.NewSignal(s.set.OtherApps.Resume)
+		s.switchOf(on, locales.OtherAppsResumeTitle()).Key("other-apps-resume").Disabled(off).OnChange(func() {
+			if !off {
+				s.set.OtherApps.Resume = on.Peek()
+				s.save()
+			}
+		})
+
 	}, "resume", "play again", "quiet")
 }

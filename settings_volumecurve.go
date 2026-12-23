@@ -5,6 +5,8 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/volume"
 	"github.com/fzn0x/mixmusic/locales"
+
+	"github.com/egoist/mygo/ui"
 )
 
 func init() { addSettings("playback", 55, (*shell).volumeSettings) }
@@ -14,11 +16,12 @@ func init() { addSettings("playback", 55, (*shell).volumeSettings) }
 func (s *shell) volumeSettings() {
 	s.group(locales.VolumeCurveGroup(), func() {
 		s.row(locales.VolumeCurveTitle(), volumeCurveDescription(), func() {
-			curve := max(slices.Index(volume.Curves, s.set.VolumeCurve), 0)
-			if s.segmented("volume-curve", locales.VolumeCurveTitle(), &curve, locales.VolumeCurveNatural(), locales.VolumeCurveLinear()) {
-				s.set.VolumeCurve = volume.Curves[curve]
+			curve := ui.NewSignal(max(slices.Index(volume.Curves, s.set.VolumeCurve), 0))
+			s.segmented("volume-curve", locales.VolumeCurveTitle(), curve, func() {
+				s.set.VolumeCurve = volume.Curves[curve.Peek()]
 				s.save()
-			}
+			}, locales.VolumeCurveNatural(), locales.VolumeCurveLinear())
+
 		}, "loudness", "decibel", "slider")
 	})
 }

@@ -32,6 +32,8 @@ type File[T any] struct {
 	// a File OpenWith opened, read from the file. It changes under mu, and
 	// is read without it, so that a reader never waits on a write's save.
 	version atomic.Uint64
+	// told is told of each change of the version (OnChange).
+	told atomic.Pointer[func()]
 	// Of a File OpenWith opened: disk is the file's bytes as this process
 	// last read or wrote them, nil when it had none; synced is what they
 	// last decoded to, the base that edits are merged from; held is why
@@ -121,6 +123,7 @@ func (f *File[T]) Aside() error { return f.aside }
 // value is saved. While the file doesn't decode, the value changes but
 // nothing is saved, and Held tells why.
 func (f *File[T]) Update(fn func(v *T) error) error {
+	defer f.tell(f.version.Load())
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	var next T
@@ -161,6 +164,17 @@ func (f *File[T]) Version() uint64 {
 	return f.version.Load()
 }
 
+// OnChange has fn told, once a change of the value is done, from the
+// goroutine that made it: one fn, the last set.
+func (f *File[T]) OnChange(fn func()) { f.told.Store(&fn) }
+
+// tell tells OnChange's fn, if the version isn't was anymore.
+func (f *File[T]) tell(was uint64) {
+	if fn := f.told.Load(); fn != nil && f.version.Load() != was {
+		(*fn)()
+	}
+}
+
 // Set replaces the value and saves it.
 func (f *File[T]) Set(v T) error {
 	return f.Update(func(p *T) error { *p = v; return nil })
@@ -184,6 +198,7 @@ type Change[T any] struct {
 // its error is returned, as Held returns it, until it decodes. A file gone
 // changes nothing; the next write saves it again.
 func (f *File[T]) Reload() (Change[T], error) {
+	defer f.tell(f.version.Load())
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	c := Change[T]{Prev: f.value, Value: f.value}

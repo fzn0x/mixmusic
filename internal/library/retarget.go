@@ -65,6 +65,7 @@ func (g *playLog) retarget(to map[string]media.Track) error {
 	g.tracks, g.byKey = tracks, byKey
 	g.changes++
 	g.rewrites++
+	defer g.tell()
 	v, done := g.write()
 	defer done()
 	g.whole = true
@@ -77,6 +78,13 @@ func (g *playLog) rewritten() uint64 {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	return g.rewrites
+}
+
+// tell tells of a rewrite.
+func (g *playLog) tell() {
+	if g.told != nil {
+		g.told()
+	}
 }
 
 // retargetList gives the tracks of list the tracks of to, leaving out

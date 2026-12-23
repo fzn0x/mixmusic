@@ -107,7 +107,9 @@ func (p *Player) Prepare(ctx context.Context, track media.Track) (PlaybackSource
 			return PlaybackSource{}, errSpotifyEpisodeWebSession
 		}
 		mode := p.a.settings.Get().SpotifyPlays()
-		if mode == settings.SpotifyPlaybackHere && p.a.webSessionCantStream() {
+		// Its songs play from YouTube Music at once, under On Spotify
+		// Connect too, rather than after Connect refuses it (#1518).
+		if fromSpotify(mode) && p.a.webSessionCantStream() {
 			if p.a.webSessionHidesSpotify(mode) {
 				p.a.tellWebSessionPlays()
 			}

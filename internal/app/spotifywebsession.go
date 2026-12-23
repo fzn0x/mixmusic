@@ -15,7 +15,8 @@ import (
 // Signed in to Spotify with a web session (sp_dc), MixMusic has no
 // permission to stream Spotify's audio, so the Spotify tracks the user
 // chose to play in MixMusic play from their recording on YouTube Music
-// instead (#948). The choice stays as the user set it, for a sign-in with
+// instead (#948), as do those chosen to play on Spotify Connect, whose Web
+// API refuses the session's token (#1518). The choice stays as the user set it, for a sign-in with
 // a Client ID later; what plays follows the session: the track's details
 // and Identify take the choice that applies (spotifyPlays), and the player
 // and the windows' notes and locks too (PlayerSpotifyPlays, #1516). The
@@ -35,14 +36,23 @@ func (a *App) webSessionCantStream() bool {
 }
 
 // spotifyPlays is how Spotify tracks play with the settings s: as
-// s.SpotifyPlays chooses, but from YouTube Music where they would play in
-// MixMusic while the web session signed in can't stream.
+// s.SpotifyPlays chooses, but from YouTube Music where they would play
+// from Spotify, in MixMusic or on Spotify Connect, while the web session
+// signed in can't stream (#1518).
 func (a *App) spotifyPlays(s settings.Settings) settings.SpotifyPlayback {
 	mode := s.SpotifyPlays()
-	if mode == settings.SpotifyPlaybackHere && a.webSessionCantStream() {
+	if fromSpotify(mode) && a.webSessionCantStream() {
 		return settings.SpotifyPlaybackMatch
 	}
 	return mode
+}
+
+// fromSpotify reports whether mode plays Spotify tracks from Spotify: In
+// MixMusic or On Spotify Connect. A web session plays them neither way:
+// it has no permission to stream, and Spotify's Web API, which Spotify
+// Connect takes, answers its token with 429 (#1514).
+func fromSpotify(mode settings.SpotifyPlayback) bool {
+	return mode == settings.SpotifyPlaybackHere || mode == settings.SpotifyPlaybackConnect
 }
 
 // sessionSettings is s with the choice of how Spotify tracks play that
@@ -69,11 +79,13 @@ func (a *App) playSettings(s settings.Settings) settings.Settings {
 // the settings' choice (settings.Settings.SpotifyPlays), and sp, the
 // Spotify sign-in: from YouTube Music where they would play in MixMusic
 // while signed out, where they fall back to their recording anyway, or
-// while the web session signed in can't stream. The windows ask it with
-// the sign-in they show, for what reaches Spotify tracks (#1516); it
-// changes with the settings and the sign-in alone.
+// from Spotify, in MixMusic or on Spotify Connect, while the web session
+// signed in can't stream (#1518). The windows ask it with the sign-in they
+// show, for what reaches Spotify tracks (#1516) and whether Spotify
+// Connect's devices show; it changes with the settings and the sign-in
+// alone.
 func PlayerSpotifyPlays(mode settings.SpotifyPlayback, sp SpotifyAccount) settings.SpotifyPlayback {
-	if mode == settings.SpotifyPlaybackHere && (!sp.SignedIn || sp.WebSession && !sp.Streaming) {
+	if mode == settings.SpotifyPlaybackHere && !sp.SignedIn || fromSpotify(mode) && sp.WebSession && !sp.Streaming {
 		return settings.SpotifyPlaybackMatch
 	}
 	return mode
@@ -102,9 +114,9 @@ func (a *App) followSpotifySession() {
 // webSessionHidesSpotify reports whether Spotify tracks play from YouTube
 // Music only because MixMusic is signed in with a web session: mode, as
 // the settings play them, plays them in MixMusic, which this system does,
-// and the session can't stream.
+// or on Spotify Connect (#1518), and the session can't stream.
 func (a *App) webSessionHidesSpotify(mode settings.SpotifyPlayback) bool {
-	return mode == settings.SpotifyPlaybackHere && spotifyPlaysHere && a.webSessionCantStream()
+	return (mode == settings.SpotifyPlaybackHere && spotifyPlaysHere || mode == settings.SpotifyPlaybackConnect) && a.webSessionCantStream()
 }
 
 // tellWebSessionPlays has the player tell that Spotify tracks play from

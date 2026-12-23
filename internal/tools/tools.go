@@ -376,6 +376,20 @@ func (m *Manager) ytdlpTool(ctx context.Context, path, v string) Tool {
 	return t
 }
 
+// Outdated reports whether the yt-dlp MixMusic runs is older than the
+// latest release, as Settings › Playback tells it: false when it is
+// MixMusic's package's, or when either version isn't known within ctx.
+// Each is asked once and kept (version, knownLatest), so a refusal of
+// YouTube's audio asks this cheaply, to say whether updating it may help
+// (#1520).
+func (m *Manager) Outdated(ctx context.Context) bool {
+	p, err := m.YTDLP()
+	if err != nil || p == m.Bundled {
+		return false
+	}
+	return older(m.version(ctx, p, "--version"), m.knownLatest(ctx))
+}
+
 // knownLatest returns the version of the latest yt-dlp release, asking
 // GitHub at most every latestTTL, or "" while it is not known, as offline.
 func (m *Manager) knownLatest(ctx context.Context) string {
@@ -687,6 +701,10 @@ func (m *Manager) UpdateYTDLP(ctx context.Context) (bool, error) {
 	if err != nil {
 		return false, err
 	}
+	// What Settings › Playback and Outdated tell knows it then too.
+	m.mu.Lock()
+	m.latest, m.checked = latest, time.Now()
+	m.mu.Unlock()
 	if m.version(ctx, m.managedPath(), "--version") == latest {
 		return false, nil
 	}

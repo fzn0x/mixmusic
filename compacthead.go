@@ -38,12 +38,9 @@ type pageHere struct {
 	// of them to stay pinned while what its search finds is short.
 	pins map[string]*pin
 	room *ui.Signal[float32]
-	// section is the place of the section a page of sections shows
-	// (sectionView), since the page showed it, and inset where the section
-	// sits in the content, as laid out last: the rows it pins place
-	// themselves on the content, from its sides.
-	section *sectionPlace
-	inset   *ui.Signal[sectionInset]
+	// inset is where a page of sections' section sits in the content, as laid out last
+	// (sectionView): the rows it pins place themselves on the content, from its sides.
+	inset *ui.Signal[sectionInset]
 }
 
 // shownPage is what the window knows of the pages it keeps made, by path:

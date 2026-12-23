@@ -159,24 +159,55 @@ func (s *shell) followPlugins(told func() string) {
 	ui.NewMemo(func() string { ver.Get(); return told() }).Get()
 }
 
-// mountView mounts a view of a plugin as what shows it is made, and
-// unmounts it as the last of what shows it goes.
-func (s *shell) mountView(v *plugins.View) {
+// mountView mounts a view of a plugin, shown as key, while the page being
+// made shows, and unmounts it as the last of what shows it goes: the
+// router keeps a page made that another took the place of. It counts the
+// times it came to show. The texts of its inputs go with it, unless it is
+// made again at once.
+func (s *shell) mountView(key string, v *plugins.View) *ui.Signal[int] {
 	if s.viewUses == nil {
 		s.viewUses = map[*plugins.View]int{}
 	}
-	if s.viewUses[v] == 0 {
-		v.Mount()
-		s.mountedViews[v] = true
+	c, pg, times, on := ui.Current(), s.cur, ui.NewSignal(0), false
+	mount := func() {
+		on = true
+		if s.viewUses[v] == 0 && !s.mountedViews[v] {
+			v.Mount()
+			s.mountedViews[v] = true
+		}
+		s.viewUses[v]++
 	}
-	s.viewUses[v]++
-	ui.OnCleanup(func() {
-		if s.viewUses[v]--; s.viewUses[v] <= 0 {
-			delete(s.viewUses, v)
-			v.Unmount()
-			delete(s.mountedViews, v)
+	unmount := func() {
+		on = false
+		s.viewUses[v]--
+		c.Post(func() {
+			if s.viewUses[v] <= 0 && s.mountedViews[v] {
+				delete(s.viewUses, v)
+				v.Unmount()
+				delete(s.mountedViews, v)
+				s.dropDrafts(key, nil)
+			}
+		})
+	}
+	shown := func() bool { return pg == nil || s.showsPage(pg) }
+	if ui.Untrack(shown) {
+		mount()
+	}
+	ui.Watch(shown, func(show, _ bool) {
+		switch {
+		case show && !on:
+			mount()
+			times.Set(times.Peek() + 1)
+		case !show && on:
+			unmount()
 		}
 	})
+	ui.OnCleanup(func() {
+		if on {
+			unmount()
+		}
+	})
+	return times
 }
 
 // pluginPage is a page a plugin adds, at path.
@@ -228,20 +259,12 @@ func (s *shell) pluginWidgets() {
 // interface's own styles, which follow the theme. It is made again as the
 // elements change.
 func (s *shell) pluginView(key string, v *plugins.View) {
-	s.mountView(v)
-	// Gone, unless it is made again at once, its inputs' texts go with it.
-	c := ui.Current()
-	ui.OnCleanup(func() {
-		c.Post(func() {
-			if s.viewUses[v] == 0 {
-				s.dropDrafts(key, nil)
-			}
-		})
-	})
+	shows := s.mountView(key, v)
 	ver := s.pluginSignal()
 	nodes := ui.NewMemoFunc(func() []plugins.Node { ver.Get(); return v.Nodes() }, func(a, b []plugins.Node) bool { return reflect.DeepEqual(a, b) })
 	ui.Column().Style(style.Gap(16), style.Align(style.Start)).Children(func() {
 		ui.Dynamic(func() {
+			shows.Get()
 			was := s.pluginInputs
 			s.pluginInputs = map[string]bool{}
 			for i, n := range nodes.Get() {

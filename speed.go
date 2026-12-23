@@ -43,25 +43,38 @@ func (s *shell) setSpeed(v float64) {
 	s.save()
 }
 
+// speedOf is the speed of the kind of track that plays, and whether it's
+// the podcasts', as a binding reads it: playingSpeed's, which handlers
+// read.
+func (s *shell) speedOf() (speed float64, podcasts bool) {
+	set := s.prefs.Get()
+	if cur, ok := s.play.Get().Current(); ok && cur.Track.IsEpisode() {
+		return set.PodcastSpeed, true
+	}
+	return set.SongSpeed, false
+}
+
 // speedLocked tells why the speed of what plays can't change, or "" when
 // it can: Spotify's players, in MixMusic or on Spotify Connect, play its
 // tracks and episodes at their own speed, as a live stream plays as it's
 // broadcast, and as a renderer that turned another speed down plays. A
 // Spotify track not on its device yet, as it loads, goes there, unless
-// Spotify tracks play from YouTube Music.
+// Spotify tracks play from YouTube Music. Bindings follow what it reads.
 func (s *shell) speedLocked() string {
 	spotify := locales.SpeedMenuLockedSpotify()
-	src := s.st.Source
-	if d, own := s.svc.Player.CastOwnSpeed(); own && s.st.Remote {
+	st := s.play.Get()
+	set := s.prefs.Get()
+	src := st.Source
+	if d, own := s.svc.Player.CastOwnSpeed(); own && st.Remote {
 		return locales.SpeedMenuLockedCast(d.Name)
 	}
 	switch {
 	case src != nil && src.Mode != player.ModeStream:
 		return spotify
-	case s.st.Live:
+	case st.Live:
 		return locales.SpeedMenuLockedLive()
-	case src == nil && s.set.SpotifyPlays() != settings.SpotifyPlaybackMatch:
-		if cur, ok := s.st.Current(); ok && cur.Track.Source == media.SourceSpotify {
+	case src == nil && set.SpotifyPlays() != settings.SpotifyPlaybackMatch:
+		if cur, ok := st.Current(); ok && cur.Track.Source == media.SourceSpotify {
 			return spotify
 		}
 	}
@@ -76,152 +89,118 @@ func (s *shell) speedLocked() string {
 // dims the speed alone.
 func (s *shell) speedButton() {
 	k := &s.lk
-	speed, podcasts := s.playingSpeed()
-	why := s.speedLocked()
-	locked := why != "" && !s.st.Live
-	label := locales.SpeedTitle()
-	switch {
-	case why != "":
-		label = locales.SpeedMenuLabel(why)
-	case *speed != 1:
-		label = locales.SpeedMenuLabel(speedLabel(*speed))
-	}
-	tip := ui.Box().Key("speed-tip").Style(style.NoShrink(true))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	open := ui.Local(tip, "open", func() bool { return false })
-	if locked {
-		*open = false
-	}
-	// The tip would cover the menu.
-	if !*open {
-		tip.Tooltip(label)
-	}
-	tip.Children(func() {
-		// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-		b := s.buttonBase().Style(style.Height(32), style.MinWidth(32), style.Padding(0, 6, 0, 6), style.Radius(k.round(32)), style.Cursor(style.CursorPointer)).Label(label).
-			Disabled(locked).Expanded(*open)
-		ink := k.muted
-		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+	speed := ui.NewMemo(func() float64 { v, _ := s.speedOf(); return v })
+	why := ui.NewMemo(s.speedLocked)
+	locked := func() bool { return why.Get() != "" && !s.play.Get().Live }
+	dimmed := func() bool { return why.Get() != "" }
+	off := func() bool { return speed.Get() != 1 }
+	label := func() string {
 		switch {
-		case locked:
-			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-			b.Style(ui.LiveOpacity(0.45))
-		case *speed != 1:
-			ink = k.accent
-		case *open || b.Hovered():
-			ink = k.text
+		case why.Get() != "":
+			return locales.SpeedMenuLabel(why.Get())
+		case speed.Get() != 1:
+			return locales.SpeedMenuLabel(speedLabel(speed.Get()))
 		}
-		// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
-		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		if b.Pressed() {
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			b.Background(k.press)
-		} else if *open || b.Hovered() {
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			b.Background(k.hover)
+		return locales.SpeedTitle()
+	}
+	open := ui.NewSignal(false)
+	ui.Watch(locked, func(on, _ bool) {
+		if on {
+			open.Set(false)
 		}
-		s.pressMotion(b, 0.9)
-		// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+	})
+	tip := ui.Box().Key("speed-tip").Style(style.NoShrink(true))
+	// The tip would cover the menu.
+	tip.Tooltip(func() string {
+		if open.Get() {
+			return ""
+		}
+		return label()
+	})
+	tip.Children(func() {
+		b := s.buttonBase().Key("speed").Style(style.Height(32), style.MinWidth(32), style.Padding(0, 6, 0, 6), style.Radius(k.round(32)), style.Cursor(style.CursorPointer),
+			style.TextColor(k.muted), s.hover(style.Background(k.hover), style.TextColor(k.text)), style.Pressed(style.Background(k.press)),
+			style.When(open, style.Background(k.hover), style.TextColor(k.text)), style.When(off, style.TextColor(k.accent)),
+			style.When(dimmed, style.TextColor(k.muted), style.Opacity(0.45)), s.pressLook(0.9, 0)).Label(label).
+			Disabled(locked).Expanded(open)
 		b.OnClick(func() {
-			*open = !*open
+			open.Set(!open.Peek())
 		})
 		b.Children(func() {
 			ui.Box().Style(style.Columns(style.Repeat(1, style.Fr(1))), style.Align(style.Center)).Children(func() {
-				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-				if *open {
-					// While its menu shows, the button keeps the width of the
-					// widest speed, which its slider may set: the menu hangs from
-					// its end, and jittered across as each speed the slider
-					// passed, 3× or 1.65×, made it narrower or wider (#1051).
+				// While its menu shows, the button keeps the width of the
+				// widest speed, which its slider may set: the menu hangs from
+				// its end, and jittered across as each speed the slider
+				// passed, 3× or 1.65×, made it narrower or wider (#1051).
+				ui.Show(open, func() {
 					ui.Text(widestSpeed).Style(style.FontSize(k.smallSize()), style.FontWeight(600), style.FontFeatures("tnum"), style.SingleLine(true), style.NoShrink(true), style.ColumnStart(1), style.RowStart(1), style.Opacity(0)).AccessHidden(true)
-				}
-				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-				if why != "" || *speed == 1 {
-					// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Icon(icon("speed")).Style(style.FontSize(18), style.TextColor(ink), style.ColumnStart(1), style.RowStart(1), style.JustifySelf(style.Center))
-					return
-				}
-				// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Text(speedLabel(*speed)).Style(style.FontSize(k.smallSize()), style.FontWeight(600), style.FontFeatures("tnum"), style.TextColor(ink), style.SingleLine(true), style.NoShrink(true), style.ColumnStart(1), style.RowStart(1), style.JustifySelf(style.Center))
+				})
+				ui.Show(func() bool { return why.Get() != "" || speed.Get() == 1 }, func() {
+					ui.Icon(icon("speed")).Style(style.FontSize(18), style.ColumnStart(1), style.RowStart(1), style.JustifySelf(style.Center))
+				}, func() {
+					ui.Text(func() string { return speedLabel(speed.Get()) }).Style(style.FontSize(k.smallSize()), style.FontWeight(600), style.FontFeatures("tnum"), style.SingleLine(true), style.NoShrink(true), style.ColumnStart(1), style.RowStart(1), style.JustifySelf(style.Center))
+				})
 			})
 		})
-		s.speedMenu(b, open, speed, podcasts)
+		s.speedMenu(b, open, speed, why)
 	})
 }
 
-// speedMenu is the speed button's menu, above it while *open: the steps
+// speedMenu is the speed button's menu, above it while open: the steps
 // of speedSteps, the one set checked, which set the speed and close it,
 // and a slider for the speeds between and past them; then the pitch of
 // songs (pitch.go). While the speed can't change, as of a live stream,
-// its steps and slider are dimmed, and their tip tells why.
-func (s *shell) speedMenu(anchor ui.Element, open *bool, speed *float64, podcasts bool) {
+// its steps and slider are dimmed, and their tip tells why. speed and why
+// follow the speed and what locks it.
+func (s *shell) speedMenu(anchor ui.Element, open *ui.Signal[bool], speed *ui.Memo[float64], why *ui.Memo[string]) {
 	k := &s.lk
-	title := speedTitle(podcasts)
-	why := s.speedLocked()
+	title := func() string { _, podcasts := s.speedOf(); return speedTitle(podcasts) }
 	ui.PopoverBase(anchor, open, func(panel ui.Element) {
-		// TODO(mygo 1.0): .Font is an attribute now: put s.Font(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(s.BoxShadow{X, Y, Blur, Spread, Color}) in the element's Style, given a signal or a function of the state; an element's shadows, outer and inset, are one s.Shadow(first, more…), in their order
-		// TODO(mygo 1.0): .Border is an attribute now: put s.BorderWidth(…), s.BorderColor(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Gap is an attribute now: put s.Gap(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Width is an attribute now: put s.Width(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .MarginY is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .AttachTo is not in 1.0: see docs/ui/migration.md
-		panel.AttachTo(anchor, style.AnchorTopEnd, style.AnchorBottomEnd).MarginY(8).Width(220).Padding(6).Gap(2).
-			Radius(k.radiusSm).Background(k.raised).Border(1, k.border).Shadow(0, 12, 32, -8, style.RGBA(0, 0, 0, 0.55)).
-			TextColor(k.text).Font(k.body)
+		panel.Style(style.MarginY(8), style.Width(220), style.Padding(6), style.Gap(2),
+			style.Radius(k.radiusSm), style.Background(k.raised), style.BorderWidth(1), style.BorderColor(k.border),
+			style.Shadow(style.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: -8, Color: style.RGBA(0, 0, 0, 0.55)}),
+			style.TextColor(k.text), style.Font(k.body))
 		panel.Children(func() {
-			// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-			ui.Text(k.words(title)).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.SingleLine(true)).Padding(4, 10, 6)
+			ui.Text(func() string { return k.words(title()) }).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.SingleLine(true), style.Padding(4, 10, 6))
 			// In a window too short for the menu, as a zoomed one can be,
 			// its rows scroll under the title, as the sleep timer's do.
 			ui.ScrollView().Key("speed-rows").Style(style.Shrink(1), style.MinHeight(0), style.Gap(2)).Children(func() {
-				speedPart := ui.Column().Key("speed-part").Style(style.Gap(2))
-				if why != "" {
-					// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-					speedPart.Tooltip(locales.SpeedMenuLabel(why)).Style(ui.LiveOpacity(0.45))
-				}
-				speedPart.Children(func() { s.speedChoices(open, speed, title, why != "") })
+				speedPart := ui.Column().Key("speed-part").Style(style.Gap(2), style.When(func() bool { return why.Get() != "" }, style.Opacity(0.45)))
+				speedPart.Tooltip(func() string {
+					if w := why.Get(); w != "" {
+						return locales.SpeedMenuLabel(w)
+					}
+					return ""
+				})
+				speedPart.Children(func() { s.speedChoices(open, speed, title, func() bool { return why.Get() != "" }) })
 				s.pitchRows()
 				s.moodRows(open)
 			})
 		})
-	})
+	}, ui.Placement{Side: ui.SideTop, Align: style.End})
 }
 
 // speedChoices are the speed's part of the speed button's menu: a row for
 // each of speedSteps, and the slider. While locked, they're dimmed.
-func (s *shell) speedChoices(open *bool, speed *float64, title string, locked bool) {
+func (s *shell) speedChoices(open *ui.Signal[bool], speed *ui.Memo[float64], title func() string, locked func() bool) {
 	k := &s.lk
-	// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	for _, step := range speedSteps {
-		on := step == *speed
+		on := func() bool { return speed.Get() == step }
 		label := speedLabel(step)
-		// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-		b := s.buttonBase().Style(style.Height(32), style.Padding(0, 10, 0, 10), style.Gap(10), style.Radius(k.radiusSm), style.Justify(style.Start), style.Align(style.Center), style.Cursor(style.CursorPointer)).Label(label).Role(ui.RoleMenuItemRadio).Checked(on).
+		b := s.buttonBase().Key("speed-step-"+label).Style(style.Height(32), style.Padding(0, 10, 0, 10), style.Gap(10), style.Radius(k.radiusSm), style.Justify(style.Start), style.Align(style.Center), style.Cursor(style.CursorPointer),
+			style.Pressed(style.Background(k.press)), s.hover(style.Background(k.hover))).Label(label).Role(ui.RoleMenuItemRadio).Checked(on).
 			Disabled(locked)
-		// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
-		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		if b.Pressed() && !locked {
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			b.Background(k.press)
-		} else if b.Hovered() && !locked {
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			b.Background(k.hover)
-		}
-		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		if b.Clicked() && !locked {
-			s.setSpeed(step)
-			*open = false
-		}
+		b.OnClick(func() {
+			if !locked() {
+				s.setSpeed(step)
+				open.Set(false)
+			}
+		})
 		b.Children(func() {
 			ui.Box().Style(style.Width(16), style.Height(16), style.NoShrink(true)).Children(func() {
-				if on {
+				ui.Show(on, func() {
 					ui.Icon(icon("check")).Style(style.FontSize(16), style.TextColor(k.accent))
-				}
+				})
 			})
 			ui.Text(label).Style(style.FontSize(k.bodySize()), style.FontFeatures("tnum"), style.SingleLine(true))
 			if step == 1 {
@@ -232,16 +211,15 @@ func (s *shell) speedChoices(open *bool, speed *float64, title string, locked bo
 	ui.Box().Style(style.Height(1), style.Margin(4, 6), style.Background(k.border))
 	ui.Row().Style(style.Gap(10), style.Align(style.Center), style.Padding(4, 10)).Children(func() {
 		// The window's arrows keep seeking and setting the volume.
-		x := *speed
-		// TODO(mygo 1.0): ui.Slider takes a signal in 1.0, not a pointer: keep x in a *ui.Signal and pass it
-		slider := ui.Slider(&x, settings.MinSpeed, settings.MaxSpeed).Key("speed-slider").KeepFocus().Disabled(locked)
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		// TODO(mygo 1.0): .MinWidth is an attribute now: put s.MinWidth(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
-		if slider.Step(settings.SpeedStep).Grow(1).MinWidth(0).Label(title).Changed() && !locked {
-			s.setSpeed(x)
-		}
-		ui.Text(speedLabel(*speed)).Style(style.FontSize(k.smallSize()), style.FontFeatures("tnum"), style.TextColor(k.muted), style.Width(40), style.TextAlign(style.End), style.SingleLine(true))
+		x := ui.NewSignal(speed.Peek())
+		ui.Watch(speed.Get, func(v, _ float64) { x.Set(v) })
+		ui.StepSlider(x, settings.MinSpeed, settings.MaxSpeed, settings.SpeedStep).Key("speed-slider").KeepFocus().Disabled(locked).
+			Style(style.Grow(1), style.MinWidth(0)).Label(title).OnChange(func() {
+			if !locked() {
+				s.setSpeed(x.Peek())
+			}
+		})
+		ui.Text(func() string { return speedLabel(speed.Get()) }).Style(style.FontSize(k.smallSize()), style.FontFeatures("tnum"), style.TextColor(k.muted), style.Width(40), style.TextAlign(style.End), style.SingleLine(true))
 	})
 }
 

@@ -49,18 +49,19 @@ func (s *shell) speedRow(key, title, label string, v *float64, words string) {
 	s.row(title, desc, func() {
 		ui.Row().Style(style.Gap(16), style.Align(style.Center)).Children(func() {
 			// Left of the slider, which stays where it is as it comes.
-			if *v != 1 && s.link(key+"-normal", locales.SpeedNormal()) {
-				*v = 1
-				s.save()
+			if *v != 1 {
+				s.link(key+"-normal", locales.SpeedNormal(), func() {
+					*v = 1
+					s.save()
+					s.touch()
+				})
 			}
-			x := *v
-			// TODO(mygo 1.0): ui.Slider takes a signal in 1.0, not a pointer: keep x in a *ui.Signal and pass it
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			if ui.Slider(&x, settings.MinSpeed, settings.MaxSpeed).Key(key).Step(settings.SpeedStep).Style(style.Width(200)).Label(label).Changed() {
-				*v = settings.CleanSpeed(x)
-				s.save()
-			}
+			x := ui.NewSignal(*v)
+			ui.StepSlider(x, settings.MinSpeed, settings.MaxSpeed, settings.SpeedStep).Key(key).Style(style.Width(200)).Label(label).OnChange(func() {
+				*v = settings.CleanSpeed(x.Peek())
+				s.saveSoon(key)
+			})
+
 		})
 	}, "faster slower tempo rate pitch", words)
 }

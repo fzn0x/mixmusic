@@ -33,11 +33,12 @@ func moodChoices() []choice {
 func (s *shell) soundMoodSettings() {
 	m := &s.set.SoundMood
 	s.group(locales.MoodTitle(), func() {
-		chosen := max(slices.Index(settings.Moods, m.Mood), 0)
-		if s.choices("sound-mood", locales.MoodTitle(), &chosen, moodChoices()) {
-			m.Mood = settings.Moods[chosen]
+		chosen := ui.NewSignal(max(slices.Index(settings.Moods, m.Mood), 0))
+		s.choices("sound-mood", locales.MoodTitle(), chosen, moodChoices(), func() {
+			m.Mood = settings.Moods[chosen.Peek()]
 			s.save()
-		}
+			s.touch()
+		})
 		if m.Mood == settings.Mood8D {
 			s.eightDRows(m)
 		}
@@ -51,22 +52,20 @@ func (s *shell) soundMoodSettings() {
 func (s *shell) eightDRows(m *settings.SoundMood) {
 	seconds := i18n.FormatNumber(i18n.Locale(), m.Period, i18n.NumberOptions{MaxFractionDigits: 1})
 	s.row(locales.MoodPeriod(), locales.MoodPeriodAt(seconds), func() {
-		v := m.Period
-		// TODO(mygo 1.0): ui.Slider takes a signal in 1.0, not a pointer: keep v in a *ui.Signal and pass it
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if ui.Slider(&v, settings.MinEightDPeriod, settings.MaxEightDPeriod).Key("mood-period").Step(settings.EightDPeriodStep).
-			Style(style.Width(200)).Label(locales.MoodPeriod()).Changed() {
-			m.Period = settings.CleanEightDPeriod(v)
-			s.save()
-		}
+		v := ui.NewSignal(m.Period)
+		ui.StepSlider(v, settings.MinEightDPeriod, settings.MaxEightDPeriod, settings.EightDPeriodStep).Key("mood-period").
+			Style(style.Width(200)).Label(locales.MoodPeriod()).OnChange(func() {
+			m.Period = settings.CleanEightDPeriod(v.Peek())
+			s.saveSoon("mood-period")
+		})
 	}, "8d orbit turn spin")
 	s.row(locales.MoodDirection(), locales.MoodDirectionDesc(), func() {
 		ways := []string{settings.LeftToRight, settings.RightToLeft}
-		way := max(slices.Index(ways, m.Direction), 0)
-		if s.segmented("mood-direction", locales.MoodDirection(), &way, locales.MoodLeftToRight(), locales.MoodRightToLeft()) {
-			m.Direction = ways[way]
+		way := ui.NewSignal(max(slices.Index(ways, m.Direction), 0))
+		s.segmented("mood-direction", locales.MoodDirection(), way, func() {
+			m.Direction = ways[way.Peek()]
 			s.save()
-		}
+		}, locales.MoodLeftToRight(), locales.MoodRightToLeft())
+
 	}, locales.MoodLeftToRight(), locales.MoodRightToLeft())
 }

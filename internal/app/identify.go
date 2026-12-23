@@ -701,11 +701,12 @@ var ErrNoIdentifiedTrack = errors.New("no track of the song identified was found
 
 // IdentifiedTrack returns the track the actions of a song named play,
 // like and queue: Spotify's of the same ID, when Spotify tracks play from
-// Spotify, else the closest song YouTube Music has, else
+// Spotify (not from YouTube Music, as a web session plays them, #1513),
+// else the closest song YouTube Music has, else
 // ErrNoIdentifiedTrack, for a search.
 func (a *App) IdentifiedTrack(ctx context.Context, song recognize.Song) (media.Track, error) {
 	s := a.settings.Get().Clean()
-	if s.SpotifyOn && s.SpotifyPlayback != settings.SpotifyPlaybackMatch && song.SpotifyID != "" && a.spotify.SignedIn() {
+	if a.spotifyPlays(s) != settings.SpotifyPlaybackMatch && song.SpotifyID != "" && a.spotify.SignedIn() {
 		t, err := a.spotify.Track(ctx, song.SpotifyID)
 		if err == nil && (song.ISRC == "" || t.ISRC == "" || strings.EqualFold(t.ISRC, song.ISRC)) {
 			return t, nil

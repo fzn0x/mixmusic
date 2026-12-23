@@ -374,9 +374,10 @@ type App struct {
 	// goPlayer is the player, once the main window opened, and queue its
 	// queue as kept between runs.
 	goPlayer atomic.Pointer[player.Player]
-	// webSessionTold is set once the player told, this run, that Spotify
-	// tracks play from YouTube Music while signed in with a web session
-	// (spotifywebsession.go).
+	// webSessionTold is set once the player told that Spotify tracks play
+	// from YouTube Music while signed in with a web session, or found the
+	// file that says it did, and unset as MixMusic signs in to Spotify or
+	// out of it (spotifywebsession.go).
 	webSessionTold atomic.Bool
 	queue          *store.File[player.Saved]
 	// queues keeps the queues besides the active one (queues.json).

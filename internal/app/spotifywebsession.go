@@ -16,10 +16,10 @@ import (
 // permission to stream Spotify's audio, so the Spotify tracks the user
 // chose to play in MixMusic play from their recording on YouTube Music
 // instead (#948). The choice stays as the user set it, for a sign-in with
-// a Client ID later; what plays follows the session: the player, the
-// podcasts and the track's details take the choice that applies
-// (playSettings). The player tells why, once a web session, with how to
-// play them from Spotify (#1513).
+// a Client ID later; what plays follows the session: the podcasts, the
+// track's details and Identify take the choice that applies
+// (spotifyPlays), and the player too (playSettings). The player tells why,
+// once a web session, with how to play them from Spotify (#1513).
 
 // webSessionToldName is the file in the data folder that says the player
 // told so for the web session signed in now.
@@ -42,11 +42,23 @@ func (a *App) spotifyPlays(s settings.Settings) settings.SpotifyPlayback {
 	return mode
 }
 
-// playSettings is s with the choice of how Spotify tracks play that
-// applies, spotifyPlays, for what follows what plays: never saved.
-func (a *App) playSettings(s settings.Settings) settings.Settings {
+// sessionSettings is s with the choice of how Spotify tracks play that
+// applies, spotifyPlays, for what tells how a track plays: never saved.
+func (a *App) sessionSettings(s settings.Settings) settings.Settings {
 	if mode := a.spotifyPlays(s); mode != s.SpotifyPlays() {
 		s.SpotifyPlayback = mode
+	}
+	return s
+}
+
+// playSettings is s as the player takes it, never saved: Spotify tracks
+// play from YouTube Music where they would play in MixMusic while the web
+// session signed in can't stream, and while signed out, where they fall
+// back to their recording anyway. A web session's sign-in or sign-out
+// then leaves what plays as it was, rather than load the song again.
+func (a *App) playSettings(s settings.Settings) settings.Settings {
+	if s.SpotifyPlays() == settings.SpotifyPlaybackHere && (a.spotify == nil || !a.spotify.SignedIn() || a.webSessionCantStream()) {
+		s.SpotifyPlayback = settings.SpotifyPlaybackMatch
 	}
 	return s
 }
@@ -91,7 +103,7 @@ func (a *App) tellWebSessionPlays() {
 	if a.webSessionTold.Swap(true) {
 		return
 	}
-	p.Tell(player.Notice{Message: locales.PlaybackSpotifyWebSessionHint(), Settings: true})
+	p.Tell(player.Notice{Message: locales.PlaybackSpotifyWebSessionHint()})
 	if path != "" {
 		if err := os.WriteFile(path, nil, 0o600); err != nil {
 			log.Printf("mixmusic: keeping that the web session was told: %v", err)

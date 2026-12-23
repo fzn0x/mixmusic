@@ -7,14 +7,39 @@ import (
 	"path/filepath"
 	"slices"
 	"sync"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/internal/spotify"
 	"github.com/fzn0x/mixmusic/internal/store"
 	"github.com/fzn0x/mixmusic/locales"
 )
+
+// prepared counts what the players of webSessionApp prepared to play.
+var prepared atomic.Int32
+
+// recordingServices are offlineServices that count what the player
+// prepares, and know webSong's recording on YouTube Music, explicit.
+type recordingServices struct {
+	offlineServices
+	n *atomic.Int32
+}
+
+func (s recordingServices) Prepare(ctx context.Context, t media.Track) (player.Source, error) {
+	s.n.Add(1)
+	return s.offlineServices.Prepare(ctx, t)
+}
+
+func (recordingServices) KnownRecording(t media.Track) (media.Track, bool) {
+	if t.ID != webSong.ID {
+		return media.Track{}, false
+	}
+	return media.Track{ID: "yt:rec", Source: media.SourceYouTube, Title: "Song", Explicit: true}, true
+}
 
 // webSessionApp is spdcTestApp with its Spotify tracks chosen to play as
 // mode, on a system that plays Spotify itself as playsHere says, and a
@@ -36,8 +61,11 @@ func webSessionApp(t *testing.T, playsHere bool, mode settings.SpotifyPlayback) 
 		t.Fatal(err)
 	}
 	stream := &quietStream{}
-	p := player.New(offlineServices{playerServices{a}}, stream, connectDevice{a}, player.Saved{})
+	p := player.New(recordingServices{offlineServices{playerServices{a}}, &prepared}, stream, connectDevice{a}, player.Saved{})
 	stream.p.Store(p)
+	if playsHere {
+		p.SpotifyHere(hereDevice{&a.here}) // as goplayer.go gives it
+	}
 	t.Cleanup(p.Close)
 	var mu sync.Mutex
 	var heard []string
@@ -185,8 +213,85 @@ func TestWebSessionPlaysFromYouTube(t *testing.T) {
 	if err := accts.SpotifyLogout(); err != nil {
 		t.Fatal(err)
 	}
-	if got := (playerServices{a}).Settings().SpotifyPlays(); got != settings.SpotifyPlaybackHere {
-		t.Errorf("signed out, the player's settings play Spotify tracks %q, want %q", got, settings.SpotifyPlaybackHere)
+	// Signed out, In MixMusic falls back to the recording anyway.
+	if got := (playerServices{a}).Settings().SpotifyPlays(); got != settings.SpotifyPlaybackMatch {
+		t.Errorf("signed out, the player's settings play Spotify tracks %q, want %q", got, settings.SpotifyPlaybackMatch)
+	}
+	if !(&Catalog{a: a}).SpotifyEpisodesPlay() {
+		t.Error("signed out, Spotify's episodes say they can't play, rather than ask to sign in")
+	}
+}
+
+// TestWebSessionSignOutLeavesSong signs out of a web session while a
+// Spotify song plays from its recording: the player goes on with it, not
+// loading it again for In MixMusic, which can't play signed out, nor
+// telling of a fallback.
+func TestWebSessionSignOutLeavesSong(t *testing.T) {
+	a, accts, p, told := webSessionApp(t, true, settings.SpotifyPlaybackHere)
+	a.goPlayer.Store(p)
+	if _, err := accts.SpotifyPasteSPDC(context.Background(), "sp_dc=valid-spdc-token"); err != nil {
+		t.Fatal(err)
+	}
+	p.PlayTracks([]media.Track{webSong}, 0)
+	until(t, "the song plays", func() bool { return p.State().Playing && p.State().Source != nil })
+	before, heard := prepared.Load(), len(told())
+	signOutQuietly(t)
+	if err := accts.SpotifyLogout(); err != nil {
+		t.Fatal(err)
+	}
+	p.Await()
+	time.Sleep(300 * time.Millisecond) // a load starts beside the player's loop
+	p.Await()
+	if n := prepared.Load() - before; n != 0 {
+		t.Errorf("the sign-out prepared the song %d more times", n)
+	}
+	if got := told(); len(got) != heard {
+		t.Errorf("the sign-out told %q", got[heard:])
+	}
+}
+
+// TestWebSessionReflagsPlayer has the player follow a sign-in: a Spotify
+// song whose recording is explicit is passed over while explicit songs
+// are hidden and a web session plays it from that recording, and plays
+// again once a sign-in with a Client ID plays it in MixMusic.
+func TestWebSessionReflagsPlayer(t *testing.T) {
+	a, accts, p, _ := webSessionApp(t, true, settings.SpotifyPlaybackHere)
+	if err := a.settings.Update(func(s *settings.Settings) error {
+		s.HideExplicit = true
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	clientID := func() {
+		a.spotify.SetToken(spotify.Token{AccessToken: "app-tok", RefreshToken: "app-refresh", Scope: "streaming user-read-private", Expiry: time.Now().Add(time.Hour)})
+		a.followSpotifySession()
+	}
+	clientID()
+	a.goPlayer.Store(p)
+	a.apply(a.settings.Get())
+	other := media.Track{ID: "yt:first", Source: media.SourceYouTube, Title: "First"}
+	p.Enqueue([]media.Track{other, webSong})
+	skip := func() string {
+		p.Await()
+		for _, e := range p.State().Queue {
+			if e.Track.ID == webSong.ID {
+				return e.Skip
+			}
+		}
+		return "not queued"
+	}
+	if got := skip(); got != "" {
+		t.Fatalf("signed in with a Client ID, the song is passed over: %q", got)
+	}
+	if _, err := accts.SpotifyPasteSPDC(context.Background(), "sp_dc=valid-spdc-token"); err != nil {
+		t.Fatal(err)
+	}
+	if got := skip(); got != player.SkipExplicit {
+		t.Errorf("with a web session, the song's explicit recording isn't passed over: %q", got)
+	}
+	clientID()
+	if got := skip(); got != "" {
+		t.Errorf("signed in with a Client ID again, the song is still passed over: %q", got)
 	}
 }
 

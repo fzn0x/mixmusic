@@ -20,6 +20,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/library"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/radiobrowser"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -32,16 +33,28 @@ func stationPath(id string) string { return "/station/" + url.PathEscape(id) }
 // radioPages is what the Radio page keeps between frames: the words typed,
 // and the search they were last sent as.
 type radioPages struct {
-	address                             string
-	name, country, language, tag, codec string
+	// address and the fields of the search are the words typed: signals,
+	// made as the page is first, which outlive the page made again.
+	address                             *ui.Signal[string]
+	name, country, language, tag, codec *ui.Signal[string]
 	query                               radiobrowser.Query
 	key                                 string
 	focusAddress                        bool
+	// addressEl is the field of the stream's address, to take the focus.
+	addressEl ui.Element
+}
+
+// fields makes the signals of the words typed, once.
+func (r *radioPages) fields() {
+	if r.address == nil {
+		r.address, r.name, r.country, r.language, r.tag, r.codec = ui.NewSignal(""), ui.NewSignal(""), ui.NewSignal(""), ui.NewSignal(""), ui.NewSignal(""), ui.NewSignal("")
+	}
 }
 
 // radioQuery is the search the fields hold.
 func (r *radioPages) radioQuery() radiobrowser.Query {
-	return radiobrowser.Query{Name: r.name, Country: r.country, Language: r.language, Tag: r.tag, Codec: r.codec}
+	r.fields()
+	return radiobrowser.Query{Name: r.name.Peek(), Country: r.country.Peek(), Language: r.language.Peek(), Tag: r.tag.Peek(), Codec: r.codec.Peek()}
 }
 
 // playStation plays a station, which a search found or the user saved, as
@@ -68,6 +81,11 @@ func (s *shell) openAddressPage() {
 	s.radio.focusAddress = true
 	if s.router.Path() != radioPagePath {
 		s.navigate(radioPagePath)
+		return
+	}
+	if el := s.radio.addressEl; el.Valid() {
+		s.radio.focusAddress = false
+		el.Focus()
 	}
 }
 
@@ -93,15 +111,13 @@ func radioFact(st media.Station) string {
 // stationTile is a station as a tile: it plays, opens its page, and its
 // menu saves it and pins it.
 func (s *shell) stationTile(key string, st media.Station) {
-	open, play := s.artTileOf(key, st.Track().Artwork, st.Name, radioFact(st), media.SourceRadio, false, false, true, "play",
-		locales.TilesPlay(st.Name), func(m *ui.Menu) { s.stationMenu(m, st) }, tileExtras{pinned: s.pinned(st.ID)})
-	switch {
-	case play:
-		s.playStation(st)
-	case open:
-		s.svc.Radio.Known(st)
-		s.navigate(stationPath(st.ID))
-	}
+	s.artTileOf(key, st.Track().Artwork, st.Name, radioFact(st), media.SourceRadio, false, false, true, "play",
+		locales.TilesPlay(st.Name), func(m *ui.Menu) { s.stationMenu(m, st) }, tileExtras{pinned: s.pinned(st.ID)}, func() {
+			s.svc.Radio.Known(st)
+			s.navigate(stationPath(st.ID))
+		}, func() {
+			s.playStation(st)
+		})
 }
 
 // stationMenu is the menu of a station: play it, save it or take it out of
@@ -129,89 +145,89 @@ func (s *shell) saveStation(st media.Station, on bool) {
 	if err := s.svc.Radio.Save(st, on); err != nil {
 		s.tell(noticeOf(err))
 	}
+	s.touch()
 }
 
 // radioPage is the Radio page: how it works, the Scrobble radio switch,
 // the address of a stream to open, and a search of Radio Browser, which
-// lists the most played stations until the user searches.
+// lists the most played stations until the user searches. The fields stay
+// as the results change.
 func (s *shell) radioPage() {
 	k := &s.lk
 	r := &s.radio
+	r.fields()
 	s.pageScroll(func() {
 		s.pageHeader(locales.RadioTitle(), nil, nil)
 		ui.Text(locales.RadioAbout()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.MaxWidth(640), style.Margin(0, 0, 16))
 		ui.Row().Style(style.Gap(8), style.Align(style.Center), style.Margin(0, 0, 4)).Children(func() {
 			ui.Text(locales.RadioScrobbleSwitch()).Style(style.FontSize(k.bodySize()))
-			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if s.switchOf(&s.set.ScrobbleRadio).Label(locales.RadioScrobbleSwitch()).Changed() {
-				s.save()
-			}
+			s.toggle(func(st *settings.Settings) *bool { return &st.ScrobbleRadio }, locales.RadioScrobbleSwitch()).Key("radio-scrobble")
 		})
 		ui.Text(locales.RadioScrobbleAbout()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640), style.Margin(0, 0, 24))
 
 		// The address of a stream.
 		ui.Row().Style(style.Gap(12), style.Wrap(true), style.Align(style.Center), style.Margin(0, 0, 24)).Children(func() {
-			in := s.radioField("radio-address", locales.RadioAddressLabel(), &r.address, fieldURL, 420)
+			open := func() {
+				if strings.TrimSpace(r.address.Peek()) != "" {
+					s.openStreamAddress(r.address.Peek())
+				}
+			}
+			in := s.radioField("radio-address", locales.RadioAddressLabel(), r.address, fieldURL, 420)
+			in.OnSubmit(open)
+			r.addressEl = in.Element
 			if r.focusAddress {
-				// TODO(mygo 1.0): .Focus() gives the focus once and returns nothing in 1.0 (called every frame, it kept it): in a view, .AutoFocus(); from a handler, el.Focus()
-				in.Focus()
 				r.focusAddress = false
+				in.AutoFocus()
 			}
-			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			open := s.button("radio-open", locales.LibraryPlay(), true).Clicked()
-			// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
-			if (open || in.Submitted()) && strings.TrimSpace(r.address) != "" {
-				s.openStreamAddress(r.address)
-			}
+			s.button("radio-open", locales.LibraryPlay(), true).OnClick(open)
 		})
 
 		// The search.
-		submitted := false
 		ui.Row().Style(style.Gap(12), style.Wrap(true), style.Align(style.Center), style.Margin(0, 0, 16)).Children(func() {
-			for _, f := range []struct {
-				key, label string
-				value      *string
-			}{
-				{"radio-name", locales.RadioFieldName(), &r.name},
-				{"radio-country", locales.RadioFieldCountry(), &r.country},
-				{"radio-language", locales.RadioFieldLanguage(), &r.language},
-				{"radio-tag", locales.RadioFieldTag(), &r.tag},
-				{"radio-codec", locales.RadioFieldCodec(), &r.codec},
-			} {
-				in := s.radioField(f.key, f.label, f.value, fieldFind, 200)
-				// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
-				submitted = submitted || in.Submitted()
-			}
-			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if s.button("radio-search", locales.RadioSearch(), false).Clicked() || submitted {
+			search := func() {
 				r.query = r.radioQuery()
 				r.key = fmt.Sprintf("%+v", r.query)
+				s.touch()
 			}
+			for _, f := range []struct {
+				key, label string
+				value      *ui.Signal[string]
+			}{
+				{"radio-name", locales.RadioFieldName(), r.name},
+				{"radio-country", locales.RadioFieldCountry(), r.country},
+				{"radio-language", locales.RadioFieldLanguage(), r.language},
+				{"radio-tag", locales.RadioFieldTag(), r.tag},
+				{"radio-codec", locales.RadioFieldCodec(), r.codec},
+			} {
+				s.radioField(f.key, f.label, f.value, fieldFind, 200).OnSubmit(search)
+			}
+			s.button("radio-search", locales.RadioSearch(), false).OnClick(search)
 		})
-		s.radioResults()
+		s.island(s.radioResults)
 	})
 }
 
 // radioField is a field of the Radio page: a box of the width, with a
 // label above it for screen readers, and the keyboard of kind.
-func (s *shell) radioField(key, label string, value *string, kind fieldKind, width float32) ui.Element {
+func (s *shell) radioField(key, label string, value *ui.Signal[string], kind fieldKind, width float32) *ui.TextInputElement {
 	k := &s.lk
-	var in ui.Element
+	var in *ui.TextInputElement
 	box := ui.Row().Style(style.Height(36), style.Width(width), style.Shrink(1), style.MinWidth(120), style.Padding(0, 12, 0, 12), style.Radius(k.round(36)), style.Cursor(style.CursorText))
 	box.Children(func() {
-		in = keyboard(ui.TextInputBase(value).Key(key), kind).Placeholder(k.sentence(label)).Style(style.Grow(1), style.MinWidth(0), style.FontSize(k.bodySize())).Label(label)
+		in = keyboard(ui.TextInputBase(value), kind).Placeholder(k.sentence(label))
+		in.Key(key).Style(style.Grow(1), style.MinWidth(0), style.FontSize(k.bodySize())).Label(label)
 	})
-	switch {
-	case in.Focused():
-		// TODO(mygo 1.0): .Border is an attribute now: put s.BorderWidth(…), s.BorderColor(…) in the element's Style, given a signal or a function of the state
-		box.Border(2, k.accent)
-	case k.tonal:
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		box.Background(k.surface2)
-	default:
-		// TODO(mygo 1.0): .Border is an attribute now: put s.BorderWidth(…), s.BorderColor(…) in the element's Style, given a signal or a function of the state
-		box.Border(2, k.outline)
+	box.Style(style.BorderWidth(2), style.BorderColor(func() style.Color {
+		switch {
+		case in.Focused():
+			return k.accent
+		case k.tonal:
+			return style.Transparent
+		}
+		return k.outline
+	}))
+	if k.tonal {
+		box.Style(style.Background(k.surface2))
 	}
 	return in
 }
@@ -227,7 +243,6 @@ func (s *shell) radioResults() {
 	key := "radio:" + r.key
 	q := r.query
 	res := fetch(s, key, func(ctx context.Context) ([]media.Station, error) { return s.svc.Radio.Search(ctx, q) })
-	// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	switch {
 	case !res.done:
 		s.loading()
@@ -252,7 +267,6 @@ func (s *shell) radioResults() {
 func (s *shell) radioLibrary() {
 	k := &s.lk
 	stations := s.svc.Radio.Stations()
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if len(stations) == 0 {
 		ui.Text(k.words(locales.RadioNothingSaved())).Style(style.FontSize(k.bigSize()), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display), style.TextColor(k.accent))
 		ui.Text(locales.RadioNothingSavedHint()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.MaxWidth(640), style.Margin(0, 0, 16))
@@ -268,11 +282,12 @@ func (s *shell) radioLibrary() {
 		list := s.svc.Radio.ExportList()
 		b := s.button("radio-export", locales.PlaylistExportList(), false)
 		lists := func() []app.ExportList { return []app.ExportList{list} }
-		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 		if onPhone {
 			s.rowMenu(b, "radio-export", func(m *ui.Menu) { s.exportFormats(m, list.Name, lists()) })
-		} else if b.Clicked() {
-			s.exportLists(list.Name, lists())
+		} else {
+			b.OnClick(func() {
+				s.exportLists(list.Name, lists())
+			})
 		}
 	})
 	s.tileWrap(func() {
@@ -294,38 +309,39 @@ func (s *shell) stationPage(id string) {
 	}
 	s.setHeadTitle(st.Name)
 	s.pageScroll(func() {
-		s.pageHeader(st.Name, nil, nil)
-		ui.Text(radioFact(st)).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.Margin(0, 0, 4))
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if len(st.Tags) > 0 {
-			ui.Text(strings.Join(st.Tags[:min(len(st.Tags), 8)], " · ")).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Margin(0, 0, 4))
-		}
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if cur, ok := s.st.Current(); ok && cur.Track.ID == st.ID && cur.Track.Title != st.Name {
-			ui.Text(locales.RadioOnAir(trackLine2(cur.Track))).Style(style.FontSize(k.bodySize()), style.Margin(8, 0, 0))
-		}
-		ui.Row().Style(style.Gap(8), style.Wrap(true), style.Margin(16, 0, 0)).Children(func() {
-			s.button("station-play", locales.LibraryPlay(), true).OnClick(func() {
-				s.playStation(st)
-			})
-			saved := s.svc.Radio.Saved(st.ID)
-			label := locales.RadioSave()
-			if saved {
-				label = locales.RadioRemove()
+		s.island(func() {
+			s.pageHeader(st.Name, nil, nil)
+			ui.Text(radioFact(st)).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.Margin(0, 0, 4))
+			if len(st.Tags) > 0 {
+				ui.Text(strings.Join(st.Tags[:min(len(st.Tags), 8)], " · ")).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Margin(0, 0, 4))
 			}
-			s.button("station-save", label, false).OnClick(func() {
-				s.saveStation(st, !saved)
-			})
-			if saved {
-				on := !s.pinned(st.ID)
-				label := locales.LibraryUnpin()
-				if on {
-					label = locales.LibraryPinToTop()
-				}
-				s.button("station-pin", label, false).OnClick(func() {
-					s.setPinned(library.Mark{ID: st.ID, Kind: library.MarkStation, Title: st.Name}, on)
+			if cur, ok := s.play.Get().Current(); ok && cur.Track.ID == st.ID && cur.Track.Title != st.Name {
+				ui.Text(locales.RadioOnAir(trackLine2(cur.Track))).Style(style.FontSize(k.bodySize()), style.Margin(8, 0, 0))
+			}
+			ui.Row().Style(style.Gap(8), style.Wrap(true), style.Margin(16, 0, 0)).Children(func() {
+				s.button("station-play", locales.LibraryPlay(), true).OnClick(func() {
+					s.playStation(st)
 				})
-			}
+				saved := s.svc.Radio.Saved(st.ID)
+				label := locales.RadioSave()
+				if saved {
+					label = locales.RadioRemove()
+				}
+				s.button("station-save", label, false).OnClick(func() {
+					s.saveStation(st, !saved)
+				})
+				if saved {
+					on := !s.pinned(st.ID)
+					label := locales.LibraryUnpin()
+					if on {
+						label = locales.LibraryPinToTop()
+					}
+					s.button("station-pin", label, false).OnClick(func() {
+						s.setPinned(library.Mark{ID: st.ID, Kind: library.MarkStation, Title: st.Name}, on)
+						s.touch()
+					})
+				}
+			})
 		})
 	})
 }
@@ -343,9 +359,10 @@ func trackLine2(t media.Track) string {
 // player bar: a station is no song to like, add to a mix or download, so
 // it leaves the queue, and is saved as a station is.
 func (s *shell) radioTrackMenu(m *ui.Menu, t media.Track, queued int) {
-	// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
-	if queued > s.st.Index && m.Item(locales.PanelRemoveFromQueue()).Chosen() {
-		s.takeFromQueueAt(queued)
+	if queued > s.st.Index {
+		m.Item(locales.PanelRemoveFromQueue()).OnClick(func() {
+			s.takeFromQueueAt(queued)
+		})
 	}
 	st, ok := s.svc.Radio.Station(t.ID)
 	if !ok {
@@ -379,34 +396,19 @@ var radioNav = navItem{"radio", locales.RadioTitle, "radio", radioPagePath}
 // and Import a playlist's do.
 func (s *shell) radioTile() {
 	k := &s.lk
-	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-	t := s.buttonBase().Style(style.Width(k.tileWidth()), style.NoShrink(true), style.Direction(style.Vertical), style.Align(style.Start), style.Cursor(style.CursorPointer)).Label(locales.RadioTitle())
+	t := s.buttonBase().Key("radio-tile").Style(style.Width(k.tileWidth()), style.NoShrink(true), style.Direction(style.Vertical), style.Align(style.Start), style.Cursor(style.CursorPointer)).Label(locales.RadioTitle())
 	t.OnClick(func() {
 		s.navigate(radioPagePath)
 	})
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if !k.cards {
-		// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Justify is an attribute now: put s.Justify(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
-		t.Height(k.tileWidth()).Justify(style.SpaceBetween).Style(style.Padding(16)).Background(k.tile(1)).Radius(k.radius).Children(func() {
+		t.Style(style.Height(k.tileWidth()), style.Justify(style.SpaceBetween), style.Padding(16), style.Background(k.tile(1)), style.Radius(k.radius)).Children(func() {
 			ui.Text(k.words(locales.RadioTitle())).Style(style.FontSize(k.size(1.5)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.TextColor(k.tileText))
 		})
 		return
 	}
-	fill := k.surface
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	if t.Hovered() {
-		fill = k.surface2
-	}
 	pad := k.cardPad()
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): .Gap is an attribute now: put s.Gap(…) in the element's Style, given a signal or a function of the state
-	t.Gap(8).Style(style.Padding(pad, pad, pad+4)).Radius(k.radiusSm + pad).Background(fill).Children(func() {
+	t.Style(style.Gap(8), style.Padding(pad, pad, pad+4), style.Radius(k.radiusSm+pad), style.Background(k.surface), s.hover(style.Background(k.surface2))).Children(func() {
 		ui.Box().Style(style.Width(k.cover), style.Height(k.cover), style.Radius(k.radiusSm), style.Background(k.tile(1)), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
-			// TODO(mygo 1.0): .FontSize(k.cover / 4) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Icon(icon("radio")).Style(style.FontSize(k.cover/4), style.TextColor(k.tileText))
 		})
 		ui.Column().Style(style.Width(k.cover), style.Gap(2)).Children(func() {

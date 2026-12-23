@@ -24,4 +24,6 @@ type stateCoreB struct {
 	edgeVer *ui.Signal[int]
 	// picksVer counts the changes of what is selected (picked).
 	picksVer *ui.Signal[int]
+	// sideQuery is what the sidebar's search holds (sideText).
+	sideQuery *ui.Signal[string]
 }

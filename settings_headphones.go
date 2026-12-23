@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"slices"
 	"strings"
 
 	"github.com/egoist/mygo"
@@ -26,8 +27,11 @@ const headphonesRowHeight = 40
 
 // headphonesPicker is the dialog of AutoEq's profiles.
 type headphonesPicker struct {
-	open  bool
-	query string
+	// open and query are signals, made as the dialog is (hpState); ver counts
+	// what changed of the rest, which the dialog follows.
+	open  *ui.Signal[bool]
+	query *ui.Signal[string]
+	ver   *ui.Signal[int]
 	// loading is set while the list loads. list is it, once it did, with
 	// hay, the words each of its profiles is found by; offline is why it
 	// couldn't be checked again, and failed why it didn't load at all.
@@ -44,6 +48,18 @@ type headphonesPicker struct {
 	built    bool
 	count    int
 }
+
+// hpState is the dialog's state, its signals made the first time.
+func (s *shell) hpState() *headphonesPicker {
+	hp := &s.headphones
+	if hp.open == nil {
+		hp.open, hp.query, hp.ver = ui.NewSignal(false), ui.NewSignal(""), ui.NewSignal(0)
+	}
+	return hp
+}
+
+// changed tells the dialog that what it shows of the picker changed.
+func (hp *headphonesPicker) changed() { hp.ver.Set(hp.ver.Peek() + 1) }
 
 // headphonesItem is a row of the dialog's list: None, a model whose
 // profiles follow it, or a profile, which names its model when it is its
@@ -82,11 +98,8 @@ func (s *shell) headphonesRow() {
 			text.Children(func() {
 				ui.Text(locales.EqualizerHeadphones()).Style(style.FontSize(k.bodySize()))
 				ui.Text(desc).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
-				// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-				ui.Row().Style(style.Gap(16), style.Wrap(true)).Padding(4, 0, 0).Children(func() {
-					if s.link("eq-headphones-import", locales.EqualizerHeadphonesImport()) {
-						s.importHeadphones()
-					}
+				ui.Row().Style(style.Gap(16), style.Wrap(true), style.Padding(4, 0, 0)).Children(func() {
+					s.link("eq-headphones-import", locales.EqualizerHeadphonesImport(), func() { s.importHeadphones() })
 				})
 			})
 		}, func() {
@@ -100,8 +113,9 @@ func (s *shell) headphonesRow() {
 // openHeadphones opens the dialog of AutoEq's profiles, and loads their
 // list: the one kept, which is checked again once a week, or GitHub's.
 func (s *shell) openHeadphones() {
-	hp := &s.headphones
-	hp.open, hp.query = true, ""
+	hp := s.hpState()
+	hp.query.Set("")
+	hp.open.Set(true)
 	if !hp.loading {
 		s.loadHeadphones()
 	}
@@ -109,11 +123,13 @@ func (s *shell) openHeadphones() {
 
 // loadHeadphones loads AutoEq's list, beside the main thread.
 func (s *shell) loadHeadphones() {
-	hp := &s.headphones
+	hp := s.hpState()
 	hp.loading, hp.failed = true, nil
+	hp.changed()
 	go func() {
 		list, err := s.svc.Preferences.HeadphonesIndex(context.Background())
 		s.update(func() {
+			defer hp.changed()
 			hp.loading = false
 			if err != nil {
 				hp.failed = err
@@ -135,11 +151,12 @@ func (s *shell) loadHeadphones() {
 // each model with a profile that holds every word typed, by its name,
 // its source, its rig or its form, and those profiles.
 func (hp *headphonesPicker) headphonesFound() {
-	if hp.built && hp.foundFor == hp.query {
+	query := hp.query.Peek()
+	if hp.built && hp.foundFor == query {
 		return
 	}
-	hp.built, hp.foundFor = true, hp.query
-	words := strings.Fields(strings.ToLower(hp.query))
+	hp.built, hp.foundFor = true, query
+	words := strings.Fields(strings.ToLower(query))
 	hp.rows = append(hp.rows[:0], headphonesItem{none: true})
 	hp.count = 0
 	for i := 0; i < len(hp.list); {
@@ -185,68 +202,63 @@ func headphonesByOf(e autoeq.Entry) string {
 // it, once, and has it correct the sound; one that fails says why, and
 // the correction stays as it was.
 func (s *shell) headphonesDialog() {
-	hp := &s.headphones
-	if !hp.open {
-		return
-	}
+	hp := s.hpState()
 	k := &s.lk
-	s.dialogFrame(&hp.open, dialogOptions{key: "headphones", title: locales.EqualizerHeadphones(), width: 640}, func(panel ui.Element) {
-		// TODO(mygo 1.0): .Gap is an attribute now: put s.Gap(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-		panel.Padding(24).Gap(12)
+	s.dialogFrame(hp.open, dialogOptions{key: "headphones", title: locales.EqualizerHeadphones(), width: 640}, func(panel ui.Element) {
+		panel.Style(style.Padding(24), style.Gap(12))
 		ui.Text(locales.EqualizerHeadphones()).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())), style.NoShrink(true))
-		// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep hp.query in a *ui.Signal and pass it
-		keyboard(ui.TextInput(&hp.query).Key("headphones-search"), fieldFind).Placeholder(k.sentence(locales.EqualizerHeadphonesSearch())).
-			AutoFocus().Label(locales.EqualizerHeadphonesSearch()).Style(style.NoShrink(true))
+		keyboard(ui.TextInput(hp.query), fieldFind).Placeholder(k.sentence(locales.EqualizerHeadphonesSearch())).
+			Key("headphones-search").AutoFocus().Label(locales.EqualizerHeadphonesSearch()).Style(style.NoShrink(true))
 		status := func(text string) {
 			ui.Text(text).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.NoShrink(true))
 		}
-		hp.headphonesFound()
-		// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		switch {
-		case hp.loading && hp.list == nil:
-			status(locales.EqualizerHeadphonesLoading())
-		case hp.failed != nil && hp.list == nil:
-			ui.Row().Style(style.Gap(12), style.Align(style.Center), style.NoShrink(true)).Children(func() {
-				ui.Text(locales.EqualizerHeadphonesListFailed(errorText(hp.failed))).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.Grow(1), style.MinWidth(0))
-				s.dialogButton("headphones-again", locales.EqualizerHeadphonesTryAgain(), false).OnClick(func() {
-					s.loadHeadphones()
-				})
-			})
-		default:
-			if hp.offline != nil {
-				status(locales.EqualizerHeadphonesOffline(errorText(hp.offline)))
-			}
+		ui.Dynamic(func() {
+			hp.ver.Get()
+			hp.query.Get()
+			hp.headphonesFound()
 			switch {
-			case hp.list == nil:
-			case hp.count == 0:
-				status(locales.EqualizerHeadphonesNoMatch())
-			default:
-				status(locales.EqualizerHeadphonesFound(hp.count))
-			}
-		}
-		// The list gives up room in a window too short for it, and
-		// scrolls; it builds the rows near the view alone.
-		ui.Column().Style(style.MaxHeight(420), style.MinHeight(0)).Children(func() {
-			ui.ScrollView().Key("headphones-scroll").Style(style.MaxHeight(420)).Children(func() {
-				list := ui.Column().Key("headphones-list")
-				from, to := s.nearRows("headphones-list", list, len(hp.rows), headphonesRowHeight)
-				list.Children(func() {
-					// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-					if from > 0 {
-						// TODO(mygo 1.0): .Height(float32(from) * headphonesRowHeight) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						ui.Box().Style(style.Height(float32(from) * headphonesRowHeight))
-					}
-					for i := from; i < to; i++ {
-						s.headphonesItemRow(hp.rows[i])
-					}
-					// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-					if to < len(hp.rows) {
-						// TODO(mygo 1.0): .Height(float32(len(hp.rows)-to) * headphonesRowHeight) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						ui.Box().Style(style.Height(float32(len(hp.rows)-to) * headphonesRowHeight))
-					}
+			case hp.loading && hp.list == nil:
+				status(locales.EqualizerHeadphonesLoading())
+			case hp.failed != nil && hp.list == nil:
+				ui.Row().Style(style.Gap(12), style.Align(style.Center), style.NoShrink(true)).Children(func() {
+					ui.Text(locales.EqualizerHeadphonesListFailed(errorText(hp.failed))).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.Grow(1), style.MinWidth(0))
+					s.dialogButton("headphones-again", locales.EqualizerHeadphonesTryAgain(), false).OnClick(func() {
+						s.loadHeadphones()
+					})
 				})
-			})
+			default:
+				if hp.offline != nil {
+					status(locales.EqualizerHeadphonesOffline(errorText(hp.offline)))
+				}
+				switch {
+				case hp.list == nil:
+				case hp.count == 0:
+					status(locales.EqualizerHeadphonesNoMatch())
+				default:
+					status(locales.EqualizerHeadphonesFound(hp.count))
+				}
+			}
+		})
+		// The list gives up room in a window too short for it, and
+		// scrolls; it makes the rows in view alone.
+		ui.Column().Style(style.MaxHeight(420), style.MinHeight(0)).Children(func() {
+			rows := func() []headphonesItem {
+				hp.ver.Get()
+				hp.query.Get()
+				hp.headphonesFound()
+				return slices.Clone(hp.rows)
+			}
+			ui.List(rows, func(it headphonesItem) string {
+				switch {
+				case it.none:
+					return "none"
+				case it.entry == nil:
+					return "model " + it.model
+				}
+				return it.entry.Path
+			}, func(it headphonesItem, _ ui.ListRow) {
+				s.headphonesItemRow(it)
+			}).RowHeight(headphonesRowHeight).Key("headphones-list")
 		})
 		ui.RichText(func() {
 			inlineMessage(locales.EqualizerHeadphonesCredit(mark(0, locales.EqualizerHeadphonesAutoEq())), func(text string) {
@@ -254,9 +266,8 @@ func (s *shell) headphonesDialog() {
 			})
 		}).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.NoShrink(true))
 		ui.Row().Style(style.Justify(style.End), style.NoShrink(true)).Children(func() {
-			// TODO(mygo 1.0): this handler changes hp.open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			s.dialogButton("headphones-close", locales.EqualizerHeadphonesClose(), false).OnClick(func() {
-				hp.open = false
+				hp.open.Set(false)
 			})
 		})
 	})
@@ -264,10 +275,11 @@ func (s *shell) headphonesDialog() {
 
 // headphonesItemRow is a row of the dialog's list: a model's name, which
 // heads its profiles, or a button that plays None or a profile, flooded
-// while it plays.
+// while it plays. What it says of the profile downloading follows it; the
+// rest is made as the dialog opens.
 func (s *shell) headphonesItemRow(it headphonesItem) {
 	k := &s.lk
-	hp := &s.headphones
+	hp := s.hpState()
 	h := s.set.Equalizer.Headphones
 	if !it.none && it.entry == nil {
 		ui.Row().Key("headphones-model-"+it.model).Style(style.Height(headphonesRowHeight), style.Padding(0, 12, 0, 12), style.Align(style.Center)).Children(func() {
@@ -275,40 +287,42 @@ func (s *shell) headphonesItemRow(it headphonesItem) {
 		})
 		return
 	}
-	key, name, by, chosen := "headphones-none", locales.EqualizerHeadphonesNone(), "", !h.On()
+	key, name, chosen := "headphones-none", locales.EqualizerHeadphonesNone(), !h.On()
+	// by is who measured a profile that shows under its own name, as it
+	// goes while it downloads.
+	by := func() string { return "" }
 	if e := it.entry; e != nil {
-		key, name, by, chosen = "headphones-"+e.Path, e.Name, headphonesByOf(*e), h.ID == e.Path
-		if hp.getting == e.Path {
-			by = locales.EqualizerHeadphonesGetting()
-		}
-		if !it.single {
+		key, name, chosen = "headphones-"+e.Path, e.Name, h.ID == e.Path
+		if it.single {
+			by = func() string {
+				hp.ver.Get()
+				if hp.getting == e.Path {
+					return locales.EqualizerHeadphonesGetting()
+				}
+				return headphonesByOf(*e)
+			}
+		} else {
 			// A profile under its model's name says who measured it.
-			name, by = by, ""
+			name = headphonesByOf(*e)
 		}
 	}
-	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-	row := s.buttonBase().Style(style.Height(headphonesRowHeight), style.Padding(0, 12, 0, 12), style.Gap(12), style.Cursor(style.CursorPointer), style.Align(style.Center), style.Radius(k.radiusSm)).Label(name)
-
-	if by != "" {
+	row := s.buttonBase().Key(key).Style(style.Height(headphonesRowHeight), style.Padding(0, 12, 0, 12), style.Gap(12), style.Cursor(style.CursorPointer), style.Align(style.Center), style.Radius(k.radiusSm)).Label(name)
+	hasBy := it.entry != nil && it.single
+	if hasBy {
 		row.Description(by)
 	}
 	ink, sub := k.text, k.muted
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	switch {
-	case chosen:
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		row.Background(k.selected)
+	if chosen {
+		row.Style(style.Background(k.selected))
 		ink, sub = k.selectedText, k.selectedSub
-	case row.Hovered():
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		row.Background(k.hover)
+	} else {
+		row.Style(s.hover(style.Background(k.hover)))
 	}
-	// TODO(mygo 1.0): this handler changes s.set.Equalizer.Headphones, hp.open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 	row.OnClick(func() {
 		if it.entry == nil {
 			s.set.Equalizer.Headphones = settings.Headphones{}
 			s.save()
-			hp.open = false
+			hp.open.Set(false)
 		} else {
 			s.pickHeadphones(*it.entry)
 		}
@@ -317,10 +331,8 @@ func (s *shell) headphonesItemRow(it headphonesItem) {
 		if !it.none && !it.single {
 			ui.Box().Style(style.Width(16), style.NoShrink(true))
 		}
-		// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(name).Style(style.FontSize(k.bodySize()), style.TextColor(ink), style.SingleLine(true), style.Shrink(1), style.MinWidth(0))
-		if by != "" {
-			// TODO(mygo 1.0): .TextColor(sub) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		if hasBy {
 			ui.Text(by).Style(style.FontSize(k.smallSize()), style.TextColor(sub), style.SingleLine(true), style.Shrink(1), style.MinWidth(0))
 		}
 	})
@@ -330,22 +342,24 @@ func (s *shell) headphonesItemRow(it headphonesItem) {
 // it is kept, and has it correct the sound, closing the dialog; one that
 // fails says why, and the correction stays as it was.
 func (s *shell) pickHeadphones(e autoeq.Entry) {
-	hp := &s.headphones
+	hp := s.hpState()
 	if hp.getting != "" {
 		return
 	}
 	hp.getting = e.Path
+	hp.changed()
 	go func() {
 		h, err := s.svc.Preferences.HeadphonesProfile(context.Background(), e)
 		s.update(func() {
 			hp.getting = ""
+			hp.changed()
 			if err != nil {
-				s.notes = append(s.notes, player.Notice{Message: locales.EqualizerHeadphonesPickFailed(e.Name, errorText(err)), Error: true})
+				s.tell(player.Notice{Message: locales.EqualizerHeadphonesPickFailed(e.Name, errorText(err)), Error: true})
 				return
 			}
 			s.set.Equalizer.Headphones = h
 			s.save()
-			hp.open = false
+			hp.open.Set(false)
 		})
 	}()
 }
@@ -367,7 +381,7 @@ func (s *shell) importHeadphones() {
 		}
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, player.Notice{Message: locales.EqualizerHeadphonesImportFailed(errorText(err)), Error: true})
+				s.tell(player.Notice{Message: locales.EqualizerHeadphonesImportFailed(errorText(err)), Error: true})
 				return
 			}
 			s.set.Equalizer.Headphones = h

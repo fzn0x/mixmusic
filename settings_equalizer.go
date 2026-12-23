@@ -105,41 +105,29 @@ func (s *shell) equalizerSettings() {
 	eq := &s.set.Equalizer
 	s.group(locales.EqualizerTitle(), func() {
 		s.row(locales.EqualizerEffects(), locales.EqualizerEffectsDesc(), func() {
-			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if s.switchOf(&eq.Effects).Label(locales.EqualizerEffects()).Changed() {
-				s.save()
-			}
+			s.toggle(func(st *settings.Settings) *bool { return &st.Equalizer.Effects }, locales.EqualizerEffects()).Key("eq-effects")
 		}, "bypass")
 		s.row(locales.EqualizerTitle(), locales.EqualizerDesc(), func() {
-			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if s.switchOf(&eq.Enabled).Label(locales.EqualizerTitle()).Changed() {
-				s.save()
-			}
+			s.toggle(func(st *settings.Settings) *bool { return &st.Equalizer.Enabled }, locales.EqualizerTitle()).Key("eq-on")
 		})
 		s.eqPresetRow()
 		s.row(locales.EqualizerSimple(), locales.EqualizerSimpleDesc(), func() {
-			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if s.switchOf(&eq.Simple).Label(locales.EqualizerSimple()).Changed() {
+			s.toggle(func(st *settings.Settings) *bool { return &st.Equalizer.Simple }, locales.EqualizerSimple(), func() {
 				// The three show what the bands are, which stay until
 				// one of them moves.
 				eq.Bass, eq.Mid, eq.Treble = settings.ToneOf(eq.Gains)
 				s.save()
-			}
+			}).Key("eq-simple")
 		})
 		s.row(locales.EqualizerAutoHeadroom(), locales.EqualizerAutoHeadroomDesc(), func() {
 			auto := eq.AutoHeadroom
-			// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if s.switchOf(&eq.AutoHeadroom).Label(locales.EqualizerAutoHeadroom()).Changed() {
+			s.toggle(func(st *settings.Settings) *bool { return &st.Equalizer.AutoHeadroom }, locales.EqualizerAutoHeadroom(), func() {
 				if auto {
 					// The preamp stays where Auto headroom had it.
 					eq.Preamp = app.Headroom(eq.Gains)
+					s.save()
 				}
-				s.save()
-			}
+			}).Key("eq-headroom")
 		}, "clipping")
 		s.found(locales.EqualizerBands(), locales.EqualizerBandsDesc(), func() { s.eqSliders() })
 		s.headphonesRow()
@@ -165,42 +153,35 @@ func (s *shell) equalizerSettings() {
 // as far as they'd take beside each other, rather than run past the
 // screen's edge (#1117).
 func (s *shell) eqSliders() {
-	c := ui.Current()
 	k := &s.lk
 	eq := &s.set.Equalizer
-	// TODO(mygo 1.0): c.Size() returns a ui.Reader[ui.Size] (.Get().Width, .Get().Height) in 1.0: read it with Get in a binding to follow it
-	w, _ := c.Size()
-	share := w < phoneWidth && !eq.Simple
+	size := ui.Current().Size()
+	narrow := func() bool { return size.Get().Width < phoneWidth }
+	share := !eq.Simple
 	// The bands go from the low notes up, left to right, in every
 	// language.
 	bands := ui.Row().Direction(ui.LeftToRight).Style(style.Gap(12), style.Padding(16, 0))
 	if share {
-		// TODO(mygo 1.0): .Gap is an attribute now: put s.Gap(…) in the element's Style, given a signal or a function of the state
-		bands.Gap(0)
+		bands.Style(style.When(narrow, style.Gap(0)))
 	}
 	bands.Children(func() {
-		band := func(key, label string, v *float64, lo, hi float64, moved func()) {
+		band := func(key, label string, now, lo, hi float64, moved func(v float64)) {
+			v := ui.NewSignal(now)
 			col := ui.Column().Style(style.Gap(6), style.Align(style.Center))
 			if share {
 				// A slider and the gap beside it, at most.
-				// TODO(mygo 1.0): .MaxWidth is an attribute now: put s.MaxWidth(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): .MinWidth is an attribute now: put s.MinWidth(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): .Basis is an attribute now: put s.Basis(…) in the element's Style, given a signal or a function of the state
-				col.Basis(0).Grow(1).MinWidth(0).MaxWidth(40)
+				col.Style(style.When(narrow, style.Basis(0), style.Grow(1), style.MinWidth(0), style.MaxWidth(40)))
 			}
 			col.Children(func() {
-				ui.Text(eqGainLabel(*v)).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
+				ui.Text(func() string { return eqGainLabel(v.Get()) }).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"))
 				sl := s.bandSlider(key, locales.EqualizerBandDB(label), v, lo, hi)
 				if share {
-					// TODO(mygo 1.0): .MaxWidthPercent is an attribute now: put s.MaxWidth(…) in the element's Style, given a signal or a function of the state
-					sl.MaxWidthPercent(100)
+					sl.Style(style.When(narrow, style.MaxWidth(style.Percent(100))))
 				}
-				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-				if sl.Changed() {
-					moved()
-					s.save()
-				}
+				sl.OnChange(func() {
+					moved(v.Peek())
+					s.saveSoon("eq")
+				})
 				ui.Text(label).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted))
 			})
 		}
@@ -208,17 +189,17 @@ func (s *shell) eqSliders() {
 		if eq.AutoHeadroom {
 			preamp = app.Headroom(eq.Gains)
 		}
-		band("eq-preamp", locales.EqualizerPreamp(), &preamp, settings.MinPreamp, settings.MaxPreamp, func() {
-			eq.Preamp, eq.AutoHeadroom = preamp, false
+		band("eq-preamp", locales.EqualizerPreamp(), preamp, settings.MinPreamp, settings.MaxPreamp, func(v float64) {
+			eq.Preamp, eq.AutoHeadroom = v, false
 		})
 		if eq.Simple {
 			tone := func() {
 				eq.Gains = settings.ToneGains(eq.Bass, eq.Mid, eq.Treble)
 				eq.Preset = "custom"
 			}
-			band("eq-bass", locales.EqualizerBass(), &eq.Bass, -settings.MaxGain, settings.MaxGain, tone)
-			band("eq-mid", locales.EqualizerMid(), &eq.Mid, -settings.MaxGain, settings.MaxGain, tone)
-			band("eq-treble", locales.EqualizerTreble(), &eq.Treble, -settings.MaxGain, settings.MaxGain, tone)
+			band("eq-bass", locales.EqualizerBass(), eq.Bass, -settings.MaxGain, settings.MaxGain, func(v float64) { eq.Bass = v; tone() })
+			band("eq-mid", locales.EqualizerMid(), eq.Mid, -settings.MaxGain, settings.MaxGain, func(v float64) { eq.Mid = v; tone() })
+			band("eq-treble", locales.EqualizerTreble(), eq.Treble, -settings.MaxGain, settings.MaxGain, func(v float64) { eq.Treble = v; tone() })
 			return
 		}
 		for i := range eq.Gains {
@@ -227,7 +208,7 @@ func (s *shell) eqSliders() {
 			if hz >= 1000 {
 				label = fmt.Sprintf("%dk", hz/1000)
 			}
-			band("eq-"+count(i), label, &eq.Gains[i], -settings.MaxGain, settings.MaxGain, func() { eq.Preset = "custom" })
+			band("eq-"+count(i), label, eq.Gains[i], -settings.MaxGain, settings.MaxGain, func(v float64) { eq.Gains[i] = v; eq.Preset = "custom" })
 		}
 	})
 }
@@ -253,20 +234,19 @@ func eqGainLabel(v float64) string {
 // of itself: it is drawn as the theme draws its sliders across, standing
 // up, a track of the border's colour, the accent filling it from 0 dB to
 // the value, either way, and the theme's white knob.
-func (s *shell) bandSlider(key, label string, v *float64, lo, hi float64) ui.Element {
+func (s *shell) bandSlider(key, label string, v *ui.Signal[float64], lo, hi float64) ui.Element {
 	t := &s.lk.theme
 	kw, kh := t.Space(5), t.Space(4)
 	// Half the knob's height pads it, to keep the knob on the track.
-	// TODO(mygo 1.0): .PaddingY(kh / 2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	sl := ui.SliderBase(v, lo, hi, ui.SliderOptions{Step: 0.5, Orientation: ui.Vertical}).Key(key).Style(style.Height(140), style.Width(28), style.Padding(kh/2, 0, kh/2, 0)).Label(label)
-	focused := sl.FocusVisible()
+	ui.Effect(func() { v.Get(); sl.Repaint() })
 	sl.Draw(func(p *ui.Painter, r ui.Rect) {
 		at := func(x float64) float32 {
 			f := float32(max(0, min(1, (x-lo)/(hi-lo))))
 			return r.Y + kh/2 + (r.H-kh)*(1-f)
 		}
 		w, cx := t.Space(1.5), r.X+r.W/2
-		y, zero := at(*v), at(0)
+		y, zero := at(v.Peek()), at(0)
 		p.Fill(ui.Rect{X: cx - w/2, Y: r.Y, W: w, H: r.H}, t.Border, w/2)
 		p.Fill(ui.Rect{X: cx - w/2, Y: min(y, zero), W: w, H: max(y, zero) - min(y, zero)}, t.Accent, w/2)
 		knob, rad := ui.Rect{X: cx - kw/2, Y: y - kh/2, W: kw, H: kh}, kh/2
@@ -279,9 +259,8 @@ func (s *shell) bandSlider(key, label string, v *float64, lo, hi float64) ui.Ele
 		p.Shadow(knob, rad, 0, 0.5, 1, 0, style.RGBA(0, 0, 0, 0.08))
 		p.Shadow(knob, rad, 0, 1.5, 7, 0, style.RGBA(0, 0, 0, 0.1))
 		p.Fill(knob, face, rad)
-		if focused {
-			// TODO(mygo 1.0): p.FocusRing takes one radius in 1.0, not four: p.FocusRing(r, radius) (was [4]float32{rad, rad, rad, rad})
-			p.FocusRing(knob, [4]float32{rad, rad, rad, rad})
+		if sl.FocusVisible() {
+			p.FocusRing(knob, rad)
 		}
 	})
 	return sl

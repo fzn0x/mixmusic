@@ -647,7 +647,7 @@ func (s *shell) barButton(c *ui.Context, key string, room *outputSlot) {
 			s.castButton(c)
 		}
 	case barDevices:
-		if s.set.SpotifyPlays() == settings.SpotifyPlaybackConnect {
+		if s.spotifyPlays() == settings.SpotifyPlaybackConnect {
 			s.devicesButton(c)
 		}
 	case barSpeed:

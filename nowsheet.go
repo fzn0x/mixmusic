@@ -165,7 +165,7 @@ func (s *shell) sheetPlayingPage(c *ui.Context) {
 				s.sleepButton(c, &outputSlot{free: sheetRoom, shown: true})
 				// Spotify Connect's devices, the only place a phone plays
 				// Spotify on, as the player bar of a computer offers them.
-				if s.set.SpotifyPlays() == settings.SpotifyPlaybackConnect {
+				if s.spotifyPlays() == settings.SpotifyPlaybackConnect {
 					s.devicesButton(c)
 				}
 				// The picture's quality and its lyrics, while it shows (#602).

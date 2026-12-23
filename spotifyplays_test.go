@@ -8,6 +8,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/internal/spotify"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -121,5 +122,41 @@ func TestSpotifyPodcastWebSession(t *testing.T) {
 	show(s, tt, podcastPath("sp:s1"))
 	if showsText(tt.Texts(), "Client ID") || showsText(tt.Texts(), "Settings ›") {
 		t.Errorf("with a Client ID, the page shows %q", tt.Texts())
+	}
+}
+
+// TestConnectFollowsSignIn has On Spotify Connect, with a web session that
+// can't stream, show the web session's hint in Settings › Playback in
+// place of Spotify Connect's devices, which the player bar and the now
+// playing sheet don't offer either: Spotify Connect refuses the session,
+// and Spotify tracks play from YouTube Music (#1518). With a Client ID,
+// the devices show, and no hint.
+func TestConnectFollowsSignIn(t *testing.T) {
+	s := newTestShell(t)
+	s.setPref(func(st *settings.Settings) { st.SpotifyOn, st.SpotifyPlayback = true, settings.SpotifyPlaybackConnect })
+	s.save()
+	s.loads["devices"] = &loaded[[]spotify.Device]{done: true}
+	tt := testerOf(t, s, 1280, 4000)
+	show(s, tt, "/settings/playback")
+	for _, c := range []struct {
+		name    string
+		sp      app.SpotifyAccount
+		connect bool
+	}{
+		{"a Client ID", app.SpotifyAccount{SignedIn: true}, true},
+		{"a web session", app.SpotifyAccount{SignedIn: true, WebSession: true}, false},
+	} {
+		signedInAs(s, c.sp)
+		tt.Frame()
+		hint, devices := tt.HasText(locales.PlaybackSpotifyWebSessionHint()), tt.HasText(locales.PlaybackDevice())
+		if devices != c.connect || hint == c.connect {
+			t.Errorf("%s: the devices show %v, the web session's hint %v: %q", c.name, devices, hint, tt.Texts())
+		}
+		if got := s.spotifyPlays() == settings.SpotifyPlaybackConnect; got != c.connect {
+			t.Errorf("%s: the windows offer Spotify Connect's devices: %v", c.name, got)
+		}
+		if got := s.svc.Preferences.Get().SpotifyPlayback; got != settings.SpotifyPlaybackConnect {
+			t.Errorf("%s, the settings keep %q", c.name, got)
+		}
 	}
 }

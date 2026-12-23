@@ -69,7 +69,8 @@ func (s *shell) spotifyTrackSettings(c *ui.Context) {
 					})
 				})
 			})
-		case s.set.SpotifyPlayback == settings.SpotifyPlaybackHere && spotifyPlaysHere && !sp.Streaming:
+		case s.set.SpotifyPlayback == settings.SpotifyPlaybackHere && spotifyPlaysHere && !sp.Streaming,
+			s.set.SpotifyPlayback == settings.SpotifyPlaybackConnect && sp.WebSession && !sp.Streaming:
 			if sp.WebSession {
 				s.found(c, "", locales.PlaybackSpotifyWebSessionHint(), func() {
 					s.hint(c, locales.PlaybackSpotifyWebSessionHint())

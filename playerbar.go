@@ -55,11 +55,36 @@ func (s *shell) playerBar() {
 		if s.twoPanes {
 			side.Style(style.NoShrink(true))
 		} else {
-			side.Style(style.Grow(1), style.Basis(0), style.MinWidth(sideLeast))
+			side.Style(style.Grow(1), style.Basis(0), style.MinWidth(func() float32 {
+				if n := s.barExtras(); n > 0 {
+					// Room for the buttons that come beside the others, at the
+					// volume's least width, which the seek bar gives up.
+					return sideLeast + 20 + 36*float32(n)
+				}
+				return sideLeast
+			}))
 		}
 		side.ContextMenu(s.arrangeMenu)
 		side.Children(func() { s.playerSide() })
 	})
+}
+
+// barExtras is how many buttons show at the end of the player bar that only
+// some songs, and some settings, bring, as a binding follows it: they fit
+// the window at its least width, where the bar's other buttons fill it.
+func (s *shell) barExtras() int {
+	st, set := s.play.Get(), s.prefs.Get()
+	n := 0
+	for key, on := range map[string]bool{
+		barSurround: hasSurround(st),
+		barAudio:    audioTracksOf(st) != nil,
+		barDevices:  s.spotifyPlaysOf(set) == settings.SpotifyPlaybackConnect,
+	} {
+		if on && !hides(set.PlayerBar, key) {
+			n++
+		}
+	}
+	return n
 }
 
 // skipsNow is skipsShow as a binding follows it: whether an episode's skip

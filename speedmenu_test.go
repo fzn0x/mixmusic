@@ -13,6 +13,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // speedButtonLabel is the label of the speed button by the player at a
@@ -417,26 +418,44 @@ func TestMenuSpeeds(t *testing.T) {
 }
 
 // TestSpeedButtonFits keeps the player bar's buttons in the window at its
-// least width, with the speed shown: the volume's slider gives up room.
+// least width, with the speed shown: the volume's slider gives up room, and
+// the seek bar for the buttons a song or a setting brings, as Spotify
+// Connect's devices, which Linux has from the first.
 func TestSpeedButtonFits(t *testing.T) {
 	for _, layout := range []settings.Layout{settings.LayoutBlend, settings.LayoutTiles} {
-		s := newTestShell(t)
-		st := s.svc.Preferences.Get()
-		st.Layout, st.SongSpeed = layout, 1.75
-		if _, err := s.svc.Preferences.Set(st); err != nil {
-			t.Fatal(err)
-		}
-		s.refresh()
-		s.p.PlayTracks(testTracks[:1], 0)
-		s.settle(t, func(st player.State) bool { return st.Playing })
-		tt := testerOf(t, s, 940, 600)
-		for _, label := range []string{"Speed: 1.75×", "Volume", "Open the mini player"} {
-			if r, ok := tt.Find(label); !ok || r.W == 0 || r.X+r.W > 940 {
-				t.Errorf("%s: %q is at %v, out of a window 940 wide", layout, label, r)
+		for _, extra := range []string{"", locales.PlayerDevices(), locales.PlayerSurroundOff()} {
+			s := newTestShell(t)
+			st := s.svc.Preferences.Get()
+			st.Layout, st.SongSpeed, st.SpotifyPlayback = layout, 1.75, settings.SpotifyPlaybackMatch
+			if extra == locales.PlayerDevices() {
+				st.SpotifyPlayback = settings.SpotifyPlaybackConnect
 			}
-		}
-		if r, _ := tt.Find("Volume"); r.W < 40 {
-			t.Errorf("%s: the volume's slider is %v wide", layout, r.W)
+			if _, err := s.svc.Preferences.Set(st); err != nil {
+				t.Fatal(err)
+			}
+			s.refresh()
+			s.p.PlayTracks(testTracks[:1], 0)
+			s.settle(t, func(st player.State) bool { return st.Playing && st.Source != nil })
+			if extra == locales.PlayerSurroundOff() {
+				s.editPlay(func(st *player.State) {
+					src := *st.Source
+					src.Mode, src.SurroundURL = player.ModeStream, "surround"
+					st.Source = &src
+				})
+			}
+			tt := testerOf(t, s, 940, 600)
+			drain(s)
+			for _, label := range []string{extra, "Speed: 1.75×", "Volume", "Open the mini player"} {
+				if label == "" {
+					continue
+				}
+				if r, ok := tt.Find(label); !ok || r.W == 0 || r.X+r.W > 940-16 {
+					t.Errorf("%s, %q beside: %q is at %v, out of the bar of a window 940 wide", layout, extra, label, r)
+				}
+			}
+			if r, _ := tt.Find("Volume"); r.W < 40 {
+				t.Errorf("%s, %q beside: the volume's slider is %v wide", layout, extra, r.W)
+			}
 		}
 	}
 }

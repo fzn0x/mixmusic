@@ -2,6 +2,7 @@ package main
 
 import (
 	"slices"
+	"strconv"
 	"testing"
 	"time"
 
@@ -31,6 +32,39 @@ func sheetShell(t *testing.T) (*shell, *ui.Tester) {
 		t.Fatal("the player bar opened no sheet")
 	}
 	return s, tt
+}
+
+// TestPhoneSheetQueueCovers has the queue's page of a phone's now playing
+// sheet ask for its covers: the pager moves its pages by a pose, under
+// which MyGo's InView read false, and the covers stayed grey
+// (egoist/mygo#4425).
+func TestPhoneSheetQueueCovers(t *testing.T) {
+	tracks := slices.Clone(testTracks[:3])
+	for i := range tracks {
+		tracks[i].Artwork = []media.Image{{URL: "https://i.ytimg.com/vi/sheet" + strconv.Itoa(i) + "/hqdefault.jpg", Width: 480, Height: 360}}
+	}
+	s := newTestShellWith(t, nil, func(a *app.App) player.Services { return testPlayer{a: a} }, player.Saved{Tracks: tracks})
+	tt := testerOf(t, s, 390, 844)
+	tt.SetInsets(47, 0, 34, 0)
+	show(s, tt, "/")
+	tapOn(t, s, tt, locales.PlayerOpenNowPlaying())
+	settle(tt)
+	s.phone.pageSig().Set(sheetQueue)
+	settle(tt)
+	drain(s)
+	settle(tt)
+	if !tt.HasText(testTracks[1].Title) {
+		t.Fatalf("no queue: %q", tt.Texts())
+	}
+	asked := map[string]bool{}
+	for k := range s.art.m {
+		asked[k.url] = true
+	}
+	for _, tr := range tracks {
+		if url := artworkURL(tr.Artwork, s.artPixels(40)); !asked[url] {
+			t.Errorf("the queue's page didn't ask for the cover of %s (%s): %v", tr.Title, url, asked)
+		}
+	}
 }
 
 // settle lets what moves, as the sheet and its pages, come to rest.

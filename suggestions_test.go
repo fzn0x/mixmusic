@@ -13,8 +13,9 @@ import (
 )
 
 // TestSuggestedItemsAskTheirArtwork has the songs and artists the box
-// suggests ask for their pictures as the suggestions show: MyGo's InView
-// tells nothing in a combobox's popup, where they stayed grey.
+// suggests ask for their pictures as the suggestions show: in the popup,
+// which a pose moves over its scroll view, MyGo's InView read false, and
+// they stayed grey (egoist/mygo#4425).
 func TestSuggestedItemsAskTheirArtwork(t *testing.T) {
 	s := newTestShell(t)
 	photo := media.Image{URL: "https://lh3.googleusercontent.com/suggested-artist=w120-h120", Width: 120, Height: 120}

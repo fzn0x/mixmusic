@@ -605,9 +605,10 @@ func (s *shell) cover(key string, images []media.Image, size float32, round bool
 }
 
 // coverNow is cover for one whose artwork loads as it is made, not as it
-// shows: a row of the search box's suggestions, as MyGo's InView tells
-// nothing in a combobox's popup, so that they stayed grey. The popup
-// holds a few of them.
+// shows, for a list that makes only the rows near the view, or a few: in a
+// scroll view under an ancestor a pose moves, as the search box's popup
+// and the pages of a phone's now playing sheet, MyGo's InView reads false
+// though the cover shows, and it stayed grey (egoist/mygo#4425).
 func (s *shell) coverNow(key string, images []media.Image, size float32, round bool) ui.Element {
 	return s.coverAt(key, images, size, round, false, true)
 }

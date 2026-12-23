@@ -343,7 +343,8 @@ func (s *shell) queueRow(it player.Item, kind int) {
 			}
 		})
 		art.Children(func() {
-			s.cover("q-cover-"+uid, t.Artwork, 40, false)
+			// The list makes the rows near the view alone (coverNow).
+			s.coverNow("q-cover-"+uid, t.Artwork, 40, false)
 			if !current {
 				ui.Show(hov, func() {
 					ui.Box().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Left(0), mygostyle.Width(40), mygostyle.Height(40), mygostyle.Background(k.scrim), mygostyle.Radius(k.scrimRadius()), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center)).Children(func() {

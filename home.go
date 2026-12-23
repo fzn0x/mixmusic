@@ -180,6 +180,13 @@ func (s *shell) homePage() {
 			}
 		})
 	})
+	s.confirm("home-reset", s.homeResetting(), locales.HomeEditReset(),
+		locales.HomeEditResetBody(), locales.HomeEditResetButton(), func() {
+			s.set.HideHomeTiles = false
+			s.set.HideSpotifyTile = false
+			s.setHomeShelves(nil)
+			ui.Current().Announce(locales.ArrangeResetDone(locales.RailHome()))
+		})
 }
 
 // showHomeShelf shows the shelf sh of Home, of the pivot of source, and

@@ -13,6 +13,13 @@ type statePages1 struct {
 	homePivotSig *ui.Signal[int]
 	homeEditSig  *ui.Signal[bool]
 	homeResetSig *ui.Signal[bool]
+	// tabsEditSig and tabsResetSig back tabsEditing and tabsResetting.
+	tabsEditSig  *ui.Signal[bool]
+	tabsResetSig *ui.Signal[bool]
+	// clearHistorySig and loadingMoreSig back clearHistoryAsks and
+	// loadingMoreOf.
+	clearHistorySig *ui.Signal[bool]
+	loadingMoreSig  *ui.Signal[bool]
 }
 
 // signalOf makes *p, a signal of v, as it is first asked for.
@@ -32,3 +39,15 @@ func (s *shell) homeEditing() *ui.Signal[bool] { return signalOf(&s.homeEditSig,
 
 // homeResetting is whether Edit home asks to reset Home.
 func (s *shell) homeResetting() *ui.Signal[bool] { return signalOf(&s.homeResetSig, false) }
+
+// tabsEditing is whether the Library shows Edit tabs (librarytabs.go).
+func (s *shell) tabsEditing() *ui.Signal[bool] { return signalOf(&s.tabsEditSig, false) }
+
+// tabsResetting is whether Edit tabs asks to reset the tabs.
+func (s *shell) tabsResetting() *ui.Signal[bool] { return signalOf(&s.tabsResetSig, false) }
+
+// clearHistoryAsks is whether Clear history asks (library.go).
+func (s *shell) clearHistoryAsks() *ui.Signal[bool] { return signalOf(&s.clearHistorySig, false) }
+
+// loadingMoreOf is whether more of the liked songs on Spotify is on its way.
+func (s *shell) loadingMoreOf() *ui.Signal[bool] { return signalOf(&s.loadingMoreSig, false) }

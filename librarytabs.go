@@ -21,12 +21,10 @@ import (
 	"github.com/fzn0x/mixmusic/locales"
 )
 
-// tabsArrange is the state of Edit tabs: whether the Library shows it,
-// whether Reset asks, and the tab the keys moved last, which takes the
-// focus at its new place.
+// tabsArrange is the state of Edit tabs: the tab the keys moved last,
+// which takes the focus at its new place.
 type tabsArrange struct {
-	editing, resetting bool
-	focus              string
+	focus string
 }
 
 // libraryTabRows are the Library's tabs as they come, by their keys and
@@ -59,17 +57,15 @@ func (s *shell) setLibraryTabs(layout []settings.Arranged) {
 
 // editTabsButton opens Edit tabs, at the end of the Library's tabs.
 func (s *shell) editTabsButton() {
-	// TODO(mygo 1.0): this handler changes s.tabs.editing, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 	s.iconButton("library-edit-tabs", "edit", locales.LibraryEditTabs(), false, 18).OnClick(func() {
-		s.tabs.editing = true
-		s.pageScrolled().Y = 0
+		s.tabsEditing().Set(true)
+		s.pageScrolled().ScrollTo(0, 0)
 	})
 }
 
 // tabsEditor is the Library as the user edits its tabs, as the package's
 // comment tells; applies tells the tabs that apply now, which it lists.
 func (s *shell) tabsEditor(applies func(id string) bool) {
-	c := ui.Current()
 	k := &s.lk
 	full := s.libraryTabs()
 	var shown, hidden []settings.Arranged
@@ -83,20 +79,17 @@ func (s *shell) tabsEditor(applies func(id string) bool) {
 		}
 	}
 	a := arrangement{list: "tabs", full: full, shown: shown, set: s.setLibraryTabs, focus: &s.tabs.focus}
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if systemBarNames(s) {
 		ui.Box().Style(style.Height(16), style.NoShrink(true))
 	}
 	bar, _ := s.pinRow("tabs-edit-bar")
-	bar.Gap(8).Wrap().Children(func() {
-		// TODO(mygo 1.0): this handler changes s.tabs.editing, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+	bar.Style(style.Gap(8), style.Wrap(true)).Children(func() {
 		s.button("tabs-done", locales.HomeEditDone(), true).OnClick(func() {
-			s.tabs.editing = false
-			s.pageScrolled().Y = 0
+			s.tabsEditing().Set(false)
+			s.pageScrolled().ScrollTo(0, 0)
 		})
-		// TODO(mygo 1.0): this handler changes s.tabs.resetting, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		s.button("tabs-reset", locales.LibraryEditTabsReset(), false).Disabled(len(s.set.LibraryTabs) == 0).OnClick(func() {
-			s.tabs.resetting = true
+			s.tabsResetting().Set(true)
 		})
 	})
 	// Over a screen that only fingers touch, or in a window without the
@@ -113,9 +106,10 @@ func (s *shell) tabsEditor(applies func(id string) bool) {
 	ui.Column().Key("library-tabs").Style(style.Gap(4)).Style(style.Margin(0, 0, k.sections())).Children(func() {
 		for i, e := range shown {
 			s.arrangeRow(a, i, e, e.Title, nil, func() {
-				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if len(shown) > 1 && s.iconButton("tabs-hide-"+e.Key, "close", locales.HomeEditHide(e.Title), false, 16).Clicked() {
-					s.arrangeHidden(a, e, true)
+				if len(shown) > 1 {
+					s.iconButton("tabs-hide-"+e.Key, "close", locales.HomeEditHide(e.Title), false, 16).OnClick(func() {
+						s.arrangeHidden(a, e, true)
+					})
 				}
 			})
 		}
@@ -127,9 +121,5 @@ func (s *shell) tabsEditor(applies func(id string) bool) {
 				s.arrangeHiddenRow(a, e, nil)
 			}
 		})
-	}
-	if s.confirm("tabs-reset", &s.tabs.resetting, locales.LibraryEditTabsReset(), locales.LibraryEditTabsResetBody(), locales.HomeEditResetButton()) {
-		s.setLibraryTabs(nil)
-		c.Announce(locales.ArrangeResetDone(locales.RailLibrary()))
 	}
 }

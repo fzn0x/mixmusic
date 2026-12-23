@@ -112,7 +112,6 @@ func homeSourceLabel(source media.Source) string {
 // homeEditor is Home as the user edits it, as the package's comment
 // tells.
 func (s *shell) homeEditor() {
-	c := ui.Current()
 	k := &s.lk
 
 	s.fetchShelfChoices()
@@ -175,13 +174,6 @@ func (s *shell) homeEditor() {
 			}
 		})
 	}
-	s.confirm("home-reset", s.homeResetting(), locales.HomeEditReset(),
-		locales.HomeEditResetBody(), locales.HomeEditResetButton(), func() {
-			s.set.HideHomeTiles = false
-			s.set.HideSpotifyTile = false
-			s.setHomeShelves(nil)
-			c.Announce(locales.ArrangeResetDone(locales.RailHome()))
-		})
 }
 
 // homeToggle is a fixed tile control in Edit home (all top tiles, or the

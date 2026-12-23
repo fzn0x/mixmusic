@@ -73,6 +73,8 @@ func (a *App) AddLyricsSource(src PluginLyricsSource) (remove func()) {
 // plays up again, as a plugin's source of lyrics came or went: those shown
 // stay until the new ones come.
 func (a *App) lyricsSourcesChanged() {
+	// Settings › Playback lists them.
+	notify()
 	if id := a.playingID(); id != "" {
 		a.lyricsTold.tell(id, true)
 	}

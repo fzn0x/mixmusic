@@ -94,13 +94,13 @@ func (s *shell) nowMore(t media.Track) {
 	})
 }
 
-// loopEscape has Esc clear the loop, on the now playing page. Esc is the
-// page's while it shows, whether a loop is marked or not.
+// loopEscape has Esc clear the loop, on the now playing page: only while
+// a loop is marked, as the shortcut lasts as long as the branch that makes
+// it, so that Esc goes on to what else takes it otherwise, as leaving full
+// screen.
 func (s *shell) loopEscape() {
-	ui.Shortcut(0, ui.KeyEscape, func() {
-		if s.st.Loop != nil {
-			s.p.ClearLoop()
-		}
+	ui.Show(func() bool { return s.play.Get().Loop != nil }, func() {
+		ui.Shortcut(0, ui.KeyEscape, s.p.ClearLoop)
 	})
 }
 

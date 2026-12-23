@@ -66,6 +66,8 @@ func (s *shell) suggestionsOf(key string, p media.Playlist) *suggested {
 // toast tells.
 func (s *shell) askSuggestions(st *suggested, token string) {
 	st.asking = true
+	// The page shows it, once the body that asked is made.
+	ui.Current().Post(s.touch)
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 		defer cancel()
@@ -75,6 +77,7 @@ func (s *shell) askSuggestions(st *suggested, token string) {
 				return
 			}
 			st.asking = false
+			defer s.touch()
 			switch {
 			case err != nil && st.done && st.err == nil:
 				s.tell(player.Notice{Message: locales.SuggestionsRefreshFailed(errorText(err)), Error: true})
@@ -106,28 +109,22 @@ func (s *shell) playlistSuggestions(key string, p media.Playlist) {
 	k := &s.lk
 	ui.Column().Key("suggestions").Style(style.Margin(48, 0, 0)).Children(func() {
 		s.sectionHead(locales.SuggestionsTitle(), func() {
-			// TODO(mygo 1.0): linkOf no longer takes a context: give the key to the element it makes with .Key
-			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			switch {
 			case st.asking:
 				ui.Spinner().Style(style.Width(16), style.Height(16)).Label(locales.SuggestionsLoading())
-			case st.err == nil && st.refresh != "" && s.linkOf(k.sentence(locales.SuggestionsRefresh()), "").
-				Style(style.FontSize(k.smallSize())).Label(locales.SuggestionsRefreshLabel()).Clicked():
-				s.askSuggestions(st, st.refresh)
+			case st.err == nil && st.refresh != "":
+				s.link("suggestions-refresh", locales.SuggestionsRefresh(), func() { s.askSuggestions(st, st.refresh) }).Label(locales.SuggestionsRefreshLabel())
 			}
 		})
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if st.err != nil {
 			ui.Row().Style(style.Gap(16), style.Align(style.Center)).Children(func() {
 				ui.Text(locales.SuggestionsLoadFailed(errorText(st.err))).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.Shrink(1), style.MinWidth(0))
-				if !st.asking && s.link("suggestions-retry", locales.SuggestionsTryAgain()) {
-					s.askSuggestions(st, p.Suggest)
+				if !st.asking {
+					s.link("suggestions-retry", locales.SuggestionsTryAgain(), func() { s.askSuggestions(st, p.Suggest) })
 				}
 			})
 			return
 		}
-		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i, t := range st.tracks {
 			if s.hides(t) {
 				continue // the settings hide it (explicit.go)
@@ -152,12 +149,14 @@ func (s *shell) playlistSuggestions(key string, p media.Playlist) {
 // ones come when it was the last, and it joins the playlist's tracks.
 func (s *shell) addSuggestion(key string, st *suggested, p media.Playlist, t media.Track) {
 	st.adding[t.ID] = true
+	s.touch()
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
 		err := addSuggestionOnYouTube(s, ctx, p.ID, t)
 		s.update(func() {
 			delete(st.adding, t.ID)
+			s.touch()
 			if err != nil {
 				s.tell(noticeOf(err))
 				return

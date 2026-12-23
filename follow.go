@@ -48,6 +48,7 @@ func (s *shell) followsOn(a media.Artist) bool {
 // Stopping stops in both, where the user follows them. The page of a
 // says so at once, and goes back if the service refuses.
 func (s *shell) followArtist(a media.Artist, on bool) {
+	defer s.touch()
 	there := s.signedIn(a.Source) && (on || s.followsOn(a))
 	if here := s.svc.Collection.FollowsArtist(a.ID); on && !there || !on && here {
 		if err := s.svc.Collection.SetArtistFollowed(a, on); err != nil {
@@ -79,6 +80,7 @@ func (s *shell) followArtist(a media.Artist, on bool) {
 		err := followOnService(s, ctx, a.ID, on)
 		s.update(func() {
 			delete(s.keeping, key)
+			defer s.touch()
 			if err != nil {
 				if cur, _ := s.loads[key].(*loaded[media.Artist]); cur == page && page != nil && page.done {
 					page.value.Following = !on
@@ -150,7 +152,6 @@ func (s *shell) artistLibrary() {
 		services = append(services, serviceArtists{"youtube", locales.FollowedOnYouTube(), s.youtubeArtists()})
 	}
 	here := pinnedFirst(s, col.FollowedArtists(), func(a media.Artist) string { return a.ID }, false)
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if len(here) == 0 && len(services) == 0 {
 		ui.Text(k.words(locales.FollowNothing())).Style(style.FontSize(k.bigSize()), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display), style.TextColor(k.accent))
 		ui.Text(locales.FollowIntro()).
@@ -158,7 +159,6 @@ func (s *shell) artistLibrary() {
 		return
 	}
 	s.releasesShelf("library-releases", "")
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if len(here) > 0 {
 		s.sectionTitle(locales.FollowedInMixMusic())
 		ui.Column().Style(style.Margin(0, 0, 48)).Children(func() {

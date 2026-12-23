@@ -189,11 +189,17 @@ func (s *shell) trackSortSelect(key, noun string, tool *trackTool, opts trackToo
 // filterBox is the 36px box, outlined or, with tonal controls, filled,
 // that searches what a page shows, as "search this playlist" does, in its
 // own key: the user's text is query, which Escape clears with clear, and
-// goes on once it's clear. focus gives the box the keyboard focus. It
-// returns the box's input.
+// goes on once it's clear. focus gives the box the keyboard focus. On a
+// phone the box takes what its line has left (#1225). It returns the box's
+// input.
 func (s *shell) filterBox(key, placeholder, label string, query *ui.Signal[string], focus bool, clear func()) *ui.TextInputElement {
 	k := &s.lk
 	box := ui.Row().Style(style.Height(36), style.Width(320), style.Shrink(1), style.MinWidth(160), style.Gap(8), style.Padding(0, 12, 0, 12), style.Radius(k.round(36)), style.Cursor(style.CursorText))
+	if s.phone.on {
+		// From its own width, as what grows starts from none: what doesn't
+		// fit beside it goes to the next line.
+		box.Style(style.Grow(1), style.Basis(style.Auto))
+	}
 	var in *ui.TextInputElement
 	box.Children(func() {
 		ui.Icon(icon("search")).Style(style.FontSize(16), style.TextColor(k.muted))

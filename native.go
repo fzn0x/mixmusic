@@ -745,6 +745,11 @@ func (s *shell) refresh() {
 		s.youtubeInUse = using
 	}
 	s.followCountry()
+	// The computer's power, which Settings › Appearance says.
+	if on := s.svc.System.OnBattery(); on != s.onBattery {
+		s.onBattery = on
+		s.touch()
+	}
 	if s.offer == nil {
 		s.offer = s.svc.System.UpdateOffer()
 		s.offering.Set(s.offer)

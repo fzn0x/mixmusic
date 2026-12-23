@@ -14,6 +14,10 @@ type stateSettings struct {
 	// (saveSoon).
 	slideSaves map[string]func()
 
+	// onBattery is whether the computer ran on battery as refresh last read
+	// it.
+	onBattery bool
+
 	// Settings 1: accounts.go ... settings_identify.go.
 
 	// Settings 2: settings_language.go ... youtubeaccounts.go.

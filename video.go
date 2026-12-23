@@ -751,8 +751,14 @@ func (s *shell) videoSource(rec media.Track, ask videoAsk, seen func() bool) *lo
 	}
 	families := v.families
 	key := videoKey(rec.ID, ask.lines, pw, ph)
-	if s.loads[key] == nil && !seen() {
-		return nil
+	if s.loads[key] == nil {
+		if !seen() {
+			return nil
+		}
+		if !v.shown {
+			// The web view waits for this stream as long as for any.
+			s.closeVideoLater()
+		}
 	}
 	l := fetch(s, key, func(ctx context.Context) (app.VideoSource, error) {
 		return s.svc.Player.Video(ctx, rec, app.VideoAsk{Width: pw, Height: ph, Families: families, Lines: ask.lines})

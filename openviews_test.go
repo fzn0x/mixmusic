@@ -294,6 +294,99 @@ func TestPictureNotMadeUnseen(t *testing.T) {
 	}
 }
 
+// TestClipNotMadeUnseen looks for no clip, and makes no web view, for a song
+// that starts while the window is hidden, until it shows.
+func TestClipNotMadeUnseen(t *testing.T) {
+	s, tt, _, _ := clipShell(t)
+	until(t, s, tt, "the first song's clip", func() bool { return s.video.shown })
+	saved, made := makePicture, 0
+	t.Cleanup(func() { makePicture = saved })
+	makePicture = func(*shell) { made++ }
+	tt.SetWindowHidden(true)
+	s.closeVideo()
+	drain(s)
+	key := clipKey(testTracks[1].ID)
+	s.p.PlayTracks([]media.Track{testTracks[1]}, 0)
+	s.settle(t, func(st player.State) bool { return st.Source != nil && st.Source.Track.ID == testTracks[1].ID })
+	drain(s)
+	if s.loads[key] != nil || made != 0 {
+		t.Errorf("hidden, the window looked for a clip %v, and made %d web views", s.loads[key] != nil, made)
+	}
+	tt.SetWindowHidden(false)
+	until(t, s, tt, "the clip and its web view", func() bool { return s.loads[key] != nil && made > 0 })
+}
+
+// TestPictureClosesUnseen closes, after a while, a web view the window hid
+// from as it was made, and gives each stream that long to come.
+func TestPictureClosesUnseen(t *testing.T) {
+	s, track := pictureShell(t)
+	tt := testerOf(t, s, 1600, 1000)
+	show(s, tt, "/now-playing")
+	tt.SetWindowHidden(true)
+	s.videoMade(pictureWeb(), []string{"vp9", "avc1"})
+	drain(s)
+	hidden := s.video.keep
+	if hidden == nil {
+		t.Error("nothing closes the web view of a hidden window")
+	}
+	tt.SetWindowHidden(false)
+	drain(s)
+	tt.Frame()
+	first := s.video.keep
+	if first == hidden {
+		t.Error("the first stream has the time left of the web view")
+	}
+	next := track
+	next.ID, next.Title = "yt:nextVideo01", "Next"
+	s.p.PlayTracks([]media.Track{next}, 0)
+	s.settle(t, func(st player.State) bool { return st.Source != nil && st.Source.Track.ID == next.ID })
+	drain(s)
+	tt.Frame()
+	if s.video.keep == first {
+		t.Error("the next stream has the time left of the one before")
+	}
+}
+
+// TestClosedPictureLeavesTheSong makes nothing of a song's page again as
+// the web view of the video before it closes.
+func TestClosedPictureLeavesTheSong(t *testing.T) {
+	s, _ := pictureShell(t)
+	tt := testerOf(t, s, 1600, 1000)
+	show(s, tt, "/now-playing")
+	pictureComes(s, tt)
+	s.p.PlayTracks(testTracks[:1], 0)
+	s.settle(t, func(st player.State) bool { return st.Source != nil && st.Source.Track.ID == testTracks[0].ID })
+	drain(s)
+	tt.Advance(time.Second)
+	drain(s)
+	made := len(tt.Remakes())
+	s.closeVideo()
+	drain(s)
+	tt.Frame()
+	if again := tt.Remakes()[made:]; len(again) != 0 {
+		t.Errorf("the web view closed, and the song's page was made again: %+v", again)
+	}
+}
+
+// TestPictureOnTop gives the page to the sheet's picture, and to the newest
+// of the window's page.
+func TestPictureOnTop(t *testing.T) {
+	sheet, old, page := &videoWanter{over: true}, &videoWanter{}, &videoWanter{}
+	for _, c := range []struct {
+		wanting []*videoWanter
+		want    *videoWanter
+	}{
+		{nil, nil},
+		{[]*videoWanter{old, page}, page},
+		{[]*videoWanter{old, sheet}, sheet},
+		{[]*videoWanter{old, sheet, page}, sheet},
+	} {
+		if got := (&videoView{wanting: c.wanting}).top(); got != c.want {
+			t.Errorf("of %v, the page is %v's, not %v's", c.wanting, got, c.want)
+		}
+	}
+}
+
 // TestPictureOfTheSheet gives the page's picture to a tablet's sheet over
 // it, whose sleeve and the page's would take it from each other as the
 // position moves on.

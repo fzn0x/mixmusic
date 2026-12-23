@@ -52,7 +52,6 @@ func clipKey(id string) string { return "clip:" + id }
 func (s *shell) clipSleeve(t media.Track, size float32) bool {
 	m := &s.moving.clips
 	s.followPicture()
-	s.video.ver.Get()
 	// Made again as a plugin that gives clips starts or stops.
 	s.followPlugins(s.svc.Player.ClipSources)
 	if !s.set.MovingCovers || !s.svc.Player.HasClips() || m.broken[t.ID] || s.pixelScale <= 0 || s.videoProblem() != "" || s.svc.System.MiniPlayerOpen() {
@@ -70,6 +69,8 @@ func (s *shell) clipSleeve(t media.Track, size float32) bool {
 		return false
 	}
 	src := &res.value
+	// Read for a track with a clip alone: the page is made again with it.
+	s.video.ver.Get()
 	label := locales.MovingClipAlbum(t.Title)
 	if src.Song {
 		label = locales.MovingClipSong(t.Title)

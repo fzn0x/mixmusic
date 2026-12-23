@@ -43,30 +43,26 @@ type candidatePreview struct {
 }
 
 // lyricsSearch is the dialog of Search by title and artist…: of which
-// track, the title and artist to ask for, and what the sources found,
-// once they answered the latest search, seq.
+// track, and what the sources found, once they answered the latest search,
+// seq. Whether it is open, the title and artist to ask for, whether it
+// searches and the source filter are signals of the shell (state_lyrics2.go),
+// and the dialog follows pickSearchVer as found, previews and expanded
+// change.
 type lyricsSearch struct {
-	open          bool
-	track         media.Track
-	title, artist string
-	seq           int
-	searching     bool
-	found         []app.LyricsChoice
-	filter        string
-	expanded      map[string]bool
-	previews      map[string]*candidatePreview
+	track    media.Track
+	seq      int
+	found    []app.LyricsChoice
+	expanded map[string]bool
+	previews map[string]*candidatePreview
 }
 
-// lyricsEdit is the dialog of Edit lyrics…: of which track, the lyrics it
-// started from, which give the edit their credit, their text as it is
-// edited, and why it couldn't be kept.
+// lyricsEdit is the dialog of Edit lyrics…: of which track, and the lyrics
+// it started from, which give the edit their credit. Whether it is open, its
+// text as it is edited, whether it saves and why it couldn't be kept are
+// signals of the shell (state_lyrics2.go).
 type lyricsEdit struct {
-	open    bool
-	track   media.Track
-	from    lyrics.Lyrics
-	text    string
-	saving  bool
-	problem string
+	track media.Track
+	from  lyrics.Lyrics
 }
 
 // lyricsSourceItem is an item of the menu of the lyrics' sources: its ID
@@ -216,25 +212,13 @@ func (s *shell) lyricsSourceButton(t media.Track, ly *lyrics.Lyrics, where strin
 	name := lyricsPickedName(s.svc.Catalog.LyricsChoices(t), ly)
 	ui.Row().Style(style.Gap(8), style.Align(style.Center), style.NoShrink(true)).Children(func() {
 		ui.Text(k.sentence(locales.LyricsSource())).Style(style.FontSize(k.smallSize()))
-		// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-		b := s.buttonBase().Style(style.Height(34), style.PaddingStart(14), style.PaddingEnd(10), style.Gap(4), style.Radius(k.round(34)), style.Cursor(style.CursorPointer)).Label(locales.LyricsSourceLabel(name))
-		// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
-		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		switch {
-		case b.Pressed():
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			b.Background(k.press)
-		case b.Hovered():
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			b.Background(k.hover)
-		case k.tonal:
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			b.Background(k.surface2)
+		look := style.Of(s.hover(style.Background(k.hover)), style.Pressed(style.Background(k.press)))
+		if k.tonal {
+			look = style.Of(style.Background(k.surface2), look)
+		} else {
+			look = style.Of(style.BorderWidth(2), style.BorderColor(k.outline), look)
 		}
-		if !k.tonal {
-			// TODO(mygo 1.0): .Border is an attribute now: put s.BorderWidth(…), s.BorderColor(…) in the element's Style, given a signal or a function of the state
-			b.Border(2, k.outline)
-		}
+		b := s.buttonBase().Key("lyrics-pick-"+where).Style(style.Height(34), style.PaddingStart(14), style.PaddingEnd(10), style.Gap(4), style.Radius(k.round(34)), style.Cursor(style.CursorPointer), look).Label(locales.LyricsSourceLabel(name))
 		b.Children(func() {
 			ui.Text(name).Style(style.FontSize(k.smallSize()), style.NoWrap(true))
 			ui.Icon(lineIcon("chevronDown")).Style(style.FontSize(14), style.TextColor(k.muted))
@@ -247,25 +231,29 @@ func (s *shell) lyricsSourceButton(t media.Track, ly *lyrics.Lyrics, where strin
 // are when they show.
 func (s *shell) lyricsSourceMenu(m *ui.Menu, t media.Track, ly *lyrics.Lyrics) {
 	for _, it := range lyricsSourceItems(s.svc.Catalog.LyricsChoices(t)) {
-		item := m.Item(it.label).ID(it.id).Radio(it.on)
+		item := m.Item(it.label).ID(it.id).Radio(it.on).OnClick(func() {
+			if !it.on {
+				s.pickLyrics(t, it.pick, nil)
+			}
+		})
 		if it.detail != "" {
 			item.Subtitle(it.detail)
-		}
-		if item.Chosen() && !it.on {
-			s.pickLyrics(t, it.pick, nil)
 		}
 	}
 	m.Separator()
 	m.Item(locales.LyricsSourceSearch()).ID("search").OnClick(func() {
 		s.openLyricsSearch(t)
 	})
-	// TODO(mygo 1.0): this handler changes s.lyricsView.pick.edit, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 	m.Item(locales.LyricsSourceEdit()).ID("edit").OnClick(func() {
 		var from lyrics.Lyrics
 		if ly != nil {
 			from = *ly
 		}
-		s.lyricsView.pick.edit = lyricsEdit{open: true, track: t, from: from, text: from.LRC()}
+		s.lyricsView.pick.edit = lyricsEdit{track: t, from: from}
+		s.pickEditText().Set(from.LRC())
+		s.pickEditProblem().Set("")
+		s.pickEditSaving().Set(false)
+		s.pickEditOpen().Set(true)
 	})
 }
 
@@ -304,6 +292,7 @@ func (s *shell) lyricsRepicked(id string, ready bool) {
 	}
 	if s.lyricPick.track == id {
 		s.lyricPick = lyricsPick{}
+		s.touch()
 	}
 	if s.lyricsView.track == id {
 		s.lyricsView.track = ""
@@ -315,7 +304,10 @@ func (s *shell) lyricsRepicked(id string, ready bool) {
 func (s *shell) openLyricsSearch(t media.Track) {
 	v := &s.lyricsView.pick.search
 	title, artist := s.svc.Catalog.LyricsSearchQuery(t)
-	*v = lyricsSearch{open: true, track: t, title: title, artist: artist, seq: v.seq}
+	*v = lyricsSearch{track: t, seq: v.seq}
+	s.pickSearchTitle().Set(title)
+	s.pickSearchArtist().Set(artist)
+	s.pickSearchOpen().Set(true)
 	s.searchLyrics()
 }
 
@@ -323,20 +315,26 @@ func (s *shell) openLyricsSearch(t media.Track) {
 // beside the main thread, unless one is missing.
 func (s *shell) searchLyrics() {
 	v := &s.lyricsView.pick.search
-	if strings.TrimSpace(v.title) == "" || strings.TrimSpace(v.artist) == "" {
+	title, artist := s.pickSearchTitle().Peek(), s.pickSearchArtist().Peek()
+	if strings.TrimSpace(title) == "" || strings.TrimSpace(artist) == "" {
 		return
 	}
 	v.seq++
-	seq, t, title, artist := v.seq, v.track, v.title, v.artist
-	v.searching, v.found, v.filter = true, nil, ""
+	seq, t := v.seq, v.track
+	v.found = nil
 	v.expanded, v.previews = map[string]bool{}, map[string]*candidatePreview{}
+	s.pickSearching().Set(true)
+	s.pickSearchFilter().Set("")
+	s.pickSearchChanged()
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 		defer cancel()
 		found := s.svc.Catalog.SearchLyrics(ctx, t, title, artist)
 		s.update(func() {
-			if v := &s.lyricsView.pick.search; v.seq == seq {
-				v.searching, v.found = false, found
+			if v := &s.lyricsView.pick.search; v.seq == seq && s.pickSearchOpen().Peek() {
+				v.found = found
+				s.pickSearching().Set(false)
+				s.pickSearchChanged()
 			}
 		})
 	}()
@@ -353,6 +351,7 @@ func (s *shell) previewCandidate(candKey string, pick app.LyricsPick) {
 	}
 	seq, t := v.seq, v.track
 	v.previews[candKey] = &candidatePreview{loading: true}
+	s.pickSearchChanged()
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 		defer cancel()
@@ -363,6 +362,7 @@ func (s *shell) previewCandidate(candKey string, pick app.LyricsPick) {
 				return
 			}
 			v.previews[candKey] = &candidatePreview{done: true, lyrics: l, err: err}
+			s.pickSearchChanged()
 		})
 	}()
 }
@@ -378,65 +378,65 @@ func (s *shell) lyricsPickDialogs() {
 // artist to ask for, source filter pills, and every candidate returned.
 func (s *shell) lyricsSearchDialog() {
 	v := &s.lyricsView.pick.search
-	if !v.open {
-		if v.found != nil || v.previews != nil || v.expanded != nil {
+	open := s.pickSearchOpen()
+	ui.Watch(open.Get, func(on, was bool) {
+		if !on && was {
 			v.found, v.previews, v.expanded = nil, nil, nil
+			s.pickSearching().Set(false)
+			s.pickSearchChanged()
 		}
-		return
-	}
+	})
 	k := &s.lk
-	submitted := false
-	s.dialog(&v.open, dialogOptions{key: "lyrics-search", title: locales.LyricsSearchTitle(), width: 680}, func() {
+	title, artist, filter := s.pickSearchTitle(), s.pickSearchArtist(), s.pickSearchFilter()
+	s.dialog(open, dialogOptions{key: "lyrics-search", title: locales.LyricsSearchTitle(), width: 680}, func() {
 		ui.Text(locales.LyricsSearchAbout()).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
 		ui.Column().Style(style.Gap(12)).Children(func() {
-			field := func(key, label string, value *string, focus bool) {
+			field := func(key, label string, value *ui.Signal[string], focus bool) {
 				ui.Row().Style(style.Gap(16), style.Align(style.Center)).Children(func() {
 					ui.Text(label).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Width(96), style.NoShrink(true))
-					in := keyboard(ui.TextInput(value).Key("lyrics-search-"+key), fieldFind).Label(label).Style(style.Grow(1), style.MinWidth(0))
+					in := keyboard(ui.TextInput(value).OnSubmit(s.searchLyrics), fieldFind).Key("lyrics-search-"+key).Label(label).Style(style.Grow(1), style.MinWidth(0))
 					if focus {
 						in.AutoFocus()
 					}
-					// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
-					submitted = submitted || in.Submitted()
 				})
 			}
-			field("title", locales.LyricsSearchSongTitle(), &v.title, true)
-			field("artist", locales.LyricsSearchArtist(), &v.artist, false)
+			field("title", locales.LyricsSearchSongTitle(), title, true)
+			field("artist", locales.LyricsSearchArtist(), artist, false)
 		})
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if v.searching {
+		ui.Show(s.pickSearching().Get, func() {
 			ui.Text(locales.LyricsSearchLooking()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
-			return
-		}
-		if len(v.found) > 0 {
-			s.lyricsSearchFilterPills(v)
-		}
-		ui.Column().Style(style.Gap(8)).Children(func() {
-			for idx, f := range v.found {
-				if v.filter != "" && f.Pick.Source != v.filter {
-					continue
+		}, func() {
+			ui.Dynamic(func() {
+				s.pickSearchVer().Get()
+				if len(v.found) > 0 {
+					s.lyricsSearchFilterPills(v)
 				}
-				s.lyricsFoundRow(idx, f)
-			}
+			})
+			ui.Column().Style(style.Gap(8)).Children(func() {
+				ui.Dynamic(func() {
+					s.pickSearchVer().Get()
+					at := filter.Get()
+					for idx, f := range v.found {
+						if at != "" && f.Pick.Source != at {
+							continue
+						}
+						s.lyricsFoundRow(idx, f)
+					}
+				})
+			})
 		})
 	}, func() {
-		// TODO(mygo 1.0): this handler changes v.open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		s.dialogButton("lyrics-search-cancel", locales.LibraryCancel(), false).OnClick(func() {
-			v.open = false
+			s.closeDialog(open)
 		})
-		ready := strings.TrimSpace(v.title) != "" && strings.TrimSpace(v.artist) != ""
-		// TODO(mygo 1.0): this handler changes submitted, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		s.dialogButton("lyrics-search-go", locales.LyricsSearchGo(), true).Disabled(!ready).OnClick(func() {
-			submitted = true
-		})
+		empty := func(in *ui.Signal[string]) bool { return strings.TrimSpace(in.Get()) == "" }
+		s.dialogButton("lyrics-search-go", locales.LyricsSearchGo(), true).Disabled(func() bool { return empty(title) || empty(artist) }).OnClick(s.searchLyrics)
 	})
-	if submitted {
-		s.searchLyrics()
-	}
 }
 
 func (s *shell) lyricsSearchFilterPills(v *lyricsSearch) {
 	k := &s.lk
+	filter := s.pickSearchFilter()
 	type srcCount struct {
 		key   string
 		name  string
@@ -457,44 +457,28 @@ func (s *shell) lyricsSearchFilterPills(v *lyricsSearch) {
 			totalFound++
 		}
 	}
-	pill := func(key, label string, active bool) {
-		// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-		b := s.buttonBase().Style(style.Height(28), style.Padding(0, 12, 0, 12), style.Radius(k.round(28)), style.Cursor(style.CursorPointer)).Label(label)
-		ink := k.text
-		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		switch {
-		case active:
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			b.Background(k.accent)
-			ink = k.accentText
-		case b.Hovered():
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			b.Background(k.hover)
-		default:
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			b.Background(k.surface2)
+	pill := func(key, label string) {
+		value := key
+		if key == "all" {
+			value = ""
 		}
+		active := func() bool { return filter.Get() == value }
+		b := s.buttonBase().Key("lyrics-filter-"+key).Style(style.Height(28), style.Padding(0, 12, 0, 12), style.Radius(k.round(28)), style.Cursor(style.CursorPointer),
+			style.Background(k.surface2), style.TextColor(k.text), s.hover(style.Background(k.hover)),
+			style.When(active, style.Background(k.accent), style.TextColor(k.accentText), s.hover(style.Background(k.accent)))).Label(label)
 		b.Children(func() {
-			// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Text(label).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.SingleLine(true))
+			ui.Text(label).Style(style.FontSize(k.smallSize()), style.SingleLine(true))
 		})
-		// TODO(mygo 1.0): this handler changes v.filter, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		b.OnClick(func() {
-			if key == "all" {
-				v.filter = ""
-			} else {
-				v.filter = key
-			}
-		})
+		b.OnClick(func() { filter.Set(value) })
 	}
 	ui.Row().Style(style.Gap(6), style.Wrap(true)).Children(func() {
-		pill("all", locales.LyricsSearchFilterAll(totalFound), v.filter == "")
+		pill("all", locales.LyricsSearchFilterAll(totalFound))
 		for _, sc := range sources {
 			label := sc.name
 			if sc.found > 0 {
 				label = locales.LyricsSearchFilterSource(sc.name, sc.found)
 			}
-			pill(sc.key, label, v.filter == sc.key)
+			pill(sc.key, label)
 		}
 	})
 }
@@ -563,24 +547,24 @@ func (s *shell) lyricsFoundRow(idx int, f app.LyricsChoice) {
 			if found && !(previewErr != nil && errors.Is(previewErr, lyrics.ErrNotFound)) && !(loaded && ly.Instrumental) {
 				ui.Row().Style(style.NoShrink(true), style.Gap(8), style.Align(style.Center)).Children(func() {
 					if !loaded {
-						prev := s.dialogButton(fmt.Sprintf("lyrics-found-preview-%d", idx), locales.LyricsSearchPreview(), false).
-							Disabled(loadingPreview)
-						// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-						if prev.Clicked() && !loadingPreview {
-							s.previewCandidate(candKey, f.Pick)
-						}
+						s.dialogButton(fmt.Sprintf("lyrics-found-preview-%d", idx), locales.LyricsSearchPreview(), false).
+							Disabled(loadingPreview).OnClick(func() {
+							if !loadingPreview {
+								s.previewCandidate(candKey, f.Pick)
+							}
+						})
 					} else if wordedLines(ly) > 3 {
 						expanded := v.expanded != nil && v.expanded[candKey]
 						lbl := locales.LyricsSearchPreview()
 						if expanded {
 							lbl = locales.LyricsSearchPreviewLess()
 						}
-						// TODO(mygo 1.0): this handler changes v.expanded, v.expanded[candKey], which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 						s.dialogButton(fmt.Sprintf("lyrics-found-expand-%d", idx), lbl, false).OnClick(func() {
 							if v.expanded == nil {
 								v.expanded = map[string]bool{}
 							}
 							v.expanded[candKey] = !expanded
+							s.pickSearchChanged()
 						})
 					}
 					useLabel := locales.LyricsSearchUseFrom(lyricsChoiceName(f))
@@ -589,9 +573,8 @@ func (s *shell) lyricsFoundRow(idx int, f app.LyricsChoice) {
 					}
 					use := s.dialogButton(fmt.Sprintf("lyrics-found-use-%d", idx), locales.LyricsSearchUse(), false).
 						Label(useLabel)
-					// TODO(mygo 1.0): this handler changes v.open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 					use.OnClick(func() {
-						v.open = false
+						s.closeDialog(s.pickSearchOpen())
 						if loaded {
 							l := ly
 							s.pickLyrics(v.track, f.Pick, &l)
@@ -651,28 +634,26 @@ func formatCandDuration(d time.Duration, trackMs int) string {
 // lyricsEditDialog shows Edit lyrics…: the lyrics as LRC, in a box to
 // correct them, kept for the track with Save.
 func (s *shell) lyricsEditDialog() {
-	e := &s.lyricsView.pick.edit
-	if !e.open {
-		if e.text != "" || e.problem != "" || len(e.from.Lines) > 0 {
-			*e = lyricsEdit{}
+	open, text, problem, saving := s.pickEditOpen(), s.pickEditText(), s.pickEditProblem(), s.pickEditSaving()
+	ui.Watch(open.Get, func(on, was bool) {
+		if !on && was {
+			s.lyricsView.pick.edit = lyricsEdit{}
+			text.Set("")
+			problem.Set("")
 		}
-		return
-	}
+	})
 	k := &s.lk
-	s.dialog(&e.open, dialogOptions{key: "lyrics-edit", title: locales.LyricsEditTitle(), width: 640, alert: e.saving}, func() {
+	s.dialog(open, dialogOptions{key: "lyrics-edit", title: locales.LyricsEditTitle(), width: 640, busy: saving.Peek}, func() {
 		ui.Text(locales.LyricsEditAbout()).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
-		// TODO(mygo 1.0): ui.TextArea takes a signal in 1.0, not a pointer: keep e.text in a *ui.Signal and pass it
-		ui.TextArea(&e.text).Key("lyrics-edit-text").Style(style.Height(320)).Label(locales.LyricsEditLabel()).AutoFocus()
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if e.problem != "" {
-			ui.Text(e.problem).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
-		}
-	}, func() {
-		// TODO(mygo 1.0): this handler changes e.open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		s.dialogButton("lyrics-edit-cancel", locales.LibraryCancel(), false).Disabled(e.saving).OnClick(func() {
-			e.open = false
+		ui.TextArea(text).Key("lyrics-edit-text").Style(style.Height(320)).Label(locales.LyricsEditLabel()).AutoFocus()
+		ui.Show(func() bool { return problem.Get() != "" }, func() {
+			ui.Text(problem.Get).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
 		})
-		s.dialogButton("lyrics-edit-save", locales.LibrarySave(), true).Disabled(e.saving).OnClick(func() {
+	}, func() {
+		s.dialogButton("lyrics-edit-cancel", locales.LibraryCancel(), false).Disabled(saving.Get).OnClick(func() {
+			s.closeDialog(open)
+		})
+		s.dialogButton("lyrics-edit-save", locales.LibrarySave(), true).Disabled(saving.Get).OnClick(func() {
 			s.saveLyricsEdit()
 		})
 	})
@@ -683,23 +664,23 @@ func (s *shell) lyricsEditDialog() {
 // why.
 func (s *shell) saveLyricsEdit() {
 	e := &s.lyricsView.pick.edit
-	e.saving, e.problem = true, ""
-	t, text, from := e.track, e.text, e.from
+	s.pickEditSaving().Set(true)
+	s.pickEditProblem().Set("")
+	t, text, from := e.track, s.pickEditText().Peek(), e.from
 	go func() {
 		_, err := s.svc.Catalog.EditLyrics(t, text, from)
 		s.update(func() {
-			e := &s.lyricsView.pick.edit
-			if e.track.ID != t.ID {
+			if s.lyricsView.pick.edit.track.ID != t.ID {
 				return
 			}
-			e.saving = false
+			s.pickEditSaving().Set(false)
 			switch {
 			case errors.Is(err, app.ErrLyricsEmpty):
-				e.problem = locales.LyricsEditEmpty()
+				s.pickEditProblem().Set(locales.LyricsEditEmpty())
 			case err != nil:
-				e.problem = errorText(err)
+				s.pickEditProblem().Set(errorText(err))
 			default:
-				e.open = false
+				s.pickEditOpen().Set(false)
 			}
 		})
 	}()

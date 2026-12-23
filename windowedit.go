@@ -144,6 +144,7 @@ func (s *shell) windowEditor(w windowEditor) {
 			layout = nil
 		}
 		w.set(windowKept(w.stored, layout, w.parts))
+		s.touch()
 	}
 	a := arrangement{list: w.list, full: full, shown: shown, set: set, focus: w.focus}
 	s.sectionTitle(w.title)

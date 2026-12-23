@@ -53,6 +53,7 @@ func (s *shell) setHomeShelves(layout []settings.HomeShelf) {
 	}
 	s.set.HomeShelves = layout
 	s.save()
+	s.touch()
 }
 
 // homeArrangement returns the arrangement an edit of Home starts from,
@@ -366,12 +367,28 @@ func (s *shell) moveButtons(key string, i, n int, step func(by int)) {
 	if !television() {
 		return
 	}
-	s.iconButton(key+"-up", "chevronUp", locales.PhonePageMoveUp(), false, 16).Style(style.NoShrink(true)).Disabled(i == 0).OnClick(func() {
-		step(-1)
-	})
-	s.iconButton(key+"-down", "chevronDown", locales.PhonePageMoveDown(), false, 16).Style(style.NoShrink(true)).Disabled(i == n-1).OnClick(func() {
-		step(1)
-	})
+	// The button pressed has the focus where its item went, or the other
+	// one at an end, for the remote to go on from.
+	focus := s.moveFocus
+	if focus == key+"-up" && i == 0 {
+		focus = key + "-down"
+	} else if focus == key+"-down" && i == n-1 {
+		focus = key + "-up"
+	}
+	button := func(key, name, label string, off bool, by int) {
+		b := s.iconButton(key, name, label, false, 16).Style(style.NoShrink(true)).Disabled(off)
+		b.OnClick(func() {
+			step(by)
+			s.moveFocus = key
+			s.touch()
+		})
+		if focus == key {
+			s.moveFocus = ""
+			b.AutoFocus()
+		}
+	}
+	button(key+"-up", "chevronUp", locales.PhonePageMoveUp(), i == 0, -1)
+	button(key+"-down", "chevronDown", locales.PhonePageMoveDown(), i == n-1, 1)
 }
 
 // arrangeHiddenRow is the row of e, which the user hid of the list a, and

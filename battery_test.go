@@ -111,8 +111,8 @@ func TestBatteryGrounds(t *testing.T) {
 		move  func()
 		long  time.Duration
 	}{
-		{"greenroom", func() { s.artColor = "#d8572a" }, tintFade},
-		{"glasshouse", func() { s.artColor = "#2a6fd8" }, tintFade},
+		{"greenroom", func() { setArtColor(s, "#d8572a") }, tintFade},
+		{"glasshouse", func() { setArtColor(s, "#2a6fd8") }, tintFade},
 		{"anime", func() {
 			i := s.p.State().Index
 			s.p.Next()
@@ -122,7 +122,7 @@ func TestBatteryGrounds(t *testing.T) {
 		wear(s, c.theme, nil)
 		for _, battery := range []bool{false, true} {
 			plug(battery)
-			s.artColor = ""
+			setArtColor(s, "")
 			tt := ground()
 			tt.Advance(c.long + time.Second)
 			c.move()

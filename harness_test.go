@@ -83,6 +83,10 @@ func partTester(t testing.TB, s *shell, view func(), w, h float32) *ui.Tester {
 func drain(s *shell) {
 	followLoads(s)
 	followPrefs(s)
+	// The downloads tell the windows a few times a second at most.
+	if s.kept != nil && s.kept != s.svc.Downloads.Snapshot() {
+		s.keptChanged()
+	}
 	sawNotes(s)
 	s.drain()
 	sawNotes(s)
@@ -144,6 +148,14 @@ func readAgain[T any](l *loaded[T]) bool { return l.again || l.asks > 0 }
 
 // cacheGiven are the offline caches tests gave shells (setCache).
 var cacheGiven = map[*shell]*stream.CacheSnapshot{}
+
+// setArtColor shows color as the colour of the cover that plays, as
+// followArtwork does once it reads it.
+func setArtColor(s *shell, color string) {
+	s.artColor = color
+	k := s.lk
+	s.look.Set(&k)
+}
 
 // setCache has the window hold what the offline cache snap holds, in
 // place of the app's.

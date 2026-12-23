@@ -66,39 +66,44 @@ func TestCoverTint(t *testing.T) {
 	tone := func(c color.NRGBA) style.Color { return col(toned(c, washTone.lo, washTone.hi, washTone.sat)) }
 	var got style.Color
 	var changing bool
-	tt := partTester(t, s, func() {
-		c := ui.Current()
-		tn := s.coverTint(jade, washTone)
-		got, changing = tn.color(c.Now()), tn.changing(c.Now())
-	}, 10, 10)
-	tt.Frame()
+	tt := partTester(t, s, func() {}, 10, 10)
+	// The ground asks for the tint as it paints.
+	paint := func() {
+		inWindow(s, func() bool {
+			c := ui.Current()
+			tn := s.coverTint(jade, washTone)
+			got, changing = tn.color(c.Now()), tn.changing(c.Now())
+			return changing
+		})
+	}
+	paint()
 	if want := tone(nrgba(jade)); got != want || changing {
 		t.Fatalf("without a cover: %v, changing %v; want %v", got, changing, want)
 	}
-	s.artColor = "#d8572a"
-	redraw(s)
+	setArtColor(s, "#d8572a")
+	paint()
 	if !changing || got != tone(nrgba(jade)) {
 		t.Errorf("as the cover comes: %v, changing %v", got, changing)
 	}
 	tt.Advance(tintFade)
-	tt.Frame()
+	paint()
 	cover, _ := parseColor("#d8572a")
 	if want := tone(cover); got != want || changing {
 		t.Errorf("after %v: %v, changing %v; want %v", tintFade, got, changing, want)
 	}
 
 	// The clock goes back: the change ends there.
-	s.artColor = ""
-	redraw(s)
+	setArtColor(s, "")
+	paint()
 	s.tint.at = s.tint.at.Add(time.Hour)
-	redraw(s)
+	paint()
 	if got != tone(nrgba(jade)) || changing {
 		t.Errorf("with the clock set back: %v, changing %v", got, changing)
 	}
 
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
-	s.artColor = "#d8572a"
-	redraw(s)
+	setArtColor(s, "#d8572a")
+	paint()
 	if got != tone(cover) || changing {
 		t.Errorf("with less motion: %v, changing %v", got, changing)
 	}
@@ -238,45 +243,44 @@ func TestBurst(t *testing.T) {
 	s.p.Pause()
 	s.settle(t, func(st player.State) bool { return !st.Playing })
 	var b float32
-	tt := partTester(t, s, func() {
-		c := ui.Current()
-		b = burst(s.burstAt(), c.Now())
-	}, 10, 10)
-	redraw(s)
+	tt := partTester(t, s, func() {}, 10, 10)
+	// The ground asks for the burst as it paints.
+	paint := func() { b = inWindow(s, func() float32 { return burst(s.burstAt(), ui.Current().Now()) }) }
+	paint()
 	if b != 0 {
 		t.Errorf("as the window opens on a paused track, the lines burst %.2f", b)
 	}
 	tt.Advance(time.Second)
 	s.p.Play()
 	s.settle(t, func(st player.State) bool { return st.Playing })
-	redraw(s)
+	paint()
 	if b < 0.99 {
 		t.Errorf("as the track starts to play, the lines burst %.2f", b)
 	}
 	tt.Advance(burstFor)
-	tt.Frame()
+	paint()
 	if b != 0 {
 		t.Errorf("after %v, the lines still burst %.2f", burstFor, b)
 	}
 	s.p.Pause()
 	s.settle(t, func(st player.State) bool { return !st.Playing })
-	redraw(s)
+	paint()
 	s.p.Play()
 	s.settle(t, func(st player.State) bool { return st.Playing })
-	redraw(s)
+	paint()
 	if b != 0 {
 		t.Errorf("playing the same track again bursts the lines %.2f", b)
 	}
 	s.p.Next()
 	s.settle(t, func(st player.State) bool { return st.Index == 1 })
-	redraw(s)
+	paint()
 	if b < 0.99 {
 		t.Errorf("the next track bursts them %.2f", b)
 	}
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	s.p.Next()
 	s.settle(t, func(st player.State) bool { return st.Index == 2 })
-	redraw(s)
+	paint()
 	if b != 0 {
 		t.Errorf("with less motion, the lines burst %.2f", b)
 	}
@@ -303,8 +307,8 @@ func TestGroundSettles(t *testing.T) {
 		move  func()
 		long  time.Duration
 	}{
-		{"greenroom", func() { s.artColor = "#d8572a" }, tintFade},
-		{"glasshouse", func() { s.artColor = "#2a6fd8" }, tintFade},
+		{"greenroom", func() { setArtColor(s, "#d8572a") }, tintFade},
+		{"glasshouse", func() { setArtColor(s, "#2a6fd8") }, tintFade},
 		{"anime", func() {
 			i := s.p.State().Index
 			s.p.Next()
@@ -312,7 +316,7 @@ func TestGroundSettles(t *testing.T) {
 		}, burstFor},
 	} {
 		wear(s, c.theme, nil)
-		s.artColor = ""
+		setArtColor(s, "")
 		tt := partTester(t, s, func() {
 			s.ground(ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)))
 		}, 200, 120)

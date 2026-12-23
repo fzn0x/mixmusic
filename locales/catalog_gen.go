@@ -49945,7 +49945,9 @@ func (msgs Messages) PlaybackErrorsNone() string {
 // its details stay, for the user to copy into a report. Name Settings ›
 // About as updateOfferHaveAuto does, and Recent playback errors as
 // playbackErrorsGroup does.
-func PlaybackErrorsReport() string { return In(i18n.Locale()).PlaybackErrorsReport() }
+func PlaybackErrorsReport() string {
+	return Catalog.Say("playbackErrorsReport", nil)
+}
 
 // PlaybackErrorsReport says "To report it, open Settings › About › Recent playback errors."
 // in the language of msgs.

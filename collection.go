@@ -119,9 +119,10 @@ func (s *shell) collectionHead(h headProps) {
 						h.play()
 					})
 				}
-				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if h.shuffle != nil && s.button("head-shuffle", locales.LibraryShuffle(), false).Clicked() {
-					h.shuffle()
+				if h.shuffle != nil {
+					s.button("head-shuffle", locales.LibraryShuffle(), false).OnClick(func() {
+						h.shuffle()
+					})
 				}
 				if h.keep != nil {
 					label := h.keepLabel
@@ -163,19 +164,26 @@ func lengthsKnown(tracks []media.Track) bool {
 // doesn't dislike.
 func (s *shell) shuffled(tracks []media.Track) { s.p.PlayAll(tracks, true) }
 
-// pageLoading and pageProblem stand for a page whose data hasn't come.
+// pageLoading and pageProblem stand for a page whose data hasn't come, as
+// a page of its own; pageLoadingBody and pageProblemBody do so inside the
+// body of a page that follows the data (an island), which the page showing
+// the data builds too.
 func (s *shell) pageLoading(title string) {
-	s.pageScroll(func() {
-		s.pageHeader(title, nil, nil)
-		s.loading()
-	})
+	s.pageScroll(func() { s.pageLoadingBody(title) })
 }
 
 func (s *shell) pageProblem(title string, err error, key string) {
-	s.pageScroll(func() {
-		s.pageHeader(title, nil, nil)
-		s.problem(err, func() { s.forget(key) })
-	})
+	s.pageScroll(func() { s.pageProblemBody(title, err, key) })
+}
+
+func (s *shell) pageLoadingBody(title string) {
+	s.pageHeader(title, nil, nil)
+	s.loading()
+}
+
+func (s *shell) pageProblemBody(title string, err error, key string) {
+	s.pageHeader(title, nil, nil)
+	s.problem(err, func() { s.forget(key) })
 }
 
 // signedIn reports whether the user is signed in to a service.
@@ -212,12 +220,14 @@ func (s *shell) edit(key string, do func(ctx context.Context) error) {
 func (s *shell) keep(key, list, what, label string, kept *bool, on bool, do func(ctx context.Context) error) {
 	*kept = on
 	s.keeping[key] = true
+	s.touch()
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
 		err := do(ctx)
 		s.update(func() {
 			delete(s.keeping, key)
+			s.touch()
 			if err != nil {
 				*kept = !on
 				s.tell(noticeOf(err))
@@ -234,24 +244,32 @@ func (s *shell) keep(key, list, what, label string, kept *bool, on bool, do func
 }
 
 func (s *shell) albumPage(page string) {
+	s.pageScroll(func() {
+		s.island(func() { s.albumBody(page) })
+	})
+}
+
+// albumBody is what the page of the album page shows, made again as it
+// loads.
+func (s *shell) albumBody(page string) {
 	// An album with versions shows the one chosen (versions.go).
 	id, waiting := s.versionShown(page)
 	if waiting {
-		s.pageLoading(locales.CollectionKindAlbum())
+		s.pageLoadingBody(locales.CollectionKindAlbum())
 		return
 	}
 	key := "album:" + id
 	res := fetch(s, key, func(ctx context.Context) (media.Album, error) { return s.svc.Catalog.Album(ctx, id) })
 	switch {
 	case !res.done:
-		s.pageLoading(locales.CollectionKindAlbum())
+		s.pageLoadingBody(locales.CollectionKindAlbum())
 		return
 	case res.err != nil:
-		s.pageProblem(locales.CollectionKindAlbum(), res.err, key)
+		s.pageProblemBody(locales.CollectionKindAlbum(), res.err, key)
 		return
 	}
 	a := res.value
-	s.pageScroll(func() {
+	{
 		s.pageHeader(a.Title, nil, nil)
 		kind := string(a.Kind)
 		if kind == "" {
@@ -292,21 +310,29 @@ func (s *shell) albumPage(page string) {
 		s.collectionHead(h)
 		s.versionSwitch(page, id)
 		s.trackList("album", a.Tracks, trackListOptions{})
-	})
+	}
 }
 
 func (s *shell) playlistPage(id string) {
+	s.pageScroll(func() {
+		s.island(func() { s.playlistBody(id) })
+	})
+}
+
+// playlistBody is what the page of the playlist id shows, made again as it
+// loads and as the tracks come.
+func (s *shell) playlistBody(id string) {
 	key := "playlist:" + id
 	res := fetch(s, key, s.bringingBack(key, id, func(ctx context.Context) (media.Playlist, error) { return s.svc.Catalog.PlaylistStart(ctx, id) }))
 	switch {
 	case !res.done:
-		s.pageLoading(locales.CollectionKindPlaylist())
+		s.pageLoadingBody(locales.CollectionKindPlaylist())
 		return
 	case hiddenTracks(res.err, res.value):
-		s.hiddenTracksPage(key, res)
+		s.hiddenTracksBody(key, res)
 		return
 	case res.err != nil:
-		s.pageProblem(locales.CollectionKindPlaylist(), res.err, key)
+		s.pageProblemBody(locales.CollectionKindPlaylist(), res.err, key)
 		return
 	}
 	p := res.value
@@ -322,7 +348,7 @@ func (s *shell) playlistPage(id string) {
 		whole.Tracks = nil
 	}
 	local := p.Source == media.SourceLocal
-	s.pageScroll(func() {
+	{
 		s.pageHeader(p.Title, nil, nil)
 		owner := p.Owner
 		if local {
@@ -356,14 +382,12 @@ func (s *shell) playlistPage(id string) {
 			menu = func(m *ui.Menu) {
 				base(m)
 				m.Separator()
-				// TODO(mygo 1.0): this handler changes s.renaming, s.renameTo, s.renameID, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 				m.Item(locales.LibraryRenameItem()).OnClick(func() {
-					s.renaming, s.renameTo, s.renameID = true, p.Title, p.ID
+					s.renameOf().Set(mixSubject{p.ID, p.Title})
 				})
 				s.changeCoverItem(m, p)
-				// TODO(mygo 1.0): this handler changes s.deleting, s.deleteID, s.deleteTitle, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 				m.Item(locales.LibraryDeleteItem()).OnClick(func() {
-					s.deleting, s.deleteID, s.deleteTitle = true, p.ID, p.Title
+					s.deleteMixOf().Set(mixSubject{p.ID, p.Title})
 				})
 			}
 		}
@@ -415,7 +439,6 @@ func (s *shell) playlistPage(id string) {
 		case local:
 			o.menu = func(m *ui.Menu, i int, t media.Track) {
 				m.Separator()
-				// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 				m.Item(locales.CollectionRemoveFromMix()).OnClick(func() {
 					// The list shown may be sorted or searched: the mix's own
 					// place of the track is what goes.
@@ -450,42 +473,33 @@ func (s *shell) playlistPage(id string) {
 			s.trackList("playlist", view.tracks, o)
 		}
 		s.playlistSuggestions(key, p)
-	})
-	s.mixDialogs(key)
+	}
 }
 
-// mixDialogs rename and delete mixes.
-func (s *shell) mixDialogs(key string) {
-	var in ui.Element
-	s.dialog(&s.renaming, dialogOptions{key: "rename", title: locales.CollectionRenameMix()}, func() {
-		// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep s.renameTo in a *ui.Signal and pass it
-		in = keyboard(ui.TextInput(&s.renameTo).Key("rename"), fieldName).AutoFocus().Label(locales.RailName()).Style(style.Width(360))
-	}, func() {
-		// TODO(mygo 1.0): this handler changes s.renaming, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		s.dialogButton("rename-cancel", locales.LibraryCancel(), false).OnClick(func() {
-			s.renaming = false
-		})
-		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
-		if s.dialogButton("rename-ok", locales.LibraryRename(), true).Clicked() || in.Submitted() {
-			if t := strings.TrimSpace(s.renameTo); t != "" {
-				if err := s.svc.Collection.UpdatePlaylist(s.renameID, t, ""); err != nil {
+// mixDialogs rename and delete mixes: the window makes them (detailsDialog),
+// whichever page asked for one.
+func (s *shell) mixDialogs() {
+	dialogOf(s.renameOf(), func(m mixSubject, open *ui.Signal[bool]) {
+		name := ui.NewSignal(m.title)
+		rename := func() {
+			if t := strings.TrimSpace(name.Peek()); t != "" {
+				if err := s.svc.Collection.UpdatePlaylist(m.id, t, ""); err != nil {
 					s.tell(noticeOf(err))
 				}
-				s.forget(key)
+				s.forget("playlist:" + m.id)
 			}
-			s.renaming = false
+			s.closeDialog(open)
 		}
+		s.dialog(open, dialogOptions{key: "rename", title: locales.CollectionRenameMix()}, func() {
+			keyboard(ui.TextInput(name).OnSubmit(rename), fieldName).Key("rename").AutoFocus().Label(locales.RailName()).Style(style.Width(360))
+		}, func() {
+			s.dialogButton("rename-cancel", locales.LibraryCancel(), false).OnClick(func() {
+				s.closeDialog(open)
+			})
+			s.dialogButton("rename-ok", locales.LibraryRename(), true).OnClick(rename)
+		})
 	})
-	if chosen, also := s.confirmMixDelete(); chosen {
-		if err := s.svc.Collection.DeletePlaylist(s.deleteID); err != nil {
-			s.tell(noticeOf(err))
-		} else {
-			s.tell(player.Notice{Message: locales.LibraryDeleted(s.deleteTitle)})
-			also()
-			s.navigate("/library/mixes")
-		}
-	}
+	s.mixDeleteDialog()
 }
 
 // deleteOnYouTube and unsaveOnYouTube delete a playlist of the user's on
@@ -626,7 +640,6 @@ func (s *shell) collectionMenu(title string, tracks []media.Track, rawURL string
 			m.Item(locales.QueuesPlayInNew()).OnClick(func() {
 				s.p.PlayAllInNewQueue(title, tracks, false)
 			})
-			// TODO(mygo 1.0): this handler changes s.notes, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			m.Item(locales.LibraryPlayNext()).OnClick(func() {
 				s.p.PlayNext(tracks)
 				s.tell(player.Notice{Message: locales.LibraryPlaysNext(title)})
@@ -634,9 +647,8 @@ func (s *shell) collectionMenu(title string, tracks []media.Track, rawURL string
 			m.Item(locales.LibraryAddToQueue()).OnClick(func() {
 				s.addToQueue(tracks, locales.LibraryAddedToQueue(title), locales.QueueButtonPlaying(title))
 			})
-			// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
-			if !media.Owned(source) && m.Item(locales.LibraryStartRadio()).Chosen() {
-				s.startRadio(tracks[0])
+			if !media.Owned(source) {
+				m.Item(locales.LibraryStartRadio()).OnClick(func() { s.startRadio(tracks[0]) })
 			}
 			m.Item(locales.CollectionSaveAsMix()).OnClick(func() {
 				s.promptName(locales.RailNewMix(), locales.RailName(), title, locales.RailCreate(), func(name string) {
@@ -648,12 +660,13 @@ func (s *shell) collectionMenu(title string, tracks []media.Track, rawURL string
 					s.tell(notice(locales.LibraryCreated(p.Title)))
 				})
 			})
-			// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
-			if s.accounts().YouTube.SignedIn && !media.Owned(source) && m.Item(locales.CollectionSaveAsYouTube()).Chosen() {
-				s.promptName(locales.LibraryNewYouTubePlaylist(), locales.RailName(), title, locales.RailCreate(), func(name string) {
-					s.createYouTubePlaylist(name, tracks, func(p media.Playlist) { s.navigate(playlistPath(p.ID)) })
+			if s.accounts().YouTube.SignedIn && !media.Owned(source) {
+				m.Item(locales.CollectionSaveAsYouTube()).OnClick(func() {
+					s.promptName(locales.LibraryNewYouTubePlaylist(), locales.RailName(), title, locales.RailCreate(), func(name string) {
+						s.createYouTubePlaylist(name, tracks, func(p media.Playlist) { s.navigate(playlistPath(p.ID)) })
+					})
+					s.offerKeepInStep(media.Playlist{ID: id, Title: title}, tracks, media.Private)
 				})
-				s.offerKeepInStep(media.Playlist{ID: id, Title: title}, tracks, media.Private)
 			}
 			s.editAlbumOf(m, source, tracks)
 			if tracks[0].Album != nil {
@@ -661,9 +674,8 @@ func (s *shell) collectionMenu(title string, tracks []media.Track, rawURL string
 			}
 			s.exportListItem(m, title, tracks)
 		}
-		// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
-		if id != "" && source != media.SourceLocal && m.Item(locales.CollectionCopyIntoMix()).Chosen() {
-			s.importPlaylist(id)
+		if id != "" && source != media.SourceLocal {
+			m.Item(locales.CollectionCopyIntoMix()).OnClick(func() { s.importPlaylist(id) })
 		}
 		if rawURL != "" {
 			m.Item(locales.LibraryOpenOn(sourceName(source))).OnClick(func() {
@@ -693,22 +705,43 @@ func (s *shell) importPlaylist(id string) {
 }
 
 func (s *shell) artistPage(id string) {
+	// pivot is the section chosen, which the page goes to as it is chosen;
+	// names are the sections it has, and els their elements, as the body
+	// made them last.
+	pivot := ui.NewSignal(0)
+	var names []string
+	els := map[string]ui.Element{}
+	ui.Watch(pivot.Get, func(i, was int) {
+		if i == was || i < 0 || i >= len(names) {
+			return
+		}
+		if el, ok := els[names[i]]; ok && el.Valid() {
+			el.ScrollIntoView(ui.ScrollIntoViewOptions{})
+		}
+	})
+	s.pageScroll(func() {
+		s.island(func() { names = s.artistBody(id, pivot, els) })
+	})
+}
+
+// artistBody is what the page of the artist id shows, made again as it
+// loads: it returns the names of the sections it has, in the order of the
+// pivots, and puts their elements in els.
+func (s *shell) artistBody(id string, pivot *ui.Signal[int], els map[string]ui.Element) (sections []string) {
 	key := "artist:" + id
 	res := fetch(s, key, func(ctx context.Context) (media.Artist, error) { return s.svc.Catalog.Artist(ctx, id) })
 	switch {
 	case !res.done:
-		s.pageLoading(locales.CollectionKindArtist())
-		return
+		s.pageLoadingBody(locales.CollectionKindArtist())
+		return nil
 	case res.err != nil:
-		s.pageProblem(locales.CollectionKindArtist(), res.err, key)
-		return
+		s.pageProblemBody(locales.CollectionKindArtist(), res.err, key)
+		return nil
 	}
 	a := s.shownArtist(res.value)
-	s.pageScroll(func() {
-		if s.artistOf != id {
-			s.artistOf, s.artistPivot = id, 0
-		}
-		sections := []string{"songs"}
+	{
+		clear(els)
+		sections = []string{"songs"}
 		for _, p := range []struct {
 			name  string
 			shows bool
@@ -721,18 +754,10 @@ func (s *shell) artistPage(id string) {
 		for i, name := range sections {
 			pivots[i] = artistPivotLabel(name)
 		}
-		before := s.artistPivot
-		s.pageHeader(a.Name, pivots, &s.artistPivot)
-		// A pivot goes to its section, in the frame it is chosen.
-		jump := ""
-		if s.artistPivot != before {
-			jump = sections[s.artistPivot]
-		}
+		s.pageHeader(a.Name, pivots, pivot)
+		// A pivot goes to its section as it is chosen.
 		section := func(name string, content func()) {
-			if el := ui.Column().Key("artist-" + name).Children(content); name == jump {
-				// TODO(mygo 1.0): .ScrollIntoView takes ui.ScrollIntoViewOptions{Align: …} in 1.0 (zero: as little as shows it) and returns nothing
-				el.ScrollIntoView()
-			}
+			els[name] = ui.Column().Key("artist-" + name).Children(content)
 		}
 		h := headProps{title: a.Name, art: a.Artwork, round: true, source: a.Source, facts: texts(a.Subtitle), description: a.Description,
 			playLabel: locales.CollectionPlayTopSongs(),
@@ -742,13 +767,11 @@ func (s *shell) artistPage(id string) {
 				if s.pinned(a.ID) || s.followsArtist(a) {
 					s.pinItem(m, artistMark(a))
 				}
-				// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
-				if len(a.TopTracks) > 0 && !media.Owned(a.Source) && m.Item(locales.LibraryStartRadio()).Chosen() {
-					s.startRadio(a.TopTracks[0])
+				if len(a.TopTracks) > 0 && !media.Owned(a.Source) {
+					m.Item(locales.LibraryStartRadio()).OnClick(func() { s.startRadio(a.TopTracks[0]) })
 				}
-				// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
-				if a.URL != "" && m.Item(locales.LibraryOpenOn(sourceName(a.Source))).Chosen() {
-					s.openExternal(a.URL)
+				if a.URL != "" {
+					m.Item(locales.LibraryOpenOn(sourceName(a.Source))).OnClick(func() { s.openExternal(a.URL) })
 				}
 				s.copyLinkItem(m, a.URL)
 			},
@@ -785,7 +808,8 @@ func (s *shell) artistPage(id string) {
 		if len(a.Related) > 0 {
 			section("related", func() { s.relatedArtists(a.Related) })
 		}
-	})
+	}
+	return sections
 }
 
 // artistPivotLabel is the label of an artist's pivot, which is named by its section.
@@ -809,23 +833,11 @@ func (s *shell) relatedArtists(related []media.Ref) {
 			if r.ID == "" {
 				continue
 			}
-			// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-			chip := s.buttonBase().Style(style.Height(34), style.Padding(0, 14, 0, 14), style.Radius(s.lk.round(34)), style.Cursor(style.CursorPointer)).Label(r.Name)
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			switch {
-			case s.lk.tonal && chip.Hovered():
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				chip.Background(s.lk.surface3)
-			case s.lk.tonal:
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				chip.Background(s.lk.surface2)
-			case chip.Hovered():
-				// TODO(mygo 1.0): .Border is an attribute now: put s.BorderWidth(…), s.BorderColor(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				chip.Background(s.lk.hover).Border(2, s.lk.outline)
-			default:
-				// TODO(mygo 1.0): .Border is an attribute now: put s.BorderWidth(…), s.BorderColor(…) in the element's Style, given a signal or a function of the state
-				chip.Border(2, s.lk.outline)
+			chip := s.buttonBase().Key("related-"+count(i)).Style(style.Height(34), style.Padding(0, 14, 0, 14), style.Radius(s.lk.round(34)), style.Cursor(style.CursorPointer)).Label(r.Name)
+			if s.lk.tonal {
+				chip.Style(style.Background(s.lk.surface2), s.hover(style.Background(s.lk.surface3)))
+			} else {
+				chip.Style(style.BorderWidth(2), style.BorderColor(s.lk.outline), s.hover(style.Background(s.lk.hover)))
 			}
 			chip.OnClick(func() {
 				s.navigate(artistPath(r.ID))

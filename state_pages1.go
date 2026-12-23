@@ -24,6 +24,12 @@ type statePages1 struct {
 	// searchPivotOf.
 	searchScopeSig *ui.Signal[int]
 	searchPivotSig *ui.Signal[int]
+	// detailsSig, renameSig and deleteMixSig back detailsOf, renameOf and
+	// deleteMixOf: the subjects of the dialogs that edit playlists and
+	// mixes (nil, or the zero value, for none).
+	detailsSig   *ui.Signal[*detailsEdit]
+	renameSig    *ui.Signal[mixSubject]
+	deleteMixSig *ui.Signal[mixSubject]
 }
 
 // signalOf makes *p, a signal of v, as it is first asked for.
@@ -63,3 +69,18 @@ func (s *shell) searchScopeOf() *ui.Signal[int] { return signalOf(&s.searchScope
 // searchPivotOf is the pivot of the search chosen, as an index of
 // searchPivots.
 func (s *shell) searchPivotOf() *ui.Signal[int] { return signalOf(&s.searchPivotSig, s.searchPivot) }
+
+// detailsOf is the playlist the dialog of its details edits, nil for none
+// (playlistdetails.go).
+func (s *shell) detailsOf() *ui.Signal[*detailsEdit] { return signalOf(&s.detailsSig, nil) }
+
+// mixSubject is a mix a dialog asks about, by its ID and title.
+type mixSubject struct{ id, title string }
+
+// renameOf is the mix the dialog that renames mixes renames, the zero value
+// for none (collection.go).
+func (s *shell) renameOf() *ui.Signal[mixSubject] { return signalOf(&s.renameSig, mixSubject{}) }
+
+// deleteMixOf is the mix the dialog that deletes mixes asks about, the zero
+// value for none (mixsync.go).
+func (s *shell) deleteMixOf() *ui.Signal[mixSubject] { return signalOf(&s.deleteMixSig, mixSubject{}) }

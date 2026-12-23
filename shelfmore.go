@@ -398,7 +398,7 @@ func (s *shell) expandedShelf(key string, sh media.Shelf) {
 			// Keep the already-loaded items visible above the spinner so
 			// clicking More never blanks out the shelf while fetching.
 			s.moreGrid(key, items, tracks)
-			ui.Column().Key(key+"-loading").Style(style.Margin(k.gap, 0, 0)).Children(func() { s.loading() })
+			ui.Column().Key(key + "-loading").Style(style.Margin(k.gap, 0, 0)).Children(func() { s.loading() })
 		case several:
 			// Each shelf of the page shows as a row of its own, set in
 			// under the shelf's title, and opens nothing further.
@@ -410,7 +410,7 @@ func (s *shell) expandedShelf(key string, sh media.Shelf) {
 			})
 		default:
 			if failed != nil {
-				ui.Column().Key(key+"-problem").Style(style.Margin(0, 0, k.gap)).Children(func() { s.problem(failed, retry) })
+				ui.Column().Key(key + "-problem").Style(style.Margin(0, 0, k.gap)).Children(func() { s.problem(failed, retry) })
 			}
 			shown := items
 			initialCap := max(moreInitialCap, len(sh.Items)+24)

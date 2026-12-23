@@ -29,22 +29,32 @@ func moodPath(params string) string { return "/mood/" + url.PathEscape(params) }
 // route r, of the tab its tab names. The header and its tabs stay as the
 // tabs change (sectionView).
 func (s *shell) explorePage(r *ui.Route) {
-	selected := max(slices.Index(exploreTabs, r.Param("tab")), 0)
-	s.pageScroll(func() {
-		before := selected
-		s.pageHeader(locales.ExploreTitle(), exploreTabLabels(), &selected)
-		if selected != before {
-			s.router.Replace("/explore/" + exploreTabs[selected])
+	pick := ui.NewSignal(max(slices.Index(exploreTabs, r.Param("tab")), 0))
+	current := r.Param("tab")
+	ui.Watch(pick.Get, func(i, _ int) {
+		if i >= 0 && i < len(exploreTabs) && exploreTabs[i] != current {
+			s.router.Replace("/explore/" + exploreTabs[i])
 		}
+	})
+	s.pageScroll(func() {
+		s.pageHeader(locales.ExploreTitle(), exploreTabLabels(), pick)
 		s.sectionView(r, func(tab string) {
-			switch exploreTabs[max(slices.Index(exploreTabs, tab), 0)] {
-			case "new":
-				s.shelvesOf("explore", "what is new", s.svc.Catalog.Explore)
-			case "charts":
-				s.shelvesOf("charts", "the charts", s.svc.Catalog.Charts)
-			case "moods":
-				s.moods()
-			}
+			// The pivot follows the tab the router shows, as a link or Back
+			// changes it.
+			ui.Current().Post(func() {
+				current = tab
+				pick.Set(max(slices.Index(exploreTabs, tab), 0))
+			})
+			s.island(func() {
+				switch exploreTabs[max(slices.Index(exploreTabs, tab), 0)] {
+				case "new":
+					s.shelvesOf("explore", "what is new", s.svc.Catalog.Explore)
+				case "charts":
+					s.shelvesOf("charts", "the charts", s.svc.Catalog.Charts)
+				case "moods":
+					s.moods()
+				}
+			})
 		})
 	})
 }
@@ -77,17 +87,15 @@ func (s *shell) moods() {
 		return
 	}
 	n := 0
-	// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	for gi, g := range res.value {
 		s.sectionTitle(g.Title)
-		// TODO(mygo 1.0): .Columns(s.moodColumns()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Columns(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.Box().Key("moods-"+count(gi)).Style(style.Columns(style.Repeat(s.moodColumns(), style.Fr(1))), style.GapX(8), style.GapY(8)).Style(style.Margin(0, 0, 48)).Children(func() {
+		ui.Box().Key("moods-"+count(gi)).Style(style.Dynamic(func() style.Attr { return style.Columns(style.Repeat(s.moodColumns(), style.Fr(1))) }), style.GapX(8), style.GapY(8)).Style(style.Margin(0, 0, 48)).Children(func() {
 			for mi, m := range g.Moods {
 				tone := n % 4
 				n++
-				if s.moodTile("mood-"+count(gi)+"-"+count(mi), tone, m.Title, locales.ExploreMoodPlaylists(m.Title)) {
+				s.moodTile("mood-"+count(gi)+"-"+count(mi), tone, m.Title, locales.ExploreMoodPlaylists(m.Title), func() {
 					s.navigate(moodPath(m.Params))
-				}
+				})
 			}
 		})
 	}
@@ -97,43 +105,38 @@ func (s *shell) moodColumns() int {
 	return max(2, int(s.paneWidth()-2*s.lk.gutter)/180)
 }
 
-// moodTile is a flat tile of title, label telling what it opens.
-func (s *shell) moodTile(key string, tone int, title, label string) bool {
+// moodTile is a flat tile of title, label telling what it opens, which
+// runs onClick.
+func (s *shell) moodTile(key string, tone int, title, label string, onClick func()) {
 	k := &s.lk
-	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-	t := s.buttonBase().Style(style.Height(96), style.Padding(12), style.Align(style.Start), style.Justify(style.Start), style.Background(k.tile(tone)), style.Radius(k.radius), style.Cursor(style.CursorPointer)).Label(label)
-	// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
-	if k.moves() {
-		s.pressMotion(t, 0.97)
-	} else if t.Pressed() {
-		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		t.Scale(0.97, 0.97)
-	}
+	t := s.buttonBase().Key(key).Style(style.Height(96), style.Padding(12), style.Align(style.Start), style.Justify(style.Start), style.Background(k.tile(tone)), style.Radius(k.radius), style.Cursor(style.CursorPointer),
+		s.pressLook(0.97, 0.97)).Label(label)
+	t.OnClick(onClick)
 	t.Children(func() {
 		ui.Text(k.words(title)).Style(style.FontSize(k.size(1.375)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.TextColor(k.tileText), style.MaxLines(2))
 	})
-	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-	return t.Clicked()
 }
 
 // moodPage shows the playlists of a mood or a genre.
 func (s *shell) moodPage(params string) {
 	key := "mood:" + params
-	res := fetch(s, key, func(ctx context.Context) (app.MoodPage, error) { return s.svc.Catalog.Mood(ctx, params) })
 	s.pageScroll(func() {
-		title := locales.ExploreMood()
-		if res.done && res.err == nil && res.value.Title != "" {
-			title = res.value.Title
-		}
-		s.pageHeader(title, nil, nil)
-		switch {
-		case !res.done:
-			s.loading()
-		case res.err != nil:
-			s.problem(res.err, func() { s.forget(key) })
-		default:
-			s.shelves(key, res.value.Shelves)
-		}
+		s.island(func() {
+			res := fetch(s, key, func(ctx context.Context) (app.MoodPage, error) { return s.svc.Catalog.Mood(ctx, params) })
+			title := locales.ExploreMood()
+			if res.done && res.err == nil && res.value.Title != "" {
+				title = res.value.Title
+			}
+			s.pageHeader(title, nil, nil)
+			switch {
+			case !res.done:
+				s.loading()
+			case res.err != nil:
+				s.problem(res.err, func() { s.forget(key) })
+			default:
+				s.shelves(key, res.value.Shelves)
+			}
+		})
 	})
 }
 
@@ -242,9 +245,7 @@ func (s *shell) mixItems(m *ui.Menu, tracks []media.Track) {
 		if s.pinned(p.ID) {
 			item.Icon(pinMenuIcon())
 		}
-		if item.Chosen() {
-			s.addToMix(p, tracks)
-		}
+		item.OnClick(func() { s.addToMix(p, tracks) })
 	}
 }
 

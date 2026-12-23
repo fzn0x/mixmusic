@@ -54,12 +54,9 @@ type nameCheck struct {
 	on    *ui.Signal[bool]
 }
 
-// mixSyncView is what the window holds of the mixes kept in step: the
-// check box of the delete of one, for the mix deleteFor.
-type mixSyncView struct {
-	deleteToo bool
-	deleteFor string
-}
+// mixSyncView is what the window holds of the mixes kept in step: nothing
+// now, as the check box of the delete of one is the dialog's (mixDeleteDialog).
+type mixSyncView struct{}
 
 // mixLinkKey is the key of s.keeping that is set while the mix id is
 // linked to a new playlist.
@@ -163,15 +160,14 @@ func (s *shell) withMixSync(menu func(m *ui.Menu), p media.Playlist, tracks []me
 		m.Item(locales.LibraryOpenOn(sourceName(media.SourceYouTube))).OnClick(func() {
 			s.openExternal(link.URL)
 		})
-		// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … }) (left as it is: the if has an init, an else, or leaves the function)
-		if m.Item(locales.MixSyncStopItem()).Chosen() {
+		m.Item(locales.MixSyncStopItem()).OnClick(func() {
 			if err := unlinkOnYouTube(s, p.ID); err != nil {
 				s.tell(noticeOf(err))
 				return
 			}
 			s.forget("playlist:" + p.ID)
 			s.tell(notice(locales.MixSyncStopped(p.Title)))
-		}
+		})
 	}
 }
 
@@ -218,44 +214,44 @@ func (s *shell) bringingBack(key, id string, get func(ctx context.Context) (medi
 	}
 }
 
-// confirmMixDelete asks before the mix s.deleteID is deleted, while
-// s.deleting is set, and reports whether the user chose to delete it. Of
-// a mix kept in step, it asks whether to delete its playlist on YouTube
-// Music too, with a check box, off at first: also deletes it then, once
-// the mix is gone, and does nothing otherwise.
-func (s *shell) confirmMixDelete() (chosen bool, also func()) {
-	also = func() {}
-	link, linked := mixLinkOf(s, s.deleteID)
-	if !linked {
-		return s.confirm("delete-mix", &s.deleting, locales.CollectionDeleteMix(), locales.CollectionDeleteMixQuestion(s.deleteTitle), locales.LibraryDelete()), also
-	}
-	v := &s.mixSync
-	if v.deleteFor != s.deleteID {
-		v.deleteFor, v.deleteToo = s.deleteID, false
-	}
-	message := locales.CollectionDeleteMixQuestion(s.deleteTitle)
-	s.dialog(&s.deleting, dialogOptions{key: "delete-mix", title: locales.CollectionDeleteMix(), width: 480, alert: true, message: message}, func() {
-		ui.Text(message).Style(style.FontSize(s.lk.bodySize()))
-		// TODO(mygo 1.0): ui.Checkbox takes a signal in 1.0, not a pointer: keep v.deleteToo in a *ui.Signal and pass it
-		s.pointerKeys(ui.Checkbox(&v.deleteToo, locales.MixSyncDeleteToo()).Key("delete-mix-playlist"))
-	}, func() {
-		// TODO(mygo 1.0): this handler changes s.deleting, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		s.dialogButton("delete-mix-cancel", locales.ShortcutsCancel(), false).OnClick(func() {
-			s.deleting = false
-		})
-		// TODO(mygo 1.0): this handler changes chosen, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		s.dialogButton("delete-mix-ok", locales.LibraryDelete(), true).AutoFocus().OnClick(func() {
-			s.deleting, chosen = false, true
+// mixDeleteDialog asks before the mix deleteMixOf holds is deleted, and
+// deletes it, if the user agrees. Of a mix kept in step, it asks whether to
+// delete its playlist on YouTube Music too, with a check box, off at first:
+// also deletes it then, once the mix is gone.
+func (s *shell) mixDeleteDialog() {
+	dialogOf(s.deleteMixOf(), func(m mixSubject, open *ui.Signal[bool]) {
+		link, linked := mixLinkOf(s, m.id)
+		// delete deletes the mix, then its playlist too if the user chose.
+		also := ui.NewSignal(false)
+		del := func() {
+			if err := s.svc.Collection.DeletePlaylist(m.id); err != nil {
+				s.tell(noticeOf(err))
+				return
+			}
+			s.tell(player.Notice{Message: locales.LibraryDeleted(m.title)})
+			if linked && also.Peek() {
+				s.deleteLinkedPlaylist(m.title, link.Playlist)
+			}
+			s.navigate("/library/mixes")
+		}
+		message := locales.CollectionDeleteMixQuestion(m.title)
+		if !linked {
+			s.confirm("delete-mix", open, locales.CollectionDeleteMix(), message, locales.LibraryDelete(), del)
+			return
+		}
+		s.dialog(open, dialogOptions{key: "delete-mix", title: locales.CollectionDeleteMix(), width: 480, alert: true, message: message}, func() {
+			ui.Text(message).Style(style.FontSize(s.lk.bodySize()))
+			s.pointerKeys(ui.Checkbox(also, locales.MixSyncDeleteToo()).Key("delete-mix-playlist"))
+		}, func() {
+			s.dialogButton("delete-mix-cancel", locales.ShortcutsCancel(), false).OnClick(func() {
+				s.closeDialog(open)
+			})
+			s.dialogButton("delete-mix-ok", locales.LibraryDelete(), true).AutoFocus().OnClick(func() {
+				s.closeDialog(open)
+				del()
+			})
 		})
 	})
-	if !s.deleting {
-		v.deleteFor = ""
-	}
-	if chosen && v.deleteToo {
-		title, playlist := s.deleteTitle, link.Playlist
-		also = func() { s.deleteLinkedPlaylist(title, playlist) }
-	}
-	return chosen, also
 }
 
 // deleteLinkedPlaylist deletes from YouTube Music the playlist, by its

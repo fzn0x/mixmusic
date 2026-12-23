@@ -62,10 +62,20 @@ func (s *shell) trackList(key string, tracks []media.Track, o trackListOptions) 
 		items[i] = trackItem{i: i, t: t, key: key + "-" + count(i) + "-" + t.ID}
 	}
 	k := &s.lk
-	ui.List(items, func(it trackItem) string { return it.key }, func(it trackItem, _ ui.ListRow) {
-		s.trackRow(key, it.i, it.t, tracks, o)
-	}).RowHeight(k.row).MadeWhileShown(func(trackItem) bool { return true }).Style(s.pickList(key, tracks))
+	// A list in the page, which scrolls as a whole, makes at most 4,096
+	// rows, whose content it makes only as they show: a longer one, as a
+	// library of thousands of songs, is lists of listChunk rows, one after
+	// another, each of which shows all of its rows.
+	for from := 0; from < len(items); from += listChunk {
+		part := items[from:min(from+listChunk, len(items))]
+		ui.List(part, func(it trackItem) string { return it.key }, func(it trackItem, _ ui.ListRow) {
+			s.trackRow(key, it.i, it.t, tracks, o)
+		}).RowHeight(k.row).MadeWhileShown(func(trackItem) bool { return true }).Style(s.pickList(key, tracks))
+	}
 }
+
+// listChunk is how many rows a list of a page holds at most (trackList).
+const listChunk = 4000
 
 func (s *shell) trackRow(key string, i int, t media.Track, tracks []media.Track, o trackListOptions) {
 	// A finger swipes a phone's row aside to like the track, or to queue

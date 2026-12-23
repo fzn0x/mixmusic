@@ -49,8 +49,9 @@ const (
 // dragOrder makes el take the values of type T dragged onto it, as the
 // items of a list the user puts in order do: line says where the accent's
 // line shows while one is over it, none where the one dragged may not go
-// there, and drop moves it. While el itself is dragged it dims.
-func dragOrder[T any](s *shell, el ui.Element, line func(d T) orderLine, drop func(d T)) {
+// there, and drop moves it. While el itself is dragged it dims, which the
+// function it returns tells a binding.
+func dragOrder[T any](s *shell, el ui.Element, line func(d T) orderLine, drop func(d T)) (dragged func() bool) {
 	dragging := ui.NewSignal(false)
 	over := ui.NewSignal(lineNone)
 	el.OnDragging(func(on bool) { dragging.Set(on) })
@@ -73,6 +74,7 @@ func dragOrder[T any](s *shell, el ui.Element, line func(d T) orderLine, drop fu
 		style.When(is(lineBottom), style.Shadow(style.BoxShadow{Y: -2, Color: accent, Inset: true})),
 		style.When(is(lineTop), style.Shadow(style.BoxShadow{Y: 2, Color: accent, Inset: true})),
 		style.When(is(lineAround), style.Shadow(style.BoxShadow{Spread: 3, Color: accent, Inset: true})))
+	return dragging.Get
 }
 
 // movable lets the user move the track at i of the list of key, of n

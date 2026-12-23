@@ -247,7 +247,7 @@ func (s *shell) queueDraggable(row ui.Element, uid string) {
 		}
 		return queueDrag{uid}
 	})
-	dragOrder(s, row, func(d queueDrag) orderLine {
+	dragging := dragOrder(s, row, func(d queueDrag) orderLine {
 		switch from := at(d.uid); {
 		case from < 0 || d.uid == uid:
 			return lineNone
@@ -259,6 +259,11 @@ func (s *shell) queueDraggable(row ui.Element, uid string) {
 		s.p.Move(at(d.uid), at(uid))
 		tick(feelSelection)
 	})
+	// The copy that follows the pointer is the row, painted faded: a ground
+	// of its own, as a lifted card's, hides the rows it passes over, whose
+	// titles would show through its own (#1255).
+	k := &s.lk
+	row.Style(mygostyle.When(dragging, mygostyle.Background(col(over(nrgba(k.surface), nrgba(k.bg)))), mygostyle.Radius(k.radiusSm)))
 }
 
 // queueRowHeight is the height of an entry of the queue.
@@ -314,8 +319,12 @@ func (s *shell) queueRow(it player.Item, kind int) {
 		s.queueDraggable(row, uid)
 	}
 	// What the entry does as it swipes (rowswipe.go).
-	s.swipeEntry(row, rowKey, it, current || played)
+	slid := s.swipeEntry(row, rowKey, it, current || played)
+	row.Style(mygostyle.X(slid))
 	row.Children(func() {
+		ui.Show(func() bool { return slid() != 0 }, func() {
+			s.swipeStrip(rowKey, slid, s.queueSwipeActs(it, current))
+		})
 		if !played {
 			s.queuePickBox(uid, it)
 		}

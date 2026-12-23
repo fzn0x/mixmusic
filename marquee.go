@@ -130,14 +130,21 @@ func marqueeOffset(overflow float32, elapsed time.Duration) (offset float32, mov
 // paints the text inside a Draw closure that shifts it across once using
 // p.Now() and asks for no more frames once it returns to the start.
 func (s *shell) hoverScrollText(key, text string, size float32, weight int, color style.Color, hovered func() bool) {
+	ui.DynamicOn(func() string {
+		s.prefs.Get()
+		if mode := s.longTitlesMode(); mode != settings.LongTitlesScroll || !s.still() {
+			return mode
+		}
+		return settings.LongTitlesTooltip
+	}, func(mode string) { s.hoverTextAs(mode, key, text, size, weight, color, hovered) })
+}
+
+// hoverTextAs is hoverScrollText in mode, one of the settings' LongTitles.
+func (s *shell) hoverTextAs(mode, key, text string, size float32, weight int, color style.Color, hovered func() bool) {
 	c := ui.Current()
 	t := ui.Text(text).Key("mq-"+key).Style(style.FontSize(size), style.SingleLine(true), style.MinWidth(0))
 	if weight > 0 {
 		t.Style(style.FontWeight(style.Weight(weight)))
-	}
-	mode := s.longTitlesMode()
-	if mode == settings.LongTitlesScroll && s.still() {
-		mode = settings.LongTitlesTooltip
 	}
 	if text == "" || onPhone || c.Preferences().NoHover || hovered == nil && mode == settings.LongTitlesScroll {
 		t.Style(style.TextColor(color))

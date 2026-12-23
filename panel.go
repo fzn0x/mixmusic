@@ -20,7 +20,7 @@ import (
 // sidePanel is the panel at the end of the main pane, its right or, right to
 // left, its left: the queue, the lyrics, or the comments (comments.go).
 func (s *shell) sidePanel() {
-	k := &s.lk
+	k, pg := &s.lk, s.cur
 	panel := ui.Column().Style(mygostyle.Width(s.panelWidth), mygostyle.NoShrink(true),
 		mygostyle.Background(func() mygostyle.Color { s.prefs.Get(); return s.panelFill(k.surface) }))
 	// Swapped, the panel is at the start of the window: its room and its
@@ -45,14 +45,16 @@ func (s *shell) sidePanel() {
 	}
 	panel.Children(func() {
 		ui.DynamicOn(s.panel.Get, func(p string) {
-			switch p {
-			case panelQueue:
-				s.queuePanel()
-			case panelComments:
-				s.commentsPanel()
-			default:
-				s.lyricsPanel()
-			}
+			s.inPage(pg, func() {
+				switch p {
+				case panelQueue:
+					s.queuePanel()
+				case panelComments:
+					s.commentsPanel()
+				default:
+					s.lyricsPanel()
+				}
+			})
 		})
 	})
 }

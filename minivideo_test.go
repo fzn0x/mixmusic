@@ -20,10 +20,13 @@ import (
 // is a shape of w by h at 100%, at 100, 100, with the picture's web view
 // a nil one, which places nowhere, and its page fake. on is the mini
 // player's own setting of its video; the picture of music videos is on.
+// What the windows ask of the services is held, as the app's own ask for
+// the picture fails at once without yt-dlp, and for good.
 func miniVideoShell(t *testing.T, shape string, on bool, w, h int) (*shell, *ui.Tester, *fakeMini, *fakePage, media.Track) {
 	t.Helper()
 	track := musicVideo()
 	forgetMiniPlaces(t)
+	holdLoads(t)
 	s := newTestShell(t)
 	set := s.svc.Preferences.Get()
 	set.MusicVideos, set.MiniVideo, set.MiniShape = true, on, shape

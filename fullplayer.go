@@ -73,7 +73,7 @@ type fullPlayer struct {
 	// moved is when the pointer last moved over it or a key was pressed,
 	// woke set once one of them came since the frame before, keys while
 	// the last was a key, at the pointer's px, py; held is set while a
-	// control has the keyboard's focus, as the frame before told.
+	// control has the keyboard's focus.
 	moved      time.Time
 	woke, keys bool
 	px, py     float32
@@ -299,6 +299,7 @@ func (s *shell) fullPlayer() {
 		}
 		return any
 	})
+	ui.Watch(held.Get, func(v, _ bool) { f.held = v })
 	idle := ui.NewMemo(func() bool { return s.play.Get().Playing && quiet.Get() && !(keys.Get() && held.Get()) })
 	var cancel func()
 	wake := func(byKey bool) {

@@ -21,7 +21,12 @@ package main
 // lines to run across the screen held on its side; closed, the phone is
 // upright again, which turns its screen back.
 
-import "github.com/egoist/mygo"
+import (
+	"time"
+
+	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/ui"
+)
 
 // screenSize gives the size of the device's screen, in points, once MyGo
 // is ready to tell it; tests set it.
@@ -54,19 +59,32 @@ type orientationState struct {
 	// asked is how the screen may turn as MixMusic last asked: any way,
 	// the system's own, until it asks.
 	asked mygo.Orientation
+	// wait stops the next try to read the screen's size, while MyGo can't
+	// tell it yet.
+	wait func()
 }
+
+// screenWait is how long MixMusic waits before it asks for the screen's
+// size again, a frame.
+const screenWait = 16 * time.Millisecond
 
 // turnScreen lets a phone's screen turn the ways its size takes
 // (orientationsOf), as the window of w by h first shows, each time its
-// size changes, and as the lyrics stage opens or closes. Computers' and
-// TVs' screens turn as their systems do.
+// size changes, and as the lyrics stage opens or closes. While MyGo can't
+// tell the screen's size yet, it asks again a frame later. Computers'
+// and TVs' screens turn as their systems do.
 func (s *shell) turnScreen(w, h float32) {
 	stage := s.stageOpen().Peek()
 	if !onPhone || television() || s.orient.size == [2]float32{w, h} && s.orient.stage == stage {
 		return
 	}
 	sw, sh, ok := screenSize()
+	if s.orient.wait != nil {
+		s.orient.wait()
+		s.orient.wait = nil
+	}
 	if !ok {
+		s.orient.wait = ui.Current().After(screenWait, func() { s.turnScreen(w, h) })
 		return
 	}
 	s.orient.size, s.orient.stage = [2]float32{w, h}, stage

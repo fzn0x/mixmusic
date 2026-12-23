@@ -73,8 +73,12 @@ func (s *shell) lyricsRomaji(t media.Track, ly lyrics.Lyrics, where string, quie
 	// Romaji made before the dictionary came, for another track since, is
 	// made again, once: after the view, which may not write what it reads.
 	// Nothing tells the window the dictionary came for other lyrics: while
-	// these show without it, it looks again every second.
-	if v := &s.lyricsView.romaji; r.value.Readings != romaji.Read && v.again != key {
+	// these show without it, it looks again every second. While they are
+	// being made again, nothing asks once more: fetch drops the answer to an
+	// older ask, and lyrics that take longer to make than to ask for would
+	// never come.
+	making := r.again || r.asking
+	if v := &s.lyricsView.romaji; r.value.Readings != romaji.Read && v.again != key && !making {
 		if s.svc.Catalog.RomajiReady() {
 			v.again = key
 			ui.Current().Post(func() { s.refetch(key) })
@@ -87,7 +91,9 @@ func (s *shell) lyricsRomaji(t media.Track, ly lyrics.Lyrics, where string, quie
 		if !quiet {
 			s.lyricsNote(locales.LyricsKanjiDownloading())
 		}
-		s.awaitRomaji(key)
+		if !making {
+			s.awaitRomaji(key)
+		}
 	case romaji.Unavailable:
 		if quiet {
 			break

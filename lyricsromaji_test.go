@@ -111,12 +111,18 @@ func (g *gate) let() { g.opened.Do(func() { close(g.open) }) }
 // dictionary of the readings of kanji downloading from g.
 func romajiFrom(t *testing.T, g *gate) (*shell, *ui.Tester) {
 	t.Helper()
+	return romajiOf(t, g, kiteLines)
+}
+
+// romajiOf is romajiFrom for lyrics of lines.
+func romajiOf(t *testing.T, g *gate, lines []lyrics.Line) (*shell, *ui.Tester) {
+	t.Helper()
 	srv := httptest.NewServer(g)
 	t.Cleanup(srv.Close)
 	// The server closes once its answers are out.
 	t.Cleanup(g.let)
 	s := newTestShellOf(t, func(o *app.Options) { o.RomajiURL = srv.URL + "/ipa.dict" })
-	s.loads["lyrics:"+testTracks[0].ID] = &loaded[lyrics.Lyrics]{done: true, value: lyrics.Lyrics{Synced: true, Source: "Unison", Language: "ja", Lines: kiteLines}}
+	s.loads["lyrics:"+testTracks[0].ID] = &loaded[lyrics.Lyrics]{done: true, value: lyrics.Lyrics{Synced: true, Source: "Unison", Language: "ja", Lines: lines}}
 	st := s.svc.Preferences.Get()
 	st.LyricsRomanize = map[string]string{"ja": settings.RomanizeUnder}
 	if _, err := s.svc.Preferences.Set(st); err != nil {
@@ -220,6 +226,27 @@ func TestLyricsRomajiNextSong(t *testing.T) {
 	untilRomaji(t, s, tt, "kami no tako")
 	if tt.HasText(note) {
 		t.Errorf("the note stays: %q", tt.Texts())
+	}
+}
+
+// TestLyricsRomajiLongSong reads the kanji of a song as long as most are
+// once the dictionary downloaded, asking for them again once or twice: its
+// romaji take longer to make than to ask for, and an ask drops the answer
+// to the one before it.
+func TestLyricsRomajiLongSong(t *testing.T) {
+	data := moduleDictionary(t)
+	g := &gate{open: make(chan struct{}), answer: func(w http.ResponseWriter, r *http.Request) { w.Write(data) }}
+	lines := slices.Clone(kiteLines)
+	for i := range 80 {
+		lines = append(lines, lyrics.Line{TimeMs: 120000 + i*1000, Text: "今日の夜は長い東京の空を飛んで私の名前を呼んでくれ"})
+	}
+	s, tt := romajiOf(t, g, lines)
+	const note = "The readings of kanji are downloading: kanji show as they are until then."
+	until(t, s, tt, "the note of the download", func() bool { return tt.HasText(note) })
+	g.let()
+	until(t, s, tt, "the romaji", func() bool { return tt.HasText("kami no tako") && !tt.HasText(note) })
+	if l := s.loads[romajiKey(testTracks[0])].(*loaded[romaji.Lines]); l.asks > 3 {
+		t.Errorf("asked %d times for the romaji", l.asks)
 	}
 }
 

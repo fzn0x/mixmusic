@@ -54,7 +54,7 @@ func (s *shell) eightDRows(m *settings.SoundMood) {
 	s.row(locales.MoodPeriod(), locales.MoodPeriodAt(seconds), func() {
 		v := ui.NewSignal(m.Period)
 		ui.StepSlider(v, settings.MinEightDPeriod, settings.MaxEightDPeriod, settings.EightDPeriodStep).Key("mood-period").
-			Style(style.Width(200)).Label(locales.MoodPeriod()).OnChange(func() {
+			Style(style.Width(200)).Label(locales.MoodPeriod()).OnPress(s.slideHold()).OnChange(func() {
 			m.Period = settings.CleanEightDPeriod(v.Peek())
 			s.saveSoon("mood-period")
 		})

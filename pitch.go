@@ -130,7 +130,7 @@ func (s *shell) pitchSlider(key, label string, locked bool) ui.Element {
 	})
 	slider := ui.StepSlider(u, pitchSliderMin, pitchSliderMax, pitchSliderStep).Key(key).Label(label).Disabled(locked)
 	slider.Value(func() string { return pitchWords(s.prefs.Get().Pitch) })
-	slider.OnChange(func() {
+	slider.OnPress(s.slideHold()).OnChange(func() {
 		if !locked && u.Peek() != clamp(s.set.Pitch) {
 			// The save waits for the slider to rest, which makes the page of
 			// the settings again.

@@ -62,7 +62,7 @@ func (s *shell) backgroundSettings() {
 func (s *shell) levelRow(key, title, description string, value *int, lo, hi int, format string) {
 	s.row(title, description, func() {
 		v := ui.NewSignal(float64(*value))
-		ui.StepSlider(v, float64(lo), float64(hi), 1).Key(key).Style(style.Width(200)).Label(title).OnChange(func() {
+		ui.StepSlider(v, float64(lo), float64(hi), 1).Key(key).Style(style.Width(200)).Label(title).OnPress(s.slideHold()).OnChange(func() {
 			*value = int(v.Peek() + 0.5)
 			s.saveSoon(key)
 		})

@@ -178,7 +178,7 @@ func (s *shell) eqSliders() {
 				if share {
 					sl.Style(style.When(narrow, style.MaxWidth(style.Percent(100))))
 				}
-				sl.OnChange(func() {
+				sl.OnPress(s.slideHold()).OnChange(func() {
 					moved(v.Peek())
 					s.saveSoon("eq")
 				})

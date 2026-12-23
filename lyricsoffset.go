@@ -260,14 +260,14 @@ func (s *shell) lyricsTimingRow() {
 					// reads the timing, which may lie past its ends, where it stays.
 					ui.StepSlider(x, -edge, edge, settings.LyricsOffsetStep).Key("lyrics-offset").Style(style.Width(200), style.MinWidth(100)).
 						Label(locales.LyricsTimingEvery()).Value(func() string { x.Get(); return timingWords(d()) }).
-						OnChange(func() {
-							v := ms(-int(x.Peek()))
-							s.set.LyricsOffset = int(v / time.Millisecond)
-							s.saveSoon("lyrics-offset")
-							if f := s.drafts["lyrics-offset-ms"]; f != nil && !f.focused {
-								f.text.Set(k.sentence(timingWords(v)))
-							}
-						})
+						OnPress(s.slideHold()).OnChange(func() {
+						v := ms(-int(x.Peek()))
+						s.set.LyricsOffset = int(v / time.Millisecond)
+						s.saveSoon("lyrics-offset")
+						if f := s.drafts["lyrics-offset-ms"]; f != nil && !f.focused {
+							f.text.Set(k.sentence(timingWords(v)))
+						}
+					})
 					s.timingField("lyrics-offset-ms", locales.LyricsTimingEveryField(), d, set).Style(style.Width(132), style.NoShrink(true))
 				})
 				if narrow {

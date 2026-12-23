@@ -30,7 +30,7 @@ func (s *shell) lyricsLookRows() {
 		// The slider goes by whole percents, as the full-screen lyrics' does.
 		pct := ui.NewSignal(math.Round(s.set.LyricsTextSize * 100))
 		ui.StepSlider(pct, settings.MinLyricsTextSize*100, settings.MaxLyricsTextSize*100, settings.LyricsTextSizeStep*100).Key("lyrics-text-size").
-			Style(style.Width(200)).Label(locales.LyricsLookSize()).Value(func() string { return locales.LyricStyleSettingsSizePercent(int(pct.Get())) }).OnChange(func() {
+			Style(style.Width(200)).Label(locales.LyricsLookSize()).Value(func() string { return locales.LyricStyleSettingsSizePercent(int(pct.Get())) }).OnPress(s.slideHold()).OnChange(func() {
 			s.set.LyricsTextSize = pct.Peek() / 100
 			s.saveSoon("lyrics-text-size")
 		})
@@ -45,7 +45,7 @@ func (s *shell) lyricsLookRows() {
 	s.row(locales.LyricsLookSpacing(), locales.LyricsLookSpacingDesc(), func() {
 		x := ui.NewSignal(math.Round(s.set.LyricsSpacing*10) / 10)
 		ui.StepSlider(x, settings.MinLyricsSpacing, settings.MaxLyricsSpacing, settings.LyricsSpacingStep).Key("lyrics-spacing").
-			Style(style.Width(200)).Label(locales.LyricsLookSpacing()).Value(func() string { return speedLabel(x.Get()) }).OnChange(func() {
+			Style(style.Width(200)).Label(locales.LyricsLookSpacing()).Value(func() string { return speedLabel(x.Get()) }).OnPress(s.slideHold()).OnChange(func() {
 			s.set.LyricsSpacing = math.Round(x.Peek()*10) / 10
 			s.saveSoon("lyrics-spacing")
 		})

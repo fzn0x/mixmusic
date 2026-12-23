@@ -13,6 +13,13 @@ type stateSettings struct {
 	// slideSaves are the saves a slider's changes wait for, by its key
 	// (saveSoon).
 	slideSaves map[string]func()
+	// slideHolds is how many of the settings' sliders the pointer or a
+	// finger holds (slideHold), and slideDue whether a save waits for
+	// them to be let go.
+	slideHolds int
+	slideDue   bool
+	// slideCap cancels the longest wait of a save for a held slider.
+	slideCap func()
 
 	// onBattery is whether the computer ran on battery as refresh last read
 	// it.
@@ -41,6 +48,11 @@ type stateSettings struct {
 // the slider under the user's hand.
 const slideSaveAfter = 250 * time.Millisecond
 
+// slideHoldMost is the longest a save waits for a held slider to be let
+// go: one that never tells its release, as one whose page went from under
+// the pointer, delays the save no longer.
+const slideHoldMost = 5 * time.Second
+
 // saveSoon saves the settings when the slider of key has not moved for
 // slideSaveAfter. A slider's handler changes s.set, then calls it.
 func (s *shell) saveSoon(key string) {
@@ -56,8 +68,62 @@ func (s *shell) saveSoon(key string) {
 	}
 	s.slideSaves[key] = s.ctx.After(slideSaveAfter, func() {
 		delete(s.slideSaves, key)
-		s.save()
+		s.saveSlid()
 	})
+}
+
+// saveSlid saves what the sliders changed, once none is held: the save
+// makes the rows again, which would take a slider held still from under
+// the hand, and the drag with it.
+func (s *shell) saveSlid() {
+	if s.slideHolds > 0 && s.ctx != nil {
+		if !s.slideDue {
+			s.slideDue = true
+			s.slideCap = s.ctx.After(slideHoldMost, func() {
+				s.slideCap = nil
+				if s.slideDue {
+					s.slideDue = false
+					s.save()
+				}
+			})
+		}
+		return
+	}
+	s.slideDue = false
+	if s.slideCap != nil {
+		s.slideCap()
+		s.slideCap = nil
+	}
+	s.save()
+}
+
+// slideHold is the OnPress of a slider that saves with saveSoon: while
+// the pointer or a finger holds it, the save waits, and comes as it lets
+// go, or as the slider goes.
+func (s *shell) slideHold() func(down bool) {
+	held := false
+	letGo := func() {
+		if !held {
+			return
+		}
+		held = false
+		s.slideHolds = max(s.slideHolds-1, 0)
+		if s.slideDue && s.slideHolds == 0 {
+			s.saveSlid()
+		}
+	}
+	// A slider made again or gone while held tells no release: the save
+	// comes after what removed it.
+	ui.OnCleanup(func() { s.update(letGo) })
+	return func(down bool) {
+		switch {
+		case down && !held:
+			held = true
+			s.slideHolds++
+		case !down:
+			letGo()
+		}
+	}
 }
 
 // textDraft is the draft of the text field of key, made empty the first

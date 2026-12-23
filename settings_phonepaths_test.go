@@ -86,7 +86,8 @@ func TestPhoneCacheMoveShows(t *testing.T) {
 	defer func(was bool) { onPhone = was }(onPhone)
 	onPhone = true
 	s := newTestShell(t)
-	s.cache.moving, s.cache.moveDone, s.cache.moveTotal = true, 3, 10
+	s.startCacheMove()
+	s.cache.moved(3, 10)
 	tt := testerOf(t, s, 390, 14000)
 	show(s, tt, settingsPath("playback", ""))
 	if !tt.HasText(s.lk.sentence(locales.CacheSettingsMovingNow())) {

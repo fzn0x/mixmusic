@@ -128,6 +128,7 @@ func (s *shell) spectrumFor(path string) *spectrumFile {
 		s.update(func() {
 			if e.run == run {
 				fn()
+				s.touch()
 			}
 		})
 	}
@@ -204,10 +205,8 @@ func (s *shell) trackSpectrum(info app.TrackInfo) {
 	}
 	k := &s.lk
 	e := s.spectrumFor(f.Path)
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Column().Key("track-spectrum").Style(style.Gap(8)).Margin(8, 0, 0).Children(func() {
+	ui.Column().Key("track-spectrum").Style(style.Gap(8), style.Margin(8, 0, 0)).Children(func() {
 		ui.Text(k.sentence(locales.TrackInfoSpectrogram())).Style(style.FontSize(k.smallSize()), style.FontWeight(style.Weight(k.leadWeight())))
-		// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		switch {
 		case e.err != nil:
 			ui.Text(spectrumError(e.err)).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
@@ -223,8 +222,7 @@ func (s *shell) trackSpectrum(info app.TrackInfo) {
 			for _, l := range spectrumLines(*e.result) {
 				t := ui.Text(l.text).Style(style.FontSize(k.smallSize())).Selectable()
 				if l.warn {
-					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-					t.TextColor(k.danger)
+					t.Style(style.TextColor(k.danger))
 				}
 			}
 		}
@@ -238,7 +236,6 @@ func (s *shell) trackSpectrum(info app.TrackInfo) {
 func (s *shell) spectrogram(e *spectrumFile) {
 	k := &s.lk
 	r := e.result
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if e.bmp == nil && r.Image != nil {
 		// The bitmap keeps a copy of the pixels of its own.
 		e.bmp, r.Image = ui.NewBitmap(r.Image), nil
@@ -246,7 +243,6 @@ func (s *shell) spectrogram(e *spectrumFile) {
 	if e.bmp == nil {
 		return
 	}
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if spectra.scale == nil {
 		spectra.scale = ui.NewBitmap(spectrum.Scale(spectrumHeight))
 	}

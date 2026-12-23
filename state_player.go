@@ -17,6 +17,8 @@ type statePlayer struct {
 	loopTick *ui.Signal[int]
 	// commentsN backs commentsVer.
 	commentsN *ui.Signal[int]
+	// trackInfoID backs trackInfoSubject.
+	trackInfoID *ui.Signal[string]
 }
 
 // seekSig is the signal of the seek bars' value, made as the first bar is.
@@ -44,4 +46,13 @@ func (s *shell) commentsVer() *ui.Signal[int] {
 		s.commentsN = ui.NewSignal(0)
 	}
 	return s.commentsN
+}
+
+// trackInfoSubject is the ID of the track whose Track info shows, "" for
+// none (trackinfo.go).
+func (s *shell) trackInfoSubject() *ui.Signal[string] {
+	if s.trackInfoID == nil {
+		s.trackInfoID = ui.NewSignal("")
+	}
+	return s.trackInfoID
 }

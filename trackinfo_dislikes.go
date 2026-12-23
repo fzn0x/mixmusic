@@ -11,6 +11,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/dislikes"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -73,10 +74,6 @@ func init() { addSettings(dislikeRows, 10, (*shell).dislikesRow) }
 // info opens.
 func (s *shell) dislikesRow() {
 	s.row(locales.DislikesTitle(), locales.DislikesDesc(), func() {
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.switchOf(&s.set.ShowDislikes).Label(locales.DislikesTitle()).Changed() {
-			s.save()
-		}
+		s.toggle(func(x *settings.Settings) *bool { return &x.ShowDislikes }, locales.DislikesTitle()).Key("show-dislikes")
 	}, "return youtube dislike estimate votes track info")
 }

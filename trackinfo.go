@@ -59,6 +59,7 @@ func (s *shell) trackInfoItem(m *ui.Menu, t media.Track) {
 // more where they failed (trackinfolikes.go).
 func (s *shell) showTrackInfo(t media.Track) {
 	s.trackInfo = trackInfoView{open: true, track: t}
+	s.trackInfoSubject().Set(t.ID)
 	s.forget(trackInfoKey(t))
 	s.forgetFailedLikes(t)
 }
@@ -79,38 +80,43 @@ func (s *shell) playingSource(t media.Track) *player.Source {
 // trackInfoDialog shows the Track info of the track the dialog tells of,
 // over the window, with Close, and Show in Explorer or Finder for a file.
 func (s *shell) trackInfoDialog() {
-	c := ui.Current()
-	v := &s.trackInfo
-	if !v.open {
-		stopSpectra()
-		return
-	}
-	t := v.track
-	now := s.playingSource(t)
-	key := trackInfoKey(t)
-	l := fetch(s, key, func(ctx context.Context) (app.TrackInfo, error) { return trackInfoOf(s, ctx, t, now) })
-	at := c.Now()
-	if v.opened.IsZero() {
-		v.opened, v.asked = at, at
-	}
-	// The track started or stopped playing, or the engine opens it a
-	// moment after it's asked to: what the dialog shows is asked again.
-	if l.done && l.err == nil && (l.value.Playing != (now != nil) || waitsForEngine(l.value, now)) &&
-		at.Sub(v.asked) >= time.Second && at.Sub(v.opened) < trackInfoWait {
-		v.asked = at
-		s.refetch(key)
-	}
-	s.dialog(&v.open, dialogOptions{key: "track-info", title: locales.TrackInfoTitle(), width: 560}, func() {
-		s.trackInfoBody(t, l)
-	}, func() {
-		if f := l.value.File; l.done && f != nil && f.Kind != app.FileCache && f.Problem != locales.TrackInfoFileNotFound() {
-			s.dialogButton("track-info-show", strings.ToLower(showInFolderLabel()), false).OnClick(func() {
-				showInFolder(f.Path)
-			})
+	dialogOf(s.trackInfoSubject(), func(_ string, open *ui.Signal[bool]) {
+		v := &s.trackInfo
+		c := ui.Current()
+		ui.OnCleanup(stopSpectra)
+		t := v.track
+		now := s.playingSource(t)
+		key := trackInfoKey(t)
+		v.opened = c.Now()
+		// info is what the dialog tells, read as the island of its body is made;
+		// the actions follow it.
+		info := func() *loaded[app.TrackInfo] {
+			return fetch(s, key, func(ctx context.Context) (app.TrackInfo, error) { return trackInfoOf(s, ctx, t, now) })
 		}
-		// TODO(mygo 1.0): this handler changes v.open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		s.dialogButton("track-info-close", locales.TrackInfoClose(), true).AutoFocus().OnClick(func() {
-			v.open = false
+		s.dialog(open, dialogOptions{key: "track-info", title: locales.TrackInfoTitle(), width: 560}, func() {
+			s.island(func() {
+				l := info()
+				// The track started or stopped playing, or the engine opens it a
+				// moment after it's asked to: what the dialog shows is asked
+				// again, once a second.
+				if l.done && l.err == nil && (l.value.Playing != (now != nil) || waitsForEngine(l.value, now)) &&
+					c.Now().Sub(v.opened) < trackInfoWait {
+					ui.OnCleanup(c.After(time.Second, func() { s.refetch(key) }))
+				}
+				s.trackInfoBody(t, l)
+			})
+		}, func() {
+			s.island(func() {
+				l := info()
+				if f := l.value.File; l.done && f != nil && f.Kind != app.FileCache && f.Problem != locales.TrackInfoFileNotFound() {
+					s.dialogButton("track-info-show", strings.ToLower(showInFolderLabel()), false).OnClick(func() {
+						showInFolder(f.Path)
+					})
+				}
+			})
+			s.dialogButton("track-info-close", locales.TrackInfoClose(), true).AutoFocus().OnClick(func() {
+				s.closeDialog(open)
+			})
 		})
 	})
 }
@@ -144,12 +150,10 @@ func (s *shell) trackInfoBody(t media.Track, l *loaded[app.TrackInfo]) {
 	k := &s.lk
 	ui.Column().Style(style.Gap(4)).Children(func() {
 		ui.Text(t.Title).Style(style.FontSize(k.bodySize()), style.FontWeight(style.Weight(k.leadWeight()))).Selectable()
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if line := trackByline(t); line != "" {
 			ui.Text(line).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted)).Selectable()
 		}
 	})
-	// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	switch {
 	case !l.done:
 		ui.Text(locales.TrackInfoReading()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
@@ -175,10 +179,8 @@ func (s *shell) trackInfoBody(t media.Track, l *loaded[app.TrackInfo]) {
 		s.infoRows(rows)
 	}
 	s.streamCopy(l.value.Stream)
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if rows := tagRows(l.value); len(rows) > 0 {
-		// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-		ui.Text(k.sentence(locales.TrackInfoTags())).Style(style.FontSize(k.smallSize()), style.FontWeight(style.Weight(k.leadWeight()))).Margin(8, 0, 0)
+		ui.Text(k.sentence(locales.TrackInfoTags())).Style(style.FontSize(k.smallSize()), style.FontWeight(style.Weight(k.leadWeight())), style.Margin(8, 0, 0))
 		s.infoRows(rows)
 	}
 	s.trackCopies(t, l.value)
@@ -214,8 +216,7 @@ func (s *shell) infoRows(rows []infoRow) {
 				ui.Text(r.label).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Width(112), style.NoShrink(true))
 				v := ui.Text(r.value).Style(style.FontSize(k.smallSize()), style.Grow(1), style.Shrink(1), style.MinWidth(0)).Selectable()
 				if r.problem {
-					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-					v.TextColor(k.danger)
+					v.Style(style.TextColor(k.danger))
 				}
 			})
 		}

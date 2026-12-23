@@ -61,8 +61,7 @@ func (s *shell) streamCopy(st *app.TrackStream) {
 		return
 	}
 	k := &s.lk
-	// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-	ui.Row().Style(style.Gap(16), style.Align(style.Center)).Margin(8, 0, 0).Children(func() {
+	ui.Row().Style(style.Gap(16), style.Align(style.Center), style.Margin(8, 0, 0)).Children(func() {
 		s.button("track-info-copy-url", locales.TrackInfoCopyURL(), false).OnClick(func() {
 			copyText(st.URL)
 			s.tell(notice(locales.TrackInfoCopied()))

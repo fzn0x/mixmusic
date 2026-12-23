@@ -18,6 +18,26 @@ type stateWindows struct {
 	miniSettling func()
 	// fullN and screenN back fullSig and screenSig.
 	fullN, screenN *ui.Signal[bool]
+	// fullColN, fullHoldN back fullColumnSig and fullHoldSig.
+	fullColN, fullHoldN *ui.Signal[int]
+}
+
+// fullColumnSig is what the full-screen player's column shows
+// (s.full.column, for the handlers).
+func (s *shell) fullColumnSig() *ui.Signal[int] {
+	if s.fullColN == nil {
+		s.fullColN = ui.NewSignal(int(s.full.column))
+	}
+	return s.fullColN
+}
+
+// fullHoldSig counts the controls the full-screen player keeps shown by
+// the keyboard's focus (fullHold).
+func (s *shell) fullHoldSig() *ui.Signal[int] {
+	if s.fullHoldN == nil {
+		s.fullHoldN = ui.NewSignal(0)
+	}
+	return s.fullHoldN
 }
 
 // miniTick counts the changes of the mini player's plain state (s.mini)

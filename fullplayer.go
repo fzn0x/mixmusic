@@ -23,6 +23,7 @@ package main
 // A phone's now playing sheet fills its screen already: phones have none.
 
 import (
+	"slices"
 	"time"
 
 	"github.com/egoist/mygo"
@@ -77,6 +78,9 @@ type fullPlayer struct {
 	woke, keys bool
 	px, py     float32
 	held       bool
+	// holders are the controls that keep it shown while the keyboard's focus
+	// is in them (fullHold).
+	holders []ui.Element
 	// awake lets the display sleep again, while it's kept awake.
 	awake func()
 	// foot is the height of the names and the controls over a music video
@@ -108,9 +112,11 @@ func (s *shell) openFullPlayer() {
 		return
 	}
 	if s.stage.open {
-		s.stage.open, f.column = false, fullLyrics
+		s.stage.open = false
+		s.setFullColumn(fullLyrics)
 	}
-	f.open, f.path, f.moved, f.woke = true, s.router.Location(), time.Time{}, false
+	f.open, f.path = true, s.router.Location()
+	s.fullSig().Set(true)
 	if s.main {
 		fullPlayerShows.Store(true)
 	}
@@ -128,6 +134,7 @@ func (s *shell) closeFullPlayer() {
 		return
 	}
 	f.open = false
+	s.fullSig().Set(false)
 	if s.main {
 		fullPlayerShows.Store(false)
 	}
@@ -137,6 +144,7 @@ func (s *shell) closeFullPlayer() {
 		// opened again before the window tells it left asks for full
 		// screen again, and isn't closed by that leave (fullScreenChanged).
 		f.asked, s.screen.on = false, false
+		s.screenSig().Set(false)
 		s.setFullScreen(false)
 	}
 }
@@ -157,30 +165,46 @@ func (s *shell) fullPlayerLeft() {
 	s.closeFullPlayer()
 }
 
-// fullOpen reports whether the full-screen player is open.
-func (s *shell) fullOpen() bool { return s.full.open }
+// fullOpen reports whether the full-screen player is open: read in a
+// binding, it follows it.
+func (s *shell) fullOpen() bool { return s.fullSig().Get() }
 
-// fullPlayerShown tells whether the full-screen player shows in this
-// frame: while it's open, something plays, and the page it opened over
-// shows under it. It closes otherwise. The display stays awake while it
-// shows and music plays, and the window shows.
-func (s *shell) fullPlayerShown() bool {
+// fullPlayerShown tells whether the full-screen player shows: while it's
+// open. It closes, and lets the display sleep, as nothing plays or the page
+// it opened over goes (keepFullPlayer).
+func (s *shell) fullPlayerShown() bool { return s.fullSig().Get() }
+
+// keepFullPlayer closes the full-screen player once nothing plays, or the
+// page it opened over is not the one shown, and keeps the display awake
+// while it shows and music plays, and the window shows.
+func (s *shell) keepFullPlayer() {
 	c := ui.Current()
 	f := &s.full
-	if f.open {
-		if _, ok := s.st.Current(); !ok || s.router.Location() != f.path {
+	hidden := c.WindowHidden()
+	ui.Watch(func() bool {
+		if !s.fullSig().Get() {
+			return false
+		}
+		_, ok := s.play.Get().Current()
+		return !ok || s.router.Location() != f.path
+	}, func(gone, _ bool) {
+		if gone {
 			s.closeFullPlayer()
 		}
-	}
-	// TODO(mygo 1.0): c.WindowHidden() returns a ui.Reader[bool] in 1.0: read it with Get in a binding to follow it
-	if f.open && s.st.Playing && !c.WindowHidden() {
-		if f.awake == nil {
+	})
+	ui.Watch(func() bool { return s.fullSig().Get() && s.play.Get().Playing && !hidden.Get() }, func(awake, _ bool) {
+		if !awake {
+			s.letSleep()
+		} else if f.awake == nil {
 			f.awake = keepDisplayAwake(locales.FullPlayerAwake())
 		}
-	} else {
-		s.letSleep()
-	}
-	return f.open
+	})
+}
+
+// setFullColumn sets what the full-screen player's column shows.
+func (s *shell) setFullColumn(col fullColumn) {
+	s.full.column = col
+	s.fullColumnSig().Set(int(col))
 }
 
 // letSleep lets the display sleep again, if the full-screen player kept it
@@ -232,6 +256,25 @@ func fullPad(w float32) float32 { return min(max(0.03*w, 24), 64) }
 // cover, a title of two lines among them.
 func (s *shell) fullControlsRoom() float32 { return 2.6*s.lk.size(1.75) + 150 }
 
+// fullKey is what the full-screen player's parts are made of, and made
+// again as it changes: the window's size, what its column shows, the song
+// and whether it has a picture, and the height of the names and controls
+// over a music video, which the lyrics on it rise above.
+type fullKey struct {
+	w, h, foot float32
+	column     fullColumn
+	video      bool
+	uid        string
+}
+
+// fullHold has the full-screen player's controls el keep them shown while
+// the keyboard's focus is in it.
+func (s *shell) fullHold(el ui.Element) {
+	f := &s.full
+	f.holders = append(slices.DeleteFunc(f.holders, func(x ui.Element) bool { return !x.Valid() }), el)
+	ui.Current().Post(func() { s.fullHoldSig().Set(s.fullHoldSig().Peek() + 1) })
+}
+
 // fullPlayer builds the full-screen player over the window's whole box.
 // The box takes the keyboard's focus as it opens, and as the user clicks
 // what is nothing to press, so that it sees the keys pressed; a focused
@@ -239,59 +282,82 @@ func (s *shell) fullControlsRoom() float32 { return 2.6*s.lk.size(1.75) + 150 }
 func (s *shell) fullPlayer() {
 	c := ui.Current()
 	f := &s.full
-	cur, _ := s.st.Current()
-	t := cur.Track
-	// TODO(mygo 1.0): c.Size() returns a ui.Reader[ui.Size] (.Get().Width, .Get().Height) in 1.0: read it with Get in a binding to follow it
-	w, h := c.Size()
-	now := c.Now()
-	// TODO(mygo 1.0): .Size(w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	root := ui.Box().Key("full-player").Style(style.Width(w), style.Height(h), style.NoShrink(true)).Label(locales.FullPlayerTitle()).Focusable().FocusRing(false).AutoFocus()
-	// The pointer moving over it, a press or a key wake the controls.
-	// TODO(mygo 1.0): PointerPosition is gone: .OnPointerMove(func(x, y float32) { … }), or X and Y of .OnPointer's ui.PointerEvent
-	if x, y, in := root.PointerPosition(); in && (x != f.px || y != f.py) {
-		f.px, f.py, f.woke, f.keys = x, y, true, false
+	size := c.Size()
+	root := ui.Box().Key("full-player").Style(style.Width(func() float32 { return size.Get().Width }), style.Height(func() float32 { return size.Get().Height }), style.NoShrink(true)).
+		Label(locales.FullPlayerTitle()).Focusable().FocusRing(false).AutoFocus()
+	// The pointer moving over it, a press or a key wake the controls, which
+	// fade once nothing woke them for fullIdle while music plays, unless a
+	// control the keys moved to has the keyboard's focus.
+	quiet, keys := ui.NewSignal(false), ui.NewSignal(false)
+	held := ui.NewMemo(func() bool {
+		s.fullHoldSig().Get()
+		any := false
+		for _, e := range f.holders {
+			if e.Valid() && e.FocusWithin() {
+				any = true
+			}
+		}
+		return any
+	})
+	idle := ui.NewMemo(func() bool { return s.play.Get().Playing && quiet.Get() && !(keys.Get() && held.Get()) })
+	var cancel func()
+	wake := func(byKey bool) {
+		if cancel != nil {
+			cancel()
+		}
+		quiet.Set(false)
+		keys.Set(byKey)
+		cancel = c.After(fullIdle, func() { quiet.Set(true) })
 	}
+	ui.OnCleanup(func() {
+		if cancel != nil {
+			cancel()
+		}
+		f.holders = nil
+	})
+	c.Post(func() { wake(false) })
+	root.OnPointerMove(func(x, y float32) {
+		if x != f.px || y != f.py {
+			f.px, f.py = x, y
+			wake(false)
+		}
+	})
 	root.ObserveInput(func(ev ui.InputEvent) {
 		switch ev.Kind {
 		case ui.InputKeyDown:
-			f.woke, f.keys = true, true
+			wake(true)
 		case ui.InputPointerDown:
-			f.woke, f.keys = true, false
+			wake(false)
 		}
 	})
-	if f.woke || f.moved.IsZero() {
-		f.moved, f.woke = now, false
+	fade := ui.AnimateTo(func() float32 { return pick(idle.Get(), float32(fullDim), 1) }, ui.Animation{Duration: pick(c.Preferences().ReduceMotion, time.Millisecond, fullFade)})
+	foot := ui.NewSignal(float32(0))
+	key := func() fullKey {
+		s.play.Get()
+		s.prefs.Get()
+		sz := size.Get()
+		_, video := s.videoTrack()
+		return fullKey{w: sz.Width, h: sz.Height, foot: foot.Get(), column: fullColumn(s.fullColumnSig().Get()), video: video, uid: s.curUID.Get()}
 	}
-	quiet := now.Sub(f.moved)
-	idle := s.st.Playing && quiet >= fullIdle && !(f.keys && f.held)
-	if s.st.Playing && quiet < fullIdle {
-		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-		c.After(fullIdle - quiet)
-	}
-	fade := float32(1)
-	if idle {
-		fade = fullDim
-	}
-	if !c.Preferences().ReduceMotion {
-		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		fade = root.Animate("fade", fade, fullFade)
-	}
-	// The controls tell again whether they have the focus.
-	f.held = false
 	root.Children(func() {
-		rec, video := s.videoTrack()
-		switch {
-		case f.column == fullNone && video:
-			s.fullOverVideo(t, rec, w, h, fade)
-		case f.column == fullNone:
-			s.fullAlone(t, w, h, fade)
-		default:
-			s.fullBeside(t, w, h, fade)
-		}
-		s.fullClose(w, fade)
-		if idle {
-			s.fullHidePointer(w, h)
-		}
+		ui.DynamicOn(key, func(k fullKey) {
+			cur, ok := s.st.Current()
+			if !ok {
+				return
+			}
+			t := cur.Track
+			rec, _ := s.videoTrack()
+			switch {
+			case k.column == fullNone && k.video:
+				s.fullOverVideo(t, rec, k.w, k.h, k.foot, foot, fade)
+			case k.column == fullNone:
+				s.fullAlone(t, k.w, k.h, fade.Get)
+			default:
+				s.fullBeside(t, k.w, k.h, fade.Get)
+			}
+			s.fullClose(k.w, fade.Get)
+			ui.Show(idle.Get, func() { s.fullHidePointer(k.w, k.h, wake) })
+		})
 	})
 }
 
@@ -299,16 +365,10 @@ func (s *shell) fullPlayer() {
 // player, the lyrics, the buttons and the picture of a music video
 // included, which set a pointer of their own. The first turn of the wheel
 // or press wakes the controls, as a move does, and goes no further.
-func (s *shell) fullHidePointer(w, h float32) {
-	f := &s.full
-	// TODO(mygo 1.0): HandleInput is gone: use OnPointer, OnPointerMove, OnKey, OnScroll and OnTouch
-	ui.Box().Key("full-idle").Style(style.Position(style.Absolute), style.Top(0), style.Left(0), style.Width(w), style.Height(h), style.Cursor(style.CursorNone)).HandleInput(func(ev ui.InputEvent) bool {
-		// TODO(mygo 1.0): this ui.InputKind is gone: use OnPointer (ui.PointerEvent), OnPointerMove, OnKey (ui.KeyEvent), OnScroll, OnPinch and OnTouch
-		if ev.Kind == ui.InputScroll {
-			f.woke = true
-			return true
-		}
-		return false
+func (s *shell) fullHidePointer(w, h float32, wake func(byKey bool)) {
+	ui.Box().Key("full-idle").Style(style.Position(style.Absolute), style.Top(0), style.Left(0), style.Width(w), style.Height(h), style.Cursor(style.CursorNone)).OnScroll(func(ui.ScrollEvent) bool {
+		wake(false)
+		return true
 	})
 }
 
@@ -326,11 +386,9 @@ func (s *shell) fullArt(t media.Track, boxW, boxH float32) {
 
 // fullAlone lays the full-screen player out with no column: the cover in
 // the middle, the names and the controls under it.
-func (s *shell) fullAlone(t media.Track, w, h, fade float32) {
+func (s *shell) fullAlone(t media.Track, w, h float32, fade func() float32) {
 	pad := fullPad(w)
 	art := max(min(h-3*pad-s.fullControlsRoom(), w-2*pad), 120)
-	// TODO(mygo 1.0): .Padding(pad) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Gap(pad / 2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Column().Style(style.Width(w), style.Height(h), style.Padding(pad), style.Gap(pad/2), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
 		s.fullArt(t, w-2*pad, art)
 		s.fullControls(t, min(w-2*pad, 760), fade)
@@ -339,17 +397,12 @@ func (s *shell) fullAlone(t media.Track, w, h, fade float32) {
 
 // fullBeside lays the full-screen player out with its column at the end:
 // the cover, the names and the controls in the room left beside it.
-func (s *shell) fullBeside(t media.Track, w, h, fade float32) {
+func (s *shell) fullBeside(t media.Track, w, h float32, fade func() float32) {
 	pad := fullPad(w)
 	column := min(max(0.4*w, 340), 820)
 	left := max(w-column-3*pad, 240)
 	art := max(min(h-3*pad-s.fullControlsRoom(), left), 120)
-	// TODO(mygo 1.0): .Padding(pad) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Gap(pad) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Row().Style(style.Width(w), style.Height(h), style.Padding(0, pad), style.Gap(pad)).Children(func() {
-		// TODO(mygo 1.0): .Width(left) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(pad) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Gap(pad / 2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(style.Width(left), style.Height(h), style.NoShrink(true), style.Padding(pad, 0), style.Gap(pad/2), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
 			s.fullArt(t, left, art)
 			s.fullControls(t, left, fade)
@@ -362,23 +415,32 @@ func (s *shell) fullBeside(t media.Track, w, h, fade float32) {
 // music video, which fills the screen on black: the names and the controls
 // over its foot, on a band of the ground that fades in under them, and the
 // lyrics on the video above them.
-func (s *shell) fullOverVideo(t, rec media.Track, w, h, fade float32) {
+func (s *shell) fullOverVideo(t, rec media.Track, w, h, footH float32, foot *ui.Signal[float32], fade *ui.Animated) {
 	k := &s.lk
 	f := &s.full
 	pad := fullPad(w)
-	f.lift = f.foot
+	f.lift = footH
 	ui.Box().Key("full-video").Style(style.Width(w), style.Height(h), style.Background(style.RGB(0, 0, 0)), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
 		s.videoSleeveIn(t, rec, w, h, true)
 	})
 	f.lift = 0
 	bg := k.bg
-	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-	foot := ui.Column().Key("full-foot").Style(style.Position(style.Absolute), style.Left(0), style.Right(0), style.Bottom(0), style.Align(style.Center)).Padding(3*pad, pad, pad)
-	foot.Draw(func(p *ui.Painter, r ui.Rect) {
-		p.FillGradient(r, ui.LinearGradient{From: withAlpha(bg, 0), To: withAlpha(bg, 0.92*float64(fade)), Angle: 180}, 0)
+	band := ui.Column().Key("full-foot").Style(style.Position(style.Absolute), style.Left(0), style.Right(0), style.Bottom(0), style.Align(style.Center), style.Padding(3*pad, pad, pad))
+	ui.Effect(func() {
+		fade.Get()
+		band.Repaint()
 	})
-	f.foot = foot.Bounds().H
-	foot.Children(func() { s.fullControls(t, min(w-2*pad, 900), fade) })
+	band.Draw(func(p *ui.Painter, r ui.Rect) {
+		p.FillGradient(r, ui.LinearGradient{From: withAlpha(bg, 0), To: withAlpha(bg, 0.92*float64(fade.Peek())), Angle: 180}, 0)
+	})
+	// The lyrics on the video rise above the band: once it is laid out, the
+	// player is made again with its height.
+	ui.Watch(band.Size().Get, func(sz ui.Size, _ ui.Size) {
+		if sz.Height > 0 && sz.Height != foot.Peek() {
+			foot.Set(sz.Height)
+		}
+	})
+	band.Children(func() { s.fullControls(t, min(w-2*pad, 900), fade.Get) })
 }
 
 // fullControls are the names and the controls of the full-screen player,
@@ -387,10 +449,10 @@ func (s *shell) fullOverVideo(t, rec media.Track, w, h, fade float32) {
 // dislike, the transport with shuffle and repeat, the video's switch with
 // its quality and Lyrics on the video (#602), the column's, and the
 // volume.
-func (s *shell) fullControls(t media.Track, width, fade float32) {
+func (s *shell) fullControls(t media.Track, width float32, fade func() float32) {
 	k := &s.lk
 	ctl := ui.Column().Key("full-controls").Style(style.Width(width), style.Gap(12), style.Align(style.Center), style.Opacity(fade))
-	s.full.held = s.full.held || ctl.FocusWithin()
+	s.fullHold(ctl)
 	ctl.Children(func() {
 		ui.Text(t.Title).Style(style.FontSize(k.size(1.75)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.TextAlign(style.Center), style.MaxLines(2))
 		ui.Row().Style(style.Gap(8), style.Wrap(true), style.Justify(style.Center), style.Align(style.Center)).Children(func() {
@@ -401,8 +463,7 @@ func (s *shell) fullControls(t media.Track, width, fade float32) {
 				if t.Album.ID == "" {
 					ui.Text(t.Album.Name).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 				} else {
-					// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-					link := s.buttonBase().Label(t.Album.Name).Style(style.Cursor(style.CursorPointer))
+					link := s.buttonBase().Key("full-album").Label(t.Album.Name).Style(style.Cursor(style.CursorPointer))
 					link.OnClick(func() {
 						s.navigate(albumPath(t.Album.ID))
 					})
@@ -432,17 +493,19 @@ func (s *shell) fullControls(t media.Track, width, fade float32) {
 // fullColumnButtons choose what the column shows: the lyrics, or an
 // episode's details, and what plays next; the one it shows closes it.
 func (s *shell) fullColumnButtons() {
-	f := &s.full
 	choose := func(col fullColumn) {
-		if f.column == col {
+		if fullColumn(s.fullColumnSig().Peek()) == col {
 			col = fullNone
 		}
-		f.column = col
+		s.setFullColumn(col)
 	}
-	s.iconButton("full-lyrics", s.lyricsIcon(), s.lyricsTitle(), f.column == fullLyrics, 18).OnClick(func() {
+	showing := func(col fullColumn) func() bool {
+		return func() bool { return fullColumn(s.fullColumnSig().Get()) == col }
+	}
+	s.iconButtonLive("full-lyrics", is(s.lyricsIcon()), is(s.lyricsTitle()), showing(fullLyrics), 18).OnClick(func() {
 		choose(fullLyrics)
 	})
-	s.iconButton("full-queue", "queue", locales.PanelUpNext(), f.column == fullQueue, 18).OnClick(func() {
+	s.iconButtonLive("full-queue", is("queue"), is(locales.PanelUpNext()), showing(fullQueue), 18).OnClick(func() {
 		choose(fullQueue)
 	})
 }
@@ -451,7 +514,7 @@ func (s *shell) fullColumnButtons() {
 // wide and h high: its head, whose buttons make the lyrics smaller and
 // larger, then the lyrics, an episode's details, or what plays next. Its
 // head leaves room at the end for the close button.
-func (s *shell) fullColumn(t media.Track, w, width, h, fade float32) {
+func (s *shell) fullColumn(t media.Track, w, width, h float32, fade func() float32) {
 	k := &s.lk
 	f := &s.full
 	pad := fullPad(w)
@@ -460,22 +523,20 @@ func (s *shell) fullColumn(t media.Track, w, width, h, fade float32) {
 		if f.column == fullQueue {
 			title = locales.PanelUpNext()
 		}
-		// TODO(mygo 1.0): .PaddingTop(pad / 2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .PaddingEnd(pad/2 + 44) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.PaddingEnd(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		head := ui.Row().Key("full-column-head").Style(style.NoShrink(true), style.Padding(pad/2, 0, 8, 0), style.PaddingStart(24), style.PaddingEnd(pad/2+44), style.Gap(4), style.Align(style.Center), style.Opacity(fade))
-		f.held = f.held || head.FocusWithin()
+		s.fullHold(head)
 		head.Children(func() {
 			ui.Text(k.words(title)).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.SingleLine(true), style.Grow(1), style.MinWidth(0))
 			if f.column != fullLyrics || t.IsEpisode() {
 				return
 			}
-			size := fullLyricsSize(w, s.set.FullPlayerLyricsMove)
+			size := func() int { return fullLyricsSize(w, s.prefs.Get().FullPlayerLyricsMove) }
 			s.iconButton("full-smaller", "textSmaller", locales.FloatingLyricsSmaller(), false, 18).
-				Disabled(size <= settings.MinFullPlayerLyrics).OnClick(func() {
+				Disabled(func() bool { return size() <= settings.MinFullPlayerLyrics }).OnClick(func() {
 				s.moveFullLyrics(w, -settings.FullPlayerLyricsStep)
 			})
 			s.iconButton("full-larger", "textLarger", locales.FloatingLyricsLarger(), false, 18).
-				Disabled(size >= settings.MaxFullPlayerLyrics).OnClick(func() {
+				Disabled(func() bool { return size() >= settings.MaxFullPlayerLyrics }).OnClick(func() {
 				s.moveFullLyrics(w, settings.FullPlayerLyricsStep)
 			})
 		})
@@ -489,12 +550,10 @@ func (s *shell) fullColumn(t media.Track, w, width, h, fade float32) {
 
 // fullClose is the button that closes the full-screen player, at its top
 // end corner.
-func (s *shell) fullClose(w, fade float32) {
+func (s *shell) fullClose(w float32, fade func() float32) {
 	pad := fullPad(w)
-	// TODO(mygo 1.0): .Top(pad / 2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .End(pad / 2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.InsetEnd(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	box := ui.Box().Key("full-close").Style(style.Position(style.Absolute), style.Top(pad/2), style.InsetEnd(pad/2), style.Opacity(fade))
-	s.full.held = s.full.held || box.FocusWithin()
+	s.fullHold(box)
 	box.Children(func() {
 		s.iconButton("full-close-button", "close", locales.FullPlayerClose(), false, 20).OnClick(func() {
 			s.closeFullPlayer()
@@ -505,9 +564,8 @@ func (s *shell) fullClose(w, fade float32) {
 // fullPlayerButton opens the full-screen player, on the now playing page:
 // a computer's, as a phone's now playing sheet fills its screen already.
 func (s *shell) fullPlayerButton(key string, size float32) {
-	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-	if !onPhone && s.iconButton(key, "fullPlayer", locales.FullPlayerTitle(), false, size).Clicked() {
-		s.openFullPlayer()
+	if !onPhone {
+		s.iconButton(key, "fullPlayer", locales.FullPlayerTitle(), false, size).OnClick(s.openFullPlayer)
 	}
 }
 
@@ -518,20 +576,17 @@ func (s *shell) fullPlayerButton(key string, size float32) {
 func (s *shell) coverWithFullPlayer(size float32, cover func()) {
 	k := &s.lk
 	box := ui.Box().Key("player-art-box").Style(style.Width(size), style.Height(size), style.NoShrink(true))
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	hovered := box.Hovered()
+	hovered, focused := ui.NewSignal(false), ui.NewSignal(false)
+	box.OnHover(hovered.Set)
 	box.Children(func() {
 		cover()
 		if onPhone {
 			return
 		}
 		label := locales.FullPlayerTitle()
-		// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-		b := s.buttonBase().Style(style.Position(style.Absolute), style.Top(4), style.InsetEnd(4), style.Width(26), style.Height(26), style.Radius(13), style.Background(k.scrim), style.Cursor(style.CursorPointer)).Label(label).Tooltip(label)
-		if !hovered && !b.FocusVisible() {
-			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-			b.Style(ui.LiveOpacity(0))
-		}
+		b := s.buttonBase().Key("player-full").Style(style.Position(style.Absolute), style.Top(4), style.InsetEnd(4), style.Width(26), style.Height(26), style.Radius(13), style.Background(k.scrim), style.Cursor(style.CursorPointer),
+			style.Opacity(func() float32 { return b2f(hovered.Get() || focused.Get()) })).Label(label).Tooltip(label)
+		b.OnFocus(func(bool) { focused.Set(b.FocusVisible()) })
 		b.OnClick(func() {
 			s.openFullPlayer()
 		})

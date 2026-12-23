@@ -104,12 +104,14 @@ func listening(n int) string {
 // and shows its page.
 func (s *shell) startRoom() {
 	s.rooms.starting = true
+	s.roomsChanged()
 	go func() {
 		err := s.a.Rooms().Start()
 		s.update(func() {
 			s.rooms.starting = false
+			s.roomsChanged()
 			if err != nil {
-				s.notes = append(s.notes, roomNotice(err))
+				s.tell(roomNotice(err))
 				return
 			}
 			// Listening, MixMusic may have been let in or kept out, by
@@ -127,21 +129,22 @@ func (s *shell) newRoomCode() {
 		err := s.a.Rooms().NewCode()
 		s.update(func() {
 			if err != nil {
-				s.notes = append(s.notes, roomNotice(err))
+				s.tell(roomNotice(err))
 				return
 			}
-			s.notes = append(s.notes, notice(locales.RoomMenuNewCode()))
+			s.tell(notice(locales.RoomMenuNewCode()))
 		})
 	}()
 }
 
-// followRooms redraws the window as rooms change, and tells what they
-// say, as a guest that joined.
+// followRooms tells the window's parts that follow the rooms that they
+// changed (roomsChanged), and tells what they say, as a guest that joined.
 func (s *shell) followRooms() func() {
 	return s.a.OnRooms(func(note string) {
 		s.update(func() {
+			s.roomsChanged()
 			if note != "" {
-				s.notes = append(s.notes, notice(note))
+				s.tell(notice(note))
 			}
 		})
 	})

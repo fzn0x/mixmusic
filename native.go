@@ -226,8 +226,7 @@ type shell struct {
 	suggestedFor string
 	// showSuggestions, set by capture mode, opens the box's suggestions
 	// once it has the focus, or, set false, closes them.
-	showSuggestions *bool
-	searchBox       ui.Element
+	searchBox ui.Element
 	// searchChose is set when a suggestion or a recent search was chosen,
 	// until the box has put its caret at the end of the text and, on a
 	// phone, given the focus to searchAway (finishChoice).
@@ -240,14 +239,11 @@ type shell struct {
 	// seek let go of waits for, as the track stood at seekAt (seekFrame).
 	seeking  bool
 	seekTo   float64
-	seekPin  ui.Point
 	seekBy   *seekHold
-	seekSeen bool
 	seekLoad string
 	seekAt   time.Duration
 	// loopDrag is the loop's handle dragged on a seek bar (abloop.go).
 	loopDrag loopDrag
-	volume   float64
 	// song is the song's time, as the lyrics read it (songNow).
 	song songClock
 	// linkOpens is the link the search box or the palette opens once it
@@ -290,7 +286,6 @@ type shell struct {
 	full fullPlayer
 	// liveSince is when the live tile began turning over to what plays
 	// next, zero while it doesn't.
-	liveSince time.Time
 	// video is the picture of music videos on the now playing page.
 	video videoView
 	// moving is the covers that move (movingcover.go).
@@ -324,7 +319,6 @@ type shell struct {
 	versions albumVersions
 	// artistPivot is the pivot chosen on the page of the artist artistOf.
 	artistPivot int
-	artistOf    string
 	searchScope int
 	// loadStamp counts the answers of loads, and the loads forgotten, as
 	// what the library search follows to keep its index current
@@ -332,10 +326,8 @@ type shell struct {
 	loadStamp uint64
 	library   libraryIndex
 	// searchSort is the order chosen for the search results (searchsort.go).
-	searchSort  searchSorting
-	libraryTab  int
-	settingsTab int
-	statsRange  int
+	searchSort searchSorting
+	statsRange int
 	// statsDay is the day the stats' chart tells of, and statsTable
 	// whether its days show as a table too, whose rows keep their place.
 	statsDay   dayTip
@@ -351,11 +343,9 @@ type shell struct {
 	statsArtists map[string]bool
 	// taste is the taste map of Stats, and tasteList whether its groups
 	// show as a list too (statstaste.go).
-	taste     tasteState
-	tasteList bool
+	taste tasteState
 	// recapPick is the year of the recap on the stats, by its place in
 	// the years it lists, the latest first.
-	recapPick int
 	// paletteOpen is set while the command palette shows.
 	paletteOpen *ui.Signal[bool]
 	lyricsView  lyricsState
@@ -377,12 +367,11 @@ type shell struct {
 	// and refreshBusy are what the refresh button showed in the frame:
 	// dimmed, or a spinner; refreshTip its tooltip, of the keys
 	// refreshTipOf.
-	shown, showing           map[string]bool
-	collecting               bool
-	refreshAt                string
-	refreshTold              bool
-	refreshOff, refreshBusy  bool
-	refreshTip, refreshTipOf string
+	shown, showing          map[string]bool
+	collecting              bool
+	refreshAt               string
+	refreshTold             bool
+	refreshOff, refreshBusy bool
 	// pull is a pull of the page shown down past its top, which refreshes
 	// it once let go (pullrefresh.go).
 	pull pullState
@@ -425,15 +414,13 @@ type shell struct {
 	spotifyLiked   []media.Track
 	spotifyLikedOf *loaded[app.TrackPage]
 	spotifyLikedAt int
-	loadingMore    bool
 	// keeping holds the pages whose saving or following waits for the
 	// service, by their keys.
 	keeping map[string]bool
 	// drafts are the texts of the settings' inputs, by key; the Last.fm
 	// sign-in's fields; and the service whose sign-in waits.
-	drafts                  map[string]*draft
-	lastfmKey, lastfmSecret string
-	signingIn               string
+	drafts    map[string]*draft
+	signingIn string
 	// discordLink ends the link of the Discord account under way on an
 	// iPhone or an iPad, its own as it waits for the user on Discord's
 	// page (#1151): nil while none is.
@@ -486,7 +473,6 @@ type shell struct {
 	copying string
 	// listTops are where the track lists and the shelves were in the frame
 	// before, by key.
-	listTops map[string]float32
 	// cardLooks are the looks of the themes' cards in Settings, by theme,
 	// made for the themes cardThemes in the layout design cardLayout.
 	cardLooks  map[string]*look
@@ -506,26 +492,24 @@ type shell struct {
 	// those the frame showed; pluginInputs the texts of their inputs,
 	// canvasSizes the sizes their canvases drew at, cssColors the colours
 	// they drew in, and svgs their icons.
-	mountedViews, seenViews map[*plugins.View]bool
-	pluginInputs            map[string]*string
-	seenPluginInputs        map[string]bool
-	canvasSizes             map[*plugins.Canvas][2]float32
-	cssColors               map[string]style.Color
-	svgs                    map[string]*ui.SVG
+	mountedViews     map[*plugins.View]bool
+	pluginInputs     map[string]*string
+	seenPluginInputs map[string]bool
+	canvasSizes      map[*plugins.Canvas][2]float32
+	cssColors        map[string]style.Color
+	svgs             map[string]*ui.SVG
 	// licenseOpen is the license shown.
 	licenseOpen int
 	// trackInfo is the dialog of a track's Track info (trackinfo.go).
 	trackInfo trackInfoView
 	// installing is set while yt-dlp installs, which installDone of
 	// installTotal bytes came of.
-	installing                bool
-	installDone, installTotal int64
+	installing bool
 	// resetting asks to reset the settings; recording is the command whose
 	// shortcut the user presses the keys of, recordingFocused whether its
 	// button had the focus in the last frame.
-	resetting        *ui.Signal[bool]
-	recording        *ui.Signal[string]
-	recordingFocused bool
+	resetting *ui.Signal[bool]
+	recording *ui.Signal[string]
 	// plainKeys are the commands' keys without modifiers that a focused
 	// control takes, as the frame's runShortcuts found them;
 	// themeCommands choose the themes, made once for the add-ons.
@@ -590,8 +574,8 @@ type shell struct {
 
 func newShell(a *app.App, p *player.Player) *shell {
 	s := &shell{a: a, svc: a.Services(), p: p, router: ui.NewRouter("/"), loads: map[string]any{}, drafts: map[string]*draft{}, shelfScroll: map[string]*ui.ScrollState{},
-		wells: map[string]*colorWell{}, tools: map[string]*trackTool{}, listTops: map[string]float32{}, keeping: map[string]bool{}, licenseOpen: -1,
-		mountedViews: map[*plugins.View]bool{}, seenViews: map[*plugins.View]bool{}, pluginInputs: map[string]*string{}, seenPluginInputs: map[string]bool{},
+		wells: map[string]*colorWell{}, tools: map[string]*trackTool{}, keeping: map[string]bool{}, licenseOpen: -1,
+		mountedViews: map[*plugins.View]bool{}, pluginInputs: map[string]*string{}, seenPluginInputs: map[string]bool{},
 		canvasSizes: map[*plugins.Canvas][2]float32{}, cssColors: map[string]style.Color{}, svgs: map[string]*ui.SVG{},
 		shown: map[string]bool{}, showing: map[string]bool{}, missingMemos: map[string]missingMemo{}}
 	s.newSignals()

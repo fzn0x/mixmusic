@@ -466,7 +466,7 @@ func sentenceOf(text string) string {
 // and the page of the album from, which they were on, shows the album
 // they're on now, should it have gone.
 func (s *shell) retagged(ids []string, from string) {
-	for key := range s.shown {
+	for key := range s.shownKeys() {
 		if strings.HasPrefix(key, "album:"+string(media.SourceFile)+":") || strings.HasPrefix(key, "artist:"+string(media.SourceFile)+":") {
 			s.refetch(key)
 		}

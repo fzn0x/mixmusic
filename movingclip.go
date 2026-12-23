@@ -135,7 +135,7 @@ func (s *shell) clipSource(t media.Track) *loaded[app.VideoSource] {
 	key := clipKey(t.ID)
 	o := app.CoverClipOptions{Px: s.artPixels(videoFrame), Failed: s.moving.clips.failed[t.ID]}
 	l := fetch(s, key, func(ctx context.Context) (app.VideoSource, error) { return s.svc.Player.MovingCover(ctx, t, o) })
-	delete(s.showing, key)
+	s.notRefreshed(key)
 	return l
 }
 

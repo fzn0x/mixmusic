@@ -65,6 +65,15 @@ func (s *shell) shownKeys() map[string]bool {
 	return keys
 }
 
+// notRefreshed leaves key out of what a refresh of the page being built
+// asks again for, as a picture that follows the player rather than the
+// page.
+func (s *shell) notRefreshed(key string) {
+	if s.cur != nil {
+		delete(s.cur.keys, key)
+	}
+}
+
 // refreshPage asks again for what the page shown and the side panel
 // fetched, which they go on showing until the answers come, and renders
 // again the views of plugins the window shows. While a refresh is out, it

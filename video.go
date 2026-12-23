@@ -638,7 +638,7 @@ func (s *shell) videoSource(rec media.Track, ask videoAsk) *loaded[app.VideoSour
 	// The picture follows the player, as the sound does: a refresh of the
 	// page doesn't ask for its stream again, nor waits for it, nor tells
 	// that it failed.
-	delete(s.showing, key)
+	s.notRefreshed(key)
 	// On a display of another scale, the picture that plays goes on while
 	// the stream for the new size loads, and if it can't (#764).
 	if (!l.done || l.err != nil) && v.lastSrc != nil && v.lastTrack == rec.ID {

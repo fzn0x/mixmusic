@@ -106,6 +106,10 @@ AppImage or archive copy's.
 - `lyrics-offsets/`: how far you moved the lyrics of a track earlier or
   later, with [their timing](lyrics.md#timing), and their source, a file
   each, for 10,000 tracks at most.
+- `spotify-web-session-told`: an empty file, there once MixMusic told you
+  that Spotify tracks play from YouTube Music while you're signed in with
+  your [web session](spotify-playback.md), so that it doesn't tell you
+  again; it goes when you sign in to Spotify or out of it.
 - `queue.json`: up to 500 tracks of the queue that is active, around the one
   playing, and where it was, and `queues.json`: the other queues, named, each
   with up to 500 tracks around its current one and its place, shuffle and

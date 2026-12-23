@@ -247,7 +247,7 @@ func (s *shell) queueDraggable(row ui.Element, uid string) {
 		}
 		return queueDrag{uid}
 	})
-	dragging := dragOrder(s, row, func(d queueDrag) orderLine {
+	dragOrder(s, row, func(d queueDrag) orderLine {
 		switch from := at(d.uid); {
 		case from < 0 || d.uid == uid:
 			return lineNone
@@ -259,11 +259,6 @@ func (s *shell) queueDraggable(row ui.Element, uid string) {
 		s.p.Move(at(d.uid), at(uid))
 		tick(feelSelection)
 	})
-	// The copy that follows the pointer is the row, painted faded: a ground
-	// of its own, as a lifted card's, hides the rows it passes over, whose
-	// titles would show through its own (#1255).
-	k := &s.lk
-	row.Style(mygostyle.When(dragging, mygostyle.Background(col(over(nrgba(k.surface), nrgba(k.bg)))), mygostyle.Radius(k.radiusSm)))
 }
 
 // queueRowHeight is the height of an entry of the queue.
@@ -284,7 +279,7 @@ func (s *shell) queueRow(it player.Item, kind int) {
 	at := func() int { return slices.IndexFunc(s.st.Queue, func(x player.Item) bool { return x.UID == uid }) }
 	hov := ui.NewSignal(false)
 	row := ui.Row().Key(rowKey).Style(mygostyle.Height(queueRowHeight), mygostyle.Padding(0, 8), mygostyle.Gap(10), mygostyle.Radius(k.radiusSm), mygostyle.Cursor(mygostyle.CursorDefault))
-	row.OnHover(func(in bool) { hov.Set(in) })
+	s.rowHover(row, hov)
 	ink, sub := k.text, k.muted
 	skipped := it.Skip != "" && !current
 	missing := s.missingFile(t)
@@ -722,27 +717,41 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 	for i := range lines {
 		lines[i] = lyricLine{i}
 	}
-	list := ui.List(lines, func(l lyricLine) int { return l.i }, func(l lyricLine, _ ui.ListRow) {
-		i := l.i
-		if i == len(ly.Lines) {
-			if o.stage != nil {
-				s.stageCredit(ly)
-			} else {
-				s.lyricsCredit(ly)
-			}
-			return
-		}
-		// The line follows the song: it is made again as the line sung, or a
-		// break, changes, and moves from the look it had to its new one.
-		was := &lineWas{}
-		ui.DynamicOn(state.Get, func(st lyricState) {
-			s.lyricLineBody(lyricLineOf{
-				was: was, o: o, t: t, ly: ly, x: x, f: f, i: i, st: st, synced: synced, finding: st.finding, picking: picking, ball: ball,
-				shift: shift, size: size, sub: sub, padY: padY, litInk: litInk, still: still, reading: readingLyrics(view), where: where,
-				readingNow: view.reading.Get,
+	// Lyrics the user scrolls, to read back say, stop following the song
+	// for a while, and never pull the page they're on. The wheel tells the
+	// box around the list, and a finger the lines it is on: a handler of the
+	// list's own would take the place of its scrolling.
+	scrolled := func(ev ui.ScrollEvent) bool {
+		view.read()
+		return s.scrolledInside(ev)
+	}
+	var list *ui.ListElement[lyricLine, int]
+	ui.Column().Style(mygostyle.Grow(1), mygostyle.MinHeight(0)).OnScroll(scrolled).Children(func() {
+		list = ui.List(lines, func(l lyricLine) int { return l.i }, func(l lyricLine, _ ui.ListRow) {
+			ui.Column().OnScroll(scrolled).Children(func() {
+				i := l.i
+				if i == len(ly.Lines) {
+					if o.stage != nil {
+						s.stageCredit(ly)
+					} else {
+						s.lyricsCredit(ly)
+					}
+					return
+				}
+				// The line follows the song: it is made again as the line sung, or a
+				// break, changes, and moves from the look it had to its new one.
+				was := &lineWas{}
+				ui.DynamicOn(state.Get, func(st lyricState) {
+					s.lyricLineBody(lyricLineOf{
+						was: was, o: o, t: t, ly: ly, x: x, f: f, i: i, st: st, synced: synced, finding: st.finding, picking: picking, ball: ball,
+						shift: shift, size: size, sub: sub, padY: padY, litInk: litInk, still: still, reading: readingLyrics(view), where: where,
+						readingNow: view.reading.Get,
+					})
+				})
 			})
 		})
-	}).Style(mygostyle.Grow(1), mygostyle.MinHeight(0))
+		list.Style(mygostyle.Grow(1), mygostyle.MinHeight(0))
+	})
 	list.Key("lyrics-" + where + "-" + t.ID)
 	view.list = list
 	// A list made anew scrolls to the line sung, wherever the one before
@@ -757,17 +766,6 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 			return mygostyle.Pad(h, 0, h, 0)
 		}))
 	}
-	// Lyrics the user scrolls, to read back say, stop following the song
-	// for a while, and never pull the page they're on.
-	list.OnScroll(func(ui.ScrollEvent) bool {
-		view.read()
-		return false
-	})
-	list.OnPointer(func(ev ui.PointerEvent) {
-		if ev.Kind == ui.PointerMove {
-			view.read()
-		}
-	})
 	// The lyrics follow the song to the line sung: they glide to it when the
 	// song goes on to it from a line near, and from afar, or at first, they
 	// jump. While words are found, they hold the line found in view, and

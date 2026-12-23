@@ -69,14 +69,9 @@ func (s *shell) remoteQueueRow(id, name string, t remote.Track) {
 	hov, dragging, over := ui.NewSignal(false), ui.NewSignal(false), ui.NewSignal(false)
 	row := ui.Row().Key("rq-"+t.Entry).Style(style.Height(queueRowHeight), style.Padding(0, 8), style.Gap(10), style.Radius(k.radiusSm), style.Cursor(style.CursorDefault),
 		s.hover(style.Background(k.hover)),
-		style.Opacity(func() float32 {
-			if dragging.Get() {
-				return 0.4
-			}
-			return 1
-		}),
+		s.lifted(dragging.Get),
 		style.When(over.Get, style.Shadow(style.BoxShadow{Y: 2, Color: k.accent, Inset: true})))
-	row.OnHover(func(in bool) { hov.Set(in) })
+	s.rowHover(row, hov)
 	menu := func(m *ui.Menu) {
 		m.Item(locales.PlayerPlay()).OnClick(func() {
 			play()

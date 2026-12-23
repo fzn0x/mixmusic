@@ -116,12 +116,7 @@ func (s *shell) lyricsSourceRow(i int, order []settings.LyricsSource, on int) {
 	lineAbove := []style.BoxShadow{{Y: 2, Color: k.accent, Inset: true}}
 	row := ui.Row().Key("lyrics-source-"+src.Key).Style(style.MinHeight(56), style.Padding(8), style.PaddingStart(16), style.Gap(12), style.Radius(k.radiusSm), style.Background(k.surface2), style.Cursor(style.CursorGrab),
 		s.hover(style.Background(k.surface2.Mix(k.text, 0.06))),
-		style.Opacity(func() float32 {
-			if dragged.Get() {
-				return 0.4
-			}
-			return 1
-		}),
+		s.lifted(dragged.Get),
 		style.Shadow(func() []style.BoxShadow {
 			switch over.Get() {
 			case 1:

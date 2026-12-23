@@ -44,6 +44,27 @@ func (s *shell) hoverWhile(on func() bool, attrs ...style.Attr) style.Attr {
 	return style.When(func() bool { return on() && !c.Preferences().NoHover }, style.Hover(attrs...))
 }
 
+// rowHover tells hov while the pointer is over e, what the user scrolls, for
+// the buttons it shows then, where hover would light it up.
+func (s *shell) rowHover(e ui.Element, hov *ui.Signal[bool]) {
+	if onPhone {
+		return
+	}
+	c := ui.Current()
+	e.OnHover(func(in bool) { hov.Set(in && !c.Preferences().NoHover) })
+}
+
+// lifted is the look of an item of a list while dragging says it is dragged
+// to its place: a ground of its own, as a lifted card, so that the copy of
+// it that follows the pointer hides the items it passes over, whose titles
+// would show through its own (#1255). The item doesn't dim in its place:
+// the copy would dim with it, until MyGo's beta.15, whose DragLook styles
+// the copy alone.
+func (s *shell) lifted(dragging func() bool) style.Attr {
+	k := &s.lk
+	return style.When(dragging, style.Background(col(over(nrgba(k.surface), nrgba(k.bg)))), style.Radius(k.radiusSm))
+}
+
 // pressLook squeezes a pressed control to scale on the theme's spring, and
 // lets it go back. Themes whose motion is standard press at once, at
 // still, where still isn't 0: a button squeezes then, an icon doesn't.

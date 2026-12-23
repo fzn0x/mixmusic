@@ -16,8 +16,8 @@
 # archive, then kernel.org's mirror of it. The runners' mirror sometimes
 # sends a few dozen kilobytes a second (on 2026-11-06 it took longer than 10
 # minutes for 74 MB), so a download that runs too long goes on from the next
-# mirror, keeping what already came. Only the download is timed, never
-# dpkg's install.
+# mirror, keeping what already came: longer than $APT_MIRROR_LIMIT seconds
+# (7 minutes). Only the download is timed, never dpkg's install.
 #
 # When no mirror can be had for $APT_BUDGET seconds (8 minutes), Ubuntu's
 # archive is out of reach: rather than fail the job for it, it installs
@@ -36,6 +36,7 @@ fi
 
 apt=(apt-get -y -o Acquire::Retries=3 -o Acquire::ForceIPv4=true)
 budget=${APT_BUDGET:-480}
+limit=${APT_MIRROR_LIMIT:-420}
 start=$SECONDS
 codename="$(. /etc/os-release 2>/dev/null && echo "${VERSION_CODENAME:-}" || true)"
 mirrors=(https://azure.archive.ubuntu.com/ubuntu https://archive.ubuntu.com/ubuntu https://mirrors.edge.kernel.org/ubuntu)
@@ -81,7 +82,7 @@ while :; do
 			continue
 		fi
 		use "$m"
-		[ "$t" -gt 420 ] && t=420
+		[ "$t" -gt "$limit" ] && t=$limit
 		if sudo timeout -k 10 90 "${apt[@]}" update &&
 			sudo timeout -k 10 "$t" "${apt[@]}" install --download-only "$@"; then
 			sudo "${apt[@]}" install "$@"

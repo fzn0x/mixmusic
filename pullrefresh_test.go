@@ -106,8 +106,8 @@ func TestPullThreshold(t *testing.T) {
 
 	// Past it: the refresh, with the button's spinner, and its toast.
 	tt.Advance(time.Second)
+	answer := holdLoads(t)
 	swipe(tt, pullX, pullY, -50, -50, -50)
-	// The answer waits for drain.
 	tt.Advance(pullRest)
 	tt.Frame()
 	if l.asks != 1 || !l.refreshing {
@@ -119,6 +119,7 @@ func TestPullThreshold(t *testing.T) {
 	if !tt.HasText("refreshing") {
 		t.Errorf("the strip doesn't say the page refreshes as it closes: %q", tt.Texts())
 	}
+	answer()
 	waitRefreshed(t, s, tt)
 	if got := refreshToasts(tt); !slices.Equal(got, []string{"Couldn't refresh: media: malformed id"}) {
 		t.Errorf("the toasts are %q", got)
@@ -242,7 +243,7 @@ func TestPullSideways(t *testing.T) {
 	if !ok {
 		t.Fatalf("no shelf: %q", tt.Texts())
 	}
-	x, y := r.X+r.W/2, r.Y+r.H/2
+	x, y := r.X+20, r.Y+r.H/2
 	// A touchpad's scrolling sideways, a little up as fingers go.
 	for range 8 {
 		tt.Scroll(pt(x, y), 60, -20)
@@ -414,6 +415,7 @@ func TestPullOnce(t *testing.T) {
 	tt.Advance(time.Second)
 
 	// While a refresh is out, a pull does nothing.
+	answer := holdLoads(t)
 	s.refreshPage()
 	tt.Frame()
 	if !s.refreshing() {
@@ -427,6 +429,7 @@ func TestPullOnce(t *testing.T) {
 	if l.asks != 2 {
 		t.Errorf("a pull while a refresh is out asked: %d in all", l.asks)
 	}
+	answer()
 	waitRefreshed(t, s, tt)
 	tt.Advance(time.Second)
 	swipe(tt, pullX, pullY, far...)

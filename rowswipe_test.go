@@ -19,7 +19,7 @@ import (
 func shiftDrag(tt *ui.Tester, x, y, dx, dy float32, release bool) {
 	tt.HoldModifiers(ui.Shift)
 	tt.Frame()
-	tt.Press(pt(x, y), 0)
+	tt.Press(pt(x, y), ui.Shift)
 	tt.Frame()
 	for i := float32(1); i <= 10; i++ {
 		tt.MoveTo(pt(x+dx*i/10, y+dy*i/10))
@@ -175,7 +175,7 @@ func TestShiftSwipeVertical(t *testing.T) {
 	x, y := rowOf(t, tt, tr.Title)
 	tt.HoldModifiers(ui.Shift)
 	tt.Frame()
-	tt.Press(pt(x, y), 0)
+	tt.Press(pt(x, y), ui.Shift)
 	tt.Frame()
 	for i := float32(1); i <= 8; i++ {
 		tt.MoveTo(pt(x, y+i))

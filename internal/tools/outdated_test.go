@@ -59,6 +59,20 @@ func TestOutdated(t *testing.T) {
 	if m.Outdated(ctx) {
 		t.Error("a phone's yt-dlp is outdated")
 	}
+	// A check cut short keeps no GitHub answer it didn't get.
+	m.Phone = false
+	m.mu.Lock()
+	m.latest, m.checked = "", time.Time{}
+	m.mu.Unlock()
+	gone, cancel := context.WithCancel(ctx)
+	cancel()
+	m.Outdated(gone)
+	m.mu.Lock()
+	checked := m.checked
+	m.mu.Unlock()
+	if !checked.IsZero() {
+		t.Error("a check cut short counts as GitHub's answer")
+	}
 }
 
 // TestUpdateKnowsTheLatest has the daily update of MixMusic's yt-dlp keep

@@ -379,15 +379,19 @@ func (m *Manager) ytdlpTool(ctx context.Context, path, v string) Tool {
 // Outdated reports whether the yt-dlp MixMusic runs is older than the
 // latest release, as Settings › Playback tells it: false when it is
 // MixMusic's package's, or when either version isn't known within ctx.
-// Each is asked once and kept (version, knownLatest), so a refusal of
-// YouTube's audio asks this cheaply, to say whether updating it may help
-// (#1520).
+// Each is asked once and kept, yt-dlp's version while its file stays the
+// same (version) and the latest for latestTTL (knownLatest): a refusal of
+// YouTube's audio asks this to say whether updating it may help (#1520).
 func (m *Manager) Outdated(ctx context.Context) bool {
 	p, err := m.YTDLP()
 	if err != nil || p == m.Bundled {
 		return false
 	}
-	return older(m.version(ctx, p, "--version"), m.knownLatest(ctx))
+	v := m.version(ctx, p, "--version")
+	if v == "" {
+		return false
+	}
+	return older(v, m.knownLatest(ctx))
 }
 
 // knownLatest returns the version of the latest yt-dlp release, asking
@@ -403,11 +407,17 @@ func (m *Manager) knownLatest(ctx context.Context) string {
 	if !checked.IsZero() && time.Since(checked) < ttl {
 		return latest
 	}
+	asked := ctx
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 	v, err := m.LatestYTDLP(ctx)
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	// A caller that gave up early didn't let GitHub answer: the next asks
+	// again (#1520).
+	if err != nil && asked.Err() != nil {
+		return m.latest
+	}
 	m.checked = time.Now()
 	if err == nil {
 		m.latest = v

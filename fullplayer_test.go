@@ -476,16 +476,17 @@ func TestFullPlayerVideo(t *testing.T) {
 	if !ok {
 		t.Fatalf("no picture: %q", tt.Texts())
 	}
-	for range 2 {
-		tt.ClickAt(pt(r.X+r.W/2, r.Y+r.H/2))
-	}
+	// A double click: its second press tells the system's count.
+	tt.ClickAt(pt(r.X+r.W/2, r.Y+r.H/2))
+	tt.ClickCount(pt(r.X+r.W/2, r.Y+r.H/2), 2)
 	drain(s)
 	tt.Frame()
 	if !s.full.open {
 		t.Fatal("a double click on the picture doesn't open the full-screen player")
 	}
-	s.full.column = fullNone
-	tt.Frame()
+	s.setFullColumn(fullNone)
+	drain(s)
+	tt.Advance(time.Second)
 	if r, ok := tt.Find("Music video: " + track.Title); !ok || r.W != 1600 || r.H != 900 {
 		t.Errorf("with no column, the picture is %v × %v, not the window's width", r.W, r.H)
 	}

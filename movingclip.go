@@ -103,8 +103,9 @@ func (s *shell) clipSleeve(t media.Track, size float32) bool {
 		if k.fx.phosphor {
 			filter = videoFilter
 		}
-		v.want = videoWant{src: src, track: t.ID, active: true, playing: playing, filter: filter}
-		v.built = true
+		s.wantVideo(src, func() videoWant {
+			return videoWant{src: src, track: t.ID, active: true, playing: s.st.Playing && !s.st.Buffering, filter: filter}
+		})
 	})
 	return true
 }

@@ -1,6 +1,21 @@
 package main
 
+import (
+	"github.com/egoist/mygo/ui"
+
+	"github.com/fzn0x/mixmusic/internal/plugins"
+)
+
 // stateCoreB is the shell's state of the window's chrome and shared lists (core-B), which the files of that
 // area keep: a field here is the shell's (s.field). What the window shows
 // that changes is a *ui.Signal, or a value a signal derives.
-type stateCoreB struct{}
+type stateCoreB struct {
+	// pluginVer counts what the plugins changed (pluginUI.Changed), which
+	// their views follow; made as the first view shows (pluginSignal).
+	pluginVer *ui.Signal[int]
+	// pluginDrafts are the texts of the plugins' inputs, by key, which
+	// outlive the views made again; viewUses counts what shows each view
+	// of a plugin, which is mounted while something does.
+	pluginDrafts map[string]*ui.Signal[string]
+	viewUses     map[*plugins.View]int
+}

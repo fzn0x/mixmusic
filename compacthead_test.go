@@ -118,6 +118,33 @@ func sameColor(a, b color.Color) bool {
 	return r1 == r2 && g1 == g2 && b1 == b2 && a1 == a2
 }
 
+// TestUnderTop tells where a page goes on up under the window's top
+// inset, so that a row it pins is placed the inset lower (#1529): on an
+// iPhone, under the system's bar, but not over the search's page, whose
+// search box keeps it clear, nor on other phones and computers.
+func TestUnderTop(t *testing.T) {
+	wasBar, wasTitle := systemBarNames, titleScrolls
+	t.Cleanup(func() { systemBarNames, titleScrolls = wasBar, wasTitle })
+	s := newTestShell(t)
+	for _, c := range []struct {
+		title, bar bool
+		path       string
+		want       bool
+	}{
+		{true, true, playlistPath("yt:PLlong"), true},
+		{true, true, "/", true},
+		{true, true, "/search", false},
+		{true, false, playlistPath("yt:PLlong"), false},
+		{false, true, playlistPath("yt:PLlong"), false},
+	} {
+		titleScrolls = c.title
+		systemBarNames = func(*shell) bool { return c.bar }
+		if got := s.underTop(c.path); got != c.want {
+			t.Errorf("title scrolls %v, system bar %v, %s: under the top %v, want %v", c.title, c.bar, c.path, got, c.want)
+		}
+	}
+}
+
 // TestPinnedSearch keeps the search and the sort of a playlist's tracks
 // under the top bar once the page scrolled past them, in every layout
 // design, the box keeping the focus. What the user types there shows the

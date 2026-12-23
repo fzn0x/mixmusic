@@ -169,6 +169,12 @@ func TestSungWordsLight(t *testing.T) {
 // its size.
 func TestSungWordsOnThePage(t *testing.T) {
 	s, tt := sungOn(t, "/now-playing", "en", lanterns, 2500*time.Millisecond)
+	// The lyrics are under the player, beside the queue: the page scrolls
+	// to them.
+	if !reveal(tt, "Lanterns drifting home") {
+		t.Fatalf("the lyrics don't come into view: %q", tt.Texts())
+	}
+	tt.Frame()
 	at := wordsOf(t, s, tt, s.lk.size(2), "Lanterns drifting home", "Lanterns", "drifting", "home")
 	if img := tt.Image(); !lit(t, s, img, at[0], "Lanterns") || lit(t, s, img, at[2], "home") {
 		t.Error("the words don't light as sung on the page")

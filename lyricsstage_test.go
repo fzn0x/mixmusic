@@ -373,9 +373,11 @@ func TestLyricPreview(t *testing.T) {
 	s := newTestShell(t)
 	tt := tester(t, s)
 	show(s, tt, "/settings/appearance")
-	if _, ok := tt.Find("Preview of the full-screen lyrics"); !ok {
+	// The preview goes on while it shows: the page scrolls to it.
+	if !reveal(tt, "Preview of the full-screen lyrics") {
 		t.Fatalf("Settings has no preview: %q", tt.Texts())
 	}
+	tt.Frame()
 	shown := func() (n int) {
 		for _, line := range previewLines {
 			if tt.HasText(line) {

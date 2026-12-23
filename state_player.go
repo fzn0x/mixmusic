@@ -21,6 +21,9 @@ type statePlayer struct {
 	trackInfoID *ui.Signal[string]
 	// failureID backs failureSubject.
 	failureID *ui.Signal[int]
+	// identifyOpenSig and identifyCardSig back identifyOpen and identifyCard.
+	identifyOpenSig *ui.Signal[bool]
+	identifyCardSig *ui.Signal[string]
 }
 
 // seekSig is the signal of the seek bars' value, made as the first bar is.
@@ -66,4 +69,21 @@ func (s *shell) failureSubject() *ui.Signal[int] {
 		s.failureID = ui.NewSignal(0)
 	}
 	return s.failureID
+}
+
+// identifyOpen is whether song recognition's sheet shows, and identifyCard
+// the ID of the song whose card shows over the window, "" for none
+// (identify.go).
+func (s *shell) identifyOpen() *ui.Signal[bool] {
+	if s.identifyOpenSig == nil {
+		s.identifyOpenSig = ui.NewSignal(false)
+	}
+	return s.identifyOpenSig
+}
+
+func (s *shell) identifyCard() *ui.Signal[string] {
+	if s.identifyCardSig == nil {
+		s.identifyCardSig = ui.NewSignal("")
+	}
+	return s.identifyCardSig
 }

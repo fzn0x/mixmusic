@@ -37,12 +37,10 @@ import (
 // open, the file chosen for a take, the card of a song named and whether
 // it shows, and the Library's tab: its search and whether Clear asks.
 type identifyView struct {
-	open bool
 	file string
-	// card is the song the card shows, cardOpen whether it shows over the
-	// window, apart from the sheet.
+	// card is the song the card shows, which shows over the window, apart
+	// from the sheet, while identifyCard holds its ID.
 	card     app.Identified
-	cardOpen bool
 	query    string
 	clearing bool
 }
@@ -54,9 +52,9 @@ func (s *shell) identifyCommands() []command {
 
 // openIdentify opens the sheet and starts listening to the source heard
 // last: a file waits for the user to choose one.
-func (s *shell) openIdentify() {
 	v := &s.identify
-	v.open, v.cardOpen = true, false
+	s.identifyOpen().Set(true)
+	s.identifyCard().Set("")
 	if t := s.a.IdentifyState(); t.Running {
 		return
 	}
@@ -76,6 +74,7 @@ func (s *shell) startTake(source, path string) {
 		s.tell(noticeOf(err))
 	}
 	s.set.Identify.Source = source
+	s.touch()
 }
 
 // chooseIdentifyFile asks for a file, beside the main thread, and starts a
@@ -107,7 +106,7 @@ func (s *shell) openMicrophoneSettings() {
 
 // identifyButton is the button in the search box that opens the sheet.
 func (s *shell) identifyButton() {
-	s.iconButton("identify-open", "identify", locales.CmdIdentify(), s.identify.open, 18).Style(style.Width(28), style.Height(28)).OnClick(func() {
+	s.iconButtonLive("identify-open", is("identify"), is(locales.CmdIdentify()), s.identifyOpen().Get, 18).Style(style.Width(28), style.Height(28)).OnClick(func() {
 		s.openIdentify()
 	})
 }
@@ -122,7 +121,7 @@ func (s *shell) openIdentified(target string) bool {
 	}
 	id := strings.TrimPrefix(rest, "/")
 	if id == "" {
-		s.identify.open = true
+		s.identifyOpen().Set(true)
 		return true
 	}
 	if t := s.a.IdentifyState(); t.Found != nil && t.Found.ID == id {
@@ -140,22 +139,21 @@ func (s *shell) openIdentified(target string) bool {
 
 // showCard shows the card of a song named.
 func (s *shell) showCard(e app.Identified) {
-	s.identify.card, s.identify.cardOpen = e, true
+	s.identify.card = e
+	s.identifyCard().Set(e.ID)
 }
 
 // identifyDialogs are the sheet and the card, over the window.
 func (s *shell) identifyDialogs() {
 	s.identifySheet()
-	v := &s.identify
-	if !v.cardOpen {
-		return
-	}
-	s.dialog(&v.cardOpen, dialogOptions{key: "identified-card", title: v.card.Song.Title, width: 560}, func() {
-		s.identifiedCard(v.card, false)
-	}, func() {
-		// TODO(mygo 1.0): this handler changes v.cardOpen, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		s.dialogButton("identified-close", locales.TrackInfoClose(), true).AutoFocus().OnClick(func() {
-			v.cardOpen = false
+	dialogOf(s.identifyCard(), func(_ string, open *ui.Signal[bool]) {
+		v := &s.identify
+		s.dialog(open, dialogOptions{key: "identified-card", title: v.card.Song.Title, width: 560}, func() {
+			s.identifiedCard(v.card, false)
+		}, func() {
+			s.dialogButton("identified-close", locales.TrackInfoClose(), true).AutoFocus().OnClick(func() {
+				s.closeDialog(open)
+			})
 		})
 	})
 }
@@ -164,74 +162,73 @@ func (s *shell) identifyDialogs() {
 // meter while it listens, the card of the song it named, or why it named
 // none.
 func (s *shell) identifySheet() {
-	c := ui.Current()
-	v := &s.identify
-	if !v.open {
-		return
-	}
 	k := &s.lk
-	t := s.a.IdentifyState()
-	key := s.a.IdentifyKeyStatus()
-	s.dialog(&v.open, dialogOptions{key: "identify", title: locales.IdentifyTitle(), width: 560}, func() {
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if key.Service == "" {
-			ui.Text(locales.IdentifyErrorNoKey()).Style(style.FontSize(k.bodySize()))
-			return
-		}
-		s.identifySources(t)
-		// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		switch {
-		case t.Running:
-			s.identifyListening(t)
-		case t.Found != nil:
-			s.identifiedCard(*t.Found, true)
-		case t.Err != nil:
-			ui.Text(app.IdentifyErrorText(t.Err, t.Source)).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger)).Role(ui.RoleAlert)
-		}
-		ui.Text(locales.IdentifySends(app.IdentifyServiceName(key.Service))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
-	}, func() {
-		switch {
-		case key.Service == "":
-			// TODO(mygo 1.0): this handler changes v.open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-			s.dialogButton("identify-settings", locales.ShellToastSettings(), true).AutoFocus().OnClick(func() {
-				v.open = false
-				s.navigate("/settings/playback")
-			})
-		case t.Running:
-			s.dialogButton("identify-cancel", locales.ShortcutsCancel(), false).AutoFocus().OnClick(func() {
-				s.a.IdentifyCancel()
-			})
-		case t.Err != nil || t.Found != nil:
-			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if app.IdentifyMicrophoneSettings(t.Err, t.Source) &&
-				s.dialogButton("identify-mic-settings", locales.IdentifyOpenSettings(), false).Clicked() {
-				s.openMicrophoneSettings()
-			}
-			label := locales.WidgetsTryAgain()
-			if t.Found != nil {
-				label = locales.IdentifyAnother()
-			}
-			if t.Source != settings.IdentifyFile || t.File != "" {
-				s.dialogButton("identify-again", label, t.Err != nil).OnClick(func() {
-					s.startTake(t.Source, t.File)
-				})
-			}
-		}
-		// Close leads where no other button does.
-		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		if !t.Running && s.dialogButton("identify-close", locales.TrackInfoClose(), key.Service != "" && t.Err == nil).Clicked() {
-			v.open = false
+	open := s.identifyOpen()
+	// Escape, or a click outside, cancels what listens.
+	ui.Watch(open.Get, func(on, was bool) {
+		if !on && was && s.a.IdentifyState().Running {
+			s.a.IdentifyCancel()
 		}
 	})
-	if !v.open && t.Running {
-		// Escape, or a click outside, cancels what listens.
-		s.a.IdentifyCancel()
-	}
-	if t.Running {
-		// The level meter moves.
-		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-		c.After(66 * time.Millisecond)
-	}
+	s.dialog(open, dialogOptions{key: "identify", title: locales.IdentifyTitle(), width: 560}, func() {
+		s.island(func() {
+			s.identifyVer.Get()
+			t := s.a.IdentifyState()
+			key := s.a.IdentifyKeyStatus()
+			if key.Service == "" {
+				ui.Text(locales.IdentifyErrorNoKey()).Style(style.FontSize(k.bodySize()))
+				return
+			}
+			s.identifySources(t)
+			switch {
+			case t.Running:
+				s.identifyListening()
+			case t.Found != nil:
+				s.identifiedCard(*t.Found, true)
+			case t.Err != nil:
+				ui.Text(app.IdentifyErrorText(t.Err, t.Source)).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger)).Role(ui.RoleAlert)
+			}
+			ui.Text(locales.IdentifySends(app.IdentifyServiceName(key.Service))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+		})
+	}, func() {
+		s.island(func() {
+			s.identifyVer.Get()
+			t := s.a.IdentifyState()
+			key := s.a.IdentifyKeyStatus()
+			switch {
+			case key.Service == "":
+				s.dialogButton("identify-settings", locales.ShellToastSettings(), true).AutoFocus().OnClick(func() {
+					s.closeDialog(open)
+					s.navigate("/settings/playback")
+				})
+			case t.Running:
+				s.dialogButton("identify-cancel", locales.ShortcutsCancel(), false).AutoFocus().OnClick(func() {
+					s.a.IdentifyCancel()
+				})
+			case t.Err != nil || t.Found != nil:
+				if app.IdentifyMicrophoneSettings(t.Err, t.Source) {
+					s.dialogButton("identify-mic-settings", locales.IdentifyOpenSettings(), false).OnClick(func() {
+						s.openMicrophoneSettings()
+					})
+				}
+				label := locales.WidgetsTryAgain()
+				if t.Found != nil {
+					label = locales.IdentifyAnother()
+				}
+				if t.Source != settings.IdentifyFile || t.File != "" {
+					s.dialogButton("identify-again", label, t.Err != nil).OnClick(func() {
+						s.startTake(t.Source, t.File)
+					})
+				}
+			}
+			// Close leads where no other button does.
+			if !t.Running {
+				s.dialogButton("identify-close", locales.TrackInfoClose(), key.Service != "" && t.Err == nil).OnClick(func() {
+					s.closeDialog(open)
+				})
+			}
+		})
+	})
 }
 
 // identifySources is the picker of the source a take hears, and what each
@@ -241,7 +238,6 @@ func (s *shell) identifySheet() {
 // headset. A phone has no picker: it hears its microphone (#1305).
 func (s *shell) identifySources(t app.IdentifyTake) {
 	k := &s.lk
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if onPhone {
 		ui.Text(locales.IdentifyAboutMicrophonePhone()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 		ui.Text(locales.IdentifyMicrophoneBluetooth()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
@@ -254,19 +250,20 @@ func (s *shell) identifySources(t app.IdentifyTake) {
 	chosen := identifySourceName(s.set.Identify.Source)
 	ui.Row().Style(style.Gap(12), style.Align(style.Center)).Children(func() {
 		ui.Text(locales.TrackInfoSource()).Style(style.FontSize(k.bodySize()), style.NoShrink(true))
-		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-		sel := s.selectOf(&chosen, labels).Label(locales.TrackInfoSource()).Style(style.MinWidth(0), style.Shrink(1))
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if at := slices.Index(labels, chosen); sel.Changed() && at >= 0 {
-			switch src := sources[at]; src {
-			case settings.IdentifyFile:
-				s.set.Identify.Source = src
-				s.a.IdentifyCancel()
-				s.chooseIdentifyFile()
-			default:
-				s.startTake(src, "")
+		picked := ui.NewSignal(chosen)
+		sel := s.selectOf(picked, labels).Key("identify-source").Label(locales.TrackInfoSource()).Style(style.MinWidth(0), style.Shrink(1))
+		sel.OnChange(func() {
+			if at := slices.Index(labels, picked.Peek()); at >= 0 {
+				switch src := sources[at]; src {
+				case settings.IdentifyFile:
+					s.set.Identify.Source = src
+					s.a.IdentifyCancel()
+					s.chooseIdentifyFile()
+				default:
+					s.startTake(src, "")
+				}
 			}
-		}
+		})
 	})
 	about := locales.IdentifyAboutComputer()
 	switch s.set.Identify.Source {
@@ -278,11 +275,9 @@ func (s *shell) identifySources(t app.IdentifyTake) {
 		about = locales.IdentifyAboutFile()
 	}
 	ui.Text(about).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if s.set.Identify.Source == settings.IdentifyMicrophone {
 		ui.Text(locales.IdentifyMicrophoneBluetooth()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 	}
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if s.set.Identify.Source == settings.IdentifyFile {
 		ui.Row().Style(style.Gap(12), style.Align(style.Center), style.Wrap(true)).Children(func() {
 			s.button("identify-choose", locales.IdentifyChooseFile(), s.identify.file == "").Disabled(t.Running).OnClick(func() {
@@ -297,20 +292,31 @@ func (s *shell) identifySources(t app.IdentifyTake) {
 
 // identifyListening is the take while it listens: what it does, its level
 // meter, and that MixMusic paused what it played for it.
-func (s *shell) identifyListening(t app.IdentifyTake) {
+func (s *shell) identifyListening() {
 	k := &s.lk
+	c := ui.Current()
+	t := s.a.IdentifyState()
 	doing := locales.IdentifyListening()
 	if t.Source == settings.IdentifyFile {
 		doing = locales.IdentifyReading()
 	}
 	ui.Text(doing).Key("identify-doing").Style(style.FontSize(k.bodySize()), style.FontWeight(style.Weight(k.leadWeight()))).Role(ui.RoleStatus)
 	if t.Source != settings.IdentifyFile {
+		// The level meter moves.
+		ticks := ui.NewSignal(0)
+		ui.Effect(func() {
+			ticks.Get()
+			ui.OnCleanup(c.After(66*time.Millisecond, func() { ticks.Set(ticks.Peek() + 1) }))
+		})
 		// The level in decibels, from -60.
-		db := -60.0
-		if t.Level > 0 {
-			db = max(-60, 20*math.Log10(t.Level))
-		}
-		ui.Meter(db, -60, 0, nil).Key("identify-meter").Label(locales.IdentifyLevel()).Style(style.Height(8))
+		ui.Meter(func() float64 {
+			ticks.Get()
+			db := -60.0
+			if level := s.a.IdentifyState().Level; level > 0 {
+				db = max(-60, 20*math.Log10(level))
+			}
+			return db
+		}, -60, 0, nil).Key("identify-meter").Label(locales.IdentifyLevel()).Style(style.Height(8))
 	}
 	if t.Paused {
 		ui.Text(locales.IdentifyPaused()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
@@ -395,7 +401,6 @@ func (s *shell) identifiedActions(e app.Identified) {
 	k := &s.lk
 	l := s.identifiedTrack(e)
 	t, found := l.value, l.done && l.err == nil
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if l.done && l.err != nil {
 		text := locales.IdentifyNoTrack()
 		if !errors.Is(l.err, app.ErrNoIdentifiedTrack) {
@@ -413,29 +418,31 @@ func (s *shell) identifiedActions(e app.Identified) {
 		s.button("identified-queue", strings.ToLower(locales.PanelAddToQueue()), false).Disabled(!found).OnClick(func() {
 			s.queueTrack(t)
 		})
-		liked := found && s.a.IsLiked(t.ID)
-		label := locales.PanelLike()
-		if liked {
-			label = locales.PanelUnlike()
-		}
-		s.button("identified-like", strings.ToLower(label), false).Disabled(!found).OnClick(func() {
-			s.setLiked(t, !liked)
+		ui.DynamicOn(func() bool { return found && s.likedNow(t.ID) }, func(liked bool) {
+			label := locales.PanelLike()
+			if liked {
+				label = locales.PanelUnlike()
+			}
+			s.button("identified-like", strings.ToLower(label), false).Disabled(!found).OnClick(func() {
+				s.setLiked(t, !liked)
+			})
 		})
 		if found {
 			s.button("identified-add", locales.IdentifyAddTo(), false).Menu(func(m *ui.Menu) { s.addToMenus(m, []media.Track{t}) })
 		}
-		// TODO(mygo 1.0): this handler changes s.identify.open, s.identify.cardOpen, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		s.button("identified-search", locales.LyricsSearchGo(), !found && l.done).OnClick(func() {
-			s.identify.open, s.identify.cardOpen = false, false
+			s.identifyOpen().Set(false)
+			s.identifyCard().Set("")
 			s.open(searchPath(strings.TrimSpace(e.Song.Title + " " + e.Song.Artist)))
 		})
 		card := s.identifiedShareTrack(e, t, found)
 		s.iconButton("identified-more", "more", locales.CompactHeadMore(e.Song.Title), false, 18).Menu(func(m *ui.Menu) {
 			s.shareItem(m, s.identifiedShare(e, t, found))
 			s.copySongItems(m, card)
-			// TODO(mygo 1.0): Chosen() is gone: run the code in .OnClick(func() { … })
-			if u := e.Song.Link; u != "" && m.Item(locales.PanelOpenIn(e.Song.LinkName)).Chosen() {
-				s.openExternal(u)
+			if u := e.Song.Link; u != "" {
+				m.Item(locales.PanelOpenIn(e.Song.LinkName)).OnClick(func() {
+					s.openExternal(u)
+				})
 			}
 		})
 		if e.Source == settings.IdentifyFile && s.identify.file != "" && filepath.Base(s.identify.file) == e.File {
@@ -499,7 +506,8 @@ func (s *shell) fillTags(path string, song recognize.Song) {
 			if y, _, ok := strings.Cut(song.Released, "-"); ok && len(y) == 4 {
 				form.year = y
 			}
-			s.identify.open, s.identify.cardOpen = false, false
+			s.identifyOpen().Set(false)
+			s.identifyCard().Set("")
 			s.tagDialogs.edit = tagEditor{open: true, ids: []string{t.ID}, name: t.Title, form: form, was: was,
 				cover: ft.Tags.Cover, coverURL: ft.CoverURL, seq: s.tagDialogs.seq}
 		})

@@ -83,6 +83,8 @@ func TestWavyProgress(t *testing.T) {
 	tt.Frame()
 	tt.Advance(time.Second)
 	straight := seekPixels(t, tt)
+	// A wave at a rate of its own asks for its next frame by a timer.
+	asks := func() bool { return tt.FrameRequested() || tt.Timers() > 0 }
 
 	setWavy(t, s, true)
 	tt.Frame()
@@ -91,7 +93,7 @@ func TestWavyProgress(t *testing.T) {
 	if differ(wave, straight) == 0 {
 		t.Fatal("the seek bar stays straight while the track plays")
 	}
-	if !tt.FrameRequested() {
+	if !asks() {
 		t.Error("the wave asks for no frames while the track plays")
 	}
 	was := builds
@@ -116,7 +118,7 @@ func TestWavyProgress(t *testing.T) {
 		t.Errorf("paused, the seek bar isn't the theme's straight slider: %d pixels differ", n)
 	}
 	tt.Advance(time.Second)
-	if tt.FrameRequested() {
+	if asks() {
 		t.Error("the flat seek bar still asks for frames")
 	}
 

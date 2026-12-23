@@ -4,6 +4,7 @@ import (
 	"context"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/egoist/mygo/ui"
 
@@ -48,13 +49,24 @@ func TestMovingClipsRows(t *testing.T) {
 		return s.svc.Preferences.Get().MovingCoversMB == settings.UnlimitedMovingCovers
 	})
 	until(t, s, tt, "unlimited told", func() bool { return tt.HasText("Unlimited: every clip that played stays.") })
-	click(t, s, tt, "Clear moving covers")
-	until(t, s, tt, "the clips cleared", func() bool { return tt.HasText("Moving covers cleared") })
-	if u := s.svc.System.MovingCoverUsage(); u.Clips != 0 {
-		t.Errorf("cleared, %d clips stay", u.Clips)
-	}
-	for key := range s.loads {
+	kept := map[string]any{}
+	for key, l := range s.loads {
 		if strings.HasPrefix(key, "clip:") {
+			kept[key] = l
+		}
+	}
+	click(t, s, tt, "Clear moving covers")
+	// Told before the window shows the answer: the sleeve that plays looks
+	// for its clip again once it does.
+	for deadline := time.Now().Add(5 * time.Second); s.svc.System.MovingCoverUsage().Clips != 0; time.Sleep(time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatalf("cleared, %d clips stay", s.svc.System.MovingCoverUsage().Clips)
+		}
+	}
+	until(t, s, tt, "the clips cleared", func() bool { return tt.HasText("Moving covers cleared") })
+	// The sleeve that plays asks for its clip anew, in a load of its own.
+	for key, l := range s.loads {
+		if strings.HasPrefix(key, "clip:") && kept[key] == l {
 			t.Errorf("cleared, the sleeve keeps %s", key)
 		}
 	}

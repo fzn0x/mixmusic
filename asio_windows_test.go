@@ -129,6 +129,7 @@ func TestASIOSettings(t *testing.T) {
 	mu.Lock()
 	x = app.Exclusive{On: true, Device: driver, Outputs: 6}
 	mu.Unlock()
+	s.touch()
 	show(s, tt, "/settings/playback")
 	if !tt.HasText(locales.AsioOutputs()) || !tt.HasText(locales.AsioOutputsDescription("ASIO4ALL v2")) {
 		t.Fatalf("no choice of the driver's outputs: %q", tt.Texts())
@@ -155,6 +156,7 @@ func TestASIOSettings(t *testing.T) {
 	x = app.Exclusive{On: true, Device: headphones, Told: true, Outputs: 2,
 		Mode: output.Mode{Rate: 48000, Channels: 2, Outputs: 2, Shared: &output.ASIOOutputs{First: 2, Outputs: 2}}}
 	mu.Unlock()
+	s.touch()
 	show(s, tt, "/settings/playback")
 	why := locales.AsioNoOutputs("ASIO4ALL v2", 3, 4) + " " + locales.AsioFallback()
 	if !tt.HasText(why) {

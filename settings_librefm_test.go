@@ -31,6 +31,7 @@ func TestLibrefmForm(t *testing.T) {
 	keys, secrets := strings.Count(got, "API key"), strings.Count(got, "Shared secret")
 
 	s.librefm.other = true
+	s.touch()
 	s.librefmDraft(librefmAddressKey).text.Set(" HTTP://192.168.1.20:8080/2.0/")
 	got = texts()
 	for _, want := range []string{"Address", "travel to the server unencrypted", "connect to 192.168.1.20:8080"} {
@@ -39,6 +40,7 @@ func TestLibrefmForm(t *testing.T) {
 		}
 	}
 	s.librefm.own = true
+	s.touch()
 	if got = texts(); strings.Count(got, "API key") != keys+2 || strings.Count(got, "Shared secret") != secrets+2 {
 		t.Errorf("the form of the user's own API account lacks its boxes: %q", got)
 	}

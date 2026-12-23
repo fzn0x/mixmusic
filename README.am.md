@@ -123,6 +123,8 @@
 
 ለሲስተምዎ የሚሆነውን ፋይል ከ[የቅርብ ጊዜ ልቀት](https://github.com/fzn0x/mixmusic/releases/latest) ያውርዱ። የትኛውን ፋይል እንደሚመርጡ [Getting started](docs/getting-started.md) (በእንግሊዝኛ) ይነግርዎታል።
 
+MixMusic macOS 13 ወይም ከዚያ በኋላ ያለውን ይፈልጋል፤ በLinux ላይ ደግሞ GTK 4.14 ከ WebKitGTK 6.0 ጋር፦ Ubuntu 24.04፣ Debian 13 እና Fedora 40 ወይም አዳዲሶቹ፣ Ubuntu 22.04፣ Debian 12 ወይም Linux Mint 21 አይደሉም። Flatpak የራሱን ላይብረሪዎች ይዞ ይመጣል።
+
 የጥቅል አስተዳዳሪም ሊጭነው እና ወቅታዊ ሊያደርገው ይችላል፦
 
 - **macOS**፣ በApple silicon ወይም በIntel፣ በ[Homebrew](https://brew.sh)፦

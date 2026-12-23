@@ -11,6 +11,7 @@ package main
 import (
 	"context"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/egoist/mygo"
@@ -36,35 +37,63 @@ const importHelp = "https://fzn0x.github.io/mixmusic/docs/import-export/#data-do
 var importExtensions = map[string]bool{".csv": true, ".tsv": true, ".m3u": true, ".m3u8": true, ".json": true,
 	".txt": true, ".zip": true, ".xml": true}
 
-// importView is what the page that imports playlists keeps between
-// frames.
+// importView is what the page that imports playlists keeps of an import:
+// the page's own, which outlives its parts made again. Another import
+// starts another (resetImport).
 type importView struct {
-	watching bool
-	pasted   string
+	pasted *ui.Signal[string]
 	// table is the table whose columns the user names, fields what they
 	// chose each holds, and header whether its first row names them.
 	table  *playlistio.Table
-	fields []string
-	header bool
+	fields []*ui.Signal[string]
+	header *ui.Signal[bool]
 	// picks are the lists the user picks.
-	picks []bool
-	// The review: the lists as of version, the rows shown, what shows,
-	// where the songs go, the mix chosen, the new mix's name.
-	lists   []app.ImportList
-	version uint64
-	known   bool
-	shown   []importItem
-	show    int
-	where   int
-	mix     string
-	name    string
-	named   string
-	busy    bool
-	replace importReplace
+	picks []*ui.Signal[bool]
+	// The review: which songs show, where they go, the mix chosen, the new
+	// mix's name, of the list named, and whether they are being added.
+	show, where *ui.Signal[int]
+	mix, name   *ui.Signal[string]
+	named       string
+	busy        *ui.Signal[bool]
 }
 
-// importItem is a song of the review: its list and its row.
-type importItem struct{ list, row int }
+// importState is what the import page keeps, made as it is first asked for.
+func (s *shell) importState() *ui.Signal[*importView] {
+	if s.importSig == nil {
+		s.importSig = ui.NewSignal(newImportView())
+	}
+	return s.importSig
+}
+
+func newImportView() *importView {
+	return &importView{pasted: ui.NewSignal(""), show: ui.NewSignal(importShowAll), where: ui.NewSignal(importToNew),
+		mix: ui.NewSignal(""), name: ui.NewSignal(""), busy: ui.NewSignal(false)}
+}
+
+// resetImport has the page forget what it kept of the import before.
+func (s *shell) resetImport() { s.importState().Set(newImportView()) }
+
+// importNow is where the import is, which the page follows, from the first
+// time it is asked for until the window closes.
+func (s *shell) importNow() *ui.Signal[app.ImportStatus] {
+	if s.importStat == nil {
+		imp := s.importsOf()
+		st := ui.NewSignalFunc(imp.Status(), nil)
+		s.importStat = st
+		s.stop = append(s.stop, imp.Watch(func() { s.update(func() { st.Set(imp.Status()) }) }))
+	}
+	return s.importStat
+}
+
+// importStage is what the page shows: what it kept, the step the import is
+// at, and the table and how many lists it is of. Its parts are made again
+// as it changes; what changes at a step follows importNow.
+type importStage struct {
+	view  *importView
+	step  app.ImportStep
+	table *playlistio.Table
+	lists int
+}
 
 // imports is the imports of playlists.
 func (s *shell) importsOf() *app.Imports { return s.svc.Collection.Imports() }
@@ -81,41 +110,22 @@ func (s *shell) openImport() {
 func (s *shell) importTile() {
 	k := &s.lk
 	about := k.sentence(locales.PlaylistImportTileAbout())
-	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-	t := s.buttonBase().Style(style.Width(k.tileWidth()), style.NoShrink(true), style.Direction(style.Vertical), style.Align(style.Start), style.Cursor(style.CursorPointer)).Label(locales.PlaylistImportTitle())
-	t.OnClick(func() {
-		s.openImport()
-	})
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+	t := s.buttonBase().Key("import-tile").Style(style.Width(k.tileWidth()), style.NoShrink(true), style.Direction(style.Vertical), style.Align(style.Start), style.Cursor(style.CursorPointer)).
+		Label(locales.PlaylistImportTitle()).OnClick(s.openImport)
 	if !k.cards {
-		// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Justify is an attribute now: put s.Justify(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
-		t.Height(k.tileWidth()).Justify(style.SpaceBetween).Padding(16).Background(k.tile(3)).Radius(k.radius).Children(func() {
+		t.Style(style.Height(k.tileWidth()), style.Justify(style.SpaceBetween), style.Padding(16), style.Background(k.tile(3)), style.Radius(k.radius)).Children(func() {
 			ui.Text(k.words(locales.PlaylistImportTitle())).Style(style.FontSize(k.size(1.5)), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.TextColor(k.tileText))
 			ui.Text(about).Style(style.FontSize(k.smallSize()), style.TextColor(k.tileText))
 		})
 		return
 	}
-	fill := k.surface
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	if t.Hovered() {
-		fill = k.surface2
-	}
 	pad := k.cardPad()
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): .Gap is an attribute now: put s.Gap(…) in the element's Style, given a signal or a function of the state
-	t.Gap(8).Padding(pad, pad, pad+4).Radius(k.radiusSm + pad).Background(fill).Children(func() {
+	t.Style(style.Gap(8), style.Padding(pad, pad, pad+4), style.Radius(k.radiusSm+pad), style.Background(k.surface), s.hover(style.Background(k.surface2))).Children(func() {
 		ui.Box().Style(style.Width(k.cover), style.Height(k.cover), style.Radius(k.radiusSm), style.Background(k.tile(3)), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
-			// TODO(mygo 1.0): .FontSize(k.cover / 4) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Icon(icon("download")).Style(style.FontSize(k.cover/4), style.TextColor(k.tileText))
 		})
 		ui.Column().Style(style.Width(k.cover), style.Gap(2)).Children(func() {
-			k.labelWeight(ui.Text(locales.PlaylistImportTitle()).Style(style.FontSize(k.bodySize()), style.SingleLine(true)))
+			ui.Text(locales.PlaylistImportTitle()).Style(style.FontSize(k.bodySize()), style.SingleLine(true), k.labelAttr())
 			ui.Text(about).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
 		})
 	})
@@ -172,7 +182,7 @@ func (s *shell) askNewImport(start func()) {
 // importFiles imports files, beside the main thread, and shows the import.
 func (s *shell) importFiles(paths []string) {
 	s.askNewImport(func() {
-		s.imports = importView{watching: s.imports.watching}
+		s.resetImport()
 		s.openImport()
 		go func() {
 			opened, err := s.importsOf().Open(paths)
@@ -191,7 +201,7 @@ func (s *shell) importText(text string) {
 					s.tell(player.Notice{Message: locales.PlaylistImportTextFailed(errorText(err)), Error: true})
 					return
 				}
-				s.imports = importView{watching: s.imports.watching}
+				s.resetImport()
 			})
 		}()
 	})
@@ -213,30 +223,29 @@ func (s *shell) importOpened(o app.ImportOpened, err error) {
 
 // importPage is the page that imports playlists, at the import's step.
 func (s *shell) importPage() {
-	iv := &s.imports
-	imp := s.importsOf()
-	if !iv.watching {
-		iv.watching = true
-		s.stop = append(s.stop, imp.Watch(func() { s.update(func() {}) }))
-	}
-	st := imp.Status()
+	st, view := s.importNow(), s.importState()
 	s.pageScroll(func() {
 		s.pageHeader(locales.PlaylistImportTitle(), nil, nil)
 		ui.Column().Style(style.Gap(16), style.AlignSelf(style.Stretch)).Children(func() {
-			switch st.Step {
-			case app.ImportColumns:
-				s.importColumns(st)
-			case app.ImportPick:
-				s.importPick(st)
-			case app.ImportMatching:
-				s.importMatching(st)
-			case app.ImportHalted:
-				s.importHalted(st)
-			case app.ImportReview:
-				s.importReview(st)
-			default:
-				s.importStart()
-			}
+			ui.DynamicOn(func() importStage {
+				now := st.Get()
+				return importStage{view.Get(), now.Step, now.Table, len(now.Lists)}
+			}, func(at importStage) {
+				switch at.step {
+				case app.ImportColumns:
+					s.importColumns(at.view, at.table)
+				case app.ImportPick:
+					s.importPick(at.view)
+				case app.ImportMatching:
+					s.importMatching()
+				case app.ImportHalted:
+					s.importHalted()
+				case app.ImportReview:
+					s.importReview(at.view)
+				default:
+					s.importStart(at.view)
+				}
+			})
 		})
 	})
 	s.importReplaceDialog()
@@ -244,23 +253,19 @@ func (s *shell) importPage() {
 
 // importStart is the page before the user chose what to import: files,
 // or text to paste.
-func (s *shell) importStart() {
+func (s *shell) importStart(iv *importView) {
 	k := &s.lk
-	iv := &s.imports
 	// Phones and tablets take no files dropped on the window.
 	intro := locales.PlaylistImportIntro()
 	if onPhone {
 		intro = locales.PlaylistImportIntroPhone()
 	}
 	ui.Text(intro).Style(style.FontSize(k.bodySize()), style.MaxWidth(720))
-	s.button("import-choose", locales.PlaylistImportChoose(), true).OnClick(func() {
-		s.chooseImportFiles()
-	})
-	// TODO(mygo 1.0): ui.TextArea takes a signal in 1.0, not a pointer: keep iv.pasted in a *ui.Signal and pass it
-	keyboard(ui.TextArea(&iv.pasted).Key("import-paste"), fieldURL).Placeholder(locales.PlaylistImportPastePlaceholder()).Style(style.Height(160), style.MaxWidth(720)).
-		Label(locales.PlaylistImportPasteLabel())
-	s.button("import-paste-go", locales.PlaylistImportPasteButton(), false).Disabled(strings.TrimSpace(iv.pasted) == "").OnClick(func() {
-		s.importText(iv.pasted)
+	s.button("import-choose", locales.PlaylistImportChoose(), true).OnClick(s.chooseImportFiles)
+	keyboardArea(ui.TextArea(iv.pasted), fieldURL).Placeholder(locales.PlaylistImportPastePlaceholder()).Key("import-paste").
+		Style(style.Height(160), style.MaxWidth(720)).Label(locales.PlaylistImportPasteLabel()).OnScroll(s.scrolledInside)
+	s.button("import-paste-go", locales.PlaylistImportPasteButton(), false).Disabled(func() bool { return strings.TrimSpace(iv.pasted.Get()) == "" }).OnClick(func() {
+		s.importText(iv.pasted.Peek())
 	})
 	s.linkOf(locales.PlaylistImportDataHelp(), importHelp).Style(style.FontSize(k.smallSize()))
 }
@@ -277,117 +282,120 @@ func fieldLabels() []string {
 // importColumns has the user name the columns of a table whose names
 // MixMusic doesn't know: what each holds, by the first 5 rows, however
 // many columns there are.
-func (s *shell) importColumns(st app.ImportStatus) {
+func (s *shell) importColumns(iv *importView, t *playlistio.Table) {
 	k := &s.lk
-	iv := &s.imports
-	t := st.Table
 	labels := fieldLabels()
 	if iv.table != t {
-		iv.table, iv.header = t, len(t.Rows) > 1
-		iv.fields = make([]string, t.Width())
+		iv.table, iv.header = t, ui.NewSignal(len(t.Rows) > 1)
+		iv.fields = make([]*ui.Signal[string], t.Width())
 		for i := range iv.fields {
-			iv.fields[i] = labels[0]
+			iv.fields[i] = ui.NewSignal(labels[0])
 		}
 	}
 	ui.Text(locales.PlaylistImportColumnsHint(t.Name)).Style(style.FontSize(k.bodySize()))
-	// TODO(mygo 1.0): ui.Checkbox takes a signal in 1.0, not a pointer: keep iv.header in a *ui.Signal and pass it
-	s.pointerKeys(ui.Checkbox(&iv.header, locales.PlaylistImportHeaderRow()).Key("import-header"))
+	s.pointerKeys(ui.Checkbox(iv.header, locales.PlaylistImportHeaderRow()).Key("import-header"))
 	ui.Row().Style(style.Gap(16), style.Wrap(true)).Children(func() {
-		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		for col := range iv.fields {
+		for col, field := range iv.fields {
 			ui.Column().Style(style.Gap(6), style.Width(180)).Children(func() {
-				// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-				s.selectOf(&iv.fields[col], labels).Style(style.Width(180)).
+				s.selectOf(field, labels).Key("import-column-" + count(col)).Style(style.Width(180)).
 					Label(locales.PlaylistImportColumn(col + 1))
 				for r := range min(5, len(t.Rows)) {
 					cell := ""
 					if col < len(t.Rows[r]) {
 						cell = t.Rows[r][col]
 					}
-					ink := k.text
-					if r == 0 && iv.header {
-						ink = k.muted
-					}
-					// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Text(cell).Style(style.FontSize(k.smallSize()), style.TextColor(ink), style.SingleLine(true), style.MaxWidth(180))
+					ui.Text(cell).Style(style.FontSize(k.smallSize()), style.SingleLine(true), style.MaxWidth(180), style.TextColor(func() style.Color {
+						if r == 0 && iv.header.Get() {
+							return k.muted
+						}
+						return k.text
+					}))
 				}
 			})
 		}
 	})
-	fields := make([]playlistio.Field, len(iv.fields))
-	names := false
-	for i, label := range iv.fields {
-		for j, l := range labels {
-			if l == label {
-				fields[i] = playlistio.Fields[j]
+	// fields are what the columns hold, and named is whether one names the
+	// songs.
+	fields := func() []playlistio.Field {
+		out := make([]playlistio.Field, len(iv.fields))
+		for i, f := range iv.fields {
+			if j := slices.Index(labels, f.Get()); j >= 0 {
+				out[i] = playlistio.Fields[j]
 			}
 		}
-		switch fields[i] {
-		case playlistio.FieldTitle, playlistio.FieldVideoID, playlistio.FieldURL, playlistio.FieldSpotifyURI:
-			names = true
-		}
+		return out
 	}
-	if !names {
+	named := ui.NewMemo(func() bool {
+		return slices.ContainsFunc(fields(), func(f playlistio.Field) bool {
+			switch f {
+			case playlistio.FieldTitle, playlistio.FieldVideoID, playlistio.FieldURL, playlistio.FieldSpotifyURI:
+				return true
+			}
+			return false
+		})
+	})
+	unnamed := func() bool { return !named.Get() }
+	ui.Show(unnamed, func() {
 		ui.Text(locales.PlaylistImportColumnsNeed()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
-	}
+	})
 	imp := s.importsOf()
 	ui.Row().Style(style.Gap(8), style.Wrap(true)).Children(func() {
-		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		if s.button("import-columns-go", locales.PlaylistImportContinue(), true).Disabled(!names).Clicked() && names {
-			imp.SetColumns(fields, iv.header)
-		}
-		s.button("import-skip", locales.PlaylistImportSkipFile(), false).OnClick(func() {
-			imp.SkipTable()
+		s.button("import-columns-go", locales.PlaylistImportContinue(), true).Disabled(unnamed).OnClick(func() {
+			imp.SetColumns(ui.Untrack(fields), iv.header.Peek())
 		})
+		s.button("import-skip", locales.PlaylistImportSkipFile(), false).OnClick(imp.SkipTable)
 		s.importCancel()
 	})
 }
 
 // importCancel drops the import.
 func (s *shell) importCancel() {
-	// TODO(mygo 1.0): this handler changes s.imports, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 	s.button("import-cancel", locales.LibraryCancel(), false).OnClick(func() {
 		go s.importsOf().Cancel()
-		s.imports = importView{watching: s.imports.watching}
+		s.resetImport()
 	})
 }
 
 // importPick has the user pick the lists to import, of several: the
 // playlists of a data download, or of several files.
-func (s *shell) importPick(st app.ImportStatus) {
+func (s *shell) importPick(iv *importView) {
 	k := &s.lk
-	iv := &s.imports
-	if len(iv.picks) != len(st.Lists) {
-		iv.picks = make([]bool, len(st.Lists))
-		for i, l := range st.Lists {
-			iv.picks[i] = l.Picked
+	lists := s.importNow().Peek().Lists
+	if len(iv.picks) != len(lists) {
+		iv.picks = make([]*ui.Signal[bool], len(lists))
+		for i, l := range lists {
+			iv.picks[i] = ui.NewSignal(l.Picked)
 		}
 	}
 	ui.Text(locales.PlaylistImportPickHint()).Style(style.FontSize(k.bodySize()))
-	any := false
 	ui.Column().Style(style.Gap(8)).Children(func() {
-		for i, l := range st.Lists {
-			// TODO(mygo 1.0): ui.Checkbox takes a signal in 1.0, not a pointer: keep iv.picks[i] in a *ui.Signal and pass it
-			s.pointerKeys(ui.Checkbox(&iv.picks[i], locales.PlaylistImportPickList(l.Name, l.Songs)).Key("import-pick-" + count(i)))
-			any = any || iv.picks[i]
+		for i, l := range lists {
+			s.pointerKeys(ui.Checkbox(iv.picks[i], locales.PlaylistImportPickList(l.Name, l.Songs)).Key("import-pick-" + count(i)))
 		}
 	})
-	ui.Row().Style(style.Gap(8), style.Wrap(true)).Children(func() {
-		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		if s.button("import-pick-go", locales.PlaylistImportContinue(), true).Disabled(!any).Clicked() && any {
-			s.importsOf().Pick(iv.picks)
+	picks := func() []bool {
+		out := make([]bool, len(iv.picks))
+		for i, on := range iv.picks {
+			out[i] = on.Get()
 		}
+		return out
+	}
+	ui.Row().Style(style.Gap(8), style.Wrap(true)).Children(func() {
+		s.button("import-pick-go", locales.PlaylistImportContinue(), true).Disabled(func() bool { return !slices.Contains(picks(), true) }).OnClick(func() {
+			s.importsOf().Pick(ui.Untrack(picks))
+		})
 		s.importCancel()
 	})
 }
 
 // importMatching shows how far the looking for the songs is, which the
 // user may stop, to review what was found, or cancel.
-func (s *shell) importMatching(st app.ImportStatus) {
+func (s *shell) importMatching() {
 	k := &s.lk
-	label := locales.PlaylistImportMatching(st.Done, st.Total)
+	st := s.importNow()
+	label := func() string { return locales.PlaylistImportMatching(st.Get().Done, st.Get().Total) }
 	ui.Text(label).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
-	ui.ProgressBar(float64(st.Done) / float64(max(st.Total, 1))).Style(style.Width(320)).Label(label)
+	ui.ProgressBar(func() float64 { return float64(st.Get().Done) / float64(max(st.Get().Total, 1)) }).Style(style.Width(320)).Label(label)
 	ui.Text(locales.PlaylistImportMatchingNote()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(640))
 	ui.Row().Style(style.Gap(8), style.Wrap(true)).Children(func() {
 		s.button("import-stop", locales.PlaylistImportStop(), false).OnClick(func() {
@@ -399,12 +407,10 @@ func (s *shell) importMatching(st app.ImportStatus) {
 
 // importHalted tells why the looking stopped on its own, with a way to
 // try again, or to review what was found.
-func (s *shell) importHalted(st app.ImportStatus) {
+func (s *shell) importHalted() {
 	imp := s.importsOf()
-	s.alert(locales.PlaylistImportHaltTitle(), errorText(st.Halt), func() {
-		s.button("import-again", locales.WidgetsTryAgain(), true).OnClick(func() {
-			imp.TryAgain()
-		})
+	s.alert(locales.PlaylistImportHaltTitle(), errorText(s.importNow().Peek().Halt), func() {
+		s.button("import-again", locales.WidgetsTryAgain(), true).OnClick(imp.TryAgain)
 		s.button("import-review", locales.PlaylistImportReview(), false).OnClick(func() {
 			go imp.Stop()
 		})
@@ -424,25 +430,24 @@ func (s *shell) importDone(res app.ImportResult, err error) {
 		s.navigate("/library/liked")
 	case len(res.Mixes) == 1:
 		mix := res.Mixes[0]
-		s.actionToasts = append(s.actionToasts, actionToast{locales.PlaylistImportDoneMix(res.Added, mix.Title),
+		s.tellAction(actionToast{locales.PlaylistImportDoneMix(res.Added, mix.Title),
 			locales.PlaylistImportOpen(), func() { s.navigate(playlistPath(mix.ID)) }})
 		s.navigate(playlistPath(mix.ID))
 	default:
 		s.tell(notice(locales.PlaylistImportDoneMixes(res.Added, len(res.Mixes))))
 		s.navigate("/library/mixes")
 	}
-	s.imports = importView{watching: s.imports.watching}
+	s.resetImport()
 }
 
 // finishImport adds the songs ticked where the user chose, beside the
 // main thread.
-func (s *shell) finishImport(target app.ImportTarget) {
-	iv := &s.imports
-	iv.busy = true
+func (s *shell) finishImport(iv *importView, target app.ImportTarget) {
+	iv.busy.Set(true)
 	go func() {
 		res, err := s.importsOf().Finish(context.Background(), target)
 		s.update(func() {
-			s.imports.busy = false
+			iv.busy.Set(false)
 			s.importDone(res, err)
 		})
 	}()

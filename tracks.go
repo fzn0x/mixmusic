@@ -217,7 +217,7 @@ func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Tr
 	}
 	row.Children(func() {
 		ui.Show(func() bool { return slid() != 0 }, func() {
-			s.swipeStrip(rowKey, slid(), s.trackSwipeActs(t))
+			s.swipeStrip(rowKey, slid, s.trackSwipeActs(t))
 		})
 		s.pickBox(key, i, t, tracks)
 		lead := s.buttonBase().Key(key+"-lead-"+count(i)).Style(style.Width(art), style.Height(art), style.NoShrink(true), style.Cursor(style.CursorPointer))
@@ -403,9 +403,7 @@ func (s *shell) artistLinksLive(key string, artists []media.Ref, ink func() styl
 }
 
 // slideOf is how far the row of the track t, keyed rowKey, is swiped aside,
-// as a function a binding follows. It takes what swipeTrack (rowswipe.go)
-// tells of it.
+// as a function a binding follows (swipeTrack, rowswipe.go).
 func (s *shell) slideOf(row ui.Element, rowKey string, t media.Track) func() float32 {
-	x := s.swipeTrack(row, rowKey, t)
-	return func() float32 { return x }
+	return s.swipeTrack(row, rowKey, t)
 }

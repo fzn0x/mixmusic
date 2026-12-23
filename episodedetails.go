@@ -251,7 +251,7 @@ func (n *notch) chapters(t media.Track) {
 			note(errorText(l.err))
 			if !errors.Is(l.err, app.ErrNoEpisodeDetails) {
 				again := s.buttonBase().Key("notch-details-retry").Style(style.Padding(4, 10), style.Radius(12), style.BorderWidth(1), style.BorderColor(notchMuted), style.AlignSelf(style.Start), style.Cursor(style.CursorPointer)).Label(locales.EpisodeTryAgain())
-				n.buttonLook(again, false, false)
+				n.buttonLook(again, false)
 				again.Children(func() { ui.Text(locales.EpisodeTryAgain()).Style(style.FontSize(12), style.TextColor(notchWhite)) })
 				again.OnClick(func() {
 					s.forget(key)

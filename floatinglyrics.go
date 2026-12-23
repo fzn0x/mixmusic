@@ -187,14 +187,13 @@ func (f *floating) view() {
 	s := f.s
 	s.setCtx(c)
 	ui.OnCleanup(func() { s.setCtx(nil) })
-	s.mount()
-	f.held = ui.NewSignal(false)
 	// The theme is the shell's, with no background.
-	ui.Watch(s.look.Get, func(k, _ *look) {
+	s.mountWith(func(k *look) *ui.Theme {
 		f.theme = k.theme
 		f.theme.Background = style.Transparent
-		c.SetTheme(&f.theme)
+		return &f.theme
 	})
+	f.held = ui.NewSignal(false)
 	c.Root().Style(style.Background(style.Transparent))
 	// Escape does nothing: on macOS it would close the panel.
 	ui.Shortcut(0, ui.KeyEscape, func() {})

@@ -82,10 +82,15 @@ func dragOrder[T any](s *shell, el ui.Element, line func(d T) orderLine, drop fu
 // lead, the row's play button, takes the focus once the keys moved the
 // track there, so that they move it on.
 func (s *shell) movable(row, lead ui.Element, key string, i, n int, move func(from, to int)) {
-	// With Shift held at the press the row slides instead (rowswipe.go).
-	if dragsRow(row) {
-		row.Drag(rowDrag{key, i})
-	}
+	// With Shift held as the drag starts the row slides instead
+	// (rowswipe.go), and nothing is dragged.
+	c := ui.Current()
+	row.DragFrom(func() any {
+		if c.Modifiers()&ui.Shift != 0 {
+			return nil
+		}
+		return rowDrag{key, i}
+	})
 	dragOrder(s, row, func(d rowDrag) orderLine {
 		switch {
 		case d.list != key || d.index == i:

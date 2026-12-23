@@ -95,9 +95,12 @@ func (s *shell) newSignals() {
 }
 
 // mount makes what the window's parts follow of the shell, as its view
-// runs: the memos of the player, the theme of the look, and the keepers
-// of what the view did in every frame before MyGo 1.0.
-func (s *shell) mount() {
+// runs: the memos of the player, and the theme of the look.
+func (s *shell) mount() { s.mountWith(func(k *look) *ui.Theme { return &k.theme }) }
+
+// mountWith is mount for a window whose theme theme makes of the look, as
+// the notch's and the floating lyrics' are.
+func (s *shell) mountWith(theme func(k *look) *ui.Theme) {
 	s.curTrack = ui.NewMemo(func() string {
 		if e, ok := s.play.Get().Current(); ok {
 			return e.Track.ID
@@ -113,7 +116,7 @@ func (s *shell) mount() {
 	s.isCur = ui.NewSelector[string](s.curTrack)
 	s.playing = ui.NewMemo(func() bool { return s.play.Get().Playing })
 	c := ui.Current()
-	ui.Watch(s.look.Get, func(k, _ *look) { c.SetTheme(&k.theme) })
+	ui.Watch(s.look.Get, func(k, _ *look) { c.SetTheme(theme(k)) })
 }
 
 // setCtx gives the shell the window's context, or takes it back (nil) as

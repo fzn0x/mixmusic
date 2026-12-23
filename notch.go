@@ -216,12 +216,10 @@ func (n *notch) view() {
 	s := n.s
 	s.setCtx(c)
 	ui.OnCleanup(func() { s.setCtx(nil) })
-	s.mount()
 	// Whatever the theme, the covers aren't tinted, and the look's theme
 	// doesn't take the window's.
+	s.mountWith(func(*look) *ui.Theme { return notchTheme })
 	s.art.phosphor = false
-	c.SetTheme(notchTheme)
-	ui.Watch(s.look.Get, func(*look, *look) { c.SetTheme(notchTheme) })
 	hasTrack := ui.NewMemo(func() bool { _, ok := s.play.Get().Current(); return ok })
 	// Nothing to play: the app closes the window.
 	ui.Watch(hasTrack.Get, func(ok, _ bool) {
@@ -580,7 +578,7 @@ func (n *notch) transport(key string, name, label func() string, main bool, disa
 // buttonLook styles a button of the panel: a white circle when main, a
 // tint while hovered or pressed otherwise, dimmed when disabled. A focus
 // that came from the keyboard keeps the panel open.
-func (n *notch) buttonLook(b ui.Element, main bool, _ ...bool) {
+func (n *notch) buttonLook(b ui.Element, main bool) {
 	if main {
 		b.Style(style.Background(notchWhite))
 	} else {

@@ -316,10 +316,6 @@ func (s *shell) swipeEntry(row ui.Element, key string, it player.Item, current b
 	return s.swipeRow(row, key, s.queueSwipeActs(it, current))
 }
 
-// dragsRow reports whether the row may be dragged to reorder: not once
-// Shift is held, which swipes it. A row decides as it is made; a drag that
-// began with Shift held slides the row (swipeRow) and drops nothing.
-func dragsRow(row ui.Element) bool { return true }
 
 // swipeLook is what a row follows of the swipe: whether it is the row slid,
 // by how far, and whether a pointer or fingers hold it.

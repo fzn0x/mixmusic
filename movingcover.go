@@ -75,6 +75,8 @@ type gifCover struct {
 	frameClock
 	// built is when a frame last built it.
 	built time.Time
+	// ver counts what is told of it: that it decoded, or stays still.
+	ver *ui.Signal[int]
 }
 
 // errStill is a cover that doesn't move.
@@ -100,11 +102,14 @@ func (s *shell) gifOf(url string) *gifCover {
 	now := m.clock()
 	g, ok := m.m[url]
 	if !ok {
-		g = &gifCover{loading: true}
+		g = &gifCover{loading: true, ver: ui.NewSignal(0)}
 		m.m[url] = g
 		go s.decodeGIF(url, g)
 	}
 	g.built = now
+	if g.ver != nil {
+		g.ver.Get()
+	}
 	if g.loading || g.still {
 		return nil
 	}
@@ -127,6 +132,7 @@ func (s *shell) decodeGIF(url string, g *gifCover) {
 	}
 	s.update(func() {
 		g.loading = false
+		g.ver.Set(g.ver.Peek() + 1)
 		if err != nil {
 			g.still = true
 			if !errors.Is(err, errStill) {
@@ -236,10 +242,21 @@ func (s *shell) movingCoverAt(key string, images []media.Image, size float32, pl
 	if large {
 		draw = s.coverLarge
 	}
-	var g *gifCover
-	if s.movingOn() {
-		g = s.gifOf(s.artAt(images, size))
-	}
+	// The cover is made again once its GIF decoded, and as covers may move
+	// or not.
+	ui.Dynamic(func() {
+		s.prefs.Get()
+		var g *gifCover
+		if s.movingOn() {
+			g = s.gifOf(s.artAt(images, size))
+		}
+		s.movingCoverOf(g, draw, key, images, size, playing, label)
+	})
+}
+
+// movingCoverOf is the cover images as draw draws it, under the frames of
+// g, or still without.
+func (s *shell) movingCoverOf(g *gifCover, draw func(key string, images []media.Image, size float32, round bool), key string, images []media.Image, size float32, playing bool, label string) {
 	if g == nil {
 		draw(key, images, size, false)
 		return

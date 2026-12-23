@@ -642,10 +642,9 @@ func (n *notch) progress(t media.Track) {
 				s.p.Seek(time.Duration(at.Peek() * float64(time.Second)))
 			}
 		})
-		seek.OnHover(hover.Set)
 		seek.OnFocus(func(bool) { thumbKeys.Set(seek.FocusVisible()) })
 		// The bar fills from the left, as the marks go.
-		s.markTip(seek, dur.Get, 4, false)
+		s.markTip(seek, dur.Get, 4, false, hover.Set)
 		ui.Effect(func() {
 			at.Get()
 			dur.Get()

@@ -16,6 +16,14 @@ func init() { addSettings(movingRows, 20, (*shell).songClipsRow) }
 // why MixMusic stopped asking one, and shows only while a plugin gives
 // clips; greyed while moving covers don't show.
 func (s *shell) songClipsRow() {
+	// Made again as a plugin that gives clips comes, goes or fails for good.
+	s.followPlugins(func() string {
+		var b strings.Builder
+		for _, src := range s.plugins.ClipSources() {
+			b.WriteString(src.Name + "\n" + src.Failed() + "\n")
+		}
+		return b.String()
+	})
 	sources := s.plugins.ClipSources()
 	if len(sources) == 0 {
 		return

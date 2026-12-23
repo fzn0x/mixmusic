@@ -318,10 +318,16 @@ func (s *shell) toastSoon() {
 	s.update(func() {
 		s.toastsDue = false
 		if s.ctx != nil {
+			if notesToasts != nil {
+				notesToasts(s)
+			}
 			s.toasts()
 		}
 	})
 }
+
+// notesToasts, set by tests, takes note of the toasts queued as they show.
+var notesToasts func(s *shell)
 
 // tokenAccent puts the accent's colours of k into the theme's palette, where
 // the look's are the theme's own, so that the accent the artwork gives

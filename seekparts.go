@@ -139,14 +139,15 @@ func partTip(part player.Part) string {
 // markTip has a seek bar tell, under the pointer, what is marked there:
 // dur is the length of the track that plays, pad is how far within its box
 // its time starts and ends, which runs right to left when rtl.
-func (s *shell) markTip(bar ui.Element, dur func() time.Duration, pad float32, rtl bool) {
-	markTipOf(bar, s.marks, dur, pad, rtl)
+func (s *shell) markTip(bar ui.Element, dur func() time.Duration, pad float32, rtl bool, hover ...func(in bool)) {
+	markTipOf(bar, s.marks, dur, pad, rtl, hover...)
 }
 
 // markTipOf has a seek bar tell what marks gives under the pointer, as
 // markTip does of the track that plays: the tip follows the pointer's
-// moves, and goes as it leaves.
-func markTipOf(bar ui.Element, marks func() seekMarks, dur func() time.Duration, pad float32, rtl bool) {
+// moves, and goes as it leaves. hover hears of the pointer coming and
+// leaving, as an element has one OnHover.
+func markTipOf(bar ui.Element, marks func() seekMarks, dur func() time.Duration, pad float32, rtl bool, hover ...func(in bool)) {
 	tip := ui.NewSignal("")
 	bar.Tooltip(tip)
 	bar.OnPointerMove(func(x, _ float32) {
@@ -168,6 +169,9 @@ func markTipOf(bar ui.Element, marks func() seekMarks, dur func() time.Duration,
 		tip.Set(text)
 	})
 	bar.OnHover(func(in bool) {
+		for _, fn := range hover {
+			fn(in)
+		}
 		if !in {
 			tip.Set("")
 		}

@@ -85,6 +85,9 @@ func init() {
 // seconds: an episode by the podcasts' skips, anything else by
 // settings.SongSkip.
 func (s *shell) skipSeconds() (back, forward int) {
+	// The buttons follow the track and the settings.
+	s.play.Get()
+	s.prefs.Get()
 	if cur, ok := s.st.Current(); ok && cur.Track.IsEpisode() {
 		return s.set.PodcastSkip.Back, s.set.PodcastSkip.Forward
 	}
@@ -131,7 +134,8 @@ func (s *shell) skipIcon(forward bool) string {
 // skipRound is a skip button of the transport, a round one size wide,
 // which skips back, or forward, when clicked.
 func (s *shell) skipRound(key string, forward bool, size float32) {
-	s.round(key, s.skipIcon(forward), s.skipLabel(forward), false, s.st.Loading, size, size*0.62).OnClick(func() {
+	s.roundLive(key, func() string { return s.skipIcon(forward) }, func() string { return s.skipLabel(forward) }, false,
+		func() bool { return s.play.Get().Loading }, size, size*0.62).OnClick(func() {
 		s.skip(forward)
 	})
 }

@@ -51,6 +51,8 @@ func clipKey(id string) string { return "clip:" + id }
 // track of none.
 func (s *shell) clipSleeve(t media.Track, size float32) bool {
 	m := &s.moving.clips
+	// Made again as a plugin that gives clips starts or stops.
+	s.followPlugins(s.svc.Player.ClipSources)
 	if !s.set.MovingCovers || !s.svc.Player.HasClips() || m.broken[t.ID] || s.pixelScale <= 0 || s.videoProblem() != "" || s.svc.System.MiniPlayerOpen() {
 		return false
 	}

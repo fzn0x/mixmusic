@@ -167,6 +167,17 @@ func (s *shell) miniFrameOf(size ui.Size) miniFrame {
 func (s *shell) miniWindowBody(frame *ui.Memo[miniFrame]) {
 	k := &s.lk
 	m := &s.mini
+	// The parts follow the frame, but while a button of theirs is pressed
+	// (miniHeld).
+	held := m.heldSig()
+	held.Set(false)
+	parts := ui.NewSignal(frame.Peek())
+	ui.Watch(func() miniFrame {
+		if held.Get() {
+			return parts.Peek()
+		}
+		return frame.Get()
+	}, func(f, _ miniFrame) { parts.Set(f) })
 	// As the video window (minivideo.go), it has no shape, nor a panel.
 	ui.DynamicOn(func() bool { return frame.Get().video }, func(video bool) {
 		bg := k.bg
@@ -185,7 +196,7 @@ func (s *shell) miniWindowBody(frame *ui.Memo[miniFrame]) {
 			s.groundOf(root, true)
 		}
 		root.Children(func() {
-			ui.DynamicOn(frame.Get, func(f miniFrame) {
+			ui.DynamicOn(parts.Get, func(f miniFrame) {
 				s.miniParts(root, f)
 				// What plays in the frame, for the menus.
 				m.live, m.height = f.shape, f.h
@@ -359,17 +370,18 @@ func (s *shell) miniTitleRow(buttons bool) {
 }
 
 // miniWindowButtons are the buttons that open MixMusic, keep the window on
-// top and close it, size wide and high, their icons glyph high.
-func (s *shell) miniWindowButtons(size, glyph float32) {
+// top and close it, size wide and high, their icons glyph high, and styled
+// by look too.
+func (s *shell) miniWindowButtons(size, glyph float32, look ...style.Attr) {
 	// Both close this window once this frame is drawn: on Linux
 	// the frame draws in the window's GL area, and GTK crashed
 	// finishing it once the window was gone (#37).
-	s.miniButton("mini-open", "mini", locales.MiniRowOpen(), false, size, glyph).OnClick(func() {
+	s.miniButton("mini-open", "mini", locales.MiniRowOpen(), false, size, glyph).Style(look...).OnClick(func() {
 		go s.svc.System.ShowMainWindow()
 	})
 	// The pin lets the window go behind others (#685).
-	s.miniPinButton(size, glyph)
-	s.miniButton("mini-close", "close", locales.MiniRowClose(), false, size, glyph).OnClick(func() {
+	s.miniPinButton(size, glyph, look...)
+	s.miniButton("mini-close", "close", locales.MiniRowClose(), false, size, glyph).Style(look...).OnClick(func() {
 		go s.win.Close()
 	})
 }
@@ -461,7 +473,7 @@ func (s *shell) miniTransport(r miniRow, ok, skips bool) {
 				_, hasTrack := st.Current()
 				return st.Loading || !hasTrack && len(st.Queue) == 0
 			}, 40, 18)
-		toggle.Style(style.Opacity(busy.Get))
+		s.miniHeld(toggle).Style(style.Opacity(busy.Get))
 		toggle.OnClick(func() {
 			s.p.Toggle()
 		})
@@ -487,12 +499,28 @@ func (s *shell) miniTransport(r miniRow, ok, skips bool) {
 // miniButton is an iconButton of the mini player, size wide and high, its
 // icon glyph high.
 func (s *shell) miniButton(key, name, label string, on bool, size, glyph float32) ui.Element {
-	return s.iconButton(key, name, label, on, glyph).Style(style.Width(size), style.Height(size), style.Radius(s.lk.round(size)))
+	return s.miniHeld(s.iconButton(key, name, label, on, glyph).Style(style.Width(size), style.Height(size), style.Radius(s.lk.round(size))))
+}
+
+// miniHeld has the mini player's parts stay as they are while b is pressed
+// (miniWindowBody): a track that shows between the press and the release
+// would make b again, and the click would go nowhere.
+func (s *shell) miniHeld(b ui.Element) ui.Element {
+	c, held := ui.Current(), s.mini.heldSig()
+	return b.OnPointer(func(ev ui.PointerEvent) {
+		switch ev.Kind {
+		case ui.PointerPress:
+			held.Set(true)
+		case ui.PointerRelease, ui.PointerCancel:
+			// The click comes after the release.
+			c.Post(func() { held.Set(false) })
+		}
+	})
 }
 
 // miniButtonLive is miniButton whose icon, label and state change.
 func (s *shell) miniButtonLive(key string, name, label func() string, on func() bool, size, glyph float32) ui.Element {
-	return s.iconButtonLive(key, name, label, on, glyph).Style(style.Width(size), style.Height(size), style.Radius(s.lk.round(size)))
+	return s.miniHeld(s.iconButtonLive(key, name, label, on, glyph).Style(style.Width(size), style.Height(size), style.Radius(s.lk.round(size))))
 }
 
 // repeatOf is the icon and the label of the repeat button, which tell

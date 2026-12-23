@@ -34,6 +34,8 @@ type miniState struct {
 	// panel is the panel chosen, "" for none; shown is the one the window
 	// shows, which stays as it closes, until the window shrank back.
 	panel, shown string
+	// held is whether a button of the mini player is pressed (miniHeld).
+	held *ui.Signal[bool]
 	// win is the window the panel grows, nil in tests that give none.
 	win miniWindow
 	// begun is set once the mini player's first frame took in the panel
@@ -252,6 +254,14 @@ func (s *shell) miniPanelButtons() {
 	})
 }
 
+// heldSig is held, made as the first part asks for it.
+func (m *miniState) heldSig() *ui.Signal[bool] {
+	if m.held == nil {
+		m.held = ui.NewSignal(false)
+	}
+	return m.held
+}
+
 // miniAlert is the button of the panel of a track that couldn't play: its
 // icon in the colour of errors.
 func (s *shell) miniAlert(label string) ui.Element {
@@ -263,7 +273,7 @@ func (s *shell) miniAlert(label string) ui.Element {
 	b.Children(func() {
 		ui.Icon(icon("alert")).Style(style.FontSize(15), style.TextColor(k.danger))
 	})
-	return b
+	return s.miniHeld(b)
 }
 
 // miniEscape closes the panel on Escape, and gives the focus to its

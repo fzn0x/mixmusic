@@ -44,7 +44,9 @@ func (s *shell) miniStrip(w float32) {
 		if volume {
 			s.miniVolume()
 		}
-		s.miniWindowButtons(26, 15)
+		// They give way last, a little, in a strip at its least: MyGo's
+		// buttons keep their size otherwise.
+		s.miniWindowButtons(26, 15, style.NoShrink(false), style.MinWidth(0))
 	})
 }
 

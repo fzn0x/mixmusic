@@ -131,12 +131,12 @@ func (s *shell) miniVideoItems(m *ui.Menu) {
 // is remembered. On an iPad the window is the system's own, which has no
 // such thing, and Wayland ignores it for a window like this one, so the pin
 // is left out there as Keep on top is.
-func (s *shell) miniPinButton(size, glyph float32) {
+func (s *shell) miniPinButton(size, glyph float32, look ...style.Attr) {
 	if miniScene() || !miniCanStayOnTop() {
 		return
 	}
 	on := func() bool { return s.prefs.Get().MiniOnTop }
-	b := s.miniButtonLive("mini-pin", is("pin"), is(locales.KeepOnTopTitle()), on, size, glyph)
+	b := s.miniButtonLive("mini-pin", is("pin"), is(locales.KeepOnTopTitle()), on, size, glyph).Style(look...)
 	b.Role(ui.RoleToggleButton).Checked(on).OnClick(func() {
 		s.set.MiniOnTop = !s.set.MiniOnTop
 		s.save()

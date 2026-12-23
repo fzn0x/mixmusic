@@ -65,10 +65,15 @@ func keyboardKey(k ui.Key) bool {
 
 // noteKeyEvent notes a keyboard from the input that comes to the window: a
 // key only a keyboard sends, or any input with Control, Alt or Command
-// held, as a click is.
+// held, as a click is. The window is made again then, once, with the keys:
+// its tips and texts read them as they are made.
 func (s *shell) noteKeyEvent(ev ui.InputEvent) {
-	if keyboardKey(ev.Key) || ev.Mods&shortcutMods != 0 {
-		s.keyboardSeen = true
+	if s.keyboardSeen || !keyboardKey(ev.Key) && ev.Mods&shortcutMods == 0 {
+		return
+	}
+	s.keyboardSeen = true
+	if s.layout != nil {
+		s.layout.Set(s.layout.Peek() + 1)
 	}
 }
 

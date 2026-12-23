@@ -170,7 +170,9 @@ func (s *shell) miniWindowBody(frame *ui.Memo[miniFrame]) {
 	// The parts follow the frame, but while a button of theirs is pressed
 	// (miniHeld).
 	held := m.heldSig()
-	held.Set(false)
+	if held.Peek() {
+		ui.Current().Post(func() { held.Set(false) })
+	}
 	parts := ui.NewSignal(frame.Peek())
 	ui.Watch(func() miniFrame {
 		if held.Get() {

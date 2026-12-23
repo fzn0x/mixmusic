@@ -68,7 +68,7 @@ func (s *shell) failureDialog() {
 	dialogOf(s.failureSubject(), func(id int, open *ui.Signal[bool]) {
 		f, ok := s.p.FailureOf(id)
 		if !ok {
-			open.Set(false)
+			ui.Current().Post(func() { open.Set(false) })
 			return
 		}
 		s.dialog(open, dialogOptions{key: "failure", title: locales.FailureTitle(), width: 560}, func() {

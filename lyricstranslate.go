@@ -412,10 +412,7 @@ func translationKey(t media.Track, into string) string {
 func (s *shell) lyricsSwitches(t media.Track, ly lyrics.Lyrics, lang, where string, canTranslate, canRomanize, hasEmbeddedTrans bool, x *lyricsExtra) {
 	ui.Row().Style(style.GapX(16), style.GapY(8), style.Wrap(true), style.Align(style.Center), style.NoShrink(true), style.Padding(0, 24, 8)).Children(func() {
 		if ly.Synced {
-			mode := ui.NewSignal(0)
-			if s.set.LyricsPlain {
-				mode.Set(1)
-			}
+			mode := ui.NewSignal(b2i(s.set.LyricsPlain))
 			s.segmented("lyrics-mode-"+where, locales.LyricsShowAs(), mode, func() {
 				s.set.LyricsPlain = mode.Peek() == 1
 				s.save()
@@ -455,13 +452,14 @@ func (s *shell) lyricsSwitches(t media.Track, ly lyrics.Lyrics, lang, where stri
 				if !x.translate {
 					return
 				}
-				tMode := ui.NewSignal(0)
+				way := 0
 				switch x.translateMode {
 				case settings.TranslateAbove:
-					tMode.Set(1)
+					way = 1
 				case settings.TranslateOnly:
-					tMode.Set(2)
+					way = 2
 				}
+				tMode := ui.NewSignal(way)
 				s.segmented("lyrics-translate-mode-"+where, locales.LyricsTranslateHow(), tMode, func() {
 					mode := settings.TranslateUnder
 					switch tMode.Peek() {
@@ -501,10 +499,7 @@ func (s *shell) lyricsSwitches(t media.Track, ly lyrics.Lyrics, lang, where stri
 			if x.romanize == "" {
 				return
 			}
-			mode := ui.NewSignal(0)
-			if x.romanize == settings.RomanizeOnly {
-				mode.Set(1)
-			}
+			mode := ui.NewSignal(b2i(x.romanize == settings.RomanizeOnly))
 			s.segmented("lyrics-romanize-mode-"+where, locales.LyricsShowInLatin(), mode, func() {
 				how := settings.RomanizeUnder
 				if mode.Peek() == 1 {

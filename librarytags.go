@@ -358,10 +358,7 @@ func (s *shell) tagChips(key string) {
 			}
 			s.tagChip(key+"-tag-manage", k.sentence(locales.LibraryTagsManage()), "", false, false, "tag", s.openManageTags)
 		})
-		way := ui.NewSignal(0)
-		if s.set.TagsMatchAll {
-			way.Set(1)
-		}
+		way := ui.NewSignal(b2i(s.set.TagsMatchAll))
 		s.segmented(key+"-tag-match", locales.LibraryTagsMatchLabel(), way, func() {
 			s.set.TagsMatchAll = way.Peek() == 1
 			s.save()

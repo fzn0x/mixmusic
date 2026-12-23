@@ -249,22 +249,31 @@ func coverCrop(b *ui.Bitmap, r ui.Rect) ui.Rect {
 // groundUnderBar lays the now playing ground under the player bar, as the
 // window shows it there, while Under the player bar too is on.
 func (s *shell) groundUnderBar(bar ui.Element) {
-	c := ui.Current()
-	if !s.set.GroundUnderBar {
-		return
-	}
-	paint := s.nowGroundPaint()
-	if paint == nil {
-		return
-	}
-	radius := float32(0)
-	if s.lk.floating {
-		radius = s.lk.radius
-	}
-	// TODO(mygo 1.0): c.Size() returns a ui.Reader[ui.Size] (.Get().Width, .Get().Height) in 1.0: read it with Get in a binding to follow it
-	w, h := c.Size()
-	window := ui.Rect{W: w, H: h}
-	bar.Draw(func(p *ui.Painter, r ui.Rect) { p.Clip(r, radius, func() { paint(p, window) }) })
+	size := ui.Current().Size()
+	// The ground is worked out as it paints, from what plays and the
+	// settings.
+	ui.Effect(func() {
+		s.play.Get()
+		s.prefs.Get()
+		s.look.Get()
+		bar.Repaint()
+	})
+	bar.Draw(func(p *ui.Painter, r ui.Rect) {
+		if !s.set.GroundUnderBar {
+			return
+		}
+		paint := s.nowGroundPaint()
+		if paint == nil {
+			return
+		}
+		radius := float32(0)
+		if s.lk.floating {
+			radius = s.lk.radius
+		}
+		w := size.Peek()
+		window := ui.Rect{W: w.Width, H: w.Height}
+		p.Clip(r, radius, func() { paint(p, window) })
+	})
 }
 
 // groundChoices are the labels of settings.Grounds, in their order.
@@ -280,25 +289,19 @@ func init() { addSettings(colorTypeRows, 25, (*shell).groundRows) }
 // player bar too.
 func (s *shell) groundRows() {
 	labels := groundChoices()
-	chosen := labels[max(slices.Index(settings.Grounds, s.set.NowPlayingGround), 0)]
+	chosen := ui.NewSignal(labels[max(slices.Index(settings.Grounds, s.set.NowPlayingGround), 0)])
 	s.row(locales.AppearanceGround(), locales.AppearanceGroundDescription(), func() {
-		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.selectOf(&chosen, labels).Style(style.Width(240)).Label(locales.AppearanceGround()).Changed() {
-			if i := slices.Index(labels, chosen); i >= 0 {
+		s.selectOf(chosen, labels).Key("now-playing-ground").Style(style.Width(240)).Label(locales.AppearanceGround()).OnChange(func() {
+			if i := slices.Index(labels, chosen.Peek()); i >= 0 {
 				s.set.NowPlayingGround = settings.Grounds[i]
 				s.save()
 			}
-		}
+		})
 	}, "background", "blur", "cover")
 	if s.set.NowPlayingGround == settings.GroundTheme {
 		return
 	}
 	s.row(locales.AppearanceGroundUnderBar(), locales.AppearanceGroundUnderBarDescription(), func() {
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.switchOf(&s.set.GroundUnderBar).Label(locales.AppearanceGroundUnderBar()).Changed() {
-			s.save()
-		}
+		s.toggle(func(x *settings.Settings) *bool { return &x.GroundUnderBar }, locales.AppearanceGroundUnderBar()).Key("ground-under-bar")
 	})
 }

@@ -72,17 +72,15 @@ func (s *shell) clipSleeve(t media.Track, size float32) bool {
 	ui.Box().Key("sleeve-clip").Style(style.Width(size), style.Height(size), style.NoShrink(true), style.Radius(k.radiusSm), style.Overflow(style.Clip)).Children(func() {
 		// A GIF cover holds still under the clip that shows.
 		s.movingCoverLarge("sleeve", t.Artwork, size, playing && !shown, locales.CollectionMovingCover(t.Title))
-		// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		switch {
 		case !asked:
-			// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-			b := s.buttonBase().Style(style.Width(42), style.Height(42), style.Radius(21), style.Background(k.accent), style.Position(style.Absolute), style.InsetEnd(8), style.Bottom(8), style.Cursor(style.CursorPointer)).Label(locales.MovingClipPlay()).Tooltip(locales.MovingClipPlay())
-			// TODO(mygo 1.0): this handler changes m.played, m.played[t.ID], which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			b := s.buttonBase().Key("sleeve-clip-play").Style(style.Width(42), style.Height(42), style.Radius(21), style.Background(k.accent), style.Position(style.Absolute), style.InsetEnd(8), style.Bottom(8), style.Cursor(style.CursorPointer)).Label(locales.MovingClipPlay()).Tooltip(locales.MovingClipPlay())
 			b.OnClick(func() {
 				if m.played == nil {
 					m.played = map[string]bool{}
 				}
 				m.played[t.ID] = true
+				s.touch()
 			})
 			b.Children(func() {
 				ui.Icon(icon("play")).Style(style.FontSize(18), style.TextColor(k.accentText))
@@ -98,9 +96,8 @@ func (s *shell) clipSleeve(t media.Track, size float32) bool {
 		}
 		web := ui.WebView(v.view).Key("clip "+src.Src).Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(size), style.Height(size)).Label(label)
 		// Until its first frame, the page shows nothing over the cover.
-		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		web.Style(ui.LiveOpacity(web.Animate("fade", target, videoFade)))
+		fade := ui.NewAnimated(target, ui.Animation{Duration: videoFade, Ease: ui.EaseOut})
+		web.Style(style.Opacity(fade.Get))
 		ui.Box().Key("sleeve-clip-over").Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(size), style.Height(size)).ContextMenu(func(m *ui.Menu) { s.trackMenu(m, t) })
 		filter := ""
 		if k.fx.phosphor {

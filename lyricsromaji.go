@@ -69,12 +69,11 @@ func (s *shell) lyricsRomaji(t media.Track, ly lyrics.Lyrics, where string, quie
 		return nil, nil
 	}
 	// Romaji made before the dictionary came, for another track since, is
-	// made again, once.
+	// made again, once: after the view, which may not write what it reads.
 	if v := &s.lyricsView.romaji; r.value.Readings != romaji.Read && v.again != key && s.svc.Catalog.RomajiReady() {
 		v.again = key
-		s.refetch(key)
+		ui.Current().Post(func() { s.refetch(key) })
 	}
-	// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	switch r.value.Readings {
 	case romaji.Downloading:
 		if !quiet {
@@ -86,13 +85,12 @@ func (s *shell) lyricsRomaji(t media.Track, ly lyrics.Lyrics, where string, quie
 			break
 		}
 		k := &s.lk
-		// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-		ui.Row().Padding(0, 24, 8).Style(style.Gap(12), style.Align(style.Center), style.NoShrink(true)).Children(func() {
+		ui.Row().Style(style.Padding(0, 24, 8), style.Gap(12), style.Align(style.Center), style.NoShrink(true)).Children(func() {
 			ui.Text(locales.LyricsKanjiUnavailable()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
-			if s.link("lyrics-romaji-again-"+where, locales.WidgetsTryAgain()) {
+			s.link("lyrics-romaji-again-"+where, locales.WidgetsTryAgain(), func() {
 				s.svc.Catalog.RomajiAgain()
 				s.refetch(key)
-			}
+			})
 		})
 	}
 	return r.value.Romaji, r.value.Words

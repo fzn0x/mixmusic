@@ -41,45 +41,70 @@ type tagForm struct {
 	title, artists, album, albumArtists, track, disc, year, genre string
 }
 
+// tagInputs are the texts of the form's fields, as the user edits them.
+type tagInputs struct {
+	title, artists, album, albumArtists, track, disc, year, genre *ui.Signal[string]
+}
+
+// inputsOf are the fields of the form f.
+func inputsOf(f tagForm) tagInputs {
+	text := ui.NewSignal[string]
+	return tagInputs{text(f.title), text(f.artists), text(f.album), text(f.albumArtists), text(f.track), text(f.disc), text(f.year), text(f.genre)}
+}
+
+// form is what the fields hold.
+func (in tagInputs) form() tagForm {
+	return tagForm{in.title.Peek(), in.artists.Peek(), in.album.Peek(), in.albumArtists.Peek(), in.track.Peek(), in.disc.Peek(), in.year.Peek(), in.genre.Peek()}
+}
+
+// tagCovering is the cover the files of a dialog are to hold, which url
+// shows, nil for none, and set once the user chose another or took it
+// away.
+type tagCovering struct {
+	picture *tagwrite.Picture
+	url     string
+	set     bool
+}
+
 // tagEditor is the dialog of Edit info… of a song, or of Edit album…: the
 // songs it changes, by their IDs, and the name it gives them; the album
-// they were on, which its page may show; the form, and as it opened; the
-// cover the files are to hold, which coverURL shows, nil for none, and
-// coverSet once the user chose another or took it away; and while it
-// writes, how many songs it wrote, and why the last save failed.
+// they were on, which its page may show; the form, and as the files had
+// it; the cover; and while it writes, how many songs it wrote, and why the
+// last save failed. openTags opens it.
 type tagEditor struct {
-	open     bool
-	album    bool
-	ids      []string
-	name     string
-	from     string
-	form     tagForm
-	was      tagForm
-	cover    *tagwrite.Picture
-	coverURL string
-	coverSet bool
-	saving   bool
-	done     int
-	problem  string
-	seq      int
+	album   bool
+	ids     []string
+	name    string
+	from    string
+	form    tagInputs
+	was     tagForm
+	cover   *ui.Signal[tagCovering]
+	saving  *ui.Signal[bool]
+	done    *ui.Signal[int]
+	problem *ui.Signal[string]
+}
+
+// openTags opens the dialog of e, whose ids, name, was and the like are
+// set, with form in its fields, and the cover the files hold, which
+// coverURL shows.
+func (s *shell) openTags(e *tagEditor, form tagForm, cover *tagwrite.Picture, coverURL string) {
+	e.form = inputsOf(form)
+	e.cover = ui.NewSignal(tagCovering{picture: cover, url: coverURL})
+	e.saving, e.done, e.problem = ui.NewSignal(false), ui.NewSignal(0), ui.NewSignal("")
+	s.tagsSubject().Set(e)
 }
 
 // albumMover is the dialog of Move to album…: the song it moves, the
-// search of the albums, the albums it found of the index's version, the
-// one chosen, "" while the search names a new one, what moving there
-// writes besides, and while it writes, why the last move failed.
+// search of the albums, the one chosen, by its ID, "" while the search
+// names a new one, what moving there writes besides, and while it writes,
+// why the last move failed.
 type albumMover struct {
-	open    bool
 	track   media.Track
-	query   string
-	shownQ  string
-	version uint64
-	found   []media.Album
-	chosen  string
-	note    string
-	saving  bool
-	problem string
-	seq     int
+	query   *ui.Signal[string]
+	chosen  *ui.Signal[string]
+	note    *ui.Signal[string]
+	saving  *ui.Signal[bool]
+	problem *ui.Signal[string]
 }
 
 // moveChoices is how many albums Move to album… shows at once.
@@ -129,14 +154,12 @@ func (s *shell) editInfo(t media.Track) {
 				s.tell(noticeOf(err))
 				return
 			}
-			s.tagDialogs.seq++
 			form := formOf(ft.Tags)
 			from := ""
 			if t.Album != nil {
 				from = t.Album.ID
 			}
-			s.tagDialogs.edit = tagEditor{open: true, ids: []string{t.ID}, name: t.Title, from: from, form: form, was: form,
-				cover: ft.Tags.Cover, coverURL: ft.CoverURL, seq: s.tagDialogs.seq}
+			s.openTags(&tagEditor{ids: []string{t.ID}, name: t.Title, from: from, was: form}, form, ft.Tags.Cover, ft.CoverURL)
 		})
 	}()
 }
@@ -170,10 +193,8 @@ func (s *shell) editAlbum(id string) {
 				s.tell(noticeOf(err))
 				return
 			}
-			s.tagDialogs.seq++
 			form := formOf(tags)
-			s.tagDialogs.edit = tagEditor{open: true, album: true, ids: ids, name: a.Title, from: id, form: form, was: form,
-				cover: tags.Cover, coverURL: url, seq: s.tagDialogs.seq}
+			s.openTags(&tagEditor{album: true, ids: ids, name: a.Title, from: id, was: form}, form, tags.Cover, url)
 		})
 	}()
 }
@@ -256,73 +277,65 @@ func splitNames(s string) []string {
 	return out
 }
 
-// tagDialog shows Edit info… or Edit album…, over the window.
+// tagDialog shows Edit info… or Edit album…, over the window. A click
+// outside it does nothing while it writes.
 func (s *shell) tagDialog() {
-	e := &s.tagDialogs.edit
-	if !e.open {
-		return
-	}
-	k := &s.lk
-	title := locales.LocalTagsEditInfoTitle()
-	if e.album {
-		title = locales.LocalTagsEditAlbumTitle()
-	}
-	submitted := false
-	s.dialog(&e.open, dialogOptions{key: "tags", title: title, width: 560, alert: e.saving}, func() {
-		about := locales.LocalTagsAboutSong(e.name)
+	dialogOf(s.tagsSubject(), func(e *tagEditor, open *ui.Signal[bool]) {
+		k := &s.lk
+		title, about := locales.LocalTagsEditInfoTitle(), locales.LocalTagsAboutSong(e.name)
 		if e.album {
-			about = locales.LocalTagsAboutAlbum(len(e.ids), e.name)
+			title, about = locales.LocalTagsEditAlbumTitle(), locales.LocalTagsAboutAlbum(len(e.ids), e.name)
 		}
-		ui.Text(about).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
-		ui.Column().Style(style.Gap(12)).Children(func() {
-			field := func(key, label string, value *string, width float32, focus bool) {
-				ui.Row().Style(style.Gap(16), style.Align(style.Center)).Children(func() {
-					ui.Text(label).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Width(112), style.NoShrink(true))
-					in := ui.TextInput(value).Key("tags-" + key).Label(label).Style(style.Width(width))
-					if focus {
-						in.AutoFocus()
-					}
-					// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
-					submitted = submitted || in.Submitted()
-				})
+		save := func() {
+			if !e.saving.Peek() {
+				s.saveTags(e)
 			}
-			if !e.album {
-				field("title", locales.LocalTagsTitle(), &e.form.title, 360, true)
-				field("artists", locales.LocalTagsArtists(), &e.form.artists, 360, false)
-			}
-			field("album", locales.LocalTagsAlbum(), &e.form.album, 360, e.album)
-			field("album-artists", locales.LocalTagsAlbumArtist(), &e.form.albumArtists, 360, false)
-			ui.Text(locales.LocalTagsSeparate()).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.MarginStart(128))
-			if !e.album {
-				field("track", locales.LocalTagsTrack(), &e.form.track, 96, false)
-				field("disc", locales.LocalTagsDisc(), &e.form.disc, 96, false)
-			}
-			field("year", locales.LocalTagsYear(), &e.form.year, 96, false)
-			if !e.album {
-				field("genre", locales.LocalTagsGenre(), &e.form.genre, 360, false)
-			}
-			s.tagCover(e)
+		}
+		s.dialog(open, dialogOptions{key: "tags", title: title, width: 560, busy: e.saving.Get}, func() {
+			ui.Text(about).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
+			ui.Column().Style(style.Gap(12)).Children(func() {
+				field := func(key, label string, value *ui.Signal[string], width float32, focus bool) {
+					ui.Row().Style(style.Gap(16), style.Align(style.Center)).Children(func() {
+						ui.Text(label).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Width(112), style.NoShrink(true))
+						in := ui.TextInput(value).OnSubmit(save).Key("tags-" + key).Label(label).Style(style.Width(width))
+						if focus {
+							in.AutoFocus()
+						}
+					})
+				}
+				if !e.album {
+					field("title", locales.LocalTagsTitle(), e.form.title, 360, true)
+					field("artists", locales.LocalTagsArtists(), e.form.artists, 360, false)
+				}
+				field("album", locales.LocalTagsAlbum(), e.form.album, 360, e.album)
+				field("album-artists", locales.LocalTagsAlbumArtist(), e.form.albumArtists, 360, false)
+				ui.Text(locales.LocalTagsSeparate()).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.MarginStart(128))
+				if !e.album {
+					field("track", locales.LocalTagsTrack(), e.form.track, 96, false)
+					field("disc", locales.LocalTagsDisc(), e.form.disc, 96, false)
+				}
+				field("year", locales.LocalTagsYear(), e.form.year, 96, false)
+				if !e.album {
+					field("genre", locales.LocalTagsGenre(), e.form.genre, 360, false)
+				}
+				s.tagCover(e)
+			})
+			s.problemLine(e.problem)
+		}, func() {
+			s.dialogButton("tags-cancel", locales.LibraryCancel(), false).Disabled(e.saving).OnClick(func() { s.closeDialog(open) })
+			// The button names what it does: how far the writing came.
+			ui.DynamicOn(func() string {
+				switch {
+				case !e.saving.Get():
+					return locales.LibrarySave()
+				case len(e.ids) > 1:
+					return locales.LocalTagsSavingCount(e.done.Get()+1, len(e.ids))
+				}
+				return locales.LocalTagsSaving()
+			}, func(label string) {
+				s.dialogButton("tags-save", label, true).Disabled(e.saving).OnClick(save)
+			})
 		})
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if e.problem != "" {
-			ui.Text(e.problem).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
-		}
-	}, func() {
-		// TODO(mygo 1.0): this handler changes e.open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		s.dialogButton("tags-cancel", locales.LibraryCancel(), false).Disabled(e.saving).OnClick(func() {
-			e.open = false
-		})
-		label := locales.LibrarySave()
-		if e.saving {
-			label = locales.LocalTagsSaving()
-			if len(e.ids) > 1 {
-				label = locales.LocalTagsSavingCount(e.done+1, len(e.ids))
-			}
-		}
-		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		if (s.dialogButton("tags-save", label, true).Disabled(e.saving).Clicked() || submitted) && !e.saving {
-			s.saveTags()
-		}
 	})
 }
 
@@ -330,30 +343,31 @@ func (s *shell) tagDialog() {
 // hold, a way to choose another, and one to take it away.
 func (s *shell) tagCover(e *tagEditor) {
 	k := &s.lk
+	some := func() bool { return e.cover.Get().picture != nil }
 	ui.Row().Style(style.Gap(16), style.Align(style.Center)).Children(func() {
 		ui.Text(locales.LocalTagsCover()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Width(112), style.NoShrink(true))
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if e.cover != nil {
-			s.cover("tags-cover-art", []media.Image{{URL: e.coverURL}}, 72, false)
-		} else {
-			ui.Text(locales.LocalTagsNone()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
-		}
-		ui.Column().Style(style.Gap(8)).Children(func() {
-			s.dialogButton("tags-cover-choose", locales.LocalTagsChooseImage(), false).Disabled(e.saving).OnClick(func() {
-				s.chooseTagCover(e.seq)
-			})
-			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if e.cover != nil && s.dialogButton("tags-cover-remove", locales.LocalTagsRemoveCover(), false).Disabled(e.saving).Clicked() {
-				e.cover, e.coverURL, e.coverSet = nil, "", true
+		ui.DynamicOn(e.cover.Get, func(cv tagCovering) {
+			if cv.picture != nil {
+				s.cover("tags-cover-art", []media.Image{{URL: cv.url}}, 72, false)
+			} else {
+				ui.Text(locales.LocalTagsNone()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			}
+		})
+		ui.Column().Style(style.Gap(8)).Children(func() {
+			s.dialogButton("tags-cover-choose", locales.LocalTagsChooseImage(), false).Disabled(e.saving).OnClick(func() { s.chooseTagCover(e) })
+			ui.Show(some, func() {
+				s.dialogButton("tags-cover-remove", locales.LocalTagsRemoveCover(), false).Disabled(e.saving).OnClick(func() {
+					e.cover.Set(tagCovering{set: true})
+				})
+			})
 		})
 	})
 }
 
 // chooseTagCover asks for an image file, beside the main thread, which the
-// dialog of seq then shows as the cover to write: a JPEG or PNG image of
-// at most 10 MB.
-func (s *shell) chooseTagCover(seq int) {
+// dialog of e then shows as the cover to write: a JPEG or PNG image of at
+// most 10 MB.
+func (s *shell) chooseTagCover(e *tagEditor) {
 	win := s.win
 	go func() {
 		paths, err := openFileDialog(mygo.OpenDialogOptions{Parent: win, Title: locales.LocalTagsChooseCoverTitle(),
@@ -367,71 +381,66 @@ func (s *shell) chooseTagCover(seq int) {
 			pic, url, err = s.svc.LocalFiles.CoverOf(paths[0])
 		}
 		s.update(func() {
-			e := &s.tagDialogs.edit
-			if !e.open || e.seq != seq {
+			if !showing(s.tagsSubject(), e) {
 				return
 			}
 			if err != nil {
-				e.problem = locales.LocalTagsBadImage(errorText(err))
+				e.problem.Set(locales.LocalTagsBadImage(errorText(err)))
 				return
 			}
-			e.cover, e.coverURL, e.coverSet, e.problem = &pic, url, true, ""
+			e.cover.Set(tagCovering{picture: &pic, url: url, set: true})
+			e.problem.Set("")
 		})
 	}()
 }
 
-// saveTags writes what the dialog changed, beside the main thread: the
-// fields that differ from those it opened with.
-func (s *shell) saveTags() {
-	e := &s.tagDialogs.edit
-	t, fields, err := e.form.tags(e.was)
+// saveTags writes what the dialog of e changed, beside the main thread:
+// the fields that differ from those the files had.
+func (s *shell) saveTags(e *tagEditor) {
+	t, fields, err := e.form.form().tags(e.was)
 	if err != nil {
-		e.problem = errorText(err)
+		e.problem.Set(errorText(err))
 		return
 	}
-	if e.coverSet {
-		t.Cover, fields = e.cover, fields|tagwrite.Cover
+	if cv := e.cover.Peek(); cv.set {
+		t.Cover, fields = cv.picture, fields|tagwrite.Cover
 	}
 	if fields == 0 {
-		e.open = false
+		s.tagsSubject().Set(nil)
 		return
 	}
-	e.saving, e.done, e.problem = true, 0, ""
-	seq, ids, name, album, from := e.seq, slices.Clone(e.ids), e.name, e.album, e.from
+	e.saving.Set(true)
+	e.done.Set(0)
+	e.problem.Set("")
+	ids, name := e.ids, e.name
 	go func() {
 		n, err := s.svc.LocalFiles.EditTags(ids, t, fields, func(done int) {
-			s.update(func() {
-				if e := &s.tagDialogs.edit; e.seq == seq {
-					e.done = done
-				}
-			})
+			s.update(func() { e.done.Set(done) })
 		})
 		s.update(func() {
-			e := &s.tagDialogs.edit
-			mine := e.open && e.seq == seq
-			if mine {
-				e.saving = false
-			}
+			mine := showing(s.tagsSubject(), e)
+			e.saving.Set(false)
 			if n > 0 {
-				s.retagged(ids, from)
+				s.retagged(ids, e.from)
 			}
 			switch {
 			case err != nil && mine:
-				e.problem = sentenceOf(errorText(err))
+				problem := sentenceOf(errorText(err))
 				if n > 0 {
-					e.problem = locales.LocalTagsSavedSome(n, len(ids), e.problem)
+					problem = locales.LocalTagsSavedSome(n, len(ids), problem)
 				}
+				e.problem.Set(problem)
+				return
 			case err != nil:
 				s.tell(noticeOf(err))
-			case album:
-				if mine {
-					e.open = false
-				}
+				return
+			}
+			if mine {
+				s.tagsSubject().Set(nil)
+			}
+			if e.album {
 				s.tell(notice(locales.LocalTagsSavedAlbum(name, n)))
-			default:
-				if mine {
-					e.open = false
-				}
+			} else {
 				s.tell(notice(locales.LocalTagsSavedTags(name)))
 			}
 		})
@@ -486,118 +495,110 @@ func (s *shell) moveToAlbum(t media.Track) {
 				s.tell(noticeOf(err))
 				return
 			}
-			s.tagDialogs.seq++
-			s.tagDialogs.move = albumMover{open: true, track: t, seq: s.tagDialogs.seq}
+			text := ui.NewSignal[string]
+			s.moveSubject().Set(&albumMover{track: t, query: text(""), chosen: text(""), note: text(""), problem: text(""), saving: ui.NewSignal(false)})
 		})
 	}()
 }
 
-// moveFound returns the albums of the library the search of mv finds, but
-// the song's own: searched again only once the search or the library
-// changed, not in each frame.
-func (s *shell) moveFound(mv *albumMover) []media.Album {
-	v := s.svc.LocalFiles.Version()
-	if mv.found != nil && mv.shownQ == mv.query && mv.version == v {
-		return mv.found
-	}
-	mv.shownQ, mv.version, mv.found = mv.query, v, []media.Album{}
-	words := strings.Fields(fold(mv.query))
+// moveFound returns the albums of the library that query finds, but the one
+// t is on.
+func (s *shell) moveFound(t media.Track, query string) []media.Album {
+	var found []media.Album
+	words := strings.Fields(fold(query))
 	for _, a := range s.svc.LocalFiles.Albums() {
-		if mv.track.Album != nil && a.ID == mv.track.Album.ID {
+		if t.Album != nil && a.ID == t.Album.ID {
 			continue
 		}
 		text := fold(a.Title + " " + names(a.Artists))
 		if !slices.ContainsFunc(words, func(w string) bool { return !strings.Contains(text, w) }) {
-			mv.found = append(mv.found, a)
-			if len(mv.found) == moveChoices {
+			found = append(found, a)
+			if len(found) == moveChoices {
 				break
 			}
 		}
 	}
-	if mv.chosen != "" && !slices.ContainsFunc(mv.found, func(a media.Album) bool { return a.ID == mv.chosen }) {
-		mv.chosen, mv.note = "", ""
-	}
-	return mv.found
+	return found
 }
 
 // moveDialog shows Move to album…: a search of the library's albums, those
 // it finds, of which the user chooses one, or a new album the search
-// names.
+// names. A click outside it does nothing while it writes.
 func (s *shell) moveDialog() {
-	mv := &s.tagDialogs.move
-	if !mv.open {
-		return
-	}
-	k := &s.lk
-	var in ui.Element
-	query := strings.TrimSpace(mv.query)
-	s.dialog(&mv.open, dialogOptions{key: "move-album", title: locales.LocalTagsMoveTitle(), width: 520, alert: mv.saving}, func() {
-		ui.Text(deviceWords(func() string { return locales.LocalTagsMoveAbout(mv.track.Title) }, func() string { return locales.LocalTagsMoveAboutDevice(mv.track.Title) })).
-			Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
-		// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep mv.query in a *ui.Signal and pass it
-		in = keyboard(ui.TextInput(&mv.query).Key("move-album-find"), fieldFind).AutoFocus().Label(locales.LocalTagsAlbum()).
-			Placeholder(k.sentence(locales.LocalTagsFindAlbum())).Style(style.Width(400))
-		found := s.moveFound(mv)
-		ui.Column().Style(style.Gap(4)).Children(func() {
-			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			for i, a := range found {
-				// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-				b := s.buttonBase().Style(style.Radius(k.radiusSm), style.Padding(8, 12), style.Justify(style.Start), style.Cursor(style.CursorPointer), style.BorderWidth(2), style.BorderColor(style.Transparent)).Label(a.Title + ", " + names(a.Artists))
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				switch {
-				case a.ID == mv.chosen:
-					// TODO(mygo 1.0): .Border is an attribute now: put s.BorderWidth(…), s.BorderColor(…) in the element's Style, given a signal or a function of the state
-					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-					b.Background(k.surface2).Border(2, k.accent)
-				case b.Hovered():
-					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-					b.Background(k.surface2)
-				}
-				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !mv.saving {
-					mv.chosen, mv.note = a.ID, s.moveNote(mv.track, a)
-				}
-				b.Children(func() {
-					ui.Row().Style(style.Gap(12), style.Align(style.Center)).Children(func() {
-						s.cover("move-album-art-"+count(i), a.Artwork, 40, false)
-						ui.Column().Style(style.Grow(1), style.MinWidth(0)).Children(func() {
-							ui.Text(a.Title).Style(style.FontSize(k.bodySize()), style.MaxLines(1))
-							ui.Text(names(a.Artists)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxLines(1))
-						})
-					})
-				})
+	dialogOf(s.moveSubject(), func(mv *albumMover, open *ui.Signal[bool]) {
+		k := &s.lk
+		found := ui.NewMemoFunc(func() []media.Album {
+			s.localVer.Get()
+			return s.moveFound(mv.track, mv.query.Get())
+		}, nil)
+		// The album chosen goes once the search finds it no more.
+		ui.WatchFunc(found.Get, func(now, _ []media.Album) {
+			if id := mv.chosen.Peek(); id != "" && !slices.ContainsFunc(now, func(a media.Album) bool { return a.ID == id }) {
+				mv.chosen.Set("")
+				mv.note.Set("")
 			}
+		}, nil)
+		named := func() bool { return strings.TrimSpace(mv.query.Get()) != "" }
+		ready := func() bool { return !mv.saving.Get() && (mv.chosen.Get() != "" || named()) }
+		move := func() {
+			if ui.Untrack(ready) {
+				s.moveSong(mv, found.Peek())
+			}
+		}
+		s.dialog(open, dialogOptions{key: "move-album", title: locales.LocalTagsMoveTitle(), width: 520, busy: mv.saving.Get}, func() {
+			ui.Text(deviceWords(func() string { return locales.LocalTagsMoveAbout(mv.track.Title) }, func() string { return locales.LocalTagsMoveAboutDevice(mv.track.Title) })).
+				Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
+			keyboard(ui.TextInput(mv.query), fieldFind).Placeholder(k.sentence(locales.LocalTagsFindAlbum())).OnSubmit(move).
+				Key("move-album-find").AutoFocus().Label(locales.LocalTagsAlbum()).Style(style.Width(400))
+			ui.Column().Style(style.Gap(4)).Children(func() {
+				forEach(found.Get, func(i int, a media.Album) { s.moveChoice(mv, i, a) })
+			})
+			ui.Show(func() bool { return len(found.Get()) == 0 && named() }, func() {
+				ui.Text(deviceWords(locales.LocalTagsNoAlbum, locales.LocalTagsNoAlbumDevice)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+			})
+			ui.Show(func() bool { return mv.note.Get() != "" }, func() {
+				ui.Text(mv.note).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+			})
+			s.problemLine(mv.problem)
+		}, func() {
+			s.dialogButton("move-album-cancel", locales.LibraryCancel(), false).Disabled(mv.saving).OnClick(func() { s.closeDialog(open) })
+			ui.DynamicOn(func() string {
+				switch {
+				case mv.saving.Get():
+					return locales.LocalTagsMoving()
+				case mv.chosen.Get() == "":
+					return locales.LocalTagsMoveNew()
+				}
+				return locales.LocalTagsMove()
+			}, func(label string) {
+				s.dialogButton("move-album-ok", label, true).Disabled(func() bool { return !ready() }).OnClick(move)
+			})
 		})
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if len(found) == 0 && query != "" {
-			ui.Text(deviceWords(locales.LocalTagsNoAlbum, locales.LocalTagsNoAlbumDevice)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+	})
+}
+
+// moveChoice is an album the search of the dialog of mv found, which a
+// click chooses.
+func (s *shell) moveChoice(mv *albumMover, i int, a media.Album) {
+	k := &s.lk
+	b := s.buttonBase().Key("move-album-"+count(i)).Style(style.Radius(k.radiusSm), style.Padding(8, 12), style.Justify(style.Start), style.Cursor(style.CursorPointer),
+		style.BorderWidth(2), style.BorderColor(style.Transparent), s.hover(style.Background(k.surface2)),
+		style.When(func() bool { return mv.chosen.Get() == a.ID }, style.Background(k.surface2), style.BorderColor(k.accent))).
+		Label(a.Title + ", " + names(a.Artists))
+	b.OnClick(func() {
+		if !mv.saving.Peek() {
+			mv.chosen.Set(a.ID)
+			mv.note.Set(s.moveNote(mv.track, a))
 		}
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if mv.note != "" {
-			ui.Text(mv.note).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
-		}
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if mv.problem != "" {
-			ui.Text(mv.problem).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
-		}
-	}, func() {
-		// TODO(mygo 1.0): this handler changes mv.open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		s.dialogButton("move-album-cancel", locales.LibraryCancel(), false).Disabled(mv.saving).OnClick(func() {
-			mv.open = false
+	})
+	b.Children(func() {
+		ui.Row().Style(style.Gap(12), style.Align(style.Center)).Children(func() {
+			s.cover("move-album-art-"+count(i), a.Artwork, 40, false)
+			ui.Column().Style(style.Grow(1), style.MinWidth(0)).Children(func() {
+				ui.Text(a.Title).Style(style.FontSize(k.bodySize()), style.MaxLines(1))
+				ui.Text(names(a.Artists)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxLines(1))
+			})
 		})
-		label := locales.LocalTagsMove()
-		if mv.chosen == "" {
-			label = locales.LocalTagsMoveNew()
-		}
-		if mv.saving {
-			label = locales.LocalTagsMoving()
-		}
-		ready := !mv.saving && (mv.chosen != "" || query != "")
-		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
-		if (s.dialogButton("move-album-ok", label, true).Disabled(!ready).Clicked() || in.Submitted()) && ready {
-			s.moveSong()
-		}
 	})
 }
 
@@ -612,13 +613,13 @@ func (s *shell) moveNote(t media.Track, a media.Album) string {
 	return locales.LocalTagsMoveNote(a.Title, strings.Join(plan.AlbumArtists, ", "))
 }
 
-// moveSong moves the song of the dialog, beside the main thread, to the
-// album chosen, or to a new one of the search's name.
-func (s *shell) moveSong() {
-	mv := &s.tagDialogs.move
-	mv.saving, mv.problem = true, ""
-	seq, t, chosen, title := mv.seq, mv.track, mv.chosen, strings.TrimSpace(mv.query)
-	for _, a := range mv.found {
+// moveSong moves the song of the dialog of mv, beside the main thread, to
+// the album chosen of found, or to a new one of the search's name.
+func (s *shell) moveSong(mv *albumMover, found []media.Album) {
+	mv.saving.Set(true)
+	mv.problem.Set("")
+	t, chosen, title := mv.track, mv.chosen.Peek(), strings.TrimSpace(mv.query.Peek())
+	for _, a := range found {
 		if a.ID == chosen {
 			title = a.Title
 		}
@@ -635,19 +636,16 @@ func (s *shell) moveSong() {
 			err = s.svc.LocalFiles.MoveToNewAlbum(t.ID, title)
 		}
 		s.update(func() {
-			mv := &s.tagDialogs.move
-			mine := mv.open && mv.seq == seq
-			if mine {
-				mv.saving = false
-			}
+			mine := showing(s.moveSubject(), mv)
+			mv.saving.Set(false)
 			switch {
 			case err != nil && mine:
-				mv.problem = sentenceOf(errorText(err))
+				mv.problem.Set(sentenceOf(errorText(err)))
 			case err != nil:
 				s.tell(noticeOf(err))
 			default:
 				if mine {
-					mv.open = false
+					s.moveSubject().Set(nil)
 				}
 				s.retagged([]string{t.ID}, from)
 				s.tell(notice(locales.LocalTagsMoved(t.Title, title)))

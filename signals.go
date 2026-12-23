@@ -58,6 +58,10 @@ type signals struct {
 	// viewVer counts the changes handlers made to the plain state the
 	// islands of the page shown read (touch).
 	viewVer *ui.Signal[int]
+	// ownVer counts what came of the picture behind the app: it opened, it
+	// was first drawn, or drawn brighter or darker, or all its frames were
+	// drawn (ownground.go).
+	ownVer *ui.Signal[int]
 	// scale is the device pixels of a DIP the window paints at, 0 before
 	// its first frame (notePixels).
 	scale *ui.Signal[float32]
@@ -119,6 +123,7 @@ func (s *shell) newSignals() {
 	s.video.newSignals()
 	s.scale = ui.NewSignal(float32(0))
 	s.viewVer = ui.NewSignal(0)
+	s.ownVer = ui.NewSignal(0)
 	s.tick = ui.NewSignal(0)
 }
 

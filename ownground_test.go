@@ -9,6 +9,7 @@ import (
 	"image/png"
 	"os"
 	"path/filepath"
+	"sync"
 	"testing"
 	"time"
 
@@ -16,7 +17,9 @@ import (
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/ownbg"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // pictureFile writes a PNG of one colour, or a GIF of frames of the colours
@@ -52,6 +55,9 @@ func pictureBehind(t *testing.T, s *shell, path string, prefs ui.Preferences) *u
 		t.Fatal(err)
 	}
 	s.useBackground(name)
+	// As the picture at the start, it doesn't fade in, which paints it again
+	// and again whatever changes.
+	s.own.chosen = ""
 	s.setPref(func(st *settings.Settings) { st.Background.Blur = 0 })
 	tt := ui.NewTesterWith(func() {
 		s.ground(ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(s.lk.bg)))
@@ -167,15 +173,8 @@ func TestOwnGIFMoves(t *testing.T) {
 	s.setPref(func(st *settings.Settings) { st.Background.Dim = 0 })
 	// Every frame is drawn beside the main thread, which delivers them to
 	// the next frame.
-	for range 50 {
-		time.Sleep(10 * time.Millisecond)
-		drain(s)
-		tt.Frame()
-		if s.own.main.built != nil && s.own.main.built.full {
-			break
-		}
-	}
-	if b := s.own.main.built; b == nil || !b.full || len(b.r.Frames) != 2 {
+	until(t, s, tt, "every frame", func() bool { return s.own.main.built != nil && s.own.main.built.full })
+	if b := s.own.main.built; len(b.r.Frames) != 2 {
 		t.Fatalf("the frames didn't come: %+v", b)
 	}
 	seen := map[uint8]bool{}
@@ -190,14 +189,7 @@ func TestOwnGIFMoves(t *testing.T) {
 	s = newTestShell(t)
 	still := pictureBehind(t, s, pictureFile(t, "m.gif", 10, red, blue), ui.Preferences{ReduceMotion: true})
 	s.setPref(func(st *settings.Settings) { st.Background.Dim = 0 })
-	for range 50 {
-		time.Sleep(10 * time.Millisecond)
-		drain(s)
-		still.Frame()
-		if b := s.own.main.built; b != nil && b.full {
-			break
-		}
-	}
+	until(t, s, still, "every frame", func() bool { return s.own.main.built != nil && s.own.main.built.full })
 	first := middle(still)
 	still.Advance(500 * time.Millisecond)
 	if got := middle(still); got != first || still.FrameRequested() {
@@ -217,13 +209,7 @@ func TestChooseBackgroundFromSettings(t *testing.T) {
 	tt := tester(t, s)
 	show(s, tt, "/settings/appearance")
 	click(t, s, tt, "Choose picture…")
-	for range 100 {
-		time.Sleep(10 * time.Millisecond)
-		drain(s)
-		if s.set.Background.File != "" {
-			break
-		}
-	}
+	until(t, s, tt, "the picture", func() bool { return s.set.Background.File != "" })
 	if !settings.ValidBackgroundFile(s.set.Background.File) || s.svc.Preferences.Get().Background.File != s.set.Background.File {
 		t.Fatalf("no picture kept: %q", s.set.Background.File)
 	}
@@ -249,5 +235,209 @@ func TestChooseBackgroundFromSettings(t *testing.T) {
 	}
 	if entries, _ := os.ReadDir(filepath.Dir(s.svc.System.BackgroundFile("picture-0123456789ab.png"))); len(entries) != 0 {
 		t.Errorf("Remove left %d files", len(entries))
+	}
+}
+
+// TestOwnPictureShowsAsItComes shows the picture behind the window, and
+// through its panels, as soon as it is read, a GIF's beside the main
+// thread: with nothing else changing, the window is what it is made anew.
+func TestOwnPictureShowsAsItComes(t *testing.T) {
+	red, blue := color.RGBA{200, 0, 0, 255}, color.RGBA{0, 0, 200, 255}
+	for _, c := range []struct {
+		file    string
+		layout  settings.Layout
+		colours []color.RGBA
+	}{
+		{"m.png", settings.LayoutTiles, []color.RGBA{red}},
+		{"m.gif", settings.LayoutTiles, []color.RGBA{red, blue}},
+		{"m.png", settings.LayoutExpressive, []color.RGBA{red}},
+	} {
+		file, colours := c.file, c.colours
+		s := newTestShell(t)
+		s.setPref(func(st *settings.Settings) { st.Layout = c.layout })
+		s.restyle()
+		tt := testerOf(t, s, 1000, 700)
+		tt.SetPreferences(ui.Preferences{ReduceMotion: true})
+		settle(tt)
+		plain := tt.Image()
+		name, _, err := s.svc.System.ChooseBackground(pictureFile(t, file, 10, colours...))
+		if err != nil {
+			t.Fatal(err)
+		}
+		s.update(func() { s.useBackground(name) })
+		until(t, s, tt, "the picture of "+file, func() bool { return s.own.main.built != nil && s.own.main.built.full })
+		settle(tt)
+		got := tt.Image()
+		s.layout.Set(s.layout.Peek() + 1)
+		settle(tt)
+		want := tt.Image()
+		at := func(img *image.RGBA, x, y int) color.RGBA { return img.RGBAAt(x, y) }
+		for what, p := range map[string]image.Point{"the page": {960, 400}, "the sidebar": {4, 400}, "the player bar": {floatMargin + 3, 660}} {
+			if at(want, p.X, p.Y) == at(plain, p.X, p.Y) {
+				t.Errorf("%s: %s shows nothing of the picture: %v", file, what, at(want, p.X, p.Y))
+			}
+			if g, w := at(got, p.X, p.Y), at(want, p.X, p.Y); g != w {
+				t.Errorf("%s: %s is %v until it is made again, not %v", file, what, g, w)
+			}
+		}
+	}
+}
+
+// TestOwnPictureShowsThroughParts shows the picture, as it comes, through a
+// row pinned over a page, as the ground around it does, and through an open
+// dialog.
+func TestOwnPictureShowsThroughParts(t *testing.T) {
+	s := newTestShell(t)
+	parts := func() *ui.Tester {
+		tt := partTester(t, s, func() {
+			root := ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(s.lk.bg))
+			s.ground(root)
+			root.Children(func() {
+				s.groundOn(ui.Row().Style(style.Width(style.Fill), style.Height(40)))
+				s.frosted(ui.Column()).Style(style.Width(style.Fill), style.Height(40))
+			})
+		}, 128, 120)
+		tt.SetPreferences(ui.Preferences{ReduceMotion: true})
+		settle(tt)
+		return tt
+	}
+	at := func(tt *ui.Tester, y int) color.RGBA { return tt.Image().RGBAAt(64, y) }
+	tt := parts()
+	plain := at(tt, 60)
+	name, _, err := s.svc.System.ChooseBackground(pictureFile(t, "m.png", 0, color.RGBA{200, 0, 0, 255}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.update(func() { s.useBackground(name) })
+	until(t, s, tt, "the picture", func() bool { return s.own.main.built != nil })
+	settle(tt)
+	if row, ground := at(tt, 20), at(tt, 100); row != ground {
+		t.Errorf("the pinned row is %v on a ground of %v", row, ground)
+	}
+	if got, want := at(tt, 60), at(parts(), 60); got != want || got == plain {
+		t.Errorf("the dialog is %v until it is made again, not %v; without the picture %v", got, want, plain)
+	}
+}
+
+// framesHeld holds back every frame of the GIFs drawn from here on, until
+// the function it returns lets them come.
+func framesHeld(t *testing.T) (come func()) {
+	gate, draw := make(chan struct{}), everyFrame
+	everyFrame = func(cp *ownbg.Copy, key ownKey) (*ownbg.Rendered, error) {
+		<-gate
+		return draw(cp, key)
+	}
+	come = sync.OnceFunc(func() { close(gate) })
+	t.Cleanup(func() {
+		come()
+		everyFrame = draw
+	})
+	return come
+}
+
+// TestOwnGIFMovesOnceItsFramesCome plays a GIF whose frames come long after
+// its first one shows, as a big one's do, with nothing else painting.
+func TestOwnGIFMovesOnceItsFramesCome(t *testing.T) {
+	come := framesHeld(t)
+	s := newTestShell(t)
+	tt := pictureBehind(t, s, pictureFile(t, "m.gif", 10, color.RGBA{200, 0, 0, 255}, color.RGBA{0, 0, 200, 255}), ui.Preferences{})
+	s.setPref(func(st *settings.Settings) { st.Background.Dim = 0 })
+	until(t, s, tt, "the first frame", func() bool { return s.own.main.built != nil })
+	settle(tt)
+	if s.own.main.built.full {
+		t.Fatal("every frame is there already")
+	}
+	come()
+	until(t, s, tt, "every frame", func() bool { return s.own.main.built.full })
+	seen := map[uint8]bool{}
+	for range 12 {
+		tt.Advance(60 * time.Millisecond)
+		seen[middle(tt).R] = true
+	}
+	if len(seen) < 2 {
+		t.Errorf("the GIF stands still once its frames came: %v", seen)
+	}
+}
+
+// TestSliderHeldAsFramesCome drags Contrast while a GIF's frames, drawn
+// again for the Blur just set, come: the drag goes on.
+func TestSliderHeldAsFramesCome(t *testing.T) {
+	s := newTestShell(t)
+	tt := testerOf(t, s, 1280, 3600)
+	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
+	show(s, tt, "/settings/appearance")
+	name, _, err := s.svc.System.ChooseBackground(pictureFile(t, "m.gif", 10, color.RGBA{200, 0, 0, 255}, color.RGBA{0, 0, 200, 255}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.update(func() { s.useBackground(name) })
+	until(t, s, tt, "every frame", func() bool { return s.own.main.built != nil && s.own.main.built.full })
+	settle(tt)
+	come := framesHeld(t)
+	s.setPref(func(st *settings.Settings) { st.Background.Blur = 30 })
+	until(t, s, tt, "the frames to be drawn again", func() bool { return s.own.main.busy })
+	settle(tt)
+	var b ui.Rect
+	for _, a := range tt.AccessAll() {
+		if a.Name == locales.BackgroundContrast() && a.Max > 0 {
+			b = a.Bounds
+		}
+	}
+	if b.W == 0 {
+		t.Fatalf("no Contrast slider: %q", tt.Texts())
+	}
+	y := b.Y + b.H/2
+	tt.PressButton(ui.Point{X: b.X + 2, Y: y}, 0, 1)
+	tt.Frame()
+	tt.MoveTo(ui.Point{X: b.X + b.W*0.3, Y: y})
+	tt.Frame()
+	come()
+	// Not until, whose drain has the window follow the settings, which a
+	// drag saves only as it ends.
+	for deadline := time.Now().Add(5 * time.Second); s.own.main.busy; time.Sleep(5 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatal("the frames never came")
+		}
+		tt.Frame()
+	}
+	settle(tt)
+	end := ui.Point{X: b.X + b.W - 2, Y: y}
+	tt.MoveTo(end)
+	tt.Frame()
+	if got := s.set.Background.Contrast; got != settings.BackgroundLevelMax {
+		t.Errorf("the drag stopped at %d as the frames came, not %d", got, settings.BackgroundLevelMax)
+	}
+	tt.ReleaseButton(end, 0)
+}
+
+// TestDimNoteFollowsTheDrawing holds the note under Dim, which says how far
+// the picture is dimmed to keep the text readable, to the picture as drawn
+// brighter.
+func TestDimNoteFollowsTheDrawing(t *testing.T) {
+	s := newTestShell(t)
+	tt := testerOf(t, s, 1280, 3600)
+	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
+	show(s, tt, "/settings/appearance")
+	name, _, err := s.svc.System.ChooseBackground(pictureFile(t, "g.png", 0, color.RGBA{120, 120, 120, 255}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.update(func() { s.useBackground(name) })
+	until(t, s, tt, "the picture", func() bool { return s.own.main.built != nil })
+	was := 0
+	for _, bright := range []int{100, 150} {
+		s.setPref(func(st *settings.Settings) { st.Background.Dim, st.Background.Brightness = 0, bright })
+		drain(s)
+		settle(tt)
+		drain(s)
+		settle(tt)
+		held := int(s.pictureDim(s.own.main.built) + 0.5)
+		if held <= was {
+			t.Fatalf("at a brightness of %d%% the picture is held at %d%%, after %d%%", bright, held, was)
+		}
+		if want := locales.BackgroundDimDescription() + " " + locales.BackgroundDimHeld(held); !tt.HasText(want) {
+			t.Errorf("at a brightness of %d%% Settings lacks %q", bright, want)
+		}
+		was = held
 	}
 }

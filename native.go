@@ -644,6 +644,8 @@ func (s *shell) start() {
 		// minimized, to stop the picture of a music video.
 		s.win.OnHide(func() { s.update(s.idleVideo) }),
 		s.win.OnMinimize(func() { s.update(s.idleVideo) }),
+		s.win.OnShow(func() { s.update(s.wakeVideo) }),
+		s.win.OnRestore(func() { s.update(s.wakeVideo) }),
 		// Full screen, which the full-screen player follows (#605).
 		s.followFullScreen(),
 		// Music files dropped on the window play, as those opened with

@@ -45,7 +45,7 @@ func OpenMini(a *app.App) *mygo.Window {
 	s.follow(append(s.followMiniPanel(), s.win.OnClose(func(*mygo.CloseEvent) { s.compactMini() }),
 		// No frame comes while the window is minimized, to stop the picture
 		// of a music video, and its web view closes with it (#685).
-		s.win.OnMinimize(func() { s.update(s.idleVideo) }), s.closeVideo)...)
+		s.win.OnMinimize(func() { s.update(s.idleVideo) }), s.win.OnRestore(func() { s.update(s.wakeVideo) }), s.closeVideo)...)
 	s.captureMiniFromEnv()
 	return s.win
 }

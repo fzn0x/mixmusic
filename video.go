@@ -14,7 +14,6 @@ import (
 	"errors"
 	"fmt"
 	"log"
-	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -321,9 +320,10 @@ type videoView struct {
 	// shows again.
 	want  videoWant
 	built bool
-	// by are the pictures made, the last of which says what the page does.
-	by        []*byte
-	shown     bool
+	shown bool
+	// wants counts the pictures that show, which built tells there are
+	// (wantVideo).
+	wants     int
 	sent      videoSent
 	lastSrc   *app.VideoSource
 	lastTrack string
@@ -991,6 +991,15 @@ func (s *shell) idleVideo() {
 	}
 }
 
+// wakeVideo has the page show the picture again as the window shows again,
+// or is restored, as idleVideo stopped it: frames come again, which build
+// nothing, so nothing else tells the page while what plays doesn't change.
+func (s *shell) wakeVideo() {
+	v := &s.video
+	v.built = v.wants > 0
+	s.followVideo()
+}
+
 // closeVideoLater closes the web view once no picture showed for
 // videoKeep.
 func (s *shell) closeVideoLater() {
@@ -1129,31 +1138,42 @@ func (s *shell) setVideoQuality(lines int) {
 	s.save()
 }
 
-// wantVideo has the page show the picture of src, as want tells, for as
-// long as the component that makes it lasts: it tells the page again as the
-// player, or the position, change, and tells it that no picture shows once
-// the component goes (followVideo).
+// wantVideo has the page show the picture of src, as want tells, while the
+// page the component that makes it is on shows, and for as long as the
+// component lasts: it tells the page again as the player, or the position,
+// change, and tells it that no picture shows once none that shows wants one
+// (followVideo). A picture made again, or another page's, is made before
+// the one it takes the place of goes.
 func (s *shell) wantVideo(src *app.VideoSource, want func() videoWant) {
 	v := &s.video
-	// Made again, the new picture may come before the old one goes: the one
-	// made last says what the page does.
-	by := new(byte)
-	v.by = append(v.by, by)
-	ui.WatchFunc(func() struct{} {
+	pg := s.cur
+	on := false
+	shows := func(now bool) {
+		if now != on {
+			on = now
+			if now {
+				v.wants++
+			} else {
+				v.wants--
+			}
+		}
+		v.built = v.wants > 0
+	}
+	ui.WatchFunc(func() bool {
 		s.play.Get()
 		s.pos.Get()
 		s.prefs.Get()
-		return struct{}{}
-	}, func(struct{}, struct{}) {
-		if v.by[len(v.by)-1] == by {
-			v.built, v.want, v.pictured = true, want(), src
-			s.followVideo()
+		return pg == nil || s.showsPage(pg)
+	}, func(now, _ bool) {
+		shows(now)
+		if now {
+			v.want, v.pictured = want(), src
 		}
+		s.followVideo()
 	}, nil)
 	c := ui.Current()
 	ui.OnCleanup(func() {
-		v.by = slices.DeleteFunc(v.by, func(b *byte) bool { return b == by })
-		v.built = v.built && len(v.by) > 0
+		shows(false)
 		// A picture made again follows at once; the next one asks the page
 		// before it stops.
 		c.Post(s.followVideo)

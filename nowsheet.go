@@ -135,7 +135,7 @@ func (s *shell) sheetPlayingPage() {
 			ui.DynamicOn(func() made {
 				s.prefs.Get()
 				sz := size.Get()
-				return made{s.curUID.Get(), sz.Width, sz.Height, s.set.SpotifyPlays() == settings.SpotifyPlaybackConnect}
+				return made{s.curUID.Get(), sz.Width, sz.Height, s.spotifyPlaysOf(s.prefs.Get()) == settings.SpotifyPlaybackConnect}
 			}, func(m made) {
 				cur, ok := s.st.Current()
 				if !ok {

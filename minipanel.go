@@ -646,7 +646,7 @@ func (s *shell) miniOutput() {
 				shown = true
 				s.miniCastDevices()
 			}
-			if s.set.SpotifyPlays() == settings.SpotifyPlaybackConnect {
+			if s.spotifyPlays() == settings.SpotifyPlaybackConnect {
 				shown = true
 				s.miniConnectDevices()
 			}

@@ -801,7 +801,7 @@ func (s *shell) barButton(key string, room *outputSlot) {
 			s.castButton()
 		}
 	case barDevices:
-		ui.Show(func() bool { return s.prefs.Get().SpotifyPlays() == settings.SpotifyPlaybackConnect }, s.devicesButton)
+		ui.Show(func() bool { return s.spotifyPlaysOf(s.prefs.Get()) == settings.SpotifyPlaybackConnect }, s.devicesButton)
 	case barSpeed:
 		// Two panes leave the speed to the now playing sheet, which shows
 		// the sleep timer too: here the moon gives way, as in any narrow

@@ -4,7 +4,10 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/egoist/mygo/ui"
+
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -211,5 +214,98 @@ func TestHomeEditSpotifyTileEligibility(t *testing.T) {
 	}
 	if _, ok := tt.Find(locales.HomeEditShowTitle(locales.HomeAddSpotify())); ok {
 		t.Error("Show Add Spotify shown while signed in to Spotify")
+	}
+}
+
+// TestPhoneHomeTilesHoldNoGap shows the tiles of a phone's Home as tall as
+// what they hold, in each layout, where a tile of two rows was mostly empty
+// (#1224): Jump back in with and without a cover, then Add Spotify on a row
+// of its own, then the two others side by side. A computer's keep their
+// rows of 150.
+func TestPhoneHomeTilesHoldNoGap(t *testing.T) {
+	for _, layout := range settings.Layouts {
+		for _, art := range []bool{false, true} {
+			s := newTestShell(t)
+			track := testTracks[0]
+			if art {
+				track.Artwork = []media.Image{{URL: "https://example.test/cover.jpg", Width: 300, Height: 300}}
+			}
+			if err := s.svc.Collection.RecordPlay(track); err != nil {
+				t.Fatal(err)
+			}
+			st := s.svc.Preferences.Get()
+			st.Layout = layout
+			if _, err := s.svc.Preferences.Set(st); err != nil {
+				t.Fatal(err)
+			}
+			s.refresh()
+			tiles := func(w, h int) [4]ui.Rect {
+				tt := testerOf(t, s, w, h)
+				show(s, tt, "/")
+				drain(s)
+				settle(tt)
+				var out [4]ui.Rect
+				for i, name := range []string{locales.HomePlayAgain(track.Title), locales.HomeAddSpotify(), locales.RailLikedSongs(), locales.RailYourMixes()} {
+					// The tile, not the sidebar's row of the same name.
+					for _, a := range tt.AccessAll() {
+						if a.Role == ui.RoleButton && a.Name == name && a.Bounds.H > out[i].H {
+							out[i] = a.Bounds
+						}
+					}
+					if out[i].H == 0 {
+						t.Fatalf("%s, cover %v, %d wide: no %q: %q", layout, art, w, name, tt.Texts())
+					}
+				}
+				return out
+			}
+			p := tiles(390, 1200)
+			most := [4]float32{100, 90, 70, 70}
+			if !s.lk.cards {
+				most = [4]float32{150.5, 104.5, 104.5, 104.5}
+			}
+			for i, r := range p {
+				if r.H > most[i] || r.H < 60 {
+					t.Errorf("%s, cover %v: tile %d is %v high on a phone, not up to %v", layout, art, i, r.H, most[i])
+				}
+			}
+			if p[0].W != p[1].W || p[1].Y < p[0].Y+p[0].H || p[2].Y < p[1].Y+p[1].H || p[2].Y != p[3].Y || p[3].X < p[2].X+p[2].W {
+				t.Errorf("%s, cover %v: the tiles aren't two rows, then a pair: %+v", layout, art, p)
+			}
+			if c := tiles(1280, 1200); c[0].H < 290 || c[1].H < 290 || c[2].H < 145 {
+				t.Errorf("%s, cover %v: a computer's tiles are %+v", layout, art, c)
+			}
+			// Jump back in stands alone in its two rows in two columns.
+			if c := tiles(700, 1200); c[0].H < 290 {
+				t.Errorf("%s, cover %v: a tablet's tiles are %+v", layout, art, c)
+			}
+		}
+	}
+}
+
+// TestPhoneHomeTilesHoldTheirTitles shows the titles of a phone's cards
+// whole, on as many lines as they need, in a language whose words are long:
+// "Leuk gevonden nummers" beside another card on a small phone.
+func TestPhoneHomeTilesHoldTheirTitles(t *testing.T) {
+	s := newTestShell(t)
+	st := s.svc.Preferences.Get()
+	st.Layout = settings.LayoutBlend
+	if _, err := s.svc.Preferences.Set(st); err != nil {
+		t.Fatal(err)
+	}
+	s.refresh()
+	tt := testerOf(t, s, 360, 1200)
+	tt.SetLocale("nl")
+	t.Cleanup(func() { tt.SetLocale("") })
+	show(s, tt, "/")
+	drain(s)
+	settle(tt)
+	card, ok := tt.Find(s.lk.words(locales.RailLikedSongs()))
+	if !ok {
+		t.Fatalf("no liked songs: %q", tt.Texts())
+	}
+	// Three lines of title and one of caption, 99 high or more by the font;
+	// with two of title, it is 86 at most.
+	if card.W > 170 || card.H < 95 {
+		t.Errorf("the card of %q is %+v: its title is cut", locales.RailLikedSongs(), card)
 	}
 }

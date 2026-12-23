@@ -50,19 +50,6 @@ func TestDisabledButtonsShowHalf(t *testing.T) {
 	}
 }
 
-// TestPhoneHomeTileOfTwoRows keeps Home's tile of two rows as tall as two
-// on a phone, where it stands alone in them.
-func TestPhoneHomeTileOfTwoRows(t *testing.T) {
-	defer func(was bool) { onPhone = was }(onPhone)
-	onPhone = true
-	s := newTestShell(t)
-	tt := testerOf(t, s, 390, 844)
-	r, ok := tt.Find(locales.HomeSearchMusic())
-	if !ok || r.H != 2*150-s.lk.gap/2 {
-		t.Errorf("the tile is at %+v, shown %v, not two rows tall", r, ok)
-	}
-}
-
 // TestUpNextGapsAroundPlaying keeps the entry playing apart from the ones
 // played before it and those to come.
 func TestUpNextGapsAroundPlaying(t *testing.T) {

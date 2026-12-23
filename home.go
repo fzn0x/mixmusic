@@ -99,7 +99,16 @@ func (s *shell) homePage() {
 					span := tileWide
 					if offer {
 						span = tileSmall
-						wrap := ui.Box().Key("tile-spotify-wrap").Style(style.Columns(style.Repeat(1, style.Fr(1))), style.ColumnSpan(int16(tileTall.cols)), style.RowSpan(int16(tileTall.rows)), style.MinHeight(150))
+						// Beside the two others, as tall as both; on a phone, a
+						// row of its own (#1224).
+						takes := tileTall
+						if s.phone.on {
+							takes = tileWide
+						}
+						wrap := ui.Box().Key("tile-spotify-wrap").Style(style.Columns(style.Repeat(1, style.Fr(1))), style.ColumnSpan(int16(takes.cols)), style.RowSpan(int16(takes.rows)))
+						if !s.phone.on {
+							wrap.Style(style.MinHeight(150))
+						}
 						wrap.Children(func() {
 							s.flatTile("tile-spotify", 3, tileSmall, columns, locales.HomeAddSpotify(), k.words(locales.HomeAddSpotifyCaption()), locales.HomeAddSpotify(), icon("plus"), nil, func() {
 								s.navigate("/settings/accounts")

@@ -113,8 +113,7 @@ func duetSide(ly lyrics.Lyrics, id string) (style.Alignment, bool) {
 // it starts from, as text does, unless told otherwise.
 func textAlign(e ui.Element, side style.Alignment) ui.Element {
 	if side != style.Start {
-		// TODO(mygo 1.0): .TextAlign is an attribute now: put s.TextAlign(…) in the element's Style, given a signal or a function of the state
-		e.TextAlign(side)
+		e.Style(style.TextAlign(side))
 	}
 	return e
 }
@@ -208,40 +207,55 @@ func rankAt(i, active int) lineDraw {
 }
 
 // drawLine draws line, a row of the lyrics padX in from its edges, as d
-// says, moving there over rankMotion rather than jumping: scaled about the
-// start of its words, their middle or their end, as side says, so that the
-// lines keep their places as the song moves on. A line that blurs is drawn
-// once into a layer of its own, which it holds while it waits.
+// says: scaled about the start of its words, their middle or their end, as
+// side says, so that the lines keep their places as the song moves on. A
+// line made again with a look of its own moves to it over rankMotion, from
+// the look of the line it takes the place of, given as from: nil for none,
+// when it shows as it is at once. A line that blurs is drawn once into a
+// layer of its own, which it holds while it waits.
 func drawLine(line ui.Element, d lineDraw, side style.Alignment, padX float32) {
-	c := ui.Current()
-	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	scale := line.Animate("rank-scale", d.scale, rankMotion)
-	opacity := line.Animate("rank-opacity", d.opacity, rankMotion)
-	blur := line.Animate("rank-blur", d.blur, rankMotion)
-	if scale != 1 {
-		x, dx := float32(0), padX*(1-scale)
-		switch side {
-		case style.Center:
-			x, dx = 0.5, 0
-		case style.End:
-			x, dx = 1, -dx
-		}
-		if c.Direction() == ui.RightToLeft {
-			x, dx = 1-x, -dx
-		}
-		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		// TODO(mygo 1.0): a transform's origin is an attribute in 1.0 (s.Origin(x, y), fractions of the box, its center when not set)
-		line.TransformOrigin(x, 0.5).Scale(scale, scale).Translate(dx, 0)
+	drawLineFrom(line, d, nil, side, padX)
+}
+
+// rankMove is how a line of the lyrics moves to the look its distance from
+// the line sung gives it (drawLineFrom).
+var rankMove = &ui.Transition{Opacity: true, Pose: true, Animation: ui.Animation{Duration: rankMotion}}
+
+// drawLineFrom is drawLine for a line coming from the look from.
+func drawLineFrom(line ui.Element, d lineDraw, from *lineDraw, side style.Alignment, padX float32) {
+	// The origin of the scale, as a fraction of the line's width, and the
+	// way the words move back toward their side as the line shrinks.
+	x, way := float32(0), float32(1)
+	switch side {
+	case style.Center:
+		x, way = 0.5, 0
+	case style.End:
+		x, way = 1, -1
 	}
-	if opacity != 1 {
-		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-		line.Style(ui.LiveOpacity(opacity))
+	if ui.Current().Direction() == ui.RightToLeft {
+		x, way = 1-x, -way
 	}
-	if blur > 0.05 {
-		line.Blur(blur)
-		if d.blur == blur {
-			line.Cache()
-		}
+	moving := from != nil && *from != d
+	var attrs []style.Attr
+	if d.scale != 1 || moving && from.scale != 1 {
+		attrs = append(attrs, style.Origin(x, 0.5))
+	}
+	if d.scale != 1 {
+		attrs = append(attrs, style.Scale(d.scale), style.X(way*padX*(1-d.scale)))
+	}
+	if d.opacity != 1 {
+		attrs = append(attrs, style.Opacity(d.opacity))
+	}
+	if d.blur > 0.05 {
+		attrs = append(attrs, style.Blur(d.blur))
+	}
+	if moving {
+		attrs = append(attrs, ui.Animate(rankMove), style.Enter(style.Scale(from.scale), style.X(way*padX*(1-from.scale)),
+			style.Opacity(from.opacity), style.Blur(from.blur)))
+	}
+	line.Style(attrs...)
+	if d.blur > 0.05 {
+		line.Cache()
 	}
 }
 
@@ -256,22 +270,6 @@ var lyricsGlide = stageGlide
 func glides(was, to int, reading bool) bool {
 	d := to - was
 	return to >= 0 && was >= 0 && d != 0 && d >= -4 && d <= 4 && !reading
-}
-
-// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
-// glideTo has the lyrics' list, whose scrolling st keeps, glide to show
-// line, the row of the line they go to, in its middle, where the frame
-// before laid them out: the list alone, never the page it's on, which a
-// ScrollIntoView would move too. It tells whether it glides: a row the
-// frame before didn't lay out is jumped to.
-func glideTo(st *ui.ScrollState, list, line ui.Element) bool {
-	r, l := line.LayoutBounds(), list.LayoutBounds()
-	if r.H <= 0 || l.H <= 0 {
-		return false
-	}
-	y := st.Y + (r.Y + r.H/2) - (l.Y + l.H/2)
-	st.ScrollTo(st.X, min(max(y, 0), st.MaxY), lyricsGlide)
-	return true
 }
 
 // lyricsTextOptions say how lyricsTextWith sets a line of lyrics: the
@@ -309,9 +307,6 @@ func (k *look) lyricsPastInk() style.Color { return k.text.Alpha(0.32) }
 func (s *shell) lyricsTextWith(text string, words []lyrics.Word, o lyricsTextOptions) ui.Element {
 	k := &s.lk
 	s.seeLetters(text)
-	// TODO(mygo 1.0): .FontSize(o.size) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .TextColor(o.ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(o.padY) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	e := textAlign(ui.Text(text).Style(style.FontSize(o.size), style.FontWeight(style.Weight(k.leadWeight())), style.TextColor(o.ink), style.Padding(o.padY, o.padX)), o.side)
 	if len(words) == 0 {
 		return e

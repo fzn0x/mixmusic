@@ -78,10 +78,10 @@ func breakBefore(lines []lyrics.Line, i int) (lyricsBreak, bool) {
 	return lyricsBreak{before: i, from: from, to: to}, true
 }
 
-// breakNow returns the break under way in the lyrics ly of the track t, in
-// the frame c builds, whose line sung is active (sungAt): the one before
-// the next line, once the song is past its start. While the song plays,
-// the view is built again as a break starts.
+// breakNow returns the break under way in the lyrics ly of the track t, now,
+// whose line sung is active (sungAt): the one before the next line, once
+// the song is past its start. While the song plays, a binding reading it is
+// run again as a break starts (wakeAt).
 func (s *shell) breakNow(t media.Track, ly lyrics.Lyrics, active int) (lyricsBreak, bool) {
 	c := ui.Current()
 	b, ok := breakBefore(ly.Lines, active+1)
@@ -94,8 +94,7 @@ func (s *shell) breakNow(t media.Track, ly lyrics.Lyrics, active int) (lyricsBre
 	pos := clock.at(c.Now()) + s.lyricsShift(t, ly)
 	if pos < b.from {
 		if clock.moving {
-			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-			c.After(clock.wall(b.from - pos))
+			s.wakeAt(clock.wall(b.from - pos))
 		}
 		return lyricsBreak{}, false
 	}
@@ -105,19 +104,24 @@ func (s *shell) breakNow(t media.Track, ly lyrics.Lyrics, active int) (lyricsBre
 // breakDots are the dots of the break b, size across each, in ink, lined up
 // on side, padX in from the edges: each fills in turn over a third of the
 // break, by the lyrics' time, which shift moves, in dotSteps steps, in
-// frames that only paint, so that a long break asks for few of them. While
-// the system asks for less motion, each lights whole as its third starts.
+// frames that only paint, so that a long break asks for few of them, and as
+// the player tells where the song is. While the system asks for less
+// motion, each lights whole as its third starts.
 func (s *shell) breakDots(b lyricsBreak, shift time.Duration, size float32, ink style.Color, side style.Alignment, padX float32) ui.Element {
-	c := ui.Current()
-	clock := s.songNow(c.Now())
-	clock.pos += shift
 	still := s.still()
 	gap := 0.6 * size
 	w := 3*size + 2*gap
 	row := ui.Row().Style(style.Justify(side), style.Padding(0, padX, 0, padX), style.NoShrink(true))
 	row.Children(func() {
-		// TODO(mygo 1.0): .Size(w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.Box().Style(style.Width(w), style.Height(size), style.NoShrink(true)).Draw(func(p *ui.Painter, r ui.Rect) {
+		dots := ui.Box().Style(style.Width(w), style.Height(size), style.NoShrink(true))
+		ui.Effect(func() {
+			s.pos.Get()
+			s.play.Get()
+			dots.Repaint()
+		})
+		dots.Draw(func(p *ui.Painter, r ui.Rect) {
+			clock := s.songNow(p.Now())
+			clock.pos += shift
 			at := clock.at(p.Now())
 			steps := 3 * dotSteps
 			if still {

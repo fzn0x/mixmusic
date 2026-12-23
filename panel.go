@@ -138,6 +138,9 @@ type queueLine struct {
 	uid  string
 	i    int
 	skip string
+	// gap leaves room under the entry: the last one played, and the one
+	// playing while more come.
+	gap bool
 }
 
 // queueLines are the lines of the queue of st, after the entries played
@@ -148,11 +151,11 @@ func queueLines(st player.State) []queueLine {
 	if at > 0 && at <= len(q) {
 		out = append(out, queueLine{kind: qlPlayedHead})
 		for i := 0; i < at; i++ {
-			out = append(out, queueLine{kind: qlPlayed, uid: q[i].UID, i: i, skip: q[i].Skip})
+			out = append(out, queueLine{kind: qlPlayed, uid: q[i].UID, i: i, skip: q[i].Skip, gap: i == at-1})
 		}
 	}
 	if cur, ok := st.Current(); ok {
-		out = append(out, queueLine{kind: qlNowHead}, queueLine{kind: qlCurrent, uid: cur.UID, i: at})
+		out = append(out, queueLine{kind: qlNowHead}, queueLine{kind: qlCurrent, uid: cur.UID, i: at, gap: upcomingOf(st) > 0})
 	}
 	if upcomingOf(st) == 0 {
 		return append(out, queueLine{kind: qlEmpty})
@@ -210,7 +213,11 @@ func (s *shell) queueEntries() {
 			if l.i < 0 || l.i >= len(q) {
 				return
 			}
-			s.queueRow(q[l.i], l.kind)
+			if !l.gap {
+				s.queueRow(q[l.i], l.kind)
+				return
+			}
+			ui.Column().Style(mygostyle.Padding(0, 0, 12)).Children(func() { s.queueRow(q[l.i], l.kind) })
 		}
 	}).EstimatedRowHeight(queueRowHeight).Style(mygostyle.Grow(1), mygostyle.MinHeight(0), mygostyle.Padding(func() mygostyle.Edges { return mygostyle.Pad(0, 12, foot(), 12) }))
 	// The entry Now playing is at the top, as the queue opens and as the next

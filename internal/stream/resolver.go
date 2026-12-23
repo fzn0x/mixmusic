@@ -293,6 +293,10 @@ type Resolver struct {
 	asAccount        bool
 	refusedAsAccount map[string]time.Time
 	markedSession    string
+	// refusedWays holds, by video, which way found a stream YouTube
+	// refused, and when: the next search of it passes the visionOS ways
+	// a while (refusedways.go).
+	refusedWays map[string]wayRefused
 	// whenAsked is set while the user asks for streams as their account
 	// only once YouTube asks to sign in, and onceAsAccount holds the
 	// videos they asked to play as it once (whenasked.go).
@@ -595,6 +599,26 @@ func (r *Resolver) resolve(ctx context.Context, videoID string, quality Quality)
 // never the stream's URL, which carries the user's IP address.
 func (r *Resolver) signedOutWays(ctx context.Context, videoID string, quality Quality) (Stream, error) {
 	start := time.Now()
+	// YouTube refused streams the visionOS ways found: the full run looks
+	// first, when it asks as other clients, for fullFirstTimeout at most,
+	// then they do, when it found none (refusedways.go).
+	var full error
+	if r.passesVisionOS(videoID) && r.asksOtherClients() {
+		fctx, cancel := context.WithTimeout(ctx, fullFirstTimeout)
+		s, err := r.ytdlp(fctx, videoID, quality)
+		cancel()
+		took := time.Since(start).Round(10 * time.Millisecond)
+		switch {
+		case err == nil:
+			log.Printf("mixmusic: found the stream of %s with yt-dlp's full run in %s, as YouTube refused streams the visionOS ways found lately", videoID, took)
+			return s, nil
+		case ctx.Err() != nil:
+			return Stream{}, err
+		case !errors.Is(err, tools.ErrNoYTDLP) && !errors.Is(err, tools.ErrPhone):
+			full = err
+			log.Printf("mixmusic: yt-dlp's full run found no stream of %s in %s (%s); the visionOS ways look for it", videoID, took, err)
+		}
+	}
 	var direct error
 	if r.Direct != nil {
 		s, err := r.direct(ctx, videoID, quality)
@@ -611,7 +635,7 @@ func (r *Resolver) signedOutWays(ctx context.Context, videoID string, quality Qu
 		}
 		direct = err
 	}
-	s, run, err := r.findWithYTDLP(ctx, videoID, quality, direct)
+	s, run, err := r.findWithYTDLP(ctx, videoID, quality, direct, full)
 	if err != nil {
 		// Without yt-dlp, why YouTube gave the direct route no stream is
 		// the better answer, when it is a plain one.
@@ -744,7 +768,13 @@ func (e slowError) Is(target error) bool { return target == errStalled }
 // YouTube's player API tells only of: its URL plays once yt-dlp solved a
 // challenge, which takes a JavaScript runtime. A resolver without tools,
 // as in tests, runs a yt-dlp of its own.
-func (r *Resolver) findsSurround() bool {
+func (r *Resolver) findsSurround() bool { return r.asksOtherClients() }
+
+// asksOtherClients reports whether yt-dlp's full run asks YouTube as its
+// default clients, with the JavaScript runtime that solves their
+// challenge: without one, yt-dlp asks as the visionOS app alone, as the
+// quick run does (refusedways.go).
+func (r *Resolver) asksOtherClients() bool {
 	if r.Tools == nil {
 		return true
 	}

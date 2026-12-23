@@ -205,9 +205,12 @@ func streamReasonText(reason string) (string, bool) {
 	case stream.ReasonGone:
 		return locales.ErrorStreamGone(), true
 	case stream.ReasonRefused:
-		if onPhone {
-			return locales.ErrorStreamRefusedPhone(), true
-		}
+		// Updating yt-dlp can't help while it isn't known to be outdated:
+		// the newest, MixMusic's package's, one whose latest isn't known
+		// yet, or none, as on phones, tablets and TVs. YouTube refused it
+		// for a while (#1520).
+		return locales.ErrorStreamRefusedPhone(), true
+	case stream.ReasonRefusedOld:
 		return locales.ErrorStreamRefused(), true
 	case stream.ReasonStalled:
 		return locales.ErrorStreamStalled(), true

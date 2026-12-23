@@ -39,8 +39,10 @@ type ytdlpRun struct {
 // several seconds of the computer's time. direct is why the direct route
 // found no stream, or nil: when YouTube's player API told that client the
 // video has no stream for it, the quick run, which asks as that client
-// too, is skipped. Without yt-dlp, the full run isn't tried either.
-func (r *Resolver) findWithYTDLP(ctx context.Context, videoID string, quality Quality, direct error) (Stream, ytdlpRun, error) {
+// too, is skipped. Without yt-dlp, the full run isn't tried either. full
+// is why the full run found no stream as it looked first, or nil: it
+// isn't run again (refusedways.go).
+func (r *Resolver) findWithYTDLP(ctx context.Context, videoID string, quality Quality, direct, full error) (Stream, ytdlpRun, error) {
 	if quickHelps(direct) {
 		start := time.Now()
 		qctx, cancel := context.WithTimeout(ctx, quickTimeout)
@@ -54,6 +56,11 @@ func (r *Resolver) findWithYTDLP(ctx context.Context, videoID string, quality Qu
 			return Stream{}, ytdlpRun{}, err
 		}
 		log.Printf("mixmusic: yt-dlp's quick run found no stream of %s in %s (%s); the full run looks for it", videoID, took, err)
+	}
+	// The full run looked first, as YouTube refused a stream the visionOS
+	// ways found (refusedways.go): it doesn't look again.
+	if full != nil {
+		return Stream{}, ytdlpRun{}, full
 	}
 	start := time.Now()
 	s, err := r.ytdlp(ctx, videoID, quality)

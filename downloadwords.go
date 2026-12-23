@@ -68,9 +68,9 @@ func downloadReason(reason, why string) string {
 	case downloads.ReasonPhone:
 		return locales.DownloadsReasonPhone()
 	case downloads.ReasonRefused:
-		if onPhone {
-			return locales.ErrorStreamRefusedPhone()
-		}
+		// Updating yt-dlp helps only while it's outdated (#1520).
+		return locales.ErrorStreamRefusedPhone()
+	case downloads.ReasonRefusedOld:
 		return locales.ErrorStreamRefused()
 	case downloads.ReasonNoFormat:
 		if onPhone {

@@ -3216,6 +3216,7 @@
   "playbackErrorsDetailsOf": "podrobnosti za {title}",
   "playbackErrorsGroup": "Nedavne napake pri predvajanju",
   "playbackErrorsNone": "Od zagona MixMusic se nobena skladba ni mogla predvajati. Zadnje, ki se ne bodo, so navedene tukaj, dokler se MixMusic ne zapre, skupaj s tem, kaj je bilo poskušeno.",
+  "playbackErrorsReport": "Če želite to prijaviti, odprite Nastavitve › O programu › Nedavne napake pri predvajanju.",
   "playbackFindNew": "Odkrijte novo glasbo prek ListenBrainz",
   "playbackFindNewDesc": "V samodejno predvajanje in v „Izbrano za vas“ doda skladbe izvajalcev, podobnih dvema, ki ju poslušate najpogosteje, najdene prek MusicBrainz in ListenBrainz, dveh odprtih storitev. Ne naredi nič, dokler je „Samodejno predvajanje predvaja“ nastavljeno na „Znano“. Sprva izklopljeno: ko je vklopljeno, MixMusic obema pošlje imeni in žanre teh dveh izvajalcev, nikoli vaše zgodovine, in nič v zasebni seji.",
   "playbackFinishSignIn": "Dokončajte prijavo v brskalniku",

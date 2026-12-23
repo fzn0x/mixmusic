@@ -3215,6 +3215,7 @@
   "playbackErrorsDetailsOf": "maelezo ya {title}",
   "playbackErrorsGroup": "Hitilafu za hivi karibuni za uchezaji",
   "playbackErrorsNone": "Hakuna wimbo ulioshindwa kucheza tangu MixMusic ilipoanza. Nyimbo chache za mwisho zitakazoshindwa huorodheshwa hapa hadi MixMusic itakapofungwa, pamoja na kilichojaribiwa.",
+  "playbackErrorsReport": "Ili kuripoti, fungua Mipangilio › Kuhusu › Hitilafu za hivi karibuni za uchezaji.",
   "playbackFindNew": "Pata muziki mpya kupitia ListenBrainz",
   "playbackFindNewDesc": "Huongeza nyimbo za wasanii wanaofanana na wawili unaowachezea zaidi kwenye uchezaji otomatiki na “Zilizochaguliwa kwa ajili yako”, zinazopatikana kupitia MusicBrainz na ListenBrainz, huduma mbili huria. Haifanyi chochote wakati “Cheza kiotomatiki huchezesha” ni “Zinazojulikana”. Imezimwa mwanzoni: ikiwa imewashwa, MixMusic huzitumia majina na aina za muziki za wasanii hao wawili, kamwe historia yako, na hakuna chochote katika kipindi cha faragha.",
   "playbackFinishSignIn": "Maliza kuingia katika kivinjari chako",

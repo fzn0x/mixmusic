@@ -455,6 +455,9 @@ const (
 	// ReasonRefused: YouTube refused to send the audio, which the windows
 	// say without a yt-dlp to update where there is none (#1243).
 	ReasonRefused = stream.ReasonRefused
+	// ReasonRefusedOld: YouTube refused to send the audio while yt-dlp is
+	// outdated, which updating may help with (#1520).
+	ReasonRefusedOld = stream.ReasonRefusedOld
 	// ReasonNoFormat: YouTube gave no audio, as ReasonRefused.
 	ReasonNoFormat = stream.ReasonNoFormat
 	// ReasonNoAudio: the video has no audio to download.
@@ -501,7 +504,7 @@ func reasonOf(err error) string {
 		return ReasonNetwork
 	}
 	switch r := stream.Reason(err); r {
-	case ReasonRefused, ReasonNoFormat:
+	case ReasonRefused, ReasonRefusedOld, ReasonNoFormat:
 		return r
 	}
 	return ""

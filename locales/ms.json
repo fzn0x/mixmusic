@@ -3216,6 +3216,7 @@
   "playbackErrorsDetailsOf": "butiran {title}",
   "playbackErrorsGroup": "Ralat main balik terkini",
   "playbackErrorsNone": "Tiada lagu yang gagal dimainkan sejak MixMusic bermula. Beberapa yang terakhir gagal disenaraikan di sini sehingga MixMusic ditutup, bersama apa yang dicuba.",
+  "playbackErrorsReport": "Untuk melaporkannya, buka Tetapan › Perihal › Ralat main balik terkini.",
   "playbackFindNew": "Cari muzik baharu melalui ListenBrainz",
   "playbackFindNewDesc": "Menambah lagu artis yang serupa dengan dua artis yang paling kerap anda mainkan ke dalam main automatik dan “Dipilih untuk anda”, dicari melalui MusicBrainz dan ListenBrainz, dua perkhidmatan terbuka. Ia tidak berbuat apa-apa semasa “Main automatik memainkan” ditetapkan kepada “Biasa”. Dimatikan pada mulanya: semasa dihidupkan, MixMusic menghantar nama dan genre dua artis itu kepada mereka, tidak pernah sejarah anda, dan tiada apa-apa dalam sesi peribadi.",
   "playbackFinishSignIn": "Selesaikan log masuk dalam pelayar anda",

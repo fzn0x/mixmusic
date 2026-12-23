@@ -42,7 +42,8 @@ func (s *shell) failureToast(c *ui.Context, n player.Notice) { c.AddToast(s.fail
 // failureToastOf is the toast of the failure the notice n tells of.
 func (s *shell) failureToastOf(n player.Notice) ui.Toast {
 	id := n.Failure
-	t := ui.Toast{ID: n.Message, Title: n.Message, Type: "error", Timeout: failureToastTime,
+	// Whatever it offers, it says where the details stay, for a report (#1520).
+	t := ui.Toast{ID: n.Message, Title: n.Message, Description: locales.PlaybackErrorsReport(), Type: "error", Timeout: failureToastTime,
 		Action: "details", OnAction: func() { s.showFailure(id) }}
 	switch {
 	case n.Proxy:

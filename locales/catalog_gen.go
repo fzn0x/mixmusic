@@ -44990,6 +44990,26 @@ func (msgs Messages) PlaybackErrorsNone() string {
 	return Catalog.Format(msgs.locale, "playbackErrorsNone", nil)
 }
 
+// PlaybackErrorsReport says "To report it, open Settings › About › Recent playback errors."
+// in the language the app shows.
+//
+// In the toast of a track that couldn't play, under why it couldn't: where
+// its details stay, for the user to copy into a report. Name Settings ›
+// About as updateOfferHaveAuto does, and Recent playback errors as
+// playbackErrorsGroup does.
+func PlaybackErrorsReport() string { return In(i18n.Locale()).PlaybackErrorsReport() }
+
+// PlaybackErrorsReport says "To report it, open Settings › About › Recent playback errors."
+// in the language of msgs.
+//
+// In the toast of a track that couldn't play, under why it couldn't: where
+// its details stay, for the user to copy into a report. Name Settings ›
+// About as updateOfferHaveAuto does, and Recent playback errors as
+// playbackErrorsGroup does.
+func (msgs Messages) PlaybackErrorsReport() string {
+	return Catalog.Format(msgs.locale, "playbackErrorsReport", nil)
+}
+
 // PlaybackFindNew says "Find new music through ListenBrainz"
 // in the language the app shows.
 //

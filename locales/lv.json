@@ -3216,6 +3216,7 @@
   "playbackErrorsDetailsOf": "informācija par {title}",
   "playbackErrorsGroup": "Nesenās atskaņošanas kļūdas",
   "playbackErrorsNone": "Kopš MixMusic palaišanas nevienu dziesmu nav neizdevies atskaņot. Pēdējās dziesmas, kurām tas neizdodas, tiek uzskaitītas šeit, līdz MixMusic aizveras, kopā ar to, kas tika mēģināts.",
+  "playbackErrorsReport": "Lai par to ziņotu, atver Iestatījumi › Par › Nesenās atskaņošanas kļūdas.",
   "playbackFindNew": "Atrodiet jaunu mūziku ar ListenBrainz",
   "playbackFindNewDesc": "Automātiskajai atskaņošanai un sadaļai „Izvēlēts tev“ pievieno dziesmas no izpildītājiem, kas līdzīgi diviem visvairāk atskaņotajiem. Tos atrod, izmantojot MusicBrainz un ListenBrainz, divus atvērtus pakalpojumus. Nedara neko, kamēr iestatījums „Automātiskās atskaņošanas dziesmas“ ir „Pazīstamas“. Sākumā izslēgts: kamēr ieslēgts, MixMusic tiem sūta šo divu izpildītāju vārdus un žanrus, nekad jūsu vēsturi, un privātā sesijā neko.",
   "playbackFinishSignIn": "Pabeidz pierakstīšanos savā pārlūkā",

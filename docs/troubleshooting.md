@@ -34,7 +34,8 @@ your home folder, which a path shows as `~`.
 
 The last 10 stay until MixMusic closes, in
 [Settings › About](settings.md#about) › Recent playback errors, each with
-its **details**. The keyboard reaches **details** in the toast with
+its **details**. The toast says so too, for you to report the problem after
+it's gone. The keyboard reaches **details** in the toast with
 <kbd>Tab</kbd>, and **copy** has the focus as the details open. A track
 the playback settings can make play, as one YouTube plays only to
 signed-in viewers, offers **settings** in its toast instead, which opens

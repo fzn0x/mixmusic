@@ -171,6 +171,7 @@ func TestLyricsAlign(t *testing.T) {
 	ly := shownLyrics(s)
 	ly.Singers = []lyrics.Singer{{ID: "v1", Kind: "person"}, {ID: "v2", Kind: "person"}, {ID: "v9", Kind: "group"}}
 	s.loads["lyrics:"+testTracks[0].ID] = &loaded[lyrics.Lyrics]{done: true, value: ly}
+	drain(s)
 	tt.Frame()
 	if l, q, a := side("Lanterns home"), side("Quiet bay"), side("All of us"); l > 0.3 || q < 0.7 || a < 0.4 || a > 0.6 {
 		t.Errorf("in a duet, the singers' ink is at %v, %v and %v of their width", l, q, a)

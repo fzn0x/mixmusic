@@ -88,7 +88,6 @@ func lyricsPickShell(t *testing.T, none bool) (*shell, *ui.Tester, *lyricsServer
 			t.Fatal(err)
 		}
 	})
-	t.Cleanup(s.followLyricsPicks())
 	s.p.PlayTracks(testTracks, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing })
 	tt := testerOf(t, s, 1280, 900)
@@ -389,7 +388,6 @@ func TestLyricsSearchMultipleCandidatesAndFilter(t *testing.T) {
 			t.Fatal(err)
 		}
 	})
-	t.Cleanup(s.followLyricsPicks())
 	s.p.PlayTracks(testTracks, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing })
 	tt := testerOf(t, s, 1280, 1300)

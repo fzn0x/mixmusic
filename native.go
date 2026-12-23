@@ -314,6 +314,9 @@ type shell struct {
 	shelfMore shelfMoreState
 	// shelfScroll is where the shelves scrolled, by page and shelf.
 	shelfScroll map[string]*ui.ScrollState
+	// nearRooms are the parts of the pages that build near the view alone
+	// (nearview.go).
+	nearRooms nearRooms
 	// versions are the versions of the albums the lists showed, and the
 	// version each album's page shows (versions.go).
 	versions albumVersions
@@ -492,12 +495,11 @@ type shell struct {
 	// those the frame showed; pluginInputs the texts of their inputs,
 	// canvasSizes the sizes their canvases drew at, cssColors the colours
 	// they drew in, and svgs their icons.
-	mountedViews     map[*plugins.View]bool
-	pluginInputs     map[string]*string
-	seenPluginInputs map[string]bool
-	canvasSizes      map[*plugins.Canvas][2]float32
-	cssColors        map[string]style.Color
-	svgs             map[string]*ui.SVG
+	mountedViews map[*plugins.View]bool
+	pluginInputs map[string]bool
+	canvasSizes  map[*plugins.Canvas][2]float32
+	cssColors    map[string]style.Color
+	svgs         map[string]*ui.SVG
 	// licenseOpen is the license shown.
 	licenseOpen int
 	// trackInfo is the dialog of a track's Track info (trackinfo.go).
@@ -575,8 +577,8 @@ type shell struct {
 func newShell(a *app.App, p *player.Player) *shell {
 	s := &shell{a: a, svc: a.Services(), p: p, router: ui.NewRouter("/"), loads: map[string]any{}, drafts: map[string]*draft{}, shelfScroll: map[string]*ui.ScrollState{},
 		wells: map[string]*colorWell{}, tools: map[string]*trackTool{}, keeping: map[string]bool{}, licenseOpen: -1,
-		mountedViews: map[*plugins.View]bool{}, pluginInputs: map[string]*string{}, seenPluginInputs: map[string]bool{},
-		canvasSizes: map[*plugins.Canvas][2]float32{}, cssColors: map[string]style.Color{}, svgs: map[string]*ui.SVG{},
+		mountedViews: map[*plugins.View]bool{},
+		canvasSizes:  map[*plugins.Canvas][2]float32{}, cssColors: map[string]style.Color{}, svgs: map[string]*ui.SVG{},
 		shown: map[string]bool{}, showing: map[string]bool{}, missingMemos: map[string]missingMemo{}}
 	s.newSignals()
 	s.asking = ui.NewSignal[*question](nil)

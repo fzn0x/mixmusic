@@ -28,6 +28,7 @@ func (s *shell) view() {
 	s.keepUp(s.seekFrame, s.followArtwork, s.keepYouTubePlaylists, s.keepSpotifyPlaylists, s.keepYouTubeSongs,
 		s.keepLibrary, s.followLink, s.privateToast, s.missingFontToast, s.fileToast, s.followOnTop, s.zoomInKey, s.keepShown)
 	s.shortcuts()
+	s.remoteKeys()
 	// What was told before the window, as at its start.
 	s.toastSoon()
 	ui.DynamicOn(s.layout.Get, func(int) { s.window() })

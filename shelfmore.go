@@ -9,6 +9,7 @@ package main
 import (
 	"context"
 	"strings"
+	"time"
 
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -226,9 +227,24 @@ func (s *shell) lessShuts(path, key, at string, less ui.Element, then func()) {
 // pointer is, and the view stays.
 func (s *shell) passFocus(b ui.Element, path, to string) {
 	if b.FocusVisible() {
-		s.shelfMore.focus = path + " " + to
+		s.focusSoon(path + " " + to)
 	}
 }
+
+// focusSoon has the button mark names, by page and key, take the focus as
+// it's built: at once, or not at all, as when the page changed or the
+// shelves' keys did, so that it never takes the focus later, unasked.
+func (s *shell) focusSoon(mark string) {
+	s.shelfMore.focus = mark
+	ui.Current().After(focusWait, func() {
+		if s.shelfMore.focus == mark {
+			s.shelfMore.focus = ""
+		}
+	})
+}
+
+// focusWait is how long a focus mark waits for its button.
+const focusWait = 100 * time.Millisecond
 
 // focusTo gives b, the button keyed key, the focus that passFocus passed
 // it, as options say, and returns it.
@@ -371,15 +387,10 @@ func (s *shell) expandedShelf(key string, sh media.Shelf) {
 	})
 }
 
-// moreGridTile builds one tile of an expanded shelf's grid; tests override it
-// to verify which items are built on each frame.
-var moreGridTile = func(s *shell, key string, it media.Item, tracks []media.Track) {
-	s.itemTile(key, it, tracks)
-}
-
 // moreGrid shows items, of the shelf keyed key, as tiles in a grid of as
 // many columns as the pane has room for, made again as that number changes;
-// tracks are the shelf's, which play in order. Its covers load as they show.
+// tracks are the shelf's, which play in order. The rows far from the view
+// build nothing (nearBuilds).
 func (s *shell) moreGrid(key string, items []media.Item, tracks []media.Track) {
 	if len(items) == 0 {
 		return
@@ -406,9 +417,9 @@ func (s *shell) moreGrid(key string, items []media.Item, tracks []media.Track) {
 				}
 				start := r * cols
 				end := min(start+cols, len(items))
-				rowEl.Children(func() {
+				s.nearBuildsAs(key+"-row-"+count(r), rowEl, k.tileHeight(), s.nearRooms.rowOf(k.tileHeight()), func() {
 					for i := start; i < end; i++ {
-						moreGridTile(s, key+"-"+count(i), items[i], tracks)
+						s.itemTile(key+"-"+count(i), items[i], tracks)
 					}
 				})
 			}

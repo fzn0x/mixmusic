@@ -191,17 +191,6 @@ func (s *shell) pickList(key string, tracks []media.Track) style.Attr {
 	return style.When(func() bool { return s.picking(key) }, style.PaddingBottom(pickBar+pickGap))
 }
 
-// pickRow makes row, of the track t at i of the list of key whose frame
-// built tracks, select as pickClick tells. A press that swiped the row is
-// no click (rowswipe.go): swiped tells.
-func (s *shell) pickRow(row ui.Element, key string, i int, t media.Track, tracks []media.Track, swiped func() bool) {
-	row.OnClick(func() {
-		if !swiped() {
-			s.pickClick(key, i, t, tracks, ui.Current().Modifiers())
-		}
-	})
-}
-
 // pickTint is the tint of the row of the track id, in the list of key,
 // while the row is selected: lighter while the pointer is over it, hovered
 // says; none, if the row isn't selected. The track that plays is flooded

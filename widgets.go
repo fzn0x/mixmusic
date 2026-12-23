@@ -377,7 +377,7 @@ func (s *shell) pageHeaderWith(title string, pivots []string, counts []int, sele
 					on := func() bool { return selected.Get() == i }
 					b := s.buttonBase().Key("pivot-"+p).Label(p).Style(style.Cursor(style.CursorPointer), style.TextColor(k.text.Alpha(0.38)),
 						s.hover(style.TextColor(k.text.Alpha(0.7))), style.When(on, style.TextColor(k.text)), s.hoverWhile(on, style.TextColor(k.text)))
-					b.OnClick(func() { selected.Set(i) })
+					b.AccessSelected(on).OnClick(func() { selected.Set(i) })
 					b.Children(func() {
 						ui.Text(p).Style(style.FontSize(k.pivotSize()), style.FontWeight(300), style.Font(k.display), style.LetterSpacing(-0.02*k.pivotSize()), style.SingleLine(true))
 						if i < len(counts) && counts[i] >= 0 {
@@ -450,7 +450,7 @@ func (s *shell) chipsWith(pivots []string, counts []int, selected *ui.Signal[int
 				style.Background(k.surface2), style.TextColor(k.text), s.hover(style.Background(k.surface2.Mix(k.text, 0.08))), style.Pressed(style.Background(k.surface3)),
 				s.hoverWhile(on, style.Background(k.selected)), style.When(on, style.Background(k.selected), style.TextColor(k.selectedText), style.Pressed(style.Background(k.selected))),
 				s.pressLook(0.95, 0)).Label(p)
-			b.OnClick(func() { selected.Set(i) })
+			b.AccessSelected(on).OnClick(func() { selected.Set(i) })
 			b.Children(func() {
 				ui.Text(k.sentence(p)).Style(style.FontSize(k.smallSize()), style.SingleLine(true), k.labelAttr())
 				if i < len(counts) && counts[i] >= 0 {

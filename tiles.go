@@ -353,7 +353,7 @@ func (s *shell) shelfWith(key, title string, links, tiles func()) {
 		s.shelfMore.reveal = ""
 		col.ScrollIntoView(ui.ScrollIntoViewOptions{})
 	}
-	col.Children(func() {
+	s.nearBuilds("shelf "+key, col, k.shelfHeight(), func() {
 		s.sectionHead(title, func() {
 			if links != nil {
 				links()
@@ -627,17 +627,6 @@ func (s *shell) itemShelf(key string, sh media.Shelf) {
 		links = s.moreLink(key, sh, links)
 	}
 	s.shelfWith(key, sh.Title, links, func() {
-		for j, it := range sh.Items {
-			s.itemTile(key+"-"+count(j), it, tracks)
-		}
+		s.nearShelfTiles(key, len(sh.Items), func(j int) { s.itemTile(key+"-"+count(j), sh.Items[j], tracks) })
 	})
-}
-
-// nearShelfTiles builds, of the n art tiles of the shelf keyed key, each
-// with tile, which is given its place. A tile loads its artwork only
-// as it shows (cover), so that all of them are made.
-func (s *shell) nearShelfTiles(key string, n int, tile func(i int)) {
-	for i := range n {
-		tile(i)
-	}
 }

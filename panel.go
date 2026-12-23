@@ -211,21 +211,6 @@ func (s *shell) queueEntries() {
 			s.queueRow(q[l.i], l.kind)
 		}
 	}).EstimatedRowHeight(queueRowHeight).Style(mygostyle.Grow(1), mygostyle.MinHeight(0), mygostyle.Padding(func() mygostyle.Edges { return mygostyle.Pad(0, 12, foot(), 12) }))
-	// An entry dragged onto another takes its place, as the web interface's
-	// queue does: a line of the accent over an entry shows where it would
-	// go. Only the entries to come move.
-	list.Reorder(func(rows []int, to int) {
-		ls := lines()
-		if len(rows) != 1 || rows[0] < 0 || rows[0] >= len(ls) || ls[rows[0]].kind != qlUpcoming {
-			return
-		}
-		to = min(max(to, 0), len(ls)-1)
-		if ls[to].kind != qlUpcoming {
-			return
-		}
-		s.p.Move(ls[rows[0]].i, ls[to].i)
-		tick(feelSelection)
-	})
 	// The entry Now playing is at the top, as the queue opens and as the next
 	// entry plays.
 	ui.Watch(s.curUID.Get, func(uid, _ string) {
@@ -238,6 +223,39 @@ func (s *shell) queueEntries() {
 		}
 		at := slices.IndexFunc(ls, func(l queueLine) bool { return l.kind == qlNowHead })
 		ui.Current().Post(func() { list.ScrollTo(at, mygostyle.Start) })
+	})
+}
+
+// queueDrag is an entry of the queue dragged, by its UID: what plays may
+// move it meanwhile.
+type queueDrag struct{ uid string }
+
+// queueDraggable lets the user drag row, the upcoming entry of uid, onto
+// another, which takes it in its place, as the web interface's queue does:
+// a line of the accent on an entry shows where it would go. With Shift held
+// as the drag starts the row slides instead (rowswipe.go).
+func (s *shell) queueDraggable(row ui.Element, uid string) {
+	at := func(uid string) int {
+		return slices.IndexFunc(s.st.Queue, func(it player.Item) bool { return it.UID == uid })
+	}
+	c := ui.Current()
+	row.DragFrom(func() any {
+		if c.Modifiers()&ui.Shift != 0 {
+			return nil
+		}
+		return queueDrag{uid}
+	})
+	dragOrder(s, row, func(d queueDrag) orderLine {
+		switch from := at(d.uid); {
+		case from < 0 || d.uid == uid:
+			return lineNone
+		case from > at(uid):
+			return lineTop
+		}
+		return lineBottom
+	}, func(d queueDrag) {
+		s.p.Move(at(d.uid), at(uid))
+		tick(feelSelection)
 	})
 }
 
@@ -289,6 +307,9 @@ func (s *shell) queueRow(it player.Item, kind int) {
 	})
 	if !played {
 		s.queuePickRow(row, uid, rowKey, current)
+	}
+	if kind == qlUpcoming {
+		s.queueDraggable(row, uid)
 	}
 	// What the entry does as it swipes (rowswipe.go).
 	s.swipeEntry(row, rowKey, it, current || played)

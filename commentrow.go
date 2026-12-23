@@ -59,10 +59,7 @@ func (s *shell) commentByline(key string, cm youtube.Comment) {
 		name := ui.Text(cm.Author).Style(style.FontSize(k.smallSize()), style.FontWeight(style.Weight(k.leadWeight())), style.SingleLine(true), style.MinWidth(0))
 		if cm.Creator {
 			// As YouTube's website marks the creator's name.
-			// TODO(mygo 1.0): .PaddingX is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			name.Background(k.surface3).Radius(k.round(20)).PaddingX(6)
+			name.Style(style.Background(k.surface3), style.Radius(k.round(20)), style.Padding(0, 6))
 		}
 		if cm.Verified {
 			ui.Box().Key(key + "-verified").Label(locales.CommentsVerified()).Tooltip(locales.CommentsVerified()).Children(func() {
@@ -85,7 +82,6 @@ func (s *shell) commentText(key string, cm youtube.Comment) {
 	limit := s.seekLimit(media.Track{}, media.EpisodeDetails{})
 	text := ui.RichText(func() {
 		for _, p := range cm.Parts {
-			// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			switch {
 			case p.Link != "":
 				s.linkOf(p.Text, "").Tooltip(p.Link).OnClick(func() {
@@ -93,10 +89,11 @@ func (s *shell) commentText(key string, cm youtube.Comment) {
 				})
 			case p.Seek && ms(p.AtMs) < limit:
 				// A track that loads isn't moved, as the lyrics don't move it.
-				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if s.linkOf(p.Text, "").Label(locales.EpisodePlayFrom(p.Text)).Clicked() && !s.st.Loading {
-					s.p.Seek(ms(p.AtMs))
-				}
+				s.linkOf(p.Text, "").Label(locales.EpisodePlayFrom(p.Text)).OnClick(func() {
+					if !s.st.Loading {
+						s.p.Seek(ms(p.AtMs))
+					}
+				})
 			default:
 				ui.Text(p.Text)
 			}
@@ -105,19 +102,17 @@ func (s *shell) commentText(key string, cm youtube.Comment) {
 	if !longComment(cm.Text) {
 		return
 	}
-	whole := v.whole[cm.ID]
-	if !whole {
-		// TODO(mygo 1.0): .MaxLines is an attribute now: put s.MaxLines(…) in the element's Style, given a signal or a function of the state
-		text.MaxLines(commentLines)
-	}
-	label := locales.CommentsReadMore()
-	if whole {
-		label = locales.CommentsShowLess()
-	}
-	// TODO(mygo 1.0): this handler changes v.whole[cm.ID], which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-	// TODO(mygo 1.0): linkOf no longer takes a context: give the key to the element it makes with .Key
-	s.linkOf(k.sentence(label), "").Style(style.FontSize(k.smallSize())).OnClick(func() {
-		v.whole[cm.ID] = !whole
+	whole := ui.NewSignal(v.whole[cm.ID])
+	text.Style(style.When(func() bool { return !whole.Get() }, style.MaxLines(commentLines)))
+	ui.DynamicOn(whole.Get, func(w bool) {
+		label := locales.CommentsReadMore()
+		if w {
+			label = locales.CommentsShowLess()
+		}
+		s.linkOf(k.sentence(label), "").Key(key + "-more").Style(style.FontSize(k.smallSize())).OnClick(func() {
+			whole.Set(!w)
+			v.whole[cm.ID] = !w
+		})
 	})
 }
 
@@ -156,33 +151,27 @@ func (s *shell) commentCounts(key string, cm youtube.Comment, th *commentThread)
 // first time, it asks for their first page.
 func (s *shell) repliesButton(key string, th *commentThread) {
 	k := &s.lk
-	label := locales.CommentsReplies(th.c.Replies, numeral(th.c.Replies))
-	if th.c.Replies <= 0 {
-		label = locales.CommentsShowReplies()
+	label := func() string {
+		s.commentsVer().Get()
+		switch {
+		case th.open:
+			return locales.CommentsHideReplies()
+		case th.c.Replies <= 0:
+			return locales.CommentsShowReplies()
+		}
+		return locales.CommentsReplies(th.c.Replies, numeral(th.c.Replies))
 	}
-	if th.open {
-		label = locales.CommentsHideReplies()
-	}
-	// TODO(mygo 1.0): buttonBase no longer takes a context: give the key to the element it makes with .Key
-	b := s.buttonBase().Style(style.Height(28), style.Padding(0, 10, 0, 10), style.Radius(k.round(28)), style.Cursor(style.CursorPointer)).Label(label)
-	// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	if b.Pressed() {
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		b.Background(k.press)
-	} else if b.Hovered() {
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		b.Background(k.hover)
-	}
+	b := s.buttonBase().Key(key+"-replies").Style(style.Height(28), style.Padding(0, 10, 0, 10), style.Radius(k.round(28)), style.Cursor(style.CursorPointer),
+		style.Pressed(style.Background(k.press)), s.hover(style.Background(k.hover))).Label(label)
 	b.Children(func() {
-		ui.Text(k.sentence(label)).Style(style.FontSize(k.smallSize()), style.TextColor(k.accent), style.SingleLine(true))
+		ui.Text(func() string { return k.sentence(label()) }).Style(style.FontSize(k.smallSize()), style.TextColor(k.accent), style.SingleLine(true))
 	})
-	// TODO(mygo 1.0): this handler changes th.open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 	b.OnClick(func() {
 		th.open = !th.open
 		if th.open && !th.started {
 			s.askReplies(th, th.c.RepliesToken)
 		}
+		s.commentsTouch()
 	})
 }
 

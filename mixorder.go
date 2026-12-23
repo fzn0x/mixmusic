@@ -100,16 +100,18 @@ func (s *shell) movable(row, lead ui.Element, key string, i, n int, move func(fr
 		}
 		return lineBottom
 	}, func(d rowDrag) { move(d.index, i) })
-	at := i
 	step := func(to int) {
 		if to >= 0 && to < n {
-			move(at, to)
-			at = to
-			lead.Focus()
+			s.moves.list, s.moves.index, s.moves.focus = key, to, true
+			move(i, to)
 		}
 	}
-	row.OnShortcut(ui.Alt, ui.KeyUp, func() { step(at - 1) })
-	row.OnShortcut(ui.Alt, ui.KeyDown, func() { step(at + 1) })
+	row.OnShortcut(ui.Alt, ui.KeyUp, func() { step(i - 1) })
+	row.OnShortcut(ui.Alt, ui.KeyDown, func() { step(i + 1) })
+	if s.moves.focus && s.moves.list == key && s.moves.index == i {
+		s.moves.focus = false
+		lead.AutoFocus()
+	}
 }
 
 // playlistMove is how the page of key moves the tracks of p, as read in

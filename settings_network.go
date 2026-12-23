@@ -109,13 +109,13 @@ func init() { addSettings(networkRows, 10, (*shell).proxyRows) }
 // proxyRows choose the proxy: System, No proxy or Manual, and Manual's
 // rows under it.
 func (s *shell) proxyRows() {
-	mode := max(slices.Index(proxyModes, s.set.Proxy), 0)
+	mode := ui.NewSignal(max(slices.Index(proxyModes, s.set.Proxy), 0))
 	s.row(locales.NetworkProxy(), proxyModeAbout(s.set.Proxy), func() {
-		if s.segmented("proxy-mode", locales.NetworkProxy(), &mode,
-			locales.NetworkProxySystem(), locales.NetworkProxyNone(), locales.NetworkProxyManual()) {
-			s.set.Proxy = proxyModes[mode]
+		s.segmented("proxy-mode", locales.NetworkProxy(), mode, func() {
+			s.set.Proxy = proxyModes[mode.Peek()]
 			s.save()
-		}
+			s.touch()
+		}, locales.NetworkProxySystem(), locales.NetworkProxyNone(), locales.NetworkProxyManual())
 	}, "proxy socks http https vpn system environment https_proxy internet")
 	if note := s.webProxyNote(); note != "" {
 		s.hint(note)
@@ -140,11 +140,7 @@ func (s *shell) proxyRows() {
 		keyboard(in, fieldCode).Placeholder(settings.DefaultProxyBypass).Style(style.Width(260)).Label(locales.NetworkBypass())
 	}, "proxy bypass exceptions direct local network no_proxy")
 	s.row(locales.NetworkDirectStreams(), deviceWords(locales.NetworkDirectStreamsDesc, locales.NetworkDirectStreamsDescDevice), func() {
-		// TODO(mygo 1.0): switchOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.switchOf(&s.set.ProxyDirectStreams).Label(locales.NetworkDirectStreams()).Changed() {
-			s.save()
-		}
+		s.toggle(func(st *settings.Settings) *bool { return &st.ProxyDirectStreams }, locales.NetworkDirectStreams()).Key("proxy-direct-streams")
 	}, "proxy streams direct audio yt-dlp")
 }
 
@@ -188,8 +184,8 @@ func (s *shell) proxyAddressRow() {
 	var typed *draft
 	s.row(locales.NetworkAddress(), locales.NetworkAddressDesc(), func() {
 		in, d := s.settingInput(proxyAddressKey, s.set.ProxyAddress, func(v string) {
-			if v != "" && !strings.Contains(v, "://") && kind.text != "" {
-				v = kind.text + "://" + v
+			if v != "" && !strings.Contains(v, "://") && kind.text.Peek() != "" {
+				v = kind.text.Peek() + "://" + v
 			}
 			u, err := settings.ParseProxyAddress(v)
 			if err != nil {
@@ -205,29 +201,32 @@ func (s *shell) proxyAddressRow() {
 		})
 		typed = d
 		keyboard(in, fieldURL).Placeholder(proxyExampleSOCKS).Style(style.Width(260)).Label(locales.NetworkAddress())
-		scheme := proxySchemeOf(d.text, kind.text)
-		chosen := proxyTypes[max(slices.Index(settings.ProxySchemes, scheme), 0)]
-		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.selectOf(&chosen, proxyTypes).Style(style.Width(120)).Label(locales.NetworkType()).Changed() {
-			kind.text = settings.ProxySchemes[max(slices.Index(proxyTypes, chosen), 0)]
-			s.retypeProxy(d, kind.text)
-		}
+		// The type follows the scheme of the address as it is typed.
+		typeOf := func(scheme string) string { return proxyTypes[max(slices.Index(settings.ProxySchemes, scheme), 0)] }
+		chosen := ui.NewSignal(typeOf(proxySchemeOf(d.text.Peek(), kind.text.Peek())))
+		ui.Watch(func() string { return typeOf(proxySchemeOf(d.text.Get(), kind.text.Get())) }, func(now, _ string) { chosen.Set(now) })
+		s.selectOf(chosen, proxyTypes).Key(proxyTypeKey).Style(style.Width(120)).Label(locales.NetworkType()).OnChange(func() {
+			kind.text.Set(settings.ProxySchemes[max(slices.Index(proxyTypes, chosen.Peek()), 0)])
+			s.retypeProxy(d, kind.text.Peek())
+		})
 	}, "proxy address server host port socks http")
 	if typed == nil {
 		return
 	}
-	text := strings.TrimSpace(typed.text)
-	if text != "" && !strings.Contains(text, "://") && kind.text != "" {
-		text = kind.text + "://" + text
+	invalid := func() bool {
+		text := strings.TrimSpace(typed.text.Get())
+		if text != "" && !strings.Contains(text, "://") && kind.text.Get() != "" {
+			text = kind.text.Get() + "://" + text
+		}
+		_, err := settings.ParseProxyAddress(text)
+		return err != nil
 	}
-	if _, err := settings.ParseProxyAddress(text); err != nil {
-		msg := locales.NetworkAddressInvalid(proxyExampleHTTP, proxyExampleSOCKS)
-		s.found("", msg, func() {
-			// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-			ui.Text(msg).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.MaxWidth(720)).Padding(0, 0, 12)
+	msg := locales.NetworkAddressInvalid(proxyExampleHTTP, proxyExampleSOCKS)
+	s.found("", msg, func() {
+		ui.Show(invalid, func() {
+			ui.Text(msg).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.MaxWidth(720), style.Padding(0, 0, 12))
 		})
-	}
+	})
 }
 
 // proxySchemeOf is the scheme of the address typed, or else the one of
@@ -245,29 +244,22 @@ func proxySchemeOf(address, chosen string) string {
 // retypeProxy writes scheme in place of the address's own, in the draft
 // d, and saves the address when it's one.
 func (s *shell) retypeProxy(d *draft, scheme string) {
-	rest := strings.TrimSpace(d.text)
+	rest := strings.TrimSpace(d.text.Peek())
 	if _, after, ok := strings.Cut(rest, "://"); ok {
 		rest = after
 	}
 	if rest == "" {
 		return
 	}
-	d.text = scheme + "://" + rest
-	if u, err := settings.ParseProxyAddress(d.text); err == nil && u != nil {
+	d.text.Set(scheme + "://" + rest)
+	if u, err := settings.ParseProxyAddress(d.text.Peek()); err == nil && u != nil {
 		s.set.ProxyAddress = u.String()
 		s.save()
 	}
 }
 
 // networkDraft is the draft of a field of the proxy, by its key.
-func (s *shell) networkDraft(key string) *draft {
-	d := s.drafts[key]
-	if d == nil {
-		d = &draft{}
-		s.drafts[key] = d
-	}
-	return d
-}
+func (s *shell) networkDraft(key string) *draft { return s.textDraft(key) }
 
 // proxyPasswordRow takes the password of the proxy's sign-in, which the
 // credential store keeps, never settings.json: typed, it's kept as the
@@ -277,30 +269,40 @@ func (s *shell) proxyPasswordRow() {
 	kept := s.a.ProxyPasswordKept()
 	s.row(locales.NetworkPassword(), locales.NetworkPasswordDesc(secretWhere()), func() {
 		d := s.networkDraft(proxyPasswordKey)
-		// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep d.text in a *ui.Signal and pass it
-		in := keyboard(ui.TextInput(&d.text).Key(proxyPasswordKey), fieldCode).Password(true).Style(style.Width(200)).Label(locales.NetworkPassword())
+		placeholder := locales.NetworkOptional()
 		if kept {
-			in.Placeholder(locales.NetworkPasswordKept())
-		} else {
-			in.Placeholder(locales.NetworkOptional())
+			placeholder = locales.NetworkPasswordKept()
 		}
-		focused := in.Focused()
-		// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
-		if (in.Submitted() || d.focused && !focused) && d.text != "" {
-			if err := s.a.SetProxyPassword(d.text); err != nil {
+		in := keyboard(ui.TextInput(d.text).Password(true).Placeholder(placeholder), fieldCode)
+		// Enter, or leaving the field, keeps what was typed.
+		done := func() {
+			pw := d.text.Peek()
+			if pw == "" {
+				return
+			}
+			if err := s.a.SetProxyPassword(pw); err != nil {
 				s.tell(noticeOf(err))
 			} else {
 				s.tell(notice(locales.NetworkPasswordSaved(secretWhere())))
 			}
 			// The password stays no longer than this.
-			d.text = ""
+			d.text.Set("")
+			s.touch()
 		}
-		d.focused = focused
-		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		if kept && s.button("proxy-password-remove", locales.ComputerSettingsRemove(), false).Label(locales.NetworkPasswordRemove()).Clicked() {
-			if err := s.a.ClearProxyPassword(); err != nil {
-				s.tell(noticeOf(err))
+		in.OnSubmit(done)
+		in.Key(proxyPasswordKey).Style(style.Width(200)).Label(locales.NetworkPassword()).OnFocus(func(on bool) {
+			d.focused = on
+			if !on {
+				done()
 			}
+		})
+		if kept {
+			s.button("proxy-password-remove", locales.ComputerSettingsRemove(), false).Label(locales.NetworkPasswordRemove()).OnClick(func() {
+				if err := s.a.ClearProxyPassword(); err != nil {
+					s.tell(noticeOf(err))
+				}
+				s.touch()
+			})
 		}
 	}, "proxy password sign in login authentication credential")
 }
@@ -322,6 +324,7 @@ func (s *shell) proxyTestRow() {
 		}
 		s.button("proxy-test", label, false).Label(locales.NetworkTest()).Disabled(running).OnClick(func() {
 			s.a.TestProxy()
+			s.touch()
 		})
 	}, "proxy test connection check internet youtube")
 }
@@ -357,13 +360,12 @@ var ipVersions = []string{settings.IPAutomatic, settings.IPv4Only, settings.IPv6
 
 // ipVersionRow chooses the version of IP MixMusic connects over.
 func (s *shell) ipVersionRow() {
-	v := max(slices.Index(ipVersions, s.set.IPVersion), 0)
+	v := ui.NewSignal(max(slices.Index(ipVersions, s.set.IPVersion), 0))
 	s.row(locales.NetworkIPVersion(), deviceWords(locales.NetworkIPVersionDesc, locales.NetworkIPVersionDescDevice), func() {
-		if s.segmented("ip-version", locales.NetworkIPVersion(), &v,
-			locales.NetworkIPAutomatic(), locales.NetworkIPv4Only(), locales.NetworkIPv6Only()) {
-			s.set.IPVersion = ipVersions[v]
+		s.segmented("ip-version", locales.NetworkIPVersion(), v, func() {
+			s.set.IPVersion = ipVersions[v.Peek()]
 			s.save()
-		}
+		}, locales.NetworkIPAutomatic(), locales.NetworkIPv4Only(), locales.NetworkIPv6Only())
 	}, "ip version ipv4 ipv6 network internet broken")
 }
 
@@ -384,14 +386,13 @@ const dohAddressKey = "doh-address"
 // Custom, whose address a field under it takes, checked as it's typed.
 func (s *shell) dohRows() {
 	names := dohNames()
-	chosen := names[max(slices.Index(settings.DoHChoices, s.set.DoH), 0)]
+	chosen := ui.NewSignal(names[max(slices.Index(settings.DoHChoices, s.set.DoH), 0)])
 	s.row(locales.NetworkDoH(), deviceWords(locales.NetworkDoHDesc, locales.NetworkDoHDescDevice), func() {
-		// TODO(mygo 1.0): selectOf no longer takes a context: give the key to the element it makes with .Key
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.selectOf(&chosen, names).Style(style.Width(160)).Label(locales.NetworkDoH()).Changed() {
-			s.set.DoH = settings.DoHChoices[max(slices.Index(names, chosen), 0)]
+		s.selectOf(chosen, names).Key("doh").Style(style.Width(160)).Label(locales.NetworkDoH()).OnChange(func() {
+			s.set.DoH = settings.DoHChoices[max(slices.Index(names, chosen.Peek()), 0)]
 			s.save()
-		}
+			s.touch()
+		})
 	}, "doh dns over https resolver cloudflare google quad9 adguard 1.1.1.1 8.8.8.8 privacy blocked filter")
 	if s.set.DoH != settings.DoHCustom {
 		return
@@ -417,12 +418,11 @@ func (s *shell) dohRows() {
 	if typed == nil {
 		return
 	}
-	if _, err := settings.ParseDoHAddress(typed.text); err != nil {
-		k := &s.lk
-		msg := locales.NetworkDoHAddressInvalid(dohExample)
-		s.found("", msg, func() {
-			// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-			ui.Text(msg).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.MaxWidth(720)).Padding(0, 0, 12)
+	k := &s.lk
+	msg := locales.NetworkDoHAddressInvalid(dohExample)
+	s.found("", msg, func() {
+		ui.Show(func() bool { _, err := settings.ParseDoHAddress(typed.text.Get()); return err != nil }, func() {
+			ui.Text(msg).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger), style.MaxWidth(720), style.Padding(0, 0, 12))
 		})
-	}
+	})
 }

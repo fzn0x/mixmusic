@@ -516,12 +516,15 @@ release notes and the cask's caveats leave them out by themselves.
 
 ## Beta builds
 
-To let listeners try a change on Android before it ships, start the Beta
-workflow by hand, with the branch, tag or commit to build:
+To let listeners try a change before it ships, on Android, Windows, macOS
+or Linux, start the Beta workflow by hand, with the branch, tag or commit to build:
 
 ```
 gh workflow run beta.yml -f ref=<branch, tag or commit>
 ```
+
+With `-f dry_run=true` it builds the beta and publishes nothing: its files
+are the run's artifacts.
 
 [beta.yml](.github/workflows/beta.yml) builds the phone APKs as the release
 does, in [android-apks.yml](.github/workflows/android-apks.yml), signed with
@@ -532,9 +535,21 @@ Discord application (`DISCORD_APP_ID`) and Discord's Social SDK, which the
 job clones from a private repository with a read-only key
 (`DISCORD_SDK_DEPLOY_KEY`). Its token only reads, since the build runs
 others' packages. Only the APKs built with the SDK leave that job: no
-artifact or cache holds the SDK itself. It publishes a GitHub
+artifact or cache holds the SDK itself.
+
+The apps for Windows, macOS and Linux come from
+[desktop-apps.yml](.github/workflows/desktop-apps.yml), which release.yml
+builds with too, so a test build is signed and packed as a release is. It
+gets no `MYGO_UPDATER_PRIVATE_KEY`, the key of the update files that
+installed copies take: only the release passes it, and
+[test-files.sh](.github/scripts/test-files.sh) stops a test build that has
+update files. The `.deb` and the `.rpm` carry the version as
+`0.5.15~beta.<UTC minute>`, which dpkg and rpm order before 0.5.15: the
+script checks that too.
+
+The workflow publishes a GitHub
 pre-release tagged `beta-<date>-<short commit>`, never marked Latest, with
-the APKs, SHA256SUMS and notes that name the ref, the commit and the pull
+the downloads, SHA256SUMS and notes that name the ref, the commit and the pull
 requests since the latest release. The tag doesn't start the release
 workflow (which wants `v*`), and MixMusic's updater reads only
 `releases/latest`, which GitHub never answers with a pre-release, so no
@@ -551,13 +566,15 @@ is the next release's: it installs over the beta, and the latest release
 doesn't. The next is the latest release's patch plus one, or what a run
 names with `-f next=0.6.0`, which holds for the betas and nightlies after
 it until that release ships: a lower one wouldn't install over what
-testers have. The page and the notes say how to go back: uninstall, then
-install the release.
+testers have. The page and the notes say how to go back: on Android,
+uninstall, then install the release; on a computer, install the release
+over it.
 
 ### The nightly
 
-[nightly.yml](.github/workflows/nightly.yml) builds main's phone APKs the
-same way, with android-apks.yml, every day at 19:37 UTC, and publishes them
+[nightly.yml](.github/workflows/nightly.yml) builds main's phone APKs and
+its apps for computers the
+same way, with android-apks.yml and desktop-apps.yml, every day at 19:37 UTC, and publishes them
 as one pre-release tagged `nightly`, never marked Latest. A scheduled run
 builds nothing when main hasn't moved since the nightly's commit. Its files
 keep their names (`mixmusic-nightly-android-arm64-v8a.apk` and the others,
@@ -570,7 +587,7 @@ names; its tag is made with the first nightly and never moves, since a tag
 that moved would stop `git pull --tags` in every clone that has it, so the
 release's source code archives are the first nightly's. A run never
 publishes a commit older than the one the nightly holds. The APKs carry
-the next release's version as a nightly's, `0.5.15-nightly.<UTC day>`, which the notes name, so the updater offers the
+the next release's version as a nightly's, `0.5.15-nightly.<UTC minute>`, which the notes name, so the updater offers the
 next release to a nightly listener as to anyone else. The /beta page shows
 the nightly above the newest beta. Start one by hand on main with
 `gh workflow run nightly.yml`; a run by hand always builds. A failed

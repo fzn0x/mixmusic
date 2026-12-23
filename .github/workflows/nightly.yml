@@ -2,8 +2,9 @@ name: Nightly
 
 # Builds main's Android APKs once a day, as a beta's (android-apks.yml),
 # signed with the release's upload key, so a nightly installs over MixMusic
-# on a phone and keeps its data, and publishes them as one rolling GitHub
-# pre-release tagged `nightly` (#1462), listed at
+# on a phone and keeps its data, and its apps for Windows, macOS and Linux,
+# as the release does (desktop-apps.yml, #1526), and publishes them as one
+# rolling GitHub pre-release tagged `nightly` (#1462), listed at
 # https://mixmusic.functionx.dev/beta. Its files keep their names from one
 # night to the next, so releases/download/nightly/<name> always gives the
 # newest:
@@ -12,11 +13,14 @@ name: Nightly
 #   mixmusic-nightly-android-arm64-v8a.apk
 #   mixmusic-nightly-android-armeabi-v7a.apk
 #   mixmusic-nightly-android-x86_64.apk
+#   mixmusic-nightly-windows-<arch>-setup.exe and -portable.zip
+#   mixmusic-nightly-macos13-universal.dmg
+#   mixmusic-nightly-linux-gtk4-<arch>.deb, .rpm, .AppImage and .tar.gz
 #   SHA256SUMS
 #
 # The nightly is never the Latest release, which MixMusic's updater and
-# releases/latest read, and the APKs carry the next release's version as a
-# nightly's: 0.5.15-nightly.<UTC day> after 0.5.14
+# releases/latest read, and its files carry the next release's version as a
+# nightly's: 0.5.15-nightly.<UTC minute> after 0.5.14
 # (.github/scripts/test-version.sh), so the updater offers 0.5.15 once it
 # ships, which installs over it. Start one by hand on main, with -f
 # next=0.6.0 when the next release isn't the latest's patch plus one,
@@ -81,7 +85,7 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: .github/scripts
-      # The version its APKs carry: the next release's, as a nightly's.
+      # The version its files carry: the next release's, as a nightly's.
       - id: version
         if: steps.changed.outputs.build == 'true'
         env:
@@ -103,8 +107,32 @@ jobs:
       version: ${{ needs.changed.outputs.version }}
     secrets: inherit
 
+  # The apps for Windows, macOS and Linux, built and signed as the
+  # release's are, in desktop-apps.yml, which the release builds with.
+  desktop:
+    needs: changed
+    if: needs.changed.outputs.build == 'true'
+    name: Apps
+    uses: ./.github/workflows/desktop-apps.yml
+    with:
+      ref: ${{ github.sha }}
+      version: ${{ needs.changed.outputs.version }}
+    # Not MYGO_UPDATER_PRIVATE_KEY, which signs the updates that installed
+    # copies take: a test build has none.
+    secrets:
+      MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
+      MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+      APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+      APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+      APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+      WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+      WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+      DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}
+
+  # One commit's files, all of them: when a system's build fails, the
+  # nightly before stays as it was.
   publish:
-    needs: build
+    needs: [build, desktop]
     name: Publish the nightly
     runs-on: ubuntu-latest
     permissions:
@@ -125,6 +153,11 @@ jobs:
         with:
           name: Android APKs
           path: apks
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: "{Windows,macOS,Linux}"
+          merge-multiple: true
+          path: apps
       - name: The notes and the checksums
         run: |
           set -euo pipefail
@@ -132,7 +165,8 @@ jobs:
           for apk in apks/*.apk; do
             mv "$apk" "nightly/mixmusic-nightly-$(basename "$apk")"
           done
-          (cd nightly && sha256sum -- *.apk > SHA256SUMS)
+          bash .github/scripts/test-files.sh apps "$VERSION" nightly nightly
+          (cd nightly && sha256sum -- mixmusic-* > SHA256SUMS)
           latest="$(gh release view --json tagName --jq .tagName)"
           {
             bash .github/scripts/beta-notes.sh main "$SHA" "$latest" nightly "$VERSION"
@@ -154,7 +188,7 @@ jobs:
           if rel="$(gh api "repos/$GH_REPO/releases/tags/nightly" 2> err.txt)"; then
             :
           elif grep -q 'HTTP 404' err.txt; then
-            gh release create nightly nightly/*.apk nightly/SHA256SUMS --target "$SHA" \
+            gh release create nightly nightly/mixmusic-* nightly/SHA256SUMS --target "$SHA" \
               --title "$title" --notes-file notes.md --prerelease --latest=false
             exit 0
           else

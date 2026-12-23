@@ -38,8 +38,8 @@ if (discordApp !== "" && !/^[0-9]{15,22}$/.test(discordApp)) {
 const config = defineConfig({
   name: "MixMusic",
   // The slug names the update archives, the Windows installer and the disk
-  // image, which release.yml and .github/scripts/package.sh look for by
-  // name. It is MyGo's default for "MixMusic": pinned so it can't move.
+  // image, which desktop-apps.yml and .github/scripts/package.sh look for
+  // by name. It is MyGo's default for "MixMusic": pinned so it can't move.
   slug: "mixmusic",
   identifier: "app.mixmusic.desktop",
   version: pkg.version,

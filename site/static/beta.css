@@ -1,7 +1,7 @@
 /*
  * The page of the test builds (beta.js, templates/beta.html): a card each
  * for the nightly and the newest beta, of what it holds and its downloads,
- * in the docs' colours.
+ * folded by system, in the docs' colours.
  */
 
 .beta { max-width: 44rem; margin: 0 auto; padding: clamp(32px, 7vw, 80px) 24px 24px; overflow-wrap: anywhere; }
@@ -15,6 +15,13 @@
 .beta-meta { font-weight: 700; color: var(--on-surface); }
 .beta-holds, .beta-files { padding: 0; list-style: none; }
 .beta [data-beta-holds] { list-style: disc; padding-inline-start: 1.25rem; }
+.beta-system { border-top: 1px solid var(--outline-variant); }
+.beta-system:last-child { border-bottom: 1px solid var(--outline-variant); }
+.beta-system > summary { padding: 12px 4px; font-weight: 700; color: var(--on-surface); cursor: pointer; }
+.beta-system > summary:hover { color: var(--primary); }
+.beta-system > .beta-files { margin: 4px 0 16px; }
+/* A long name takes a second line on a phone. */
+.beta-system .btn { height: auto; min-height: 40px; padding-block: 10px; line-height: 1.3; white-space: normal; }
 .beta-files > li { margin: 0 0 14px; }
 .beta-files .btn { display: inline-flex; max-width: 100%; }
 .beta-sum { display: block; margin-top: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8125rem; color: var(--on-surface-variant); user-select: all; }

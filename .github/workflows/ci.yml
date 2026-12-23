@@ -711,7 +711,7 @@ jobs:
       - name: The Linux build asks for the system's loader
         if: startsWith(matrix.platform, 'linux/')
         run: nix develop --command go run ./tools/elfloader build/linux-*
-      # release.yml finds the installer by this name.
+      # desktop-apps.yml finds the installer by this name.
       - name: The installer has the name the release looks for
         if: startsWith(matrix.platform, 'windows/')
         run: ls build/windows-*/*-setup-*.exe

@@ -3,6 +3,29 @@ import { expect, test as base } from "@playwright/test";
 // The one outside address the site asks for, the star count, the latest
 // release, the releases and the nightly (the beta page's) on GitHub, is
 // answered here, so that no check calls a live service.
+//
+// What a test build holds, after its name and version: the APKs, and the
+// computers' downloads (#1526).
+export const downloads = [
+  "-android.apk",
+  "-android-arm64-v8a.apk",
+  "-android-armeabi-v7a.apk",
+  "-android-x86_64.apk",
+  "-linux-gtk4-amd64.AppImage",
+  "-linux-gtk4-amd64.deb",
+  "-linux-gtk4-amd64.rpm",
+  "-linux-gtk4-amd64.tar.gz",
+  "-linux-gtk4-arm64.AppImage",
+  "-linux-gtk4-arm64.deb",
+  "-linux-gtk4-arm64.rpm",
+  "-linux-gtk4-arm64.tar.gz",
+  "-macos13-universal.dmg",
+  "-windows-amd64-portable.zip",
+  "-windows-amd64-setup.exe",
+  "-windows-arm64-portable.zip",
+  "-windows-arm64-setup.exe",
+];
+
 export const beta = {
   tag_name: "beta-20261212-abcdef0",
   name: "Beta beta-20261212-abcdef0",
@@ -27,9 +50,9 @@ export const beta = {
     "",
     `    ${"a".repeat(64)} *mixmusic-0.5.15-beta.202612121000-android-arm64-v8a.apk`,
   ].join("\n"),
-  assets: ["-android", "-android-arm64-v8a", "-android-armeabi-v7a", "-android-x86_64"].map((abi) => ({
-    name: `mixmusic-0.5.15-beta.202612121000${abi}.apk`,
-    browser_download_url: `https://github.com/fzn0x/mixmusic/releases/download/beta-20261212-abcdef0/mixmusic-0.5.15-beta.202612121000${abi}.apk`,
+  assets: downloads.map((file) => ({
+    name: `mixmusic-0.5.15-beta.202612121000${file}`,
+    browser_download_url: `https://github.com/fzn0x/mixmusic/releases/download/beta-20261212-abcdef0/mixmusic-0.5.15-beta.202612121000${file}`,
   })),
 };
 
@@ -58,12 +81,12 @@ export const nightly = {
     "",
     `    ${"b".repeat(64)} *mixmusic-nightly-android-arm64-v8a.apk`,
   ].join("\n"),
-  assets: ["-android", "-android-arm64-v8a", "-android-armeabi-v7a", "-android-x86_64"].map((abi) => ({
-    name: `mixmusic-nightly${abi}.apk`,
+  assets: downloads.map((file) => ({
+    name: `mixmusic-nightly${file}`,
     // The newest file names the date, in UTC: the one of every chip went up
     // last, at the hour a scheduled nightly publishes.
-    updated_at: abi === "-android" ? "2026-12-22T20:05:00Z" : "2026-12-21T20:00:00Z",
-    browser_download_url: `https://github.com/fzn0x/mixmusic/releases/download/nightly/mixmusic-nightly${abi}.apk`,
+    updated_at: file === "-android.apk" ? "2026-12-22T20:05:00Z" : "2026-12-21T20:00:00Z",
+    browser_download_url: `https://github.com/fzn0x/mixmusic/releases/download/nightly/mixmusic-nightly${file}`,
   })),
 };
 

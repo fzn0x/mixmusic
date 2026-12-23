@@ -1040,10 +1040,12 @@ type loaded[T any] struct {
 	err   error
 	done  bool
 	// again has fetch ask once more; asks counts the times it asked, and
-	// answers the answers it took.
+	// answers the answers it took. asking is set while the last ask has no
+	// answer yet.
 	again   bool
 	asks    int
 	answers int
+	asking  bool
 	// refreshing is set from the user's refresh until its answer comes.
 	refreshing bool
 	// part is what a list that streams (streamed) has read so far, while
@@ -1086,6 +1088,7 @@ func fetchAs[T any](s *shell, key string, get func(ctx context.Context) (T, erro
 	}
 	l.follow()
 	l.again = false
+	l.asking = true
 	l.asks++
 	ask, refreshing := l.asks, l.refreshing
 	startLoad(func() {
@@ -1111,7 +1114,7 @@ func fetchAs[T any](s *shell, key string, get func(ctx context.Context) (T, erro
 			defer l.changed()
 			var none T
 			l.part, l.coming = none, false
-			l.refreshing = false
+			l.refreshing, l.asking = false, false
 			if refreshing && err != nil && l.done && l.err == nil {
 				// Unless the page forgot it meanwhile, as after signing in.
 				if cur, _ := s.loads[key].(*loaded[T]); cur == l {

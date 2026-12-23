@@ -16,15 +16,16 @@ import (
 
 // romajiView is what the lyrics views know of romaji: whether the lyrics
 // of the lines of, n of them, are Japanese, which ja tells; whether they
-// wait for the dictionary of the readings of kanji to download; and the
-// key of the romaji made without it they last asked again for, once it
-// was there.
+// wait for the dictionary of the readings of kanji to download, and the
+// keys of the romaji to make again then; and the key of the romaji made
+// without it they last asked again for, once it was there.
 type romajiView struct {
-	of      *lyrics.Line
-	n       int
-	ja      bool
-	waiting bool
-	again   string
+	of       *lyrics.Line
+	n        int
+	ja       bool
+	waiting  bool
+	awaiting []string
+	again    string
 }
 
 // japanese tells whether lyrics are in Japanese, whose romaji MixMusic
@@ -72,8 +73,12 @@ func (s *shell) lyricsRomaji(t media.Track, ly lyrics.Lyrics, where string, quie
 	// Romaji made before the dictionary came, for another track since, is
 	// made again, once: after the view, which may not write what it reads.
 	// Nothing tells the window the dictionary came for other lyrics: while
-	// these show without it, it looks again every second.
-	if v := &s.lyricsView.romaji; r.value.Readings != romaji.Read && v.again != key {
+	// these show without it, it looks again every second. While they are
+	// being made again, nothing asks once more: fetch drops the answer to an
+	// older ask, and lyrics that take longer to make than to ask for would
+	// never come.
+	making := r.again || r.asking
+	if v := &s.lyricsView.romaji; r.value.Readings != romaji.Read && v.again != key && !making {
 		if s.svc.Catalog.RomajiReady() {
 			v.again = key
 			ui.Current().Post(func() { s.refetch(key) })
@@ -86,7 +91,9 @@ func (s *shell) lyricsRomaji(t media.Track, ly lyrics.Lyrics, where string, quie
 		if !quiet {
 			s.lyricsNote(locales.LyricsKanjiDownloading())
 		}
-		s.awaitRomaji(key)
+		if !making {
+			s.awaitRomaji(key)
+		}
 	case romaji.Unavailable:
 		if quiet {
 			break
@@ -156,9 +163,13 @@ func (s *shell) romajiLater(key string) {
 }
 
 // awaitRomaji makes the romaji of key again once the dictionary of the
-// readings of kanji has downloaded, or failed to: one wait for the views.
+// readings of kanji has downloaded, or failed to: one wait for the views,
+// and for every song whose lyrics showed meanwhile.
 func (s *shell) awaitRomaji(key string) {
 	v := &s.lyricsView.romaji
+	if !slices.Contains(v.awaiting, key) {
+		v.awaiting = append(v.awaiting, key)
+	}
 	if v.waiting {
 		return
 	}
@@ -166,8 +177,11 @@ func (s *shell) awaitRomaji(key string) {
 	go func() {
 		s.svc.Catalog.WaitRomaji(context.Background())
 		s.update(func() {
-			v.waiting = false
-			s.refetch(key)
+			keys := v.awaiting
+			v.waiting, v.awaiting = false, nil
+			for _, key := range keys {
+				s.refetch(key)
+			}
 		})
 	}()
 }

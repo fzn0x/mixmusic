@@ -114,7 +114,7 @@ func (s *shell) listSong(t media.Track, on bool) {
 	if saved, asked := s.loads[songSavedKey(t.ID)].(*loaded[bool]); asked {
 		// Any answer still on its way is older than this one.
 		saved.asks++
-		saved.again, saved.refreshing = false, false
+		saved.again, saved.refreshing, saved.asking = false, false, false
 		saved.value, saved.err, saved.done = on, nil, true
 		saved.changed()
 	}

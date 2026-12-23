@@ -1355,6 +1355,9 @@ func TestLyricsScrolledStay(t *testing.T) {
 	if time.Since(s.lyricsView.panel.userAt) > time.Second {
 		t.Error("scrolling the lyrics wasn't noticed")
 	}
+	if now, _ := tt.Find("line 2"); now.Y >= r.Y {
+		t.Errorf("the lyrics didn't scroll: line 2 is at %v, was at %v", now.Y, r.Y)
+	}
 }
 
 // TestPaletteThemes wears a theme from the palette.

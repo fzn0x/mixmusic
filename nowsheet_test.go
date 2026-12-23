@@ -310,7 +310,13 @@ func TestPhoneNowPlayingSheetStage(t *testing.T) {
 	s.stageOpen().Set(false)
 	s.phone.pages.Set(sheetLyrics)
 	settle(tt)
-	tapOn(t, s, tt, locales.LyricsFullScreen())
+	// The first page's own, off the screen now, comes first.
+	for _, a := range tt.AccessAll() {
+		if a.Name == locales.LyricsFullScreen() && !a.Offscreen {
+			tap(s, tt, a.Bounds.X+a.Bounds.W/2, a.Bounds.Y+a.Bounds.H/2)
+			break
+		}
+	}
 	if !s.stageOpen().Peek() {
 		t.Error("the sheet's lyrics' full screen button left them closed")
 	}

@@ -125,6 +125,10 @@ func TestPhoneEditHomeHeaderSpacingAndPin(t *testing.T) {
 	if s.pageScrolled().Y() <= 150 {
 		t.Fatalf("scrolled to %v, want > 150", s.pageScrolled().Y())
 	}
+	// A tap while the page still glides only stops it.
+	for y := float32(-1); y != s.pageScrolled().Y(); tt.Advance(100 * time.Millisecond) {
+		y = s.pageScrolled().Y()
+	}
 	pinned, ok := tt.Find(locales.HomeEditDone())
 	if !ok || pinned.Y < pinPad-1 || pinned.Y > pinPad+1 {
 		t.Errorf("scrolled, Done is at %v (ok=%v), want y near %d", pinned, ok, pinPad)

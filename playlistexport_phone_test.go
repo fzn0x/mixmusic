@@ -59,6 +59,7 @@ func TestPhoneExportsToThePicker(t *testing.T) {
 
 	show(s, tt, playlistPath(mix.ID))
 	until(t, s, tt, "the mix", func() bool { return tt.HasText("Harbour Lights") })
+	settle(tt)
 	if err := tt.Click("More"); err != nil {
 		t.Fatal(err)
 	}

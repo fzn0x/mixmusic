@@ -215,8 +215,17 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		if s, err = resolve(); err == nil {
 			first, err = p.fetch(r.Context(), s, start, min(start+chunkSize-1, end))
-			if errors.Is(err, errExpired) && !surround {
-				p.refused(videoID, s, err)
+			if errors.Is(err, errExpired) {
+				// Refused again: the next request, as the player's, finds
+				// it anew, rather than be given the URL known to be refused.
+				if !surround {
+					p.refused(videoID, s, err)
+				}
+				if signedOut {
+					p.Resolver.ForgetSignedOut(videoID)
+				} else {
+					p.Resolver.Forget(videoID)
+				}
 			}
 		}
 	}
@@ -253,7 +262,7 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	body := first
 	for off := start; off <= end; off += chunkSize {
 		// Once the response started, all a failure can do is stop it.
-		if !p.relay(r.Context(), out, videoID, s, off, min(off+chunkSize-1, end), body) {
+		if !p.relay(r.Context(), out, videoID, s, surround, off, min(off+chunkSize-1, end), body) {
 			return
 		}
 		body = nil
@@ -272,8 +281,8 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 // time: the track waits meanwhile, and plays on as soon as the network
 // answers. It gives up once the download stayed broken for reconnect. It
 // returns whether all came, and tells why not, unless the player went
-// away.
-func (p *Proxy) relay(ctx context.Context, out io.Writer, videoID string, s Stream, from, to int64, body *stallingBody) bool {
+// away. surround tells that s is 5.1 audio.
+func (p *Proxy) relay(ctx context.Context, out io.Writer, videoID string, s Stream, surround bool, from, to int64, body *stallingBody) bool {
 	stall, reconnect, backoff := p.timing()
 	wait := backoff
 	var broke time.Time // when the download broke, while it stays broken
@@ -313,6 +322,12 @@ func (p *Proxy) relay(ctx context.Context, out io.Writer, videoID string, s Stre
 		case ctx.Err() != nil:
 			return false
 		case !lost:
+			// A refusal as the track plays counts for the next search of
+			// it, as the player asks again (refusedways.go), but of its 5.1
+			// audio, which other ways find.
+			if errors.Is(err, errExpired) && !surround {
+				p.refused(videoID, s, err)
+			}
 			p.fail(nil, videoID, err)
 			return false
 		case broke.IsZero():

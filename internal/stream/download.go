@@ -223,6 +223,12 @@ func (p *Proxy) download(ctx context.Context, videoID string, resume func(s Stre
 			}
 			s = found
 			continue
+		case errors.Is(err, errExpired):
+			// Refused again: the next search passes the way that found it
+			// both times, rather than keep a URL known to be refused.
+			p.refused(videoID, s, err)
+			p.Resolver.Forget(videoID)
+			return s, err
 		case !lost:
 			return s, err
 		case broke.IsZero():

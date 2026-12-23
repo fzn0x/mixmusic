@@ -101,6 +101,14 @@ jobs:
           if [ "$RUNNER_OS" = Linux ]; then
             GOOS=darwin go vet ./...
           fi
+      # MyGo's own checks of the windows' code (MyGo 1.0, #1248): a signal
+      # read where nothing follows it, a write in a view's body or a binding,
+      # an element made outside a view, a Watch that never runs again. It
+      # runs Go's vet first, as above, then its checks, with the CLI of
+      # go.mod's MyGo.
+      - name: MyGo's checks of the windows
+        if: env.CHECKS == 'full' && runner.os == 'Linux'
+        run: go run "github.com/egoist/mygo/cmd/mygo@$(go list -m -f '{{.Version}}' github.com/egoist/mygo)" vet .
       # Vet never assembles a .s file: the ASIO package's tests built for
       # Windows on Arm assemble and link its call stub
       # (driver_windows_arm64.s), which only the release builds besides.

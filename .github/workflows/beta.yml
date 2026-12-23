@@ -2,15 +2,18 @@ name: Beta
 
 # Builds the Android APKs of a branch or commit, as the release does and
 # signed with the same upload key (android-apks.yml, which the nightly,
-# nightly.yml, builds with too), and publishes them as a GitHub
-# pre-release tagged beta-<date>-<short commit>, listed at
+# nightly.yml, builds with too), and its apps for Windows, macOS and Linux,
+# as the release does (desktop-apps.yml, #1526), and publishes them as a
+# GitHub pre-release tagged beta-<date>-<short commit>, listed at
 # https://mixmusic.functionx.dev/beta (site/static/beta.js). Because the key
 # is the release's, a beta installs over MixMusic on a phone and keeps its
-# data (#1281). Its APKs carry the next release's version as a beta's,
+# data (#1281). Its files carry the next release's version as a beta's,
 # 0.5.15-beta.<UTC minute> after 0.5.14 (.github/scripts/test-version.sh),
 # so 0.5.15 installs over a beta and 0.5.14 doesn't. Start it by hand, with
 # -f next=0.6.0 when the next release isn't the latest's patch plus one,
-# which holds for the betas and nightlies after it until 0.6.0 ships:
+# which holds for the betas and nightlies after it until 0.6.0 ships, and
+# with -f dry_run=true to build it and publish nothing: its files are then
+# the run's artifacts, and its notes are in the log.
 #
 #   gh workflow run beta.yml -f ref=<branch, tag or commit>
 #
@@ -28,6 +31,10 @@ on:
         description: The release it comes before, e.g. 0.6.0; empty for the latest release's patch plus one, or what a test build carries if later
         required: false
         default: ""
+      dry_run:
+        description: Dry run, which builds the beta and publishes nothing
+        type: boolean
+        default: false
 
 permissions:
   contents: write # the pre-release, its tag, and the old betas' removal
@@ -38,7 +45,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # The version the beta's APKs carry: the next release's, as a beta's.
+  # The version the beta carries, the next release's as a beta's, and the
+  # commit it is built of, found once: a branch may move while it builds.
   version:
     name: The version
     runs-on: ubuntu-latest
@@ -46,7 +54,26 @@ jobs:
       contents: read
     outputs:
       version: ${{ steps.version.outputs.version }}
+      sha: ${{ steps.commit.outputs.sha }}
     steps:
+      - id: commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REF: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          sha="$(gh api "repos/$GH_REPO/commits/$REF" --jq .sha)"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "$REF is $sha"
+          # The beta is built and packed by the scripts of its own commit.
+          if ! gh api "repos/$GH_REPO/contents/.github/scripts/test-files.sh?ref=$sha" --silent 2> err.txt; then
+            cat err.txt >&2
+            if grep -q 'HTTP 404' err.txt; then
+              echo "::error::$REF has no desktop betas (#1526): rebase it on main"
+            fi
+            exit 1
+          fi
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -71,12 +98,35 @@ jobs:
       contents: read
     uses: ./.github/workflows/android-apks.yml
     with:
-      ref: ${{ inputs.ref }}
+      ref: ${{ needs.version.outputs.sha }}
       version: ${{ needs.version.outputs.version }}
     secrets: inherit
 
+  # The apps for Windows, macOS and Linux, built and signed as the
+  # release's are, in desktop-apps.yml, which the release builds with.
+  desktop:
+    needs: version
+    name: Apps
+    permissions:
+      contents: read
+    uses: ./.github/workflows/desktop-apps.yml
+    with:
+      ref: ${{ needs.version.outputs.sha }}
+      version: ${{ needs.version.outputs.version }}
+    # Not MYGO_UPDATER_PRIVATE_KEY, which signs the updates that installed
+    # copies take: a test build has none.
+    secrets:
+      MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
+      MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+      APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+      APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+      APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+      WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+      WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+      DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}
+
   publish:
-    needs: build
+    needs: [build, desktop]
     name: Publish the pre-release
     runs-on: ubuntu-latest
     env:
@@ -95,9 +145,14 @@ jobs:
         with:
           name: Android APKs
           path: apks
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: "{Windows,macOS,Linux}"
+          merge-multiple: true
+          path: apps
       # Named after the version they carry, as
       # mixmusic-0.5.15-beta.202612221530-android-arm64-v8a.apk, under the
-      # tag beta-<date>-<short commit>.
+      # tag beta-<date>-<short commit>: the computers' come named so.
       - name: The notes and the checksums
         run: |
           set -euo pipefail
@@ -106,23 +161,26 @@ jobs:
           for apk in apks/*.apk; do
             mv "$apk" "beta/mixmusic-$VERSION-$(basename "$apk")"
           done
-          (cd beta && sha256sum -- *.apk > SHA256SUMS)
+          bash .github/scripts/test-files.sh apps "$VERSION" beta
+          (cd beta && sha256sum -- mixmusic-* > SHA256SUMS)
           latest="$(gh release view --json tagName --jq .tagName)"
           bash .github/scripts/beta-notes.sh "$REF" "$SHA" "$latest" beta "$VERSION" > notes.md
           cat notes.md
       # The same commit built again on the same day has the same tag:
       # it is replaced.
       - name: The pre-release
+        if: ${{ !inputs.dry_run }}
         run: |
           set -euo pipefail
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release delete "$TAG" --cleanup-tag --yes
           fi
-          gh release create "$TAG" beta/*.apk beta/SHA256SUMS \
+          gh release create "$TAG" beta/mixmusic-* beta/SHA256SUMS \
             --title "Beta $TAG" --notes-file notes.md \
             --target "$SHA" --prerelease --latest=false
       # Only the newest five betas stay, with their tags.
       - name: Remove the old betas
+        if: ${{ !inputs.dry_run }}
         run: |
           set -euo pipefail
           gh release list --limit 200 --json tagName,isPrerelease,createdAt \

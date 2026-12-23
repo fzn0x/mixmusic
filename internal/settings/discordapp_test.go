@@ -19,7 +19,8 @@ var jobHeader = regexp.MustCompile(`(?m)^  [A-Za-z0-9_-]+:\s*$`)
 // this package's variable, both build scripts source it, the release checks
 // the secret with it before anything builds, each step of the release's
 // workflow and of android-apks.yml that builds passes it the secret, and the
-// betas and the nightly build with android-apks.yml and their secrets.
+// betas and the nightly build with android-apks.yml and their secrets, and
+// with desktop-apps.yml, which only the release hands all of its own.
 func TestDiscordAppLinkedIn(t *testing.T) {
 	root := filepath.Join("..", "..")
 	read := func(name string) string {
@@ -136,8 +137,9 @@ func TestDiscordAppLinkedIn(t *testing.T) {
 		t.Errorf("release.yml's Android job doesn't take Discord's SDK and Java 21 before its build, and check its APKs after: steps %d, %d, %d, %d", sdk, java, build, check)
 	}
 	const secret = "DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}"
-	// android-apks.yml builds the APKs of the betas and the nightly.
-	for _, name := range []string{".github/workflows/release.yml", ".github/workflows/android-apks.yml"} {
+	// android-apks.yml builds the APKs of the betas and the nightly, and
+	// desktop-apps.yml theirs and the release's apps for computers (#1526).
+	for _, name := range []string{".github/workflows/release.yml", ".github/workflows/android-apks.yml", ".github/workflows/desktop-apps.yml"} {
 		builds := 0
 		// The steps of the jobs, as these workflows indent them.
 		for _, step := range strings.Split(read(name), "\n      - ") {
@@ -178,6 +180,38 @@ func TestDiscordAppLinkedIn(t *testing.T) {
 		}
 		if writes {
 			t.Errorf("%s lets android-apks.yml's build job write", name)
+		}
+	}
+	// A secret reaches desktop-apps.yml only if its caller hands it over
+	// (#1526). The release hands all: without them its apps would build
+	// unsigned, with no update files and no Discord application, and it would
+	// publish them. The test builds name theirs, and never the updater's key:
+	// with it they'd make update files that installed copies take.
+	desktop := func(name, job string) string {
+		text := read(name)
+		start := strings.Index(text, "\n  "+job+":\n")
+		if start < 0 {
+			t.Fatalf("%s has no %s job", name, job)
+		}
+		text = text[start+len("\n  "+job+":\n"):]
+		if next := jobHeader.FindStringIndex(text); next != nil {
+			text = text[:next[0]]
+		}
+		if !strings.Contains(text, "\n    uses: ./.github/workflows/desktop-apps.yml\n") {
+			t.Errorf("%s's %s job doesn't build with desktop-apps.yml", name, job)
+		}
+		return text
+	}
+	if job := desktop(".github/workflows/release.yml", "build"); !strings.Contains(job, "\n    secrets: inherit\n") {
+		t.Errorf("release.yml doesn't hand its secrets to desktop-apps.yml:\n%s", job)
+	}
+	for _, name := range []string{".github/workflows/beta.yml", ".github/workflows/nightly.yml"} {
+		job := desktop(name, "desktop")
+		if !strings.Contains(job, "\n      "+secret+"\n") {
+			t.Errorf("%s doesn't hand DISCORD_APP_ID to desktop-apps.yml:\n%s", name, job)
+		}
+		if strings.Contains(job, "secrets: inherit") || strings.Contains(job, "MYGO_UPDATER_PRIVATE_KEY:") {
+			t.Errorf("%s hands desktop-apps.yml the updater's key:\n%s", name, job)
 		}
 	}
 }

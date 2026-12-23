@@ -47,7 +47,10 @@ func (s *shell) flatTile(key string, tone int, span tileSpan, columns int, title
 	if columns < 4 && span.cols > 1 {
 		span.cols = min(span.cols, columns)
 	}
-	t := s.buttonBase().Key(key).Style(style.ColumnSpan(int16(span.cols)), style.RowSpan(int16(span.rows)), style.MinHeight(150), style.Radius(k.radius), style.Cursor(style.CursorPointer), style.Overflow(style.Clip),
+	// A tile of two rows is as tall as two, also where it stands alone in
+	// them, as on a phone.
+	tall := float32(span.rows)*150 - float32(span.rows-1)*k.gap/2
+	t := s.buttonBase().Key(key).Style(style.ColumnSpan(int16(span.cols)), style.RowSpan(int16(span.rows)), style.MinHeight(tall), style.Radius(k.radius), style.Cursor(style.CursorPointer), style.Overflow(style.Clip),
 		s.pressLook(0.97, 0.97)).Label(label)
 	t.OnClick(onClick)
 	large := span.cols > 1 && span.rows > 1

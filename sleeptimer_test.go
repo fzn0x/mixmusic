@@ -130,8 +130,8 @@ func TestSleepCancelKeepsMoon(t *testing.T) {
 		s.settle(t, func(st player.State) bool { return st.Sleep != nil })
 		tt.Frame()
 		tt.Frame()
-		s.p.CancelSleep(false)
-		s.settle(t, func(st player.State) bool { return st.Sleep == nil })
+		// Planted, as settling would draw the frames after it too.
+		s.editPlay(func(st *player.State) { st.Sleep = nil })
 		tt.Frame()
 		first := sleepLabel(tt)
 		for range 5 {

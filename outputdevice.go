@@ -188,18 +188,24 @@ func (s *shell) outputRoom() *outputSlot {
 	room := ui.Box().Key("output-room").Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.MarginEnd(-4))
 	slot := &outputSlot{ver: ui.NewSignal(0)}
 	size := room.Size()
+	timed := func() bool { _, on := s.play.Get().SleepLeft(time.Now()); return on }
 	ui.Watch(func() float32 { return size.Get().Width }, func(w, _ float32) {
 		slot.free = w
-		// In the layout a timer ends, the room measured still leaves out what
-		// its button took beyond the moon's: given back before any button asks
-		// for room, the moon and the buttons the timer pushed out show again
-		// (sleeptimer.go).
-		timer := slot.timer
-		slot.timer = 0
-		if _, on := s.st.SleepLeft(time.Now()); !on && timer > 0 {
-			slot.free += max(timer+4-roomSleep, 0)
+		if !timed() {
+			slot.timer = 0
 		}
 		slot.ver.Set(slot.ver.Peek() + 1)
+	})
+	// As a timer ends, the room measured still leaves out what its button
+	// took beyond the moon's: given back before any button asks for room, and
+	// before the next layout measures it, the moon and the buttons the timer
+	// pushed out show again at once (sleeptimer.go).
+	ui.Watch(timed, func(on, _ bool) {
+		if !on && slot.timer > 0 {
+			slot.free += max(slot.timer+4-roomSleep, 0)
+			slot.timer = 0
+			slot.ver.Set(slot.ver.Peek() + 1)
+		}
 	})
 	return slot
 }
@@ -214,8 +220,8 @@ type outputSlot struct {
 	// moon tells that the sleep timer's button showed with no timer: it
 	// gives way to the device button (sleeptimer.go).
 	moon bool
-	// timer is how wide the button of a timer that runs was, in the frame
-	// before; 0 with none (outputRoom).
+	// timer is how wide the button of a timer that runs is, as laid out
+	// last; 0 with none (outputRoom).
 	timer float32
 	// comments tells that the comments' button showed, which gives way to
 	// the device button too, and commentsWait that it waits for room: the

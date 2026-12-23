@@ -16,10 +16,13 @@ import (
 // permission to stream Spotify's audio, so the Spotify tracks the user
 // chose to play in MixMusic play from their recording on YouTube Music
 // instead (#948). The choice stays as the user set it, for a sign-in with
-// a Client ID later; what plays follows the session: the podcasts, the
-// track's details and Identify take the choice that applies
-// (spotifyPlays), and the player too (playSettings). The player tells why,
-// once a web session, with how to play them from Spotify (#1513).
+// a Client ID later; what plays follows the session: the track's details
+// and Identify take the choice that applies (spotifyPlays), and the player
+// and the windows' notes and locks too (PlayerSpotifyPlays, #1516). The
+// player tells why, once a web session, with how to play them from Spotify
+// (#1513). Spotify's episodes play no way with such a session, On Spotify
+// Connect neither, whose Web API refuses its token (#1514): they ask for a
+// sign-in with a Client ID (errSpotifyEpisodeWebSession).
 
 // webSessionToldName is the file in the data folder that says the player
 // told so for the web session signed in now.

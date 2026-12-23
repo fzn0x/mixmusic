@@ -3,7 +3,7 @@
 
 MixMusic finds and plays podcasts from YouTube Music and Spotify, follows shows, and starts each episode where you left it, here or on another device.
 
-YouTube Music's podcasts play with no account. Spotify's play [from Spotify itself](spotify.md#how-spotify-tracks-play), which needs Spotify Premium.
+YouTube Music's podcasts play with no account. Spotify's play [from Spotify itself](spotify.md#how-spotify-tracks-play), which needs Spotify Premium and a [sign-in with a Client ID](spotify.md#developer-api-optional).
 
 ## Find shows and episodes
 
@@ -98,7 +98,7 @@ Signed in to YouTube Music, MixMusic and YouTube Music go on from each other's p
 
 ## Spotify's episodes
 
-- **They play only from Spotify,** with ["How Spotify tracks play"](spotify.md#how-spotify-tracks-play) in Settings › Playback set to In MixMusic, from Spotify (on Windows and macOS) or On Spotify Connect, either of which needs Spotify Premium. YouTube Music has no recording of them.
+- **They play only from Spotify,** with ["How Spotify tracks play"](spotify.md#how-spotify-tracks-play) in Settings › Playback set to In MixMusic, from Spotify (on Windows and macOS) or On Spotify Connect, either of which needs Spotify Premium and a [sign-in with a Client ID](spotify.md#developer-api-optional): Spotify refuses a web session's sign-in to both. YouTube Music has no recording of them.
 - **Where you left them:** Spotify tells MixMusic where you left an episode on another device. A sign-in to Spotify made before MixMusic had podcasts doesn't allow it: [sign in to Spotify](spotify.md#sign-in) again once, in Settings › Accounts.
 - **Speed:** Spotify plays its episodes at their own speed, so the speed button is dimmed while one plays.
 

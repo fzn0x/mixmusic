@@ -184,7 +184,8 @@ func TestQueueHoverScrollsLongTitle(t *testing.T) {
 	pxStart := snapRect(tt, rHover)
 	wasBuilds := *builds
 
-	// It asks for frames as it glides, and for none as it waits at its ends.
+	// It asks for frames as it glides, and for one later as it waits at its
+	// ends.
 	asked := false
 	for range 15 {
 		tt.Advance(100 * time.Millisecond)

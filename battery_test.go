@@ -77,6 +77,11 @@ func TestBatteryGrounds(t *testing.T) {
 	s.p.PlayTracks(testTracks, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing })
 	ground := func() *ui.Tester {
+		// The grounds of the windows before go, whose clocks are others.
+		for _, was := range shownOf[s] {
+			was.Close()
+		}
+		shownOf[s] = nil
 		tt := partTester(t, s, func() {
 			s.ground(ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)))
 		}, 200, 160)
@@ -220,12 +225,14 @@ func TestBatterySungWords(t *testing.T) {
 	s, tt := sungIn(t, "en", lanterns, 2100*time.Millisecond)
 	plug := plugOf(t, s)
 	at := wordsAt(t, s, tt, "Lanterns drifting home", "Lanterns", "drifting", "home")
+	end := at[1]
+	end.X, end.W = end.X+end.W*0.6, end.W*0.4
 	for _, battery := range []bool{false, true, false} {
 		plug(battery)
 		drain(s)
 		tt.Frame()
 		img := tt.Image()
-		whole := lit(t, s, img, at[1], "drifting")
+		whole := lit(t, s, img, end, "drifting's end")
 		if whole != battery {
 			t.Errorf("battery %v: the word just begun is lit whole %v", battery, whole)
 		}

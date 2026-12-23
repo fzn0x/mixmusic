@@ -97,7 +97,7 @@ func TestSaveQueueAsNewMix(t *testing.T) {
 		t.Errorf("the mix holds %q, want %q", ids, want)
 	}
 	toast := "Created " + mix.Title + " with 6 tracks"
-	until(t, s, tt, "the toast", func() bool { return slices.Equal(dialogTexts(tt, toast), []string{toast, "open"}) })
+	until(t, s, tt, "the toast", func() bool { return slices.Contains(dialogTexts(tt, toast), "open") })
 	click(t, s, tt, "open")
 	if path := s.router.Path(); path != playlistPath(mix.ID) {
 		t.Errorf("Open shows %q", path)

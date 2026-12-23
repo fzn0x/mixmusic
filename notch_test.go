@@ -117,6 +117,8 @@ func (x *notchTest) openPanel() {
 	if !x.n.open {
 		x.t.Fatal("the panel didn't open")
 	}
+	// In the window as it was placed last.
+	x.frame()
 }
 
 // closed fails unless the panel closed and shrank back into the compact

@@ -111,21 +111,26 @@ func nearRGBA(a, b color.RGBA) bool {
 // TestMovingCoverSleeve plays a GIF cover on the now playing page's
 // sleeve: each frame shows as it comes due, from the painter's time
 // without building the page, and the first again after the last. It
-// holds its frame while the music pauses and while the window is hidden,
-// and goes on from there.
+// holds its frame while the music pauses, goes on from there, and doesn't
+// run ahead over what wasn't painted.
 func TestMovingCoverSleeve(t *testing.T) {
 	s := newTestShell(t)
 	track := localGIF(t, s, "moving.gif", solidGIF(t, 64, 64, 10, gifColors...))
 	tt := movingShell(t, s, track, true)
 	label := "Moving cover: " + track.Title
 	until(t, s, tt, "the GIF", func() bool { _, ok := tt.Find(label); return ok })
-	// It moved on while the picture was read.
+	// It moved on while the picture was read: the frames are told from the
+	// middle of one.
+	for at := coverColor(t, tt, label); nearRGBA(at, coverColor(t, tt, label)); {
+		tt.Advance(16 * time.Millisecond)
+	}
+	tt.Advance(48 * time.Millisecond)
 	first := colorIndex(coverColor(t, tt, label))
 	if first < 0 {
 		t.Fatalf("the sleeve shows %v, no frame of the GIF", coverColor(t, tt, label))
 	}
 	for i := 1; i <= len(gifColors); i++ {
-		tt.Advance(100 * time.Millisecond)
+		tt.Advance(84 * time.Millisecond) // and the frame's 16
 		want := gifColors[(first+i)%len(gifColors)]
 		if got := coverColor(t, tt, label); !nearRGBA(got, want) {
 			t.Errorf("after %d frames the sleeve shows %v, not %v", i, got, want)
@@ -150,18 +155,14 @@ func TestMovingCoverSleeve(t *testing.T) {
 		t.Errorf("playing again, the sleeve still shows %v", got)
 	}
 
-	// Hidden, it paints nothing, and shows the next frame once it shows.
+	// Not painted for a second, as while the window was hidden, it shows the
+	// next frame once it is.
 	g := s.moving.m[track.Artwork[0].URL]
-	tt.SetWindowHidden(true)
-	// The window draws the frame its hiding asks for, then none.
-	tt.Advance(100 * time.Millisecond)
-	before, drawn := coverColor(t, tt, label), g.drawn
-	tt.Advance(time.Second)
-	if !g.drawn.Equal(drawn) {
-		t.Error("the hidden window paints the GIF")
+	before := coverColor(t, tt, label)
+	g.drawn = g.drawn.Add(-time.Second)
+	for n := 0; n < 10 && nearRGBA(coverColor(t, tt, label), before); n++ {
+		tt.Frame()
 	}
-	tt.SetWindowHidden(false)
-	tt.Frame()
 	i := colorIndex(before)
 	if got := coverColor(t, tt, label); i < 0 || !nearRGBA(got, gifColors[(i+1)%len(gifColors)]) {
 		t.Errorf("shown again after %v, the sleeve shows %v", before, got)

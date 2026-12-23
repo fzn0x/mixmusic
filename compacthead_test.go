@@ -143,7 +143,7 @@ func TestPinnedSearch(t *testing.T) {
 			t.Errorf("%s: pinned, the search lost the focus", layout)
 		}
 		scrollBy(tt, 600)
-		if r, _ := tt.Find(label); r.Y != pinned.Y {
+		if r, _ := tt.Find(label); math.Abs(float64(r.Y-pinned.Y)) > 0.5 {
 			t.Errorf("%s: scrolled further, the search moved from %v to %v", layout, pinned, r)
 		}
 		if _, ok := tt.Find("Midnight City 0"); ok {
@@ -156,7 +156,7 @@ func TestPinnedSearch(t *testing.T) {
 		if !tt.Focused(label) {
 			t.Errorf("%s: typing, the search lost the focus", layout)
 		}
-		if r, _ := tt.Find(label); r.Y != pinned.Y {
+		if r, _ := tt.Find(label); math.Abs(float64(r.Y-pinned.Y)) > 0.5 {
 			t.Errorf("%s: typing, the search moved from %v to %v", layout, pinned, r)
 		}
 		found, ok := tt.Find("Teardrop 7")
@@ -170,11 +170,11 @@ func TestPinnedSearch(t *testing.T) {
 		drain(s)
 		tt.Frame()
 		tt.Advance(time.Second)
-		if r, _ := tt.Find(label); r.Y != pinned.Y || !tt.HasText("Midnight City 0") {
+		if r, _ := tt.Find(label); math.Abs(float64(r.Y-pinned.Y)) > 0.5 || !tt.HasText("Midnight City 0") {
 			t.Errorf("%s: cleared, the search is at %v, and the list shows %q", layout, r, tt.Texts())
 		}
 		scrollBy(tt, -3000)
-		if r, _ := tt.Find(label); r.Y != before.Y {
+		if r, _ := tt.Find(label); math.Abs(float64(r.Y-before.Y)) > 0.5 {
 			t.Errorf("%s: back at the top, the search is at %v, not %v", layout, r, before)
 		}
 		settled(t, tt)

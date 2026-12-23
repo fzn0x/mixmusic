@@ -160,11 +160,11 @@ func TestPhoneSeekSwipeFromTheBar(t *testing.T) {
 				x, y := bar.X+bar.W/2, bar.Y+bar.H/2
 				tt.FingerDown(pt(x, y))
 				tt.Advance(pause)
-				for i := float32(1); i <= 10; i++ {
-					tt.FingerMove(pt(x+0.4*i, y+d.dy*14*i))
-					tt.Advance(16 * time.Millisecond)
+				for i := float32(1); i <= 4; i++ {
+					tt.Frame()
+					tt.FingerMove(pt(x+i, y+d.dy*70*i))
 				}
-				tt.FingerUp(pt(x+4, y+d.dy*140))
+				tt.FingerUp(pt(x+4, y+d.dy*280))
 				settle(tt)
 				drain(s)
 				tt.Frame()
@@ -412,7 +412,7 @@ func TestPhoneSeekSwipeLeavesTheLoop(t *testing.T) {
 	pad := float32(10)
 	x := bar.X + pad + (bar.W-2*pad)*60/211 + 4
 	y := bar.Y + bar.H/2
-	fingerSwipe(tt, x, y, x+4, y+140)
+	flick(tt, x, y, x+4, y+280)
 	drain(s)
 	tt.Frame()
 	drain(s)

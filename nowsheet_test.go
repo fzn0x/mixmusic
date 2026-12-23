@@ -51,6 +51,19 @@ func fingerSwipe(tt *ui.Tester, x0, y0, x1, y1 float32) {
 	settle(tt)
 }
 
+// flick is a fast swipe by one finger from (x0, y0) to (x1, y1), which it
+// lets go of as it moves. MyGo closes a sheet as tall as the window by one
+// of about a quarter of it.
+func flick(tt *ui.Tester, x0, y0, x1, y1 float32) {
+	tt.FingerDown(pt(x0, y0))
+	for i := float32(1); i <= 4; i++ {
+		tt.Frame()
+		tt.FingerMove(pt(x0+(x1-x0)*i/4, y0+(y1-y0)*i/4))
+	}
+	tt.FingerUp(pt(x1, y1))
+	settle(tt)
+}
+
 // TestPhoneNowPlayingSheet opens the now playing sheet from the phone's
 // player bar, over the page shown: the cover and the controls first, then
 // the queue by its chip and the lyrics by a swipe. Escape, as Android's

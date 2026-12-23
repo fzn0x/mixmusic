@@ -6,6 +6,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -32,47 +33,57 @@ var signInsOf = func(s *shell) remoteSignIns { return s.a.Remote() }
 
 // remoteSignInDialog asks the user whether the computer that asks for this
 // one's YouTube Music or Spotify sign-in may have it: Allow hands it over,
-// and Don't allow, Escape or closing refuses it.
+// and Don't allow, Escape or closing refuses it. It follows remoteVer.
 func (s *shell) remoteSignInDialog() {
-	v := &s.remote
 	rc := signInsOf(s)
-	ask, ok := rc.SignInAsk()
-	if !ok {
-		v.signInOpen = false
-		return
-	}
-	if !v.signInOpen {
-		v.signInOpen = true
-	}
-	k := &s.lk
-	answered := false
-	title, asks := locales.RemoteSignInTitle(ask.Name), locales.RemoteSignInAsks(ask.Name)
-	if ask.Service == remote.ServiceSpotify {
-		title, asks = locales.RemoteSignInSpotifyTitle(ask.Name), locales.RemoteSignInSpotifyAsks(ask.Name)
-	}
-	s.dialog(&v.signInOpen, dialogOptions{key: "remote-sign-in", title: title, width: 460, alert: true,
-		message: asks}, func() {
-		ui.Text(asks).Style(style.FontSize(k.bodySize()))
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if ask.Account != "" {
-			ui.Text(locales.AccountSettingsSignedInAs(ask.Account)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+	open := ui.NewSignal(false)
+	// Which ask shows, "" for none.
+	which := ui.NewMemo(func() string {
+		s.remoteVer().Get()
+		ask, ok := rc.SignInAsk()
+		if !ok {
+			return ""
 		}
-	}, func() {
-		// TODO(mygo 1.0): this handler changes v.signInOpen, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		s.dialogButton("remote-sign-in-deny", locales.RemoteSignInDeny(), false).AutoFocus().OnClick(func() {
-			v.signInOpen = false
-		})
-		// TODO(mygo 1.0): this handler changes answered, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		s.dialogButton("remote-sign-in-allow", locales.RemoteSignInAllow(), true).OnClick(func() {
-			answered = true
-			v.signInOpen = false
-			rc.AnswerSignIn(true)
+		return fmt.Sprint(ask.Name, "\x00", ask.Service, "\x00", ask.Account)
+	})
+	shown, answered := "", false
+	ui.Watch(which.Get, func(v, _ string) {
+		shown, answered = v, false
+		open.Set(v != "")
+	})
+	ui.Watch(open.Get, func(on, was bool) {
+		// Don't allow, or Escape.
+		if !on && was && shown != "" && !answered {
+			rc.AnswerSignIn(false)
+		}
+	})
+	ui.DynamicOn(which.Get, func(v string) {
+		ask, ok := rc.SignInAsk()
+		if v == "" || !ok {
+			return
+		}
+		k := &s.lk
+		title, asks := locales.RemoteSignInTitle(ask.Name), locales.RemoteSignInAsks(ask.Name)
+		if ask.Service == remote.ServiceSpotify {
+			title, asks = locales.RemoteSignInSpotifyTitle(ask.Name), locales.RemoteSignInSpotifyAsks(ask.Name)
+		}
+		s.dialog(open, dialogOptions{key: "remote-sign-in", title: title, width: 460, alert: true,
+			message: asks}, func() {
+			ui.Text(asks).Style(style.FontSize(k.bodySize()))
+			if ask.Account != "" {
+				ui.Text(locales.AccountSettingsSignedInAs(ask.Account)).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
+			}
+		}, func() {
+			s.dialogButton("remote-sign-in-deny", locales.RemoteSignInDeny(), false).AutoFocus().OnClick(func() {
+				s.closeDialog(open)
+			})
+			s.dialogButton("remote-sign-in-allow", locales.RemoteSignInAllow(), true).OnClick(func() {
+				answered = true
+				rc.AnswerSignIn(true)
+				s.closeDialog(open)
+			})
 		})
 	})
-	if !v.signInOpen && !answered {
-		// Don't allow, or Escape.
-		rc.AnswerSignIn(false)
-	}
 }
 
 // youtubeComputerSignIn is a phone's way to sign in to YouTube Music: with

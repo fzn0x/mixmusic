@@ -37,10 +37,11 @@ func (s *shell) remoteHandOver(id string, v app.RemoteView) {
 		if s.remote.handing {
 			label = locales.HandoverMoving(name)
 		}
-		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		if s.button("remote-hand-over", label, false).Disabled(s.remote.handing).Clicked() && !s.remote.handing {
-			s.handOver(id, name)
-		}
+		s.button("remote-hand-over", label, false).Disabled(s.remote.handing).OnClick(func() {
+			if !s.remote.handing {
+				s.handOver(id, name)
+			}
+		})
 	})
 }
 
@@ -48,10 +49,12 @@ func (s *shell) remoteHandOver(id string, v app.RemoteView) {
 // the main thread, and tells how it went.
 func (s *shell) handOver(id, name string) {
 	s.remote.handing = true
+	s.touch()
 	go func() {
 		got, err := s.a.Remote().HandOver(id)
 		s.update(func() {
 			s.remote.handing = false
+			s.touch()
 			if err != nil {
 				s.tell(remoteNotice(err))
 				return

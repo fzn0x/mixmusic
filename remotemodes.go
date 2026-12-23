@@ -76,9 +76,9 @@ func (s *shell) remoteLike(id string, v app.RemoteView) {
 	if st.Liked {
 		label = locales.PlayerUnlike()
 	}
-	if s.ratingButton("remote-like", "heart", label, st.Liked, 18) {
+	s.ratingButton("remote-like", "heart", label, st.Liked, 18).OnClick(func() {
 		s.remoteDo(id, remote.Command{Op: remote.OpLike, Liked: !st.Liked, Entry: st.Track.Entry})
-	}
+	})
 }
 
 // remoteOutput is the place the computer id plays, as its state tells
@@ -105,12 +105,13 @@ func (s *shell) remoteOutput(id string, v app.RemoteView) {
 			}
 			cast = cast || isCast
 			name, detail := app.PlaceName(o)
-			item := m.Item(name).Radio(o.ID == st.Output)
+			item := m.Item(name).Radio(o.ID == st.Output).OnClick(func() {
+				if o.ID != st.Output {
+					s.remoteDo(id, remote.Command{Op: remote.OpOutput, Output: o.ID})
+				}
+			})
 			if detail != "" {
 				item.Subtitle(detail)
-			}
-			if item.Chosen() && o.ID != st.Output {
-				s.remoteDo(id, remote.Command{Op: remote.OpOutput, Output: o.ID})
 			}
 		}
 	})
@@ -126,20 +127,23 @@ func (s *shell) remoteMoveHere(id string, v app.RemoteView) {
 	if s.remote.bringing {
 		label = locales.RemoteMovingHere()
 	}
-	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-	if s.button("remote-move-here", label, false).Disabled(s.remote.bringing).Clicked() && !s.remote.bringing {
-		s.bring(id, v.Computer.Name)
-	}
+	s.button("remote-move-here", label, false).Disabled(s.remote.bringing).OnClick(func() {
+		if !s.remote.bringing {
+			s.bring(id, v.Computer.Name)
+		}
+	})
 }
 
 // bring brings what plays on the computer id, named name, here, beside the
 // main thread, and tells how it went.
 func (s *shell) bring(id, name string) {
 	s.remote.bringing = true
+	s.touch()
 	go func() {
 		got, err := s.a.Remote().Bring(id)
 		s.update(func() {
 			s.remote.bringing = false
+			s.touch()
 			if err != nil {
 				s.tell(remoteNotice(err))
 				return

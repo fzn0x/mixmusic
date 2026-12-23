@@ -13,8 +13,18 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// nrgba is c as image/color has it.
-func nrgba(c style.Color) color.NRGBA { return color.NRGBA{R: c.R, G: c.G, B: c.B, A: c.A} }
+// nrgba is c as image/color has it. A colour of the theme's palette, as
+// k.accent, has no numbers of its own and reads as black: what computes
+// with the accent takes k.accentRaw.
+func nrgba(c style.Color) color.NRGBA {
+	if c.Themed() && themedRead != nil {
+		themedRead()
+	}
+	return color.NRGBA{R: c.R, G: c.G, B: c.B, A: c.A}
+}
+
+// themedRead, set by tests, hears of a palette's colour read as numbers.
+var themedRead func()
 
 // tintFade is how long the ground takes to change from one cover's
 // colour to the next: the motion scale's longest step.

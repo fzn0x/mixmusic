@@ -276,7 +276,7 @@ func (s *shell) phoneAskDialog() {
 // phonePageLook gives the page the window's colors, by the names of
 // page/app.css's variables, as they change.
 func (s *shell) phonePageLook(k *look) {
-	hex := func(col style.Color) string { return fmt.Sprintf("#%02x%02x%02x", col.R, col.G, col.B) }
+	hex := hexColor
 	colors := map[string]string{"bg": hex(k.bg), "raised": hex(k.raised), "text": hex(k.text), "muted": hex(k.muted),
 		"accent": hex(k.accentRaw), "on-accent": hex(k.accentTextRaw), "border": hex(k.border)}
 	key := fmt.Sprint(colors)

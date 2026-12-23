@@ -23,7 +23,7 @@ func TestSegmentFloodKeepsCorners(t *testing.T) {
 	if !ok {
 		t.Fatalf("no segment best: %q", tt.Texts())
 	}
-	c, want := tt.Image().RGBAAt(int(r.X)+1, int(r.Y)+1), nrgba(s.lk.accent)
+	c, want := tt.Image().RGBAAt(int(r.X)+1, int(r.Y)+1), nrgba(s.lk.accentRaw)
 	if c.R == want.R && c.G == want.G && c.B == want.B {
 		t.Errorf("the chosen segment floods its corner out of the track's: %v", c)
 	}
@@ -39,7 +39,7 @@ func TestSegmentLabelsWhole(t *testing.T) {
 	k := &s.lk
 	ink := func(img *image.RGBA, r ui.Rect) int {
 		n := 0
-		want := nrgba(k.accentText)
+		want := nrgba(k.accentTextRaw)
 		for y := int(r.Y); y < int(r.Y+r.H); y++ {
 			for x := int(r.X); x < int(r.X+r.W); x++ {
 				c := img.RGBAAt(x, y)

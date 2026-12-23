@@ -165,8 +165,12 @@ func (s *shell) withShare(menu func(m *ui.Menu), t shareTarget) func(m *ui.Menu)
 
 // cardColors are the colours of the theme, as a card wears them.
 func (k *look) cardColors() sharecard.Colors {
-	solid := func(c style.Color) color.NRGBA { return color.NRGBA{R: c.R, G: c.G, B: c.B, A: 255} }
-	return sharecard.Colors{Background: solid(k.bg), Text: solid(k.text), Muted: solid(k.muted), Accent: solid(k.accent)}
+	solid := func(c style.Color) color.NRGBA {
+		n := nrgba(c)
+		n.A = 255
+		return n
+	}
+	return sharecard.Colors{Background: solid(k.bg), Text: solid(k.text), Muted: solid(k.muted), Accent: solid(k.accentRaw)}
 }
 
 // cardFaces are the files of the weights of each face MixMusic carries.

@@ -295,6 +295,36 @@ func wear(s *shell, id string, options map[string]string) {
 	s.restyle()
 }
 
+// TestGroundTakesTheAccent lights Greenroom's and Aurora's grounds with the
+// accent, and a share card's, which mix it: k.accent is the palette's
+// there, which has no colour of its own to mix.
+func TestGroundTakesTheAccent(t *testing.T) {
+	s := newTestShell(t)
+	for _, theme := range []string{"greenroom", "aurora"} {
+		wear(s, theme, nil)
+		k := &s.lk
+		if !k.accent.Themed() || k.accentRaw.Themed() {
+			t.Fatalf("%s: the accent is %v, and %v to mix", theme, k.accent, k.accentRaw)
+		}
+		want := nrgba(k.accentRaw)
+		if got := k.cardColors().Accent; got != want {
+			t.Errorf("%s: a card's accent is %v, want %v", theme, got, want)
+		}
+		tt := newTester(t, s, func() { s.ground(ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill))) }, 640, 480)
+		tt.Frame()
+		switch theme {
+		case "greenroom":
+			if got := s.tint.to; got != col(toned(want, washTone.lo, washTone.hi, washTone.sat)) {
+				t.Errorf("greenroom's ground is washed in %v, want the accent %v toned", got, want)
+			}
+		case "aurora":
+			if l := s.lights.all[1].c; l.Themed() || l.R != want.R || l.G != want.G || l.B != want.B {
+				t.Errorf("aurora's light is %v, want the accent %v", l, want)
+			}
+		}
+	}
+}
+
 // TestGroundSettles moves the grounds of Greenroom, Glasshouse and Anime
 // in the frames they ask for, which paint again without building the
 // view, and has them ask for none once they are still.

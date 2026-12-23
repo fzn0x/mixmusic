@@ -74,7 +74,7 @@ func TestAuroraGround(t *testing.T) {
 	k := &s.lk
 	lights := []groundLight{
 		{0.15, 0.10, 0.60, 0.50, withAlpha(k.fx.tint, 0.45)},
-		{0.85, 0.25, 0.50, 0.45, withAlpha(k.accent, 0.30)},
+		{0.85, 0.25, 0.50, 0.45, withAlpha(k.accentRaw, 0.30)},
 		{0.50, 1, 0.70, 0.60, style.RGBA(40, 90, 255, 64.0/255)},
 	}
 	for _, pt := range [][2]int{{0, 0}, {134, 56}, {200, 100}, {320, 200}, {500, 90}, {639, 140}, {320, 399}, {600, 380}} {

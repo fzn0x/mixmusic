@@ -178,12 +178,12 @@ func (s *shell) groundPaintOf(mini bool) func(p *ui.Painter, r ui.Rect) {
 	}
 	switch {
 	case k.fx.aurora:
-		bg, tint, accent, drift := k.bg, k.fx.tint, k.accent, k.fx.drift && !s.still() && s.groundMoves()
+		bg, tint, accent, drift := k.bg, k.fx.tint, k.accentRaw, k.fx.drift && !s.still() && s.groundMoves()
 		return func(p *ui.Painter, r ui.Rect) { s.paintAurora(p, r, bg, tint, accent, drift) }
 	case k.fx.petals:
 		return paintPetals
 	case k.fx.wash:
-		t := s.coverTint(k.accent, groundTone(k.dark))
+		t := s.coverTint(k.accentRaw, groundTone(k.dark))
 		return func(p *ui.Painter, r ui.Rect) {
 			paintWash(p, r, t.color(p.Now()))
 			if t.changing(p.Now()) {
@@ -191,10 +191,10 @@ func (s *shell) groundPaintOf(mini bool) func(p *ui.Painter, r ui.Rect) {
 			}
 		}
 	case k.fx.cover:
-		t := s.coverTint(k.accent, groundTone(k.dark))
+		t := s.coverTint(k.accentRaw, groundTone(k.dark))
 		// Without a cover, the accent's light is half as strong: the
 		// glass stays white.
-		bg, accent, strength := k.bg, k.accent, 1.0
+		bg, accent, strength := k.bg, k.accentRaw, 1.0
 		if s.artColor == "" {
 			strength = 0.5
 		}
@@ -343,16 +343,21 @@ func (l *groundLights) of(bg style.Color, all [3]groundLight) *ui.Bitmap {
 // the center, fading evenly to nothing 70% of the way out.
 func drawLights(bg style.Color, lights []groundLight) *image.RGBA {
 	img := image.NewRGBA(image.Rect(0, 0, lightsW, lightsH))
+	inks := make([]color.NRGBA, len(lights))
+	for i, l := range lights {
+		inks[i] = nrgba(l.c)
+	}
 	for y := range lightsH {
 		v := (float64(y) + 0.5) / lightsH
 		for x := range lightsW {
 			u := (float64(x) + 0.5) / lightsW
 			r, g, b := float64(bg.R)/255, float64(bg.G)/255, float64(bg.B)/255
-			for _, l := range lights {
-				a := float64(l.c.A) / 255 * max(1-math.Hypot((u-l.x)/(0.7*l.rx), (v-l.y)/(0.7*l.ry)), 0)
-				r += (float64(l.c.R)/255 - r) * a
-				g += (float64(l.c.G)/255 - g) * a
-				b += (float64(l.c.B)/255 - b) * a
+			for i, l := range lights {
+				ink := inks[i]
+				a := float64(ink.A) / 255 * max(1-math.Hypot((u-l.x)/(0.7*l.rx), (v-l.y)/(0.7*l.ry)), 0)
+				r += (float64(ink.R)/255 - r) * a
+				g += (float64(ink.G)/255 - g) * a
+				b += (float64(ink.B)/255 - b) * a
 			}
 			img.SetRGBA(x, y, color.RGBA{R: unit(r), G: unit(g), B: unit(b), A: 255})
 		}

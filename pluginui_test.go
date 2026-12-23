@@ -135,7 +135,7 @@ func TestSpectrum(t *testing.T) {
 		return cv != nil && len(cv.Frame()) == 1
 	})
 	op := v.Canvas(0).Frame()[0]
-	if op.Fill || len(op.Path) != 96 || op.Color != hexColor(s.lk.accent) {
+	if op.Fill || len(op.Path) != 96 || op.Color != hexColor(s.lk.accentRaw) {
 		t.Errorf("the spectrum drew %d subpaths in %q, filled %v", len(op.Path), op.Color, op.Fill)
 	}
 }

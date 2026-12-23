@@ -24,6 +24,12 @@ const strictUI = false
 // of. Only the tests' goroutine, the main thread, reads or changes it.
 var shownOf = map[*shell][]*ui.Tester{}
 
+// The palette's colours read as numbers are black, which no test of a
+// layout shows: reading one fails the test.
+func init() {
+	themedRead = func() { panic("a colour of the theme's palette read as numbers: take k.accentRaw") }
+}
+
 // newTester makes a window of a size that shows view, of the shell s or of
 // none (nil), and closes it as the test ends. Its clock starts now, and
 // moves with its frames alone.

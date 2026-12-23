@@ -1183,4 +1183,7 @@ func (l *loaded[T]) changed() {
 	}
 }
 
-func hexColor(c style.Color) string { return fmt.Sprintf("#%02x%02x%02x", c.R, c.G, c.B) }
+func hexColor(c style.Color) string {
+	n := nrgba(c)
+	return fmt.Sprintf("#%02x%02x%02x", n.R, n.G, n.B)
+}

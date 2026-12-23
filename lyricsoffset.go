@@ -256,9 +256,10 @@ func (s *shell) lyricsTimingRow() {
 				}
 				ui.Row().Style(style.Gap(16), style.Align(style.Center), style.MinWidth(0)).Children(func() {
 					// The slider saves as it rests, and shows the field the timing
-					// it moves to, without making the row again under the hand.
+					// it moves to, without making the row again under the hand. It
+					// reads the timing, which may lie past its ends, where it stays.
 					ui.StepSlider(x, -edge, edge, settings.LyricsOffsetStep).Key("lyrics-offset").Style(style.Width(200), style.MinWidth(100)).
-						Label(locales.LyricsTimingEvery()).Value(func() string { return timingWords(ms(-int(x.Get()))) }).
+						Label(locales.LyricsTimingEvery()).Value(func() string { x.Get(); return timingWords(d()) }).
 						OnChange(func() {
 							v := ms(-int(x.Peek()))
 							s.set.LyricsOffset = int(v / time.Millisecond)

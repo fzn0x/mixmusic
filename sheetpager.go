@@ -13,7 +13,8 @@ import (
 // (MIT License, Copyright (c) 2026 MyGo contributors), but that it reads
 // the direction of the line once (lineWay). PageView follows it, and an
 // element in a page given its own direction, as the seek bar's row, has it
-// make its pages again without end.
+// make its pages again without end. It can go once MyGo fixes that
+// (egoist/mygo#4388).
 func sheetPager(page *ui.Signal[int], count int, build func(i int)) ui.Element {
 	c := ui.Current()
 	box := ui.Box().Style(style.Grow(1), style.Overflow(style.Clip)).Role(ui.RoleGroup)

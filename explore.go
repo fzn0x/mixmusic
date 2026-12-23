@@ -31,8 +31,8 @@ func moodPath(params string) string { return "/mood/" + url.PathEscape(params) }
 func (s *shell) explorePage(r *ui.Route) {
 	pick := ui.NewSignal(max(slices.Index(exploreTabs, r.Param("tab")), 0))
 	current := r.Param("tab")
-	ui.Watch(pick.Get, func(i, _ int) {
-		if i >= 0 && i < len(exploreTabs) && exploreTabs[i] != current {
+	ui.Watch(pick.Get, func(i, was int) {
+		if i != was && i >= 0 && i < len(exploreTabs) && exploreTabs[i] != current {
 			s.router.Replace("/explore/" + exploreTabs[i])
 		}
 	})

@@ -52,8 +52,10 @@ func (s *shell) libraryPage(r *ui.Route) {
 		}
 		return ""
 	})
-	ui.Watch(pick.Get, func(i, _ int) {
-		if i >= 0 && i < len(ids) && ids[i] != current.Peek() {
+	ui.Watch(pick.Get, func(i, was int) {
+		// The first run follows no choice: /library shows the first tab as
+		// it is.
+		if i != was && i >= 0 && i < len(ids) && ids[i] != current.Peek() {
 			s.router.Replace("/library/" + ids[i])
 		}
 	})

@@ -194,12 +194,51 @@ func TestLyricsFindFolds(t *testing.T) {
 	}
 }
 
+// TestLyricsFindKeepsTheCaret keeps the box, its focus and its caret as the
+// user types and steps through the lines found: the lyrics around it aren't
+// made again for them. Made again with the lyrics, for a change elsewhere,
+// the box keeps the focus and the caret too.
+func TestLyricsFindKeepsTheCaret(t *testing.T) {
+	s, tt := sungIn(t, "en", harbourLines, 35*time.Second)
+	openFind(t, s, tt, locales.LyricsFind())
+	f := &s.lyricsView.panel.find
+	box := f.box
+	typed := func(want, count string) {
+		t.Helper()
+		if got := f.query.Peek(); got != want || !tt.Focused(locales.LyricsFind()) || !tt.HasText(count) {
+			t.Fatalf("the box holds %q, focused %v, want %q and %q: %q", got, tt.Focused(locales.LyricsFind()), want, count, tt.Texts())
+		}
+	}
+	findWords(s, tt, "lght")
+	for range 3 {
+		press(s, tt, 0, ui.KeyLeft)
+	}
+	findWords(s, tt, "i")
+	// The line sung at 0:35 is the second found.
+	typed("light", "2 of 4")
+	press(s, tt, 0, ui.KeyDown)
+	typed("light", "3 of 4")
+	press(s, tt, 0, ui.KeyEnd)
+	findWords(s, tt, "s")
+	typed("lights", "1 of 1")
+	if f.box != box {
+		t.Error("the box was made again as the user typed or stepped")
+	}
+	// The lyrics made again, as for a like, a load or a setting.
+	s.touch()
+	drain(s)
+	tt.Frame()
+	press(s, tt, 0, ui.KeyLeft)
+	findWords(s, tt, "x")
+	typed("lightxs", locales.LyricsFindNone())
+}
+
 // TestLyricsFindPlays plays the song from the line found with Enter, as a
 // click on it does: at its time less the lyrics' timing, and a song paused
 // stays paused. While lines are chosen to share, Enter chooses it instead.
 func TestLyricsFindPlays(t *testing.T) {
 	s, tt := sungIn(t, "en", harbourLines, 35*time.Second)
-	s.svc.Catalog.SetLyricsOffset(testTracks[0], shownLyrics(s), 2*time.Second)
+	setTiming(s, testTracks[0], shownLyrics(s), 2*time.Second)
 	openFind(t, s, tt, locales.LyricsFind())
 	findWords(s, tt, "slow")
 	press(s, tt, 0, ui.KeyEnter)
@@ -353,11 +392,13 @@ func TestLyricsFindShown(t *testing.T) {
 			tt.Key(0, ui.KeyBackspace)
 		}
 	}
-	// Without the translation, it isn't found by it.
+	// Without the translation, it isn't found by it. The window shows the
+	// lyrics without it before the user types again.
 	s.setPref(func(st *settings.Settings) {
 		st.LyricsTranslate = nil
 		st.LyricsRomanize = nil
 	})
+	tt.Frame()
 	findWords(s, tt, "sky")
 	if !tt.HasText(locales.LyricsFindNone()) {
 		t.Errorf("a translation that doesn't show is found: %q", tt.Texts())

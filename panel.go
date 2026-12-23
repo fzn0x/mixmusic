@@ -551,6 +551,10 @@ type lyricState struct {
 	active  int
 	resting bool
 	before  int
+	// finding is whether the box of Find in the lyrics holds words, and
+	// found counts the changes of the lines it found (lyricsfind.go).
+	finding bool
+	found   int
 }
 
 // lyricsWith is lyrics for the options o. It is made again as the track,
@@ -644,19 +648,19 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 	// keep it lit, as the ball waits on its last word. Find in the lyrics:
 	// its box, and the lines it found (lyricsfind.go).
 	f := &view.find
-	active := -1
-	if synced {
-		active = s.sungAt(t, ly)
+	f.ready()
+	finding := func() bool { return false }
+	if !quiet {
+		finding = s.lyricsFindOn(view, lyricsFindIn{where: where, t: t, ly: ly, x: x, synced: synced, shift: shift})
 	}
-	finding := !quiet && s.lyricsFindOn(view, lyricsFindIn{where: where, t: t, ly: ly, x: x, synced: synced, active: active, shift: shift})
 	state := ui.NewMemo(func() lyricState {
-		st := lyricState{active: -1}
+		st := lyricState{active: -1, finding: finding(), found: f.steps.Get()}
 		if !synced {
 			return st
 		}
 		s.pos.Get()
 		st.active = s.sungAt(t, ly)
-		if !finding {
+		if !st.finding {
 			brk, resting := s.breakNow(t, ly, st.active)
 			st.resting, st.before = resting, brk.before
 		}
@@ -701,7 +705,7 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 		was := &lineWas{}
 		ui.DynamicOn(state.Get, func(st lyricState) {
 			s.lyricLineBody(lyricLineOf{
-				was: was, o: o, t: t, ly: ly, x: x, f: f, i: i, st: st, synced: synced, finding: finding, picking: picking, ball: ball,
+				was: was, o: o, t: t, ly: ly, x: x, f: f, i: i, st: st, synced: synced, finding: st.finding, picking: picking, ball: ball,
 				shift: shift, size: size, sub: sub, padY: padY, litInk: litInk, still: still, reading: readingLyrics(view), where: where,
 			})
 		})
@@ -734,15 +738,26 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 	// The lyrics follow the song to the line sung: they glide to it when the
 	// song goes on to it from a line near, and from afar, or at first, they
 	// jump. While words are found, they hold the line found in view, and
-	// don't follow the song.
-	ui.Watch(func() int { return state.Get().active }, func(active, _ int) {
+	// don't follow the song; once none are, they go back to it at once.
+	type follow struct {
+		active, found int
+		finding       bool
+	}
+	ui.Watch(func() follow {
+		st := state.Get()
+		return follow{active: st.active, found: st.found, finding: st.finding}
+	}, func(v, prev follow) {
 		defer func() {
 			if line, ok := f.current(); ok && f.moved {
 				list.ScrollTo(line, mygostyle.Center)
 			}
 			f.moved = false
 		}()
-		if !synced || active < 0 || active == view.scrolled || readingLyrics(view) || finding {
+		if prev.finding && !v.finding {
+			view.scrolled = -1
+		}
+		active := v.active
+		if !synced || active < 0 || active == view.scrolled || readingLyrics(view) || v.finding {
 			return
 		}
 		was := view.scrolled

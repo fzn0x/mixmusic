@@ -73,6 +73,7 @@ func newRoadTripShell(t *testing.T, more ...media.Track) (*shell, *loaded[media.
 func answerAgain(l *loaded[media.Playlist], tracks []media.Track) {
 	l.value.Tracks = tracks
 	l.answers++
+	l.changed()
 }
 
 // TestDownloadAddedOnLoad downloads the tracks added to a playlist

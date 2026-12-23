@@ -225,6 +225,7 @@ func TestMixSyncMenu(t *testing.T) {
 		t.Errorf("linked from its page, the window shows %q", got)
 	}
 	asks.link(mix.ID, app.MixLink{Playlist: "yt:PLkept", Out: 1})
+	redraw(s)
 	until(t, s, tt, "the tracks that stay out", func() bool { return textHolds(tt, "linked to YouTube Music, 1 track stays out") })
 	items := mixMoreMenu(t, tt)
 	if !slices.Contains(items, "Open on YouTube Music") || !slices.Contains(items, "Stop keeping in step") || slices.Contains(items, "Keep in step with YouTube Music") {

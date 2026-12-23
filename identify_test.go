@@ -154,7 +154,7 @@ func TestIdentifiedTab(t *testing.T) {
 	}
 	click(t, s, tt, "close")
 	click(t, s, tt, "clear identified songs")
-	if !s.identify.clearing {
+	if !s.identifyClearing().Peek() {
 		t.Fatal("Clear didn't ask")
 	}
 	// The question's Clear has the focus.

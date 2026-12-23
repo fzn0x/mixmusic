@@ -41,6 +41,7 @@ func TestBatteryRow(t *testing.T) {
 		t.Error("the description says the computer runs on battery while it is plugged in")
 	}
 	plug(true)
+	s.refresh()
 	drain(s)
 	tt.Frame()
 	if !tt.HasText(batteryWords("battery")) || !s.saving() {

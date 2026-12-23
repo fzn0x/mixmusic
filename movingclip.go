@@ -59,6 +59,12 @@ func (s *shell) clipSleeve(t media.Track, size float32) bool {
 		return false
 	}
 	s.followClipSources()
+	// Out of sight, no clip is looked for, nor a web view made: it is made
+	// again once it shows.
+	seen := s.inSight()
+	if s.loads[clipKey(t.ID)] == nil && !seen() {
+		return false
+	}
 	res := s.clipSource(t)
 	if !res.done || res.err != nil {
 		return false
@@ -93,7 +99,9 @@ func (s *shell) clipSleeve(t media.Track, size float32) bool {
 			})
 			return
 		case v.view == nil:
-			s.makeVideoView()
+			if seen() {
+				makePicture(s)
+			}
 			return
 		}
 		web := ui.WebView(v.view).Key("clip "+src.Src).Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Width(size), style.Height(size)).Label(label)

@@ -14,6 +14,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -326,9 +327,9 @@ type videoView struct {
 	want  videoWant
 	built bool
 	shown bool
-	// wants counts the pictures that show, which built tells there are
-	// (wantVideo).
-	wants     int
+	// wanting are the pictures in sight, the newest last, which built tells
+	// there are (wantVideo): on a tablet, the page's and the sheet's over it.
+	wanting   []*videoWanter
 	sent      videoSent
 	lastSrc   *app.VideoSource
 	lastTrack string
@@ -361,7 +362,40 @@ type videoView struct {
 func (v *videoView) newSignals() {
 	v.off, v.ver = ui.NewSignal(0), ui.NewSignal(0)
 	v.status = ui.NewSignal(videoStatus{})
-	v.pictured = ui.NewSignal[*app.VideoSource](nil)
+	v.pictured = ui.NewSignalFunc(nil, samePicture)
+}
+
+// samePicture reports whether the quality menu of two streams is the same.
+func samePicture(a, b *app.VideoSource) bool {
+	return a == b || a != nil && b != nil && a.Src == b.Src && a.Lines == b.Lines && a.Saver == b.Saver && slices.Equal(a.Heights, b.Heights)
+}
+
+// videoWanter is a picture in sight (wantVideo): its stream, what it wants
+// of the page, and whether it is over the window's page, as on the sheet,
+// which is of no page.
+type videoWanter struct {
+	src  *app.VideoSource
+	want func() videoWant
+	over bool
+}
+
+// top is the picture the page plays, of those in sight: a sheet's before
+// one of the page under it, and the newest of each, or nil.
+func (v *videoView) top() *videoWanter {
+	var top *videoWanter
+	for _, w := range v.wanting {
+		if top == nil || w.over || !top.over {
+			top = w
+		}
+	}
+	return top
+}
+
+// inSight returns what tells whether the view being made is in sight: the
+// page it is on shows, and its window. What calls it follows it.
+func (s *shell) inSight() func() bool {
+	pg, hidden := s.cur, ui.Current().WindowHidden()
+	return func() bool { return (pg == nil || s.showsPage(pg)) && !hidden.Get() }
 }
 
 // changed has the sleeve that shows the picture made again, and gone what
@@ -588,8 +622,11 @@ func (s *shell) videoSleeveOf(t, rec media.Track, boxW, boxH float32, larger boo
 	var res *loaded[app.VideoSource]
 	var src *app.VideoSource
 	ask := s.videoAskOf(rec, larger)
+	// Out of sight, no stream is asked for, nor a web view made: the sleeve
+	// is made again once it shows.
+	seen := s.inSight()
 	if asked {
-		res = s.videoSource(rec, ask)
+		res = s.videoSource(rec, ask, seen)
 	}
 	if res != nil && res.done && res.err == nil {
 		src = &res.value
@@ -617,7 +654,9 @@ func (s *shell) videoSleeveOf(t, rec media.Track, boxW, boxH float32, larger boo
 			})
 			return
 		case v.view == nil:
-			s.makeVideoView()
+			if seen() {
+				makePicture(s)
+			}
 			return
 		case src == nil:
 			if res != nil && res.done {
@@ -698,7 +737,7 @@ func (s *shell) videoAskOf(rec media.Track, larger bool) videoAsk {
 // window's pixels: nil until then. On Auto, it is chosen for the view's
 // largest frame, so that a window resized keeps it; another view, or
 // another height, fetches it again.
-func (s *shell) videoSource(rec media.Track, ask videoAsk) *loaded[app.VideoSource] {
+func (s *shell) videoSource(rec media.Track, ask videoAsk, seen func() bool) *loaded[app.VideoSource] {
 	v := &s.video
 	if v.view == nil || len(v.families) == 0 || s.pixelScale <= 0 {
 		return nil
@@ -712,6 +751,9 @@ func (s *shell) videoSource(rec media.Track, ask videoAsk) *loaded[app.VideoSour
 	}
 	families := v.families
 	key := videoKey(rec.ID, ask.lines, pw, ph)
+	if s.loads[key] == nil && !seen() {
+		return nil
+	}
 	l := fetch(s, key, func(ctx context.Context) (app.VideoSource, error) {
 		return s.svc.Player.Video(ctx, rec, app.VideoAsk{Width: pw, Height: ph, Families: families, Lines: ask.lines})
 	})
@@ -905,6 +947,10 @@ func (s *shell) videoFailed(rec media.Track, why string) {
 	log.Printf("mixmusic: the picture of %s doesn't play: %s", rec.ID, why)
 }
 
+// makePicture makes the web view of the picture, as a sleeve in sight has
+// none; tests, which have no window, count it.
+var makePicture = (*shell).makeVideoView
+
 // makeVideoView makes the web view of the picture, beside the main thread,
 // and loads its page. Where it can't, the covers stay, and the log tells
 // why, once.
@@ -945,6 +991,10 @@ func (s *shell) videoMade(view ui.NativeWebView, families []string) {
 	v.view, v.families = view, families
 	v.status.Set(videoStatus{})
 	v.changed()
+	if !v.shown {
+		// The window may have hidden while it was made.
+		s.closeVideoLater()
+	}
 }
 
 // openVideoPage makes the web view of the picture in win, and waits for its
@@ -1025,7 +1075,14 @@ func heightLabel(lines int) string { return strconv.Itoa(lines) + "p" }
 // shows, the web view closes after videoKeep.
 func (s *shell) followVideo() {
 	v := &s.video
-	built, want := v.built, v.want
+	built, want := v.built, videoWant{}
+	if top := v.top(); built && top != nil {
+		want = top.want()
+		v.pictured.Set(top.src)
+	} else {
+		v.pictured.Set(nil)
+	}
+	v.want = want
 	if v.link == nil {
 		return
 	}
@@ -1048,7 +1105,6 @@ func (s *shell) followVideo() {
 	if !built {
 		// The picture of what still plays waits to show again, where it
 		// was; another track's goes.
-		want = videoWant{}
 		if cur := s.st.Source; cur != nil && s.recordingOf(cur.Track).ID == v.lastTrack {
 			want = videoWant{src: v.lastSrc, track: v.lastTrack, filter: v.sent.filter, ask: v.lastAsk}
 		}
@@ -1087,7 +1143,7 @@ func (s *shell) idleVideo() {
 // nothing, so nothing else tells the page while what plays doesn't change.
 func (s *shell) wakeVideo() {
 	v := &s.video
-	v.built = v.wants > 0
+	v.built = len(v.wanting) > 0
 	s.followVideo()
 }
 
@@ -1110,7 +1166,7 @@ func (s *shell) closeVideoLater() {
 // closeVideo closes the web view and its page, from a goroutine: closed
 // from the view, a web view crashes GTK, as a window does (#37). The next
 // picture makes another, as does the one of a page kept out of sight, once
-// it shows again (wantVideo).
+// it shows again.
 func (s *shell) closeVideo() {
 	v := &s.video
 	if v.keep != nil {
@@ -1126,6 +1182,7 @@ func (s *shell) closeVideo() {
 	}
 	v.web, v.view, v.link, v.families = nil, nil, nil, nil
 	v.sent, v.lastSrc, v.lastTrack, v.lastAsk, v.shown = videoSent{}, nil, "", videoAsk{}, false
+	s.update(v.changed)
 }
 
 // videoToggle shows or hides the picture of music videos, beside the
@@ -1237,42 +1294,31 @@ func (s *shell) setVideoQuality(lines int) {
 
 // wantVideo has the page show the picture of src, as want tells, while the
 // page the component that makes it is on shows, and its window, and for as
-// long as the component lasts: it tells the page again as the player, or the position,
-// change, and tells it that no picture shows once none that shows wants one
-// (followVideo). A picture made again, or another page's, is made before
-// the one it takes the place of goes.
+// long as the component lasts: it tells the page again as the player, or
+// the position, change, and tells it that no picture shows once none does
+// (followVideo). Of several in sight, one has the page (top). A picture
+// made again, or another page's, is made before the one it takes the place
+// of goes.
 func (s *shell) wantVideo(src *app.VideoSource, want func() videoWant) {
 	v := &s.video
-	pg := s.cur
-	hidden := ui.Current().WindowHidden()
-	on := false
+	me := &videoWanter{src: src, want: want, over: s.cur == nil}
+	seen := s.inSight()
 	shows := func(now bool) {
-		if now != on {
-			on = now
-			if now {
-				v.wants++
-			} else {
-				v.wants--
-			}
+		i := slices.Index(v.wanting, me)
+		if now && i < 0 {
+			v.wanting = append(v.wanting, me)
+		} else if !now && i >= 0 {
+			v.wanting = slices.Delete(v.wanting, i, i+1)
 		}
-		v.built = v.wants > 0
+		v.built = len(v.wanting) > 0
 	}
 	ui.WatchFunc(func() bool {
 		s.play.Get()
 		s.pos.Get()
 		s.prefs.Get()
-		return (pg == nil || s.showsPage(pg)) && !hidden.Get()
+		return seen()
 	}, func(now, _ bool) {
 		shows(now)
-		if now && v.view == nil {
-			// It closed while nothing showed it (closeVideoLater).
-			v.changed()
-			return
-		}
-		if now {
-			v.want = want()
-			v.pictured.Set(src)
-		}
 		s.followVideo()
 	}, nil)
 	c := ui.Current()

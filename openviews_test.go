@@ -65,10 +65,16 @@ func pictureShell(t *testing.T) (*shell, media.Track) {
 	s.settle(t, func(st player.State) bool { return st.Playing && st.Source != nil })
 	s.p.Time(10*time.Second, 211*time.Second)
 	s.settle(t, func(st player.State) bool { return st.Position == 10*time.Second })
+	linkPicture(t, s)
+	return s, track
+}
+
+// linkPicture has the picture tell a page of its own, and returns it.
+func linkPicture(t *testing.T, s *shell) *fakePage {
 	page := newFakePage()
 	s.video.link = newVideoLink(page.call, func() time.Duration { return 0 }, func(videoStatus) {})
 	t.Cleanup(s.video.link.close)
-	return s, track
+	return page
 }
 
 // pictureComes makes the web view of the picture and finds its stream.
@@ -85,6 +91,7 @@ func streamsCome(s *shell, tt *ui.Tester) {
 		for key, l := range s.loads {
 			if l, ok := l.(*loaded[app.VideoSource]); ok && strings.HasPrefix(key, "video:") && !l.done {
 				l.value, l.done = pictureStream, true
+				l.value.Src += "&for=" + key
 				l.changed()
 				s.loadsChanged()
 			}
@@ -197,10 +204,161 @@ func TestPictureRestsUnseen(t *testing.T) {
 	if !s.video.shown {
 		t.Error("shown again, the window has no picture")
 	}
+	// Its web view closed while it was hidden: another is made.
+	tt.SetWindowHidden(true)
+	moveOn()
+	s.closeVideo()
+	moveOn()
+	if s.video.shown {
+		t.Error("the picture plays without its web view")
+	}
+	saved, made := makePicture, 0
+	t.Cleanup(func() { makePicture = saved })
+	makePicture = func(*shell) { made++ }
+	tt.SetWindowHidden(false)
+	moveOn()
+	if made == 0 {
+		t.Error("shown again, the window makes no web view in place of the one that closed")
+	}
+	linkPicture(t, s)
+	pictureComes(s, tt)
+	if !s.video.shown {
+		t.Error("the picture doesn't come back once its web view closed")
+	}
 	show(s, tt, "/library/liked")
 	moveOn()
 	if s.video.shown {
 		t.Error("the picture plays with its page left")
+	}
+}
+
+// TestPictureNotMadeUnseen makes no web view, and asks for no stream, for a
+// music video that starts while the window is hidden, or another page shows,
+// until its page shows.
+func TestPictureNotMadeUnseen(t *testing.T) {
+	for _, c := range []struct {
+		name         string
+		leave, comes func(s *shell, tt *ui.Tester)
+	}{
+		{"a hidden window", func(_ *shell, tt *ui.Tester) { tt.SetWindowHidden(true) }, func(_ *shell, tt *ui.Tester) { tt.SetWindowHidden(false) }},
+		{"a page left", func(s *shell, tt *ui.Tester) { show(s, tt, "/library/liked") }, func(s *shell, tt *ui.Tester) { show(s, tt, "/now-playing") }},
+	} {
+		s, track := pictureShell(t)
+		tt := testerOf(t, s, 1600, 1000)
+		show(s, tt, "/now-playing")
+		pictureComes(s, tt)
+		if !s.video.shown {
+			t.Fatal("no picture")
+		}
+		c.leave(s, tt)
+		drain(s)
+		tt.Frame()
+		made := 0
+		saved := makePicture
+		makePicture = func(*shell) { made++ }
+		next := track
+		next.ID, next.Title = "yt:nextVideo01", "Next"
+		s.loads["related-"+next.ID] = &loaded[[]media.Shelf]{done: true}
+		s.loads["lyrics:"+next.ID] = &loaded[lyrics.Lyrics]{done: true, value: floatingSong}
+		streams := func() int {
+			n := 0
+			for _, key := range loadKeys(s.loads) {
+				if strings.HasPrefix(key, "video:") {
+					n++
+				}
+			}
+			return n
+		}
+		asked := streams()
+		s.p.PlayTracks([]media.Track{next}, 0)
+		s.settle(t, func(st player.State) bool { return st.Playing && st.Source != nil && st.Source.Track.ID == next.ID })
+		drain(s)
+		tt.Frame()
+		if n := streams(); n != asked {
+			t.Errorf("%s asks for %d streams of the next video", c.name, n-asked)
+		}
+		s.closeVideo()
+		drain(s)
+		s.setPref(func(st *settings.Settings) { st.MusicVideoLyrics = !st.MusicVideoLyrics })
+		drain(s)
+		if made != 0 {
+			t.Errorf("%s makes a web view", c.name)
+		}
+		c.comes(s, tt)
+		drain(s)
+		tt.Frame()
+		if made == 0 {
+			t.Errorf("%s makes no web view once it shows", c.name)
+		}
+		makePicture = saved
+	}
+}
+
+// TestPictureOfTheSheet gives the page's picture to a tablet's sheet over
+// it, whose sleeve and the page's would take it from each other as the
+// position moves on.
+func TestPictureOfTheSheet(t *testing.T) {
+	asDevice(t, "android", 820, 1180)
+	s, _ := pictureShell(t)
+	s.setPref(func(st *settings.Settings) { st.MusicVideoLarger = true })
+	tt := testerOf(t, s, 820, 1180)
+	show(s, tt, "/now-playing")
+	pictureComes(s, tt)
+	s.openNowSheet()
+	drain(s)
+	settle(tt)
+	streamsCome(s, tt)
+	if n := len(s.video.wanting); n != 2 {
+		t.Fatalf("%d pictures of the page and the sheet", n)
+	}
+	s.video.link.close()
+	page, made := linkPicture(t, s), len(tt.Remakes())
+	for range 4 {
+		s.pos.Set(s.pos.Peek() + time.Second)
+		drain(s)
+		tt.Frame()
+		time.Sleep(5 * time.Millisecond) // what the page is told runs beside
+	}
+	page.mu.Lock()
+	streams := map[string]bool{}
+	for _, js := range page.scripts {
+		if strings.HasPrefix(js, "return mv.load(") {
+			streams[js] = true
+		}
+	}
+	page.mu.Unlock()
+	if len(streams) > 1 {
+		t.Errorf("the page is told %d streams in turn as the position moves on", len(streams))
+	}
+	for _, r := range tt.Remakes()[made:] {
+		t.Errorf("made anew as the position moves on: %+v", r)
+	}
+}
+
+// TestQualityOfTheVideoThatPlays takes the menu of the picture's heights
+// away as another video starts, until the stream of its own is known.
+func TestQualityOfTheVideoThatPlays(t *testing.T) {
+	s, track := pictureShell(t)
+	tt := testerOf(t, s, 1600, 1000)
+	show(s, tt, "/now-playing")
+	pictureComes(s, tt)
+	quality := locales.VideoQualityOf(heightLabel(pictureStream.Lines))
+	if _, ok := tt.Find(quality); !ok {
+		t.Fatal("no menu of the picture's heights")
+	}
+	next := track
+	next.ID, next.Title = "yt:nextVideo01", "Next"
+	s.loads["related-"+next.ID] = &loaded[[]media.Shelf]{done: true}
+	s.p.PlayTracks([]media.Track{next}, 0)
+	s.settle(t, func(st player.State) bool { return st.Playing && st.Source != nil && st.Source.Track.ID == next.ID })
+	drain(s)
+	tt.Frame()
+	if _, ok := tt.Find(quality); ok {
+		t.Error("the menu of the video before stays")
+	}
+	streamsCome(s, tt)
+	if _, ok := tt.Find(quality); !ok {
+		t.Error("no menu of the next picture's heights")
 	}
 }
 
@@ -246,10 +404,11 @@ func TestFullPlayerLeavesTheRefresh(t *testing.T) {
 		s.closeFullPlayer()
 		drain(s)
 		tt.Advance(time.Second)
-		for _, a := range tt.AccessAll() {
-			if a.Name == locales.RefreshThisPage() && a.Disabled {
-				t.Errorf("on %s, Refresh stays dimmed", path)
-			}
+		i := slices.IndexFunc(tt.AccessAll(), func(a ui.AccessInfo) bool { return a.Name == locales.RefreshThisPage() })
+		if i < 0 {
+			t.Errorf("on %s, there is no Refresh", path)
+		} else if tt.AccessAll()[i].Disabled {
+			t.Errorf("on %s, Refresh stays dimmed", path)
 		}
 	}
 }

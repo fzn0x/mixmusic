@@ -472,9 +472,8 @@ func (s *shell) barChart(key string, bars []chartBar, tip *dayTip, label, keys s
 // its own: pointing right, turned a quarter clockwise while open reports
 // true, or right to left mirrored, pointing left.
 func disclosure(open func() bool, ink style.Color) {
-	c := ui.Current()
 	mirror := float32(1)
-	if c.Direction() == ui.RightToLeft {
+	if lineWay() == ui.RightToLeft {
 		mirror = -1
 	}
 	deg := ui.AnimateTo(func() float32 {

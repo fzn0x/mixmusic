@@ -168,7 +168,7 @@ func (s *shell) hoverScrollText(key, text string, size float32, weight int, colo
 	if i := strings.IndexAny(single, "\r\n"); i >= 0 {
 		single = single[:i]
 	}
-	dir := c.Direction()
+	dir := lineWay()
 	mkey := marqueeKey{text: single, family: s.lk.body, size: size, weight: weight, rtl: dir == ui.RightToLeft}
 	ui.Effect(func() {
 		hovered()

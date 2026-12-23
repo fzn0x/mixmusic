@@ -232,7 +232,7 @@ func drawLineFrom(line ui.Element, d lineDraw, from *lineDraw, side style.Alignm
 	case style.End:
 		x, way = 1, -1
 	}
-	if ui.Current().Direction() == ui.RightToLeft {
+	if lineWay() == ui.RightToLeft {
 		x, way = 1-x, -way
 	}
 	moving := from != nil && *from != d

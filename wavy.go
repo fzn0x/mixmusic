@@ -52,7 +52,7 @@ func (s *shell) seekSlider(at *ui.Signal[float64], most func() float64) ui.Eleme
 		s.play.Get()
 		s.prefs.Get()
 	})
-	s.markTip(sl, dur, c.Theme().Space(5)/2, c.Direction() == ui.RightToLeft)
+	s.markTip(sl, dur, c.Theme().Space(5)/2, lineWay() == ui.RightToLeft)
 	return sl
 }
 

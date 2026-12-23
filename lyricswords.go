@@ -54,9 +54,8 @@ type sungOptions struct {
 // (lyricsvocals.go). The text of the lyrics panel's lines is
 // lyricsTextWith's (lyricslook.go).
 func (s *shell) sungTextWith(e ui.Element, text string, font ui.Font, lit, dim style.Color, words []lyrics.Word, padX, padY float32, o sungOptions) ui.Element {
-	c := ui.Current()
 	l := &sungLine{}
-	dir, still := c.Direction(), s.still()
+	dir, still := lineWay(), s.still()
 	if o.state == nil {
 		// The line paints again as the player tells where the song is, or
 		// that it stopped or went on; in between, it asks for the frames it

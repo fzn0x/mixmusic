@@ -532,7 +532,7 @@ func (s *shell) miniLyrics() {
 		ly := l.value
 		// The lyrics' own size, side and spacing, as the panel's (lyricslook.go);
 		// their background vocals stay in their lines, in parentheses.
-		scale, spacing, dir := s.lyricsTextScale(), s.lyricsSpacing(), ui.Current().Direction()
+		scale, spacing, dir := s.lyricsTextScale(), s.lyricsSpacing(), lineWay()
 		if !ly.Synced || len(ly.Lines) == 0 {
 			ui.ScrollView().Style(style.Grow(1), style.MinHeight(0), style.Gap(6*(spacing-1)), style.Padding(4, 12, 12)).Children(func() {
 				for _, line := range ly.Lines {

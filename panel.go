@@ -760,7 +760,6 @@ type lyricLineOf struct {
 // lyricLineBody makes line l.i of the lyrics, as the line sung and the
 // break under way are now.
 func (s *shell) lyricLineBody(l lyricLineOf) {
-	c := ui.Current()
 	k := &s.lk
 	o, t, ly, x, f, i, st := l.o, l.t, l.ly, l.x, l.f, l.i, l.st
 	synced, finding, picking, size, sub, shift, litInk := l.synced, l.finding, l.picking, l.size, l.sub, l.shift, l.litInk
@@ -810,7 +809,7 @@ func (s *shell) lyricLineBody(l lyricLineOf) {
 	// Its background vocals go in a row of their own, under it
 	// (lyricsvocals.go), and it lines up on its side (lyricslook.go).
 	text, words, vocal := leadOf(line, text, words)
-	side := s.lineSide(ly, line, text, c.Direction())
+	side := s.lineSide(ly, line, text, lineWay())
 	dots := resting && (brk.before == i+1 || brk.before == 0 && i == 0)
 	if o.stage != nil {
 		// The ball goes on from the line sung to the next, if its words have

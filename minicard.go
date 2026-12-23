@@ -63,7 +63,6 @@ func (s *shell) miniCardLine() {
 	}
 	// Made again as the lyrics load.
 	s.island(func() {
-		c := ui.Current()
 		l := fetch(s, lyricsKey(t), func(ctx context.Context) (lyrics.Lyrics, error) { return s.svc.Catalog.Lyrics(ctx, t) })
 		if !l.done || l.err != nil || l.value.Instrumental || !l.value.Synced || len(l.value.Lines) == 0 {
 			return
@@ -86,7 +85,7 @@ func (s *shell) miniCardLine() {
 				if text == lines[at].Text {
 					words = lines[at].Words
 				}
-				side := s.lineSide(ly, lines[at], text, c.Direction())
+				side := s.lineSide(ly, lines[at], text, lineWay())
 				s.lyricsTextWith(text, words, lyricsTextOptions{size: k.bodySize(), ink: k.lyricsLitInk(), shift: s.lyricsShift(t, ly), side: side}).Style(style.MinWidth(0))
 			})
 			// The credit shows for the first seconds of the song.

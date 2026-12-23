@@ -134,7 +134,7 @@ func (s *shell) lyricPreview() {
 					v := stageLineView{
 						style: style, scale: previewScale, text: lines[line%n], key: "preview-" + strconv.Itoa(line%n),
 						opacity: style.opacity(dist), blur: style.blurAt(dist), state: state, ball: s.set.LyricsBall,
-						side: alignedSide(s.set.LyricsAlign, lines[line%n], c.Direction()), spacing: s.lyricsSpacing(),
+						side: alignedSide(s.set.LyricsAlign, lines[line%n], lineWay()), spacing: s.lyricsSpacing(),
 					}
 					if was >= 0 && active == was+1 {
 						// The song went on to the next line: each line comes from

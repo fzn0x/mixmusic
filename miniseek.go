@@ -83,7 +83,7 @@ func (s *shell) miniSeek(w float32) {
 			s.p.Seek(time.Duration(at.Peek() * float64(time.Second)))
 		}
 	})
-	rtl := c.Direction() == ui.RightToLeft
+	rtl := lineWay() == ui.RightToLeft
 	rest, thick := k.accent, k.border
 	// With Wavy progress bar on, the played part is a wave while the track
 	// plays, and lies flat as it pauses, as the seek bar's does.

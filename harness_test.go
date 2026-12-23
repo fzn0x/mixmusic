@@ -1,6 +1,7 @@
 package main
 
 import (
+	"maps"
 	"testing"
 	"time"
 
@@ -32,10 +33,12 @@ func newTester(t testing.TB, s *shell, view func(), w, h float32) *ui.Tester {
 	tt := ui.NewTesterWith(view, w, h, ui.TesterOptions{Now: time.Now()})
 	if s != nil {
 		shownOf[s] = append(shownOf[s], tt)
+		sawLoads(s)
 	}
 	t.Cleanup(func() {
 		if s != nil {
 			delete(shownOf, s)
+			delete(loadsSeen, s)
 		}
 		tt.Close()
 		for _, found := range []struct {
@@ -74,10 +77,38 @@ func partTester(t testing.TB, s *shell, view func(), w, h float32) *ui.Tester {
 // drain runs what the shell was given to run on the main thread, by the
 // player, the app and what it fetched, and shows it in its windows.
 func drain(s *shell) {
+	followLoads(s)
 	s.drain()
 	for _, tt := range shownOf[s] {
 		tt.Frame()
 	}
+	sawLoads(s)
+}
+
+// loadsSeen are the loads each shell's windows showed last.
+var loadsSeen = map[*shell]map[string]any{}
+
+// sawLoads keeps the loads the windows of s show now.
+func sawLoads(s *shell) {
+	if len(shownOf[s]) > 0 {
+		loadsSeen[s] = maps.Clone(s.loads)
+	}
+}
+
+// followLoads tells the windows of s of the loads a test put in s.loads
+// itself since they showed, as an answer does.
+func followLoads(s *shell) {
+	was, ok := loadsSeen[s]
+	if !ok || maps.Equal(was, s.loads) {
+		return
+	}
+	for key, l := range was {
+		if l, ok := l.(interface{ changed() }); ok && any(l) != s.loads[key] {
+			l.changed()
+		}
+	}
+	s.loadsChanged()
+	s.touch()
 }
 
 // readNow reads what the player, the downloads and the cache hold now, as

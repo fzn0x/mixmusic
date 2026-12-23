@@ -1243,7 +1243,7 @@ func TestActionToasts(t *testing.T) {
 	s := newTestShell(t)
 	tt := tester(t, s)
 	ran := false
-	s.actionToasts = append(s.actionToasts, actionToast{message: "Installed Neon Nights", action: "use it", run: func() { ran = true }})
+	s.tellAction(actionToast{message: "Installed Neon Nights", action: "use it", run: func() { ran = true }})
 	tt.Frame()
 	if !tt.HasText("Installed Neon Nights") {
 		t.Fatalf("no toast: %q", tt.Texts())

@@ -1,11 +1,15 @@
 package main
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/egoist/mygo/ui"
+)
 
 // TestQuestionsWait asks one question at a time, in the order they came,
 // and takes back one that waits or is asked.
 func TestQuestionsWait(t *testing.T) {
-	s := &shell{}
+	s := &shell{asking: ui.NewSignal[*question](nil)}
 	a, b, c := &question{title: "a"}, &question{title: "b"}, &question{title: "c"}
 	s.askLater(a)
 	s.askLater(b)

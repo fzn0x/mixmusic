@@ -247,7 +247,7 @@ func TestFailureToastPlaysAsAccount(t *testing.T) {
 	f := s.p.Failures()[0]
 	n := player.Notice{Message: "Couldn't play Broken Song: YouTube plays this track only to signed-in viewers",
 		Error: true, Failure: f.ID, Settings: true, AsAccount: true}
-	s.notes = append(s.notes, n)
+	s.tell(n)
 	tt.Frame()
 	if !tt.HasText(n.Message) || !tt.HasText(locales.ShellToastAsAccount()) {
 		t.Errorf("the toast shows %q", tt.Texts())

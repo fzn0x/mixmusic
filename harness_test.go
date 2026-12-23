@@ -116,6 +116,9 @@ func (s *shell) setPref(f func(st *settings.Settings)) {
 // setPlay shows the player at st, and editPlay at its state as f changes
 // it, alike.
 func (s *shell) setPlay(st player.State) {
+	if s.play == nil { // a shell of no window
+		s.newSignals()
+	}
 	s.st = st
 	s.play.Set(st)
 	s.pos.Set(st.Position)

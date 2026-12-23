@@ -105,6 +105,21 @@ jobs:
       - name: Install the checks
         working-directory: site/e2e
         run: bash ../../.github/scripts/retry.sh 45 npm ci
+      # The browsers' libraries: 140 MB, which come in seconds most times, but
+      # took the runners' own mirror 4 to 60 minutes in 14 jobs of
+      # 2026-12-22. So apt-install.sh goes on from the next mirror after 90
+      # seconds. Playwright lists the ones the runner lacks, two spaces before
+      # each; the step after this one installs any left out here.
+      - name: Install the browsers' libraries
+        if: env.APT_SKIPPED != '1'
+        working-directory: site/e2e
+        env:
+          APT_MIRROR_LIMIT: 90
+          APT_BUDGET: 1500
+        run: |
+          libs=$(npx playwright install-deps --dry-run chromium firefox webkit | sed -n 's/^  \([a-z0-9][a-z0-9.+-]*\)$/\1/p')
+          echo "$(wc -w <<<"$libs") libraries to install"
+          [ -z "$libs" ] || bash ../../.github/scripts/apt-install.sh --no-install-recommends $libs
       - name: Install the browsers
         if: env.APT_SKIPPED != '1'
         timeout-minutes: 60

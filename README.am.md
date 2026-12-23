@@ -108,16 +108,22 @@
 ## ዙሪያውን እንመልከት
 
 <p align="center">
-  <img src="docs/look-listen.webp" alt="የMixMusic ሙሉ ስክሪን የግጥም ማጫወቻ፣ ቃል በቃል ማድመቂያ፣ ሮማጂና ትርጉም ያለው ሁልጊዜ ከላይ የሚቆይ ብዥ ያለ ተንሳፋፊ የግጥም ሽፋን፣ እንዲሁም Auto headroom እና AutoEq የጆሮ ማዳመጫ ፕሮፋይሎች ያሉት 10-ባንድ Equalizer፣ እንዲሁም ተንሳፋፊ ሚኒ ማጫወቻ።" />
+  <img src="docs/look-listen.webp" alt="የMixMusic ቅርብ እይታዎች፦ ቃል በቃል የሚበራ ከዘፈኑ ጋር የሚሄድ ግጥም፣ በእያንዳንዱ መስመር ስር ሮማጂና የእንግሊዝኛ ትርጉም ያለው፣ ከመቆጣጠሪያዎቹ ጋር፤ የUp next ሰልፍ፤ ሞገዳማ የሂደት አሞሌ ያለው የNow Playing መቆጣጠሪያዎች፤ እንዲሁም የማጫወቻ አሞሌው የግጥም፣ የሰልፍ፣ የአስተያየቶች፣ የፍጥነት፣ የእንቅልፍ ሰዓት ቆጣሪ፣ የድምፅ መጠንና የሚኒ ማጫወቻ አዝራሮች።" />
 </p>
 
-<p align="center"><sub>ሙሉ ስክሪን ግጥም፣ ሁልጊዜ ከላይ የሚቆይ ተንሳፋፊ ግጥም፣ እንዲሁም Auto headroom እና AutoEq የጆሮ ማዳመጫ ፕሮፋይሎች ያሉት 10-ባንድ Equalizer፣ እንዲሁም ትንሹ ሚኒ ማጫወቻ።</sub></p>
+<p align="center"><sub>ቃል በቃል የሚበራ ግጥም ከሮማጂና ትርጉም ጋር፣ የራስዎ ሰልፎች፣ እና የማጫወቻው አዝራሮች።</sub></p>
 
 <p align="center">
-  <img src="docs/look-yours.webp" alt="የMixMusic Android Now Playing በአራቱም አቀማመጦች ላይ ከስድስት አብሮ የተሰሩ የዴስክቶፕ ገጽታዎች ጎን፦ Material Dark (Expressive)፣ Sakura (Blend)፣ Mix (Blend)፣ Aurora (Blend)፣ Walnut (Crate) እና Terminal (Tiles)፣ ከሽፋን ጋር የተቀላቀሉ ቀለሞችና ሞገዳማ የሂደት አሞሌዎች ያሏቸው።" />
+  <img src="docs/look-sound.webp" alt="የMixMusic ቅርብ እይታዎች፦ ከፕሪሴቶች፣ Auto headroom እና AutoEq የጆሮ ማዳመጫ ፕሮፋይሎች ጋር 10-ባንድ Equalizer፤ Slowed + reverb፣ Nightcore እና 8D የድምፅ ስሜቶች፤ ሁልጊዜ ከላይ የሚቆይ ሚኒ ማጫወቻ፤ እና ስድስቱ የግጥም ቅጦች።" />
 </p>
 
-<p align="center"><sub>Android Now Playing በአራቱም አቀማመጦች ላይ ከስድስት አብሮ የተሰሩ ገጽታዎች ጎን፦ Expressive፣ Blend፣ Crate እና Tiles።</sub></p>
+<p align="center"><sub>10-ባንድ Equalizer ከAutoEq ጋር፣ የድምፅ ስሜቶች፣ ሚኒ ማጫወቻ እና ስድስት የግጥም ቅጦች።</sub></p>
+
+<p align="center">
+  <img src="docs/look-yours.webp" alt="የMixMusic ቅርብ እይታዎች፦ 14ቱ አብሮ የተሰሩ ገጽታዎች፤ በሚጽፉበት ጊዜ የሚመጡ የፍለጋ ጥቆማዎች፤ እና እያንዳንዱን ተግባርና አቋራጩን የያዘው የትዕዛዝ ፓሌት።" />
+</p>
+
+<p align="center"><sub>14 አብሮ የተሰሩ ገጽታዎች፣ በሚጽፉበት ጊዜ ፍለጋ፣ እና የትዕዛዝ ፓሌት።</sub></p>
 
 ## ጫን
 

@@ -108,16 +108,22 @@
 ## এক নজরে
 
 <p align="center">
-  <img src="docs/look-listen.webp" alt="MixMusic-এর ফুল-স্ক্রিন লিরিক্স প্লেয়ার, শব্দে শব্দে হাইলাইট, romaji ও অনুবাদসহ সবসময় উপরে থাকা ফ্রস্টেড ভাসমান লিরিক্স ওভারলে, এবং Auto হেডরুম ও AutoEq হেডফোন প্রোফাইলসহ 10-ব্যান্ড Equalizer এবং ভাসমান মিনি প্লেয়ার।" />
+  <img src="docs/look-listen.webp" alt="MixMusic-এর ক্লোজ-আপ: শব্দে শব্দে জ্বলে ওঠা সিঙ্ক করা লিরিক্স, প্রতিটি লাইনের নিচে romaji ও ইংরেজি অনুবাদ এবং সেগুলোর কন্ট্রোলসহ; Up next কিউ; ঢেউখেলানো প্রগ্রেস বারসহ Now Playing কন্ট্রোল; এবং লিরিক্স, কিউ, মন্তব্য, গতি, স্লিপ টাইমার, ভলিউম ও মিনি প্লেয়ারের জন্য প্লেয়ার বারের বোতাম।" />
 </p>
 
-<p align="center"><sub>ফুল-স্ক্রিন লিরিক্স, সবসময় উপরে থাকা ভাসমান লিরিক্স এবং Auto হেডরুম ও AutoEq হেডফোন প্রোফাইলসহ 10-ব্যান্ড ইকুয়ালাইজার এবং কমপ্যাক্ট মিনি প্লেয়ার।</sub></p>
+<p align="center"><sub>romaji ও অনুবাদসহ শব্দে শব্দে জ্বলা লিরিক্স, আপনার নিজের কিউ এবং প্লেয়ারের বোতামগুলো।</sub></p>
 
 <p align="center">
-  <img src="docs/look-yours.webp" alt="MixMusic Android Now Playing-এর পাশে চারটি লেআউট জুড়ে ছয়টি বিল্ট-ইন ডেস্কটপ থিম: Material Dark (Expressive), Sakura (Blend), Mix (Blend), Aurora (Blend), Walnut (Crate) ও Terminal (Tiles), সঙ্গে কভার-ব্লেন্ড করা রং ও ঢেউখেলানো প্রগ্রেস বার।" />
+  <img src="docs/look-sound.webp" alt="MixMusic-এর ক্লোজ-আপ: প্রিসেট, Auto হেডরুম ও AutoEq হেডফোন প্রোফাইলসহ 10-ব্যান্ড Equalizer; Slowed + reverb, Nightcore ও 8D সাউন্ড মুড; সবসময় উপরে থাকা মিনি প্লেয়ার; এবং ছয়টি লিরিক্স স্টাইল।" />
 </p>
 
-<p align="center"><sub>Android Now Playing-এর পাশে চারটি লেআউট জুড়ে ছয়টি বিল্ট-ইন থিম: Expressive, Blend, Crate ও Tiles।</sub></p>
+<p align="center"><sub>AutoEq সহ 10-ব্যান্ড ইকুয়ালাইজার, সাউন্ড মুড, মিনি প্লেয়ার এবং ছয়টি লিরিক্স স্টাইল।</sub></p>
+
+<p align="center">
+  <img src="docs/look-yours.webp" alt="MixMusic-এর ক্লোজ-আপ: 14টি বিল্ট-ইন থিম; টাইপ করার সাথে সাথে সার্চের পরামর্শ; এবং প্রতিটি অ্যাকশন ও তার শর্টকাটসহ কমান্ড প্যালেট।" />
+</p>
+
+<p align="center"><sub>14টি বিল্ট-ইন থিম, টাইপ করতে করতে সার্চ এবং কমান্ড প্যালেট।</sub></p>
 
 ## ইনস্টল
 

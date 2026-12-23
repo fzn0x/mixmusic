@@ -24,6 +24,7 @@ package main
 // sidebar, the side panel, the player bar, the search box and the dialogs.
 
 import (
+	"image/color"
 	"log"
 	"os"
 	"path/filepath"
@@ -101,7 +102,7 @@ func (b *ownBuilt) show(p *ui.Painter, r ui.Rect, alpha float32) {
 	}
 	var tint ui.Color
 	if alpha < 1 {
-		tint = ui.Color{R: 255, G: 255, B: 255, A: uint8(255 * alpha)}
+		tint = col(color.NRGBA{R: 255, G: 255, B: 255, A: uint8(255 * alpha)})
 	}
 	p.ImageRegion(b.bmp, src, dst, ui.ImageOptions{Tint: tint})
 }

@@ -180,13 +180,16 @@ func (s *shell) artTileWith(c *ui.Context, key string, art []media.Image, title,
 
 // tileExtras are what a tile of the user's library adds to an art tile:
 // the mark of a pin, and moves, which lets the user move the tile
-// (libraryorder.go).
+// (libraryorder.go); and what a song's adds.
 type tileExtras struct {
 	pinned bool
 	moves  func(tile ui.Element)
 	// badge is a count the cover shows at its corner, when not 0: a
 	// show's new episodes (#647).
 	badge int
+	// song is the song of a song's tile, whose play circle has the queue's
+	// buttons beside it (queuebutton.go).
+	song *media.Track
 }
 
 // artTileOf is artTileWith with the extras x.
@@ -240,7 +243,9 @@ func (s *shell) artTileOf(c *ui.Context, key string, art []media.Image, title, s
 			if x.badge > 0 {
 				s.tileBadge(c, x.badge)
 			}
-			s.songTileButtons(c, tile, key, rise)
+			if x.song != nil {
+				s.songTileButtons(c, tile, key, *x.song, rise)
+			}
 			if playable && playRise > 0.01 {
 				p := s.buttonBase(c.Key(key+"-play")).Size(42, 42).Radius(21).Background(k.accent).Absolute().End(8).Bottom(8).
 					Label(circleLabel).Cursor(ui.CursorPointer)
@@ -491,18 +496,13 @@ func (s *shell) trackTile(c *ui.Context, key string, t media.Track, queue []medi
 func (s *shell) trackTileNote(c *ui.Context, key string, t media.Track, queue []media.Track, note string) {
 	cur, ok := s.st.Current()
 	active := ok && cur.Track.ID == t.ID
-	// Its play circle has the queue's buttons beside it (queuebutton.go).
-	s.songTile = &t
 	subtitle := names(t.Artists)
 	if note != "" {
 		subtitle = strings.Join([]string{subtitle, note}, " · ")
 	}
-	open, play := s.artTile(c, key, t.Artwork, t.Title, subtitle, t.Source, false, active, true, func(m *ui.Menu) {
-		s.suggestedSong = note != ""
-		s.trackMenu(m, t)
-		s.suggestedSong = false
-	})
-	s.songTile = nil
+	open, play := s.artTileOf(c, key, t.Artwork, t.Title, subtitle, t.Source, false, active, true, "play", locales.TilesPlay(t.Title), func(m *ui.Menu) {
+		s.trackMenuOf(m, t, -1, note != "")
+	}, tileExtras{song: &t})
 	switch {
 	case play:
 		s.playFrom(queue, t)

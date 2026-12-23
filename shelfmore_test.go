@@ -12,6 +12,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 	"github.com/fzn0x/mixmusic/lyrics"
 )
@@ -425,7 +426,7 @@ func TestShelfMoreRecentFiltersHidden(t *testing.T) {
 	if len(s.shelfMore.expanded) != 1 {
 		t.Fatalf("expected Recently played expanded: %v", s.shelfMore.expanded)
 	}
-	s.set.HideExplicit = true
+	s.setPref(func(st *settings.Settings) { st.HideExplicit = true })
 	tt.Frame()
 	if labeled(tt, more) {
 		t.Errorf("More still shown when extra plays are all explicit: %q", tt.Texts())

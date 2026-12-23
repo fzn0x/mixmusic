@@ -130,17 +130,17 @@ func TestHomeHidesPickedInPrivate(t *testing.T) {
 	if !tt.HasText("Picked Song") {
 		t.Fatal("Picked for you doesn't show")
 	}
-	s.set.Private = settings.Private{On: true, Plays: true}
+	s.setPref(func(st *settings.Settings) { st.Private = settings.Private{On: true, Plays: true} })
 	tt.Frame()
 	if tt.HasText("Picked Song") || tt.HasText("Picked for you") {
 		t.Error("Picked for you shows in a private session")
 	}
-	s.set.Private = settings.Private{On: true, Searches: true}
+	s.setPref(func(st *settings.Settings) { st.Private = settings.Private{On: true, Searches: true} })
 	tt.Frame()
 	if !tt.HasText("Picked Song") {
 		t.Error("Picked for you hides in a private session that doesn't keep the plays")
 	}
-	s.set.Private = settings.Private{Plays: true}
+	s.setPref(func(st *settings.Settings) { st.Private = settings.Private{Plays: true} })
 	tt.Frame()
 	if !tt.HasText("Picked Song") {
 		t.Error("Picked for you doesn't show once the private session ended")

@@ -15,6 +15,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 )
 
 // TestThemeEffectsOptions turns the effects of Greenroom, Glasshouse,
@@ -136,8 +137,8 @@ func TestFollowArtworkForGround(t *testing.T) {
 	tr.Artwork = []media.Image{{URL: "https://example.com/cover.jpg", Width: 544, Height: 544}}
 	s.p.PlayTracks([]media.Track{tr}, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing })
-	s.st = s.p.State()
-	s.set.DynamicAccent = false
+	s.setPlay(s.p.State())
+	s.setPref(func(st *settings.Settings) { st.DynamicAccent = false })
 	s.lk.fx = effects{}
 	s.followArtwork()
 	if s.artURL != "" {
@@ -187,7 +188,7 @@ func TestFollowArtworkAsksAgain(t *testing.T) {
 	t.Cleanup(srv.Close)
 	s := newTestShell(t)
 	s.svc.System.Artwork().HTTP = srv.Client()
-	s.set.DynamicAccent = true
+	s.setPref(func(st *settings.Settings) { st.DynamicAccent = true })
 	play := func(path string) {
 		tr := testTracks[0]
 		tr.ID = "yt:" + path
@@ -197,7 +198,7 @@ func TestFollowArtworkAsksAgain(t *testing.T) {
 			cur, ok := st.Current()
 			return ok && cur.Track.ID == tr.ID && st.Playing
 		})
-		s.st = s.p.State()
+		s.setPlay(s.p.State())
 	}
 	// frame asks for the colour as each frame does.
 	frame := func() {
@@ -236,7 +237,7 @@ func TestBurst(t *testing.T) {
 	s.settle(t, func(st player.State) bool { return !st.Playing })
 	var b float32
 	tt := ui.NewTester(func(c *ui.Context) {
-		s.st = s.p.State()
+		s.setPlay(s.p.State())
 		b = burst(s.burstAt(c), c.Now())
 	}, 10, 10)
 	tt.Frame()
@@ -281,8 +282,10 @@ func TestBurst(t *testing.T) {
 
 // wear dresses s in the built-in theme id, with options.
 func wear(s *shell, id string, options map[string]string) {
-	s.set.FollowSystem, s.set.Theme = false, id
-	s.set.ThemeOptions = map[string]map[string]string{id: options}
+	s.setPref(func(st *settings.Settings) {
+		st.FollowSystem, st.Theme = false, id
+		st.ThemeOptions = map[string]map[string]string{id: options}
+	})
 	s.restyle()
 }
 
@@ -309,7 +312,7 @@ func TestGroundSettles(t *testing.T) {
 		wear(s, c.theme, nil)
 		s.artColor = ""
 		tt := ui.NewTester(func(ctx *ui.Context) {
-			s.st = s.p.State()
+			s.setPlay(s.p.State())
 			s.ground(ctx, ui.Column(ctx).Fill())
 		}, 200, 120)
 		tt.Frame()
@@ -340,7 +343,7 @@ func TestSparklesRise(t *testing.T) {
 	s.settle(t, func(st player.State) bool { return st.Playing })
 	wear(s, "mochi", nil)
 	tt := ui.NewTester(func(ctx *ui.Context) {
-		s.st = s.p.State()
+		s.setPlay(s.p.State())
 		s.ground(ctx, ui.Column(ctx).Fill())
 	}, 200, 160)
 	frame := func() []byte { return append([]byte(nil), tt.Image().Pix...) }

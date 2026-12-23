@@ -313,7 +313,7 @@ func (s *shell) tagChip(c *ui.Context, key, label, dot string, on, toggle bool, 
 			// colour may not stand out from: its ring does.
 			s.tagDot(c, dot, s.chipGround(), 12, k.selectedText)
 		case dot != "":
-			s.tagDot(c, dot, s.chipGround(), 12, ui.Color{})
+			s.tagDot(c, dot, s.chipGround(), 12, ui.Transparent)
 		case glyph != "":
 			ui.Icon(c, icon(glyph)).FontSize(16).TextColor(ink)
 		}
@@ -512,7 +512,7 @@ func (s *shell) libraryTagDialogs(c *ui.Context) {
 // colour's dot as it reads on the dialog, and its name. It returns
 // whether the user turned it on or off.
 func (s *shell) tagCheck(c *ui.Context, key string, t library.Tag, on bool) bool {
-	return s.checkRow(c, key, t.Name, "", on, func() { s.tagDot(c, t.Color, s.dialogGround(), 12, ui.Color{}) })
+	return s.checkRow(c, key, t.Name, "", on, func() { s.tagDot(c, t.Color, s.dialogGround(), 12, ui.Transparent) })
 }
 
 // checkRow is a row of a dialog that checks what it names, title, with
@@ -769,7 +769,7 @@ func (s *shell) tagRowButton(c *ui.Context, t library.Tag, keys []string, grow b
 	// from them scrolls (#1257).
 	row.Children(func() {
 		if s.dragFace(c, "tag-face-"+t.ID, t.Name, func(face ui.Element) { face.Gap(12).AlignItems(ui.Center) }, func() {
-			s.tagDot(c, t.Color, s.dialogGround(), 14, ui.Color{})
+			s.tagDot(c, t.Color, s.dialogGround(), 14, ui.Transparent)
 			ui.Text(c, t.Name).FontSize(k.bodySize()).SingleLine().Grow(1).MinWidth(0)
 			ui.Text(c, count(len(t.Items))).FontSize(k.smallSize()).TextColor(k.muted).FontFeatures("tnum")
 			ui.Icon(c, lineIcon(c, "chevronRight")).FontSize(14).TextColor(k.muted).Shrink(0)

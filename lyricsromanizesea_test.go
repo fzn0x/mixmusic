@@ -18,7 +18,7 @@ func TestLyricsRomanizedLaoKhmerBurmese(t *testing.T) {
 		{"my", "မင်းကို ချစ်တယ်", "min go chit tè"},
 	} {
 		s, texts := romanizedIn(t, c.lang, []lyrics.Line{{Text: c.line}})
-		s.set.LyricsRomanize = map[string]string{c.lang: settings.RomanizeUnder}
+		s.setPref(func(st *settings.Settings) { st.LyricsRomanize = map[string]string{c.lang: settings.RomanizeUnder} })
 		got := texts()
 		if at := slices.Index(got, c.line); !slices.Contains(got, "romanize") || at < 0 || at+1 >= len(got) || got[at+1] != c.roman {
 			t.Errorf("%q: %q", c.lang, got)

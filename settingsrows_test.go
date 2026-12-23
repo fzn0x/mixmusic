@@ -68,7 +68,7 @@ func TestPhoneSettingsNothingSqueezed(t *testing.T) {
 	onPhone = true
 	s := newTestShell(t)
 	// The colour file's row shows while the colours come from a file.
-	s.set.ColorSource = settings.ColorsFile
+	s.setPref(func(st *settings.Settings) { st.ColorSource = settings.ColorsFile })
 	const tall = 14000
 	tt := testerOf(t, s, 360, tall)
 	for _, tab := range shownSettingsTabs(true) {

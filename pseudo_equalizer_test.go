@@ -22,7 +22,7 @@ func TestPseudoLocaleEqualizer(t *testing.T) {
 	q.Enabled, q.Simple, q.Effects = true, true, false
 	q.Balance, q.Crossfeed = -40, 30
 	q.Save("Desk", -3)
-	s.set.Surround = true
+	s.setPref(func(st *settings.Settings) { st.Surround = true })
 	s.save()
 	tt := testerOf(t, s, 1280, 1000)
 	tt.SetLocale("en-XA")

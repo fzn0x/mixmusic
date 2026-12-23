@@ -277,8 +277,10 @@ func TestAppearanceOfColorFile(t *testing.T) {
 		{"matugen-4.2.json", true, mygo.ThemeSystem, "mix"},
 	} {
 		got = nil
-		s.set.FollowSystem, s.set.Theme, s.set.LightTheme, s.set.DarkTheme = c.follow, "mix", "daylight", "mix"
-		s.set.ColorSource = settings.ColorsFile
+		s.setPref(func(st *settings.Settings) {
+			st.FollowSystem, st.Theme, st.LightTheme, st.DarkTheme = c.follow, "mix", "daylight", "mix"
+			st.ColorSource = settings.ColorsFile
+		})
 		s.colorFile = app.ColorFileStatus{Colors: testColors(t, c.file)}
 		s.restyle()
 		if len(got) != 1 || got[0] != c.want {
@@ -468,6 +470,16 @@ func TestColorsStep(t *testing.T) {
 		colorsStep(&set, arg)
 		if set.ColorSource != want.ColorSource || set.ColorFile != want.ColorFile {
 			t.Errorf("act:colors:%s gave %q %q", arg, set.ColorSource, set.ColorFile)
+		}
+	}
+}
+
+// A colour of the image package keeps its opacity, to the byte, as one of
+// MyGo's.
+func TestColKeepsAlpha(t *testing.T) {
+	for a := range 256 {
+		if got := col(color.NRGBA{R: 1, G: 2, B: 3, A: uint8(a)}); got.R != 1 || got.G != 2 || got.B != 3 || got.A != uint8(a) {
+			t.Fatalf("col at opacity %d = %v", a, got)
 		}
 	}
 }

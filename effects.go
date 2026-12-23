@@ -275,7 +275,7 @@ func (s *shell) paintAurora(p *ui.Painter, r ui.Rect, bg, tint, accent ui.Color,
 	ground := s.lights.of(bg, [3]groundLight{
 		{0.15, 0.10, 0.60, 0.50, withAlpha(tint, 0.45)},
 		{0.85, 0.25, 0.50, 0.45, withAlpha(accent, 0.30)},
-		{0.50, 1, 0.70, 0.60, ui.Color{R: 40, G: 90, B: 255, A: 64}},
+		{0.50, 1, 0.70, 0.60, ui.RGBA(40, 90, 255, 64.0/255)},
 	})
 	p.Clip(r, 0, func() { p.Image(ground, ui.Rect{X: r.X - (w-r.W)*x, Y: r.Y - (h-r.H)*y, W: w, H: h}, ui.FillBox) })
 }
@@ -354,7 +354,7 @@ func paintPetals(p *ui.Painter, r ui.Rect) {
 		for x := r.X; x < r.X+r.W; x += size {
 			for _, pt := range petals {
 				cx, cy := x+pt.x*size, y+pt.y*size
-				p.Fill(ui.Rect{X: cx - pt.r, Y: cy - pt.r, W: 2 * pt.r, H: 2 * pt.r}, ui.Color{R: 224, G: 69, B: 123, A: pt.a}, pt.r)
+				p.Fill(ui.Rect{X: cx - pt.r, Y: cy - pt.r, W: 2 * pt.r, H: 2 * pt.r}, col(color.NRGBA{R: 224, G: 69, B: 123, A: pt.a}), pt.r)
 			}
 		}
 	}
@@ -362,7 +362,7 @@ func paintPetals(p *ui.Painter, r ui.Rect) {
 
 // paintScanlines draws Terminal's scanlines: a dark line every third DIP.
 func paintScanlines(p *ui.Painter, r ui.Rect) {
-	line := ui.Color{A: 46} // black at 18%
+	line := ui.RGBA(0, 0, 0, 46.0/255) // black at 18%
 	for y := r.Y; y < r.Y+r.H; y += 3 {
 		p.Fill(ui.Rect{X: r.X, Y: y, W: r.W, H: 1}, line, 0)
 	}

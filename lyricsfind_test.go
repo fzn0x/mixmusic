@@ -311,7 +311,7 @@ func TestLyricsFindPlain(t *testing.T) {
 	}
 	// Synced lyrics, shown as plain text.
 	s, tt = sungIn(t, "en", harbourLines, 35*time.Second)
-	s.set.LyricsPlain = true
+	s.setPref(func(st *settings.Settings) { st.LyricsPlain = true })
 	tt.Frame()
 	openFind(t, s, tt, locales.LyricsFind())
 	findWords(s, tt, "light")
@@ -332,8 +332,10 @@ func TestLyricsFindShown(t *testing.T) {
 	s.loads["lyrics:"+testTracks[0].ID] = &loaded[lyrics.Lyrics]{done: true, value: lyrics.Lyrics{Synced: true, Source: "Unison", Language: "ja", Lines: kiteLines}}
 	s.loads["lyrics-translation:"+testTracks[0].ID+":en"] = &loaded[translated]{done: true, value: kiteTranslation}
 	s.loads[romajiKey(testTracks[0])] = &loaded[romaji.Lines]{done: true, value: kiteRomaji}
-	s.set.LyricsTranslate = []string{"ja"}
-	s.set.LyricsRomanize = map[string]string{"ja": settings.RomanizeUnder}
+	s.setPref(func(st *settings.Settings) {
+		st.LyricsTranslate = []string{"ja"}
+		st.LyricsRomanize = map[string]string{"ja": settings.RomanizeUnder}
+	})
 	s.p.PlayTracks(testTracks, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing })
 	tt := testerOf(t, s, 1280, 900)
@@ -352,8 +354,10 @@ func TestLyricsFindShown(t *testing.T) {
 		}
 	}
 	// Without the translation, it isn't found by it.
-	s.set.LyricsTranslate = nil
-	s.set.LyricsRomanize = nil
+	s.setPref(func(st *settings.Settings) {
+		st.LyricsTranslate = nil
+		st.LyricsRomanize = nil
+	})
 	findWords(s, tt, "sky")
 	if !tt.HasText(locales.LyricsFindNone()) {
 		t.Errorf("a translation that doesn't show is found: %q", tt.Texts())
@@ -469,7 +473,7 @@ func TestPseudoLocaleLyricsFind(t *testing.T) {
 	if !tt.HasText(xa.LyricsFindNone()) {
 		t.Errorf("no \"none\" in en-XA: %q", tt.Texts())
 	}
-	s.set.LyricsPlain = true
+	s.setPref(func(st *settings.Settings) { st.LyricsPlain = true })
 	tt.Frame()
 	if !tt.HasText(xa.LyricsFindPlain()) {
 		t.Errorf("no word of plain lyrics in en-XA: %q", tt.Texts())

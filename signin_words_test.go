@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -61,7 +62,7 @@ func TestSpotifySignInSaysPageOnPhones(t *testing.T) {
 			f := &fakeSignIns{result: make(chan error, 1)}
 			s := signInsShell(t, f)
 			s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{}}
-			s.set.SpotifyClientID = "x"
+			s.setPref(func(st *settings.Settings) { st.SpotifyClientID = "x" })
 			s.spotifyMethod, s.spotifyMethodPicked = 1, true
 			s.signingIn = "spotify"
 			tt := testerOf(t, s, 390, 4000)

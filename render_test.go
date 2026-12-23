@@ -141,6 +141,21 @@ var testTracks = []media.Track{
 // player plays nothing, and whose pages show what the test gives them.
 func newTestShell(t testing.TB) *shell { return newTestShellOf(t, nil) }
 
+// setPref changes the shell's settings by f, as a page's handlers do
+// before they save them. Tests change them by it alone: in MyGo 1.0 the
+// window reads them from a signal, which it then sets.
+func (s *shell) setPref(f func(st *settings.Settings)) { f(&s.set) }
+
+// setPlay shows the player at st, and editPlay at its state as f changes
+// it, alike.
+func (s *shell) setPlay(st player.State) { s.st = st }
+
+func (s *shell) editPlay(f func(st *player.State)) {
+	st := s.st
+	f(&st)
+	s.setPlay(st)
+}
+
 // newTestShellOf is newTestShell of an app whose options set changes.
 func newTestShellOf(t testing.TB, set func(o *app.Options)) *shell {
 	t.Helper()

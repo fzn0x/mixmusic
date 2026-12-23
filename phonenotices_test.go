@@ -5,6 +5,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -54,7 +55,7 @@ func TestPhoneNoticeAsk(t *testing.T) {
 			}
 			return nil
 		}
-		s.set.NewEpisodeNotices = true
+		s.setPref(func(st *settings.Settings) { st.NewEpisodeNotices = true })
 		s.askNotifications(&s.set.NewEpisodeNotices)
 		<-asked
 		until(t, s, tt, "the answer", func() bool { return tt.HasText(locales.PhoneNotifyRefused()) == refuse })

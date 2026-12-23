@@ -280,7 +280,7 @@ func (k *look) pivotSize() float32    { return k.size(1.75) }
 // tile is the colour of the tile of tone i, which rotate.
 func (k *look) tile(i int) ui.Color { return k.tiles[((i%4)+4)%4] }
 
-func col(c color.NRGBA) ui.Color { return ui.Color{R: c.R, G: c.G, B: c.B, A: c.A} }
+func col(c color.NRGBA) ui.Color { return ui.RGBA(c.R, c.G, c.B, float32(c.A)/255) }
 
 // cssLength reads a length in pixels, as "12px", "0.75rem" or "0", a rem
 // or an em being 16 pixels.

@@ -9,6 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/spotify"
 	"github.com/fzn0x/mixmusic/internal/youtube"
 	"github.com/fzn0x/mixmusic/locales"
@@ -131,7 +132,7 @@ func waitText(t *testing.T, s *shell, tt *ui.Tester, text string) {
 // there.
 func TestYouTubeCookieSignIn(t *testing.T) {
 	s := newTestShell(t)
-	s.set.YTDLPPath = filepath.Join(t.TempDir(), "no-yt-dlp")
+	s.setPref(func(st *settings.Settings) { st.YTDLPPath = filepath.Join(t.TempDir(), "no-yt-dlp") })
 	s.save()
 	tt := testerOf(t, s, 1280, 2600)
 	show(s, tt, "/settings/accounts")

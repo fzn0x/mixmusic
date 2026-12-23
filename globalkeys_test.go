@@ -12,6 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/app"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -265,7 +266,7 @@ func TestGlobalShortcutFoundRecords(t *testing.T) {
 // shortcut that another command has as its global shortcut.
 func TestGlobalShortcutGivenAway(t *testing.T) {
 	s := newTestShellOf(t, func(o *app.Options) { o.Hotkeys = newTestHotkeys() })
-	s.set.GlobalShortcuts = map[string]string{"player.mute": "Mod+S"}
+	s.setPref(func(st *settings.Settings) { st.GlobalShortcuts = map[string]string{"player.mute": "Mod+S"} })
 	if got := s.shortcutOf(command{id: "player.shuffle", shortcut: "Mod+S"}); got != "" {
 		t.Errorf("Shuffle keeps Mute's global keys: %q", got)
 	}

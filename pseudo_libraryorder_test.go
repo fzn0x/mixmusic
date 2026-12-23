@@ -19,7 +19,7 @@ func TestPseudoLocaleLibraryOrder(t *testing.T) {
 	if err := s.svc.Collection.SetPinned(library.Mark{ID: ids["Rainy day"], Kind: library.MarkPlaylist, Title: "Rainy day"}, true); err != nil {
 		t.Fatal(err)
 	}
-	s.set.MixesSort, s.set.MixesDescending = settings.MixesByTitle, true
+	s.setPref(func(st *settings.Settings) { st.MixesSort, st.MixesDescending = settings.MixesByTitle, true })
 	s.save()
 	tt := testerOf(t, s, 1280, 1400)
 	tt.SetLocale("en-XA")
@@ -60,7 +60,7 @@ func TestPseudoLocaleSidebarMixes(t *testing.T) {
 func TestPseudoLocaleEditTabs(t *testing.T) {
 	usePseudoLocale(t)
 	s := libraryShell(t)
-	s.set.LibraryTabs = []settings.Arranged{{Key: "history", Hidden: true}}
+	s.setPref(func(st *settings.Settings) { st.LibraryTabs = []settings.Arranged{{Key: "history", Hidden: true}} })
 	s.save()
 	tt := tester(t, s)
 	tt.SetLocale("en-XA")

@@ -57,7 +57,7 @@ func TestEqualizerPresetsOfYourOwn(t *testing.T) {
 	click(t, s, tt, "Flat")
 	click(t, s, tt, "Rock")
 	until(t, s, tt, "Rock chosen", func() bool { return eqSaved(s).Preset == "rock" })
-	s.set.Equalizer.Balance = -30
+	s.setPref(func(st *settings.Settings) { st.Equalizer.Balance = -30 })
 	s.save()
 	tt.Frame()
 
@@ -81,7 +81,7 @@ func TestEqualizerPresetsOfYourOwn(t *testing.T) {
 	// Chosen again from the menu, after Flat, it plays with its balance.
 	click(t, s, tt, "Desk")
 	click(t, s, tt, "Flat")
-	s.set.Equalizer.Balance = 0
+	s.setPref(func(st *settings.Settings) { st.Equalizer.Balance = 0 })
 	s.save()
 	tt.Frame()
 	click(t, s, tt, "Flat")
@@ -89,7 +89,7 @@ func TestEqualizerPresetsOfYourOwn(t *testing.T) {
 	until(t, s, tt, "Desk played", func() bool { q := eqSaved(s); return q.Chosen() == 0 && q.Balance == -30 })
 
 	// A name taken, ignoring case, asks first.
-	s.set.Equalizer.Gains[0] = 6
+	s.setPref(func(st *settings.Settings) { st.Equalizer.Gains[0] = 6 })
 	s.save()
 	tt.Frame()
 	click(t, s, tt, "Save as…")
@@ -158,7 +158,7 @@ func TestEqualizerExportImport(t *testing.T) {
 	}
 	s := newTestShell(t)
 	s.set.Equalizer.Save("Desk", -2)
-	s.set.Equalizer.Mono = true
+	s.setPref(func(st *settings.Settings) { st.Equalizer.Mono = true })
 	s.set.Equalizer.Save("One ear", 0)
 	s.save()
 	tt := testerOf(t, s, 1280, 1000)
@@ -197,8 +197,10 @@ func TestEqualizerExportImport(t *testing.T) {
 // bands, at what the bands are, and moving one sets the bands.
 func TestEqualizerSimpleMode(t *testing.T) {
 	s := newTestShell(t)
-	s.set.Equalizer.Enabled = true
-	s.set.Equalizer.Gains = settings.ToneGains(6, 0, -3)
+	s.setPref(func(st *settings.Settings) {
+		st.Equalizer.Enabled = true
+		st.Equalizer.Gains = settings.ToneGains(6, 0, -3)
+	})
 	s.save()
 	tt := testerOf(t, s, 1280, 1000)
 	show(s, tt, "/settings/playback")
@@ -226,8 +228,10 @@ func TestEqualizerSimpleMode(t *testing.T) {
 // preamp moves.
 func TestEqualizerAutoHeadroom(t *testing.T) {
 	s := newTestShell(t)
-	s.set.Equalizer.Enabled = true
-	s.set.Equalizer.Gains = []float64{6, 5, 4, 2, 0, 0, 0, 0, 0, 0}
+	s.setPref(func(st *settings.Settings) {
+		st.Equalizer.Enabled = true
+		st.Equalizer.Gains = []float64{6, 5, 4, 2, 0, 0, 0, 0, 0, 0}
+	})
 	s.save()
 	h := app.Headroom(s.set.Equalizer.Gains)
 	if h >= -6 {
@@ -310,7 +314,7 @@ func TestSoundRows(t *testing.T) {
 			t.Errorf("%q shows", note)
 		}
 	}
-	s.set.Equalizer.Effects, s.set.Surround = false, true
+	s.setPref(func(st *settings.Settings) { st.Equalizer.Effects, st.Surround = false, true })
 	s.save()
 	tt.Frame()
 	for _, note := range []string{"Sound effects are off", "While 5.1 surround plays"} {

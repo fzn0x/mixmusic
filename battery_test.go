@@ -10,6 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 )
 
 // testOnBattery is the power of the computer the test shells see: plugged
@@ -52,7 +53,7 @@ func TestBatterySaving(t *testing.T) {
 		{true, false, true, false, true},
 	} {
 		plug(c.battery)
-		s.set.LighterOnBattery = c.on
+		s.setPref(func(st *settings.Settings) { st.LighterOnBattery = c.on })
 		tt.SetPreferences(ui.Preferences{ReduceMotion: c.reduce})
 		tt.Frame()
 		if got := s.saving(); got != c.saving || still != c.still {
@@ -72,7 +73,7 @@ func TestBatteryGrounds(t *testing.T) {
 	s.settle(t, func(st player.State) bool { return st.Playing })
 	ground := func() *ui.Tester {
 		tt := ui.NewTester(func(ctx *ui.Context) {
-			s.st = s.p.State()
+			s.setPlay(s.p.State())
 			s.ground(ctx, ui.Column(ctx).Fill())
 		}, 200, 160)
 		tt.Frame()

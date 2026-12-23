@@ -186,8 +186,10 @@ func TestHomeEditSpotifyTilePreservesShelves(t *testing.T) {
 // only when Spotify is turned on and the user is not signed in.
 func TestHomeEditSpotifyTileEligibility(t *testing.T) {
 	s := newTestShell(t)
-	s.set.HideSpotifyTile = true
-	s.set.SpotifyOn = false
+	s.setPref(func(st *settings.Settings) {
+		st.HideSpotifyTile = true
+		st.SpotifyOn = false
+	})
 	s.save()
 	tt := testerOf(t, s, 1280, 1600)
 	show(s, tt, "/")
@@ -201,7 +203,7 @@ func TestHomeEditSpotifyTileEligibility(t *testing.T) {
 	}
 
 	// Turning Spotify on while signed in also omits the row.
-	s.set.SpotifyOn = true
+	s.setPref(func(st *settings.Settings) { st.SpotifyOn = true })
 	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{Spotify: app.SpotifyAccount{SignedIn: true}}}
 	tt.Frame()
 	if _, ok := tt.Find(locales.HomeEditHide(locales.HomeAddSpotify())); ok {

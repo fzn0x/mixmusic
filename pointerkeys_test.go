@@ -14,6 +14,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 )
 
 // pressSpace presses Space as a keyboard types it: the key goes down, its
@@ -86,7 +87,7 @@ func TestPointerKeys(t *testing.T) {
 	pressed, linked := 0, 0
 	on, chosen, segment, field := false, "alpha", 0, ""
 	view := func(c *ui.Context) {
-		s.st = s.p.State()
+		s.setPlay(s.p.State())
 		c.SetTheme(&s.lk.theme)
 		s.runShortcuts(c)
 		ui.Column(c).Gap(12).Padding(16).AlignItems(ui.Start).Children(func() {
@@ -152,7 +153,7 @@ func TestPointerKeys(t *testing.T) {
 	// Play or pause on another key leaves Space to the controls, as MyGo
 	// does; on Enter, it takes Enter after a click. A click hides the ring
 	// as it moves the focus, from the field.
-	s.set.Shortcuts = map[string]string{"player.toggle": "K"}
+	s.setPref(func(st *settings.Settings) { st.Shortcuts = map[string]string{"player.toggle": "K"} })
 	tt.Frame()
 	click(t, s, tt, "the field")
 	click(t, s, tt, "the button")
@@ -160,7 +161,7 @@ func TestPointerKeys(t *testing.T) {
 	if pressed != 7 {
 		t.Errorf("Space doesn't press a clicked button with play or pause on K: pressed %d", pressed)
 	}
-	s.set.Shortcuts = map[string]string{"player.toggle": "Enter"}
+	s.setPref(func(st *settings.Settings) { st.Shortcuts = map[string]string{"player.toggle": "Enter"} })
 	tt.Frame()
 	click(t, s, tt, "the field")
 	click(t, s, tt, "the button")
@@ -173,7 +174,7 @@ func TestPointerKeys(t *testing.T) {
 	}
 
 	// While a shortcut is being recorded, the keys are the shortcut's.
-	s.set.Shortcuts = nil
+	s.setPref(func(st *settings.Settings) { st.Shortcuts = nil })
 	s.recording = "player.mute"
 	tt.Frame()
 	click(t, s, tt, "the field")

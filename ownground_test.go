@@ -51,7 +51,7 @@ func pictureBehind(t *testing.T, s *shell, path string, prefs ui.Preferences) *u
 		t.Fatal(err)
 	}
 	s.useBackground(name)
-	s.set.Background.Blur = 0
+	s.setPref(func(st *settings.Settings) { st.Background.Blur = 0 })
 	tt := ui.NewTesterWith(func(c *ui.Context) { s.ground(c, ui.Column(c).Fill().Background(s.lk.bg)) }, 128, 72, ui.TesterOptions{Preferences: prefs})
 	tt.Frame()
 	s.drain()
@@ -78,14 +78,14 @@ func TestOwnPictureIsTheGround(t *testing.T) {
 	if got := middle(tt); got.R < 22 || got.R > 26 {
 		t.Errorf("a grey picture shows as %v, want about 24", got)
 	}
-	s.set.Background.Dim = 0
+	s.setPref(func(st *settings.Settings) { st.Background.Dim = 0 })
 	tt.Frame()
 	if got := middle(tt); got.R < 38 || got.R > 42 {
 		t.Errorf("with no dim it shows as %v, want about 40", got)
 	}
 	// Muted text reads over the brightest part, whatever the slider says.
 	tt = pictureBehind(t, s, pictureFile(t, "bright.png", 0, color.RGBA{255, 255, 255, 255}), ui.Preferences{})
-	s.set.Background.Dim = 10
+	s.setPref(func(st *settings.Settings) { st.Background.Dim = 10 })
 	tt.Frame()
 	held := s.pictureDim(s.own.main.built)
 	if held <= 10 {
@@ -95,7 +95,7 @@ func TestOwnPictureIsTheGround(t *testing.T) {
 	if !g.readOn(mix(color.NRGBA{255, 255, 255, 255}, g.bg, held/100)) {
 		t.Errorf("the muted text doesn't read over the white picture at %v%%", held)
 	}
-	s.set.Background.On = false
+	s.setPref(func(st *settings.Settings) { st.Background.On = false })
 	tt.Frame()
 	if got := middle(tt); got.R != 0 {
 		t.Errorf("with the picture off the ground shows %v", got)
@@ -106,7 +106,7 @@ func TestOwnPictureIsTheGround(t *testing.T) {
 // the picture shows, and leaves them as the theme makes them otherwise.
 func TestOwnPicturePanels(t *testing.T) {
 	s := newTestShell(t)
-	fill := ui.Color{R: 11, G: 11, B: 11, A: 255}
+	fill := ui.RGB(11, 11, 11)
 	if got := s.panelFill(fill); got != fill {
 		t.Errorf("without a picture a panel is %v", got)
 	}
@@ -114,7 +114,7 @@ func TestOwnPicturePanels(t *testing.T) {
 	if got := s.panelFill(fill); got.A != 179 {
 		t.Errorf("at 70%% a panel is %v", got)
 	}
-	s.set.Background.Panels = 100
+	s.setPref(func(st *settings.Settings) { st.Background.Panels = 100 })
 	if got := s.panelFill(fill); got.A != 255 {
 		t.Errorf("at 100%% a panel is %v", got)
 	}
@@ -131,7 +131,7 @@ func TestOwnPictureMiniPlayer(t *testing.T) {
 	if middle(tt).B == 0 {
 		t.Error("the mini player shows no picture")
 	}
-	s.set.Background.MiniPlayer = false
+	s.setPref(func(st *settings.Settings) { st.Background.MiniPlayer = false })
 	tt.Frame()
 	if got := middle(tt); got.B != 0 {
 		t.Errorf("the mini player shows %v with the setting off", got)
@@ -142,7 +142,7 @@ func TestOwnPictureMiniPlayer(t *testing.T) {
 // why in its group.
 func TestOwnPictureMissing(t *testing.T) {
 	s := newTestShell(t)
-	s.set.Background.File = "picture-0123456789ab.png"
+	s.setPref(func(st *settings.Settings) { st.Background.File = "picture-0123456789ab.png" })
 	tt := ui.NewTester(func(c *ui.Context) { s.ground(c, ui.Column(c).Fill().Background(s.lk.bg)) }, 128, 72)
 	tt.Frame()
 	s.drain()
@@ -157,7 +157,7 @@ func TestOwnGIFMoves(t *testing.T) {
 	red, blue := color.RGBA{200, 0, 0, 255}, color.RGBA{0, 0, 200, 255}
 	s := newTestShell(t)
 	tt := pictureBehind(t, s, pictureFile(t, "m.gif", 10, red, blue), ui.Preferences{})
-	s.set.Background.Dim = 0
+	s.setPref(func(st *settings.Settings) { st.Background.Dim = 0 })
 	// Every frame is drawn beside the main thread, which delivers them to
 	// the next frame.
 	for range 50 {
@@ -182,7 +182,7 @@ func TestOwnGIFMoves(t *testing.T) {
 	}
 	s = newTestShell(t)
 	still := pictureBehind(t, s, pictureFile(t, "m.gif", 10, red, blue), ui.Preferences{ReduceMotion: true})
-	s.set.Background.Dim = 0
+	s.setPref(func(st *settings.Settings) { st.Background.Dim = 0 })
 	for range 50 {
 		time.Sleep(10 * time.Millisecond)
 		s.drain()

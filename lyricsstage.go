@@ -1,6 +1,7 @@
 package main
 
 import (
+	"image/color"
 	"time"
 
 	"github.com/egoist/mygo/ui"
@@ -28,7 +29,7 @@ var (
 	// stageInk is the ink of the stage, and stageDim its quieter one, for
 	// what is small: both read at 4.5:1 on the lightest the ground gets,
 	// that of a white cover under the style's scrim, which a test checks.
-	stageInk = ui.Color{R: 255, G: 255, B: 255, A: 255}
+	stageInk = ui.RGB(255, 255, 255)
 	stageDim = stageInk.Alpha(0.8)
 )
 
@@ -223,7 +224,7 @@ func (s *shell) stageGround(c *ui.Context, panel ui.Element, t media.Track, st l
 		b = s.art.blurred(c, artworkURL(t.Artwork, 96), 96)
 	}
 	accent := s.lk.accent
-	panel.Background(ui.Color{A: 255}).Draw(func(p *ui.Painter, r ui.Rect) { paintStageGround(p, r, b, accent, st.scrim) })
+	panel.Background(ui.RGB(0, 0, 0)).Draw(func(p *ui.Painter, r ui.Rect) { paintStageGround(p, r, b, accent, st.scrim) })
 }
 
 // paintStageGround paints the ground of the stage on r: the cover b,
@@ -236,13 +237,13 @@ func paintStageGround(p *ui.Painter, r ui.Rect, b *ui.Bitmap, accent ui.Color, s
 	} else {
 		p.Fill(r, accent.Alpha(0.4), 0)
 	}
-	p.Fill(r, ui.Color{A: uint8(255 * scrim)}, 0)
-	p.FillGradient(r, ui.LinearGradient{From: ui.Color{}, To: ui.Color{A: 120}, Angle: 180}, 0)
+	p.Fill(r, col(color.NRGBA{A: uint8(255 * scrim)}), 0)
+	p.FillGradient(r, ui.LinearGradient{From: ui.Transparent, To: ui.RGBA(0, 0, 0, 120.0/255), Angle: 180}, 0)
 }
 
 // stageCover shows the track's cover, size across, in the style's corners.
 func (s *shell) stageCover(c *ui.Context, t media.Track, size float32, st lyricStyle) {
-	frame := ui.Box(c.Key("stage-cover")).Size(size, size).Shrink(0).Radius(st.cover).Clip().Shadow(0, 14, 44, 0, ui.Color{A: 140})
+	frame := ui.Box(c.Key("stage-cover")).Size(size, size).Shrink(0).Radius(st.cover).Clip().Shadow(0, 14, 44, 0, ui.RGBA(0, 0, 0, 140.0/255))
 	var b *ui.Bitmap
 	if len(t.Artwork) > 0 {
 		b = s.art.getLarge(c, s.artAt(t.Artwork, size), s.artPixels(size))

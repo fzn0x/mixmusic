@@ -76,7 +76,7 @@ func (s *shell) lyricPreview(c *ui.Context) {
 		b = s.art.blurred(c, artworkURL(cur.Track.Artwork, 96), 96)
 	}
 	accent := k.accent
-	box.Background(ui.Color{A: 255}).Draw(func(p *ui.Painter, r ui.Rect) { paintStageGround(p, r, b, accent, style.scrim) })
+	box.Background(ui.RGB(0, 0, 0)).Draw(func(p *ui.Painter, r ui.Rect) { paintStageGround(p, r, b, accent, style.scrim) })
 	// The made-up song's time, and how far into it the preview is: it starts as
 	// the preview is first built.
 	ls := &s.lyricsView

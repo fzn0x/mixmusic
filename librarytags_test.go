@@ -143,7 +143,7 @@ func TestTagColoursRead(t *testing.T) {
 			}
 		}
 	}
-	grey := ui.Color{R: 120, G: 120, B: 120, A: 255}
+	grey := ui.RGB(120, 120, 120)
 	for _, h := range tagPalette {
 		if r := contrast(nrgba(s.tagInk(h.name, grey)), nrgba(grey)); r < 3 {
 			t.Errorf("%s on grey at %.2f:1", h.name, r)
@@ -430,7 +430,7 @@ func TestTagFilterMixes(t *testing.T) {
 // from its tile, together, which the chips filter.
 func TestTagsTab(t *testing.T) {
 	s, _ := computerShell(t, settings.LayoutTiles, "mix")
-	s.set.SidebarCollapsed = true
+	s.setPref(func(st *settings.Settings) { st.SidebarCollapsed = true })
 	s.save()
 	ids := makeMixes(t, s, "Run", "Calm")
 	youtubeLibraryOf(s, ownPlaylist, savedPlaylist)

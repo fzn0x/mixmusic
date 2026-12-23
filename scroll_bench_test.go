@@ -104,7 +104,7 @@ func BenchmarkScroll(b *testing.B) {
 		name := string(c.layout)
 		b.Run("liked-1000-"+name, func(b *testing.B) {
 			s := likedShell(b, 1000)
-			s.set.Layout = c.layout
+			s.setPref(func(st *settings.Settings) { st.Layout = c.layout })
 			wear(s, c.theme, nil)
 			tt := testerOf(b, s, 1280, 820)
 			show(s, tt, "/library/liked")
@@ -112,7 +112,7 @@ func BenchmarkScroll(b *testing.B) {
 		})
 		b.Run("home-"+name, func(b *testing.B) {
 			s := newTestShell(b)
-			s.set.Layout = c.layout
+			s.setPref(func(st *settings.Settings) { st.Layout = c.layout })
 			wear(s, c.theme, nil)
 			tt := testerOf(b, s, 1280, 820)
 			s.loads["home:youtube"] = &loaded[[]media.Shelf]{done: true, value: shelves(10, 25)}

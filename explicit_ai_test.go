@@ -9,6 +9,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -53,7 +54,7 @@ func TestHideMadeWithAI(t *testing.T) {
 			t.Fatalf("setting off, the search lacks %q: %q", title, tt.Texts())
 		}
 	}
-	s.set.SkipAI = true
+	s.setPref(func(st *settings.Settings) { st.SkipAI = true })
 	s.save()
 	show(s, tt, searchPath("dawn"))
 	if showsExactly(tt, "Synthetic Dawn") || !showsExactly(tt, "Hand Made Dawn") {
@@ -63,7 +64,7 @@ func TestHideMadeWithAI(t *testing.T) {
 	if len(r.Tracks) != 1 {
 		t.Errorf("the pivots count %d songs", len(r.Tracks))
 	}
-	s.set.SkipAI = false
+	s.setPref(func(st *settings.Settings) { st.SkipAI = false })
 	s.save()
 	show(s, tt, searchPath("dawn"))
 	if !showsExactly(tt, "Synthetic Dawn") {
@@ -76,7 +77,7 @@ func TestHideMadeWithAI(t *testing.T) {
 // song picked still isn't kept from playing.
 func TestMadeWithAIOwnLists(t *testing.T) {
 	s := newTestShellOf(t, labelsKnown("aiLabeled01"))
-	s.set.SkipAI = true
+	s.setPref(func(st *settings.Settings) { st.SkipAI = true })
 	s.save()
 	tracks := []media.Track{madeByMachine, madeByHand}
 	theirs := media.Playlist{ID: "yt:PLtheirs", Source: media.SourceYouTube}
@@ -102,7 +103,7 @@ func TestMadeWithAIOwnLists(t *testing.T) {
 // learned while the page is open, and drops it once the page loads again.
 func TestMadeWithAILearnedLater(t *testing.T) {
 	s := newTestShellOf(t, labelsKnown("aiLabeled01"))
-	s.set.SkipAI = true
+	s.setPref(func(st *settings.Settings) { st.SkipAI = true })
 	s.save()
 	s.hides(madeByHand)
 	// The page loaded two hours ago, before the label was found.
@@ -122,7 +123,7 @@ func TestMadeWithAILearnedLater(t *testing.T) {
 // by its name and key, so it would keep the labels of the page before.
 func TestMadeWithAIBesideBlockedArtists(t *testing.T) {
 	s := newTestShellOf(t, labelsKnown("aiLabeled01"))
-	s.set.SkipAI = true
+	s.setPref(func(st *settings.Settings) { st.SkipAI = true })
 	s.save()
 	other := media.Artist{ID: "yt:blockedOne", Source: media.SourceYouTube, Name: "Blocked One"}
 	if _, err := s.svc.Collection.SetArtistBlocked(other, true); err != nil {

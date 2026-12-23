@@ -126,7 +126,7 @@ func TestPinnedSearch(t *testing.T) {
 	const label = "Search this playlist"
 	for _, layout := range settings.Layouts {
 		s := newTestShell(t)
-		s.set.Layout = layout
+		s.setPref(func(st *settings.Settings) { st.Layout = layout })
 		s.restyle()
 		p := longPlaylist(s, "yt:PLlong", "Late night drive", 80)
 		tt := tester(t, s)
@@ -310,7 +310,7 @@ func TestRenderBarHead(t *testing.T) {
 		for _, theme := range []string{"mix", "aurora", "glasshouse", "daylight"} {
 			s := newTestShell(t)
 			base := coverServer(t, s)
-			s.set.Layout = layout
+			s.setPref(func(st *settings.Settings) { st.Layout = layout })
 			wear(s, theme, nil)
 			p := longPlaylist(s, "yt:PLlong", "Late night drive", 80)
 			p.Artwork = []media.Image{{URL: base + "/cover/3.png", Width: 300, Height: 300}}

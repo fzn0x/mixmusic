@@ -6,6 +6,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/localfiles"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -64,7 +65,7 @@ func TestFileLoudnessRows(t *testing.T) {
 	if !s.set.LoudnessAlbums || !s.set.MeasureLoudness {
 		t.Errorf("off at first: %v, %v", s.set.LoudnessAlbums, s.set.MeasureLoudness)
 	}
-	s.set.Loudness = false
+	s.setPref(func(st *settings.Settings) { st.Loudness = false })
 	s.save()
 	tt.Frame()
 	if tt.HasText(locales.LoudnessAlbums()) || tt.HasText(locales.LoudnessMeasure()) {

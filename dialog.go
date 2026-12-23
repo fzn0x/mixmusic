@@ -103,7 +103,7 @@ func (s *shell) dialog(c *ui.Context, open *bool, o dialogOptions, body, actions
 		if shows {
 			return k.border
 		}
-		return ui.Color{}
+		return ui.Transparent
 	}
 	// measure keeps how tall e showed in the frame before, if it did, in
 	// *at, and asks for another frame when that changed where the title

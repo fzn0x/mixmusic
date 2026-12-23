@@ -183,9 +183,9 @@ func (s *shell) nowGroundPaint(c *ui.Context) func(p *ui.Painter, r ui.Rect) {
 				p.ImageRegion(f.prev, coverCrop(f.prev, r), r, ui.ImageOptions{})
 			}
 			if f.cur != nil {
-				tint := ui.Color{}
+				tint := ui.Transparent
 				if shown < 1 {
-					tint = ui.Color{R: 255, G: 255, B: 255, A: uint8(255 * shown)}
+					tint = col(color.NRGBA{R: 255, G: 255, B: 255, A: uint8(255 * shown)})
 					p.AnimationFrame()
 				}
 				p.ImageRegion(f.cur, coverCrop(f.cur, r), r, ui.ImageOptions{Tint: tint})

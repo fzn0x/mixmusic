@@ -23,7 +23,7 @@ func TestIdentifyMicrophoneSource(t *testing.T) {
 		t.Fatal(err)
 	}
 	// The sheet open without a take, which would open the microphone.
-	s.set.Identify.Source = settings.IdentifyMicrophone
+	s.setPref(func(st *settings.Settings) { st.Identify.Source = settings.IdentifyMicrophone })
 	s.identify.open = true
 	tt.Frame()
 	got := strings.Join(tt.Texts(), " ")

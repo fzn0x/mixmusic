@@ -5,6 +5,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -21,7 +22,7 @@ func TestGaplessAlbumsRow(t *testing.T) {
 	if tt.HasText("Keep albums gapless") {
 		t.Error("the row shows while Crossfade is off")
 	}
-	s.set.Crossfade = 5
+	s.setPref(func(st *settings.Settings) { st.Crossfade = 5 })
 	s.save()
 	tt.Frame()
 	var above float32
@@ -50,7 +51,7 @@ func TestGaplessAlbumsRow(t *testing.T) {
 func TestGaplessAlbumsRowInTheLanguage(t *testing.T) {
 	usePseudoLocale(t)
 	s := newTestShell(t)
-	s.set.Crossfade = 5
+	s.setPref(func(st *settings.Settings) { st.Crossfade = 5 })
 	s.save()
 	tt := testerOf(t, s, 1280, 4000)
 	tt.SetLocale("en-XA")

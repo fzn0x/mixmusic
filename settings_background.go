@@ -185,7 +185,7 @@ func (s *shell) thumbnail(c *ui.Context) {
 		p.ImageRegion(thumb, ui.Rect{W: float32(bw), H: float32(bh)}, ui.Rect{X: r.X + px, Y: r.Y + py, W: pw, H: ph}, ui.ImageOptions{})
 		if fit == settings.BackgroundFill {
 			cx, cy := r.X+px+fx*pw, r.Y+py+fy*ph
-			p.Fill(ui.Rect{X: cx - 5, Y: cy - 5, W: 10, H: 10}, ui.Color{R: 255, G: 255, B: 255, A: 255}, 5)
+			p.Fill(ui.Rect{X: cx - 5, Y: cy - 5, W: 10, H: 10}, ui.RGB(255, 255, 255), 5)
 			p.Fill(ui.Rect{X: cx - 3, Y: cy - 3, W: 6, H: 6}, accent, 3)
 		}
 	})

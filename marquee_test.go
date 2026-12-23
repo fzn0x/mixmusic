@@ -170,7 +170,7 @@ func TestQueueHoverScrollsLongTitle(t *testing.T) {
 	}
 
 	// Switch to Scroll mode under normal motion (plugged in, ReduceMotion false).
-	s.set.LongTitles = settings.LongTitlesScroll
+	s.setPref(func(st *settings.Settings) { st.LongTitles = settings.LongTitlesScroll })
 	tt.Move(10, 10)
 	tt.Frame()
 	if tt.FramePending() {
@@ -301,7 +301,7 @@ func TestQueueHoverScrollsLongTitle(t *testing.T) {
 
 	// Off mode suppresses both scroll and tooltip and requests no frames.
 	plug(false)
-	s.set.LongTitles = settings.LongTitlesOff
+	s.setPref(func(st *settings.Settings) { st.LongTitles = settings.LongTitlesOff })
 	s.drain()
 	tt.Move(10, 10)
 	tt.Frame()
@@ -324,7 +324,7 @@ func TestQueueHoverScrollsLongTitle(t *testing.T) {
 // active scrolling clips horizontally without spilling past its slot width.
 func TestMarqueeNoIdleClip(t *testing.T) {
 	s := newTestShell(t)
-	s.set.LongTitles = settings.LongTitlesScroll
+	s.setPref(func(st *settings.Settings) { st.LongTitles = settings.LongTitlesScroll })
 	const (
 		sample = "Tiếng Việt ก้ำกึ่ง"
 		size   = float32(16)

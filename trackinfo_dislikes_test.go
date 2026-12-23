@@ -10,6 +10,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/settings"
 )
 
 // withDislikes has Track info ask for the estimate of dislikes of fake, not
@@ -40,7 +41,7 @@ func TestTrackInfoDislikes(t *testing.T) {
 	if tt.HasText("Dislikes") || asked.Load() != 0 {
 		t.Fatalf("off: %q, asked %d times", tt.Texts(), asked.Load())
 	}
-	s.set.ShowDislikes = true
+	s.setPref(func(st *settings.Settings) { st.ShowDislikes = true })
 	until(t, s, tt, "the estimate", func() bool { return tt.HasText("Dislikes") })
 	if !hasAll(t, tt, "Dislikes", "About 1.2K, an estimate from Return YouTube Dislike") {
 		t.Fatalf("the dialog shows %q", tt.Texts())
@@ -57,7 +58,7 @@ func TestTrackInfoDislikesLeftOut(t *testing.T) {
 		asked := withDislikes(t, fake)
 		withTrackInfo(t, app.TrackInfo{Plays: app.PlaysEngine, Stream: &app.TrackStream{Codec: "Opus", Container: "WebM"}})
 		s := newTestShell(t)
-		s.set.ShowDislikes = true
+		s.setPref(func(st *settings.Settings) { st.ShowDislikes = true })
 		tt := tester(t, s)
 		s.showTrackInfo(media.Track{ID: "yt:dQw4w9WgXcQ", Source: media.SourceYouTube, Title: "Teardrop"})
 		until(t, s, tt, "the dialog", func() bool { return tt.HasText("Opus in WebM") && asked.Load() > 0 })

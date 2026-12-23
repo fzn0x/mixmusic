@@ -108,7 +108,7 @@ func TestSeekBarMarksParts(t *testing.T) {
 // highlight's, under the pointer, as the mini player's progress does.
 func TestSeekBarTellsTheParts(t *testing.T) {
 	s := markedShell(t)
-	s.st = s.p.State()
+	s.setPlay(s.p.State())
 	if tip, ok := s.markAt(40.0/211, 211*time.Second, 0.01); !ok || tip != "Sponsor, 0:20 to 1:00" {
 		t.Errorf("over the sponsor read: %q, %v", tip, ok)
 	}

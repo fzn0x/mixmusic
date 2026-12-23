@@ -8,6 +8,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -54,7 +55,7 @@ func TestSkipButtons(t *testing.T) {
 	tt.Key(0, ui.KeyLeft)
 	s.settle(t, func(st player.State) bool { return st.Position == 130*time.Second })
 
-	s.set.PodcastSkip.Back, s.set.PodcastSkip.Forward = 5, 60
+	s.setPref(func(st *settings.Settings) { st.PodcastSkip.Back, st.PodcastSkip.Forward = 5, 60 })
 	s.save()
 	tt.Frame()
 	if _, ok := tt.Access("Back 5 seconds"); !ok {

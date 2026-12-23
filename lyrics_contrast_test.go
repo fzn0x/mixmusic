@@ -116,11 +116,13 @@ func TestPhoneLyricsWordContrastNotInverted(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			asDevice(t, "android", 393, 873)
 			s := newTestShell(t)
-			s.set.FollowSystem = false
-			s.set.Theme = tc.theme
-			s.set.Layout = settings.LayoutBlend
-			s.set.DynamicAccent = false
-			s.set.Accent = tc.art
+			s.setPref(func(st *settings.Settings) {
+				st.FollowSystem = false
+				st.Theme = tc.theme
+				st.Layout = settings.LayoutBlend
+				st.DynamicAccent = false
+				st.Accent = tc.art
+			})
 			s.restyle()
 			s.loads["lyrics:"+testTracks[0].ID] = &loaded[lyrics.Lyrics]{
 				done:  true,
@@ -178,7 +180,7 @@ func TestLyricsVocalsDimNotDoubleFaded(t *testing.T) {
 			Background: []lyrics.Vocal{{Text: "(echo)", Words: []lyrics.Word{word("(echo)", 13800, 14500)}}}},
 	}
 	s, tt := sungIn(t, "en", lines, 1500*time.Millisecond)
-	s.set.LyricsOthers = settings.LyricOthersDim
+	s.setPref(func(st *settings.Settings) { st.LyricsOthers = settings.LyricOthersDim })
 	tt.Frame()
 	tt.Advance(time.Second)
 	img := tt.Image()
@@ -204,13 +206,15 @@ func TestLyricsSecondaryAndMiniPanelContrast(t *testing.T) {
 				{Text: "Sea", Romanized: "bahr"},
 			}}, true}
 			s := newTestShell(t)
-			s.set.FollowSystem = false
-			s.set.Theme = theme
-			s.set.Layout = settings.LayoutBlend
-			s.set.LyricsRomanize = map[string]string{"ar": settings.RomanizeUnder}
-			s.set.LyricsTranslate = []string{"ar"}
-			s.set.LyricsTranslateMode = settings.TranslateUnder
-			s.set.LyricsTranslateTo = "en"
+			s.setPref(func(st *settings.Settings) {
+				st.FollowSystem = false
+				st.Theme = theme
+				st.Layout = settings.LayoutBlend
+				st.LyricsRomanize = map[string]string{"ar": settings.RomanizeUnder}
+				st.LyricsTranslate = []string{"ar"}
+				st.LyricsTranslateMode = settings.TranslateUnder
+				st.LyricsTranslateTo = "en"
+			})
 			s.restyle()
 			s.loads["lyrics:"+testTracks[0].ID] = &loaded[lyrics.Lyrics]{done: true, value: lyrics.Lyrics{Synced: true, Source: "Unison", Language: "ar", Lines: lines}}
 			s.loads["lyrics-translation:"+testTracks[0].ID+":en"] = &loaded[translated]{done: true, value: tr}
@@ -232,9 +236,11 @@ func TestLyricsSecondaryAndMiniPanelContrast(t *testing.T) {
 
 			// Mini player next line must stay softer than the sung word.
 			mshell := miniShell(t, nil)
-			mshell.set.FollowSystem = false
-			mshell.set.Theme = theme
-			mshell.set.Layout = settings.LayoutBlend
+			mshell.setPref(func(st *settings.Settings) {
+				st.FollowSystem = false
+				st.Theme = theme
+				st.Layout = settings.LayoutBlend
+			})
 			mshell.restyle()
 			mtt, mf := miniAt(t, mshell, 100, 100, 420, 132)
 			click(t, mshell, mtt, "Lyrics")

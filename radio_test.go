@@ -215,7 +215,7 @@ func TestAStationHasNoLikeButtons(t *testing.T) {
 			cur, ok := st.Current()
 			return ok && cur.Track.ID == tr.ID && st.Playing && !st.Loading
 		})
-		s.st = s.p.State()
+		s.setPlay(s.p.State())
 		show(s, tt, "/")
 		settle(tt)
 	}
@@ -253,7 +253,7 @@ func TestDislikingWhatPlaysLeavesAStation(t *testing.T) {
 	station := testStations[0].Track()
 	s.p.PlayTracks([]media.Track{station}, 0)
 	s.settle(t, func(st player.State) bool { return st.Playing && !st.Loading })
-	s.st = s.p.State()
+	s.setPlay(s.p.State())
 	toasts := len(s.actionToasts)
 	for _, id := range []string{"player.dislike", "player.like"} {
 		for _, cmd := range s.commands() {

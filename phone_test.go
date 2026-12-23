@@ -50,7 +50,7 @@ func TestOutputDeviceOnPhone(t *testing.T) {
 	if _, ok := tt.Find("Output device: System default"); ok {
 		t.Error("a device button on a phone with a DAC")
 	}
-	s.set.OutputDevice = settings.OutputDevice{ID: dac.ID, Name: dac.Name}
+	s.setPref(func(st *settings.Settings) { st.OutputDevice = settings.OutputDevice{ID: dac.ID, Name: dac.Name} })
 	s.save()
 	settleOutput(t, s, tt)
 	if !tt.HasText(locales.ExclusiveDescriptionPhone()) {

@@ -120,18 +120,18 @@ func TestLyricsTranslated(t *testing.T) {
 		t.Errorf("translated while off: %q", got)
 	}
 
-	s.set.LyricsTranslate = []string{"ja"}
+	s.setPref(func(st *settings.Settings) { st.LyricsTranslate = []string{"ja"} })
 	got := texts()
 	if i := slices.Index(got, "紙の凧"); i < 0 || i+1 >= len(got) || got[i+1] != "Paper kite" || slices.Contains(got, "kami no tako") {
 		t.Errorf("translated: %q", got)
 	}
 
-	s.set.LyricsRomanize = map[string]string{"ja": settings.RomanizeUnder}
+	s.setPref(func(st *settings.Settings) { st.LyricsRomanize = map[string]string{"ja": settings.RomanizeUnder} })
 	got = texts()
 	if i := slices.Index(got, "紙の凧"); i < 0 || i+2 >= len(got) || got[i+1] != "kami no tako" || got[i+2] != "Paper kite" {
 		t.Errorf("romaji under: %q", got)
 	}
-	s.set.LyricsRomanize = map[string]string{"ja": settings.RomanizeOnly}
+	s.setPref(func(st *settings.Settings) { st.LyricsRomanize = map[string]string{"ja": settings.RomanizeOnly} })
 	got = texts()
 	if i := slices.Index(got, "kami no tako"); i < 0 || slices.Contains(got, "紙の凧") || got[i+1] != "Paper kite" {
 		t.Errorf("romaji only: %q", got)
@@ -141,7 +141,7 @@ func TestLyricsTranslated(t *testing.T) {
 	}
 
 	// Translations of other lyrics of the track don't show on these.
-	s.set.LyricsRomanize = nil
+	s.setPref(func(st *settings.Settings) { st.LyricsRomanize = nil })
 	s.loads["lyrics-translation:"+testTracks[0].ID+":en"] = &loaded[translated]{done: true, value: translated{lyrics.Translation{Lines: kiteTranslation.Lines[:1]}, true}}
 	if got := texts(); !slices.Contains(got, "紙の凧") || slices.Contains(got, "Paper kite") {
 		t.Errorf("a translation of other lyrics: %q", got)
@@ -155,8 +155,10 @@ func TestLyricsCreditTranslated(t *testing.T) {
 	s, texts := lyricsIn(t, "ja", &loaded[translated]{done: true, value: kiteTranslation})
 	ly := &s.loads["lyrics:"+testTracks[0].ID].(*loaded[lyrics.Lyrics]).value
 	ly.SourceURL, ly.By, ly.ByURL = lyrics.UnisonURL+"/song/abcdefghijk", "Harbour Keeper", lyrics.UnisonURL+"/curator/0f1e2d3c"
-	s.set.LyricsTranslate = []string{"ja"}
-	s.set.LyricsRomanize = map[string]string{"ja": settings.RomanizeOnly}
+	s.setPref(func(st *settings.Settings) {
+		st.LyricsTranslate = []string{"ja"}
+		st.LyricsRomanize = map[string]string{"ja": settings.RomanizeOnly}
+	})
 	got := texts()
 	if !slices.Contains(got, "kami no tako") || !slices.Contains(got, "Paper kite") || slices.Contains(got, "紙の凧") {
 		t.Fatalf("not translated, in romaji only: %q", got)
@@ -175,8 +177,10 @@ func TestLyricsRomajiWithTranslation(t *testing.T) {
 	none.Lines = []lyrics.TranslatedLine{{Text: "Paper kite"}, {Text: "To the sky"}}
 	none.romanized = false
 	s, texts := lyricsIn(t, "ja", &loaded[translated]{done: true, value: none})
-	s.set.LyricsTranslate = []string{"ja"}
-	s.set.LyricsRomanize = map[string]string{"ja": settings.RomanizeOnly}
+	s.setPref(func(st *settings.Settings) {
+		st.LyricsTranslate = []string{"ja"}
+		st.LyricsRomanize = map[string]string{"ja": settings.RomanizeOnly}
+	})
 	if got := texts(); !slices.Contains(got, "romaji") || !slices.Contains(got, "Paper kite") || !slices.Contains(got, "kami no tako") || slices.Contains(got, "紙の凧") {
 		t.Errorf("a translation without romaji: %q", got)
 	}
@@ -187,7 +191,7 @@ func TestLyricsRomajiWithTranslation(t *testing.T) {
 		t.Errorf("a translation with romaji: %q", got)
 	}
 	// Romaji of Japanese alone asks for nothing.
-	s.set.LyricsTranslate = nil
+	s.setPref(func(st *settings.Settings) { st.LyricsTranslate = nil })
 	delete(s.loads, "lyrics-translation:"+testTracks[0].ID+":en")
 	if got := texts(); !slices.Contains(got, "kami no tako") || s.loads["lyrics-translation:"+testTracks[0].ID+":en"] != nil {
 		t.Errorf("romaji alone: %q", got)
@@ -225,7 +229,7 @@ func TestLyricsTranslateRemembered(t *testing.T) {
 func TestLyricsTranslationFails(t *testing.T) {
 	failed := &loaded[translated]{done: true, err: fmt.Errorf("Translation isn't available right now: %w", lyrics.ErrRateLimited)}
 	s, texts := lyricsIn(t, "ja", failed)
-	s.set.LyricsTranslate = []string{"ja"}
+	s.setPref(func(st *settings.Settings) { st.LyricsTranslate = []string{"ja"} })
 	got := texts()
 	if !slices.Contains(got, "Translation isn't available right now.") || !slices.Contains(got, "try again") || !slices.Contains(got, "紙の凧") {
 		t.Fatalf("a failed translation: %q", got)
@@ -239,7 +243,7 @@ func TestLyricsTranslationFails(t *testing.T) {
 	// Romanization alone, asked of Unison, says so of romanization: of
 	// lyrics said to be in Arabic, which MixMusic can't romanize itself.
 	s, texts = lyricsIn(t, "ar", failed)
-	s.set.LyricsRomanize = map[string]string{"ar": settings.RomanizeUnder}
+	s.setPref(func(st *settings.Settings) { st.LyricsRomanize = map[string]string{"ar": settings.RomanizeUnder} })
 	if got := texts(); !slices.Contains(got, "Romanization isn't available right now.") {
 		t.Errorf("failed romanization: %q", got)
 	}
@@ -250,11 +254,11 @@ func TestLyricsTranslationFails(t *testing.T) {
 func TestTranslateTo(t *testing.T) {
 	s := newTestShell(t)
 	// Another language chosen, the system's still names the first choice.
-	s.set.LyricsTranslateTo = "ja"
+	s.setPref(func(st *settings.Settings) { st.LyricsTranslateTo = "ja" })
 	if options := s.translateOptions(); options[0] != "System language (English)" {
 		t.Errorf("first option %q", options[0])
 	}
-	s.set.LyricsTranslateTo = ""
+	s.setPref(func(st *settings.Settings) { st.LyricsTranslateTo = "" })
 	if got := s.translateTarget(); got != "en" {
 		t.Errorf("translate to %q by default", got)
 	}
@@ -266,7 +270,7 @@ func TestTranslateTo(t *testing.T) {
 	if !tt.HasText("Translate lyrics to") {
 		t.Fatalf("no setting: %q", tt.Texts())
 	}
-	s.set.LyricsTranslateTo = "ja"
+	s.setPref(func(st *settings.Settings) { st.LyricsTranslateTo = "ja" })
 	if got := s.translateTarget(); got != "ja" {
 		t.Errorf("translate to %q", got)
 	}
@@ -384,8 +388,10 @@ func TestEmbeddedBilingualDisplayModes(t *testing.T) {
 
 	// 3-layer Kanji + embedded Romaji + embedded English without Kanji dict download.
 	s.lyricsView.embeddedOff = nil
-	s.set.LyricsTranslateMode = settings.TranslateUnder
-	s.set.LyricsRomanize = map[string]string{"ja": settings.RomanizeUnder}
+	s.setPref(func(st *settings.Settings) {
+		st.LyricsTranslateMode = settings.TranslateUnder
+		st.LyricsRomanize = map[string]string{"ja": settings.RomanizeUnder}
+	})
 	s.loads["lyrics:"+testTracks[0].ID] = &loaded[lyrics.Lyrics]{done: true, value: lyrics.Lyrics{
 		Synced:   true,
 		Source:   app.YouTubePageSource,

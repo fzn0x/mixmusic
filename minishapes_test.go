@@ -19,7 +19,7 @@ import (
 // its foot; the rest is in its menu (#608).
 func TestMiniStrip(t *testing.T) {
 	s := miniShell(t, nil)
-	s.set.MiniShape = settings.MiniStrip
+	s.setPref(func(st *settings.Settings) { st.MiniShape = settings.MiniStrip })
 	tt, f := miniAt(t, s, 100, 100, 360, 64)
 	title, _ := tt.Find(testTracks[0].Title)
 	artists, ok := tt.Find("M83")
@@ -68,7 +68,7 @@ func TestMiniStrip(t *testing.T) {
 // leaves the volume to the menu, as Mute, once it has no room for it.
 func TestMiniStripNarrow(t *testing.T) {
 	s := miniShell(t, nil)
-	s.set.MiniShape = settings.MiniStrip
+	s.setPref(func(st *settings.Settings) { st.MiniShape = settings.MiniStrip })
 	tt, _ := miniAt(t, s, 100, 100, 200, 56)
 	if _, ok := tt.Find("Mute"); ok {
 		t.Error("the strip at its least has the volume")
@@ -99,7 +99,7 @@ func TestMiniStripNarrow(t *testing.T) {
 // the first 5 seconds, the transport and the progress (#608).
 func TestMiniCard(t *testing.T) {
 	s := miniShell(t, nil)
-	s.set.MiniShape = settings.MiniCard
+	s.setPref(func(st *settings.Settings) { st.MiniShape = settings.MiniCard })
 	tt, _ := miniAt(t, s, 100, 100, 280, 436)
 	s.p.Time(2500*time.Millisecond, 200*time.Second)
 	s.settle(t, func(st player.State) bool { return st.Position == 2500*time.Millisecond })
@@ -135,7 +135,7 @@ func TestMiniCard(t *testing.T) {
 // TestMiniCardLeast fits the controls of the card in its least size.
 func TestMiniCardLeast(t *testing.T) {
 	s := miniShell(t, nil)
-	s.set.MiniShape = settings.MiniCard
+	s.setPref(func(st *settings.Settings) { st.MiniShape = settings.MiniCard })
 	tt, _ := miniAt(t, s, 100, 100, 200, 200)
 	for _, label := range []string{"Open MixMusic", "Close the mini player", "Previous", "Pause", "Next", "Seek", "Queue"} {
 		r, ok := tt.Find(label)
@@ -212,7 +212,7 @@ func TestMiniShapeFollows(t *testing.T) {
 	forgetMiniSizes(t)
 	s := miniShell(t, nil)
 	_, f := miniAt(t, s, 100, 100, 420, 132)
-	s.set.MiniShape = settings.MiniCard
+	s.setPref(func(st *settings.Settings) { st.MiniShape = settings.MiniCard })
 	s.win = nil
 	s.mini.win.invalidate()
 	f.settle(t, s)
@@ -246,9 +246,11 @@ func TestMiniShapeDrag(t *testing.T) {
 	} {
 		forgetMiniSizes(t)
 		s := miniShell(t, nil)
-		s.set.MiniShape = map[bool]string{true: settings.MiniStrip, false: settings.MiniBar}[c.from[1] == 64]
+		s.setPref(func(st *settings.Settings) {
+			st.MiniShape = map[bool]string{true: settings.MiniStrip, false: settings.MiniBar}[c.from[1] == 64]
+		})
 		if c.from[1] == 436 {
-			s.set.MiniShape = settings.MiniCard
+			s.setPref(func(st *settings.Settings) { st.MiniShape = settings.MiniCard })
 		}
 		_, f := miniAt(t, s, 100, 100, c.from[0], c.from[1])
 		dragMini(t, s, f, c.to[0], c.to[1], 500*time.Millisecond)
@@ -317,9 +319,9 @@ func TestMiniShapeCommands(t *testing.T) {
 		}
 		found++
 		// From another shape, so that the command changes something.
-		s.set.MiniShape = settings.MiniCard
+		s.setPref(func(st *settings.Settings) { st.MiniShape = settings.MiniCard })
 		if shape == settings.MiniCard {
-			s.set.MiniShape = settings.MiniStrip
+			s.setPref(func(st *settings.Settings) { st.MiniShape = settings.MiniStrip })
 		}
 		cmd.run()
 		if s.set.MiniShape != shape {

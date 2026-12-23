@@ -194,7 +194,7 @@ func TestSaveKeepsAReload(t *testing.T) {
 	if s.set.Theme == "aurora" {
 		t.Fatal("the window heard of the edit already")
 	}
-	s.set.Density = settings.DensityCompact
+	s.setPref(func(st *settings.Settings) { st.Density = settings.DensityCompact })
 	s.save()
 	got := s.svc.Preferences.Get()
 	if got.Theme != "aurora" || got.Crossfade != 6 || got.Density != settings.DensityCompact {
@@ -205,7 +205,7 @@ func TestSaveKeepsAReload(t *testing.T) {
 		t.Errorf("the window has %q, %q", s.set.Theme, s.set.Density)
 	}
 	// And the next change keeps both.
-	s.set.FontScale = 1.1
+	s.setPref(func(st *settings.Settings) { st.FontScale = 1.1 })
 	s.save()
 	if got := s.svc.Preferences.Get(); got.Theme != "aurora" || got.FontScale != 1.1 || got.Density != settings.DensityCompact {
 		t.Errorf("the settings are %q, %v, %q", got.Theme, got.FontScale, got.Density)

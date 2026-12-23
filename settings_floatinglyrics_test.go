@@ -5,6 +5,8 @@ import (
 	"testing"
 
 	"github.com/egoist/mygo/ui"
+
+	"github.com/fzn0x/mixmusic/internal/settings"
 )
 
 // TestFloatingLyricsRows shows the switch of the floating lyrics in
@@ -55,7 +57,7 @@ func TestFloatingLyricsRows(t *testing.T) {
 	if got := s.svc.Preferences.Get(); !got.FloatingLyricsLocked || got.FloatingLyricsNext {
 		t.Errorf("the switches left them locked %v, with the next line %v", got.FloatingLyricsLocked, got.FloatingLyricsNext)
 	}
-	s.set.FloatingLyricsColor = "#ff8800"
+	s.setPref(func(st *settings.Settings) { st.FloatingLyricsColor = "#ff8800" })
 	s.save()
 	show(s, tt, "/settings/desktop")
 	if _, ok := tt.Access("Your colour"); !ok {

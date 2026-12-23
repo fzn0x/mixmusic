@@ -14,7 +14,7 @@ import (
 // take them: the rate heard is heard.
 func playInMood(t *testing.T, s *shell, m settings.Mood, speed, heard float64) {
 	t.Helper()
-	s.set.SoundMood.Mood, s.set.SongSpeed = m, speed
+	s.setPref(func(st *settings.Settings) { st.SoundMood.Mood, st.SongSpeed = m, speed })
 	s.save()
 	if !s.p.State().Playing {
 		s.p.PlayTracks(testTracks, 0)
@@ -52,7 +52,7 @@ func TestSoundMoodSettings(t *testing.T) {
 	if got := s.svc.Preferences.Get().SoundMood; got.Mood != settings.Mood8D || got.Direction != settings.RightToLeft {
 		t.Errorf("right to left keeps %+v", got)
 	}
-	s.set.SoundMood.Period = 12.5
+	s.setPref(func(st *settings.Settings) { st.SoundMood.Period = 12.5 })
 	s.save()
 	tt.Frame()
 	if !tt.HasText("One turn every 12.5 s.") {
@@ -130,7 +130,7 @@ func TestMoodLocked(t *testing.T) {
 			t.Errorf("a song in MixMusic's player: %s is %q", m, why)
 		}
 	}
-	s.st.Live = true
+	s.editPlay(func(st *player.State) { st.Live = true })
 	if got := s.moodLocked(settings.MoodNightcore); got != "a live stream plays as it's broadcast" {
 		t.Errorf("Nightcore on a live stream: %q", got)
 	}

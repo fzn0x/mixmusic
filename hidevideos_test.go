@@ -8,6 +8,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -24,7 +25,7 @@ var (
 // Shorts, as the switches do, and the player, as the app tells it.
 func hidingVideos(t *testing.T, s *shell) {
 	t.Helper()
-	s.set.HideMusicVideos, s.set.HideShortsPlaylists = true, true
+	s.setPref(func(st *settings.Settings) { st.HideMusicVideos, st.HideShortsPlaylists = true, true })
 	s.save()
 	if got := s.svc.Preferences.Get(); !got.HideMusicVideos || !got.HideShortsPlaylists {
 		t.Fatal("hiding music videos and Shorts playlists wasn't saved")
@@ -74,7 +75,7 @@ func TestHideVideosLists(t *testing.T) {
 		t.Errorf("hiding, Home lacks Low Water: %q", tt.Texts())
 	}
 
-	s.set.HideMusicVideos, s.set.HideShortsPlaylists = false, false
+	s.setPref(func(st *settings.Settings) { st.HideMusicVideos, st.HideShortsPlaylists = false, false })
 	s.save()
 	show(s, tt, "/")
 	if !tt.HasText("Harbour Lights (Official Video)") || !tt.HasText("Harbour Shorts") {

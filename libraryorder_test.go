@@ -19,7 +19,7 @@ import (
 func libraryShell(t *testing.T) *shell {
 	t.Helper()
 	s := newTestShell(t)
-	s.set.SidebarCollapsed = true
+	s.setPref(func(st *settings.Settings) { st.SidebarCollapsed = true })
 	s.save()
 	return s
 }
@@ -214,7 +214,7 @@ func TestMixesMoveWithKeys(t *testing.T) {
 	if got, want := mixesKept(t, s), []string{"B", "A", "C"}; !slices.Equal(got, want) {
 		t.Errorf("after Alt+Left, the library keeps %q, want %q", got, want)
 	}
-	s.set.MixesSort = settings.MixesByTitle
+	s.setPref(func(st *settings.Settings) { st.MixesSort = settings.MixesByTitle })
 	s.save()
 	tt.Frame()
 	focusOn(t, tt, "A")
@@ -230,7 +230,7 @@ func TestMixesMoveWithKeys(t *testing.T) {
 func TestPinMix(t *testing.T) {
 	s := libraryShell(t)
 	ids := makeMixes(t, s, "Banjo", "apples", "Cello")
-	s.set.MixesSort = settings.MixesByTitle
+	s.setPref(func(st *settings.Settings) { st.MixesSort = settings.MixesByTitle })
 	s.save()
 	tt := tester(t, s)
 	show(s, tt, "/library/mixes")

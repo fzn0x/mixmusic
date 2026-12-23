@@ -7,6 +7,8 @@ import (
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
+
+	"github.com/fzn0x/mixmusic/internal/settings"
 )
 
 // keptAbove records what the windows were told of staying on top, in
@@ -182,7 +184,7 @@ func TestKeepOnTopMenu(t *testing.T) {
 		t.Errorf("the item saved keepOnTop %v, told the window %v", s.svc.Preferences.Get().KeepOnTop, told())
 	}
 	// Turned off elsewhere, it's no longer checked.
-	s.set.KeepOnTop = false
+	s.setPref(func(st *settings.Settings) { st.KeepOnTop = false })
 	s.save()
 	tt.Frame()
 	if item.Checked || !slices.Equal(told(), []bool{true, false}) {

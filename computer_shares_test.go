@@ -210,7 +210,7 @@ func TestComputerShareSMB(t *testing.T) {
 	}
 
 	n := settings.NetworkShare{ID: "0123456789abcdef", Kind: settings.ShareSMB, Address: "smb://nas.example.com/music", User: "alice"}
-	s.set.NetworkShares = []settings.NetworkShare{n}
+	s.setPref(func(st *settings.Settings) { st.NetworkShares = []settings.NetworkShare{n} })
 	f := localfiles.Folder{Path: localfiles.ShareRoot(n.ID), Problem: localfiles.ProblemUnencrypted}
 	if got, want := s.problemWords(f), s.lk.sentence(locales.ErrorShareUnencrypted("nas.example.com")); got != want {
 		t.Errorf("the problem says %q, want %q", got, want)

@@ -88,7 +88,7 @@ func (t tint) color(now time.Time) ui.Color {
 	}
 	e := float64(ui.EaseOut(max(f, 0)))
 	m := func(a, b uint8) uint8 { return uint8(math.Round(float64(a) + (float64(b)-float64(a))*e)) }
-	return ui.Color{R: m(t.from.R, t.to.R), G: m(t.from.G, t.to.G), B: m(t.from.B, t.to.B), A: m(t.from.A, t.to.A)}
+	return col(color.NRGBA{R: m(t.from.R, t.to.R), G: m(t.from.G, t.to.G), B: m(t.from.B, t.to.B), A: m(t.from.A, t.to.A)})
 }
 
 // paintWash washes the top of Greenroom's ground in c, strongest at the

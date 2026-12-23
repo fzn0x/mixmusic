@@ -91,7 +91,7 @@ func TestDiscordStatusRows(t *testing.T) {
 		t.Error("the switch didn't save discordKeepWhilePaused")
 	}
 
-	s.set.DiscordPresence = false
+	s.setPref(func(st *settings.Settings) { st.DiscordPresence = false })
 	s.save()
 	tt.Frame()
 	for _, text := range []string{"Preview", "Listening to", "First line", "Large picture", "Button 1", "Keep while paused"} {
@@ -226,7 +226,7 @@ func TestDiscordStatusName(t *testing.T) {
 	if got := s.svc.Preferences.Get().DiscordName; got != "" {
 		t.Fatalf("new install Listening to = %q, want empty", got)
 	}
-	s.set.DiscordAppID = "123456789012345678"
+	s.setPref(func(st *settings.Settings) { st.DiscordAppID = "123456789012345678" })
 	s.save()
 	tt.Frame()
 	if _, ok := tt.Find("Listening to your application"); !ok {
@@ -267,7 +267,7 @@ func TestDiscordStatusName(t *testing.T) {
 	if _, ok := tt.Find("Listening to your application"); !ok {
 		t.Errorf("after reset with custom app ID, the preview header shows %q", tt.Texts())
 	}
-	s.set.DiscordAppID = ""
+	s.setPref(func(st *settings.Settings) { st.DiscordAppID = "" })
 	s.save()
 	tt.Frame()
 	if _, ok := tt.Find("Listening to MixMusic"); !ok {
@@ -325,7 +325,7 @@ func TestDiscordApplicationNeeded(t *testing.T) {
 		}
 		// The user's own application shows as theirs either way, and the
 		// row claims nothing of what Discord shows that is no longer so.
-		s.set.DiscordAppID = "123456789012345678"
+		s.setPref(func(st *settings.Settings) { st.DiscordAppID = "123456789012345678" })
 		s.save()
 		show(s, tt, "/settings/desktop")
 		if _, ok := tt.Find("Listening to your application"); !ok {

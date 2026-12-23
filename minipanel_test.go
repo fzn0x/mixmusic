@@ -249,7 +249,7 @@ func TestMiniPanelSizes(t *testing.T) {
 // shorter than the player and the panel, and back.
 func TestMiniPanelZoom(t *testing.T) {
 	s := miniShell(t, nil)
-	s.set.Zoom = 1.25
+	s.setPref(func(st *settings.Settings) { st.Zoom = 1.25 })
 	tt, f := miniAt(t, s, 100, 100, 525, 165)
 	click(t, s, tt, "Queue")
 	f.settle(t, s)

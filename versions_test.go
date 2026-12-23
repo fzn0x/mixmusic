@@ -8,6 +8,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 )
 
 // versionAlbum is an album of Ada Field's whose page holds one track,
@@ -87,7 +88,7 @@ func TestAlbumVersionsTile(t *testing.T) {
 // has the explicit one.
 func TestAlbumVersionsPreferClean(t *testing.T) {
 	s := kitesShell(t)
-	s.set.CleanVersions = true
+	s.setPref(func(st *settings.Settings) { st.CleanVersions = true })
 	tt := tester(t, s)
 	show(s, tt, artistPath("ar-ada"))
 	click(t, s, tt, "Kites")

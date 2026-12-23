@@ -25,7 +25,7 @@ func newZoomShell(t *testing.T) *shell {
 		t.Fatal(err)
 	}
 	s.drain()
-	s.set = set
+	s.setPref(func(st *settings.Settings) { *st = set })
 	return s
 }
 
@@ -115,7 +115,7 @@ func TestZoomRoom(t *testing.T) {
 		t.Error("shownZoom")
 	}
 	// Spotify Connect's devices button and the plugins' pages need room.
-	s.set.SpotifyPlayback = settings.SpotifyPlaybackConnect
+	s.setPref(func(st *settings.Settings) { st.SpotifyPlayback = settings.SpotifyPlaybackConnect })
 	if r := s.room(1920, 1080); math.Abs(r-1920.0/1050) > 1e-6 {
 		t.Errorf("room with the devices button %v", r)
 	}
@@ -125,7 +125,7 @@ func TestZoomRoom(t *testing.T) {
 // that command, and the zoom's command without it.
 func TestZoomKeysGivenAway(t *testing.T) {
 	s := newZoomShell(t)
-	s.set.Shortcuts = map[string]string{"player.mute": "Mod+0"}
+	s.setPref(func(st *settings.Settings) { st.Shortcuts = map[string]string{"player.mute": "Mod+0"} })
 	tt := tester(t, s)
 	s.setZoom(1.25)
 	s.drain()
@@ -160,7 +160,7 @@ func TestPlusKeys(t *testing.T) {
 		{"Mod+Shift+= given to Mute", map[string]string{"player.mute": "Mod+Shift+="}, ""},
 		{"back to the defaults", map[string]string{}, "CmdOrCtrl+Plus"},
 	} {
-		s.set.Shortcuts = c.shortcuts
+		s.setPref(func(st *settings.Settings) { st.Shortcuts = c.shortcuts })
 		s.zoomInKey()
 		if s.plusKeys() != (c.want != "") || s.zoomIn.Accelerator != c.want {
 			t.Errorf("%s: the keys of + %v, the menu's key %q, want %q", c.what, s.plusKeys(), s.zoomIn.Accelerator, c.want)

@@ -5,6 +5,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -44,7 +45,7 @@ func TestServiceSwitches(t *testing.T) {
 	if tt.HasText(locales.AccountSettingsSpotifyMethodTitle()) || !tt.HasText(s.lk.words(locales.AccountSettingsYouTubeSignInTitle())) {
 		t.Errorf("Spotify off, the sign-ins are %q", tt.Texts())
 	}
-	s.set.YouTubeMusicOn = false
+	s.setPref(func(st *settings.Settings) { st.YouTubeMusicOn = false })
 	s.save()
 	tt.Frame()
 	if tt.HasText(s.lk.words(locales.AccountSettingsYouTubeSignInTitle())) {
@@ -85,7 +86,7 @@ func TestServicesOffLeavePages(t *testing.T) {
 			t.Fatalf("both on, %s doesn't show %q: %q", p.path, p.text, tt.Texts())
 		}
 	}
-	s.set.SpotifyOn = false
+	s.setPref(func(st *settings.Settings) { st.SpotifyOn = false })
 	s.save()
 	for _, p := range spotify {
 		if shows(p.path, p.text) {
@@ -97,7 +98,7 @@ func TestServicesOffLeavePages(t *testing.T) {
 			t.Errorf("Spotify off, %s doesn't show YouTube Music's %q", p.path, p.text)
 		}
 	}
-	s.set.SpotifyOn, s.set.YouTubeMusicOn = true, false
+	s.setPref(func(st *settings.Settings) { st.SpotifyOn, st.YouTubeMusicOn = true, false })
 	s.save()
 	for _, p := range youtube {
 		if shows(p.path, p.text) {

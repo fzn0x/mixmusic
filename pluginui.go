@@ -5,6 +5,7 @@ import (
 	"reflect"
 	"slices"
 	"strconv"
+	"strings"
 	"sync"
 
 	"github.com/egoist/mygo/style"
@@ -150,6 +151,14 @@ func (s *shell) pluginSignal() *ui.Signal[int] {
 	return s.pluginVer
 }
 
+// followPlugins has what is being made, in a binding, made again once what
+// told tells of the plugins changes, rather than at each frame that one's
+// canvas draws.
+func (s *shell) followPlugins(told func() string) {
+	ver := s.pluginSignal()
+	ui.NewMemo(func() string { ver.Get(); return told() }).Get()
+}
+
 // mountView mounts a view of a plugin as what shows it is made, and
 // unmounts it as the last of what shows it goes.
 func (s *shell) mountView(v *plugins.View) {
@@ -172,14 +181,27 @@ func (s *shell) mountView(v *plugins.View) {
 
 // pluginPage is a page a plugin adds, at path.
 func (s *shell) pluginPage(path string) {
-	page := s.plugins.Page(path)
-	if page == nil {
-		s.lost(locales.PluginUILost())
-		return
-	}
-	s.pageScroll(func() {
-		s.pageHeader(page.Title, nil, nil)
-		s.pluginView("plugin-page", page.View)
+	// The plugin may start after the page shows, and stop.
+	ver, pg := s.pluginSignal(), s.cur
+	view := ui.NewMemo(func() *plugins.View {
+		ver.Get()
+		if page := s.plugins.Page(path); page != nil {
+			return page.View
+		}
+		return nil
+	})
+	ui.DynamicOn(view.Get, func(*plugins.View) {
+		s.inPage(pg, func() {
+			page := s.plugins.Page(path)
+			if page == nil {
+				s.lost(locales.PluginUILost())
+				return
+			}
+			s.pageScroll(func() {
+				s.pageHeader(page.Title, nil, nil)
+				s.pluginView("plugin-page", page.View)
+			})
+		})
 	})
 }
 
@@ -207,15 +229,40 @@ func (s *shell) pluginWidgets() {
 // elements change.
 func (s *shell) pluginView(key string, v *plugins.View) {
 	s.mountView(v)
+	// Gone, unless it is made again at once, its inputs' texts go with it.
+	c := ui.Current()
+	ui.OnCleanup(func() {
+		c.Post(func() {
+			if s.viewUses[v] == 0 {
+				s.dropDrafts(key, nil)
+			}
+		})
+	})
 	ver := s.pluginSignal()
 	nodes := ui.NewMemoFunc(func() []plugins.Node { ver.Get(); return v.Nodes() }, func(a, b []plugins.Node) bool { return reflect.DeepEqual(a, b) })
 	ui.Column().Style(style.Gap(16), style.Align(style.Start)).Children(func() {
 		ui.Dynamic(func() {
+			was := s.pluginInputs
+			s.pluginInputs = map[string]bool{}
 			for i, n := range nodes.Get() {
 				s.pluginNode(key+"-"+count(i), v, n)
 			}
+			// An input the plugin took away keeps no text for the next in
+			// its place.
+			s.dropDrafts(key, s.pluginInputs)
+			s.pluginInputs = was
 		})
 	})
+}
+
+// dropDrafts forgets the texts of the inputs of the view shown as key, but
+// for those kept.
+func (s *shell) dropDrafts(key string, kept map[string]bool) {
+	for k := range s.pluginDrafts {
+		if strings.HasPrefix(k, key+"-") && !kept[k] {
+			delete(s.pluginDrafts, k)
+		}
+	}
 }
 
 func (s *shell) pluginNode(key string, v *plugins.View, n plugins.Node) {
@@ -305,6 +352,7 @@ func (s *shell) pluginNode(key string, v *plugins.View, n plugins.Node) {
 		if s.pluginDrafts == nil {
 			s.pluginDrafts = map[string]*ui.Signal[string]{}
 		}
+		s.pluginInputs[inputKey] = true
 		draft, ok := s.pluginDrafts[inputKey]
 		if !ok {
 			draft = ui.NewSignal(n.Value)

@@ -24,8 +24,13 @@ var spotifyPlaysHere = app.SpotifyPlaysHere()
 // signed out, or with a web session that can't stream, In MixMusic plays
 // them from YouTube Music, in MixMusic's engine. It changes with the
 // settings and the sign-in alone (#1516).
-func (s *shell) spotifyPlays() settings.SpotifyPlayback {
-	return app.PlayerSpotifyPlays(s.set.SpotifyPlays(), s.accounts().Spotify)
+func (s *shell) spotifyPlays() settings.SpotifyPlayback { return s.spotifyPlaysOf(s.set) }
+
+// spotifyPlaysOf is spotifyPlays of the settings set: a binding gives it
+// s.prefs.Get(), and follows the choice and the sign-in (the accounts'
+// load) both.
+func (s *shell) spotifyPlaysOf(set settings.Settings) settings.SpotifyPlayback {
+	return app.PlayerSpotifyPlays(set.SpotifyPlays(), s.accounts().Spotify)
 }
 
 func init() { addSettings("playback", 10, (*shell).spotifyTrackSettings) }

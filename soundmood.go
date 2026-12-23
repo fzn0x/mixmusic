@@ -54,7 +54,7 @@ func (s *shell) moodLocked(m settings.Mood) string {
 	switch {
 	case src != nil && src.Mode != player.ModeStream:
 		return locales.MoodLockedSpotify()
-	case src == nil && playing && cur.Track.Source == media.SourceSpotify && set.SpotifyPlays() != settings.SpotifyPlaybackMatch:
+	case src == nil && playing && cur.Track.Source == media.SourceSpotify && s.spotifyPlaysOf(set) != settings.SpotifyPlaybackMatch:
 		return locales.MoodLockedSpotify()
 	case playing && cur.Track.IsEpisode():
 		return locales.MoodLockedEpisode()

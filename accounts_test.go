@@ -76,8 +76,9 @@ func TestRefusedSpotifySignOut(t *testing.T) {
 func TestAccountFaultsInTheLanguage(t *testing.T) {
 	s := newTestShell(t)
 	tt := testerOf(t, s, 1280, 1800)
-	tt.SetLocale("en-XA")
 	usePseudoLocale(t)
+	tt.SetLocale("en-XA")
+	t.Cleanup(func() { tt.SetLocale("") })
 	s.loads["accounts"] = &loaded[app.AccountsStatus]{done: true, value: app.AccountsStatus{
 		Spotify: app.SpotifyAccount{SignedIn: true, Error: spotify.ErrSignInExpired.Error(), Fault: spotify.ErrSignInExpired},
 		YouTube: app.YouTubeAccount{SignedIn: true, Error: youtube.ErrSessionRejected.Error(), Fault: youtube.ErrSessionRejected},

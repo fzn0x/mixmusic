@@ -131,6 +131,7 @@ func TestPseudoLocaleCacheSettings(t *testing.T) {
 	s.refresh()
 	tt := testerOf(t, s, 1280, 4000)
 	tt.SetLocale("en-XA")
+	t.Cleanup(func() { tt.SetLocale("") })
 	show(s, tt, "/settings/playback")
 	// Verify cache folder path (if shown) is allowed as non-localized text.
 	var paths []string

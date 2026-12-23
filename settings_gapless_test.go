@@ -55,6 +55,7 @@ func TestGaplessAlbumsRowInTheLanguage(t *testing.T) {
 	s.save()
 	tt := testerOf(t, s, 1280, 4000)
 	tt.SetLocale("en-XA")
+	t.Cleanup(func() { tt.SetLocale("") })
 	show(s, tt, "/settings/playback")
 	xa := locales.In("en-XA")
 	for _, text := range []string{xa.CrossfadeGapless(), xa.CrossfadeGaplessDesc()} {

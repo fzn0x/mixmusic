@@ -254,6 +254,7 @@ func TestPseudoLocaleHeadphones(t *testing.T) {
 	s.save()
 	tt := testerOf(t, s, 1280, 2000)
 	tt.SetLocale("en-XA")
+	t.Cleanup(func() { tt.SetLocale("") })
 	xa := locales.In("en-XA")
 	show(s, tt, "/settings/playback")
 	if want := xa.EqualizerHeadphonesProfileRig("Acme One", "Lab A", "711"); !tt.HasText(want) {

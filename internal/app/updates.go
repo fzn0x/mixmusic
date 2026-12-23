@@ -24,6 +24,43 @@ import (
 // releasesAPI answers with the newest release of MixMusic.
 const releasesAPI = "https://api.github.com/repos/fzn0x/mixmusic/releases/latest"
 
+// releaseDownloads is where the newest release's files are, by name.
+const releaseDownloads = "https://github.com/fzn0x/mixmusic/releases/latest/download/"
+
+// The Linux and macOS files of a release are named for what MixMusic needs
+// there since 0.5.15, on MyGo 1.0: GTK 4.14 with WebKitGTK 6.0, and macOS 13.
+// MixMusic 0.5.14 and before look for them by their old names, find none,
+// and so neither install a version that the systems they may run on, as
+// Ubuntu 22.04 or macOS 12, can't start, nor offer its download: their
+// notice links the release's page, whose notes say what it needs. Windows'
+// files keep their names, and so do the Flatpaks, whose runtime brings GTK.
+const (
+	linuxFiles = "linux-gtk4"
+	macFiles   = "macos13"
+)
+
+// updateTarget is what the update files of a copy on goos for arch are
+// named for: update-<target>.json and mixmusic-<version>-<target>.tar.gz.
+func updateTarget(goos, arch string) string {
+	switch goos {
+	case "linux":
+		return linuxFiles + "-" + arch
+	case "darwin":
+		return "darwin-" + macFiles + "-" + arch
+	}
+	return goos + "-" + arch
+}
+
+// updateFeed is where a copy on goos reads the newest version's update
+// manifest: MyGo's own feed, of update-<os>-<arch>.json, nil, but for the
+// files named anew (updateTarget).
+func updateFeed(goos string) mygo.UpdateSource {
+	if goos != "linux" && goos != "darwin" {
+		return nil
+	}
+	return taggedManifest(releaseDownloads + "update-" + updateTarget(goos, runtime.GOARCH) + ".json")
+}
+
 const (
 	// firstUpdateCheck is how long after start MixMusic looks for a new
 	// version.
@@ -104,6 +141,9 @@ func (a *App) watchUpdates() {
 	// MyGo's updater downloads through the proxy of every other request
 	// too, rather than reading the system's settings itself.
 	mygo.Updater.SetHTTPClient(updateClient)
+	if feed := updateFeed(runtime.GOOS); feed != nil {
+		mygo.Updater.SetSource(feed)
+	}
 	if kind := installKind(); kind == "development" || kind == "ios" {
 		return
 	}
@@ -280,8 +320,8 @@ type Release struct {
 	// File is the name of that file.
 	File string `json:"file"`
 	// manifest is the address of the release's update manifest for this
-	// platform, update-<os>-<arch>.json, under the release's own tag; ""
-	// when the release has none.
+	// platform, update-<target>.json (updateTarget), under the release's
+	// own tag; "" when the release has none.
 	manifest string
 }
 
@@ -342,7 +382,7 @@ func (a *App) checkTagged(ctx context.Context, failed error) (*mygo.Update, erro
 	}
 	mygo.Updater.SetSource(taggedManifest(r.manifest))
 	// The update Check returns keeps downloading from this source.
-	defer mygo.Updater.SetSource(nil)
+	defer mygo.Updater.SetSource(updateFeed(runtime.GOOS))
 	return mygo.Updater.Check(ctx)
 }
 
@@ -446,7 +486,7 @@ func latestRelease(ctx context.Context, client *http.Client, api, kind, arch, ru
 		}
 	}
 	for _, a := range gh.Assets {
-		if a.Name == "update-"+runtime.GOOS+"-"+arch+".json" {
+		if a.Name == "update-"+updateTarget(runtime.GOOS, arch)+".json" {
 			r.manifest = a.URL
 		}
 	}
@@ -490,15 +530,15 @@ func releaseFile(kind, version, arch string) string {
 	case "portable":
 		return fmt.Sprintf("mixmusic-%s-windows-%s-portable.zip", version, arch)
 	case "app":
-		return fmt.Sprintf("mixmusic-%s-macos-universal.dmg", version)
+		return fmt.Sprintf("mixmusic-%s-%s-universal.dmg", version, macFiles)
 	case "archive":
-		return fmt.Sprintf("mixmusic-%s-linux-%s.tar.gz", version, arch)
+		return fmt.Sprintf("mixmusic-%s-%s-%s.tar.gz", version, linuxFiles, arch)
 	case "deb":
-		return fmt.Sprintf("mixmusic-%s-linux-%s.deb", version, arch)
+		return fmt.Sprintf("mixmusic-%s-%s-%s.deb", version, linuxFiles, arch)
 	case "rpm":
-		return fmt.Sprintf("mixmusic-%s-linux-%s.rpm", version, arch)
+		return fmt.Sprintf("mixmusic-%s-%s-%s.rpm", version, linuxFiles, arch)
 	case "appimage":
-		return fmt.Sprintf("mixmusic-%s-linux-%s.AppImage", version, arch)
+		return fmt.Sprintf("mixmusic-%s-%s-%s.AppImage", version, linuxFiles, arch)
 	case "flatpak":
 		return fmt.Sprintf("mixmusic-%s-linux-%s.flatpak", version, arch)
 	case "android", "android-tv":

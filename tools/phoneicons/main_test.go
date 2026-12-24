@@ -65,7 +65,8 @@ func TestRingsOf(t *testing.T) {
 
 // TestIcons keeps brand's icons as the tool draws them from brand/icon.png:
 // of their sizes, the rings across their width in the middle, with
-// transparent corners and edges, where Android's launchers mask.
+// transparent corners and edges, where Android's launchers mask, or black
+// ones, which iOS masks: a clear pixel there would show white.
 func TestIcons(t *testing.T) {
 	brand := filepath.Join("..", "..", "brand")
 	src, err := readPNG(filepath.Join(brand, "icon.png"))
@@ -84,7 +85,7 @@ func TestIcons(t *testing.T) {
 		if b := got.Bounds(); b.Dx() != ic.size || b.Dy() != ic.size {
 			t.Errorf("%s is %v, not %d pixels square", ic.file, b, ic.size)
 		}
-		want := place(rings, ic.size, ic.width)
+		want := ic.draw(rings)
 		for _, at := range [][2]int{{0, 0}, {ic.size - 1, ic.size / 2}, {ic.size / 2, ic.size / 2}, {ic.size / 4, ic.size / 2}, {ic.size * 3 / 4, ic.size / 2}} {
 			wr, wg, wb, wa := want.At(at[0], at[1]).RGBA()
 			r, g, b, a := got.At(at[0], at[1]).RGBA()
@@ -97,7 +98,8 @@ func TestIcons(t *testing.T) {
 		edge := int(float64(ic.size) * (1 - ic.width) / 2)
 		for y := 0; y < ic.size; y++ {
 			for _, x := range []int{edge - 2, ic.size - edge + 1} {
-				if _, _, _, a := got.At(x, y).RGBA(); a != 0 {
+				r, _, _, a := got.At(x, y).RGBA()
+				if r != 0 || (a == 0xffff) != ic.filled || (a == 0) == ic.filled {
 					t.Fatalf("%s shows at (%d, %d), past the rings' width", ic.file, x, y)
 				}
 			}

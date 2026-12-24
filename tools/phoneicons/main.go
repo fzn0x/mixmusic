@@ -5,6 +5,9 @@
 //     icon, the rings alone on transparency, inside the middle of the square
 //     that launchers mask to a circle, a squircle or a rounded square, over
 //     the black of android.adaptiveIcon.background;
+//   - brand/ios-icon.png, the icon of iPhones and iPads (#1463), the rings
+//     on black to the square's edges, whose corners iOS rounds itself: the
+//     app's icon has a clear margin, which showed white there;
 //   - brand/launch.png, the logo iOS shows centred on black while
 //     MixMusic starts (ios.launchScreen.image);
 //   - the TV's banner, which Android TV's home screen shows (#1013), the
@@ -38,22 +41,38 @@ import (
 // pink is the rings' colour, brand/mark.svg's fill.
 var pink = color.NRGBA{0xe6, 0x00, 0x7e, 0xff}
 
-// An icon is a square PNG of the rings on transparency: size pixels, the
-// rings across width of it, centred.
+// An icon is a square PNG of the rings, on transparency or, filled, on the
+// black of the icon's tile: size pixels, the rings across width of it,
+// centred.
 type icon struct {
-	file  string
-	size  int
-	width float64
+	file   string
+	size   int
+	width  float64
+	filled bool
+}
+
+// draw draws the icon.
+func (ic icon) draw(rings *image.NRGBA) *image.NRGBA {
+	img := place(rings, ic.size, ic.width)
+	if !ic.filled {
+		return img
+	}
+	out := image.NewNRGBA(img.Bounds())
+	draw.Draw(out, out.Bounds(), image.Black, image.Point{}, draw.Src)
+	draw.Draw(out, out.Bounds(), img, image.Point{}, draw.Over)
+	return out
 }
 
 // icons are the icons drawn. Android's launchers show the middle 72 of the
 // foreground's 108, and mask that to a circle at most: the rings' widest
 // points, on their middle line, stay within 0.56 of it, well inside the
-// circle's 0.67. iOS shows the launch image at a third of its pixels, a
-// logo 200 points across on any screen.
+// circle's 0.67. On iPhones the rings are as wide as on the icon's own tile.
+// iOS shows the launch image at a third of its pixels, a logo 200 points
+// across on any screen.
 var icons = []icon{
-	{"android-foreground.png", 1024, 0.56},
-	{"launch.png", 600, 0.9},
+	{"android-foreground.png", 1024, 0.56, false},
+	{"ios-icon.png", 1024, 0.58, true},
+	{"launch.png", 600, 0.9, false},
 }
 
 func main() {
@@ -70,7 +89,7 @@ func main() {
 		log.Fatal(err)
 	}
 	for _, ic := range icons {
-		if err := writePNG(filepath.Join(*brand, ic.file), place(rings, ic.size, ic.width)); err != nil {
+		if err := writePNG(filepath.Join(*brand, ic.file), ic.draw(rings)); err != nil {
 			log.Fatal(err)
 		}
 	}

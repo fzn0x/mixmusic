@@ -181,6 +181,9 @@ of its own.
     Material themes';
   - [Archivo](https://github.com/Omnibus-Type/Archivo), by Omnibus-Type,
     the Walnut themes' headings, in its semi-condensed extra bold.
+- **[Braccato](https://github.com/better-lyrics/braccato)**, by Boidushya
+  Bhattacharya and Better Lyrics, whose timing the words of lyrics light by
+  as they are sung.
 - **[Material Color Utilities](https://github.com/material-foundation/material-color-utilities)**,
   by Google, whose HCT colour science the Material themes' colours are a
   port of.

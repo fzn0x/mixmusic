@@ -315,9 +315,17 @@ belongs to its main thread: what finishes elsewhere comes back through
   glyphs of a layout of its own, the same, cut where the song is, the part
   sung in the accent. The song's time moves on from the position the
   player last told, at the track's speed, for 1.5 s at most, so the words
-  fill in frames that only paint again; Reduce Motion lights each word
-  whole as it starts. Lines shown in Unison's Latin letters in their place
-  light whole.
+  fill in frames that only paint again. How far a word is lit, how high a
+  letter rises and how a held note grows and glows are pure functions of
+  the song's time in `internal/wordlight`, so a seek or a late frame needs
+  nothing of its own. On a GPU, `lyricsletters.go` cuts the layout in
+  letters, by glyph clusters, and paints each where its pose puts it;
+  under Reduce Motion, and without a GPU, the line's glyphs stay where they
+  are (`sungLayout.paint`). Either way the light's soft edge is a few clips
+  (`stretches`) of the same glyphs, each a little less lit, not a shader:
+  MyGo draws most frames that hold a shader's fill whole, which took about
+  twice the GPU. Saving the battery lights each word whole as it starts.
+  Lines shown in Unison's Latin letters in their place light whole.
 - **The lyrics' look** (`lyricslook.go`, #604) is Settings' (`Lyrics`'s
   `LyricsTextSize`, `LyricsAlign`, `LyricsSpacing`, `LyricsOthers` and
   `LyricsDuets`, in rows of `settings_lyricslook.go`). `lyricsWith` scales
@@ -394,12 +402,12 @@ belongs to its main thread: what finishes elsewhere comes back through
   on a made-up song's clock (`sungOptions.state`, rebuilt every 250 ms
   while it shows). The style, the size of the text (`Lyrics.LyricsSize`)
   and the ball (`Lyrics.LyricsBall`) are Settings' alone: the stage has no
-  keys of its own. Its glow is a blurred copy of its lit part under it, as
-  the Terminal theme's: `Blur` includes what a `Draw` paints, so the copy
-  follows the words as they light. The ball is not painted by the line it
+  keys of its own. Its glow is the shadow of the glyphs that are lit, alone,
+  under the line's text (`sungGlow`, `lyricsletters.go`), and a text shadow
+  on a line without words' times. The ball is not painted by the line it
   is on: a line blurs and fades as it becomes the line sung, which is when
   the ball lands on it, and the list clips what flies past its edges. The
-  crisp copy's `Draw` only tells a rig (`ballRig`, `lyricsballrig.go`)
+  line's `Draw` only tells a rig (`ballRig`, `lyricsballrig.go`)
   where the words lie (`sungLayout.spots`: the middle of each word, at the
   top of its letters over the row's baseline, `glyphRise`), in the window's
   DIPs from `Element.Bounds`, and where and when the first word of the next

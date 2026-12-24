@@ -92,7 +92,7 @@ The pages that suggest music before you search.
 Lyrics for the track that plays, from several sources, in the lyrics panel and on the now playing page.
 
 - **[Synced lyrics](lyrics.md#synced-and-plain-lyrics).** Shows lyrics that follow the song, lighting the line sung now. A click on a line plays the song from there. *Lyrics panel, Now playing* · since 0.1.0
-- **[Word-by-word lyrics](lyrics.md#word-by-word).** Lights each word of the line sung now as it's sung, for lyrics timed word by word. *Lyrics panel, Now playing* · since 0.5.9
+- **[Word-by-word lyrics](lyrics.md#word-by-word).** Fills each word of the line sung now as it's sung, its letters rising a little and held notes glowing, for lyrics timed word by word. *Lyrics panel, Now playing* · since 0.5.9
 - **[Plain text lyrics](lyrics.md#synced-and-plain-lyrics).** Shows synced lyrics as plain text instead, without following the song. *Lyrics panel, Now playing* · since 0.2.0
 - **[Full-screen lyrics](lyrics.md#full-screen-lyrics).** Covers the window with the lyrics over the blurred cover, with the player's buttons at the left and the next covers at the right. *Lyrics panel, Now playing, Command palette* · since 0.5.12
 - **[Lyrics style and bouncing ball](lyrics.md#full-screen-lyrics).** Chooses the full-screen lyrics' style, text size and a ball that hops from word to word, with a preview. *Settings › Appearance › Lyrics style* · since 0.5.12

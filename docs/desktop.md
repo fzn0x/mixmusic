@@ -348,8 +348,9 @@ the screen the main window is on, and opens where you left it since, at
 the size you gave it, locked or not. It never takes the keyboard, so the
 app you're in keeps it and [notifications](#notifications) of the tracks
 that start still show; it has no taskbar or Dock button, and
-<kbd>Escape</kbd> does nothing to it. It repaints only while a word fills,
-and under your system's reduce motion setting, words light whole.
+<kbd>Escape</kbd> does nothing to it. It repaints only while a word fills
+or its letters move, and under your system's reduce motion setting, words
+only fill.
 
 How it floats depends on your system:
 

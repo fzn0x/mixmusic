@@ -361,17 +361,24 @@ var notesToasts func(s *shell)
 // the look's are the theme's own, so that the accent the artwork gives
 // changes in place, without the window made again: k.accent is
 // style.Palette.Accent then, and accentRaw what it was, for what mixes it.
-// Looks whose other colours follow the accent too, as the tonal designs'
-// and Material's, keep them, and are made again as it changes.
+// What is chosen takes the accent's colours too, or, with tonal controls, a
+// fill of the theme's with an ink of the accent's, which the palette holds
+// as Warning (newLook). Material's looks are made again as the accent
+// changes all the same: every other colour of theirs follows it.
 func tokenAccent(k *look) {
 	k.accentRaw, k.accentTextRaw = k.accent, k.accentText
-	if k.theme.Accent != k.accent || k.theme.AccentText != k.accentText ||
-		k.selected != k.accent || k.selectedText != k.accentText || k.selectedSub != k.accentText.Alpha(0.78) ||
-		k.rule != k.accent.Alpha(0.45) {
+	if k.theme.Accent != k.accent || k.theme.AccentText != k.accentText || k.rule != k.accent.Alpha(0.45) {
+		return
+	}
+	switch {
+	case k.selected == k.accent && k.selectedText == k.accentText && k.selectedSub == k.accentText.Alpha(0.78):
+		k.selected, k.selectedText, k.selectedSub = style.Palette.Accent, style.Palette.AccentText, style.Palette.AccentText.Alpha(0.78)
+	case k.tonal && k.selectedText == k.theme.Warning:
+		k.selectedText = style.Palette.Warning
+	default:
 		return
 	}
 	k.accent, k.accentText = style.Palette.Accent, style.Palette.AccentText
-	k.selected, k.selectedText, k.selectedSub = style.Palette.Accent, style.Palette.AccentText, style.Palette.AccentText.Alpha(0.78)
 	k.rule = style.Palette.Accent.Alpha(0.45)
 }
 

@@ -148,11 +148,15 @@ func (s *shell) showPage(page ui.Element) *ui.ScrollState {
 	// scrolled it by then. A window made again meanwhile takes the place on.
 	pg.at = sp.take(s.cur.visit, pg)
 	type at struct{ y, most float32 }
-	going, put := pg.at > 0, float32(0)
+	going, put := pg.at > 0, pg.at
+	if going {
+		// From its first frame, where it is as tall by then.
+		pg.scroll.ScrollTo(0, put)
+	}
 	ui.Watch(func() at { return at{pg.scroll.Y(), pg.scroll.MaxY()} }, func(v, was at) {
 		switch {
 		case s.layout.Peek() != pg.layout:
-		case going && stillAt(v.y, min(put, v.most)):
+		case going && (stillAt(v.y, min(put, v.most)) || stillAt(v.y, min(put, was.most))):
 			// There is no room to scroll until it is laid out.
 			if v.most != was.most {
 				put, going = min(pg.at, v.most), v.most < pg.at

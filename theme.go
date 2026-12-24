@@ -256,6 +256,13 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 	t.AccentHover = col(mix(accent, text, 0.14))
 	t.AccentPressed = col(mix(accent, bg, 0.14))
 	t.Danger, t.Success, t.Warning = k.danger, k.success, k.tiles[3]
+	if k.tonal {
+		// The ink of what is chosen, which follows the accent: MixMusic
+		// shows nothing of MyGo's that draws a warning's colour, so the
+		// palette carries the ink in its place, and it changes without the
+		// window made again (tokenAccent).
+		t.Warning = k.selectedText
+	}
 	t.Selection, t.Focus = col(alpha(accent, 0.35)), k.accent
 	// Toasts are inverted, an ink block with ground-coloured text.
 	t.Inverse, t.InverseText = k.text, k.bg

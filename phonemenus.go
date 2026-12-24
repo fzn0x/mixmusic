@@ -41,6 +41,9 @@ type phoneMenus struct {
 	levels []menuLevel
 	// tall is how tall the menu may be: it scrolls what it holds more.
 	tall float32
+	// keys is whether keys go through the menu that shows: a TV's remote's
+	// always, and a keyboard's from the first one pressed.
+	keys *ui.Signal[bool]
 }
 
 // menuLevel is a menu, by what fills it, and a submenu's name.
@@ -53,6 +56,7 @@ func (s *shell) phoneMenu() *phoneMenus {
 	pm := &s.menus
 	if pm.open == nil {
 		pm.open, pm.dims, pm.from = ui.NewSignal(false), ui.NewSignal(false), ui.NewSignal(0)
+		pm.keys = ui.NewSignal(television())
 	}
 	return pm
 }
@@ -104,9 +108,9 @@ func (s *shell) submenu(m *ui.Menu, label string, fill func(m *ui.Menu)) *ui.Men
 
 // menuHead starts a phone's or a tablet's menu with what it is of, as the
 // sheet covers it: the menu of a computer shows beside it. It stays at the
-// menu's top as the rest scrolls under it (#1586), but for a remote or a
-// keyboard: MyGo brings the row their keys go to up to the menu's edge,
-// under the head.
+// menu's top as the rest scrolls under it (#1586), but once keys go through
+// the menu: MyGo brings the row they are on up to the menu's edge, under
+// the head.
 func (s *shell) menuHead(m *ui.Menu, title, about string) {
 	if !s.sheetMenus() {
 		return
@@ -123,10 +127,7 @@ func (s *shell) menuHead(m *ui.Menu, title, about string) {
 		}
 	}
 	m.Item(name).Disabled(true).Content(func(ui.MenuItemContent) {
-		head := ui.Column().Children(words)
-		if television() || s.keyboardSeen {
-			return
-		}
+		head, keys := ui.Column().Children(words), s.phoneMenu().keys
 		whole := head.InView(ui.InViewOptions{Amount: 1})
 		// It is in view from the first frame on, not before it.
 		seen := ui.NewSignal(false)
@@ -135,7 +136,7 @@ func (s *shell) menuHead(m *ui.Menu, title, about string) {
 				seen.Set(true)
 			}
 		})
-		ui.Show(func() bool { return seen.Get() && !whole.Get() }, func() { s.pinnedHead(words) })
+		ui.Show(func() bool { return seen.Get() && !whole.Get() && !keys.Get() }, func() { s.pinnedHead(words) })
 	})
 	m.Separator()
 }
@@ -154,7 +155,9 @@ func (s *shell) pinnedHead(words func()) {
 			return style.Of(style.Position(style.Absolute), style.Bottom(foot+tall), style.Left(left), style.Width(w), style.Height(0))
 		})).PassThrough(true).AccessHidden(true).Children(func() {
 			ui.Column().Style(style.Position(style.Absolute), style.Top(0), style.Left(0), style.Right(0), style.MinHeight(menuRowTall+menuPadY), style.Justify(style.Center), style.Padding(menuPadY+menuRowPadY, menuPadX+menuRowPadX, menuRowPadY),
-				style.Background(s.dialogGround()), style.Radius(s.menuRound(), s.menuRound(), 0, 0), style.BorderWidth(0, 0, 1, 0), style.BorderColor(k.border)).PassThrough(true).Children(words)
+				style.Background(s.dialogGround()), style.Radius(s.menuRound(), s.menuRound(), 0, 0), style.BorderWidth(0, 0, 1, 0), style.BorderColor(k.border)).
+				// It takes the taps, which would choose the row under it.
+				OnClick(func() {}).TabStop(false).Children(words)
 		})
 	})
 }
@@ -178,7 +181,9 @@ func menuPlace(size ui.Size) (left, w float32) {
 // openMenu shows the menu fill fills at the window's foot, for the button
 // numbered from.
 func (s *shell) openMenu(from int, fill func(m *ui.Menu)) {
-	s.phoneMenu().from.Set(from)
+	pm := s.phoneMenu()
+	pm.from.Set(from)
+	pm.keys.Set(television())
 	s.goToMenu([]menuLevel{{fill: fill}})
 }
 
@@ -237,9 +242,16 @@ func (s *shell) menuSheet() {
 	// MyGo highlights the row a finger goes down on, as the pointer's, and
 	// leaves it so as the finger scrolls the menu (#1586). The highlight takes
 	// the menu's own colors here, which shows none, and a row shows the press
-	// and the keys' focus itself: a television has only keys.
-	accent := ui.NewMemo(func() [2]style.Color { return [2]style.Color{c.Theme().Accent, c.Theme().AccentText} })
+	// itself, until keys go through the menu, whose place it shows.
+	ui.Watch(func() bool { return pm.open.Get() && len(c.KeysDown()) > 0 }, func(held, _ bool) {
+		if held {
+			pm.keys.Set(true)
+		}
+	})
 	still := ui.NewMemo(func() *ui.Theme {
+		if pm.keys.Get() {
+			return nil // the window's
+		}
 		t := *c.Theme()
 		t.Accent, t.AccentText = s.dialogGround(), t.Text
 		return &t
@@ -252,8 +264,6 @@ func (s *shell) menuSheet() {
 			// Leaving some of the page to tap.
 			pm.tall = 0.8 * size.Peek().Height
 			m.Style(style.Padding(menuPadY, menuPadX), style.MaxHeight(pm.tall))
-			hi := accent.Peek()
-			m.ItemStyle(style.FocusVisible(style.Background(hi[0]), style.TextColor(hi[1])))
 			if n := len(pm.levels); n > 1 {
 				back := pm.levels[:n-1]
 				m.Item(pm.levels[n-1].name).Tooltip(locales.TopbarBack()).OnClick(func() { s.goToMenu(back) }).Content(func(ui.MenuItemContent) {

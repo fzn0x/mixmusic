@@ -160,6 +160,113 @@ func TestTelevisionMenuKeepsRowsClear(t *testing.T) {
 	}
 }
 
+// scrollMenu drags the menu that shows up by a distance.
+func scrollMenu(tt *ui.Tester, by float32) {
+	panel, _ := menuShown(tt)
+	x, y := panel.X+panel.W/2, panel.Y+panel.H-60
+	tt.FingerDown(pt(x, y))
+	for step := range 10 {
+		tt.FingerMove(pt(x, y-float32(step+1)*by/10))
+		tt.Advance(16 * time.Millisecond)
+	}
+	tt.FingerUp(pt(x, y-by))
+	settle(tt)
+}
+
+// TestPhoneMenuHeadTakesTaps keeps a tap on a menu's pinned head from the
+// row that scrolled under it (#1586).
+func TestPhoneMenuHeadTakesTaps(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	s, tt := openTrackMenu(t, 390, 740)
+	scrollMenu(tt, 130)
+	menu := drawnMenu(tt)
+	panel, _ := menuShown(tt)
+	at := pt(panel.X+panel.W/2, panel.Y+24)
+	tt.FingerDown(at)
+	tt.Advance(50 * time.Millisecond)
+	tt.FingerUp(at)
+	drain(s)
+	settle(tt)
+	if got := drawnMenu(tt); !slices.Equal(got, menu) {
+		t.Errorf("a tap on the head chose a row: %q shows, not %q", got, menu)
+	}
+}
+
+// TestPhoneMenuKeysShow shows the row the keys are on, clear of the pinned
+// head, and with its second line readable, from the first key pressed in a
+// menu on, and once the window was made again as the menu showed, as it is
+// for a song's colors (#1586).
+func TestPhoneMenuKeysShow(t *testing.T) {
+	lit := func(s *shell, tt *ui.Tester) int { return rowShades(tt)[color.RGBA(nrgba(s.lk.accentRaw))] }
+	t.Run("a keyboard's first key", func(t *testing.T) {
+		defer func(was bool) { onPhone = was }(onPhone)
+		s, tt := openTrackMenu(t, 390, 740)
+		_, rows := menuShown(tt)
+		for i := range rows[1:] {
+			tt.Key(0, ui.KeyUp)
+			settle(tt)
+			if got := lit(s, tt); got != 1 {
+				t.Errorf("%d items up, %d rows show the keys: %v", i+1, got, rowShades(tt))
+			}
+		}
+		// The next menu, a finger's again, lights none.
+		tt.Key(0, ui.KeyEscape)
+		settle(tt)
+		tapOn(t, s, tt, locales.TracksMoreFor("Lantern 2"))
+		settle(tt)
+		scrollMenu(tt, 130)
+		if got := rowShades(tt); len(got) != 1 {
+			t.Errorf("a finger's menu after the keys' lights rows: %v", got)
+		}
+	})
+	for _, how := range []string{"inks", "layout"} {
+		t.Run("made again for its "+how, func(t *testing.T) {
+			asTV(t)
+			s, tt := openTrackMenu(t, 1280, 740)
+			again := s.inks
+			if how == "layout" {
+				again = s.layout
+			}
+			again.Set(again.Peek() + 1)
+			settle(tt)
+			tt.Key(0, ui.KeyDown)
+			tt.Key(0, ui.KeyDown)
+			settle(tt)
+			if got := lit(s, tt); got != 1 {
+				t.Errorf("%d rows show the remote: %v", got, rowShades(tt))
+			}
+		})
+	}
+	t.Run("the second line", func(t *testing.T) {
+		defer func(was bool) { onPhone = was }(onPhone)
+		s, tt, _ := touchAlbum(t, true, 390, 740)
+		s.openMenu(0, func(m *ui.Menu) {
+			m.Item("Kitchen").Subtitle("HHHHHHHH")
+			m.Item("Porch")
+		})
+		settle(tt)
+		tt.Key(0, ui.KeyDown)
+		settle(tt)
+		if lit(s, tt) != 1 {
+			t.Fatalf("no row shows the keys: %v", rowShades(tt))
+		}
+		r, ok := tt.Find("HHHHHHHH")
+		if !ok {
+			t.Fatal("no second line")
+		}
+		img, best := tt.Image(), 0.0
+		for x := int(r.X); x < int(r.X+r.W); x++ {
+			for y := int(r.Y); y < int(r.Y+r.H); y++ {
+				c := img.RGBAAt(x, y)
+				best = max(best, contrast(color.NRGBA(c), nrgba(s.lk.accentRaw)))
+			}
+		}
+		if best < 4.5 {
+			t.Errorf("the second line of the row the keys are on has a contrast of %.1f", best)
+		}
+	})
+}
+
 // TestPhoneSubmenuInPlace shows a submenu in its menu's place, with the
 // whole names of the user's mixes, and goes back from it, on a phone,
 // where MyGo's, beside its menu, cut them.

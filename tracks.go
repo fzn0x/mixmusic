@@ -88,8 +88,16 @@ func (s *shell) trackRow(key string, i int, t media.Track, tracks []media.Track,
 			s.trackRowBody(key, i, t, tracks, o)
 			return
 		}
-		mobile.SwipeRow(nil, s.trackSwipes(t), func() {
+		aside := &mobile.SwipeState{}
+		mobile.SwipeRow(aside, s.trackSwipes(t), func() {
 			s.trackRowBody(key, i, t, tracks, o)
+			// Over its buttons, a tap anywhere on it puts it back, and does
+			// nothing else (#1573): SwipeRow does so itself, but for what
+			// takes the tap in the row, which plays the track.
+			ui.Show(aside.Open, func() {
+				ui.Box().Key("shut").Style(style.Position(style.Absolute), style.Top(0), style.Bottom(0), style.Left(0), style.Right(0)).
+					OnClick(aside.Close).TabStop(false).AccessHidden(true)
+			})
 		}).Key(key + "-swipe-" + count(i) + "-" + t.ID)
 	})
 }

@@ -803,7 +803,10 @@ plays once the user pastes the ID of their own.
 
 Open an [issue](https://github.com/fzn0x/mixmusic/issues) with what you did,
 what happened, and what you expected, with your system and MixMusic's
-version (Settings › About). For security problems, see
+version (Settings › About). If something keeps you from using MixMusic with
+a screen reader, a keyboard, large text or less motion, use the
+[Accessibility barrier](https://github.com/fzn0x/mixmusic/issues/new?template=accessibility.yml)
+form, which asks for no screenshot. For security problems, see
 [SECURITY.md](SECURITY.md) instead.
 
 ## Conduct

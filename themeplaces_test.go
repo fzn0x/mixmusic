@@ -2,6 +2,8 @@ package main
 
 import (
 	"fmt"
+	"image/color"
+	"slices"
 	"testing"
 
 	"github.com/egoist/mygo/ui"
@@ -132,13 +134,24 @@ func TestPhoneHomeChipsOneLine(t *testing.T) {
 		t.Fatalf("a finger's swipe doesn't bring the last filter into view: %+v", got[last])
 	}
 	for _, i := range []int{last, 2, 1, 0} {
-		b := filters(tt)[i].Bounds
+		was := filters(tt)
+		b := was[i].Bounds
 		if b.W == 0 {
 			t.Fatalf("filter %d is out of view", i)
 		}
 		tt.ClickAt(ui.Point{X: b.X + b.W/2, Y: b.Y + b.H/2})
 		drain(s)
+		// The line goes on from where it was, rather than start over.
+		way := []float32{was[0].UnclippedBounds.X}
+		for range 60 {
+			way = append(way, filters(tt)[0].UnclippedBounds.X)
+			tt.Frame()
+		}
 		settle(tt)
+		from, to := way[0], filters(tt)[0].UnclippedBounds.X
+		if slices.Min(way) < min(from, to)-0.5 || slices.Max(way) > max(from, to)+0.5 {
+			t.Errorf("filter %d chosen, the line went from %v to %v by %v", i, from, to, way)
+		}
 		if got = filters(tt); !whole(got[i]) || !got[i].Selected {
 			t.Errorf("filter %d, chosen, shows %+v", i, got[i])
 		}
@@ -147,6 +160,40 @@ func TestPhoneHomeChipsOneLine(t *testing.T) {
 		settle(tt)
 		if got = filters(tt); got[i].Bounds.X != at {
 			t.Errorf("filter %d moved from %v to %v as the page was made again", i, at, got[i].Bounds.X)
+		}
+	}
+}
+
+// TestTVHomeChipsRing: on a TV, whose focus ring is wider, the line of
+// Home's filters leaves the ring of the one with the focus whole.
+func TestTVHomeChipsRing(t *testing.T) {
+	registerFonts()
+	asTV(t)
+	s := newTestShell(t)
+	s.setPref(func(st *settings.Settings) { st.Layout = settings.LayoutBlend })
+	s.restyle()
+	tt := testerOf(t, s, 960, 540)
+	show(s, tt, "/")
+	name := homeFilters[1].label()
+	for range 60 {
+		if tt.Focused(name) {
+			break
+		}
+		tt.Key(0, ui.KeyTab)
+	}
+	if !tt.Focused(name) {
+		t.Fatalf("Tab doesn't reach %q", name)
+	}
+	settle(tt)
+	chip, _ := tt.AccessByRole(ui.RoleButton, name)
+	b, th := chip.Bounds, s.lk.theme
+	x := int(b.X + b.W/2)
+	// The ring's outermost line, over the chip and under it.
+	for _, y := range []int{int(b.Y - th.FocusRingOffset - th.FocusRingWidth + 1), int(b.Y + b.H + th.FocusRingOffset + th.FocusRingWidth - 2)} {
+		got := color.NRGBAModel.Convert(tt.Image().At(x, y)).(color.NRGBA)
+		inner := color.NRGBAModel.Convert(tt.Image().At(x, int(b.Y-th.FocusRingOffset-1))).(color.NRGBA)
+		if got != inner {
+			t.Errorf("the ring is cut at %d: %v there, %v by the chip at %v", y, got, inner, b)
 		}
 	}
 }

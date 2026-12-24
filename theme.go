@@ -308,8 +308,8 @@ func cssLength(s string) float32 {
 }
 
 // themeFaces are the faces of the text and of the titles in theme th: its
-// own on a computer, MixMusic's on a phone or a tablet, whatever the theme
-// names. Each face has widths of its own, and a screen as narrow as a
+// own on a computer, MixMusic's on a phone, a tablet or a TV, whatever the
+// theme names. Each face has widths of its own, and a screen as narrow as a
 // phone's has no room to spare for them: buttons wrapped in one theme and
 // not in the next, and titles were cut at other letters (#1572).
 func themeFaces(th addons.Theme) (body, display string) {

@@ -314,6 +314,9 @@ type shell struct {
 	shelfMore shelfMoreState
 	// shelfScroll is where the shelves scrolled, by page and shelf.
 	shelfScroll map[string]*ui.ScrollState
+	// chipChosen is the line of chips one was just chosen in, by its key in
+	// shelfScroll, until it scrolls to it (chipsWith); "" for none.
+	chipChosen string
 	// nearRooms are the parts of the pages that build near the view alone
 	// (nearview.go).
 	nearRooms nearRooms

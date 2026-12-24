@@ -4535,8 +4535,8 @@ func (msgs Messages) AppearanceTypefaceText() string {
 // AppearanceTypefaceTheme says "The theme's"
 // in the language the app shows.
 //
-// The first choice of each menu of Typeface, in Settings › Appearance:
-// the face the theme sets.
+// The first choice of each menu of Typeface, in Settings › Appearance, on
+// a computer: the face the theme sets.
 func AppearanceTypefaceTheme() string {
 	return Catalog.Say("appearanceTypefaceTheme", nil)
 }
@@ -4544,8 +4544,8 @@ func AppearanceTypefaceTheme() string {
 // AppearanceTypefaceTheme says "The theme's"
 // in the language of msgs.
 //
-// The first choice of each menu of Typeface, in Settings › Appearance:
-// the face the theme sets.
+// The first choice of each menu of Typeface, in Settings › Appearance, on
+// a computer: the face the theme sets.
 func (msgs Messages) AppearanceTypefaceTheme() string {
 	return Catalog.Format(msgs.locale, "appearanceTypefaceTheme", nil)
 }

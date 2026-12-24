@@ -1105,7 +1105,7 @@
   },
   "appearanceTypefaceTheme": "The theme's",
   "@appearanceTypefaceTheme": {
-    "description": "The first choice of each menu of Typeface, in Settings › Appearance: the face the theme sets."
+    "description": "The first choice of each menu of Typeface, in Settings › Appearance, on a computer: the face the theme sets."
   },
   "appearanceTypefaceTitles": "Titles",
   "@appearanceTypefaceTitles": {

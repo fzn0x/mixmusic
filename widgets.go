@@ -373,7 +373,7 @@ const (
 	// as wide as what the page shows under them.
 	chipsFill
 	// chipsLine keeps to one line, which a finger scrolls across where
-	// the screen is too narrow for them all (chipLine).
+	// the screen is too narrow for them all (chipsWith).
 	chipsLine
 )
 
@@ -534,20 +534,32 @@ func (s *shell) chipsWith(pivots []string, counts []int, selected *ui.Signal[int
 		s.chipsRow(pivots, counts, end, selected, func(i int) { selected.Set(i) }, row)
 		return
 	}
-	// Kept apart from the page, which may be made again as one is chosen.
-	line := s.shelfAt(s.pagePath + " chips")
+	// Kept apart from the page, which is made again as one is chosen. The
+	// new line first shows where the one before was, then goes on to the
+	// chip chosen: asked to scroll before it shows, it started over.
+	at := s.pagePath + " chips"
+	line := s.shelfAt(at)
+	if s.chipChosen == at {
+		s.chipChosen = ""
+		went := false
+		ui.AfterFrame(func() {
+			if !went {
+				went = true
+				// The first shows the line's start and the last its end,
+				// with those between them on the way, whole.
+				line.ScrollTo(line.MaxX()*float32(selected.Peek())/float32(max(len(pivots)-1, 1)), 0, ui.Smooth)
+			}
+		})
+	}
 	// The line reaches the screen's edges, past the page's own, where a
 	// chip cut in two tells there are more, and leaves room over and under
 	// the chips for the ring of the one with the focus.
-	const ring = 4
-	edge := s.lk.gutter
+	ring, edge := s.lk.theme.FocusRingOffset+s.lk.theme.FocusRingWidth, s.lk.gutter
 	ui.ScrollView().Key("chip-line").Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX), style.NoShrink(true), style.Height(32+2*ring),
 		style.Margin(-ring, -edge), style.Padding(ring, edge)).TrackScroll(line).Children(func() {
 		s.chipsRow(pivots, counts, end, selected, func(i int) {
+			s.chipChosen = at
 			selected.Set(i)
-			// The first shows the line's start and the last its end, with
-			// those between them on the way, whole.
-			line.ScrollTo(line.MaxX()*float32(i)/float32(max(len(pivots)-1, 1)), 0, ui.Smooth)
 		}, row)
 	})
 }

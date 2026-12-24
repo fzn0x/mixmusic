@@ -79,8 +79,8 @@ func (s *shell) typefaceRow() {
 }
 
 // defaultFace is the first choice of the typeface's menus, which leaves
-// the setting empty: the theme's face, or MixMusic's own on a phone or a
-// tablet, where the themes have none of theirs (themeFaces).
+// the setting empty: the theme's face, or MixMusic's own on a phone, a
+// tablet or a TV, where the themes have none of theirs (themeFaces).
 func defaultFace() string {
 	if onPhone {
 		return face

@@ -78,9 +78,9 @@ func TestSegmentLabelsWhole(t *testing.T) {
 // TestSegmentsOnPhones lays segmented controls out 360 wide, as a phone's
 // screen is (#1117): the Spotify sign-in method's labels, 313 DIPs side by
 // side, wrap in segments that share the row, rather than the track run
-// past the screen's edge, or clip the second. And in Mochi's face, whose
-// "best" lays out a hair wider than the box measured for it, a label that
-// fits keeps its one line, as wide a window's does.
+// past the screen's edge, or clip the second. And in Quicksand, chosen as
+// the typeface, whose "best" lays out a hair wider than the box measured
+// for it, a label that fits keeps its one line, as wide a window's does.
 func TestSegmentsOnPhones(t *testing.T) {
 	defer func(was bool) { onPhone = was }(onPhone)
 	onPhone = true
@@ -111,7 +111,11 @@ func TestSegmentsOnPhones(t *testing.T) {
 	tall := map[int]float32{}
 	for _, w := range []int{1280, 360} {
 		s := newTestShell(t)
+		s.setPref(func(st *settings.Settings) { st.TextFont = faceRound })
 		wear(s, "mochi", nil)
+		if s.lk.body != faceRound {
+			t.Fatalf("%d wide: the text is in %q", w, s.lk.body)
+		}
 		tt := testerOf(t, s, w, 9000)
 		show(s, tt, "/settings/playback")
 		best, ok := tt.AccessByRole(ui.RoleRadio, "best")

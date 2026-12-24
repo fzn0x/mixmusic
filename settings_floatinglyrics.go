@@ -44,7 +44,7 @@ func (s *shell) floatingLyricsRows() {
 	slider := func(key, title, value string, field func(*settings.Settings) *int, lo, hi, step int) {
 		s.row(title, value, func() {
 			f := ui.NewSignal(float64(*field(&s.set)))
-			ui.StepSlider(f, float64(lo), float64(hi), float64(step)).Key(key).Style(style.Width(200)).Label(title).OnPress(s.slideHold()).OnChange(func() {
+			s.stepSlider(f, float64(lo), float64(hi), float64(step)).Key(key).Style(style.Width(200)).Label(title).OnPress(s.slideHold()).OnChange(func() {
 				*field(&s.set) = int(math.Round(f.Peek()))
 				s.saveSoon(key)
 			})

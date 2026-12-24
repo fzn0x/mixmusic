@@ -119,7 +119,8 @@ const (
 
 // pitchSlider is a slider of the pitch of songs, labeled label. A drag
 // and the arrows move it by pitchSliderStep. It is dimmed while locked.
-func (s *shell) pitchSlider(key, label string, locked bool) ui.Element {
+// around is stepSlider's.
+func (s *shell) pitchSlider(key, label string, locked bool, around ...style.Attr) ui.Element {
 	clamp := func(v float64) float64 { return min(max(v, pitchSliderMin), pitchSliderMax) }
 	u := ui.NewSignal(clamp(s.set.Pitch))
 	// The slider follows the pitch the steps and the presets set.
@@ -128,7 +129,7 @@ func (s *shell) pitchSlider(key, label string, locked bool) ui.Element {
 			u.Set(p)
 		}
 	})
-	slider := ui.StepSlider(u, pitchSliderMin, pitchSliderMax, pitchSliderStep).Key(key).Label(label).Disabled(locked)
+	slider := s.stepSlider(u, pitchSliderMin, pitchSliderMax, pitchSliderStep, around...).Key(key).Label(label).Disabled(locked)
 	slider.Value(func() string { return pitchWords(s.prefs.Get().Pitch) })
 	slider.OnPress(s.slideHold()).OnChange(func() {
 		if !locked && u.Peek() != clamp(s.set.Pitch) {
@@ -158,7 +159,7 @@ func (s *shell) pitchRows() {
 	tip.Children(func() {
 		ui.Row().Style(style.Gap(4), style.Align(style.Center), style.Padding(0, 4)).Children(func() {
 			s.pitchStep("pitch-menu-down", -1, locked)
-			s.pitchSlider("pitch-slider", locales.PitchOfSongs(), locked).KeepFocus().Style(style.Grow(1), style.MinWidth(0))
+			s.pitchSlider("pitch-slider", locales.PitchOfSongs(), locked, style.Grow(1)).KeepFocus().Style(style.Grow(1), style.MinWidth(0))
 			s.pitchStep("pitch-menu-up", 1, locked)
 			ui.Text(func() string { return pitchNumber(s.prefs.Get().Pitch) }).Style(style.FontSize(k.smallSize()), style.FontFeatures("tnum"), style.TextColor(k.muted), style.Width(40), style.TextAlign(style.End), style.SingleLine(true))
 		})

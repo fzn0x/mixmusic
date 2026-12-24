@@ -1,0 +1,164 @@
+package main
+
+import (
+	"image/color"
+	"math"
+	"testing"
+	"time"
+
+	"github.com/egoist/mygo/ui"
+
+	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/locales"
+)
+
+// TestFingerKeepsSlider drags sliders of a phone back and forth past where
+// the finger landed, a little below there: each follows the finger until it
+// lifts, and what is around it stays. The page took the finger, and the
+// slider went back to where it landed (#1575).
+func TestFingerKeepsSlider(t *testing.T) {
+	for _, c := range []struct {
+		name, path, label string
+		up, rtl           bool
+		set               func(st *settings.Settings)
+		value             func(st settings.Settings) float64
+		// most is how far the slider goes, from one end to the other, and
+		// step what it goes by.
+		most, step float64
+	}{
+		{"brightness", "/settings/appearance", locales.BackgroundBrightness(), false, false,
+			nil,
+			func(st settings.Settings) float64 { return float64(st.Background.Brightness) },
+			settings.BackgroundLevelMax - settings.BackgroundLevelMin, 1},
+		{"text size", "/settings/appearance", locales.AppearanceTextSize(), false, false, nil,
+			func(st settings.Settings) float64 { return st.FontScale }, 1.3 - 0.85, 0.05},
+		{"pitch", "/settings/playback", locales.PitchOfSongs(), false, false, nil,
+			func(st settings.Settings) float64 { return st.Pitch }, pitchSliderMax - pitchSliderMin, pitchSliderStep},
+		{"pitch, right to left", "/settings/playback", locales.PitchOfSongs(), false, true, nil,
+			func(st settings.Settings) float64 { return st.Pitch }, pitchSliderMax - pitchSliderMin, pitchSliderStep},
+		{"equalizer", "/settings/playback", locales.EqualizerBandDB("1k"), true, false,
+			func(st *settings.Settings) { st.Equalizer.Enabled, st.Equalizer.Simple = true, false },
+			func(st settings.Settings) float64 { return st.Equalizer.Gains[5] }, 2 * settings.MaxGain, 0.5},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			asDevice(t, "android", 393, 873)
+			s := newTestShell(t)
+			if c.name == "brightness" {
+				pictureBehind(t, s, pictureFile(t, "wall.png", 0, color.RGBA{10, 80, 160, 255}), ui.Preferences{})
+			}
+			if c.set != nil {
+				s.setPref(c.set)
+			}
+			tt := testerOf(t, s, 393, 873)
+			tt.SetInsets(24, 0, 24, 0)
+			if c.rtl {
+				tt.SetDirection(ui.RightToLeft)
+			}
+			show(s, tt, c.path)
+			settle(tt)
+			reveal(tt, c.label)
+			settle(tt)
+			a, ok := tt.AccessByRole(ui.RoleSlider, c.label)
+			if !ok {
+				t.Fatalf("no slider: %q", tt.Texts())
+			}
+			bar := a.Bounds
+			x, y := bar.X+bar.W/2, bar.Y+bar.H/2
+			// at is where the finger is: along the slider, and off it.
+			at := func(along, off float32) ui.Point {
+				switch {
+				case c.up:
+					return pt(x+off, y-along)
+				case c.rtl:
+					return pt(x-along, y+off)
+				}
+				return pt(x+along, y+off)
+			}
+			long := bar.W
+			if c.up {
+				long = bar.H
+			}
+			tt.FingerDown(at(0, 0))
+			tt.Advance(150 * time.Millisecond)
+			start := math.NaN()
+			for _, p := range [][2]float32{
+				{12, 1}, {24, 2}, {36, 4}, {24, 8}, {12, 12}, {4, 14}, {0, 14}, {-4, 14}, {-12, 14}, {-24, 14}, {-36, 16},
+				{-12, 18}, {0, 18}, {6, 18}, {30, 18},
+				// On past slideHoldMost: no save takes the slider meanwhile.
+				{12, 18}, {0, 16}, {-12, 18}, {-30, 20}, {-6, 18}, {6, 14}, {30, 18},
+			} {
+				tt.FingerMove(at(p[0], p[1]))
+				if math.IsNaN(start) {
+					// The slider's value under a finger still at its middle.
+					start = c.value(s.set) - float64(p[0]/(long-20))*c.most
+				}
+				// Slow enough for the save that makes the page again.
+				tt.Advance(300 * time.Millisecond)
+				want := start + float64(p[0]/(long-20))*c.most
+				if got := c.value(s.set); math.Abs(got-want) > c.step*1.01 {
+					t.Errorf("the finger %+v along and %+v off: %v, want about %v", p[0], p[1], got, want)
+				}
+				if now, _ := tt.AccessByRole(ui.RoleSlider, c.label); now.Bounds != bar {
+					t.Fatalf("the finger %+v along and %+v off: the slider went from %v to %v", p[0], p[1], bar, now.Bounds)
+				}
+			}
+			held := c.value(s.set)
+			tt.FingerUp(at(30, 18))
+			settle(tt)
+			if got := c.value(s.set); got != held {
+				t.Errorf("let go at %v, it went to %v", held, got)
+			}
+			if s.slideHolds != 0 {
+				t.Errorf("let go, %d sliders are held", s.slideHolds)
+			}
+			drain(s)
+			if got := c.value(s.svc.Preferences.Get()); got != held {
+				t.Errorf("let go at %v, %v is saved", held, got)
+			}
+		})
+	}
+}
+
+// TestFingerScrollsFromSlider scrolls the settings by a finger that goes
+// up from a slider at first.
+func TestFingerScrollsFromSlider(t *testing.T) {
+	asDevice(t, "android", 393, 873)
+	s := newTestShell(t)
+	tt := testerOf(t, s, 393, 873)
+	tt.SetInsets(24, 0, 24, 0)
+	show(s, tt, "/settings/appearance")
+	settle(tt)
+	label := locales.AppearanceTextSize()
+	reveal(tt, label)
+	settle(tt)
+	a, ok := tt.AccessByRole(ui.RoleSlider, label)
+	if !ok {
+		t.Fatalf("no slider: %q", tt.Texts())
+	}
+	x, y := a.Bounds.X+a.Bounds.W*0.8, a.Bounds.Y+a.Bounds.H/2
+	fingerSwipe(tt, x, y, x+10, y-200)
+	if now, _ := tt.AccessByRole(ui.RoleSlider, label); now.Bounds.Y > a.Bounds.Y-100 {
+		t.Errorf("a swipe up from the slider took it from %v to %v", a.Bounds.Y, now.Bounds.Y)
+	}
+}
+
+// TestSlideAt has a slide tell the value under a finger as MyGo's sliders
+// do: on its steps, at its ends past them, and to the decimals of its step.
+func TestSlideAt(t *testing.T) {
+	speed := slide{lo: 0.2, hi: 3, step: 0.01, pad: 10}
+	for _, c := range []struct {
+		o     slide
+		along float32
+		want  float64
+	}{
+		{speed, -5, 0.2}, {speed, 10, 0.2}, {speed, 107, 1.56}, {speed, 110, 1.6}, {speed, 210, 3}, {speed, 300, 3},
+		{slide{hi: 1, pad: 10}, 60, 0.25},
+		{slide{lo: -12, hi: 12, step: 0.5, pad: 10}, 111, 0},
+		// No step ends at its end.
+		{slide{hi: 10, step: 4, pad: 10}, 210, 8},
+	} {
+		if got := c.o.at(c.along, 220); math.Abs(got-c.want) > 1e-7 || c.o.step > 0 && got != c.want {
+			t.Errorf("%+v at %v: %v, want %v", c.o, c.along, got, c.want)
+		}
+	}
+}

@@ -227,29 +227,25 @@ func (s *shell) remoteProgress(id string, v app.RemoteView) {
 		if st.Live {
 			label = locales.PlayerNoSeeking()
 		}
-		seek := s.remoteSeekSlider(at, max(dur.Seconds(), 1), remoteMarks(st)).Style(style.Grow(1), style.MinWidth(0)).KeepFocus().
-			Label(label).Disabled(st.Track == nil || st.Live || dur <= 0)
 		send := func() {
 			s.remoteDo(id, remote.Command{Op: remote.OpSeek, PositionMs: int64(at.Peek() * 1000)})
 			r.seekAt = c.Now()
 		}
 		// A press holds the bar, and seeks where it lets go.
-		seek.OnPointer(func(ev ui.PointerEvent) {
-			switch ev.Kind {
-			case ui.PointerPress:
-				if ev.Button == 0 {
-					r.seeking = true
+		held := func(down bool) {
+			switch {
+			case down:
+				r.seeking = true
+			case r.seeking:
+				r.seeking = false
+				if st.Track != nil {
+					send()
 				}
-			case ui.PointerRelease, ui.PointerCancel:
-				if r.seeking {
-					r.seeking = false
-					if st.Track != nil {
-						send()
-					}
-					tick.Set(tick.Peek() + 1)
-				}
+				tick.Set(tick.Peek() + 1)
 			}
-		})
+		}
+		seek := s.remoteSeekSlider(at, max(dur.Seconds(), 1), remoteMarks(st), held).Style(style.Grow(1), style.MinWidth(0)).KeepFocus().
+			Label(label).Disabled(st.Track == nil || st.Live || dur <= 0)
 		// The keys' steps, on a bar no press holds.
 		seek.OnChange(func() {
 			if st.Track != nil && !r.seeking {
@@ -285,7 +281,7 @@ func (s *shell) remoteVolume(id string, v app.RemoteView) {
 				}
 			}
 		})
-		ui.Slider(vol, 0, 1).Key("remote-volume").Style(style.Grow(1), style.MinWidth(0)).KeepFocus().Label(locales.PlayerVolume()).OnChange(func() {
+		s.slider(vol, 0, 1, style.Grow(1)).Key("remote-volume").Style(style.Grow(1), style.MinWidth(0)).KeepFocus().Label(locales.PlayerVolume()).OnChange(func() {
 			s.remoteDo(id, remote.Command{Op: remote.OpVolume, Volume: vol.Peek()})
 			r.volumeAt = c.Now()
 			if cancel != nil {

@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Jelentkezzen be a Spotify-ba a Beállítások › Fiókok alatt, hogy megnyithassa a Spotify-hivatkozásokat.",
   "topbarPalette": "A parancspaletta megnyitása",
   "topbarSearch": "Keresés",
+  "topbarSearchClear": "A keresés törlése",
   "topbarSearchPlaceholder": "Keresés a Spotify-on és a YouTube Music-on",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Az albumával együtt lejátszva az album {lkfs} szintjét veszi át, ami megtartja az album dinamikáját.",

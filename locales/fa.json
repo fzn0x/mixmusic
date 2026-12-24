@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "برای باز کردن پیوندهای Spotify، در تنظیمات › حساب‌ها به Spotify وارد شوید.",
   "topbarPalette": "باز کردن پالت فرمان",
   "topbarSearch": "جستجو",
+  "topbarSearchClear": "پاک کردن جستجو",
   "topbarSearchPlaceholder": "جستجو در Spotify و YouTube Music",
   "topbarSuggestedLabel": "{title}، {line}",
   "trackInfoAlbumLevel": "{line} وقتی همراه آلبومش پخش شود، سطح آلبوم یعنی {lkfs} را می‌گیرد که پویایی آلبوم را حفظ می‌کند.",

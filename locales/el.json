@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Συνδεθείτε στο Spotify στις Ρυθμίσεις › Λογαριασμοί για να ανοίγετε τους συνδέσμους του.",
   "topbarPalette": "Άνοιγμα της παλέτας εντολών",
   "topbarSearch": "Αναζήτηση",
+  "topbarSearchClear": "Εκκαθάριση της αναζήτησης",
   "topbarSearchPlaceholder": "Αναζήτηση στο Spotify και στο YouTube Music",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Όταν παίζει με το άλμπουμ του, παίρνει το επίπεδο του άλμπουμ, {lkfs}, κάτι που διατηρεί τη δυναμική του.",

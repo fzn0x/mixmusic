@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Melde dich unter Einstellungen › Konten bei Spotify an, um Spotify-Links zu öffnen.",
   "topbarPalette": "Befehlspalette öffnen",
   "topbarSearch": "Suche",
+  "topbarSearchClear": "Suche löschen",
   "topbarSearchPlaceholder": "Spotify und YouTube Music durchsuchen",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Wird er mit seinem Album gespielt, übernimmt er den Pegel des Albums von {lkfs}, wodurch die Dynamik des Albums erhalten bleibt.",

@@ -4477,6 +4477,7 @@
   "topbarLinkSpotifySignIn": "Mag-sign in sa Spotify sa Mga setting › Mga account para mabuksan ang mga link nito.",
   "topbarPalette": "Buksan ang command palette",
   "topbarSearch": "Hanapin",
+  "topbarSearchClear": "I-clear ang paghahanap",
   "topbarSearchPlaceholder": "Hanapin sa Spotify at YouTube Music",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Kapag pinatugtog kasama ng album nito, kinukuha nito ang {lkfs} ng album, na nagpapanatili sa dynamics ng album.",

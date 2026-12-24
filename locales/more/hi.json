@@ -4477,6 +4477,7 @@
   "topbarLinkSpotifySignIn": "Spotify के लिंक खोलने के लिए सेटिंग › अकाउंट में Spotify में साइन इन करें।",
   "topbarPalette": "कमांड पैलेट खोलें",
   "topbarSearch": "सर्च",
+  "topbarSearchClear": "सर्च साफ़ करें",
   "topbarSearchPlaceholder": "Spotify और YouTube Music में सर्च करें",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} एल्बम के साथ चलाने पर यह एल्बम का स्तर {lkfs} लेता है, जिससे एल्बम की डायनामिक्स बनी रहती है।",

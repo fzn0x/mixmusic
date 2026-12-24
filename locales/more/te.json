@@ -4477,6 +4477,7 @@
   "topbarLinkSpotifySignIn": "Spotify లింక్‌లను తెరవడానికి సెట్టింగ్‌లు › ఖాతాలలో Spotifyకి సైన్ ఇన్ చేయండి.",
   "topbarPalette": "కమాండ్ ప్యాలెట్‌ను తెరవండి",
   "topbarSearch": "సెర్చ్",
+  "topbarSearchClear": "సెర్చ్‌ను క్లియర్ చేయండి",
   "topbarSearchPlaceholder": "Spotify మరియు YouTube Musicలో వెతకండి",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} ఆల్బమ్‌తో పాటు ప్లే చేసినప్పుడు, ఇది ఆల్బమ్ {lkfs}ను తీసుకుంటుంది, దీనివల్ల ఆల్బమ్ శబ్ద వ్యత్యాసం అలాగే ఉంటుంది.",

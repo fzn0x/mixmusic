@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Pieraksties pakalpojumā Spotify sadaļā Iestatījumi › Konti, lai atvērtu tā saites.",
   "topbarPalette": "Atvērt komandu paleti",
   "topbarSearch": "Meklēt",
+  "topbarSearchClear": "Notīrīt meklēšanu",
   "topbarSearchPlaceholder": "Meklēt Spotify un YouTube Music",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Atskaņojot kopā ar albumu, tas iegūst albuma {lkfs}, tādējādi saglabājot albuma dinamiku.",

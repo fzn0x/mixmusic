@@ -4477,6 +4477,7 @@
   "topbarLinkSpotifySignIn": "የSpotify ሊንኮችን ለመክፈት በቅንብሮች › መለያዎች ውስጥ ወደ Spotify ይግቡ።",
   "topbarPalette": "የትዕዛዝ ፓሌቱን ክፈት",
   "topbarSearch": "ፍለጋ",
+  "topbarSearchClear": "ፍለጋውን አጽዳ",
   "topbarSearchPlaceholder": "Spotify እና YouTube Music ን ፈልግ",
   "topbarSuggestedLabel": "{title}፣ {line}",
   "trackInfoAlbumLevel": "{line} ከአልበሙ ጋር ሲጫወት የአልበሙን {lkfs} ይወስዳል፣ ይህም የአልበሙን የድምፅ ተለዋዋጭነት ያቆያል።",

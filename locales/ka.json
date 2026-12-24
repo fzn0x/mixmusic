@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "შედით Spotify-ში აქ: პარამეტრები › ანგარიშები, რომ მისი ბმულები გახსნათ.",
   "topbarPalette": "ბრძანებების პალიტრის გახსნა",
   "topbarSearch": "ძიება",
+  "topbarSearchClear": "ძიების გასუფთავება",
   "topbarSearchPlaceholder": "ძიება Spotify-სა და YouTube Music-ში",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} ალბომთან ერთად დაკვრისას ის ალბომის დონეს იღებს: {lkfs}, რაც ალბომის დინამიკას ინახავს.",

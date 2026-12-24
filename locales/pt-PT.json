@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Inicie sessão no Spotify em Definições › Contas para abrir ligações do Spotify.",
   "topbarPalette": "Abrir a paleta de comandos",
   "topbarSearch": "Pesquisar",
+  "topbarSearchClear": "Limpar a pesquisa",
   "topbarSearchPlaceholder": "Pesquisar no Spotify e no YouTube Music",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Reproduzida com o álbum, assume o volume do álbum, {lkfs}, o que mantém a dinâmica do álbum.",

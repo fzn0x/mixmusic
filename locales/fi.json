@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Kirjaudu Spotifyyn kohdassa Asetukset › Tilit avataksesi sen linkkejä.",
   "topbarPalette": "Avaa komentopaletti",
   "topbarSearch": "Haku",
+  "topbarSearchClear": "Tyhjennä haku",
   "topbarSearchPlaceholder": "Hae Spotifysta ja YouTube Musicista",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Kun se soitetaan albuminsa kanssa, se saa albumin tason, {lkfs}, mikä säilyttää albumin dynamiikan.",

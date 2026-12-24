@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Hasi saioa Spotify-n Ezarpenak › Kontuak atalean, haren estekak irekitzeko.",
   "topbarPalette": "Ireki komando-paleta",
   "topbarSearch": "Bilatu",
+  "topbarSearchClear": "Garbitu bilaketa",
   "topbarSearchPlaceholder": "Bilatu Spotify-n eta YouTube Music-en",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Bere albumarekin erreproduzitzean, albumaren maila hartzen du, {lkfs}, eta horrek albumaren dinamika mantentzen du.",

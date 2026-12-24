@@ -4477,6 +4477,7 @@
   "topbarLinkSpotifySignIn": "Spotify च्या लिंक उघडण्यासाठी सेटिंग्ज › खाती मध्ये Spotify मध्ये साइन इन करा.",
   "topbarPalette": "कमांड पॅलेट उघडा",
   "topbarSearch": "शोधा",
+  "topbarSearchClear": "शोध साफ करा",
   "topbarSearchPlaceholder": "Spotify आणि YouTube Music मध्ये शोधा",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} अल्बमसह वाजवल्यास ते अल्बमची {lkfs} पातळी घेते, ज्यामुळे अल्बमचे आवाजातील चढउतार कायम राहतात.",

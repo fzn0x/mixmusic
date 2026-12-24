@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Spotify linkide avamiseks logi jaotises Seaded › Kontod Spotify-sse sisse.",
   "topbarPalette": "Ava käsupalett",
   "topbarSearch": "Otsing",
+  "topbarSearchClear": "Tühjenda otsing",
   "topbarSearchPlaceholder": "Otsi Spotify-st ja YouTube Music-ist",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Albumiga koos mängides võtab see albumi taseme, {lkfs}, mis säilitab albumi dünaamika.",

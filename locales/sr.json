@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Пријавите се на Spotify у Подешавања › Налози да бисте отварали његове везе.",
   "topbarPalette": "Отвори палету команди",
   "topbarSearch": "Претрага",
+  "topbarSearchClear": "Обриши претрагу",
   "topbarSearchPlaceholder": "Претражите Spotify и YouTube Music",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Када се пушта са албумом, преузима јачину звука албума, {lkfs}, чиме чува динамику албума.",

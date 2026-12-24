@@ -4477,6 +4477,7 @@
   "topbarLinkSpotifySignIn": "Spotify сілтемелерін ашу үшін Параметрлер › Тіркелгілер бөлімінде Spotify-ға кіріңіз.",
   "topbarPalette": "Пәрмендер палитрасын ашу",
   "topbarSearch": "Іздеу",
+  "topbarSearchClear": "Іздеуді тазалау",
   "topbarSearchPlaceholder": "Spotify және YouTube Music іздеу",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Өз альбомымен бірге ойналғанда ол альбомның {lkfs} деңгейін алады, бұл альбомның динамикасын сақтайды.",

@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Увійдіть у Spotify в розділі Налаштування › Облікові записи, щоб відкривати його посилання.",
   "topbarPalette": "Відкрити палітру команд",
   "topbarSearch": "Пошук",
+  "topbarSearchClear": "Очистити запит",
   "topbarSearchPlaceholder": "Пошук у Spotify і YouTube Music",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Під час відтворення разом з альбомом він бере гучність альбому, {lkfs}, і динаміка альбому зберігається.",

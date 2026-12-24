@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Log in bij Spotify in Instellingen › Accounts om Spotify-links te openen.",
   "topbarPalette": "Het opdrachtenpalet openen",
   "topbarSearch": "Zoeken",
+  "topbarSearchClear": "De zoekopdracht wissen",
   "topbarSearchPlaceholder": "Zoek in Spotify en YouTube Music",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Samen met zijn album afgespeeld neemt het de {lkfs} van het album over, zodat de dynamiek van het album behouden blijft.",

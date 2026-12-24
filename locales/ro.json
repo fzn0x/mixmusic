@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Conectează-te la Spotify în Setări › Conturi ca să-i deschizi linkurile.",
   "topbarPalette": "Deschide paleta de comenzi",
   "topbarSearch": "Căutare",
+  "topbarSearchClear": "Șterge căutarea",
   "topbarSearchPlaceholder": "Caută în Spotify și YouTube Music",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Redată împreună cu albumul, preia volumul albumului, {lkfs}, ceea ce păstrează dinamica albumului.",

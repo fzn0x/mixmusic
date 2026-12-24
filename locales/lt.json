@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Prisijunkite prie Spotify skiltyje Nustatymai › Paskyros, kad galėtumėte atidaryti jo nuorodas.",
   "topbarPalette": "Atidaryti komandų paletę",
   "topbarSearch": "Paieška",
+  "topbarSearchClear": "Išvalyti paiešką",
   "topbarSearchPlaceholder": "Ieškoti Spotify ir YouTube Music",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Grojamas kartu su albumu, jis įgauna albumo {lkfs}, todėl išlaikoma albumo dinamika.",

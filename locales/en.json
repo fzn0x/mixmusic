@@ -20392,6 +20392,10 @@
   },
   "topbarPalette": "Open the command palette",
   "topbarSearch": "Search",
+  "topbarSearchClear": "Clear the search",
+  "@topbarSearchClear": {
+    "description": "The X in the phone's search box, which empties the box and leaves the keyboard open: the button's accessible name and tip."
+  },
   "topbarSearchPlaceholder": "Search Spotify and YouTube Music",
   "topbarSuggestedLabel": "{title}, {line}",
   "@topbarSuggestedLabel": {

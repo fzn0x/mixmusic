@@ -4477,6 +4477,7 @@
   "topbarLinkSpotifySignIn": "ចូល Spotify នៅក្នុង ការកំណត់ › គណនី ដើម្បីបើកតំណរបស់វា។",
   "topbarPalette": "បើកផ្ទាំងពាក្យបញ្ជា",
   "topbarSearch": "ស្វែងរក",
+  "topbarSearchClear": "សម្អាតការស្វែងរក",
   "topbarSearchPlaceholder": "ស្វែងរក Spotify និង YouTube Music",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} នៅពេលចាក់ជាមួយអាល់ប៊ុមរបស់វា វាយក {lkfs} របស់អាល់ប៊ុម ដែលរក្សាឌីណាមិកនៃអាល់ប៊ុម។",

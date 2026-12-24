@@ -236,6 +236,23 @@ func (s *shell) searchField() {
 				})
 			})
 		}, ui.Placement{Side: ui.SideBottom, Align: style.Start, Offset: 10})
+		// A finger clears what was typed at once, and types on (#1588). A
+		// computer's keyboard selects it, and a TV's remote passes one button
+		// less.
+		if onPhone && !television() {
+			ui.Show(func() bool { return text.Get() != "" }, func() {
+				s.iconButton("search-clear", "close", locales.TopbarSearchClear(), false, 16).Style(style.Width(28), style.Height(28)).OnClick(func() {
+					if later != nil {
+						later()
+						later = nil
+					}
+					s.searchBox.Focus()
+					text.Set("")
+					// The recent searches come at once.
+					s.queryTyped.Set("")
+				})
+			})
+		}
 		// Identify a song… names what plays (identify.go).
 		s.identifyButton()
 	})

@@ -4477,6 +4477,7 @@
   "topbarLinkSpotifySignIn": "Spotify සබැඳි විවෘත කිරීමට සැකසීම් › ගිණුම් හි Spotify වෙත පුරන්න.",
   "topbarPalette": "විධාන පුවරුව විවෘත කරන්න",
   "topbarSearch": "සෙවීම",
+  "topbarSearchClear": "සෙවීම හිස් කරන්න",
   "topbarSearchPlaceholder": "Spotify සහ YouTube Music සොයන්න",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} එහි ඇල්බමය සමඟ වාදනය කරන විට එය ඇල්බමයේ {lkfs} ගන්නා අතර, එමගින් ඇල්බමයේ හඬේ උච්චාවචනය රැකේ.",

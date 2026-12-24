@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Влезте в Spotify в Настройки › Акаунти, за да отваряте връзките му.",
   "topbarPalette": "Отваряне на палитрата с команди",
   "topbarSearch": "Търсене",
+  "topbarSearchClear": "Изчистване на търсенето",
   "topbarSearchPlaceholder": "Търсене в Spotify и YouTube Music",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Когато се пуска със своя албум, получава нивото на албума, {lkfs}, което запазва динамиката на албума.",

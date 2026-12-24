@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Inicia la sessió a Spotify a Configuració › Comptes per obrir-ne els enllaços.",
   "topbarPalette": "Obre la paleta d’ordres",
   "topbarSearch": "Cerca",
+  "topbarSearchClear": "Esborra la cerca",
   "topbarSearchPlaceholder": "Cerca a Spotify i YouTube Music",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Quan es reprodueix amb el seu àlbum, pren el nivell de l’àlbum, {lkfs}, cosa que en manté la dinàmica.",

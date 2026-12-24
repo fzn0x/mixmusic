@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Prijavite se u Spotify u Postavke › Računi da biste otvarali njegove poveznice.",
   "topbarPalette": "Otvori paletu naredbi",
   "topbarSearch": "Traži",
+  "topbarSearchClear": "Očisti pretraživanje",
   "topbarSearchPlaceholder": "Pretraži Spotify i YouTube Music",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Kad se reproducira sa svojim albumom, preuzima razinu albuma, {lkfs}, čime se čuva dinamika albuma.",

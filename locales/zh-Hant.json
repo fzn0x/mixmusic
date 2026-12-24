@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "在「設定 › 帳號」中登入 Spotify，即可開啟 Spotify 連結。",
   "topbarPalette": "開啟指令面板",
   "topbarSearch": "搜尋",
+  "topbarSearchClear": "清除搜尋",
   "topbarSearchPlaceholder": "搜尋 Spotify 和 YouTube Music",
   "topbarSuggestedLabel": "{title}，{line}",
   "trackInfoAlbumLevel": "{line}隨專輯一起播放時，它會採用專輯的 {lkfs}，藉此保持專輯的動態。",

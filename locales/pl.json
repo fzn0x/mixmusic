@@ -4478,6 +4478,7 @@
   "topbarLinkSpotifySignIn": "Zaloguj się w Spotify w Ustawienia › Konta, aby otwierać linki Spotify.",
   "topbarPalette": "Otwórz paletę poleceń",
   "topbarSearch": "Szukaj",
+  "topbarSearchClear": "Wyczyść wyszukiwanie",
   "topbarSearchPlaceholder": "Szukaj w Spotify i YouTube Music",
   "topbarSuggestedLabel": "{title}, {line}",
   "trackInfoAlbumLevel": "{line} Odtwarzany razem z albumem, przyjmuje głośność albumu, {lkfs}, co zachowuje dynamikę albumu.",

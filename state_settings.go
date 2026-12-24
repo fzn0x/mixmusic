@@ -16,7 +16,7 @@ type stateSettings struct {
 	// slideHolds is how many sliders the pointer or a finger holds
 	// (slideHold): the settings', and on a phone or a tablet any other
 	// (fingerKeeps). slideDue is whether a save waits for them to be let
-	// go, and slideTouch whether the rows wait to be made again (ownChanged).
+	// go, and slideTouch whether the rows wait to be made again (touchFreed).
 	slideHolds int
 	slideDue   bool
 	slideTouch bool

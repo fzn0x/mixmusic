@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"image/color"
 	"math"
 	"testing"
@@ -191,7 +192,7 @@ func TestFingerSliderLocks(t *testing.T) {
 
 // TestHeldSliderKeepsRowsLate makes the rows again as a slider that saves
 // nothing is let go, as a tablet's volume, where the picture behind the app
-// changed while a finger held it (ownChanged).
+// changed while a finger held it (touchFreed).
 func TestHeldSliderKeepsRowsLate(t *testing.T) {
 	s := newTestShell(t)
 	var hold func(down bool)
@@ -212,6 +213,59 @@ func TestHeldSliderKeepsRowsLate(t *testing.T) {
 	hold(false)
 	if got := s.viewVer.Peek(); got != was {
 		t.Error("the rows were made again for nothing")
+	}
+}
+
+// TestLikeKeepsHeldSlider likes a track while a finger drags a slider of
+// the settings: the rows stay under the finger, and are made again as it
+// lifts (#1584).
+func TestLikeKeepsHeldSlider(t *testing.T) {
+	asDevice(t, "android", 393, 873)
+	s := newTestShell(t)
+	stop := s.followLibrary()
+	defer stop()
+	tt := testerOf(t, s, 393, 873)
+	tt.SetInsets(24, 0, 24, 0)
+	show(s, tt, "/settings/playback")
+	settle(tt)
+	label := locales.PitchOfSongs()
+	reveal(tt, label)
+	settle(tt)
+	a, ok := tt.AccessByRole(ui.RoleSlider, label)
+	if !ok {
+		t.Fatalf("no slider: %q", tt.Texts())
+	}
+	bar := a.Bounds
+	x, y := bar.X+bar.W/2, bar.Y+bar.H/2
+	tt.FingerDown(pt(x, y))
+	for _, dx := range []float32{12, 24} {
+		tt.FingerMove(pt(x+dx, y))
+		tt.Advance(50 * time.Millisecond)
+	}
+	was, at := s.viewVer.Peek(), s.set.Pitch
+	if err := s.svc.Collection.SetLiked(context.Background(), testTracks[0], true); err != nil {
+		t.Fatal(err)
+	}
+	for deadline := time.Now().Add(5 * time.Second); !s.slideTouch && s.viewVer.Peek() == was; time.Sleep(5 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatal("the window wasn't told of the like")
+		}
+		drain(s)
+		tt.Frame()
+	}
+	if s.viewVer.Peek() != was {
+		t.Error("the rows were made again under the finger")
+	}
+	tt.FingerMove(pt(x-60, y))
+	tt.Advance(50 * time.Millisecond)
+	if got := s.set.Pitch; got >= at {
+		t.Errorf("after the like, the finger dragged the pitch from %v to %v", at, got)
+	}
+	tt.FingerUp(pt(x-60, y))
+	settle(tt)
+	drain(s)
+	if s.viewVer.Peek() == was {
+		t.Error("let go, the rows stay as they were")
 	}
 }
 

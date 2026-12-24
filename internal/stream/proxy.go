@@ -152,12 +152,17 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p.setFailure(videoID, nil)
+	// A song under way goes on in the stream it started with, whatever a
+	// search finds now, or the computer keeps since: another quality is
+	// another file (#1593).
+	src, _ := w.(*sourceWriter)
+	held, holds := src.started()
 	// What is kept holds stereo audio only: 5.1 surround audio comes from
 	// the cache or YouTube, and with no network fails, which the player
 	// plays in stereo instead.
 	// The stream a track started with signed out plays to its end from
 	// YouTube (ResolveFirst): neither what is kept nor the cache holds it.
-	if !surround && !aac && !signedOut && p.Kept != nil && fromHere(w, func() bool { return p.Kept.Serve(w, r, videoID) }) {
+	if !holds && !surround && !aac && !signedOut && p.Kept != nil && fromHere(w, func() bool { return p.Kept.Serve(w, r, videoID) }) {
 		return
 	}
 	key := videoID
@@ -167,11 +172,14 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case aac:
 		key = AACKey(videoID)
 	}
-	if p.Cache != nil && !signedOut && fromHere(w, func() bool { return p.Cache.Serve(w, r, key) }) {
+	if !holds && p.Cache != nil && !signedOut && fromHere(w, func() bool { return p.Cache.Serve(w, r, key) }) {
 		return
 	}
-	resolve := func() (Stream, error) {
+	find := func() (Stream, error) {
 		switch {
+		case holds:
+			holds = false // refused, it's found again
+			return held, nil
 		case surround:
 			return p.resolveSurround(r.Context(), videoID)
 		case aac:
@@ -181,16 +189,20 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		return p.resolve(r.Context(), videoID)
 	}
+	resolve := func() (Stream, error) {
+		s, err := find()
+		if err == nil && s.Size == 0 {
+			s.Size, err = p.probeSize(r.Context(), s)
+		}
+		if err == nil && !src.goesOn(s) {
+			err = ErrLoad
+		}
+		return s, err
+	}
 	s, err := resolve()
 	if err != nil {
 		p.fail(w, videoID, err)
 		return
-	}
-	if s.Size == 0 {
-		if s.Size, err = p.probeSize(r.Context(), s); err != nil {
-			p.fail(w, videoID, err)
-			return
-		}
 	}
 	start, end, partial, ok := parseRange(r.Header.Get("Range"), s.Size)
 	if !ok {
@@ -234,6 +246,7 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer first.Close()
+	src.start(s)
 
 	h := w.Header()
 	h.Set("Content-Type", s.MimeType)

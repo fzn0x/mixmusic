@@ -29,6 +29,11 @@
   leave the track out of the cache; of a track the engine passes over
   parts of (#548), the download from the start goes on beside the one
   from there (`Source.KeepWhole`), so that it still goes to the cache.
+  It goes on in the stream the `Source` started with (`Source.stream`),
+  not in one found or kept since, whose bytes are another file's after a
+  change of quality (#1593). Where YouTube refuses that stream, or audio of
+  another size answers, the load fails, and the player starts the track
+  again where it was.
   YouTube lists no 5.1 surround audio to the visionOS app, so the direct
   route asks as YouTube's app for Samsung's TVs too, at once, which it
   tells of a video's AC-3 and E-AC-3 (formats 380 and 328). The stream

@@ -334,6 +334,12 @@ var systemBarNames = func(s *shell) bool { return s.router.InSystemStack() }
 // the page, it shows only the pivots: a heading of its own would say the
 // title again just under the bar (#1032).
 func (s *shell) pageHeaderWith(title string, pivots []string, counts []int, selected *ui.Signal[int], end func()) {
+	s.pageHeaderOf(title, pivots, counts, selected, end, false)
+}
+
+// pageHeaderOf is pageHeaderWith whose chips, with fill, share out the
+// room of each of their lines, as wide as what the page shows under them.
+func (s *shell) pageHeaderOf(title string, pivots []string, counts []int, selected *ui.Signal[int], end func(), fill bool) {
 	s.setHeadTitle(title)
 	k := &s.lk
 	if systemBarNames(s) {
@@ -343,7 +349,7 @@ func (s *shell) pageHeaderWith(title string, pivots []string, counts []int, sele
 		title = ""
 	}
 	if k.headings != headingsLight {
-		s.plainHeader(title, pivots, counts, selected, end)
+		s.plainHeader(title, pivots, counts, selected, end, fill)
 		return
 	}
 	word := k.words(title)
@@ -440,7 +446,7 @@ func (s *shell) pageHeaderWith(title string, pivots []string, counts []int, sele
 // ones, as the pane widens. It shrinks to fit the pane on one line, down
 // to 60% of its size, and wraps under that. Chips under it switch the
 // page's sections.
-func (s *shell) plainHeader(title string, pivots []string, counts []int, selected *ui.Signal[int], end func()) {
+func (s *shell) plainHeader(title string, pivots []string, counts []int, selected *ui.Signal[int], end func(), fill bool) {
 	k := &s.lk
 	letter, leading := float32(0.5), float32(1.12)
 	if k.headings == headingsBold {
@@ -470,7 +476,7 @@ func (s *shell) plainHeader(title string, pivots []string, counts []int, selecte
 				style.SingleLine(func() bool { return ratio() >= 0.6 }))
 		}
 		if len(pivots) > 0 && selected != nil {
-			s.chipsWith(pivots, counts, selected, end)
+			s.chipsWith(pivots, counts, selected, end, fill)
 		}
 	})
 }
@@ -479,11 +485,12 @@ func (s *shell) plainHeader(title string, pivots []string, counts []int, selecte
 // in the fill of what is chosen; counts[i] counts what one shows, unless
 // it's below 0.
 func (s *shell) chips(pivots []string, counts []int, selected *ui.Signal[int]) {
-	s.chipsWith(pivots, counts, selected, nil)
+	s.chipsWith(pivots, counts, selected, nil, false)
 }
 
-// chipsWith is chips with end after them, if set.
-func (s *shell) chipsWith(pivots []string, counts []int, selected *ui.Signal[int], end func()) {
+// chipsWith is chips with end after them, if set. With fill they share out
+// the room each line of them leaves.
+func (s *shell) chipsWith(pivots []string, counts []int, selected *ui.Signal[int], end func(), fill bool) {
 	k := &s.lk
 	ui.Row().Style(style.Gap(8), style.Wrap(true), style.Align(style.Center)).Children(func() {
 		for i, p := range pivots {
@@ -492,6 +499,11 @@ func (s *shell) chipsWith(pivots []string, counts []int, selected *ui.Signal[int
 				style.Background(k.surface2), style.TextColor(k.text), s.hover(style.Background(k.surface2.Mix(k.text, 0.08))), style.Pressed(style.Background(k.surface3)),
 				s.hoverWhile(on, style.Background(k.selected)), style.When(on, style.Background(k.selected), style.TextColor(k.selectedText), style.Pressed(style.Background(k.selected))),
 				s.pressLook(0.95, 0)).Label(p)
+			if fill {
+				// From its own width, as what grows starts from none: it
+				// goes to the next line before its name is cut.
+				b.Style(style.Grow(1), style.Basis(style.Auto), style.Justify(style.Center))
+			}
 			b.AccessSelected(on).OnClick(func() { selected.Set(i) })
 			b.Children(func() {
 				ui.Text(k.sentence(p)).Style(style.FontSize(k.smallSize()), style.SingleLine(true), k.labelAttr())

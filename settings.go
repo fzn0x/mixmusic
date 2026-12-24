@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -211,6 +212,20 @@ func prefOf[T comparable](s *shell, field func(*settings.Settings) *T) *ui.Signa
 	return v
 }
 
+// revealFor is how long the group of a link comes into view again as its
+// section is made again, as when what the section waits for comes: from the
+// first time it does, so that a section made again and again, as a folder is
+// read, lets the user scroll on.
+const revealFor = 100 * time.Millisecond
+
+// revealGroup opens the settings at path with the group in view, in the
+// section open already too.
+func (s *shell) revealGroup(path, group string) {
+	s.find.reveal, s.find.timed = group, false
+	s.navigate(path)
+	s.touch()
+}
+
 // group titles a set of rows.
 func (s *shell) group(title string, rows func()) { s.groupWith(title, nil, rows) }
 
@@ -228,13 +243,26 @@ func (s *shell) groupWith(title string, links, rows func()) {
 	// The group a search's link showed in its section comes into view, once
 	// it is laid out.
 	if f.reveal != "" && f.reveal == title && f.current {
-		// Made again before it was, the one that stays does.
+		// Made again before it was, the one that stays does: MyGo drops the
+		// scroll of one gone before its layout, so reveal stays a moment.
 		f.revealing = true
-		ui.Current().Post(func() {
-			if g.Valid() && f.reveal == title {
-				f.reveal = ""
-				g.ScrollIntoView(ui.ScrollIntoViewOptions{Align: style.Start})
+		c := ui.Current()
+		c.Post(func() {
+			if !g.Valid() || f.reveal != title {
+				return
 			}
+			g.ScrollIntoView(ui.ScrollIntoViewOptions{Align: style.Start})
+			if f.timed {
+				return
+			}
+			f.timed = true
+			f.reveals++
+			n := f.reveals
+			c.After(revealFor, func() {
+				if f.reveals == n {
+					f.reveal = ""
+				}
+			})
 		})
 	}
 	g.Children(func() {

@@ -32,8 +32,11 @@ type settingsFind struct {
 	words map[string][]string
 	seen  map[findKey]bool
 	// reveal is the group a link to it in its section scrolls into view,
-	// once the section shows.
-	reveal string
+	// once the section shows (revealGroup). timed tells that its time runs
+	// (revealFor), and reveals counts the times one's did.
+	reveal  string
+	timed   bool
+	reveals int
 	// revealing is set as the section being made has that group.
 	revealing bool
 	// typedAt is when the query changed, and told the query whose matches
@@ -194,8 +197,7 @@ func (s *shell) findHead() {
 		in := s.linkOf(locales.SettingsShowIn(name), "").Key("find-in-" + section).Style(style.FontSize(s.lk.smallSize())).
 			Label(locales.SettingsShowGroupIn(s.lk.words(group), name))
 		in.OnClick(func() {
-			f.reveal = group
-			s.navigate(settingsPath(section, ""))
+			s.revealGroup(settingsPath(section, ""), group)
 		})
 		if links != nil {
 			links()

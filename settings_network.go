@@ -74,12 +74,11 @@ func (s *shell) openProxySettings() {
 		go func() { s.opened(openSystemSettings(s, windowsProxySettings)) }()
 		return
 	}
-	s.find.reveal = locales.NetworkTitle()
+	section := "desktop"
 	if onPhone {
-		s.navigate(settingsPath("playback", ""))
-		return
+		section = "playback"
 	}
-	s.navigate(settingsPath("desktop", ""))
+	s.revealGroup(settingsPath(section, ""), locales.NetworkTitle())
 }
 
 // proxyModes are the choices of Proxy, in the order of its segments.

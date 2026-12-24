@@ -262,6 +262,93 @@ func TestRenderComputer(t *testing.T) {
 	renderTo(t, s, tt, dir, "computer-empty")
 }
 
+// TestManageScrollsAPageMadeAgain has Settings make its section again just
+// as Manage opened it, at each moment around the scroll to the folders'
+// group: the group made last comes into view, and only as the link asks.
+func TestManageScrollsAPageMadeAgain(t *testing.T) {
+	for later := range 5 {
+		s, _ := computerShell(t, settings.LayoutTiles, "mix")
+		made := false
+		tt := newTester(t, s, func() {
+			s.view()
+			c := ui.Current()
+			ui.Effect(func() {
+				if s.router.Path() != "/settings/playback" || made {
+					return
+				}
+				made = true
+				again := func() { s.outerPrefs.Set(s.outerPrefs.Peek() + 1) }
+				for range later {
+					next := again
+					again = func() { c.Post(next) }
+				}
+				c.Post(again)
+			})
+		}, 800, 700)
+		tt.Frame()
+		show(s, tt, "/library/computer")
+		if err := tt.Click(s.lk.sentence(locales.ComputerManage())); err != nil {
+			t.Fatal(err)
+		}
+		drain(s)
+		settle(tt)
+		title := s.lk.words(computerSettingsGroup())
+		if r, ok := tt.Find(title); !made || !ok || r.Y < 0 || r.Y+r.H > 700 {
+			t.Errorf("made again %v, %d turns later: the folders' group is out of view: %v, %v", made, later, r, ok)
+		}
+		if s.find.reveal != "" {
+			t.Errorf("made again %d turns later: the group to show stays %q", later, s.find.reveal)
+		}
+	}
+}
+
+// TestManageLetsThePageScroll has Settings make its section again and again
+// after Manage opened it, as while a folder is read: the page the user
+// scrolls stays where they left it, once the group's time is over.
+func TestManageLetsThePageScroll(t *testing.T) {
+	s, _ := computerShell(t, settings.LayoutTiles, "mix")
+	tt := testerOf(t, s, 800, 700)
+	show(s, tt, "/library/computer")
+	if err := tt.Click(s.lk.sentence(locales.ComputerManage())); err != nil {
+		t.Fatal(err)
+	}
+	reads := func(times int) float32 {
+		for range times {
+			s.localChanged()
+			tt.Advance(44 * time.Millisecond)
+		}
+		r, _ := tt.Find(s.lk.words(computerSettingsGroup()))
+		return r.Y
+	}
+	at := reads(8)
+	if at < 0 || at > 100 {
+		t.Fatalf("the folders' group is at %v, not at the top", at)
+	}
+	tt.Scroll(pt(400, 350), 0, -900)
+	if now := reads(8); now < at+800 {
+		t.Errorf("scrolled up by 900 as a folder is read, the group is at %v, %v before", now, at)
+	}
+}
+
+// TestLinkInTheOpenSection shows a group of the section that is open: the
+// page goes to it then, not as something else has it made again.
+func TestLinkInTheOpenSection(t *testing.T) {
+	defer func(was func() bool) { followsWindowsProxy = was }(followsWindowsProxy)
+	followsWindowsProxy = func() bool { return false }
+	s := newTestShell(t)
+	tt := testerOf(t, s, 1280, 820)
+	show(s, tt, settingsPath("desktop", ""))
+	s.openProxySettings()
+	drain(s)
+	settle(tt)
+	if r, ok := tt.Find(s.lk.words(locales.NetworkTitle())); !ok || r.Y < 0 || r.Y > 700 {
+		t.Errorf("the group Network is out of view: %v, %v", r, ok)
+	}
+	if s.find.reveal != "" {
+		t.Errorf("the group to show stays %q", s.find.reveal)
+	}
+}
+
 // TestComputerManageScrolls opens Settings from the library's Manage link
 // with the folders' group in view, though it lies far below the top of its
 // section, on a computer and on a phone (#1240).

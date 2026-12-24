@@ -94,8 +94,7 @@ func (s *shell) computerLibrary() {
 			// Settings opens with the folders' group in view, a long way
 			// down its section (#1240).
 			s.linkOf(k.sentence(locales.ComputerManage()), "").OnClick(func() {
-				s.find.reveal = computerSettingsGroup()
-				s.navigate("/settings/playback")
+				s.revealGroup("/settings/playback", computerSettingsGroup())
 			})
 		}).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 	})

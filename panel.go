@@ -258,6 +258,7 @@ func (s *shell) queueDraggable(row ui.Element, uid string) {
 		}
 		return queueDrag{uid}
 	})
+	swipesFirst(row)
 	dragOrder(s, row, func(d queueDrag) orderLine {
 		switch from := at(d.uid); {
 		case from < 0 || d.uid == uid:

@@ -5,6 +5,22 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
+// dragPastSwipe is how far, in DIPs, a finger moves before it drags a row
+// that lies in what it also swipes aside, as a track's row or the pages of
+// the now playing sheet: farther than MyGo takes to tell a swipe, twice its
+// slop across and once down, about 18. Before it can tell, MyGo has the
+// finger's moves drag the row, and the drag would take the finger from the
+// swipe, which then never hears it lift and stays where it was (#1573).
+const dragPastSwipe = 24
+
+// swipesFirst has a finger going sideways on row, which drags to reorder,
+// swipe what the row lies in; one held still on it lifts it as before.
+func swipesFirst(row ui.Element) {
+	if onPhone {
+		row.DragStartDistance(dragPastSwipe)
+	}
+}
+
 // dragFace builds body, the words of a row or a tile that drags to reorder,
 // and runs tapped on a tap on them. On a phone or a tablet they are its face
 // (#1257): a button keyed key and labeled label, which look styles and

@@ -83,7 +83,7 @@ func (s *shell) sectionView(r *ui.Route, section func(tab string)) {
 		pg.inset.Set(sectionInset{left: b.X - in.X, top: top, right: in.X + in.W - b.X - b.W})
 	})
 	// The first section is made with the page, which shows where it
-	// starts: only the sections after it place the page.
+	// starts: it places the page only as it shows again (placeSection).
 	first := true
 	ui.Current().Post(func() { first = false })
 	page := s.cur
@@ -104,7 +104,7 @@ func (s *shell) sectionView(r *ui.Route, section func(tab string)) {
 		if pg != s.here.none {
 			v.page = pg
 		}
-		s.placeSection(in, pg, v, !first && s.capScroll == nil, func() (float32, bool) { return start, measured })
+		s.placeSection(in, pg, v, first, func() (float32, bool) { return start, measured })
 		s.alsoAt(pg, path)
 		s.inPage(s.sectionOf(page, path), func() {
 			if tab := strings.TrimPrefix(in.Path(), "/"); oneSection(tab) {
@@ -128,11 +128,13 @@ type sectionPlace struct {
 }
 
 // placeSection scrolls the page pg for the section of route in as it
-// shows, if place is set: to where the page was, for a section shown
-// again, and for one shown anew, to the page's top if the page showed
-// further down than where the sections start, which where tells. The visit
-// v keeps where the section was as the page is made again (visits.go).
-func (s *shell) placeSection(in *ui.Route, pg *pageHere, v *visit, place bool, where func() (float32, bool)) {
+// shows: to where the page was, for a section shown again, and for one
+// shown anew, to the page's top if the page showed further down than where
+// the sections start, which where tells. The first section, made with the
+// page, shows where the page starts, and is placed as it shows again; in
+// capture mode, none is. The visit v keeps where the section was as the
+// page is made again (visits.go).
+func (s *shell) placeSection(in *ui.Route, pg *pageHere, v *visit, first bool, where func() (float32, bool)) {
 	if v.section == nil {
 		v.section = &sectionPlace{}
 	}
@@ -142,7 +144,11 @@ func (s *shell) placeSection(in *ui.Route, pg *pageHere, v *visit, place bool, w
 		if active = on; on {
 			pg.showing = v
 		}
-		if !on || !place {
+		if !on || s.capScroll != nil {
+			return
+		}
+		if first {
+			first = false
 			return
 		}
 		switch start, measured := where(); {

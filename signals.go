@@ -24,9 +24,12 @@ type signals struct {
 	// looks whose measures, faces or colours changed: the window is made
 	// again then, and reads the look's plain fields as they are (s.lk).
 	// The accent alone changes in place, through the theme's palette
-	// (tokenAccent).
+	// (tokenAccent). inks counts the looks of a phone that changed their
+	// colours alone: what shows is made again, and the pages' view stays
+	// (inked).
 	look   *ui.Signal[*look]
 	layout *ui.Signal[int]
+	inks   *ui.Signal[int]
 	// prefs is the settings, as refresh read them last; outerPrefs counts
 	// the changes of them that the window's controls didn't make, which the
 	// settings page follows: a control's own change makes the rows again
@@ -107,7 +110,7 @@ type entryNow struct {
 // settings and the look.
 func (s *shell) newSignals() {
 	s.look = ui.NewSignal(&look{})
-	s.layout = ui.NewSignal(0)
+	s.layout, s.inks = ui.NewSignal(0), ui.NewSignal(0)
 	s.prefs = ui.NewSignalFunc(settings.Settings{}, nil)
 	s.saves = ui.NewSignal(false)
 	s.outerPrefs = ui.NewSignal(0)
@@ -394,12 +397,80 @@ func sameLayout(a, b *look) bool {
 	return reflect.DeepEqual(x, y)
 }
 
-// setLook shows s.lk, made again: in place, or by making the window again
-// when it changed more than the accent.
+// uncoloured is k without its colours.
+func uncoloured(k *look) *look {
+	x, none := *k, style.Color{}
+	x.bg, x.surface, x.surface2, x.surface3, x.border = none, none, none, none, none
+	x.text, x.muted, x.accent, x.accentText = none, none, none, none
+	x.danger, x.success, x.youtube, x.spotify = none, none, none, none
+	x.tiles, x.tileText, x.themeAccent = [4]style.Color{}, none, none
+	x.hover, x.press, x.rule, x.outline, x.scrim, x.raised = none, none, none, none, none, none
+	x.selected, x.selectedText, x.selectedSub, x.tonalFill, x.tonalInk = none, none, none, none, none
+	return &x
+}
+
+// setLook shows s.lk, made again: in place, where the accent alone changed,
+// or by making the window again. On a phone, whose system shows the pages
+// under its bar, a change of colours alone, as each cover's is in the
+// Material themes, leaves the pages' view: the bar would go with it and
+// come back, and move the page (#1552).
 func (s *shell) setLook() {
 	k := s.lk
-	if old := s.look.Peek(); !sameLayout(old, &k) {
+	switch old := s.look.Peek(); {
+	case sameLayout(old, &k):
+	case onPhone && k.phone && sameLayout(uncoloured(old), uncoloured(&k)):
+		s.inks.Set(s.inks.Peek() + 1)
+	default:
 		s.layout.Set(s.layout.Peek() + 1)
 	}
 	s.look.Set(&k)
 }
+
+// inked builds fn, a part of a phone's window that reads the look's
+// colours, and makes it again as they alone change (setLook).
+func (s *shell) inked(fn func()) {
+	if !onPhone {
+		fn()
+		return
+	}
+	ui.DynamicOn(s.inks.Get, func(int) { fn() })
+}
+
+// inkedPage is inked for what the router's page of r shows: a page that the
+// router keeps while another shows is made again as it shows once more.
+func (s *shell) inkedPage(r *ui.Route) {
+	var pg *pageCtx
+	build := func() {
+		was := pg
+		pg = s.newPage(ui.Untrack(r.Path))
+		if was != nil {
+			// Its name stays in the system's bar until the page tells it anew.
+			pg.title = was.title
+			pg.visit = was.visit
+			if h := was.here; h != nil && h.showing != nil {
+				// Of a page of sections, the section it shows by now.
+				pg.visit = h.showing
+			}
+		}
+		s.inPage(pg, func() { s.pageOf(r) })
+	}
+	if !onPhone {
+		build()
+		return
+	}
+	view, seen := r.Page().InView(ui.InViewOptions{}), s.inks.Peek()
+	ui.DynamicOn(func() int {
+		// A gesture going back uncovers the page before the router is there.
+		// A page of sections waits for the router: made again before, it has
+		// no section to show.
+		active, uncovered := r.Active(), view.Get()
+		if active || uncovered && (pg == nil || !*pg.sections) {
+			seen = s.inks.Get()
+		}
+		return seen
+	}, func(int) { build() })
+}
+
+// madeAt counts the times the page being built was made again with the
+// window, or for its colours.
+func (s *shell) madeAt() int { return s.layout.Peek() + s.inks.Peek() }

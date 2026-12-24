@@ -47,7 +47,9 @@ type phoneState struct {
 	// opened over the page at sheetAt, and pages is its page.
 	sheet   *ui.Signal[bool]
 	sheetAt string
-	pages   *ui.Signal[int]
+	// sheetRoom is how tall the sheet's first page was laid out last.
+	sheetRoom float32
+	pages     *ui.Signal[int]
 }
 
 // tabSig is the tab of the phone's bar shown.
@@ -160,15 +162,17 @@ func (s *shell) phoneShell() {
 		ui.Column().Key(keyMain).Style(mygostyle.Grow(1), mygostyle.MinWidth(0)).Children(func() {
 			// Read again as the full-screen lyrics close: a window made again
 			// while they showed has no system's bar until then.
-			ui.Show(func() bool { return !s.stageOpen().Get() && !systemBarNames(s) && s.router.CanGoBack() }, s.phoneTopBar)
+			ui.Show(func() bool { return !s.stageOpen().Get() && !systemBarNames(s) && s.router.CanGoBack() }, func() { s.inked(s.phoneTopBar) })
 			ui.Show(func() bool { return section(s.router.Path()) == "search" }, func() {
-				ui.Row().Key(keyTop).Style(mygostyle.NoShrink(true), mygostyle.Padding(8, phoneGutter)).Children(func() { s.searchField() })
+				ui.Row().Key(keyTop).Style(mygostyle.NoShrink(true), mygostyle.Padding(8, phoneGutter)).Children(func() { s.inked(func() { s.searchField() }) })
 			})
 			ui.Row().Key(keyPane).Style(mygostyle.Grow(1), mygostyle.MinHeight(0), mygostyle.Align(mygostyle.Stretch)).Children(func() { s.mainPane() })
 			// The tabs reach under the home bar, past the foot's own height.
 			foot = ui.Column().Key("phone-foot").Style(mygostyle.NoShrink(true)).Children(func() {
-				s.phonePlayerBar()
-				s.phoneTabBar()
+				s.inked(func() {
+					s.phonePlayerBar()
+					s.phoneTabBar()
+				})
 			})
 		})
 	})
@@ -176,7 +180,7 @@ func (s *shell) phoneShell() {
 		s.phone.foot = sz.Height
 		s.phone.footSig().Set(sz.Height)
 	})
-	s.nowSheet()
+	s.inked(s.nowSheet)
 }
 
 // phoneTopBar is the bar over a page that the user went to from another,

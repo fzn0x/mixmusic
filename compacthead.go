@@ -29,10 +29,10 @@ type pageHere struct {
 	// down from; view is how tall the page shows, as laid out last.
 	content ui.Element
 	view    float32
-	// layout is the shell's layout the page was made in, and at how far
-	// it scrolled there.
-	layout int
-	at     float32
+	// made is the shell's look the page was made in (madeAt), and at how
+	// far it scrolled there.
+	made int
+	at   float32
 	// showing is the visit whose section a page of sections shows, or
 	// showed last.
 	showing *visit
@@ -124,6 +124,10 @@ func (s *shell) hereBuilt() *pageHere { return ui.Untrack(s.hereNow) }
 // hereNow is the page whose parts are being made, or, in a handler, the
 // page shown; a page that never told of itself has a stand-in.
 func (s *shell) hereNow() *pageHere {
+	// The history may hold another visit to its path, made later.
+	if s.cur != nil && s.cur.here != nil {
+		return s.cur.here
+	}
 	if pg := s.hereOf(s.pagePath); pg != nil {
 		return pg
 	}
@@ -142,7 +146,7 @@ func (s *shell) showPage(page ui.Element) *ui.ScrollState {
 	sp.ready()
 	path := s.pagePath
 	pg := newPageHere(path, s.lk.gutter)
-	pg.layout = s.layout.Peek()
+	pg.made = s.madeAt()
 	// Laid out again, for a phone or a computer, the page goes on from
 	// where the one before it is (#896), once it is as tall, unless the user
 	// scrolled it by then. A window made again meanwhile takes the place on.
@@ -155,7 +159,7 @@ func (s *shell) showPage(page ui.Element) *ui.ScrollState {
 	}
 	ui.Watch(func() at { return at{pg.scroll.Y(), pg.scroll.MaxY()} }, func(v, was at) {
 		switch {
-		case s.layout.Peek() != pg.layout:
+		case s.madeAt() != pg.made:
 		case going && (stillAt(v.y, min(put, v.most)) || stillAt(v.y, min(put, was.most))):
 			// There is no room to scroll until it is laid out.
 			if v.most != was.most {
@@ -167,6 +171,7 @@ func (s *shell) showPage(page ui.Element) *ui.ScrollState {
 		}
 	})
 	sp.hold(path, pg)
+	s.cur.here = pg
 	ui.Watch(page.Size().Get, func(v, _ ui.Size) {
 		if v.Height > 0 {
 			pg.view = v.Height
@@ -198,7 +203,7 @@ func (s *shell) scrollOf(pg *pageHere) *ui.ScrollState {
 // where they scrolled: shown again, a page goes on from where it was left,
 // and a new one from its top (TrackScroll).
 func (s *shell) takeContent(page, col ui.Element) {
-	if pg := ui.Untrack(func() *pageHere { return s.hereOf(s.pagePath) }); pg != nil {
+	if pg := s.hereBuilt(); pg != s.here.none {
 		pg.content = col
 	}
 }
@@ -256,8 +261,8 @@ type barHead struct {
 // foot holds its buttons, and what the top bar shows of it once they're
 // half under the top bar.
 func (s *shell) headed(row ui.Element, bar barHead) {
-	pg := s.hereOf(s.pagePath)
-	if pg == nil {
+	pg := s.hereBuilt()
+	if pg == s.here.none {
 		return
 	}
 	// The view may not write signals as it is made.

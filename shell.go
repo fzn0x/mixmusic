@@ -16,7 +16,8 @@ import (
 // window as narrow as a phone's, the phone's layout (phoneShell). It runs
 // once, as the window opens: the window is made again, keeping its pages'
 // scroll and the focus, as the look changes more than its accent (layout),
-// and its parts follow the shell's signals.
+// or on a phone more than its colours (inks), and its parts follow the
+// shell's signals.
 func (s *shell) view() {
 	c := ui.Current()
 	s.setCtx(c)
@@ -39,28 +40,39 @@ func (s *shell) view() {
 }
 
 // window builds the window's parts, as the look is: made again as it
-// changes (view).
+// changes (view). On a phone, what the look's colours show in is made again
+// as they alone change, and the pages' view stays (inked).
 func (s *shell) window() {
-	k := &s.lk
-	root := ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(k.bg), style.TextColor(k.text), style.Font(k.body)).DrawOver(s.notePixels)
+	ink := func(of func(k *look) style.Color) func() style.Color {
+		return func() style.Color { return of(s.look.Get()) }
+	}
+	root := ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(ink(func(k *look) style.Color { return k.bg })),
+		style.TextColor(ink(func(k *look) style.Color { return k.text })), style.Font(s.lk.body)).DrawOver(s.notePixels)
 	s.noteKeyboard(root)
 	s.ground(root)
 	root.Children(func() {
 		// The full-screen player, in place of the window's parts (#605).
-		ui.Show(s.fullPlayerShown, s.fullPlayer, func() {
-			if k.phone {
+		ui.Show(s.fullPlayerShown, func() { s.inked(s.fullPlayer) }, func() {
+			if s.lk.phone {
 				s.phoneShell()
 			} else {
 				s.computerShell()
 			}
 		})
-		ui.Show(func() bool { return !s.fullOpen() }, s.picksBar)
-		// Escape closes the full-screen player, or leaves full screen, once
-		// the bar of the tracks selected had it.
-		s.fullScreenEscape()
-		s.overlay()
+		s.inked(func() {
+			ui.Show(func() bool { return !s.fullOpen() }, s.picksBar)
+			// Escape closes the full-screen player, or leaves full screen,
+			// once the bar of the tracks selected had it.
+			s.fullScreenEscape()
+			s.overlay()
+		})
 	})
 	s.underMenu(root)
+	s.inked(s.windowDialogs)
+}
+
+// windowDialogs builds what shows over the window's parts.
+func (s *shell) windowDialogs() {
 	s.lyricStage()
 	s.palette()
 	s.coverDialog()
@@ -243,6 +255,9 @@ type pageCtx struct {
 	// visit is the entry of the history the page is of (visits.go), nil for
 	// the side panel's.
 	visit *visit
+	// here is where the page is scrolled and what it pins, once it made its
+	// scroll container (showPage).
+	here *pageHere
 	// sections is set for a page of sections (sectionView), and what is of
 	// it but not of one of them: it shows whichever section does.
 	sections *bool
@@ -256,13 +271,13 @@ func (s *shell) newPage(path string) *pageCtx {
 // partOf is a part of pg, made again on its own: what it fetches is the
 // page's until then.
 func (s *shell) partOf(pg *pageCtx) *pageCtx {
-	return s.madePage(&pageCtx{path: pg.path, title: pg.title, named: pg.named, visit: pg.visit, sections: pg.sections})
+	return s.madePage(&pageCtx{path: pg.path, title: pg.title, named: pg.named, visit: pg.visit, here: pg.here, sections: pg.sections})
 }
 
 // sectionOf is the section of pg at path, a part of it that shows alone.
 func (s *shell) sectionOf(pg *pageCtx, path string) *pageCtx {
 	*pg.sections = true
-	return s.madePage(&pageCtx{path: path, title: pg.title, named: pg.named, sections: new(bool)})
+	return s.madePage(&pageCtx{path: path, title: pg.title, named: pg.named, here: pg.here, sections: new(bool)})
 }
 
 func (s *shell) madePage(pg *pageCtx) *pageCtx {
@@ -376,12 +391,15 @@ func (s *shell) page(r *ui.Route) {
 		// path the others' go on from, and faded the rest (#1241).
 		r.Transition(ui.PageFade)
 	}
-	s.inPage(s.newPage(r.Path()), func() { s.pageOf(r) })
+	s.inkedPage(r)
 }
 
 // pageOf builds what the page of a route shows.
 func (s *shell) pageOf(r *ui.Route) {
-	s.cur.visit = s.here.visitOf(s.cur.path, ui.Untrack(r.Active))
+	// Made again for its colours (inkedPage), the page is of its visit still.
+	if s.cur.visit == nil {
+		s.cur.visit = s.here.visitOf(s.cur.path, ui.Untrack(r.Active))
+	}
 	switch {
 	case r.Match("/"):
 		r.Title(locales.ShellTitleHome())

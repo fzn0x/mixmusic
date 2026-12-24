@@ -2,6 +2,7 @@ package main
 
 import (
 	"image"
+	"image/color"
 	"testing"
 	"time"
 
@@ -10,12 +11,13 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // TestSongColourKeepsThePages plays songs whose covers give other accents,
-// in each layout and each built-in theme but Material, on a phone: the
-// window isn't made again, nor its pages, with which the system's bar went
-// and came back, and moved the page (#1552).
+// in each layout and each built-in theme, on a phone: the pages' view stays,
+// and with it the system's bar, which went and came back with each song, and
+// moved the page (#1552). But in Material, nothing is made again.
 func TestSongColourKeepsThePages(t *testing.T) {
 	asDevice(t, "android", 390, 844)
 	defer func(names func(*shell) bool, pages func(*shell)) { systemBarNames, showPages = names, pages }(systemBarNames, showPages)
@@ -40,16 +42,16 @@ func TestSongColourKeepsThePages(t *testing.T) {
 			wear(s, th.ID, nil)
 			play("#b8860b")
 			made = 0
-			before := s.layout.Peek()
+			before := s.madeAt()
 			for _, c := range []string{"#3a6b70", "#5a5a8c", "#c04a2b"} {
 				was := s.lk.accentRaw
 				if play(c); s.lk.accentRaw == was {
 					t.Errorf("%s in %s: the accent stays %v for %s", th.ID, l, was, c)
 				}
 			}
-			// Material alone makes the window again, for its other colours.
-			if n := s.layout.Peek() - before; (n != 0) != s.lk.fx.material || (made != 0) != s.lk.fx.material {
-				t.Errorf("%s in %s: in 3 songs, the window was made again %d times, and its pages %d", th.ID, l, n, made)
+			// Material alone makes what shows again, for its other colours.
+			if n := s.madeAt() - before; made != 0 || (n != 0) != s.lk.fx.material {
+				t.Errorf("%s in %s: in 3 songs, the pages' view was made again %d times, and what shows %d", th.ID, l, made, n)
 			}
 		}
 	}
@@ -73,6 +75,168 @@ func materialPhone(t *testing.T) (s *shell, tt *ui.Tester, song func(colour stri
 		s.setPref(func(st *settings.Settings) { st.DynamicAccent, st.Accent = false, colour })
 		s.restyle()
 		tt.Frame()
+	}
+}
+
+// TestMaterialTakesTheSongsColours plays songs in Material on a phone: from
+// the first frame, the page shows in the new colours, where it was scrolled,
+// with what the user types.
+func TestMaterialTakesTheSongsColours(t *testing.T) {
+	s, tt, song := materialPhone(t)
+	s.navigate("/settings/appearance")
+	settle(tt)
+	s.hereOf("").scroll.ScrollTo(0, 300)
+	settle(tt)
+	song("#3a6b70")
+	pg := s.hereOf("")
+	if pg.made != s.madeAt() || !stillAt(pg.scroll.Y(), 300) {
+		t.Errorf("a song on, the page is of look %d of %d, scrolled to %v, want 300", pg.made, s.madeAt(), pg.scroll.Y())
+	}
+	if got, want := tt.Image().RGBAAt(2, 420), nrgba(s.lk.bg); got != (color.RGBA{R: want.R, G: want.G, B: want.B, A: 255}) {
+		t.Errorf("a song on, the ground is %v, want %v", got, want)
+	}
+	s.navigate("/settings")
+	settle(tt)
+	label := locales.SettingsSearchLabel()
+	tt.Click(label)
+	tt.Type("so")
+	song("#8c3a5a")
+	tt.Type("ng")
+	settle(tt)
+	if box, ok := tt.AccessByRole(ui.RoleTextField, label); !ok || box.Value != "song" || !tt.Focused(label) {
+		t.Errorf("song typed as the song changed, the settings' search is %+v, focused %v", box, tt.Focused(label))
+	}
+}
+
+// TestMaterialPagesBehind plays songs over other pages of the history: a
+// gesture back uncovers the page behind in the new colours, and each visit,
+// also of the same page, is where it was scrolled.
+func TestMaterialPagesBehind(t *testing.T) {
+	s, tt, song := materialPhone(t)
+	tt.Resize(390, 420)
+	settle(tt)
+	for _, y := range []float32{20, 40, 60} {
+		s.navigate("/library")
+		settle(tt)
+		s.navigate("/more")
+		settle(tt)
+		s.hereOf("").scroll.ScrollTo(0, y)
+		settle(tt)
+	}
+	// A tab's page fades: this one slides, as a gesture back takes it.
+	s.navigate("/stats")
+	settle(tt)
+	song("#3a6b70")
+	settle(tt)
+	song("#b8860b")
+	settle(tt)
+	g := s.router.BeginBack()
+	for i := range 5 {
+		g.Update(float32(i+1) / 6)
+		tt.Frame()
+	}
+	if pg := s.here.visits[s.here.at-1].page; pg == nil || pg.path != "/more" || pg.made != s.madeAt() || !stillAt(pg.scroll.Y(), 60) {
+		t.Errorf("a gesture back uncovers %+v, of an older song's colours or not where it was, now %d", pg, s.madeAt())
+	}
+	g.Finish()
+	settle(tt)
+	for _, y := range []float32{60, 40, 20} {
+		if pg := s.hereOf(""); pg.path != "/more" || pg.made != s.madeAt() || !stillAt(pg.scroll.Y(), y) {
+			t.Errorf("back at %s, it is of look %d of %d, scrolled to %v, want %v", pg.path, pg.made, s.madeAt(), pg.scroll.Y(), y)
+		}
+		s.router.Back()
+		settle(tt)
+		s.router.Back()
+		settle(tt)
+	}
+}
+
+// TestMaterialSectionsKeepTheirPlace plays songs at a page of sections that
+// shows another section than the one it was made with, chosen by its pivot
+// or by a link: it stays where it is scrolled, also behind another page, and
+// Back shows the first section where it was.
+func TestMaterialSectionsKeepTheirPlace(t *testing.T) {
+	for _, link := range []bool{false, true} {
+		s, tt, song := materialPhone(t)
+		at := func(when, path string, want float32) {
+			t.Helper()
+			if y := s.hereOf("").scroll.Y(); s.router.Path() != path || !stillAt(y, want) {
+				t.Errorf("by a link %v, %s: %s is at %v, want %s at %v", link, when, s.router.Path(), y, path, want)
+			}
+		}
+		scroll := func(y float32) {
+			settle(tt)
+			s.hereOf("").scroll.ScrollTo(0, y)
+			settle(tt)
+		}
+		s.navigate("/settings/playback")
+		scroll(500)
+		if link {
+			s.navigate("/settings/appearance")
+		} else {
+			s.router.Replace("/settings/appearance")
+		}
+		scroll(300)
+		song("#3a6b70")
+		at("a song on", "/settings/appearance", 300)
+		s.navigate("/stats")
+		settle(tt)
+		song("#b8860b")
+		settle(tt)
+		s.router.Back()
+		settle(tt)
+		at("back from another page", "/settings/appearance", 300)
+		if link {
+			s.router.Back()
+			settle(tt)
+			at("back once more", "/settings/playback", 500)
+		}
+	}
+}
+
+// TestMaterialGestureShowsTheSection goes back by a gesture, a song on, to a
+// page of sections: it shows its section all along, and takes the new
+// colours once the router is there.
+func TestMaterialGestureShowsTheSection(t *testing.T) {
+	s, tt, song := materialPhone(t)
+	s.navigate("/settings/playback")
+	settle(tt)
+	s.hereOf("").scroll.ScrollTo(0, 500)
+	settle(tt)
+	alone := len(tt.Texts())
+	s.navigate("/stats")
+	settle(tt)
+	song("#3a6b70")
+	settle(tt)
+	g := s.router.BeginBack()
+	for i := range 5 {
+		g.Update(float32(i+1) / 6)
+		tt.Frame()
+	}
+	if n := len(tt.Texts()); n < alone {
+		t.Errorf("the gesture shows %d texts, the section alone has %d", n, alone)
+	}
+	g.Finish()
+	settle(tt)
+	if pg := s.hereOf(""); !stillAt(pg.scroll.Y(), 500) || pg.made != s.madeAt() {
+		t.Errorf("back, the page is at %v, of look %d of %d", pg.scroll.Y(), pg.made, s.madeAt())
+	}
+}
+
+// TestMaterialSheetKeepsStill plays songs under the now playing sheet: what
+// it shows stays where it is, from the first frame.
+func TestMaterialSheetKeepsStill(t *testing.T) {
+	s, tt, song := materialPhone(t)
+	s.openNowSheet()
+	settle(tt)
+	title := testTracks[0].Title
+	was, ok := sheetText(tt, title)
+	if !ok {
+		t.Fatalf("the sheet shows no %q: %q", title, tt.Texts())
+	}
+	song("#3a6b70")
+	if got, _ := sheetText(tt, title); !stillAt(got.X, was.X) || !stillAt(got.Y, was.Y) {
+		t.Errorf("a song on, the title is at %v, it was at %v", got, was)
 	}
 }
 
@@ -182,7 +346,7 @@ func TestScrolledCoversStay(t *testing.T) {
 	want := red()
 	s.layout.Set(s.layout.Peek() + 1)
 	for i := range 4 {
-		if tt.Frame(); red() != want || v.page.scroll.Y() != 800 {
+		if tt.Frame(); red() != want || !stillAt(v.page.scroll.Y(), 800) {
 			t.Errorf("in frame %d after it is made again, the page is at %v, and the cover takes %d of %d", i+1, v.page.scroll.Y(), red(), want)
 		}
 	}
@@ -214,7 +378,7 @@ func TestPageMadeAgainWaitsForItsContent(t *testing.T) {
 		tall.Set(h)
 		settle(tt)
 	}
-	if y := v.page.scroll.Y(); y != 800 {
+	if y := v.page.scroll.Y(); !stillAt(y, 800) {
 		t.Errorf("made again before its content came, the page is at %v, want 800", y)
 	}
 }

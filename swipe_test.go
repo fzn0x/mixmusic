@@ -49,21 +49,14 @@ func TestPhoneTrackSwipes(t *testing.T) {
 		t.Fatalf("a swipe to the right left the title at %v", x)
 	}
 	tapOn(t, s, tt, locales.PlayerLike())
-	for range 50 {
-		drain(s)
-		tt.Frame()
-		if s.a.IsLiked(tr.ID) {
-			break
-		}
-	}
-	if !s.a.IsLiked(tr.ID) {
-		t.Fatal("Like didn't like the track")
-	}
-	settle(tt)
-	fingerSwipe(tt, 60, y, 300, y)
-	if _, ok := tt.Find(locales.SwipeUnlike()); !ok {
-		t.Errorf("a liked track's swipe reveals %q", tt.Texts())
-	}
+	until(t, s, tt, "the track to be liked", func() bool { return s.a.IsLiked(tr.ID) })
+	// The window hears of the like after it is kept, and makes the row again
+	// each time, which closes one that a swipe holds open.
+	until(t, s, tt, "a liked track's swipe to reveal Unlike", func() bool {
+		fingerSwipe(tt, 60, y, 300, y)
+		_, ok := tt.Find(locales.SwipeUnlike())
+		return ok
+	})
 }
 
 // TestComputerRowsDontSwipe keeps a computer's rows as they were.

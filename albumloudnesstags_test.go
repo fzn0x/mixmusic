@@ -47,8 +47,10 @@ func TestAlbumWritesLoudnessTags(t *testing.T) {
 	}
 	tt := testerOf(t, s, 1280, 1400)
 	show(s, tt, albumPath(tones.ID))
-	s.settle(t, nil)
-	tt.Frame()
+	until(t, s, tt, "the album", func() bool {
+		_, ok := tt.Find("More")
+		return ok
+	})
 	if !slices.Contains(moreMenu(t, tt), "Write ReplayGain tags") {
 		t.Fatalf("the album's menu holds %q", tt.Menu())
 	}

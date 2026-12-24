@@ -160,13 +160,7 @@ func TestPhoneYouTubeComputerSignIn(t *testing.T) {
 	waiting := locales.AccountSettingsYouTubeComputerWaiting("Desktop")
 	untilShown(t, s, tt, waiting)
 	f.result <- nil
-	for range 50 {
-		drain(s)
-		tt.Frame()
-		if !tt.HasText(waiting) {
-			break
-		}
-	}
+	until(t, s, tt, "the sign-in to end", func() bool { return !tt.HasText(waiting) })
 	if !slices.Equal(f.asked, []string{"d1"}) || len(f.spotifyAsked) != 0 || s.signingIn != "" {
 		t.Errorf("signed in from %q, still waiting %q", f.asked, s.signingIn)
 	}
@@ -248,13 +242,7 @@ func TestPhoneSpotifyComputerSignIn(t *testing.T) {
 	waiting := locales.AccountSettingsYouTubeComputerWaiting("Desktop")
 	untilShown(t, s, tt, waiting)
 	f.result <- nil
-	for range 50 {
-		drain(s)
-		tt.Frame()
-		if !tt.HasText(waiting) {
-			break
-		}
-	}
+	until(t, s, tt, "the sign-in to end", func() bool { return !tt.HasText(waiting) })
 	if !slices.Equal(f.spotifyAsked, []string{"d1"}) || len(f.asked) != 0 || s.signingIn != "" {
 		t.Errorf("signed in to Spotify from %q, YouTube Music from %q, still waiting %q", f.spotifyAsked, f.asked, s.signingIn)
 	}

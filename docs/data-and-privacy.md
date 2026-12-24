@@ -493,7 +493,8 @@ recent apps and open it again to swap it in.
   anything opens it. Should a file fail to swap, every file goes back,
   and a notice says why. **Undo the last restore** puts back what the
   last restore replaced, as it was then.
-- This computer keeps its own folders of downloads, music and backups,
+- This computer keeps its own folders of downloads, music and backups, the
+  folders it leaves out of the library, if any,
   whether you dismissed Home's offer to install a missing yt-dlp,
   its yt-dlp and JavaScript runtime, its colours, its output device and
   its Spotify device, and its network settings (the proxy, the IP version

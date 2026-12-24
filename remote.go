@@ -25,8 +25,9 @@ type remoteView struct {
 	code string
 	// seeking and seekTo are the page's seek bar while the user drags it,
 	// and volume its volume; seekAt and volumeAt are when the user last
-	// seeked and set the volume.
+	// seeked and set the volume, which volumeHeld says they hold.
 	seeking          bool
+	volumeHeld       bool
 	seekTo           float64
 	volume           float64
 	seekAt, volumeAt time.Time
@@ -69,14 +70,12 @@ func (s *shell) remoteItems(m *ui.Menu) {
 	}
 }
 
-// remoteDo sends a command to the computer id beside the main thread, and
-// tells why it couldn't.
+// remoteDo sends a command to the computer id beside the main thread, after
+// those given before it, and tells why it couldn't.
 func (s *shell) remoteDo(id string, cmd remote.Command) {
-	go func() {
-		if err := s.a.Remote().Do(id, cmd); err != nil {
-			s.update(func() { s.tell(remoteNotice(err)) })
-		}
-	}()
+	s.a.Remote().Ask(id, cmd, func(err error) {
+		s.update(func() { s.tell(remoteNotice(err)) })
+	})
 }
 
 // remotesListed names what remote control found and paired with: the
@@ -106,7 +105,7 @@ func (s *shell) followRemote() func() {
 			// The settings and the player bar show them.
 			if now := s.remotesListed(); now != s.remotesWere {
 				s.remotesWere = now
-				s.touch()
+				s.touchFreed()
 			}
 			if note != "" {
 				s.tell(notice(note))

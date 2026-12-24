@@ -19,6 +19,8 @@ type statePages2 struct {
 	// the page's parts made again.
 	remoteSeek, remoteVol *ui.Signal[float64]
 	remoteCodeIn          *ui.Signal[string]
+	// remoteHolds backs remoteHeld.
+	remoteHolds *ui.Signal[int]
 	// remoteAddr is the phone's box of an address.
 	remoteAddr *ui.Signal[string]
 	// roomsN backs roomsVer; roomCode, roomLink, roomAddr and roomAddrCode
@@ -136,6 +138,15 @@ func (s *shell) remoteAddrText() *ui.Signal[string] {
 		s.remoteAddr = ui.NewSignal("")
 	}
 	return s.remoteAddr
+}
+
+// remoteHeld is how many of the remote page's sliders a finger or the mouse
+// holds: the page stays as it is meanwhile (remotePage).
+func (s *shell) remoteHeld() *ui.Signal[int] {
+	if s.remoteHolds == nil {
+		s.remoteHolds = ui.NewSignal(0)
+	}
+	return s.remoteHolds
 }
 
 // remoteVer counts what remote control told (the dialogs of the pairing

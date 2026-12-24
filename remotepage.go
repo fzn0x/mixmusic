@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -16,27 +17,46 @@ import (
 )
 
 // remoteShape is what the page of the computer id shows but for where the
-// track is and the volume, which its bars follow apart: the page is made
-// again as it changes, not as the position moves.
-func (s *shell) remoteShape(id string) string {
+// track is and the volume, which its bars follow apart, and whether it
+// controls that computer now: the page is made again as it changes, not as
+// the position moves.
+func (s *shell) remoteShape(id string) (shape string, controls bool) {
 	s.remoteVer().Get()
 	v := s.a.Remote().View(id)
 	st := v.State
+	// The volume's icon shows whether it is at 0.
+	silent := st.Volume == 0
 	st.PositionMs, st.Volume = 0, 0
 	raw, _ := json.Marshal(st)
-	return fmt.Sprint(v.Computer.Name, "|", v.Step, "|", v.Problem, "|", v.HasState, v.CanQueue, v.CanHandOver, v.CanBring, v.CanModes, v.CanOutputs, "|", string(raw))
+	// What plays here, which the page moves there (remoteHandOver).
+	here := s.curEntry.Get()
+	return fmt.Sprint(v.Computer.Name, "|", v.Step, "|", v.Problem, "|", v.HasState, v.CanQueue, v.CanHandOver, v.CanBring, v.CanModes, v.CanOutputs, "|", silent, "|", here.uid, here.tags, "|", string(raw)),
+		v.Step == app.RemoteConnected && v.HasState
 }
 
 // remotePage is the page of the computer id, with MixMusic's remote control
 // on: it pairs with it, by the code it shows, then shows what plays there,
 // with play, pause, next, previous, seeking, the volume and the tracks
 // after it.
+//
+// The other computer tells its state up to five times a second while it
+// plays. The page is made again only as the state changes what it shows,
+// and not while a finger or the mouse holds one of its sliders, which made
+// again would be lost to the hand (#1584): it is made as it lets go.
 func (s *shell) remotePage(id string) {
 	k := &s.lk
 	rc := s.a.Remote()
+	shown := ""
+	shape := ui.NewMemo(func() string {
+		now, controls := s.remoteShape(id)
+		if s.remoteHeld().Get() == 0 || !controls || shown == "" {
+			shown = now
+		}
+		return shown
+	})
 	s.pageScroll(func() {
 		s.island(func() {
-			s.remoteShape(id)
+			shape.Get()
 			v := rc.View(id)
 			name := v.Computer.Name
 			s.pageHeader(name, nil, nil)
@@ -169,9 +189,9 @@ func (s *shell) remotePlayer(id string, v app.RemoteView) {
 	s.remoteOlder(v)
 }
 
-// remoteHold is how long the page shows a seek or a volume the user set,
+// remoteStay is how long the page shows a seek or a volume the user set,
 // before the state of the other computer, which tells it a moment after.
-const remoteHold = 1500 * time.Millisecond
+const remoteStay = 1500 * time.Millisecond
 
 // remotePosition is where the track that plays there is now, as the state
 // that came at at tells, moving on while it plays.
@@ -210,13 +230,16 @@ func (s *shell) remoteProgress(id string, v app.RemoteView) {
 			cancel()
 			cancel = nil
 		}
+		if r.seeking {
+			return
+		}
 		cur := rc.View(id)
 		now := c.Now()
 		// A seek shows where it went until the state of it comes.
-		if !r.seeking && now.Sub(r.seekAt) > remoteHold {
+		if now.Sub(r.seekAt) > remoteStay {
 			at.Set(remotePosition(cur.State, cur.At, now).Seconds())
 		}
-		if cur.State.Playing && !r.seeking {
+		if cur.State.Playing {
 			// The next whole second of the track.
 			cancel = c.After(time.Second-time.Duration(at.Peek()*float64(time.Second))%time.Second, func() { tick.Set(tick.Peek() + 1) })
 		}
@@ -227,29 +250,29 @@ func (s *shell) remoteProgress(id string, v app.RemoteView) {
 		if st.Live {
 			label = locales.PlayerNoSeeking()
 		}
-		seek := s.remoteSeekSlider(at, max(dur.Seconds(), 1), remoteMarks(st)).Style(style.Grow(1), style.MinWidth(0)).KeepFocus().
-			Label(label).Disabled(st.Track == nil || st.Live || dur <= 0)
+		most := max(dur.Seconds(), 1)
 		send := func() {
 			s.remoteDo(id, remote.Command{Op: remote.OpSeek, PositionMs: int64(at.Peek() * 1000)})
 			r.seekAt = c.Now()
 		}
-		// A press holds the bar, and seeks where it lets go.
-		seek.OnPointer(func(ev ui.PointerEvent) {
-			switch ev.Kind {
-			case ui.PointerPress:
-				if ev.Button == 0 {
-					r.seeking = true
-				}
-			case ui.PointerRelease, ui.PointerCancel:
-				if r.seeking {
-					r.seeking = false
-					if st.Track != nil {
-						send()
-					}
-					tick.Set(tick.Peek() + 1)
-				}
+		// A press holds the bar, and seeks where it lets go: not where the
+		// page took the finger, which went up or down from the bar at first,
+		// nor in another track than the one it began on.
+		press := func(down, letGo bool) {
+			r.seeking = down
+			s.remoteHold(down)
+			if down {
+				return
 			}
-		})
+			if letGo && sameRemoteTrack(st.Track, rc.View(id).State.Track) {
+				send()
+			}
+			tick.Set(tick.Peek() + 1)
+		}
+		seek := s.fingerKeeps(at, slide{hi: most, pad: ui.Untrack(c.Theme).Space(5) / 2, press: press}, func() ui.Element {
+			return s.remoteSeekSlider(at, most, remoteMarks(st)).Style(style.Grow(1), style.MinWidth(0)).KeepFocus().
+				Label(label).Disabled(st.Track == nil || st.Live || dur <= 0)
+		}, style.Grow(1))
 		// The keys' steps, on a bar no press holds.
 		seek.OnChange(func() {
 			if st.Track != nil && !r.seeking {
@@ -258,6 +281,27 @@ func (s *shell) remoteProgress(id string, v app.RemoteView) {
 		})
 		ui.Text(clockLength(dur)).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.FontFeatures("tnum"), style.Width(44))
 	})
+}
+
+// remoteHold counts a slider of the page that a finger or the mouse holds,
+// or let go of (remoteHeld).
+func (s *shell) remoteHold(down bool) {
+	n := s.remoteHeld()
+	if down {
+		n.Set(n.Peek() + 1)
+	} else {
+		n.Set(max(n.Peek()-1, 0))
+	}
+}
+
+// sameRemoteTrack reports whether a and b, of two states of a computer,
+// are the same entry of its queue. A computer whose MixMusic is older names
+// no entries: its tracks are told apart by what they show.
+func sameRemoteTrack(a, b *remote.Track) bool {
+	if a == nil || b == nil {
+		return false
+	}
+	return a.Entry == b.Entry && a.Title == b.Title && a.Album == b.Album && slices.Equal(a.Artists, b.Artists)
 }
 
 // remoteVolume shows the volume there, and sets it, beside mute.
@@ -277,7 +321,7 @@ func (s *shell) remoteVolume(id string, v app.RemoteView) {
 			}
 		})
 		ui.Watch(func() [2]int { return [2]int{s.remoteVer().Get(), tick.Get()} }, func(_, _ [2]int) {
-			if c.Now().Sub(r.volumeAt) > remoteHold {
+			if !r.volumeHeld && c.Now().Sub(r.volumeAt) > remoteStay {
 				cur := rc.View(id).State
 				vol.Set(cur.Volume)
 				if cur.Muted {
@@ -285,13 +329,26 @@ func (s *shell) remoteVolume(id string, v app.RemoteView) {
 				}
 			}
 		})
-		ui.Slider(vol, 0, 1).Key("remote-volume").Style(style.Grow(1), style.MinWidth(0)).KeepFocus().Label(locales.PlayerVolume()).OnChange(func() {
-			s.remoteDo(id, remote.Command{Op: remote.OpVolume, Volume: vol.Peek()})
+		// stays has the volume set stay until the state of it comes.
+		stays := func() {
 			r.volumeAt = c.Now()
 			if cancel != nil {
 				cancel()
 			}
-			cancel = c.After(remoteHold, func() { tick.Set(tick.Peek() + 1) })
+			cancel = c.After(remoteStay, func() { tick.Set(tick.Peek() + 1) })
+		}
+		press := func(down, _ bool) {
+			r.volumeHeld = down
+			s.remoteHold(down)
+			if !down {
+				stays()
+			}
+		}
+		s.fingerKeeps(vol, slide{hi: 1, pad: ui.Untrack(c.Theme).Space(5) / 2, press: press}, func() ui.Element {
+			return ui.Slider(vol, 0, 1).Key("remote-volume").Style(style.Grow(1), style.MinWidth(0)).KeepFocus().Label(locales.PlayerVolume())
+		}, style.Grow(1)).OnChange(func() {
+			s.remoteDo(id, remote.Command{Op: remote.OpVolume, Volume: vol.Peek()})
+			stays()
 		})
 	})
 }

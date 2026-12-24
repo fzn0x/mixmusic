@@ -258,6 +258,19 @@ func TestScaleDownReusesItsScaler(t *testing.T) {
 	}
 }
 
+// TestScaleDownKeepsNoBigScaler scales a still of a video to the lyrics'
+// stage with a scaler of its own, whose 23 MB scratch buffer isn't kept.
+func TestScaleDownKeepsNoBigScaler(t *testing.T) {
+	if z := scalerOf(1024, 576, 1280, 720); z != draw.Scaler(draw.CatmullRom) {
+		t.Error("a scale with a 23 MB scratch buffer has a scaler of its own")
+	}
+	scalers.mu.Lock()
+	defer scalers.mu.Unlock()
+	if _, kept := scalers.m[[4]int{1024, 576, 1280, 720}]; kept {
+		t.Error("a scale with a 23 MB scratch buffer has its scaler kept")
+	}
+}
+
 // TestBlurKeepsItsEdges finds a blurred cover of one colour unchanged to its
 // rim, and a black and white one's edge softened from one to the other.
 func TestBlurKeepsItsEdges(t *testing.T) {

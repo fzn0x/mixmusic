@@ -18,7 +18,16 @@ Three web pages still show, and only while they're needed:
   a track's last seconds, Spotify stops on it a moment while it loads the
   next. WebView2 decrypts Spotify's audio with Widevine, and macOS's
   WKWebView with FairPlay, where the window keeps its page running while
-  hidden (`herePage`). WebKitGTK has no EME:
+  hidden (`herePage`). On Windows the page rests while the device plays
+  nothing (`internal/app/spotifyrest.go`): 10 s after the device's last
+  use it gets WebView2's low memory target (`Page.SetMemoryTarget`), and
+  after 5 min its player disconnects, as a suspended page couldn't answer
+  Spotify, and the page is suspended (`Page.Suspend`). The next track
+  resumes it, with its memory back, and its player connects again; a
+  command or a report from a resting page plays nothing and doesn't wake
+  it, and a page whose player plays, as from Spotify's apps, stays awake.
+  WebKit can't lower or suspend a page, and macOS's page keeps running.
+  WebKitGTK has no EME:
   [Spotify in MixMusic on each system](spotify-here.md) tells what each web
   view gives the SDK.
 - **Google's sign-in to YouTube Music**, whose cookies MixMusic keeps.

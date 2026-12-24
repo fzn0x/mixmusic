@@ -104,7 +104,10 @@ or macOS.
   device, and follows it by asking the page, which tells at once when
   its track changes. The window opens at the first Spotify track that
   plays this way, and closes when you sign in again or change the
-  setting.
+  setting. On Windows it rests while it plays nothing: a moment after
+  the last Spotify track its memory is lowered, and five minutes later
+  it leaves your Spotify devices and is suspended. The next Spotify
+  track wakes it, and it joins your devices again as the track starts.
 - **Your sign-in.** Playing Spotify in MixMusic needs a permission that
   sign-ins made before 0.5.0 lack: Settings › Playback asks you to sign in
   again, and until you do, Spotify tracks play from YouTube Music.

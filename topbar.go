@@ -183,17 +183,19 @@ func (s *shell) searchField() {
 			// A menu, below the box and as wide, rather than below the text:
 			// a long title ends in an ellipsis rather than widen it, but in a
 			// box too narrow to read one, unless it is a phone's, which spans
-			// the window.
-			size, wide, window := box.Size(), panel.Size(), c.Size()
+			// the window. at follows where the box is, from the first frame
+			// on: its Size is none in that one, and tells no move.
+			at := ui.NewSignal(box.LayoutBounds())
+			ui.AfterFrame(func() { at.Set(box.LayoutBounds()) })
+			wide, window := panel.Size(), c.Size()
 			rtl := lineWay() == ui.RightToLeft
 			panel.Style(style.MarginY(6), style.X(func() float32 {
-				w := max(size.Get().Width, wide.Get().Width)
-				return suggestShift(box.LayoutBounds(), cb.Input.LayoutBounds(), w, window.Get().Width, rtl)
-			}), style.MinWidth(func() float32 { return size.Get().Width }), style.MaxWidth(func() float32 {
+				return suggestShift(at.Get(), cb.Input.LayoutBounds(), max(at.Get().W, wide.Get().Width), window.Get().Width, rtl)
+			}), style.MinWidth(func() float32 { return at.Get().W }), style.MaxWidth(func() float32 {
 				if window.Get().Width < phoneWidth {
-					return size.Get().Width
+					return at.Get().W
 				}
-				return max(size.Get().Width, 360)
+				return max(at.Get().W, 360)
 			}), style.Padding(4),
 				style.Radius(k.radiusSm), style.Background(k.raised), style.BorderWidth(1), style.BorderColor(k.border), style.Shadow(style.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: -8, Color: style.RGBA(0, 0, 0, 0.55)}))
 			// In a window too short for them all, the rows scroll, and the

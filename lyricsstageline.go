@@ -251,10 +251,10 @@ func (s *shell) stageLineView(v stageLineView) ui.Element {
 			s.vocalRow(v.vocal, size, v.active, stageInk, stageDim, st.family, v.shift, v.side)
 		}
 		if v.roman != "" {
-			textAlign(ui.Text(v.roman).Style(mygostyle.Font(st.family), mygostyle.FontSize(0.55*size), mygostyle.FontWeight(400), mygostyle.TextColor(stageDim)), v.side)
+			textAlign(ui.Text(v.roman).Style(mygostyle.Font(st.family), mygostyle.FontSize(0.55*size), mygostyle.FontWeight(400), mygostyle.TextColor(stageDim)), v.roman, v.side)
 		}
 		if v.meaning != "" {
-			textAlign(ui.Text(v.meaning).Style(mygostyle.Font(st.family), mygostyle.FontSize(0.5*size), mygostyle.FontWeight(400), mygostyle.TextColor(stageDim)), v.side)
+			textAlign(ui.Text(v.meaning).Style(mygostyle.Font(st.family), mygostyle.FontSize(0.5*size), mygostyle.FontWeight(400), mygostyle.TextColor(stageDim)), v.meaning, v.side)
 		}
 		if v.rest != nil && !above {
 			s.breakDots(*v.rest, v.shift, 0.3*size, stageInk, v.side, 0).Style(mygostyle.Padding(0.2*size, 0, 0, 0))
@@ -274,7 +274,7 @@ func (s *shell) stageLineText(v stageLineView, size float32) {
 	s.seeLetters(v.text)
 	font := ui.Font{Family: st.family, Size: size, Weight: st.weight}
 	plain := func(ink mygostyle.Color) ui.Element {
-		return textAlign(ui.Text(v.text).Style(mygostyle.Font(st.family), mygostyle.FontSize(size), mygostyle.FontWeight(mygostyle.Weight(st.weight)), mygostyle.LineHeight(st.leading), mygostyle.TextColor(ink)), v.side)
+		return textAlign(ui.Text(v.text).Style(mygostyle.Font(st.family), mygostyle.FontSize(size), mygostyle.FontWeight(mygostyle.Weight(st.weight)), mygostyle.LineHeight(st.leading), mygostyle.TextColor(ink)), v.text, v.side)
 	}
 	if !v.active {
 		plain(stageInk)
@@ -286,8 +286,8 @@ func (s *shell) stageLineText(v stageLineView, size float32) {
 		if len(v.words) == 0 {
 			return plain(lit)
 		}
-		e := textAlign(ui.Text(v.text).Style(mygostyle.FontSize(size), mygostyle.LineHeight(st.leading), mygostyle.TextColor(lit)), v.side)
-		o := sungOptions{state: v.state, shift: v.shift, look: sungLook{align: v.side, leading: st.leading}}
+		e := textAlign(ui.Text(v.text).Style(mygostyle.FontSize(size), mygostyle.LineHeight(st.leading), mygostyle.TextColor(lit)), v.text, v.side)
+		o := sungOptions{state: v.state, shift: v.shift, look: sungLook{align: ownSide(v.text, v.side), leading: st.leading}}
 		if ball && v.feed != nil {
 			o.ball = v.feed
 		}

@@ -60,9 +60,9 @@ func leadOf(line lyrics.Line, text string, words []lyrics.Word) (string, []lyric
 // shift moves.
 func (s *shell) vocalRow(v *lineVocal, size float32, lit bool, litInk, dim style.Color, family string, shift time.Duration, side style.Alignment) ui.Element {
 	size *= vocalScale
-	e := textAlign(ui.Text(v.text).Style(style.Font(family), style.FontSize(size), style.TextColor(dim)), side)
+	e := textAlign(ui.Text(v.text).Style(style.Font(family), style.FontSize(size), style.TextColor(dim)), v.text, side)
 	if !lit || len(v.words) == 0 {
 		return e
 	}
-	return s.sungTextWith(e, v.text, ui.Font{Family: family, Size: size, Weight: 400}, litInk, dim, v.words, 0, 0, sungOptions{shift: shift, look: sungLook{align: side}})
+	return s.sungTextWith(e, v.text, ui.Font{Family: family, Size: size, Weight: 400}, litInk, dim, v.words, 0, 0, sungOptions{shift: shift, look: sungLook{align: ownSide(v.text, side)}})
 }

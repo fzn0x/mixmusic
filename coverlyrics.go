@@ -164,7 +164,7 @@ func (s *shell) coverLyrics(t media.Track) {
 						})
 						if now.at+1 < len(lines) && both {
 							ui.Show(func() bool { return !credit.Get() }, func() {
-								textAlign(ui.Text(next).Style(style.FontSize(small), style.TextColor(k.lyricsDimInk()), style.SingleLine(true), style.MinWidth(0)),
+								textAlign(ui.Text(next).Style(style.FontSize(small), style.TextColor(k.lyricsDimInk()), style.SingleLine(true), style.MinWidth(0)), next,
 									s.lineSide(ly, lines[now.at+1], next, dir))
 							})
 						}

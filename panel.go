@@ -959,7 +959,7 @@ func (s *shell) lyricLineBody(l lyricLineOf) {
 				s.lyricsRoman(roman, sub, romanWords, romanDim, shift, side)
 			}
 			if meaning != "" {
-				textAlign(ui.Text(meaning).Style(mygostyle.FontSize(sub), mygostyle.TextColor(subInk)), side)
+				textAlign(ui.Text(meaning).Style(mygostyle.FontSize(sub), mygostyle.TextColor(subInk)), meaning, side)
 			}
 			if dots && !above {
 				s.breakDots(brk, shift, 0.4*size, litInk, side, 0).Style(mygostyle.Padding(0.3*size, 0, 0, 0))

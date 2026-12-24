@@ -286,6 +286,19 @@ func TestPlayerSpotifyPlays(t *testing.T) {
 	}
 }
 
+// TestPlaySettingsPhone leaves Pause at volume 0 off for a phone's player,
+// where the settings, as from a computer's backup, have it on: the phone
+// shows no switch of it (#1568).
+func TestPlaySettingsPhone(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	for _, phone := range []bool{false, true} {
+		onPhone = phone
+		if got := new(App).playSettings(settings.Settings{Playback: settings.Playback{PauseAtZero: true}}).PauseAtZero; got == phone {
+			t.Errorf("on a phone %v, the player has Pause at volume 0 %v", phone, got)
+		}
+	}
+}
+
 // TestWebSessionConnectPlaysFromYouTube has a web session's Spotify
 // tracks play from YouTube Music at once under On Spotify Connect, which
 // the settings keep, rather than try Connect, whose Web API refuses the

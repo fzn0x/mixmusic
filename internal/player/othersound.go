@@ -359,8 +359,8 @@ func (p *Player) otherReturn() {
 	case h.lowered:
 		p.otherDip(0)
 	case o.set.Resume:
-		if cur, ok := p.s.Current(); !ok || cur.UID != h.uid || p.s.Playing {
-			break
+		if cur, ok := p.s.Current(); !ok || cur.UID != h.uid || p.s.Playing || cur.UID == p.zero.uid {
+			break // or it waits for the volume too, now 0 (zeroPause)
 		}
 		if p.s.Loading {
 			p.playAt(p.s.Index, p.s.Position, true)
@@ -368,6 +368,12 @@ func (p *Player) otherReturn() {
 			p.play()
 		}
 	}
+}
+
+// otherHolds reports whether cur is paused for another app.
+func (p *Player) otherHolds(cur Item) bool {
+	h := p.other.held
+	return h != nil && !h.lowered && h.uid == cur.UID
 }
 
 // otherUser takes in the listener's Pause, seek or skip: the music they

@@ -332,8 +332,10 @@ func (p *Player) sleepPlaying() bool {
 
 // sleepRanOut takes in a timer of minutes running out: the music stops,
 // or with Let the track finish on, plays on to the end of its track. With
-// nothing playing, the timer ends.
+// nothing playing, the timer ends, and what is paused at volume 0 stays
+// paused.
 func (p *Player) sleepRanOut() {
+	p.zeroListener()
 	_, has := p.s.Current()
 	switch {
 	case !p.sleepPlaying():

@@ -219,7 +219,7 @@ func (s *shell) pitchItems(m *ui.Menu) {
 		return
 	}
 	set := s.set.Pitch
-	m.Submenu(locales.PitchOfSongs(), func(m *ui.Menu) {
+	s.submenu(m, locales.PitchOfSongs(), func(m *ui.Menu) {
 		for _, v := range menuPitches(set) {
 			m.Item(pitchWords(v)).Radio(v == set).OnClick(func() {
 				s.setPitch(v)

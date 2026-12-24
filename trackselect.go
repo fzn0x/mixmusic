@@ -404,7 +404,7 @@ func init() { addPickAction(20, (*shell).mixPicked) }
 // mixPicked is the bar's Add to mix: a new mix of the tracks, or one of
 // the user's.
 func (s *shell) mixPicked(tracks []media.Track) {
-	s.button("picks-mix", locales.TrackSelectAddMix(), false).Label(locales.TrackSelectAddMixLabel()).Menu(func(m *ui.Menu) { s.mixItems(m, tracks) })
+	s.menuOn(s.button("picks-mix", locales.TrackSelectAddMix(), false).Label(locales.TrackSelectAddMixLabel()), func(m *ui.Menu) { s.mixItems(m, tracks) })
 }
 
 func init() { addPickAction(30, (*shell).downloadPicked) }

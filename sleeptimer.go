@@ -311,7 +311,7 @@ func (s *shell) sleepItemOf(key string, label func() string, on func() bool) ui.
 // submenu of what the moon button's menu offers, but the field of minutes
 // and After N tracks.
 func (s *shell) sleepItems(m *ui.Menu) {
-	m.Submenu(locales.SleepTimerTitle(), func(m *ui.Menu) {
+	s.submenu(m, locales.SleepTimerTitle(), func(m *ui.Menu) {
 		sl := s.st.Sleep
 		if line := s.st.SleepLine(time.Now()); line != "" {
 			m.Item(line).Disabled(true)

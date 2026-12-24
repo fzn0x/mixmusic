@@ -110,7 +110,7 @@ func (s *shell) saveAsMixButton(key, period string, tracks []library.TrackPlays)
 		return
 	}
 	b := s.button(key, locales.StatsSaveAsMix(), false)
-	b.Menu(func(m *ui.Menu) {
+	s.menuOn(b, func(m *ui.Menu) {
 		if len(tracks) > statsMixTop {
 			m.Item(locales.StatsMixTop(statsMixTop)).OnClick(func() {
 				s.saveStatsMix(period, tracks[:statsMixTop])

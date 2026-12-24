@@ -142,7 +142,7 @@ func (s *shell) statsFilter(artists []library.ArtistPlays) {
 	}
 	b := s.buttonBase().Key("stats-filter").Style(style.Height(32), style.Padding(0, 16, 0, 16), style.Radius(k.round(32)), style.Cursor(style.CursorPointer), style.AlignSelf(style.Start),
 		style.Background(fill), s.hover(style.Background(lit))).Label(label)
-	b.Menu(func(m *ui.Menu) {
+	s.menuOn(b, func(m *ui.Menu) {
 		m.Item(locales.StatsFilterAll()).Checked(len(s.statsArtists) == 0).OnClick(func() {
 			s.statsArtists = nil
 			s.touch()

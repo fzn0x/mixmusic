@@ -262,7 +262,7 @@ func (s *shell) addToSpotifyMenu(m *ui.Menu, tracks []media.Track) {
 		slices.ContainsFunc(tracks, func(t media.Track) bool { return t.Source != media.SourceSpotify || t.IsEpisode() }) {
 		return
 	}
-	m.Submenu(locales.CollabAddToSpotify(), func(m *ui.Menu) {
+	s.submenu(m, locales.CollabAddToSpotify(), func(m *ui.Menu) {
 		s.spotifyPlaylistItems(m, func(p media.Playlist) { s.addToSpotifyPlaylist(p, tracks) })
 	})
 }

@@ -80,7 +80,7 @@ func (s *shell) remoteQueueRow(id, name string, t remote.Track) {
 			remove()
 		})
 	}
-	row.ContextMenu(menu)
+	s.contextMenu(row, menu)
 	row.OnPointer(func(ev ui.PointerEvent) {
 		if ev.Kind == ui.PointerPress && ev.Clicks == 2 {
 			play()
@@ -132,7 +132,7 @@ func (s *shell) remoteQueueRow(id, name string, t remote.Track) {
 		// phone or a tablet the menu has a button, as the queue's rows
 		// here have (panel.go).
 		if onPhone {
-			s.rowMenu(s.iconButton("rq-more-"+t.Entry, "more", locales.TracksMoreFor(t.Title), false, 18), "rq-more-"+t.Entry, menu)
+			s.menuOn(s.iconButton("rq-more-"+t.Entry, "more", locales.TracksMoreFor(t.Title), false, 18), menu)
 		}
 	})
 }

@@ -221,7 +221,7 @@ func (s *shell) folderRows(e sideEntry, v folderView) {
 		s.toggleFolder(e.folder, open.Peek(), v.query)
 		open.Set(!open.Peek())
 	})
-	head.ContextMenu(func(m *ui.Menu) { s.folderMenu(m, e) })
+	s.contextMenu(head, func(m *ui.Menu) { s.folderMenu(m, e) })
 	s.orderable(head, "side", e.key, v.heads, false, s.sideMovable, func(from, onto string) { s.sideMove(v.all, v.keys, from, onto) })
 	// What goes in the folder outlines it, rather than a line between.
 	over := ui.NewSignal(false)
@@ -288,7 +288,7 @@ func (s *shell) folderMenu(m *ui.Menu, e sideEntry) {
 func (s *shell) folderItems(m *ui.Menu, mark library.Mark) {
 	col := s.svc.Collection
 	in := col.FolderOf(mark.ID)
-	m.Submenu(locales.FoldersMoveTo(), func(m *ui.Menu) {
+	s.submenu(m, locales.FoldersMoveTo(), func(m *ui.Menu) {
 		folders := col.Folders()
 		for _, f := range folders {
 			m.Item(f.Name).ID(sideFolder + f.ID).Checked(f.ID == in).OnClick(func() {

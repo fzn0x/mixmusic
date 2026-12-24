@@ -49,7 +49,7 @@ func (s *shell) copyItems(m *ui.Menu, t media.Track) {
 	song, ok := s.svc.LocalFiles.Song(t.ID)
 	if ok && len(song.Copies) > 1 {
 		labels := copyLabels(song.Copies)
-		m.Submenu(locales.CopiesPlayThis(), func(m *ui.Menu) {
+		s.submenu(m, locales.CopiesPlayThis(), func(m *ui.Menu) {
 			for i, cp := range song.Copies {
 				m.Item(labels[i]).OnClick(func() {
 					s.p.PlayTracks([]media.Track{cp.Track}, 0)

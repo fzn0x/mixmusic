@@ -223,7 +223,7 @@ func (s *shell) lyricsSourceButton(t media.Track, ly *lyrics.Lyrics, where strin
 			ui.Text(name).Style(style.FontSize(k.smallSize()), style.NoWrap(true))
 			ui.Icon(lineIcon("chevronDown")).Style(style.FontSize(14), style.TextColor(k.muted))
 		})
-		b.Menu(func(m *ui.Menu) { s.lyricsSourceMenu(m, t, ly) })
+		s.menuOn(b, func(m *ui.Menu) { s.lyricsSourceMenu(m, t, ly) })
 	})
 }
 

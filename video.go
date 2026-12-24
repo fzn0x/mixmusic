@@ -680,7 +680,7 @@ func (s *shell) videoSleeveOf(t, rec media.Track, boxW, boxH float32, larger boo
 			// cover has.
 			over.ContextMenu(s.miniMenu)
 		} else {
-			over.ContextMenu(func(m *ui.Menu) { s.trackMenu(m, t) })
+			s.contextMenu(over, func(m *ui.Menu) { s.trackMenu(m, t) })
 			// A double click opens the full-screen player, or closes it (#605).
 			if !onPhone {
 				over.OnPointer(func(ev ui.PointerEvent) {
@@ -1277,7 +1277,7 @@ func (s *shell) videoQualityMenu(src *app.VideoSource) {
 	chosen := s.set.MusicVideoQuality
 	label := locales.VideoQualityOf(heightLabel(src.Lines))
 	b := s.iconButton("now-video-quality", "quality", label, chosen > 0, 18)
-	b.Menu(func(m *ui.Menu) {
+	s.menuOn(b, func(m *ui.Menu) {
 		m.Item(locales.VideoQualityAutoAt(heightLabel(src.Lines))).Radio(chosen == 0).OnClick(func() {
 			s.setVideoQuality(0)
 		})

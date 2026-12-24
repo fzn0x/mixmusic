@@ -362,7 +362,7 @@ func (s *shell) topBarHead() {
 				})
 			}
 			ui.Show(func() bool { return h.menu != nil || downloadable() && !wide() }, func() {
-				s.iconButton("bar-more", "more", locales.CompactHeadMore(h.title), false, 18).Style(style.NoShrink(true)).Menu(menu)
+				s.menuOn(s.iconButton("bar-more", "more", locales.CompactHeadMore(h.title), false, 18).Style(style.NoShrink(true)), menu)
 			})
 		})
 	})

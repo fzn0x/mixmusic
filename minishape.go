@@ -353,7 +353,7 @@ func (s *shell) pickMiniShape(shape string) {
 // miniShapeItems are the mini player's menu's choice of its shape.
 func (s *shell) miniShapeItems(m *ui.Menu) {
 	m.Separator()
-	m.Submenu(locales.MiniShape(), func(m *ui.Menu) {
+	s.submenu(m, locales.MiniShape(), func(m *ui.Menu) {
 		for _, shape := range settings.MiniShapes {
 			m.Item(miniShapeLabel(shape)).Radio(!s.miniVideoNow() && s.mini.live == shape).OnClick(func() {
 				s.pickMiniShape(shape)

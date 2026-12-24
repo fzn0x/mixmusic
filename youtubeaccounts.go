@@ -208,6 +208,10 @@ func (s *shell) youtubeAccountButton() {
 			photo, name = yt.Account.Photo, yt.Account.Name
 		}
 		b.Children(func() { s.accountPicture("youtube-account-photo", photo, name, 26) })
+		if s.sheetMenus() {
+			s.menuOn(b, s.youtubeAccountMenu)
+			return
+		}
 		b.PopoverMenuButton(s.youtubeAccountMenu, ui.PopoverMenuButtonOptions{Placement: ui.Placement{Side: ui.SideBottom, Align: style.End}, Open: open})
 	})
 }

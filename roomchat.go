@@ -332,7 +332,7 @@ func (s *shell) roomChatLine(l app.RoomChatLine, ch app.RoomChat) {
 		who = "host"
 	}
 	menu := func(m *ui.Menu) { s.roomChatMenu(m, l, ch) }
-	ui.Row().Key("room-chat-"+id).Style(style.Gap(8), style.Align(style.Start)).ContextMenu(menu).Children(func() {
+	s.contextMenu(ui.Row().Key("room-chat-"+id).Style(style.Gap(8), style.Align(style.Start)), menu).Children(func() {
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
 			ui.Text(locales.RoomChatFrom(who, l.Name, chatTime(l.At))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 			if q := l.Reply; q != nil {
@@ -340,7 +340,7 @@ func (s *shell) roomChatLine(l app.RoomChatLine, ch app.RoomChat) {
 			}
 			ui.Text(l.Text).Style(style.FontSize(k.bodySize())).Selectable()
 		})
-		s.rowMenu(s.iconButton("room-chat-more-"+id, "more", locales.RoomChatMore(l.Name), false, 18), "room-chat-more-"+id, menu)
+		s.menuOn(s.iconButton("room-chat-more-"+id, "more", locales.RoomChatMore(l.Name), false, 18), menu)
 	})
 }
 

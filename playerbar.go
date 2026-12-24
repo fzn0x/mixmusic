@@ -64,7 +64,7 @@ func (s *shell) playerBar() {
 				return sideLeast
 			}))
 		}
-		side.ContextMenu(s.arrangeMenu)
+		s.contextMenu(side, s.arrangeMenu)
 		side.Children(func() { s.playerSide() })
 	})
 }
@@ -123,7 +123,7 @@ func (s *shell) nowPlayingInfo() {
 		// The full-screen player's button shows over it on hover (#605).
 		s.coverWithFullPlayer(art, func() {
 			btn := s.buttonBase().Key("player-art").Style(style.Width(art), style.Height(art), style.NoShrink(true), style.Cursor(style.CursorPointer)).Label(locales.PlayerOpenNowPlaying())
-			btn.ContextMenu(func(m *ui.Menu) { s.trackMenu(m, t) })
+			s.contextMenu(btn, func(m *ui.Menu) { s.trackMenu(m, t) })
 			btn.OnClick(func() {
 				s.navigate("/now-playing")
 			})
@@ -946,7 +946,7 @@ func (s *shell) volumeControl() {
 // tracks.
 func (s *shell) devicesButton() {
 	b := s.iconButton("devices", "devices", locales.PlayerDevices(), false, 18)
-	b.Menu(func(m *ui.Menu) {
+	s.menuOn(b, func(m *ui.Menu) {
 		chosen := s.set.SpotifyDevice
 		devices := fetch(s, "devices", s.svc.Player.Devices)
 		m.Item(locales.PlayerDeviceDefault()).Checked(chosen == "").OnClick(func() {

@@ -157,12 +157,12 @@ func (s *shell) keepYouTubePlaylists() {
 // addToMenus are the track menu's ways to keep a track: in a mix, or in a
 // YouTube Music playlist of the user's.
 func (s *shell) addToMenus(m *ui.Menu, tracks []media.Track) {
-	m.Submenu(locales.ExploreAddToMix(), func(m *ui.Menu) { s.mixItems(m, tracks) })
+	s.submenu(m, locales.ExploreAddToMix(), func(m *ui.Menu) { s.mixItems(m, tracks) })
 	if !s.accounts().YouTube.SignedIn || len(tracks) != 1 || media.Owned(tracks[0].Source) {
 		return
 	}
 	t := tracks[0]
-	m.Submenu(locales.ExploreAddToYouTube(), func(m *ui.Menu) {
+	s.submenu(m, locales.ExploreAddToYouTube(), func(m *ui.Menu) {
 		m.Item(locales.ExploreNewPlaylist()).OnClick(func() {
 			s.promptName(locales.ExploreNewYouTubePlaylist(), locales.RailName(), t.Title, locales.RailCreate(), func(name string) {
 				s.createYouTubePlaylist(name, []media.Track{t}, nil)

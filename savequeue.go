@@ -50,7 +50,7 @@ func (s *shell) saveQueueButton(key string) {
 	k := &s.lk
 	ui.Show(func() bool { return len(s.play.Get().Queue) > 0 }, func() {
 		save := s.buttonBase().Key(key).Label(locales.SaveQueueButtonLabel()).Tooltip(locales.SaveQueueButtonLabel()).Style(style.Cursor(style.CursorPointer))
-		save.Menu(s.saveQueueMenu)
+		s.menuOn(save, s.saveQueueMenu)
 		save.Children(func() {
 			ui.Text(k.words(locales.SaveQueueButton())).Style(style.FontSize(k.smallSize()), style.TextColor(k.accent))
 		})
@@ -85,7 +85,7 @@ func (s *shell) saveQueueMenu(m *ui.Menu) {
 // change, while they're signed in there; then Choose playlists….
 func (s *shell) servicePlaylistMenus(m *ui.Menu, tracks []media.Track) {
 	if s.signedIn(media.SourceYouTube) {
-		m.Submenu(sourceName(media.SourceYouTube), func(m *ui.Menu) {
+		s.submenu(m, sourceName(media.SourceYouTube), func(m *ui.Menu) {
 			m.Item(locales.ExploreNewPlaylist()).OnClick(func() {
 				s.askSaveName(locales.ExploreNewYouTubePlaylist(), saveTarget{create: media.SourceYouTube}, tracks)
 			})
@@ -93,7 +93,7 @@ func (s *shell) servicePlaylistMenus(m *ui.Menu, tracks []media.Track) {
 		})
 	}
 	if s.signedIn(media.SourceSpotify) {
-		m.Submenu(sourceName(media.SourceSpotify), func(m *ui.Menu) {
+		s.submenu(m, sourceName(media.SourceSpotify), func(m *ui.Menu) {
 			// Spotify's playlists hold its own tracks alone.
 			n := 0
 			for _, t := range tracks {

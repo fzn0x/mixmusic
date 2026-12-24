@@ -234,7 +234,7 @@ func (s *shell) speedItems(m *ui.Menu) {
 	}
 	speed, podcasts := s.playingSpeed()
 	set := *speed
-	m.Submenu(speedTitle(podcasts), func(m *ui.Menu) {
+	s.submenu(m, speedTitle(podcasts), func(m *ui.Menu) {
 		for _, v := range menuSpeeds(set) {
 			m.Item(speedLabel(v)).Radio(v == set).OnClick(func() {
 				s.setSpeed(v)

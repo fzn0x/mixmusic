@@ -21,6 +21,9 @@ func (s *shell) view() {
 	c := ui.Current()
 	s.setCtx(c)
 	ui.OnCleanup(func() { s.setCtx(nil) })
+	if onPhone {
+		s.phoneToasts()
+	}
 	s.mount()
 	s.followWindow()
 	// What the view did in every frame before MyGo 1.0, which does nothing
@@ -57,6 +60,7 @@ func (s *shell) window() {
 		s.fullScreenEscape()
 		s.overlay()
 	})
+	s.underMenu(root)
 	s.lyricStage()
 	s.palette()
 	s.coverDialog()
@@ -82,6 +86,10 @@ func (s *shell) window() {
 	s.remoteCodeDialog()
 	s.remoteSignInDialog()
 	s.phoneDialogs()
+	if onPhone {
+		// Over the dialogs, whose menus show in it too.
+		s.menuSheet()
+	}
 }
 
 // followWindow follows the window's size and zoom: the zoom it has room

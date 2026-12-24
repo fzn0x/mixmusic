@@ -94,8 +94,8 @@ func TestPhoneLongPressMenu(t *testing.T) {
 	tt.FingerDown(pt(x, y))
 	tt.Advance(700 * time.Millisecond)
 	tt.FingerUp(pt(x, y))
-	tt.Frame()
-	if menu := tt.Menu(); !slices.Contains(menu, locales.TrackSelectItem()) {
+	settle(tt)
+	if menu := drawnMenu(tt); !slices.Contains(menu, locales.TrackSelectItem()) {
 		t.Errorf("a long press opened %q, not the track's menu", menu)
 	}
 	if got := titlePlaying(s); got != "" {

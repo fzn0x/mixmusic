@@ -621,10 +621,10 @@ func TestPhoneSheetVideo(t *testing.T) {
 		t.Error("the page takes the finger")
 	}
 	tt.RightClickAt(pt(x, y))
-	if !slices.Contains(tt.Menu(), "Add to queue") {
-		t.Errorf("the picture's menu holds %q", tt.Menu())
+	settle(tt)
+	if !slices.Contains(drawnMenu(tt), "Add to queue") {
+		t.Errorf("the picture's menu holds %q", drawnMenu(tt))
 	}
-	tt.CloseMenu()
 }
 
 // TestVideoLinkPlacesSongVideo tells the page the time of the song's music

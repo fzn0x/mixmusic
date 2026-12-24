@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"slices"
+	"time"
 
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -136,19 +138,28 @@ func (s *shell) related(t media.Track) {
 	ui.Column().Style(style.Margin(48, 0, 0)).Children(func() { s.shelves("now-related", res.value) })
 }
 
+// visualizerRest is how long the visualizer waits to listen again while it
+// hears nothing.
+const visualizerRest = 250 * time.Millisecond
+
+// heardNow is what MixMusic hears now, as the bytes of an analyser: none, or
+// all 0, for nothing. It is a variable for tests, which play no sound.
+var heardNow = func(s *shell) []int { return s.svc.Player.NativeAnalyser(false, false).Bytes }
+
 // visualizer draws the spectrum of what plays over the foot of the sleeve,
 // in the accent, at every frame while it plays, and at 15 a second on
-// battery. Where MixMusic hears
-// nothing, as of a Spotify device elsewhere, it draws nothing.
+// battery. Where MixMusic hears nothing, as of a Spotify device elsewhere, it
+// draws nothing, and listens again every visualizerRest.
 func (s *shell) visualizer(size float32) {
 	k := &s.lk
 	ui.Box().Style(style.Position(style.Absolute), style.Left(0), style.Bottom(0), style.Width(size), style.Height(size/3)).PassThrough(true).Label(locales.NowPlayingVisualizer()).Draw(func(p *ui.Painter, r ui.Rect) {
-		s.animate(p)
-		bins := s.svc.Player.NativeAnalyser(false, false).Bytes
+		bins := heardNow(s)
 		const bars = 48
-		if len(bins) < bars {
+		if len(bins) < bars || !slices.ContainsFunc(bins, func(v int) bool { return v > 0 }) {
+			p.RepaintAfter(visualizerRest)
 			return
 		}
+		s.animate(p)
 		w := r.W / bars
 		for i := range bars {
 			// The lower bins carry the music: spread them over the bars.

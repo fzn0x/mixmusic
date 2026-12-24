@@ -317,6 +317,7 @@ func TestBatteryFrames(t *testing.T) {
 	was := askFrames
 	askFrames = func(p *ui.Painter, fps float32) { asked = append(asked, fps); was(p, fps) }
 	t.Cleanup(func() { askFrames = was })
+	hearSound(t)
 
 	track := musicVideo()
 	s, tt, _, _ := videoShell(t, track)

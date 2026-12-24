@@ -212,8 +212,12 @@
   if (beta) {
     get(`${API}/releases?per_page=30`)
       .then((releases) => {
-        // The API lists the newest first; drafts aren't shown to visitors.
-        const rel = (Array.isArray(releases) ? releases : []).find((r) => r && r.prerelease && !r.draft && typeof r.tag_name === "string" && r.tag_name.startsWith("beta-"));
+        // The one published last: the API's own order isn't by date, and it
+        // has listed an older beta above a newer one. Drafts aren't shown to
+        // visitors.
+        const betas = (Array.isArray(releases) ? releases : []).filter((r) => r && r.prerelease && !r.draft && typeof r.tag_name === "string" && r.tag_name.startsWith("beta-"));
+        const at = (r) => Date.parse(r.published_at) || 0;
+        const rel = betas.sort((a, b) => at(b) - at(a))[0];
         if (!rel) return say(beta, "There is no beta right now. When there is one, it shows here.");
         show(beta, rel);
       })

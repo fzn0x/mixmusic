@@ -40,7 +40,7 @@ func (s *shell) libraryPage(r *ui.Route) {
 	// the pivot chosen, as its index among the tabs shown; ids are those
 	// tabs, as the header made them last.
 	current := ui.NewSignal(r.Param("tab"))
-	first := s.libraryOf(current.Peek())
+	first := ui.Untrack(func() libraryTabsShown { return s.libraryOf(current.Peek()) })
 	ids := first.ids
 	pick, follow := s.sectionPivot("/library", current.Peek(), func() []string { return ids })
 	// A tab hidden, and Radio, show among the tabs while one opens them:

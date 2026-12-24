@@ -570,7 +570,7 @@ func (n *notch) transport(key string, name, label func() string, main bool, disa
 	b := n.s.buttonBase().Key(key).Style(style.Width(size), style.Height(size), style.Radius(size/2), style.Cursor(style.CursorPointer)).Label(label).Disabled(disabled)
 	n.buttonLook(b, main)
 	glyph := float32(18)
-	if strings.HasPrefix(name(), "skip") {
+	if strings.HasPrefix(ui.Untrack(name), "skip") {
 		// A skip's seconds, inside its circle, take a larger glyph.
 		glyph = 22
 	}

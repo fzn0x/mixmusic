@@ -255,7 +255,9 @@ func (s *shell) brand(collapsed bool, inner func() float32) float32 {
 	bar := c.TitleBar().Peek()
 	// Right to left, the rail is at the window's right; swapped, at its
 	// other side, where the window's buttons are not.
-	start, end, _, _ := s.windowInsets()
+	// Read once: the rail is made again as they change (railOf's shape).
+	insets := ui.Untrack(func() [2]float32 { start, end, _, _ := s.windowInsets(); return [2]float32{start, end} })
+	start, end := insets[0], insets[1]
 	room := func() float32 { return inner() - end }
 	tall := max(bar.Height, 48)
 	band := func(children func()) {
@@ -276,7 +278,7 @@ func (s *shell) brand(collapsed bool, inner func() float32) float32 {
 		})
 		return tall
 	}
-	beside := room()-start >= 12+32
+	beside := ui.Untrack(room)-start >= 12+32
 	ui.Column().Style(style.NoShrink(true)).Children(func() {
 		band(func() {
 			if beside {

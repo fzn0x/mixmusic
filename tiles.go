@@ -516,7 +516,8 @@ func (s *shell) playlistTileOf(key string, p media.Playlist, more func(m *ui.Men
 	if p.TrackCount > 0 {
 		parts = append(parts, locales.TilesTracks(p.TrackCount))
 	}
-	hidden := s.tracksHidden(p)
+	// Read once, as the tile is made.
+	hidden := ui.Untrack(func() bool { return s.tracksHidden(p) })
 	s.artTileOf(key, p.Artwork, p.Title, strings.Join(parts, " · "), p.Source, false, false, !hidden, "play", locales.TilesPlay(p.Title), func(m *ui.Menu) {
 		m.Item(locales.TilesOpen()).OnClick(func() {
 			s.navigate(playlistPath(p.ID))

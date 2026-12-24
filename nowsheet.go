@@ -56,7 +56,7 @@ func (s *shell) nowSheet() {
 			open.Set(false)
 		}
 	})
-	mobile.Sheet(open, mobile.SheetOptions{DetentsFunc: func() []float32 {
+	phoneSheet(open, mobile.SheetOptions{DetentsFunc: func() []float32 {
 		h := size.Get().Height
 		if h <= 0 {
 			return []float32{0.5}

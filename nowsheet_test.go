@@ -110,8 +110,7 @@ func fingerSwipe(tt *ui.Tester, x0, y0, x1, y1 float32) {
 }
 
 // flick is a fast swipe by one finger from (x0, y0) to (x1, y1), which it
-// lets go of as it moves. MyGo closes a sheet as tall as the window by one
-// of about a quarter of it.
+// lets go of as it moves.
 func flick(tt *ui.Tester, x0, y0, x1, y1 float32) {
 	tt.FingerDown(pt(x0, y0))
 	for i := float32(1); i <= 4; i++ {

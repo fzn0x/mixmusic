@@ -93,10 +93,12 @@ func pageAfter(p int, pos, velocity, w float32) int {
 	return p
 }
 
-// pageDrag follows the finger along the pages: at is how far it took them
-// from where they rest, and release tells where it let go, and how fast.
+// pageDrag follows the finger along the pages, or down a sheet
+// (phoneSheet): at is how far it took them from where they rest, and
+// release tells where it let go, and how fast.
 type pageDrag struct {
 	c        *ui.Context
+	down     bool
 	at       *ui.Signal[float32]
 	dragging *ui.Signal[bool]
 	// bounds tells how far they go each way, past which they follow a
@@ -104,8 +106,15 @@ type pageDrag struct {
 	bounds        func() (lo, hi float32)
 	release       func(pos, velocity float32)
 	start, lo, hi float32
-	samples       []pageSample
+	// across is how far the finger went the other way since it came down,
+	// at side.
+	side, across float32
+	samples      []pageSample
 }
+
+// pageRests is how long a finger stays where it is before it lifts to have
+// stopped: one that lifts sooner was still on its way.
+const pageRests = 40 * time.Millisecond
 
 // pageSample is where the finger was at a time.
 type pageSample struct {
@@ -114,24 +123,40 @@ type pageSample struct {
 }
 
 func (d *pageDrag) pointer(ev ui.PointerEvent) {
-	x := ev.Window.X
+	x, y := ev.Window.X, ev.Window.Y
+	if d.down {
+		x, y = y, x
+	}
+	// The time the finger was there, which the system tells with the event:
+	// phones hand over many at once, late, as a frame or the finger's lift
+	// comes.
+	at := d.c.Now()
+	if ev.Time > 0 {
+		at = time.UnixMicro(int64(ev.Time * 1000))
+	}
 	if ev.Kind == ui.PointerPress {
 		if ev.Button != 0 {
 			return
 		}
-		d.start = x - d.at.Peek()
+		d.start, d.side, d.across = x-d.at.Peek(), y, 0
 		d.lo, d.hi = d.bounds()
 		d.samples = d.samples[:0]
-		d.sample(x)
+		d.sample(at, x)
 		d.dragging.Set(true)
 		return
 	}
 	if !d.dragging.Peek() {
 		return
 	}
-	d.sample(x)
 	switch ev.Kind {
 	case ui.PointerMove:
+		// As the system takes a touch away, MyGo moves it to the window's
+		// corner first.
+		if ev.Window == (ui.Point{}) {
+			return
+		}
+		d.sample(at, x)
+		d.across = y - d.side
 		v := x - d.start
 		switch {
 		case v < d.lo:
@@ -140,28 +165,49 @@ func (d *pageDrag) pointer(ev ui.PointerEvent) {
 			v = d.hi + (v-d.hi)/3
 		}
 		d.at.Set(v)
-	case ui.PointerRelease, ui.PointerCancel:
-		pos, velocity := d.at.Peek(), float32(0)
-		if ev.Kind == ui.PointerRelease {
-			velocity = d.velocity()
+	case ui.PointerRelease:
+		// Android tells the lift after the last move, where that was: as
+		// a place of its own, it would slow a throw.
+		if last := d.samples[len(d.samples)-1]; x != last.x || at.Sub(last.t) > pageRests {
+			d.sample(at, x)
 		}
+		pos, velocity := d.at.Peek(), d.velocity()
 		d.dragging.Set(false)
 		d.release(pos, velocity)
 		d.at.Set(0)
+	case ui.PointerCancel:
+		// Taken by another gesture, as a second finger's or the system's
+		// back: nothing was let go.
+		d.stop()
 	}
 }
 
-// sample keeps where the finger is now, and the three before.
-func (d *pageDrag) sample(x float32) {
+// stop lets go of what the finger holds, where it rests: as the system takes
+// the touch away, or as the app closes the sheet, whose element goes before
+// the finger lifts and hears no release.
+func (d *pageDrag) stop() {
+	d.dragging.Set(false)
+	d.at.Set(0)
+}
+
+// sample keeps where the finger was at t, and the three before. Of two at
+// one time the last counts: a finger that turns from the pages to the
+// sheet comes down on it where it first came down, and moves to where it is
+// at once.
+func (d *pageDrag) sample(t time.Time, x float32) {
+	if n := len(d.samples); n > 0 && d.samples[n-1].t.Equal(t) {
+		d.samples[n-1].x = x
+		return
+	}
 	if len(d.samples) == 4 {
 		copy(d.samples, d.samples[1:])
 		d.samples = d.samples[:3]
 	}
-	d.samples = append(d.samples, pageSample{d.c.Now(), x})
+	d.samples = append(d.samples, pageSample{t, x})
 }
 
-// velocity is how fast the finger went over its last tenth of a second, in
-// DIPs a second.
+// velocity is how fast the finger went over its last places, of the last
+// tenth of a second, in DIPs a second.
 func (d *pageDrag) velocity() float32 {
 	last := d.samples[len(d.samples)-1]
 	first := last

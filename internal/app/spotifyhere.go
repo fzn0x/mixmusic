@@ -73,7 +73,8 @@ func herePage(goos string) mygo.PageOptions {
 // it in its own page. Tracks play on it through the Web API, as on Spotify
 // Connect, and the player follows it by asking the page. The window opens
 // at the first Spotify track that plays in MixMusic, and closes when the
-// sign-in or the settings change: a WebView2 takes memory.
+// sign-in or the settings change: a WebView2 takes memory, and its page
+// rests while the device plays nothing (spotifyrest.go).
 type spotifyHere struct {
 	a *App
 
@@ -81,6 +82,8 @@ type spotifyHere struct {
 	// win is the window, and loaded is closed once its page is ready.
 	win    *mygo.Window
 	loaded chan struct{}
+
+	rest pageRest
 }
 
 // page returns the page of the device, opening its window if need be.
@@ -104,10 +107,14 @@ func (h *spotifyHere) page(ctx context.Context) (*mygo.Page, error) {
 		h.win, h.loaded = win, loaded
 		win.OnClosed(func() {
 			h.mu.Lock()
-			if h.win == win {
+			ours := h.win == win
+			if ours {
 				h.win, h.loaded = nil, nil
 			}
 			h.mu.Unlock()
+			if ours {
+				h.rest.forget()
+			}
 		})
 		go waitLoaded(win, loaded)
 	}
@@ -117,7 +124,9 @@ func (h *spotifyHere) page(ctx context.Context) (*mygo.Page, error) {
 	defer cancel()
 	select {
 	case <-loaded:
-		return win.Page(), nil
+		page := win.Page()
+		h.rest.use(page, usePlay)
+		return page, nil
 	case <-ctx.Done():
 		return nil, worded("MixMusic's Spotify player didn't load", locales.SpotifyHereNotLoaded(), nil)
 	}
@@ -133,9 +142,18 @@ func waitLoaded(win *mygo.Window, loaded chan struct{}) {
 	}
 }
 
-// open returns the page of the device, or nil while it isn't open: a
-// device that never played is paused.
+// open returns the page of the device for a command, or nil while it isn't
+// open: a device that never played is paused, as is one whose page sleeps.
 func (h *spotifyHere) open() *mygo.Page {
+	page := h.ready()
+	if page == nil || !h.rest.use(page, useCommand) {
+		return nil
+	}
+	return page
+}
+
+// ready returns the page of the device once it's loaded, or nil.
+func (h *spotifyHere) ready() *mygo.Page {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	if h.win == nil {
@@ -155,6 +173,7 @@ func (h *spotifyHere) close() {
 	win := h.win
 	h.win, h.loaded = nil, nil
 	h.mu.Unlock()
+	h.rest.forget()
 	if win != nil {
 		win.Close()
 	}
@@ -163,7 +182,9 @@ func (h *spotifyHere) close() {
 // eval runs code in the page and decodes what it returns; what it throws
 // is the page's own error, as it words it, of the problem it names
 // (pageError).
-func eval[T any](ctx context.Context, page *mygo.Page, code string) (T, error) {
+func eval[T any](ctx context.Context, page interface {
+	EvalContext(ctx context.Context, code string) (any, error)
+}, code string) (T, error) {
 	var out T
 	v, err := page.EvalContext(ctx, code)
 	if err != nil {
@@ -189,10 +210,14 @@ func (s *SpotifyPage) Token(ctx context.Context) (string, error) { return s.a.sp
 
 // Changed tells that what Spotify's player plays changed, as its track
 // ended or it went on to the next: the player asks it at once, rather than
-// at its next report, a second later.
+// at its next report, a second later. A page whose memory was lowered, as
+// it played nothing, gets it back.
 func (s *SpotifyPage) Changed(context.Context) error {
 	if p := s.a.goPlayer.Load(); p != nil {
 		p.HereChanged()
+	}
+	if page := s.a.here.ready(); page != nil {
+		go s.a.here.rest.use(page, useStir)
 	}
 	return nil
 }

@@ -64,6 +64,16 @@ test.describe("beta builds", () => {
     await expect(card(page, "beta").locator("[data-beta-files] a")).toHaveCount(0);
   });
 
+  // As GitHub listed two betas of December 23, 2026: the older one first.
+  test("shows the beta published last, wherever GitHub lists it", async ({ page, seen }) => {
+    const older = { ...beta, tag_name: "beta-20261223-d26165b", published_at: "2026-12-23T06:39:44Z", body: beta.body.replaceAll("abcdef0", "d26165b") };
+    const newer = { ...beta, tag_name: "beta-20261223-5ee6b96", published_at: "2026-12-23T19:06:35Z", body: beta.body.replaceAll("abcdef0", "5ee6b96") };
+    await page.route("https://api.github.com/repos/fzn0x/mixmusic/releases?**", (route) => route.fulfill({ json: [older, newer, beta] }));
+    await load(page, "/beta/");
+    await expect(card(page, "beta").getByText("Built from main, commit 5ee6b96.")).toBeVisible();
+    await expect(card(page, "beta").locator("[data-beta-date]")).toHaveText(", December 23, 2026");
+  });
+
   test("keeps the link to GitHub when it limits the requests", async ({ page, seen }) => {
     await page.route("https://api.github.com/repos/fzn0x/mixmusic/releases?**", (route) => route.fulfill({ status: 403, json: {} }));
     await load(page, "/beta/");

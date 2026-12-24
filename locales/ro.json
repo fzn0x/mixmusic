@@ -4757,6 +4757,8 @@
   "volumeCurveNatural": "natural",
   "volumeCurveTitle": "Curba volumului",
   "volumeMute": "Dezactivează sunetul",
+  "volumePauseAtZero": "Pauză la volum 0",
+  "volumePauseAtZeroDescription": "Când dai volumul la 0, muzica intră pe pauză, iar când îl dai mai tare, continuă de acolo. Dezactivarea sunetului nu o pune pe pauză.",
   "volumeUnmute": "Activează sunetul",
   "wavyProgressDescription": "Partea redată a barei de derulare este o undă ușoară care se mișcă cât timp se redă muzica și stă dreaptă cât timp este în pauză. Rămâne nemișcată cât timp sistemul tău cere mai puține animații.",
   "wavyProgressTitle": "Bară de progres ondulată",

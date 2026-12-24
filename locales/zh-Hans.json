@@ -4759,6 +4759,8 @@
   "volumeCurveNatural": "自然",
   "volumeCurveTitle": "音量曲线",
   "volumeMute": "静音",
+  "volumePauseAtZero": "音量为 0 时暂停",
+  "volumePauseAtZeroDescription": "将音量调到 0 会暂停音乐，调高后从暂停处继续播放。静音不会暂停音乐。",
   "volumeUnmute": "取消静音",
   "wavyProgressDescription": "进度条中已播放的部分是一道轻柔的波浪：播放时波浪流动，暂停时则平直。当系统要求减少动态效果时，波浪保持静止。",
   "wavyProgressTitle": "波浪进度条",

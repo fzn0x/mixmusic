@@ -4756,6 +4756,8 @@
   "volumeCurveNatural": "ተፈጥሯዊ",
   "volumeCurveTitle": "የድምፅ መጠን ኩርባ",
   "volumeMute": "ድምፅ አጥፋ",
+  "volumePauseAtZero": "በድምፅ መጠን 0 ለአፍታ አቁም",
+  "volumePauseAtZeroDescription": "የድምፅ መጠኑን ወደ 0 መቀነስ ሙዚቃውን ለአፍታ ያቆማል፣ መጨመር ደግሞ ከዚያው ያስቀጥለዋል። ድምፅ ማጥፋት ለአፍታ አያቆመውም።",
   "volumeUnmute": "ድምፅ አብራ",
   "wavyProgressDescription": "የሂደት አሞሌው የተጫወተው ክፍል ሙዚቃ ሲጫወት የሚንቀሳቀስ ረጋ ያለ ሞገድ ነው፣ ለአፍታ ሲቆም ደግሞ ጠፍጣፋ ይሆናል። ሲስተምዎ ያነሰ እንቅስቃሴ ሲጠይቅ ዝም ብሎ ይቆማል።",
   "wavyProgressTitle": "ሞገዳማ የሂደት አሞሌ",

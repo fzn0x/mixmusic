@@ -4756,6 +4756,8 @@
   "volumeCurveNatural": "asilia",
   "volumeCurveTitle": "Mkunjo wa kiwango cha sauti",
   "volumeMute": "Zima sauti",
+  "volumePauseAtZero": "Sitisha kiwango cha sauti kikiwa 0",
+  "volumePauseAtZeroDescription": "Kupunguza sauti hadi 0 husitisha muziki, na kuiongeza huendelea kuucheza kutoka hapo. Kuzima sauti hakusitishi muziki.",
   "volumeUnmute": "Rejesha sauti",
   "wavyProgressDescription": "Sehemu iliyochezwa ya upau wa kusogeza ni wimbi tulivu linalosonga muziki ukicheza na kutulia bapa ukisitishwa. Hutulia wakati mfumo wako unaomba mwendo mdogo.",
   "wavyProgressTitle": "Upau wa maendeleo wenye mawimbi",

@@ -4757,6 +4757,8 @@
   "volumeCurveNatural": "természetes",
   "volumeCurveTitle": "Hangerőgörbe",
   "volumeMute": "Némítás",
+  "volumePauseAtZero": "Szünet 0 hangerőnél",
+  "volumePauseAtZeroDescription": "A hangerő 0-ra vétele szünetelteti a zenét, a felhangosítás pedig onnan folytatja. A némítás nem szünetelteti.",
   "volumeUnmute": "Némítás feloldása",
   "wavyProgressDescription": "Az idősáv lejátszott része egy finom hullám, amely mozog, amíg szól a zene, és kisimul, amíg szünetel. Mozdulatlan marad, amíg a rendszer kevesebb mozgást kér.",
   "wavyProgressTitle": "Hullámos folyamatjelző",

@@ -4757,6 +4757,8 @@
   "volumeCurveNatural": "naturala",
   "volumeCurveTitle": "Bolumen-kurba",
   "volumeMute": "Mututu",
+  "volumePauseAtZero": "Pausatu bolumena 0 denean",
+  "volumePauseAtZeroDescription": "Bolumena 0ra jaisteak musika pausatzen du, eta igotzeak hortik aurrera jarraitzen du. Mututzeak ez du pausatzen.",
   "volumeUnmute": "Kendu mututzea",
   "wavyProgressDescription": "Aurrerapen-barraren erreproduzitutako zatia uhin leun bat da, musika erreproduzitzen den bitartean mugitzen dena eta pausatuta dagoenean lau geratzen dena. Geldirik geratzen da zure sistemak mugimendu gutxiago eskatzen duen bitartean.",
   "wavyProgressTitle": "Aurrerapen-barra uhindua",

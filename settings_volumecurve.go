@@ -3,6 +3,7 @@ package main
 import (
 	"slices"
 
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/volume"
 	"github.com/fzn0x/mixmusic/locales"
 
@@ -11,8 +12,8 @@ import (
 
 func init() { addSettings("playback", 55, (*shell).volumeSettings) }
 
-// volumeSettings choose the volume's curve, in Settings › Playback ›
-// Volume (#383).
+// volumeSettings choose the volume's curve (#383), and whether the music
+// pauses at volume 0 (#1568), in Settings › Playback › Volume.
 func (s *shell) volumeSettings() {
 	s.group(locales.VolumeCurveGroup(), func() {
 		s.row(locales.VolumeCurveTitle(), volumeCurveDescription(), func() {
@@ -23,6 +24,13 @@ func (s *shell) volumeSettings() {
 			}, locales.VolumeCurveNatural(), locales.VolumeCurveLinear())
 
 		}, "loudness", "decibel", "slider")
+		// A phone's, a tablet's or a TV's own buttons set its volume, which
+		// MixMusic doesn't hear of.
+		if !onPhone {
+			s.row(locales.VolumePauseAtZero(), locales.VolumePauseAtZeroDescription(), func() {
+				s.toggle(func(st *settings.Settings) *bool { return &st.PauseAtZero }, locales.VolumePauseAtZero()).Key("pause-at-zero")
+			}, "silent stop resume zero 0% mute")
+		}
 	})
 }
 

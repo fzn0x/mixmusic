@@ -4757,6 +4757,8 @@
   "volumeCurveNatural": "natürlich",
   "volumeCurveTitle": "Lautstärkekurve",
   "volumeMute": "Stummschalten",
+  "volumePauseAtZero": "Pause bei Lautstärke 0",
+  "volumePauseAtZeroDescription": "Wird die Lautstärke auf 0 gestellt, pausiert die Musik, und beim Lauterstellen spielt sie von dort weiter. Stummschalten pausiert sie nicht.",
   "volumeUnmute": "Stummschaltung aufheben",
   "wavyProgressDescription": "Der gespielte Teil der Fortschrittsleiste ist eine sanfte Welle, die sich bewegt, solange Musik spielt, und flach liegt, solange sie pausiert ist. Sie bleibt ruhig, solange dein System weniger Bewegung wünscht.",
   "wavyProgressTitle": "Wellenförmiger Fortschrittsbalken",

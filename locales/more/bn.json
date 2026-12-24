@@ -4756,6 +4756,8 @@
   "volumeCurveNatural": "স্বাভাবিক",
   "volumeCurveTitle": "ভলিউম কার্ভ",
   "volumeMute": "মিউট",
+  "volumePauseAtZero": "ভলিউম 0 হলে থামান",
+  "volumePauseAtZeroDescription": "ভলিউম কমিয়ে 0 করলে গান থামে, আর বাড়ালে সেখান থেকেই আবার চলে। মিউট করলে গান থামে না।",
   "volumeUnmute": "আনমিউট",
   "wavyProgressDescription": "সিক বারের বাজানো অংশটি একটি মৃদু ঢেউ, যা মিউজিক বাজার সময় নড়ে আর থামালে সমতল থাকে। আপনার সিস্টেম কম নড়াচড়া চাইলে এটি স্থির থাকে।",
   "wavyProgressTitle": "ঢেউখেলানো প্রোগ্রেস বার",

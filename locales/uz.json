@@ -4757,6 +4757,8 @@
   "volumeCurveNatural": "tabiiy",
   "volumeCurveTitle": "Ovoz egri chizigʻi",
   "volumeMute": "Ovozsiz",
+  "volumePauseAtZero": "Ovoz balandligi 0 boʻlganda pauza qilish",
+  "volumePauseAtZeroDescription": "Ovozni 0 gacha pasaytirish musiqani pauza qiladi, balandlatish esa uni oʻsha joydan davom ettiradi. Ovozsiz qilish musiqani pauza qilmaydi.",
   "volumeUnmute": "Ovozni yoqish",
   "wavyProgressDescription": "Surish chizigʻining ijro etilgan qismi musiqa ijro etilganda harakatlanadigan va pauzada tekis yotadigan yumshoq toʻlqin. Tizimingiz kamroq harakat soʻraganda u qimirlamaydi.",
   "wavyProgressTitle": "Toʻlqinsimon jarayon chizigʻi",

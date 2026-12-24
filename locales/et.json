@@ -4757,6 +4757,8 @@
   "volumeCurveNatural": "loomulik",
   "volumeCurveTitle": "Helitugevuse kõver",
   "volumeMute": "Vaigista",
+  "volumePauseAtZero": "Peata, kui helitugevus on 0",
+  "volumePauseAtZeroDescription": "Helitugevuse keeramine 0-ni peatab muusika ja valjemaks keeramine jätkab seda samast kohast. Vaigistamine muusikat ei peata.",
   "volumeUnmute": "Taasta heli",
   "wavyProgressDescription": "Kerimisriba mängitud osa on õrn laine, mis liigub muusika mängimise ajal ja on peatatuna sirge. See püsib paigal, kui sinu süsteem küsib vähem liikumist.",
   "wavyProgressTitle": "Lainetav edenemisriba",

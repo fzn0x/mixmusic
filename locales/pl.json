@@ -4757,6 +4757,8 @@
   "volumeCurveNatural": "naturalna",
   "volumeCurveTitle": "Krzywa głośności",
   "volumeMute": "Wycisz",
+  "volumePauseAtZero": "Wstrzymaj przy głośności 0",
+  "volumePauseAtZeroDescription": "Ściszenie do 0 wstrzymuje muzykę, a zgłośnienie wznawia ją od tego miejsca. Wyciszenie jej nie wstrzymuje.",
   "volumeUnmute": "Włącz dźwięk",
   "wavyProgressDescription": "Odtworzona część paska przewijania to łagodna fala, która porusza się, gdy gra muzyka, i leży płasko, gdy jest wstrzymana. Stoi w miejscu, gdy twój system prosi o mniej ruchu.",
   "wavyProgressTitle": "Falisty pasek postępu",

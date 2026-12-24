@@ -4757,6 +4757,8 @@
   "volumeCurveNatural": "naturelle",
   "volumeCurveTitle": "Courbe de volume",
   "volumeMute": "Couper le son",
+  "volumePauseAtZero": "Pause au volume 0",
+  "volumePauseAtZeroDescription": "Baisser le volume à 0 met la musique en pause, et le remonter la reprend au même endroit. Couper le son ne la met pas en pause.",
   "volumeUnmute": "Rétablir le son",
   "wavyProgressDescription": "La partie lue de la barre de progression est une douce vague qui bouge pendant la lecture et reste plate en pause. Elle reste immobile quand votre système demande moins de mouvement.",
   "wavyProgressTitle": "Barre de progression ondulée",

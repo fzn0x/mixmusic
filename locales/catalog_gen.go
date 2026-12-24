@@ -73312,6 +73312,48 @@ func (msgs Messages) VolumeMute() string {
 	return Catalog.Format(msgs.locale, "volumeMute", nil)
 }
 
+// VolumePauseAtZero says "Pause at volume 0"
+// in the language the app shows.
+//
+// A switch in Settings › Playback › Volume, under Volume curve
+// (volumeCurveTitle), off at first: the music pauses as the listener turns
+// the volume down to 0. Say volume as volumeCurveGroup does, and keep the 0
+// a digit.
+func VolumePauseAtZero() string {
+	return Catalog.Say("volumePauseAtZero", nil)
+}
+
+// VolumePauseAtZero says "Pause at volume 0"
+// in the language of msgs.
+//
+// A switch in Settings › Playback › Volume, under Volume curve
+// (volumeCurveTitle), off at first: the music pauses as the listener turns
+// the volume down to 0. Say volume as volumeCurveGroup does, and keep the 0
+// a digit.
+func (msgs Messages) VolumePauseAtZero() string {
+	return Catalog.Format(msgs.locale, "volumePauseAtZero", nil)
+}
+
+// VolumePauseAtZeroDescription says "Turning the volume down to 0 pauses the music, and turning it up plays on from there. Muting doesn't pause it."
+// in the language the app shows.
+//
+// Under Pause at volume 0 (volumePauseAtZero) in Settings › Playback ›
+// Volume. Muting is what the speaker button beside the volume does
+// (volumeMute): the music plays on without a sound.
+func VolumePauseAtZeroDescription() string {
+	return Catalog.Say("volumePauseAtZeroDescription", nil)
+}
+
+// VolumePauseAtZeroDescription says "Turning the volume down to 0 pauses the music, and turning it up plays on from there. Muting doesn't pause it."
+// in the language of msgs.
+//
+// Under Pause at volume 0 (volumePauseAtZero) in Settings › Playback ›
+// Volume. Muting is what the speaker button beside the volume does
+// (volumeMute): the music plays on without a sound.
+func (msgs Messages) VolumePauseAtZeroDescription() string {
+	return Catalog.Format(msgs.locale, "volumePauseAtZeroDescription", nil)
+}
+
 // VolumeUnmute says "Unmute"
 // in the language the app shows.
 func VolumeUnmute() string {

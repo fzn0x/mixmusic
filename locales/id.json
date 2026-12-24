@@ -4757,6 +4757,8 @@
   "volumeCurveNatural": "alami",
   "volumeCurveTitle": "Kurva volume",
   "volumeMute": "Bisukan",
+  "volumePauseAtZero": "Jeda saat volume 0",
+  "volumePauseAtZeroDescription": "Menurunkan volume ke 0 menjeda musik, dan menaikkannya melanjutkan musik dari titik itu. Membisukan tidak menjedanya.",
   "volumeUnmute": "Bunyikan",
   "wavyProgressDescription": "Bagian yang sudah diputar pada bilah geser berupa gelombang lembut yang bergerak selama musik diputar dan datar saat dijeda. Gelombang diam saat sistem Anda meminta gerakan yang lebih sedikit.",
   "wavyProgressTitle": "Bilah progres bergelombang",

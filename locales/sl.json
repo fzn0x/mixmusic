@@ -4757,6 +4757,8 @@
   "volumeCurveNatural": "naravna",
   "volumeCurveTitle": "Krivulja glasnosti",
   "volumeMute": "Izklopi zvok",
+  "volumePauseAtZero": "Začasno ustavi pri glasnosti 0",
+  "volumePauseAtZeroDescription": "Zmanjšanje glasnosti na 0 začasno ustavi glasbo, povečanje pa jo nadaljuje od tam. Izklop zvoka je ne ustavi.",
   "volumeUnmute": "Vklopi zvok",
   "wavyProgressDescription": "Predvajani del vrstice za premikanje je nežen val, ki se giblje, medtem ko se glasba predvaja, in leži raven, ko je začasno ustavljena. Miruje, medtem ko vaš sistem zahteva manj gibanja.",
   "wavyProgressTitle": "Valovita vrstica napredka",

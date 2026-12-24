@@ -4757,6 +4757,8 @@
   "volumeCurveNatural": "자연스러움",
   "volumeCurveTitle": "볼륨 곡선",
   "volumeMute": "음소거",
+  "volumePauseAtZero": "볼륨이 0이면 일시정지",
+  "volumePauseAtZeroDescription": "볼륨을 0으로 낮추면 음악이 일시정지되고, 높이면 그 자리부터 이어서 재생됩니다. 음소거는 음악을 일시정지하지 않습니다.",
   "volumeUnmute": "음소거 해제",
   "wavyProgressDescription": "탐색 막대의 재생된 부분이 음악이 재생되는 동안 움직이는 부드러운 물결이 되고, 일시정지하면 평평해집니다. 시스템이 모션 줄이기를 요청하면 움직이지 않습니다.",
   "wavyProgressTitle": "물결 진행 막대",

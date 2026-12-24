@@ -4757,6 +4757,8 @@
   "volumeCurveNatural": "natural",
   "volumeCurveTitle": "Curva de volume",
   "volumeMute": "Silenciar",
+  "volumePauseAtZero": "Pausar com o volume a 0",
+  "volumePauseAtZeroDescription": "Baixar o volume até 0 pausa a música, e aumentá-lo retoma-a a partir desse ponto. Silenciar não a pausa.",
   "volumeUnmute": "Reativar o som",
   "wavyProgressDescription": "A parte reproduzida da barra de progresso é uma onda suave que se move enquanto a música toca e fica plana quando está em pausa. Fica parada enquanto o sistema pede menos movimento.",
   "wavyProgressTitle": "Barra de progresso ondulada",

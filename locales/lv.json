@@ -4757,6 +4757,8 @@
   "volumeCurveNatural": "dabiska",
   "volumeCurveTitle": "Skaļuma līkne",
   "volumeMute": "Izslēgt skaņu",
+  "volumePauseAtZero": "Pauzēt, kad skaļums ir 0",
+  "volumePauseAtZeroDescription": "Samazinot skaļumu līdz 0, mūzika tiek pauzēta, un, palielinot to, atskaņošana turpinās no tās pašas vietas. Skaņas izslēgšana mūziku nepauzē.",
   "volumeUnmute": "Ieslēgt skaņu",
   "wavyProgressDescription": "Pārtīšanas joslas atskaņotā daļa ir maigs vilnis, kas kustas, kamēr skan mūzika, un guļ plakans, kamēr tā ir pauzēta. Tas stāv nekustīgi, kamēr tava sistēma lūdz mazāk kustību.",
   "wavyProgressTitle": "Viļņota progresa josla",

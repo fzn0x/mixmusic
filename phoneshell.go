@@ -102,7 +102,8 @@ var phoneTabs = []phoneTab{
 }
 
 // tabOf is the tab of the phone's bar the page at path belongs to, or -1
-// for one that any tab reaches, as an album's.
+// for one that any tab reaches, as an album's, or Explore's, which More and
+// Search open.
 func tabOf(path string) int {
 	switch section(path) {
 	case "home":
@@ -111,7 +112,7 @@ func tabOf(path string) int {
 		return 1
 	case "library":
 		return 2
-	case "more", "settings", "stats", "explore", "marketplace", "plugin", "remote":
+	case "more", "settings", "stats", "marketplace", "plugin", "remote":
 		return 3
 	}
 	return -1

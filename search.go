@@ -10,6 +10,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/youtube"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -98,6 +99,11 @@ func (s *shell) searchPage(q string) {
 			cur.Set(v.q)
 		}
 	})
+	// Moods that couldn't load, as with no signal, are asked for again as a
+	// phone's Search opens (phoneSearch).
+	if l, ok := s.loads["moods"].(*loaded[[]youtube.MoodGroup]); ok && s.phone.on && l.done && l.err != nil {
+		ui.Current().Post(func() { s.forget("moods") })
+	}
 	scope, pivotSig := s.searchScopeOf(), s.searchPivotOf()
 	s.pageScroll(func() {
 		s.island(func() {
@@ -292,6 +298,11 @@ func (s *shell) tileWrap(tiles func()) {
 // recentSearches invites a search, and lists the recent ones.
 func (s *shell) recentSearches() {
 	k := &s.lk
+	searches := s.svc.Collection.Searches()
+	if s.phone.on && (len(searches) > 0 || s.set.YouTubeMusicOn) {
+		ui.Column().Style(style.Padding(12, 0, 0)).Children(func() { s.phoneSearch(searches) })
+		return
+	}
 	s.pageHeader(locales.SearchTitle(), nil, nil)
 	ui.Column().Style(style.Gap(16)).Style(style.Margin(0, 0, 48)).Children(func() {
 		ui.Text(k.words(locales.SearchFindAnything())).Style(style.FontSize(k.bigSize()), style.FontWeight(style.Weight(k.displayWeight())), style.Font(k.display), style.TextColor(k.accent))
@@ -301,16 +312,46 @@ func (s *shell) recentSearches() {
 			s.searchBox.Focus()
 		})
 	})
-	searches := s.svc.Collection.Searches()
 	if len(searches) == 0 {
 		return
 	}
 	ui.Row().Style(style.Justify(style.SpaceBetween)).Children(func() {
 		ui.Column().Style(style.Grow(1)).Children(func() { s.sectionTitle(locales.SearchRecent()) })
 	})
-	ui.Row().Style(style.Wrap(true), style.Gap(8)).Children(func() {
+	s.searchChips(searches)
+	s.clearSearches().Style(style.Margin(16, 0, 0))
+}
+
+// phoneSearch is a phone's Search before a search (#1233): the recent ones
+// right under the search box, which says what it searches, then what there
+// is to browse without typing, as Explore has it, which is YouTube Music's.
+func (s *shell) phoneSearch(searches []string) {
+	if len(searches) > 0 {
+		s.sectionHead(locales.SearchRecent(), func() {
+			// Room for a thumb, which its line keeps its height with.
+			s.clearSearches().Style(style.PaddingY(12), style.PaddingStart(24), style.MinHeight(40), style.Margin(-12, 0))
+		})
+		s.searchChips(searches).Style(style.Margin(0, 0, 32))
+	}
+	if !s.set.YouTubeMusicOn {
+		return
+	}
+	s.sectionTitle(locales.ExploreTitle())
+	s.moodGrid("explore", 32, func() {
+		for i, tab := range exploreTabs[:2] {
+			label := exploreTabLabels()[i]
+			s.moodTile("explore-"+tab, i, label, label, func() { s.navigate("/explore/" + tab) })
+		}
+	})
+	s.moods()
+}
+
+// searchChips lists searches, each to search again.
+func (s *shell) searchChips(searches []string) ui.Element {
+	k := &s.lk
+	return ui.Row().Style(style.Wrap(true), style.Gap(8)).Children(func() {
 		for i, q := range searches {
-			chip := s.buttonBase().Key("recent-"+count(i)).Style(style.Height(34), style.Padding(0, 14, 0, 14), style.Radius(k.round(34)), style.Cursor(style.CursorPointer)).Label(q)
+			chip := s.buttonBase().Key("recent-"+count(i)).Style(style.Height(34), style.MaxWidth(style.Percent(100)), style.Padding(0, 14, 0, 14), style.Radius(k.round(34)), style.Cursor(style.CursorPointer)).Label(q)
 			if k.tonal {
 				chip.Style(style.Background(k.surface2), s.hover(style.Background(k.surface3)))
 			} else {
@@ -321,11 +362,16 @@ func (s *shell) recentSearches() {
 				s.navigate(searchPath(q))
 			})
 			chip.Children(func() {
-				ui.Text(q).Style(style.FontSize(k.smallSize()), style.SingleLine(true))
+				ui.Text(q).Style(style.FontSize(k.smallSize()), style.SingleLine(true), style.MinWidth(0))
 			})
 		}
 	})
-	clear := s.buttonBase().Key("clear-searches").Style(style.Margin(16, 0, 0)).Style(style.AlignSelf(style.Start), style.Cursor(style.CursorPointer)).Label(locales.SearchClearRecent())
+}
+
+// clearSearches is the button that forgets the recent searches.
+func (s *shell) clearSearches() ui.Element {
+	k := &s.lk
+	clear := s.buttonBase().Key("clear-searches").Style(style.AlignSelf(style.Start), style.Cursor(style.CursorPointer)).Label(locales.SearchClearRecent())
 	clear.OnClick(func() {
 		if err := s.svc.Collection.ClearSearches(); err != nil {
 			s.tell(noticeOf(err))
@@ -335,4 +381,5 @@ func (s *shell) recentSearches() {
 	clear.Children(func() {
 		ui.Text(locales.SearchClear()).Style(style.FontSize(k.smallSize()), style.TextColor(k.accent))
 	})
+	return clear
 }

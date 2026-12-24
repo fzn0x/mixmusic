@@ -375,7 +375,7 @@ func TestRefreshButtonFollows(t *testing.T) {
 
 // TestPhonePagesRest asks for no frames once a phone's page settled, as on
 // a computer. A phone builds no refresh button, and the pages with nothing
-// to refresh, as More, Library, Search and Settings, used to ask for a
+// to refresh, as More, Library and Settings, used to ask for a
 // frame each frame: drawn at the display's rate, 120 a second on many
 // phones, for as long as they showed.
 func TestPhonePagesRest(t *testing.T) {

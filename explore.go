@@ -78,7 +78,7 @@ func (s *shell) moods() {
 	n := 0
 	for gi, g := range res.value {
 		s.sectionTitle(g.Title)
-		ui.Box().Key("moods-"+count(gi)).Style(style.Dynamic(func() style.Attr { return style.Columns(style.Repeat(s.moodColumns(), style.Fr(1))) }), style.GapX(8), style.GapY(8)).Style(style.Margin(0, 0, 48)).Children(func() {
+		s.moodGrid("moods-"+count(gi), 48, func() {
 			for mi, m := range g.Moods {
 				tone := n % 4
 				n++
@@ -88,6 +88,11 @@ func (s *shell) moods() {
 			}
 		})
 	}
+}
+
+// moodGrid lays the tiles tiles makes in columns, with room under them.
+func (s *shell) moodGrid(key string, under float32, tiles func()) {
+	ui.Box().Key(key).Style(style.Dynamic(func() style.Attr { return style.Columns(style.Repeat(s.moodColumns(), style.Fr(1))) }), style.GapX(8), style.GapY(8)).Style(style.Margin(0, 0, under)).Children(tiles)
 }
 
 func (s *shell) moodColumns() int {

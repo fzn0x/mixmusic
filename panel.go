@@ -897,7 +897,11 @@ func (s *shell) lyricLineBody(l lyricLineOf) {
 	// Its background vocals go in a row of their own, under it
 	// (lyricsvocals.go), and it lines up on its side (lyricslook.go).
 	text, words, vocal := leadOf(line, text, words)
-	side := s.lineSide(ly, line, text, lineWay())
+	shows := func(i int) string {
+		text, _, _ := x.line(i, ly.Lines[i].Text)
+		return text
+	}
+	side := s.lineSide(ly, line, text, shows, lineWay())
 	dots := resting && (brk.before == i+1 || brk.before == 0 && i == 0)
 	if o.stage != nil {
 		// The ball goes on from the line sung to the next, if its words have
@@ -919,7 +923,7 @@ func (s *shell) lyricLineBody(l lyricLineOf) {
 						first = w
 					}
 				}
-				next = ballNext{ok: true, text: ntext, word: first}
+				next = ballNext{ok: true, text: ntext, word: first, side: s.lineSide(ly, nl, ntext, shows, lineWay())}
 			}
 		}
 		stl := stageLine{style: *o.stage, index: i, active: active, line: line, text: text, roman: roman, meaning: meaning,
@@ -959,7 +963,7 @@ func (s *shell) lyricLineBody(l lyricLineOf) {
 				s.lyricsRoman(roman, sub, romanWords, romanDim, shift, side)
 			}
 			if meaning != "" {
-				textAlign(ui.Text(meaning).Style(mygostyle.FontSize(sub), mygostyle.TextColor(subInk)), side)
+				textAlign(ui.Text(meaning).Style(mygostyle.FontSize(sub), mygostyle.TextColor(subInk)), meaning, side)
 			}
 			if dots && !above {
 				s.breakDots(brk, shift, 0.4*size, litInk, side, 0).Style(mygostyle.Padding(0.3*size, 0, 0, 0))

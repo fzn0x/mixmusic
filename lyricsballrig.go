@@ -30,10 +30,12 @@ type ballFeed struct {
 	line   int
 	motion settings.LyricBallMotion
 	// hasNext is set where the line after has its words timed: the text it
-	// shows, and its first word, which the ball goes on to.
+	// shows, and its first word, which the ball goes on to, and the side
+	// of the view it lines up on.
 	hasNext  bool
 	nextText string
 	nextWord lyrics.Word
+	nextSide s.Alignment
 	// col is the column the line stands in, and top how much room it keeps above
 	// its text: the next line's first row lies where the column ends, and the
 	// room of its own column begins. The column's box is read from the frame
@@ -218,9 +220,9 @@ func (l *sungLine) publishBall(p *ui.Painter, g *sungLayout, x, y float32, font 
 	if f.hasNext && len(stops) > 0 && f.nextWord.Text != "" && col.W > 0 {
 		key := sungKey{f.nextText, font, g.key.width, dir}
 		next := []lyrics.Word{f.nextWord}
-		// At the line's own leading, as the stage sets its lines: else the
-		// ball lands a little off on the next line.
-		look := sungLook{leading: g.look.leading}
+		// At the line's own leading, as the stage sets its lines, and on the
+		// next line's side: else the ball lands off on the next line.
+		look := sungLook{leading: g.look.leading, align: mirrored(f.nextSide, f.nextText, dir)}
 		if !l.nextShaped.lays(key, look, next) {
 			l.nextShaped = shapeSungWith(key, look, next)
 		}

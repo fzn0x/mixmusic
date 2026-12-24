@@ -207,6 +207,84 @@ func TestAlignedSide(t *testing.T) {
 	}
 }
 
+// TestLyricsAlignRightToLeft lines Hebrew and Arabic up on the right in a
+// window that reads left to right, as such text starts there, and on the
+// left at the end: the line sung, lit word by word, as the others, its
+// background vocals, the translation under each, whichever way it reads, and
+// a line without words, among them.
+func TestLyricsAlignRightToLeft(t *testing.T) {
+	lines := []lyrics.Line{
+		{TimeMs: 1000, Text: "שלום לך (היי)", Words: []lyrics.Word{word("שלום", 1000, 2000), word("לך", 2000, 3000), word("(היי)", 2500, 3500)},
+			Background: []lyrics.Vocal{{Text: "(היי)", Words: []lyrics.Word{word("(היי)", 2500, 3500)}}}},
+		{TimeMs: 5000},
+		{TimeMs: 6000, Text: "مرحبا"},
+		{TimeMs: 9000, Text: "Good night"},
+	}
+	s, tt := sungIn(t, "he", lines, 1500*time.Millisecond)
+	s.loads["lyrics-translation:"+testTracks[0].ID+":en"] = &loaded[translated]{done: true, value: translated{lyrics.Translation{From: "he", To: "en", Lines: []lyrics.TranslatedLine{
+		{Text: "Peace to you"}, {}, {Text: "Hello"}, {Text: "לילה טוב"},
+	}}, true}}
+	s.setPref(func(st *settings.Settings) {
+		st.LyricsTranslate, st.LyricsTranslateMode, st.LyricsTranslateTo = []string{"he"}, settings.TranslateUnder, "en"
+	})
+	tt.Frame()
+	check := func(when string, right bool, texts ...string) {
+		t.Helper()
+		img := tt.Image()
+		for _, text := range texts {
+			if at := inkCentre(img, lineAt(t, tt, text)); at < 0 || (at > 0.5) != right {
+				t.Errorf("%s, %q has its ink at %v of its width, want it on the right: %v", when, text, at, right)
+			}
+		}
+	}
+	check("at the start", true, "שלום לך", "(היי)", "Peace to you", "♪", "مرحبا", "Hello")
+	check("at the start", false, "Good night", "לילה טוב")
+	s.setPref(func(st *settings.Settings) { st.LyricsAlign = settings.LyricAlignEnd })
+	tt.Frame()
+	check("at the end", false, "שלום לך", "(היי)", "Peace to you", "♪", "مرحبا", "Hello")
+	check("at the end", true, "Good night", "לילה טוב")
+}
+
+// TestDuetRightToLeft sets the singers of a duet apart where one sings in
+// Arabic and the other in English, from the side the lyrics start on.
+func TestDuetRightToLeft(t *testing.T) {
+	s, tt := sungIn(t, "ar", []lyrics.Line{
+		{TimeMs: 1000, Text: "مرحبا", Singer: "v1"}, {TimeMs: 6000, Text: "Quiet bay", Singer: "v2"},
+	}, 1500*time.Millisecond)
+	ly := shownLyrics(s)
+	ly.Singers = []lyrics.Singer{{ID: "v1", Kind: "person"}, {ID: "v2", Kind: "person"}}
+	s.loads["lyrics:"+testTracks[0].ID] = &loaded[lyrics.Lyrics]{done: true, value: ly}
+	drain(s)
+	tt.Frame()
+	img := tt.Image()
+	if a, q := inkCentre(img, lineAt(t, tt, "مرحبا")), inkCentre(img, lineAt(t, tt, "Quiet bay")); a < 0.7 || q < 0 || q > 0.3 {
+		t.Errorf("the singers' ink is at %v and %v of their width", a, q)
+	}
+}
+
+// TestMirrored swaps Start and End for a text that reads right to left in
+// a view that reads left to right, and nothing else.
+func TestMirrored(t *testing.T) {
+	for _, c := range []struct {
+		side style.Alignment
+		text string
+		dir  ui.Direction
+		want style.Alignment
+	}{
+		{style.Start, "Hello", ui.LeftToRight, style.Start},
+		{style.End, "Hello", ui.LeftToRight, style.End},
+		{style.Start, "שלום", ui.LeftToRight, style.End},
+		{style.End, "שלום", ui.LeftToRight, style.Start},
+		{style.Center, "שלום", ui.LeftToRight, style.Center},
+		{style.Start, "שלום", ui.RightToLeft, style.Start},
+		{style.End, "Hello", ui.RightToLeft, style.End},
+	} {
+		if got := mirrored(c.side, c.text, c.dir); got != c.want {
+			t.Errorf("the side %v of %q in a view of direction %v is %v, want %v", c.side, c.text, c.dir, got, c.want)
+		}
+	}
+}
+
 // TestDuetSide sets the first singer's lines on the start side, the
 // second's on the end side, the others' by turns, and a group's in the
 // middle; lines of lyrics of one singer, or of none, as Alignment says.

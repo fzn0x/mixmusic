@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"time"
 	"unicode"
 
@@ -34,22 +35,42 @@ func (s *shell) lyricsTextScale() float32 {
 // them they have at first: Settings' Line spacing.
 func (s *shell) lyricsSpacing() float32 { return float32(max(s.set.LyricsSpacing, 1)) }
 
-// lineSide is the side line, of the lyrics ly, which shows text, lines up
-// on in a view of the direction dir: its singer's, in a duet whose singers
-// are set apart, else Settings', which a line that reads right to left in a
-// view that reads left to right mirrors.
-func (s *shell) lineSide(ly lyrics.Lyrics, line lyrics.Line, text string, dir ui.Direction) style.Alignment {
+// lineSide is the side of a view of the direction dir that line, of the
+// lyrics ly, which shows text, lines up on: its singer's, in a duet whose
+// singers are set apart, else Settings'. A line that reads right to left in
+// a view that reads left to right mirrors Settings', and lyrics that do, by
+// the lines shown says the view shows, mirror the singers', who stay apart
+// where each sings in a language of their own. A line without letters, as
+// the ♪ of a break, is with the lyrics' lines.
+func (s *shell) lineSide(ly lyrics.Lyrics, line lyrics.Line, text string, shown func(i int) string, dir ui.Direction) style.Alignment {
 	if s.set.LyricsDuets {
 		if side, ok := duetSide(ly, line.Singer); ok {
-			return side
+			return mirrored(side, firstWords(len(ly.Lines), shown), dir)
 		}
+	}
+	if !hasLetters(text) {
+		text = firstWords(len(ly.Lines), shown)
 	}
 	return alignedSide(s.set.LyricsAlign, text, dir)
 }
 
-// alignedSide is the side a line of text lines up on in a view of the
-// direction dir, as Settings' Alignment a says: a line that reads right to
-// left in a view that reads left to right mirrors Start and End.
+// firstWords is the first of the n lines of lyrics, as shown says them, that
+// has letters, "" for none: the lyrics read the way it does.
+func firstWords(n int, shown func(i int) string) string {
+	for i := range n {
+		if text := shown(i); hasLetters(text) {
+			return text
+		}
+	}
+	return ""
+}
+
+// hasLetters tells whether text has a letter, which it reads by.
+func hasLetters(text string) bool { return strings.ContainsFunc(text, unicode.IsLetter) }
+
+// alignedSide is the side of a view of the direction dir that a line of
+// text lines up on, as Settings' Alignment a says: a line that reads right
+// to left in a view that reads left to right mirrors Start and End.
 func alignedSide(a settings.LyricAlign, text string, dir ui.Direction) style.Alignment {
 	side := style.Start
 	switch a {
@@ -58,13 +79,31 @@ func alignedSide(a settings.LyricAlign, text string, dir ui.Direction) style.Ali
 	case settings.LyricAlignEnd:
 		side = style.End
 	}
-	if dir != ui.RightToLeft && readsRightToLeft(text) {
-		if side == style.Start {
-			return style.End
-		}
+	return mirrored(side, text, dir)
+}
+
+// mirrored swaps the sides Start and End for a text that reads right to
+// left in a view of the direction dir, where that reads left to right.
+//
+// It turns a side of the text into the view's, as rows and a line's scale
+// take it, and back: MyGo starts a text in such a view where the text
+// itself reads from, so what lays out a text takes its own side (ownSide).
+func mirrored(side style.Alignment, text string, dir ui.Direction) style.Alignment {
+	if dir == ui.RightToLeft || !readsRightToLeft(text) {
+		return side
+	}
+	switch side {
+	case style.Start:
+		return style.End
+	case style.End:
 		return style.Start
 	}
 	return side
+}
+
+// ownSide is side, a side of the view being built, as text has it.
+func ownSide(text string, side style.Alignment) style.Alignment {
+	return mirrored(side, text, lineWay())
 }
 
 // readsRightToLeft tells whether text starts in a script read right to
@@ -109,10 +148,11 @@ func duetSide(ly lyrics.Lyrics, id string) (style.Alignment, bool) {
 	return style.Start, false
 }
 
-// textAlign has e, a text, line up on side, as its line does: at the side
-// it starts from, as text does, unless told otherwise.
-func textAlign(e ui.Element, side style.Alignment) ui.Element {
-	if side != style.Start {
+// textAlign has e, which shows text, line up on side, a side of the view,
+// as its line does: at the side it starts from, as text does, unless told
+// otherwise.
+func textAlign(e ui.Element, text string, side style.Alignment) ui.Element {
+	if side = ownSide(text, side); side != style.Start {
 		e.Style(style.TextAlign(side))
 	}
 	return e
@@ -322,10 +362,10 @@ func (k *look) lyricsPastInk() style.Color { return k.text.Alpha(0.32) }
 func (s *shell) lyricsTextWith(text string, words []lyrics.Word, o lyricsTextOptions) ui.Element {
 	k := &s.lk
 	s.seeLetters(text)
-	e := textAlign(ui.Text(text).Style(style.FontSize(o.size), style.FontWeight(style.Weight(k.leadWeight())), style.TextColor(o.ink), style.Padding(o.padY, o.padX)), o.side)
+	e := textAlign(ui.Text(text).Style(style.FontSize(o.size), style.FontWeight(style.Weight(k.leadWeight())), style.TextColor(o.ink), style.Padding(o.padY, o.padX)), text, o.side)
 	if len(words) == 0 {
 		return e
 	}
 	font := ui.Font{Family: k.body, Size: o.size, Weight: k.leadWeight()}
-	return s.sungTextWith(e, text, font, o.ink, k.lyricsDimInk(), words, o.padX, o.padY, sungOptions{shift: o.shift, look: sungLook{align: o.side}})
+	return s.sungTextWith(e, text, font, o.ink, k.lyricsDimInk(), words, o.padX, o.padY, sungOptions{shift: o.shift, look: sungLook{align: ownSide(text, o.side)}})
 }

@@ -552,7 +552,7 @@ func (s *shell) miniLyrics() {
 			ui.ScrollView().Style(style.Grow(1), style.MinHeight(0), style.Gap(6*(spacing-1)), style.Padding(4, 12, 12)).Children(func() {
 				for _, line := range ly.Lines {
 					text := cmp.Or(line.Text, "♪")
-					textAlign(ui.Text(text).Style(style.FontSize(k.smallSize()*scale)), s.lineSide(ly, line, text, dir))
+					textAlign(ui.Text(text).Style(style.FontSize(k.smallSize()*scale)), text, s.lineSide(ly, line, text, func(i int) string { return ly.Lines[i].Text }, dir))
 				}
 				s.miniCredit(ly)
 			})
@@ -574,14 +574,14 @@ func (s *shell) miniLyrics() {
 				if at >= 0 && text == lines[at].Text {
 					words = lines[at].Words
 				}
-				side := s.lineSide(ly, sung, text, dir)
+				side := s.lineSide(ly, sung, text, line, dir)
 				s.lyricsTextWith(text, words, lyricsTextOptions{size: k.size(1.25) * scale, ink: now.ink, shift: s.lyricsShift(t, ly), side: side}).Style(style.MinWidth(0))
 				if under := notchUnder(latin, how, at); under != "" {
-					textAlign(ui.Text(under).Style(style.FontSize(k.smallSize()*scale), style.TextColor(k.lyricsDimInk()), style.MinWidth(0)), side)
+					textAlign(ui.Text(under).Style(style.FontSize(k.smallSize()*scale), style.TextColor(k.lyricsDimInk()), style.MinWidth(0)), under, side)
 				}
 				if at+1 < len(lines) {
 					next := line(at + 1)
-					textAlign(ui.Text(next).Style(style.FontSize(k.bodySize()*scale), style.TextColor(k.lyricsDimInk()), style.MaxLines(2), style.MinWidth(0)), s.lineSide(ly, lines[at+1], next, dir))
+					textAlign(ui.Text(next).Style(style.FontSize(k.bodySize()*scale), style.TextColor(k.lyricsDimInk()), style.MaxLines(2), style.MinWidth(0)), next, s.lineSide(ly, lines[at+1], next, line, dir))
 				}
 			})
 		})

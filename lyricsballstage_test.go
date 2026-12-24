@@ -121,6 +121,52 @@ func TestStageBallFliesToTheNextLine(t *testing.T) {
 	}
 }
 
+// TestStageBallLandsOnTheLinesSide has the ball land on the first word of the
+// next line on each side the lines line up on, in lyrics that read either
+// way.
+func TestStageBallLandsOnTheLinesSide(t *testing.T) {
+	line := func(at int, first, second string) lyrics.Line {
+		return lyrics.Line{TimeMs: at, Text: first + " " + second, Words: []lyrics.Word{word(first, at, at+1000), word(second, at+1000, at+2000)}}
+	}
+	for _, c := range []struct {
+		name  string
+		lines []lyrics.Line
+		rtl   bool
+	}{
+		{"English", []lyrics.Line{line(4000, "Paper", "kites"), line(8000, "Over", "town")}, false},
+		{"Hebrew", []lyrics.Line{line(4000, "שלום", "לך"), line(8000, "לילה", "טוב")}, true},
+	} {
+		for _, side := range settings.LyricAligns {
+			t.Run(c.name+" "+string(side), func(t *testing.T) {
+				s, tt := stageOn(t, c.lines, 4000*time.Millisecond, false)
+				s.setPref(func(st *settings.Settings) { st.LyricsAlign = side })
+				drain(s)
+				rig := &s.stage.ball
+				ballAt(t, s, tt, 7700*time.Millisecond)
+				if !rig.has || rig.cur.line != 0 || !rig.cur.hasNext {
+					t.Fatalf("the plan of the line sung is %+v", rig.cur)
+				}
+				lands := rig.cur.next.spot
+				ballAt(t, s, tt, 8060*time.Millisecond)
+				if rig.cur.line != 1 {
+					t.Fatalf("the line sung is %d", rig.cur.line)
+				}
+				if first := rig.cur.spots[0]; ballDist(first.x, first.y, lands.x, lands.y) > 1.5 {
+					t.Errorf("the first word lies at %+v, and the ball lands at %+v", first, lands)
+				}
+				r, ok := tt.Find(c.lines[1].Text)
+				if !ok {
+					t.Fatalf("the line sung doesn't show: %q", tt.Texts())
+				}
+				right := side == settings.LyricAlignEnd != c.rtl
+				if at := (rig.cur.spots[0].x - r.X) / r.W; side != settings.LyricAlignCenter && at > 0.5 != right {
+					t.Errorf("the first word lies at %v of the line's width, want it on the right: %v", at, right)
+				}
+			})
+		}
+	}
+}
+
 // ballDist is how far (x0, y0) is from (x1, y1).
 func ballDist(x0, y0, x1, y1 float32) float32 {
 	return float32(math.Hypot(float64(x1-x0), float64(y1-y0)))

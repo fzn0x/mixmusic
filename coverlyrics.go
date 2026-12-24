@@ -130,6 +130,7 @@ func (s *shell) coverLyrics(t media.Track) {
 			ly := l.value
 			lines, dir := ly.Lines, lineWay()
 			latin, how := s.latinLines(t, ly)
+			shown := func(i int) string { return notchLine(lines, latin, how, i) }
 			size, small := s.coverLyricsSizes()
 			credit := ui.NewMemo(func() bool { return miniCreditFor-s.pos.Get() > 0 && ly.Source != "" })
 			line := s.sungNow(func() int { return s.sungAt(t, ly) })
@@ -156,7 +157,7 @@ func (s *shell) coverLyrics(t media.Track) {
 						// The words sung draw every row they take: one too many is
 						// cut. A line lit whole ends in an ellipsis.
 						ui.Column().Style(style.MaxHeight(float32(rows)*row), style.NoShrink(true), style.Overflow(style.Clip)).Children(func() {
-							e := s.lyricsTextWith(text, words, lyricsTextOptions{size: size, ink: now.ink, shift: s.lyricsShift(t, ly), side: s.lineSide(ly, sung, text, dir)}).
+							e := s.lyricsTextWith(text, words, lyricsTextOptions{size: size, ink: now.ink, shift: s.lyricsShift(t, ly), side: s.lineSide(ly, sung, text, shown, dir)}).
 								Style(style.MinWidth(0), style.NoShrink(true))
 							if len(words) == 0 {
 								e.Style(style.MaxLines(rows))
@@ -164,8 +165,8 @@ func (s *shell) coverLyrics(t media.Track) {
 						})
 						if now.at+1 < len(lines) && both {
 							ui.Show(func() bool { return !credit.Get() }, func() {
-								textAlign(ui.Text(next).Style(style.FontSize(small), style.TextColor(k.lyricsDimInk()), style.SingleLine(true), style.MinWidth(0)),
-									s.lineSide(ly, lines[now.at+1], next, dir))
+								textAlign(ui.Text(next).Style(style.FontSize(small), style.TextColor(k.lyricsDimInk()), style.SingleLine(true), style.MinWidth(0)), next,
+									s.lineSide(ly, lines[now.at+1], next, shown, dir))
 							})
 						}
 					})

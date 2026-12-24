@@ -326,7 +326,8 @@ const phoneDiscordTries = 2
 // phoneNow is the clock of that wait. Tests set it.
 var phoneNow = time.Now
 
-// phoneCloseWait is how long a client's Close holds its turn at most: the
+// phoneCloseWait is how long the end of the module's Presence, by a
+// client's Close or by a call (phoneDiscordTries), holds its turn at most: the
 // module's Close is a call of the platform's without a deadline, and one
 // that never returns must not hold every later call. Tests set it.
 var phoneCloseWait = 5 * time.Second
@@ -391,7 +392,8 @@ func phoneTurn() (wait <-chan struct{}, done chan struct{}) {
 }
 
 // phonePresence is presence's client on a phone: discordphone's Presence,
-// which its first call makes.
+// which its first call makes, and the call after phoneDiscordTries without
+// an answer again.
 type phonePresence struct {
 	appID string
 
@@ -626,11 +628,17 @@ func (c *phonePresence) noAnswer() (letGo bool) {
 
 // woke has the client call the module at the next report, as MixMusic
 // comes back to the foreground: the user may have installed or signed in to
-// the Discord app meanwhile.
+// the Discord app meanwhile. The waits start from the first again, as the
+// Discord app may only be starting, but not after a single call without an
+// answer: one call each time MixMusic comes back, as for a status kept while
+// paused, still makes the module's Presence again.
 func (c *phonePresence) woke() {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.quietUntil = time.Time{}
+	if c.unanswered >= phoneDiscordTries {
+		c.unanswered = 0
+	}
 }
 
 // PhoneStatusName names a phone's status that has no name of its own,

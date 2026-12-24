@@ -394,6 +394,38 @@ func TestPhonePresenceSlowDiscord(t *testing.T) {
 	}
 }
 
+// TestPhonePresenceWokeWaitsAfresh starts the waits from the first again as
+// MixMusic comes back to the foreground after the Discord app was away for
+// long: it may only be starting then, so a call without an answer keeps the
+// module's Presence, and the next goes seconds later, not a minute.
+func TestPhonePresenceWokeWaitsAfresh(t *testing.T) {
+	f := &fakePhoneDiscord{err: discordphone.ErrNoDiscord}
+	onPhoneWithDiscord(t, f)
+	now := time.Now()
+	phoneNow = func() time.Time { return now }
+	act := discord.Activity{Type: discord.Listening, Details: "Let It Happen"}
+	c := &phonePresence{appID: phoneDiscordApp}
+	t.Cleanup(func() { c.Close() })
+	for range 5 {
+		c.SetActivity(context.Background(), act)
+		now = now.Add(phoneDiscordRetry)
+	}
+	want := []string{"set", "set", "close", "set", "set", "close", "set"}
+	if got := f.got(); !reflect.DeepEqual(got, want) {
+		t.Fatalf("5 calls without an answer called the module %q", got)
+	}
+	c.woke()
+	c.SetActivity(context.Background(), act)
+	if got := f.got(); !reflect.DeepEqual(got, append(want, "set")) {
+		t.Errorf("back in the foreground, the module was called %q", got)
+	}
+	now = now.Add(phoneDiscordWaits[0])
+	c.SetActivity(context.Background(), act)
+	if got := f.got(); !reflect.DeepEqual(got, append(want, "set", "set", "close")) {
+		t.Errorf("%v later, the module was called %q", phoneDiscordWaits[0], got)
+	}
+}
+
 // TestPhonePresenceClosesInOrder clears a client's status before the next
 // client shows one, though the first one's Close runs beside presence and
 // takes its time: turned off and on again, the module is called "close"
@@ -767,8 +799,8 @@ func TestPhonePresenceWokeNewest(t *testing.T) {
 
 // TestPhonePresenceClearsAfterAFailure clears the status once the track
 // pauses, or nothing plays, after a Set failed: the module may still show
-// the track before it, the Discord app missing or not, and a minute's
-// wait, or a report that matches the cleared state, mustn't keep it up
+// the track before it, the Discord app missing or not, and the
+// client's wait, or a report that matches the cleared state, mustn't keep it up
 // (#1151).
 func TestPhonePresenceClearsAfterAFailure(t *testing.T) {
 	refused := errors.New("the SDK refused the status")
@@ -1113,7 +1145,7 @@ func TestPhonePresenceMakeFails(t *testing.T) {
 }
 
 // TestPhonePresenceWakes calls the module at once as MixMusic comes back to
-// the foreground, where it would have waited a minute after the Discord app
+// the foreground, where it would have waited a while after the Discord app
 // was missing: it may have been installed meanwhile (#1151).
 func TestPhonePresenceWakes(t *testing.T) {
 	f := &fakePhoneDiscord{err: discordphone.ErrNoDiscord}
@@ -1133,7 +1165,7 @@ func TestPhonePresenceWakes(t *testing.T) {
 	f.mu.Unlock()
 	report(2)
 	if got := f.got(); !reflect.DeepEqual(got, []string{"set"}) {
-		t.Fatalf("within the minute, the module was called %q", got)
+		t.Fatalf("within the wait, the module was called %q", got)
 	}
 	p.woke()
 	f.waitCalls(t, "set", "set")

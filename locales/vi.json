@@ -19,6 +19,7 @@
   "aboutNoticePinyin": "pinyin-data và phrase-pinyin-data, cách đọc chữ và từ tiếng Trung bằng pinyin",
   "aboutNoticeSmb": "go-smb2, thư viện đọc thư mục mạng qua SMB",
   "aboutNoticeSponsorBlock": "Dữ liệu của SponsorBlock, các đoạn video mà MixMusic bỏ qua",
+  "aboutNoticeSustain": "Sustain, có các lò xo làm chuyển động các dòng của lời bài hát toàn màn hình",
   "aboutNoticeUnihan": "Unihan, có cách đọc chữ Hán dùng để viết lời bài hát tiếng Trung bằng pinyin",
   "aboutNoticeVorbis": "jfreymuth/vorbis, thư viện giải mã âm thanh Vorbis",
   "aboutNoticeWebAudio": "Web Audio của Chromium, định hình âm thanh",

@@ -79,6 +79,9 @@ type ballPlan struct {
 	// spots are where the ball touches each word: the middle of its first part,
 	// and the top of its letters.
 	spots []ballPoint
+	// grown is where the ball touches the first word once the line, which grows
+	// as it becomes the one sung, has its whole size.
+	grown ballPoint
 	// next is where the ball lands on the next line, and hasNext whether it
 	// does: it doesn't where that line has no words timed, or there is no room
 	// for it to go.

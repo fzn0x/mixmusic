@@ -266,7 +266,7 @@ func TestBallRigKeepsAShortFlight(t *testing.T) {
 	after := testBallPlan(settings.LyricBallHop)
 	after.line, after.hasNext = 3, false
 	after.words = []lyrics.Word{word("Lanterns", 4390, 4900), word("home", 4900, 5400)}
-	after.spots = []ballPoint{{20, 250}, {120, 250}}
+	after.spots, after.grown = []ballPoint{{20, 250}, {120, 250}}, ballPoint{20, 250}
 	// The next line is sung at 4145, before the flight sets out.
 	clock.pos = ms(4145)
 	rig.publish(now, &after, clock, look, false)
@@ -526,7 +526,7 @@ func TestBallRigKeepsTheFlight(t *testing.T) {
 	after := testBallPlan(settings.LyricBallHop)
 	after.line = 3
 	after.words = []lyrics.Word{word("Lanterns", 7000, 7500), word("home", 7500, 8000)}
-	after.spots = []ballPoint{{20, 250}, {120, 250}}
+	after.spots, after.grown = []ballPoint{{20, 250}, {120, 250}}, ballPoint{20, 250}
 	after.hasNext = false
 	rig.publish(now, &after, clock, look, false)
 	if !rig.hasPrev || rig.prev.line != 2 || rig.cur.line != 3 {

@@ -19,6 +19,7 @@
   "aboutNoticePinyin": "pinyin-data र phrase-pinyin-data, चिनियाँ अक्षर र शब्दहरूको पिनयिन उच्चारण",
   "aboutNoticeSmb": "go-smb2, जसले SMB मार्फत नेटवर्क फोल्डरहरू पढ्छ",
   "aboutNoticeSponsorBlock": "SponsorBlock को डेटा, भिडियोका ती भागहरू जुन MixMusic ले स्किप गर्छ",
+  "aboutNoticeSustain": "Sustain, जसका स्प्रिङले पूर्ण स्क्रिनका गीतका शब्दका पङ्क्तिहरू सार्छन्",
   "aboutNoticeUnihan": "Unihan, जसको चिनियाँ अक्षरको उच्चारणले चिनियाँ गीतका शब्द पिनयिनमा लेख्छ",
   "aboutNoticeVorbis": "jfreymuth/vorbis, जसले Vorbis अडियो डिकोड गर्छ",
   "aboutNoticeWebAudio": "Chromium को Web Audio, जसले ध्वनिलाई आकार दिन्छ",

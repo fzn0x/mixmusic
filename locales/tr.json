@@ -19,6 +19,7 @@
   "aboutNoticePinyin": "pinyin-data ve phrase-pinyin-data, Çince karakterlerin ve sözcüklerin pinyin okunuşları",
   "aboutNoticeSmb": "go-smb2, ağ klasörlerini SMB üzerinden okur",
   "aboutNoticeSponsorBlock": "SponsorBlock'un verileri, MixMusic'in atladığı video bölümleri",
+  "aboutNoticeSustain": "Sustain, yayları tam ekran şarkı sözlerinin satırlarını hareket ettirir",
   "aboutNoticeUnihan": "Unihan, Çince karakter okunuşlarıyla Çince şarkı sözlerini pinyin olarak yazar",
   "aboutNoticeVorbis": "jfreymuth/vorbis, Vorbis sesinin kodunu çözer",
   "aboutNoticeWebAudio": "Chromium'un Web Audio'su, sesi şekillendirir",

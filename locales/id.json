@@ -19,6 +19,7 @@
   "aboutNoticePinyin": "pinyin-data dan phrase-pinyin-data, cara baca aksara dan kata Mandarin dalam pinyin",
   "aboutNoticeSmb": "go-smb2, yang membaca folder jaringan lewat SMB",
   "aboutNoticeSponsorBlock": "Data SponsorBlock, bagian video yang dilewati MixMusic",
+  "aboutNoticeSustain": "Sustain, yang pegasnya menggerakkan baris-baris lirik layar penuh",
   "aboutNoticeUnihan": "Unihan, yang cara baca aksara Mandarinnya menulis lirik Mandarin dalam pinyin",
   "aboutNoticeVorbis": "jfreymuth/vorbis, yang mendekode audio Vorbis",
   "aboutNoticeWebAudio": "Web Audio milik Chromium, yang membentuk suara",

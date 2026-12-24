@@ -25,13 +25,11 @@ type stageLine struct {
 	// words are the line's words with their times, while it is the one sung
 	// now.
 	words []lyrics.Word
-	// synced tells whether the lyrics follow the song, and reading follows
-	// whether the user scrolled them lately, to read back.
-	synced  bool
-	reading func() bool
-	// glide is set for the line sung when the song just went on to it from a
-	// line near: the lyrics' list glides to it (lyricsWith).
-	glide bool
+	// synced tells whether the lyrics follow the song, flat whether no line
+	// blurs, and reading follows whether the user scrolled them lately, to
+	// read back.
+	synced, flat bool
+	reading      func() bool
 	// ball is set when the ball is on and the lyrics have words with times:
 	// every line keeps room for it, and the line sung has it.
 	ball bool
@@ -72,7 +70,7 @@ func (s *shell) stageLine(a stageLine) {
 	if a.reading != nil {
 		reading = ui.Untrack(a.reading)
 	}
-	opacity, blur := a.fadeAt(a.active, false)
+	look := a.fadeAt(a.active, false)
 	// The lines made again for the song going on to another line, until the
 	// window's next turn, come from the look the line before gave them: of
 	// the same lyrics, once they showed.
@@ -86,8 +84,8 @@ func (s *shell) stageLine(a stageLine) {
 	}
 	var from *lineFade
 	if mv.fresh && mv.was != a.active {
-		o, b := a.fadeAt(mv.was, reading)
-		from = &lineFade{o, b}
+		was := a.fadeAt(mv.was, reading)
+		from = &was
 	}
 	var readingNow func() bool
 	if a.synced {
@@ -95,47 +93,47 @@ func (s *shell) stageLine(a stageLine) {
 	}
 	col := s.stageLineView(stageLineView{
 		style: a.style, scale: s.stage.lineScale(), text: a.text, roman: a.roman, meaning: a.meaning,
-		words: a.words, active: active, opacity: opacity, blur: blur, reading: readingNow, from: from, ball: a.ball,
+		words: a.words, active: active, look: look, reading: readingNow, from: from, ball: a.ball,
 		rig: &s.stage.ball, line: a.index, motion: s.set.LyricsBallMotion, next: a.next, shift: a.shift,
 		side: a.side, spacing: s.lyricsSpacing(), vocal: a.vocal, rest: a.rest,
 	})
 	if a.synced && !s.st.Loading {
 		col.Style(mygostyle.Cursor(mygostyle.CursorPointer))
-		col.OnClick(func() {
-			s.seekLine(a.line, a.shift)
-		})
+		col.OnClick(func() { s.seekLine(a.line, a.shift) })
+		// The pointer goes through a line too far from the one sung to show,
+		// but as the user reads back, when all show. A screen reader reads
+		// each, and plays from it.
+		col.IgnoreInput(func() bool { return look.opacity == 0 && !(a.reading != nil && a.reading()) })
 	}
 }
 
-// fadeAt is how opaque the line is, and how much it blurs, while the line
-// sung is active: before the first line is sung, all lie ahead, and the
-// first is the nearest. While the user reads back, nothing blurs, and all
-// can be read (readFade).
-func (a stageLine) fadeAt(active int, reading bool) (opacity, blur float32) {
+// fadeAt is how the line looks while the line sung is active: before the
+// first line is sung, all lie ahead, and the first is the nearest. While the
+// user reads back, nothing blurs, and all can be read (readFade).
+func (a stageLine) fadeAt(active int, reading bool) lineFade {
 	if !a.synced {
-		return 0.92, 0
+		return lineFade{opacity: 0.92, scale: 1}
 	}
-	dist := a.index - active
-	if dist < 0 {
-		dist = -dist
-	}
-	opacity, blur = a.style.opacity(dist), a.style.blurAt(dist)
+	look := a.style.depthAt(a.index-active, a.flat)
 	if reading {
-		opacity, blur = readFade(opacity, blur)
+		look = look.readFade()
 	}
-	return opacity, blur
+	return look
 }
 
-// readFade is how a line of the stage that shows at opacity and blur
-// shows while the user reads back: whole, and readable.
-func readFade(opacity, blur float32) (float32, float32) { return max(opacity, 0.7), 0 }
+// lineFade is how opaque a line of the stage is, how much it blurs, and how
+// big it is.
+type lineFade struct{ opacity, blur, scale float32 }
 
-// lineFade is how opaque a line of the stage is, and how much it blurs.
-type lineFade struct{ opacity, blur float32 }
+// readFade is how a line of the stage that shows as f shows while the user
+// reads back: whole, and readable.
+func (f lineFade) readFade() lineFade {
+	return lineFade{opacity: max(f.opacity, 0.7), scale: f.scale}
+}
 
-// stageMove is how a line of the stage fades and blurs to where its
+// stageMove is how a line of the stage fades, blurs and grows to where its
 // distance from the line sung puts it.
-var stageMove = &ui.Transition{Opacity: true, Animation: ui.Animation{Duration: stageFade}}
+var stageMove = &ui.Transition{Opacity: true, Pose: true, Animation: ui.Animation{Duration: stageFade}}
 
 // stageLineView is what a line of lyrics looks like in the stage's styles,
 // wherever it shows: the stage's lyrics, and the preview in Settings.
@@ -148,13 +146,13 @@ type stageLineView struct {
 	// words are the words of the line sung, with their times.
 	words  []lyrics.Word
 	active bool
-	// opacity and blur are where the line's distance from the line sung puts
-	// it, and, while reading follows that the user reads back, it reads
-	// (readFade), fading there and back; from, when set, is where the line
-	// it takes the place of was, which it moves from, rather than jumps.
-	opacity, blur float32
-	reading       func() bool
-	from          *lineFade
+	// look is where the line's distance from the line sung puts it, and,
+	// while reading follows that the user reads back, it reads (readFade),
+	// fading there and back; from, when set, is where the line it takes the
+	// place of was, which it moves from, rather than jumps.
+	look    lineFade
+	reading func() bool
+	from    *lineFade
 	// state is the state of a player to follow in place of the real one.
 	state *player.State
 	// key, when set, keys the line.
@@ -185,6 +183,18 @@ type stageLineView struct {
 	rest  *lyricsBreak
 }
 
+// stageLineRoom is how big the text of a line in the style st is, and the room
+// the line keeps over it and under it: more over it with the ball on.
+func (s *shell) stageLineRoom(st lyricStyle, scale, spacing float32, ball bool) (size, over, under float32) {
+	size = s.lk.size(st.size*float32(s.set.LyricsSize)) * scale
+	under = 0.14 * size * max(spacing, 1)
+	over = under
+	if ball {
+		over += 0.42 * size
+	}
+	return size, over, under
+}
+
 // stageLineView makes a line of lyrics in the style, and returns it. Its
 // fade and its blur move from where from puts them, if set, as the lyrics
 // glide, rather than jump; a line made for the first time starts where its
@@ -192,14 +202,10 @@ type stageLineView struct {
 // the ball, so that the lyrics don't change height as the line sung
 // changes.
 func (s *shell) stageLineView(v stageLineView) ui.Element {
-	k, st := &s.lk, v.style
-	size := k.size(st.size*float32(s.set.LyricsSize)) * v.scale
-	pad := 0.14 * size * max(v.spacing, 1)
-	top := pad
-	if v.ball {
-		top += 0.42 * size
-	}
-	col := ui.Column().Style(mygostyle.Padding(top, 28*v.scale, pad), mygostyle.Gap(0.1*size))
+	st := v.style
+	size, top, pad := s.stageLineRoom(st, v.scale, v.spacing, v.ball)
+	// col shrinks and fades the line, and what is in it blurs.
+	col := ui.Column()
 	if v.key != nil {
 		col = col.Key(v.key)
 	}
@@ -212,54 +218,63 @@ func (s *shell) stageLineView(v stageLineView) ui.Element {
 			hasNext: v.next.ok, nextText: v.next.text, nextWord: v.next.word, nextSide: v.next.side,
 		}
 	}
-	blur := v.blur * v.scale
-	var look []mygostyle.Attr
+	blur := v.look.blur * v.scale
+	// The line shrinks to the side its words are on, and stays there.
+	x, way := sideOf(v.side)
+	shrunk := func(scale float32) []mygostyle.Attr {
+		return []mygostyle.Attr{mygostyle.Scale(scale), mygostyle.X(way * 28 * v.scale * (1 - scale))}
+	}
+	look := append(shrunk(v.look.scale), mygostyle.Origin(x, 0.5))
+	soft := []mygostyle.Attr{mygostyle.Padding(top, 28*v.scale, pad), mygostyle.Gap(0.1 * size)}
 	if v.reading == nil {
-		look = append(look, mygostyle.Opacity(v.opacity))
+		look = append(look, mygostyle.Opacity(v.look.opacity))
 		if blur > 0.05 {
-			look = append(look, mygostyle.Blur(blur))
+			soft = append(soft, mygostyle.Blur(blur))
 		}
 	} else {
 		// The line fades as the user starts or stops reading back.
-		fade := func() (float32, float32) {
+		fade := func() lineFade {
 			if v.reading() {
-				return readFade(v.opacity, blur)
+				return v.look.readFade()
 			}
-			return v.opacity, blur
+			return v.look
 		}
-		look = append(look, ui.Animate(stageMove),
-			mygostyle.Opacity(func() float32 { o, _ := fade(); return o }),
-			mygostyle.Blur(func() float32 { _, b := fade(); return b }))
+		look = append(look, ui.Animate(stageMove), mygostyle.Opacity(func() float32 { return fade().opacity }))
+		soft = append(soft, ui.Animate(stageMove), mygostyle.Blur(func() float32 { return fade().blur * v.scale }))
 	}
-	if f := v.from; f != nil && (f.opacity != v.opacity || f.blur != v.blur) {
-		look = append(look, ui.Animate(stageMove), mygostyle.Enter(mygostyle.Opacity(f.opacity), mygostyle.Blur(f.blur*v.scale)))
+	if f := v.from; f != nil && *f != v.look {
+		look = append(look, ui.Animate(stageMove), mygostyle.Enter(append(shrunk(f.scale), mygostyle.Opacity(f.opacity))...))
+		soft = append(soft, ui.Animate(stageMove), mygostyle.Enter(mygostyle.Blur(f.blur*v.scale)))
 	}
 	col.Style(look...)
 	if blur > 0.05 && !v.active {
-		// A line that waits holds the layer it blurred, and is not drawn
-		// again until its look changes.
+		// A line that waits is kept as it shows, blurred, until its look
+		// changes: kept with its own blur, as Cache on the same element would,
+		// the GPU blurs it again for every frame the line sung asks for.
 		col.Cache()
 	}
 	col.Children(func() {
-		// The dots of a break go over the first line, before it, and under
-		// the line sung else, which the ball's flight to the next takes in.
-		above := v.rest != nil && v.rest.before == v.line
-		if above {
-			s.breakDots(*v.rest, v.shift, 0.3*size, stageInk, v.side, 0).Style(mygostyle.Padding(0, 0, 0.2*size, 0))
-		}
-		s.stageLineText(v, size)
-		if v.vocal != nil {
-			s.vocalRow(v.vocal, size, v.active, stageInk, stageDim, st.family, v.shift, v.side)
-		}
-		if v.roman != "" {
-			textAlign(ui.Text(v.roman).Style(mygostyle.Font(st.family), mygostyle.FontSize(0.55*size), mygostyle.FontWeight(400), mygostyle.TextColor(stageDim)), v.roman, v.side)
-		}
-		if v.meaning != "" {
-			textAlign(ui.Text(v.meaning).Style(mygostyle.Font(st.family), mygostyle.FontSize(0.5*size), mygostyle.FontWeight(400), mygostyle.TextColor(stageDim)), v.meaning, v.side)
-		}
-		if v.rest != nil && !above {
-			s.breakDots(*v.rest, v.shift, 0.3*size, stageInk, v.side, 0).Style(mygostyle.Padding(0.2*size, 0, 0, 0))
-		}
+		ui.Column().Style(soft...).Children(func() {
+			// The dots of a break go over the first line, before it, and under
+			// the line sung else, which the ball's flight to the next takes in.
+			above := v.rest != nil && v.rest.before == v.line
+			if above {
+				s.breakDots(*v.rest, v.shift, 0.3*size, stageInk, v.side, 0).Style(mygostyle.Padding(0, 0, 0.2*size, 0))
+			}
+			s.stageLineText(v, size)
+			if v.vocal != nil {
+				s.vocalRow(v.vocal, size, v.active, stageInk, stageDim, st.family, v.shift, v.side)
+			}
+			if v.roman != "" {
+				textAlign(ui.Text(v.roman).Style(mygostyle.Font(st.family), mygostyle.FontSize(0.55*size), mygostyle.FontWeight(400), mygostyle.TextColor(stageDim)), v.roman, v.side)
+			}
+			if v.meaning != "" {
+				textAlign(ui.Text(v.meaning).Style(mygostyle.Font(st.family), mygostyle.FontSize(0.5*size), mygostyle.FontWeight(400), mygostyle.TextColor(stageDim)), v.meaning, v.side)
+			}
+			if v.rest != nil && !above {
+				s.breakDots(*v.rest, v.shift, 0.3*size, stageInk, v.side, 0).Style(mygostyle.Padding(0.2*size, 0, 0, 0))
+			}
+		})
 	})
 	return col
 }

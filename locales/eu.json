@@ -19,6 +19,7 @@
   "aboutNoticePinyin": "pinyin-data eta phrase-pinyin-data, txinatar karaktere eta hitzen irakurketak pinyinean",
   "aboutNoticeSmb": "go-smb2, SMB bidez sareko karpetak irakurtzen dituena",
   "aboutNoticeSponsorBlock": "SponsorBlock-en datuak, MixMusic-ek saltatzen dituen bideoen zatiak",
+  "aboutNoticeSustain": "Sustain, zeinaren malgukiek pantaila osoko letraren lerroak mugitzen dituzten",
   "aboutNoticeUnihan": "Unihan, zeinaren txinatar karaktereen irakurketek txinatar letrak pinyinean idazten dituzten",
   "aboutNoticeVorbis": "jfreymuth/vorbis, Vorbis audioa deskodetzen duena",
   "aboutNoticeWebAudio": "Chromium-en Web Audio, soinua moldatzen duena",

@@ -19,6 +19,7 @@
   "aboutNoticePinyin": "pinyin-dataとphrase-pinyin-data、漢字と語句のピンイン表記",
   "aboutNoticeSmb": "go-smb2、SMB経由でネットワークフォルダーを読み取り",
   "aboutNoticeSponsorBlock": "SponsorBlockのデータ、MixMusicがスキップする動画の部分",
+  "aboutNoticeSustain": "Sustain、全画面歌詞の行を動かすばねの動き",
   "aboutNoticeUnihan": "Unihan、漢字の読みから中国語の歌詞をピンインで表記",
   "aboutNoticeVorbis": "jfreymuth/vorbis、Vorbisオーディオをデコード",
   "aboutNoticeWebAudio": "ChromiumのWeb Audio、音の加工に使用",

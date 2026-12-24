@@ -19,6 +19,7 @@
   "aboutNoticePinyin": "pinyin-data, phrase-pinyin-data: சீன எழுத்துகள், சொற்களின் பின்யின் உச்சரிப்புகள்",
   "aboutNoticeSmb": "go-smb2, SMB வழியாக நெட்வொர்க் கோப்புறைகளைப் படிக்கிறது",
   "aboutNoticeSponsorBlock": "SponsorBlock-இன் தரவு: MixMusic தவிர்க்கும் வீடியோப் பகுதிகள்",
+  "aboutNoticeSustain": "Sustain, இதன் சுருள்வில்கள் முழுத்திரைப் பாடல் வரிகளை நகர்த்துகின்றன",
   "aboutNoticeUnihan": "Unihan, அதன் சீன எழுத்து உச்சரிப்புகள் சீன பாடல் வரிகளைப் பின்யினில் எழுதுகின்றன",
   "aboutNoticeVorbis": "jfreymuth/vorbis, Vorbis ஆடியோவை டிகோட் செய்கிறது",
   "aboutNoticeWebAudio": "Chromium-இன் Web Audio, ஒலியை வடிவமைக்கிறது",

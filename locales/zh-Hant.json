@@ -19,6 +19,7 @@
   "aboutNoticePinyin": "pinyin-data 與 phrase-pinyin-data，漢字與詞語的拼音讀音",
   "aboutNoticeSmb": "go-smb2，用來透過 SMB 讀取網路資料夾",
   "aboutNoticeSponsorBlock": "SponsorBlock 的資料，也就是 MixMusic 跳過的影片片段",
+  "aboutNoticeSustain": "Sustain，其彈簧效果讓全螢幕歌詞的各行移動",
   "aboutNoticeUnihan": "Unihan，其漢字讀音用來將中文歌詞標上拼音",
   "aboutNoticeVorbis": "jfreymuth/vorbis，用來解碼 Vorbis 音訊",
   "aboutNoticeWebAudio": "Chromium 的 Web Audio，用來調整音效",

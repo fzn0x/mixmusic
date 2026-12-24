@@ -57,6 +57,8 @@ type ballRig struct {
 	// stamp is when cur was given, which the overlay reads to see that the line
 	// is still painting.
 	stamp time.Time
+	// since is the song's time as cur's line took over from prev's.
+	since time.Duration
 	clock songClock
 	look  ballLook
 	still bool
@@ -77,6 +79,7 @@ func (r *ballRig) publish(now time.Time, pl *ballPlan, clock songClock, look bal
 		// The song went on to another line: the one before keeps its flight.
 		r.prev, r.cur = r.cur, r.prev
 		r.hasPrev = true
+		r.since = clock.at(now)
 	}
 	spots := append(r.cur.spots[:0], pl.spots...)
 	r.cur = *pl
@@ -130,9 +133,20 @@ func (r *ballRig) current(now time.Time, field ui.Rect) (pl *ballPlan, at time.D
 	if r.hasPrev {
 		if r.inbound(at) {
 			// The flight goes on in the geometry it was made in, moved by how far
-			// the lyrics glided since: the line it lands on is where it is now.
+			// the lyrics went since: the line it lands on is where it is now. It
+			// was made for the line's whole size, which the line grows to, about
+			// its side: the ball turns to where the word shows on its way there.
 			pl = &r.prev
-			shift = ballPoint{r.cur.spots[0].x - r.prev.next.spot.x, r.cur.spots[0].y - r.prev.next.spot.y}
+			_, end, _ := r.prev.flight()
+			turned := float32(1)
+			if end > r.since {
+				turned = min(max(float32(at-r.since)/float32(end-r.since), 0), 1)
+			}
+			lands, shows := r.cur.grown, r.cur.spots[0]
+			shift = ballPoint{
+				lands.x + (shows.x-lands.x)*turned - r.prev.next.spot.x,
+				lands.y + (shows.y-lands.y)*turned - r.prev.next.spot.y,
+			}
 		} else {
 			r.hasPrev = false
 		}
@@ -210,13 +224,21 @@ func ballOverlay(rig *ballRig) {
 // column.
 func (l *sungLine) publishBall(p *ui.Painter, g *sungLayout, x, y float32, font ui.Font, dir ui.Direction, words []lyrics.Word, clock songClock, f *ballFeed, still bool) time.Duration {
 	l.spots = g.spots(l.spots)
+	col, whole := f.col.Bounds(), f.col.LayoutBounds()
+	// The line grows as it becomes the one sung, about the middle of its side.
+	size := float32(1)
+	if whole.W > 0 && col.W > 0 {
+		size = col.W / whole.W
+	}
 	for i := range l.spots {
-		l.spots[i].x += x
-		l.spots[i].y += y
+		l.spots[i].x = x + l.spots[i].x*size
+		l.spots[i].y = y + l.spots[i].y*size
 	}
 	stops, spots := ballStops(words, l.spots)
 	pl := ballPlan{line: f.line, words: stops, spots: spots, size: font.Size, radius: f.look.radius}
-	col := f.col.Bounds()
+	if len(spots) > 0 {
+		pl.grown = ballPoint{whole.X + (spots[0].x-col.X)/size, col.Y + (col.H-whole.H)/2 + (spots[0].y-col.Y)/size}
+	}
 	if f.hasNext && len(stops) > 0 && f.nextWord.Text != "" && col.W > 0 {
 		key := sungKey{f.nextText, font, g.key.width, dir}
 		next := []lyrics.Word{f.nextWord}

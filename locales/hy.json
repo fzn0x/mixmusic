@@ -19,6 +19,7 @@
   "aboutNoticePinyin": "pinyin-data և phrase-pinyin-data, չինական նշանների և բառերի ընթերցումները պինյինով",
   "aboutNoticeSmb": "go-smb2, որը կարդում է ցանցային թղթապանակները SMB-ի միջոցով",
   "aboutNoticeSponsorBlock": "SponsorBlock-ի տվյալները՝ տեսանյութերի այն հատվածները, որոնք MixMusic-ը բաց է թողնում",
+  "aboutNoticeSustain": "Sustain, որի զսպանակները շարժում են լիաէկրան բառերի տողերը",
   "aboutNoticeUnihan": "Unihan, որի չինական նշանների ընթերցումներով չինարեն բառերը գրվում են պինյինով",
   "aboutNoticeVorbis": "jfreymuth/vorbis, որն ապակոդավորում է Vorbis աուդիոն",
   "aboutNoticeWebAudio": "Chromium-ի Web Audio-ն, որը ձևավորում է ձայնը",

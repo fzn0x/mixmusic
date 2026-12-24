@@ -135,6 +135,7 @@ var noticeNames = map[string]func() string{
 	"Material Color Utilities, which make the Material themes' colours":                          locales.AboutNoticeMaterialColor,
 	"SponsorBlock's data, the parts of videos MixMusic skips":                                    locales.AboutNoticeSponsorBlock,
 	"Unihan, whose readings of Chinese characters write Chinese lyrics in pinyin":                locales.AboutNoticeUnihan,
+	"Sustain, whose springs move the lines of the full-screen lyrics":                            locales.AboutNoticeSustain,
 	"pinyin-data and phrase-pinyin-data, the readings of Chinese characters and words in pinyin": locales.AboutNoticePinyin,
 	"kagome, which reads the kanji of Japanese lyrics for their romaji":                          locales.AboutNoticeKagome,
 	"The IPA dictionary (mecab-ipadic), which romaji downloads the first time it's turned on":    locales.AboutNoticeIpadic,

@@ -19,6 +19,7 @@
   "aboutNoticePinyin": "pinyin-data i phrase-pinyin-data, čitanja kineskih znakova i riječi u pinyinu",
   "aboutNoticeSmb": "go-smb2, koji čita mrežne mape preko SMB-a",
   "aboutNoticeSponsorBlock": "Podaci SponsorBlocka, dijelovi videa koje MixMusic preskače",
+  "aboutNoticeSustain": "Sustain, čije opruge pomiču retke teksta pjesme na cijelom zaslonu",
   "aboutNoticeUnihan": "Unihan, čija čitanja kineskih znakova ispisuju kineske tekstove pjesama u pinyinu",
   "aboutNoticeVorbis": "jfreymuth/vorbis, koji dekodira Vorbis zvuk",
   "aboutNoticeWebAudio": "Chromiumov Web Audio, koji oblikuje zvuk",

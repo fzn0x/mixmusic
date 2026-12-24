@@ -1,9 +1,9 @@
 package main
 
 import (
-	"math"
 	"slices"
 
+	"github.com/fzn0x/mixmusic/internal/ripple"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -23,12 +23,10 @@ type lyricStyle struct {
 	weight  int
 	size    float32
 	leading float32
-	// dim is the opacity of the lines next to the one sung, fade how much
-	// each line farther away takes off it, and floor the least they keep.
-	dim, fade, floor float32
-	// blur is the blur each line of distance from the one sung takes on, in
-	// DIPs, up to maxBlur.
-	blur, maxBlur float32
+	// dim is how strong the ink of the lines that aren't sung is, and blur
+	// the most they blur, in DIPs, 0 for not at all: each line takes the share
+	// of both its distance from the one sung gives it (internal/ripple).
+	dim, blur float32
 	// glow is the blur of the glow behind the words sung, in DIPs; 0 for
 	// none.
 	glow float32
@@ -45,32 +43,32 @@ var lyricStyles = []lyricStyle{
 	{
 		id:     settings.LyricStyleSpotlight,
 		family: face, weight: 700, size: 3.2, leading: 1.1,
-		dim: 0.38, fade: 0.06, floor: 0.14, blur: 2.5, maxBlur: 10, cover: 16, scrim: 0.64,
+		dim: 0.58, blur: 10, cover: 16, scrim: 0.64,
 	},
 	{
 		id:     settings.LyricStyleGlow,
 		family: faceRound, weight: 700, size: 2.1, leading: 1.25,
-		dim: 0.42, fade: 0.06, floor: 0.16, blur: 1.5, maxBlur: 6, glow: 9, cover: 12, scrim: 0.62,
+		dim: 0.6, blur: 6, glow: 9, cover: 12, scrim: 0.62,
 	},
 	{
 		id:     settings.LyricStyleFocus,
 		family: faceMaterial, weight: 700, size: 2, leading: 1.2,
-		dim: 0.45, fade: 0.07, floor: 0.16, blur: 1, maxBlur: 5, cover: 6, scrim: 0.64,
+		dim: 0.62, blur: 5, cover: 6, scrim: 0.64,
 	},
 	{
 		id:     settings.LyricStyleSimple,
 		family: face, weight: 600, size: 1.9, leading: 1.3,
-		dim: 0.4, fade: 0.08, floor: 0.2, cover: 4, scrim: 0.62,
+		dim: 0.58, cover: 4, scrim: 0.62,
 	},
 	{
 		id:     settings.LyricStyleBold,
 		family: faceArchivo, weight: 800, size: 2.9, leading: 1.02,
-		dim: 0.32, fade: 0.05, floor: 0.12, cover: 0, scrim: 0.68,
+		dim: 0.52, cover: 0, scrim: 0.68,
 	},
 	{
 		id:     settings.LyricStyleCalm,
 		family: faceMaterial, weight: 500, size: 1.5, leading: 1.4,
-		dim: 0.5, fade: 0.05, floor: 0.25, blur: 0.5, maxBlur: 2, cover: 14, scrim: 0.62,
+		dim: 0.66, blur: 2, cover: 14, scrim: 0.62,
 	},
 }
 
@@ -117,22 +115,16 @@ func lyricStyleOf(id settings.LyricStyle) lyricStyle {
 	return lyricStyles[0]
 }
 
-// opacity is how opaque the line is that lies dist lines from the one sung:
-// whole for the line sung, the style's dim for its neighbours, and less
-// farther away, down to the floor.
-func (st lyricStyle) opacity(dist int) float32 {
-	if dist <= 0 {
-		return 1
+// depthAt is how the line looks that lies dist lines after the one sung, or
+// before it for a dist below 0: whole for the line sung, and the rest smaller
+// and fainter the farther they lie, and, unless flat, more blurred.
+func (st lyricStyle) depthAt(dist int, flat bool) lineFade {
+	if dist == 0 {
+		return lineFade{opacity: 1, scale: 1}
 	}
-	return max(st.floor, st.dim-st.fade*float32(dist-1))
-}
-
-// blurAt is the blur of the line dist lines from the one sung, in whole
-// DIPs: a few levels, which the lines keep as the song goes on, so that
-// each need not be drawn again.
-func (st lyricStyle) blurAt(dist int) float32 {
-	if dist <= 0 {
-		return 0
+	opacity, blur := ripple.Depth(dist)
+	if flat {
+		blur = 0
 	}
-	return float32(math.Round(float64(min(st.blur*float32(dist), st.maxBlur))))
+	return lineFade{opacity: st.dim * opacity, blur: st.blur * blur, scale: ripple.Waiting}
 }

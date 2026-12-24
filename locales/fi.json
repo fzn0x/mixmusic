@@ -19,6 +19,7 @@
   "aboutNoticePinyin": "pinyin-data ja phrase-pinyin-data, kiinalaisten merkkien ja sanojen lukutavat pinyininä",
   "aboutNoticeSmb": "go-smb2, joka lukee verkkokansiot SMB:n kautta",
   "aboutNoticeSponsorBlock": "SponsorBlockin data, eli videoiden osat, jotka MixMusic ohittaa",
+  "aboutNoticeSustain": "Sustain, jonka jouset liikuttavat koko näytön sanoitusten rivejä",
   "aboutNoticeUnihan": "Unihan, jonka kiinalaisten merkkien lukutavoilla kiinankieliset sanoitukset kirjoitetaan pinyinillä",
   "aboutNoticeVorbis": "jfreymuth/vorbis, joka purkaa Vorbis-äänen",
   "aboutNoticeWebAudio": "Chromiumin Web Audio, joka muokkaa ääntä",

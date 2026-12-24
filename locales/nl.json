@@ -19,6 +19,7 @@
   "aboutNoticePinyin": "pinyin-data en phrase-pinyin-data, de uitspraak van Chinese tekens en woorden in pinyin",
   "aboutNoticeSmb": "go-smb2, die netwerkmappen via SMB leest",
   "aboutNoticeSponsorBlock": "De gegevens van SponsorBlock, de delen van video's die MixMusic overslaat",
+  "aboutNoticeSustain": "Sustain, waarvan de veren de regels van de songtekst op volledig scherm bewegen",
   "aboutNoticeUnihan": "Unihan, waarvan de uitspraak van Chinese tekens Chinese songteksten in pinyin schrijft",
   "aboutNoticeVorbis": "jfreymuth/vorbis, die Vorbis-audio decodeert",
   "aboutNoticeWebAudio": "Web Audio van Chromium, dat het geluid vormgeeft",

@@ -19,6 +19,7 @@
   "aboutNoticePinyin": "pinyin-data ও phrase-pinyin-data, চীনা অক্ষর ও শব্দের পিনইন উচ্চারণ",
   "aboutNoticeSmb": "go-smb2, যা SMB-এর মাধ্যমে নেটওয়ার্ক ফোল্ডার পড়ে",
   "aboutNoticeSponsorBlock": "SponsorBlock-এর ডেটা, ভিডিওর যে অংশগুলো MixMusic স্কিপ করে",
+  "aboutNoticeSustain": "Sustain, যার স্প্রিং ফুল-স্ক্রিন লিরিক্সের লাইনগুলো সরায়",
   "aboutNoticeUnihan": "Unihan, যার চীনা অক্ষরের উচ্চারণ দিয়ে চীনা লিরিক্স পিনইনে লেখা হয়",
   "aboutNoticeVorbis": "jfreymuth/vorbis, যা Vorbis অডিও ডিকোড করে",
   "aboutNoticeWebAudio": "Chromium-এর Web Audio, যা সাউন্ড গড়ে তোলে",

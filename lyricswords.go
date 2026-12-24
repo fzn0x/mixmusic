@@ -2,6 +2,7 @@ package main
 
 import (
 	"cmp"
+	"math"
 	"slices"
 	"strings"
 	"time"
@@ -11,14 +12,17 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/wordlight"
 	"github.com/fzn0x/mixmusic/lyrics"
 )
 
 // The line sung now of lyrics synced word by word lights up word by word:
 // each word fills with the accent from its start to its end, from the side
-// its line reads from. Words sung stay lit, and words to come keep the
-// colour of the lines to come. Under Reduce Motion, a word lights whole as
-// it starts.
+// its line reads from, behind a soft edge. Words sung stay lit, and words to
+// come keep the colour of the lines to come. On a GPU, each letter rises a
+// little as the light reaches it, and a held note grows and glows
+// (lyricsletters.go), but not under Reduce Motion. While the computer saves
+// its battery, a word lights whole as it starts.
 //
 // The line is a text as the others are, which MyGo lays out, sizes and
 // reads to screen readers, but in a clear colour: its Draw paints its
@@ -45,6 +49,9 @@ type sungOptions struct {
 	// floating lyrics' cast a shadow, to stand out over any window, and
 	// line up in the middle (floatinglyrics.go).
 	look sungLook
+	// glow is the blur of the glow behind the words sung, in DIPs, as the
+	// Glow style of the full-screen lyrics has it; 0 for none.
+	glow float32
 }
 
 // sungTextWith makes e, the text element of a line of lyrics in font,
@@ -69,6 +76,7 @@ func (s *shell) sungTextWith(e ui.Element, text string, font ui.Font, lit, dim s
 	}
 	return e.Style(style.Font(font.Family), style.FontWeight(style.Weight(font.Weight)), style.TextColor(lit.Alpha(0))).Draw(func(p *ui.Painter, r ui.Rect) {
 		still := s.still()
+		whole := s.saving()
 		var clock songClock
 		if o.state != nil {
 			clock = l.follow(*o.state, p.Now())
@@ -80,9 +88,20 @@ func (s *shell) sungTextWith(e ui.Element, text string, font ui.Font, lit, dim s
 		clock.pos += o.shift
 		g := l.layout(sungKey{text, font, r.W - 2*padX, dir}, o.look, words)
 		at := clock.at(p.Now())
-		fill, next := l.light(words, at, still)
-		g.paint(p, r.X+padX, r.Y+padY, fill, lit, dim, &l.buf)
-		wake := next
+		ink := sungInk{lit: p.Theme().Resolve(lit), dim: p.Theme().Resolve(dim), glow: o.glow}
+		fill, wake := l.light(words, at, whole)
+		// The steps of the light's edge meet on whole pixels, but not in a line
+		// that grows as it becomes the one sung: it has fewer.
+		gpu := lettersOnGPU(p)
+		fine := gpu && math.Abs(float64(e.Bounds().W-e.LayoutBounds().W)) < 0.5
+		if gpu && !still {
+			moves := g.paintLetters(p, r.X+padX, r.Y+padY, words, fill, at, ink, &l.buf, fine)
+			if wake < 0 || moves >= 0 && moves < wake {
+				wake = moves
+			}
+		} else {
+			g.paint(p, r.X+padX, r.Y+padY, fill, ink, &l.buf, fine)
+		}
 		if o.ball != nil {
 			// The ball asks for frames while it moves, and wakes the line for
 			// its next hop.
@@ -198,27 +217,27 @@ func (c songClock) wall(d time.Duration) time.Duration {
 	return time.Duration(float64(d) / c.speed)
 }
 
-// light returns how much of each word is lit at the song's time at: 1
-// for the words sung, 0 for those to come, and the part sung of those
-// being sung, which Reduce Motion (still) lights whole. It returns too in
-// how long of the song the light changes next: 0 while words fill, -1
-// when it doesn't.
-func (l *sungLine) light(words []lyrics.Word, at time.Duration, still bool) ([]float32, time.Duration) {
+// light returns how far the light swept through each word at the song's
+// time at (wordlight.Word.Front): wordlight.Done for the words sung, 0 for
+// those to come, and the front of the light's soft edge in those being
+// sung, which light whole while whole is set. It returns too in how long of
+// the song the light changes next: 0 while words fill, -1 when it doesn't.
+func (l *sungLine) light(words []lyrics.Word, at time.Duration, whole bool) ([]float32, time.Duration) {
 	l.fill = slices.Grow(l.fill[:0], len(words))[:len(words)]
 	next, filling := time.Duration(-1), false
 	for i, w := range words {
-		start, end := ms(w.StartMs), ms(w.EndMs)
-		switch {
-		case at < start:
+		sung := wordlight.Word{Start: ms(w.StartMs), End: ms(w.EndMs)}
+		switch front := sung.Front(at); {
+		case at < sung.Start:
 			l.fill[i] = 0
-			if next < 0 || start-at < next {
-				next = start - at
+			if in := sung.Start - at; next < 0 || in < next {
+				next = in
 			}
-		case at >= end || still:
-			l.fill[i] = 1
+		case whole:
+			l.fill[i] = wordlight.Done
 		default:
-			l.fill[i] = float32(at-start) / float32(end-start)
-			filling = true
+			l.fill[i] = float32(front)
+			filling = filling || front < wordlight.Done
 		}
 	}
 	if filling {
@@ -289,6 +308,18 @@ type sungLayout struct {
 	// of the font.
 	width []float32
 	rise  []float32
+	// starts is the rune of the text each word starts at, as far as they were
+	// found in it.
+	starts []int
+	// pieces are the glyphs of each row, cut in words and in letters, counts
+	// how many letters each word has, and glows what paints the glow behind
+	// them: made as they are first painted (lyricsletters.go).
+	pieces [][]sungPiece
+	counts []int
+	glows  sungGlow
+	// shares is set, with the pieces, where two words share letters drawn as
+	// one, as the parts of an Indic syllable or of a ligature.
+	shares bool
 }
 
 // sungRow is a row of the layout: its box, the y of its baseline, whether it
@@ -337,6 +368,7 @@ func shapeSungWith(key sungKey, look sungLook, words []lyrics.Word) *sungLayout 
 		}
 		start := runes + utf8.RuneCountInString(key.text[from:from+at])
 		end := start + utf8.RuneCountInString(w.Text)
+		g.starts = append(g.starts, start)
 		from, runes = from+at+len(w.Text), end
 		for _, r := range g.tl.Selection(start, end) {
 			if row := g.rowAt(r.Y + r.H/2); row >= 0 {
@@ -386,13 +418,58 @@ func sungFont(font ui.Font, leading float32) style.Attr {
 	return style.Of(attrs...)
 }
 
-// paint draws the line from (x, y), each word as much lit as fill says:
-// the part lit in lit, the rest in dim. buf holds the stretches of its
-// rows.
-func (g *sungLayout) paint(p *ui.Painter, x, y float32, fill []float32, lit, dim style.Color, buf *stretches) {
-	// Glyphs reach past their boxes, as an italic's or an accent's.
+// sungInk is what a line sung word by word is painted in: what is lit in
+// lit, with a glow of a blur of glow DIPs behind it, 0 for none, and the
+// rest in dim. Its colours have numbers of their own (Theme.Resolve).
+type sungInk struct {
+	lit, dim style.Color
+	glow     float32
+}
+
+// at is the ink light of the way from dim to lit.
+func (k sungInk) at(light float32) style.Color {
+	switch {
+	case light <= 0:
+		return k.dim
+	case light >= 1:
+		return k.lit
+	}
+	return k.dim.Mix(k.lit, light)
+}
+
+// paint draws the line from (x, y) with its letters where they lie, as
+// without a GPU and under Reduce Motion, each word as much lit as fill says.
+// buf holds the stretches of its rows, and fine has more steps in the soft
+// edge of the light.
+func (g *sungLayout) paint(p *ui.Painter, x, y float32, fill []float32, ink sungInk, buf *stretches, fine bool) {
+	// Glyphs reach past their boxes, as an italic's or an accent's, and a glow
+	// past its glyphs.
 	reach := g.key.font.Size
-	buf.on = false
+	if ink.glow > 0 {
+		// The glow of the words sung, each alone: those to come have none.
+		g.cut()
+		glow, far := g.glow(ink.glow, ink.lit), reach+1.5*ink.glow
+		for i, row := range g.rows {
+			for k := range g.pieces[i] {
+				pc := &g.pieces[i][k]
+				if pc.word < 0 || pc.cell < 0 || fill[pc.word] <= 0 {
+					continue
+				}
+				if fill[pc.word] >= wordlight.Done {
+					p.TextSpans(pc.all, glow.at(sungGlowing), x, y, style.Transparent)
+					continue
+				}
+				buf.start(fine)
+				g.edgeOf(i, pc, fill[pc.word], far, buf)
+				for _, st := range buf.out {
+					if spans := glow.at(sungGlowing * st.light); spans != nil {
+						st.clip(p, x, y+row.box.Y-far, y+row.box.Y+row.box.H+far, func() { p.TextSpans(pc.all, spans, x, y, style.Transparent) })
+					}
+				}
+			}
+		}
+	}
+	buf.start(fine)
 	for i := range g.rows {
 		top, bottom := g.rows[i].box.Y, g.rows[i].box.Y+g.rows[i].box.H
 		if i == 0 {
@@ -403,52 +480,85 @@ func (g *sungLayout) paint(p *ui.Painter, x, y float32, fill []float32, lit, dim
 		}
 		g.stretchesOf(i, fill, reach, buf)
 		for _, st := range buf.out {
-			ink := dim
-			if st.lit {
-				ink = lit
-			}
-			p.Clip(ui.Rect{X: x + st.x0, Y: y + top, W: st.x1 - st.x0, H: bottom - top}, 0, func() {
+			st.clip(p, x, y+top, y+bottom, func() {
 				if g.spans != nil {
-					p.TextSpans(g.tl, g.spans, x, y, ink)
+					p.TextSpans(g.tl, g.spans, x, y, ink.at(st.light))
 				} else {
-					p.Text(g.tl, x, y, ink)
+					p.Text(g.tl, x, y, ink.at(st.light))
 				}
 			})
 		}
 	}
 }
 
-// stretches are those of a row painted lit or not, and whether the last
-// is lit.
+// stretches are those of a row painted as lit as they are, whether the last is
+// lit, and whether the light's edge has fine steps.
 type stretches struct {
-	out []stretch
-	on  bool
+	out      []stretch
+	on, fine bool
 }
 
-// stretch is a stretch of a row painted lit or not, from x0 to x1.
+// start readies s for the first row.
+func (s *stretches) start(fine bool) { s.out, s.on, s.fine = s.out[:0], false, fine }
+
+// stretch is a stretch of a row, from x0 to x1, painted as lit as light
+// says: 1 for lit, 0 for not, and between them the steps of a soft edge.
 type stretch struct {
-	x0, x1 float32
-	lit    bool
+	x0, x1, light float32
+}
+
+// clip has fn paint in the stretch alone, of a row that starts at x, from top
+// to bottom. It is cut on whole pixels, where the next one starts.
+func (s stretch) clip(p *ui.Painter, x, top, bottom float32, fn func()) {
+	px := p.Scale()
+	whole := func(x float32) float32 { return float32(math.Round(float64(x*px))) / px }
+	x0 := whole(x + s.x0)
+	p.Clip(ui.Rect{X: x0, Y: top, W: whole(x+s.x1) - x0, H: bottom - top}, 0, fn)
 }
 
 // add adds the stretch from x0 to x1, which goes on the last when they
 // touch and light alike.
-func (s *stretches) add(x0, x1 float32, lit bool) {
+func (s *stretches) add(x0, x1, light float32) {
 	if x1 <= x0 {
 		return
 	}
-	s.on = lit
-	if n := len(s.out); n > 0 && s.out[n-1].lit == lit && (s.out[n-1].x1 == x0 || s.out[n-1].x0 == x1) {
+	s.on = light >= 1
+	if n := len(s.out); n > 0 && s.out[n-1].light == light && (s.out[n-1].x1 == x0 || s.out[n-1].x0 == x1) {
 		last := &s.out[n-1]
 		last.x0, last.x1 = min(last.x0, x0), max(last.x1, x1)
 		return
 	}
-	s.out = append(s.out, stretch{x0, x1, lit})
+	s.out = append(s.out, stretch{x0, x1, light})
 }
 
-// stretchesOf makes s the stretches of row i, as lit as fill says, reaching
-// out past its glyphs by reach: each word's goes from its start to the
-// next word's, so what lies between words lights with the word before,
+// The soft edge of the light is painted in edgeSteps steps, or, where they are
+// fine, in as many as are half a DIP wide, up to fineSteps.
+const (
+	edgeSteps = 4
+	fineSteps = 16
+)
+
+// sweep adds a word's stretch from x0, where it starts to read, to x1,
+// which the light swept up to lit, whole, and to front, softly: x1 is left of
+// x0 where the row reads right to left.
+func (s *stretches) sweep(x0, x1, lit, front float32) {
+	put := func(a, b, light float32) { s.add(min(a, b), max(a, b), light) }
+	within := func(x float32) float32 { return min(max(x, min(x0, x1)), max(x0, x1)) }
+	put(x0, within(lit), 1)
+	steps := edgeSteps
+	if s.fine {
+		steps = min(max(int(2*max(front-lit, lit-front)), edgeSteps), fineSteps)
+	}
+	step := (front - lit) / float32(steps)
+	for i := range steps {
+		put(within(lit+step*float32(i)), within(lit+step*float32(i+1)), 1-(float32(i)+0.5)/float32(steps))
+	}
+	put(within(front), x1, 0)
+}
+
+// stretchesOf makes s the stretches of row i, as lit as fill says (light),
+// reaching out past its glyphs by reach: each word's goes from its start to
+// the next word's, so what lies between words lights with the word before,
 // and a row's start with its first word. A row without words is as lit as
 // what came before it, as s.on tells.
 func (g *sungLayout) stretchesOf(i int, fill []float32, reach float32, s *stretches) {
@@ -456,48 +566,37 @@ func (g *sungLayout) stretchesOf(i int, fill []float32, reach float32, s *stretc
 	row := g.rows[i]
 	left, right := row.box.X-reach, row.box.X+row.box.W+reach
 	if len(row.cells) == 0 {
-		s.add(left, right, s.on)
+		light := float32(0)
+		if s.on {
+			light = 1
+		}
+		s.add(left, right, light)
 		return
 	}
 	for k, c := range row.cells {
-		f := fill[c.word]
-		part := min(max(f*g.width[c.word]-c.before, 0), c.x1-c.x0)
+		// from is where the cell starts to read, and to where it ends.
+		from, to, start, way := c.x0, right, left, float32(1)
 		if row.rtl {
-			from, to := c.x1, left
-			if k == 0 {
-				from = right
-			}
-			if k+1 < len(row.cells) {
-				to = row.cells[k+1].x1
-			}
-			cut := c.x1 - part
-			switch {
-			case f >= 1:
-				s.add(to, from, true)
-			case part <= 0:
-				s.add(to, from, false)
-			default:
-				s.add(cut, from, true)
-				s.add(to, cut, false)
-			}
-			continue
+			from, to, start, way = c.x1, left, right, -1
 		}
-		from, to := c.x0, right
+		edge := from
 		if k == 0 {
-			from = left
+			from = start
 		}
 		if k+1 < len(row.cells) {
 			to = row.cells[k+1].x0
+			if row.rtl {
+				to = row.cells[k+1].x1
+			}
 		}
-		cut := c.x0 + part
+		front, wide := fill[c.word], g.width[c.word]
 		switch {
-		case f >= 1:
-			s.add(from, to, true)
-		case part <= 0:
-			s.add(from, to, false)
+		case front >= wordlight.Done:
+			s.add(min(from, to), max(from, to), 1)
+		case front*wide <= c.before:
+			s.add(min(from, to), max(from, to), 0)
 		default:
-			s.add(from, cut, true)
-			s.add(cut, to, false)
+			s.sweep(from, to, edge+way*((front-wordlight.Feather)*wide-c.before), edge+way*(front*wide-c.before))
 		}
 	}
 }

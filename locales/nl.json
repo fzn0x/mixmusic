@@ -10,6 +10,7 @@
   "aboutNoLogs": "MixMusic houdt hier geen log bij",
   "aboutNoticeAac": "SharpJaad, die AAC-audio decodeert",
   "aboutNoticeAsio": "Steinbergs ASIO® SDK, om af te spelen via ASIO-stuurprogramma's in Windows",
+  "aboutNoticeBraccato": "Braccato, waarvan de timing de woorden van songteksten laat oplichten terwijl ze worden gezongen",
   "aboutNoticeDiscord": "Discords Social SDK, die op Discord toont wat er op dit apparaat speelt",
   "aboutNoticeIpadic": "Het IPA-woordenboek (mecab-ipadic), dat romaji downloadt zodra het voor het eerst wordt aangezet",
   "aboutNoticeKagome": "kagome, die de kanji van Japanse songteksten leest voor hun romaji",

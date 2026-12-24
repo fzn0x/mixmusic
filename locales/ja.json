@@ -10,6 +10,7 @@
   "aboutNoLogs": "このMixMusicはここにログを保存していません",
   "aboutNoticeAac": "SharpJaad、AAC音声のデコードに使用",
   "aboutNoticeAsio": "SteinbergのASIO® SDK、WindowsでASIOドライバーを通して再生するため",
+  "aboutNoticeBraccato": "Braccato、歌に合わせて歌詞の単語を光らせるタイミング",
   "aboutNoticeDiscord": "DiscordのSocial SDK、このデバイスで再生中の曲をDiscordに表示するために使用",
   "aboutNoticeIpadic": "IPA辞書(mecab-ipadic)、ローマ字の初回オンライン時にダウンロード",
   "aboutNoticeKagome": "kagome、日本語歌詞の漢字をローマ字に変換",

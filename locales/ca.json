@@ -10,6 +10,7 @@
   "aboutNoLogs": "Aquesta còpia de MixMusic no desa registres",
   "aboutNoticeAac": "SharpJaad, que descodifica l’àudio AAC",
   "aboutNoticeAsio": "L'ASIO® SDK de Steinberg, per reproduir a través de controladors ASIO a Windows",
+  "aboutNoticeBraccato": "Braccato, la sincronització del qual il·lumina les paraules de les lletres a mesura que es canten",
   "aboutNoticeDiscord": "El Social SDK de Discord, que mostra a Discord què sona des d’aquest dispositiu",
   "aboutNoticeIpadic": "El diccionari IPA (mecab-ipadic), que romaji baixa la primera vegada que s’activa",
   "aboutNoticeKagome": "kagome, que llegeix els kanji de les lletres en japonès per obtenir-ne el romaji",

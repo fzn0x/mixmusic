@@ -10,6 +10,7 @@
   "aboutNoLogs": "Το MixMusic δεν κρατά αρχείο καταγραφής εδώ",
   "aboutNoticeAac": "SharpJaad, που αποκωδικοποιεί ήχο AAC",
   "aboutNoticeAsio": "Το ASIO® SDK της Steinberg, για αναπαραγωγή μέσω προγραμμάτων οδήγησης ASIO στα Windows",
+  "aboutNoticeBraccato": "Braccato, με τον χρονισμό του οποίου φωτίζονται οι λέξεις των στίχων καθώς τραγουδιούνται",
   "aboutNoticeDiscord": "Το Social SDK του Discord, που εμφανίζει στο Discord τι παίζει από αυτή τη συσκευή",
   "aboutNoticeIpadic": "Το λεξικό IPA (mecab-ipadic), που το romaji κατεβάζει την πρώτη φορά που ενεργοποιείται",
   "aboutNoticeKagome": "kagome, που διαβάζει τα κανζί των ιαπωνικών στίχων για το romaji τους",

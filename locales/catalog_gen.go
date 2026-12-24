@@ -188,6 +188,28 @@ func (msgs Messages) AboutNoticeAsio() string {
 	return Catalog.Format(msgs.locale, "aboutNoticeAsio", nil)
 }
 
+// AboutNoticeBraccato says "Braccato, whose timing lights the words of lyrics as they're sung"
+// in the language the app shows.
+//
+// The name of a license in Settings › About › Licenses: that of
+// Braccato, a program whose timing MixMusic took over. Timing: when each
+// word and letter of a song's lyrics lights up, rises and glows as it is
+// sung. Braccato is a name: keep it as it is.
+func AboutNoticeBraccato() string {
+	return Catalog.Say("aboutNoticeBraccato", nil)
+}
+
+// AboutNoticeBraccato says "Braccato, whose timing lights the words of lyrics as they're sung"
+// in the language of msgs.
+//
+// The name of a license in Settings › About › Licenses: that of
+// Braccato, a program whose timing MixMusic took over. Timing: when each
+// word and letter of a song's lyrics lights up, rises and glows as it is
+// sung. Braccato is a name: keep it as it is.
+func (msgs Messages) AboutNoticeBraccato() string {
+	return Catalog.Format(msgs.locale, "aboutNoticeBraccato", nil)
+}
+
 // AboutNoticeDiscord says "Discord's Social SDK, which shows what plays on Discord from this device"
 // in the language the app shows.
 //

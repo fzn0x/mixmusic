@@ -10,6 +10,7 @@
   "aboutNoLogs": "MixMusic nu păstrează niciun jurnal aici",
   "aboutNoticeAac": "SharpJaad, care decodează audio AAC",
   "aboutNoticeAsio": "ASIO® SDK de la Steinberg, pentru redare prin drivere ASIO în Windows",
+  "aboutNoticeBraccato": "Braccato, a cărui sincronizare luminează cuvintele versurilor pe măsură ce sunt cântate",
   "aboutNoticeDiscord": "Social SDK de la Discord, care arată pe Discord ce se redă de pe acest dispozitiv",
   "aboutNoticeIpadic": "Dicționarul IPA (mecab-ipadic), pe care romaji îl descarcă la prima activare",
   "aboutNoticeKagome": "kagome, care citește kanji din versurile japoneze pentru romaji",

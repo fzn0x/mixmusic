@@ -10,6 +10,7 @@
   "aboutNoLogs": "MixMusic führt hier kein Protokoll",
   "aboutNoticeAac": "SharpJaad, das AAC-Audio dekodiert",
   "aboutNoticeAsio": "Steinbergs ASIO® SDK, zum Abspielen über ASIO-Treiber unter Windows",
+  "aboutNoticeBraccato": "Braccato, nach dessen Timing die Wörter der Songtexte aufleuchten, während sie gesungen werden",
   "aboutNoticeDiscord": "Discords Social SDK, das die Wiedergabe dieses Geräts auf Discord anzeigt",
   "aboutNoticeIpadic": "Das IPA-Wörterbuch (mecab-ipadic), das Romaji beim ersten Einschalten herunterlädt",
   "aboutNoticeKagome": "kagome, das die Kanji japanischer Songtexte für ihr Romaji liest",

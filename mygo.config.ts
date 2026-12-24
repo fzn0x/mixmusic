@@ -46,8 +46,11 @@ const config = defineConfig({
   copyright: "© 2026 MixMusic contributors",
   // The icon that `mygo build` makes each platform's icons of. It isn't
   // in resources/, MyGo's place for it by default: `mygo build` ships every
-  // file there beside the app, which reads none as it runs (#303).
-  icon: "brand/icon.png",
+  // file there beside the app, which reads none as it runs (#303). iPhones
+  // and iPads round an icon's corners themselves and show its clear margin
+  // white, so .github/scripts/build.sh gives them one without: MyGo has no
+  // icon of iOS's own to set.
+  icon: process.env.MIXMUSIC_IOS_ICON === "1" ? "brand/ios-icon.png" : "brand/icon.png",
   // MyGo draws the windows itself, in Go (the root package): the only pages
   // are that of MixMusic's own Spotify device, public/spotify.html, and that
   // of the picture of music videos, public/video.html with video.js, which
@@ -141,6 +144,12 @@ const config = defineConfig({
   // tasks need is here from the start, so that those changes keep out of
   // this file.
   ios: {
+    // `bash .github/scripts/build.sh ios/arm64` makes the release's IPA
+    // (#1463), with no signature and no provisioning profile: AltStore,
+    // SideStore or Sideloadly signs it with the user's own Apple ID as it
+    // installs it.
+    // `bun run dev -- -platform ios -device` signs its own build still.
+    distribution: "unsigned",
     // The mini player opens in a window of the system's own on iPad,
     // beside MixMusic's and other apps' (#913, WindowOptions.OwnScene).
     multipleWindows: true,

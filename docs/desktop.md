@@ -670,8 +670,8 @@ says what it always did: the title, the artists, the cover and the time
 left, "Listening to" and the application's name, and a pause clears it.
 On a phone or a tablet, which has no Settings › Desktop, these rows are in
 Settings › Accounts, in the builds made with Discord's Social SDK: the
-APKs for Android, and the iPhone and iPad apps their builders make with
-it, once a Discord account is linked there, as
+APKs for Android, and the release's IPA for iPhone and iPad, once a
+Discord account is linked there, as
 [Discord on a phone or a tablet](accounts.md#discord-on-a-phone-or-a-tablet)
 tells.
 

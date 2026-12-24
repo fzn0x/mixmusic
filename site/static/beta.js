@@ -24,7 +24,7 @@
   };
 
   // The systems and their files, as the builds name them (desktop-apps.yml,
-  // android-apks.yml), in the order shown: what most people need first.
+  // android-apks.yml, ios-ipa.yml), in the order shown: what most people need first.
   const systems = [
     {
       id: "windows",
@@ -65,18 +65,22 @@
         { suffix: "-android.apk", name: "Universal", help: "Every chip, a larger download" },
       ],
     },
+    {
+      id: "ios",
+      name: "iPhone and iPad",
+      files: [{ suffix: "-ios.ipa", name: "IPA", help: "iOS and iPadOS 17 and later, to install with AltStore Classic, SideStore or Sideloadly" }],
+    },
   ];
 
-  // The visitor's system, whose downloads show open; "" for one that has
-  // none, as an iPhone, or that the browser doesn't tell. Android first, as
-  // it names itself Linux too. An iPad names itself a Mac, which has no
+  // The visitor's system, whose downloads show open; "" for one that the
+  // browser doesn't tell. Android first, as it names itself Linux too. An iPad names itself a Mac, which has no
   // touch screen.
   const ua = navigator.userAgent;
   const platform = navigator.userAgentData?.platform || navigator.platform || ua;
   const yours = /Android/.test(ua)
     ? "android"
     : /iPhone|iPad/.test(ua) || (/Mac/.test(platform) && navigator.maxTouchPoints > 1)
-      ? ""
+      ? "ios"
       : /Mac/.test(platform)
         ? "mac"
         : /Win/.test(platform)

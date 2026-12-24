@@ -61,6 +61,9 @@ for p in "${platforms[@]}"; do
 	linux/arm64) loader=/lib/ld-linux-aarch64.so.1 ;;
 	*) loader= ;;
 	esac
-	MYGO_LDFLAGS="${MYGO_LDFLAGS:-}${loader:+ -I $loader}" bun run build -- -platform "$p"
+	# iPhones' and iPads' own icon (mygo.config.ts).
+	ios=0
+	case "$p" in ios/*) ios=1 ;; esac
+	MIXMUSIC_IOS_ICON=$ios MYGO_LDFLAGS="${MYGO_LDFLAGS:-}${loader:+ -I $loader}" bun run build -- -platform "$p"
 	shipped "build/${p/\//-}"
 done

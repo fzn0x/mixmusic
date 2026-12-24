@@ -60,7 +60,7 @@ func TestKindOf(t *testing.T) {
 		{"Nix", "linux", "/nix/store/0abc-mixmusic-0.5.14/bin", false, nil, "nix"},
 		{"a folder that only looks like Nix's", "linux", "/home/me/nix/store/mixmusic", false, nil, "archive"},
 		{"Android's APK", "android", "/data/app/~~x==/app.mixmusic-y==/lib/arm64", false, nil, "android"},
-		{"iPhone, built from the source", "ios", "/private/var/containers/Bundle/Application/X/MixMusic.app", false, nil, "ios"},
+		{"iPhone and iPad", "ios", "/private/var/containers/Bundle/Application/X/MixMusic.app", false, nil, "ios"},
 	} {
 		exists := func(p string) bool {
 			for _, f := range c.files {

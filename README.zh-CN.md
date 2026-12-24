@@ -73,7 +73,7 @@
 | 语言与 RTL | 67 种（英语 + 66 种；其中 65 种为机器翻译）；4 种 RTL（阿拉伯语/希伯来语/波斯语/乌尔都语） | 通过 Google 账号支持数十种；完整 RTL | 数十种；支持 RTL |
 | 投放与一起听 | 投放（Chromecast/DLNA/FCast）+ P2P 和朋友一起听 | 原生 Google Cast；无原生一起听 | Spotify Connect + Jam（手机端发起，桌面端加入） |
 | 隐私与遥测 | 无自有账号、服务器、统计分析或遥测 | Google 账号追踪及免费版广告 | 账号遥测、收听分析及免费版广告 |
-| 平台 | macOS、Windows、Linux、Android、Android TV、iOS/iPadOS（需自行构建） | Web/PWA（桌面/ChromeOS）、移动端与 TV 应用 | Windows、macOS、Linux、移动端与 TV 应用 |
+| 平台 | macOS、Windows、Linux、Android、Android TV、iOS/iPadOS | Web/PWA（桌面/ChromeOS）、移动端与 TV 应用 | Windows、macOS、Linux、移动端与 TV 应用 |
 | 许可证 | MIT 或 GPL-3.0（Windows 版本因 ASIO 为 GPL-3.0） | 专有软件 | 专有软件 |
 
 \*内存基准测试（2026-11-12，Windows 11 Pro 32 GB）：静音播放 Kevin MacLeod 的《Local Forecast - Elevator》10 分钟，取最后 3 分钟所有进程的平均私有工作集：MixMusic 0.5.10（84 MB，1 个进程，未登录），播放 YouTube Music 的 Chrome 147（399 MB，10 个进程，未登录，单个标签页），以及 Spotify 1.3.9（578 MB，7 个进程，音量 0 下已登录，因 Spotify 必须登录才能播放）。
@@ -93,7 +93,7 @@
 | 布局 / 主题 / 插件 | 4 种布局、14 款内置主题、市场主题与 JS 插件 | 2 款内置主题（Millennium、Modern）+ ZIP 主题/图标包 + Zipline JS 插件 | 自定义 CSS 主题 + 内置插件开关（SponsorBlock、下载器等） | 内置 + 自定义 JSON 主题（仅桌面端）；无插件商店 | 基础 + JSON 主题 + 主题与插件商店 |
 | 投放 / 一起听 / MCP | 投放（Chromecast/DLNA/FCast）、和朋友一起听、远程控制、stdio MCP | Jam 同步房间 + 输出设备选择；无投放/MCP | `music-together`（PeerJS）+ HTTP `api-server`；无投放/MCP | DLNA 投放 + 网页遥控；无一起听/MCP | Nuclear Jam 局域网手机遥控 + HTTP MCP + MPD 服务器；无投放 |
 | 本地音乐文件 | 支持（文件夹、监视、标签编辑、含 ALAC/AIFF 在内 8 种格式） | 支持（本地文件浏览器 + 本地歌单/专辑/艺人） | 不支持 | 不支持（仅限服务器托管文件） | 未确认内置本地扫描器 |
-| 平台（含 Android TV） | macOS、Win（x64/Arm）、Linux、Android、Android TV、iOS（需自行构建） | Win x64、macOS（Arm/Intel）、Linux、Android、iOS IPA（无 Android TV 清单） | Win、macOS、Linux（无移动端/TV） | Win、macOS、Linux、Web/Docker（无移动端/TV） | Win、macOS、Linux（无移动端/TV） |
+| 平台（含 Android TV） | macOS、Win（x64/Arm）、Linux、Android、Android TV、iOS | Win x64、macOS（Arm/Intel）、Linux、Android、iOS IPA（无 Android TV 清单） | Win、macOS、Linux（无移动端/TV） | Win、macOS、Linux、Web/Docker（无移动端/TV） | Win、macOS、Linux（无移动端/TV） |
 | 许可证 | MIT 或 GPL-3.0（Windows 版本：GPL-3.0） | AGPL-3.0-or-later | MIT | GPL-3.0 | AGPL-3.0 |
 
 ## 界面一览

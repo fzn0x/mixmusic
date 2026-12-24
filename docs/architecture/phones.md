@@ -3,9 +3,10 @@
 MixMusic runs on iPhone, iPad, and Android phones and tablets (#2),
 through [MyGo's support for phones](https://github.com/egoist/mygo/blob/main/docs/mobile/README.md):
 the same Go code and the same windows, which MyGo draws with the GPU there
-too. Android installs the APK of each release, and an iPhone or iPad a
-build of the user's own, made on a Mac with Xcode and a free Apple ID
-(steps below). This page says
+too. Android installs the APK of each release, and an iPhone or iPad its
+IPA, through a sideloading tool that signs it with the user's Apple ID
+([Getting started](../getting-started.md#install)), or a build of the
+user's own (steps below). This page says
 how MixMusic builds for them, and what its code does there.
 
 ## Building
@@ -55,10 +56,14 @@ how MixMusic builds for them, and what its code does there.
   MixMusic hasn't been installed on an iPhone this way yet: tell us how it
   goes in an [issue](https://github.com/fzn0x/mixmusic/issues).
 
+  `bash .github/scripts/build.sh ios/arm64` makes the release's kind of
+  IPA, `build/ios-arm64/mixmusic-<version>.ipa`, with no signature and no
+  provisioning profile (`ios.distribution` in `mygo.config.ts`), for a
+  sideloading tool to sign. `dev` signs for the device all the same.
+
   `bun run build -- -platform ios/simulator` builds the app for the
   simulator, which
   `xcrun simctl install booted build/ios-simulator/MixMusic.app` installs.
-  A device needs a provisioning profile, as MyGo's docs say.
 
 `bunx mygo doctor` says which of these tools a computer has, and how to get
 those it lacks.
@@ -116,9 +121,34 @@ private repository, with a deploy key that only reads it (#1473), checks
 them by their SHA-256, and fails without them. It then checks that each of those APKs holds the SDK's library and
 the bridge for each of its ABIs, and the SDK's notices, and that the
 TV's hold none of it. A tag from before 0.5.15 builds again without it.
-Google
-Play, and a download for iPhones, aren't part of 0.5.13: iPhone users
-build from source.
+
+From 0.5.15, each release has an IPA for iPhone and iPad too (#1463),
+`mixmusic-<version>-ios.ipa`, which ios-ipa.yml builds on a Mac runner for
+the release, the betas and the nightly. It is unsigned, as a signature
+that any device takes needs a paid Apple developer account: AltStore
+Classic, SideStore or Sideloadly signs it with the user's own Apple ID,
+which keeps the app's data from one version to the next. The job reads
+Discord's SDK from the same private repository, takes the SDK's headers
+out of the app, and stops when the IPA is signed, or lacks the SDK's
+framework or the address its sign-in comes back to
+(`discord-<application ID>`). `tools/altstore` then reads the app inside
+the IPA, and stops unless it is `app.mixmusic.desktop`, of the version it
+should be, with a program for arm64. When this job fails, the release goes
+out without the IPA, as it does without an APK or a Flatpak, and with the
+source of the release before it.
+
+With the IPA goes the source that AltStore Classic and SideStore offer
+MixMusic from and update it by, `mixmusic-altstore.json`, at one address
+for every release, `releases/latest/download/mixmusic-altstore.json`.
+`tools/altstore` writes it from the IPA as it goes out, since both refuse
+an app whose version, SHA-256 or reasons for asking (each
+`UsageDescription` of Info.plist) aren't those of its source, and
+SideStore one of another size. It lists its own release alone. It has no
+`marketplaceID`, with which AltStore Classic refuses a source, and which
+AltStore PAL's need. The app's identifier must stay as it is: another one
+is another app to the device, with none of the data.
+
+Google Play and the App Store aren't part of MixMusic's releases.
 
 A copy of the release's APK tells when a new version is out (#906): its
 kind is `android` (`kindOf`), and Settings › About and the update's offer
@@ -127,9 +157,9 @@ runs as (`releaseFile`), or else the one of every ABI (`anyChipFile`),
 the TV's for the TV build (`releaseKind`, `Options.TVApp`).
 The browser downloads it, and Android installs it over this copy, which
 the same key signs. MyGo's updater does nothing on phones, so nothing
-installs by itself. An iPhone's copy, built
-from the source, is of the kind `ios`: it looks for no new version, and
-About shows no row of one (`noReleases`).
+installs by itself. An iPhone's copy is of the kind `ios`: it looks for no
+new version, and About shows no row of one (`noReleases`), as AltStore
+Classic and SideStore tell of it themselves.
 
 ## Build constraints
 
@@ -929,8 +959,14 @@ from the start, so that each phone's task keeps out of that file:
   on transparency over the black of the icon's tile, which launchers mask
   to their shape, and the same black shows while MixMusic starts
   (`splash`), under the icon; iOS shows the rings centred on black
-  (`launchScreen`). `go run ./tools/phoneicons` draws both images,
-  `brand/android-foreground.png` and `brand/launch.png`, from
+  (`launchScreen`). iOS's own icon fills its square, which iOS rounds:
+  `brand/icon.png` has clear margins around its tile, which MyGo would
+  fill with white. MyGo has one icon for every system but Android, so
+  `mygo.config.ts` takes `brand/ios-icon.png` where `MIXMUSIC_IOS_ICON` is
+  1, as `.github/scripts/build.sh` sets it for iOS alone.
+  `go run ./tools/phoneicons` draws the three images,
+  `brand/android-foreground.png`, `brand/launch.png` and
+  `brand/ios-icon.png`, from
   `brand/icon.png`, taking the rings out of its black tile by their colour,
   and its test keeps them as it draws them. The rings span 0.56 of the
   foreground, inside the middle 72 of its 108 that launchers show, and

@@ -76,7 +76,7 @@
 | ቋንቋዎችና RTL | 67 (EN + 66፤ 65 በማሽን የተተረጎሙ)፤ 4 RTL (AR/HE/FA/UR) | በGoogle መለያ በደርዘን የሚቆጠሩ፤ ሙሉ RTL | በደርዘን የሚቆጠሩ፤ RTL ይደገፋል |
 | ካስቲንግና አብሮ ማዳመጥ | Cast (Chromecast/DLNA/FCast) እና P2P ከጓደኞች ጋር ማዳመጥ | ቤተኛ Google Cast፤ ቤተኛ አብሮ ማዳመጥ የለም | Spotify Connect እና Jam (ከሞባይል ይጀመራል፣ ዴስክቶፕ ይቀላቀላል) |
 | ግላዊነትና ቴሌሜትሪ | የራሱ መለያ፣ ሰርቨር፣ ትንታኔ ወይም ቴሌሜትሪ የለውም | የGoogle መለያ ክትትልና በFree ማስታወቂያ | የመለያ ቴሌሜትሪ፣ የማዳመጥ ትንታኔና በFree ማስታወቂያ |
-| መድረኮች | macOS፣ Windows፣ Linux፣ Android፣ Android TV፣ iOS/iPadOS (ግንባታ) | ድር/PWA (ዴስክቶፕ/ChromeOS)፣ ሞባይልና ቲቪ መተግበሪያዎች | Windows፣ macOS፣ Linux፣ ሞባይልና ቲቪ መተግበሪያዎች |
+| መድረኮች | macOS፣ Windows፣ Linux፣ Android፣ Android TV፣ iOS/iPadOS | ድር/PWA (ዴስክቶፕ/ChromeOS)፣ ሞባይልና ቲቪ መተግበሪያዎች | Windows፣ macOS፣ Linux፣ ሞባይልና ቲቪ መተግበሪያዎች |
 | ፈቃድ | MIT ወይም GPL-3.0 (የWindows ግንባታዎች፦ በASIO ምክንያት GPL-3.0) | የባለቤትነት (Proprietary) | የባለቤትነት (Proprietary) |
 
 \*የሜሞሪ መለኪያ (2026-11-12፣ Windows 11 Pro 32 GB)፦ የKevin MacLeod
@@ -102,7 +102,7 @@
 | አቀማመጦች / ገጽታዎች / ፕለጊኖች | 4 አቀማመጦች፣ 14 አብሮ የተሰሩ ገጽታዎች፣ የገበያ ገጽታዎችና JS ፕለጊኖች | 2 አብሮ የተሰሩ ገጽታዎች (Millennium፣ Modern) + ZIP ገጽታ/አዶ ጥቅሎች + Zipline JS ፕለጊኖች | ብጁ CSS ገጽታዎች + አብሮ የተሰሩ ፕለጊን መቀያየሪያዎች (SponsorBlock፣ አውራጅ ወዘተ) | አብሮ የተሰሩ + ብጁ JSON ገጽታዎች (ዴስክቶፕ ብቻ)፤ የፕለጊን መደብር የለም | መሰረታዊ + JSON ገጽታዎች + የገጽታና ፕለጊን መደብሮች |
 | ካስቲንግ / አብሮ ማዳመጥ / MCP | Cast (Chromecast/DLNA/FCast)፣ ከጓደኞች ጋር ማዳመጥ፣ የርቀት መቆጣጠሪያ፣ stdio MCP | Jam የተመሳሰሉ ክፍሎች + የውጤት መምረጫ፤ Cast/MCP የለም | `music-together` (PeerJS) + HTTP `api-server`፤ Cast/MCP የለም | DLNA ካስቲንግ + የድር የርቀት መቆጣጠሪያ፤ አብሮ ማዳመጥ/MCP የለም | Nuclear Jam LAN ስልክ መቆጣጠሪያ + HTTP MCP + MPD ሰርቨሮች፤ Cast የለም |
 | የአካባቢ የሙዚቃ ፋይሎች | አዎ (ፎልደሮች፣ ክትትል፣ መለያ አርትዖት፣ ALAC/AIFF ጨምሮ 8 ቅርጸቶች) | አዎ (የአካባቢ ፋይል አሳሽ + የአካባቢ ፕሌይሊስቶች/አልበሞች/አርቲስቶች) | አይ | አይ (በሰርቨር ላይ ያሉ ፋይሎች ብቻ) | አብሮ የተሰራ የአካባቢ ስካነር አልተረጋገጠም |
-| Android TV ጨምሮ መድረኮች | macOS፣ Win (x64/Arm)፣ Linux፣ Android፣ Android TV፣ iOS (ግንባታ) | Win x64፣ macOS (Arm/Intel)፣ Linux፣ Android፣ iOS IPA (የAndroid TV manifest የለም) | Win፣ macOS፣ Linux (ሞባይል/ቲቪ የለም) | Win፣ macOS፣ Linux፣ Web/Docker (ሞባይል/ቲቪ የለም) | Win፣ macOS፣ Linux (ሞባይል/ቲቪ የለም) |
+| Android TV ጨምሮ መድረኮች | macOS፣ Win (x64/Arm)፣ Linux፣ Android፣ Android TV፣ iOS | Win x64፣ macOS (Arm/Intel)፣ Linux፣ Android፣ iOS IPA (የAndroid TV manifest የለም) | Win፣ macOS፣ Linux (ሞባይል/ቲቪ የለም) | Win፣ macOS፣ Linux፣ Web/Docker (ሞባይል/ቲቪ የለም) | Win፣ macOS፣ Linux (ሞባይል/ቲቪ የለም) |
 | ፈቃድ | MIT ወይም GPL-3.0 (የWindows ግንባታዎች፦ GPL-3.0) | AGPL-3.0-or-later | MIT | GPL-3.0 | AGPL-3.0 |
 
 ## ዙሪያውን እንመልከት

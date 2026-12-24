@@ -75,7 +75,7 @@
 | زبانیں اور RTL | 67 (EN + 66؛ 65 مشینی ترجمہ شدہ)؛ 4 RTL (AR/HE/FA/UR) | Google اکاؤنٹ کے ذریعے درجنوں؛ مکمل RTL | درجنوں؛ RTL کی سہولت |
 | کاسٹنگ اور مل کر سننا | کاسٹ (Chromecast/DLNA/FCast) اور دوستوں کے ساتھ P2P سننا | native Google Cast؛ بلٹ اِن مل کر سننا نہیں | Spotify Connect اور Jam (موبائل سے شروع، ڈیسک ٹاپ شامل ہوتا ہے) |
 | پرائیویسی اور telemetry | اپنا کوئی اکاؤنٹ، سرور، analytics یا telemetry نہیں | Google اکاؤنٹ ٹریکنگ اور مفت پلان پر اشتہارات | اکاؤنٹ telemetry، سننے کے analytics اور مفت پلان پر اشتہارات |
-| پلیٹ فارمز | macOS، Windows، Linux، Android، Android TV، iOS/iPadOS (بلڈ) | ویب/PWA (ڈیسک ٹاپ/ChromeOS)، موبائل اور TV ایپس | Windows، macOS، Linux، موبائل اور TV ایپس |
+| پلیٹ فارمز | macOS، Windows، Linux، Android، Android TV، iOS/iPadOS | ویب/PWA (ڈیسک ٹاپ/ChromeOS)، موبائل اور TV ایپس | Windows، macOS، Linux، موبائل اور TV ایپس |
 | لائسنس | MIT یا GPL-3.0 (Windows بلڈز: ASIO کی وجہ سے GPL-3.0) | ملکیتی | ملکیتی |
 
 \*میموری بینچ مارک (2026-11-12، Windows 11 Pro 32 GB): Kevin MacLeod کے ٹریک "Local Forecast - Elevator" کے 10 منٹ خاموش پلے بیک کے آخری 3 منٹ میں تمام پروسیسز کا اوسط private working set: MixMusic 0.5.10 (84 MB، 1 پروسیس، سائن آؤٹ)، YouTube Music چلاتا ہوا Chrome 147 (399 MB، 10 پروسیسز، سائن آؤٹ، ایک ٹیب)، اور Spotify 1.3.9 (578 MB، 7 پروسیسز، والیوم 0 پر سائن اِن، کیونکہ Spotify چلانے کے لیے لاگ اِن مانگتا ہے)۔
@@ -95,7 +95,7 @@
 | لے آؤٹس / تھیمز / پلگ اِنز | 4 لے آؤٹس، 14 بلٹ اِن تھیمز، مارکیٹ پلیس تھیمز اور JS پلگ اِنز | 2 بلٹ اِن تھیمز (Millennium، Modern)، ZIP تھیم/آئیکن پیک اور Zipline JS پلگ اِنز | کسٹم CSS تھیمز اور بلٹ اِن پلگ اِن ٹوگلز (SponsorBlock، ڈاؤن لوڈر وغیرہ) | بلٹ اِن اور کسٹم JSON تھیمز (صرف ڈیسک ٹاپ)؛ پلگ اِن اسٹور نہیں | بنیادی اور JSON تھیمز، نیز تھیم اور پلگ اِن اسٹورز |
 | کاسٹنگ / مل کر سننا / MCP | کاسٹ (Chromecast/DLNA/FCast)، دوستوں کے ساتھ سنیں، ریموٹ، stdio MCP | Jam ہم وقت رومز اور آؤٹ پٹ پِکر؛ Cast/MCP نہیں | `music-together` (PeerJS) اور HTTP `api-server`؛ Cast/MCP نہیں | DLNA کاسٹنگ اور ویب ریموٹ؛ مل کر سننا/MCP نہیں | Nuclear Jam LAN فون ریموٹ، HTTP MCP اور MPD سرورز؛ Cast نہیں |
 | مقامی موسیقی کی فائلیں | ہاں (فولڈرز، نگرانی، ٹیگ ایڈٹ، ALAC/AIFF سمیت 8 فارمیٹس) | ہاں (مقامی فائل ایکسپلورر اور مقامی پلے لسٹس/البمز/فنکار) | نہیں | نہیں (صرف سرور پر رکھی فائلیں) | کسی بلٹ اِن مقامی اسکینر کی تصدیق نہیں |
-| پلیٹ فارمز بشمول Android TV | macOS، Win (x64/Arm)، Linux، Android، Android TV، iOS (بلڈ) | Win x64، macOS (Arm/Intel)، Linux، Android، iOS IPA (Android TV مینی فیسٹ نہیں) | Win، macOS، Linux (موبائل/TV نہیں) | Win، macOS، Linux، Web/Docker (موبائل/TV نہیں) | Win، macOS، Linux (موبائل/TV نہیں) |
+| پلیٹ فارمز بشمول Android TV | macOS، Win (x64/Arm)، Linux، Android، Android TV، iOS | Win x64، macOS (Arm/Intel)، Linux، Android، iOS IPA (Android TV مینی فیسٹ نہیں) | Win، macOS، Linux (موبائل/TV نہیں) | Win، macOS، Linux، Web/Docker (موبائل/TV نہیں) | Win، macOS، Linux (موبائل/TV نہیں) |
 | لائسنس | MIT یا GPL-3.0 (Windows بلڈز: GPL-3.0) | AGPL-3.0-or-later | MIT | GPL-3.0 | AGPL-3.0 |
 
 ## ایک جھلک

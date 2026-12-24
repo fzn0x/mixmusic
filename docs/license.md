@@ -83,20 +83,21 @@ account.
 
 ## MixMusic for iPhone and iPad, with Discord's Social SDK
 
-An iPhone or iPad app that its builder makes with Discord's Social SDK and
-a Discord application of their own, as
-[CONTRIBUTING.md](../CONTRIBUTING.md) tells, includes the SDK's framework,
-to show what plays on Discord (#1151), under the same
+MixMusic's IPA for iPhone and iPad, the release's from 0.5.15 and the
+betas' and the nightly's (#1463), includes the framework of Discord's
+Social SDK, to show what plays on Discord (#1151), under the same
 [Social SDK Terms](https://support-dev.discord.com/hc/en-us/articles/30225844245271-Discord-Social-SDK-Terms):
-the builder downloads it with their own Discord developer account, and it
-goes nowhere but inside that app.
+it goes nowhere but inside that app. So does an app that its builder makes
+with the SDK, downloaded with their own Discord developer account, and a
+Discord application of their own, as [CONTRIBUTING.md](../CONTRIBUTING.md)
+tells.
 
 - **That app** comes under the MIT license, as the APKs with the SDK do.
   The source code stays under both licences.
 - **Settings › About** lists the SDK's notices in that app.
-- **Without the SDK**, as an iPhone or iPad build is unless its builder
-  adds it, the app shows nothing on Discord and comes under either
-  licence.
+- **Without the SDK**, as an iPhone or iPad app built from this repository
+  is unless its builder adds it, the app shows nothing on Discord and
+  comes under either licence.
 
 ## Parts with licences of their own
 

@@ -614,8 +614,8 @@ checked.
 ## Discord on a phone or a tablet
 
 A phone or a tablet shows what plays on your Discord profile (#1151), in
-the builds made with Discord's Social SDK: Android's APKs, and the iPhone
-and iPad apps their builders make with it. Its rows are here in
+the builds made with Discord's Social SDK: the release's APKs for Android,
+and its IPA for iPhone and iPad, from 0.5.15. Its rows are here in
 Settings › Accounts, below Libre.fm's, as a phone has no Settings ›
 Desktop: **Show what plays on Discord**, on at first as on a computer, the
 **Discord application ID** on Android, your **Discord account** on an
@@ -637,7 +637,7 @@ the time and the buttons.
   has for voice chat: its Bluetooth permissions and its microphone
   service. The microphone permission stays, for Identify a song, which
   asks for it when first used.
-  The release's APKs will carry the SDK; a copy built from the source
+  The release's APKs carry the SDK; a copy built from the source
   carries it only when its builder downloads the SDK with a Discord
   developer account, as [CONTRIBUTING.md](../CONTRIBUTING.md) tells, and
   shows no Discord rows otherwise.
@@ -657,11 +657,12 @@ the time and the buttons.
   device alone, and MixMusic renews them before they end, about every
   week; once Discord refuses them, as after you remove the application in
   Discord's Settings › Authorized Apps, the row asks you to link again.
-  You build MixMusic for an iPhone or an iPad yourself, and its Discord
-  rows come only in a build you make with the SDK and a Discord
-  application of your own, as [CONTRIBUTING.md](../CONTRIBUTING.md) tells;
-  the status then goes as that application, whose ID the build holds, so
-  there's no application ID to paste.
+  The release's IPA carries the SDK, and its status goes as MixMusic's
+  Discord application. A copy built from the source has Discord rows only
+  when its builder adds the SDK and a Discord application of their own,
+  as [CONTRIBUTING.md](../CONTRIBUTING.md) tells, and its status goes as
+  that one. The build holds the application's ID, so there's none to
+  paste.
 - **A TV** shows none: there's no Discord app for TVs, and the TV's APK
   leaves the SDK out.
 

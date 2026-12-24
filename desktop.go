@@ -331,8 +331,8 @@ func (s *shell) updateSettings() {
 }
 
 // noReleases tells whether a copy of kind looks for no new version: a
-// development build, and an iPhone's or an iPad's, which their users
-// build from the source (#906).
+// development build, and an iPhone's or an iPad's (#906), which AltStore
+// and SideStore update from the release's source (#1463), or its builder.
 func noReleases(kind string) bool { return kind == "development" || kind == "ios" }
 
 // newVersionDoes tells, after the row of the checks, what a new version
@@ -392,7 +392,7 @@ func buildName(kind string) (name string, ok bool) {
 // offers its download where this copy can't replace itself; once one is
 // installed, it restarts MixMusic.
 func (s *shell) releaseRow(u app.UpdateStatus) {
-	// An iPhone's copy, built from the source, has no release (#906).
+	// An iPhone's copy has its updates from outside MixMusic (noReleases).
 	if u.Kind == "ios" {
 		return
 	}

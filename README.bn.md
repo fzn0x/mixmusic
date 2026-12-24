@@ -76,7 +76,7 @@
 | ভাষা ও RTL | 67 (EN + 66; 65টি মেশিন-অনূদিত); 4টি RTL (AR/HE/FA/UR) | Google অ্যাকাউন্টের মাধ্যমে বহু ভাষা; পূর্ণ RTL | বহু ভাষা; RTL সমর্থিত |
 | কাস্টিং ও একসঙ্গে শোনা | Cast (Chromecast/DLNA/FCast) + P2P বন্ধুদের সঙ্গে শোনা | নেটিভ Google Cast; নেটিভ একসঙ্গে শোনার সুবিধা নেই | Spotify Connect + Jam (মোবাইলে শুরু, ডেস্কটপে যোগদান) |
 | গোপনীয়তা ও টেলিমেট্রি | নিজস্ব অ্যাকাউন্ট, সার্ভার, অ্যানালিটিক্স বা টেলিমেট্রি নেই | Google অ্যাকাউন্ট ট্র্যাকিং ও Free-তে বিজ্ঞাপন | অ্যাকাউন্ট টেলিমেট্রি, শোনার অ্যানালিটিক্স ও Free-তে বিজ্ঞাপন |
-| প্ল্যাটফর্ম | macOS, Windows, Linux, Android, Android TV, iOS/iPadOS (বিল্ড) | ওয়েব/PWA (ডেস্কটপ/ChromeOS), মোবাইল ও টিভি অ্যাপ | Windows, macOS, Linux, মোবাইল ও টিভি অ্যাপ |
+| প্ল্যাটফর্ম | macOS, Windows, Linux, Android, Android TV, iOS/iPadOS | ওয়েব/PWA (ডেস্কটপ/ChromeOS), মোবাইল ও টিভি অ্যাপ | Windows, macOS, Linux, মোবাইল ও টিভি অ্যাপ |
 | লাইসেন্স | MIT বা GPL-3.0 (Windows বিল্ড: ASIO-র কারণে GPL-3.0) | প্রোপ্রাইটারি | প্রোপ্রাইটারি |
 
 \*মেমরি বেঞ্চমার্ক (2026-11-12, Windows 11 Pro 32 GB): Kevin MacLeod-এর
@@ -102,7 +102,7 @@
 | লেআউট / থিম / প্লাগইন | 4টি লেআউট, 14টি বিল্ট-ইন থিম, মার্কেটপ্লেস থিম ও JS প্লাগইন | 2টি বিল্ট-ইন থিম (Millennium, Modern) + ZIP থিম/আইকন প্যাক + Zipline JS প্লাগইন | কাস্টম CSS থিম + বিল্ট-ইন প্লাগইন টগল (SponsorBlock, ডাউনলোডার ইত্যাদি) | বিল্ট-ইন + কাস্টম JSON থিম (কেবল ডেস্কটপ); প্লাগইন স্টোর নেই | বেসিক + JSON থিম + থিম ও প্লাগইন স্টোর |
 | কাস্টিং / একসঙ্গে শোনা / MCP | Cast (Chromecast/DLNA/FCast), বন্ধুদের সঙ্গে শোনা, রিমোট, stdio MCP | Jam সিঙ্কড রুম + আউটপুট পিকার; Cast/MCP নেই | `music-together` (PeerJS) + HTTP `api-server`; Cast/MCP নেই | DLNA কাস্টিং + ওয়েব রিমোট; একসঙ্গে শোনা/MCP নেই | Nuclear Jam LAN ফোন রিমোট + HTTP MCP + MPD সার্ভার; Cast নেই |
 | লোকাল গানের ফাইল | হ্যাঁ (ফোল্ডার, ওয়াচ, ট্যাগ এডিট, ALAC/AIFF সহ 8টি ফরম্যাট) | হ্যাঁ (লোকাল ফাইল এক্সপ্লোরার + লোকাল প্লেলিস্ট/অ্যালবাম/শিল্পী) | না | না (কেবল সার্ভারে থাকা ফাইল) | বিল্ট-ইন লোকাল স্ক্যানার নিশ্চিত নয় |
-| Android TV সহ প্ল্যাটফর্ম | macOS, Win (x64/Arm), Linux, Android, Android TV, iOS (বিল্ড) | Win x64, macOS (Arm/Intel), Linux, Android, iOS IPA (Android TV ম্যানিফেস্ট নেই) | Win, macOS, Linux (মোবাইল/টিভি নেই) | Win, macOS, Linux, Web/Docker (মোবাইল/টিভি নেই) | Win, macOS, Linux (মোবাইল/টিভি নেই) |
+| Android TV সহ প্ল্যাটফর্ম | macOS, Win (x64/Arm), Linux, Android, Android TV, iOS | Win x64, macOS (Arm/Intel), Linux, Android, iOS IPA (Android TV ম্যানিফেস্ট নেই) | Win, macOS, Linux (মোবাইল/টিভি নেই) | Win, macOS, Linux, Web/Docker (মোবাইল/টিভি নেই) | Win, macOS, Linux (মোবাইল/টিভি নেই) |
 | লাইসেন্স | MIT বা GPL-3.0 (Windows বিল্ড: GPL-3.0) | AGPL-3.0-or-later | MIT | GPL-3.0 | AGPL-3.0 |
 
 ## এক নজরে

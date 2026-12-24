@@ -506,7 +506,8 @@ Community themes and plugins, and the plugin system itself.
 MixMusic on Android phones and tablets, iPhone and iPad, and Android TV, laid out for each.
 
 - **[Android phones and tablets](getting-started.md#install).** Installs from the release's APK on Android 8 and later: one for every chip, or the smaller one of the device's own, Chromebooks and 32-bit Arm phones too. *The release page* · Android only · since 0.5.13
-- **[iPhone and iPad](getting-started.md#install).** Builds for your own iPhone or iPad on a Mac with Xcode and a free Apple ID. *A Mac with Xcode* · iPhone and iPad · since 0.5.13
+- **[iPhone and iPad](getting-started.md#install).** Installs from the release's IPA on iOS and iPadOS 17 and later, with AltStore Classic, SideStore or Sideloadly and your own Apple ID, a free one too. AltStore Classic and SideStore update it from MixMusic's source. *The release page* · iPhone and iPad · since 0.5.15
+- **[Your own iPhone and iPad build](architecture/phones.md).** Builds for your own iPhone or iPad on a Mac with Xcode and a free Apple ID. *A Mac with Xcode* · iPhone and iPad · since 0.5.13
 - **[Updates on Android](getting-started.md#install).** Says a new version is out, and offers the APK of the device's chip, which installs over this copy. On the TV build it shows the APK's address and a QR code to take it to the TV, not a button. *Settings › About* · Android only · since 0.5.13
 - **[Android TV and Google TV](getting-started.md#install).** Installs from the TV's APK, and shows on the TV's home screen with its banner, in the computer's layout. *The TV's home screen* · Android TV and Google TV · since 0.5.13
 - **[The TV's remote](getting-started.md#install).** Moves the focus from one control to the next with the remote's arrows, and presses what has it with OK. The focus ring shows wider, to see from across the room. *Built in* · Android TV and Google TV · since 0.5.13

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
-{#- The page of MixMusic's test builds, for Android and for computers
-    (#1526): the nightly (#1462), which .github/workflows/nightly.yml
+{#- The page of MixMusic's test builds, for phones and for computers
+    (#1526, #1463): the nightly (#1462), which .github/workflows/nightly.yml
     publishes from main every day it changes, and the newest beta (#1281),
     which .github/workflows/beta.yml publishes from a ref, both as GitHub
     pre-releases. static/beta.js reads GitHub's releases API, as stars.js
@@ -22,7 +22,7 @@
   {%- set home = config.base_url | trim_end(pat='/') ~ '/' %}
   <main id="content" class="beta">
     <h1>Beta builds</h1>
-    <p class="beta-lead">Try what's coming to MixMusic on Windows, macOS, Linux and Android before it ships. The nightly is built from the newest code every day it changes; a beta is built to try one fix. Both are test builds: they may break, and they aren't releases.</p>
+    <p class="beta-lead">Try what's coming to MixMusic on Windows, macOS, Linux, Android, iPhone and iPad before it ships. The nightly is built from the newest code every day it changes; a beta is built to try one fix. Both are test builds: they may break, and they aren't releases.</p>
 
     <section class="beta-card" aria-labelledby="nightly-newest" data-build="nightly">
       <h2 id="nightly-newest">The nightly build</h2>
@@ -64,6 +64,7 @@
         <li>On Linux, tell us your desktop too, such as GNOME or KDE Plasma, and whether its session is Wayland or X11.</li>
         <li>It installs over MixMusic and keeps your playlists, your sign-ins and your settings. The portable downloads, the AppImage and the archive run beside an installed MixMusic, and share them with it: quit that one first, or it comes to the front instead. A Flatpak keeps its own data, so a test build starts empty beside it.</li>
         <li>Android may ask you to allow your browser to install apps. On macOS, open it once from System Settings, Privacy &amp; Security, Open Anyway. On Windows, if SmartScreen warns, choose More info, then Run anyway.</li>
+        <li>On an iPhone or an iPad, AltStore Classic, SideStore or Sideloadly installs the IPA with your own Apple ID, as <a href="{{ get_url(path='@/docs/getting-started/index.md') }}#install">the install guide</a> tells. Install a test build with the tool that installed your MixMusic, so that it goes over it and keeps its data. AltStore Classic may then offer the latest release as an update, though it is older: leave it until the next release.</li>
         <li>MixMusic's own updater never offers a nightly or a beta, and neither updates itself: come back here for a newer one. The updater does offer the next release.</li>
         <li>A test build carries the version of the release it comes before, such as 0.5.15-beta.202612221530. That release installs over it and keeps your data. <a href="https://github.com/fzn0x/mixmusic/releases/latest">The latest release</a> is older. To go back to it, back up your library in MixMusic's settings first.</li>
         <li>Android refuses to install an older version over a newer one: uninstall the app, then install the release. The uninstall removes the app's data. On a computer, install the release over it, or uninstall the test build first where your system refuses, as Linux may too when you go from a nightly to a beta.</li>

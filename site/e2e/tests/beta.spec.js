@@ -73,14 +73,15 @@ test.describe("beta builds", () => {
     await expect(page.getByRole("link", { name: "the nightly and the betas are listed there" })).toBeVisible();
   });
 
-  test("lists the computers' downloads by system", async ({ page, seen }) => {
+  test("lists the downloads by system", async ({ page, seen }) => {
     await load(page, "/beta/");
     for (const kind of ["nightly", "beta"]) {
       const names = await card(page, kind).locator("summary").allTextContents();
-      expect(names).toEqual(["Windows", "macOS", "Linux", "Android"]);
+      expect(names).toEqual(["Windows", "macOS", "Linux", "Android", "iPhone and iPad"]);
       expect(await files(page, kind, "windows")).toEqual(["Installer", "Installer for Arm", "Portable", "Portable for Arm"]);
       expect(await files(page, kind, "mac")).toEqual(["Disk image"]);
       expect(await files(page, kind, "linux")).toEqual([".deb", ".rpm", "AppImage", "Archive", ".deb for Arm64", ".rpm for Arm64", "AppImage for Arm64", "Archive for Arm64"]);
+      expect(await files(page, kind, "ios")).toEqual(["IPA"]);
       // Every download of the build has its link.
       await expect(card(page, kind).locator("[data-beta-files] a")).toHaveCount(downloads.length);
     }
@@ -98,8 +99,8 @@ test.describe("beta builds", () => {
     ["macOS", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", "MacIntel", 0, "mac"],
     ["Linux", "Mozilla/5.0 (X11; Linux x86_64)", "Linux x86_64", 0, "linux"],
     ["Android", "Mozilla/5.0 (Linux; Android 15; Pixel 9)", "Linux aarch64", 5, "android"],
-    ["an iPhone", "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X)", "iPhone", 5, null],
-    ["an iPad", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", "MacIntel", 5, null],
+    ["an iPhone", "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X)", "iPhone", 5, "ios"],
+    ["an iPad", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", "MacIntel", 5, "ios"],
   ]) {
     test(`opens the visitor's own downloads on ${name}`, async ({ page, seen }) => {
       await page.addInitScript(
@@ -112,9 +113,9 @@ test.describe("beta builds", () => {
       );
       await load(page, "/beta/");
       for (const kind of ["nightly", "beta"]) {
-        await expect(card(page, kind).locator("details")).toHaveCount(4);
+        await expect(card(page, kind).locator("details")).toHaveCount(5);
         const open = await card(page, kind).locator("details[open]").evaluateAll((ds) => ds.map((d) => d.dataset.system));
-        expect(open).toEqual(id ? [id] : []);
+        expect(open).toEqual([id]);
       }
     });
   }

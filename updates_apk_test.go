@@ -10,7 +10,8 @@ import (
 
 // TestAndroidUpdates names Android's copy the APK in About, offers the
 // download of a new version's, and tells how it installs over this copy
-// (#906); an iPhone's copy, built from the source, looks for none.
+// (#906); an iPhone's copy, which AltStore or SideStore updates, looks for
+// none.
 func TestAndroidUpdates(t *testing.T) {
 	if got, ok := buildName("android"); !ok || got != locales.UpdatesBuildApk() {
 		t.Errorf("About calls Android's copy %q", got)

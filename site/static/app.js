@@ -958,7 +958,8 @@
           : /Linux|X11/.test(platform)
             ? "linux"
             : "other";
-  // An iPhone or iPad has no download to name: only its card is marked.
+  // An iPhone or iPad installs its download with a tool of its own, which
+  // its card tells: only the card is marked.
   const names = { mac: "macOS", windows: "Windows", linux: "Linux", android: "Android" };
   // Words that change in place morph into the new ones where morph.js
   // runs; without it, they are simply set.

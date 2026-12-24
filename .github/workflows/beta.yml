@@ -183,8 +183,10 @@ jobs:
         if: ${{ !inputs.dry_run }}
         run: |
           set -euo pipefail
-          gh release list --limit 200 --json tagName,isPrerelease,createdAt \
-            --jq '[.[] | select(.isPrerelease and (.tagName | startswith("beta-")))] | sort_by(.createdAt) | reverse | .[5:] | .[].tagName' |
+          # By when each was published: createdAt is its commit's date, by which
+          # a new beta of an old commit would go at once.
+          gh release list --limit 200 --json tagName,isPrerelease,publishedAt \
+            --jq '[.[] | select(.isPrerelease and (.tagName | startswith("beta-")))] | sort_by(.publishedAt) | reverse | .[5:] | .[].tagName' |
             while read -r old; do
               echo "Removing $old"
               gh release delete "$old" --cleanup-tag --yes

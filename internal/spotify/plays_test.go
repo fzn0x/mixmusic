@@ -5,9 +5,11 @@ import (
 	"fmt"
 	"maps"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 )
 
 // TestPlaycounts reads how many times a track played where the website's
@@ -37,8 +39,30 @@ func TestPlaycounts(t *testing.T) {
 	}
 }
 
+// TestTrackPlaysTakesNewHashes gets every count after Spotify changed the
+// query's hash, which the first track asked for takes from the registry:
+// asked for together, one would stop the other as it does.
+func TestTrackPlaysTakesNewHashes(t *testing.T) {
+	c, _ := newWebFake(t, func(_ string, req gqlReq, w http.ResponseWriter, _ *http.Request) {
+		if req.Extensions.PersistedQuery.SHA256Hash != "new" {
+			w.WriteHeader(http.StatusPreconditionFailed)
+			return
+		}
+		fmt.Fprintf(w, `{"data":{"trackUnion":{"__typename":"Track","uri":%q,"name":"Kite","playcount":"77"}}}`, req.Variables["uri"])
+	})
+	registry := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		time.Sleep(50 * time.Millisecond)
+		fmt.Fprint(w, `{"operations":{"getTrack":{"hash":"new","status":"verified"}}}`)
+	}))
+	defer registry.Close()
+	c.HashesURL = registry.URL
+	if got := c.TrackPlays(context.Background(), []string{"a", "b", "c", "d"}); len(got) != 4 || got["d"] != 77 {
+		t.Errorf("after the hash changed, the counts are %v", got)
+	}
+}
+
 // TestTrackPlays asks for the counts of a search's tracks one by one,
-// passes over one that is gone, and stops asking as Spotify refuses, with
+// passes over one that is gone or fails, and stops asking as Spotify refuses, with
 // what came (#1579).
 func TestTrackPlays(t *testing.T) {
 	var asked atomic.Int32
@@ -47,6 +71,8 @@ func TestTrackPlays(t *testing.T) {
 		switch asked.Add(1); id {
 		case "gone":
 			fmt.Fprint(w, `{"data":{"trackUnion":{"__typename":"NotFound"}}}`)
+		case "broken":
+			w.WriteHeader(http.StatusBadGateway)
 		case "refused":
 			w.WriteHeader(http.StatusForbidden)
 		default:
@@ -54,7 +80,7 @@ func TestTrackPlays(t *testing.T) {
 		}
 	})
 	ctx := context.Background()
-	if got, want := c.TrackPlays(ctx, []string{"a", "gone", "bb"}), (map[string]int64{"a": 1001, "bb": 1002}); !maps.Equal(got, want) {
+	if got, want := c.TrackPlays(ctx, []string{"broken", "a", "gone", "bb"}), (map[string]int64{"a": 1001, "bb": 1002}); !maps.Equal(got, want) {
 		t.Errorf("counts %v, want %v", got, want)
 	}
 	asked.Store(0)

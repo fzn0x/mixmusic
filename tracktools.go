@@ -37,6 +37,9 @@ type trackToolsOptions struct {
 	// as it comes: its sorts are the day released, which is that order,
 	// the title and the length (#683).
 	episodes bool
+	// plays counts the plays the list shows of each track, as the service
+	// tells them, which its sort by plays goes by in place of the user's.
+	plays playCounter
 }
 
 // trackTool is how the user sorted a list of tracks, and what they search
@@ -119,7 +122,11 @@ func (s *shell) trackToolsWith(key, noun string, tracks []media.Track, opts trac
 	query := tool.text.Get()
 	changed := !tool.viewMade() || tool.viewSort != tool.sort || tool.viewQuery != query || tool.viewReverse != tool.reverse
 	tool.query = query
-	view := tool.viewOf(tracks, s.svc.Collection)
+	var plays playCounter = s.svc.Collection
+	if opts.plays != nil {
+		plays = opts.plays
+	}
+	view := tool.viewOf(tracks, plays)
 	row, pin := s.pinRow(key + "-tools")
 	row.Style(style.Gap(12)).Children(func() {
 		s.filterBox(key+"-search", locales.TrackToolsSearchPlaceholder(noun), locales.TrackToolsSearchLabel(noun), tool.text, false, func() { tool.text.Set("") })

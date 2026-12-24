@@ -187,7 +187,9 @@
   artist pages, library, podcasts, and collaborative playlists. It says how
   many times a track played (`playcount`), as the Web API doesn't, but in a
   search: `TrackPlays` asks for those of the tracks a page of results shows,
-  three at a time, and stops as Spotify refuses one (#1579).
+  the first alone, as it may have to take new query hashes, then three at a
+  time, and stops as Spotify refuses one. The window keeps the counts for
+  the search's other pivots and orders (`withSpotifyPlays`, #1579).
   `internal/app/spotify_spdc.go` captures `sp_dc` from an in-app webview,
   an isolated Firefox/Zen profile, `yt-dlp` browser cookie import, or pasted
   cookie text. It leaves the stored choice of how Spotify tracks play

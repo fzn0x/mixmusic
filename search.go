@@ -182,14 +182,15 @@ func (s *shell) searchPage(q string) {
 			}
 			r := s.shownResults(mergeResults(res.value, at))
 			if order == sortMostPlayed {
-				played := res.value
-				// The website's session has counts for Spotify's songs alone.
-				counts := s.accounts().Spotify.WebSession && (pivot == "all" || pivot == "songs")
-				if counts {
-					played.Spotify.Tracks = s.withSpotifyPlays(played.Spotify.Tracks)
+				played, counted := res.value, false
+				// The website's session has counts, for Spotify's songs alone.
+				if at == 0 && s.accounts().Spotify.WebSession && (pivot == "all" || pivot == "songs") {
+					var asked bool
+					played.Spotify.Tracks, asked = s.withSpotifyPlays(q, played.Spotify.Tracks)
+					counted = !asked || anyPlays(played.Spotify.Tracks)
 				}
 				r = playedResults(played, at, s.shownResults)
-				if at == 0 && res.value.SpotifySignedIn && !counts {
+				if at == 0 && res.value.SpotifySignedIn && !counted {
 					s.sortNote()
 				}
 			}
@@ -200,7 +201,7 @@ func (s *shell) searchPage(q string) {
 					tracks = tracks[:min(len(tracks), 10)]
 				}
 				if order != sortMostPlayed {
-					tracks = s.withSpotifyPlays(tracks)
+					tracks, _ = s.withSpotifyPlays(q, tracks)
 				}
 				ui.Column().Style(style.Margin(0, 0, 48)).Children(func() {
 					s.trackList("results", tracks, trackListOptions{art: true, album: true, plays: true, empty: locales.SearchNoSongs()})

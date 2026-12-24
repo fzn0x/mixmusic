@@ -112,11 +112,20 @@ func TestArtistTopSongsShowPlays(t *testing.T) {
 		}
 		// Show all lists all their songs, with their counts (#1579). A mix,
 		// whose tracks came with one once, shows none.
-		all := media.Playlist{ID: "yt:OLAKplays", Source: media.SourceYouTube, Title: "Top songs", Tracks: tracks}
+		all := media.Playlist{ID: "yt:OLAKplays", Source: media.SourceYouTube, Title: "Top songs", Tracks: slices.Clone(tracks)}
+		slices.Reverse(all.Tracks)
 		s.loads["playlist:"+all.ID] = &loaded[media.Playlist]{done: true, value: all}
 		show(s, tt, playlistPath(all.ID))
 		if !tt.HasText("1.2B plays") {
 			t.Errorf("phone=%v: all the songs show %q", phone, tt.Texts())
+		}
+		// Their sort by plays goes by those counts, not by the user's plays.
+		s.tools["playlist:"+all.ID].sort = "plays"
+		s.touch()
+		tt.Frame()
+		texts := tt.Texts()
+		if first, last := slices.Index(texts, tracks[0].Title), slices.Index(texts, tracks[2].Title); first < 0 || last < first {
+			t.Errorf("phone=%v: sorted by plays, the songs are %q", phone, texts)
 		}
 		mix, err := s.svc.Collection.CreatePlaylist("Mine", "", tracks)
 		if err != nil {

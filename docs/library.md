@@ -30,7 +30,7 @@ Like a track with the heart in the player bar, on the now playing page, in the [
 - **One list for both services.** Library › Liked, Liked songs in the sidebar, Home's Liked songs tile and Alt+3 open it.
 - **Signed in, a like reaches the service too:** a Spotify track is saved to your Spotify library, a YouTube Music track is liked on YouTube Music, and a track of [your music server](music-server.md) is starred there.
 - **Liking a song you disliked** takes the dislike back.
-- **The list** has Play, Shuffle and Download, a box that searches it and a Sort menu: the list's own order, Title, Artist, Length or Plays. What you search shows how many tracks of the list match.
+- **The list** has Play, Shuffle and Download, a box that searches it and a Sort menu: the list's own order, Title, Artist, Length or Plays, which counts your own plays, or the plays the list shows where YouTube Music tells them, as in all an artist's songs. What you search shows how many tracks of the list match.
 - **Plays** puts the songs you played most in MixMusic first, as the [stats](#stats) count them, every play; songs played as often, and those not played, keep the list's order. The list follows the plays as they're counted.
 
 The songs you liked on a service before, or in its own app, are in that service's pivot of the library: Liked on Spotify, in pages that Load more adds to, and Liked on YouTube Music.

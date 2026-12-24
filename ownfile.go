@@ -127,7 +127,7 @@ func (s *shell) ownFileDialog() {
 				}
 			})
 			keyboard(ui.TextInput(v.query), fieldFind).Placeholder(k.sentence(deviceWords(locales.CopiesFindPlaceholder, locales.CopiesFindPlaceholderDevice))).
-				Key("own-file-find").Label(deviceWords(locales.CopiesFindLabel, locales.CopiesFindLabelDevice)).Style(style.Width(400), style.Margin(8, 0, 0))
+				Key("own-file-find").Label(deviceWords(locales.CopiesFindLabel, locales.CopiesFindLabelDevice)).Style(fieldWidth(400), style.Margin(8, 0, 0))
 			ui.Column().Style(style.Gap(4)).Children(func() {
 				forEach(found.Get, func(i int, f media.Track) { s.ownFileChoice(v, i, f) })
 			})

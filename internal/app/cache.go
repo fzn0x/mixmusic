@@ -119,10 +119,10 @@ func (s *System) WatchCache(fn func()) (cancel func()) { return s.a.cache.Watch(
 // other services, which TrackCacheKeys reads, so that what was made of
 // them can be kept until it changes: 0 with no matcher.
 func (s *System) MatchesVersion() uint64 {
-	if s == nil || s.a == nil || s.a.matcher == nil || s.a.matcher.Known == nil {
+	if s == nil || s.a == nil || s.a.matcher == nil {
 		return 0
 	}
-	return s.a.matcher.Known.Version()
+	return s.a.matcher.Version()
 }
 
 // SourcesVersion counts the changes to what TrackCacheKeys reads of the

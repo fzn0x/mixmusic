@@ -42,6 +42,12 @@ type Matcher struct {
 
 	mu       sync.Mutex
 	inflight map[string]*finding
+	// passing are the matches of searches that failed in part, by the ID of
+	// the matched track: they stand until MixMusic closes, for a track to
+	// keep its recording as it plays, and aren't kept in Known. changes
+	// counts what happened to them.
+	passing map[string]media.Track
+	changes uint64
 }
 
 // finding is a search under way for a track, which others that ask for it
@@ -57,7 +63,7 @@ type finding struct {
 
 // New returns a matcher searching yt and remembering matches in known.
 func New(yt Searcher, known *store.File[map[string]media.Track]) *Matcher {
-	return &Matcher{YouTube: yt, Known: known, inflight: map[string]*finding{}}
+	return &Matcher{YouTube: yt, Known: known, inflight: map[string]*finding{}, passing: map[string]media.Track{}}
 }
 
 // Match returns the YouTube Music track of the same recording as t.
@@ -104,12 +110,24 @@ func (m *Matcher) find(ctx context.Context, t media.Track, f *finding) (media.Tr
 		close(f.done)
 	}()
 	found, whole, err := m.search(ctx, t)
+	if err == nil && !whole {
+		// Cut short as it was no longer wanted, it may have missed the
+		// closest match.
+		err = ctx.Err()
+	}
 	if err != nil {
 		f.err, f.left = err, ctx.Err() != nil
 		return media.Track{}, err
 	}
 	f.found = found
-	if m.Known != nil && whole {
+	switch {
+	case m.Known == nil:
+	case !whole:
+		m.mu.Lock()
+		m.passing[t.ID] = found
+		m.changes++
+		m.mu.Unlock()
+	default:
 		m.Known.Update(func(known *map[string]media.Track) error {
 			if *known == nil {
 				*known = map[string]media.Track{}
@@ -121,11 +139,27 @@ func (m *Matcher) find(ctx context.Context, t media.Track, f *finding) (media.Tr
 	return found, nil
 }
 
+// Version counts the changes to the matches Matched tells of.
+func (m *Matcher) Version() uint64 {
+	if m.Known == nil {
+		return 0
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.Known.Version() + m.changes
+}
+
 // Forget drops the match of a track, for when the user says it is wrong.
 func (m *Matcher) Forget(trackID string) error {
 	if m.Known == nil {
 		return nil
 	}
+	m.mu.Lock()
+	if _, ok := m.passing[trackID]; ok {
+		delete(m.passing, trackID)
+		m.changes++
+	}
+	m.mu.Unlock()
 	return m.Known.Update(func(known *map[string]media.Track) error {
 		delete(*known, trackID)
 		return nil
@@ -151,11 +185,13 @@ func (m *Matcher) known(t media.Track) (media.Track, bool) {
 	if m.Known == nil {
 		return media.Track{}, false
 	}
-	found, ok := m.Known.Get()[t.ID]
-	if !ok || anotherSong(t, found) {
-		return media.Track{}, false
+	if found, ok := m.Known.Get()[t.ID]; ok && !anotherSong(t, found) {
+		return found, true
 	}
-	return found, true
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	found, ok := m.passing[t.ID]
+	return found, ok
 }
 
 // search looks for t among songs, then among videos. A clean track whose
@@ -220,8 +256,15 @@ func anotherSong(t, found media.Track) bool {
 	if t.DurationMs == 0 || found.DurationMs == 0 || max(t.DurationMs-found.DurationMs, found.DurationMs-t.DurationMs) <= 5000 {
 		return false
 	}
-	return similarity(words(CleanTitle(t.Title)), words(CleanTitle(found.Title))) == 0.5
+	a, b := titleParts(t.Title), titleParts(found.Title)
+	return similarity(a, b) == 0.5 && strings.Join(a, "") != strings.Join(b, "")
 }
+
+// titleParts are the words of a title, "Don't" one of them, not "don" and
+// "t", which "Don't Cry" would share with "Don't Give Up".
+func titleParts(title string) []string { return words(apostrophes.Replace(CleanTitle(title))) }
+
+var apostrophes = strings.NewReplacer("'", "", "’", "")
 
 // Score rates how likely candidate is the recording of t, from 0 to 1, by
 // their titles, artists and durations, whether candidate is a song, and

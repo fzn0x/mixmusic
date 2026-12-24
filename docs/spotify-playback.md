@@ -69,11 +69,15 @@ How the match is made:
    - then 5% less for a result marked explicit when Spotify marks the
      track clean, or clean when Spotify marks it explicit: of an album's
      explicit and clean versions, the track gets its own.
-3. **The choice.** The best result plays when it scores 0.6 or more.
-   Otherwise YouTube Music has no recording close enough, and the track
-   can't play this way.
+3. **The choice.** The best result plays when it scores 0.6 or more. One
+   that shares only half of the title's words, and whose length is more
+   than 5 seconds off, is another song and never plays. When no result
+   plays, YouTube Music has no recording close enough, and the track can't
+   play this way.
 4. **The memory.** MixMusic keeps each match in `matches.json` in its
    cache folder, with its explicit mark, so a track is searched for once.
+   When one of the two searches failed, as on a poor network, the match
+   stands only until MixMusic closes.
 
 While [Hide explicit content](playing-music.md#hiding-explicit-content)
 is on, a track whose match is explicit counts as explicit, whatever

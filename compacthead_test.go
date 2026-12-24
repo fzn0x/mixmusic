@@ -185,6 +185,39 @@ func TestPinnedRowBelowTheInset(t *testing.T) {
 	}
 }
 
+// TestPinningMovesNothing scrolls a playlist's tracks until their search
+// pins under the top bar: the tracks move as far as the page scrolled, no
+// further, as the row's line under it shows.
+func TestPinningMovesNothing(t *testing.T) {
+	s := newTestShell(t)
+	p := longPlaylist(s, "yt:PLlong", "Late night drive", 80)
+	tt := tester(t, s)
+	show(s, tt, playlistPath(p.ID))
+	pin := s.hereNow().pins["playlist:"+p.ID+"-tools"]
+	if pin == nil || pin.h == 0 {
+		t.Fatalf("the playlist's search has no pin: %+v", pin)
+	}
+	scrollBy(tt, pin.at()-20-s.pageScrolled().Y())
+	if pin.pinned.Peek() {
+		t.Fatalf("20 above its pin, the search is pinned, scrolled %v, pins at %v", s.pageScrolled().Y(), pin.at())
+	}
+	track := p.Tracks[4].Title
+	was, ok := tt.Find(track)
+	if !ok {
+		t.Fatalf("no %q: %q", track, tt.Texts())
+	}
+	from := s.pageScrolled().Y()
+	scrollBy(tt, 40)
+	if !pin.pinned.Peek() {
+		t.Fatalf("20 past its pin, the search isn't pinned, scrolled %v, pins at %v", s.pageScrolled().Y(), pin.at())
+	}
+	now, _ := tt.Find(track)
+	if moved, scrolled := was.Y-now.Y, s.pageScrolled().Y()-from; math.Abs(float64(moved-scrolled)) > 0.25 {
+		t.Errorf("as the search pinned, %q moved up %v, the page %v", track, moved, scrolled)
+	}
+	settled(t, tt)
+}
+
 // TestPinnedSearch keeps the search and the sort of a playlist's tracks
 // under the top bar once the page scrolled past them, in every layout
 // design, the box keeping the focus. What the user types there shows the

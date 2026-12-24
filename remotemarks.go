@@ -10,7 +10,6 @@ package main
 import (
 	"time"
 
-	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/player"
@@ -41,14 +40,8 @@ func remoteMarks(st remote.State) seekMarks {
 // remoteSeekSlider is the remote page's seek bar of *at, from 0 to most
 // seconds: the theme's slider, or, while m marks something, the wavy
 // slider lying flat (wavy.go), which looks as the theme's does, with m's
-// marks, which tell what they are under the pointer. held hears a press
-// begin and end, let go of or not (fingerKeeps).
-func (s *shell) remoteSeekSlider(at *ui.Signal[float64], most float64, m seekMarks, held func(down bool)) ui.Element {
-	return s.fingerKeeps(at, slide{hi: most, pad: sliderPad}, held, func() ui.Element { return s.remoteSeekBar(at, most, m) }, style.Grow(1))
-}
-
-// remoteSeekBar is remoteSeekSlider as the pointer finds it.
-func (s *shell) remoteSeekBar(at *ui.Signal[float64], most float64, m seekMarks) ui.Element {
+// marks, which tell what they are under the pointer.
+func (s *shell) remoteSeekSlider(at *ui.Signal[float64], most float64, m seekMarks) ui.Element {
 	c := ui.Current()
 	if !m.any() {
 		return ui.Slider(at, 0, most).Key("remote-seek")

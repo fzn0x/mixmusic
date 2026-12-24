@@ -39,16 +39,15 @@ const sliderPad = 10
 // until it lifts (fingerKeeps). around styles the box around one on a phone
 // or a tablet, as with style.Grow where the slider grows.
 func (s *shell) slider(v *ui.Signal[float64], lo, hi float64, around ...style.Attr) ui.Element {
-	return s.fingerKeeps(v, slide{lo: lo, hi: hi, pad: sliderPad}, nil, func() ui.Element { return ui.Slider(v, lo, hi) }, around...)
+	return s.fingerKeeps(v, slide{lo: lo, hi: hi, pad: sliderPad}, func() ui.Element { return ui.Slider(v, lo, hi) }, around...)
 }
 
 func (s *shell) stepSlider(v *ui.Signal[float64], lo, hi, step float64, around ...style.Attr) ui.Element {
-	return s.fingerKeeps(v, slide{lo: lo, hi: hi, step: step, pad: sliderPad}, nil, func() ui.Element { return ui.StepSlider(v, lo, hi, step) }, around...)
+	return s.fingerKeeps(v, slide{lo: lo, hi: hi, step: step, pad: sliderPad}, func() ui.Element { return ui.StepSlider(v, lo, hi, step) }, around...)
 }
 
 // fingerKeeps returns the slider of v that build makes, which goes as o
-// says, and has a finger that drags it keep it until it lifts. held, if
-// any, hears a press begin, and end, let go of or not.
+// says, and has a finger that drags it keep it until it lifts.
 //
 // At each move MyGo asks anew which way a finger went from where it landed.
 // One that comes back past there a little higher or lower goes down the
@@ -57,26 +56,9 @@ func (s *shell) stepSlider(v *ui.Signal[float64], lo, hi, step float64, around .
 // takes the finger where it goes the other way, and sets the slider as the
 // slider does, as the player's seek bar has it (holdSeek). A finger that
 // goes down the page at first scrolls it as before.
-func (s *shell) fingerKeeps(v *ui.Signal[float64], o slide, held func(down bool), build func() ui.Element, around ...style.Attr) ui.Element {
-	hold := func(down bool) {
-		if held != nil {
-			held(down)
-		}
-	}
+func (s *shell) fingerKeeps(v *ui.Signal[float64], o slide, build func() ui.Element, around ...style.Attr) ui.Element {
 	if !onPhone {
-		sl := build()
-		if held == nil {
-			return sl
-		}
-		sl.OnPointer(func(ev ui.PointerEvent) {
-			switch {
-			case ev.Kind == ui.PointerPress && ev.Button == 0:
-				hold(true)
-			case ev.Kind == ui.PointerRelease, ev.Kind == ui.PointerCancel:
-				hold(false)
-			}
-		})
-		return sl
+		return build()
 	}
 	c := ui.Current()
 	along, across := style.Horizontal, style.Vertical
@@ -104,7 +86,6 @@ func (s *shell) fingerKeeps(v *ui.Signal[float64], o slide, held func(down bool)
 		down, slid, passing = false, false, false
 		box.DragAxis(along)
 		saves(false)
-		hold(false)
 	}
 	// The other one takes the finger at once, or the press ended.
 	passed := func() {
@@ -125,7 +106,6 @@ func (s *shell) fingerKeeps(v *ui.Signal[float64], o slide, held func(down bool)
 			default:
 				down, from = true, ev.Window
 				saves(true)
-				hold(true)
 			}
 		case ui.PointerMove:
 			x, y := ev.Window.X-from.X, ev.Window.Y-from.Y

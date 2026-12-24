@@ -1,0 +1,224 @@
+package match
+
+import (
+	"context"
+	"errors"
+	"path/filepath"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/store"
+	"github.com/fzn0x/mixmusic/internal/youtube"
+)
+
+// searchFunc is a Searcher of a function.
+type searchFunc func(ctx context.Context, filter youtube.Filter) ([]media.Item, error)
+
+func (f searchFunc) Search(ctx context.Context, _ string, filter youtube.Filter) ([]media.Item, error) {
+	return f(ctx, filter)
+}
+
+// seen is a context that tells, by closing asked, that Done was asked for:
+// in Match, by one that waits on another's search.
+type seen struct {
+	context.Context
+	once  sync.Once
+	asked chan struct{}
+}
+
+func newSeen() *seen { return &seen{Context: context.Background(), asked: make(chan struct{})} }
+
+func (s *seen) Done() <-chan struct{} {
+	s.once.Do(func() { close(s.asked) })
+	return s.Context.Done()
+}
+
+// matches is a store of the matches remembered, in a folder of the test's.
+func matches(t *testing.T) *store.File[map[string]media.Track] {
+	t.Helper()
+	known, err := store.Open(filepath.Join(t.TempDir(), "matches.json"), map[string]media.Track{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return known
+}
+
+// TestMatchOutlivesAnother has a play wait on the search a fetch ahead
+// began, which stops as the track is no longer ahead: the play searches on
+// by itself, and isn't told that YouTube Music has no such song (#1576).
+func TestMatchOutlivesAnother(t *testing.T) {
+	song := track("One More Time", "Daft Punk", 320000, false)
+	began := make(chan struct{}, 4)
+	first := true
+	m := New(searchFunc(func(ctx context.Context, _ youtube.Filter) ([]media.Item, error) {
+		// One search runs at a time, so first needs no lock.
+		held := first
+		first = false
+		began <- struct{}{}
+		if held {
+			<-ctx.Done()
+			return nil, ctx.Err()
+		}
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		return items(song), nil
+	}), matches(t))
+
+	ahead, stop := context.WithCancel(context.Background())
+	defer stop()
+	aheadErr := make(chan error, 1)
+	go func() {
+		_, err := m.Match(ahead, oneMoreTime)
+		aheadErr <- err
+	}()
+	<-began
+
+	type answer struct {
+		track media.Track
+		err   error
+	}
+	played := make(chan answer, 1)
+	play := newSeen()
+	go func() {
+		got, err := m.Match(play, oneMoreTime)
+		played <- answer{got, err}
+	}()
+	<-play.asked
+	stop()
+	if err := <-aheadErr; !errors.Is(err, context.Canceled) {
+		t.Errorf("the fetch ahead: %v", err)
+	}
+	select {
+	case got := <-played:
+		if got.err != nil || got.track.ID != song.ID {
+			t.Errorf("the play: %q, %v", got.track.ID, got.err)
+		}
+	case <-time.After(20 * time.Second):
+		t.Fatal("the play got no answer")
+	}
+}
+
+// TestMatchSharesTheAnswer gives those who wait on a search its own answer,
+// the song or its error, also with nothing remembered.
+func TestMatchSharesTheAnswer(t *testing.T) {
+	song := track("One More Time", "Daft Punk", 320000, false)
+	down := errors.New("the network is down")
+	for _, tc := range []struct {
+		name string
+		err  error
+	}{{"found", nil}, {"failed", down}} {
+		t.Run(tc.name, func(t *testing.T) {
+			began, answer := make(chan struct{}, 4), make(chan struct{})
+			m := New(searchFunc(func(context.Context, youtube.Filter) ([]media.Item, error) {
+				began <- struct{}{}
+				<-answer
+				return items(song), tc.err
+			}), nil)
+			errs := make(chan error, 2)
+			ask := func(ctx context.Context) {
+				got, err := m.Match(ctx, oneMoreTime)
+				if err == nil && got.ID != song.ID {
+					err = errors.New("matched " + got.ID)
+				}
+				errs <- err
+			}
+			go ask(context.Background())
+			<-began
+			second := newSeen()
+			go ask(second)
+			<-second.asked
+			close(answer)
+			for range 2 {
+				if err := <-errs; !errors.Is(err, tc.err) {
+					t.Errorf("err = %v, want %v", err, tc.err)
+				}
+			}
+		})
+	}
+}
+
+// TestMatchSearchFailed tells a search that failed from one that found
+// nothing: with the songs unasked, the videos' answer plays but isn't
+// remembered, and none there isn't no match.
+func TestMatchSearchFailed(t *testing.T) {
+	down := errors.New("the network is down")
+	video := track("Daft Punk - One More Time (Official Video)", "Daft Punk", 324000, true)
+	song := track("One More Time", "Daft Punk", 320000, false)
+	other := track("Something Else", "Nobody", 100000, false)
+
+	songsFail := true
+	m := New(searchFunc(func(_ context.Context, filter youtube.Filter) ([]media.Item, error) {
+		switch {
+		case filter == youtube.FilterVideos:
+			return items(video), nil
+		case songsFail:
+			return nil, down
+		}
+		return items(song), nil
+	}), matches(t))
+	if got, err := m.Match(context.Background(), oneMoreTime); err != nil || got.ID != video.ID {
+		t.Errorf("with the songs unasked: %q, %v", got.ID, err)
+	}
+	songsFail = false
+	if got, err := m.Match(context.Background(), oneMoreTime); err != nil || got.ID != song.ID {
+		t.Errorf("once they answer: %q, %v", got.ID, err)
+	}
+
+	for _, failing := range []youtube.Filter{youtube.FilterSongs, youtube.FilterVideos} {
+		m := New(searchFunc(func(_ context.Context, filter youtube.Filter) ([]media.Item, error) {
+			if filter == failing {
+				return nil, down
+			}
+			return items(other), nil
+		}), nil)
+		if _, err := m.Match(context.Background(), oneMoreTime); !errors.Is(err, down) || errors.Is(err, ErrNoMatch) {
+			t.Errorf("filter %v failing: err = %v", failing, err)
+		}
+	}
+}
+
+// loveLine is a song whose title shares a word of two with others of its
+// artist's (#1576).
+var loveLine = media.Track{ID: "sp:love", Source: media.SourceSpotify, Title: "Love Line", Artists: []media.Ref{{Name: "TWICE"}}, DurationMs: 197000}
+
+// TestBestAnotherSong passes over a song of the artist's that shares half
+// of the title's words and none of its length, unless its length says it is
+// the same.
+func TestBestAnotherSong(t *testing.T) {
+	blind := track("Blind in Love", "TWICE", 164000, false)
+	if got, ok := Best(loveLine, items(blind)); ok {
+		t.Errorf("matched %q", got.Title)
+	}
+	right := track("LOVE LINE", "TWICE", 197000, false)
+	if got, ok := Best(loveLine, items(blind, right)); !ok || got.ID != right.ID {
+		t.Errorf("beside the song: %q, %v", got.Title, ok)
+	}
+	// The same recording under a title half translated.
+	half := track("Love 線", "TWICE", 197500, false)
+	if got, ok := Best(loveLine, items(half)); !ok || got.ID != half.ID {
+		t.Errorf("of the same length: %q, %v", got.Title, ok)
+	}
+}
+
+// TestMatchDropsAnotherSong looks again for a track that another song was
+// remembered for, before Best passed it over.
+func TestMatchDropsAnotherSong(t *testing.T) {
+	known := matches(t)
+	if err := known.Set(map[string]media.Track{loveLine.ID: track("Blind in Love", "TWICE", 164000, false)}); err != nil {
+		t.Fatal(err)
+	}
+	right := track("LOVE LINE", "TWICE", 197000, false)
+	m := New(&fakeSearch{songs: items(right)}, known)
+	if got, ok := m.Matched(loveLine); ok {
+		t.Errorf("still matched to %q", got.Title)
+	}
+	if got, err := m.Match(context.Background(), loveLine); err != nil || got.ID != right.ID {
+		t.Errorf("match = %q, %v", got.Title, err)
+	}
+	if got, ok := m.Matched(loveLine); !ok || got.ID != right.ID {
+		t.Errorf("matched = %q, %v", got.Title, ok)
+	}
+}

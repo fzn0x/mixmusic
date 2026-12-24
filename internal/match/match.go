@@ -41,12 +41,23 @@ type Matcher struct {
 	Known *store.File[map[string]media.Track]
 
 	mu       sync.Mutex
-	inflight map[string]chan struct{}
+	inflight map[string]*finding
+}
+
+// finding is a search under way for a track, which others that ask for it
+// wait on: once done is closed, it holds what it found, or why it failed.
+// left is set when whoever began it stopped wanting it, which says nothing
+// of the track: those who wait search on.
+type finding struct {
+	done  chan struct{}
+	found media.Track
+	err   error
+	left  bool
 }
 
 // New returns a matcher searching yt and remembering matches in known.
 func New(yt Searcher, known *store.File[map[string]media.Track]) *Matcher {
-	return &Matcher{YouTube: yt, Known: known, inflight: map[string]chan struct{}{}}
+	return &Matcher{YouTube: yt, Known: known, inflight: map[string]*finding{}}
 }
 
 // Match returns the YouTube Music track of the same recording as t.
@@ -57,40 +68,48 @@ func (m *Matcher) Match(ctx context.Context, t media.Track) (media.Track, error)
 	case media.Owned(t.Source):
 		return media.Track{}, ErrLocal
 	}
-	if found, ok := m.known(t.ID); ok {
-		return found, nil
-	}
-	// One search per track, however many ask at once.
-	m.mu.Lock()
-	wait, running := m.inflight[t.ID]
-	if !running {
-		wait = make(chan struct{})
-		m.inflight[t.ID] = wait
-	}
-	m.mu.Unlock()
-	if running {
+	for {
+		if found, ok := m.known(t); ok {
+			return found, nil
+		}
+		// One search per track, however many ask at once.
+		m.mu.Lock()
+		f, running := m.inflight[t.ID]
+		if !running {
+			f = &finding{done: make(chan struct{})}
+			m.inflight[t.ID] = f
+		}
+		m.mu.Unlock()
+		if !running {
+			return m.find(ctx, t, f)
+		}
 		select {
-		case <-wait:
-			if found, ok := m.known(t.ID); ok {
-				return found, nil
+		case <-f.done:
+			if !f.left {
+				return f.found, f.err
 			}
-			return media.Track{}, ErrNoMatch
 		case <-ctx.Done():
 			return media.Track{}, ctx.Err()
 		}
 	}
+}
+
+// find searches for t, remembers what it found, and tells those who wait
+// on f.
+func (m *Matcher) find(ctx context.Context, t media.Track, f *finding) (media.Track, error) {
 	defer func() {
 		m.mu.Lock()
 		delete(m.inflight, t.ID)
 		m.mu.Unlock()
-		close(wait)
+		close(f.done)
 	}()
-
-	found, err := m.search(ctx, t)
+	found, whole, err := m.search(ctx, t)
 	if err != nil {
+		f.err, f.left = err, ctx.Err() != nil
 		return media.Track{}, err
 	}
-	if m.Known != nil {
+	f.found = found
+	if m.Known != nil && whole {
 		m.Known.Update(func(known *map[string]media.Track) error {
 			if *known == nil {
 				*known = map[string]media.Track{}
@@ -123,21 +142,29 @@ func (m *Matcher) Matched(t media.Track) (media.Track, bool) {
 	case media.Owned(t.Source):
 		return media.Track{}, false
 	}
-	return m.known(t.ID)
+	return m.known(t)
 }
 
-func (m *Matcher) known(id string) (media.Track, bool) {
+// known returns the match remembered of t, unless it is another song of the
+// artist's, which MixMusic up to 0.5.15 took for it (#1576).
+func (m *Matcher) known(t media.Track) (media.Track, bool) {
 	if m.Known == nil {
 		return media.Track{}, false
 	}
-	found, ok := m.Known.Get()[id]
-	return found, ok
+	found, ok := m.Known.Get()[t.ID]
+	if !ok || anotherSong(t, found) {
+		return media.Track{}, false
+	}
+	return found, true
 }
 
 // search looks for t among songs, then among videos. A clean track whose
 // closest song is explicit looks among the videos too, for a clean one,
-// and takes the explicit song when there is none (#583).
-func (m *Matcher) search(ctx context.Context, t media.Track) (media.Track, error) {
+// and takes the explicit song when there is none (#583). whole is false when
+// one of the two searches it made failed: it may have held a closer match, so
+// this one isn't to be remembered. Without a match either, the failure is the
+// error, not ErrNoMatch.
+func (m *Matcher) search(ctx context.Context, t media.Track) (match media.Track, whole bool, err error) {
 	query := t.Title
 	if len(t.Artists) > 0 {
 		query += " " + t.Artists[0].Name
@@ -155,27 +182,28 @@ func (m *Matcher) search(ctx context.Context, t media.Track) (media.Track, error
 		switch {
 		case !ok:
 		case t.Explicit || !best.Explicit:
-			return best, nil
+			return best, len(errs) == 0, nil
 		case !found:
 			explicit, found = best, true
 		}
 	}
 	if found {
-		return explicit, nil
+		return explicit, len(errs) == 0, nil
 	}
-	if len(errs) == 2 {
-		return media.Track{}, errors.Join(errs...)
+	if len(errs) > 0 {
+		return media.Track{}, false, errors.Join(errs...)
 	}
-	return media.Track{}, ErrNoMatch
+	return media.Track{}, true, ErrNoMatch
 }
 
 // Best returns the candidate closest to t, if one is close enough: of two
-// alike, the one marked explicit, or clean, as t is (Score).
+// alike, the one marked explicit, or clean, as t is (Score). Another song of
+// the artist's is none (anotherSong).
 func Best(t media.Track, candidates []media.Item) (media.Track, bool) {
 	var best media.Track
 	bestScore := 0.0
 	for _, c := range candidates {
-		if c.Kind != media.ItemTrack {
+		if c.Kind != media.ItemTrack || anotherSong(t, *c.Track) {
 			continue
 		}
 		if s := Score(t, *c.Track); s > bestScore {
@@ -183,6 +211,16 @@ func Best(t media.Track, candidates []media.Item) (media.Track, bool) {
 		}
 	}
 	return best, bestScore >= threshold
+}
+
+// anotherSong tells that found shares just half the words of t's title, and
+// not its length: the artist's "Blind in Love" for "Love Line", which its
+// artist alone would have pass for it (#1576).
+func anotherSong(t, found media.Track) bool {
+	if t.DurationMs == 0 || found.DurationMs == 0 || max(t.DurationMs-found.DurationMs, found.DurationMs-t.DurationMs) <= 5000 {
+		return false
+	}
+	return similarity(words(CleanTitle(t.Title)), words(CleanTitle(found.Title))) == 0.5
 }
 
 // Score rates how likely candidate is the recording of t, from 0 to 1, by

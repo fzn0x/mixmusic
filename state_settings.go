@@ -48,9 +48,9 @@ type stateSettings struct {
 // the slider under the user's hand.
 const slideSaveAfter = 250 * time.Millisecond
 
-// slideHoldMost is the longest a save waits for a held slider to be let
-// go: one that never tells its release, as one whose page went from under
-// the pointer, delays the save no longer.
+// slideHoldMost is the longest a save waits for a held slider that stays
+// still to be let go: one that never tells its release, as one whose page
+// went from under the pointer, delays the save no longer.
 const slideHoldMost = 5 * time.Second
 
 // saveSoon saves the settings when the slider of key has not moved for
@@ -66,6 +66,11 @@ func (s *shell) saveSoon(key string) {
 	if s.slideSaves == nil {
 		s.slideSaves = map[string]func(){}
 	}
+	if s.slideCap != nil {
+		// Still in the hand, which the save would take it from.
+		s.slideCap()
+		s.capSlide()
+	}
 	s.slideSaves[key] = s.ctx.After(slideSaveAfter, func() {
 		delete(s.slideSaves, key)
 		s.saveSlid()
@@ -79,13 +84,7 @@ func (s *shell) saveSlid() {
 	if s.slideHolds > 0 && s.ctx != nil {
 		if !s.slideDue {
 			s.slideDue = true
-			s.slideCap = s.ctx.After(slideHoldMost, func() {
-				s.slideCap = nil
-				if s.slideDue {
-					s.slideDue = false
-					s.save()
-				}
-			})
+			s.capSlide()
 		}
 		return
 	}
@@ -95,6 +94,18 @@ func (s *shell) saveSlid() {
 		s.slideCap = nil
 	}
 	s.save()
+}
+
+// capSlide has the save that waits for a held slider come after
+// slideHoldMost all the same.
+func (s *shell) capSlide() {
+	s.slideCap = s.ctx.After(slideHoldMost, func() {
+		s.slideCap = nil
+		if s.slideDue {
+			s.slideDue = false
+			s.save()
+		}
+	})
 }
 
 // slideHold is the OnPress of a slider that saves with saveSoon: while

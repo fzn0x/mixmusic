@@ -1,5 +1,7 @@
 package com.github.fzn0x.mixmusic.internal.phoneaudio
 
+import android.app.Activity
+import android.app.Application
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -20,6 +22,7 @@ import android.media.MediaMetadata
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -68,22 +71,27 @@ internal class PlaybackSession : Session {
     @Volatile private var playing = false
 
     // playingNow tells whether music plays, as shown last, from any
-    // thread: a call that took no audio focus pauses it (UsbCalls), and a
-    // USB DAC no music plays to goes back to Android as MixMusic is left.
+    // thread: a USB DAC no music plays to goes back to Android as MixMusic
+    // is left.
     internal val playingNow: Boolean get() = playing
 
     // stay is why MixMusic stays in the foreground, as shown last, and stays
     // whether it still does: not once it stayed for as long as stay has it.
-    private var stay = Stay.NONE
-    private var stays = false
+    @Volatile private var stay = Stay.NONE
+    @Volatile private var stays = false
     private val leave = Runnable {
         stays = false
         stayAwake(false)
+        // A track that waits shows as paused from now on: MixMusic no longer
+        // plays it on by itself, and a press on Play stays for it again.
+        if (stay == Stay.WAITING) last?.let { showNow(it) }
         PlaybackService.leave()
     }
 
-    // playsOn tells whether MixMusic stays to play, or to play on once the
-    // network answers: swiping the app away from Recent Apps leaves it then.
+    // playsOn tells, from any thread, whether MixMusic stays to play, or to
+    // play on once the network answers: swiping the app away from Recent Apps
+    // leaves it then, and a call that took no audio focus pauses it
+    // (UsbCalls).
     internal val playsOn: Boolean get() = stays && stay.playsOn
     private var resumeOnGain = false
     private var focus: AudioFocusRequest? = null
@@ -92,6 +100,19 @@ internal class PlaybackSession : Session {
     private var cover = ByteArray(0)
     private var coverBitmap: Bitmap? = null
     private var last: NowPlaying? = null
+
+    // seen has a track that waits, or plays with its service refused, stay
+    // in the foreground again once MixMusic is on the screen, where Android
+    // lets it: the player tells nothing new then.
+    private val seen = object : Application.ActivityLifecycleCallbacks {
+        override fun onActivityCreated(activity: Activity, state: Bundle?) {}
+        override fun onActivityStarted(activity: Activity) {}
+        override fun onActivityResumed(activity: Activity) = stayAgain()
+        override fun onActivityPaused(activity: Activity) {}
+        override fun onActivityStopped(activity: Activity) {}
+        override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) {}
+        override fun onActivityDestroyed(activity: Activity) {}
+    }
 
     init {
         main.post {
@@ -107,6 +128,7 @@ internal class PlaybackSession : Session {
             launchIntent()?.let { s.setSessionActivity(it) }
             session = s
             current = this
+            (ctx.applicationContext as? Application)?.registerActivityLifecycleCallbacks(seen)
         }
     }
 
@@ -117,7 +139,18 @@ internal class PlaybackSession : Session {
     }
 
     internal fun tell(command: Command, position: Duration = Duration.ZERO) {
+        // The player has nothing new to show of a track it still has waiting.
+        if (command == Command.COMMAND_PLAY) main.post { stayAgain() }
         for (f in asks.values) f(command, position)
+    }
+
+    // stayAgain stays in the foreground anew for a track that plays, or waits
+    // to, once MixMusic left it, or Android refused it.
+    private fun stayAgain() {
+        val info = last ?: return
+        if (!stay.playsOn || stays && PlaybackService.inForeground) return
+        stay = Stay.NONE
+        showNow(info)
     }
 
     override fun show(info: NowPlaying) {
@@ -138,7 +171,19 @@ internal class PlaybackSession : Session {
         coverBitmap?.let { meta.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, it) }
         s.setMetadata(meta.build())
         val rate = if (info.rate > 0) info.rate.toFloat() else 1f
-        val next = stayFor(info.playing, info.waiting)
+        val next = stayFor(info.playing, info.waiting, resumeOnGain)
+        if (next != stay) {
+            main.removeCallbacks(leave)
+            // Paused, it leaves the foreground only after a while: one track
+            // ends, or breaks off, a moment before the next loads, and
+            // Android 12 and later let no app in the background come back to
+            // it. Paused after it left, it stays out.
+            stay = next
+            stays = stays || next.playsOn
+            stayAwake(stays && next != Stay.HELD)
+            if (stays) next.leavesAfter?.let { main.postDelayed(leave, it) }
+        }
+        val on = playsOn
         s.setPlaybackState(
             PlaybackState.Builder()
                 .setActions(ACTIONS)
@@ -146,7 +191,7 @@ internal class PlaybackSession : Session {
                     // A track that waits for the network shows as playing,
                     // at no speed: STATE_BUFFERING would leave Android 13's
                     // controls, and headphones' key, no way to pause it.
-                    if (next.playsOn) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,
+                    if (on) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,
                     info.position.inWholeMilliseconds,
                     if (info.playing) rate else 0f,
                     SystemClock.elapsedRealtime(),
@@ -157,19 +202,8 @@ internal class PlaybackSession : Session {
         last = info
         playing = info.playing
         if (playing) holdFocus()
-        hearNoisy(next.playsOn)
-        if (next != stay) {
-            main.removeCallbacks(leave)
-            // Paused, it leaves the foreground only after a while: one track
-            // ends, or breaks off, a moment before the next loads, and
-            // Android 12 and later let no app in the background come back to
-            // it. Paused after it left, it stays out.
-            stay = next
-            stays = stays || next.playsOn
-            stayAwake(stays)
-            if (stays) next.leavesAfter?.let { main.postDelayed(leave, it) }
-        }
-        PlaybackService.show(ctx, notification(info), playsOn)
+        hearNoisy(on)
+        PlaybackService.show(ctx, notification(info, on), on)
     }
 
     override fun clear() {
@@ -210,17 +244,13 @@ internal class PlaybackSession : Session {
         clearNow()
         session?.release()
         session = null
+        (ctx.applicationContext as? Application)?.unregisterActivityLifecycleCallbacks(seen)
         if (current === this) current = null
     }
 
     override fun close() {
         asks.clear()
-        main.post {
-            clearNow()
-            session?.release()
-            session = null
-            if (current === this) current = null
-        }
+        main.post { end() }
     }
 
     // The audio focus: another app's sound pauses music for good, or for a
@@ -255,6 +285,9 @@ internal class PlaybackSession : Session {
             AudioManager.AUDIOFOCUS_LOSS -> {
                 resumeOnGain = false
                 dropFocus()
+                // What a call paused no longer plays on: it leaves the
+                // foreground as any other pause does.
+                if (stay == Stay.HELD) last?.let { showNow(it) }
                 tell(Command.COMMAND_PAUSE)
                 UsbDacs.focusLost()
             }
@@ -318,8 +351,7 @@ internal class PlaybackSession : Session {
 
     // The notification of the media session, whose controls Android 13 and
     // later take from the session's state, and older ones from its actions.
-    private fun notification(info: NowPlaying): Notification {
-        val plays = info.playing || info.waiting
+    private fun notification(info: NowPlaying, plays: Boolean): Notification {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         if (nm != null && nm.getNotificationChannel(CHANNEL) == null) {
             nm.createNotificationChannel(NotificationChannel(CHANNEL, "Playback", NotificationManager.IMPORTANCE_LOW))
@@ -398,7 +430,8 @@ class PlaybackService : Service() {
             } catch (e: RuntimeException) {
                 // As a start from the background, which Android 12 and later
                 // refuse to most: the music plays on while the app is seen.
-                // What it shows next tries again.
+                // What it shows next tries again, as once MixMusic is seen
+                // (stayAgain).
                 foreground = false
                 Log.w(TAG, "mixmusic: the playback service can't stay in the foreground: $e")
             }
@@ -438,6 +471,9 @@ class PlaybackService : Service() {
         @Volatile private var notification: Notification? = null
         @Volatile private var foreground = false
 
+        /** Whether the service is in the foreground, or on its way there. */
+        internal val inForeground: Boolean get() = foreground
+
         fun intent(ctx: Context, command: Command): PendingIntent {
             val i = Intent(ctx, PlaybackService::class.java).putExtra(EXTRA_COMMAND, command.value)
             return PendingIntent.getService(ctx, command.ordinal + 1, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -454,7 +490,7 @@ class PlaybackService : Service() {
                     return
                 } catch (e: RuntimeException) {
                     // What it shows next tries again, as once MixMusic is
-                    // seen, and Android lets it.
+                    // seen, and Android lets it (stayAgain).
                     foreground = false
                     Log.w(TAG, "mixmusic: the playback service can't start: $e")
                 }

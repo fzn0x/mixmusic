@@ -18,6 +18,11 @@ internal const val STAY_WAITING = 10 * 60_000L
 // over one that can't play, with the time a radio takes to come.
 internal const val STAY_PAUSED = 30_000L
 
+// STAY_HELD is how long it stays for a call, or another app's sound that
+// took over for a while, to play on once that ends: Android 12 and later
+// don't let the music back in the foreground then either.
+internal const val STAY_HELD = 60 * 60_000L
+
 /** Why MixMusic stays in the foreground, and how long: null for as long as that is so. */
 internal enum class Stay(val leavesAfter: Long?) {
     /** Music plays, or loads to play. */
@@ -26,17 +31,21 @@ internal enum class Stay(val leavesAfter: Long?) {
     /** The track waits for the network, to play on once it answers. */
     WAITING(STAY_WAITING),
 
+    /** A call paused it, after which it plays on. */
+    HELD(STAY_HELD),
+
     /** Nothing plays, nor is to. */
     NONE(STAY_PAUSED);
 
-    /** Whether music plays, or plays on by itself. */
-    val playsOn: Boolean get() = this != NONE
+    /** Whether music plays, or plays on by itself, and needs the CPU for it. */
+    val playsOn: Boolean get() = this == PLAYING || this == WAITING
 }
 
 // stayFor is why MixMusic stays for what the player tells: playing, or
-// waiting for the network to play on.
-internal fun stayFor(playing: Boolean, waiting: Boolean): Stay = when {
+// waiting for the network to play on; held is whether a call paused it.
+internal fun stayFor(playing: Boolean, waiting: Boolean, held: Boolean): Stay = when {
     playing -> Stay.PLAYING
     waiting -> Stay.WAITING
+    held -> Stay.HELD
     else -> Stay.NONE
 }

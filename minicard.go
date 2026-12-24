@@ -83,7 +83,7 @@ func (s *shell) miniCardLine() {
 				if text == lines[at].Text {
 					words = lines[at].Words
 				}
-				side := s.lineSide(ly, lines[at], text, lineWay())
+				side := s.lineSide(ly, lines[at], text, func(i int) string { return notchLine(lines, latin, how, i) }, lineWay())
 				s.lyricsTextWith(text, words, lyricsTextOptions{size: k.bodySize(), ink: now.ink, shift: s.lyricsShift(t, ly), side: side}).Style(style.MinWidth(0))
 			})
 			// The credit shows for the first seconds of the song.

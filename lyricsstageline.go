@@ -49,12 +49,13 @@ type stageLine struct {
 }
 
 // ballNext is the line after the one sung, as the ball goes on to it: set
-// where that line has its words timed, with the text it shows and its first
-// word.
+// where that line has its words timed, with the text it shows, its first
+// word, and the side it lines up on.
 type ballNext struct {
 	ok   bool
 	text string
 	word lyrics.Word
+	side mygostyle.Alignment
 }
 
 // stageLine shows a line of lyrics in the style: the line sung now whole,
@@ -208,7 +209,7 @@ func (s *shell) stageLineView(v stageLineView) ui.Element {
 		v.feed = &ballFeed{
 			rig: v.rig, look: ballLook{ink: stageInk, radius: min(max(0.11*size, 4), 12)},
 			line: v.line, motion: v.motion, top: top, col: col,
-			hasNext: v.next.ok, nextText: v.next.text, nextWord: v.next.word,
+			hasNext: v.next.ok, nextText: v.next.text, nextWord: v.next.word, nextSide: v.next.side,
 		}
 	}
 	blur := v.blur * v.scale

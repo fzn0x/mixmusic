@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"time"
 	"unicode"
 
@@ -37,15 +38,35 @@ func (s *shell) lyricsSpacing() float32 { return float32(max(s.set.LyricsSpacing
 // lineSide is the side of a view of the direction dir that line, of the
 // lyrics ly, which shows text, lines up on: its singer's, in a duet whose
 // singers are set apart, else Settings'. A line that reads right to left in
-// a view that reads left to right mirrors either.
-func (s *shell) lineSide(ly lyrics.Lyrics, line lyrics.Line, text string, dir ui.Direction) style.Alignment {
+// a view that reads left to right mirrors Settings', and lyrics that do, by
+// the lines shown says the view shows, mirror the singers', who stay apart
+// where each sings in a language of their own. A line without letters, as
+// the ♪ of a break, is with the lyrics' lines.
+func (s *shell) lineSide(ly lyrics.Lyrics, line lyrics.Line, text string, shown func(i int) string, dir ui.Direction) style.Alignment {
 	if s.set.LyricsDuets {
 		if side, ok := duetSide(ly, line.Singer); ok {
-			return mirrored(side, text, dir)
+			return mirrored(side, firstWords(len(ly.Lines), shown), dir)
 		}
+	}
+	if !hasLetters(text) {
+		text = firstWords(len(ly.Lines), shown)
 	}
 	return alignedSide(s.set.LyricsAlign, text, dir)
 }
+
+// firstWords is the first of the n lines of lyrics, as shown says them, that
+// has letters, "" for none: the lyrics read the way it does.
+func firstWords(n int, shown func(i int) string) string {
+	for i := range n {
+		if text := shown(i); hasLetters(text) {
+			return text
+		}
+	}
+	return ""
+}
+
+// hasLetters tells whether text has a letter, which it reads by.
+func hasLetters(text string) bool { return strings.ContainsFunc(text, unicode.IsLetter) }
 
 // alignedSide is the side of a view of the direction dir that a line of
 // text lines up on, as Settings' Alignment a says: a line that reads right

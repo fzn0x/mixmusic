@@ -146,7 +146,7 @@ func (s *shell) lyricPreview() {
 						v.words, v.active = previewWordsOf(line), true
 						v.rig, v.line, v.motion = &ls.previewBall, line, s.set.LyricsBallMotion
 						next := previewWordsOf(line + 1)
-						v.next = ballNext{ok: true, text: lines[(line+1)%n], word: next[0]}
+						v.next = ballNext{ok: true, text: lines[(line+1)%n], word: next[0], side: alignedSide(s.set.LyricsAlign, lines[(line+1)%n], lineWay())}
 					}
 					s.stageLineView(v)
 				}

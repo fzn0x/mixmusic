@@ -51,7 +51,9 @@ var (
 // downloads from the start in the background and keeps in memory, so that
 // reading again and seeking back cost nothing. A read far beyond the
 // download has it start again there. A track it downloads whole from its
-// start goes to the cache, as one the page played to its end did.
+// start goes to the cache, as one the page played to its end did. Once
+// all of it came, a copy on this computer with the same bytes is read in
+// place of the memory (sourcefile.go).
 type Source struct {
 	p       *Proxy
 	videoID string
@@ -81,6 +83,12 @@ type Source struct {
 	// local is set when the last download's audio came from this
 	// computer: from what is kept, as a download, or from the cache.
 	local bool
+
+	// file is the copy on this computer of the audio that the source
+	// reads once all of it came, in place of spans, which it drops; and
+	// sparing is set once it looked for one (spareWhole).
+	file    localCopy
+	sparing bool
 }
 
 // span is bytes of the audio, from off.
@@ -181,6 +189,7 @@ func (s *Source) finish(d *download) {
 	if s.first == d {
 		// What it brought is kept; another serves the reads.
 		s.first = nil
+		s.spareWhole()
 		return
 	}
 	if s.dl != d {
@@ -194,6 +203,7 @@ func (s *Source) finish(d *download) {
 			s.err = ErrLoad
 		}
 	}
+	s.spareWhole()
 	s.cond.Broadcast()
 }
 
@@ -241,6 +251,22 @@ func (s *Source) Read(b []byte) (int, error) {
 		}
 		if s.size >= 0 && s.pos >= s.size {
 			return 0, io.EOF
+		}
+		if f := s.file; f != nil {
+			// Read outside mu, as a seek or Wake needn't wait on the disk:
+			// a read from where the source no longer is reads again.
+			pos := s.pos
+			s.mu.Unlock()
+			n, err := readCopy(f, b, pos)
+			s.mu.Lock()
+			if s.closed {
+				return 0, errClosed
+			}
+			if s.pos != pos {
+				continue
+			}
+			s.pos += int64(n)
+			return n, err
 		}
 		i := sort.Search(len(s.spans), func(i int) bool { return s.spans[i].end() > s.pos })
 		if i < len(s.spans) && s.spans[i].off <= s.pos {
@@ -345,6 +371,10 @@ func (s *Source) Close() error {
 	s.mu.Lock()
 	s.closed = true
 	s.dl, s.first = nil, nil
+	if s.file != nil {
+		s.file.Close()
+		s.file = nil
+	}
 	s.cond.Broadcast()
 	s.mu.Unlock()
 	return nil
@@ -429,8 +459,10 @@ func (w *sourceWriter) Write(b []byte) (int, error) {
 	var kept bool
 	for {
 		kept = s.first == d
-		if s.dl != d && !kept {
-			return 0, errDropped // closed, or another took over: the proxy stops
+		if s.dl != d && !kept || s.file != nil {
+			// Closed, or another took over, or the source reads the copy
+			// on this computer: the proxy stops.
+			return 0, errDropped
 		}
 		if w.status != http.StatusOK && w.status != http.StatusPartialContent {
 			return len(b), nil // the text of an error

@@ -3,8 +3,9 @@ package stream
 import (
 	"errors"
 	"io"
-	"os"
 	"sort"
+
+	"github.com/fzn0x/mixmusic/internal/store"
 )
 
 // ErrNotDownloaded is why audio can't be read without the network: the
@@ -38,7 +39,7 @@ func (p *Proxy) Downloaded(videoID string) (io.ReadSeekCloser, error) {
 		}
 	} else if f, ok := p.Kept.(Filed); ok {
 		if path, ok := f.File(videoID); ok {
-			if file, err := os.Open(path); err == nil {
+			if file, err := store.OpenShared(path); err == nil {
 				return file, nil
 			}
 		}
@@ -91,10 +92,17 @@ type downloaded struct {
 func (d *downloaded) Read(b []byte) (int, error) {
 	s := d.s
 	s.mu.Lock()
-	defer s.mu.Unlock()
 	if s.size >= 0 && d.pos >= s.size {
+		s.mu.Unlock()
 		return 0, io.EOF
 	}
+	if f := s.file; f != nil {
+		s.mu.Unlock()
+		n, err := readCopy(f, b, d.pos)
+		d.pos += int64(n)
+		return n, err
+	}
+	defer s.mu.Unlock()
 	i := sort.Search(len(s.spans), func(i int) bool { return s.spans[i].end() > d.pos })
 	if i < len(s.spans) && s.spans[i].off <= d.pos {
 		sp := s.spans[i]

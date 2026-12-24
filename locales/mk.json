@@ -3151,6 +3151,7 @@
   "phoneMusicDenied": "Android не му дозволува на MixMusic да ги чита песните. Дозволете го тоа во „Поставки › Апликации › MixMusic › Дозволи“ на Android.",
   "phoneMusicEmptyTitle": "Сè уште нема ништо на овој уред",
   "phoneMusicFilesText": "Песните во папката на MixMusic во апликацијата „Files“ се пуштаат тука: додајте некои таму, под „On My iPhone“ или „On My iPad“, или тука. MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus и Vorbis.",
+  "phoneMusicLeftOut": "Изоставено од библиотеката",
   "phoneMusicSettingsGroup": "Музика на овој уред",
   "phoneNotifyEpisodesAbout": "Јави за секоја емисија што ја следиш и која има нова епизода. MixMusic проверува додека е отворен или пушта, а не откако системот ќе го затвори.",
   "phoneNotifyGroup": "Известувања",

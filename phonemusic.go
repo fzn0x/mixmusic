@@ -10,11 +10,13 @@ package main
 import (
 	"context"
 	"runtime"
+	"slices"
 
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/localfiles"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -137,14 +139,44 @@ func (s *shell) phoneMusicSettings() {
 			}
 		}, "local", "files", "library", "music", "mp3", "flac", "phone")
 		if lf.PhoneAllowed() {
-			// The files it skipped too, as a computer's folder tells
-			// them: one MixMusic can't play is no track (#1107).
-			for _, folder := range lf.PhoneFolders() {
-				s.rowWith(folder, func() { s.folderLine(st, folderStatus(st, folder)) }, func() {}, folder)
+			folders := lf.PhoneFolders()
+			for i, folder := range folders {
+				s.phoneFolderRow(st, i, folder, len(folders) > 1)
 			}
 		}
 		// A phone's folder holds voice notes and the like too (#645).
 		s.leaveOutRows()
 		s.ownFilesRow()
 	})
+}
+
+// phoneFolderRow is the row of folder, the phone's folder i: its tracks,
+// and the files it skipped, as a computer's folder tells them, since one
+// MixMusic can't play is no track (#1107). Where the phone has more than
+// one, choice has a switch leave it out of the library, as Recordings,
+// whose calls and voice notes are no music (#1585).
+func (s *shell) phoneFolderRow(st localfiles.Status, i int, folder string, choice bool) {
+	is := func(p string) bool { return settings.SamePath(p, folder) }
+	out := slices.ContainsFunc(s.set.LeftOutFolders, is)
+	s.rowWith(folder, func() {
+		if out {
+			ui.Text(locales.PhoneMusicLeftOut())
+			return
+		}
+		s.folderLine(st, folderStatus(st, folder))
+	}, func() {
+		if !choice {
+			return
+		}
+		held := ui.NewSignal(!out)
+		s.switchOf(held, folder).Key("phone-folder-" + count(i)).OnChange(func() {
+			left := slices.DeleteFunc(slices.Clone(s.set.LeftOutFolders), is)
+			if !held.Peek() {
+				left = append(left, folder)
+			}
+			s.set.LeftOutFolders = left
+			s.save()
+			s.touch()
+		})
+	}, folder, "exclude", "leave out", "scan")
 }

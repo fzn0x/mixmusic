@@ -48808,6 +48808,26 @@ func (msgs Messages) PhoneMusicFilesText() string {
 	return Catalog.Format(msgs.locale, "phoneMusicFilesText", nil)
 }
 
+// PhoneMusicLeftOut says "Left out of the library"
+// in the language the app shows.
+//
+// On Android, in Settings › Playback › Music on this device: under a
+// folder of the device, as /sdcard/Recordings, whose switch is off, in
+// place of how many tracks it holds. MixMusic doesn't read its files.
+func PhoneMusicLeftOut() string {
+	return Catalog.Say("phoneMusicLeftOut", nil)
+}
+
+// PhoneMusicLeftOut says "Left out of the library"
+// in the language of msgs.
+//
+// On Android, in Settings › Playback › Music on this device: under a
+// folder of the device, as /sdcard/Recordings, whose switch is off, in
+// place of how many tracks it holds. MixMusic doesn't read its files.
+func (msgs Messages) PhoneMusicLeftOut() string {
+	return Catalog.Format(msgs.locale, "phoneMusicLeftOut", nil)
+}
+
 // PhoneMusicSettingsGroup says "Music on this device"
 // in the language the app shows.
 //

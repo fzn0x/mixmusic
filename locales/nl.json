@@ -3151,6 +3151,7 @@
   "phoneMusicDenied": "Android laat MixMusic de nummers niet lezen. Sta het toe in Instellingen › Apps › MixMusic › Rechten van Android.",
   "phoneMusicEmptyTitle": "Nog niets op dit apparaat",
   "phoneMusicFilesText": "De nummers in de map van MixMusic in de Bestanden-app spelen hier af: voeg er daar een paar toe, onder Op mijn iPhone of Op mijn iPad, of hier. MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus en Vorbis.",
+  "phoneMusicLeftOut": "Uitgesloten van de bibliotheek",
   "phoneMusicSettingsGroup": "Muziek op dit apparaat",
   "phoneNotifyEpisodesAbout": "Meldt elk programma dat je volgt met een nieuwe aflevering. MixMusic controleert dit terwijl de app open is of speelt, niet nadat het systeem de app heeft gesloten.",
   "phoneNotifyGroup": "Meldingen",

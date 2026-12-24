@@ -3151,6 +3151,7 @@
   "phoneMusicDenied": "AndroidがMixMusicに曲の読み取りを許可していません。Androidの「設定 › アプリ › MixMusic › 権限」で許可してください。",
   "phoneMusicEmptyTitle": "このデバイスにはまだ何もありません",
   "phoneMusicFilesText": "「ファイル」AppのMixMusicフォルダーにある曲がここで再生されます。「このiPhone内」または「このiPad内」で追加するか、ここで追加してください。MP3、FLAC、ALAC、WAV、AIFF、M4A、AAC、WebM、Opus、Vorbisに対応しています。",
+  "phoneMusicLeftOut": "ライブラリから除外",
   "phoneMusicSettingsGroup": "このデバイスの音楽",
   "phoneNotifyEpisodesAbout": "フォローしている番組に新しいエピソードがあれば通知します。MixMusicは、開いているか再生中のときに確認します。システムが閉じた後には確認しません。",
   "phoneNotifyGroup": "通知",

@@ -3151,6 +3151,7 @@
   "phoneMusicDenied": "Android, MixMusic'in şarkıları okumasına izin vermiyor. Android'de Ayarlar › Uygulamalar › MixMusic › İzinler bölümünden izin verin.",
   "phoneMusicEmptyTitle": "Bu cihazda henüz hiçbir şey yok",
   "phoneMusicFilesText": "Dosyalar uygulamasındaki MixMusic klasöründe bulunan şarkılar burada çalar: oraya, “iPhone'umda” veya “iPad'imde” konumuna ya da buradan şarkı ekleyin. MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus ve Vorbis.",
+  "phoneMusicLeftOut": "Kitaplığın dışında tutuluyor",
   "phoneMusicSettingsGroup": "Bu cihazdaki müzik",
   "phoneNotifyEpisodesAbout": "Takip ettiğiniz her programda yeni bölüm çıktığında bildirir. MixMusic bunu uygulama açıkken ya da çalarken kontrol eder, sistem kapattıktan sonra değil.",
   "phoneNotifyGroup": "Bildirimler",

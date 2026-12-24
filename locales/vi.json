@@ -3151,6 +3151,7 @@
   "phoneMusicDenied": "Android không cho MixMusic đọc các bài hát. Hãy cho phép trong Cài đặt › Ứng dụng › MixMusic › Quyền của Android.",
   "phoneMusicEmptyTitle": "Chưa có gì trên thiết bị này",
   "phoneMusicFilesText": "Các bài hát trong thư mục của MixMusic trong ứng dụng Tệp phát ở đây: hãy thêm vài bài vào đó, trong “Trên iPhone của tôi” hoặc “Trên iPad của tôi”, hoặc thêm ở đây. MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus và Vorbis.",
+  "phoneMusicLeftOut": "Không đưa vào thư viện",
   "phoneMusicSettingsGroup": "Nhạc trên thiết bị này",
   "phoneNotifyEpisodesAbout": "Thông báo khi chương trình bạn theo dõi có tập mới. MixMusic kiểm tra khi ứng dụng đang mở hoặc đang phát, không phải sau khi hệ thống đã đóng nó.",
   "phoneNotifyGroup": "Thông báo",

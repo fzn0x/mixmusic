@@ -3151,6 +3151,7 @@
   "phoneMusicDenied": "Android ei luba MixMusicul laule lugeda. Luba see Androidi jaotises Seaded › Rakendused › MixMusic › Load.",
   "phoneMusicEmptyTitle": "Selles seadmes pole veel midagi",
   "phoneMusicFilesText": "Rakenduse „Files” MixMusicu kaustas olevad laulud mängivad siin: lisa sinna mõni, asukohas „On My iPhone” või „On My iPad”, või siit. MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus ja Vorbis.",
+  "phoneMusicLeftOut": "Meediateegist välja jäetud",
   "phoneMusicSettingsGroup": "Muusika selles seadmes",
   "phoneNotifyEpisodesAbout": "Teata iga jälgitava saate uuest episoodist. MixMusic kontrollib seda, kui see on avatud või mängib, mitte siis, kui süsteem on selle sulgenud.",
   "phoneNotifyGroup": "Teatised",

@@ -3151,6 +3151,7 @@
   "phoneMusicDenied": "Android non permite que MixMusic lea as cancións. Permíteo en Configuración › Aplicacións › MixMusic › Permisos de Android.",
   "phoneMusicEmptyTitle": "Aínda non hai nada neste dispositivo",
   "phoneMusicFilesText": "As cancións do cartafol de MixMusic na aplicación “Files” reprodúcense aquí: engade algunhas alí, en “On My iPhone” ou “On My iPad”, ou desde aquí. MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus e Vorbis.",
+  "phoneMusicLeftOut": "Excluído da biblioteca",
   "phoneMusicSettingsGroup": "Música neste dispositivo",
   "phoneNotifyEpisodesAbout": "Avisa de cada programa que sigas que teña un episodio novo. MixMusic comproba mentres está aberto ou reproducindo, non despois de que o sistema o peche.",
   "phoneNotifyGroup": "Notificacións",

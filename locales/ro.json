@@ -3151,6 +3151,7 @@
   "phoneMusicDenied": "Android nu îi permite lui MixMusic să citească melodiile. Permite acest lucru în Android, în Setări › Aplicații › MixMusic › Permisiuni.",
   "phoneMusicEmptyTitle": "Încă nimic pe acest dispozitiv",
   "phoneMusicFilesText": "Melodiile din folderul MixMusic din aplicația Fișiere se redau aici: adaugă câteva acolo, în Pe iPhone-ul meu sau Pe iPad-ul meu, ori aici. MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus și Vorbis.",
+  "phoneMusicLeftOut": "Exclus din bibliotecă",
   "phoneMusicSettingsGroup": "Muzică pe acest dispozitiv",
   "phoneNotifyEpisodesAbout": "Te anunță despre fiecare emisiune pe care o urmărești și care are un episod nou. MixMusic verifică cât timp este deschis sau redă, nu după ce sistemul l-a închis.",
   "phoneNotifyGroup": "Notificări",

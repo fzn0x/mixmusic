@@ -3150,6 +3150,7 @@
   "phoneMusicDenied": "Android, MixMusic ને ગીતો વાંચવા દેતું નથી. Android ના સેટિંગ › ઍપ › MixMusic › પરવાનગીઓમાં તેની મંજૂરી આપો.",
   "phoneMusicEmptyTitle": "આ ડિવાઇસ પર હજી કંઈ નથી",
   "phoneMusicFilesText": "“Files” ઍપમાં MixMusic ના ફોલ્ડરમાંનાં ગીતો અહીં વાગે છે: ત્યાં “On My iPhone” કે “On My iPad” હેઠળ, અથવા અહીંથી થોડાં ગીતો ઉમેરો. MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus અને Vorbis.",
+  "phoneMusicLeftOut": "લાઇબ્રેરીમાંથી બાકાત",
   "phoneMusicSettingsGroup": "આ ડિવાઇસ પરનું સંગીત",
   "phoneNotifyEpisodesAbout": "તમે અનુસરો છો તે દરેક શોમાં નવો એપિસોડ હોય ત્યારે જણાવો. MixMusic ખુલ્લું હોય અથવા ચાલતું હોય ત્યારે તપાસે છે, સિસ્ટમે તેને બંધ કર્યા પછી નહીં.",
   "phoneNotifyGroup": "સૂચનાઓ",

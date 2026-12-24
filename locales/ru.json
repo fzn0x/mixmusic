@@ -3151,6 +3151,7 @@
   "phoneMusicDenied": "Android не разрешает MixMusic читать песни. Разрешите это в Android: Настройки › Приложения › MixMusic › Разрешения.",
   "phoneMusicEmptyTitle": "На этом устройстве пока ничего нет",
   "phoneMusicFilesText": "Песни из папки MixMusic в приложении «Файлы» играют здесь: добавьте их туда, в разделе «На iPhone» или «На iPad», или здесь. MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus и Vorbis.",
+  "phoneMusicLeftOut": "Исключено из медиатеки",
   "phoneMusicSettingsGroup": "Музыка на этом устройстве",
   "phoneNotifyEpisodesAbout": "Сообщает о новом эпизоде в каждом подкасте, на который вы подписаны. MixMusic проверяет, пока приложение открыто или играет, а не после того, как система его закроет.",
   "phoneNotifyGroup": "Уведомления",

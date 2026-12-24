@@ -17,8 +17,9 @@ type LocalFiles struct {
 	// holds, read over the network (#925), each of an ID of its own.
 	NetworkShares []NetworkShare `json:"networkShares"`
 	// LeftOutFolders are folders in the music folders that the library
-	// leaves out, as one of samples (#645): absolute paths, each once,
-	// none in another.
+	// leaves out, as one of samples (#645), or, on a phone, folders of its
+	// storage, as Recordings (#1585): absolute paths, each once, none in
+	// another.
 	LeftOutFolders []string `json:"leftOutFolders"`
 	// NetworkRescan is how often, in minutes, the music folders on a
 	// network drive, which can't be watched for changes, are scanned

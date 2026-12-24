@@ -3151,6 +3151,7 @@
   "phoneMusicDenied": "Android nepovoľuje MixMusic čítať skladby. Povoľte to v Androide v Nastavenia › Aplikácie › MixMusic › Povolenia.",
   "phoneMusicEmptyTitle": "V tomto zariadení zatiaľ nič nie je",
   "phoneMusicFilesText": "Skladby v priečinku MixMusic v aplikácii Súbory sa prehrávajú tu: pridajte tam nejaké, v umiestnení „Na mojom iPhone“ alebo „Na mojom iPade“, alebo tu. MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus a Vorbis.",
+  "phoneMusicLeftOut": "Vynechaný z knižnice",
   "phoneMusicSettingsGroup": "Hudba v tomto zariadení",
   "phoneNotifyEpisodesAbout": "Upozorní na novú epizódu v každej relácii, ktorú sledujete. MixMusic kontroluje, keď je otvorený alebo hrá, nie až potom, čo ho systém zavrie.",
   "phoneNotifyGroup": "Oznámenia",

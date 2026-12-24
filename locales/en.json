@@ -13842,6 +13842,10 @@
   "@phoneMusicFilesText": {
     "description": "On iPhone and iPad: where the songs come from, under the title of an empty Library › On this device, and in Settings › Playback. \"Files\", \"On My iPhone\" and \"On My iPad\" are the names Apple's Files app shows: use those it shows in the language."
   },
+  "phoneMusicLeftOut": "Left out of the library",
+  "@phoneMusicLeftOut": {
+    "description": "On Android, in Settings › Playback › Music on this device: under a folder of the device, as /sdcard/Recordings, whose switch is off, in place of how many tracks it holds. MixMusic doesn't read its files."
+  },
   "phoneMusicSettingsGroup": "Music on this device",
   "@phoneMusicSettingsGroup": {
     "description": "Title of the group of Settings › Playback, on a phone or a tablet, for the songs in the device's own folder, as computerSettingsGroup is on a computer."

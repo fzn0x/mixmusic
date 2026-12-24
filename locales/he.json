@@ -3151,6 +3151,7 @@
   "phoneMusicDenied": "Android לא מאפשרת ל-MixMusic לקרוא את השירים. אפשר לתת הרשאה ב\"הגדרות › אפליקציות › MixMusic › הרשאות\" של Android.",
   "phoneMusicEmptyTitle": "עדיין אין כלום במכשיר הזה",
   "phoneMusicFilesText": "השירים בתיקייה של MixMusic באפליקציה \"קבצים\" מושמעים כאן: אפשר להוסיף לשם שירים, תחת \"ב-iPhone שלי\" או \"ב-iPad שלי\", או מכאן. MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus ו-Vorbis.",
+  "phoneMusicLeftOut": "הוחרגה מהספרייה",
   "phoneMusicSettingsGroup": "מוזיקה במכשיר הזה",
   "phoneNotifyEpisodesAbout": "הודע על כל תוכנית שאתה עוקב אחריה שיש בה פרק חדש. MixMusic בודק כשהוא פתוח או מנגן, לא אחרי שהמערכת סגרה אותו.",
   "phoneNotifyGroup": "התראות",

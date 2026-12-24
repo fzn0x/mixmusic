@@ -3151,6 +3151,7 @@
   "phoneMusicDenied": "Android MixMusic ne dovoli brati pesmi. Dovolite to v Androidu, v Nastavitve › Aplikacije › MixMusic › Dovoljenja.",
   "phoneMusicEmptyTitle": "V tej napravi še ni ničesar",
   "phoneMusicFilesText": "Pesmi v mapi MixMusic v aplikaciji Datoteke se predvajajo tukaj: dodajte jih tja, pod »V mojem iPhonu« ali »V mojem iPadu«, ali tukaj. MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus in Vorbis.",
+  "phoneMusicLeftOut": "Izpuščeno iz knjižnice",
   "phoneMusicSettingsGroup": "Glasba v tej napravi",
   "phoneNotifyEpisodesAbout": "Obvesti o novi epizodi vsake oddaje, ki ji sledite. MixMusic preverja, ko je odprt ali predvaja, ne potem, ko ga sistem zapre.",
   "phoneNotifyGroup": "Obvestila",

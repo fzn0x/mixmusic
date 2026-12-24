@@ -3151,6 +3151,7 @@
   "phoneMusicDenied": "Android-ek ez dio uzten MixMusic-i abestiak irakurtzen. Baimendu Android-en Ezarpenak › Aplikazioak › MixMusic › Baimenak atalean.",
   "phoneMusicEmptyTitle": "Ez dago ezer gailu honetan oraindik",
   "phoneMusicFilesText": "“Files” aplikazioko MixMusic-en karpetako abestiak hemen erreproduzitzen dira: gehitu batzuk han, “On My iPhone” edo “On My iPad” atalean, edo hemendik. MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus eta Vorbis.",
+  "phoneMusicLeftOut": "Liburutegitik baztertuta",
   "phoneMusicSettingsGroup": "Gailu honetako musika",
   "phoneNotifyEpisodesAbout": "Jakinarazi jarraitzen dituzun saioetan atal berri bat dagoenean. MixMusicek irekita edo erreproduzitzen ari denean egiaztatzen du, ez sistemak itxi ondoren.",
   "phoneNotifyGroup": "Jakinarazpenak",

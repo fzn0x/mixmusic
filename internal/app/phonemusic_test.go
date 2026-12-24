@@ -186,7 +186,8 @@ func TestPhoneMusicDir(t *testing.T) {
 
 // TestPhoneMusicSharedStorage reads the songs of the other folders of
 // Android's shared storage, as Download, with those of Music (#1238), and
-// passes over the folders of the apps' data, of photos and hidden ones.
+// passes over the folders of the apps' data, of photos and hidden ones,
+// and over those the user leaves out, until they take them back (#1585).
 func TestPhoneMusicSharedStorage(t *testing.T) {
 	root := t.TempDir()
 	data, err := os.ReadFile(filepath.Join("..", "..", "flac", "testdata", "stereo-16.flac"))
@@ -220,6 +221,16 @@ func TestPhoneMusicSharedStorage(t *testing.T) {
 		t.Errorf("PhoneFolders = %q, want Music first, then Download, Notifications and data", got)
 	}
 	a.startLocalFiles()
+	untilTitles(t, l, "Bell", "Low Water", "Slow Tide")
+	s := a.settings.Get()
+	s.LeftOutFolders = []string{filepath.Join(root, "Notifications")}
+	a.followLocalFiles(s)
+	untilTitles(t, l, "Low Water", "Slow Tide")
+	if got := l.PhoneFolders(); len(got) != 4 {
+		t.Errorf("PhoneFolders = %q without the one left out, which the user can't take back", got)
+	}
+	s.LeftOutFolders = nil
+	a.followLocalFiles(s)
 	untilTitles(t, l, "Bell", "Low Water", "Slow Tide")
 }
 

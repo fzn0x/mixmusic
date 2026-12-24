@@ -3151,6 +3151,7 @@
   "phoneMusicDenied": "Android არ აძლევს MixMusic-ს სიმღერების წაკითხვის უფლებას. დაუშვით ეს Android-ში, აქ: პარამეტრები › აპები › MixMusic › ნებართვები.",
   "phoneMusicEmptyTitle": "ამ მოწყობილობაზე ჯერ არაფერია",
   "phoneMusicFilesText": "„Files“ აპში MixMusic-ის საქაღალდეში არსებული სიმღერები აქ იკვრება: დაამატეთ რამდენიმე იქ, „On My iPhone“ ან „On My iPad“ განყოფილებაში, ან აქ. MP3, FLAC, ALAC, WAV, AIFF, M4A, AAC, WebM, Opus და Vorbis.",
+  "phoneMusicLeftOut": "გამორიცხულია ბიბლიოთეკიდან",
   "phoneMusicSettingsGroup": "მუსიკა ამ მოწყობილობაზე",
   "phoneNotifyEpisodesAbout": "შეგატყობინებთ თქვენს მიერ გამოწერილი გადაცემის ახალი ეპიზოდის შესახებ. MixMusic ამოწმებს მაშინ, როცა ღიაა ან უკრავს, არა მაშინ, როცა სისტემამ დახურა.",
   "phoneNotifyGroup": "შეტყობინებები",

@@ -122,6 +122,62 @@ func TestPhoneMusicFilesApp(t *testing.T) {
 			t.Errorf("Settings › Playback shows %q on a phone", gone)
 		}
 	}
+	if _, ok := tt.AccessByRole(ui.RoleSwitch, dir); ok {
+		t.Error("the phone's one folder has a switch")
+	}
+}
+
+// TestPhoneMusicLeavesFoldersOut leaves a folder of an Android phone's
+// storage out of the library with its switch in Settings › Playback, as
+// Recordings, whose calls are no music, and takes it back (#1585).
+func TestPhoneMusicLeavesFoldersOut(t *testing.T) {
+	was := onPhone
+	onPhone = true
+	t.Cleanup(func() { onPhone = was })
+	root := t.TempDir()
+	data, err := os.ReadFile(filepath.Join("flac", "testdata", "stereo-16.flac"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for dir, song := range map[string]string{"Music": "Slow Tide", "Recordings": "Call with the shop"} {
+		if err := os.MkdirAll(filepath.Join(root, dir), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(root, dir, song+".flac"), data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s := newTestShellOf(t, func(o *app.Options) {
+		o.PhoneMusic = &app.PhoneMusicOptions{Dir: filepath.Join(root, "Music"), Storage: root, Access: &phoneAccess{granted: true}}
+	})
+	tt := testerOf(t, s, 390, 844)
+	s.svc.LocalFiles.Rescan()
+	show(s, tt, "/library/computer")
+	untilText(t, s, tt, "Call with the shop")
+
+	recordings := filepath.Join(root, "Recordings")
+	turn := func() {
+		t.Helper()
+		show(s, tt, "/settings/playback")
+		reveal(tt, recordings)
+		clickRole(t, s, tt, ui.RoleSwitch, recordings)
+	}
+	turn()
+	untilText(t, s, tt, locales.PhoneMusicLeftOut())
+	if got := s.svc.Preferences.Get().LeftOutFolders; len(got) != 1 || got[0] != recordings {
+		t.Errorf("the settings leave out %q", got)
+	}
+	show(s, tt, "/library/computer")
+	untilText(t, s, tt, "Slow Tide")
+	if tt.HasText("Call with the shop") {
+		t.Error("the library shows a song of the folder left out")
+	}
+	turn()
+	if got := s.svc.Preferences.Get().LeftOutFolders; len(got) != 0 {
+		t.Errorf("the settings still leave out %q", got)
+	}
+	show(s, tt, "/library/computer")
+	untilText(t, s, tt, "Call with the shop")
 }
 
 // TestPhoneMusicSkipped tells, in Settings › Playback › Music on this

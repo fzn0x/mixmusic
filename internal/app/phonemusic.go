@@ -182,8 +182,8 @@ func (a *App) phoneFolders() []string {
 }
 
 // musicFolders are the folders whose music the library holds: the
-// settings' on a computer, and on a phone its own, once the user
-// lets MixMusic read them.
+// settings' on a computer, and on a phone its own, but those the user
+// left out, as Recordings (#1585), once they let MixMusic read them.
 func (a *App) musicFolders(s settings.Settings) []string {
 	if !a.readsPhone() {
 		// The network shares are music folders of their own (#925).
@@ -193,14 +193,17 @@ func (a *App) musicFolders(s settings.Settings) []string {
 	if acc := a.mediaAccess(); acc != nil && !acc.Granted() {
 		return nil
 	}
-	return a.phoneFolders()
+	left := s.Clean().LeftOutFolders
+	return slices.DeleteFunc(a.phoneFolders(), func(dir string) bool {
+		return slices.ContainsFunc(left, func(p string) bool { return settings.SamePath(p, dir) })
+	})
 }
 
 // PhoneFolder is the phone's folder of music, "" on a computer.
 func (l *LocalFiles) PhoneFolder() string { return l.a.phoneFolder() }
 
 // PhoneFolders are the folders of music on the phone, the one songs are
-// added to first.
+// added to first, with those the settings leave out.
 func (l *LocalFiles) PhoneFolders() []string { return l.a.phoneFolders() }
 
 // PhoneAllowed reports whether MixMusic may read the phone's songs:

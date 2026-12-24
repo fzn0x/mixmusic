@@ -127,6 +127,7 @@ func (s *shell) groundOf(root ui.Element, mini bool) {
 		s.play.Get()
 		s.look.Get()
 		s.prefs.Get()
+		s.ownVer.Get()
 		s.router.Path()
 		s.still()
 		root.Repaint()
@@ -150,6 +151,7 @@ func (s *shell) groundOn(e ui.Element) {
 	ui.Effect(func() {
 		s.play.Get()
 		s.look.Get()
+		s.ownVer.Get()
 		s.still()
 		e.Repaint()
 	})
@@ -244,7 +246,7 @@ func (s *shell) frosted(panel ui.Element) ui.Element {
 	case k.fx.blur > 0:
 		return panel.Material(glass.Blur{Radius: k.fx.blur})
 	}
-	return panel.Style(style.Background(s.panelFill(col(over(nrgba(k.surface), nrgba(k.bg))))))
+	return panel.Style(style.Background(func() style.Color { return s.panelFill(col(over(nrgba(k.surface), nrgba(k.bg)))) }))
 }
 
 // frost is frosted glass of a colour: what is under it blurred, under its

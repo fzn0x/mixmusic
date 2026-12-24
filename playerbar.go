@@ -33,10 +33,10 @@ func (s *shell) playerBar() {
 			shade = 0.4
 		}
 		bar.Style(style.Margin(0, floatMargin, floatMargin), style.PaddingStart(9), style.PaddingEnd(floatEnd), style.Radius(k.radius),
-			style.Background(s.panelFill(k.surface2)),
+			style.Background(func() style.Color { return s.panelFill(k.surface2) }),
 			style.Shadow(style.BoxShadow{X: 0, Y: 6, Blur: 20, Spread: -6, Color: style.RGBA(0, 0, 0, float32(shade))}))
 	} else {
-		bar.Style(style.Background(s.panelFill(k.surface)), style.BorderWidth(1, 0, 0, 0), style.BorderColor(k.border))
+		bar.Style(style.Background(func() style.Color { return s.panelFill(k.surface) }), style.BorderWidth(1, 0, 0, 0), style.BorderColor(k.border))
 	}
 	s.groundUnderBar(bar)
 	bar.Children(func() {

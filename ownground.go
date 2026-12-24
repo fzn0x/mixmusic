@@ -206,7 +206,7 @@ func (s *shell) ownCopy(file string) *ownbg.Copy {
 					return
 				}
 				g.src.copy = cp
-				s.touch()
+				s.ownChanged()
 			})
 		}()
 		return nil
@@ -344,7 +344,7 @@ func (v *ownView) ensure(s *shell, key ownKey, still bool) {
 	}
 	v.busy = true
 	go func() {
-		r, err := cp.Render(key.params(false))
+		r, err := everyFrame(cp, key)
 		s.update(func() {
 			if s.own.src.copy != cp {
 				return
@@ -364,10 +364,14 @@ func (v *ownView) ensure(s *shell, key ownKey, still bool) {
 					b.clock.end = r.Delays[b.cur]
 				}
 				v.built = b
+				s.ownChanged()
 			}
 		})
 	}()
 }
+
+// everyFrame draws every frame of a GIF, for key; tests hold it back.
+var everyFrame = func(cp *ownbg.Copy, key ownKey) (*ownbg.Rendered, error) { return cp.Render(key.params(false)) }
 
 // install shows b, fading in over the picture before it, or over the
 // theme's ground when it is a picture the user just chose; at once while
@@ -381,13 +385,32 @@ func (v *ownView) install(s *shell, b *ownBuilt, still bool) {
 	} else {
 		v.prev, v.fadeAt = nil, time.Time{}
 	}
+	if v.built == nil || v.built.key.file != b.key.file || v.built.r.Bright != b.r.Bright || v.built.r.Dark != b.r.Dark {
+		// This runs as the window paints, which changes no signal.
+		s.update(s.ownChanged)
+	}
 	v.built = b
+}
+
+// ownChanged tells what shows the picture behind the app, or through what
+// covers it, that it came, came whole, or was drawn brighter or darker,
+// which Settings' note under Dim tells of. While one of the settings'
+// sliders is held, its rows stay, which made again would take it from under
+// the hand (saveSlid): the save as it lets go makes them.
+func (s *shell) ownChanged() {
+	s.ownVer.Set(s.ownVer.Peek() + 1)
+	if s.slideHolds == 0 {
+		s.touch()
+	}
 }
 
 // panelFill is fill, the fill of a panel over the ground, as translucent
 // as Panels says while the picture shows behind it, so that the picture
-// shows through; fill as it is otherwise.
+// shows through; fill as it is otherwise. A binding that calls it follows
+// the picture and the settings.
 func (s *shell) panelFill(fill style.Color) style.Color {
+	s.prefs.Get()
+	s.ownVer.Get()
 	b := s.set.Background
 	if !b.Shows() || s.own.main.built == nil {
 		return fill

@@ -91,6 +91,7 @@ func (s *shell) movable(row, lead ui.Element, key string, i, n int, move func(fr
 		}
 		return rowDrag{key, i}
 	})
+	swipesFirst(row)
 	dragOrder(s, row, func(d rowDrag) orderLine {
 		switch {
 		case d.list != key || d.index == i:

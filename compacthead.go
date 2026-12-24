@@ -422,10 +422,17 @@ func (s *shell) pinRow(key string) (ui.Element, *pin) {
 	// On the content's box, whose sides are the pane's: a section's row
 	// is in the section, under the page's header (sectionView). It pads
 	// as the page does, and takes the room above and below it from its
-	// margins, so that it takes the room it did in place.
-	row := ui.Row().Key(key).Style(style.Position(style.Sticky), style.Top(top), style.Padding(pinPad, k.gutter), style.MarginTop(-pinPad), style.MarginBottom(16-pinPad),
+	// margins, so that it takes the room it did in place. The line under
+	// it shows once it pins: there in its place too, unseen, so that what
+	// is under it doesn't move down as it pins.
+	row := ui.Row().Key(key).Style(style.Position(style.Sticky), style.Top(top), style.Padding(pinPad, k.gutter), style.MarginTop(-pinPad), style.MarginBottom(16-pinPad-1),
 		style.MarginLeft(func() float32 { return -pg.inset.Get().left }), style.MarginRight(func() float32 { return -pg.inset.Get().right }),
-		style.BorderColor(k.border), style.When(p.pinned, style.BorderWidth(0, 0, 1, 0)))
+		style.BorderWidth(0, 0, 1, 0), style.BorderColor(func() style.Color {
+			if p.pinned.Get() {
+				return k.border
+			}
+			return style.Transparent
+		}))
 	s.groundOn(row)
 	sc := s.scrollOf(pg)
 	// It pins by its margin's edge, which its top's margin puts above it.

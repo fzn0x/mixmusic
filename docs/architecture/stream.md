@@ -14,7 +14,13 @@
   connection drops, and an on-disk cache of tracks played to their end.
   A `Source` tells whether its audio comes from this computer, a download
   or the cache (`Source.Local`), whose failure the engine words as the
-  file's.
+  file's. Once all of its audio came, a `Source` reads a copy on this
+  computer with the same bytes, the download or the cache's, which it
+  opens once, sharing deletes, and drops what it held in memory
+  (sourcefile.go, #1511): clearing the cache or removing the download as
+  the song plays leaves the file it opened readable. A copy on storage
+  that may go, as an SD card, a USB drive or a network share, isn't read:
+  the song stays in memory, as before.
   `Proxy.OpenRanges` reads a video's audio a block at a time instead, as
   it is read, with range requests of 64 KB that grow to 1 MB as the reads
   go on: the stretches of a song that time its music video's lyrics

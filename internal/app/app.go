@@ -218,6 +218,9 @@ type App struct {
 	// the media keys (goplayer.go) and the programs' control (control.go),
 	// which Close waits for.
 	marking sync.WaitGroup
+	// uncovering are the covers of mixes whose files were in use as they
+	// were removed, until they're gone (mixcovers.go).
+	uncovering sync.WaitGroup
 
 	// taste is what MixMusic learned of the user's taste on this computer
 	// (taste.go).

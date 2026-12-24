@@ -19,6 +19,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/fzn0x/mixmusic/internal/artwork"
 	"github.com/fzn0x/mixmusic/internal/library"
@@ -201,9 +202,30 @@ func (a *App) removeMixCover(name string) {
 		return
 	}
 	if path, ok := (&Collection{a}).MixCoverFile(library.CoverImage(name).URL); ok {
-		os.Remove(path)
-		os.Remove(movingCoverFile(path))
+		a.removeCoverFile(path)
+		a.removeCoverFile(movingCoverFile(path))
 	}
+}
+
+// removeCoverFile removes a file of a cover, if it's there. Windows removes
+// no file that is open, as a window has a cover for the moment it reads it,
+// so it's tried again for a few seconds, beside the caller.
+func (a *App) removeCoverFile(path string) {
+	gone := func() bool {
+		err := os.Remove(path)
+		return err == nil || errors.Is(err, os.ErrNotExist)
+	}
+	if gone() {
+		return
+	}
+	a.uncovering.Go(func() {
+		for deadline := time.Now().Add(5 * time.Second); time.Now().Before(deadline); {
+			time.Sleep(200 * time.Millisecond)
+			if gone() {
+				return
+			}
+		}
+	})
 }
 
 // trackCover is the address of a track's cover to make a mix's of: its

@@ -266,7 +266,11 @@ type Now struct {
 	Playing bool
 	// Loading is set while the track is asked to play and doesn't yet: as
 	// one track ends and the next loads, it is set and Playing isn't.
-	Loading  bool
+	Loading bool
+	// Waiting is set while the track waits for the network, to play on once
+	// it answers: neither Playing nor Loading is set then. Paused meanwhile,
+	// it isn't set.
+	Waiting  bool
 	Position time.Duration
 	Duration time.Duration
 	// Skipped is how long the parts of the track that the player passes

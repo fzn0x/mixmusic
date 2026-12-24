@@ -138,6 +138,15 @@ func (p *Player) waitFor(willPlay, radio bool, resume func(play bool)) {
 	})
 }
 
+// willPlay has the track that waits for the network play once it answers,
+// or stay paused then, and tells the app, as a phone keeps MixMusic running
+// in the background only while music plays or is to play on (#1590).
+func (p *Player) willPlay(on bool) {
+	p.s.WillPlay = on
+	p.report()
+	p.emit(StateChange)
+}
+
 // endWait ends the wait for the network, if any.
 func (p *Player) endWait() {
 	if p.stopWait != nil {
@@ -226,8 +235,7 @@ func (p *Player) Sleeping() {
 	p.do(func() {
 		switch {
 		case p.s.Waiting:
-			p.s.WillPlay = false
-			p.emit(StateChange)
+			p.willPlay(false)
 		case p.s.Loading:
 			p.playAt(p.s.Index, p.s.Position, false)
 		case p.s.Playing && (p.s.Source == nil || p.s.Source.Mode != ModeConnect):

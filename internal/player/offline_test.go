@@ -238,6 +238,36 @@ func TestWaitingControls(t *testing.T) {
 	})
 }
 
+// TestWaitingReported tells the app that the track waits for the network, to
+// play on, and that it no longer does as it's paused, neither playing nor
+// loading: a phone keeps MixMusic running in the background by it (#1590).
+func TestWaitingReported(t *testing.T) {
+	net := newNet(false)
+	h := newNetHarness(t, net)
+	last := func() (n Now) {
+		h.svc.with(func(f *fakeServices) {
+			if len(f.reports) > 0 {
+				n = f.reports[len(f.reports)-1]
+			}
+		})
+		return n
+	}
+	stopped := func(waiting bool) func(*Player) bool {
+		return func(*Player) bool {
+			n := last()
+			return n.Track != nil && n.Track.ID == "yt:a" && n.Waiting == waiting && !n.Playing && !n.Loading
+		}
+	}
+	h.p.PlayTracks(tracks("a", "b"), 0)
+	h.wait("a reported waiting", stopped(true))
+	h.p.Pause()
+	h.wait("a reported paused", stopped(false))
+	h.p.Play()
+	h.wait("a reported waiting again", stopped(true))
+	net.set(true)
+	h.wait("a reported playing", func(*Player) bool { return last().Playing && !last().Waiting })
+}
+
 // TestStreamErrorOnline tries a stream again, and then fails it, while the
 // network answers.
 func TestStreamErrorOnline(t *testing.T) {

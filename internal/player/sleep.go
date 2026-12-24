@@ -356,8 +356,7 @@ func (p *Player) sleepStop() {
 	p.silenceFade()
 	switch {
 	case p.s.Waiting:
-		p.s.WillPlay = false
-		p.emit(StateChange)
+		p.willPlay(false)
 	case p.s.Loading:
 		p.playAt(p.s.Index, p.s.Position, false)
 	case p.s.Playing:

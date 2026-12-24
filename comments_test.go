@@ -16,6 +16,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/youtube"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -507,6 +508,84 @@ func TestCommentsButtonGivesWay(t *testing.T) {
 	for _, label := range []string{"Volume", "Open the mini player"} {
 		if r, ok := tt.Find(label); !ok || r.X+r.W > 1600 {
 			t.Errorf("%q is at %v, out of the window", label, r)
+		}
+	}
+}
+
+// TestPlayerBarSharesItsRoom gives the comments', the device's and the sleep
+// timer's buttons their room in either order the user may have them in
+// (#588): the device's comes as the devices are found in the frame the
+// comments' button shows, before the bar measures its room with it, and as
+// it takes the place of another as wide. Then they stay, and the window asks
+// for no more frames.
+func TestPlayerBarSharesItsRoom(t *testing.T) {
+	withComments(t, &fakeComments{pages: map[string]youtube.VideoPage{}})
+	all := []app.OutputDevice{{ID: "sp", Name: "Speakers"}, {ID: "hp", Name: "Headphones"}}
+	device, comments, moon := "the device's", "the comments'", "the moon"
+	for name, bar := range map[string][]settings.Arranged{
+		"as made":      nil,
+		"device first": {{Key: barOutput}, {Key: barComments}},
+	} {
+		for _, c := range []struct {
+			what string
+			w    float32
+			hide string
+			// late has the second device come once the window is made.
+			late bool
+			want []string
+		}{
+			{"narrow", 1280, "", false, []string{device}},
+			{"narrow, a device found late", 1280, "", true, []string{device}},
+			{"a little wider, a device found late", 1340, "", true, []string{device}},
+			{"wide, a device found late", 1600, "", true, []string{device, comments, moon}},
+			{"wide with no moon, a device found late", 1600, barSleep, true, []string{device, comments}},
+		} {
+			t.Run(name+"/"+c.what, func(t *testing.T) {
+				s := outputShell(t, func() []app.OutputDevice { return all })
+				st := s.svc.Preferences.Get()
+				st.PlayerBar = slices.Clone(bar)
+				if c.hide != "" {
+					st.PlayerBar = append(st.PlayerBar, settings.Arranged{Key: c.hide, Hidden: true})
+				}
+				if _, err := s.svc.Preferences.Set(st); err != nil {
+					t.Fatal(err)
+				}
+				s.refresh()
+				l := &loaded[[]app.OutputDevice]{done: true, value: all}
+				if c.late {
+					l.value = all[:1]
+				}
+				s.loads[outputDevicesKey] = l
+				// No frame yet: the devices come before the room is measured
+				// with the comments' button. With no moon, they come once it
+				// is, and the device's button leaves the room as it was.
+				tt := newTester(t, s, s.view, c.w, 820)
+				if c.hide != "" {
+					settle(tt)
+				}
+				l.value = all
+				l.changed()
+				settle(tt)
+				for i := range 6 {
+					tt.Frame()
+					var got []string
+					if _, ok := tt.Find("Output device: System default"); ok {
+						got = append(got, device)
+					}
+					if _, ok := tt.Find(locales.CommentsTitle()); ok {
+						got = append(got, comments)
+					}
+					if sleepLabel(tt) != "" {
+						got = append(got, moon)
+					}
+					if !slices.Equal(got, c.want) {
+						t.Fatalf("frame %d: the bar shows the buttons %q, want %q", i, got, c.want)
+					}
+				}
+				if tt.FrameRequested() {
+					t.Error("the window asks for frames once the buttons showed")
+				}
+			})
 		}
 	}
 }

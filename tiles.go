@@ -41,19 +41,34 @@ func (s *shell) tileGrid(tiles func(columns int)) {
 // layout it is a flat field of one tile colour with a lowercase light
 // title at its top left and a small caption at its foot; art, when given,
 // prints faintly under the words. In the layouts of cards it is a card
-// (cardTile). onClick runs as it is clicked.
+// (cardTile). On a phone each takes one row, as tall as its words need
+// (#1224): a tile of two was mostly empty there. onClick runs as it is
+// clicked.
 func (s *shell) flatTile(key string, tone int, span tileSpan, columns int, title, caption, label string, glyph *ui.SVG, art []media.Image, onClick func()) {
 	k := &s.lk
 	if columns < 4 && span.cols > 1 {
 		span.cols = min(span.cols, columns)
 	}
 	// A tile of two rows is as tall as two, also where it stands alone in
-	// them, as on a phone.
+	// them, as in a narrow pane.
 	tall := float32(span.rows)*150 - float32(span.rows-1)*k.gap/2
+	large := span.cols > 1 && span.rows > 1
+	if s.phone.on {
+		span.rows, tall = 1, 104
+		switch {
+		case k.cards:
+			tall = 0
+		case large:
+			tall = 150
+		}
+	}
 	t := s.buttonBase().Key(key).Style(style.ColumnSpan(int16(span.cols)), style.RowSpan(int16(span.rows)), style.MinHeight(tall), style.Radius(k.radius), style.Cursor(style.CursorPointer), style.Overflow(style.Clip),
 		s.pressLook(0.97, 0.97)).Label(label)
 	t.OnClick(onClick)
-	large := span.cols > 1 && span.rows > 1
+	if k.cards && s.phone.on {
+		s.cardRow(t, tone, large, k.words(title), caption, glyph, art)
+		return
+	}
 	// The words size with the pane.
 	sizeOf := func() float32 {
 		pane := s.paneWidth()
@@ -157,6 +172,50 @@ func (s *shell) cardTile(t ui.Element, tone int, large bool, title, caption stri
 				ui.Text(caption).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxLines(2))
 			}
 		})
+	})
+}
+
+// cardRow is cardTile as a phone shows it: a row of the art, or of glyph
+// in its shape, then the title over the caption, and a play button after
+// art.
+func (s *shell) cardRow(t ui.Element, tone int, large bool, title, caption string, glyph *ui.SVG, art []media.Image) {
+	k := &s.lk
+	side, size := float32(40), 16*k.scale
+	if large {
+		side, size = 56, 20*k.scale
+	}
+	t.Style(style.Background(k.surface), s.hover(style.Background(k.surface2)), style.Direction(style.Horizontal), style.Align(style.Center), style.Justify(style.Start), style.Gap(12), style.Padding(12))
+	shows := t.InView(ui.InViewOptions{})
+	t.Children(func() {
+		if len(art) > 0 {
+			side = 72
+			ui.Box().Style(style.Width(side), style.Height(side), style.NoShrink(true), style.Radius(k.radiusSm), style.Background(k.surface3), style.Overflow(style.Clip)).Children(func() {
+				ui.Image(func() ui.ImageSource {
+					if shows.Get() {
+						if b := s.art.get(artworkURL(art, 300), 300); b != nil {
+							return b
+						}
+					}
+					return nil
+				}).Fit(ui.Cover).Style(style.Width(side), style.Height(side))
+			})
+		} else {
+			ui.Box().Style(style.Width(side), style.Height(side), style.NoShrink(true), style.Radius(k.round(side)), style.Background(k.tile(tone)), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
+				ui.Icon(glyph).Style(style.FontSize(side/2), style.TextColor(k.tileText))
+			})
+		}
+		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
+			ui.Text(title).Style(style.FontSize(size), style.FontWeight(style.Weight(k.titleWeight())), style.Font(k.display), style.LineHeight(1.15),
+				style.LetterSpacing(k.tracking(-0.02, size)), style.TextColor(k.text))
+			if caption != "" {
+				ui.Text(caption).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxLines(2))
+			}
+		})
+		if len(art) > 0 {
+			ui.Box().Style(style.Width(44), style.Height(44), style.NoShrink(true), style.Radius(k.round(44)), style.Background(k.accent), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
+				ui.Icon(icon("play")).Style(style.FontSize(18), style.TextColor(k.accentText))
+			})
+		}
 	})
 }
 

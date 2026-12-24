@@ -83,7 +83,7 @@ func (s *shell) sectionView(r *ui.Route, section func(tab string)) {
 		pg.inset.Set(sectionInset{left: b.X - in.X, top: top, right: in.X + in.W - b.X - b.W})
 	})
 	// The first section is made with the page, which shows where it
-	// starts: only the sections after it place the page.
+	// starts: it places the page only as it shows again (placeSection).
 	first := true
 	ui.Current().Post(func() { first = false })
 	page := s.cur

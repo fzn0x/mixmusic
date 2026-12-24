@@ -29,10 +29,10 @@ type pageHere struct {
 	// down from; view is how tall the page shows, as laid out last.
 	content ui.Element
 	view    float32
-	// layout is the shell's layout the page was made in, and at how far
-	// it scrolled there.
-	layout int
-	at     float32
+	// made is the shell's look the page was made in (madeAt), and at how
+	// far it scrolled there.
+	made int
+	at   float32
 	// showing is the visit whose section a page of sections shows, or
 	// showed last.
 	showing *visit
@@ -146,7 +146,7 @@ func (s *shell) showPage(page ui.Element) *ui.ScrollState {
 	sp.ready()
 	path := s.pagePath
 	pg := newPageHere(path, s.lk.gutter)
-	pg.layout = s.layout.Peek()
+	pg.made = s.madeAt()
 	// Laid out again, for a phone or a computer, the page goes on from
 	// where the one before it is (#896), once it is as tall, unless the user
 	// scrolled it by then. A window made again meanwhile takes the place on.
@@ -159,7 +159,7 @@ func (s *shell) showPage(page ui.Element) *ui.ScrollState {
 	}
 	ui.Watch(func() at { return at{pg.scroll.Y(), pg.scroll.MaxY()} }, func(v, was at) {
 		switch {
-		case s.layout.Peek() != pg.layout:
+		case s.madeAt() != pg.made:
 		case going && (stillAt(v.y, min(put, v.most)) || stillAt(v.y, min(put, was.most))):
 			// There is no room to scroll until it is laid out.
 			if v.most != was.most {

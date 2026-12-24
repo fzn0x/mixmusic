@@ -135,7 +135,19 @@ func (s *shell) sheetPlayingPage() {
 	// they come.
 	under := ui.NewSignal(coverLyricsRoom{show: true})
 	page.Children(func() {
-		col := ui.Column().Style(style.Padding(8, 24, 24), style.Gap(16), style.Align(style.Center), style.MinHeight(func() float32 { return page.Size().Get().Height }))
+		// Made again, as for the colours of another song, the page is as tall
+		// from its first frame, before it tells its size.
+		ui.Watch(page.Size().Get, func(v, _ ui.Size) {
+			if v.Height > 0 {
+				s.phone.sheetRoom = v.Height
+			}
+		})
+		col := ui.Column().Style(style.Padding(8, 24, 24), style.Gap(16), style.Align(style.Center), style.MinHeight(func() float32 {
+			if h := page.Size().Get().Height; h > 0 {
+				return h
+			}
+			return s.phone.sheetRoom
+		}))
 		col.Children(func() {
 			// What it is made of: the song, the window's size, and whether
 			// Spotify plays on a device of its own.

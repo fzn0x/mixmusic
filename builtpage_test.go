@@ -54,12 +54,12 @@ func TestBackToTheFirstSection(t *testing.T) {
 	for i := range 2 {
 		s.navigate("/settings/about")
 		settle(tt)
-		if y := s.hereOf("").scroll.Y(); y == 400 {
+		if y := s.hereOf("").scroll.Y(); stillAt(y, 400) {
 			t.Fatalf("another section shows the page at %v too", y)
 		}
 		s.router.Back()
 		settle(tt)
-		if y := s.hereOf("").scroll.Y(); s.router.Path() != "/settings/playback" || y != 400 {
+		if y := s.hereOf("").scroll.Y(); s.router.Path() != "/settings/playback" || !stillAt(y, 400) {
 			t.Errorf("back %d at %s, the page is at %v, want 400", i+1, s.router.Path(), y)
 		}
 	}

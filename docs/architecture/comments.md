@@ -56,7 +56,8 @@ user's account. YouTube documents none of it.
 - **The panel** (`comments.go`, `commentrow.go`) is `panelComments`, kept
   as the side panel shown in `settings.json` (`panel`), and on a phone
   and in two panes the now playing sheet's fourth page (`sheetComments`),
-  whose chips scroll across where the screen is too narrow for them. Its
+  whose chips scroll across where the screen is too narrow for them, and
+  which Hide comments leaves out (`hidesComments`, #1589). Its
   state is `commentsView`: the video, the order, the threads read and
   their IDs, the next token, and `gen`, which each new list counts, so
   that a page asked for the track before, or in the other order, is

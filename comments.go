@@ -18,6 +18,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/youtube"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -153,6 +154,27 @@ func (s *shell) panelOpenNow(p string) bool {
 func (s *shell) commentsPanel() {
 	s.panelHead(locales.CommentsTitle(), nil)
 	s.comments("panel")
+}
+
+// hidesComments reports whether the user hid the comments on this phone or
+// tablet (#1589): Now playing has no page, button or command of theirs.
+func (s *shell) hidesComments() bool { return onPhone && s.set.HideComments }
+
+func init() { addSettings(videoRows, 35, (*shell).hideCommentsRow) }
+
+// hideCommentsRow leaves the comments out of Now playing on a phone or a
+// tablet. A computer hides their button as it arranges the player bar.
+func (s *shell) hideCommentsRow() {
+	if !onPhone {
+		return
+	}
+	s.row(locales.CommentsHideTitle(), locales.CommentsHideDesc(), func() {
+		s.toggle(func(st *settings.Settings) *bool { return &st.HideComments }, locales.CommentsHideTitle(), func() {
+			if s.hidesComments() && s.panel.Peek() == panelComments {
+				s.showPanel("")
+			}
+		}).Key("hide-comments")
+	}, "now playing", "tab", "youtube", "replies")
 }
 
 // sheetCommentsPage is the now playing sheet's page of the comments.

@@ -3899,9 +3899,17 @@
   "@commentsHearted": {
     "description": "Label and tooltip of the heart under a comment that the video's creator gave a heart on YouTube."
   },
+  "commentsHideDesc": "Now playing doesn't show the comments from YouTube.",
+  "@commentsHideDesc": {
+    "description": "On phones and tablets, in Settings › Playback › Music videos: under Hide comments. Now playing is the screen of the song that plays, by its title nowPlayingTitle."
+  },
   "commentsHideReplies": "Hide replies",
   "@commentsHideReplies": {
     "description": "The button under a comment while its replies show under it: it hides them."
+  },
+  "commentsHideTitle": "Hide comments",
+  "@commentsHideTitle": {
+    "description": "On phones and tablets, in Settings › Playback › Music videos: the name of a switch that leaves the Comments tab (commentsTitle) out of Now playing."
   },
   "commentsLikes": "{n, plural, one {{count} like} other {{count} likes}}",
   "@commentsLikes": {

@@ -13770,6 +13770,26 @@ func (msgs Messages) CommentsHearted() string {
 	return Catalog.Format(msgs.locale, "commentsHearted", nil)
 }
 
+// CommentsHideDesc says "Now playing doesn't show the comments from YouTube."
+// in the language the app shows.
+//
+// On phones and tablets, in Settings › Playback › Music videos: under
+// Hide comments. Now playing is the screen of the song that plays, by its
+// title nowPlayingTitle.
+func CommentsHideDesc() string {
+	return Catalog.Say("commentsHideDesc", nil)
+}
+
+// CommentsHideDesc says "Now playing doesn't show the comments from YouTube."
+// in the language of msgs.
+//
+// On phones and tablets, in Settings › Playback › Music videos: under
+// Hide comments. Now playing is the screen of the song that plays, by its
+// title nowPlayingTitle.
+func (msgs Messages) CommentsHideDesc() string {
+	return Catalog.Format(msgs.locale, "commentsHideDesc", nil)
+}
+
 // CommentsHideReplies says "Hide replies"
 // in the language the app shows.
 //
@@ -13786,6 +13806,26 @@ func CommentsHideReplies() string {
 // them.
 func (msgs Messages) CommentsHideReplies() string {
 	return Catalog.Format(msgs.locale, "commentsHideReplies", nil)
+}
+
+// CommentsHideTitle says "Hide comments"
+// in the language the app shows.
+//
+// On phones and tablets, in Settings › Playback › Music videos: the
+// name of a switch that leaves the Comments tab (commentsTitle) out of Now
+// playing.
+func CommentsHideTitle() string {
+	return Catalog.Say("commentsHideTitle", nil)
+}
+
+// CommentsHideTitle says "Hide comments"
+// in the language of msgs.
+//
+// On phones and tablets, in Settings › Playback › Music videos: the
+// name of a switch that leaves the Comments tab (commentsTitle) out of Now
+// playing.
+func (msgs Messages) CommentsHideTitle() string {
+	return Catalog.Format(msgs.locale, "commentsHideTitle", nil)
 }
 
 // CommentsLikes says "{n, plural, one {{count} like} other {{count} likes}}"

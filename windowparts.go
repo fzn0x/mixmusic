@@ -91,7 +91,7 @@ func (s *shell) barParts() []windowPart {
 	}
 	if onPhone {
 		parts = slices.DeleteFunc(parts, func(p windowPart) bool {
-			return p.key == barSurround || p.key == barCast || p.key == barOutput
+			return p.key == barSurround || p.key == barCast || p.key == barOutput || p.key == barComments && s.hidesComments()
 		})
 	}
 	if hasMini() {
@@ -107,7 +107,7 @@ func (s *shell) barParts() []windowPart {
 func (s *shell) barShown() []string {
 	var keys []string
 	for _, e := range arrangedInDefault(s.set.PlayerBar, barDefaults) {
-		if !e.Hidden && slices.Contains(barDefaults, e.Key) {
+		if !e.Hidden && slices.Contains(barDefaults, e.Key) && !(e.Key == barComments && s.hidesComments()) {
 			keys = append(keys, e.Key)
 		}
 	}

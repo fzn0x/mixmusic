@@ -455,6 +455,82 @@ func TestCommentsInTheSheet(t *testing.T) {
 	}
 }
 
+// TestCommentsHidden leaves the comments out of Now playing on a phone and a
+// tablet whose user hid them in the settings, and asks YouTube for none
+// (#1589). A computer, which arranges its player bar, isn't asked.
+func TestCommentsHidden(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	onPhone = true
+	f := withComments(t, &fakeComments{pages: map[string]youtube.VideoPage{"1": {VideoID: "1", Comments: "top"}},
+		lists: map[string]youtube.CommentsPage{"top": {Count: 1, Comments: fakeThreads(1, 1)}}})
+	command := func(s *shell) bool {
+		return slices.ContainsFunc(s.commands(), func(c command) bool { return c.id == "view.comments" })
+	}
+	hide := func(s *shell, tt *ui.Tester) {
+		t.Helper()
+		show(s, tt, "/settings/playback")
+		reveal(tt, locales.CommentsHideTitle())
+		clickRole(t, s, tt, ui.RoleSwitch, locales.CommentsHideTitle())
+		settle(tt)
+		if !s.svc.Preferences.Get().HideComments {
+			t.Fatal("the switch isn't kept")
+		}
+	}
+
+	s, tt := sheetShell(t)
+	title := s.lk.words(locales.CommentsTitle())
+	if !tt.HasText(title) || !command(s) {
+		t.Error("the comments are hidden at first")
+	}
+	s.phone.sheetSig().Set(false)
+	settle(tt)
+	hide(s, tt)
+	show(s, tt, "/")
+	s.openNowSheet()
+	settle(tt)
+	if tt.HasText(title) || command(s) {
+		t.Errorf("the comments' tab shows: %v, their command: %v", tt.HasText(title), command(s))
+	}
+	// The queue is the last page: a swipe on goes nowhere.
+	s.phone.pageSig().Set(sheetQueue)
+	settle(tt)
+	tt.FingerDown(pt(350, 500))
+	for x := float32(330); x >= 30; x -= 20 {
+		tt.FingerMove(pt(x, 500))
+		tt.Advance(16 * time.Millisecond)
+	}
+	tt.FingerUp(pt(30, 500))
+	settle(tt)
+	if got := s.phone.pages.Peek(); got != sheetQueue {
+		t.Errorf("a swipe on from the queue shows page %d", got)
+	}
+	if got := f.asks(); len(got) != 0 {
+		t.Errorf("YouTube is asked for %q", got)
+	}
+
+	// A tablet on its side, whose side panel shows them, closes it.
+	s, tt = commentsShell(t, f, commentsTrack)
+	tt.Resize(1600, 900)
+	settle(tt)
+	s.showPanel(panelComments)
+	settle(tt)
+	hide(s, tt)
+	if got := s.panel.Peek(); got != "" {
+		t.Errorf("the side panel still shows %q", got)
+	}
+	if _, ok := tt.Find(locales.CommentsTitle()); ok || slices.Contains(s.barShown(), barComments) {
+		t.Error("the player bar shows the comments' button")
+	}
+	if slices.ContainsFunc(s.barParts(), func(p windowPart) bool { return p.key == barComments }) {
+		t.Error("the player bar's editor lists the comments")
+	}
+
+	onPhone = false
+	if s.hidesComments() || !command(s) {
+		t.Error("a computer hides the comments for a phone's setting")
+	}
+}
+
 // TestCommentsRefresh reads the comments again with the page, as F5
 // refreshes it.
 func TestCommentsRefresh(t *testing.T) {

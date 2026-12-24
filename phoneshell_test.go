@@ -779,9 +779,50 @@ func TestPhoneSearchClears(t *testing.T) {
 	if tt.HasText("daft punk") || !tt.HasText("boards of canada") {
 		t.Errorf("the box cleared at once suggests %q", tt.Texts())
 	}
+	// The search key searches nothing then, not the first recent search.
+	tt.Key(0, ui.KeyEnter)
+	drain(s)
+	tt.Frame()
+	if got := s.searchText().Peek(); got != "" {
+		t.Errorf("the search key in the box cleared searches %q", got)
+	}
+	// A phone's keyboard composes the word typed, and may take one typed
+	// back to compose it again: the box holds it, and the X clears it.
+	for _, before := range []string{"", "daft "} {
+		s, tt = open(390, 844)
+		if before != "" {
+			tt.Type(before)
+		}
+		tt.Compose("punk", 4)
+		if !clears(tt) {
+			t.Fatalf("the box with %q and a word composed has no X", before)
+		}
+		tapOn(t, s, tt, locales.TopbarSearchClear())
+		tt.Frame()
+		if s.searchIn.Composing() || s.searchText().Peek() != "" || clears(tt) {
+			t.Errorf("the X leaves %q, composing %v, and shows still: %v", s.searchText().Peek(), s.searchIn.Composing(), clears(tt))
+		}
+		if !tt.Focused(locales.TopbarSearch()) || !tt.HasText("boards of canada") {
+			t.Errorf("the box cleared as a word was composed is focused %v, with %q", tt.Focused(locales.TopbarSearch()), tt.Texts())
+		}
+	}
 	tt.Type("m83")
 	if s.query != "m83" {
 		t.Errorf("typing on makes %q", s.query)
+	}
+	// The X takes no room from the text: Identify gives it its own.
+	for _, w := range []int{320, 390, 600, 673} {
+		s, tt = open(w, 844)
+		_, identify := tt.Find(locales.CmdIdentify())
+		was := s.searchBox.Bounds().W
+		tt.Type("daft")
+		settle(tt)
+		if now := s.searchBox.Bounds().W; !identify || !clears(tt) || now < was {
+			t.Errorf("%d wide: the text has %v with the X, %v without; Identify shows without: %v", w, now, was, identify)
+		}
+		if _, ok := tt.Find(locales.CmdIdentify()); ok {
+			t.Errorf("%d wide: Identify shows beside the X", w)
+		}
 	}
 
 	was := television

@@ -54,7 +54,9 @@ func newFadedView(t *testing.T, text string, size, width float32, dir ui.Directi
 	t.Helper()
 	v := &letterView{words: words, ink: sungInk{lit: sungLit, dim: sungDim}}
 	v.g = shapeSung(sungKey{text, ui.Font{Size: size, Weight: 600}, width, dir}, words)
-	fits := style.Of(style.Width(width+2*letterPad), style.Height(v.g.tl.Height+2*letterPad))
+	// Whole pixels, each painted.
+	high := float32(math.Ceil(float64(v.g.tl.Height))) + 2*letterPad
+	fits := style.Of(style.Width(width+2*letterPad), style.Height(high))
 	v.tt = ui.NewTester(func() {
 		ui.Column().Style(fits, style.Background(sungBg)).Children(func() {
 			v.box = ui.Box().Style(fits, style.Opacity(fade)).Draw(func(p *ui.Painter, _ ui.Rect) {
@@ -66,7 +68,7 @@ func newFadedView(t *testing.T, text string, size, width float32, dir ui.Directi
 				}
 			})
 		})
-	}, width+2*letterPad, v.g.tl.Height+2*letterPad)
+	}, width+2*letterPad, high)
 	t.Cleanup(v.tt.Close)
 	return v
 }
@@ -77,6 +79,19 @@ func (v *letterView) image(at time.Duration) *image.RGBA {
 	v.box.Repaint()
 	v.tt.Frame()
 	return v.tt.Image()
+}
+
+// fontHas tells whether a font of this computer has the letters of text: CI's
+// Linux has few beyond the Latin ones, and paints nothing for the others.
+func fontHas(t *testing.T, text string) bool {
+	t.Helper()
+	img := newLetterView(t, text, 40, 700, ui.LeftToRight, []lyrics.Word{word(text, 0, 1000)}).image(9 * time.Second)
+	_, bright := inkTop(img, 0, 700)
+	if bright <= sungBg.G+60 {
+		t.Logf("no font has the letters of %s", text)
+		return false
+	}
+	return true
 }
 
 // inkTop is the y of the topmost pixel with ink between x0 and x1 of the line,
@@ -191,6 +206,9 @@ func TestLettersSweepHeld(t *testing.T) {
 		first, held string
 		dir         ui.Direction
 	}{{"MMMMMMMMMM", "MM", ui.LeftToRight}, {"MMMMMMMMMM", "ทททททท", ui.LeftToRight}, {"שששששששששש", "ששששש", ui.RightToLeft}} {
+		if !fontHas(t, c.held) {
+			continue
+		}
 		v := newLetterView(t, c.first+" "+c.held, 40, 700, c.dir, []lyrics.Word{word(c.first, 0, 100), word(c.held, 1000, 4000)})
 		v.ink.dim = sungBg // what isn't lit doesn't show
 		cell, wide := v.g.rows[0].cells[1], v.g.width[1]
@@ -258,6 +276,8 @@ func TestLettersRise(t *testing.T) {
 		}
 		return out
 	}
+	// The faint edge of a letter's top may count when it is lit, and not before:
+	// its place is known to a pixel.
 	was := tops(v.image(0), 0)[0]
 	rest, rise := int(math.Round(wordlight.Rest*size)), int(math.Round(wordlight.Rise*size))
 	// The second letter is lit at 0.6 of the word.
@@ -272,7 +292,7 @@ func TestLettersRise(t *testing.T) {
 		t.Errorf("while letters move, they move next in %v", v.next)
 	}
 	for i, top := range tops(v.image(2800*time.Millisecond), 0) {
-		if up := was - top; up != rest {
+		if up := was - top; up < rest-1 || up > rest+1 {
 			t.Errorf("letter %d stays %d px up, want %d", i, up, rest)
 		}
 	}
@@ -295,7 +315,7 @@ func TestLettersRise(t *testing.T) {
 
 	v.still = true
 	img := v.image(4650 * time.Millisecond)
-	if got := append(tops(img, 0), tops(img, 1)...); got[0] != was || got[4] != was {
+	if got := append(tops(img, 0), tops(img, 1)...); max(was-got[0], got[0]-was, was-got[4], got[4]-was) > 1 {
 		t.Errorf("under Reduce Motion, letters move: %v, from %d", got, was)
 	}
 	if b := beside(img); b > sungBg.G+3 {
@@ -417,10 +437,13 @@ func TestLettersGlow(t *testing.T) {
 		lettersOn(t, gpu)
 		v := newLetterView(t, "HHH HHH", 60, 400, ui.LeftToRight, []lyrics.Word{word("HHH", 1000, 2000), word("HHH", 3000, 4000)})
 		v.ink.glow = 12
-		// under is the ground a little under the words' feet.
-		under := func(img *image.RGBA, cell int) uint8 {
+		// under is the ground a little under a word's feet, at its brightest.
+		under := func(img *image.RGBA, cell int) (b uint8) {
 			c := v.g.rows[0].cells[cell]
-			return img.RGBAAt(letterPad+int((c.x0+c.x1)/2), letterPad+int(v.g.rows[0].baseline)+3).G
+			for x := int(c.x0) + 10; x < int(c.x1)-10; x++ {
+				b = max(b, img.RGBAAt(letterPad+x, letterPad+int(v.g.rows[0].baseline)+3).G)
+			}
+			return b
 		}
 		for _, c := range []struct {
 			at         time.Duration
@@ -476,7 +499,9 @@ func TestLettersAllocate(t *testing.T) {
 func TestLettersGlowRows(t *testing.T) {
 	for _, gpu := range []bool{true, false} {
 		lettersOn(t, gpu)
-		v := newLetterView(t, "HHHHHH HHHHHH", 40, 200, ui.LeftToRight, []lyrics.Word{word("HHHHHH", 0, 1000), word("HHHHHH", 60000, 61000)})
+		words := []lyrics.Word{word("HHHHHH", 0, 1000), word("HHHHHH", 60000, 61000)}
+		wide := shapeSung(sungKey{"HHHHHH", ui.Font{Size: 40, Weight: 600}, 700, ui.LeftToRight}, words[:1]).width[0]
+		v := newLetterView(t, "HHHHHH HHHHHH", 40, float32(int(1.3*wide)), ui.LeftToRight, words)
 		if len(v.g.rows) != 2 {
 			t.Fatal("the line doesn't wrap in two")
 		}
@@ -505,6 +530,9 @@ func TestLettersGlowRows(t *testing.T) {
 // TestLettersShared lights the second part of a word when it is sung, though its
 // letters are drawn as one with the first part's last.
 func TestLettersShared(t *testing.T) {
+	if !fontHas(t, "नमस्ते") {
+		t.Skip("no font has Devanagari letters")
+	}
 	lettersOn(t, true)
 	v := newLetterView(t, "नमस्ते", 60, 400, ui.LeftToRight, []lyrics.Word{word("नमस्", 0, 1000), word("ते", 2000, 3000)})
 	lit := func(at time.Duration) (n int) {

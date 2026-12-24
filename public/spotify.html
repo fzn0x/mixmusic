@@ -160,17 +160,21 @@
           player = p;
           return new Promise((resolve, reject) => {
             const timer = setTimeout(() => reject(fault("noConnect")), READY_MS);
+            // A player MixMusic closed, as its page went to sleep, tells
+            // nothing of the one it plays with now.
             for (const [kind, name] of Object.entries(kinds)) {
               p.addListener(kind, ({ message }) => {
                 console.error(`spotify: ${kind}: ${message}`);
+                if (player !== p) return;
                 problem = name;
                 clearTimeout(timer);
                 reject(fault(problem));
-                if (player === p) close();
+                close();
               });
             }
             p.addListener("playback_error", ({ message }) => console.error(`spotify: playback_error: ${message}`));
             p.addListener("player_state_changed", (s) => {
+              if (player !== p) return;
               played(s);
               changed();
             });

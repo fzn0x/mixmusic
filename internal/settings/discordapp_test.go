@@ -45,27 +45,8 @@ func TestDiscordAppLinkedIn(t *testing.T) {
 		t.Error("release.yml doesn't check DISCORD_APP_ID with discordapp.sh before the builds")
 	}
 	// The release's APKs for phones take Discord's Social SDK as the
-	// betas' do: the same pack, checked by the same SHA-256, wherever both
-	// read it from, before the build, with Java 21 for Prefab; the TV's
-	// never (#1151). The betas' build is beta.yml's, or android-apks.yml's
-	// where it has one.
-	betas := ".github/workflows/beta.yml"
-	if _, err := os.Stat(filepath.Join(root, ".github", "workflows", "android-apks.yml")); err == nil {
-		betas = ".github/workflows/android-apks.yml"
-	}
-	pack := func(name string) map[string]string {
-		got := map[string]string{}
-		for _, line := range strings.Split(read(name), "\n") {
-			k, v, _ := strings.Cut(strings.TrimSpace(line), ": ")
-			if k == "SDK_ZIP" || k == "SDK_SHA256" {
-				got[k] = v
-			}
-		}
-		return got
-	}
-	if got, want := pack(".github/workflows/release.yml"), pack(betas); len(want) != 2 || !reflect.DeepEqual(got, want) {
-		t.Errorf("release.yml takes Discord's SDK as %v, %s as %v", got, betas, want)
-	}
+	// betas' do, with discord-sdk.sh (TestDiscordSDKScript), before the
+	// build, with Java 21 for Prefab; the TV's never (#1151).
 	// The Android job's steps: from its header to the next job's. A tag
 	// from before the module that takes the SDK builds without it, and its
 	// APKs aren't checked for it: the steps name the module's file, which
@@ -92,7 +73,8 @@ func TestDiscordAppLinkedIn(t *testing.T) {
 	if !strings.Contains(android, "\n    permissions:\n      contents: read\n") || strings.Contains(android, ": write") {
 		t.Error("release.yml's Android job's token can write")
 	}
-	for _, step := range strings.Split(release, "\n      - ") {
+	// The iOS job hands it to ios-ipa.yml (TestIPAReadsDiscordSDK).
+	for _, step := range strings.Split(strings.Replace(release, jobOf(t, release, "ios"), "", 1), "\n      - ") {
 		if !strings.HasPrefix(step, "name: Discord's Social SDK\n") && strings.Contains(step, "secrets.DISCORD_SDK_DEPLOY_KEY") {
 			t.Errorf("release.yml gives the SDK's key to more than its SDK step:\n%s", step)
 		}
@@ -106,10 +88,9 @@ func TestDiscordAppLinkedIn(t *testing.T) {
 			}
 		case strings.HasPrefix(step, "name: Discord's Social SDK\n"):
 			sdk = i
-			sdkKeyStep(t, "release.yml", step)
-			if !strings.Contains(step, "&& !matrix.tv") || !strings.Contains(step, "hashFiles('"+module+"') != ''") ||
-				!strings.Contains(step, "sha256sum -c") || !strings.Contains(step, `echo "MIXMUSIC_DISCORD_SDK=`) {
-				t.Errorf("release.yml's Discord's Social SDK step runs for the TV's build or an old tag's, or doesn't check the pack or hand it to the build:\n%s", step)
+			sdkKeyStep(t, "release.yml", step, "android")
+			if !strings.Contains(step, "&& !matrix.tv") || !strings.Contains(step, "hashFiles('"+module+"') != ''") {
+				t.Errorf("release.yml's Discord's Social SDK step runs for the TV's build or an old tag's:\n%s", step)
 			}
 		case strings.HasPrefix(step, "uses: actions/setup-java@") && strings.Contains(step, "java-version: '21'"):
 			java = i
@@ -188,15 +169,7 @@ func TestDiscordAppLinkedIn(t *testing.T) {
 	// publish them. The test builds name theirs, and never the updater's key:
 	// with it they'd make update files that installed copies take.
 	desktop := func(name, job string) string {
-		text := read(name)
-		start := strings.Index(text, "\n  "+job+":\n")
-		if start < 0 {
-			t.Fatalf("%s has no %s job", name, job)
-		}
-		text = text[start+len("\n  "+job+":\n"):]
-		if next := jobHeader.FindStringIndex(text); next != nil {
-			text = text[:next[0]]
-		}
+		text := jobOf(t, read(name), job)
 		if !strings.Contains(text, "\n    uses: ./.github/workflows/desktop-apps.yml\n") {
 			t.Errorf("%s's %s job doesn't build with desktop-apps.yml", name, job)
 		}
@@ -237,7 +210,7 @@ func TestPhoneBuildsReadDiscordSDK(t *testing.T) {
 		t.Error("android-apks.yml doesn't read Discord's SDK and set up Java before it builds")
 	}
 	for _, want := range []string{
-		`echo "MIXMUSIC_DISCORD_SDK=`, "sha256sum -c", "java-version: '21'",
+		"java-version: '21'",
 		"persist-credentials: false", "\n    permissions:\n      contents: read\n",
 		"      DISCORD_SDK_DEPLOY_KEY:\n        required: false\n",
 	} {
@@ -250,7 +223,7 @@ func TestPhoneBuildsReadDiscordSDK(t *testing.T) {
 	}
 	for _, step := range strings.Split(apks, "\n      - ") {
 		if strings.HasPrefix(step, "name: Discord's Social SDK\n") {
-			sdkKeyStep(t, "android-apks.yml", step)
+			sdkKeyStep(t, "android-apks.yml", step, "android")
 		} else if strings.Contains(step, "secrets.DISCORD_SDK_DEPLOY_KEY") {
 			t.Errorf("a step of android-apks.yml other than the SDK's gets its key:\n%s", step)
 		}
@@ -265,19 +238,134 @@ func TestPhoneBuildsReadDiscordSDK(t *testing.T) {
 	}
 }
 
+// TestIPAReadsDiscordSDK keeps Discord's Social SDK in the IPA for iPhone
+// and iPad that ios-ipa.yml builds for the release, the betas and the
+// nightly (#1463), and in the job that reads it, as
+// TestPhoneBuildsReadDiscordSDK does for the APKs. A caller that dropped
+// DISCORD_APP_ID would get an IPA that shows nothing on Discord, from a job
+// that passes, as a fork's dry run does.
+func TestIPAReadsDiscordSDK(t *testing.T) {
+	read := func(name string) string {
+		t.Helper()
+		b, err := os.ReadFile(filepath.Join("..", "..", ".github", "workflows", name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return strings.ReplaceAll(string(b), "\r\n", "\n")
+	}
+	ipa := read("ios-ipa.yml")
+	sdk := strings.Index(ipa, "\n      - name: Discord's Social SDK\n")
+	build := strings.Index(ipa, "bash .github/scripts/build.sh ios/arm64")
+	check := strings.Index(ipa, "\n      - name: What the IPA holds\n")
+	upload := strings.Index(ipa, "\n      - uses: actions/upload-artifact@")
+	if sdk < 0 || build < sdk || check < build || upload < check {
+		t.Errorf("ios-ipa.yml doesn't read Discord's SDK, build, check the IPA and upload it, in that order: %d, %d, %d, %d", sdk, build, check, upload)
+	}
+	for _, want := range []string{
+		"persist-credentials: false", "\n    permissions:\n      contents: read\n",
+		"      DISCORD: ${{ secrets.DISCORD_APP_ID != '' }}\n",
+	} {
+		if !strings.Contains(ipa, want) {
+			t.Errorf("ios-ipa.yml lacks %q", want)
+		}
+	}
+	if strings.Contains(ipa, ": write") {
+		t.Error("ios-ipa.yml's token can write")
+	}
+	for _, step := range strings.Split(ipa, "\n      - ") {
+		if strings.HasPrefix(step, "name: Discord's Social SDK\n") {
+			sdkKeyStep(t, "ios-ipa.yml", step, "ios")
+		} else if strings.Contains(step, "secrets.DISCORD_SDK_DEPLOY_KEY") {
+			t.Errorf("a step of ios-ipa.yml other than the SDK's gets its key:\n%s", step)
+		}
+		if strings.HasPrefix(step, "uses: actions/cache@") || strings.HasPrefix(step, "uses: actions/cache/save@") {
+			t.Errorf("ios-ipa.yml saves a cache, which may hold Discord's SDK:\n%s", step)
+		}
+		if strings.HasPrefix(step, "uses: actions/upload-artifact@") && !strings.Contains(step, "\n          path: ipa/*\n") {
+			t.Errorf("ios-ipa.yml uploads more than the IPA:\n%s", step)
+		}
+	}
+	// Its callers name the two secrets it takes, and hand it no others.
+	for _, name := range []string{"release.yml", "beta.yml", "nightly.yml"} {
+		job := jobOf(t, read(name), "ios")
+		for _, want := range []string{
+			"\n    uses: ./.github/workflows/ios-ipa.yml\n", "\n    permissions:\n      contents: read\n",
+			"\n      DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}\n",
+			"\n      DISCORD_SDK_DEPLOY_KEY: ${{ secrets.DISCORD_SDK_DEPLOY_KEY }}\n",
+		} {
+			if !strings.Contains(job, want) {
+				t.Errorf("%s's ios job lacks %q", name, want)
+			}
+		}
+		if strings.Count(job, "${{ secrets.") != 2 || strings.Contains(job, "secrets: inherit") {
+			t.Errorf("%s hands ios-ipa.yml more than its two secrets:\n%s", name, job)
+		}
+	}
+}
+
+// TestDiscordSDKScript keeps discord-sdk.sh, through which every workflow
+// reads Discord's SDK (#1473), cloning its private repository with the
+// deploy key and GitHub's own host keys alone, deleting the key's file
+// before it reads the pack, and checking the pack of each system before it
+// unpacks it and hands it to the build.
+func TestDiscordSDKScript(t *testing.T) {
+	b, err := os.ReadFile(filepath.Join("..", "..", ".github", "scripts", "discord-sdk.sh"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	script := strings.ReplaceAll(string(b), "\r\n", "\n")
+	for _, want := range []string{
+		"\nset -euo pipefail\n", "\nrepo=fzn0x/mixmusic-discord-sdk\n", `zip="discord-sdk-$1-$version.zip"`,
+		"-o StrictHostKeyChecking=yes", "-o UserKnownHostsFile=$hosts", "-o GlobalKnownHostsFile=/dev/null",
+		"\ngithub.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl\n",
+	} {
+		if !strings.Contains(script, want) {
+			t.Errorf("discord-sdk.sh lacks %q", want)
+		}
+	}
+	at := 0
+	for _, want := range []string{
+		`trap 'rm -f "$key"' EXIT`, `printf '%s\n' "$SDK_KEY" >"$key"`, "git clone -q --depth 1", "\n" + `rm -f "$key"` + "\n",
+		`echo "$sum  $d/$zip" | shasum -a 256 -c -`, `unzip -q "$d/$zip"`, `echo "MIXMUSIC_DISCORD_SDK=$d/discord_social_sdk" >>"$GITHUB_ENV"`,
+	} {
+		i := strings.Index(script[at:], want)
+		if i < 0 {
+			t.Errorf("discord-sdk.sh lacks %q, or has it too early", want)
+			continue
+		}
+		at += i
+	}
+	for _, system := range []string{"android", "ios"} {
+		if !regexp.MustCompile(`(?m)^` + system + `\) sum=[0-9a-f]{64} ;;$`).MatchString(script) {
+			t.Errorf("discord-sdk.sh pins no SHA-256 of %s's pack", system)
+		}
+	}
+}
+
+// jobOf is what a workflow holds of a job, after its header and up to the
+// next job's.
+func jobOf(t *testing.T, workflow, job string) string {
+	t.Helper()
+	_, text, ok := strings.Cut(workflow, "\n  "+job+":\n")
+	if !ok {
+		t.Fatalf("a workflow has no %s job", job)
+	}
+	if next := jobHeader.FindStringIndex(text); next != nil {
+		text = text[:next[0]]
+	}
+	return text
+}
+
 // sdkKeyStep checks a workflow's step "Discord's Social SDK" (#1473): it
-// clones the SDK's private repository with the deploy key from its secret,
-// GitHub's own host keys alone pinned, deletes the key's file before it
-// checks the zip, and isn't given the job's token.
-func sdkKeyStep(t *testing.T, name, step string) {
+// runs discord-sdk.sh for its system with the deploy key from its secret,
+// and isn't given the job's token.
+func sdkKeyStep(t *testing.T, name, step, system string) {
 	t.Helper()
 	for _, want := range []string{
-		"SDK_KEY: ${{ secrets.DISCORD_SDK_DEPLOY_KEY }}", "SDK_REPO: fzn0x/mixmusic-discord-sdk\n",
-		"-o StrictHostKeyChecking=yes", "-o UserKnownHostsFile=$hosts", "-o GlobalKnownHostsFile=/dev/null",
-		"\n          github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl\n",
-		`trap 'rm -f "$key"' EXIT`, "git clone -q --depth 1", "          fi\n" + `          rm -f "$key"` + "\n" + `          echo "$SDK_SHA256`,
+		"          SDK_KEY: ${{ secrets.DISCORD_SDK_DEPLOY_KEY }}\n",
+		"        run: bash .github/scripts/discord-sdk.sh " + system + "\n",
 	} {
-		if !strings.Contains(step, want) {
+		if !strings.Contains(step+"\n", want) {
 			t.Errorf("%s's SDK step lacks %q", name, want)
 		}
 	}

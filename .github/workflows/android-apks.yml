@@ -107,48 +107,13 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ runner.os }}-${{ hashFiles('bun.lock') }}
           restore-keys: gradle-${{ runner.os }}-
-      # Discord's Social SDK (#1151), which Discord gives only to a developer
-      # signed in to its portal: the maintainer keeps its Android parts in
-      # the private repository fzn0x/mixmusic-discord-sdk, whose read-only
-      # deploy key is the secret DISCORD_SDK_DEPLOY_KEY (#1473). The key
-      # reads that repository and nothing else, and its file is gone once
-      # the clone is. Checked by its SHA-256; the APKs then show the status
-      # through the Discord app (docs/architecture/phones.md). The SDK stays
-      # in this job: never in an artifact or a cache, which anyone could
-      # download from a public repository.
+      # Discord's Social SDK (#1151), through which the APKs show the status
+      # in the Discord app (docs/architecture/phones.md): from the private
+      # repository fzn0x/mixmusic-discord-sdk, with a read-only key (#1473).
       - name: Discord's Social SDK
         env:
           SDK_KEY: ${{ secrets.DISCORD_SDK_DEPLOY_KEY }}
-          SDK_REPO: fzn0x/mixmusic-discord-sdk
-          SDK_ZIP: discord-sdk-android-1.11.25943.zip
-          SDK_SHA256: 2bfeae42cda8b1afe69d5c0b4b1848aee2c98bac983010f959c0382c3f07b2e9
-        run: |
-          set -euo pipefail
-          if [ -z "$SDK_KEY" ]; then
-            echo "::error::No DISCORD_SDK_DEPLOY_KEY secret: APKs without Discord's SDK show no Discord status"
-            exit 1
-          fi
-          d="$RUNNER_TEMP/discord-sdk"
-          key="$RUNNER_TEMP/discord-sdk-key"
-          hosts="$RUNNER_TEMP/discord-sdk-hosts"
-          trap 'rm -f "$key"' EXIT
-          (umask 077 && printf '%s\n' "$SDK_KEY" > "$key")
-          # GitHub's SSH host keys, as https://api.github.com/meta lists them.
-          cat > "$hosts" <<'KEYS'
-          github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
-          github.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEmKSENjQEezOmxkZMy7opKgwFB9nkt5YRrYMjNuG5N87uRgg6CLrbo5wAdT/y6v0mKV0U2w0WZ2YB/++Tpockg=
-          github.com ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCj7ndNxQowgcQnjshcLrqPEiiphnt+VTTvDP6mHBL9j1aNUkY4Ue1gvwnGLVlOhGeYrnZaMgRK6+PKCUXaDbC7qtbW8gIkhL7aGCsOr/C56SJMy/BCZfxd1nWzAOxSDPgVsmerOBYfNqltV9/hWCqBywINIR+5dIg6JTJ72pcEpEjcYgXkE2YEFXV1JHnsKgbLWNlhScqb2UmyRkQyytRLtL+38TGxkxCflmO+5Z8CSSNY7GidjMIZ7Q4zMjA2n1nGrlTDkzwDCsw+wqFPGQA179cnfGWOWRVruj16z6XyvxvjJwbz0wQZ75XK5tKSb7FNyeIEs4TT4jk+S4dhPeAUC5y+bDYirYgM4GC7uEnztnZyaVWQ7B381AK4Qdrwt51ZqExKbQpTUNn+EjqoTwvqNj4kqx5QUCI0ThS/YkOxJCXmPUWZbhjpCg56i+2aB6CmK2JGhn57K5mj0MNdBXA4/WnwH6XoPWJzK5Nyu2zB3nAZp+S5hpQs+p1vN1/wsjk=
-          KEYS
-          # Those keys alone: not the runner image's own list too.
-          ssh="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$hosts -o GlobalKnownHostsFile=/dev/null"
-          if ! GIT_SSH_COMMAND="$ssh" git clone -q --depth 1 "git@github.com:$SDK_REPO.git" "$d"; then
-            echo "::error::Can't clone $SDK_REPO with DISCORD_SDK_DEPLOY_KEY: is the deploy key still there? (CONTRIBUTING, Signing and Homebrew, step 7)"
-            exit 1
-          fi
-          rm -f "$key"
-          echo "$SDK_SHA256  $d/$SDK_ZIP" | sha256sum -c -
-          unzip -q "$d/$SDK_ZIP" -d "$d"
-          echo "MIXMUSIC_DISCORD_SDK=$d/discord_social_sdk" >> "$GITHUB_ENV"
+        run: bash .github/scripts/discord-sdk.sh android
       # The SDK reaches the C bridge's CMake through Prefab, a Java program
       # the Android Gradle plugin runs apart, which stopped on the runner's
       # newer Java with "A restricted method in java.lang.System has been

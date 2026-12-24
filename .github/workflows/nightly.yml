@@ -2,9 +2,10 @@ name: Nightly
 
 # Builds main's Android APKs once a day, as a beta's (android-apks.yml),
 # signed with the release's upload key, so a nightly installs over MixMusic
-# on a phone and keeps its data, and its apps for Windows, macOS and Linux,
-# as the release does (desktop-apps.yml, #1526), and publishes them as one
-# rolling GitHub pre-release tagged `nightly` (#1462), listed at
+# on a phone and keeps its data, its IPA for iPhone and iPad (ios-ipa.yml,
+# #1463), and its apps for Windows, macOS and Linux, as the release does
+# (desktop-apps.yml, #1526), and publishes them as one rolling GitHub
+# pre-release tagged `nightly` (#1462), listed at
 # https://mixmusic.functionx.dev/beta. Its files keep their names from one
 # night to the next, so releases/download/nightly/<name> always gives the
 # newest:
@@ -13,6 +14,7 @@ name: Nightly
 #   mixmusic-nightly-android-arm64-v8a.apk
 #   mixmusic-nightly-android-armeabi-v7a.apk
 #   mixmusic-nightly-android-x86_64.apk
+#   mixmusic-nightly-ios.ipa
 #   mixmusic-nightly-windows-<arch>-setup.exe and -portable.zip
 #   mixmusic-nightly-macos13-universal.dmg
 #   mixmusic-nightly-linux-gtk4-<arch>.deb, .rpm, .AppImage and .tar.gz
@@ -129,10 +131,26 @@ jobs:
       WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
       DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}
 
+  # MixMusic for iPhone and iPad, one unsigned IPA (#1463), built as the
+  # release's is, in ios-ipa.yml.
+  ios:
+    needs: changed
+    if: needs.changed.outputs.build == 'true'
+    name: iOS
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ios-ipa.yml
+    with:
+      ref: ${{ github.sha }}
+      version: ${{ needs.changed.outputs.version }}
+    secrets:
+      DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}
+      DISCORD_SDK_DEPLOY_KEY: ${{ secrets.DISCORD_SDK_DEPLOY_KEY }}
+
   # One commit's files, all of them: when a system's build fails, the
   # nightly before stays as it was.
   publish:
-    needs: [build, desktop]
+    needs: [build, desktop, ios]
     name: Publish the nightly
     runs-on: ubuntu-latest
     permissions:
@@ -158,6 +176,10 @@ jobs:
           pattern: "{Windows,macOS,Linux}"
           merge-multiple: true
           path: apps
+      - uses: actions/download-artifact@v8
+        with:
+          name: iPhone and iPad
+          path: ipa
       - name: The notes and the checksums
         run: |
           set -euo pipefail
@@ -166,6 +188,7 @@ jobs:
             mv "$apk" "nightly/mixmusic-nightly-$(basename "$apk")"
           done
           bash .github/scripts/test-files.sh apps "$VERSION" nightly nightly
+          mv "ipa/mixmusic-$VERSION-ios.ipa" nightly/mixmusic-nightly-ios.ipa
           (cd nightly && sha256sum -- mixmusic-* > SHA256SUMS)
           latest="$(gh release view --json tagName --jq .tagName)"
           {

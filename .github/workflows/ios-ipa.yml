@@ -1,0 +1,116 @@
+name: iPhone and iPad IPA
+
+# Builds MixMusic for iPhone and iPad of a ref (#1463), as one IPA for
+# both, and uploads it as the artifact "iPhone and iPad":
+# mixmusic-<version>-ios.ipa. The workflows that publish it call it: the
+# release (release.yml), the betas (beta.yml) and the nightly
+# (nightly.yml), whose files keep their names without the version.
+#
+# The IPA has no signature and no provisioning profile (mygo.config.ts's
+# ios.distribution), which would need a paid Apple developer account:
+# AltStore, SideStore or Sideloadly signs it with the user's own Apple ID
+# as it installs it (docs/getting-started.md).
+#
+# The job reads the repository and nothing more, as it runs others' code:
+# Discord's SDK comes from a private repository, with a read-only key.
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Branch, tag or commit to build
+        type: string
+        required: true
+      version:
+        description: The version the app carries, e.g. 0.5.15, or a beta's or a nightly's, 0.5.15-beta.202612221530
+        type: string
+        required: true
+    secrets:
+      # MixMusic's Discord application, which the status shows as: without
+      # it the app has no Discord rows, and leaves Discord's SDK out.
+      DISCORD_APP_ID:
+        required: false
+      DISCORD_SDK_DEPLOY_KEY:
+        required: false
+
+jobs:
+  build:
+    name: iPhone and iPad
+    # Only a Mac with Xcode builds for iOS.
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ inputs.version }}
+      IPA: mixmusic-${{ inputs.version }}-ios.ipa
+      # Whether the app shows what plays on Discord.
+      DISCORD: ${{ secrets.DISCORD_APP_ID != '' }}
+    steps:
+      # git's config doesn't keep the token for the steps after the checkout.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - uses: oven-sh/setup-bun@v2
+      - name: Bun's and Go's packages
+        run: |
+          bash .github/scripts/retry.sh 45 bun install --frozen-lockfile
+          bash .github/scripts/retry.sh 45 go mod download
+      - name: Discord's Social SDK
+        if: env.DISCORD == 'true'
+        env:
+          SDK_KEY: ${{ secrets.DISCORD_SDK_DEPLOY_KEY }}
+        run: bash .github/scripts/discord-sdk.sh ios
+      # The build takes its version from package.json (mygo.config.ts): a
+      # test build's is changed here, after Bun's packages, in this
+      # checkout alone.
+      - name: The version the app carries
+        run: |
+          set -euo pipefail
+          jq --arg v "$VERSION" '.version = $v' package.json > "$RUNNER_TEMP/package.json"
+          mv "$RUNNER_TEMP/package.json" package.json
+          jq -r .version package.json
+      # The app needs neither the headers nor the module map of Discord's
+      # SDK, which MyGo embeds with its framework, and which go nowhere
+      # (docs/license.md).
+      - name: Build
+        env:
+          DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}
+        run: |
+          set -euo pipefail
+          bash .github/scripts/build.sh ios/arm64
+          mkdir ipa
+          mv "build/ios-arm64/mixmusic-$VERSION.ipa" "ipa/$IPA"
+          if [ "$DISCORD" = true ]; then
+            zip -q -d "ipa/$IPA" 'Payload/MixMusic.app/Frameworks/*/Headers/*' 'Payload/MixMusic.app/Frameworks/*/Modules/*'
+          fi
+      # tools/altstore reads the app out of the IPA, and stops at another
+      # version, another identifier or a program that isn't for arm64. The
+      # source it prints is a release's to publish (release.yml).
+      - name: What the IPA holds
+        run: |
+          set -euo pipefail
+          go run ./tools/altstore -version "$VERSION" -ipa "ipa/$IPA"
+          unzip -Z1 "ipa/$IPA" | tee files.txt
+          if grep -E '(^|/)(_CodeSignature/|embedded\.mobileprovision$|Headers/|Modules/)' files.txt; then
+            echo "::error::The IPA is signed, or holds a library's headers"
+            exit 1
+          fi
+          # Discord's SDK, and the address its sign-in comes back to, come
+          # together or not at all.
+          sdk=false
+          grep -qxF 'Payload/MixMusic.app/Frameworks/discord_partner_sdk.framework/discord_partner_sdk' files.txt && sdk=true
+          unzip -p "ipa/$IPA" Payload/MixMusic.app/Info.plist > Info.plist
+          back=false
+          grep -qE '<string>discord-[0-9]+</string>' Info.plist && back=true
+          if [ "$sdk $back" != "$DISCORD $DISCORD" ]; then
+            echo "::error::Discord's SDK is in the IPA: $sdk, its sign-in's address: $back, not $DISCORD"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: iPhone and iPad
+          path: ipa/*
+          if-no-files-found: error

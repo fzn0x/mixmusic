@@ -2,9 +2,10 @@ name: Beta
 
 # Builds the Android APKs of a branch or commit, as the release does and
 # signed with the same upload key (android-apks.yml, which the nightly,
-# nightly.yml, builds with too), and its apps for Windows, macOS and Linux,
-# as the release does (desktop-apps.yml, #1526), and publishes them as a
-# GitHub pre-release tagged beta-<date>-<short commit>, listed at
+# nightly.yml, builds with too), its IPA for iPhone and iPad (ios-ipa.yml,
+# #1463), and its apps for Windows, macOS and Linux, as the release does
+# (desktop-apps.yml, #1526), and publishes them as a GitHub pre-release
+# tagged beta-<date>-<short commit>, listed at
 # https://mixmusic.functionx.dev/beta (site/static/beta.js). Because the key
 # is the release's, a beta installs over MixMusic on a phone and keeps its
 # data (#1281). Its files carry the next release's version as a beta's,
@@ -67,10 +68,10 @@ jobs:
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "$REF is $sha"
           # The beta is built and packed by the scripts of its own commit.
-          if ! gh api "repos/$GH_REPO/contents/.github/scripts/test-files.sh?ref=$sha" --silent 2> err.txt; then
+          if ! gh api "repos/$GH_REPO/contents/.github/scripts/discord-sdk.sh?ref=$sha" --silent 2> err.txt; then
             cat err.txt >&2
             if grep -q 'HTTP 404' err.txt; then
-              echo "::error::$REF has no desktop betas (#1526): rebase it on main"
+              echo "::error::$REF has no betas for iPhone and iPad (#1463): rebase it on main"
             fi
             exit 1
           fi
@@ -125,8 +126,23 @@ jobs:
       WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
       DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}
 
+  # MixMusic for iPhone and iPad, one unsigned IPA (#1463), built as the
+  # release's is, in ios-ipa.yml.
+  ios:
+    needs: version
+    name: iOS
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ios-ipa.yml
+    with:
+      ref: ${{ needs.version.outputs.sha }}
+      version: ${{ needs.version.outputs.version }}
+    secrets:
+      DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}
+      DISCORD_SDK_DEPLOY_KEY: ${{ secrets.DISCORD_SDK_DEPLOY_KEY }}
+
   publish:
-    needs: [build, desktop]
+    needs: [build, desktop, ios]
     name: Publish the pre-release
     runs-on: ubuntu-latest
     env:
@@ -150,9 +166,13 @@ jobs:
           pattern: "{Windows,macOS,Linux}"
           merge-multiple: true
           path: apps
+      - uses: actions/download-artifact@v8
+        with:
+          name: iPhone and iPad
+          path: ipa
       # Named after the version they carry, as
       # mixmusic-0.5.15-beta.202612221530-android-arm64-v8a.apk, under the
-      # tag beta-<date>-<short commit>: the computers' come named so.
+      # tag beta-<date>-<short commit>: the others come named so.
       - name: The notes and the checksums
         run: |
           set -euo pipefail
@@ -162,6 +182,7 @@ jobs:
             mv "$apk" "beta/mixmusic-$VERSION-$(basename "$apk")"
           done
           bash .github/scripts/test-files.sh apps "$VERSION" beta
+          mv "ipa/mixmusic-$VERSION-ios.ipa" beta/
           (cd beta && sha256sum -- mixmusic-* > SHA256SUMS)
           latest="$(gh release view --json tagName --jq .tagName)"
           bash .github/scripts/beta-notes.sh "$REF" "$SHA" "$latest" beta "$VERSION" > notes.md

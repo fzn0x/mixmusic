@@ -23,7 +23,7 @@ if [ -n "$version" ]; then
 fi
 
 cat <<TEXT
-**A test build, not a release.** It may break, and it isn't updated by MixMusic's own updater. It installs over MixMusic and keeps your data, but a Flatpak's, which stay apart. It carries the next release's version, and that release installs over it. To go back to the latest release, back up your library in MixMusic's settings first. On Android, uninstall the app, then install the release: the uninstall removes the app's data. On a computer, install the release over it, or uninstall this one first where your system refuses an older version.
+**A test build, not a release.** It may break, and it isn't updated by MixMusic's own updater. It installs over MixMusic and keeps your data, but a Flatpak's, which stay apart. It carries the next release's version, and that release installs over it. To go back to the latest release, back up your library in MixMusic's settings first. On Android, uninstall the app, then install the release: the uninstall removes the app's data. On a computer, install the release over it, or uninstall this one first where your system refuses an older version. On an iPhone or an iPad, install it with the tool that installed MixMusic; AltStore Classic may then offer the latest release as an update, though it's older: leave it until the next release.
 
 Ref: \`$ref\`
 Commit: [\`${commit:0:7}\`](https://github.com/$repo/commit/$commit)

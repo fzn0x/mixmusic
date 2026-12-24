@@ -1,10 +1,10 @@
 name: Release
 
-# Pushing a tag such as v0.2.0 builds MixMusic for macOS, Windows, Linux
-# and Android and publishes the release: its page, .github/releases/<tag>.md,
-# with the install, links and build sections of .github/release-notes.md,
-# the installers and SHA256SUMS (.github/releases/README.md tells how a
-# page is written).
+# Pushing a tag such as v0.2.0 builds MixMusic for macOS, Windows, Linux,
+# Android, iPhone and iPad and publishes the release: its page,
+# .github/releases/<tag>.md, with the install, links and build sections of
+# .github/release-notes.md, the installers and SHA256SUMS
+# (.github/releases/README.md tells how a page is written).
 # Nix builds: every job runs in the shell of flake.nix, whose tools
 # flake.lock pins, but the Flatpak's, which packs the Linux build in
 # Flathub's container with flatpak-builder. GoReleaser publishes, with
@@ -17,8 +17,9 @@ name: Release
 # also signs the apps, has Apple notarize the Mac's, and updates the
 # Homebrew cask; without them it skips those steps. A tag's release needs
 # DISCORD_APP_ID, which a dry run builds without. Both need Discord's SDK
-# from its private repository, with the secret DISCORD_SDK_DEPLOY_KEY (the
-# android job): without it, the phones' APKs fail.
+# from its private repository, with the secret DISCORD_SDK_DEPLOY_KEY
+# (.github/scripts/discord-sdk.sh): without it, the phones' APKs fail, and
+# so does the IPA, unless a dry run builds it without DISCORD_APP_ID.
 on:
   push:
     tags: ["v*"]
@@ -50,6 +51,7 @@ jobs:
     outputs:
       ref: ${{ env.REF }}
       version: ${{ steps.version.outputs.version }}
+      ios: ${{ steps.version.outputs.ios }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -59,6 +61,10 @@ jobs:
         run: |
           version="$(jq -r .version package.json)"
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          # A tag from before the IPA (#1463) builds again without it.
+          if [ -d tools/altstore ]; then
+            echo "ios=true" >> "$GITHUB_OUTPUT"
+          fi
           if [ "v$version" != "$TAG" ]; then
             echo "The tag is $TAG but package.json says $version" >&2
             exit 1
@@ -212,49 +218,16 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('bun.lock') }}
           restore-keys: gradle-${{ runner.os }}-
       # Discord's Social SDK (#1151) for the phones' and tablets' APKs, the
-      # betas' own: Discord gives it only to a developer signed in to its
-      # portal, so the maintainer keeps its Android parts in the private
-      # repository fzn0x/mixmusic-discord-sdk, whose read-only deploy key is
-      # the secret DISCORD_SDK_DEPLOY_KEY (#1473). The key reads that
-      # repository and nothing else, and its file is gone once the clone is.
-      # Checked by its SHA-256. The TV's build never takes it, nor a tag's
-      # from before the module that takes it (0.5.14 or older).
+      # betas' own, from the private repository fzn0x/mixmusic-discord-sdk,
+      # with a read-only key (#1473). The TV's build never takes it, nor a
+      # tag's from before the module that takes it (0.5.14 or older).
       - name: Discord's Social SDK
         if: >-
           steps.key.outputs.signed == 'true' && !matrix.tv &&
           hashFiles('internal/discordphone/kotlin/build.gradle.kts') != ''
         env:
           SDK_KEY: ${{ secrets.DISCORD_SDK_DEPLOY_KEY }}
-          SDK_REPO: fzn0x/mixmusic-discord-sdk
-          SDK_ZIP: discord-sdk-android-1.11.25943.zip
-          SDK_SHA256: 2bfeae42cda8b1afe69d5c0b4b1848aee2c98bac983010f959c0382c3f07b2e9
-        run: |
-          set -euo pipefail
-          if [ -z "$SDK_KEY" ]; then
-            echo "::error::No DISCORD_SDK_DEPLOY_KEY secret: APKs without Discord's SDK show no Discord status"
-            exit 1
-          fi
-          d="$RUNNER_TEMP/discord-sdk"
-          key="$RUNNER_TEMP/discord-sdk-key"
-          hosts="$RUNNER_TEMP/discord-sdk-hosts"
-          trap 'rm -f "$key"' EXIT
-          (umask 077 && printf '%s\n' "$SDK_KEY" > "$key")
-          # GitHub's SSH host keys, as https://api.github.com/meta lists them.
-          cat > "$hosts" <<'KEYS'
-          github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
-          github.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEmKSENjQEezOmxkZMy7opKgwFB9nkt5YRrYMjNuG5N87uRgg6CLrbo5wAdT/y6v0mKV0U2w0WZ2YB/++Tpockg=
-          github.com ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCj7ndNxQowgcQnjshcLrqPEiiphnt+VTTvDP6mHBL9j1aNUkY4Ue1gvwnGLVlOhGeYrnZaMgRK6+PKCUXaDbC7qtbW8gIkhL7aGCsOr/C56SJMy/BCZfxd1nWzAOxSDPgVsmerOBYfNqltV9/hWCqBywINIR+5dIg6JTJ72pcEpEjcYgXkE2YEFXV1JHnsKgbLWNlhScqb2UmyRkQyytRLtL+38TGxkxCflmO+5Z8CSSNY7GidjMIZ7Q4zMjA2n1nGrlTDkzwDCsw+wqFPGQA179cnfGWOWRVruj16z6XyvxvjJwbz0wQZ75XK5tKSb7FNyeIEs4TT4jk+S4dhPeAUC5y+bDYirYgM4GC7uEnztnZyaVWQ7B381AK4Qdrwt51ZqExKbQpTUNn+EjqoTwvqNj4kqx5QUCI0ThS/YkOxJCXmPUWZbhjpCg56i+2aB6CmK2JGhn57K5mj0MNdBXA4/WnwH6XoPWJzK5Nyu2zB3nAZp+S5hpQs+p1vN1/wsjk=
-          KEYS
-          # Those keys alone: not the runner image's own list too.
-          ssh="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$hosts -o GlobalKnownHostsFile=/dev/null"
-          if ! GIT_SSH_COMMAND="$ssh" git clone -q --depth 1 "git@github.com:$SDK_REPO.git" "$d"; then
-            echo "::error::Can't clone $SDK_REPO with DISCORD_SDK_DEPLOY_KEY: is the deploy key still there? (CONTRIBUTING, Signing and Homebrew, step 7)"
-            exit 1
-          fi
-          rm -f "$key"
-          echo "$SDK_SHA256  $d/$SDK_ZIP" | sha256sum -c -
-          unzip -q "$d/$SDK_ZIP" -d "$d"
-          echo "MIXMUSIC_DISCORD_SDK=$d/discord_social_sdk" >> "$GITHUB_ENV"
+        run: bash .github/scripts/discord-sdk.sh android
       # The SDK reaches the C bridge's CMake through Prefab, which stops on
       # the runner's newer Java with "A restricted method in
       # java.lang.System has been called": Java 21, as for the betas.
@@ -355,6 +328,22 @@ jobs:
           path: release/*
           if-no-files-found: error
 
+  # MixMusic for iPhone and iPad, one unsigned IPA (#1463), in ios-ipa.yml,
+  # which the betas and the nightly build with too.
+  ios:
+    needs: check
+    if: needs.check.outputs.ios == 'true'
+    name: iOS
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ios-ipa.yml
+    with:
+      ref: ${{ needs.check.outputs.ref }}
+      version: ${{ needs.check.outputs.version }}
+    secrets:
+      DISCORD_APP_ID: ${{ secrets.DISCORD_APP_ID }}
+      DISCORD_SDK_DEPLOY_KEY: ${{ secrets.DISCORD_SDK_DEPLOY_KEY }}
+
   # The Flatpaks of the Linux build's x64 and Arm64 archives, in Flathub's
   # container with the GNOME runtime and flatpak-builder, on a runner of
   # each one's architecture, installed and checked there, as ci.yml makes
@@ -420,11 +409,12 @@ jobs:
           path: mixmusic-${{ steps.v.outputs.version }}-linux-${{ matrix.arch }}.flatpak
           if-no-files-found: error
 
-  # The release waits for the Flatpaks and the APK, but goes out without one
-  # whose job failed: an outage of Flathub, or of a library's source, then
-  # holds back no other download. Run the failed jobs again to add it.
+  # The release waits for the Flatpaks, the APKs and the IPA, but goes out
+  # without one whose job failed: an outage of Flathub, or of a library's
+  # source, then holds back no other download. Run the failed jobs again to
+  # add it.
   release:
-    needs: [build, flatpak, android]
+    needs: [build, flatpak, android, ios]
     if: ${{ !cancelled() && needs.build.result == 'success' }}
     name: Publish the release
     runs-on: ubuntu-latest
@@ -526,6 +516,10 @@ jobs:
             echo "::warning::The release has no TV APK: the Android TV job made none"
             sed -i "/-android-tv\.apk/d" "$downloads"
           fi
+          if [ ! -f "release/mixmusic-$v-ios.ipa" ]; then
+            echo "::warning::The release has no IPA: the iOS job made none"
+            sed -i "/-ios\.ipa/d" "$downloads"
+          fi
           # Signed apps open without an allowance at their first launch: the
           # notes leave out the lines that tell how to give it.
           if [ "$MACOS_NOTARIZED" = true ]; then
@@ -586,6 +580,30 @@ jobs:
           else
             nix develop --command true
           fi
+      # The source that AltStore and SideStore offer MixMusic from (#1463),
+      # at one address for every release:
+      # releases/latest/download/mixmusic-altstore.json. It is written from
+      # the IPA as it goes out: both apps refuse one whose version, SHA-256
+      # or permissions its source tells otherwise, and SideStore one of
+      # another size. A release without an IPA takes the source of the latest
+      # release, whose links name its own tag, so that the address goes on
+      # answering whoever added it. A tag from before the IPA has none.
+      - name: The source for AltStore and SideStore
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          v="${TAG#v}"
+          if [ ! -d tools/altstore ]; then
+            exit 0
+          fi
+          if [ ! -f "release/mixmusic-$v-ios.ipa" ]; then
+            gh release download --pattern mixmusic-altstore.json --dir release ||
+              echo "::warning::No release has a source for AltStore and SideStore yet, and this one has no IPA"
+            exit 0
+          fi
+          nix develop --command go run ./tools/altstore -version "$v" \
+            -ipa "release/mixmusic-$v-ios.ipa" -o release/mixmusic-altstore.json
+          cat release/mixmusic-altstore.json
       # Every file of release/, which .gitignore leaves out, and their
       # SHA256SUMS, under these notes.
       # A dry run publishes nothing: its downloads are its artifacts. The

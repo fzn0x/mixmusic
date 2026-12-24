@@ -4,13 +4,14 @@ import { expect, test as base } from "@playwright/test";
 // release, the releases and the nightly (the beta page's) on GitHub, is
 // answered here, so that no check calls a live service.
 //
-// What a test build holds, after its name and version: the APKs, and the
-// computers' downloads (#1526).
+// What a test build holds, after its name and version: the APKs, the
+// IPA for iPhone and iPad (#1463), and the computers' downloads (#1526).
 export const downloads = [
   "-android.apk",
   "-android-arm64-v8a.apk",
   "-android-armeabi-v7a.apk",
   "-android-x86_64.apk",
+  "-ios.ipa",
   "-linux-gtk4-amd64.AppImage",
   "-linux-gtk4-amd64.deb",
   "-linux-gtk4-amd64.rpm",

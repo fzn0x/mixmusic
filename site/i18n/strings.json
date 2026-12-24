@@ -1090,7 +1090,7 @@
     "where": "h2#download-title"
   },
   {
-    "text": "Free for macOS, Windows, Linux and Android, and for iPhone and iPad built on a Mac. Version <span data-version=\"\">0.5.14</span>; every file is on the GitHub releases page.",
+    "text": "Free for macOS, Windows, Linux, Android, iPhone and iPad. Version <span data-version=\"\">0.5.14</span>; every file is on the GitHub releases page.",
     "kind": "html",
     "where": "#download p"
   },
@@ -1170,12 +1170,17 @@
     "where": "#download h3"
   },
   {
-    "text": "iOS and iPadOS 17 and later. No download yet: you build MixMusic for your own device on a Mac, with Xcode and a free Apple ID.",
+    "text": "iOS and iPadOS 17 and later, from MixMusic 0.5.15.",
     "kind": "text",
     "where": "#download p"
   },
   {
-    "text": "How to build it",
+    "text": ".ipa, which AltStore Classic, SideStore or Sideloadly installs with your own Apple ID",
+    "kind": "text",
+    "where": "#download p"
+  },
+  {
+    "text": "How to install it",
     "kind": "text",
     "where": "#download span"
   },

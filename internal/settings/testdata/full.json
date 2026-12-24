@@ -373,6 +373,7 @@
     }
   },
   "volumeCurve": "linear",
+  "pauseAtZero": true,
   "volume": 0.5,
   "cacheSizeMb": 4096,
   "cacheFolder": "/home/me/MixMusic cache",

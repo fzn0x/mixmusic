@@ -674,6 +674,8 @@ type Player struct {
 	sleep sleepState
 	// other is what giving way to other apps' sound keeps (othersound.go).
 	other otherState
+	// zero is what pausing at volume 0 keeps (volumezero.go).
+	zero zeroState
 	// mood is how the engine plays State.Mood (mood.go).
 	mood audio.Mood
 	// queueTold is what the stream that queues the next entries was last
@@ -721,6 +723,7 @@ func New(svc Services, stream Stream, device Device, saved Saved) *Player {
 	p.track.language = st.AudioLanguage
 	p.curve = st.VolumeCurve
 	p.otherSettings(st)
+	p.zeroSettings(st)
 	p.install(p.queueFrom(saved))
 	p.initQueues(saved)
 	p.snap = p.s
@@ -866,6 +869,7 @@ func (p *Player) run() {
 			// as they are now (queuer.go).
 			p.arm()
 			p.otherSync()
+			p.zeroSync()
 			p.tellQueue()
 			// The app fetches the tracks after it the queue now plays
 			// (fetchahead.go).

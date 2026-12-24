@@ -184,6 +184,7 @@ func (p *Player) Play() { p.do(p.play) }
 func (p *Player) Pause() {
 	p.do(func() {
 		p.otherUser()
+		p.zero.uid = ""
 		p.pause()
 	})
 }
@@ -269,6 +270,7 @@ func (p *Player) SessionChanged(s settings.Settings) { p.settingsChanged(s, true
 func (p *Player) settingsChanged(s settings.Settings, session bool) {
 	p.do(func() {
 		p.otherSettings(s)
+		p.zeroSettings(s)
 		if !s.Autoplay {
 			p.dropRadioAhead()
 		}
@@ -1251,10 +1253,12 @@ func (p *Player) setVolume(v float64) {
 		return
 	}
 	v = min(max(v, 0), 1)
+	was := p.s.Volume
 	p.s.Volume = v
 	p.s.Muted = false
 	p.apply()
 	p.emit(StateChange)
+	p.zeroVolume(was)
 	if p.out.Stream != nil {
 		return // the device's own, which the settings don't keep
 	}

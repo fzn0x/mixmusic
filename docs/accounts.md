@@ -652,6 +652,11 @@ the time and the buttons.
   remove the application in Discord's Settings › Authorized Apps
   yourself. While the link waits for you on Discord's page, **cancel**
   ends it, as when you came back from the Discord app without deciding.
+  Discord's page names more than MixMusic uses, such as managing your
+  friends list and the users you blocked: Discord's SDK asks for those
+  together with the status, as one permission. Discord may send the SDK
+  those lists as it connects, but MixMusic does nothing with them: it only
+  sets your status, and reads your account's name for the row.
   The account stays linked with the switch off, which only stops the
   status. Discord's tokens stay in the device's Keychain, on that
   device alone, and MixMusic renews them before they end, about every

@@ -287,7 +287,7 @@
   "appearanceThemeTitle": "ערכת נושא",
   "appearanceTypeface": "גופן",
   "appearanceTypefaceDescription": "הגופן של הטקסט, וזה של הכותרות: של ערכת הנושא, אחד שמגיע עם MixMusic, אחד שיש במחשב הזה, או קובץ .ttf או .otf משלך. אותיות שחסרות בגופן מגיעות מגופן המערכת.",
-  "appearanceTypefaceDescriptionDevice": "הגופן של הטקסט, וזה של הכותרות: של ערכת הנושא, אחד שמגיע עם MixMusic, אחד שיש במכשיר הזה, או קובץ .ttf או .otf משלך. אותיות שחסרות בגופן מגיעות מגופן המערכת.",
+  "appearanceTypefaceDescriptionDevice": "הגופן של הטקסט, וזה של הכותרות: אחד שמגיע עם MixMusic, אחד שיש במכשיר הזה, או קובץ .ttf או .otf משלך. אותיות שחסרות בגופן מגיעות מגופן המערכת.",
   "appearanceTypefaceFile": "קובץ גופן…",
   "appearanceTypefaceFileFailed": "לא ניתן היה להוסיף את קובץ הגופן: {error}",
   "appearanceTypefaceFileFilter": "גופנים",

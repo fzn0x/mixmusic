@@ -287,7 +287,7 @@
   "appearanceThemeTitle": "ธีม",
   "appearanceTypeface": "แบบอักษร",
   "appearanceTypefaceDescription": "แบบอักษรของข้อความและของหัวข้อ: ของธีม แบบที่มากับ MixMusic แบบที่มีในคอมพิวเตอร์เครื่องนี้ หรือไฟล์ .ttf หรือ .otf ของคุณ ตัวอักษรที่แบบอักษรไม่มีจะมาจากแบบอักษรของระบบ",
-  "appearanceTypefaceDescriptionDevice": "แบบอักษรของข้อความและของหัวข้อ: ของธีม แบบที่มากับ MixMusic แบบที่มีในอุปกรณ์เครื่องนี้ หรือไฟล์ .ttf หรือ .otf ของคุณ ตัวอักษรที่แบบอักษรไม่มีจะมาจากแบบอักษรของระบบ",
+  "appearanceTypefaceDescriptionDevice": "แบบอักษรของข้อความและของหัวข้อ: แบบที่มากับ MixMusic แบบที่มีในอุปกรณ์เครื่องนี้ หรือไฟล์ .ttf หรือ .otf ของคุณ ตัวอักษรที่แบบอักษรไม่มีจะมาจากแบบอักษรของระบบ",
   "appearanceTypefaceFile": "ไฟล์แบบอักษร…",
   "appearanceTypefaceFileFailed": "เพิ่มไฟล์แบบอักษรไม่ได้: {error}",
   "appearanceTypefaceFileFilter": "แบบอักษร",

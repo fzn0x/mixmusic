@@ -287,7 +287,7 @@
   "appearanceThemeTitle": "Tema",
   "appearanceTypeface": "Jenis huruf",
   "appearanceTypefaceDescription": "Jenis huruf untuk teks dan untuk judul: milik tema, bawaan MixMusic, yang ada di komputer ini, atau file .ttf atau .otf milik Anda. Huruf yang tidak dimiliki suatu jenis huruf diambil dari font sistem.",
-  "appearanceTypefaceDescriptionDevice": "Jenis huruf untuk teks dan untuk judul: milik tema, bawaan MixMusic, yang ada di perangkat ini, atau file .ttf atau .otf milik Anda. Huruf yang tidak dimiliki suatu jenis huruf diambil dari font sistem.",
+  "appearanceTypefaceDescriptionDevice": "Jenis huruf untuk teks dan untuk judul: bawaan MixMusic, yang ada di perangkat ini, atau file .ttf atau .otf milik Anda. Huruf yang tidak dimiliki suatu jenis huruf diambil dari font sistem.",
   "appearanceTypefaceFile": "File font…",
   "appearanceTypefaceFileFailed": "Tidak bisa menambahkan file font: {error}",
   "appearanceTypefaceFileFilter": "Font",

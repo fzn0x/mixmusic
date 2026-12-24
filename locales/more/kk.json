@@ -287,7 +287,7 @@
   "appearanceThemeTitle": "Тақырып",
   "appearanceTypeface": "Қаріп",
   "appearanceTypefaceDescription": "Мәтіннің және атаулардың қаріпі: тақырыптікі, MixMusic-пен бірге келетіні, осы компьютердегісі немесе өзіңіздің .ttf не .otf файлыңыз. Қаріпте жоқ әріптер жүйе қаріпінен алынады.",
-  "appearanceTypefaceDescriptionDevice": "Мәтіннің және атаулардың қаріпі: тақырыптікі, MixMusic-пен бірге келетіні, осы құрылғыдағысі немесе өзіңіздің .ttf не .otf файлыңыз. Қаріпте жоқ әріптер жүйе қаріпінен алынады.",
+  "appearanceTypefaceDescriptionDevice": "Мәтіннің және атаулардың қаріпі: MixMusic-пен бірге келетіні, осы құрылғыдағысі немесе өзіңіздің .ttf не .otf файлыңыз. Қаріпте жоқ әріптер жүйе қаріпінен алынады.",
   "appearanceTypefaceFile": "Қаріп файлы…",
   "appearanceTypefaceFileFailed": "Қаріп файлын қосу мүмкін болмады: {error}",
   "appearanceTypefaceFileFilter": "Қаріптер",

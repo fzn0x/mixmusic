@@ -7,8 +7,9 @@ themes, light and dark, and colours from the artwork or from pywal and matugen.
 Everything on this page is in [Settings › Appearance](settings.md#appearance).
 The layout sets the shapes, the density, the player bar, the headings and
 the motion; the theme sets the colours, the typefaces and the corners.
-Every theme works in every layout, and each change shows at once, with
-nothing to restart.
+On phones and tablets a theme leaves the typeface alone, so that nothing
+moves as you change it. Every theme works in every layout, and each change
+shows at once, with nothing to restart.
 
 ## Layouts
 
@@ -248,7 +249,8 @@ is kept and drawn.
 and the titles apart, in a face of your own choosing, in place of the
 theme's. Each of its two menus, **Text** and **Titles**, offers:
 
-- **The theme's**, the default.
+- **The theme's**, the default. On phones and tablets the themes set none:
+  the default there is Selawik, for every theme.
 - The faces MixMusic comes with: Selawik, Quicksand, Roboto Flex and
   Archivo SemiCondensed.
 - Every family this computer has.
@@ -263,7 +265,7 @@ Only the family changes: each layout keeps the weights of its titles, light
 in Tiles, bold in Crate. Letters a face lacks, as Chinese, Japanese or Arabic
 ones, come from your system's font, as they do with MixMusic's own faces. A
 face this computer doesn't have, as one chosen on another computer, leaves
-the theme's in its place. The [lyrics' own look](lyrics.md#how-lyrics-look) and the
+the default in its place. The [lyrics' own look](lyrics.md#how-lyrics-look) and the
 full-screen lyrics' styles keep their faces.
 
 ## Density, text size and zoom

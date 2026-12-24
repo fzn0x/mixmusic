@@ -287,7 +287,7 @@
   "appearanceThemeTitle": "තේමාව",
   "appearanceTypeface": "අකුරු",
   "appearanceTypefaceDescription": "පාඨයේ සහ මාතෘකාවල අකුරු: තේමාවේ ඒවා, MixMusic සමඟ එන ඒවා, මෙම පරිගණකයේ ඇති ඒවා, හෝ ඔබේම .ttf හෝ .otf ගොනුවක්. අකුරු මුහුණතක නැති අක්ෂර පද්ධතියේ අකුරුවලින් ලැබේ.",
-  "appearanceTypefaceDescriptionDevice": "පාඨයේ සහ මාතෘකාවල අකුරු: තේමාවේ ඒවා, MixMusic සමඟ එන ඒවා, මෙම උපාංගයේ ඇති ඒවා, හෝ ඔබේම .ttf හෝ .otf ගොනුවක්. අකුරු මුහුණතක නැති අක්ෂර පද්ධතියේ අකුරුවලින් ලැබේ.",
+  "appearanceTypefaceDescriptionDevice": "පාඨයේ සහ මාතෘකාවල අකුරු: MixMusic සමඟ එන ඒවා, මෙම උපාංගයේ ඇති ඒවා, හෝ ඔබේම .ttf හෝ .otf ගොනුවක්. අකුරු මුහුණතක නැති අක්ෂර පද්ධතියේ අකුරුවලින් ලැබේ.",
   "appearanceTypefaceFile": "අකුරු ගොනුව…",
   "appearanceTypefaceFileFailed": "අකුරු ගොනුව එක් කළ නොහැකි විය: {error}",
   "appearanceTypefaceFileFilter": "අකුරු",

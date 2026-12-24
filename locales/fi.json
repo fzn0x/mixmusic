@@ -287,7 +287,7 @@
   "appearanceThemeTitle": "Teema",
   "appearanceTypeface": "Kirjasin",
   "appearanceTypefaceDescription": "Tekstin ja otsikoiden kirjasin: teeman, MixMusicin mukana tuleva, tämän tietokoneen kirjasin tai oma .ttf- tai .otf-tiedostosi. Kirjaimet, jotka kirjasimesta puuttuvat, tulevat järjestelmän kirjasimesta.",
-  "appearanceTypefaceDescriptionDevice": "Tekstin ja otsikoiden kirjasin: teeman, MixMusicin mukana tuleva, tämän laitteen kirjasin tai oma .ttf- tai .otf-tiedostosi. Kirjaimet, jotka kirjasimesta puuttuvat, tulevat järjestelmän kirjasimesta.",
+  "appearanceTypefaceDescriptionDevice": "Tekstin ja otsikoiden kirjasin: MixMusicin mukana tuleva, tämän laitteen kirjasin tai oma .ttf- tai .otf-tiedostosi. Kirjaimet, jotka kirjasimesta puuttuvat, tulevat järjestelmän kirjasimesta.",
   "appearanceTypefaceFile": "Kirjasintiedosto…",
   "appearanceTypefaceFileFailed": "Kirjasintiedostoa ei voitu lisätä: {error}",
   "appearanceTypefaceFileFilter": "Kirjasimet",

@@ -287,7 +287,7 @@
   "appearanceThemeTitle": "Tema",
   "appearanceTypeface": "Šriftas",
   "appearanceTypefaceDescription": "Teksto ir antraščių šriftas: temos, vienas iš pateikiamų su MixMusic, vienas iš šio kompiuterio arba jūsų .ttf ar .otf failas. Raidės, kurių šriftui trūksta, imamos iš sistemos šrifto.",
-  "appearanceTypefaceDescriptionDevice": "Teksto ir antraščių šriftas: temos, vienas iš pateikiamų su MixMusic, vienas iš šio įrenginio arba jūsų .ttf ar .otf failas. Raidės, kurių šriftui trūksta, imamos iš sistemos šrifto.",
+  "appearanceTypefaceDescriptionDevice": "Teksto ir antraščių šriftas: vienas iš pateikiamų su MixMusic, vienas iš šio įrenginio arba jūsų .ttf ar .otf failas. Raidės, kurių šriftui trūksta, imamos iš sistemos šrifto.",
   "appearanceTypefaceFile": "Šrifto failas…",
   "appearanceTypefaceFileFailed": "Nepavyko pridėti šrifto failo: {error}",
   "appearanceTypefaceFileFilter": "Šriftai",

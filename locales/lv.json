@@ -287,7 +287,7 @@
   "appearanceThemeTitle": "Motīvs",
   "appearanceTypeface": "Burtveidols",
   "appearanceTypefaceDescription": "Teksta un virsrakstu burtveidols: motīva, kāds no MixMusic iekļautajiem, kāds no šī datora vai tavs .ttf vai .otf fails. Burtus, kuru burtveidolā trūkst, ņem no sistēmas fonta.",
-  "appearanceTypefaceDescriptionDevice": "Teksta un virsrakstu burtveidols: motīva, kāds no MixMusic iekļautajiem, kāds no šīs ierīces vai tavs .ttf vai .otf fails. Burtus, kuru burtveidolā trūkst, ņem no sistēmas fonta.",
+  "appearanceTypefaceDescriptionDevice": "Teksta un virsrakstu burtveidols: kāds no MixMusic iekļautajiem, kāds no šīs ierīces vai tavs .ttf vai .otf fails. Burtus, kuru burtveidolā trūkst, ņem no sistēmas fonta.",
   "appearanceTypefaceFile": "Fonta fails…",
   "appearanceTypefaceFileFailed": "Neizdevās pievienot fonta failu: {error}",
   "appearanceTypefaceFileFilter": "Fonti",

@@ -287,7 +287,7 @@
   "appearanceThemeTitle": "थिम",
   "appearanceTypeface": "फन्ट",
   "appearanceTypefaceDescription": "पाठ र शीर्षकहरूको फन्ट: थिमको, MixMusic सँग आउने, यो कम्प्युटरमा भएको, वा तपाईंको आफ्नै .ttf वा .otf फाइल। फन्टमा नभएका अक्षरहरू प्रणालीको फन्टबाट आउँछन्।",
-  "appearanceTypefaceDescriptionDevice": "पाठ र शीर्षकहरूको फन्ट: थिमको, MixMusic सँग आउने, यो डिभाइसमा भएको, वा तपाईंको आफ्नै .ttf वा .otf फाइल। फन्टमा नभएका अक्षरहरू प्रणालीको फन्टबाट आउँछन्।",
+  "appearanceTypefaceDescriptionDevice": "पाठ र शीर्षकहरूको फन्ट: MixMusic सँग आउने, यो डिभाइसमा भएको, वा तपाईंको आफ्नै .ttf वा .otf फाइल। फन्टमा नभएका अक्षरहरू प्रणालीको फन्टबाट आउँछन्।",
   "appearanceTypefaceFile": "फन्ट फाइल…",
   "appearanceTypefaceFileFailed": "फन्ट फाइल थप्न सकिएन: {error}",
   "appearanceTypefaceFileFilter": "फन्टहरू",

@@ -287,7 +287,7 @@
   "appearanceThemeTitle": "Téma",
   "appearanceTypeface": "Betűtípus",
   "appearanceTypefaceDescription": "A szöveg és a címsorok betűtípusa: a témáé, egy, amely a MixMusickal érkezik, egy, amely ezen a számítógépen megvan, vagy egy saját .ttf- vagy .otf-fájl. A betűtípusból hiányzó betűk a rendszer betűtípusából származnak.",
-  "appearanceTypefaceDescriptionDevice": "A szöveg és a címsorok betűtípusa: a témáé, egy, amely a MixMusickal érkezik, egy, amely ezen az eszközön megvan, vagy egy saját .ttf- vagy .otf-fájl. A betűtípusból hiányzó betűk a rendszer betűtípusából származnak.",
+  "appearanceTypefaceDescriptionDevice": "A szöveg és a címsorok betűtípusa: egy, amely a MixMusickal érkezik, egy, amely ezen az eszközön megvan, vagy egy saját .ttf- vagy .otf-fájl. A betűtípusból hiányzó betűk a rendszer betűtípusából származnak.",
   "appearanceTypefaceFile": "Betűtípusfájl…",
   "appearanceTypefaceFileFailed": "A betűtípusfájl hozzáadása nem sikerült: {error}",
   "appearanceTypefaceFileFilter": "Betűtípusok",

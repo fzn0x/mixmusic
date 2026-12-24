@@ -287,7 +287,7 @@
   "appearanceThemeTitle": "Tema",
   "appearanceTypeface": "Tipo de letra",
   "appearanceTypefaceDescription": "El tipo de letra del texto y el de los títulos: el del tema, uno que trae MixMusic, uno que tiene este equipo o un archivo .ttf u .otf tuyo. Las letras que le faltan a un tipo de letra salen de la fuente del sistema.",
-  "appearanceTypefaceDescriptionDevice": "El tipo de letra del texto y el de los títulos: el del tema, uno que trae MixMusic, uno que tiene este dispositivo o un archivo .ttf u .otf tuyo. Las letras que le faltan a un tipo de letra salen de la fuente del sistema.",
+  "appearanceTypefaceDescriptionDevice": "El tipo de letra del texto y el de los títulos: uno que trae MixMusic, uno que tiene este dispositivo o un archivo .ttf u .otf tuyo. Las letras que le faltan a un tipo de letra salen de la fuente del sistema.",
   "appearanceTypefaceFile": "Archivo de fuente…",
   "appearanceTypefaceFileFailed": "No se pudo añadir el archivo de fuente: {error}",
   "appearanceTypefaceFileFilter": "Fuentes",

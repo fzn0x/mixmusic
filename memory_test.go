@@ -83,10 +83,10 @@ func TestMemoryWarning(t *testing.T) {
 }
 
 // TestPhoneEffects draws no blur, nor glow, on a phone (#907), whatever the
-// theme asks.
+// theme asks, nor titles of other widths (#1572).
 func TestPhoneEffects(t *testing.T) {
-	fx := phoneEffects(effects{blur: 24, glow: 6, aurora: true, scanlines: true})
-	if fx.blur != 0 || fx.glow != 0 || !fx.aurora || !fx.scanlines {
+	fx := phoneEffects(effects{blur: 24, glow: 6, italic: true, prompt: true, aurora: true, scanlines: true})
+	if fx.blur != 0 || fx.glow != 0 || fx.italic || fx.prompt || !fx.aurora || !fx.scanlines {
 		t.Errorf("a phone's effects %+v", fx)
 	}
 }

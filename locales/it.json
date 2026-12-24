@@ -287,7 +287,7 @@
   "appearanceThemeTitle": "Tema",
   "appearanceTypeface": "Carattere",
   "appearanceTypefaceDescription": "Il carattere del testo e quello dei titoli: quello del tema, uno incluso in MixMusic, uno di questo computer o un tuo file .ttf o .otf. Le lettere che mancano a un carattere vengono dal carattere di sistema.",
-  "appearanceTypefaceDescriptionDevice": "Il carattere del testo e quello dei titoli: quello del tema, uno incluso in MixMusic, uno di questo dispositivo o un tuo file .ttf o .otf. Le lettere che mancano a un carattere vengono dal carattere di sistema.",
+  "appearanceTypefaceDescriptionDevice": "Il carattere del testo e quello dei titoli: uno incluso in MixMusic, uno di questo dispositivo o un tuo file .ttf o .otf. Le lettere che mancano a un carattere vengono dal carattere di sistema.",
   "appearanceTypefaceFile": "File di carattere…",
   "appearanceTypefaceFileFailed": "Impossibile aggiungere il file di carattere: {error}",
   "appearanceTypefaceFileFilter": "Caratteri",

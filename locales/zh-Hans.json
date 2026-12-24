@@ -289,7 +289,7 @@
   "appearanceThemeTitle": "主题",
   "appearanceTypeface": "字体",
   "appearanceTypefaceDescription": "正文和标题的字体：可以是主题的字体、MixMusic 自带的字体、这台电脑上的字体，或你自己的 .ttf 或 .otf 文件。字体中缺少的字符取自系统字体。",
-  "appearanceTypefaceDescriptionDevice": "正文和标题的字体：可以是主题的字体、MixMusic 自带的字体、这台设备上的字体，或你自己的 .ttf 或 .otf 文件。字体中缺少的字符取自系统字体。",
+  "appearanceTypefaceDescriptionDevice": "正文和标题的字体：可以是 MixMusic 自带的字体、这台设备上的字体，或你自己的 .ttf 或 .otf 文件。字体中缺少的字符取自系统字体。",
   "appearanceTypefaceFile": "字体文件…",
   "appearanceTypefaceFileFailed": "未能添加字体文件：{error}",
   "appearanceTypefaceFileFilter": "字体",

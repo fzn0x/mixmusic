@@ -1,0 +1,6 @@
+- On a phone or a tablet, another theme changes the colours, and nothing
+  moves: every theme shows in the same typeface, which Typeface in Settings ›
+  Appearance still changes. Buttons went to the next line in one theme and
+  not in another, and titles were cut at other letters. Home's filters keep
+  to one line, which you swipe across where the screen is too narrow for
+  them all (#1572).

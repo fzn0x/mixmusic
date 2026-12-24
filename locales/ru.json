@@ -287,7 +287,7 @@
   "appearanceThemeTitle": "Тема",
   "appearanceTypeface": "Шрифт",
   "appearanceTypefaceDescription": "Шрифт текста и шрифт заголовков: из темы, встроенный в MixMusic, установленный на этом компьютере или ваш файл .ttf или .otf. Буквы, которых нет в шрифте, берутся из системного шрифта.",
-  "appearanceTypefaceDescriptionDevice": "Шрифт текста и шрифт заголовков: из темы, встроенный в MixMusic, установленный на этом устройстве или ваш файл .ttf или .otf. Буквы, которых нет в шрифте, берутся из системного шрифта.",
+  "appearanceTypefaceDescriptionDevice": "Шрифт текста и шрифт заголовков: встроенный в MixMusic, установленный на этом устройстве или ваш файл .ttf или .otf. Буквы, которых нет в шрифте, берутся из системного шрифта.",
   "appearanceTypefaceFile": "Файл шрифта…",
   "appearanceTypefaceFileFailed": "Не удалось добавить файл шрифта: {error}",
   "appearanceTypefaceFileFilter": "Шрифты",

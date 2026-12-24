@@ -287,7 +287,7 @@
   "appearanceThemeTitle": "Temă",
   "appearanceTypeface": "Font",
   "appearanceTypefaceDescription": "Fontul textului și cel al titlurilor: cel din temă, unul inclus în MixMusic, unul de pe acest computer sau un fișier .ttf ori .otf al tău. Literele care lipsesc dintr-un font vin din fontul sistemului.",
-  "appearanceTypefaceDescriptionDevice": "Fontul textului și cel al titlurilor: cel din temă, unul inclus în MixMusic, unul de pe acest dispozitiv sau un fișier .ttf ori .otf al tău. Literele care lipsesc dintr-un font vin din fontul sistemului.",
+  "appearanceTypefaceDescriptionDevice": "Fontul textului și cel al titlurilor: unul inclus în MixMusic, unul de pe acest dispozitiv sau un fișier .ttf ori .otf al tău. Literele care lipsesc dintr-un font vin din fontul sistemului.",
   "appearanceTypefaceFile": "Fișier de font…",
   "appearanceTypefaceFileFailed": "Nu s-a putut adăuga fișierul de font: {error}",
   "appearanceTypefaceFileFilter": "Fonturi",

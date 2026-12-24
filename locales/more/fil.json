@@ -287,7 +287,7 @@
   "appearanceThemeTitle": "Tema",
   "appearanceTypeface": "Uri ng letra",
   "appearanceTypefaceDescription": "Ang letra ng teksto, at ang sa mga pamagat: ang sa tema, isang kasama ng MixMusic, isang nasa computer na ito, o isang .ttf o .otf na file mo. Kinukuha sa font ng system ang mga titik na wala sa isang letra.",
-  "appearanceTypefaceDescriptionDevice": "Ang letra ng teksto, at ang sa mga pamagat: ang sa tema, isang kasama ng MixMusic, isang nasa device na ito, o isang .ttf o .otf na file mo. Kinukuha sa font ng system ang mga titik na wala sa isang letra.",
+  "appearanceTypefaceDescriptionDevice": "Ang letra ng teksto, at ang sa mga pamagat: isang kasama ng MixMusic, isang nasa device na ito, o isang .ttf o .otf na file mo. Kinukuha sa font ng system ang mga titik na wala sa isang letra.",
   "appearanceTypefaceFile": "Font file…",
   "appearanceTypefaceFileFailed": "Hindi naidagdag ang font file: {error}",
   "appearanceTypefaceFileFilter": "Mga font",

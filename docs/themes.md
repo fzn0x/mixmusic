@@ -107,6 +107,10 @@ on the user's computer, so end each list with a family every system has:
 `system-ui` or `sans-serif` for the system's font, `monospace` for its
 monospaced one.
 
+On phones and tablets MixMusic leaves a theme's fonts out, and shows every
+theme in Selawik or in the face the user chose: each font has widths of its
+own, and on a narrow screen a wider one moves buttons to the next line.
+
 ### Layouts
 
 A theme sets the colors, the faces and the corners; the layout is the

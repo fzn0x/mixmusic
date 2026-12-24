@@ -287,7 +287,7 @@
   "appearanceThemeTitle": "თემა",
   "appearanceTypeface": "შრიფტი",
   "appearanceTypefaceDescription": "ტექსტის შრიფტი და სათაურების შრიფტი: თემისა, MixMusic-თან ერთად მოყოლილი, ამ კომპიუტერზე არსებული ან თქვენი .ttf ან .otf ფაილი. ასოები, რომლებიც შრიფტს აკლია, სისტემის შრიფტიდან მოდის.",
-  "appearanceTypefaceDescriptionDevice": "ტექსტის შრიფტი და სათაურების შრიფტი: თემისა, MixMusic-თან ერთად მოყოლილი, ამ მოწყობილობაზე არსებული ან თქვენი .ttf ან .otf ფაილი. ასოები, რომლებიც შრიფტს აკლია, სისტემის შრიფტიდან მოდის.",
+  "appearanceTypefaceDescriptionDevice": "ტექსტის შრიფტი და სათაურების შრიფტი: MixMusic-თან ერთად მოყოლილი, ამ მოწყობილობაზე არსებული ან თქვენი .ttf ან .otf ფაილი. ასოები, რომლებიც შრიფტს აკლია, სისტემის შრიფტიდან მოდის.",
   "appearanceTypefaceFile": "შრიფტის ფაილი…",
   "appearanceTypefaceFileFailed": "შრიფტის ფაილის დამატება ვერ მოხერხდა: {error}",
   "appearanceTypefaceFileFilter": "შრიფტები",

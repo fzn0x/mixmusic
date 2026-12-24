@@ -287,7 +287,7 @@
   "appearanceThemeTitle": "تم",
   "appearanceTypeface": "قلم",
   "appearanceTypefaceDescription": "قلم متن و قلم عنوان‌ها: قلم تم، قلمی که همراه MixMusic است، قلمی که روی این رایانه هست، یا فایل .ttf یا .otf خودتان. حروفی که در یک قلم نیست از قلم سیستم می‌آید.",
-  "appearanceTypefaceDescriptionDevice": "قلم متن و قلم عنوان‌ها: قلم تم، قلمی که همراه MixMusic است، قلمی که روی این دستگاه هست، یا فایل .ttf یا .otf خودتان. حروفی که در یک قلم نیست از قلم سیستم می‌آید.",
+  "appearanceTypefaceDescriptionDevice": "قلم متن و قلم عنوان‌ها: قلمی که همراه MixMusic است، قلمی که روی این دستگاه هست، یا فایل .ttf یا .otf خودتان. حروفی که در یک قلم نیست از قلم سیستم می‌آید.",
   "appearanceTypefaceFile": "فایل قلم…",
   "appearanceTypefaceFileFailed": "افزودن فایل قلم ممکن نشد: {error}",
   "appearanceTypefaceFileFilter": "قلم‌ها",

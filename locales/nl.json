@@ -287,7 +287,7 @@
   "appearanceThemeTitle": "Thema",
   "appearanceTypeface": "Lettertype",
   "appearanceTypefaceDescription": "Het lettertype van de tekst en dat van de titels: dat van het thema, een dat bij MixMusic hoort, een op deze computer of een eigen .ttf- of .otf-bestand. Tekens die een lettertype mist, komen uit het lettertype van het systeem.",
-  "appearanceTypefaceDescriptionDevice": "Het lettertype van de tekst en dat van de titels: dat van het thema, een dat bij MixMusic hoort, een op dit apparaat of een eigen .ttf- of .otf-bestand. Tekens die een lettertype mist, komen uit het lettertype van het systeem.",
+  "appearanceTypefaceDescriptionDevice": "Het lettertype van de tekst en dat van de titels: een dat bij MixMusic hoort, een op dit apparaat of een eigen .ttf- of .otf-bestand. Tekens die een lettertype mist, komen uit het lettertype van het systeem.",
   "appearanceTypefaceFile": "Lettertypebestand…",
   "appearanceTypefaceFileFailed": "Kon het lettertypebestand niet toevoegen: {error}",
   "appearanceTypefaceFileFilter": "Lettertypen",

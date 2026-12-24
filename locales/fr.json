@@ -287,7 +287,7 @@
   "appearanceThemeTitle": "Thème",
   "appearanceTypeface": "Police",
   "appearanceTypefaceDescription": "La police du texte et celle des titres : celle du thème, une fournie avec MixMusic, une de cet ordinateur ou un fichier .ttf ou .otf à vous. Les caractères absents d’une police viennent de la police du système.",
-  "appearanceTypefaceDescriptionDevice": "La police du texte et celle des titres : celle du thème, une fournie avec MixMusic, une de cet appareil ou un fichier .ttf ou .otf à vous. Les caractères absents d’une police viennent de la police du système.",
+  "appearanceTypefaceDescriptionDevice": "La police du texte et celle des titres : une fournie avec MixMusic, une de cet appareil ou un fichier .ttf ou .otf à vous. Les caractères absents d’une police viennent de la police du système.",
   "appearanceTypefaceFile": "Fichier de police…",
   "appearanceTypefaceFileFailed": "Impossible d’ajouter le fichier de police : {error}",
   "appearanceTypefaceFileFilter": "Polices",

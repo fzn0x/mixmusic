@@ -287,7 +287,7 @@
   "appearanceThemeTitle": "Тема",
   "appearanceTypeface": "Писмо",
   "appearanceTypefaceDescription": "Писмо текста и писмо наслова: из теме, једно које долази уз MixMusic, једно које овај рачунар има или ваша .ttf или .otf датотека. Слова која писму недостају долазе из системског писма.",
-  "appearanceTypefaceDescriptionDevice": "Писмо текста и писмо наслова: из теме, једно које долази уз MixMusic, једно које овај уређај има или ваша .ttf или .otf датотека. Слова која писму недостају долазе из системског писма.",
+  "appearanceTypefaceDescriptionDevice": "Писмо текста и писмо наслова: једно које долази уз MixMusic, једно које овај уређај има или ваша .ttf или .otf датотека. Слова која писму недостају долазе из системског писма.",
   "appearanceTypefaceFile": "Датотека фонта…",
   "appearanceTypefaceFileFailed": "Додавање датотеке фонта није успело: {error}",
   "appearanceTypefaceFileFilter": "Фонтови",

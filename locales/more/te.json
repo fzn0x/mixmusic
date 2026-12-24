@@ -287,7 +287,7 @@
   "appearanceThemeTitle": "థీమ్",
   "appearanceTypeface": "ఫాంట్",
   "appearanceTypefaceDescription": "టెక్స్ట్ ఫాంట్, శీర్షికల ఫాంట్: థీమ్‌లోనిది, MixMusicతో వచ్చేది, ఈ కంప్యూటర్‌లో ఉన్నది, లేదా మీ సొంత .ttf లేదా .otf ఫైల్. ఫాంట్‌లో లేని అక్షరాలు సిస్టమ్ ఫాంట్ నుండి వస్తాయి.",
-  "appearanceTypefaceDescriptionDevice": "టెక్స్ట్ ఫాంట్, శీర్షికల ఫాంట్: థీమ్‌లోనిది, MixMusicతో వచ్చేది, ఈ పరికరంలో ఉన్నది, లేదా మీ సొంత .ttf లేదా .otf ఫైల్. ఫాంట్‌లో లేని అక్షరాలు సిస్టమ్ ఫాంట్ నుండి వస్తాయి.",
+  "appearanceTypefaceDescriptionDevice": "టెక్స్ట్ ఫాంట్, శీర్షికల ఫాంట్: MixMusicతో వచ్చేది, ఈ పరికరంలో ఉన్నది, లేదా మీ సొంత .ttf లేదా .otf ఫైల్. ఫాంట్‌లో లేని అక్షరాలు సిస్టమ్ ఫాంట్ నుండి వస్తాయి.",
   "appearanceTypefaceFile": "ఫాంట్ ఫైల్…",
   "appearanceTypefaceFileFailed": "ఫాంట్ ఫైల్‌ను జోడించలేకపోయింది: {error}",
   "appearanceTypefaceFileFilter": "ఫాంట్‌లు",

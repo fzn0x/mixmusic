@@ -287,7 +287,7 @@
   "appearanceThemeTitle": "Mavzu",
   "appearanceTypeface": "Shrift",
   "appearanceTypefaceDescription": "Matn va sarlavhalar shrifti: mavzudagisi, MixMusic bilan keladigani, shu kompyuterdagisi yoki oʻzingizning .ttf yoki .otf faylingiz. Shriftda yoʻq harflar tizim shriftidan olinadi.",
-  "appearanceTypefaceDescriptionDevice": "Matn va sarlavhalar shrifti: mavzudagisi, MixMusic bilan keladigani, shu qurilmadagisi yoki oʻzingizning .ttf yoki .otf faylingiz. Shriftda yoʻq harflar tizim shriftidan olinadi.",
+  "appearanceTypefaceDescriptionDevice": "Matn va sarlavhalar shrifti: MixMusic bilan keladigani, shu qurilmadagisi yoki oʻzingizning .ttf yoki .otf faylingiz. Shriftda yoʻq harflar tizim shriftidan olinadi.",
   "appearanceTypefaceFile": "Shrift fayli…",
   "appearanceTypefaceFileFailed": "Shrift faylini qoʻshib boʻlmadi: {error}",
   "appearanceTypefaceFileFilter": "Shriftlar",

@@ -49,7 +49,7 @@ func registerUserFont(f app.FontFile) error {
 }
 
 // chosenFace is the family of the typeface name the settings give, as the
-// text takes it: "" for the theme's, or for a family neither MixMusic nor
+// text takes it: "" for the default, or for a family neither MixMusic nor
 // the computer has, as one of another computer's settings.
 func chosenFace(name string) string {
 	if name == "" {
@@ -78,14 +78,24 @@ func (s *shell) typefaceRow() {
 	}, "font", "typeface")
 }
 
+// defaultFace is the first choice of the typeface's menus, which leaves
+// the setting empty: the theme's face, or MixMusic's own on a phone or a
+// tablet, where the themes have none of theirs (themeFaces).
+func defaultFace() string {
+	if onPhone {
+		return face
+	}
+	return locales.AppearanceTypefaceTheme()
+}
+
 // faceSelect is a menu of faces, under label, for the setting name: the
-// theme's, MixMusic's own, the computer's and those of the files the user
-// added, then a font file, which it asks for.
+// default (defaultFace), MixMusic's own, the computer's and those of the
+// files the user added, then a font file, which it asks for.
 func (s *shell) faceSelect(key, label string, name *string) {
 	k := &s.lk
-	theme, file := locales.AppearanceTypefaceTheme(), locales.AppearanceTypefaceFile()
-	labels := faceChoices(theme, file, *name)
-	chosen := theme
+	first, file := defaultFace(), locales.AppearanceTypefaceFile()
+	labels := faceChoices(first, file, *name)
+	chosen := first
 	if *name != "" {
 		chosen = *name
 	}
@@ -97,7 +107,7 @@ func (s *shell) faceSelect(key, label string, name *string) {
 			switch chosen {
 			case file:
 				s.chooseFontFile(name)
-			case theme:
+			case first:
 				*name = ""
 				s.save()
 			default:
@@ -108,12 +118,17 @@ func (s *shell) faceSelect(key, label string, name *string) {
 	})
 }
 
-// faceChoices are the labels of a menu of faces: theme for the theme's,
+// faceChoices are the labels of a menu of faces: first for the default,
 // MixMusic's own faces, the families the computer has and those of the
-// files the user added, by name, with current among them, and file.
-func faceChoices(theme, file, current string) []string {
-	out := []string{theme}
-	out = append(out, ownFaces...)
+// files the user added, by name, each once, with current among them, and
+// file.
+func faceChoices(first, file, current string) []string {
+	out := []string{first}
+	for _, own := range ownFaces {
+		if own != first {
+			out = append(out, own)
+		}
+	}
 	for _, f := range ui.FontFamilies() {
 		if f.Name != faceSemilight && !slices.Contains(out, f.Name) {
 			out = append(out, f.Name)

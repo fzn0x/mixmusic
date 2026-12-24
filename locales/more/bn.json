@@ -287,7 +287,7 @@
   "appearanceThemeTitle": "থিম",
   "appearanceTypeface": "ফন্ট",
   "appearanceTypefaceDescription": "লেখার ফন্ট, আর শিরোনামের ফন্ট: থিমেরটি, MixMusic-এর সঙ্গে আসা একটি, এই কম্পিউটারে থাকা একটি, বা আপনার নিজের একটি .ttf বা .otf ফাইল। কোনো ফন্টে যে অক্ষর নেই তা আসে সিস্টেমের ফন্ট থেকে।",
-  "appearanceTypefaceDescriptionDevice": "লেখার ফন্ট, আর শিরোনামের ফন্ট: থিমেরটি, MixMusic-এর সঙ্গে আসা একটি, এই ডিভাইসে থাকা একটি, বা আপনার নিজের একটি .ttf বা .otf ফাইল। কোনো ফন্টে যে অক্ষর নেই তা আসে সিস্টেমের ফন্ট থেকে।",
+  "appearanceTypefaceDescriptionDevice": "লেখার ফন্ট, আর শিরোনামের ফন্ট: MixMusic-এর সঙ্গে আসা একটি, এই ডিভাইসে থাকা একটি, বা আপনার নিজের একটি .ttf বা .otf ফাইল। কোনো ফন্টে যে অক্ষর নেই তা আসে সিস্টেমের ফন্ট থেকে।",
   "appearanceTypefaceFile": "ফন্ট ফাইল…",
   "appearanceTypefaceFileFailed": "ফন্ট ফাইল যোগ করা যায়নি: {error}",
   "appearanceTypefaceFileFilter": "ফন্ট",

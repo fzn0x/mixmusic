@@ -287,7 +287,7 @@
   "appearanceThemeTitle": "تھیم",
   "appearanceTypeface": "فونٹ",
   "appearanceTypefaceDescription": "متن کا فونٹ، اور سرخیوں کا: تھیم والا، MixMusic کے ساتھ آنے والا، اس کمپیوٹر پر موجود، یا آپ کی اپنی .ttf یا .otf فائل۔ جو حروف کسی فونٹ میں نہ ہوں وہ سسٹم کے فونٹ سے آتے ہیں۔",
-  "appearanceTypefaceDescriptionDevice": "متن کا فونٹ، اور سرخیوں کا: تھیم والا، MixMusic کے ساتھ آنے والا، اس ڈیوائس پر موجود، یا آپ کی اپنی .ttf یا .otf فائل۔ جو حروف کسی فونٹ میں نہ ہوں وہ سسٹم کے فونٹ سے آتے ہیں۔",
+  "appearanceTypefaceDescriptionDevice": "متن کا فونٹ، اور سرخیوں کا: MixMusic کے ساتھ آنے والا، اس ڈیوائس پر موجود، یا آپ کی اپنی .ttf یا .otf فائل۔ جو حروف کسی فونٹ میں نہ ہوں وہ سسٹم کے فونٹ سے آتے ہیں۔",
   "appearanceTypefaceFile": "فونٹ فائل…",
   "appearanceTypefaceFileFailed": "فونٹ فائل شامل نہیں کر سکا: {error}",
   "appearanceTypefaceFileFilter": "فونٹس",

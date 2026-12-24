@@ -33,7 +33,7 @@ type searchSorting struct {
 }
 
 // searchSortOptions are the orders the pivot offers, or none where only
-// the services' own is there: Spotify gives apps no play counts, so with
+// the services' own is there: Spotify's search has no play counts, so with
 // only Spotify chosen, Most played isn't offered. Artists and podcasts
 // have no order to choose.
 func searchSortOptions(pivot string, scope int) []string {
@@ -146,8 +146,10 @@ func newestFirst(albums []media.Album) []media.Album {
 }
 
 // playedResults are the results of the services of scope, for the order
-// of Most played: with both, YouTube Music's first, as Spotify has no
-// counts and goes after those that have, then each sorted by its count.
+// of Most played: with both, YouTube Music's first, as Spotify's have no
+// counts, but for the songs of a sign-in with its website's session
+// (withSpotifyPlays), and go after those that have, then each sorted by
+// its count.
 func playedResults(r app.SearchResponse, scope int, shown func(media.SearchResults) media.SearchResults) media.SearchResults {
 	out := mergeResults(r, scope)
 	if scope == 0 {

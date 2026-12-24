@@ -213,11 +213,14 @@ func (s *shell) speedChoices(open *ui.Signal[bool], speed *ui.Memo[float64], tit
 		// The window's arrows keep seeking and setting the volume.
 		x := ui.NewSignal(speed.Peek())
 		ui.Watch(speed.Get, func(v, _ float64) { x.Set(v) })
-		ui.StepSlider(x, settings.MinSpeed, settings.MaxSpeed, settings.SpeedStep).Key("speed-slider").KeepFocus().Disabled(locked).
+		s.stepSlider(x, settings.MinSpeed, settings.MaxSpeed, settings.SpeedStep, style.Grow(1)).Key("speed-slider").KeepFocus().Disabled(locked).
 			Style(style.Grow(1), style.MinWidth(0)).Label(title).OnChange(func() {
-			if !locked() {
-				s.setSpeed(x.Peek())
+			if locked() {
+				// Locked while a finger drags it: back to the speed set.
+				x.Set(speed.Peek())
+				return
 			}
+			s.setSpeed(x.Peek())
 		})
 		ui.Text(func() string { return speedLabel(speed.Get()) }).Style(style.FontSize(k.smallSize()), style.FontFeatures("tnum"), style.TextColor(k.muted), style.Width(40), style.TextAlign(style.End), style.SingleLine(true))
 	})

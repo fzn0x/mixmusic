@@ -47,7 +47,7 @@ func (s *shell) lyricStyleSettings() {
 			// The slider goes by whole percents: stepping from 0.6 to 1.8 by 0.1
 			// reaches 1.8000000000000003, past its end, which it steps back from.
 			pct := ui.NewSignal(math.Round(s.set.LyricsSize * 100))
-			ui.StepSlider(pct, settings.MinLyricsSize*100, settings.MaxLyricsSize*100, settings.LyricsSizeStep*100).Key("lyric-size").Style(style.Width(200)).Label(locales.LyricStyleSettingsSize()).OnPress(s.slideHold()).OnChange(func() {
+			s.stepSlider(pct, settings.MinLyricsSize*100, settings.MaxLyricsSize*100, settings.LyricsSizeStep*100).Key("lyric-size").Style(style.Width(200)).Label(locales.LyricStyleSettingsSize()).OnPress(s.slideHold()).OnChange(func() {
 				s.set.LyricsSize = pct.Peek() / 100
 				s.saveSoon("lyric-size")
 			})

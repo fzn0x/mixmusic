@@ -43,7 +43,7 @@ func (s *shell) reverbSettings() {
 		})
 		s.row(locales.ReverbMix(), locales.ReverbMixAt(r.Mix), func() {
 			v := ui.NewSignal(float64(r.Mix))
-			ui.StepSlider(v, 0, settings.MaxMix, 1).Key("reverb-mix").Style(style.Width(200)).Label(locales.ReverbMixLabel()).OnPress(s.slideHold()).OnChange(func() {
+			s.stepSlider(v, 0, settings.MaxMix, 1).Key("reverb-mix").Style(style.Width(200)).Label(locales.ReverbMixLabel()).OnPress(s.slideHold()).OnChange(func() {
 				r.Mix = int(math.Round(v.Peek()))
 				s.saveSoon("reverb-mix")
 			})
@@ -99,7 +99,7 @@ func (s *shell) echoSettings() {
 		}, locales.EchoSlapback(), locales.EchoQuarter(), locales.EchoTail())
 		slider := func(key, label string, v *int, lo, hi, step int) {
 			f := ui.NewSignal(float64(*v))
-			ui.StepSlider(f, float64(lo), float64(hi), float64(step)).Key(key).Style(style.Width(200)).Label(label).OnPress(s.slideHold()).OnChange(func() {
+			s.stepSlider(f, float64(lo), float64(hi), float64(step)).Key(key).Style(style.Width(200)).Label(label).OnPress(s.slideHold()).OnChange(func() {
 				*v, x.Preset = int(math.Round(f.Peek())), settings.EchoCustom
 				s.saveSoon("echo")
 			})

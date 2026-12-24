@@ -44,7 +44,7 @@ func (s *shell) balanceRow() {
 		// Its left is the left side, in every language.
 		ui.Row().Direction(ui.LeftToRight).Children(func() {
 			v := ui.NewSignal(float64(eq.Balance))
-			ui.StepSlider(v, -100, 100, 1).Key("balance").Style(style.Width(200)).Label(locales.EqualizerBalance()).OnPress(s.slideHold()).OnChange(func() {
+			s.stepSlider(v, -100, 100, 1).Key("balance").Style(style.Width(200)).Label(locales.EqualizerBalance()).OnPress(s.slideHold()).OnChange(func() {
 				eq.Balance = balanceAt(eq.Balance, v.Peek())
 				// It rests at the centre, whatever the slider was moved to.
 				v.Set(float64(eq.Balance))
@@ -75,7 +75,7 @@ func (s *shell) crossfeedRow() {
 	}
 	s.row(locales.EqualizerCrossfeed(), desc, func() {
 		v := ui.NewSignal(float64(eq.Crossfeed))
-		ui.StepSlider(v, 0, 100, 5).Key("crossfeed").Style(style.Width(200)).Label(locales.EqualizerCrossfeed()).OnPress(s.slideHold()).OnChange(func() {
+		s.stepSlider(v, 0, 100, 5).Key("crossfeed").Style(style.Width(200)).Label(locales.EqualizerCrossfeed()).OnPress(s.slideHold()).OnChange(func() {
 			eq.Crossfeed = int(math.Round(v.Peek()))
 			s.saveSoon("crossfeed")
 		})
@@ -90,7 +90,7 @@ func (s *shell) widthRow() {
 	eq := &s.set.Equalizer
 	s.row(locales.EqualizerWidth(), locales.EqualizerWidthAt(eq.Width), func() {
 		v := ui.NewSignal(float64(eq.Width))
-		ui.StepSlider(v, 0, 200, 5).Key("width").Style(style.Width(200)).Label(locales.EqualizerWidth()).OnPress(s.slideHold()).OnChange(func() {
+		s.stepSlider(v, 0, 200, 5).Key("width").Style(style.Width(200)).Label(locales.EqualizerWidth()).OnPress(s.slideHold()).OnChange(func() {
 			eq.Width = int(math.Round(v.Peek()))
 			s.saveSoon("width")
 		})

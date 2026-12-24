@@ -37,7 +37,7 @@ func (s *shell) crossfadeRow() {
 	s.row(locales.CrossfadeTitle(), desc, func() {
 		ui.Column().Style(style.Gap(10), style.Align(style.End)).Children(func() {
 			v := ui.NewSignal(secs)
-			ui.StepSlider(v, 0, settings.MaxCrossfade, settings.CrossfadeStep).Key("crossfade").Style(style.Width(200)).Label(locales.CrossfadeTitle()).OnPress(s.slideHold()).OnChange(func() {
+			s.stepSlider(v, 0, settings.MaxCrossfade, settings.CrossfadeStep).Key("crossfade").Style(style.Width(200)).Label(locales.CrossfadeTitle()).OnPress(s.slideHold()).OnChange(func() {
 				s.set.SetCrossfade(v.Peek())
 				s.saveSoon("crossfade")
 			})

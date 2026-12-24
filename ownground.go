@@ -394,14 +394,16 @@ func (v *ownView) install(s *shell, b *ownBuilt, still bool) {
 
 // ownChanged tells what shows the picture behind the app, or through what
 // covers it, that it came, came whole, or was drawn brighter or darker,
-// which Settings' note under Dim tells of. While one of the settings'
-// sliders is held, its rows stay, which made again would take it from under
-// the hand (saveSlid): the save as it lets go makes them.
+// which Settings' note under Dim tells of. While a slider is held, the rows
+// stay, which made again would take it from under the hand (saveSlid): they
+// are made as it lets go (slideHold).
 func (s *shell) ownChanged() {
 	s.ownVer.Set(s.ownVer.Peek() + 1)
-	if s.slideHolds == 0 {
-		s.touch()
+	if s.slideHolds > 0 {
+		s.slideTouch = true
+		return
 	}
+	s.touch()
 }
 
 // panelFill is fill, the fill of a panel over the ground, as translucent

@@ -935,7 +935,7 @@ func (s *shell) volumeControl() {
 			s.p.ToggleMute()
 		})
 		if slider {
-			ui.Slider(vol, 0, 1).Key("volume").Style(style.Grow(1), style.MinWidth(0)).KeepFocus().Label(locales.PlayerVolume()).OnChange(func() {
+			s.slider(vol, 0, 1, style.Grow(1)).Key("volume").Style(style.Grow(1), style.MinWidth(0)).KeepFocus().Label(locales.PlayerVolume()).OnChange(func() {
 				s.p.SetVolume(vol.Peek())
 			})
 		}

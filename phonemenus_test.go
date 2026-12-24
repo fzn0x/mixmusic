@@ -70,6 +70,96 @@ func TestPhoneTrackMenuFits(t *testing.T) {
 	}
 }
 
+// rowShades counts how many of the menu's rows show each ground, a DIP in
+// from their start, where no words are.
+func rowShades(tt *ui.Tester) map[color.RGBA]int {
+	img := tt.Image()
+	panel, rows := menuShown(tt)
+	out := map[color.RGBA]int{}
+	for _, a := range rows {
+		if y := a.Bounds.Y + a.Bounds.H/2; y < panel.Y || y > panel.Y+panel.H {
+			continue // scrolled away
+		}
+		out[img.RGBAAt(int(a.Bounds.X+6), int(a.Bounds.Y+a.Bounds.H/2))]++
+	}
+	return out
+}
+
+// TestPhoneMenuScrolls keeps no row lit as a finger scrolls a track's menu,
+// taller than its sheet, and the track at the top of it (#1586). The row a
+// finger rests on shows the press, and the one the keys are on the accent.
+func TestPhoneMenuScrolls(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	s, tt := openTrackMenu(t, 390, 740)
+	panel, rows := menuShown(tt)
+	if last := rows[len(rows)-1].Bounds; last.Y+last.H <= panel.Y+panel.H {
+		t.Fatalf("the menu fits, at %+v", panel)
+	}
+	head := func() ui.Rect {
+		r, ok := tt.Find("Lantern 1, The Kites")
+		if !ok {
+			t.Fatalf("the menu has lost its head: %q", drawnMenu(tt))
+		}
+		return r
+	}
+	titles := func() (n int) {
+		for _, text := range tt.Texts() {
+			if text == "Lantern 1" {
+				n++
+			}
+		}
+		return n
+	}
+	was, shown := head(), titles()
+	if plain := rowShades(tt); len(plain) != 1 {
+		t.Fatalf("the menu opens with rows in %v", plain)
+	}
+	x, y := panel.X+panel.W/2, panel.Y+panel.H-60
+	tt.FingerDown(pt(x, y))
+	tt.Advance(200 * time.Millisecond)
+	if got := rowShades(tt); len(got) != 2 {
+		t.Errorf("the row under the finger shows no press: %v", got)
+	}
+	for step := range 10 {
+		tt.FingerMove(pt(x, y-float32(step+1)*15))
+		tt.Advance(16 * time.Millisecond)
+	}
+	if got := rowShades(tt); len(got) != 1 {
+		t.Errorf("rows are lit under a finger that scrolls: %v", got)
+	}
+	tt.FingerUp(pt(x, y-150))
+	settle(tt)
+	if got := rowShades(tt); len(got) != 1 {
+		t.Errorf("rows stay lit once the menu scrolled: %v", got)
+	}
+	if now := head(); now.Y >= was.Y {
+		t.Fatalf("the menu didn't scroll: its head is at %v, from %v", now.Y, was.Y)
+	}
+	if titles() != shown+1 {
+		t.Errorf("the track scrolled away from the menu's top: %q", tt.Texts())
+	}
+	tt.Key(0, ui.KeyDown)
+	settle(tt)
+	if got := rowShades(tt)[color.RGBA(nrgba(s.lk.accentRaw))]; got != 1 {
+		t.Errorf("the keys light %d rows: %v", got, rowShades(tt))
+	}
+}
+
+// TestTelevisionMenuKeepsRowsClear pins no head over a menu a remote's keys
+// go through, which would hide the row they are on (#1586).
+func TestTelevisionMenuKeepsRowsClear(t *testing.T) {
+	asTV(t)
+	s, tt := openTrackMenu(t, 390, 740)
+	_, rows := menuShown(tt)
+	for i := range rows[1:] { // from the last item up to the first
+		tt.Key(0, ui.KeyUp)
+		settle(tt)
+		if got := rowShades(tt)[color.RGBA(nrgba(s.lk.accentRaw))]; got != 1 {
+			t.Errorf("%d items up, %d rows show the keys: %v", i+1, got, rowShades(tt))
+		}
+	}
+}
+
 // TestPhoneSubmenuInPlace shows a submenu in its menu's place, with the
 // whole names of the user's mixes, and goes back from it, on a phone,
 // where MyGo's, beside its menu, cut them.

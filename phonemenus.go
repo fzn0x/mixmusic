@@ -39,6 +39,8 @@ type phoneMenus struct {
 	// levels are the menu opened, then each submenu gone into: the last
 	// one shows.
 	levels []menuLevel
+	// tall is how tall the menu may be: it scrolls what it holds more.
+	tall float32
 }
 
 // menuLevel is a menu, by what fills it, and a submenu's name.
@@ -101,7 +103,10 @@ func (s *shell) submenu(m *ui.Menu, label string, fill func(m *ui.Menu)) *ui.Men
 }
 
 // menuHead starts a phone's or a tablet's menu with what it is of, as the
-// sheet covers it: the menu of a computer shows beside it.
+// sheet covers it: the menu of a computer shows beside it. It stays at the
+// menu's top as the rest scrolls under it (#1586), but for a remote or a
+// keyboard: MyGo brings the row their keys go to up to the menu's edge,
+// under the head.
 func (s *shell) menuHead(m *ui.Menu, title, about string) {
 	if !s.sheetMenus() {
 		return
@@ -111,13 +116,63 @@ func (s *shell) menuHead(m *ui.Menu, title, about string) {
 	if about != "" {
 		name += ", " + about
 	}
-	m.Item(name).Disabled(true).Content(func(ui.MenuItemContent) {
+	words := func() {
 		ui.Text(title).Style(style.FontSize(k.bodySize()+1), style.FontWeight(style.Weight(k.leadWeight())), style.TextColor(k.text), style.SingleLine(true))
 		if about != "" {
 			ui.Text(about).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.SingleLine(true))
 		}
+	}
+	m.Item(name).Disabled(true).Content(func(ui.MenuItemContent) {
+		head := ui.Column().Children(words)
+		if television() || s.keyboardSeen {
+			return
+		}
+		whole := head.InView(ui.InViewOptions{Amount: 1})
+		// It is in view from the first frame on, not before it.
+		seen := ui.NewSignal(false)
+		ui.Watch(whole.Get, func(in, _ bool) {
+			if in {
+				seen.Set(true)
+			}
+		})
+		ui.Show(func() bool { return seen.Get() && !whole.Get() }, func() { s.pinnedHead(words) })
 	})
 	m.Separator()
+}
+
+// pinnedHead shows a menu's head, words, over the top of the menu, whose
+// own has scrolled away: MyGo's menus scroll all they hold. A menu that
+// scrolls is as tall as it may be, which tells where its top is.
+func (s *shell) pinnedHead(words func()) {
+	c, k, pm := ui.Current(), &s.lk, s.phoneMenu()
+	size, safe := c.Size(), c.SafeArea()
+	ui.Overlay(func() {
+		ui.Column().Key("menu-head").Style(style.Dynamic(func() style.Attr {
+			left, w := menuPlace(size.Get())
+			foot := safe.Get().Bottom
+			tall := min(pm.tall, size.Get().Height-foot)
+			return style.Of(style.Position(style.Absolute), style.Bottom(foot+tall), style.Left(left), style.Width(w), style.Height(0))
+		})).PassThrough(true).AccessHidden(true).Children(func() {
+			ui.Column().Style(style.Position(style.Absolute), style.Top(0), style.Left(0), style.Right(0), style.MinHeight(menuRowTall+menuPadY), style.Justify(style.Center), style.Padding(menuPadY+menuRowPadY, menuPadX+menuRowPadX, menuRowPadY),
+				style.Background(s.dialogGround()), style.Radius(s.menuRound(), s.menuRound(), 0, 0), style.BorderWidth(0, 0, 1, 0), style.BorderColor(k.border)).PassThrough(true).Children(words)
+		})
+	})
+}
+
+// The room around a menu's rows, and in them.
+const (
+	menuPadY, menuPadX       = 10, 8
+	menuRowPadY, menuRowPadX = 6, 14
+)
+
+// menuRound is the radius of a menu's top corners.
+func (s *shell) menuRound() float32 { return max(s.lk.radius, 12) }
+
+// menuPlace is where a menu starts in a window of size, and how wide it is:
+// as wide as the window, to a tablet's limit.
+func menuPlace(size ui.Size) (left, w float32) {
+	w = min(size.Width, 480)
+	return (size.Width - w) / 2, w
 }
 
 // openMenu shows the menu fill fills at the window's foot, for the button
@@ -147,12 +202,7 @@ func (s *shell) goToMenu(levels []menuLevel) {
 func (s *shell) menuSheet() {
 	c, k, pm := ui.Current(), &s.lk, s.phoneMenu()
 	size, safe := c.Size(), c.SafeArea()
-	round := max(k.radius, 12)
-	place := func() (left, w float32) {
-		all := size.Get().Width
-		w = min(all, 480)
-		return (all - w) / 2, w
-	}
+	round := s.menuRound()
 	// The page dims under a layer of its own, which takes the tap that
 	// closes the menu: MyGo's menus let it through to what is under it. The
 	// layer isn't modal, which would take the focus from the button, and a
@@ -177,37 +227,53 @@ func (s *shell) menuSheet() {
 				// The sheet goes on under the home bar.
 				ui.Show(pm.open, func() {
 					ui.Box().Key("menu-foot").Style(style.Dynamic(func() style.Attr {
-						left, w := place()
+						left, w := menuPlace(size.Get())
 						return style.Of(style.Position(style.Absolute), style.Bottom(0), style.Left(left), style.Width(w), style.Height(safe.Get().Bottom+round))
 					}), style.Background(s.dialogGround()))
 				})
 			})
 		})
 	})
-	ui.Box().Key("menu-sheet").Style(style.Dynamic(func() style.Attr {
-		left, w := place()
-		return style.Of(style.Position(style.Absolute), style.Bottom(safe.Get().Bottom), style.Left(left), style.Width(w), style.Height(0))
-	})).PassThrough(true).AccessHidden(true).TabStop(false).PopoverMenuButton(func(m *ui.Menu) {
-		// Leaving some of the page to tap.
-		m.Style(style.Padding(10, 8), style.MaxHeight(0.8*size.Peek().Height))
-		if n := len(pm.levels); n > 1 {
-			back := pm.levels[:n-1]
-			m.Item(pm.levels[n-1].name).Tooltip(locales.TopbarBack()).OnClick(func() { s.goToMenu(back) }).Content(func(ui.MenuItemContent) {
-				ui.Row().Style(style.Gap(12), style.Align(style.Center)).Children(func() {
-					ui.Icon(lineIcon("back")).Style(style.FontSize(18), style.NoShrink(true))
-					ui.Text(pm.levels[n-1].name).Style(style.FontWeight(style.Weight(k.leadWeight())), style.SingleLine(true))
+	// MyGo highlights the row a finger goes down on, as the pointer's, and
+	// leaves it so as the finger scrolls the menu (#1586). The highlight takes
+	// the menu's own colors here, which shows none, and a row shows the press
+	// and the keys' focus itself: a television has only keys.
+	accent := ui.NewMemo(func() [2]style.Color { return [2]style.Color{c.Theme().Accent, c.Theme().AccentText} })
+	still := ui.NewMemo(func() *ui.Theme {
+		t := *c.Theme()
+		t.Accent, t.AccentText = s.dialogGround(), t.Text
+		return &t
+	})
+	ui.Themed(still).Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Right(0), style.Bottom(0), style.Background(style.Transparent)).PassThrough(true).Children(func() {
+		ui.Box().Key("menu-sheet").Style(style.Dynamic(func() style.Attr {
+			left, w := menuPlace(size.Get())
+			return style.Of(style.Position(style.Absolute), style.Bottom(safe.Get().Bottom), style.Left(left), style.Width(w), style.Height(0))
+		})).PassThrough(true).AccessHidden(true).TabStop(false).PopoverMenuButton(func(m *ui.Menu) {
+			// Leaving some of the page to tap.
+			pm.tall = 0.8 * size.Peek().Height
+			m.Style(style.Padding(menuPadY, menuPadX), style.MaxHeight(pm.tall))
+			hi := accent.Peek()
+			m.ItemStyle(style.FocusVisible(style.Background(hi[0]), style.TextColor(hi[1])))
+			if n := len(pm.levels); n > 1 {
+				back := pm.levels[:n-1]
+				m.Item(pm.levels[n-1].name).Tooltip(locales.TopbarBack()).OnClick(func() { s.goToMenu(back) }).Content(func(ui.MenuItemContent) {
+					ui.Row().Style(style.Gap(12), style.Align(style.Center)).Children(func() {
+						ui.Icon(lineIcon("back")).Style(style.FontSize(18), style.NoShrink(true))
+						ui.Text(pm.levels[n-1].name).Style(style.FontWeight(style.Weight(k.leadWeight())), style.SingleLine(true))
+					})
 				})
-			})
-			m.Separator()
-		}
-		if n := len(pm.levels); n > 0 {
-			pm.levels[n-1].fill(m)
-		}
-	}, ui.PopoverMenuButtonOptions{
-		Placement: ui.Placement{Side: ui.SideTop, MatchWidth: true, Offset: 0.01, EdgeMargin: -1},
-		Open:      pm.open,
-		Panel:     style.Of(style.Background(s.dialogGround()), style.BorderWidth(0), style.Radius(round, round, 0, 0), style.Shadow(style.BoxShadow{})),
-		Item:      style.Of(style.MinHeight(menuRowTall), style.Padding(6, 14), style.FontSize(k.bodySize()+1), style.NoShrink(true)),
+				m.Separator()
+			}
+			if n := len(pm.levels); n > 0 {
+				pm.levels[n-1].fill(m)
+			}
+		}, ui.PopoverMenuButtonOptions{
+			Placement: ui.Placement{Side: ui.SideTop, MatchWidth: true, Offset: 0.01, EdgeMargin: -1},
+			Open:      pm.open,
+			Panel:     style.Of(style.Background(s.dialogGround()), style.BorderWidth(0), style.Radius(round, round, 0, 0), style.Shadow(style.BoxShadow{})),
+			Item: style.Of(style.MinHeight(menuRowTall), style.Padding(menuRowPadY, menuRowPadX), style.FontSize(k.bodySize()+1), style.NoShrink(true),
+				style.Pressed(style.Background(k.press))),
+		})
 	})
 }
 

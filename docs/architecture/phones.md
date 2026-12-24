@@ -669,9 +669,11 @@ at a time (#1235, `phonemenus.go`): `menuOn`, `contextMenu` and `submenu`
 give a button, an element and an item theirs, and keep MyGo's own on a
 computer and in an iPad's mini player (`sheetMenus`). A submenu shows in
 its menu's place, under a row that goes back, and what a track's menu is
-asked for less is under More (`menuRest`). The page dims under a layer of
-its own, which takes the tap that closes the menu, and screen readers hear
-the menu alone (`underMenu`). A page pulls to refresh with
+asked for less is under More (`menuRest`). A finger lights the row it
+presses only until it scrolls, where MyGo's own highlight stays on it
+(#1586), and a track's menu keeps the track at its top (`pinnedHead`). The
+page dims under a layer of its own, which takes the tap that closes the
+menu, and screen readers hear the menu alone (`underMenu`). A page pulls to refresh with
 MyGo's `PullToRefresh` (`touchPull`), the system's own indicator, in place
 of the strip a wheel or a touchpad pulls on computers.
 

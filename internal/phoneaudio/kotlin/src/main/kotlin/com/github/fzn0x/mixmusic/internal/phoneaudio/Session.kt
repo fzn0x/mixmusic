@@ -50,6 +50,12 @@ private const val TAG = "MixMusic"
 private const val CHANNEL = "playback"
 private const val NOTIFICATION = 1
 
+/** What the session's controls, and the keys of headphones and cars, may ask. */
+private const val ACTIONS =
+    PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or
+        PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS or
+        PlaybackState.ACTION_SEEK_TO or PlaybackState.ACTION_STOP
+
 internal class PlaybackSession : Session {
     private val main = Handler(Looper.getMainLooper())
     private val ctx: Context = Native.context
@@ -119,11 +125,7 @@ internal class PlaybackSession : Session {
         val rate = if (info.rate > 0) info.rate.toFloat() else 1f
         s.setPlaybackState(
             PlaybackState.Builder()
-                .setActions(
-                    PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or
-                        PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS or
-                        PlaybackState.ACTION_SEEK_TO or PlaybackState.ACTION_STOP,
-                )
+                .setActions(ACTIONS)
                 .setState(
                     if (info.playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,
                     info.position.inWholeMilliseconds,
@@ -155,7 +157,20 @@ internal class PlaybackSession : Session {
         playing = false
         resumeOnGain = false
         last = null
-        session?.isActive = false
+        session?.let {
+            it.isActive = false
+            // Android keeps what an inactive session showed last: the
+            // engine's song, still playing, while Spotify's app plays the
+            // next one. The actions stay: headphones' keys reach MixMusic
+            // by them alone, and drive a Spotify device's song too.
+            it.setPlaybackState(
+                PlaybackState.Builder()
+                    .setActions(ACTIONS)
+                    .setState(PlaybackState.STATE_NONE, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 0f)
+                    .build(),
+            )
+            it.setMetadata(null)
+        }
         hearNoisy(false)
         stayAwake(false)
         dropFocus()

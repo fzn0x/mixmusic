@@ -10,7 +10,6 @@ import (
 	"context"
 	"errors"
 	"log"
-	"slices"
 	"time"
 
 	"github.com/fzn0x/mixmusic/internal/settings"
@@ -47,13 +46,14 @@ func (a *App) scanNetworkFolders(some []string) {
 	if sc.ctx.Err() != nil {
 		return
 	}
-	folders := slices.Clone(sc.folders)
 	sc.wg.Add(1)
 	go func() {
 		defer sc.wg.Done()
-		if err := a.localFiles.ScanSome(sc.ctx, folders, some); err != nil && !errors.Is(err, context.Canceled) {
-			log.Printf("mixmusic: scanning the music folders on a network drive: %v", err)
-		}
+		a.scanFolders(func(folders []string) {
+			if err := a.localFiles.ScanSome(sc.ctx, folders, some); err != nil && !errors.Is(err, context.Canceled) {
+				log.Printf("mixmusic: scanning the music folders on a network drive: %v", err)
+			}
+		})
 	}()
 }
 

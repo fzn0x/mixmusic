@@ -182,19 +182,24 @@ func (s *shell) searchField() {
 		cb.Popup(func(panel ui.Element) {
 			// A menu, below the box and as wide, rather than below the text:
 			// a long title ends in an ellipsis rather than widen it, but in a
-			// box too narrow to read one.
-			size := box.Size()
+			// box too narrow to read one, unless it is a phone's, which spans
+			// the window. at follows where the box is, from the first frame
+			// on: its Size is none in that one, and tells no move.
+			at := ui.NewSignal(box.LayoutBounds())
+			ui.AfterFrame(func() { at.Set(box.LayoutBounds()) })
+			wide, window := panel.Size(), c.Size()
+			rtl := lineWay() == ui.RightToLeft
 			panel.Style(style.MarginY(6), style.X(func() float32 {
-				b, in := box.LayoutBounds(), cb.Input.LayoutBounds()
-				if lineWay() == ui.RightToLeft {
-					return b.X + b.W - in.X - in.W
+				return suggestShift(at.Get(), cb.Input.LayoutBounds(), max(at.Get().W, wide.Get().Width), window.Get().Width, rtl)
+			}), style.MinWidth(func() float32 { return at.Get().W }), style.MaxWidth(func() float32 {
+				if window.Get().Width < phoneWidth {
+					return at.Get().W
 				}
-				return b.X - in.X
-			}), style.MinWidth(func() float32 { return size.Get().Width }), style.MaxWidth(func() float32 { return max(size.Get().Width, 360) }), style.Padding(4),
+				return max(at.Get().W, 360)
+			}), style.Padding(4),
 				style.Radius(k.radiusSm), style.Background(k.raised), style.BorderWidth(1), style.BorderColor(k.border), style.Shadow(style.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: -8, Color: style.RGBA(0, 0, 0, 0.55)}))
 			// In a window too short for them all, the rows scroll, and the
 			// one the arrows reach comes into view.
-			window := c.Size()
 			ui.ScrollView().Key("search-suggestions").Style(style.MaxHeight(func() float32 {
 				b := box.LayoutBounds()
 				return max(window.Get().Height-b.Y-b.H-6-8-12, 120)
@@ -234,6 +239,21 @@ func (s *shell) searchField() {
 		// Identify a song… names what plays (identify.go).
 		s.identifyButton()
 	})
+}
+
+// suggestShift is how far the search box's suggestions, w wide, move across
+// to start where the box does. They hang from its text, which starts after
+// the box's icon, but MyGo keeps them within the window, as wide as room:
+// on a phone they are too wide to start where the text does, and are off it
+// already (#1574).
+func suggestShift(box, text ui.Rect, w, room float32, rtl bool) float32 {
+	// within is where MyGo puts them for a start at x, 4 from the window's
+	// edges at least (ui.Placement).
+	within := func(x float32) float32 { return max(min(x, room-4-w), 4) }
+	if rtl {
+		return within(box.X+box.W-w) - within(text.X+text.W-w)
+	}
+	return within(box.X) - within(text.X)
 }
 
 // suggestFill is the fill of the option of value among the suggestions,

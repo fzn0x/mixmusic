@@ -10,8 +10,10 @@ import (
 // the now playing sheet: farther than MyGo takes to tell a swipe, twice its
 // slop across and once down, about 18. Before it can tell, MyGo has the
 // finger's moves drag the row, and the drag would take the finger from the
-// swipe, which then never hears it lift and stays where it was (#1573).
-const dragPastSwipe = 24
+// swipe, which then never hears it lift and stays where it was (#1573). No
+// farther than that: a row held still and lifted goes by it too, and one
+// let go of before it stays, and opens its menu.
+const dragPastSwipe = 20
 
 // swipesFirst has a finger going sideways on row, which drags to reorder,
 // swipe what the row lies in; one held still on it lifts it as before.

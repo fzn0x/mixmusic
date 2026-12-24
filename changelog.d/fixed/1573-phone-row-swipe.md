@@ -3,3 +3,5 @@
   buttons or back in its place. It could stay stuck halfway, with the
   buttons cut off, or do nothing. Swiping from a song in the player's
   queue turns the page again too (#1573).
+- In search and every list of tracks, a tap on a row swiped open closes
+  it. It played the song and left the row open (#1573).

@@ -516,21 +516,26 @@ Where a build has the module, presence's client on a phone is its
 `Presence`, given the activity a computer's Discord gets, fitted the same
 way (`discord.Activity.Fitted`) and always named (`app.PhoneStatusName`).
 The module's `ErrNoDiscord` is `discord.ErrNotRunning`, which presence
-retries quietly, and the client then leaves the module alone for a minute
-(`phoneDiscordRetry`), where every report would call it, as it does after
-its `Presence` couldn't be made, and after the SDK refused a status
-otherwise, which presence logs once; a call that ran out of presence's
-5 s with no wait before it goes again at the next report instead. A Clear
-goes through that minute while the client has a `Presence`, as a Set that
-failed may have left the status before it up: so does the Kotlin, which
-ends a client that had a status up once a Set doesn't show, and keeps one
-that had none, bound to a Discord app that may still be starting. After
-any failure, what Discord shows is unsure (`presence.unsure`), so the next
-report goes whatever it is, even of nothing playing. MixMusic coming back
-to the foreground (`mygo.Power.OnResume`, `presence.woke`) ends the wait
-and sends the newest report again at once, whatever was last sent, as the
-status may have gone with MixMusic's window and the player sends none
-while paused. Meanwhile `app.PhoneDiscordMissing` is set, and the group
+retries quietly, and the client then leaves the module alone, where every
+report would call it: 5 s twice, then 15 s, 30 s, and a minute each time
+after (`phoneDiscordWaits`), as Android may only be starting the Discord
+app. Every second such call in a row, the client closes the `Presence`,
+and the next call makes another (`phoneDiscordTries`), as turning the
+status off and on does. The module is left alone for a minute
+(`phoneDiscordRetry`) after its `Presence` couldn't be made, and after the
+SDK refused a status otherwise, which presence logs once; a call that ran
+out of presence's 5 s with no wait before it goes again at the next
+report instead. A Clear goes through these waits while the client has a
+`Presence`, as a Set that failed may have left the status before it up:
+so does the Kotlin, which ends a client that had a status up once a Set
+doesn't show, and keeps one that had none, bound to a Discord app that
+may still be starting. After any failure, what Discord shows is unsure
+(`presence.unsure`), so the next report goes whatever it is, even of
+nothing playing. MixMusic coming back to the foreground
+(`mygo.Power.OnResume`, `presence.woke`) ends the wait and sends the
+newest report again at once, whatever was last sent, as the status may
+have gone with MixMusic's window and the player sends none while paused.
+Meanwhile `app.PhoneDiscordMissing` is set, and the group
 says under its switch that the status didn't reach Discord, as the
 Discord app isn't installed, signed in or answering, or the application
 ID is wrong, which the SDK doesn't tell apart, until a status shows or the

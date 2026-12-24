@@ -110,5 +110,21 @@ func TestArtistTopSongsShowPlays(t *testing.T) {
 				t.Errorf("phone=%v: the page shows %q, want %q", phone, tt.Texts(), want)
 			}
 		}
+		// Show all lists all their songs, with their counts (#1579). A mix,
+		// whose tracks came with one once, shows none.
+		all := media.Playlist{ID: "yt:OLAKplays", Source: media.SourceYouTube, Title: "Top songs", Tracks: tracks}
+		s.loads["playlist:"+all.ID] = &loaded[media.Playlist]{done: true, value: all}
+		show(s, tt, playlistPath(all.ID))
+		if !tt.HasText("1.2B plays") {
+			t.Errorf("phone=%v: all the songs show %q", phone, tt.Texts())
+		}
+		mix, err := s.svc.Collection.CreatePlaylist("Mine", "", tracks)
+		if err != nil {
+			t.Fatal(err)
+		}
+		show(s, tt, playlistPath(mix.ID))
+		if !tt.HasText(tracks[0].Title) || tt.HasText("1.2B plays") {
+			t.Errorf("phone=%v: a mix shows %q", phone, tt.Texts())
+		}
 	}
 }

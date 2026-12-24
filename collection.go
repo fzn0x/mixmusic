@@ -434,7 +434,9 @@ func (s *shell) playlistBody(id string) {
 		case local:
 			empty = locales.CollectionMixEmpty()
 		}
-		o := trackListOptions{art: true, album: true, empty: empty}
+		// The list of all an artist's songs, which Show all opens, says how
+		// many times each played, as their top songs do (#1579).
+		o := trackListOptions{art: true, album: true, plays: p.Source == media.SourceYouTube && anyPlays(tracks), empty: empty}
 		switch {
 		case local:
 			o.menu = func(m *ui.Menu, i int, t media.Track) {

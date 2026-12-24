@@ -246,7 +246,9 @@ func (s *shell) miniPanelButtons() {
 	ui.Row().Key("mini-panel-buttons").Style(style.NoShrink(true)).Children(func() {
 		s.miniVideoButton(24, 15)
 		button(settings.MiniQueue, "queue", locales.PlayerQueue())
-		button(settings.MiniLyrics, s.lyricsIcon(), s.lyricsTitle())
+		// Read once: the mini player's parts are made again as the track
+		// changes (miniFrame).
+		button(settings.MiniLyrics, ui.Untrack(s.lyricsIcon), ui.Untrack(s.lyricsTitle))
 		button(settings.MiniOutput, "speaker", locales.OutputDevice())
 		if _, failed := s.miniFailure(); failed {
 			button(miniError, "alert", locales.MiniPanelWhy())
@@ -354,7 +356,7 @@ func (s *shell) miniTitle(p string) string {
 	case settings.MiniQueue:
 		return locales.RailUpNext()
 	case settings.MiniLyrics:
-		return s.lyricsTitle()
+		return ui.Untrack(s.lyricsTitle)
 	case settings.MiniOutput:
 		return locales.OutputDevice()
 	}

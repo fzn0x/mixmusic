@@ -275,7 +275,9 @@ func (s *shell) miniPicture(w, h, px, pic float32, over func()) {
 		art.Style(style.Grow(1), style.MinHeight(0))
 	}
 	cur, ok := s.st.Current()
-	rec, video := s.videoTrack()
+	// Read once: the frame follows what decides the picture (miniFrame).
+	var rec media.Track
+	video := ui.Untrack(func() (ok bool) { rec, ok = s.videoTrack(); return ok })
 	video = video && ok && w >= 1 && pic >= 1
 	var images []media.Image
 	if ok && !video {

@@ -27,6 +27,7 @@ import (
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/locales"
 )
@@ -294,7 +295,9 @@ func (s *shell) miniVideoWindow(root ui.Element, w, h float32) {
 		if !ok || w < 1 || h < 1 {
 			return
 		}
-		if rec, video := s.videoTrack(); video {
+		// Read once: the frame follows what decides the picture (miniFrame).
+		var rec media.Track
+		if ui.Untrack(func() (ok bool) { rec, ok = s.videoTrack(); return ok }) {
 			s.videoSleeveIn(cur.Track, rec, w, h, false)
 			return
 		}

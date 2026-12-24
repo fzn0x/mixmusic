@@ -1,10 +1,11 @@
 package app
 
-// The page of MixMusic's own Spotify device rests while the device plays
-// nothing (#930). Its window, a whole WebView2 on Windows, stays open from
+// The page of MixMusic's own Spotify device rests after its last Spotify
+// track (#930). Its window, a whole WebView2 on Windows, stays open from
 // the first Spotify track until the sign-in or the settings change, rather
 // than paying its start again at each Spotify track; resting, it costs
-// little while other music plays, or nothing.
+// little while other music plays, or nothing. A Spotify track paused keeps
+// it awake: the player asks the device what it plays all the while.
 //
 // A moment after the device's last use, the page that plays nothing has
 // its memory lowered. Minutes later, still playing nothing, its player
@@ -41,6 +42,17 @@ var (
 	// hereRestAsk is how long the page may take to tell whether it plays,
 	// to leave the user's devices, or to be suspended, as it rests.
 	hereRestAsk = 5 * time.Second
+)
+
+const (
+	// hereAskTries is how many times in a row the page may not tell
+	// whether it plays before it rests no further until the device's next
+	// use.
+	hereAskTries = 3
+	// hereRefusals is how many times in a row the web view may refuse to
+	// suspend the page before its player no longer leaves the user's
+	// devices to sleep: it would leave them for nothing.
+	hereRefusals = 2
 )
 
 const (
@@ -96,9 +108,14 @@ type pageRest struct {
 	// state is how restPage rests; any other page is awake.
 	state    restState
 	restPage restingPage
-	// cantSleep is set once the web view told it can't suspend a page:
-	// its player no longer leaves the user's devices for nothing.
+	// cantSleep is set once the web view told it can't suspend a page, or
+	// refused to hereRefusals times in a row, counted by refused: its
+	// player no longer leaves the user's devices for nothing.
 	cantSleep bool
+	refused   int
+	// unsure counts the times in a row the page didn't tell whether it
+	// plays, since the device's last use.
+	unsure int
 
 	mu sync.Mutex
 	// page is the page the device last used, nil once its window closed,
@@ -133,6 +150,7 @@ func (r *pageRest) use(page restingPage, use hereUse) bool {
 	r.uses++
 	r.due(r.uses, hereLowAfter)
 	r.mu.Unlock()
+	r.unsure = 0
 	switch r.state {
 	case pageAsleep:
 		page.Resume()
@@ -185,10 +203,15 @@ func (r *pageRest) rest(uses uint64) {
 	}
 	plays, err := r.plays(page)
 	if err != nil {
-		// It rests again after the device's next use.
 		log.Printf("mixmusic: Spotify's player didn't tell whether it plays: %v", err)
+		// It is asked again a few times, and then after the device's next
+		// use.
+		if r.unsure++; r.unsure < hereAskTries {
+			r.again(uses, hereLowAfter)
+		}
 		return
 	}
+	r.unsure = 0
 	if plays {
 		if r.state == pageLow {
 			page.SetMemoryTarget(mygo.MemoryNormal)
@@ -231,7 +254,8 @@ func (r *pageRest) sleep(page restingPage) {
 	select {
 	case err := <-done:
 		if err != nil {
-			r.cantSleep = r.cantSleep || errors.Is(err, errors.ErrUnsupported)
+			r.refused++
+			r.cantSleep = r.cantSleep || errors.Is(err, errors.ErrUnsupported) || r.refused >= hereRefusals
 			log.Printf("mixmusic: Spotify's player stays awake: %v", err)
 			return
 		}
@@ -240,6 +264,7 @@ func (r *pageRest) sleep(page restingPage) {
 		// nothing to a page that runs.
 		log.Printf("mixmusic: Spotify's player didn't tell whether it sleeps")
 	}
+	r.refused = 0
 	r.state = pageAsleep
 }
 

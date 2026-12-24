@@ -38,7 +38,8 @@ import kotlin.time.Duration.Companion.milliseconds
 // the notification, the lock screen, Quick Settings, headphones and
 // Bluetooth reach, in a service of media playback that stays in the
 // foreground while music plays, so that the system lets it play with the
-// screen off, with a partial wake lock. It holds the audio focus while music
+// screen off, with a partial wake lock, and for a while after, or while a
+// track waits for the network (Stay.kt). It holds the audio focus while music
 // plays: other apps' sound ducks it, as the system does by itself, or pauses
 // it, and a call's pauses it until the call ends. Unplugged headphones
 // (ACTION_AUDIO_BECOMING_NOISY) pause it. Everything runs on the main
@@ -70,6 +71,20 @@ internal class PlaybackSession : Session {
     // thread: a call that took no audio focus pauses it (UsbCalls), and a
     // USB DAC no music plays to goes back to Android as MixMusic is left.
     internal val playingNow: Boolean get() = playing
+
+    // stay is why MixMusic stays in the foreground, as shown last, and stays
+    // whether it still does: not once it stayed for as long as stay has it.
+    private var stay = Stay.NONE
+    private var stays = false
+    private val leave = Runnable {
+        stays = false
+        stayAwake(false)
+        PlaybackService.leave()
+    }
+
+    // playsOn tells whether MixMusic stays to play, or to play on once the
+    // network answers: swiping the app away from Recent Apps leaves it then.
+    internal val playsOn: Boolean get() = stays && stay.playsOn
     private var resumeOnGain = false
     private var focus: AudioFocusRequest? = null
     private var noisy: BroadcastReceiver? = null
@@ -123,11 +138,15 @@ internal class PlaybackSession : Session {
         coverBitmap?.let { meta.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, it) }
         s.setMetadata(meta.build())
         val rate = if (info.rate > 0) info.rate.toFloat() else 1f
+        val next = stayFor(info.playing, info.waiting)
         s.setPlaybackState(
             PlaybackState.Builder()
                 .setActions(ACTIONS)
                 .setState(
-                    if (info.playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,
+                    // A track that waits for the network shows as playing,
+                    // at no speed: STATE_BUFFERING would leave Android 13's
+                    // controls, and headphones' key, no way to pause it.
+                    if (next.playsOn) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,
                     info.position.inWholeMilliseconds,
                     if (info.playing) rate else 0f,
                     SystemClock.elapsedRealtime(),
@@ -136,17 +155,21 @@ internal class PlaybackSession : Session {
         )
         s.isActive = true
         last = info
-        val was = playing
         playing = info.playing
-        if (playing) {
-            holdFocus()
-            hearNoisy(true)
-            stayAwake(true)
-        } else {
-            hearNoisy(false)
-            stayAwake(false)
+        if (playing) holdFocus()
+        hearNoisy(next.playsOn)
+        if (next != stay) {
+            main.removeCallbacks(leave)
+            // Paused, it leaves the foreground only after a while: one track
+            // ends, or breaks off, a moment before the next loads, and
+            // Android 12 and later let no app in the background come back to
+            // it. Paused after it left, it stays out.
+            stay = next
+            stays = stays || next.playsOn
+            stayAwake(stays)
+            if (stays) next.leavesAfter?.let { main.postDelayed(leave, it) }
         }
-        PlaybackService.show(ctx, notification(info), playing, was)
+        PlaybackService.show(ctx, notification(info), playsOn)
     }
 
     override fun clear() {
@@ -155,6 +178,9 @@ internal class PlaybackSession : Session {
 
     private fun clearNow() {
         playing = false
+        stay = Stay.NONE
+        stays = false
+        main.removeCallbacks(leave)
         resumeOnGain = false
         last = null
         session?.let {
@@ -233,7 +259,7 @@ internal class PlaybackSession : Session {
                 UsbDacs.focusLost()
             }
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
-                resumeOnGain = playing
+                resumeOnGain = stay.playsOn
                 tell(Command.COMMAND_PAUSE)
                 UsbDacs.focusLost()
             }
@@ -293,6 +319,7 @@ internal class PlaybackSession : Session {
     // The notification of the media session, whose controls Android 13 and
     // later take from the session's state, and older ones from its actions.
     private fun notification(info: NowPlaying): Notification {
+        val plays = info.playing || info.waiting
         val nm = ctx.getSystemService(NotificationManager::class.java)
         if (nm != null && nm.getNotificationChannel(CHANNEL) == null) {
             nm.createNotificationChannel(NotificationChannel(CHANNEL, "Playback", NotificationManager.IMPORTANCE_LOW))
@@ -308,10 +335,10 @@ internal class PlaybackSession : Session {
             .setContentTitle(info.title)
             .setContentText(info.artists.joinToString(", "))
             .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .setOngoing(info.playing)
+            .setOngoing(plays)
             .addAction(action(android.R.drawable.ic_media_previous, "Previous", Command.COMMAND_PREVIOUS))
             .addAction(
-                if (info.playing) {
+                if (plays) {
                     action(android.R.drawable.ic_media_pause, "Pause", Command.COMMAND_PAUSE)
                 } else {
                     action(android.R.drawable.ic_media_play, "Play", Command.COMMAND_PLAY)
@@ -345,8 +372,9 @@ private fun decode(data: ByteArray): Bitmap? {
     return BitmapFactory.decodeByteArray(data, 0, data.size, BitmapFactory.Options().apply { inSampleSize = sample })
 }
 
-// The service of media playback, in the foreground while music plays with
-// the session's notification, which stays, dismissable, while it's paused.
+// The service of media playback, in the foreground while music plays, and a
+// while after (Stay.kt), with the session's notification, which stays,
+// dismissable, while it's paused.
 // The notification's actions on Android 12 and older come here.
 class PlaybackService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
@@ -357,7 +385,7 @@ class PlaybackService : Service() {
         }
         // A start of startForegroundService must reach startForeground,
         // or Android ends the app: so does each, then leaves the foreground
-        // at once if the music paused meanwhile.
+        // at once if it was to leave it meanwhile.
         val n = notification
         if (n != null) {
             try {
@@ -370,6 +398,8 @@ class PlaybackService : Service() {
             } catch (e: RuntimeException) {
                 // As a start from the background, which Android 12 and later
                 // refuse to most: the music plays on while the app is seen.
+                // What it shows next tries again.
+                foreground = false
                 Log.w(TAG, "mixmusic: the playback service can't stay in the foreground: $e")
             }
         }
@@ -389,8 +419,8 @@ class PlaybackService : Service() {
     // gives back (#1209).
     override fun onTaskRemoved(rootIntent: Intent?) {
         super.onTaskRemoved(rootIntent)
-        if (foreground) return
         val session = PlaybackSession.current
+        if (session?.playsOn == true) return
         if (session != null) session.end() else hide(this)
         stopSelf()
         if (UsbDacs.claimed.get() > 0) UsbDacs.quitNow()
@@ -413,22 +443,30 @@ class PlaybackService : Service() {
             return PendingIntent.getService(ctx, command.ordinal + 1, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         }
 
-        // show shows n: in the foreground while playing, from the start of
-        // playing on, and as a notification the user may dismiss once paused.
-        fun show(ctx: Context, n: Notification, playing: Boolean, was: Boolean) {
+        // show shows n, in the foreground from the start of playing on, until
+        // leave, after which it's a notification the user may dismiss.
+        fun show(ctx: Context, n: Notification, plays: Boolean) {
             notification = n
-            foreground = playing
-            val s = instance
-            if (playing && (!was || s == null)) {
+            if (plays && (!foreground || instance == null)) {
+                foreground = true
                 try {
                     ctx.startForegroundService(Intent(ctx, PlaybackService::class.java))
+                    return
                 } catch (e: RuntimeException) {
+                    // What it shows next tries again, as once MixMusic is
+                    // seen, and Android lets it.
+                    foreground = false
                     Log.w(TAG, "mixmusic: the playback service can't start: $e")
                 }
-                return
             }
-            if (!playing && s != null) detach(s)
             ctx.getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION, n)
+        }
+
+        // leave takes the service out of the foreground, leaving its
+        // notification.
+        fun leave() {
+            foreground = false
+            instance?.let { detach(it) }
         }
 
         // detach takes s out of the foreground, leaving its notification.

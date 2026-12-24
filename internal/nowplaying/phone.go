@@ -84,6 +84,7 @@ func (c *phoneControls) show(info *Info) {
 		Position: info.position(now),
 		Rate:     info.rate(),
 		Playing:  info.Playing,
+		Waiting:  info.Waiting,
 	})
 	if err != nil {
 		log.Printf("mixmusic: the phone's media controls: %v", err)

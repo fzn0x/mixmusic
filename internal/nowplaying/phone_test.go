@@ -153,6 +153,31 @@ func TestPhoneControlsShow(t *testing.T) {
 	}
 }
 
+// TestPhoneControlsWaiting shows a track that comes to wait for the network,
+// as Android stays in the foreground for it (#1590), and one paused while it
+// waited, which it doesn't: neither plays.
+func TestPhoneControlsWaiting(t *testing.T) {
+	f := &fakeSession{}
+	c := openPhone(f, func(Request) {})
+	info := &Info{ID: "a", Title: "Song", Duration: 3 * time.Minute, Position: 10 * time.Second, At: time.Now(), Playing: true}
+	c.show(info)
+	waiting := *info
+	waiting.Playing, waiting.Waiting = false, true
+	c.show(&waiting)
+	paused := waiting
+	paused.Waiting = false
+	c.show(&paused)
+	if len(f.shown) != 3 {
+		t.Fatalf("shown %d times, want 3: playing, waiting and paused", len(f.shown))
+	}
+	if s := f.shown[1]; s.Playing || !s.Waiting {
+		t.Errorf("waiting: playing %v, waiting %v", s.Playing, s.Waiting)
+	}
+	if s := f.shown[2]; s.Playing || s.Waiting {
+		t.Errorf("paused: playing %v, waiting %v", s.Playing, s.Waiting)
+	}
+}
+
 // TestPhoneControlsLine shows the line sung in the place of the artist or
 // of the title, with the cover as it was, and the plain text again when
 // there is no line.

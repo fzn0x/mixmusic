@@ -71,6 +71,8 @@ func TestTrackPlays(t *testing.T) {
 		switch asked.Add(1); id {
 		case "gone":
 			fmt.Fprint(w, `{"data":{"trackUnion":{"__typename":"NotFound"}}}`)
+		case "error":
+			fmt.Fprint(w, `{"data":null,"errors":[{"message":"no such track"}]}`)
 		case "broken":
 			w.WriteHeader(http.StatusBadGateway)
 		case "refused":
@@ -80,7 +82,7 @@ func TestTrackPlays(t *testing.T) {
 		}
 	})
 	ctx := context.Background()
-	if got, want := c.TrackPlays(ctx, []string{"broken", "a", "gone", "bb"}), (map[string]int64{"a": 1001, "bb": 1002}); !maps.Equal(got, want) {
+	if got, want := c.TrackPlays(ctx, []string{"error", "broken", "a", "gone", "bb"}), (map[string]int64{"a": 1001, "bb": 1002}); !maps.Equal(got, want) {
 		t.Errorf("counts %v, want %v", got, want)
 	}
 	asked.Store(0)

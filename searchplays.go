@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"maps"
 
@@ -55,7 +56,8 @@ func (s *shell) withSpotifyPlays(q string, tracks []media.Track) (out []media.Tr
 		maps.Copy(counts, held)
 		told := spotifyPlaysFor(s, ctx, ask)
 		for _, t := range ask {
-			counts[t.ID] = max(told[t.ID], counts[t.ID])
+			// 0 is kept too: Spotify was asked.
+			counts[t.ID] = cmp.Or(told[t.ID], counts[t.ID])
 		}
 		return counts, nil
 	})

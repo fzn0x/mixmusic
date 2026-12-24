@@ -21,6 +21,7 @@ import (
 type fakePlays struct {
 	mu     sync.Mutex
 	refuse bool
+	less   int64 // what it takes off each count
 	asked  [][]string
 }
 
@@ -32,7 +33,7 @@ func (f *fakePlays) tell(_ *shell, _ context.Context, tracks []media.Track) map[
 	for _, t := range tracks {
 		ids = append(ids, t.ID)
 		if n, err := strconv.Atoi(strings.TrimPrefix(t.ID, "sp:t")); err == nil && !f.refuse {
-			out[t.ID] = int64(n+1) * 1_000_000
+			out[t.ID] = int64(n+1)*1_000_000 - f.less
 		}
 	}
 	f.asked = append(f.asked, ids)
@@ -51,10 +52,10 @@ func (f *fakePlays) asks() []int {
 	return out
 }
 
-func (f *fakePlays) refuses(refuse bool) {
+func (f *fakePlays) set(refuse bool, less int64) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	f.refuse = refuse
+	f.refuse, f.less = refuse, less
 }
 
 // playsShell is a phone's window at the search for kites, of 20 songs of
@@ -115,14 +116,46 @@ func TestSearchShowsSpotifyPlays(t *testing.T) {
 	}
 }
 
+// TestSearchPlaysAskedOnce asks for the songs of another pivot once, however
+// often the page is made again meanwhile, and Most played doesn't say that
+// Spotify's songs have no counts while they are still to come.
+func TestSearchPlaysAskedOnce(t *testing.T) {
+	s, tt, _ := playsShell(t, true)
+	show(s, tt, searchPath("kites"))
+	untilText(t, s, tt, "1M plays")
+	release := holdLoads(t)
+	s.searchPivotOf().Set(slices.Index(searchPivots, "songs"))
+	for range 5 {
+		s.touch()
+		tt.Frame()
+	}
+	if l := s.loads["plays:kites"].(*loaded[map[string]int64]); l.asks != 2 {
+		t.Errorf("asked %d times, not once for each pivot", l.asks)
+	}
+	release()
+	untilText(t, s, tt, "20M plays")
+
+	s, tt, _ = playsShell(t, true)
+	release = holdLoads(t)
+	s.searchSort = searchSorting{query: "kites", general: sortMostPlayed}
+	show(s, tt, searchPath("kites"))
+	settle(tt)
+	if !tt.HasText("Lanterns") || tt.HasText(locales.SearchSortSpotifyNote()) {
+		t.Errorf("before Spotify answered, Most played shows %q", tt.Texts())
+	}
+	release()
+	untilText(t, s, tt, "20M plays")
+}
+
 // TestSearchPlaysRefused keeps the counts it had as a refresh gets none,
-// and says in Most played that Spotify's songs have none when none came.
+// takes those a refresh gets, and says in Most played that Spotify's songs
+// have none when none came.
 func TestSearchPlaysRefused(t *testing.T) {
 	s, tt, f := playsShell(t, true)
 	show(s, tt, searchPath("kites"))
 	untilText(t, s, tt, "1M plays")
 	f.asks()
-	f.refuses(true)
+	f.set(true, 0)
 	l := s.loads["plays:kites"].(*loaded[map[string]int64])
 	if !l.refresh() {
 		t.Fatal("the counts aren't refreshed")
@@ -131,9 +164,12 @@ func TestSearchPlaysRefused(t *testing.T) {
 	if got := f.asks(); !slices.Equal(got, []int{9}) || !tt.HasText("1M plays") {
 		t.Errorf("a refused refresh asked for %v songs, and leaves %q", got, tt.Texts())
 	}
+	f.set(false, 100_000)
+	l.refresh()
+	untilText(t, s, tt, "900K plays")
 
 	s, tt, f = playsShell(t, true)
-	f.refuses(true)
+	f.set(true, 0)
 	s.searchSort = searchSorting{query: "kites", general: sortMostPlayed}
 	show(s, tt, searchPath("kites"))
 	untilText(t, s, tt, locales.SearchSortSpotifyNote())

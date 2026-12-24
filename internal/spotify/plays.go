@@ -36,7 +36,9 @@ func (c *Client) TrackPlays(ctx context.Context, ids []string) map[string]int64 
 		t, err := c.gqlTrack(ctx, id)
 		var refused *APIError
 		switch {
-		case errors.Is(err, errNotATrack), errors.As(err, &refused) && refused.Status >= http.StatusInternalServerError:
+		case errors.Is(err, errNotATrack):
+		// An answer with an error in place of the track is a bad request (gql).
+		case errors.As(err, &refused) && (refused.Status == http.StatusBadRequest || refused.Status >= http.StatusInternalServerError):
 		case err != nil:
 			cancel()
 		case t.Plays > 0:

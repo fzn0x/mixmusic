@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -172,6 +173,21 @@ func TestPhoneMusicLeavesFoldersOut(t *testing.T) {
 	if tt.HasText("Call with the shop") {
 		t.Error("the library shows a song of the folder left out")
 	}
+	// With no song left, the library names the folders left out.
+	music := filepath.Join(root, "Music")
+	show(s, tt, "/settings/playback")
+	reveal(tt, music)
+	clickRole(t, s, tt, ui.RoleSwitch, music)
+	show(s, tt, "/library/computer")
+	untilText(t, s, tt, s.lk.words(locales.PhoneMusicEmptyTitle()))
+	for _, folder := range []string{music, recordings} {
+		if !strings.Contains(strings.Join(tt.Texts(), "\n"), locales.ComputerLeftOutTitle(folder)) {
+			t.Errorf("the empty library doesn't say %q is left out: %q", folder, tt.Texts())
+		}
+	}
+	show(s, tt, "/settings/playback")
+	reveal(tt, music)
+	clickRole(t, s, tt, ui.RoleSwitch, music)
 	turn()
 	if got := s.svc.Preferences.Get().LeftOutFolders; len(got) != 0 {
 		t.Errorf("the settings still leave out %q", got)

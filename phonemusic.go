@@ -116,6 +116,24 @@ func (s *shell) phoneMusicEmpty(st localfiles.Status) {
 			s.openMusicFiles()
 		})
 	})
+	// The folders the user left out, whose songs may be what is missed.
+	for _, folder := range s.svc.LocalFiles.PhoneFolders() {
+		if !s.leavesOut(folder) {
+			continue
+		}
+		ui.RichText(func() {
+			ui.Text(locales.ComputerLeftOutTitle(folder) + " · ")
+			s.linkOf(k.sentence(locales.ComputerManage()), "").OnClick(func() {
+				s.revealGroup("/settings/playback", computerSettingsGroup())
+			})
+		}).Key("left-out-"+folder).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Margin(16, 0, 0))
+	}
+}
+
+// leavesOut reports whether the settings leave folder, a phone's, out of
+// the library.
+func (s *shell) leavesOut(folder string) bool {
+	return slices.ContainsFunc(s.set.LeftOutFolders, func(p string) bool { return settings.SamePath(p, folder) })
 }
 
 // phoneMusicSettings is Settings › Playback › Music on this device: the
@@ -154,10 +172,15 @@ func (s *shell) phoneMusicSettings() {
 // and the files it skipped, as a computer's folder tells them, since one
 // MixMusic can't play is no track (#1107). Where the phone has more than
 // one, choice has a switch leave it out of the library, as Recordings,
-// whose calls and voice notes are no music (#1585).
+// whose calls and voice notes are no music (#1585); one left out keeps its
+// switch, to come back.
 func (s *shell) phoneFolderRow(st localfiles.Status, i int, folder string, choice bool) {
-	is := func(p string) bool { return settings.SamePath(p, folder) }
-	out := slices.ContainsFunc(s.set.LeftOutFolders, is)
+	out := s.leavesOut(folder)
+	choice = choice || out
+	words := []string{folder}
+	if choice {
+		words = append(words, "exclude", "leave out", "scan")
+	}
 	s.rowWith(folder, func() {
 		if out {
 			ui.Text(locales.PhoneMusicLeftOut())
@@ -170,7 +193,7 @@ func (s *shell) phoneFolderRow(st localfiles.Status, i int, folder string, choic
 		}
 		held := ui.NewSignal(!out)
 		s.switchOf(held, folder).Key("phone-folder-" + count(i)).OnChange(func() {
-			left := slices.DeleteFunc(slices.Clone(s.set.LeftOutFolders), is)
+			left := slices.DeleteFunc(slices.Clone(s.set.LeftOutFolders), func(p string) bool { return settings.SamePath(p, folder) })
 			if !held.Peek() {
 				left = append(left, folder)
 			}
@@ -178,5 +201,5 @@ func (s *shell) phoneFolderRow(st localfiles.Status, i int, folder string, choic
 			s.save()
 			s.touch()
 		})
-	}, folder, "exclude", "leave out", "scan")
+	}, words...)
 }

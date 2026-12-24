@@ -172,7 +172,8 @@
   #645): `Index.SetLeaveOut` takes the settings' `leftOutFolders`,
   `skipShorter` and `hiddenFiles`. A scan, and an update of the watch,
   pass over the folders left out, counting their music files by name
-  without reading them (`Folder.LeftOut`, which Settings shows); a change
+  without reading them (`Folder.LeftOut`, which Settings shows), but for a
+  phone's own folders, which aren't given to it (`musicFolders`); a change
   of them has the folders scanned (`followLocalFiles`). The tracks too
   short and the files hidden stay in the index, which knows their lengths:
   only the views leave them out, the songs, albums, artists, folders and

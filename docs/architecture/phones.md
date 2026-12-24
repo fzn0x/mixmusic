@@ -928,7 +928,9 @@ shared Music folder (`$EXTERNAL_STORAGE/Music`: MyGo's `PathMusic` is the
 app's own there, as its HOME is the app's files) and the other folders of
 the shared storage (#1238, `sharedFolders`: not hidden ones, Android's
 apps' data, DCIM and Pictures; Music is the one Add songs copies into,
-and a new folder is read at the next scan), and on iPhone and iPad MixMusic's Documents (`mygo.PathDocuments`),
+and a new folder is read at the next scan), but those a switch in the
+settings leaves out (#1585, `leftOutFolders`: `musicFolders` drops them,
+so they are neither scanned nor watched), and on iPhone and iPad MixMusic's Documents (`mygo.PathDocuments`),
 which the Files app shows, as `UIFileSharingEnabled` and
 `LSSupportsOpeningDocumentsInPlace` in `mygo.config.ts` let it. Android
 reads it only once the user allows it: `internal/phonemedia`, a native

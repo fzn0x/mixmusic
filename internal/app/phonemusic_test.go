@@ -11,6 +11,7 @@ import (
 	"github.com/egoist/mygo"
 
 	"github.com/fzn0x/mixmusic/builtin"
+	"github.com/fzn0x/mixmusic/internal/localfiles"
 	"github.com/fzn0x/mixmusic/internal/settings"
 )
 
@@ -226,6 +227,17 @@ func TestPhoneMusicSharedStorage(t *testing.T) {
 	s.LeftOutFolders = []string{filepath.Join(root, "Notifications")}
 	a.followLocalFiles(s)
 	untilTitles(t, l, "Low Water", "Slow Tide")
+	// It isn't read any more, not only hidden.
+	bells := filepath.Join(root, "Notifications")
+	read := func() bool {
+		st := l.Status()
+		return st.Scanning || slices.ContainsFunc(st.Folders, func(f localfiles.Folder) bool { return f.Path == bells })
+	}
+	for deadline := time.Now().Add(10 * time.Second); read(); time.Sleep(10 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatalf("the folder left out is still read: %+v", l.Status().Folders)
+		}
+	}
 	if got := l.PhoneFolders(); len(got) != 4 {
 		t.Errorf("PhoneFolders = %q without the one left out, which the user can't take back", got)
 	}

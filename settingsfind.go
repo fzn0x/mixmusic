@@ -196,13 +196,7 @@ func (s *shell) findHead() {
 		name := settingsTabName(section)
 		in := s.linkOf(locales.SettingsShowIn(name), "").Key("find-in-" + section).Style(style.FontSize(s.lk.smallSize())).
 			Label(locales.SettingsShowGroupIn(s.lk.words(group), name))
-		c := ui.Current()
 		in.OnClick(func() {
-			// A finger's tap leaves the focus to the search box, whose soft
-			// keyboard stayed over the group shown (#1652).
-			if onPhone && f.box.Valid() && f.box.Focused() {
-				c.Blur()
-			}
 			s.revealGroup(settingsPath(section, ""), group)
 		})
 		if links != nil {
@@ -273,15 +267,23 @@ func (s *shell) findBox(r *ui.Route, first string) {
 		return first
 	}
 	query := ui.NewSignal(ui.Untrack(func() string { return r.Query("q") }))
+	var in *ui.TextInputElement
 	ui.Watch(func() string { return r.Query("q") }, func(q, _ string) {
-		if q != query.Peek() {
-			query.Set(q)
+		if q == query.Peek() {
+			return
+		}
+		query.Set(q)
+		// A link of what the search found leads on from it. A finger's tap
+		// leaves the focus to the box, whose soft keyboard stayed over the
+		// half of what the link opened (#1652).
+		if q == "" && onPhone && in != nil && in.Focused() {
+			c.Blur()
 		}
 	})
 	ui.Row().Style(style.Margin(0, 0, 32)).Children(func() {
 		focus := f.focus
 		f.focus = false
-		in := s.filterBox("settings-find", locales.SettingsSearchPlaceholder(), locales.SettingsSearchLabel(), query, focus, func() {
+		in = s.filterBox("settings-find", locales.SettingsSearchPlaceholder(), locales.SettingsSearchLabel(), query, focus, func() {
 			query.Set("")
 			s.router.Replace(settingsPath(tab(), ""))
 		})

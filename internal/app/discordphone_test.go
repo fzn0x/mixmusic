@@ -281,7 +281,7 @@ func TestPhonePresence(t *testing.T) {
 	}
 }
 
-// TestPhonePresenceWaitsForDiscord leaves the module alone for a minute
+// TestPhonePresenceWaitsForDiscord leaves the module alone for a while
 // after it said the Discord app is missing or signed out, though presence
 // tries at every report, every second while a track plays, and calls it
 // again after: the research asks to keep the SDK's calls few (#1151).
@@ -308,8 +308,89 @@ func TestPhonePresenceWaitsForDiscord(t *testing.T) {
 	now = now.Add(phoneDiscordRetry)
 	p.update(phoneDesktop(nil), NowPlaying{Track: &track, Playing: true, PositionMs: 70_000})
 	waitPresence(t, p)
-	if got := f.got(); !reflect.DeepEqual(got, []string{"set", "set"}) {
+	// The second call without an answer lets go of the module's Presence.
+	if got := f.got(); !reflect.DeepEqual(got, []string{"set", "set", "close"}) {
 		t.Errorf("a minute later, the module was called %q", got)
+	}
+}
+
+// TestPhonePresenceTriesSoon calls the module again seconds after the
+// Discord app didn't answer, as Android starts it for a first status, and
+// less often the longer it doesn't, up to a minute: a status that waited a
+// minute for its second try looked broken. Every second call without an
+// answer in a row, the module's Presence is closed and the next call makes
+// another, as turning the status off and on does, which showed it at once
+// where skipping to the next song didn't.
+func TestPhonePresenceTriesSoon(t *testing.T) {
+	f := &fakePhoneDiscord{err: discordphone.ErrNoDiscord}
+	onPhoneWithDiscord(t, f)
+	var made atomic.Int32
+	newPhoneDiscord = func() (discordphone.Presence, error) {
+		made.Add(1)
+		return f, nil
+	}
+	now := time.Now()
+	phoneNow = func() time.Time { return now }
+	p := &presence{}
+	songs := 0
+	skip := func() {
+		songs++
+		track := statusYouTube
+		track.ID += strconv.Itoa(songs)
+		p.update(phoneDesktop(nil), NowPlaying{Track: &track, Playing: true})
+		waitPresence(t, p)
+	}
+	want := []string{"set"}
+	skip()
+	for i, wait := range []time.Duration{5 * time.Second, 5 * time.Second, 15 * time.Second, 30 * time.Second, time.Minute, time.Minute} {
+		now = now.Add(wait - time.Millisecond)
+		skip()
+		if got := f.got(); !reflect.DeepEqual(got, want) {
+			t.Fatalf("before wait %d, of %v, ended, the module was called %q, not %q", i+1, wait, got, want)
+		}
+		now = now.Add(time.Millisecond)
+		skip()
+		if want = append(want, "set"); i%2 == 0 {
+			want = append(want, "close")
+		}
+		if got := f.got(); !reflect.DeepEqual(got, want) {
+			t.Fatalf("after wait %d, of %v, the module was called %q, not %q", i+1, wait, got, want)
+		}
+	}
+	if got := made.Load(); got != 4 {
+		t.Errorf("7 calls without an answer made the Presence %d times, not 4", got)
+	}
+}
+
+// TestPhonePresenceSlowDiscord keeps the module's Presence where the Discord
+// app answers its second call, as one that was only slow to start, and
+// counts the calls without an answer afresh once a status showed: the next
+// waits seconds again, and lets go of no Presence.
+func TestPhonePresenceSlowDiscord(t *testing.T) {
+	f := &fakePhoneDiscord{}
+	onPhoneWithDiscord(t, f)
+	now := time.Now()
+	phoneNow = func() time.Time { return now }
+	act := discord.Activity{Type: discord.Listening, Details: "Let It Happen"}
+	c := newPhonePresence(phoneDiscordApp)
+	t.Cleanup(func() { c.Close() })
+	for range 3 {
+		f.mu.Lock()
+		f.err = discordphone.ErrNoDiscord
+		f.mu.Unlock()
+		if err := c.SetActivity(context.Background(), act); !errors.Is(err, discord.ErrNotRunning) {
+			t.Fatalf("without an answer, a call returned %v", err)
+		}
+		f.mu.Lock()
+		f.err = nil
+		f.mu.Unlock()
+		now = now.Add(phoneDiscordWaits[0])
+		if err := c.SetActivity(context.Background(), act); err != nil {
+			t.Fatalf("%v later, a call returned %v", phoneDiscordWaits[0], err)
+		}
+	}
+	if got := f.got(); !reflect.DeepEqual(got, []string{"set", "set", "set", "set", "set", "set"}) {
+		t.Errorf("the module was called %q", got)
 	}
 }
 

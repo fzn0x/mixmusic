@@ -304,9 +304,24 @@ func setPhoneDiscordMissing(missing bool) {
 func PhoneDiscordMissing() bool { return phoneDiscordMissing.Load() }
 
 // phoneDiscordRetry is how long a client leaves the module alone after it
-// said the Discord app is missing or signed out: presence tries at every
+// refused a call, and after it said, time after time, that the Discord app
+// is missing or signed out (phoneDiscordWaits): presence tries at every
 // report, every second while a track plays, the screen off too.
 const phoneDiscordRetry = time.Minute
+
+// phoneDiscordWaits are how long a client leaves the module alone after
+// the Discord app didn't answer, by how many times in a row it didn't:
+// seconds at first, as Android starts the Discord app for a first status,
+// which may take longer than the module waits for its answer, and
+// phoneDiscordRetry after the last of them.
+var phoneDiscordWaits = [...]time.Duration{5 * time.Second, 5 * time.Second, 15 * time.Second, 30 * time.Second}
+
+// phoneDiscordTries is how many calls in a row the Discord app may leave
+// unanswered before the module's Presence is made again: on a phone, the
+// status didn't show, whatever song came next, until it was turned off and
+// on, which makes the Presence again. The second call goes to the same
+// Presence, whose Discord app may only have been slow to start.
+const phoneDiscordTries = 2
 
 // phoneNow is the clock of that wait. Tests set it.
 var phoneNow = time.Now
@@ -386,6 +401,9 @@ type phonePresence struct {
 	// quietUntil is when the client calls the module again after it said
 	// the Discord app is missing or signed out.
 	quietUntil time.Time
+	// unanswered counts the calls in a row the Discord app didn't answer,
+	// until a status shows.
+	unanswered int
 }
 
 // errPhoneClosed is returned by a call of a phonePresence after Close: a
@@ -400,6 +418,9 @@ func newPhonePresence(appID string) presenceClient { return &phonePresence{appID
 func (c *phonePresence) SetActivity(ctx context.Context, a discord.Activity) error {
 	err := c.call(ctx, false, func(p discordphone.Presence) error { return p.Set(ctx, c.appID, phoneActivity(a)) })
 	if err == nil {
+		c.mu.Lock()
+		c.unanswered = 0
+		c.mu.Unlock()
 		setPhoneDiscordMissing(false)
 	}
 	return err
@@ -436,33 +457,40 @@ func (c *phonePresence) Close() error {
 		p := c.p
 		c.p = nil
 		c.mu.Unlock()
-		if p == nil {
-			return
-		}
-		closed := make(chan struct{})
-		go func() {
-			defer close(closed)
-			p.Close()
-		}()
-		select {
-		case <-closed:
-		case <-time.After(bound):
-			log.Printf("mixmusic: Discord on this device: the module's client didn't close in %v", bound)
+		if p != nil {
+			closePhoneDiscord(p, bound)
 		}
 	}()
 	return nil
+}
+
+// closePhoneDiscord closes p, the module's Presence, and returns once it
+// has, or after bound: in the turn of its caller.
+func closePhoneDiscord(p discordphone.Presence, bound time.Duration) {
+	closed := make(chan struct{})
+	go func() {
+		defer close(closed)
+		p.Close()
+	}()
+	select {
+	case <-closed:
+	case <-time.After(bound):
+		log.Printf("mixmusic: Discord on this device: the module's client didn't close in %v", bound)
+	}
 }
 
 // call calls f with the module's Presence, made if it isn't yet, in its
 // turn, once phoneSlot lets it. A Discord app missing or signed out is
 // discord.ErrNotRunning, which presence tries again without a word, as on a
 // computer without Discord; the module is left alone meanwhile, for
-// phoneDiscordRetry, as it is after its Presence couldn't be made, and
-// after ctx ended before the turn came, and after the module refused the
-// call otherwise. A Clear (clearing) goes through that wait while the
-// module's Presence may show a status. ctx ending before the slot comes is
-// quiet too, for the next report to try again, and so is ctx ending the
-// module's call after either wait, which left it less than ctx's time.
+// phoneDiscordWaits, and its Presence made again after phoneDiscordTries
+// of them. It is left alone for phoneDiscordRetry after its Presence
+// couldn't be made, and after ctx ended before the turn came, and after
+// the module refused the call otherwise. A Clear (clearing) goes through
+// either wait while the module's Presence may show a status. ctx ending
+// before the slot comes is quiet too, for the next report to try again,
+// and so is ctx ending the module's call after it waited for its slot or
+// its turn, which left it less than ctx's time.
 func (c *phonePresence) call(ctx context.Context, clearing bool, f func(discordphone.Presence) error) error {
 	c.mu.Lock()
 	closed, quiet := c.closed, phoneNow().Before(c.quietUntil)
@@ -533,7 +561,10 @@ func (c *phonePresence) call(ctx context.Context, clearing bool, f func(discordp
 	changed := phoneAccountGen() != gen
 	switch {
 	case errors.Is(err, discordphone.ErrNoDiscord):
-		c.quiet()
+		if c.noAnswer() {
+			// In this call's turn: the next call makes another.
+			closePhoneDiscord(p, phoneCloseWait)
+		}
 		setPhoneDiscordMissing(true)
 		return discord.ErrNotRunning
 	case errors.Is(err, discordphone.ErrNotLinked):
@@ -571,6 +602,26 @@ func (c *phonePresence) quiet() {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.quietUntil = phoneNow().Add(phoneDiscordRetry)
+}
+
+// noAnswer counts a call the Discord app didn't answer, leaves the module
+// alone for its place in phoneDiscordWaits, and tells whether the client let
+// go of the module's Presence, as after every phoneDiscordTries of them: the
+// caller closes it.
+func (c *phonePresence) noAnswer() (letGo bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	wait := phoneDiscordRetry
+	if c.unanswered < len(phoneDiscordWaits) {
+		wait = phoneDiscordWaits[c.unanswered]
+	}
+	c.quietUntil = phoneNow().Add(wait)
+	c.unanswered++
+	if c.unanswered%phoneDiscordTries != 0 || c.p == nil {
+		return false
+	}
+	c.p = nil
+	return true
 }
 
 // woke has the client call the module at the next report, as MixMusic

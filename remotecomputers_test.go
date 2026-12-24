@@ -14,11 +14,12 @@ import (
 	"github.com/fzn0x/mixmusic/locales"
 )
 
-// untilShown advances the window until it shows text, failing with what it
+// untilShown advances the window until it shows text, whole, as a page's words
+// may hold a computer's name before it is found, failing with what it
 // showed.
 func untilShown(t *testing.T, s *shell, tt *ui.Tester, text string) {
 	t.Helper()
-	for deadline := time.Now().Add(10 * time.Second); !tt.HasText(text); time.Sleep(10 * time.Millisecond) {
+	for deadline := time.Now().Add(10 * time.Second); !tt.HasExactText(text); time.Sleep(10 * time.Millisecond) {
 		if time.Now().After(deadline) {
 			t.Fatalf("no %q: %q", text, tt.Texts())
 		}
@@ -152,7 +153,7 @@ func TestPhoneRemoteComputersLookAgain(t *testing.T) {
 	// Only the frames the page asks for: no input, and no Frame. The app's
 	// own look every while comes seconds after this.
 	start := d.count()
-	for deadline := time.Now().Add(time.Second); !tt.HasText("Desktop") || d.count() < start+2; {
+	for deadline := time.Now().Add(time.Second); !tt.HasExactText("Desktop") || d.count() < start+2; {
 		if time.Now().After(deadline) {
 			t.Fatalf("the page looked %d times more, and shows %q", d.count()-start, tt.Texts())
 		}

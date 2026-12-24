@@ -10,21 +10,28 @@ import (
 	"github.com/egoist/mygo"
 )
 
-// restFake is a page that tells what it was asked to do as it rests.
+// restFake is a page that tells what it was asked to do as it rests. A
+// suspended page runs no script, as a real one: it would hang.
 type restFake struct {
 	mu         sync.Mutex
 	playing    bool
 	evalErr    error
 	suspendErr error
-	targets    []mygo.MemoryTarget
-	left       int
-	suspends   int
-	resumes    int
+	// hang has Suspend suspend the page and never tell.
+	hang     bool
+	asleep   bool
+	targets  []mygo.MemoryTarget
+	left     int
+	suspends int
+	resumes  int
 }
 
 func (f *restFake) EvalContext(_ context.Context, code string) (any, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	if f.asleep {
+		return nil, errors.New("a script ran in a suspended page")
+	}
 	if f.evalErr != nil {
 		return nil, f.evalErr
 	}
@@ -47,15 +54,19 @@ func (f *restFake) SetMemoryTarget(t mygo.MemoryTarget) {
 func (f *restFake) Suspend(done func(error)) {
 	f.mu.Lock()
 	f.suspends++
-	err := f.suspendErr
+	err, hang := f.suspendErr, f.hang
+	f.asleep = hang || err == nil
 	f.mu.Unlock()
-	done(err)
+	if !hang {
+		done(err)
+	}
 }
 
 func (f *restFake) Resume() {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.resumes++
+	f.asleep = false
 }
 
 // target is the last memory target set, MemoryNormal if none.
@@ -229,8 +240,8 @@ func TestHerePageUsedMeanwhile(t *testing.T) {
 }
 
 // TestHerePageThatCantSleep: a page the web view doesn't suspend keeps its
-// memory low; one it can't suspend at all no longer has its player leave
-// the user's devices for nothing.
+// memory low; where it can't suspend one at all, the player no longer
+// leaves the user's devices for nothing.
 func TestHerePageThatCantSleep(t *testing.T) {
 	r, c := newRest(t)
 	page := &restFake{suspendErr: errors.New("the page plays sound")}
@@ -259,15 +270,83 @@ func TestHerePageThatCantSleep(t *testing.T) {
 	}
 }
 
-// TestHerePageThatDoesntTell: a page that doesn't tell whether it plays
-// doesn't rest, until the device's next use.
+// TestHerePageRefusedTwice: a page the web view refuses to suspend twice in
+// a row no longer has its player leave the user's devices to sleep.
+func TestHerePageRefusedTwice(t *testing.T) {
+	r, c := newRest(t)
+	page := &restFake{suspendErr: errors.New("kept awake, as one playing sound")}
+	for range 3 {
+		r.use(page, usePlay)
+		c.fire(t)
+		c.fire(t)
+	}
+	if page.left != 2 || page.suspends != 2 || page.target() != mygo.MemoryLow {
+		t.Fatalf("refused each time, the player left %d times, the page was suspended %d times, target %v; want 2, 2, low", page.left, page.suspends, page.target())
+	}
+}
+
+// TestHerePageSleepsOnceMore: a page suspended once, refused once, is asked
+// to sleep again: only refusals in a row count.
+func TestHerePageSleepsOnceMore(t *testing.T) {
+	r, c := newRest(t)
+	page := &restFake{suspendErr: errors.New("kept awake")}
+	for _, err := range []error{errors.New("kept awake"), nil, errors.New("kept awake"), nil} {
+		page.suspendErr = err
+		r.use(page, usePlay)
+		c.fire(t)
+		c.fire(t)
+	}
+	if page.suspends != 4 {
+		t.Fatalf("the page was asked to sleep %d times, want 4", page.suspends)
+	}
+}
+
+// TestHerePageThatDoesntTell: a page that doesn't tell whether it plays is
+// asked again a few times, and rests once it tells; one that never does
+// rests no further until the device's next use.
 func TestHerePageThatDoesntTell(t *testing.T) {
 	r, c := newRest(t)
-	page := &restFake{evalErr: errors.New("no mm")}
+	page := &restFake{evalErr: errors.New("slow")}
 	r.use(page, usePlay)
 	c.fire(t)
-	if len(page.targets) != 0 || c.due() != 0 {
-		t.Fatalf("a page that didn't tell rested: targets %v, next rest after %v", page.targets, c.due())
+	if len(page.targets) != 0 || c.due() != hereLowAfter {
+		t.Fatalf("a page that didn't tell once: targets %v, next rest after %v; want none, %v", page.targets, c.due(), hereLowAfter)
+	}
+	page.evalErr = nil
+	c.fire(t)
+	if page.target() != mygo.MemoryLow {
+		t.Fatal("a page that told the second time didn't rest")
+	}
+
+	page.evalErr = errors.New("no mm")
+	r.use(page, usePlay)
+	for range hereAskTries {
+		c.fire(t)
+	}
+	if page.target() != mygo.MemoryNormal || c.due() != 0 {
+		t.Fatalf("a page that never told: target %v, next rest after %v; want normal, none", page.target(), c.due())
+	}
+}
+
+// TestHerePageThatDoesntSayItSlept: a page suspended without telling is
+// taken as asleep: a command doesn't reach it, and a play resumes it.
+func TestHerePageThatDoesntSayItSlept(t *testing.T) {
+	r, c := newRest(t)
+	was := hereRestAsk
+	hereRestAsk = 10 * time.Millisecond
+	t.Cleanup(func() { hereRestAsk = was })
+	page := &restFake{hang: true}
+	r.use(page, usePlay)
+	c.fire(t)
+	c.fire(t)
+	if r.use(page, useCommand) {
+		t.Fatal("a command found the page that may sleep there to use")
+	}
+	if !r.use(page, usePlay) || page.resumes != 1 {
+		t.Fatalf("a play resumed the page %d times, want 1", page.resumes)
+	}
+	if _, err := page.EvalContext(context.Background(), herePlaysCode); err != nil {
+		t.Fatalf("the page resumed for a play runs no script: %v", err)
 	}
 }
 

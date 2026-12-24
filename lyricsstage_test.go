@@ -682,6 +682,78 @@ func TestStageUpright(t *testing.T) {
 	}
 }
 
+// TestStageTallWindow stacks the stage in every window taller than it is
+// wide, as a portrait monitor's or a tablet's held upright: the cover, with
+// the player's buttons and the title, over the lyrics, which start at the
+// window's side, with the queue beside them where it fits. A wider window has
+// the cover beside the lyrics.
+func TestStageTallWindow(t *testing.T) {
+	s, tt := stageOn(t, stageSong, 15200*time.Millisecond, false)
+	s.p.AddToQueue(testTracks[1:2])
+	s.settle(t, func(st player.State) bool { return len(st.Queue) == 2 })
+	for _, c := range []struct {
+		w, h           int
+		stacked, queue bool
+	}{{700, 1000, true, false}, {820, 1180, true, true}, {1080, 1920, true, true}, {601, 640, true, false},
+		{820, 820, false, true}, {1180, 820, false, true}, {700, 600, false, false}} {
+		tt.Resize(float32(c.w), float32(c.h))
+		tt.Advance(time.Second)
+		at := map[string]ui.Rect{}
+		for _, a := range tt.AccessAll() {
+			// The stage comes after the page and the player bar under it.
+			at[a.Name] = a.Bounds
+		}
+		line, ok := tt.Find("Lifts me, sets me down again")
+		if !ok {
+			t.Fatalf("%dx%d: the next line doesn't show: %q", c.w, c.h, tt.Texts())
+		}
+		play, next := at[locales.CmdPlayerNext()], at[locales.TracksPlay(testTracks[1].Title)]
+		if play.H == 0 || play.X < 0 || play.Y+play.H > float32(c.h) {
+			t.Errorf("%dx%d: the player's buttons lie at %v", c.w, c.h, play)
+		}
+		if stacked := line.X < 80 && line.Y > play.Y+play.H; stacked != c.stacked {
+			t.Errorf("%dx%d: stacked %v, with the buttons at %v and a line at %v", c.w, c.h, stacked, play, line)
+		}
+		if (next.H > 0) != c.queue || c.queue && (next.X < line.X+line.W || next.X+next.W > float32(c.w) || next.Y+next.H > float32(c.h)) {
+			t.Errorf("%dx%d: the queue's cover lies at %v, beside a line at %v", c.w, c.h, next, line)
+		}
+		if r := s.lyricsView.stage.list.LayoutBounds(); r.Y < 0 || r.Y+r.H > float32(c.h)+0.5 || c.stacked && r.Y < play.Y+play.H {
+			t.Errorf("%dx%d: the lyrics lie at %v, with the buttons over them at %v", c.w, c.h, r, play)
+		}
+		if closer := at[locales.LyricsStageClose()]; closer.H == 0 || closer.Y+closer.H > line.Y {
+			t.Errorf("%dx%d: the close button lies at %v, a line at %v", c.w, c.h, closer, line)
+		}
+	}
+}
+
+// TestStageTallWindowSides keeps the player's buttons left to right in a
+// window that reads right to left, as media controls are, and what the stage
+// shows clear of the window's own buttons.
+func TestStageTallWindowSides(t *testing.T) {
+	s, tt := stageOn(t, stageSong, 15200*time.Millisecond, false)
+	tt.Resize(1080, 1920)
+	for _, dir := range []ui.Direction{ui.LeftToRight, ui.RightToLeft} {
+		tt.SetDirection(dir)
+		for _, bar := range []ui.TitleBar{{}, macTitleBar} {
+			tt.SetTitleBar(bar)
+			drain(s)
+			tt.Advance(time.Second)
+			at := map[string]ui.Rect{}
+			for _, a := range tt.AccessAll() {
+				at[a.Name] = a.Bounds
+			}
+			before, after := at[locales.CmdPlayerPrevious()], at[locales.CmdPlayerNext()]
+			if before.H == 0 || before.X+before.W > after.X {
+				t.Errorf("%v: the previous track's button lies at %v, the next's at %v", dir, before, after)
+			}
+			// The cover lies as high as its room, under the window's buttons.
+			if head := s.lyricsView.stage.list.LayoutBounds().Y - 240 - 16; head < bar.Height || head < 20 {
+				t.Errorf("%v: the cover starts %v down, under the window's buttons, %v high", dir, head, bar.Height)
+			}
+		}
+	}
+}
+
 // TestStageWithoutATrack shows nothing, and says why.
 func TestStageWithoutATrack(t *testing.T) {
 	s := newTestShell(t)

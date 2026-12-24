@@ -145,6 +145,35 @@ func TestMixCoverWebP(t *testing.T) {
 	}
 }
 
+// TestMixCoverInUse removes the cover of a mix while a window reads it,
+// which Windows refuses until it's read.
+func TestMixCoverInUse(t *testing.T) {
+	c, p, _ := coverMix(t)
+	if err := c.SetMixCover(p.ID, writeImage(t, "cover.gif", testGIF(t, 200, 200, 2))); err != nil {
+		t.Fatal(err)
+	}
+	path, _ := mixCover(t, c, p.ID)
+	var open []*os.File
+	for _, name := range []string{path, movingCoverFile(path)} {
+		f, err := os.Open(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer f.Close()
+		open = append(open, f)
+	}
+	if err := c.UseSongsCovers(p.ID); err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range open {
+		f.Close()
+	}
+	c.a.uncovering.Wait()
+	if entries, _ := os.ReadDir(c.a.mixCovers()); len(entries) != 0 {
+		t.Errorf("once read, %d files of the cover stay", len(entries))
+	}
+}
+
 // TestMixCoverRefused makes no cover of what isn't a PNG, a JPEG, a GIF
 // or a WebP, nor for what isn't a mix, and keeps no file of them.
 func TestMixCoverRefused(t *testing.T) {

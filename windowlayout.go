@@ -82,18 +82,26 @@ func windowFull(layout []settings.Arranged, parts []windowPart) []settings.Arran
 
 // windowKept returns edited, the arrangement the editor made of the parts,
 // with the entries of stored whose keys no part has, which the editor
-// leaves out: they belong to a plugin gone, or to a later version, and
-// keep their place in settings.json after the others. Titles go: the file
+// leaves out: they belong to a plugin gone, to a later version, or to a
+// part hidden elsewhere, as the comments' (hidesComments), and stay after
+// the entry they followed, or go last without one. Titles go: the file
 // keeps keys and flags.
 func windowKept(stored, edited []settings.Arranged, parts []windowPart) []settings.Arranged {
 	out := make([]settings.Arranged, 0, len(edited)+len(stored))
 	for _, e := range edited {
 		out = append(out, settings.Arranged{Key: e.Key, Hidden: e.Hidden})
 	}
-	for _, e := range stored {
-		if !slices.ContainsFunc(parts, func(p windowPart) bool { return p.key == e.Key }) {
-			out = append(out, settings.Arranged{Key: e.Key, Hidden: e.Hidden})
+	for i, e := range stored {
+		if slices.ContainsFunc(parts, func(p windowPart) bool { return p.key == e.Key }) {
+			continue
 		}
+		at := len(out)
+		if i > 0 {
+			if before := shelfAt(out, stored[i-1].Key); before >= 0 {
+				at = before + 1
+			}
+		}
+		out = slices.Insert(out, at, settings.Arranged{Key: e.Key, Hidden: e.Hidden})
 	}
 	return out
 }

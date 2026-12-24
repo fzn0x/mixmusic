@@ -531,6 +531,36 @@ func TestCommentsHidden(t *testing.T) {
 	}
 }
 
+// TestCommentsHiddenAtStart starts a tablet that hides the comments with no
+// side panel where its settings, of a computer's backup, open them there,
+// and asks YouTube for none. A TV has no switch for them, and shows them.
+func TestCommentsHiddenAtStart(t *testing.T) {
+	defer func(was bool, tv func() bool) { onPhone, television = was, tv }(onPhone, television)
+	onPhone = true
+	f := withComments(t, &fakeComments{pages: map[string]youtube.VideoPage{"vid1": {VideoID: "vid1", Comments: "top"}}})
+	start := func() *shell {
+		t.Helper()
+		return newTestShellWith(t, func(o *app.Options) {
+			if err := os.WriteFile(filepath.Join(o.DataDir, "settings.json"), []byte(`{"layout": "tiles", "panel": "comments", "hideComments": true}`), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}, func(a *app.App) player.Services { return testPlayer{a: a} }, player.Saved{Tracks: []media.Track{commentsTrack}})
+	}
+	s := start()
+	tt := testerOf(t, s, 1280, 800)
+	settle(tt)
+	if got := s.panel.Peek(); got != "" || !s.set.HideComments {
+		t.Errorf("the tablet starts with the side panel %q, hiding them: %v", got, s.set.HideComments)
+	}
+	if got := f.asks(); len(got) != 0 {
+		t.Errorf("YouTube is asked for %q", got)
+	}
+	television = func() bool { return true }
+	if s = start(); s.panel.Peek() != panelComments {
+		t.Errorf("a TV starts with the side panel %q", s.panel.Peek())
+	}
+}
+
 // TestCommentsRefresh reads the comments again with the page, as F5
 // refreshes it.
 func TestCommentsRefresh(t *testing.T) {

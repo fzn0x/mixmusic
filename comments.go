@@ -158,14 +158,15 @@ func (s *shell) commentsPanel() {
 
 // hidesComments reports whether the user hid the comments on this phone or
 // tablet (#1589): Now playing has no page, button or command of theirs.
-func (s *shell) hidesComments() bool { return onPhone && s.set.HideComments }
+func (s *shell) hidesComments() bool { return s.set.HideComments && onPhone && !television() }
 
 func init() { addSettings(videoRows, 35, (*shell).hideCommentsRow) }
 
 // hideCommentsRow leaves the comments out of Now playing on a phone or a
-// tablet. A computer hides their button as it arranges the player bar.
+// tablet. A computer and a TV hide their button as they arrange the player
+// bar.
 func (s *shell) hideCommentsRow() {
-	if !onPhone {
+	if !onPhone || television() {
 		return
 	}
 	s.row(locales.CommentsHideTitle(), locales.CommentsHideDesc(), func() {

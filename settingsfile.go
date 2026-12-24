@@ -47,7 +47,7 @@ func (s *shell) showSettingsFile() {
 // settings the window had.
 func (s *shell) followSettings(old settings.Settings) {
 	if old.Panel != s.set.Panel {
-		s.panel.Set(shownPanel(s.set.Panel))
+		s.panel.Set(s.shownPanel(s.set.Panel))
 	}
 	if old.SpotifyOn != s.set.SpotifyOn || old.YouTubeMusicOn != s.set.YouTubeMusicOn {
 		// The pages are of the services shown before, as after a choice in

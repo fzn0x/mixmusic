@@ -373,11 +373,21 @@ var scalers struct {
 	m  map[[4]int]draw.Scaler
 }
 
-const maxScalers = 64
+// maxScalers is how many scalers scalers keeps, and maxScratch the most
+// scratch buffer one keeps: dw by sh of four float64s. A larger scale, as
+// a still of a video scaled to the lyrics' stage, scales as before, its
+// buffer garbage at once, rather than kept through another collection.
+const (
+	maxScalers = 64
+	maxScratch = 8 << 20
+)
 
 // scalerOf is the scaler of images sw by sh to dw by dh, which is safe to
 // use concurrently.
 func scalerOf(dw, dh, sw, sh int) draw.Scaler {
+	if dw*sh*32 > maxScratch {
+		return draw.CatmullRom
+	}
 	k := [4]int{dw, dh, sw, sh}
 	scalers.mu.Lock()
 	defer scalers.mu.Unlock()

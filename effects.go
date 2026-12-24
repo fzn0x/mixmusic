@@ -240,7 +240,7 @@ func (s *shell) groundPaintOf(mini bool) func(p *ui.Painter, r ui.Rect) {
 func (s *shell) frosted(panel ui.Element) ui.Element {
 	k := &s.lk
 	switch {
-	case s.saving():
+	case ui.Untrack(s.saving): // as the panel is made
 	case k.fx.blur > 0 && k.fx.white:
 		return panel.Material(frost{glass.Blur{Radius: k.fx.blur}, k.surface2})
 	case k.fx.blur > 0:

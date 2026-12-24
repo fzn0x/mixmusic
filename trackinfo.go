@@ -85,7 +85,8 @@ func (s *shell) trackInfoDialog() {
 		c := ui.Current()
 		ui.OnCleanup(stopSpectra)
 		t := v.track
-		now := s.playingSource(t)
+		// How t plays as the dialog opens.
+		now := ui.Untrack(func() *player.Source { return s.playingSource(t) })
 		key := trackInfoKey(t)
 		v.opened = c.Now()
 		// info is what the dialog tells, read as the island of its body is made;

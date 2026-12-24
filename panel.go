@@ -455,7 +455,7 @@ func (s *shell) lyricsPanel() {
 				}, func() { s.lyricsFindButton("panel", 16) })
 			}
 		}
-		s.panelHead(s.lyricsTitle(), actions)
+		s.panelHead(ui.Untrack(s.lyricsTitle), actions)
 		s.inPage(pg, func() { s.lyrics(false) })
 	})
 }

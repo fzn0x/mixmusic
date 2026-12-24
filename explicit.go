@@ -212,7 +212,7 @@ func (s *shell) artistLine(key string, t media.Track, ink style.Color) {
 
 // artistLineLive is artistLine in ink that changes.
 func (s *shell) artistLineLive(key string, t media.Track, ink func() style.Color) {
-	if !s.hides(t) {
+	if !ui.Untrack(func() bool { return s.hides(t) }) {
 		s.artistLinksLive(key, t.Artists, ink)
 		return
 	}

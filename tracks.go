@@ -126,7 +126,7 @@ func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Tr
 	missing := s.missingFile(t)
 	// The ink of the words, and of what is under them: the playing track
 	// floods with the accent.
-	dimmed := disliked || missing || s.hides(t)
+	dimmed := disliked || missing || ui.Untrack(func() bool { return s.hides(t) })
 	ink := func() style.Color {
 		switch {
 		case current():

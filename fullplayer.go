@@ -509,7 +509,7 @@ func (s *shell) fullColumnButtons() {
 	showing := func(col fullColumn) func() bool {
 		return func() bool { return fullColumn(s.fullColumnSig().Get()) == col }
 	}
-	s.iconButtonLive("full-lyrics", is(s.lyricsIcon()), is(s.lyricsTitle()), showing(fullLyrics), 18).OnClick(func() {
+	s.iconButtonLive("full-lyrics", s.lyricsIcon, s.lyricsTitle, showing(fullLyrics), 18).OnClick(func() {
 		choose(fullLyrics)
 	})
 	s.iconButtonLive("full-queue", is("queue"), is(locales.PanelUpNext()), showing(fullQueue), 18).OnClick(func() {
@@ -526,7 +526,7 @@ func (s *shell) fullColumn(t media.Track, w, width, h float32, fade func() float
 	f := &s.full
 	pad := fullPad(w)
 	ui.Column().Key("full-column").Style(style.Width(width), style.Height(h), style.NoShrink(true)).Children(func() {
-		title := s.lyricsTitle()
+		title := ui.Untrack(s.lyricsTitle) // the column is made for each track
 		if f.column == fullQueue {
 			title = locales.PanelUpNext()
 		}

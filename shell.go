@@ -382,7 +382,8 @@ func (s *shell) pageOf(r *ui.Route) {
 		s.homePage()
 	case r.Match("/search"):
 		r.Title(locales.ShellTitleSearch())
-		s.searchPage(r.Query("q"))
+		// Its first query: the page follows the next ones itself.
+		s.searchPage(ui.Untrack(func() string { return r.Query("q") }))
 	case r.Match(welcomePath):
 		r.Title(locales.WelcomeTitle())
 		s.welcomePage()

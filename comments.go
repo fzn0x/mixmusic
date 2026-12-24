@@ -273,7 +273,8 @@ func (s *shell) comments(where string) {
 		key := videoPageKey(ph.video)
 		page := &loaded[youtube.VideoPage]{}
 		if ph.video != "" {
-			page = pageOf(ph.video)
+			// phase followed the page: here it is read once.
+			page = ui.Untrack(func() *loaded[youtube.VideoPage] { return pageOf(ph.video) })
 		}
 		switch ph.kind {
 		case cmNoTrack:

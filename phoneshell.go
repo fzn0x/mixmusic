@@ -117,6 +117,11 @@ func tabOf(path string) int {
 	return -1
 }
 
+// isTabPage is whether path is the page a tab of the phone's bar shows.
+func isTabPage(path string) bool {
+	return slices.ContainsFunc(phoneTabs, func(t phoneTab) bool { return t.path == path })
+}
+
 // usePhone lays the window out as a phone's while it is narrower than
 // phoneWidth: the phone's measures in the look, and the router's pages as
 // the system's stack of screens, under its navigation bar. A window that
@@ -214,12 +219,10 @@ func (s *shell) phoneTabBar() {
 	})
 }
 
-// toTab shows the page at path as the first of the history: back to its
-// start, which the router keeps 100 entries of, and that entry replaced.
-func (s *shell) toTab(path string) {
-	s.router.Go(-1 << 20)
-	s.router.Replace(path)
-}
+// toTab shows the page at path as the first of the history, and the only
+// one. Going back to Home, where the history starts, would slide away the
+// page left, as Back does.
+func (s *shell) toTab(path string) { s.router.Reset(path) }
 
 // focusSearch puts the keyboard's focus in the search box: on a phone,
 // whose box shows over the search's page alone, on that page.

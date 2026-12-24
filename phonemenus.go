@@ -2,6 +2,7 @@ package main
 
 import (
 	"slices"
+	"strings"
 
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -97,11 +98,68 @@ func (s *shell) submenu(m *ui.Menu, label string, fill func(m *ui.Menu)) *ui.Men
 	}
 	return m.Item(label).OnClick(func() {
 		s.goToMenu(append(slices.Clip(s.menus.levels), menuLevel{label, fill}))
-	}).Content(func(ui.MenuItemContent) {
+	}).Content(func(on ui.MenuItemContent) {
 		// Drawn, not told: a screen reader would read the mark out.
 		ui.Row().Style(style.Gap(12), style.Grow(1), style.Align(style.Center), style.Justify(style.SpaceBetween)).Children(func() {
 			ui.Text(label).Style(style.SingleLine(true), style.MinWidth(0))
-			ui.Text("›").Style(style.TextColor(s.lk.muted), style.NoShrink(true))
+			ui.Text("›").Style(style.TextColor(s.menuInk(on, style.Palette.TextMuted)), style.NoShrink(true))
+		})
+	})
+}
+
+// menuInk is the color of words of a sheet's row that are in own: the
+// accent's text while keys are on the row, whose ground is the accent then.
+func (s *shell) menuInk(on ui.MenuItemContent, own style.Color) func() style.Color {
+	keys := s.phoneMenu().keys
+	return func() style.Color {
+		if keys.Get() && on.Highlighted.Get() && !on.Disabled {
+			return style.Palette.AccentText
+		}
+		return own
+	}
+}
+
+// menuWords gives item, named label, a second line, detail, words at its
+// end, trail, or a warning's color, danger. A sheet draws them itself:
+// MyGo's would take the highlight's color as a finger goes down on the row,
+// and keep it as the menu scrolls, with no highlight behind them (menuSheet).
+func (s *shell) menuWords(item *ui.MenuItem, label, detail, trail string, danger bool) {
+	if danger {
+		item.Danger()
+	}
+	if !s.sheetMenus() {
+		if detail != "" {
+			item.Subtitle(detail)
+		}
+		if trail != "" {
+			item.Trailing(trail)
+		}
+		return
+	}
+	if detail == "" && trail == "" && !danger {
+		return
+	}
+	// For screen readers: it doesn't show where the content does.
+	item.Subtitle(strings.TrimSpace(detail + "\n" + trail))
+	item.Content(func(on ui.MenuItemContent) {
+		name, muted := style.Palette.Text, style.Palette.TextMuted
+		if danger {
+			name = style.Palette.Danger
+		}
+		if on.Disabled {
+			name = muted
+		}
+		small := ui.Current().Theme().FontSize - 1
+		ui.Row().Style(style.Gap(12), style.Grow(1), style.Align(style.Center)).Children(func() {
+			ui.Column().Style(style.Grow(1), style.MinWidth(0)).Children(func() {
+				ui.Text(label).Style(style.TextColor(s.menuInk(on, name)))
+				if detail != "" {
+					ui.Text(detail).Style(style.TextColor(s.menuInk(on, muted)), style.FontSize(small))
+				}
+			})
+			if trail != "" {
+				ui.Text(trail).Style(style.TextColor(s.menuInk(on, muted)), style.NoShrink(true))
+			}
 		})
 	})
 }
@@ -254,6 +312,7 @@ func (s *shell) menuSheet() {
 		}
 		t := *c.Theme()
 		t.Accent, t.AccentText = s.dialogGround(), t.Text
+		t.InactiveAccent = t.Accent // an iPad's window behind another
 		return &t
 	})
 	ui.Themed(still).Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Right(0), style.Bottom(0), style.Background(style.Transparent)).PassThrough(true).Children(func() {

@@ -384,9 +384,10 @@ func (s *shell) roomChatMenu(m *ui.Menu, l app.RoomChatLine, ch app.RoomChat) {
 		m.Item(locales.RoomPageRemoveGuest(g.Name)).OnClick(func() {
 			rs.Remove(g.Key)
 		})
-		m.Item(locales.RoomPageBlockGuest(g.Name)).Danger().OnClick(func() {
+		block := locales.RoomPageBlockGuest(g.Name)
+		s.menuWords(m.Item(block).OnClick(func() {
 			rs.Block(g.Key)
-		})
+		}), block, "", "", true)
 	}
 }
 

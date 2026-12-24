@@ -132,6 +132,13 @@ func TestPhoneMenuScrolls(t *testing.T) {
 	if got := rowShades(tt); len(got) != 1 {
 		t.Errorf("rows stay lit once the menu scrolled: %v", got)
 	}
+	tt.SetWindowActive(false)
+	settle(tt)
+	if got := rowShades(tt); len(got) != 1 {
+		t.Errorf("rows are lit in a window behind another: %v", got)
+	}
+	tt.SetWindowActive(true)
+	settle(tt)
 	if now := head(); now.Y >= was.Y {
 		t.Fatalf("the menu didn't scroll: its head is at %v, from %v", now.Y, was.Y)
 	}
@@ -142,6 +149,76 @@ func TestPhoneMenuScrolls(t *testing.T) {
 	settle(tt)
 	if got := rowShades(tt)[color.RGBA(nrgba(s.lk.accentRaw))]; got != 1 {
 		t.Errorf("the keys light %d rows: %v", got, rowShades(tt))
+	}
+}
+
+// inkOf is the color of a text furthest from ground.
+func inkOf(t *testing.T, tt *ui.Tester, text string, ground color.NRGBA) (ink color.NRGBA, best float64) {
+	t.Helper()
+	r, ok := tt.Find(text)
+	if !ok {
+		t.Fatalf("no %q", text)
+	}
+	img := tt.Image()
+	for x := int(r.X); x < int(r.X+r.W); x++ {
+		for y := int(r.Y); y < int(r.Y+r.H); y++ {
+			if c := color.NRGBA(img.RGBAAt(x, y)); contrast(c, ground) > best {
+				ink, best = c, contrast(c, ground)
+			}
+		}
+	}
+	return ink, best
+}
+
+// TestPhoneMenuWordsKeepTheirInk scrolls a menu by rows with a second line,
+// words at their end and a warning's color, which keep them (#1586), and
+// are readable where the keys are.
+func TestPhoneMenuWordsKeepTheirInk(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	s, tt, _ := touchAlbum(t, true, 390, 740)
+	for _, c := range []struct{ name, label, detail, trail, word string }{
+		{"a second line", "Kitchen", "HHHHHHHH", "", "HHHHHHHH"},
+		{"words at its end", "Evening", "", "HH of HH", "HH of HH"},
+		{"a warning", "HHHHHHHH", "", "", "HHHHHHHH"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			s.openMenu(0, func(m *ui.Menu) {
+				s.menuWords(m.Item(c.label), c.label, c.detail, c.trail, c.name == "a warning")
+				for i := range 30 {
+					m.Item(fmt.Sprintf("Porch %d", i))
+				}
+			})
+			drain(s)
+			settle(tt)
+			ground := nrgba(s.dialogGround())
+			was, _ := inkOf(t, tt, c.word, ground)
+			r, _ := tt.Find(c.word)
+			at := pt(r.X+r.W/2, r.Y+r.H/2)
+			tt.FingerDown(at)
+			for step := range 5 {
+				tt.FingerMove(pt(at.X, at.Y-float32(step+1)*6))
+				tt.Advance(16 * time.Millisecond)
+			}
+			// Back where it was, not to scroll the row away.
+			tt.FingerMove(at)
+			tt.Advance(200 * time.Millisecond)
+			tt.FingerUp(at)
+			settle(tt)
+			if now, _ := inkOf(t, tt, c.word, ground); now != was {
+				t.Errorf("it shows in %v once a finger scrolled by it, not %v", now, was)
+			}
+			tt.Key(0, ui.KeyDown)
+			tt.Key(0, ui.KeyUp)
+			settle(tt)
+			if got := rowShades(tt)[color.RGBA(nrgba(s.lk.accentRaw))]; got != 1 {
+				t.Fatalf("%d rows show the keys: %v", got, rowShades(tt))
+			}
+			if _, best := inkOf(t, tt, c.word, nrgba(s.lk.accentRaw)); best < 4.5 {
+				t.Errorf("it has a contrast of %.1f where the keys are", best)
+			}
+			tt.Key(0, ui.KeyEscape)
+			settle(tt)
+		})
 	}
 }
 
@@ -193,8 +270,7 @@ func TestPhoneMenuHeadTakesTaps(t *testing.T) {
 }
 
 // TestPhoneMenuKeysShow shows the row the keys are on, clear of the pinned
-// head, and with its second line readable, from the first key pressed in a
-// menu on, and once the window was made again as the menu showed, as it is
+// head, from the first key pressed in a menu on, and once the window was made again as the menu showed, as it is
 // for a song's colors (#1586).
 func TestPhoneMenuKeysShow(t *testing.T) {
 	lit := func(s *shell, tt *ui.Tester) int { return rowShades(tt)[color.RGBA(nrgba(s.lk.accentRaw))] }
@@ -220,7 +296,22 @@ func TestPhoneMenuKeysShow(t *testing.T) {
 		}
 	})
 	for _, how := range []string{"inks", "layout"} {
-		t.Run("made again for its "+how, func(t *testing.T) {
+		t.Run("a phone's made again for its "+how, func(t *testing.T) {
+			defer func(was bool) { onPhone = was }(onPhone)
+			s, tt := openTrackMenu(t, 390, 740)
+			again := s.inks
+			if how == "layout" {
+				again = s.layout
+			}
+			again.Set(again.Peek() + 1)
+			settle(tt)
+			tt.Key(0, ui.KeyUp)
+			settle(tt)
+			if got := lit(s, tt); got != 1 {
+				t.Errorf("%d rows show the first key: %v", got, rowShades(tt))
+			}
+		})
+		t.Run("a TV's made again for its "+how, func(t *testing.T) {
 			asTV(t)
 			s, tt := openTrackMenu(t, 1280, 740)
 			again := s.inks
@@ -237,34 +328,6 @@ func TestPhoneMenuKeysShow(t *testing.T) {
 			}
 		})
 	}
-	t.Run("the second line", func(t *testing.T) {
-		defer func(was bool) { onPhone = was }(onPhone)
-		s, tt, _ := touchAlbum(t, true, 390, 740)
-		s.openMenu(0, func(m *ui.Menu) {
-			m.Item("Kitchen").Subtitle("HHHHHHHH")
-			m.Item("Porch")
-		})
-		settle(tt)
-		tt.Key(0, ui.KeyDown)
-		settle(tt)
-		if lit(s, tt) != 1 {
-			t.Fatalf("no row shows the keys: %v", rowShades(tt))
-		}
-		r, ok := tt.Find("HHHHHHHH")
-		if !ok {
-			t.Fatal("no second line")
-		}
-		img, best := tt.Image(), 0.0
-		for x := int(r.X); x < int(r.X+r.W); x++ {
-			for y := int(r.Y); y < int(r.Y+r.H); y++ {
-				c := img.RGBAAt(x, y)
-				best = max(best, contrast(color.NRGBA(c), nrgba(s.lk.accentRaw)))
-			}
-		}
-		if best < 4.5 {
-			t.Errorf("the second line of the row the keys are on has a contrast of %.1f", best)
-		}
-	})
 }
 
 // TestPhoneSubmenuInPlace shows a submenu in its menu's place, with the

@@ -132,9 +132,7 @@ func (s *shell) outputMenu(m *ui.Menu) {
 	}
 	for _, o := range s.placesToPlay(devices) {
 		item := m.Item(o.Label).Radio(o.Chosen)
-		if o.Detail != "" {
-			item.Subtitle(o.Detail)
-		}
+		s.menuWords(item, o.Label, o.Detail, "", false)
 		item.OnClick(func() { s.chooseOutput(o.Device) })
 	}
 	s.asioPanelMenu(m)

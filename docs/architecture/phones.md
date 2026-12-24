@@ -671,7 +671,8 @@ computer and in an iPad's mini player (`sheetMenus`). A submenu shows in
 its menu's place, under a row that goes back, and what a track's menu is
 asked for less is under More (`menuRest`). A finger lights the row it
 presses only until it scrolls, where MyGo's own highlight stays on it
-(#1586), and a track's menu keeps the track at its top (`pinnedHead`). Once
+(#1586), a row's second line, end words and red are its own colors
+(`menuWords`), and a track's menu keeps the track at its top (`pinnedHead`). Once
 keys go through a menu, a remote's or a keyboard's, MyGo's highlight shows
 where they are, and the track scrolls away with the rows. The
 page dims under a layer of its own, which takes the tap that closes the

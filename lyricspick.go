@@ -236,9 +236,7 @@ func (s *shell) lyricsSourceMenu(m *ui.Menu, t media.Track, ly *lyrics.Lyrics) {
 				s.pickLyrics(t, it.pick, nil)
 			}
 		})
-		if it.detail != "" {
-			item.Subtitle(it.detail)
-		}
+		s.menuWords(item, it.label, it.detail, "", false)
 	}
 	m.Separator()
 	m.Item(locales.LyricsSourceSearch()).ID("search").OnClick(func() {

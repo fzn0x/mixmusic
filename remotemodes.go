@@ -110,9 +110,7 @@ func (s *shell) remoteOutput(id string, v app.RemoteView) {
 					s.remoteDo(id, remote.Command{Op: remote.OpOutput, Output: o.ID})
 				}
 			})
-			if detail != "" {
-				item.Subtitle(detail)
-			}
+			s.menuWords(item, name, detail, "", false)
 		}
 	})
 }

@@ -184,8 +184,6 @@ See [Identify a song](identify.md).
 - **Play a song once it's named**, off at first.
 - **Keep a history**, on at first.
 
-Not on phones.
-
 #### Track info
 
 See [track info](playing-music.md#track-info).

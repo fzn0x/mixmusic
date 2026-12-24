@@ -57,6 +57,43 @@ func TestControlsInfo(t *testing.T) {
 	}
 }
 
+// TestControlsShowWhatWaits shows a track that waits for the network in a
+// phone's controls before the engine ever had one, and as it then loads,
+// as they keep MixMusic running in the background (#1590), but not one a
+// Spotify device then plays. A computer's show the engine's track alone.
+func TestControlsShowWhatWaits(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	track := &media.Track{ID: "yt:1", Title: "Song"}
+	waiting, loading, playing := NowPlaying{Track: track, Waiting: true}, NowPlaying{Track: track, Loading: true}, NowPlaying{Track: track, Playing: true}
+	for _, onPhone = range []bool{true, false} {
+		var c controls
+		for _, step := range []struct {
+			what   string
+			np     NowPlaying
+			native bool
+			phone  bool
+			pc     bool
+		}{
+			{"loading", loading, false, false, false},
+			{"waiting", waiting, false, true, false},
+			{"loading after it waited", loading, false, true, false},
+			{"on a Spotify device", playing, false, false, false},
+			{"loading the next", loading, false, false, false},
+			{"on the engine", playing, true, true, true},
+		} {
+			c.native = step.native
+			c.take(step.np, time.Now())
+			want := step.pc
+			if onPhone {
+				want = step.phone
+			}
+			if got := c.shown() != nil; got != want {
+				t.Errorf("on a phone: %v, %s: shown %v", onPhone, step.what, got)
+			}
+		}
+	}
+}
+
 func TestControlCommands(t *testing.T) {
 	// Raise, Seek and SetVolume have a case of their own.
 	for _, c := range []nowplaying.Command{nowplaying.Play, nowplaying.Pause, nowplaying.Toggle, nowplaying.Next, nowplaying.Previous} {

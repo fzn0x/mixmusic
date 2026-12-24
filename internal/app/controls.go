@@ -24,8 +24,13 @@ type controls struct {
 	tried bool
 	// native is set while the engine has the player's track.
 	native bool
-	np     NowPlaying
-	at     time.Time // when np came
+	// waits is set on a phone while the player's track waits for the
+	// network, and as it then loads: the engine may have no track yet, as
+	// once MixMusic opened, and a phone keeps MixMusic running in the
+	// background for what its controls show alone (#1590).
+	waits bool
+	np    NowPlaying
+	at    time.Time // when np came
 	// covers hands the controls the covers of the artwork store, once
 	// they're reached.
 	covers *controlsCovers
@@ -65,20 +70,20 @@ func (a *App) setSung(now sungNow) {
 // reportControls takes what the player plays.
 func (a *App) reportControls(np NowPlaying) {
 	a.controls.mu.Lock()
-	a.controls.np, a.controls.at = np, time.Now()
+	a.controls.take(np, time.Now())
 	a.controls.mu.Unlock()
 	a.showControls()
 	a.sung.update()
 }
 
 // showControls shows the engine's track in the system's controls, or
-// nothing when the engine has none. It reaches for the controls the first
+// nothing when the engine has none, nor a phone one that waits. It reaches for the controls the first
 // time it has one.
 func (a *App) showControls() {
 	c := &a.controls
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if c.c == nil && !c.tried && c.native && c.np.Track != nil {
+	if c.c == nil && !c.tried && c.has() {
 		c.tried = true
 		c.mu.Unlock()
 		open := a.opts.Controls
@@ -109,10 +114,20 @@ func (a *App) showControls() {
 	c.c.Show(info)
 }
 
+// take takes what the player plays, reported at at. c.mu is held.
+func (c *controls) take(np NowPlaying, at time.Time) {
+	c.np, c.at = np, at
+	c.waits = onPhone && (np.Waiting || c.waits && np.Loading)
+}
+
+// has tells whether the system's controls have a track to show. c.mu is
+// held.
+func (c *controls) has() bool { return (c.native || c.waits) && c.np.Track != nil }
+
 // shown is what the system's controls show: the engine's track, with its
 // cover once the artwork store has it, or nil. c.mu is held.
 func (c *controls) shown() *nowplaying.Info {
-	if !c.native || c.np.Track == nil {
+	if !c.has() {
 		return nil
 	}
 	info := controlsInfo(c.np, c.at)

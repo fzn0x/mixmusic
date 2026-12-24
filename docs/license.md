@@ -113,6 +113,7 @@ tells.
 | The colours of the Material themes, `internal/hct` | a port of Material Color Utilities, by Google | Apache 2.0 | [internal/hct/LICENSE.material-color-utilities](../internal/hct/LICENSE.material-color-utilities) |
 | The readings of Chinese, built in | made from the Unihan database of Unicode, and from mozillazg's pinyin-data and phrase-pinyin-data | the Unicode License v3, and MIT | [LICENSE.unicode](../internal/romanize/LICENSE.unicode), [LICENSE.pinyin-data](../internal/romanize/LICENSE.pinyin-data), [LICENSE.phrase-pinyin-data](../internal/romanize/LICENSE.phrase-pinyin-data) |
 | kagome, which reads kanji for romaji | a Go module, by ikawaha | MIT | [internal/romaji/LICENSE.kagome](../internal/romaji/LICENSE.kagome) |
+| The motion and the depth of the full-screen lyrics' lines, `internal/ripple` | ports of the values of the theme Sustain, and of Braccato's, by Better Lyrics and Boidushya Bhattacharya | MIT | [internal/ripple/LICENSE.sustain](../internal/ripple/LICENSE.sustain) |
 | go-mp3, which decodes MP3 files | a Go module, by Hajime Hoshi and its authors | Apache 2.0 | [internal/audio/LICENSE.go-mp3](../internal/audio/LICENSE.go-mp3) |
 | jfreymuth/vorbis, which decodes Vorbis files | a Go module, by Johann Freymuth | MIT | [internal/audio/LICENSE.vorbis](../internal/audio/LICENSE.vorbis) |
 | go-smb2, which reads network folders over SMB | a Go module, by Hiroshi Ioka, in oiweiwei's fork, go-smb2.fork | BSD 2-Clause | [internal/smb/LICENSE.go-smb2](../internal/smb/LICENSE.go-smb2) |

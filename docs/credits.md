@@ -169,6 +169,10 @@ of its own.
   - Hebrew: the rules of the Academy of the Hebrew Language (2006);
     Arabic, Persian and Urdu: the plain form of ALA-LC's;
   - Amharic: BGN/PCGN (1967).
+- **[Sustain](https://github.com/better-lyrics/theme-sustain)**, a theme
+  by Better Lyrics, whose springs, fade and blur the lines of the
+  full-screen lyrics have, around the line sung, at the height and with
+  the size of the others in their Braccato.
 
 ## The look
 

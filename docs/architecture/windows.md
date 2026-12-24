@@ -337,9 +337,9 @@ belongs to its main thread: what finishes elsewhere comes back through
   whole while the system asks for less motion, the find box holds words,
   lines are chosen to share, or the user reads; in the phone's sheet, the
   line sung stands out by its size as it did (`rankAt`, #1057). All the
-  views glide to the line sung as the stage does, from a line within four
-  (`glides`, `glideTo`), and jump from further, at first, and while the
-  system asks for less motion. A break in the singing (`lyricsbreaks.go`)
+  views but the stage, whose lines ripple (`lyricsripple.go`), glide to the
+  line sung from a line within four (`glides`, `glideTo`), and jump from
+  further, at first, and while the system asks for less motion. A break in the singing (`lyricsbreaks.go`)
   is a gap of more than 4 s between the end of a line's words, the last of
   their ends, and the next line, or before the first: `breakNow` tells it
   in the frame, and asks to be built again as it starts, a second after
@@ -381,14 +381,27 @@ belongs to its main thread: what finishes elsewhere comes back through
   DIPs times the display's scale (`artAt`, `artPixels`), so they are sharp
   on Retina and other high-density screens, and fetched again when the
   window moves to a display of another scale (`notePixels`). A line away from the one sung
-  fades (`Opacity`) and blurs (`Blur`) by its distance, in whole pixels
-  (`blurAt`), and, as it stays so, keeps the layer it blurred (`Cache`),
-  so that only the line sung, which asks for frames, is drawn again. Both
-  move with `Animate`, and, in the frame the song goes on to a line within
-  four of the one before, the line sung asks the list to glide to the
-  middle (`ScrollIntoView`, `stageGlide`); from further, at first, and
-  when a style or a size changes the height of the lines (`stageLook`),
-  the list jumps (`ScrollTo`), as the panel's does. A line is built by
+  shrinks (`Scale`), fades (`Opacity`) and blurs (`Blur`) by its distance
+  (`lyricStyle.depthAt`). It is kept as it shows (`Cache`), around the
+  element that blurs: on one element, the two keep the line sharp, and the
+  GPU blurs it again for each frame the line sung asks for. All three move with
+  `Animate`. On phones, and where the painter has no GPU
+  (`stageState.seeGPU`), no line blurs. The list's padding leaves its
+  own view a strip at 37% of the column (`stageRoom`), where it puts the
+  line sung, and it makes enough rows past the strip on each side to fill
+  the window (`stageRows`). As the
+  song goes on to a line within four of the one before, the list scrolls
+  there at once, and each row, by a `LivePose`, is painted from where it
+  was and goes to its place on a spring (`stageRipple`,
+  `lyricsripple.go`): `internal/ripple` has the spring, a pure function of
+  the time since the move, and how much later each line starts, and adds
+  up the moves under way, so one that cuts into another keeps the speed.
+  The rows move by whole pixels, so a line kept moves as it is.
+  Nothing is made again or laid out in the frames between. From further,
+  at first, under Reduce Motion, and when a style or a size changes the
+  height of the lines (`stageLook`), the list jumps (`ScrollTo`), as the
+  panel's does. A mask fades the column out at its top and foot
+  (`stageEdges`). A line is built by
   `stageLineView` (`lyricsstageline.go`), which takes a scale, so that
   the preview in Settings (`lyricspreview.go`) draws the same lines, small,
   on a made-up song's clock (`sungOptions.state`, rebuilt every 250 ms

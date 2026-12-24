@@ -117,6 +117,10 @@ func (s *shell) hereOf(path string) *pageHere {
 	return sp.pages[path]
 }
 
+// hereBuilt is the page whose parts are being made, read once: showPage
+// put it in its place (hold) before they are.
+func (s *shell) hereBuilt() *pageHere { return ui.Untrack(s.hereNow) }
+
 // hereNow is the page whose parts are being made, or, in a handler, the
 // page shown; a page that never told of itself has a stand-in.
 func (s *shell) hereNow() *pageHere {
@@ -190,7 +194,7 @@ func (s *shell) scrollOf(pg *pageHere) *ui.ScrollState {
 // where they scrolled: shown again, a page goes on from where it was left,
 // and a new one from its top (TrackScroll).
 func (s *shell) takeContent(page, col ui.Element) {
-	if pg := s.hereOf(s.pagePath); pg != nil {
+	if pg := ui.Untrack(func() *pageHere { return s.hereOf(s.pagePath) }); pg != nil {
 		pg.content = col
 	}
 }
@@ -198,7 +202,7 @@ func (s *shell) takeContent(page, col ui.Element) {
 // pageRoom is the least height of the page being built, as the rows pinned
 // under the top bar ask for it (pinRow): its content takes it in its style.
 func (s *shell) pageRoom() style.Attr {
-	return style.MinHeight(s.hereNow().room.Get)
+	return style.MinHeight(s.hereBuilt().room.Get)
 }
 
 // pageScrolled is where the page shown scrolled: capture mode scrolls it

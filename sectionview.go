@@ -67,7 +67,7 @@ func (s *shell) sectionPivot(path, tab string, ids func() []string) (pick *ui.Si
 // them all in, as the router's Transition, which it reads as it builds,
 // says while it does.
 func (s *shell) sectionView(r *ui.Route, section func(tab string)) {
-	pg := s.hereNow()
+	pg := s.hereBuilt()
 	// Where the sections start down the page, and their sides, as laid out
 	// last: the view's, which follows.
 	mark := ui.Box().Key("sections-start").Style(style.AlignSelf(style.Stretch))

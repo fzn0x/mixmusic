@@ -13,11 +13,13 @@ type stateSettings struct {
 	// slideSaves are the saves a slider's changes wait for, by its key
 	// (saveSoon).
 	slideSaves map[string]func()
-	// slideHolds is how many of the settings' sliders the pointer or a
-	// finger holds (slideHold), and slideDue whether a save waits for
-	// them to be let go.
+	// slideHolds is how many sliders the pointer or a finger holds
+	// (slideHold): the settings', and on a phone or a tablet any other
+	// (fingerKeeps). slideDue is whether a save waits for them to be let
+	// go, and slideTouch whether the rows wait to be made again (ownChanged).
 	slideHolds int
 	slideDue   bool
+	slideTouch bool
 	// slideCap cancels the longest wait of a save for a held slider.
 	slideCap func()
 
@@ -119,7 +121,14 @@ func (s *shell) slideHold() func(down bool) {
 		}
 		held = false
 		s.slideHolds = max(s.slideHolds-1, 0)
-		if s.slideDue && s.slideHolds == 0 {
+		if s.slideHolds > 0 {
+			return
+		}
+		if s.slideTouch {
+			s.slideTouch = false
+			s.touch()
+		}
+		if s.slideDue {
 			s.saveSlid()
 		}
 	}

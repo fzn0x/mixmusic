@@ -142,6 +142,79 @@ func TestFingerScrollsFromSlider(t *testing.T) {
 	}
 }
 
+// TestFingerSliderLocks locks the speed's slider while a finger drags it
+// below its line, as a live stream that starts does: it goes back to the
+// speed set, and the finger sets none.
+func TestFingerSliderLocks(t *testing.T) {
+	asDevice(t, "android", 393, 873)
+	s := newTestShell(t)
+	locked := ui.NewSignal(false)
+	tt := newTester(t, s, func() {
+		speed := ui.NewMemo(func() float64 { return s.prefs.Get().SongSpeed })
+		s.speedChoices(ui.NewSignal(true), speed, locales.SpeedOfSongs, locked.Get)
+	}, 393, 600)
+	tt.Frame()
+	bar := func() ui.AccessInfo {
+		a, ok := tt.AccessByRole(ui.RoleSlider, locales.SpeedOfSongs())
+		if !ok {
+			t.Fatalf("no slider: %q", tt.Texts())
+		}
+		return a
+	}
+	b := bar().Bounds
+	x, y := b.X+b.W/2, b.Y+b.H/2
+	tt.FingerDown(pt(x, y))
+	for _, p := range [][2]float32{{15, 1}, {30, 4}, {4, 18}, {-20, 24}} {
+		tt.FingerMove(pt(x+p[0], y+p[1]))
+		tt.Advance(100 * time.Millisecond)
+	}
+	set, at := s.set.SongSpeed, bar().Now
+	if set >= 1.5 || math.Abs(at-set) > 0.001 {
+		t.Fatalf("dragged, the speed is %v, and the slider at %v", set, at)
+	}
+	drain(s)
+	locked.Set(true)
+	tt.Frame()
+	for _, dx := range []float32{-40, -70} {
+		tt.FingerMove(pt(x+dx, y+24))
+		tt.Advance(100 * time.Millisecond)
+	}
+	tt.FingerUp(pt(x-70, y+24))
+	settle(tt)
+	if got := s.set.SongSpeed; got != set {
+		t.Errorf("locked at %v, the finger set %v", set, got)
+	}
+	if got := bar().Now; math.Abs(got-set) > 0.001 {
+		t.Errorf("locked at %v, the slider rests at %v", set, got)
+	}
+}
+
+// TestHeldSliderKeepsRowsLate makes the rows again as a slider that saves
+// nothing is let go, as a tablet's volume, where the picture behind the app
+// changed while a finger held it (ownChanged).
+func TestHeldSliderKeepsRowsLate(t *testing.T) {
+	s := newTestShell(t)
+	var hold func(down bool)
+	tt := newTester(t, s, func() { hold = s.slideHold() }, 393, 600)
+	tt.Frame()
+	hold(true)
+	was := s.viewVer.Peek()
+	s.ownChanged()
+	if got := s.viewVer.Peek(); got != was {
+		t.Error("the rows were made again under the hand")
+	}
+	hold(false)
+	if got := s.viewVer.Peek(); got == was {
+		t.Error("let go, the rows stay as they were")
+	}
+	hold(true)
+	was = s.viewVer.Peek()
+	hold(false)
+	if got := s.viewVer.Peek(); got != was {
+		t.Error("the rows were made again for nothing")
+	}
+}
+
 // TestSlideAt has a slide tell the value under a finger as MyGo's sliders
 // do: on its steps, at its ends past them, and to the decimals of its step.
 func TestSlideAt(t *testing.T) {

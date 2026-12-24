@@ -438,7 +438,9 @@ func (s *shell) shortcutKeys(zoom bool) string {
 // alone when asked. A shortcut runs its command as the commands are when
 // it is pressed, which may say other things of the track playing.
 func (s *shell) bindShortcuts(zoom bool) {
-	for _, cmd := range s.commands() {
+	// What the commands read made the keys, which shortcuts follows:
+	// here they are read once.
+	for _, cmd := range ui.Untrack(s.commands) {
 		if zoom && !isZoom(cmd.id) {
 			continue
 		}

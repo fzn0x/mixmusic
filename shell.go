@@ -243,6 +243,9 @@ type pageCtx struct {
 	// visit is the entry of the history the page is of (visits.go), nil for
 	// the side panel's.
 	visit *visit
+	// here is where the page is scrolled and what it pins, once it made its
+	// scroll container (showPage).
+	here *pageHere
 	// sections is set for a page of sections (sectionView), and what is of
 	// it but not of one of them: it shows whichever section does.
 	sections *bool
@@ -256,13 +259,13 @@ func (s *shell) newPage(path string) *pageCtx {
 // partOf is a part of pg, made again on its own: what it fetches is the
 // page's until then.
 func (s *shell) partOf(pg *pageCtx) *pageCtx {
-	return s.madePage(&pageCtx{path: pg.path, title: pg.title, named: pg.named, visit: pg.visit, sections: pg.sections})
+	return s.madePage(&pageCtx{path: pg.path, title: pg.title, named: pg.named, visit: pg.visit, here: pg.here, sections: pg.sections})
 }
 
 // sectionOf is the section of pg at path, a part of it that shows alone.
 func (s *shell) sectionOf(pg *pageCtx, path string) *pageCtx {
 	*pg.sections = true
-	return s.madePage(&pageCtx{path: path, title: pg.title, named: pg.named, sections: new(bool)})
+	return s.madePage(&pageCtx{path: path, title: pg.title, named: pg.named, here: pg.here, sections: new(bool)})
 }
 
 func (s *shell) madePage(pg *pageCtx) *pageCtx {

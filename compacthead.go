@@ -124,6 +124,10 @@ func (s *shell) hereBuilt() *pageHere { return ui.Untrack(s.hereNow) }
 // hereNow is the page whose parts are being made, or, in a handler, the
 // page shown; a page that never told of itself has a stand-in.
 func (s *shell) hereNow() *pageHere {
+	// The history may hold another visit to its path, made later.
+	if s.cur != nil && s.cur.here != nil {
+		return s.cur.here
+	}
 	if pg := s.hereOf(s.pagePath); pg != nil {
 		return pg
 	}
@@ -167,6 +171,7 @@ func (s *shell) showPage(page ui.Element) *ui.ScrollState {
 		}
 	})
 	sp.hold(path, pg)
+	s.cur.here = pg
 	ui.Watch(page.Size().Get, func(v, _ ui.Size) {
 		if v.Height > 0 {
 			pg.view = v.Height
@@ -198,7 +203,7 @@ func (s *shell) scrollOf(pg *pageHere) *ui.ScrollState {
 // where they scrolled: shown again, a page goes on from where it was left,
 // and a new one from its top (TrackScroll).
 func (s *shell) takeContent(page, col ui.Element) {
-	if pg := ui.Untrack(func() *pageHere { return s.hereOf(s.pagePath) }); pg != nil {
+	if pg := s.hereBuilt(); pg != s.here.none {
 		pg.content = col
 	}
 }
@@ -256,8 +261,8 @@ type barHead struct {
 // foot holds its buttons, and what the top bar shows of it once they're
 // half under the top bar.
 func (s *shell) headed(row ui.Element, bar barHead) {
-	pg := s.hereOf(s.pagePath)
-	if pg == nil {
+	pg := s.hereBuilt()
+	if pg == s.here.none {
 		return
 	}
 	// The view may not write signals as it is made.

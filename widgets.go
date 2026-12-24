@@ -842,8 +842,10 @@ func (s *shell) segmented(key, label string, selected *ui.Signal[int], changed f
 	k := &s.lk
 	size := ui.Current().Size()
 	// As narrow as a phone, the segments take no more than the width they
-	// have, and a label too long for its segment's share wraps, rather than
-	// the track run past the screen's edge (#1117).
+	// have, rather than the track run past the screen's edge (#1117): two
+	// or three wrap their labels, between words, to show side by side. More
+	// of them on a phone keep to one line, which a finger scrolls across:
+	// their shares broke words in two, as "Spoti" and "fy" (#1651).
 	narrow := func() bool { return size.Get().Width < phoneWidth }
 	// MyGo's segmented control chooses with its own index, of the segments
 	// it made: the options left out make it apart from selected's.
@@ -853,6 +855,11 @@ func (s *shell) segmented(key, label string, selected *ui.Signal[int], changed f
 			shown = append(shown, i)
 		}
 	}
+	scrolls := onPhone && len(shown) > 3
+	wraps := func() bool { return !scrolls && narrow() }
+	// A computer's window as narrow still breaks a word too long: its wheel
+	// has no way across a line of whole ones.
+	breaks := func() bool { return !onPhone && narrow() }
 	at := ui.NewSignal(slicesIndex(shown, selected.Peek()))
 	ui.Watch(selected.Get, func(v, _ int) { at.Set(slicesIndex(shown, v)) })
 	seg := ui.SegmentedBase(at)
@@ -864,12 +871,27 @@ func (s *shell) segmented(key, label string, selected *ui.Signal[int], changed f
 	}
 	seg.Group.Key(key).Style(style.Radius(k.round(34)), style.Overflow(style.Clip), style.NoShrink(true), track,
 		style.Height(func() style.Length {
-			if narrow() {
+			if wraps() {
 				return style.Auto
 			}
 			return 34
 		}),
-		style.When(narrow, style.MinHeight(34), style.MaxWidth(style.Percent(100)))).Label(label)
+		style.When(func() bool { return scrolls || narrow() }, style.MaxWidth(style.Percent(100))), style.When(wraps, style.MinHeight(34))).Label(label)
+	// The line stays where the user left it as the page is made again, and
+	// moves only for another choice, to show it whole.
+	moves := false
+	if scrolls {
+		line := s.pagePath + " " + key
+		st := s.shelfScroll[line]
+		if st == nil {
+			st = ui.NewScrollState()
+			s.shelfScroll[line] = st
+		}
+		seg.Group.Style(style.Overflow(style.ScrollX)).TrackScroll(st)
+		was, ok := s.segmentShown[line]
+		moves = !ok || was != at.Peek()
+		s.segmentShown[line] = at.Peek()
+	}
 	seg.Group.Children(func() {
 		for n, i := range shown {
 			l := k.words(labels[i])
@@ -877,11 +899,15 @@ func (s *shell) segmented(key, label string, selected *ui.Signal[int], changed f
 			part := s.pointerKeys(seg.Segment()).Style(style.Padding(0, 14, 0, 14), style.Height(style.Fill), style.Cursor(style.CursorPointer),
 				style.TextColor(k.text), s.hover(style.Background(k.hover)),
 				style.When(on, style.Background(k.selected), style.TextColor(k.selectedText)), s.hoverWhile(on, style.Background(k.selected)),
-				style.When(narrow, style.Shrink(1), style.MinWidth(0), style.PaddingY(4))).Label(l)
+				style.When(wraps, style.Shrink(1), style.PaddingY(4)), style.When(breaks, style.MinWidth(0)),
+				style.When(func() bool { return onPhone && wraps() }, style.PaddingX(8))).Label(l)
 			if k.pill {
 				part.Style(style.Radius(17))
 			}
 			part.OnClick(func() {
+				if scrolls {
+					part.ScrollIntoView(ui.ScrollIntoViewOptions{NearestContainer: true})
+				}
 				if selected.Peek() == i {
 					return
 				}
@@ -890,13 +916,17 @@ func (s *shell) segmented(key, label string, selected *ui.Signal[int], changed f
 					changed()
 				}
 			})
+			if moves && n == at.Peek() {
+				part.ScrollIntoView(ui.ScrollIntoViewOptions{NearestContainer: true})
+			}
 			// A label stays whole, without an ellipsis: a single line of
 			// some faces lays out a hair wider than the box measured for
 			// it, as Quicksand cut "best" to "be…". As narrow as a phone,
-			// one too long for its segment's share goes on over lines.
+			// one too long for its segment's share goes on over lines, and
+			// its segment is no narrower than its longest word.
 			part.Children(func() {
 				ui.Text(k.sentence(l)).Style(style.FontSize(k.smallSize()),
-					style.NoWrap(func() bool { return !narrow() }), style.When(narrow, style.TextAlign(style.Center), style.MinWidth(0)))
+					style.NoWrap(func() bool { return !wraps() }), style.When(wraps, style.TextAlign(style.Center)), style.When(breaks, style.MinWidth(0)))
 			})
 		}
 	})

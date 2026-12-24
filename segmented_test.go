@@ -75,8 +75,8 @@ func TestSegmentLabelsWhole(t *testing.T) {
 	}
 }
 
-// TestSegmentsOnPhones lays segmented controls out 360 wide, as a phone's
-// screen is (#1117): the Spotify sign-in method's labels, 313 DIPs side by
+// TestSegmentsOnPhones lays segmented controls out 320 wide, as a small
+// phone's screen is (#1117): the Spotify sign-in method's, 289 DIPs side by
 // side, wrap in segments that share the row, rather than the track run
 // past the screen's edge, or clip the second. And in Mochi's face, whose
 // "best" lays out a hair wider than the box measured for it, a label that
@@ -91,7 +91,7 @@ func TestSegmentsOnPhones(t *testing.T) {
 		t.Fatal(err)
 	}
 	s.refresh()
-	tt := testerOf(t, s, 360, 9000)
+	tt := testerOf(t, s, 320, 9000)
 	show(s, tt, settingsPath("accounts", ""))
 	desc, ok := tt.Find(locales.AccountSettingsSpotifyMethodWebDesc())
 	method, ok2 := tt.AccessByRole(ui.RoleRadioGroup, locales.AccountSettingsSpotifyMethodTitle())

@@ -10976,6 +10976,22 @@
   "lyricsCaptionLanguageOriginal": "Original",
   "lyricsCardMark": "MixMusic's mark",
   "lyricsCardMarkHelp": "Sets MixMusic's mark and name in a corner of the cards and videos Share lines saves.",
+  "lyricsCopyAll": "Copy lyrics",
+  "@lyricsCopyAll": {
+    "description": "In the menu of a line of the lyrics: copies the words of all lines to the clipboard."
+  },
+  "lyricsCopyAllCopied": "Copied the lyrics",
+  "@lyricsCopyAllCopied": {
+    "description": "Shown for a moment once Copy lyrics copied the words."
+  },
+  "lyricsCopyLine": "Copy line",
+  "@lyricsCopyLine": {
+    "description": "In the menu of a line of the lyrics: copies that line's words to the clipboard."
+  },
+  "lyricsCopyLineCopied": "Copied the line",
+  "@lyricsCopyLineCopied": {
+    "description": "Shown for a moment once Copy line copied the line's words."
+  },
   "lyricsCreditFrom": "lyrics from {source}",
   "@lyricsCreditFrom": {
     "description": "Under the lyrics: where they come from. {source} is the name of the lyrics' source, a link to it where its licence asks for one.",

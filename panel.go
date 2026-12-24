@@ -756,11 +756,14 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 				// The line follows the song: it is made again as the line sung, or a
 				// break, changes, and moves from the look it had to its new one.
 				was := &lineWas{}
-				ui.DynamicOn(state.Get, func(st lyricState) {
-					s.lyricLineBody(lyricLineOf{
-						was: was, o: o, t: t, ly: ly, x: x, f: f, i: i, st: st, synced: synced, finding: st.finding, picking: picking, ball: ball,
-						shift: shift, size: size, sub: sub, padY: padY, litInk: st.ink, still: still, reading: readingLyrics(view), where: where,
-						readingNow: view.reading.Get,
+				// Its menu is on a box around it, the same in every view (lyricscopy.go).
+				s.contextMenu(ui.Column(), func(m *ui.Menu) { s.lyricsCopyItems(m, ly, x, i) }).Children(func() {
+					ui.DynamicOn(state.Get, func(st lyricState) {
+						s.lyricLineBody(lyricLineOf{
+							was: was, o: o, t: t, ly: ly, x: x, f: f, i: i, st: st, synced: synced, finding: st.finding, picking: picking, ball: ball,
+							shift: shift, size: size, sub: sub, padY: padY, litInk: st.ink, still: still, reading: readingLyrics(view), where: where,
+							readingNow: view.reading.Get,
+						})
 					})
 				})
 			})

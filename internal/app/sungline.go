@@ -141,12 +141,16 @@ func newSungPlan(ly lyrics.Lyrics, latin []string) *sungPlan {
 		if i < len(latin) && latin[i] != "" {
 			text = latin[i]
 		}
-		if strings.Trim(text, " \t​♪♫♬") != "" {
+		if !Wordless(text) {
 			p.texts[i] = strings.TrimSpace(text)
 		}
 	}
 	return p
 }
+
+// Wordless reports whether text, a line of lyrics, has no words: it is empty,
+// or notes stand for a stretch without singing.
+func Wordless(text string) bool { return strings.Trim(text, " \t​♪♫♬") == "" }
 
 // at returns the line sung at the lyrics' time pos, -1 before the first.
 func (p *sungPlan) at(pos time.Duration) int {

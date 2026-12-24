@@ -24,6 +24,7 @@ import (
 	"time"
 
 	"github.com/fzn0x/mixmusic/internal/media"
+	"github.com/fzn0x/mixmusic/internal/store"
 	"github.com/fzn0x/mixmusic/internal/stream"
 )
 
@@ -1091,7 +1092,7 @@ func (m *Manager) Serve(w http.ResponseWriter, r *http.Request, videoID string) 
 	if !ok {
 		return false
 	}
-	f, err := os.Open(path)
+	f, err := store.OpenShared(path)
 	if err != nil {
 		return false
 	}

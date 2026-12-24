@@ -16,6 +16,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"github.com/fzn0x/mixmusic/internal/store"
 )
 
 // CacheSnapshot is an immutable point-in-time view of the exact keys stored in
@@ -527,7 +529,7 @@ var errAway = errors.New("stream: the storage of the folder is away")
 // name once whole. Both close once the storage either is on goes
 // (SetAway), as the downloads' SD card that ejects.
 func (c *Cache) copyFile(src, dst string) error {
-	in, err := os.Open(src)
+	in, err := store.OpenShared(src)
 	if err != nil {
 		return err
 	}
@@ -569,7 +571,7 @@ func (c *Cache) Serve(w http.ResponseWriter, r *http.Request, videoID string) bo
 	if !ok {
 		return false
 	}
-	f, err := os.Open(path)
+	f, err := store.OpenShared(path)
 	if err != nil {
 		return false
 	}

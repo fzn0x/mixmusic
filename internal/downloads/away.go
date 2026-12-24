@@ -14,6 +14,8 @@ import (
 	"os"
 	"slices"
 	"time"
+
+	"github.com/fzn0x/mixmusic/internal/store"
 )
 
 // errAway is why the folder can't be used while SetAway holds it.
@@ -237,7 +239,9 @@ func (m *Manager) OpenFile(videoID string) (io.ReadSeekCloser, bool) {
 	if !ok {
 		return nil, false
 	}
-	f, err := os.Open(path)
+	// Shared, so that a Source that reads it as it plays doesn't keep its
+	// removal from deleting it on Windows.
+	f, err := store.OpenShared(path)
 	if err != nil {
 		return nil, false
 	}

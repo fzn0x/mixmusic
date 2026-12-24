@@ -4,6 +4,8 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+
+	"github.com/fzn0x/mixmusic/internal/store"
 )
 
 // SetAway tells that the storage of the folder root goes, as an SD card
@@ -75,7 +77,9 @@ func (c *Cache) openFile(videoID string) (io.ReadSeekCloser, bool) {
 	if !ok {
 		return nil, false
 	}
-	f, err := os.Open(path)
+	// Shared, so that a Source that reads it as it plays (sourcefile.go)
+	// doesn't keep the cache from clearing it on Windows.
+	f, err := store.OpenShared(path)
 	if err != nil {
 		return nil, false
 	}

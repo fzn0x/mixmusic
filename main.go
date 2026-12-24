@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"runtime/debug"
 	"strings"
 
 	"github.com/egoist/mygo"
@@ -37,7 +38,18 @@ func allowAudio() {
 // the version of mygo.config.ts into the app.
 const version = "0.5.14"
 
+// gcPercent is how far Go's heap grows past what is in use before it
+// collects: a quarter, where Go's default lets it double. What MixMusic
+// keeps in use is small, under 30 MB with a song playing, so the default
+// held about 17 MiB more on Windows, for a collection every 2.5 s at 25
+// rather than every 10 s: about 1% of a core (#1511). GOGC in the
+// environment still decides.
+const gcPercent = 25
+
 func main() {
+	if os.Getenv("GOGC") == "" {
+		debug.SetGCPercent(gcPercent)
+	}
 	// MIXMUSIC_DATA_DIR keeps everything in one folder: a portable copy,
 	// or a test run apart from the user's own data.
 	portable := os.Getenv("MIXMUSIC_DATA_DIR")

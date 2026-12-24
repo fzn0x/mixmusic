@@ -62,3 +62,91 @@ func TestPhoneThemesKeepPlaces(t *testing.T) {
 		})
 	}
 }
+
+// TestPhoneHomeChipsOneLine keeps Home's filters on one line of a phone,
+// however long their names and large the text (#1572): the line scrolls
+// across from edge to edge of the screen, and brings the one chosen into
+// view, where it stays as the page is made again. A computer's narrow
+// window, whose wheel goes up and down, still wraps them.
+func TestPhoneHomeChipsOneLine(t *testing.T) {
+	registerFonts()
+	filters := func(tt *ui.Tester) []ui.AccessInfo {
+		var out []ui.AccessInfo
+		for _, f := range homeFilters {
+			for _, a := range tt.AccessAll() {
+				if a.Role == ui.RoleButton && a.Name == f.label() {
+					out = append(out, a)
+				}
+			}
+		}
+		if len(out) != len(homeFilters) {
+			t.Fatalf("Home shows %d filters of %d: %q", len(out), len(homeFilters), places(tt))
+		}
+		return out
+	}
+	lines := func(tt *ui.Tester) int {
+		ys := map[float32]bool{}
+		for _, a := range filters(tt) {
+			ys[a.UnclippedBounds.Y] = true
+		}
+		return len(ys)
+	}
+	whole := func(a ui.AccessInfo) bool { return a.Bounds.W >= a.UnclippedBounds.W-0.5 }
+
+	s := newTestShell(t)
+	s.setPref(func(st *settings.Settings) { st.Layout = settings.LayoutBlend })
+	s.restyle()
+	tt := testerOf(t, s, 320, 700)
+	show(s, tt, "/")
+	if lines(tt) < 2 {
+		t.Error("a computer's narrow window keeps the filters on one line")
+	}
+
+	const w = 320
+	asDevice(t, "android", w, 700)
+	s = newTestShell(t)
+	s.setPref(func(st *settings.Settings) { st.Layout, st.FontScale = settings.LayoutBlend, 1.3 })
+	s.restyle()
+	tt = testerOf(t, s, w, 700)
+	show(s, tt, "/")
+	got := filters(tt)
+	if n := lines(tt); n != 1 {
+		t.Errorf("a phone's filters take %d lines", n)
+	}
+	last := len(got) - 1
+	if !whole(got[0]) || whole(got[last]) {
+		t.Fatalf("the filters aren't cut at the end: %+v", got)
+	}
+	// The one the edge cuts goes on to the screen's own.
+	cut := false
+	for _, a := range got {
+		cut = cut || a.Bounds.W > 0 && a.Bounds.X+a.Bounds.W == w && !whole(a)
+	}
+	if !cut {
+		t.Errorf("no filter is cut by the screen's edge: %+v", got)
+	}
+
+	fingerSwipe(tt, 280, got[0].Bounds.Y+16, 20, got[0].Bounds.Y+16)
+	settle(tt)
+	if got = filters(tt); !whole(got[last]) {
+		t.Fatalf("a finger's swipe doesn't bring the last filter into view: %+v", got[last])
+	}
+	for _, i := range []int{last, 2, 1, 0} {
+		b := filters(tt)[i].Bounds
+		if b.W == 0 {
+			t.Fatalf("filter %d is out of view", i)
+		}
+		tt.ClickAt(ui.Point{X: b.X + b.W/2, Y: b.Y + b.H/2})
+		drain(s)
+		settle(tt)
+		if got = filters(tt); !whole(got[i]) || !got[i].Selected {
+			t.Errorf("filter %d, chosen, shows %+v", i, got[i])
+		}
+		at := got[i].Bounds.X
+		s.touch()
+		settle(tt)
+		if got = filters(tt); got[i].Bounds.X != at {
+			t.Errorf("filter %d moved from %v to %v as the page was made again", i, at, got[i].Bounds.X)
+		}
+	}
+}

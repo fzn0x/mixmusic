@@ -4,4 +4,5 @@
   song played instead. A lookup that failed for want of the network no
   longer counts as a song YouTube Music hasn't got, and another song by
   the same artist with half the title in common no longer plays in its
-  place, nor stays remembered for it (#1576).
+  place. If you downloaded a track with the wrong song, choose Find
+  another YouTube Music match in its menu (#1576).

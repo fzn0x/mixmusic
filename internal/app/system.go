@@ -15,6 +15,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/artwork"
 	"github.com/fzn0x/mixmusic/internal/audio"
 	"github.com/fzn0x/mixmusic/internal/audio/output"
+	"github.com/fzn0x/mixmusic/internal/coverwash"
 	"github.com/fzn0x/mixmusic/internal/hct"
 	"github.com/fzn0x/mixmusic/internal/romaji"
 	"github.com/fzn0x/mixmusic/internal/romanize"
@@ -158,6 +159,8 @@ func (s *System) Notices() []Notice {
 		{Name: "Chromium's Web Audio, which shapes the sound", Text: audio.License},
 	}, outputNotices, phoneNotices(), []Notice{
 		{Name: "Material Color Utilities, which make the Material themes' colours", Text: hct.License},
+		{Name: "Kawarp, which the moving cover ground is a port of", Text: coverwash.KawarpLicense},
+		{Name: "Lyric Glow, whose settings the moving cover ground moves by", Text: coverwash.LyricGlowLicense},
 		{Name: "SponsorBlock's data, the parts of videos MixMusic skips", Text: sponsorblock.License},
 		{Name: "Unihan, whose readings of Chinese characters write Chinese lyrics in pinyin", Text: romanize.UnihanLicense},
 		{Name: "pinyin-data and phrase-pinyin-data, the readings of Chinese characters and words in pinyin", Text: romanize.PinyinLicense},

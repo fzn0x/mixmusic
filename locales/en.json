@@ -40,6 +40,14 @@
   },
   "aboutNoticeIpadic": "The IPA dictionary (mecab-ipadic), which romaji downloads the first time it's turned on",
   "aboutNoticeKagome": "kagome, which reads the kanji of Japanese lyrics for their romaji",
+  "aboutNoticeKawarp": "Kawarp, which the moving cover ground is a port of",
+  "@aboutNoticeKawarp": {
+    "description": "A licence of Settings › About › Licenses. The moving cover ground is the now playing ground called Moving cover (appearanceGroundMoving), and the full-screen lyrics' ground. Port: its code was rewritten for MixMusic. Kawarp is a name."
+  },
+  "aboutNoticeLyricGlow": "Lyric Glow, whose settings the moving cover ground moves by",
+  "@aboutNoticeLyricGlow": {
+    "description": "A licence of Settings › About › Licenses. Lyric Glow is the name of a theme, whose speed, blur and colour values the moving cover ground uses."
+  },
   "aboutNoticeMaterialColor": "Material Color Utilities, which make the Material themes' colours",
   "aboutNoticeMp3": "go-mp3, which decodes MP3 audio",
   "aboutNoticeOpus": "libopus, which decodes Opus audio",
@@ -983,6 +991,10 @@
   "appearanceGroundLights": "Cover lights",
   "@appearanceGroundLights": {
     "description": "A choice of Now playing ground: soft lights of the colour of the cover of what plays over the theme's ground."
+  },
+  "appearanceGroundMoving": "Moving cover",
+  "@appearanceGroundMoving": {
+    "description": "A choice of Now playing ground: the cover of what plays, blurred to a wash of its colours that flows slowly while music plays; it holds still while the computer asks for less motion. Not a film or an animated cover: the cover's colours, moving."
   },
   "appearanceGroundTheme": "The theme's",
   "@appearanceGroundTheme": {

@@ -15,6 +15,7 @@ import (
 	"golang.org/x/image/draw"
 
 	"github.com/fzn0x/mixmusic/internal/artwork"
+	"github.com/fzn0x/mixmusic/internal/coverwash"
 )
 
 const (
@@ -44,14 +45,18 @@ type artKey struct {
 	// theme's ground until its inks read on it, for the now playing
 	// ground (nowground.go).
 	ground groundInks
+	// baked bakes the image for the moving cover ground (movingground.go).
+	baked bool
 }
 
 type artEntry struct {
 	// ver counts the entry's changes: what shows the image follows it.
-	ver  *ui.Signal[int]
-	bmp  *ui.Bitmap
-	size int
-	used uint64
+	ver *ui.Signal[int]
+	bmp *ui.Bitmap
+	// baked is the image of a key of baked, whose bitmap is bmp.
+	baked *bakedCover
+	size  int
+	used  uint64
 	// waking is set while a timer waits to try the image again.
 	waking bool
 	// host is the address's host.
@@ -176,20 +181,38 @@ func (a *artworks) getLarge(rawURL string, px int) *ui.Bitmap {
 	return a.lookup(artKey{url: rawURL, px: bucket(px), phosphor: a.phosphor, large: true})
 }
 
-// blurred is get's image blurred once as it loads, by artBlur of its pixels,
-// for a ground that stretches it over a window: the GPU then only stretches
-// it, as blurring it each frame at the window's pixels costs (#764).
-func (a *artworks) blurred(rawURL string, px int) *ui.Bitmap {
-	return a.lookup(artKey{url: rawURL, px: bucket(px), phosphor: a.phosphor, blur: true})
-}
-
-// blurredOn is blurred's image with each pixel moved toward the ground of
-// g until g's inks read on it (readableGround), once as it loads.
+// blurredOn is get's image blurred once as it loads, by artBlur of its
+// pixels, for a ground that stretches it over a window: the GPU then only
+// stretches it, as blurring it each frame at the window's pixels costs
+// (#764). Each pixel is moved toward the ground of g until g's inks read on
+// it (readableGround).
 func (a *artworks) blurredOn(rawURL string, px int, g groundInks) *ui.Bitmap {
 	return a.lookup(artKey{url: rawURL, px: bucket(px), phosphor: a.phosphor, blur: true, ground: g})
 }
 
+// baked is get's image baked for the moving cover ground, once as it
+// loads, and, unless g is zero, moved until g's inks read on it, as
+// blurredOn's is. It is nil until then: none tells that no image is on its
+// way, as there is no address or it failed to load, if only for now.
+func (a *artworks) baked(rawURL string, g groundInks) (c *bakedCover, none bool) {
+	e := a.entry(artKey{url: rawURL, px: coverwash.Size, phosphor: a.phosphor, baked: true, ground: g})
+	if e == nil {
+		return nil, true
+	}
+	return e.baked, e.baked == nil && e.fails > 0
+}
+
 func (a *artworks) lookup(k artKey) *ui.Bitmap {
+	e := a.entry(k)
+	if e == nil {
+		return nil
+	}
+	return e.bmp
+}
+
+// entry is what the cache keeps for k, which loads if it hasn't, or nil for
+// no address.
+func (a *artworks) entry(k artKey) *artEntry {
 	if k.url == "" {
 		return nil
 	}
@@ -220,7 +243,7 @@ func (a *artworks) lookup(k artKey) *ui.Bitmap {
 		e.loading = true
 		go a.fetch(k, e)
 	}
-	return e.bmp
+	return e
 }
 
 // changed tells what shows e's image that it changed.
@@ -252,12 +275,18 @@ func (a *artworks) fetch(k artKey, e *artEntry) {
 	}
 	bmp := ui.NewBitmap(img)
 	w, h := bmp.Size()
+	size := w * h * 4
+	var baked *bakedCover
+	if px, ok := img.(*image.RGBA); ok && k.baked {
+		// Its pixels stay beside the bitmap's.
+		baked, size = &bakedCover{img: px, bmp: bmp}, 2*size
+	}
 	a.update(func() {
 		e.loading = false
 		if a.m[k] != e {
 			return // dropped meanwhile
 		}
-		e.bmp, e.size, e.fails, e.retryAt = bmp, w*h*4, 0, time.Time{}
+		e.bmp, e.baked, e.size, e.fails, e.retryAt = bmp, baked, size, 0, time.Time{}
 		a.bytes += e.size
 		a.evict()
 		e.changed()
@@ -335,6 +364,9 @@ func (a *artworks) load(k artKey) (image.Image, error) {
 	if k.blur {
 		img = blur(img, artBlur)
 	}
+	if k.baked {
+		img = coverwash.Bake(img)
+	}
 	if k.ground != (groundInks{}) {
 		img = readableGround(img, k.ground)
 	}
@@ -342,8 +374,7 @@ func (a *artworks) load(k artKey) (image.Image, error) {
 }
 
 // artBlur is the sigma, in pixels of a 96 px cover, that blurred covers are
-// blurred by: about the 60 points the stage once blurred its ground by on
-// GPU, on a window of 1100 by 680.
+// blurred by: about 60 points, on a window of 1100 by 680.
 const artBlur = 5
 
 // blur blurs img as a Gaussian of sigma pixels, its edges extended so that

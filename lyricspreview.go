@@ -71,20 +71,19 @@ func previewWordsOf(line int) []lyrics.Word {
 // lines are made again, each coming from where the line before put it.
 func (s *shell) lyricPreview() {
 	c := ui.Current()
-	k := &s.lk
 	style := lyricStyleOf(s.set.LyricsStyle)
 	box := ui.Box().Key("lyric-preview").Style(mygostyle.Height(previewHeight), mygostyle.MaxWidth(560), mygostyle.Margin(14, 0), mygostyle.Radius(14), mygostyle.Overflow(mygostyle.Clip),
 		mygostyle.Background(mygostyle.RGB(0, 0, 0))).Label(locales.LyricsPreviewLabel())
-	var b *ui.Bitmap
-	accent := k.accent
-	box.Draw(func(p *ui.Painter, r ui.Rect) { paintStageGround(p, r, b, accent, style.scrim) })
-	// The ground is the cover playing, as it changes and loads.
-	ui.Effect(func() {
-		b = nil
-		if cur, ok := s.play.Get().Current(); ok && len(cur.Track.Artwork) > 0 {
-			b = s.art.blurred(artworkURL(cur.Track.Artwork, 96), 96)
+	// The ground is the cover playing, as it changes and loads. The one it
+	// leaves is of no use when the preview shows again.
+	ground := &s.lyricsView.previewGround
+	ui.OnCleanup(ground.clear)
+	s.coverBehind(box, ground, style, func() (*bakedCover, bool) {
+		cur, ok := s.play.Get().Current()
+		if !ok {
+			return nil, true
 		}
-		box.Repaint()
+		return s.nowBakedCover(cur.Track, groundInks{})
 	})
 	// The made-up song's time, and how far into it the preview is: it starts as
 	// the preview is first made.

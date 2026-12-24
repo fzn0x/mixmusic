@@ -10,6 +10,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"golang.org/x/image/draw"
 
@@ -118,6 +119,50 @@ func (a *artworks) get(rawURL string, px int) *ui.Bitmap {
 		return nil
 	}
 	return a.lookup(artKey{url: rawURL, px: bucket(px), phosphor: a.phosphor})
+}
+
+// held returns what get or, for large, getLarge would, if the cache holds
+// it: it loads nothing, and a binding that reads it doesn't follow it.
+func (a *artworks) held(rawURL string, px int, large bool) *ui.Bitmap {
+	if px <= 0 {
+		return nil
+	}
+	if e := a.m[artKey{url: rawURL, px: bucket(px), phosphor: a.phosphor, large: large}]; e != nil {
+		return e.bmp
+	}
+	return nil
+}
+
+// farAway is a margin past any page's length, for InView: every element
+// that a frame laid out is in view by it.
+const farAway = 1 << 24
+
+// whileInView gives a binding get's picture while e shows, for pictures to
+// load only as they scroll into view, and nil elsewhere, for the cache to
+// let go of them. Only a frame tells whether e shows, so in the first one,
+// it gives what held does, the picture if the cache has it: a cover made
+// again, as with the window, doesn't blink (#1552).
+//
+// first is false for what no frame lays out soon, in a page that doesn't
+// show: it would keep the picture all the while.
+func whileInView(e ui.Element, first bool, held, get func() *ui.Bitmap) func() *ui.Bitmap {
+	shows := e.InView(ui.InViewOptions{})
+	return func() *ui.Bitmap {
+		if shows.Get() {
+			first = false
+			return get()
+		}
+		if !first {
+			return nil
+		}
+		b := held()
+		if b != nil && e.InView(ui.InViewOptions{Margin: style.Pad(farAway)}).Get() {
+			// A frame laid e out, out of view.
+			first = false
+			return nil
+		}
+		return b
+	}
 }
 
 // getLarge is get for a cover shown on its own, as the now playing page

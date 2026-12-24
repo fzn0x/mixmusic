@@ -301,6 +301,12 @@ func (s *shell) showsPage(pg *pageCtx) bool {
 	return pg.path == path || pg.path == panelPath || *pg.sections && section(pg.path) == section(path)
 }
 
+// inSightNow tells whether what is being built shows once it is laid out:
+// not in a page that the router keeps while another shows.
+func (s *shell) inSightNow() bool {
+	return s.cur == nil || ui.Untrack(func() bool { return s.showsPage(s.cur) })
+}
+
 // inPage runs fn, which builds a part of pg: what fn fetches is pg's, and
 // s.pagePath is its path meanwhile. pg is nil for none.
 func (s *shell) inPage(pg *pageCtx, fn func()) {

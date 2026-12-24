@@ -94,17 +94,9 @@ func (s *shell) flatTile(key string, tone int, span tileSpan, columns int, title
 		return
 	}
 	t.Style(style.Padding(16), style.Align(style.Start), style.Justify(style.SpaceBetween), style.Direction(style.Vertical), style.Background(k.tile(tone)))
-	shows := t.InView(ui.InViewOptions{})
 	t.Children(func() {
 		if len(art) > 0 {
-			ui.Image(func() ui.ImageSource {
-				if shows.Get() {
-					if b := s.art.get(artworkURL(art, 600), 600); b != nil {
-						return b
-					}
-				}
-				return nil
-			}).Fit(ui.Cover).Grayscale(true).Style(style.Position(style.Absolute), style.Top(0), style.Right(0), style.Bottom(0), style.Left(0), style.Opacity(0.22))
+			ui.Image(s.tileArt(t, art, 600)).Fit(ui.Cover).Grayscale(true).Style(style.Position(style.Absolute), style.Top(0), style.Right(0), style.Bottom(0), style.Left(0), style.Opacity(0.22))
 		}
 		if texture, ink := k.fx.texture, k.tileText; texture != "" {
 			ui.Box().Style(style.Position(style.Absolute), style.Top(0), style.Right(0), style.Bottom(0), style.Left(0)).PassThrough(true).
@@ -116,6 +108,19 @@ func (s *shell) flatTile(key string, tone int, span tileSpan, columns int, title
 			ui.Text(caption).Style(style.FontSize(k.smallSize()), style.TextColor(k.tileText), style.MaxWidth(style.Percent(66)), style.MaxLines(4))
 		}
 	})
+}
+
+// tileArt is the picture of the tile t, art at px pixels across, while the
+// tile shows.
+func (s *shell) tileArt(t ui.Element, art []media.Image, px int) func() ui.ImageSource {
+	url := artworkURL(art, px)
+	bitmap := whileInView(t, s.inSightNow(), func() *ui.Bitmap { return s.art.held(url, px, false) }, func() *ui.Bitmap { return s.art.get(url, px) })
+	return func() ui.ImageSource {
+		if b := bitmap(); b != nil {
+			return b
+		}
+		return nil
+	}
 }
 
 // cardTile fills t, a tile of the user's own, as the layouts of cards
@@ -132,21 +137,13 @@ func (s *shell) cardTile(t ui.Element, tone int, large bool, title, caption stri
 			style.LetterSpacing(func() float32 { return k.tracking(-0.02, size()) }), style.TextColor(k.text))
 	}
 	if len(art) > 0 {
-		shows := t.InView(ui.InViewOptions{})
 		t.Children(func() {
 			heading()
 			ui.Row().Style(style.Gap(16), style.Align(style.End), style.MinWidth(0)).Children(func() {
 				const side = 136
 				frame := ui.Box().Style(style.Width(side), style.Height(side), style.NoShrink(true), style.Radius(k.radiusSm), style.Background(k.surface3), style.Overflow(style.Clip))
 				frame.Children(func() {
-					ui.Image(func() ui.ImageSource {
-						if shows.Get() {
-							if b := s.art.get(artworkURL(art, 300), 300); b != nil {
-								return b
-							}
-						}
-						return nil
-					}).Fit(ui.Cover).Style(style.Width(side), style.Height(side))
+					ui.Image(s.tileArt(t, art, 300)).Fit(ui.Cover).Style(style.Width(side), style.Height(side))
 				})
 				ui.Column().Style(style.Gap(12), style.MinWidth(0), style.Align(style.Start)).Children(func() {
 					k.labelWeight(ui.Text(caption).Style(style.FontSize(k.bodySize()), style.TextColor(k.text), style.MaxLines(3)))
@@ -185,19 +182,11 @@ func (s *shell) cardRow(t ui.Element, tone int, large bool, title, caption strin
 		side, size = 56, 20*k.scale
 	}
 	t.Style(style.Background(k.surface), s.hover(style.Background(k.surface2)), style.Direction(style.Horizontal), style.Align(style.Center), style.Justify(style.Start), style.Gap(12), style.Padding(12))
-	shows := t.InView(ui.InViewOptions{})
 	t.Children(func() {
 		if len(art) > 0 {
 			side = 72
 			ui.Box().Style(style.Width(side), style.Height(side), style.NoShrink(true), style.Radius(k.radiusSm), style.Background(k.surface3), style.Overflow(style.Clip)).Children(func() {
-				ui.Image(func() ui.ImageSource {
-					if shows.Get() {
-						if b := s.art.get(artworkURL(art, 300), 300); b != nil {
-							return b
-						}
-					}
-					return nil
-				}).Fit(ui.Cover).Style(style.Width(side), style.Height(side))
+				ui.Image(s.tileArt(t, art, 300)).Fit(ui.Cover).Style(style.Width(side), style.Height(side))
 			})
 		} else {
 			ui.Box().Style(style.Width(side), style.Height(side), style.NoShrink(true), style.Radius(k.round(side)), style.Background(k.tile(tone)), style.Align(style.Center), style.Justify(style.Center)).Children(func() {

@@ -667,19 +667,15 @@ func (s *shell) coverAt(key string, images []media.Image, size float32, round, l
 	if key != "" {
 		frame = frame.Key(key)
 	}
-	shows := func() bool { return true }
-	if !now {
-		shows = frame.InView(ui.InViewOptions{}).Get
-	}
 	bitmap := func() *ui.Bitmap {
-		if !shows() {
-			return nil
-		}
 		url, px := s.artAt(images, size), s.artPixels(size)
 		if large {
 			return s.art.getLarge(url, px)
 		}
 		return s.art.get(url, px)
+	}
+	if !now {
+		bitmap = whileInView(frame, s.inSightNow(), func() *ui.Bitmap { return s.art.held(s.artAt(images, size), s.artPixels(size), large) }, bitmap)
 	}
 	frame.Style(style.Background(func() style.Color {
 		if bitmap() == nil {

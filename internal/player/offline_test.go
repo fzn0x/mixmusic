@@ -244,14 +244,7 @@ func TestWaitingControls(t *testing.T) {
 func TestWaitingReported(t *testing.T) {
 	net := newNet(false)
 	h := newNetHarness(t, net)
-	last := func() (n Now) {
-		h.svc.with(func(f *fakeServices) {
-			if len(f.reports) > 0 {
-				n = f.reports[len(f.reports)-1]
-			}
-		})
-		return n
-	}
+	last := func() Now { return lastReport(h) }
 	stopped := func(waiting bool) func(*Player) bool {
 		return func(*Player) bool {
 			n := last()
@@ -363,6 +356,43 @@ func TestRadioWaits(t *testing.T) {
 	h.wait("the radio waiting", func(p *Player) bool { return p.s.Waiting && p.radioWaits && p.atEnd && p.s.Index == 0 })
 	net.set(true)
 	h.wait("x playing", playing("x"))
+}
+
+// lastReport is what the player told the app last.
+func lastReport(h *harness) (n Now) {
+	h.svc.with(func(f *fakeServices) {
+		if len(f.reports) > 0 {
+			n = f.reports[len(f.reports)-1]
+		}
+	})
+	return n
+}
+
+// TestRadioWaitEndsReported tells the app that the radio waits no longer
+// for the network where nothing plays after: it found no songs, or the user
+// went back to the start of the track that ended (#1590). A phone's controls
+// kept telling that it plays on.
+func TestRadioWaitEndsReported(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		end  func(h *harness, net *fakeNet)
+	}{
+		{"no radio", func(_ *harness, net *fakeNet) { net.set(true) }},
+		{"back to the start", func(h *harness, _ *fakeNet) { h.p.Previous() }},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			net := newNet(true)
+			h := newNetHarness(t, net, func(f *fakeServices) { f.settings.Autoplay = true })
+			h.p.PlayTracks(tracks("a"), 0)
+			h.wait("a playing", playing("a"))
+			net.set(false)
+			h.p.Playing(false)
+			h.p.Ended()
+			h.wait("the radio reported waiting", func(p *Player) bool { return p.radioWaits && lastReport(h).Waiting })
+			c.end(h, net)
+			h.wait("the wait's end reported", func(p *Player) bool { return !p.s.Waiting && !lastReport(h).Waiting })
+		})
+	}
 }
 
 // TestWokeRetries gives a stream its tries again once the computer woke.

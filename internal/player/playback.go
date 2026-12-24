@@ -1143,6 +1143,7 @@ func (p *Player) seek(t time.Duration) {
 		p.emit(Progress)
 		return
 	}
+	waited := p.s.Waiting
 	p.endWait()
 	p.s.Position = t
 	p.atEnd = false
@@ -1158,6 +1159,9 @@ func (p *Player) seek(t time.Duration) {
 			// A track loading goes on to play, from t.
 			p.playAt(p.s.Index, t, p.s.Loading)
 		}
+	}
+	if waited {
+		p.report() // the radio waits no longer
 	}
 	p.emit(Progress)
 }

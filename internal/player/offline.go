@@ -83,6 +83,7 @@ func (p *Player) waitRadio() {
 		token := p.loadToken
 		seed, ok := p.radioSeed()
 		if !ok {
+			p.report() // the wait is over, and nothing plays
 			return
 		}
 		p.extendWithRadio(seed, func(added bool, err error) {
@@ -97,6 +98,8 @@ func (p *Player) waitRadio() {
 				p.playAt(i, 0, play)
 			case errors.Is(err, ErrOffline):
 				p.waitRadio() // gone again
+			default:
+				p.report() // no radio: the wait is over, and nothing plays
 			}
 		})
 	})

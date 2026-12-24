@@ -168,7 +168,53 @@ const (
 
 // mainPane shows the page of the router's path. Pages scroll themselves,
 // as pageScroll does, or as lists, which build only the rows in view.
+//
+// On a phone the system shows them as its stack of screens, under its bar.
+// MyGo gives a window's stack to one view of the pages at a time, the one
+// made while no other has it, and reads SystemStack only then. So as the
+// window is made again (view), the pages wait for those before them to go,
+// or the bar would go with those; and they are made again as the
+// full-screen lyrics open and close, which take the bar away (usePhone).
 func (s *shell) mainPane() {
+	c := ui.Current()
+	before, gone := s.here.gone, ui.NewSignal(false)
+	s.here.gone = gone
+	ui.OnCleanup(func() { gone.Set(true) })
+	pages := func() {
+		ui.DynamicOn(func() bool { return s.stageOpen().Get() && s.phone.on }, func(bool) {
+			s.keepField()
+			showPages(s)
+			// The field takes the focus as it is laid out: until then, a
+			// window made again once more needs its name, and under the
+			// lyrics it waits for them to close.
+			c.Post(func() {
+				if !s.stageOpen().Peek() || !s.phone.on {
+					s.here.typing = ""
+				}
+			})
+		})
+	}
+	if before == nil || before.Peek() || !systemBarNames(s) {
+		pages()
+		return
+	}
+	s.keepField()
+	ui.Show(before, pages)
+}
+
+// keepField notes the text field that has the focus, for the one that takes
+// its place as the pages are made again.
+func (s *shell) keepField() {
+	for name, field := range s.fields {
+		if field.Valid() && field.Focused() {
+			s.here.typing = name
+		}
+	}
+}
+
+// showPages shows the router's pages. Tests set it, to follow as they are
+// made and go: a Tester has no system's stack.
+var showPages = func(s *shell) {
 	s.router.View(func(r *ui.Route) { s.page(r) }).Style(style.Grow(1), style.MinWidth(0))
 }
 
@@ -186,6 +232,9 @@ type pageCtx struct {
 	// named is set while a name it took is on its way to title.
 	named *bool
 	keys  map[string]bool
+	// visit is the entry of the history the page is of (visits.go), nil for
+	// the side panel's.
+	visit *visit
 	// sections is set for a page of sections (sectionView), and what is of
 	// it but not of one of them: it shows whichever section does.
 	sections *bool
@@ -199,7 +248,7 @@ func (s *shell) newPage(path string) *pageCtx {
 // partOf is a part of pg, made again on its own: what it fetches is the
 // page's until then.
 func (s *shell) partOf(pg *pageCtx) *pageCtx {
-	return s.madePage(&pageCtx{path: pg.path, title: pg.title, named: pg.named, sections: pg.sections})
+	return s.madePage(&pageCtx{path: pg.path, title: pg.title, named: pg.named, visit: pg.visit, sections: pg.sections})
 }
 
 // sectionOf is the section of pg at path, a part of it that shows alone.
@@ -313,6 +362,7 @@ func (s *shell) page(r *ui.Route) {
 
 // pageOf builds what the page of a route shows.
 func (s *shell) pageOf(r *ui.Route) {
+	s.cur.visit = s.here.visitOf(s.cur.path, ui.Untrack(r.Active))
 	switch {
 	case r.Match("/"):
 		r.Title(locales.ShellTitleHome())

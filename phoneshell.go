@@ -152,7 +152,9 @@ func (s *shell) phoneShell() {
 	var foot ui.Element
 	ui.Row().Key(keyBody).Style(mygostyle.Grow(1), mygostyle.MinHeight(0), mygostyle.Align(mygostyle.Stretch)).Children(func() {
 		ui.Column().Key(keyMain).Style(mygostyle.Grow(1), mygostyle.MinWidth(0)).Children(func() {
-			ui.Show(func() bool { return !s.router.InSystemStack() && s.router.CanGoBack() }, s.phoneTopBar)
+			// Read again as the full-screen lyrics close: a window made again
+			// while they showed has no system's bar until then.
+			ui.Show(func() bool { return !s.stageOpen().Get() && !systemBarNames(s) && s.router.CanGoBack() }, s.phoneTopBar)
 			ui.Show(func() bool { return section(s.router.Path()) == "search" }, func() {
 				ui.Row().Key(keyTop).Style(mygostyle.NoShrink(true), mygostyle.Padding(8, phoneGutter)).Children(func() { s.searchField() })
 			})

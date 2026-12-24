@@ -753,13 +753,20 @@ bar or side panel:
 
 The router shows its pages as the system's stack (`Router.SystemStack`):
 under UIKit's navigation bar on iOS, with its swipe back from the left
-edge, and under Material's toolbar on Android, each with the page's title
-(`Route.Title`) and a way back. Where the system shows no bar, as in the
-tests, a page reached from another has a bar of its own, with the way back
-and, once a playlist's or an album's head scrolled away, the head. MyGo
-keeps the window's content inside the phone's bars and cutout, and the
-tabs reach under the home bar. The status bar's icons follow the theme:
-light over a dark one, dark over a light one (`setBarStyle`).
+edge, and under Material's toolbar on Android, each with the page's
+title (`Route.Title`) and a way back. Where the system shows no bar, as
+in the tests, a page reached from another has a bar of its own, with the
+way back and, once a playlist's or an album's head scrolled away, the
+head. MyGo gives the system's bar to one view of the pages at a time: as
+the window is made again, for a theme, a text size or the colour of the
+song that plays, the new pages wait for those before them to go, or the
+bar would go with those (`mainPane`). The full-screen lyrics take the
+bar away: the pages are made again as they open and close. Each page
+goes on from where its visit was scrolled, those behind the one shown
+too (`visits.go`), and the search field from its focus (`keepField`).
+MyGo keeps the window's content inside the phone's bars and cutout, and
+the tabs reach under the home bar. The status bar's icons follow the
+theme: light over a dark one, dark over a light one (`setBarStyle`).
 `phoneshell_test.go` holds the window at 390 by 844 and 360 by 800 DIPs,
 with the bars' insets, and taps it with a finger.
 

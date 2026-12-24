@@ -95,6 +95,396 @@ func TestPhoneLayoutFollowsWidth(t *testing.T) {
 	}
 }
 
+// TestPhoneKeepsTheSystemsBar makes the pages again, as the theme changes,
+// once those before them have gone: the system's bar is of the pages made
+// while no others have it, so with both at once, a phone lost it. The page
+// goes on from where it was scrolled. The full-screen lyrics take the bar
+// away while they show, and leave no other in its place, also when the
+// window is made again as they do.
+func TestPhoneKeepsTheSystemsBar(t *testing.T) {
+	asDevice(t, "android", 390, 844)
+	defer func(names func(*shell) bool, pages func(*shell)) { systemBarNames, showPages = names, pages }(systemBarNames, showPages)
+	systemBarNames = func(s *shell) bool { return s.router.SystemStack }
+	show, live, most, made := showPages, 0, 0, 0
+	showPages = func(s *shell) {
+		live, made = live+1, made+1
+		most = max(most, live)
+		ui.OnCleanup(func() { live-- })
+		show(s)
+	}
+	s, tt := stageOn(t, stageSong, time.Second, false)
+	s.toggleStage()
+	tt.Resize(390, 844)
+	s.navigate("/settings/appearance")
+	settle(tt)
+	s.hereOf("").scroll.ScrollTo(0, 300)
+	settle(tt)
+	check := func(after string, times int, bar bool) {
+		t.Helper()
+		settle(tt)
+		if made != times || live != 1 {
+			t.Errorf("after %s, the pages were made %d times, %d of them show", after, made, live)
+		}
+		if s.router.SystemStack != bar {
+			t.Errorf("after %s, the system's bar shows: %v", after, !bar)
+		}
+		if y := s.hereOf("").scroll.Y(); y != 300 {
+			t.Errorf("after %s, the page is scrolled to %v", after, y)
+		}
+		made = 0
+	}
+	most, made = 0, 0
+	for _, theme := range []string{"daylight", "mix"} {
+		wear(s, theme, nil)
+		check(theme, 1, true)
+	}
+	if most != 1 {
+		t.Errorf("%d views of the pages were made at once", most)
+	}
+	s.toggleStage()
+	check("the lyrics opened", 1, false)
+	wear(s, "daylight", nil)
+	check("the theme changed under the lyrics", 1, false)
+	s.toggleStage()
+	check("the lyrics closed", 1, true)
+	if _, ok := tt.Find(locales.TopbarBack()); ok {
+		t.Error("the window shows a way back of its own under the system's bar")
+	}
+}
+
+// TestPhonePagesKeepTheirPlace makes the pages again, for another theme and
+// for the full-screen lyrics: the page behind the one shown is where it was
+// scrolled as the user goes back to it, and at its top as they visit it
+// anew. The field the user types in keeps the focus, for the phone's
+// keyboard to stay, though its page goes before the new one is made.
+func TestPhonePagesKeepTheirPlace(t *testing.T) {
+	asDevice(t, "android", 390, 844)
+	defer func(names func(*shell) bool) { systemBarNames = names }(systemBarNames)
+	systemBarNames = func(s *shell) bool { return s.router.SystemStack }
+	s, tt := stageOn(t, stageSong, time.Second, false)
+	s.toggleStage()
+	tt.Resize(390, 844)
+	at := func(when string, want float32) {
+		t.Helper()
+		settle(tt)
+		if y := s.hereOf("").scroll.Y(); y != want {
+			t.Errorf("%s, %s is scrolled to %v, want %v", when, s.router.Path(), y, want)
+		}
+	}
+	for name, again := range map[string]func(){
+		"another theme": func() { wear(s, "daylight", nil) },
+		"the lyrics":    func() { s.toggleStage(); settle(tt); s.toggleStage() },
+	} {
+		s.navigate("/settings/appearance")
+		settle(tt)
+		s.hereOf("").scroll.ScrollTo(0, 300)
+		settle(tt)
+		s.navigate("/stats")
+		settle(tt)
+		again()
+		settle(tt)
+		s.router.Back()
+		at("back after "+name, 300)
+		s.navigate("/stats")
+		settle(tt)
+		again()
+		wear(s, "mix", nil)
+		settle(tt)
+		s.navigate("/settings/appearance")
+		at("anew after "+name, 0)
+	}
+	s.navigate("/settings")
+	settle(tt)
+	label := locales.SettingsSearchLabel()
+	tt.Click(label)
+	settle(tt)
+	for i, theme := range []string{"daylight", "mix"} {
+		tt.Type([]string{"so", "ng"}[i])
+		settle(tt)
+		wear(s, theme, nil)
+		settle(tt)
+		if !tt.Focused(label) {
+			t.Errorf("the settings' search lost the focus as the theme became %s", theme)
+		}
+	}
+	if box, ok := tt.AccessByRole(ui.RoleTextField, label); !ok || box.Value != "song" {
+		t.Errorf("song typed through two themes, the settings' search is %+v", box)
+	}
+	s.toggleStage()
+	settle(tt)
+	if tt.Focused(label) {
+		t.Error("the settings' search has the focus under the lyrics")
+	}
+	s.toggleStage()
+	settle(tt)
+	if !tt.Focused(label) {
+		t.Error("the settings' search lost the focus to the lyrics, which closed")
+	}
+	s.navigate("/stats")
+	settle(tt)
+	s.navigate("/settings")
+	settle(tt)
+	if tt.Focused(label) {
+		t.Error("a later visit to the settings gives their search the focus")
+	}
+}
+
+// TestPagesKeepTheirOwnPlace makes the pages again, on a phone as the
+// full-screen lyrics close and on a computer for another theme: only the
+// visit scrolled goes on from its place, and only until the user scrolls it
+// elsewhere.
+func TestPagesKeepTheirOwnPlace(t *testing.T) {
+	for _, w := range []int{390, 1280} {
+		open := func() (s *shell, tt *ui.Tester, again func()) {
+			if w > 600 {
+				s = newTestShell(t)
+				tt = testerOf(t, s, w, 820)
+				theme := 0
+				return s, tt, func() {
+					theme = 1 - theme
+					wear(s, []string{"mix", "daylight"}[theme], nil)
+					settle(tt)
+				}
+			}
+			asDevice(t, "android", 390, 844)
+			s, tt = stageOn(t, stageSong, time.Second, false)
+			s.toggleStage()
+			tt.Resize(390, 844)
+			return s, tt, func() {
+				for range 2 {
+					s.toggleStage()
+					settle(tt)
+				}
+			}
+		}
+		visit := func(s *shell, tt *ui.Tester, path string, y float32) {
+			t.Helper()
+			s.navigate(path)
+			settle(tt)
+			s.hereOf("").scroll.ScrollTo(0, y)
+			settle(tt)
+		}
+		// The place shows, as the page scrolled counts for the visit made last.
+		box := func(tt *ui.Tester) float32 {
+			t.Helper()
+			r, ok := tt.Find(locales.SettingsSearchLabel())
+			if !ok {
+				t.Fatalf("%d wide, no settings: %q", w, tt.Texts())
+			}
+			return r.Y
+		}
+
+		// A section picked shows from where the page is, whatever an older
+		// visit to it scrolled to.
+		s, tt, again := open()
+		visit(s, tt, "/settings/playback", 900)
+		visit(s, tt, "/stats", 0)
+		visit(s, tt, "/settings", 0)
+		top := box(tt)
+		again()
+		if err := tt.Click(locales.SettingsTabPlayback()); err != nil {
+			t.Fatal(err)
+		}
+		settle(tt)
+		if y := box(tt); !stillAt(y, top) {
+			t.Errorf("%d wide, a section an older visit scrolled shows the search box at %v, not %v", w, y, top)
+		}
+		// The page of sections stays as one is picked, and its place with it.
+		s, tt, again = open()
+		visit(s, tt, "/settings", 0)
+		if err := tt.Click(locales.SettingsTabPlayback()); err != nil {
+			t.Fatal(err)
+		}
+		settle(tt)
+		s.hereOf("").scroll.ScrollTo(0, 100)
+		settle(tt)
+		again()
+		if y := box(tt); !stillAt(y, top-100) {
+			t.Errorf("%d wide, a section picked and scrolled, then made again, shows the search box at %v, not %v", w, y, top-100)
+		}
+
+		// Two visits to a page keep a place each, whichever shows as the
+		// window is made again, once or twice.
+		const page = "/settings/appearance"
+		place := func(when string, want float32) {
+			t.Helper()
+			settle(tt)
+			if y := top - box(tt); !stillAt(y, want) {
+				t.Errorf("%d wide, %s, the page is scrolled to %v, not %v", w, when, y, want)
+			}
+		}
+		for _, times := range []int{0, 1, 2} {
+			s, tt, again = open()
+			remake := func() {
+				for range times {
+					again()
+				}
+			}
+			visit(s, tt, page, 150)
+			visit(s, tt, "/stats", 0)
+			visit(s, tt, page, 300)
+			remake()
+			place("the second visit made again", 300)
+			s.router.Back()
+			settle(tt)
+			remake()
+			s.router.Back()
+			place("back at the first visit", 150)
+			remake()
+			place("the first visit made again", 150)
+			s.router.Go(2)
+			place("forward at the second visit", 300)
+			s.router.Go(-2)
+			settle(tt)
+			// Another page takes the place of those after it.
+			visit(s, tt, "/library", 0)
+			remake()
+			s.router.Back()
+			place("back from another page", 150)
+			remake()
+			visit(s, tt, page+"?q=zzz", 0)
+			visit(s, tt, "/stats", 0)
+			visit(s, tt, page, 0)
+			place("a third visit", 0)
+		}
+
+		// The sections of one page keep a place each.
+		for _, y := range []float32{120, 900} {
+			for _, after := range []string{"", "made again", "from another page, made again"} {
+				s, tt, again = open()
+				visit(s, tt, "/settings/playback", 0)
+				visit(s, tt, page, y)
+				visit(s, tt, "/settings/accounts", 0)
+				back := -1
+				if after == "from another page, made again" {
+					visit(s, tt, "/stats", 0)
+					back = -2
+				}
+				if after != "" {
+					again()
+				}
+				s.router.Go(back)
+				place("back at a section "+after, y)
+			}
+		}
+
+		// A swipe back makes the page before it goes there.
+		swipe := func(finish bool) {
+			g := s.router.BeginBack()
+			for i := range 5 {
+				g.Update(float32(i+1) / 6)
+				tt.Frame()
+			}
+			if finish {
+				g.Finish()
+			} else {
+				g.Cancel()
+			}
+			settle(tt)
+		}
+		if w < 600 {
+			s, tt, again = open()
+			visit(s, tt, page, 150)
+			visit(s, tt, "/library", 0)
+			visit(s, tt, page, 300)
+			again()
+			swipe(false)
+			again()
+			place("a swipe back given up, and made again", 300)
+			s.router.Back()
+			settle(tt)
+			again()
+			shown := s.hereOf("")
+			swipe(false)
+			if s.hereOf("") != shown || s.hereOf("/library") != shown {
+				t.Error("a swipe back given up has the page shown be the one before it")
+			}
+			swipe(true)
+			place("swiped back to", 150)
+			// What a section reads makes it again while its own page shows.
+			own := false
+			for pg := range s.pages {
+				own = own || pg.path == page && !*pg.sections
+			}
+			if !own {
+				t.Error("swiped back to, the section shown isn't held as its page's")
+			}
+
+			// A page replaced by the one before it is a page of its own beside
+			// it.
+			for _, finish := range []bool{false, true} {
+				s, tt, again = open()
+				visit(s, tt, page, 150)
+				visit(s, tt, "/stats", 0)
+				s.router.Replace(page)
+				settle(tt)
+				s.hereOf("").scroll.ScrollTo(0, 300)
+				settle(tt)
+				again()
+				shown := s.hereOf("")
+				swipe(finish)
+				if finish {
+					place("swiped back to the page beside it", 150)
+					continue
+				}
+				if s.hereOf("") != shown {
+					t.Error("a swipe back given up has the page beside the one shown take its place")
+				}
+				shown.scroll.ScrollTo(0, 500)
+				settle(tt)
+				again()
+				place("a swipe back given up beside its like, and made again", 500)
+			}
+		}
+
+		// A place the page isn't tall enough for any more waits until it is
+		// again, and is given up as the user scrolls elsewhere.
+		sc := s.hereOf("").scroll
+		sc.ScrollTo(0, sc.MaxY())
+		settle(tt)
+		was := sc.Y()
+		text := func(scale float64) {
+			s.setPref(func(st *settings.Settings) { st.FontScale = scale })
+			s.restyle()
+			settle(tt)
+			sc = s.hereOf("").scroll
+		}
+		visit(s, tt, "/stats", 0)
+		text(0.9)
+		s.router.Back()
+		settle(tt)
+		sc = s.hereOf("").scroll
+		if sc.Y() >= was || sc.Y() != sc.MaxY() {
+			t.Errorf("%d wide, left at its end, %v, the page is at %v of %v with smaller text", w, was, sc.Y(), sc.MaxY())
+		}
+		if text(1); sc.Y() != was {
+			t.Errorf("%d wide, the text as large again, the page is at %v, not %v", w, sc.Y(), was)
+		}
+		text(0.9)
+		if w < 600 {
+			// However slowly a finger does.
+			const step, steps = 0.4, 100
+			tt.FingerDown(pt(200, 300))
+			for i := range steps {
+				tt.FingerMove(pt(200, 300+step*float32(i+1)))
+				tt.Frame()
+			}
+			if y, end := sc.Y(), sc.MaxY(); y > end-step*steps/2 {
+				t.Errorf("a finger drags the page slowly from its end, %v, to %v", end, y)
+			}
+			tt.FingerUp(pt(200, 300+step*steps))
+			settle(tt)
+		}
+		sc.ScrollTo(0, 100)
+		settle(tt)
+		tt.Resize(float32(w), 760)
+		settle(tt)
+		if y := sc.Y(); y != 100 {
+			t.Errorf("%d wide, scrolled to 100, the page went to %v as the window shrank", w, y)
+		}
+	}
+}
+
 // TestPhoneTabs goes from tab to tab of the phone's bar with a finger. A
 // tab starts the history afresh, with no way back to another; a page it
 // opens has a way back, in the window's own bar where the system shows
@@ -206,7 +596,8 @@ func TestPhoneHeadsUnderTheSystemBar(t *testing.T) {
 			t.Errorf("under the system's bar, %s shows %q %d times, %d without it", page.path, head, after[head], before[head])
 		}
 		for text, n := range before {
-			if text != head && after[text] < n {
+			// The window's own way back goes too: the system's bar has one.
+			if text != head && text != locales.TopbarBack() && after[text] < n {
 				t.Errorf("under the system's bar, %q went with %s's heading", text, page.path)
 			}
 		}

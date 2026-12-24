@@ -33,6 +33,9 @@ type pageHere struct {
 	// it scrolled there.
 	layout int
 	at     float32
+	// showing is the visit whose section a page of sections shows, or
+	// showed last.
+	showing *visit
 	// bar is what the top bar shows of the page's head once it scrolled
 	// away, nil for a page without one, and barAt how far the page
 	// scrolls before it does: until the head's buttons are half under
@@ -57,6 +60,15 @@ type shownPage struct {
 	ver *ui.Signal[int]
 	// none stands for the page shown while no page told of itself.
 	none *pageHere
+	// visits are the router's history, with the page of each, and at the one
+	// shown (visits.go).
+	visits []*visit
+	at     int
+	// typing is the text field that had the focus as the window is made
+	// again, by name, while the page shown is made (keepField), and gone
+	// tells when the pages made last have gone (mainPane).
+	typing string
+	gone   *ui.Signal[bool]
 }
 
 // ready makes what the shell's here keeps, once.
@@ -66,6 +78,20 @@ func (sp *shownPage) ready() {
 	}
 	sp.pages = map[string]*pageHere{}
 	sp.ver = ui.NewSignal(0)
+}
+
+// hold has the page shown at path be pg while what is being made lasts.
+func (sp *shownPage) hold(path string, pg *pageHere) {
+	c := ui.Current()
+	sp.pages[path] = pg
+	tell := func() { sp.ver.Set(sp.ver.Peek() + 1) }
+	c.Post(tell)
+	ui.OnCleanup(func() {
+		if sp.pages[path] == pg {
+			delete(sp.pages, path)
+		}
+		c.Post(tell)
+	})
 }
 
 // newPageHere is the state of a page of path.
@@ -80,10 +106,14 @@ func newPageHere(path string, gutter float32) *pageHere {
 func (s *shell) hereOf(path string) *pageHere {
 	sp := &s.here
 	sp.ready()
+	sp.ver.Get()
 	if path == "" {
 		path = s.router.Path()
+		// The history may hold another visit to it.
+		if v := sp.visits[sp.at]; v.path == path && v.page != nil {
+			return v.page
+		}
 	}
-	sp.ver.Get()
 	return sp.pages[path]
 }
 
@@ -110,33 +140,25 @@ func (s *shell) showPage(page ui.Element) *ui.ScrollState {
 	pg := newPageHere(path, s.lk.gutter)
 	pg.layout = s.layout.Peek()
 	// Laid out again, for a phone or a computer, the page goes on from
-	// where the one before it is (#896).
-	if was := sp.pages[path]; was != nil && was.layout != pg.layout && was.at > 0 {
-		back := was.at
-		done := false
-		// There is no room to scroll until it is laid out as tall.
-		ui.Watch(pg.scroll.MaxY, func(most, _ float32) {
-			if done || most <= 0 {
-				return
+	// where the one before it is (#896), once it is as tall, unless the user
+	// scrolled it by then. A window made again meanwhile takes the place on.
+	pg.at = sp.take(s.cur.visit, pg)
+	type at struct{ y, most float32 }
+	going, put := pg.at > 0, float32(0)
+	ui.Watch(func() at { return at{pg.scroll.Y(), pg.scroll.MaxY()} }, func(v, was at) {
+		switch {
+		case s.layout.Peek() != pg.layout:
+		case going && stillAt(v.y, min(put, v.most)):
+			// There is no room to scroll until it is laid out.
+			if v.most != was.most {
+				put, going = min(pg.at, v.most), v.most < pg.at
+				pg.scroll.ScrollTo(0, put)
 			}
-			done = most >= back
-			pg.scroll.ScrollTo(0, min(back, most))
-		})
-	}
-	sp.pages[path] = pg
-	c := ui.Current()
-	ui.Watch(pg.scroll.Y, func(y, _ float32) {
-		if s.layout.Peek() == pg.layout {
-			pg.at = max(y, 0)
+		default:
+			going, pg.at = false, max(v.y, 0)
 		}
 	})
-	c.Post(func() { sp.ver.Set(sp.ver.Peek() + 1) })
-	ui.OnCleanup(func() {
-		if sp.pages[path] == pg {
-			delete(sp.pages, path)
-		}
-		c.Post(func() { sp.ver.Set(sp.ver.Peek() + 1) })
-	})
+	sp.hold(path, pg)
 	ui.Watch(page.Size().Get, func(v, _ ui.Size) {
 		if v.Height > 0 {
 			pg.view = v.Height
@@ -148,19 +170,11 @@ func (s *shell) showPage(page ui.Element) *ui.ScrollState {
 // alsoAt has the page shown at path be pg while what is being made, a
 // section of it, lasts.
 func (s *shell) alsoAt(pg *pageHere, path string) {
-	sp, c := &s.here, ui.Current()
+	sp := &s.here
 	if was := sp.pages[path]; was == pg || pg == sp.none {
 		return
 	}
-	sp.pages[path] = pg
-	tell := func() { sp.ver.Set(sp.ver.Peek() + 1) }
-	c.Post(tell)
-	ui.OnCleanup(func() {
-		if sp.pages[path] == pg {
-			delete(sp.pages, path)
-		}
-		c.Post(tell)
-	})
+	sp.hold(path, pg)
 }
 
 // scrollOf is where pg scrolled: capture mode scrolls the pages itself.

@@ -127,6 +127,11 @@ func (s *shell) toggleStage() {
 	case cur.Track.IsEpisode():
 		s.tell(notice(locales.LyricsStagePodcast()))
 	default:
+		if s.phone.on {
+			// The page's field has the focus again as the stage closes,
+			// though the page is made again by then (mainPane).
+			s.keepField()
+		}
 		open.Set(true)
 	}
 }

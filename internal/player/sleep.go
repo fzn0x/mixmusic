@@ -335,6 +335,9 @@ func (p *Player) sleepPlaying() bool {
 // nothing playing, the timer ends, and what is paused at volume 0 stays
 // paused.
 func (p *Player) sleepRanOut() {
+	if p.zero.uid != "" {
+		p.otherUser() // nor does it play once another app is quiet
+	}
 	p.zeroListener()
 	_, has := p.s.Current()
 	switch {

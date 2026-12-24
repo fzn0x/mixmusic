@@ -151,16 +151,32 @@ func TestPauseAtZeroLoading(t *testing.T) {
 	}
 }
 
-// slowDevice is a Spotify Connect device that takes a track once play is
-// closed.
+// slowDevice is a Spotify Connect device that takes a command once a gate
+// it has for it is closed.
 type slowDevice struct {
 	*fakeDevice
-	play chan struct{}
+	play, pause, resume chan struct{}
+}
+
+func opens(gate chan struct{}) {
+	if gate != nil {
+		<-gate
+	}
 }
 
 func (d slowDevice) Play(ctx context.Context, tr media.Track, at time.Duration) error {
-	<-d.play
+	opens(d.play)
 	return d.fakeDevice.Play(ctx, tr, at)
+}
+
+func (d slowDevice) Pause(ctx context.Context) error {
+	opens(d.pause)
+	return d.fakeDevice.Pause(ctx)
+}
+
+func (d slowDevice) Resume(ctx context.Context) error {
+	opens(d.resume)
+	return d.fakeDevice.Resume(ctx)
 }
 
 // elsewhere has what plays on Spotify Connect play elsewhere, as the app
@@ -196,7 +212,7 @@ func zeroConnect(t *testing.T, fd *fakeDevice, d Device, services func(*fakeHear
 func TestPauseAtZeroConnect(t *testing.T) {
 	t.Run("elsewhere, loading", func(t *testing.T) {
 		fd := &fakeDevice{}
-		d := slowDevice{fd, make(chan struct{})}
+		d := slowDevice{fakeDevice: fd, play: make(chan struct{})}
 		h := zeroConnect(t, fd, d, func(f *fakeHearing) Services { return elsewhere{f} })
 		h.wait("a loading", func(p *Player) bool { return p.s.Loading })
 		h.p.SetVolume(0)
@@ -220,6 +236,99 @@ func TestPauseAtZeroConnect(t *testing.T) {
 	})
 }
 
+// TestPauseAtZeroSlowSpotify turns the volume to 0 before Spotify answers
+// the listener's own Pause or Play: what they asked counts, not what
+// Spotify still does.
+func TestPauseAtZeroSlowSpotify(t *testing.T) {
+	here := func(f *fakeHearing) Services { return f }
+	t.Run("paused", func(t *testing.T) {
+		fd := &fakeDevice{}
+		d := slowDevice{fakeDevice: fd, pause: make(chan struct{})}
+		h := zeroConnect(t, fd, d, here)
+		h.wait("a playing", playing("a"))
+		h.p.Pause()
+		h.p.SetVolume(0)
+		close(d.pause)
+		h.wait("paused", stopped)
+		h.p.SetVolume(0.5)
+		time.Sleep(50 * time.Millisecond)
+		if !h.paused() {
+			t.Error("the volume played what the listener paused")
+		}
+	})
+	t.Run("played", func(t *testing.T) {
+		fd := &fakeDevice{}
+		d := slowDevice{fakeDevice: fd, resume: make(chan struct{})}
+		h := zeroConnect(t, fd, d, here)
+		h.wait("a playing", playing("a"))
+		h.p.Pause()
+		h.wait("paused", stopped)
+		h.p.Play()
+		h.p.SetVolume(0)
+		h.on(func(p *Player) {
+			if cur, _ := p.s.Current(); p.zero.uid != cur.UID {
+				t.Error("what the listener played doesn't wait for the volume")
+			}
+		})
+		close(d.resume)
+	})
+	// Once Spotify answered, what it does counts again.
+	t.Run("paused in Spotify's app", func(t *testing.T) {
+		connectTick, connectAskEvery, connectSettle = 5*time.Millisecond, 10*time.Millisecond, 0
+		t.Cleanup(func() { connectTick, connectAskEvery, connectSettle = time.Second, 3*time.Second, 5*time.Second })
+		fd := &fakeDevice{}
+		h := zeroConnect(t, fd, fd, here)
+		h.wait("a playing", playing("a"))
+		h.p.Pause()
+		h.wait("paused", stopped)
+		h.p.Play()
+		h.wait("a playing again", playing("a"))
+		fd.change(func(s *DeviceState) { s.Playing, s.Progress = false, 10*time.Second })
+		h.wait("paused there", stopped)
+		h.p.SetVolume(0)
+		h.p.SetVolume(0.5)
+		time.Sleep(50 * time.Millisecond)
+		if !h.paused() {
+			t.Error("the volume played what the listener paused in Spotify's app")
+		}
+	})
+}
+
+// TestPauseAtZeroLoadingPause presses Pause while the track loads, which
+// changes nothing, then turns the volume to 0 as it plays: it pauses.
+func TestPauseAtZeroLoadingPause(t *testing.T) {
+	gate := make(chan struct{})
+	h := newHarnessWith(t, Saved{}, func(f *fakeServices) Services { return &fakeHearing{fakeServices: f} }, func(f *fakeServices) {
+		f.settings.PauseAtZero = true
+		f.prepare = func(tr media.Track) (Source, error) { <-gate; return streamOf(tr), nil }
+	})
+	h.p.PlayTracks(tracks("a"), 0)
+	h.wait("a loading", func(p *Player) bool { return p.s.Loading })
+	h.p.Pause()
+	close(gate)
+	h.wait("a playing", playing("a"))
+	h.p.SetVolume(0)
+	h.wait("paused", stopped)
+}
+
+// TestPauseAtZeroLabel turns the volume to 0 while the next track's label
+// is checked: the skip stands, and the track before isn't loaded again.
+func TestPauseAtZeroLabel(t *testing.T) {
+	h, l := newLabeled(t, Saved{}, nil, func(f *fakeServices) { f.settings.PauseAtZero = true })
+	h.p.PlayTracks(tracks("a", "b", "c"), 0)
+	h.wait("a playing", playing("a"))
+	gate := make(chan struct{})
+	l.lmu.Lock()
+	l.gate = gate
+	delete(l.known, "yt:b")
+	l.lmu.Unlock()
+	h.p.Next()
+	h.wait("b checked", func(p *Player) bool { return p.passing.gate != nil })
+	h.p.SetVolume(0)
+	close(gate)
+	h.wait("b playing", playing("b"))
+}
+
 // TestPauseAtZeroSleep plays nothing once the sleep timer ran out over
 // music paused at volume 0: the volume goes up in the morning.
 func TestPauseAtZeroSleep(t *testing.T) {
@@ -233,6 +342,23 @@ func TestPauseAtZeroSleep(t *testing.T) {
 	time.Sleep(30 * time.Millisecond)
 	if !h.paused() {
 		t.Error("the volume played on after the sleep timer")
+	}
+}
+
+// TestPauseAtZeroSleepOther plays nothing either once another app is quiet,
+// where the music waited for it and for the volume as the timer ran out.
+func TestPauseAtZeroSleepOther(t *testing.T) {
+	quickSleep(t)
+	h, f := otherHarness(t, func(o *settings.OtherApps) { o.Resume = true }, func(f *fakeHearing) { f.settings.PauseAtZero = true })
+	f.hear(Heard{Sound: true})
+	h.wait("paused", stopped)
+	h.p.SetVolume(0)
+	h.p.StartSleep(SleepTimer{Mode: SleepMinutes, N: 1})
+	h.wait("the timer over", func(p *Player) bool { return h.told("The sleep timer ran out with nothing playing") && noSleep(p) })
+	f.hear(Heard{})
+	time.Sleep(otherQuietFor + 80*time.Millisecond)
+	if !h.paused() {
+		t.Error("the music played on after the sleep timer")
 	}
 }
 

@@ -12,21 +12,15 @@ package player
 // device, a Spotify Connect device elsewhere and a room's shared music
 // (OtherSounds.PlaysHere).
 //
-// The engine and Spotify tell that the music plays, or stopped, a while
-// after they were asked. So what the listener does is taken from their
-// Play and Pause (zeroListener), never from State.Playing.
+// The engine tells that the music plays, or stopped, a moment after it was
+// asked, and Spotify up to seconds after. Until then, what was asked last
+// counts, not State.Playing (zeroPlaying). And that the listener played or
+// paused is taken from their Play and Pause alone (zeroListener).
 
 import (
-	"time"
-
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/settings"
 )
-
-// zeroPlaysIn is how long music played on may take until the state tells
-// it plays: the volume that comes back to 0 meanwhile pauses it all the
-// same.
-const zeroPlaysIn = 3 * time.Second
 
 // zeroState is what the player keeps of pausing at volume 0, on its
 // goroutine.
@@ -36,9 +30,10 @@ type zeroState struct {
 	// uid is the entry that waits, paused, for the volume to go up, or ""
 	// for none.
 	uid string
-	// back is the entry played on last, at backAt.
-	back   string
-	backAt time.Time
+	// asked is the entry last asked to play, or to pause as play says,
+	// until the state tells it does: "" for none.
+	asked string
+	play  bool
 }
 
 // zeroSettings takes in the settings.
@@ -51,7 +46,22 @@ func (p *Player) zeroSettings(s settings.Settings) {
 
 // zeroListener takes in the listener's Play or Pause, or their sleep timer
 // running out: the volume plays nothing on.
-func (p *Player) zeroListener() { p.zero.uid, p.zero.back = "", "" }
+func (p *Player) zeroListener() { p.zero.uid = "" }
+
+// zeroAsked takes in the music being asked to play, or to pause.
+func (p *Player) zeroAsked(play bool) {
+	cur, _ := p.s.Current()
+	p.zero.asked, p.zero.play = cur.UID, play
+}
+
+// zeroPlaying reports whether the current entry, of uid, plays, or is to:
+// as it was asked last, where the state doesn't tell it yet.
+func (p *Player) zeroPlaying(uid string) bool {
+	if p.zero.asked == uid {
+		return p.zero.play
+	}
+	return p.s.Playing || p.s.Waiting && p.s.WillPlay
+}
 
 // zeroVolume takes in a volume the listener set, which was was before.
 func (p *Player) zeroVolume(was float64) {
@@ -86,40 +96,45 @@ func (p *Player) zeroPause() {
 	if !ok {
 		return
 	}
-	z := &p.zero
+	if g := p.passing.gate; g != nil && g.token == p.loadToken {
+		return // the next track's label is checked: it is what plays then
+	}
 	switch {
 	case p.s.Loading:
 		p.playAt(p.s.Index, p.s.Position, false)
-	case p.s.Playing, p.s.Waiting && p.s.WillPlay, z.back == cur.UID && time.Since(z.backAt) < zeroPlaysIn:
+	case p.zeroPlaying(cur.UID):
 		p.pause()
 	case p.otherHolds(cur) && p.other.set.Resume:
 	default:
 		return
 	}
-	z.uid, z.back = cur.UID, ""
+	p.zero.uid = cur.UID
 }
 
 // zeroReturn plays what zeroPause paused, if it is still there: not on a
 // cast device chosen meanwhile, and once another app that sounds is quiet
 // (otherReturn).
 func (p *Player) zeroReturn() {
-	z := &p.zero
-	uid := z.uid
-	z.uid = ""
+	uid := p.zero.uid
+	p.zero.uid = ""
 	if cur, ok := p.s.Current(); uid == "" || !ok || cur.UID != uid || p.s.Remote || p.otherHolds(cur) {
 		return
 	}
-	z.back, z.backAt = uid, time.Now()
 	p.play()
 }
 
 // zeroSync follows the state after each task: another track is the
-// listener's.
+// listener's, and what was asked is done, or failed.
 func (p *Player) zeroSync() {
-	if p.zero.uid == "" {
+	z := &p.zero
+	if z.uid == "" && z.asked == "" {
 		return
 	}
-	if cur, ok := p.s.Current(); !ok || cur.UID != p.zero.uid {
-		p.zero.uid = ""
+	cur, _ := p.s.Current()
+	if z.uid != cur.UID {
+		z.uid = ""
+	}
+	if z.asked != cur.UID || z.play == p.s.Playing || p.s.Error != "" {
+		z.asked = ""
 	}
 }

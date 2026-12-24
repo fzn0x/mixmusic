@@ -1088,6 +1088,7 @@ func (p *Player) play() {
 	if p.s.Loading {
 		return // it plays once loaded
 	}
+	p.zeroAsked(true)
 	if _, ok := p.s.Current(); !ok {
 		if i := p.s.nextIndex(); i >= 0 {
 			p.playAt(i, 0, true)
@@ -1127,6 +1128,7 @@ func (p *Player) pause() {
 	if p.s.Loading {
 		return // a track loading plays: only another track stops it
 	}
+	p.zeroAsked(false)
 	if p.connect.active() {
 		p.connect.pause()
 		return

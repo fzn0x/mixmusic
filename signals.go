@@ -298,10 +298,14 @@ func (s *shell) touch() { s.viewVer.Set(s.viewVer.Peek() + 1) }
 // touchFreed is touch for what changes by itself, as a play counted or a
 // like made elsewhere, rather than by what the user does in the part shown:
 // while a slider is held, the islands stay, which made again would take it
-// from under the hand (#1584), and are made as it lets go (slideHold).
+// from under the hand (#1584), and are made as it lets go (slideHold), or
+// after slideHoldMost.
 func (s *shell) touchFreed() {
 	if s.slideHolds > 0 {
 		s.slideTouch = true
+		if s.slideCap == nil && s.ctx != nil {
+			s.capSlide()
+		}
 		return
 	}
 	s.touch()

@@ -14,13 +14,15 @@ type stateSettings struct {
 	// (saveSoon).
 	slideSaves map[string]func()
 	// slideHolds is how many sliders the pointer or a finger holds
-	// (slideHold): the settings', and on a phone or a tablet any other
+	// (slideHold): the settings', the remote page's and the mini player's
+	// seek line (tellPress), and on a phone or a tablet any other
 	// (fingerKeeps). slideDue is whether a save waits for them to be let
 	// go, and slideTouch whether the rows wait to be made again (touchFreed).
 	slideHolds int
 	slideDue   bool
 	slideTouch bool
-	// slideCap cancels the longest wait of a save for a held slider.
+	// slideCap cancels the longest wait of either for a held slider
+	// (capSlide).
 	slideCap func()
 
 	// onBattery is whether the computer ran on battery as refresh last read
@@ -68,11 +70,7 @@ func (s *shell) saveSoon(key string) {
 	if s.slideSaves == nil {
 		s.slideSaves = map[string]func(){}
 	}
-	if s.slideCap != nil {
-		// Still in the hand, which the save would take it from.
-		s.slideCap()
-		s.capSlide()
-	}
+	s.slideMoved()
 	s.slideSaves[key] = s.ctx.After(slideSaveAfter, func() {
 		delete(s.slideSaves, key)
 		s.saveSlid()
@@ -98,16 +96,31 @@ func (s *shell) saveSlid() {
 	s.save()
 }
 
-// capSlide has the save that waits for a held slider come after
-// slideHoldMost all the same.
+// capSlide has what waits for a held slider, the save or the rows, come
+// after slideHoldMost all the same: the release of one may never come.
 func (s *shell) capSlide() {
+	if s.slideCap != nil {
+		s.slideCap()
+	}
 	s.slideCap = s.ctx.After(slideHoldMost, func() {
 		s.slideCap = nil
+		if s.slideTouch {
+			s.slideTouch = false
+			s.touch()
+		}
 		if s.slideDue {
 			s.slideDue = false
 			s.save()
 		}
 	})
+}
+
+// slideMoved has what waits for a held slider wait anew: it moved, so it
+// is still in the hand, which what waits would take it from.
+func (s *shell) slideMoved() {
+	if s.slideCap != nil {
+		s.capSlide()
+	}
 }
 
 // slideHold is the OnPress of a slider that saves with saveSoon: while
@@ -123,6 +136,10 @@ func (s *shell) slideHold() func(down bool) {
 		s.slideHolds = max(s.slideHolds-1, 0)
 		if s.slideHolds > 0 {
 			return
+		}
+		if s.slideCap != nil {
+			s.slideCap()
+			s.slideCap = nil
 		}
 		if s.slideTouch {
 			s.slideTouch = false

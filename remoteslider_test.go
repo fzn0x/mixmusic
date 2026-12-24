@@ -72,7 +72,17 @@ func TestRemoteSlidersKeepMouse(t *testing.T) {
 		return (desk.p.State().Position - want).Abs() < 2*time.Second
 	})
 	// Let go, the page shows what changed meanwhile.
-	told("a state once let go")
+	untilBoth(t, desk, dt, lap, lt, "the page as it is there", func() bool { return lap.remoteHeld().Peek() == 0 })
+	desk.p.SetMuted(true)
+	untilBoth(t, desk, dt, lap, lt, "the mute there on the page", func() bool {
+		_, ok := lt.Find(locales.VolumeUnmute())
+		return ok
+	})
+	desk.p.SetMuted(false)
+	untilBoth(t, desk, dt, lap, lt, "the sound there on the page", func() bool {
+		_, ok := lt.Find(locales.VolumeUnmute())
+		return !ok
+	})
 
 	vol := remoteSlider(t, lt, locales.PlayerVolume())
 	y = vol.Y + vol.H/2
@@ -90,6 +100,101 @@ func TestRemoteSlidersKeepMouse(t *testing.T) {
 	untilBoth(t, desk, dt, lap, lt, "the volume there", func() bool {
 		return math.Abs(desk.p.State().Volume-held) < 0.001
 	})
+}
+
+// TestRemoteSliderPressEnds ends the hold of a slider of the remote page
+// whose release never comes, or comes to what it wasn't pressed on: the
+// page follows the other computer on, and nothing is seeked there (#1584).
+func TestRemoteSliderPressEnds(t *testing.T) {
+	desk, dt, lap, lt, deskID := controlledShellsOf(t, nil)
+	deskPlays(t, desk, dt, lap, lt)
+	press := func(label string) ui.Point {
+		t.Helper()
+		b := remoteSlider(t, lt, label)
+		p := pt(b.X+b.W/2, b.Y+b.H/2)
+		lt.MoveTo(p)
+		lt.PressButton(p, 0, 1)
+		lt.MoveTo(pt(p.X+b.W/4, p.Y))
+		lt.Frame()
+		if got := lap.remoteHeld().Peek(); got != 1 {
+			t.Fatalf("%s pressed, %d sliders are held", label, got)
+		}
+		return p
+	}
+	// next has the desktop go to its next track, on the page too unless
+	// it is held.
+	next := func(what string, shows bool) {
+		t.Helper()
+		was, _ := desk.p.State().Current()
+		var cur player.Item
+		desk.p.Next()
+		desk.settle(t, func(st player.State) bool {
+			cur, _ = st.Current()
+			return cur.UID != was.UID && st.Playing && !st.Loading
+		})
+		desk.p.Pause()
+		desk.settle(t, func(st player.State) bool { return !st.Playing })
+		title := cur.Track.Title
+		untilBoth(t, desk, dt, lap, lt, what, func() bool {
+			tr := lap.a.Remote().View(deskID).State.Track
+			return tr != nil && tr.Title == title && (!shows || lt.HasText(title))
+		})
+	}
+
+	// The other button goes down on another control, which gets the
+	// releases.
+	for _, label := range []string{locales.PlayerVolume(), locales.PlayerSeek()} {
+		press(label)
+		other, ok := lt.Find(locales.VolumeMute())
+		if !ok {
+			t.Fatalf("no mute: %q", lt.Texts())
+		}
+		q := pt(other.X+other.W/2, other.Y+other.H/2)
+		lt.MoveTo(q)
+		lt.PressButton(q, 2, 1)
+		lt.ReleaseButton(q, 2)
+		lt.ReleaseButton(q, 0)
+		lt.Frame()
+		if held, holds := lap.remoteHeld().Peek(), lap.slideHolds; held != 0 || holds != 0 {
+			t.Errorf("%s, the other button elsewhere: %d and %d sliders are held", label, held, holds)
+		}
+		next("the next track after "+label, true)
+	}
+
+	// What waits for it, as the rows do, waits anew as it moves.
+	p := press(locales.PlayerSeek())
+	was := lap.viewVer.Peek()
+	lap.touchFreed()
+	for _, dx := range []float32{10, 20} {
+		lt.Advance(slideHoldMost - time.Second)
+		lt.MoveTo(pt(p.X+dx, p.Y))
+	}
+	lt.Advance(slideHoldMost - time.Second)
+	if got := lap.viewVer.Peek(); got != was {
+		t.Errorf("the rows were made again under the hand: %d, not %d", got, was)
+	}
+
+	// Let go once another track plays there.
+	next("the next track as the seek bar is held", false)
+	lt.ReleaseButton(p, 0)
+	// A command sent after it, which would come after a seek.
+	lap.remoteDo(deskID, remote.Command{Op: remote.OpVolume, Volume: 0.25})
+	untilBoth(t, desk, dt, lap, lt, "the volume there", func() bool { return desk.p.State().Volume == 0.25 })
+	if got := desk.p.State().Position; got > time.Second {
+		t.Errorf("let go in another track, the seek bar seeked to %v", got)
+	}
+
+	// The connection ends as it is held.
+	p = press(locales.PlayerSeek())
+	if err := desk.a.Remote().SetOn(false); err != nil {
+		t.Fatal(err)
+	}
+	untilBoth(t, desk, dt, lap, lt, "the end of the connection on the page", func() bool {
+		problem := lap.a.Remote().View(deskID).Problem
+		return problem != "" && lt.HasText(problem)
+	})
+	lt.ReleaseButton(p, 0)
+	untilBoth(t, desk, dt, lap, lt, "the sliders let go", func() bool { return lap.remoteHeld().Peek() == 0 && lap.slideHolds == 0 })
 }
 
 // TestRemoteSeekSwipe scrolls the remote page on a phone by a finger that

@@ -88,3 +88,31 @@ func TestSliderHeldSavesAtLast(t *testing.T) {
 		t.Errorf("held past the longest wait, the settings saved %v, not %v", got, moved)
 	}
 }
+
+// TestSliderHeldTouchesAtLast makes the rows again once a slider was held
+// for slideHoldMost, as one whose release never comes would keep every
+// change made elsewhere from the pages.
+func TestSliderHeldTouchesAtLast(t *testing.T) {
+	s := newTestShell(t)
+	tt := testerOf(t, s, 1280, 2400)
+	show(s, tt, "/settings/playback")
+	var b ui.Rect
+	for _, a := range tt.AccessAll() {
+		if a.Name == locales.CrossfadeTitle() && a.Max > 0 {
+			b = a.Bounds
+		}
+	}
+	y := b.Y + b.H/2
+	tt.PressButton(ui.Point{X: b.X + 2, Y: y}, 0, 1)
+	tt.Frame()
+	was := s.viewVer.Peek()
+	s.touchFreed()
+	tt.Advance(slideHoldMost - time.Second)
+	if got := s.viewVer.Peek(); got != was {
+		t.Fatalf("the rows were made again under the hand: %d, not %d", got, was)
+	}
+	tt.Advance(2 * time.Second)
+	if s.viewVer.Peek() == was {
+		t.Error("held past the longest wait, the rows were not made again")
+	}
+}

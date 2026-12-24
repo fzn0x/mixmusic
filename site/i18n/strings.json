@@ -265,7 +265,7 @@
     "where": "#top p"
   },
   {
-    "text": "Version <span data-version=\"\">0.5.14</span> · MIT or GPLv3 · macOS, Windows, Linux, Android, iPhone and iPad · YouTube Music needs no account",
+    "text": "Version <span data-version=\"\">0.5.15</span> · MIT or GPLv3 · macOS, Windows, Linux, Android, iPhone and iPad · YouTube Music needs no account",
     "kind": "html",
     "where": "#top p"
   },
@@ -1090,7 +1090,7 @@
     "where": "h2#download-title"
   },
   {
-    "text": "Free for macOS, Windows, Linux, Android, iPhone and iPad. Version <span data-version=\"\">0.5.14</span>; every file is on the GitHub releases page.",
+    "text": "Free for macOS, Windows, Linux, Android, iPhone and iPad. Version <span data-version=\"\">0.5.15</span>; every file is on the GitHub releases page.",
     "kind": "html",
     "where": "#download p"
   },

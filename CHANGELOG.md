@@ -6,6 +6,699 @@ All notable changes to MixMusic are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.15] - 2026-12-24
+
+Your Discord status shows on Android, iPhone and iPad (#1151), ASIO drivers
+play bit-perfect on Windows (#928), and MixMusic's own driver plays to a
+USB DAC on Android 8 and later (#1209). Play internet radio (#924), and
+music from a NAS over SMB, WebDAV or Nextcloud (#925). Phones sign in to
+YouTube Music and Spotify by themselves (#1398, #1251), cast (#1303), back
+up (#1229) and keep downloads on an SD card (#1440), and iPhones and iPads
+have a download to sideload (#1463). Repeat a part of a song (#921), search
+only your library (#922), edit playlists (#920), and share lyrics as a
+video (#1378). MixMusic's windows run on MyGo 1.0's interface, which needs
+macOS 13, or GTK 4.14 with WebKitGTK 6.0 on Linux: older systems keep
+0.5.14 (#1248).
+
+### Added
+
+- Plugins can now stream VOD HLS music-source playlists (`.m3u8` of fragmented MP4 or MP3 segments; encrypted playlists don't play), opt tracks out of the offline cache with `noCache: true` for services whose terms forbid offline copies, and mask secrets in page inputs with `password: true` (drafts clear on submit and when removed or leaving the page).
+- Plugins can add a source of music, a service MixMusic's own code
+  leaves out, with each listener's own account and keys: its songs,
+  albums, artists and playlists show in a section of search and open as
+  pages, and its tracks join the queue, mixes, likes and the history,
+  and play in MixMusic's engine from the address the plugin gives, with
+  the equalizer, crossfades, Even loudness, the visualizer and the
+  offline cache; a track it gives no audio of plays from its recording on
+  YouTube Music. `api.secrets` keeps a plugin's sign-in in the system's
+  credential store, and removing the plugin deletes it (#918).
+- Rename a playlist of yours on Spotify or YouTube Music, change its
+  description, and delete a Spotify one, from its More menu or its tile
+  in the library: Rename…, Edit details… and Delete from Spotify… (#920).
+- A-B loop: Set loop start (A) and Set loop end (B), in the now playing
+  page's More menu and the command palette, play the part between them
+  over and over, the jump from B back to A landing on A's sample, until
+  Clear loop or Esc on the now playing page. The seek bars shade the part,
+  and the player bar's and the now playing page's have a handle at each
+  end to drag (#921).
+- Search has a fifth choice, Your library, that finds only what you keep:
+  liked songs, mixes and their tracks, downloads, files on this computer,
+  the lists of your services that were read, and the artists and shows you
+  follow. It searches an index in memory, says where each song is kept,
+  sorts by Best match, Recently added or Most played, and leads the search
+  box's suggestions (#922).
+- Even loudness levels the music on this computer too: from a file's
+  ReplayGain or R128 tags, else from MixMusic's own measure of it by EBU
+  R128, taken in the background after each scan and kept, so only a
+  changed file is measured again. Keep albums' dynamics plays the songs
+  of an album played in order at the album's loudness, Track info says
+  where a file's loudness comes from, and a folder's or an
+  album's menu writes ReplayGain tags of the measures into its songs. (#923)
+- Internet radio: play Icecast and Shoutcast streams from an address, a .pls
+  or an .m3u file (**Open a stream address…** in the command palette), find
+  stations in Radio Browser's free directory, and see what's on air as the
+  title. Save stations to Library › Radio, pin them in the sidebar, and
+  carry them in backups and exports. MixMusic reconnects when a station
+  drops, and says so. Scrobble radio, off at first, sends the songs a
+  station says are on air (#924).
+- Music folders on a network drive, which can't be watched for changes,
+  are read again every 15 minutes while the network is there, reading only
+  what changed, so new files show without a rescan. Rescan network folders,
+  under the folders once one is on a network drive, sets every 5, 15 or 60
+  minutes, or Off. A folder on a network drive that wasn't there as
+  MixMusic started, as when its server was off, is read within 30 seconds
+  of its return (#925).
+- Add an SMB folder of music, as a NAS's or a computer's shared folder, by
+  `smb://nas/music` or `\\nas\music`, read over the network without
+  mounting it, in Settings › Playback › Music on this computer. MixMusic
+  reads it with its own SMB 2 and 3 client, signed, and encrypted where
+  the server can; off your local network only over SMB 3.1.1 that
+  encrypts. A share that asks for no password can be read as a guest on
+  your local network alone. Songs play and join the offline cache as a
+  WebDAV folder's do, and the password stays in the system's credential
+  store. Computers only (#925).
+- Add a network folder: a folder of music on a WebDAV server, as a NAS's,
+  or your files on Nextcloud, read over the network without mounting it,
+  in Settings › Playback › Music on this computer. MixMusic reads only the
+  head and tail of each file for its tags, plays it from the server, and
+  keeps a song played whole in the offline cache, if it's an MP3, FLAC,
+  WAV, M4A, Ogg or Opus file under 96 MB, so it plays while the server is
+  away; a server of your own network plays while the internet is gone.
+  The password stays in the system's credential store; plain http works
+  only on your own network. Computers only (#925).
+- Import a playlist reads the files Apple's Music app and iTunes export: the
+  Plain Text and Unicode Text lists, the XML of one playlist or a whole
+  library, whose playlists you pick from, and M3U. Songs whose file is on
+  this computer play from it, the others are searched for (#926).
+  A whole library's XML is read up to 200 MB on a computer, and 50 MB on a
+  phone or a tablet.
+- A plugin can give an album its own short clip, which loops muted in
+  the sleeve in place of its cover after the song's own clip. MixMusic
+  ships no source of them: plugins add an `album` function to a clip
+  source and answer with the renditions of the clip. Show songs' and
+  albums' clips, under Show moving covers, names the plugins and turns
+  them off (#927).
+- <img src="docs/trademarks/ASIO-compatible-logo-Steinberg-TM-BW.png" width="96" alt="The ASIO Compatible logo. ASIO is a registered trademark of Steinberg Media Technologies GmbH.">
+  MixMusic for Windows plays through ASIO® drivers, which many
+  audio interfaces and DACs come with, bit-perfect: Settings › Playback ›
+  Sound › Output device lists the drivers installed after the devices,
+  beside Steinberg's ASIO Compatible logo, and those that can't play with
+  why, plays a driver chosen alone, at the track's rate where it can, on
+  the pair of its outputs you pick, and gives way to the system's default
+  device, saying why, when it can't. Track info names the driver. Settings
+  and the speaker button's menu open the driver's own settings, as its
+  buffer size, loading it for them while nothing plays, and a track
+  played meanwhile plays through that same driver. On Arm, it plays
+  through drivers built for Arm, and tells why one built for x64 apps
+  only can't play (#928).
+  ASIO is a registered trademark of Steinberg Media Technologies GmbH.
+- An Android phone or tablet shows what plays on your Discord profile
+  through the Discord app, as the release's APKs are built with Discord's
+  Social SDK: its rows are in Settings › Accounts, on at first as on a
+  computer, and say why the status may not reach Discord while it
+  doesn't. While music plays, MixMusic tries again within seconds,
+  then less often. MixMusic leaves out the SDK's Bluetooth
+  permissions and microphone service, which are for voice chat; the
+  microphone permission stays, for Identify a song. The TV's APK leaves
+  the SDK out (#1151).
+- An iPhone or iPad shows what plays on your Discord profile, once you
+  link your Discord account in Settings › Accounts: link Discord
+  opens Discord's page in the Discord app, or on Discord's site, where you
+  approve it once, and cancel ends a link that waits. The account's tokens
+  stay in the device's Keychain, renewed before they end, and unlink asks
+  first, forgets the account and asks Discord to revoke MixMusic's
+  access. A copy built from the source needs Discord's Social SDK and an
+  application of its builder's, which CONTRIBUTING.md tells how to set up
+  (#1151).
+- Exclusive mode on Android plays to a USB DAC bit-perfect through
+  MixMusic's own driver where Android itself can't, as before Android 14
+  or on a phone with no bit-perfect format for the DAC: Android asks you
+  to allow MixMusic to use the DAC each time it's plugged in, and
+  MixMusic plays through Android's mixer until you do. It plays DACs of
+  USB Audio Class 2 and 1, as many cheap USB-C dongles and headsets are,
+  asynchronous, adaptive or synchronous, in 16, 24 or 32-bit samples at
+  the track's own rate where the DAC takes it, at MixMusic's volume
+  times the media volume, so the volume buttons work. A DAC with a
+  volume of its own plays both itself, bit-perfect at any volume, never
+  louder than MixMusic found it, and gets its level back after. On one
+  without, Track info says "bit-perfect at full volume" with both at
+  full. Unplugged, the music pauses; a call or another app's music has
+  MixMusic let the DAC go at once, and so does the screen going off, or
+  leaving or swiping MixMusic away, while paused. MixMusic checks that
+  Android takes the DAC back, and says to plug it in again where it
+  didn't; after a crash, the next start gives it back. Where the driver
+  fails to play to a DAC, it tries again a few times, then Track info
+  says why, until the DAC is plugged in again. A DAC it can't play at
+  all, as one that tells its rate only through what it records, plays
+  through Android's mixer, and Android doesn't ask for it again until
+  MixMusic restarts, or Exclusive mode is turned off and on (#1209).
+- An artist's page shows how many times each of their top songs played,
+  as YouTube Music counts it ("1.2B plays"), in a column on a computer
+  and after the artists on a phone, as search results do (#1227).
+- Back up and restore on phones and tablets: Settings › About › Backups
+  saves the backup file through the system's picker of places, such as
+  Google Drive or iCloud Drive, and restores one from it, with no sign-in
+  of MixMusic's own (#1229).
+- On a phone, Now playing shows the line of the lyrics sung now and the
+  next one between the cover and the title, and a tap on them opens the
+  lyrics. Settings › Playback › Lyrics › Lyrics under the cover turns them
+  off (#1236).
+- MixMusic records when you like a song or download it, so Recently added in
+  Your library sorts by it, the last first, with the songs that are files on
+  this device by the day they were first found. Spotify's own time of a
+  save is read when you sign in with a Client ID. Songs liked before, and
+  those of YouTube Music, of Spotify's web session and of a music server,
+  come after, in their lists' order. Backups carry the times, and an older
+  backup without them still opens (#1249).
+- A phone, a tablet or an Android TV signs in to Spotify at Spotify's own
+  page inside MixMusic, as a computer does: no computer and no Client ID
+  needed. MixMusic keeps the web session encrypted, and the page forgets
+  its own copy (#1251).
+- Up next keeps the tracks played before the one playing, muted under
+  Played, above Now playing: it opens on Now playing, and a scroll up
+  shows them, to play one again (#1256).
+- Phones and tablets cast to Chromecast, DLNA and FCast devices: the now
+  playing sheet has a cast button, and the lock screen's controls steer
+  the cast. iPhones and iPads find no DLNA renderers. (#1303)
+- Phones and tablets have the notification switches in Settings ›
+  Playback › Notifications, and tell of new episodes of the shows you
+  follow while MixMusic runs. Turning one on asks Android or iOS to allow
+  notifications and says when they refuse; the track that starts keeps
+  to the media notification (#1304).
+- Identify a song on phones and tablets: its button in the search box
+  hears the phone's microphone, asking for the permission the first
+  time and saying so when it is refused, with Open settings to the
+  app's page there. The take ends as the sheet closes and as the app
+  goes to the background (#1305).
+- Phones and tablets get a switch for the line being sung on the lock
+  screen and in the notification, in Settings › Playback › Lyrics, in
+  place of the artist or the title (#1306).
+- Home's notice that yt-dlp is missing now has a Not now button to keep it
+  hidden across restarts. Settings › Playback › Tools still offers to
+  install yt-dlp, and once yt-dlp is installed or found, the notice comes
+  back if it later goes missing (#1361).
+- Track rows and the player bar now show a muted cached mark when a
+  track's chosen version is kept in the offline cache, distinct from
+  downloads even while Merge with downloads is on. Without downloads,
+  track and episode lists reserve the mark's column only when any row of
+  the list is cached, so rows stay aligned as the list scrolls without
+  adding a blank column to uncached lists (#1363).
+- Truncated song titles and artist names in the queue now reveal their
+  full text on hover on desktop: showing a tooltip by default, scrolling
+  once across and back, or staying clipped, chosen in Settings ›
+  Appearance › Colour and type. Scrolling falls back to a tooltip under
+  Reduced motion and while Lighter effects on battery is active (#1364).
+- The Add Spotify tile on Home now shows only on the Everything and
+  Spotify pivots and can be dismissed with its close button; Edit home
+  adds rows to hide or bring back the top tiles together or Add Spotify
+  on its own without resetting your shelf order (#1365).
+- Recently played (when more plays are available) and YouTube Music
+  shelves on Home, Explore, mood pages, and Now playing's related
+  shelves now show a More button that expands them in place with Show
+  all, Less, and Open (for artist shelves), while playlist-backed
+  shelves open their playlist page directly (#1366).
+- Pressing less under a shelf opened in place scrolls back up to the shelf,
+  instead of leaving you among the shelves below it (#1372).
+- Pressing More, Show all or less from the keyboard or a TV remote moves
+  the focus to the button that takes its place, so Tab, or a TV remote's
+  arrows, go on from the shelf, not from the top of the window. Show all
+  keeps the view where the new albums start (#1372).
+- Share lines makes a video too, on computers: the lines chosen over the
+  song's own sound, each lit as it's sung, as a 1080 by 1920 MP4 for a
+  story, over the song's cover or your theme, with MixMusic's mark or
+  without it. MixMusic makes it with your ffmpeg, or downloads one the
+  first time (#1378).
+- A phone, a tablet or an Android TV signs in to YouTube Music on Google's
+  own page, in a window of MixMusic, as a computer does: no computer
+  needed. A phone, a tablet or a TV no longer offers to paste a cookie
+  header, which its browser can't copy (#1398).
+- An Android phone, tablet or TV can keep its downloads on an SD card or
+  a USB drive, in Settings › Playback › Downloads › Keep downloads on,
+  which shows each place's free space. They move there, with the offline
+  cache while it's merged with them, and back again. A card taken out or
+  ejected holds the downloads, with nothing deleted, and they come back
+  as it's put back in (#1440).
+- Nightly builds for Android: main's APKs every day it changes, signed
+  like the release so they install over MixMusic and keep its data, at
+  download links that never change, shown above the newest beta at
+  mixmusic.functionx.dev/beta (#1462).
+- A download for iPhone and iPad: each release has an unsigned IPA for iOS
+  and iPadOS 17 and later, which AltStore Classic, SideStore or Sideloadly
+  installs with your own Apple ID, a free one too, with no Mac and no
+  build. AltStore Classic and SideStore also update it, once you add
+  MixMusic's source, `releases/latest/download/mixmusic-altstore.json` on
+  GitHub, and the nightly and the betas have an IPA too. Its icon fills
+  the Home Screen's square, with no white frame (#1463).
+- Test builds for Windows, macOS and Linux: the nightly and the betas at
+  mixmusic.functionx.dev/beta hold the installer, the portable zip, the
+  disk image, the .deb, the .rpm, the AppImage and the archive beside the
+  APKs, and the page opens the downloads of your own system (#1526).
+
+### Changed
+
+- MixMusic for Windows, on x64 and on Arm, is under the GNU GPL, version 3,
+  as a whole, as it now includes code under that license only; Settings ›
+  About says so, and Licenses shows that code's license. Its other code
+  stays under the MIT license or the GPL, version 3 (#928).
+- On Windows, MixMusic's own Spotify player rests after your last Spotify
+  track. A moment after that track ends, or once other music takes its
+  place, its memory is lowered. Five minutes later it leaves your Spotify
+  devices and is suspended, as a browser puts a tab to sleep: it then holds
+  about a fifth of the memory it did. The next Spotify track wakes it, and
+  it joins your devices again as the track starts. A paused Spotify track
+  keeps it awake (#930).
+- MixMusic's source no longer holds the ID of its Discord application:
+  the release's downloads get it as they're built, and show what plays
+  on Discord as before. A copy built from the source, with Nix or as
+  Flathub builds it, shows nothing on Discord until you paste the ID of
+  an application of your own in Settings › Desktop, whose row now says
+  how to make one (#1151).
+- On a phone or a tablet, the Spotify section of Settings › Accounts now
+  says at its top why it signs in from a computer paired in Remote
+  control, or by a Client ID of your own (#1212).
+- On a phone or a tablet, a swipe down from the cover, or anywhere else on
+  Now playing, closes it, as one from its top does. A list or lyrics
+  scrolled down scroll to their top first (#1230).
+- On a phone, Search shows your recent searches right under its box, then
+  New, Charts, and the moods and genres to browse, in place of Find
+  anything (#1233).
+- On a phone, a tablet or a TV, menus open as a sheet at the foot of the
+  screen. Add to mix, Share, Copy and the like open in its place, with a way
+  back, rather than fill it with every mix, and what a song's menu is asked
+  for less is under More (#1235).
+- MixMusic's windows run on MyGo 1.0's interface, which makes a window once
+  and then changes only what changed, where the one before built every
+  window again for each frame: a window at rest draws nothing, which saves
+  power, most of all on phones and laptops. On Linux it needs GTK 4.14 and
+  WebKitGTK 6.0 (Ubuntu 24.04, Debian 13, Fedora 40 or newer), and on a Mac
+  macOS 13 or newer: Ubuntu 22.04, Debian 12, Linux Mint 21 and macOS 12
+  keep MixMusic 0.5.14, whose updater doesn't install this version there.
+  The downloads for Linux and macOS have new names, which 0.5.14 doesn't
+  look for: on a newer system, download this version from its page once
+  (#1248).
+- The image you share for a story is now a sticker: a rounded card in
+  the middle with the cover, the title and the artist, and MixMusic's
+  mark at its foot, on a background made from the cover's colours, as
+  stories carry. It has no kind label, and the square image for a chat
+  is as it was. (#1280)
+- Betas and nightlies for Android carry the version of the release they
+  come before, such as 0.5.15-beta.202612221530 or 0.5.15-nightly.202612221945:
+  that release installs over them and keeps your data, and the one before
+  it installs only after uninstalling them (#1281).
+- Home shows Picked for you of its own, after Recently played and Your
+  mixes, once MixMusic counted enough of your plays to choose songs for
+  you: you no longer add it under Edit home first. Hide it as any shelf,
+  and it isn't asked for while hidden. It hides during a private session
+  that covers your plays, as Recently played does (#1283).
+- A YouTube bot-check alert now tells computer users to sign in to
+  YouTube Music, turn on Play audio as your account for sign-in prompts,
+  update yt-dlp, or wait, change network or turn off a VPN, and Details
+  lists those steps under What to try. Phones, tablets and TVs show only
+  waiting, changing network or turning off a VPN (#1415).
+- MixMusic holds less memory: on Windows, about 58 MB in Task Manager
+  while a song plays, where it held about 100, and about 42 MB on Home.
+  Once all of a song came, it plays from its download or the cache's
+  copy on this computer rather than from memory, covers scale down
+  without a new buffer each time, and Go collects what's no longer used
+  sooner (#1511).
+- The alert of a track that couldn't play now says where to report it
+  from: Settings › About › Recent playback errors, which keeps its
+  details to copy until MixMusic closes (#1520).
+
+### Fixed
+
+- A folder of music added just after MixMusic starts, or right after
+  another change to the folders, shows its music. The scan of the folders
+  before the change could run last, and the new folder stayed out until
+  the next scan (#348).
+- With the device button moved before the comments' button in the player
+  bar, they no longer flicker in a window with room for one of them alone,
+  and the comments' button no longer goes away for good as a second output
+  device is found (#588).
+- An FCast receiver that answers late, and in part, now shows among the
+  devices to cast to: MixMusic asks it for the rest at once, as it does
+  Chromecast devices since #1184 (#1208).
+- On Windows, macOS and Linux, a device Exclusive mode plays to again, as
+  a DAC plugged back in, opens at the volume set by then, rather than at
+  the one playback started with, which could be much louder (#1209).
+- On phones and tablets, Spotify's web session no longer offers to import
+  it from a browser, which a phone can't read (#1210).
+- On a phone or a tablet, Spotify's web session no longer offers to paste
+  an `sp_dc`, which a phone's browser can't copy: it comes from
+  MixMusic on your computer, and without one, Spotify signs in by its
+  Client ID (#1217).
+- On 32-bit Arm Android phones (the armeabi-v7a APK), MixMusic's audio
+  engine is available again: it said it couldn't play on this computer.
+  The message now says "device" on phones (#1218).
+- On a phone or a tablet, holding a song's more button opens one menu,
+  rather than two, one over the other (#1221).
+- On a phone or a tablet, a swipe down or up that starts on the seek bar
+  of Now playing closes the sheet or scrolls the page again, and leaves
+  the song where it was, and a drag of the bar goes on while the song
+  loads again, and seeks once it plays. A drag of a seek bar the next
+  song starts in the middle of seeks nothing, and where two seek bars
+  show, as on Now playing above the player bar, dragging one no longer
+  moves the song until it's let go (#1222).
+- Dragging the seek bar back and forth in the phone Now Playing sheet no longer cancels mid-drag or snaps back when your finger drifts vertically (#1222).
+- The pitch slider goes from 12 semitones down to 12 up by half a
+  semitone, like the presets under it, so dragging it shows clean
+  numbers instead of jumping decimals (#1223).
+- On a phone, Home's cards, Jump back in and Add Spotify among them, are
+  as tall as what they hold, with no empty room inside them (#1224).
+- On a phone, the chips of Settings and the box that searches them reach as
+  far as the settings under them, and the search of a podcast's episodes,
+  of your mixes and of a library's playlists takes its whole line (#1225).
+- On an Android phone, Now playing reaches the bar at the top of the screen,
+  with no strip of the page behind it between them (#1226).
+- Choosing a search suggestion or a recent search puts the caret after
+  its text, and on phones hides the keyboard so it no longer covers the
+  results. (#1228)
+- On phones, a dialog with a text field now lays out above the keyboard and
+  the system's bars, so its Cancel and Save buttons stay in reach. (#1231)
+- A song liked or put in a mix from a shelf, which lists no length, now
+  takes its length once it plays, in the liked songs and every mix that
+  holds it, and a mix with a song of no length yet no longer shows a
+  total that leaves it out (#1232).
+- On a phone or a tablet, the drop-downs, colours, fields and links of
+  Settings, the constellations, star map and chart of Stats, and the mixes in a
+  tablet's sidebar no longer light up under a finger that scrolls (#1234).
+- On Android, editing the info of a song other apps put on the phone asks
+  Android once to let MixMusic change it, instead of failing with "the
+  file is read-only" (#1237).
+- On Android, Library › On this device reads the songs of the shared
+  storage's other folders too, as Download, not only Music (#1238).
+- On phones and tablets, the images shared from Stats and lyrics draw
+  Chinese, Japanese and Korean letters, and the other scripts the bundled
+  fonts lack, in the phone's own fonts (#1239).
+- Manage, under On this device in the library, opens Settings with the
+  group of your music folders in view, not at the top of Playback
+  (#1240).
+- On an Android phone, going from one tab to another always fades its page in,
+  where Home's slid over the others' (#1241).
+- On Android phones, swiping MixMusic away from Recent Apps while it is
+  paused or stopped now ends the app, so the next start is a fresh one,
+  not the last screen; while music plays it keeps playing (#1242).
+- On phones and tablets, a download YouTube refuses no longer says to
+  update yt-dlp either, and says it in your language. (#1243)
+- On phones and tablets, a track YouTube refuses to send no longer says
+  to update yt-dlp in Settings: phones run none. It says to try again in
+  a while, and a track with no audio says so plainly. (#1243)
+- Edit home and Edit tabs now pin their action buttons under the header while scrolling, add top spacing under the phone system bar, and drag by the grip handle on phones, tablets and TVs so swiping cards scrolls (#1244).
+- Synced lyrics now dim unsung words, secondary lines, and inactive lines below the active accent ink so sung lyrics stand out on light and dark themes (#1245).
+- On phones and tablets, a YouTube Music track on a slow network is asked
+  for again, up to three times and with more time each, before it is
+  given up, and when it is, the message says the connection was too slow,
+  not that yt-dlp can't play it (#1246).
+- On a phone or a tablet, a swipe from a track in Up next scrolls the list
+  instead of dragging the track: hold it still to lift it and reorder it,
+  and tap it to play it (#1253).
+- On a phone or a tablet, a row's ⋯ button opens its menu on a tap, as
+  the finger lifts, so a swipe that starts on it scrolls the list instead
+  of opening the menu (#1254).
+- A track dragged in Up next to reorder it has a ground of its own, so the
+  titles of the tracks it passes over no longer show through its own
+  (#1255).
+- On a phone or a tablet, a swipe that starts on a track of a mix ordered
+  by hand, a mix's tile or a tag in the library, a source of lyrics in
+  Settings or a track of a computer's queue scrolls the list instead of
+  moving it: hold it still to lift it and reorder it (#1257).
+- On phones and tablets, a song from the device's own storage says it
+  comes from "this device", in its row, in Track info and in a failure's
+  details, not from "this computer" (#1267).
+- On phones and tablets, exported lists, equalizer presets and the songs
+  an import didn't find go where you choose, through the system's save
+  picker, and lists offer CSV, M3U8 and JSON. They stayed in MixMusic's
+  own temporary folder before (#1285).
+- On phones, tablets and TVs, Export… sends each file through the system's save
+  picker, as the backup does, instead of asking for a folder, which
+  Android turned into an error (#1286). Each copy is named "Artist - Title",
+  as the picker saves no folders, so Export layout shows on computers only;
+  each song's .lrc file follows it when Also write .lrc files is on, and a
+  toast tells how far the export is, with stop (#1379).
+- On a phone, the memory log, the heap profile and the crash report go to
+  the system's save picker, since its logs folder can't be opened, and the
+  crash dialog's words say so (#1287).
+- On tablets and the TV build, Remote control opens from the sidebar, as
+  phones open it from More (#1288).
+- On a phone, the rows of another computer's queue have a more button
+  with Remove from the queue, as a finger has no right click and holding
+  a row drags it (#1289).
+- Phones and tablets show Network (the proxy, the IP version and DNS over
+  HTTPS) at the foot of Playback, and offer it when a proxy fails. A
+  restore keeps each device's own network settings, so a computer's proxy
+  never lands on a phone; the proxy password's words no longer promise a
+  credential store where there is none (#1290).
+- Rows that didn't fit their device now do. A button or menu item that can't
+  open a link, as on a TV with no browser, says why in a toast, in the
+  device's words, instead of doing nothing. On the TV build, a new version
+  shows its download address and a QR code, with words for sideloading it,
+  in place of a button that opens a browser. Close to the tray hides where
+  the desktop shows no tray or MixMusic couldn't add its icon, and says menu
+  bar on macOS, as the floating lyrics row does. A Nix build says updates
+  come with your Nix configuration, and a tarball's copy says to put
+  install.sh beside the file and run it, not the file. Proxy settings on
+  Windows now open Windows' proxy page (#1291).
+- The mini player opens with Cmd+Shift+M on macOS, which leaves Cmd+M to
+  the system's Minimize. Keep on top is left out on Wayland, which keeps
+  no window above the others, a phone's palette has no sidebar command and
+  says "On this device", and a recorded Windows key reads Win or Super
+  (#1292).
+- Floating lyrics float above other windows in the Flatpak too, where
+  the desktop has the layer shell, and say in Settings › Desktop that
+  other windows can cover them on GNOME under Wayland. The Discord
+  switch says that the Flatpak reaches a Discord installed any other way
+  only if it was running before MixMusic started (#1293).
+- On Linux desktops that show no tray icons, such as GNOME without its
+  AppIndicator extension, closing the window quits MixMusic instead of
+  hiding it with no way back, and a start at login opens the window. The
+  Close to the tray row says so. On Wayland the media keys come through
+  your desktop's media controls with no shortcut to confirm, and the
+  shortcuts group says what they need. In the Flatpak, a desktop that
+  refuses to let MixMusic run in the background is told in a notice, and
+  Close to the tray goes off (#1294).
+- The texts that say where a sign-in, token or key is kept now name the
+  place of your system: the Credential Manager, the Keychain, the keyring,
+  or, on Linux without a keyring, a file only you can read. The note about
+  macOS's password shows on macOS only (#1295).
+- A tablet's player bar editor lists only the buttons a tablet shows,
+  without Cast, Output device or 5.1 surround, and tells of keys only
+  where there is a keyboard. (#1296)
+- The now playing sheet of a phone has the Spotify Connect devices button
+  while Spotify plays on Connect, so the device is chosen by the player,
+  not only in Settings (#1297).
+- On an iPad, the mini player's shape and video rows are in Settings ›
+  Appearance, where Settings has no On the desktop, and on Linux under
+  Wayland the mini player no longer shows a pin that cannot keep it on top
+  (#1298).
+- The hints of the editors and the lyrics tips fit the input: a TV's
+  remote reads of OK instead of drags and taps, and macOS names Alt
+  Option. On a TV the rows of the editors you drag have Move up and
+  Move down buttons (#1299).
+- On phones and tablets, settings, the welcome page, the lyrics tips and
+  the battery row say "this device" or "the device", not "this computer",
+  and the phone sign-in rows say "this device", not "this phone", on
+  tablets too (#1300).
+- Only a Mac's Lighter effects on battery row names the notch's bars
+  (#1300).
+- The empty Liked songs page says "Press the heart", which fits a mouse
+  and a finger (#1300).
+- Exclusive mode and the other-apps switch say what their system does:
+  a tablet or a TV is no "phone", Linux's dialog no longer names Spotify
+  played in MixMusic or says every app goes silent, and on macOS and Linux
+  an open sound stream counts, even a silent one (#1301).
+- The programs' control examples fit the system: PowerShell's shows on
+  Windows only, and Windows gets a curl.exe example in double quotes.
+  Linux shows the Spotify choice it plays, from YouTube Music, when a
+  settings file from Windows or macOS says "In MixMusic". (#1302)
+- A version of a song (acoustic, live, a remix, an edit) no longer gets
+  the synced lyrics of another version, whose times fit the original
+  and not it: synced lyrics of a recording more than 3 seconds longer or
+  shorter than the track show without their times, with a note, and the
+  version's words in its title are asked for too (#1307).
+- A computer the host turns away from a room, as its user declines it, is
+  told so on Windows too, rather than that the host stopped answering
+  (#1318).
+- Cancelling the sleep timer no longer hides its moon button for a
+  moment (#1321).
+- YouTube Music tracks play again where every one failed with "YouTube
+  refused to send its audio", for hours: YouTube sends some visitors only
+  the first minute of a track, and MixMusic now checks the whole track
+  before it plays and asks again as a new visitor when it is refused
+  (#1323).
+- Lyrics sung word by word no longer crash MixMusic when a line comes
+  back split into fewer words, as from another source of the same song
+  (#1324).
+- A podcast episode's details, or a song's lyrics, no longer stay behind
+  in the downloads folder when its download is removed as they load
+  (#1352).
+- A part repeated with the A-B loop up to the track's end plays again,
+  rather than now and then ending the track as its last moments run out
+  (#1353).
+- A paused track whose audio expires or fails to load stays paused rather
+  than skipping to the next track and playing on its own. If a paused
+  track ends, it still counts toward the sleep timer and leaves the next
+  track (or itself on repeat one) paused at its start, or stops at the end
+  of the queue (#1360).
+- Refreshing Now playing now loads a track's related shelves from YouTube
+  Music again instead of reusing the ones loaded earlier in the session.
+  Signing in or out of YouTube Music, switching sessions, accounts or
+  channels, or renewing or removing the active session clears previously
+  loaded related shelves and stops MixMusic from continuing as the same
+  visitor on YouTube Music (#1362).
+- Related on Now playing no longer shows the shelves loaded as the YouTube
+  Music account or visitor used before, when they were still loading as you
+  switched, or after turning YouTube Music off or on in Settings (#1369).
+- Restoring a backup made on another computer no longer brings over whether
+  you dismissed Home's offer to install a missing yt-dlp: this computer's
+  choice stays, as its yt-dlp does (#1371).
+- An import of songs that mixes ones found without searching, such as
+  Spotify tracks with their titles, with ones it searches for, halts
+  after 3 failed searches in a row again, and says why, rather than
+  ending with the songs it couldn't look for shown as missing (#1377).
+- A computer's export of several tracks counts them, as it starts and
+  once done, in words that agree with the count in every language, not
+  as in the Spanish "2 pistas exportado" since 0.5.12 (#1384).
+- The toast once a list is exported to a file names a playlist, Liked
+  songs or the library in words that don't agree with the name, where
+  in 20 languages they read wrong since 0.5.12, as the Spanish
+  "Canciones que te gustan exportado a …" (#1386).
+- The note of the proxy's password, and the toast once one is kept, say
+  where it's kept, as the other sign-ins do: in Android's keystore or
+  the iOS Keychain on a phone, and in the Windows Credential Manager,
+  the macOS Keychain or a keyring on a computer. On phones, tablets and
+  TVs, an export or a tag edit of a song that isn't there says "this
+  device", not "this computer" (#1400).
+- Casting from a phone, a tablet or a TV says this device, not this
+  computer: the cast menu's first choice, the notice of a cast device that
+  didn't answer, and the error of a song on the device, which can't be
+  cast. A cast device that can't reach a phone points at the Wi-Fi network
+  instead of a firewall (#1401).
+- Song recognition on a phone, a tablet or a TV says this device, not this
+  computer or this phone: Keep a history keeps its songs on this device,
+  a take with no microphone no longer offers another source, as these
+  devices have none to choose, and the microphone texts name this
+  device (#1401).
+- A phone, a tablet or a TV no longer says "computer" or "window" in the
+  lyrics' settings and tips, or in Autoplay plays: Translate lyrics to,
+  the Latin-letters tip of a language Unison romanizes first, Other lines
+  (also dropping "in the panel and on the now playing page"), the
+  full-screen row and Autoplay plays now say this device and the
+  screen (#1401).
+- A phone, a tablet or a TV says this device, not this computer, in the
+  dialog Play my own file…, in the dialog of a song's copies when no
+  other song matches, in the row Use my own files when a stream fails
+  and in the notice that a file plays in place of a stream (#1401).
+- On phones, tablets and TVs, Track info no longer says a stream was
+  found "with no yt-dlp", which they never have, and Settings no longer
+  shows the Alerts switch, which told of room requests and turned on
+  nothing there (#1401).
+- A phone, a tablet or a TV no longer shows the paths of its own app
+  folders that it can't open: About drops "Your data lives in ...",
+  Settings › Playback hides the Offline cache and Downloads Folder rows
+  unless one has a problem or a move, and the licenses of the MP3 and
+  Vorbis decoders no longer say "this computer" (#1401).
+- A phone, a tablet or a TV no longer reads of "this computer", yt-dlp,
+  folders or a logs folder in the Back up, Restore and Undo dialogs and
+  the Memory use rows; a restore and an undo there say to close MixMusic
+  and open it again instead of promising a restart, and the Settings part
+  lists the output device, Spotify device and network settings (#1401).
+- Move to album on a phone, a tablet or a TV speaks of albums of this
+  device, not of this computer, and its error for an album whose files
+  went is now worded in your language (#1401).
+- On a phone, a tablet or a TV, the Network settings no longer talk of
+  yt-dlp, Windows' way of writing addresses or the `HTTPS_PROXY`
+  variable, which those devices don't have (#1401).
+- A phone, a tablet or a TV no longer says "this computer" on another
+  computer's remote control page, in the notes of moving music there and
+  here, in the older-MixMusic note, in the caption over its own track
+  and in the notice that a computer removed it: all say this device
+  (#1401).
+- On a phone, a tablet or a TV, signing in to YouTube Music and Spotify
+  speaks of MixMusic's own page, not a window or the browser: the hint
+  under YouTube Music's button, the waiting buttons (Spotify's Client ID
+  button included, without the finish-in-your-browser notice), and the
+  errors of a page closed early, including YouTube Music's fallback window
+  on iPhone and iPad. Spotify's hint in Settings › Accounts says this
+  device, not a phone, on tablets and TVs too (#1401).
+- On phones, tablets and TVs, remote control's errors about the device's
+  own key and about nothing playing to move say "this device", not "this
+  computer". Settings › About gets a save the log button, Memory use
+  saves the memory log after recording stops too, and a report of a
+  problem tells how to save both from there, not where a folder is
+  (#1418).
+- On phones, tablets and TVs, when Spotify refuses the session of its
+  sign-in page inside MixMusic, Settings › Accounts says to open the
+  sign-in again or sign in from a computer, and when it refuses the one a
+  paired computer handed over, to sign in to Spotify again on that
+  computer, rather than to copy a fresh sp_dc cookie, which a phone has
+  no way to do. Opening the sign-in again waits for a new session, even
+  when the page couldn't forget the refused one. Account alerts in Arabic
+  and Greek no longer open with a broken letter (#1420).
+- Undo on the toast of a dislike now always likes a liked song again.
+  Now and then it took only the dislike back, and the song was left out
+  of your liked songs. (#1437)
+- Turning off Settings › Desktop › Show what plays on Discord, or changing
+  its application ID, right as what plays changes now ends the old Discord
+  status. Before, the song could stay on your profile, for friends to see,
+  with the switch off. (#1444)
+- Making a guest the host of a listening room no longer moves the room
+  when another guest has just said it can't reach that computer, or has
+  just left: the move stops, and no seat is kept for a guest that left.
+  (#1446)
+- On Android, a page that stretches at its end and springs back no longer
+  moves in steps: MyGo 1.0.0-beta.15 draws the stretched page with a
+  leaner shader, which older phones' graphics chips keep up with (#1471).
+- Signed in to Spotify with a web session, MixMusic no longer switches
+  Spotify tracks to YouTube Music for good: your choice stays for when you
+  sign in with your Client ID. While In MixMusic is chosen, MixMusic says
+  once, as you sign in or as the first Spotify track plays from YouTube
+  Music, why it plays from there and how to play it from Spotify. If an
+  earlier sign-in switched your choice, choose In MixMusic again in
+  Settings › Playback (#1513).
+- Signed in to Spotify with a web session, a Spotify podcast's page and the
+  notice when one of its episodes is played say that a sign-in with a
+  Client ID plays them, rather than a choice in Settings › Playback, which
+  can't. With In MixMusic, from Spotify chosen, while Spotify tracks play
+  from YouTube Music, with a web session or signed out, Even loudness and
+  Skip silence no longer say they don't reach those tracks, and a track's
+  speed and pitch aren't locked as it loads (#1516).
+- Signed in to Spotify with a web session, with On Spotify Connect chosen
+  (the default on Linux, Android and iOS), Spotify tracks play from YouTube
+  Music at once: before, each one first tried Spotify Connect, which
+  refuses a web session, and started late with a "too many requests"
+  notice. MixMusic says once why they play from YouTube Music, and
+  Settings › Playback shows it in place of Spotify Connect's devices,
+  which the player no longer offers. The choice stays for a sign-in with
+  a Client ID (#1518).
+- When YouTube refuses to send a track's audio again after a new address,
+  MixMusic finds it another way, through yt-dlp's full run, rather than
+  the same way, which YouTube kept refusing, so the queue no longer stops
+  after three such tracks in a row. The message asks you to update yt-dlp
+  only while a newer one is out; with the newest, it says to try again in
+  a while. The log tells which way found each refused stream (#1520).
+- The romaji of Japanese lyrics come once the readings of kanji have
+  downloaded, for every song whose lyrics showed meanwhile, not only the
+  first, and for long lyrics too, which asked for their romaji again and
+  again and never showed them (#1524).
+- A playlist's or album's search and sort, and the edit bars of Home and
+  of the library's tabs, no longer push what's under them down a point as
+  they pin under the top bar.
+- On Android, MixMusic's media session no longer keeps the song before as
+  playing once Spotify's app plays the next (#1559).
+- Arabic and Hebrew lyrics start on the right in a window that reads left
+  to right, as they read, where they were on the left, and a translation
+  under a line is on its side. The singers of a duet in two languages
+  that read opposite ways are set apart (#1562).
+- In the full-screen lyrics, the ball lands on the next line's first word
+  with Alignment at Centre or End too (#1562).
+- On Windows, a mix's old cover file no longer stays on disk when a window
+  read it as the cover was changed or the mix deleted (#1563).
+- On Windows and Linux, a DAC unplugged while it plays in Exclusive mode
+  gets its own volume back once it's plugged in again, as MixMusic next
+  plays to it in Exclusive mode or starts next, rather than staying as
+  quiet as MixMusic had turned it. There and on macOS, if its volume
+  changed in between, as you set it, that level stays.
+
 ## [0.5.14] - 2026-12-11
 
 Exclusive mode plays a track to your DAC alone, at its own sample rate
@@ -3524,7 +4217,8 @@ player, for macOS, Windows and Linux.
 - Apps for macOS 12 and later (Apple silicon and Intel), Windows 10 and 11,
   and Linux, on x64 and Arm64.
 
-[Unreleased]: https://github.com/fzn0x/mixmusic/compare/v0.5.14...HEAD
+[Unreleased]: https://github.com/fzn0x/mixmusic/compare/v0.5.15...HEAD
+[0.5.15]: https://github.com/fzn0x/mixmusic/compare/v0.5.14...v0.5.15
 [0.5.14]: https://github.com/fzn0x/mixmusic/compare/v0.5.13...v0.5.14
 [0.5.13]: https://github.com/fzn0x/mixmusic/compare/v0.5.12...v0.5.13
 [0.5.12]: https://github.com/fzn0x/mixmusic/compare/v0.5.11...v0.5.12

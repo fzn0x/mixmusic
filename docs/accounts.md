@@ -628,8 +628,10 @@ the time and the buttons.
   app on the phone, which must be installed and signed in. While the
   status doesn't reach Discord, the switch says why it may not: the
   Discord app isn't installed, signed in or answering, or the application
-  ID is wrong. MixMusic tries again a minute later, or as you come back
-  to it. Swiping
+  ID is wrong. While music plays, MixMusic tries again a few seconds
+  later, as Android may only be starting the Discord app, then less
+  often, up to a minute apart. It also tries as you come back to it.
+  Swiping
   MixMusic away from the recent apps while music plays ends the status
   until you open MixMusic again, as Discord's SDK reaches the Discord app
   through MixMusic's window. MixMusic

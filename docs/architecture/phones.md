@@ -899,7 +899,9 @@ passes on what the controls ask, and what the audio session tells:
   AndroidManifest.xml` declares it), with a partial wake lock, so that the
   system lets it play with the screen off. It holds the audio focus while
   music plays: another app's sound ducks it, or pauses it, for a while or
-  for good, and `ACTION_AUDIO_BECOMING_NOISY` pauses it. A media
+  for good, and `ACTION_AUDIO_BECOMING_NOISY` pauses it. Once the engine
+  has no track, as Spotify's app plays the next, the session is inactive
+  and empty: Android keeps what an inactive one showed last. A media
   session's notification needs no `POST_NOTIFICATIONS`, which Android 13
   exempts it from, so MixMusic asks for none. Its small icon is
   `res/drawable/ic_stat_mixmusic.xml`, `brand/mark.svg`'s path in white

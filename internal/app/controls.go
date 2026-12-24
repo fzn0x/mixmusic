@@ -133,6 +133,7 @@ func controlsInfo(np NowPlaying, at time.Time) *nowplaying.Info {
 		Position: time.Duration(np.PositionMs) * time.Millisecond,
 		At:       at,
 		Playing:  np.plays(),
+		Waiting:  np.Waiting,
 		Volume:   np.Volume,
 		Rate:     np.speed(),
 	}

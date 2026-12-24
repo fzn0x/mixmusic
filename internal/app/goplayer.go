@@ -286,6 +286,7 @@ func (s playerServices) Report(now player.Now) {
 		Track:      now.Track,
 		Playing:    now.Playing,
 		Loading:    now.Loading,
+		Waiting:    now.Waiting,
 		PositionMs: int(now.Position / time.Millisecond),
 		DurationMs: int(now.Duration / time.Millisecond),
 		SkippedMs:  int(now.Skipped / time.Millisecond),

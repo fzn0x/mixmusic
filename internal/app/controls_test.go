@@ -38,6 +38,13 @@ func TestControlsInfo(t *testing.T) {
 	if info := controlsInfo(np, at); info.Duration != 181500*time.Millisecond {
 		t.Errorf("duration %v", info.Duration)
 	}
+	// A track that waits for the network, which a phone stays in the
+	// foreground for, doesn't play.
+	np.Playing, np.Waiting = false, true
+	if info := controlsInfo(np, at); info.Playing || !info.Waiting {
+		t.Errorf("a track that waits for the network: %+v", info)
+	}
+	np.Playing, np.Waiting = true, false
 	np.Track.Album = nil
 	if info := controlsInfo(np, at); info.Album != "" {
 		t.Errorf("album %q", info.Album)

@@ -42,6 +42,10 @@ type Info struct {
 	Position time.Duration
 	At       time.Time
 	Playing  bool
+	// Waiting is set while the track waits for the network, to play on
+	// once it answers: Playing isn't set then. A phone keeps MixMusic
+	// running in the background for it (#1590); computers show it paused.
+	Waiting bool
 	// Volume is from 0 to 1.
 	Volume float64
 	// Rate is the speed the track plays at, from MinRate to MaxRate, at
@@ -176,7 +180,7 @@ func diff(prev, next *Info) change {
 	c.track = prev.ID != next.ID || prev.Title != next.Title || prev.Album != next.Album ||
 		prev.Artwork != next.Artwork || prev.cover() != next.cover() || prev.CoverFile != next.CoverFile ||
 		prev.Duration != next.Duration || !equal(prev.Artists, next.Artists)
-	c.playing = prev.Playing != next.Playing
+	c.playing = prev.Playing != next.Playing || prev.Waiting != next.Waiting
 	if !c.track {
 		d := next.Position - prev.position(next.At)
 		c.seeked = d > seekSkew || d < -seekSkew

@@ -443,6 +443,36 @@ func TestSettingsFindShowIn(t *testing.T) {
 	showsOnly(t, tt, "Back", []string{"Crossfade"}, []string{"Volume levelling"})
 }
 
+// TestSettingsFindShowInKeyboard hides a phone's soft keyboard as a found
+// group's link opens its section, which it covered half of (#1652).
+func TestSettingsFindShowInKeyboard(t *testing.T) {
+	const w, h = 400, 2400
+	asDevice(t, "android", w, h)
+	s := newTestShell(t)
+	tt := testerOf(t, s, w, h)
+	show(s, tt, "/settings/appearance")
+	click(t, s, tt, "Search the settings")
+	typeKeys(s, tt, "crossfade")
+	if active, _ := tt.TextInputActive(); !active {
+		t.Fatal("the box doesn't take text")
+	}
+	link, ok := tt.Find("Show sound in playback")
+	if !ok {
+		t.Fatalf("no link to the group: %q", tt.Texts())
+	}
+	at := pt(link.X+link.W/2, link.Y+link.H/2)
+	tt.FingerDown(at)
+	tt.FingerUp(at)
+	drain(s)
+	tt.Advance(time.Second)
+	if got := s.router.Location(); got != "/settings/playback" {
+		t.Errorf("show in went to %q", got)
+	}
+	if active, _ := tt.TextInputActive(); active {
+		t.Error("the keyboard still takes text")
+	}
+}
+
 // TestSettingsFindReveal shows a found group in its section, scrolled to
 // it, from the search in another section and in its own.
 func TestSettingsFindReveal(t *testing.T) {

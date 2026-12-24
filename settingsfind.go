@@ -196,7 +196,13 @@ func (s *shell) findHead() {
 		name := settingsTabName(section)
 		in := s.linkOf(locales.SettingsShowIn(name), "").Key("find-in-" + section).Style(style.FontSize(s.lk.smallSize())).
 			Label(locales.SettingsShowGroupIn(s.lk.words(group), name))
+		c := ui.Current()
 		in.OnClick(func() {
+			// A finger's tap leaves the focus to the search box, whose soft
+			// keyboard stayed over the group shown (#1652).
+			if onPhone && f.box.Valid() && f.box.Focused() {
+				c.Blur()
+			}
 			s.revealGroup(settingsPath(section, ""), group)
 		})
 		if links != nil {

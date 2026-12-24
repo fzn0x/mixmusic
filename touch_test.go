@@ -12,15 +12,38 @@ import (
 )
 
 // touchAlbum is a window of w by h on an album of twelve tracks, on a
-// phone or not, as it sets onPhone, which the test puts back.
+// phone or not, as it sets onPhone until the test ends. It puts onPhone
+// back in a cleanup, not leaving it to a deferred call of the test: those
+// run before the cleanups, and a helper's cleanup made after this, as
+// longQueueSheet's, would put back the phone this set, for every test
+// after (TestPhoneMenuAlone did).
 func touchAlbum(t *testing.T, phone bool, w, h int) (*shell, *ui.Tester, *loaded[media.Album]) {
 	t.Helper()
+	was := onPhone
+	t.Cleanup(func() { onPhone = was })
 	onPhone = phone
 	s := newTestShell(t)
 	l := pullAlbum(s, 12)
 	tt := testerOf(t, s, w, h)
 	show(s, tt, "/album/al-x")
 	return s, tt, l
+}
+
+// TestTouchAlbumPutsThePhoneBack has onPhone as it was once a test that
+// opened touchAlbum on a phone ends, though the test put it back in a
+// deferred call, and longQueueSheet, after it, in a cleanup, as the phone
+// it found: the tests after it ran as on a phone.
+func TestTouchAlbumPutsThePhoneBack(t *testing.T) {
+	was := onPhone
+	t.Cleanup(func() { onPhone = was })
+	t.Run("a phone's album, then its queue", func(t *testing.T) {
+		defer func(was bool) { onPhone = was }(onPhone)
+		touchAlbum(t, true, 800, 1280)
+		longQueueSheet(t)
+	})
+	if onPhone != was {
+		t.Errorf("once the test ended, onPhone is %v, not %v", onPhone, was)
+	}
 }
 
 // titlePlaying is the title of the track the player plays, "" for none.

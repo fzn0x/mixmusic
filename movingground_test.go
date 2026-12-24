@@ -352,8 +352,10 @@ func TestMovingGroundUnderLyrics(t *testing.T) {
 	tt.Frame()
 	coversLoad(t, s, tt)
 	tt.Advance(4 * time.Second)
-	if page.clock.Moving() || !stage.clock.Moving() {
-		t.Errorf("under the full-screen lyrics, the page's ground moves: %v, theirs: %v", page.clock.Moving(), stage.clock.Moving())
+	was, theirs := page.drawn.Time, stage.drawn.Time
+	tt.Advance(time.Second)
+	if page.drawn.Time != was || stage.drawn.Time == theirs {
+		t.Errorf("under the full-screen lyrics, the page's ground moves: %v, theirs: %v", page.drawn.Time != was, stage.drawn.Time != theirs)
 	}
 	s.toggleStage()
 	drain(s)

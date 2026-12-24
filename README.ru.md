@@ -76,7 +76,7 @@ MixMusic объединяет оба сервиса в одном нативно
 | Языки и RTL | 67 (EN + 66; 65 переведены машинно); 4 RTL (AR/HE/FA/UR) | Десятки через аккаунт Google; полная поддержка RTL | Десятки; RTL поддерживается |
 | Трансляция и совместное прослушивание | Cast (Chromecast/DLNA/FCast) и P2P-прослушивание с друзьями | Нативный Google Cast; нет нативного совместного прослушивания | Spotify Connect и Jam (запуск с телефона, присоединение с ПК) |
 | Приватность и телеметрия | Нет собственных аккаунтов, сервера, аналитики и телеметрии | Отслеживание аккаунта Google и реклама в Free | Телеметрия аккаунта, аналитика прослушивания, реклама в Free |
-| Платформы | macOS, Windows, Linux, Android, Android TV, iOS/iPadOS (сборка) | Web/PWA (ПК/ChromeOS), мобильные и ТВ-приложения | Windows, macOS, Linux, мобильные и ТВ-приложения |
+| Платформы | macOS, Windows, Linux, Android, Android TV, iOS/iPadOS | Web/PWA (ПК/ChromeOS), мобильные и ТВ-приложения | Windows, macOS, Linux, мобильные и ТВ-приложения |
 | Лицензия | MIT или GPL-3.0 (сборки для Windows: GPL-3.0 из-за ASIO) | Проприетарная | Проприетарная |
 
 \*Замер памяти (2026-11-12, Windows 11 Pro 32 ГБ): средний частный рабочий
@@ -103,7 +103,7 @@ MixMusic объединяет оба сервиса в одном нативно
 | Макеты / темы / плагины | 4 макета, 14 встроенных тем, темы маркетплейса и JS-плагины | 2 встроенные темы (Millennium, Modern) + ZIP-паки тем/иконок + JS-плагины Zipline | Пользовательские CSS-темы + встроенные переключатели плагинов (SponsorBlock, загрузчик и др.) | Встроенные + пользовательские JSON-темы (только ПК); без магазина плагинов | Базовые + JSON-темы + магазины тем и плагинов |
 | Трансляция / совместное прослушивание / MCP | Cast (Chromecast/DLNA/FCast), прослушивание с друзьями, пульт, stdio MCP | Синхронные комнаты Jam и выбор вывода; без Cast и MCP | `music-together` (PeerJS) и HTTP `api-server`; без Cast и MCP | Трансляция DLNA и веб-пульт; без совместного прослушивания и MCP | Пульт по LAN Nuclear Jam + HTTP MCP + серверы MPD; без Cast |
 | Локальные музыкальные файлы | Да (папки, отслеживание, правка тегов, 8 форматов вкл. ALAC/AIFF) | Да (проводник локальных файлов + локальные плейлисты/альбомы/исполнители) | Нет | Нет (только файлы на сервере) | Встроенный локальный сканер не подтверждён |
-| Платформы, вкл. Android TV | macOS, Win (x64/Arm), Linux, Android, Android TV, iOS (сборка) | Win x64, macOS (Arm/Intel), Linux, Android, iOS IPA (без манифеста Android TV) | Win, macOS, Linux (без мобильных и ТВ) | Win, macOS, Linux, Web/Docker (без мобильных и ТВ) | Win, macOS, Linux (без мобильных и ТВ) |
+| Платформы, вкл. Android TV | macOS, Win (x64/Arm), Linux, Android, Android TV, iOS | Win x64, macOS (Arm/Intel), Linux, Android, iOS IPA (без манифеста Android TV) | Win, macOS, Linux (без мобильных и ТВ) | Win, macOS, Linux, Web/Docker (без мобильных и ТВ) | Win, macOS, Linux (без мобильных и ТВ) |
 | Лицензия | MIT или GPL-3.0 (сборки для Windows: GPL-3.0) | AGPL-3.0-or-later | MIT | GPL-3.0 | AGPL-3.0 |
 
 ## Взгляд изнутри

@@ -74,7 +74,7 @@ self-hosted servers, and radio.
 | Languages & RTL | 67 (EN + 66; 65 machine-translated); 4 RTL (AR/HE/FA/UR) | Dozens via Google account; full RTL | Dozens; RTL supported |
 | Casting & Listen together | Cast (Chromecast/DLNA/FCast) + P2P Listen with friends | Native Google Cast; no native Listen together | Spotify Connect + Jam (mobile-started, desktop joins) |
 | Privacy & telemetry | No own account, server, analytics, or telemetry | Google account tracking & ads on Free | Account telemetry, listening analytics, ads on Free |
-| Platforms | macOS, Windows, Linux, Android, Android TV, iOS/iPadOS (build) | Web/PWA (desktop/ChromeOS), mobile & TV apps | Windows, macOS, Linux, mobile & TV apps |
+| Platforms | macOS, Windows, Linux, Android, Android TV, iOS/iPadOS | Web/PWA (desktop/ChromeOS), mobile & TV apps | Windows, macOS, Linux, mobile & TV apps |
 | License | MIT or GPL-3.0 (Windows builds: GPL-3.0 due to ASIO) | Proprietary | Proprietary |
 
 \*Memory benchmark (2026-11-12, Windows 11 Pro 32 GB): mean private working
@@ -100,7 +100,7 @@ with the version each came in.
 | Layouts / themes / plugins | 4 layouts, 14 built-in themes, marketplace themes & JS plugins | 2 built-in themes (Millennium, Modern) + ZIP theme/icon packs + Zipline JS plugins | Custom CSS themes + built-in plugin toggles (SponsorBlock, downloader, etc.) | Built-in + custom JSON themes (desktop only); no plugin store | Basic + JSON themes + Theme & Plugin stores |
 | Casting / Listen together / MCP | Cast (Chromecast/DLNA/FCast), Listen with friends, remote, stdio MCP | Jam synced rooms + output picker; no Cast/MCP | `music-together` (PeerJS) + HTTP `api-server`; no Cast/MCP | DLNA casting + web remote; no Listen together/MCP | Nuclear Jam LAN phone remote + HTTP MCP + MPD servers; no Cast |
 | Local music files | Yes (folders, watch, tag edit, 8 formats incl. ALAC/AIFF) | Yes (local file explorer + local playlists/albums/artists) | No | No (server-hosted files only) | No built-in local scanner confirmed |
-| Platforms incl. Android TV | macOS, Win (x64/Arm), Linux, Android, Android TV, iOS (build) | Win x64, macOS (Arm/Intel), Linux, Android, iOS IPA (no Android TV manifest) | Win, macOS, Linux (no mobile/TV) | Win, macOS, Linux, Web/Docker (no mobile/TV) | Win, macOS, Linux (no mobile/TV) |
+| Platforms incl. Android TV | macOS, Win (x64/Arm), Linux, Android, Android TV, iOS | Win x64, macOS (Arm/Intel), Linux, Android, iOS IPA (no Android TV manifest) | Win, macOS, Linux (no mobile/TV) | Win, macOS, Linux, Web/Docker (no mobile/TV) | Win, macOS, Linux (no mobile/TV) |
 | License | MIT or GPL-3.0 (Windows builds: GPL-3.0) | AGPL-3.0-or-later | MIT | GPL-3.0 | AGPL-3.0 |
 
 ## A look around
@@ -147,6 +147,12 @@ A package manager can install it too, and keep it up to date:
 
   ```text
   -android-(arm64-v8a|armeabi-v7a|x86_64)\.apk$
+  ```
+
+- **iPhone and iPad**, from MixMusic 0.5.15, with [AltStore Classic](https://faq.altstore.io) or [SideStore](https://docs.sidestore.io), which sign it with your own Apple ID, a free one too. Add the source below, and install MixMusic from it. [Getting started](docs/getting-started.md#install) tells what they need, and how Sideloadly installs the release's IPA.
+
+  ```text
+  https://github.com/fzn0x/mixmusic/releases/latest/download/mixmusic-altstore.json
   ```
 
 ## Community

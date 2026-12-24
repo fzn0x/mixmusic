@@ -78,16 +78,17 @@ it, and set `MIXMUSIC_DISCORD_SDK` to that folder, which holds
 stops on newer ones; CMake from the Android SDK Manager builds the
 module's C. Without it, the APK has no Discord rows, and the
 TV build never takes it. Never commit the SDK here, nor share it apart
-from the app. The release's, the betas' and the nightly's APKs take it
-from a private repository with a read-only key: step 7 of
+from the app. The release's, the betas' and the nightly's APKs and IPA
+take it from a private repository with a read-only key: step 7 of
 [Signing and Homebrew](#signing-and-homebrew) tells what it holds, and how
 a newer SDK goes there. [License](docs/license.md#mixmusic-for-android-with-discords-social-sdk)
 tells what that means for the APK.
 
 An iPhone or iPad build shows what plays on Discord with the same SDK,
-for a Discord account its user links (#1151), and only as a Discord
-application of your own, whose ID the build holds: MixMusic's own
-application stays a confidential client, and its ID out of the source. In
+for a Discord account its user links (#1151), and as the Discord
+application whose ID the build holds: MixMusic's own in the release's,
+the betas' and the nightly's IPA, and one of yours in a build you make, as
+MixMusic's ID stays out of the source. In
 Discord's [developer portal](https://discord.com/developers/applications),
 on your application's OAuth2 page, add the redirect
 `discord-<ID>:/authorize/callback`, with your application's ID, and turn
@@ -98,13 +99,19 @@ ID and `MIXMUSIC_DISCORD_SDK` to the SDK's folder, which holds
 `lib/release/discord_partner_sdk.xcframework` and `License-Notices.txt`:
 
 ```sh
-DISCORD_APP_ID=<ID> MIXMUSIC_DISCORD_SDK=~/discord_social_sdk bun run build -- -platform ios
+DISCORD_APP_ID=<ID> MIXMUSIC_DISCORD_SDK=~/discord_social_sdk bun run dev -- -platform ios -device "<its name>"
 ```
+
+That signs the app with your Apple ID and installs it. With
+`bash .github/scripts/build.sh ios/arm64` in place of `bun run dev` and
+what follows, you get an unsigned IPA, as the release's is, for a
+sideloading tool to sign and install
+([Getting started](docs/getting-started.md#install)).
 
 `mygo.config.ts` registers the scheme `discord-<ID>`, which Discord's page
 sends the user back through, and lets MixMusic find the Discord app;
 `internal/discordphone/swift/Package.swift` adds the SDK's xcframework,
-which the app embeds and signs with yours, and the module's shim over it.
+which the app embeds, and the module's shim over it.
 Without both variables, the build leaves the SDK out, and the app has no
 Discord rows. Never commit the SDK, nor your application's ID. The SDK's
 warnings and errors go to the app's standard error, which Xcode's console
@@ -305,9 +312,10 @@ the branch's own code: it builds and signs every download as a release
 would, keeps them as the run's artifacts, and publishes nothing. Give it
 package.json's version as the tag. Without the upload key, it signs the
 APK with a key of its own, which it throws away, and without
-`DISCORD_APP_ID` it builds without MixMusic's Discord application. It
-still needs Discord's SDK, through the secret `DISCORD_SDK_DEPLOY_KEY`, as
-a release does: without it, as in a fork, the phones' APKs fail.
+`DISCORD_APP_ID` it builds without MixMusic's Discord application, and
+the IPA without Discord's SDK. The phones' APKs
+still need Discord's SDK, through the secret `DISCORD_SDK_DEPLOY_KEY`, as
+a release's do: without it, as in a fork, they fail.
 
 ```sh
 gh workflow run release.yml --ref <branch> -f tag=v<version> -f dry_run=true
@@ -324,6 +332,18 @@ MixMusic's upload key (see
 [Signing and Homebrew](#signing-and-homebrew)): when their job fails, or
 the key isn't there, the release goes out without them, and their line
 leaves the release notes.
+
+The release has an unsigned IPA for iPhone and iPad (#1463), from
+[ios-ipa.yml](.github/workflows/ios-ipa.yml), which the betas and the
+nightly build with too, and `mixmusic-altstore.json`, the source that
+AltStore Classic and SideStore install and update MixMusic from, which
+[tools/altstore](tools/altstore) writes from that IPA. No secret signs
+them: the user's own Apple ID does, on their device. When the job fails,
+the release goes out without the IPA, with the source of the release
+before it, and the line of both leaves the release notes; running the
+failed jobs again adds them.
+[Phones and tablets](docs/architecture/phones.md#releases) tells what the
+job checks.
 
 The release has a Flatpak for each architecture too, which the workflow
 packs from the Linux build's x64 and Arm64 archives (see
@@ -366,7 +386,7 @@ workflow.
 | `HOMEBREW_TAP_TOKEN` | a token that can write to `fzn0x/homebrew-tap` |
 | `AUR_SSH_PRIVATE_KEY` | the private SSH key of the AUR account that maintains `mixmusic-bin` |
 | `DISCORD_APP_ID` | the ID of MixMusic's Discord application, which the release's and the beta's builds link in, as Discord's status names it; the release stops without it |
-| `DISCORD_SDK_DEPLOY_KEY` | the private half of the read-only deploy key of `fzn0x/mixmusic-discord-sdk`, the private repository that holds Discord's Social SDK for the Android builds |
+| `DISCORD_SDK_DEPLOY_KEY` | the private half of the read-only deploy key of `fzn0x/mixmusic-discord-sdk`, the private repository that holds Discord's Social SDK for the Android, iPhone and iPad builds |
 
 What only the maintainer can do, once:
 
@@ -477,17 +497,26 @@ What only the maintainer can do, once:
    release and the beta. A release stops without it, as its apps would
    show nothing on Discord; a dry run says so in a notice and builds
    without it.
-7. **Discord's Social SDK.** The Android builds read it from the private
-   repository `fzn0x/mixmusic-discord-sdk`, with a deploy key that can read
+
+   The IPA for iPhone and iPad signs its user in to Discord as this
+   application, with no server of MixMusic's to keep a secret. So on its
+   OAuth2 page, turn on **Public Client**, add the redirect
+   `discord-<Application ID>:/authorize/callback`, and save. Without
+   them, **link Discord** ends in an error there.
+7. **Discord's Social SDK.** The Android, iPhone and iPad builds read it
+   from the private repository `fzn0x/mixmusic-discord-sdk`, with a deploy key that can read
    that repository alone, so their jobs' tokens never need to write here
-   (#1473). It holds `discord-sdk-android-<version>.zip`, a pack of the
-   SDK's Android parts made from the download in [The app](#the-app): a
-   folder `discord_social_sdk` with `include`, `lib/release/discord_partner_sdk.aar`
-   and `License-Notices.txt`. The workflows name the zip and pin its
-   SHA-256 (`SDK_ZIP`, `SDK_SHA256`), release.yml's and android-apks.yml's.
-   For a newer SDK, commit its pack beside the old one, change both values
-   in both workflows, and remove the old zip only once main's workflows
-   name the new one. The key, in Git Bash on Windows or a terminal on
+   (#1473). It holds two packs of the SDK, made from the download in
+   [The app](#the-app), each a folder `discord_social_sdk` with `include`,
+   `License-Notices.txt` and the library in `lib/release`:
+   `discord-sdk-android-<version>.zip` with `discord_partner_sdk.aar`, and
+   `discord-sdk-ios-<version>.zip` with
+   `discord_partner_sdk.xcframework`, its parts for iPhone, iPad and their
+   simulator alone.
+   [discord-sdk.sh](.github/scripts/discord-sdk.sh) names both and pins
+   their SHA-256, for every workflow. For a newer SDK, commit its packs
+   beside the old ones, change the script's version and sums, and remove
+   the old zips only once main's script names the new ones. The key, in Git Bash on Windows or a terminal on
    macOS or Linux, with no passphrase:
 
    ```sh
@@ -516,8 +545,8 @@ release notes and the cask's caveats leave them out by themselves.
 
 ## Beta builds
 
-To let listeners try a change before it ships, on Android, Windows, macOS
-or Linux, start the Beta workflow by hand, with the branch, tag or commit to build:
+To let listeners try a change before it ships, on Android, iPhone, iPad,
+Windows, macOS or Linux, start the Beta workflow by hand, with the branch, tag or commit to build:
 
 ```
 gh workflow run beta.yml -f ref=<branch, tag or commit>
@@ -535,7 +564,9 @@ Discord application (`DISCORD_APP_ID`) and Discord's Social SDK, which the
 job clones from a private repository with a read-only key
 (`DISCORD_SDK_DEPLOY_KEY`). Its token only reads, since the build runs
 others' packages. Only the APKs built with the SDK leave that job: no
-artifact or cache holds the SDK itself.
+artifact or cache holds the SDK itself. The IPA for iPhone and iPad comes
+the same way from [ios-ipa.yml](.github/workflows/ios-ipa.yml), unsigned
+as the release's is.
 
 The apps for Windows, macOS and Linux come from
 [desktop-apps.yml](.github/workflows/desktop-apps.yml), which release.yml
@@ -572,9 +603,9 @@ over it.
 
 ### The nightly
 
-[nightly.yml](.github/workflows/nightly.yml) builds main's phone APKs and
-its apps for computers the
-same way, with android-apks.yml and desktop-apps.yml, every day at 19:37 UTC, and publishes them
+[nightly.yml](.github/workflows/nightly.yml) builds main's phone APKs, its
+IPA and its apps for computers the
+same way, with android-apks.yml, ios-ipa.yml and desktop-apps.yml, every day at 19:37 UTC, and publishes them
 as one pre-release tagged `nightly`, never marked Latest. A scheduled run
 builds nothing when main hasn't moved since the nightly's commit. Its files
 keep their names (`mixmusic-nightly-android-arm64-v8a.apk` and the others,

@@ -73,7 +73,7 @@ Idan waƙoƙinka sun rabu tsakanin YouTube Music da Spotify, yawanci kana buƙat
 | Harsuna da RTL | 67 (EN + 66; 65 naʼura ce ta fassara); RTL 4 (AR/HE/FA/UR) | Masu yawa ta asusun Google; cikakken RTL | Masu yawa; yana goyon bayan RTL |
 | Kunna a wata naʼura da sauraro tare | Cast (Chromecast/DLNA/FCast) da Saurare tare da abokai P2P | Google Cast na asali; babu sauraro tare na asali | Spotify Connect da Jam (daga waya ake farawa, kwamfuta tana shiga) |
 | Sirri da telemetry | Babu asusu, sabar, nazari ko telemetry na kansa | Binciken asusun Google da tallace-tallace a sigar Kyauta | Telemetry na asusu, nazarin sauraro da tallace-tallace a sigar Kyauta |
-| Dandamali | macOS, Windows, Linux, Android, Android TV, iOS/iPadOS (gina) | Yanar gizo/PWA (kwamfuta/ChromeOS), manhajojin waya da TV | Windows, macOS, Linux, manhajojin waya da TV |
+| Dandamali | macOS, Windows, Linux, Android, Android TV, iOS/iPadOS | Yanar gizo/PWA (kwamfuta/ChromeOS), manhajojin waya da TV | Windows, macOS, Linux, manhajojin waya da TV |
 | Lasisi | MIT ko GPL-3.0 (ginin Windows: GPL-3.0 saboda ASIO) | Na mallaka | Na mallaka |
 
 \*Gwajin ƙwaƙwalwa (2026-11-12, Windows 11 Pro 32 GB): matsakaicin private working set a duk tsare-tsaren a mintuna 3 na ƙarshe na kunna "Local Forecast - Elevator" na Kevin MacLeod a shiru na mintuna 10: MixMusic 0.5.10 (84 MB, tsari 1, ba a shiga asusu ba), Chrome 147 yana kunna YouTube Music (399 MB, tsare-tsare 10, ba a shiga asusu ba, shafi ɗaya), da Spotify 1.3.9 (578 MB, tsare-tsare 7, an shiga asusu a ƙara 0, domin Spotify yana buƙatar shiga asusu kafin ya kunna).
@@ -93,7 +93,7 @@ Idan waƙoƙinka sun rabu tsakanin YouTube Music da Spotify, yawanci kana buƙat
 | Tsare-tsare / jigogi / plugin | Tsare-tsare 4, jigogi 14 a ciki, jigogi na kasuwa da plugin na JS | Jigogi 2 a ciki (Millennium, Modern), fakitin jigo/alama na ZIP da plugin na Zipline JS | Jigogin CSS na kanka da maɓallan plugin a ciki (SponsorBlock, mai zazzagewa da sauransu) | Jigogi a ciki da na JSON (kwamfuta kaɗai); babu shagon plugin | Jigogi na asali da na JSON, tare da shagunan Jigo da Plugin |
 | Kunna a wata naʼura / sauraro tare / MCP | Cast (Chromecast/DLNA/FCast), Saurare tare da abokai, sarrafa daga nesa, stdio MCP | Ɗakunan Jam masu daidaitawa da mai zaɓar fitar da sauti; babu Cast/MCP | `music-together` (PeerJS) da HTTP `api-server`; babu Cast/MCP | Cast na DLNA da sarrafa daga yanar gizo; babu sauraro tare/MCP | Nuclear Jam LAN na waya, HTTP MCP da sabobin MPD; babu Cast |
 | Fayilolin kiɗan gida | Ee (manyan fayiloli, sa ido, gyaran tag, tsare-tsare 8 har da ALAC/AIFF) | Ee (mai binciken fayilolin gida da playlist/albam/mawaƙan gida) | Aʼa | Aʼa (fayilolin sabar kaɗai) | Ba a tabbatar da mai binciken gida a ciki ba |
-| Dandamali har da Android TV | macOS, Win (x64/Arm), Linux, Android, Android TV, iOS (gina) | Win x64, macOS (Arm/Intel), Linux, Android, iOS IPA (babu manifest na Android TV) | Win, macOS, Linux (babu waya/TV) | Win, macOS, Linux, Web/Docker (babu waya/TV) | Win, macOS, Linux (babu waya/TV) |
+| Dandamali har da Android TV | macOS, Win (x64/Arm), Linux, Android, Android TV, iOS | Win x64, macOS (Arm/Intel), Linux, Android, iOS IPA (babu manifest na Android TV) | Win, macOS, Linux (babu waya/TV) | Win, macOS, Linux, Web/Docker (babu waya/TV) | Win, macOS, Linux (babu waya/TV) |
 | Lasisi | MIT ko GPL-3.0 (ginin Windows: GPL-3.0) | AGPL-3.0-or-later | MIT | GPL-3.0 | AGPL-3.0 |
 
 ## Duba kewaye

@@ -73,7 +73,7 @@ Se a sua música está dividida entre o YouTube Music e o Spotify, você costuma
 | Idiomas e RTL | 67 (EN + 66; 65 traduzidos por máquina); 4 RTL (AR/HE/FA/UR) | Dezenas via conta Google; RTL completo | Dezenas; suporte a RTL |
 | Transmissão e ouvir junto | Cast (Chromecast/DLNA/FCast) + Ouvir com amigos P2P | Google Cast nativo; sem ouvir junto nativo | Spotify Connect + Jam (iniciado no celular, desktop entra) |
 | Privacidade e telemetria | Sem conta, servidor, análise de uso ou telemetria próprios | Rastreamento da conta Google e anúncios no plano gratuito | Telemetria de conta, análise de escuta e anúncios no plano gratuito |
-| Plataformas | macOS, Windows, Linux, Android, Android TV, iOS/iPadOS (build) | Web/PWA (desktop/ChromeOS), apps móveis e de TV | Windows, macOS, Linux, apps móveis e de TV |
+| Plataformas | macOS, Windows, Linux, Android, Android TV, iOS/iPadOS | Web/PWA (desktop/ChromeOS), apps móveis e de TV | Windows, macOS, Linux, apps móveis e de TV |
 | Licença | MIT ou GPL-3.0 (builds do Windows: GPL-3.0 devido ao ASIO) | Proprietária | Proprietária |
 
 \*Benchmark de memória (2026-11-12, Windows 11 Pro 32 GB): média do private working set entre todos os processos nos últimos 3 minutos de 10 minutos de reprodução no mudo de "Local Forecast - Elevator", de Kevin MacLeod: MixMusic 0.5.10 (84 MB, 1 processo, sem login), Chrome 147 tocando YouTube Music (399 MB, 10 processos, sem login, uma única aba) e Spotify 1.3.9 (578 MB, 7 processos, logado no volume 0, já que o Spotify exige login para tocar).
@@ -93,7 +93,7 @@ Se a sua música está dividida entre o YouTube Music e o Spotify, você costuma
 | Layouts / temas / plugins | 4 layouts, 14 temas embutidos, temas e plugins JS do marketplace | 2 temas embutidos (Millennium, Modern) + pacotes ZIP de tema/ícones + plugins Zipline JS | Temas CSS personalizados + plugins embutidos ativáveis (SponsorBlock, downloader, etc.) | Temas embutidos + JSON personalizados (apenas desktop); sem loja de plugins | Temas básicos + JSON + lojas de Temas e Plugins |
 | Transmissão / Ouvir junto / MCP | Cast (Chromecast/DLNA/FCast), Ouvir com amigos, controle remoto, MCP stdio | Salas sincronizadas Jam + seletor de saída; sem Cast/MCP | `music-together` (PeerJS) + HTTP `api-server`; sem Cast/MCP | Cast DLNA + controle remoto web; sem ouvir junto/MCP | Nuclear Jam remoto LAN para celular + MCP HTTP + servidores MPD; sem Cast |
 | Arquivos de música locais | Sim (pastas, monitoramento, edição de tags, 8 formatos incl. ALAC/AIFF) | Sim (explorador de arquivos locais + playlists/álbuns/artistas locais) | Não | Não (apenas arquivos hospedados no servidor) | Nenhum scanner local integrado confirmado |
-| Plataformas incl. Android TV | macOS, Win (x64/Arm), Linux, Android, Android TV, iOS (build) | Win x64, macOS (Arm/Intel), Linux, Android, iOS IPA (sem manifest de Android TV) | Win, macOS, Linux (sem celular/TV) | Win, macOS, Linux, Web/Docker (sem celular/TV) | Win, macOS, Linux (sem celular/TV) |
+| Plataformas incl. Android TV | macOS, Win (x64/Arm), Linux, Android, Android TV, iOS | Win x64, macOS (Arm/Intel), Linux, Android, iOS IPA (sem manifest de Android TV) | Win, macOS, Linux (sem celular/TV) | Win, macOS, Linux, Web/Docker (sem celular/TV) | Win, macOS, Linux (sem celular/TV) |
 | Licença | MIT ou GPL-3.0 (builds do Windows: GPL-3.0) | AGPL-3.0-or-later | MIT | GPL-3.0 | AGPL-3.0 |
 
 ## Uma olhada

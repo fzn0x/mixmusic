@@ -102,8 +102,8 @@ type UpdateStatus struct {
 	// mixmusic-bin, which pacman updates, and no download replaces),
 	// "appimage", "flatpak",
 	// "flathub" (Flathub's, which the software center updates), "android"
-	// (the release's APK, which the user installs over it), "ios" (built
-	// from the source, which nothing replaces) or "development".
+	// (the release's APK, which the user installs over it), "ios" (which
+	// AltStore, SideStore or whoever built it updates) or "development".
 	Kind string `json:"kind"`
 	// AutomaticChecks looks for a new version at start and every few
 	// hours.
@@ -617,8 +617,10 @@ func kindOf(goos, dir string, appImage bool, exists func(string) bool) string {
 		// installs over this copy, as the user downloads it (#906).
 		return "android"
 	case "ios":
-		// The release has nothing for iPhone and iPad, which their users
-		// build from the source: nothing tells of it there.
+		// AltStore and SideStore offer the new version of the IPA they
+		// installed, from the release's source (#1463), and a copy built
+		// from the source is its builder's to build again: MixMusic
+		// tells nothing of it there.
 		return "ios"
 	}
 	switch {

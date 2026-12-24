@@ -73,7 +73,7 @@
 | भाषाएँ और RTL | 67 (EN + 66; 65 मशीनी अनुवाद); 4 RTL (AR/HE/FA/UR) | Google अकाउंट से दर्जनों; पूरा RTL | दर्जनों; RTL समर्थित |
 | कास्टिंग और साथ में सुनना | Cast (Chromecast/DLNA/FCast) + दोस्तों के साथ P2P सुनना | नेटिव Google Cast; नेटिव साथ में सुनना नहीं | Spotify Connect + Jam (मोबाइल से शुरू, डेस्कटॉप जुड़ता है) |
 | गोपनीयता और टेलीमेट्री | अपना कोई अकाउंट, सर्वर, analytics या telemetry नहीं | Google अकाउंट ट्रैकिंग और Free में विज्ञापन | अकाउंट टेलीमेट्री, सुनने का analytics और Free में विज्ञापन |
-| प्लेटफ़ॉर्म | macOS, Windows, Linux, Android, Android TV, iOS/iPadOS (बिल्ड) | Web/PWA (डेस्कटॉप/ChromeOS), मोबाइल और TV ऐप | Windows, macOS, Linux, मोबाइल और TV ऐप |
+| प्लेटफ़ॉर्म | macOS, Windows, Linux, Android, Android TV, iOS/iPadOS | Web/PWA (डेस्कटॉप/ChromeOS), मोबाइल और TV ऐप | Windows, macOS, Linux, मोबाइल और TV ऐप |
 | लाइसेंस | MIT या GPL-3.0 (Windows बिल्ड: ASIO के कारण GPL-3.0) | प्रॉप्राइटरी | प्रॉप्राइटरी |
 
 \*मेमोरी बेंचमार्क (2026-11-12, Windows 11 Pro 32 GB): Kevin MacLeod के "Local Forecast - Elevator" के 10 मिनट के म्यूट प्लेबैक के आखिरी 3 मिनट में सभी प्रोसेस का औसत प्राइवेट वर्किंग सेट: MixMusic 0.5.10 (84 MB, 1 प्रोसेस, साइन आउट), YouTube Music चला रहा Chrome 147 (399 MB, 10 प्रोसेस, साइन आउट, एक टैब), और Spotify 1.3.9 (578 MB, 7 प्रोसेस, वॉल्यूम 0 पर साइन इन, क्योंकि Spotify चलाने के लिए लॉगिन ज़रूरी है)।
@@ -93,7 +93,7 @@
 | लेआउट / थीम / प्लगइन | 4 लेआउट, 14 बिल्ट-इन थीम, मार्केटप्लेस थीम और JS प्लगइन | 2 बिल्ट-इन थीम (Millennium, Modern) + ZIP थीम/आइकन पैक + Zipline JS प्लगइन | कस्टम CSS थीम + बिल्ट-इन प्लगइन टॉगल (SponsorBlock, डाउनलोडर, आदि) | बिल्ट-इन + कस्टम JSON थीम (केवल डेस्कटॉप); प्लगइन स्टोर नहीं | बेसिक + JSON थीम + थीम और प्लगइन स्टोर |
 | कास्टिंग / साथ में सुनना / MCP | Cast (Chromecast/DLNA/FCast), दोस्तों के साथ सुनें, रिमोट, stdio MCP | Jam सिंक रूम + आउटपुट पिकर; Cast/MCP नहीं | `music-together` (PeerJS) + HTTP `api-server`; Cast/MCP नहीं | DLNA कास्टिंग + वेब रिमोट; साथ में सुनना/MCP नहीं | Nuclear Jam LAN फ़ोन रिमोट + HTTP MCP + MPD सर्वर; Cast नहीं |
 | लोकल संगीत फ़ाइलें | हाँ (फ़ोल्डर, वॉच, टैग एडिट, ALAC/AIFF सहित 8 फ़ॉर्मैट) | हाँ (लोकल फ़ाइल एक्सप्लोरर + लोकल playlist/एल्बम/कलाकार) | नहीं | नहीं (केवल सर्वर पर रखी फ़ाइलें) | किसी बिल्ट-इन लोकल स्कैनर की पुष्टि नहीं |
-| प्लेटफ़ॉर्म (Android TV समेत) | macOS, Win (x64/Arm), Linux, Android, Android TV, iOS (बिल्ड) | Win x64, macOS (Arm/Intel), Linux, Android, iOS IPA (Android TV मैनिफ़ेस्ट नहीं) | Win, macOS, Linux (मोबाइल/TV नहीं) | Win, macOS, Linux, Web/Docker (मोबाइल/TV नहीं) | Win, macOS, Linux (मोबाइल/TV नहीं) |
+| प्लेटफ़ॉर्म (Android TV समेत) | macOS, Win (x64/Arm), Linux, Android, Android TV, iOS | Win x64, macOS (Arm/Intel), Linux, Android, iOS IPA (Android TV मैनिफ़ेस्ट नहीं) | Win, macOS, Linux (मोबाइल/TV नहीं) | Win, macOS, Linux, Web/Docker (मोबाइल/TV नहीं) | Win, macOS, Linux (मोबाइल/TV नहीं) |
 | लाइसेंस | MIT या GPL-3.0 (Windows बिल्ड: GPL-3.0) | AGPL-3.0-or-later | MIT | GPL-3.0 | AGPL-3.0 |
 
 ## एक नज़र

@@ -73,7 +73,7 @@ Jika musik Anda terbagi antara YouTube Music dan Spotify, biasanya Anda perlu du
 | Bahasa & RTL | 67 (EN + 66; 65 terjemahan mesin); 4 RTL (AR/HE/FA/UR) | Puluhan lewat akun Google; RTL penuh | Puluhan; mendukung RTL |
 | Casting & Dengarkan bersama | Cast (Chromecast/DLNA/FCast) + Dengarkan bersama teman P2P | Google Cast native; tidak ada fitur Dengarkan bersama native | Spotify Connect + Jam (dimulai dari ponsel, desktop bergabung) |
 | Privasi & telemetri | Tidak ada akun, server, analitik, atau telemetri sendiri | Pelacakan akun Google & iklan di Free | Telemetri akun, analitik mendengarkan, iklan di Free |
-| Platform | macOS, Windows, Linux, Android, Android TV, iOS/iPadOS (build) | Web/PWA (desktop/ChromeOS), aplikasi ponsel & TV | Windows, macOS, Linux, aplikasi ponsel & TV |
+| Platform | macOS, Windows, Linux, Android, Android TV, iOS/iPadOS | Web/PWA (desktop/ChromeOS), aplikasi ponsel & TV | Windows, macOS, Linux, aplikasi ponsel & TV |
 | Lisensi | MIT atau GPL-3.0 (build Windows: GPL-3.0 karena ASIO) | Proprietary | Proprietary |
 
 \*Tolok ukur memori (2026-11-12, Windows 11 Pro 32 GB): rata-rata private working set di semua proses selama 3 menit terakhir dari pemutaran bisu selama 10 menit lagu "Local Forecast - Elevator" karya Kevin MacLeod: MixMusic 0.5.10 (84 MB, 1 proses, tanpa masuk), Chrome 147 yang memutar YouTube Music (399 MB, 10 proses, tanpa masuk, satu tab), dan Spotify 1.3.9 (578 MB, 7 proses, sudah masuk dengan volume 0, karena Spotify mewajibkan login untuk memutar).
@@ -93,7 +93,7 @@ Jika musik Anda terbagi antara YouTube Music dan Spotify, biasanya Anda perlu du
 | Tata letak / tema / plugin | 4 tata letak, 14 tema bawaan, tema marketplace & plugin JS | 2 tema bawaan (Millennium, Modern) + paket tema/ikon ZIP + plugin JS Zipline | Tema CSS kustom + sakelar plugin bawaan (SponsorBlock, pengunduh, dll.) | Tema bawaan + JSON kustom (hanya desktop); tanpa toko plugin | Tema dasar + JSON + toko Tema & Plugin |
 | Casting / Dengarkan bersama / MCP | Cast (Chromecast/DLNA/FCast), Dengarkan bersama teman, remote, stdio MCP | Ruang sinkron Jam + pemilih keluaran; tanpa Cast/MCP | `music-together` (PeerJS) + HTTP `api-server`; tanpa Cast/MCP | Casting DLNA + remote web; tanpa Dengarkan bersama/MCP | Remote ponsel LAN Nuclear Jam + HTTP MCP + server MPD; tanpa Cast |
 | File musik lokal | Ya (folder, pantau otomatis, edit tag, 8 format termasuk ALAC/AIFF) | Ya (penjelajah file lokal + playlist/album/artis lokal) | Tidak | Tidak (hanya file di server) | Pemindai lokal bawaan belum terkonfirmasi |
-| Platform termasuk Android TV | macOS, Win (x64/Arm), Linux, Android, Android TV, iOS (build) | Win x64, macOS (Arm/Intel), Linux, Android, iOS IPA (tanpa manifes Android TV) | Win, macOS, Linux (tanpa ponsel/TV) | Win, macOS, Linux, Web/Docker (tanpa ponsel/TV) | Win, macOS, Linux (tanpa ponsel/TV) |
+| Platform termasuk Android TV | macOS, Win (x64/Arm), Linux, Android, Android TV, iOS | Win x64, macOS (Arm/Intel), Linux, Android, iOS IPA (tanpa manifes Android TV) | Win, macOS, Linux (tanpa ponsel/TV) | Win, macOS, Linux, Web/Docker (tanpa ponsel/TV) | Win, macOS, Linux (tanpa ponsel/TV) |
 | Lisensi | MIT atau GPL-3.0 (build Windows: GPL-3.0) | AGPL-3.0-or-later | MIT | GPL-3.0 | AGPL-3.0 |
 
 ## Sekilas tampilan

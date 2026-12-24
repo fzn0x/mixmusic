@@ -568,7 +568,7 @@ func (s *shell) palette() {
 						return k.text
 					}
 					row := ui.ButtonBase().Key("palette-"+r.cmd.id).Style(style.Height(36), style.Padding(0, 12, 0, 12), style.Gap(12), style.Justify(style.SpaceBetween), style.Cursor(style.CursorPointer),
-						style.Hover(style.Background(k.hover)), style.When(on, style.Background(k.accent))).Label(r.cmd.title)
+						s.hover(style.Background(k.hover)), style.When(on, style.Background(k.accent))).Label(r.cmd.title)
 					ui.Watch(on, func(now, _ bool) {
 						if now && moved {
 							moved = false

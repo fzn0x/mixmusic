@@ -51,7 +51,7 @@ func (s *shell) topBar() {
 		s.youtubeAccountButton()
 		palette := s.buttonBase().Key("palette").Style(style.Height(32), style.Padding(0, 8, 0, 8), style.Radius(k.round(32)), style.Cursor(style.CursorPointer), s.hover(style.Background(k.hover))).Label(locales.TopbarPalette())
 		hov := ui.NewSignal(false)
-		palette.OnHover(func(in bool) { hov.Set(in) })
+		s.rowHover(palette, hov)
 		ink := func() style.Color {
 			if hov.Get() {
 				return k.text

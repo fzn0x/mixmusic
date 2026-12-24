@@ -426,7 +426,7 @@ func (s *shell) sideEntryLink(e sideEntry, all []sideEntry, keys, rows []string)
 	})
 	s.orderable(link, "side", e.key, rows, false, s.sideMovable, func(from, onto string) { s.sideMove(all, keys, from, onto) })
 	hov := ui.NewSignal(false)
-	link.OnHover(func(in bool) { hov.Set(in) })
+	s.rowHover(link, hov)
 	link.Children(func() {
 		if e.pinned {
 			s.pinMark()

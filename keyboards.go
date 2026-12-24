@@ -46,6 +46,7 @@ func keyboard(in *ui.TextInputElement, kind fieldKind) *ui.TextInputElement {
 	case fieldName:
 		in.Capitalize(ui.CapitalizeSentences)
 	}
+	unhovered(in.Element)
 	return in
 }
 
@@ -65,6 +66,7 @@ func keyboardArea(in *ui.TextAreaElement, kind fieldKind) *ui.TextAreaElement {
 	case fieldName:
 		in.Capitalize(ui.CapitalizeSentences)
 	}
+	unhovered(in.Element)
 	return in
 }
 

@@ -34,6 +34,27 @@ func (s *shell) hover(attrs ...style.Attr) style.Attr {
 	return s.hoverWhile(always, attrs...)
 }
 
+// unhovered is e, a control of MyGo's, without the hover it comes with on a
+// phone or a tablet, for hover's reason: MyGo keeps a finger that scrolls
+// where it went down, and lit up what came by there (#1234).
+func unhovered(e ui.Element) ui.Element {
+	if onPhone {
+		e.Style(style.Hover())
+	}
+	return e
+}
+
+// pointedAt runs fn with true as the pointer comes on e and false as it
+// leaves, for a tip; on a phone or a tablet, as a finger holds e and lifts,
+// or goes on to scroll.
+func pointedAt(e ui.Element, fn func(on bool)) {
+	if onPhone {
+		e.OnPress(fn)
+		return
+	}
+	e.OnHover(fn)
+}
+
 // hoverWhile is hover while on says so, as for the entry chosen: a hover in
 // a style.When panics, as hover is one itself.
 func (s *shell) hoverWhile(on func() bool, attrs ...style.Attr) style.Attr {
@@ -257,13 +278,18 @@ func (s *shell) switchOf(on *ui.Signal[bool], label string) ui.Element {
 	return s.pointerKeys(ui.Switch(on, "")).Label(label)
 }
 func (s *shell) selectOf(chosen *ui.Signal[string], options []string) ui.Element {
-	return s.pointerKeys(ui.Select(chosen, options))
+	return unhovered(s.pointerKeys(ui.Select(chosen, options)))
 }
 func (s *shell) linkOf(label, url string) ui.Element {
-	return s.pointerKeys(ui.Link(label, url))
+	l := unhovered(s.pointerKeys(ui.Link(label, url)))
+	if onPhone {
+		// The line that MyGo's shows under a pointer, as a finger presses it.
+		l.Style(style.Pressed(style.Underline(true)))
+	}
+	return l
 }
 func (s *shell) colorWellOf(color *ui.Signal[style.Color]) ui.Element {
-	return s.pointerKeys(ui.ColorWell(color))
+	return unhovered(s.pointerKeys(ui.ColorWell(color)))
 }
 
 // dialogButton is button for a dialog, where the window's shortcuts wait:

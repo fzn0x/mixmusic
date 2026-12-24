@@ -190,13 +190,13 @@ func (s *shell) moreButtonOf(key, text, label string) ui.Element {
 	switch {
 	case k.tonal:
 		ink = k.tonalInk
-		b.Style(style.Background(k.tonalFill), style.Hover(style.Background(k.tonalFill.Mix(k.tonalInk, 0.1))), style.Pressed(style.Background(k.tonalFill.Mix(k.tonalInk, 0.18))))
+		b.Style(style.Background(k.tonalFill), s.hover(style.Background(k.tonalFill.Mix(k.tonalInk, 0.1))), style.Pressed(style.Background(k.tonalFill.Mix(k.tonalInk, 0.18))))
 	case !k.cards:
-		b.Style(style.BorderWidth(2), style.BorderColor(k.outline), style.Hover(style.Background(k.hover)),
+		b.Style(style.BorderWidth(2), style.BorderColor(k.outline), s.hover(style.Background(k.hover)),
 			style.Pressed(style.Background(k.text), style.BorderColor(k.text), style.TextColor(k.bg)))
 	default:
 		b.Style(style.Background(k.surface2), style.BorderWidth(1), style.BorderColor(k.border),
-			style.Hover(style.Background(k.surface3), style.BorderColor(k.outline)), style.Pressed(style.Background(k.press), style.BorderColor(k.border)))
+			s.hover(style.Background(k.surface3), style.BorderColor(k.outline)), style.Pressed(style.Background(k.press), style.BorderColor(k.border)))
 	}
 	b.Style(style.TextColor(ink))
 	b.Children(func() {

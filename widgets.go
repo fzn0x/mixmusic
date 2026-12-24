@@ -540,11 +540,10 @@ func (s *shell) chipsWith(pivots []string, counts []int, selected *ui.Signal[int
 	at := s.pagePath + " chips"
 	line := s.shelfAt(at)
 	if s.chipChosen == at {
-		s.chipChosen = ""
-		went := false
 		ui.AfterFrame(func() {
-			if !went {
-				went = true
+			// Until a frame shows it, the line may be made again.
+			if s.chipChosen == at {
+				s.chipChosen = ""
 				// The first shows the line's start and the last its end,
 				// with those between them on the way, whole.
 				line.ScrollTo(line.MaxX()*float32(selected.Peek())/float32(max(len(pivots)-1, 1)), 0, ui.Smooth)

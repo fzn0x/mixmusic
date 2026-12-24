@@ -842,10 +842,11 @@ func (s *shell) segmented(key, label string, selected *ui.Signal[int], changed f
 	k := &s.lk
 	size := ui.Current().Size()
 	// As narrow as a phone, the segments take no more than the width they
-	// have, rather than the track run past the screen's edge (#1117): two
-	// or three wrap their labels, between words, to show side by side. More
-	// of them on a phone keep to one line, which a finger scrolls across:
-	// their shares broke words in two, as "Spoti" and "fy" (#1651).
+	// have, and a label too long for its segment's share wraps, rather than
+	// the track run past the screen's edge (#1117). On a phone a segment is
+	// no narrower than its longest word, which its share broke in two, as
+	// "Spoti" and "fy" (#1651): four or more, and fewer whose words don't
+	// fit side by side, keep to one line, which a finger scrolls across.
 	narrow := func() bool { return size.Get().Width < phoneWidth }
 	// MyGo's segmented control chooses with its own index, of the segments
 	// it made: the options left out make it apart from selected's.
@@ -855,13 +856,11 @@ func (s *shell) segmented(key, label string, selected *ui.Signal[int], changed f
 			shown = append(shown, i)
 		}
 	}
-	scrolls := onPhone && len(shown) > 3
-	wraps := func() bool { return !scrolls && narrow() }
-	// A computer's window as narrow still breaks a word too long: its wheel
-	// has no way across a line of whole ones.
-	breaks := func() bool { return !onPhone && narrow() }
 	at := ui.NewSignal(slicesIndex(shown, selected.Peek()))
 	ui.Watch(selected.Get, func(v, _ int) { at.Set(slicesIndex(shown, v)) })
+	line := s.segmentLine(s.pagePath+" "+key, len(shown))
+	across := func() bool { return onPhone && line.across.Get() }
+	wraps := func() bool { return !across() && narrow() }
 	seg := ui.SegmentedBase(at)
 	// The track clips its segments, so that the chosen one's flood keeps
 	// to its rounded corners.
@@ -876,21 +875,13 @@ func (s *shell) segmented(key, label string, selected *ui.Signal[int], changed f
 			}
 			return 34
 		}),
-		style.When(func() bool { return scrolls || narrow() }, style.MaxWidth(style.Percent(100))), style.When(wraps, style.MinHeight(34))).Label(label)
-	// The line stays where the user left it as the page is made again, and
-	// moves only for another choice, to show it whole.
-	moves := false
-	if scrolls {
-		line := s.pagePath + " " + key
-		st := s.shelfScroll[line]
-		if st == nil {
-			st = ui.NewScrollState()
-			s.shelfScroll[line] = st
-		}
-		seg.Group.Style(style.Overflow(style.ScrollX)).TrackScroll(st)
-		was, ok := s.segmentShown[line]
-		moves = !ok || was != at.Peek()
-		s.segmentShown[line] = at.Peek()
+		style.When(func() bool { return across() || narrow() }, style.MaxWidth(style.Percent(100))), style.When(wraps, style.MinHeight(34)),
+		style.When(across, style.Overflow(style.ScrollX))).Label(label)
+	parts := make([]ui.Element, len(shown))
+	if onPhone {
+		// Its bar is thin, to stay under the words.
+		seg.Group.TrackScroll(line.scroll).ScrollbarStyle(ui.ScrollbarStyle{ThumbWidth: 2})
+		line.follow(seg.Group, parts, at)
 	}
 	seg.Group.Children(func() {
 		for n, i := range shown {
@@ -899,15 +890,18 @@ func (s *shell) segmented(key, label string, selected *ui.Signal[int], changed f
 			part := s.pointerKeys(seg.Segment()).Style(style.Padding(0, 14, 0, 14), style.Height(style.Fill), style.Cursor(style.CursorPointer),
 				style.TextColor(k.text), s.hover(style.Background(k.hover)),
 				style.When(on, style.Background(k.selected), style.TextColor(k.selectedText)), s.hoverWhile(on, style.Background(k.selected)),
-				style.When(wraps, style.Shrink(1), style.PaddingY(4)), style.When(breaks, style.MinWidth(0)),
-				style.When(func() bool { return onPhone && wraps() }, style.PaddingX(8))).Label(l)
+				style.When(wraps, style.Shrink(1), style.PaddingY(4))).Label(l)
+			// A computer's narrow window breaks a word too long for its
+			// segment's share: a mouse's wheel has no way across a line.
+			if onPhone {
+				part.Style(style.When(wraps, style.PaddingX(8)))
+			} else {
+				part.Style(style.When(wraps, style.MinWidth(0)))
+			}
 			if k.pill {
 				part.Style(style.Radius(17))
 			}
 			part.OnClick(func() {
-				if scrolls {
-					part.ScrollIntoView(ui.ScrollIntoViewOptions{NearestContainer: true})
-				}
 				if selected.Peek() == i {
 					return
 				}
@@ -916,19 +910,80 @@ func (s *shell) segmented(key, label string, selected *ui.Signal[int], changed f
 					changed()
 				}
 			})
-			if moves && n == at.Peek() {
-				part.ScrollIntoView(ui.ScrollIntoViewOptions{NearestContainer: true})
-			}
+			parts[n] = part
 			// A label stays whole, without an ellipsis: a single line of
 			// some faces lays out a hair wider than the box measured for
 			// it, as Quicksand cut "best" to "be…". As narrow as a phone,
-			// one too long for its segment's share goes on over lines, and
-			// its segment is no narrower than its longest word.
+			// one too long for its segment's share goes on over lines.
 			part.Children(func() {
-				ui.Text(k.sentence(l)).Style(style.FontSize(k.smallSize()),
-					style.NoWrap(func() bool { return !wraps() }), style.When(wraps, style.TextAlign(style.Center)), style.When(breaks, style.MinWidth(0)))
+				text := ui.Text(k.sentence(l)).Style(style.FontSize(k.smallSize()),
+					style.NoWrap(func() bool { return !wraps() }), style.When(wraps, style.TextAlign(style.Center)))
+				if !onPhone {
+					text.Style(style.When(wraps, style.MinWidth(0)))
+				}
 			})
 		}
+	})
+}
+
+// segmentLine is what a phone keeps of a control of segments as its page is
+// made again: whether they show on one line that scrolls across, where that
+// stands, and the segment it last came to show, -1 for none yet.
+type segmentLine struct {
+	across *ui.Signal[bool]
+	scroll *ui.ScrollState
+	shown  int
+}
+
+// segmentLine is the line of the control of n segments at, its page and
+// key.
+func (s *shell) segmentLine(at string, n int) *segmentLine {
+	l := s.segmentLines[at]
+	if l == nil {
+		l = &segmentLine{across: ui.NewSignal(n > 3), scroll: ui.NewScrollState(), shown: -1}
+		s.segmentLines[at] = l
+	}
+	return l
+}
+
+// follow puts the segments parts of group, as they are made, on one line
+// once they are laid out wider than it, and scrolls the line to the one
+// chosen, at's, as another is; else it stays where the user left it. It
+// waits for a frame that shows them, as a page may be made again before,
+// and goes by the layout: a page that slides in is elsewhere meanwhile.
+func (l *segmentLine) follow(group ui.Element, parts []ui.Element, at *ui.Signal[int]) {
+	due, rtl := true, lineWay() == ui.RightToLeft
+	ui.Watch(at.Get, func(int, int) { due = true })
+	ui.Watch(ui.Current().Size().Get, func(ui.Size, ui.Size) { due = true })
+	ui.AfterFrame(func() {
+		box := group.LayoutBounds()
+		if !due || box.W == 0 {
+			return
+		}
+		if !l.across.Peek() {
+			var wide float32
+			for _, p := range parts {
+				wide += p.LayoutBounds().W
+			}
+			// A few DIPs over are the last one's padding.
+			due = wide > box.W+6
+			l.across.Set(due)
+			return
+		}
+		due = false
+		chosen := at.Peek()
+		if chosen < 0 || chosen == l.shown {
+			return
+		}
+		p := parts[chosen].LayoutBounds()
+		by := min(p.X-box.X, 0) + max(p.X+p.W-box.X-box.W, 0)
+		if rtl {
+			by = -by
+		}
+		if by != 0 {
+			l.scroll.ScrollTo(l.scroll.X()+by, 0)
+		}
+		l.shown = chosen
 	})
 }
 

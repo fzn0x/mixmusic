@@ -128,30 +128,105 @@ func TestSearchScopesOnPhones(t *testing.T) {
 
 // TestFewSegmentsKeepWords gives a segment on a phone no less than the
 // width of its longest word, with two or three to share the row (#1651).
+// Where the words don't fit side by side, they keep to a line a finger
+// scrolls across, so that the last is never cut for good.
 func TestFewSegmentsKeepWords(t *testing.T) {
 	registerFonts()
-	width := func(w int) float32 {
-		asDevice(t, "android", w, 890)
-		s := newTestShell(t)
-		tt := partTester(t, s, func() {
-			ui.Current().SetTheme(&s.lk.theme)
-			ui.Row().Style(style.Padding(16), style.Width(style.Percent(100))).Children(func() {
-				s.segmented("three", "three", ui.NewSignal(0), nil, "Rediscovering", "all that you played before", "all of the songs you like")
-			})
-		}, float32(w), 200)
-		tt.Frame()
-		got := segmentsOf(t, tt, "three")
-		if len(got) != 3 {
-			t.Fatalf("%d wide: the segments are %+v", w, got)
-		}
-		g, _ := tt.AccessByRole(ui.RoleRadioGroup, "three")
-		if end := got[2].UnclippedBounds.X + got[2].UnclippedBounds.W; end > g.Bounds.X+g.Bounds.W+0.5 || g.Bounds.X+g.Bounds.W > float32(w)-15.5 {
-			t.Errorf("%d wide: the last segment ends at %v, in a control at %v", w, end, g.Bounds)
-		}
-		return got[0].UnclippedBounds.W
+	for _, c := range []struct {
+		w      int
+		across bool
+	}{{1280, false}, {360, false}, {250, true}} {
+		t.Run(fmt.Sprint(c.w), func(t *testing.T) {
+			asDevice(t, "android", c.w, 890)
+			s := newTestShell(t)
+			tt := partTester(t, s, func() {
+				ui.Current().SetTheme(&s.lk.theme)
+				ui.Row().Style(style.Padding(16), style.Width(style.Percent(100))).Children(func() {
+					s.segmented("three", "three", ui.NewSignal(0), nil, "Rediscovering", "all that you played before", "wonderful recommendations")
+				})
+			}, float32(c.w), 200)
+			settle(tt)
+			got := segmentsOf(t, tt, "three")
+			if len(got) != 3 {
+				t.Fatalf("the segments are %+v", got)
+			}
+			g, _ := tt.AccessByRole(ui.RoleRadioGroup, "three")
+			if end := g.Bounds.X + g.Bounds.W; end > float32(c.w)-15.5 {
+				t.Errorf("the control ends at %v", end)
+			}
+			// The word is 77 DIPs, and its padding 8 at least.
+			if w := got[0].UnclippedBounds.W; w < 77+16-1 {
+				t.Errorf("the segment of one long word has %v", w)
+			}
+			last := got[2]
+			if cut := last.UnclippedBounds.W - last.Bounds.W; cut > 6 != c.across {
+				t.Errorf("the last segment is cut by %v: %+v", cut, last)
+			}
+			if !c.across {
+				return
+			}
+			if g.Bounds.H > 34.5 {
+				t.Errorf("the line of segments is %v tall", g.Bounds.H)
+			}
+			y := g.Bounds.Y + 17
+			for range 3 {
+				fingerSwipe(tt, float32(c.w)-40, y, 30, y)
+			}
+			if last = segmentsOf(t, tt, "three")[2]; last.Bounds.W < last.UnclippedBounds.W-0.5 {
+				t.Errorf("a finger's swipe doesn't bring the last into view: %+v", last)
+			}
+		})
 	}
-	// Its padding is 14 on each side in a wide window, and 8 on a phone.
-	if wide, narrow := width(1280)-28, width(360)-16; narrow < wide-0.5 {
-		t.Errorf("the segment has %v for a word of %v", narrow, wide)
+}
+
+// TestSegmentLineOpens shows the segment chosen whole as a page of the
+// settings opens, the first of the line and the last, whether what the
+// page loads comes before its first frame, which makes the page twice, or
+// as the page slides in, left to right and right to left (#1651).
+func TestSegmentLineOpens(t *testing.T) {
+	registerFonts()
+	last := len(settings.LoudnessLevels) - 1
+	for _, rtl := range []bool{false, true} {
+		for _, chosen := range []int{0, last} {
+			for _, late := range []bool{false, true} {
+				t.Run(fmt.Sprintf("rtl %v, chosen %d, late %v", rtl, chosen, late), func(t *testing.T) {
+					asDevice(t, "android", 360, 4000)
+					s := newTestShell(t)
+					s.setPref(func(st *settings.Settings) {
+						st.Layout, st.Loudness, st.LoudnessLevel = settings.LayoutBlend, true, settings.LoudnessLevels[chosen]
+					})
+					s.restyle()
+					tt := testerOf(t, s, 360, 4000)
+					if rtl {
+						tt.SetDirection(ui.RightToLeft)
+					}
+					show(s, tt, "/")
+					var held []func()
+					was := startLoad
+					startLoad = func(fn func()) { held = append(held, fn) }
+					defer func() { startLoad = was }()
+					s.navigate("/settings/playback")
+					if late {
+						tt.Frame()
+					}
+					startLoad = was
+					for _, fn := range held {
+						fn()
+					}
+					drain(s)
+					settle(tt)
+					got := segmentsOf(t, tt, locales.LoudnessLevel())
+					if len(got) != last+1 {
+						t.Fatalf("the levels are %+v", got)
+					}
+					if a := got[chosen]; !a.Checked || a.Bounds.W < a.UnclippedBounds.W-0.5 {
+						t.Errorf("the level chosen shows %v of its %v", a.Bounds.W, a.UnclippedBounds.W)
+					}
+					if a := got[last-chosen]; a.Bounds.W >= a.UnclippedBounds.W-0.5 {
+						t.Errorf("the line isn't cut at its other end: %+v", a)
+					}
+				})
+			}
+		}
 	}
 }

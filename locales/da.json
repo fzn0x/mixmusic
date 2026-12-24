@@ -2403,6 +2403,8 @@
   "lyricsLookAlignDesc": "Hvor sangtekstens linjer stilles op, her og i sangteksten i fuld skærm. En linje i et skriftsystem, der skrives fra højre mod venstre, som arabisk, tager den anden side.",
   "lyricsLookAlignEnd": "Højre",
   "lyricsLookAlignStart": "Venstre",
+  "lyricsLookCover": "Sangtekst under coveret",
+  "lyricsLookCoverDesc": "I panelet Afspilles nu vises linjen, der synges, og den næste mellem coveret og titlen. Tryk på dem for at åbne sangteksten.",
   "lyricsLookDuets": "Vis duetsangere hver for sig",
   "lyricsLookDuetsDesc": "I sangtekster, der angiver, hvem der synger hver linje, går den første sangers linjer til venstre, den andens til højre og en gruppes til midten, uanset hvad Justering er sat til. Baggrundsvokaler vises i en mindre række under deres linje.",
   "lyricsLookOthers": "Andre linjer",

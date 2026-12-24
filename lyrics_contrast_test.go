@@ -122,6 +122,7 @@ func TestPhoneLyricsWordContrastNotInverted(t *testing.T) {
 				st.Layout = settings.LayoutBlend
 				st.DynamicAccent = false
 				st.Accent = tc.art
+				st.CoverLyrics = false // the same lines, under the cover
 			})
 			s.restyle()
 			s.loads["lyrics:"+testTracks[0].ID] = &loaded[lyrics.Lyrics]{

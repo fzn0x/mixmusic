@@ -2403,6 +2403,8 @@
   "lyricsLookAlignDesc": "歌詞の行を揃える位置です。ここと全画面歌詞に適用されます。アラビア語のように右から左へ書く文字の行は、反対側に揃います。",
   "lyricsLookAlignEnd": "右揃え",
   "lyricsLookAlignStart": "左揃え",
+  "lyricsLookCover": "ジャケットの下に歌詞",
+  "lyricsLookCoverDesc": "再生中シートで、歌われている行と次の行をジャケットとタイトルの間に表示します。タップすると歌詞が開きます。",
   "lyricsLookDuets": "デュエットの歌い手を分けて表示",
   "lyricsLookDuetsDesc": "各行を誰が歌うかが示された歌詞では、「配置」の設定にかかわらず、1人目の歌い手の行は左側に、2人目の行は右側に、グループの行は中央に表示されます。バックボーカルは、その行の下に小さな行で表示されます。",
   "lyricsLookOthers": "他の行",

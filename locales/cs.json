@@ -2403,6 +2403,8 @@
   "lyricsLookAlignDesc": "Ke které straně se zarovnávají řádky textu písně, tady i v textu písně na celou obrazovku. Řádek v písmu, které se píše zprava doleva, jako arabské, jde na druhou stranu.",
   "lyricsLookAlignEnd": "Vpravo",
   "lyricsLookAlignStart": "Vlevo",
+  "lyricsLookCover": "Text pod obalem",
+  "lyricsLookCoverDesc": "Na panelu Právě hraje se mezi obalem a názvem zobrazuje právě zpívaný řádek a ten následující. Klepnutím na ně otevřete text.",
   "lyricsLookDuets": "Oddělit zpěváky duetu",
   "lyricsLookDuetsDesc": "V textech, které uvádějí, kdo zpívá který řádek, jdou řádky prvního zpěváka vlevo, druhého vpravo a společné doprostřed, bez ohledu na nastavení Zarovnání. Doprovodné vokály se zobrazují v menším řádku pod svým řádkem.",
   "lyricsLookOthers": "Ostatní řádky",

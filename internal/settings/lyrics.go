@@ -244,6 +244,9 @@ type Lyrics struct {
 	// second's on the end side, and a group's in the middle, whatever
 	// LyricsAlign says.
 	LyricsDuets bool `json:"lyricsDuets"`
+	// CoverLyrics shows the line sung and the one after it under the cover
+	// of a phone's now playing sheet (#1236).
+	CoverLyrics bool `json:"coverLyrics"`
 	// LyricsTranslate are the languages of the lyrics the user translates,
 	// codes of ISO 639-1 as "ja": their translation shows under each line.
 	// "" stands for lyrics whose language MixMusic can't tell.
@@ -273,6 +276,7 @@ func defaultLyrics() Lyrics {
 	var l Lyrics
 	l.LyricsSources = []LyricsSource{}
 	l.LyricsTimeVideos = true
+	l.CoverLyrics = true
 	l.LyricsStyle = LyricStyles[0]
 	l.LyricsSize = 1
 	l.LyricsBall = true

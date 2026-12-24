@@ -2403,6 +2403,8 @@
   "lyricsLookAlignDesc": "Na koju se stranu poravnavaju retci teksta pjesme, ovdje i u tekstu pjesme na cijelom zaslonu. Redak u pismu koje se piše zdesna nalijevo, kao arapsko, ide na drugu stranu.",
   "lyricsLookAlignEnd": "Desno",
   "lyricsLookAlignStart": "Lijevo",
+  "lyricsLookCover": "Tekst ispod omota",
+  "lyricsLookCoverDesc": "Na ploči trenutačne reprodukcije redak koji se pjeva i sljedeći prikazuju se između omota i naslova. Dodirnite ih da biste otvorili tekst.",
   "lyricsLookDuets": "Razdvoji pjevače u duetu",
   "lyricsLookDuetsDesc": "U tekstovima koji navode tko pjeva koji redak, retci prvog pjevača idu lijevo, drugog desno, a zajednički na sredinu, bez obzira na postavku Poravnanje. Prateći vokali prikazuju se u manjem retku ispod svojeg retka.",
   "lyricsLookOthers": "Ostali retci",

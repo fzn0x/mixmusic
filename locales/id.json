@@ -2403,6 +2403,8 @@
   "lyricsLookAlignDesc": "Posisi rata baris-baris lirik, di sini dan di lirik layar penuh. Baris dalam aksara yang ditulis dari kanan ke kiri, seperti Arab, rata ke sisi sebaliknya.",
   "lyricsLookAlignEnd": "Kanan",
   "lyricsLookAlignStart": "Kiri",
+  "lyricsLookCover": "Lirik di bawah sampul",
+  "lyricsLookCoverDesc": "Di panel sedang diputar, baris yang dinyanyikan dan baris berikutnya tampil di antara sampul dan judul. Ketuk untuk membuka lirik.",
   "lyricsLookDuets": "Pisahkan penyanyi duet",
   "lyricsLookDuetsDesc": "Pada lirik yang menyebutkan siapa yang menyanyikan tiap baris, baris penyanyi pertama berada di sisi kiri, baris penyanyi kedua di sisi kanan, dan baris grup di tengah, apa pun setelan Perataan. Vokal latar tampil dalam baris yang lebih kecil di bawah barisnya.",
   "lyricsLookOthers": "Baris lain",

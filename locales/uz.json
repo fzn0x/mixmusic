@@ -2403,6 +2403,8 @@
   "lyricsLookAlignDesc": "Qoʻshiq matni satrlari qayerga tekislanishi, bu yerda va butun ekran qoʻshiq matnida. Arab kabi oʻngdan chapga yoziladigan yozuvdagi satr boshqa tomonga oʻtadi.",
   "lyricsLookAlignEnd": "Oʻngga",
   "lyricsLookAlignStart": "Chapga",
+  "lyricsLookCover": "Muqova ostida qoʻshiq matni",
+  "lyricsLookCoverDesc": "Hozir ijroda panelida kuylanayotgan qator va keyingisi muqova bilan nom orasida koʻrinadi. Matnni ochish uchun ularga teging.",
   "lyricsLookDuets": "Duet xonandalarini alohida koʻrsatish",
   "lyricsLookDuetsDesc": "Har bir satrni kim aytishi koʻrsatilgan qoʻshiq matnlarida, Tekislash qanday boʻlishidan qatʼi nazar, birinchi xonandaning satrlari chapga, ikkinchisiniki oʻngga, guruhniki esa oʻrtaga joylashadi. Orqa fon vokali oʻz satri ostida kichikroq qatorda koʻrsatiladi.",
   "lyricsLookOthers": "Boshqa satrlar",

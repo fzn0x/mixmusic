@@ -446,6 +446,8 @@ func sheetLyricsAt(t *testing.T, sec int) (s *shell, tt *ui.Tester, at func(sec 
 		tt.Frame()
 	}
 	at(sec)
+	// The lines under the cover are these lines too (coverlyrics.go).
+	s.setPref(func(st *settings.Settings) { st.CoverLyrics = false })
 	s.openNowSheet()
 	s.phone.pages.Set(sheetLyrics)
 	tt.Frame()

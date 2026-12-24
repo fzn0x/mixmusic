@@ -2403,6 +2403,8 @@
   "lyricsLookAlignDesc": "Ku ktorej strane sa zarovnávajú riadky textov, tu aj v textoch na celú obrazovku. Riadok v písme, ktoré sa píše sprava doľava, ako arabské, ide na druhú stranu.",
   "lyricsLookAlignEnd": "Vpravo",
   "lyricsLookAlignStart": "Vľavo",
+  "lyricsLookCover": "Text pod obalom",
+  "lyricsLookCoverDesc": "Na paneli práve hrajúcej skladby sa medzi obalom a názvom zobrazuje práve spievaný riadok a nasledujúci. Klepnutím na ne otvoríte text.",
   "lyricsLookDuets": "Oddeliť spevákov duetu",
   "lyricsLookDuetsDesc": "V textoch, ktoré uvádzajú, kto spieva ktorý riadok, idú riadky prvého speváka vľavo, druhého vpravo a spoločné doprostred, bez ohľadu na nastavenie „Zarovnanie“. Sprievodné vokály sa zobrazujú v menšom riadku pod svojím riadkom.",
   "lyricsLookOthers": "Ostatné riadky",

@@ -2403,6 +2403,8 @@
   "lyricsLookAlignDesc": "Dónde se alinean las líneas de la letra, aquí y en la letra a pantalla completa. Una línea en una escritura de derecha a izquierda, como el árabe, va al otro lado.",
   "lyricsLookAlignEnd": "Final",
   "lyricsLookAlignStart": "Inicio",
+  "lyricsLookCover": "Letra bajo la portada",
+  "lyricsLookCoverDesc": "En el panel En reproducción, el verso que se canta y el siguiente aparecen entre la portada y el título. Tócalos para abrir la letra.",
   "lyricsLookDuets": "Separar a los cantantes de un dueto",
   "lyricsLookDuetsDesc": "En las letras que indican quién canta cada línea, las líneas del primer cantante van al lado del inicio, las del segundo al lado del final y las de un grupo al centro, diga lo que diga Alineación. Los coros se muestran en una fila más pequeña bajo su línea.",
   "lyricsLookOthers": "Otras líneas",

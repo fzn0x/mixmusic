@@ -2403,6 +2403,8 @@
   "lyricsLookAlignDesc": "가사 줄을 맞추는 위치입니다. 여기와 전체 화면 가사에 적용됩니다. 아랍어처럼 오른쪽에서 왼쪽으로 쓰는 문자의 줄은 반대쪽에 맞춰집니다.",
   "lyricsLookAlignEnd": "오른쪽",
   "lyricsLookAlignStart": "왼쪽",
+  "lyricsLookCover": "커버 아래에 가사 표시",
+  "lyricsLookCoverDesc": "지금 재생 중 시트에서 부르고 있는 줄과 다음 줄을 커버와 제목 사이에 표시합니다. 누르면 가사가 열립니다.",
   "lyricsLookDuets": "듀엣 가수 구분해서 표시",
   "lyricsLookDuetsDesc": "각 줄을 누가 부르는지 표시된 가사에서는 정렬 설정과 관계없이 첫 번째 가수의 줄은 왼쪽에, 두 번째 가수의 줄은 오른쪽에, 그룹의 줄은 가운데에 표시됩니다. 백보컬은 해당 줄 아래에 더 작은 줄로 표시됩니다.",
   "lyricsLookOthers": "다른 줄",

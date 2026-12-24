@@ -130,6 +130,10 @@ func (s *shell) sheetPlayingPage() {
 	k := &s.lk
 	size := c.Size()
 	page := ui.ScrollView().Style(style.Width(style.Fill), style.Height(style.Fill))
+	// How the lyrics under the cover fit, whether the song has any: their
+	// room is kept while they are on their way, so that nothing moves as
+	// they come.
+	under := ui.NewSignal(coverLyricsRoom{show: true})
 	page.Children(func() {
 		col := ui.Column().Style(style.Padding(8, 24, 24), style.Gap(16), style.Align(style.Center), style.MinHeight(func() float32 { return page.Size().Get().Height }))
 		col.Children(func() {
@@ -152,17 +156,52 @@ func (s *shell) sheetPlayingPage() {
 					return
 				}
 				t := cur.Track
-				side := max(min(m.w-48, m.h*0.42), 120)
+				side := max(min(m.w-48, m.h*0.42), coverLyricsLeast)
 				// The picture of the music video that plays, or the clip of
 				// the album that loops, as the now playing page shows them
 				// (#904); else the cover.
-				ui.Box().Key("sheet-room-above").Style(style.Grow(1))
-				s.island(func() {
-					if !s.sheetSleeve(t, side) {
-						s.coverLarge("sheet-cover", t.Artwork, side, false)
+				above := ui.Box().Key("sheet-room-above").Style(style.Grow(1))
+				lyrics := ui.NewMemo(func() int { return s.coverLyricsOf(t) })
+				kept := ui.NewMemo(func() coverLyricsRoom {
+					if lyrics.Get() == coverLyricsNone {
+						return coverLyricsRoom{}
+					}
+					return under.Get()
+				})
+				sleeve := ui.Column().Key("sheet-sleeve").Style(style.NoShrink(true), style.Align(style.Center))
+				sleeve.Children(func() {
+					s.island(func() {
+						side := max(side-kept.Get().cut, coverLyricsLeast)
+						if !s.sheetSleeve(t, side) {
+							s.coverLarge("sheet-cover", t.Artwork, side, false)
+						}
+					})
+				})
+				below := ui.Column().Key("sheet-room").Style(style.Width(style.Fill), style.Grow(1), style.Justify(style.Center), style.MinHeight(func() float32 {
+					if !kept.Get().show {
+						return 0
+					}
+					return s.coverLyricsTall()
+				}))
+				below.Children(func() {
+					ui.Show(func() bool { return kept.Get().show && lyrics.Get() == coverLyricsHere }, func() { s.coverLyrics(t) })
+				})
+				type measured struct {
+					sleeve                 ui.Size
+					page, col, above, down float32
+				}
+				ui.Watch(func() measured {
+					return measured{sleeve.Size().Get(), page.Size().Get().Height, col.Size().Get().Height, above.Size().Get().Height, below.Size().Get().Height}
+				}, func(m, _ measured) {
+					// Once laid out: what the page has for the cover and what is
+					// around it, less what it scrolls by, is the same whatever
+					// the cover gives up. A video's picture is as wide or as
+					// high as the cover.
+					if long := max(m.sleeve.Width, m.sleeve.Height); long > 0 && m.page > 0 {
+						room := m.above + m.sleeve.Height + m.down - max(m.col-m.page, 0)
+						under.Set(under.Peek().fit(room, side, m.sleeve.Height/long, s.coverLyricsTall()))
 					}
 				})
-				ui.Box().Key("sheet-room").Style(style.Grow(1))
 				ui.Column().Style(style.Width(style.Fill), style.Gap(4)).Children(func() {
 					title := ui.Text(t.Title).Style(style.FontSize(k.subtitleSize()), style.Font(k.display), style.MaxLines(2))
 					k.labelWeight(title)

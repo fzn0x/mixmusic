@@ -2403,6 +2403,8 @@
   "lyricsLookAlignDesc": "Mihin sanoitusten rivit tasataan, täällä ja koko näytön sanoituksissa. Oikealta vasemmalle kirjoitetun kirjoitusjärjestelmän, kuten arabian, rivi menee vastakkaiselle puolelle.",
   "lyricsLookAlignEnd": "Oikea",
   "lyricsLookAlignStart": "Vasen",
+  "lyricsLookCover": "Sanoitukset kannen alla",
+  "lyricsLookCoverDesc": "Nyt soi -paneelissa laulettava rivi ja seuraava näkyvät kannen ja nimen välissä. Avaa sanoitukset napauttamalla niitä.",
   "lyricsLookDuets": "Erottele duetin laulajat",
   "lyricsLookDuetsDesc": "Sanoituksissa, jotka kertovat, kuka laulaa minkäkin rivin, ensimmäisen laulajan rivit menevät vasemmalle, toisen oikealle ja ryhmän keskelle, sanoipa Tasaus mitä tahansa. Taustalaulu näkyy pienempänä rivinä oman rivinsä alla.",
   "lyricsLookOthers": "Muut rivit",

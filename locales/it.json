@@ -2403,6 +2403,8 @@
   "lyricsLookAlignDesc": "Dove si allineano le righe dei testi, qui e nei testi a schermo intero. Una riga in una scrittura da destra a sinistra, come l’arabo, va dall’altro lato.",
   "lyricsLookAlignEnd": "Fine",
   "lyricsLookAlignStart": "Inizio",
+  "lyricsLookCover": "Testi sotto la copertina",
+  "lyricsLookCoverDesc": "Nel pannello In riproduzione, il verso cantato e il successivo appaiono tra la copertina e il titolo. Toccali per aprire i testi.",
   "lyricsLookDuets": "Separa i cantanti dei duetti",
   "lyricsLookDuetsDesc": "Nei testi che indicano chi canta ogni riga, le righe del primo cantante vanno sul lato dell’inizio, quelle del secondo sul lato della fine e quelle di un gruppo al centro, qualunque sia l’Allineamento. I cori appaiono in una riga più piccola sotto la loro riga.",
   "lyricsLookOthers": "Altre righe",

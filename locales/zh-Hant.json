@@ -2403,6 +2403,8 @@
   "lyricsLookAlignDesc": "歌詞各行的對齊位置，適用於這裡和全螢幕歌詞。由右至左書寫的文字（如阿拉伯文）的行會對齊到另一側。",
   "lyricsLookAlignEnd": "靠右對齊",
   "lyricsLookAlignStart": "靠左對齊",
+  "lyricsLookCover": "封面下方的歌詞",
+  "lyricsLookCoverDesc": "在「正在播放」面板，正在唱的一行和下一行會顯示在封面與標題之間。點一下即可開啟歌詞。",
   "lyricsLookDuets": "分開顯示對唱歌手",
   "lyricsLookDuetsDesc": "在標明每行由誰演唱的歌詞中，無論「對齊方式」如何設定，第一位歌手的行都會靠左，第二位的靠右，合唱的行置中。和聲會以較小的一行顯示在所屬行的下方。",
   "lyricsLookOthers": "其他行",

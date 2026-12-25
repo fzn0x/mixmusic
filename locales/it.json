@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "Più lento e più profondo, in una sala: 0,85×, 2,81 semitoni sotto.",
   "moodTitle": "Atmosfera sonora",
   "moodTurnOff": "Disattiva {mood}",
+  "moveToTop": "Sposta in cima",
   "movingClipAlbum": "Clip dell’album: {title}",
   "movingClipFindAgain": "Cerca di nuovo la copertina in movimento",
   "movingClipLooking": "Nuova ricerca della copertina in movimento di {title}",

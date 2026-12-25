@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "Pomalšie a hlbšie, v sále: 0,85×, o 2,81 poltónu nižšie.",
   "moodTitle": "Zvuková nálada",
   "moodTurnOff": "Vypnúť {mood}",
+  "moveToTop": "Posunúť úplne nahor",
   "movingClipAlbum": "Klip albumu: {title}",
   "movingClipFindAgain": "Znova nájsť pohyblivý obal",
   "movingClipLooking": "Znova sa hľadá pohyblivý obal {title}",

@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "איטי ועמוק יותר, באולם: 0.85×, 2.81 חצאי טונים למטה.",
   "moodTitle": "אווירת צליל",
   "moodTurnOff": "כיבוי {mood}",
+  "moveToTop": "הזזה לראש הרשימה",
   "movingClipAlbum": "קליפ האלבום: {title}",
   "movingClipFindAgain": "חיפוש העטיפה הנעה שוב",
   "movingClipLooking": "מחפש שוב את העטיפה הנעה של {title}",

@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "மெதுவாகவும் ஆழமாகவும், அரங்கத்தில்: 0.85×, 2.81 செமிடோன்கள் கீழே.",
   "moodTitle": "ஒலி மனநிலை",
   "moodTurnOff": "{mood}-ஐ முடக்கு",
+  "moveToTop": "மிக மேலே நகர்த்து",
   "movingClipAlbum": "ஆல்பம் கிளிப்: {title}",
   "movingClipFindAgain": "நகரும் அட்டைப்படத்தை மீண்டும் கண்டறி",
   "movingClipLooking": "{title}-இன் நகரும் அட்டைப்படத்தை மீண்டும் தேடுகிறது",

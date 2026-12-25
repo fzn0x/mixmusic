@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "Langsamer und tiefer, in einem Konzertsaal: 0,85×, 2,81 Halbtöne nach unten.",
   "moodTitle": "Soundstimmung",
   "moodTurnOff": "{mood} ausschalten",
+  "moveToTop": "Ganz nach oben",
   "movingClipAlbum": "Album-Clip: {title}",
   "movingClipFindAgain": "Bewegtes Cover erneut suchen",
   "movingClipLooking": "Bewegtes Cover von {title} wird erneut gesucht",

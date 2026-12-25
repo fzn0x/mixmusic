@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "Lēnāk un dziļāk, zālē: 0,85×, par 2,81 pustoņiem zemāk.",
   "moodTitle": "Skaņas noskaņa",
   "moodTurnOff": "Izslēgt {mood}",
+  "moveToTop": "Pārvietot pašā augšā",
   "movingClipAlbum": "Albuma klips: {title}",
   "movingClipFindAgain": "Atrast kustīgo vāciņu vēlreiz",
   "movingClipLooking": "Atkal meklē {title} kustīgo vāciņu",

@@ -1,6 +1,7 @@
 package player
 
 import (
+	"math"
 	"slices"
 	"strings"
 	"testing"
@@ -97,6 +98,24 @@ func TestEntries(t *testing.T) {
 	step("a, before", func() { h.p.MoveEntry(h.uid("a"), h.uid("e")) }, "a", "b", "e", "d", "c")
 	step("onto the current", func() { h.p.MoveEntry(h.uid("e"), h.uid("b")) }, "a", "b", "e", "d", "c")
 	step("onto one gone", func() { h.p.MoveEntry(h.uid("e"), "gone") }, "a", "b", "e", "d", "c")
+	// ShiftEntry steps among those after the current, and tells the place.
+	var at [][2]int
+	shift := func(id string, by int) func() {
+		return func() {
+			h.p.ShiftEntry(h.uid(id), by, func(place, total int) { at = append(at, [2]int{place, total}) })
+		}
+	}
+	step("e a place later", shift("e", 1), "a", "b", "d", "e", "c")
+	step("e past the end", shift("e", 9), "a", "b", "d", "c", "e")
+	step("e later still", shift("e", 1), "a", "b", "d", "c", "e")
+	step("e to the top", shift("e", math.MinInt32), "a", "b", "e", "d", "c")
+	step("e earlier still", shift("e", -1), "a", "b", "e", "d", "c")
+	step("a, before, later", shift("a", 1), "a", "b", "e", "d", "c")
+	step("the current later", shift("b", 1), "a", "b", "e", "d", "c")
+	step("one gone later", func() { h.p.ShiftEntry("gone", 1, func(int, int) { t.Error("one gone moved") }) }, "a", "b", "e", "d", "c")
+	if want := [][2]int{{2, 3}, {3, 3}, {1, 3}}; !slices.Equal(at, want) {
+		t.Errorf("the places told are %v, want %v", at, want)
+	}
 	step("d out", func() { h.p.RemoveEntry(h.uid("d")) }, "a", "b", "e", "c")
 	step("the current out", func() { h.p.RemoveEntry(h.uid("b")) }, "a", "b", "e", "c")
 	step("a, before, out", func() { h.p.RemoveEntry(h.uid("a")) }, "a", "b", "e", "c")

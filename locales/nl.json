@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "Langzamer en dieper, in een zaal: 0,85×, 2,81 halve tonen omlaag.",
   "moodTitle": "Geluidssfeer",
   "moodTurnOff": "{mood} uitzetten",
+  "moveToTop": "Helemaal bovenaan",
   "movingClipAlbum": "Albumclip: {title}",
   "movingClipFindAgain": "De bewegende hoes opnieuw zoeken",
   "movingClipLooking": "De bewegende hoes van {title} opnieuw zoeken",

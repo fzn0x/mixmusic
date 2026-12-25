@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "Chậm hơn và trầm hơn, vang như trong hội trường: 0,85×, giảm 2,81 nửa cung.",
   "moodTitle": "Chế độ âm thanh",
   "moodTurnOff": "Tắt {mood}",
+  "moveToTop": "Chuyển lên đầu",
   "movingClipAlbum": "Đoạn clip album: {title}",
   "movingClipFindAgain": "Tìm lại ảnh bìa chuyển động",
   "movingClipLooking": "Đang tìm lại ảnh bìa chuyển động của {title}",

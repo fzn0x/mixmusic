@@ -25,15 +25,25 @@ type rowDrag struct {
 	index int
 }
 
-// rowMoves is what the keys moved last: the row of the list it went to,
-// which takes the focus as it's built, while focus is set. last ends once
-// the move a service was asked for last ended, which the next waits for.
+// rowMoves is what the keys or a menu moved last: the row of the list it went
+// to, whose part focus names takes the focus once it shows (movedHere). last
+// ends once the move a service was asked for last ended, which the next waits
+// for.
 type rowMoves struct {
-	list  string
+	list  string // the page's path and the list's key
 	index int
-	focus bool
+	focus rowPart
 	last  chan struct{}
 }
+
+// rowPart is the part of a track's row that takes the focus as the track moves.
+type rowPart int
+
+const (
+	rowNone rowPart = iota
+	rowLead         // the play button
+	rowMenu         // the menu's button
+)
 
 // orderLine is where the accent's line shows on an item that a dragged one
 // would take the place of.
@@ -81,10 +91,9 @@ func dragOrder[T any](s *shell, el ui.Element, line func(d T) orderLine, drop fu
 // movable lets the user move the track at i of the list of key, of n
 // tracks, as the package's comment tells: move moves it from its place to
 // another's. A line of the accent on the row the pointer drags it over
-// shows where it goes: above, from below it, and below, from above.
-// lead, the row's play button, takes the focus once the keys moved the
-// track there, so that they move it on.
-func (s *shell) movable(row, lead ui.Element, key string, i, n int, move func(from, to int)) {
+// shows where it goes: above, from below it, and below, from above. The keys
+// move the track of the list at at (trackListOptions).
+func (s *shell) movable(row ui.Element, key, at string, i int, tracks []media.Track, move func(from, to int) bool) {
 	// With Shift held as the drag starts the row slides instead
 	// (rowswipe.go), and nothing is dragged.
 	c := ui.Current()
@@ -104,35 +113,25 @@ func (s *shell) movable(row, lead ui.Element, key string, i, n int, move func(fr
 		}
 		return lineBottom
 	}, func(d rowDrag) { move(d.index, i) })
-	step := func(to int) {
-		if to >= 0 && to < n {
-			s.moves.list, s.moves.index, s.moves.focus = key, to, true
-			move(i, to)
-		}
-	}
-	row.OnShortcut(ui.Alt, ui.KeyUp, func() { step(i - 1) })
-	row.OnShortcut(ui.Alt, ui.KeyDown, func() { step(i + 1) })
-	if s.moves.focus && s.moves.list == key && s.moves.index == i {
-		s.moves.focus = false
-		s.focusMoved(lead)
-	}
+	row.OnShortcut(ui.Alt, ui.KeyUp, func() { s.shiftIn(at, i, tracks, -1, rowLead, move) })
+	row.OnShortcut(ui.Alt, ui.KeyDown, func() { s.shiftIn(at, i, tracks, 1, rowLead, move) })
 }
 
 // playlistMove is how the page of key moves the tracks of p, as read in
 // r: a mix's, and those of a playlist of the user's on YouTube Music, or
 // one on Spotify they may change, once it's read whole, while the list
 // shows them in their own order. It's nil for the others, which don't
-// move.
-func (s *shell) playlistMove(key string, r *playlistRead, p media.Playlist) func(from, to int) {
+// move. It reports whether the track moved.
+func (s *shell) playlistMove(key string, r *playlistRead, p media.Playlist) func(from, to int) bool {
 	switch {
 	case r.reading || !s.inOwnOrder(key):
 		return nil
 	case p.Source == media.SourceLocal:
-		return func(from, to int) { s.moveInMix(r, p.ID, from, to) }
+		return func(from, to int) bool { return s.moveInMix(r, p.ID, from, to) }
 	case s.spotifyMovable(r, p):
-		return func(from, to int) { s.moveOnSpotifyPlaylist(key, r, p, from, to) }
+		return func(from, to int) bool { return s.moveOnSpotifyPlaylist(key, r, p, from, to) }
 	case p.Source == media.SourceYouTube && p.Editable && s.signedIn(media.SourceYouTube) && placed(r.p.Tracks):
-		return func(from, to int) { s.moveOnYouTubePlaylist(key, r, p, from, to) }
+		return func(from, to int) bool { return s.moveOnYouTubePlaylist(key, r, p, from, to) }
 	}
 	return nil
 }
@@ -151,17 +150,19 @@ func movedTo(tracks []media.Track, from, to int) []media.Track {
 }
 
 // moveInMix moves the track at from of the mix id to to, and the page,
-// whose reading of it is r, shows it there at once.
-func (s *shell) moveInMix(r *playlistRead, id string, from, to int) {
+// whose reading of it is r, shows it there at once. It reports whether it
+// moved.
+func (s *shell) moveInMix(r *playlistRead, id string, from, to int) bool {
 	defer s.touch()
 	if from < 0 || from >= len(r.p.Tracks) || to < 0 || to >= len(r.p.Tracks) {
-		return
+		return false
 	}
 	if err := s.svc.Collection.MoveInPlaylist(id, from, to); err != nil {
 		s.tell(noticeOf(err))
-		return
+		return false
 	}
 	r.p.Tracks = movedTo(r.p.Tracks, from, to)
+	return true
 }
 
 // moveOnYouTube moves a track of a playlist of the user's on YouTube
@@ -175,9 +176,10 @@ var moveOnYouTube = func(s *shell, ctx context.Context, playlistID string, t, be
 // user's on YouTube Music the page of key shows, as read in r, to to: the
 // page shows it there at once, and YouTube hears of it after the moves
 // before. Refused, the page reads the playlist again, as YouTube keeps it.
-func (s *shell) moveOnYouTubePlaylist(key string, r *playlistRead, p media.Playlist, from, to int) {
+// It reports whether the page moved it.
+func (s *shell) moveOnYouTubePlaylist(key string, r *playlistRead, p media.Playlist, from, to int) bool {
 	if from < 0 || from >= len(r.p.Tracks) || to < 0 || to >= len(r.p.Tracks) {
-		return
+		return false
 	}
 	tracks := movedTo(r.p.Tracks, from, to)
 	r.p.Tracks = tracks
@@ -202,6 +204,7 @@ func (s *shell) moveOnYouTubePlaylist(key string, r *playlistRead, p media.Playl
 			})
 		}
 	}()
+	return true
 }
 
 // placed reports whether each of tracks has its place in the playlist it

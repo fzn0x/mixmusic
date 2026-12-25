@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "Mas mabagal at mas malalim, sa isang hall: 0.85×, 2.81 semitone pababa.",
   "moodTitle": "Mood ng tunog",
   "moodTurnOff": "I-off ang {mood}",
+  "moveToTop": "Ilipat sa pinakataas",
   "movingClipAlbum": "Clip ng album: {title}",
   "movingClipFindAgain": "Hanapin ulit ang gumagalaw na cover",
   "movingClipLooking": "Hinahanap ulit ang gumagalaw na cover ng {title}",

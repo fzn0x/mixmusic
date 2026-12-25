@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "Počasneje in globlje, v dvorani: 0,85×, za 2,81 poltona nižje.",
   "moodTitle": "Zvočno razpoloženje",
   "moodTurnOff": "Izklopi {mood}",
+  "moveToTop": "Premakni na vrh",
   "movingClipAlbum": "Posnetek albuma: {title}",
   "movingClipFindAgain": "Znova poišči premikajočo se naslovnico",
   "movingClipLooking": "Znova iskanje premikajoče se naslovnice za {title}",

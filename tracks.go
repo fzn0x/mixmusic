@@ -19,8 +19,9 @@ type trackListOptions struct {
 	// says: in a search, to tell the original from the covers.
 	plays bool
 	// move, if set, moves the track at from to to, as the user drags it
-	// onto another or presses Alt+Up or Alt+Down on it (movable).
-	move func(from, to int)
+	// onto another, presses Alt+Up or Alt+Down on it (movable) or chooses it
+	// in its menu (shiftIn), and reports whether it did.
+	move func(from, to int) bool
 	// menu adds items to a track's menu, as removing it from a playlist.
 	menu func(m *ui.Menu, i int, t media.Track)
 	// where tells, under a row's artists, where the track is kept: a
@@ -30,6 +31,9 @@ type trackListOptions struct {
 	// markRoom reserves the offline-mark column when any row of the list
 	// shows a mark.
 	markRoom func() bool
+	// at is the path of the list's page and the list's key, by which what
+	// moved last in it is told (rowMoves).
+	at string
 }
 
 // trackItem is a track of a list, and where it is in it: the same track
@@ -55,7 +59,7 @@ func (s *shell) trackList(key string, tracks []media.Track, o trackListOptions) 
 		s.emptyLine(empty)
 		return
 	}
-	o.markRoom = s.markRoomNow(key, tracks)
+	o.markRoom, o.at = s.markRoomNow(key, tracks), s.pagePath+" "+key
 	items := make([]trackItem, len(tracks))
 	for i, t := range tracks {
 		items[i] = trackItem{i: i, t: t, key: key + "-" + count(i) + "-" + t.ID}
@@ -67,9 +71,15 @@ func (s *shell) trackList(key string, tracks []media.Track, o trackListOptions) 
 	// another, each of which shows all of its rows.
 	for from := 0; from < len(items); from += listChunk {
 		part := items[from:min(from+listChunk, len(items))]
-		ui.List(part, func(it trackItem) string { return it.key }, func(it trackItem, _ ui.ListRow) {
+		list := ui.List(part, func(it trackItem) string { return it.key }, func(it trackItem, _ ui.ListRow) {
 			s.trackRow(key, it.i, it.t, tracks, o)
-		}).RowHeight(k.row).MadeWhileShown(func(trackItem) bool { return true }).Style(s.pickList(key, tracks))
+		}).RowHeight(k.row).MadeWhileShown(func(trackItem) bool { return true })
+		list.Style(s.pickList(key, tracks))
+		if to := s.moves.index - from; s.moves.focus != rowNone && s.moves.list == o.at && to >= 0 && to < len(part) {
+			// The row of a track just moved out of view is made there, to take
+			// the focus and be scrolled to (movedHere).
+			list.Keep(func() []int { return []int{to} })
+		}
 	}
 }
 
@@ -192,7 +202,21 @@ func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Tr
 		})
 	}
 	menu := func(m *ui.Menu) {
-		s.trackMenu(m, t)
+		var moves func(m *ui.Menu)
+		if o.move != nil && len(tracks) > 1 {
+			// On a computer, the page goes with the track only where the focus
+			// is in its row: a right click elsewhere leaves it for the next one.
+			to := rowNone
+			if onPhone {
+				to = rowMenu
+			} else if row.FocusWithin() {
+				to = rowLead
+			}
+			moves = func(m *ui.Menu) {
+				moveItems(m, i, len(tracks), func(by int) { s.shiftIn(o.at, i, tracks, by, to, o.move) })
+			}
+		}
+		s.trackMenuOf(m, t, -1, false, moves)
 		if o.menu != nil {
 			o.menu(m, i, t)
 		}
@@ -239,7 +263,7 @@ func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Tr
 		})
 		lead.OnClick(play)
 		if o.move != nil {
-			s.movable(row, lead, key, i, len(tracks), o.move)
+			s.movable(row, key, o.at, i, tracks, o.move)
 		}
 		// The play or pause glyph, where the pointer is or the track plays.
 		glyph := func() *ui.SVG {
@@ -378,6 +402,7 @@ func (s *shell) trackRowBody(key string, i int, t media.Track, tracks []media.Tr
 				return 0
 			}))
 		}
+		s.movedHere(row, lead, more, o.at, i)
 	})
 }
 

@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "យឺតជាង និងធ្ងន់ជាង ក្នុងសាល៖ 0.85× ចុះ 2.81 កន្លះសំឡេង។",
   "moodTitle": "អារម្មណ៍សំឡេង",
   "moodTurnOff": "បិទ {mood}",
+  "moveToTop": "ផ្លាស់ទៅលើគេបំផុត",
   "movingClipAlbum": "ឃ្លីបអាល់ប៊ុម៖ {title}",
   "movingClipFindAgain": "រកគម្របមានចលនាម្ដងទៀត",
   "movingClipLooking": "កំពុងរកគម្របមានចលនារបស់ {title} ម្ដងទៀត",

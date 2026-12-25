@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "Daha yavaş ve daha derin, bir salonda: 0,85×, 2,81 yarım ton aşağı.",
   "moodTitle": "Ses havası",
   "moodTurnOff": "{mood} modunu kapat",
+  "moveToTop": "En üste taşı",
   "movingClipAlbum": "Albüm klibi: {title}",
   "movingClipFindAgain": "Hareketli kapağı yeniden bul",
   "movingClipLooking": "{title} hareketli kapağı yeniden aranıyor",

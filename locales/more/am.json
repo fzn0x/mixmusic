@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "ቀርፋፋና ጥልቅ፣ በአዳራሽ ውስጥ፦ 0.85×፣ 2.81 ግማሽ ድምፆች ወደ ታች።",
   "moodTitle": "የድምፅ ስሜት",
   "moodTurnOff": "{mood}ን አጥፋ",
+  "moveToTop": "ወደ ላይኛው ጫፍ አንቀሳቅስ",
   "movingClipAlbum": "የአልበም ክሊፕ፦ {title}",
   "movingClipFindAgain": "ተንቀሳቃሹን ሽፋን እንደገና ፈልግ",
   "movingClipLooking": "የ{title} ተንቀሳቃሽ ሽፋንን እንደገና በመፈለግ ላይ",

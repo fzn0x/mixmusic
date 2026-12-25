@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "ধীর ও গভীর, হলে: 0.85×, 2.81 সেমিটোন নিচে।",
   "moodTitle": "সাউন্ড মুড",
   "moodTurnOff": "{mood} বন্ধ করুন",
+  "moveToTop": "সবার উপরে সরান",
   "movingClipAlbum": "অ্যালবাম ক্লিপ: {title}",
   "movingClipFindAgain": "চলমান কভার আবার খুঁজুন",
   "movingClipLooking": "{title}-এর চলমান কভার আবার খোঁজা হচ্ছে",

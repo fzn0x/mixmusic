@@ -245,6 +245,26 @@ func downPageOf(pg *pageHere, e ui.Element) (top, bottom float32, ok bool) {
 	return b.Y - in.Y, b.Y + b.H - in.Y, true
 }
 
+// pageToRow scrolls the page shown to row, clear of the rows pinned under the
+// top bar, which ScrollIntoView would leave it behind; inset is the window's at
+// its top. Ask it after a frame that laid row out.
+func (s *shell) pageToRow(row ui.Element, inset float32) {
+	pg := s.hereNow()
+	var foot float32
+	for _, p := range pg.pins {
+		foot = max(foot, p.h)
+	}
+	if foot > 0 && s.underTop(pg.path) {
+		foot += inset
+	}
+	sc := s.scrollOf(pg)
+	if top, _, ok := downPageOf(pg, row); ok && top < sc.Y()+foot {
+		sc.ScrollTo(0, max(top-foot, 0))
+		return
+	}
+	s.scrollTo(row, ui.ScrollIntoViewOptions{})
+}
+
 // barHead is what the top bar shows of a page's head once the page
 // scrolled it away: the collection's artwork, round for an artist, or a
 // glyph for what has none, its title, and the head's actions.

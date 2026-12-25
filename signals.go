@@ -95,6 +95,9 @@ type signals struct {
 	// The memos of play that rows and buttons follow, made as the view
 	// mounts: the track playing, the queue entry, and whether it plays.
 	curTrack, curUID *ui.Memo[string]
+	// shifted is the entry of the queue that the keys or a menu moved last
+	// (trackmove.go).
+	shifted *ui.Signal[queueShift]
 	// curEntry is what a view that shows the entry playing is made of: it
 	// changes with the entry, and with the tags of its file.
 	curEntry *ui.Memo[entryNow]
@@ -120,6 +123,7 @@ func (s *shell) newSignals() {
 	s.outerPrefs = ui.NewSignal(0)
 	s.play = ui.NewSignalFunc(player.State{}, nil)
 	s.pos = ui.NewSignal(time.Duration(0))
+	s.shifted = ui.NewSignal(queueShift{})
 	s.keptNow = ui.NewSignal[*downloads.Snapshot](nil)
 	s.keptTick = ui.NewSignal(0)
 	s.cacheNow = ui.NewSignal[*stream.CacheSnapshot](nil)

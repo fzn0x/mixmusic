@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "Hitaampi ja matalampi, salissa: 0,85×, 2,81 puolisävelaskelta alaspäin.",
   "moodTitle": "Äänitunnelma",
   "moodTurnOff": "Poista {mood} käytöstä",
+  "moveToTop": "Siirrä ylimmäksi",
   "movingClipAlbum": "Albumin klippi: {title}",
   "movingClipFindAgain": "Etsi liikkuva kansi uudelleen",
   "movingClipLooking": "Etsitään kohteen {title} liikkuvaa kantta uudelleen",

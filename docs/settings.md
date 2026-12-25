@@ -779,9 +779,10 @@ Plugins' commands follow, with the keys their plugin gives them, if any.
   page's chart keep them while they have the keyboard's focus.
 - The arrows don't scroll a page: the mouse wheel, <kbd>Page Up</kbd> and
   <kbd>Page Down</kbd>, and <kbd>Home</kbd> and <kbd>End</kbd> do.
-- In a mix, <kbd>Alt</kbd> <kbd>↑</kbd> and <kbd>Alt</kbd> <kbd>↓</kbd> move the
-  track whose play button has the focus a place up or down: see
-  [Mixes](library.md#mixes).
+- In a mix and in Up next, <kbd>Alt</kbd> <kbd>↑</kbd> and <kbd>Alt</kbd>
+  <kbd>↓</kbd> move the track whose play button has the focus a place up or
+  down: see [Mixes](library.md#mixes) and
+  [The queue and Up next](playing-music.md#the-queue-and-up-next).
 - While the focus is in a song's or an episode's row, as on its play
   button, <kbd>Shift</kbd> <kbd>Enter</kbd> adds it to the queue and
   <kbd>Alt</kbd> <kbd>Enter</kbd> plays it next: see
@@ -790,7 +791,8 @@ Plugins' commands follow, with the keys their plugin gives them, if any.
   or pauses. A control you reach with <kbd>Tab</kbd> takes <kbd>Space</kbd>
   and <kbd>Enter</kbd> itself.
 - The [mini player](desktop.md#the-mini-player) takes no shortcuts but the
-  zoom's, and <kbd>Escape</kbd>, which closes its panel.
+  zoom's, <kbd>Escape</kbd>, which closes its panel, and the keys that move a
+  track of its queue.
 - Keys that work from any app are the global shortcuts: see
   [Global shortcuts](desktop.md#global-shortcuts).
 

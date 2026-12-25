@@ -5061,8 +5061,9 @@ func (msgs Messages) ArrangeMenu() string {
 //
 // Read out to screen readers once the user moved a row of a list they
 // arrange: a button of the player bar, a page of the sidebar, a shelf of
-// Home or a tab of the Library. {title} is its name, {place} where it is
-// now in the list, and {total} how many rows the list shows.
+// Home, a tab of the Library, or a track of the queue or of a mix. {title}
+// is its name, {place} where it is now in the list, and {total} how many
+// rows the list shows.
 func ArrangeMoved(title string, place int, total int) string {
 	return Catalog.Say("arrangeMoved", map[string]any{"title": title, "place": place, "total": total})
 }
@@ -5072,8 +5073,9 @@ func ArrangeMoved(title string, place int, total int) string {
 //
 // Read out to screen readers once the user moved a row of a list they
 // arrange: a button of the player bar, a page of the sidebar, a shelf of
-// Home or a tab of the Library. {title} is its name, {place} where it is
-// now in the list, and {total} how many rows the list shows.
+// Home, a tab of the Library, or a track of the queue or of a mix. {title}
+// is its name, {place} where it is now in the list, and {total} how many
+// rows the list shows.
 func (msgs Messages) ArrangeMoved(title string, place int, total int) string {
 	return Catalog.Format(msgs.locale, "arrangeMoved", map[string]any{"title": title, "place": place, "total": total})
 }
@@ -45986,6 +45988,26 @@ func (msgs Messages) MoodTurnOff(mood string) string {
 	return Catalog.Format(msgs.locale, "moodTurnOff", map[string]any{"mood": mood})
 }
 
+// MoveToTop says "Move to the top"
+// in the language the app shows.
+//
+// Menu item of a track of the queue, or of a mix or a playlist in its own
+// order: the track goes first in the list. In the queue it goes first of
+// the tracks to come, right after the one playing.
+func MoveToTop() string {
+	return Catalog.Say("moveToTop", nil)
+}
+
+// MoveToTop says "Move to the top"
+// in the language of msgs.
+//
+// Menu item of a track of the queue, or of a mix or a playlist in its own
+// order: the track goes first in the list. In the queue it goes first of
+// the tracks to come, right after the one playing.
+func (msgs Messages) MoveToTop() string {
+	return Catalog.Format(msgs.locale, "moveToTop", nil)
+}
+
 // MovingClipAlbum says "Album clip: {title}"
 // in the language the app shows.
 func MovingClipAlbum(title string) string {
@@ -49456,8 +49478,9 @@ func (msgs Messages) PhonePageIntro(name string) string {
 // in the language the app shows.
 //
 // The phone's page: the button that moves a track of the queue one place
-// later. Also on a TV, the button that moves a row of an editor, as Edit
-// home, one place later.
+// later. Also the item that does in a track's menu, in the queue and in a
+// mix. On a TV, the button that moves a row of an editor, as Edit home, one
+// place later.
 func PhonePageMoveDown() string {
 	return Catalog.Say("phonePageMoveDown", nil)
 }
@@ -49466,8 +49489,9 @@ func PhonePageMoveDown() string {
 // in the language of msgs.
 //
 // The phone's page: the button that moves a track of the queue one place
-// later. Also on a TV, the button that moves a row of an editor, as Edit
-// home, one place later.
+// later. Also the item that does in a track's menu, in the queue and in a
+// mix. On a TV, the button that moves a row of an editor, as Edit home, one
+// place later.
 func (msgs Messages) PhonePageMoveDown() string {
 	return Catalog.Format(msgs.locale, "phonePageMoveDown", nil)
 }
@@ -49476,8 +49500,9 @@ func (msgs Messages) PhonePageMoveDown() string {
 // in the language the app shows.
 //
 // The phone's page: the button that moves a track of the queue one place
-// earlier. Also on a TV, the button that moves a row of an editor, as Edit
-// home, one place earlier.
+// earlier. Also the item that does in a track's menu, in the queue and in a
+// mix. On a TV, the button that moves a row of an editor, as Edit home, one
+// place earlier.
 func PhonePageMoveUp() string {
 	return Catalog.Say("phonePageMoveUp", nil)
 }
@@ -49486,8 +49511,9 @@ func PhonePageMoveUp() string {
 // in the language of msgs.
 //
 // The phone's page: the button that moves a track of the queue one place
-// earlier. Also on a TV, the button that moves a row of an editor, as Edit
-// home, one place earlier.
+// earlier. Also the item that does in a track's menu, in the queue and in a
+// mix. On a TV, the button that moves a row of an editor, as Edit home, one
+// place earlier.
 func (msgs Messages) PhonePageMoveUp() string {
 	return Catalog.Format(msgs.locale, "phonePageMoveUp", nil)
 }

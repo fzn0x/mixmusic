@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "Långsammare och djupare, i en sal: 0,85×, 2,81 halvtoner ner.",
   "moodTitle": "Ljudstämning",
   "moodTurnOff": "Stäng av {mood}",
+  "moveToTop": "Flytta överst",
   "movingClipAlbum": "Albumklipp: {title}",
   "movingClipFindAgain": "Hitta det rörliga omslaget igen",
   "movingClipLooking": "Söker efter det rörliga omslaget till {title} igen",

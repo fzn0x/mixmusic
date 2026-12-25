@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "Më ngadalë dhe më thellë, në një sallë: 0,85×, 2,81 gjysmëtone më poshtë.",
   "moodTitle": "Atmosfera e zërit",
   "moodTurnOff": "Çaktivizo {mood}",
+  "moveToTop": "Zhvendose në krye",
   "movingClipAlbum": "Klipi i albumit: {title}",
   "movingClipFindAgain": "Gjej sërish kopertinën në lëvizje",
   "movingClipLooking": "Po kërkohet sërish kopertina në lëvizje e {title}",

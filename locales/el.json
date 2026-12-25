@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "Πιο αργά και πιο βαθιά, σε αίθουσα: 0,85×, 2,81 ημιτόνια κάτω.",
   "moodTitle": "Ηχητική διάθεση",
   "moodTurnOff": "Απενεργοποίηση {mood}",
+  "moveToTop": "Μετακίνηση στην κορυφή",
   "movingClipAlbum": "Κλιπ άλμπουμ: {title}",
   "movingClipFindAgain": "Νέα αναζήτηση του κινούμενου εξωφύλλου",
   "movingClipLooking": "Νέα αναζήτηση του κινούμενου εξωφύλλου του {title}",

@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "أبطأ وأعمق، في قاعة: 0.85×، و2.81 نصف نغمة إلى الأسفل.",
   "moodTitle": "مزاج الصوت",
   "moodTurnOff": "إيقاف {mood}",
+  "moveToTop": "نقل إلى الأعلى تمامًا",
   "movingClipAlbum": "مقطع الألبوم: {title}",
   "movingClipFindAgain": "البحث عن الغلاف المتحرك مرة أخرى",
   "movingClipLooking": "جارٍ البحث عن الغلاف المتحرك لـ {title} مرة أخرى",

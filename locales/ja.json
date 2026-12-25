@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "遅く、低く、ホールの響きで: 0.85×、2.81半音下げます。",
   "moodTitle": "サウンドムード",
   "moodTurnOff": "{mood}をオフにする",
+  "moveToTop": "一番上へ移動",
   "movingClipAlbum": "アルバムのクリップ: {title}",
   "movingClipFindAgain": "動くカバーをもう一度探す",
   "movingClipLooking": "{title}の動くカバーをもう一度探しています",

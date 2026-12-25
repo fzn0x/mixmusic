@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "Mais lento e mais grave, num auditório: 0,85×, 2,81 semitons abaixo.",
   "moodTitle": "Ambiente sonoro",
   "moodTurnOff": "Desativar {mood}",
+  "moveToTop": "Mover para o topo",
   "movingClipAlbum": "Clipe do álbum: {title}",
   "movingClipFindAgain": "Procurar novamente a capa animada",
   "movingClipLooking": "A procurar novamente a capa animada de {title}",

@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "Daha yavaş və daha dərin, zalda: 0,85×, 2,81 yarımton aşağı.",
   "moodTitle": "Səs əhval-ruhiyyəsi",
   "moodTurnOff": "{mood} rejimini söndür",
+  "moveToTop": "Ən yuxarıya köçür",
   "movingClipAlbum": "Albom klipi: {title}",
   "movingClipFindAgain": "Hərəkətli üz qabığını yenidən tap",
   "movingClipLooking": "Hərəkətli üz qabığı yenidən axtarılır: {title}",

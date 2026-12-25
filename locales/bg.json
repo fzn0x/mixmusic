@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "По-бавно и по-ниско, в зала: 0,85×, с 2,81 полутона надолу.",
   "moodTitle": "Звуково настроение",
   "moodTurnOff": "Изключване на {mood}",
+  "moveToTop": "Най-отгоре",
   "movingClipAlbum": "Клип на албум: {title}",
   "movingClipFindAgain": "Търсене на движещата се обложка отново",
   "movingClipLooking": "Движещата се обложка на {title} се търси отново",

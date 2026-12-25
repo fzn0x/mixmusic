@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "Wolniej i niżej, w sali: 0,85×, o 2,81 półtonu w dół.",
   "moodTitle": "Nastrój dźwięku",
   "moodTurnOff": "Wyłącz {mood}",
+  "moveToTop": "Przesuń na samą górę",
   "movingClipAlbum": "Klip albumu: {title}",
   "movingClipFindAgain": "Znajdź ruchomą okładkę ponownie",
   "movingClipLooking": "Ponowne szukanie ruchomej okładki: {title}",

@@ -1217,7 +1217,7 @@
   },
   "arrangeMoved": "{title} moved to place {place} of {total}",
   "@arrangeMoved": {
-    "description": "Read out to screen readers once the user moved a row of a list they arrange: a button of the player bar, a page of the sidebar, a shelf of Home or a tab of the Library. {title} is its name, {place} where it is now in the list, and {total} how many rows the list shows.",
+    "description": "Read out to screen readers once the user moved a row of a list they arrange: a button of the player bar, a page of the sidebar, a shelf of Home, a tab of the Library, or a track of the queue or of a mix. {title} is its name, {place} where it is now in the list, and {total} how many rows the list shows.",
     "placeholders": {
       "title": {
         "type": "String"
@@ -13036,6 +13036,10 @@
       }
     }
   },
+  "moveToTop": "Move to the top",
+  "@moveToTop": {
+    "description": "Menu item of a track of the queue, or of a mix or a playlist in its own order: the track goes first in the list. In the queue it goes first of the tracks to come, right after the one playing."
+  },
   "movingClipAlbum": "Album clip: {title}",
   "@movingClipAlbum": {
     "placeholders": {
@@ -13991,11 +13995,11 @@
   },
   "phonePageMoveDown": "Move down",
   "@phonePageMoveDown": {
-    "description": "The phone's page: the button that moves a track of the queue one place later. Also on a TV, the button that moves a row of an editor, as Edit home, one place later."
+    "description": "The phone's page: the button that moves a track of the queue one place later. Also the item that does in a track's menu, in the queue and in a mix. On a TV, the button that moves a row of an editor, as Edit home, one place later."
   },
   "phonePageMoveUp": "Move up",
   "@phonePageMoveUp": {
-    "description": "The phone's page: the button that moves a track of the queue one place earlier. Also on a TV, the button that moves a row of an editor, as Edit home, one place earlier."
+    "description": "The phone's page: the button that moves a track of the queue one place earlier. Also the item that does in a track's menu, in the queue and in a mix. On a TV, the button that moves a row of an editor, as Edit home, one place earlier."
   },
   "phonePageName": "Name this phone",
   "@phonePageName": {

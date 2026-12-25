@@ -2774,6 +2774,7 @@
   "moodSlowedDesc": "Més lent i més greu, en un auditori: 0,85×, 2,81 semitons avall.",
   "moodTitle": "Ambient sonor",
   "moodTurnOff": "Desactiva {mood}",
+  "moveToTop": "Mou a dalt de tot",
   "movingClipAlbum": "Clip de l’àlbum: {title}",
   "movingClipFindAgain": "Torna a cercar la portada en moviment",
   "movingClipLooking": "Tornant a cercar la portada en moviment de {title}",

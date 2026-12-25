@@ -585,7 +585,7 @@ func (s *shell) trackTileNote(key string, t media.Track, queue []media.Track, no
 		subtitle = strings.Join([]string{subtitle, note}, " · ")
 	}
 	s.artTileOf(key, t.Artwork, t.Title, subtitle, t.Source, false, false, true, "play", locales.TilesPlay(t.Title), func(m *ui.Menu) {
-		s.trackMenuOf(m, t, -1, note != "")
+		s.trackMenuOf(m, t, -1, note != "", nil)
 	}, tileExtras{song: &t, current: func() bool { return s.isCur.Is(t.ID) }},
 		func() {
 			if t.Album != nil && t.Album.ID != "" {

@@ -57,7 +57,9 @@ func sheetPager(page *ui.Signal[int], count int, build func(i int)) ui.Element {
 		}
 		track.Children(func() {
 			for i := range count {
-				ui.Box().Style(style.Width(style.Percent(100/float32(count))), style.Height(style.Fill), style.NoShrink(true)).Children(func() {
+				// The pages beside the one shown are built, for the finger that
+				// brings them: a screen reader would go on into them.
+				ui.Box().Style(style.Width(style.Percent(100/float32(count))), style.Height(style.Fill), style.NoShrink(true)).AccessHidden(func() bool { return i != at() }).Children(func() {
 					ui.Show(func() bool { p := at(); return i >= p-1 && i <= p+1 }, func() { build(i) })
 				})
 			}

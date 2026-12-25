@@ -436,6 +436,7 @@ func (s *shell) transport(ends bool) {
 				return st.Loading || !hasTrack && len(st.Queue) == 0
 			})
 		main.Style(style.Opacity(busy.Get))
+		s.noteReader(main)
 		main.OnClick(func() {
 			s.p.Toggle()
 		})

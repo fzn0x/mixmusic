@@ -239,11 +239,11 @@ func (s *shell) artTileWith(key string, art []media.Image, title, subtitle strin
 }
 
 // tileExtras are what a tile of the user's library adds to an art tile:
-// the mark of a pin, and moves, which lets the user move the tile
-// (libraryorder.go); and what a song's adds.
+// the mark of a pin, and moves, which lets the user move the tile, item, whose
+// button is tile (libraryorder.go); and what a song's adds.
 type tileExtras struct {
 	pinned bool
-	moves  func(tile ui.Element)
+	moves  func(item, tile ui.Element)
 	// badge is a count the cover shows at its corner, when not 0: a
 	// show's new episodes (#647).
 	badge int
@@ -263,33 +263,19 @@ func (s *shell) artTileOf(key string, art []media.Image, title, subtitle string,
 	if x.pinned {
 		label = locales.LibraryPinnedTile(title)
 	}
-	tile := s.buttonBase().Key(key).Style(style.Width(k.tileWidth()), style.NoShrink(true), style.Direction(style.Vertical), style.Align(style.Start), style.Gap(8), style.Cursor(style.CursorPointer)).Label(label)
-	if menu != nil {
-		s.contextMenu(tile, menu)
-	}
-	if x.moves != nil {
-		x.moves(tile)
-	}
-	// A click on the play circle is no click on the tile: the circle
-	// tells first, and the tile skips the click.
-	circleClicked := false
-	tile.OnClick(func() {
-		if circleClicked {
-			circleClicked = false
-			return
-		}
-		if open != nil {
-			open()
-		}
-	})
+	// The tile's button opens it, and its other buttons stand over that one,
+	// beside it in the tile: screen readers read a button alone, and never
+	// met those in it (#1616).
+	box := ui.Column().Key(key).Style(style.Width(k.tileWidth()), style.NoShrink(true))
+	var tile ui.Element
 	hov := ui.NewSignal(false)
-	s.rowHover(tile, hov)
-	if pad := k.cardPad(); pad > 0 {
-		tile.Style(style.Padding(pad, pad, pad+4), style.Radius(k.radiusSm+pad), style.Background(k.surface), s.hover(style.Background(k.surface2)))
-		k.rimmed(tile)
+	s.rowHover(box, hov)
+	if menu != nil {
+		s.contextMenu(box, menu)
 	}
-	// The play circle rises into place on the theme's spring as the
-	// pointer comes, and sinks as it goes.
+	pad := k.cardPad()
+	// The buttons over the cover rise into place on the theme's spring as the
+	// pointer comes, and sink as it goes.
 	rise := func() float32 {
 		if hov.Get() {
 			return 1
@@ -299,14 +285,6 @@ func (s *shell) artTileOf(key string, art []media.Image, title, subtitle string,
 	if k.moves() {
 		rise = ui.AnimateTo(rise, k.spring(true)).Get
 	}
-	// A finger has no pointer to bring the circle: on a phone it stays,
-	// and the queue's buttons are in the menu a long press opens (#891).
-	playRise := rise
-	if onPhone {
-		playRise = func() float32 { return 1 }
-	}
-	// A tile that moves drags: on a phone its cover and words take the
-	// tap, so that a swipe from them scrolls (#1257).
 	body := func() {
 		frame := ui.Box().Style(style.Width(size), style.Height(size), style.NoShrink(true))
 		frame.Children(func() {
@@ -325,25 +303,6 @@ func (s *shell) artTileOf(key string, art []media.Image, title, subtitle string,
 			if x.badge > 0 {
 				s.tileBadge(x.badge)
 			}
-			if x.song != nil {
-				s.songTileButtons(tile, key, *x.song, rise)
-			}
-			if playable {
-				ui.Show(func() bool { return playRise() > 0.01 }, func() {
-					p := s.buttonBase().Key(key+"-play").Style(style.Width(42), style.Height(42), style.Radius(21), style.Background(k.accent), style.Position(style.Absolute), style.InsetEnd(8), style.Bottom(8), style.Cursor(style.CursorPointer),
-						style.Y(func() float32 { return 12 * (1 - min(playRise(), 1)) }), style.Opacity(func() float32 { return min(1, playRise()) })).Label(circleLabel)
-					p.OnClick(func() {
-						circleClicked = true
-						ui.Current().Post(func() { circleClicked = false })
-						if play != nil {
-							play()
-						}
-					})
-					p.Children(func() {
-						ui.Icon(icon(circle)).Style(style.FontSize(18), style.TextColor(k.accentText))
-					})
-				})
-			}
 		})
 		ui.Column().Style(style.Width(size), style.Gap(2)).Children(func() {
 			k.labelWeight(ui.Text(title).Style(style.FontSize(k.bodySize()), style.SingleLine(true)))
@@ -356,19 +315,127 @@ func (s *shell) artTileOf(key string, art []media.Image, title, subtitle string,
 			})
 		})
 	}
-	tile.Children(func() {
-		if x.moves == nil {
-			body()
-			return
+	box.Children(func() {
+		tile = s.buttonBase().Key(key+"-open").Style(style.Direction(style.Vertical), style.Align(style.Start), style.Gap(8), style.Cursor(style.CursorPointer)).Label(label)
+		if x.moves != nil {
+			x.moves(box, tile)
 		}
-		s.dragFace(key+"-face", label, func(face ui.Element) {
-			face.Style(style.Direction(style.Vertical), style.Align(style.Start), style.Gap(8))
-		}, func() {
-			if open != nil {
-				open()
+		if open != nil {
+			tile.OnClick(open)
+		}
+		if pad > 0 {
+			tile.Style(style.Padding(pad, pad, pad+4), style.Radius(k.radiusSm+pad))
+			box.Style(style.Radius(k.radiusSm+pad), style.Background(func() style.Color {
+				if hov.Get() {
+					return k.surface2
+				}
+				return k.surface
+			}))
+			k.rimmed(box)
+		}
+		// A tile that moves drags: on a phone its cover and words take the
+		// tap, so that a swipe from them scrolls (#1257).
+		tile.Children(func() {
+			if x.moves == nil {
+				body()
+				return
 			}
-		}, body)
+			s.dragFace(key+"-face", label, func(face ui.Element) {
+				face.Style(style.Direction(style.Vertical), style.Align(style.Start), style.Gap(8))
+			}, func() {
+				if open != nil {
+					open()
+				}
+			}, body)
+		})
+		s.tileButtons(tileOver{box: box, tile: tile, key: key, title: title, foot: pad + size, pad: pad, badge: x.badge > 0, rise: rise,
+			circle: circle, circleLabel: circleLabel, playable: playable, play: play, song: x.song, menu: menu})
 	})
+}
+
+// tileOver is a tile, box, whose button is tile, for the buttons over its
+// cover: the cover is pad from the tile's edges, and its foot is foot from the
+// top. rise is how far the pointer brought the buttons, from 0 to 1.
+type tileOver struct {
+	box, tile           ui.Element
+	key, title          string
+	foot, pad           float32
+	badge               bool
+	rise                func() float32
+	circle, circleLabel string
+	playable            bool
+	play                func()
+	song                *media.Track
+	menu                func(m *ui.Menu)
+}
+
+// tileButtons are the buttons over a tile's cover: a song's Add to queue and
+// Play next (queuebutton.go), and the play circle. They show while
+// the pointer is over the tile, or the keyboard's focus is in it, and are there
+// unseen for a screen reader, which moves without the focus: the pointer goes
+// through them to the tile then. On a phone the circle stays, as a finger has no
+// pointer to bring it, and the queue's buttons are in the menu a long press opens
+// (#891), which More opens too where a screen reader runs, unseen: a long press
+// may be out of its user's reach.
+func (s *shell) tileButtons(t tileOver) {
+	k := &s.lk
+	reads := s.readerOn()
+	// The focus Tab gives the tile, then its buttons, keeps them; the one a
+	// click leaves shows no ring, and they go with the pointer.
+	ring := ui.NewSignal(false)
+	held := func(b ui.Element) {
+		b.OnFocus(func(in bool) {
+			if in && b.FocusVisible() {
+				ring.Set(true)
+			}
+		})
+	}
+	ui.Watch(t.box.FocusWithin, func(in, _ bool) {
+		if !in {
+			ring.Set(false)
+		}
+	})
+	shown := func() float32 {
+		if t.tile.FocusVisible() || ring.Get() {
+			return 1
+		}
+		return t.rise()
+	}
+	rises := func(shown func() float32) style.Attr {
+		return style.Of(style.Position(style.Absolute), style.Y(func() float32 { return 12 * (1 - min(shown(), 1)) }), style.Opacity(func() float32 { return min(1, shown()) }))
+	}
+	if t.song != nil {
+		unseen := func() bool { return shown() <= 0.01 }
+		ui.Show(func() bool { return !unseen() || !onPhone && reads.Get() }, func() { s.songTileButtons(t, rises(shown), unseen, held) })
+	}
+	if t.playable {
+		circle := shown
+		if onPhone {
+			circle = func() float32 { return 1 }
+		}
+		unseen := func() bool { return circle() <= 0.01 }
+		ui.Show(func() bool { return !unseen() || reads.Get() }, func() {
+			p := s.buttonBase().Key(t.key+"-play").Style(style.Width(42), style.Height(42), style.Radius(21), style.Background(k.accent), style.InsetEnd(t.pad+8), style.Top(t.foot-8-42), style.Cursor(style.CursorPointer), rises(circle)).Label(t.circleLabel).PassThrough(unseen)
+			held(p)
+			if t.play != nil {
+				p.OnClick(t.play)
+			}
+			p.Children(func() {
+				ui.Icon(icon(t.circle)).Style(style.FontSize(18), style.TextColor(k.accentText)).PassThrough(true)
+			})
+		})
+	}
+	if onPhone && t.menu != nil {
+		ui.Show(reads.Get, func() {
+			top := t.pad + 8
+			if t.badge {
+				top += 24 + 8
+			}
+			more := s.tileButton(t.key+"-more", "more", locales.TracksMoreFor(t.title)).Style(style.InsetEnd(t.pad+8), style.Top(top), rises(shown)).PassThrough(func() bool { return shown() <= 0.01 })
+			held(more)
+			s.menuOn(more, t.menu)
+		})
+	}
 }
 
 // tileBadge is a count at the top end of a tile's cover, in the accent.
@@ -507,7 +574,7 @@ func (s *shell) playlistTileWith(key string, p media.Playlist, more func(m *ui.M
 // playlistTileOf is playlistTileWith, which moves lets the user move, if
 // set (tileExtras). A mix's menu pins it, or unpins it, puts it in a
 // folder of the sidebar (railfolders.go) and tags it (librarytags.go).
-func (s *shell) playlistTileOf(key string, p media.Playlist, more func(m *ui.Menu, p media.Playlist), moves func(tile ui.Element)) {
+func (s *shell) playlistTileOf(key string, p media.Playlist, more func(m *ui.Menu, p media.Playlist), moves func(item, tile ui.Element)) {
 	var parts []string
 	if p.Owner != "" {
 		parts = append(parts, p.Owner)

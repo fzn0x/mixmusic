@@ -778,7 +778,7 @@ func (s *shell) tagRowButton(t library.Tag, keys []string, grow bool) {
 		row.Style(style.Grow(1))
 	}
 	row.OnClick(func() { s.openTag(t) })
-	s.orderable(row, "tags", t.ID, keys, false, func(string, string) bool { return true }, func(from, onto string) {
+	s.orderable(row, row, "tags", t.ID, keys, false, func(string, string) bool { return true }, func(from, onto string) {
 		if err := s.svc.Collection.MoveTag(from, onto, nil); err != nil {
 			s.tell(noticeOf(err))
 		}

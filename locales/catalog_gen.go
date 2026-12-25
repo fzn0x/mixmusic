@@ -12596,6 +12596,26 @@ func (msgs Messages) CmdViewKeepOnTop() string {
 	return Catalog.Format(msgs.locale, "cmdViewKeepOnTop", nil)
 }
 
+// CmdViewLastMessage says "Go to the last message"
+// in the language the app shows.
+//
+// A command of the command palette and of Settings, Shortcuts: it moves the
+// keyboard's focus to the button of the newest message at the window's
+// foot, as Undo after a song was removed.
+func CmdViewLastMessage() string {
+	return Catalog.Say("cmdViewLastMessage", nil)
+}
+
+// CmdViewLastMessage says "Go to the last message"
+// in the language of msgs.
+//
+// A command of the command palette and of Settings, Shortcuts: it moves the
+// keyboard's focus to the button of the newest message at the window's
+// foot, as Undo after a song was removed.
+func (msgs Messages) CmdViewLastMessage() string {
+	return Catalog.Format(msgs.locale, "cmdViewLastMessage", nil)
+}
+
 // CmdViewLyrics says "Show or hide the lyrics"
 // in the language the app shows.
 func CmdViewLyrics() string {
@@ -44228,6 +44248,24 @@ func MenuZoomTitle(percent string) string {
 // in the language of msgs.
 func (msgs Messages) MenuZoomTitle(percent string) string {
 	return Catalog.Format(msgs.locale, "menuZoomTitle", map[string]any{"percent": percent})
+}
+
+// MessagesNone says "No message to go to"
+// in the language the app shows.
+//
+// What the command that goes to the last message at the window's foot
+// (cmdViewLastMessage) says when no message with a button shows.
+func MessagesNone() string {
+	return Catalog.Say("messagesNone", nil)
+}
+
+// MessagesNone says "No message to go to"
+// in the language of msgs.
+//
+// What the command that goes to the last message at the window's foot
+// (cmdViewLastMessage) says when no message with a button shows.
+func (msgs Messages) MessagesNone() string {
+	return Catalog.Format(msgs.locale, "messagesNone", nil)
 }
 
 // MiniPanelActive says "active"

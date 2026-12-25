@@ -2,10 +2,12 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/egoist/mygo/ui"
 
@@ -149,6 +151,92 @@ func dragTile(t *testing.T, s *shell, tt *ui.Tester, from, onto string) {
 	tt.Release(pt(b.X+b.W/2, b.Y+b.H/3))
 	drain(s)
 	tt.Frame()
+}
+
+// TestMixesDragByCircle drags a mix onto the play circle of another, and by its
+// own, as anywhere else on their covers (#1616).
+func TestMixesDragByCircle(t *testing.T) {
+	for _, phone := range []bool{false, true} {
+		for _, own := range []bool{false, true} {
+			t.Run(fmt.Sprintf("phone %v, own %v", phone, own), func(t *testing.T) {
+				w, h := 1280, 820
+				if phone {
+					asDevice(t, "android", 412, 915)
+					w, h = 412, 915
+				}
+				s := libraryShell(t)
+				makeMixes(t, s, "Storm", "Sun", "Rain")
+				tt := testerOf(t, s, w, h)
+				show(s, tt, "/library/mixes")
+				before := mixesKept(t, s)
+				spot := func(name string, circle bool) ui.Point {
+					r, ok := tt.Find(name)
+					if !ok {
+						t.Fatalf("the window doesn't show %q: %q", name, tt.Texts())
+					}
+					if in := s.lk.cardPad() + s.lk.cover - 8 - 21; circle {
+						return pt(r.X+in, r.Y+in)
+					}
+					return pt(r.X+r.W/3, r.Y+r.H/3)
+				}
+				from, to := spot("Rain", own), spot("Sun", !own)
+				along := func(i float32) ui.Point { return pt(from.X+(to.X-from.X)*i/8, from.Y+(to.Y-from.Y)*i/8) }
+				if phone {
+					tt.FingerDown(from)
+					tt.Advance(time.Second)
+					for i := float32(1); i <= 8; i++ {
+						tt.FingerMove(along(i))
+						tt.Advance(16 * time.Millisecond)
+					}
+					settle(tt)
+					tt.FingerUp(to)
+				} else {
+					tt.MoveTo(from)
+					tt.Advance(time.Second)
+					tt.Press(from, 0)
+					for i := float32(1); i <= 8; i++ {
+						tt.MoveTo(along(i))
+						tt.Frame()
+					}
+					settle(tt)
+					tt.Release(to)
+				}
+				drain(s)
+				tt.Frame()
+				want := slices.Clone(before)
+				want[0], want[1] = want[1], want[0]
+				if got := mixesKept(t, s); !slices.Equal(got, want) {
+					t.Errorf("the mixes are in the order %q, not %q", got, want)
+				}
+			})
+		}
+	}
+}
+
+// TestPhoneMixMenu holds a finger on a mix's tile and lifts it, which opens the
+// mix's menu, also in the user's own order, where holding on drags it (#1616).
+func TestPhoneMixMenu(t *testing.T) {
+	for _, sort := range []string{settings.MixesByOrder, settings.MixesByTitle} {
+		asDevice(t, "android", 412, 915)
+		s := libraryShell(t)
+		makeMixes(t, s, "Rain", "Sun")
+		s.setPref(func(st *settings.Settings) { st.MixesSort = sort })
+		tt := testerOf(t, s, 412, 915)
+		show(s, tt, "/library/mixes")
+		r, ok := tt.Find("Rain")
+		if !ok {
+			t.Fatalf("the window doesn't show the mix: %q", tt.Texts())
+		}
+		at := pt(r.X+r.W/3, r.Y+r.H/3)
+		tt.FingerDown(at)
+		tt.Advance(time.Second)
+		tt.FingerUp(at)
+		drain(s)
+		settle(tt)
+		if len(drawnMenu(tt)) == 0 {
+			t.Errorf("sorted by %q, a long press on a mix opens no menu", sort)
+		}
+	}
 }
 
 // TestMixesDragWhileSearching searches Library › Mixes and drags a mix

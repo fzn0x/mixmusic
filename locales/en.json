@@ -3542,6 +3542,10 @@
     "description": "A command of the command palette and of Settings › Shortcuts (F11 on Windows and Linux, Control-Command-F on macOS): puts MixMusic's main window in full screen, filling its display, or takes it out of full screen."
   },
   "cmdViewKeepOnTop": "Keep the window on top, or not",
+  "cmdViewLastMessage": "Go to the last message",
+  "@cmdViewLastMessage": {
+    "description": "A command of the command palette and of Settings, Shortcuts: it moves the keyboard's focus to the button of the newest message at the window's foot, as Undo after a song was removed."
+  },
   "cmdViewLyrics": "Show or hide the lyrics",
   "cmdViewLyricsStage": "Show or hide the full-screen lyrics",
   "cmdViewMini": "Mini player",
@@ -12528,6 +12532,10 @@
         "type": "String"
       }
     }
+  },
+  "messagesNone": "No message to go to",
+  "@messagesNone": {
+    "description": "What the command that goes to the last message at the window's foot (cmdViewLastMessage) says when no message with a button shows."
   },
   "miniPanelActive": "active",
   "miniPanelCast": "Cast",

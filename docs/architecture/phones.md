@@ -668,7 +668,9 @@ or a tablet, a tap on a track's row plays it, and a long press opens its
 menu, as MyGo opens context menus, with Select, which starts picking
 tracks; while tracks are picked a tap picks. Each row's menu button always
 shows, and so does the play circle of each tile that plays: the queue's
-buttons of a song's tile stay in its menu. A menu button opens its
+buttons of a song's tile stay in its menu. While a screen reader runs, each
+tile has an unseen More button for that menu too, as a long press may be out
+of its user's reach ([windows.md](windows.md), Tiles). A menu button opens its
 menu on a tap, as the finger lifts without having moved (#1254), so a
 swipe from one scrolls. Every menu of a phone, a tablet or a TV shows as a sheet at the window's foot, one level
 at a time (#1235, `phonemenus.go`): `menuOn`, `contextMenu` and `submenu`

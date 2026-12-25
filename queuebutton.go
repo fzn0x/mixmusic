@@ -98,63 +98,25 @@ func (s *shell) rowQueueButton(key string, t media.Track, slot, rowHeight float3
 	})
 }
 
-// songTileButtons are the buttons that rise beside the play circle of the
-// tile of the song t, keyed key, as the circle rises (rise, from 0 to 1,
-// which they follow), or while the keyboard's focus in the tile shows its
-// ring: Add to queue and Play next. A click on either neither opens the
-// tile nor plays it.
-func (s *shell) songTileButtons(tile ui.Element, key string, t media.Track, rise func() float32) {
-	// The focus Tab gives the tile, then its buttons, keeps them; the one a
-	// click leaves shows no ring, and they go with the pointer.
-	ring := ui.NewSignal(false)
-	ui.Watch(func() int {
-		switch {
-		case tile.FocusVisible():
-			return 1
-		case tile.FocusWithin():
-			return 2
-		}
-		return 0
-	}, func(v, _ int) {
-		switch v {
-		case 1:
-			ring.Set(true)
-		case 0:
-			ring.Set(false)
-		}
-	})
-	shown := func() float32 {
-		if tile.FocusVisible() || ring.Get() && tile.FocusWithin() {
-			return 1
-		}
-		return rise()
-	}
-	ui.Show(func() bool { return shown() > 0.01 }, func() {
-		// Beside the circle, 42px wide and 8px from the artwork's end and
-		// foot, and centred on it.
-		row := ui.Row().Style(style.Position(style.Absolute), style.InsetEnd(8+42+6), style.Bottom(8+5), style.Gap(6),
-			style.Y(func() float32 { return 12 * (1 - min(1, shown())) }), style.Opacity(func() float32 { return min(1, shown()) }))
-		row.Children(func() {
-			add := s.tileButton(key+"-queue", "queueAdd", locales.QueueButtonAdd(t.Title))
-			next := s.tileButton(key+"-next", "queueNext", locales.QueueButtonPlayNext(t.Title))
-			add.OnClick(func() {
-				s.queueTrack(t)
-			})
-			next.OnClick(func() {
-				s.playNextTrack(t)
-			})
-			// A button the keyboard's focus came to keeps the buttons.
-			add.OnFocus(func(in bool) {
-				if in && add.FocusVisible() {
-					ring.Set(true)
-				}
-			})
-			next.OnFocus(func(in bool) {
-				if in && next.FocusVisible() {
-					ring.Set(true)
-				}
-			})
+// songTileButtons are the buttons beside the play circle of a song's tile, over,
+// in the look rises: Add to queue and Play next. The pointer goes through them
+// while they are unseen, and the one the keyboard's focus comes to keeps them
+// (held).
+func (s *shell) songTileButtons(over tileOver, rises style.Attr, unseen func() bool, held func(b ui.Element)) {
+	t := *over.song
+	// Beside the circle, 42px wide and 8px from the artwork's end and foot, and
+	// centred on it.
+	ui.Row().Style(style.InsetEnd(over.pad+8+42+6), style.Top(over.foot-8-5-32), style.Gap(6), rises).PassThrough(true).Children(func() {
+		add := s.tileButton(over.key+"-queue", "queueAdd", locales.QueueButtonAdd(t.Title)).PassThrough(unseen)
+		next := s.tileButton(over.key+"-next", "queueNext", locales.QueueButtonPlayNext(t.Title)).PassThrough(unseen)
+		add.OnClick(func() {
+			s.queueTrack(t)
 		})
+		next.OnClick(func() {
+			s.playNextTrack(t)
+		})
+		held(add)
+		held(next)
 	})
 }
 
@@ -165,7 +127,7 @@ func (s *shell) tileButton(key, name, label string) ui.Element {
 	b := s.buttonBase().Key(key).Style(style.Width(32), style.Height(32), style.Radius(16), style.Align(style.Center), style.Justify(style.Center), style.Cursor(style.CursorPointer),
 		style.Background(k.scrim), s.hover(style.Background(k.raised)), style.Pressed(style.Background(k.raised)), s.pressLook(0.9, 0)).Label(label).Tooltip(label)
 	b.Children(func() {
-		ui.Icon(lineIcon(name)).Style(style.FontSize(16), style.TextColor(k.text))
+		ui.Icon(lineIcon(name)).Style(style.FontSize(16), style.TextColor(k.text)).PassThrough(true)
 	})
 	return b
 }

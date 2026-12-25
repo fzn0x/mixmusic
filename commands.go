@@ -87,6 +87,7 @@ func (s *shell) commands() []command {
 		{"view.videoLarger", locales.VideoLargerView(), "", locales.CmdGroupView(), s.toggleLargerVideo},
 		{"view.movingCovers", locales.CmdViewMovingCovers(), "", locales.CmdGroupView(), s.toggleMovingCovers},
 		{"view.sidebar", locales.CmdViewSidebar(), "Mod+B", locales.CmdGroupView(), s.toggleRail},
+		{"view.lastMessage", locales.CmdViewLastMessage(), "", locales.CmdGroupView(), s.toLastMessage},
 		{"view.refresh", locales.CmdViewRefresh(), refreshKeys, locales.CmdGroupView(), s.refreshPage},
 		{"view.zoomIn", locales.CmdViewZoomIn(), "Mod+=", locales.CmdGroupView(), func() { s.zoomBy(1) }},
 		{"view.zoomOut", locales.CmdViewZoomOut(), "Mod+-", locales.CmdGroupView(), func() { s.zoomBy(-1) }},

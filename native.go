@@ -390,6 +390,12 @@ type shell struct {
 	swipe rowSwipe
 	// menus is the menu a phone or a tablet shows (phonemenus.go).
 	menus phoneMenus
+	// messageButtons are the buttons of the messages that show, by their IDs,
+	// messageFocus the ID of the one told anew that had the focus, and reader
+	// whether a screen reader runs (messages.go).
+	messageButtons map[string]ui.Element
+	messageFocus   string
+	reader         *ui.Signal[bool]
 	// ai is what the lists leave out for their songs' AI labels (explicit.go).
 	ai aiView
 	// capScroll scrolls the pages in capture mode, nil otherwise.

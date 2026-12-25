@@ -637,6 +637,12 @@ keys.
   last is **Search the settings for** it. For a link of YouTube, YouTube
   Music or Spotify, the first is **Open link**, which
   [opens what it names](playing-music.md#open-a-link).
+- **Go to the last message** puts the keyboard's focus on the button of the
+  newest message at the window's foot, as **undo** after you take a song out
+  of the queue. The message stays while its button has the focus, and
+  <kbd>Enter</kbd> presses it. A message with a button shows for 8 seconds,
+  or 20 while a screen reader runs: give the command keys of your own in
+  [Settings › Shortcuts](#change-a-shortcut), to get there in time.
 
 ![The command palette over the marketplace: "Type a command or a search", and the playback commands, Play or pause first, each with its group and its keys, as Space, Ctrl+→ and Ctrl+←](shots/palette.webp)
 
@@ -754,6 +760,7 @@ while you're not typing in a text field. The ID is the command's name in
 | Reset zoom | <kbd>Ctrl</kbd> <kbd>0</kbd> | <kbd>⌘</kbd> <kbd>0</kbd> | `view.zoomReset` |
 | Show or hide the video of music videos | none | none | `view.video` |
 | Show or hide [moving covers](playing-music.md#moving-covers) | none | none | `view.movingCovers` |
+| Go to the last message | none | none | `view.lastMessage` |
 
 ### Add-ons and settings
 

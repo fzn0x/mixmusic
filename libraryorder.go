@@ -160,17 +160,17 @@ var pinMenuIcon = sync.OnceValue(func() ui.MenuIcon {
 	return nil
 })
 
-// orderable lets the user move the item of key, among the items of keys a
+// orderable lets the user move item, the one of key, among the items of keys a
 // list, named list, shows: dragged onto another of them, which it takes
-// the place of, or with Alt and the arrows while it has the focus, which
-// stays on it. can tells which item may go onto which, and move moves it.
+// the place of, or with Alt and the arrows while the focus is in it, which
+// stays on el: item itself, or its button. can tells which item may go onto which, and move moves it.
 // tiles tells a list of tiles, which lines wrap, from a column of rows.
-func (s *shell) orderable(el ui.Element, list, key string, keys []string, tiles bool, can func(from, onto string) bool, move func(from, onto string)) {
+func (s *shell) orderable(item, el ui.Element, list, key string, keys []string, tiles bool, can func(from, onto string) bool, move func(from, onto string)) {
 	i := slices.Index(keys, key)
-	el.Drag(orderDrag{list, key})
+	item.Drag(orderDrag{list, key})
 	// The accent's line shows where it goes: before, from after, and
 	// after, from before.
-	dragOrder(s, el, func(d orderDrag) orderLine {
+	dragOrder(s, item, func(d orderDrag) orderLine {
 		switch {
 		case d.list != list || d.key == key || !can(d.key, key):
 			return lineNone
@@ -190,11 +190,11 @@ func (s *shell) orderable(el ui.Element, list, key string, keys []string, tiles 
 			}
 		}
 	}
-	el.OnShortcut(ui.Alt, ui.KeyUp, step(-1))
-	el.OnShortcut(ui.Alt, ui.KeyDown, step(1))
+	item.OnShortcut(ui.Alt, ui.KeyUp, step(-1))
+	item.OnShortcut(ui.Alt, ui.KeyDown, step(1))
 	if tiles {
-		el.OnShortcut(ui.Alt, ui.KeyLeft, step(-1))
-		el.OnShortcut(ui.Alt, ui.KeyRight, step(1))
+		item.OnShortcut(ui.Alt, ui.KeyLeft, step(-1))
+		item.OnShortcut(ui.Alt, ui.KeyRight, step(1))
 	}
 	if s.order.focus == list+" "+key {
 		s.focusMoved(el)
@@ -340,8 +340,8 @@ func (s *shell) mixTiles() {
 					s.playlistTileOf("mix-"+p.ID, p, nil, nil)
 					continue
 				}
-				s.playlistTileOf("mix-"+p.ID, p, nil, func(tile ui.Element) {
-					s.orderable(tile, list, p.ID, keys, true, func(string, string) bool { return true }, func(from, onto string) {
+				s.playlistTileOf("mix-"+p.ID, p, nil, func(item, tile ui.Element) {
+					s.orderable(item, tile, list, p.ID, keys, true, func(string, string) bool { return true }, func(from, onto string) {
 						s.moveMix(list == "mix-pins", from, onto, keys)
 					})
 				})

@@ -424,7 +424,7 @@ func (s *shell) sideEntryLink(e sideEntry, all []sideEntry, keys, rows []string)
 			s.folderItems(m, e.mark)
 		}
 	})
-	s.orderable(link, "side", e.key, rows, false, s.sideMovable, func(from, onto string) { s.sideMove(all, keys, from, onto) })
+	s.orderable(link, link, "side", e.key, rows, false, s.sideMovable, func(from, onto string) { s.sideMove(all, keys, from, onto) })
 	hov := ui.NewSignal(false)
 	s.rowHover(link, hov)
 	link.Children(func() {

@@ -297,7 +297,7 @@ func (s *shell) tagDialog() {
 				field := func(key, label string, value *ui.Signal[string], width float32, focus bool) {
 					ui.Row().Style(style.Gap(16), style.Align(style.Center)).Children(func() {
 						ui.Text(label).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.Width(112), style.NoShrink(true))
-						in := ui.TextInput(value).OnSubmit(save).Key("tags-" + key).Label(label).Style(style.Width(width))
+						in := ui.TextInput(value).OnSubmit(save).Key("tags-"+key).Label(label).Style(style.Width(width), style.Shrink(1), style.MinWidth(0))
 						if focus {
 							in.AutoFocus()
 						}
@@ -549,7 +549,7 @@ func (s *shell) moveDialog() {
 			ui.Text(deviceWords(func() string { return locales.LocalTagsMoveAbout(mv.track.Title) }, func() string { return locales.LocalTagsMoveAboutDevice(mv.track.Title) })).
 				Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
 			keyboard(ui.TextInput(mv.query), fieldFind).Placeholder(k.sentence(locales.LocalTagsFindAlbum())).OnSubmit(move).
-				Key("move-album-find").AutoFocus().Label(locales.LocalTagsAlbum()).Style(style.Width(400))
+				Key("move-album-find").AutoFocus().Label(locales.LocalTagsAlbum()).Style(fieldWidth(400))
 			ui.Column().Style(style.Gap(4)).Children(func() {
 				forEach(found.Get, func(i int, a media.Album) { s.moveChoice(mv, i, a) })
 			})

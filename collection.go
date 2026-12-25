@@ -492,7 +492,7 @@ func (s *shell) mixDialogs() {
 			s.closeDialog(open)
 		}
 		s.dialog(open, dialogOptions{key: "rename", title: locales.CollectionRenameMix()}, func() {
-			keyboard(ui.TextInput(name).OnSubmit(rename), fieldName).Key("rename").AutoFocus().Label(locales.RailName()).Style(style.Width(360))
+			keyboard(ui.TextInput(name).OnSubmit(rename), fieldName).Key("rename").AutoFocus().Label(locales.RailName()).Style(fieldWidth(360))
 		}, func() {
 			s.dialogButton("rename-cancel", locales.LibraryCancel(), false).OnClick(func() {
 				s.closeDialog(open)

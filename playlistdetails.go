@@ -114,14 +114,14 @@ func (s *shell) detailsDialog() {
 			}
 		}
 		s.dialog(open, dialogOptions{key: "edit-details", title: title}, func() {
-			keyboard(ui.TextInput(name).OnSubmit(save), fieldName).Key("edit-name").AutoFocus().Label(locales.RailName()).Style(style.Width(360))
+			keyboard(ui.TextInput(name).OnSubmit(save), fieldName).Key("edit-name").AutoFocus().Label(locales.RailName()).Style(fieldWidth(360))
 			if e.details {
 				area := keyboardArea(ui.TextArea(about), fieldName)
 				// Spotify holds 300 characters of it, and stops the field there.
 				if e.p.Source == media.SourceSpotify {
 					area.MaxLength(spotify.MaxDescription)
 				}
-				area.Key("edit-about").Style(style.Height(120), style.Width(360)).Label(locales.EditPlaylistDescription())
+				area.Key("edit-about").Style(style.Height(120), fieldWidth(360)).Label(locales.EditPlaylistDescription())
 			}
 		}, func() {
 			s.dialogButton("edit-cancel", locales.LibraryCancel(), false).OnClick(func() {

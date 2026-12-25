@@ -80,6 +80,13 @@ func (s *shell) dialogFrame(open *ui.Signal[bool], o dialogOptions, fn func(pane
 	})
 }
 
+// fieldWidth is the width of a field or of another control in a dialog's
+// body: w, or as wide as the body where it has less room, as on a phone,
+// where the panel cut a field at its edge (#1587).
+func fieldWidth(w float32) style.Attr {
+	return style.Of(style.Width(w), style.MaxWidth(style.Percent(100)))
+}
+
 // closeDialog closes a dialog from its own buttons.
 func (s *shell) closeDialog(open *ui.Signal[bool]) { open.Set(false) }
 

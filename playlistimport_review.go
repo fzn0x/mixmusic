@@ -371,7 +371,7 @@ func (s *shell) importReplaceDialog() {
 				if strings.TrimSpace(rp.query.Peek()) != "" {
 					s.searchImportReplace(rp)
 				}
-			}).Key("import-replace-query").AutoFocus().Label(locales.RailSearch()).Style(style.Width(480))
+			}).Key("import-replace-query").AutoFocus().Label(locales.RailSearch()).Style(fieldWidth(480))
 			ui.Dynamic(func() {
 				switch now := rp.found.Get(); {
 				case now.searching:

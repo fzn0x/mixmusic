@@ -475,6 +475,28 @@ func TestQuestionKeeps(t *testing.T) {
 	}
 }
 
+// TestDialogFieldsFitPhones keeps the fields of the dialogs within them on
+// a phone, whose window has no room for their whole width: the panel cut
+// them at its edge (#1587).
+func TestDialogFieldsFitPhones(t *testing.T) {
+	for _, w := range []int{360, 390, 1280} {
+		s := newTestShell(t)
+		tt := testerOf(t, s, w, 844)
+		s.promptName("New mix", "Name", "", "create", func(string) {})
+		tt.Frame()
+		tt.Advance(time.Second)
+		field, ok := tt.Find("Name")
+		panel, ok2 := tt.AccessByRole(ui.RoleDialog, "new mix")
+		if !ok || !ok2 {
+			t.Fatalf("%d wide: no dialog with its field: %q", w, tt.Texts())
+		}
+		left, right := field.X-panel.Bounds.X, panel.Bounds.X+panel.Bounds.W-field.X-field.W
+		if abs32(left-right) > 1 || left < 28 || w == 1280 && field.W != 360 {
+			t.Errorf("%d wide: the field is at %+v, of the dialog at %+v", w, field, panel.Bounds)
+		}
+	}
+}
+
 // TestDialogLongTitle scrolls a title that would leave the body too little
 // room with the body, in a short window, and keeps it over the body in a
 // window with room for both.

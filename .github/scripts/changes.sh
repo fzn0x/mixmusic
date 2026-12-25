@@ -82,7 +82,7 @@ while IFS= read -r f; do
 done <<<"$files"
 
 packages=""
-$site && packages+=" ./tools/sitefinish ./tools/sitedocs ./tools/obtainium"
+$site && packages+=" ./tools/sitefinish ./tools/sitedocs ./tools/obtainium ./tools/fdroid"
 $docs && packages+=" ./internal/colorfile"
 $listing && packages+=" ./tools/storelisting ./tools/phoneicons"
 $changelog && packages+=" ./tools/changelog"

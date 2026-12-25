@@ -38,6 +38,18 @@ Download the file for your system from the
   -android-(arm64-v8a|armeabi-v7a|x86_64)\.apk$
   ```
 
+  Or let [F-Droid](https://f-droid.org), or another app that reads its repositories, install and update it, from MixMusic's own repository. In F-Droid, open Settings › Repositories, tap **+**, and scan this code:
+
+  <p><img src="fdroid.png" width="212" height="212" alt="A QR code of the address of MixMusic's F-Droid repository" /></p>
+
+  Or enter the address it holds, and then search for MixMusic:
+
+  ```text
+  https://fzn0x.github.io/fdroid/repo?fingerprint=3D6FE8C1C678DEA97A8967DFFC47359D90D133B56DF4D212D060072A1D7083A8
+  ```
+
+  It has the last three releases, a while after GitHub has them, as the APK that works on every chip. That is the same MixMusic, with the same signature: it updates one you installed from GitHub or with Obtainium, and they update it. F-Droid shows two notes on it: YouTube Music and Spotify aren't free network services, and from 0.5.15 the APK holds Discord's Social SDK, which is closed source.
+
 - **iPhone and iPad**, iOS and iPadOS 17 and later, from MixMusic 0.5.15: `mixmusic-<version>-ios.ipa`, one file for both. It isn't on the App Store, so a sideloading tool installs it, signed with your own Apple ID, a free one too. [AltStore Classic](https://faq.altstore.io) and [SideStore](https://docs.sidestore.io) also update it, when you add MixMusic's source to them, the address below, and install MixMusic from it:
 
   ```text

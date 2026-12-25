@@ -13,7 +13,7 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "mygo-cli": "1.0.0-beta.15",
+    "mygo-cli": "1.0.0-beta.16",
     "typescript": "^7.0.0"
   }
 }

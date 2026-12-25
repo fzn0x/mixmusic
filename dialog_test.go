@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -11,6 +12,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/addons"
 	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/locales"
 )
 
 // shows fails unless the element labelled label shows whole in a window
@@ -392,8 +394,10 @@ func TestDialogsInTallWindows(t *testing.T) {
 	for range 6 {
 		tt.Key(0, ui.KeyTab)
 		tt.Frame()
-		if tt.HasText("more of mixmusic 9.9.9 is out") {
-			t.Fatal("the body of an offer the window shows whole takes the focus")
+		for _, a := range tt.AccessAll() {
+			if a.Focused && a.Role == ui.RoleScroll {
+				t.Fatal("the body of an offer the window shows whole takes the focus")
+			}
 		}
 	}
 	s.setOffer(nil)
@@ -401,6 +405,121 @@ func TestDialogsInTallWindows(t *testing.T) {
 	tt.Frame()
 	if !tt.Focused("Name") || tt.Focused("cancel") {
 		t.Error("the name asked for doesn't have the focus as the dialog opens")
+	}
+}
+
+// TestDialogsHoldTheFocusThemselves opens the dialogs in which nothing asks
+// for the focus, on a computer and on a phone: the dialog itself has it, by
+// its title, where Enter and Space do nothing and no keyboard comes up, and
+// Tab goes on to what is inside.
+func TestDialogsHoldTheFocusThemselves(t *testing.T) {
+	defer func(was bool) { onPhone = was }(onPhone)
+	for _, phone := range []bool{false, true} {
+		onPhone = phone
+		s := libraryShell(t)
+		ids := makeMixes(t, s, "Night drive")
+		tt := testerOf(t, s, testPhones[0][0], testPhones[0][1])
+		show(s, tt, "/library/mixes")
+		holds := func(title string) {
+			t.Helper()
+			drain(s)
+			tt.Frame()
+			before := tt.Texts()
+			for _, key := range []ui.Key{ui.KeyEnter, ui.KeySpace} {
+				tt.Key(0, key)
+				drain(s)
+			}
+			a, ok := tt.AccessByRole(ui.RoleDialog, title)
+			if !ok || !a.Focused || tt.TextInputState().Active || !slices.Equal(tt.Texts(), before) {
+				t.Errorf("on a phone %v, %q shows %v, has the focus %v, asks for the keyboard %v; it showed %q and shows %q",
+					phone, title, ok, a.Focused, tt.TextInputState().Active, before, tt.Texts())
+			}
+			tt.Key(0, ui.KeyTab)
+			if a, _ := tt.AccessByRole(ui.RoleDialog, title); a.Focused {
+				t.Errorf("on a phone %v, Tab stays on %q", phone, title)
+			}
+		}
+		s.openManageTags()
+		holds(locales.LibraryTagsManage())
+		id := makeTag(t, s, "Evenings", "indigo", mixMark(ids, "Night drive"))
+		v := &s.order.tags
+		v.edit = id
+		s.touch()
+		holds(locales.LibraryTagsEditTitle())
+		v.choosing = id
+		s.touch()
+		holds(locales.LibraryTagsChooseTitle("Evenings"))
+		s.manageDone(s.svc.Collection.Tags())
+		drain(s)
+		s.chooseToSave(testTracks[:2])
+		holds(locales.SaveQueueChooseTitle())
+	}
+}
+
+// TestDialogsScrollByKeysAsTheyOpen opens Choose playlists… with more
+// playlists than a short window shows: the keys scroll its list at once, with
+// no Tab first, and nothing else has the focus.
+func TestDialogsScrollByKeysAsTheyOpen(t *testing.T) {
+	s := libraryShell(t)
+	var names []string
+	for i := range 40 {
+		names = append(names, fmt.Sprintf("Mix %02d", i))
+	}
+	makeMixes(t, s, names...)
+	tt := testerOf(t, s, 1280, 700)
+	show(s, tt, "/library/mixes")
+	s.chooseToSave(testTracks[:2])
+	drain(s)
+	settle(tt)
+	at := func() float32 {
+		t.Helper()
+		r, ok := tt.Find(locales.LibraryPlaylistsSearchLabel())
+		if !ok {
+			t.Fatalf("the dialog shows no search box: %q", tt.Texts())
+		}
+		return r.Y
+	}
+	before := at()
+	for _, key := range []ui.Key{ui.KeyDown, ui.KeyPageDown} {
+		tt.Key(0, key)
+		settle(tt)
+		if now := at(); now >= before {
+			t.Errorf("the key %v scrolls nothing: the box is at %v, and was at %v", key, now, before)
+		} else {
+			before = now
+		}
+	}
+	if tt.TextInputState().Active {
+		t.Error("the dialog opens with the focus in its search box")
+	}
+}
+
+// TestDialogMadeAgainKeepsTypingOut names two tags in a row in Manage tags,
+// which makes the dialog again after the first: what is typed after it never
+// goes to the first tag's row, which a space would press, and rename.
+func TestDialogMadeAgainKeepsTypingOut(t *testing.T) {
+	s := libraryShell(t)
+	tt := testerOf(t, s, 1280, 800)
+	show(s, tt, "/library/mixes")
+	s.openManageTags()
+	drain(s)
+	tt.Frame()
+	if err := tt.Focus(locales.LibraryTagsNewLabel()); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"Evenings", "late night"} {
+		for _, r := range name {
+			if r == ' ' {
+				tt.Key(0, ui.KeySpace)
+			}
+			tt.Type(string(r))
+		}
+		tt.Key(0, ui.KeyEnter)
+		drain(s)
+		tt.Frame()
+	}
+	if got := tagNames(s); len(got) == 0 || !strings.HasPrefix(got[0], "Evenings:") || s.order.tags.edit != "" {
+		t.Errorf("the tags are %q, and the dialog shows the tag %q", got, s.order.tags.edit)
 	}
 }
 

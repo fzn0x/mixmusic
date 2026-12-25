@@ -191,13 +191,14 @@ func TestShaderDrawsFrames(t *testing.T) {
 		{From: a, To: a, Mix: 1, Time: stillAt, Look: Look{Edge: color.NRGBA{A: 255}}},
 		{From: a, To: b, Mix: 0.3, Time: 95.7, Look: Look{Edge: color.NRGBA{R: 240, G: 230, B: 250, A: 255}}},
 		{From: b, To: a, Mix: 0.8, Time: 5400, Look: Look{Edge: color.NRGBA{A: 255}, Scrim: 0.4, Foot: 0.3}},
+		{From: a, To: a, Mix: 1, Time: 40, Zoom: swells, Look: Look{Edge: color.NRGBA{A: 255}}},
 	} {
 		from, to := ui.NewBitmap(v.From), ui.NewBitmap(v.To)
 		e := v.Look.Edge
 		tt := ui.NewTester(func() {
 			ui.Box().Draw(func(p *ui.Painter, _ ui.Rect) {
 				wash.Draw(p, ui.Rect{W: w, H: h}, shader.Options{Images: [4]*ui.Bitmap{from, to}, Uniforms: map[string]any{
-					"Time": v.Time, "Mix": v.Mix, "Strength": WarpStrength, "Vignette": Vignette, "Scrim": v.Look.Scrim, "Foot": v.Look.Foot,
+					"Time": v.Time, "Mix": v.Mix, "Zoom": v.Zoom, "Strength": WarpStrength, "Vignette": Vignette, "Scrim": v.Look.Scrim, "Foot": v.Look.Foot,
 					"Edge": []float32{float32(e.R) / 255, float32(e.G) / 255, float32(e.B) / 255},
 				}})
 			})
@@ -207,6 +208,13 @@ func TestShaderDrawsFrames(t *testing.T) {
 		v.Frame(want)
 		if d, at := apart(tt.Image(), want); d > 2 {
 			t.Errorf("at %v s, the shader is %d levels off the frame at %v: %v, want %v", v.Time, d, at, tt.Image().RGBAAt(at.X, at.Y), want.RGBAAt(at.X, at.Y))
+		}
+		if v.Zoom > 0 {
+			v.Zoom = 0
+			v.Frame(want)
+			if d, _ := apart(tt.Image(), want); d < 10 {
+				t.Errorf("a cover %v larger is only %d levels from one that isn't", swells, d)
+			}
 		}
 		// The frames move enough for the check above to tell them apart.
 		v.Time += 20

@@ -3,7 +3,8 @@ package app
 // The analyser hears MixMusic's own engine. Spotify, when it plays in
 // MixMusic, plays in the page of a webview, which the engine never hears,
 // and on Spotify Connect in a Spotify app: the listener hears them there,
-// for the visualizer and the plugins' analyser, while one of them reads it.
+// for the visualizer, a moving cover that follows the beat and the plugins'
+// analyser, while one of them reads it.
 // Windows hears a process and its children through process loopback, and
 // macOS from 14.2 on what a process plays through a process tap, of
 // WebKit's GPU process, which plays what MixMusic's web views play, once
@@ -24,7 +25,7 @@ import (
 )
 
 // unread is how long the listener goes on hearing after the analyser was
-// last read: the visualizer reads it at each frame it draws.
+// last read: what draws it reads it at each frame.
 const unread = 2 * time.Second
 
 // recheck is how often the listener looks again whether the analyser is
@@ -247,7 +248,8 @@ func (l *listener) run() {
 		}
 		// While nothing reads the analyser, the listener hears nothing: on
 		// macOS, where hearing asks the user's permission, it asks only
-		// once the visualizer or a plugin would show what it hears.
+		// once the visualizer, a moving cover that follows the beat or a
+		// plugin would show what it hears.
 		l.unheard.Store(want != hearNothing)
 		if closed || !l.reading() {
 			want = hearNothing
@@ -293,6 +295,6 @@ func (l *listener) hear(want hearing) {
 func (l *listener) fail(err error) {
 	if !l.failed {
 		l.failed = true
-		log.Printf("mixmusic: the visualizer can't hear Spotify: %v", err)
+		log.Printf("mixmusic: the visualizer and the moving cover can't hear Spotify: %v", err)
 	}
 }

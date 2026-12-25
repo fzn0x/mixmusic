@@ -16,6 +16,7 @@
   "zoom": 1,
   "nowPlayingGround": "",
   "groundUnderBar": false,
+  "groundBeat": false,
   "sidebarCollapsed": false,
   "wavyProgress": false,
   "longTitles": "tooltip",

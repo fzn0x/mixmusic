@@ -114,3 +114,64 @@ func TestClockResumes(t *testing.T) {
 		}
 	}
 }
+
+// TestClockBeats has a beat quicken and swell the ground, a little over a
+// tenth of a second, and go back, as far at any frame rate.
+func TestClockBeats(t *testing.T) {
+	start := time.Unix(1000, 0)
+	for _, fps := range []int{15, 20, 40, 60} {
+		var c, even Clock
+		now := run(&c, start, 4*time.Second, fps, true)
+		run(&even, start, 4*time.Second, fps, true)
+		if c.Zoom() != 0 || c.Rising() {
+			t.Errorf("at %d fps, a ground without a beat is %v larger, rising: %v", fps, c.Zoom(), c.Rising())
+		}
+		c.Beat()
+		if !c.Rising() || c.Zoom() != 0 {
+			t.Errorf("at %d fps, a beat starts %v larger, rising: %v", fps, c.Zoom(), c.Rising())
+		}
+		var zoom, fastest float64
+		for range fps * 3 {
+			now = now.Add(time.Second / time.Duration(fps))
+			c.Step(now, true)
+			even.Step(now, true)
+			zoom, fastest = max(zoom, c.Zoom()), max(fastest, c.speed)
+		}
+		// 65% of the way, less what a frame longer than the rise loses.
+		if zoom < 0.55*swells || zoom > 0.66*swells {
+			t.Errorf("at %d fps, a beat swells the cover by %.3f", fps, zoom)
+		}
+		if fastest < 1.15*speed || fastest > 2*speed {
+			t.Errorf("at %d fps, a beat has the ground run at %.3f, of %.3f", fps, fastest, speed)
+		}
+		if c.Zoom() != 0 || c.Rising() || c.Time() <= even.Time() {
+			t.Errorf("at %d fps, 3 s after a beat the cover is %v larger, at %v s of %v", fps, c.Zoom(), c.Time(), even.Time())
+		}
+	}
+}
+
+// TestClockBeatEnds has a beat go on back as the music stops, and none left
+// once the clock is held, as for less motion.
+func TestClockBeatEnds(t *testing.T) {
+	var c Clock
+	beat := func() time.Time {
+		now := run(&c, time.Unix(1000, 0), 2*time.Second, 20, true)
+		c.Beat()
+		return run(&c, now, 100*time.Millisecond, 20, true)
+	}
+	now := beat()
+	if c.Zoom() == 0 {
+		t.Fatal("no beat to end")
+	}
+	c.Hold(now)
+	if c.Zoom() != 0 || c.Rising() || c.Moving() {
+		t.Errorf("held, the ground is %v larger, rising: %v, moving: %v", c.Zoom(), c.Rising(), c.Moving())
+	}
+	c = Clock{}
+	now = beat()
+	at := c.Time()
+	run(&c, now, 5*time.Second, 20, false)
+	if c.Zoom() != 0 || c.Moving() || c.Time() <= at {
+		t.Errorf("paused, the ground is %v larger, moving: %v, at %v s of %v", c.Zoom(), c.Moving(), c.Time(), at)
+	}
+}

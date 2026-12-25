@@ -43,6 +43,9 @@ type View struct {
 	Mix float32
 	// Time is the frame's time, in seconds (Clock.Time).
 	Time float64
+	// Zoom is how much larger than its own size the cover is, from the
+	// middle, in shares of it (Clock.Zoom).
+	Zoom float64
 	Look Look
 }
 
@@ -53,14 +56,16 @@ func (v View) Frame(dst *image.RGBA) {
 	edge := [3]float32{float32(v.Look.Edge.R) / 255, float32(v.Look.Edge.G) / 255, float32(v.Look.Edge.B) / 255}
 	var moves warpGrid
 	moves.set(v.Time)
+	scale := 1 / (1 + v.Zoom)
 	for y := range h {
 		row := dst.Pix[y*dst.Stride:]
 		fy := (float64(y) + 0.5) / float64(h)
 		shade := (1 - v.Look.Scrim) * (1 - v.Look.Foot*float32(fy))
 		for x := range w {
 			fx := (float64(x) + 0.5) / float64(w)
-			dx, dy := moves.at(fx, fy)
-			px, py := min(max(fx+dx, 0), 1), min(max(fy+dy, 0), 1)
+			zx, zy := 0.5+(fx-0.5)*scale, 0.5+(fy-0.5)*scale
+			dx, dy := moves.at(zx, zy)
+			px, py := min(max(zx+dx, 0), 1), min(max(zy+dy, 0), 1)
 			c := sample(v.To, px, py)
 			if v.Mix < 1 {
 				from := sample(v.From, px, py)

@@ -105,7 +105,7 @@ const config = defineConfig({
       // macOS counts as recording what other apps play; or before a take
       // of Identify a song first hears this computer, through a global
       // tap.
-      NSAudioCaptureUsageDescription: "MixMusic hears the Spotify tracks it plays, for its visualizer and the plugins' analyser, and never records or sends them. Only when you start Identify a song, it hears what this computer plays, and sends up to 12 seconds of it to AudD or ACRCloud, the service of your key, to name the song.",
+      NSAudioCaptureUsageDescription: "MixMusic hears the Spotify tracks it plays, for its visualizer, the moving cover and the plugins' analyser, and never records or sends them. Only when you start Identify a song, it hears what this computer plays, and sends up to 12 seconds of it to AudD or ACRCloud, the service of your key, to name the song.",
       // And before a take of Identify a song first hears the room through
       // the microphone (#638), as macOS asks once for each app.
       NSMicrophoneUsageDescription: "Only when you start Identify a song from the microphone, MixMusic hears the room through it, and sends up to 12 seconds of the sound to AudD or ACRCloud, the service of your key, to name the song. It never records otherwise.",

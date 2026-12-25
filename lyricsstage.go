@@ -156,6 +156,19 @@ type stageLook struct {
 	w, h  float32
 }
 
+// restsUnderStage has e, which the stage covers, not paint while the stage is
+// open, nor ask for the frames of what moves in it (#1481). A layer over the
+// window's parts, as the now playing sheet, needs it of its own.
+func (s *shell) restsUnderStage(e ui.Element) {
+	open := s.stageOpen()
+	e.Style(mygostyle.Dynamic(func() mygostyle.Attr {
+		if open.Get() {
+			return mygostyle.Opacity(0)
+		}
+		return mygostyle.Attr{}
+	}))
+}
+
 // toggleStage shows the stage, or hides it. Nothing playing, and a podcast's
 // episode, have no lyrics to show.
 func (s *shell) toggleStage() {
@@ -232,7 +245,9 @@ func (s *shell) lyricStage() {
 		// The panel fills the window, so that no click falls on the backdrop,
 		// which would close the stage.
 		panel.Style(mygostyle.Width(func() float32 { return size.Get().Width }), mygostyle.Height(func() float32 { return size.Get().Height }),
-			mygostyle.Background(mygostyle.RGB(0, 0, 0)), mygostyle.Overflow(mygostyle.Clip)).Label(locales.LyricsFullScreen())
+			mygostyle.Background(mygostyle.RGB(0, 0, 0)), mygostyle.Overflow(mygostyle.Clip)).Label(locales.LyricsFullScreen()).
+			// The window's parts don't paint meanwhile (window).
+			DrawOver(s.notePixels)
 		// The focus starts on a point that is nothing to press, without a
 		// ring, so that Enter, pressed by a user who opened the stage with
 		// its keys, doesn't press the close button, which would have the

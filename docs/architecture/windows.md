@@ -303,6 +303,13 @@ belongs to its main thread: what finishes elsewhere comes back through
   hiding too. `frosted` paints the theme's solid surface in place of the
   glass while `saving`, and `animate` asks for frames at 15 a second at
   most (`batteryFrames`) for the visualizer and the plugins' canvases.
+  A page on which nothing moves asks for no frames, which
+  `TestStillPagesRest` checks. While the full-screen lyrics cover the
+  window, its parts and a phone's now playing sheet have an opacity of 0
+  (`restsUnderStage`), which MyGo doesn't paint, so no drawing in them asks
+  for any either; a music video plays on, unseen. The
+  visualizer listens 4 times a second while it hears nothing
+  (`visualizerRest`) (#1481).
 - **Lyrics** light the line sung now, and its words as they are sung when
   they have times (`lyricswords.go`); in Latin letters made on the
   computer, under the line or in its place, each word's romanization

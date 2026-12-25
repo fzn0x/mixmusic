@@ -70,6 +70,7 @@ func (s *shell) nowSheet() {
 	}, Background: s.lk.bg, Label: locales.NowPlayingTitle()}, func() {
 		whole := ui.Column().Style(style.Width(style.Fill), style.Grow(1), style.MinHeight(0)).Children(s.nowSheetContent)
 		s.underMenu(whole)
+		s.restsUnderStage(whole)
 	})
 }
 

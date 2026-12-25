@@ -50,6 +50,7 @@ func (s *shell) window() {
 		style.TextColor(ink(func(k *look) style.Color { return k.text })), style.Font(s.lk.body)).DrawOver(s.notePixels)
 	s.noteKeyboard(root)
 	s.ground(root)
+	s.restsUnderStage(root)
 	root.Children(func() {
 		// The full-screen player, in place of the window's parts (#605).
 		ui.Show(s.fullPlayerShown, func() { s.inked(s.fullPlayer) }, func() {

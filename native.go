@@ -256,6 +256,7 @@ type shell struct {
 	// folds the rail; narrowFold is the fold the user gave it there.
 	narrow     bool
 	narrowFold *bool
+	foldVer    *ui.Signal[int]
 	// windowW is the window's width as the frame began, which the widths
 	// of the sidebar and the side panel fit (windowlayout.go), and edge
 	// the sidebar's or the panel's edge the pointer drags, as it began.

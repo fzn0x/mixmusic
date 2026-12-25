@@ -60,6 +60,15 @@ func (s *shell) railFolded() bool {
 	return s.set.SidebarCollapsed || s.narrow
 }
 
+// foldSig changes as the user folds or unfolds the rail in a narrow window,
+// which no setting tells of: what lays the rail out follows it.
+func (s *shell) foldSig() *ui.Signal[int] {
+	if s.foldVer == nil {
+		s.foldVer = ui.NewSignal(0)
+	}
+	return s.foldVer
+}
+
 // railWidth is the rail's width, folded or not, and 0 in the phone's
 // layout, which has none.
 func (s *shell) railWidth() float32 {
@@ -86,11 +95,12 @@ func (s *shell) railTakes() float32 {
 // takes from them where it would be narrower than 560 (fitWidths).
 func (s *shell) paneWidths() paneWidths {
 	// What a binding that reads them follows: the settings, the look, the
-	// edges dragged, the window.
+	// edges dragged, the fold, the window.
 	s.prefs.Get()
 	s.look.Get()
 	s.layout.Get()
 	s.edgeSig().Get()
+	s.foldSig().Get()
 	ui.Current().Size().Get()
 	rail, base := s.lk.rail, s.lk.rail
 	if s.railFolded() {
@@ -116,6 +126,7 @@ func (s *shell) toggleRail() {
 	folded := !s.railFolded()
 	if s.narrow {
 		s.narrowFold = &folded
+		s.foldSig().Set(s.foldSig().Peek() + 1)
 		return
 	}
 	if _, err := s.svc.Preferences.Update(func(st *settings.Settings) { st.SidebarCollapsed = folded }); err != nil {
@@ -189,6 +200,7 @@ func (s *shell) rail() {
 		}
 		start, end, _, _ := s.windowInsets()
 		b := bar.Get()
+		s.foldSig().Get()
 		return shape{s.railFolded(), order.String(), mixes, live, max(b.Height, 48), b.Height > 0, start, end}
 	}, func(sh shape) { s.railOf(sh.folded, sh.mixes, sh.live) })
 }

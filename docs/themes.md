@@ -122,7 +122,7 @@ with any theme:
 - **Expressive**, after Material 3 Expressive: tonal fills, big rounded
   shapes, pill buttons, a floating player bar and springy motion.
 - **Crate**: dense rows, big covers in cards and bold, tight headings.
-- **Glass**: frosted glass over one ground behind the whole window, with
+- **Glass**: clear glass over one ground behind the whole window, with
   pages that run under the bars. Your `surface` and `surface-2` get
   translucent, and your `text` and `muted` say how clear the glass can be.
 - **Tiles**, MixMusic's first: flat tiles, giant light lowercase words

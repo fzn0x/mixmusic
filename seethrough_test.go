@@ -1,6 +1,7 @@
 package main
 
 import (
+	"image/color"
 	"testing"
 	"time"
 
@@ -82,9 +83,44 @@ func TestGlassSidebarSeesThrough(t *testing.T) {
 	look("with no material", 2, rail+4, 0, false)
 	shows.Set(true)
 	look("with the material back", 4, rail+4, 0, true)
+	tt.SetPreferences(ui.Preferences{ReduceTransparency: true})
+	look("with less transparency", 2, rail+4, 0, false)
+	tt.SetPreferences(ui.Preferences{})
+	look("with transparency back", 4, rail+4, 0, true)
 	s.setPref(func(st *settings.Settings) { st.Layout = settings.LayoutBlend })
 	s.restyle()
 	look("in another layout", 4, rail+4, 0, false)
+}
+
+// TestGlassSidebarFolds unfolds and folds the see-through rail in a narrow
+// window, which no setting tells of: the rail takes its new width at once, and
+// the ground covers all beside it.
+func TestGlassSidebarFolds(t *testing.T) {
+	showMaterial(t)
+	s := glassShell(t, "glass-dark", false)
+	s.main = true
+	tt := testerOf(t, s, 1100, 820)
+	check := func(what string, rail int) {
+		t.Helper()
+		drain(s)
+		tt.Frame()
+		tt.Advance(time.Second)
+		img := tt.Image()
+		for _, x := range []int{rail + 4, 200, 240, 600} {
+			if a := img.RGBAAt(x, 300).A; x > rail && a != 255 {
+				t.Errorf("%s: %d beside the rail, which is %d wide, shows what is behind the window", what, x, rail)
+			}
+		}
+		if img.RGBAAt(rail-4, 300).A > 200 {
+			t.Errorf("%s: the rail isn't %d wide", what, rail)
+		}
+	}
+	unfolded := int(s.lk.rail)
+	check("folded", foldedRail)
+	tt.Click("Expand the sidebar")
+	check("unfolded", unfolded)
+	tt.Click("Collapse the sidebar")
+	check("folded again", foldedRail)
 }
 
 // TestGlassPlayerInset has the cover in the player bar as far from the bar's
@@ -128,9 +164,42 @@ func TestGlassReadsOnAnyCover(t *testing.T) {
 				{"the accent on the ground", k.accent, none, 4.5},
 				{"the accent on surface", k.accent, on(k.surface), 4.5},
 				{"errors", k.danger, none, 4.5},
+				{"errors on a pane over white", k.danger, col(k.lens.shows([3]float32{1, 1, 1})), 4.5},
+				{"errors on a pane over black", k.danger, col(k.lens.shows([3]float32{})), 4.5},
 				{"YouTube's mark", k.youtube, none, 3},
 				{"Spotify's mark", k.spotify, none, 3},
 			})
+		}
+	}
+}
+
+// TestGlassTellsChosen tells what is chosen, in every theme, from what isn't, on
+// the theme's own ground, which shows while nothing plays, and on the worst of
+// the covers; and the cards, the fields and the edges from the ground.
+func TestGlassTellsChosen(t *testing.T) {
+	s := newTestShell(t)
+	for _, th := range s.inv.Themes {
+		k := contrastLook(s, th.ID, settings.LayoutGlass, contrastArtworks[0])
+		cover := black
+		if k.dark {
+			cover = white
+		}
+		worst := over(alpha(nrgba(k.bg), glassVeil(k.dark)), groundReadable(cover, inksOf(&k)))
+		for what, ground := range map[string]color.NRGBA{"its own ground": nrgba(k.bg), "the worst of the covers": worst} {
+			on := func(fill style.Color) color.NRGBA { return over(nrgba(fill), ground) }
+			for other, fill := range map[string]style.Color{"the ground": style.Transparent, "a chip": k.tonalFill} {
+				if got := contrast(on(k.selected), on(fill)); got < 1.09 {
+					t.Errorf("%s, on %s: what is chosen is %.2f:1 from %s", th.ID, what, got, other)
+				}
+			}
+			if got := contrast(on(k.border), ground); got < 1.15 {
+				t.Errorf("%s, on %s: an edge is %.2f:1", th.ID, what, got)
+			}
+			for sheet, fill := range map[string]style.Color{"a card": k.surface, "a field": k.surface2} {
+				if got := contrast(on(fill), ground); got < 1.02 {
+					t.Errorf("%s, on %s: %s is %.2f:1", th.ID, what, sheet, got)
+				}
+			}
 		}
 	}
 }
@@ -148,9 +217,11 @@ func TestGlassLensReads(t *testing.T) {
 		const steps = 17
 		for i := range steps * steps * steps {
 			c := [3]float32{float32(i%steps) / (steps - 1), float32(i/steps%steps) / (steps - 1), float32(i/steps/steps) / (steps - 1)}
-			on := k.lens.shows(c)
-			for _, ink := range []style.Color{k.text, k.muted} {
-				least = min(least, contrast(over(nrgba(ink), on), on))
+			// Without the sheen, as at its foot, and under it, as at its top.
+			for _, on := range []color.NRGBA{k.lens.shows(c), over(alpha(white, float64(k.lens.sheen)), k.lens.shows(c))} {
+				for _, ink := range []style.Color{k.text, k.muted} {
+					least = min(least, contrast(over(nrgba(ink), on), on))
+				}
 			}
 		}
 		if least < 4.45 {
@@ -159,6 +230,34 @@ func TestGlassLensReads(t *testing.T) {
 		dark, light := luminance(k.lens.shows([3]float32{})), luminance(k.lens.shows([3]float32{1, 1, 1}))
 		if light < dark+0.02 {
 			t.Errorf("%s: the glass shows black at %.3f and white at %.3f", th.ID, dark, light)
+		}
+	}
+}
+
+// TestGlassLensPaints paints a pane of the glass over plain colours, by the
+// effect itself, and finds what lens.shows and the sheen over it say, which the
+// inks are chosen by.
+func TestGlassLensPaints(t *testing.T) {
+	for _, theme := range []string{"glass-dark", "daylight"} {
+		s := glassShell(t, theme, true)
+		l := s.lk.lens
+		for _, c := range []color.NRGBA{black, white, {R: 255, A: 255}, {G: 255, A: 255}, {B: 255, A: 255}, {R: 200, G: 120, B: 40, A: 255}} {
+			tt := newTester(t, s, func() {
+				ui.Box().Style(style.Width(400), style.Height(400), style.Background(col(c))).Children(func() {
+					ui.Box().Style(style.Margin(50), style.Width(300), style.Height(300)).Material(pane{s: s, blur: menuBlur, tint: s.lk.pane})
+				})
+			}, 400, 400)
+			img := tt.Image()
+			base := l.shows([3]float32{float32(c.R) / 255, float32(c.G) / 255, float32(c.B) / 255})
+			for y, sheen := range map[int]float64{200: 0.15 * float64(l.sheen), 340: 0} {
+				got, want := img.RGBAAt(200, y), over(alpha(white, sheen), base)
+				for _, d := range []int{int(got.R) - int(want.R), int(got.G) - int(want.G), int(got.B) - int(want.B)} {
+					if d < -9 || d > 9 {
+						t.Errorf("%s: over %v, at %d, the glass paints %v, not %v", theme, c, y, got, want)
+						break
+					}
+				}
+			}
 		}
 	}
 }

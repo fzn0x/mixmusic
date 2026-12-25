@@ -38,6 +38,8 @@ const (
 	// glassLeast is the least opaque a pane's tint is, and glassNoBlur the
 	// least where nothing blurs what is under it.
 	glassLeast, glassNoBlur = 0.72, 0.94
+	// glassBarRadius is the radius of the player bar.
+	glassBarRadius = 26
 	// barFoot is the room under a page's last row (pageScroll).
 	barFoot = 64
 	// focusRoom is the room a control that takes the focus keeps from the
@@ -47,22 +49,30 @@ const (
 
 // glassSurfaces makes p's surfaces sheets of clear glass, for the ground of the
 // Glass layout to show through with its own colours: a little of the ink's
-// light on a dark ground, and white on a light one. The muted text comes nearer
-// the text, to read on a ground with more light, and the colours of words and
-// marks as far as they take to read on the worst of it.
-func (p *palette) glassSurfaces(dark bool) {
+// light on a dark ground, and white with a dark edge on a light one, or a little
+// of the ink on a white one. The muted
+// text comes nearer the text, to read on a ground with more light, and the
+// colours of words and marks as far as they take to read on the worst of it. It
+// returns the lens of the panes, and that worst.
+func (p *palette) glassSurfaces(dark bool) (l lens, worst color.NRGBA) {
 	p.muted = mix(p.muted, p.text, 0.5)
 	if dark {
-		p.surface2 = p.glassFill(0.11, p.muted)
+		p.surface2 = p.glassFill(dark, 0.11, p.muted)
 		p.surface = alpha(p.text, 0.6*float64(p.surface2.A)/255)
 		p.border = alpha(p.text, 0.13)
 	} else {
 		p.surface, p.surface2 = alpha(white, 0.42), alpha(white, 0.62)
-		p.border = alpha(white, 0.7)
+		if luminance(p.bg) > 0.95 {
+			// White on white shows nothing: a little of the ink instead.
+			p.surface, p.surface2 = p.glassFill(dark, 0.035, p.muted), p.glassFill(dark, 0.055, p.muted)
+		}
+		p.border = alpha(p.text, 0.14)
 	}
-	worst := p.glassWorst(dark)
+	l = lensOf(over(p.text, p.bg), over(p.muted, p.bg), dark)
+	worst = p.glassWorst(dark, l)
 	p.danger = readableAt(p.danger, worst, 4.5)
 	p.youtube, p.spotify = readableAt(p.youtube, worst, 3), readableAt(p.spotify, worst, 3)
+	return l, worst
 }
 
 // glassVeil is how much of the ground's colour lies over the cover behind the
@@ -85,20 +95,27 @@ func (p *palette) glassGround(dark bool) color.NRGBA {
 	return over(alpha(p.bg, glassVeil(dark)), groundReadable(cover, groundInks{bg: p.bg, text: p.text, muted: p.muted}))
 }
 
-// glassWorst is the least that p's inks read on: glassGround, or in a dark
-// theme the lighter of its sheets on it.
-func (p *palette) glassWorst(dark bool) color.NRGBA {
-	if ground := p.glassGround(dark); !dark {
-		return ground
-	} else {
-		return over(p.surface2, ground)
+// glassWorst is the least that p's inks read on: glassGround, a dark theme's
+// sheet on it, which is lighter, or the panes, of the glass l.
+func (p *palette) glassWorst(dark bool, l lens) color.NRGBA {
+	worst := p.glassGround(dark)
+	if dark {
+		worst = over(p.surface2, worst)
 	}
+	l.each(func(c color.NRGBA) bool {
+		if (luminance(c) > luminance(worst)) == dark {
+			worst = c
+		}
+		return true
+	})
+	return worst
 }
 
-// glassFill is a sheet of a dark theme's glass, of most of the ink's light, or
-// as much as lets the text and sub read on it over the lightest ground.
-func (p *palette) glassFill(most float64, sub color.NRGBA) color.NRGBA {
-	ground := p.glassGround(true)
+// glassFill is a sheet of most of the ink, light on a dark ground and dark on a
+// light one, or as much of it as lets the text and sub read on the sheet over
+// the worst ground.
+func (p *palette) glassFill(dark bool, most float64, sub color.NRGBA) color.NRGBA {
+	ground := p.glassGround(dark)
 	for a := most; ; a -= 0.005 {
 		fill := alpha(p.text, max(a, 0))
 		if a <= 0 || (groundInks{text: p.text, muted: sub}).readOn(over(fill, ground)) {
@@ -107,13 +124,25 @@ func (p *palette) glassFill(most float64, sub color.NRGBA) color.NRGBA {
 	}
 }
 
-// glassChosen is the sheet that what is chosen lies on, and its quieter ink.
-func (p *palette) glassChosen(dark bool) (fill, sub color.NRGBA) {
-	if !dark {
-		return alpha(white, 0.8), p.muted
-	}
+// glassChosen is the sheet that what is chosen lies on, its ink and its quieter
+// one: lighter than the others in a dark theme. In a light one, where white
+// sheets lie on a ground that may be white, it is darker, and its ink the
+// accent's.
+func (p *palette) glassChosen(dark bool) (fill, ink, sub color.NRGBA) {
 	sub = mix(p.muted, p.text, 0.75)
-	return p.glassFill(0.22, sub), sub
+	if dark {
+		return p.glassFill(dark, 0.22, sub), p.text, sub
+	}
+	fill = p.glassFill(dark, 0.14, sub)
+	return fill, readableAt(p.accent, over(fill, p.glassGround(dark)), 4.5), sub
+}
+
+// glassTonal is the sheet of the buttons and the chips.
+func (p *palette) glassTonal(dark bool) color.NRGBA {
+	if dark {
+		return p.surface2
+	}
+	return p.glassFill(dark, 0.06, p.muted)
 }
 
 // rimmed gives e the light that a sheet of glass catches along its edge, in the
@@ -126,11 +155,12 @@ func (k *look) rimmed(e ui.Element) {
 
 // glassRim is that light, on a dark ground or a light one.
 func glassRim(dark bool) style.Attr {
-	top, around := float32(0.2), float32(0.07)
+	top, around := style.RGBA(255, 255, 255, 0.2), style.RGBA(255, 255, 255, 0.07)
 	if !dark {
-		top, around = 0.9, 0.5
+		// On a white ground, only its dark edge shows.
+		top, around = style.RGBA(255, 255, 255, 0.9), style.RGBA(0, 0, 0, 0.1)
 	}
-	return style.Shadow(style.BoxShadow{Y: 1, Color: style.RGBA(255, 255, 255, top), Inset: true}, style.BoxShadow{Spread: 1, Color: style.RGBA(255, 255, 255, around), Inset: true})
+	return style.Shadow(style.BoxShadow{Y: 1, Color: top, Inset: true}, style.BoxShadow{Spread: 1, Color: around, Inset: true})
 }
 
 // glassTint is face as the tint of a pane: as translucent as lets text and
@@ -194,7 +224,7 @@ const (
 // lensOf is the clearest glass that text and muted read on at 4.5:1, over
 // every colour.
 func lensOf(text, muted color.NRGBA, dark bool) lens {
-	l := lens{low: 0.08, high: 0.6, rim: 0.55, sheen: 0.09}
+	l := lens{low: 0.08, high: 0.6, rim: 0.55, sheen: 0.03}
 	if !dark {
 		l = lens{low: 0.4, high: 0.97, rim: 0.5, sheen: 0.3}
 	}
@@ -219,12 +249,18 @@ func lensOf(text, muted color.NRGBA, dark bool) lens {
 }
 
 // reads tells whether g's inks read on the glass over every colour.
-func (l lens) reads(g groundInks) bool {
+func (l lens) reads(g groundInks) bool { return l.each(g.readOn) }
+
+// each calls fn with what the glass makes of colours from all over, without its
+// sheen and under the most of it, until fn returns false, which it tells.
+func (l lens) each(fn func(c color.NRGBA) bool) bool {
 	const steps = 6
+	sheen := alpha(white, float64(l.sheen))
 	for i := range steps + 1 {
 		for j := range steps + 1 {
 			for k := range steps + 1 {
-				if !g.readOn(l.shows([3]float32{float32(i) / steps, float32(j) / steps, float32(k) / steps})) {
+				c := l.shows([3]float32{float32(i) / steps, float32(j) / steps, float32(k) / steps})
+				if !fn(c) || !fn(over(sheen, c)) {
 					return false
 				}
 			}
@@ -233,7 +269,8 @@ func (l lens) reads(g groundInks) bool {
 	return true
 }
 
-// shows is what the glass makes of c, as glass.Effect draws it.
+// shows is what the glass makes of c, as glass.Effect draws it, under the sheen
+// that lies over it (paint).
 func (l lens) shows(c [3]float32) color.NRGBA {
 	y := 0.2126*c[0] + 0.7152*c[1] + 0.0722*c[2]
 	light := l.low + (l.high-l.low)*(1-float32(math.Pow(float64(max(1-y, 0)), float64(l.curve))))
@@ -297,7 +334,7 @@ func (s *shell) glassBar(bar ui.Element) {
 	if k.dark {
 		shade = 0.45
 	}
-	bar.Style(style.Radius(26),
+	bar.Style(style.Radius(glassBarRadius),
 		style.Shadow(style.BoxShadow{X: 0, Y: 12, Blur: 40, Spread: -8, Color: style.RGBA(0, 0, 0, shade)}))
 	if s.underBars() {
 		bar.Style(style.Position(style.Absolute), style.Bottom(k.margin),
@@ -804,7 +841,7 @@ func (s *shell) computerToasts() {
 	}, func(t ui.ToastParts) {
 		ink := k.text
 		if t.Type == "error" {
-			ink = col(readableAt(nrgba(k.danger), nrgba(k.raised), 4.5))
+			ink = k.danger // which reads on the panes (glassWorst)
 		}
 		t.Root.Style(style.Direction(style.Horizontal), style.Align(style.Center), style.Gap(12), style.Padding(10, 16), style.MaxWidth(480), style.TextColor(ink),
 			style.Shadow(style.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: -8, Color: style.RGBA(0, 0, 0, 0.4)}))

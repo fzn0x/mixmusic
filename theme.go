@@ -182,8 +182,12 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 	if fromFile != nil {
 		p.keepReadable(whiteTiles)
 	}
+	var (
+		panes lens
+		worst color.NRGBA
+	)
 	if design.glass {
-		p.glassSurfaces(luminance(p.bg) < luminance(p.text))
+		panes, worst = p.glassSurfaces(luminance(p.bg) < luminance(p.text))
 	}
 	bg, text := p.bg, p.text
 	k := look{dark: mode == "dark", systemDark: dark, scale: float32(s.FontScale), compact: s.Density == settings.DensityCompact}
@@ -212,7 +216,7 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 	}
 	if design.glass {
 		// The accent's words lie on the cover's colours.
-		if a := readableAt(p.accent, p.glassWorst(luminance(bg) < luminance(text)), 4.5); a != p.accent {
+		if a := readableAt(p.accent, worst, 4.5); a != p.accent {
 			p.accent, p.accentText = a, inkOn(a)
 		}
 	}
@@ -236,7 +240,7 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 	k.scrim = col(alpha(bg, 0.72))
 	k.raised = col(over(p.surface2, bg))
 	k.pane = col(glassTint(over(p.surface2, bg), over(text, bg), over(p.muted, bg)))
-	k.lens = lensOf(over(text, bg), over(p.muted, bg), k.dark)
+	k.lens = panes
 	k.radius = cssLength(th.Radius)
 	k.body, k.display = themeFaces(th)
 	// The typeface the user chose, apart for the text and the titles, in
@@ -253,9 +257,10 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 	k.tonalFill, k.tonalInk = col(over(p.surface3, bg)), k.text
 	switch {
 	case k.glass:
-		k.tonalFill = k.surface2
-		fill, sub := p.glassChosen(luminance(bg) < luminance(text))
-		k.selected, k.selectedText, k.selectedSub = col(fill), k.text, col(sub)
+		onDark := luminance(bg) < luminance(text)
+		k.tonalFill = col(p.glassTonal(onDark))
+		fill, ink, sub := p.glassChosen(onDark)
+		k.selected, k.selectedText, k.selectedSub = col(fill), col(ink), col(sub)
 	case k.tonal && mat != nil:
 		// Material's secondary container.
 		k.selected, k.selectedText, k.selectedSub = col(mat.selected), col(mat.selectedText), col(mat.selectedText)

@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -422,10 +423,30 @@ func TestMenuSpeeds(t *testing.T) {
 // the seek bar for the buttons a song or a setting brings, as Spotify
 // Connect's devices, which Linux has from the first.
 func TestSpeedButtonFits(t *testing.T) {
-	for _, layout := range []settings.Layout{settings.LayoutBlend, settings.LayoutTiles} {
+	for _, c := range []struct {
+		layout  settings.Layout
+		window  int
+		sidebar int
+		unfold  bool
+	}{
+		{settings.LayoutBlend, 940, 0, false},
+		{settings.LayoutTiles, 940, 0, false},
+		// Its bar has the window's width less the see-through rail.
+		{settings.LayoutGlass, 940, 0, false},
+		{settings.LayoutGlass, 940, 0, true},
+		{settings.LayoutGlass, 1181, 340, false},
+	} {
+		layout := c.layout
 		for _, extra := range []string{"", locales.PlayerDevices(), locales.PlayerSurroundOff()} {
+			if layout == settings.LayoutGlass {
+				showMaterial(t)
+			}
 			s := newTestShell(t)
+			s.main = true
 			st := s.svc.Preferences.Get()
+			if c.sidebar > 0 {
+				st.SidebarWidth = c.sidebar
+			}
 			st.Layout, st.SongSpeed, st.SpotifyPlayback = layout, 1.75, settings.SpotifyPlaybackMatch
 			if extra == locales.PlayerDevices() {
 				st.SpotifyPlayback = settings.SpotifyPlaybackConnect
@@ -443,14 +464,20 @@ func TestSpeedButtonFits(t *testing.T) {
 					st.Source = &src
 				})
 			}
-			tt := testerOf(t, s, 940, 600)
+			tt := testerOf(t, s, c.window, 600)
 			drain(s)
+			if c.unfold {
+				tt.Click("Expand the sidebar")
+				drain(s)
+				tt.Frame()
+			}
+			layout := fmt.Sprintf("%s, unfolded %v, %v wide", layout, c.unfold, c.window)
 			for _, label := range []string{extra, "Speed: 1.75×", "Volume", "Open the mini player"} {
 				if label == "" {
 					continue
 				}
-				if r, ok := tt.Find(label); !ok || r.W == 0 || r.X+r.W > 940-16 {
-					t.Errorf("%s, %q beside: %q is at %v, out of the bar of a window 940 wide", layout, extra, label, r)
+				if r, ok := tt.Find(label); !ok || r.W == 0 || r.X+r.W > float32(c.window-16) {
+					t.Errorf("%s, %q beside: %q is at %v, out of the bar", layout, extra, label, r)
 				}
 			}
 			if r, _ := tt.Find("Volume"); r.W < 40 {

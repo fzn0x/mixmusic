@@ -45,13 +45,14 @@ func (s *shell) playerBar() {
 	}
 	s.groundUnderBar(bar)
 	bar.Children(func() {
-		ui.Row().Style(style.Grow(1), style.Basis(0), style.MinWidth(infoLeast), style.Gap(12)).Children(func() { s.nowPlayingInfo() })
+		ui.Row().Style(style.Grow(1), style.Basis(0), style.MinWidth(func() float32 { return max(infoLeast-s.barShort(), 0) }), style.Gap(12)).Children(func() { s.nowPlayingInfo() })
 		ui.Column().Style(style.Grow(midGrow), style.Basis(0), style.MinWidth(func() float32 {
 			if s.twoPanes && s.skipsNow() {
 				// Room for an episode's skip buttons, which what plays gives up.
 				return 232
 			}
-			return midLeast
+			// What plays gives up its room first.
+			return max(midLeast-max(s.barShort()-infoLeast, 0), min(midLeast, 232))
 		}), style.Gap(6), style.Align(style.Center)).Children(func() {
 			s.transport(!s.twoPanes)
 			s.progress()
@@ -72,6 +73,17 @@ func (s *shell) playerBar() {
 		s.contextMenu(side, s.arrangeMenu)
 		side.Children(func() { s.playerSide() })
 	})
+}
+
+// barShort is how much less room the player bar has beside the see-through rail
+// than in the window at its least width, which its parts fit, as a binding
+// follows it.
+func (s *shell) barShort() float32 {
+	left, right := s.railSide()
+	if left+right == 0 {
+		return 0
+	}
+	return max(tabletWidth-(ui.Current().Size().Get().Width-left-right), 0)
 }
 
 // barExtras is how many buttons show at the end of the player bar that only

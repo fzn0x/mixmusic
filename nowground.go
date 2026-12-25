@@ -331,8 +331,11 @@ func (s *shell) groundUnderBar(bar ui.Element) {
 		if s.lk.floating {
 			radius = s.lk.radius
 		}
+		if s.lk.glass {
+			radius = glassBarRadius
+		}
 		w := size.Peek()
-		window := ui.Rect{W: w.Width, H: w.Height}
+		window := s.beside(ui.Rect{W: w.Width, H: w.Height})
 		p.Clip(r, radius, func() { paint(p, window) })
 	})
 }

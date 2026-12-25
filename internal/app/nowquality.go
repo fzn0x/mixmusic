@@ -41,8 +41,9 @@ type playsAs struct {
 	outputRate int
 }
 
-// followQuality keeps the quality of what p plays, from now on.
-func (a *App) followQuality(p *player.Player) {
+// FollowQuality keeps the quality of what p plays, from now on, for
+// NowQuality and WatchQuality: the app does so with its own player.
+func (a *App) FollowQuality(p *player.Player) {
 	p.Subscribe(func(player.Event) { a.qualityMayChange(p) })
 	(&Player{a}).WatchQuality(a.presence.qualityChanged)
 	a.OnCast(func(string) { a.qualityMayChange(p) })

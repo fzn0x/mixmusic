@@ -256,6 +256,7 @@ func (s *shell) followAll(t testing.TB) {
 		s.followLibrary(),
 		s.a.OnIdentify(func() { s.update(s.identifyChanged) }),
 		s.followCast(),
+		s.followQuality(),
 		s.followRemote(),
 		s.followRooms(),
 		s.followOutput(),

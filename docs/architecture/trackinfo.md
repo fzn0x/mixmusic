@@ -60,7 +60,8 @@ resolver and the engine hold.
   of a `TrackInfo` one `AudioQuality`: codec, bitrate, kHz, bits,
   channels, where it comes from, and what the output plays. The dialog's
   rows read it, and `Short` and `Long` word it the same everywhere: "Opus
-  130 kbit/s", and "Opus, 131 kbit/s, 48 kHz, stereo".
+  130 kbit/s", and "Opus, 131 kbit/s, 48 kHz, stereo". The full-screen
+  lyrics show it (`stagequality.go`), a lossless one with its codec.
 - **The quality of what plays** (`nowquality.go`) is kept as it changes,
   for a view that shows it all the time: `Player.NowQuality` reads it, and
   `Player.WatchQuality` tells of the next. The player's events and the

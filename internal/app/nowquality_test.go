@@ -103,7 +103,7 @@ func newQualityTest(t *testing.T, surround bool) *qualityTest {
 	x.pl = &Player{x.a}
 	x.stream.p.Store(x.p)
 	x.a.goPlayer.Store(x.p)
-	x.a.followQuality(x.p)
+	x.a.FollowQuality(x.p)
 	t.Cleanup(func() {
 		x.p.Close()
 		x.p.Flush()

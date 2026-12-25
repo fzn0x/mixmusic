@@ -37,7 +37,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/banner.webp" alt="MixMusic a Android da kwamfuta yana nuna shafin gida na Android a gefen Ana kunnawa na kwamfuta tare da kalmomin waƙa masu daidaita kalma bayan kalma, romaji, fassarar Turanci, spectrum na kai tsaye, jerin gaba na waƙoƙi masu zuwa da sandar ci gaba mai raƙuman ruwa a Material Dark Expressive." />
+  <img src="docs/banner.webp" alt="MixMusic a Android da kwamfuta yana nuna shafin gida na Android a gefen Ana kunnawa na kwamfuta tare da kalmomin waƙa masu daidaita kalma bayan kalma, romaji, fassarar Turanci, spectrum na kai tsaye, jerin gaba na waƙoƙi masu zuwa da sandar ci gaba mai raƙuman ruwa a tsarin Glass." />
 </p>
 
 <p align="center"><sub>Shafin gida na Android a gefen Ana kunnawa na kwamfuta tare da kalmomin waƙa kalma bayan kalma, romaji, fassara da sandar ci gaba mai raƙuman ruwa (bayanin gwaji).</sub></p>
@@ -99,22 +99,28 @@ Idan waƙoƙinka sun rabu tsakanin YouTube Music da Spotify, yawanci kana buƙat
 ## Duba kewaye
 
 <p align="center">
+  <img src="docs/look-glass.webp" alt="Tagogi biyu na MixMusic a tsarin Glass: shafin gida tare da jerin shirye-shirye da na sabbin waƙoƙin yau da kullum, da sharhin waƙar a gefensu; da kalmomin waƙa na cikakken allo da ke haskakawa kalma bayan kalma a kan launukan bangon waƙar masu motsi." />
+</p>
+
+<p align="center"><sub>Tsarin Glass: shafin gida tare da sharhin waƙar a gefensa, da kalmomin waƙa na cikakken allo a kan bangon waƙa mai motsi.</sub></p>
+
+<p align="center">
   <img src="docs/look-listen.webp" alt="Kusa-kusa na MixMusic: kalmomin waƙa masu daidaita da waƙar da ke haskakawa kalma bayan kalma, tare da romaji da fassarar Turanci a ƙarƙashin kowane layi da maɓallansu; jerin Up next; maɓallan Ana kunnawa tare da sandar ci gaba mai raƙuman ruwa; da maɓallan sandar mai kunnawa na kalmomin waƙa, jeri, sharhi, gudu, sleep timer, ƙarar sauti da ƙaramin mai kunnawa." />
 </p>
 
 <p align="center"><sub>Kalmomin waƙa da ke haskakawa kalma bayan kalma tare da romaji da fassara, jerin waƙoƙinka na kanka, da maɓallan mai kunnawa.</sub></p>
 
 <p align="center">
-  <img src="docs/look-sound.webp" alt="Kusa-kusa na MixMusic: Equalizer mai madaurai 10 tare da saitattu, Auto headroom da bayanan belun kunne na AutoEq; yanayin sauti Slowed + reverb, Nightcore da 8D; ƙaramin mai kunnawa da ke zama a sama koyaushe; da salo shida na kalmomin waƙa." />
+  <img src="docs/look-sound.webp" alt="Kusa-kusa na MixMusic: Equalizer mai madaurai 10 tare da saitattu, Auto headroom da bayanan belun kunne na AutoEq; yanayin sauti Slowed + reverb, Nightcore da 8D; ƙaramin mai kunnawa da ke zama a sama koyaushe; da salo bakwai na kalmomin waƙa." />
 </p>
 
-<p align="center"><sub>Equalizer mai madaurai 10 tare da AutoEq, yanayin sauti, ƙaramin mai kunnawa, da salo shida na kalmomin waƙa.</sub></p>
+<p align="center"><sub>Equalizer mai madaurai 10 tare da AutoEq, yanayin sauti, ƙaramin mai kunnawa, da salo bakwai na kalmomin waƙa.</sub></p>
 
 <p align="center">
-  <img src="docs/look-yours.webp" alt="Kusa-kusa na MixMusic: jigogi 14 na ciki; shawarwarin bincike yayin da kake rubutu; da palette na umarni, tare da kowane aiki da gajeriyar hanyarsa." />
+  <img src="docs/look-yours.webp" alt="Kusa-kusa na MixMusic: jigogi 15 na ciki; shawarwarin bincike yayin da kake rubutu; da palette na umarni, tare da kowane aiki da gajeriyar hanyarsa." />
 </p>
 
-<p align="center"><sub>Jigogi 14 na ciki, bincike yayin rubutu, da palette na umarni.</sub></p>
+<p align="center"><sub>Jigogi 15 na ciki, bincike yayin rubutu, da palette na umarni.</sub></p>
 
 ## Shigarwa
 

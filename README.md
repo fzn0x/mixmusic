@@ -35,7 +35,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/banner.webp" alt="MixMusic on Android and desktop showing Android Home alongside Desktop Now Playing with word-by-word synced lyrics, romaji, English translation, live spectrum, Up next queue, and wavy progress bar in Material Dark Expressive." />
+  <img src="docs/banner.webp" alt="MixMusic on Android and desktop showing Android Home alongside Desktop Now Playing with word-by-word synced lyrics, romaji, English translation, live spectrum, Up next queue, and wavy progress bar in the Glass layout." />
 </p>
 
 <p align="center"><sub>Android Home alongside Desktop Now Playing with word-by-word lyrics, romaji, translation, and a wavy progress bar (demo profile).</sub></p>
@@ -106,22 +106,28 @@ with the version each came in.
 ## A look around
 
 <p align="center">
+  <img src="docs/look-glass.webp" alt="Two windows of MixMusic in the Glass layout: Home, with rows of shows and of the daily discover, and a song's comments in the panel beside them; and the full-screen lyrics, lit word by word over the moving colours of the song's cover." />
+</p>
+
+<p align="center"><sub>The Glass layout: Home with the song's comments beside it, and full-screen lyrics over the moving cover.</sub></p>
+
+<p align="center">
   <img src="docs/look-listen.webp" alt="Close-ups of MixMusic: synced lyrics lit word by word, with romaji and an English translation under each line and their controls; the Up next queue; the Now playing controls with a wavy progress bar; and the player bar's buttons for lyrics, queue, comments, speed, the sleep timer, volume and the mini player." />
 </p>
 
 <p align="center"><sub>Lyrics lit word by word with romaji and translation, queues of your own, and the buttons of the player.</sub></p>
 
 <p align="center">
-  <img src="docs/look-sound.webp" alt="Close-ups of MixMusic: the 10-band equalizer with presets, Auto headroom and AutoEq headphone profiles; the sound moods Slowed + reverb, Nightcore and 8D; the always-on-top mini player; and the six lyrics styles." />
+  <img src="docs/look-sound.webp" alt="Close-ups of MixMusic: the 10-band equalizer with presets, Auto headroom and AutoEq headphone profiles; the sound moods Slowed + reverb, Nightcore and 8D; the always-on-top mini player; and the seven lyrics styles." />
 </p>
 
-<p align="center"><sub>A 10-band equalizer with AutoEq, sound moods, the mini player, and six lyrics styles.</sub></p>
+<p align="center"><sub>A 10-band equalizer with AutoEq, sound moods, the mini player, and seven lyrics styles.</sub></p>
 
 <p align="center">
-  <img src="docs/look-yours.webp" alt="Close-ups of MixMusic: the 14 built-in themes; search suggestions as you type; and the command palette, with every action and its shortcut." />
+  <img src="docs/look-yours.webp" alt="Close-ups of MixMusic: the 15 built-in themes; search suggestions as you type; and the command palette, with every action and its shortcut." />
 </p>
 
-<p align="center"><sub>14 built-in themes, search as you type, and the command palette.</sub></p>
+<p align="center"><sub>15 built-in themes, search as you type, and the command palette.</sub></p>
 
 ## Install
 

@@ -37,7 +37,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/banner.webp" alt="MixMusic no Android e no desktop exibindo a tela Início do Android ao lado do Tocando agora do desktop com letras sincronizadas palavra por palavra, romaji, tradução em inglês, espectro ao vivo, fila A seguir e barra de progresso ondulada em Material Dark Expressive." />
+  <img src="docs/banner.webp" alt="MixMusic no Android e no desktop exibindo a tela Início do Android ao lado do Tocando agora do desktop com letras sincronizadas palavra por palavra, romaji, tradução em inglês, espectro ao vivo, fila A seguir e barra de progresso ondulada no layout Glass." />
 </p>
 
 <p align="center"><sub>Início do Android ao lado do Tocando agora no desktop com letras palavra por palavra, romaji, tradução e uma barra de progresso ondulada (perfil de demonstração).</sub></p>
@@ -99,22 +99,28 @@ Se a sua música está dividida entre o YouTube Music e o Spotify, você costuma
 ## Uma olhada
 
 <p align="center">
+  <img src="docs/look-glass.webp" alt="Duas janelas do MixMusic no layout Glass: a tela Início, com fileiras de programas e de descobertas do dia e os comentários da música no painel ao lado; e as letras em tela cheia, iluminadas palavra por palavra sobre as cores em movimento da capa da música." />
+</p>
+
+<p align="center"><sub>O layout Glass: o Início com os comentários da música ao lado, e as letras em tela cheia sobre a capa em movimento.</sub></p>
+
+<p align="center">
   <img src="docs/look-listen.webp" alt="Closes do MixMusic: letras sincronizadas iluminadas palavra por palavra, com romaji e tradução em inglês sob cada linha e seus controles; a fila A seguir; os controles de Tocando agora com barra de progresso ondulada; e os botões da barra do player para letras, fila, comentários, velocidade, timer de sono, volume e mini player." />
 </p>
 
 <p align="center"><sub>Letras iluminadas palavra por palavra com romaji e tradução, filas só suas e os botões do player.</sub></p>
 
 <p align="center">
-  <img src="docs/look-sound.webp" alt="Closes do MixMusic: o equalizador de 10 bandas com predefinições, headroom automático e perfis de fones de ouvido do AutoEq; os climas sonoros Slowed + reverb, Nightcore e 8D; o mini player sempre no topo; e os seis estilos de letras." />
+  <img src="docs/look-sound.webp" alt="Closes do MixMusic: o equalizador de 10 bandas com predefinições, headroom automático e perfis de fones de ouvido do AutoEq; os climas sonoros Slowed + reverb, Nightcore e 8D; o mini player sempre no topo; e os sete estilos de letras." />
 </p>
 
-<p align="center"><sub>Equalizador de 10 bandas com AutoEq, climas sonoros, o mini player e seis estilos de letras.</sub></p>
+<p align="center"><sub>Equalizador de 10 bandas com AutoEq, climas sonoros, o mini player e sete estilos de letras.</sub></p>
 
 <p align="center">
-  <img src="docs/look-yours.webp" alt="Closes do MixMusic: os 14 temas embutidos; sugestões de busca enquanto você digita; e a paleta de comandos, com cada ação e seu atalho." />
+  <img src="docs/look-yours.webp" alt="Closes do MixMusic: os 15 temas embutidos; sugestões de busca enquanto você digita; e a paleta de comandos, com cada ação e seu atalho." />
 </p>
 
-<p align="center"><sub>14 temas embutidos, busca enquanto você digita e a paleta de comandos.</sub></p>
+<p align="center"><sub>15 temas embutidos, busca enquanto você digita e a paleta de comandos.</sub></p>
 
 ## Instalação
 

@@ -37,7 +37,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/banner.webp" alt="MixMusic di Android dan desktop yang menampilkan Beranda Android berdampingan dengan Sedang Diputar desktop, dengan lirik tersinkron kata demi kata, romaji, terjemahan bahasa Inggris, spektrum langsung, antrean Berikutnya, dan bilah progres bergelombang dalam Material Dark Expressive." />
+  <img src="docs/banner.webp" alt="MixMusic di Android dan desktop yang menampilkan Beranda Android berdampingan dengan Sedang Diputar desktop, dengan lirik tersinkron kata demi kata, romaji, terjemahan bahasa Inggris, spektrum langsung, antrean Berikutnya, dan bilah progres bergelombang dalam tata letak Glass." />
 </p>
 
 <p align="center"><sub>Beranda Android berdampingan dengan Sedang Diputar desktop, dengan lirik kata demi kata, romaji, terjemahan, dan bilah progres bergelombang (profil demo).</sub></p>
@@ -99,22 +99,28 @@ Jika musik Anda terbagi antara YouTube Music dan Spotify, biasanya Anda perlu du
 ## Sekilas tampilan
 
 <p align="center">
+  <img src="docs/look-glass.webp" alt="Dua jendela MixMusic dalam tata letak Glass: Beranda dengan deretan acara dan temuan harian, serta komentar lagu di panel sampingnya; dan lirik layar penuh yang menyala kata demi kata di atas warna sampul lagu yang bergerak." />
+</p>
+
+<p align="center"><sub>Tata letak Glass: Beranda dengan komentar lagu di sampingnya, dan lirik layar penuh di atas sampul yang bergerak.</sub></p>
+
+<p align="center">
   <img src="docs/look-listen.webp" alt="Tampilan dekat MixMusic: lirik tersinkron yang menyala kata demi kata, dengan romaji dan terjemahan bahasa Inggris di bawah setiap baris beserta kontrolnya; antrean Berikutnya; kontrol Sedang Diputar dengan bilah progres bergelombang; dan tombol bilah pemutar untuk lirik, antrean, komentar, kecepatan, pengatur waktu tidur, volume, dan pemutar mini." />
 </p>
 
 <p align="center"><sub>Lirik yang menyala kata demi kata dengan romaji dan terjemahan, antrean milik Anda sendiri, dan tombol-tombol pemutar.</sub></p>
 
 <p align="center">
-  <img src="docs/look-sound.webp" alt="Tampilan dekat MixMusic: Equalizer 10-band dengan preset, Auto headroom dan profil headphone AutoEq; mode suara Slowed + reverb, Nightcore, dan 8D; pemutar mini yang selalu di atas; dan enam gaya lirik." />
+  <img src="docs/look-sound.webp" alt="Tampilan dekat MixMusic: Equalizer 10-band dengan preset, Auto headroom dan profil headphone AutoEq; mode suara Slowed + reverb, Nightcore, dan 8D; pemutar mini yang selalu di atas; dan tujuh gaya lirik." />
 </p>
 
-<p align="center"><sub>Equalizer 10-band dengan AutoEq, mode suara, pemutar mini, dan enam gaya lirik.</sub></p>
+<p align="center"><sub>Equalizer 10-band dengan AutoEq, mode suara, pemutar mini, dan tujuh gaya lirik.</sub></p>
 
 <p align="center">
-  <img src="docs/look-yours.webp" alt="Tampilan dekat MixMusic: 14 tema bawaan; saran pencarian saat Anda mengetik; dan palet perintah, dengan setiap aksi beserta pintasannya." />
+  <img src="docs/look-yours.webp" alt="Tampilan dekat MixMusic: 15 tema bawaan; saran pencarian saat Anda mengetik; dan palet perintah, dengan setiap aksi beserta pintasannya." />
 </p>
 
-<p align="center"><sub>14 tema bawaan, pencarian saat mengetik, dan palet perintah.</sub></p>
+<p align="center"><sub>15 tema bawaan, pencarian saat mengetik, dan palet perintah.</sub></p>
 
 ## Pemasangan
 

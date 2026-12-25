@@ -60,10 +60,11 @@ func withCommunityPlugins(t *testing.T, s *shell, ids ...string) {
 	s.syncPlugins()
 }
 
-// until draws frames until ok, failing the test after a few seconds.
+// until draws frames until ok, failing the test after half a minute: what
+// it waits for may write files, which a busy disk holds up for seconds.
 func until(t *testing.T, s *shell, tt *ui.Tester, what string, ok func() bool) {
 	t.Helper()
-	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(5 * time.Millisecond) {
+	for deadline := time.Now().Add(30 * time.Second); ; time.Sleep(5 * time.Millisecond) {
 		drain(s)
 		tt.Frame()
 		if ok() {

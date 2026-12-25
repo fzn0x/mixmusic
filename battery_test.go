@@ -97,6 +97,9 @@ func TestBatteryGrounds(t *testing.T) {
 		start := auroraStart
 		auroraStart = s.ctx.Now().Add(-auroraPeriod / 4)
 		t.Cleanup(func() { auroraStart = start })
+		// Drawn from there: the ground of the first frame started with the
+		// tests, and 13 s into them it looked as this one does 3 s later.
+		tt.Advance(auroraFrame)
 		for _, battery := range []bool{false, true, false} {
 			plug(battery)
 			tt.Frame()

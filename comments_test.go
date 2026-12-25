@@ -443,7 +443,7 @@ func TestCommentsInTheSheet(t *testing.T) {
 	if s.phone.pages.Peek() != sheetComments {
 		t.Errorf("the chip showed page %d", s.phone.pages.Peek())
 	}
-	unnamed(t, "the sheet's comments", tt)
+	accessible(t, "the sheet's comments", tt)
 
 	two := newTestShellWith(t, nil, func(a *app.App) player.Services { return testPlayer{a: a} },
 		player.Saved{Tracks: []media.Track{testTracks[0]}})

@@ -89,7 +89,7 @@ func TestFullPlayerFillsTheScreen(t *testing.T) {
 	if !tt.HasText(testTracks[0].Title) || !tt.HasText(testTracks[0].Album.Name) {
 		t.Errorf("the full-screen player doesn't name the song and its album: %q", tt.Texts())
 	}
-	unnamed(t, "the full-screen player", tt)
+	accessible(t, "the full-screen player", tt)
 	tt.Key(0, ui.KeyEscape)
 	drain(s)
 	tt.Frame()

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"maps"
 	"reflect"
 	"slices"
@@ -28,6 +29,31 @@ var shownOf = map[*shell][]*ui.Tester{}
 // layout shows: reading one fails the test.
 func init() {
 	themedRead = func() { panic("a colour of the theme's palette read as numbers: take k.accentRaw") }
+	// A frame is 16 ms of a Tester's clock: this is due once the one that
+	// lays the dialog out is done.
+	dialogShown = func(s *shell, key string) { ui.Current().After(20*time.Millisecond, func() { readDialog(s, key) }) }
+}
+
+// dialogsBroken is what readDialog found wrong with the dialogs of each
+// shell, which the test's cleanup fails for.
+var dialogsBroken = map[*shell][]string{}
+
+// readDialog reads the dialog key of s as screen readers get it, by the
+// rules of every window (accessRules), as the frame that opened it is done:
+// so each dialog a test opens is held to them, whatever the test is about
+// (#1596).
+func readDialog(s *shell, key string) {
+	for _, tt := range shownOf[s] {
+		if !slices.ContainsFunc(laidOut(tt), func(a ui.AccessInfo) bool { return a.Role == ui.RoleDialog || a.Role == ui.RoleAlertDialog }) {
+			continue
+		}
+		for _, why := range accessBroken(tt, false) {
+			why = fmt.Sprintf("the dialog %s: %s", key, why)
+			if !slices.Contains(dialogsBroken[s], why) {
+				dialogsBroken[s] = append(dialogsBroken[s], why)
+			}
+		}
+	}
 }
 
 // newTester makes a window of a size that shows view, of the shell s or of
@@ -46,6 +72,10 @@ func newTester(t testing.TB, s *shell, view func(), w, h float32) *ui.Tester {
 	}
 	t.Cleanup(func() {
 		if s != nil {
+			for _, why := range dialogsBroken[s] {
+				t.Error(why)
+			}
+			delete(dialogsBroken, s)
 			delete(shownOf, s)
 			delete(loadsSeen, s)
 			delete(notesSeen, s)

@@ -343,6 +343,8 @@ func selectFormat(t *testing.T, selector string, formats []ytdlpFormat) string {
 					ok = false
 				case strings.HasPrefix(filter, "format_id!*="):
 					ok = ok && !strings.Contains(f.id, strings.TrimPrefix(filter, "format_id!*="))
+				case strings.HasPrefix(filter, "format_id!^="):
+					ok = ok && !strings.HasPrefix(f.id, strings.TrimPrefix(filter, "format_id!^="))
 				default:
 					t.Fatalf("a filter this test doesn't know: %s", filter)
 				}

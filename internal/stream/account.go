@@ -127,7 +127,7 @@ func (r *Resolver) accountStream(ctx context.Context, videoID string, quality Qu
 	}
 	more, then := "", "it's found signed out"
 	switch {
-	case ask.again && r.everyTrack():
+	case ask.again && r.everyTrack(quality):
 		more, then = " once more", "nor is it signed out, where YouTube plays it only to some signed-in viewers"
 	case ask.again:
 		more, then = " as YouTube asked to sign in", "nor is it signed out, where YouTube asks to sign in"
@@ -201,7 +201,7 @@ func (r *Resolver) dataSyncID(ctx context.Context) (string, error) {
 // YouTube refuses again fails rather than asks on.
 func (r *Resolver) againAsAccount(ctx context.Context, videoID string, quality Quality, err error, once bool) (Stream, accountTry) {
 	wall := signInWall(err)
-	if !r.everyTrack() {
+	if !r.everyTrack(quality) {
 		wall = asksToSignIn(err)
 	}
 	if ctx.Err() != nil || !wall {
@@ -237,16 +237,17 @@ func signInWall(err error) bool {
 // or nil to ask signed out, with why (one of the Account constants,
 // accountMarked, accountOnce or accountLater): while the user asks for it
 // (SetAsAccount, SetAsAccountWhenAsked, AsAccountOnce) and session gives
-// one, of the best quality, which alone gains from Premium, with a
-// JavaScript runtime, unless YouTube refused the stream of the video
-// found as the account less than refusalMark ago, as the same session.
-// Every track and a video asked for once (ask.once) ask first, before
-// the signed-out ways; ask.again asks after those (againAsAccount): of
-// Every track only for a video YouTube refused so, once more, and of Only
-// when YouTube asks to sign in only for one it didn't.
+// one, but with data saver, with a JavaScript runtime, unless YouTube
+// refused the stream of the video found as the account less than
+// refusalMark ago, as the same session. Every track, of the best quality,
+// which alone gains from Premium, and a video asked for once (ask.once)
+// ask first, before the signed-out ways; ask.again asks after those
+// (againAsAccount): of Every track only for a video YouTube refused so,
+// once more, and of Only when YouTube asks to sign in, which Every track
+// is at QualityNormal (every), only for one it didn't.
 func (r *Resolver) accountSession(videoID string, quality Quality, ask asking) ([]*http.Cookie, string) {
 	r.mu.Lock()
-	every, asked := r.asAccount, r.whenAsked
+	every, asked := r.every(quality), r.asAccount || r.whenAsked
 	r.mu.Unlock()
 	first := every || ask.once
 	switch {
@@ -262,7 +263,7 @@ func (r *Resolver) accountSession(videoID string, quality Quality, ask asking) (
 	switch {
 	case skip != "":
 		return nil, skip
-	case quality != QualityBest:
+	case quality == QualitySaver:
 		return nil, AccountSaver
 	// The clients yt-dlp asks as for an account need a challenge solved,
 	// which takes a runtime, as the 5.1 audio does.
@@ -450,7 +451,7 @@ func writeSession(cookies []*http.Cookie, now time.Time) (string, error) {
 // again, or offers to (OffersAccount). It runs under the resolver's
 // mutex.
 func (r *Resolver) refused(videoID string, res *resolution) {
-	if res.err != nil || !res.stream.AsAccount || !r.asAccount {
+	if res.err != nil || !res.stream.AsAccount || !r.every(r.quality) {
 		return
 	}
 	r.mark(videoID)

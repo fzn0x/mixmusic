@@ -13,6 +13,10 @@ func TestDownloadQuality(t *testing.T) {
 	if s.DownloadsIn() != QualitySaver {
 		t.Error("downloads that follow playback don't take data saver")
 	}
+	s.Quality = QualityNormal
+	if s.DownloadsIn() != QualityNormal {
+		t.Errorf("following Normal, the downloads take %q", s.DownloadsIn())
+	}
 	s.DownloadQuality = DownloadBest
 	if got := s.Clean().DownloadsIn(); got != QualityBest {
 		t.Errorf("Best downloads at %q under data saver", got)

@@ -26,11 +26,19 @@ const (
 	SpotifyPlaybackHere SpotifyPlayback = "here"
 )
 
-// Quality chooses between the best audio and smaller streams.
+// Quality chooses how many bits the streams of YouTube Music take.
 type Quality string
 
 const (
-	QualityBest  Quality = "best"
+	// QualityBest is High: YouTube Music Premium's audio, of about 256
+	// kbit/s, which it gives only to a request made as a Premium account
+	// (AudioAsAccount), where this device can have it, else QualityNormal.
+	// A MixMusic of before QualityNormal takes that for it too.
+	QualityBest Quality = "best"
+	// QualityNormal is the best YouTube Music gives everyone, of about 130
+	// kbit/s (#1604).
+	QualityNormal Quality = "normal"
+	// QualitySaver is data saver, the smallest, of about 50 kbit/s.
 	QualitySaver Quality = "saver"
 )
 
@@ -43,12 +51,18 @@ type Playback struct {
 	// SpotifyDevice is the Spotify Connect device to play on; the active
 	// one when empty.
 	SpotifyDevice string `json:"spotifyDevice"`
-	// Quality chooses between the best audio of YouTube Music and smaller
-	// streams.
+	// Quality is how many bits the streams of YouTube Music take:
+	// Streaming, of Audio quality.
 	Quality Quality `json:"quality"`
-	// SaverOnMetered streams at QualitySaver over a metered connection, as
-	// a phone's mobile data, whatever Quality says (#914). It is off at
-	// first, and a phone's Settings alone shows it.
+	// QualityOnMetered is Quality over a metered connection, as a phone's
+	// mobile data (#1604): "", Same as streaming, at first, takes
+	// Quality's. OnMetered reads it, and SetOnMetered sets it.
+	QualityOnMetered Quality `json:"qualityOnMetered"`
+	// SaverOnMetered is set while QualityOnMetered is QualitySaver, which
+	// it told alone before there was a choice (#914), so that an older
+	// MixMusic streams so too. When they differ, as after an older
+	// MixMusic changed it, it is the one that was set last, and OnMetered
+	// says so.
 	SaverOnMetered bool `json:"saverOnMetered"`
 	// AudioAsAccount asks for the audio of YouTube Music's tracks as the
 	// user's account, while they're signed in to YouTube Music, for
@@ -313,9 +327,10 @@ func (p Playback) clean(d Playback) Playback {
 	default:
 		p.SpotifyPlayback = d.SpotifyPlayback
 	}
-	if p.Quality != QualitySaver {
+	if p.Quality != QualityNormal && p.Quality != QualitySaver {
 		p.Quality = QualityBest
 	}
+	p.SetOnMetered(p.OnMetered())
 	if !audioLanguageRe.MatchString(p.AudioLanguage) {
 		p.AudioLanguage = ""
 	}
@@ -346,6 +361,34 @@ func (p Playback) clean(d Playback) Playback {
 	p.VolumeCurve = cleanVolumeCurve(p.VolumeCurve, d.VolumeCurve)
 	p.Equalizer = p.Equalizer.clean()
 	return p
+}
+
+// OnMetered returns the quality of the streams over a metered connection,
+// "" for Quality's: QualityOnMetered, unless SaverOnMetered says another,
+// as in a file from before it, or one that an older MixMusic changed.
+func (p Playback) OnMetered() Quality {
+	switch q := p.QualityOnMetered; {
+	case p.SaverOnMetered:
+		return QualitySaver
+	case q == QualityBest, q == QualityNormal:
+		return q
+	}
+	return ""
+}
+
+// SetOnMetered sets the quality of the streams over a metered connection,
+// "" for Quality's, in both keys.
+func (p *Playback) SetOnMetered(q Quality) {
+	p.QualityOnMetered, p.SaverOnMetered = q, q == QualitySaver
+}
+
+// StreamsIn returns the quality of the streams over a metered connection,
+// or another.
+func (p Playback) StreamsIn(metered bool) Quality {
+	if q := p.OnMetered(); metered && q != "" {
+		return q
+	}
+	return p.Quality
 }
 
 // audioLanguageRe matches what AudioLanguage takes: a language's code of

@@ -99,10 +99,10 @@ func TestTrackInfoSpectrogram(t *testing.T) {
 	click(t, s, tt, "close")
 	s.showTrackInfo(track)
 	until(t, s, tt, "the spectrogram again", func() bool { return tt.HasText(lossy) })
-	for range 5 {
-		drain(s)
-		tt.Frame()
-	}
+	// What was kept shows at once, while the file is still compared with it:
+	// a slow comparison would find the file changed below, and read it once
+	// more.
+	until(t, s, tt, "the end of the comparison", func() bool { return spectra.files[path].cancel == nil })
 	if n := f.count(); n != 1 {
 		t.Errorf("read %d times", n)
 	}

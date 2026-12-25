@@ -203,7 +203,7 @@ theme's too:
 - **Drifting cover lights**: the same lights drifting slowly across the
   window and back, as Aurora's. They hold still while the system asks for
   less motion.
-- **Moving cover**: the blurred cover, its colours flowing slowly while
+- **Moving cover**: the blurred cover, its colours flowing while
   music plays. They ease to a stop as you pause, and hold still while the
   system asks for less motion. The
   [full-screen lyrics](lyrics.md#full-screen-lyrics) have this ground
@@ -229,18 +229,19 @@ which a Mac asks you once: music that plays on another device moves the
 cover evenly. While the system asks for less motion, the cover
 holds still, beats or not.
 
-The cover's colour is the one [Follow the artwork](#the-accent-and-the-artwork)
-reads, whether or not the accent follows it, toned to the theme's ground,
-dark or light. The text and the muted text keep a contrast of 4.5:1 or more
-on every ground: a colour too light for a dark theme is darkened toward its
-ground as far as it takes, and a blurred cover is so, pixel by pixel, which
-leaves its dark parts as they are. A new cover's colour fades in over about
-half a second, as the themes' effects do, and a new moving cover over 1.4
-seconds, at once while the system asks for less motion. Each ground is a
-colour, a gradient or a small picture drawn once and stretched over the
-window, so it costs the window no more than Aurora's lights. The moving
-cover costs more, as the window is drawn anew 25 to 30 times a second while music
-plays, or about 20 on a phone, a tablet or a TV, and on a computer that draws
+The cover's colour is the one [Follow the
+artwork](#the-accent-and-the-artwork) reads, whether or not the accent
+follows it, toned to the theme's ground, dark or light. The text and the
+muted text keep a contrast of 4.5:1 or more on every ground: a colour too
+light for a dark theme is darkened toward its ground as far as it takes, and
+a blurred cover is so, pixel by pixel, which leaves its dark parts as they
+are. A new cover's colour fades in over about half a second, as the themes'
+effects do, and a new moving cover over 1.4 seconds, at once while the
+system asks for less motion. Each ground is a colour, a gradient or a small
+picture drawn once and stretched over the window, so it costs the window no
+more than Aurora's lights. The moving cover costs more, as the window is
+drawn anew about 25 to 40 times a second, by the display, while music plays,
+or 20 to 30 on a phone, a tablet or a TV, and on a computer that draws
 without a graphics card: the cover is blurred once, as it loads, and a small
 picture of it then moves. While it follows the beat, it is drawn about 60
 times a second for a moment on each, or about 30 there.

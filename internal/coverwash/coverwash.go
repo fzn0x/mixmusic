@@ -1,5 +1,5 @@
 // Package coverwash makes the moving cover ground (#1475): a cover,
-// blurred to a wash of its colours, that flows slowly behind the now
+// blurred to a wash of its colours, that flows behind the now
 // playing page and the full-screen lyrics. It is a port of Kawarp, by
 // Better Lyrics, under the MIT license of LICENSE.kawarp, with the values
 // Lyric Glow, by MatiuxXcd, sets it to, under that of LICENSE.lyric-glow.

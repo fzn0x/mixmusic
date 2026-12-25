@@ -82,7 +82,7 @@ const (
 	// asks for less motion.
 	GroundDrifting Ground = "drifting-lights"
 	// GroundMoving is the cover, blurred to a wash of its colours that
-	// flows slowly while music plays (#1475), still as GroundDrifting is.
+	// flows while music plays (#1475), still as GroundDrifting is.
 	GroundMoving Ground = "moving-cover"
 )
 

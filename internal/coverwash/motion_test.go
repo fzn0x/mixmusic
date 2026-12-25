@@ -201,17 +201,17 @@ func TestGroundFlows(t *testing.T) {
 		return mean, most
 	}
 	var second, frame, jump float64
-	for i := range 10 {
-		from := 2.3 * float64(i)
+	for i := range 30 {
+		from := 0.77 * float64(i)
 		s, _ := changes(at(from), at(from+1))
-		f, m := changes(at(from), at(from+1.0/30))
-		second, frame, jump = second+s/10, frame+f/10, max(jump, m)
+		f, m := changes(at(from), at(from+1.0/20)) // the slowest the windows draw it
+		second, frame, jump = second+s/30, frame+f/30, max(jump, m)
 	}
 	t.Logf("a pixel changes by %.1f levels a second, by %.2f a frame, and by %.0f at most", second, frame, jump)
 	if second < 12 {
 		t.Errorf("a pixel changes by %.1f levels in a second: the ground looks still", second)
 	}
-	if frame > 2 || jump > 24 {
+	if frame > 2.5 || jump > 45 {
 		t.Errorf("a pixel changes by %.2f levels from frame to frame, and by %.0f at most: the ground jumps", frame, jump)
 	}
 }

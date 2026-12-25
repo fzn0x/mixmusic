@@ -383,7 +383,7 @@ func (s *shell) stageUpright(t media.Track, w, h, top, bottom float32, style lyr
 }
 
 // stageGround paints the ground of the stage, under what it shows: the
-// track's cover, moving slowly while music plays (movingground.go).
+// track's cover, moving while music plays (movingground.go).
 func (s *shell) stageGround(t media.Track, st lyricStyle) {
 	ground := ui.Box().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Right(0), mygostyle.Bottom(0), mygostyle.Left(0)).PassThrough(true)
 	s.coverBehind(ground, &s.stage.ground, st, func() (*bakedCover, bool) { return s.nowBakedCover(t, groundInks{}) })

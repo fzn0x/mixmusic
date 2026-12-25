@@ -1,7 +1,7 @@
 package main
 
 // The moving cover ground (#1475): the cover of what plays, blurred to a
-// wash of its colours, flowing slowly behind the full-screen lyrics, and
+// wash of its colours, flowing behind the full-screen lyrics, and
 // behind the now playing page where Now playing ground is Moving cover.
 // internal/coverwash has the picture and the motion; this file shows them
 // in a window. The artwork cache bakes a cover once, as it loads, so that
@@ -32,12 +32,13 @@ import (
 // The frames a second the ground moves at, and the slower ones on phones,
 // tablets and TVs, and without a GPU. Each has the whole window drawn again,
 // which is what the ground costs. It looks as smooth at these as at the
-// display's rate: from one frame to the next, a pixel changes by a level or so
-// of 255, and by some 20 at most, under covers of the strongest colours. A beat
+// display's rate: from one frame to the next, a pixel changes by a level or two
+// of 255, and by some 35 at most, under covers of the strongest colours. A beat
 // that swells it moves it further, so for as long as one does, a seventh of a
 // second, it has more: about beatRate, or beatRateSlim there. A display shows
 // a whole number of its refreshes to a frame: of movingRate, one of 60 or 120 a
-// second shows 30, and one of 50 or 75 shows 25.
+// second shows 30, and one of 50 or 75 shows 25. Windows shows a few more, as a
+// frame there comes half a refresh early.
 const (
 	movingRate     = 25
 	movingRateSlim = 20
@@ -157,11 +158,12 @@ func (g *movingGround) paint(p *ui.Painter, r ui.Rect, look coverwash.Look, hit 
 // did: what else moves in the window, as the seek bar does, paints it as
 // often as the display shows, and the ground keeps its frame between its own.
 func (g *movingGround) pace(now time.Time, fps float32) bool {
-	// A quarter less: a display has a whole number of its refreshes to a
-	// frame, and one of 144 a second shows 20 of them every 48.6 ms. A
-	// beat's frames may come sooner yet: of beatRate, a display of 90 a
-	// second shows one at each refresh, and one of 120 at every other.
-	share := 0.75
+	// Half: a display has a whole number of its refreshes to a frame, and
+	// MyGo asks for one half a refresh early, which Windows shows at once: of
+	// 25 a second, one of 60 has them every 25 ms, and one of 72 every 21. A
+	// beat's frames need a little more, or a display of 120 a second, which
+	// shows one at every other refresh, would have one at each.
+	share := 0.5
 	if g.clock.Rising() {
 		share = 0.55
 	}

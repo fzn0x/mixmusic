@@ -4110,9 +4110,9 @@ func (msgs Messages) AppearanceGroundLights() string {
 // in the language the app shows.
 //
 // A choice of Now playing ground: the cover of what plays, blurred to a
-// wash of its colours that flows slowly while music plays; it holds still
-// while the computer asks for less motion. Not a film or an animated cover:
-// the cover's colours, moving.
+// wash of its colours that flows while music plays; it holds still while
+// the computer asks for less motion. Not a film or an animated cover: the
+// cover's colours, moving.
 func AppearanceGroundMoving() string {
 	return Catalog.Say("appearanceGroundMoving", nil)
 }
@@ -4121,9 +4121,9 @@ func AppearanceGroundMoving() string {
 // in the language of msgs.
 //
 // A choice of Now playing ground: the cover of what plays, blurred to a
-// wash of its colours that flows slowly while music plays; it holds still
-// while the computer asks for less motion. Not a film or an animated cover:
-// the cover's colours, moving.
+// wash of its colours that flows while music plays; it holds still while
+// the computer asks for less motion. Not a film or an animated cover: the
+// cover's colours, moving.
 func (msgs Messages) AppearanceGroundMoving() string {
 	return Catalog.Format(msgs.locale, "appearanceGroundMoving", nil)
 }

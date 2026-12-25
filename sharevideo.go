@@ -348,7 +348,7 @@ func (s *shell) shareVideoPanel() {
 						s.ffmpegOffer()
 					})
 					ui.Show(func() bool { return v.failed.Get() != "" }, func() {
-						ui.Text(v.failed).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger)).Role(ui.RoleAlert)
+						s.errorAlert(ui.Text(v.failed).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger)), v.failed.Get)
 					})
 				})
 			})
@@ -656,6 +656,7 @@ func (s *shell) ffmpegOffer() {
 		ui.Text(func() string { return locales.ShareVideoDownloading(s.ffmpegNow().percent) }).Style(style.FontSize(k.bodySize())).Role(ui.RoleStatus)
 	})
 	ui.Show(func() bool { return s.ffmpegNow().failed != "" }, func() {
-		ui.Text(func() string { return s.ffmpegNow().failed }).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger)).Role(ui.RoleAlert)
+		failed := func() string { return s.ffmpegNow().failed }
+		s.errorAlert(ui.Text(failed).Style(style.FontSize(k.bodySize()), style.TextColor(k.danger)), failed)
 	})
 }

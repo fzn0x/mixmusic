@@ -24,9 +24,10 @@ jobs:
   # (.github/scripts/changes.sh): one that changes only the website, the
   # docs or the changelog's fragments runs their checks, and one that
   # changes only files nothing reads, as CONTRIBUTORS.md, none. Pushes to
-  # main and merge queues check everything. The Go jobs, which the branch's
-  # rules require, run either way, and pass at once when nothing is theirs
-  # to check; a job that finds no answer here checks everything.
+  # main and merge queues check everything. The Go jobs and the app's tests,
+  # which the branch's rules require, run either way, and pass at once when
+  # nothing is theirs to check; a job that finds no answer here checks
+  # everything.
   changes:
     name: What changed
     runs-on: ubuntu-latest
@@ -240,37 +241,50 @@ jobs:
   app-tests:
     name: The app's tests, part 2 (${{ matrix.os }})
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.outputs.go || 'full') == 'full' }}
+    # Never skipped as a job: GitHub reports a skipped matrix job once, under
+    # its name as written here, and the checks the rules require never come.
+    if: ${{ !cancelled() }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
+    env:
+      # As the Go job's: full, these tests; anything else, nothing.
+      CHECKS: ${{ needs.changes.outputs.go || 'full' }}
     steps:
       - uses: actions/checkout@v7
+        if: env.CHECKS == 'full'
       - uses: actions/setup-go@v6
+        if: env.CHECKS == 'full'
         with:
           go-version-file: go.mod
       # The Go job's, which compiles the same packages and saves it.
       - uses: ./.github/actions/go-build-cache
+        if: env.CHECKS == 'full'
         with:
           name: go
           save: 'false'
       - name: Go's modules
+        if: env.CHECKS == 'full'
         shell: bash
         run: bash .github/scripts/retry.sh 45 go mod download
       # As in the Go job: tests run the community plugins' JavaScript, and
       # the lyrics' romaji tests read the IPA dictionary.
       - uses: oven-sh/setup-bun@v2
+        if: env.CHECKS == 'full'
       - name: Compile the community plugins
+        if: env.CHECKS == 'full'
         shell: bash
         run: |
           bash .github/scripts/retry.sh 45 bun install --frozen-lockfile
           bun run build:plugins
       - name: Download the dictionary of the romaji tests
+        if: env.CHECKS == 'full'
         shell: bash
         run: bash .github/scripts/retry.sh 45 go mod download github.com/ikawaha/kagome-dict/ipa@v1.2.6
       - name: Test the app, part 2
+        if: env.CHECKS == 'full'
         run: go run ./tools/gotest -timeout 30m -run '^Test[^A-N]' .
 
   # MixMusic's own audio engine plays through each system's audio output:

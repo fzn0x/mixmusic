@@ -62,7 +62,8 @@ func TestGroundAndTypeface(t *testing.T) {
 
 // TestGlassGround keeps the Glass layout's ground apart from the other
 // layouts': the theme's in new installs, theirs in settings from before it had
-// one, and the user's own once the file has it.
+// one, and the user's own once the file has it. A moving cover of before, in the
+// Glass layout, was chosen for it, and leaves the others.
 func TestGlassGround(t *testing.T) {
 	for _, c := range []struct {
 		file          string
@@ -70,6 +71,10 @@ func TestGlassGround(t *testing.T) {
 	}{
 		{`{}`, GroundTheme, GroundTheme},
 		{`{"nowPlayingGround":"moving-cover"}`, GroundMoving, GroundMoving},
+		{`{"layout":"blend","nowPlayingGround":"moving-cover"}`, GroundMoving, GroundMoving},
+		{`{"layout":"glass","nowPlayingGround":"moving-cover"}`, GroundTheme, GroundMoving},
+		{`{"layout":"glass","nowPlayingGround":"blur"}`, GroundBlur, GroundBlur},
+		{`{"layout":"glass","nowPlayingGround":"moving-cover","glassGround":""}`, GroundMoving, GroundTheme},
 		{`{"nowPlayingGround":"","glassGround":"moving-cover"}`, GroundTheme, GroundMoving},
 		{`{"nowPlayingGround":"blur","glassGround":""}`, GroundBlur, GroundTheme},
 		{`{"nowPlayingGround":"blur","glassGround":"sparkles"}`, GroundBlur, GroundTheme},

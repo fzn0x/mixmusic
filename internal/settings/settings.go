@@ -74,7 +74,8 @@ var idRe = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,63}$`)
 // unless the user had pasted an ID and turned it off. Settings from before
 // MixMusic asked which services to show (#951) never ask: they keep both.
 // Settings from before the Glass layout had a ground of its own give it the
-// one of the other layouts, which it showed.
+// one of the other layouts, which it showed; and a moving cover chosen in that
+// layout goes there, rather than stay in the others.
 func (s *Settings) UnmarshalJSON(data []byte) error {
 	type plain Settings
 	if err := json.Unmarshal(data, (*plain)(s)); err != nil {
@@ -98,6 +99,9 @@ func (s *Settings) UnmarshalJSON(data []byte) error {
 	}
 	if keys.Glass == nil {
 		s.GlassGround = s.NowPlayingGround
+		if s.Layout == LayoutGlass && s.NowPlayingGround == GroundMoving {
+			s.NowPlayingGround = GroundTheme
+		}
 	}
 	return nil
 }

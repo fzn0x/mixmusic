@@ -77,8 +77,8 @@ AppImage or archive copy's.
   [behind the app](look-and-feel.md#a-picture-of-your-own), scaled down to fit
   a screen, with every frame of a GIF. It never leaves this computer, and a
   backup of the settings carries it.
-- `fonts/`: the font files you added for the [typeface](look-and-feel.md#typeface),
-  as they came.
+- `fonts/`: the font files you added for the [typeface](look-and-feel.md#typeface)
+  or for the lyrics', as they came.
 - A GIF in `mix-covers/`, beside the still of a mix's cover, for one that
   moves.
 - `local-files.json`: the index of the [music on this computer](local-music.md):

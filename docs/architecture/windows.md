@@ -274,7 +274,10 @@ belongs to its main thread: what finishes elsewhere comes back through
 - **The typeface** (`typeface.go`): the text's and the titles' families
   in Settings replace the theme's, or MixMusic's own on phones, tablets
   and TVs (`themeFaces`), in `newLook` (`chosenFace`), where the
-  computer has them; the layouts' weights stay. A font file the user adds
+  computer has them; the layouts' weights stay. The lyrics have a family
+  of their own (`look.lyrics`): `lyricsFace` gives it, or the text's, and
+  `lyricStyle` a style of the full-screen lyrics set in it, whose weight
+  and size stay. A font file the user adds
   is read and copied into the data folder's `fonts` by
   `System.AddFont` (`internal/app/fonts.go`), which reads its family from
   its name table (`golang.org/x/image/font/sfnt`), and registered with
@@ -338,12 +341,12 @@ belongs to its main thread: what finishes elsewhere comes back through
   twice the GPU. Saving the battery lights each word whole as it starts.
   Lines shown in Unison's Latin letters in their place light whole.
 - **The lyrics' look** (`lyricslook.go`, #604) is Settings' (`Lyrics`'s
-  `LyricsTextSize`, `LyricsAlign`, `LyricsSpacing`, `LyricsOthers` and
-  `LyricsDuets`, in rows of `settings_lyricslook.go`). `lyricsWith` scales
-  the text of the panel's and the page's lines, and the mini player's, by
-  the size, and the room around each line by the spacing; the stage keeps
-  its own size and takes the spacing too. Each line lines up on the side
-  `lineSide` gives: its singer's, in a duet that tells them
+  `LyricsTextSize`, `LyricsFont`, `LyricsAlign`, `LyricsSpacing`,
+  `LyricsOthers` and `LyricsDuets`, in rows of `settings_lyricslook.go`).
+  `lyricsWith` scales the text of the panel's and the page's lines, and the
+  mini player's, by the size, and the room around each line by the spacing;
+  the stage keeps its own size and takes the spacing too. Each line lines
+  up on the side `lineSide` gives: its singer's, in a duet that tells them
   (`lyrics.Lyrics.Singers`, `duetSide`: the first on the start side, the
   second on the end side, a group in the middle), else Settings', which a
   line that reads right to left in a view that reads left to right

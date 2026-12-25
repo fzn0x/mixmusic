@@ -273,6 +273,7 @@ See [translating lyrics](lyrics.md#translate).
 - **Caption language**: Original, or one of the languages lyrics translate to.
 - [How they look](lyrics.md#how-lyrics-look):
   - **Lyrics size**, from 75% to 250%.
+  - **Lyrics typeface** (The style's, MixMusic's faces, your computer's, or Font file…).
   - **Lyrics under the cover**, on phones and tablets only, on at first.
   - **Alignment** (Start, Centre or End).
   - **Line spacing**, from 1× to 4×.

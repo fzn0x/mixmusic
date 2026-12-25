@@ -349,7 +349,7 @@ func TestPhoneMoveMenuLate(t *testing.T) {
 // phoneQueue opens Up next in a phone's now playing sheet.
 func phoneQueue(t *testing.T, s *shell, tt *ui.Tester) {
 	t.Helper()
-	tapOn(t, s, tt, locales.PlayerOpenNowPlaying())
+	s.openNowSheet()
 	settle(tt)
 	s.phone.pageSig().Set(sheetQueue)
 	settle(tt)

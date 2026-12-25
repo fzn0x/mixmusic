@@ -69,7 +69,7 @@
 | 内存与架构 | 原生 Go/MyGo GPU 界面；实测 84 MB* | 浏览器/Chromium PWA；实测 399 MB* | Chromium/CEF 桌面应用；实测 578 MB* |
 | 同步歌词与翻译 | 支持：逐字同步、9+ 来源、47 种语言翻译、罗马音/拉丁转写 | 同步歌词；翻译分批开放（需 Premium） | 同步歌词；官方翻译仅限移动端 |
 | 均衡器与音效 | 10 段均衡器（23 个预设）、8,800+ AutoEq、DSP、独占模式、Windows ASIO、频谱图 | 无内置桌面/PWA 均衡器 | 内置桌面均衡器（仅本地播放，不支持 Connect） |
-| 布局 / 主题 / 插件 | 4 种布局、14 款内置主题、社区主题与 JS 插件 | 无 | 无 |
+| 布局 / 主题 / 插件 | 5 种布局、15 款内置主题、社区主题与 JS 插件 | 无 | 无 |
 | 语言与 RTL | 67 种（英语 + 66 种；其中 65 种为机器翻译）；4 种 RTL（阿拉伯语/希伯来语/波斯语/乌尔都语） | 通过 Google 账号支持数十种；完整 RTL | 数十种；支持 RTL |
 | 投放与一起听 | 投放（Chromecast/DLNA/FCast）+ P2P 和朋友一起听 | 原生 Google Cast；无原生一起听 | Spotify Connect + Jam（手机端发起，桌面端加入） |
 | 隐私与遥测 | 无自有账号、服务器、统计分析或遥测 | Google 账号追踪及免费版广告 | 账号遥测、收听分析及免费版广告 |
@@ -90,7 +90,7 @@
 | 无账号播放 | 支持（内置 YouTube Music） | 支持（取决于所装插件） | 支持（与 YT Music 网页版一致） | 不支持（需登录自托管服务器） | 支持（取决于所装插件） |
 | 逐字同步歌词与罗马音/翻译 | 支持：逐字同步、9+ 来源、本地设备生成罗马音/拉丁转写、47 种语言翻译 | 通过 LRCLIB/插件提供同步歌词（未确认支持逐字同步） | 插件：逐行同步（LRCLIB/Genius/Megalobiz/YTMusic）+ 罗马化 | 同步/纯文本（LRCLIB/Genius/NetEase 等）+ Kuroshiro 注音/罗马音 | 插件驱动：逐字同步、假名注音/拼音、罗马化与翻译 |
 | EQ / AutoEq / 频谱图 | 10 段（23 个预设）、8,800+ AutoEq、频谱图、独占模式、ASIO | 10 段 EQ + 预设、交叉淡入淡出、响度归一化（v6.2.0）；无 AutoEq/频谱图 | 插件：Web Audio EQ（`bass-booster` 预设）；无 AutoEq/频谱图 | 12 段 EQ（MPV/WebAudio）；无 AutoEq/频谱图 | Web Audio EQ 插件；无 AutoEq/频谱图 |
-| 布局 / 主题 / 插件 | 4 种布局、14 款内置主题、市场主题与 JS 插件 | 2 款内置主题（Millennium、Modern）+ ZIP 主题/图标包 + Zipline JS 插件 | 自定义 CSS 主题 + 内置插件开关（SponsorBlock、下载器等） | 内置 + 自定义 JSON 主题（仅桌面端）；无插件商店 | 基础 + JSON 主题 + 主题与插件商店 |
+| 布局 / 主题 / 插件 | 5 种布局、15 款内置主题、市场主题与 JS 插件 | 2 款内置主题（Millennium、Modern）+ ZIP 主题/图标包 + Zipline JS 插件 | 自定义 CSS 主题 + 内置插件开关（SponsorBlock、下载器等） | 内置 + 自定义 JSON 主题（仅桌面端）；无插件商店 | 基础 + JSON 主题 + 主题与插件商店 |
 | 投放 / 一起听 / MCP | 投放（Chromecast/DLNA/FCast）、和朋友一起听、远程控制、stdio MCP | Jam 同步房间 + 输出设备选择；无投放/MCP | `music-together`（PeerJS）+ HTTP `api-server`；无投放/MCP | DLNA 投放 + 网页遥控；无一起听/MCP | Nuclear Jam 局域网手机遥控 + HTTP MCP + MPD 服务器；无投放 |
 | 本地音乐文件 | 支持（文件夹、监视、标签编辑、含 ALAC/AIFF 在内 8 种格式） | 支持（本地文件浏览器 + 本地歌单/专辑/艺人） | 不支持 | 不支持（仅限服务器托管文件） | 未确认内置本地扫描器 |
 | 平台（含 Android TV） | macOS、Win（x64/Arm）、Linux、Android、Android TV、iOS | Win x64、macOS（Arm/Intel）、Linux、Android、iOS IPA（无 Android TV 清单） | Win、macOS、Linux（无移动端/TV） | Win、macOS、Linux、Web/Docker（无移动端/TV） | Win、macOS、Linux（无移动端/TV） |

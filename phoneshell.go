@@ -257,6 +257,9 @@ func (s *shell) footTabs(chosen *ui.Signal[int]) ui.Element {
 			}
 			item := ui.Column().Style(mygostyle.Grow(1), mygostyle.Height(height), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center), mygostyle.Gap(2)).
 				Label(label).OnClick(func() { chosen.Set(i) })
+			// A keyboard's Tab reaches it, as MyGo's own. The ring goes inside: the
+			// window's edges would cut it.
+			s.pointerKeys(item.Focusable().FocusRingOffset(-2))
 			if onPhone {
 				item.Role(ui.RoleButton).AccessSelected(on)
 			} else {

@@ -194,8 +194,8 @@ of its own.
   by Google, whose HCT colour science the Material themes' colours are a
   port of.
 - **[Kawarp](https://github.com/better-lyrics/kawarp)**, by Better Lyrics,
-  which the moving cover ground is a port of, with the speed, the blur and
-  the colour of the theme
+  which the moving cover ground is a port of, with the blur and the colour
+  of the theme
   [Lyric Glow](https://github.com/better-lyrics/themes), by MatiuxXcd.
 - **The Glass layout and the Glass Dark theme** are after two themes: the
   surfaces, the hairlines and the blur are Lyric Glow's, whose first layout

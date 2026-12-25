@@ -239,8 +239,8 @@ half a second, as the themes' effects do, and a new moving cover over 1.4
 seconds, at once while the system asks for less motion. Each ground is a
 colour, a gradient or a small picture drawn once and stretched over the
 window, so it costs the window no more than Aurora's lights. The moving
-cover costs more, as the window is drawn anew 20 times a second while music
-plays, or 15 on a phone, a tablet or a TV, and on a computer that draws
+cover costs more, as the window is drawn anew 25 to 30 times a second while music
+plays, or about 20 on a phone, a tablet or a TV, and on a computer that draws
 without a graphics card: the cover is blurred once, as it loads, and a small
 picture of it then moves. While it follows the beat, it is drawn about 60
 times a second for a moment on each, or about 30 there.

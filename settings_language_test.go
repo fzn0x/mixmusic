@@ -3,6 +3,8 @@ package main
 import (
 	"testing"
 
+	"github.com/egoist/mygo/ui"
+
 	"github.com/fzn0x/mixmusic/locales"
 )
 
@@ -22,9 +24,19 @@ func TestLanguageRow(t *testing.T) {
 	show(s, tt, "/settings/appearance")
 	click(t, s, tt, locales.LanguageSystem())
 	tt.Frame()
-	for _, name := range []string{"English", "qaa: Qaa"} {
-		if !tt.HasText(name) {
-			t.Errorf("the Language row offers %q, not %s", tt.Texts(), name)
+	// A list this long makes the rows in view alone, since MyGo's beta.16:
+	// the arrows bring each into it.
+	offered := map[string]bool{}
+	for range len(locales.Catalog.Languages()) + 2 {
+		for _, name := range []string{"English", "qaa: Qaa"} {
+			offered[name] = offered[name] || tt.HasText(name)
+		}
+		tt.Key(0, ui.KeyDown)
+		tt.Frame()
+	}
+	for name, ok := range offered {
+		if !ok {
+			t.Errorf("the Language row doesn't offer %s: it ends with %q", name, tt.Texts())
 		}
 	}
 }

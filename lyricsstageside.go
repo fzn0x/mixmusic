@@ -11,16 +11,13 @@ import (
 	"github.com/fzn0x/mixmusic/locales"
 )
 
-// What the full-screen lyrics (lyricsstage.go) show at their sides: at the
-// left of the cover, or under the title in a window taller than it is wide,
-// the buttons that play and pause, and go to the next and the previous track;
-// at the right, the covers of the tracks next in the queue, which a click
-// plays.
+// What the full-screen lyrics (lyricsstage.go) show at their sides: under
+// the title, in a window taller than it is wide, the buttons that play and
+// pause, and go to the next and the previous track, which a wide window has
+// under its cover (stageplayer.go); at the right, the covers of the tracks next
+// in the queue, which a click plays.
 
 const (
-	// stageControlsW is the width of the column of buttons at the left of the
-	// cover.
-	stageControlsW = 52
 	// stageQueueW is the width of the strip of the next tracks' covers. The
 	// stage keeps it whether or not there are tracks next, so that the lyrics
 	// don't change width, and wrap anew, as the queue runs out.
@@ -39,16 +36,11 @@ func (s *shell) stageButton(key string, name, label func() string, size, glyph f
 		b.Style(style.Background(stageInk), style.TextColor(style.RGB(0, 0, 0)), s.hover(style.Background(stageInk.Alpha(0.86))))
 	} else {
 		b.Style(style.TextColor(stageInk), s.hover(style.Background(stageInk.Alpha(0.16))), style.Pressed(style.Background(stageInk.Alpha(0.28))))
+		s.stageGlass(b)
 	}
 	b.Style(s.pressLook(0.9, 0))
 	b.Children(func() { ui.Icon(func() *ui.SVG { return icon(name()) }).Style(style.FontSize(glyph)) })
 	return b
-}
-
-// stageControls are the player's buttons at the left of the cover, in a
-// column as tall as the cover, so that they lie at its middle.
-func (s *shell) stageControls(cover float32) {
-	s.stageButtons(ui.Column().Style(style.Width(stageControlsW), style.Height(cover), style.Justify(style.Center)))
 }
 
 // stageButtons has box hold the player's buttons: the previous track, play or

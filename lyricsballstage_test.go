@@ -232,6 +232,8 @@ func ballDist(x0, y0, x1, y1 float32) float32 {
 // by the list's edges.
 func TestStageBoomerangLeavesTheLyrics(t *testing.T) {
 	s, tt := stageOn(t, ballSong, 4000*time.Millisecond, false)
+	// Wide enough for the ball to have room past the line.
+	tt.Resize(1600, 900)
 	s.setPref(func(st *settings.Settings) { st.LyricsBallMotion = settings.LyricBallBoomerang })
 	drain(s)
 	m := ballMotionOf(settings.LyricBallBoomerang)

@@ -274,7 +274,7 @@ func (s *shell) stageBody(key stageKey) {
 	if !ok || cur.Track.IsEpisode() {
 		return
 	}
-	t, k := cur.Track, &s.lk
+	t := cur.Track
 	style := s.lk.lyricStyle(key.look.style).in(key.look.contrast)
 	w, h, top, bottom := key.look.w, key.look.h, key.top, key.bottom
 	s.stage.scale = stageScale(w)
@@ -300,25 +300,14 @@ func (s *shell) stageBody(key stageKey) {
 		s.stageClose(top + 28)
 		return
 	}
-	margin := stageMargin(w)
-	left := min(max(0.26*w, 190), 380)
-	cover := min(left, 0.42*h)
-	ui.Row().Style(mygostyle.Width(w), mygostyle.Height(h), mygostyle.Align(mygostyle.Center), mygostyle.Padding(0, margin), mygostyle.Gap(max(20, 0.02*w))).Children(func() {
-		ui.Row().Style(mygostyle.NoShrink(true), mygostyle.Align(mygostyle.Start), mygostyle.Gap(16)).Children(func() {
-			s.stageControls(cover)
-			ui.Column().Style(mygostyle.Width(left), mygostyle.NoShrink(true), mygostyle.Align(mygostyle.Center), mygostyle.Gap(14)).Children(func() {
-				s.stageCover(t, cover, style)
-				ui.Text(t.Title).Style(mygostyle.FontSize(k.size(1)), mygostyle.FontWeight(700), mygostyle.TextColor(stageInk), mygostyle.TextAlign(mygostyle.Center), mygostyle.MaxLines(2))
-				ui.Text(names(t.Artists)).Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(stageDim), mygostyle.TextAlign(mygostyle.Center), mygostyle.MaxLines(1))
-				s.stageQuality()
-			})
-		})
+	ui.Row().Style(mygostyle.Width(w), mygostyle.Height(h), mygostyle.Align(mygostyle.Center), mygostyle.PaddingEnd(stageMargin(w))).Children(func() {
+		s.stageSide(t, w, h, style)
 		ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Height(h)).Children(func() {
 			s.lyricsWith(lyricsOptions{stage: &style})
 			// The ball flies over the lyrics, and past the list's edges.
 			ballOverlay(&s.stage.ball)
 		})
-		if w >= stageQueueFrom {
+		if w >= stageQueueFrom && !style.clear {
 			s.stageQueue(h)
 		}
 	})
@@ -386,7 +375,7 @@ func (s *shell) stageUpright(t media.Track, w, h, top, bottom float32, style lyr
 // track's cover, moving slowly while music plays (movingground.go).
 func (s *shell) stageGround(t media.Track, st lyricStyle) {
 	ground := ui.Box().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Right(0), mygostyle.Bottom(0), mygostyle.Left(0)).PassThrough(true)
-	s.coverBehind(ground, &s.stage.ground, st, func() (*bakedCover, bool) { return s.nowBakedCover(t, groundInks{}) })
+	s.coverBehind(ground, &s.stage.ground, st, func() (*bakedCover, bool) { return s.nowBakedCover(t, st.inks()) })
 }
 
 // coverBehind paints the stage's ground in the style st on e, from what
@@ -406,7 +395,7 @@ func (s *shell) coverBehind(e ui.Element, ground *movingGround, st lyricStyle, c
 			p.FillGradient(r, ui.LinearGradient{From: mygostyle.Transparent, To: mygostyle.RGBA(0, 0, 0, stageFoot), Angle: 180}, 0)
 			return
 		}
-		ground.paint(p, r, coverwash.Look{Edge: black, Scrim: st.scrim, Foot: stageFoot}, s.groundBeats(), s.st.Playing, still)
+		ground.paint(p, r, coverwash.Look{Edge: black, Scrim: st.scrim, Foot: st.foot()}, s.groundBeats(), s.st.Playing, still)
 	})
 	ui.Effect(func() {
 		var none bool
@@ -422,6 +411,23 @@ func (s *shell) coverBehind(e ui.Element, ground *movingGround, st lyricStyle, c
 // stageFoot is how much darker the foot of the stage's ground is than its
 // top, under the style's scrim.
 const stageFoot = 120.0 / 255
+
+// foot is stageFoot, or less in a clear style.
+func (st lyricStyle) foot() float32 {
+	if st.clear {
+		return 0.3
+	}
+	return stageFoot
+}
+
+// inks are what a clear style keeps readable on the cover, whose light parts
+// darken as far as that takes; the others darken all of it alike.
+func (st lyricStyle) inks() groundInks {
+	if !st.clear {
+		return groundInks{}
+	}
+	return groundInks{bg: black, text: nrgba(stageInk), muted: nrgba(stageDim)}
+}
 
 // stageCover shows the track's cover, size across, in the style's corners,
 // as it loads.
@@ -455,10 +461,20 @@ func (s *shell) stageClose(top float32) {
 	b := s.buttonBase().Key("stage-close").Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(top), mygostyle.InsetEnd(20), mygostyle.Width(40), mygostyle.Height(40), mygostyle.Radius(20),
 		mygostyle.Cursor(mygostyle.CursorPointer), mygostyle.TextColor(stageInk), s.hover(mygostyle.Background(stageInk.Alpha(0.16)))).
 		Label(locales.LyricsStageClose()).Tooltip(locales.LyricsStageCloseTip())
+	s.stageGlass(b)
 	b.Children(func() { ui.Icon(icon("close")).Style(mygostyle.FontSize(18)) })
 	b.OnClick(func() {
 		s.stageOpen().Set(false)
 	})
+}
+
+// stageGlass lays b, a button of the stage, on glass, in a clear style: a
+// little of the ink, with a light along its edge that is brighter at the top.
+func (s *shell) stageGlass(b ui.Element) {
+	if lyricStyleOf(s.set.LyricsStyle).clear {
+		b.Style(mygostyle.Background(stageInk.Alpha(0.12)), s.hover(mygostyle.Background(stageInk.Alpha(0.24))),
+			mygostyle.Shadow(mygostyle.BoxShadow{Y: 1, Color: stageInk.Alpha(0.2), Inset: true}, mygostyle.BoxShadow{Spread: 1, Color: stageInk.Alpha(0.07), Inset: true}))
+	}
 }
 
 // stageCredit names where the lyrics come from, as lyricsCredit does, in

@@ -95,8 +95,7 @@ func TestStageQueueKeepsItsRoom(t *testing.T) {
 	}
 }
 
-// TestStageControls plays, pauses and skips from the buttons at the left of
-// the cover.
+// TestStageControls plays, pauses and skips from the buttons under the cover.
 func TestStageControls(t *testing.T) {
 	s, tt := stageQueueOn(t)
 	press := func(label string) {
@@ -113,11 +112,12 @@ func TestStageControls(t *testing.T) {
 	s.settle(t, func(st player.State) bool { return st.Index == 1 })
 
 	// The button between them plays and pauses. The window behind the stage
-	// has one labeled the same, so it is clicked where it lies: the middle of
-	// the column of the three.
+	// has one labeled the same, so it is clicked where it lies: between
+	// the two.
 	prev, _ := tt.Find("Previous track")
+	next, _ := tt.Find("Next track")
 	was := s.p.State().Playing
-	tt.ClickAt(pt(prev.X+prev.W/2, prev.Y+prev.H+14+26))
+	tt.ClickAt(pt((prev.X+next.X+next.W)/2, prev.Y+prev.H/2))
 	drain(s)
 	s.settle(t, func(st player.State) bool { return st.Playing != was })
 	tt.Frame()

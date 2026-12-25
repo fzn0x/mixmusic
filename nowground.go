@@ -346,9 +346,10 @@ func groundChoices() []string {
 
 func init() { addSettings(colorTypeRows, 25, (*shell).groundRows) }
 
-// groundRows choose the now playing ground of the layout, whether it lies under the player
-// bar too, and whether the moving cover, which the full-screen lyrics have
-// whatever the ground, follows the beat.
+// groundRows choose the now playing ground of the layout, whether it lies under
+// the player bar too, but for the Glass layout's moving cover, which lies under
+// all of the window, and whether the moving cover, which the full-screen lyrics
+// have whatever the ground, follows the beat.
 func (s *shell) groundRows() {
 	labels := groundChoices()
 	chosen := ui.NewSignal(labels[max(slices.Index(settings.Grounds, *s.set.LayoutGround()), 0)])
@@ -360,7 +361,7 @@ func (s *shell) groundRows() {
 			}
 		})
 	}, "background", "blur", "cover")
-	if *s.set.LayoutGround() != settings.GroundTheme {
+	if *s.set.LayoutGround() != settings.GroundTheme && !s.glassGround() {
 		s.row(locales.AppearanceGroundUnderBar(), locales.AppearanceGroundUnderBarDescription(), func() {
 			s.toggle(func(x *settings.Settings) *bool { return &x.GroundUnderBar }, locales.AppearanceGroundUnderBar()).Key("ground-under-bar")
 		})

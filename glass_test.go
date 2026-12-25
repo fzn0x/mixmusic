@@ -378,8 +378,8 @@ func TestGlassTopBarKeepsTheGround(t *testing.T) {
 		name string
 		set  func(*settings.Settings)
 	}{
-		{"the theme's", func(*settings.Settings) {}},
-		{"the sides swapped", func(st *settings.Settings) { st.SwapSides = true }},
+		{"the theme's", func(st *settings.Settings) { st.GlassGround = settings.GroundTheme }},
+		{"the sides swapped", func(st *settings.Settings) { st.GlassGround, st.SwapSides = settings.GroundTheme, true }},
 		{"the moving cover", func(st *settings.Settings) { st.GlassGround = settings.GroundMoving }},
 	} {
 		for _, blurs := range []bool{true, false} {
@@ -524,7 +524,6 @@ func TestGlassTopBarFadesNoRow(t *testing.T) {
 // of the Glass layout, veiled, and behind Now playing alone in the others.
 func TestGlassLiesOverTheMovingCover(t *testing.T) {
 	s := glassShell(t, "glass-dark", false)
-	s.setPref(func(st *settings.Settings) { st.GlassGround = settings.GroundMoving })
 	base := coverServer(t, s)
 	song := testTracks[0]
 	song.Artwork = []media.Image{{URL: base + "/cover/3.png", Width: 300, Height: 300}}

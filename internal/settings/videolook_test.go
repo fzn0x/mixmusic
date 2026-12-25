@@ -61,23 +61,24 @@ func TestGroundAndTypeface(t *testing.T) {
 }
 
 // TestGlassGround keeps the Glass layout's ground apart from the other
-// layouts': the theme's in new installs, theirs in settings from before it had
-// one, and the user's own once the file has it. A moving cover of before, in the
-// Glass layout, was chosen for it, and leaves the others.
+// layouts': the moving cover until the user chooses one there, whatever the
+// others have, and whoever wrote the file.
 func TestGlassGround(t *testing.T) {
 	for _, c := range []struct {
 		file          string
 		others, glass Ground
 	}{
-		{`{}`, GroundTheme, GroundTheme},
+		{`{}`, GroundTheme, GroundMoving},
+		{`{"layout":"blend"}`, GroundTheme, GroundMoving},
+		{`{"layout":"glass"}`, GroundTheme, GroundMoving},
+		{`{"nowPlayingGround":"blur"}`, GroundBlur, GroundMoving},
 		{`{"nowPlayingGround":"moving-cover"}`, GroundMoving, GroundMoving},
-		{`{"layout":"blend","nowPlayingGround":"moving-cover"}`, GroundMoving, GroundMoving},
-		{`{"layout":"glass","nowPlayingGround":"moving-cover"}`, GroundTheme, GroundMoving},
-		{`{"layout":"glass","nowPlayingGround":"blur"}`, GroundBlur, GroundBlur},
+		{`{"layout":"glass","nowPlayingGround":""}`, GroundTheme, GroundMoving},
+		{`{"layout":"glass","nowPlayingGround":"blur"}`, GroundBlur, GroundMoving},
 		{`{"layout":"glass","nowPlayingGround":"moving-cover","glassGround":""}`, GroundMoving, GroundTheme},
 		{`{"nowPlayingGround":"","glassGround":"moving-cover"}`, GroundTheme, GroundMoving},
 		{`{"nowPlayingGround":"blur","glassGround":""}`, GroundBlur, GroundTheme},
-		{`{"nowPlayingGround":"blur","glassGround":"sparkles"}`, GroundBlur, GroundTheme},
+		{`{"nowPlayingGround":"blur","glassGround":"sparkles"}`, GroundBlur, GroundMoving},
 	} {
 		s, err := Decode([]byte(c.file))
 		if err != nil {

@@ -142,6 +142,8 @@ func TestPhoneNoSidebarRow(t *testing.T) {
 func TestTabletTextsFollowTheKeyboard(t *testing.T) {
 	s, tt := tabletShell(t, 1180, 820)
 	tt.Resize(1180, 14000)
+	// The tip is the button's description only where it says more than its
+	// name, which screen readers read first (egoist/mygo#4434).
 	refreshTip := func() string {
 		a, ok := tt.AccessByRole(ui.RoleButton, locales.RefreshThisPage())
 		if !ok {
@@ -170,7 +172,7 @@ func TestTabletTextsFollowTheKeyboard(t *testing.T) {
 				t.Errorf("with a keyboard %v, %s doesn't show %q", keyboard, text.path, want)
 			}
 		}
-		if got := refreshTip() != locales.RefreshThisPage(); got != keyboard {
+		if got := refreshTip() != ""; got != keyboard {
 			t.Errorf("with a keyboard %v, Refresh this page's tip %q names keys %v", keyboard, refreshTip(), got)
 		}
 	}

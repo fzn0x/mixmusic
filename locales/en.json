@@ -1813,7 +1813,7 @@
   "@assistantsToastWentBack": {
     "description": "Toast when an AI assistant went back, as the previous button does."
   },
-  "audioAccount2Change": "You can change this in Settings › Playback › Sound.",
+  "audioAccount2Change": "You can change this in Settings › Playback › Audio quality.",
   "audioAccount2NotNow": "not now",
   "audioAccount2Offer": "Your YouTube Music account has Premium, whose audio has a higher bitrate. MixMusic can ask for each track's audio as your account to play it. YouTube may flag an account used this way, and tracks may start more slowly. A track it can't get this way plays as before.",
   "audioAccount2Title": "play audio as your account",
@@ -1830,9 +1830,9 @@
   "@audioAsAccountNotFirst": {
     "description": "In Settings › Playback › Audio quality, under Play audio as your account (audioAsAccountTitle), after audioAsAccountDesc, while MixMusic uses another Google account of the YouTube Music session than its first: yt-dlp asks as the first one only, so tracks are asked for signed out. yt-dlp is a program's name: keep it."
   },
-  "audioAsAccountNotHigh": "Every track asks as your account only for High: choose it in Streaming, above.",
+  "audioAsAccountNotHigh": "Premium's higher bitrate plays only in High: choose it in Streaming, above.",
   "@audioAsAccountNotHigh": {
-    "description": "In Settings › Playback › Audio quality, under Play audio as your account (audioAsAccountTitle), after audioAsAccountDesc, while its choice Every track (audioAsAccountEvery) is on and neither row above it chooses High (audioQualityHigh). Name Every track, High and Streaming as audioAsAccountEvery, audioQualityHigh and audioQualityStreaming do."
+    "description": "In Settings › Playback › Audio quality, under Play audio as your account (audioAsAccountTitle), after audioAsAccountDesc, while its choice Every track (audioAsAccountEvery) is on and neither row above it chooses High (audioQualityHigh). Premium is YouTube Music Premium. Name High and Streaming as audioQualityHigh and audioQualityStreaming do."
   },
   "audioAsAccountOff": "Off",
   "@audioAsAccountOff": {

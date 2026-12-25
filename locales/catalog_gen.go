@@ -6658,13 +6658,13 @@ func (msgs Messages) AssistantsToastWentBack() string {
 	return Catalog.Format(msgs.locale, "assistantsToastWentBack", nil)
 }
 
-// AudioAccount2Change says "You can change this in Settings › Playback › Sound."
+// AudioAccount2Change says "You can change this in Settings › Playback › Audio quality."
 // in the language the app shows.
 func AudioAccount2Change() string {
 	return Catalog.Say("audioAccount2Change", nil)
 }
 
-// AudioAccount2Change says "You can change this in Settings › Playback › Sound."
+// AudioAccount2Change says "You can change this in Settings › Playback › Audio quality."
 // in the language of msgs.
 func (msgs Messages) AudioAccount2Change() string {
 	return Catalog.Format(msgs.locale, "audioAccount2Change", nil)
@@ -6786,26 +6786,26 @@ func (msgs Messages) AudioAsAccountNotFirst() string {
 	return Catalog.Format(msgs.locale, "audioAsAccountNotFirst", nil)
 }
 
-// AudioAsAccountNotHigh says "Every track asks as your account only for High: choose it in Streaming, above."
+// AudioAsAccountNotHigh says "Premium's higher bitrate plays only in High: choose it in Streaming, above."
 // in the language the app shows.
 //
 // In Settings › Playback › Audio quality, under Play audio as your
 // account (audioAsAccountTitle), after audioAsAccountDesc, while its choice
 // Every track (audioAsAccountEvery) is on and neither row above it chooses
-// High (audioQualityHigh). Name Every track, High and Streaming as
-// audioAsAccountEvery, audioQualityHigh and audioQualityStreaming do.
+// High (audioQualityHigh). Premium is YouTube Music Premium. Name High and
+// Streaming as audioQualityHigh and audioQualityStreaming do.
 func AudioAsAccountNotHigh() string {
 	return Catalog.Say("audioAsAccountNotHigh", nil)
 }
 
-// AudioAsAccountNotHigh says "Every track asks as your account only for High: choose it in Streaming, above."
+// AudioAsAccountNotHigh says "Premium's higher bitrate plays only in High: choose it in Streaming, above."
 // in the language of msgs.
 //
 // In Settings › Playback › Audio quality, under Play audio as your
 // account (audioAsAccountTitle), after audioAsAccountDesc, while its choice
 // Every track (audioAsAccountEvery) is on and neither row above it chooses
-// High (audioQualityHigh). Name Every track, High and Streaming as
-// audioAsAccountEvery, audioQualityHigh and audioQualityStreaming do.
+// High (audioQualityHigh). Premium is YouTube Music Premium. Name High and
+// Streaming as audioQualityHigh and audioQualityStreaming do.
 func (msgs Messages) AudioAsAccountNotHigh() string {
 	return Catalog.Format(msgs.locale, "audioAsAccountNotHigh", nil)
 }

@@ -130,7 +130,7 @@ func (s *shell) partCredit() {
 	k := &s.lk
 	const license, site = "CC BY-NC-SA 4.0", "https://sponsor.ajay.app/"
 	s.found("", locales.SkipPartsCredit(license, site), func() {
-		ui.RichText(func() {
+		s.linkedText(func() {
 			inlineMessage(locales.SkipPartsCredit(mark(0, license), mark(1, site)),
 				func(text string) { s.linkOf(text, "https://creativecommons.org/licenses/by-nc-sa/4.0/") },
 				func(text string) { s.linkOf(text, site) })

@@ -178,7 +178,7 @@ func (s *shell) podcastPage(id string) {
 					words, path = locales.PodcastsSpotifyOnly(mark(0, locales.PodcastsSettingsPlayback())), "/settings/playback"
 				}
 				if words != "" {
-					ui.RichText(func() {
+					s.linkedText(func() {
 						inlineMessage(words, func(text string) {
 							s.linkOf(text, path)
 						})

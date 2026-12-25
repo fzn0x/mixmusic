@@ -157,9 +157,9 @@ func (s *shell) speedMenu(anchor ui.Element, open *ui.Signal[bool], speed *ui.Me
 	title := func() string { _, podcasts := s.speedOf(); return speedTitle(podcasts) }
 	ui.PopoverBase(anchor, open, func(panel ui.Element) {
 		panel.Style(style.MarginY(8), style.Width(220), style.Padding(6), style.Gap(2),
-			style.Radius(k.radiusSm), style.Background(k.raised), style.BorderWidth(1), style.BorderColor(k.border),
 			style.Shadow(style.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: -8, Color: style.RGBA(0, 0, 0, 0.55)}),
 			style.TextColor(k.text), style.Font(k.body))
+		s.menuFace(panel)
 		panel.Children(func() {
 			ui.Text(func() string { return k.words(title()) }).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.SingleLine(true), style.Padding(4, 10, 6))
 			// In a window too short for the menu, as a zoomed one can be,

@@ -116,9 +116,10 @@ func (s *shell) remoteCodeEntry(id, name string) {
 		}
 	}
 	ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
-		in := keyboard(ui.TextInput(code), fieldDigits).Placeholder("000 000")
+		in := s.keyboard(ui.TextInput(code), fieldDigits).Placeholder("000 000")
 		in.OnSubmit(pair)
-		in.Key("remote-code").Style(style.Width(160)).Label(locales.RemotePageCode()).AutoFocus()
+		in.Key("remote-code").Style(style.Width(160)).Label(locales.RemotePageCode())
+		s.focusMoved(in.Element)
 		s.button("remote-code-pair", locales.RemotePagePair(), true).Disabled(func() bool {
 			_, ok := remote.CodeValue(code.Get())
 			return !ok

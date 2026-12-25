@@ -40,7 +40,7 @@ func (s *shell) marketplacePage(r *ui.Route) {
 			}
 			s.pageHeaderCounts(locales.MarketplaceTitle(), marketTabLabels(), counts, pick)
 		})
-		ui.RichText(func() {
+		s.linkedText(func() {
 			inlineMessage(locales.MarketplaceCommunity(mark(0, locales.MarketplaceShareYours())), func(text string) {
 				s.linkOf(text, "https://github.com/fzn0x/mixmusic/blob/main/community/README.md")
 			})

@@ -254,6 +254,7 @@ func (s *shell) tonalRound(main bool) style.Attr {
 // or Enter showed. It does nothing while a shortcut is being recorded,
 // which leaves plainKeys empty.
 func (s *shell) pointerKeys(e ui.Element) ui.Element {
+	s.keepsClear(e)
 	return e.OnKey(func(ev ui.KeyEvent) bool {
 		if ev.Mods != 0 || e.FocusVisible() {
 			return false
@@ -813,9 +814,7 @@ func (s *shell) paneWidth() float32 {
 	w -= s.railWidth()
 	if s.sidePanelShown() {
 		w -= s.panelWidth()
-		if s.lk.floating {
-			w -= floatMargin
-		}
+		w -= s.lk.margin
 	}
 	return max(w, 200)
 }

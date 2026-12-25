@@ -260,7 +260,7 @@ func (s *shell) headphonesDialog() {
 				s.headphonesItemRow(it)
 			}).RowHeight(headphonesRowHeight).Key("headphones-list")
 		})
-		ui.RichText(func() {
+		s.linkedText(func() {
 			inlineMessage(locales.EqualizerHeadphonesCredit(mark(0, locales.EqualizerHeadphonesAutoEq())), func(text string) {
 				s.linkOf(text, autoEqPage)
 			})

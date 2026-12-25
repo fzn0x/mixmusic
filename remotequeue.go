@@ -87,7 +87,10 @@ func (s *shell) remoteQueueRow(id, name string, t remote.Track) {
 		}
 	})
 	row.Drag(remoteDrag{t.Entry})
-	row.OnDragging(func(on bool) { dragging.Set(on) })
+	row.OnDragging(func(on bool) {
+		dragging.Set(on)
+		s.dragged(on)
+	})
 	row.OnDragOver(func(_ remoteDrag, in bool) { over.Set(in) })
 	row.OnDrop(func(d remoteDrag, _ ui.Point) {
 		if d.entry != t.Entry {

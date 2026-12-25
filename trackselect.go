@@ -342,9 +342,7 @@ func (s *shell) picksBar() {
 				foot = s.phone.foot
 			case s.sidePanelShown():
 				panel = s.panelWidth()
-				if k.floating {
-					panel += floatMargin
-				}
+				panel += k.margin
 			}
 			start, end := s.railWidth(), panel
 			if s.prefs.Get().SwapSides {
@@ -383,7 +381,9 @@ func (s *shell) picksBar() {
 // what actions builds. Up next's has it too (queueselect.go).
 func (s *shell) pickBarRow(key string, n int, actions func()) {
 	k := &s.lk
-	bar := ui.Row().Key(key).Style(style.MinHeight(pickBar), style.Padding(8), style.PaddingStart(20), style.Gap(8), style.Wrap(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(k.round(pickBar)), style.Background(k.raised), style.BorderWidth(1), style.BorderColor(k.border), style.Shadow(style.BoxShadow{X: 0, Y: 6, Blur: 20, Spread: -6, Color: style.RGBA(0, 0, 0, 0.3)}), style.Shrink(1), style.MinWidth(0)).Label(locales.TrackSelectBar())
+	bar := ui.Row().Key(key).Style(style.MinHeight(pickBar), style.Padding(8), style.PaddingStart(20), style.Gap(8), style.Wrap(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(k.round(pickBar)), style.Shadow(style.BoxShadow{X: 0, Y: 6, Blur: 20, Spread: -6, Color: style.RGBA(0, 0, 0, 0.3)}), style.Shrink(1), style.MinWidth(0)).Label(locales.TrackSelectBar())
+	s.menuFace(bar)
+	bar.Style(style.Radius(k.round(pickBar)))
 	bar.Children(func() {
 		ui.Text(k.sentence(locales.TrackSelectCount(n))).Style(style.FontSize(k.bodySize()), style.FontFeatures("tnum"), style.SingleLine(true), style.NoShrink(true), style.MarginEnd(8))
 		actions()

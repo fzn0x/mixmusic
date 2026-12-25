@@ -171,7 +171,7 @@ func (s *shell) searchPage(q string) {
 				return
 			}
 			if !res.value.SpotifySignedIn && s.set.SpotifyOn && at != 2 && at != youtubeScope {
-				ui.RichText(func() {
+				s.linkedText(func() {
 					inlineMessage(locales.SearchYouTubeOnly(mark(0, locales.SearchSignInSpotify())), func(text string) {
 						s.linkOf(text, "/settings/accounts")
 					})

@@ -126,8 +126,12 @@ func (s *shell) lyricsSourceRow(i int, order []settings.LyricsSource, on int) {
 			}
 			return nil
 		})).Label(locales.LyricsSourceRowLabel(text.name, state)).Focusable()
+	s.keepsClear(row)
 	row.Drag(lyricsSourceDrag{src.Key})
-	row.OnDragging(dragged.Set)
+	row.OnDragging(func(on bool) {
+		dragged.Set(on)
+		s.dragged(on)
+	})
 	row.OnDragOver(func(d lyricsSourceDrag, in bool) {
 		switch {
 		case !in || d.key == src.Key:
@@ -153,7 +157,7 @@ func (s *shell) lyricsSourceRow(i int, order []settings.LyricsSource, on int) {
 	row.OnShortcut(ui.Alt, ui.KeyDown, func() { step(i + 1) })
 	if s.lyricsFocus == src.Key {
 		s.lyricsFocus = ""
-		row.AutoFocus()
+		s.focusMoved(row)
 		ui.Current().Post(func() { row.ScrollIntoView(ui.ScrollIntoViewOptions{}) })
 	}
 	row.Children(func() {

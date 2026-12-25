@@ -88,7 +88,7 @@ func (s *shell) phoneSettings() {
 		v.port, v.portSet = ui.NewSignal(strconv.Itoa(rc.PhonePort())), true
 	}
 	s.row(locales.PhoneRemotePort(), locales.PhoneRemotePortAbout(), func() {
-		in := keyboard(ui.TextInput(v.port), fieldDigits)
+		in := s.keyboard(ui.TextInput(v.port), fieldDigits)
 		in.OnSubmit(func() { s.setPhonePort(v.port.Peek()) })
 		in.Key("phone-port").Style(style.Width(100)).Label(locales.PhoneRemotePort()).OnFocus(func(on bool) {
 			if !on {

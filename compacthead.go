@@ -26,7 +26,8 @@ type pageHere struct {
 	// to it (TrackScroll).
 	scroll *ui.ScrollState
 	// content is the page's content, which what the page measures is
-	// down from; view is how tall the page shows, as laid out last.
+	// down from; view is how tall the page shows, as laid out last, between
+	// the bars it runs under (underBars).
 	content ui.Element
 	view    float32
 	// made is the shell's look the page was made in (madeAt), and at how
@@ -172,9 +173,10 @@ func (s *shell) showPage(page ui.Element) *ui.ScrollState {
 	})
 	sp.hold(path, pg)
 	s.cur.here = pg
-	ui.Watch(page.Size().Get, func(v, _ ui.Size) {
-		if v.Height > 0 {
-			pg.view = v.Height
+	size := page.Size()
+	ui.Watch(func() float32 { in := s.pageInsets(); return size.Get().Height - in.Top - in.Bottom }, func(v, _ float32) {
+		if v > 0 {
+			pg.view = v
 		}
 	})
 	return s.scrollOf(pg)
@@ -425,7 +427,7 @@ func (s *shell) pinRow(key string) (ui.Element, *pin) {
 		if under {
 			return pinPad + safe.Get().Top
 		}
-		return pinPad
+		return pinPad + s.pageInsets().Top
 	}
 	p := pg.pins[key]
 	if p == nil {

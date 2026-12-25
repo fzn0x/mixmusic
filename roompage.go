@@ -84,9 +84,10 @@ func (s *shell) roomFoundPage(id string) {
 					}
 				}
 				ui.Row().Style(style.Gap(8), style.Align(style.Center)).Children(func() {
-					in := keyboard(ui.TextInput(code), fieldLetters).Placeholder("ABC 123")
+					in := s.keyboard(ui.TextInput(code), fieldLetters).Placeholder("ABC 123")
 					in.OnSubmit(knock)
-					in.Key("room-code").Style(style.Width(160)).Label(locales.RoomPageRoomCode()).AutoFocus()
+					in.Key("room-code").Style(style.Width(160)).Label(locales.RoomPageRoomCode())
+					s.focusMoved(in.Element)
 					s.button("room-knock", locales.RoomPageJoin(), true).Disabled(func() bool {
 						_, ok := room.ParseCode(code.Get())
 						return !ok
@@ -116,7 +117,7 @@ func (s *shell) roomsLanding() {
 				}
 			}
 		}
-		in := keyboard(ui.TextInput(link), fieldURL).Placeholder("mixmusic://join/…")
+		in := s.keyboard(ui.TextInput(link), fieldURL).Placeholder("mixmusic://join/…")
 		in.OnSubmit(open)
 		in.Key("room-link").Style(style.Width(320)).Label(locales.RoomPageInviteLink())
 		s.button("room-open-link", locales.RoomPageOpenLink(), false).Disabled(func() bool {

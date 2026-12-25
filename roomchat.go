@@ -245,7 +245,9 @@ func (s *shell) roomChat() {
 		// The messages follow the latest, unless the user scrolled up.
 		sc := v.scroll()
 		atEnd := sc.Y() >= sc.MaxY()
-		ui.ScrollView().Key("room-chat-log").TrackScroll(sc).Style(style.MaxHeight(360), style.MaxWidth(720), style.Gap(12)).Children(func() {
+		log := ui.ScrollView().Key("room-chat-log").TrackScroll(sc).Style(style.MaxHeight(360), style.MaxWidth(720), style.Gap(12))
+		s.keysScroll(log, sc)
+		log.Children(func() {
 			for _, l := range ch.Lines {
 				s.roomChatLine(l, ch)
 			}
@@ -276,14 +278,14 @@ func (s *shell) roomChat() {
 			v.scroll().ScrollTo(0, math.MaxFloat32)
 			s.touch()
 		}
-		in := keyboard(ui.TextInput(draft), fieldName).MaxLength(room.MaxChat).Placeholder(locales.RoomChatMessage())
+		in := s.keyboard(ui.TextInput(draft), fieldName).MaxLength(room.MaxChat).Placeholder(locales.RoomChatMessage())
 		in.OnSubmit(send)
 		in.OnFocus(func(on bool) { v.typing = on })
 		in.Key("room-chat-input").Label(locales.RoomChatMessage()).Style(style.Grow(1), style.MinWidth(0)).Disabled(ch.Away)
 		// The field the page made again takes the focus the last one had.
 		if v.wantFocus || v.keep {
 			v.wantFocus, v.keep = false, false
-			in.AutoFocus()
+			s.focusMoved(in.Element)
 		}
 		ui.OnCleanup(func() { v.keep = v.typing })
 		s.button("room-chat-send", locales.RoomChatSend(), true).Disabled(func() bool { return ch.Away || strings.TrimSpace(draft.Get()) == "" }).OnClick(send)

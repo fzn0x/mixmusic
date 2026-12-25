@@ -23,6 +23,31 @@ type stateWindows struct {
 	fullN, screenN *ui.Signal[bool]
 	// fullColN, fullHoldN back fullColumnSig and fullHoldSig.
 	fullColN, fullHoldN *ui.Signal[int]
+	// glassToasts is whether the window's toasts are the Glass layout's
+	// (computerToasts).
+	glassToasts bool
+	// topBlurs is whether the glass under the top bar blurs the pages, as its
+	// last frame painted (topGlass).
+	topBlurs *ui.Signal[bool]
+	// keyed is whether the window's last input was a key, not a press, while
+	// pages run under the bars (pageKeys), and frames counts its frames then.
+	keyed  bool
+	frames int
+	// focused is what of a page had the focus last (keepsClear), and focusLeft
+	// how many frames on it comes out from under the bars, 0 for not at all
+	// (clearsFocus).
+	focused   ui.Element
+	focusLeft int
+	// clearNext is what each frame calls until it brought another part of the
+	// page out from under them (scrollTo), if any.
+	clearNext func() bool
+	// draggedOn is whether a row is dragged (dragged).
+	draggedOn *ui.Signal[bool]
+	// overInner is where the scroller of its own in the page that the pointer
+	// is over is scrolled to, nil for none (keysScroll).
+	overInner *ui.Signal[*ui.ScrollState]
+	// focusIn reports whether something in the window has the focus.
+	focusIn func() bool
 }
 
 // fullColumnSig is what the full-screen player's column shows

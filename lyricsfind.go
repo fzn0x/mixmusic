@@ -71,7 +71,7 @@ func (f *lyricsFind) ready() {
 
 // show opens the box, which takes the focus, or gives the focus to the box
 // that shows already.
-func (f *lyricsFind) show() {
+func (f *lyricsFind) show(s *shell) {
 	f.ready()
 	f.focus = true
 	if !f.open.Peek() {
@@ -80,7 +80,7 @@ func (f *lyricsFind) show() {
 	}
 	if f.box != nil && f.box.Valid() {
 		f.focus = false
-		f.box.Focus()
+		s.focusOn(f.box.Element)
 	}
 }
 
@@ -316,7 +316,7 @@ func (s *shell) lyricsFindButton(where string, size float32) {
 		if f.open.Peek() {
 			f.close()
 		} else {
-			f.show()
+			f.show(s)
 		}
 	})
 }
@@ -350,7 +350,7 @@ func (s *shell) findInLyrics() {
 			s.showPanel(panelLyrics)
 		}
 	}
-	s.lyricsFindOf(where).show()
+	s.lyricsFindOf(where).show(s)
 }
 
 // lyricsFindIn is what the box of a lyrics view finds in: the view's key;

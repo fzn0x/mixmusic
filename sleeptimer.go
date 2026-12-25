@@ -148,9 +148,9 @@ func (s *shell) sleepMenu(anchor ui.Element, open *ui.Signal[bool], m *sleepMenu
 	}
 	ui.PopoverBase(anchor, open, func(panel ui.Element) {
 		panel.Style(style.MarginY(8), style.Width(260), style.Padding(6), style.Gap(2),
-			style.Radius(k.radiusSm), style.Background(k.raised), style.BorderWidth(1), style.BorderColor(k.border),
 			style.Shadow(style.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: -8, Color: style.RGBA(0, 0, 0, 0.55)}),
 			style.TextColor(k.text), style.Font(k.body))
+		s.menuFace(panel)
 		panel.Children(func() {
 			ui.Text(k.words(locales.SleepTimerTitle())).Style(style.FontSize(k.captionSize()), style.TextColor(k.muted), style.SingleLine(true), style.Padding(4, 10, 6))
 			// MyGo keeps the menu inside the window: in one too short for
@@ -257,7 +257,7 @@ func (s *shell) sleepField(open *ui.Signal[bool], m *sleepMenuState) {
 		s.startSleep(player.SleepTimer{Mode: player.SleepMinutes, N: n}, open)
 	}
 	ui.Row().Style(style.Gap(8), style.Align(style.Center), style.Padding(4, 10)).Children(func() {
-		keyboard(ui.TextInput(m.minutes), fieldDigits).Placeholder(k.sentence(locales.SleepMinutesField())).OnChange(func() { m.bad.Set(false) }).OnSubmit(start).
+		s.keyboard(ui.TextInput(m.minutes), fieldDigits).Placeholder(k.sentence(locales.SleepMinutesField())).OnChange(func() { m.bad.Set(false) }).OnSubmit(start).
 			Key("sleep-minutes").Label(locales.SleepMinutesFieldLabel()).Style(style.Grow(1), style.MinWidth(0))
 		s.sleepChip("sleep-start", locales.SleepStart()).OnClick(start)
 	})

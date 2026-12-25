@@ -233,7 +233,7 @@ func (s *shell) searchSettings() {
 	// The box of the page shown takes the focus at once; one of a page new
 	// to the window, as it shows.
 	if b := s.find.box; b != nil && b.Valid() && settingsPath(tab, q) == s.router.Location() {
-		b.Focus()
+		s.focusOn(b.Element)
 		return
 	}
 	s.find.focus = true

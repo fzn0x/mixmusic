@@ -410,7 +410,7 @@ func (s *shell) shelfWith(key, title string, links, tiles func()) {
 		// again, scrolled to as little as shows it whole (#1372); its
 		// More, when it takes the focus, shows with it.
 		s.shelfMore.reveal = ""
-		col.ScrollIntoView(ui.ScrollIntoViewOptions{})
+		s.scrollTo(col, ui.ScrollIntoViewOptions{})
 	}
 	s.nearBuilds("shelf "+key, col, k.shelfHeight(), func() {
 		s.sectionHead(title, func() {

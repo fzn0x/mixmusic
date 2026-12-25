@@ -28,11 +28,17 @@ func (s *shell) topBar() {
 		_, _, start, end = s.windowInsets()
 		return start, end
 	}
-	row := ui.Row().Key(keyTop).Style(style.Height(func() float32 { return max(bar.Get().Height, 48) }), style.NoShrink(true),
+	row := ui.Row().Key(keyTop).Style(style.Height(s.topBarHeight), style.NoShrink(true),
 		style.PaddingStart(func() float32 { start, _ := insets(); return max(k.gutter, start) }),
 		style.PaddingEnd(func() float32 { _, end := insets(); return end + 16 }), style.Gap(16))
 	if bar.Peek().Height > 0 {
 		row.DragWindow()
+	} else if s.underBars() {
+		takesPresses(row)
+	}
+	if s.underBars() {
+		// Over the pages, which run under it, and their glass (topGlass).
+		row.Style(style.Position(style.Absolute), style.Top(0), style.Left(0), style.Right(0), style.ZIndex(1))
 	}
 	row.Children(func() {
 		ui.Row().Style(style.Gap(4)).Children(func() {
@@ -149,7 +155,7 @@ func (s *shell) searchField() {
 			return k.muted
 		}))
 		cb := ui.ComboboxBase(text)
-		cb.Input = keyboard(cb.Input, fieldFind).Placeholder(k.words(locales.TopbarSearchPlaceholder()))
+		cb.Input = s.keyboard(cb.Input, fieldFind).Placeholder(k.words(locales.TopbarSearchPlaceholder()))
 		cb.Input.Key("search")
 		s.sameField("search", cb.Input.Element)
 		s.searchCombo, s.searchIn = cb, cb.Input
@@ -196,8 +202,8 @@ func (s *shell) searchField() {
 					return at.Get().W
 				}
 				return max(at.Get().W, 360)
-			}), style.Padding(4),
-				style.Radius(k.radiusSm), style.Background(k.raised), style.BorderWidth(1), style.BorderColor(k.border), style.Shadow(style.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: -8, Color: style.RGBA(0, 0, 0, 0.55)}))
+			}), style.Padding(4), style.Shadow(style.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: -8, Color: style.RGBA(0, 0, 0, 0.55)}))
+			s.menuFace(panel)
 			// In a window too short for them all, the rows scroll, and the
 			// one the arrows reach comes into view.
 			ui.ScrollView().Key("search-suggestions").Style(style.MaxHeight(func() float32 {

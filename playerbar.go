@@ -27,7 +27,11 @@ func (s *shell) playerBar() {
 		gap, end, floatEnd, infoLeast, midLeast, sideLeast, midGrow = 12, 12, 12, 0, 200, 0, 1
 	}
 	bar := ui.Row().Style(style.Height(k.player), style.NoShrink(true), style.PaddingStart(16), style.PaddingEnd(end), style.Gap(gap))
-	if k.floating {
+	switch {
+	case k.glass:
+		bar.Style(style.PaddingStart(9), style.PaddingEnd(floatEnd))
+		s.glassBar(bar)
+	case k.floating:
 		shade := 0.16
 		if k.dark {
 			shade = 0.4
@@ -35,7 +39,7 @@ func (s *shell) playerBar() {
 		bar.Style(style.Margin(0, floatMargin, floatMargin), style.PaddingStart(9), style.PaddingEnd(floatEnd), style.Radius(k.radius),
 			style.Background(func() style.Color { return s.panelFill(k.surface2) }),
 			style.Shadow(style.BoxShadow{X: 0, Y: 6, Blur: 20, Spread: -6, Color: style.RGBA(0, 0, 0, float32(shade))}))
-	} else {
+	default:
 		bar.Style(style.Background(func() style.Color { return s.panelFill(k.surface) }), style.BorderWidth(1, 0, 0, 0), style.BorderColor(k.border))
 	}
 	s.groundUnderBar(bar)
@@ -97,12 +101,7 @@ func (s *shell) skipsNow() bool {
 
 // barRoom is the height the player bar takes at the window's foot, with
 // the margin under it when it floats.
-func (k *look) barRoom() float32 {
-	if k.floating {
-		return k.player + floatMargin
-	}
-	return k.player
-}
+func (k *look) barRoom() float32 { return k.player + k.margin }
 
 func (s *shell) nowPlayingInfo() {
 	k := &s.lk

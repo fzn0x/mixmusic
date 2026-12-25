@@ -30,14 +30,17 @@ func (s *shell) sidePanel() {
 	room := func(on bool) func() float32 {
 		return func() float32 {
 			if swapped() == on {
-				return floatMargin
+				return k.margin
 			}
 			return 0
 		}
 	}
 	switch {
 	case k.floating:
-		panel.Style(mygostyle.Margin(0, 0, floatMargin), mygostyle.MarginStart(room(true)), mygostyle.MarginEnd(room(false)),
+		// In the Glass layout, between the top bar and the player bar, which
+		// lie over the pane.
+		foot := func() float32 { return s.footRoom() + floatMargin }
+		panel.Style(mygostyle.MarginTop(s.topRoom), mygostyle.MarginBottom(foot), mygostyle.MarginStart(room(true)), mygostyle.MarginEnd(room(false)),
 			mygostyle.Radius(k.radius), mygostyle.Overflow(mygostyle.Clip))
 	default:
 		// A border's width of each side is a constant, not a function's.
@@ -788,6 +791,7 @@ func (s *shell) lyricsBody(o lyricsOptions) {
 	})
 	list.Key("lyrics-" + where + "-" + t.ID)
 	view.list = list
+	s.innerScroller(column, list.Element)
 	// A list made anew scrolls to the line sung, wherever the one before
 	// was (a translation that lands makes it again).
 	view.scrolled = -1

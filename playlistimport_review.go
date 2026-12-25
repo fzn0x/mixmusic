@@ -215,7 +215,7 @@ func (s *shell) importWhere(iv *importView, picked []app.ImportList) {
 	ui.DynamicOn(iv.where.Get, func(where int) {
 		switch {
 		case where == importToNew && len(picked) == 1:
-			keyboard(ui.TextInput(iv.name), fieldName).Key("import-name").Label(locales.RailName()).Style(style.Width(360))
+			s.keyboard(ui.TextInput(iv.name), fieldName).Key("import-name").Label(locales.RailName()).Style(style.Width(360))
 		case where == importToMix && len(mixes) > 0:
 			s.selectOf(iv.mix, titles).Key("import-mix").Style(style.Width(360)).Label(locales.PlaylistImportMix())
 		}
@@ -367,7 +367,7 @@ func (s *shell) importReplaceDialog() {
 	dialogOf(s.replaceSubject(), func(rp *importReplace, open *ui.Signal[bool]) {
 		k := &s.lk
 		s.dialog(open, dialogOptions{key: "import-replace", title: locales.PlaylistImportReplaceTitle(rp.title), width: 560}, func() {
-			keyboard(ui.TextInput(rp.query), fieldFind).OnSubmit(func() {
+			s.keyboard(ui.TextInput(rp.query), fieldFind).OnSubmit(func() {
 				if strings.TrimSpace(rp.query.Peek()) != "" {
 					s.searchImportReplace(rp)
 				}

@@ -255,7 +255,7 @@ func (s *shell) spotifyCookieSignIn(busy bool) {
 				})
 			})
 			s.row(locales.AccountSettingsYouTubeProfileTitle(), locales.AccountSettingsYouTubeProfileDesc(), func() {
-				keyboard(ui.TextInput(sc.profile), fieldCode).Placeholder(k.sentence(locales.AccountSettingsYouTubeProfilePlaceholder())).Key("spotify-profile").Style(style.Width(260)).Label(locales.AccountSettingsYouTubeProfileTitle())
+				s.keyboard(ui.TextInput(sc.profile), fieldCode).Placeholder(k.sentence(locales.AccountSettingsYouTubeProfilePlaceholder())).Key("spotify-profile").Style(style.Width(260)).Label(locales.AccountSettingsYouTubeProfileTitle())
 			})
 			ui.Row().Style(style.Padding(12, 0)).Children(func() {
 				label := locales.AccountSettingsSpotifyImportButton()
@@ -281,8 +281,8 @@ func (s *shell) spotifyCookieSignIn(busy bool) {
 			// A text area of a code, as keyboard gives a text field. Scrolling
 			// in it goes on to the page without pulling it.
 			s.scrollsAlone(func() {
-				ui.TextArea(sc.pasted).Capitalize(ui.CapitalizeNone).Autocorrect(false).Placeholder("sp_dc=…").
-					Key("spotify-spdc").Style(style.Height(88), style.MaxWidth(720)).Label(locales.AccountSettingsSpotifyPasteSPDCLabel())
+				s.keepsClear(ui.TextArea(sc.pasted).Capitalize(ui.CapitalizeNone).Autocorrect(false).Placeholder("sp_dc=…").
+					Key("spotify-spdc").Style(style.Height(88), style.MaxWidth(720)).Label(locales.AccountSettingsSpotifyPasteSPDCLabel()))
 			})
 			label := locales.AccountSettingsSpotifyPasteSPDCButton()
 			if s.signingIn == "spotify-spdc" {
@@ -429,7 +429,7 @@ func (s *shell) youtubeCookieSignIn(busy bool) {
 			})
 		})
 		s.row(locales.AccountSettingsYouTubeProfileTitle(), locales.AccountSettingsYouTubeProfileDesc(), func() {
-			keyboard(ui.TextInput(yc.profile), fieldCode).Placeholder(k.sentence(locales.AccountSettingsYouTubeProfilePlaceholder())).Key("youtube-profile").Style(style.Width(260)).Label(locales.AccountSettingsYouTubeProfileTitle())
+			s.keyboard(ui.TextInput(yc.profile), fieldCode).Placeholder(k.sentence(locales.AccountSettingsYouTubeProfilePlaceholder())).Key("youtube-profile").Style(style.Width(260)).Label(locales.AccountSettingsYouTubeProfileTitle())
 		})
 		ui.Row().Style(style.Padding(12, 0)).Children(func() {
 			label := locales.AccountSettingsYouTubeImportButton()
@@ -452,8 +452,8 @@ func (s *shell) youtubeCookieSignIn(busy bool) {
 			ui.Text(locales.AccountSettingsYouTubePasteTitle()).Style(style.FontSize(k.bodySize()))
 			ui.Text(locales.AccountSettingsYouTubePasteDesc()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted), style.MaxWidth(720))
 			s.scrollsAlone(func() {
-				ui.TextArea(yc.pasted).Capitalize(ui.CapitalizeNone).Autocorrect(false).Placeholder("SAPISID=…; SID=…").
-					Key("youtube-cookies").Style(style.Height(88), style.MaxWidth(720)).Label(locales.AccountSettingsYouTubeCookieLabel())
+				s.keepsClear(ui.TextArea(yc.pasted).Capitalize(ui.CapitalizeNone).Autocorrect(false).Placeholder("SAPISID=…; SID=…").
+					Key("youtube-cookies").Style(style.Height(88), style.MaxWidth(720)).Label(locales.AccountSettingsYouTubeCookieLabel()))
 			})
 			label := locales.AccountSettingsYouTubePasteButton()
 			if s.signingIn == "youtube-paste" {
@@ -697,10 +697,10 @@ func (s *shell) lastfmAccount(lf app.LastfmAccount) {
 				}
 			})
 			s.row(locales.AccountSettingsAPIKey(), "", func() {
-				keyboard(ui.TextInput(lfKey.text), fieldCode).Placeholder(locales.AccountSettingsCharsPlaceholder()).Key("lastfm-key").Style(style.Width(260)).Label(locales.AccountSettingsAPIKey())
+				s.keyboard(ui.TextInput(lfKey.text), fieldCode).Placeholder(locales.AccountSettingsCharsPlaceholder()).Key("lastfm-key").Style(style.Width(260)).Label(locales.AccountSettingsAPIKey())
 			})
 			s.row(locales.AccountSettingsSharedSecret(), "", func() {
-				keyboard(ui.TextInput(lfSecret.text), fieldCode).Password(true).Placeholder(locales.AccountSettingsCharsPlaceholder()).Key("lastfm-secret").Style(style.Width(260)).Label(locales.AccountSettingsSharedSecret())
+				s.keyboard(ui.TextInput(lfSecret.text), fieldCode).Password(true).Placeholder(locales.AccountSettingsCharsPlaceholder()).Key("lastfm-secret").Style(style.Width(260)).Label(locales.AccountSettingsSharedSecret())
 			})
 			busy := s.signingIn == "lastfm"
 			label := locales.AccountSettingsConnectButton()
@@ -734,7 +734,7 @@ func (s *shell) steps(steps ...func()) {
 		for i, step := range steps {
 			ui.Row().Style(style.Gap(10), style.Align(style.Start)).Children(func() {
 				ui.Textf("%d.", i+1).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted), style.Width(20), style.NoShrink(true))
-				ui.RichText(func() { step() }).Style(style.FontSize(k.bodySize()), style.Grow(1), style.MinWidth(0))
+				s.linkedText(func() { step() }).Style(style.FontSize(k.bodySize()), style.Grow(1), style.MinWidth(0))
 			})
 		}
 	})

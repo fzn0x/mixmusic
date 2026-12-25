@@ -70,7 +70,7 @@ func (s *shell) cachedSection() {
 	section := ui.Column().Key("downloads-cached").Style(style.Margin(32, 0, 0))
 	if s.cached.reveal {
 		s.cached.reveal = false
-		section.ScrollIntoView(ui.ScrollIntoViewOptions{})
+		s.scrollTo(section, ui.ScrollIntoViewOptions{})
 	}
 	section.Children(func() {
 		s.sectionHead(locales.DownloadsCachedTitle(), nil)

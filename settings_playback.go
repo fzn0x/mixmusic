@@ -71,7 +71,7 @@ func (s *shell) spotifyTrackSettings() {
 		switch {
 		case !signedIn:
 			s.found("", locales.PlaybackSignInSpotify(locales.SettingsTabAccounts()), func() {
-				ui.RichText(func() {
+				s.linkedText(func() {
 					inlineMessage(locales.PlaybackSignInSpotify(mark(0, locales.SettingsTabAccounts())), func(text string) {
 						s.linkOf(text, "/settings/accounts")
 					})

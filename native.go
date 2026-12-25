@@ -956,7 +956,7 @@ func (s *shell) promptDialog() {
 			}
 		}
 		s.dialog(open, dialogOptions{key: "prompt", title: s.lk.words(p.title)}, func() {
-			keyboard(ui.TextInput(p.value), fieldName).Placeholder(s.lk.sentence(p.label)).OnSubmit(ok).Key("prompt").AutoFocus().Label(p.label).Style(fieldWidth(360))
+			s.keyboard(ui.TextInput(p.value), fieldName).Placeholder(s.lk.sentence(p.label)).OnSubmit(ok).Key("prompt").AutoFocus().Label(p.label).Style(fieldWidth(360))
 			if p.check != nil {
 				s.pointerKeys(ui.Checkbox(p.check.on, p.check.label).Key("prompt-check"))
 			}

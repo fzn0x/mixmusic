@@ -572,7 +572,7 @@ func (s *shell) newTagField(key string, name *ui.Signal[string], tags []library.
 			made(t)
 			s.touch()
 		}
-		keyboard(ui.TextInput(name).Placeholder(k.sentence(label)).MaxLength(library.MaxTagName).OnSubmit(add), fieldName).
+		s.keyboard(ui.TextInput(name).Placeholder(k.sentence(label)).MaxLength(library.MaxTagName).OnSubmit(add), fieldName).
 			Key(key+"-name").Label(label).Style(style.Width(260), style.Shrink(1), style.MinWidth(160))
 		s.dialogButton(key+"-add", locales.LibraryTagsAdd(), false).Disabled(func() bool { return library.TagName(name.Get()) == "" }).OnClick(add)
 	})
@@ -835,7 +835,7 @@ func (s *shell) editTagView(open *ui.Signal[bool], t library.Tag) {
 	s.dialog(open, dialogOptions{key: "manage-tags-edit", title: locales.LibraryTagsEditTitle(), width: 520}, func() {
 		ui.Column().Style(style.Gap(6)).Children(func() {
 			ui.Text(locales.LibraryTagsName()).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
-			keyboard(ui.TextInput(v.rename()).MaxLength(library.MaxTagName).OnSubmit(func() { s.renameTag(t) }), fieldName).
+			s.keyboard(ui.TextInput(v.rename()).MaxLength(library.MaxTagName).OnSubmit(func() { s.renameTag(t) }), fieldName).
 				Key("tag-name").Label(locales.LibraryTagsName()).Style(style.Width(320), style.Shrink(1), style.MinWidth(160))
 			ui.Text(locales.LibraryTagsOnCount(len(t.Items))).Style(style.FontSize(k.smallSize()), style.TextColor(k.muted))
 		})

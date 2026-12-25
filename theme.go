@@ -43,10 +43,16 @@ type look struct {
 	// through, as Aurora's glass does.
 	raised style.Color
 
-	radius, radiusSm float32
-	body, display    string
-	scale            float32
-	compact          bool
+	// pane is the tint of the glass of the Glass layout, and of the dialogs
+	// of a theme of glass panes (glass.go).
+	pane style.Color
+
+	// radiusMd rounds the menus the app draws.
+	radius, radiusMd, radiusSm float32
+
+	body, display string
+	scale         float32
+	compact       bool
 	// phone is set while the main window takes the phone's layout, whose
 	// measures layoutOf gives (#889).
 	phone bool
@@ -61,9 +67,13 @@ type look struct {
 	// and the search box fully; tonal fills controls rather than outlining
 	// them; cards sets covers in filled cards; floating floats the player
 	// bar over the window's foot.
-	pill, tonal, cards, floating bool
-	headings                     headingStyle
-	motion                       motionStyle
+	// glass has the panels translucent over one ground (glass.go), and margin
+	// is the room around the player bar where it floats.
+	pill, tonal, cards, floating, glass bool
+
+	margin   float32
+	headings headingStyle
+	motion   motionStyle
 	// selected fills what is chosen, as the current page and the track
 	// that plays, and selectedText and selectedSub ink it: the accent, or,
 	// with tonal controls, a quieter fill. tonalFill fills the secondary
@@ -119,7 +129,7 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 	}
 	// The accent: the artwork's, the user's, or the theme's.
 	pick := s.Accent
-	if s.DynamicAccent && artwork != "" {
+	if artwork != "" && s.DynamicAccent {
 		pick = artwork
 	}
 	// The Material themes make all their colours of it, as their seed,
@@ -166,6 +176,9 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 	if fromFile != nil {
 		p.keepReadable(whiteTiles)
 	}
+	if design.glass {
+		p.glassSurfaces()
+	}
 	bg, text := p.bg, p.text
 	k := look{dark: mode == "dark", systemDark: dark, scale: float32(s.FontScale), compact: s.Density == settings.DensityCompact}
 	if fromFile != nil {
@@ -210,6 +223,7 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 	k.outline = col(alpha(text, 0.85))
 	k.scrim = col(alpha(bg, 0.72))
 	k.raised = col(over(p.surface2, bg))
+	k.pane = col(glassTint(over(p.surface2, bg), over(text, bg), over(p.muted, bg)))
 	k.radius = cssLength(th.Radius)
 	k.body, k.display = themeFaces(th)
 	// The typeface the user chose, apart for the text and the titles, in

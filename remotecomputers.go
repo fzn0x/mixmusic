@@ -82,6 +82,7 @@ func (s *shell) remoteComputersPage() {
 						Keyboard(ui.KeyboardURL).Capitalize(ui.CapitalizeNone).Autocorrect(false).
 						ReturnKey(ui.ReturnGo)
 					in.OnSubmit(add)
+					s.keepsClear(in.Element)
 					in.Key("remote-address").Style(style.Grow(1), style.MinWidth(0)).Label(locales.RemotePhoneAddress())
 					s.button("remote-add", locales.RemotePhoneAdd(), true).Disabled(func() bool { return v.busy || !typed() }).OnClick(add)
 				})

@@ -52,7 +52,7 @@ func (s *shell) windowSettings() {
 		s.found(locales.ArrangePlayerBar(), windowWords, func() {
 			col := ui.Column().Key("arrange-bar")
 			if reveal {
-				col.ScrollIntoView(ui.ScrollIntoViewOptions{})
+				s.scrollTo(col, ui.ScrollIntoViewOptions{})
 			}
 			col.Children(func() {
 				s.windowEditor(windowEditor{

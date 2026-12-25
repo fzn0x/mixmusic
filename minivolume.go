@@ -25,7 +25,6 @@ const miniVolumeLinger = 400 * time.Millisecond
 // focus leave the button.
 func (s *shell) miniVolume() {
 	c := ui.Current()
-	k := &s.lk
 	b := s.wheelVolume(s.untippedIconButtonLive("mini-mute",
 		func() string { name, _ := muteOf(s.play.Get()); return name },
 		func() string { _, label := muteOf(s.play.Get()); return label }, never, 16))
@@ -81,8 +80,9 @@ func (s *shell) miniVolume() {
 		}
 	})
 	ui.PopoverBase(b, open, func(panel ui.Element) {
-		panel.Style(style.MarginY(4), style.Padding(4, 10), style.Radius(k.radiusSm), style.Background(k.raised), style.BorderWidth(1), style.BorderColor(k.border),
+		panel.Style(style.MarginY(4), style.Padding(4, 10),
 			style.Shadow(style.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: -8, Color: style.RGBA(0, 0, 0, 0.45)}))
+		s.menuFace(panel)
 		s.wheelVolume(panel)
 		panel.OnHover(onPanel.Set)
 		panel.Children(func() {

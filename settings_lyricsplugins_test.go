@@ -17,12 +17,22 @@ import (
 // keeps its place while its plugin is off, as the others move.
 func TestLyricsSourcesOfPlugins(t *testing.T) {
 	s, tt := lyricsSourcesShell(t)
-	followApp(t, s)
-	add := func() func() {
-		return s.a.AddLyricsSource(app.PluginLyricsSource{Plugin: "more-lyrics", PluginName: "More Lyrics", ID: "archive", Name: "Archive",
-			Get: func(context.Context, media.Track, lyrics.Query) (lyrics.Lyrics, error) {
-				return lyrics.Lyrics{}, lyrics.ErrNotFound
-			}})
+	// The window follows the app as the plugin's source comes and goes, and not
+	// as a row drags: the apps of other tests tell it of their changes too, and
+	// one told between the press and the drag made the rows again, which ended it.
+	followed := func(change func()) {
+		defer s.a.Watch(func() { s.update(s.refresh) })()
+		change()
+	}
+	add := func() (remove func()) {
+		var gone func()
+		followed(func() {
+			gone = s.a.AddLyricsSource(app.PluginLyricsSource{Plugin: "more-lyrics", PluginName: "More Lyrics", ID: "archive", Name: "Archive",
+				Get: func(context.Context, media.Track, lyrics.Query) (lyrics.Lyrics, error) {
+					return lyrics.Lyrics{}, lyrics.ErrNotFound
+				}})
+		})
+		return func() { followed(gone) }
 	}
 	remove := add()
 	t.Cleanup(func() { remove() })
@@ -55,7 +65,7 @@ func TestLyricsSourcesOfPlugins(t *testing.T) {
 
 	// Its plugin off, the row goes, and its place stays as another moves.
 	remove()
-	tt.Frame()
+	answered(t, s, tt)
 	if _, ok := tt.Find(row); ok {
 		t.Error("the row stays with its plugin off")
 	}

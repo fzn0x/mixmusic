@@ -326,6 +326,9 @@ type shell struct {
 	// artistPivot is the pivot chosen on the page of the artist artistOf.
 	artistPivot int
 	searchScope int
+	// segmentLines are the controls of segments a phone showed, by page and
+	// key (segmented).
+	segmentLines map[string]*segmentLine
 	// loadStamp counts the answers of loads, and the loads forgotten, as
 	// what the library search follows to keep its index current
 	// (librarysearch.go).
@@ -581,7 +584,7 @@ func newShell(a *app.App, p *player.Player) *shell {
 		wells: map[string]*colorWell{}, tools: map[string]*trackTool{}, keeping: map[string]bool{}, licenseOpen: -1,
 		mountedViews: map[*plugins.View]bool{},
 		canvasSizes:  map[*plugins.Canvas][2]float32{}, cssColors: map[string]style.Color{}, svgs: map[string]*ui.SVG{},
-		shown: map[string]bool{}, showing: map[string]bool{}, missingMemos: map[string]missingMemo{}}
+		shown: map[string]bool{}, showing: map[string]bool{}, segmentLines: map[string]*segmentLine{}, missingMemos: map[string]missingMemo{}}
 	s.here.visits = []*visit{{path: s.router.Path()}}
 	s.router.BeforeNavigate = s.visited
 	s.newSignals()

@@ -347,6 +347,8 @@ type App struct {
 	steps mixSteps
 
 	presence presence
+	// nowQuality is the quality of what plays (nowquality.go).
+	nowQuality nowQuality
 	// overlay serves what plays to the overlays of streams, and takes the
 	// programs' commands (overlay.go, control.go).
 	overlay overlayHost
@@ -512,7 +514,7 @@ func New(opts Options) (*App, error) {
 	a := &App{opts: opts, lastCrash: opts.LastCrash}
 	a.here.a = a
 	a.presence.artistOf = (&Catalog{a}).DiscordArtistImage
-	a.presence.qualityOf = (&Player{a}).DiscordQuality
+	a.presence.qualityOf = a.discordQualityNow
 	a.presence.tv = opts.TVApp
 	a.global.repeats = runtime.GOOS == "linux"
 	var err error

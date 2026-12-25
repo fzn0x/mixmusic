@@ -292,7 +292,7 @@ type TrackPlugin struct {
 // plays it, if any. It reports false for a track that plays from its
 // recording on YouTube Music, whose info the caller goes on with, info
 // naming the source.
-func (a *App) pluginTrackInfo(t media.Track, now *player.Source, info *TrackInfo) bool {
+func (a *App) pluginTrackInfo(t media.Track, now *player.Source, info *TrackInfo, read fileReader) bool {
 	info.Plugin = &TrackPlugin{Source: a.pluginSourceName(t.Source), Plugin: a.pluginName(t.Source)}
 	_, native, err := media.ParseID(t.ID)
 	if err != nil {
@@ -307,7 +307,7 @@ func (a *App) pluginTrackInfo(t media.Track, now *player.Source, info *TrackInfo
 	}
 	if !a.pluginNoCache(t.Source, native) {
 		if path, ok := a.pluginCached(t.Source, native); ok {
-			info.File = readTrackFile(FileCache, path, false)
+			info.File = read(FileCache, path, false)
 		}
 	}
 	info.engine(a, now)

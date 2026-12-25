@@ -228,7 +228,7 @@ type TrackServer struct {
 // sourcedTrackInfo is Track info of a track of the user's music server: the
 // server, the stream found last of it, and the offline cache's copy,
 // which plays it, if any.
-func (a *App) sourcedTrackInfo(t media.Track, now *player.Source, info TrackInfo) TrackInfo {
+func (a *App) sourcedTrackInfo(t media.Track, now *player.Source, info TrackInfo, read fileReader) TrackInfo {
 	c := a.serverConnection()
 	_, native, err := media.ParseID(t.ID)
 	if c == nil || err != nil {
@@ -241,7 +241,7 @@ func (a *App) sourcedTrackInfo(t media.Track, now *player.Source, info TrackInfo
 		info.Server.Bitrate, info.Server.SampleRate = s.Bitrate, s.SampleRate
 	}
 	if path, ok := a.serverCached(c, native, q, a.offline() || c.isDown()); ok {
-		info.File = readTrackFile(FileCache, path, false)
+		info.File = read(FileCache, path, false)
 	}
 	info.engine(a, now)
 	return info

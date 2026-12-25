@@ -45,7 +45,7 @@ type presence struct {
 
 	// artistOf and qualityOf find what the status shows that the player's
 	// report doesn't tell (discordextras.go): the artist's picture, which
-	// asks the service, and the format and bitrate. The App sets them;
+	// asks the service, and the quality of what plays. The App sets them;
 	// without them the status shows neither.
 	artistOf  func(ctx context.Context, t media.Track) (string, error)
 	qualityOf func(t media.Track) string
@@ -54,18 +54,7 @@ type presence struct {
 	artists  map[string]string
 	fetching map[string]bool
 	asked    map[string]time.Time
-	// quality is what qualityOf told of the track qualityFor, when it
-	// asked, which it does again, while it knows nothing, every
-	// qualityRetry.
-	quality    string
-	qualityFor string
-	qualityAt  time.Time
 }
-
-// qualityRetry is how long presence waits to ask for the quality of a
-// track again while it isn't known: Track info reads the file of the
-// track, which is not for every report.
-const qualityRetry = 5 * time.Second
 
 // artistRetry is how long presence waits to ask for an artist's picture
 // again after the service failed to tell it.
@@ -98,6 +87,16 @@ func (p *presence) update(d settings.Desktop, np NowPlaying) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.updateLocked(d, np)
+}
+
+// qualityChanged tells Discord of the quality of what plays, once it is
+// known or changes, when the status shows it.
+func (p *presence) qualityChanged() {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if r := p.last; r != nil && discordUses(r.d, "quality") {
+		p.updateLocked(r.d, r.now())
+	}
 }
 
 // presenceApp is the Discord application the status shows as: d's, or on
@@ -271,10 +270,7 @@ func (p *presence) extras(d settings.Desktop, np NowPlaying, now time.Time) Disc
 		return x
 	}
 	if p.qualityOf != nil && discordUses(d, "quality") {
-		if p.qualityFor != t.ID || (p.quality == "" && now.Sub(p.qualityAt) >= qualityRetry) {
-			p.qualityFor, p.quality, p.qualityAt = t.ID, p.qualityOf(*t), now
-		}
-		x.Quality = p.quality
+		x.Quality = p.qualityOf(*t)
 	}
 	if p.artistOf != nil && discordWantsArtist(d) && len(t.Artists) > 0 && t.Artists[0].ID != "" {
 		id := t.Artists[0].ID

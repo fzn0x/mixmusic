@@ -184,7 +184,16 @@ var engineLoaded = func(a *App) (audio.Loaded, bool) {
 // reads the file the track plays from, and asks no service: of a track
 // that didn't play, it may know no more than where it comes from.
 func (p *Player) TrackInfo(ctx context.Context, t media.Track, now *player.Source) (TrackInfo, error) {
-	a := p.a
+	return p.a.trackInfo(ctx, t, now, readTrackFile)
+}
+
+// fileReader tells of the file at path, which a track plays from, with its
+// tags, when withTags: readTrackFile reads it, and sizedTrackFile, of what
+// plays now, doesn't.
+type fileReader func(kind FileKind, path string, withTags bool) *TrackFile
+
+// trackInfo is TrackInfo, which tells of a file as read does.
+func (a *App) trackInfo(ctx context.Context, t media.Track, now *player.Source, read fileReader) (TrackInfo, error) {
 	st := a.settings.Get()
 	info := TrackInfo{Plays: PlaysEngine, Playing: now != nil, EvenLoudness: st.Loudness, Levelling: st.Normalize,
 		LoudnessLevel: float64(st.LoudnessLevel)}
@@ -193,7 +202,7 @@ func (p *Player) TrackInfo(ctx context.Context, t media.Track, now *player.Sourc
 		// cache holds it (#925).
 		if e, ok := a.shareEntry(t.ID); ok && a.cache != nil {
 			if p, _, ok := a.cache.Find(shareCacheKey(e)); ok {
-				info.File = readTrackFile(FileCache, p, true)
+				info.File = read(FileCache, p, true)
 			}
 		}
 		info.engine(a, now)
@@ -204,19 +213,19 @@ func (p *Player) TrackInfo(ctx context.Context, t media.Track, now *player.Sourc
 		if !ok {
 			return TrackInfo{}, wordedLater("not a file of this computer: "+t.ID, locales.TrackInfoFileNotFound, nil)
 		}
-		info.File = readTrackFile(FileMusic, path, true)
+		info.File = read(FileMusic, path, true)
 		info.fileLoudness(a, path)
 		info.engine(a, now)
 		return info, ctx.Err()
 	}
-	if t.Source.FromPlugin() && a.pluginTrackInfo(t, now, &info) {
+	if t.Source.FromPlugin() && a.pluginTrackInfo(t, now, &info, read) {
 		return info, ctx.Err()
 	}
 	if t.Source == media.SourceServer {
-		return a.sourcedTrackInfo(t, now, info), ctx.Err()
+		return a.sourcedTrackInfo(t, now, info, read), ctx.Err()
 	}
 	if path, ok := a.ownPath(t, now); ok {
-		info.File = readTrackFile(FileOwn, path, true)
+		info.File = read(FileOwn, path, true)
 		info.fileLoudness(a, path)
 		info.engine(a, now)
 		return info, ctx.Err()
@@ -246,9 +255,9 @@ func (p *Player) TrackInfo(ctx context.Context, t media.Track, now *player.Sourc
 	// its end, from YouTube (#955).
 	signedOut := now != nil && strings.HasSuffix(now.URL, stream.SignedOutSuffix)
 	if path, ok := a.downloads.Snapshot().VideoFile(plays); ok && !info.Surround && !signedOut {
-		info.File = readTrackFile(FileDownload, path, false)
+		info.File = read(FileDownload, path, false)
 	} else if path, _, ok := a.cache.Find(key); ok && !signedOut {
-		info.File = readTrackFile(FileCache, path, false)
+		info.File = read(FileCache, path, false)
 	} else {
 		known := a.resolver.Known
 		switch {

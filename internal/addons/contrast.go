@@ -1,0 +1,90 @@
+package addons
+
+import (
+	"errors"
+	"fmt"
+	"image/color"
+	"math"
+	"strings"
+
+	"github.com/fzn0x/mixmusic/internal/colors"
+)
+
+// MinContrast is the contrast ratio the words of a theme need with what
+// MixMusic sets them on: WCAG's for text, at level AA.
+const MinContrast = 4.5
+
+// inkedPairs are the pairs of colours a theme's words are read in: each ink,
+// on its grounds. text-muted isn't measured on surface-3, where MixMusic
+// sets it only as it reads there (newLook).
+var inkedPairs = []struct {
+	ink     string
+	grounds []string
+	// fills tells that the grounds are fills of their own, which a theme
+	// may change rather than the ink.
+	fills bool
+}{
+	{ink: "text", grounds: []string{"bg", "surface", "surface-2", "surface-3"}},
+	{ink: "text-muted", grounds: []string{"bg", "surface", "surface-2"}},
+	{ink: "danger", grounds: []string{"bg"}},
+	{ink: "success", grounds: []string{"bg"}},
+	{ink: "accent-text", grounds: []string{"accent"}, fills: true},
+	{ink: "tile-text", grounds: []string{"tile-1", "tile-2", "tile-3", "tile-4"}, fills: true},
+}
+
+// CheckContrast measures the colours a theme's words are read in, and tells
+// of every pair under MinContrast: which it is, its ratio, and the nearest
+// colour that reads. A translucent colour is taken as it shows over bg.
+// Validate doesn't call it: a theme of the user's own may look as they like.
+func (t Theme) CheckContrast() error {
+	var errs []error
+	shown := map[string]color.NRGBA{}
+	for _, key := range ColorKeys {
+		c, ok := colors.Parse(t.Colors[key])
+		if !ok {
+			errs = append(errs, fmt.Errorf("colors.%s, %q, can't be read as a color", key, t.Colors[key]))
+			continue
+		}
+		shown[key] = c
+	}
+	if len(errs) > 0 {
+		return errors.Join(errs...)
+	}
+	bg := shown["bg"]
+	bg.A = 255 // as the window's ground is, whatever a theme says
+	shown["bg"] = bg
+	for _, p := range inkedPairs {
+		grounds := make([]color.NRGBA, len(p.grounds))
+		inks := make([]color.NRGBA, len(p.grounds))
+		for i, g := range p.grounds {
+			grounds[i] = colors.Over(shown[g], bg)
+			inks[i] = colors.Over(shown[p.ink], grounds[i])
+		}
+		for i, g := range p.grounds {
+			ratio := colors.Contrast(inks[i], grounds[i])
+			if ratio >= MinContrast {
+				continue
+			}
+			var fixes []string
+			if c, ok := colors.Nearest(inks[i], MinContrast, grounds...); ok {
+				fixes = append(fixes, p.ink+" "+hex(c))
+			}
+			if c, ok := colors.Nearest(grounds[i], MinContrast, inks[i]); ok && p.fills {
+				fixes = append(fixes, g+" "+hex(c))
+			}
+			err := fmt.Sprintf("%s %s on %s %s has a contrast of %s:1, under %v:1", p.ink, t.Colors[p.ink], g, t.Colors[g], floored(ratio), MinContrast)
+			if len(fixes) > 0 {
+				err += "; the nearest that reads: " + strings.Join(fixes, ", or ")
+			}
+			errs = append(errs, errors.New(err))
+		}
+	}
+	return errors.Join(errs...)
+}
+
+// floored is a ratio to two decimals, never rounded up: one just under a
+// minimum doesn't show as the minimum.
+func floored(ratio float64) string { return fmt.Sprintf("%.2f", math.Floor(ratio*100)/100) }
+
+// hex is an opaque colour as themes write it.
+func hex(c color.NRGBA) string { return fmt.Sprintf("#%02x%02x%02x", c.R, c.G, c.B) }

@@ -1,7 +1,7 @@
 // Command registry builds the index of the community's themes and plugins
 // that MixMusic's marketplace reads, community/registry-2.json, of
 // community/themes and community/plugins, and checks every add-on on the
-// way. Apps download the add-ons from the registry branch, where the
+// way, the contrast of the themes' colours too. Apps download the add-ons from the registry branch, where the
 // Registry workflow publishes them: the plugins' JavaScript, compiled from
 // their TypeScript by `bun run build:plugins`, which main doesn't keep.
 //
@@ -191,6 +191,9 @@ func entry(dir string, kind addons.Kind, name string) (addons.Entry, error) {
 	case addons.KindTheme:
 		t, err := addons.ParseTheme(data)
 		if err != nil {
+			return e, err
+		}
+		if err := t.CheckContrast(); err != nil {
 			return e, err
 		}
 		e = addons.Entry{ID: t.ID, Name: t.Name, Version: t.Version, Author: t.Author, Description: t.Description, Preview: t.Preview, Colors: t.Colors}

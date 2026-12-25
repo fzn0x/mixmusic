@@ -158,8 +158,8 @@ type Appearance struct {
 	NowPlayingGround Ground `json:"nowPlayingGround"`
 	// GlassGround is the ground of the now playing page in the Glass layout,
 	// which lays a moving cover behind the whole window: one of its own, so
-	// that what is chosen for the glass doesn't stay in the other layouts.
-	// Settings from before it have NowPlayingGround's.
+	// that what is chosen for the glass doesn't stay in the other layouts. It
+	// is the moving cover at first.
 	GlassGround Ground `json:"glassGround"`
 	// GroundUnderBar lays the now playing ground under the player bar too, on
 	// every page: Under the player bar too. It is off at first.
@@ -206,6 +206,7 @@ func defaultAppearance() Appearance {
 	a.LighterOnBattery = true
 	a.Density = DensityComfortable
 	a.Layout = LayoutBlend
+	a.GlassGround = GroundMoving
 	a.Panel = "queue"
 	a.Background = defaultBackground()
 	a.FontScale = 1
@@ -258,7 +259,7 @@ func (a Appearance) clean(d Appearance) Appearance {
 	}
 	a.TextFont, a.TitleFont = cleanFont(a.TextFont), cleanFont(a.TitleFont)
 	if !slices.Contains(Grounds, a.GlassGround) {
-		a.GlassGround = GroundTheme
+		a.GlassGround = d.GlassGround
 	}
 	if !slices.Contains(Grounds, a.NowPlayingGround) {
 		a.NowPlayingGround = GroundTheme

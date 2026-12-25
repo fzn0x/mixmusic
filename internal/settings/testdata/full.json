@@ -19,7 +19,7 @@
   "fontScale": 1.1,
   "zoom": 1.25,
   "nowPlayingGround": "drifting-lights",
-  "glassGround": "moving-cover",
+  "glassGround": "blur",
   "groundUnderBar": true,
   "groundBeat": true,
   "sidebarCollapsed": true,

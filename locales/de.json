@@ -277,7 +277,7 @@
   "appearanceLayoutExpressive": "Expressive",
   "appearanceLayoutExpressiveDescription": "Verspielt und bunt: getönte Flächen, große runde Formen, Pillen-Buttons, eine schwebende Player-Leiste und federnde Bewegung. Die Material-Designs passen dazu, ihre Farben stammen vom Cover.",
   "appearanceLayoutGlass": "Glas",
-  "appearanceLayoutGlassDescription": "Milchglas über einem Hintergrund hinter dem ganzen Fenster: Die Seiten laufen unter der oberen Leiste und einer schwebenden Playerleiste durch, die sie unscharf zeigen. Mit „Bewegtes Cover“ bei „Hintergrund der aktuellen Wiedergabe“ fließen die Farben des Covers hinter allem.",
+  "appearanceLayoutGlassDescription": "Milchglas über einem Hintergrund hinter dem ganzen Fenster: Die Seiten laufen unter der oberen Leiste und einer schwebenden Playerleiste durch, die sie unscharf zeigen. Anfangs steht „Hintergrund der aktuellen Wiedergabe“ auf „Bewegtes Cover“: Die Farben des Covers fließen hinter allem.",
   "appearanceLayoutTiles": "Tiles",
   "appearanceLayoutTilesDescription": "Flache Kacheln, riesige helle Kleinbuchstaben-Wörter und umrandete Kästen, wie MixMusic zuerst war.",
   "appearanceLayoutTitle": "Layout",

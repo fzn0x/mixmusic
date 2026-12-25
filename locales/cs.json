@@ -277,7 +277,7 @@
   "appearanceLayoutExpressive": "Expressive",
   "appearanceLayoutExpressiveDescription": "Hravé a barevné: tónové výplně, velké zaoblené tvary, tlačítka ve tvaru pilulky, plovoucí panel přehrávače a pružný pohyb. Hodí se k němu motivy Material, jejichž barvy vycházejí z barev obalu.",
   "appearanceLayoutGlass": "Sklo",
-  "appearanceLayoutGlassDescription": "Matné sklo nad jedním pozadím za celým oknem: stránky procházejí pod horní lištou a plovoucí lištou přehrávače, které je rozostřují. S volbou „Pohyblivý obal“ v nastavení „Pozadí stránky Právě hraje“ plynou barvy obalu za vším.",
+  "appearanceLayoutGlassDescription": "Matné sklo nad jedním pozadím za celým oknem: stránky procházejí pod horní lištou a plovoucí lištou přehrávače, které je rozostřují. Na začátku je v nastavení „Pozadí stránky Právě hraje“ volba „Pohyblivý obal“: barvy obalu plynou za vším.",
   "appearanceLayoutTiles": "Tiles",
   "appearanceLayoutTilesDescription": "Ploché dlaždice, obří tenká slova malými písmeny a obrysové rámečky, jak vypadal MixMusic na začátku.",
   "appearanceLayoutTitle": "Rozvržení",

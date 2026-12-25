@@ -117,9 +117,10 @@ func TestNowPlayingGround(t *testing.T) {
 	}
 }
 
-// TestGlassGroundStaysInGlass chooses Moving cover in Settings in the Glass
-// layout: the now playing page lies on it there, and on the theme's ground in
-// every other layout, whose own choice the Glass layout doesn't take either.
+// TestGlassGroundStaysInGlass starts the Glass layout, which lays the now
+// playing page on the moving cover, and chooses another ground there and that
+// one again: every other layout keeps to the theme's ground, and the Glass
+// layout doesn't take what is chosen in them either.
 func TestGlassGroundStaysInGlass(t *testing.T) {
 	s, tt := groundShell(t, settings.GroundTheme, false)
 	wears := func(l settings.Layout) {
@@ -148,9 +149,21 @@ func TestGlassGroundStaysInGlass(t *testing.T) {
 		show(s, tt, "/now-playing")
 		return pixel(tt, 1197, 400) != nrgba(s.lk.bg)
 	}
+	underBar := func() bool {
+		show(s, tt, "/settings/appearance")
+		_, ok := tt.AccessByRole(ui.RoleSwitch, locales.AppearanceGroundUnderBar())
+		return ok
+	}
 	wears(settings.LayoutGlass)
+	if underBar() {
+		t.Error("the moving cover behind the whole window has a switch for the player bar")
+	}
+	if !covered() || chosen() != locales.AppearanceGroundMoving() {
+		t.Errorf("the Glass layout starts on %q", chosen())
+	}
+	choose(locales.AppearanceGroundTheme())
 	if covered() {
-		t.Fatal("the Glass layout starts on a ground of the cover")
+		t.Error("the theme's ground chosen in the Glass layout doesn't show there")
 	}
 	choose(locales.AppearanceGroundMoving())
 	if !covered() {
@@ -168,6 +181,9 @@ func TestGlassGroundStaysInGlass(t *testing.T) {
 	choose(locales.AppearanceGroundColor())
 	if !covered() {
 		t.Error("the colour chosen in the Blend layout doesn't show there")
+	}
+	if !underBar() {
+		t.Error("the colour chosen in the Blend layout has no switch for the player bar")
 	}
 	if set := s.svc.Preferences.Get(); set.NowPlayingGround != settings.GroundColor || set.GlassGround != settings.GroundMoving {
 		t.Errorf("kept %q, and %q for the Glass layout", set.NowPlayingGround, set.GlassGround)

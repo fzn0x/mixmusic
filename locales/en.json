@@ -1042,7 +1042,7 @@
   "@appearanceLayoutGlass": {
     "description": "A choice of Settings › Appearance › Layout, beside Blend, Expressive, Crate and Tiles: glass, the material."
   },
-  "appearanceLayoutGlassDescription": "Frosted glass over one ground behind the whole window: the pages run under the top bar and a floating player bar, which blur them. With Moving cover as the Now playing ground, the cover's colours flow behind everything.",
+  "appearanceLayoutGlassDescription": "Frosted glass over one ground behind the whole window: the pages run under the top bar and a floating player bar, which blur them. It starts with Moving cover as its Now playing ground: the cover's colours flow behind everything.",
   "@appearanceLayoutGlassDescription": {
     "description": "What the layout Glass looks like, under its name. Moving cover is a choice of Now playing ground (appearanceGroundMoving): name both as they are named there."
   },

@@ -279,7 +279,7 @@
   "appearanceLayoutExpressive": "表现",
   "appearanceLayoutExpressiveDescription": "活泼多彩：色调填充、大圆角造型、胶囊按钮、悬浮的播放栏和弹性动效。Material 主题与之搭配，其颜色取自封面。",
   "appearanceLayoutGlass": "玻璃",
-  "appearanceLayoutGlassDescription": "整个窗口后面是同一个背景，上面覆着磨砂玻璃：页面从顶栏和悬浮的播放栏下方滑过，透过它们变得模糊。将“正在播放页面背景”设为“流动封面”时，封面的颜色会在一切后面流动。",
+  "appearanceLayoutGlassDescription": "整个窗口后面是同一个背景，上面覆着磨砂玻璃：页面从顶栏和悬浮的播放栏下方滑过，透过它们变得模糊。“正在播放页面背景”最初为“流动封面”，封面的颜色会在一切后面流动。",
   "appearanceLayoutTiles": "磁贴",
   "appearanceLayoutTilesDescription": "扁平磁贴、巨大的细体小写文字和描边方框，与 MixMusic 最初的样子一致。",
   "appearanceLayoutTitle": "布局",

@@ -277,7 +277,7 @@
   "appearanceLayoutExpressive": "Expressive",
   "appearanceLayoutExpressiveDescription": "Vui tươi và nhiều màu sắc: nền đồng tông, hình dạng bo tròn lớn, nút hình viên thuốc, thanh trình phát nổi và chuyển động đàn hồi. Các giao diện Material đi kèm với nó, với màu sắc lấy từ ảnh bìa.",
   "appearanceLayoutGlass": "Kính",
-  "appearanceLayoutGlassDescription": "Kính mờ trên một nền duy nhất phía sau cả cửa sổ: các trang chạy bên dưới thanh trên cùng và một thanh trình phát nổi, chúng làm mờ trang. Khi chọn “Ảnh bìa chuyển động” làm nền, màu của ảnh bìa chảy phía sau mọi thứ.",
+  "appearanceLayoutGlassDescription": "Kính mờ trên một nền duy nhất phía sau cả cửa sổ: các trang chạy bên dưới thanh trên cùng và một thanh trình phát nổi, chúng làm mờ trang. Ban đầu nền là “Ảnh bìa chuyển động”: màu của ảnh bìa chảy phía sau mọi thứ.",
   "appearanceLayoutTiles": "Tiles",
   "appearanceLayoutTilesDescription": "Ô phẳng, chữ thường khổng lồ nét mảnh và khung viền, như MixMusic thuở đầu.",
   "appearanceLayoutTitle": "Bố cục",

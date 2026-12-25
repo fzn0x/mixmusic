@@ -277,7 +277,7 @@
   "appearanceLayoutExpressive": "Expressive",
   "appearanceLayoutExpressiveDescription": "Játékos és színes: tónusos kitöltések, nagy lekerekített formák, kapszula alakú gombok, lebegő lejátszósáv és rugalmas mozgás. A Material témák illenek hozzá, színeiket a borítóból kapják.",
   "appearanceLayoutGlass": "Üveg",
-  "appearanceLayoutGlassDescription": "Tejüveg egyetlen háttér fölött az egész ablak mögött: az oldalak a felső sáv és a lebegő lejátszósáv alatt futnak, amelyek elmossák őket. A „Mozgó borító” háttérrel a borító színei minden mögött áramlanak.",
+  "appearanceLayoutGlassDescription": "Tejüveg egyetlen háttér fölött az egész ablak mögött: az oldalak a felső sáv és a lebegő lejátszósáv alatt futnak, amelyek elmossák őket. Kezdetben a háttér „Mozgó borító”: a borító színei minden mögött áramlanak.",
   "appearanceLayoutTiles": "Tiles",
   "appearanceLayoutTilesDescription": "Lapos csempék, óriási vékony kisbetűs szavak és körvonalas dobozok, ahogy a MixMusic eredetileg kinézett.",
   "appearanceLayoutTitle": "Elrendezés",

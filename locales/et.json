@@ -277,7 +277,7 @@
   "appearanceLayoutExpressive": "Expressive",
   "appearanceLayoutExpressiveDescription": "Mänguline ja värviline: toonitäited, suured ümarad kujud, kapslikujulised nupud, ujuv pleieririba ja vedrutav liikumine. Materiali teemad sobivad sellega, nende värvid on tehtud kaanepildi värvidest.",
   "appearanceLayoutGlass": "Klaas",
-  "appearanceLayoutGlassDescription": "Mattklaas ühe tausta kohal kogu akna taga: lehed jooksevad ülariba ja hõljuva pleieririba alt läbi, mis neid hägustavad. Kui valid „Liikuv kaanepilt“, voolavad kaanepildi värvid kõige taga.",
+  "appearanceLayoutGlassDescription": "Mattklaas ühe tausta kohal kogu akna taga: lehed jooksevad ülariba ja hõljuva pleieririba alt läbi, mis neid hägustavad. Alguses on taust „Liikuv kaanepilt“: kaanepildi värvid voolavad kõige taga.",
   "appearanceLayoutTiles": "Tiles",
   "appearanceLayoutTilesDescription": "Lamedad paanid, hiiglaslikud heledad väiketähtedega sõnad ja piirjoontega kastid, nagu MixMusic algul oli.",
   "appearanceLayoutTitle": "Paigutus",

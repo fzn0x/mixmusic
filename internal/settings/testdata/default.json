@@ -15,7 +15,7 @@
   "fontScale": 1,
   "zoom": 1,
   "nowPlayingGround": "",
-  "glassGround": "",
+  "glassGround": "moving-cover",
   "groundUnderBar": false,
   "groundBeat": false,
   "sidebarCollapsed": false,

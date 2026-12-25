@@ -277,7 +277,7 @@
   "appearanceLayoutExpressive": "Expressive",
   "appearanceLayoutExpressiveDescription": "Giocoso e colorato: riempimenti tonali, grandi forme arrotondate, pulsanti a pillola, una barra del player fluttuante e movimento elastico. I temi Material gli si abbinano, con colori ricavati da quelli della copertina.",
   "appearanceLayoutGlass": "Vetro",
-  "appearanceLayoutGlassDescription": "Vetro satinato su un unico sfondo dietro tutta la finestra: le pagine scorrono sotto la barra superiore e una barra del lettore fluttuante, che le sfocano. Con «Copertina in movimento» in «Sfondo di In riproduzione», i colori della copertina scorrono dietro a tutto.",
+  "appearanceLayoutGlassDescription": "Vetro satinato su un unico sfondo dietro tutta la finestra: le pagine scorrono sotto la barra superiore e una barra del lettore fluttuante, che le sfocano. All’inizio «Sfondo di In riproduzione» è «Copertina in movimento»: i colori della copertina scorrono dietro a tutto.",
   "appearanceLayoutTiles": "Tiles",
   "appearanceLayoutTilesDescription": "Riquadri piatti, parole giganti in minuscolo e sottili, e caselle con contorno, come era MixMusic all’inizio.",
   "appearanceLayoutTitle": "Layout",

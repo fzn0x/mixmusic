@@ -277,7 +277,7 @@
   "appearanceLayoutExpressive": "Expressive",
   "appearanceLayoutExpressiveDescription": "Lekfull och färgstark: tonade ytor, stora rundade former, pillerknappar, ett flytande spelarfält och fjädrande rörelser. Material-teman passar till den, med färger hämtade från omslaget.",
   "appearanceLayoutGlass": "Glas",
-  "appearanceLayoutGlassDescription": "Frostat glas över en enda bakgrund bakom hela fönstret: sidorna löper under toppfältet och ett svävande spelarfält, som gör dem suddiga. Med ”Omslag i rörelse” som bakgrund flödar omslagets färger bakom allt.",
+  "appearanceLayoutGlassDescription": "Frostat glas över en enda bakgrund bakom hela fönstret: sidorna löper under toppfältet och ett svävande spelarfält, som gör dem suddiga. Från början är bakgrunden ”Omslag i rörelse”: omslagets färger flödar bakom allt.",
   "appearanceLayoutTiles": "Tiles",
   "appearanceLayoutTilesDescription": "Platta rutor, jättestora tunna ord med gemener och rutor med kantlinje, som MixMusic var från början.",
   "appearanceLayoutTitle": "Layout",

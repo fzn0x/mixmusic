@@ -24,7 +24,7 @@ Choose one in Settings › Appearance › Layout.
 | **Expressive** | After Material 3 Expressive: tonal fills, large rounded cards, pill buttons and chips, a floating player bar, and springs that overshoot a little. The Material themes are made for it. |
 | **Crate** | Restrained: dense rows, big covers in cards, bold and tight headings and small corners, so that the covers do the work. Its player bar stays at the foot of the window. |
 | **Tiles** | MixMusic's look before 0.5.9: flat tiles, giant light lowercase words and outlined boxes, and presses that show at once. |
-| **Glass** | Frosted glass over one ground behind the whole window: the pages run under the top bar and a floating player bar, which blur them, and so do menus, messages and dialogs. |
+| **Glass** | Frosted glass over the cover's colours, which flow behind the whole window: the pages run under the top bar and a floating player bar, which blur them, and so do menus, messages and dialogs. |
 
 Tiles is the only layout that rounds with the theme's own corner radius;
 the others have corners of their own. The layouts set the theme's heading
@@ -42,12 +42,15 @@ In `settings.json`, the layout is `"layout"`: `"blend"`, `"expressive"`,
 
 ### The Glass layout
 
-- **With the moving cover.** While you are in the Glass layout, choose
-  **Moving cover** as the [Now playing ground](#the-now-playing-ground), and
-  the cover's colours flow behind every page, not only behind Now playing.
-  Without it, the theme's own ground shows, or your
-  [own picture](#a-picture-of-your-own). The Glass layout keeps the ground
-  you choose there to itself: another layout goes back to its own.
+- **Over the moving cover.** The Glass layout starts with **Moving cover** as
+  its [Now playing ground](#the-now-playing-ground): the cover's colours flow
+  behind every page, not only behind Now playing. Any other ground you choose
+  there lies behind Now playing alone, and the other pages show the theme's
+  own, as every page does until a song is loaded. Your
+  [own picture](#a-picture-of-your-own) goes behind every page but Now
+  playing, which shows it too once you choose **The theme's**. The Glass
+  layout keeps the ground you choose there to itself: another layout goes
+  back to its own.
 - **With any theme.** Every built-in theme wears it. **Glass Dark** is made
   for it, and **Glasshouse** is the light one of glass.
 - **Text stays easy to read.** In each theme, the glass is only as clear as
@@ -190,7 +193,8 @@ maps.
 now playing page on the cover of what plays, in any theme, a community
 theme's too:
 
-- **The theme's**, the default: the theme's own ground, with its effects.
+- **The theme's**, the default but in the Glass layout: the theme's own
+  ground, with its effects.
 - **Cover colour**: the cover's colour, solid, under a soft gradient that
   darkens toward the foot.
 - **Cover gradient**: from the cover's colour at the top to the theme's
@@ -209,8 +213,9 @@ theme's too:
   [full-screen lyrics](lyrics.md#full-screen-lyrics) have this ground
   whichever you choose here.
 
-The [Glass layout](#the-glass-layout) has a ground of its own: what you
-choose in it stays in it, and the other layouts share one. In
+The [Glass layout](#the-glass-layout) has a ground of its own, **Moving
+cover** at first: what you choose in it stays in it, and the other layouts
+share one. In
 `settings.json`, they are `"glassGround"` and `"nowPlayingGround"`.
 
 **Under the player bar too**, under it and off at first, lays the same
@@ -264,8 +269,8 @@ the picture** turns it off and keeps it. Searching the settings for
 - It replaces the theme's ground while it is on, in the main window and in
   the mini player, unless **In the mini player** is off. Terminal's
   scanlines still draw over it. The now playing page shows its
-  [own ground](#the-now-playing-ground) in its place, when you chose one
-  other than the theme's.
+  [own ground](#the-now-playing-ground) in its place, when that is one other
+  than the theme's, as it is at first in the [Glass layout](#the-glass-layout).
 - **Blur**, from 0 to 60 pixels, 24 at first. **Contrast** and
   **Brightness**, from 50% to 200%, 100% at first.
 - **Fit**: **Fill**, the default, crops the picture to the window around a

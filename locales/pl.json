@@ -277,7 +277,7 @@
   "appearanceLayoutExpressive": "Expressive",
   "appearanceLayoutExpressiveDescription": "Zabawny i kolorowy: tonalne wypełnienia, duże zaokrąglone kształty, przyciski w kształcie pigułek, pływający pasek odtwarzacza i sprężysty ruch. Pasują do niego motywy Material, których kolory powstają z kolorów okładki.",
   "appearanceLayoutGlass": "Szkło",
-  "appearanceLayoutGlassDescription": "Matowe szkło na jednym tle za całym oknem: strony przechodzą pod górnym paskiem i pływającym paskiem odtwarzacza, które je rozmywają. Z wyborem „Ruchoma okładka” kolory okładki płyną za wszystkim.",
+  "appearanceLayoutGlassDescription": "Matowe szkło na jednym tle za całym oknem: strony przechodzą pod górnym paskiem i pływającym paskiem odtwarzacza, które je rozmywają. Na początku tłem jest „Ruchoma okładka”: kolory okładki płyną za wszystkim.",
   "appearanceLayoutTiles": "Tiles",
   "appearanceLayoutTilesDescription": "Płaskie kafelki, olbrzymie lekkie słowa pisane małymi literami i obrysowane pola, takie jak MixMusic miał na początku.",
   "appearanceLayoutTitle": "Układ",

@@ -277,7 +277,7 @@
   "appearanceLayoutExpressive": "Expressive",
   "appearanceLayoutExpressiveDescription": "Ceria dan penuh warna: isian tonal, bentuk besar yang membulat, tombol pil, bilah pemutar yang melayang, dan gerak lentur. Tema Material cocok dengannya, warnanya dibuat dari warna sampul.",
   "appearanceLayoutGlass": "Kaca",
-  "appearanceLayoutGlassDescription": "Kaca buram di atas satu latar di balik seluruh jendela: halaman lewat di bawah bilah atas dan bilah pemutar yang mengambang, yang memburamkannya. Dengan “Sampul bergerak” sebagai “Latar halaman sedang diputar”, warna sampul mengalir di balik semuanya.",
+  "appearanceLayoutGlassDescription": "Kaca buram di atas satu latar di balik seluruh jendela: halaman lewat di bawah bilah atas dan bilah pemutar yang mengambang, yang memburamkannya. Awalnya “Latar halaman sedang diputar” adalah “Sampul bergerak”: warna sampul mengalir di balik semuanya.",
   "appearanceLayoutTiles": "Tiles",
   "appearanceLayoutTilesDescription": "Ubin datar, kata-kata raksasa berhuruf kecil yang tipis, dan kotak bergaris tepi, seperti tampilan awal MixMusic.",
   "appearanceLayoutTitle": "Tata letak",

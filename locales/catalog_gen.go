@@ -37690,6 +37690,74 @@ func (msgs Messages) LyricsCardMarkHelp() string {
 	return Catalog.Format(msgs.locale, "lyricsCardMarkHelp", nil)
 }
 
+// LyricsCopyAll says "Copy lyrics"
+// in the language the app shows.
+//
+// In the menu of a line of the lyrics: copies the words of all lines to the
+// clipboard.
+func LyricsCopyAll() string {
+	return Catalog.Say("lyricsCopyAll", nil)
+}
+
+// LyricsCopyAll says "Copy lyrics"
+// in the language of msgs.
+//
+// In the menu of a line of the lyrics: copies the words of all lines to the
+// clipboard.
+func (msgs Messages) LyricsCopyAll() string {
+	return Catalog.Format(msgs.locale, "lyricsCopyAll", nil)
+}
+
+// LyricsCopyAllCopied says "Copied the lyrics"
+// in the language the app shows.
+//
+// Shown for a moment once Copy lyrics copied the words.
+func LyricsCopyAllCopied() string {
+	return Catalog.Say("lyricsCopyAllCopied", nil)
+}
+
+// LyricsCopyAllCopied says "Copied the lyrics"
+// in the language of msgs.
+//
+// Shown for a moment once Copy lyrics copied the words.
+func (msgs Messages) LyricsCopyAllCopied() string {
+	return Catalog.Format(msgs.locale, "lyricsCopyAllCopied", nil)
+}
+
+// LyricsCopyLine says "Copy line"
+// in the language the app shows.
+//
+// In the menu of a line of the lyrics: copies that line's words to the
+// clipboard.
+func LyricsCopyLine() string {
+	return Catalog.Say("lyricsCopyLine", nil)
+}
+
+// LyricsCopyLine says "Copy line"
+// in the language of msgs.
+//
+// In the menu of a line of the lyrics: copies that line's words to the
+// clipboard.
+func (msgs Messages) LyricsCopyLine() string {
+	return Catalog.Format(msgs.locale, "lyricsCopyLine", nil)
+}
+
+// LyricsCopyLineCopied says "Copied the line"
+// in the language the app shows.
+//
+// Shown for a moment once Copy line copied the line's words.
+func LyricsCopyLineCopied() string {
+	return Catalog.Say("lyricsCopyLineCopied", nil)
+}
+
+// LyricsCopyLineCopied says "Copied the line"
+// in the language of msgs.
+//
+// Shown for a moment once Copy line copied the line's words.
+func (msgs Messages) LyricsCopyLineCopied() string {
+	return Catalog.Format(msgs.locale, "lyricsCopyLineCopied", nil)
+}
+
 // LyricsCreditFrom says "lyrics from {source}"
 // in the language the app shows.
 //

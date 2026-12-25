@@ -285,6 +285,15 @@ MixMusic makes the video with **ffmpeg**: the one **Own ffmpeg** in [Settings �
 
 **MixMusic's mark**, in Settings › Playback › Lyrics, on at first, leaves MixMusic's logo and name off the cards and the videos when switched off.
 
+## Copy the lyrics
+
+Right-click a line, or hold a finger on it on a phone or a tablet, wherever the lyrics show in full: the lyrics panel, the now playing page, a phone's now playing sheet, the full-screen player and the full-screen lyrics.
+
+- **Copy line** copies the words of that line.
+- **Copy lyrics** copies the words of all lines, a line each, with an empty line where the song pauses between them, or has notes in place of words.
+
+You get the words as the lines show them: in Latin letters or translated, where these take the line's place, and with the background vocals. What shows small under a line isn't copied. Lyrics whose source asks to be credited, as Unison and Better Lyrics do, end with where they come from and its address, and Unison's with who submitted them.
+
 ## Find in the lyrics
 
 Find a line by its words, and play the song from it.

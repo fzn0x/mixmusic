@@ -89,6 +89,9 @@ go to the services' pages, and cards are drawn on this computer.
 - **Lyrics** (`lyricsshare.go`): `lyricPick` holds the lines chosen by
   index. While it is on for the track playing, `pickLine` makes a click
   choose a line instead of seeking, and `saveLyricsCard` makes the card.
+- **Copying lyrics** (`lyricscopy.go`, #1482): each line's menu, on a box
+  around it in `lyricsBody`, copies its words or all lines', as `x.line`
+  shows them, with `withLyricsCredit` where the source asks for credit.
 - **Videos of lyrics** (`sharevideo.go`, `internal/sharevideo`, #1378).
   `sharevideo.Of` makes the `Timeline` of the lines chosen: the `Stretches`
   of the track to cut, and when each line is `Lit` in the video. A line

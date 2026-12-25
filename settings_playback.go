@@ -157,40 +157,6 @@ func (s *shell) soundSettings() {
 	s.group(locales.PlaybackSound(), func() { s.settingsOf(soundRows) })
 }
 
-func init() { addSettings(soundRows, 10, (*shell).qualityRow) }
-
-// qualityRow chooses between the best audio and smaller streams.
-func (s *shell) qualityRow() {
-	s.row(locales.PlaybackQuality(), locales.PlaybackQualityDesc(), func() {
-		first := 0
-		if s.set.Quality == settings.QualitySaver {
-			first = 1
-		}
-		saver := ui.NewSignal(first)
-		s.segmented("quality", locales.PlaybackQuality(), saver, func() {
-			s.set.Quality = settings.QualityBest
-			if saver.Peek() == 1 {
-				s.set.Quality = settings.QualitySaver
-			}
-			s.save()
-		}, locales.PlaybackQualityBest(), locales.PlaybackQualitySaver())
-	}, "best bitrate")
-}
-
-func init() { addSettings(soundRows, 12, (*shell).saverOnMobileRow) }
-
-// saverOnMobileRow, on a phone or a tablet, streams at data saver's
-// quality over mobile data (#914), as the user asks: a computer's Quality
-// alone says.
-func (s *shell) saverOnMobileRow() {
-	if !onPhone {
-		return
-	}
-	s.row(locales.PlaybackSaverOnMobile(), locales.PlaybackSaverOnMobileDesc(), func() {
-		s.toggle(func(st *settings.Settings) *bool { return &st.SaverOnMetered }, locales.PlaybackSaverOnMobile()).Key("saver-on-mobile")
-	}, "cellular metered")
-}
-
 func init() { addSettings(soundRows, 60, (*shell).autoplayRow) }
 
 // autoplayRow carries on with a radio as the queue runs out.

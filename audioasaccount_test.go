@@ -16,7 +16,7 @@ import (
 )
 
 // TestAudioAsAccountRow chooses when to play audio as your account from
-// Settings › Playback › Sound, beside Quality: Off at first, Only when
+// Settings › Playback › Audio quality, under Streaming: Off at first, Only when
 // YouTube asks to sign in, saved as audioAsAccountWhenAsked, and Every
 // track, saved as audioAsAccount, as before (#644). Its words tell what
 // the choices risk, and ask to sign in to YouTube Music first while
@@ -30,7 +30,7 @@ func TestAudioAsAccountRow(t *testing.T) {
 		t.Errorf("signed out, the row doesn't say what it risks and asks to sign in: %q", tt.Texts())
 	}
 	var above float32
-	for _, text := range []string{"Quality", audioAsAccountTitle(), "Crossfade"} {
+	for _, text := range []string{locales.AudioQualityStreaming(), audioAsAccountTitle(), "Crossfade"} {
 		r, ok := tt.Find(text)
 		if !ok || r.Y <= above {
 			t.Fatalf("Settings › Playback shows %q out of place, at %v: %q", text, r, tt.Texts())
@@ -146,7 +146,9 @@ func TestAudioAsAccountOffer(t *testing.T) {
 
 // TestAudioAsAccountNotOffered offers nothing of an account without
 // Premium, nor while the choice is Every track already, or Only when
-// YouTube asks to sign in, and waits while another dialog asks something.
+// YouTube asks to sign in, nor while the user chose less than High, which
+// gains nothing from it (#1604), and waits while another dialog asks
+// something.
 func TestAudioAsAccountNotOffered(t *testing.T) {
 	s := premiumShell(t, false)
 	tt := tester(t, s)
@@ -172,6 +174,22 @@ func TestAudioAsAccountNotOffered(t *testing.T) {
 	tt.Frame()
 	if tt.HasText(audioAsAccountOfferText()) {
 		t.Error("offered while asking only when YouTube asks to sign in")
+	}
+
+	// The user chose Normal; choosing High brings the offer.
+	s = premiumShell(t, true)
+	s.setPref(func(st *settings.Settings) { st.Quality = settings.QualityNormal })
+	s.save()
+	tt = tester(t, s)
+	tt.Frame()
+	if tt.HasText(audioAsAccountOfferText()) {
+		t.Error("offered in Normal")
+	}
+	s.setPref(func(st *settings.Settings) { st.Quality = settings.QualityBest })
+	s.save()
+	redraw(s)
+	if !tt.HasText(audioAsAccountOfferText()) {
+		t.Error("not offered as High is chosen")
 	}
 
 	s = premiumShell(t, true)

@@ -52,7 +52,7 @@ func TestTypefaceLook(t *testing.T) {
 // face chosen that the computer lacks, and a font file last.
 func TestFaceChoices(t *testing.T) {
 	registerFonts()
-	got := faceChoices("The theme's", "Font file…", "Gone Face")
+	got := faceChoices("The theme's", "Font file…", "Gone Face", ownFaces)
 	if got[0] != "The theme's" || !slices.Equal(got[1:5], ownFaces) || got[len(got)-1] != "Font file…" {
 		t.Errorf("the faces are %q", got)
 	}
@@ -94,7 +94,7 @@ func TestPhoneTypeface(t *testing.T) {
 	if k := look("mochi", "Roboto Flex", "Archivo SemiCondensed"); k.body != faceMaterial || k.display != faceArchivo {
 		t.Errorf("the faces chosen are %q and %q on a phone", k.body, k.display)
 	}
-	if got := faceChoices(defaultFace(), "Font file…", ""); !slices.Equal(got[:len(ownFaces)], ownFaces) || slices.Contains(got[1:], face) {
+	if got := faceChoices(defaultFace(), "Font file…", "", ownFaces); !slices.Equal(got[:len(ownFaces)], ownFaces) || slices.Contains(got[1:], face) {
 		t.Errorf("a phone's menus offer %q", got)
 	}
 }

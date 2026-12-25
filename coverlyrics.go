@@ -148,10 +148,10 @@ func (s *shell) coverLyrics(t media.Track) {
 								words = sung.Words
 							}
 						}
-						row, nextRow, next := ui.ShapeText(text, style.Of(style.Font(k.body), style.FontSize(size), style.FontWeight(style.Weight(k.leadWeight()))), 0).Height, float32(0), ""
+						row, nextRow, next := ui.ShapeText(text, style.Of(style.Font(k.lyricsFace()), style.FontSize(size), style.FontWeight(style.Weight(k.leadWeight()))), 0).Height, float32(0), ""
 						if now.at+1 < len(lines) {
 							next = notchLine(lines, latin, how, now.at+1)
-							nextRow = ui.ShapeText(next, style.Of(style.Font(k.body), style.FontSize(small)), 0).Height
+							nextRow = ui.ShapeText(next, style.Of(style.Font(k.lyricsFace()), style.FontSize(small)), 0).Height
 						}
 						rows, both := s.coverLyricsFit(row, nextRow)
 						// The words sung draw every row they take: one too many is
@@ -165,7 +165,7 @@ func (s *shell) coverLyrics(t media.Track) {
 						})
 						if now.at+1 < len(lines) && both {
 							ui.Show(func() bool { return !credit.Get() }, func() {
-								textAlign(ui.Text(next).Style(style.FontSize(small), style.TextColor(k.lyricsDimInk()), style.SingleLine(true), style.MinWidth(0)), next,
+								textAlign(ui.Text(next).Style(style.Font(k.lyricsFace()), style.FontSize(small), style.TextColor(k.lyricsDimInk()), style.SingleLine(true), style.MinWidth(0)), next,
 									s.lineSide(ly, lines[now.at+1], next, shown, dir))
 							})
 						}

@@ -87,8 +87,8 @@ const (
 // settings list them.
 var Grounds = []Ground{GroundTheme, GroundColor, GroundGradient, GroundBlur, GroundBlurGradient, GroundLights, GroundDrifting, GroundMoving}
 
-// maxFontName bounds the length of the families of TextFont and
-// TitleFont, in bytes.
+// maxFontName bounds the length of the families of TextFont, TitleFont and
+// LyricsFont, in bytes.
 const maxFontName = 256
 
 // maxColorFile bounds the length of Settings.ColorFile, in bytes.

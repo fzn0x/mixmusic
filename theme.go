@@ -74,6 +74,9 @@ type look struct {
 	lowered map[string]string
 	// capped are the labels the other styles capitalised, by the labels.
 	capped map[string]string
+	// lyrics is the face the user chose for lyrics, "" for none (lyricsFace,
+	// lyricStyle).
+	lyrics string
 }
 
 // fallbackTheme is the Mix theme's tokens, for a theme that lacks some.
@@ -220,6 +223,7 @@ func newLook(s settings.Settings, themes []addons.Theme, dark bool, artwork stri
 	if f := chosenFace(s.TitleFont); f != "" {
 		k.display = f
 	}
+	k.lyrics = chosenFace(s.LyricsFont)
 	k.layoutOf(design)
 	k.selected, k.selectedText, k.selectedSub = k.accent, k.accentText, k.accentText.Alpha(0.78)
 	k.tonalFill, k.tonalInk = col(over(p.surface3, bg)), k.text

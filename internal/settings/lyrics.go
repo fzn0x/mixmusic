@@ -231,6 +231,10 @@ type Lyrics struct {
 	// MinLyricsTextSize to MaxLyricsTextSize, in steps of
 	// LyricsTextSizeStep. The full-screen lyrics have LyricsSize.
 	LyricsTextSize float64 `json:"lyricsTextSize"`
+	// LyricsFont is the family the lyrics are set in, there and in the
+	// full-screen lyrics, in place of the text's and of the style's: "" for
+	// those. A family this computer doesn't have leaves them too.
+	LyricsFont string `json:"lyricsFont"`
 	// LyricsAlign is the side the lines of lyrics line up on, one of
 	// LyricAligns, there and in the full-screen lyrics.
 	LyricsAlign LyricAlign `json:"lyricsAlign"`
@@ -319,6 +323,7 @@ func (l Lyrics) clean() Lyrics {
 		l.LyricsBallMotion = LyricBallMotions[0]
 	}
 	l.LyricsTextSize = cleanStep(l.LyricsTextSize, MinLyricsTextSize, MaxLyricsTextSize, LyricsTextSizeStep)
+	l.LyricsFont = cleanFont(l.LyricsFont)
 	if !slices.Contains(LyricAligns, l.LyricsAlign) {
 		l.LyricsAlign = LyricAligns[0]
 	}

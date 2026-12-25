@@ -46,6 +46,7 @@
   "lyricsBall": true,
   "lyricsBallMotion": "mix",
   "lyricsTextSize": 1,
+  "lyricsFont": "",
   "lyricsAlign": "start",
   "lyricsSpacing": 1,
   "lyricsOthers": "same",

@@ -145,9 +145,9 @@ func (x lyricsExtra) words(i int, line lyrics.Line, text, roman string) (shown, 
 // (lyricsShift).
 func (s *shell) lyricsRoman(text string, size float32, words []lyrics.Word, dim style.Color, shift time.Duration, side style.Alignment) {
 	k := &s.lk
-	e := textAlign(ui.Text(text).Style(style.FontSize(size), style.TextColor(dim)), text, side)
+	e := textAlign(ui.Text(text).Style(style.Font(k.lyricsFace()), style.FontSize(size), style.TextColor(dim)), text, side)
 	if len(words) > 0 {
-		s.sungTextWith(e, text, ui.Font{Family: k.body, Size: size, Weight: 400}, k.lyricsLitInk(), dim, words, 0, 0, sungOptions{shift: shift, look: sungLook{align: ownSide(text, side)}})
+		s.sungTextWith(e, text, ui.Font{Family: k.lyricsFace(), Size: size, Weight: 400}, k.lyricsLitInk(), dim, words, 0, 0, sungOptions{shift: shift, look: sungLook{align: ownSide(text, side)}})
 	}
 }
 

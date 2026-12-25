@@ -12,7 +12,8 @@ import (
 )
 
 // The lyrics' own look, in Settings › Playback › Lyrics (#604): their size
-// in the panel, on the now playing page and in the mini player, the side
+// in the panel, on the now playing page and in the mini player, their face,
+// there and in the full-screen lyrics (#1484, typeface.go), the side
 // their lines line up on and the room between them, how the lines away
 // from the line sung show, and a duet's singers set apart (lyricslook.go).
 
@@ -35,6 +36,9 @@ func (s *shell) lyricsLookRows() {
 			s.saveSoon("lyrics-text-size")
 		})
 	}, "font", "text size", "bigger", "larger", "smaller")
+	s.row(locales.LyricsLookFace(), locales.LyricsLookFaceDesc(), func() {
+		s.faceMenu(locales.LyricsLookFace(), locales.LyricsLookFaceDefault(), lyricFaces, &s.set.LyricsFont).Key("lyrics-face")
+	}, "font", "typeface")
 	// A TV has the computer's layout, with no sheet.
 	if onPhone && !television() {
 		s.row(locales.LyricsLookCover(), locales.LyricsLookCoverDesc(), func() {

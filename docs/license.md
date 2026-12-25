@@ -108,6 +108,7 @@ tells.
 | The equalizer's filters, the compressor and the analyser, in `internal/audio` | ports of Blink's biquad, DynamicsCompressor and AnalyserNode, of Chromium | Blink's BSD licenses | [internal/audio/LICENSE.blink](../internal/audio/LICENSE.blink) |
 | The definitions of ASIO, in `internal/audio/asio` | what a host needs of Steinberg's ASIO SDK 2.3.5, translated into Go | the GPL, version 3 only, under which Steinberg licenses the SDK | [LICENSE](../internal/audio/asio/LICENSE), [LICENSE.asiosdk](../internal/audio/asio/LICENSE.asiosdk) |
 | The ASIO Compatible logo, in `docs/trademarks` | Steinberg's artwork, from the ASIO SDK, as it is, which these pages show, and the builds for Windows too, where ASIO is set up | none of MixMusic's: Steinberg's trademark, shown as its ASIO Usage Guidelines, in the SDK, ask | [the ASIO SDK](https://www.steinberg.net/asiosdk) |
+| The icons of Spotify and YouTube Music, in `serviceicons.go` and `site/static/assets` | the drawings of [Simple Icons](https://github.com/simple-icons/simple-icons), of marks that are their owners' ([Trademarks](#trademarks)), which tell in the app and on the website where a song comes from | CC0 1.0, the public domain, for the drawings | [Simple Icons' LICENSE.md](https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md) |
 | The Get it on Obtainium badge, `docs/obtainium.png` and `site/static/assets/obtainium.png` | the artwork of Obtainium, by [ImranR98](https://github.com/ImranR98), without its transparent edge, which the READMEs, these pages and the website show; no build of MixMusic holds it | the GPL, version 3, as Obtainium | [Obtainium's LICENSE.txt](https://github.com/ImranR98/Obtainium/blob/main/LICENSE.txt) |
 | Discord's Social SDK, in the Android APKs built with it | Discord's library that shows what plays on Discord through the Discord app, closed source, never in this repository | Discord's Social SDK Terms | its notices, in Settings › About of the builds that include it |
 | Discord's Social SDK, in the iPhone and iPad apps built with it | Discord's library that shows what plays on Discord as the account linked on the iPhone or iPad, closed source, never in this repository | Discord's Social SDK Terms | its notices, in Settings › About of the apps that include it |
@@ -168,7 +169,8 @@ Settings › About › Licenses shows each of them in the app.
 MixMusic is not affiliated with, endorsed by or sponsored by Spotify or
 Google. It plays what these services offer their users, through the
 services' own interfaces; use it as their terms allow. Spotify and YouTube
-Music are trademarks of their owners.
+Music are trademarks of their owners, and so are their icons, which
+MixMusic shows only to tell which of them a song comes from.
 
 ASIO is a registered trademark of Steinberg Media Technologies GmbH. The
 ASIO Compatible logo, which these pages show beside ASIO, is Steinberg's,

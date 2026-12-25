@@ -40,9 +40,9 @@ func TestDesignLanguagesContrast(t *testing.T) {
 					{"muted text on surface", k.muted, ground(k.surface), 4.5},
 					{"muted text on surface-2", k.muted, ground(k.surface2), 4.5},
 					{"ink on the accent", k.accentText, k.accent, 4.5},
-					{"ink on what is chosen", k.selectedText, k.selected, 4.5},
-					{"secondary ink on what is chosen", k.selectedSub, k.selected, 4.5},
-					{"ink on a tonal button", k.tonalInk, k.tonalFill, 4.5},
+					{"ink on what is chosen", k.selectedText, onGround(k, k.selected), 4.5},
+					{"secondary ink on what is chosen", k.selectedSub, onGround(k, k.selected), 4.5},
+					{"ink on a tonal button", k.tonalInk, onGround(k, k.tonalFill), 4.5},
 					{"ink on tile 1", k.tileText, k.tile(0), 4.5},
 					{"ink on tile 2", k.tileText, k.tile(1), 4.5},
 					{"ink on tile 3", k.tileText, k.tile(2), 4.5},
@@ -70,9 +70,9 @@ func TestTonalLayoutsContrast(t *testing.T) {
 			for _, art := range contrastArtworks {
 				k := contrastLook(s, th.ID, layout, art)
 				checkContrast(t, fmt.Sprintf("%s, %s, artwork %q", th.ID, layout, art), []contrastRole{
-					{"ink on what is chosen", k.selectedText, k.selected, 4.5},
-					{"secondary ink on what is chosen", k.selectedSub, k.selected, 4.5},
-					{"ink on a tonal button", k.tonalInk, k.tonalFill, 4.5},
+					{"ink on what is chosen", k.selectedText, onGround(k, k.selected), 4.5},
+					{"secondary ink on what is chosen", k.selectedSub, onGround(k, k.selected), 4.5},
+					{"ink on a tonal button", k.tonalInk, onGround(k, k.tonalFill), 4.5},
 					{"the accent on surface", k.accent, col(over(nrgba(k.surface), nrgba(k.bg))), 4.5},
 				})
 			}
@@ -99,9 +99,9 @@ func TestColorFileTonalContrast(t *testing.T) {
 					k := newLook(st, s.inv.Themes, true, art, f)
 					checkContrast(t, fmt.Sprintf("%s in %s, %s, artwork %q", id, name, layout, art), []contrastRole{
 						{"text on the ground", k.text, k.bg, 4.5},
-						{"ink on what is chosen", k.selectedText, k.selected, 4.5},
-						{"secondary ink on what is chosen", k.selectedSub, k.selected, 4.5},
-						{"ink on a tonal button", k.tonalInk, k.tonalFill, 4.5},
+						{"ink on what is chosen", k.selectedText, onGround(k, k.selected), 4.5},
+						{"secondary ink on what is chosen", k.selectedSub, onGround(k, k.selected), 4.5},
+						{"ink on a tonal button", k.tonalInk, onGround(k, k.tonalFill), 4.5},
 						{"the accent on surface", k.accent, col(over(nrgba(k.surface), nrgba(k.bg))), 4.5},
 					})
 					if id == "material" && art == "" {
@@ -123,7 +123,15 @@ var contrastArtworks = []string{"", "#ffe600", "#00c8ff", "#808080", "#5a3a1a", 
 func contrastLook(s *shell, id string, layout settings.Layout, art string) look {
 	st := settings.Default()
 	st.FollowSystem, st.Theme, st.Layout = false, id, layout
-	return newLook(st, s.inv.Themes, true, art, colorfile.Colors{})
+	k := newLook(st, s.inv.Themes, true, art, colorfile.Colors{})
+	k.accentRaw = k.accent // as setLook keeps it
+	return k
+}
+
+// onGround is fill as it shows on k's ground, which a sheet of glass lets
+// through.
+func onGround(k look, fill style.Color) style.Color {
+	return col(over(nrgba(fill), nrgba(k.bg)))
 }
 
 // contrastRole is ink on a ground, which must read at minRatio.

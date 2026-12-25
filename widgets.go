@@ -332,6 +332,9 @@ func (s *shell) styledButton(b ui.Element, label string, primary bool) ui.Elemen
 	b.Children(func() {
 		ui.Text(k.sentence(label)).Style(style.FontSize(k.bodySize()), style.SingleLine(true), style.NoShrink(true), k.labelAttr())
 	})
+	if k.tonal && !primary {
+		k.rimmed(b)
+	}
 	return b
 }
 
@@ -632,10 +635,19 @@ func (s *shell) link(key, label string, run func()) ui.Element {
 	return l
 }
 
+// alertFill is the fill of the panels that tell of a problem: a little of
+// their colour, on the ground, or over it in the Glass layout.
+func (k *look) alertFill() style.Color {
+	if k.glass {
+		return k.danger.Alpha(0.14)
+	}
+	return k.danger.Alpha(0.12).Over(k.bg)
+}
+
 // alert tells of a problem in a coral panel, with what to do about it.
 func (s *shell) alert(title, message string, actions func()) ui.Element {
 	k := &s.lk
-	return ui.Column().Style(style.Padding(16), style.Gap(12), style.Background(k.danger.Alpha(0.12).Over(k.bg)), style.BorderWidth(1), style.BorderColor(k.danger.Alpha(0.45)), style.Radius(k.radiusSm)).Children(func() {
+	return ui.Column().Style(style.Padding(16), style.Gap(12), style.Background(k.alertFill()), style.BorderWidth(1), style.BorderColor(k.danger.Alpha(0.45)), style.Radius(k.radiusSm)).Children(func() {
 		ui.Text(title).Style(style.FontSize(k.subtitleSize()), style.FontWeight(style.Weight(k.leadWeight())))
 		if message != "" {
 			ui.Text(message).Style(style.FontSize(k.bodySize()), style.MaxWidth(720))
@@ -794,7 +806,7 @@ func (s *shell) loading() {
 // to try again, and the proxy's settings when it failed at the proxy.
 func (s *shell) problem(err error, retry func()) {
 	k := &s.lk
-	ui.Column().Style(style.Padding(16), style.Gap(12), style.Background(k.danger.Alpha(0.12).Over(k.bg)), style.BorderWidth(1), style.BorderColor(k.danger.Alpha(0.45)), style.Radius(k.radiusSm), style.AlignSelf(style.Stretch)).Children(func() {
+	ui.Column().Style(style.Padding(16), style.Gap(12), style.Background(k.alertFill()), style.BorderWidth(1), style.BorderColor(k.danger.Alpha(0.45)), style.Radius(k.radiusSm), style.AlignSelf(style.Stretch)).Children(func() {
 		ui.Text(errorText(err)).Style(style.FontSize(k.bodySize()), style.TextColor(k.text))
 		if retry != nil {
 			s.button("retry", locales.WidgetsTryAgain(), false).OnClick(retry)
@@ -816,7 +828,7 @@ func (s *shell) emptyLine(text string) {
 // of. Read in a binding, it follows them.
 func (s *shell) paneWidth() float32 {
 	w := ui.Current().Size().Get().Width
-	w -= s.railWidth()
+	w -= s.railTakes()
 	if s.sidePanelShown() {
 		w -= s.panelWidth()
 		w -= s.lk.margin

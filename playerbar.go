@@ -29,7 +29,8 @@ func (s *shell) playerBar() {
 	bar := ui.Row().Style(style.Height(k.player), style.NoShrink(true), style.PaddingStart(16), style.PaddingEnd(end), style.Gap(gap))
 	switch {
 	case k.glass:
-		bar.Style(style.PaddingStart(9), style.PaddingEnd(floatEnd))
+		// As far from the pane's end as the cover is from its top.
+		bar.Style(style.PaddingStart((k.player-barArt)/2), style.PaddingEnd(floatEnd+4))
 		s.glassBar(bar)
 	case k.floating:
 		shade := 0.16
@@ -103,6 +104,10 @@ func (s *shell) skipsNow() bool {
 // the margin under it when it floats.
 func (k *look) barRoom() float32 { return k.player + k.margin }
 
+// barArt is the size of the artwork in the player bar, where the bar is not
+// a short one.
+const barArt = 62
+
 func (s *shell) nowPlayingInfo() {
 	k := &s.lk
 	size := ui.Current().Size()
@@ -115,7 +120,7 @@ func (s *shell) nowPlayingInfo() {
 		}
 		t := cur.Track
 		// The artwork fills a short bar, but its margins.
-		art := float32(62)
+		art := float32(barArt)
 		if k.player < 80 {
 			art = k.player - 16
 		}

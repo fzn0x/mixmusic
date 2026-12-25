@@ -224,12 +224,15 @@ func TestFloatingPanelRoom(t *testing.T) {
 	for _, c := range []struct {
 		layout settings.Layout
 		margin float32
-	}{{settings.LayoutTiles, 0}, {settings.LayoutCrate, 0}, {settings.LayoutExpressive, floatMargin}, {settings.LayoutBlend, floatMargin}} {
+	}{{settings.LayoutTiles, 0}, {settings.LayoutCrate, 0}, {settings.LayoutExpressive, floatMargin}, {settings.LayoutBlend, floatMargin}, {settings.LayoutGlass, glassMargin}} {
 		s, tt := themed(t, "mix", c.layout)
 		s.panel.Set("queue")
 		tt.Frame()
 		got := inWindow(s, s.paneWidth)
 		want := 1280 - inWindow(s, s.railWidth) - inWindow(s, s.panelWidth) - c.margin
+		if s.lk.glass {
+			want -= railMargin // the rail's, a pane without the system's material
+		}
 		if got != want {
 			t.Errorf("%s: the pane is %v wide, want %v", c.layout, got, want)
 		}
@@ -253,6 +256,10 @@ func TestLiveTileRoom(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
+			// macOS has a material for the Glass layout's rail, which is as tall
+			// as the window there.
+			material := showMaterial(t)
+			s.main = true
 			tt := testerOf(t, s, 1536, 870)
 			natural := float32(42)
 			if s.lk.tonal {
@@ -267,6 +274,8 @@ func TestLiveTileRoom(t *testing.T) {
 				s.refresh()
 				for _, bar := range []ui.TitleBar{{}, macTitleBar} {
 					tt.SetTitleBar(bar)
+					material.Set(bar.Left > 0)
+					through := s.lk.glass && bar.Left > 0
 					for _, size := range [][2]int{{1536, 870}, {1280, 787}, {1280, 757}, {1280, 720}, {1280, 700}, {1280, 650}} {
 						w, h := size[0], size[1]
 						tt.Resize(float32(w), float32(h))
@@ -277,6 +286,9 @@ func TestLiveTileRoom(t *testing.T) {
 						// bar's artwork where there is none.
 						r, _ := tt.Find("Open now playing")
 						tile := r.Y < top || r.H == 0
+						if through {
+							top, tile = float32(h), r.X < s.lk.rail && r.H == liveSize(folded)
+						}
 						switch {
 						case tile && (r.H != liveSize(folded) || r.Y+r.H > top):
 							t.Errorf("%s: the live tile shows at %+v, the player bar from %v", what, r, top)

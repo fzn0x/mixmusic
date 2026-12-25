@@ -83,7 +83,7 @@ var layoutDesigns = map[settings.Layout]layoutDesign{
 	settings.LayoutBlend: {radius: 20, small: 10, row: 56, rail: 232, player: 80, gutter: 28, gap: 14, cover: 188,
 		pill: true, tonal: true, cards: true, floating: true, headings: headingsBold, motion: motionExpressive},
 	// Blend's density and springs, in frosted glass (glass.go).
-	settings.LayoutGlass: {radius: 20, middle: 14, small: 10, row: 56, rail: 232, player: 80, gutter: 28, gap: 14, cover: 188,
+	settings.LayoutGlass: {radius: 20, middle: 14, small: 10, row: 56, rail: 232, player: 100, gutter: 28, gap: 14, cover: 188,
 		pill: true, tonal: true, cards: true, floating: true, glass: true, headings: headingsBold, motion: motionExpressive},
 }
 

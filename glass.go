@@ -1,20 +1,19 @@
 package main
 
 // The Glass layout (#1479): one ground behind the whole window, the
-// theme's, or the moving cover, and frosted glass where something sharp
-// passes under a panel. The ground is soft already, and a panel over it
-// alone takes a plain tint, which looks the same and costs nothing. On a
-// computer the pages run under the top bar and the player bar, which blur
-// them; so do the menus the app draws, the toasts and the dialogs, over
-// what they open on. Phones, tablets and computers without a GPU have the
+// theme's, or the moving cover, and glass over it (#1716). The panels that
+// stay lie on the ground, which is soft already, and take a little light and a
+// rim, which cost nothing. On a computer the pages run under the top bar and
+// the player bar: the player bar is a lens, which bends what is at its edge and
+// blurs the rest, as the menus the app draws, the toasts and the dialogs are
+// over what they open on. Phones, tablets and computers without a GPU have the
 // tints alone, nearly solid, and Reduce transparency and Lighter on
 // battery make them solid.
 //
-// The radii, the opacities of the surfaces and of the hairlines, and how
-// far the glass blurs are after Lyric Glow's, by MatiuxXcd, which builds on
-// Lucid, by drago-oo, and the player bar's shape, border and shadow after
-// Clarity's, by Al Farrizi, themes under the MIT license
-// (docs/license.md).
+// The radii, the gaps and the top bar's blur are after Lyric Glow's, by
+// MatiuxXcd, which builds on Lucid, by drago-oo, and the player bar's shadow
+// after Clarity's, by Al Farrizi, themes under the MIT license
+// (docs/license.md). The lens is MyGo's glass effect.
 
 import (
 	"image/color"
@@ -33,12 +32,14 @@ const (
 	// barBlur, menuBlur and topBlur are how far the glass of the player
 	// bar, of what opens over the window, and of the top bar blur what is
 	// under them.
-	barBlur, menuBlur, topBlur = 28, 34, 24
+	barBlur, menuBlur, topBlur = 9, 14, 24
 	// topFade is how far under the top bar a page fades.
 	topFade = 20
 	// glassLeast is the least opaque a pane's tint is, and glassNoBlur the
 	// least where nothing blurs what is under it.
 	glassLeast, glassNoBlur = 0.72, 0.94
+	// glassBarRadius is the radius of the player bar.
+	glassBarRadius = 26
 	// barFoot is the room under a page's last row (pageScroll).
 	barFoot = 64
 	// focusRoom is the room a control that takes the focus keeps from the
@@ -46,12 +47,120 @@ const (
 	focusRoom = 12
 )
 
-// glassSurfaces makes p's surfaces as translucent as the Glass layout has
-// them, for its ground to show through: those of a theme of glass keep
-// theirs.
-func (p *palette) glassSurfaces() {
-	p.surface.A = min(p.surface.A, 158)   // 0.62
-	p.surface2.A = min(p.surface2.A, 209) // 0.82
+// glassSurfaces makes p's surfaces sheets of clear glass, for the ground of the
+// Glass layout to show through with its own colours: a little of the ink's
+// light on a dark ground, and white with a dark edge on a light one, or a little
+// of the ink on a white one. The muted
+// text comes nearer the text, to read on a ground with more light, and the
+// colours of words and marks as far as they take to read on the worst of it. It
+// returns the lens of the panes, and that worst.
+func (p *palette) glassSurfaces(dark bool) (l lens, worst color.NRGBA) {
+	p.muted = mix(p.muted, p.text, 0.5)
+	if dark {
+		p.surface2 = p.glassFill(dark, 0.11, p.muted)
+		p.surface = alpha(p.text, 0.6*float64(p.surface2.A)/255)
+		p.border = alpha(p.text, 0.13)
+	} else {
+		p.surface, p.surface2 = alpha(white, 0.42), alpha(white, 0.62)
+		if luminance(p.bg) > 0.945 { // with all of Material's, which follow the cover
+			// White on white shows nothing: a little of the ink instead.
+			p.surface, p.surface2 = p.glassFill(dark, 0.035, p.muted), p.glassFill(dark, 0.055, p.muted)
+		}
+		p.border = alpha(p.text, 0.14)
+	}
+	l = lensOf(over(p.text, p.bg), over(p.muted, p.bg), dark)
+	worst = p.glassWorst(dark, l)
+	p.danger = readableAt(p.danger, worst, 4.5)
+	p.youtube, p.spotify = readableAt(p.youtube, worst, 3), readableAt(p.spotify, worst, 3)
+	return l, worst
+}
+
+// glassVeil is how much of the ground's colour lies over the cover behind the
+// pages.
+func glassVeil(dark bool) float64 {
+	if dark {
+		return 0.2
+	}
+	return 0.4
+}
+
+// glassGround is the lightest that the cover gets behind the pages in a dark
+// theme, and the darkest in a light one: a white cover, or a black one, as far
+// as the inks read on it (groundReadable), under the veil.
+func (p *palette) glassGround(dark bool) color.NRGBA {
+	cover := black
+	if dark {
+		cover = white
+	}
+	return over(alpha(p.bg, glassVeil(dark)), groundReadable(cover, groundInks{bg: p.bg, text: p.text, muted: p.muted}))
+}
+
+// glassWorst is the least that p's inks read on: glassGround, a dark theme's
+// sheet on it, which is lighter, or the panes, of the glass l.
+func (p *palette) glassWorst(dark bool, l lens) color.NRGBA {
+	worst := p.glassGround(dark)
+	if dark {
+		worst = over(p.surface2, worst)
+	}
+	l.each(func(c color.NRGBA) bool {
+		if (luminance(c) > luminance(worst)) == dark {
+			worst = c
+		}
+		return true
+	})
+	return worst
+}
+
+// glassFill is a sheet of most of the ink, light on a dark ground and dark on a
+// light one, or as much of it as lets the text and sub read on the sheet over
+// the worst ground.
+func (p *palette) glassFill(dark bool, most float64, sub color.NRGBA) color.NRGBA {
+	ground := p.glassGround(dark)
+	for a := most; ; a -= 0.005 {
+		fill := alpha(p.text, max(a, 0))
+		if a <= 0 || (groundInks{text: p.text, muted: sub}).readOn(over(fill, ground)) {
+			return fill
+		}
+	}
+}
+
+// glassChosen is the sheet that what is chosen lies on, its ink and its quieter
+// one: lighter than the others in a dark theme. In a light one, where white
+// sheets lie on a ground that may be white, it is darker, and its ink the
+// accent's.
+func (p *palette) glassChosen(dark bool) (fill, ink, sub color.NRGBA) {
+	sub = mix(p.muted, p.text, 0.75)
+	if dark {
+		return p.glassFill(dark, 0.22, sub), p.text, sub
+	}
+	fill = p.glassFill(dark, 0.14, sub)
+	return fill, readableAt(p.accent, over(fill, p.glassGround(dark)), 4.5), sub
+}
+
+// glassTonal is the sheet of the buttons and the chips.
+func (p *palette) glassTonal(dark bool) color.NRGBA {
+	if dark {
+		return p.surface2
+	}
+	return p.glassFill(dark, 0.06, p.muted)
+}
+
+// rimmed gives e the light that a sheet of glass catches along its edge, in the
+// Glass layout: a line at its top, and a fainter one all around.
+func (k *look) rimmed(e ui.Element) {
+	if k.glass {
+		e.Style(glassRim(k.dark))
+	}
+}
+
+// glassRim is that light, on a dark ground or a light one.
+func glassRim(dark bool) style.Attr {
+	top, around := style.RGBA(255, 255, 255, 0.2), style.RGBA(255, 255, 255, 0.07)
+	if !dark {
+		// On a white ground, only its dark edge shows.
+		top, around = style.RGBA(255, 255, 255, 0.9), style.RGBA(0, 0, 0, 0.1)
+	}
+	return style.Shadow(style.BoxShadow{Y: 1, Color: top, Inset: true}, style.BoxShadow{Spread: 1, Color: around, Inset: true})
 }
 
 // glassTint is face as the tint of a pane: as translucent as lets text and
@@ -74,15 +183,13 @@ func glassTint(face, text, muted color.NRGBA) color.NRGBA {
 // tests, whose windows draw on none.
 var paneBlurs = func(p *ui.Painter) bool { return !onPhone && p.Accelerated() }
 
-// pane is the glass of the Glass layout: a tint over what is under it,
-// blurred while sharp says something sharp is there, or always for a nil
-// one, and solid while the computer asks for less transparency, or saves
-// its battery.
+// pane is the glass of the Glass layout: a lens over what is under it, or a
+// tint where nothing blurs, solid while the computer asks for less transparency,
+// or saves its battery.
 type pane struct {
-	s     *shell
-	blur  float32
-	tint  style.Color
-	sharp func() bool
+	s    *shell
+	blur float32
+	tint style.Color
 }
 
 // PaintMaterial paints the pane over box, rounded by radii.
@@ -93,17 +200,107 @@ func (g pane) PaintMaterial(p *ui.Painter, box ui.Rect, radii [4]float32) {
 		tint.A = 255
 	case !paneBlurs(p):
 		tint.A = max(tint.A, uint8(math.Round(255*glassNoBlur)))
-	case g.sharp == nil || ui.Untrack(g.sharp):
-		glass.Blur{Radius: g.blur}.PaintMaterial(p, box, radii)
+	default:
+		g.s.lk.lens.paint(p, box, radii, g.blur)
+		return
 	}
 	p.FillRadii(box, radii, tint)
+}
+
+// lens is the glass of the panes: what is under one shows blurred, bent along
+// its edge as through the rim of a lens, its lights brought between low and
+// high and its colours kept, for the text on it to read whatever passes under.
+type lens struct {
+	low, high, curve, colour float32
+	rim, sheen               float32
+}
+
+const (
+	// lensEdge is how much of a pane's edge bends what is under it, in DIPs,
+	// and lensBends how far, in shares of that.
+	lensEdge, lensBends = 26, 1.7
+)
+
+// lensOf is the clearest glass that text and muted read on at 4.5:1, over
+// every colour.
+func lensOf(text, muted color.NRGBA, dark bool) lens {
+	l := lens{low: 0.08, high: 0.6, rim: 0.55, sheen: 0.03}
+	if !dark {
+		l = lens{low: 0.4, high: 0.97, rim: 0.5, sheen: 0.3}
+	}
+	g := groundInks{text: text, muted: muted}
+	for {
+		// The narrower it is, the steeper: what is dark, or light on a light
+		// ground, keeps its own light and colours through the glass, and only
+		// the rest comes nearer to it.
+		wide := l.high - l.low
+		if l.curve, l.colour = 0.9/wide, 0.5/wide; !dark {
+			l.curve = 1
+		}
+		if wide <= 0.03 || l.reads(g) {
+			return l
+		}
+		if dark {
+			l.high -= 0.01
+		} else {
+			l.low += 0.01
+		}
+	}
+}
+
+// reads tells whether g's inks read on the glass over every colour.
+func (l lens) reads(g groundInks) bool { return l.each(g.readOn) }
+
+// each calls fn with what the glass makes of colours from all over, without its
+// sheen and under the most of it, until fn returns false, which it tells.
+func (l lens) each(fn func(c color.NRGBA) bool) bool {
+	const steps = 6
+	sheen := alpha(white, float64(l.sheen))
+	for i := range steps + 1 {
+		for j := range steps + 1 {
+			for k := range steps + 1 {
+				c := l.shows([3]float32{float32(i) / steps, float32(j) / steps, float32(k) / steps})
+				if !fn(c) || !fn(over(sheen, c)) {
+					return false
+				}
+			}
+		}
+	}
+	return true
+}
+
+// shows is what the glass makes of c, as glass.Effect draws it, under the sheen
+// that lies over it (paint).
+func (l lens) shows(c [3]float32) color.NRGBA {
+	y := 0.2126*c[0] + 0.7152*c[1] + 0.0722*c[2]
+	light := l.low + (l.high-l.low)*(1-float32(math.Pow(float64(max(1-y, 0)), float64(l.curve))))
+	by := (l.high - l.low) * l.colour
+	at := func(v float32) uint8 { return uint8(math.Round(255 * float64(min(max(light+(v-y)*by, 0), 1)))) }
+	return color.NRGBA{R: at(c[0]), G: at(c[1]), B: at(c[2]), A: 255}
+}
+
+// paint paints the glass over box, rounded by radii.
+func (l lens) paint(p *ui.Painter, box ui.Rect, radii [4]float32, blur float32) {
+	k := p.Scale()
+	edge := min(lensEdge, box.H/2, box.W/2) * k
+	const light = 1.15 // radians: from above, a little from the left
+	p.Effect(glass.Effect, box, radii, blur*k, [5][4]float32{
+		{edge, lensBends * edge, l.rim, 1.1 * k},
+		{},
+		{l.low, l.high, l.curve, l.colour},
+		{float32(math.Cos(light)), float32(math.Sin(light))},
+		{},
+	})
+	p.FillGradient(box, ui.LinearGradient{Angle: 180, Stops: []ui.GradientStop{
+		{Color: style.RGBA(255, 255, 255, l.sheen), At: 0}, {Color: style.RGBA(255, 255, 255, 0.15*l.sheen), At: 0.45}, {Color: style.RGBA(255, 255, 255, 0), At: 1},
+	}}, radii[0])
 }
 
 // railFill is the fill of the rail: the ground's, or none in the Glass
 // layout, whose ground lies behind it.
 func (k *look) railFill() style.Color {
 	if k.glass {
-		return style.Transparent
+		return k.surface
 	}
 	return k.bg
 }
@@ -111,7 +308,7 @@ func (k *look) railFill() style.Color {
 // veiled is paint, the moving cover, under a veil of the ground's colour, for
 // the pages, whose lists and links ask for a calmer ground than Now playing's.
 func (s *shell) veiled(paint func(p *ui.Painter, r ui.Rect)) func(p *ui.Painter, r ui.Rect) {
-	veil := s.lk.bg.Alpha(0.4)
+	veil := s.lk.bg.Alpha(float32(glassVeil(s.lk.dark)))
 	return func(p *ui.Painter, r ui.Rect) {
 		paint(p, r)
 		p.Fill(r, veil, 0)
@@ -126,28 +323,29 @@ func (s *shell) menuFace(e ui.Element) {
 		e.Style(style.Radius(k.radiusSm), style.Background(k.raised), style.BorderWidth(1), style.BorderColor(k.border))
 		return
 	}
-	e.Style(style.Radius(k.radiusMd), style.BorderWidth(1), style.BorderColor(k.border)).Material(pane{s: s, blur: menuBlur, tint: k.pane})
+	e.Style(style.Radius(k.radiusMd)).Material(pane{s: s, blur: menuBlur, tint: k.pane})
 }
 
 // glassBar has bar, the player bar, float over the foot of the window as a
-// pane, which blurs the page while some of it is under it.
+// pane, which the page passes under.
 func (s *shell) glassBar(bar ui.Element) {
 	k := &s.lk
 	shade := float32(0.16)
 	if k.dark {
 		shade = 0.45
 	}
-	bar.Style(style.Radius(k.radius), style.BorderWidth(1), style.BorderColor(k.border),
+	bar.Style(style.Radius(glassBarRadius),
 		style.Shadow(style.BoxShadow{X: 0, Y: 12, Blur: 40, Spread: -8, Color: style.RGBA(0, 0, 0, shade)}))
 	if s.underBars() {
-		bar.Style(style.Position(style.Absolute), style.Left(k.margin), style.Right(k.margin), style.Bottom(k.margin))
+		bar.Style(style.Position(style.Absolute), style.Bottom(k.margin),
+			style.Left(func() float32 { left, _ := s.railSide(); return left + k.margin }),
+			style.Right(func() float32 { _, right := s.railSide(); return right + k.margin }))
 	} else {
 		bar.Style(style.Margin(0, k.margin, k.margin))
 	}
 	takesPresses(bar)
-	under := ui.NewMemo(s.pageUnderBar)
-	bar.Material(pane{s: s, blur: barBlur, tint: k.pane, sharp: under.Get})
-	s.repaintGlass(bar, under.Get)
+	bar.Material(pane{s: s, blur: barBlur, tint: k.pane})
+	s.repaintGlass(bar, nil)
 }
 
 // takesPresses has bar, which lies over the page, take the presses and the
@@ -155,12 +353,13 @@ func (s *shell) glassBar(bar ui.Element) {
 // is under it, a track of the page.
 func takesPresses(bar ui.Element) { bar.OnHover(func(bool) {}) }
 
-// repaintGlass paints e, a pane that stays, again as what is under it
-// turns sharp or soft, and as the computer starts or stops saving its
-// battery.
-func (s *shell) repaintGlass(e ui.Element, sharp func() bool) {
+// repaintGlass paints e, a pane that stays, again as what it follows, if
+// anything, changes, and as the computer starts or stops saving its battery.
+func (s *shell) repaintGlass(e ui.Element, follows func() bool) {
 	ui.Effect(func() {
-		sharp()
+		if follows != nil {
+			follows()
+		}
 		s.saving()
 		e.Repaint()
 	})
@@ -235,19 +434,9 @@ func (s *shell) clearBars(page ui.Element) {
 }
 
 // pageUnderTop is how much of the glass under the top bar shows, from none
-// at the page's top to all of it once the page scrolled topFade, and
-// pageUnderBar whether the page has more under the player bar than the
-// empty room at its foot.
+// at the page's top to all of it once the page scrolled topFade.
 func (s *shell) pageUnderTop() float32 {
 	return min(max(s.shownScroll().Y()/topFade, 0), 1)
-}
-
-func (s *shell) pageUnderBar() bool {
-	if !s.underBars() {
-		return false
-	}
-	sc := s.shownScroll()
-	return sc.MaxY()-sc.Y() > barFoot
 }
 
 // shownScroll is where the page shown scrolled, as a binding follows it.
@@ -652,7 +841,7 @@ func (s *shell) computerToasts() {
 	}, func(t ui.ToastParts) {
 		ink := k.text
 		if t.Type == "error" {
-			ink = col(readableAt(nrgba(k.danger), nrgba(k.raised), 4.5))
+			ink = k.danger // which reads on the panes (glassWorst)
 		}
 		t.Root.Style(style.Direction(style.Horizontal), style.Align(style.Center), style.Gap(12), style.Padding(10, 16), style.MaxWidth(480), style.TextColor(ink),
 			style.Shadow(style.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: -8, Color: style.RGBA(0, 0, 0, 0.4)}))

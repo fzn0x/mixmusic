@@ -139,6 +139,9 @@ func (s *shell) groundOf(root ui.Element, mini bool) {
 		s.ownVer.Get()
 		s.followGround()
 		s.still()
+		if !mini {
+			s.railSide()
+		}
 		root.Repaint()
 	})
 }
@@ -232,9 +235,25 @@ func (s *shell) groundPaint() func(p *ui.Painter, r ui.Rect) {
 }
 
 // groundPaintOf is groundPaint for the main window, or for the mini
-// player. The picture of the user's own, while it shows, is the ground
-// of every theme.
+// player. Beside the see-through rail it lies on the look's own colour, which
+// the window doesn't have there (view).
 func (s *shell) groundPaintOf(mini bool) func(p *ui.Painter, r ui.Rect) {
+	paint := s.wholeGround(mini)
+	if mini || !ui.Untrack(s.seeThrough) {
+		return paint
+	}
+	return func(p *ui.Painter, r ui.Rect) {
+		r = s.beside(r)
+		p.Fill(r, s.lk.bg, 0)
+		if paint != nil {
+			paint(p, r)
+		}
+	}
+}
+
+// wholeGround is groundPaintOf on all of the window. The picture of the user's
+// own, while it shows, is the ground of every theme.
+func (s *shell) wholeGround(mini bool) func(p *ui.Painter, r ui.Rect) {
 	k := &s.lk
 	if ui.Untrack(s.router.Path) == "/now-playing" || s.full.open {
 		if paint := s.nowGroundPaint(); paint != nil {

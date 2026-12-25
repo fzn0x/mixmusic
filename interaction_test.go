@@ -1806,6 +1806,9 @@ func TestNarrowRail(t *testing.T) {
 	if s.railFolded() || s.svc.Preferences.Get().SidebarCollapsed {
 		t.Fatalf("unfolding in a narrow window: folded %v, in the settings %v", s.railFolded(), s.svc.Preferences.Get().SidebarCollapsed)
 	}
+	if tt.Frame(); !tt.HasText("Collapse the sidebar") {
+		t.Error("the unfolded rail still shows folded")
+	}
 	tt.Resize(1280, 820)
 	tt.Resize(1100, 820)
 	if !s.railFolded() {

@@ -60,7 +60,8 @@ func (s *shell) speedRow(key, title, label string, v *float64, words string) {
 				})
 			})
 			x := ui.NewSignal(*v)
-			s.stepSlider(x, settings.MinSpeed, settings.MaxSpeed, settings.SpeedStep).Key(key).Style(style.Width(200)).Label(label).OnPress(s.slideHold()).OnChange(func() {
+			s.stepSlider(x, settings.MinSpeed, settings.MaxSpeed, settings.SpeedStep).Key(key).Style(style.Width(200)).Label(label).
+				Value(func() string { return speedLabel(settings.CleanSpeed(x.Get())) }).OnPress(s.slideHold()).OnChange(func() {
 				*v = settings.CleanSpeed(x.Peek())
 				s.saveSoon(key)
 			})

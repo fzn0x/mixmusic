@@ -3308,6 +3308,7 @@
   "playerNoEngine": "MixMusic ၏ အသံအင်ဂျင်ကို ဤစနစ်ပေါ်တွင် မရနိုင်ပါ",
   "playerNoHighlight": "ဤသီချင်းတွင် အထူးအပိုင်း မရှိပါ",
   "playerNoSeeking": "တိုက်ရိုက် - ရှေ့နောက်ရွှေ့၍ မရပါ",
+  "playerNowPlaying": "ယခုဖွင့်နေသည် - {song}",
   "playerOffline": "ကွန်ရက် မရှိပါ။ ကွန်ရက်ပြန်ရလျှင် MixMusic က ဤနေရာမှ ဆက်ဖွင့်မည်",
   "playerOnSpotify": "{line} · Spotify ပေါ်တွင်",
   "playerOpenAlbum": "ဖွင့်ရန် သီချင်း၏ အယ်လ်ဘမ် သို့မဟုတ် ပလေးလစ်ကို ဖွင့်ပါ",

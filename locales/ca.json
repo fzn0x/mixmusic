@@ -3309,6 +3309,7 @@
   "playerNoEngine": "el motor d’àudio de MixMusic no està disponible en aquest sistema",
   "playerNoHighlight": "Aquesta cançó no té cap fragment destacat",
   "playerNoSeeking": "En directe: no es pot avançar",
+  "playerNowPlaying": "Ara sona: {song}",
   "playerOffline": "Sense xarxa. MixMusic continuarà des d’aquí quan torni",
   "playerOnSpotify": "{line} · a Spotify",
   "playerOpenAlbum": "Obre l’àlbum o la llista de la cançó per reproduir-la",

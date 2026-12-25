@@ -3309,6 +3309,7 @@
   "playerNoEngine": "מנוע השמע של MixMusic לא זמין במערכת הזו",
   "playerNoHighlight": "לרצועה הזו אין קטע נבחר",
   "playerNoSeeking": "שידור חי: אין אפשרות לשנות את המיקום",
+  "playerNowPlaying": "מתנגן עכשיו: {song}",
   "playerOffline": "אין רשת. MixMusic תמשיך להשמיע מכאן כשהיא תחזור",
   "playerOnSpotify": "{line} · ב-Spotify",
   "playerOpenAlbum": "כדי להשמיע את הרצועה יש לפתוח את האלבום או את רשימת ההשמעה שלה",

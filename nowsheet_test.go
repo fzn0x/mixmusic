@@ -26,7 +26,7 @@ func sheetShell(t *testing.T) (*shell, *ui.Tester) {
 	tt := testerOf(t, s, 390, 844)
 	tt.SetInsets(47, 0, 34, 0)
 	show(s, tt, "/")
-	tapOn(t, s, tt, locales.PlayerOpenNowPlaying())
+	tapBarSong(t, s, tt)
 	settle(tt)
 	if !s.phone.sheet.Peek() {
 		t.Fatal("the player bar opened no sheet")
@@ -47,7 +47,7 @@ func TestPhoneSheetQueueCovers(t *testing.T) {
 	tt := testerOf(t, s, 390, 844)
 	tt.SetInsets(47, 0, 34, 0)
 	show(s, tt, "/")
-	tapOn(t, s, tt, locales.PlayerOpenNowPlaying())
+	tapBarSong(t, s, tt)
 	settle(tt)
 	s.phone.pageSig().Set(sheetQueue)
 	settle(tt)

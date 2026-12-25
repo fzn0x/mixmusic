@@ -3,6 +3,7 @@ package main
 import (
 	"image"
 	"image/color"
+	"strings"
 	"testing"
 	"time"
 
@@ -61,6 +62,9 @@ func TestStagePlayerFits(t *testing.T) {
 func TestStageSeek(t *testing.T) {
 	s, tt := stageQueueOn(t)
 	line := stageFound(t, tt, "Seek")
+	if got := slidersIn(t, "the full-screen lyrics", tt)[locales.PlayerSeek()]; !strings.HasSuffix(got, " of "+clockLength(s.st.Duration)) {
+		t.Errorf("the line of a song %v long reads %q", s.st.Duration, got)
+	}
 	pad := s.st.Duration
 	if pad <= 0 {
 		t.Fatal("the track has no length")

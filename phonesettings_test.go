@@ -182,7 +182,7 @@ func TestPhoneNoRooms(t *testing.T) {
 			// A phone's cast button is in the now playing sheet.
 			tt = testerOf(t, s, 390, 844)
 			show(s, tt, "/")
-			tapOn(t, s, tt, locales.PlayerOpenNowPlaying())
+			tapBarSong(t, s, tt)
 			settle(tt)
 		}
 		if err := tt.Click("Cast to a device"); err != nil {

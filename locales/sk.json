@@ -3309,6 +3309,7 @@
   "playerNoEngine": "zvukový nástroj MixMusic nie je v tomto systéme dostupný",
   "playerNoHighlight": "Táto skladba nemá zvýraznenie",
   "playerNoSeeking": "Naživo: bez pretáčania",
+  "playerNowPlaying": "Práve hrá: {song}",
   "playerOffline": "Žiadna sieť. MixMusic bude pokračovať odtiaľto, keď sa sieť vráti",
   "playerOnSpotify": "{line} · na Spotify",
   "playerOpenAlbum": "Ak chcete skladbu prehrať, otvorte jej album alebo zoznam skladieb",

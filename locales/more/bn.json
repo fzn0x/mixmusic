@@ -3308,6 +3308,7 @@
   "playerNoEngine": "এই সিস্টেমে MixMusic-এর অডিও ইঞ্জিন নেই",
   "playerNoHighlight": "এই গানে কোনো হাইলাইট নেই",
   "playerNoSeeking": "লাইভ: সামনে-পিছনে যাওয়া যায় না",
+  "playerNowPlaying": "এখন বাজছে: {song}",
   "playerOffline": "নেটওয়ার্ক নেই। এটি ফিরলে MixMusic এখান থেকেই বাজাতে থাকবে",
   "playerOnSpotify": "{line} · Spotify-তে",
   "playerOpenAlbum": "গানটি বাজাতে এর অ্যালবাম বা প্লেলিস্ট খুলুন",

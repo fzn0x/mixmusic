@@ -3309,6 +3309,7 @@
   "playerNoEngine": "zvukové jádro MixMusic není v tomto systému dostupné",
   "playerNoHighlight": "Tato skladba nemá nejlepší moment",
   "playerNoSeeking": "Živě: bez přetáčení",
+  "playerNowPlaying": "Právě hraje: {song}",
   "playerOffline": "Žádná síť. MixMusic bude pokračovat odsud, až se síť vrátí",
   "playerOnSpotify": "{line} · na Spotify",
   "playerOpenAlbum": "Chcete-li skladbu přehrát, otevřete její album nebo playlist",

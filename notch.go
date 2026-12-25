@@ -623,7 +623,12 @@ func (n *notch) progress(t media.Track) {
 			return clock(time.Duration(at.Get() * float64(time.Second)))
 		})
 		seek := ui.SliderBase(at, 0, func() float64 { return max(dur.Get().Seconds(), 1) }).Key("notch-seek").Style(style.Grow(1), style.MinWidth(0), style.Height(14), style.Padding(0, 4, 0, 4)).
-			Label(locales.PlayerSeek()).Disabled(func() bool { return live.Get() || s.play.Get().Loading })
+			Label(locales.PlayerSeek()).Value(func() string {
+			if live.Get() {
+				return locales.PlayerLive()
+			}
+			return seekWords(at.Get(), dur.Get())
+		}).Disabled(func() bool { return live.Get() || s.play.Get().Loading })
 		n.keyed(seek)
 		seek.OnPointer(func(ev ui.PointerEvent) {
 			switch ev.Kind {

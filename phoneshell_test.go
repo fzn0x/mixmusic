@@ -57,6 +57,17 @@ func tapOn(t *testing.T, s *shell, tt *ui.Tester, label string) {
 	tap(s, tt, r.X+r.W/2, r.Y+r.H/2)
 }
 
+// tapBarSong taps the song in the player bar of a phone's layout, which
+// opens Now playing.
+func tapBarSong(t *testing.T, s *shell, tt *ui.Tester) {
+	t.Helper()
+	cur, ok := s.st.Current()
+	if !ok {
+		t.Fatal("no song plays")
+	}
+	tapOn(t, s, tt, ui.Untrack(func() string { return s.nowPlayingWords(cur.Track) }))
+}
+
 // TestPhoneLayoutFollowsWidth lays a window narrower than 600 DIPs out as
 // a phone's, whatever the device (#889): the tabs, no rail and no top bar,
 // and the phone's narrow margins. At 600 and wider it's a computer's again,
@@ -911,7 +922,7 @@ func TestPhonePlayerBar(t *testing.T) {
 			t.Errorf("the player bar has no %q", label)
 		}
 	}
-	tapOn(t, s, tt, locales.PlayerOpenNowPlaying())
+	tapBarSong(t, s, tt)
 	if !s.phone.sheet.Peek() || s.router.Path() != "/" {
 		t.Errorf("the player bar opened the now playing sheet %v, and went to %q", s.phone.sheet.Peek(), s.router.Path())
 	}
@@ -922,7 +933,7 @@ func TestPhonePlayerBar(t *testing.T) {
 	if !tt.HasText(s.lk.words(locales.PlayerPickSomething())) {
 		t.Errorf("an empty player bar says nothing: %q", tt.Texts())
 	}
-	if _, ok := tt.Find(locales.PlayerOpenNowPlaying()); ok {
+	if slices.ContainsFunc(tt.AccessAll(), func(a ui.AccessInfo) bool { return a.Description == locales.PlayerOpenNowPlaying() }) {
 		t.Error("an empty player bar opens now playing")
 	}
 }

@@ -3309,6 +3309,7 @@
   "playerNoEngine": "Mesin audio MixMusic tidak tersedia di sistem ini",
   "playerNoHighlight": "Lagu ini tidak punya bagian sorotan",
   "playerNoSeeking": "Langsung: tidak bisa menggeser posisi",
+  "playerNowPlaying": "Sedang diputar: {song}",
   "playerOffline": "Tidak ada jaringan. MixMusic melanjutkan dari sini setelah jaringan kembali",
   "playerOnSpotify": "{line} · di Spotify",
   "playerOpenAlbum": "Buka album atau playlist lagu ini untuk memutarnya",

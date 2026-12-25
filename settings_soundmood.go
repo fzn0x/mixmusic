@@ -50,11 +50,13 @@ func (s *shell) soundMoodSettings() {
 // to settings.MaxEightDPeriod seconds by settings.EightDPeriodStep, and
 // its direction.
 func (s *shell) eightDRows(m *settings.SoundMood) {
-	seconds := i18n.FormatNumber(i18n.Locale(), m.Period, i18n.NumberOptions{MaxFractionDigits: 1})
-	s.row(locales.MoodPeriod(), locales.MoodPeriodAt(seconds), func() {
+	turn := func(period float64) string {
+		return locales.MoodPeriodAt(i18n.FormatNumber(i18n.Locale(), period, i18n.NumberOptions{MaxFractionDigits: 1}))
+	}
+	s.row(locales.MoodPeriod(), turn(m.Period), func() {
 		v := ui.NewSignal(m.Period)
 		s.stepSlider(v, settings.MinEightDPeriod, settings.MaxEightDPeriod, settings.EightDPeriodStep).Key("mood-period").
-			Style(style.Width(200)).Label(locales.MoodPeriod()).OnPress(s.slideHold()).OnChange(func() {
+			Style(style.Width(200)).Label(locales.MoodPeriod()).Value(func() string { return turn(v.Get()) }).OnPress(s.slideHold()).OnChange(func() {
 			m.Period = settings.CleanEightDPeriod(v.Peek())
 			s.saveSoon("mood-period")
 		})

@@ -3309,6 +3309,7 @@
   "playerNoEngine": "Η μηχανή ήχου του MixMusic δεν είναι διαθέσιμη σε αυτό το σύστημα",
   "playerNoHighlight": "Αυτό το κομμάτι δεν έχει σημαντικό σημείο",
   "playerNoSeeking": "Ζωντανά: χωρίς μετακίνηση στο κομμάτι",
+  "playerNowPlaying": "Αναπαραγωγή τώρα: {song}",
   "playerOffline": "Δεν υπάρχει δίκτυο. Το MixMusic συνεχίζει από εδώ μόλις επανέλθει",
   "playerOnSpotify": "{line} · στο Spotify",
   "playerOpenAlbum": "Ανοίξτε το άλμπουμ ή τη λίστα αναπαραγωγής του κομματιού για να το παίξετε",

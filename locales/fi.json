@@ -3309,6 +3309,7 @@
   "playerNoEngine": "MixMusicin äänimoottori ei ole käytettävissä tässä järjestelmässä",
   "playerNoHighlight": "Tällä kappaleella ei ole kohokohtaa",
   "playerNoSeeking": "Live: ei kelausta",
+  "playerNowPlaying": "Nyt soi: {song}",
   "playerOffline": "Ei verkkoa. MixMusic jatkaa tästä, kun verkko palaa",
   "playerOnSpotify": "{line} · Spotifyssa",
   "playerOpenAlbum": "Avaa kappaleen albumi tai soittolista toistaaksesi sen",

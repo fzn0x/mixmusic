@@ -3308,6 +3308,7 @@
   "playerNoEngine": "MixMusic'in səs mühərriki bu sistemdə əlçatan deyil",
   "playerNoHighlight": "Bu mahnının vurğusu yoxdur",
   "playerNoSeeking": "Canlı: irəli-geri çəkmək olmur",
+  "playerNowPlaying": "İndi oxunur: {song}",
   "playerOffline": "Şəbəkə yoxdur. Şəbəkə qayıdanda MixMusic buradan oxutmağa davam edəcək",
   "playerOnSpotify": "{line} · Spotify'da",
   "playerOpenAlbum": "Mahnını oxutmaq üçün onun albomunu və ya pleylistini açın",

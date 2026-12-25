@@ -3309,6 +3309,7 @@
   "playerNoEngine": "محرك الصوت في MixMusic غير متاح على هذا النظام",
   "playerNoHighlight": "لا مقطع مميزًا في هذه الأغنية",
   "playerNoSeeking": "مباشر: التقديم غير متاح",
+  "playerNowPlaying": "قيد التشغيل: {song}",
   "playerOffline": "لا توجد شبكة. يتابع MixMusic التشغيل من هنا عند عودتها",
   "playerOnSpotify": "{line} · في Spotify",
   "playerOpenAlbum": "افتح ألبوم الأغنية أو قائمة التشغيل لتشغيلها",

@@ -3309,6 +3309,7 @@
   "playerNoEngine": "silnik audio MixMusic nie jest dostępny w tym systemie",
   "playerNoHighlight": "Ten utwór nie ma wyróżnionej części",
   "playerNoSeeking": "Na żywo: bez przewijania",
+  "playerNowPlaying": "Teraz odtwarzane: {song}",
   "playerOffline": "Brak sieci. MixMusic będzie grać dalej od tego miejsca, gdy sieć wróci",
   "playerOnSpotify": "{line} · w Spotify",
   "playerOpenAlbum": "Otwórz album lub playlistę utworu, aby go odtworzyć",

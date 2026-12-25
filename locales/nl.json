@@ -3309,6 +3309,7 @@
   "playerNoEngine": "De audio-engine van MixMusic is niet beschikbaar op dit systeem",
   "playerNoHighlight": "Dit nummer heeft geen hoogtepunt",
   "playerNoSeeking": "Live: niet te spoelen",
+  "playerNowPlaying": "Nu aan het afspelen: {song}",
   "playerOffline": "Geen netwerk. MixMusic speelt vanaf hier verder zodra het terug is",
   "playerOnSpotify": "{line} · op Spotify",
   "playerOpenAlbum": "Open het album of de afspeellijst van het nummer om het af te spelen",

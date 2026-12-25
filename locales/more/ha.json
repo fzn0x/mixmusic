@@ -3308,6 +3308,7 @@
   "playerNoEngine": "Injin sauti na MixMusic ba ya samuwa a wannan tsarin",
   "playerNoHighlight": "Wannan waƙa ba ta da ɓangaren da ya fi daɗi",
   "playerNoSeeking": "Kai tsaye: ba a iya matsawa",
+  "playerNowPlaying": "Abin da ake kunnawa: {song}",
   "playerOffline": "Babu hanyar sadarwa. MixMusic zai ci gaba da kunnawa daga nan idan ta dawo",
   "playerOnSpotify": "{line} · a Spotify",
   "playerOpenAlbum": "Buɗe albam ko jerin waƙoƙin waƙar don kunna ta",

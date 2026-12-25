@@ -100,7 +100,8 @@ func (s *shell) stageSeek(w float32) {
 // within its box at each end.
 func (s *shell) stageSeekLine(b seekBar, pad float32) ui.Element {
 	sl := ui.SliderBase(b.at, func() float64 { return 0 }, func() float64 { return max(b.dur.Get().Seconds(), 1) }).Key("seek").KeepFocus().
-		Style(style.Height(20), style.Grow(1), style.MinWidth(0), style.Padding(0, pad)).Label(locales.PlayerSeek())
+		Style(style.Height(20), style.Grow(1), style.MinWidth(0), style.Padding(0, pad)).
+		Label(locales.PlayerSeek()).Value(func() string { return seekWords(b.at.Get(), b.dur.Get()) })
 	over, held := ui.NewSignal(false), ui.NewSignal(false)
 	sl.OnPress(held.Set)
 	s.markTip(sl, func() time.Duration { return b.dur.Get() }, pad, false, over.Set)

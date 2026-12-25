@@ -3309,6 +3309,7 @@
   "playerNoEngine": "MixMusicu helimootor pole selles süsteemis saadaval",
   "playerNoHighlight": "Sellel lool pole esiletõstetud kohta",
   "playerNoSeeking": "Otse: kerimine pole võimalik",
+  "playerNowPlaying": "Praegu mängib: {song}",
   "playerOffline": "Võrku pole. MixMusic mängib siit edasi, kui võrk tagasi tuleb",
   "playerOnSpotify": "{line} · Spotify-s",
   "playerOpenAlbum": "Loo mängimiseks ava selle album või esitusloend",

@@ -3309,6 +3309,7 @@
   "playerNoEngine": "il motore audio di MixMusic non è disponibile su questo sistema",
   "playerNoHighlight": "Questo brano non ha un passaggio evidenziato",
   "playerNoSeeking": "Diretta: nessuno spostamento",
+  "playerNowPlaying": "In riproduzione: {song}",
   "playerOffline": "Nessuna rete. MixMusic riprende da qui quando torna",
   "playerOnSpotify": "{line} · su Spotify",
   "playerOpenAlbum": "Apri l’album o la playlist del brano per riprodurlo",

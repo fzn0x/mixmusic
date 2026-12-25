@@ -3309,6 +3309,7 @@
   "playerNoEngine": "MixMusic garso variklis šioje sistemoje nepasiekiamas",
   "playerNoHighlight": "Šis takelis neturi akcento",
   "playerNoSeeking": "Tiesiogiai: pertekti negalima",
+  "playerNowPlaying": "Dabar groja: {song}",
   "playerOffline": "Nėra tinklo. MixMusic tęs nuo čia, kai tinklas grįš",
   "playerOnSpotify": "{line} · Spotify",
   "playerOpenAlbum": "Norėdami groti takelį, atidarykite jo albumą arba grojaraštį",

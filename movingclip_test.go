@@ -226,7 +226,7 @@ func TestPhoneSheetClip(t *testing.T) {
 	track := testTracks[0]
 	tt.Resize(390, 844)
 	show(s, tt, "/")
-	click(t, s, tt, "Open now playing")
+	tapBarSong(t, s, tt)
 	framesUntil(t, s, tt, page, "playing: true, active: true")
 	tt.Frame()
 	r, ok := tt.Find("Album clip: " + track.Title)

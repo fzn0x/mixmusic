@@ -3308,6 +3308,7 @@
   "playerNoEngine": "MixMusic का ऑडियो इंजन इस सिस्टम पर उपलब्ध नहीं है",
   "playerNoHighlight": "इस गाने में कोई हाइलाइट नहीं है",
   "playerNoSeeking": "लाइव: आगे-पीछे नहीं कर सकते",
+  "playerNowPlaying": "अभी चल रहा है: {song}",
   "playerOffline": "नेटवर्क नहीं है। उसके लौटते ही MixMusic यहीं से आगे चलाएगा",
   "playerOnSpotify": "{line} · Spotify पर",
   "playerOpenAlbum": "गाना चलाने के लिए उसका एल्बम या प्लेलिस्ट खोलें",

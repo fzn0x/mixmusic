@@ -3308,6 +3308,7 @@
   "playerNoEngine": "Injini ya sauti ya MixMusic haipatikani kwenye mfumo huu",
   "playerNoHighlight": "Wimbo huu hauna sehemu bora",
   "playerNoSeeking": "Mubashara: huwezi kusogeza",
+  "playerNowPlaying": "Inayocheza sasa: {song}",
   "playerOffline": "Hakuna mtandao. MixMusic itaendelea kucheza kuanzia hapa mtandao ukirudi",
   "playerOnSpotify": "{line} · kwenye Spotify",
   "playerOpenAlbum": "Fungua albamu au orodha ya kucheza ya wimbo ili kuucheza",

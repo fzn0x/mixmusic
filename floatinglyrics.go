@@ -541,7 +541,8 @@ func (f *floating) backdropSlider() {
 		ui.Icon(floatingBackdropIcon).Style(style.FontSize(14), style.TextColor(floatingFaint))
 	})
 	v := ui.NewSignal(float64(s.set.FloatingLyricsBackdrop))
-	slider := ui.Slider(v, 0, 100).Key("floating-backdrop").Style(style.Width(80), style.NoShrink(true)).Label(locales.FloatingLyricsBackdrop())
+	slider := ui.Slider(v, 0, 100).Key("floating-backdrop").Style(style.Width(80), style.NoShrink(true)).Label(locales.FloatingLyricsBackdrop()).
+		Value(func() string { return percentOf(v.Get() / 100) })
 	slider.OnPress(f.held.Set)
 	step := float64(settings.FloatingLyricsOpacityStep)
 	slider.OnChange(func() {

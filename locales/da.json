@@ -3309,6 +3309,7 @@
   "playerNoEngine": "MixMusics lydmotor er ikke tilgængelig på dette system",
   "playerNoHighlight": "Dette nummer har ingen fremhævelse",
   "playerNoSeeking": "Live: kan ikke spoles",
+  "playerNowPlaying": "Afspilles nu: {song}",
   "playerOffline": "Intet netværk. MixMusic afspiller videre herfra, når det er tilbage",
   "playerOnSpotify": "{line} · på Spotify",
   "playerOpenAlbum": "Åbn nummerets album eller afspilningsliste for at afspille det",

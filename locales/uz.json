@@ -3309,6 +3309,7 @@
   "playerNoEngine": "MixMusic audio dvigateli bu tizimda mavjud emas",
   "playerNoHighlight": "Bu trekda ajratilgan joy yoʻq",
   "playerNoSeeking": "Jonli: oʻtkazib boʻlmaydi",
+  "playerNowPlaying": "Hozir ijroda: {song}",
   "playerOffline": "Tarmoq yoʻq. Tarmoq qaytgach, MixMusic shu yerdan ijroni davom ettiradi",
   "playerOnSpotify": "{line} · Spotify-da",
   "playerOpenAlbum": "Trekni ijro etish uchun uning albomi yoki pleylistini oching",

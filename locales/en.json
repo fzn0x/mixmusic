@@ -8334,7 +8334,7 @@
   "failureTitle": "Why it couldn't play",
   "failureTrackBy": "{title}, by {artists}",
   "@failureTrackBy": {
-    "description": "The track of a failure, in its details and in Settings › About › Recent playback errors.",
+    "description": "A song by its title and artists: the track of a failure, in its details and in Settings › About › Recent playback errors, and the song that plays, as playerNowPlaying names it for screen readers.",
     "placeholders": {
       "title": {
         "type": "String"
@@ -12578,6 +12578,7 @@
   "miniRowPlaySomething": "play something in MixMusic",
   "miniSeekValue": "{at} of {total}",
   "@miniSeekValue": {
+    "description": "What screen readers read of a seek bar, as \"1:20 of 3:45\": how far the song is, out of its length.",
     "placeholders": {
       "at": {
         "type": "String"
@@ -14519,6 +14520,15 @@
   },
   "playerNoHighlight": "This track has no highlight",
   "playerNoSeeking": "Live: no seeking",
+  "playerNowPlaying": "Now playing: {song}",
+  "@playerNowPlaying": {
+    "description": "What screen readers read for the song in a phone's player bar, a button that opens Now playing. {song} is its title, and its artists, as failureTrackBy writes them.",
+    "placeholders": {
+      "song": {
+        "type": "String"
+      }
+    }
+  },
   "playerOffline": "No network. MixMusic plays on from here once it's back",
   "@playerOffline": {
     "description": "A notice, as the network goes while MixMusic plays."

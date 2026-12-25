@@ -41,20 +41,21 @@ func (s *shell) floatingLyricsRows() {
 	}
 	toggle("floating-lyrics-lock", locales.FloatingLyricsLockTitle(), locales.FloatingLyricsLockAbout(), func(st *settings.Settings) *bool { return &st.FloatingLyricsLocked })
 	toggle("floating-lyrics-next", locales.FloatingLyricsNextTitle(), locales.FloatingLyricsNextAbout(), func(st *settings.Settings) *bool { return &st.FloatingLyricsNext })
-	slider := func(key, title, value string, field func(*settings.Settings) *int, lo, hi, step int) {
-		s.row(title, value, func() {
+	slider := func(key, title string, words func(int) string, field func(*settings.Settings) *int, lo, hi, step int) {
+		s.row(title, words(*field(&s.set)), func() {
 			f := ui.NewSignal(float64(*field(&s.set)))
-			s.stepSlider(f, float64(lo), float64(hi), float64(step)).Key(key).Style(style.Width(200)).Label(title).OnPress(s.slideHold()).OnChange(func() {
+			s.stepSlider(f, float64(lo), float64(hi), float64(step)).Key(key).Style(style.Width(200)).Label(title).
+				Value(func() string { return words(int(math.Round(f.Get()))) }).OnPress(s.slideHold()).OnChange(func() {
 				*field(&s.set) = int(math.Round(f.Peek()))
 				s.saveSoon(key)
 			})
 		}, floatingWords)
 	}
-	slider("floating-lyrics-size", locales.AppearanceTextSize(), locales.FloatingLyricsSizeValue(s.set.FloatingLyricsSize),
+	slider("floating-lyrics-size", locales.AppearanceTextSize(), locales.FloatingLyricsSizeValue,
 		func(st *settings.Settings) *int { return &st.FloatingLyricsSize }, settings.MinFloatingLyricsSize, settings.MaxFloatingLyricsSize, settings.FloatingLyricsSizeStep)
-	slider("floating-lyrics-opacity", locales.FloatingLyricsOpacity(), locales.LyricStyleSettingsSizePercent(s.set.FloatingLyricsOpacity),
+	slider("floating-lyrics-opacity", locales.FloatingLyricsOpacity(), locales.LyricStyleSettingsSizePercent,
 		func(st *settings.Settings) *int { return &st.FloatingLyricsOpacity }, settings.MinFloatingLyricsOpacity, 100, settings.FloatingLyricsOpacityStep)
-	slider("floating-lyrics-backdrop", locales.FloatingLyricsBackdrop(), locales.LyricStyleSettingsSizePercent(s.set.FloatingLyricsBackdrop),
+	slider("floating-lyrics-backdrop", locales.FloatingLyricsBackdrop(), locales.LyricStyleSettingsSizePercent,
 		func(st *settings.Settings) *int { return &st.FloatingLyricsBackdrop }, 0, 100, settings.FloatingLyricsOpacityStep)
 	s.row(locales.LibraryTagsColour(), locales.FloatingLyricsColourAbout(), func() { s.floatingColorControl() }, floatingWords)
 }

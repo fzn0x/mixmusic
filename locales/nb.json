@@ -3309,6 +3309,7 @@
   "playerNoEngine": "Lydmotoren til MixMusic er ikke tilgjengelig på dette systemet",
   "playerNoHighlight": "Denne låten har ikke noe høydepunkt",
   "playerNoSeeking": "Direkte: ingen spoling",
+  "playerNowPlaying": "Spilles nå: {song}",
   "playerOffline": "Ikke noe nettverk. MixMusic spiller videre herfra når det er tilbake",
   "playerOnSpotify": "{line} · på Spotify",
   "playerOpenAlbum": "Åpne albumet eller spillelisten til låten for å spille den",

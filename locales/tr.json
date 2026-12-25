@@ -3309,6 +3309,7 @@
   "playerNoEngine": "MixMusic'in ses motoru bu sistemde kullanılamıyor",
   "playerNoHighlight": "Bu parçanın vurgusu yok",
   "playerNoSeeking": "Canlı: ileri geri sarma yok",
+  "playerNowPlaying": "Şimdi çalıyor: {song}",
   "playerOffline": "Ağ yok. Ağ geri geldiğinde MixMusic buradan çalmaya devam eder",
   "playerOnSpotify": "{line} · Spotify'da",
   "playerOpenAlbum": "Parçayı çalmak için albümünü veya çalma listesini açın",

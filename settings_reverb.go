@@ -43,7 +43,8 @@ func (s *shell) reverbSettings() {
 		})
 		s.row(locales.ReverbMix(), locales.ReverbMixAt(r.Mix), func() {
 			v := ui.NewSignal(float64(r.Mix))
-			s.stepSlider(v, 0, settings.MaxMix, 1).Key("reverb-mix").Style(style.Width(200)).Label(locales.ReverbMixLabel()).OnPress(s.slideHold()).OnChange(func() {
+			s.stepSlider(v, 0, settings.MaxMix, 1).Key("reverb-mix").Style(style.Width(200)).Label(locales.ReverbMixLabel()).
+				Value(func() string { return percentOf(v.Get() / 100) }).OnPress(s.slideHold()).OnChange(func() {
 				r.Mix = int(math.Round(v.Peek()))
 				s.saveSoon("reverb-mix")
 			})
@@ -97,26 +98,29 @@ func (s *shell) echoSettings() {
 				s.touch()
 			}, locales.EchoSlapback(), locales.EchoQuarter(), locales.EchoTail())
 		}, locales.EchoSlapback(), locales.EchoQuarter(), locales.EchoTail())
-		slider := func(key, label string, v *int, lo, hi, step int) {
+		percent := func(v float64) string { return percentOf(v / 100) }
+		slider := func(key, label string, v *int, lo, hi, step int, words func(v float64) string) {
 			f := ui.NewSignal(float64(*v))
-			s.stepSlider(f, float64(lo), float64(hi), float64(step)).Key(key).Style(style.Width(200)).Label(label).OnPress(s.slideHold()).OnChange(func() {
+			s.stepSlider(f, float64(lo), float64(hi), float64(step)).Key(key).Style(style.Width(200)).Label(label).
+				Value(func() string { return words(f.Get()) }).OnPress(s.slideHold()).OnChange(func() {
 				*v, x.Preset = int(math.Round(f.Peek())), settings.EchoCustom
 				s.saveSoon("echo")
 			})
 
 		}
 		s.row(locales.EchoTime(), locales.EchoTimeAt(x.Time), func() {
-			slider("echo-time", locales.EchoTime(), &x.Time, settings.MinEchoTime, settings.MaxEchoTime, settings.EchoTimeStep)
+			slider("echo-time", locales.EchoTime(), &x.Time, settings.MinEchoTime, settings.MaxEchoTime, settings.EchoTimeStep,
+				func(v float64) string { return locales.EchoTimeAt(int(math.Round(v))) })
 		}, "delay")
 		feedback := locales.EchoFeedbackOff()
 		if x.Feedback > 0 {
 			feedback = locales.EchoFeedbackAt(x.Feedback)
 		}
 		s.row(locales.EchoFeedback(), feedback, func() {
-			slider("echo-feedback", locales.EchoFeedback(), &x.Feedback, 0, settings.MaxEchoFeedback, 1)
+			slider("echo-feedback", locales.EchoFeedback(), &x.Feedback, 0, settings.MaxEchoFeedback, 1, percent)
 		}, "repeats")
 		s.row(locales.ReverbMix(), locales.EchoMixAt(x.Mix), func() {
-			slider("echo-mix", locales.EchoMixLabel(), &x.Mix, 0, settings.MaxMix, 1)
+			slider("echo-mix", locales.EchoMixLabel(), &x.Mix, 0, settings.MaxMix, 1, percent)
 		}, "wet dry")
 		s.effectsWait()
 	})

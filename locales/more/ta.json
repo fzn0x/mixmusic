@@ -3308,6 +3308,7 @@
   "playerNoEngine": "MixMusic-இன் ஆடியோ இயந்திரம் இந்த சிஸ்டத்தில் கிடைக்கவில்லை",
   "playerNoHighlight": "இந்தப் பாடலுக்குச் சிறப்புப் பகுதி இல்லை",
   "playerNoSeeking": "நேரலை: முன்/பின் நகர்த்த முடியாது",
+  "playerNowPlaying": "இப்போது இயங்குவது: {song}",
   "playerOffline": "நெட்வொர்க் இல்லை. அது திரும்பியதும் MixMusic இங்கிருந்தே தொடர்ந்து இயக்கும்",
   "playerOnSpotify": "{line} · Spotify-இல்",
   "playerOpenAlbum": "பாடலை இயக்க அதன் ஆல்பத்தை அல்லது பிளேலிஸ்ட்டைத் திறக்கவும்",

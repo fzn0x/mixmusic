@@ -3308,6 +3308,7 @@
   "playerNoEngine": "MixMusic дыбыс қозғалтқышы бұл жүйеде қолжетімсіз",
   "playerNoHighlight": "Бұл тректе басты сәт жоқ",
   "playerNoSeeking": "Тікелей эфир: айналдыру мүмкін емес",
+  "playerNowPlaying": "Қазір ойнатылуда: {song}",
   "playerOffline": "Желі жоқ. Желі оралғанда MixMusic осы жерден ойнатуды жалғастырады",
   "playerOnSpotify": "{line} · Spotify-да",
   "playerOpenAlbum": "Тректі ойнату үшін оның альбомын немесе ойнату тізімін ашыңыз",

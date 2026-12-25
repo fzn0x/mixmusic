@@ -3309,6 +3309,7 @@
   "playerNoEngine": "MixMusic-ի ձայնային շարժիչը հասանելի չէ այս համակարգում",
   "playerNoHighlight": "Այս երգը գագաթնակետ չունի",
   "playerNoSeeking": "Ուղիղ եթեր. առաջ-հետ տալ հնարավոր չէ",
+  "playerNowPlaying": "Այժմ հնչում է՝ {song}",
   "playerOffline": "Ցանց չկա։ MixMusic-ը կշարունակի այստեղից, երբ այն վերադառնա",
   "playerOnSpotify": "{line} · Spotify-ում",
   "playerOpenAlbum": "Երգը նվագարկելու համար բացեք դրա ալբոմը կամ երգացանկը",

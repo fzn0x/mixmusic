@@ -227,7 +227,8 @@ func (s *shell) speedChoices(open *ui.Signal[bool], speed *ui.Signal[float64], t
 	ui.Row().Style(style.Gap(10), style.Align(style.Center), style.Padding(4, 10)).Children(func() {
 		// The window's arrows keep seeking and setting the volume.
 		s.stepSlider(speed, settings.MinSpeed, settings.MaxSpeed, settings.SpeedStep, style.Grow(1)).Key("speed-slider").KeepFocus().Disabled(locked).
-			Style(style.Grow(1), style.MinWidth(0)).Label(title).OnChange(func() {
+			Style(style.Grow(1), style.MinWidth(0)).Label(title).
+			Value(func() string { return speedLabel(settings.CleanSpeed(speed.Get())) }).OnChange(func() {
 			set, _ := s.playingSpeed()
 			if locked() {
 				// Locked while a finger drags it: back to the speed set.

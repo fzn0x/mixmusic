@@ -26,3 +26,13 @@ func TestThemesAreValid(t *testing.T) {
 		t.Errorf("only %d built-in themes", len(ids))
 	}
 }
+
+// TestThemesRead holds the built-in themes to what the registry asks of the
+// community's: colours their words read in.
+func TestThemesRead(t *testing.T) {
+	for _, th := range addons.NewManager("", FS).List().Themes {
+		if err := th.CheckContrast(); err != nil {
+			t.Errorf("%s:\n%v", th.ID, err)
+		}
+	}
+}

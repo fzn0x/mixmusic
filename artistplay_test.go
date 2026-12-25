@@ -132,7 +132,8 @@ func TestArtistTopSongsShowPlays(t *testing.T) {
 			t.Fatal(err)
 		}
 		show(s, tt, playlistPath(mix.ID))
-		if !tt.HasText(tracks[0].Title) || tt.HasText("1.2B plays") {
+		waitText(t, s, tt, tracks[0].Title)
+		if tt.HasText("1.2B plays") {
 			t.Errorf("phone=%v: a mix shows %q", phone, tt.Texts())
 		}
 	}

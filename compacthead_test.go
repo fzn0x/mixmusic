@@ -228,7 +228,9 @@ func apart(a, b color.RGBA) int {
 // in too, over which MyGo paints it in a layer of its own.
 func TestPinnedRowKeepsTheGround(t *testing.T) {
 	s := newTestShell(t)
-	wear(s, "aurora", nil)
+	// Its lights hold still: adrift, they change the ground between two frames,
+	// by how long after the tests started this one runs.
+	wear(s, "aurora", map[string]string{"motion": "false"})
 	p := longPlaylist(s, "yt:PLlong", "Late night drive", 80)
 	tt := tester(t, s)
 	show(s, tt, playlistPath(p.ID))

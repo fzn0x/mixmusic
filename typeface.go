@@ -9,6 +9,7 @@ package main
 // system's font, as they do for MixMusic's own faces.
 
 import (
+	"cmp"
 	"slices"
 	"strings"
 	"sync"
@@ -132,15 +133,13 @@ func (s *shell) faceSelect(key, label string, name *string) {
 // of the files the user added, then a font file, which it asks for.
 func (s *shell) faceMenu(label, first string, own []string, name *string) ui.Element {
 	file := locales.AppearanceTypefaceFile()
-	chosen := first
-	if *name != "" {
-		chosen = *name
-	}
-	picked := ui.NewSignal(chosen)
+	picked := ui.NewSignal(cmp.Or(*name, first))
 	return s.selectOf(picked, faceChoices(first, file, *name, own)).Style(style.Width(220)).Label(label).OnChange(func() {
 		chosen := picked.Peek()
 		switch chosen {
 		case file:
+			// The menu shows the face set until a file gives another.
+			picked.Set(cmp.Or(*name, first))
 			s.chooseFontFile(name)
 		case first:
 			*name = ""

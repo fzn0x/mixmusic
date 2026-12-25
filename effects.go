@@ -150,8 +150,9 @@ func (s *shell) groundOn(e ui.Element) {
 		if paint == nil {
 			return
 		}
-		w := size.Peek()
-		p.Clip(r, 0, func() { paint(p, ui.Rect{W: w.Width, H: w.Height}) })
+		// In what fades as a whole, a layer of its own, r is e's box there.
+		w, in := size.Peek(), e.LayoutBounds()
+		p.Clip(r, 0, func() { paint(p, ui.Rect{X: r.X - in.X, Y: r.Y - in.Y, W: w.Width, H: w.Height}) })
 	})
 	ui.Effect(func() {
 		s.play.Get()

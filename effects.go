@@ -124,7 +124,11 @@ func (s *shell) ground(root ui.Element) { s.groundOf(root, false) }
 // what moves holds still.
 func (s *shell) groundOf(root ui.Element, mini bool) {
 	root.Draw(func(p *ui.Painter, r ui.Rect) {
-		if paint := s.groundPaintOf(mini); paint != nil {
+		paint := s.groundPaintOf(mini)
+		if !mini && !onPhone {
+			s.pagesFade(paint != nil)
+		}
+		if paint != nil {
 			paint(p, r)
 		}
 	})
@@ -135,9 +139,6 @@ func (s *shell) groundOf(root ui.Element, mini bool) {
 		s.ownVer.Get()
 		s.followGround()
 		s.still()
-		if !mini && !onPhone {
-			s.pagesFade()
-		}
 		root.Repaint()
 	})
 }
@@ -197,13 +198,13 @@ func (s *shell) carryGround(r *ui.Route) {
 }
 
 // pagesFade has the pages of a computer's window fade from one to the next
-// while a ground shows: ones that slide lie on the theme's flat background,
+// while a ground shows, or not: ones that slide lie on the theme's flat background,
 // which hid the ground until they were there, so that the window went dark and
 // lit up again. It is the router's own choice, not each page's, as a page made
 // before the ground came would still slide.
-func (s *shell) pagesFade() {
+func (s *shell) pagesFade(ground bool) {
 	s.router.Transition = ui.PageAuto
-	if ui.Untrack(func() bool { return s.groundPaint() != nil }) {
+	if ground {
 		s.router.Transition = ui.PageFade
 	}
 }

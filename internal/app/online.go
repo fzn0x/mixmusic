@@ -43,6 +43,7 @@ func (a *App) watchNetwork() {
 	})
 	mygo.Power.OnSuspend(a.suspended)
 	mygo.Power.OnResume(func() {
+		a.voice.away.Store(false)
 		// Sleep may have left the connections kept for reuse dead.
 		if t, ok := http.DefaultTransport.(*http.Transport); ok {
 			t.CloseIdleConnections()
@@ -65,6 +66,7 @@ func (a *App) suspended() {
 	// hears none, and a computer asleep would wake to a take gone stale.
 	a.cancelMicrophoneTake()
 	if onPhone {
+		a.voice.away.Store(true)
 		return
 	}
 	if p := a.goPlayer.Load(); p != nil {

@@ -12246,6 +12246,48 @@ func (msgs Messages) CmdPlayerVolumeUp() string {
 	return Catalog.Format(msgs.locale, "cmdPlayerVolumeUp", nil)
 }
 
+// CmdSayLine says "Say this line of the lyrics"
+// in the language the app shows.
+//
+// A command of the command palette and Settings › Shortcuts, a global
+// shortcut too: the user's screen reader says the line of the lyrics that
+// is being sung.
+func CmdSayLine() string {
+	return Catalog.Say("cmdSayLine", nil)
+}
+
+// CmdSayLine says "Say this line of the lyrics"
+// in the language of msgs.
+//
+// A command of the command palette and Settings › Shortcuts, a global
+// shortcut too: the user's screen reader says the line of the lyrics that
+// is being sung.
+func (msgs Messages) CmdSayLine() string {
+	return Catalog.Format(msgs.locale, "cmdSayLine", nil)
+}
+
+// CmdSayPlaying says "Say what's playing"
+// in the language the app shows.
+//
+// A command of the command palette and Settings › Shortcuts, a global
+// shortcut too: the user's screen reader says the title of the song that
+// plays, its artists and where it is in its length. For people who don't
+// see the screen.
+func CmdSayPlaying() string {
+	return Catalog.Say("cmdSayPlaying", nil)
+}
+
+// CmdSayPlaying says "Say what's playing"
+// in the language of msgs.
+//
+// A command of the command palette and Settings › Shortcuts, a global
+// shortcut too: the user's screen reader says the title of the song that
+// plays, its artists and where it is in its length. For people who don't
+// see the screen.
+func (msgs Messages) CmdSayPlaying() string {
+	return Catalog.Format(msgs.locale, "cmdSayPlaying", nil)
+}
+
 // CmdSearchFor says "Search for “{query}”"
 // in the language the app shows.
 func CmdSearchFor(query string) string {
@@ -62684,6 +62726,152 @@ func SaveQueueWhySeparator() string {
 // saveQueueAddedSome, as a comma and a space.
 func (msgs Messages) SaveQueueWhySeparator() string {
 	return Catalog.Format(msgs.locale, "saveQueueWhySeparator", nil)
+}
+
+// SayGroup says "Screen reader"
+// in the language the app shows.
+//
+// Title of a group of Settings › Playback, of what the user's screen
+// reader, as NVDA, VoiceOver or TalkBack, says while music plays. Use the
+// platforms' own name for such programs.
+func SayGroup() string {
+	return Catalog.Say("sayGroup", nil)
+}
+
+// SayGroup says "Screen reader"
+// in the language of msgs.
+//
+// Title of a group of Settings › Playback, of what the user's screen
+// reader, as NVDA, VoiceOver or TalkBack, says while music plays. Use the
+// platforms' own name for such programs.
+func (msgs Messages) SayGroup() string {
+	return Catalog.Format(msgs.locale, "sayGroup", nil)
+}
+
+// SayLyricsAbout says "While MixMusic is in front, your screen reader says each line as it comes, over the music."
+// in the language the app shows.
+//
+// Under sayLyricsTitle. Over the music: the voice covers the song, which
+// plays on.
+func SayLyricsAbout() string {
+	return Catalog.Say("sayLyricsAbout", nil)
+}
+
+// SayLyricsAbout says "While MixMusic is in front, your screen reader says each line as it comes, over the music."
+// in the language of msgs.
+//
+// Under sayLyricsTitle. Over the music: the voice covers the song, which
+// plays on.
+func (msgs Messages) SayLyricsAbout() string {
+	return Catalog.Format(msgs.locale, "sayLyricsAbout", nil)
+}
+
+// SayLyricsTitle says "Read the lyrics as they're sung"
+// in the language the app shows.
+//
+// A switch under sayGroup, off at first: the screen reader says each line
+// of the lyrics as the singer comes to it.
+func SayLyricsTitle() string {
+	return Catalog.Say("sayLyricsTitle", nil)
+}
+
+// SayLyricsTitle says "Read the lyrics as they're sung"
+// in the language of msgs.
+//
+// A switch under sayGroup, off at first: the screen reader says each line
+// of the lyrics as the singer comes to it.
+func (msgs Messages) SayLyricsTitle() string {
+	return Catalog.Format(msgs.locale, "sayLyricsTitle", nil)
+}
+
+// SayNoLine says "No words are being sung right now"
+// in the language the app shows.
+//
+// What the screen reader says for cmdSayLine before the first line, or in a
+// part of the song without singing.
+func SayNoLine() string {
+	return Catalog.Say("sayNoLine", nil)
+}
+
+// SayNoLine says "No words are being sung right now"
+// in the language of msgs.
+//
+// What the screen reader says for cmdSayLine before the first line, or in a
+// part of the song without singing.
+func (msgs Messages) SayNoLine() string {
+	return Catalog.Format(msgs.locale, "sayNoLine", nil)
+}
+
+// SayNoTimes says "These lyrics have no times"
+// in the language the app shows.
+//
+// What the screen reader says for cmdSayLine where the lyrics don't tell
+// when each line is sung.
+func SayNoTimes() string {
+	return Catalog.Say("sayNoTimes", nil)
+}
+
+// SayNoTimes says "These lyrics have no times"
+// in the language of msgs.
+//
+// What the screen reader says for cmdSayLine where the lyrics don't tell
+// when each line is sung.
+func (msgs Messages) SayNoTimes() string {
+	return Catalog.Format(msgs.locale, "sayNoTimes", nil)
+}
+
+// SayNothingPlays says "Nothing is playing"
+// in the language the app shows.
+//
+// What the screen reader says for cmdSayPlaying and cmdSayLine while no
+// song is loaded.
+func SayNothingPlays() string {
+	return Catalog.Say("sayNothingPlays", nil)
+}
+
+// SayNothingPlays says "Nothing is playing"
+// in the language of msgs.
+//
+// What the screen reader says for cmdSayPlaying and cmdSayLine while no
+// song is loaded.
+func (msgs Messages) SayNothingPlays() string {
+	return Catalog.Format(msgs.locale, "sayNothingPlays", nil)
+}
+
+// SayTracksAbout says "While MixMusic is in front, your screen reader says a track's title and artists as it starts."
+// in the language the app shows.
+//
+// Under sayTracksTitle. In front: MixMusic's window is the one in use, not
+// another app's.
+func SayTracksAbout() string {
+	return Catalog.Say("sayTracksAbout", nil)
+}
+
+// SayTracksAbout says "While MixMusic is in front, your screen reader says a track's title and artists as it starts."
+// in the language of msgs.
+//
+// Under sayTracksTitle. In front: MixMusic's window is the one in use, not
+// another app's.
+func (msgs Messages) SayTracksAbout() string {
+	return Catalog.Format(msgs.locale, "sayTracksAbout", nil)
+}
+
+// SayTracksTitle says "Read each new track"
+// in the language the app shows.
+//
+// A switch under sayGroup, off at first: the screen reader says each song
+// as it starts.
+func SayTracksTitle() string {
+	return Catalog.Say("sayTracksTitle", nil)
+}
+
+// SayTracksTitle says "Read each new track"
+// in the language of msgs.
+//
+// A switch under sayGroup, off at first: the screen reader says each song
+// as it starts.
+func (msgs Messages) SayTracksTitle() string {
+	return Catalog.Format(msgs.locale, "sayTracksTitle", nil)
 }
 
 // SearchAlbums says "Albums"

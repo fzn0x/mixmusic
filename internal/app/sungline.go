@@ -36,6 +36,11 @@ func LyricsLead(speed float64) time.Duration {
 	return time.Duration(float64(250*time.Millisecond) * speed)
 }
 
+// lineBack is how far back a report may take the track without taking the line
+// that came back too: it may tell a position a moment old, and a line that went
+// and came again would be read twice (say.go). A seek goes farther.
+const lineBack = 500 * time.Millisecond
+
 // msOf is n milliseconds.
 func msOf(n int) time.Duration { return time.Duration(n) * time.Millisecond }
 
@@ -45,14 +50,18 @@ type sungNow struct {
 	Track string
 	// Line is the line sung now: "" before the first line, in a gap, for
 	// a blank line, and for lyrics that aren't synced or that none came
-	// of.
+	// of. At is its place among the lines, from 1, which tells a line from
+	// the one before that says the same.
 	Line string
+	At   int
 	// Lyrics are the whole lyrics as plain text, "" for none.
 	Lyrics string
 	// Credit is set when the lyrics' source asks for a linked credit
 	// (lyrics.Lyrics.AsksCredit): views that can't show the link leave the
-	// lines out.
+	// lines out. By is that credit in words, without the link, for what is
+	// said (say.go).
 	Credit bool
+	By     string
 }
 
 // sungDeps are what the tracker reads, which tests give their own.
@@ -79,8 +88,9 @@ type sungDeps struct {
 // while the settings ask for it (wants).
 type sungTracker struct {
 	d sungDeps
-	// wants tells whether a view wants the line, from the settings.
-	wants func(set settings.Settings) bool
+	// wants tells whether a view wants the line, from the settings, and
+	// whether the engine has the track, as the media controls show no other.
+	wants func(set settings.Settings, native bool) bool
 
 	mu sync.Mutex
 	// id is the track followed, "" for none, and setup what its lyrics
@@ -105,6 +115,7 @@ type sungPlan struct {
 	texts  []string
 	whole  string
 	credit bool
+	by     string
 }
 
 // wholeLyricsMax is how much of the lyrics MPRIS is handed as text at
@@ -114,7 +125,7 @@ const wholeLyricsMax = 64 << 10
 // newSungPlan plans the lyrics ly, whose lines are shown as latin has
 // them, where it has.
 func newSungPlan(ly lyrics.Lyrics, latin []string) *sungPlan {
-	p := &sungPlan{ly: ly, credit: ly.AsksCredit()}
+	p := &sungPlan{ly: ly, credit: ly.AsksCredit(), by: LyricsCredit(ly, false)}
 	if ly.Instrumental || len(ly.Lines) == 0 {
 		return p
 	}
@@ -160,7 +171,7 @@ func (p *sungPlan) at(pos time.Duration) int {
 // follows tells whether the tracker follows a track for set, np and the
 // engine.
 func (t *sungTracker) follows(np NowPlaying, set settings.Settings, native bool) bool {
-	return t.wants(set) && native && np.Track != nil && !np.Track.IsEpisode() && !np.Live
+	return t.wants(set, native) && np.Track != nil && !np.Track.IsEpisode() && !np.Live
 }
 
 // update takes in what the player plays and what the settings ask: it
@@ -189,26 +200,30 @@ func (t *sungTracker) update() {
 		t.say(sungNow{Track: tr.ID})
 		return
 	}
-	now := sungNow{Track: tr.ID, Lyrics: p.whole, Credit: p.credit}
-	speed := np.speed()
+	now := sungNow{Track: tr.ID, Lyrics: p.whole, Credit: p.credit, By: p.by}
 	if len(p.times) > 0 {
-		pos := msOf(np.PositionMs)
-		moving := np.Playing && !np.Loading
-		if moving {
-			pos += time.Duration(float64(max(t.d.now().Sub(at), 0)) * speed)
-		}
-		shift := t.d.offset(tr, p.ly) + time.Duration(float64(msOf(set.Lyrics.LyricsOffset))*speed)
-		lit := pos + LyricsLead(speed) + shift
+		lit := t.lit(np, at, set, p)
 		i := p.at(lit)
-		if i >= 0 {
-			now.Line = p.texts[i]
+		if k := t.told.At - 1; t.told.Track == tr.ID && k > i && k < len(p.times) && p.times[k]-lit < lineBack {
+			i = k // the report is a moment behind the clock
 		}
-		if moving && i+1 < len(p.times) {
-			wait := time.Duration(float64(p.times[i+1]-lit)/speed) + 2*time.Millisecond
+		if i >= 0 {
+			now.Line, now.At = p.texts[i], i+1
+		}
+		if np.Playing && !np.Loading && i+1 < len(p.times) {
+			wait := time.Duration(float64(p.times[i+1]-lit)/np.speed()) + 2*time.Millisecond
 			t.timer = time.AfterFunc(wait, t.update)
 		}
 	}
 	t.say(now)
+}
+
+// lit is the time of the lyrics p, those of np's track, whose line is sung now,
+// by what the player told at at.
+func (t *sungTracker) lit(np NowPlaying, at time.Time, set settings.Settings, p *sungPlan) time.Duration {
+	speed := np.speed()
+	shift := t.d.offset(*np.Track, p.ly) + time.Duration(float64(msOf(set.Lyrics.LyricsOffset))*speed)
+	return np.positionAt(at, t.d.now()) + LyricsLead(speed) + shift
 }
 
 // load looks the lyrics of the track tr up, then plans.
@@ -349,11 +364,11 @@ func (c *Catalog) latinOnly(ctx context.Context, ly lyrics.Lyrics, set settings.
 }
 
 // newSungTracker is the tracker of the app, which tells the system's
-// media controls (controls.go).
+// media controls (controls.go), and reads the lines out (say.go).
 func newSungTracker(a *App) *sungTracker {
 	cat := &Catalog{a}
 	t := &sungTracker{
-		wants: func(set settings.Settings) bool { return set.MediaLyrics },
+		wants: func(set settings.Settings, native bool) bool { return set.ReadLyrics || set.MediaLyrics && native },
 		d: sungDeps{
 			view: func() (NowPlaying, time.Time, settings.Settings, bool) {
 				c := &a.controls

@@ -184,7 +184,7 @@ func lyricsPickedName(ch app.LyricsChoices, ly *lyrics.Lyrics) string {
 			}
 		}
 		if ly != nil && ly.Source != "" {
-			return locales.LyricsSourceAutomaticFrom(lyricsSourceName(ly.Source))
+			return locales.LyricsSourceAutomaticFrom(app.LyricsSourceName(ly.Source))
 		}
 		return locales.LyricsSourceAutomatic()
 	case ch.Picked.Edited != nil:

@@ -283,6 +283,13 @@ See [translating lyrics](lyrics.md#translate).
 - **[Show the lyric line on the lock screen](desktop.md#lyrics-in-the-media-controls)**, on phones and tablets only (computers have it in Settings › Desktop): the line sung in place of the artist or the title, chosen with **In place of**. Off at first.
 - **[MixMusic's mark](lyrics.md#a-video-of-the-lines)** on the cards and videos of Share lines, on at first.
 
+#### Screen reader
+
+See [what your screen reader says](playing-music.md#what-your-screen-reader-says).
+
+- **Read each new track**, off at first: says the title and the artists of each song as it starts.
+- **Read the lyrics as they're sung**, off at first: says each line of the lyrics as it comes.
+
 #### Offline cache
 
 See [the offline cache](library.md#the-offline-cache).
@@ -711,6 +718,8 @@ while you're not typing in a text field. The ID is the command's name in
 | Sleep timer: end of the queue | none | none | `player.sleepQueue` |
 | Sleep timer: last length | none | none | `player.sleepLast` |
 | Sleep timer: cancel | none | none | `player.sleepCancel` |
+| [Say what's playing](playing-music.md#what-your-screen-reader-says) | none | none | `player.sayPlaying` |
+| [Say this line of the lyrics](playing-music.md#what-your-screen-reader-says) | none | none | `player.sayLine` |
 | [Identify a song…](identify.md) | <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>I</kbd> | <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>I</kbd> | `identify.song` |
 | [Open music files…](local-music.md#open-files-without-a-folder) | <kbd>Ctrl</kbd> <kbd>O</kbd> | <kbd>⌘</kbd> <kbd>O</kbd> | `player.openFiles` |
 

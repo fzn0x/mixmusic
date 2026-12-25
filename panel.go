@@ -1071,7 +1071,7 @@ func (s *shell) lyricsCredit(ly lyrics.Lyrics) {
 // <name>".
 func (s *shell) creditParts(ly lyrics.Lyrics) {
 	k := &s.lk
-	source := lyricsSourceName(ly.Source)
+	source := app.LyricsSourceName(ly.Source)
 	credit := locales.LyricsCreditFrom(mark(0, source))
 	if ly.By != "" {
 		credit = locales.LyricsCreditFromBy(mark(0, source), mark(1, ly.By))
@@ -1297,19 +1297,6 @@ func (s *shell) startRadio(t media.Track) {
 			s.p.PlayRadioAs(locales.QueuesRadio(t.Title), t, found)
 		})
 	}()
-}
-
-// lyricsSourceName is the name of where lyrics came from, as the window
-// says it: the services' own names, and YouTube's captions in its
-// language.
-func lyricsSourceName(source string) string {
-	switch source {
-	case app.CaptionsSource:
-		return locales.LyricsSourceCaptionsName()
-	case app.YouTubePageSource:
-		return locales.LyricsSourceYouTubePageName()
-	}
-	return source
 }
 
 // lineWas is the look a line of lyrics had as it was made last.

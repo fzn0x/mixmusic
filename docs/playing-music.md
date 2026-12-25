@@ -649,3 +649,15 @@ The moon button by the player, beside the speed button, pauses the music for you
 - **At bedtime:** **Start the sleep timer by itself**, in the same group, off at first, starts the timer at its last length, with the fade and Let the track finish as they're set, when music starts playing inside a window of the night: 22:00 to 06:00 at first, the same every day, or one for each day of the week, each with its own switch. A window that ends before it starts ends the next morning, and a window counts from anywhere, MixMusic closed to the tray too. Music that plays on into the window doesn't start it. Cancel the timer inside a window, and it stays off until the window ends.
 
 The community's Sleep Timer plugin, in the [marketplace](marketplace.md#install-and-enable-a-plugin), stays as it was, beside it.
+
+## What your screen reader says
+
+For people who listen with a screen reader, as NVDA, VoiceOver or TalkBack. It speaks in its own voice, at its own speed.
+
+- **Say what's playing** says the title, the artists and where the song is in its length, as "1:23 of 3:45".
+- **Say this line of the lyrics** says the line being sung, or why there is none: the lyrics have no times, or nobody sings right now.
+- **Where they are:** both are in the [command palette](settings.md#the-command-palette) and in [Settings › Shortcuts](settings.md#change-a-shortcut), with no keys at first. They can be [global shortcuts](desktop.md#global-shortcuts) too: pressed in another app, they answer with a notification, which screen readers read, with Notifications off too. Phones, tablets and TVs have both only with a keyboard attached.
+- **Read each new track,** in **Screen reader** in Settings › Playback, says the title and the artists of each song as it starts. While another app is in front, the song's [notification](desktop.md#notifications) says it instead on a computer, while Notifications are on.
+- **Read the lyrics as they're sung,** in the same group, says each line as it comes, from the same lyrics and at the same time as they light. Lyrics without times, or shown as [plain text](lyrics.md#synced-and-plain-lyrics), aren't read. While another app is in front, nothing is.
+- Both switches are off at first, as the voice covers the music.
+- **Credit:** where the lyrics' source asks to be credited, as Better Lyrics and Unison do, its name is said after the first line it reads of each song.

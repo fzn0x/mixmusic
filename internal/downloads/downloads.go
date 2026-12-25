@@ -1124,8 +1124,9 @@ func (m *Manager) File(videoID string) (string, bool) {
 }
 
 // Estimate is about how many bytes the audio of tracks takes, downloaded
-// in quality: YouTube's streams take about 17,000 bytes a second at their
-// best, and 6,500 at data saver, a track of no known length 3.5 MB or 1.3.
+// in quality: YouTube's streams take about 17,000 bytes a second at Normal,
+// the best most get, and 6,500 at data saver, a track of no known length
+// 3.5 MB or 1.3.
 func Estimate(tracks []media.Track, quality string) int64 {
 	rate, unknown := int64(17000), int64(3_500_000)
 	if quality == "saver" {

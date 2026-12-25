@@ -212,8 +212,8 @@ func (m *Manager) fetch(j *job) error {
 }
 
 // fromCache takes the audio of video from the offline cache, and reports
-// whether it did: at data saver whatever it holds, at the best quality
-// only what isn't data saver's.
+// whether it did: at data saver whatever it holds, at Normal and High only
+// what isn't data saver's.
 func (m *Manager) fromCache(j *job, dir, video string) bool {
 	if m.opts.Cache == nil {
 		return false

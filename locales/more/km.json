@@ -21,6 +21,7 @@
   "aboutNoticeMp3": "go-mp3 ដែលឌិកូដសំឡេង MP3",
   "aboutNoticeOpus": "libopus ដែលឌិកូដសំឡេង Opus",
   "aboutNoticePinyin": "pinyin-data និង phrase-pinyin-data ការអានតួអក្សរ និងពាក្យចិនជា pinyin",
+  "aboutNoticeQualityIcons": "Phosphor និង Qlementine Icons ដែលរូបតំណាងរបស់វាបង្ហាញគុណភាពសំឡេង",
   "aboutNoticeSmb": "go-smb2 ដែលអានថតបណ្ដាញតាម SMB",
   "aboutNoticeSponsorBlock": "ទិន្នន័យរបស់ SponsorBlock ផ្នែកនៃវីដេអូដែល MixMusic រំលង",
   "aboutNoticeSustain": "Sustain ដែលរ៉ឺស័ររបស់វាធ្វើឱ្យបន្ទាត់នៃទំនុកច្រៀងពេញអេក្រង់ផ្លាស់ទី",

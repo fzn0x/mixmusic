@@ -21,6 +21,7 @@
   "aboutNoticeMp3": "go-mp3, ki dekodira zvok MP3",
   "aboutNoticeOpus": "libopus, ki dekodira zvok Opus",
   "aboutNoticePinyin": "pinyin-data in phrase-pinyin-data, branje kitajskih znakov in besed v pinyinu",
+  "aboutNoticeQualityIcons": "Phosphor in Qlementine Icons, katerih ikone kažejo kakovost zvoka",
   "aboutNoticeSmb": "go-smb2, ki bere omrežne mape prek SMB",
   "aboutNoticeSponsorBlock": "Podatki SponsorBlock, deli videoposnetkov, ki jih MixMusic preskoči",
   "aboutNoticeSustain": "Sustain, katerega vzmeti premikajo vrstice besedila čez ves zaslon",

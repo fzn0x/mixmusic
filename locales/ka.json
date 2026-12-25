@@ -21,6 +21,7 @@
   "aboutNoticeMp3": "go-mp3, რომელიც MP3 აუდიოს დეკოდირებას ახდენს",
   "aboutNoticeOpus": "libopus, რომელიც Opus აუდიოს დეკოდირებას ახდენს",
   "aboutNoticePinyin": "pinyin-data და phrase-pinyin-data, ჩინური იეროგლიფებისა და სიტყვების წაკითხვა პინიინით",
+  "aboutNoticeQualityIcons": "Phosphor და Qlementine Icons, რომელთა ხატულები ხმის ხარისხს აჩვენებს",
   "aboutNoticeSmb": "go-smb2, რომელიც ქსელურ საქაღალდეებს SMB-ით კითხულობს",
   "aboutNoticeSponsorBlock": "SponsorBlock-ის მონაცემები, ვიდეოების ნაწილები, რომლებსაც MixMusic გამოტოვებს",
   "aboutNoticeSustain": "Sustain, რომლის ზამბარებიც სრულეკრანიანი ტექსტის სტრიქონებს ამოძრავებს",

@@ -21,6 +21,7 @@
   "aboutNoticeMp3": "go-mp3, που αποκωδικοποιεί ήχο MP3",
   "aboutNoticeOpus": "libopus, που αποκωδικοποιεί ήχο Opus",
   "aboutNoticePinyin": "pinyin-data και phrase-pinyin-data, οι αναγνώσεις των κινεζικών χαρακτήρων και λέξεων σε pinyin",
+  "aboutNoticeQualityIcons": "Phosphor και Qlementine Icons, τα εικονίδια των οποίων δείχνουν την ποιότητα του ήχου",
   "aboutNoticeSmb": "go-smb2, που διαβάζει φακέλους δικτύου μέσω SMB",
   "aboutNoticeSponsorBlock": "Τα δεδομένα του SponsorBlock, τα μέρη των βίντεο που παραλείπει το MixMusic",
   "aboutNoticeSustain": "Sustain, τα ελατήρια του οποίου κινούν τις γραμμές των στίχων πλήρους οθόνης",

@@ -21,6 +21,7 @@
   "aboutNoticeMp3": "go-mp3, MP3 sesinin kodunu çözer",
   "aboutNoticeOpus": "libopus, Opus sesinin kodunu çözer",
   "aboutNoticePinyin": "pinyin-data ve phrase-pinyin-data, Çince karakterlerin ve sözcüklerin pinyin okunuşları",
+  "aboutNoticeQualityIcons": "Phosphor ve Qlementine Icons, simgeleri ses kalitesini gösterir",
   "aboutNoticeSmb": "go-smb2, ağ klasörlerini SMB üzerinden okur",
   "aboutNoticeSponsorBlock": "SponsorBlock'un verileri, MixMusic'in atladığı video bölümleri",
   "aboutNoticeSustain": "Sustain, yayları tam ekran şarkı sözlerinin satırlarını hareket ettirir",

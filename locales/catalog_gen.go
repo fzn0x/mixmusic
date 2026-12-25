@@ -368,6 +368,30 @@ func (msgs Messages) AboutNoticePinyin() string {
 	return Catalog.Format(msgs.locale, "aboutNoticePinyin", nil)
 }
 
+// AboutNoticeQualityIcons says "Phosphor and Qlementine Icons, whose icons show the quality of the sound"
+// in the language the app shows.
+//
+// The name of a license in Settings › About › Licenses: that of
+// Phosphor and of Qlementine Icons, two sets of icons. The full-screen
+// lyrics and the full-screen player show some of them beside words such as
+// Lossless, for the quality of the sound of what plays. Phosphor and
+// Qlementine Icons are names: keep them as they are.
+func AboutNoticeQualityIcons() string {
+	return Catalog.Say("aboutNoticeQualityIcons", nil)
+}
+
+// AboutNoticeQualityIcons says "Phosphor and Qlementine Icons, whose icons show the quality of the sound"
+// in the language of msgs.
+//
+// The name of a license in Settings › About › Licenses: that of
+// Phosphor and of Qlementine Icons, two sets of icons. The full-screen
+// lyrics and the full-screen player show some of them beside words such as
+// Lossless, for the quality of the sound of what plays. Phosphor and
+// Qlementine Icons are names: keep them as they are.
+func (msgs Messages) AboutNoticeQualityIcons() string {
+	return Catalog.Format(msgs.locale, "aboutNoticeQualityIcons", nil)
+}
+
 // AboutNoticeSmb says "go-smb2, which reads network folders over SMB"
 // in the language the app shows.
 //

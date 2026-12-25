@@ -21,6 +21,7 @@
   "aboutNoticeMp3": "go-mp3, na nagde-decode ng MP3 audio",
   "aboutNoticeOpus": "libopus, na nagde-decode ng Opus audio",
   "aboutNoticePinyin": "pinyin-data at phrase-pinyin-data, ang mga basa ng mga Chinese character at salita sa pinyin",
+  "aboutNoticeQualityIcons": "Phosphor at Qlementine Icons, na ang mga icon ay nagpapakita ng kalidad ng tunog",
   "aboutNoticeSmb": "go-smb2, na bumabasa ng mga network folder sa pamamagitan ng SMB",
   "aboutNoticeSponsorBlock": "Ang data ng SponsorBlock, ang mga bahagi ng video na nilalaktawan ng MixMusic",
   "aboutNoticeSustain": "Sustain, na ang mga spring ay nagpapagalaw sa mga linya ng full-screen na lyrics",

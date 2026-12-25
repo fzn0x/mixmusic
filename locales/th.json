@@ -21,6 +21,7 @@
   "aboutNoticeMp3": "go-mp3 ซึ่งถอดรหัสเสียง MP3",
   "aboutNoticeOpus": "libopus ซึ่งถอดรหัสเสียง Opus",
   "aboutNoticePinyin": "pinyin-data และ phrase-pinyin-data คือคำอ่านพินอินของอักษรและคำภาษาจีน",
+  "aboutNoticeQualityIcons": "Phosphor และ Qlementine Icons ซึ่งไอคอนแสดงคุณภาพเสียง",
   "aboutNoticeSmb": "go-smb2 ซึ่งอ่านโฟลเดอร์เครือข่ายผ่าน SMB",
   "aboutNoticeSponsorBlock": "ข้อมูลของ SponsorBlock คือช่วงของวิดีโอที่ MixMusic ข้าม",
   "aboutNoticeSustain": "Sustain ซึ่งสปริงของมันเคลื่อนบรรทัดของเนื้อเพลงเต็มหน้าจอ",

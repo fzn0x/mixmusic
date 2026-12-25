@@ -21,6 +21,7 @@
   "aboutNoticeMp3": "go-mp3，用來解碼 MP3 音訊",
   "aboutNoticeOpus": "libopus，用來解碼 Opus 音訊",
   "aboutNoticePinyin": "pinyin-data 與 phrase-pinyin-data，漢字與詞語的拼音讀音",
+  "aboutNoticeQualityIcons": "Phosphor 和 Qlementine Icons，其圖示用來顯示音質",
   "aboutNoticeSmb": "go-smb2，用來透過 SMB 讀取網路資料夾",
   "aboutNoticeSponsorBlock": "SponsorBlock 的資料，也就是 MixMusic 跳過的影片片段",
   "aboutNoticeSustain": "Sustain，其彈簧效果讓全螢幕歌詞的各行移動",

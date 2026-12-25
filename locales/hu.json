@@ -21,6 +21,7 @@
   "aboutNoticeMp3": "go-mp3, amely az MP3 hangot dekódolja",
   "aboutNoticeOpus": "libopus, az Opus-hang dekódolója",
   "aboutNoticePinyin": "pinyin-data és phrase-pinyin-data, a kínai írásjegyek és szavak pinyin olvasatai",
+  "aboutNoticeQualityIcons": "Phosphor és Qlementine Icons, amelyek ikonjai a hangminőséget mutatják",
   "aboutNoticeSmb": "go-smb2, amely a hálózati mappákat SMB-n keresztül olvassa",
   "aboutNoticeSponsorBlock": "A SponsorBlock adatai, a videók MixMusic által kihagyott részei",
   "aboutNoticeSustain": "Sustain, amelynek rugói a teljes képernyős dalszöveg sorait mozgatják",

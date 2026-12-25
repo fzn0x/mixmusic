@@ -21,6 +21,7 @@
   "aboutNoticeMp3": "go-mp3、MP3オーディオをデコード",
   "aboutNoticeOpus": "libopus、Opus音声のデコードに使用",
   "aboutNoticePinyin": "pinyin-dataとphrase-pinyin-data、漢字と語句のピンイン表記",
+  "aboutNoticeQualityIcons": "PhosphorとQlementine Icons、音質を示すアイコン",
   "aboutNoticeSmb": "go-smb2、SMB経由でネットワークフォルダーを読み取り",
   "aboutNoticeSponsorBlock": "SponsorBlockのデータ、MixMusicがスキップする動画の部分",
   "aboutNoticeSustain": "Sustain、全画面歌詞の行を動かすばねの動き",

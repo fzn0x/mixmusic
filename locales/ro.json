@@ -21,6 +21,7 @@
   "aboutNoticeMp3": "go-mp3, care decodează audio MP3",
   "aboutNoticeOpus": "libopus, care decodează audio Opus",
   "aboutNoticePinyin": "pinyin-data și phrase-pinyin-data, citirile caracterelor și cuvintelor chinezești în pinyin",
+  "aboutNoticeQualityIcons": "Phosphor și Qlementine Icons, ale căror pictograme arată calitatea sunetului",
   "aboutNoticeSmb": "go-smb2, care citește folderele de rețea prin SMB",
   "aboutNoticeSponsorBlock": "Datele SponsorBlock, părțile videoclipurilor pe care MixMusic le sare",
   "aboutNoticeSustain": "Sustain, ale cărui arcuri mișcă rândurile versurilor pe tot ecranul",

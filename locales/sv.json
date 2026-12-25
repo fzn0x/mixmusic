@@ -21,6 +21,7 @@
   "aboutNoticeMp3": "go-mp3, som avkodar MP3-ljud",
   "aboutNoticeOpus": "libopus, som avkodar Opus-ljud",
   "aboutNoticePinyin": "pinyin-data och phrase-pinyin-data, uttalen av kinesiska tecken och ord i pinyin",
+  "aboutNoticeQualityIcons": "Phosphor och Qlementine Icons, vars ikoner visar ljudkvaliteten",
   "aboutNoticeSmb": "go-smb2, som läser nätverksmappar över SMB",
   "aboutNoticeSponsorBlock": "SponsorBlocks data, de delar av videor som MixMusic hoppar över",
   "aboutNoticeSustain": "Sustain, vars fjädrar flyttar raderna i låttexten i helskärm",

@@ -60,6 +60,10 @@
   "aboutNoticeMp3": "go-mp3, which decodes MP3 audio",
   "aboutNoticeOpus": "libopus, which decodes Opus audio",
   "aboutNoticePinyin": "pinyin-data and phrase-pinyin-data, the readings of Chinese characters and words in pinyin",
+  "aboutNoticeQualityIcons": "Phosphor and Qlementine Icons, whose icons show the quality of the sound",
+  "@aboutNoticeQualityIcons": {
+    "description": "The name of a license in Settings › About › Licenses: that of Phosphor and of Qlementine Icons, two sets of icons. The full-screen lyrics and the full-screen player show some of them beside words such as Lossless, for the quality of the sound of what plays. Phosphor and Qlementine Icons are names: keep them as they are."
+  },
   "aboutNoticeSmb": "go-smb2, which reads network folders over SMB",
   "@aboutNoticeSmb": {
     "description": "Settings › About › Licenses: the name of the row of go-smb2's license. go-smb2 is the name of the client MixMusic reads the network folders of SMB shares with, over SMB (Settings › Playback › Music on this computer); SMB is a name. Written as the other rows are, as aboutNoticeVorbis \"jfreymuth/vorbis, which decodes Vorbis audio\"."

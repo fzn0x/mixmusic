@@ -360,7 +360,7 @@ func (s *shell) stageUpright(t media.Track, w, h, top, bottom float32, style lyr
 			ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Gap(2)).Children(func() {
 				ui.Text(t.Title).Style(mygostyle.FontSize(title), mygostyle.FontWeight(700), mygostyle.TextColor(stageInk), mygostyle.MaxLines(lines))
 				ui.Text(names(t.Artists)).Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(stageDim), mygostyle.MaxLines(1))
-				s.stageQuality()
+				s.qualityBadges("stage-quality", stageDim, mygostyle.Start, nil)
 				if !phone {
 					// Left to right in every language, as media controls are (rtl.go).
 					s.stageButtons(ui.Row().Direction(ui.LeftToRight).Style(mygostyle.AlignSelf(mygostyle.Start), mygostyle.PaddingTop(6)))

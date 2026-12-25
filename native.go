@@ -464,6 +464,9 @@ type shell struct {
 	// (settings_youtubecountry.go).
 	country   string
 	countries countryList
+	// alerting counts, by their words, the problems that show, which a
+	// phone's screen reader was told of (erroralert.go).
+	alerting map[string]int
 	// wells are the colour wells' colours, by key; tools are how the user
 	// sorted and searched the lists of tracks, by key.
 	wells map[string]*colorWell

@@ -6,6 +6,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/player"
+	"github.com/fzn0x/mixmusic/internal/settings"
 )
 
 // toldServices prepare each YouTube track as its stream, which tells of no
@@ -51,6 +52,20 @@ func TestSurroundToldReachesThePlayer(t *testing.T) {
 	if st := p.State(); st.Source.SurroundURL != "" {
 		t.Fatalf("5.1 audio before it was told of: %q", st.Source.SurroundURL)
 	}
+	// Data saver sets it aside (#1604).
+	quality := func(q settings.Quality) {
+		t.Helper()
+		if err := a.settings.Update(func(s *settings.Settings) error { s.Quality = q; return nil }); err != nil {
+			t.Fatal(err)
+		}
+	}
+	quality(settings.QualitySaver)
+	a.resolver.Told(videoID)
+	p.Flush()
+	if st := p.State(); st.Source.SurroundURL != "" {
+		t.Errorf("data saver offers 5.1 audio told of late: %q", st.Source.SurroundURL)
+	}
+	quality(settings.QualityBest)
 	a.resolver.Told(videoID)
 	eventually(t, "the 5.1 audio offered", func() bool {
 		st := p.State()

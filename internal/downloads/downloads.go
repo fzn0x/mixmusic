@@ -577,9 +577,9 @@ func (m *Manager) wake() {
 	m.kick = make(chan struct{})
 }
 
-// Add downloads tracks on their own, in quality: "best" or "saver". It
-// returns how many it added; those it holds already stay as they are,
-// but those that failed, which it tries again.
+// Add downloads tracks on their own, in quality: "best", "normal" or
+// "saver". It returns how many it added; those it holds already stay as
+// they are, but those that failed, which it tries again.
 func (m *Manager) Add(tracks []media.Track, quality string) int {
 	return m.add(tracks, quality, false)
 }

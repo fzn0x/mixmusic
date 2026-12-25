@@ -77,17 +77,37 @@ func (a *App) setMetered(metered bool) {
 	a.metered.Store(metered)
 	s := a.settings.Get()
 	a.downloads.SetMetered(metered, s.DownloadOnMetered)
-	a.resolver.SetQuality(stream.Quality(a.streamQuality(s)))
+	a.applyQuality(s)
 }
 
-// streamQuality is the quality the streams take under the settings s: data
-// saver's when they say so, or over a metered connection, as a phone's
-// mobile data, when they ask (SaverOnMetered, #914).
+// applyQuality has the streams found from now on take the quality of the
+// settings s, over the connection there is, and 5.1 surround with it
+// (surroundAside).
+func (a *App) applyQuality(s settings.Settings) {
+	a.resolver.SetQuality(stream.Quality(a.streamQuality(s)))
+	// 5.1 takes yt-dlp, which phones don't run: its switch hides there,
+	// and settings brought over from a computer don't turn it on.
+	a.resolver.SetSurround(s.Surround && !onPhone && !a.surroundAside(s))
+}
+
+// streamQuality is the quality the streams take under the settings s:
+// Quality's, or, over a metered connection, as a phone's mobile data, the
+// one they choose for it (#914, #1604).
 func (a *App) streamQuality(s settings.Settings) settings.Quality {
-	if s.Quality == settings.QualitySaver || s.SaverOnMetered && a.metered.Load() {
-		return settings.QualitySaver
+	q := s.StreamsIn(a.metered.Load())
+	if onPhone && q == settings.QualityNormal {
+		// A phone never asks as the account, so its best is Normal: the
+		// streams found stay as the connection goes from one to the other.
+		return settings.QualityBest
 	}
-	return settings.QualityBest
+	return q
+}
+
+// surroundAside reports whether data saver sets 5.1 surround aside under
+// the settings s: its streams take 384 kbit/s, near eight times data
+// saver's. The 5.1 audio in the offline cache plays still (#1604).
+func (a *App) surroundAside(s settings.Settings) bool {
+	return a.streamQuality(s) == settings.QualitySaver
 }
 
 // offlineErr returns err, why something that needs the network failed, as

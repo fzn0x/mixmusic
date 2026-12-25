@@ -55,8 +55,8 @@ type entry struct {
 	// Recording is a Spotify track's recording on YouTube Music, once
 	// found: what downloads, and plays.
 	Recording *media.Track `json:"recording,omitempty"`
-	// Quality is the quality the download was asked in: "best" or
-	// "saver".
+	// Quality is the quality the download was asked in: "best", "normal"
+	// or "saver".
 	Quality string `json:"quality"`
 	// Language is the audio language the download was asked in, the
 	// settings' as it was added, "" for a video's original audio (#663):

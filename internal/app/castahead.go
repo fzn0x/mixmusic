@@ -90,13 +90,13 @@ func (a *App) castAhead(out *castOut) func(t media.Track) (string, bool) {
 }
 
 // knownSurround reports whether MixMusic knows, without the network, that
-// YouTube has 5.1 audio of the video: it holds some, or found its stream,
-// fresh, with some.
+// YouTube has 5.1 audio of the video to play: it holds some, or found its
+// stream, fresh, with some, which data saver sets aside.
 func (a *App) knownSurround(videoID string, fresh bool) bool {
 	if a.cache.Has(stream.SurroundKey(videoID)) {
 		return true
 	}
-	if !fresh {
+	if !fresh || a.surroundAside(a.settings.Get()) {
 		return false
 	}
 	// Resolve gives what it found at once.

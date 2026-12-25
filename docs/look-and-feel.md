@@ -42,10 +42,12 @@ In `settings.json`, the layout is `"layout"`: `"blend"`, `"expressive"`,
 
 ### The Glass layout
 
-- **With the moving cover.** Choose **Moving cover** as the
-  [Now playing ground](#the-now-playing-ground), and the cover's colours flow
-  behind every page, not only behind Now playing. Without it, the theme's own
-  ground shows, or your [own picture](#a-picture-of-your-own).
+- **With the moving cover.** While you are in the Glass layout, choose
+  **Moving cover** as the [Now playing ground](#the-now-playing-ground), and
+  the cover's colours flow behind every page, not only behind Now playing.
+  Without it, the theme's own ground shows, or your
+  [own picture](#a-picture-of-your-own). The Glass layout keeps the ground
+  you choose there to itself: another layout goes back to its own.
 - **With any theme.** Every built-in theme wears it. **Glass Dark** is made
   for it, and **Glasshouse** is the light one of glass.
 - **Text stays easy to read.** In each theme, the glass is only as clear as
@@ -206,6 +208,10 @@ theme's too:
   system asks for less motion. The
   [full-screen lyrics](lyrics.md#full-screen-lyrics) have this ground
   whichever you choose here.
+
+The [Glass layout](#the-glass-layout) has a ground of its own: what you
+choose in it stays in it, and the other layouts share one. In
+`settings.json`, they are `"glassGround"` and `"nowPlayingGround"`.
 
 **Under the player bar too**, under it and off at first, lays the same
 ground under the player bar, on every page. A moving cover holds still

@@ -259,7 +259,8 @@ belongs to its main thread: what finishes elsewhere comes back through
   unless a colour file gives them.
 - **The now playing ground** (`nowground.go`), in every theme: on the now
   playing page, `groundPaint` paints the ground of the cover the settings
-  choose in place of the theme's, and the player bar takes it too while
+  choose for the layout (`LayoutGround`: the Glass layout has one of its own)
+  in place of the theme's, and the player bar takes it too while
   `groundUnderBar` asks, clipped from the window's ground as `groundOn`
   clips. The cover's colour, the one the accent follows (`artColor`), is
   toned as Greenroom's and Glasshouse's are, then `groundReadable` moves it

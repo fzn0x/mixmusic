@@ -68,6 +68,7 @@ func phoneSheet(open *ui.Signal[bool], o mobile.SheetOptions, content func()) {
 	safe := c.SafeArea()
 	ui.Show(shown, func() {
 		ui.Overlay(func() {
+			remoteArrows()
 			var panel ui.Element
 			back := ui.Box().Style(style.Dynamic(func() style.Attr {
 				var in float32

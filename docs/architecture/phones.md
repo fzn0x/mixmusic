@@ -38,7 +38,14 @@ how MixMusic builds for them, and what its code does there.
   them (Down and Right) or Shift+Tab (Up and Left), on Android's main
   thread, from a goroutine. Its `Start` wraps the activity's window
   callback, which passes OK (`DPAD_CENTER`) and a game pad's A on as
-  Enter, which MyGo names neither. The arrows' commands, seek and volume,
+  Enter, which MyGo names neither. A dialog, the full-screen lyrics and the
+  now playing sheet take the arrows themselves (`remoteArrows`), as the
+  window's shortcuts wait behind them. What takes more arrows than a group lets go of some, as a
+  remote has no Tab (#1739): a slider, a segmented choice and a
+  drop-down keep the two along them (`remoteLeaves`), a text area, the search
+  boxes and the taste map let go at their ends (`remoteLeavesText`,
+  `remoteLeavesSearch`), a dialog's body once it is scrolled as far as it
+  goes (`remoteScrolls`). `TestTVRemoteWalks` walks every page by Down. The arrows' commands, seek and volume,
   give them up there; the focus ring is 4 DIPs wide; and the remote's keys
   show no shortcut's keys, as a keyboard's would.
 - **iPhone and iPad**: a Mac with Xcode. For a device:

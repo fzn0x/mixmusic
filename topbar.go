@@ -185,6 +185,8 @@ func (s *shell) searchField() {
 		})
 		cb.Input.Style(style.Grow(1), style.MinWidth(0), style.FontSize(k.bodySize())).Ref(&s.searchBox).Label(locales.TopbarSearch())
 		s.finishChoice(cb.Input)
+		var shown []string // the suggestions' values, from the top
+		remoteLeavesSearch(cb, text, func() []string { return shown })
 		cb.Popup(func(panel ui.Element) {
 			// A menu, below the box and as wide, rather than below the text:
 			// a long title ends in an ellipsis rather than widen it, but in a
@@ -216,12 +218,15 @@ func (s *shell) searchField() {
 						options []string
 						items   []media.Item
 					)
+					shown = shown[:0]
 					if isLink {
 						if linked := s.linkSuggestion(link); linked != nil {
 							s.linkedItem(cb, link, *linked)
+							shown = append(shown, linkValue)
 						}
 					} else {
 						options, items = s.suggestions()
+						shown = append(shown, options...)
 					}
 					for _, q := range options {
 						item := cb.Item(q).Style(style.Height(36), style.Padding(0, 12), style.Gap(12), style.Align(style.Center), style.Radius(k.radiusSm), style.Cursor(style.CursorPointer),
@@ -238,6 +243,7 @@ func (s *shell) searchField() {
 					}
 					for _, it := range items {
 						s.suggestedItem(cb, it)
+						shown = append(shown, suggestedKey(it))
 					}
 				})
 			})

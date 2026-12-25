@@ -643,7 +643,7 @@ func (s *shell) lyricsEditDialog() {
 	k := &s.lk
 	s.dialog(open, dialogOptions{key: "lyrics-edit", title: locales.LyricsEditTitle(), width: 640, busy: saving.Peek}, func() {
 		ui.Text(locales.LyricsEditAbout()).Style(style.FontSize(k.bodySize()), style.TextColor(k.muted))
-		ui.TextArea(text).Key("lyrics-edit-text").Style(style.Height(320)).Label(locales.LyricsEditLabel()).AutoFocus()
+		remoteLeavesText(ui.TextArea(text)).Key("lyrics-edit-text").Style(style.Height(320)).Label(locales.LyricsEditLabel()).AutoFocus()
 		ui.Show(func() bool { return problem.Get() != "" }, func() {
 			ui.Text(problem.Get).Style(style.FontSize(k.smallSize()), style.TextColor(k.danger))
 		})

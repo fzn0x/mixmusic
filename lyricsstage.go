@@ -261,6 +261,7 @@ func (s *shell) lyricStage() {
 		// takes Space, which plays and pauses.
 		ui.Box().Key("stage-focus").Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Left(0), mygostyle.Width(1), mygostyle.Height(1)).Label(locales.LyricsFullScreen()).Focusable().AutoFocus().FocusRing(false)
 		s.stageKeys()
+		remoteArrows()
 		// Its lyrics refresh with the page, as the side panel's do.
 		pg := s.newPage(panelPath)
 		ui.DynamicOn(func() stageKey {

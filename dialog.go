@@ -44,6 +44,7 @@ func (s *shell) dialogFrame(open *ui.Signal[bool], o dialogOptions, fn func(pane
 	}
 	ui.DialogBase(open, func(back, panel ui.Element) {
 		s.underMenu(back)
+		remoteArrows()
 		back.Style(style.Background(style.RGBA(0, 0, 0, 0.4)), style.Padding(func() style.Edges {
 			in := safe.Get()
 			return style.Pad(in.Top, in.Right, in.Bottom, in.Left)
@@ -154,7 +155,9 @@ func (s *shell) dialog(open *ui.Signal[bool], o dialogOptions, body, actions fun
 			}
 			// The body keeps room for the focus ring, drawn outside it, which
 			// the panel would cut.
-			ui.ScrollView().Key(o.key + "-body").Style(style.Margin(0, 4, 0, 4)).TrackScroll(sc).
+			view := ui.ScrollView()
+			remoteScrolls(view, sc)
+			view.Key(o.key + "-body").Style(style.Margin(0, 4, 0, 4)).TrackScroll(sc).
 				Focusable().Label(func() string {
 				if over() {
 					return locales.DialogMoreOf(o.title)

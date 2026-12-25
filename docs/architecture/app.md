@@ -75,7 +75,10 @@
   waits 2 seconds at most for it.
 - **`internal/portal`** asks the desktop's Background portal, in a
   Flatpak, to let MixMusic run without a window and to start it at login:
-  the sandbox's own autostart folder is one the desktop never reads.
+  the sandbox's own autostart folder is one the desktop never reads. It
+  also gives GLib the Flatpak's ID (`NameApp`), before any window: without
+  it the Flatpak portal refuses the processes of web pages, and the first
+  web view ends the app (#1726).
   `internal/app` asks it for Start at login, and for close to the tray.
   [packaging/flatpak](../../packaging/flatpak) holds the Flatpak itself,
   which may read, read-only, the profiles of the browsers installed from

@@ -50,6 +50,7 @@ var (
 	gDBusConnectionSignalSubscribe   func(conn uintptr, sender, iface, member, path string, arg0 *byte, flags int32, callback, user, free uintptr) uint32
 	gDBusConnectionSignalUnsubscribe func(conn uintptr, id uint32)
 	gDBusConnectionCallSync          func(conn uintptr, name, path, iface, method string, params, replyType uintptr, flags, timeoutMs int32, cancellable uintptr, err **gError) uintptr
+	gApplicationNew                  func(id string, flags int32) uintptr
 	gMainContextNew                  func() uintptr
 	gMainContextPushThreadDefault    func(ctx uintptr)
 	gMainContextPopThreadDefault     func(ctx uintptr)
@@ -91,6 +92,7 @@ func loadGIO() error {
 			"g_dbus_connection_signal_subscribe":   &gDBusConnectionSignalSubscribe,
 			"g_dbus_connection_signal_unsubscribe": &gDBusConnectionSignalUnsubscribe,
 			"g_dbus_connection_call_sync":          &gDBusConnectionCallSync,
+			"g_application_new":                    &gApplicationNew,
 			"g_main_context_new":                   &gMainContextNew,
 			"g_main_context_push_thread_default":   &gMainContextPushThreadDefault,
 			"g_main_context_pop_thread_default":    &gMainContextPopThreadDefault,

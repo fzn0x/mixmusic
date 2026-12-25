@@ -1,7 +1,9 @@
 // Package portal asks the desktop's XDG portals for what MixMusic can't do
 // by itself inside a Flatpak's sandbox: to keep running without a window,
 // and to start when the user logs in, which the Background portal decides.
-// The sandbox's own autostart folder is one the desktop never reads.
+// The sandbox's own autostart folder is one the desktop never reads. It
+// also gives GLib the Flatpak's ID, by which the Flatpak portal knows what
+// WebKitGTK asks of it for MixMusic's web pages (NameApp).
 package portal
 
 import (
@@ -50,6 +52,12 @@ func RequestBackground(ctx context.Context, b Background) (Answer, error) {
 // The error tells that the bus couldn't be asked: ErrUnsupported
 // off Linux, or without GIO.
 func NameHasOwner(name string) (bool, error) { return nameHasOwner(name) }
+
+// NameApp gives GLib an application of the ID id, its default one unless
+// the program has one already, once. WebKitGTK names what it asks the
+// Flatpak portal to start after it (#1726). The error tells that id is no
+// application ID, or is ErrUnsupported off Linux, or without GIO.
+func NameApp(id string) error { return nameApp(id) }
 
 // requestPath returns the object path of the request of token made by the
 // connection whose unique name is sender: portals build it so, which lets

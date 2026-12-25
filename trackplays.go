@@ -2,6 +2,7 @@ package main
 
 import (
 	"cmp"
+	"math"
 
 	"github.com/fzn0x/mixmusic/internal/media"
 )
@@ -12,6 +13,20 @@ import (
 type playCounter interface {
 	Version() uint64
 	PlayCounts() map[string]int
+}
+
+// shownPlays counts the plays a list of tracks shows, as the service tells
+// them, which change with its tracks alone.
+type shownPlays []media.Track
+
+func (shownPlays) Version() uint64 { return 0 }
+
+func (p shownPlays) PlayCounts() map[string]int {
+	plays := make(map[string]int, len(p))
+	for _, t := range p {
+		plays[t.ID] = int(min(t.Plays, math.MaxInt))
+	}
+	return plays
 }
 
 // playsVersion is the version of the library a list sorted by sort shows

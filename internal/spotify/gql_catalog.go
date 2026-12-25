@@ -93,6 +93,22 @@ type gqlTrack struct {
 		Items []gqlSimpleArtist `json:"items"`
 	} `json:"otherArtists"`
 	AlbumOfTrack *gqlAlbumRef `json:"albumOfTrack"`
+	// Playcount comes with an artist's top tracks, an album's, a playlist's
+	// and a track by itself, but not with a search's.
+	Playcount gqlCount `json:"playcount"`
+}
+
+// gqlCount is a count the website's API writes as a string, as "521824596".
+// One it can't read is 0, unknown: a page doesn't fail for it.
+type gqlCount int64
+
+func (n *gqlCount) UnmarshalJSON(b []byte) error {
+	v, err := strconv.ParseInt(strings.Trim(string(b), `"`), 10, 64)
+	if err != nil || v < 0 {
+		v = 0
+	}
+	*n = gqlCount(v)
+	return nil
 }
 
 type gqlAlbumData struct {
@@ -288,6 +304,7 @@ func gqlTrackToMedia(t *gqlTrack, uriOverride string, fromAlbum *media.Album) (m
 		URL:         "https://open.spotify.com/track/" + url.PathEscape(id),
 		TrackNumber: t.TrackNumber,
 		DiscNumber:  t.DiscNumber,
+		Plays:       int64(t.Playcount),
 	}
 	if t.AlbumOfTrack != nil {
 		alID := t.AlbumOfTrack.ID

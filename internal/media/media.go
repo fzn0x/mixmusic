@@ -108,8 +108,9 @@ type Track struct {
 	// empty for tracks kept before MixMusic read it.
 	VideoType string `json:"videoType,omitempty"`
 	// Plays is how many times the track played, as its service counts
-	// them: a song's plays on YouTube Music, a video's views. 0 is unknown,
-	// as for Spotify, which gives apps no such count.
+	// them: a song's plays on YouTube Music, a video's views, and a track's
+	// plays on Spotify for a sign-in with its website's session, as Spotify
+	// gives apps no such count. 0 is unknown.
 	Plays int64 `json:"plays,omitempty"`
 	// URL opens the track on the service's website.
 	URL string `json:"url,omitempty"`

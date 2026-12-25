@@ -424,7 +424,14 @@ func (s *shell) playlistBody(id string) {
 		}
 		s.readLine(r, noun)
 		s.gapLine(r, tracks, noun)
-		view := s.trackTools(key, noun, tracks)
+		// The list of all an artist's songs, which Show all opens, says how
+		// many times each played, as their top songs do (#1579).
+		plays := p.Source == media.SourceYouTube && anyPlays(tracks)
+		var tools trackToolsOptions
+		if plays {
+			tools.plays = shownPlays(tracks)
+		}
+		view := s.trackToolsWith(key, noun, tracks, tools)
 		empty := locales.CollectionPlaylistEmpty()
 		switch {
 		case s.searching(key) != "" && local:
@@ -434,7 +441,7 @@ func (s *shell) playlistBody(id string) {
 		case local:
 			empty = locales.CollectionMixEmpty()
 		}
-		o := trackListOptions{art: true, album: true, empty: empty}
+		o := trackListOptions{art: true, album: true, plays: plays, empty: empty}
 		switch {
 		case local:
 			o.menu = func(m *ui.Menu, i int, t media.Track) {

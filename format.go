@@ -169,7 +169,7 @@ func playsLabel(t media.Track) string {
 	case t.Video:
 		return locales.FormatViews(int(t.Plays), compactCount(t.Plays))
 	}
-	return locales.FormatPlays(int(t.Plays), compactCount(t.Plays))
+	return locales.FormatPlays(int(min(t.Plays, math.MaxInt)), compactCount(t.Plays))
 }
 
 // anyPlays reports whether its service counted the plays of any of the

@@ -1120,7 +1120,9 @@ func fetchAs[T any](s *shell, key string, get func(ctx context.Context) (T, erro
 				return
 			}
 			defer s.loadsChanged()
-			defer l.changed()
+			if !(l.done && l.err == nil && err == nil && sameAccounts(l.value, v)) {
+				defer l.changed()
+			}
 			var none T
 			l.part, l.coming = none, false
 			l.refreshing, l.asking = false, false
@@ -1136,6 +1138,14 @@ func fetchAs[T any](s *shell, key string, get func(ctx context.Context) (T, erro
 		})
 	})
 	return l
+}
+
+// sameAccounts tells whether was and now are the same state of the accounts. The
+// window asks for it again at each change the app tells of (refresh), which few
+// are of the accounts: the page shown isn't made a second time for the answer.
+func sameAccounts(was, now any) bool {
+	st, ok := was.(app.AccountsStatus)
+	return ok && reflect.DeepEqual(any(st), now)
 }
 
 // startLoad starts what a load asks, beside the main thread. Tests hold it.

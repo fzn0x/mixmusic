@@ -44,6 +44,7 @@ func (s *shell) dialogFrame(open *ui.Signal[bool], o dialogOptions, fn func(pane
 	}
 	ui.DialogBase(open, func(back, panel ui.Element) {
 		s.underMenu(back)
+		remoteArrows()
 		back.Style(style.Background(style.RGBA(0, 0, 0, 0.4)), style.Padding(func() style.Edges {
 			in := safe.Get()
 			return style.Pad(in.Top, in.Right, in.Bottom, in.Left)

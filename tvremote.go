@@ -8,8 +8,10 @@ package main
 // its shortcuts, which keeps them from scrolling (a shortcut claims its
 // key), and has the TV's remote module (phonetv.Remote) press Tab for them:
 // Down and Right go on, Up and Left back. An arrow across a group leaves
-// it so; along it, it moves through it. MyGo then scrolls the focus into
-// view. OK is Enter (phonetv.Remote.Start). The arrows' own commands, seek
+// it so; along it, it moves through it. A slider, which takes all four from
+// a keyboard, keeps the two along it (remoteLeaves). A dialog, behind which
+// the window's shortcuts wait, takes them itself (remoteArrows). MyGo then
+// scrolls the focus into view. OK is Enter (phonetv.Remote.Start). The arrows' own commands, seek
 // and volume, give them up on a TV: the remote's own keys do those.
 
 import "github.com/egoist/mygo/ui"
@@ -38,11 +40,37 @@ func (s *shell) remoteKeys() {
 		return
 	}
 	startRemote()
+	remoteArrows()
+}
+
+// remoteArrows has the remote's arrows that the focus leaves move it, in the
+// window, or in the dialog that calls it.
+func remoteArrows() {
+	if !television() {
+		return
+	}
 	for _, a := range tvArrows {
 		ui.Shortcut(0, a.key, func() {
 			pressTab(a.back)
 		})
 	}
+}
+
+// remoteLeaves has sl, a slider, or one that stands when up, keep only the
+// arrows along it on a TV: those across it move the focus on, which couldn't
+// leave the slider otherwise.
+func remoteLeaves(sl ui.Element, up bool) ui.Element {
+	if !television() {
+		return sl
+	}
+	return sl.OnKey(func(ev ui.KeyEvent) bool {
+		stands := ev.Key == ui.KeyLeft || ev.Key == ui.KeyRight
+		if !remoteArrow(ev.Mods, ev.Key) || stands != up {
+			return false
+		}
+		pressTab(ev.Key == ui.KeyUp || ev.Key == ui.KeyLeft)
+		return true
+	})
 }
 
 // remoteArrow tells whether a TV's remote takes key, with mods, from the

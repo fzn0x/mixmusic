@@ -595,6 +595,7 @@ func (s *shell) seekProgress() {
 func (s *shell) holdSeek(sl, around ui.Element, h *seekHold, held, gone *ui.Signal[bool], none, loading *ui.Memo[bool], dur *ui.Memo[time.Duration]) {
 	c := ui.Current()
 	at := s.seekSig()
+	remoteLeaves(sl, false)
 	sl.Disabled(func() bool {
 		if onPhone {
 			return none.Get() || gone.Get() || loading.Get() && !held.Get()

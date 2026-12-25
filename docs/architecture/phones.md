@@ -38,7 +38,10 @@ how MixMusic builds for them, and what its code does there.
   them (Down and Right) or Shift+Tab (Up and Left), on Android's main
   thread, from a goroutine. Its `Start` wraps the activity's window
   callback, which passes OK (`DPAD_CENTER`) and a game pad's A on as
-  Enter, which MyGo names neither. The arrows' commands, seek and volume,
+  Enter, which MyGo names neither. A dialog, and the full-screen lyrics,
+  take the arrows themselves (`remoteArrows`), as the window's shortcuts wait
+  behind them, and a slider, which takes all four, keeps the two along it
+  (`remoteLeaves`, #1739). The arrows' commands, seek and volume,
   give them up there; the focus ring is 4 DIPs wide; and the remote's keys
   show no shortcut's keys, as a keyboard's would.
 - **iPhone and iPad**: a Mac with Xcode. For a device:

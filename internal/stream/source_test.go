@@ -293,6 +293,137 @@ func TestSourceJumpsAhead(t *testing.T) {
 	})
 }
 
+// TestSourcePutTakesRoomOnce puts the bytes of a song as they come, and
+// checks that they aren't copied over and over as they do (#1705): where the
+// first of them went, the rest follow, up to roomAtOnce.
+func TestSourcePutTakesRoomOnce(t *testing.T) {
+	part := make([]byte, 32<<10)
+	for _, tc := range []struct {
+		name            string
+		off, size, room int64
+	}{
+		{"a song", 0, 5_000_001, 5_000_001},
+		{"the rest of it", 4_000_000, 5_000_001, 1_000_001},
+		{"an hour", 0, 60 << 20, roomAtOnce},
+		{"the end of an hour", 50 << 20, 60 << 20, 10 << 20},
+	} {
+		s := &Source{size: tc.size}
+		s.put(tc.off, part)
+		data := s.spans[0].data
+		if int64(cap(data)) < tc.room || int64(cap(data)) > tc.room+tc.room/8 {
+			t.Errorf("%s: room for %d bytes at first, not %d", tc.name, cap(data), tc.room)
+		}
+		for off := tc.off + int64(len(part)); off < tc.off+tc.room; off += int64(len(part)) {
+			s.put(off, part[:min(int64(len(part)), tc.off+tc.room-off)])
+		}
+		if got := s.spans[0]; int64(len(got.data)) != tc.room || &got.data[0] != &data[0] {
+			t.Errorf("%s: %d bytes of %d came, copied elsewhere: %v", tc.name, len(got.data), tc.room, &got.data[0] != &data[0])
+		}
+	}
+	// What a download left gives its room back, and takes it again, once, as
+	// another goes on from there.
+	s := &Source{size: 5_000_001}
+	s.put(0, part)
+	s.fit(int64(len(part)))
+	if n := cap(s.spans[0].data); n > 2*len(part) {
+		t.Errorf("room for %d bytes once the download left", n)
+	}
+	s.put(int64(len(part)), part)
+	if n := int64(cap(s.spans[0].data)); len(s.spans) != 1 || n < s.size || n > s.size+s.size/8 {
+		t.Errorf("%d spans, with room for %d bytes as it goes on, not %d", len(s.spans), n, s.size)
+	}
+	// A size not known yet, and long audio, which is held a window of, take
+	// what comes.
+	for _, size := range []int64{-1, longAudio} {
+		s := &Source{size: size}
+		s.put(0, part)
+		if n := cap(s.spans[0].data); n > 2*len(part) {
+			t.Errorf("room for %d bytes at first, of %d", n, size)
+		}
+	}
+}
+
+// TestSourceSeeksGiveRoomBack seeks far ahead in long songs, each time
+// before much came, and checks that what the seeks leave behind takes the
+// memory of what came, not of what was to come.
+func TestSourceSeeksGiveRoomBack(t *testing.T) {
+	const size, part, step = 24 << 20, 128 << 10, 4 << 20
+	data := make([]byte, size)
+	for i := range data {
+		data[i] = byte(i >> 12)
+	}
+	done := make(chan struct{})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// A slow network: each answer brings part, then waits.
+		http.ServeContent(&slowly{ResponseWriter: w, left: part, stop: r.Context().Done(), done: done}, r, "", time.Time{}, bytes.NewReader(data))
+	}))
+	defer srv.Close()
+	defer close(done)
+	s, err := testProxy(srv, size).Open(context.Background(), testID, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	for at := int64(0); at < size; at += step {
+		buf := make([]byte, 1000)
+		if _, err := s.Seek(at, io.SeekStart); err != nil {
+			t.Fatal(err)
+		}
+		within(t, fmt.Sprint("the read at ", at), func() error {
+			if _, err := io.ReadFull(s, buf); err != nil {
+				return err
+			}
+			if !bytes.Equal(buf, data[at:at+int64(len(buf))]) {
+				return errors.New("other bytes")
+			}
+			return nil
+		})
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	came, room := 0, 0
+	for _, sp := range s.spans {
+		came += len(sp.data)
+		room += cap(sp.data)
+	}
+	if most := 2*came + roomAtOnce; len(s.spans) < size/step || room > most {
+		t.Errorf("%d spans, with room for %d bytes, %d of which came; at most %d", len(s.spans), room, came, most)
+	}
+}
+
+// slowly writes the first left bytes of an answer, then waits for stop or
+// done.
+type slowly struct {
+	http.ResponseWriter
+	left       int
+	stop, done <-chan struct{}
+}
+
+func (w *slowly) Write(b []byte) (int, error) {
+	if w.left <= 0 {
+		w.ResponseWriter.(http.Flusher).Flush()
+		select {
+		case <-w.stop:
+		case <-w.done:
+		}
+		return 0, io.ErrClosedPipe
+	}
+	w.left -= len(b)
+	return w.ResponseWriter.Write(b)
+}
+
+// BenchmarkSourcePut is what the bytes of a song of 5 MB take as they come.
+func BenchmarkSourcePut(b *testing.B) {
+	b.ReportAllocs()
+	part := make([]byte, 32<<10)
+	for b.Loop() {
+		s := &Source{size: 5_000_000}
+		for off := int64(0); off < s.size; off += int64(len(part)) {
+			s.put(off, part[:min(int64(len(part)), s.size-off)])
+		}
+	}
+}
+
 func TestSourcePutKeepsSpansApart(t *testing.T) {
 	const size = 1000
 	rng := rand.New(rand.NewPCG(3, 4))

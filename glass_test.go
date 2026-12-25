@@ -368,6 +368,158 @@ func TestGlassTopBarFadesThePage(t *testing.T) {
 	}
 }
 
+// TestGlassTopBarKeepsTheGround scrolls a page a little, with nothing of it
+// under the top edge of the top bar yet: the ground there stays as it was, and
+// no box shows beside the sidebar and the side panel, whatever the ground is.
+// Nor does a band under the bar's edge, where the page fades, beside the page's
+// content: with the glass blurring the page, or not, as on battery.
+func TestGlassTopBarKeepsTheGround(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		set  func(*settings.Settings)
+	}{
+		{"the theme's", func(*settings.Settings) {}},
+		{"the sides swapped", func(st *settings.Settings) { st.SwapSides = true }},
+		{"the moving cover", func(st *settings.Settings) { st.NowPlayingGround = settings.GroundMoving }},
+	} {
+		for _, blurs := range []bool{true, false} {
+			for _, panel := range []string{"", "queue"} {
+				t.Run(fmt.Sprintf("%s, blurs %v, panel %q", c.name, blurs, panel), func(t *testing.T) {
+					s := glassShell(t, "aurora", blurs)
+					s.setPref(c.set)
+					s.panel.Set(panel)
+					base := coverServer(t, s)
+					song := testTracks[0]
+					song.Artwork = []media.Image{{URL: base + "/cover/3.png", Width: 300, Height: 300}}
+					p := longPlaylist(s, "yt:PLlong", "Late night drive", 40)
+					tt := tester(t, s)
+					tt.SetPreferences(ui.Preferences{ReduceMotion: true})
+					s.p.PlayTracks(append(testTracks[:0:0], song), 0)
+					s.settle(t, func(st player.State) bool { return st.Playing })
+					show(s, tt, playlistPath(p.ID))
+					artCame(s, tt)
+					at := func(y float32) *image.RGBA {
+						s.pageScrolled().ScrollTo(0, y)
+						tt.Advance(2 * time.Second)
+						tt.Frame()
+						return tt.Image()
+					}
+					rest, down := at(0), at(topFade)
+					same := func(x, y int) bool {
+						a, b := rest.RGBAAt(x, y), down.RGBAAt(x, y)
+						if apart(a, b) <= 1 {
+							return true
+						}
+						t.Errorf("at %d, %d, the ground turns from %v to %v", x, y, a, b)
+						return false
+					}
+					for x := 0; x < rest.Rect.Dx() && same(x, 1); x += 5 {
+					}
+					if s.set.SwapSides {
+						return // the page's edge is elsewhere
+					}
+					for y := 48; y < 48+topFade && same(247, y); y++ {
+					}
+				})
+			}
+		}
+	}
+}
+
+// TestGlassTopBarLeavesThePageItsInput scrolls an album: under the edge of the
+// top bar, where the page fades, it still takes the wheel, a right-click on a
+// track and a finger.
+func TestGlassTopBarLeavesThePageItsInput(t *testing.T) {
+	s := glassShell(t, "glass-dark", true)
+	var tracks []media.Track
+	for i := range 40 {
+		track := testTracks[i%len(testTracks)]
+		track.ID = fmt.Sprintf("%s-%d", track.ID, i)
+		tracks = append(tracks, track)
+	}
+	s.loads["album:al-x"] = &loaded[media.Album]{done: true, value: media.Album{ID: "al-x", Title: "Mezzanine", Tracks: tracks}}
+	tt := tester(t, s)
+	show(s, tt, albumPath("al-x"))
+	at := func(y float32) {
+		s.pageScrolled().ScrollTo(0, y)
+		tt.Advance(time.Second)
+		tt.Frame()
+	}
+	for _, y := range []float32{50, 58, 66} {
+		at(700)
+		tt.Scroll(pt(700, y), 0, 60)
+		tt.Advance(time.Second)
+		if got := s.pageScrolled().Y(); got <= 700 {
+			t.Errorf("at %v, the wheel leaves the page at %v", y, got)
+		}
+		at(700)
+		tt.RightClickAt(pt(700, y))
+		drain(s)
+		tt.Frame()
+		if len(tt.Menu()) == 0 {
+			t.Errorf("at %v, a right-click on a track opens no menu", y)
+		}
+		tt.CloseMenu()
+		tt.Advance(time.Second)
+		at(700)
+		tt.FingerDown(pt(700, y))
+		for i := range 10 {
+			tt.FingerMove(pt(700, y+float32(i+1)*20))
+			tt.Advance(16 * time.Millisecond)
+		}
+		tt.FingerUp(pt(700, y+200))
+		tt.Advance(time.Second)
+		if got := s.pageScrolled().Y(); got >= 700 {
+			t.Errorf("at %v, a finger leaves the page at %v", y, got)
+		}
+	}
+}
+
+// TestGlassTopBarFadesNoRow pins a playlist's search under the top bar: it is
+// as solid at its top as at its foot. And while a row is dragged, the page,
+// which is between the bars then, shows whole from its top.
+func TestGlassTopBarFadesNoRow(t *testing.T) {
+	s := glassShell(t, "glass-dark", true)
+	base := coverServer(t, s)
+	p := longPlaylist(s, "yt:PLlong", "Late night drive", 80)
+	p.Artwork = []media.Image{{URL: base + "/cover/3.png", Width: 300, Height: 300}}
+	s.loads["playlist:"+p.ID].(*loaded[media.Playlist]).value = p
+	tt := tester(t, s)
+	show(s, tt, playlistPath(p.ID))
+	artCame(s, tt)
+	at := func(y float32) *image.RGBA {
+		s.pageScrolled().ScrollTo(0, y)
+		tt.Advance(time.Second)
+		tt.Frame()
+		return tt.Image()
+	}
+	const bar = 48 // the top bar is this high
+	at(130)
+	faded := tt.Image().RGBAAt(300, bar+3)
+	s.dragged(true)
+	tt.Advance(time.Second)
+	tt.Frame()
+	whole := tt.Image().RGBAAt(300, bar+3)
+	s.dragged(false)
+	if a, b := int(max(faded.R, faded.G, faded.B)), int(max(whole.R, whole.G, whole.B)); a > b*3/4 {
+		t.Errorf("under the top bar, the cover is %v, and %v as a row is dragged", faded, whole)
+	}
+	img := at(900)
+	box, ok := tt.AccessNamed("Search this playlist")
+	if !ok {
+		t.Fatal("the playlist's search doesn't show")
+	}
+	// In the fill around its text, which starts where a page fades.
+	r := box.UnclippedBounds
+	x, top, foot := int(r.X+r.W)-14, int(r.Y)-5, int(r.Y+r.H)+4
+	if top < bar || top > bar+topFade-4 {
+		t.Fatalf("the playlist's search is at %v, not pinned under the top bar", r)
+	}
+	if a, b, under := img.RGBAAt(x, top), img.RGBAAt(x, foot), img.RGBAAt(x, bar+1); apart(a, b) > 1 || apart(b, under) < 8 {
+		t.Errorf("the playlist's search is %v at its top, %v at its foot, on %v", a, b, under)
+	}
+}
+
 // TestGlassLiesOverTheMovingCover has the moving cover flow behind every page
 // of the Glass layout, veiled, and behind Now playing alone in the others.
 func TestGlassLiesOverTheMovingCover(t *testing.T) {

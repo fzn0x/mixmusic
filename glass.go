@@ -219,14 +219,12 @@ func (s *shell) dragged(on bool) { s.draggedSig().Set(on) }
 func (s *shell) topBarHeight() float32 { return max(ui.Current().TitleBar().Get().Height, 48) }
 
 // clearBars has page, a page's scroll container, start under the top bar and
-// end above the player bar, its scroll bar run between them, and what scrolls
-// under the top bar fade (underTopBar).
+// end above the player bar, and its scroll bar run between them.
 func (s *shell) clearBars(page ui.Element) {
 	if !s.underBars() {
 		return
 	}
 	s.turnsPage(page)
-	k := &s.lk
 	page.Style(style.Padding(s.pageInsets), style.Margin(func() style.Edges {
 		if !s.draggedSig().Get() {
 			return style.Edges{}
@@ -234,36 +232,6 @@ func (s *shell) clearBars(page ui.Element) {
 		return style.Pad(s.topRoom(), 0, s.footRoom())
 	}))
 	ui.Effect(func() { page.ScrollbarInsets(s.pageInsets()) })
-	under := 1 - float32(glassTint(nrgba(k.bg), nrgba(k.text), nrgba(k.muted)).A)/255
-	size, depth, pinned := page.Size(), ui.NewMemo(s.pageUnderTop), ui.NewMemo(s.rowPinned)
-	ui.Effect(func() {
-		h, d, room := size.Get().Height, depth.Get(), s.pageInsets().Top
-		if h <= 0 || d <= 0 || room <= 0 {
-			page.Mask()
-			return
-		}
-		shows := float32(0)
-		if s.topBlursSig().Get() {
-			shows = under
-		}
-		fade := float32(topFade)
-		if pinned.Get() {
-			fade = 0
-		}
-		page.Mask(underTopBar(1-d*(1-shows), room/h, fade/h))
-	})
-}
-
-// underTopBar masks a page to shows of itself under the top bar, which takes
-// bar of its height, and has it whole again fade under that. The page fades,
-// rather than a tint lie over it, for its ground to show through as it is
-// beside the bar: over a cover that moves, a tint would be a box.
-func underTopBar(shows, bar, fade float32) ui.Mask {
-	solid := style.RGB(0, 0, 0)
-	faint := solid.Alpha(shows)
-	return ui.Mask{Image: ui.LinearGradient{Angle: 180, Stops: []ui.GradientStop{
-		{Color: faint, At: 0}, {Color: faint, At: bar}, {Color: solid, At: min(bar+fade, 1)}, {Color: solid, At: 1},
-	}}}
 }
 
 // pageUnderTop is how much of the glass under the top bar shows, from none
@@ -313,24 +281,11 @@ func (s *shell) topBlursSig() *ui.Signal[bool] {
 }
 
 // topGlass is the glass between the pages and the top bar: it blurs what
-// clearBars leaves of the page there. Where it can't, without a GPU or while
-// the computer asks for less transparency or saves its battery, the page
-// fades out whole.
+// scrolls under the bar, and lies the window's ground over it (topVeil).
 func (s *shell) topGlass() {
-	c, k := ui.Current(), &s.lk
+	c := ui.Current()
 	depth := ui.NewMemo(s.pageUnderTop)
-	e := ui.Box().Key("top-glass").PassThrough(true).Style(style.Position(style.Absolute), style.Top(0), style.Height(s.topRoom),
-		style.Dynamic(func() style.Attr {
-			// Beside the side panel, which starts under the bar.
-			side := float32(0)
-			if s.sidePanelShown() {
-				side = s.panelWidth() + k.margin
-			}
-			if s.prefs.Get().SwapSides {
-				return style.Of(style.InsetStart(side), style.InsetEnd(0))
-			}
-			return style.Of(style.InsetStart(0), style.InsetEnd(side))
-		}))
+	e := s.overPages("top-glass").Style(style.Height(s.topRoom))
 	e.Draw(func(p *ui.Painter, r ui.Rect) {
 		blurs := paneBlurs(p) && !p.Preferences().ReduceTransparency && !ui.Untrack(s.saving)
 		if blurs != s.topBlursSig().Peek() {
@@ -341,6 +296,68 @@ func (s *shell) topGlass() {
 		}
 	})
 	s.repaintGlass(e, func() bool { return depth.Get() > 0 })
+	ui.Show(func() bool { return depth.Get() > 0 && s.pageInsets().Top > 0 }, func() { s.topVeil(depth.Get) })
+}
+
+// overPages is a box across the top of the pages, beside the side panel, which
+// starts under the top bar.
+func (s *shell) overPages(key string) ui.Element {
+	k := &s.lk
+	return ui.Box().Key(key).PassThrough(true).Style(style.Position(style.Absolute), style.Top(0),
+		style.Dynamic(func() style.Attr {
+			side := float32(0)
+			if s.sidePanelShown() {
+				side = s.panelWidth() + k.margin
+			}
+			if s.prefs.Get().SwapSides {
+				return style.Of(style.InsetStart(side), style.InsetEnd(0))
+			}
+			return style.Of(style.InsetStart(0), style.InsetEnd(side))
+		}))
+}
+
+// topVeil lies the window's ground over what scrolled under the top bar, as
+// far as depth goes: as much of the page shows through as the text of the bar
+// lets, or none of it where the glass can't blur it, without a GPU or while the
+// computer asks for less transparency or saves its battery. It fades out under
+// the bar, but over a pinned row, which is solid.
+//
+// The ground lies over the page, rather than a tint, which would be a box over
+// a cover that moves. And the page isn't masked to fade by itself: MyGo draws
+// the corners of each card in a masked page on the CPU, again in every frame
+// that moves it. The veil's mask holds none, and stays as it is. The ground is
+// a group of its own in it, as a mask fades each thing painted, and what lies
+// over another in the ground would hide more of the page.
+func (s *shell) topVeil(depth func() float32) {
+	k := &s.lk
+	under := 1 - float32(glassTint(nrgba(k.bg), nrgba(k.text), nrgba(k.muted)).A)/255
+	pinned := ui.NewMemo(s.rowPinned)
+	height := func() float32 {
+		if pinned.Get() {
+			return s.topRoom()
+		}
+		return s.topRoom() + topFade
+	}
+	// Under the bar's edge, the page takes the wheel, presses and touch.
+	veil := s.overPages("top-veil").IgnoreInput(true).Style(style.Height(height))
+	ui.Effect(func() {
+		solid, bar := style.RGB(0, 0, 0), s.topRoom()/max(height(), 1)
+		veil.Mask(ui.Mask{Image: ui.LinearGradient{Angle: 180, Stops: []ui.GradientStop{
+			{Color: solid, At: 0}, {Color: solid, At: bar}, {Color: solid.Alpha(0), At: 1},
+		}}})
+	})
+	veil.Children(func() {
+		// Kept as one picture (Cache), for the mask to fade it as one: an
+		// opacity groups what a box holds too, but not once it is 1, as where
+		// nothing blurs the page. Neither groups what the box paints itself:
+		// the ground is in one of its own.
+		ui.Box().Style(style.Width(style.Fill), style.Height(style.Fill), style.Opacity(func() float32 {
+			if s.topBlursSig().Get() {
+				return depth() * (1 - under)
+			}
+			return depth()
+		})).Children(func() { s.groundOn(ui.Box().Style(style.Width(style.Fill), style.Height(style.Fill))) }).Cache()
+	})
 }
 
 // glassGround tells whether the moving cover lies behind the whole window,

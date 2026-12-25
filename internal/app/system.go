@@ -24,6 +24,7 @@ import (
 	"github.com/fzn0x/mixmusic/internal/sponsorblock"
 	"github.com/fzn0x/mixmusic/internal/spotify"
 	"github.com/fzn0x/mixmusic/internal/tools"
+	"github.com/fzn0x/mixmusic/internal/wordlight"
 	"github.com/fzn0x/mixmusic/opus"
 )
 
@@ -167,6 +168,7 @@ func (s *System) Notices() []Notice {
 		{Name: "kagome, which reads the kanji of Japanese lyrics for their romaji", Text: romaji.License},
 		{Name: "The IPA dictionary (mecab-ipadic), which romaji downloads the first time it's turned on", Text: romaji.DictionaryNotice},
 		{Name: "go-smb2, which reads network folders over SMB", Text: smb.License},
+		{Name: "Braccato, whose timing lights the words of lyrics as they're sung", Text: wordlight.BraccatoLicense},
 	})
 }
 

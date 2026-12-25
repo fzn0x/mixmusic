@@ -46,8 +46,9 @@ in a `floating`.
   `TextShadow`; the line sung, where its words have times, is painted by
   the word fill of `lyricswords.go`, whose `sungLook` gives its layout's
   span the same shadow and centres its rows, so the lit and the unlit
-  parts both cast it. It paints again only while a word fills, as the
-  lyrics panel's line does, and lights words whole under Reduce Motion.
+  parts both cast it. It paints again only while a word fills
+  or its letters move, as the lyrics panel's line does, and under Reduce
+  Motion only fills.
   The lines' column takes the setting's text opacity; no setting fades the
   whole window.
 - **What it shows**: the lyrics from `Catalog.Lyrics` through `fetch`,

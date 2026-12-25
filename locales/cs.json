@@ -10,6 +10,7 @@
   "aboutNoLogs": "MixMusic tu nevede žádný protokol",
   "aboutNoticeAac": "SharpJaad, který dekóduje zvuk AAC",
   "aboutNoticeAsio": "ASIO® SDK od společnosti Steinberg, pro přehrávání přes ovladače ASIO ve Windows",
+  "aboutNoticeBraccato": "Braccato, podle jehož časování se slova textů písní rozsvěcují, jak se zpívají",
   "aboutNoticeDiscord": "Social SDK od Discordu, který na Discordu zobrazuje, co na tomto zařízení hraje",
   "aboutNoticeIpadic": "Slovník IPA (mecab-ipadic), který se stáhne při prvním zapnutí romaji",
   "aboutNoticeKagome": "kagome, který čte kanji japonských textů písní pro jejich romaji",

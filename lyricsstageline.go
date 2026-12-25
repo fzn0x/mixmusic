@@ -266,10 +266,8 @@ func (s *shell) stageLineView(v stageLineView) ui.Element {
 
 // stageLineText is the words of a line, size big. The line sung now lights
 // word by word when its words have times (sungTextWith), has the ball hop over
-// them when the ball is on, and, where the style has a glow, has a blurred
-// copy of its lit part under it, as the Terminal theme's headings have,
-// which a blur of the line's own drawing (Blur) makes: the glow follows the
-// words as they light. The ball is the crisp copy's alone.
+// them when the ball is on, and, where the style has a glow, casts it behind
+// what is lit: the glow follows the words as they light.
 func (s *shell) stageLineText(v stageLineView, size float32) {
 	st := v.style
 	s.seeLetters(v.text)
@@ -281,26 +279,15 @@ func (s *shell) stageLineText(v stageLineView, size float32) {
 		plain(stageInk)
 		return
 	}
-	// draw is the line with its sung part in lit and the rest in dim. Its
-	// layout of the words has no letter spacing, nor does the line's text.
-	draw := func(lit, dim mygostyle.Color, ball bool) ui.Element {
-		if len(v.words) == 0 {
-			return plain(lit)
+	glow := st.glow * v.scale
+	if len(v.words) == 0 {
+		if e := plain(stageInk); glow > 0 {
+			e.Style(ui.TextShadow(0, 0, glow, stageInk.Alpha(sungGlowing)))
 		}
-		e := textAlign(ui.Text(v.text).Style(mygostyle.FontSize(size), mygostyle.LineHeight(st.leading), mygostyle.TextColor(lit)), v.text, v.side)
-		o := sungOptions{state: v.state, shift: v.shift, look: sungLook{align: ownSide(v.text, v.side), leading: st.leading}}
-		if ball && v.feed != nil {
-			o.ball = v.feed
-		}
-		return s.sungTextWith(e, v.text, font, lit, dim, v.words, 0, 0, o)
+		return
 	}
-	ui.Box().Children(func() {
-		if st.glow > 0 {
-			// The glow is the blur's Gaussian, of half the glow's reach, as a
-			// text-shadow's is.
-			draw(stageInk.Alpha(0.6), mygostyle.Transparent, false).Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Right(0), mygostyle.Left(0),
-				mygostyle.Blur(st.glow*v.scale/2)).PassThrough(true)
-		}
-		draw(stageInk, stageInk.Alpha(0.5), true)
-	})
+	// The line's layout of the words has no letter spacing, nor does its text.
+	e := textAlign(ui.Text(v.text).Style(mygostyle.FontSize(size), mygostyle.LineHeight(st.leading), mygostyle.TextColor(stageInk)), v.text, v.side)
+	s.sungTextWith(e, v.text, font, stageInk, stageInk.Alpha(0.5), v.words, 0, 0, sungOptions{ball: v.feed, state: v.state, shift: v.shift,
+		look: sungLook{align: ownSide(v.text, v.side), leading: st.leading}, glow: glow})
 }

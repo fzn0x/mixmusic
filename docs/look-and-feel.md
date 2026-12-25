@@ -399,8 +399,8 @@ or animations turned off on a Linux desktop), MixMusic moves less:
   shows a tooltip instead of scrolling.
 - A GIF behind the app, [of your own](#a-picture-of-your-own), holds its first
   frame.
-- Lyrics timed [word by word](lyrics.md#word-by-word) light each word
-  whole as it starts, rather than filling it as it's sung.
+- Lyrics timed [word by word](lyrics.md#word-by-word) fill each word as it's
+  sung, but its letters don't rise, and a held note doesn't grow or glow.
 - The [full-screen lyrics](lyrics.md#full-screen-lyrics) jump to each line as
   the song goes on, and their lines fade and blur at once, rather than
   glide. Their ball doesn't hop or fly, squash or leave rings: it sits on the
@@ -437,8 +437,9 @@ What moves on its own holds still, as under [Reduced motion](#reduced-motion):
 - [Long titles on hover](#density-text-size-and-zoom) set to **Scroll**
   shows a tooltip instead of scrolling.
 - Lyrics timed [word by word](lyrics.md#word-by-word) light each word whole
-  as it starts, and the full-screen lyrics' ball and a break's dots hold
-  still, as the lyrics do under Reduced motion.
+  as it starts, rather than filling it as it's sung, and the full-screen
+  lyrics' ball and a break's dots hold still, as they do under Reduced
+  motion.
 - The [picture of a music video](playing-music.md#the-picture-of-music-videos)
   and a moving cover wait for you: a video or an album clip for its play
   button, and a GIF shows its first frame.

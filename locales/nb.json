@@ -10,6 +10,7 @@
   "aboutNoLogs": "MixMusic fører ingen logg her",
   "aboutNoticeAac": "SharpJaad, som dekoder AAC-lyd",
   "aboutNoticeAsio": "Steinbergs ASIO® SDK, for avspilling gjennom ASIO-drivere i Windows",
+  "aboutNoticeBraccato": "Braccato, hvis timing lyser opp ordene i sangtekster mens de synges",
   "aboutNoticeDiscord": "Discords Social SDK, som viser det som spilles på denne enheten, på Discord",
   "aboutNoticeIpadic": "IPA-ordboken (mecab-ipadic), som romaji laster ned første gang det slås på",
   "aboutNoticeKagome": "kagome, som leser kanji i japanske sangtekster for å lage romaji",

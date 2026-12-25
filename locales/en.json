@@ -34,6 +34,10 @@
   "@aboutNoticeAsio": {
     "description": "The name of a license in Settings › About › Licenses, on Windows: that of Steinberg's ASIO SDK, whose definitions MixMusic translated, to play through ASIO drivers. Keep Steinberg, ASIO® and SDK as they are."
   },
+  "aboutNoticeBraccato": "Braccato, whose timing lights the words of lyrics as they're sung",
+  "@aboutNoticeBraccato": {
+    "description": "The name of a license in Settings › About › Licenses: that of Braccato, a program whose timing MixMusic took over. Timing: when each word and letter of a song's lyrics lights up, rises and glows as it is sung. Braccato is a name: keep it as it is."
+  },
   "aboutNoticeDiscord": "Discord's Social SDK, which shows what plays on Discord from this device",
   "@aboutNoticeDiscord": {
     "description": "The name of a license in Settings › About › Licenses, on an Android phone or tablet whose build has Discord's Social SDK: that of the SDK, Discord's library that shows what plays on the user's Discord profile through the Discord app. Keep Discord and SDK as they are; Social SDK is the product's name."

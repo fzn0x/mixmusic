@@ -10,6 +10,7 @@
   "aboutNoLogs": "Этот экземпляр MixMusic не ведёт журнал",
   "aboutNoticeAac": "SharpJaad, декодер звука AAC",
   "aboutNoticeAsio": "ASIO® SDK компании Steinberg, для воспроизведения через драйверы ASIO в Windows",
+  "aboutNoticeBraccato": "Braccato, по таймингу которого слова песен загораются, когда их поют",
   "aboutNoticeDiscord": "Social SDK компании Discord, который показывает в Discord, что играет на этом устройстве",
   "aboutNoticeIpadic": "Словарь IPA (mecab-ipadic), который ромадзи скачивает при первом включении",
   "aboutNoticeKagome": "kagome, который читает кандзи в японских текстах песен для ромадзи",

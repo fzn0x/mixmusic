@@ -1,8 +1,10 @@
 package main
 
 import (
+	"fmt"
 	"image"
 	"image/color"
+	"math"
 	"slices"
 	"strings"
 	"testing"
@@ -13,6 +15,7 @@ import (
 
 	"github.com/fzn0x/mixmusic/internal/player"
 	"github.com/fzn0x/mixmusic/internal/settings"
+	"github.com/fzn0x/mixmusic/internal/wordlight"
 	"github.com/fzn0x/mixmusic/lyrics"
 )
 
@@ -138,8 +141,17 @@ func lit(t *testing.T, s *shell, img *image.RGBA, r ui.Rect, what string) bool {
 
 // TestSungWordsLight lights the words of the line sung now as they are
 // sung: those sung, and the part sung of the word being sung, as the song
-// plays on between the player's reports.
+// plays on between the player's reports; on a GPU, and without one.
 func TestSungWordsLight(t *testing.T) {
+	for _, gpu := range []bool{false, true} {
+		t.Run(fmt.Sprint("gpu=", gpu), func(t *testing.T) {
+			lettersOn(t, gpu)
+			testSungWordsLight(t)
+		})
+	}
+}
+
+func testSungWordsLight(t *testing.T) {
 	s, tt := sungIn(t, "en", lanterns, 2500*time.Millisecond)
 	at := wordsAt(t, s, tt, "Lanterns drifting home", "Lanterns", "drifting", "home")
 	half := func(r ui.Rect, right bool) ui.Rect {
@@ -181,23 +193,41 @@ func TestSungWordsOnThePage(t *testing.T) {
 	}
 }
 
-// TestSungWordsStill lights each word whole as it starts under Reduce
-// Motion.
+// TestSungWordsStill lights each word whole as it starts while the computer
+// saves its battery, and has it fill on under Reduce Motion.
 func TestSungWordsStill(t *testing.T) {
 	s, tt := sungIn(t, "en", lanterns, 2100*time.Millisecond)
-	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
-	drain(s)
-	tt.Frame()
 	at := wordsAt(t, s, tt, "Lanterns drifting home", "Lanterns", "drifting", "home")
-	img := tt.Image()
-	if !lit(t, s, img, at[0], "Lanterns") || !lit(t, s, img, at[1], "drifting") || lit(t, s, img, at[2], "home") {
-		t.Error("words don't light whole as they start")
+	end := at[1]
+	end.X, end.W = end.X+end.W/2, end.W/2
+	shows := func(what string, whole bool) {
+		t.Helper()
+		drain(s)
+		tt.Frame()
+		img := tt.Image()
+		if !lit(t, s, img, at[0], "Lanterns") || lit(t, s, img, end, "drifting's end") != whole || lit(t, s, img, at[2], "home") {
+			t.Errorf("%s, the word sung lights whole as it starts: %v, want %v", what, !whole, whole)
+		}
 	}
+	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
+	shows("under Reduce Motion", false)
+	s.setPref(func(st *settings.Settings) { st.LighterOnBattery = true })
+	plugOf(t, s)(true)
+	shows("on battery", true)
 }
 
 // TestSungWordsSettle asks for no frames once the words of the line are
-// sung, or while the track is paused.
+// sung, or while the track is paused; on a GPU, and without one.
 func TestSungWordsSettle(t *testing.T) {
+	for _, gpu := range []bool{false, true} {
+		t.Run(fmt.Sprint("gpu=", gpu), func(t *testing.T) {
+			lettersOn(t, gpu)
+			testSungWordsSettle(t)
+		})
+	}
+}
+
+func testSungWordsSettle(t *testing.T) {
 	s, tt := sungIn(t, "en", lanterns, 4500*time.Millisecond)
 	tt.Advance(time.Second)
 	if tt.FrameRequested() {
@@ -312,29 +342,31 @@ func TestSungWordsRomanized(t *testing.T) {
 	}
 }
 
-// TestSungLight tells how much of each word is lit as the song plays: whole
-// as it starts under Reduce Motion, and when the light changes next.
+// TestSungLight tells how far the light is in each word as the song plays, a
+// tenth past its end once its soft edge is through, or there at once for words
+// that light whole; and when it changes next.
 func TestSungLight(t *testing.T) {
 	words := []lyrics.Word{word("one", 1000, 2000), word("two", 2000, 2000), word("three", 2500, 3500)}
 	var l sungLine
 	for _, c := range []struct {
 		at    int
-		still bool
+		whole bool
 		fill  []float32
 		next  time.Duration
 	}{
 		{500, false, []float32{0, 0, 0}, 500 * time.Millisecond},
 		{1250, false, []float32{0.25, 0, 0}, 0},
-		{2000, false, []float32{1, 1, 0}, 500 * time.Millisecond},
-		{3000, false, []float32{1, 1, 0.5}, 0},
-		{4000, false, []float32{1, 1, 1}, -1},
-		{1250, true, []float32{1, 0, 0}, 750 * time.Millisecond},
-		{2600, true, []float32{1, 1, 1}, -1},
+		{2000, false, []float32{1, 1.1, 0}, 0},
+		{2200, false, []float32{1.1, 1.1, 0}, 300 * time.Millisecond},
+		{3000, false, []float32{1.1, 1.1, 0.5}, 0},
+		{3600, false, []float32{1.1, 1.1, 1.1}, -1},
+		{1250, true, []float32{1.1, 0, 0}, 750 * time.Millisecond},
+		{2600, true, []float32{1.1, 1.1, 1.1}, -1},
 	} {
-		fill, next := l.light(words, ms(c.at), c.still)
+		fill, next := l.light(words, ms(c.at), c.whole)
 		for i := range fill {
 			if fill[i] != c.fill[i] || next != c.next {
-				t.Errorf("at %d ms (still %v): %v, next in %v; want %v, next in %v", c.at, c.still, fill, next, c.fill, c.next)
+				t.Errorf("at %d ms (whole %v): %v, next in %v; want %v, next in %v", c.at, c.whole, fill, next, c.fill, c.next)
 				break
 			}
 		}
@@ -411,7 +443,8 @@ func TestSongClockCatchesUp(t *testing.T) {
 // TestSungStretches cuts the rows of a line where the words sung end:
 // each word's stretch reaches to the next word's, and a word on two rows
 // lights the first before the second; rows reading right to left light
-// from the right.
+// from the right. The light ends in a soft edge a tenth of the word wide, in
+// steps, which count for as much as they are lit.
 func TestSungStretches(t *testing.T) {
 	g := &sungLayout{
 		rows: []sungRow{
@@ -424,13 +457,11 @@ func TestSungStretches(t *testing.T) {
 	}
 	litWidth := func(row int, fill []float32) float32 {
 		var s stretches
-		s.on = fill[2] >= 1 // as the row before ends
+		s.on = fill[2] >= wordlight.Done // as the row before ends
 		g.stretchesOf(row, fill, 0, &s)
 		w := float32(0)
 		for _, st := range s.out {
-			if st.lit {
-				w += st.x1 - st.x0
-			}
+			w += (st.x1 - st.x0) * st.light
 		}
 		return w
 	}
@@ -440,20 +471,20 @@ func TestSungStretches(t *testing.T) {
 		want float32
 	}{
 		{0, []float32{0, 0, 0, 0, 0}, 0},
-		{0, []float32{0.5, 0, 0, 0, 0}, 20},
-		{0, []float32{1, 0, 0, 0, 0}, 50},
-		{0, []float32{1, 0.25, 0, 0, 0}, 70},
-		{0, []float32{1, 0.75, 0, 0, 0}, 100},
-		{1, []float32{1, 0.75, 0, 0, 0}, 10},
-		{1, []float32{1, 1, 0, 0, 0}, 40},
-		{1, []float32{1, 1, 1, 0, 0}, 60},
-		{2, []float32{1, 1, 1, 0, 0}, 60},
-		{2, []float32{1, 1, 0.5, 0, 0}, 0},
-		{3, []float32{1, 1, 1, 0.5, 0}, 15},
-		{3, []float32{1, 1, 1, 1, 0}, 40},
-		{3, []float32{1, 1, 1, 1, 1}, 60},
+		{0, []float32{0.5, 0, 0, 0, 0}, 16 + 4.0/2},
+		{0, []float32{1.1, 0, 0, 0, 0}, 50},
+		{0, []float32{1.1, 0.25, 0, 0, 0}, 50 + 12 + 8.0/2},
+		{0, []float32{1.1, 0.75, 0, 0, 0}, 100},
+		{1, []float32{1.1, 0.75, 0, 0, 0}, 2 + 8.0/2},
+		{1, []float32{1.1, 1.1, 0, 0, 0}, 40},
+		{1, []float32{1.1, 1.1, 1.1, 0, 0}, 60},
+		{2, []float32{1.1, 1.1, 1.1, 0, 0}, 60},
+		{2, []float32{1.1, 1.1, 0.5, 0, 0}, 0},
+		{3, []float32{1.1, 1.1, 1.1, 0.5, 0}, 12 + 3.0/2},
+		{3, []float32{1.1, 1.1, 1.1, 1.1, 0}, 40},
+		{3, []float32{1.1, 1.1, 1.1, 1.1, 1.1}, 60},
 	} {
-		if got := litWidth(c.row, c.fill); got != c.want {
+		if got := litWidth(c.row, c.fill); math.Abs(float64(got-c.want)) > 0.01 {
 			t.Errorf("row %d lit by %v: %v wide, want %v", c.row, c.fill, got, c.want)
 		}
 	}

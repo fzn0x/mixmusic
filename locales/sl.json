@@ -10,6 +10,7 @@
   "aboutNoLogs": "MixMusic tukaj ne vodi dnevnika",
   "aboutNoticeAac": "SharpJaad, ki dekodira zvok AAC",
   "aboutNoticeAsio": "Steinbergov ASIO® SDK, za predvajanje prek gonilnikov ASIO v sistemu Windows",
+  "aboutNoticeBraccato": "Braccato, po katerega časovni uskladitvi besede besedil zasvetijo, ko so zapete",
   "aboutNoticeDiscord": "Discordov Social SDK, ki v Discordu pokaže, kaj se predvaja v tej napravi",
   "aboutNoticeIpadic": "Slovar IPA (mecab-ipadic), ki ga romaji prenese ob prvem vklopu",
   "aboutNoticeKagome": "kagome, ki bere kanji v japonskih besedilih za njihov romaji",

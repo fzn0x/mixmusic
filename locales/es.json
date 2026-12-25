@@ -10,6 +10,7 @@
   "aboutNoLogs": "MixMusic no guarda ningún registro aquí",
   "aboutNoticeAac": "SharpJaad, que decodifica el audio AAC",
   "aboutNoticeAsio": "El ASIO® SDK de Steinberg, para reproducir a través de controladores ASIO en Windows",
+  "aboutNoticeBraccato": "Braccato, cuya sincronización ilumina las palabras de la letra a medida que se cantan",
   "aboutNoticeDiscord": "El Social SDK de Discord, que muestra en Discord lo que suena desde este dispositivo",
   "aboutNoticeIpadic": "El diccionario IPA (mecab-ipadic), que romaji descarga la primera vez que se activa",
   "aboutNoticeKagome": "kagome, que lee los kanji de la letra en japonés para obtener su romaji",

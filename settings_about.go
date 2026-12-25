@@ -141,6 +141,7 @@ var noticeNames = map[string]func() string{
 	"kagome, which reads the kanji of Japanese lyrics for their romaji":                          locales.AboutNoticeKagome,
 	"The IPA dictionary (mecab-ipadic), which romaji downloads the first time it's turned on":    locales.AboutNoticeIpadic,
 	"go-smb2, which reads network folders over SMB":                                              locales.AboutNoticeSmb,
+	"Braccato, whose timing lights the words of lyrics as they're sung":                          locales.AboutNoticeBraccato,
 	app.DiscordSDKNotice: locales.AboutNoticeDiscord,
 }
 

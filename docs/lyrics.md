@@ -135,11 +135,13 @@ Plain lyrics show as they are, with only their source above them.
 
 Lyrics timed word by word, as Unison has many, light each word of the line sung now as it's sung, in the panel and on the now playing page:
 
-- each word fills with the accent from its start to its end;
+- each word fills with the accent from its start to its end, behind a soft edge;
+- each letter rises a little as the light reaches it, and settles just above where it was. Words whose letters join, stack or read right to left, as Arabic's, Hindi's and Hebrew's, rise whole, and stay where they are if they join the next word sung;
+- a note held for more than a second and a half grows a little and glows while it lasts;
 - words sung stay lit, and words to come keep the colour of the lines to come;
 - background vocals, in a smaller row of their own under their line, light the same way, at their own times.
 
-Lines shown in Latin letters made on your computer light word by word too, romaji with them: under the line, or in its place. A word of the line that's part of a word in romaji, as 名 of 名前 (namae), lights its share of it, "na"; a line whose words aren't found in its romaji lights whole. Arabic's romanization from Unison doesn't: shown in place of the line, it lights a whole line at a time, as lyrics timed line by line do. While your system asks for [less motion](look-and-feel.md#reduced-motion), each word lights whole as it starts.
+Lines shown in Latin letters made on your computer light word by word too, romaji with them: under the line, or in its place. A word of the line that's part of a word in romaji, as 名 of 名前 (namae), lights its share of it, "na"; a line whose words aren't found in its romaji lights whole. Arabic's romanization from Unison doesn't: shown in place of the line, it lights a whole line at a time, as lyrics timed line by line do. While your system asks for [less motion](look-and-feel.md#reduced-motion), the words fill and nothing else moves. While MixMusic [saves your battery](look-and-feel.md#battery), each word lights whole as it starts. On a computer that draws without a graphics card, the words fill and their letters stay where they are.
 
 ## How lyrics look
 
@@ -178,7 +180,7 @@ The full-screen lyrics cover the window with the lyrics of the track playing. It
 - **Ball between lines.** From the last word of a line the ball goes to the first word of the next, landing on it as it starts, in a motion Settings › Appearance › Lyrics style chooses while the ball is on: **Mix** (the default), a different one for each line, in turn, and the next that fits where the pause is short; **Hop**, one arc; **Boomerang**, thrown out past the end of the line and curved back to the next; **Loop**, a loop over the last word and a swoop down; **Dive**, a small rise and a drop; or **Ricochet**, off the right edge of the lyrics and their floor and up to the next line. A motion needs time, which the pause between two lines gives: where it is too short for the one chosen, the ball hops, and where there is no time for a hop it waits for the next line. The fast motions leave a short trail. The ball flies over the lyrics, past their edges, and is the same in the preview.
 - **The motion.** As the song goes on to the next line, the lyrics glide up to it slowly, and the lines fade and blur to where their distance puts them, rather than jump. A new style or size centers the line sung again at once. While your system asks for [less motion](look-and-feel.md#reduced-motion), they jump.
 - **What they show** is what you chose in the lyrics panel: synced or plain, translated, in Latin letters. The switches are in the panel, not here. A click on a line of synced lyrics plays the song from there. Scroll them to read back, and they stay where you put them for a few seconds, with nothing blurred, before they follow again.
-- **The keys.** The full-screen lyrics have none of their own: Space, the arrows, the volume, <kbd>Ctrl</kbd> <kbd>K</kbd> and the other shortcuts work as they do elsewhere. Reduce Motion lights each word whole, as it does in the panel.
+- **The keys.** The full-screen lyrics have none of their own: Space, the arrows, the volume, <kbd>Ctrl</kbd> <kbd>K</kbd> and the other shortcuts work as they do elsewhere. Reduce Motion has the words fill without moving, as it does in the panel.
 
 | Style | Set in | What it looks like |
 |---|---|---|

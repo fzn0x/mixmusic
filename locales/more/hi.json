@@ -10,6 +10,7 @@
   "aboutNoLogs": "MixMusic यहाँ कोई लॉग नहीं रखता",
   "aboutNoticeAac": "SharpJaad, जो AAC ऑडियो डिकोड करता है",
   "aboutNoticeAsio": "Steinberg का ASIO® SDK, Windows पर ASIO ड्राइवरों के ज़रिए चलाने के लिए",
+  "aboutNoticeBraccato": "Braccato, जिसकी टाइमिंग से बोल के शब्द गाए जाने के साथ चमकते हैं",
   "aboutNoticeDiscord": "Discord का Social SDK, जो Discord पर दिखाता है कि इस डिवाइस पर क्या चल रहा है",
   "aboutNoticeIpadic": "IPA शब्दकोश (mecab-ipadic), जिसे रोमाजी पहली बार चालू होने पर डाउनलोड करता है",
   "aboutNoticeKagome": "kagome, जो जापानी बोल के कांजी पढ़कर उनका रोमाजी बनाता है",

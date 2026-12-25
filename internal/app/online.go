@@ -87,7 +87,11 @@ func (a *App) applyQuality(s settings.Settings) {
 	a.resolver.SetQuality(stream.Quality(a.streamQuality(s)))
 	// 5.1 takes yt-dlp, which phones don't run: its switch hides there,
 	// and settings brought over from a computer don't turn it on.
-	a.resolver.SetSurround(s.Surround && !onPhone && !a.surroundAside(s))
+	aside := a.surroundAside(s)
+	a.resolver.SetSurround(s.Surround && !onPhone && !aside)
+	if p := a.goPlayer.Load(); p != nil && aside {
+		p.ForgetSurroundFound()
+	}
 }
 
 // streamQuality is the quality the streams take under the settings s:

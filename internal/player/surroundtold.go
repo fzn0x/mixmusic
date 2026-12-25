@@ -28,6 +28,11 @@ func (p *Player) SurroundFound(url, surroundURL string) {
 	})
 }
 
+// ForgetSurroundFound forgets the 5.1 surround audio SurroundFound told of,
+// as the app sets 5.1 aside: the entry that plays goes on as it is, and one
+// that loads from now on takes none of it.
+func (p *Player) ForgetSurroundFound() { p.do(func() { p.told = toldSurround{} }) }
+
 // withTold returns src with the 5.1 surround audio YouTube told of last,
 // when that is of src's stream, which told of none.
 func (p *Player) withTold(src Source) Source {

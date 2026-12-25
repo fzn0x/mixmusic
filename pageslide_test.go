@@ -86,6 +86,10 @@ func ownPicture(t *testing.T, s *shell, tt *ui.Tester) {
 	drain(s)
 }
 
+// besidePages is where a window 1280 by 820 shows the ground alone, at the end
+// of its pages: their cards are lighter than it.
+var besidePages = image.Rect(1260, 60, 1275, 700)
+
 // TestPagesKeepTheGround has the ground of the Glass layout stay behind the
 // pages as they change, on a computer and on a phone: a page that slid hid it
 // under the theme's flat background until it was there, and the window went
@@ -97,7 +101,7 @@ func TestPagesKeepTheGround(t *testing.T) {
 		w, h  int
 		page  image.Rectangle
 	}{
-		{"computer", false, 1280, 820, image.Rect(1230, 60, 1275, 700)},
+		{"computer", false, 1280, 820, besidePages},
 		{"phone", true, 390, 844, image.Rect(0, 90, 390, 640)},
 	} {
 		t.Run(c.name, func(t *testing.T) {
@@ -129,7 +133,7 @@ func TestPagesKeepTheGround(t *testing.T) {
 // TestOldPagesKeepTheGround has pages made before a ground came keep it as
 // Back shows them again: as a song starts, or as a picture is chosen.
 func TestOldPagesKeepTheGround(t *testing.T) {
-	page := image.Rect(1230, 60, 1275, 700)
+	page := besidePages
 	t.Run("a song started", func(t *testing.T) {
 		s := glassShell(t, "mix", false)
 		s.setPref(func(st *settings.Settings) { st.GlassGround = settings.GroundMoving })

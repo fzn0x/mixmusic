@@ -110,15 +110,16 @@ func (s *shell) lyricPreview() {
 	shown := -1
 	box.Children(func() {
 		type looks struct {
-			active int
-			flat   bool
+			active         int
+			flat, contrast bool
 		}
 		ui.DynamicOn(func() looks {
 			tick.Get()
-			return looks{int(at() / previewLineFor), s.stage.flatLines().Get()}
+			return looks{int(at() / previewLineFor), s.stage.flatLines().Get(), c.Preferences().HighContrast}
 		}, func(now looks) {
 			active, was := now.active, shown
 			shown = active
+			style := style.in(now.contrast)
 			lines := previewLinesOf()
 			n := len(lines)
 			ui.Column().Style(mygostyle.Height(previewHeight), mygostyle.Justify(mygostyle.Center), mygostyle.Padding(0, 14)).Draw(func(p *ui.Painter, _ ui.Rect) { s.stage.seeGPU(c, p) }).Children(func() {

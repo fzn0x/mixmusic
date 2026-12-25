@@ -67,7 +67,7 @@ See [a picture of your own](look-and-feel.md#a-picture-of-your-own).
 
 See [full-screen lyrics](lyrics.md#full-screen-lyrics).
 
-- The style of the full-screen lyrics: Spotlight (the default), Glow, Focus, Simple, Bold or Calm.
+- The style of the full-screen lyrics: Spotlight (the default), Glow, Focus, Simple, Bold, Calm or Glass.
 - The size of their text.
 - The bouncing ball and how it goes from a line to the next.
 - A small preview of them.

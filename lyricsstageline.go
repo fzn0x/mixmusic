@@ -184,13 +184,15 @@ type stageLineView struct {
 }
 
 // stageLineRoom is how big the text of a line in the style st is, and the room
-// the line keeps over it and under it: more over it with the ball on.
+// the line keeps over it and under it: over it, with the ball on, enough for
+// the ball, which a style of more room has already, or nearly.
 func (s *shell) stageLineRoom(st lyricStyle, scale, spacing float32, ball bool) (size, over, under float32) {
 	size = s.lk.size(st.size*float32(s.set.LyricsSize)) * scale
-	under = 0.14 * size * max(spacing, 1)
+	spacing = max(spacing, 1)
+	under = st.room * size * spacing
 	over = under
 	if ball {
-		over += 0.42 * size
+		over = max(over, (0.14*spacing+0.42)*size)
 	}
 	return size, over, under
 }
@@ -303,6 +305,6 @@ func (s *shell) stageLineText(v stageLineView, size float32) {
 	}
 	// The line's layout of the words has no letter spacing, nor does its text.
 	e := textAlign(ui.Text(v.text).Style(mygostyle.FontSize(size), mygostyle.LineHeight(st.leading), mygostyle.TextColor(stageInk)), v.text, v.side)
-	s.sungTextWith(e, v.text, font, stageInk, stageInk.Alpha(0.5), v.words, 0, 0, sungOptions{ball: v.feed, state: v.state, shift: v.shift,
+	s.sungTextWith(e, v.text, font, stageInk, stageInk.Alpha(st.later), v.words, 0, 0, sungOptions{ball: v.feed, state: v.state, shift: v.shift,
 		look: sungLook{align: ownSide(v.text, v.side), leading: st.leading}, glow: glow})
 }

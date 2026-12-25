@@ -21,6 +21,7 @@
   "aboutNoticeMp3": "go-mp3 که صدای MP3 را رمزگشایی می‌کند",
   "aboutNoticeOpus": "libopus که صدای Opus را رمزگشایی می‌کند",
   "aboutNoticePinyin": "pinyin-data و phrase-pinyin-data، خوانش نویسه‌ها و واژه‌های چینی به pinyin",
+  "aboutNoticeQualityIcons": "Phosphor و Qlementine Icons که نمادهایشان کیفیت صدا را نشان می‌دهند",
   "aboutNoticeSmb": "go-smb2 که پوشه‌های شبکه را از راه SMB می‌خواند",
   "aboutNoticeSponsorBlock": "داده‌های SponsorBlock، بخش‌هایی از ویدیوها که MixMusic رد می‌کند",
   "aboutNoticeSustain": "Sustain که فنرهای آن خط‌های متن آهنگ تمام‌صفحه را حرکت می‌دهند",

@@ -21,6 +21,7 @@
   "aboutNoticeMp3": "go-mp3, ktorý dekóduje zvuk MP3",
   "aboutNoticeOpus": "libopus, ktorý dekóduje zvuk Opus",
   "aboutNoticePinyin": "pinyin-data a phrase-pinyin-data, čítania čínskych znakov a slov v pinyine",
+  "aboutNoticeQualityIcons": "Phosphor a Qlementine Icons, ktorých ikony ukazujú kvalitu zvuku",
   "aboutNoticeSmb": "go-smb2, ktorý číta sieťové priečinky cez SMB",
   "aboutNoticeSponsorBlock": "Údaje SponsorBlock, časti videí, ktoré MixMusic preskakuje",
   "aboutNoticeSustain": "Sustain, ktorého pružiny hýbu riadkami textov na celú obrazovku",

@@ -21,6 +21,7 @@
   "aboutNoticeMp3": "go-mp3, кој го декодира MP3 аудиото",
   "aboutNoticeOpus": "libopus, кој го декодира Opus-звукот",
   "aboutNoticePinyin": "pinyin-data и phrase-pinyin-data, изговорите на кинеските знаци и зборови во пинјин",
+  "aboutNoticeQualityIcons": "Phosphor и Qlementine Icons, чии икони го покажуваат квалитетот на звукот",
   "aboutNoticeSmb": "go-smb2, кој ги чита мрежните папки преку SMB",
   "aboutNoticeSponsorBlock": "Податоците на SponsorBlock, деловите од видеата што MixMusic ги прескокнува",
   "aboutNoticeSustain": "Sustain, чии пружини ги движат редовите на текстот на песната на цел екран",

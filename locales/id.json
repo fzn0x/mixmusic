@@ -21,6 +21,7 @@
   "aboutNoticeMp3": "go-mp3, yang mendekode audio MP3",
   "aboutNoticeOpus": "libopus, yang mendekode audio Opus",
   "aboutNoticePinyin": "pinyin-data dan phrase-pinyin-data, cara baca aksara dan kata Mandarin dalam pinyin",
+  "aboutNoticeQualityIcons": "Phosphor dan Qlementine Icons, yang ikonnya menunjukkan kualitas suara",
   "aboutNoticeSmb": "go-smb2, yang membaca folder jaringan lewat SMB",
   "aboutNoticeSponsorBlock": "Data SponsorBlock, bagian video yang dilewati MixMusic",
   "aboutNoticeSustain": "Sustain, yang pegasnya menggerakkan baris-baris lirik layar penuh",

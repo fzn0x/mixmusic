@@ -144,6 +144,7 @@ var noticeNames = map[string]func() string{
 	"The IPA dictionary (mecab-ipadic), which romaji downloads the first time it's turned on":    locales.AboutNoticeIpadic,
 	"go-smb2, which reads network folders over SMB":                                              locales.AboutNoticeSmb,
 	"Braccato, whose timing lights the words of lyrics as they're sung":                          locales.AboutNoticeBraccato,
+	"Phosphor and Qlementine Icons, whose icons show the quality of the sound":                   locales.AboutNoticeQualityIcons,
 	app.DiscordSDKNotice: locales.AboutNoticeDiscord,
 }
 

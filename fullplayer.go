@@ -253,8 +253,8 @@ func (s *shell) moveFullLyrics(w float32, by int) {
 func fullPad(w float32) float32 { return min(max(0.03*w, 24), 64) }
 
 // fullControlsRoom is the height the names and the controls take under the
-// cover, a title of two lines among them.
-func (s *shell) fullControlsRoom() float32 { return 2.6*s.lk.size(1.75) + 150 }
+// cover, a title of two lines and the badges of the quality among them.
+func (s *shell) fullControlsRoom() float32 { return 2.6*s.lk.size(1.75) + 184 }
 
 // fullKey is what the full-screen player's parts are made of, and made
 // again as it changes: the window's size, what its column shows, the song
@@ -478,6 +478,7 @@ func (s *shell) fullControls(t media.Track, width float32, fade func() float32) 
 				}
 			}
 		})
+		s.qualitySlot("full-quality", k.muted)
 		s.progress()
 		ui.Row().Style(style.GapX(16), style.GapY(8), style.Wrap(true), style.Justify(style.Center), style.Align(style.Center)).Children(func() {
 			ui.Row().Children(func() {

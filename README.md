@@ -276,6 +276,9 @@ MixMusic is built on these projects:
 - **[FCast](https://docs.fcast.org)**, the open protocol MixMusic plays on
   FCast receivers with. MixMusic is an independent implementation of it,
   and isn't affiliated with FUTO; FCast is a registered trademark of FUTO.
+- **[Phosphor](https://phosphoricons.com)** and
+  **[Qlementine Icons](https://github.com/oclero/qlementine-icons)**, whose
+  icons tell the quality of what plays.
 - **[Kevin MacLeod](https://incompetech.com)**, whose music, under
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), plays on the
   website.

@@ -21,6 +21,7 @@
   "aboutNoticeMp3": "go-mp3, joka purkaa MP3-äänen",
   "aboutNoticeOpus": "libopus, joka purkaa Opus-äänen",
   "aboutNoticePinyin": "pinyin-data ja phrase-pinyin-data, kiinalaisten merkkien ja sanojen lukutavat pinyininä",
+  "aboutNoticeQualityIcons": "Phosphor ja Qlementine Icons, joiden kuvakkeet näyttävät äänenlaadun",
   "aboutNoticeSmb": "go-smb2, joka lukee verkkokansiot SMB:n kautta",
   "aboutNoticeSponsorBlock": "SponsorBlockin data, eli videoiden osat, jotka MixMusic ohittaa",
   "aboutNoticeSustain": "Sustain, jonka jouset liikuttavat koko näytön sanoitusten rivejä",

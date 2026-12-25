@@ -21,6 +21,7 @@
   "aboutNoticeMp3": "go-mp3, जो MP3 ऑडियो डिकोड करता है",
   "aboutNoticeOpus": "libopus, जो Opus ऑडियो डिकोड करता है",
   "aboutNoticePinyin": "pinyin-data और phrase-pinyin-data, चीनी अक्षरों और शब्दों के पिनयिन उच्चारण",
+  "aboutNoticeQualityIcons": "Phosphor और Qlementine Icons, जिनके आइकन आवाज़ की क्वालिटी दिखाते हैं",
   "aboutNoticeSmb": "go-smb2, जो SMB से नेटवर्क फ़ोल्डर पढ़ता है",
   "aboutNoticeSponsorBlock": "SponsorBlock का डेटा, वीडियो के वे हिस्से जिन्हें MixMusic स्किप करता है",
   "aboutNoticeSustain": "Sustain, जिसकी स्प्रिंग फ़ुल-स्क्रीन बोल की लाइनों को चलाती हैं",

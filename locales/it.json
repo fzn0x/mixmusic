@@ -21,6 +21,7 @@
   "aboutNoticeMp3": "go-mp3, che decodifica l’audio MP3",
   "aboutNoticeOpus": "libopus, che decodifica l’audio Opus",
   "aboutNoticePinyin": "pinyin-data e phrase-pinyin-data, le letture dei caratteri e delle parole cinesi in pinyin",
+  "aboutNoticeQualityIcons": "Phosphor e Qlementine Icons, le cui icone mostrano la qualità del suono",
   "aboutNoticeSmb": "go-smb2, che legge le cartelle di rete tramite SMB",
   "aboutNoticeSponsorBlock": "I dati di SponsorBlock, le parti dei video che MixMusic salta",
   "aboutNoticeSustain": "Sustain, le cui molle muovono le righe dei testi a schermo intero",

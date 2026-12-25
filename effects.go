@@ -164,6 +164,44 @@ func (s *shell) groundOn(e ui.Element) {
 	})
 }
 
+// slidesFor is how long after a page of a phone comes or goes it may still
+// slide.
+const slidesFor = time.Second
+
+// carryGround has the page of r, on a phone, paint the window's ground under
+// what it shows while the router slides it: a page that slides lies on the
+// theme's flat background, to cover the one under it, which hid the ground
+// until the page was there. At rest, the window's own ground shows through.
+func (s *shell) carryGround(r *ui.Route) {
+	page := r.Page()
+	size := ui.Current().Size()
+	active := ui.Untrack(r.Active)
+	var since time.Time
+	ui.Watch(r.Active, func(now, _ bool) {
+		active, since = now, time.Time{}
+		page.Repaint()
+	})
+	page.Draw(func(p *ui.Painter, box ui.Rect) {
+		now := p.Now()
+		if since.IsZero() {
+			since = now
+		}
+		if !active {
+			// It shows beside the page the router is at, so both slide, as a
+			// gesture going back moves them too.
+			s.pagesSlid = now
+		} else if now.Sub(since) > slidesFor && !s.pagesSlid.Equal(now) {
+			return
+		}
+		paint := s.groundPaint()
+		if paint == nil {
+			return
+		}
+		w, in := size.Peek(), page.LayoutBounds()
+		p.Clip(box, 0, func() { paint(p, ui.Rect{X: box.X - in.X, Y: box.Y - in.Y, W: w.Width, H: w.Height}) })
+	})
+}
+
 // followGround has the effect that calls it run again as the page changes,
 // as the full-screen player opens and closes, and as the cover that they are
 // laid on loads. Where nothing shows the moving cover any more, it goes:
@@ -193,6 +231,10 @@ func (s *shell) groundPaintOf(mini bool) func(p *ui.Painter, r ui.Rect) {
 	k := &s.lk
 	if ui.Untrack(s.router.Path) == "/now-playing" || s.full.open {
 		if paint := s.nowGroundPaint(); paint != nil {
+			if !mini && !s.full.open && s.glassGround() {
+				// As on the other pages: it stays as it is from one to the next.
+				return s.veiled(paint)
+			}
 			return paint
 		}
 	}

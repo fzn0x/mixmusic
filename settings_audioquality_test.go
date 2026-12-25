@@ -11,8 +11,8 @@ import (
 	"github.com/fzn0x/mixmusic/locales"
 )
 
-// chosenOf is the choice the list named label shows.
-func chosenOf(tt *ui.Tester, label string) string {
+// qualityChosen is the choice the list named label shows.
+func qualityChosen(tt *ui.Tester, label string) string {
 	e, _ := tt.AccessByRole(ui.RolePopUpButton, label)
 	return e.Value
 }
@@ -41,7 +41,7 @@ func TestAudioQualityRows(t *testing.T) {
 			tt := testerOf(t, s, width, 4000)
 			show(s, tt, settingsPath("playback", ""))
 			streaming, same := locales.AudioQualityStreaming(), locales.AudioQualitySame()
-			if got, on := chosenOf(tt, streaming), chosenOf(tt, device.metered); got != device.first || on != same {
+			if got, on := qualityChosen(tt, streaming), qualityChosen(tt, device.metered); got != device.first || on != same {
 				t.Fatalf("at first, %q and %q; want %q and %q: %q", got, on, device.first, same, tt.Texts())
 			}
 			if waits := tt.HasText(highWaitsText()); waits == device.phone {
@@ -63,7 +63,7 @@ func TestAudioQualityRows(t *testing.T) {
 				click(t, s, tt, choice)
 				drain(s)
 				tt.Frame()
-				if got := chosenOf(tt, row); got != choice {
+				if got := qualityChosen(tt, row); got != choice {
 					t.Errorf("%s shows %q after %q", row, got, choice)
 				}
 				return s.svc.Preferences.Get()
@@ -137,7 +137,7 @@ func TestHighWaits(t *testing.T) {
 	s.save()
 	redraw(s)
 	if slices.Contains(s.streamQualities(), settings.QualityBest) || tt.HasText(highWaitsText()) ||
-		chosenOf(tt, locales.AudioQualityStreaming()) != qualityName(settings.QualityNormal) {
+		qualityChosen(tt, locales.AudioQualityStreaming()) != qualityName(settings.QualityNormal) {
 		t.Errorf("with YouTube Music off, the page shows %q", tt.Texts())
 	}
 }

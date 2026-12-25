@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"image/color"
 	"testing"
 
 	"github.com/egoist/mygo/style"
@@ -138,6 +139,30 @@ func checkContrast(t *testing.T, what string, roles []contrastRole) {
 	for _, p := range roles {
 		if r := contrast(nrgba(p.ink), nrgba(p.bg)); r < p.minRatio {
 			t.Errorf("%s: %s at %.2f:1", what, p.role, r)
+		}
+	}
+}
+
+// TestScrollbarsShow checks that the thumb of a scroll bar shows on the
+// theme's own ground and over the lightest and the darkest cover, as Now
+// playing and the Glass layout have behind their pages.
+func TestScrollbarsShow(t *testing.T) {
+	s := newTestShell(t)
+	for _, th := range s.inv.Themes {
+		for _, layout := range []settings.Layout{settings.LayoutBlend, settings.LayoutGlass} {
+			for _, art := range contrastArtworks {
+				k := contrastLook(s, th.ID, layout, art)
+				thumb := nrgba(k.theme.Scrollbar)
+				for on, ground := range map[string]color.NRGBA{
+					"the theme's ground": nrgba(k.bg),
+					"a white cover":      groundReadable(white, inksOf(&k)),
+					"a black cover":      groundReadable(black, inksOf(&k)),
+				} {
+					if c := contrast(over(thumb, ground), ground); c < 1.7 {
+						t.Errorf("%s, %s, with the cover %q: a scroll bar on %s has a contrast of %.2f, under 1.7", th.ID, layout, art, on, c)
+					}
+				}
+			}
 		}
 	}
 }

@@ -521,7 +521,7 @@ func TestGlassTopBarFadesNoRow(t *testing.T) {
 }
 
 // TestGlassLiesOverTheMovingCover has the moving cover flow behind every page
-// of the Glass layout, veiled, and behind none in the others.
+// of the Glass layout, veiled, and behind Now playing alone in the others.
 func TestGlassLiesOverTheMovingCover(t *testing.T) {
 	s := glassShell(t, "glass-dark", false)
 	s.setPref(func(st *settings.Settings) { st.GlassGround = settings.GroundMoving })
@@ -531,26 +531,29 @@ func TestGlassLiesOverTheMovingCover(t *testing.T) {
 	tt := tester(t, s)
 	s.p.PlayTracks(append(testTracks[:0:0], song), 0)
 	s.settle(t, func(st player.State) bool { return st.Playing })
-	colours := func() bool {
+	colours := func(x int) bool {
 		drain(s)
 		tt.Frame()
 		tt.Advance(2 * time.Second)
 		artCame(s, tt)
 		tt.Advance(2 * time.Second)
 		img, most := tt.Image(), 0
-		// Down the empty room of the rail, above what plays.
 		for y := 500; y < 560; y += 4 {
-			c := img.RGBAAt(120, y)
+			c := img.RGBAAt(x, y)
 			most = max(most, int(max(c.R, c.G, c.B))-int(min(c.R, c.G, c.B)))
 		}
 		return most > 12
 	}
-	if !colours() {
-		t.Error("the cover's colours don't show behind the home page")
+	// Down the empty room of the rail, above what plays, and the page's edge.
+	const rail, edge = 120, 1277
+	if !colours(rail) || !colours(edge) {
+		t.Error("the cover's colours don't show behind the home page and its rail")
 	}
-	s.setPref(func(st *settings.Settings) { st.Layout = settings.LayoutBlend })
+	s.setPref(func(st *settings.Settings) {
+		st.Layout, st.NowPlayingGround = settings.LayoutBlend, settings.GroundMoving
+	})
 	s.restyle()
-	if colours() {
+	if colours(rail) || colours(edge) {
 		t.Error("the Blend layout has the cover behind the home page")
 	}
 }

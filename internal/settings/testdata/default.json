@@ -83,6 +83,7 @@
   "spotifyPlayback": "here",
   "spotifyDevice": "",
   "quality": "best",
+  "qualityOnMetered": "",
   "saverOnMetered": false,
   "audioAsAccount": false,
   "audioAsAccountWhenAsked": false,

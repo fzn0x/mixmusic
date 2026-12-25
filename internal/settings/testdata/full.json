@@ -161,6 +161,7 @@
   "spotifyPlayback": "match",
   "spotifyDevice": "device-1",
   "quality": "saver",
+  "qualityOnMetered": "saver",
   "saverOnMetered": true,
   "audioAsAccount": true,
   "audioAsAccountWhenAsked": true,

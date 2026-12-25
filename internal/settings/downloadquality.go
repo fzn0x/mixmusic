@@ -33,8 +33,8 @@ func (s Settings) DownloadsIn() Quality {
 	case DownloadSaver:
 		return QualitySaver
 	}
-	if s.Quality == QualitySaver {
-		return QualitySaver
+	if s.Quality == QualityNormal || s.Quality == QualitySaver {
+		return s.Quality
 	}
 	return QualityBest
 }

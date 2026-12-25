@@ -6,8 +6,9 @@
 [[questions]]
 question = "Is MixMusic free?"
 answer = '''
-Yes, for any purpose. MixMusic is free and open source, under the MIT
-license or the GNU GPL, version 3, whichever you choose.
+Yes, for any purpose. MixMusic is free and open source: its code is under
+the MIT license or the GNU GPL, version 3, whichever you choose, and its
+builds for Windows are under the GPL.
 [License](@/docs/license/index.md) tells what each allows, and what else
 MixMusic includes.
 '''
@@ -38,10 +39,11 @@ accounts, and only while its owner has Premium.
 question = "What does MixMusic collect?"
 answer = '''
 Nothing for itself: MixMusic has no account, server, analytics or
-telemetry of its own. It talks to the services you use: YouTube Music,
-Spotify and Last.fm, Better Lyrics, Unison and LRCLIB for the lyrics of the track that
-plays, and GitHub for updates, yt-dlp and the marketplace. Your library,
-history and searches stay on your computer.
+telemetry of its own. It talks to the services you use, such as YouTube
+Music, Spotify, Last.fm or your own music server, to the lyrics sources
+you leave on for the lyrics of the track that plays, and to GitHub for
+updates, yt-dlp and the marketplace. Your library, history and searches
+stay on your computer.
 [Your data and privacy](@/docs/data-and-privacy/index.md#what-each-feature-sends-where)
 lists what each feature sends, and where.
 '''

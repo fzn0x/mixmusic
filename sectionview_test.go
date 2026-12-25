@@ -8,6 +8,7 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
+	"github.com/fzn0x/mixmusic/internal/addons"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/youtube"
 	"github.com/fzn0x/mixmusic/locales"
@@ -63,6 +64,9 @@ func TestSectionsHoldStill(t *testing.T) {
 					s.refresh()
 					// A section with nothing in it would have nothing to fade.
 					s.loads["moods"] = &loaded[[]youtube.MoodGroup]{done: true, value: []youtube.MoodGroup{{Title: "Genres", Moods: []youtube.Mood{{Title: "Jazz", Params: "jazz"}}}}}
+					// The Marketplace's answer adds how many it has beside its
+					// pivots: one that came during the fade would change the head.
+					s.loads["registry"] = &loaded[addons.Registry]{done: true, value: addons.Registry{Themes: []addons.Entry{{ID: "dusk", Name: "Dusk"}}, Plugins: []addons.Entry{{ID: "bell", Name: "Bell"}}}}
 					tt := testerOf(t, s, size.w, size.h)
 					show(s, tt, p.path)
 					for i, pivot := range p.pivots {

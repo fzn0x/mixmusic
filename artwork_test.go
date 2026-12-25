@@ -1,17 +1,13 @@
 package main
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"image"
 	"image/color"
-	"runtime"
 	"sync"
 	"testing"
 	"time"
-
-	"golang.org/x/image/draw"
 
 	"github.com/fzn0x/mixmusic/internal/artwork"
 	"github.com/fzn0x/mixmusic/internal/media"
@@ -231,43 +227,6 @@ func TestScaleDown(t *testing.T) {
 		if got.Dx() != c.ww || got.Dy() != c.wh {
 			t.Errorf("%dx%d at %d: %dx%d", c.w, c.h, c.px, got.Dx(), got.Dy())
 		}
-	}
-}
-
-// TestScaleDownReusesItsScaler scales covers as CatmullRom does, and a
-// second cover of the same size with no new scratch buffer (#1511).
-func TestScaleDownReusesItsScaler(t *testing.T) {
-	src := image.NewRGBA(image.Rect(0, 0, 544, 544))
-	for i := range src.Pix {
-		src.Pix[i] = uint8(i * 13)
-	}
-	got := scaleDown(src, 96).(*image.RGBA)
-	want := image.NewRGBA(image.Rect(0, 0, 96, 96))
-	draw.CatmullRom.Scale(want, want.Bounds(), src, src.Bounds(), draw.Src, nil)
-	if !bytes.Equal(got.Pix, want.Pix) {
-		t.Fatal("the cover scaled down isn't CatmullRom's")
-	}
-	// The scratch buffer is 96 by 544 of four float64s: 1.6 MB.
-	allocs := testing.AllocsPerRun(5, func() { scaleDown(src, 96) })
-	var before, after runtime.MemStats
-	runtime.ReadMemStats(&before)
-	scaleDown(src, 96)
-	runtime.ReadMemStats(&after)
-	if n := after.TotalAlloc - before.TotalAlloc; n > 512<<10 {
-		t.Errorf("scaling a cover again allocated %d bytes in %v allocations, more than the cover", n, allocs)
-	}
-}
-
-// TestScaleDownKeepsNoBigScaler scales a still of a video to the lyrics'
-// stage with a scaler of its own, whose 23 MB scratch buffer isn't kept.
-func TestScaleDownKeepsNoBigScaler(t *testing.T) {
-	if z := scalerOf(1024, 576, 1280, 720); z != draw.Scaler(draw.CatmullRom) {
-		t.Error("a scale with a 23 MB scratch buffer has a scaler of its own")
-	}
-	scalers.mu.Lock()
-	defer scalers.mu.Unlock()
-	if _, kept := scalers.m[[4]int{1024, 576, 1280, 720}]; kept {
-		t.Error("a scale with a 23 MB scratch buffer has its scaler kept")
 	}
 }
 

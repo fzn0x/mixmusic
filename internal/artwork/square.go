@@ -47,7 +47,7 @@ func squareOf(img image.Image, px int) ([]byte, error) {
 	if n == side {
 		draw.Copy(dst, image.Point{}, img, crop, draw.Src, nil)
 	} else {
-		draw.CatmullRom.Scale(dst, dst.Bounds(), img, crop, draw.Src, nil)
+		Scale(dst, img, crop)
 	}
 	var out bytes.Buffer
 	var err error

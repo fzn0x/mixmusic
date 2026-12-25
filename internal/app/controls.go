@@ -62,9 +62,11 @@ func (a *App) setNative(on bool) {
 // setSung takes the line sung now, as the tracker follows it.
 func (a *App) setSung(now sungNow) {
 	a.controls.mu.Lock()
+	was := a.controls.sung
 	a.controls.sung = now
 	a.controls.mu.Unlock()
 	a.showControls()
+	a.readSung(was, now)
 }
 
 // reportControls takes what the player plays.

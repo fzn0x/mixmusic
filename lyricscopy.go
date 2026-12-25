@@ -74,18 +74,9 @@ func lyricsText(ly lyrics.Lyrics, x lyricsExtra) string {
 // come from and who gave them, with their addresses, if their source asks to
 // be credited with the words (lyrics.AsksCredit).
 func withLyricsCredit(text string, ly lyrics.Lyrics) string {
-	if !ly.AsksCredit() || ly.Source == "" {
+	credit := app.LyricsCredit(ly, true)
+	if credit == "" {
 		return text
 	}
-	at := func(name, url string) string {
-		if url == "" {
-			return name
-		}
-		return name + " (" + url + ")"
-	}
-	source := at(lyricsSourceName(ly.Source), ly.SourceURL)
-	if ly.By == "" {
-		return text + "\n\n" + locales.LyricsShareCredit(source)
-	}
-	return text + "\n\n" + locales.LyricsShareCreditBy(source, at(ly.By, ly.ByURL))
+	return text + "\n\n" + credit
 }

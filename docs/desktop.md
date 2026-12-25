@@ -543,6 +543,9 @@ the **From any app** group at the top of
 - Like what plays and Dislike what plays
 - [Sleep timer](playing-music.md#a-sleep-timer): last length, and Sleep
   timer: cancel
+- [Say what's playing and Say this line of the
+  lyrics](playing-music.md#what-your-screen-reader-says), which answer in a
+  notification while another app is in front
 - [Identify a song](identify.md#from-any-app), which answers in a
   notification
 - Show MixMusic

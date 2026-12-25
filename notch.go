@@ -218,6 +218,7 @@ func (n *notch) view() {
 	s := n.s
 	s.setCtx(c)
 	ui.OnCleanup(func() { s.setCtx(nil) })
+	s.followSay()
 	// Whatever the theme, the covers aren't tinted, and the look's theme
 	// doesn't take the window's.
 	s.mountWith(func(*look) *ui.Theme { return notchTheme })

@@ -98,6 +98,7 @@ func (s *shell) miniView() {
 	c := ui.Current()
 	s.setCtx(c)
 	ui.OnCleanup(func() { s.setCtx(nil) })
+	s.followSay()
 	s.mount()
 	// The mini player runs no shortcuts (#38) but the zoom's, and Escape,
 	// which closes its panel: pointerKeys leaves its controls no keys.

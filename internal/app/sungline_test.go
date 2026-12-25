@@ -34,7 +34,7 @@ func newSungRig(ly lyrics.Lyrics) *sungRig {
 	r.set.MediaLyrics = true
 	r.np = NowPlaying{Track: &media.Track{ID: "yt:" + "abcdefghijk", Title: "Song"}, Playing: true}
 	r.t = &sungTracker{
-		wants: func(s settings.Settings) bool { return s.MediaLyrics },
+		wants: func(s settings.Settings, native bool) bool { return s.MediaLyrics && native },
 		d: sungDeps{
 			view: func() (NowPlaying, time.Time, settings.Settings, bool) {
 				r.mu.Lock()

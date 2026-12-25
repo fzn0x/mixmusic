@@ -3497,6 +3497,14 @@
   "cmdPlayerToggle": "Play or pause",
   "cmdPlayerVolumeDown": "Volume down",
   "cmdPlayerVolumeUp": "Volume up",
+  "cmdSayLine": "Say this line of the lyrics",
+  "@cmdSayLine": {
+    "description": "A command of the command palette and Settings › Shortcuts, a global shortcut too: the user's screen reader says the line of the lyrics that is being sung."
+  },
+  "cmdSayPlaying": "Say what's playing",
+  "@cmdSayPlaying": {
+    "description": "A command of the command palette and Settings › Shortcuts, a global shortcut too: the user's screen reader says the title of the song that plays, its artists and where it is in its length. For people who don't see the screen."
+  },
   "cmdSearchFor": "Search for “{query}”",
   "@cmdSearchFor": {
     "placeholders": {
@@ -18624,6 +18632,38 @@
   "saveQueueWhySeparator": ", ",
   "@saveQueueWhySeparator": {
     "description": "What goes between two reasons in the {why} of saveQueueCreatedSome and saveQueueAddedSome, as a comma and a space."
+  },
+  "sayGroup": "Screen reader",
+  "@sayGroup": {
+    "description": "Title of a group of Settings › Playback, of what the user's screen reader, as NVDA, VoiceOver or TalkBack, says while music plays. Use the platforms' own name for such programs."
+  },
+  "sayLyricsAbout": "While MixMusic is in front, your screen reader says each line as it comes, over the music.",
+  "@sayLyricsAbout": {
+    "description": "Under sayLyricsTitle. Over the music: the voice covers the song, which plays on."
+  },
+  "sayLyricsTitle": "Read the lyrics as they're sung",
+  "@sayLyricsTitle": {
+    "description": "A switch under sayGroup, off at first: the screen reader says each line of the lyrics as the singer comes to it."
+  },
+  "sayNoLine": "No words are being sung right now",
+  "@sayNoLine": {
+    "description": "What the screen reader says for cmdSayLine before the first line, or in a part of the song without singing."
+  },
+  "sayNoTimes": "These lyrics have no times",
+  "@sayNoTimes": {
+    "description": "What the screen reader says for cmdSayLine where the lyrics don't tell when each line is sung."
+  },
+  "sayNothingPlays": "Nothing is playing",
+  "@sayNothingPlays": {
+    "description": "What the screen reader says for cmdSayPlaying and cmdSayLine while no song is loaded."
+  },
+  "sayTracksAbout": "While MixMusic is in front, your screen reader says a track's title and artists as it starts.",
+  "@sayTracksAbout": {
+    "description": "Under sayTracksTitle. In front: MixMusic's window is the one in use, not another app's."
+  },
+  "sayTracksTitle": "Read each new track",
+  "@sayTracksTitle": {
+    "description": "A switch under sayGroup, off at first: the screen reader says each song as it starts."
   },
   "searchAlbums": "Albums",
   "searchArtists": "Artists",

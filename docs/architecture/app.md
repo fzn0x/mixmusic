@@ -51,7 +51,8 @@
   the extensions in and list the MIME types in their desktop entries by
   hand; `openwith_test.go` and tools/flathub's tests keep them the same.
 - **`internal/app/sungline.go`** follows the line sung now, for the media
-  controls and for any view that wants it: the lyrics from `Catalog.Lyrics`,
+  controls, for Read the lyrics as they're sung (`say.go`) and for any view
+  that wants it: the lyrics from `Catalog.Lyrics`,
   the line by the panel's clock (`LyricsLead`, the track's timing and every
   song's), a wake at the next line's time, and a new plan at every report of
   the player. It tells each line with whether its source asks a linked credit

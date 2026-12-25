@@ -45,6 +45,8 @@ var GlobalCommands = []GlobalCommand{
 	{"player.dislike", "Dislike what plays"},
 	{"player.sleepLast", "Sleep timer: last length"},
 	{"player.sleepCancel", "Sleep timer: cancel"},
+	{"player.sayPlaying", "Say what's playing"},
+	{"player.sayLine", "Say this line of the lyrics"},
 	{"identify.song", "Identify a song"},
 	{"app.show", "Show MixMusic"},
 	{"view.floatingLyrics", "Show or hide floating lyrics"},
@@ -292,6 +294,10 @@ func (a *App) globalCommand(id string) {
 		if p := a.goPlayer.Load(); p != nil {
 			p.CancelSleep(false)
 		}
+	case "player.sayPlaying":
+		go a.answerPlaying()
+	case "player.sayLine":
+		go a.answerLine()
 	case "identify.song":
 		a.identifyAnywhere()
 	case "app.show":

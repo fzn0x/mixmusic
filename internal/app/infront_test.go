@@ -3,6 +3,7 @@ package app
 import (
 	"fmt"
 	"slices"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -16,7 +17,7 @@ import (
 // keyboard, and the IDs of the notifications it showed.
 type notes struct {
 	a     *App
-	front *mygo.Window
+	front atomic.Pointer[mygo.Window]
 	shown chan string
 	n     int
 }
@@ -43,7 +44,7 @@ func newNotes(t *testing.T) *notes {
 	a.notch.win = new(mygo.Window)
 	a.notch.mu.Unlock()
 	wasFocused, wasShow := focused, showNote
-	focused = func(w *mygo.Window) bool { return w == n.front }
+	focused = func(w *mygo.Window) bool { return w == n.front.Load() }
 	showNote = func(note *mygo.Notification) error {
 		n.shown <- note.ID()
 		return nil
@@ -103,7 +104,7 @@ func TestNoNotificationInFront(t *testing.T) {
 		{"the main window", n.a.main},
 		{"the mini player", n.a.mini},
 	} {
-		n.front = c.win
+		n.front.Store(c.win)
 		n.start()
 		n.want(t, c.name+" in front, a track starts")
 		n.rate()
@@ -137,7 +138,7 @@ func TestNotificationBehind(t *testing.T) {
 // what plays; but still of a like or a dislike, which it doesn't show.
 func TestNotchInFront(t *testing.T) {
 	n := newNotes(t)
-	n.front = n.a.notch.win
+	n.front.Store(n.a.notch.win)
 	n.start()
 	n.want(t, "a track starts")
 	n.rate()

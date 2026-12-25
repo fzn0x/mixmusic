@@ -374,6 +374,8 @@ type App struct {
 	controls controls
 	// sung follows the line sung now for the media controls (sungline.go).
 	sung *sungTracker
+	// voice says what screen readers read out (say.go).
+	voice voice
 	// radio is what plays of internet radio (radio.go).
 	radio radioState
 	// goPlayer is the player, once the main window opened, and queue its

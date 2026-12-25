@@ -387,6 +387,10 @@ func (p *Player) Report(np NowPlaying) {
 	if windowTitle(np, s.ShowInTitle) != windowTitle(prev, s.ShowInTitle) {
 		p.a.retitle()
 	}
+	if started && s.ReadTracks {
+		said := trackSaid(*np.Track)
+		p.a.sayNext(func() { p.a.sayInFront(said) })
+	}
 	// A phone's media notification shows the track already, as its lock
 	// screen does (internal/nowplaying): a second one adds nothing (#1304).
 	if started && s.Notifications && !onPhone && !p.a.playingInFront() {

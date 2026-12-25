@@ -23,6 +23,7 @@ import (
 	"github.com/egoist/mygo/ui"
 	"golang.org/x/image/draw"
 
+	"github.com/fzn0x/mixmusic/internal/app"
 	"github.com/fzn0x/mixmusic/internal/media"
 	"github.com/fzn0x/mixmusic/internal/settings"
 	"github.com/fzn0x/mixmusic/internal/sharecard"
@@ -201,9 +202,9 @@ func lyricsCredit(ly lyrics.Lyrics) string {
 	case ly.Source == "":
 		return ""
 	case ly.By == "":
-		return locales.LyricsShareCredit(lyricsSourceName(ly.Source))
+		return locales.LyricsShareCredit(app.LyricsSourceName(ly.Source))
 	}
-	return locales.LyricsShareCreditBy(lyricsSourceName(ly.Source), ly.By)
+	return locales.LyricsShareCreditBy(app.LyricsSourceName(ly.Source), ly.By)
 }
 
 // cardMark is MixMusic's mark and name, for a card that carries them; nil

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"slices"
 	"strings"
 	"unicode/utf8"
 
@@ -126,7 +127,8 @@ func (s *shell) pressLook(scale, still float32) style.Attr {
 var dim = style.Disabled(style.Opacity(0.225))
 
 // iconButton is a 32px button of an icon, in muted ink, which turns to ink
-// over a tint on hover, and to the accent when on.
+// over a tint on hover, and to the accent when on, over a dot. One that a
+// click turns on and off is a toggle too (asToggle).
 func (s *shell) iconButton(key, name, label string, on bool, size float32) ui.Element {
 	return s.iconButtonLive(key, is(name), is(label), constant(on), size)
 }
@@ -152,8 +154,39 @@ func (s *shell) untippedIconButtonLive(key string, name, label func() string, on
 	}
 	b.Children(func() {
 		ui.Icon(func() *ui.SVG { return lineIcon(name()) }).Style(style.FontSize(size))
+		s.onDot(on)
 	})
 	return b
+}
+
+// onDot is the dot at the foot of a button while on, for those who can't
+// tell its colour from the ones beside it (#1597).
+func (s *shell) onDot(on func() bool) {
+	ui.Show(on, func() {
+		ui.Row().Style(style.Position(style.Absolute), style.Left(0), style.Right(0), style.Bottom(1), style.Justify(style.Center)).PassThrough(true).Children(func() {
+			ui.Box().Style(style.Width(4), style.Height(4), style.Radius(2), style.Background(s.lk.accent))
+		})
+	})
+}
+
+// asToggle has screen readers read b, whose click turns something on and off,
+// as on or off. Its name stays the same both ways: "Remove from liked songs,
+// on" would tell nothing. A button that opens a menu, or that does something
+// once, is no toggle.
+func (s *shell) asToggle(b ui.Element, on func() bool, click func()) ui.Element {
+	return b.Role(ui.RoleToggleButton).Checked(on).OnClick(click).OnKey(func(ev ui.KeyEvent) bool {
+		// MyGo gives a toggle's Enter to the window's shortcuts first, where
+		// it gives a button's to the button: a command the user gave Enter
+		// would run in place of what Tab reached (pointerKeys).
+		if ev.Key != ui.KeyEnter || ev.Mods != 0 || !b.FocusVisible() ||
+			!slices.ContainsFunc(s.plainKeys, func(k plainKey) bool { return k.key == ui.KeyEnter }) {
+			return false
+		}
+		if !ev.Repeat {
+			click()
+		}
+		return true
+	})
 }
 
 // constant is a function answering v, for what a control's Live form asks.

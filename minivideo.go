@@ -110,8 +110,7 @@ func (s *shell) miniVideoButton(size, glyph float32) {
 		return
 	}
 	on := s.miniVideoNow()
-	b := s.miniButton("mini-video", "video", locales.MiniVideoButton(), on, size, glyph)
-	b.Role(ui.RoleToggleButton).Checked(on).OnClick(func() {
+	s.asToggle(s.miniButton("mini-video", "video", locales.MiniVideoButton(), on, size, glyph), constant(on), func() {
 		s.toggleMiniVideo()
 	})
 }
@@ -137,8 +136,7 @@ func (s *shell) miniPinButton(size, glyph float32, look ...style.Attr) {
 		return
 	}
 	on := func() bool { return s.prefs.Get().MiniOnTop }
-	b := s.miniButtonLive("mini-pin", is("pin"), is(locales.KeepOnTopTitle()), on, size, glyph).Style(look...)
-	b.Role(ui.RoleToggleButton).Checked(on).OnClick(func() {
+	s.asToggle(s.miniButtonLive("mini-pin", is("pin"), is(locales.KeepOnTopTitle()), on, size, glyph).Style(look...), on, func() {
 		s.set.MiniOnTop = !s.set.MiniOnTop
 		s.save()
 	})

@@ -233,14 +233,7 @@ func (s *shell) likeButton(key string, t media.Track, size float32) {
 	if t.Source == media.SourceRadio {
 		return // a station is no song to like (#924)
 	}
-	on := func() bool { return s.likedNow(t.ID) }
-	label := func() string {
-		if on() {
-			return locales.PlayerUnlike()
-		}
-		return locales.PlayerLike()
-	}
-	s.ratingButtonLive(key, "heart", label, on, size).OnClick(func() {
+	s.ratingButtonLive(key, "heart", locales.PlayerLike(), locales.PlayerUnlike(), func() bool { return s.likedNow(t.ID) }, size, func() {
 		s.setLiked(t, !s.a.IsLiked(t.ID))
 	})
 }
@@ -250,31 +243,31 @@ func (s *shell) dislikeButton(key string, t media.Track, size float32) {
 	if t.Source == media.SourceRadio {
 		return
 	}
-	on := func() bool { return s.dislikedNow(t.ID) }
-	label := func() string {
-		if on() {
-			return locales.PlayerUndislike()
-		}
-		return locales.PlayerDislike()
-	}
-	s.ratingButtonLive(key, "dislike", label, on, size).OnClick(func() {
+	s.ratingButtonLive(key, "dislike", locales.PlayerDislike(), locales.PlayerUndislike(), func() bool { return s.dislikedNow(t.ID) }, size, func() {
 		s.setDisliked(t, !s.a.IsDisliked(t.ID))
 	})
 }
 
 // ratingButton is a 32px button of the icon name, which tells whether the
 // user rates the track so: muted, in ink under the pointer, and filled
-// with the accent when on. The caller gives it what a click does.
-func (s *shell) ratingButton(key, name, label string, on bool, size float32) ui.Element {
-	return s.ratingButtonLive(key, name, is(label), constant(on), size)
+// with the accent when on. label names it, on or off, and its tip tells what
+// a click does: rate the track so, or undo it.
+func (s *shell) ratingButton(key, name, label, undo string, on bool, size float32, click func()) ui.Element {
+	return s.ratingButtonLive(key, name, label, undo, constant(on), size, click)
 }
 
-// ratingButtonLive is ratingButton whose label and state change.
-func (s *shell) ratingButtonLive(key, name string, label func() string, on func() bool, size float32) ui.Element {
+// ratingButtonLive is ratingButton whose state changes.
+func (s *shell) ratingButtonLive(key, name, label, undo string, on func() bool, size float32, click func()) ui.Element {
 	k := &s.lk
+	tip := func() string {
+		if on() {
+			return undo
+		}
+		return label
+	}
 	b := s.buttonBase().Key(key).Style(style.Width(32), style.Height(32), style.Radius(k.round(32)), style.Cursor(style.CursorPointer),
 		style.TextColor(k.muted), s.hover(style.Background(k.hover), style.TextColor(k.text)),
-		style.When(on, style.TextColor(k.accent)), s.hoverWhile(on, style.TextColor(k.accent))).Label(label).Tooltip(label)
+		style.When(on, style.TextColor(k.accent)), s.hoverWhile(on, style.TextColor(k.accent))).Label(label).Tooltip(tip)
 	b.Children(func() {
 		ui.Icon(func() *ui.SVG {
 			if on() {
@@ -283,7 +276,7 @@ func (s *shell) ratingButtonLive(key, name string, label func() string, on func(
 			return icons[name]
 		}).Style(style.FontSize(size))
 	})
-	return b
+	return s.asToggle(b, on, click)
 }
 
 // setLiked likes a track or no longer, beside the main thread: liking a
@@ -419,7 +412,8 @@ func (s *shell) transport(ends bool) {
 		return 12
 	})).Children(func() {
 		if ends {
-			s.iconButtonLive("shuffle", is("shuffle"), is(locales.PlayerShuffle()), func() bool { return s.play.Get().Shuffle }, 18).OnClick(func() {
+			shuffle := func() bool { return s.play.Get().Shuffle }
+			s.asToggle(s.iconButtonLive("shuffle", is("shuffle"), is(locales.PlayerShuffle()), shuffle, 18), shuffle, func() {
 				s.p.ToggleShuffle()
 			})
 		}
@@ -444,7 +438,8 @@ func (s *shell) transport(ends bool) {
 			s.p.Next()
 		})
 		if ends {
-			s.iconButtonLive("repeat",
+			repeats := func() bool { return s.play.Get().Repeat != player.RepeatOff }
+			s.asToggle(s.iconButtonLive("repeat",
 				func() string {
 					if s.play.Get().Repeat == player.RepeatOne {
 						return "repeatOne"
@@ -460,7 +455,7 @@ func (s *shell) transport(ends bool) {
 					}
 					return locales.PlayerRepeatOff()
 				},
-				func() bool { return s.play.Get().Repeat != player.RepeatOff }, 18).OnClick(func() {
+				repeats, 18), repeats, func() {
 				s.p.CycleRepeat()
 			})
 		}
@@ -837,11 +832,13 @@ func (s *shell) barButton(key string, room *outputSlot) {
 	case barAudio:
 		ui.Show(func() bool { return audioTracksOf(s.play.Get()) != nil }, s.audioTrackButton)
 	case barLyrics:
-		s.iconButtonLive("lyrics", s.lyricsIcon, s.lyricsTitle, func() bool { return s.panelOpen(panelLyrics) }, 18).OnClick(func() {
+		open := func() bool { return s.panelOpen(panelLyrics) }
+		s.asToggle(s.iconButtonLive("lyrics", s.lyricsIcon, s.lyricsTitle, open, 18), open, func() {
 			s.togglePanel(panelLyrics)
 		})
 	case barQueue:
-		s.iconButtonLive("queue", is("queue"), is(locales.PlayerQueue()), func() bool { return s.panelOpen(panelQueue) }, 18).OnClick(func() {
+		open := func() bool { return s.panelOpen(panelQueue) }
+		s.asToggle(s.iconButtonLive("queue", is("queue"), is(locales.PlayerQueue()), open, 18), open, func() {
 			s.togglePanel(panelQueue)
 		})
 	case barComments:
@@ -888,11 +885,11 @@ func hasSurround(st player.State) bool {
 // surroundButton turns 5.1 surround on and off, as the setting of Settings
 // › Playback does, for a track that has some: a 32px button of "5.1", in
 // muted ink, which turns to ink over a tint on hover, and to the accent
-// when on, of the layout's shape and press, as iconButton.
+// over a dot when on, of the layout's shape and press, as iconButton.
 func (s *shell) surroundButton() {
 	k := &s.lk
 	on := func() bool { return s.prefs.Get().Surround }
-	label := func() string {
+	tip := func() string {
 		if on() {
 			return locales.PlayerSurroundOn()
 		}
@@ -900,11 +897,12 @@ func (s *shell) surroundButton() {
 	}
 	b := s.buttonBase().Key("surround").Style(style.Height(32), style.Padding(0, 6, 0, 6), style.Radius(k.round(32)), style.Cursor(style.CursorPointer),
 		style.TextColor(k.muted), s.hover(style.Background(k.hover), style.TextColor(k.text)), style.Pressed(style.Background(k.press)),
-		style.When(on, style.TextColor(k.accent)), s.hoverWhile(on, style.TextColor(k.accent)), s.pressLook(0.9, 0)).Label(label).Tooltip(label)
+		style.When(on, style.TextColor(k.accent)), s.hoverWhile(on, style.TextColor(k.accent)), s.pressLook(0.9, 0)).Label(locales.TrackInfoSurround()).Tooltip(tip)
 	b.Children(func() {
 		ui.Text("5.1").Style(style.FontSize(k.smallSize()), style.FontWeight(600), style.FontFeatures("tnum"), style.SingleLine(true), style.NoShrink(true))
+		s.onDot(on)
 	})
-	b.OnClick(func() {
+	s.asToggle(b, on, func() {
 		s.set.Surround = !s.set.Surround
 		s.save()
 	})

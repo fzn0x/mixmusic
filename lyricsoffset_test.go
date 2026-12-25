@@ -32,7 +32,7 @@ func setTiming(s *shell, t media.Track, ly lyrics.Lyrics, d time.Duration) {
 // held.
 func pressNamed(t *testing.T, s *shell, tt *ui.Tester, mods ui.Modifiers, name string) {
 	t.Helper()
-	a, ok := tt.AccessByRole(ui.RoleButton, name)
+	a, ok := buttonNamed(tt, name)
 	if !ok {
 		t.Fatalf("no button %q: %q", name, tt.Texts())
 	}

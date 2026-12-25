@@ -223,12 +223,12 @@ func (s *shell) miniPanelButtons() {
 	}
 	button := func(key, name, label string) {
 		var b ui.Element
+		click := func() { s.toggleMini(key) }
 		if key == miniError {
-			b = s.miniAlert(label)
+			b = s.miniAlert(label).Expanded(showing(key)).OnClick(click)
 		} else {
-			b = s.miniButtonLive("mini-"+key, is(name), is(label), showing(key), 24, 15)
+			b = s.asToggle(s.miniButtonLive("mini-"+key, is(name), is(label), showing(key), 24, 15), showing(key), click)
 		}
-		b.Expanded(showing(key))
 		if m.refocus == key {
 			// The window moves a frame at a time as the panel closes, each
 			// making the buttons again: the focus goes to each.
@@ -237,9 +237,6 @@ func (s *shell) miniPanelButtons() {
 				m.refocus = ""
 			}
 		}
-		b.OnClick(func() {
-			s.toggleMini(key)
-		})
 	}
 	// Keyed: the track's source and time come before the buttons once a
 	// track shows, and a press as it shows stays on its button.

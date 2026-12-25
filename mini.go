@@ -456,8 +456,7 @@ func (s *shell) miniTransport(r miniRow, ok, skips bool) {
 	ui.Row().Direction(ui.LeftToRight).Style(style.Gap(r.gap), style.Align(style.Center)).Children(func() {
 		if r.shows(miniShuffle) {
 			shuffle := func() bool { return s.play.Get().Shuffle }
-			s.miniButtonLive("mini-shuffle", is("shuffle"), is(locales.PlayerShuffle()), shuffle, 28, 16).Style(style.Height(32)).
-				Role(ui.RoleToggleButton).Checked(shuffle).OnClick(func() {
+			s.asToggle(s.miniButtonLive("mini-shuffle", is("shuffle"), is(locales.PlayerShuffle()), shuffle, 28, 16).Style(style.Height(32)), shuffle, func() {
 				s.p.ToggleShuffle()
 			})
 		}
@@ -490,10 +489,11 @@ func (s *shell) miniTransport(r miniRow, ok, skips bool) {
 			s.p.Next()
 		})
 		if r.shows(miniRepeat) {
-			s.miniButtonLive("mini-repeat",
+			repeats := func() bool { return s.play.Get().Repeat != player.RepeatOff }
+			s.asToggle(s.miniButtonLive("mini-repeat",
 				func() string { name, _ := repeatOf(s.play.Get().Repeat); return name },
 				func() string { _, label := repeatOf(s.play.Get().Repeat); return label },
-				func() bool { return s.play.Get().Repeat != player.RepeatOff }, 28, 16).Style(style.Height(32)).OnClick(func() {
+				repeats, 28, 16).Style(style.Height(32)), repeats, func() {
 				s.p.CycleRepeat()
 			})
 		}

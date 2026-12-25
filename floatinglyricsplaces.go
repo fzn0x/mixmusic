@@ -59,9 +59,9 @@ func (s *shell) floatingLyricsButton() {
 	if onPhone {
 		return
 	}
-	on := s.set.FloatingLyrics
-	b := s.iconButton("lyrics-floating", "floating", locales.FloatingLyricsTitle(), on, 16)
-	b.Role(ui.RoleToggleButton).Checked(on).OnClick(func() {
+	// Read as it changes: the panel's head is made again only with the song.
+	on := func() bool { return s.prefs.Get().FloatingLyrics }
+	s.asToggle(s.iconButtonLive("lyrics-floating", is("floating"), is(locales.FloatingLyricsTitle()), on, 16), on, func() {
 		s.toggleFloatingLyrics()
 	})
 }

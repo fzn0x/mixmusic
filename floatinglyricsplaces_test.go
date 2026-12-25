@@ -73,4 +73,15 @@ func TestFloatingLyricsElsewhere(t *testing.T) {
 	if s.svc.Preferences.Get().FloatingLyrics {
 		t.Error("the lyrics panel's button didn't hide them")
 	}
+	// The button follows its own click, and what else shows them, while the
+	// same song plays.
+	if turnedOn(tt, "Floating lyrics") {
+		t.Error("the button reads as on once its click hid them")
+	}
+	s.toggleFloatingLyrics()
+	drain(s)
+	tt.Frame()
+	if !turnedOn(tt, "Floating lyrics") {
+		t.Error("the button reads as off once a shortcut showed them")
+	}
 }

@@ -220,14 +220,14 @@ func TestAStationHasNoLikeButtons(t *testing.T) {
 		settle(tt)
 	}
 	play(testTracks[0])
-	if _, ok := tt.AccessByRole(ui.RoleButton, locales.PlayerLike()); !ok {
+	if _, ok := tt.AccessByRole(ui.RoleToggleButton, locales.PlayerLike()); !ok {
 		t.Fatalf("a song has no Like button: %q", tt.Texts())
 	}
 	play(testStations[0].Track())
-	if _, ok := tt.AccessByRole(ui.RoleButton, locales.PlayerLike()); ok {
+	if _, ok := tt.AccessByRole(ui.RoleToggleButton, locales.PlayerLike()); ok {
 		t.Error("a station has a Like button")
 	}
-	if _, ok := tt.AccessByRole(ui.RoleButton, locales.PlayerDislike()); ok {
+	if _, ok := tt.AccessByRole(ui.RoleToggleButton, locales.PlayerDislike()); ok {
 		t.Error("a station has a Dislike button")
 	}
 }

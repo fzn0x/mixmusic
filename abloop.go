@@ -85,10 +85,25 @@ func (s *shell) loopItems(m *ui.Menu) {
 	})
 }
 
+// loopWords tells the loop l, or A alone where it has no end yet; nothing
+// without a loop.
+func loopWords(l *player.Loop) string {
+	switch {
+	case l == nil:
+		return ""
+	case !l.Active():
+		return locales.LoopStartTip(clock(l.From))
+	}
+	return locales.LoopTip(clock(l.From), clock(l.To))
+}
+
 // nowMore is the More button of the now playing page, whose menu is the
-// track's usual one, then the loop.
+// track's usual one, then the loop. It has the accent while a loop is set,
+// which it tells.
 func (s *shell) nowMore(t media.Track) {
-	s.menuOn(s.iconButtonLive("now-more", is("more"), is(locales.TracksMoreFor(t.Title)), func() bool { return s.play.Get().Loop != nil }, 18), func(m *ui.Menu) {
+	b := s.iconButtonLive("now-more", is("more"), is(locales.TracksMoreFor(t.Title)), func() bool { return s.play.Get().Loop != nil }, 18)
+	b.Description(func() string { return loopWords(s.play.Get().Loop) })
+	s.menuOn(b, func(m *ui.Menu) {
 		s.trackMenu(m, t)
 		m.Separator()
 		s.loopItems(m)
@@ -226,10 +241,10 @@ func (m seekMarks) loopTip(t, dur time.Duration, near float64) (string, bool) {
 		return "", false
 	case !l.Active():
 		if (t - l.From).Abs() <= time.Duration(near*float64(dur)) {
-			return locales.LoopStartTip(clock(l.From)), true
+			return loopWords(l), true
 		}
 	case t >= l.From && t < l.To:
-		return locales.LoopTip(clock(l.From), clock(l.To)), true
+		return loopWords(l), true
 	}
 	return "", false
 }

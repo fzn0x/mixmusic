@@ -44,7 +44,7 @@ func TestMini(t *testing.T) {
 	tt.Frame()
 	// Found, not clicked: a click would unlike the track in the background,
 	// writing to the test's folder as it goes.
-	if _, ok := tt.Find("Remove from liked songs"); !ok {
+	if !turnedOn(tt, "Like") {
 		t.Errorf("the like button doesn't show the track is liked: %q", tt.Texts())
 	}
 }

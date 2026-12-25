@@ -9,6 +9,7 @@ package main
 // keeps the plays and the searches private.
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/fzn0x/mixmusic/internal/library"
@@ -99,7 +100,9 @@ func (s *shell) privateMark(size float32) {
 		p := s.prefs.Get().Private
 		return p.CoversPlays() || p.CoversSearches()
 	}, func() {
-		s.iconButton("private-mark", "private", locales.PrivateSessionMark(), true, size).OnClick(func() {
+		// In the accent, without a dot: it shows only while it is on.
+		accent := style.TextColor(s.lk.accent)
+		s.iconButton("private-mark", "private", locales.PrivateSessionMark(), false, size).Style(accent, s.hover(accent)).OnClick(func() {
 			s.navigate(settingsPath("accounts", ""))
 		})
 	})

@@ -510,10 +510,10 @@ func (s *shell) fullColumnButtons() {
 	showing := func(col fullColumn) func() bool {
 		return func() bool { return fullColumn(s.fullColumnSig().Get()) == col }
 	}
-	s.iconButtonLive("full-lyrics", s.lyricsIcon, s.lyricsTitle, showing(fullLyrics), 18).OnClick(func() {
+	s.asToggle(s.iconButtonLive("full-lyrics", s.lyricsIcon, s.lyricsTitle, showing(fullLyrics), 18), showing(fullLyrics), func() {
 		choose(fullLyrics)
 	})
-	s.iconButtonLive("full-queue", is("queue"), is(locales.PanelUpNext()), showing(fullQueue), 18).OnClick(func() {
+	s.asToggle(s.iconButtonLive("full-queue", is("queue"), is(locales.PanelUpNext()), showing(fullQueue), 18), showing(fullQueue), func() {
 		choose(fullQueue)
 	})
 }

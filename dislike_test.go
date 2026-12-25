@@ -173,7 +173,7 @@ func TestDislikedPivot(t *testing.T) {
 	if !tt.HasText(strobe.Title) {
 		t.Fatalf("the pivot doesn't list %s: %q", strobe.Title, texts)
 	}
-	if _, ok := tt.Find("Remove the dislike"); !ok {
+	if !turnedOn(tt, "Dislike") {
 		t.Errorf("the disliked song has no thumb: %q", texts)
 	}
 	if err := tt.RightClick(strobe.Title); err != nil {

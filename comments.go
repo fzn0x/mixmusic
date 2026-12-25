@@ -135,7 +135,8 @@ func (s *shell) commentsButton(room *outputSlot) {
 	})
 	room.tell(shown)
 	ui.Show(shown, func() {
-		s.iconButtonLive("comments", is("comments"), is(locales.CommentsTitle()), func() bool { return s.panelOpenNow(panelComments) }, 18).OnClick(func() {
+		open := func() bool { return s.panelOpenNow(panelComments) }
+		s.asToggle(s.iconButtonLive("comments", is("comments"), is(locales.CommentsTitle()), open, 18), open, func() {
 			s.togglePanel(panelComments)
 		})
 	}, func() {

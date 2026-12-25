@@ -147,7 +147,13 @@ func TestCommentsPanel(t *testing.T) {
 	if asked := f.asks(); len(asked) != 0 {
 		t.Fatalf("asked %q before the comments opened", asked)
 	}
+	if a, ok := tt.AccessByRole(ui.RoleToggleButton, locales.CommentsTitle()); !ok || a.Checked {
+		t.Errorf("the closed comments' button reads as on: %v (found %v)", a.Checked, ok)
+	}
 	click(t, s, tt, locales.CommentsTitle())
+	if !turnedOn(tt, locales.CommentsTitle()) {
+		t.Error("the open comments' button reads as off")
+	}
 	if s.panel.Peek() != panelComments || s.set.Panel != panelComments {
 		t.Fatalf("the panel is %q, its setting %q", s.panel, s.set.Panel)
 	}

@@ -222,6 +222,7 @@
   "hideExplicit": true,
   "hideMusicVideos": true,
   "hideShortsPlaylists": true,
+  "hideComments": true,
   "musicVideos": true,
   "songVideos": true,
   "musicVideoLarger": true,

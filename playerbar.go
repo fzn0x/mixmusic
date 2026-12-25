@@ -781,7 +781,7 @@ func (s *shell) playerSide() {
 		if hides(set.PlayerBar, barOutput) {
 			key += "|no-output"
 		}
-		if hides(set.PlayerBar, barComments) {
+		if hides(set.PlayerBar, barComments) || s.hidesComments() {
 			key += "|no-comments"
 		}
 		return key
@@ -790,7 +790,7 @@ func (s *shell) playerSide() {
 		room.off = hides(s.set.PlayerBar, barOutput)
 		// A private session's mark (privatesession.go).
 		s.privateMark(18)
-		if hides(s.set.PlayerBar, barComments) {
+		if hides(s.set.PlayerBar, barComments) || s.hidesComments() {
 			// Hidden, the comments' button holds no room, and the moon needn't
 			// give way to it (comments.go).
 			room.comments, room.commentsWait = false, false

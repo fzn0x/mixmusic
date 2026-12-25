@@ -143,6 +143,7 @@
   "hideExplicit": false,
   "hideMusicVideos": false,
   "hideShortsPlaylists": false,
+  "hideComments": false,
   "musicVideos": false,
   "songVideos": false,
   "musicVideoLarger": false,

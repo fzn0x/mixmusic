@@ -136,6 +136,9 @@ func (s *shell) commands() []command {
 			return computerCommands[c.id] && !(c.id == "view.mini" && hasMini())
 		})
 	}
+	if s.hidesComments() {
+		cmds = slices.DeleteFunc(cmds, func(c command) bool { return c.id == "view.comments" })
+	}
 	return cmds
 }
 

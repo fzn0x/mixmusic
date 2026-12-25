@@ -209,6 +209,10 @@ type Playback struct {
 	// HideShortsPlaylists leaves YouTube Music's playlists of Shorts out of
 	// Home and the search (#650).
 	HideShortsPlaylists bool `json:"hideShortsPlaylists"`
+	// HideComments leaves YouTube's comments out of Now playing on a phone
+	// or a tablet (#1589). A computer's window arranges its buttons
+	// (PlayerBar).
+	HideComments bool `json:"hideComments"`
 	// MusicVideos shows the picture of music videos on the now playing
 	// page, in place of their cover. It is off at first: it fetches more
 	// than the sound, and shows a web page there.

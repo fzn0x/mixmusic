@@ -70,6 +70,11 @@ func TestWindowFull(t *testing.T) {
 			t.Errorf("the file keeps the title %q of %s", e.Title, e.Key)
 		}
 	}
+	// One left out in their midst stays after the entry it followed.
+	stored = []settings.Arranged{{Key: "a"}, {Key: "gone", Hidden: true}, {Key: "later"}, {Key: "b"}, {Key: "c"}}
+	if got, want := keysIn(windowKept(stored, []settings.Arranged{{Key: "b"}, {Key: "a", Hidden: true}, {Key: "c"}}, parts)), []string{"b", "-a", "-gone", "later", "c"}; !slices.Equal(got, want) {
+		t.Errorf("kept %q, want %q", got, want)
+	}
 	if got, want := windowShown(full, parts), []string{"b"}; !slices.Equal(got, want) {
 		t.Errorf("shown %q, want %q", got, want)
 	}

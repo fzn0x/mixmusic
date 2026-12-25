@@ -4,7 +4,8 @@ package main
 // opens it, full height, over the page, as the lyrics and queue buttons of
 // a tablet's two panes do at their pages (#892). Its four pages, which a
 // finger swipes between or its chips choose, hold the cover and the
-// controls, the lyrics, the queue, and the comments (comments.go). A swipe
+// controls, the lyrics, the queue, and the comments (comments.go), which
+// the user may leave out (hidesComments). A swipe
 // down and back close it, and so does a tap above it, where some of the
 // page shows there (sheetGap).
 
@@ -23,7 +24,7 @@ const (
 	sheetPlaying = iota
 	sheetLyrics
 	sheetQueue
-	sheetComments
+	sheetComments // the last one, for hidesComments
 	sheetPages
 )
 
@@ -77,7 +78,10 @@ func (s *shell) nowSheet() {
 // is too narrow for them all, rather than take a second line, and bring
 // the chip of the page shown into view as it changes.
 func (s *shell) nowSheetContent() {
-	pg := s.phone.pageSig()
+	pg, pages := s.phone.pageSig(), sheetPages
+	if s.hidesComments() {
+		pages = sheetComments
+	}
 	ui.Row().Style(style.NoShrink(true), style.Gap(8), style.Align(style.Center), style.Padding(0, 12, 8)).Children(func() {
 		s.iconButton("sheet-close", "chevronDown", locales.PanelClose(locales.NowPlayingTitle()), false, 20).OnClick(func() {
 			s.phone.sheetSig().Set(false)
@@ -87,17 +91,18 @@ func (s *shell) nowSheetContent() {
 		chips := ui.ScrollView().Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX), style.Grow(1), style.MinWidth(0), style.Height(32)).Key("sheet-chips")
 		scroll := ui.NewScrollState()
 		ui.Watch(pg.Get, func(page, _ int) {
-			scroll.ScrollTo(scroll.MaxX()*float32(page)/float32(sheetPages-1), 0, ui.Smooth)
+			scroll.ScrollTo(scroll.MaxX()*float32(page)/float32(pages-1), 0, ui.Smooth)
 		})
 		chips.TrackScroll(scroll).Children(func() {
 			// The lyrics' chip names an episode's details as one plays.
 			ui.DynamicOn(s.lyricsTitle, func(lyrics string) {
 				k := &s.lk
-				s.chips([]string{k.words(locales.NowPlayingTitle()), k.words(lyrics), k.words(locales.PanelUpNext()), k.words(locales.CommentsTitle())}, nil, pg)
+				names := []string{k.words(locales.NowPlayingTitle()), k.words(lyrics), k.words(locales.PanelUpNext()), k.words(locales.CommentsTitle())}
+				s.chips(names[:pages], nil, pg)
 			})
 		})
 	})
-	sheetPager(pg, sheetPages, func(i int) {
+	sheetPager(pg, pages, func(i int) {
 		switch i {
 		case sheetPlaying:
 			s.sheetPlayingPage()

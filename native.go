@@ -607,16 +607,18 @@ func newShell(a *app.App, p *player.Player) *shell {
 	s.playChanged()
 	s.refresh()
 	// The side panel the user left.
-	s.panel.Set(shownPanel(s.set.Panel))
+	s.panel.Set(s.shownPanel(s.set.Panel))
 	// What became of settings.json before the window opened, as the tray
 	// opens it again, it doesn't tell.
 	s.toldFile = s.file.Seq
 	return s
 }
 
-// shownPanel is the side panel shown for the setting panel: "" for none.
-func shownPanel(panel string) string {
-	if panel == "none" {
+// shownPanel is the side panel shown for the setting panel: "" for none,
+// and for the comments while they are hidden, as in the settings of a
+// computer that a tablet restored.
+func (s *shell) shownPanel(panel string) string {
+	if panel == "none" || panel == panelComments && s.hidesComments() {
 		return ""
 	}
 	return panel

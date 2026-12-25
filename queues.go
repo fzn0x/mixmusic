@@ -63,9 +63,9 @@ func (s *shell) queuesButton(key string) {
 func (s *shell) queuesMenu(m *ui.Menu) {
 	list := s.st.QueueList()
 	for _, q := range list {
-		m.Item(queueTitle(q)).ID("queue-" + q.ID).Checked(q.Active).Trailing(queuePlaceOf(q)).OnClick(func() {
+		s.menuWords(m.Item(queueTitle(q)).ID("queue-"+q.ID).Checked(q.Active).OnClick(func() {
 			s.p.SwitchQueue(q.ID)
-		})
+		}), queueTitle(q), "", queuePlaceOf(q), false)
 	}
 	m.Separator()
 	m.Item(locales.QueuesNew()).OnClick(func() {
@@ -83,11 +83,11 @@ func (s *shell) queuesMenu(m *ui.Menu) {
 	})
 	s.submenu(m, locales.LibraryDeleteItem(), func(m *ui.Menu) {
 		for _, q := range list {
-			m.Item(queueTitle(q)).ID("delete-" + q.ID).Danger().Disabled(len(list) < 2).OnClick(func() {
+			s.menuWords(m.Item(queueTitle(q)).ID("delete-"+q.ID).Disabled(len(list) < 2).OnClick(func() {
 				s.ask(locales.QueuesDeleteTitle(), locales.QueuesDeleteQuestion(queueTitle(q)), locales.LibraryDeleteItem(), func() {
 					s.p.DeleteQueue(q.ID)
 				})
-			})
+			}), queueTitle(q), "", "", true)
 		}
 	}).Disabled(len(list) < 2)
 }

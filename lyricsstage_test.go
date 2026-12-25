@@ -446,6 +446,8 @@ func TestLyricPreviewKeepsTheLineSung(t *testing.T) {
 // size apart, with the ball over them and without.
 func TestGlassLyricsFarApart(t *testing.T) {
 	s, tt := stageOn(t, stageSong, 15200*time.Millisecond, false)
+	// Wide enough for each line to take one row.
+	tt.Resize(1700, 900)
 	for _, ball := range []bool{true, false} {
 		s.setPref(func(st *settings.Settings) { st.LyricsStyle, st.LyricsBall = settings.LyricStyleGlass, ball })
 		drain(s)
@@ -469,7 +471,12 @@ func TestGlassLyricsFarApart(t *testing.T) {
 func TestStageInkReadsOnAnyCover(t *testing.T) {
 	white := color.NRGBA{R: 255, G: 255, B: 255, A: 255}
 	for _, st := range lyricStyles {
-		ground := over(color.NRGBA{A: uint8(255 * st.scrim)}, white)
+		cover := white
+		if st.clear {
+			// Its light parts darken as the cover is baked.
+			cover = groundReadable(white, st.inks())
+		}
+		ground := over(color.NRGBA{A: uint8(255 * st.scrim)}, cover)
 		for _, ink := range []struct {
 			name string
 			c    mygostyle.Color

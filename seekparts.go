@@ -2,11 +2,11 @@ package main
 
 // The parts of the track that plays which the player passes over, as
 // SponsorBlock marks them (#548), on every seek bar MixMusic draws: the
-// player bar's and the now playing page's, the mini player's and the
-// notch's, and the remote page's, of the track that plays on the computer
-// it controls (#735). Each part is a band in a colour of the theme for its
-// kind, and the highlight a dot; the pointer over one tells its kind and
-// times. What each bar draws comes from here.
+// player bar's, the now playing page's and the full-screen lyrics', the mini
+// player's and the notch's, and the remote page's, of the track that plays
+// on the computer it controls (#735). Each part is a band in a colour of the
+// theme for its kind, and the highlight a dot; the pointer over one tells
+// its kind and times. What each bar draws comes from here.
 
 import (
 	"time"

@@ -2,11 +2,12 @@ package main
 
 // The A-B loop (#921): Set loop start (A), Set loop end (B) and Clear loop
 // are in the now playing page's More menu, in the command palette, as
-// shortcuts that have no keys until the user gives them, and Esc on the
-// now playing page clears it. The seek bars shade the part (seekparts.go),
-// and those of the player bar and the now playing page have a handle at
-// each end to drag. The engine plays the part (internal/audio/abloop.go),
-// the player keeps it (internal/player/abloop.go).
+// shortcuts that have no keys until the user gives them, and Esc on the now
+// playing page clears it. The seek bars shade the part (seekparts.go), and
+// those of the player bar, the now playing page and the full-screen lyrics
+// have a handle at each end to drag. The engine plays the part
+// (internal/audio/abloop.go), the player keeps it
+// (internal/player/abloop.go).
 
 import (
 	"math"

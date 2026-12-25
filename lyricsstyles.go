@@ -45,6 +45,9 @@ type lyricStyle struct {
 	// the stage's ink reads at 4.5:1 on any cover, a white one included,
 	// which a test checks.
 	cover, scrim float32
+	// clear has the cover's colours show as they are, darker only where they
+	// are too light for the ink (inks), and the buttons lie on glass.
+	clear bool
 }
 
 // lyricInks are a style's dim and later.
@@ -89,7 +92,7 @@ var lyricStyles = []lyricStyle{
 		// sung. The lines lie about twice their size apart.
 		id:     settings.LyricStyleGlass,
 		family: faceInter, weight: 700, size: 3, leading: 1.1, room: 0.4,
-		dim: 0.34, later: 0.3, strong: lyricInks{dim: 0.52, later: 0.46}, blur: 6, cover: 10, scrim: 0.64,
+		dim: 0.34, later: 0.3, strong: lyricInks{dim: 0.52, later: 0.46}, blur: 6, cover: 14, scrim: 0.08, clear: true,
 	},
 }
 

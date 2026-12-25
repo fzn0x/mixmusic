@@ -14,16 +14,18 @@ import (
 	"github.com/fzn0x/mixmusic/lyrics"
 )
 
-// The full-screen lyrics, the stage, cover the window: the cover blurred
-// and darkened for a ground; at the left, the buttons of the player, the
-// track's cover, title and artist; in the middle its lyrics, in one of the
-// styles of lyricsstyles.go; and at the right the covers of the tracks next
-// in the queue (lyricsstageside.go). In a window taller than it is wide, the
-// cover, the title and the buttons are over the lyrics (stageUpright). The
-// lines are those of the panel's lyrics (lyricsWith): the same lyrics, the
-// same translation and romanization the user chose there, and a click on a
-// line plays the song from there. The stage has no controls for its style, the size of its text
-// or its ball: those are Settings', with a preview.
+// The full-screen lyrics, the stage, cover the window: the cover blurred for
+// a ground, darkened, or in a clear style only where it is too light for the
+// ink; at the left, the track's cover and its player under it
+// (stageplayer.go); in the middle its lyrics, in one of the styles of
+// lyricsstyles.go; and at the right, but in a clear style, the covers of the
+// tracks next in the queue (lyricsstageside.go). In a window taller than it
+// is wide, the cover, the title and the buttons are over the lyrics
+// (stageUpright). The lines are those of the panel's lyrics (lyricsWith):
+// the same lyrics, the same translation and romanization the user chose
+// there, and a click on a line plays the song from there. The stage has no
+// controls for its style, the size of its text or its ball: those are
+// Settings', with a preview.
 //
 // The stage sets its own ink, white over the dark ground, whatever the
 // theme: a light theme's black text would not read on the cover.
@@ -31,7 +33,8 @@ import (
 var (
 	// stageInk is the ink of the stage, and stageDim its quieter one, for
 	// what is small: both read at 4.5:1 on the lightest the ground gets,
-	// that of a white cover under the style's scrim, which a test checks.
+	// that of a white cover under the style's scrim, or darkened for them in
+	// a clear style (inks), which a test checks.
 	stageInk = mygostyle.RGB(255, 255, 255)
 	stageDim = stageInk.Alpha(0.8)
 )
@@ -274,7 +277,7 @@ func (s *shell) stageBody(key stageKey) {
 	if !ok || cur.Track.IsEpisode() {
 		return
 	}
-	t, k := cur.Track, &s.lk
+	t := cur.Track
 	style := s.lk.lyricStyle(key.look.style).in(key.look.contrast)
 	w, h, top, bottom := key.look.w, key.look.h, key.top, key.bottom
 	s.stage.scale = stageScale(w)
@@ -285,6 +288,11 @@ func (s *shell) stageBody(key stageKey) {
 	view := &s.lyricsView.stage
 	view.scrolled = -1
 	if key.look != s.stage.look {
+		if style.clear && !lyricStyleOf(s.stage.look.style).clear {
+			// The ground was baked for a style that darkens all of it: this
+			// one's ink wouldn't read on it until its own is there.
+			s.stage.ground.clear()
+		}
 		s.stage.look = key.look
 		view.userAt = time.Time{}
 	}
@@ -300,25 +308,14 @@ func (s *shell) stageBody(key stageKey) {
 		s.stageClose(top + 28)
 		return
 	}
-	margin := stageMargin(w)
-	left := min(max(0.26*w, 190), 380)
-	cover := min(left, 0.42*h)
-	ui.Row().Style(mygostyle.Width(w), mygostyle.Height(h), mygostyle.Align(mygostyle.Center), mygostyle.Padding(0, margin), mygostyle.Gap(max(20, 0.02*w))).Children(func() {
-		ui.Row().Style(mygostyle.NoShrink(true), mygostyle.Align(mygostyle.Start), mygostyle.Gap(16)).Children(func() {
-			s.stageControls(cover)
-			ui.Column().Style(mygostyle.Width(left), mygostyle.NoShrink(true), mygostyle.Align(mygostyle.Center), mygostyle.Gap(14)).Children(func() {
-				s.stageCover(t, cover, style)
-				ui.Text(t.Title).Style(mygostyle.FontSize(k.size(1)), mygostyle.FontWeight(700), mygostyle.TextColor(stageInk), mygostyle.TextAlign(mygostyle.Center), mygostyle.MaxLines(2))
-				ui.Text(names(t.Artists)).Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(stageDim), mygostyle.TextAlign(mygostyle.Center), mygostyle.MaxLines(1))
-				s.stageQuality()
-			})
-		})
+	ui.Row().Style(mygostyle.Width(w), mygostyle.Height(h), mygostyle.Align(mygostyle.Center), mygostyle.PaddingEnd(stageMargin(w))).Children(func() {
+		s.stageSide(t, w, h, style)
 		ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Height(h)).Children(func() {
 			s.lyricsWith(lyricsOptions{stage: &style})
 			// The ball flies over the lyrics, and past the list's edges.
 			ballOverlay(&s.stage.ball)
 		})
-		if w >= stageQueueFrom {
+		if w >= stageQueueFrom && !style.clear {
 			s.stageQueue(h)
 		}
 	})
@@ -386,7 +383,7 @@ func (s *shell) stageUpright(t media.Track, w, h, top, bottom float32, style lyr
 // track's cover, moving while music plays (movingground.go).
 func (s *shell) stageGround(t media.Track, st lyricStyle) {
 	ground := ui.Box().Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(0), mygostyle.Right(0), mygostyle.Bottom(0), mygostyle.Left(0)).PassThrough(true)
-	s.coverBehind(ground, &s.stage.ground, st, func() (*bakedCover, bool) { return s.nowBakedCover(t, groundInks{}) })
+	s.coverBehind(ground, &s.stage.ground, st, func() (*bakedCover, bool) { return s.nowBakedCover(t, st.inks()) })
 }
 
 // coverBehind paints the stage's ground in the style st on e, from what
@@ -406,7 +403,7 @@ func (s *shell) coverBehind(e ui.Element, ground *movingGround, st lyricStyle, c
 			p.FillGradient(r, ui.LinearGradient{From: mygostyle.Transparent, To: mygostyle.RGBA(0, 0, 0, stageFoot), Angle: 180}, 0)
 			return
 		}
-		ground.paint(p, r, coverwash.Look{Edge: black, Scrim: st.scrim, Foot: stageFoot}, s.groundBeats(), s.st.Playing, still)
+		ground.paint(p, r, coverwash.Look{Edge: black, Scrim: st.scrim, Foot: st.foot()}, s.groundBeats(), s.st.Playing, still)
 	})
 	ui.Effect(func() {
 		var none bool
@@ -422,6 +419,23 @@ func (s *shell) coverBehind(e ui.Element, ground *movingGround, st lyricStyle, c
 // stageFoot is how much darker the foot of the stage's ground is than its
 // top, under the style's scrim.
 const stageFoot = 120.0 / 255
+
+// foot is stageFoot, or less in a clear style.
+func (st lyricStyle) foot() float32 {
+	if st.clear {
+		return 0.3
+	}
+	return stageFoot
+}
+
+// inks are what a clear style keeps readable on the cover, whose light parts
+// darken as far as that takes; the others darken all of it alike.
+func (st lyricStyle) inks() groundInks {
+	if !st.clear {
+		return groundInks{}
+	}
+	return groundInks{bg: black, text: nrgba(stageInk), muted: nrgba(stageDim)}
+}
 
 // stageCover shows the track's cover, size across, in the style's corners,
 // as it loads.
@@ -455,10 +469,20 @@ func (s *shell) stageClose(top float32) {
 	b := s.buttonBase().Key("stage-close").Style(mygostyle.Position(mygostyle.Absolute), mygostyle.Top(top), mygostyle.InsetEnd(20), mygostyle.Width(40), mygostyle.Height(40), mygostyle.Radius(20),
 		mygostyle.Cursor(mygostyle.CursorPointer), mygostyle.TextColor(stageInk), s.hover(mygostyle.Background(stageInk.Alpha(0.16)))).
 		Label(locales.LyricsStageClose()).Tooltip(locales.LyricsStageCloseTip())
+	s.stageGlass(b)
 	b.Children(func() { ui.Icon(icon("close")).Style(mygostyle.FontSize(18)) })
 	b.OnClick(func() {
 		s.stageOpen().Set(false)
 	})
+}
+
+// stageGlass lays b, a button of the stage, on glass, in a clear style: a
+// little of the ink, with a light along its edge that is brighter at the top.
+func (s *shell) stageGlass(b ui.Element) {
+	if lyricStyleOf(s.set.LyricsStyle).clear {
+		b.Style(mygostyle.Background(stageInk.Alpha(0.12)), s.hover(mygostyle.Background(stageInk.Alpha(0.24))),
+			mygostyle.Shadow(mygostyle.BoxShadow{Y: 1, Color: stageInk.Alpha(0.2), Inset: true}, mygostyle.BoxShadow{Spread: 1, Color: stageInk.Alpha(0.07), Inset: true}))
+	}
 }
 
 // stageCredit names where the lyrics come from, as lyricsCredit does, in

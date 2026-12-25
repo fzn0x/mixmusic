@@ -951,3 +951,26 @@ func TestPhoneBarsFollowTheTheme(t *testing.T) {
 		}
 	}
 }
+
+// TestFootTabsTakeKeys: a keyboard's Tab reaches the tabs at a phone's foot,
+// and Enter opens the page of the one that has the focus.
+func TestFootTabsTakeKeys(t *testing.T) {
+	s := libraryShell(t)
+	tt := testerOf(t, s, 390, 844)
+	show(s, tt, "/")
+	want := s.lk.words(phoneTabs[1].label())
+	on := func() bool { return focusedName(tt) == want }
+	for i := 0; i < 200 && !on(); i++ {
+		tt.Key(0, ui.KeyTab)
+		tt.Frame()
+	}
+	if !on() {
+		t.Fatalf("Tab never reaches %q", want)
+	}
+	tt.Key(0, ui.KeyEnter)
+	drain(s)
+	tt.Frame()
+	if got := s.router.Path(); got != phoneTabs[1].path {
+		t.Errorf("Enter on %q shows %q, not %q", want, got, phoneTabs[1].path)
+	}
+}

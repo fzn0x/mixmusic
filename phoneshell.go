@@ -265,6 +265,10 @@ func (s *shell) footTabs(chosen *ui.Signal[int]) ui.Element {
 			} else {
 				item.Role(ui.RoleTab).Checked(on)
 			}
+			if i == 0 {
+				// The bar itself is nothing to a phone's screen reader.
+				s.noteReader(item)
+			}
 			item.Children(func() {
 				pic := ui.Box().Style(mygostyle.Dynamic(func() mygostyle.Attr {
 					if !cupertino && on() {

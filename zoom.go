@@ -72,7 +72,7 @@ func (s *shell) applyZoom(w, h, z float32) {
 	c.SetZoom(float32(s.zoom))
 	if s.zoomToast {
 		s.zoomToast = false
-		c.AddToast(ui.Toast{ID: "zoom", Title: locales.MenuZoomTitle(percent(s.set.Zoom)), Description: s.zoomLimit(),
+		s.showMessage(ui.Toast{ID: "zoom", Title: locales.MenuZoomTitle(percent(s.set.Zoom)), Description: s.zoomLimit(),
 			Action: locales.ZoomMenuReset(), OnAction: func() { s.setZoom(1) }})
 	}
 }

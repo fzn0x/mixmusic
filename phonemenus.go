@@ -355,21 +355,6 @@ func (s *shell) underMenu(e ui.Element) {
 	}
 }
 
-// phoneToasts places the toasts of a phone or a tablet: near the window's
-// foot, as MyGo does, and at its top while a menu shows, which they would
-// cover.
-func (s *shell) phoneToasts() {
-	safe, pm := ui.Current().SafeArea(), s.phoneMenu()
-	ui.ToastViewport(func(v ui.Element) {
-		v.Style(style.AlignSelf(style.Center), style.Dynamic(func() style.Attr {
-			if pm.open.Get() {
-				return style.Margin(safe.Get().Top+16, 16, 0, 16)
-			}
-			return style.Margin(style.AutoMargin, 16, 16, 16)
-		}))
-	})
-}
-
 // menuRest holds back what a track's menu shows under More on a phone or a
 // tablet, whose menu then fits its window: what's asked for less (#1235).
 // On a computer, all of it shows in its place.

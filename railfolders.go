@@ -222,7 +222,7 @@ func (s *shell) folderRows(e sideEntry, v folderView) {
 		open.Set(!open.Peek())
 	})
 	s.contextMenu(head, func(m *ui.Menu) { s.folderMenu(m, e) })
-	s.orderable(head, "side", e.key, v.heads, false, s.sideMovable, func(from, onto string) { s.sideMove(v.all, v.keys, from, onto) })
+	s.orderable(head, head, "side", e.key, v.heads, false, s.sideMovable, func(from, onto string) { s.sideMove(v.all, v.keys, from, onto) })
 	// What goes in the folder outlines it, rather than a line between.
 	over := ui.NewSignal(false)
 	head.OnDragOver(func(d orderDrag, in bool) {

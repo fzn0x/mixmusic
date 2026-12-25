@@ -11,6 +11,22 @@ belongs to its main thread: what finishes elsewhere comes back through
   (`View.Remount`). The page keeps its answers until the new ones come,
   and keeps them when a refresh fails, which one toast tells. Home's own
   tile and shelves read the library as it is, and need no refresh.
+- **Tiles** (`artTileOf`, `tiles.go`) are a box that holds the tile's
+  button, which opens it, and over that one's cover, beside it in the box,
+  the play circle, a song's Add to queue and Play next (`tileButtons`).
+  MyGo tells screen readers a button alone, never what it holds, so they
+  can't be inside it. The box takes the hover, the menu and the drag of a
+  tile that moves.
+- **Messages** (`messages.go`). MixMusic draws the toasts itself, in MyGo's
+  look, to keep their buttons (`messageButtons`): Go to the last message
+  gives the focus to the newest, the lowest on the window.
+- **Whether a screen reader runs** (`readerOn`, `messages.go`). MyGo tells no
+  app, but it asks an element for its parts (`AccessChildren`) only while
+  one reads the window: the play button of a computer's window and a
+  phone's tabs, which always show, answer nothing and note it. Tiles then
+  build all their buttons, unseen, and messages with one stay longer. It
+  holds until MixMusic quits. Other programs that read windows set it too, as
+  some password managers do on Android.
 - **Home's arrangement** (`homelayout.go`, `homeshelves.go`,
   `homeedit.go`). Home's shelves come in groups: the user's own, at once,
   then Spotify's and YouTube Music's, each as its fetch answers, then

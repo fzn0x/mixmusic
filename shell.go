@@ -22,9 +22,7 @@ func (s *shell) view() {
 	c := ui.Current()
 	s.setCtx(c)
 	ui.OnCleanup(func() { s.setCtx(nil) })
-	if onPhone {
-		s.phoneToasts()
-	}
+	s.messages()
 	s.mount()
 	s.followWindow()
 	s.followSay()
@@ -529,16 +527,19 @@ func (s *shell) nothingHere(why string) {
 // toasts shows what the player told, as toasts above the player bar.
 func (s *shell) toasts() {
 	c := ui.Current()
+	action := func(message, label string, run func()) {
+		s.showMessage(ui.Toast{ID: message, Title: message, Action: label, OnAction: run})
+	}
 	for _, n := range s.notes {
 		switch {
 		case n.Failure != 0:
 			s.failureToast(n)
 		case n.Proxy:
-			c.AddToast(ui.Toast{Title: n.Message, Type: "error", Action: locales.ShellToastProxySettings(), OnAction: s.openProxySettings})
+			s.showMessage(ui.Toast{Title: n.Message, Type: "error", Action: locales.ShellToastProxySettings(), OnAction: s.openProxySettings})
 		case n.Settings:
-			c.ToastAction(n.Message, locales.ShellToastSettings(), func() { s.navigate("/settings/playback") })
+			action(n.Message, locales.ShellToastSettings(), func() { s.navigate("/settings/playback") })
 		case n.Undo != nil:
-			c.ToastAction(n.Message, locales.PlayerUndo(), n.Undo)
+			action(n.Message, locales.PlayerUndo(), n.Undo)
 		case n.Error:
 			c.AddToast(ui.Toast{Title: n.Message, Type: "error"})
 		default:
@@ -547,14 +548,14 @@ func (s *shell) toasts() {
 	}
 	s.notes = s.notes[:0]
 	for _, a := range s.actionToasts {
-		c.ToastAction(a.message, a.action, a.run)
+		action(a.message, a.action, a.run)
 	}
 	s.actionToasts = s.actionToasts[:0]
 	// Toasts with IDs: one takes the place of the one of its ID showing,
 	// as what a save of the queue came to takes the place of how far it is
 	// (savequeue.go).
 	for _, t := range s.keyedToasts {
-		c.AddToast(t)
+		s.showMessage(t)
 	}
 	s.keyedToasts = s.keyedToasts[:0]
 	for _, id := range s.closeToasts {

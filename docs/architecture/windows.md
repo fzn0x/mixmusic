@@ -428,7 +428,10 @@ belongs to its main thread: what finishes elsewhere comes back through
   that asked for it. While the ball is on and the lyrics have words timed,
   every line keeps room above it for the ball, so that the lines don't
   change height as the song goes on; the ball switch is in `stageLook`, so
-  that the line sung is centered again when it changes. At the left of the
+  that the line sung is centered again when it changes. In a window taller
+  than it is wide, or narrower than a phone's, the cover is over the
+  lyrics (`stageUpright`, #1483), with the title and, but on a phone, the
+  player's buttons beside it. Else, at the left of the
   cover are the player's buttons, and at the right the covers of the
   queue's next entries (`lyricsstageside.go`, the entries of `s.st.Queue`
   after `s.st.Index`, played with `PlayAt` by their place in the whole

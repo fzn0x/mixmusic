@@ -18,10 +18,11 @@ import (
 // and darkened for a ground; at the left, the buttons of the player, the
 // track's cover, title and artist; in the middle its lyrics, in one of the
 // styles of lyricsstyles.go; and at the right the covers of the tracks next
-// in the queue (lyricsstageside.go). The lines are those of the panel's
-// lyrics (lyricsWith): the same lyrics, the same translation and
-// romanization the user chose there, and a click on a line plays the song
-// from there. The stage has no controls for its style, the size of its text
+// in the queue (lyricsstageside.go). In a window taller than it is wide, the
+// cover, the title and the buttons are over the lyrics (stageUpright). The
+// lines are those of the panel's lyrics (lyricsWith): the same lyrics, the
+// same translation and romanization the user chose there, and a click on a
+// line plays the song from there. The stage has no controls for its style, the size of its text
 // or its ball: those are Settings', with a preview.
 //
 // The stage sets its own ink, white over the dark ground, whatever the
@@ -164,6 +165,8 @@ type stageKey struct {
 	look        stageLook
 	track       entryNow
 	top, bottom float32
+	// bar is how high the window's own buttons stand in it, as a Mac's do.
+	bar float32
 }
 
 // lyricStage shows the stage over the window, while it's open. It closes
@@ -185,7 +188,7 @@ func (s *shell) lyricStage() {
 	})
 	ui.DialogBase(open, func(_, panel ui.Element) {
 		s.underMenu(panel)
-		size, safe := c.Size(), c.SafeArea()
+		size, safe, bar := c.Size(), c.SafeArea(), c.TitleBar()
 		// The panel fills the window, so that no click falls on the backdrop,
 		// which would close the stage.
 		panel.Style(mygostyle.Width(func() float32 { return size.Get().Width }), mygostyle.Height(func() float32 { return size.Get().Height }),
@@ -202,7 +205,7 @@ func (s *shell) lyricStage() {
 		ui.DynamicOn(func() stageKey {
 			set, w, in := s.prefs.Get(), size.Get(), safe.Get()
 			look := stageLook{lyricStyleOf(set.LyricsStyle).id, set.LyricsSize, set.LyricsBall, w.Width, w.Height}
-			return stageKey{look: look, track: s.curEntry.Get(), top: in.Top, bottom: in.Bottom}
+			return stageKey{look: look, track: s.curEntry.Get(), top: in.Top, bottom: in.Bottom, bar: bar.Get().Height}
 		}, func(key stageKey) { s.inPage(pg, func() { s.stageBody(key) }) })
 	})
 }
@@ -233,22 +236,18 @@ func (s *shell) stageBody(key stageKey) {
 		}
 	})
 	s.stageGround(t, style)
-	if w < phoneWidth {
-		s.stageUpright(t, w, h, top, bottom, style)
+	if w < phoneWidth || h > w {
+		// The head starts 20 down, which is 8 under the window's own buttons.
+		s.stageUpright(t, w, h, max(top, key.bar-12), bottom, style)
 		s.stageClose(top + 28)
 		return
 	}
-	margin := max(24, 0.03*w)
+	margin := stageMargin(w)
 	left := min(max(0.26*w, 190), 380)
 	cover := min(left, 0.42*h)
-	// A narrow window has room for the lyrics before the buttons and the
-	// covers of the queue.
-	controls, queue := w >= 600, w >= 760
 	ui.Row().Style(mygostyle.Width(w), mygostyle.Height(h), mygostyle.Align(mygostyle.Center), mygostyle.Padding(0, margin), mygostyle.Gap(max(20, 0.02*w))).Children(func() {
 		ui.Row().Style(mygostyle.NoShrink(true), mygostyle.Align(mygostyle.Start), mygostyle.Gap(16)).Children(func() {
-			if controls {
-				s.stageControls(cover)
-			}
+			s.stageControls(cover)
 			ui.Column().Style(mygostyle.Width(left), mygostyle.NoShrink(true), mygostyle.Align(mygostyle.Center), mygostyle.Gap(14)).Children(func() {
 				s.stageCover(t, cover, style)
 				ui.Text(t.Title).Style(mygostyle.FontSize(k.size(1)), mygostyle.FontWeight(700), mygostyle.TextColor(stageInk), mygostyle.TextAlign(mygostyle.Center), mygostyle.MaxLines(2))
@@ -260,33 +259,65 @@ func (s *shell) stageBody(key stageKey) {
 			// The ball flies over the lyrics, and past the list's edges.
 			ballOverlay(&s.stage.ball)
 		})
-		if queue {
+		if w >= stageQueueFrom {
 			s.stageQueue(h)
 		}
 	})
 	s.stageClose(top + 20)
 }
 
-// stageUpright lays the stage out in a window narrower than a phone's, as
-// a phone held upright: the cover small, beside the title and the artist,
-// over the lyrics, which take the whole width. The cover's column of a
-// computer's stage would leave the lyrics a third of the width, a word or
-// two a line. It keeps clear of the system's bars, top and bottom.
+// stageQueueFrom is the width of a window from which the stage shows the
+// covers of the queue: a narrower one keeps its room for the lyrics.
+const stageQueueFrom = 760
+
+// stageMargin is the room the stage leaves at the sides of a window w wide.
+func stageMargin(w float32) float32 { return max(24, 0.03*w) }
+
+// stageUpright lays the stage out in a window taller than it is wide, or
+// narrower than a phone's: the cover, beside the title and the artist, over
+// the lyrics, which take the whole width. The cover's column of a wide
+// window would leave the lyrics a third of the width, a word or two a line.
+// A phone's cover is small, and a larger window has room for a larger one,
+// the player's buttons under the title, and the queue beside the lyrics. It
+// keeps clear of the system's bars, top and bottom, and of the window's own
+// buttons, which stand at the top of a Mac's.
 func (s *shell) stageUpright(t media.Track, w, h, top, bottom float32, style lyricStyle) {
 	k := &s.lk
+	phone := w < phoneWidth
+	cover, margin, gap, foot := float32(56), float32(20), float32(12), float32(8)
+	title, lines := k.bodySize(), 1
+	if !phone {
+		// With the bars, about a quarter of the window: the lyrics take
+		// three, for the line sung to have its place.
+		margin, gap, foot = stageMargin(w), 24, 16
+		cover = min(max(0.24*h-20-foot-top-bottom, 96), 240)
+		title = k.size(1)
+		if cover >= 160 {
+			lines = 2
+		}
+	}
 	ui.Column().Style(mygostyle.Width(w), mygostyle.Height(h), mygostyle.Padding(top+20, 0, bottom, 0)).Children(func() {
 		// The end leaves room for the close button (stageClose).
-		ui.Row().Key("stage-head").Style(mygostyle.NoShrink(true), mygostyle.Align(mygostyle.Center), mygostyle.Gap(12), mygostyle.PaddingStart(20), mygostyle.PaddingEnd(72), mygostyle.PaddingBottom(8)).Children(func() {
-			s.stageCover(t, 56, style)
+		ui.Row().Key("stage-head").Style(mygostyle.NoShrink(true), mygostyle.Align(mygostyle.Center), mygostyle.Gap(gap), mygostyle.PaddingStart(margin), mygostyle.PaddingEnd(72), mygostyle.PaddingBottom(foot)).Children(func() {
+			s.stageCover(t, cover, style)
 			ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.Gap(2)).Children(func() {
-				ui.Text(t.Title).Style(mygostyle.FontSize(k.bodySize()), mygostyle.FontWeight(700), mygostyle.TextColor(stageInk), mygostyle.MaxLines(1))
+				ui.Text(t.Title).Style(mygostyle.FontSize(title), mygostyle.FontWeight(700), mygostyle.TextColor(stageInk), mygostyle.MaxLines(lines))
 				ui.Text(names(t.Artists)).Style(mygostyle.FontSize(k.smallSize()), mygostyle.TextColor(stageDim), mygostyle.MaxLines(1))
+				if !phone {
+					// Left to right in every language, as media controls are (rtl.go).
+					s.stageButtons(ui.Row().Direction(ui.LeftToRight).Style(mygostyle.AlignSelf(mygostyle.Start), mygostyle.PaddingTop(6)))
+				}
 			})
 		})
-		ui.Column().Style(mygostyle.Grow(1), mygostyle.MinHeight(0)).Children(func() {
-			s.lyricsWith(lyricsOptions{stage: &style})
-			// The ball flies over the lyrics, and past the list's edges.
-			ballOverlay(&s.stage.ball)
+		ui.Row().Style(mygostyle.Grow(1), mygostyle.MinHeight(0), mygostyle.Align(mygostyle.Stretch)).Children(func() {
+			ui.Column().Style(mygostyle.Grow(1), mygostyle.MinWidth(0), mygostyle.MinHeight(0)).Children(func() {
+				s.lyricsWith(lyricsOptions{stage: &style})
+				// The ball flies over the lyrics, and past the list's edges.
+				ballOverlay(&s.stage.ball)
+			})
+			if w >= stageQueueFrom {
+				s.stageQueue(h - top - 20 - cover - foot - bottom)
+			}
 		})
 	})
 }

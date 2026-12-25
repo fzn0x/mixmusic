@@ -12,8 +12,9 @@ import (
 )
 
 // What the full-screen lyrics (lyricsstage.go) show at their sides: at the
-// left of the cover, the buttons that play and pause, and go to the next and
-// the previous track; at the right, beside the lyrics' scroll bar, the covers
+// left of the cover, or under the title in a window taller than it is wide,
+// the buttons that play and pause, and go to the next and the previous track;
+// at the right, beside the lyrics' scroll bar, the covers
 // of the tracks next in the queue, which a click plays.
 
 const (
@@ -44,12 +45,16 @@ func (s *shell) stageButton(key string, name, label func() string, size, glyph f
 	return b
 }
 
-// stageControls are the buttons at the left of the cover, in a column as tall
-// as the cover, so that they lie at its middle: the previous track, play or
-// pause, and the next track.
+// stageControls are the player's buttons at the left of the cover, in a
+// column as tall as the cover, so that they lie at its middle.
 func (s *shell) stageControls(cover float32) {
-	ui.Column().Key("stage-controls").Style(style.Width(stageControlsW), style.Height(cover), style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Gap(14)).
-		Label(locales.LyricsStageControls()).Children(func() {
+	s.stageButtons(ui.Column().Style(style.Width(stageControlsW), style.Height(cover), style.Justify(style.Center)))
+}
+
+// stageButtons has box hold the player's buttons: the previous track, play or
+// pause, and the next track.
+func (s *shell) stageButtons(box ui.Element) {
+	box.Key("stage-controls").Style(style.NoShrink(true), style.Align(style.Center), style.Gap(14)).Label(locales.LyricsStageControls()).Children(func() {
 		s.stageButton("stage-previous", is("previous"), is(locales.CmdPlayerPrevious()), 40, 18, false).OnClick(func() {
 			s.p.Previous()
 		})

@@ -26,6 +26,9 @@ type dialogOptions struct {
 	busy       func() bool
 }
 
+// dialogShown, set by tests, hears of a dialog of s that opens, by its key.
+var dialogShown func(s *shell, key string)
+
 // dialogFrame shows a dialog's panel over the dimmed window while open is
 // true, fn building what it holds as it opens. The panel is never wider or
 // taller than the window less dialogMargin at each edge, and cuts what it
@@ -78,6 +81,9 @@ func (s *shell) dialogFrame(open *ui.Signal[bool], o dialogOptions, fn func(pane
 			panel.Role(ui.RoleAlertDialog).Description(o.message)
 		}
 		fn(panel)
+		if dialogShown != nil {
+			dialogShown(s, o.key)
+		}
 	})
 }
 
@@ -99,9 +105,10 @@ func (s *shell) closeDialog(open *ui.Signal[bool]) { open.Set(false) }
 // title in a short window scrolls with the body. A hairline then parts the
 // body from the title or the actions where it hides some of itself, and the
 // body takes the focus with Tab, for the arrows, Page Up, Page Down, Home
-// and End to scroll it. What should have the focus as the dialog opens asks
-// for it, with AutoFocus: else the body could take it. It opens at the top
-// of its body.
+// and End to scroll it; Tab passes over a body that shows whole, where it
+// would stop at nothing. What should have the focus as the dialog opens asks
+// for it, with AutoFocus: else the dialog itself has it, or its body where it
+// scrolls. It opens at the top of its body.
 func (s *shell) dialog(open *ui.Signal[bool], o dialogOptions, body, actions func()) {
 	c := ui.Current()
 	k := &s.lk
@@ -117,6 +124,13 @@ func (s *shell) dialog(open *ui.Signal[bool], o dialogOptions, body, actions fun
 		}
 	}
 	s.dialogFrame(open, o, func(panel ui.Element) {
+		// A dialog gives the focus to the first element that takes it, before
+		// what asks for it has it: here the panel, which screen readers read
+		// by the title and Tab passes over. A key or a letter does nothing
+		// there, where a button would be pressed, a text field typed in and
+		// its keyboard raised on a phone, as the dialog opens or is made
+		// again under the user's hands.
+		panel.TabStop(false).FocusRing(false)
 		sc := ui.NewScrollState()
 		over := func() bool { return sc.MaxY() > 0.5 }
 		// How tall the title and the actions are, as they laid out last.
@@ -155,15 +169,30 @@ func (s *shell) dialog(open *ui.Signal[bool], o dialogOptions, body, actions fun
 			}
 			// The body keeps room for the focus ring, drawn outside it, which
 			// the panel would cut.
-			view := ui.ScrollView()
-			remoteScrolls(view, sc)
-			view.Key(o.key + "-body").Style(style.Margin(0, 4, 0, 4)).TrackScroll(sc).
-				Focusable().Label(func() string {
-				if over() {
-					return locales.DialogMoreOf(o.title)
+			// Not focusable before it scrolls, and named once it is: from then
+			// on it stays so.
+			focusable := false
+			scrolls := ui.ScrollView()
+			remoteScrolls(scrolls, sc)
+			scrolls.Key(o.key + "-body").Style(style.Margin(0, 4, 0, 4)).TrackScroll(sc).
+				Label(func() string {
+					if over() || focusable {
+						return locales.DialogMoreOf(o.title)
+					}
+					return ""
+				})
+			ui.Effect(func() {
+				if on := over(); on || focusable {
+					focusable = true
+					scrolls.TabStop(on)
+					// The keys scroll what holds the focus: the body, where
+					// nothing else asked for it.
+					if on && ui.Untrack(panel.Focused) {
+						scrolls.AutoFocus(ui.FocusOptions{PreventScroll: true})
+					}
 				}
-				return ""
-			}).Children(func() {
+			})
+			scrolls.Children(func() {
 				ui.Column().Style(style.Padding(top, 28, bottom), style.Gap(16)).Children(func() {
 					if !pinned {
 						title()

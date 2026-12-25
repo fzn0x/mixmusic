@@ -83,7 +83,7 @@ func (s *shell) lyricPreview() {
 		if !ok {
 			return nil, true
 		}
-		return s.nowBakedCover(cur.Track, groundInks{})
+		return s.nowBakedCover(cur.Track, style.inks())
 	})
 	// The made-up song's time, and how far into it the preview is: it starts as
 	// the preview is first made.

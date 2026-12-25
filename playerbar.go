@@ -569,10 +569,11 @@ func (s *shell) seekBar() seekBar {
 		}
 	})
 	// A bar that goes, as the sheet closed under the finger, ends the seek
-	// it held without seeking.
+	// it held without seeking, and lets go of a loop's handle where it was.
 	ui.OnCleanup(func() {
 		if s.seekBy == h {
 			s.seekBy, s.seeking = nil, false
+			s.dropLoop(false)
 		}
 	})
 	return seekBar{at, dur, none, loading, held, gone, h}

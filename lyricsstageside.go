@@ -31,6 +31,11 @@ const (
 // filled, if main, and outlined by its hover otherwise. The stage's ink is
 // white, whatever the theme, as the ground is dark.
 func (s *shell) stageButton(key string, name, label func() string, size, glyph float32, main bool) ui.Element {
+	return s.stageGlyph(key, func() *ui.SVG { return icon(name()) }, label, size, glyph, main)
+}
+
+// stageGlyph is stageButton of a glyph given itself.
+func (s *shell) stageGlyph(key string, shape func() *ui.SVG, label func() string, size, glyph float32, main bool) ui.Element {
 	b := s.buttonBase().Key(key).Style(style.Width(size), style.Height(size), style.NoShrink(true), style.Radius(size/2), style.Cursor(style.CursorPointer)).Label(label).Tooltip(label)
 	if main {
 		b.Style(style.Background(stageInk), style.TextColor(style.RGB(0, 0, 0)), s.hover(style.Background(stageInk.Alpha(0.86))))
@@ -39,7 +44,7 @@ func (s *shell) stageButton(key string, name, label func() string, size, glyph f
 		s.stageGlass(b)
 	}
 	b.Style(s.pressLook(0.9, 0))
-	b.Children(func() { ui.Icon(func() *ui.SVG { return icon(name()) }).Style(style.FontSize(glyph)) })
+	b.Children(func() { ui.Icon(shape).Style(style.FontSize(glyph)) })
 	return b
 }
 

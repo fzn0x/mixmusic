@@ -22,6 +22,9 @@ const (
 	// stageLineLow is how thick the line of the song is, and stageLineHigh while
 	// the pointer is on it.
 	stageLineLow, stageLineHigh = 5, 9
+	// stagePlayerW is the least the player is wide: its five buttons with room
+	// between them.
+	stagePlayerW = 250
 )
 
 // stageCoverSize is the size of the cover in a window w wide and h high: about
@@ -47,7 +50,7 @@ func (s *shell) stageSide(t media.Track, w, h float32, st lyricStyle) {
 	size := stageCoverSize(w, h)
 	ui.Column().Style(style.Width(stageSideWidth(w, st)), style.Height(h), style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
 		s.stageCover(t, size, st)
-		ui.Column().Style(style.Width(max(size, 240)), style.PaddingTop(20), style.Gap(2), style.Align(style.Center)).Children(func() {
+		ui.Column().Style(style.Width(max(size, stagePlayerW)), style.PaddingTop(20), style.Gap(2), style.Align(style.Center)).Children(func() {
 			line := func(text string, size float32, weight style.Weight, ink style.Color) {
 				ui.Text(text).Style(style.FontSize(size), style.FontWeight(weight), style.TextColor(ink), style.TextAlign(style.Center), style.MaxLines(1), style.MaxWidth(style.Percent(100)))
 			}
@@ -58,8 +61,9 @@ func (s *shell) stageSide(t media.Track, w, h float32, st lyricStyle) {
 			}
 			line(by, k.bodySize(), 400, stageDim)
 			s.stageQuality()
-			s.stageSeek(max(size-72, 200))
-			s.stageTransport(t, max(size-72, 200))
+			wide := max(size-72, stagePlayerW)
+			s.stageSeek(wide)
+			s.stageTransport(t, wide, stageMutes(w, h))
 		})
 	})
 }
@@ -78,8 +82,10 @@ func (s *shell) stageSeek(w float32) {
 			ui.Text(k.sentence(locales.PlayerLive())).Style(style.FontSize(k.smallSize()), style.FontWeight(600), style.TextColor(stageInk))
 		}, func() {
 			b := s.seekBar()
+			// As wide at both ends, for the longest the track has: "-1:29:59".
+			room := func() float32 { return max(0.66*k.smallSize()*float32(len("-"+clock(b.dur.Get()))), 46) }
 			clockText := func(text func() string, align style.Alignment) {
-				ui.Text(text).Style(style.FontSize(k.smallSize()), style.TextColor(stageDim), style.FontFeatures("tnum"), style.Width(46), style.TextAlign(align), style.SingleLine(true))
+				ui.Text(text).Style(style.FontSize(k.smallSize()), style.TextColor(stageDim), style.FontFeatures("tnum"), style.Width(room), style.NoShrink(true), style.TextAlign(align), style.SingleLine(true))
 			}
 			clockText(func() string { return clock(time.Duration(b.at.Get() * float64(time.Second))) }, style.Start)
 			s.holdBar(b, func() ui.Element { return s.stageSeekLine(b, pad) })
@@ -93,8 +99,8 @@ func (s *shell) stageSeek(w float32) {
 // stageSeekLine is the slider of b, a line that thickens under the pointer, pad
 // within its box at each end.
 func (s *shell) stageSeekLine(b seekBar, pad float32) ui.Element {
-	sl := ui.SliderBase(b.at, func() float64 { return 0 }, func() float64 { return max(b.dur.Get().Seconds(), 1) }).Key("seek").
-		Style(style.Height(20), style.Grow(1), style.MinWidth(0), style.Padding(0, pad)).KeepFocus().Label(locales.PlayerSeek())
+	sl := ui.SliderBase(b.at, func() float64 { return 0 }, func() float64 { return max(b.dur.Get().Seconds(), 1) }).Key("seek").KeepFocus().
+		Style(style.Height(20), style.Grow(1), style.MinWidth(0), style.Padding(0, pad)).Label(locales.PlayerSeek())
 	over, held := ui.NewSignal(false), ui.NewSignal(false)
 	sl.OnPress(held.Set)
 	s.markTip(sl, func() time.Duration { return b.dur.Get() }, pad, false, over.Set)
@@ -117,19 +123,38 @@ func (s *shell) stageSeekLine(b seekBar, pad float32) ui.Element {
 		p.Clip(line, high/2, func() {
 			p.Fill(ui.Rect{X: line.X, Y: line.Y, W: line.W * share, H: high}, stageInk.Alpha(0.9), 0)
 		})
-		s.paintMarks(p, line, b.dur.Peek(), false)
+		// The marks in the stage's ink, as the theme's is for its own ground.
+		k := s.lk
+		k.text, k.accent, k.muted = stageInk, stageInk, stageDim
+		s.marks().paint(p, &k, line, b.dur.Peek(), false)
 	})
 }
 
+// stageMutes tells whether the stage of a window w wide and h high has a mute
+// button: not a phone's, on its side here, which has none elsewhere to take it
+// back with.
+func stageMutes(w, h float32) bool {
+	return !onPhone || television() || min(w, h) >= phoneWidth
+}
+
 // stageTransport are the buttons under the line, w wide: the volume at one end,
-// the like at the other, and between them the previous track, play or pause,
-// and the next.
-func (s *shell) stageTransport(t media.Track, w float32) {
+// if mute, the like at the other, and between them the previous track, play or
+// pause, and the next.
+func (s *shell) stageTransport(t media.Track, w float32, mutes bool) {
+	gap := float32(14)
+	if w < 270 {
+		gap = 10
+	}
 	ui.Row().Key("stage-controls").Direction(ui.LeftToRight).Style(style.Width(w), style.MarginTop(10), style.Align(style.Center), style.Justify(style.SpaceBetween)).Label(locales.LyricsStageControls()).Children(func() {
-		mute := func() string { name, _ := muteOf(s.play.Get()); return name }
-		muteLabel := func() string { _, label := muteOf(s.play.Get()); return label }
-		s.wheelVolume(s.stageButton("stage-mute", mute, muteLabel, 36, 18, false)).OnClick(func() { s.p.ToggleMute() })
-		ui.Row().Direction(ui.LeftToRight).Style(style.Gap(14), style.Align(style.Center)).Children(func() {
+		none := func() { ui.Box().Style(style.Width(36)) } // the others keep their places
+		if mutes {
+			mute := func() string { name, _ := muteOf(s.play.Get()); return name }
+			label := func() string { _, label := muteOf(s.play.Get()); return label }
+			s.wheelVolume(s.stageButton("stage-mute", mute, label, 36, 18, false)).OnClick(func() { s.p.ToggleMute() })
+		} else {
+			none()
+		}
+		ui.Row().Direction(ui.LeftToRight).Style(style.Gap(gap), style.Align(style.Center)).Children(func() {
 			s.stageButton("stage-previous", is("previous"), is(locales.CmdPlayerPrevious()), 40, 20, false).OnClick(func() { s.p.Previous() })
 			name := func() string { n, _ := toggleOf(s.play.Get()); return n }
 			label := func() string { _, l := toggleOf(s.play.Get()); return l }
@@ -137,7 +162,7 @@ func (s *shell) stageTransport(t media.Track, w float32) {
 			s.stageButton("stage-next", is("next"), is(locales.CmdPlayerNext()), 40, 20, false).OnClick(func() { s.p.Next() })
 		})
 		if t.Source == media.SourceRadio {
-			ui.Box().Style(style.Width(36)) // a station is no song to like
+			none() // a station is no song to like
 			return
 		}
 		liked := func() bool { return s.likedNow(t.ID) }
@@ -147,12 +172,13 @@ func (s *shell) stageTransport(t media.Track, w float32) {
 			}
 			return locales.PlayerLike()
 		}
-		like := s.stageButton("stage-like", is("heart"), likeLabel, 36, 18, false)
-		like.Style(style.TextColor(func() style.Color {
+		// Filled, in the stage's ink: a theme's accent is for its own ground.
+		heart := func() *ui.SVG {
 			if liked() {
-				return s.lk.accent
+				return solidIcons["heart"]
 			}
-			return stageInk
-		})).OnClick(func() { s.setLiked(t, !s.a.IsLiked(t.ID)) })
+			return icon("heart")
+		}
+		s.stageGlyph("stage-like", heart, likeLabel, 36, 18, false).OnClick(func() { s.setLiked(t, !s.a.IsLiked(t.ID)) })
 	})
 }

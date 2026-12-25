@@ -14,16 +14,18 @@ import (
 	"github.com/fzn0x/mixmusic/lyrics"
 )
 
-// The full-screen lyrics, the stage, cover the window: the cover blurred
-// and darkened for a ground; at the left, the buttons of the player, the
-// track's cover, title and artist; in the middle its lyrics, in one of the
-// styles of lyricsstyles.go; and at the right the covers of the tracks next
-// in the queue (lyricsstageside.go). In a window taller than it is wide, the
-// cover, the title and the buttons are over the lyrics (stageUpright). The
-// lines are those of the panel's lyrics (lyricsWith): the same lyrics, the
-// same translation and romanization the user chose there, and a click on a
-// line plays the song from there. The stage has no controls for its style, the size of its text
-// or its ball: those are Settings', with a preview.
+// The full-screen lyrics, the stage, cover the window: the cover blurred for
+// a ground, darkened, or in a clear style only where it is too light for the
+// ink; at the left, the track's cover and its player under it
+// (stageplayer.go); in the middle its lyrics, in one of the styles of
+// lyricsstyles.go; and at the right, but in a clear style, the covers of the
+// tracks next in the queue (lyricsstageside.go). In a window taller than it
+// is wide, the cover, the title and the buttons are over the lyrics
+// (stageUpright). The lines are those of the panel's lyrics (lyricsWith):
+// the same lyrics, the same translation and romanization the user chose
+// there, and a click on a line plays the song from there. The stage has no
+// controls for its style, the size of its text or its ball: those are
+// Settings', with a preview.
 //
 // The stage sets its own ink, white over the dark ground, whatever the
 // theme: a light theme's black text would not read on the cover.
@@ -31,7 +33,8 @@ import (
 var (
 	// stageInk is the ink of the stage, and stageDim its quieter one, for
 	// what is small: both read at 4.5:1 on the lightest the ground gets,
-	// that of a white cover under the style's scrim, which a test checks.
+	// that of a white cover under the style's scrim, or darkened for them in
+	// a clear style (inks), which a test checks.
 	stageInk = mygostyle.RGB(255, 255, 255)
 	stageDim = stageInk.Alpha(0.8)
 )
@@ -285,6 +288,11 @@ func (s *shell) stageBody(key stageKey) {
 	view := &s.lyricsView.stage
 	view.scrolled = -1
 	if key.look != s.stage.look {
+		if style.clear && !lyricStyleOf(s.stage.look.style).clear {
+			// The ground was baked for a style that darkens all of it: this
+			// one's ink wouldn't read on it until its own is there.
+			s.stage.ground.clear()
+		}
 		s.stage.look = key.look
 		view.userAt = time.Time{}
 	}

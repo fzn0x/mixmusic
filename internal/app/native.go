@@ -237,6 +237,18 @@ type NativeAnalysis struct {
 	Waveform []float64 `json:"waveform"`
 }
 
+// Beat has b follow what plays, as NativeAnalyser hears it, and tells whether
+// a beat hit since b last did: none while nothing is heard.
+func (p *Player) Beat(b *audio.Beats) bool {
+	if l := p.a.listen.Load(); l != nil && l.outside.Load() {
+		return l.beat(b)
+	}
+	if e := p.a.nativeEngine(); e != nil {
+		return e.Beat(b)
+	}
+	return false
+}
+
 // NativeAnalyser returns what the analyser gives now: the native engine's,
 // or, while the track plays outside the engine, the listener's, which hears
 // Spotify where MixMusic can, while the analyser is read.

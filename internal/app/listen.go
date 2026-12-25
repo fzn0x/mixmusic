@@ -179,11 +179,22 @@ func (l *listener) follow(st player.State) {
 // analyse writes what the tap heard into out, for the visualizer or a
 // plugin: the listener hears while they read it.
 func (l *listener) analyse(out *audio.Analysis) {
+	l.asked()
+	l.tap.Analyse(out)
+}
+
+// beat has b follow what the tap heard, as analyse.
+func (l *listener) beat(b *audio.Beats) bool {
+	l.asked()
+	return l.tap.Beat(b)
+}
+
+// asked has the listener hear, as what it hears is read.
+func (l *listener) asked() {
 	l.read.Store(time.Now().UnixNano())
 	if l.unheard.Load() {
 		l.poke()
 	}
-	l.tap.Analyse(out)
 }
 
 // reading reports whether the analyser read the tap lately.

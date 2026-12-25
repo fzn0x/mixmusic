@@ -214,6 +214,9 @@ func TestNetworkShare(t *testing.T) {
 	if err != nil || src.Cached || !strings.Contains(src.URL, "share/") {
 		t.Fatalf("Prepare = %+v, %v", src, err)
 	}
+	if info := infoOf(t, a, gulls, nil); info.Share == nil || info.Share.Size != int64(len(flacData)) || info.File != nil || QualityOf(info).From != FromFile {
+		t.Errorf("Track info of a file on the share: %+v, %+v", info, info.Share)
+	}
 	r, err := a.openNative(ctx, src.URL, func() bool { return false })
 	if err != nil {
 		t.Fatal(err)

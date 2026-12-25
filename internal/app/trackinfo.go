@@ -75,6 +75,11 @@ type TrackInfo struct {
 	// Plugin is the source of music a plugin adds, of a track of it
 	// (#918).
 	Plugin *TrackPlugin
+	// Share is the file of a network share it plays from, while the offline
+	// cache doesn't hold it.
+	Share *TrackShare
+	// Radio is set for a radio station.
+	Radio bool
 	// Surround is set when it plays YouTube's 5.1 surround audio, as the
 	// settings ask.
 	Surround bool
@@ -112,6 +117,12 @@ type TrackInfo struct {
 	Trim, LoudnessLevel     float64
 }
 
+// TrackShare is a file of a network share, which a track plays from.
+type TrackShare struct {
+	// Size is its size, in bytes, as the last scan found it.
+	Size int64
+}
+
 // TrackFile is a file a track plays from.
 type TrackFile struct {
 	Kind FileKind
@@ -130,11 +141,14 @@ type TrackFile struct {
 // Bitrate is how many kbit/s the file holds in each second of its audio,
 // on average, its tags and pictures among them: 0 when its length is
 // unknown.
-func (f TrackFile) Bitrate() float64 {
-	if f.Format.Duration <= 0 {
+func (f TrackFile) Bitrate() float64 { return averageBitrate(f.Size, f.Format.Duration) }
+
+// averageBitrate is the kbit/s of size bytes that last d, 0 when d is unknown.
+func averageBitrate(size int64, d time.Duration) float64 {
+	if d <= 0 {
 		return 0
 	}
-	return float64(f.Size) * 8 / 1000 / f.Format.Duration.Seconds()
+	return float64(size) * 8 / 1000 / d.Seconds()
 }
 
 // TrackStream is YouTube's stream of a track's audio.
@@ -196,14 +210,18 @@ type fileReader func(kind FileKind, path string, withTags bool) *TrackFile
 func (a *App) trackInfo(ctx context.Context, t media.Track, now *player.Source, read fileReader) (TrackInfo, error) {
 	st := a.settings.Get()
 	info := TrackInfo{Plays: PlaysEngine, Playing: now != nil, EvenLoudness: st.Loudness, Levelling: st.Normalize,
-		LoudnessLevel: float64(st.LoudnessLevel)}
+		LoudnessLevel: float64(st.LoudnessLevel), Radio: t.Source == media.SourceRadio}
 	if t.Source == media.SourceFile && localfiles.IsShareTrack(t.ID) {
 		// A file of a network share streams from it, unless the offline
 		// cache holds it (#925).
-		if e, ok := a.shareEntry(t.ID); ok && a.cache != nil {
+		e, known := a.shareEntry(t.ID)
+		if known && a.cache != nil {
 			if p, _, ok := a.cache.Find(shareCacheKey(e)); ok {
 				info.File = read(FileCache, p, true)
 			}
+		}
+		if info.File == nil {
+			info.Share = &TrackShare{Size: e.Size}
 		}
 		info.engine(a, now)
 		return info, ctx.Err()
@@ -242,6 +260,11 @@ func (a *App) trackInfo(ctx context.Context, t media.Track, now *player.Source, 
 		return info, nil
 	}
 	info.Surround = now != nil && st.Surround && now.SurroundURL != ""
+	if _, surround, ok := enginePlays(a, now); ok {
+		// It plays its stereo audio until its 5.1 is ready, and when that
+		// fails.
+		info.Surround = surround
+	}
 	// Of the audio track it plays in, at its audio key (#663).
 	plays := a.audioKeyOf(t, now, video)
 	info.AudioTrack = a.audioTrackOf(now, plays)
@@ -330,21 +353,32 @@ func recordingOf(a *App, t media.Track, now *player.Source) (media.Track, string
 	return rec, video
 }
 
+// enginePlays returns what the engine plays of the track playing, as now
+// tells it plays, and whether that is its 5.1 surround audio: ok is false
+// while the engine has another track, or none.
+func enginePlays(a *App, now *player.Source) (l audio.Loaded, surround, ok bool) {
+	if now == nil || now.Mode != player.ModeStream {
+		return audio.Loaded{}, false, false
+	}
+	if l, ok = engineLoaded(a); !ok {
+		return audio.Loaded{}, false, false
+	}
+	surround, ok = now.PlaysAs(l.URL)
+	return l, surround, ok
+}
+
 // engine adds what the engine plays of the track playing, as now tells
 // it plays: its loudness as the engine plays it too.
 func (info *TrackInfo) engine(a *App, now *player.Source) {
-	if now == nil || now.Mode != player.ModeStream {
-		return
-	}
-	l, ok := engineLoaded(a)
-	if !ok || l.URL == "" || l.URL != now.URL && l.URL != now.SurroundURL {
+	l, surround, ok := enginePlays(a, now)
+	if !ok {
 		return
 	}
 	info.Engine = &l
 	if x := (&Player{a}).Exclusive(); x.On {
 		info.Exclusive = &x
 	}
-	info.Surround = now.SurroundURL != "" && l.URL == now.SurroundURL
+	info.Surround = surround
 	info.EvenLoudness, info.Levelling, info.LoudnessLevel = l.EvenLoudness, l.Levelling, l.Level
 	switch {
 	case l.Album:

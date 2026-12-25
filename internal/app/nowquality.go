@@ -18,12 +18,13 @@ import (
 // nowQuality is what the app keeps of the quality of what plays.
 type nowQuality struct {
 	mu sync.Mutex
-	// plays is what q is the quality of, and next what the player told
-	// last, which find looks at beside it, one at a time.
-	plays, next playsAs
-	q           AudioQuality
-	finding     bool
-	watchers    []*func()
+	// plays is what q is the quality of.
+	plays playsAs
+	q     AudioQuality
+	// finding is set while findQuality runs, one at a time, and again once
+	// the player told of a change meanwhile.
+	finding, again bool
+	watchers       []*func()
 }
 
 // playsAs is all the quality of what plays hangs on: another one is worked
@@ -31,7 +32,8 @@ type nowQuality struct {
 type playsAs struct {
 	track, uid string
 	mode       player.Mode
-	// url is the audio the engine plays, once ready: it opened it.
+	// url is the audio the engine plays, as it loaded it, once ready: it
+	// opened it.
 	url        string
 	ready      bool
 	device     string
@@ -68,8 +70,8 @@ func (a *App) playsNow(p *player.Player) (playsAs, media.Track, *player.Source) 
 		as.device = d.Name
 		return as, cur.Track, src
 	}
-	l, ok := engineLoaded(a)
-	if !ok || !l.Ready || l.URL == "" || l.URL != src.URL && l.URL != src.SurroundURL {
+	l, _, ok := enginePlays(a, src)
+	if !ok || !l.Ready {
 		return as, cur.Track, nil
 	}
 	as.url, as.ready, as.output, as.outputRate = l.URL, true, l.Played, l.Rate
@@ -83,35 +85,41 @@ func (a *App) qualityMayChange(p *player.Player) {
 	n := &a.nowQuality
 	n.mu.Lock()
 	defer n.mu.Unlock()
-	if as == n.next {
-		return
-	}
-	n.next = as
-	if !n.finding {
+	switch {
+	case n.finding:
+		n.again = true
+	case as != n.plays:
 		n.finding = true
 		go a.findQuality(p)
 	}
 }
 
-// findQuality works out the quality of what plays until nothing changed
-// meanwhile, and tells who watches it of each.
+// findQuality works out the quality of what plays, again when the player
+// told of a change meanwhile, and tells who watches it of each.
 func (a *App) findQuality(p *player.Player) {
 	n := &a.nowQuality
-	for {
+	for again := true; again; {
+		n.mu.Lock()
+		n.again = false
+		was, q := n.plays, n.q
+		n.mu.Unlock()
+
 		as, t, src := a.playsNow(p)
-		var q AudioQuality
-		if src != nil {
+		switch {
+		case as == was:
+		case as.ready && was.uid == as.uid && was.url == as.url && q.Bitrate > 0:
+			// The same audio, on another output: its stream may be forgotten
+			// since, or the settings ask for another now.
+			q.Output, q.OutputRate = as.output, as.outputRate
+		case src == nil:
+			q = AudioQuality{}
+		default:
 			q = a.qualityNow(t, src, as)
 		}
+
 		n.mu.Lock()
-		if q.Bitrate == 0 && as.ready && n.plays.uid == as.uid && n.plays.url == as.url {
-			// The stream it was found of may be forgotten since.
-			q.Bitrate, q.Average = n.q.Bitrate, n.q.Average
-		}
-		changed := n.q != q || n.plays.track != as.track
+		changed := n.q != q || was.track != as.track
 		n.plays, n.q = as, q
-		again := n.next != as
-		n.finding = again
 		watchers := n.watchers
 		n.mu.Unlock()
 		if changed {
@@ -119,9 +127,11 @@ func (a *App) findQuality(p *player.Player) {
 				(*fn)()
 			}
 		}
-		if !again {
-			return
-		}
+
+		n.mu.Lock()
+		again = n.again
+		n.finding = again
+		n.mu.Unlock()
 	}
 }
 
@@ -145,11 +155,7 @@ func (a *App) qualityNow(t media.Track, src *player.Source, as playsAs) AudioQua
 	if f := info.File; f != nil {
 		f.Format = info.Engine.Format
 	}
-	q := QualityOf(info)
-	if t.Source == media.SourceRadio {
-		q.From = FromRadio
-	}
-	return q
+	return QualityOf(info)
 }
 
 // sizedTrackFile is readTrackFile without reading the file: its size alone.
@@ -172,7 +178,8 @@ func (p *Player) NowQuality() (AudioQuality, string) {
 }
 
 // WatchQuality has fn told, from any goroutine, when the quality of what
-// plays changes, until cancel. fn must return quickly.
+// plays changes, until cancel: a call under way as cancel returns may still
+// come. fn must return quickly.
 func (p *Player) WatchQuality(fn func()) (cancel func()) {
 	n, f := &p.a.nowQuality, &fn
 	n.mu.Lock()

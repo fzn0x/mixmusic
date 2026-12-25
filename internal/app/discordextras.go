@@ -90,13 +90,17 @@ func (a *App) discordQualityNow(t media.Track) string {
 	return ""
 }
 
-// DiscordQuality is the quality of t as the {quality} of the Discord status
-// says it, for Settings to show: as t plays, else as MixMusic would play it.
-// It may read t's file.
+// DiscordQualityNow is the quality of t as the {quality} of the Discord
+// status says it, for Settings to show: ok is false unless t plays, and
+// while it loads.
+func (p *Player) DiscordQualityNow(t media.Track) (words string, ok bool) {
+	q, of := p.NowQuality()
+	return discordWords(q), of == t.ID && q != (AudioQuality{})
+}
+
+// DiscordQuality is what DiscordQualityNow will be, as far as MixMusic
+// knows, once t plays. It may read t's file.
 func (p *Player) DiscordQuality(t media.Track) string {
-	if q, of := p.NowQuality(); of == t.ID && q != (AudioQuality{}) {
-		return discordWords(q)
-	}
 	info, err := p.TrackInfo(context.Background(), t, nil)
 	if err != nil {
 		return ""

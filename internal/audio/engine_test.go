@@ -118,6 +118,8 @@ type recorder struct {
 	mu     sync.Mutex
 	events []string
 	times  []time.Duration
+	// length is the length told last.
+	length time.Duration
 	wake   chan struct{}
 }
 
@@ -135,7 +137,7 @@ func (r *recorder) add(e string) {
 
 func (r *recorder) Time(position, duration time.Duration) {
 	r.mu.Lock()
-	r.times = append(r.times, position)
+	r.times, r.length = append(r.times, position), duration
 	r.mu.Unlock()
 }
 func (r *recorder) Ended()                   { r.add("ended") }
@@ -277,6 +279,40 @@ func TestEngineEndsAStreamCutInItsLastMoment(t *testing.T) {
 	}
 	if out := dev.play(t, Rate); !slices.ContainsFunc(out, func(s float32) bool { return s != 0 }) {
 		t.Error("nothing sounds from the start again")
+	}
+}
+
+// TestEngineTellsWhenReady tells the player once of a track that loaded
+// paused, as it is ready: where it waits, and how long it is.
+func TestEngineTellsWhenReady(t *testing.T) {
+	e, _, rec := newTestEngine(t)
+	e.Load(cuesFront, Cue{Start: 500 * time.Millisecond})
+	told := func() (n int, last time.Duration) {
+		rec.mu.Lock()
+		defer rec.mu.Unlock()
+		if n = len(rec.times); n > 0 {
+			last = rec.times[n-1]
+		}
+		return n, last
+	}
+	length := func() time.Duration {
+		rec.mu.Lock()
+		defer rec.mu.Unlock()
+		return rec.length
+	}
+	for deadline := time.Now().Add(5 * time.Second); length() == 0; time.Sleep(time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatal("the player wasn't told how long the track is")
+		}
+	}
+	n, at := told()
+	if at.Round(10*time.Millisecond) != 500*time.Millisecond {
+		t.Errorf("told it waits at %v", at)
+	}
+	// Nothing more comes as the engine looks again, at each tick.
+	time.Sleep(tick + tick/2)
+	if again, _ := told(); again != n {
+		t.Errorf("told %d times more while it waits paused", again-n)
 	}
 }
 

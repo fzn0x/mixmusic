@@ -24,7 +24,8 @@ const (
 	// cache's copy.
 	FromDownload AudioFrom = "download"
 	FromCache    AudioFrom = "cache"
-	// FromFile is a file of the music on this computer.
+	// FromFile is a file of the music on this computer, or of a network
+	// share.
 	FromFile AudioFrom = "file"
 	// FromServer is the user's music server, FromPlugin a plugin's source
 	// of music, and FromRadio a radio station.
@@ -98,6 +99,8 @@ func QualityOf(info TrackInfo) AudioQuality {
 		q.Bitrate = st.Bitrate
 	case file != nil && file.Bitrate() > 0:
 		q.Bitrate, q.Average = file.Bitrate(), true
+	case info.Share != nil && averageBitrate(info.Share.Size, f.Duration) > 0:
+		q.Bitrate, q.Average = averageBitrate(info.Share.Size, f.Duration), true
 	case found && sv.Bitrate > 0:
 		q.Bitrate, q.AtMost = float64(sv.Bitrate), !sv.Original
 	case streamed && pl.Bitrate > 0:
@@ -129,6 +132,10 @@ func fromOf(info TrackInfo) AudioFrom {
 		return FromFile
 	}
 	switch {
+	case info.Radio:
+		return FromRadio
+	case info.Share != nil:
+		return FromFile
 	case info.Server != nil:
 		return FromServer
 	case info.Plugin != nil && info.Plugin.Found:
@@ -231,12 +238,13 @@ var madeAt = []float64{32, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320
 // shortBitrate is the bitrate, in kbit/s, for a badge: in tens, as Opus's
 // changes from song to song, but as a server or a plugin tells it. A file's
 // average, its tags among it, is the one its MP3 or AAC was made at when it
-// is within 2% of that.
+// is within 2% of that; an AAC of YouTube's, downloaded or cached, is told
+// as its stream is.
 func (q AudioQuality) shortBitrate() int {
 	if !q.Average && q.From != FromStream || q.Bitrate < 10 {
 		return int(math.Round(q.Bitrate))
 	}
-	if q.From == FromFile && (q.Codec == "MP3" || q.Codec == "AAC") {
+	if q.Average && (q.Codec == "MP3" || q.Codec == "AAC" && q.From == FromFile) {
 		for _, made := range madeAt {
 			if math.Abs(q.Bitrate-made) <= made/50 {
 				return int(made)

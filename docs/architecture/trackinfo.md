@@ -66,7 +66,11 @@ resolver and the engine hold.
   `Player.WatchQuality` tells of the next. The player's events and the
   cast's compare what plays (`playsNow`: the track, the URL the engine
   opened, the output, the cast device) with what the value is of, and work
-  it out again only when it changed, on a goroutine of its own. It is that
+  it out again only when it changed, on a goroutine of its own. The engine
+  tells the player once a track is ready, paused or not, so that one that
+  waits paused has its value too. `Source.PlaysAs` tells which audio of a
+  track the engine loaded: its stereo audio, its 5.1, or either tried
+  again, by a URL of its own. The value is that
   of `trackInfo`, which asks a file's size instead of reading it
   (`sizedTrackFile`), as the engine told what the file holds. While a
   track loads it is the zero value, rather than a guess.

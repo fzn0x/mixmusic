@@ -77,7 +77,7 @@ func (p *Player) loadAudio(src Source, cue audio.Cue, again bool) {
 	url := p.audioOf(src)
 	p.inSurround = src.SurroundURL != "" && url == src.SurroundURL
 	if again {
-		url += "?retry=" + strconv.FormatInt(time.Now().UnixMilli(), 10)
+		url += retryMark + strconv.FormatInt(time.Now().UnixMilli(), 10)
 	}
 	p.currentParts(url, src)
 	p.ahead = aheadState{}

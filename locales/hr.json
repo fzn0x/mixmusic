@@ -252,6 +252,8 @@
   "appearanceFollowDeviceDescription": "Prikaži jednu temu dok je uređaj u svijetlom načinu, a drugu u tamnom. Tema koju odaberete ispod vrijedi za način u kojem je uređaj sada.",
   "appearanceGetMoreThemes": "preuzmi više tema",
   "appearanceGround": "Pozadina trenutačne reprodukcije",
+  "appearanceGroundBeat": "Pokretna naslovnica prati ritam",
+  "appearanceGroundBeatDescription": "Na jakim udarcima ubrza i malo naraste, i iza teksta pjesme na cijelom zaslonu.",
   "appearanceGroundBlur": "Zamućena naslovnica",
   "appearanceGroundBlurGradient": "Zamućena naslovnica s gradijentom",
   "appearanceGroundColor": "Boja naslovnice",

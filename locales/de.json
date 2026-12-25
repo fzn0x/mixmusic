@@ -252,6 +252,8 @@
   "appearanceFollowDeviceDescription": "Ein Design im hellen Modus des Geräts zeigen und ein anderes im dunklen Modus. Das Design, das du unten wählst, gilt für den Modus, in dem es gerade ist.",
   "appearanceGetMoreThemes": "weitere Designs holen",
   "appearanceGround": "Hintergrund der aktuellen Wiedergabe",
+  "appearanceGroundBeat": "Das bewegte Cover folgt dem Beat",
+  "appearanceGroundBeatDescription": "Bei starken Schlägen wird es schneller und etwas größer, auch hinter dem Vollbild-Songtext.",
   "appearanceGroundBlur": "Unscharfes Cover",
   "appearanceGroundBlurGradient": "Unscharfes Cover mit Verlauf",
   "appearanceGroundColor": "Cover-Farbe",

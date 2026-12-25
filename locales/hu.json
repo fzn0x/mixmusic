@@ -252,6 +252,8 @@
   "appearanceFollowDeviceDescription": "Egy témát mutat, amíg az eszköz világos módban van, és egy másikat sötét módban. Az alább kiválasztott téma az éppen aktív módé.",
   "appearanceGetMoreThemes": "további témák beszerzése",
   "appearanceGround": "A Most szól oldal háttere",
+  "appearanceGroundBeat": "A mozgó borító követi az ütemet",
+  "appearanceGroundBeatDescription": "Az erős ütéseknél felgyorsul és kissé megnő, a teljes képernyős dalszöveg mögött is.",
   "appearanceGroundBlur": "Elmosott borító",
   "appearanceGroundBlurGradient": "Elmosott borító színátmenettel",
   "appearanceGroundColor": "Borítószín",

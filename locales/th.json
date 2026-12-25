@@ -252,6 +252,8 @@
   "appearanceFollowDeviceDescription": "แสดงธีมหนึ่งเมื่ออุปกรณ์อยู่ในโหมดสว่าง และอีกธีมหนึ่งเมื่ออยู่ในโหมดมืด ธีมที่คุณเลือกด้านล่างคือธีมของโหมดที่ใช้อยู่ตอนนี้",
   "appearanceGetMoreThemes": "รับธีมเพิ่มเติม",
   "appearanceGround": "พื้นหลังหน้ากำลังเล่น",
+  "appearanceGroundBeat": "ปกเคลื่อนไหวตามจังหวะ",
+  "appearanceGroundBeatDescription": "เร็วขึ้นและขยายเล็กน้อยเมื่อถึงจังหวะหนัก รวมถึงด้านหลังเนื้อเพลงเต็มหน้าจอด้วย",
   "appearanceGroundBlur": "ปกแบบเบลอ",
   "appearanceGroundBlurGradient": "ปกแบบเบลอพร้อมไล่สี",
   "appearanceGroundColor": "สีของปก",

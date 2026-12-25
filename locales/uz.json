@@ -252,6 +252,8 @@
   "appearanceFollowDeviceDescription": "Qurilma yorugʻ rejimda boʻlganda bitta mavzuni, qorongʻi rejimda boshqasini koʻrsatish. Quyida tanlagan mavzungiz hozirgi rejim uchun boʻladi.",
   "appearanceGetMoreThemes": "koʻproq mavzu olish",
   "appearanceGround": "Hozir ijroda foni",
+  "appearanceGroundBeat": "Harakatlanuvchi muqova ritmga ergashadi",
+  "appearanceGroundBeatDescription": "Kuchli zarblarda u tezlashadi va biroz kattalashadi, butun ekran qoʻshiq matni ortida ham.",
   "appearanceGroundBlur": "Xiralashtirilgan muqova",
   "appearanceGroundBlurGradient": "Gradiyentli xiralashtirilgan muqova",
   "appearanceGroundColor": "Muqova rangi",

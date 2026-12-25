@@ -252,6 +252,8 @@
   "appearanceFollowDeviceDescription": "Ցույց տալ մի թեմա, երբ սարքը լուսավոր ռեժիմում է, և մեկ ուրիշը՝ մուգ ռեժիմում։ Ներքևում ընտրած թեման ներկայիս ռեժիմի համար է։",
   "appearanceGetMoreThemes": "ստանալ այլ թեմաներ",
   "appearanceGround": "«Այժմ հնչում է» էջի ֆոն",
+  "appearanceGroundBeat": "Շարժվող շապիկը հետևում է ռիթմին",
+  "appearanceGroundBeatDescription": "Ուժեղ զարկերի վրա այն արագանում և մի փոքր մեծանում է, նաև լիաէկրան բառերի հետևում։",
   "appearanceGroundBlur": "Մշուշված շապիկ",
   "appearanceGroundBlurGradient": "Մշուշված շապիկ գրադիենտով",
   "appearanceGroundColor": "Շապիկի գույն",

@@ -252,6 +252,8 @@
   "appearanceFollowDeviceDescription": "Hiển thị một giao diện khi thiết bị ở chế độ sáng và một giao diện khác ở chế độ tối. Giao diện bạn chọn bên dưới là giao diện cho chế độ hiện tại.",
   "appearanceGetMoreThemes": "tải thêm giao diện",
   "appearanceGround": "Nền trang đang phát",
+  "appearanceGroundBeat": "Ảnh bìa chuyển động theo nhịp",
+  "appearanceGroundBeatDescription": "Ảnh bìa nhanh hơn và to ra một chút ở những phách mạnh, cả phía sau lời bài hát toàn màn hình.",
   "appearanceGroundBlur": "Ảnh bìa làm mờ",
   "appearanceGroundBlurGradient": "Ảnh bìa làm mờ có chuyển màu",
   "appearanceGroundColor": "Màu ảnh bìa",

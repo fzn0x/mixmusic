@@ -252,6 +252,8 @@
   "appearanceFollowDeviceDescription": "Zobrazí jeden motív, keď je zariadenie vo svetlom režime, a iný v tmavom režime. Motív, ktorý vyberiete nižšie, platí pre režim, v ktorom je zariadenie teraz.",
   "appearanceGetMoreThemes": "získať ďalšie motívy",
   "appearanceGround": "Pozadie stránky Práve hrá",
+  "appearanceGroundBeat": "Pohyblivý obal sleduje rytmus",
+  "appearanceGroundBeatDescription": "Na silných dobách zrýchli a trochu sa zväčší, aj za textami na celú obrazovku.",
   "appearanceGroundBlur": "Rozmazaný obal",
   "appearanceGroundBlurGradient": "Rozmazaný obal s prechodom",
   "appearanceGroundColor": "Farba obalu",

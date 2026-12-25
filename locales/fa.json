@@ -252,6 +252,8 @@
   "appearanceFollowDeviceDescription": "وقتی دستگاه در حالت روشن است یک تم و در حالت تاریک تم دیگری نشان داده شود. تمی که پایین انتخاب می‌کنید مربوط به حالتی است که اکنون فعال است.",
   "appearanceGetMoreThemes": "دریافت تم‌های بیشتر",
   "appearanceGround": "پس‌زمینهٔ «در حال پخش»",
+  "appearanceGroundBeat": "جلد متحرک با ضرب آهنگ همراه می‌شود",
+  "appearanceGroundBeatDescription": "روی ضرب‌های قوی تندتر و کمی بزرگ‌تر می‌شود، پشت متن آهنگ تمام‌صفحه هم.",
   "appearanceGroundBlur": "جلد تار",
   "appearanceGroundBlurGradient": "جلد تار با گرادیان",
   "appearanceGroundColor": "رنگ جلد",

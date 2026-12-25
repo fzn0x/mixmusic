@@ -252,6 +252,8 @@
   "appearanceFollowDeviceDescription": "डिवाइस के लाइट मोड में एक थीम और डार्क मोड में दूसरी थीम दिखाएँ। नीचे चुनी गई थीम उस मोड की है जिसमें डिवाइस अभी है।",
   "appearanceGetMoreThemes": "और थीम पाएँ",
   "appearanceGround": "अभी चल रहा है पेज का बैकग्राउंड",
+  "appearanceGroundBeat": "गतिशील कवर बीट के साथ चलता है",
+  "appearanceGroundBeatDescription": "तेज़ बीट पर यह तेज़ चलता है और थोड़ा बड़ा हो जाता है, फ़ुल-स्क्रीन बोल के पीछे भी।",
   "appearanceGroundBlur": "धुँधला कवर",
   "appearanceGroundBlurGradient": "ग्रेडिएंट के साथ धुँधला कवर",
   "appearanceGroundColor": "कवर का रंग",

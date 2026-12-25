@@ -252,6 +252,8 @@
   "appearanceFollowDeviceDescription": "הצגת ערכת נושא אחת כשהמכשיר במצב בהיר ואחרת במצב כהה. ערכת הנושא שנבחרת למטה היא זו של המצב הנוכחי.",
   "appearanceGetMoreThemes": "עוד ערכות נושא",
   "appearanceGround": "הרקע של \"מתנגן עכשיו\"",
+  "appearanceGroundBeat": "העטיפה הנעה עוקבת אחר הקצב",
+  "appearanceGroundBeatDescription": "היא מאיצה וגדלה מעט בפעמות חזקות, גם מאחורי מילות השיר במסך מלא.",
   "appearanceGroundBlur": "עטיפה מטושטשת",
   "appearanceGroundBlurGradient": "עטיפה מטושטשת עם מעבר צבעים",
   "appearanceGroundColor": "צבע העטיפה",

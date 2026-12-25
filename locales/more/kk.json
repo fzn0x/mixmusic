@@ -252,6 +252,8 @@
   "appearanceFollowDeviceDescription": "Құрылғы жарық режимінде болғанда бір тақырыпты, қараңғы режимде басқасын көрсету. Төменде таңдағаныңыз қазіргі режимге арналған тақырып.",
   "appearanceGetMoreThemes": "қосымша тақырыптар алу",
   "appearanceGround": "«Қазір ойнатылуда» фоны",
+  "appearanceGroundBeat": "Қозғалмалы мұқаба ырғаққа ілеседі",
+  "appearanceGroundBeatDescription": "Күшті соққыларда ол жылдамдап, сәл үлкейеді, толық экрандағы ән мәтінінің артында да.",
   "appearanceGroundBlur": "Бұлыңғыр мұқаба",
   "appearanceGroundBlurGradient": "Градиенті бар бұлыңғыр мұқаба",
   "appearanceGroundColor": "Мұқаба түсі",

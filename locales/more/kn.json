@@ -252,6 +252,8 @@
   "appearanceFollowDeviceDescription": "ಸಾಧನ ಲೈಟ್ ಮೋಡ್‌ನಲ್ಲಿರುವಾಗ ಒಂದು ಥೀಮ್ ಮತ್ತು ಡಾರ್ಕ್ ಮೋಡ್‌ನಲ್ಲಿರುವಾಗ ಇನ್ನೊಂದನ್ನು ತೋರಿಸಿ. ನೀವು ಕೆಳಗೆ ಆಯ್ಕೆಮಾಡುವ ಥೀಮ್ ಅದು ಈಗ ಇರುವ ಮೋಡ್‌ಗಾಗಿ.",
   "appearanceGetMoreThemes": "ಇನ್ನಷ್ಟು ಥೀಮ್‌ಗಳನ್ನು ಪಡೆಯಿರಿ",
   "appearanceGround": "ಈಗ ಪ್ಲೇ ಆಗುತ್ತಿರುವ ಪುಟದ ಹಿನ್ನೆಲೆ",
+  "appearanceGroundBeat": "ಚಲಿಸುವ ಕವರ್ ಬೀಟ್ ಅನ್ನು ಅನುಸರಿಸುತ್ತದೆ",
+  "appearanceGroundBeatDescription": "ಬಲವಾದ ಬೀಟ್‌ಗಳಲ್ಲಿ ಅದು ವೇಗಗೊಂಡು ಸ್ವಲ್ಪ ದೊಡ್ಡದಾಗುತ್ತದೆ, ಪೂರ್ಣ ಪರದೆಯ ಸಾಹಿತ್ಯದ ಹಿಂದೆಯೂ.",
   "appearanceGroundBlur": "ಮಸುಕಾದ ಕವರ್",
   "appearanceGroundBlurGradient": "ಗ್ರೇಡಿಯಂಟ್‌ನೊಂದಿಗೆ ಮಸುಕಾದ ಕವರ್",
   "appearanceGroundColor": "ಕವರ್ ಬಣ್ಣ",

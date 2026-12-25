@@ -252,6 +252,8 @@
   "appearanceFollowDeviceDescription": "Muestra un tema cuando el dispositivo está en modo claro y otro en modo oscuro. El tema que elijas abajo es el del modo en que está ahora.",
   "appearanceGetMoreThemes": "obtener más temas",
   "appearanceGround": "Fondo de En reproducción",
+  "appearanceGroundBeat": "La portada en movimiento sigue el ritmo",
+  "appearanceGroundBeatDescription": "Se acelera y crece un poco en los golpes fuertes, también detrás de la letra a pantalla completa.",
   "appearanceGroundBlur": "Portada desenfocada",
   "appearanceGroundBlurGradient": "Portada desenfocada con degradado",
   "appearanceGroundColor": "Color de la portada",

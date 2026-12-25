@@ -252,6 +252,8 @@
   "appearanceFollowDeviceDescription": "Shfaq një temë kur pajisja është në modalitet të çelët dhe një tjetër në modalitet të errët. Tema që zgjidhni më poshtë është ajo e modalitetit ku jeni tani.",
   "appearanceGetMoreThemes": "merrni më shumë tema",
   "appearanceGround": "Sfondi i faqes Po luhet tani",
+  "appearanceGroundBeat": "Kopertina në lëvizje ndjek ritmin",
+  "appearanceGroundBeatDescription": "Shpejtohet dhe rritet pak në goditjet e forta, edhe pas tekstit në ekran të plotë.",
   "appearanceGroundBlur": "Kopertina e turbulluar",
   "appearanceGroundBlurGradient": "Kopertina e turbulluar me gradient",
   "appearanceGroundColor": "Ngjyra e kopertinës",

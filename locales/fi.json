@@ -252,6 +252,8 @@
   "appearanceFollowDeviceDescription": "Näytä yksi teema, kun laite on vaaleassa tilassa, ja toinen tummassa tilassa. Alla valitsemasi teema on nykyisen tilan teema.",
   "appearanceGetMoreThemes": "hanki lisää teemoja",
   "appearanceGround": "Nyt soi -sivun tausta",
+  "appearanceGroundBeat": "Liikkuva kansi seuraa tahtia",
+  "appearanceGroundBeatDescription": "Se nopeutuu ja kasvaa hieman voimakkailla iskuilla, myös koko näytön sanoitusten takana.",
   "appearanceGroundBlur": "Sumennettu kansi",
   "appearanceGroundBlurGradient": "Sumennettu kansi liukuvärillä",
   "appearanceGroundColor": "Kannen väri",

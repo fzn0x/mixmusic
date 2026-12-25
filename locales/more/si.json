@@ -252,6 +252,8 @@
   "appearanceFollowDeviceDescription": "උපාංගය ආලෝක ප්‍රකාරයේ ඇති විට එක් තේමාවක් ද අඳුරු ප්‍රකාරයේ ඇති විට තවත් තේමාවක් ද පෙන්වන්න. ඔබ පහතින් තෝරන තේමාව දැන් පවතින ප්‍රකාරය සඳහා ය.",
   "appearanceGetMoreThemes": "තවත් තේමා ලබා ගන්න",
   "appearanceGround": "දැන් වාදනය වේ පිටුවේ පසුබිම",
+  "appearanceGroundBeat": "චලනය වන කවරය බීට් එක අනුගමනය කරයි",
+  "appearanceGroundBeatDescription": "තද බීට්වලදී එය වේගවත් වී මඳක් විශාල වේ, පූර්ණ තිර ගී පද පිටුපස ද එසේමය.",
   "appearanceGroundBlur": "බොඳ කළ කවරය",
   "appearanceGroundBlurGradient": "අනුක්‍රමණයක් සහිත බොඳ කළ කවරය",
   "appearanceGroundColor": "කවරයේ වර්ණය",

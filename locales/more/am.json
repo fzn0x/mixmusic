@@ -252,6 +252,8 @@
   "appearanceFollowDeviceDescription": "መሣሪያው በብርሃን ሁነታ ሲሆን አንድ ገጽታ፣ በጨለማ ሁነታ ሲሆን ሌላ አሳይ። ከታች የሚመርጡት ገጽታ አሁን ላለበት ሁነታ ነው።",
   "appearanceGetMoreThemes": "ተጨማሪ ገጽታዎችን አግኝ",
   "appearanceGround": "የአሁን የሚጫወተው ገጽ ዳራ",
+  "appearanceGroundBeat": "ተንቀሳቃሹ ሽፋን ምቱን ይከተላል",
+  "appearanceGroundBeatDescription": "በጠንካራ ምቶች ላይ ይፈጥናል፣ በትንሹም ያድጋል፤ ከሙሉ ማያ ግጥም በስተጀርባም እንዲሁ።",
   "appearanceGroundBlur": "የደበዘዘ ሽፋን",
   "appearanceGroundBlurGradient": "ቅልመት ያለው የደበዘዘ ሽፋን",
   "appearanceGroundColor": "የሽፋን ቀለም",

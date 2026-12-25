@@ -252,6 +252,8 @@
   "appearanceFollowDeviceDescription": "ერთი თემის ჩვენება, როცა მოწყობილობა ღია რეჟიმშია, და მეორის მუქ რეჟიმში. ქვემოთ არჩეული თემა იმ რეჟიმისაა, რომელშიც ახლაა.",
   "appearanceGetMoreThemes": "მეტი თემის მიღება",
   "appearanceGround": "„ახლა უკრავს“ გვერდის ფონი",
+  "appearanceGroundBeat": "მოძრავი გარეკანი რიტმს მიჰყვება",
+  "appearanceGroundBeatDescription": "ძლიერ დარტყმებზე ჩქარდება და ოდნავ იზრდება, სრულეკრანიანი ტექსტის უკანაც.",
   "appearanceGroundBlur": "ბუნდოვანი გარეკანი",
   "appearanceGroundBlurGradient": "ბუნდოვანი გარეკანი გრადიენტით",
   "appearanceGroundColor": "გარეკნის ფერი",

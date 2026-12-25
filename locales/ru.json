@@ -252,6 +252,8 @@
   "appearanceFollowDeviceDescription": "Показывать одну тему, пока устройство в светлом режиме, и другую в тёмном. Тема, которую вы выберете ниже, относится к режиму, в котором устройство сейчас.",
   "appearanceGetMoreThemes": "найти другие темы",
   "appearanceGround": "Фон «Сейчас играет»",
+  "appearanceGroundBeat": "Движущаяся обложка следует за ритмом",
+  "appearanceGroundBeatDescription": "На сильных ударах она ускоряется и немного увеличивается, в том числе за текстом песни на весь экран.",
   "appearanceGroundBlur": "Размытая обложка",
   "appearanceGroundBlurGradient": "Размытая обложка с градиентом",
   "appearanceGroundColor": "Цвет обложки",

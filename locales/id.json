@@ -252,6 +252,8 @@
   "appearanceFollowDeviceDescription": "Tampilkan satu tema saat perangkat dalam mode terang dan tema lain dalam mode gelap. Tema yang Anda pilih di bawah adalah tema untuk mode yang sedang aktif.",
   "appearanceGetMoreThemes": "dapatkan tema lain",
   "appearanceGround": "Latar halaman sedang diputar",
+  "appearanceGroundBeat": "Sampul bergerak mengikuti ketukan",
+  "appearanceGroundBeatDescription": "Sampul bergerak lebih cepat dan sedikit membesar pada ketukan kuat, juga di balik lirik layar penuh.",
   "appearanceGroundBlur": "Sampul buram",
   "appearanceGroundBlurGradient": "Sampul buram dengan gradasi",
   "appearanceGroundColor": "Warna sampul",

@@ -252,6 +252,8 @@
   "appearanceFollowDeviceDescription": "Показване на една тема, докато устройството е в светъл режим, и на друга в тъмен режим. Темата, която изберете по-долу, е за режима, в който е сега.",
   "appearanceGetMoreThemes": "още теми",
   "appearanceGround": "Фон на „Сега се слуша“",
+  "appearanceGroundBeat": "Движещата се обложка следва ритъма",
+  "appearanceGroundBeatDescription": "Ускорява се и леко се уголемява при силните удари, също и зад текста на цял екран.",
   "appearanceGroundBlur": "Размита обложка",
   "appearanceGroundBlurGradient": "Размита обложка с градиент",
   "appearanceGroundColor": "Цвят на обложката",
